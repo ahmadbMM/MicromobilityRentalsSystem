@@ -8441,6 +8441,11 @@ function _isApprovalRide(s){return _isCommunity(s)&&(s.needs_approval!==false);}
 // 2026-10-07: "remove the add group button from saturday and run for her", then "from triathlon pool session
 // too"): their riders come one at a time, each with their own ride group, distance or age check. The roster's
 // Add group, its ride list and the Add rider dialog's Group all ask this.
+// The Tee Painting Workshop books one place per account online, but staff may put several people on one booking from the
+// booking editor (the user, 2026-11-28: "add a way to include multiple people under one booking in tee workshop but only staff
+// can do that"); the database lets staff past _paint_entry_guard. _beNoGroup is the editor's _noGroupAdd.
+function _deskParty(s){return _isPaint(s);}
+function _beNoGroup(s){return _noGroupAdd(s)&&!_deskParty(s);}
 function _noGroupAdd(s){const k=s&&_rideKind(s);return k==='saturday'||k==='runher'||k==='defe5k'||k==='blood'||k==='swim'||k==='yoga'||k==='ktri'||k==='paint'||_isRace(s);}
 // No walk-ins on the Triathlon Pool Session, a Saturday ride or Run for Her, and no Add rider on Petromin or a
 // circuit night (the owner, 2026-10-07: "remove the walk in button from triathlon pool session saturday social
@@ -47043,7 +47048,7 @@ async function _wiInsertRiders(sessId,riders,phone,custId,retry,rg){
     return _applyDefaultPay({id:uid(),name:r.name,email:(_match&&_match.email)||'',phone:phone||(_match&&_match.phone)||'',size:r.height?heightToSize(r.height,r.type):'',height:r.height,
       typePreference:r.type,paid:false,assignedBikeId:null,sessionId:sessId,sessionDay:sess.day,
       sessionDate:sess.session_date||sessId,queueNum:base+i,status:'waiting',
-      registeredAt:new Date().toISOString(),walkIn:!_match,customerId:(_match&&_match.id)||null,price:_isFreeRide(sess)?0:priceForType(r.type),
+      registeredAt:new Date().toISOString(),walkIn:!_match,customerId:(_match&&_match.id)||null,price:_isFreeRide(sess)?0:(_evSeatPrice(sess)??priceForType(r.type)),
       approval:_isApprovalRide(sess)?'approved':null,groupId,rideGroup:(_hasRideGroups(sess)&&_rgOk(rg))?rg:null,
       runKm:(_rideKind(sess)==='runher'&&_runKmOk(S._wiKm))?Number(S._wiKm):null},i===0);});}; // staff-added riders on a community event are pre-selected (and ride free)
   let entries=mk();_wiAttempted=entries;
@@ -47691,7 +47696,7 @@ function showBookingEditModal(entryId){
   // got no distance). Riders typed while another ride was picked go with the row.
   // The Farm House Night takes a member's family on one booking, so staff add family members to it here too (the user,
   // 2026-11-13: "allow staff to add people manually or edit and modify bookings too").
-  const _beNoAdd=(_beComm&&!_isFarm(_beTo))||_noGroupAdd(_beTo);if(_noGroupAdd(_beTo))S._beNewRiders=[];
+  const _beNoAdd=(_beComm&&!_isFarm(_beTo))||_beNoGroup(_beTo);if(_beNoGroup(_beTo))S._beNewRiders=[]; // the tee painting takes added people here (_deskParty)
   const _beOwn=_ownOffered(_beTo); // 'Own' is offered on every community ride and the National Day ride
   const _beNoCarbon=_noCarbon(_beTo); // Road Carbon is hidden on every community ride but Petromin
   const _beBike=_needsBike(_beTo); // an added rider's type is asked only where the ride has bikes (the staff review, 2026-10-28)
@@ -47728,15 +47733,15 @@ function showBookingEditModal(entryId){
       ${_rideKind(_beTo)==='runher'?_runKmField(S._beKm,'_beKmSet'):''}
       <div class="form-group dk-mb14"><label for="be-sess-spk">${t('colSession')}</label>
         ${_spk(`<select id="be-sess" aria-label="${esc(t('colSession'))}" data-on-change="${_on("_on_showBookingEditModal_3",_EV,_EL)}">${sessOpts}</select>`)}${moveNote?`<div id="be-move-note" class="dk-be-note">${moveNote}</div>`:''}</div>
-      ${_beNoAdd?'':`<div class="form-group dk-mb14"><label>${t('beAddRidersLabel')}</label>
+      ${_beNoAdd?'':`<div class="form-group dk-mb14"><label>${t(_beBike?'beAddRidersLabel':'shGrpPeople')}</label>
         ${(S._beNewRiders||[]).map((r,i)=>`<div class="dk-be-rrow">
           <input id="be-nr-name-${i}" type="text" aria-label="${t('beRiderPh')}" placeholder="${t('beRiderPh')}" value="${esc(r.name||'')}" maxlength="60" class="dk-f1-m0" data-on-input="${_on("_nameInput",_EL)}"${_beBike?` data-on-change="${_on("_xNameType",_EL,'be-nr-type-'+i)}"`:''}>
-          <input id="be-nr-height-${i}" type="number" min="80" max="230" aria-label="${t('colHeight')}" placeholder="${t('cmUnit')}" value="${esc(r.height||'')}" class="dk-be-rh">
+          ${_deskParty(_beTo)?'':`<input id="be-nr-height-${i}" type="number" min="80" max="230" aria-label="${t('colHeight')}" placeholder="${t('cmUnit')}" value="${esc(r.height||'')}" class="dk-be-rh">`}
           ${_beBike?`<select id="be-nr-type-${i}" aria-label="${t('bikeTypeLabel')}" data-on-change="${_on("_beSyncNewRiders")}" class="dk-be-rt">${_xTypeOpts(bikeTypeOpts(_beOwn,_beNoCarbon),r.type)}</select>`:''}
           <label class="dk-be-rwl" title="${esc(t('menuToWaitlist'))}"><input id="be-nr-wl-${i}" type="checkbox"${r.wl?' checked':''}>${t('waitlistLabel')}</label>
           <button type="button" class="btn-sm btn-muted dk-fs0" data-on-click="${_on("_beRemoveRider",i)}" aria-label="${esc(t('removeRiderAria').replace('{0}',r.name||t('beRemoveRider')))}">&#x2715;</button>
         </div>`).join('')}
-        <button type="button" class="btn-secondary dk-w100-mt8" data-on-click="${_on("_beAddRider")}">+ ${t('beAddRiderBtn')}</button>
+        <button type="button" class="btn-secondary dk-w100-mt8" data-on-click="${_on("_beAddRider")}">+ ${t(_beBike?'beAddRiderBtn':'beAddPersonBtn')}</button>
       </div>`}
       <div class="modal-footer">
         <button class="btn-secondary" data-on-click="${_on("closeBookingEditModal")}">${t('cancelBtn')}</button>
@@ -47829,7 +47834,7 @@ async function _saveBookingEdit(){
   const _nrS=_sessDisp(toSessionId),_nrBike=_needsBike(_nrS),_nrOk=bikeTypeOpts(_ownOffered(_nrS),_noCarbon(_nrS));
   // A row with a height and no name is "Guest of <parent>", as every other add names one (bug hunt 2026-11-10: saved nameless).
   const _nr=(S._beNewRiders||[]).map((r,i)=>({i,name:_titleCaseName(_nameClean(r.name||'')),height:parseInt(r.height)||null,type:_nrBike?_xType(r,_nrOk):(CUST_TYPES.includes(r.type)?r.type:'Any'),wl:!!r.wl})).filter(r=>r.name||r.height).map(r=>r.name?r:{...r,name:_guestOf(name)});
-  if(!_isApprovalRide(_nrS)&&!_isApprovalRide(_sessDisp(e.sessionId))&&!_noGroupAdd(_nrS)){const x=_nr.find(r=>!r.type);if(x){const el=document.getElementById('be-nr-type-'+x.i);_fieldErr(el,t('ridersWalkinErrType'));if(el)el.focus();return;}}
+  if(!_isApprovalRide(_nrS)&&!_isApprovalRide(_sessDisp(e.sessionId))&&!_beNoGroup(_nrS)){const x=_nr.find(r=>!r.type);if(x){const el=document.getElementById('be-nr-type-'+x.i);_fieldErr(el,t('ridersWalkinErrType'));if(el)el.focus();return;}}
   const prev={name:e.name,phone:e.phone||'',height:e.height||null,size:e.size||'',type_preference:e.typePreference,price:e.price??DEFAULT_PRICE,
     session_id:e.sessionId,session_day:e.sessionDay,session_date:e.sessionDate,queue_num:e.queueNum,status:e.status};
   const prevCiAt=e.checkedInAt||undefined; // the Undo puts a rider back on the bike at the time they first checked in
@@ -47855,7 +47860,7 @@ async function _saveBookingEdit(){
   // asked at the first added rider, after the booking's own edit had landed, Pick another type closed the form and the riders typed
   // in were gone. The answer rides with the inserts below (cap): asked once, not again per rider.
   const _soloAppr=x=>_isApprovalRide(x)&&!_isFarm(x),cap={};
-  if(_nr.length&&_nrS&&!_soloAppr(_nrS)&&!_soloAppr(_sessDisp(e.sessionId))&&!_noGroupAdd(_nrS)){
+  if(_nr.length&&_nrS&&!_soloAppr(_nrS)&&!_soloAppr(_sessDisp(e.sessionId))&&!_beNoGroup(_nrS)){
     const _aw=_sessFull(_nrS)||spotsLeft(toSessionId)<_nr.filter(r=>!r.wl).length+(toSessionId!==e.sessionId?1:0);
     if(!await _capPre(_nr.map(r=>({session_id:toSessionId,type_preference:_noCarbon(_nrS)&&r.type==='Road Carbon'?'Any':r.type,status:(r.wl||_aw)?'waitlist':'waiting'})),cap))return;
   }
@@ -47892,7 +47897,7 @@ async function _saveBookingEdit(){
   if(newRiders.length&&(_soloAppr(_sessDisp(toSessionId))||_soloAppr(_sessDisp(e.sessionId)))){
     toast(t('commSoloOnly'),'warning');newRiders=[];S._beNewRiders=[];
   }
-  if(newRiders.length&&_noGroupAdd(_sessDisp(toSessionId))){newRiders=[];S._beNewRiders=[];} // one at a time there (_noGroupAdd); the form shows no row
+  if(newRiders.length&&_beNoGroup(_sessDisp(toSessionId))){newRiders=[];S._beNewRiders=[];} // one at a time there (_noGroupAdd); the form shows no row
   // Group link for the roster: riders under an account parent inherit its customerId (groups
   // already); riders under an "Add group" member join that group_id; a walk-in/staff-created
   // parent has neither, so mint a shared group_id and stamp the parent too (add-group-id.sql).
@@ -47933,7 +47938,7 @@ async function _saveBookingEdit(){
         typePreference:_noCarbon(sessT)&&r.type==='Road Carbon'?'Any':r.type,paid:false,assignedBikeId:null,sessionId:toSessionId,
         sessionDay:moving?patch.session_day:e.sessionDay,sessionDate:moving?patch.session_date:e.sessionDate,
         queueNum:qn,status:rStatus,registeredAt:new Date().toISOString(),walkIn:!!e.walkIn,
-        customerId:e.customerId||null,groupId,groupName:e.groupName||null,groupContact:e.groupContact||null,groupPhone:e.groupPhone||null,price:_isFreeRide(sessT)?0:priceForType(r.type),
+        customerId:e.customerId||null,groupId,groupName:e.groupName||null,groupContact:e.groupContact||null,groupPhone:e.groupPhone||null,price:_isFreeRide(sessT)?0:(_evSeatPrice(sessT)??priceForType(r.type)), // a tee painting place at its seat price (130), not a bike's
         approval:_isApprovalRide(sessT)?(_isFarm(sessT)&&_apprOf(e)!=='approved'?'pending':'approved'):null},false); // riders ADDED to an existing booking are never its first rider — no house perk; a farm night's family member waits on the booking's own decision
       let r2=await _qIns(entryToDB(ent),cap);
       if(r2&&r2.error&&(String(r2.error.code||r2.error.message).includes('23505')||/duplicate|unique/i.test(r2.error.message||''))){

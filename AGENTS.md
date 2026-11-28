@@ -2208,6 +2208,12 @@ Members only (`_infoShowSess` does NOT let it through; the Experiences card's ma
 as made (FEAT_KINDS) inside MicroMobility Experiences (`_evMatch` community). KIND_TRAITS: no bike, no breakfast, no
 gathering (start and end, like yoga); activity waiver; one place per account (`_noGroupAdd`, the database's
 `_paint_entry_guard` ONE_PER_SESSION). Walk-ins allowed. `_isPaint(s)`.
+- **Several people on one booking, staff only (2026-11-28, "add a way to include multiple people under one booking in tee
+  workshop but only staff can do that")**: the booking editor's Add participant takes people on a paint booking
+  (`_deskParty(s)`, `_beNoGroup(s)` = `_noGroupAdd` less the desk party, used only by the editor). Each added person is a row
+  on the holder's account and group at the seat price (`_evSeatPrice`, 130), no height asked. Riders still book one place
+  (`_noGroupAdd` and `_maxRiders` unchanged); the database already lets staff past `_paint_entry_guard`. The walk-in form
+  (which already took a party) now prices each place at the seat price too, as for events and races.
 - **Price**: `paid_ride` true, `sessions.price` 130; `_evSeatPrice` prices it like an event's seat (review box, card foot,
   Details' Price, the booking row), `_fare_now` on the server (migration). The way to pay is told later, so nothing says how
   or where: the ticket's unpaid badge says Pending (as a race's), no `tkPayAmount` line, no Wallet-credit switch

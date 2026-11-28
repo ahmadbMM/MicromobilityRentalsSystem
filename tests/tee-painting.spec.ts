@@ -158,6 +158,39 @@ test.describe('@staff:sessions Tee Painting Workshop', () => {
     expect(await page.evaluate(`[_sessShort(${s}),_sfTheme(${s}),KIND_IC.paint,SESS_MK_IC.paint,_editSeats(${s}),_noGroupAdd(${s})]`)).toEqual(['Painting', 'paint', 'brush', 'brush', true, true]);
     expect(await page.evaluate(`[ANN_TYPES.some(x=>x[0]==='paint'),ANN_HAS.includes('ann_paint')]`)).toEqual([true, true]);
   });
+
+  // The user, 2026-11-28: "add a way to include multiple people under one booking in tee workshop but only staff can do that".
+  test('staff add several people to one booking in the booking editor, each at the seat price; riders still book one', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const one = { session_id: TP, session_day: 'Saturday', session_date: '2099-11-28', phone: '+966500000001', type_preference: 'None',
+      size: '', status: 'waiting', paid: false, price: 130, registered_at: '2099-11-20T10:00:00Z', customer_id: 'c1',
+      id: 'q1', queue_num: 4, name: 'Sara Haddad' };
+    const posts: Record<string, unknown>[] = [];
+    await stubSupabase(page, { sessions: [paint, sat], bikes: [], queue_entries: [one] });
+    await page.route('**/rest/v1/queue_entries*', async (route) => {
+      if (route.request().method() === 'POST') { const b = route.request().postDataJSON(); posts.push(...(Array.isArray(b) ? b : [b])); }
+      await route.fallback();
+    });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    const s = `allSessions().find(x=>x.id==='${TP}')`;
+    // the customer's own paths keep one place per account; only the staff editor takes more
+    expect(await page.evaluate(`[_noGroupAdd(${s}),_beNoGroup(${s}),_maxRiders(${s})]`)).toEqual([true, false, 1]);
+    await page.evaluate(`setStaffTab('queue');S.sfSession='${TP}';renderStaffQueue();showBookingEditModal('q1')`);
+    const modal = page.locator('#booking-edit-modal');
+    const add = modal.locator('.dk-w100-mt8');
+    await expect(add).toHaveText('+ Add participant');
+    await add.click();
+    await add.click();
+    await expect(modal.locator('[id^="be-nr-height-"]')).toHaveCount(0); // no height asked: no bike
+    await modal.locator('#be-nr-name-0').fill('Lina Haddad');
+    await modal.locator('#be-nr-name-1').fill('Omar Haddad');
+    await modal.locator('.modal-footer .btn-primary').click();
+    await expect.poll(() => posts.length).toBe(2);
+    for (const [i, n] of ['Lina Haddad', 'Omar Haddad'].entries())
+      expect(posts[i]).toMatchObject({ name: n, session_id: TP, customer_id: 'c1', price: 130, status: 'waiting' });
+  });
 });
 
 // The Tee Painting Workshop badge (the user, 2026-11-24: "create a badge for it"): the workshop's tee with a brush stroke
