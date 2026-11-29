@@ -4869,10 +4869,17 @@ window.addEventListener('online',()=>{if(!window.qrcode&&document.querySelector(
 // paid (an on-the-house place is marked paid, so it counts), orange once a rider is checked in with money still owed,
 // the usual dark ink otherwise - booked and not yet paid, and a ride that charges nothing. Both inks keep about 5:1
 // against the white tile (the dark one is 16:1), which the desk's scanner and jsQR read like the dark one.
-const _QR_INK={paid:'#077a4b',due:'#c2410c'};
+// A Saturday Social Ride's code says membership instead (the user, 2026-11-29: "show if a customer is a member or not from
+// his qr code on saturday social rides only, remove the old orange and green qr code from saturday social rides and change
+// it to show green qr codes for members and keep it black for non members"): green for a community member (the members
+// gate's own answer, _infoMember, which repaints My Bookings when it comes), the usual dark ink for anyone else - a guest
+// staff added, or while the answer is still on its way. Paid and owed never colour it there. The Apple Wallet pass of a
+// member's Saturday ride is green too (scripts/wallet/wallet-pass.src.js, RIDES.saturday_member).
+const _QR_INK={paid:'#077a4b',due:'#c2410c',member:'#077a4b'};
 function _qrTone(sess,g){
   const due=(g||[]).filter(e=>e&&e.status!=='waitlist'&&e.status!=='cancelled');
   if(!due.length)return'';
+  if(sess&&_rideKind(sess)==='saturday')return _infoMember()?'member':'';
   if(due.every(e=>e.paid))return'paid';
   const free=_isFreeRide(sess)||_isBlood(sess);
   return due.some(e=>(e.status==='active'||e.status==='done')&&!e.paid&&!free&&(e.price??DEFAULT_PRICE)>0)?'due':'';

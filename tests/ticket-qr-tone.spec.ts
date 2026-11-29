@@ -76,9 +76,11 @@ test.describe('@customer:ticket the code\'s colour says paid or owed', () => {
     // checked in on a ride that charges nothing: nothing owed, so never orange
     expect(await tone([{ status: 'active', paid: false, price: 0 }])).toBe('');
     expect(await tone([{ status: 'active', paid: false, price: 75 }], `{id:'x',event_kind:'community',ride_kind:'blood'}`)).toBe('');
-    // a free Saturday ride: nothing owed; a paid one owes its fare
+    // a Saturday ride never says paid or owed: its code says member or not (saturday-member-qr.spec.ts, 2026-11-29)
     expect(await tone([{ status: 'active', paid: false, price: 75 }], `{id:'x',event_kind:'community'}`)).toBe('');
-    expect(await tone([{ status: 'active', paid: false, price: 75 }], `{id:'x',event_kind:'community',paid_ride:true}`)).toBe('due');
+    expect(await tone([{ status: 'active', paid: false, price: 75 }], `{id:'x',event_kind:'community',paid_ride:true}`)).toBe('');
+    // a paid community ride of another kind owes its fare
+    expect(await tone([{ status: 'active', paid: false, price: 75 }], `{id:'x',event_kind:'community',ride_kind:'petromin',paid_ride:true}`)).toBe('due');
     // on the house is marked paid at 0
     expect(await tone([{ status: 'active', paid: true, price: 0 }])).toBe('paid');
     // the lazy placeholder (library not loaded yet) keeps the tone for when it is drawn

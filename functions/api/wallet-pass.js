@@ -1433,6 +1433,18 @@ async function onRequestPost(context) {
     } catch (e) {
     }
   }
+  let member = false;
+  if (_rideOf(sess) === "saturday") {
+    try {
+      const mr = await fetch(`${SUPA}/rest/v1/rpc/community_member`, {
+        method: "POST",
+        headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_id: customerId, p_token: token })
+      });
+      if (mr.ok) member = await mr.json() === true;
+    } catch (e) {
+    }
+  }
   const approvalRide = sess ? _isApprovalRide(sess) : b.approval != null;
   if (approvalRide) {
     if (!sess) return json({ ok: false, error: "session unavailable" }, 503);
@@ -1442,7 +1454,7 @@ async function onRequestPost(context) {
   const { addons, known: addonsKnown } = await _serverAddons(SUPA, ANON, group);
   const lockers = await _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10));
   try {
-    const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers });
+    const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member });
     return new Response(pkpass, {
       headers: {
         "Content-Type": "application/vnd.apple.pkpass",
@@ -1464,7 +1476,8 @@ async function buildPkpass(b, cfg) {
   const sess = cfg.sess || null;
   const ride = _rideOf(sess);
   const isBlood = ride === "blood", bloodVis = isBlood && b.blood_role === "visitor";
-  const skin = (bloodVis ? RIDES.blood_visitor : RIDES[ride]) || RIDES.jcc;
+  const satMember = ride === "saturday" && cfg.member === true;
+  const skin = (bloodVis ? RIDES.blood_visitor : satMember ? RIDES.saturday_member : RIDES[ride]) || RIDES.jcc;
   const approvalNoNum = cfg.approvalRide != null ? !!cfg.approvalRide : sess ? sess.event_kind === "community" && sess.ride_kind !== "snd96" && sess.needs_approval !== false : b.approval != null && b.approval !== "";
   const satNum = approvalNoNum && ride === "saturday" && _commPublished(sess) && group.every((r) => r.approval === "approved" && !r.partner && r.status !== "waitlist");
   const hideNum = approvalNoNum && !satNum;
@@ -1602,7 +1615,7 @@ async function buildPkpass(b, cfg) {
       ]
     }
   };
-  return _seal(pass, { ...PASS_IMAGES, ...RIDE_IMAGES[bloodVis ? "blood_visitor" : ride] || {} }, cfg.signer);
+  return _seal(pass, { ...PASS_IMAGES, ...satMember ? {} : RIDE_IMAGES[bloodVis ? "blood_visitor" : ride] || {} }, cfg.signer);
 }
 async function _seal(pass, art, signer) {
   const files = {};
@@ -2163,6 +2176,8 @@ function _gathersTime(sess) {
 var EXP = { bg: "rgb(255,255,255)", fg: "rgb(26,25,25)", label: "rgb(7,122,75)" };
 var RIDES = {
   saturday: { ...EXP, venue: "Saturday Social Ride" },
+  // A community member's Saturday pass (2026-11-29): a deep brand green with white type (7.9:1) and pale mint labels (6.3:1)
+  saturday_member: { bg: "rgb(4,92,56)", fg: "rgb(255,255,255)", label: "rgb(190,245,215)", venue: "Saturday Social Ride" },
   // The Wednesday Community Ride (2026-11-25): the Saturday ride's look, its own name
   wed: { ...EXP, venue: "Wednesday Community Ride" },
   // The one ride that does not take the near-black field the others use: a dark maroon read

@@ -125,6 +125,20 @@ export async function onRequestPost(context) {
       if (tr.ok) { const v = await tr.json(); if (typeof v === "string") bloodType = v; }
     } catch (e) { /* the pass is still worth issuing without it */ }
   }
+  // A Saturday Social Ride's pass is green for a community member (the user, 2026-11-29: "even make it green on apple pass
+  // booking cards"), as the app's code is (_qrTone). Asked of the members gate itself (community_member, token-checked, a
+  // bare boolean); no answer is not a member, and the pass keeps the ride's usual white.
+  let member = false;
+  if (_rideOf(sess) === "saturday") {
+    try {
+      const mr = await fetch(`${SUPA}/rest/v1/rpc/community_member`, {
+        method: "POST",
+        headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_id: customerId, p_token: token })
+      });
+      if (mr.ok) member = (await mr.json()) === true;
+    } catch (e) { /* the usual pass */ }
+  }
   // A ride staff approve: the app offers the pass only once the rider is approved AND the list
   // is published (_walletOk), and its QR carries no queue number (bookingRef). The server has to
   // hold the same line, or a rider asking here directly gets a signed ticket - queue number and
@@ -145,7 +159,7 @@ export async function onRequestPost(context) {
   const { addons, known: addonsKnown } = await _serverAddons(SUPA, ANON, group);
   const lockers = await _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10));
   try {
-    const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers });
+    const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member });
     return new Response(pkpass, {
       headers: {
         "Content-Type": "application/vnd.apple.pkpass",
@@ -168,7 +182,8 @@ async function buildPkpass(b, cfg) {
   const sess = cfg.sess || null;
   const ride = _rideOf(sess);
   const isBlood = ride === "blood", bloodVis = isBlood && b.blood_role === "visitor";
-  const skin = (bloodVis ? RIDES.blood_visitor : RIDES[ride]) || RIDES.jcc;
+  const satMember = ride === "saturday" && cfg.member === true;
+  const skin = (bloodVis ? RIDES.blood_visitor : satMember ? RIDES.saturday_member : RIDES[ride]) || RIDES.jcc;
   // A ride staff approve never shows a rider their place in the order - not on the app's card,
   // not in its QR code - and the pass is the same ticket. It names the ride where the number
   // goes, and its code carries the ref alone (the desk scanner reads both forms, like the app's
@@ -343,7 +358,9 @@ async function buildPkpass(b, cfg) {
     }
   };
   // A ride with art of its own replaces only the files it names; the icon stays MicroMobility.
-  return _seal(pass, { ...PASS_IMAGES, ...(RIDE_IMAGES[bloodVis ? "blood_visitor" : ride] || {}) }, cfg.signer);
+  // a member's Saturday pass: the green field with the brand's own art (its green strip and mark read on green; the ride's
+  // dawn strip fades to white under the fields, where the white type would vanish)
+  return _seal(pass, { ...PASS_IMAGES, ...(satMember ? {} : RIDE_IMAGES[bloodVis ? "blood_visitor" : ride] || {}) }, cfg.signer);
 }
 // pass.json and the art, hashed into the manifest, the manifest signed, all of it zipped: the .pkpass.
 async function _seal(pass, art, signer) {
@@ -973,6 +990,8 @@ function _gathersTime(sess) {
 const EXP = { bg: "rgb(255,255,255)", fg: "rgb(26,25,25)", label: "rgb(7,122,75)" };
 const RIDES = {
   saturday: { ...EXP, venue: "Saturday Social Ride" },
+  // A community member's Saturday pass (2026-11-29): a deep brand green with white type (7.9:1) and pale mint labels (6.3:1)
+  saturday_member: { bg: "rgb(4,92,56)", fg: "rgb(255,255,255)", label: "rgb(190,245,215)", venue: "Saturday Social Ride" },
   // The Wednesday Community Ride (2026-11-25): the Saturday ride's look, its own name
   wed:      { ...EXP, venue: "Wednesday Community Ride" },
   // The one ride that does not take the near-black field the others use: a dark maroon read

@@ -1234,7 +1234,7 @@
     .tag-logo-vip{width:20px;height:10px;vertical-align:-1px;-webkit-mask-image:url('assets/tag-vip.svg');mask-image:url('assets/tag-vip.svg');}
     .am-chip.tag-brand{color:#fff;gap:6px;padding:3px 10px;}
     /* Food blogger, Food worker, Lawyer, Medical doctor, Senior: the tag's name in place of its mark (2026-11-29). */
-    .tag-nm{display:inline-block;flex-shrink:0;font-weight:700;line-height:1.2;white-space:nowrap;}
+    .tag-nm{display:inline-block;flex-shrink:0;font-weight:600;line-height:1.2;white-space:nowrap;}
     /* Every tag chip has soft corners instead of round ends (the user's pick on the tag redesign page, 2026-11-15). */
     .am-chip.tag-chip{border-radius:var(--sf-r-xs);}
     /* The Petromin tag (2026-10-12): Petromin's logo in its own colours, on the white chip. */
