@@ -574,6 +574,15 @@ Doctor and PIF": bookings, beside the account name, band, filters, Reports; not 
 `wd` is a word drawn on the chip: it is a mark like the HR letters, so it stays in English in every language
 (`_proFace`); the names (`rcbLabel` / `cubLabel`) follow the language. tests/raw-carbon-custom-bike-tags.spec.ts.
 
+## Names on five tag chips (2026-11-29)
+
+The user: "change food blogger, food worker, lawyer, medical doctor, senior badges to have their name instead of logos on
+the tag". `TAG_BRANDS` rows `food_blogger`, `food_worker`, `lawyer`, `doctor`, `senior` carry `nm:1`, and `_tagLogo`
+then writes the tag's name (`tags.name`) as `.tag-nm` (white on the tag's colour, still classed `tag-svg-<cls>` so the
+specs' locators hold) instead of the drawn mark. That covers the tag chips (accounts, Members, Tags page), the tag
+buttons (`_tagFace`) and the tag pop-up. The mark after a holder's name (`_foodChip`, `_fwkChip`, `_proChip1`) and the
+row bands are unchanged.
+
 ## The Banker tag (2026-11-26, migration 20261126150000)
 
 `tags` row `tag_banker` (slug `banker`, name "Banker": anyone who works in banking or finance); locked, never

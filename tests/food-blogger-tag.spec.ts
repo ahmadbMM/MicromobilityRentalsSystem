@@ -45,16 +45,16 @@ const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='
 const accounts = (page: Page) => page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 
 test.describe('@staff:tags The food blogger tag', () => {
-  test('its chip is the drawn fork and knife, white on teal, named by its title', async ({ page }) => {
+  test('its chip is its name, white on teal, named by its title', async ({ page }) => {
     await boot(page);
     await accounts(page);
     const chip = page.locator('#am-cust-rows .am-chip.tag-brand', { has: page.locator('.tag-svg-food') }).first();
     await expect(chip).toBeVisible();
     await expect(chip).toHaveCSS('background-color', TEAL);
     await expect(chip).toHaveAttribute('title', 'Food blogger');
-    await expect(chip.locator('svg.food-ico')).toHaveCount(1);
-    await expect(chip.locator('svg.food-ico path[fill-rule="evenodd"]')).toHaveCount(1); // the bubble with the fork and knife cut out
-    await expect(chip).not.toContainText('Food blogger');
+    // the tag's name in place of the bubble since 2026-11-29 (the user)
+    await expect(chip.locator('.tag-nm')).toHaveText('Food blogger');
+    await expect(chip.locator('svg')).toHaveCount(0);
     // every tag chip has soft corners since the tag redesign (2026-11-15), the food blogger's and a staff-made one alike
     await expect(chip).toHaveCSS('border-radius', '4px');
     await expect(page.locator('#am-cust-rows .am-chip.tag-chip').first()).toHaveCSS('border-radius', '4px');

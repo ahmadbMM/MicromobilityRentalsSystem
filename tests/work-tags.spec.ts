@@ -57,7 +57,7 @@ const sh = (page: Page, id: string) => tr(page, id).locator('td').first().evalua
 const info = (page: Page) => page.locator('#confirm-modal .tag-info');
 
 test.describe('@staff:tags The work tags: Lawyer, HR, Senior, Marketing', () => {
-  test('their chips: the scales on taupe, HR on berry, the tie on chocolate, the word on indigo', async ({ page }) => {
+  test('their chips: the name on taupe, HR on berry, the name on chocolate, the word on indigo', async ({ page }) => {
     await boot(page);
     await accounts(page);
     const chip = (cls: string) => page.locator('#am-cust-rows .am-chip.tag-brand', { has: page.locator('.tag-svg-' + cls) }).first();
@@ -66,7 +66,11 @@ test.describe('@staff:tags The work tags: Lawyer, HR, Senior, Marketing', () => 
       await expect(chip(cls)).toHaveCSS('background-color', col);
       await expect(chip(cls)).toHaveAttribute('title', name);
     }
-    for (const cls of ['law', 'hrt', 'snr']) await expect(chip(cls).locator('svg.pro-ico')).toHaveCount(1);
+    // HR keeps its letters; Lawyer and Senior show their names in place of their marks since 2026-11-29 (the user)
+    await expect(chip('hrt').locator('svg.pro-ico')).toHaveCount(1);
+    await expect(chip('law').locator('.tag-nm')).toHaveText('Lawyer');
+    await expect(chip('snr').locator('.tag-nm')).toHaveText('Senior');
+    for (const cls of ['law', 'snr']) await expect(chip(cls).locator('svg')).toHaveCount(0);
     // Marketing is the word itself, in capitals
     await expect(chip('mkt').locator('.pro-wd')).toHaveText('Marketing');
     await expect(chip('mkt').locator('.pro-wd')).toHaveCSS('text-transform', 'uppercase');

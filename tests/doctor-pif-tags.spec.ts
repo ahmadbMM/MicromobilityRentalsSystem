@@ -52,14 +52,15 @@ const info = (page: Page) => page.locator('#confirm-modal .tag-info');
 const nameRow = (page: Page, name: string) => page.locator('#am-cust-rows .am-cust', { has: page.locator('.am-cust-name', { hasText: name }) });
 
 test.describe('@staff:tags The Medical doctor and PIF & subsidiaries tags', () => {
-  test('their chips: the heartbeat on hospital blue, the PIF logo on white edged in gold, with the company', async ({ page }) => {
+  test('their chips: the name on hospital blue, the PIF logo on white edged in gold, with the company', async ({ page }) => {
     await boot(page);
     await accounts(page);
     const doc = page.locator('#am-cust-rows .am-chip.tag-brand', { has: page.locator('.tag-svg-doc') }).first();
     await expect(doc).toBeVisible();
     await expect(doc).toHaveCSS('background-color', BLUE);
     await expect(doc).toHaveAttribute('title', 'Medical doctor');
-    await expect(doc.locator('svg.pro-ico path')).toHaveAttribute('fill-rule', 'evenodd');
+    await expect(doc.locator('.tag-nm')).toHaveText('Medical doctor'); // the name in place of the ECG since 2026-11-29 (the user)
+    await expect(doc.locator('svg')).toHaveCount(0);
     const pif = nameRow(page, 'Pia Pif').locator('.am-chip.tag-brand', { has: page.locator('img.tag-img-pif') });
     await expect(pif).toHaveCount(1);
     await expect(pif).toHaveCSS('background-color', WHITE);

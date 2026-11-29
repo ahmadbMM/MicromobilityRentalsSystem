@@ -56,11 +56,9 @@ test.describe('@staff:tags The food worker tag', () => {
     await expect(chip).toBeVisible();
     await expect(chip).toHaveCSS('background-color', SLATE);
     await expect(chip).toHaveAttribute('title', 'Food worker');
-    await expect(chip.locator('svg.fwk-ico')).toHaveCount(1);
-    // the redesign (2026-11-15): a head and a three-puff hat over the shoulders, square like the other marks
-    await expect(chip.locator('svg.fwk-ico circle')).toHaveCount(4);
-    await expect(chip.locator('svg.fwk-ico')).toHaveAttribute('viewBox', '0 0 24 24');
-    await expect(chip).not.toContainText('Food worker');
+    // the tag's name in place of the worker since 2026-11-29 (the user)
+    await expect(chip.locator('.tag-nm')).toHaveText('Food worker');
+    await expect(chip.locator('svg')).toHaveCount(0);
   });
 
   test('Accounts: the mark beside a holder\'s name, and on the account page\'s title', async ({ page }) => {
