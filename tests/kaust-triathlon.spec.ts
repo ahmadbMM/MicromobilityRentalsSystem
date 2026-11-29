@@ -151,6 +151,40 @@ test.describe('@customer:ktri KAUST Triathlon open to everyone', () => {
   });
 });
 
+// Road Carbon is subject to availability (the user, 2026-11-29): a pop-up when it is picked, and once for a rider who holds one.
+test.describe('@customer:ktri KAUST Triathlon Road Carbon notice', () => {
+  const MSG = 'Subject to availability, if not available you will be offered an alloy road bike instead.';
+  test('picking Road Carbon in the race step shows the notice', async ({ page }) => {
+    await stubSupabase(page, { sessions: [{ ...ktri, open_to_all: true }, sat], queue_entries: [], 'rpc:community_member': false });
+    await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', email: 'sara@example.com', birth_date: '1995-05-05' });
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`window.open=()=>({opener:1});goLanding()`);
+    await page.locator('.feat-card.feat-kt').first().click();
+    await expect.poll(() => page.evaluate('S.selSession')).toBe(KT);
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await page.locator('#tab-register .kt-race[data-race="oly"]').click();
+    await page.locator('#tab-register .kt-bk[data-bike="rent"]').click();
+    await page.locator('#tab-register .kt-types .toggle-btn[data-ty="Road"]').click();
+    await expect(page.locator('#confirm-modal .kt-cb')).toHaveCount(0);
+    await page.locator('#tab-register .kt-types .toggle-btn[data-ty="Road Carbon"]').click();
+    await expect(page.locator('#confirm-modal .kt-cb')).toContainText(MSG);
+    await page.locator('#confirm-modal .kt-cb-ok').click();
+    await expect(page.locator('#confirm-modal .kt-cb')).toHaveCount(0);
+    expect(await page.evaluate('S.regKtType')).toBe('Road Carbon');
+  });
+  test('a rider who already holds Road Carbon sees it once when the app opens', async ({ page }) => {
+    const mine = { id: 'q1', session_id: KT, session_day: 'Friday', session_date: '2099-12-04', queue_num: 4, name: 'Sara Haddad',
+      phone: '+966500000001', type_preference: 'Road Carbon', size: 'M', height: 176, status: 'waiting', paid: false, price: 0,
+      registered_at: '2099-11-22T10:00:00Z', customer_id: 'c1', tri_race: 'oly', race_reg: 'yes' };
+    await custBoot(page, { 'rpc:my_bookings': [mine], queue_entries: [mine] });
+    await expect(page.locator('#confirm-modal .kt-cb')).toContainText(MSG);
+    await page.locator('#confirm-modal .kt-cb-ok').click();
+    await expect(page.locator('#confirm-modal .kt-cb')).toHaveCount(0);
+    expect(await page.evaluate('_forceKtCbPrompt()')).toBe(false);
+  });
+});
+
 test.describe('@staff:sessions KAUST Triathlon', () => {
   test('the new session form offers it: 50 places, its own id, its short name', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
