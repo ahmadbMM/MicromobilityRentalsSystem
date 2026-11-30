@@ -362,7 +362,8 @@ window.mmLoading=(function(){
   <div id="snav-scrim" data-on-click='["closeStaffNav"]' aria-hidden="true"></div>
   <nav class="tab-nav" id="staff-tab-nav" aria-label="Staff sections">
     <!-- Six groups since 2026-11-10 (the owner, staff round s10, D7): Today, Fleet, Money, People, Partners & web, Admin.
-         Markup only: the section ids, paths, G-key chords and ROLE_TABS are unchanged. -->
+         Markup only: the section ids, paths, G-key chords and ROLE_TABS are unchanged. 24 entries since 2026-11-30 (the owner:
+         regroup the rail): Badge requests, Ask, Testimonials and Chat are People's "Community desk" sub-views (PPL_DESK). -->
     <span class="snav-group" data-group="snavToday" role="heading" aria-level="2">Today</span>
     <button class="tab-btn"        data-stab="dashboard" data-on-click='["setStaffTab","dashboard"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Dashboard</span></button>
     <button class="tab-btn active" data-stab="queue"     data-on-click='["setStaffTab","queue"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Bookings</span></button>
@@ -381,10 +382,6 @@ window.mmLoading=(function(){
     <button class="tab-btn"        data-stab="store"     data-on-click='["setStaffTab","store"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Store</span></button>
     <span class="snav-group" data-group="snavPeople" role="heading" aria-level="2">People</span>
     <button class="tab-btn"        data-stab="community" data-on-click='["setStaffTab","community"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">People</span></button>
-    <button class="tab-btn"        data-stab="badgereq"  data-on-click='["setStaffTab","badgereq"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Badge requests</span></button>
-    <button class="tab-btn"        data-stab="ask"       data-on-click='["setStaffTab","ask"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Ask</span></button>
-    <button class="tab-btn"        data-stab="testimonials" data-on-click='["setStaffTab","testimonials"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Testimonials</span></button>
-    <button class="tab-btn"        data-stab="chat"      data-on-click='["setStaffTab","chat"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Chat</span></button>
     <button class="tab-btn"        data-stab="market"    data-on-click='["setStaffTab","market"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Marketplace</span></button>
     <span class="snav-group" data-group="snavPartners" role="heading" aria-level="2">Partners &amp; web</span>
     <button class="tab-btn"        data-stab="vendors"       data-on-click='["setStaffTab","vendors"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Vendors</span></button>
@@ -889,7 +886,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   completedLabel:'Completed',
   colQueueNum:'#',repColSeq:'No.',colSession:'Session',colBike:'Bike',colColor:'Bike color',colPayment:'Payment',colStatus:'Status',
   cancelBooking:'Cancel',
-  statusWaiting:'Waiting',statusReserved:'Reserved',statusToReserve:'To be reserved',menuToReserve:'To be reserved',menuToWaitlist:'Move to waitlist',toastToWaitlist:'Moved to the waitlist',menuToMainList:'Move to main list',toastToMainList:'Moved to the main list',mainListFullTitle:'The ride is full. Move to the main list anyway?',mainListOfferOut:'The free place is held for an open offer to someone else on the waitlist.',natNewTitle:'A new nationality in Customers',natNewTitleN:'{0} new nationalities in Customers',natNewSub:'These customers come from a country no community member is from yet.',natNewMore:'Show {0} more',natNewOk:'Got it',nnTab:'New nationalities',nnInvSess:'Invite to a session',nnInvited:'Invited',nnInvAny:'Invited or not',nnInvNo:'Not invited',nnInvYes:'Invited',nnInvitedOn:'Invited {0} · {1}',nnNoNews:'Not agreed to news',nnInvite:'Invite',nnInviteAgain:'Invite again',nnCopyMsg:'Copy message',nnOpenAcct:'Open account',nnUndo:'Not invited',nnUndoQ:'Take the invited mark off {0}?',nnLogInvited:'Invited to join the community (new nationality)',nnLogUndo:'Invited mark taken off (new nationality)',nnCopied:'Copied',nnCopyLink:'Copy join link',nnMsgAll:'Message all ({0})',nnToInvite:'To invite',nnNatsNoMember:'Nationalities with no member',nnNatsNobody:'Nationalities with nobody yet',nnNobodyYet:'Nationalities with nobody yet ({0})',nnNobodyHint:'No customer or member is from these yet.',nnEmpty:'Every nationality among our customers has a community member.',natNewQ:'Search name, email, phone or nationality',natNewAllNats:'All nationalities',natNewAnyGender:'Any gender',natNewAnyTime:'Any time',natNewSortName:'Name A to Z',natNewSortNat:'Nationality A to Z',natNewSortBig:'Most customers first',natNewShow:'Show',natNewShowAll:'All',natNewGroup:'Group by nationality',natNewPhone:'Phone',natNewCount:'{0} of {1} customers',natNewNone:'No customer matches these filters.',natNewShowList:'Show list ({0})',ntiNatNew:'{0} ({1}): a nationality the community does not have yet',ntNatNew:'Customers from nationalities the community does not have: {0}',ntkNatNew:'New nationality in Customers',menuClearToReserve:'Clear to be reserved',menuReserveBike:'Reserve bike…',menuReleaseBike:'Release reserved bike',bikeReleasedToast:'Reserved bike released',statusActive:'On bike',statusDone:'Complete',statusNoshow:'No-show',statusCancelled:'Cancelled',statusCancelledByStaff:'Cancelled by Staff',statusCancelledByCustomer:'Cancelled by Customer',
+  statusWaiting:'Waiting',statusReserved:'Reserved',statusToReserve:'To be reserved',menuToReserve:'To be reserved',menuToWaitlist:'Move to waitlist',toastToWaitlist:'Moved to the waitlist',menuToMainList:'Move to main list',toastToMainList:'Moved to the main list',mainListFullTitle:'The ride is full. Move to the main list anyway?',mainListOfferOut:'The free place is held for an open offer to someone else on the waitlist.',natNewTitle:'A new nationality in Customers',natNewTitleN:'{0} new nationalities in Customers',natNewSub:'These customers come from a country no community member is from yet.',natNewMore:'Show {0} more',natNewOk:'Got it',nnTab:'New nationalities',pplGrpDesk:'Community desk',nnInvSess:'Invite to a session',nnInvited:'Invited',nnInvAny:'Invited or not',nnInvNo:'Not invited',nnInvYes:'Invited',nnInvitedOn:'Invited {0} · {1}',nnNoNews:'Not agreed to news',nnInvite:'Invite',nnInviteAgain:'Invite again',nnCopyMsg:'Copy message',nnOpenAcct:'Open account',nnUndo:'Not invited',nnUndoQ:'Take the invited mark off {0}?',nnLogInvited:'Invited to join the community (new nationality)',nnLogUndo:'Invited mark taken off (new nationality)',nnCopied:'Copied',nnCopyLink:'Copy join link',nnMsgAll:'Message all ({0})',nnToInvite:'To invite',nnNatsNoMember:'Nationalities with no member',nnNatsNobody:'Nationalities with nobody yet',nnNobodyYet:'Nationalities with nobody yet ({0})',nnNobodyHint:'No customer or member is from these yet.',nnEmpty:'Every nationality among our customers has a community member.',natNewQ:'Search name, email, phone or nationality',natNewAllNats:'All nationalities',natNewAnyGender:'Any gender',natNewAnyTime:'Any time',natNewSortName:'Name A to Z',natNewSortNat:'Nationality A to Z',natNewSortBig:'Most customers first',natNewShow:'Show',natNewShowAll:'All',natNewGroup:'Group by nationality',natNewPhone:'Phone',natNewCount:'{0} of {1} customers',natNewNone:'No customer matches these filters.',natNewShowList:'Show list ({0})',ntiNatNew:'{0} ({1}): a nationality the community does not have yet',ntNatNew:'Customers from nationalities the community does not have: {0}',ntkNatNew:'New nationality in Customers',menuClearToReserve:'Clear to be reserved',menuReserveBike:'Reserve bike…',menuReleaseBike:'Release reserved bike',bikeReleasedToast:'Reserved bike released',statusActive:'On bike',statusDone:'Complete',statusNoshow:'No-show',statusCancelled:'Cancelled',statusCancelledByStaff:'Cancelled by Staff',statusCancelledByCustomer:'Cancelled by Customer',
   colBookingNum:'Booking #',
   staffQueueTitle:'Staff panel',addWalkin:'+ Walk-in',
   
@@ -1616,7 +1613,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   completedLabel:'مكتملة',
   colQueueNum:'#',repColSeq:'م',colSession:'الجلسة',colBike:'الدراجة',colColor:'لون الدراجة',colPayment:'الدفع',colStatus:'الحالة',
   cancelBooking:'إلغاء',
-  statusWaiting:'في الانتظار',statusReserved:'محجوز',statusToReserve:'بانتظار الحجز',menuToReserve:'بانتظار الحجز',menuToWaitlist:'نقل إلى قائمة الانتظار',toastToWaitlist:'نُقل إلى قائمة الانتظار',menuToMainList:'نقل إلى القائمة الرئيسية',toastToMainList:'نُقل إلى القائمة الرئيسية',mainListFullTitle:'الرحلة ممتلئة. النقل إلى القائمة الرئيسية رغم ذلك؟',mainListOfferOut:'المكان الشاغر محجوز لعرض مفتوح لشخص آخر في قائمة الانتظار.',natNewTitle:'جنسية جديدة بين العملاء',natNewTitleN:'{0} جنسيات جديدة بين العملاء',natNewSub:'هؤلاء العملاء من بلد لا يوجد منه أي عضو في المجتمع حتى الآن.',natNewMore:'عرض {0} آخرين',natNewOk:'حسناً',nnTab:'جنسيات جديدة',nnInvSess:'دعوة إلى جلسة',nnInvited:'الدعوة',nnInvAny:'الكل',nnInvNo:'لم يُدعَ',nnInvYes:'تمت دعوته',nnInvitedOn:'دُعي {0} · {1}',nnNoNews:'لم يوافق على الأخبار',nnInvite:'دعوة',nnInviteAgain:'دعوة مرة أخرى',nnCopyMsg:'نسخ الرسالة',nnOpenAcct:'فتح الحساب',nnUndo:'لم يُدعَ',nnUndoQ:'إزالة علامة الدعوة عن {0}؟',nnLogInvited:'دُعي للانضمام إلى المجتمع (جنسية جديدة)',nnLogUndo:'أُزيلت علامة الدعوة (جنسية جديدة)',nnCopied:'تم النسخ',nnCopyLink:'نسخ رابط الانضمام',nnMsgAll:'مراسلة الكل ({0})',nnToInvite:'للدعوة',nnNatsNoMember:'جنسيات بلا عضو',nnNatsNobody:'جنسيات لا أحد منها بعد',nnNobodyYet:'جنسيات لا أحد منها بعد ({0})',nnNobodyHint:'لا يوجد عميل أو عضو من هذه الجنسيات بعد.',nnEmpty:'كل جنسية بين عملائنا لها عضو في المجتمع.',natNewQ:'ابحث بالاسم أو البريد أو الجوال أو الجنسية',natNewAllNats:'كل الجنسيات',natNewAnyGender:'أي جنس',natNewAnyTime:'أي وقت',natNewSortName:'الاسم أ إلى ي',natNewSortNat:'الجنسية أ إلى ي',natNewSortBig:'الأكثر عملاء أولاً',natNewShow:'عرض',natNewShowAll:'الكل',natNewGroup:'التجميع حسب الجنسية',natNewPhone:'الجوال',natNewCount:'{0} من {1} عميل',natNewNone:'لا يوجد عميل يطابق هذه الفلاتر.',natNewShowList:'عرض القائمة ({0})',ntiNatNew:'{0} ({1}): جنسية ليست في المجتمع بعد',ntNatNew:'عملاء من جنسيات ليست في المجتمع: {0}',ntkNatNew:'جنسية جديدة بين العملاء',menuClearToReserve:'إلغاء بانتظار الحجز',menuReserveBike:'حجز دراجة…',menuReleaseBike:'إلغاء حجز الدراجة',bikeReleasedToast:'تم إلغاء حجز الدراجة',statusActive:'على الدراجة',statusDone:'مكتمل',statusNoshow:'لم يحضر',statusCancelled:'ملغي',statusCancelledByStaff:'ملغي من قِبَل الموظفين',statusCancelledByCustomer:'ملغي من قِبَل العميل',
+  statusWaiting:'في الانتظار',statusReserved:'محجوز',statusToReserve:'بانتظار الحجز',menuToReserve:'بانتظار الحجز',menuToWaitlist:'نقل إلى قائمة الانتظار',toastToWaitlist:'نُقل إلى قائمة الانتظار',menuToMainList:'نقل إلى القائمة الرئيسية',toastToMainList:'نُقل إلى القائمة الرئيسية',mainListFullTitle:'الرحلة ممتلئة. النقل إلى القائمة الرئيسية رغم ذلك؟',mainListOfferOut:'المكان الشاغر محجوز لعرض مفتوح لشخص آخر في قائمة الانتظار.',natNewTitle:'جنسية جديدة بين العملاء',natNewTitleN:'{0} جنسيات جديدة بين العملاء',natNewSub:'هؤلاء العملاء من بلد لا يوجد منه أي عضو في المجتمع حتى الآن.',natNewMore:'عرض {0} آخرين',natNewOk:'حسناً',nnTab:'جنسيات جديدة',pplGrpDesk:'مكتب المجتمع',nnInvSess:'دعوة إلى جلسة',nnInvited:'الدعوة',nnInvAny:'الكل',nnInvNo:'لم يُدعَ',nnInvYes:'تمت دعوته',nnInvitedOn:'دُعي {0} · {1}',nnNoNews:'لم يوافق على الأخبار',nnInvite:'دعوة',nnInviteAgain:'دعوة مرة أخرى',nnCopyMsg:'نسخ الرسالة',nnOpenAcct:'فتح الحساب',nnUndo:'لم يُدعَ',nnUndoQ:'إزالة علامة الدعوة عن {0}؟',nnLogInvited:'دُعي للانضمام إلى المجتمع (جنسية جديدة)',nnLogUndo:'أُزيلت علامة الدعوة (جنسية جديدة)',nnCopied:'تم النسخ',nnCopyLink:'نسخ رابط الانضمام',nnMsgAll:'مراسلة الكل ({0})',nnToInvite:'للدعوة',nnNatsNoMember:'جنسيات بلا عضو',nnNatsNobody:'جنسيات لا أحد منها بعد',nnNobodyYet:'جنسيات لا أحد منها بعد ({0})',nnNobodyHint:'لا يوجد عميل أو عضو من هذه الجنسيات بعد.',nnEmpty:'كل جنسية بين عملائنا لها عضو في المجتمع.',natNewQ:'ابحث بالاسم أو البريد أو الجوال أو الجنسية',natNewAllNats:'كل الجنسيات',natNewAnyGender:'أي جنس',natNewAnyTime:'أي وقت',natNewSortName:'الاسم أ إلى ي',natNewSortNat:'الجنسية أ إلى ي',natNewSortBig:'الأكثر عملاء أولاً',natNewShow:'عرض',natNewShowAll:'الكل',natNewGroup:'التجميع حسب الجنسية',natNewPhone:'الجوال',natNewCount:'{0} من {1} عميل',natNewNone:'لا يوجد عميل يطابق هذه الفلاتر.',natNewShowList:'عرض القائمة ({0})',ntiNatNew:'{0} ({1}): جنسية ليست في المجتمع بعد',ntNatNew:'عملاء من جنسيات ليست في المجتمع: {0}',ntkNatNew:'جنسية جديدة بين العملاء',menuClearToReserve:'إلغاء بانتظار الحجز',menuReserveBike:'حجز دراجة…',menuReleaseBike:'إلغاء حجز الدراجة',bikeReleasedToast:'تم إلغاء حجز الدراجة',statusActive:'على الدراجة',statusDone:'مكتمل',statusNoshow:'لم يحضر',statusCancelled:'ملغي',statusCancelledByStaff:'ملغي من قِبَل الموظفين',statusCancelledByCustomer:'ملغي من قِبَل العميل',
   colBookingNum:'رقم الحجز',
   staffQueueTitle:'لوحة الموظفين',addWalkin:'+ زيارة مباشرة',
   
@@ -2379,9 +2376,8 @@ function setLang(lang,_fromUrl){
     if(b.dataset.stab==='history')_l.textContent=t('tabHistory');
     if(b.dataset.stab==='analytics')_l.textContent=t('tabAnalytics');
     if(b.dataset.stab==='cashier')_l.textContent=t('tabCashier');
-    if(b.dataset.stab==='inventory'){const _lo=(S.inventory||[]).filter(it=>{const q=Number(it.qty)||0,lo=Number(it.low_threshold)||0;return q<=0||(lo>0&&q<=lo);}).length;_l.innerHTML=esc(t('tabInventory'))+(_lo?` <span class="tab-badge" title="${esc(t('invLowAlert').replace('{0}',_lo))}" aria-label="${esc(t('invLowAlert').replace('{0}',_lo))}">${_lo}</span>`:'');}
+    if(b.dataset.stab==='inventory'){const _lo=(S.inventory||[]).filter(it=>{const q=Number(it.qty)||0,lo=Number(it.low_threshold)||0;return q<=0||(lo>0&&q<=lo);}).length;_l.innerHTML=esc(t('tabInventory'))+_railBadge(_lo,t('invLowAlert').replace('{0}',_lo),1);}
     if(b.dataset.stab==='community')_l.innerHTML=_pplTabLabel(); // People, with what waits on staff
-    if(b.dataset.stab==='badgereq')_l.innerHTML=_bdrTabLabel(); // with the requests waiting
     if(b.dataset.stab==='website')_l.textContent='micromobility.sa'; // the address is the name, in every language
     if(b.dataset.stab==='workshop')_l.innerHTML=_wsTabLabel(); // with the count of new requests
     if(b.dataset.stab==='messages')_l.innerHTML=_smTabLabel(); // with the count of new messages
@@ -8127,6 +8123,12 @@ let _navRestoring=false;
 // Bookings stays date-less (the 2026-09-22 rule: it opens on tonight's ride): a ride picked on the
 // page adds ?session=<id>, so that link can be shared, and a plain /bookings still lands on tonight.
 const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
+// People's Community desk (2026-11-30, the owner: regroup the rail): Chat, Ask, Badge requests and Testimonials keep their
+// section ids (rights, G-chords, the palette and the bell open them as before) and are drawn as People's sub-views at
+// /people/<segment>; their old addresses (/chat, /ask, /badge-requests, /testimonials) still open them, and the first paint
+// writes the new address. Their numbers roll up onto People's rail count (_pplTabLabel).
+const PPL_DESK=['chat','ask','badgereq','testimonials'];
+const PPL_DESK_SEG={chat:'chat',ask:'ask',badgereq:'badge-requests',testimonials:'testimonials'};
 const CUST_PATHS={register:'reserve',myrides:'my-bookings',account:'account',members:'members'};
 // The account page's three parts (the owner, 2026-11-09): Account at /account, then /account/stats and /account/badges.
 const ACC_VIEWS=['account','stats','badges'];
@@ -8211,7 +8213,7 @@ function _setSub(tab,seg){
   else if(tab==='market')(S._mk=S._mk||{}).view=key;
 }
 function _pathFor(st){
-  if(st.view==='staff'){const b=STAFF_PATHS[st.stab]||'bookings';return'/'+b+(st.sub?'/'+st.sub:'');}
+  if(st.view==='staff'){const b=PPL_DESK_SEG[st.stab]?'people/'+PPL_DESK_SEG[st.stab]:STAFF_PATHS[st.stab]||'bookings';return'/'+b+(st.sub?'/'+st.sub:'');}
   if(st.view==='customer')return'/'+(CUST_PATHS[st.ctab]||'reserve')+(st.ctab==='account'&&st.sub?'/'+st.sub:'');
   return st.auth==='signup'?'/'+SIGNUP_PATH:'/';
 }
@@ -8230,6 +8232,7 @@ function _parsePath(pathname){
   if(!stab||segs.length>3)return null;
   const sub=segs.slice(1).join('/');
   if(segs[0]==='community'&&sub==='stats')return{view:'staff',stab:'analytics',sub:'community'};
+  if(stab==='community'){const d=PPL_DESK.find(k=>PPL_DESK_SEG[k]===segs[1]);if(d)return{view:'staff',stab:d,sub:segs.slice(2).join('/')};} // People's Community desk
   if(stab==='history'&&sub==='customers')return{view:'staff',stab:'community',sub:'activity'};
   // Sessions was a view of Bookings until 2026-11-06: /bookings/sessions and its calendar open the section.
   if(stab==='queue'&&(sub==='sessions'||sub==='sessions/calendar'))return{view:'staff',stab:'sessions',sub:sub==='sessions'?'':'calendar'};
@@ -8354,8 +8357,15 @@ function _rideKind(s){
 // ride, so the three things a Saturday ride quietly implied — a bike to size, a breakfast
 // stop afterwards, a gathering time before the start — each have to be asked rather than
 // assumed. Anything absent from the table answers yes, so adding a kind costs one row.
-const KIND_TRAITS={wed:{breakfast:false},swim:{bike:false,breakfast:false,gathering:false},workshop:{bike:false,breakfast:false,gathering:false},event:{bike:false,breakfast:false,gathering:false},petromin:{gathering:false},snd96:{breakfast:false},runher:{bike:false},vlap:{bike:false,breakfast:false},arena:{bike:false,breakfast:false,gathering:false},defe5k:{bike:false,breakfast:false,gathering:false},blood:{bike:false,breakfast:false,gathering:false},yoga:{bike:false,breakfast:false,gathering:false},farm:{bike:false,breakfast:false},ktri:{bike:false,breakfast:false,gathering:false},paint:{bike:false,breakfast:false,gathering:false},testride:{breakfast:false,gathering:false}}; // the Farm House Night gathers: arrival, then dinner (2026-11-13) // Run for Her has a breakfast spot, told when staff choose, as the Saturday ride (the owner, 2026-10-14)
+// The session-kind capability table (2026-11-30, the staff UI round: a kind's rules were hand-listed in a dozen helpers).
+// One object per kind. Yes unless the row says false: bike (a bike to size), breakfast, gathering, waiver, groupAdd (the
+// roster's Add group), walkin (Walk-in), addRider (Add rider), ownTitle (the session form's own name). No unless the row
+// says true: race (a race's step), deskParty (staff put several people on one booking), editSeats (the form's seat
+// count; an approval ride has one too, from its row), ownPrice (the form's price). Who may book (members, approval) is
+// the row's own columns, not the kind. Keep it on one line, bike first where it is false: tests/updates-list.spec.ts reads it.
+const KIND_TRAITS={saturday:{groupAdd:false,walkin:false,ownTitle:false},jcc:{addRider:false,ownTitle:false},wed:{breakfast:false,editSeats:true},swim:{bike:false,breakfast:false,gathering:false,groupAdd:false,walkin:false},workshop:{bike:false,breakfast:false,gathering:false},event:{bike:false,breakfast:false,gathering:false,editSeats:true,ownPrice:true},petromin:{gathering:false,addRider:false},snd96:{breakfast:false},runher:{bike:false,groupAdd:false,walkin:false,editSeats:true},vlap:{bike:false,breakfast:false,race:true,groupAdd:false,walkin:false,editSeats:true,ownPrice:true},arena:{bike:false,breakfast:false,gathering:false,race:true,groupAdd:false,walkin:false,editSeats:true,ownPrice:true},defe5k:{bike:false,breakfast:false,gathering:false,groupAdd:false,walkin:false,editSeats:true},blood:{bike:false,breakfast:false,gathering:false,groupAdd:false,walkin:false,addRider:false,editSeats:true},yoga:{bike:false,breakfast:false,gathering:false,groupAdd:false,editSeats:true},farm:{bike:false,breakfast:false},ktri:{bike:false,breakfast:false,gathering:false,groupAdd:false},paint:{bike:false,breakfast:false,gathering:false,groupAdd:false,deskParty:true,editSeats:true,ownPrice:true},testride:{breakfast:false,gathering:false,ownTitle:false}}; // the Farm House Night gathers: arrival, then dinner (2026-11-13) // Run for Her has a breakfast spot, told when staff choose, as the Saturday ride (the owner, 2026-10-14)
 function _kindHas(k,trait){const tr=KIND_TRAITS[k];return !tr||tr[trait]!==false;}
+function _kindIs(k,trait){const tr=KIND_TRAITS[k];return !!tr&&tr[trait]===true;} // the traits that are no unless the row says true
 function _needsBike(s){return _kindHas(_rideKind(s),'bike');}
 // Does the activity ask the customer to sign anything? Every kind does since 2026-10-03 (the owner:
 // no booking without agreeing); a kind could still opt out with waiver:false in KIND_TRAITS.
@@ -8451,15 +8461,15 @@ function _isApprovalRide(s){return _isCommunity(s)&&(s.needs_approval!==false);}
 // The Tee Painting Workshop books one place per account online, but staff may put several people on one booking from the
 // booking editor (the user, 2026-11-28: "add a way to include multiple people under one booking in tee workshop but only staff
 // can do that"); the database lets staff past _paint_entry_guard. _beNoGroup is the editor's _noGroupAdd.
-function _deskParty(s){return _isPaint(s);}
+function _deskParty(s){return !!s&&_kindIs(_rideKind(s),'deskParty');}
 function _beNoGroup(s){return _noGroupAdd(s)&&!_deskParty(s);}
-function _noGroupAdd(s){const k=s&&_rideKind(s);return k==='saturday'||k==='runher'||k==='defe5k'||k==='blood'||k==='swim'||k==='yoga'||k==='ktri'||k==='paint'||_isRace(s);}
+function _noGroupAdd(s){return !!s&&!_kindHas(_rideKind(s),'groupAdd');}
 // No walk-ins on the Triathlon Pool Session, a Saturday ride or Run for Her, and no Add rider on Petromin or a
 // circuit night (the owner, 2026-10-07: "remove the walk in button from triathlon pool session saturday social
 // ride and run for her, and remove add rider from petromin and jcc sessions"). The roster's buttons (and the
 // phone's walk-in button) go on those rides, and neither dialog offers them in its ride list.
-function _noWalkin(s){const k=s&&_rideKind(s);return k==='swim'||k==='saturday'||k==='runher'||k==='defe5k'||k==='blood'||_isRace(s);}
-function _noAddRider(s){const k=s&&_rideKind(s);return k==='petromin'||k==='jcc'||k==='blood';}
+function _noWalkin(s){return !!s&&!_kindHas(_rideKind(s),'walkin');}
+function _noAddRider(s){return !!s&&!_kindHas(_rideKind(s),'addRider');}
 // Men only, women only or mixed (the owner, 2026-10-27: "i want the triathlon pool sessions to be for male only or
 // female only or mixed and to be mentioned on the card and event everywhere and only allow the gender selected to
 // book it"). sessions.gender_only is 'male', 'female' or null (mixed). Staff choose it on the pool session's form
@@ -8835,7 +8845,7 @@ function _runKmTxt(v){return t('runKm').replace('{0}',String(v));}
 // Events (2026-09-28): the card shows while any event is on the books, like the National Day ride.
 function _eventsLive(){return allSessions().some(s=>_rideKind(s)==='event'&&_sessLive(s)&&!_sessPastDay(s));}
 // The seat price of an event, or null for anything else (a bike ride prices by type).
-function _evSeatPrice(s){return (_rideKind(s)==='event'||_isRace(s)||_rideKind(s)==='paint')?Math.max(0,Number(s&&s.price)||0):null;}
+function _evSeatPrice(s){return _kindIs(_rideKind(s),'ownPrice')?Math.max(0,Number(s&&s.price)||0):null;}
 // One class on <body> carries the whole National Day skin; styles.css redefines the surface
 // tokens under it, so nothing that paints the flow has to know the ride has its own colours.
 function _sndOn(){
@@ -14164,7 +14174,7 @@ const VL_DIV_KM={so:4,se:4,op:6.1,el:6.1};
 // receipt that staff confirm (AR_BANK, _vtAsk), with no "I have a ticket"; _arHold keeps the QR code and the number off
 // the ticket until the place is paid. The team code stays: the partner books with it.
 function _isArena(s){return !!s&&_rideKind(s)==='arena';}
-function _isRace(s){const k=s&&_rideKind(s);return k==='vlap'||k==='arena';}
+function _isRace(s){return !!s&&_kindIs(_rideKind(s),'race');}
 // An Arena Heros place not paid yet: no QR code and no number anywhere the athlete looks (the owner, 2026-11-02).
 function _arHold(s,g){return _isArena(s)&&(Array.isArray(g)?g:[g]).some(e=>!!e&&!e.paid&&Number(e.price??s.price??0)>0);}
 const RACE_KIND={vlap:{races:VL_RACES,divs:VL_DIVS,pfx:'VL',price:150},arena:{races:['wd','md'],divs:['op','el'],pfx:'AH',price:140}};
@@ -16958,6 +16968,7 @@ function setStaffTab(tab,o){
   if(tab==='riders'){S.queueView='petromin';if(!S.ridersSession||S.ridersSession==='all')S.ridersSession=_pmDefaultNight()||'all';tab='queue';} // the Riders tab is the Petromin page in Queue now
   if(tab==='market'&&S._mkMode===undefined)S._mkWant=Date.now(); // the Marketplace, asked for before the database said it has it: opened once it does (_mkProbe), when asked for: an answer that comes much later leaves the page where the staffer is
   if((tab==='store'||tab==='payments')&&S._storeReady===undefined)S._stoWant=tab; // asked before the database said it has them: opened once it does (_stoProbe)
+  if(tab==='community'&&!_deskTabOk(tab)){const d=_pplDeskTabs()[0];if(d)tab=d;} // People's rail button for an account with only its Community desk views
   if(!_deskTabOk(tab)){_n6uNoTab(tab);tab=_firstTab();} // Front Desk mode: only its own sections (DESK_TABS); an account: only its own list
   if(tab==='queue'&&S.staffTab!=='queue')_autoSelectSession(); // opening the queue: back to the current session
   if(tab==='queue'&&o&&o.sid&&o.sid!=='all'&&!String(o.sid).startsWith('pm:')){if(S.queueView==='petromin')S.queueView='bookings';_sfDayGuard(o.sid);S.sfSession=o.sid;S.sfLimit=150;S._sfPicked=true;} // setSfSession's state, without its paint
@@ -17467,8 +17478,8 @@ function renderStaffTabs(){
   if(!_deskTabOk(S.staffTab))S.staffTab=_firstTab();
   document.getElementById('staff-tab-nav').classList.toggle('desk-mode',_desk); // ERP rail: suite labels hide in Front Desk mode
   document.querySelectorAll('#staff-tab-nav .tab-btn').forEach(b=>{
-    b.style.display=_deskTabOk(b.dataset.stab)&&_simpleTabOk(b.dataset.stab)?'':'none';
-    const _on=b.dataset.stab===S.staffTab;
+    b.style.display=_railTabOk(b.dataset.stab)?'':'none';
+    const _on=b.dataset.stab===S.staffTab||b.dataset.stab==='community'&&PPL_DESK.includes(S.staffTab); // People is lit on its Community desk views too
     b.classList.toggle('active',_on);
     if(_on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
@@ -31201,11 +31212,41 @@ async function _askCount(force){
   else if(r&&r.error&&_rpcAbsent(r.error))S._askGone=true; // a database from before Ask: no number, and the section says so
   _askRailSync();
 }
-// The rail's name and the answers waiting, in the language on screen (the label loop in render() leaves this one alone).
-function _askRailSync(){
-  const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="ask"] .snav-lbl');if(!l)return;
-  const n=S._askN|0,k=S.lang+'|'+n;if(l.dataset.k===k)return;l.dataset.k=k;
-  l.innerHTML=esc(t('tabAsk'))+(n?` <span class="tab-badge" title="${esc(t('tabAskWait').replace('{0}',n))}">${n}</span>`:'');
+// The answers waiting: People's rail count and Ask's tab on People's Community desk (2026-11-30).
+function _askRailSync(){_pplRailSync();}
+// ── The rail's counts (2026-11-30): one helper for a section's name and its number on the rail (99+ above 99, _railBadge),
+// written only when the name or the number changed. People's Community desk (Chat, Ask, Badge requests, Testimonials) is
+// drawn by _pplDeskHead under each of those views' title, and its numbers roll up onto People's (_pplTabLabel). ──
+function _railCount(tab,name,n,title){
+  const l=document.querySelector(`#staff-tab-nav .tab-btn[data-stab="${tab}"] .snav-lbl`);if(!l)return;
+  n=Math.max(0,Math.floor(Number(n))||0);const k=name+'|'+n;if(l.dataset.k===k)return;l.dataset.k=k; // the name itself, not the language's code: a language's words can arrive after the paint that asked for them
+  l.innerHTML=esc(name)+_railBadge(n,title);
+}
+// People's groups as one row: the People views' groups (who can open People) and the Community desk (who can open any of
+// its views). on: the group lit.
+function _pplGrpRow(on){
+  const n=x=>x?` (${x})`:'',D=_pplDeskTabs(),dn=D.reduce((a,k)=>a+_pplDeskN(k),0);
+  const b=(g,l,fn,arg)=>`<button type="button" class="filter-pill${on===g?' active':''}" aria-pressed="${on===g}" data-ppl-grp="${g}" data-on-click="${_on(fn,arg)}">${l}</button>`;
+  const h=(_deskTabOk('community')?PPL_GROUPS.map(([g,k,vs])=>b(g,esc(t(k))+(g==='accounts'?n(_pplWaitN()):''),'setCommTab',vs[0])).join(''):'')+(D.length?b('desk',esc(t('pplGrpDesk'))+n(dn),'setStaffTab',D[0]):'');
+  return`<div class="filter-row cmy-nav" id="ppl-grp">${h}</div>`;
+}
+const PPL_DESK_NM={chat:'chsRail',ask:'tabAsk',badgereq:'bdrStTitle',testimonials:'qtTitle'};
+// What waits on the desk, for People's rail number and its title (_pplTabLabel reaches it by a built name): [count, words].
+function _pplDeskWaits(){const W={chat:'chsWaitN',ask:'tabAskWait',badgereq:'bdrStWaitN',testimonials:'qtWaitN'};return _pplDeskTabs().map(k=>[_pplDeskN(k),k]).filter(x=>x[0]>0).map(([x,k])=>[x,t(PPL_DESK_NM[k])+': '+t(W[k]).replace('{0}',x)]);}
+function _pplDeskRow(cur){
+  const D=_pplDeskTabs(),n=x=>x?` (${x})`:'';
+  return`<div class="filter-row cmy-nav ppl-sub" id="ppl-desk-nav">${D.map(k=>`<button type="button" class="filter-pill${cur===k?' active':''}" aria-pressed="${cur===k}" data-ppl-desk="${k}" data-on-click="${_on('setStaffTab',k)}">${esc(t(PPL_DESK_NM[k]))}${n(_pplDeskN(k))}</button>`).join('')}</div>`;
+}
+// Under a Community desk view's title: People's groups, then the desk's own views. An account with one of them alone and no
+// People sees no rows.
+function _pplDeskHead(cur){return _deskTabOk('community')||_pplDeskTabs().length>1?`<div class="ppl-desk">${_pplGrpRow('desk')}${_pplDeskRow(cur)}</div>`:'';}
+// A count changed: People's rail number, and the rows above when People or a desk view is on screen.
+function _pplRailSync(){
+  _pplTabLabelSync();
+  if(S.view!=='staff')return;
+  const g=document.getElementById('ppl-grp');
+  if(g&&(S.staffTab==='community'||PPL_DESK.includes(S.staffTab))){const a=g.querySelector('.filter-pill.active');g.outerHTML=_pplGrpRow(a?a.dataset.pplGrp:'');}
+  const d=document.getElementById('ppl-desk-nav');if(d&&PPL_DESK.includes(S.staffTab))d.outerHTML=_pplDeskRow(S.staffTab);
 }
 // ── Testimonials: the rail's number (2026-11-18, migration 20261119120000) ──────────────────────────────────────────
 // The testimonials waiting for review, read with the waiting ones only (staff_testimonials('pending'): its counts and
@@ -31219,12 +31260,8 @@ async function _tsmCount(force){
   else if(r&&r.error&&_rpcAbsent(r.error))S._tsmGone=true; // a database from before them: no number, and the section says so
   _tsmRailSync();
 }
-// The rail's name and the testimonials waiting, in the language on screen (the label loop in render() leaves it alone).
-function _tsmRailSync(){
-  const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="testimonials"] .snav-lbl');if(!l)return;
-  const n=S._tsmN|0,k=S.lang+'|'+n;if(l.dataset.k===k)return;l.dataset.k=k;
-  l.innerHTML=esc(t('qtTitle'))+(n?` <span class="tab-badge" title="${esc(t('qtWaitN').replace('{0}',n))}">${n}</span>`:'');
-}
+// The testimonials waiting: People's rail count and their tab on the Community desk (2026-11-30).
+function _tsmRailSync(){_pplRailSync();}
 // ── Chat: the rail's number (2026-11-20, migration 20261120233000) ─────────────────────────────────────────────────
 // The chat's reported messages nobody has looked at (hub_chat_waiting), at most every two minutes, on any section
 // (_secPolls); the section's own reads set it too (_chsRowsSet). A database without the chat leaves the name alone.
@@ -31237,12 +31274,8 @@ async function _chsCount(force){
   else if(r&&r.error&&['PGRST205','42P01'].includes(String(r.error.code||'')))S._chsGone=true;
   _chsRailSync();
 }
-// The rail's name and the reported messages waiting, in the language on screen (the label loop in render() leaves it alone).
-function _chsRailSync(){
-  const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="chat"] .snav-lbl');if(!l)return;
-  const n=S._chsN|0,k=S.lang+'|'+n;if(l.dataset.k===k)return;l.dataset.k=k;
-  l.innerHTML=esc(t('chsRail'))+(n?` <span class="tab-badge" title="${esc(t('chsWaitN').replace('{0}',n))}">${n>99?'99+':n}</span>`:'');
-}
+// The reported messages waiting: People's rail count and Chat's tab on the Community desk (2026-11-30).
+function _chsRailSync(){_pplRailSync();}
 // ── Safety feedback: the rail's number and the bell (2026-11-21, migration 20261121400000) ─────────────────────────
 // The new ones (staff_safety_list('new'): its counts and those rows) at most every five minutes, on any section
 // (_secPolls); the section's own read sets it too. A crash or an injury among the new ones is also a line in the bell
@@ -31262,11 +31295,7 @@ function _sfsCountSet(d){
   try{_ntSync();}catch(_){}
 }
 // The rail's name and the new ones, in the language on screen (the label loop in render() leaves it alone).
-function _sfsRailSync(){
-  const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="safety"] .snav-lbl');if(!l)return;
-  const n=S._sfsN|0,k=S.lang+'|'+n;if(l.dataset.k===k)return;l.dataset.k=k;
-  l.innerHTML=esc(t('sfsTitle'))+(n?` <span class="tab-badge" title="${esc(t('sfsNewN').replace('{0}',n))}">${n>99?'99+':n}</span>`:'');
-}
+function _sfsRailSync(){const n=S._sfsN|0;_railCount('safety',t('sfsTitle'),n,t('sfsNewN').replace('{0}',n));}
 // ── Safety feedback, the staff section (the user, 2026-11-21: "i dont want it to be an incident report but more of a way
 // we can gather info and feedback on how we can make our services better and safer and more responsive"; migration
 // 20261121400000) ──
@@ -31590,7 +31619,7 @@ function renderTestimonials(){
         f:[main,adv,[..._fS(_tsmV,'about src stars'),..._fS(_tsmV,'ph feat',true)],renderTestimonials]})}</div>
       <div id="tsm-list">${_tsmListHtml()}</div>`;
   }
-  el.innerHTML=`<h1 class="page-title">${esc(t('qtTitle'))}</h1><div class="form-section ws-mt0">${body}</div>`;
+  el.innerHTML=`<h1 class="page-title">${esc(t('qtTitle'))}</h1>${_pplDeskHead('testimonials')}<div class="form-section ws-mt0">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
 }
 // The switch (admins): a question naming what it turns on or off, then site_content testimonials.on, logged with an Undo.
@@ -31838,11 +31867,7 @@ async function _mkCount(force){
   _mkRailSync();
 }
 // The rail's name and what waits for the team, in the language on screen (the label loop in render() leaves it alone).
-function _mkRailSync(){
-  const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="market"] .snav-lbl');if(!l)return;
-  const n=S._mkN|0,nm=t('mkTitle'),k=nm+'|'+n;if(l.dataset.k===k)return;l.dataset.k=k; // the name itself, not the language's code: a language's words can arrive after the paint that asked for them
-  l.innerHTML=esc(nm)+(n?` <span class="tab-badge" title="${esc(t('mkRailN').replace('{0}',n))}">${n}</span>`:'');
-}
+function _mkRailSync(){const n=S._mkN|0;_railCount('market',t('mkTitle'),n,t('mkRailN').replace('{0}',n));}
 // Draws the section again when it is on screen: after a read or a write lands, here and in MK-S2.
 function _mkPaint(){if(S.view==='staff'&&S.staffTab==='market')renderMarket();}
 // ── The registry ──
@@ -32408,7 +32433,7 @@ function renderMarket(){
 // away once the page or the section is left (setStaffTab calls this after the address moved; the part after each paint).
 function _askAddr(){
   try{
-    const u=new URL(location.href),A=S._askS,on=S.view==='staff'&&S.staffTab==='ask'&&/^\/ask\/?$/i.test(u.pathname);
+    const u=new URL(location.href),A=S._askS,on=S.view==='staff'&&S.staffTab==='ask'&&/^\/(people\/)?ask\/?$/i.test(u.pathname); // /people/ask since 2026-11-30
     if(on&&(!A||A.want))return; // the section has yet to read what the address names
     const C=on&&A.cur,v=C&&C.id!=null?String(C.id)+(C.tab&&C.tab!=='setup'?'.'+C.tab:''):'';
     if((u.searchParams.get('ask')||'')===v)return;
@@ -32560,7 +32585,7 @@ function _askListHtml(){
         extra:_askCan()?`<button type="button" class="btn-sm btn-primary ask-new" data-on-click="${_on('_askNew')}">${_askIc('plus',13)} ${esc(t('askNew'))}</button>`:''})}</div>
       <div class="ask-list" id="ask-list">${L.map(_askRowHtml).join('')||_emptyState(esc(t(A.pages.length?'askNoMatch':'askEmpty')))}</div>`;
   }
-  return`<h1 class="page-title">${esc(t('tabAsk'))}</h1><div class="form-section ws-mt0">${body}</div>`;
+  return`<h1 class="page-title">${esc(t('tabAsk'))}</h1>${_pplDeskHead('ask')}<div class="form-section ws-mt0">${body}</div>`;
 }
 
 // ── One page: its setup, its answers, its results ──
@@ -37843,7 +37868,7 @@ function _nsCopy(s,T){
   T.newSessTitle=s.title||'';T.newSessTitleAr=s.title_ar||'';
   // An event's own words, price and audience, and any ride's route, come across too; a field the
   // original lacks is cleared, so nothing typed into an earlier form rides along.
-  T.newSessDesc=s.description||'';T.newSessPrice=s.price!=null&&['event','vlap','arena','paint'].includes(_rideKind(s))?String(s.price):''; // a Victory Lap's price too: it fell to the 150 default (bug hunt 2026-10-28); the Arena race's
+  T.newSessDesc=s.description||'';T.newSessPrice=s.price!=null&&_kindIs(_rideKind(s),'ownPrice')?String(s.price):''; // a Victory Lap's price too: it fell to the 150 default (bug hunt 2026-10-28); the Arena race's
   T.newSessOpenAll=s.open_to_all!==false;T.newSessRoute=s.route_slug||'';
   T.newSessGender=_sessGender(s)||''; // men only or women only comes across too (2026-10-27)
   T.newSessSpots=s.spots!=null?String(s.spots):'';T.newSessKm=_rgKmOf(s);T.newSessInv=''; // each night has its own invitation
@@ -38291,7 +38316,7 @@ function _on__n6sEdit_bg(event,el){if(event.target===el)closeConfirm()}
 function _n6sEditOpen(){
   const host=document.getElementById('confirm-modal');if(!host)return;
   const list=(S.sessSel||[]).map(_sessGet).filter(s=>s&&s.status!=='deleted');if(!list.length)return;
-  const paid=list.every(s=>['event','vlap','arena','paint'].includes(_rideKind(s))),bikes=list.some(s=>_needsBike(s))&&_n6sCol('closed_types');
+  const paid=list.every(s=>_kindIs(_rideKind(s),'ownPrice')),bikes=list.some(s=>_needsBike(s))&&_n6sCol('closed_types');
   const empty=isAdmin()?_n6sEmpty(list).length:0;
   const fld=(id,lbl,inp)=>`<label class="filter-field" for="${id}"><span class="filter-field-lbl">${esc(lbl)}</span>${inp}</label>`;
   host.style.display='block';
@@ -38335,7 +38360,7 @@ async function _n6sEditApply(){
       else if(typeof sl._total==='number'){sl._total=n;p.capacity=n;slc=true;}
       else miss=true;}
     if(desc)p.description=desc.slice(0,2000);
-    if(pr!==''&&['event','vlap','arena','paint'].includes(_rideKind(s))){const n=Math.max(0,Math.min(5000,parseFloat(pr)||0));p.price=n;if(_rideKind(s)==='event')p.paid_ride=n>0;}
+    if(pr!==''&&_kindIs(_rideKind(s),'ownPrice')){const n=Math.max(0,Math.min(5000,parseFloat(pr)||0));p.price=n;if(_rideKind(s)==='event')p.paid_ride=n>0;}
     if(tcOn&&_needsBike(s)&&'closed_types' in s){const off=_tcTypes(s),set=tcSet.filter(x=>off.includes(x));if(off.length&&set.length>=off.length)miss=true;else p.closed_types=set;}
     if(slc)p.bike_slots=JSON.stringify(sl);
     if(miss)skipped++;
@@ -39387,7 +39412,7 @@ function renderSessions(){
       </div>
       ${_esMeetHtml(editSess)}${_esRsHtml(editSess)}
       ${_nsRouteHtml(true,editSess)}
-      ${['petromin','swim','workshop','runher','vlap','arena','defe5k','event','snd96','blood','yoga','farm','ktri','paint','wed'].includes(_rideKind(editSess))?`
+      ${_kindHas(_rideKind(editSess),'ownTitle')?`
       <div class="form-group ss-mb16">
         <label for="es-title">${t(_needsBike(editSess)?'sessRideNameLabel':'sessSessNameLabel')} &nbsp;<span class="label-hint">${t(_needsBike(editSess)?'sessRideNameHint':'sessSessNameHint')}</span></label>
         <input type="text" id="es-title" maxlength="60" value="${esc(_stockEvName(S.editSessTitle)?'':(S.editSessTitle||''))}" placeholder="${esc(_evName({...editSess,title:null,title_ar:null}))}" data-on-input="${_on("_on_renderSessions_31",_EV,_EL)}" class="ss-mw340">
@@ -39986,7 +40011,7 @@ const SESS_EDIT_COLS=['public_at','day','session_date','capacity','status','bike
 // showed the fleet picker and every Save was refused with "add bikes". The Arena Heros race the same (2026-10-28).
 // Hatha Yoga too (bug hunt 2026-11-18): the seats form makes it with no approval and no bikes, so it opened as a bike
 // session with none and every Save was refused with "add bikes".
-function _editSeats(s){const k=_rideKind(s);return _isApprovalRide(s)||k==='event'||k==='yoga'||k==='paint'||k==='wed'||_isRace(s)||_isRun(s)||_isBlood(s);}
+function _editSeats(s){return _isApprovalRide(s)||!!s&&_kindIs(_rideKind(s),'editSeats');}
 function _sessEditCols(row){const o={};SESS_EDIT_COLS.forEach(k=>{if(row&&k in row)o[k]=row[k];});return o;}
 // A ride's stock name, in any language this page has loaded. Such a title is not a name staff
 // gave the ride: it is the label of whoever saved it, and stored it made a Saturday ride read
@@ -40304,7 +40329,7 @@ async function _saveSessionEdit(){
     // could not be deleted and made again, so a wrong price needed the developer. paid_ride follows the price, as the form that made it.
     // Victory Lap's and the Arena race's price per athlete as well (SS03): a wrong price meant deleting the session,
     // refused once anyone had booked. Their paid_ride stays as made; only the price moves.
-    const _wcEd=_kindEdit==='wed',_evEd=_kindEdit==='event',_tpEd=_kindEdit==='paint',_prEd=_evEd||_isRace(sess)||_tpEd,_evPr=_prEd?Math.max(0,Math.min(5000,parseFloat(_asciiDigits(String(document.getElementById('es-price')?.value??S.editSessPrice??sess.price??'0')).replace(',','.'))||0)):0;
+    const _wcEd=_kindEdit==='wed',_evEd=_kindEdit==='event',_tpEd=_kindEdit==='paint',_prEd=_kindIs(_kindEdit,'ownPrice'),_evPr=_prEd?Math.max(0,Math.min(5000,parseFloat(_asciiDigits(String(document.getElementById('es-price')?.value??S.editSessPrice??sess.price??'0')).replace(',','.'))||0)):0;
     const _evAll=_evEd&&(typeof S.editSessOpenAll==='boolean'?S.editSessOpenAll:!!sess.open_to_all);
     const _paidEdit=_kindEdit==='petromin'||_sndEdit||(_wcEd&&!!sess.paid_ride)||(_evEd?_evPr>0:((_isRace(sess)||_tpEd)&&!!sess.paid_ride)),_swimEdit=_kindEdit==='swim',_wsEdit=_kindEdit==='workshop';
     // A name staff actually typed is kept as typed. Otherwise the title is null and _evName()
@@ -50405,8 +50430,8 @@ function _n6uRail(){
   N6U_RAIL.forEach(([k,key,ks])=>{
     const l=document.querySelector(`#staff-tab-nav .tab-btn[data-stab="${k}"] .snav-lbl`);if(!l)return;
     const n=_deskTabOk(k)?kinds.filter(x=>ks.includes(x.k)).reduce((a,x)=>a+x.ids.length,0):0;
-    const h=esc(t(key))+(n?` <span class="tab-badge" title="${esc(t('railAttn').replace('{0}',n))}">${n}</span>`:'');
-    if(l.textContent!==t(key)+(n?' '+n:''))l.innerHTML=h; // render() writes the plain name back on a language change
+    const h=esc(t(key))+_railBadge(n,t('railAttn').replace('{0}',n));
+    if(l.textContent!==t(key)+(n?' '+(n>99?'99+':n):''))l.innerHTML=h; // render() writes the plain name back on a language change
   });
 }
 // When a session ends on the KSA clock, read as _sessEnded reads it: a window that cannot be read is 09:00 - 11:00, an
@@ -70211,7 +70236,7 @@ function _wsNewN(){return _wsNew().length;}
 function _wsStage(s){return WS_STAGE_KEY[s]?t(WS_STAGE_KEY[s]):String(s||'');}
 function _wsSar(v){return v==null||v===''?'':_money(Number(v),_NOISO);}
 // The rail's name for the section, with the count of requests nobody has confirmed yet.
-function _wsTabLabel(){const n=_wsNewN(),W=S._ws,r=W&&W.brN||0;return esc(t('tabWorkshop'))+(n+r?` <span class="tab-badge" title="${esc([n?t('wsNewBadge').replace('{0}',n):'',r?W.brT:''].filter(Boolean).join(' · '))}">${n+r}</span>`:'');} // brN, brT: the open bike reports and their words, counted by the staff half (_brCount, F15)
+function _wsTabLabel(){const n=_wsNewN(),W=S._ws,r=W&&W.brN||0;return esc(t('tabWorkshop'))+_railBadge(n+r,[n?t('wsNewBadge').replace('{0}',n):'',r?W.brT:''].filter(Boolean).join(' · '));} // brN, brT: the open bike reports and their words, counted by the staff half (_brCount, F15)
 function _wsTabLabelSync(){const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="workshop"] .snav-lbl');if(l)l.innerHTML=_wsTabLabel();try{_ntSync();}catch(e){}}
 // Before the migration is applied the table is not there: the section says so instead of failing.
 function _wsIsMissing(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');return c==='PGRST205'||c==='42P01'||(/workshop_jobs/.test(m)&&/does not exist|schema cache/.test(m));}
@@ -70935,7 +70960,7 @@ function _smRef(m){return'M-'+String(m.id).padStart(4,'0');}
 function _smFind(id){return(_sm().rows||[]).find(m=>String(m.id)===String(id))||null;}
 function _smNew(){const W=S._sm;return W&&W.rows?W.rows.filter(m=>m.status==='new'):[];}
 function _smNewN(){return _smNew().length;}
-function _smTabLabel(){const n=_smNewN();return esc(t('tabMessages'))+(n?` <span class="tab-badge" title="${esc(t('smNewBadge').replace('{0}',n))}">${n}</span>`:'');}
+function _smTabLabel(){const n=_smNewN();return esc(t('tabMessages'))+_railBadge(n,t('smNewBadge').replace('{0}',n));}
 function _smTabLabelSync(){const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="messages"] .snav-lbl');if(l)l.innerHTML=_smTabLabel();try{_ntSync();}catch(e){}}
 function _smIsMissing(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');return c==='PGRST205'||c==='42P01'||(/site_messages/.test(m)&&/does not exist|schema cache/.test(m));}
 async function _smLoad(){
@@ -71228,7 +71253,7 @@ function _amb(){return S._amb||(S._amb={rows:null,stats:{},reds:[],busy:false,er
 function _ambFind(id){return(_amb().rows||[]).find(a=>String(a.id)===String(id))||null;}
 function _ambReds(id){return(_amb().reds||[]).filter(r=>String(r.ambassador_id)===String(id));}
 function _ambBadgeN(){const W=S._amb;if(!W||!W.rows)return 0;return W.rows.filter(a=>a.status==='pending').length+W.reds.filter(r=>r.status==='requested').length;}
-function _ambTabLabel(){const n=_ambBadgeN();return esc(t('tabAmbassadors'))+(n?` <span class="tab-badge" title="${esc(t('amBadge').replace('{0}',n))}">${n}</span>`:'');}
+function _ambTabLabel(){const n=_ambBadgeN();return esc(t('tabAmbassadors'))+_railBadge(n,t('amBadge').replace('{0}',n));}
 function _ambTabLabelSync(){const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="ambassadors"] .snav-lbl');if(l)l.innerHTML=_ambTabLabel();}
 function _ambIsMissing(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');return c==='PGRST205'||c==='42P01'||(/ambassador/.test(m)&&/does not exist|schema cache/.test(m));}
 async function _ambLoad(){
@@ -71537,7 +71562,7 @@ const VENDOR_CHEV='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 2
 // The rail's count: requests waiting on a date still to come. Before the section has loaded its
 // rows it is the head count the poll reads.
 function _vendorBadgeN(){const W=S._vendor;if(W&&W.bk){const d=todayStr();return W.bk.filter(b=>b.status==='pending'&&b.day>=d).length;}return S._vendorPN||0;}
-function _vendorTabLabel(){const n=_vendorBadgeN();return esc(t('tabVendors'))+(n?` <span class="tab-badge" title="${esc(t('vndBadge').replace('{0}',n))}">${n}</span>`:'');}
+function _vendorTabLabel(){const n=_vendorBadgeN();return esc(t('tabVendors'))+_railBadge(n,t('vndBadge').replace('{0}',n));}
 function _vendorTabLabelSync(){const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="vendors"] .snav-lbl');if(l)l.innerHTML=_vendorTabLabel();}
 // Kept current like Ambassadors: two head-sized reads every 30 seconds on the section (the
 // pending count and the newest change), the five-minute tick elsewhere; a change reloads the lists.
@@ -80398,8 +80423,7 @@ async function _bdrLoad(force){
 }
 function _bdrSt(r){return r.hidden_at?'hidden':r.status;} // the pill it sits under
 function _bdrWaitN(){return(S._bdrRows||[]).filter(r=>_bdrSt(r)==='pending').length;}
-function _bdrTabLabel(){const n=_bdrWaitN();return esc(t('bdrStTitle'))+(n?` <span class="tab-badge" title="${esc(t('bdrStWaitN').replace('{0}',n))}">${n}</span>`:'');}
-function _bdrTabLabelSync(){const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="badgereq"] .snav-lbl');if(l)l.innerHTML=_bdrTabLabel();}
+function _bdrTabLabelSync(){_pplTabLabelSync();const f=globalThis['_pplRail'+'Sync'];if(typeof f==='function')f();} // People's rail count, and the Community desk's tabs by a built name (staff code, 2026-11-30)
 function _bdrRow(id){return(S._bdrRows||[]).find(r=>String(r.id)===String(id))||null;}
 function _bdrPut(id,o){S._bdrRows=(S._bdrRows||[]).map(r=>String(r.id)===String(id)?{...r,...o}:r);}
 function _bdrNoteOf(id){return String((S._bdrNote||{})[id]||'').trim().slice(0,140)||null;}
@@ -80431,7 +80455,7 @@ function renderBadgeRequests(){
   _bdrLoad();_bdgLoad(); // the badges and who holds them: Give, and "Already holds this badge"
   const W=_bdrV(),rows=S._bdrRows;
   const a=document.activeElement,fid=a&&a.id&&el.contains(a)&&/^(bdr-q|bdr-n-\d+)$/.test(a.id)?a.id:'',pos=fid?a.selectionStart:null; // a search or a note in use
-  const head=`<h1 class="page-title">${t('bdrStTitle')}</h1><div class="page-sub">${t('bdrStSub')}</div>`;
+  const head=`<h1 class="page-title">${t('bdrStTitle')}</h1><div class="page-sub">${t('bdrStSub')}</div>${_pplDeskHead('badgereq')}`;
   let body;
   if(S._bdrGone)body=_emptyState(t('bdrStNoDb'));
   else if(!rows)body=S._bdrErr?_loadErr(t('errConnection'),_on("_bdrLoad",true)):skeletonList();
@@ -80974,7 +80998,19 @@ function _pplFind(v){S._pplQ=String(v||'');const r=document.getElementById('ppl-
 function _pplPick(id){S._pplQ='';const i=document.getElementById('ppl-q');if(i)i.value='';_pplFind('');openAccountHistory(id);}
 // The sidebar's People: with the correction requests waiting (Applications carries no number, the owner, 2026-11-06).
 function _pplWaitN(){return Array.isArray(S._flags)?S._flags.filter(x=>x&&x.status==='pending').length:0;}
-function _pplTabLabel(){const n=_pplWaitN();return esc(t('tabPeople'))+(n?` <span class="tab-badge" title="${esc(t('pplWaitBadge').replace('{0}',n))}">${n}</span>`:'');}
+// Since 2026-11-30 the number adds what waits on People's Community desk (the views this account can open): badge requests,
+// Ask's answers to approve, testimonials to review and chat messages reported; the title says each.
+function _pplDeskTabs(){return PPL_DESK.filter(k=>_deskTabOk(k)&&_simpleTabOk(k));}
+function _pplDeskN(k){return k==='badgereq'?_bdrWaitN():k==='ask'?S._askN|0:k==='testimonials'?S._tsmN|0:k==='chat'?S._chsN|0:0;}
+function _pplTabLabel(){
+  let n=_pplWaitN();const w=n?[t('pplWaitBadge').replace('{0}',n)]:[],f=globalThis['_pplDesk'+'Waits']; // the desk's words live with the staff core
+  (typeof f==='function'?f():[]).forEach(([x,l])=>{n+=x;w.push(l);});
+  return esc(t('tabPeople'))+_railBadge(n,w.join(' · '));
+}
+// A rail button's number (2026-11-30): one rule everywhere, 99+ above 99. aria: the title is its name too.
+function _railBadge(n,title,aria,cls){n=Math.floor(Number(n))||0;return n>0?` <span class="tab-badge${cls?' '+cls:''}" title="${esc(title)}"${aria?` aria-label="${esc(title)}"`:''}>${n>99?'99+':n}</span>`:'';}
+// Who sees People on the rail: People's own views, or any of its Community desk views.
+function _railTabOk(k){return _deskTabOk(k)&&_simpleTabOk(k)||k==='community'&&_pplDeskTabs().length>0;}
 function _pplTabLabelSync(){const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="community"] .snav-lbl');if(l)l.innerHTML=_pplTabLabel();}
 // ── People, second review (2026-11-06): a likely duplicate while making an account, what needs staff today, a find box
 // that goes by keys, one timeline per person, when someone was last messaged, how complete a profile is, faster
@@ -81966,7 +82002,7 @@ function _mtsCopy(){
   const done=()=>{if(b){b.textContent=t('mtsCopied');setTimeout(()=>{if(b.isConnected)b.textContent=t('mtsCopy');},2000);}};
   try{navigator.clipboard.writeText(txt).then(done,()=>toast(t('errConnection'),'error'));}catch(e){toast(t('errConnection'),'error');}
 }
-const PPL_GROUPS=[['overview','commTabOverview',['overview','summary']],['accounts','commTabAccounts',['accounts','flagged','wallets']],['membership','colMember',['applications','birthdays','mentors']],['nationalities','nnTab',['nationalities']],['recognition','pgRecognition',['badges','titles','activities','companies']],['activity','custTabActivity',['activity','referrals','followups']],['more','tbMore',['tags','duplicates']]];
+const PPL_GROUPS=[['overview','commTabOverview',['overview','summary']],['accounts','commTabAccounts',['accounts','flagged','wallets']],['membership','colMember',['applications','birthdays','mentors','nationalities']],['recognition','pgRecognition',['badges','titles','activities','companies']],['activity','custTabActivity',['activity','referrals','followups']],['more','tbMore',['tags','duplicates']]];
 function _renderPeople(){
   _stLoad('accounts');
   _n6pCsEnsure(); // the whole riding record, at most every ten minutes (PP02)
@@ -81998,10 +82034,10 @@ function _renderPeople(){
   // Summary (/people/summary, the figures, s10 item 16), so Summary is in the nav once.
   const lbl={overview:t('commTabOverview'),summary:t('shSummary'),accounts:t('commTabAccounts'),flagged:t('commTabFlagged')+n(flN),wallets:t('cwTabWallets'),applications:t('commTabApplications'),
     mentors:t('mtsTitle'),birthdays:t('commTabBirthdays')+(bdN?` <span class="bd-tab-n">${_artIcon('cake',14)}${bdN}</span>`:''),badges:t('mrBadgesTitle'),titles:t('ttTab'),activities:t('acTab'),companies:t('cochsTab'),
-    activity:t('custTabActivity'),referrals:t('commTabReferrals')+n((S._refHeld||[]).length),followups:t('afuTab')+n(_fupDue()),tags:t('amTagsTitle'),duplicates:t('commTabDuplicates')+(isAdmin()?n(_dupGroups().length):''),nationalities:t('nnTab')};
+    activity:t('custTabActivity'),referrals:t('commTabReferrals')+n((S._refHeld||[]).length),followups:t('afuTab')+n(_fupDue()),tags:t('amTagsTitle'),duplicates:t('commTabDuplicates')+(isAdmin()?n(_dupGroups().length):''),nationalities:t('nnTab')+n(_nnFreshN())};
   const hide={wallets:!_cwOk(),referrals:!!S._refAhOff,duplicates:!isAdmin()},cur=sub==='learning'?'applications':sub;
   const G=PPL_GROUPS.map(([g,k,vs])=>[g,k,vs.filter(v=>!hide[v])]).filter(g=>g[2].length),grp=G.find(g=>g[2].includes(cur));
-  const nav=G.map(([g,k,vs])=>`<button type="button" class="filter-pill${grp&&grp[0]===g?' active':''}" aria-pressed="${!!grp&&grp[0]===g}" data-ppl-grp="${g}" data-on-click="${_on("setCommTab",vs[0])}">${t(k)}${g==='accounts'?n(flN):g==='nationalities'?n(_nnFreshN()):''}</button>`).join('');
+  const nav=_pplGrpRow(grp&&grp[0]); // + the Community desk (2026-11-30); New nationalities is in Membership since then, its count on its own tab
   const subNav=grp&&grp[2].length>1?`<div class="filter-row cmy-nav ppl-sub">${grp[2].map(v=>navBtn(v,lbl[v])).join('')}</div>`:'';
   const _ae=document.activeElement,_appF=_ae&&(_ae.id==='ca-q'||_ae.id==='la-q'||_ae.id==='mg-qa'||_ae.id==='mg-qb'||_ae.id==='tg-q'||_ae.id==='tt-q'||_ae.id==='natnew-q'||_ae.id==='cw-q'||_ae.id==='ppl-q')?_ae.id:''; // a search in use
   // Applications and the rarely opened views are staff parts of their own (item 47): _pplPartHtml stands in until theirs has come
@@ -82011,7 +82047,7 @@ function _renderPeople(){
     <h1 class="page-title">${t('tabPeople')}</h1>
     <div class="page-sub">${t('pplSub')}</div>
     ${sub==='accounts'?'':`<div class="ppl-find"><input id="ppl-q" type="search" class="search-input" autocomplete="off" aria-label="${esc(t('pplFind'))}" aria-controls="ppl-res" placeholder="${esc(t('pplFind'))}" value="${esc(S._pplQ||'')}" data-on-input="${_on("_pplFind",_P("value"))}" data-on-keydown="${_on("_n6qFindKey",_EV)}"><div id="ppl-res" class="ppl-res">${_pplFindRes()}</div></div>`}
-    ${simple?'':`<div class="filter-row cmy-nav">${nav}</div>${subNav}
+    ${simple?'':`${nav}${subNav}
     ${sub==='overview'?_natNewBox():''}
     <div class="cmy-mt14">${body}</div>`}`;
   _pplTabLabelSync();
@@ -82830,7 +82866,7 @@ function renderChat(){
   const C=_chsState();
   if(C.rows===null&&!C.busy&&!C.missing)_chsLoad('first');
   _chsPeople();
-  const head=`<div class="chs-head"><h1 id="chs-title" class="page-title">${esc(t('chsTitle'))}</h1><span id="chs-live" class="chs-live${C.live?' on':''}">${esc(t(C.live?'chsLive':'chsPoll'))}</span></div>`;
+  const head=`<div class="chs-head"><h1 id="chs-title" class="page-title">${esc(t('chsTitle'))}</h1><span id="chs-live" class="chs-live${C.live?' on':''}">${esc(t(C.live?'chsLive':'chsPoll'))}</span></div>${_pplDeskHead('chat')}`;
   if(C.missing){el.innerHTML=`${head}<div class="form-section ws-mt0 chs">${_emptyState(t('chsNoDb'))}</div>`;_chsLeave();return;}
   const can=_editOk('community');
   el.innerHTML=`${head}<div class="form-section ws-mt0 chs">${_chsBar()}
@@ -87419,7 +87455,7 @@ async function _stoCounts(force){
   _stoTabLabelSync();try{_ntSync();}catch(_){}
   {const f=globalThis['_stoAq'+'Tick'];if(typeof f==='function')f();} // "I'm here" at the showroom (2026-11-18, N14): the store part's read, by name
 }
-function _stoTabLabel(k){const n=k==='store'?S._stoWaitN||0:S._payOwedN||0,w=t(k==='store'?'stoWaitBadge':'payOwedBadge').replace('{0}',n),a=k==='store'?S._stoArrN||0:0,aw=t('stoArrBadge').replace('{0}',a);return esc(t(k==='store'?'tabStore':'tabPayments'))+(n?` <span class="tab-badge" title="${esc(w)}" aria-label="${esc(w)}">${n}</span>`:'')+(a?` <span class="tab-badge sto-arr-badge" title="${esc(aw)}" aria-label="${esc(aw)}">${a}</span>`:'');}
+function _stoTabLabel(k){const n=k==='store'?S._stoWaitN||0:S._payOwedN||0,w=t(k==='store'?'stoWaitBadge':'payOwedBadge').replace('{0}',n),a=k==='store'?S._stoArrN||0:0,aw=t('stoArrBadge').replace('{0}',a);return esc(t(k==='store'?'tabStore':'tabPayments'))+_railBadge(n,w,1)+_railBadge(a,aw,1,'sto-arr-badge');}
 function _stoTabLabelSync(){['store','payments'].forEach(k=>{const l=document.querySelector(`#staff-tab-nav .tab-btn[data-stab="${k}"] .snav-lbl`);if(l)l.innerHTML=_stoTabLabel(k);});}
 // A booking the rider paid online (pay_method 'online', set by the payment itself): the desk shows it, never changes how
 // it was paid (the database refuses with PAID_ONLINE), and refunds it through the website (Payments).

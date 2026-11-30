@@ -257,6 +257,14 @@ characters, no overlapping `/x/*`) and runs every excluded file through the midd
   sub-views since it became a section (2026-11-06): `/sessions` (cards), `/sessions/table`, `/sessions/calendar`
   (`SUB_PATHS.sessions`, `S.sessView`); the old `/bookings/sessions[/calendar]` open them (`_parsePath`). Filters,
   sorts, layouts that keep the same page, form modes and popups have no address.
+- **People's Community desk (2026-11-30, the owner: regroup the rail).** Chat, Ask, Badge requests and Testimonials left
+  the rail (28 -> 24 entries) and are People's sub-views at `/people/chat`, `/people/ask`, `/people/badge-requests`,
+  `/people/testimonials` (`PPL_DESK`, `PPL_DESK_SEG`; `_pathFor` / `_parsePath`). They keep their section ids, so rights
+  (`_staff_mod`, staff_set_access's list), G-chords, Ctrl K, the bell and `setStaffTab('chat')` are unchanged, and their old
+  addresses open them (the first paint writes the new one). Each draws `_pplDeskHead(tab)` (People's group row with the
+  Community desk lit, then the desk's own tabs) under its title; People's rail button is lit on them, shown to an account
+  that can open any of them (`_railTabOk`), and its number adds theirs (`_pplTabLabel`, `_pplRailSync`). Every rail number
+  goes through `_railBadge` (99+ above 99); a section's rail name and number through `_railCount`.
 - Asset addresses in the app are root-relative (`/styles.css`, `/vendor/…`, `/lang/…`): a page
   at `/bookings/riders` must still find them. Never write `./x` in the source.
 - The suite runs on `node scripts/serve.mjs` (Cloudflare Pages + the middleware, stood in for),

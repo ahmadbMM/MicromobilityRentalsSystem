@@ -218,8 +218,7 @@ test.describe('@staff:market the section', () => {
     await staff(page, db);
     expect(new URL(page.url()).pathname).toBe('/marketplace');
     const order = await page.locator('#staff-tab-nav .tab-btn[data-stab]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.stab));
-    expect(order.indexOf('market')).toBe(order.indexOf('chat') + 1); // People: ... Testimonials, Chat (main, 2026-11-20), Marketplace
-    expect(order.indexOf('chat')).toBe(order.indexOf('testimonials') + 1);
+    expect(order.indexOf('market')).toBe(order.indexOf('community') + 1); // People: People (its Community desk inside since 2026-11-30), Marketplace
     // 2 held + 2 open reports + 2 shops waiting
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="market"] .tab-badge')).toHaveText('6');
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="market"] .tab-badge')).toHaveAttribute('title', '6 waiting for the team');
