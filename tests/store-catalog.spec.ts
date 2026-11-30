@@ -172,7 +172,7 @@ test.describe('@staff:store categories', () => {
     const rows = page.locator('#tab-store .spc-row');
     await expect(rows).toHaveCount(4);
     await expect(rows.nth(0)).toContainText('Bikes');
-    await expect(rows.nth(0)).toContainText('1 products'); // its own none, the sub-category's one
+    await expect(rows.nth(0)).toContainText('1 product'); // its own none, the sub-category's one
     await expect(rows.nth(1)).toContainText('Road');
     await expect(rows.nth(1)).toHaveClass(/spc-kid/);
     await expect(rows.nth(2)).toContainText('2 products');
