@@ -11491,5 +11491,14 @@
   "bdLrBronzeD": "Memegang kayuhan tunggal ketiga terpanjang yang diukur dalam kalangan ahli",
   "bdLrBronzeA": "Tempat ketiga di papan pendahulu Kayuhan terpanjang, lelaki dan wanita berasingan. Ia berpindah kepada sesiapa yang mengayuh lebih jauh: kayuhan dikira sebaik sahaja pasukan kami merekod atau meluluskan jaraknya.",
   "anNavDistances": "Jarak",
-  "dbdAddDist": "Tambah jarak"
+  "dbdAddDist": "Tambah jarak",
+  "sfsFineN": "{0} jawapan Ya",
+  "msgNoText": "Belum ada mesej dalam {0}.",
+  "svDQ": "sepadan dengan “{0}”",
+  "svDShows": "Menunjukkan: {0}.",
+  "svDAll": "Menunjukkan semua, tanpa penapis.",
+  "caTagLbl": "Akaun dengan tag",
+  "caTagAny": "Mana-mana tag",
+  "bdgFind": "Cari lencana",
+  "bdgFindNone": "Tiada lencana dengan nama itu."
 }

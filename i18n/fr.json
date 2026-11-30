@@ -11491,5 +11491,14 @@
   "bdLrBronzeD": "Détenir la troisième plus longue sortie mesurée parmi les membres",
   "bdLrBronzeA": "La troisième place du classement Plus longue sortie, hommes et femmes à part. Elle passe à qui roule plus loin : une sortie compte dès que notre équipe saisit ou valide sa distance.",
   "anNavDistances": "Distances",
-  "dbdAddDist": "Ajouter une distance"
+  "dbdAddDist": "Ajouter une distance",
+  "sfsFineN": "{0} réponses Oui",
+  "msgNoText": "Pas encore de message en {0}.",
+  "svDQ": "correspondant à « {0} »",
+  "svDShows": "Affiche : {0}.",
+  "svDAll": "Affiche tout, sans filtre.",
+  "caTagLbl": "Comptes avec l’étiquette",
+  "caTagAny": "Toute étiquette",
+  "bdgFind": "Chercher un badge",
+  "bdgFindNone": "Aucun badge de ce nom."
 }

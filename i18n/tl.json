@@ -11491,5 +11491,14 @@
   "bdLrBronzeD": "Hawak ang ikatlong pinakamahabang nasukat na biyahe sa mga miyembro",
   "bdLrBronzeA": "Ang ikatlong puwesto sa leaderboard ng Pinakamahabang biyahe, hiwalay ang lalaki at babae. Lilipat ito sa mas malayo ang mabibiyahe: bibilang ang biyahe kapag naitala o inaprubahan ng aming team ang distansya nito.",
   "anNavDistances": "Mga distansya",
-  "dbdAddDist": "Magdagdag ng distansya"
+  "dbdAddDist": "Magdagdag ng distansya",
+  "sfsFineN": "{0} sagot na Oo",
+  "msgNoText": "Wala pang mensahe sa {0}.",
+  "svDQ": "tugma sa “{0}”",
+  "svDShows": "Ipinapakita: {0}.",
+  "svDAll": "Ipinapakita ang lahat, walang filter.",
+  "caTagLbl": "Mga account na may tag",
+  "caTagAny": "Anumang tag",
+  "bdgFind": "Maghanap ng badge",
+  "bdgFindNone": "Walang badge na may ganyang pangalan."
 }

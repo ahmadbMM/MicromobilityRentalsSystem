@@ -36,7 +36,8 @@ test('a tag picked lists every account holding it, and the search narrows within
   await boot(page);
   await expect(rows(page)).toHaveCount(8);
   const opts = await page.locator('#ca-tag option').allTextContents();
-  expect(opts).toEqual(['All', 'Banker', 'Doctor']);
+  expect(opts).toEqual(['Any tag', 'Banker (0)', 'Doctor (12)']); // its own label and each tag's holders (ui30)
+  await expect(page.locator('label', { has: page.locator('#ca-tag') })).toContainText('Accounts with tag');
   await page.selectOption('#ca-tag', 'tag_doc');
   await expect(rows(page)).toHaveCount(12);
   await expect(page.locator('#ca-rows')).not.toContainText('Plain Person');

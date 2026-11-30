@@ -11491,5 +11491,14 @@
   "bdLrBronzeD": "Ter a terceira pedalada mais longa medida entre os membros",
   "bdLrBronzeA": "O terceiro lugar da classificação Pedalada mais longa, homens e mulheres à parte. Passa para quem pedalar mais longe: uma pedalada conta quando a nossa equipa regista ou aprova a distância.",
   "anNavDistances": "Distâncias",
-  "dbdAddDist": "Adicionar distância"
+  "dbdAddDist": "Adicionar distância",
+  "sfsFineN": "{0} respostas Sim",
+  "msgNoText": "Ainda não há mensagem em {0}.",
+  "svDQ": "que corresponde a “{0}”",
+  "svDShows": "Mostra: {0}.",
+  "svDAll": "Mostra tudo, sem filtros.",
+  "caTagLbl": "Contas com a etiqueta",
+  "caTagAny": "Qualquer etiqueta",
+  "bdgFind": "Procurar um emblema",
+  "bdgFindNone": "Nenhum emblema com esse nome."
 }

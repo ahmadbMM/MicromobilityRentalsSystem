@@ -101,8 +101,10 @@ test('each person has Invite and the other buttons; Invite marks them invited fo
   expect(JSON.stringify(writes[0])).toContain('natnew_inv');
   await expect(farah.locator('.nn-chip-on')).toContainText('Invited');
   await expect(farah.getByRole('link', { name: 'Invite again' })).toBeVisible();
-  // the Invited filter
+  // the Invited filter, behind the Filters button (ui30)
+  await box.locator('.f-show').click();
   await box.locator('#natnew-inv').selectOption('no');
+  await expect(box.locator('.f-show')).toHaveText(/Filters \(1\)/);
   await expect(box.locator('.natnew-row')).toHaveCount(1);
   await expect(box).toContainText('Ghazi Jordan');
   await box.locator('#natnew-inv').selectOption('yes');
@@ -150,13 +152,16 @@ test('the box can be searched, filtered, sorted and laid out', async ({ page }) 
   const names = () => box.locator('.natnew-row .natnew-name').allTextContents();
   await expect(box.locator('.natnew-row')).toHaveCount(4);
   await expect(box.locator('.natnew-count')).toHaveText('4 of 4 customers');
-  // search keeps its caret through the repaint
+  // search keeps its caret through the repaint (on a phone the toolbar's search opens from its icon, ui30)
+  const srch = box.locator('.srch-fold:not(.open) .srch-btn');
+  if (await srch.isVisible()) await srch.click();
   await box.locator('#natnew-q').fill('jordan');
   await expect(box.locator('.natnew-row')).toHaveCount(1);
   await expect(box.locator('#natnew-q')).toBeFocused();
   await expect(box.locator('#natnew-reset')).toBeVisible();
   await box.locator('#natnew-q').fill('');
-  // nationality, gender and joined filters
+  // nationality, gender and joined filters, behind the Filters button (ui30)
+  await box.locator('.f-show').click();
   await box.locator('#natnew-nat').selectOption('Brazil');
   await expect.poll(names).toEqual(['Zara Brazil', 'Amir Brazil']);
   await box.locator('#natnew-gender').selectOption('female');
@@ -173,7 +178,7 @@ test('the box can be searched, filtered, sorted and laid out', async ({ page }) 
   await box.locator('#natnew-sort').selectOption('big');
   await expect.poll(async () => (await names()).slice(0, 2).sort()).toEqual(['Amir Brazil', 'Zara Brazil']);
   // Customize: group by nationality, and show the email and phone
-  await box.locator('.natnew-cust summary').click();
+  await box.locator('.filter-toggle:not(.f-show)').click(); // Advanced
   await box.getByRole('checkbox', { name: 'Group by nationality' }).check();
   await expect(box.locator('.natnew-grp')).toHaveCount(3);
   await expect(box.locator('.natnew-grp-h').first()).toHaveText('Brazil 2');

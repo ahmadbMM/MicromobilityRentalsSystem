@@ -31,7 +31,7 @@ test.describe('on a laptop or iPad', () => {
     const main = await row(page).locator('.am-cust-main').boundingBox();
     expect(box!.height).toBeLessThan(140);                    // a line, not a card
     expect(actions!.x).toBeGreaterThan(main!.x + main!.width - 1); // buttons sit after the details
-    await expect(row(page).locator('.am-btn-lbl').first()).toBeHidden(); // icons carry no words here
+    await expect(row(page).locator('.am-cust-actions .btn-sm')).toHaveCount(2); // one action and its ⋯
   });
 });
 
@@ -47,15 +47,13 @@ test.describe('on a phone', () => {
     const contact = row(page).locator('.am-cust-contact');
     await expect(contact).toContainText('sara.ali@gmail.com');
     expect(await contact.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
-    // all five buttons, each with its name on it
+    // one action (Edit) and its ⋯, each with its name on it (ui30: one action per row, the rest in the menu)
     const btns = row(page).locator('.am-cust-actions .btn-sm');
-    await expect(btns).toHaveCount(5);
-    for (const name of ['Ask to correct', 'Bookings & history', 'Save contact', 'Edit', 'Tags']) {
-      await expect(row(page).locator('.am-cust-actions').getByText(name, { exact: true })).toBeVisible();
-    }
-    // and each button's words stay inside it
-    for (const b of await btns.all()) {
-      expect(await b.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+    await expect(btns).toHaveCount(2);
+    await expect(row(page).locator('.am-cust-actions').getByText('Edit', { exact: true })).toBeVisible();
+    await row(page).locator('.am-cust-actions .rq-more').click();
+    for (const name of ['Tags', 'Bookings & history', 'Ask to correct', 'Save contact']) {
+      await expect(page.locator('.row-sheet .pay-menu-opt', { hasText: name })).toBeVisible();
     }
   });
 });

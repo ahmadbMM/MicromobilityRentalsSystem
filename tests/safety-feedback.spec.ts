@@ -206,7 +206,7 @@ async function staff(page: Page, db: StaffDb) {
   await page.goto('/safety');
   await waitForSb(page);
   await page.waitForFunction(`S.view==='staff'&&S.staffTab==='safety'`);
-  await expect(page.locator('#tab-safety .sfs-trends')).toBeVisible();
+  await expect(page.locator('#tab-safety .sfs-tr')).toBeVisible(); // the trends' fold (folded on a phone since ui30)
 }
 
 test.describe('@staff:safety the section', () => {
@@ -238,6 +238,7 @@ test.describe('@staff:safety the section', () => {
     await expect(tab.locator('.f-show')).toContainText('(1)');
     // a repeated session filters to it
     await tab.locator('select[aria-label="What happened"]').selectOption('');
+    if (!(await tab.locator('details.sfs-tr').getAttribute('open') !== null)) await tab.locator('.sfs-tr-h').click(); // folded on a phone (ui30)
     await tab.locator('.sfs-rep').first().click();
     await expect(tab.locator('.sfs-row')).toHaveCount(2);
   });

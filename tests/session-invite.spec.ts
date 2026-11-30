@@ -189,7 +189,8 @@ test.describe('@staff:bookings Invite to a session', () => {
   test('every account window has Invite, which opens the same pop-up for the account', async ({ page }) => {
     await boot(page);
     await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';S.amSearch='';renderCustomers()`);
-    await page.locator('.am-row[data-cust="cust-badr"] .am-hist').click();
+    await page.locator('.am-row[data-cust="cust-badr"] .rq-more').click(); // in the row's ⋯ since ui30
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' }).click();
     const bar = page.locator('#cust-modal .n6p-bar');
     await expect(bar.locator('button', { hasText: 'Invite' })).toBeVisible();
     await bar.locator('button', { hasText: 'Invite' }).click();
