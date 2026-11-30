@@ -265,11 +265,30 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     } catch (e) { /* no sound on this TV */ }
   }
 
+  // The screen stays on (2026-11-30): a Screen Wake Lock while the page is shown, asked again when it comes back into
+  // view (the browser lets it go whenever the page is hidden). A WebView without the API, or one that refuses, is left as
+  // it was: the Android TV app keeps its own screen on. Nothing on the board turns pages, so nothing here rotates; a
+  // rotation added later holds each page 10 s or more (signage reading time).
+  var wake = null, wakeAsking = false;
+  function wakeSync() {
+    if (document.hidden || wake || wakeAsking || !(window.navigator.wakeLock && window.navigator.wakeLock.request)) return;
+    wakeAsking = true;
+    try {
+      window.navigator.wakeLock.request('screen').then(function (l) {
+        wakeAsking = false; wake = l;
+        l.addEventListener('release', function () { if (wake === l) wake = null; });
+      }, function () { wakeAsking = false; });
+    } catch (e) { wakeAsking = false; }
+  }
+  document.addEventListener('visibilitychange', wakeSync);
+  setInterval(wakeSync, 60000); // a request refused before the page was ready is asked again
+
   // a page left open for days: read again whole once a night (04:00 Riyadh), so a deploy reaches the TV
   setInterval(function () {
     var t = new Date(Date.now() + clockSkew + 3 * 3600000);
     if (t.getUTCHours() === 4 && t.getUTCMinutes() < 1 && performance.now() > 3600000) location.reload();
   }, 50000);
 
+  wakeSync();
   tick();
 })();
