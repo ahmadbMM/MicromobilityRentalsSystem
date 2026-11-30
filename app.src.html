@@ -37974,7 +37974,7 @@ function _nsFill(){
   const blank=_nsFillBlank(),base=S._nsAuto||blank,same=(a,b)=>{const nz=v=>v==null||v===''||(Array.isArray(v)&&!v.length)?'':JSON.stringify(v);return nz(a)===nz(b);},free=k=>same(S[k],base[k]);
   const k=S.newSessEvent||'jcc',day=x=>String(x.session_date||x.id);
   const last=allSessions().filter(x=>x.status!=='deleted'&&_nsKindOf(x)===k).sort((a,b)=>day(b).localeCompare(day(a))||String(b.id).localeCompare(String(a.id)))[0];
-  const from=last?_nsCopy(last,{newSessEvent:k}):k==='community'?{newSessStartTime:'05:30',newSessEndTime:'06:00'}:k==='paint'?{newSessStartTime:'15:00',newSessEndTime:'18:00'}:k==='wed'?{newSessStartTime:'18:30',newSessEndTime:'19:00',newSessMapUrl:_wcMeetUrl()}:{}; // the tee painting: 3 to 6 PM (2026-11-23); the Wednesday Community Ride: meet 6:30, ride 7 PM (2026-11-25)
+  const from=last?_nsCopy(last,{newSessEvent:k}):k==='community'?{newSessStartTime:'06:00',newSessEndTime:'06:30'}:k==='paint'?{newSessStartTime:'15:00',newSessEndTime:'18:00'}:k==='wed'?{newSessStartTime:'18:30',newSessEndTime:'19:00',newSessMapUrl:_wcMeetUrl()}:{}; // the tee painting: 3 to 6 PM (2026-11-23); the Wednesday Community Ride: meet 6:30, ride 7 PM (2026-11-25)
   const next={...blank};Object.keys(blank).forEach(f=>{if(f in from)next[f]=from[f];});
   const bikes=NS_FILL_BIKES.every(free);
   Object.keys(next).forEach(f=>{if(NS_FILL_BIKES.includes(f)?bikes:free(f))S[f]=next[f];});

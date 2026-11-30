@@ -245,7 +245,7 @@ test.describe('@staff:sessions the new form fills from the last of its kind', ()
     await staff(page, { sessions: [ride('jcc', D1)] });
     await open(page);
     await page.locator('.ev-pick.ev-saturday').click();
-    expect(await page.evaluate(fields)).toMatchObject({ a: '05:30', b: '06:00', from: null });
+    expect(await page.evaluate(fields)).toMatchObject({ a: '06:00', b: '06:30', from: null });
     await expect(page.locator('.ss-filled')).toHaveCount(0);
   });
 
