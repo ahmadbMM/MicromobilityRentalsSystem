@@ -15594,6 +15594,51 @@ body.view-staff.view-staff #mks-pop .confirm-box{width:min(var(--sf-dlg-l),calc(
 #tab-market .mks-more{margin-top:10px;}
 #tab-market .mks-thumb{flex:0 0 52px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--sf-r-ctl);background:var(--s1);color:var(--muted);}
 #tab-market .mks-thumb img{display:block;width:100%;height:100%;object-fit:cover;}
+/* staff UI round ui30 (store, 2026-11-30): Store's and the Marketplace's views in named groups (the group's views under them),
+   the order rows' account button and their "N of M" line, the order sheet's contact buttons, the product editor's hint,
+   the 48px photo box on every Marketplace row, Needs action and View as seller. */
+:is(#tab-store,#tab-market) .filter-bar:is(.sto-views,.mk-views)>.cmy-nav{flex-wrap:wrap;margin:0 0 4px;}
+:is(#tab-store,#tab-market) .filter-bar:is(.sto-views,.mk-views)>:is(.sto-sub,.mk-sub){margin:0 0 6px;}
+#tab-store>.page-sub,#tab-market>.page-sub{margin:4px 0 10px;}
+#tab-store .sto-pills,#tab-market .mk-pills{display:inline-flex;flex-wrap:wrap;gap:6px;}
+#tab-store .sto-orow{display:flex;align-items:center;gap:6px;border-top:1px solid var(--border);}
+#tab-store .sto-orow>.sto-row{flex:1 1 auto;min-width:0;border-top:none;}
+#tab-store .sto-orow>.sto-acct{flex:0 0 auto;}
+:is(#tab-store,#tab-payments) .sto-count{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 4px;}
+:is(#tab-store,#tab-payments,#sto-modal) .sto-who{padding:0;border:0;background:transparent none;color:var(--text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;text-align:start;cursor:pointer;}
+#sto-modal .sto-contact{gap:6px;}
+#sto-modal .sto-c-acts{display:flex;flex-wrap:wrap;gap:8px;}
+#sto-modal .sto-c-acts>a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--text);}
+#sto-modal .sto-c-mail{color:var(--muted);font-size:var(--sf-fs-sm);}
+#sto-pe .sto-fhint{display:block;margin-top:4px;color:var(--muted);font-size:var(--sf-fs-xs);}
+#sto-pe .sto-chk{font-size:var(--sf-fs-sm);}
+#tab-store .sto-dleft{white-space:nowrap;}
+#tab-market .mk-row-open>.mk-th.mk-th-no{display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--border);}
+#tab-market .mks-thumb{flex-basis:48px;width:48px;height:48px;}
+#tab-market .mk-sel-figs{margin:0;}
+#tab-market .mk-sel-figs b{font-weight:600;}
+#tab-market .mk-need{margin:0 0 18px;}
+#tab-market .mk-need-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;}
+#tab-market .mk-need-h>h2{margin:0;font-size:var(--sf-fs-md);font-weight:600;}
+#mk-modal .mk-as-note{margin:0 0 10px;padding:8px 10px;border-radius:var(--sf-r-ctl);background:var(--s1);color:var(--muted);font-size:var(--sf-fs-sm);}
+#mk-modal .mk-as-g{margin:12px 0 0;}
+#mk-modal .mk-as-list{display:flex;flex-direction:column;}
+#mk-modal .mk-as-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);}
+#mk-modal .mk-as-row>.mk-th{flex:0 0 48px;width:48px;height:48px;object-fit:cover;border-radius:var(--sf-r-ctl);background:var(--s1);}
+#mk-modal .mk-as-row>.mk-th-no{display:flex;box-shadow:inset 0 0 0 1px var(--border);}
+#mk-modal .mk-as-row>.mk-r-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+#mk-modal .mk-as-row>.mk-r-amt{flex:0 0 auto;font-weight:600;}
+@media(max-width:767px){
+  /* the group row and its views as equal cells, three to a row (the rule Workshop, History and People keep) */
+  body.view-staff :is(#tab-store .sto-views,#tab-market .mk-views)>.cmy-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  body.view-staff :is(#tab-store .sto-views,#tab-market .mk-views)>.cmy-nav>*{width:100%;min-width:0;margin:0;min-height:44px;padding:0 6px;white-space:normal;line-height:1.15;text-align:center;justify-content:center;}
+  /* the list's toolbar in two short rows (the status pills, then search, Filters, views and Export), not one control a row */
+  body.view-staff :is(#tab-store,#tab-payments,#tab-market) .filter-bar>.lt-row>*{flex:0 0 auto;width:auto;max-width:100%;margin:0;}
+  body.view-staff :is(#tab-store,#tab-market) .filter-bar>.lt-row>:is(.sto-pills,.mk-pills){order:-1;flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  body.view-staff :is(#tab-store,#tab-market) .filter-bar>.lt-row>:is(.sto-pills,.mk-pills)>.filter-pill{width:100%;min-width:0;min-height:44px;justify-content:center;}
+  body.view-staff :is(#tab-store,#tab-payments,#tab-market) .filter-bar>.lt-row>:is(.search-wrap.open,.filter-more.open){flex:1 1 100%;}
+  body.view-staff :is(#tab-store,#tab-payments,#tab-market) .filter-bar>.lt-row>.sv-bar .sv-pick{max-width:130px;}
+}
 #tab-market .mks-tog{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin-inline-start:-8px;padding:0;border:0;background:transparent none;color:var(--muted);cursor:pointer;}
 #tab-market .mks-sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--sf-r-card);}
 #tab-market .mks-sum>div{display:flex;flex-direction:column;gap:2px;}

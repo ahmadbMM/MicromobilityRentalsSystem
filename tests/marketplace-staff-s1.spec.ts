@@ -106,7 +106,7 @@ async function marketDb(page: Page, db: Db) {
     if (fn === 'staff_market_listings') {
       const p = (body.p || {}) as Row, st = String(p.status ?? 'live'), q = String(p.q || '').toLowerCase();
       const all = db.listings.filter((x) => (st === 'all' || x.status === st) && (!p.kind || x.seller_kind === p.kind)
-        && (!q || hay(x.title, x.id, x.serial, person(x.customer_id)?.name, person(x.customer_id)?.phone).includes(q)))
+        && (!q || hay(x.title, x.id, x.serial, person(x.customer_id)?.name, person(x.customer_id)?.phone).includes(q) || x.customer_id === p.q))
         .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
       const off = Number(p.offset) || 0, lim = Math.min(Number(p.limit) || 100, db.cap || 200);
       return ok({ items: all.slice(off, off + lim).map((x) => rowOut(db, x)), total: all.length });
@@ -182,6 +182,19 @@ async function staff(page: Page, db: Db, path = '/marketplace', fx: Fixtures = {
 const sec = (page: Page) => page.locator('#tab-market');
 const pop = (page: Page) => page.locator('#mk-modal [role="dialog"]');
 const view = (page: Page, k: string) => sec(page).locator(`.mk-views .filter-pill[data-mkv="${k}"]`);
+// ui30: the views sit in two named groups; a view of the other group is reached through its group's pill first
+async function openView(page: Page, k: string) {
+  if (!(await view(page, k).count())) await sec(page).locator(`.mk-views [data-mk-grp="${await page.evaluate(`MK_GROUPS.find(g=>g[2].includes('${k}'))[0]`)}"]`).click();
+  await view(page, k).click();
+}
+// ui30, item 14: a row's one button, the rest in its ⋯ menu (the registry holds what the menu offers)
+const menuOf = (page: Page, id: string) => page.evaluate(`((S._rowMenus||{})['${id}']||[]).map(i=>i.label)`) as Promise<string[]>;
+async function pick(page: Page, row: ReturnType<Page['locator']>, label: string | RegExp) {
+  await row.locator('.rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: label }).click();
+}
+// every view the section offers, in its groups' order, read off the registry the nav is drawn from
+const allViews = (page: Page) => page.evaluate(`MK_GROUPS.flatMap(g=>g[2]).filter(_mkViewOk).map(k=>t(MK_VL[k]))`) as Promise<string[]>;
 const lrow = (page: Page, id: number) => sec(page).locator(`.mk-row[data-lid="${id}"]`);
 const rep = (page: Page, id: number) => sec(page).locator(`.mk-rep[data-rid="${id}"]`);
 const sel = (page: Page, cid: string) => sec(page).locator(`.mk-sel[data-cid="${cid}"]`);
@@ -233,7 +246,9 @@ test.describe('@staff:market the section', () => {
     expect(await page.evaluate(`['admin','manager','owner','frontdesk','leader','mechanic','cashier'].map(r=>_roleTabs(r).includes('market'))`)).toEqual([true, true, true, false, false, false, false]);
     expect(await page.evaluate(`[STAFF_PATHS.market,SECTION_KEY.market,_MOD_PARENT.market,STAFF_PART_TABS.market.join()]`)).toEqual(['marketplace', 'mkTitle', 'community', 'market']);
     // the views of this half, Listings first; the others are not offered while their functions are not there
-    await expect(sec(page).locator('.mk-views .filter-pill')).toHaveText([/^Listings$/, /^Held\s*2$/, /^Reports\s*2$/, /^Sellers$/].concat(await page.evaluate(`typeof _mkShopsHtml`) === 'function' ? [/^Shops/, /^Our listings/, /^Commission/, /^Settings/, /^Categories/] : []));
+    await expect(sec(page).locator('.mk-views .mk-grp .filter-pill')).toHaveText(await page.evaluate(`typeof _mkShopsHtml`) === 'function' ? [/^Moderation/, /^Business/] : [/^Moderation/]);
+    await expect(sec(page).locator('.mk-views .mk-sub .filter-pill')).toHaveText([/^Needs action/, /^Listings$/, /^Held\s*2$/, /^Reports\s*2$/, /^Sellers$/]);
+    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers'].concat(await page.evaluate(`typeof _mkShopsHtml`) === 'function' ? ['Shops', 'Our listings', 'Commission', 'Categories', 'Settings'] : []));
   });
 
   test('a view has its own address; an address that names none, or a view that is not there, opens Listings', async ({ page }) => {
@@ -241,15 +256,15 @@ test.describe('@staff:market the section', () => {
     await staff(page, db, '/marketplace/reports');
     await expect(view(page, 'reports')).toHaveAttribute('aria-pressed', 'true');
     await expect(sec(page).locator('.mk-rep')).toHaveCount(2);
-    await view(page, 'held').click();
+    await openView(page, 'held');
     expect(new URL(page.url()).pathname).toBe('/marketplace/held');
-    await view(page, 'sellers').click();
+    await openView(page, 'sellers');
     expect(new URL(page.url()).pathname).toBe('/marketplace/sellers');
-    await view(page, 'listings').click();
+    await openView(page, 'listings');
     expect(new URL(page.url()).pathname).toBe('/marketplace');
     await page.goBack();
     await expect(view(page, 'sellers')).toHaveAttribute('aria-pressed', 'true');
-    expect(await page.evaluate(`JSON.stringify(SUB_PATHS.market)`)).toBe('{"listings":"","held":"held","reports":"reports","sellers":"sellers","shops":"shops","ours":"our-listings","commission":"commission","settings":"settings","cats":"categories"}');
+    expect(await page.evaluate(`JSON.stringify(SUB_PATHS.market)`)).toBe('{"listings":"","needs":"needs-action","held":"held","reports":"reports","sellers":"sellers","shops":"shops","ours":"our-listings","commission":"commission","settings":"settings","cats":"categories"}');
     await page.evaluate(`_setSub('market','nope');renderMarket()`);
     await expect(view(page, 'listings')).toHaveAttribute('aria-pressed', 'true');
     // Ctrl K opens the views too, as it does every section's
@@ -257,7 +272,7 @@ test.describe('@staff:market the section', () => {
     await page.evaluate(`_n6tCmd('sub','market','sellers')`);
     await expect(view(page, 'sellers')).toHaveAttribute('aria-pressed', 'true');
     expect(new URL(page.url()).pathname).toBe('/marketplace/sellers');
-    await view(page, 'listings').click();
+    await openView(page, 'listings');
     // the switch on: the head links the public page
     db.on = true;
     await page.evaluate(`_mkCount(true)`);
@@ -598,7 +613,8 @@ test.describe('@staff:market Held', () => {
     await expect(sec(page).locator('.mk-row')).toHaveCount(2);
     await expect(lrow(page, 12).locator('.mk-r-tags')).toContainText('Blocked words');
     await expect(lrow(page, 13).locator('.mk-r-tags')).toContainText('Duplicate serial number');
-    await expect(lrow(page, 12).locator('.mk-r-acts button')).toHaveText(['Release', 'Hide']);
+    await expect(lrow(page, 12).locator('.mk-r-acts button')).toHaveText(['Release', '⋯']);
+    expect(await menuOf(page, 'mkh:12')).toEqual(['Hide']);
     await lrow(page, 12).locator('.mk-r-acts button', { hasText: 'Release' }).click();
     await expect.poll(() => calls(db, 'staff_market_listing_set')).toEqual([{ p_listing: 12, p_action: 'release', p_note: null }]);
     await expect(sec(page).locator('.mk-row')).toHaveCount(1);
@@ -606,7 +622,7 @@ test.describe('@staff:market Held', () => {
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="market"] .tab-badge')).toHaveText('5');
     await expect.poll(() => logged(page)).toContain('Marketplace: listing #12 Running shoes released');
     // Hide opens the listing with the reason asked for
-    await lrow(page, 13).locator('.mk-r-acts button', { hasText: 'Hide' }).click();
+    await pick(page, lrow(page, 13), 'Hide');
     await expect(pop(page).locator('#mk-pop-t')).toContainText('Giant Talon');
     await expect(pop(page).locator('.mk-form')).toBeVisible();
     await pop(page).locator('#mk-why').selectOption('dup');
@@ -638,17 +654,19 @@ test.describe('@staff:market Reports', () => {
     await expect(r1.locator('p.mk-text')).toHaveText('These are copies.');
     await expect(r1.locator('.mk-meta')).toContainText('Reported by: Huda Saleh · 0559990001');
     await expect(r1.locator('.mk-meta')).toContainText('About: Omar Faruq');
-    await expect(r1.locator('.mk-acts button')).toHaveText(['Open listing', 'Dismiss', 'Hide listing', 'Add a strike', 'Suspend']);
+    await expect(r1.locator('.mk-acts button')).toHaveText(['Review', '⋯']);
+    expect(await menuOf(page, 'mkr:1')).toEqual(['Dismiss', 'Hide listing', 'Add a strike', 'Suspend']);
     await expect(r2.locator('.mk-rep-h')).toContainText('Conversation');
-    await expect(r2.locator('.mk-acts button')).toHaveText(['Open listing', 'Read the messages', 'Dismiss', 'Hide listing', 'Add a strike', 'Suspend']);
-    // the listing a report is about
-    await r1.locator('button', { hasText: 'Open listing' }).click();
+    await expect(r2.locator('.mk-acts button')).toHaveText(['Review', '⋯']);
+    expect(await menuOf(page, 'mkr:2')).toEqual(['Open listing', 'Dismiss', 'Hide listing', 'Add a strike', 'Suspend']);
+    // the listing a report is about: Review opens it (a conversation's report opens the conversation)
+    await r1.locator('button', { hasText: 'Review' }).click();
     await expect(pop(page).locator('#mk-pop-t')).toContainText('Running shoes');
     await expect(kv(page, 'For')).toContainText('Men');
     await pop(page).locator('.mk-x').click();
     // the conversation: nothing is read until staff ask
     expect(calls(db, 'staff_market_thread')).toHaveLength(0);
-    await r2.locator('button', { hasText: 'Read the messages' }).click();
+    await r2.locator('button', { hasText: 'Review' }).click();
     await expect(pop(page).locator('#mk-pop-t')).toHaveText('Reported conversation');
     await expect(pop(page).locator('.mk-msg')).toHaveCount(2);
     expect(calls(db, 'staff_market_thread')).toEqual([{ p_thread: 7 }]);
@@ -675,7 +693,7 @@ test.describe('@staff:market Reports', () => {
     await staff(page, db, '/marketplace/reports');
     const set = () => calls(db, 'staff_market_report_set');
     // Dismiss: one tap, undone by reopening
-    await rep(page, 2).locator('button', { hasText: 'Dismiss' }).click();
+    await pick(page, rep(page, 2), 'Dismiss');
     await expect.poll(set).toEqual([{ p_report: 2, p_action: 'dismissed', p_note: null }]);
     await expect(sec(page).locator('.mk-rep')).toHaveCount(1);
     await expect(sec(page).locator('.mk-pills .filter-pill').first()).toHaveText('Open (1)');
@@ -683,13 +701,14 @@ test.describe('@staff:market Reports', () => {
     await sec(page).locator('.mk-pills .filter-pill', { hasText: 'Dismissed' }).click();
     await expect.poll(() => last(db, 'staff_market_reports')).toEqual({ p_status: 'dismissed' });
     await expect(rep(page, 2).locator('.mk-meta')).toContainText('Decided by Spec Staff');
-    await expect(rep(page, 2).locator('.mk-acts button')).toHaveText(['Open listing', 'Read the messages', 'Reopen']);
-    await rep(page, 2).locator('button', { hasText: 'Reopen' }).click();
+    await expect(rep(page, 2).locator('.mk-acts button')).toHaveText(['Review', '⋯']);
+    expect(await menuOf(page, 'mkr:2')).toEqual(['Open listing', 'Reopen']);
+    await pick(page, rep(page, 2), 'Reopen');
     await expect.poll(() => set().at(-1)).toEqual({ p_report: 2, p_action: 'open', p_note: null });
     await sec(page).locator('.mk-pills .filter-pill', { hasText: /^Open/ }).click();
     await expect(sec(page).locator('.mk-rep')).toHaveCount(2);
     // a strike: its reason is asked for in a centred pop-up, then the report is marked actioned
-    await rep(page, 2).locator('button', { hasText: 'Add a strike' }).click();
+    await pick(page, rep(page, 2), 'Add a strike');
     await expect(pop(page).locator('#mk-pop-t')).toHaveText('Add a strike to Sara Ahmed Ali');
     await centred(page);
     await pop(page).locator('.mk-pop-a button', { hasText: 'Add a strike' }).click();
@@ -703,7 +722,7 @@ test.describe('@staff:market Reports', () => {
     await expect(sec(page).locator('.mk-rep')).toHaveCount(1);
     await expect.poll(() => logged(page)).toEqual(expect.arrayContaining(['Marketplace: strike added to Sara Ahmed Ali', 'Marketplace: report on #11 Trek Domane SL 5 actioned']));
     // Hide listing: the report's reason picks the reason offered
-    await rep(page, 1).locator('button', { hasText: 'Hide listing' }).click();
+    await pick(page, rep(page, 1), 'Hide listing');
     await expect(pop(page).locator('#mk-why')).toHaveValue('fake');
     await pop(page).locator('.mk-form button', { hasText: 'Hide listing' }).click();
     const text = 'Counterfeit or copied items are not allowed. لا يُسمح بالمنتجات المقلدة أو المنسوخة.';
@@ -719,11 +738,11 @@ test.describe('@staff:market Reports', () => {
     await sec(page).locator('.mk-pills .filter-pill', { hasText: /^All$/ }).click();
     await expect.poll(() => last(db, 'staff_market_reports')).toEqual({ p_status: null });
     await expect(sec(page).locator('.mk-rep')).toHaveCount(3);
-    await rep(page, 3).locator('button', { hasText: 'Reopen' }).click();
+    await pick(page, rep(page, 3), 'Reopen');
     await expect(rep(page, 3).locator('.mk-rep-h .mk-pill')).toHaveText('Open');
     await expect(sec(page).locator('.mk-rep').first()).toHaveAttribute('data-rid', '3'); // the open one leads
-    await expect(rep(page, 3).locator('.mk-acts button')).toHaveText(['Open listing', 'Dismiss', 'Add a strike', 'Suspend']); // its listing is hidden already
-    await rep(page, 3).locator('button', { hasText: 'Suspend' }).click();
+    expect(await menuOf(page, 'mkr:3')).toEqual(['Dismiss', 'Add a strike', 'Suspend']); // its listing is hidden already
+    await pick(page, rep(page, 3), 'Suspend');
     await expect(pop(page).locator('#mk-pop-t')).toHaveText('Suspend Omar Faruq');
     await pop(page).locator('#mk-ask-v').fill('Sold copies twice.');
     await pop(page).locator('.mk-pop-a button', { hasText: 'Suspend' }).click();
@@ -744,16 +763,17 @@ test.describe('@staff:market Sellers', () => {
     await expect(c2.locator('.mk-sel-h')).toContainText('Omar Faruq');
     await expect(c2.locator('.mk-sel-h')).toContainText('0552223334');
     await expect(c2.locator('.mk-sel-h')).toContainText('New account');
-    await expect(c2.locator('.mk-meta')).toContainText('Strikes: 1 · On sale: 0 · Sold: 0 · Open reports: 1');
+    await expect(c2.locator('.mk-sel-figs .mk-chip')).toHaveText([/Strikes\s*1/, /On sale\s*0/, /Sold\s*0/, /Reports\s*1/]);
     await expect(c2.locator('.mk-sel-note')).toHaveText('Staff note: Asked twice about copies.');
-    await expect(c2.locator('.mk-acts button')).toHaveText(['Staff note', 'Add a strike', 'Remove a strike', 'Suspend']);
+    await expect(c2.locator('.mk-acts button')).toHaveText(['View as seller', '⋯']);
+    expect(await menuOf(page, 'mks:c2')).toEqual(['Met by our team', 'Staff note', 'Add a strike', 'Remove a strike', 'Suspend']);
     await expect(c3.locator('.mk-sel-h .mk-pill')).toHaveText('Suspended');
     await expect(c3.locator('.mk-sel-h')).toContainText('Shop: Wadi Cycles');
     await expect(c3.locator('.mk-meta')).toContainText('Reason: Unpaid dispute');
-    await expect(c3.locator('.mk-acts button')).toHaveText(['Staff note', 'Add a strike', 'Lift the suspension']);
+    expect(await menuOf(page, 'mks:c3')).toEqual([expect.any(String), 'Staff note', 'Add a strike', 'Lift the suspension']);
     const set = () => calls(db, 'staff_market_seller_set');
     // the staff note: its own pop-up, the text there to change
-    await c2.locator('button', { hasText: 'Staff note' }).click();
+    await pick(page, c2, 'Staff note');
     await expect(pop(page).locator('#mk-pop-t')).toHaveText('Staff note about Omar Faruq');
     await expect(pop(page).locator('#mk-ask-v')).toHaveValue('Asked twice about copies.');
     await centred(page);
@@ -763,32 +783,31 @@ test.describe('@staff:market Sellers', () => {
     await expect(pop(page)).toHaveCount(0);
     await expect(c2.locator('.mk-sel-note')).toHaveText('Staff note: Warned on 12 January.');
     await expect.poll(() => logged(page)).toContain('Marketplace: staff note saved for Omar Faruq');
-    // met by our team: a tick, with who and when
-    await expect(c2.locator('.mk-tick input')).not.toBeChecked();
-    await c2.locator('.mk-tick input').click();
+    // met by our team: in the menu, marked on the row once done
+    await expect(c2.locator('.mk-sel-h .mk-c-ok')).toHaveCount(0);
+    await pick(page, c2, 'Met by our team');
     await expect.poll(() => set().at(-1)).toEqual({ p_customer: 'c2', p_action: 'met', p_note: null });
-    await expect(c2.locator('.mk-tick input')).toBeChecked();
-    await expect(c2.locator('.mk-tick')).toContainText('Spec Staff');
-    await c2.locator('.mk-tick input').click();
+    await expect(c2.locator('.mk-sel-h .mk-c-ok')).toHaveText('Met by our team');
+    await pick(page, c2, 'Not met by our team');
     await expect.poll(() => set().at(-1)).toEqual({ p_customer: 'c2', p_action: 'unmet', p_note: null });
     // strikes
-    await c2.locator('button', { hasText: 'Remove a strike' }).click();
+    await pick(page, c2, 'Remove a strike');
     await expect.poll(() => set().at(-1)).toEqual({ p_customer: 'c2', p_action: 'unstrike', p_note: null });
-    await expect(c2.locator('.mk-meta')).toContainText('Strikes: 0');
-    await expect(c2.locator('button', { hasText: 'Remove a strike' })).toHaveCount(0);
-    await c2.locator('button', { hasText: 'Add a strike' }).click();
+    await expect(c2.locator('.mk-sel-figs')).toContainText(/Strikes\s*0/);
+    expect(await menuOf(page, 'mks:c2')).not.toContain('Remove a strike');
+    await pick(page, c2, 'Add a strike');
     await pop(page).locator('#mk-ask-v').fill('A third copy.');
     await pop(page).locator('.mk-pop-a button', { hasText: 'Add a strike' }).click();
     await expect.poll(() => set().at(-1)).toEqual({ p_customer: 'c2', p_action: 'strike', p_note: 'A third copy.' });
-    await expect(c2.locator('.mk-meta')).toContainText('Strikes: 1');
+    await expect(c2.locator('.mk-sel-figs')).toContainText(/Strikes\s*1/);
     // suspend with its reason, and restore
-    await c2.locator('button', { hasText: 'Suspend' }).click();
+    await pick(page, c2, 'Suspend');
     await pop(page).locator('#mk-ask-v').fill('Three strikes.');
     await pop(page).locator('.mk-pop-a button', { hasText: 'Suspend' }).click();
     await expect.poll(() => set().at(-1)).toEqual({ p_customer: 'c2', p_action: 'suspend', p_note: 'Three strikes.' });
     await expect(c2.locator('.mk-sel-h .mk-pill')).toHaveText('Suspended');
     await expect(c2.locator('.mk-meta')).toContainText('Reason: Three strikes.');
-    await c3.locator('button', { hasText: 'Lift the suspension' }).click();
+    await pick(page, c3, 'Lift the suspension');
     await expect.poll(() => set().at(-1)).toEqual({ p_customer: 'c3', p_action: 'restore', p_note: null });
     await expect(c3.locator('.mk-sel-h .mk-pill')).toHaveText('Active');
     await expect.poll(() => logged(page)).toEqual(expect.arrayContaining(['Marketplace: Omar Faruq marked met by our team', 'Marketplace: met mark removed from Omar Faruq', 'Marketplace: strike removed from Omar Faruq',
@@ -816,15 +835,15 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     await expect(pop(page).locator('#mk-pop-t')).toContainText('Running shoes');
     await expect(pop(page).locator('.mk-pop-a')).toHaveCount(0);
     await pop(page).locator('.mk-x').click();
-    await view(page, 'reports').click();
-    await expect(rep(page, 1).locator('.mk-acts button')).toHaveText(['Open listing']);
-    await expect(rep(page, 2).locator('.mk-acts button')).toHaveText(['Open listing', 'Read the messages']);
-    await rep(page, 2).locator('button', { hasText: 'Read the messages' }).click();
+    await openView(page, 'reports');
+    await expect(rep(page, 1).locator('.mk-acts button')).toHaveText(['Review']);
+    await expect(rep(page, 2).locator('.mk-acts button')).toHaveText(['Review', '⋯']);
+    expect(await menuOf(page, 'mkr:2')).toEqual(['Open listing']);
+    await rep(page, 2).locator('button', { hasText: 'Review' }).click();
     await expect(pop(page).locator('.mk-msg')).toHaveCount(2); // a read: allowed
     await pop(page).locator('.mk-x').click();
-    await view(page, 'sellers').click();
-    await expect(sel(page, 'c2').locator('.mk-acts button')).toHaveCount(0);
-    await expect(sel(page, 'c2').locator('.mk-tick input')).toBeDisabled();
+    await openView(page, 'sellers');
+    await expect(sel(page, 'c2').locator('.mk-acts button')).toHaveText(['View as seller']); // a read only
     // a write asked for by name is refused before it is sent
     await page.evaluate(`_mkAct(12,'release')`);
     await page.evaluate(`_mkSeller('c2','unstrike')`);
@@ -839,7 +858,7 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     await staff(page, db);
     // before MK-S2 is in the build the registry draws four views; once it is, this test stands in for nothing
     if (await page.evaluate(`typeof _mkShopsHtml==='function'`)) test.skip();
-    await expect(sec(page).locator('.mk-views .filter-pill')).toHaveCount(4);
+    await expect(sec(page).locator('.mk-views .mk-sub .filter-pill')).toHaveCount(5);
     expect(await page.evaluate(`typeof _mkPaint`)).toBe('function');
     await page.evaluate(`(()=>{
       window.__s2=[];
@@ -849,30 +868,30 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
       delete window._mkSetLoad; // a view with one of its two functions missing is not offered
       renderMarket();
     })()`);
-    await expect(sec(page).locator('.mk-views .filter-pill')).toHaveText([/^Listings$/, /^Held\s*2$/, /^Reports\s*2$/, /^Sellers$/, /^Shops\s*2$/, /^Our listings$/, /^Commission\s*1$/, /^Categories$/]);
+    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers', 'Shops', 'Our listings', 'Commission', 'Categories']);
     await page.evaluate(`window._mkSetLoad=()=>Promise.resolve();renderMarket()`);
-    await expect(sec(page).locator('.mk-views .filter-pill')).toHaveText([/^Listings$/, /^Held\s*2$/, /^Reports\s*2$/, /^Sellers$/, /^Shops\s*2$/, /^Our listings$/, /^Commission\s*1$/, /^Settings$/, /^Categories$/]);
+    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers', 'Shops', 'Our listings', 'Commission', 'Categories', 'Settings']);
     expect(await page.evaluate(`window.__s2.length`)).toBe(0); // nothing is loaded until its view is opened
     // opened: its load is asked once, and the section is drawn again when it settles
-    await view(page, 'shops').click();
+    await openView(page, 'shops');
     expect(new URL(page.url()).pathname).toBe('/marketplace/shops');
     await expect(sec(page).locator('.s2-body')).toHaveText('S2 shops ready');
     expect(await page.evaluate(`window.__s2.join()`)).toBe('shops:false');
-    await view(page, 'commission').click();
+    await openView(page, 'commission');
     expect(new URL(page.url()).pathname).toBe('/marketplace/commission');
     await expect(sec(page).locator('.s2-body')).toHaveText('S2 commission ready');
-    await view(page, 'ours').click();
+    await openView(page, 'ours');
     expect(new URL(page.url()).pathname).toBe('/marketplace/our-listings');
-    await view(page, 'cats').click();
+    await openView(page, 'cats');
     expect(new URL(page.url()).pathname).toBe('/marketplace/categories');
-    await view(page, 'shops').click();
+    await openView(page, 'shops');
     expect(await page.evaluate(`window.__s2.join()`)).toBe('shops:false,commission:false,ours:false,cats:false'); // not asked again within the minute
     // S2 asks for a repaint by one name
     await page.evaluate(`S._s2Data.shops=0;_mkPaint()`);
     await expect(sec(page).locator('.s2-body')).toHaveText('S2 shops');
     // a view that throws does not take the section down
     await page.evaluate(`window._mkShopsHtml=()=>{throw new Error('spec')};_mkPaint()`);
-    await expect(sec(page).locator('.mk-views .filter-pill')).toHaveCount(9);
+    expect((await allViews(page)).length).toBe(10);
     await expect(sec(page).locator('.mk-body')).toContainText('Try again');
   });
 
@@ -882,7 +901,7 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     // the stand-in test above skips itself once MK-S2 is in the build; this one needs it there
     expect(await page.evaluate(`['Shops','Ours','Com','Set','Cats'].map(n=>typeof window['_mk'+n+'Html']+'/'+typeof window['_mk'+n+'Load']).join()`))
       .toBe(Array(5).fill('function/function').join());
-    await expect(sec(page).locator('.mk-views .filter-pill')).toHaveText([/^Listings$/, /^Held\s*2$/, /^Reports\s*2$/, /^Sellers$/, /^Shops\s*2$/, /^Our listings$/, /^Commission\s*1$/, /^Settings$/, /^Categories$/]);
+    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers', 'Shops', 'Our listings', 'Commission', 'Categories', 'Settings']);
     // each S2 load is asked by the frame, through the seam's own names
     await page.evaluate(`(()=>{window.__s2=[];for(const n of ['Shops','Ours','Com','Set','Cats']){const f=window['_mk'+n+'Load'];window['_mk'+n+'Load']=(force)=>{window.__s2.push(n);return f(force);};}})()`);
     const steps: [string, string, string][] = [
@@ -897,7 +916,7 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
       ['cats', '/marketplace/categories', '.mks-row[data-mks="cycling"]'],
     ];
     for (const [k, path, sel] of steps) {
-      await view(page, k).click();
+      await openView(page, k);
       await expect(view(page, k)).toHaveAttribute('aria-pressed', 'true');
       expect(new URL(page.url()).pathname).toBe(path);
       await expect(sec(page).locator(`.mk-body.mk-v-${k} ${sel}`)).toBeVisible();
@@ -940,3 +959,63 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     expect(await page.evaluate(`document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`)).toBe(true);
   });
 });
+
+test.describe('@staff:market staff UI round ui30: groups, Needs action, View as seller, export', () => {
+  test('Needs action gathers the held listings and the open reports, each with its one action; the group pill counts them', async ({ page }) => {
+    const db = fresh();
+    await staff(page, db, '/marketplace/needs-action');
+    await expect(view(page, 'needs')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sec(page).locator('.mk-views [data-mk-grp="mod"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sec(page).locator('.mk-need', { hasText: 'Held' }).locator('.mk-row')).toHaveCount(2);
+    await expect(sec(page).locator('.mk-need', { hasText: 'Reports' }).locator('.mk-rep')).toHaveCount(2);
+    await expect(lrow(page, 12).locator('.mk-r-acts button')).toHaveText(['Release', '⋯']);
+    await lrow(page, 12).locator('.mk-r-acts button', { hasText: 'Release' }).click();
+    await expect.poll(() => calls(db, 'staff_market_listing_set')).toEqual([{ p_listing: 12, p_action: 'release', p_note: null }]);
+    await expect(sec(page).locator('.mk-need', { hasText: 'Held' }).locator('.mk-row')).toHaveCount(1);
+    // See all opens the full view
+    await sec(page).locator('.mk-need', { hasText: 'Reports' }).locator('button', { hasText: 'See all' }).click();
+    expect(new URL(page.url()).pathname).toBe('/marketplace/reports');
+  });
+
+  test('View as seller: the seller\'s own listings by state, read only, and the look is logged', async ({ page }) => {
+    const db = fresh();
+    await staff(page, db, '/marketplace/sellers');
+    await sel(page, 'c2').locator('.mk-acts button', { hasText: 'View as seller' }).click();
+    await expect(pop(page).locator('#mk-pop-t')).toHaveText('Omar Faruq: as the seller sees it');
+    await expect(pop(page).locator('.mk-as-note')).toContainText('Read only');
+    await expect(pop(page).locator('.mk-as-row')).toHaveCount(2); // held and hidden: both his
+    await expect(pop(page).locator('.mk-as-g', { hasText: 'Held' })).toContainText('Running shoes');
+    await expect(pop(page).locator('.mk-pop-a button')).toHaveText(['Close']); // nothing to change from here
+    await expect(pop(page)).toContainText('Account since');
+    await expect.poll(() => logged(page)).toContain('Viewed the marketplace as the seller Omar Faruq');
+    expect(calls(db, 'staff_market_listing_set')).toHaveLength(0);
+  });
+
+  test('Listings and Reports take saved views and export; Sellers export; New listing sits in the head', async ({ page }) => {
+    const db = fresh();
+    await staff(page, db);
+    await expect(sec(page).locator('.mk-body .sv-bar')).toHaveCount(1);
+    await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
+    const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    expect(dl.suggestedFilename()).toBe('marketplace_listings.csv');
+    await openView(page, 'reports');
+    await expect(sec(page).locator('.sv-bar')).toHaveCount(1);
+    const [d2] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    expect(d2.suggestedFilename()).toBe('marketplace_reports.csv');
+    if (await page.evaluate(`typeof _mkOursHtml==='function'`)) {
+      await openView(page, 'ours');
+      await expect(sec(page).locator('.mk-head-acts button', { hasText: 'New listing' })).toBeVisible();
+    }
+  });
+
+  test('a phone: the groups and their views are cells three to a row, the first row of the list near the top', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const db = fresh();
+    await staff(page, db);
+    const cols = await sec(page).locator('.mk-views .mk-sub').evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
+    expect(cols).toBe(3);
+    const y = await sec(page).locator('.mk-row').first().evaluate((e) => e.getBoundingClientRect().top);
+    expect(y).toBeLessThan(600);
+  });
+});
+

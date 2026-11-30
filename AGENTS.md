@@ -5539,3 +5539,35 @@ the rider switches it on; Gold / Silver / Bronze to each gender's top three; a s
 - **All genders (migration 20261128170000, the user 2026-11-28)**: `distance_board` / `staff_distance_board` take `p_gender
   'all'`: everyone ranked together. The switch reads All / Men / Women; a signed-out visitor starts on All, a signed-in
   rider on their own gender. The podium stays per gender (a row's medal is the rider's own).
+
+## Staff UI round ui30: Store, Marketplace, Payments (2026-11-30, migration 20261201110000)
+The user: "do them all" (report "Staff UI enhancements 2026-11-30", items 9, 12, 14, 17, 23). Spec: `tests/ui30-store.spec.ts`,
+with the Store and Marketplace specs moved to the new layout (`tests/helpers/store-sheet.ts` reads the order sheet's footer).
+- **Views in named groups**, as People has them: Store `STO_GROUPS` (Sales, Catalogue, Marketing, Setup; `S._stoNav` is what
+  the nav offers), Marketplace `MK_GROUPS` (Moderation, Business). The group row and the open group's views are `.cmy-nav`
+  rows (`.sto-grp`/`.sto-sub`, `.mk-grp`/`.mk-sub`), equal cells three to a row on a phone. Paths are unchanged; a group
+  opens on its first view. Both sections carry a `.page-sub`.
+- **Store orders**: `listToolbar` key `stoo` (Open, To prepare, All as pills; every status and the way it goes, `O.ff`, behind
+  Filters), saved views `store`, `_stoCsv`, 100 at a time with "N of M" and Show more (`STO_PAGE`, `O.n`; `lsNofM`). Payments
+  the same (`pay`, `_payCsv`, `W.n`). Saved views `store`, `payments`, `market`, `mkreports` are in `SV_SECS`; they repaint
+  through `_renderStaffTab` (a part's renderer named in the core pulled the part into the customer half).
+- **Order sheet**: the contact is the name (`_stoWho`, opens the account), the phone and the desk's Call / WhatsApp buttons,
+  the email under them; Deliver to only when there is an address, a slot or a way's extra; the footer is Close, a ⋯ menu
+  (`sto:sheet`) when more than one other action is offered, then the one primary. An order row's person button
+  (`.sto-acct`) and a payment's or an Experiences buyer's name (`_payWho`) open the account window.
+- **Products**: New product and a ⋯ menu (Resize photos, Bulk edit / Stop bulk edit, Import, Export). The editor's price
+  reads "Price (SAR)" with "VAT included" under it; Delete product is `btn-red`. **Days of stock left**: the last 30 days'
+  `order` moves less the `cancel` ones (`_stoRateLoad`, staff_store_stock_moves, every ten minutes) per variant; shown on
+  Products and Low stock. **Reorder point**: `store_product_private.reorder_at` (staff-only, admins write; the migration),
+  edited under Ordering (placeholder: 14 days of sales), a product at or under it wears Reorder. Without the column
+  (`_spsX().roOk` false after one probe) there is no field and no mark.
+- **Marketplace**: one action a row and ⋯ (`_rowMenu`): held (Release; Hide), reports (Review: the conversation, else the
+  listing; Dismiss, Hide listing, Strike, Suspend, Reopen), sellers (View as seller; met, note, strikes, suspend), Our
+  listings (the next step; the rest), categories (Edit; Hide/Show, Add a product type). New listing and Add a sport are
+  `MK_HEAD` buttons. **Needs action** (`needs`, /marketplace/needs-action): the held listings, the open reports and the
+  shops waiting, each with its action. **View as seller** (`_mkAsSeller`): staff_market_listings with q = the account's id,
+  filtered to that seller, grouped by state, read only, logged ("Viewed the marketplace as the seller …"); nothing on the
+  website changes. Listings, Reports and Sellers export (`_mkListCsv`, `_mkRepCsv`, `_mkSelCsv`); a photo-less row keeps
+  the 48px box.
+- Empty lists offer their first step where one exists (`_stoEmptyAct`: New quote, Issue a gift card, New code, New
+  category, New collection, New product; Add a sport).

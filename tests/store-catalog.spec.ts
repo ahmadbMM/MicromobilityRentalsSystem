@@ -80,7 +80,18 @@ async function staff(page: Page, fx: Fixtures = {}, url = '/?staff', role = 'adm
   await expect.poll(() => page.evaluate('S._storeMode||null')).not.toBeNull();
 }
 const view = (page: Page, v: string) => page.evaluate(`S.stoView='${v}';setStaffTab('store')`);
-const pills = (page: Page) => page.locator('#tab-store .sto-views .filter-pill').allTextContents();
+// ui30: the views sit in named groups (the open group's views in a second row); every view offered, in the groups' order
+const pills = (page: Page) => page.evaluate(`S._stoNav.flatMap(g=>g[2].map(k=>t(STO_VL[k])))`) as Promise<string[]>;
+const active = (page: Page) => page.locator('#tab-store .sto-views .sto-sub .filter-pill.active');
+async function openView(page: Page, label: string) {
+  const pill = page.locator('#tab-store .sto-views .sto-sub .filter-pill', { hasText: new RegExp(`^${label}`) });
+  if (!(await pill.count())) await page.locator(`#tab-store [data-sto-grp="${await page.evaluate(`S._stoNav.find(g=>g[2].some(k=>t(STO_VL[k])===${JSON.stringify(label)}))[0]`)}"]`).click();
+  await pill.click();
+}
+async function headMenu(page: Page, label: string) {
+  await page.locator('#tab-store .sto-head-acts .rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: label }).click();
+}
 const railBtn = (page: Page, k: string) => page.evaluate(`document.querySelector('#staff-tab-nav .tab-btn[data-stab="${k}"]').style.display`);
 const CATALOG = { 'rpc:staff_store_mode': 'catalog', store_categories: cats, store_products: prods, store_variants: [], store_collections: [], store_collection_items: [] };
 const FULL = { ...CATALOG, 'rpc:staff_store_mode': 'full', 'rpc:staff_store_orders': [], store_orders: [], payment_refunds: [] };
@@ -93,11 +104,11 @@ test.describe('@staff:store catalog mode (production: the catalogue alone)', () 
     await expect.poll(() => page.evaluate('S.staffTab')).toBe('store');
     expect(await railBtn(page, 'store')).not.toBe('none');
     expect(await railBtn(page, 'payments')).toBe('none');
-    await expect(page.locator('#tab-store .sto-views .filter-pill.active')).toHaveText('Products');
+    await expect(active(page)).toHaveText('Products');
     expect(await pills(page)).toEqual(['Products', 'Low stock', 'Stock history', 'Suppliers', 'Categories', 'Collections', 'Reports', 'Settings']); // with S2's views
     for (const v of ['stock', 'categories', 'collections', 'settings', 'products']) { await view(page, v); await page.waitForTimeout(150); }
     await page.evaluate(`S.stoView='orders';setStaffTab('store')`); // an order view asked for by name still opens the products
-    await expect(page.locator('#tab-store .sto-views .filter-pill.active')).toHaveText('Products');
+    await expect(active(page)).toHaveText('Products');
     await page.evaluate(`setStaffTab('payments')`);
     expect(await page.evaluate('S.staffTab')).not.toBe('payments');
     expect(await page.evaluate(`JSON.stringify(_staffSections().filter(k=>k==='store'||k==='payments'))`)).toBe('["store"]');
@@ -107,9 +118,9 @@ test.describe('@staff:store catalog mode (production: the catalogue alone)', () 
 
   test('every view has its address', async ({ page }) => {
     await staff(page, CATALOG, '/store/categories');
-    await expect(page.locator('#tab-store .sto-views .filter-pill.active')).toHaveText('Categories');
+    await expect(active(page)).toHaveText('Categories');
     for (const [v, seg] of [['collections', 'collections'], ['settings', 'settings'], ['reports', 'reports'], ['products', 'products']]) {
-      await page.locator('#tab-store .sto-views .filter-pill', { hasText: new RegExp(`^${v[0].toUpperCase() + v.slice(1)}$`) }).click();
+      await openView(page, v[0].toUpperCase() + v.slice(1));
       await expect.poll(() => new URL(page.url()).pathname).toBe('/store/' + seg);
     }
     expect(await page.evaluate(`JSON.stringify(['moves','suppliers'].map(k=>SUB_PATHS.store[k]))`)).toBe('["stock-history","suppliers"]');
@@ -118,7 +129,7 @@ test.describe('@staff:store catalog mode (production: the catalogue alone)', () 
   test('a staffer who is not an admin reads the catalogue screens and changes nothing', async ({ page }) => {
     await staff(page, { ...CATALOG, site_content: [{ key: 'store.lowStock', value: 4, updated_at: NOW }] }, '/?staff', 'manager');
     await page.evaluate(`setStaffTab('store')`);
-    await expect(page.locator('#tab-store .sto-views .filter-pill.active')).toHaveText('Categories');
+    await expect(active(page)).toHaveText('Categories');
     expect(await pills(page)).toEqual(['Stock history', 'Suppliers', 'Categories', 'Collections', 'Reports', 'Settings']); // S2's views: staff read them
     await expect(page.locator('#tab-store .spc-row')).toHaveCount(4);
     await expect(page.locator('#tab-store button', { hasText: 'New category' })).toHaveCount(0);
@@ -135,7 +146,7 @@ test.describe('@staff:store full mode (staging) and the stock block\'s views', (
     await staff(page, FULL, '/store');
     expect(await page.evaluate('[S._storeMode,S._storeReady]')).toEqual(['full', true]);
     expect(await railBtn(page, 'payments')).not.toBe('none');
-    await expect(page.locator('#tab-store .sto-views .filter-pill.active')).toHaveText('Orders');
+    await expect(active(page)).toHaveText('Orders');
     const p = await pills(page);
     for (const k of ['Orders', 'Products', 'Categories', 'Collections', 'Reports', 'Settings']) expect(p).toContain(k);
     for (const k of ['Stock history', 'Suppliers']) expect(p).toContain(k); // S2's views, merged
@@ -152,13 +163,13 @@ test.describe('@staff:store full mode (staging) and the stock block\'s views', (
       window._stoImportOpen=()=>{window.__imp=1;};window._stoExportOpen=()=>{window.__exp=1;};window._stoReceiveOpen=()=>{window.__rcv=1;};window._stoSupOpen=()=>{window.__sup=1;};`);
     await view(page, 'products');
     expect(await pills(page)).toEqual(['Products', 'Low stock', 'Stock history', 'Suppliers', 'Categories', 'Collections', 'Reports', 'Settings']);
-    await page.locator('#tab-store .sto-head-acts button', { hasText: 'Import' }).click();
-    await page.locator('#tab-store .sto-head-acts button', { hasText: 'Export' }).click();
-    await page.locator('#tab-store .sto-views .filter-pill', { hasText: 'Stock history' }).click();
+    await headMenu(page, 'Import');
+    await headMenu(page, 'Export');
+    await openView(page, 'Stock history');
     await expect(page.locator('#mv-x')).toBeVisible();
     await expect.poll(() => new URL(page.url()).pathname).toBe('/store/stock-history');
     await page.locator('#tab-store .sto-head-acts button', { hasText: 'Receive delivery' }).click();
-    await page.locator('#tab-store .sto-views .filter-pill', { hasText: 'Suppliers' }).click();
+    await openView(page, 'Suppliers');
     await page.locator('#tab-store .sto-head-acts button', { hasText: 'New supplier' }).click();
     expect(await page.evaluate('[window.__imp,window.__exp,window.__rcv,window.__sup,window.__mvl>0]')).toEqual([1, 1, 1, 1, true]);
   });
@@ -202,7 +213,7 @@ test.describe('@staff:store categories', () => {
     await expect(page.locator('#spc-dlg [role="dialog"]')).toHaveCount(0);
     // the product editor's picker: the database's categories, a sub-category after its parent
     await view(page, 'products');
-    await page.locator('#tab-store button', { hasText: 'New product' }).click();
+    await page.locator('#tab-store .sto-head-acts button', { hasText: 'New product' }).click();
     await expect(page.locator('#sto-pe-category option')).toContainText(['Bikes', 'Bikes › Road', 'Accessories', 'Gift cards']);
     await expect(page.locator('#tab-store .sto-prod', { hasText: 'Road racer' })).toContainText('Bikes › Road');
   });
