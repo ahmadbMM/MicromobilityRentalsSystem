@@ -67,7 +67,7 @@ test.describe('@customer:ktri KAUST Triathlon', () => {
     // no race picked: not on to the review
     await page.locator('#kt-next').click();
     expect(await page.evaluate('S.regStep')).toBe(2);
-    await expect(page.locator('#tab-register .kt-race')).toHaveCount(5);
+    await expect(page.locator('#tab-register .kt-race[data-race]')).toHaveCount(6); // the five races and, for a member, Visitor (2026-12-01)
     await page.locator('#tab-register .kt-race[data-race="spr"]').click();
     await expect(page.locator('#tab-register .kt-race[data-race="spr"]')).toHaveAttribute('aria-checked', 'true');
     // the bike: asked, and the promise to register on the race's site is required
@@ -234,5 +234,162 @@ test.describe('@customer:ktri KAUST Triathlon badges', () => {
       const pack = JSON.parse(readFileSync(`lang/${code}.json`, 'utf8'));
       for (const k of ['bdgKaustTriVis', 'bdgKaustTriVisD', 'bdgKaustTriVisA']) expect(pack[k], `${code} ${k}`).toBeTruthy();
     }
+  });
+});
+
+// Visitors and relay teams (the user, 2026-12-01: "add an option for people to book as visitors, add staff a way to join relay
+// team members and let anyone participating in a relay join his team members"). Visitors: members only, free, no cap (no bike,
+// so no racer's place). Relay: a team code, each teammate picks one or two legs, each leg once. Visitor badge on check-in.
+test.describe('@customer:ktri KAUST Triathlon visitors and relay teams', () => {
+  async function toRaceStep(page: Page) {
+    await page.evaluate(`selectEvent('community')`);
+    await page.locator('#tab-register .sess-card.kt-card').click();
+    await expect.poll(() => page.evaluate('S.selSession')).toBe(KT);
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(2);
+  }
+
+  test('a member books as a visitor: no bike, no race entry promise, stored as a visitor, never asked about registering', async ({ page }) => {
+    const sent: string[] = [];
+    page.on('request', (r) => { const m = /rpc\/(customer_set_tri_race|customer_set_race_reg|customer_tri_team)/.exec(r.url()); if (m) sent.push(m[1]); });
+    await custBoot(page, { 'rpc:customer_set_tri_race': true });
+    const rows = await captureBookingRows(page);
+    await toRaceStep(page);
+    await page.locator('#tab-register .kt-race[data-race="visitor"]').click();
+    await expect(page.locator('#tab-register .kt-bike')).toHaveCount(0);
+    await expect(page.locator('#kt-must')).toHaveCount(0);
+    await page.locator('#kt-next').click();
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(3);
+    await expect(page.locator('#tab-register')).toContainText('Coming to watch and cheer');
+    await page.locator('#reg-waiver-cb').check();
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect.poll(() => rows.length).toBe(1);
+    expect(rows[0]).toMatchObject({ session_id: KT, type_preference: 'Own', tri_race: 'visitor' });
+    await page.waitForTimeout(400);
+    expect(sent).toEqual([]);
+    await expect(page.locator('#race-gate .rr-box.kt-gate')).toHaveCount(0);
+  });
+
+  test('the visitor place is offered to members only', async ({ page }) => {
+    await stubSupabase(page, { sessions: [{ ...ktri, open_to_all: true }, sat], queue_entries: [], 'rpc:community_member': false });
+    await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', email: 'sara@example.com', birth_date: '1995-05-05' });
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate('goLanding()');
+    await page.locator('.feat-card.feat-kt').first().click();
+    await expect.poll(() => page.evaluate('S.selSession')).toBe(KT);
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(2);
+    await expect(page.locator('#tab-register .kt-race[data-race]')).toHaveCount(5);
+    await expect(page.locator('#tab-register .kt-race[data-race="visitor"]')).toHaveCount(0);
+  });
+
+  test('a relay racer joins a team with its code: legs one or two, the bike asked only for the bike leg, the code read first', async ({ page }) => {
+    const calls: Record<string, unknown>[] = [];
+    page.on('request', (r) => { if (/rpc\/customer_tri_team$/.test(r.url())) calls.push(r.postDataJSON()); });
+    await custBoot(page, {
+      'rpc:customer_set_tri_race': true,
+      'rpc:tri_team_peek': [{ team: 'KT-7QX4', race: 'spr_team', taken: 'swim', n: 1, is_full: false }],
+      'rpc:customer_tri_team': { team: 'KT-7QX4', legs: 'bike,run', race: 'spr_team' },
+      'rpc:customer_tri_teams': [],
+    });
+    const rows = await captureBookingRows(page);
+    await toRaceStep(page);
+    await page.locator('#tab-register .kt-race[data-race="oly_team"]').click();
+    await expect(page.locator('#kt-team-wrap')).toBeVisible();
+    // no team picked, then no legs: not on
+    await page.locator('#kt-must').check();
+    await page.locator('#kt-next').click();
+    expect(await page.evaluate('S.regStep')).toBe(2);
+    await page.locator('#kt-team-wrap .kt-tm[data-team="join"]').click();
+    await page.locator('#kt-code').fill('kt-7qx4');
+    // the bike is asked only once the bike leg is picked
+    await expect(page.locator('#kt-bike-wrap')).toHaveCount(0);
+    await page.locator('#kt-legs-wrap .kt-leg[data-leg="bike"]').click();
+    await expect(page.locator('#kt-bike-wrap')).toBeVisible();
+    await page.locator('#kt-legs-wrap .kt-leg[data-leg="run"]').click();
+    // a third leg is refused
+    await page.locator('#kt-legs-wrap .kt-leg[data-leg="swim"]').click();
+    expect(await page.evaluate('S.regKtLegs')).toEqual(['bike', 'run']);
+    await page.locator('#tab-register .kt-bk[data-bike="own"]').click();
+    await page.locator('#kt-next').click();
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(3);
+    // the team races the Sprint: the race follows it
+    expect(await page.evaluate('S.regTriRace')).toBe('spr_team');
+    expect(await page.evaluate('S.regKtCode')).toBe('KT-7QX4');
+    await page.locator('#reg-waiver-cb').check();
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect.poll(() => rows.length).toBe(1);
+    expect(rows[0]).toMatchObject({ tri_race: 'spr_team', type_preference: 'Own' });
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]).toMatchObject({ p_op: 'join', p_code: 'KT-7QX4', p_legs: 'bike,run' });
+  });
+
+  test('a wrong code, a full team or a leg taken is said on the race step', async ({ page }) => {
+    await custBoot(page, { 'rpc:tri_team_peek': [{ team: 'KT-7QX4', race: 'oly_team', taken: 'swim,bike', n: 2, is_full: false }] });
+    await toRaceStep(page);
+    await page.locator('#tab-register .kt-race[data-race="oly_team"]').click();
+    await page.locator('#kt-team-wrap .kt-tm[data-team="join"]').click();
+    await page.locator('#kt-code').fill('KT-7QX4');
+    await page.locator('#kt-legs-wrap .kt-leg[data-leg="swim"]').click();
+    await page.locator('#kt-must').check();
+    await page.locator('#kt-next').click();
+    await expect(page.locator('.toast').last()).toContainText('A teammate already does that leg.');
+    expect(await page.evaluate('S.regStep')).toBe(2);
+  });
+
+  test('the ticket shows the team: its code, who does which leg, what is still needed', async ({ page }) => {
+    const mine = { id: 'q1', session_id: KT, session_day: 'Friday', session_date: '2099-12-04', queue_num: 4, name: 'Sara Haddad',
+      phone: '+966500000001', type_preference: 'None', size: '', status: 'waiting', paid: false, price: 0,
+      registered_at: '2099-11-22T10:00:00Z', customer_id: 'c1', tri_race: 'oly_team', race_reg: 'yes', tri_team: 'KT-7QX4', tri_legs: 'swim' };
+    await custBoot(page, { 'rpc:my_bookings': [mine], queue_entries: [mine],
+      'rpc:customer_tri_teams': [{ entry_id: 'q1', team: 'KT-7QX4', legs: 'swim', mates: [{ first: 'Omar', legs: 'bike' }] }] });
+    await page.evaluate(`setCustTab('myrides')`);
+    const box = page.locator('#tab-myrides .ticket-card .kt-team').first();
+    await expect(box.locator('.kt-team-code')).toHaveText('KT-7QX4');
+    await expect(box).toContainText('Omar');
+    await expect(box.locator('.kt-team-need')).toHaveText('Still needed: Run');
+  });
+
+  test('a visitor checked in earns the KAUST Triathlon Visitor badge', async ({ page }) => {
+    await custBoot(page);
+    const on = await page.evaluate(`(()=>{const e={id:'v1',sessionId:'${KT}',sessionDate:'2099-12-04',status:'active',triRace:'visitor',customerId:'c1'};
+      const r=_mrBadges([e],[],[],null).find(x=>x.s==='kaust_triathlon_visitor');const w=_mrBadges([{...e,status:'waiting'}],[],[],null).find(x=>x.s==='kaust_triathlon_visitor');
+      const racer=_mrBadges([{...e,triRace:'oly'}],[],[],null).find(x=>x.s==='kaust_triathlon_visitor');return [r.on,r.gv,w.on,racer.on];})()`);
+    expect(on).toEqual([true, true, false, false]);
+  });
+});
+
+test.describe('@staff:ktri KAUST Triathlon staff: race, visitor and relay team', () => {
+  test('staff put a booking in a teammate\'s team with its legs, refusing a leg already taken', async ({ page }) => {
+    const base = { session_id: KT, session_day: 'Friday', session_date: '2099-12-04', size: '', status: 'waiting', paid: false, price: 0,
+      registered_at: '2099-11-22T10:00:00Z', type_preference: 'None' };
+    const a = { ...base, id: 'qa', queue_num: 1, name: 'Omar Saleh', customer_id: 'c2', tri_race: 'oly_team', tri_team: 'KT-AB12', tri_legs: 'swim' };
+    const b = { ...base, id: 'qb', queue_num: 2, name: 'Sara Haddad', customer_id: 'c1', tri_race: 'oly_team' };
+    const patches: Record<string, unknown>[] = [];
+    page.on('request', (r) => { if (r.method() === 'PATCH' && /\/rest\/v1\/queue_entries/.test(r.url())) patches.push(r.postDataJSON()); });
+    await stubSupabase(page, { sessions: [ktri, sat], queue_entries: [a, b], bikes: [] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction(`getQueue().some(e=>e.id==='qb')`);
+    await page.evaluate(`_ktStEdit('qb')`);
+    const m = page.locator('#booking-edit-modal .kt-st');
+    await expect(m).toBeVisible();
+    await m.locator('#kst-team').selectOption('KT-AB12');
+    await expect(m.locator('#kst-team')).toContainText('Omar (Swim)');
+    await m.locator('.kt-leg[data-leg="swim"]').click();
+    await m.locator('#kst-save').click();
+    await expect(page.locator('.toast').last()).toContainText('A teammate already does that leg.');
+    expect(patches).toEqual([]);
+    await m.locator('.kt-leg[data-leg="swim"]').click();
+    await m.locator('.kt-leg[data-leg="bike"]').click();
+    await m.locator('.kt-leg[data-leg="run"]').click();
+    await m.locator('#kst-save').click();
+    await expect.poll(() => patches.length).toBe(1);
+    expect(patches[0]).toMatchObject({ tri_race: 'oly_team', tri_team: 'KT-AB12', tri_legs: 'bike,run' });
+    await expect(m).toHaveCount(0); // saved: the editor closes
+    // the Race column names the team, its legs and the teammate (a row as staff read it)
+    expect(await page.evaluate(`_ktRaceCell({...b0,triTeam:'KT-AB12',triLegs:'bike,run'})`.replace('b0', `_qGet('qb')`))).toContain('KT-AB12');
   });
 });

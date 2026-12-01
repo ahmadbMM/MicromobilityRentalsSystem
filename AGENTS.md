@@ -2217,6 +2217,22 @@ lets it through like Victory Lap); only community members book (open_to_all fals
 - Visitor badge (2026-12-01, the user: "one for participants who finish the race and one for visitors"):
   `kaust_triathlon_visitor`, staff give it (visitors book nothing), held only; BDG_RACE `kaust_tri_vis` = the KAUST medal in
   teal on a sand ribbon. Migration 20261201120000_kaust_triathlon_visitor. Website mirrors it (Medal.tsx, ride-record.ts).
+- Visitors and relay teams (2026-12-01, the user: "add an option for people to book as visitors, add staff a way to join relay
+  team members and let anyone participating in a relay join his team members"; picks: visitors members only, free, no cap;
+  team code like Victory Lap doubles; each teammate one or two legs, each leg once; visitor badge on check-in):
+  - Visitor = `tri_race 'visitor'`, booked with type 'Own' so it takes no racer's place (every place count leaves Own out but on
+    Petromin). The race step offers it to members only (`_ktVisOptHtml`, `_infoMember`); no bike, no "I will register" tick,
+    no race-registration pop-up (`_pendingRaceReg`, `_defeRegHtml` skip `_ktVis`). customer_create_booking now stores
+    `tri_race` with a KAUST booking; `_ktri_entry_guard` refuses a non-member's visitor place (NOT_MEMBER) or one with a bike.
+  - Relay (`oly_team`/`spr_team`): `tri_team` 'KT-XXXX' + `tri_legs` ('swim', 'bike,run'...). Race step: Start a new team /
+    Join a team (code read with `tri_team_peek`: no team, full, leg taken; the race follows the team's), legs `_ktLegsPick`
+    (two at most, `_ktLegsToggle`); the bike is asked only for the bike leg (`_ktBikeAsk`). After booking `_ktTeamAfter` ->
+    `customer_tri_team` (new/join/legs/leave). Ticket `_ktTeamTkHtml`: code + Copy, teammates' first names and legs
+    (`customer_tri_teams`), "Still needed", Change legs, Leave, or the start/join form.
+  - Staff: booking menu "Race and team" (`_ktStEdit`): race incl. Visitor, team of the date / New team / none, legs; writes the
+    row directly, checking three at most and each leg once. The Race column shows Visitor, the team code, legs and teammates.
+  - Badge `kaust_triathlon_visitor` computed in `_mrBadges` (visitor checked in or out), `gv` so staff's gift stays.
+  - DB: migration 20261201170000_ktri_visitors_relay (applied staging + prod 2026-12-01).
 
 ## Tee Painting Workshop (2026-11-23)
 The user: "create a session that is exclusively for community members and put it under micromobility experiences only as
@@ -3271,38 +3287,43 @@ customers and force them even add it in the sign up page and all forms currently
   area has a forced pop-up. NOT the Petromin form (the owner, 2026-10-07: "dont ask for a contact on petromin form").
   `tests/emergency-required.spec.ts`.
 
-## ID badges for the team and the volunteers (2026-12-01, migration 20261201150000)
+## ID badges for the team and the volunteers (2026-12-01, migrations 20261201150000 and 20261201180000)
 The user: "i am designing badges i want the rear side of it to include a qr code that shows all the info of the person to
 staff or admins only ... and i want all badges to be linked to their staff accounts". Not the riders' badges ("Badges staff
-give"): these are the printed ID cards people wear. Word keys `ibg*`, functions `_ibg*`, table `id_badges`.
+give"): these are the printed ID cards people wear. Word keys `ibg*`, functions `_ibg*` (never `_idb*`: that is the app's
+IndexedDB opener, and a second declaration of a name wins silently), tables `id_badges` and `id_badge_holds`.
 - **The QR holds an address and nothing else**: `https://staff.micromobility.sa/?id=<code>` (`_ibgUrl`; 12 characters of
   `a-hjkmnp-z2-9`, random). No name, number or detail is in the code, so a card that is lost or photographed gives nothing.
-  The printed card carries the name and, on its rear side only, the number (`badge_no`, shown as four digits); no job title
-  (the user, 2026-12-01: "i want the number to be written for volunteers and to be from the rear side only, no job title in
-  the badge"). `id_badges.title` and `staff_id_badge_set`'s `p_title` stay in the database, unused by the page.
-- **One row a person, issued by the database.** `id_badges` holds a staff account (`user_id`) or a volunteer
-  (`customer_id`, following `volunteers` with `on update cascade`, so a merge moves it), never both. Triggers
-  `id_badge_staff_ai` (a new staff row, or a role change; not the old blood-donation `volunteer` role) and
-  `id_badge_vol_ai` (a volunteer who becomes `active`) insert it; the migration filled everyone in. RLS on, no policy,
-  no grant: only the four functions reach it.
-- **Who reads a card** is the database's rule, not the page's: `staff_id_badge_lookup(code)` answers any signed-in staff
-  account but the Door role, and raises `STAFF_ONLY` for anyone else (a rider, a portal volunteer, nobody signed in). It
-  counts the scan (`scans`, `last_scan_at`, `last_scan_by`). `valid` is false for a cancelled card, a disabled account, or
-  a volunteer who is not active or whose `expires_on` has passed. `staff_id_badge_list()` is the admins' and the Owner's;
-  `staff_id_badge_set(code, title, cancelled)` and `staff_id_badge_replace(code)` (same person and number, a NEW code: the
-  old QR opens nothing) are the admins'.
+- **What is printed** (the user, 2026-12-01): the card looks exactly as their design, with no job title and no group label;
+  a volunteer card also carries its number, on the rear side only. The job title typed on the page (`id_badges.title`) is
+  what the page and a scan show, never the print.
+- **Two kinds of card.** A TEAM card (`kind = 'staff'`) belongs to one person: a staff account (`user_id`; trigger
+  `id_badge_staff_ai` issues it when the account is made, not for the old blood-donation `volunteer` role) OR a team member
+  with no login, typed in by an admin (`name`, `phone`; `staff_id_badge_person`). A VOLUNTEER card (`kind = 'volunteer'`)
+  is a NUMBERED card with no name (the user: "i will assign different volunteers to the same badge on different events so
+  make it based on the number of the badge not the name of the volunteer"): `id_badge_holds(code, customer_id, day)` says
+  who carries it. One open hold a card; it stands until returned, given to someone else, or its day has passed (Saudi
+  time); the history stays, so a lost card names its last holder. Numbers are unique within a kind (the volunteers' own
+  sequence, from 1); a team card's number is not shown or printed. Both tables: RLS on, no policy, no grant.
+- **Who reads a card** is the database's rule: `staff_id_badge_lookup(code)` answers any signed-in staff account but the
+  Door role, and raises `STAFF_ONLY` for anyone else. It counts the scan. A volunteer card answers `assigned` (true with
+  the holder in `who`, false with `last`); `valid` is false for a cancelled card, a disabled account, or a holder who is
+  not an active volunteer. `staff_id_badge_list()` is the admins' and the Owner's. `staff_id_badge_assign(code, customer,
+  day)`, `staff_id_badge_return(code)` and `staff_id_badge_pick()` (the active volunteers) are for admins and whoever may
+  change Volunteers (`_staff_mod('volunteers', true)`; `_ibgCanGive` on the page). `staff_id_badge_set`, `_replace` (same
+  card, a NEW code), `_add(count)` (more volunteer cards) and `_person(code, name, title, phone)` are the admins'.
 - **Three ways in, one card** (`_ibgOpen` -> `_ibgCard`, in `#confirm-modal`): the desk's scanner (`_scanIdUrl` in
   `_onScanPayload`, before the bike and ticket readers; refused while Scan several holds a list), a phone's camera opening
   the address (`_readIdParam` at boot takes `?id=` off the address bar and parks it in `cq_pending_ibg`; `goStaff` runs
-  `_ibgResume` once a staff session stands, as `?bike=` does; a visitor who is not staff sees the sign-in and no card), and
-  View on the list. A staff card shows role, email, mobile, since, last sign-in and sections; a volunteer's shows contact,
-  hours, events, skills, T-shirt, days, nationality, blood type and the emergency contact, with Open account for an account
-  that opens People. Each look is a line in the Action Log (`ibgLogScan`).
-- **Team > ID badges** (`/team/id-badges`, `S.teamView='idbadges'`, `SUB_PATHS.team`, `GS_SUBS.team`): search, Filters
-  (group, card state), QR code (one `.svg`, black on white, no logo, 1024 px), All QR codes
-  (a stored `.zip` of every picture on the list plus `id-badges.csv`), Copy the list (number | name | group | link,
-  one line a person: what the card's designer pastes), and under ⋯ Copy link, Replace card, Cancel / Restore card.
-  The Owner role reads the list and changes nothing.
+  `_ibgResume` once a staff session stands, as `?bike=` does), and View on the list. A volunteer card nobody carries says
+  Not assigned with Assign; one that is carried shows the volunteer with Return, Change and Open account. Each look is a
+  line in the Action Log (`ibgLogScan`).
+- **Team > ID badges** (`/team/id-badges`, `S.teamView='idbadges'`, `SUB_PATHS.team`, `GS_SUBS.team`): the team first,
+  then the volunteer cards by number. Search, Filters (group, card state), the job title on a team row, Assign / Return /
+  Change on a volunteer row, QR code (one `.svg`, black on white, no logo, 1024 px), All QR codes (a stored `.zip` plus
+  `id-badges.csv`), Copy the list (group, `Staff` or `Volunteer` (the user: "on staff cards mention staff not employee") | name, or `No. 0001` for a volunteer card | link: what the card's designer
+  pastes), Add a person, Add volunteer badges, and under the row menu Copy link, Edit person, Replace card, Cancel /
+  Restore card. The Owner role reads the list and changes nothing. A success toast is spoken, not drawn (`.toast.quiet`).
 - **The part.** All of it is in the `team` part; `_ibgOpen` is one of its entries (`STAFF_PARTS.team`), so the core's
   scanner and `_ibgResume` reach it through the stand-in and a front desk account fetches the part at its first badge scan.
   `staff_id_badge_list` and `staff_id_badge_lookup` are in `_READ_RPC` (a read-only account may call them).
@@ -5691,3 +5712,39 @@ good: never port its branch (5cb3d6c6, `cq_rider_theme`). The rider pages stay `
   its foot.
   Not when the Blood Donation card is on the page (`:not(:has(>.bld-wrap))`): it keeps its own height and leaves its
   neighbours alone.
+
+## Race results (2026-12-01, migration 20261201130000)
+
+The user: "Add a feature to share race/competition results Like announce race arabia or victory lap results or masafat maybe
+as an announcement when they enter the website or login and they can find it in other places too". The picks: a post holds
+the event, a title and a text (Arabic optional), the date, a photo or poster, the organiser's full results link and a list
+of places; **full names** in that list (a second exception to "members see nobody", results only); the pop-up for
+signed-in riders only, once per account; also under Account > Results, on a Community card, on the event's booking and on
+the website.
+- **Stored:** `race_results` (event / event_ar, title / title_ar, body / body_ar, event_date, link https only, photo as a
+  data: URL up to 600,000 bytes, `session_ids` (20 at most), `standings` jsonb `[{p,n,c,t}]` (300 at most, cleaned by
+  `_rr_rows`), members_only, popup, status draft / published, published_at set on the first publish) and
+  `race_result_seen` (customer, post): RLS on, nobody reads or writes either directly.
+- **Riders and the public** (anon may call; id + token add members-only posts): `results_list` (cards, no photo bytes, no
+  places), `result_get` (whole; marks it seen for a signed-in rider; `members` / `gone`), `results_popup` (signed in only:
+  `item` = the newest popup post of the last 14 days the account has not seen, `sessions` = {session id: post id}, `latest`
+  = the newest post), `result_seen`. `results_list`, `results_popup`, `staff_results` and `staff_result_get` are in `_READ_RPC`.
+- **The app:** `_rslPopTurn` is a turn of the start-up chain (`_forceRatingPrompt`, after a forced rating, before
+  `_tstAskCheck`): one `results_popup` read per page life and account (`S._rslP`), true while it is out; the post opens
+  centred in `#confirm-modal` and `result_seen` is called the moment it shows. The same read gives the past booking's
+  **See results** button (`_rslBtn` in the `.rsl-slot` beside Safety feedback, redrawn by `_rslSlots`) and the Community
+  tab's **Latest results** card (`_hubDeps.rsl` = `_rslHubCard`, in the Sessions part; `.hub-rsl-slot` refilled when the read
+  lands). **Account > Results** (`/account/results`, `ACC_PAGES` 'results', a row in the Activity group for every signed-in
+  account). The pop-up and the page are `rider-results.js` (`RSL_V`, `_rslLoad`, deps `window._rslDeps`, names `_rsf*`, its own
+  words in 11 languages); the post's own text is Arabic when the page is Arabic and staff wrote it.
+- **Staff:** section **Results** (`results`, `/race-results`, under People after Testimonials, part `staff-parts/results.js`,
+  `renderResults`, names `_rsx*`, keys `rsx*`), derived from People (`_modIds`, `_MOD_PARENT`; the database checks
+  `_staff_mod('community')`, with edit to write). Draft / Published rows with Pops up / Members only, how many accounts saw
+  it; New post / Edit (one form: both languages, date, link, photo made small on the device by `_rsxFit`, places pasted one
+  per line with tabs or commas, the sessions of the last 120 days, Pop up, Members only), Publish / Save draft / Unpublish,
+  Delete on a second tap; each write logged. `staff_results`, `staff_result_get`, `staff_result_save(p jsonb)` (refusals
+  EVENT, TITLE, LINK, PHOTO, DATE, GONE; `photo` absent keeps it, '' removes it), `staff_result_delete`.
+- **Privacy Notice 2026-12-01:** a results row and a retention line (en, ar); `PRIVACY_ASK_FROM` unchanged (no re-ask). The
+  website's copy must be synced (see the Chat section's note on the three syncs).
+- **Names:** the reports already own `_rr*`, `RR_*`, `rr*` keys and `.rr-*` classes: race results use `_rsl*` / `RSL_V`, `rsl*` keys, `.rsl-*` classes and `_rsf*` in the file.
+- `tests/race-results.spec.ts`; the suite's stub answers `results_popup`, `results_list` and `staff_results` empty by default.

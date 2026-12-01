@@ -370,6 +370,7 @@ function _feedHtml(c, d, stale) {
       _intHtml(false),
       _soonHtml(c, hero.open),
       hero.recap ? '' : staff,
+      dep.rsl ? dep.rsl() : '', // the newest race results post (2026-12-01; the page's _rrHubCard fills it when its read lands)
       _intHtml(true),
     ].join(''),
     goals: [
