@@ -14,6 +14,13 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 with expected(fname, want_definer, note) as (values
   -- Definer: reaches past the caller's RLS, or calls a locked-down helper.
+  ('staff_id_badge_lookup', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),
+  ('staff_id_badge_list', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),
+  ('staff_id_badge_set', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),
+  ('staff_id_badge_replace', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),
+  ('_id_badge_code', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),
+  ('_id_badge_staff_ai', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),
+  ('_id_badge_vol_ai', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),
   ('hub_feed', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
   ('hub_pick_level', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
   ('hub_post_img', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),

@@ -3263,6 +3263,41 @@ customers and force them even add it in the sign up page and all forms currently
   area has a forced pop-up. NOT the Petromin form (the owner, 2026-10-07: "dont ask for a contact on petromin form").
   `tests/emergency-required.spec.ts`.
 
+## ID badges for the team and the volunteers (2026-12-01, migration 20261201150000)
+The user: "i am designing badges i want the rear side of it to include a qr code that shows all the info of the person to
+staff or admins only ... and i want all badges to be linked to their staff accounts". Not the riders' badges ("Badges staff
+give"): these are the printed ID cards people wear. Word keys `ibg*`, functions `_ibg*`, table `id_badges`.
+- **The QR holds an address and nothing else**: `https://staff.micromobility.sa/?id=<code>` (`_ibgUrl`; 12 characters of
+  `a-hjkmnp-z2-9`, random). No name, number or detail is in the code, so a card that is lost or photographed gives nothing.
+  The printed card may carry the name, the job title and the number (`badge_no`, shown as four digits).
+- **One row a person, issued by the database.** `id_badges` holds a staff account (`user_id`) or a volunteer
+  (`customer_id`, following `volunteers` with `on update cascade`, so a merge moves it), never both. Triggers
+  `id_badge_staff_ai` (a new staff row, or a role change; not the old blood-donation `volunteer` role) and
+  `id_badge_vol_ai` (a volunteer who becomes `active`) insert it; the migration filled everyone in. RLS on, no policy,
+  no grant: only the four functions reach it.
+- **Who reads a card** is the database's rule, not the page's: `staff_id_badge_lookup(code)` answers any signed-in staff
+  account but the Door role, and raises `STAFF_ONLY` for anyone else (a rider, a portal volunteer, nobody signed in). It
+  counts the scan (`scans`, `last_scan_at`, `last_scan_by`). `valid` is false for a cancelled card, a disabled account, or
+  a volunteer who is not active or whose `expires_on` has passed. `staff_id_badge_list()` is the admins' and the Owner's;
+  `staff_id_badge_set(code, title, cancelled)` and `staff_id_badge_replace(code)` (same person and number, a NEW code: the
+  old QR opens nothing) are the admins'.
+- **Three ways in, one card** (`_ibgOpen` -> `_ibgCard`, in `#confirm-modal`): the desk's scanner (`_scanIdUrl` in
+  `_onScanPayload`, before the bike and ticket readers; refused while Scan several holds a list), a phone's camera opening
+  the address (`_readIdParam` at boot takes `?id=` off the address bar and parks it in `cq_pending_ibg`; `goStaff` runs
+  `_ibgResume` once a staff session stands, as `?bike=` does; a visitor who is not staff sees the sign-in and no card), and
+  View on the list. A staff card shows role, email, mobile, since, last sign-in and sections; a volunteer's shows contact,
+  hours, events, skills, T-shirt, days, nationality, blood type and the emergency contact, with Open account for an account
+  that opens People. Each look is a line in the Action Log (`ibgLogScan`).
+- **Team > ID badges** (`/team/id-badges`, `S.teamView='idbadges'`, `SUB_PATHS.team`, `GS_SUBS.team`): search, Filters
+  (group, card state), the job title typed on the row, QR code (one `.svg`, black on white, no logo, 1024 px), All QR codes
+  (a stored `.zip` of every picture on the list plus `id-badges.csv`), Copy the list (number | name | job title | group |
+  link, one line a person: what the card's designer pastes), and under ⋯ Copy link, Replace card, Cancel / Restore card.
+  The Owner role reads the list and changes nothing.
+- **The part.** All of it is in the `team` part; `_ibgOpen` is one of its entries (`STAFF_PARTS.team`), so the core's
+  scanner and `_ibgResume` reach it through the stand-in and a front desk account fetches the part at its first badge scan.
+  `staff_id_badge_list` and `staff_id_badge_lookup` are in `_READ_RPC` (a read-only account may call them).
+- Spec: `tests/id-badges.spec.ts`.
+
 ## Team > Invite writes Auth's tables itself (2026-10-09)
 - `staff_invite` (20261009162000) is a definer function that INSERTs straight into `auth.users`,
   `auth.identities` and `staff` (bcrypt via `crypt()`, email pre-confirmed, empty token strings) - the page

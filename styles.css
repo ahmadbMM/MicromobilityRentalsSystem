@@ -8172,6 +8172,51 @@ body.view-staff .tm-save{display:flex;justify-content:flex-end;}
 #tab-team .tm-mt0{margin-top:0;}
 /* ── Team > Part-timers (2026-10-07): log hours, what we owe over a range or picked rides ── */
 #tab-team .tm-views{margin:4px 0 14px;}
+/* ── Team > ID badges (2026-12-01): one row a card - number, who, the title printed, the card's state, its scans ── */
+#tab-team .ibg-list{display:flex;flex-direction:column;margin-top:10px;}
+#tab-team .ibg-row{display:grid;grid-template-columns:52px minmax(120px,1.2fr) minmax(120px,1fr) 132px 150px auto;align-items:center;gap:10px 12px;padding:10px 0;border-top:1px solid var(--sf-line2);}
+#tab-team .ibg-row.is-off .ibg-who,#tab-team .ibg-row.is-off .ibg-no{opacity:.55;}
+#tab-team .ibg-no{font-family:var(--font-mono);font-weight:600;font-size:var(--sf-fs-sm);color:var(--muted);}
+#tab-team .ibg-who{display:flex;flex-direction:column;gap:2px;min-width:0;}
+#tab-team .ibg-who strong{font-size:var(--sf-fs-md);overflow-wrap:anywhere;}
+#tab-team .ibg-role,#tab-team .ibg-scans{font-size:var(--staff-fs-sm);color:var(--muted);}
+#tab-team .ibg-scans{display:flex;flex-direction:column;gap:2px;}
+#tab-team .ibg-title{min-width:0;width:100%;height:36px;}
+#tab-team .ibg-title-ro{font-size:var(--sf-fs-sm);overflow-wrap:anywhere;}
+#tab-team .ibg-st{justify-self:start;font-size:var(--staff-fs-sm);font-weight:600;padding:2px 8px;border-radius:var(--sf-r-xs);border:1px solid var(--sf-line2);color:var(--muted);white-space:nowrap;}
+#tab-team .ibg-st.is-on{color:var(--green);border-color:rgba(var(--green-rgb),.35);background:rgba(var(--green-rgb),.06);}
+#tab-team .ibg-st.is-off{color:var(--red);border-color:rgba(var(--red-rgb),.35);background:rgba(var(--red-rgb),.06);}
+#tab-team .ibg-st.is-warn{color:var(--orange);border-color:rgba(var(--warn-rgb),.35);background:rgba(var(--warn-rgb),.08);}
+#tab-team .ibg-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap;}
+#tab-team .ibg-acts .btn-sm{min-height:var(--sf-ctl-size);display:inline-flex;align-items:center;gap:5px;}
+@media (max-width:1180px){
+  #tab-team .ibg-row{grid-template-columns:44px minmax(0,1fr) auto;}
+  #tab-team .ibg-st{grid-column:3;grid-row:1;justify-self:end;}
+  #tab-team .ibg-title,#tab-team .ibg-title-ro,#tab-team .ibg-scans,#tab-team .ibg-acts{grid-column:2 / -1;}
+  #tab-team .ibg-scans{flex-direction:row;gap:10px;flex-wrap:wrap;}
+  #tab-team .ibg-acts{justify-content:flex-start;flex-wrap:wrap;}
+}
+/* The card a scan opens (in #confirm-modal): the person, whether the badge stands, the account's details. */
+#confirm-modal .ibg-box{max-width:460px;width:calc(100% - 32px);}
+#confirm-modal .ibg-head{display:flex;align-items:center;gap:14px;}
+#confirm-modal .ibg-av{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;background:rgba(var(--green-rgb),.1);color:var(--green);font-weight:600;font-size:var(--sf-fs-xl);}
+#confirm-modal .ibg-id{min-width:0;display:flex;flex-direction:column;gap:4px;}
+#confirm-modal .ibg-id .modal-title{margin:0;overflow-wrap:anywhere;}
+#confirm-modal .ibg-ar{font-size:var(--sf-fs-md);color:var(--muted);align-self:flex-start;}
+#confirm-modal .ibg-chips{display:flex;gap:6px;flex-wrap:wrap;}
+#confirm-modal .ibg-chip{font-size:var(--sf-fs-xs);font-weight:600;padding:2px 8px;border-radius:var(--sf-r-xs);border:1px solid var(--border);color:var(--muted);}
+#confirm-modal .ibg-chip.is-kind{color:var(--green);border-color:rgba(var(--green-rgb),.35);background:rgba(var(--green-rgb),.06);}
+#confirm-modal .ibg-flag{display:flex;align-items:flex-start;gap:10px;margin:14px 0 4px;padding:10px 12px;border-radius:var(--sf-r-ctl);font-size:var(--sf-fs-md);}
+#confirm-modal .ibg-flag svg{flex:none;margin-top:2px;}
+#confirm-modal .ibg-flag span{display:flex;flex-direction:column;gap:2px;}
+#confirm-modal .ibg-flag.is-on{color:var(--green);background:rgba(var(--green-rgb),.08);}
+#confirm-modal .ibg-flag.is-off{color:var(--red);background:rgba(var(--red-rgb),.08);}
+#confirm-modal .ibg-dl{margin:10px 0 0;}
+#confirm-modal .ibg-kv{display:grid;grid-template-columns:minmax(110px,38%) minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:var(--sf-fs-md);}
+#confirm-modal .ibg-kv dt{color:var(--muted);font-weight:600;}
+#confirm-modal .ibg-kv dd{margin:0;overflow-wrap:anywhere;}
+#confirm-modal .ibg-kv a{color:var(--green);text-decoration:underline;text-underline-offset:2px;}
+#confirm-modal .ibg-box .modal-footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;}
 #tab-team .pt-add{flex-wrap:wrap;}
 #tab-team .pt-add select{flex:1 1 220px;min-width:0;max-width:360px;height:38px;}
 #tab-team .pt-add input{flex:0 1 160px;}
