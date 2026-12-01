@@ -14,6 +14,17 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 with expected(fname, want_definer, note) as (values
   -- Definer: reaches past the caller's RLS, or calls a locked-down helper.
+  ('merch_public', true, 'MMC x KAUST: the collection for anyone, stock as in stock / sold out only (20261202120000)'),
+  ('customer_merch', true, 'MMC x KAUST: the rider''s page, own tier, prices, bank and orders; token-checked (20261202120000)'),
+  ('customer_merch_order', true, 'MMC x KAUST: writes merch_orders and takes stock, prices from the server; token-checked (20261202120000)'),
+  ('customer_merch_cancel', true, 'MMC x KAUST: a pending order of the rider''s own, stock back; token-checked (20261202120000)'),
+  ('staff_merch_orders', true, 'MMC x KAUST: staff list with the buyer''s name and contact; _staff_mod(merch) (20261202120000)'),
+  ('staff_merch_proof', true, 'MMC x KAUST: one order''s proof; _staff_mod(merch) (20261202120000)'),
+  ('staff_merch_decide', true, 'MMC x KAUST: approve / reject (stock back) / handed; _staff_mod(merch, edit) (20261202120000)'),
+  ('_merch_tier', true, 'MMC x KAUST: reads customer_tags (staff-only) for the price tier; no client execute (20261202120000)'),
+  ('_merch_restock', true, 'MMC x KAUST: gives stock back; no client execute (20261202120000)'),
+  ('_merch_public_core', true, 'MMC x KAUST: reads the staff-only merch tables; no client execute (20261202120000)'),
+  ('_merch_proof_purge', true, 'MMC x KAUST: pg_cron mm-merch-proofs, a proof 30 days after the decision; no client execute (20261202120000)'),
   ('customer_riders_list', true, 'saved riders: reads customer_riders, which nobody can read; token-checked (20261201230000)'),
   ('customer_rider_save', true, 'saved riders: writes customer_riders, which nobody can reach; token-checked (20261201230000)'),
   ('customer_rider_remove', true, 'saved riders: marks a rider of the caller''s own removed; token-checked (20261201230000)'),
