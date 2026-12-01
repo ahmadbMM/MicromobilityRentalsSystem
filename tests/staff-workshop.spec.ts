@@ -40,8 +40,8 @@ test('it sits under Commerce with the count of new requests, and Front desk has 
   const item = page.locator('#staff-tab-nav .tab-btn[data-stab="workshop"]');
   await expect(item).toHaveClass(/active/);
   await expect(item.locator('.tab-badge')).toHaveText('2');
-  await expect(panel(page).locator('[data-ws-filter="new"]')).toHaveText('New (2)');
-  await expect(panel(page).locator('[data-ws-filter="booked"]')).toHaveText('Booked (1)');
+  await expect(panel(page).locator('[data-ws-filter="new"]')).toHaveText('New 2');
+  await expect(panel(page).locator('[data-ws-filter="booked"]')).toHaveText('Booked 1');
   await page.evaluate(`S.staffRole='frontdesk';renderStaffTabs();setStaffTab('workshop')`);
   await expect(item).not.toHaveCSS('display', 'none'); // on a phone the rail itself waits behind the burger
   expect(await page.evaluate('S.staffTab')).toBe('workshop');

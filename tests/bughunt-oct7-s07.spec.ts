@@ -43,7 +43,7 @@ test.describe('@staff:community bug hunt oct 7 (applications)', () => {
     expect(patches[0].body).toEqual({ status: 'pending', decided_at: null, decided_by: null });
     for (const part of ['id=eq.b2', 'status=eq.approved', 'customer_id=is.null']) expect(patches[0].url).toContain(part);
     expect(rpc).toHaveLength(0);
-    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (2)');
+    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 2');
     await expect(page.locator('#toast-container')).not.toContainText('already decided');
   });
 
@@ -106,7 +106,7 @@ test.describe('@staff:community bug hunt oct 7 (learn to ride)', () => {
     await page.evaluate(`setStaffTab('community');setCommTab('learning');S._laFilter='scheduled';renderCommunity()`);
     await expect(page.locator('.la-row[data-learn-id="l3"]')).toHaveCount(1);
     await page.locator('.la-row[data-learn-id="l3"] .la-done').click();
-    await expect(page.locator('.filter-pill[data-la-filter="done"]')).toHaveText('Done (1)');
+    await expect(page.locator('.filter-pill[data-la-filter="done"]')).toHaveText('Done 1');
     const n0 = await page.evaluate('S.undoStack.length');
     // the sign-up was moved on elsewhere: the reversal is refused
     await page.route(/\/rest\/v1\/rpc\/staff_learn_decide/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: false, error: 'decided' }) }));

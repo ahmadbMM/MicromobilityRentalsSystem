@@ -62,7 +62,7 @@ async function goCollect(page: Page) {
     await page.locator('#tab-queue .rq-hacts .sh-more').click();
     await page.getByRole('menuitem', { name: 'Collection' }).click();
   }
-  await expect(page.locator('#co-host .page-title')).toHaveText('Collection');
+  await expect(page.locator('#tab-queue .sec-head .page-title')).toHaveText('Collection');
 }
 const coRow = (page: Page, name: string) => page.locator('#co-host .co-row').filter({ hasText: name }).first();
 
@@ -71,7 +71,7 @@ test.describe('@staff:bookings collection areas', () => {
     const calls = await boot(page);
     await goCollect(page);
     // Road, Mountain and the Kids rider: not the bike owner, the late one or the one handed
-    await expect(page.locator('#tab-queue .q-views .filter-pill', { hasText: 'Collection' })).toHaveText('Collection (3)');
+    await expect(page.locator('#tab-queue .q-views .filter-pill', { hasText: 'Collection' })).toHaveText('Collection 3');
     await expect(page.locator('#co-host .co-list').first().locator('.co-row')).toHaveCount(3);
     await expect(coRow(page, 'Road Rider')).toContainText('182 cm · Road · L');
     await expect(coRow(page, 'Hill Rider')).toContainText('Mountain · S');

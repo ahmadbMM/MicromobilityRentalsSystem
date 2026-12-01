@@ -36,9 +36,9 @@ const row = (page: Page, id: string) => page.locator(`.ca-row[data-app-id="${id}
 
 test('the Applications tab shows every answer, the handles as links, and an account the rider already has', async ({ page }) => {
   await applicationsTab(page);
-  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (2)');
-  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected (1)');
-  await expect(page.locator('.filter-pill', { hasText: /^Applications( \(\d+\))?$/ })).toBeVisible();
+  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 2');
+  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected 1');
+  await expect(page.locator('.filter-pill', { hasText: /^Applications( \d+)?$/ })).toBeVisible();
 
   const k = row(page, 'a1');
   await expect(k.locator('.ca-name')).toHaveText('Karim Mansour');
@@ -507,7 +507,7 @@ test('Reject asks first, then offers the polite reply; a rejected application ca
   expect(msg).toContain('Thank you for applying');
   expect(msg).toContain('apply again');
   await dlg.locator('.ca-x').click();
-  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected (2)');
+  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected 2');
 });
 
 test('A rider signed in with a temporary password must choose their own before anything else', async ({ page }) => {
@@ -683,8 +683,8 @@ test('Invite to ride: no tag ticked, a ride to pick, then the approval without C
 
   // the card: Invited, a list of its own, naming the ride
   await msgBox.locator('.ca-x').click();
-  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited (1)');
-  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (1)');
+  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited 1');
+  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 1');
   await page.locator('.filter-pill[data-ca-filter="invited"]').click();
   const k = row(page, 'a1');
   await expect(k).toHaveAttribute('data-status', 'invited');
@@ -704,8 +704,8 @@ test('an invited application reads Invited and writes its invitation again; a ne
     sessions: INV_RIDES, community_applications: [...apps, ...invited],
     'rpc:staff_community_new_password': { ok: true, existing: false, customer_id: 'ca06', name: 'Sami Haddad', email: 'sami.haddad@gmail.com', phone: '+966557771122', password: 'Nw4pQx8Lrt', lang: 'en' },
   });
-  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited (2)');
-  await expect(page.locator('.filter-pill[data-ca-filter="approved"]')).toHaveText('Approved (1)'); // the plain approval only
+  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited 2');
+  await expect(page.locator('.filter-pill[data-ca-filter="approved"]')).toHaveText('Approved 1'); // the plain approval only
   await page.locator('.filter-pill[data-ca-filter="invited"]').click();
   await expect(page.locator('.ca-row')).toHaveCount(2);
   const h = row(page, 'a5');
@@ -827,14 +827,14 @@ test('the search narrows the list, finds a phone typed the Saudi way and a handl
   await q.fill('huda');
   await expect(page.locator('.ca-row')).toHaveCount(1);
   await expect(row(page, 'a2')).toBeVisible();
-  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (1)');
-  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected (0)');
+  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 1');
+  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected');
   await expect(q).toBeFocused(); // typing repaints the list and the counts, not the box
   // Old Applicant's +966553579024 typed the Saudi way: not pending, the Rejected pill counts it
   await q.fill('0553579024');
   await expect(page.locator('.ca-list')).toContainText('Nothing found.');
-  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (0)');
-  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected (1)');
+  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending');
+  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected 1');
   await page.locator('.filter-pill[data-ca-filter="rejected"]').click();
   await expect(page.locator('.ca-row')).toHaveCount(1);
   await expect(row(page, 'a3')).toBeVisible();
@@ -849,7 +849,7 @@ test('the search narrows the list, finds a phone typed the Saudi way and a handl
   await page.locator('[data-srch="caq"] .search-clear').click();
   await expect(page.locator('#ca-q')).toHaveValue('');
   await expect(page.locator('.ca-row')).toHaveCount(2);
-  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected (1)');
+  await expect(page.locator('.filter-pill[data-ca-filter="rejected"]')).toHaveText('Rejected 1');
 });
 
 test('a redraw of Community while staff type keeps the search, its text and its focus', async ({ page }) => {
@@ -953,13 +953,13 @@ test('Invited riders fall into Invited, Completed and Didn’t show by their boo
       invBk('q7', 'k7', SAT, 'cancelled', { cancel_reason: 'work' }),
     ],
   });
-  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited (7)');
+  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited 7');
   await expect(page.locator('.ca-inv-subs')).toHaveCount(0); // only under Invited
   await page.locator('.filter-pill[data-ca-filter="invited"]').click();
   const sub = (k: string) => page.locator(`.ca-inv-subs [data-ca-inv="${k}"]`);
-  await expect(sub('invited')).toHaveText('Invited (2)');
-  await expect(sub('completed')).toHaveText('Completed (2)');
-  await expect(sub('noshow')).toHaveText('Didn’t show (3)');
+  await expect(sub('invited')).toHaveText('Invited 2');
+  await expect(sub('completed')).toHaveText('Completed 2');
+  await expect(sub('noshow')).toHaveText('Didn’t show 3');
   await expect(sub('invited')).toHaveAttribute('aria-pressed', 'true');
 
   // still to come: booked, or cancelled ahead (which the card says, with the reason); both can be revoked
@@ -994,10 +994,10 @@ test('Invited riders fall into Invited, Completed and Didn’t show by their boo
   // the search counts each list's matches, and the pick stays
   await openSearch(page, 'caq');
   await page.locator('#ca-q').fill('past');
-  await expect(sub('invited')).toHaveText('Invited (0)');
-  await expect(sub('completed')).toHaveText('Completed (1)');
-  await expect(sub('noshow')).toHaveText('Didn’t show (3)');
-  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited (4)');
+  await expect(sub('invited')).toHaveText('Invited');
+  await expect(sub('completed')).toHaveText('Completed 1');
+  await expect(sub('noshow')).toHaveText('Didn’t show 3');
+  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited 4');
   await expect(sub('noshow')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -1025,8 +1025,8 @@ test('Revoke invitation: the booking is cancelled as invite_revoked, the applica
   for (const part of ['id=eq.i1', 'status=eq.approved', `invited_session=eq.${SAT}`]) expect(ap[0].url).toContain(part);
 
   // back in Pending, where it can be invited again; one action, so no Undo of the booking alone
-  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (3)');
-  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited (0)');
+  await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 3');
+  await expect(page.locator('.filter-pill[data-ca-filter="invited"]')).toHaveText('Invited');
   expect(await page.evaluate('S.undoStack.length')).toBe(undo0);
   await page.locator('.filter-pill[data-ca-filter="pending"]').click();
   await expect(row(page, 'i1')).toHaveAttribute('data-status', 'pending');

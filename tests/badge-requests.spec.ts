@@ -230,10 +230,10 @@ test.describe('@staff:community badge requests', () => {
     await expect(rail(page).locator('.snav-lbl')).toContainText('Badge requests');
     await expect(rail(page).locator('.tab-badge')).toHaveText('2');
     await expect(sec(page).locator('h1')).toHaveText('Badge requests');
-    await expect(pill(page, /^Waiting/)).toHaveText('Waiting (2)');
+    await expect(pill(page, /^Waiting/)).toHaveText('Waiting 2');
     await expect(pill(page, /^Waiting/)).toHaveAttribute('aria-pressed', 'true');
-    await expect(pill(page, /^Given/)).toHaveText('Given (1)');
-    await expect(pill(page, /^Declined/)).toHaveText('Declined (1)');
+    await expect(pill(page, /^Given/)).toHaveText('Given 1');
+    await expect(pill(page, /^Declined/)).toHaveText('Declined 1');
     await expect(sec(page).locator('.bdr-row')).toHaveCount(2);
     await expect(row(page, 1)).toContainText('Senior Marshal · Level 2 of 5');
     await expect(row(page, 1)).toContainText('Lina Haddad');
@@ -274,7 +274,7 @@ test.describe('@staff:community badge requests', () => {
     await expect(rail(page).locator('.tab-badge')).toHaveText('1');
     await expect(row(page, 1)).toHaveCount(0); // no longer waiting
     await pill(page, /^Given/).click();
-    await expect(pill(page, /^Given/)).toHaveText('Given (2)');
+    await expect(pill(page, /^Given/)).toHaveText('Given 2');
     await expect(row(page, 1).locator('.bdr-chip.bdr-given')).toHaveText(/^Given .+ by Spec Staff$/);
     // An answered request's proof is gone: it says so, and nothing offers to open it.
     await expect(row(page, 1)).toContainText('Proof deleted');
@@ -403,7 +403,7 @@ test.describe('@staff:community badge requests', () => {
   test('Hide moves a request under Hidden, out of its pill, All, the rail and the bell; Unhide and Undo bring it back', async ({ page }) => {
     await staff(page);
     const hid = calls(page, /\/rest\/v1\/badge_requests$/);
-    await expect(pill(page, /^Hidden/)).toHaveText('Hidden (0)');
+    await expect(pill(page, /^Hidden/)).toHaveText('Hidden');
     await row(page, 1).getByRole('button', { name: 'Hide', exact: true }).click();
     await expect(page.locator('.toast').last()).toContainText('Senior Marshal · Lina Haddad hidden');
     expect(hid).toHaveLength(1);
@@ -411,21 +411,21 @@ test.describe('@staff:community badge requests', () => {
     expect(hid[0].postDataJSON()).toMatchObject({ hidden_by: 'Spec Staff' });
     expect(hid[0].postDataJSON().hidden_at).toBeTruthy();
     await expect(row(page, 1)).toHaveCount(0);
-    await expect(pill(page, /^Waiting/)).toHaveText('Waiting (1)');
-    await expect(pill(page, /^All/)).toHaveText('All (3)');
-    await expect(pill(page, /^Hidden/)).toHaveText('Hidden (1)');
+    await expect(pill(page, /^Waiting/)).toHaveText('Waiting 1');
+    await expect(pill(page, /^All/)).toHaveText('All 3');
+    await expect(pill(page, /^Hidden/)).toHaveText('Hidden 1');
     await expect(rail(page).locator('.tab-badge')).toHaveText('1');
     expect(await page.evaluate(`_bdrWaitN()`)).toBe(1);
 
     // An answered one hides from its own pill too.
     await pill(page, /^Declined/).click();
     await row(page, 3).getByRole('button', { name: 'Hide', exact: true }).click();
-    await expect(pill(page, /^Declined/)).toHaveText('Declined (0)');
+    await expect(pill(page, /^Declined/)).toHaveText('Declined');
     await expect(sec(page).locator('.bdr-st-none')).toBeVisible();
 
     // Under Hidden: both, each saying when and by whom, a waiting one still answerable but not in the bulk selection.
     await pill(page, /^Hidden/).click();
-    await expect(pill(page, /^Hidden/)).toHaveText('Hidden (2)');
+    await expect(pill(page, /^Hidden/)).toHaveText('Hidden 2');
     await expect(sec(page).locator('.bdr-row')).toHaveCount(2);
     await expect(row(page, 1).locator('.bdr-hid')).toContainText(/^Hidden .+ · by Spec Staff$/);
     await expect(row(page, 1).getByRole('button', { name: 'Give badge' })).toBeVisible();
@@ -439,7 +439,7 @@ test.describe('@staff:community badge requests', () => {
     await row(page, 1).getByRole('button', { name: 'Unhide' }).click();
     await expect(page.locator('.toast').last()).toContainText('Senior Marshal · Lina Haddad back in the list');
     expect(hid[3].postDataJSON()).toEqual({ hidden_at: null, hidden_by: null });
-    await expect(pill(page, /^Hidden/)).toHaveText('Hidden (0)');
+    await expect(pill(page, /^Hidden/)).toHaveText('Hidden');
     await expect(rail(page).locator('.tab-badge')).toHaveText('2');
   });
 
@@ -450,7 +450,7 @@ test.describe('@staff:community badge requests', () => {
       : r.fallback());
     await row(page, 2).getByRole('button', { name: 'Hide', exact: true }).click();
     await expect(row(page, 2)).toBeVisible();
-    await expect(pill(page, /^Hidden/)).toHaveText('Hidden (0)');
+    await expect(pill(page, /^Hidden/)).toHaveText('Hidden');
     await expect(rail(page).locator('.tab-badge')).toHaveText('2');
 
     // A database from before 20261114120000: the read naming the columns is refused, the plain one answers.

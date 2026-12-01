@@ -75,14 +75,14 @@ test('Community: the Missing details chip lists the accounts still lacking one, 
   await waitForSb(page);
   await page.waitForFunction('getCustomers().length>0');
   await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
-  const chip = page.getByRole('button', { name: 'Missing details (1)' });
+  const chip = page.getByRole('button', { name: 'Missing details 1' });
   await expect(chip).toBeVisible();
   await expect(page.locator('.am-cust')).toHaveCount(2);
   await chip.click();
   await expect(page.locator('.am-cust')).toHaveCount(1);
   await expect(page.locator('.am-cust')).toContainText('Bader Gap');
   await expect(page.locator('.am-missing')).toHaveText('Missing: Birth date, Nationality');
-  await page.getByRole('button', { name: 'Missing details (1)' }).click();
+  await page.getByRole('button', { name: 'Missing details 1' }).click();
   await expect(page.locator('.am-cust')).toHaveCount(2);
 });
 

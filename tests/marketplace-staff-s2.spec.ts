@@ -176,7 +176,7 @@ test.describe('@staff:market Shops', () => {
     const names = await panel(page).locator('.mks-row .mks-name bdi:first-child').allTextContents();
     expect(names).toEqual(['Yalla Run', 'Zed Sports', 'Anchor Cycles', 'Bay Riders', 'Old Wheel']);
     await expect(rowOf(page, 3).locator('.mks-pill')).toHaveText('Waiting');
-    await expect(panel(page).locator('.filter-pill')).toHaveText(['All (5)', 'Waiting (2)', 'Approved (1)', 'Suspended (1)', 'Rejected (1)']);
+    await expect(panel(page).locator('.filter-pill')).toHaveText(['All 5', 'Waiting 2', 'Approved 1', 'Suspended 1', 'Rejected 1']);
     await panel(page).locator('.filter-pill', { hasText: 'Suspended' }).click();
     await expect(panel(page).locator('.mks-row')).toHaveCount(1);
     await expect(rowOf(page, 4)).toContainText('Bay Riders');
@@ -325,7 +325,7 @@ test.describe('@staff:market Our listings', () => {
     await expect(rowOf(page, 11)).toContainText('Untitled draft');
     await expect(rowOf(page, 12).locator('.mks-meta')).toContainText('Road bikes');
     await expect(rowOf(page, 12).locator('.mks-meta')).toContainText('SAR 2,012');
-    await expect(panel(page).locator('.filter-pill')).toHaveText(['All (5)', 'Draft (1)', 'Live (1)', 'Reserved (1)', 'Sold (1)', 'Expired (1)']);
+    await expect(panel(page).locator('.filter-pill')).toHaveText(['All 5', 'Draft 1', 'Live 1', 'Reserved 1', 'Sold 1', 'Expired 1']);
   });
 
   test('a new listing: the form follows the category, a photo goes to market/ of the site bucket, Publish saves then publishes', async ({ page }) => {
@@ -520,7 +520,7 @@ test.describe('@staff:market Commission', () => {
     expect(of(calls, 'staff_market_commission')[0].body).toEqual({ p: { state: 'all', limit: 200, offset: 0 } });
     const sums = () => panel(page).locator('.mks-sum b').allTextContents();
     expect(await sums()).toEqual(['SAR 155', 'SAR 5', 'SAR 150']); // asked, received, still due: all time
-    await expect(panel(page).locator('.filter-pill')).toHaveText(['Due (3)', 'Received (1)', 'All (4)']);
+    await expect(panel(page).locator('.filter-pill')).toHaveText(['Due 3', 'Received 1', 'All 4']);
     await expect(panel(page).locator('.mks-row')).toHaveCount(3); // Due is the list it opens on
     await expect(rowOf(page, 31)).toContainText('Sold item 31');
     await expect(rowOf(page, 31).locator('.mks-amt')).toHaveText('SAR 20');
@@ -531,7 +531,7 @@ test.describe('@staff:market Commission', () => {
     // this month: two sales, one of them received
     await page.evaluate(`_mksCoPer('month')`);
     expect(await sums()).toEqual(['SAR 25', 'SAR 5', 'SAR 20']);
-    await expect(panel(page).locator('.filter-pill')).toHaveText(['Due (1)', 'Received (1)', 'All (2)']);
+    await expect(panel(page).locator('.filter-pill')).toHaveText(['Due 1', 'Received 1', 'All 2']);
     await page.evaluate(`_mksCoPer('last')`);
     expect(await sums()).toEqual(['SAR 100', 'SAR 0', 'SAR 100']);
     await expect(panel(page).locator('.mks-row')).toHaveCount(1);

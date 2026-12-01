@@ -43,11 +43,11 @@ test.describe('@staff:community applications referred by a member, and approved 
     await expect(sel).toBeVisible(); // in the panel's main part, not behind Advanced
     await sel.selectOption('yes');
     expect((await ids(page)).sort()).toEqual(['a1', 'a3']); // an inviter on file by id, or by the name the application kept
-    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (2)');
-    await expect(page.locator('.filter-pill[data-ca-filter="approved"]')).toHaveText('Approved (0)');
+    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 2');
+    await expect(page.locator('.filter-pill[data-ca-filter="approved"]')).toHaveText('Approved');
     await sel.selectOption('no');
     expect(await ids(page)).toEqual(['a2']);
-    await expect(page.locator('.filter-pill[data-ca-filter="approved"]')).toHaveText('Approved (1)');
+    await expect(page.locator('.filter-pill[data-ca-filter="approved"]')).toHaveText('Approved 1');
   });
 
   test('an application moved by the database says it was already approved outside the applications', async ({ page }) => {

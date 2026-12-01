@@ -166,7 +166,7 @@ test.describe('Hand-over', () => {
     await expect(host).toContainText('On bikes (1)');
     await expect(host).toContainText('Riding Eid');
     // the pill carries the count
-    await expect(page.locator('#tab-queue .filter-pill.active')).toContainText('Hand-over (1)');
+    await expect(page.locator('#tab-queue .filter-pill.active')).toContainText('Hand-over 1');
 
     await page.locator('#ho-bike').fill('42');
     await page.locator('#ho-bike').press('Enter');

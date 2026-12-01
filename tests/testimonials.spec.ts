@@ -471,7 +471,7 @@ test.describe('@staff:testimonials the section', () => {
     await expect(sec(page).locator('#tsm-on')).not.toBeChecked();
     await expect(sec(page).locator('.tsm-open')).toHaveAttribute('href', 'https://micromobility.sa/testimonials');
     // the pills, Waiting first
-    await expect(sec(page).locator('.filter-pill')).toHaveText(['Waiting (2)', 'Published (2)', 'Not published (2)', 'All (6)']);
+    await expect(sec(page).locator('.filter-pill')).toHaveText(['Waiting 2', 'Published 2', 'Not published 2', 'All 6']);
     await expect(sec(page).locator('.tsm-row')).toHaveCount(2);
     const r1 = trow(page, 1);
     await expect(r1.locator('.tsm-meta')).toContainText('Account: Rider1 Saleh · 0500000001');

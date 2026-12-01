@@ -627,7 +627,7 @@ test.describe('@staff:market Reports', () => {
     const db = fresh();
     await staff(page, db, '/marketplace/reports');
     expect(calls(db, 'staff_market_reports')[0]).toEqual({ p_status: 'open' });
-    await expect(sec(page).locator('.mk-pills .filter-pill')).toHaveText(['Open (2)', 'Actioned', 'Dismissed', 'All']);
+    await expect(sec(page).locator('.mk-pills .filter-pill')).toHaveText(['Open 2', 'Actioned', 'Dismissed', 'All']);
     await expect(sec(page).locator('.mk-rep')).toHaveCount(2);
     const r1 = rep(page, 1), r2 = rep(page, 2);
     await expect(r1.locator('.mk-rep-h')).toContainText('Open');
@@ -678,7 +678,7 @@ test.describe('@staff:market Reports', () => {
     await rep(page, 2).locator('button', { hasText: 'Dismiss' }).click();
     await expect.poll(set).toEqual([{ p_report: 2, p_action: 'dismissed', p_note: null }]);
     await expect(sec(page).locator('.mk-rep')).toHaveCount(1);
-    await expect(sec(page).locator('.mk-pills .filter-pill').first()).toHaveText('Open (1)');
+    await expect(sec(page).locator('.mk-pills .filter-pill').first()).toHaveText('Open 1');
     await expect.poll(() => logged(page)).toContain('Marketplace: report on #11 Trek Domane SL 5 dismissed');
     await sec(page).locator('.mk-pills .filter-pill', { hasText: 'Dismissed' }).click();
     await expect.poll(() => last(db, 'staff_market_reports')).toEqual({ p_status: 'dismissed' });
