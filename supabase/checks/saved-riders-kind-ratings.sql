@@ -1,4 +1,4 @@
--- Read-only check that 20261201210000 (saved riders, the rating average per kind) is applied as written.
+-- Read-only check that 20261201230000 (saved riders, the rating average per kind) is applied as written.
 -- Run it in the SQL editor after the migration. It writes nothing. Every row should say ok = true; the last
 -- statement prints one row per kind of session with no count in it.
 
@@ -78,8 +78,8 @@ with f(sig, client) as (values
          case when to_regclass('cron.job') is null then true
               else (xpath('/row/n/text()', query_to_xml('select count(*) as n from cron.job where jobname = ''mm-riders-purge''', false, true, '')))[1]::text::int = 1 end
   union all
-  select 'the ledger holds 20261201210000',
-         exists (select 1 from supabase_migrations.schema_migrations where version = '20261201210000')
+  select 'the ledger holds 20261201230000',
+         exists (select 1 from supabase_migrations.schema_migrations where version = '20261201230000')
 )
 select what, ok from checks order by ok, what;
 

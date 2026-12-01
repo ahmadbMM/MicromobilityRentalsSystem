@@ -48,7 +48,7 @@
 --     public.customer_rider_remove(text, text, uuid), public._customer_riders_anon();
 --   drop table if exists public.customer_riders;
 --   drop function if exists public.xp_kind_ratings();   -- on staging, re-run section 9 of 20261119300000 instead
---   delete from supabase_migrations.schema_migrations where version = '20261201210000';
+--   delete from supabase_migrations.schema_migrations where version = '20261201230000';
 -- Idempotent (a second run changes nothing). Pure ASCII. Run supabase/checks/security-attributes.sql after.
 -- ============================================================================
 
@@ -83,7 +83,7 @@ create table if not exists public.customer_riders (
   constraint customer_riders_type_chk check (bike_type is null or bike_type in ('Road', 'Hybrid', 'Mountain', 'Kids', 'Road Carbon', 'Own'))
 );
 comment on table public.customer_riders is
-  'The people an account books for: name, height in cm, usual bike. Read and written only through customer_riders_list, customer_rider_save and customer_rider_remove (20261201210000). Never a frame size or an ID number.';
+  'The people an account books for: name, height in cm, usual bike. Read and written only through customer_riders_list, customer_rider_save and customer_rider_remove (20261201230000). Never a frame size or an ID number.';
 create index if not exists customer_riders_cust_idx on public.customer_riders (customer_id) where removed_at is null;
 
 alter table public.customer_riders enable row level security;
@@ -312,7 +312,7 @@ begin
 end $chk$;
 
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261201210000', 'saved_riders_kind_ratings')
+values ('20261201230000', 'saved_riders_kind_ratings')
 on conflict (version) do nothing;
 
 commit;

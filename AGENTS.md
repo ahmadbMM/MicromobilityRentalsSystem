@@ -5714,12 +5714,12 @@ the website.
 - `tests/race-results.spec.ts`; the suite's stub answers `results_popup`, `results_list` and `staff_results` empty by default.
 
 
-## Experiences rebuild, the app's half (2026-12-01, migration 20261201210000)
+## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)
 
 The owner marked the page "Experiences: look and function" (82 items) and said "implement now". The website is the
 product (mm-platform); this repository holds the database, the staff forms and three small rider changes.
 
-- **Saved riders (pick XK03; migration `20261201210000_saved_riders_kind_ratings.sql`).** Table `customer_riders` (id uuid,
+- **Saved riders (pick XK03; migration `20261201230000_saved_riders_kind_ratings.sql`).** Table `customer_riders` (id uuid,
   customer_id, name, height_cm, bike_type, created_at, updated_at, removed_at): the people an account books for. Row level
   security on, no policy, no grant: staff cannot read it either; only `customer_riders_list(p_id, p_token)` (a JSON
   array of `{id, name, height_cm, bike_type}`, oldest first, 12 at most), `customer_rider_save(p_id, p_token, p_rider)`
