@@ -116,7 +116,7 @@ test.describe('@staff ui30 the bell, Priority and snooze, "/" quick replies', ()
     await page.waitForFunction(`typeof _smReply==='function'&&!!_smFind(7)`);
     await page.evaluate(`_smReply(7)`);
     const box = page.locator('#sm-reply-text');
-    await box.press('Control+End');
+    await box.evaluate((e: HTMLTextAreaElement) => { e.focus(); e.setSelectionRange(e.value.length, e.value.length); });
     await box.pressSequentially('\n/remind_2');
     const pop = page.locator('#qr-pop');
     await expect(pop).toHaveAttribute('role', 'listbox');
@@ -134,8 +134,7 @@ test.describe('@staff ui30 the bell, Priority and snooze, "/" quick replies', ()
     await page.locator('#confirm-modal .sm-wa').click();
     await expect.poll(() => page.evaluate(`(S.fullLog.filter(l=>l.m&&l.m.kind==='whatsapp').pop()||{}).label`)).toBe('WhatsApp: Reminder the day before · Amal Road');
     // Escape closes the list and leaves the words
-    await box.click();
-    await box.press('Control+End');
+    await box.evaluate((e: HTMLTextAreaElement) => { e.focus(); e.setSelectionRange(e.value.length, e.value.length); });
     await box.pressSequentially(' /zzz');
     await expect(pop).toHaveCount(0); // nothing matches: no list
     for (let i = 0; i < 3; i++) await box.press('Backspace');
