@@ -16732,6 +16732,29 @@ body.ktri-skin:not(.view-staff) .toggle-btn.active{background:var(--kt-blue);bor
 .kt-races-sm .kt-race{padding:9px 12px;}
 .kt-races.grp-err,.kt-races.field-err{outline:2px solid var(--red,#c0362c);outline-offset:4px;border-radius:12px;}
 .kt-race-chip{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(21,101,180,.12);color:var(--kt-blue-dk);white-space:nowrap;}
+/* visitors and relay teams (2026-12-01): the visitor's chip in the sea's teal; the team's legs, code and teammates */
+.kt-race-chip.kr-visitor{background:rgba(14,149,154,.14);color:#0b6e72;}
+html[data-staff-theme="dark"] body.view-staff .kt-race-chip.kr-visitor{background:rgba(60,198,189,.16);color:#7fdcd5;}
+.kt-race.kt-race-vis{border-style:dashed;}
+.kt-team-step{margin-top:14px;}
+.kt-legs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;}
+.kt-legs .kt-leg{min-height:44px;min-width:84px;}
+.kt-legs-note{font-size:12.5px;color:var(--kt-ink-2);margin-bottom:6px;}
+.kt-code-g input{text-transform:uppercase;letter-spacing:.08em;font-weight:700;}
+.kt-team{display:grid;gap:6px;margin:10px 0;padding:10px 12px;background:#fff;border:1px solid rgba(21,101,180,.25);border-inline-start:3px solid var(--kt-blue);color:var(--kt-navy);}
+.kt-team-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+.kt-team-head .btn-sm{margin-inline-start:auto;}
+.kt-team-code{font-size:18px;letter-spacing:.08em;color:var(--kt-blue-dk);}
+.kt-team-sub,.kt-team-none{font-size:12.5px;color:var(--kt-ink-2);}
+.kt-team-list{display:grid;gap:2px;}
+.kt-team-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;}
+.kt-team-row span:first-child{font-weight:700;}
+.kt-team-need{font-size:13px;font-weight:700;color:#8A5300;}
+.kt-team-need.kt-team-ok{color:#0b6e72;}
+.kt-team-acts{display:flex;flex-wrap:wrap;gap:8px;}
+.kt-team-cell{font-size:var(--sf-fs-xs);margin-top:2px;font-weight:600;}
+.kt-team-mates{font-size:var(--sf-fs-xs);font-weight:400;opacity:.8;}
+.kt-st .kt-st-l{display:block;font-weight:600;margin-bottom:4px;}
 /* when to report, the race, when entries close, the gate pass: on the race step and the ticket */
 .kt-know{display:grid;gap:6px;margin:10px 0;padding:10px 12px;background:var(--kt-sky-2);border:1px solid rgba(21,101,180,.2);border-inline-start:3px solid var(--kt-sea);color:var(--kt-navy);}
 .kt-know-step{margin-top:14px;}

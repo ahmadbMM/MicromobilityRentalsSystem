@@ -2209,6 +2209,22 @@ lets it through like Victory Lap); only community members book (open_to_all fals
 - Visitor badge (2026-12-01, the user: "one for participants who finish the race and one for visitors"):
   `kaust_triathlon_visitor`, staff give it (visitors book nothing), held only; BDG_RACE `kaust_tri_vis` = the KAUST medal in
   teal on a sand ribbon. Migration 20261201120000_kaust_triathlon_visitor. Website mirrors it (Medal.tsx, ride-record.ts).
+- Visitors and relay teams (2026-12-01, the user: "add an option for people to book as visitors, add staff a way to join relay
+  team members and let anyone participating in a relay join his team members"; picks: visitors members only, free, no cap;
+  team code like Victory Lap doubles; each teammate one or two legs, each leg once; visitor badge on check-in):
+  - Visitor = `tri_race 'visitor'`, booked with type 'Own' so it takes no racer's place (every place count leaves Own out but on
+    Petromin). The race step offers it to members only (`_ktVisOptHtml`, `_infoMember`); no bike, no "I will register" tick,
+    no race-registration pop-up (`_pendingRaceReg`, `_defeRegHtml` skip `_ktVis`). customer_create_booking now stores
+    `tri_race` with a KAUST booking; `_ktri_entry_guard` refuses a non-member's visitor place (NOT_MEMBER) or one with a bike.
+  - Relay (`oly_team`/`spr_team`): `tri_team` 'KT-XXXX' + `tri_legs` ('swim', 'bike,run'...). Race step: Start a new team /
+    Join a team (code read with `tri_team_peek`: no team, full, leg taken; the race follows the team's), legs `_ktLegsPick`
+    (two at most, `_ktLegsToggle`); the bike is asked only for the bike leg (`_ktBikeAsk`). After booking `_ktTeamAfter` ->
+    `customer_tri_team` (new/join/legs/leave). Ticket `_ktTeamTkHtml`: code + Copy, teammates' first names and legs
+    (`customer_tri_teams`), "Still needed", Change legs, Leave, or the start/join form.
+  - Staff: booking menu "Race and team" (`_ktStEdit`): race incl. Visitor, team of the date / New team / none, legs; writes the
+    row directly, checking three at most and each leg once. The Race column shows Visitor, the team code, legs and teammates.
+  - Badge `kaust_triathlon_visitor` computed in `_mrBadges` (visitor checked in or out), `gv` so staff's gift stays.
+  - DB: migration 20261201170000_ktri_visitors_relay (applied staging + prod 2026-12-01).
 
 ## Tee Painting Workshop (2026-11-23)
 The user: "create a session that is exclusively for community members and put it under micromobility experiences only as

@@ -289,6 +289,10 @@ with expected(fname, want_definer, note) as (values
   ('_race_code_norm',        false, 'pure: a team code as typed, with its kind''s prefix'),
   ('vl_team_peek',           true,  'reads the team a code names, other accounts'' rows; token-checked'),
   ('customer_vl_teams',      true,  'reads the partner''s first name on each of the caller''s teams; token-checked'),
+  ('customer_tri_team',      true,  'KAUST Triathlon relay: start, join, legs or leave on the caller''s own place; token-checked (20261201170000)'),
+  ('tri_team_peek',          true,  'KAUST Triathlon relay: a code''s race and legs taken, no names; token-checked, throttled (20261201170000)'),
+  ('customer_tri_teams',     true,  'KAUST Triathlon relay: each teammate''s first name and legs on the caller''s teams; token-checked (20261201170000)'),
+  ('_kt_legs_norm',          false, 'pure: one or two relay legs said in the race''s order (20261201170000)'),
   ('customer_vl_update',     true,  'writes the caller''s own race booking (division, details); token-checked'),
   ('customer_accept_share',  true,  'stamps the caller''s own race and run bookings with the agreement to share; token-checked'),
   -- The 2026-10-03 review fixes (20261004100000); vendor_logout is listed with the vendor portal's
