@@ -53410,7 +53410,9 @@ function _uiApply(){
   // follows the device live (a tablet given a mouse). Compact and Comfortable are the staffer's own pick on this device.
   const mq=window.matchMedia&&matchMedia('(pointer:fine)');
   if(mq&&!_uiApply.mq){_uiApply.mq=1;try{mq.addEventListener('change',()=>{_uiApply();if(S.view==='staff'&&S.staffTab==='queue')renderStaffQueue();});}catch(_){}}
-  if(dn!=='compact'&&dn!=='comfortable'){dn=mq&&mq.matches?'compact':'comfortable';try{if(!localStorage.getItem('cq_density'))S.queueDensity=dn;}catch(_){}}
+  // Auto leaves the roster at its own default, compact, on a touch screen too: comfortable rows push its table past a
+  // 1280 laptop's width (round2-roster); its own Compact / Comfortable switch and Settings' explicit picks still set it.
+  if(dn!=='compact'&&dn!=='comfortable'){dn=mq&&mq.matches?'compact':'comfortable';try{if(!localStorage.getItem('cq_density'))S.queueDensity='compact';}catch(_){}}
   if(dn==='compact')h.setAttribute('data-staff-density','compact');else h.removeAttribute('data-staff-density');
   if(ph==='1')h.setAttribute('data-staff-simple','');else h.removeAttribute('data-staff-simple');
 }
