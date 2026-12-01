@@ -20,13 +20,13 @@ const at = (page: Page) => new URL(page.url()).pathname;
 const people = (page: Page) => page.locator('#staff-tab-nav .tab-btn[data-stab="community"]');
 
 test.describe('@staff:shell the rail regrouped (2026-11-30)', () => {
-  test('24 entries; Chat, Ask, Badge requests and Testimonials are not on the rail but under People', async ({ page }) => {
+  test('25 entries (Results, 2026-12-01, keeps its own); Chat, Ask, Badge requests and Testimonials are not on the rail but under People', async ({ page }) => {
     await staff(page);
     const nav = page.locator('#staff-tab-nav');
     const order = await nav.locator('.tab-btn[data-stab]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.stab));
-    expect(order).toHaveLength(24);
+    expect(order).toHaveLength(25);
     for (const k of ['chat', 'ask', 'badgereq', 'testimonials']) expect(order).not.toContain(k);
-    expect(order.slice(order.indexOf('community'), order.indexOf('community') + 2)).toEqual(['community', 'market']);
+    expect(order.slice(order.indexOf('community'), order.indexOf('community') + 3)).toEqual(['community', 'results', 'market']);
   });
 
   for (const [old, tab, seg] of [['/chat', 'chat', 'chat'], ['/ask', 'ask', 'ask'], ['/badge-requests', 'badgereq', 'badge-requests'], ['/testimonials', 'testimonials', 'testimonials']]) {
