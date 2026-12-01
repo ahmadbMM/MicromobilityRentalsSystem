@@ -51,7 +51,7 @@ begin
     update staff set photo = p_photo where user_id = _uid;
   end if;
   if p_nt_off is not null then
-    /* any kind the bell has, by shape: a short lower-case word (20261201180000; was a fixed list of 22) */
+    /* any kind the bell has, by shape: a short lower-case word (20261201185000; was a fixed list of 22) */
     select coalesce(array_agg(distinct k), '{}') into _off
       from (select k from unnest(p_nt_off) k where k ~ '^[a-z][a-z0-9_]{1,23}$' limit 80) x;
     update staff set nt_off = _off where user_id = _uid;
@@ -61,12 +61,12 @@ begin
 end $function$;
 
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261201180000', 'nt_off_any_kind')
+values ('20261201185000', 'nt_off_any_kind')
 on conflict (version) do nothing;
 
 commit;
 
 -- read-only check:
 -- select (select prosecdef from pg_proc where oid = 'public.staff_my_settings(text,text,boolean,text[])'::regprocedure) as definer,
---        (select pg_get_functiondef('public.staff_my_settings(text,text,boolean,text[])'::regprocedure) like '%20261201180000%') as patched,
---        (select version from supabase_migrations.schema_migrations where version = '20261201180000') as ledger;
+--        (select pg_get_functiondef('public.staff_my_settings(text,text,boolean,text[])'::regprocedure) like '%20261201185000%') as patched,
+--        (select version from supabase_migrations.schema_migrations where version = '20261201185000') as ledger;
