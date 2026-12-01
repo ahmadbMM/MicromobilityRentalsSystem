@@ -2922,6 +2922,8 @@
   "spotsLeft_other": "Tinggal {0} tempat",
   "fewSpots": "Tinggal beberapa tempat",
   "fwaAt": "Secara automatik pada",
+  "hostWith": "bersama {0}",
+  "ssHostLbl": "Hos",
   "fwaUnit": "tempat berbaki",
   "lnfTitle": "Barang hilang dan dijumpai",
   "lnfMenu": "Rekod barang dijumpai",

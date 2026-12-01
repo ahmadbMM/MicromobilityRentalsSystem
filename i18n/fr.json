@@ -2922,6 +2922,8 @@
   "spotsLeft_other": "{0} places restantes",
   "fewSpots": "Plus que quelques places",
   "fwaAt": "Automatiquement à",
+  "hostWith": "avec {0}",
+  "ssHostLbl": "Animateur",
   "fwaUnit": "places restantes",
   "lnfTitle": "Objets trouvés",
   "lnfMenu": "Enregistrer un objet trouvé",
