@@ -15395,6 +15395,13 @@ function _readEventLink(){
       const mode=q.get('auth');if(mode==='signup'||mode==='forgot')S.authMode=mode;
       q.delete('handoff');q.delete('auth');
     }
+    // ?rent=<bike type> (the website Store's "Rent it first", 2026-12-01): a normal rental of that type, parked like an
+    // event link and opened on the next date that rents it (_rentNext). A type the app does not rent is dropped.
+    if(q.has('rent')){
+      const ty=_rentType(q.get('rent'));
+      if(ty){sessionStorage.setItem(_EVLINK_KEY,JSON.stringify({ev:'jcc',session:null,rent:ty}));sessionStorage.removeItem(_TABLINK_KEY);}
+      q.delete('rent');
+    }
     if(q.has('ev')||q.has('session')){
       const ev=q.get('ev')||'',sid=q.get('session')||'';
       if(['jcc','community','snd96','workshop','event','runher','petromin','vlap','arena','blood','testride'].includes(ev)){
@@ -15512,11 +15519,30 @@ async function _openEventLink(){
   if(dl.ev==='blood'&&!_bldLive())return;
   if(dl.ev==='vlap'&&!_vlLive())return;
   if(dl.ev==='arena'&&!_arLive())return;
+  if(dl.rent){await _openRentLink(dl.rent);return;}
   {const k0=dl.ev==='community'&&dl.session&&_sessGet(dl.session);if(k0&&_isKtri(k0)&&_openToAll(k0))S._evPass='community';} // a link to a date open to everyone
   await selectEvent(dl.ev);
   if(!dl.session||S.selEvent!==dl.ev||S.view!=='customer')return;
   const s=_sessDisp(dl.session);
   if(s&&_sessLive(s)&&!_sessPastDay(s)&&_evMatch(s,dl.ev))await selectSessCard(s.id);
+}
+// A ?rent= link's type (_readEventLink): one of the bike types a rider books, matched without regard to case, spaces or
+// dashes ('road-carbon' is Road Carbon); anything else is ''.
+function _rentType(v){const k=String(v||'').toLowerCase().replace(/[^a-z]/g,'');return CUST_TYPES.find(ty=>ty!=='Any'&&ty!=='Own'&&ty.toLowerCase().replace(/[^a-z]/g,'')===k)||'';}
+// The next rental date that still takes a booking of this type: open, ahead, its booking window open, the type neither
+// closed on it nor full (_capLeft), soonest first as the Reserve list orders them. None: null.
+function _rentNext(ty){
+  return allSessions().filter(s=>s.status==='open'&&_evMatch(s,'jcc')&&_needsBike(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&_bwOpen(s)
+    &&bikeTypeOpts(_ownOffered(s),_noCarbon(s)).includes(ty)&&!_typeClosed(s,ty)&&(_capLeft(s,ty)??1)>0).sort(_sessOrder)[0]||null;
+}
+// Opens the rental booking on that date with the type picked for rider 1, through the same steps a tap would take. No
+// date rents it: the rider stays on the event picker, as with no link.
+async function _openRentLink(ty){
+  const s=_rentNext(ty);if(!s)return;
+  await selectEvent('jcc');
+  if(S.selEvent!=='jcc'||S.view!=='customer')return;
+  if(!_regTyBarred(ty,s))S.regBikeTypes[0]=ty;
+  await selectSessCard(s.id);
 }
 async function selectEvent(ev){
   if(await _profileGate(()=>selectEvent(ev)))return;
