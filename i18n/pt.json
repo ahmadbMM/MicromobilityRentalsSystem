@@ -2925,6 +2925,8 @@
   "spotsLeft_other": "{0} vagas restantes",
   "fewSpots": "Poucas vagas restantes",
   "fwaAt": "Automaticamente com",
+  "hostWith": "com {0}",
+  "ssHostLbl": "Anfitrião",
   "fwaUnit": "vagas restantes",
   "lnfTitle": "Achados e perdidos",
   "lnfMenu": "Registar objeto encontrado",

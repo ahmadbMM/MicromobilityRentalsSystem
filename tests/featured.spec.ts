@@ -4,6 +4,7 @@ import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/s
 // Featured (the user, 2026-11-13): a date inside MicroMobility Experiences can be featured. It leads the list of dates
 // under a heading of its own, and the event picker shows it as a card that opens it. A special event (yoga) is featured
 // as it is made; the switch on the session forms says otherwise for any date (bike_slots._feat, 1 or 0).
+// Since 2026-12-01 (the user's pick XF12) a circuit night and a one-off event can be featured too, by the switch alone.
 
 const YG = '2099-11-21-yg';
 const SAT = '2099-11-14-2';
@@ -28,6 +29,11 @@ const swim = {
   bike_slots: '{"_time":"07:00 - 08:00"}',
 };
 const jcc = { id: JCC, session_date: '2099-11-17', day: 'Tuesday', status: 'open', capacity: 40, created_at: 1, bike_slots: '{"_time":"21:00 - 23:00","_total":40}' };
+const EV = '2099-11-19-ev';
+const event = {
+  ...comm, id: EV, session_date: '2099-11-19', day: 'Thursday', capacity: 50, ride_kind: 'event', needs_approval: false, hide_queue: true, spots: 50,
+  paid_ride: true, price: 90, open_to_all: true, title: 'Spring Fair', description: 'A fair.', bike_slots: '{"_time":"18:00 - 21:00"}',
+};
 const withSlot = (s: Record<string, unknown>, x: Record<string, unknown>) => ({ ...s, bike_slots: JSON.stringify({ ...JSON.parse(String(s.bike_slots)), ...x }) });
 
 async function custBoot(page: Page, sessions: Record<string, unknown>[], fx: Record<string, unknown> = {}, lang = '') {
@@ -39,14 +45,18 @@ async function custBoot(page: Page, sessions: Record<string, unknown>[], fx: Rec
 }
 
 test.describe('@customer:featured Featured dates', () => {
-  test('which dates are featured: a special event as made, any Experiences date staff switch, never one outside it', async ({ page }) => {
-    await custBoot(page, [yoga, sat, withSlot(swim, { _feat: 1 }), withSlot(jcc, { _feat: 1 }), petro]);
+  test('which dates are featured: a special event as made, any other date only once staff switch it, never a test ride', async ({ page }) => {
+    await custBoot(page, [yoga, sat, withSlot(swim, { _feat: 1 }), withSlot(jcc, { _feat: 1 }), petro, event]);
     const f = await page.evaluate(`Object.fromEntries(allSessions().map(s=>[s.id,_featured(s)]))`);
-    expect(f).toEqual({ [YG]: true, [SAT]: false, [SW]: true, [JCC]: false, [PW]: false });
+    expect(f).toEqual({ [YG]: true, [SAT]: false, [SW]: true, [JCC]: true, [PW]: false, [EV]: false });
     // the switch turned off on a special event, and on for a Saturday ride
     expect(await page.evaluate(`[_featured({event_kind:'community',ride_kind:'yoga',bike_slots:'{"_time":"16:00 - 17:30","_feat":0}'}),
-      _featured({event_kind:'community',ride_kind:'saturday',bike_slots:'{"_time":"05:45 - 06:15","_feat":1}'}),
-      _featured({event_kind:'community',ride_kind:'runher',bike_slots:'{"_feat":1}'}),_featured(null)]`)).toEqual([false, true, false, false]);
+      _featured({event_kind:'community',ride_kind:'saturday',bike_slots:'{"_time":"05:45 - 06:15","_feat":1}'}),_featured(null)]`)).toEqual([false, true, false]);
+    // a circuit night and the one-off events: not featured as made, featured by the switch (2026-12-01); a test ride never
+    const kinds = ['jcc', 'event', 'runher', 'vlap', 'arena', 'blood', 'workshop', 'snd96', 'testride'];
+    const by = await page.evaluate(`${JSON.stringify(kinds)}.map(k=>{const s={event_kind:k==='jcc'?null:'community',ride_kind:k==='jcc'?null:k};
+      return [_rideKind(s),_featured({...s,bike_slots:'{"_time":"18:00 - 21:00"}'}),_featured({...s,bike_slots:'{"_time":"18:00 - 21:00","_feat":1}'}),_featured({...s,bike_slots:'{"_feat":0}'})];})`);
+    expect(by).toEqual(kinds.map((k) => [k, false, k !== 'testride', false]));
   });
 
   test('inside Experiences the featured date leads under its heading, the rest follow in date order', async ({ page }) => {
@@ -108,6 +118,53 @@ test.describe('@customer:featured Featured dates', () => {
     await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent,S.selSession,S.regStep]')).toEqual(['customer', 'register', 'community', YG, 1]);
     await expect(page.locator(`[id="sc-${YG}"]`)).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#tab-register .mm-reg-foot .btn-primary')).toBeEnabled();
+  });
+
+  test('a featured circuit night: its card on the picker, a tap opens the circuit with the night picked, and the circuit list keeps no heading', async ({ page }) => {
+    await custBoot(page, [sat, withSlot(jcc, { _feat: 1 }), { ...jcc, id: '2099-11-10', session_date: '2099-11-10' }]);
+    const card = page.locator('#land-events .feat-card');
+    await expect(card).toHaveCount(1);
+    await expect(card).toHaveClass(/\bev-jcc\b/);
+    await expect(card).toHaveAttribute('data-feat', JCC);
+    await expect(card.locator('.feat-name')).toHaveText('Jeddah Corniche Circuit');
+    await expect(card.locator('.feat-date')).toContainText('17');
+    await expect(card.locator('.feat-meta').first()).toContainText('9 PM - 11 PM');
+    await expect(card.locator('.feat-foot')).toContainText(/from\s.*SAR\s57\.50/); // the cheapest bike of the night, as its own date card says it
+    await expect(card.locator('.feat-foot')).not.toContainText('Jeddah Corniche Circuit'); // the night is named by its place: said once
+    // the tile's colour is the circuit's own, and the card is inside the page at a phone's width
+    await page.setViewportSize({ width: 320, height: 700 });
+    const [c, w] = await Promise.all([card.boundingBox(), page.locator('#land-events').boundingBox()]);
+    expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // the circuit's own card is still among the tiles
+    await expect(page.locator('#land-events .landing-events-grid .landing-event-card')).toHaveCount(2);
+    await card.click();
+    await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent,S.selSession,S.regStep]')).toEqual(['customer', 'register', 'jcc', JCC, 1]);
+    await expect(page.locator(`[id="sc-${JCC}"]`)).toHaveAttribute('aria-checked', 'true');
+    // the circuit's dates stay in date order under no Featured heading: that heading is Experiences' own
+    await expect(page.locator('#tab-register .sess-feat')).toHaveCount(0);
+    await expect(page.locator('#tab-register .sess-sec-h')).toHaveCount(0);
+    expect(await page.locator('#tab-register .session-cards-grid .sess-card').evaluateAll((l) => l.map((b) => b.id))).toEqual(['sc-2099-11-10', `sc-${JCC}`]);
+  });
+
+  test('a featured one-off event: its card says the event and its price, and a tap opens the event on that date', async ({ page }) => {
+    await custBoot(page, [sat, withSlot(event, { _feat: 1 })]);
+    const card = page.locator('#land-events .feat-card');
+    await expect(card).toHaveCount(1);
+    await expect(card).toHaveClass(/\bev-event\b/);
+    await expect(card.locator('.feat-name')).toHaveText('Spring Fair');
+    await expect(card.locator('.feat-foot')).toContainText('SAR 90');
+    await expect(card).not.toContainText(/\d+\s+(spots?|going)/i); // never a count
+    await card.click();
+    await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent,S.selSession]')).toEqual(['customer', 'register', 'event', EV]);
+  });
+
+  test('a featured circuit night in Arabic; an event for members is a member\'s to see', async ({ page }) => {
+    await custBoot(page, [withSlot(jcc, { _feat: 1 }), withSlot({ ...event, open_to_all: false }, { _feat: 1 })], { 'rpc:community_member': false }, 'ar');
+    const cards = page.locator('#land-events .feat-card');
+    await expect(cards).toHaveCount(1);
+    await expect(cards.locator('.feat-name')).toHaveText('حلبة كورنيش جدة');
+    await expect(page.locator('#land-events .feat-land h2')).toHaveText('مميّزة');
   });
 
   test('a members date is a member’s to see; one open to everyone shows to all', async ({ page }) => {
@@ -181,18 +238,22 @@ test.describe('@staff:sessions Featured', () => {
     return patches;
   }
   const slotsOf = (p: Record<string, unknown>) => JSON.parse(String(p.bike_slots)) as Record<string, unknown>;
+  const jcc2 = { ...jcc, id: '2099-11-24', session_date: '2099-11-24' };
 
-  test('the edit form: on for a yoga date, off for a Saturday ride, none on a circuit night; the save writes only a change', async ({ page }) => {
+  test('the edit form: on for a yoga date, off for a Saturday ride and for a circuit night; the save writes only a change', async ({ page }) => {
     // the yoga date as the session form makes it (_nsSeats): its places in spots, no bike count beside its times. It is edited
     // by places too (bug hunt 2026-11-18): opened as a bike session with no bikes, every Save was refused with "add bikes".
     const patches = await staffBoot(page, [yoga, sat, jcc]);
     await page.evaluate(`setStaffTab('sessions');startEditSession('${JCC}')`);
     await expect(page.locator('#sess-edit-form')).toBeVisible();
-    await expect(page.locator('#es-feat')).toHaveCount(0);
+    // a circuit night: the switch is there and off, with no line about Experiences under it (2026-12-01)
+    await expect(page.locator('#es-feat')).not.toBeChecked();
+    await expect(page.locator('#sess-edit-form .feat-sess')).toHaveText('Featured');
     // yoga: on as made; saved untouched it stores nothing
     await page.evaluate(`startEditSession('${YG}')`);
     await expect(page.locator('#es-feat')).toBeChecked();
     await expect(page.locator('#sess-edit-form .feat-sess')).toContainText('Featured');
+    await expect(page.locator('#sess-edit-form .feat-sess')).toContainText('Shown first in MicroMobility Experiences');
     // a switch that can be seen: the staff forms give a bare checkbox no look of its own
     expect(await page.locator('#es-feat').evaluate((el) => { const r = el.getBoundingClientRect(), c = getComputedStyle(el); return r.width >= 30 && r.height >= 18 && c.backgroundImage !== 'none'; })).toBe(true);
     await page.evaluate('_saveSessionEdit()');
@@ -215,10 +276,49 @@ test.describe('@staff:sessions Featured', () => {
     expect(slotsOf(patches[2])._feat).toBe(1);
   });
 
+  test('a circuit night and a one-off event: saved untouched nothing is stored, switched on 1, switched off again nothing', async ({ page }) => {
+    const patches = await staffBoot(page, [withSlot(jcc, { _feat: 1 }), jcc2, event]);
+    // a night that has it opens on, keeps it through a save, and loses it once switched off
+    await page.evaluate(`setStaffTab('sessions');startEditSession('${JCC}')`);
+    await expect(page.locator('#es-feat')).toBeChecked();
+    await page.evaluate('_saveSessionEdit()');
+    await expect.poll(() => patches.length).toBe(1);
+    expect(slotsOf(patches[0])).toMatchObject({ _time: '21:00 - 23:00', _total: 40, _feat: 1 });
+    await page.evaluate(`startEditSession('${JCC}')`);
+    await page.locator('#es-feat').uncheck();
+    await page.evaluate('_saveSessionEdit()');
+    await expect.poll(() => patches.length).toBe(2);
+    expect('_feat' in slotsOf(patches[1])).toBe(false);
+    // a night without it: untouched it stores nothing
+    await page.evaluate(`startEditSession('${jcc2.id}')`);
+    await expect(page.locator('#es-feat')).not.toBeChecked();
+    await page.evaluate('_saveSessionEdit()');
+    await expect.poll(() => patches.length).toBe(3);
+    expect('_feat' in slotsOf(patches[2])).toBe(false);
+    // an event: off as made, 1 once switched on
+    await page.evaluate(`startEditSession('${EV}')`);
+    await expect(page.locator('#es-feat')).not.toBeChecked();
+    await expect(page.locator('#sess-edit-form .feat-sess')).toHaveText('Featured');
+    await page.locator('#es-feat').check();
+    await page.evaluate('_saveSessionEdit()');
+    await expect.poll(() => patches.length).toBe(4);
+    expect(slotsOf(patches[3])._feat).toBe(1);
+    // the Sessions agenda marks it
+    expect(await page.evaluate(`_sessExtrasHtml(allSessions().find(x=>x.id==='${JCC}'),{feat:true}).includes('ssx-feat')`)).toBe(true);
+  });
+
   test('the new form: the switch follows the kind until staff touch it, and a clone is featured as its original', async ({ page }) => {
     await staffBoot(page, [yoga, withSlot(sat, { _feat: 1 }), jcc]);
     await page.evaluate(`setStaffTab('sessions');S.showAddSession=true;renderSessions()`);
-    await expect(page.locator('#ns-feat')).toHaveCount(0); // a circuit night
+    // a circuit night: there, off, and stored only once switched on (2026-12-01)
+    await expect(page.locator('#ns-feat')).not.toBeChecked();
+    await expect(page.locator('#tab-sessions .feat-sess')).toHaveText('Featured');
+    await page.evaluate(`S.newSessMode='total';S.newSessTotal='40'`); // a plain bike count, so the form has places to store
+    expect(await page.evaluate(`'_feat' in _nsSlots('21:00 - 23:00','20:15').slots`)).toBe(false);
+    await page.locator('#ns-feat').check();
+    expect(await page.evaluate(`_nsSlots('21:00 - 23:00','20:15').slots._feat`)).toBe(1);
+    await page.evaluate(`_n6sFormReset();renderSessions()`);
+    await expect(page.locator('#ns-feat')).not.toBeChecked();
     await page.locator('#tab-sessions .ev-pick.ev-yoga').click();
     await expect(page.locator('#ns-feat')).toBeChecked();
     expect(await page.evaluate(`'_feat' in _nsSlots('16:00 - 17:30','').slots`)).toBe(false);

@@ -14,6 +14,11 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 with expected(fname, want_definer, note) as (values
   -- Definer: reaches past the caller's RLS, or calls a locked-down helper.
+  ('customer_riders_list', true, 'saved riders: reads customer_riders, which nobody can read; token-checked (20261201230000)'),
+  ('customer_rider_save', true, 'saved riders: writes customer_riders, which nobody can reach; token-checked (20261201230000)'),
+  ('customer_rider_remove', true, 'saved riders: marks a rider of the caller''s own removed; token-checked (20261201230000)'),
+  ('_customer_riders_anon', true, 'saved riders: trigger on customers, deletes an anonymised account''s riders; no client execute (20261201230000)'),
+  ('xp_kind_ratings', true, 'the rating average per kind: reads every finished booking''s score and says only kind, avg, enough (20261201230000)'),
   ('staff_id_badge_lookup', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),
   ('staff_id_badge_list', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),
   ('staff_id_badge_set', true, 'the ID badges: reaches a table nobody can read (20261201150000)'),

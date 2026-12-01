@@ -2925,6 +2925,8 @@
   "spotsLeft_other": "{0} puwesto na lang",
   "fewSpots": "Kaunting puwesto na lang",
   "fwaAt": "Awtomatiko kapag",
+  "hostWith": "kasama si {0}",
+  "ssHostLbl": "Host",
   "fwaUnit": "puwesto na lang ang natitira",
   "lnfTitle": "Lost and found",
   "lnfMenu": "Itala ang nakitang gamit",

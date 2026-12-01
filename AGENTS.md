@@ -2399,6 +2399,8 @@ and special events such as hatha yoga class", then "even created one in the main
   kind answers (`FEAT_KINDS`: yoga and the Defe run are featured as made); `_feat` 0 switches a special event off. It
   lives beside `_time` in the settings blob, so there is no column and no migration, and the database's own writers
   (`_ac`) keep it. A date with a card of its own on the picker (Run for Her, the races, events, blood) is never featured.
+  **Since 2026-12-01 the switch is on every form but a test ride's**, and a circuit night or a one-off event is featured
+  by `_feat` 1 alone: see "Experiences rebuild, the app's half" at the end of this file.
 - **Inside Experiences** (`renderRegister`): the featured dates lead the list in `section.sess-feat` under an `h2`
   "Featured" (`featTitle`, the star on a neon disc), each under its day heading as every date is (`_sessDays`); the
   rest follow under "Upcoming" (`featRest`), each date once. One radio group: the tab stop (`_first`) is the first card
@@ -5761,3 +5763,50 @@ the website.
   website's copy must be synced (see the Chat section's note on the three syncs).
 - **Names:** the reports already own `_rr*`, `RR_*`, `rr*` keys and `.rr-*` classes: race results use `_rsl*` / `RSL_V`, `rsl*` keys, `.rsl-*` classes and `_rsf*` in the file.
 - `tests/race-results.spec.ts`; the suite's stub answers `results_popup`, `results_list` and `staff_results` empty by default.
+
+
+## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)
+
+The owner marked the page "Experiences: look and function" (82 items) and said "implement now". The website is the
+product (mm-platform); this repository holds the database, the staff forms and three small rider changes.
+
+- **Saved riders (pick XK03; migration `20261201230000_saved_riders_kind_ratings.sql`).** Table `customer_riders` (id uuid,
+  customer_id, name, height_cm, bike_type, created_at, updated_at, removed_at): the people an account books for. Row level
+  security on, no policy, no grant: staff cannot read it either; only `customer_riders_list(p_id, p_token)` (a JSON
+  array of `{id, name, height_cm, bike_type}`, oldest first, 12 at most), `customer_rider_save(p_id, p_token, p_rider)`
+  (the saved rider as one object; with `id` it changes that rider, without one it adds, or changes the account's rider of
+  the same name) and `customer_rider_remove(p_id, p_token, p_rider_id)` (boolean; a mark, deleted for good 30 days later
+  by pg_cron `mm-riders-purge`, 00:45 UTC, and on the account's next save or remove). Name 2-60 characters through `_name_chars_ok` (a dash becomes a space), height
+  empty or 100-250, bike empty or Road / Hybrid / Mountain / Kids / Road Carbon / Own (never Any). Errors:
+  `NOT_AUTHORIZED` 42501, `BAD_INPUT` 22023 with the field in the detail, `NOT_FOUND` P0002, `RIDERS_FULL` P0001. **Never
+  add a frame size, an ID number, a birth date or a phone to it.** A merged account's riders are its keeper's (read
+  through `customers.merged_into`, nothing is moved); a deleted account takes them (cascade); an account `_purge_old`
+  anonymises loses them through the trigger `customer_riders_anon` on `customers` (a trigger, so `_purge_old` was not
+  rebuilt: keep its 'Former Rider' test in step with that function's own). The booking app does not use them; the website's
+  booking steps do.
+- **Rating average per kind (pick XF10).** `xp_kind_ratings()`, anon-readable: a JSON array with one `{kind, avg, enough}`
+  for each of the 18 kinds (`_rideKind`'s words). It averages `queue_entries.rating_exp` (1-10, the rating page's headline
+  score) of `done` bookings of the last two years, halved to a score out of 5 with one decimal; under 20 ratings `avg` is
+  null and `enough` false. Never a count. A new kind joins its two lists. Staging held an older one (20261119300000, with
+  a count and testimonials): this replaces it there.
+- **Check:** `supabase/checks/saved-riders-kind-ratings.sql` (read-only, every row `ok = true`). The SQL was run on a
+  throwaway local Postgres 17 with stubs of `customers`, `sessions`, `queue_entries`, `_cust_token_ok` and
+  `_name_chars_ok`, twice over, once with staging's older function in place.
+- **A date's host (pick XF11, no migration).** `bike_slots._host`, up to `HOST_MAX` (40) characters beside `_time`
+  (`_sessHost`, `_hostClean`, `_hostSlot`). Staff: the Host box on both session forms, every kind (`_hostSessField`,
+  `#ns-host` / `#es-host`, `ssHostLbl`). The editor rebuilds `bike_slots`, so it is carried by `_saveSessionEdit`,
+  `_nsSlots`, `_nsCopy` (a clone opens with it); a copied week and a fast clone keep it (they copy the slots whole); a
+  template is not given it (`NS_TPL_KEYS` does not list it) and a template push leaves each night its own. Riders: only
+  where a kind already says who leads it, yoga's lines (`_ygWithTxt` on the Featured card, the date card and the booking
+  steps' head; `_ygLeadTxt` in Details and on the ticket; `hostWith`, 11 languages). No host: the class's teacher as
+  before. The website says the host on every kind. Tests: `tests/session-host.spec.ts`.
+- **Featured for circuit nights and one-off events (pick XF12, no migration).** `_featOk(s)` is now every kind but a test
+  ride, so the switch is on every session form (`_nsFeatOk`), off as made outside `FEAT_KINDS`, and `_featured` honours
+  `_feat` 1 on a circuit night, an event, Run for Her, the races, the workshop, blood and the National Day ride. The line
+  under the switch (`ssFeatHint`) names Experiences, so it is drawn on Experiences' dates alone (`_featHint`). The picker's
+  Featured card opens such a date through its own event (`_featOpen` -> `_evOf` -> `selectEvent`, every gate as on the
+  event's own card) and a circuit night's card says its place once. The "Featured" heading inside a list of dates stays
+  Experiences' own (`_featIn`): the circuit's list keeps its date order. Website: `featuredOf` must accept the same kinds.
+  Tests: `tests/featured.spec.ts`.
+- Local build after it (on main cc5d8e6f): customer 394.4 -> 394.6 KB, staff 1334.0 -> 1334.3, core 368.4 unchanged; no
+  budget moved.
