@@ -555,6 +555,12 @@ async function staff(page: Page, fx: Fixtures = {}) {
 const sec = (page: Page) => page.locator('#tab-chat');
 const msg = (page: Page, id: number) => sec(page).locator(`.chs-msg[data-ch="${id}"]`);
 const msgs2 = (page: Page) => sec(page).locator('.chs-msg[data-ch]');
+// One action per message and ⋯ (ui30, 2026-11-30): what a message's ⋯ holds, and picking one of its items
+const items = (page: Page, id: number) => page.evaluate(`((S._rowMenus||{})['chs:${id}']||[]).map(x=>x.label)`) as Promise<string[]>;
+async function pick(page: Page, id: number, name: string) {
+  await msg(page, id).locator('.rq-more').click();
+  await page.locator('.row-sheet').getByRole('menuitem', { name, exact: true }).click();
+}
 const fpill = (page: Page, re: RegExp) => sec(page).locator('#chs-pills .filter-pill', { hasText: re });
 const setRoute = (page: Page) => page.route('**/rest/v1/rpc/staff_chat_set', (r) => {
   const b = r.request().postDataJSON() as { p_mid: number; p_removed: boolean };
@@ -580,7 +586,7 @@ test.describe('@staff:chat the Chat section', () => {
     await expect(sec(page).locator('.chs-day')).toHaveCount(2);
     await expect(msg(page, 25)).toContainText('MicroMobility team');
     await expect(msg(page, 25)).toContainText('Huda'); // which of the team wrote it
-    await expect(msg(page, 25).getByRole('button', { name: 'Mute' })).toHaveCount(0);
+    expect(await items(page, 25)).not.toContain('Mute for 1 day'); // the team is never muted
     await expect(msg(page, 24)).toContainText('Reports: 2');
     await expect(msg(page, 24).getByRole('button', { name: 'Keep' })).toBeVisible();
     await expect(msg(page, 24).locator('.chs-old')).toHaveText('No longer shown to members');
@@ -590,7 +596,7 @@ test.describe('@staff:chat the Chat section', () => {
     await expect(msg(page, 22).locator('.chs-edtag')).toHaveText('Edited by Faisal');
     await expect(msg(page, 21).getByRole('button', { name: 'Keep' })).toHaveCount(0); // already looked at
     await page.evaluate(`window.__acct=[];window.openAccountHistory=(id)=>{window.__acct.push(id);}`);
-    await msg(page, 24).getByRole('button', { name: 'Omar Saleh' }).click();
+    await msg(page, 24).getByRole('button', { name: 'Omar Saleh', exact: true }).click();
     expect(await page.evaluate('window.__acct')).toEqual(['c2']);
     // the pills, the search, the Filters
     await fpill(page, /^Reported/).click();
@@ -624,7 +630,7 @@ test.describe('@staff:chat the Chat section', () => {
       return r.fulfill({ status: 200, headers: json, body: JSON.stringify({ ...x, body: b.p_body.trim(), edited_at: '2026-11-20T07:00:00Z', edited_user: 'u-1', changed_at: '2026-11-20T07:00:00Z' }) });
     });
     const m = msg(page, 24);
-    await m.getByRole('button', { name: 'Edit' }).click();
+    await pick(page, 24, 'Edit');
     const box = m.locator('#chs-ed');
     await expect(box).toBeFocused();
     await expect(box).toHaveValue('Buy my old bike, cheap');
@@ -632,7 +638,7 @@ test.describe('@staff:chat the Chat section', () => {
     await box.press('Escape'); // Escape leaves it as it was
     await expect(m.locator('#chs-ed')).toHaveCount(0);
     expect(calls(log, 'staff_chat_edit')).toHaveLength(0);
-    await m.getByRole('button', { name: 'Edit' }).click();
+    await pick(page, 24, 'Edit');
     await m.locator('#chs-ed').fill('Selling a bike: [link removed by the team]');
     await expect(m.locator('#chs-ed-n')).toHaveText('42/500');
     await m.getByRole('button', { name: 'Save' }).click();
@@ -661,7 +667,7 @@ test.describe('@staff:chat the Chat section', () => {
       return r.fulfill({ status: 200, headers: json, body: JSON.stringify({ ...chat[1], body: b.p_body, edited_at: '2026-11-20T07:01:00Z', edited_user: 'u-1', changed_at: '2026-11-20T07:01:00Z' }) });
     });
     const m = msg(page, 24);
-    await m.getByRole('button', { name: 'Edit' }).click();
+    await pick(page, 24, 'Edit');
     await m.locator('#chs-ed').fill('My version');
     await expect(m.locator('#chs-ed-warn')).toBeHidden();
     // meanwhile another staffer edited it; this page has not heard yet
@@ -693,9 +699,9 @@ test.describe('@staff:chat the Chat section', () => {
     await msg(page, 23).getByRole('button', { name: 'Put back' }).click();
     await expect.poll(() => calls(log, 'staff_chat_set').length).toBe(2);
     expect(calls(log, 'staff_chat_set')[1]!.body).toEqual({ p_mid: 23, p_removed: false });
-    await expect(msg(page, 23).getByRole('button', { name: 'Delete' })).toBeVisible();
+    expect(await items(page, 23)).toContain('Delete'); // in its ⋯ now that it is back
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="chat"] .tab-badge')).toHaveCount(0);
-    await msg(page, 22).getByRole('button', { name: 'Delete' }).click(); // no question: Put back undoes it
+    await pick(page, 22, 'Delete'); // no question: Put back undoes it
     await expect.poll(() => calls(log, 'staff_chat_set').length).toBe(3);
     expect(calls(log, 'staff_chat_set')[2]!.body).toEqual({ p_mid: 22, p_removed: true });
     await expect(msg(page, 22)).toContainText('Deleted by Huda');
@@ -719,19 +725,19 @@ test.describe('@staff:chat the Chat section', () => {
       return r.fulfill({ status: 200, headers: json, body: JSON.stringify(row({ id: id++, staff_user: 'u-1', body: b.p_body, created_at: at, changed_at: at })) });
     });
     const c24 = msg(page, 24), c21 = msg(page, 21);
-    await c24.getByRole('button', { name: 'Mute', exact: true }).click();
-    await expect(c24.getByRole('group', { name: 'Mute' }).locator('button')).toHaveText(['1 day', '7 days', 'Until lifted', 'Cancel']);
-    await expect(c21.getByRole('group', { name: 'Mute' })).toHaveCount(0); // only the message that asked
-    await c24.getByRole('button', { name: 'Cancel' }).click();
-    await expect(c24.getByRole('group', { name: 'Mute' })).toHaveCount(0);
-    await c24.getByRole('button', { name: 'Mute', exact: true }).click();
-    await c24.getByRole('button', { name: '7 days' }).click();
+    expect(await items(page, 24)).toEqual(['Edit', 'Delete', 'Mute for 1 day', 'Mute for 7 days', 'Mute until lifted']); // Keep is the one shown
+    await expect(c24.locator('.chs-acts > button:not(.rq-more)')).toHaveText(['Keep']);
+    expect(await items(page, 21)).toContain('Mute for 1 day');
+    await expect(c21.locator('.chs-acts > button:not(.rq-more)')).toHaveCount(0); // a message nobody reported: only ⋯
+    await expect(c24.locator('.chs-acts button')).toHaveCount(2);
+    await c24.locator('.rq-more').click();
+    await page.locator('.row-sheet').getByRole('menuitem', { name: 'Mute for 7 days' }).click();
     await expect.poll(() => calls(log, 'staff_chat_mute').length).toBe(1);
     expect(calls(log, 'staff_chat_mute')[0]!.body).toEqual({ p_customer: 'c2', p_days: 7 });
     await expect(c24).toContainText('Muted until');
     await expect(c21).toContainText('Muted until'); // both of this member's messages say so
     await expect(fpill(page, /^Muted/)).toHaveText('Muted (2)');
-    await c21.getByRole('button', { name: 'Lift mute' }).click();
+    await pick(page, 21, 'Lift mute');
     await expect.poll(() => calls(log, 'staff_chat_mute').length).toBe(2);
     expect(calls(log, 'staff_chat_mute')[1]!.body).toEqual({ p_customer: 'c2', p_days: null });
     await expect(fpill(page, /^Muted/)).toHaveText('Muted (1)');
@@ -764,7 +770,7 @@ test.describe('@staff:chat the Chat section', () => {
     });
     const box = sec(page).getByLabel('Message as the MicroMobility team');
     await box.fill('Half typed');
-    await msg(page, 21).getByRole('button', { name: 'Edit' }).click();
+    await pick(page, 21, 'Edit');
     await msg(page, 21).locator('#chs-ed').fill('Editing here');
     now = [{ ...chat[1]!, body: 'Changed elsewhere', edited_at: '2026-11-20T07:00:00Z', edited_user: 'u-2', changed_at: '2026-11-20T07:00:00Z' },
       row({ id: 26, customer_id: 'c3', body: 'Just arrived', created_at: '2026-11-20T07:00:05Z' })];
@@ -819,8 +825,8 @@ test.describe('@staff:chat the Chat section', () => {
     await page.evaluate(`S._chs=null;renderChat()`);
     await page.waitForFunction('S._chs&&S._chs.old===true&&S._chs.rows&&S._chs.rows.length===5');
     await expect(msgs2(page)).toHaveCount(5);
-    await expect(sec(page).getByRole('button', { name: 'Edit' })).toHaveCount(0);
-    await expect(sec(page).getByRole('button', { name: 'Delete' }).first()).toBeVisible();
+    expect(await items(page, 24)).not.toContain('Edit');
+    expect(await items(page, 22)).toContain('Delete');
     await expect(fpill(page, /^Edited/)).toHaveCount(0);
     // a database without the chat
     await page.route('**/rest/v1/hub_chat**', (r) => r.fulfill({ status: 404, headers: json, body: JSON.stringify({ code: 'PGRST205', message: `Could not find the table 'public.hub_chat' in the schema cache` }) }));
