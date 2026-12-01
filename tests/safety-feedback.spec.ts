@@ -216,7 +216,7 @@ test.describe('@staff:safety the section', () => {
     await staff(page, db);
     const tab = page.locator('#tab-safety');
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="safety"] .tab-badge')).toHaveText('3');
-    await expect(tab.locator('.filter-pill')).toHaveText(['New (3)', 'Followed up (0)', 'Closed (1)', 'All (4)']);
+    await expect(tab.locator('.filter-pill')).toHaveText(['New 3', 'Followed up', 'Closed 1', 'All 4']);
     await expect(tab.locator('.sfs-row')).toHaveCount(3);
     // trends over every one: what happened, the causes, the averages, the session and place told twice
     const tr = tab.locator('.sfs-trends');

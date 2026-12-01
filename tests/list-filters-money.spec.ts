@@ -73,7 +73,7 @@ test.describe('@staff:community list filters and money spent', () => {
     // a filter: gender. The list and the Pending pill's count both follow.
     await panel.getByLabel('Gender', { exact: true }).selectOption('female');
     await expect(page.locator('.ca-row')).toHaveCount(1);
-    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (1)');
+    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 1');
     await expect(page.locator('[aria-controls="fm-caap"]')).toContainText('(1)'); // the Filter button counts it
     await page.locator('#fm-caap .ap-reset').click();
     await expect(page.locator('.ca-row')).toHaveCount(3);

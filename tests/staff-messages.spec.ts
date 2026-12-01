@@ -37,8 +37,8 @@ test('it sits under Website with the count of new messages; Front desk does not 
   const item = page.locator('#staff-tab-nav .tab-btn[data-stab="messages"]');
   await expect(item).toHaveClass(/active/);
   await expect(item.locator('.tab-badge')).toHaveText('2');
-  await expect(panel(page).locator('[data-sm-filter="new"]')).toHaveText('New (2)');
-  await expect(panel(page).locator('[data-sm-filter="closed"]')).toHaveText('Closed (1)');
+  await expect(panel(page).locator('[data-sm-filter="new"]')).toHaveText('New 2');
+  await expect(panel(page).locator('[data-sm-filter="closed"]')).toHaveText('Closed 1');
   await page.evaluate(`S.staffRole='frontdesk';renderStaffTabs();setStaffTab('messages')`);
   await expect(item).toHaveCSS('display', 'none');
   expect(await page.evaluate('S.staffTab')).toBe('queue');

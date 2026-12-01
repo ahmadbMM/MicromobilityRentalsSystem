@@ -66,13 +66,13 @@ test.describe('@staff:community learn to ride', () => {
   test('Applications holds two lists; the learn-to-ride one shows who is learning and what they asked for', async ({ page }) => {
     await learnTab(page);
     // one pill for both lists, the pending ones of both counted; its own address
-    await expect(page.locator('.filter-pill', { hasText: /^Applications( \(\d+\))?$/ })).toHaveClass(/active/);
+    await expect(page.locator('.filter-pill', { hasText: /^Applications( \d+)?$/ })).toHaveClass(/active/);
     await expect(page.locator('.apps-kind[data-apps-kind="learning"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.apps-kind[data-apps-kind="learning"] .apps-kind-n')).toHaveText('2');
     expect(new URL(page.url()).pathname).toBe('/people/applications/learning');
-    await expect(page.locator('.filter-pill[data-la-filter="pending"]')).toHaveText('New (2)');
-    await expect(page.locator('.filter-pill[data-la-filter="scheduled"]')).toHaveText('Scheduled (1)');
-    await expect(page.locator('.filter-pill[data-la-filter="cancelled"]')).toHaveText('Cancelled (1)');
+    await expect(page.locator('.filter-pill[data-la-filter="pending"]')).toHaveText('New 2');
+    await expect(page.locator('.filter-pill[data-la-filter="scheduled"]')).toHaveText('Scheduled 1');
+    await expect(page.locator('.filter-pill[data-la-filter="cancelled"]')).toHaveText('Cancelled 1');
 
     const n = row(page, 'l1');
     await expect(n.locator('.ca-name')).toHaveText('Nadia Omar');
@@ -143,7 +143,7 @@ test.describe('@staff:community learn to ride', () => {
     await box.locator('.ca-x').click();
 
     // the row moved to Scheduled, with its account; the place is remembered for the next lesson
-    await expect(page.locator('.filter-pill[data-la-filter="scheduled"]')).toHaveText('Scheduled (2)');
+    await expect(page.locator('.filter-pill[data-la-filter="scheduled"]')).toHaveText('Scheduled 2');
     await row(page, 'l2').locator('.la-schedule').click();
     await expect(page.locator('#la-place')).toHaveValue('JCC Gate 3');
   });
@@ -330,11 +330,11 @@ test.describe('@staff:community learn to ride', () => {
     await expect.poll(() => calls.length).toBe(1);
     expect(calls[0]).toEqual({ p_id: 'l3', p_status: 'done', p_by: 'Spec Staff' });
     await expect(page.locator('#topbar-right .undo-btn')).toHaveAttribute('title', /Omar Farouk: lesson done/);
-    await expect(page.locator('.filter-pill[data-la-filter="done"]')).toHaveText('Done (1)');
+    await expect(page.locator('.filter-pill[data-la-filter="done"]')).toHaveText('Done 1');
     await page.locator('#topbar-right .undo-btn').click();
     await expect.poll(() => calls.length).toBe(2);
     expect(calls[1]).toEqual({ p_id: 'l3', p_status: 'scheduled', p_by: 'Spec Staff' });
-    await expect(page.locator('.filter-pill[data-la-filter="scheduled"]')).toHaveText('Scheduled (1)');
+    await expect(page.locator('.filter-pill[data-la-filter="scheduled"]')).toHaveText('Scheduled 1');
 
     await page.locator('.filter-pill[data-la-filter="pending"]').click();
     await row(page, 'l1').locator('.la-cancel').click();
@@ -343,13 +343,13 @@ test.describe('@staff:community learn to ride', () => {
     await expect.poll(() => calls.length).toBe(3);
     expect(calls[2]).toEqual({ p_id: 'l1', p_status: 'cancelled', p_by: 'Spec Staff' });
     await expect(page.locator('#topbar-right .undo-btn')).toHaveAttribute('title', /Nadia Omar’s sign-up cancelled/);
-    await expect(page.locator('.filter-pill[data-la-filter="cancelled"]')).toHaveText('Cancelled (2)');
+    await expect(page.locator('.filter-pill[data-la-filter="cancelled"]')).toHaveText('Cancelled 2');
 
     await page.locator('.filter-pill[data-la-filter="cancelled"]').click();
     await row(page, 'l4').locator('.la-reopen').click();
     await expect.poll(() => calls.length).toBe(4);
     expect(calls[3]).toEqual({ p_id: 'l4', p_status: 'pending', p_by: 'Spec Staff' });
-    await expect(page.locator('.filter-pill[data-la-filter="pending"]')).toHaveText('New (2)');
+    await expect(page.locator('.filter-pill[data-la-filter="pending"]')).toHaveText('New 2');
   });
 });
 
@@ -364,19 +364,19 @@ test.describe('@staff:community learn to ride search', () => {
     await q.fill('sara'); // Huda's child
     await expect(page.locator('.la-row')).toHaveCount(1);
     await expect(page.locator('.la-row[data-learn-id="l2"]')).toBeVisible();
-    await expect(page.locator('.filter-pill[data-la-filter="pending"]')).toHaveText('New (1)');
+    await expect(page.locator('.filter-pill[data-la-filter="pending"]')).toHaveText('New 1');
     await expect(q).toBeFocused();
     // Omar's +966553330002 the Saudi way: his lesson is scheduled
     await q.fill('055 333 0002');
     await expect(page.locator('#la-list')).toContainText('Nothing found.');
-    await expect(page.locator('.filter-pill[data-la-filter="scheduled"]')).toHaveText('Scheduled (1)');
-    await expect(page.locator('.filter-pill[data-la-filter="cancelled"]')).toHaveText('Cancelled (0)');
+    await expect(page.locator('.filter-pill[data-la-filter="scheduled"]')).toHaveText('Scheduled 1');
+    await expect(page.locator('.filter-pill[data-la-filter="cancelled"]')).toHaveText('Cancelled');
     await page.locator('.filter-pill[data-la-filter="scheduled"]').click();
     await expect(page.locator('.la-row')).toHaveCount(1);
     await expect(page.locator('.la-row[data-learn-id="l3"]')).toBeVisible();
     await page.locator('[data-srch="laq"] .search-clear').click();
     await expect(page.locator('#la-q')).toHaveValue('');
-    await expect(page.locator('.filter-pill[data-la-filter="pending"]')).toHaveText('New (2)');
+    await expect(page.locator('.filter-pill[data-la-filter="pending"]')).toHaveText('New 2');
   });
 });
 

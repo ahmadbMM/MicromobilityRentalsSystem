@@ -31,10 +31,10 @@ const row = (page: Page, id: string) => page.locator(`.flg-row[data-flag-id="${i
 
 test('the Flagged tab lists every request: what was asked, where it stands, what changed', async ({ page }) => {
   await flaggedTab(page);
-  await expect(page.locator('.filter-pill', { hasText: 'All (3)' })).toBeVisible();
-  await expect(page.locator('.filter-pill', { hasText: 'Pending (1)' })).toBeVisible();
-  await expect(page.locator('.filter-pill', { hasText: 'Replied (1)' })).toBeVisible();
-  await expect(page.locator('.filter-pill', { hasText: 'Withdrawn (1)' })).toBeVisible();
+  await expect(page.locator('.filter-pill', { hasText: 'All 3' })).toBeVisible();
+  await expect(page.locator('.filter-pill', { hasText: 'Pending 1' })).toBeVisible();
+  await expect(page.locator('.filter-pill', { hasText: 'Replied 1' })).toBeVisible();
+  await expect(page.locator('.filter-pill', { hasText: 'Withdrawn 1' })).toBeVisible();
 
   // still waiting: says for what, and cannot be flagged again while it is open
   await expect(row(page, 'f1')).toContainText('Omar Flagged');
@@ -56,7 +56,7 @@ test('the Flagged tab lists every request: what was asked, where it stands, what
   await expect(row(page, 'f3').locator('.flg-status')).toHaveText('Withdrawn');
   await expect(row(page, 'f3').locator('.flg-again')).toHaveCount(1);
 
-  await page.locator('.filter-pill', { hasText: 'Pending (1)' }).click();
+  await page.locator('.filter-pill', { hasText: 'Pending 1' }).click();
   await expect(page.locator('.flg-row')).toHaveCount(1);
   await expect(page.locator('.flg-row')).toHaveAttribute('data-flag-id', 'f1');
 });
@@ -82,9 +82,9 @@ test('Replied lists the latest reply first; All keeps the newest request first',
   await page.evaluate(`setStaffTab('customers');S.communityTab='flagged';renderCustomers()`);
   const ids = () => page.locator('.flg-row').evaluateAll((els) => els.map((e) => e.getAttribute('data-flag-id')));
   await expect.poll(ids).toEqual(['g1', 'f1', 'g2', 'g3']);
-  await page.locator('.filter-pill', { hasText: 'Replied (3)' }).click();
+  await page.locator('.filter-pill', { hasText: 'Replied 3' }).click();
   await expect.poll(ids).toEqual(['g3', 'g1', 'g2']);
-  await page.locator('.filter-pill', { hasText: 'All (4)' }).click();
+  await page.locator('.filter-pill', { hasText: 'All 4' }).click();
   await expect.poll(ids).toEqual(['g1', 'f1', 'g2', 'g3']); // sorting Replied did not reorder the list itself
 });
 

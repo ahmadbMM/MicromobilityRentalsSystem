@@ -7024,7 +7024,7 @@ button.ca-chk{cursor:pointer;text-decoration:underline;text-underline-offset:2px
 .mts-form .form-group{margin-bottom:10px}
 /* Community > Activities > Chat (_acCh*, 2026-11-20): the team's box, and a card's actions wrapping on a phone */
 /* Chat, the staff section (2026-11-20, migration 20261120233000): the room as members see it, newest at the foot, live */
-.chs-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}
+.chs-head{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}
 .chs-head .page-title{margin:0}
 .chs-live{display:inline-flex;align-items:center;gap:6px;font-size:var(--sf-fs-xs);color:var(--muted)}
 .chs-live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
@@ -12301,14 +12301,27 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.
 html[data-theme="dark"] body:not(.view-staff) .ptn-shirt,html[data-staff-theme="dark"] body.view-staff .ptn-shirt,html[data-theme="dark"] body:not(.view-staff) .ptn-codetag,html[data-staff-theme="dark"] body.view-staff .ptn-codetag{color:#F6C3D6;border-color:#F6C3D6;}
 :is(#tab-queue,#tab-waitlist) .ptn-shirts{font-size:var(--sf-fs-sm);font-weight:600;color:#A22B63;}
 html[data-theme="dark"] body:not(.view-staff) .ptn-chip,html[data-staff-theme="dark"] body.view-staff .ptn-chip{background:#3a1a2a;color:#F6C3D6;border-color:#D782A0;}
-.queue-table tbody tr.ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0;}
-html[dir="rtl"] .queue-table tbody tr.ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0;}
-body.view-staff .queue-table tbody tr.ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 8px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -8px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-.q-card.ptn-row-mark,.ho-row.ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0;}
-html[dir="rtl"] .q-card.ptn-row-mark,html[dir="rtl"] .ho-row.ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0;}
-body.view-staff .queue-mobile-view .q-card.ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 8px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -8px 0 0 var(--rs-edge,transparent);}
+/* Row marks (ui30, 2026-11-30, item 41): one rule draws every mix of the start-edge bands. Each mark only sets its width
+   or colour (custom properties on the row); the bands stack from the edge - partner rose 4px, member green 3px, then one
+   kind band (pro tag 3px, fireworks, food, influencer; a blood donor's 6px red stands alone) - with the state edge
+   ("Bookings in colour") 4px after them. --rm-dir turns the offsets for right to left, so there is no RTL twin; the
+   colours are tokens. A new mark is one line here. */
+:root{--mark-ptn:#D782A0;--mark-cm:#0c7a3d;--mark-inf:#862e9c;--mark-food:#0b7285;--mark-fwk:#475569;--mark-bdf:#c8102e;--rm-dir:1;}
+html[dir="rtl"]{--rm-dir:-1;}
+:is(tr,.q-card,.ho-row):is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){--rm-p:0px;--rm-m:0px;--rm-k:0px;--rm-kc:transparent;
+  --rm-band:inset calc(var(--rm-dir)*var(--rm-p)) 0 0 var(--mark-ptn),inset calc(var(--rm-dir)*(var(--rm-p) + var(--rm-m))) 0 0 var(--mark-cm),inset calc(var(--rm-dir)*(var(--rm-p) + var(--rm-m) + var(--rm-k))) 0 0 var(--rm-kc);
+  --rm-edge:inset calc(var(--rm-dir)*(var(--rm-p) + var(--rm-m) + var(--rm-k) + 4px)) 0 0 var(--rs-edge,transparent);}
+:is(tr,.q-card,.ho-row).ptn-row-mark{--rm-p:4px;}
+:is(tr,.q-card,.ho-row).cm-row-mark{--rm-m:3px;}
+:is(tr,.q-card,.ho-row).pro-row{--rm-k:3px;--rm-kc:var(--pro-c);}
+:is(tr,.q-card,.ho-row).fwk-row{--rm-k:3px;--rm-kc:var(--mark-fwk);}
+:is(tr,.q-card,.ho-row).food-row{--rm-k:3px;--rm-kc:var(--mark-food);}
+:is(tr,.q-card,.ho-row).inf-row{--rm-k:3px;--rm-kc:var(--mark-inf);}
+:is(tr,.q-card,.ho-row).bdf-row{--rm-p:0px;--rm-m:0px;--rm-k:6px;--rm-kc:var(--mark-bdf);}
+.queue-table tbody tr:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row) td:first-child,
+:is(.q-card,.ho-row):is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){box-shadow:var(--rm-band);}
+body.view-staff .queue-table tbody tr:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row) td:first-child{box-shadow:var(--rm-band),var(--rm-edge),calc(var(--rm-dir)*1px) 0 0 var(--border);}
+body.view-staff .queue-mobile-view .q-card:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){box-shadow:var(--rm-band),var(--rm-edge);}
 /* ══ COMMUNITY MEMBERS ON THE ROSTER (the owner, 2026-10-23) ══════════════════════════════════════
    A community member's booking, on any night: a community-green band down the start edge of the row or the phone
    card (_cmRow), outside the status edge, which moves in by 6px; the community's mark after the name (_cmChip); the
@@ -12323,28 +12336,12 @@ html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.ptn-row-mark{box-shad
 .bdf-mk svg{display:block;width:12px;height:12px;}
 :root body.view-staff .queue-table tbody tr.bdf-row td:not(.cm-cell){background:linear-gradient(rgba(200,16,46,.2),rgba(200,16,46,.2)) var(--rs-bg,var(--s1));border-bottom-color:rgba(200,16,46,.45);}
 :root body.view-staff .queue-mobile-view .q-card.bdf-row:not(.cm-row-mark){background:linear-gradient(rgba(200,16,46,.2),rgba(200,16,46,.2)) var(--rs-bg,var(--s1));}
-:root body.view-staff .queue-table tbody tr.bdf-row td:first-child{box-shadow:inset 6px 0 0 #c8102e,inset 10px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.bdf-row td:first-child{padding-inline-start:14px;}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.bdf-row td:first-child{box-shadow:inset -6px 0 0 #c8102e,inset -10px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-:root body.view-staff .queue-mobile-view .q-card.bdf-row{box-shadow:inset 6px 0 0 #c8102e,inset 10px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.bdf-row{box-shadow:inset -6px 0 0 #c8102e,inset -10px 0 0 var(--rs-edge,transparent);}
 :root body.view-staff :is(#tab-queue,#tab-waitlist) .bdf-row .rider-name{font-weight:600;}
 :root body.view-staff :is(#tab-queue,#tab-waitlist) .bdf-row .rider-name{color:#a50d26;}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .bdf-row .rider-name{color:#ff8a9a;}
 body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).cm-row-mark .rider-name{color:#0a5c2e;}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).cm-row-mark .rider-name{color:#6ee7a0;}
-.queue-table tbody tr.cm-row-mark td:first-child{box-shadow:inset 3px 0 0 #0c7a3d;}
-html[dir="rtl"] .queue-table tbody tr.cm-row-mark td:first-child{box-shadow:inset -3px 0 0 #0c7a3d;}
-body.view-staff .queue-table tbody tr.cm-row-mark td:first-child{box-shadow:inset 3px 0 0 #0c7a3d,inset 7px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.cm-row-mark td:first-child{box-shadow:inset -3px 0 0 #0c7a3d,inset -7px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 11px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -11px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-.q-card.cm-row-mark,.ho-row.cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d;}
-html[dir="rtl"] .q-card.cm-row-mark,html[dir="rtl"] .ho-row.cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d;}
-body.view-staff .queue-mobile-view .q-card.cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d,inset 7px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d,inset -7px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.cm-row-mark.ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 11px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.cm-row-mark.ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -11px 0 0 var(--rs-edge,transparent);}
 /* and the rider's cell (the whole phone card) carries the community's pattern, as on the community's ride cards,
    fading into the state's colour so the state still reads */
 body.view-staff .queue-table tbody tr td.cm-cell,body.view-staff .queue-table tbody tr:hover td.cm-cell{background:linear-gradient(to right,var(--rs-bg,var(--s1)) 0 25%,color-mix(in srgb,var(--rs-bg,var(--s1)) 55%,transparent) 100%),url('assets/mm-pattern.svg') right -10px top -8px/80px auto repeat var(--rs-bg,var(--s1));}
@@ -12353,10 +12350,6 @@ body.view-staff .queue-mobile-view .q-card.cm-row-mark{background:linear-gradien
 /* A member's booking (and a member's partner booking) made with a BD- code: the red band and the red name take the
    community's (and the partner's) place in both directions. The two blocks above tie or outrank each other by direction,
    so these name both marks; the community's pattern cell and the card's pattern stay. */
-:root body.view-staff .queue-table tbody tr.bdf-row.cm-row-mark td:first-child{box-shadow:inset 6px 0 0 #c8102e,inset 10px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.bdf-row.cm-row-mark td:first-child{box-shadow:inset -6px 0 0 #c8102e,inset -10px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-:root body.view-staff .queue-mobile-view .q-card.bdf-row.cm-row-mark{box-shadow:inset 6px 0 0 #c8102e,inset 10px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.bdf-row.cm-row-mark{box-shadow:inset -6px 0 0 #c8102e,inset -10px 0 0 var(--rs-edge,transparent);}
 :root body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).bdf-row.cm-row-mark .rider-name{color:#a50d26;}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).bdf-row.cm-row-mark .rider-name{color:#ff8a9a;}
 /* The tag bands (the community's green, the influencer's, the food blogger's and the food worker's) are 3px wide since the
@@ -12369,26 +12362,6 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(
 .inf-mk{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-inline-start:6px;width:20px;height:18px;background:#862e9c;color:#fff;border-radius:var(--sf-r-xs);vertical-align:middle;}
 .inf-ico{display:block;width:14px;height:14px;}
 .tag-svg .inf-ico{width:16px;height:16px;}
-.queue-table tbody tr.inf-row td:first-child,.q-card.inf-row,.ho-row.inf-row{box-shadow:inset 3px 0 0 #862e9c;}
-html[dir="rtl"] .queue-table tbody tr.inf-row td:first-child,html[dir="rtl"] .q-card.inf-row,html[dir="rtl"] .ho-row.inf-row{box-shadow:inset -3px 0 0 #862e9c;}
-.q-card.inf-row.cm-row-mark,.ho-row.inf-row.cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 #862e9c;}
-html[dir="rtl"] .q-card.inf-row.cm-row-mark,html[dir="rtl"] .ho-row.inf-row.cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 #862e9c;}
-body.view-staff .queue-table tbody tr.inf-row td:first-child{box-shadow:inset 3px 0 0 #862e9c,inset 7px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.inf-row td:first-child{box-shadow:inset -3px 0 0 #862e9c,inset -7px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.inf-row.ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #862e9c,inset 11px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.inf-row.ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #862e9c,inset -11px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.inf-row.cm-row-mark td:first-child{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 #862e9c,inset 10px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.inf-row.cm-row-mark td:first-child{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 #862e9c,inset -10px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.inf-row.cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 10px 0 0 #862e9c,inset 14px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.inf-row.cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -10px 0 0 #862e9c,inset -14px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-mobile-view .q-card.inf-row{box-shadow:inset 3px 0 0 #862e9c,inset 7px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.inf-row{box-shadow:inset -3px 0 0 #862e9c,inset -7px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.inf-row.ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #862e9c,inset 11px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.inf-row.ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #862e9c,inset -11px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.inf-row.cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 #862e9c,inset 10px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.inf-row.cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 #862e9c,inset -10px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.inf-row.cm-row-mark.ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 10px 0 0 #862e9c,inset 14px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.inf-row.cm-row-mark.ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -10px 0 0 #862e9c,inset -14px 0 0 var(--rs-edge,transparent);}
 body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).inf-row:not(.cm-row-mark):not(.bdf-row) .rider-name{color:#862e9c;}
 /* ══ THE IMC TAG (the owner, 2026-11-13) ═════════════════════════════════════════════════════════════════
    IMC's arch and letters (assets/tag-imc.png) on a white plate edged in IMC blue, after the holder's name on their
@@ -12408,26 +12381,6 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(
 .tag-svg .food-ico{width:16px;height:16px;}
 .food-nm{display:flex;align-items:center;min-width:0;}
 .food-nm>.am-cust-name{flex:0 1 auto;min-width:0;}
-.queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row) td:first-child,.q-card.food-row:not(.inf-row):not(.bdf-row),.ho-row.food-row:not(.inf-row):not(.bdf-row){box-shadow:inset 3px 0 0 #0b7285;}
-html[dir="rtl"] .queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row) td:first-child,html[dir="rtl"] .q-card.food-row:not(.inf-row):not(.bdf-row),html[dir="rtl"] .ho-row.food-row:not(.inf-row):not(.bdf-row){box-shadow:inset -3px 0 0 #0b7285;}
-.q-card.food-row:not(.inf-row):not(.bdf-row).cm-row-mark,.ho-row.food-row:not(.inf-row):not(.bdf-row).cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 #0b7285;}
-html[dir="rtl"] .q-card.food-row:not(.inf-row):not(.bdf-row).cm-row-mark,html[dir="rtl"] .ho-row.food-row:not(.inf-row):not(.bdf-row).cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 #0b7285;}
-body.view-staff .queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row) td:first-child{box-shadow:inset 3px 0 0 #0b7285,inset 7px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row) td:first-child{box-shadow:inset -3px 0 0 #0b7285,inset -7px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row).ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0b7285,inset 11px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row).ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0b7285,inset -11px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row).cm-row-mark td:first-child{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 #0b7285,inset 10px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row).cm-row-mark td:first-child{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 #0b7285,inset -10px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row).cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 10px 0 0 #0b7285,inset 14px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.food-row:not(.inf-row):not(.bdf-row).cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -10px 0 0 #0b7285,inset -14px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-mobile-view .q-card.food-row:not(.inf-row):not(.bdf-row){box-shadow:inset 3px 0 0 #0b7285,inset 7px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.food-row:not(.inf-row):not(.bdf-row){box-shadow:inset -3px 0 0 #0b7285,inset -7px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.food-row:not(.inf-row):not(.bdf-row).ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0b7285,inset 11px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.food-row:not(.inf-row):not(.bdf-row).ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0b7285,inset -11px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.food-row:not(.inf-row):not(.bdf-row).cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 #0b7285,inset 10px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.food-row:not(.inf-row):not(.bdf-row).cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 #0b7285,inset -10px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.food-row:not(.inf-row):not(.bdf-row).cm-row-mark.ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 10px 0 0 #0b7285,inset 14px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.food-row:not(.inf-row):not(.bdf-row).cm-row-mark.ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -10px 0 0 #0b7285,inset -14px 0 0 var(--rs-edge,transparent);}
 body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).food-row:not(.inf-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:#0b7285;}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).food-row:not(.inf-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:#66d9e8;}
 /* ══ THE FOOD WORKER TAG (the user, 2026-11-15) ══════════════════════════════════════════════════════════
@@ -12438,26 +12391,6 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(
 .fwk-mk{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-inline-start:6px;width:20px;height:18px;background:#475569;color:#fff;border-radius:var(--sf-r-xs);vertical-align:middle;}
 .fwk-ico{display:block;width:14px;height:14px;}
 .tag-svg .fwk-ico{width:16px;height:16px;}
-.queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row) td:first-child,.q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row),.ho-row.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row){box-shadow:inset 3px 0 0 #475569;}
-html[dir="rtl"] .queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row) td:first-child,html[dir="rtl"] .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row),html[dir="rtl"] .ho-row.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row){box-shadow:inset -3px 0 0 #475569;}
-.q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark,.ho-row.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 #475569;}
-html[dir="rtl"] .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark,html[dir="rtl"] .ho-row.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 #475569;}
-body.view-staff .queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row) td:first-child{box-shadow:inset 3px 0 0 #475569,inset 7px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row) td:first-child{box-shadow:inset -3px 0 0 #475569,inset -7px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #475569,inset 11px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #475569,inset -11px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark td:first-child{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 #475569,inset 10px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark td:first-child{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 #475569,inset -10px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 10px 0 0 #475569,inset 14px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -10px 0 0 #475569,inset -14px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-mobile-view .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row){box-shadow:inset 3px 0 0 #475569,inset 7px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row){box-shadow:inset -3px 0 0 #475569,inset -7px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #475569,inset 11px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #475569,inset -11px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 #475569,inset 10px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 #475569,inset -10px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark.ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 10px 0 0 #475569,inset 14px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.fwk-row:not(.inf-row):not(.bdf-row):not(.food-row).cm-row-mark.ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -10px 0 0 #475569,inset -14px 0 0 var(--rs-edge,transparent);}
 body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).fwk-row:not(.inf-row):not(.food-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:#475569;}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).fwk-row:not(.inf-row):not(.food-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:#b6c2d2;}
 /* The four work tags (2026-11-18, the user's picks on the new staff tags page): Lawyer, the scales of justice on taupe;
@@ -12502,26 +12435,6 @@ html[data-staff-theme="dark"] .rcb-row{--pro-c:#8a939e;}
 html[data-staff-theme="dark"] .bnk-mk{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);}
 .bnk-row{--pro-c:#14532d;--pro-cn:#8ce99a;}
 html[data-staff-theme="dark"] .bnk-row{--pro-c:#40a066;}
-.queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row) td:first-child,.q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row),.ho-row.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row){box-shadow:inset 3px 0 0 var(--pro-c);}
-html[dir="rtl"] .queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row) td:first-child,html[dir="rtl"] .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row),html[dir="rtl"] .ho-row.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row){box-shadow:inset -3px 0 0 var(--pro-c);}
-.q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark,.ho-row.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 var(--pro-c);}
-html[dir="rtl"] .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark,html[dir="rtl"] .ho-row.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 var(--pro-c);}
-body.view-staff .queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row) td:first-child{box-shadow:inset 3px 0 0 var(--pro-c),inset 7px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row) td:first-child{box-shadow:inset -3px 0 0 var(--pro-c),inset -7px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 var(--pro-c),inset 11px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 var(--pro-c),inset -11px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark td:first-child{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 var(--pro-c),inset 10px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark td:first-child{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 var(--pro-c),inset -10px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 10px 0 0 var(--pro-c),inset 14px 0 0 var(--rs-edge,transparent),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark.ptn-row-mark td:first-child{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -10px 0 0 var(--pro-c),inset -14px 0 0 var(--rs-edge,transparent),-1px 0 0 var(--border);}
-body.view-staff .queue-mobile-view .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row){box-shadow:inset 3px 0 0 var(--pro-c),inset 7px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row){box-shadow:inset -3px 0 0 var(--pro-c),inset -7px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 var(--pro-c),inset 11px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 var(--pro-c),inset -11px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark{box-shadow:inset 3px 0 0 #0c7a3d,inset 6px 0 0 var(--pro-c),inset 10px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark{box-shadow:inset -3px 0 0 #0c7a3d,inset -6px 0 0 var(--pro-c),inset -10px 0 0 var(--rs-edge,transparent);}
-body.view-staff .queue-mobile-view .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark.ptn-row-mark{box-shadow:inset 4px 0 0 #D782A0,inset 7px 0 0 #0c7a3d,inset 10px 0 0 var(--pro-c),inset 14px 0 0 var(--rs-edge,transparent);}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card.pro-row:not(.inf-row):not(.bdf-row):not(.food-row):not(.fwk-row).cm-row-mark.ptn-row-mark{box-shadow:inset -4px 0 0 #D782A0,inset -7px 0 0 #0c7a3d,inset -10px 0 0 var(--pro-c),inset -14px 0 0 var(--rs-edge,transparent);}
 body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).pro-row:not(.pro-nt):not(.inf-row):not(.food-row):not(.fwk-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:var(--pro-c);}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).pro-row:not(.pro-nt):not(.inf-row):not(.food-row):not(.fwk-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:var(--pro-cn);}
 /* Tapping a tag's mark or chip opens its name and description (_tagInfo, 2026-11-18), above any dialog it sits in. */
@@ -14303,7 +14216,7 @@ body.vol-mode #scan-modal .bkm-srow,body.vol-mode #scan-modal .bkm-srow6,body.vo
 #new-acct-modal .n6q-dup{margin:8px 0 0;padding:8px 10px;border:1px solid var(--orange,#e8890c);display:flex;flex-direction:column;gap:6px;}
 #new-acct-modal .n6q-dup-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:var(--sf-fs-sm);}
 #confirm-modal .seg-dlg .n6q-ct,#tab-community .n6q-ct{margin-top:4px;}
-#tab-community .ppl-scope{display:inline-flex;gap:6px;margin:0 0 12px;}
+#tab-community .ppl-scope{display:inline-flex;gap:2px;margin:0 0 12px;}
 #tab-community .ppl-scope .toggle-btn{border-radius:var(--sf-r-ctl,var(--sf-r-ctl));}
 @media (max-width:640px){
   #tab-community .ppl-find{max-width:none;}
@@ -14841,11 +14754,7 @@ body:not(.view-staff) .bdr-doc{color:var(--go);}
 #tab-safety .sfs-row{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--border);}
 #tab-safety .sfs-row.sfs-hot.sfs-new{box-shadow:inset 3px 0 0 var(--red);padding-inline-start:10px;}
 #tab-safety .sfs-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;}
-#tab-safety .sfs-chip{display:inline-flex;align-items:center;padding:2px 8px;border:1px solid var(--border);border-radius:999px;font-size:var(--sf-fs-xs);font-weight:500;color:var(--muted);}
-#tab-safety :is(.sfs-k-crash,.sfs-k-injury){border-color:currentColor;color:var(--red);font-weight:600;}
-#tab-safety :is(.sfs-k-fall,.sfs-k-near_miss,.sfs-k-unsafe){border-color:currentColor;color:var(--orange);}
-#tab-safety .sfs-c-new{border-color:currentColor;color:var(--orange);}
-#tab-safety .sfs-c-followed{border-color:currentColor;color:var(--green);}
+#tab-safety .sfs-chip{display:inline-flex;align-items:center;}
 #tab-safety .sfs-meta{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:var(--sf-fs-sm);color:var(--muted);}
 #tab-safety .sfs-meta b{color:var(--text);}
 #tab-safety .sfs-txt{display:grid;gap:2px;}
@@ -14907,17 +14816,14 @@ body:not(.view-staff) .bdr-doc{color:var(--go);}
 .tsm-add .tsm-a-pub{display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;}
 /* ── The Marketplace, the staff section (MK-S1, 2026-11-20): #tab-market and its one pop-up host, #mk-modal. Classes mk-*
    (MK-S2's are mks-*). Logical properties only; every size, weight and radius on the staff tokens. */
-#tab-market .mk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+#tab-market .mk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 #tab-market .mk-head-acts{display:flex;gap:8px;flex-wrap:wrap;}
 #tab-market .mk-open{display:inline-flex;align-items:center;text-decoration:none;}
 #tab-market .mk-views .filter-row,#tab-market .mk-pills{flex-wrap:wrap;gap:6px;}
 #tab-market .mk-count{margin:10px 0 4px;}
 #tab-market .mk-more{display:flex;justify-content:center;padding:12px 0 4px;}
 :is(#tab-market,#mk-modal) .mk-muted{color:var(--muted);font-size:var(--sf-fs-xs);font-weight:400;}
-:is(#tab-market,#mk-modal) .mk-pill{display:inline-block;padding:2px 9px;border:1px solid var(--border);border-radius:var(--sf-r-pill);font-size:var(--sf-fs-xs);font-weight:600;white-space:nowrap;color:var(--muted);background:var(--s1);}
-:is(#tab-market,#mk-modal) .mk-pill:is(.mk-p-live,.mk-p-r-actioned){border-color:var(--green);color:var(--green);}
-:is(#tab-market,#mk-modal) .mk-pill:is(.mk-p-held,.mk-p-reserved,.mk-p-r-open){border-color:var(--orange);color:var(--orange);}
-:is(#tab-market,#mk-modal) .mk-pill.mk-p-hidden{border-color:var(--red);color:var(--red);}
+:is(#tab-market,#mk-modal) .mk-pill{display:inline-block;white-space:nowrap;}
 :is(#tab-market,#mk-modal) .mk-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--border);border-radius:var(--sf-r-pill);font-size:var(--sf-fs-xs);font-weight:500;color:var(--muted);}
 :is(#tab-market,#mk-modal) .mk-chip.mk-c-warn{border-color:currentColor;color:var(--orange);}
 :is(#tab-market,#mk-modal) .mk-chip.mk-c-ok{border-color:currentColor;color:var(--green);}
@@ -15216,11 +15122,8 @@ body.view-staff.view-staff :is(#pay-rf,#sto-dlg) .confirm-box{width:min(var(--sf
 .sto-muted{color:var(--muted);font-size:var(--sf-fs-xs);font-weight:400;}
 .sto-err{color:var(--red);font-weight:600;font-size:var(--sf-fs-sm);}
 .sto-pill{display:inline-block;padding:2px 9px;border-radius:var(--sf-r-pill);font-size:var(--sf-fs-xs);font-weight:600;white-space:nowrap;border:1px solid var(--border);color:var(--text);background:var(--s1);}
-.sto-pill:is(.sto-p-paid,.sto-p-preparing,.pay-p-partly_refunded){border-color:var(--orange);color:var(--orange);}
-.sto-pill:is(.sto-p-ready,.sto-p-shipped,.sto-p-pub,.pay-p-paid){border-color:var(--green);color:var(--green);}
-.sto-pill:is(.sto-p-cancelled,.sto-p-refunded,.pay-p-refunded,.pay-p-cancelled,.pay-p-expired,.sto-p-draft){color:var(--muted);}
 /* Store: orders */
-#tab-store .sto-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+#tab-store .sto-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 #tab-store .sto-pills{flex-wrap:wrap;gap:6px;}
 #tab-store .sto-search,#tab-payments .sto-search{flex:1 1 240px;max-width:420px;}
 #tab-store .sto-list,#tab-store .sto-prods{display:flex;flex-direction:column;}
@@ -15292,11 +15195,6 @@ body.view-staff.view-staff :is(#pay-rf,#sto-dlg) .confirm-box{width:min(var(--sf
 #tab-store .sto-head-acts{display:flex;gap:8px;flex-wrap:wrap;}
 #tab-store .sto-views .filter-row{flex-wrap:wrap;gap:6px;}
 #tab-store .sto-pills-r{flex:0 0 auto;flex-direction:row;gap:6px;}
-.sto-pill.sto-p-low{border-color:var(--orange);color:var(--orange);}
-.sto-pill:is(.sto-p-rt-open,.sto-p-rq-open,.sto-p-rv-pending){border-color:var(--orange);color:var(--orange);}
-.sto-pill:is(.sto-p-rt-approved,.sto-p-rq-done,.sto-p-rv-shown,.sto-p-out){border-color:var(--green);color:var(--green);}
-.sto-pill:is(.sto-p-rt-refused,.sto-p-rq-dropped,.sto-p-rv-hidden){color:var(--muted);}
-.sto-pill.sto-p-exp{border-color:var(--red);color:var(--red);}
 #tab-store .sto-low{color:var(--orange);}
 #tab-store .sto-zero{color:var(--red);}
 #tab-store .sto-row-s{cursor:default;}
@@ -15365,9 +15263,6 @@ body.view-staff.view-staff :is(#pay-rf,#sto-dlg) .confirm-box{width:min(var(--sf
 #tab-store .sto-arr-seen{opacity:.7;}
 #tab-store .sto-cl-b{flex:2 1 240px;font-size:var(--sf-fs-sm);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 :root body.view-staff #staff-tab-nav .tab-btn .tab-badge.sto-arr-badge{background:var(--green);color:var(--bg);border-color:var(--green);} /* over both themes' rail badge */
-.sto-pill:is(.sto-p-cl-open,.sto-p-cl-in_progress,.sto-p-q-open,.sto-p-learn){border-color:var(--orange);color:var(--orange);}
-.sto-pill:is(.sto-p-cl-resolved,.sto-p-q-used){border-color:var(--green);color:var(--green);}
-.sto-pill:is(.sto-p-cl-refused,.sto-p-q-expired,.sto-p-q-void){color:var(--muted);}
 :is(#sto-modal,#sto-dlg) .sto-pics{display:flex;gap:8px;flex-wrap:wrap;}
 :is(#sto-modal,#sto-dlg) .sto-pics img,:is(#sto-modal,#sto-dlg) .sto-pic-w{width:88px;height:88px;object-fit:cover;border-radius:var(--sf-r-ctl);background:var(--s1);display:flex;align-items:center;justify-content:center;color:var(--muted);}
 #sto-modal .sto-pic{position:relative;display:inline-flex;}
@@ -15400,8 +15295,6 @@ body.view-staff.view-staff :is(#pay-rf,#sto-dlg) .confirm-box{width:min(var(--sf
 #tab-store .sps-mv{display:flex;flex-direction:column;gap:2px;}
 #tab-store .sps-mv>button{min-height:30px;padding:2px 8px;}
 .sto-pill.sps-p-prev{border-color:var(--green);border-style:dashed;color:var(--green);background:var(--acsoft);} /* staging only: the accent, dashed (the staff theme folds blue into ink) */
-.sto-pill.sps-p-sched,.sto-pill.sps-p-pre{border-color:var(--orange);color:var(--orange);}
-.sto-pill.sps-p-out{border-color:var(--red);color:var(--red);}
 .sto-pill.sps-p-badge{border-color:var(--muted);color:var(--text);}
 #tab-store .sto-pills-r{flex-wrap:wrap;}
 #sto-pe .sps-vis{display:flex;flex-direction:column;gap:8px;}
@@ -16004,18 +15897,18 @@ body.view-staff .sess-detail-stats :is(.sess-ds-lbl,.sess-ds-fleetval){white-spa
 
 /* 24 One sub-tab style: a section's own views read as tabs (text over an ink underline), never like the filter chips
    beside them (Sessions' layouts, Analytics' views, People's groups, History, Inventory, Volunteers, the account window). */
-body.view-staff :is(#tab-analytics .an-navgrp,#tab-volunteers .vx-tabs,.sess-view-toggle,.cmy-nav,.hist-tabs,.inv-tabs,.vl-st-tabs,.ah-tabs,.pm-co-row){
+body.view-staff :is(#tab-analytics .an-navgrp,#tab-volunteers .vx-tabs,.sess-view-toggle,.cmy-nav,.hist-tabs,.inv-tabs,.vl-st-tabs,.ah-tabs,.pm-co-row,.sec-tabs){
   gap:2px;box-shadow:none;background:transparent;border-radius:0;padding:0;}
-body.view-staff :is(#tab-analytics .an-nav-btn,#tab-volunteers .vx-tab,.sess-view-toggle .view-toggle-btn,.cmy-nav>.filter-pill,.hist-tabs>.filter-pill,.inv-tabs>.filter-pill,.vl-st-tabs>.filter-pill,.ah-tabs>.filter-pill,.pm-co-row>.pm-co){
+body.view-staff :is(#tab-analytics .an-nav-btn,#tab-volunteers .vx-tab,.sess-view-toggle .view-toggle-btn,.cmy-nav>.filter-pill,.hist-tabs>.filter-pill,.inv-tabs>.filter-pill,.vl-st-tabs>.filter-pill,.ah-tabs>.filter-pill,.pm-co-row>.pm-co,.sec-tabs>.filter-pill){
   background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;color:var(--muted);
   font-weight:500;padding:0 10px;min-height:var(--sf-ctl-size);transform:none;}
-body.view-staff :is(#tab-analytics .an-nav-btn,#tab-volunteers .vx-tab,.sess-view-toggle .view-toggle-btn,.cmy-nav>.filter-pill,.hist-tabs>.filter-pill,.inv-tabs>.filter-pill,.vl-st-tabs>.filter-pill,.ah-tabs>.filter-pill,.pm-co-row>.pm-co):hover{
+body.view-staff :is(#tab-analytics .an-nav-btn,#tab-volunteers .vx-tab,.sess-view-toggle .view-toggle-btn,.cmy-nav>.filter-pill,.hist-tabs>.filter-pill,.inv-tabs>.filter-pill,.vl-st-tabs>.filter-pill,.ah-tabs>.filter-pill,.pm-co-row>.pm-co,.sec-tabs>.filter-pill):hover{
   background:transparent;color:var(--text);border-bottom-color:var(--sf-line2);}
-body.view-staff :is(#tab-analytics .an-nav-btn.active,#tab-volunteers .vx-tab[aria-pressed="true"],.sess-view-toggle .view-toggle-btn.active,.cmy-nav>.filter-pill.active,.hist-tabs>.filter-pill.active,.inv-tabs>.filter-pill.active,.vl-st-tabs>.filter-pill.active,.ah-tabs>.filter-pill.active,.pm-co-row>.pm-co.active){
+body.view-staff :is(#tab-analytics .an-nav-btn.active,#tab-volunteers .vx-tab[aria-pressed="true"],.sess-view-toggle .view-toggle-btn.active,.cmy-nav>.filter-pill.active,.hist-tabs>.filter-pill.active,.inv-tabs>.filter-pill.active,.vl-st-tabs>.filter-pill.active,.ah-tabs>.filter-pill.active,.pm-co-row>.pm-co.active,.sec-tabs>.filter-pill.active){
   background:transparent;color:var(--text);border-bottom-color:var(--text);font-weight:600;box-shadow:none;}
 
 /* 24 One count badge: a spaced pill after its label (no "Models0" glued digits). */
-body.view-staff :is(.filter-pill,.an-nav-btn,.view-toggle-btn,.sort-pill,.pm-co)>.num,
+body.view-staff :is(.filter-pill,.an-nav-btn,.view-toggle-btn,.sort-pill,.pm-co,.am-pick,.toggle-btn)>.num,
 body.view-staff :is(.ah-n,.vx-tab-n),body.view-staff .filter-pill .tab-badge{
   display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 6px;margin-inline-start:6px;
   border-radius:var(--sf-r-pill);background:var(--sf-chip);color:var(--text);box-shadow:inset 0 0 0 1px var(--sf-line2);
@@ -16094,7 +15987,7 @@ body.view-staff #cust-modal .pk-list{list-style:none;margin:0;padding:0;display:
 body.view-staff #cust-modal .pk-li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--sf-fs-sm,.8125rem);}
 body.view-staff #cust-modal .pk-what{display:flex;flex-direction:column;min-width:0;}
 body.view-staff #cust-modal .pk-li.pk-out .pk-what{opacity:.6;}
-body.view-staff #cust-modal .pk-warn{display:inline-flex;align-items:center;gap:4px;color:var(--red);font-weight:600;}
+body.view-staff #cust-modal .pk-warn{display:inline-flex;align-items:center;gap:4px;}
 body.view-staff #cust-modal .pk-li .btn-sm,body.view-staff #cust-modal .pk-all{flex:none;min-height:44px;}
 body.view-staff #cust-modal .wal-what{font-weight:600;overflow-wrap:anywhere;}
 /* People round (2026-11-18): the account window's owner and family, rides with; the family picker; the last bike */
@@ -17064,3 +16957,40 @@ body.view-staff #tab-community .ar-hot{color:var(--red);}
 #cust-modal .ie-foot{display:flex;align-items:center;justify-content:flex-end;gap:6px;}
 #cust-modal .n6p-dr:has(.ie-box){grid-column:1/-1;}
 #cust-modal .ie-note{margin:4px 0 6px;}
+
+/* ── ui30 (2026-11-30, the user: "do them all"): the staff look's shared pieces ──
+   One section header (_secHead): the title at the top of its row whatever buttons a view puts beside it (Store's title
+   jumped 4px between views), the .page-sub under it. The roster's sub shares the live line and stays off a phone. */
+body.view-staff .sec-head{align-items:flex-start;gap:8px 16px;flex-wrap:wrap;}
+body.view-staff .sec-head>div:first-child{min-height:var(--sf-ctl-size);}
+body.view-staff :is(#tab-queue,#tab-waitlist) .q-sub{margin:0;font-weight:400;}
+@media (max-width:767px){body.view-staff :is(#tab-queue,#tab-waitlist) .q-sub{display:none;}}
+/* One tab style: a section's views are the underline tabs (rule 24 above, .sec-tabs); a control in the same row keeps
+   its space; on a phone the tabs are equal cells three to a row, the controls a row of their own. */
+body.view-staff .sec-tabs>:not(.filter-pill){margin-inline-start:8px;}
+@media (max-width:767px){
+  body.view-staff .sec-tabs:not(.q-views){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+  body.view-staff .sec-tabs:not(.q-views)>*{width:100%;min-width:0;min-height:44px;margin:0;white-space:normal;line-height:1.15;text-align:center;justify-content:center;}
+  body.view-staff .sec-tabs:not(.q-views)>:not(.filter-pill){grid-column:1/-1;}
+  /* People and Analytics: the tab cells closer together, and Analytics' two group names left out (the cells say it),
+     so the first figures come two rows sooner */
+  body.view-staff :is(#tab-community,#tab-customers) .cmy-nav{gap:4px;}
+  body.view-staff #tab-analytics .an-navgrp{gap:4px;}
+  body.view-staff #tab-analytics .an-navgrp-lbl{display:none;}
+  body.view-staff #tab-analytics .an-navgrp+.an-navgrp{margin-top:4px;}
+}
+/* A two- or three-way switch (Everyone / Members / Not members) is one segmented control, not tabs and not chips. */
+body.view-staff .seg-switch{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);background:var(--sf-chip);}
+body.view-staff #view-staff .seg-switch>.toggle-btn{border:0;background:transparent;box-shadow:none;color:var(--muted);font-weight:500;border-radius:var(--sf-r-xs);min-height:calc(var(--sf-ctl-size) - 6px);}
+body.view-staff #view-staff .seg-switch>.toggle-btn.active{background:var(--sf-card);color:var(--text);font-weight:600;box-shadow:var(--sf-sh-1);}
+/* One status pill (_pill): six tones, each a border and an ink. */
+.st-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--st-b,var(--sf-line2));border-radius:var(--sf-r-pill);background:transparent;color:var(--st-i,var(--text));font-size:var(--sf-fs-xs);font-weight:600;line-height:1.4;white-space:nowrap;vertical-align:middle;}
+.st-pill.st-neutral{--st-b:var(--sf-line2);--st-i:var(--text);}
+.st-pill.st-info{--st-b:var(--blue);--st-i:var(--blue);}
+.st-pill.st-success{--st-b:var(--green);--st-i:var(--green);}
+.st-pill.st-warning{--st-b:var(--orange);--st-i:var(--orange);}
+.st-pill.st-danger{--st-b:var(--red);--st-i:var(--red);}
+.st-pill.st-muted{--st-b:var(--border);--st-i:var(--muted);font-weight:500;}
+.st-pill.st-pill{border-color:var(--st-b);color:var(--st-i);}
+/* J and K on any staff list: the marked row, as the roster marks its own */
+body.view-staff #view-staff .tab-panel :is(tr.kb-cur>td,.kb-cur:not(tr)){box-shadow:inset 0 0 0 2px var(--sf-green-ink);}

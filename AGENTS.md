@@ -3459,6 +3459,17 @@ each application card. Until the table exists `S._scMissing` and the thread says
 1280x900 and 390x844 found the Bookings list starting below a laptop's screen (y 917 under nine stacked blocks), one
 section layout per section, and 25 control heights. The rules now (CSS: "STAFF TIDY" at the end of styles.css):
 
+- **ui30 shared pieces (2026-11-30)**: a section's header is `_secHead(title, sub, actsHtml, cls, id)` (title at the top
+  of its row, so a view with buttons does not move it; Collection and Hand-over draw theirs above the tabs and the week
+  strip); its views are underline tabs (`.sec-tabs` on the row of `.filter-pill`s; three equal cells on a phone); a
+  count in a tab, pill or filter chip is `_cnt(n)` (a spaced `.num` badge, "Held 2", nothing at 0, never "(2)"); a two- or
+  three-way switch is `.seg-switch`; a status is `_pill(tone, text, cls)` with tone neutral / info / success / warning /
+  danger / muted (`_stTone(oldClass)` maps the Store, Payments, Marketplace and Safety classes). Density on Settings is
+  Auto (compact under `(pointer:fine)`, comfortable on touch; nothing stored) / Compact / Comfortable (`cq_staff_density`).
+  J/K (and the arrows once a row is marked) and Enter work on every staff list (`_kbList`: `tbody>tr` and `[data-id]`
+  rows; Enter clicks a row with a handler or its `[data-kb-open]`, else focuses its first control), all off with
+  Settings' "Single-key shortcuts". Roster row marks are one rule driven by `--rm-p/--rm-m/--rm-k/--rm-kc` on the row and
+  `--rm-dir` for right to left; a new mark is one line (its width or colour), its colour a `--mark-*` token.
 - **Every section opens the same way**: `<h1 class="page-title">` and its `.page-sub`, the section's buttons at the
   row's end (`.section-header`, which keeps a gap and wraps), the section's tabs under the title, then the content.
   Workshop, Ambassadors, Vendors and Messages carry their title above their card; Inventory's Bikes / Equipment /

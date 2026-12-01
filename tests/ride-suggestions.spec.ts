@@ -219,11 +219,11 @@ test.describe('@staff:community Suggestions', () => {
   test('the pill counts the new ones; filters, newest first; the member\'s name and mobile in full, the name opens the account window', async ({ page }) => {
     await staff(page);
     const pill = tab(page).locator('.filter-pill', { hasText: /^Suggestions/ });
-    await expect(pill).toHaveText('Suggestions (2)');
+    await expect(pill).toHaveText('Suggestions 2');
     await pill.click();
-    await expect(tab(page).locator('.filter-pill', { hasText: /^New \(/ })).toHaveText('New (2)');
-    await expect(tab(page).locator('.filter-pill', { hasText: /^Planned/ })).toHaveText('Planned (1)');
-    await expect(tab(page).locator('.filter-pill', { hasText: /^Closed/ })).toHaveText('Closed (1)');
+    await expect(tab(page).locator('.filter-pill', { hasText: /^New( [0-9]+)?$/ })).toHaveText('New 2');
+    await expect(tab(page).locator('.filter-pill', { hasText: /^Planned/ })).toHaveText('Planned 1');
+    await expect(tab(page).locator('.filter-pill', { hasText: /^Closed/ })).toHaveText('Closed 1');
     const cards = tab(page).locator('[data-sg]');
     await expect(cards).toHaveCount(2);
     await expect(cards.nth(0)).toContainText('Omar Saleh');
@@ -249,7 +249,7 @@ test.describe('@staff:community Suggestions', () => {
     await lina.getByRole('button', { name: 'Planned' }).click();
     await expect.poll(() => log.filter((x) => x.fn === 'staff_ride_suggestion_set').length).toBe(1);
     expect(log.find((x) => x.fn === 'staff_ride_suggestion_set')!.body).toEqual({ p_sid: 13, p_status: 'planned', p_reply: null });
-    await expect(tab(page).locator('.filter-pill', { hasText: /^Suggestions/ })).toHaveText('Suggestions (1)');
+    await expect(tab(page).locator('.filter-pill', { hasText: /^Suggestions/ })).toHaveText('Suggestions 1');
     await expect(tab(page).locator('[data-sg]')).toHaveCount(1); // it left New
     await tab(page).locator('.filter-pill', { hasText: /^Planned/ }).click();
     const moved = tab(page).locator('[data-sg="13"]');

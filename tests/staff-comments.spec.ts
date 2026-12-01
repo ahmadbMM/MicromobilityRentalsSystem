@@ -158,11 +158,11 @@ test.describe('@staff:community applications with comments: the filter, the card
     await expect(pick).toBeVisible(); // a main filter, not under Advanced
     await pick.selectOption('yes');
     expect((await ids(page, '.ca-row', 'data-app-id')).sort()).toEqual(['ca1', 'ca3']);
-    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (2)');
+    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 2');
     await expect(page.locator('[aria-controls="fm-caap"]')).toContainText('(1)');
     await page.locator('#fm-caap').getByLabel('Staff comments', { exact: true }).selectOption('no');
     expect(await ids(page, '.ca-row', 'data-app-id')).toEqual(['ca2']);
-    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending (1)');
+    await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 1');
 
     await page.evaluate(`S.communityTab='learning';renderCommunity()`);
     await expect(page.locator('.la-row')).toHaveCount(2);

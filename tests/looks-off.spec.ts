@@ -52,7 +52,7 @@ test('each kind of wrong detail is listed with its reason; a clean account is no
   await expect(page.locator('.am-row[data-cust="ok"]')).toHaveCount(0);
   // A field staff already asked the rider to correct is in hand, not "looks off".
   await expect(page.locator('.am-row[data-cust="asked"]')).toHaveCount(0);
-  await expect(page.locator('.am-pick', { hasText: 'Looks off' })).toHaveText('Looks off (12)');
+  await expect(page.locator('.am-pick', { hasText: 'Looks off' })).toHaveText('Looks off 12');
 });
 
 test('an account that arrives later is checked the moment it lands', async ({ page }) => {

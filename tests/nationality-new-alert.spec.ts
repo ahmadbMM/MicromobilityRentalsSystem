@@ -55,7 +55,7 @@ test('the overview has a bar naming them; New nationalities lists them, newest f
   // in Membership since 2026-11-30 (it was a group of its own), its tab with the count of new ones
   await page.evaluate(`setCommTab('nationalities')`);
   await expect(page.locator('#tab-community [data-ppl-grp="membership"]')).toHaveClass(/active/);
-  await expect(page.locator('#tab-community .ppl-sub .filter-pill', { hasText: 'New nationalities' })).toHaveText('New nationalities (2)');
+  await expect(page.locator('#tab-community .ppl-sub .filter-pill', { hasText: 'New nationalities' })).toHaveText('New nationalities 2');
   await page.evaluate(`setCommTab('overview')`);
   // not on other views
   await page.evaluate(`setCommTab('accounts')`);

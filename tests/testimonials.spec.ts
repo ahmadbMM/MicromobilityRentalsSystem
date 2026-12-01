@@ -460,7 +460,7 @@ test.describe('@staff:testimonials the section', () => {
     const db: StaffDb = { items: items(), on: false, calls: [] };
     await staff(page, db);
     expect(new URL(page.url()).pathname).toBe('/people/testimonials'); // People's Community desk since 2026-11-30; /testimonials still opens it
-    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="testimonials"]')).toHaveText('Testimonials (2)');
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="testimonials"]')).toHaveText('Testimonials 2');
     await expect(sec(page).locator('h1')).toHaveText('Testimonials');
     // the published average and how many, the old comments' answers, the switch, the public page
     await expect(sec(page).locator('.tsm-avg')).toContainText('4.5');
@@ -469,7 +469,7 @@ test.describe('@staff:testimonials the section', () => {
     await expect(sec(page).locator('#tsm-on')).not.toBeChecked();
     await expect(sec(page).locator('.tsm-open')).toHaveAttribute('href', 'https://micromobility.sa/testimonials');
     // the pills, Waiting first
-    await expect(sec(page).locator('.form-section .filter-pill')).toHaveText(['Waiting (2)', 'Published (2)', 'Not published (2)', 'All (6)']);
+    await expect(sec(page).locator('.form-section .filter-pill')).toHaveText(['Waiting 2', 'Published 2', 'Not published 2', 'All 6']);
     await expect(sec(page).locator('.tsm-row')).toHaveCount(2);
     const r1 = trow(page, 1);
     await expect(r1.locator('.tsm-meta')).toContainText('Account: Rider1 Saleh · 0500000001');
@@ -514,7 +514,7 @@ test.describe('@staff:testimonials the section', () => {
     await expect.poll(() => set().length).toBe(1);
     expect(set()[0]).toEqual({ p_ids: [1], p_action: 'publish', p_note: null });
     await expect(trow(page, 1)).toHaveCount(0); // it left Waiting
-    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="testimonials"]')).toHaveText('Testimonials (1)');
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="testimonials"]')).toHaveText('Testimonials 1');
     // Reject: the first tap asks, with a note for the team
     await trow(page, 2).locator('button', { hasText: /^Reject$/ }).click();
     await expect(trow(page, 2).locator('button', { hasText: 'Reject now' })).toBeVisible();

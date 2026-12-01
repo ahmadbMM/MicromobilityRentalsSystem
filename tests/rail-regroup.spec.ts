@@ -73,10 +73,10 @@ test.describe('@staff:shell the rail regrouped (2026-11-30)', () => {
     const badge = people(page).locator('.tab-badge');
     await expect(badge).toHaveText('7');
     await expect(badge).toHaveAttribute('title', 'Ask: 5 waiting for approval · Testimonials: 2 waiting for review');
-    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="ask"]')).toHaveText('Ask (5)');
-    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="testimonials"]')).toHaveText('Testimonials (2)');
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="ask"]')).toHaveText('Ask 5');
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="testimonials"]')).toHaveText('Testimonials 2');
     await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat');
-    await expect(page.locator('#ppl-grp [data-ppl-grp="desk"]')).toHaveText('Community desk (7)');
+    await expect(page.locator('#ppl-grp [data-ppl-grp="desk"]')).toHaveText('Community desk 7');
     await page.evaluate(`S._chsN=150;_chsRailSync()`);
     await expect(badge).toHaveText('99+');
     expect(await page.evaluate(`[_railBadge(0,'x'),_railBadge(99,'x').includes('>99<'),_railBadge(100,'x').includes('>99+<')]`)).toEqual(['', true, true]);

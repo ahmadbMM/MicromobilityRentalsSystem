@@ -210,7 +210,7 @@ test.describe('@staff:community mentorship', () => {
   test('Mentors lists who registered; a profile is added for a student account', async ({ page }) => {
     const w = writes(page, 'mentor_profiles');
     await staff(page);
-    await page.locator('#tab-community .filter-pill', { hasText: /^Mentors \(/ }).click();
+    await page.locator('#tab-community .filter-pill', { hasText: /^Mentors( [0-9]+)?$/ }).click();
     await expect(page.locator('.mts-card')).toContainText('Sara Ali');
     await expect(page.locator('.mts-card')).toContainText('Banking');
     await page.getByRole('button', { name: '+ Add a mentee' }).click();
@@ -263,7 +263,7 @@ test.describe('@staff:community mentorship', () => {
   test('staff remove a mentor: their offers are declined; one who left is added again with their agreement', async ({ page }) => {
     const w = writes(page, 'mentor_mentors'), wo = writes(page, 'mentor_offers');
     await staff(page);
-    await page.locator('#tab-community .filter-pill', { hasText: /^Mentors \(/ }).click();
+    await page.locator('#tab-community .filter-pill', { hasText: /^Mentors( [0-9]+)?$/ }).click();
     await page.locator('.mts-card', { hasText: 'Sara Ali' }).getByRole('button', { name: 'Remove from the programme' }).click();
     const reread = page.waitForResponse((r) => r.url().includes('/rest/v1/mentor_mentors') && r.request().method() === 'GET');
     await page.locator('#confirm-modal').getByRole('button', { name: 'Remove from the programme' }).click();

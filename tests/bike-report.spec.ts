@@ -261,7 +261,7 @@ test.describe('@staff:workshop Bike reports in the Workshop list', () => {
   test('a report is a row in the Workshop list: bike, rider, booking, fault, note, time, open or resolved', async ({ page }) => {
     await workshop(page, { bike_reports: [report(), report({ id: 3, created_at: '2099-05-04T18:00:00Z', bike_id: 'k2', booking_id: null, customer_id: null, fault: 'lights', note: null, status: 'resolved', resolved_at: '2099-05-04T19:00:00Z', resolved_by: 'Omar', updated_at: '2099-05-04T19:00:00Z' })] });
     // one more pill in the list that is already there, counting the open ones; the rail's badge counts them with the new requests
-    await expect(pill(page)).toHaveText('Bike reports (1)');
+    await expect(pill(page)).toHaveText('Bike reports 1');
     const item = page.locator('#staff-tab-nav .tab-btn[data-stab="workshop"] .tab-badge');
     await expect(item).toHaveText('2');
     await expect(item).toHaveAttribute('title', '1 new workshop requests · 1 open bike reports');
@@ -309,13 +309,13 @@ test.describe('@staff:workshop Bike reports in the Workshop list', () => {
     expect(writes[0].url).toContain('id=eq.5');
     expect(writes[0].body).toEqual({ status: 'resolved', resolved_by: 'Spec Staff' });
     await expect(row(page, 5).locator('.ca-status')).toHaveText('Resolved');
-    await expect(pill(page)).toHaveText('Bike reports (0)');
+    await expect(pill(page)).toHaveText('Bike reports');
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="workshop"] .tab-badge')).toHaveText('1'); // the new request alone
     await row(page, 5).locator('.br-set').click();
     await expect.poll(() => writes.length).toBe(2);
     expect(writes[1].body).toEqual({ status: 'open', resolved_by: null });
     await expect(row(page, 5).locator('.ca-status')).toHaveText('Open');
-    await expect(pill(page)).toHaveText('Bike reports (1)');
+    await expect(pill(page)).toHaveText('Bike reports 1');
   });
 
   test('staff who may only look at the Workshop get no button', async ({ page }) => {
@@ -344,7 +344,7 @@ test.describe('@staff:workshop Bike reports in the Workshop list', () => {
 
   test('an empty list says so', async ({ page }) => {
     await workshop(page, { bike_reports: [] });
-    await expect(pill(page)).toHaveText('Bike reports (0)');
+    await expect(pill(page)).toHaveText('Bike reports');
     await pill(page).click();
     await expect(page.locator('#ws-list')).toContainText('No bike reports.');
   });

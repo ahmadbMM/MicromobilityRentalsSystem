@@ -42,8 +42,8 @@ test('it sits under People with applications and rewards waiting; Front desk doe
   const item = page.locator('#staff-tab-nav .tab-btn[data-stab="ambassadors"]');
   await expect(item).toHaveClass(/active/);
   await expect(item.locator('.tab-badge')).toHaveText('2');
-  await expect(panel(page).locator('[data-amb-filter="pending"]')).toHaveText('To review (1)');
-  await expect(panel(page).locator('[data-amb-filter="rewards"]')).toHaveText('Rewards asked (1)');
+  await expect(panel(page).locator('[data-amb-filter="pending"]')).toHaveText('To review 1');
+  await expect(panel(page).locator('[data-amb-filter="rewards"]')).toHaveText('Rewards asked 1');
   await page.evaluate(`S.staffRole='frontdesk';renderStaffTabs();setStaffTab('ambassadors')`);
   await expect(item).toHaveCSS('display', 'none');
   expect(await page.evaluate('S.staffTab')).toBe('queue');

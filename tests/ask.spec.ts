@@ -178,7 +178,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await expect(rail(page)).toHaveAttribute('aria-current', 'page');
     await expect(rail(page).locator('.snav-lbl')).toContainText('People');
     await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /Ask: 5 waiting for approval/); // staff_ask_pending
-    await expect(sec(page).locator('#ppl-desk-nav [data-ppl-desk="ask"]')).toHaveText('Ask (5)');
+    await expect(sec(page).locator('#ppl-desk-nav [data-ppl-desk="ask"]')).toHaveText('Ask 5');
     await expect(rail(page).locator('.snav-ico svg')).toHaveCount(1);
     await expect(sec(page).locator('h1')).toHaveText('Ask');
     await expect(sec(page).locator('.ask-pg')).toHaveCount(4);
@@ -222,7 +222,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     // the waiting mark opens the page on its answers
     await farm.locator('.ask-pend').click();
     await expect(sec(page).locator('.filter-pill[data-ask-tab="answers"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(sec(page).locator('.filter-pill[data-ask-at="pending"]')).toHaveText('Waiting (5)');
+    await expect(sec(page).locator('.filter-pill[data-ask-at="pending"]')).toHaveText('Waiting 5');
   });
 
   test('New question: a word cloud is ready, so a title and Start write the page and its question and put it live; Save alone keeps a draft', async ({ page }) => {
@@ -421,10 +421,10 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     });
     await openPage(page, 1, 'answers');
     const pill = (k: string) => sec(page).locator(`.filter-pill[data-ask-at="${k}"]`);
-    await expect(pill('pending')).toHaveText('Waiting (5)');
-    await expect(pill('approved')).toHaveText('Approved (8)');
-    await expect(pill('rejected')).toHaveText('Not approved (1)');
-    await expect(pill('all')).toHaveText('All (14)'); // the answer of a kind these screens do not draw is left out
+    await expect(pill('pending')).toHaveText('Waiting 5');
+    await expect(pill('approved')).toHaveText('Approved 8');
+    await expect(pill('rejected')).toHaveText('Not approved 1');
+    await expect(pill('all')).toHaveText('All 14'); // the answer of a kind these screens do not draw is left out
     await expect(sec(page).locator('.filter-pill[data-ask-tab="answers"] .tab-badge')).toHaveText('5');
     // the longest wait first; each row: the words, who wrote them (the name and the number in full), when, and the question
     await expect(sec(page).locator('.ask-a')).toHaveCount(5);
@@ -453,9 +453,9 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await expect(answer(page, 118).locator('.ask-hide-w')).toBeFocused();
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1].body).toEqual({ p_ids: [117], p_status: 'rejected' });
-    await expect(pill('pending')).toHaveText('Waiting (3)');
-    await expect(pill('approved')).toHaveText('Approved (9)');
-    await expect(pill('rejected')).toHaveText('Not approved (2)');
+    await expect(pill('pending')).toHaveText('Waiting 3');
+    await expect(pill('approved')).toHaveText('Approved 9');
+    await expect(pill('rejected')).toHaveText('Not approved 2');
     await expect(page.locator('.toast:not(.quiet), #err-bar-el')).toHaveCount(0);
     // several at once: Select, tick two, Approve 2 selected
     await sec(page).locator('.lt-sel-btn').click();
@@ -474,7 +474,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await expect.poll(() => sent.length).toBe(4);
     expect(sent[3].body).toEqual({ p_ids: [119], p_status: 'rejected' });
     await sec(page).locator('.lt-row').getByRole('button', { name: 'Done' }).click();
-    await expect(pill('pending')).toHaveText('Waiting (0)');
+    await expect(pill('pending')).toHaveText('Waiting');
     await expect(sec(page).locator('#ask-as .empty-state')).toHaveText('Nothing here.');
     // back to Waiting from Not approved
     await pill('rejected').click();
@@ -509,7 +509,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     db.unshift(ans(121, 11, 'Huda Qasim', '+966550001111', { t: 'a tractor ride' }, { status: 'pending', created_at: new Date().toISOString() }));
     await expect(answer(page, 121)).toBeVisible({ timeout: 15_000 });
     await expect(answer(page, 121).locator('.ask-a-txt')).toHaveText('a tractor ride');
-    await expect(pill('pending')).toHaveText('Waiting (1)');
+    await expect(pill('pending')).toHaveText('Waiting 1');
   });
 
   test('an answer\'s text is corrected, a question from the audience is marked answered, an answer is deleted: each a checked write', async ({ page }) => {
@@ -940,7 +940,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
       'rpc:staff_ask_stats': stats({ by_lang: { ar: 4 }, top_people: [{ customer_id: 'c1', name: 'لينا حداد', answers: 3, approved: 2 }] }) },
     { cq_lang: 'ar', cq_lang_pick: '1' });
     await page.locator('html[dir="rtl"]').waitFor();
-    await expect(sec(page).locator('#ppl-desk-nav [data-ppl-desk="ask"]')).toHaveText('اسأل (1)');
+    await expect(sec(page).locator('#ppl-desk-nav [data-ppl-desk="ask"]')).toHaveText('اسأل 1');
     await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /اسأل: 1 بانتظار الموافقة/);
     await expect(sec(page).locator('h1')).toHaveText('اسأل');
     await expect(sec(page).locator('.ask-pg')).toHaveCount(2);
@@ -1556,7 +1556,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     // Answers and Stats keep the round
     await sec(page).locator('.filter-pill[data-ask-tab="answers"]').click();
     await expect(page.locator('#ask-round')).toHaveValue('2');
-    await expect(sec(page).locator('.filter-pill[data-ask-at="pending"]')).toHaveText('Waiting (0)');
+    await expect(sec(page).locator('.filter-pill[data-ask-at="pending"]')).toHaveText('Waiting');
     await sec(page).locator('.filter-pill[data-ask-at="all"]').click();
     await expect(sec(page).locator('.ask-a')).toHaveCount(2);
     await sec(page).locator('.filter-pill[data-ask-tab="stats"]').click();
@@ -1600,13 +1600,13 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await openPage(page, 1, 'answers');
     const pill = (k: string) => sec(page).locator(`.filter-pill[data-ask-at="${k}"]`);
     // the newest 300, and beside them every answer that waits: approval never works from a cut list
-    await expect(pill('pending')).toHaveText('Waiting (12)');
+    await expect(pill('pending')).toHaveText('Waiting 12');
     expect(asked[0]).toEqual({ p_page: 1, p_status: null, p_round: null, p_before: null, p_limit: 300 });
     expect(asked[1]).toEqual({ p_page: 1, p_status: 'pending', p_round: null, p_before: null, p_limit: 3000 });
     await expect(sec(page).locator('.ask-a')).toHaveCount(12); // though none of them is among the newest 300
-    await expect(pill('all')).toHaveText('All (320)'); // the page's own count
-    await expect(pill('approved')).toHaveText('Approved (300+)'); // of the rows read so far: at least
-    await expect(pill('rejected')).toHaveText('Not approved (0+)');
+    await expect(pill('all')).toHaveText('All 320'); // the page's own count
+    await expect(pill('approved')).toHaveText('Approved 300+'); // of the rows read so far: at least
+    await expect(pill('rejected')).toHaveText('Not approved 0+');
     await expect(sec(page).locator('.filter-pill[data-ask-tab="answers"] .tab-badge')).toHaveText('12');
     await expect(sec(page).locator('.ask-more')).toHaveCount(0); // everything waiting is on screen
     // one of them approved: it leaves Waiting, and the list is read again
@@ -1614,7 +1614,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await expect(answer(page, 1001)).toHaveCount(0);
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0].body).toEqual({ p_ids: [1001], p_status: 'approved' });
-    await expect(pill('pending')).toHaveText('Waiting (11)');
+    await expect(pill('pending')).toHaveText('Waiting 11');
     // Show more: the rows read first, then older ones from the database, from the last id received
     await pill('all').click();
     await expect(sec(page).locator('.ask-a')).toHaveCount(60);
@@ -1629,8 +1629,8 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await expect(sec(page).locator('.ask-a')).toHaveCount(320);
     expect(asked.find((a) => a.p_before != null)).toEqual({ p_page: 1, p_status: null, p_round: null, p_before: 1021, p_limit: 300 });
     await expect(sec(page).locator('.ask-more')).toHaveCount(0);
-    await expect(pill('approved')).toHaveText('Approved (309)'); // every answer read: the counts are exact
-    await expect(pill('all')).toHaveText('All (320)');
+    await expect(pill('approved')).toHaveText('Approved 309'); // every answer read: the counts are exact
+    await expect(pill('all')).toHaveText('All 320');
     // Who answered what pages the same way, and the CSV of a longer page is read anew, 3000 at a time: nothing is cut
     db = make(3200); count();
     await page.evaluate(`_askBackGo();_askOpen(1,'results')`);

@@ -573,14 +573,14 @@ test.describe('@staff:chat the Chat section', () => {
     await staff(page);
     expect(new URL(page.url()).pathname).toBe('/people/chat'); // People's Community desk since 2026-11-30; /chat still opens it
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="community"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat (2)'); // 24 and 23: reported, nobody looked (21 was kept)
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat 2'); // 24 and 23: reported, nobody looked (21 was kept)
     await expect(sec(page).locator('h1')).toHaveText('Community chat');
     await expect(sec(page).locator('#chs-log')).toHaveAttribute('role', 'log');
-    await expect(fpill(page, /^All/)).toHaveText('All (5)');
-    await expect(fpill(page, /^Reported/)).toHaveText('Reported (2)');
-    await expect(fpill(page, /^Deleted/)).toHaveText('Deleted (1)');
-    await expect(fpill(page, /^Edited/)).toHaveText('Edited (1)');
-    await expect(fpill(page, /^Muted/)).toHaveText('Muted (1)');
+    await expect(fpill(page, /^All/)).toHaveText('All 5');
+    await expect(fpill(page, /^Reported/)).toHaveText('Reported 2');
+    await expect(fpill(page, /^Deleted/)).toHaveText('Deleted 1');
+    await expect(fpill(page, /^Edited/)).toHaveText('Edited 1');
+    await expect(fpill(page, /^Muted/)).toHaveText('Muted 1');
     expect(await msgs2(page).evaluateAll((m) => m.map((x) => (x as HTMLElement).dataset.ch))).toEqual(['21', '22', '23', '24', '25']); // as members see it: newest at the foot
     await expect(sec(page).locator('.chs-day')).toHaveCount(2);
     await expect(msg(page, 25)).toContainText('MicroMobility team');
@@ -645,7 +645,7 @@ test.describe('@staff:chat the Chat section', () => {
     expect(calls(log, 'staff_chat_edit')[0]!.body).toEqual({ p_mid: 24, p_body: 'Selling a bike: [link removed by the team]', p_was: 'Buy my old bike, cheap' });
     await expect(m.locator('.chs-body')).toHaveText('Selling a bike: [link removed by the team]');
     await expect(m.locator('.chs-edtag')).toHaveText('Edited by Huda');
-    await expect(fpill(page, /^Edited/)).toHaveText('Edited (2)');
+    await expect(fpill(page, /^Edited/)).toHaveText('Edited 2');
     const said = await page.evaluate(`(S.fullLog||[]).map(x=>x.label).join(' | ')`) as string;
     expect(said).toContain('Chat: Omar Saleh · Edit · Buy my old bike, cheap → Selling a bike: [link removed by the team]');
     // the earlier wording of 22
@@ -693,8 +693,8 @@ test.describe('@staff:chat the Chat section', () => {
     await expect.poll(() => calls(log, 'staff_chat_set').length).toBe(1);
     expect(calls(log, 'staff_chat_set')[0]!.body).toEqual({ p_mid: 24, p_removed: false });
     await expect(msg(page, 24).getByRole('button', { name: 'Keep' })).toHaveCount(0);
-    await expect(fpill(page, /^Reported/)).toHaveText('Reported (1)');
-    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat (1)');
+    await expect(fpill(page, /^Reported/)).toHaveText('Reported 1');
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat 1');
     await msg(page, 23).getByRole('button', { name: 'Put back' }).click();
     await expect.poll(() => calls(log, 'staff_chat_set').length).toBe(2);
     expect(calls(log, 'staff_chat_set')[1]!.body).toEqual({ p_mid: 23, p_removed: false });
@@ -735,11 +735,11 @@ test.describe('@staff:chat the Chat section', () => {
     expect(calls(log, 'staff_chat_mute')[0]!.body).toEqual({ p_customer: 'c2', p_days: 7 });
     await expect(c24).toContainText('Muted until');
     await expect(c21).toContainText('Muted until'); // both of this member's messages say so
-    await expect(fpill(page, /^Muted/)).toHaveText('Muted (2)');
+    await expect(fpill(page, /^Muted/)).toHaveText('Muted 2');
     await pick(page, 21, 'Lift mute');
     await expect.poll(() => calls(log, 'staff_chat_mute').length).toBe(2);
     expect(calls(log, 'staff_chat_mute')[1]!.body).toEqual({ p_customer: 'c2', p_days: null });
-    await expect(fpill(page, /^Muted/)).toHaveText('Muted (1)');
+    await expect(fpill(page, /^Muted/)).toHaveText('Muted 1');
     // the team's box
     const box = sec(page).getByLabel('Message as the MicroMobility team');
     await sec(page).locator('#chs-go').click(); // nothing typed: nothing sent
@@ -786,7 +786,7 @@ test.describe('@staff:chat the Chat section', () => {
     rt.broadcast('realtime:hub-chat', 'staff', {});
     await expect(msg(page, 21)).toContainText('Reports: 2');
     await expect(msg(page, 21).locator('#chs-ed')).toHaveValue('Editing here');
-    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat (3)');
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat 3');
   });
 
   test('Earlier messages reads the page before the first one held; staff keep every message', async ({ page }) => {
