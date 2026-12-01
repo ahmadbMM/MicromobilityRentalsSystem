@@ -35,7 +35,7 @@ test.describe('roles', () => {
     expect(r.cashier).toEqual({ role: 'cashier', admin: false, tabs: ['cashier', 'inventory'] });
     expect(r.owner.admin).toBe(false);
     // Messages, Vendors, the website and Team too since 2026-10-09 (read-only: an owner's edit list is empty); Volunteers since 2026-11-05; Badge requests since 2026-11-08; Ask since 2026-11-13; Testimonials since 2026-11-18
-    expect(r.owner.tabs).toEqual(['queue', 'waitlist', 'lockers', 'safety', 'dashboard', 'cashier', 'inventory', 'workshop', 'community', 'badgereq', 'ask', 'testimonials', 'results', 'chat', 'volunteers', 'vendors', 'website', 'messages', 'analytics', 'history', 'team']);
+    expect(r.owner.tabs).toEqual(['queue', 'waitlist', 'lockers', 'safety', 'dashboard', 'cashier', 'inventory', 'workshop', 'community', 'badgereq', 'ask', 'testimonials', 'chat', 'results', 'volunteers', 'vendors', 'website', 'messages', 'analytics', 'history', 'team']);
     expect(r.bogus.role).toBe('admin'); // setStaffRole keeps the larger default for a name it does not know; the row's role is normalised on read
     expect(await page.evaluate(`_roleNorm('bogus','frontdesk')`)).toBe('frontdesk');
     expect(await page.evaluate(`_roleNorm('owner','frontdesk')`)).toBe('owner');
