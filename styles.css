@@ -8608,6 +8608,9 @@ body.view-staff .ho-out-row{display:grid;grid-template-columns:auto 1fr auto aut
 #co-host .co-acts{grid-area:acts;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;}
 #co-host .co-hand{min-height:44px;min-width:96px;}
 #co-host .co-row-done{grid-template-areas:"num who acts" "num meta acts";opacity:.85;}
+/* a refused Handed or area move is said on its row, across the whole card (2026-11-30) */
+body.view-staff #co-host .co-row .co-err{grid-column:1/-1;max-width:none;margin:6px 0 0;text-align:start;white-space:normal;}
+#co-host .co-acts .rq-more{min-height:44px;}
 @media(max-width:767px){
   #co-host .co-row{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"num who" "num spec" "num meta" "acts acts";}
   #co-host .co-row-done{grid-template-areas:"num who" "num meta" "acts acts";}

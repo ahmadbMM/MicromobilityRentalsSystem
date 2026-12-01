@@ -93,7 +93,10 @@ test.describe('@staff:bookings collection areas', () => {
     expect(calls[1]).toMatchObject({ p_id: 'r1aaaa11', p_handed: false });
     await expect(coRow(page, 'Road Rider')).toBeVisible();
     // the Kids rider goes to the Hybrid/Mountain area: off this Road list
-    await coRow(page, 'Kid Rider').getByRole('button', { name: 'To Hybrid/Mountain area' }).click();
+    // one action a row (Handed); the area moves are in its ⋯ (2026-11-30)
+    await expect(coRow(page, 'Kid Rider').locator('.co-acts button:not(.rq-more)')).toHaveCount(1);
+    await coRow(page, 'Kid Rider').locator('.rq-more').click();
+    await page.getByRole('menuitem', { name: 'To Hybrid/Mountain area' }).click();
     await expect.poll(() => calls.length).toBe(3);
     expect(calls[2]).toMatchObject({ p_id: 'k3cccc33', p_area: 'hm' });
     await expect(coRow(page, 'Kid Rider')).toHaveCount(0);
@@ -105,7 +108,9 @@ test.describe('@staff:bookings collection areas', () => {
     await page.unroute('**/rest/v1/rpc/staff_collect_set'); // the fixture's answer, not the echo
     await goCollect(page);
     await coRow(page, 'Road Rider').getByRole('button', { name: 'Handed' }).click();
-    await expect(page.locator('#toast-container .toast.error')).toBeVisible();
+    // said on the rider's row, not on a toast (2026-11-30)
+    await expect(coRow(page, 'Road Rider').locator('.co-err')).toContainText('Waiting for the database update');
+    await expect(page.locator('#toast-container .toast.error')).toHaveCount(0);
     await expect(coRow(page, 'Road Rider')).toBeVisible();
     expect(await page.evaluate(`_qGet('r1aaaa11').handedAt`)).toBeNull();
   });
