@@ -5757,4 +5757,5 @@ product (mm-platform); this repository holds the database, the staff forms and t
   event's own card) and a circuit night's card says its place once. The "Featured" heading inside a list of dates stays
   Experiences' own (`_featIn`): the circuit's list keeps its date order. Website: `featuredOf` must accept the same kinds.
   Tests: `tests/featured.spec.ts`.
-- Local build after it: customer 389.4 -> 389.6 KB, staff 1327.0 -> 1327.2, core 366.6 unchanged; no budget moved.
+- Local build after it (on main cc5d8e6f): customer 394.4 -> 394.6 KB, staff 1334.0 -> 1334.3, core 368.4 unchanged; no
+  budget moved.
