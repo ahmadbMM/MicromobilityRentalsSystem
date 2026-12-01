@@ -384,6 +384,7 @@ window.mmLoading=(function(){
     <button class="tab-btn"        data-stab="badgereq"  data-on-click='["setStaffTab","badgereq"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Badge requests</span></button>
     <button class="tab-btn"        data-stab="ask"       data-on-click='["setStaffTab","ask"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Ask</span></button>
     <button class="tab-btn"        data-stab="testimonials" data-on-click='["setStaffTab","testimonials"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Testimonials</span></button>
+    <button class="tab-btn"        data-stab="results"   data-on-click='["setStaffTab","results"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Results</span></button>
     <button class="tab-btn"        data-stab="chat"      data-on-click='["setStaffTab","chat"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Chat</span></button>
     <button class="tab-btn"        data-stab="market"    data-on-click='["setStaffTab","market"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Marketplace</span></button>
     <span class="snav-group" data-group="snavPartners" role="heading" aria-level="2">Partners &amp; web</span>
@@ -417,6 +418,7 @@ window.mmLoading=(function(){
     <div id="tab-badgereq"  class="tab-panel"></div>
     <div id="tab-ask"       class="tab-panel"></div>
     <div id="tab-testimonials" class="tab-panel"></div>
+    <div id="tab-results" class="tab-panel"></div>
     <div id="tab-chat"      class="tab-panel"></div>
     <div id="tab-market"    class="tab-panel"></div>
     <div id="tab-analytics"  class="tab-panel"></div>
@@ -1430,7 +1432,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   mkErrGone:"This no longer exists.",mkErrInput:"The database did not accept that.",mkErrRight:"This account cannot change the Marketplace.",mkDoneHide:"Marketplace: listing {0} hidden",mkDoneRestore:"Marketplace: listing {0} restored",mkDoneRelease:"Marketplace: listing {0} released",mkDoneCheck:"Marketplace: listing {0} marked checked by our team",mkDoneUncheck:"Marketplace: checked mark removed from listing {0}",mkDoneDismiss:"Marketplace: report on {0} dismissed",mkDoneAction:"Marketplace: report on {0} actioned",
   mkDoneReopen:"Marketplace: report on {0} reopened",mkDoneStrike:"Marketplace: strike added to {0}",mkDoneUnstrike:"Marketplace: strike removed from {0}",mkDoneSuspend:"Marketplace: {0} suspended",mkDoneUnsuspend:"Marketplace: suspension lifted for {0}",mkDoneMet:"Marketplace: {0} marked met by our team",mkDoneUnmet:"Marketplace: met mark removed from {0}",mkDoneNote:"Marketplace: staff note saved for {0}",mkLogThread:"Marketplace: read the reported conversation on listing {0}",mkEvRelease:"Released",
   mkEvRestore:"Restored",mkEvUncheck:"Checked mark removed",mkEvEdit:"Edited",mkEvUnreserve:"No longer reserved",mkEvUnsold:"Sale undone",mkEvRenew:"Renewed",mkEvReportSet:"Report decided",mkBySystem:"System",mkByCustomer:"Customer",mkMsgsMore:"Older messages are not shown.",mkEvThreadRead:"Conversation read",mkEvUnblock:"Block lifted",mkCityOther:"Another city",
-  sfyTitle:"Safety feedback",sfyBtn:"Safety feedback",sfyCardSt:"Safety feedback: {0}",sfyStNew:"Received",sfyStFol:"Followed up",sfyStClo:"Closed",sfsTitle:"Safety feedback",sfsNewN:"{0} new",sfsNoDb:"Safety feedback is not set up on the database yet.",sfsSearch:"Search name, phone, session or words",sfsFNew:"New",sfsFFol:"Followed up",sfsFClo:"Closed",sfsKind:"What happened",sfsKNone:"Nothing happened",sfsKNear:"Near miss",sfsKUnsafe:"Felt unsafe",sfsKFall:"Fall",sfsKCrash:"Crash",sfsKInjury:"Injury",sfsCause:"Cause",sfsCBike:"Bike condition",sfsCSize:"Bike size",sfsCRoute:"Route or road surface",sfsCPeople:"Other people or vehicles",sfsCSpeed:"Speed",sfsCWeather:"Weather",sfsCOther:"Something else",sfsSev:"How serious",sfsSMinor:"Minor",sfsSFa:"First aid",sfsSClinic:"Clinic or doctor",sfsSHosp:"Hospital",sfsParts:"Hurt",sfsPHead:"Head",sfsPFace:"Face",sfsPNeck:"Neck",sfsPShoulder:"Shoulder",sfsPArm:"Arm or elbow",sfsPHand:"Hand or wrist",sfsPChest:"Chest or ribs",sfsPBack:"Back",sfsPHip:"Hip",sfsPLeg:"Leg",sfsPKnee:"Knee",sfsPFoot:"Foot or ankle",sfsPOther:"Somewhere else",sfsBrief:"Briefing clear",sfsHelmet:"Helmet fit",sfsBikeFit:"Bike right and in good shape",sfsReady:"Felt ready",sfsAYes:"Yes",sfsAPartly:"Partly",sfsANo:"No",sfsANoBrief:"No briefing",sfsANoHelmet:"Wore none",sfsRSpeed:"Response speed",sfsRCare:"Care",sfsRFa:"First aid",sfsRNa:"not needed or not rated",sfsNoRate:"Not rated",sfsStarsOf:"{0} of 5 stars",sfsPrevent:"Would have prevented it",sfsComment:"About our response",sfsIdeas:"Ideas to make rides safer",sfsRider:"Rider",sfsAccount:"Account",sfsSession:"Session",sfsHandled:"Last change by {0}, {1}",sfsNote:"Note for the team",sfsReply:"Reply to the rider",sfsReplied:"Our reply",sfsReplyHint:"The rider sees this on their booking.",sfsNoteReply:"Note and reply",sfsSave:"Save",sfsMarkFol:"Mark followed up",sfsClose:"Close",sfsBackNew:"Back to new",sfsDoneFol:"Safety feedback followed up: {0}",sfsDoneClo:"Safety feedback closed: {0}",sfsDoneNew:"Safety feedback back to new: {0}",sfsDoneNote:"Safety feedback note saved: {0}",sfsDoneReply:"Safety feedback reply saved, shown to {0}",sfsNoChange:"Another device changed it first.",sfsNoneNew:"No new safety feedback.",sfsNoneHere:"None here.",sfsNoMatch:"Nothing matches the filter.",sfsNoneYet:"None yet",sfsShown:"Showing {0} of {1}",sfsTrends:"Trends",sfsTotal:"{0} sent",sfsTopCause:"Most common causes",sfsAvgT:"Average ratings",sfsAvgN:"from {0}",sfsRepeat:"Sessions and places reported twice or more",sfsRepN:"{0} reports",sfsFrom:"From",sfsTo:"To",ntkSfy:"Safety feedback: crashes and injuries",ntiSfy:"From {0}: {1}",ntSfy:"Crashes and injuries told in safety feedback: {0}",
+  sfyTitle:"Safety feedback",rslTitle:"Results",rslSee:"See results",rslLatest:"Latest results",rslAll:"All results",rsxTitle:"Results",rsxNoDb:"Race results are not set up on the database yet.",rsxNew:"New post",rsxNone:"No results posted yet.",rsxDraft:"Draft",rsxPub:"Published",rsxPopChip:"Pops up",rsxMemChip:"Members only",rsxSeen:"Seen by {0}",rsxUpd:"Updated {0}",rsxEdit:"Edit",rsxDel:"Delete",rsxDelSure:"Delete for good?",rsxPublish:"Publish",rsxUnpub:"Unpublish",rsxSave:"Save",rsxSaveDraft:"Save draft",rsxCancel:"Cancel",rsxEvent:"Event",rsxEventAr:"Event (Arabic)",rsxTitleL:"Title",rsxTitleAr:"Title (Arabic)",rsxDate:"Event date",rsxLink:"Link to full results",rsxBody:"Text",rsxBodyAr:"Text (Arabic)",rsxPhoto:"Photo or poster",rsxPhDrop:"Remove photo",rsxRows:"Places",rsxRowsHelp:"One per line: place, name, category, time (commas or tabs; paste from a spreadsheet)",rsxRowsN:"{0} places",rsxSess:"Sessions it belongs to",rsxNoSess:"No sessions in the last 120 days.",rsxPop:"Pop up for signed-in riders",rsxMem:"Community members only",rsxEEvent:"Write the event’s name.",rsxETitle:"Write a title.",rsxELink:"The link must start with https://",rsxEPhoto:"That picture could not be used.",rsxEDate:"The date is not valid.",rsxEGone:"This post was deleted.",rsxDoneSave:"Results saved: {0}",rsxDonePub:"Results published: {0}",rsxDoneDel:"Results deleted: {0}",sfyBtn:"Safety feedback",sfyCardSt:"Safety feedback: {0}",sfyStNew:"Received",sfyStFol:"Followed up",sfyStClo:"Closed",sfsTitle:"Safety feedback",sfsNewN:"{0} new",sfsNoDb:"Safety feedback is not set up on the database yet.",sfsSearch:"Search name, phone, session or words",sfsFNew:"New",sfsFFol:"Followed up",sfsFClo:"Closed",sfsKind:"What happened",sfsKNone:"Nothing happened",sfsKNear:"Near miss",sfsKUnsafe:"Felt unsafe",sfsKFall:"Fall",sfsKCrash:"Crash",sfsKInjury:"Injury",sfsCause:"Cause",sfsCBike:"Bike condition",sfsCSize:"Bike size",sfsCRoute:"Route or road surface",sfsCPeople:"Other people or vehicles",sfsCSpeed:"Speed",sfsCWeather:"Weather",sfsCOther:"Something else",sfsSev:"How serious",sfsSMinor:"Minor",sfsSFa:"First aid",sfsSClinic:"Clinic or doctor",sfsSHosp:"Hospital",sfsParts:"Hurt",sfsPHead:"Head",sfsPFace:"Face",sfsPNeck:"Neck",sfsPShoulder:"Shoulder",sfsPArm:"Arm or elbow",sfsPHand:"Hand or wrist",sfsPChest:"Chest or ribs",sfsPBack:"Back",sfsPHip:"Hip",sfsPLeg:"Leg",sfsPKnee:"Knee",sfsPFoot:"Foot or ankle",sfsPOther:"Somewhere else",sfsBrief:"Briefing clear",sfsHelmet:"Helmet fit",sfsBikeFit:"Bike right and in good shape",sfsReady:"Felt ready",sfsAYes:"Yes",sfsAPartly:"Partly",sfsANo:"No",sfsANoBrief:"No briefing",sfsANoHelmet:"Wore none",sfsRSpeed:"Response speed",sfsRCare:"Care",sfsRFa:"First aid",sfsRNa:"not needed or not rated",sfsNoRate:"Not rated",sfsStarsOf:"{0} of 5 stars",sfsPrevent:"Would have prevented it",sfsComment:"About our response",sfsIdeas:"Ideas to make rides safer",sfsRider:"Rider",sfsAccount:"Account",sfsSession:"Session",sfsHandled:"Last change by {0}, {1}",sfsNote:"Note for the team",sfsReply:"Reply to the rider",sfsReplied:"Our reply",sfsReplyHint:"The rider sees this on their booking.",sfsNoteReply:"Note and reply",sfsSave:"Save",sfsMarkFol:"Mark followed up",sfsClose:"Close",sfsBackNew:"Back to new",sfsDoneFol:"Safety feedback followed up: {0}",sfsDoneClo:"Safety feedback closed: {0}",sfsDoneNew:"Safety feedback back to new: {0}",sfsDoneNote:"Safety feedback note saved: {0}",sfsDoneReply:"Safety feedback reply saved, shown to {0}",sfsNoChange:"Another device changed it first.",sfsNoneNew:"No new safety feedback.",sfsNoneHere:"None here.",sfsNoMatch:"Nothing matches the filter.",sfsNoneYet:"None yet",sfsShown:"Showing {0} of {1}",sfsTrends:"Trends",sfsTotal:"{0} sent",sfsTopCause:"Most common causes",sfsAvgT:"Average ratings",sfsAvgN:"from {0}",sfsRepeat:"Sessions and places reported twice or more",sfsRepN:"{0} reports",sfsFrom:"From",sfsTo:"To",ntkSfy:"Safety feedback: crashes and injuries",ntiSfy:"From {0}: {1}",ntSfy:"Crashes and injuries told in safety feedback: {0}",
   rlBtn:'Running late',rlAsk:'How late will you be?',rlMin:'{0} min',rlChip:'Running late, about {0} min',rlOnTime:'I’m on time',rlNoMore:'Too late to change this now',rlNoPlace:'This booking no longer holds a place',rlSt:'Running late · ~{0} min',rlSaidOpt:'Said running late',
   ormBtn:'Remind me',ormSet:'Reminder set',ormOpens:'Booking opens {0}',ormCal:'Add to my calendar',ormUpd:'Tell me in Updates',ormRm:'Remove reminder',ormIcsT:'Booking opens: {0}',ormIsOpen:'Booking is open now',ormNo:'A reminder can’t be set for this date',
   mksNoDb:"The marketplace is not set up on this database yet.",mksSaved:"Saved.",mksSavedX:"{0} saved.",mksNothing:"Nothing changed.",mksNoMatch:"Nothing matches.",mksOpen:"Open",mksPick:"Choose",mksOther:"Other",mksStatus:"Status",mksCity:"City",mksLive:"Listings on sale",mksNameEn:"Name (English)",mksNameAr:"Name (Arabic)",mksReason:"Reason (the owner reads it)",mksErrState:"That step is no longer possible from its current status.",mksErrGone:"It is no longer there.",mksErrDupCr:"Another shop already has this commercial registration number.",mksErrDupSlug:"Another shop already has this page address.",mksErrInput:"Check this field: {0}",mksErrBad:"The database did not accept that.",mksErrForbidden:"Your account does not have the right to do this.",mksErrPhotos:"Photos needed for this category: {0}.",mksErrSerial:"This category needs a frame or serial number.",mksErrDeclare:"Tick all four declarations for this category.",mksErrNewOnly:"This category takes new items only.",mksStDraft:"Draft",mksStLive:"Live",mksStHeld:"Held",mksStReserved:"Reserved",mksStSold:"Sold",mksStExpired:"Expired",mksStHidden:"Hidden",mksShPending:"Waiting",mksShApproved:"Approved",mksShRejected:"Rejected",mksShSuspended:"Suspended",mksShSearch:"Search name, CR number, owner or phone",mksShNone:"No shops here.",mksShNoneWait:"No applications waiting.",mksShCrN:"CR {0}",mksShSlug:"Shop page address",mksShCr:"Commercial registration number",mksShActivity:"Registered activity",mksShVat:"VAT number",mksShAddress:"Address",mksShMap:"Map link",mksShPhone:"Phone",mksShWa:"WhatsApp",mksShSells:"What it sells",mksShAboutEn:"About (English)",mksShAboutAr:"About (Arabic)",mksShRetEn:"Return terms (English)",mksShRetAr:"Return terms (Arabic)",mksShLogo:"Logo",mksShNoLogo:"Remove the logo",mksShOwner:"Owner",mksShApplied:"Applied",mksShAgreed:"Rules accepted",mksShApprovedAt:"First approved",mksShDecision:"Last decision",mksShApprove:"Approve",mksShReject:"Reject",mksShSuspend:"Suspend",mksShRestore:"Restore",mksShApproveQ:"Approve {0}?",mksShApproveBody:"Its shop page opens, and its owner's listings show as the shop's.",mksShDoneApprove:"{0} approved.",mksShDoneReject:"{0} rejected.",mksShDoneSuspend:"{0} suspended.",mksShDoneRestore:"{0} restored.",mksOuNew:"New listing",mksOuSearch:"Search title or number",mksOuNone:"No listings of our own yet.",mksOuUntitled:"Untitled draft",mksOuEditT:"Listing {0}",mksOuUntil:"Until {0}",mksFCat:"Category",mksFTitle:"Title",mksFDesc:"Description",mksFCond:"Condition",mksFFaults:"Known faults",mksFPrice:"Price (SAR)",mksFNeg:"The price is negotiable",mksFSerial:"Frame or serial number",mksFPhotos:"Photos",mksFFacts:"Details",mksFDecl:"Declarations",mksFBrand:"Brand",mksFModel:"Model",mksFYear:"Year",mksFFrame:"Frame size",mksFWheel:"Wheel size",mksFSize:"Size",mksFWhom:"For",mksWMen:"Men",mksWWomen:"Women",mksWUnisex:"Unisex",mksWKids:"Kids",mksCNew:"New",mksCExcellent:"Excellent",mksCGood:"Good",mksCFair:"Fair",mksCParts:"For parts or not working",mksDComplete:"Complete device",mksDUnmod:"Not modified",mksDSpeed:"Top assisted speed 25 km/h or less",mksDCharger:"Original charger included",mksPhAdd:"Add photos",mksPhAdding:"Uploading...",mksPhCover:"Cover",mksPhFirst:"Make cover",mksPhN:"Photo {0}",mksPhRemoveN:"Remove photo {0}",mksPhMax:"A listing takes up to 10 photos.",mksOuPublish:"Publish",mksOuReserve:"Mark reserved",mksOuSold:"Mark sold",mksOuLive:"Back to live",mksOuRenew:"Renew",mksOuSoldT:"Sold for how much? (SAR)",mksOuRemoveQ:"Remove {0}?",mksOuRemoveBody:"It leaves the marketplace. This cannot be undone.",mksOuDonePublish:"{0} is live.",mksOuDoneReserved:"{0} marked reserved.",mksOuDoneSold:"{0} marked sold.",mksOuDoneLive:"{0} is back on sale.",mksOuDoneRenew:"{0} renewed.",mksOuDoneRemoved:"{0} removed.",mksCoDue:"Due",mksCoGot:"Received",mksCoPeriod:"Period",mksCoPMonth:"This month",mksCoPLast:"Last month",mksCoPYear:"This year",mksCoPAll:"All time",mksCoTAsked:"Asked",mksCoTDue:"Still due",mksCoSold:"Sold {0}",mksCoGotBy:"Received {0} by {1}",mksCoMark:"Mark received",mksCoUnmark:"Not received",mksCoNoteT:"Commission received. Note (optional)",mksCoNone:"No commission here.",mksCoDoneGot:"Commission received: {0}",mksCoDoneUn:"Commission back to due: {0}",mksKPrivate:"Private seller",mksKShop:"Shop",mksSeOn:"Marketplace on micromobility.sa",mksSeOnQ:"Turn the marketplace on?",mksSeOnBody:"The Marketplace link shows in the website's header, search and sitemap, and anyone signed in can list an item.",mksSeOnBtn:"Turn on",mksSeOffQ:"Turn the marketplace off?",mksSeOffBody:"The link leaves the header, search and sitemap. Its pages still open by their address.",mksSeOffBtn:"Turn off",mksSeOnLog:"Marketplace turned on",mksSeOffLog:"Marketplace turned off",mksSeCom:"Commission",mksSePct:"Commission (% of the sold price)",mksSeHowEn:"How to pay it (English)",mksSeHowAr:"How to pay it (Arabic)",mksSeList:"Listings",mksSeDays:"Days a listing stays up",mksSeHold:"Reports that hold a listing",mksSeLimits:"Limits",mksSeNewDays:"Days an account counts as new",mksSeMsgs:"Messages a day, each account",mksSeNew:"New accounts",mksSeEst:"Established accounts",mksSeShops:"Shops",mksSePriceMax:"Highest price (SAR)",mksSeThreads:"New conversations a day",mksSeWa:"WhatsApp shares a day",mksSeLiveFirst:"Listings on sale in the first days",mksSeFirstDays:"First days",mksSeLiveAfter:"Listings on sale after that",mksSeWords:"Blocked words, one on each line",mksSeDiscard:"Discard changes",mksSeRange:"{0}: a number from {1} to {2}",mksSeLong:"{0}: {1} characters at most",mksSeWordsMax:"Up to 300 blocked words, each up to 40 characters.",mksSeSavedLog:"Marketplace settings saved: {0}",mksCaAddSport:"Add a sport",mksCaAddType:"Add a product type",mksCaNewSport:"New sport",mksCaNewType:"New product type in {0}",mksCaSlug:"Key (lower-case letters, digits and dashes)",mksCaSort:"Order",mksCaVisible:"Shown on the website",mksCaTier:"Rule",mksTOpen:"Any condition",mksTNew:"New items only",mksTDeclare:"With a declaration",mksCaSerial:"Frame or serial number needed",mksCaMinPh:"Fewest photos",mksCaFacts:"Details the listing form asks for",mksCaHide:"Hide",mksCaShow:"Show",mksCaTypes:"Product types",mksCaNone:"No categories yet.",mksCaDoneShow:"{0} is shown.",mksCaDoneHide:"{0} is hidden.",mksSeTerms:"Rules version",mksSeTermsQ:"Change the rules version?",mksSeTermsBody:"Every seller is asked to accept the rules again before their next listing goes up.",
@@ -2152,7 +2154,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   mkErrGone:"لم يعد موجوداً.",mkErrInput:"لم تقبل قاعدة البيانات ذلك.",mkErrRight:"هذا الحساب لا يمكنه تعديل السوق.",mkDoneHide:"السوق: أُخفي الإعلان {0}",mkDoneRestore:"السوق: أُعيد عرض الإعلان {0}",mkDoneRelease:"السوق: أُلغي إيقاف الإعلان {0}",mkDoneCheck:"السوق: وُضعت علامة «فحصه فريقنا» على الإعلان {0}",mkDoneUncheck:"السوق: أُزيلت علامة الفحص عن الإعلان {0}",mkDoneDismiss:"السوق: رُفض البلاغ عن {0}",mkDoneAction:"السوق: اتُّخذ إجراء في البلاغ عن {0}",
   mkDoneReopen:"السوق: أُعيد فتح البلاغ عن {0}",mkDoneStrike:"السوق: أُضيفت مخالفة إلى {0}",mkDoneUnstrike:"السوق: أُزيلت مخالفة عن {0}",mkDoneSuspend:"السوق: أُوقف {0}",mkDoneUnsuspend:"السوق: رُفع الإيقاف عن {0}",mkDoneMet:"السوق: سُجّل أن فريقنا قابل {0}",mkDoneUnmet:"السوق: أُزيلت علامة المقابلة عن {0}",mkDoneNote:"السوق: حُفظت ملاحظة الفريق عن {0}",mkLogThread:"السوق: قُرئت المحادثة المُبلَّغ عنها في الإعلان {0}",mkEvRelease:"أُلغي الإيقاف",
   mkEvRestore:"أُعيد العرض",mkEvUncheck:"أُزيلت علامة الفحص",mkEvEdit:"عُدّل",mkEvUnreserve:"أُلغي الحجز",mkEvUnsold:"أُلغي البيع",mkEvRenew:"جُدّد",mkEvReportSet:"قرار في بلاغ",mkBySystem:"النظام",mkByCustomer:"العميل",mkMsgsMore:"الرسائل الأقدم غير معروضة.",mkEvThreadRead:"قُرئت المحادثة",mkEvUnblock:"رُفع الحظر",mkCityOther:"مدينة أخرى",
-  sfyTitle:"ملاحظات السلامة",sfyBtn:"ملاحظات السلامة",sfyCardSt:"ملاحظات السلامة: {0}",sfyStNew:"تم الاستلام",sfyStFol:"تمت المتابعة",sfyStClo:"مغلقة",sfsTitle:"ملاحظات السلامة",sfsNewN:"{0} جديدة",sfsNoDb:"ملاحظات السلامة غير مُعدّة في قاعدة البيانات بعد.",sfsSearch:"ابحث بالاسم أو الجوال أو الجلسة أو الكلمات",sfsFNew:"جديدة",sfsFFol:"تمت متابعتها",sfsFClo:"مغلقة",sfsKind:"ما حدث",sfsKNone:"لم يحدث شيء",sfsKNear:"كاد يقع حادث",sfsKUnsafe:"شعر بعدم الأمان",sfsKFall:"سقوط",sfsKCrash:"اصطدام",sfsKInjury:"إصابة",sfsCause:"السبب",sfsCBike:"حالة الدراجة",sfsCSize:"مقاس الدراجة",sfsCRoute:"المسار أو سطح الطريق",sfsCPeople:"أشخاص آخرون أو مركبات",sfsCSpeed:"السرعة",sfsCWeather:"الطقس",sfsCOther:"شيء آخر",sfsSev:"مدى الخطورة",sfsSMinor:"بسيطة",sfsSFa:"إسعافات أولية",sfsSClinic:"عيادة أو طبيب",sfsSHosp:"مستشفى",sfsParts:"الإصابة في",sfsPHead:"الرأس",sfsPFace:"الوجه",sfsPNeck:"الرقبة",sfsPShoulder:"الكتف",sfsPArm:"الذراع أو المرفق",sfsPHand:"اليد أو المعصم",sfsPChest:"الصدر أو الأضلاع",sfsPBack:"الظهر",sfsPHip:"الورك",sfsPLeg:"الساق",sfsPKnee:"الركبة",sfsPFoot:"القدم أو الكاحل",sfsPOther:"مكان آخر",sfsBrief:"وضوح شرح السلامة",sfsHelmet:"مقاس الخوذة",sfsBikeFit:"الدراجة مناسبة وبحالة جيدة",sfsReady:"شعر بالاستعداد",sfsAYes:"نعم",sfsAPartly:"جزئياً",sfsANo:"لا",sfsANoBrief:"لم يكن هناك شرح",sfsANoHelmet:"لم يرتدِ خوذة",sfsRSpeed:"سرعة الاستجابة",sfsRCare:"العناية",sfsRFa:"الإسعافات الأولية",sfsRNa:"لم تكن مطلوبة أو لم تُقيَّم",sfsNoRate:"لم يُقيَّم",sfsStarsOf:"{0} من 5 نجوم",sfsPrevent:"ما كان سيمنعه",sfsComment:"عن استجابتنا",sfsIdeas:"أفكار لجولات أكثر أماناً",sfsRider:"الراكب",sfsAccount:"الحساب",sfsSession:"الجلسة",sfsHandled:"آخر تغيير بواسطة {0}، {1}",sfsNote:"ملاحظة للفريق",sfsReply:"الرد على الراكب",sfsReplied:"ردّنا",sfsReplyHint:"يرى الراكب هذا الرد في حجزه.",sfsNoteReply:"ملاحظة ورد",sfsSave:"حفظ",sfsMarkFol:"حدّدها كمتابَعة",sfsClose:"إغلاق",sfsBackNew:"أعدها إلى جديدة",sfsDoneFol:"تمت متابعة ملاحظات السلامة: {0}",sfsDoneClo:"أُغلقت ملاحظات السلامة: {0}",sfsDoneNew:"أُعيدت ملاحظات السلامة إلى جديدة: {0}",sfsDoneNote:"حُفظت ملاحظة على ملاحظات السلامة: {0}",sfsDoneReply:"حُفظ الرد على ملاحظات السلامة ويظهر لـ{0}",sfsNoChange:"غيّرها جهاز آخر قبلك.",sfsNoneNew:"لا توجد ملاحظات سلامة جديدة.",sfsNoneHere:"لا شيء هنا.",sfsNoMatch:"لا شيء يطابق الفلتر.",sfsNoneYet:"لا شيء بعد",sfsShown:"عرض {0} من {1}",sfsTrends:"الاتجاهات",sfsTotal:"{0} مُرسلة",sfsTopCause:"الأسباب الأكثر تكراراً",sfsAvgT:"متوسط التقييمات",sfsAvgN:"من {0}",sfsRepeat:"جلسات وأماكن ذُكرت مرتين أو أكثر",sfsRepN:"البلاغات: {0}",sfsFrom:"من",sfsTo:"إلى",ntkSfy:"ملاحظات السلامة: الاصطدامات والإصابات",ntiSfy:"من {0}: {1}",ntSfy:"اصطدامات وإصابات في ملاحظات السلامة: {0}",
+  sfyTitle:"ملاحظات السلامة",rslTitle:"النتائج",rslSee:"عرض النتائج",rslLatest:"أحدث النتائج",rslAll:"كل النتائج",rsxTitle:"النتائج",rsxNoDb:"نتائج السباقات غير مهيأة في قاعدة البيانات بعد.",rsxNew:"منشور جديد",rsxNone:"لا توجد نتائج منشورة بعد.",rsxDraft:"مسودة",rsxPub:"منشور",rsxPopChip:"يظهر كنافذة",rsxMemChip:"للأعضاء فقط",rsxSeen:"شاهده {0}",rsxUpd:"حُدِّث {0}",rsxEdit:"تعديل",rsxDel:"حذف",rsxDelSure:"حذف نهائياً؟",rsxPublish:"نشر",rsxUnpub:"إلغاء النشر",rsxSave:"حفظ",rsxSaveDraft:"حفظ كمسودة",rsxCancel:"إلغاء",rsxEvent:"الفعالية",rsxEventAr:"الفعالية (بالعربية)",rsxTitleL:"العنوان",rsxTitleAr:"العنوان (بالعربية)",rsxDate:"تاريخ الفعالية",rsxLink:"رابط النتائج الكاملة",rsxBody:"النص",rsxBodyAr:"النص (بالعربية)",rsxPhoto:"صورة أو ملصق",rsxPhDrop:"إزالة الصورة",rsxRows:"المراكز",rsxRowsHelp:"واحد في كل سطر: المركز، الاسم، الفئة، الوقت (بفواصل أو مسافات جدولة؛ الصق من جدول بيانات)",rsxRowsN:"{0} مراكز",rsxSess:"الجلسات التابعة لها",rsxNoSess:"لا توجد جلسات في آخر 120 يوماً.",rsxPop:"إظهار نافذة للمسجلين",rsxMem:"لأعضاء المجتمع فقط",rsxEEvent:"اكتب اسم الفعالية.",rsxETitle:"اكتب عنواناً.",rsxELink:"يجب أن يبدأ الرابط بـ https://",rsxEPhoto:"تعذّر استخدام هذه الصورة.",rsxEDate:"التاريخ غير صالح.",rsxEGone:"تم حذف هذا المنشور.",rsxDoneSave:"حُفظت النتائج: {0}",rsxDonePub:"نُشرت النتائج: {0}",rsxDoneDel:"حُذفت النتائج: {0}",sfyBtn:"ملاحظات السلامة",sfyCardSt:"ملاحظات السلامة: {0}",sfyStNew:"تم الاستلام",sfyStFol:"تمت المتابعة",sfyStClo:"مغلقة",sfsTitle:"ملاحظات السلامة",sfsNewN:"{0} جديدة",sfsNoDb:"ملاحظات السلامة غير مُعدّة في قاعدة البيانات بعد.",sfsSearch:"ابحث بالاسم أو الجوال أو الجلسة أو الكلمات",sfsFNew:"جديدة",sfsFFol:"تمت متابعتها",sfsFClo:"مغلقة",sfsKind:"ما حدث",sfsKNone:"لم يحدث شيء",sfsKNear:"كاد يقع حادث",sfsKUnsafe:"شعر بعدم الأمان",sfsKFall:"سقوط",sfsKCrash:"اصطدام",sfsKInjury:"إصابة",sfsCause:"السبب",sfsCBike:"حالة الدراجة",sfsCSize:"مقاس الدراجة",sfsCRoute:"المسار أو سطح الطريق",sfsCPeople:"أشخاص آخرون أو مركبات",sfsCSpeed:"السرعة",sfsCWeather:"الطقس",sfsCOther:"شيء آخر",sfsSev:"مدى الخطورة",sfsSMinor:"بسيطة",sfsSFa:"إسعافات أولية",sfsSClinic:"عيادة أو طبيب",sfsSHosp:"مستشفى",sfsParts:"الإصابة في",sfsPHead:"الرأس",sfsPFace:"الوجه",sfsPNeck:"الرقبة",sfsPShoulder:"الكتف",sfsPArm:"الذراع أو المرفق",sfsPHand:"اليد أو المعصم",sfsPChest:"الصدر أو الأضلاع",sfsPBack:"الظهر",sfsPHip:"الورك",sfsPLeg:"الساق",sfsPKnee:"الركبة",sfsPFoot:"القدم أو الكاحل",sfsPOther:"مكان آخر",sfsBrief:"وضوح شرح السلامة",sfsHelmet:"مقاس الخوذة",sfsBikeFit:"الدراجة مناسبة وبحالة جيدة",sfsReady:"شعر بالاستعداد",sfsAYes:"نعم",sfsAPartly:"جزئياً",sfsANo:"لا",sfsANoBrief:"لم يكن هناك شرح",sfsANoHelmet:"لم يرتدِ خوذة",sfsRSpeed:"سرعة الاستجابة",sfsRCare:"العناية",sfsRFa:"الإسعافات الأولية",sfsRNa:"لم تكن مطلوبة أو لم تُقيَّم",sfsNoRate:"لم يُقيَّم",sfsStarsOf:"{0} من 5 نجوم",sfsPrevent:"ما كان سيمنعه",sfsComment:"عن استجابتنا",sfsIdeas:"أفكار لجولات أكثر أماناً",sfsRider:"الراكب",sfsAccount:"الحساب",sfsSession:"الجلسة",sfsHandled:"آخر تغيير بواسطة {0}، {1}",sfsNote:"ملاحظة للفريق",sfsReply:"الرد على الراكب",sfsReplied:"ردّنا",sfsReplyHint:"يرى الراكب هذا الرد في حجزه.",sfsNoteReply:"ملاحظة ورد",sfsSave:"حفظ",sfsMarkFol:"حدّدها كمتابَعة",sfsClose:"إغلاق",sfsBackNew:"أعدها إلى جديدة",sfsDoneFol:"تمت متابعة ملاحظات السلامة: {0}",sfsDoneClo:"أُغلقت ملاحظات السلامة: {0}",sfsDoneNew:"أُعيدت ملاحظات السلامة إلى جديدة: {0}",sfsDoneNote:"حُفظت ملاحظة على ملاحظات السلامة: {0}",sfsDoneReply:"حُفظ الرد على ملاحظات السلامة ويظهر لـ{0}",sfsNoChange:"غيّرها جهاز آخر قبلك.",sfsNoneNew:"لا توجد ملاحظات سلامة جديدة.",sfsNoneHere:"لا شيء هنا.",sfsNoMatch:"لا شيء يطابق الفلتر.",sfsNoneYet:"لا شيء بعد",sfsShown:"عرض {0} من {1}",sfsTrends:"الاتجاهات",sfsTotal:"{0} مُرسلة",sfsTopCause:"الأسباب الأكثر تكراراً",sfsAvgT:"متوسط التقييمات",sfsAvgN:"من {0}",sfsRepeat:"جلسات وأماكن ذُكرت مرتين أو أكثر",sfsRepN:"البلاغات: {0}",sfsFrom:"من",sfsTo:"إلى",ntkSfy:"ملاحظات السلامة: الاصطدامات والإصابات",ntiSfy:"من {0}: {1}",ntSfy:"اصطدامات وإصابات في ملاحظات السلامة: {0}",
   rlBtn:'سأتأخر',rlAsk:'كم ستتأخر؟',rlMin:'{0} دقيقة',rlChip:'سأتأخر نحو {0} دقيقة',rlOnTime:'سأصل في الموعد',rlNoMore:'فات وقت تغيير هذا الآن',rlNoPlace:'لم يعد لهذا الحجز مكان محجوز',rlSt:'سيتأخر · نحو {0} دقيقة',rlSaidOpt:'أبلغ أنه سيتأخر',
   ormBtn:'ذكّرني',ormSet:'تم ضبط التذكير',ormOpens:'يفتح الحجز {0}',ormCal:'أضف إلى تقويمي',ormUpd:'أخبرني في التحديثات',ormRm:'إزالة التذكير',ormIcsT:'يفتح الحجز: {0}',ormIsOpen:'الحجز مفتوح الآن',ormNo:'لا يمكن ضبط تذكير لهذا الموعد',
   mksNoDb:"السوق غير مُعدّ في قاعدة البيانات هذه بعد.",mksSaved:"تم الحفظ.",mksSavedX:"تم حفظ {0}.",mksNothing:"لم يتغيّر شيء.",mksNoMatch:"لا توجد نتائج مطابقة.",mksOpen:"فتح",mksPick:"اختر",mksOther:"أخرى",mksStatus:"الحالة",mksCity:"المدينة",mksLive:"الإعلانات المعروضة",mksNameEn:"الاسم (بالإنجليزية)",mksNameAr:"الاسم (بالعربية)",mksReason:"السبب (يقرؤه صاحب المتجر)",mksErrState:"لم تعد هذه الخطوة ممكنة من الحالة الحالية.",mksErrGone:"لم يعد موجوداً.",mksErrDupCr:"رقم السجل التجاري هذا مسجّل لمتجر آخر.",mksErrDupSlug:"عنوان الصفحة هذا مستخدم لمتجر آخر.",mksErrInput:"راجع هذا الحقل: {0}",mksErrBad:"لم تقبل قاعدة البيانات ذلك.",mksErrForbidden:"حسابك لا يملك صلاحية هذا الإجراء.",mksErrPhotos:"الصور المطلوبة لهذه الفئة: {0}.",mksErrSerial:"هذه الفئة تتطلب رقم الهيكل أو الرقم التسلسلي.",mksErrDeclare:"ضع علامة على الإقرارات الأربعة لهذه الفئة.",mksErrNewOnly:"هذه الفئة للمنتجات الجديدة فقط.",mksStDraft:"مسودة",mksStLive:"معروض",mksStHeld:"معلّق",mksStReserved:"محجوز",mksStSold:"مُباع",mksStExpired:"منتهٍ",mksStHidden:"مخفي",mksShPending:"بانتظار المراجعة",mksShApproved:"معتمد",mksShRejected:"مرفوض",mksShSuspended:"موقوف",mksShSearch:"ابحث بالاسم أو السجل التجاري أو المالك أو الجوال",mksShNone:"لا توجد متاجر هنا.",mksShNoneWait:"لا توجد طلبات بانتظار المراجعة.",mksShCrN:"سجل تجاري {0}",mksShSlug:"عنوان صفحة المتجر",mksShCr:"رقم السجل التجاري",mksShActivity:"النشاط المسجّل",mksShVat:"الرقم الضريبي",mksShAddress:"العنوان",mksShMap:"رابط الخريطة",mksShPhone:"الهاتف",mksShWa:"واتساب",mksShSells:"ماذا يبيع",mksShAboutEn:"نبذة (بالإنجليزية)",mksShAboutAr:"نبذة (بالعربية)",mksShRetEn:"شروط الإرجاع (بالإنجليزية)",mksShRetAr:"شروط الإرجاع (بالعربية)",mksShLogo:"الشعار",mksShNoLogo:"إزالة الشعار",mksShOwner:"المالك",mksShApplied:"تاريخ الطلب",mksShAgreed:"الموافقة على القواعد",mksShApprovedAt:"أول اعتماد",mksShDecision:"آخر قرار",mksShApprove:"اعتماد",mksShReject:"رفض",mksShSuspend:"إيقاف",mksShRestore:"إعادة التفعيل",mksShApproveQ:"اعتماد {0}؟",mksShApproveBody:"تُفتح صفحة المتجر، وتظهر إعلانات صاحبه باسم المتجر.",mksShDoneApprove:"تم اعتماد {0}.",mksShDoneReject:"تم رفض {0}.",mksShDoneSuspend:"تم إيقاف {0}.",mksShDoneRestore:"أُعيد تفعيل {0}.",mksOuNew:"إعلان جديد",mksOuSearch:"ابحث بالعنوان أو الرقم",mksOuNone:"لا توجد إعلانات خاصة بنا بعد.",mksOuUntitled:"مسودة بلا عنوان",mksOuEditT:"الإعلان {0}",mksOuUntil:"حتى {0}",mksFCat:"الفئة",mksFTitle:"العنوان",mksFDesc:"الوصف",mksFCond:"حالة المنتج",mksFFaults:"العيوب المعروفة",mksFPrice:"السعر (ريال)",mksFNeg:"السعر قابل للتفاوض",mksFSerial:"رقم الهيكل أو الرقم التسلسلي",mksFPhotos:"الصور",mksFFacts:"التفاصيل",mksFDecl:"الإقرارات",mksFBrand:"العلامة التجارية",mksFModel:"الموديل",mksFYear:"سنة الصنع",mksFFrame:"مقاس الهيكل",mksFWheel:"مقاس العجلة",mksFSize:"المقاس",mksFWhom:"لمن",mksWMen:"رجال",mksWWomen:"نساء",mksWUnisex:"للجنسين",mksWKids:"أطفال",mksCNew:"جديد",mksCExcellent:"ممتاز",mksCGood:"جيد",mksCFair:"مقبول",mksCParts:"لقطع الغيار أو لا يعمل",mksDComplete:"الجهاز كامل",mksDUnmod:"غير معدَّل",mksDSpeed:"أقصى سرعة بالمساعدة 25 كم/س أو أقل",mksDCharger:"مع الشاحن الأصلي",mksPhAdd:"إضافة صور",mksPhAdding:"جارٍ الرفع...",mksPhCover:"الغلاف",mksPhFirst:"اجعلها الغلاف",mksPhN:"الصورة {0}",mksPhRemoveN:"إزالة الصورة {0}",mksPhMax:"يقبل الإعلان 10 صور كحد أقصى.",mksOuPublish:"نشر",mksOuReserve:"تحديد كمحجوز",mksOuSold:"تحديد كمُباع",mksOuLive:"إعادة للعرض",mksOuRenew:"تجديد",mksOuSoldT:"بكم بيع؟ (ريال)",mksOuRemoveQ:"إزالة {0}؟",mksOuRemoveBody:"سيخرج من السوق. لا يمكن التراجع عن ذلك.",mksOuDonePublish:"{0} معروض الآن.",mksOuDoneReserved:"تم تحديد {0} كمحجوز.",mksOuDoneSold:"تم تحديد {0} كمُباع.",mksOuDoneLive:"عاد {0} للعرض.",mksOuDoneRenew:"تم تجديد {0}.",mksOuDoneRemoved:"تمت إزالة {0}.",mksCoDue:"مستحقة",mksCoGot:"مستلمة",mksCoPeriod:"الفترة",mksCoPMonth:"هذا الشهر",mksCoPLast:"الشهر الماضي",mksCoPYear:"هذه السنة",mksCoPAll:"كل الفترات",mksCoTAsked:"المطلوبة",mksCoTDue:"المتبقية",mksCoSold:"بيع في {0}",mksCoGotBy:"استُلمت {0} بواسطة {1}",mksCoMark:"تم الاستلام",mksCoUnmark:"لم تُستلم",mksCoNoteT:"استلام العمولة. ملاحظة (اختياري)",mksCoNone:"لا توجد عمولات هنا.",mksCoDoneGot:"استُلمت العمولة: {0}",mksCoDoneUn:"أُعيدت العمولة إلى المستحقة: {0}",mksKPrivate:"بائع فرد",mksKShop:"متجر",mksSeOn:"السوق على micromobility.sa",mksSeOnQ:"تشغيل السوق؟",mksSeOnBody:"يظهر رابط السوق في ترويسة الموقع والبحث وخريطة الموقع، ويستطيع كل من سجّل الدخول عرض منتج.",mksSeOnBtn:"تشغيل",mksSeOffQ:"إيقاف السوق؟",mksSeOffBody:"يختفي الرابط من الترويسة والبحث وخريطة الموقع. تبقى صفحاته تفتح بعنوانها.",mksSeOffBtn:"إيقاف",mksSeOnLog:"تم تشغيل السوق",mksSeOffLog:"تم إيقاف السوق",mksSeCom:"العمولة",mksSePct:"العمولة (% من سعر البيع)",mksSeHowEn:"طريقة دفعها (بالإنجليزية)",mksSeHowAr:"طريقة دفعها (بالعربية)",mksSeList:"الإعلانات",mksSeDays:"عدد أيام بقاء الإعلان",mksSeHold:"عدد البلاغات التي تعلّق الإعلان",mksSeLimits:"الحدود",mksSeNewDays:"عدد الأيام التي يُعد فيها الحساب جديداً",mksSeMsgs:"الرسائل في اليوم لكل حساب",mksSeNew:"الحسابات الجديدة",mksSeEst:"الحسابات الأقدم",mksSeShops:"المتاجر",mksSePriceMax:"أعلى سعر (ريال)",mksSeThreads:"محادثات جديدة في اليوم",mksSeWa:"مشاركات واتساب في اليوم",mksSeLiveFirst:"الإعلانات المعروضة في الأيام الأولى",mksSeFirstDays:"عدد الأيام الأولى",mksSeLiveAfter:"الإعلانات المعروضة بعد ذلك",mksSeWords:"الكلمات المحظورة، كلمة في كل سطر",mksSeDiscard:"تجاهل التغييرات",mksSeRange:"{0}: رقم من {1} إلى {2}",mksSeLong:"{0}: {1} حرفاً كحد أقصى",mksSeWordsMax:"حتى 300 كلمة محظورة، وكل منها حتى 40 حرفاً.",mksSeSavedLog:"حُفظت إعدادات السوق: {0}",mksCaAddSport:"إضافة رياضة",mksCaAddType:"إضافة نوع منتج",mksCaNewSport:"رياضة جديدة",mksCaNewType:"نوع منتج جديد في {0}",mksCaSlug:"المفتاح (أحرف إنجليزية صغيرة وأرقام وشرطات)",mksCaSort:"الترتيب",mksCaVisible:"تظهر في الموقع",mksCaTier:"القاعدة",mksTOpen:"أي حالة",mksTNew:"الجديد فقط",mksTDeclare:"مع إقرار",mksCaSerial:"يتطلب رقم الهيكل أو الرقم التسلسلي",mksCaMinPh:"أقل عدد من الصور",mksCaFacts:"التفاصيل التي يطلبها نموذج الإعلان",mksCaHide:"إخفاء",mksCaShow:"إظهار",mksCaTypes:"أنواع المنتجات",mksCaNone:"لا توجد فئات بعد.",mksCaDoneShow:"{0} ظاهرة الآن.",mksCaDoneHide:"{0} مخفية الآن.",mksSeTerms:"إصدار القواعد",mksSeTermsQ:"تغيير إصدار القواعد؟",mksSeTermsBody:"سيُطلب من كل بائع الموافقة على القواعد من جديد قبل نشر إعلانه التالي.",
@@ -2428,7 +2430,7 @@ function isAdmin(){return S.staffRole==='admin';}
 // form's registrations, which the same desk checks in). Any other section bounces to Bookings.
 // Inside Riders the summary report stays admin-only (renderRiders).
 const DESK_TABS=['queue','waitlist','lockers','cashier','workshop']; // Lockers (2026-11-09): the desk gives them // the Waitlist (2026-11-09): a section of its own, opened by whoever opens Bookings // the Petromin registrations are a page inside Queue; workshop bikes come in at the desk
-const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','waitlist','lockers','safety','cashier','store','payments','inventory','workshop','community','badgereq','ask','testimonials','chat','market','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','inventory'],owner:['dashboard','queue','waitlist','lockers','safety','cashier','store','payments','inventory','workshop','community','badgereq','ask','testimonials','chat','market','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
+const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','waitlist','lockers','safety','cashier','store','payments','inventory','workshop','community','badgereq','ask','testimonials','results','chat','market','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','inventory'],owner:['dashboard','queue','waitlist','lockers','safety','cashier','store','payments','inventory','workshop','community','badgereq','ask','testimonials','results','chat','market','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
 function _roleTabs(role){return role==='admin'?_staffSections():(ROLE_TABS[role]||DESK_TABS).filter(_stoSecOk);}
 // The Store and Payments (2026-11-10) are sections only where the database has them (staff_store_ready, _stoProbe): not on
 // the rail, not among the Team page's sections, not in "every section" anywhere else. A catalogue-only database
@@ -2441,7 +2443,7 @@ function _deskTabOk(tab){return tab==='settings'||tab==='reports'&&S.staffRole!=
 // call into (a return's fleet check, a void's reason, the night summary). Every other part comes the first time something asks for it (its stand-in fetches it).
 // Before the role is known nothing is held back. People's rarely opened views (peopleapps, peoplemore: staff round s10,
 // item 47) come only when one is opened; a session's report (sessreport) with the desk's parts.
-const STAFF_PART_TABS={safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
+const STAFF_PART_TABS={safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],results:['results'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
 function _staffPartWanted(n){const tabs=STAFF_PART_TABS[n];if(!tabs||!S.staffRole)return true;return tabs.some(_deskTabOk);}
 // A staff account's own preferences (2026-10-09): staff.prefs through staff_my_prefs, with this
 // device's copy (cq_prefs, kept per account) read at once so a reload starts as the person left it.
@@ -3316,7 +3318,7 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission']);
+const _READ_RPC=new Set(['results_list','results_popup','staff_results','staff_result_get','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission']);
 function _fetchT(input,init){
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const _rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(String((input&&input.url)||input));
@@ -5114,7 +5116,7 @@ function _waiverCopy(s,e){const k=_waiverKind(s);return k==='blood'?(_bldVis(e)?
 // Arabic carry the full text; every other language shows the English one under a line that
 // says so. Bump PRIVACY_VERSION with any change to the text - it is the date on the notice -
 // and PRIVACY_ASK_FROM with it when riders must confirm the change.
-const PRIVACY_VERSION='2026-11-28';
+const PRIVACY_VERSION='2026-12-01'; // 2026-12-01: race and competition results (full names in posted results), no re-ask
 // The last version riders must confirm. A change the owner decides needs no fresh confirmation
 // (2026-10-03: the breakfast-venue row; the same day, Instagram follower counts; 2026-10-05: the
 // emergency contact, said again where it is asked; 2026-10-06: Run for Her runners' details to Sela
@@ -5199,6 +5201,7 @@ en:[
     ['Referrals: who referred you (if you make your account with a friend’s link or code), your own referral code, any reward a referral earned you before 10 November 2026 (none are given since; one already given stays valid until it expires), and a scrambled code for the browser a friend’s code was used in','Only if you use a friend’s link or code, or share your own. Our staff see who referred whom; a friend who referred you sees only how many friends joined and rode, never your name. The browser code cannot be turned back into anything about you.','Honouring a reward a referral earned before 10 November 2026 until it expires, and stopping misuse (one phone making many accounts)'],
     ['Badge requests: the badge you ask for, your comment and the proof you attach (a picture or a PDF), and our team’s answer','Always optional: only if you ask for a badge from your account page. Seen by you (except the proof, once sent) and our staff.','Deciding whether to give you the badge. The proof is deleted as soon as our team answers.'],
     ['Distance leaderboards: the distances of the bike sessions you finish, a distance our team enters for you, and a distance you add (one ride or a total over dates) with its proof (a picture or a PDF) and your comment','The leaderboards are worked out from your rides. Adding a distance is always optional. Members are ranked on the leaderboards that anyone can open: your full name, your place and your distance show there. The proof and comment are seen by you and our staff only.','Showing the leaderboards and their Gold, Silver and Bronze badges, and deciding whether to count a distance you add. The proof is deleted as soon as our team answers.'],
+    ['Race and competition results: when you take part in a race or competition (such as Race Arabia, Victory Lap or Masafat), your full name, your place, your category and your time, as the organisers publish them','Only when our team posts the results of an event you took part in. Shown to signed-in riders in our app and on our website, with a link to the organisers’ full results. We also note which posts your account has already seen, so each one pops up only once.','Sharing and celebrating our riders’ results'],
     ['Bookings and rides: rides booked, when you booked, your party, check-in and return times, bike used, payments, add-ons, waiver agreement, ratings, whether you said before a session that you are still coming or running late (and by about how many minutes), a note for the desk if you write one with a booking (seen only by you and our staff), and any bike problem you report from your ticket (the fault you pick, a short note if you add one, and when)','Created as you use the service','Running your rides, safety, payments and records. Our staff read a bike problem report to fix the bike.'],
     ['Your choice about ride news, and when you made it','Recorded when you choose','Knowing whether we may send you ride news'],
     ['Notifications on your phone or computer: your two switches, My rides (reminders, changes to rides you booked, waitlist places) and Community (a new challenge, the Saturday recap), when and on which device you set them, the words shown and this notice’s version, and the address your browser gives us to reach it','Always optional: only if you turn notifications on, in Account or with Remind me after a booking. Each switch turns off there as easily, and turning both off deletes that address.','Sending the notifications you chose and keeping proof of your choice. Each message passes, encrypted, through your browser’s own notification service, outside Saudi Arabia.'],
@@ -5278,6 +5281,7 @@ en:[
     '<strong>Technical error reports:</strong> deleted after 90 days.',
     '<strong>The proof you attach to a badge request:</strong> deleted as soon as our team answers the request.',
     '<strong>The proof you attach to a distance for the leaderboards:</strong> deleted as soon as our team answers; the distance itself is kept while you have an account.',
+    '<strong>Race and competition results:</strong> kept until our staff remove the post; which posts your account has seen is deleted with your account.',
     '<strong>Your Updates list:</strong> each message is deleted after 90 days.',
     '<strong>Booking reminders:</strong> kept until 30 days after we tell you, or after the reminder ends because the date can no longer be booked by you; deleted at once if you remove it, or when its date passes before booking opens.',
     '<strong>The Saturdays you plan to come:</strong> deleted when the month ends.',
@@ -5343,6 +5347,7 @@ ar:[
     ['الإحالات: من أحالك (إذا أنشأت حسابك عبر رابط صديق أو رمزه)، ورمز الإحالة الخاص بك، وأي مكافأة كسبتها لك إحالة قبل 10 نوفمبر 2026 (لا نمنح مكافآت جديدة منذ ذلك اليوم، وتبقى المكافأة الممنوحة صالحة حتى انتهاء مدتها)، ورمز مشفّر للمتصفح الذي استُخدم فيه رمز الصديق','فقط إذا استخدمت رابط صديق أو رمزه، أو شاركت رمزك. يرى موظفونا من أحال من؛ ولا يرى الصديق الذي أحالك إلا عدد الأصدقاء الذين انضموا وركبوا، ولا يرى اسمك أبدًا. ولا يمكن تحويل رمز المتصفح إلى أي معلومة عنك.','الوفاء بمكافأة كسبتها إحالة قبل 10 نوفمبر 2026 حتى انتهاء مدتها، ومنع إساءة الاستخدام (هاتف واحد ينشئ حسابات كثيرة)'],
     ['طلبات الأوسمة: الوسام الذي تطلبه، وتعليقك، والإثبات الذي ترفقه (صورة أو ملف PDF)، وردّ فريقنا','اختيارية دائمًا: فقط إذا طلبت وسامًا من صفحة حسابك. يراها أنت (عدا الإثبات بعد إرساله) وموظفونا.','تحديد ما إذا كنا سنمنحك الوسام. ويُحذف الإثبات فور ردّ فريقنا.'],
     ['لوحات المتصدرين للمسافات: مسافات جلسات الدراجة التي تُكملها، والمسافة التي يُدخلها فريقنا لك، والمسافة التي تضيفها (رحلة واحدة أو مجموع خلال فترة) مع إثباتها (صورة أو ملف PDF) وتعليقك','تُحسب اللوحات من رحلاتك. إضافة مسافة اختيارية دائمًا. يُرتَّب الأعضاء في لوحات يمكن لأي شخص فتحها: يظهر فيها اسمك الكامل ومركزك ومسافتك. الإثبات والتعليق لا يراهما إلا أنت وموظفونا.','عرض لوحات المتصدرين وأوسمتها الذهبية والفضية والبرونزية، وتحديد ما إذا كنا سنحتسب المسافة التي تضيفها. ويُحذف الإثبات فور ردّ فريقنا.'],
+    ['نتائج السباقات والمنافسات: عند مشاركتك في سباق أو منافسة (مثل ريس أرابيا أو فيكتوري لاب أو مسافات)، اسمك الكامل ومركزك وفئتك ووقتك كما ينشرها المنظمون','فقط عندما ينشر فريقنا نتائج فعالية شاركت فيها. تظهر للراكبين المسجلين في تطبيقنا وعلى موقعنا، مع رابط إلى النتائج الكاملة لدى المنظمين. ونسجّل أيضًا المنشورات التي رآها حسابك، لكي يظهر كل منشور مرة واحدة فقط.','مشاركة نتائج راكبينا والاحتفاء بها'],
     ['الحجوزات والرحلات: الرحلات المحجوزة، ووقت الحجز، ومرافقوك، وأوقات تسجيل الوصول والإرجاع، والدراجة المستخدمة، والمدفوعات، والإضافات، والموافقة على الإقرار، والتقييمات، وما إذا أكّدت قبل الجلسة أنك ما زلت قادمًا أو أنك ستتأخر (وبكم دقيقة تقريبًا)، وملاحظة لفريق الاستقبال إن كتبتها مع الحجز (لا يراها إلا أنت وموظفونا)، وأي مشكلة في الدراجة تُبلغ عنها من تذكرتك (العطل الذي تختاره، وملاحظة قصيرة إن أضفتها، ووقت البلاغ)','تُسجَّل أثناء استخدامك للخدمة','تشغيل رحلاتك، والسلامة، والمدفوعات، والسجلات. يقرأ موظفونا بلاغ مشكلة الدراجة لإصلاحها.'],
     ['اختيارك بشأن أخبار الرحلات ووقت اختيارك','يُسجَّل عند اختيارك','معرفة ما إذا كان يحق لنا إرسال أخبار الرحلات إليك'],
     ['الإشعارات على هاتفك أو حاسوبك: مفتاحاك، رحلاتي (التذكيرات، والتغييرات على الرحلات التي حجزتها، والأماكن من قائمة الانتظار) والمجتمع (تحدٍّ جديد، وملخص السبت)، ومتى ضبطتهما وعلى أي جهاز، والكلمات المعروضة، وإصدار هذا الإشعار، والعنوان الذي يعطينا إياه متصفحك للوصول إليه','اختيارية دائمًا: فقط إذا فعّلت الإشعارات، من الحساب أو بزر ذكّرني بعد الحجز. ويُطفأ كل مفتاح من هناك بالسهولة نفسها، وإطفاء الاثنين يحذف ذلك العنوان.','إرسال الإشعارات التي اخترتها والاحتفاظ بإثبات اختيارك. تمر كل رسالة مشفّرةً عبر خدمة الإشعارات الخاصة بمتصفحك، خارج المملكة العربية السعودية.'],
@@ -5422,6 +5427,7 @@ ar:[
     '<strong>تقارير الأخطاء التقنية:</strong> تُحذف بعد 90 يومًا.',
     '<strong>الإثبات الذي ترفقه بطلب وسام:</strong> يُحذف فور ردّ فريقنا على الطلب.',
     '<strong>الإثبات الذي ترفقه بمسافة للوحات المتصدرين:</strong> يُحذف فور ردّ فريقنا؛ وتُحفظ المسافة نفسها ما دام حسابك قائمًا.',
+    '<strong>نتائج السباقات والمنافسات:</strong> نحتفظ بها حتى يزيل موظفونا المنشور؛ وتُحذف سجلات المنشورات التي رآها حسابك مع حسابك.',
     '<strong>قائمة التحديثات:</strong> تُحذف كل رسالة بعد 90 يومًا.',
     '<strong>تذكيرات الحجز:</strong> تُحفظ حتى 30 يومًا بعد إخبارك، أو بعد انتهاء التذكير لأن الموعد لم يعد متاحًا لك؛ وتُحذف فورًا إن أزلتها، أو عند مرور الموعد قبل فتح الحجز.',
     '<strong>أيام السبت التي تنوي الحضور فيها:</strong> تُحذف بانتهاء الشهر.',
@@ -8128,12 +8134,12 @@ let _navRestoring=false;
 // them its cached shell; both carry the same list, and tests/paths.spec.ts checks the three agree.
 // Bookings stays date-less (the 2026-09-22 rule: it opens on tonight's ride): a ride picked on the
 // page adds ?session=<id>, so that link can be shared, and a plain /bookings still lands on tonight.
-const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
+const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',results:'race-results',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
 const CUST_PATHS={register:'reserve',myrides:'my-bookings',account:'account',members:'members'};
 // The account page's three parts (the owner, 2026-11-09): Account at /account, then /account/stats and /account/badges.
 const ACC_VIEWS=['account','stats','badges'];
 // The Account part is a menu whose rows open small pages (the user, 2026-11-10), each at /account/<page>.
-const ACC_PAGES=['personal','contact','residence','emergency','riding','sport','about','wallet','invite','ambassador','volunteer','purchases','company','notifications','updates','help','testimonial','safety','delete'];
+const ACC_PAGES=['personal','contact','residence','emergency','riding','sport','about','wallet','invite','ambassador','volunteer','purchases','company','notifications','updates','help','testimonial','safety','results','delete'];
 // A signed-out visitor's two pages: Sign in at /, Create account at /signup (the owner, 2026-09-28),
 // so a link can open the sign-up itself. Signed in, /signup is just /.
 const SIGNUP_PATH='signup';
@@ -17004,6 +17010,7 @@ function setStaffTab(tab,o){
   else if(tab==='badgereq')renderBadgeRequests();
   else if(tab==='ask')renderAsk();
   else if(tab==='testimonials')renderTestimonials();
+  else if(tab==='results')renderResults(); // race results (2026-12-01, migration 20261201130000)
   else if(tab==='safety')renderSafety(); // safety feedback (2026-11-21, migration 20261121400000)
   else if(tab==='chat')renderChat(); // the Community chat (2026-11-20, migration 20261120233000)
   else if(tab==='market')renderMarket();
@@ -17407,7 +17414,7 @@ function _meetLL(s){
 }
 function _meetNm(s){return String((s&&((S.lang==='ar'&&s.meet_name_ar)||s.meet_name))||'').trim();}
 
-const _SNAV_ICON={reports:'print',store:'bag',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',chat:'chat',safety:'shield',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
+const _SNAV_ICON={reports:'print',store:'bag',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',results:'flag',chat:'chat',safety:'shield',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
 // Icons make the collapsed hover-rail usable (64px shows art only, labels appear on hover).
 function _fillNavIcons(){
   if(!_ART.bag)_ART.bag='<path opacity=".35" d="M4 8h16l-1.1 12.2A2 2 0 0 1 16.9 22H7.1a2 2 0 0 1-2-1.8z"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9h-2V6.5a2 2 0 0 0-4 0V9z"/>'; // the Store's mark (2026-11-10), kept here for the same reason
@@ -17516,6 +17523,7 @@ function renderStaffTabs(){
   document.getElementById('tab-ask')       .classList.toggle('active',S.staffTab==='ask');
   _askRailSync();if(!S._askCAt&&S._staffAuthed&&_deskTabOk('ask'))_askCount(); // Ask's name, and the answers waiting for approval (then _secPolls)
   document.getElementById('tab-testimonials').classList.toggle('active',S.staffTab==='testimonials');
+  document.getElementById('tab-results').classList.toggle('active',S.staffTab==='results');
   _tsmRailSync();if(!S._tsmCAt&&S._staffAuthed&&_deskTabOk('testimonials'))_tsmCount(); // Testimonials' name, and those waiting for review (then _secPolls)
   document.getElementById('tab-chat')      .classList.toggle('active',S.staffTab==='chat');
   document.getElementById('tab-safety')    .classList.toggle('active',S.staffTab==='safety');
@@ -19333,7 +19341,7 @@ const _N6T_REC='cq_gs_recent',_N6T_KIND_TAB={booking:'queue',acct:'community',bi
 // Every command says its keyboard shortcut (when this device has them on) and answers to its name in English and Arabic
 // whatever the language on screen (s10, item 29).
 const GS_AKA={dashboard:'لوحة القيادة',queue:'الحجوزات',waitlist:'قائمة الانتظار',sessions:'الجلسات',lockers:'الخزائن',cashier:'المبيعات till',store:'المتجر',payments:'المدفوعات',
-  inventory:'المخزون',workshop:'الورشة',community:'الأشخاص accounts',badgereq:'طلبات الأوسمة',ask:'اسأل',testimonials:'الشهادات',market:'السوق',ambassadors:'السفراء',volunteers:'المتطوعون',vendors:'الموردون',website:'الموقع',
+  inventory:'المخزون',workshop:'الورشة',community:'الأشخاص accounts',badgereq:'طلبات الأوسمة',ask:'اسأل',testimonials:'الشهادات',results:'النتائج',market:'السوق',ambassadors:'السفراء',volunteers:'المتطوعون',vendors:'الموردون',website:'الموقع',
   catalog:'كتالوج الدراجات',messages:'الرسائل',analytics:'التحليلات',history:'السجل',team:'الفريق',settings:'الإعدادات',next:'تسجيل دخول التالي',walkin:'زيارة مباشرة',scan:'مسح التذكرة',newsess:'جلسة جديدة',closeout:'إنهاء الليلة'};
 function _gsAka(k,lk){return(GS_AKA[k]||'')+' '+((LANG.en||{})[lk]||'');}
 // Ctrl K opens every sub-view too ("People › Applications", "Analytics › Ratings"): one per SUB_PATHS entry named here
@@ -21642,6 +21650,7 @@ function _renderStaffTab(bg){ // bg: a repaint for data that arrived, not for so
   else if(tab==='community')renderCommunity();
   else if(tab==='badgereq'){if(!bg)renderBadgeRequests();} // its own loader: the desk's data has nothing for it
   else if(tab==='testimonials'){if(!bg)renderTestimonials();} // its own loader
+  else if(tab==='results'){if(!bg)renderResults();} // its own loader (race results, 2026-12-01)
   else if(tab==='safety'){if(!bg)renderSafety();} // its own loader (2026-11-21)
   else if(tab==='chat'){if(!bg)renderChat();else{const f=globalThis['_chs'+'Paint'];if(typeof f==='function')f();}} // its own loader, live by itself; the desk's data (the writers' names) only redraws what changed, by a built name (the part's own)
   else if(tab==='market'){if(!bg)renderMarket();} // its own loaders
@@ -22937,6 +22946,71 @@ function _sfyCards(){
     tp.innerHTML=_sfyBtn(g);if(el.innerHTML!==tp.innerHTML)el.innerHTML=tp.innerHTML;
   }
 }
+// ── Race results (the user, 2026-12-01: "share race/competition results Like announce race arabia or victory lap results
+// or masafat maybe as an announcement when they enter the website or login and they can find it in other places too";
+// migration 20261201130000). Staff post them (People > Results). A signed-in rider's app asks results_popup once per page
+// life from the start-up chain (_forceRatingPrompt, after a forced rating, before the testimonial ask): the newest post
+// meant to pop up that the account has not seen (shown once, centred, and marked seen at once), the sessions that have a
+// post (their past booking shows Results, _rslBtn), and the newest post (the Community tab's card, _rslHubCard). Account >
+// Results (/account/results) lists them all. The post and the page are rider-results.js (RSL_V), fetched when needed.
+const RSL_V=''; // build stamps a hash of rider-results.js
+function _rslCust(){const c=S.loggedIn;return c&&c.session_token?c:null;}
+function _rslD(){const c=_rslCust(),P=S._rslP;return c&&P&&P.id===c.id&&P.d?P.d:null;}
+function _rslRead(c){
+  const P=S._rslP={id:c.id,busy:true,d:null,shown:false};
+  Promise.resolve(sb.rpc('results_popup',{p_id:c.id,p_token:c.session_token})).then(r=>{
+    if(S._rslP!==P)return;P.busy=false;
+    const d=r&&!r.error?r.data:null;
+    if(d&&d.ok===true)P.d=d;else if(r&&r.error&&_rpcAbsent(r.error))S._rslGone=true;
+    _rslAfter();
+  },()=>{if(S._rslP===P){P.busy=false;_rslAfter();}});
+}
+function _rslAfter(){_rslSlots();_forceRatingPrompt();}
+// The start-up chain's turn: true while the read is out or the pop-up is open (nothing else opens over it).
+function _rslPopTurn(){
+  const c=_rslCust();if(!c||!sb||S._rslGone)return false;
+  const P=S._rslP;
+  if(!P||P.id!==c.id){_rslRead(c);return true;}
+  if(P.busy)return true;
+  const it=P.d&&P.d.item;if(!it||P.shown)return false;
+  const m=document.getElementById('confirm-modal');if(m&&m.style.display==='block')return true; // another pop-up first
+  P.shown=true;
+  Promise.resolve(sb.rpc('result_seen',{p_id:c.id,p_token:c.session_token,p_rid:Number(it.id)})).then(r=>{if(r&&r.error)_writeErr(r,'result seen');},()=>{}); // shown once: it never pops up again, here or on the website
+  _rslOpen(String(it.id),it);return true;
+}
+function _rslLoad(){
+  window._rslDeps={ic:_cuIc,skel:skeletonList,offline:_offlineStop,absent:_rpcAbsent,date:shortDate,acc:()=>setCustTab('account','results')};
+  if(window._rsfPage)return Promise.resolve(true);
+  if(S._rslLoading)return S._rslLoading;
+  return(S._rslLoading=new Promise(res=>{
+    const s=document.createElement('script');s.src='/rider-results.js?v='+RSL_V;
+    s.onload=()=>{S._rslLoading=null;res(!!window._rsfPage);};
+    s.onerror=()=>{S._rslLoading=null;s.remove();res(false);};
+    document.head.appendChild(s);
+  }));
+}
+function _rslPageOpen(){_rslLoad().then(ok=>{if(ok)window._rsfPage();else toast(t('errConnection'),'error');});}
+// One post in a centred pop-up: by its id (read whole), or the pop-up's post as results_popup gave it.
+function _rslOpen(id,item){_rslLoad().then(ok=>{if(ok)window._rsfOpen(Number(id),item&&typeof item==='object'?item:null);else toast(t('errConnection'),'error');});}
+// A past booking of a session with a post: Results.
+function _rslBtn(sid){
+  const d=_rslD(),id=d&&d.sessions?d.sessions[String(sid)]:null;if(!id)return'';
+  return`<button type="button" class="btn-sm btn-secondary cu-f1 rsl-btn" data-on-click="${_on("_rslOpen",String(id))}">${_cuIc('flag')} ${esc(t('rslSee'))}</button>`;
+}
+function _rslSlots(){
+  document.querySelectorAll('#mr-past .rsl-slot[data-rsl-s]').forEach(el=>{const h=_rslBtn(el.dataset.rslS);if(el.innerHTML!==h)el.innerHTML=h;});
+  document.querySelectorAll('.hub-rsl-slot').forEach(el=>{const h=_rslHubInner();if(el.innerHTML!==h)el.innerHTML=h;});
+}
+// The Community tab's card: the newest post, See results and All results.
+function _rslHubInner(){
+  const d=_rslD(),p=d&&d.latest;if(!p)return'';
+  const ar=S.lang==='ar',ev=(ar&&p.event_ar)||p.event||'',ti=(ar&&p.title_ar)||p.title||'',dt=p.date?shortDate(String(p.date).slice(0,10)):'';
+  return`<div class="hub-card hub-flat rsl-hub"><span class="hub-k">${_cuIc('flag',16)} ${esc(t('rslLatest'))}</span>
+    <strong class="hub-name"><bdi>${esc(ti)}</bdi></strong><div class="hub-meta"><bdi>${esc(ev)}</bdi>${dt?` · <bdi>${esc(dt)}</bdi>`:''}</div>
+    <div class="rsl-hub-acts"><button type="button" class="btn-secondary hub-wide" data-on-click="${_on("_rslOpen",String(p.id))}">${esc(t('rslSee'))}</button>
+    <button type="button" class="btn-secondary hub-wide" data-on-click="${_on("setCustTab","account","results")}">${esc(t('rslAll'))}</button></div></div>`;
+}
+function _rslHubCard(){return _rslCust()?`<div class="hub-rsl-slot">${_rslHubInner()}</div>`:'';}
 // My bookings painted: asked at most once in five minutes, only with a past booking from the last 60 days on screen.
 function _sfyCheck(cust,past){
   if(!cust||!cust.session_token||S._sfyGone||!past||!past.length)return;
@@ -23077,7 +23151,7 @@ function renderBookingTicket(entries,opts){
       ${_rideKind(sess)==='snd96'?'':`<button class="btn-sm btn-secondary cu-act88" data-on-click="${_on("showRescheduleModal",primary.sessionId)}">${ICON_RESCHEDULE} ${t('rescheduleBtn')}</button>`}`}
       <button class="btn-sm btn-red cu-act88" data-on-click="${_on("showCancelReasonModal",primary.id)}">${t(_allWl?'leaveWlBtn':'cancelBooking')}</button>
     </div>`:((opts.bookAgain&&!opts.card)?`<div class="cu-tk-actions">
-      ${rateBtn}<span class="sfy-slot" data-sfy-g="${esc(String(primary.id))}">${_sfyBtn(g) /* Safety feedback (2026-11-21) */}</span>
+      ${rateBtn}<span class="sfy-slot" data-sfy-g="${esc(String(primary.id))}">${_sfyBtn(g) /* Safety feedback (2026-11-21) */}</span><span class="rsl-slot" data-rsl-s="${esc(String(primary.sessionId||''))}">${_rslBtn(primary.sessionId) /* the session's race results (2026-12-01) */}</span>
       ${(_isRun(sess)||_isRace(sess)||_isBlood(sess))?'':`<button class="btn-sm btn-green cu-act110" data-on-click="${_on("bookAgain",_ids)}">${_cuIc('again')} ${t('bookAgainBtn')}</button>`}
     </div>`:'');
   // cu-num-3: a one- or two-digit number ("#7", "#45"), which the circuit's ticket draws larger still (2026-11-15).
@@ -23642,7 +23716,7 @@ function _forceRatingPrompt(){
   if(_forceRaceRegPrompt())return; // then a Defe runner's "Have you registered for the race?" (2026-10-18)
   if(_forceKtCbPrompt())return; // then Road Carbon on the KAUST Triathlon: subject to availability (2026-11-29)
   const id=_pendingRatingId();if(id)openRateModal(id,true);
-  else _tstAskCheck(); // nothing else waiting: the one-time ask about an old comment (testimonials, 2026-11-18), when it is due
+  else if(!_rslPopTurn())_tstAskCheck(); // then a new race results post (2026-12-01); nothing else waiting: the one-time ask about an old comment (testimonials, 2026-11-18), when it is due
 }
 function openRateModal(id,forced){
   const e=_qGet(id);if(!e)return;
@@ -24662,7 +24736,7 @@ function _hubLoad(){
   // (moved from Account, 2026-11-11), its words, and the volunteer portal's address. Since 2026-11-13 (R9, R10) also the
   // ticket's own reading of a session for the next session's card: its two times, the moments they fall on, where it
   // meets (held back as the ticket holds it) and the ticket's map button.
-  window._hubDeps={board:_dbdPage,inv:_invShare,invLabel:()=>t('invBtn'),vol:VOL_PORTAL,askV:ASK_HUB_V,
+  window._hubDeps={board:_dbdPage,rsl:_rslHubCard,inv:_invShare,invLabel:()=>t('invBtn'),vol:VOL_PORTAL,askV:ASK_HUB_V,
     slots:parseSlots,hm:fmt12h,at:_ksaAt,gathers:_gathersTime,bike:_needsBike,collect:sessionCollectTime,wlCollect:_wlCollectTime,
     venue:_venueName,held:_meetHeld,meets:_meetsAt,dir:_dirBtnHtml,
     p5:_p5Tab, // under five rides: the path for the challenge's slot, with its words (new features build F1)
@@ -31495,6 +31569,162 @@ function renderSafety(){
 const TSM_AB={saturday:'qtAbSat',session:'qtAbSess',learn:'qtAbLearn',event:'qtAbEvent',workshop:'qtAbShop',other:'qtAbOther'};
 const TSM_SRC={web:'qtSrcWeb',app:'qtSrcApp',rating:'qtSrcRating',old_comment:'qtSrcOld',staff:'qtSrcStaff'};
 const TSM_ST={pending:'qtStWait',published:'qtStPub',rejected:'qtStRej',hidden:'qtStHid'};
+// ── Staff: Race results (People > Results, /race-results; the user, 2026-12-01; migration 20261201130000) ──────────
+// Posts staff write after a race (Race Arabia, Victory Lap, Masafat...): the event, a title and a text (Arabic optional), the
+// event's date, a photo or poster, the organiser's full results link, the sessions it belongs to (their past bookings show
+// Results) and a list of places with full names (the user's pick). A published post with "Pop up" opens once for every
+// signed-in rider it reaches (members only when ticked), in the app and on the website; every published post is under
+// Account > Results. Draft / Published, Edit, Delete (second tap); each write logged. Keys rsx*, never t* (the split trap).
+const RSX_ERR={EVENT:'rsxEEvent',TITLE:'rsxETitle',LINK:'rsxELink',PHOTO:'rsxEPhoto',DATE:'rsxEDate',GONE:'rsxEGone'};
+const RSX_PHOTO_MAX=600000;
+async function _rsxLoad(force){
+  if(S._rsxBusy||(!force&&S._rsx&&Date.now()-S._rsxAt<6e4))return;
+  S._rsxBusy=true;S._rsxErr=false;
+  let r;try{r=await sb.rpc('staff_results');}catch(e){r={error:e};}
+  S._rsxBusy=false;S._rsxAt=Date.now();
+  if(r&&r.error){if(_rpcAbsent(r.error))S._rsxGone=true;else S._rsxErr=true;}
+  else S._rsx=Array.isArray(r.data)?r.data:[];
+  if(S.view==='staff'&&S.staffTab==='results')renderResults();
+}
+function _rsxPick(x,en,ar){return String((x&&(x[en]||x[ar]))||'');}
+function _rsxRow(x){
+  const id=x.id,ro=!_editOk('results'),del=S._rsxSure==='del|'+id,pub=x.status==='published';
+  const b=(cls,fn,label,arg)=>`<button type="button" class="btn-sm ${cls}" data-on-click="${_on(fn,String(id),arg)}">${esc(label)}</button>`;
+  const acts=ro?'':b('btn-secondary','_rsxEdit',t('rsxEdit'))+b(pub?'btn-secondary':'btn-primary','_rsxStatus',t(pub?'rsxUnpub':'rsxPublish'),pub?'draft':'published')+b(del?'btn-red':'btn-secondary','_rsxDel',t(del?'rsxDelSure':'rsxDel'));
+  const dt=x.date?shortDate(String(x.date).slice(0,10)):'';
+  return`<div class="tsm-row rsx-row" data-rid="${esc(String(id))}">
+    <div class="tsm-h"><span class="tsm-chip tsm-c-${pub?'published':'pending'}">${esc(t(pub?'rsxPub':'rsxDraft'))}</span>${x.popup?`<span class="tsm-chip">${esc(t('rsxPopChip'))}</span>`:''}${x.members_only?`<span class="tsm-chip">${esc(t('rsxMemChip'))}</span>`:''}</div>
+    <strong class="rsx-t"><bdi>${esc(_rsxPick(x,'title','title_ar'))}</bdi></strong>
+    <div class="tsm-meta"><span><bdi>${esc(_rsxPick(x,'event','event_ar'))}</bdi>${dt?' · '+esc(dt):''}${Number(x.rows)?' · '+esc(t('rsxRowsN').replace('{0}',Number(x.rows))):''}</span>
+      <span>${pub?esc(t('rsxSeen').replace('{0}',Number(x.seen)||0))+' · ':''}${esc(t('rsxUpd').replace('{0}',fmtStamp(x.updated_at)))}${x.updated_by?' · <bdi>'+esc(x.updated_by)+'</bdi>':''}</span></div>
+    ${acts?`<div class="tsm-acts">${acts}</div>`:''}</div>`;
+}
+function renderResults(){
+  const el=document.getElementById('tab-results');if(!el)return;
+  _rsxLoad();
+  let body;
+  if(S._rsxGone)body=_emptyState(t('rsxNoDb'));
+  else if(S._rsxEd)body=_rsxEdHtml();
+  else if(!S._rsx)body=S._rsxErr?_loadErr(t('errConnection'),_on('_rsxLoad',true)):skeletonList();
+  else body=`<div class="tsm-top-acts rsx-top">${_editOk('results')?`<button type="button" class="btn-sm btn-primary rsx-new" data-on-click="${_on('_rsxEdit','')}">${esc(t('rsxNew'))}</button>`:''}</div>
+    <div id="rsx-list">${S._rsx.length?S._rsx.map(_rsxRow).join(''):`<div class="am-meta tsm-none">${esc(t('rsxNone'))}</div>`}</div>`;
+  el.innerHTML=`<h1 class="page-title">${esc(t('rsxTitle'))}</h1><div class="form-section ws-mt0">${body}</div>`;
+}
+// The editor: S._rsxEd = {id, f:{fields}, ph (photo: data URL, '' none, null unchanged), busy, err}.
+async function _rsxEdit(id){
+  if(!_editOk('results')){_roRefusal();return;}
+  S._rsxSure=null;
+  if(!id){S._rsxEd={id:null,f:{event:'',event_ar:'',title:'',title_ar:'',date:'',body:'',body_ar:'',link:'',rows:'',sessions:[],members_only:false,popup:true},ph:null,cur:'',busy:false,err:''};renderResults();return;}
+  S._rsxEd={id,f:null,ph:null,cur:'',busy:true,err:''};renderResults();
+  let r;try{r=await sb.rpc('staff_result_get',{p_rid:Number(id)});}catch(e){r={error:e};}
+  const E=S._rsxEd;if(!E||E.id!==id)return;
+  if(r&&r.error||!r||!r.data){S._rsxEd=null;if(r&&r.error)_writeErr(r,'results read');else toast(t('rsxEGone'),'error');renderResults();return;}
+  const x=r.data;
+  E.f={event:x.event||'',event_ar:x.event_ar||'',title:x.title||'',title_ar:x.title_ar||'',date:x.date?String(x.date).slice(0,10):'',body:x.body||'',body_ar:x.body_ar||'',link:x.link||'',
+    rows:(Array.isArray(x.standings)?x.standings:[]).map(w=>[w.p,w.n,w.c,w.t].map(v=>String(v||'').replace(/[\t\n]/g,' ')).join('\t').replace(/\t+$/,'')).join('\n'),
+    sessions:Array.isArray(x.sessions)?x.sessions.map(String):[],members_only:!!x.members_only,popup:x.popup!==false,status:x.status};
+  E.cur=x.photo_url||'';E.busy=false;renderResults();
+}
+function _rsxIn(k,el){const E=S._rsxEd;if(!E||!E.f)return;E.f[k]=el.type==='checkbox'?!!el.checked:el.value;if(k==='rows'){const n=document.getElementById('rsx-rows-n');if(n)n.textContent=t('rsxRowsN').replace('{0}',_rsxRows(el.value).length);}}
+function _rsxSessT(sid,el){const E=S._rsxEd;if(!E||!E.f)return;const l=E.f.sessions.filter(x=>x!==sid);if(el.checked)l.push(sid);E.f.sessions=l;}
+// The places as pasted: one per line, place, name, category and time apart by tabs (a spreadsheet's copy) or commas.
+function _rsxRows(txt){
+  return String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,300).map(l=>{
+    const p=(l.includes('\t')?l.split('\t'):l.split(',')).map(v=>v.trim());
+    return{p:p[0]||'',n:p[1]||'',c:p[2]||'',t:p.slice(3).join(', ')};
+  }).filter(r=>r.p||r.n);
+}
+function _rsxSessOpts(E){
+  const from=new Date(Date.now()-120*864e5).toISOString().slice(0,10),to=new Date(Date.now()+864e5).toISOString().slice(0,10);
+  const L=allSessions().filter(s=>{const d=String(s.session_date||s.id||'').slice(0,10);return E.f.sessions.includes(String(s.id))||(d>=from&&d<=to&&s.status!=='cancelled');})
+    .sort((a,b)=>String(b.session_date||b.id).localeCompare(String(a.session_date||a.id))).slice(0,60);
+  if(!L.length)return`<div class="am-meta">${esc(t('rsxNoSess'))}</div>`;
+  return`<div class="rsx-sess">${L.map(s=>{const sid=String(s.id),on=E.f.sessions.includes(sid);return`<label class="rsx-chk"><input type="checkbox"${on?' checked':''} data-on-change="${_on('_rsxSessT',sid,_EL)}"> <span><bdi>${esc(_sessLabel(s)||sid)}</bdi></span></label>`;}).join('')}</div>`;
+}
+function _rsxEdHtml(){
+  const E=S._rsxEd;if(!E.f)return skeletonList();
+  const F=E.f,dis=E.busy?' disabled':'';
+  const inp=(k,lbl,attrs)=>`<div class="form-group"><label for="rsx-${k}">${esc(t(lbl))}</label><input id="rsx-${k}" ${attrs||'type="text"'} value="${esc(F[k]||'')}"${dis} data-on-input="${_on('_rsxIn',k,_EL)}"></div>`;
+  const ta=(k,lbl,max,rows,dir)=>`<div class="form-group"><label for="rsx-${k}">${esc(t(lbl))}</label><textarea id="rsx-${k}" rows="${rows}" maxlength="${max}"${dir?` dir="${dir}"`:' dir="auto"'}${dis} data-on-input="${_on('_rsxIn',k,_EL)}">${esc(F[k]||'')}</textarea></div>`;
+  const chk=(k,lbl)=>`<label class="rsx-chk"><input type="checkbox" id="rsx-${k}"${F[k]?' checked':''}${dis} data-on-change="${_on('_rsxIn',k,_EL)}"> <span>${esc(t(lbl))}</span></label>`;
+  const ph=E.ph!==null?E.ph:E.cur;
+  const pub=F.status==='published';
+  return`<div class="rsx-ed">
+    <div class="rsx-2">${inp('event','rsxEvent','type="text" maxlength="120"')}${inp('event_ar','rsxEventAr','type="text" maxlength="120" dir="rtl"')}</div>
+    <div class="rsx-2">${inp('title','rsxTitleL','type="text" maxlength="160"')}${inp('title_ar','rsxTitleAr','type="text" maxlength="160" dir="rtl"')}</div>
+    <div class="rsx-2">${inp('date','rsxDate','type="date"')}${inp('link','rsxLink','type="url" maxlength="500" dir="ltr" placeholder="https://"')}</div>
+    ${ta('body','rsxBody',3000,4)}${ta('body_ar','rsxBodyAr',3000,4,'rtl')}
+    <div class="form-group"><label for="rsx-ph">${esc(t('rsxPhoto'))}</label>${ph?`<img class="tsm-img rsx-img" src="${esc(ph)}" alt="">`:''}
+      <input id="rsx-ph" type="file" accept="image/*"${dis} data-on-change="${_on('_rsxPhoto',_EL)}">${ph?`<button type="button" class="btn-sm btn-secondary"${dis} data-on-click="${_on('_rsxPhotoDrop')}">${esc(t('rsxPhDrop'))}</button>`:''}</div>
+    <div class="form-group"><label for="rsx-rows">${esc(t('rsxRows'))}</label><div class="am-meta">${esc(t('rsxRowsHelp'))}</div>
+      <textarea id="rsx-rows" rows="8" dir="auto" maxlength="40000"${dis} data-on-input="${_on('_rsxIn','rows',_EL)}">${esc(F.rows||'')}</textarea><div class="am-meta" id="rsx-rows-n">${esc(t('rsxRowsN').replace('{0}',_rsxRows(F.rows).length))}</div></div>
+    <fieldset class="form-group rsx-fs"><legend>${esc(t('rsxSess'))}</legend>${_rsxSessOpts(E)}</fieldset>
+    <div class="form-group">${chk('popup','rsxPop')}${chk('members_only','rsxMem')}</div>
+    ${E.err?`<div class="cu-acc-err" role="alert">${esc(E.err)}</div>`:''}
+    <div class="tsm-acts"><button type="button" class="btn-primary rsx-pub"${dis} data-on-click="${_on('_rsxSave','published')}">${esc(t(pub?'rsxSave':'rsxPublish'))}</button>
+      ${pub?'':`<button type="button" class="btn-secondary rsx-draft"${dis} data-on-click="${_on('_rsxSave','draft')}">${esc(t('rsxSaveDraft'))}</button>`}
+      <button type="button" class="btn-secondary rsx-cancel"${dis} data-on-click="${_on('_rsxCancel')}">${esc(t('rsxCancel'))}</button></div></div>`;
+}
+function _rsxCancel(){const E=S._rsxEd;if(E&&E.busy)return;S._rsxEd=null;renderResults();}
+async function _rsxPhoto(el){
+  const E=S._rsxEd,f=el&&el.files&&el.files[0];if(!E||!f)return;
+  const u=await _rsxFit(f);
+  if(!u){E.err=t('rsxEPhoto');renderResults();return;}
+  E.ph=u;E.err='';renderResults();
+}
+function _rsxPhotoDrop(){const E=S._rsxEd;if(!E||E.busy)return;E.ph='';E.cur='';renderResults();}
+// A photo small enough for the database (600,000 bytes as a data: URL): the long side 1400 px, a JPEG from 0.82 down.
+async function _rsxFit(f){
+  try{
+    let im;try{im=await createImageBitmap(f);}catch(_){im=await new Promise((ok,no)=>{const u=URL.createObjectURL(f),x=new Image();x.onload=()=>{URL.revokeObjectURL(u);ok(x);};x.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'));};x.src=u;});}
+    const W=im.width||im.naturalWidth,H=im.height||im.naturalHeight;
+    for(let side=1400;side>=400;side=Math.round(side*.75)){
+      const k=Math.min(1,side/Math.max(W,H,1)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+      const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);
+      for(let q=.82;q>=.4;q-=.1){const u=c.toDataURL('image/jpeg',q);if(u.length<=RSX_PHOTO_MAX&&/^data:image\/jpeg;base64,/.test(u))return u;}
+    }
+  }catch(_){}
+  return'';
+}
+async function _rsxSave(status){
+  const E=S._rsxEd;if(!E||!E.f||E.busy)return;
+  const F=E.f;
+  if(!F.event.trim()){E.err=t('rsxEEvent');renderResults();return;}
+  if(!F.title.trim()){E.err=t('rsxETitle');renderResults();return;}
+  if(F.link.trim()&&!/^https:\/\/\S+$/.test(F.link.trim())){E.err=t('rsxELink');renderResults();return;}
+  E.busy=true;E.err='';renderResults();
+  const p={id:E.id||'',event:F.event,event_ar:F.event_ar,title:F.title,title_ar:F.title_ar,date:F.date||'',body:F.body,body_ar:F.body_ar,link:F.link.trim(),
+    sessions:F.sessions,standings:_rsxRows(F.rows),members_only:!!F.members_only,popup:!!F.popup,status,by:_opName()||null};
+  if(E.ph!==null)p.photo=E.ph; // '' removes it; absent keeps it
+  let r;try{r=await sb.rpc('staff_result_save',{p});}catch(e){r={error:e};}
+  E.busy=false;
+  if(r&&r.error){const k=RSX_ERR[String(r.error.message||'').trim()];if(k){E.err=t(k);renderResults();return;}_writeErr(r,'results save');renderResults();return;}
+  const msg=t(status==='published'?'rsxDonePub':'rsxDoneSave').replace('{0}',F.title);
+  logAction(msg,{k:'results',e:'results',id:String(r.data)});toast(msg,'success');
+  S._rsxEd=null;await _rsxLoad(true);
+}
+async function _rsxStatus(id,status){
+  if(!_editOk('results')){_roRefusal();return;}
+  let g;try{g=await sb.rpc('staff_result_get',{p_rid:Number(id)});}catch(e){g={error:e};}
+  if(g&&g.error||!g||!g.data){if(g&&g.error)_writeErr(g,'results read');_rsxLoad(true);return;}
+  const x=g.data;
+  const p={id:String(id),event:x.event,event_ar:x.event_ar,title:x.title,title_ar:x.title_ar,date:x.date||'',body:x.body,body_ar:x.body_ar,link:x.link||'',
+    sessions:x.sessions||[],standings:x.standings||[],members_only:!!x.members_only,popup:x.popup!==false,status,by:_opName()||null};
+  let r;try{r=await sb.rpc('staff_result_save',{p});}catch(e){r={error:e};}
+  if(r&&r.error){_writeErr(r,'results status');return;}
+  const msg=t(status==='published'?'rsxDonePub':'rsxDoneSave').replace('{0}',x.title);
+  logAction(msg,{k:'results',e:'results',id:String(id)});toast(msg,'success');_rsxLoad(true);
+}
+async function _rsxDel(id){
+  if(!_editOk('results')){_roRefusal();return;}
+  const key='del|'+id;if(S._rsxSure!==key){S._rsxSure=key;renderResults();return;}
+  S._rsxSure=null;
+  const x=(S._rsx||[]).find(y=>String(y.id)===String(id));
+  let r;try{r=await sb.rpc('staff_result_delete',{p_rid:Number(id)});}catch(e){r={error:e};}
+  if(r&&r.error){_writeErr(r,'results delete');renderResults();return;}
+  const msg=t('rsxDoneDel').replace('{0}',(x&&x.title)||'');
+  logAction(msg,{k:'results',e:'results',id:String(id)});toast(msg,'success');_rsxLoad(true);
+}
 const TSM_PUBLIC='https://micromobility.sa/testimonials';
 function _tsmV(){return S._tsmV||(S._tsmV={f:'pending',q:'',about:'',src:'',stars:'',ph:'',feat:'',sort:'new',n:40});}
 async function _tsmLoad(force){
@@ -35467,7 +35697,7 @@ function renderAccount(){
         ${row('personal','person')}${row('contact','phone')}${row('residence','pin')}${row('emergency','people')}${row('riding','bike')}${row('sport','run')}${row('about','info')}
       </div></div>
       <div class="acc-grp" id="acc-g-activity"><h2 class="acc-grp-h">${t('accGrpActivity')}</h2><div class="acc-list">
-        ${row('ambassador','flag')}${row('volunteer','clock')}${row('purchases','doc')}${row('company','briefcase')}${row('testimonial','star') /* Write a testimonial (2026-11-18): only while the switch is on (_accRowsPaint); the page opens by its link whatever it says */}
+        ${row('ambassador','flag')}${row('volunteer','clock')}${row('purchases','doc')}${row('company','briefcase')}${row('results','flag') /* Results (2026-12-01): every signed-in rider */}${row('testimonial','star') /* Write a testimonial (2026-11-18): only while the switch is on (_accRowsPaint); the page opens by its link whatever it says */}
         <button type="button" class="acc-row" id="acc-r-learn" data-on-click="${_on("_llOpen")}" hidden><span class="acc-row-ic">${_cuIc('bike',20)}</span><span class="acc-row-t">${t('llRow')}</span><span class="acc-row-v" id="acc-v-learn"></span>${_cuIc('go',16,1)}</button>
       </div></div>
       <div class="acc-grp"><h2 class="acc-grp-h">${t('accGrpSettings')}</h2><div class="acc-list">
@@ -35576,6 +35806,7 @@ function renderAccount(){
     ${page('updates','<div id="inb-body" class="inb-body"></div>',1)}
     ${page('help','<div id="rh-help" class="rh-help"></div>',1)}
     ${page('testimonial','<div id="tst-page" class="tst-page"></div>',1)}
+    ${page('results','<div id="rsl-page" class="rsl-page"></div>',1) /* Race results (2026-12-01): rider-results.js */}
     ${page('safety','<div id="sfy-page" class="sfy-page"></div>',1) /* Safety feedback (2026-11-21): no row on the menu, it opens from a past booking (_sfyGo) or its link */}
     ${page('delete',`
     ${(()=>{
@@ -35607,6 +35838,7 @@ function renderAccount(){
   if(pg==='help')_rhPageOpen();
   if(pg==='testimonial')_tstPageOpen(); // the testimonial page's own file (rider-testimonial.js)
   if(pg==='safety')_sfyPageOpen(); // safety feedback's own file (rider-safety.js)
+  if(pg==='results')_rslPageOpen(); // race results' own file (rider-results.js)
   _inbShow();
 }
 // The account page's parts (the owner, 2026-11-09: "divide the customer my account page into 3 separate pages account
@@ -35633,7 +35865,7 @@ function _accPage(){return ACC_PAGES.includes(S.accPage)?S.accPage:null;}
 function _accSub(){const v=_accView();return v!=='account'?v:(_accPage()||'');}
 function _accSubSet(sub){S.accView=ACC_VIEWS.includes(sub)?sub:'account';S.accPage=S.accView==='account'&&ACC_PAGES.includes(sub)?sub:null;}
 const _ACC_PG_T={personal:'accPgPersonal',contact:'accPgContact',residence:'accPgResidence',emergency:'accPgEmergency',riding:'accPgRiding',sport:'spTitle',about:'accPgAbout',
-  wallet:'cwTitle',invite:'refTitle',ambassador:'ambMineTitle',volunteer:'accVolTitle',purchases:'custPurchTitle',company:'cochTitle',notifications:'pushTitle',updates:'updTitle',help:'accPgHelp',testimonial:'tstRow',safety:'sfyTitle',delete:'delTitle'};
+  wallet:'cwTitle',invite:'refTitle',ambassador:'ambMineTitle',volunteer:'accVolTitle',purchases:'custPurchTitle',company:'cochTitle',notifications:'pushTitle',updates:'updTitle',help:'accPgHelp',testimonial:'tstRow',safety:'sfyTitle',results:'rslTitle',delete:'delTitle'};
 function _accPgTitle(k){return t(_ACC_PG_T[k]||'accountTitle');}
 // The profile columns each page writes (_saveAccount); every other column keeps the value on file.
 const ACC_PG_KEYS={personal:['name','birth_date','nationality','gender'],contact:['email','phone'],residence:['country','city'],riding:['height','type_preference'],about:['socials','profession','workplace','heard_from']};
@@ -35651,6 +35883,7 @@ function _accShow(){
   if(pg==='help')_rhPageOpen();
   if(pg==='testimonial')_tstPageOpen(); // the testimonial page's own file (rider-testimonial.js)
   if(pg==='safety')_sfyPageOpen(); // safety feedback's own file (rider-safety.js)
+  if(pg==='results')_rslPageOpen(); // race results' own file (rider-results.js)
   _inbShow();
 }
 // Back and Forward landed on an account address (the tab is already open).
@@ -35776,7 +36009,8 @@ function _accRowsPaint(){
   put('delete',c.deletion_requested_at?esc(t('accDelPending')):'',{show:!!c.session_token&&S._delUnavailable!==c.id&&c.deletion_requested_at!==undefined,add:!!c.deletion_requested_at,full:1});
   const g=document.getElementById('acc-g-activity');
   put('testimonial','',{show:S._tstOn===true&&!!c.session_token}); // Write a testimonial: while riders are shown testimonials (site_content testimonials.on)
-  if(g)g.hidden=!['ambassador','volunteer','purchases','learn','company','testimonial'].some(k=>{const r=document.getElementById('acc-r-'+k);return r&&!r.hidden;});
+  put('results','',{show:!!c.session_token&&!S._rslGone}); // Race results (2026-12-01)
+  if(g)g.hidden=!['ambassador','volunteer','purchases','learn','company','testimonial','results'].some(k=>{const r=document.getElementById('acc-r-'+k);return r&&!r.hidden;});
 }
 // The profile columns customer_profile answers with, laid over a signed-in copy; and the ones
 // customer_about answers with (the account page reads both): profession, workplace, how they heard
@@ -52030,17 +52264,17 @@ async function _pinApprove(what,opt){
 // only some of those (staff.modules_edit); null is everything its role allows. The role itself
 // (admin or front desk) is still what the database enforces; section rights are this page's.
 // a function, not a const: the first tab can be asked for during boot, before this line has run
-function _staffSections(){return['queue','waitlist','sessions','lockers','safety','dashboard','cashier','store','payments','inventory','workshop','community','badgereq','ask','testimonials','chat','market','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
-const SECTION_KEY={reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',chat:'chsRail',safety:'sfsTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
+function _staffSections(){return['queue','waitlist','sessions','lockers','safety','dashboard','cashier','store','payments','inventory','workshop','community','badgereq','ask','testimonials','results','chat','market','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
+const SECTION_KEY={reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',results:'rsxTitle',chat:'chsRail',safety:'sfsTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
 function _sectionName(k){return k==='website'?'micromobility.sa':t(SECTION_KEY[k]||k);}
 // An account's section lists, with the Vendors section's id before 2026-10-03 ('fnb') read as today's.
 // Customers and Community are one section, People, since 2026-11-06 (id 'community'): a list naming either names it.
-function _modIds(a){if(!Array.isArray(a))return null;const l=a.map(x=>x==='fnb'?'vendors':x==='customers'?'community':x);if(l.includes('queue')&&!l.includes('sessions'))l.push('sessions');if(l.includes('queue')&&!l.includes('lockers'))l.push('lockers');if(l.includes('queue')&&!l.includes('waitlist'))l.push('waitlist');if(l.includes('queue')&&!l.includes('safety'))l.push('safety');if(l.includes('community')&&!l.includes('badgereq'))l.push('badgereq');if(l.includes('community')&&!l.includes('ask'))l.push('ask');if(l.includes('community')&&!l.includes('testimonials'))l.push('testimonials');if(l.includes('community')&&!l.includes('chat'))l.push('chat');if(l.includes('community')&&!l.includes('market'))l.push('market');if(l.includes('cashier')){if(!l.includes('store'))l.push('store');if(!l.includes('payments'))l.push('payments');}return l.filter((x,i)=>l.indexOf(x)===i);} // a list naming Bookings names Sessions (a view of it until 2026-11-06); one naming People names Badge requests (a part of it until 2026-11-08) and Ask (2026-11-13: it comes with People); one naming Bookings names the Waitlist (a view of it until 2026-11-09)
+function _modIds(a){if(!Array.isArray(a))return null;const l=a.map(x=>x==='fnb'?'vendors':x==='customers'?'community':x);if(l.includes('queue')&&!l.includes('sessions'))l.push('sessions');if(l.includes('queue')&&!l.includes('lockers'))l.push('lockers');if(l.includes('queue')&&!l.includes('waitlist'))l.push('waitlist');if(l.includes('queue')&&!l.includes('safety'))l.push('safety');if(l.includes('community')&&!l.includes('badgereq'))l.push('badgereq');if(l.includes('community')&&!l.includes('ask'))l.push('ask');if(l.includes('community')&&!l.includes('testimonials'))l.push('testimonials');if(l.includes('community')&&!l.includes('results'))l.push('results');if(l.includes('community')&&!l.includes('chat'))l.push('chat');if(l.includes('community')&&!l.includes('market'))l.push('market');if(l.includes('cashier')){if(!l.includes('store'))l.push('store');if(!l.includes('payments'))l.push('payments');}return l.filter((x,i)=>l.indexOf(x)===i);} // a list naming Bookings names Sessions (a view of it until 2026-11-06); one naming People names Badge requests (a part of it until 2026-11-08) and Ask (2026-11-13: it comes with People); one naming Bookings names the Waitlist (a view of it until 2026-11-09)
 // What _modIds adds back to a list that names the section's parent (Sessions, Lockers and the Waitlist with Bookings, Badge
 // requests with People). The database's staff_set_access knows only its own list of sections (none of these four on
 // 2026-11-09), so the Team page sends them only without their parent, where the database's refusal says so; with it they
 // would cost nothing to drop, since they come back on every read.
-const _MOD_PARENT={sessions:'queue',lockers:'queue',waitlist:'queue',safety:'queue',badgereq:'community',ask:'community',testimonials:'community',chat:'community',market:'community',store:'cashier',payments:'cashier'}; // Chat (2026-11-20) comes with People too // the Store and Payments (2026-11-10) come with Sales
+const _MOD_PARENT={sessions:'queue',lockers:'queue',waitlist:'queue',safety:'queue',badgereq:'community',ask:'community',testimonials:'community',results:'community',chat:'community',market:'community',store:'cashier',payments:'cashier'}; // Chat (2026-11-20) comes with People too // the Store and Payments (2026-11-10) come with Sales
 function _modSend(a){return Array.isArray(a)?a.filter(x=>!(_own(_MOD_PARENT,x)&&a.includes(_MOD_PARENT[x]))):a;}
 function _viewOk(tab){return !Array.isArray(S._myView)||S._myView.includes(tab);}
 // Settings is every account's own page (_deskTabOk opens it to all) and is never one of the
@@ -87265,7 +87499,7 @@ function _bootStaffTab(nav){
   let st='';try{st=(nav&&nav.stab)||sessionStorage.getItem('cq_nav_stab')||'';}catch(e){}
   if(st==='logs'){S.histView='log';st='history';}
   if(st==='fnb')st='vendors'; // the section's id until 2026-10-03
-  return['queue','waitlist','sessions','lockers','safety','cashier','store','payments','inventory','customers','community','badgereq','ask','testimonials','chat','market','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
+  return['queue','waitlist','sessions','lockers','safety','cashier','store','payments','inventory','customers','community','badgereq','ask','testimonials','results','chat','market','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
 }
 // The tab iOS opens for a bike tag (2026-10-09, D15): when a staff tab is already open on this device, the
 // bike goes to it over the 'mm-staff' channel and this tab only says so - nothing is loaded. No answer

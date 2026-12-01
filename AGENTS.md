@@ -5645,3 +5645,39 @@ good: never port its branch (5cb3d6c6, `cq_rider_theme`). The rider pages stay `
   its foot.
   Not when the Blood Donation card is on the page (`:not(:has(>.bld-wrap))`): it keeps its own height and leaves its
   neighbours alone.
+
+## Race results (2026-12-01, migration 20261201130000)
+
+The user: "Add a feature to share race/competition results Like announce race arabia or victory lap results or masafat maybe
+as an announcement when they enter the website or login and they can find it in other places too". The picks: a post holds
+the event, a title and a text (Arabic optional), the date, a photo or poster, the organiser's full results link and a list
+of places; **full names** in that list (a second exception to "members see nobody", results only); the pop-up for
+signed-in riders only, once per account; also under Account > Results, on a Community card, on the event's booking and on
+the website.
+- **Stored:** `race_results` (event / event_ar, title / title_ar, body / body_ar, event_date, link https only, photo as a
+  data: URL up to 600,000 bytes, `session_ids` (20 at most), `standings` jsonb `[{p,n,c,t}]` (300 at most, cleaned by
+  `_rr_rows`), members_only, popup, status draft / published, published_at set on the first publish) and
+  `race_result_seen` (customer, post): RLS on, nobody reads or writes either directly.
+- **Riders and the public** (anon may call; id + token add members-only posts): `results_list` (cards, no photo bytes, no
+  places), `result_get` (whole; marks it seen for a signed-in rider; `members` / `gone`), `results_popup` (signed in only:
+  `item` = the newest popup post of the last 14 days the account has not seen, `sessions` = {session id: post id}, `latest`
+  = the newest post), `result_seen`. `results_list`, `results_popup`, `staff_results` and `staff_result_get` are in `_READ_RPC`.
+- **The app:** `_rslPopTurn` is a turn of the start-up chain (`_forceRatingPrompt`, after a forced rating, before
+  `_tstAskCheck`): one `results_popup` read per page life and account (`S._rslP`), true while it is out; the post opens
+  centred in `#confirm-modal` and `result_seen` is called the moment it shows. The same read gives the past booking's
+  **See results** button (`_rslBtn` in the `.rsl-slot` beside Safety feedback, redrawn by `_rslSlots`) and the Community
+  tab's **Latest results** card (`_hubDeps.rsl` = `_rslHubCard`, in the Sessions part; `.hub-rsl-slot` refilled when the read
+  lands). **Account > Results** (`/account/results`, `ACC_PAGES` 'results', a row in the Activity group for every signed-in
+  account). The pop-up and the page are `rider-results.js` (`RSL_V`, `_rslLoad`, deps `window._rslDeps`, names `_rsf*`, its own
+  words in 11 languages); the post's own text is Arabic when the page is Arabic and staff wrote it.
+- **Staff:** section **Results** (`results`, `/race-results`, under People after Testimonials, part `staff-parts/results.js`,
+  `renderResults`, names `_rsx*`, keys `rsx*`), derived from People (`_modIds`, `_MOD_PARENT`; the database checks
+  `_staff_mod('community')`, with edit to write). Draft / Published rows with Pops up / Members only, how many accounts saw
+  it; New post / Edit (one form: both languages, date, link, photo made small on the device by `_rsxFit`, places pasted one
+  per line with tabs or commas, the sessions of the last 120 days, Pop up, Members only), Publish / Save draft / Unpublish,
+  Delete on a second tap; each write logged. `staff_results`, `staff_result_get`, `staff_result_save(p jsonb)` (refusals
+  EVENT, TITLE, LINK, PHOTO, DATE, GONE; `photo` absent keeps it, '' removes it), `staff_result_delete`.
+- **Privacy Notice 2026-12-01:** a results row and a retention line (en, ar); `PRIVACY_ASK_FROM` unchanged (no re-ask). The
+  website's copy must be synced (see the Chat section's note on the three syncs).
+- **Names:** the reports already own `_rr*`, `RR_*`, `rr*` keys and `.rr-*` classes: race results use `_rsl*` / `RSL_V`, `rsl*` keys, `.rsl-*` classes and `_rsf*` in the file.
+- `tests/race-results.spec.ts`; the suite's stub answers `results_popup`, `results_list` and `staff_results` empty by default.

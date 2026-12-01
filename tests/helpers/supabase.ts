@@ -192,6 +192,11 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       if (body === undefined && rpc[1] === 'staff_distance_board') body = [];
       if (body === undefined && rpc[1] === 'distance_board') body = { ok: true, rows: [] };
       if (body === undefined && rpc[1] === 'customer_distances') body = { ok: true, best: null, lifetime: 0, year: 0, public: false, member: true, medal: null, claims: [] };
+      // race results (20261201130000): nothing posted unless a spec gives an answer, and no 404 in the console (every
+      // signed-in rider's start-up asks results_popup); tests/race-results.spec.ts
+      if (body === undefined && rpc[1] === 'results_popup') body = { ok: true, item: null, sessions: {}, latest: null };
+      if (body === undefined && rpc[1] === 'results_list') body = { ok: true, items: [], signed_in: false };
+      if (body === undefined && rpc[1] === 'staff_results') body = [];
       if (body === undefined && rpc[1] === 'list_sessions') body = fixtures['sessions'] || [];
       // The desk's one-call functions (production since 2026-09; the page no longer carries the
       // multi-write fallbacks, 2026-10-04): answered as the server would, from the fixtures.

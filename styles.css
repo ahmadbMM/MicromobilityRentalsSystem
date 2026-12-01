@@ -16969,3 +16969,33 @@ body:not(.view-staff) .landing-events-grid .landing-event-card.ev-community>.lec
    smaller) up to 135% (the largest accessibility sizes would break the cards). Staff pages and inputs keep their own sizes. */
 html.ios-dt:has(> body:not(.view-staff)){font:-apple-system-body;}
 html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
+
+/* ── Race results (2026-12-01, rider-results.js): the post's pop-up, Account > Results, the Community card ── */
+.rsl-box{max-width:560px;width:calc(100% - 24px);}
+.rsl-pop-body{max-height:min(66vh,640px);overflow:auto;-webkit-overflow-scrolling:touch;}
+.rsl-photo{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin:0 0 12px;}
+.rsl-ev{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;color:var(--muted);margin:0 0 8px;}
+.rsl-mem{font-weight:600;}
+.rsl-body{white-space:pre-line;margin:0 0 12px;line-height:1.5;}
+.rsl-tab-wrap{overflow-x:auto;margin:0 0 12px;border:1px solid var(--border);border-radius:10px;}
+.rsl-tab{width:100%;border-collapse:collapse;font-size:14px;}
+.rsl-tab th,.rsl-tab td{padding:7px 10px;text-align:start;border-bottom:1px solid var(--border);}
+.rsl-tab tr:last-child td{border-bottom:0;}
+.rsl-tab th{font-size:12px;font-weight:600;color:var(--muted);}
+.rsl-tab .rsl-c-p,.rsl-tab .rsl-c-t{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.rsl-full{display:inline-flex;margin:0 0 4px;text-decoration:none;}
+.rsl-note{color:var(--muted);padding:12px 0;}
+.rsl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.rsl-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--s1);color:var(--text);text-align:start;cursor:pointer;font:inherit;}
+.rsl-item-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.rsl-item-m{font-size:13px;color:var(--muted);}
+.rsl-hub-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.rsl-hub-acts .hub-wide{flex:1 1 140px;}
+/* the staff section, People > Results */
+.rsx-top{margin-bottom:12px;}
+.rsx-t{display:block;margin:6px 0 2px;}
+.rsx-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px;}
+.rsx-img{display:block;max-width:260px;margin:4px 0 8px;}
+.rsx-chk{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;}
+.rsx-sess{max-height:240px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:6px 10px;}
+.rsx-fs{border:0;padding:0;margin-inline:0;}
