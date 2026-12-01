@@ -197,7 +197,7 @@ test('@staff:people the account window is in three parts, and Bookings & history
   const tabs = modal(page).locator('.ah-tabs button');
   const pane = (k: string) => modal(page).locator(`#ah-pane-${k}`);
   await page.evaluate(`openAccountHistory('c1')`);
-  await expect(tabs).toHaveText(['Account & wallet', 'Badges', 'Stats']);
+  await expect(tabs).toHaveText(['Account & wallet', 'Badges', 'Stats', 'Timeline']);
   await expect(tabs.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await expect(pane('acct')).toBeVisible();
   await expect(pane('acct').locator('.n6p-det')).toBeVisible();
