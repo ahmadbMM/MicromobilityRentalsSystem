@@ -4,17 +4,20 @@ import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 // ID badges (2026-12-01, migrations 20261201150000 and 20261201180000). A card's QR is only <staff address>/?id=<code>.
 // A team card belongs to one person (a staff account, or a team member with no login typed in by an admin); a
 // volunteer card is a numbered card with no name, assigned to a volunteer for a day and returned. Team > ID badges
-// lists them (the QR files, the job title, replace, cancel, add); a scan in the desk's scanner, or the address
-// opened by a phone's camera, shows the person to a staff account.
+// lists them (the QR files, every detail edited from the row, replace, cancel, remove, add); a scan in the desk's scanner, or the address
+// opened by a phone's camera, shows the person to a staff account. 20261201210000: Edit (name, Arabic name, job title,
+// mobile, colour, photo), the Needs reprint mark, Remove card.
 
 const A = 'abcdefgh2345', P = 'pppprrrr3333', V1 = 'mnpqrstuvwxy', V2 = 'vvvvwwww4444', NEW = 'zzzzyyyy2222';
 const link = (c: string) => `https://staff.micromobility.sa/?id=${c}`;
 const ksaToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-const base = { revoked_at: null, issued_at: '2026-12-01T09:00:00Z', scans: 0, last_scan_at: null, off: false, no_account: false };
+const base = { revoked_at: null, issued_at: '2026-12-01T09:00:00Z', scans: 0, last_scan_at: null, off: false, no_account: false,
+  name_ar: null, colour: null, reprint_at: null, photo: null, own_phone: null };
 const list = [
   { ...base, code: A, kind: 'staff', badge_no: 1, title: 'Operations', scans: 2, last_scan_at: '2026-12-01T10:00:00Z',
-    holder: 'u1', name: 'Sara Desk', role: 'frontdesk', email: 'sara@example.test', phone: '+966500000001' },
-  { ...base, code: P, kind: 'staff', badge_no: 2, title: 'Workshop', holder: null, name: 'Rex Fontelera', role: null, email: null, phone: '+966500000009', no_account: true },
+    holder: 'u1', name: 'Sara Desk', role: 'frontdesk', email: 'sara@example.test', phone: '+966500000001', name_ar: 'سارة', colour: 'green' },
+  { ...base, code: P, kind: 'staff', badge_no: 2, title: 'Workshop', holder: null, name: 'Rex Fontelera', role: null, email: null, phone: '+966500000009', own_phone: '+966500000009', no_account: true,
+    reprint_at: '2026-12-01T12:00:00Z' },
   { ...base, code: V1, kind: 'volunteer', badge_no: 1, title: null, holder: null, name: null, phone: null, day: null },
   { ...base, code: V2, kind: 'volunteer', badge_no: 2, title: null, holder: 'c9', name: 'Omar Helper', phone: '+966500000002', day: ksaToday() },
 ];
@@ -34,7 +37,7 @@ const freeCard = { found: true, code: V1, kind: 'volunteer', badge_no: 1, title:
 const people = [{ id: 'c9', name: 'Omar Helper', phone: '+966500000002' }, { id: 'c7', name: 'Huda Helper', phone: '+966500000003' }];
 
 async function boot(page: Page, path: string, x: Record<string, unknown> = {}) {
-  await stubSupabase(page, { 'rpc:staff_id_badge_list': list, 'rpc:staff_id_badge_lookup': staffCard, 'rpc:staff_id_badge_pick': people,
+  await stubSupabase(page, { 'rpc:staff_id_badge_list': list, 'rpc:staff_id_badge_lookup': staffCard, 'rpc:staff_id_badge_pick': people, 'rpc:staff_id_badge_spare': [],
     'rpc:staff_operator_list': [], 'rpc:staff_team_list': [], ...x });
   await unlockStaff(page);
   await page.goto(path);
@@ -53,7 +56,9 @@ test.describe('@staff:team ID badges', () => {
     await expect(rows).toHaveCount(4);
     await expect(rows.nth(0)).toContainText('Sara Desk');
     await expect(rows.nth(0)).toContainText('sara@example.test');
-    await expect(rows.nth(0).locator('.ibg-title')).toHaveValue('Operations');
+    await expect(rows.nth(0).locator('.ibg-title-ro')).toHaveText('Operations');
+    await expect(rows.nth(0).locator('.ibg-rp')).toHaveCount(0);
+    await expect(rows.nth(1).locator('.ibg-rp')).toHaveText('Needs reprint');
     await expect(rows.nth(0).locator('.ibg-no')).toHaveText(''); // a team card shows no number
     await expect(rows.nth(0)).toContainText('Scans: 2');
     await expect(rows.nth(1)).toContainText('Rex Fontelera');
@@ -167,14 +172,38 @@ test.describe('@staff:team ID badges', () => {
     await expect(card(page)).toHaveCount(0);
   });
 
-  test('the job title is saved, and Replace gives the card a new code', async ({ page }) => {
-    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_set': { code: P, title: 'Mechanic', revoked_at: null }, 'rpc:staff_id_badge_replace': { code: NEW, badge_no: 1 } });
+  test('Edit changes every detail of a card: the name, the Arabic name, the job title, the mobile, the colour', async ({ page }) => {
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_edit': { code: A, kind: 'staff', badge_no: 1, reprint_at: '2026-12-01T13:00:00Z' } });
     const rows = rowsOf(page);
-    const t2 = rows.nth(1).locator('.ibg-title');
-    await t2.fill('Mechanic');
-    const [set] = await Promise.all([sent(page, 'staff_id_badge_set'), t2.blur()]);
-    expect(set.postDataJSON()).toEqual({ p_code: P, p_title: 'Mechanic', p_revoked: false });
+    await rows.nth(0).locator('.ibg-edit').click();
+    await expect(card(page).locator('#ibg-h')).toHaveText('Edit ID badge');
+    await expect(card(page).locator('#ibg-e-name')).toHaveValue('Sara Desk');
+    await expect(card(page).locator('#ibg-e-name-f')).toContainText('This is also the name on their staff account.');
+    await expect(card(page).locator('#ibg-e-name-ar')).toHaveValue('سارة');
+    await expect(card(page).locator('#ibg-e-title')).toHaveValue('Operations');
+    await expect(card(page).locator('#ibg-e-colour')).toHaveValue('green');
+    await expect(card(page).locator('#ibg-e-phone')).toHaveAttribute('placeholder', '+966500000001'); // the sign-in mobile, until one is typed for the card
+    await expect(card(page).locator('#ibg-e-ph-rm')).toBeHidden();
+    await card(page).locator('#ibg-e-name').fill('Sara  AlDesk');
+    await card(page).locator('#ibg-e-title').fill('Management');
+    await card(page).locator('#ibg-e-colour').selectOption('dark');
+    const [req] = await Promise.all([sent(page, 'staff_id_badge_edit'), card(page).locator('#ibg-e-save').click()]);
+    // a photo nobody touched is not sent
+    expect(req.postDataJSON()).toEqual({ p_code: A, p_patch: { colour: 'dark', name: 'Sara AlDesk', name_ar: 'سارة', title: 'Management', phone: '' } });
+    await expect(card(page)).toHaveCount(0);
 
+    // an empty name is refused before anything is sent
+    await rows.nth(1).locator('.ibg-edit').click();
+    await expect(card(page).locator('#ibg-e-phone')).toHaveValue('+966500000009');
+    await card(page).locator('#ibg-e-name').fill('');
+    await card(page).locator('#ibg-e-save').click();
+    await expect(toastOf(page).filter({ hasText: 'Type the full name.' }).first()).toBeAttached();
+    await expect(card(page)).toBeVisible();
+  });
+
+  test('Replace gives the card a new code', async ({ page }) => {
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_replace': { code: NEW, badge_no: 1 } });
+    const rows = rowsOf(page);
     await rows.nth(0).locator('.rq-more').click();
     await page.getByRole('menuitem', { name: 'Replace card' }).click();
     await expect(page.locator('#confirm-modal .confirm-box')).toContainText('stops working now');
@@ -182,6 +211,30 @@ test.describe('@staff:team ID badges', () => {
     expect(rep.postDataJSON()).toEqual({ p_code: A });
     await expect(rows.nth(0)).toHaveAttribute('data-ibg', NEW);
     await expect(rows.nth(0)).toContainText('Scans: 0');
+  });
+
+  test('Mark as printed clears the reprint mark, a volunteer card has its colour, and Remove card takes the row away', async ({ page }) => {
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_edit': { code: P, kind: 'staff', badge_no: 2, reprint_at: null }, 'rpc:staff_id_badge_delete': { ok: true } });
+    const rows = rowsOf(page);
+    await rows.nth(1).locator('.rq-more').click();
+    const [pr] = await Promise.all([sent(page, 'staff_id_badge_edit'), page.getByRole('menuitem', { name: 'Mark as printed' }).click()]);
+    expect(pr.postDataJSON()).toEqual({ p_code: P, p_patch: { reprint: false } });
+    await expect(rows.nth(1).locator('.ibg-rp')).toHaveCount(0);
+
+    await rows.nth(2).locator('.rq-more').click();
+    await page.getByRole('menuitem', { name: 'Card colour' }).click();
+    await expect(card(page).locator('#ibg-e-name')).toHaveCount(0); // a numbered card has no name to edit
+    await card(page).locator('#ibg-e-colour').selectOption('green');
+    const [col] = await Promise.all([sent(page, 'staff_id_badge_edit'), card(page).locator('#ibg-e-save').click()]);
+    expect(col.postDataJSON()).toEqual({ p_code: V1, p_patch: { colour: 'green' } });
+
+    await rows.nth(1).locator('.rq-more').click();
+    await page.getByRole('menuitem', { name: 'Remove card' }).click();
+    await expect(page.locator('#confirm-modal .confirm-box')).toContainText('This cannot be undone.');
+    const [del] = await Promise.all([sent(page, 'staff_id_badge_delete'), page.locator('#confirm-modal .chrome-dact .btn-red').click()]);
+    expect(del.postDataJSON()).toEqual({ p_code: P });
+    await expect(rows).toHaveCount(3);
+    await expect(page.locator('#tab-team .ibg-list')).not.toContainText('Rex Fontelera');
   });
 
   test('Cancel card asks first and marks the row', async ({ page }) => {
@@ -209,25 +262,26 @@ test.describe('@staff:team ID badges', () => {
     await expect(toastOf(page).filter({ hasText: 'Badge returned.' }).first()).toBeAttached(); // a success toast is spoken, not drawn
   });
 
-  test('Add a person makes a card for a team member with no login, and a name is required', async ({ page }) => {
-    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_person': { code: NEW, name: 'Yasser Altom', title: 'Workshop', phone: null } });
+  test('Add a person makes a card for a team member with no login, or for a staff login that has none', async ({ page }) => {
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_edit': { code: NEW, kind: 'staff', badge_no: 3, reprint_at: null },
+      'rpc:staff_id_badge_spare': [{ user_id: 'u5', name: 'Maad Sultan', email: 'maad@example.test', off: false }] });
     await page.locator('#ibg-add-person').click();
     await expect(card(page).locator('#ibg-h')).toHaveText('Add a person');
-    await card(page).locator('#ibg-p-save').click();
-    await expect(toastOf(page).filter({ hasText: 'Type the full name.' }).first()).toBeAttached(); // a success toast is spoken, not drawn
-    await card(page).locator('#ibg-p-name').fill('Yasser Altom');
-    await card(page).locator('#ibg-p-title').fill('Workshop');
-    const [req] = await Promise.all([sent(page, 'staff_id_badge_person'), card(page).locator('#ibg-p-save').click()]);
-    expect(req.postDataJSON()).toEqual({ p_code: null, p_name: 'Yasser Altom', p_title: 'Workshop', p_phone: '' });
+    await card(page).locator('#ibg-e-save').click();
+    await expect(toastOf(page).filter({ hasText: 'Type the full name.' }).first()).toBeAttached();
+    await card(page).locator('#ibg-e-name').fill('Yasser Altom');
+    await card(page).locator('#ibg-e-title').fill('Workshop');
+    const [req] = await Promise.all([sent(page, 'staff_id_badge_edit'), card(page).locator('#ibg-e-save').click()]);
+    expect(req.postDataJSON()).toEqual({ p_code: null, p_patch: { colour: '', name: 'Yasser Altom', name_ar: '', title: 'Workshop', phone: '' } });
     await expect(card(page)).toHaveCount(0);
 
-    // a person typed in by hand is edited from the row's menu
-    await rowsOf(page).nth(1).locator('.rq-more').click();
-    await page.getByRole('menuitem', { name: 'Edit person' }).click();
-    await expect(card(page).locator('#ibg-p-name')).toHaveValue('Rex Fontelera');
-    await card(page).locator('#ibg-p-phone').fill('+966511111111');
-    const [ed] = await Promise.all([sent(page, 'staff_id_badge_person'), card(page).locator('#ibg-p-save').click()]);
-    expect(ed.postDataJSON()).toEqual({ p_code: P, p_name: 'Rex Fontelera', p_title: 'Workshop', p_phone: '+966511111111' });
+    // a staff login with no card: the card goes by the account's name, so none is typed or sent
+    await page.locator('#ibg-add-person').click();
+    await card(page).locator('#ibg-e-user').selectOption('u5');
+    await expect(card(page).locator('#ibg-e-name-f')).toBeHidden();
+    await card(page).locator('#ibg-e-title').fill('Operations');
+    const [acc] = await Promise.all([sent(page, 'staff_id_badge_edit'), card(page).locator('#ibg-e-save').click()]);
+    expect(acc.postDataJSON()).toEqual({ p_code: null, p_patch: { colour: '', user_id: 'u5', name_ar: '', title: 'Operations', phone: '' } });
   });
 
   test('Add volunteer badges asks how many', async ({ page }) => {
@@ -253,12 +307,12 @@ test.describe('@staff:team ID badges', () => {
     await page.evaluate(`window.__copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:(t)=>{window.__copied=t;return Promise.resolve();}}})`);
     await page.locator('#ibg-list').click();
     const txt = await page.evaluate('window.__copied') as string;
-    // a team card by its name, a volunteer card by its number: it carries no name and no job title
+    // group | name, or a volunteer card's number | Arabic name | card colour | link; a dash for a detail not filled in
     expect(txt.split('\n')).toEqual([
-      `Staff | Sara Desk | ${link(A)}`,
-      `Staff | Rex Fontelera | ${link(P)}`,
-      `Volunteer | No. 0001 | ${link(V1)}`,
-      `Volunteer | No. 0002 | ${link(V2)}`,
+      `Staff | Sara Desk | سارة | Green | ${link(A)}`,
+      `Staff | Rex Fontelera | - | - | ${link(P)}`,
+      `Volunteer | No. 0001 | - | - | ${link(V1)}`,
+      `Volunteer | No. 0002 | - | - | ${link(V2)}`,
     ]);
   });
 
@@ -278,7 +332,7 @@ test.describe('@staff:team ID badges', () => {
     const rows = rowsOf(page);
     await expect(rows.nth(0)).toContainText('Sara Desk');
     await expect(rows.nth(0).locator('.ibg-title-ro')).toHaveText('Operations');
-    await expect(rows.nth(0).locator('input')).toHaveCount(0);
+    await expect(rows.nth(0).locator('.ibg-edit')).toHaveCount(0);
     await expect(rows.nth(0).locator('.rq-more')).toHaveCount(0);
     await expect(rows.nth(2).locator('.ibg-assign')).toHaveCount(0);
     await expect(page.locator('#ibg-add-person')).toHaveCount(0);

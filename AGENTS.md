@@ -3279,7 +3279,7 @@ customers and force them even add it in the sign up page and all forms currently
   area has a forced pop-up. NOT the Petromin form (the owner, 2026-10-07: "dont ask for a contact on petromin form").
   `tests/emergency-required.spec.ts`.
 
-## ID badges for the team and the volunteers (2026-12-01, migrations 20261201150000 and 20261201180000)
+## ID badges for the team and the volunteers (2026-12-01, migrations 20261201150000, 20261201180000 and 20261201210000)
 The user: "i am designing badges i want the rear side of it to include a qr code that shows all the info of the person to
 staff or admins only ... and i want all badges to be linked to their staff accounts". Not the riders' badges ("Badges staff
 give"): these are the printed ID cards people wear. Word keys `ibg*`, functions `_ibg*` (never `_idb*`: that is the app's
@@ -3319,6 +3319,19 @@ IndexedDB opener, and a second declaration of a name wins silently), tables `id_
 - **The part.** All of it is in the `team` part; `_ibgOpen` is one of its entries (`STAFF_PARTS.team`), so the core's
   scanner and `_ibgResume` reach it through the stand-in and a front desk account fetches the part at its first badge scan.
   `staff_id_badge_list` and `staff_id_badge_lookup` are in `_READ_RPC` (a read-only account may call them).
+- **Every detail is edited from the row** (the user, 2026-12-01: "allow me to edit all id badges info whenever i want
+  to"; their answers: Arabic name, mobile, photo and card colour as well; a name changed here applies everywhere; admins
+  only; mark a card that needs reprinting). `_ibgEdit` -> `staff_id_badge_edit(code, patch)`: `name` (for an account's
+  card it writes `staff.display_name`, the name Team and the log show, 40 characters as Settings allows), `name_ar`,
+  `title`, `phone` (a contact number kept on the card, apart from the sign-in mobile in `staff_phones`), `photo` (the
+  rider photo picker, `pickImage` -> the `photos` bucket; an account's own photo stands in when the card has none) and
+  `colour` (`dark` | `green`, the two cards of the user's design). An absent key changes nothing; the page sends a photo
+  only when it was touched. With no code it makes a card: for a staff login that has none (`staff_id_badge_spare`,
+  `patch.user_id`) or for a team member with no login (`patch.name`). A change of name, Arabic name or colour stamps
+  `reprint_at` ("Needs reprint" on the row, a choice of the Card filter); Mark as printed sends `{reprint:false}`. Remove
+  card (`staff_id_badge_delete`) takes a card and its holds away for good. A volunteer card takes its colour only.
+  Copy the list is now group | name, or `No. 0001` | Arabic name | colour | link, a dash for a detail not filled in.
+  `staff_id_badge_person` and the inline job title box are no longer called by the page.
 - Spec: `tests/id-badges.spec.ts`.
 
 ## Team > Invite writes Auth's tables itself (2026-10-09)
