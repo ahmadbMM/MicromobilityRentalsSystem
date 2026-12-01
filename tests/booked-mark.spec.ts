@@ -209,7 +209,7 @@ test.describe('@customer:booked-mark a date the rider holds, and the day heading
     await custBoot(page, [yoga, sat, petro, swim], [bk('s', SAT), bk('y', YG)]);
     await page.evaluate(`selectEvent('community')`);
     const kinds = page.locator('#tab-register .reg-kinds .reg-kind');
-    await expect(kinds).toHaveText(['All', 'Saturday', 'Pool', 'Petromin', 'Hatha Yoga for Cyclists']);
+    await expect(kinds).toHaveText(['All', 'Saturday', 'Pool', 'Petromin', 'Yoga']); // every kind by its short name (2026-12-01, XG05)
     await kinds.nth(1).click();
     await expect(page.locator('#tab-register .session-cards-grid .sess-card')).toHaveCount(1);
     await expect(held(page, SAT)).toHaveText('Reserved');

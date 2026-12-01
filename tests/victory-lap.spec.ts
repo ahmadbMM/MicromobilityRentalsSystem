@@ -54,10 +54,10 @@ test.describe('@customer:vlap Victory Lap', () => {
     expect(await page.evaluate('S.view')).toBe('landing');
   });
 
-  test('no number of places is ever said: Details say Available, a nearly full date no "places left"', async ({ page }) => {
+  test('no number of places is ever said: Details name no places while it is open, a nearly full date no "places left"', async ({ page }) => {
     await custBoot(page);
     const facts: string[] = await page.evaluate(`(()=>{S.queue=[];const s=_sessGet('${VL}');s.spots=2;return _infoFacts(s).map(r=>r.join('|'))})()`);
-    expect(facts.find((r) => r.startsWith('Places'))).toBe('Places|Available');
+    expect(facts.find((r) => r.startsWith('Places'))).toBeUndefined(); // it said "Available" until 2026-12-01 (XL06-B: an open date has no Places row)
     await page.locator('#land-events .landing-event-card.ev-vlap').click();
     await expect.poll(() => page.evaluate('S.selSession')).toBe(VL);
     await expect(page.locator('#tab-register')).not.toContainText(/place(s)? left/i);

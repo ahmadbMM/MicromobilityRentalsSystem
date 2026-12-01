@@ -57,7 +57,7 @@ test.describe('@i18n fix5 ra1 page names', () => {
     // and back to English, as the markup was written
     await page.evaluate(`setLang('en')`);
     await expect(page).toHaveTitle('MicroMobility Experiences');
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Book your bike, join a community ride, and skip the queue. Pick a location and a session in a few taps.');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Bike nights at the Jeddah Corniche Circuit, community rides, pool sessions and more. Book in a few taps.');
     await expect(page.locator('#customer-tab-nav')).toHaveAttribute('aria-label', 'Customer sections');
     await expect(page.locator('.mf-social a[title="X"]')).toHaveAttribute('aria-label', 'X (opens in a new tab)');
   });
@@ -70,7 +70,10 @@ test.describe('@i18n fix5 ra1 page names', () => {
 
 test.describe('@i18n fix5 ra1 plural forms', () => {
   test('places left are counted with the language’s own forms', async ({ page }) => {
+    // a count of places is a staff matter since 2026-12-01 (riders read a word, never a number: XL06-B), so the
+    // function and "Full" ship with the staff half
     await stubSupabase(page, { sessions: [] });
+    await unlockStaff(page);
     await page.goto('/?lang=ar');
     await waitForSb(page);
     await expect.poll(() => page.evaluate(`_langLoaded('ar')`)).toBe(true);
@@ -78,7 +81,7 @@ test.describe('@i18n fix5 ra1 plural forms', () => {
     expect(await page.evaluate(`spotsLeftLabel(2)`)).toBe(AR.spotsLeft_two); // the dual, not "2 مقاعد"
     expect(await page.evaluate(`spotsLeftLabel(5)`)).toBe(AR.spotsLeft_few.replace('{0}', '5'));
     expect(await page.evaluate(`spotsLeftLabel(11)`)).toBe(AR.spotsLeft_many.replace('{0}', '11'));
-    expect(await page.evaluate(`spotsLeftLabel(0)`)).toBe(AR.spotsFull);
+    expect(await page.evaluate(`spotsLeftLabel(0)`)).toBe(AR.spotsFull || pack('staff-ar').spotsFull);
     await page.evaluate(`setLang('en')`);
     expect(await page.evaluate(`[spotsLeftLabel(1), spotsLeftLabel(2), spotsLeftLabel(12)]`)).toEqual(['1 spot left', '2 spots left', '12 spots left']);
   });

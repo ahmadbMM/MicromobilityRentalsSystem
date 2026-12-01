@@ -60,7 +60,7 @@ test.describe('@customer:info About this event and Details', () => {
     await expect(fact(page, 'Next date')).toContainText('Sunday');
     await expect(fact(page, 'Next date')).toContainText('Collect bikes from');
     await expect(fact(page, 'Where').locator('a')).toHaveText('Map');
-    await expect(fact(page, 'Places')).toContainText('12');
+    await expect(fact(page, 'Places')).toHaveCount(0); // an open date names no places: a word near full, never a count (XL06-B, 2026-12-01)
     await sheet(page).getByRole('button', { name: 'Book this event' }).click();
     await expect(sheet(page)).toHaveCount(0);
     expect(await page.evaluate('[S.view,S.custTab,S.selEvent]')).toEqual(['customer', 'register', 'jcc']);
@@ -79,7 +79,7 @@ test.describe('@customer:info About this event and Details', () => {
     await expect(fact(page, 'Where')).toContainText('Jeddah Yacht Club');
     await expect(fact(page, 'Where').locator('a')).toHaveAttribute('href', run.meet_url);
     await expect(fact(page, 'Price')).toHaveCount(1);
-    await sheet(page).getByRole('button', { name: 'Close' }).click();
+    await sheet(page).locator('.modal-footer').getByRole('button', { name: 'Close' }).click(); // the sheet's own button; the corner's close mark is named Close too (2026-12-01, XG11)
     await expect(sheet(page)).toHaveCount(0);
     await expect(link).toBeFocused();
     // the umbrella card: who may book and its next date (any of its rides), never one ride's price
@@ -132,7 +132,7 @@ test.describe('@customer:info About this event and Details', () => {
     });
     await page.locator('#land-events .lec-about.ab-jcc').click();
     await expect(sheet(page).locator('.ev-info-text')).toHaveText('Staff words for the circuit.');
-    await sheet(page).getByRole('button', { name: 'Close' }).click();
+    await sheet(page).locator('.modal-footer').getByRole('button', { name: 'Close' }).click(); // the sheet's own button; the corner's close mark is named Close too (2026-12-01, XG11)
     await page.evaluate(`setLang('fr')`);
     await expect.poll(() => page.evaluate(`t('infoAbout')`)).toBe('À propos de cet événement');
     // no French version of the event's words: staff's English, never the French of the words they replaced

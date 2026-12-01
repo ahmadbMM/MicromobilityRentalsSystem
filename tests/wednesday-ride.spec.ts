@@ -85,7 +85,7 @@ test.describe('@customer:wed Wednesday Community Ride', () => {
     await expect(facts).toContainText('57.5');
     await expect(facts).toContainText('Meeting point');
     await expect(facts.locator('a', { hasText: 'Map' })).toHaveAttribute('href', SAT_MAP);
-    await expect(facts).toContainText('Available');
+    await expect(facts.locator('dt', { hasText: /^Places$/ })).toHaveCount(0); // an open date names no places (it said "Available" until 2026-12-01, XL06-B)
     await expect(facts).not.toContainText(/\d+ (places|spots) left|Beginner|Intermediate|\bkm\b|Breakfast/i);
   });
 

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, stubRealtime, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
 
-// "Note for the desk" (the user, 2026-11-19, item 9: "An optional field on the review step, for things like 'first time on
+// "Note for the booth" ("Note for the desk" until 2026-12-01: riders read booth, XQ03) (the user, 2026-11-19, item 9: "An optional field on the review step, for things like 'first time on
 // a bike' or 'my child is nervous'. Staff see it on the booking."). Migration 20261119600300: queue_entries.rider_note and
 // booking_note_set(p_id, p_token, p_booking, p_note), called once the booking stands, on its first row. The ticket's Edit
 // changes or clears it; staff see a mark on the roster row (the whole note on a tap), the note in the check-in drawer and
@@ -49,7 +49,7 @@ test.describe('@customer:reserve note for the desk', () => {
     await expect(page.locator('#reg-note-open')).toHaveAttribute('aria-expanded', 'false');
     await openNote(page);
     await expect(field(page)).toBeFocused();
-    await expect(page.getByLabel('Note for the desk')).toBeVisible();
+    await expect(page.getByLabel('Note for the booth')).toBeVisible();
     await expect(field(page)).toHaveAttribute('maxlength', '200');
     await expect(field(page)).not.toHaveAttribute('placeholder', /./);
     await field(page).fill('  First time on a bike ');
@@ -108,7 +108,7 @@ test.describe('@customer:reserve note for the desk', () => {
     await page.evaluate('submitReg()');
     const dlg = page.locator('#confirm-modal .confirm-box');
     await expect(dlg).toBeVisible();
-    await expect(dlg).toContainText('Your note for the desk did not save.');
+    await expect(dlg).toContainText('Your note for the booth did not save.');
     await expect(page.locator('#tab-register .bk-ok-t')).toBeVisible(); // booked all the same
     await dlg.getByRole('button', { name: 'Try again' }).click();
     await expect.poll(() => seq.filter((c) => c.fn === 'booking_note_set').length).toBe(2);
@@ -122,7 +122,7 @@ test.describe('@customer:reserve note for the desk', () => {
     await page.evaluate(`setCustTab('myrides')`);
     const tk = page.locator('#tab-myrides .ticket-card').first();
     await tk.locator('.tk-more-btn').click();
-    await expect(tk.locator('.tk-dnt')).toContainText('Note for the desk');
+    await expect(tk.locator('.tk-dnt')).toContainText('Note for the booth');
     await expect(tk.locator('.tk-dnt')).toContainText('My child is nervous');
     // Edit (the booking's riders, then the review)
     await page.evaluate(`S.lastTickets=[];S.selEvent='jcc';S.selSession='${D1}';S.regStep=3;setCustTab('register')`);
@@ -165,7 +165,7 @@ test.describe('@customer:reserve note for the desk', () => {
     await rider(page, {}, [], 'ar');
     await page.evaluate(at(D1, 3));
     await openNote(page);
-    await expect(page.getByLabel('ملاحظة لفريق الاستقبال')).toBeVisible();
+    await expect(page.getByLabel('ملاحظة لفريق الكشك')).toBeVisible();
   });
 });
 

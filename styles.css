@@ -8846,7 +8846,7 @@ body:not(.view-staff) *:not(:where(.landing-event-card,.landing-event-card *)){f
 body:not(.view-staff) :is(button,input,select,textarea):not(:where(.landing-event-card)){font:inherit;}
 body:not(.view-staff) :is(.ticket-num,.qty-val,.sess-card-time,.price-preview-total,.cu-sum-total,.cu-tk-total-v,.mr-season-n,.cu-rv-price,.tp-price,.land-today-t,.cu-tr-num,.cu-tr-money,
   .tk-cd,.wlc-ends,.ticket-value,.cu-tk-when,.cu-ad-price,.cu-sum-row,.cu-promo-disc,.price-preview-breakdown,.sess-card-meta,.sess-card-spots,.reg-side-total,.reg-foot-sum,
-  .land-today-n,.wl-v,.mr-n,.lec-n,.cw-mine-n,.cw-mine-rows,.myr-f dd,.rz-m,.tk-st-s,.bk-ok-q,.qr-fb-c,.addon-qty,.cu-rv-qty){font-variant-numeric:tabular-nums;}
+  .land-today-n,.wl-v,.mr-n,.lec-n,.cw-mine-n,.cw-mine-rows,.myr-f dd,.rz-m,.tk-st-s,.qr-fb-c,.addon-qty,.cu-rv-qty){font-variant-numeric:tabular-nums;}
 body:not(.view-staff) ::selection{background:var(--neon);color:var(--ink);}
 body:not(.view-staff) :focus-visible{outline:2px solid var(--go);outline-offset:2px;box-shadow:none;}
 
@@ -8933,6 +8933,11 @@ body:not(.view-staff) .tp-txt .tp-price{display:inline-block;margin-inline-start
 body:not(.view-staff) .type-grid .toggle-btn.active::before{content:none;}
 body:not(.view-staff) .type-grid .toggle-btn.active>.tp-txt::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--neon);margin-inline-end:7px;vertical-align:1px;}
 body:not(.view-staff) .type-badge{border-radius:6px;font-weight:600;}
+/* 44px touch areas and no type under 12px (XG17, 2026-12-01): the "i" beside a bike type (it was 36 wide), the members
+   pop-up's close mark (20 x 22), the review's type badge (11px) */
+body:not(.view-staff) .type-pick>.type-info-btn{flex:0 0 44px;width:44px;}
+body:not(.view-staff) #confirm-modal .cm-box .chrome-xt{flex:none;min-width:44px;min-height:44px;margin:-10px;margin-inline-start:0;}
+body:not(.view-staff) #tab-register .type-badge{font-size:var(--fs-12);}
 /* Ride kinds wear the brand's colours, not a framework's defaults (violet-600, orange-700) */
 body:not(.view-staff) .ev-event:not(.landing-event-card){--ev:#8C3B6E;--ev-rgb:140,59,110;}
 body:not(.view-staff) .ev-workshop:not(.landing-event-card){--ev:#B4581E;--ev-rgb:180,88,30;}
@@ -8944,6 +8949,7 @@ body:not(.view-staff) :is(input,select,textarea):focus{border-color:var(--go);bo
 /* phone numbers and their codes read left to right in Arabic too ("966+" otherwise) */
 html[dir="rtl"] body:not(.view-staff) :is(.phone-cc,input[type="tel"],input[type="email"],.auth-cc-row select){direction:ltr;}
 body:not(.view-staff) .qty-btn{width:44px;height:44px;border-radius:var(--r-ctl);border:1px solid var(--line-2);background:var(--card);color:var(--ink);}
+body:not(.view-staff) .qty-btn:disabled{color:var(--ink-4);border-color:var(--line);cursor:default;} /* + at the account's limit (XG14) */
 body:not(.view-staff) .qty-val{min-width:32px;text-align:center;font-size:var(--fs-17);font-weight:700;}
 body:not(.view-staff) #auth-modal .cu-forgot-link{min-height:44px;padding:0 4px;font-size:var(--fs-13);font-weight:600;color:var(--go);}
 
@@ -9327,7 +9333,7 @@ body:not(.view-staff) .badge-lvl{border-radius:var(--r-ctl);background:var(--car
 /* ── The session picker: days, each said once, with its sessions as rows (_sessDays, 2026-10-10) ──── */
 body:not(.view-staff) .session-cards-grid{grid-auto-rows:auto;gap:20px;}
 body:not(.view-staff) .sess-day-h{margin:0 0 8px;font-size:var(--fs-13);font-weight:600;color:var(--ink-2);}
-body:not(.view-staff) .sess-day-list{display:grid;grid-auto-rows:1fr;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;}
+body:not(.view-staff) .sess-day-list{display:grid;/* each row its own height: two sessions on a day are no longer stretched to match (XG12, 2026-12-01) */background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;}
 body:not(.view-staff) .sess-day-list .sess-card{border:0;border-radius:0;border-top:1px solid var(--line);}
 body:not(.view-staff) .sess-day-list>.sess-wrap:first-child>.sess-card{border-top:0;}
 body:not(.view-staff) .sess-day-list .sess-card:focus-visible{outline-offset:-3px;}
@@ -9637,8 +9643,9 @@ body:not(.view-staff) .rsg-reply p{margin:4px 0 0;font-size:var(--fs-15);line-he
    the foot of the screen above the tab bar */
 /* The button (app.src.html _chtFab*; the user, 2026-11-20: "show the chat in booking app as an icon at the bottom corner of
    the page"): round, at the bottom end corner of the app's pages for a member, above the floating tab bar on a phone (its
-   58 + 12 + 10, and 12 of air), the count of new messages on its shoulder. It steps aside while a booking's Continue bar
-   floats, the keyboard is up or a gate page holds the screen; a pop-up covers it. */
+   58 + 12 + 10, and 12 of air), the count of new messages on its shoulder. It steps aside on Reserve (the booking steps
+   and the booked screen, whose ticket it covered: XG15, 2026-12-01), while the keyboard is up or a gate page holds the
+   screen; a pop-up covers it. */
 #cht-fab{display:none;}
 body:not(.view-staff):is(.view-customer,.view-picker) #cht-fab:not([hidden]){position:fixed;inset-inline-end:max(16px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));z-index:105;
   display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;
@@ -9653,12 +9660,14 @@ body:not(.view-staff) .cht-fab-n{position:absolute;top:-3px;inset-inline-end:-3p
   border-radius:999px;background:var(--red);color:var(--paper);font-size:var(--fs-12);font-weight:600;line-height:22px;text-align:center;
   font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--paper);pointer-events:none;}
 body:not(.view-staff).gate-page #cht-fab,
-body:not(.view-staff).view-customer:has(#tab-register.active .mm-reg-foot) #cht-fab,
+body:not(.view-staff).view-customer:has(#tab-register.active) #cht-fab,
 html.kb-open body:not(.view-staff) #cht-fab{display:none!important;}
 @media(max-width:767px){
   body:not(.view-staff):is(.view-customer,.view-picker) #cht-fab:not([hidden]){inset-inline-end:max(14px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 82px);}
   html[dir="rtl"] body:not(.view-staff):is(.view-customer,.view-picker) #cht-fab:not([hidden]){inset-inline-end:max(14px,env(safe-area-inset-left));}
-  /* the end of the page clears it as well as the bar */
+  /* the end of the page clears it as well as the bar: the picker's footer, and a tab's own last row, which ended 4px under
+     the button's top (XG15, 2026-12-01) */
+  body:not(.view-staff).view-customer:has(#cht-fab:not([hidden])):not(:has(#tab-register.active)) #view-customer .view-main{padding-bottom:calc(112px + env(safe-area-inset-bottom));}
   body:not(.view-staff):is(.view-customer,.view-picker):has(#cht-fab:not([hidden])) #app-footer{padding-bottom:calc(156px + env(safe-area-inset-bottom));}
 }
 @media (prefers-reduced-motion:reduce){body:not(.view-staff):is(.view-customer,.view-picker) #cht-fab:not([hidden]){transition:none;transform:none;}}
@@ -10232,9 +10241,6 @@ body:not(.view-staff) .bk-ok.play .bk-ok-disc path{animation:lqOkDraw .45s .18s 
 @media (prefers-reduced-motion:reduce){body:not(.view-staff) .bk-ok.play :is(.bk-ok-disc,.bk-ok-disc path){animation:none;}}
 body:not(.view-staff) .bk-ok-t{margin:8px 0 0;}
 body:not(.view-staff) .bk-ok-s{margin:0;font-size:var(--fs-15);line-height:1.5;color:var(--ink-2);}
-body:not(.view-staff) .bk-ok-q{display:grid;justify-items:center;gap:2px;margin:8px 0 0;padding:12px 28px 14px;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);}
-body:not(.view-staff) .bk-ok-q span{font-size:var(--fs-13);font-weight:500;color:var(--ink-2);}
-body:not(.view-staff) .bk-ok-q b{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-1px;color:var(--go);white-space:nowrap;}
 body:not(.view-staff) .bk-ok-sub{margin:4px 0 0;max-width:44ch;font-size:var(--fs-13);line-height:1.5;color:var(--ink-2);}
 body:not(.view-staff) .bk-ok-btns{display:grid;gap:8px;width:100%;max-width:380px;margin-top:10px;}
 body:not(.view-staff) .bk-ok-btns :is(.btn-primary,.btn-wallet,.wallet-slot){width:100%;}
@@ -10672,10 +10678,13 @@ body:not(.view-staff) .reg-band{margin-top:4px;padding:14px 18px 16px;border-rad
 html[dir="rtl"] body:not(.view-staff) .reg-band{background-image:linear-gradient(to bottom left,var(--card) 0 34%,var(--veil) 62%,var(--veil-0) 100%),var(--mm-pattern);background-position:0 0,left -16px top -12px;}
 body:not(.view-staff) .reg-band-k{display:block;margin-bottom:2px;font-size:var(--fs-13);font-weight:600;color:var(--ink-2);}
 body:not(.view-staff) .reg-band .page-title{margin:0;}
-/* the kind switch (B5): All, then each kind; the pick in ink */
-body:not(.view-staff) .reg-kinds{display:flex;gap:8px;margin:0 0 14px;padding:2px;overflow-x:auto;scrollbar-width:none;}
+/* the kind switch (B5): All, then each kind; the pick in ink. The row scrolls sideways and its end fades, so a chip cut
+   there reads as more to come; the room at its end lets the last chip clear the fade (XG05, 2026-12-01) */
+body:not(.view-staff) .reg-kinds{display:flex;gap:8px;margin:0 0 14px;padding:2px;padding-inline-end:34px;overflow-x:auto;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,var(--ink) calc(100% - 34px),transparent);mask-image:linear-gradient(to right,var(--ink) calc(100% - 34px),transparent);}
+html[dir="rtl"] body:not(.view-staff) .reg-kinds{-webkit-mask-image:linear-gradient(to left,var(--ink) calc(100% - 34px),transparent);mask-image:linear-gradient(to left,var(--ink) calc(100% - 34px),transparent);}
 body:not(.view-staff) .reg-kinds::-webkit-scrollbar{display:none;}
-body:not(.view-staff) .reg-kind{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);font-size:var(--fs-13);font-weight:600;cursor:pointer;}
+body:not(.view-staff) .reg-kind{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);font-size:var(--fs-13);font-weight:600;cursor:pointer;}
 body:not(.view-staff) .reg-kind .cu-ic{color:var(--k-ink,var(--ink-2));}
 body:not(.view-staff) .reg-kind.on{background:var(--ink);border-color:var(--ink);color:var(--paper);}
 body:not(.view-staff) .reg-kind.on .cu-ic{color:currentColor;}
@@ -10691,6 +10700,23 @@ body:not(.view-staff) .reg-foot-sum>bdi{white-space:normal;text-overflow:clip;di
 body:not(.view-staff) .ev-info>.ev-info-art{display:block;height:72px;background:var(--k-art);border-start-start-radius:inherit;border-start-end-radius:inherit;}
 body:not(.view-staff) .ev-info:is(.ev-saturday,.ev-wed)>.ev-info-art{background-position:center 80%;} /* the pink band, the sea and the lamps, not the promenade alone */
 body:not(.view-staff) .ev-info-no{font-weight:600;color:var(--ink-3);}
+/* the sheet on a phone (XG11, 2026-12-01): its text scrolls inside the box while its buttons stay in sight under it (a tall
+   date's Close was cut off at 844px), and a 44px close mark sits in the top corner, on the card's colour over the drawing */
+body:not(.view-staff) .modal-box.ev-info{position:relative;display:flex;flex-direction:column;overflow:hidden;}
+body:not(.view-staff) .ev-info>.ev-info-art{flex:none;}
+body:not(.view-staff) .ev-info>.bike-info-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:14px;}
+body:not(.view-staff) .ev-info>.modal-footer{flex:none;margin:0;padding:12px 24px 18px;}
+body:not(.view-staff) .ev-info-x{position:absolute;top:4px;inset-inline-end:4px;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent none;color:var(--ink);cursor:pointer;}
+body:not(.view-staff) .ev-info-x .cu-ic{box-sizing:content-box;padding:6px;border-radius:50%;background:var(--card);}
+body:not(.view-staff) .ev-info-x:focus-visible{outline:0;}
+body:not(.view-staff) .ev-info-x:focus-visible .cu-ic{outline:2px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) .ev-info:not(.has-art) .ev-info-kick{padding-inline-end:36px;}
+/* members only, said on the card (XG19, 2026-12-01): a lock and the words, in the card's own ink */
+body:not(.view-staff) .mo-mark{display:flex;align-items:center;gap:6px;min-width:0;margin-top:4px;font-size:var(--fs-13);font-weight:600;color:var(--ink-2);}
+body:not(.view-staff) .mo-mark .cu-ic{flex-shrink:0;}
+body:not(.view-staff) .mo-mark bdi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body:not(.view-staff) .feat-card .mo-mark{margin-top:2px;font-size:var(--fs-12);}
+body:not(.view-staff) :is(.fh-card-with,.feat-foot)>.cu-ic{flex:none;vertical-align:-2px;}
 body:not(.view-staff) .sr-route{display:block;width:100%;height:auto;margin:14px 0 2px;overflow:visible;}
 body:not(.view-staff) #reg-group-wrap .sr-route{margin:4px 0 12px;}
 body:not(.view-staff) .sr-ln{fill:none;stroke:var(--k-sat);stroke-width:3;stroke-linecap:round;}
@@ -10701,10 +10727,10 @@ body:not(.view-staff) .sr-pill text{fill:var(--card);font-size:10px;font-weight:
 body:not(.view-staff) .sr-lb{fill:var(--ink-2);font-size:10px;font-weight:500;}
 /* ── Reserve's calendar (2026-11-16): the List / Calendar switch at the end of the kind row, then a month whose days
    with sessions are buttons carrying one mark per kind; the day shown in ink, the picked session's day ringed green ── */
-body:not(.view-staff) .reg-tools{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;}
-body:not(.view-staff) .reg-tools>.reg-kinds{flex:1 1 auto;min-width:0;margin:0;}
+body:not(.view-staff) .reg-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;}
+body:not(.view-staff) .reg-tools>.reg-kinds{flex:1 1 100%;min-width:0;margin:0;} /* the kinds keep a line; the switch sits under them (XG05) */
 body:not(.view-staff) .rc-views{flex:none;display:inline-flex;gap:2px;margin-inline-start:auto;padding:3px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);}
-body:not(.view-staff) .rc-v{display:inline-grid;place-items:center;width:38px;height:36px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer;}
+body:not(.view-staff) .rc-v{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer;}
 body:not(.view-staff) .rc-v.on{background:var(--ink);color:var(--paper);}
 body:not(.view-staff) .rc-cal{margin:0 0 18px;padding:12px 12px 14px;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);}
 body:not(.view-staff) .rc-head{display:flex;align-items:center;gap:8px;margin:0 0 8px;}
@@ -11365,7 +11391,7 @@ html[data-staff-theme="dark"] #vl-staff-host .vl-pr-row.active{border-color:var(
 .landing-events-grid>.lec-wrap{position:relative;display:flex;min-width:0;}
 .lec-wrap>.landing-event-card{flex:1 1 auto;width:100%;min-width:0;}
 body .lec-wrap.has-about>.landing-event-card{padding-bottom:58px;}
-body .lec-wrap .lec-about{position:absolute;inset-inline-start:28px;bottom:18px;z-index:1;margin:0;padding:4px 0;min-height:0;border:0;
+body .lec-wrap .lec-about{position:absolute;inset-inline-start:28px;bottom:8px;z-index:1;display:inline-flex;align-items:center;margin:0;padding:4px 0;min-width:44px;min-height:44px;border:0; /* a 44px touch area around the same words, in the same place (XG17, 2026-12-01; it was 23px tall) */
   background:transparent none;font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;
   text-decoration:underline;text-underline-offset:3px;color:#1A1919;cursor:pointer;}
 body .lec-wrap .lec-about.ab-jcc,body .lec-wrap .lec-about.ab-snd96{color:#fff;}
@@ -11374,7 +11400,7 @@ body .lec-wrap .lec-about:focus-visible{outline:2px solid currentColor;outline-o
 :is(html[lang="ar"],html[lang="ur"]) body .lec-wrap .lec-about{font-family:'IBM Plex Sans Arabic',sans-serif;}
 @media (max-width:640px){
   body .lec-wrap.has-about>.landing-event-card{padding-bottom:50px;}
-  body .lec-wrap .lec-about{inset-inline-start:20px;bottom:14px;}
+  body .lec-wrap .lec-about{inset-inline-start:20px;bottom:4px;}
 }
 .session-cards-grid>.sess-wrap,.sess-day-list>.sess-wrap{position:relative;display:flex;min-width:0;}
 .sess-wrap>.sess-card{flex:1 1 auto;width:100%;min-width:0;}
@@ -17132,7 +17158,7 @@ body.view-staff #view-staff .tab-panel :is(tr.kb-cur>td,.kb-cur:not(tr)){box-sha
    whose rows all say the same "Collect bikes from ... · from ..." says it once above them (.sess-meta-once). */
 body:not(.view-staff) .sess-wrap-ie>.sess-card{padding-bottom:14px;}
 body:not(.view-staff) .sess-wrap-ie>.sess-card .sess-card-sub,
-body:not(.view-staff) .sess-wrap-ie>.sess-card .sess-card-bf{padding-inline-end:40px;min-height:22px;}
+body:not(.view-staff) .sess-wrap-ie>.sess-card :is(.sess-card-bf,.mo-mark){padding-inline-end:40px;min-height:22px;}
 body:not(.view-staff) .sess-wrap-ie>.sess-about.sess-i{top:auto;bottom:3px;inset-inline-start:auto;inset-inline-end:6px;}
 body:not(.view-staff) .sess-meta-once{margin:0 0 12px;font-size:var(--fs-13);color:var(--ink-2);}
 /* 2: every bike-type button says its name, then its price under it, so the buttons are one height whatever the name's length. */

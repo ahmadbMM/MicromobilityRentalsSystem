@@ -1,7 +1,7 @@
 {
   "name": "MicroMobility Experiences",
   "short_name": "Experiences",
-  "description": "Reserve and manage micromobility bike rentals on the Corniche Circuit.",
+  "description": "Book bike nights at the Jeddah Corniche Circuit, community rides, pool sessions and more.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

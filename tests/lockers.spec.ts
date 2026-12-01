@@ -377,7 +377,7 @@ test.describe('@customer:reserve lockers', () => {
     const own = page.locator('#tab-myrides .lk-own');
     await expect(own.locator('.lk-own-row')).toHaveCount(2); // yesterday's is gone
     await expect(own.locator('.lk-own-row').first()).toContainText('Paid from your wallet');
-    await expect(own.locator('.lk-own-row').nth(1)).toContainText('Pay at the desk');
+    await expect(own.locator('.lk-own-row').nth(1)).toContainText('Pay at the booth');
     await own.locator('.lk-own-row').first().getByRole('button', { name: 'Remove' }).click();
     const dlg = page.getByRole('dialog', { name: 'Remove this locker?' });
     await expect(dlg).toContainText('The money goes back to your wallet.');
@@ -564,7 +564,7 @@ test.describe('@customer:reserve lockers round two', () => {
     await page.evaluate(`setCustTab('myrides')`);
     const ev = page.locator('#tab-myrides .lk-own-ev');
     await expect(ev).toHaveCount(1);
-    await expect(ev).toContainText('Show this at the desk');
+    await expect(ev).toContainText('Show this at the booth');
     await expect(ev.locator('[data-qr]').first()).toHaveAttribute('data-qr', `https://micromobility.sa/lockers/r/${RID}`);
     await expect(ev.locator('.lk-own-row').nth(1)).toContainText('Lina Rider'); // someone else's locker says whose
     await expect(ev.locator('.lk-own-row').nth(0)).not.toContainText('Rana Rider');

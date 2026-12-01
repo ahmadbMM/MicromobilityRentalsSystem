@@ -4,7 +4,8 @@ import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/s
 // Few spots left (the user, 2026-11-15: "in the farmhouse session show everywhere that there are few spots remaining on
 // the event card too"): staff switch it on a session (bike_slots._few 1), and riders read "Few spots left" on the date's
 // card, the event picker's card, Details and the farm's booking plate, on a ride staff approve too, which never counts
-// its places out loud. A count of three or fewer still says itself on a ride that counts.
+// its places out loud. A ride that counts says the same words at three or fewer: no rider's screen prints a count of
+// places (the owner's pick XL06-B, 2026-12-01; a count of three or fewer used to say itself).
 
 const FH = '2099-11-19-fh';
 const JCC = '2099-11-17';
@@ -109,7 +110,7 @@ test.describe('@customer:farm Few spots left, automatic', () => {
     await expect(page.locator('#tab-register .sess-card.fh-card .sess-card-spots')).toHaveCount(0);
   });
 
-  test('a ride that counts its places: Details says it at the number, and a count of three or fewer still says itself', async ({ page }) => {
+  test('a ride that counts its places: Details says it at the number, and at three or fewer the same words, never the count', async ({ page }) => {
     await custBoot(page, [withSlot(jcc, { _fewAt: 10 })], '', pub(JCC, '2099-11-17', 30));
     expect(await page.evaluate(`[spotsLeft('${JCC}'),${few(JCC)}]`)).toEqual([10, true]);
     await page.evaluate(`showSessInfo('${JCC}')`);
@@ -118,8 +119,8 @@ test.describe('@customer:farm Few spots left, automatic', () => {
     await page.evaluate(`S.queue=S.queue.concat(${JSON.stringify(pub(JCC, '2099-11-17', 8).map((r) => ({ ...r, id: r.id + 'x' })))}.map(entryFromDB))`);
     expect(await page.evaluate(`spotsLeft('${JCC}')`)).toBe(2);
     await page.evaluate(`showSessInfo('${JCC}')`);
-    await expect(page.locator('#bike-info-modal .ev-info-facts')).toContainText('2 spots left');
-    await expect(page.locator('#bike-info-modal .ev-info-facts')).not.toContainText('Few spots left');
+    await expect(page.locator('#bike-info-modal .ev-info-facts')).toContainText('Few spots left');
+    await expect(page.locator('#bike-info-modal .ev-info-facts')).not.toContainText(/\d+ spots? left/);
   });
 
   test('the switch still says it whatever the count; a ride staff approve that names no places is the switch\'s alone; full or not a number says nothing', async ({ page }) => {

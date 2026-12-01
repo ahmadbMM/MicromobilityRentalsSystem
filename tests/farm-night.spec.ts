@@ -162,7 +162,10 @@ test.describe('@customer:farm Farm House Night', () => {
     await page.locator('#tab-register .sess-card.fh-card').click();
     await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
     await expect.poll(() => page.evaluate('S.regStep')).toBe(2);
-    for (let i = 0; i < 6; i++) await page.locator('#reg-qty-inc').click();
+    for (let i = 0; i < 3; i++) await page.locator('#reg-qty-inc').click();
+    await expect(page.locator('#tab-register .qty-val')).toHaveText('4');
+    await expect(page.locator('#reg-qty-inc')).toBeDisabled(); // at the limit the plus is disabled (2026-12-01, XG14), and a fifth is refused all the same
+    await page.evaluate('changeRegQty(1)');
     await expect(page.locator('#tab-register .qty-val')).toHaveText('4');
     // an event keeps Settings > Business event_seat_max (five); the farm night's four is its own
     expect(await page.evaluate(`[FARM_SEAT_MAX,_maxRiders({...allSessions().find(x=>x.id==='${FH}'),id:'2099-11-20-ev',ride_kind:'event',needs_approval:false})]`)).toEqual([4, 5]);

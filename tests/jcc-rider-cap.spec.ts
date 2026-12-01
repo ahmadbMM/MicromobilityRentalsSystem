@@ -2,8 +2,9 @@ import { test, expect } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
 // JCC: three riders per account per session, counted across bookings. The stepper stops at
-// the allowance and says why beside the + / -; a second booking for the same night draws on
-// the same three.
+// the allowance: its + is disabled there and says nothing (2026-12-01, XG14: it stayed live and a
+// refused tap printed "One account can book up to 3 riders."); a second booking for the same
+// night draws on the same three.
 
 const S1 = '2099-01-11';
 const jcc = { id: S1, day: 'Sunday', session_date: S1, capacity: 12, status: 'open', created_at: 1, location: 'JCC' };
@@ -22,17 +23,21 @@ async function boot(page: import('@playwright/test').Page, rows: Record<string, 
   await page.evaluate(`S.regStep=2; renderRegister()`);   // the stepper lives on step 2
 }
 
-test('a fresh account can add up to three; the fourth is refused with the sentence by the stepper', async ({ page }) => {
+test('a fresh account can add up to three; at three the + is disabled and says nothing', async ({ page }) => {
   await boot(page, []);
   await expect(page.locator('.qty-cap-note')).toHaveCount(0);
-  await page.evaluate('changeRegQty(1); changeRegQty(1)');
+  await expect(page.locator('#reg-qty-inc')).toBeEnabled();
+  await page.locator('#reg-qty-inc').click();
+  await page.locator('#reg-qty-inc').click();
+  expect(await page.evaluate('S.regQty')).toBe(3);
+  await expect(page.locator('#reg-qty-inc')).toBeDisabled();
+  await expect(page.locator('.qty-cap-note')).toHaveCount(0);            // a disabled button stays silent
+  await page.evaluate('changeRegQty(1)');                                 // and a fourth is refused all the same
   expect(await page.evaluate('S.regQty')).toBe(3);
   await expect(page.locator('.qty-cap-note')).toHaveCount(0);
-  await page.evaluate('changeRegQty(1)');
-  expect(await page.evaluate('S.regQty')).toBe(3);
-  await expect(page.locator('.qty-cap-note')).toHaveText('One account can book up to 3 riders.');
-  await page.evaluate('changeRegQty(-1)');
-  await expect(page.locator('.qty-cap-note')).toHaveCount(0);            // only while + is refused
+  await page.locator('#reg-qty-dec').click();
+  expect(await page.evaluate('S.regQty')).toBe(2);
+  await expect(page.locator('#reg-qty-inc')).toBeEnabled();
 });
 
 test('riders already on the bike for that night count against the three', async ({ page }) => {
@@ -40,7 +45,8 @@ test('riders already on the bike for that night count against the three', async 
   expect(await page.evaluate('S.regQty')).toBe(1);
   await page.evaluate('changeRegQty(1)');
   expect(await page.evaluate('S.regQty')).toBe(1);                       // 2 on the bike + 1 = the three
-  await expect(page.locator('.qty-cap-note')).toBeVisible();
+  await expect(page.locator('#reg-qty-inc')).toBeDisabled();
+  await expect(page.locator('.qty-cap-note')).toHaveCount(0);
 });
 
 test('modifying the existing booking: its own rows are the quantity, not extra', async ({ page }) => {
@@ -50,7 +56,8 @@ test('modifying the existing booking: its own rows are the quantity, not extra',
   expect(await page.evaluate('S.regQty')).toBe(3);
   await page.evaluate('changeRegQty(1)');
   expect(await page.evaluate('S.regQty')).toBe(3);
-  await expect(page.locator('.qty-cap-note')).toBeVisible();
+  await expect(page.locator('#reg-qty-inc')).toBeDisabled();
+  await expect(page.locator('.qty-cap-note')).toHaveCount(0);
 });
 
 // Staff seat a bigger party on one account at the desk, or the cap is lowered after people booked (bug hunt 2026-11-10):
@@ -60,7 +67,7 @@ test('a booking above the three keeps its riders while it is changed', async ({ 
   expect(await page.evaluate('S.regQty')).toBe(4);                       // not cut to three
   await page.evaluate('changeRegQty(1)');
   expect(await page.evaluate('S.regQty')).toBe(4);                       // no fifth
-  await expect(page.locator('.qty-cap-note')).toBeVisible();
+  await expect(page.locator('#reg-qty-inc')).toBeDisabled();
   const cancels: unknown[] = [];
   page.on('request', (r) => {
     if (!/\/rpc\/customer_booking_update|\/rest\/v1\/queue_entries/.test(r.url()) || r.method() === 'GET') return;

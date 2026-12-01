@@ -6,8 +6,9 @@ import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } fr
 // "Still coming?" the day before (new features build F2, 2026-11-13). From 24 hours before the time to turn up until the
 // session starts, a booking that holds a place shows "I'm coming" and "Can't come" on its ticket and on the Community
 // tab's card. "I'm coming" stamps the booking (booking_coming, migration 20261114080200) and one quiet chip takes the
-// buttons' place; "Can't come" opens the cancel dialog as it is, except on a Saturday Social Ride (2026-11-20), where one
-// centred box, "Not coming?", says the booking will be cancelled and its red button cancels it (reason cant_come). No line
+// buttons' place; "Can't come" asks in one centred box, "Not coming?", which says the booking will be cancelled, and its
+// red button cancels it (reason cant_come): on the Saturday Social Ride since 2026-11-20 and on every kind since
+// 2026-12-01 (the owner's pick XK06-B; other kinds opened the cancel dialog with its reasons until then). No line
 // of text goes with the buttons. Staff see a tick on the roster. The evening-before reminder gains one sentence and links to
 // the ticket; the website ticket's Can't come links there with no=1, which opens the same box. All Supabase traffic is stubbed.
 
@@ -150,20 +151,52 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     await expect(box(page).locator('.chrome-dact button')).toHaveText(['إبقاء الحجز', 'إلغاء الحجز']);
   });
 
-  test('"Can\'t come" on any other session still opens the cancel dialog with its reasons, and nothing is stamped', async ({ page }) => {
-    const rows = [row('q1', NIGHT)];
+  test('"Can\'t come" on every other kind asks the same box and cancels in one tap; the ticket\'s own Cancel keeps its reasons', async ({ page }) => {
+    // a circuit night, two riders on one booking
+    const rows = [row('q1', NIGHT), row('q2', NIGHT, { name: 'Maya Haddad', queue_num: 5 })];
     const calls = await rider(page, rows, '2026-11-20T10:00:00+03:00');
     const patches = await cancels(page, rows);
+    const reasons = page.locator('#cancel-reason-modal [role="dialog"]');
     await still(page).locator('button', { hasText: 'Can’t come' }).click();
-    const dlg = page.locator('#cancel-reason-modal [role="dialog"]');
-    await expect(dlg).toBeVisible();
-    await expect(dlg.locator('#cr-title')).toHaveText(await page.evaluate(`t('cancelReasonTitle')`) as string);
-    await expect(dlg.locator('input[name="cr-reason"]').first()).toBeAttached();
+    await expect(box(page).locator('#dlgt-confirm')).toHaveText('Not coming?');
+    await expect(box(page).locator('.chrome-dbody')).toHaveText('Not coming will cancel your booking. This cancels the booking for all 2 riders.');
+    await expect(box(page).locator('.chrome-dact button')).toHaveText(['Keep booking', 'Cancel booking']);
+    await expect(reasons).not.toBeVisible(); // no list of reasons
+    const vp = page.viewportSize()!, bb = (await box(page).boundingBox())!;
+    expect(Math.abs(bb.y + bb.height / 2 - vp.height / 2)).toBeLessThan(vp.height * 0.15); // centred
+    await box(page).locator('button', { hasText: 'Keep booking' }).click();
     await expect(box(page)).toHaveCount(0);
-    expect(calls).toHaveLength(0);
-    await dlg.locator('button', { hasText: await page.evaluate(`t('keepBookingBtn')`) as string }).click();
     await expect(still(page).locator('button')).toHaveCount(2); // kept: the question still stands
     expect(patches).toEqual([]);
+    expect(calls).toHaveLength(0);
+    // the ticket's own Cancel still opens the dialog with its reasons
+    await ticket(page).locator('button.btn-red.cu-act88').click();
+    await expect(reasons).toBeVisible();
+    await expect(reasons.locator('input[name="cr-reason"]').first()).toBeAttached();
+    await reasons.locator('button', { hasText: 'Keep booking' }).click();
+    await expect(reasons).not.toBeVisible();
+    // the red button cancels every rider at once, with the reason staff read as Can't come
+    await still(page).locator('button', { hasText: 'Can’t come' }).click();
+    await box(page).locator('.btn-red').click();
+    await expect.poll(() => patches.length).toBe(2);
+    for (const p of patches) expect(p).toMatchObject({ status: 'cancelled', cancel_reason: 'cant_come' });
+    expect(patches.some((p) => 'cancel_note' in p)).toBe(false);
+    await expect(still(page)).toHaveCount(0);
+  });
+
+  test('a session with no bikes (the pool) asks in its own words: no "riders"', async ({ page }) => {
+    const POOL = '2026-11-21-2';
+    const pool = { id: POOL, day: 'Saturday', session_date: '2026-11-21', capacity: 20, status: 'open', created_at: 1, event_kind: 'community', ride_kind: 'swim', paid_ride: false, needs_approval: true, hide_queue: false, spots: 20, bike_slots: '{"_time":"18:00 - 19:00"}' };
+    const rows = [row('q1', POOL, { session_day: 'Saturday', price: 0, type_preference: 'None', approval: 'approved' }), row('q2', POOL, { session_day: 'Saturday', price: 0, type_preference: 'None', approval: 'approved', name: 'Maya Haddad', queue_num: 5 })];
+    await rider(page, rows, '2026-11-21T10:00:00+03:00', { sessions: [sat(), night(), later, pool] });
+    const patches = await cancels(page, rows);
+    await still(page).locator('button', { hasText: 'Can’t come' }).click();
+    await expect(box(page).locator('#dlgt-confirm')).toHaveText('Not coming?');
+    await expect(box(page).locator('.chrome-dbody')).toHaveText('Not coming will cancel your booking. ' + (await page.evaluate(`t('cancelPartyNoteSess').replace('{0}',2)`) as string));
+    await expect(box(page).locator('.chrome-dbody')).not.toContainText(/riders?|bikes?/i);
+    await box(page).locator('.btn-red').click();
+    await expect.poll(() => patches.length).toBe(2);
+    for (const p of patches) expect(p).toMatchObject({ status: 'cancelled', cancel_reason: 'cant_come' });
   });
 
   test('the website ticket\'s Can\'t come (/my-bookings?tk=<booking>&no=1) opens the same box on that ticket', async ({ page }) => {

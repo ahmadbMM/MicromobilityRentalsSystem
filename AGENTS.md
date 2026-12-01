@@ -2475,8 +2475,9 @@ the Farmhouse Night (79 of 130 places held) said nothing about filling up.
 - **Riders** (`fewSpots`, all 10 languages): the event picker's Featured card (`_featCardHtml`), the date's card in its
   list (the plain card, and Defe's, yoga's and the farm's own via `o.few`), Details (Places: Few spots left, approval
   ride or not; on a ride that counts, in place of a count above three) and the farm's booking plate (`.fh-flow-few`,
-  until booked). A count of three or fewer, the waitlist, Fully booked, not open yet and the rider's own mark all say
-  theirs first. On the rust farm cards every status is milk (`:is(.sess-card.fh-card,.feat-card.feat-fh)
+  until booked). The waitlist, Fully booked, not open yet and the rider's own mark all say theirs first; three or fewer
+  places on a ride that counts say the same words, never the count (2026-12-01, "Experiences review, the booking app's
+  fixes" below: no rider screen prints a count of places). On the rust farm cards every status is milk (`:is(.sess-card.fh-card,.feat-card.feat-fh)
   .sess-card-spots`): the system strips a status's chip and its amber or red read under 3:1 on rust.
 - Tests: `tests/few-spots.spec.ts`. Website: `lib/rides.ts` `fewOf`, the date card's and Featured card's status
   (`stateOf`), Details (`infoPlaces`), `src/lib/__tests__/few-spots.test.ts`.
@@ -5861,3 +5862,69 @@ and press Send request; the request lands here and staff work it in the section 
 - Budgets: customer 399 -> 400, staff 1376 -> 1381, core 382 -> 383 (local 396.9 / 1371.6 / 380.4).
 - `tests/custom-bikes.spec.ts` (`@staff:custombikes`, `@build`); the migration was run twice and its functions tested on
   a local Postgres 17 with stand-ins for the helpers, never on a remote database.
+
+## Experiences review, the booking app's fixes (2026-12-01, no migration)
+
+The owner reviewed "Experiences: look and function" on 2026-12-01 and marked every found-today item "Fix". The app is to
+be retired in favour of the website, so each fix is small and local. Spec: `tests/xp2-appfix.spec.ts`
+(`@customer:reserve`, `@customer:landing`, `@customer:shell`, `@customer:a11y`).
+
+- **No count of places on a customer screen (picks XL06-B, XG09: "words only, never a number").** A card that said
+  "N spots left" at three or fewer says "Few spots left" (`fewSpots`): `_featCardHtml`, the plain row in
+  `renderRegister` and the Defe, yoga, paint and KAUST cards (`o.low||o.few`). Details (`_infoFacts`) has a Places row
+  only for a word: Fully booked (`_sessFb`), the waitlist word (full, on a ride that counts), Few spots left (staff's
+  mark or `_fewAt`, or three or fewer on a ride that counts and is not Victory Lap or the Wednesday ride); an open date
+  has no Places row (it said "250 spots left", and "Available" on Victory Lap). When a date is full or on the waitlist
+  did not change. `spotsLeftLabel` and `spotsFull` are staff's alone now and ship with the staff half: **never call
+  `spotsLeftLabel` from a rider screen.** Staff screens keep their numbers.
+- **The kind switch (XG05).** `_kfName`: a kind's own short name (`KF_KEY`), else staff's short name for it
+  (`SESS_SHORT_KEY`, `sn*`), so every kind has one; a new kind needs its `sn*` key and nothing else. `.reg-kinds`
+  scrolls sideways with a mask that fades its last 34px (the row's end padding lets the last chip clear it; the mask's
+  colour is a token because the build refuses a raw colour); `renderRegister` centres the picked chip after a repaint.
+  In `.reg-tools` the kinds take a whole line and the List / Calendar switch sits under them. Chips and `.rc-v` are 44px.
+- **The Open Sports Day card's line (XG10).** `_jccNextHtml`: `dashNextAt` ("Next: {0}") around the next open circuit
+  night (`_infoNextOf('jcc')`) as short weekday, day and month (`_dayShort`, `_dayNoYear`) and its start (`fmt12h`);
+  no open night, no line. The fixed words `landJccMeta` are gone from every language. The Experiences card keeps its
+  marks and no date.
+- **Details / About (XG11).** `.modal-box.ev-info` is a column: the drawing, `.bike-info-body` (the only part that
+  scrolls) and `.modal-footer`, now a child of the box, so the buttons stay in sight on a 390 x 844 screen. The close
+  mark `.ev-info-x` (44px, `_cuIc('close')` on the card's colour) is absolute in the top end corner and LAST in the
+  markup. Other sheets in `#bike-info-modal` (a bike type, the place gone question) are untouched.
+- **Same-day rows (XG12).** `.sess-day-list` no longer sets `grid-auto-rows:1fr`: each row is as tall as its own lines.
+- **The step count (XG13).** `_noCnt` in `renderRegister`: nothing picked and the list's dates do not all take the same
+  steps (`_regSteps`). Then the stepper says the step's name alone (no `.cu-prog-n`, an empty bar, `aria-label` = the
+  name, no hidden list) and the tab's title drops the count; a pick brings "Step N of M" for that kind. A list of one
+  step count (the circuit) says it from the start, as before.
+- **Number of bikes (XG14).** `#reg-qty-inc` is `disabled` at `Math.max(_maxRiders(s), the booking's own riders)`;
+  `changeRegQty` no longer raises `S._qtyCapNote`, so nothing is said there. `_regRefocus` hands the keyboard focus to
+  `#reg-qty-dec` when the plus went grey under it. The sentence still comes where a party was cut ("Same group again",
+  a count past the allowance at Confirm).
+- **The chat button (XG15).** Hidden on the whole of Reserve (`body.view-customer:has(#tab-register.active)`): the date
+  list, the steps and the booked screen, whose ticket it covered. On a phone a tab's page ends 112px above the screen's
+  foot while the button shows, so its last row clears it.
+- **The booked screen (XG16).** `_bkOkHtml` draws no number box (`.bk-ok-q` is gone): the ticket under it says the
+  number, with the same label.
+- **Touch areas and type (XG17).** 44px: `.lec-about` (the words did not move), `.reg-kind`, `.rc-v`,
+  `.type-pick>.type-info-btn`, `.cm-box .chrome-xt`. The review's type badge is 12px; nothing on the review is under 12px.
+- **Descriptions (XG18).** `pageDesc` (11 languages) and the page's own `<meta name="description">` name what is booked
+  here and no longer say "Pick a location"; `manifest.json`'s description speaks of sessions.
+- **Members only, said on the card (XG19).** `_moMark(s)`: a lock and `infoWhoMembers` ("Community members"), class
+  `.mo-mark`, on the Experiences card (no argument), a Featured card and every row or own card of a date where
+  `_infoMembersOnlySess(s)` (a Petromin night says `infoWhoPetromin`, its team books too). Not on a date whose card is
+  everyone's (Victory Lap, the KAUST Triathlon); the farm night's own line ("Members and their families") carries the
+  lock instead. It is a line of its own on a row, so every row of a members' list is still the same height
+  (`tests/session-card-grid.spec.ts`).
+- **Booth, not desk (XQ03).** `dntLabel`, `dntFail`, `infoDtWed`, `lkErrOffline`, `lkErrJustTaken`, `lkShowDesk`,
+  `lkPayDesk`, `custPurchEmpty`, in every language with the word `tkPayAmount` already uses for the booth.
+  `INFO_OLD.infoDtWed` holds the text shipped before, so a copy the website editor saved still reads as unchanged.
+  NOT changed: the kiosk's four lines (`kiosk*`, a staff part) and the Apple and Google Wallet pass
+  (`scripts/wallet/wallet-pass.src.js` says "at the desk" once; the pass was not rebuilt). "Club members" appeared
+  nowhere on a rider screen (XQ04): the app already says "Community members".
+- **"Can't come" on every kind (pick XK06-B).** `_stcNo` asks the centred "Not coming?" box on every kind and cancels
+  with reason `cant_come` (it opened the reasons dialog outside the Saturday ride); a session with no bikes takes the
+  party sentence `cancelPartyNoteSess`. The ticket's own Cancel keeps its reasons. `tests/still-coming.spec.ts`.
+- Budget: customer 400 -> 401 (local 396.9 -> 397.9 KB; the runner reads about 2 more); staff half 1371.4 and desk core
+  380.1, not moved. Specs changed to the new behaviour: `few-spots`, `event-info`, `victory-lap`, `wednesday-ride`
+  (no count, no Places row while open), `jcc-rider-cap`, `farm-night` (the plus disabled), `round-two-rider` (no number
+  box), `still-coming` (one tap on every kind), `desk-note`, `lockers` (booth), `fix5-ra1-lang` (the description; the
+  plural test runs on a staff device), `booked-mark` (Yoga), and `event-info`'s Close is the sheet's own button.

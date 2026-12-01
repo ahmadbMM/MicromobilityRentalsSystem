@@ -109,14 +109,15 @@ test.describe('@customer:round-two the booked moment', () => {
     await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
   }
 
-  test('a drawn tick, the ride, the number large, the way to the ticket; said politely and buzzed once', async ({ page }) => {
+  test('a drawn tick, the ride, the way to the ticket, the number once on the ticket under it; said politely and buzzed once', async ({ page }) => {
     await book(page);
     const ok = page.locator('#tab-register .bk-ok');
     await expect(ok).toBeVisible();
     await expect(ok.locator('.bk-ok-t')).toHaveText('You’re booked');
     await expect(ok.locator('.bk-ok-disc svg path')).toHaveCount(1);
-    await expect(ok.locator('.bk-ok-q b')).toHaveText(/^#\d+$/);
-    expect(await ok.locator('.bk-ok-q b').evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toContain('tabular-nums');
+    // the number is said once, on the ticket under the moment (2026-12-01, XG16: its own box here said it twice)
+    await expect(page.locator('#tab-register .bk-ok-q')).toHaveCount(0);
+    await expect(page.locator('#tab-register .ticket-card .ticket-num-label')).toHaveCount(1);
     await expect(ok.locator('.bk-ok-btns .btn-primary')).toHaveText('Show my ticket');
     await expect(page.locator('#toast-live')).toHaveAttribute('aria-live', 'polite');
     await expect(page.locator('#toast-live .toast.quiet')).toContainText('Booked, number #');
