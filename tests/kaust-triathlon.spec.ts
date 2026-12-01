@@ -216,3 +216,23 @@ test.describe('@staff:sessions KAUST Triathlon', () => {
     await expect(card('q2').locator('.kt-race-chip')).toHaveCount(0);
   });
 });
+
+test.describe('@customer:ktri KAUST Triathlon badges', () => {
+  test('a finisher badge and a visitor badge, both staff-given and held only, drawn as different KAUST medals', async ({ page }) => {
+    await custBoot(page);
+    const b = await page.evaluate(`(()=>{const f=_bdgMedal('kaust_triathlon','blue'),v=_bdgMedal('kaust_tri_vis','teal');
+      return {fin:BD_SYS.kaust_triathlon,vis:BD_SYS.kaust_triathlon_visitor,held:[BDG_HELD_ONLY.has('kaust_triathlon'),BDG_HELD_ONLY.has('kaust_triathlon_visitor')],
+        race:[f.includes('bdg-race'),v.includes('bdg-race')],kaust:v.includes('>KAUST<'),differ:f.replace(/bdgsp\\d+/g,'')!==v.replace(/bdgsp\\d+/g,''),
+        en:[t('bdgKaustTri'),t('bdgKaustTriVis')]};})()`);
+    expect(b).toEqual({ fin: ['kaust_triathlon', 'blue', 'bdgKaustTri'], vis: ['kaust_tri_vis', 'teal', 'bdgKaustTriVis'], held: [true, true],
+      race: [true, true], kaust: true, differ: true, en: ['KAUST Triathlon Finisher', 'KAUST Triathlon Visitor'] });
+  });
+
+  test('every language has the visitor badge words', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const code of ['ar', 'bn', 'es', 'fr', 'hi', 'ms', 'ne', 'pt', 'tl', 'ur']) {
+      const pack = JSON.parse(readFileSync(`lang/${code}.json`, 'utf8'));
+      for (const k of ['bdgKaustTriVis', 'bdgKaustTriVisD', 'bdgKaustTriVisA']) expect(pack[k], `${code} ${k}`).toBeTruthy();
+    }
+  });
+});

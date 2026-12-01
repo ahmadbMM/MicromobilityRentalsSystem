@@ -2206,6 +2206,9 @@ lets it through like Victory Lap); only community members book (open_to_all fals
   col `kt`), the kind in the new session form (50 places), badge `kaust_triathlon` (staff give it, held only, BDG_RACE medal).
 - DB: migration 20261122150000_kaust_triathlon; the session row is supabase/checks/kaust-triathlon-session-2026-12-04.sql,
   run only once the app is live. tests/kaust-triathlon.spec.ts.
+- Visitor badge (2026-12-01, the user: "one for participants who finish the race and one for visitors"):
+  `kaust_triathlon_visitor`, staff give it (visitors book nothing), held only; BDG_RACE `kaust_tri_vis` = the KAUST medal in
+  teal on a sand ribbon. Migration 20261201120000_kaust_triathlon_visitor. Website mirrors it (Medal.tsx, ride-record.ts).
 
 ## Tee Painting Workshop (2026-11-23)
 The user: "create a session that is exclusively for community members and put it under micromobility experiences only as
