@@ -53,7 +53,8 @@
 --   * market_check_requests.staff_note keeps the note staff_market_check_set is sent;
 --   * a saved listing must be one the account may see and not its own (MKT_GONE / MKT_OWN); 500 saves at most
 --     (MKT_LIMIT: saves); a saved search with the same filters as one the account has replaces its label;
---   * _mkt_card answers 'ships' and 'sort_at'; _mkt_mine 'ships', 'sort_at', 'bump_next_at', 'sold_thread_id', 'check'.
+--   * _mkt_card answers 'ships', 'sort_at' and 'wheel_size' (facts->>'wheel_size', for the website card's "M · 700c · Very good");
+--     _mkt_mine 'ships', 'sort_at', 'bump_next_at', 'sold_thread_id', 'check'.
 --
 -- Rebuilt from the text in this repo (20261121300000_marketplace.sql, 20261121300100_marketplace_staff.sql), each
 -- keeping SECURITY DEFINER, its search_path and its grants: _mkt_apply, _mkt_store, _mkt_card, _mkt_mine,
@@ -501,13 +502,13 @@ begin
   return o;
 end $$;
 
--- (20261121300000, with ships and sort_at)
+-- (20261121300000, with ships, sort_at and wheel_size)
 create or replace function public._mkt_card(l public.market_listings) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'id', l.id, 'title', l.title, 'price', l.price, 'negotiable', l.negotiable, 'condition', l.condition, 'city', l.city,
     'category', l.category, 'sport', (select c.parent from market_categories c where c.slug = l.category),
-    'size', coalesce(l.facts->>'frame_size', l.facts->>'size'), 'photo', l.photos->>0, 'status', l.status,
+    'size', coalesce(l.facts->>'frame_size', l.facts->>'size'), 'wheel_size', l.facts->>'wheel_size', 'photo', l.photos->>0, 'status', l.status,
     'seller_kind', l.seller_kind, 'shop', case when l.seller_kind = 'shop' then _mkt_shop_ref(l.shop_id) end,
     'checked', l.checked_at is not null, 'published_at', l.published_at,
     'ships', l.ships, 'sort_at', l.sort_at)
