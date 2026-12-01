@@ -16892,11 +16892,12 @@ html[data-staff-theme="dark"] body.view-staff .am-pick:is(:has(.tag-banned),:has
 /* Phone targets: tag chips and Mark wished at 44px (36 and 32). */
 @media (max-width:767px){body.view-staff .am-pick{min-height:44px;}}
 /* Bookings on a phone: when the header carries a night's own buttons (Approve all, Publish), they go under the title as a
-   row of their own with Desk tools, never off the screen's edge; the Live line keeps its width. */
+   row of their own with Desk tools, never off the screen's edge; the Live line keeps its width. Only then: a night
+   with Desk tools alone keeps the one-row header and the fold budget (merge of ui30, s10-headers). */
 @media (max-width:767px){
-  body.view-staff #tab-queue .section-header{flex-wrap:wrap;}
-  body.view-staff #tab-queue .section-header>div:first-child{flex:1 1 auto;}
-  body.view-staff #tab-queue .sf-head-actions.rq-hacts{flex-wrap:wrap!important;overflow:visible;max-width:100%;}
+  body.view-staff #tab-queue .section-header:has(.rq-hacts :is([data-on-click*="bulkApprovePending"],[data-on-click*="publishCommResults"])){flex-wrap:wrap;}
+  body.view-staff #tab-queue .section-header:has(.rq-hacts :is([data-on-click*="bulkApprovePending"],[data-on-click*="publishCommResults"]))>div:first-child{flex:1 1 auto;}
+  body.view-staff #tab-queue .section-header:has(.rq-hacts :is([data-on-click*="bulkApprovePending"],[data-on-click*="publishCommResults"])) .sf-head-actions.rq-hacts{flex-wrap:wrap!important;overflow:visible;max-width:100%;}
 }
 
 /* ── ui30 (2026-11-30): in Arabic or Urdu a Latin name, email or phone in a staff list is cut at its own end ("Jana K…",

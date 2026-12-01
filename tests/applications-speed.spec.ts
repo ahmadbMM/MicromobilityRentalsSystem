@@ -52,7 +52,7 @@ test.describe('@staff:community applications at production size', () => {
     await expect(rows).toHaveCount(40);
     await expect(page.locator('#ca-list')).toContainText('Showing 40 of 95');
     // The pill still counts every match, not the cards drawn.
-    await expect(page.locator('[data-ca-filter="pending"]')).toContainText('(95)');
+    await expect(page.locator('[data-ca-filter="pending"]')).toHaveText('Pending 95');
     await page.locator('#ca-list .ap-more').click();
     await expect(rows).toHaveCount(80);
     await page.locator('#ca-list .ap-more').click();

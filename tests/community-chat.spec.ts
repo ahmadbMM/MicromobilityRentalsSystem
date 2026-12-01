@@ -698,7 +698,7 @@ test.describe('@staff:chat the Chat section', () => {
     await msg(page, 23).getByRole('button', { name: 'Put back' }).click();
     await expect.poll(() => calls(log, 'staff_chat_set').length).toBe(2);
     expect(calls(log, 'staff_chat_set')[1]!.body).toEqual({ p_mid: 23, p_removed: false });
-    expect(await items(page, 23)).toContain('Delete'); // in its ⋯ now that it is back
+    await expect.poll(() => items(page, 23)).toContain('Delete'); // in its ⋯ now that it is back
     await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat');
     await pick(page, 22, 'Delete'); // no question: Put back undoes it
     await expect.poll(() => calls(log, 'staff_chat_set').length).toBe(3);

@@ -49,9 +49,15 @@ async function staff(page: import('@playwright/test').Page) {
   await page.evaluate(`localStorage.removeItem('cq_acc_rep_opts');S._accOpts=null;setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 }
 
+// The report's items are in the Accounts head's ⋯ menu since ui30 (2026-11-30, one action and a menu).
+async function acMenu(page: import('@playwright/test').Page, name: string) {
+  await page.locator('#tab-community .cmy-am-acts .rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: name }).click();
+}
+
 test('the Accounts panel offers the report builder, with columns, summaries, filters and both formats', async ({ page }) => {
   await staff(page);
-  await page.getByRole('button', { name: /Account report/ }).click();
+  await acMenu(page, 'Account report');
   const m = page.locator('#print-opts-modal');
   await expect(m).toContainText('Columns');
   await expect(m).toContainText('Summaries & charts');
@@ -356,7 +362,7 @@ test.describe('the nationality breakdown', () => {
 
   test('the builder offers all three: the count, the depth and the pie', async ({ page }) => {
     await open(page);
-    await page.getByRole('button', { name: /Account report/ }).click();
+    await acMenu(page, 'Account report');
     const m = page.locator('#print-opts-modal');
     await expect(m.getByRole('button', { name: 'Nationality count' })).toBeVisible();
     const depth = m.locator('#acr-nat-top');
@@ -503,7 +509,7 @@ test.describe('nationalities missing and the 1 or 2s', () => {
 
   test('the builder offers both sections, their "counted among" pickers and the filter', async ({ page }) => {
     await open(page);
-    await page.getByRole('button', { name: /Account report/ }).click();
+    await acMenu(page, 'Account report');
     const m = page.locator('#print-opts-modal');
     const missingIn = m.locator('#acr-natMissing-in'), fewIn = m.locator('#acr-natFew-in');
     await expect(missingIn).toBeDisabled();                     // its section is off
@@ -526,7 +532,9 @@ test.describe('nationalities missing and the 1 or 2s', () => {
 
 test('Print default prints the saved community report: its own columns, community members only', async ({ page }) => {
   await staff(page);
-  await expect(page.getByRole('button', { name: /Print default/ })).toBeVisible();
+  await page.locator('#tab-community .cmy-am-acts .rq-more').click();
+  await expect(page.locator('.row-sheet .pay-menu-opt', { hasText: 'Print default' })).toBeVisible();
+  await page.keyboard.press('Escape');
   // the builder is set up (VIP picked as the tag on purpose) and saved as the default
   await page.evaluate(`const o=_accOpts();o.cols.email=0;o.cols.spent=1;o.fTag='tag_vip';S.staffOptions={...(S.staffOptions||{}),acc_report_default:[JSON.parse(JSON.stringify(o))]}`);
   await page.evaluate(`_accReset()`);   // the device's own choices go back to the house defaults
@@ -547,7 +555,7 @@ test('@staff:community Edit default opens the saved default, saves it back and l
   await page.evaluate(`const d=_accDefaults();d.cols.spent=0;d.cols.minutes=1;S.staffOptions={...(S.staffOptions||{}),acc_report_default:[d]};
     _optWrite=async(k,v)=>{S.staffOptions={...S.staffOptions,[k]:v};return true;};
     _accOpts().cols.spent=1;_accSave()`);
-  await page.getByRole('button', { name: 'Edit default' }).click();
+  await acMenu(page, 'Edit default');
   const m = page.locator('#print-opts-modal');
   await expect(m.locator('.modal-title')).toHaveText('Edit the default community report');
   await expect(m.locator('[data-rep="cols:spent"]')).toHaveAttribute('aria-pressed', 'false');
@@ -559,7 +567,7 @@ test('@staff:community Edit default opens the saved default, saves it back and l
   const r = await page.evaluate(`(()=>{const d=_accDefaultOpts();return {spent:d.cols.spent,minutes:d.cols.minutes,tag:d.fTag,devSpent:_accOpts().cols.spent,devSaved:JSON.parse(localStorage.getItem('cq_acc_rep_opts')).cols.minutes,edit:!!S._accDefEdit}})()`);
   expect(r).toEqual({ spent: 1, minutes: 1, tag: 'tag_saturday', devSpent: 1, devSaved: 0, edit: false });
   // the plain builder opens on the device's choices again
-  await page.getByRole('button', { name: /Account report/ }).click();
+  await acMenu(page, 'Account report');
   await expect(m.locator('.modal-title')).toHaveText('Account report');
   await expect(m.locator('[data-rep="cols:minutes"]')).toHaveAttribute('aria-pressed', 'false');
 });
@@ -586,7 +594,7 @@ test('opened from Reports, the builder counts every account\'s whole record from
 test('a saved setup picked while editing the default goes into the default, not the device\'s choices', async ({ page }) => {
   await staff(page);
   await page.evaluate(`S.staffOptions={...(S.staffOptions||{}),acc_report_default:[_accDefaults()]};_accOpts().cols.minutes=0;_accSave()`);
-  await page.getByRole('button', { name: 'Edit default' }).click();
+  await acMenu(page, 'Edit default');
   const m = page.locator('#print-opts-modal');
   await expect(m.locator('.modal-title')).toHaveText('Edit the default community report');
   await page.evaluate(`S._rbSets={acc:{list:[{id:'x1',name:'Team set',scope:'team',opts:{cols:{minutes:1}},created_by:'u9'}],at:Date.now(),busy:false}};_rbApply('acc','x1')`);

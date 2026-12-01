@@ -107,7 +107,7 @@ test.describe('@staff:bookings s1009 desk: keyboard', () => {
     await page.evaluate(`closeBikeProfile&&closeBikeProfile()`).catch(() => {});
     await page.evaluate('_kbHelp()');
     const list = page.locator('#confirm-modal .kb-list');
-    await expect(list).toContainText('Move through the roster');
+    await expect(list).toContainText("Move through a list's rows");
     await expect(list).toContainText('Previous / next rider');
     await expect(list).toContainText('Pending / Paid / On the house');
   });

@@ -111,6 +111,7 @@ test.describe('@staff:store orders', () => {
     await expect(sec.locator('.sto-row').first()).toContainText('To prepare');
     await sec.locator('.filter-pill', { hasText: 'All' }).click();
     await expect(sec.locator('.sto-row')).toHaveCount(3);
+    if (!(await sec.locator('#sto-q').isVisible())) await sec.locator('.srch-fold .srch-btn').first().click(); // a phone folds the search into a button (ui30 toolbar)
     await sec.locator('#sto-q').fill('0509998877');
     await expect(sec.locator('.sto-row')).toHaveCount(1);
     await expect(sec.locator('.sto-row')).toContainText('Sami Sender');

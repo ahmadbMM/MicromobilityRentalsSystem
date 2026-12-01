@@ -3,7 +3,7 @@ import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
 // Staff UI round ui30, the desk group (the user, 2026-11-30: "do them all"): the screen kept on by the docked check-in and
 // on the TV page (item 24), Latin digits whatever the phone's language (item 25), Check only in the scanner (item 35) and
-// a bike booked out for service ahead of time (item 28, migration 20261201150000). Invented riders and bikes only.
+// a bike booked out for service ahead of time (item 28, migration 20261201155000). Invented riders and bikes only.
 
 const ksa = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 const shift = (iso: string, n: number) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };

@@ -2,6 +2,14 @@ import { test, expect, type Page, type Request } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
 import { sheetAct, sheetActs } from './helpers/store-sheet';
 
+// Bulk edit is in the Products header's More menu (ui30): wait until it offers to turn bulk edit on, then take it.
+async function bulkOn(page: Page) {
+  const has = `((S._rowMenus||{})['sto:prodmore']||[]).some(x=>/^Bulk edit/.test(x.label))`;
+  await expect.poll(() => page.evaluate(has)).toBe(true);
+  await page.evaluate(`(S._rowMenus['sto:prodmore']).find(x=>/^Bulk edit/.test(x.label)).act()`);
+}
+
+
 // The store build's staff side (2026-11-15, migration 20261115235500, staging only): the Store's new views (returns,
 // back-in-stock requests, reviews, promo codes, gift cards, low stock), the product editor's new parts (photo order and
 // descriptions, colours, key specs, the box, fit, FAQ, sizes, relations, condition and warranty, sale dates, Duplicate,
@@ -484,7 +492,7 @@ test.describe('@staff:store products: low stock, bulk prices, Duplicate, the edi
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle', price: 45 }), prod('pb', { name_en: 'Lamp', price: 199, compare_at: 210 }), prod('pc', { name_en: 'Gloves', price: 80 })],
       store_variants: [vari('va1', 'pa', { price: 55 })] });
     await view(page, 'products');
-    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
+    await bulkOn(page); // ui30: Bulk edit is in the Products header's More menu
     await page.locator('#tab-store .sto-prod-pick', { hasText: 'Bottle' }).locator('input').check();
     await page.locator('#tab-store .sto-prod-pick', { hasText: 'Lamp' }).locator('input').check();
     await expect(page.locator('#sto-bulk-go')).toHaveText('Apply to 2');
@@ -493,7 +501,7 @@ test.describe('@staff:store products: low stock, bulk prices, Duplicate, the edi
     await expect.poll(() => pw.length + vw.length).toBe(3);
     await expect(page.locator('#toast-container')).toContainText('Prices changed on 2 products');
     pw.length = 0; vw.length = 0;
-    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
+    await bulkOn(page); // ui30: Bulk edit is in the Products header's More menu
     await page.locator('#tab-store .sto-prod-pick', { hasText: 'Lamp' }).locator('input').check();
     await page.locator('#sto-bulk-v').fill('10');
     await page.locator('#sto-bulk-go').click();
@@ -888,7 +896,7 @@ test.describe('@staff:store review fixes', () => {
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle', price: 45 }), prod('pg', { name_en: 'Gift card', kind: 'gift_card', category: 'gift', slug: 'gift-card', price: 100 })], store_variants: [],
       site_content: [{ key: 'store.delivery', value: { pickup: { on: true, fee: 0 }, jeddah: { on: true, fee: 20 }, ksa: { on: false }, freeOver: 0 }, updated_at: NOW }] });
     await view(page, 'products');
-    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
+    await bulkOn(page); // ui30: Bulk edit is in the Products header's More menu
     await expect(page.locator('#tab-store .sto-prod-pick')).toHaveCount(1);
     await page.locator('#tab-store button', { hasText: 'Select all' }).click();
     await expect(page.locator('#sto-bulk-go')).toHaveText('Apply to 1');

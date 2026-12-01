@@ -35,6 +35,12 @@ async function openAccounts(page: Page, admin: boolean, extra: Record<string, un
   await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 }
 
+// Archived is in the Accounts head's ⋯ menu since ui30 (2026-11-30, one action and a menu), admins only.
+async function openArchived(page: Page) {
+  await page.locator('#tab-community .cmy-am-acts .rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: /^Archived$/ }).click();
+}
+
 test('an admin finds a deleted account under Archived, reads its history and restores it', async ({ page }) => {
   await openAccounts(page, true, {
     'rpc:staff_archived_list': archived,
@@ -46,7 +52,7 @@ test('an admin finds a deleted account under Archived, reads its history and res
     const m = r.url().match(/\/rpc\/(staff_restore_customer|staff_archived_account|staff_archived_list)\b/);
     if (m) calls.push({ fn: m[1], body: (r.postDataJSON() || {}) as Record<string, unknown> });
   });
-  await page.locator('#tab-community').getByRole('button', { name: 'Archived', exact: true }).click();
+  await openArchived(page);
   const dlg = page.locator('#mny-modal [role="dialog"]');
   await expect(dlg).toContainText('Archived accounts (1)');
   await expect(dlg).toContainText('Gone Rider');
@@ -83,13 +89,15 @@ test('the archived list says when the database update is missing', async ({ page
   await openAccounts(page, true, {
     'rpc:staff_archived_list': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.staff_archived_list' } },
   });
-  await page.locator('#tab-community').getByRole('button', { name: 'Archived', exact: true }).click();
+  await openArchived(page);
   await expect(page.locator('#mny-modal [role="dialog"]')).toContainText('need the database update 20261111200000');
 });
 
 test('Front Desk has no Archived button', async ({ page }) => {
   await openAccounts(page, false);
-  await expect(page.locator('#tab-community').getByRole('button', { name: 'Archived', exact: true })).toHaveCount(0);
+  // Archived is an admin's item of the Accounts head's ⋯ (ui30): not in Front Desk's
+  await expect.poll(() => page.evaluate(`JSON.stringify(Object.keys(S._rowMenus || {}).includes('am:tools'))`)).toBe('true');
+  expect(await page.evaluate(`(S._rowMenus['am:tools'] || []).some((i) => /Archived/.test(i.label))`)).toBe(false);
 });
 
 test('the delete dialog says the account is archived and can be restored', async ({ page }) => {

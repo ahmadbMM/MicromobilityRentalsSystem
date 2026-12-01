@@ -358,7 +358,8 @@ test.describe('@staff:bookings b1-c fares (2026-10-28)', () => {
     await page.evaluate(`showBookingEditModal('e1')`);
     const m = page.locator('#booking-edit-modal');
     await m.getByRole('button', { name: '+ Add rider' }).click();
-    await expect(m.locator('#be-nr-type-0')).toHaveValue('');                  // "Bike type…": nothing chosen
+    await expect(m.locator('#be-nr-type-0')).toHaveValue('Road');              // the booking's type carried forward (ui30)
+    await m.locator('#be-nr-type-0').selectOption('');                         // "Bike type…": nothing chosen
     await m.locator('#be-nr-name-0').fill('Second Rider');
     await page.evaluate('saveBookingEdit()');
     await expect(m.locator('#be-nr-type-0')).toHaveAttribute('aria-invalid', 'true');

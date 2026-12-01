@@ -72,12 +72,10 @@ test.describe('@staff:ui30 one tab style, one count style, one pill', () => {
   test('the section views are underline tabs; counts are a badge and none at 0', async ({ page }) => {
     await staff(page, { 'rpc:staff_store_ready': true });
     await page.evaluate(`setStaffTab('store')`);
-    const act = page.locator('#tab-store .sto-views .sec-tabs > .filter-pill.active');
+    const act = page.locator('#tab-store .sto-views .sec-tabs.sto-grp > .filter-pill.active');
     await expect(act).toBeVisible();
-    const st = await act.evaluate((b) => { const c = getComputedStyle(b); return { top: c.borderTopWidth, bottom: c.borderBottomWidth, radius: c.borderTopLeftRadius }; });
-    expect(st.top).toBe('0px');
-    expect(st.bottom).toBe('2px');
-    expect(st.radius).toBe('0px');
+    // polled: the store's counts paint the views again once they arrive
+    await expect.poll(() => act.evaluate((b) => { const c = getComputedStyle(b); return [c.borderTopWidth, c.borderBottomWidth, c.borderTopLeftRadius].join(' '); })).toBe('0px 2px 0px');
     expect(await page.evaluate(`_cnt(2)`)).toBe(' <span class="num">2</span>');
     expect(await page.evaluate(`_cnt(0)`)).toBe('');
     // a status filter row: the count is a badge after the label, never "(N)"

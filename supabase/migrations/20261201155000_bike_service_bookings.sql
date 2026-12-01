@@ -1,5 +1,5 @@
 -- ============================================================================
--- 20261201150000_bike_service_bookings
+-- 20261201155000_bike_service_bookings
 --
 -- Book a bike out for service ahead of time (the staff UI research of 2026-11-30, item 28; the user: "do them all").
 -- In Inventory > Bikes a bike's ⋯ menu has Book service: from and to dates and a reason. Over those dates the bike is
@@ -53,7 +53,7 @@ create table if not exists public.bike_service_bookings (
 );
 create index if not exists bike_service_bookings_bike on public.bike_service_bookings (bike_id);
 create index if not exists bike_service_bookings_days on public.bike_service_bookings (to_date, from_date) where cancelled_at is null;
-comment on table public.bike_service_bookings is 'A bike booked out for service over a range of days (20261201150000); staff only';
+comment on table public.bike_service_bookings is 'A bike booked out for service over a range of days (20261201155000); staff only';
 
 alter table public.bike_service_bookings enable row level security;
 drop policy if exists "bike service staff read" on public.bike_service_bookings;
@@ -279,7 +279,7 @@ begin
 end $chk$;
 
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261201150000', 'bike_service_bookings')
+values ('20261201155000', 'bike_service_bookings')
 on conflict (version) do nothing;
 
 commit;
@@ -290,4 +290,4 @@ commit;
 --        and exists (select 1 from pg_trigger where tgname = 'sessions_svc_out' and not tgisinternal) as ok,
 --        (select string_agg(p.proname, ', ' order by p.proname) from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace
 --          where ns.nspname = 'public' and p.prosrc like '%_out_eff(%') as patched,
---        (select name from supabase_migrations.schema_migrations where version = '20261201150000') as ledger;
+--        (select name from supabase_migrations.schema_migrations where version = '20261201155000') as ledger;

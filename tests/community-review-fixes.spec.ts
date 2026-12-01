@@ -32,7 +32,8 @@ test.describe('ids in the staff panel', () => {
     await expect(row).toBeVisible();
     await page.waitForTimeout(200);
     expect(await page.evaluate('window.__pwned')).toBeUndefined();
-    await row.getByRole('button', { name: 'Tags' }).click();
+    await row.locator('.rq-more').click(); // Tags is in the row's ⋯ since ui30 (one action and a menu)
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Tags' }).click();
     expect(await page.evaluate('S.tagCustId')).toBe(evilId);
     expect(await page.evaluate('window.__pwned')).toBeUndefined();
 
@@ -63,7 +64,7 @@ test.describe('tag grants', () => {
 
   test('the tag filter lists exactly the riders its count says hold the tag now', async ({ page }) => {
     await open(page);
-    await expect(page.locator('.am-pick[title="VIP"]')).toContainText('(1)');
+    await expect(page.locator('.am-pick[title="VIP"]')).toHaveText(/^\s*1$/);
     await page.locator('.am-pick[title="VIP"]').click();
     await expect(page.locator('.am-row')).toHaveCount(1); // was 3: the lapsed and the future grant were listed too
     await expect(page.locator('.am-row')).toContainText('Rider 1');

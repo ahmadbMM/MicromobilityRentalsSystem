@@ -132,7 +132,7 @@ test.describe('@staff:lists People in five groups', () => {
     await expect(tab.locator('.ppl-sub .filter-pill')).toHaveText(['Badges', 'Titles', 'Members’ page', 'Company challenges']); // Company challenges since F26 (2026-11-13)
     await page.evaluate(`setCommTab('referrals')`);
     await expect(tab.locator('[data-ppl-grp="activity"]')).toHaveClass(/active/);
-    await expect(tab.locator('.ppl-sub .filter-pill')).toHaveText(['Activity', /^Referrals/, /^Follow-ups/]); // Follow-ups since s10b (extras)
+    await expect(tab.locator('.ppl-sub .filter-pill')).toHaveText(['Activity', /^Referrals/, /^Follow-ups/, 'At risk']); // At risk since ui30; // Follow-ups since s10b (extras)
     await expect(tab.locator('.ppl-sub .filter-pill.active')).toHaveText(/^Referrals/);
   });
 });

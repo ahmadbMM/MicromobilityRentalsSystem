@@ -309,7 +309,7 @@ test.describe('@staff:vendors Vendors feedback', () => {
     await panel(page).locator('.vendor-fb-rf [data-vendor-f="all"]').click();
     await panel(page).locator('#vendor-fb-ven').selectOption('2');
     await expect.poll(ids).toEqual(['13', '16']);
-    await expect(panel(page).locator('.vendor-fb-rf [data-vendor-f="high"]')).toContainText('(1)');
+    await expect(panel(page).locator('.vendor-fb-rf [data-vendor-f="high"]')).toHaveText('4-5 1');
     await panel(page).locator('#vendor-fb-ven').selectOption('all');
     await expect.poll(ids).toEqual(['12', '13', '16']);
     const fold = panel(page).locator('[data-srch="vendorf"] .srch-btn'); // a phone folds the search into a button
@@ -523,7 +523,7 @@ test.describe('@staff:vendors Vendors: tell the venue, late cancels, roles', () 
     await open(page, { vendor_bookings: [...bookings, bk({ id: 14, day: '2099-05-09', status: 'cancelled', cancelled_by: 'venue', cancel_reason: 'Kitchen flood', late_cancel: true, updated_at: new Date().toISOString() })] });
     await panel(page).locator('[data-vendor-view="requests"]').click();
     await panel(page).locator('[data-vendor-f="late"]').click();
-    await expect(panel(page).locator('[data-vendor-f="late"]')).toContainText('Late cancels (1)');
+    await expect(panel(page).locator('[data-vendor-f="late"]')).toContainText('Late cancels 1');
     const card = panel(page).locator('.vendor-bk[data-vendor-bk="14"]');
     await expect(card.locator('.vendor-late')).toHaveText('late cancel');
     await expect(card).toContainText('Kitchen flood');

@@ -93,7 +93,7 @@ test.describe('@staff:community fix5 rc2 badges', () => {
     await page.evaluate(`S.badges=undefined;S.custBadges=undefined;S._bdgAt=0;S._bdgErr=false`);
     const n = reads(page, 'badges');
     await community(page, 'badges');
-    await expect(page.locator('#tab-community .empty-state')).toHaveText('Connection error. Check your network.');
+    await expect(page.locator('#tab-community .empty-state')).toContainText('Connection error. Check your network.'); // and its Try again (ui30)
     expect(await page.evaluate('S._bdgErr')).toBe(true);
     const before = n();
     // A repaint inside the retry window does not read again (no loop), one after it does.
@@ -115,7 +115,7 @@ test.describe('@staff:community fix5 rc2 badges', () => {
     await page.waitForFunction('S._bdgErr===true&&!S._bdgBusy');
     const n = reads(page, 'badges');
     await page.evaluate(`_bdgOpen('c2')`);
-    await expect(page.locator('#confirm-modal .bdg-dlg .am-meta').first()).toHaveText('Connection error. Check your network.');
+    await expect(page.locator('#confirm-modal .bdg-dlg .empty-state').first()).toContainText('Connection error. Check your network.');
     expect(n()).toBe(1);
   });
 

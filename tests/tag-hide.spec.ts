@@ -61,7 +61,8 @@ test('a hidden tag is off the chips and filter pills; only its holder\'s picker 
   await expect(page.locator('.cmy-am-pills .am-pick[title="Book club"]')).toHaveCount(1);
   await expect(page.locator('.cmy-am-pills .am-pick[title="Coffee club"]')).toHaveCount(0);
   // Mona holds it: her picker shows it (ticked); Omar does not: his picker leaves it out
-  await mona.getByRole('button', { name: 'Tags', exact: true }).click();
+  await mona.locator('.rq-more').click(); // Tags is in the row's ⋯ since ui30 (one action and a menu)
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Tags' }).click();
   await expect(page.locator('.am-picker .am-pick[title="Coffee club"]')).toHaveAttribute('aria-pressed', 'true');
   await page.evaluate(`_amPickTags('o1')`);
   await expect(page.locator('.am-picker .am-pick[title="Book club"]')).toHaveCount(1);

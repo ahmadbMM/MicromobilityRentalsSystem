@@ -289,7 +289,7 @@ test.describe('@staff:community activities', () => {
   test('the section has its address, and the Photos pill counts what waits', async ({ page }) => {
     await staff(page);
     await expect(page).toHaveURL(/\/people\/activities/);
-    await expect(page.locator('#tab-community .filter-pill', { hasText: /^Photos/ })).toContainText('(1)');
+    await expect(page.locator('#tab-community .filter-pill', { hasText: /^Photos/ })).toHaveText('Photos 1');
   });
 
   test('crowning the winner names them and gives the title until the end of the next month', async ({ page }) => {

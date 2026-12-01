@@ -2,6 +2,14 @@ import { test, expect, type Page, type Route } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
 
+// Bulk edit is in the Products header's More menu (ui30): wait until it offers to turn bulk edit on, then take it.
+async function bulkOn(page: Page) {
+  const has = `((S._rowMenus||{})['sto:prodmore']||[]).some(x=>/^Bulk edit/.test(x.label))`;
+  await expect.poll(() => page.evaluate(has)).toBe(true);
+  await page.evaluate(`(S._rowMenus['sto:prodmore']).find(x=>/^Bulk edit/.test(x.label)).act()`);
+}
+
+
 // The store's product management (SPM-S2, 2026-11-19, rentals migration 20261119400100): the product editor's new fields
 // (Preview, publish and unpublish times, badge, search-engine words, ordering and shipping, tags, collections, the staff-only
 // cost, supplier, supplier SKU and note; a variant's barcode and cost), the category's template, the products list's search
@@ -333,7 +341,7 @@ test.describe('@staff:store bulk edit through staff_store_bulk (SPM-S2)', () => 
     await view(page, 'products');
     await page.locator('#tab-store .f-show').click();
     await page.locator('#sps-f-st').selectOption('draft');
-    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
+    await bulkOn(page); // ui30: Bulk edit is in the Products header's More menu
     await page.locator('#tab-store button', { hasText: 'Select all' }).click();
     await expect(page.locator('#sto-bulk-go')).toHaveText('Apply to 2');
     await page.locator('#sto-bulk-m').selectOption('publish');
@@ -342,7 +350,7 @@ test.describe('@staff:store bulk edit through staff_store_bulk (SPM-S2)', () => 
     expect(seen.find((c) => c.name === 'staff_store_bulk')!.body).toEqual({ p_ids: ['pa', 'pb'], p_action: 'publish', p_value: null });
     await expect(page.locator('#toast-container')).toContainText('Publish · 2 products');
     // tags
-    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
+    await bulkOn(page); // ui30: Bulk edit is in the Products header's More menu
     await page.locator('#tab-store button', { hasText: 'Select all' }).click();
     await page.locator('#sto-bulk-m').selectOption('tags_add');
     await page.locator('#sps-bk-tags').fill('winter, gift ideas');
@@ -350,7 +358,7 @@ test.describe('@staff:store bulk edit through staff_store_bulk (SPM-S2)', () => 
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_bulk').length).toBe(2);
     expect(seen.filter((c) => c.name === 'staff_store_bulk')[1].body).toMatchObject({ p_action: 'tags_add', p_value: ['winter', 'gift ideas'] });
     // delete: confirmed first
-    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
+    await bulkOn(page); // ui30: Bulk edit is in the Products header's More menu
     await page.locator('#tab-store .sto-prod-pick', { hasText: 'Bottle' }).locator('input').check();
     await page.locator('#sto-bulk-m').selectOption('delete');
     await page.locator('#sto-bulk-go').click();
@@ -366,7 +374,7 @@ test.describe('@staff:store bulk edit through staff_store_bulk (SPM-S2)', () => 
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle' })], store_variants: [],
       'rpc:staff_store_bulk': { __rpcError: { status: 400, code: 'P0001', message: 'STORE_LICENCE: compare_at' } } });
     await view(page, 'products');
-    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
+    await bulkOn(page); // ui30: Bulk edit is in the Products header's More menu
     await page.locator('#tab-store .sto-prod-pick', { hasText: 'Bottle' }).locator('input').check();
     await page.locator('#sto-bulk-m').selectOption('schedule');
     await page.locator('#sps-bk-pd').fill('2026-12-01');
@@ -742,7 +750,7 @@ test.describe('@staff:store the review\'s fix round (SPM)', () => {
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle', preorder: true, ships_on: '2027-01-10' }), prod('pb', { name_en: 'Lamp' })], store_variants: [], 'rpc:staff_store_bulk': 2 });
     await view(page, 'products');
     const bulk = async (on: 'yes' | 'no', date?: string) => {
-      await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
+      await bulkOn(page); // ui30: Bulk edit is in the Products header's More menu
       await page.locator('#tab-store button', { hasText: 'Select all' }).click();
       await page.locator('#sto-bulk-m').selectOption('preorder');
       await page.locator('#sps-bk-on').selectOption(on);
@@ -766,7 +774,7 @@ test.describe('@staff:store the review\'s fix round (SPM)', () => {
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle' }), prod('pb', { name_en: 'Lamp', published: false }), prod('pc', { name_en: 'Gloves' })],
       store_variants: [], 'rpc:staff_store_bulk': 1 });
     await view(page, 'products');
-    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
+    await bulkOn(page); // ui30: Bulk edit is in the Products header's More menu
     await page.locator('#tab-store button', { hasText: 'Select all' }).click();
     await expect(page.locator('#sto-bulk-go')).toHaveText('Apply to 3');
     await page.locator('#sps-q').fill('o'); // Bottle, Gloves

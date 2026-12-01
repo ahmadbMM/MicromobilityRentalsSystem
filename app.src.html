@@ -5907,7 +5907,7 @@ function _holdsSpot(e,sess){
 // Bikes out of service on a session (2026-11-06, OT01; sessions.out_bikes, 20261107111000): {type: count}. They take
 // their places off the session's capacity, and off a type's own count where the session has one (the server's
 // _out_bikes_guard waitlists a rider past either). Anything that is not a whole positive number counts as none.
-// Bikes booked for service over the night's day count too (sessions.svc_out, kept by the database, 20261201150000): for
+// Bikes booked for service over the night's day count too (sessions.svc_out, kept by the database, 20261201155000): for
 // each type the larger of the two counts, as the server's _out_eff (staff who also typed the bike in do not take it twice).
 function _n6rOut(s,own){const r={};[s&&s.out_bikes,!own&&s&&s.svc_out].forEach(o=>{if(typeof o==='string'){try{o=JSON.parse(o);}catch(_){o=null;}}if(!o||typeof o!=='object'||Array.isArray(o))return;Object.keys(o).forEach(k=>{const n=Math.floor(Number(o[k]));if(n>(r[k]||0))r[k]=n;});});return r;}
 function _n6rOutN(s){const o=_n6rOut(s);return Object.keys(o).reduce((a,k)=>a+o[k],0);}
@@ -39457,7 +39457,7 @@ function renderSessions(){
       queue.filter(e=>e.status==='active'||e.status==='waiting')
         .flatMap(e=>getAssignedBikeIds(e))
     );
-    // a bike booked for service on the new night's day is not offered (20261201150000)
+    // a bike booked for service on the new night's day is not offered (20261201155000)
     const nsDay=String(S.newSessDate||'').slice(0,10);if(nsDay)allBikes.forEach(b=>{if(_bkSvcOn(b.id,nsDay))busyIds.add(b.id);});
     const allSelectable=allBikes.filter(b=>!_bkOut(b)&&(!busyIds.has(b.id)||nsAssigned.includes(b.id)));
     const allSelAll=allSelectable.length&&allSelectable.every(b=>nsAssigned.includes(b.id));
@@ -39658,7 +39658,7 @@ function renderSessions(){
       queue.filter(e=>e.sessionId!==currentSessId&&(e.status==='active'||e.status==='waiting'))
         .flatMap(e=>getAssignedBikeIds(e))
     );
-    const esSvc=new Set(editSess?allBikes.filter(b=>_bkSvcOn(b.id,_ssDay(editSess))).map(b=>b.id):[]); // booked for service that day (20261201150000)
+    const esSvc=new Set(editSess?allBikes.filter(b=>_bkSvcOn(b.id,_ssDay(editSess))).map(b=>b.id):[]); // booked for service that day (20261201155000)
     esSvc.forEach(id=>busyIds.add(id));
     return types.map(ty=>{
       const typeBikes=allBikes.filter(b=>b.type===ty&&!_bkOut(b));
@@ -41251,7 +41251,7 @@ function _caTagSel(){
   if(S._caTag&&!tags.some(tg=>tg.id===S._caTag))S._caTag='';
   // its own label and each tag's holders now, as the toolbars' filters draw them (ui30); green while one is picked
   const n=new Map();(S.customerTags||[]).forEach(ct=>{if(_tagActive(ct))n.set(ct.tag_id,(n.get(ct.tag_id)||0)+1);});
-  return '<div class="cmy-mb8 ca-tagf">'+_fField(esc(t('caTagLbl')),'<select id="ca-tag" class="filter-select'+(S._caTag?' ca-tag-on':'')+'" data-on-change="'+_on('_on_caTag',_P('value'))+'">'
+  return '<div class="cmy-mb8 ca-tagf">'+_fField(esc(t('caTagLbl')),'<select id="ca-tag" class="filter-select'+(S._caTag?' ca-tag-on':'')+'" aria-label="'+esc(t('caTagLbl'))+'" data-on-change="'+_on('_on_caTag',_P('value'))+'">'
     +'<option value="">'+esc(t('caTagAny'))+'</option>'
     +tags.map(tg=>'<option value="'+esc(tg.id)+'"'+(tg.id===S._caTag?' selected':'')+'>'+esc(tg.name||tg.id)+' ('+(n.get(tg.id)||0)+')</option>').join('')
     +'</select>')+'</div>';
@@ -47458,7 +47458,11 @@ function _xType(r,ok){
   return p&&p!=='Any'&&ok.includes(p)?p:'';
 }
 function _xTypeOpts(ok,cur){return`<option value=""${cur?'':' selected'}>${t('xTypePick')}</option>`+ok.map(ty=>`<option value="${ty}"${cur===ty?' selected':''}>${typeLabel(ty)}</option>`).join('');}
-function _xNameType(el,sid){const s=document.getElementById(sid);if(!s||s.value)return;const ty=_xType({name:el.value},[...s.options].map(o=>o.value).filter(Boolean));if(ty)s.value=ty;}
+// A type only carried from the row before (_carryTy, ui30) gives way to the account's own, as an empty one does.
+function _xCarried(sid){const m=/^(be-nr-type|wi-r-type|jg-r-type|wlx-type)-(\d+)$/.exec(sid);if(!m)return'';
+  const [R,f]={'be-nr-type':[S._beNewRiders,S._beType],'wi-r-type':[S._wiRiders,S._wiType],'jg-r-type':[S._jgRiders,''],'wlx-type':[S._wlExtra,S._wlType]}[m[1]];
+  return _carryTy((R||[]).slice(0,+m[2]),f);}
+function _xNameType(el,sid){const s=document.getElementById(sid);if(!s||(s.value&&s.value!==_xCarried(sid)))return;const ty=_xType({name:el.value},[...s.options].map(o=>o.value).filter(Boolean));if(ty)s.value=ty;}
 function _guestOf(n){return t('guestOfName').replace('{0}',String(n||'').trim().split(/\s+/)[0]||n);}
 // The walk-in's first rider's type (the staff review, 2026-10-28, S03-core3-04): the one tapped, else the own type of the
 // account the booking links to (the one picked, else _linkCustomer's, as _wiInsertRiders links it), never Any unasked,
@@ -47643,7 +47647,7 @@ function _wiSetType(ty){
 // A person added to a party starts with what the person before them was given (ui30, 2026-11-30, WCAG 2.2 3.3.7 redundant
 // entry: "do them all"): the bike type (the first rider's, for the first one added).
 // Staff change it on the row; a name, a height and a phone are each person's own and start empty.
-function _carryTy(rows,first){const l=(rows||[]).length?rows[rows.length-1].type:first;return String(l||'');}
+function _carryTy(rows,first){const l=(rows||[]).length?rows[rows.length-1].type:first;return l==='Any'?'':String(l||'');} // Any is never carried: an added rider's type is asked, never Any unasked (s1010 B8)
 function _wiAddRider(){_wiSync();S._wiRiders=[...(S._wiRiders||[]),{name:'',height:'',type:_carryTy(S._wiRiders,S._wiType)}];showWalkinModal();}
 function _wiRemoveRider(i){_wiSync();(S._wiRiders||[]).splice(i,1);showWalkinModal();}
 // Insert walk-up riders on a session as ordinary bookings: consecutive queue numbers, one
@@ -50210,7 +50214,7 @@ function renderQRow(e){
       <div>
         <h1 class="page-title q-head-title">${t('tabQueue')}</h1>
         <div class="refresh-indicator rq-mt3">
-          <span class="page-sub q-sub">${t('qSub')} &nbsp;·&nbsp;</span><span class="refresh-dot"></span>
+          ${(()=>{const s1=S.sfSession&&S.sfSession!=='all'?_sessGet(S.sfSession):null;return s1&&!_needsBike(s1)?'':`<span class="page-sub q-sub">${t('qSub')} &nbsp;·&nbsp;</span>`;})()}<span class="refresh-dot"></span>
           <span>${t('liveLabel')} &nbsp;·&nbsp; </span>
           <span id="staff-refresh-label">${t('justNow')}</span>
           <span aria-hidden="true">&nbsp;·&nbsp;</span>${_syncBtnHtml()}
@@ -65703,7 +65707,7 @@ function renderModal(){
   getQueue().forEach(e=>{if(e.id!==rider.id&&(e.status==='waiting'||e.status==='waitlist')&&_rsvSameDay(e,rider))getAssignedBikeIds(e).forEach(id=>{_rsvBy[id]=e;});});
   const _svcDay=_bsvDayOf(rider);
   function bikeRow(b,altType=false){
-    const svc=_bkSvcOn(b.id,_svcDay); // booked out for service on this rider's night (20261201150000)
+    const svc=_bkSvcOn(b.id,_svcDay); // booked out for service on this rider's night (20261201155000)
     const free=b.status==='available'&&!svc;
     const selIdx=S.modalBikes.indexOf(b.id);
     const sel=selIdx>=0;
@@ -67440,7 +67444,7 @@ async function setMissing(id){
   renderBikes();
 }
 // Toggle a bike in/out of maintenance (available <-> maintenance). Reuses retired_date to stamp when it went out of service.
-// ── Book a bike out for service ahead of time (2026-11-30, the staff UI research item 28; migration 20261201150000) ──
+// ── Book a bike out for service ahead of time (2026-11-30, the staff UI research item 28; migration 20261201155000) ──
 // A bike's ⋯ menu in Inventory > Bikes has Book service: from, to (Riyadh days, both included) and a reason. Over those
 // days the bike is out of service: the database counts it in sessions.svc_out (places, a type's places, the waitlist;
 // _n6rOut reads it), the check-in's and the session form's bike pickers do not offer it on a night inside the window

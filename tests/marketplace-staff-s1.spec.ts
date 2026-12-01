@@ -931,7 +931,7 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     await page.evaluate(`_mksCount();_mksPaint()`);
     await expect.poll(() => calls(db, 'staff_market_counts').length).toBe(before + 1);
     // Ctrl K offers the nine views
-    expect(await page.evaluate(`_n6tCmds().filter(c=>c.sub&&c.go[2]==='market').map(c=>c.l)`)).toEqual(['Marketplace › Held', 'Marketplace › Reports', 'Marketplace › Sellers',
+    expect(await page.evaluate(`_n6tCmds().filter(c=>c.sub&&c.go[2]==='market').map(c=>c.l)`)).toEqual(['Marketplace › Needs action', 'Marketplace › Held', 'Marketplace › Reports', 'Marketplace › Sellers',
       'Marketplace › Shops', 'Marketplace › Our listings', 'Marketplace › Commission', 'Marketplace › Settings', 'Marketplace › Categories']);
   });
 
