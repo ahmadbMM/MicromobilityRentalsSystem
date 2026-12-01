@@ -11679,6 +11679,5 @@
   "r2ClAdd": "Ajouter une ligne",
   "r2ErrRentals": "Les locations effectuées doivent être un nombre entier à partir de 0.",
   "r2ErrList": "Chaque ligne de la liste a besoin de son texte en anglais, 120 caractères au plus.",
-  "r2FreeLine": "Ligne de livraison gratuite dans la boutique (SAR)",
   "r2TabbyLine": "Afficher la ligne de paiement Tabby sous les prix des vélos"
 }

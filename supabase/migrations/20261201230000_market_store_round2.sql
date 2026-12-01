@@ -40,7 +40,8 @@
 --     serviced_on, checklist ([{en, ar}], _store_checklist_ok), rental_type, kit (warranty_months is already there,
 --     20261119400000). The website reads store_products itself (row security: live and preview products), so the
 --     columns are there for it as they are added; the staff editor writes the table under its admin policies.
---     Settings store.free_delivery_over (JSON null = none) and store.tabby_line (false).
+--     Setting store.tabby_line (false). The Store's "free delivery over" lines read the existing store.delivery.freeOver
+--     (what the database charges by), so there is no new key for it (the lead, 2026-12-01).
 -- Also: staff_market_counts answers 'checks' (requests waiting) and 'company_on'; market_events takes the actions
 -- 'bump', 'check_request' and 'check_set'.
 --
@@ -77,7 +78,7 @@
 --   alter table public.market_messages drop column kind, drop column amount, drop column offer_status, drop column offer_expires;
 --   alter table public.market_listings drop column ships, drop column sort_at, drop column sold_thread_id;
 --   drop index if exists market_listings_sort;
---   delete from site_content where key in ('marketplace.company_on', 'marketplace.check_price', 'store.free_delivery_over', 'store.tabby_line');
+--   delete from site_content where key in ('marketplace.company_on', 'marketplace.check_price', 'store.tabby_line');
 --   alter table public.store_products drop column ex_rental, drop column grade, drop column rentals_count, drop column serviced_on,
 --     drop column checklist, drop column rental_type, drop column kit; drop function public._store_checklist_ok(jsonb);
 --   delete from supabase_migrations.schema_migrations where version = '20261201230000';
@@ -206,7 +207,6 @@ create trigger market_check_requests_touch before update on public.market_check_
 insert into public.site_content (key, value, updated_by) values
   ('marketplace.company_on', 'false'::jsonb, 'migration 20261201230000'),
   ('marketplace.check_price', 'null'::jsonb, 'migration 20261201230000'),
-  ('store.free_delivery_over', 'null'::jsonb, 'migration 20261201230000'),
   ('store.tabby_line', 'false'::jsonb, 'migration 20261201230000')
 on conflict (key) do nothing;
 
@@ -1249,7 +1249,7 @@ begin
     raise exception 'the trigger market_listings_sort is missing';
   end if;
   if (select count(*) from site_content where key in ('marketplace.company_on', 'marketplace.check_price',
-                                                       'store.free_delivery_over', 'store.tabby_line')) <> 4 then
+                                                       'store.tabby_line')) <> 3 then
     raise exception 'a setting is missing';
   end if;
   if to_regclass('public.store_products') is not null then

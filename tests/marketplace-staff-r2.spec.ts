@@ -4,7 +4,7 @@ import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/s
 // Store + Marketplace round 2 (2026-12-01; rentals migration 20261201230000), the staff side: Marketplace > Checks (the
 // paid workshop checks sellers ask for: Book, Done with its checklist, Cancel), the two new Marketplace settings
 // (company_on, check_price), Our listings hidden while company_on is false, the Store editor's ex-rental, rental type and
-// kit fields, and the Store settings store.free_delivery_over and store.tabby_line. All traffic is stubbed; the data is
+// kit fields, and the Store setting store.tabby_line. All traffic is stubbed; the data is
 // invented.
 
 const NOW = '2026-12-01T09:00:00Z';
@@ -173,8 +173,10 @@ test.describe('@staff:market Checks (round 2)', () => {
   });
 
   test('an account that may only read People sees the checks and no steps', async ({ page }) => {
-    await staff(page);
-    await page.evaluate(`setStaffRole('owner');S._myEdit=[]`);
+    // the Owner role only reads: the read must be one the read-only desk lets through (_READ_RPC)
+    await staff(page, {}, 'owner');
+    await page.evaluate(`S._myEdit=[]`);
+    expect(await page.evaluate(`_READ_RPC.has('staff_market_checks')`)).toBe(true);
     await open(page, 'checks');
     await expect(rowOf(page, 1)).toBeVisible();
     await expect(panel(page).locator('.mks-acts')).toHaveCount(0);
@@ -280,18 +282,17 @@ test.describe('@staff:store round 2 product fields and settings', () => {
     expect(Object.keys(pw[0].body as Body)).not.toContain('kit');
   });
 
-  test('Store settings: the free delivery line and the Tabby line', async ({ page }) => {
+  test('Store settings: the Tabby line (the free delivery lines read the existing free-delivery amount: no second field)', async ({ page }) => {
     const sc = writes(page, 'site_content');
     await storeStaff(page, { store_products: [], store_variants: [], site_content: [{ key: 'store.tabby.on', value: true, updated_at: NOW }] });
     await page.evaluate(`S.stoView='settings';setStaffTab('store')`);
-    const f = page.locator('#ps-fdo'), tl = page.locator('#ps-tline');
-    await expect(f).toHaveValue('');
+    const tl = page.locator('#ps-tline');
+    await expect(page.locator('#ps-fdo')).toHaveCount(0);
     await expect(tl).not.toBeChecked();
-    await f.fill('500');
     await tl.check();
     await page.locator('#ss-save').click();
     await expect.poll(() => sc.length).toBe(1);
     const sent = Object.fromEntries((sc[0].body as { key: string; value: unknown }[]).map((r) => [r.key, r.value]));
-    expect(sent).toEqual({ 'store.free_delivery_over': 500, 'store.tabby_line': true });
+    expect(sent).toEqual({ 'store.tabby_line': true });
   });
 });

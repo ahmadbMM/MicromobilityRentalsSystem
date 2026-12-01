@@ -11679,6 +11679,5 @@
   "r2ClAdd": "Añadir una línea",
   "r2ErrRentals": "Los alquileres hechos deben ser un número entero desde 0.",
   "r2ErrList": "Cada línea de la lista necesita su texto en inglés, de hasta 120 caracteres.",
-  "r2FreeLine": "Línea de envío gratis en la tienda (SAR)",
   "r2TabbyLine": "Mostrar la línea de pagos con Tabby bajo los precios de las bicis"
 }
