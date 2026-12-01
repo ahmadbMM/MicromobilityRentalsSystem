@@ -1,53 +1,72 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
-// ID badges (2026-12-01, migration 20261201150000): every staff account and active volunteer holds a card whose QR
-// is only <staff address>/?id=<code>. Team > ID badges lists them (the QR files, replace, cancel; no job title:
-// the card carries none);
-// a scan in the desk's scanner, or the address opened by a phone's camera, shows the person to a staff account.
+// ID badges (2026-12-01, migrations 20261201150000 and 20261201180000). A card's QR is only <staff address>/?id=<code>.
+// A team card belongs to one person (a staff account, or a team member with no login typed in by an admin); a
+// volunteer card is a numbered card with no name, assigned to a volunteer for a day and returned. Team > ID badges
+// lists them (the QR files, the job title, replace, cancel, add); a scan in the desk's scanner, or the address
+// opened by a phone's camera, shows the person to a staff account.
 
-const A = 'abcdefgh2345', V = 'mnpqrstuvwxy', NEW = 'zzzzyyyy2222';
+const A = 'abcdefgh2345', P = 'pppprrrr3333', V1 = 'mnpqrstuvwxy', V2 = 'vvvvwwww4444', NEW = 'zzzzyyyy2222';
 const link = (c: string) => `https://staff.micromobility.sa/?id=${c}`;
+const ksaToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+const base = { revoked_at: null, issued_at: '2026-12-01T09:00:00Z', scans: 0, last_scan_at: null, off: false, no_account: false };
 const list = [
-  { code: A, kind: 'staff', badge_no: 1, title: 'Operations lead', revoked_at: null, issued_at: '2026-12-01T09:00:00Z', scans: 2, last_scan_at: '2026-12-01T10:00:00Z',
-    holder: 'u1', name: 'Sara Desk', role: 'frontdesk', email: 'sara@example.test', phone: '+966500000001', off: false },
-  { code: V, kind: 'volunteer', badge_no: 2, title: null, revoked_at: null, issued_at: '2026-12-01T09:00:00Z', scans: 0, last_scan_at: null,
-    holder: 'c9', name: 'Omar Helper', role: 'volunteer', email: 'omar@example.test', phone: '+966500000002', off: false },
+  { ...base, code: A, kind: 'staff', badge_no: 1, title: 'Operations', scans: 2, last_scan_at: '2026-12-01T10:00:00Z',
+    holder: 'u1', name: 'Sara Desk', role: 'frontdesk', email: 'sara@example.test', phone: '+966500000001' },
+  { ...base, code: P, kind: 'staff', badge_no: 2, title: 'Workshop', holder: null, name: 'Rex Fontelera', role: null, email: null, phone: '+966500000009', no_account: true },
+  { ...base, code: V1, kind: 'volunteer', badge_no: 1, title: null, holder: null, name: null, phone: null, day: null },
+  { ...base, code: V2, kind: 'volunteer', badge_no: 2, title: null, holder: 'c9', name: 'Omar Helper', phone: '+966500000002', day: ksaToday() },
 ];
 const staffCard = {
-  found: true, code: A, kind: 'staff', badge_no: 1, title: 'Operations lead', issued_at: '2026-12-01T09:00:00Z', revoked_at: null, valid: true,
+  found: true, code: A, kind: 'staff', badge_no: 1, title: 'Operations', issued_at: '2026-12-01T09:00:00Z', revoked_at: null, valid: true, assigned: null, last: null,
   who: { user_id: 'u1', name: 'Sara Desk', role: 'frontdesk', email: 'sara@example.test', phone: '+966500000001', photo: null,
     since: '2026-01-05T08:00:00Z', last_sign_in: '2026-11-30T08:00:00Z', disabled_at: null, modules_view: ['queue', 'cashier'], part_timer: true },
 };
 const volCard = {
-  found: true, code: V, kind: 'volunteer', badge_no: 2, title: null, issued_at: '2026-12-01T09:00:00Z', revoked_at: null, valid: true,
-  who: { customer_id: 'c9', name: 'Omar Helper', name_ar: 'عمر', role: 'volunteer', email: 'omar@example.test', phone: '+966500000002', whatsapp: null, photo: null,
-    since: '2026-11-06T08:00:00Z', status: 'active', expires_on: null, hours: 12.5, events: 3, last_shift: '2026-11-28T15:00:00Z', skills: 'First aid', shirt: 'M', days: [5, 6],
+  found: true, code: V2, kind: 'volunteer', badge_no: 2, title: null, issued_at: '2026-12-01T09:00:00Z', revoked_at: null, valid: true, assigned: true, last: null,
+  who: { customer_id: 'c9', name: 'Omar Helper', name_ar: 'عمر', role: 'volunteer', email: 'omar@example.test', phone: '+966500000002', whatsapp: null, photo: null, day: ksaToday(),
+    since: '2026-11-06T08:00:00Z', status: 'active', hours: 12.5, events: 3, last_shift: '2026-11-28T15:00:00Z', skills: 'First aid', shirt: 'M', days: [5, 6],
     gender: 'male', nationality: 'Saudi Arabia', city: 'Jeddah', blood_type: 'O+', emergency_name: 'Huda Helper', emergency_phone: '+966500000003', emergency_relation: 'sibling' },
 };
+const freeCard = { found: true, code: V1, kind: 'volunteer', badge_no: 1, title: null, issued_at: '2026-12-01T09:00:00Z', revoked_at: null, valid: false, assigned: false,
+  last: { name: 'Huda Helper', day: '2026-11-28' }, who: {} };
+const people = [{ id: 'c9', name: 'Omar Helper', phone: '+966500000002' }, { id: 'c7', name: 'Huda Helper', phone: '+966500000003' }];
 
 async function boot(page: Page, path: string, x: Record<string, unknown> = {}) {
-  await stubSupabase(page, { 'rpc:staff_id_badge_list': list, 'rpc:staff_id_badge_lookup': staffCard, 'rpc:staff_operator_list': [], 'rpc:staff_team_list': [], ...x });
+  await stubSupabase(page, { 'rpc:staff_id_badge_list': list, 'rpc:staff_id_badge_lookup': staffCard, 'rpc:staff_id_badge_pick': people,
+    'rpc:staff_operator_list': [], 'rpc:staff_team_list': [], ...x });
   await unlockStaff(page);
   await page.goto(path);
   await waitForSb(page);
 }
 const card = (page: Page) => page.locator('#confirm-modal .ibg-box');
+const rowsOf = (page: Page) => page.locator('#tab-team .ibg-row');
 const scan = (page: Page, code: string) => page.evaluate(`_onScanPayload(${JSON.stringify(code)})`);
 const sent = (page: Page, fn: string) => page.waitForRequest((r) => r.url().includes(`/rpc/${fn}`) && r.method() === 'POST');
+const toastOf = (page: Page) => page.locator('#toast, .toast');
 
 test.describe('@staff:team ID badges', () => {
-  test('Team > ID badges lists the team and the volunteers, and View opens the card', async ({ page }) => {
+  test('Team > ID badges lists the team, then the numbered volunteer cards, and View opens the card', async ({ page }) => {
     await boot(page, '/team/id-badges');
-    const rows = page.locator('#tab-team .ibg-row');
-    await expect(rows).toHaveCount(2);
-    await expect(rows.nth(0)).toContainText('0001');
+    const rows = rowsOf(page);
+    await expect(rows).toHaveCount(4);
     await expect(rows.nth(0)).toContainText('Sara Desk');
-    await expect(rows.nth(0)).not.toContainText('Operations lead'); // the card carries no job title (the user, 2026-12-01)
-    await expect(rows.nth(0).locator('input')).toHaveCount(0);
+    await expect(rows.nth(0)).toContainText('sara@example.test');
+    await expect(rows.nth(0).locator('.ibg-title')).toHaveValue('Operations');
+    await expect(rows.nth(0).locator('.ibg-no')).toHaveText(''); // a team card shows no number
     await expect(rows.nth(0)).toContainText('Scans: 2');
-    await expect(rows.nth(1)).toContainText('Omar Helper');
-    await expect(rows.nth(1).locator('.ibg-role')).toHaveText('Volunteer');
+    await expect(rows.nth(1)).toContainText('Rex Fontelera');
+    await expect(rows.nth(1)).toContainText('No staff login');
+    await expect(rows.nth(2).locator('.ibg-no')).toHaveText('0001');
+    await expect(rows.nth(2)).toContainText('Volunteer badge');
+    await expect(rows.nth(2)).toContainText('Not assigned');
+    await expect(rows.nth(2).locator('.ibg-assign')).toHaveText('Assign');
+    await expect(rows.nth(2).locator('.ibg-back')).toHaveCount(0);
+    await expect(rows.nth(3).locator('.ibg-no')).toHaveText('0002');
+    await expect(rows.nth(3)).toContainText('Omar Helper');
+    await expect(rows.nth(3).locator('.ibg-back')).toHaveText('Return');
+    await expect(rows.nth(3).locator('.ibg-assign')).toHaveText('Change');
     await expect(page).toHaveURL(/\/team\/id-badges$/);
 
     const fold = page.locator('#tab-team [data-srch="ibg"] .srch-btn'); // a phone folds the search into a button
@@ -55,16 +74,16 @@ test.describe('@staff:team ID badges', () => {
     await page.locator('#ibg-q').fill('omar');
     await expect(rows).toHaveCount(1);
     await page.locator('#ibg-q').fill('');
-    await expect(rows).toHaveCount(2);
+    await expect(rows).toHaveCount(4);
 
     const [req] = await Promise.all([sent(page, 'staff_id_badge_lookup'), rows.nth(0).locator('.ibg-view').click()]);
     expect(req.postDataJSON()).toEqual({ p_code: A });
     await expect(card(page)).toBeVisible();
     await expect(card(page).locator('#ibg-h')).toHaveText('Sara Desk');
     await expect(card(page).locator('.ibg-flag.is-on')).toContainText('Valid badge');
-    await expect(card(page)).toContainText('Employee');
-    await expect(card(page)).not.toContainText('Operations lead');
-    await expect(card(page)).toContainText('No. 0001');
+    await expect(card(page).locator('.ibg-chips')).toContainText('Employee');
+    await expect(card(page).locator('.ibg-chips')).toContainText('Operations');
+    await expect(card(page).locator('.ibg-chips')).not.toContainText('No.'); // the number is the volunteer cards'
     await expect(card(page)).toContainText('sara@example.test');
     await expect(card(page)).toContainText('Part-timer');
     await expect(card(page).locator('a[href="tel:+966500000001"]')).toBeVisible();
@@ -73,18 +92,42 @@ test.describe('@staff:team ID badges', () => {
     await expect(rows.nth(0)).toContainText('Scans: 3'); // the look just made is counted on the row
   });
 
-  test('a scanned badge shows the volunteer, with the account one tap away', async ({ page }) => {
-    await boot(page, '/bookings', { 'rpc:staff_id_badge_lookup': volCard });
-    const [req] = await Promise.all([sent(page, 'staff_id_badge_lookup'), scan(page, link(V))]);
-    expect(req.postDataJSON()).toEqual({ p_code: V });
-    await expect(card(page)).toBeVisible();
+  test('a scanned volunteer card shows who carries it today, with Return and the account one tap away', async ({ page }) => {
+    await boot(page, '/bookings', { 'rpc:staff_id_badge_lookup': volCard, 'rpc:staff_id_badge_return': { ok: true, returned: 1 } });
+    const [req] = await Promise.all([sent(page, 'staff_id_badge_lookup'), scan(page, link(V2))]);
+    expect(req.postDataJSON()).toEqual({ p_code: V2 });
     await expect(card(page).locator('#ibg-h')).toHaveText('Omar Helper');
     await expect(card(page).locator('.ibg-chip.is-kind')).toHaveText('Volunteer');
+    await expect(card(page).locator('.ibg-chips')).toContainText('No. 0002');
+    await expect(card(page)).toContainText('Assigned for');
     await expect(card(page)).toContainText('12.5');
     await expect(card(page)).toContainText('First aid');
     await expect(card(page)).toContainText('Huda Helper');
-    await expect(card(page)).toContainText('Saudi Arabia');
     await expect(card(page).locator('#ibg-acct')).toBeVisible();
+    const [back] = await Promise.all([sent(page, 'staff_id_badge_return'), card(page).locator('#ibg-back').click()]);
+    expect(back.postDataJSON()).toEqual({ p_code: V2 });
+    await expect(toastOf(page).filter({ hasText: 'Badge returned.' }).first()).toBeAttached(); // a success toast is spoken, not drawn
+    await expect(card(page)).toHaveCount(0);
+  });
+
+  test('a volunteer card nobody carries says so, names its last holder, and is assigned from the scan', async ({ page }) => {
+    await boot(page, '/bookings', { 'rpc:staff_id_badge_lookup': freeCard, 'rpc:staff_id_badge_assign': { code: V1, badge_no: 1, customer_id: 'c9', day: ksaToday() } });
+    await scan(page, link(V1));
+    await expect(card(page).locator('#ibg-h')).toHaveText('Volunteer badge');
+    await expect(card(page).locator('.ibg-chips')).toContainText('No. 0001');
+    await expect(card(page).locator('.ibg-flag.is-warn')).toContainText('Not assigned');
+    await expect(card(page).locator('.ibg-last')).toContainText('Last carried by Huda Helper');
+    await card(page).locator('#ibg-give').click();
+    await expect(card(page).locator('#ibg-h')).toHaveText('Assign volunteer badge 0001');
+    await expect(card(page).locator('#ibg-g-day')).toHaveValue(ksaToday());
+    // no volunteer picked: nothing is sent
+    await card(page).locator('#ibg-g-save').click();
+    await expect(toastOf(page).filter({ hasText: 'Choose a volunteer' }).first()).toBeAttached(); // a success toast is spoken, not drawn
+    await card(page).locator('#ibg-g-who').selectOption('c9');
+    const [req] = await Promise.all([sent(page, 'staff_id_badge_assign'), card(page).locator('#ibg-g-save').click()]);
+    expect(req.postDataJSON()).toEqual({ p_code: V1, p_customer: 'c9', p_day: ksaToday() });
+    await expect(toastOf(page).filter({ hasText: 'Badge 0001 assigned to Omar Helper.' }).first()).toBeAttached(); // a success toast is spoken, not drawn
+    await expect(card(page)).toHaveCount(0);
   });
 
   test('the address a phone camera opens shows the card and drops the code from the address bar', async ({ page }) => {
@@ -102,14 +145,14 @@ test.describe('@staff:team ID badges', () => {
     await page.locator('#ibg-close').click();
 
     await page.route(/\/rpc\/staff_id_badge_lookup/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ found: false }) }));
-    await scan(page, link(V));
+    await scan(page, link(V1));
     await expect(card(page)).toContainText('No badge has this code.');
   });
 
   test('an account the database refuses is told why, and no card opens', async ({ page }) => {
     await boot(page, '/bookings', { 'rpc:staff_id_badge_lookup': { __rpcError: { status: 403, code: '42501', message: 'STAFF_ONLY' } } });
     await scan(page, link(A));
-    await expect(page.locator('#toast, .toast').first()).toContainText('Only staff accounts can read an ID badge.');
+    await expect(toastOf(page).filter({ hasText: 'Only staff accounts can read an ID badge.' }).first()).toBeAttached(); // a success toast is spoken, not drawn
     await expect(card(page)).toHaveCount(0);
   });
 
@@ -124,9 +167,14 @@ test.describe('@staff:team ID badges', () => {
     await expect(card(page)).toHaveCount(0);
   });
 
-  test('Replace gives the card a new code', async ({ page }) => {
-    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_replace': { code: NEW, badge_no: 1 } });
-    const rows = page.locator('#tab-team .ibg-row');
+  test('the job title is saved, and Replace gives the card a new code', async ({ page }) => {
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_set': { code: P, title: 'Mechanic', revoked_at: null }, 'rpc:staff_id_badge_replace': { code: NEW, badge_no: 1 } });
+    const rows = rowsOf(page);
+    const t2 = rows.nth(1).locator('.ibg-title');
+    await t2.fill('Mechanic');
+    const [set] = await Promise.all([sent(page, 'staff_id_badge_set'), t2.blur()]);
+    expect(set.postDataJSON()).toEqual({ p_code: P, p_title: 'Mechanic', p_revoked: false });
+
     await rows.nth(0).locator('.rq-more').click();
     await page.getByRole('menuitem', { name: 'Replace card' }).click();
     await expect(page.locator('#confirm-modal .confirm-box')).toContainText('stops working now');
@@ -137,29 +185,80 @@ test.describe('@staff:team ID badges', () => {
   });
 
   test('Cancel card asks first and marks the row', async ({ page }) => {
-    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_set': { code: A, title: 'Operations lead', revoked_at: '2026-12-01T12:00:00Z' } });
-    const row = page.locator('#tab-team .ibg-row').nth(0);
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_set': { code: A, title: 'Operations', revoked_at: '2026-12-01T12:00:00Z' } });
+    const row = rowsOf(page).nth(0);
     await row.locator('.rq-more').click();
     await page.getByRole('menuitem', { name: 'Cancel card' }).click();
     const [req] = await Promise.all([sent(page, 'staff_id_badge_set'), page.locator('#confirm-modal .chrome-dact .btn-red').click()]);
-    expect(req.postDataJSON()).toEqual({ p_code: A, p_title: 'Operations lead', p_revoked: true });
+    expect(req.postDataJSON()).toEqual({ p_code: A, p_title: 'Operations', p_revoked: true });
     await expect(row.locator('.ibg-st.is-off')).toHaveText('Cancelled');
+  });
+
+  test('a volunteer card is assigned and returned from the list', async ({ page }) => {
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_assign': { code: V1, badge_no: 1, customer_id: 'c7', day: ksaToday() }, 'rpc:staff_id_badge_return': { ok: true, returned: 1 } });
+    const rows = rowsOf(page);
+    await rows.nth(2).locator('.ibg-assign').click();
+    await expect(card(page).locator('#ibg-h')).toHaveText('Assign volunteer badge 0001');
+    await card(page).locator('#ibg-g-who').selectOption('c7');
+    const [req] = await Promise.all([sent(page, 'staff_id_badge_assign'), card(page).locator('#ibg-g-save').click()]);
+    expect(req.postDataJSON()).toEqual({ p_code: V1, p_customer: 'c7', p_day: ksaToday() });
+    await expect(card(page)).toHaveCount(0);
+
+    const [back] = await Promise.all([sent(page, 'staff_id_badge_return'), rows.nth(3).locator('.ibg-back').click()]);
+    expect(back.postDataJSON()).toEqual({ p_code: V2 });
+    await expect(toastOf(page).filter({ hasText: 'Badge returned.' }).first()).toBeAttached(); // a success toast is spoken, not drawn
+  });
+
+  test('Add a person makes a card for a team member with no login, and a name is required', async ({ page }) => {
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_person': { code: NEW, name: 'Yasser Altom', title: 'Workshop', phone: null } });
+    await page.locator('#ibg-add-person').click();
+    await expect(card(page).locator('#ibg-h')).toHaveText('Add a person');
+    await card(page).locator('#ibg-p-save').click();
+    await expect(toastOf(page).filter({ hasText: 'Type the full name.' }).first()).toBeAttached(); // a success toast is spoken, not drawn
+    await card(page).locator('#ibg-p-name').fill('Yasser Altom');
+    await card(page).locator('#ibg-p-title').fill('Workshop');
+    const [req] = await Promise.all([sent(page, 'staff_id_badge_person'), card(page).locator('#ibg-p-save').click()]);
+    expect(req.postDataJSON()).toEqual({ p_code: null, p_name: 'Yasser Altom', p_title: 'Workshop', p_phone: '' });
+    await expect(card(page)).toHaveCount(0);
+
+    // a person typed in by hand is edited from the row's menu
+    await rowsOf(page).nth(1).locator('.rq-more').click();
+    await page.getByRole('menuitem', { name: 'Edit person' }).click();
+    await expect(card(page).locator('#ibg-p-name')).toHaveValue('Rex Fontelera');
+    await card(page).locator('#ibg-p-phone').fill('+966511111111');
+    const [ed] = await Promise.all([sent(page, 'staff_id_badge_person'), card(page).locator('#ibg-p-save').click()]);
+    expect(ed.postDataJSON()).toEqual({ p_code: P, p_name: 'Rex Fontelera', p_title: 'Workshop', p_phone: '+966511111111' });
+  });
+
+  test('Add volunteer badges asks how many', async ({ page }) => {
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_add': { added: 3 } });
+    await page.locator('#ibg-add-vol').click();
+    await expect(card(page).locator('#ibg-n')).toHaveValue('5');
+    await card(page).locator('#ibg-n').fill('3');
+    const [req] = await Promise.all([sent(page, 'staff_id_badge_add'), card(page).locator('#ibg-n-save').click()]);
+    expect(req.postDataJSON()).toEqual({ p_count: 3 });
+    await expect(toastOf(page).filter({ hasText: 'Volunteer badges added: 3' }).first()).toBeAttached(); // a success toast is spoken, not drawn
   });
 
   test('the QR downloads: one card, every card, and the list for the designer', async ({ page }) => {
     await boot(page, '/team/id-badges');
-    const rows = page.locator('#tab-team .ibg-row');
+    const rows = rowsOf(page);
     const [one] = await Promise.all([page.waitForEvent('download'), rows.nth(0).locator('.ibg-qr').click()]);
     expect(one.suggestedFilename()).toBe('id-0001-sara-desk.svg');
+    const [vol] = await Promise.all([page.waitForEvent('download'), rows.nth(2).locator('.ibg-qr').click()]);
+    expect(vol.suggestedFilename()).toBe('volunteer-0001.svg');
     const [all] = await Promise.all([page.waitForEvent('download'), page.locator('#ibg-all').click()]);
     expect(all.suggestedFilename()).toBe('id-badge-qr-codes.zip');
 
     await page.evaluate(`window.__copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:(t)=>{window.__copied=t;return Promise.resolve();}}})`);
     await page.locator('#ibg-list').click();
     const txt = await page.evaluate('window.__copied') as string;
+    // a team card by its name, a volunteer card by its number: it carries no name and no job title
     expect(txt.split('\n')).toEqual([
-      `0001 | Sara Desk | Employee | ${link(A)}`,
-      `0002 | Omar Helper | Volunteer | ${link(V)}`,
+      `Employee | Sara Desk | ${link(A)}`,
+      `Employee | Rex Fontelera | ${link(P)}`,
+      `Volunteer | No. 0001 | ${link(V1)}`,
+      `Volunteer | No. 0002 | ${link(V2)}`,
     ]);
   });
 
@@ -176,9 +275,14 @@ test.describe('@staff:team ID badges', () => {
   test('the Owner role reads the list and changes nothing', async ({ page }) => {
     await page.addInitScript(() => { localStorage.setItem('cq_role', 'owner'); });
     await boot(page, '/team/id-badges');
-    const row = page.locator('#tab-team .ibg-row').nth(0);
-    await expect(row).toContainText('Sara Desk');
-    await expect(row.locator('.rq-more')).toHaveCount(0);
-    await expect(row.locator('.ibg-view')).toBeVisible();
+    const rows = rowsOf(page);
+    await expect(rows.nth(0)).toContainText('Sara Desk');
+    await expect(rows.nth(0).locator('.ibg-title-ro')).toHaveText('Operations');
+    await expect(rows.nth(0).locator('input')).toHaveCount(0);
+    await expect(rows.nth(0).locator('.rq-more')).toHaveCount(0);
+    await expect(rows.nth(2).locator('.ibg-assign')).toHaveCount(0);
+    await expect(page.locator('#ibg-add-person')).toHaveCount(0);
+    await expect(page.locator('#ibg-add-vol')).toHaveCount(0);
+    await expect(rows.nth(0).locator('.ibg-view')).toBeVisible();
   });
 });

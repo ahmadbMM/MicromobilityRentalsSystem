@@ -3263,38 +3263,43 @@ customers and force them even add it in the sign up page and all forms currently
   area has a forced pop-up. NOT the Petromin form (the owner, 2026-10-07: "dont ask for a contact on petromin form").
   `tests/emergency-required.spec.ts`.
 
-## ID badges for the team and the volunteers (2026-12-01, migration 20261201150000)
+## ID badges for the team and the volunteers (2026-12-01, migrations 20261201150000 and 20261201180000)
 The user: "i am designing badges i want the rear side of it to include a qr code that shows all the info of the person to
 staff or admins only ... and i want all badges to be linked to their staff accounts". Not the riders' badges ("Badges staff
-give"): these are the printed ID cards people wear. Word keys `ibg*`, functions `_ibg*`, table `id_badges`.
+give"): these are the printed ID cards people wear. Word keys `ibg*`, functions `_ibg*` (never `_idb*`: that is the app's
+IndexedDB opener, and a second declaration of a name wins silently), tables `id_badges` and `id_badge_holds`.
 - **The QR holds an address and nothing else**: `https://staff.micromobility.sa/?id=<code>` (`_ibgUrl`; 12 characters of
   `a-hjkmnp-z2-9`, random). No name, number or detail is in the code, so a card that is lost or photographed gives nothing.
-  The printed card carries the name and, on its rear side only, the number (`badge_no`, shown as four digits); no job title
-  (the user, 2026-12-01: "i want the number to be written for volunteers and to be from the rear side only, no job title in
-  the badge"). `id_badges.title` and `staff_id_badge_set`'s `p_title` stay in the database, unused by the page.
-- **One row a person, issued by the database.** `id_badges` holds a staff account (`user_id`) or a volunteer
-  (`customer_id`, following `volunteers` with `on update cascade`, so a merge moves it), never both. Triggers
-  `id_badge_staff_ai` (a new staff row, or a role change; not the old blood-donation `volunteer` role) and
-  `id_badge_vol_ai` (a volunteer who becomes `active`) insert it; the migration filled everyone in. RLS on, no policy,
-  no grant: only the four functions reach it.
-- **Who reads a card** is the database's rule, not the page's: `staff_id_badge_lookup(code)` answers any signed-in staff
-  account but the Door role, and raises `STAFF_ONLY` for anyone else (a rider, a portal volunteer, nobody signed in). It
-  counts the scan (`scans`, `last_scan_at`, `last_scan_by`). `valid` is false for a cancelled card, a disabled account, or
-  a volunteer who is not active or whose `expires_on` has passed. `staff_id_badge_list()` is the admins' and the Owner's;
-  `staff_id_badge_set(code, title, cancelled)` and `staff_id_badge_replace(code)` (same person and number, a NEW code: the
-  old QR opens nothing) are the admins'.
+- **What is printed** (the user, 2026-12-01): the card looks exactly as their design, with no job title and no group label;
+  a volunteer card also carries its number, on the rear side only. The job title typed on the page (`id_badges.title`) is
+  what the page and a scan show, never the print.
+- **Two kinds of card.** A TEAM card (`kind = 'staff'`) belongs to one person: a staff account (`user_id`; trigger
+  `id_badge_staff_ai` issues it when the account is made, not for the old blood-donation `volunteer` role) OR a team member
+  with no login, typed in by an admin (`name`, `phone`; `staff_id_badge_person`). A VOLUNTEER card (`kind = 'volunteer'`)
+  is a NUMBERED card with no name (the user: "i will assign different volunteers to the same badge on different events so
+  make it based on the number of the badge not the name of the volunteer"): `id_badge_holds(code, customer_id, day)` says
+  who carries it. One open hold a card; it stands until returned, given to someone else, or its day has passed (Saudi
+  time); the history stays, so a lost card names its last holder. Numbers are unique within a kind (the volunteers' own
+  sequence, from 1); a team card's number is not shown or printed. Both tables: RLS on, no policy, no grant.
+- **Who reads a card** is the database's rule: `staff_id_badge_lookup(code)` answers any signed-in staff account but the
+  Door role, and raises `STAFF_ONLY` for anyone else. It counts the scan. A volunteer card answers `assigned` (true with
+  the holder in `who`, false with `last`); `valid` is false for a cancelled card, a disabled account, or a holder who is
+  not an active volunteer. `staff_id_badge_list()` is the admins' and the Owner's. `staff_id_badge_assign(code, customer,
+  day)`, `staff_id_badge_return(code)` and `staff_id_badge_pick()` (the active volunteers) are for admins and whoever may
+  change Volunteers (`_staff_mod('volunteers', true)`; `_ibgCanGive` on the page). `staff_id_badge_set`, `_replace` (same
+  card, a NEW code), `_add(count)` (more volunteer cards) and `_person(code, name, title, phone)` are the admins'.
 - **Three ways in, one card** (`_ibgOpen` -> `_ibgCard`, in `#confirm-modal`): the desk's scanner (`_scanIdUrl` in
   `_onScanPayload`, before the bike and ticket readers; refused while Scan several holds a list), a phone's camera opening
   the address (`_readIdParam` at boot takes `?id=` off the address bar and parks it in `cq_pending_ibg`; `goStaff` runs
-  `_ibgResume` once a staff session stands, as `?bike=` does; a visitor who is not staff sees the sign-in and no card), and
-  View on the list. A staff card shows role, email, mobile, since, last sign-in and sections; a volunteer's shows contact,
-  hours, events, skills, T-shirt, days, nationality, blood type and the emergency contact, with Open account for an account
-  that opens People. Each look is a line in the Action Log (`ibgLogScan`).
-- **Team > ID badges** (`/team/id-badges`, `S.teamView='idbadges'`, `SUB_PATHS.team`, `GS_SUBS.team`): search, Filters
-  (group, card state), QR code (one `.svg`, black on white, no logo, 1024 px), All QR codes
-  (a stored `.zip` of every picture on the list plus `id-badges.csv`), Copy the list (number | name | group | link,
-  one line a person: what the card's designer pastes), and under ⋯ Copy link, Replace card, Cancel / Restore card.
-  The Owner role reads the list and changes nothing.
+  `_ibgResume` once a staff session stands, as `?bike=` does), and View on the list. A volunteer card nobody carries says
+  Not assigned with Assign; one that is carried shows the volunteer with Return, Change and Open account. Each look is a
+  line in the Action Log (`ibgLogScan`).
+- **Team > ID badges** (`/team/id-badges`, `S.teamView='idbadges'`, `SUB_PATHS.team`, `GS_SUBS.team`): the team first,
+  then the volunteer cards by number. Search, Filters (group, card state), the job title on a team row, Assign / Return /
+  Change on a volunteer row, QR code (one `.svg`, black on white, no logo, 1024 px), All QR codes (a stored `.zip` plus
+  `id-badges.csv`), Copy the list (group | name, or `No. 0001` for a volunteer card | link: what the card's designer
+  pastes), Add a person, Add volunteer badges, and under the row menu Copy link, Edit person, Replace card, Cancel /
+  Restore card. The Owner role reads the list and changes nothing. A success toast is spoken, not drawn (`.toast.quiet`).
 - **The part.** All of it is in the `team` part; `_ibgOpen` is one of its entries (`STAFF_PARTS.team`), so the core's
   scanner and `_ibgResume` reach it through the stand-in and a front desk account fetches the part at its first badge scan.
   `staff_id_badge_list` and `staff_id_badge_lookup` are in `_READ_RPC` (a read-only account may call them).
