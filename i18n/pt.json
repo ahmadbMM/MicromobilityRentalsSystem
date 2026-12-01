@@ -11865,5 +11865,19 @@
   "ibgDeleteBody": "O cartão de {0} sai da lista e o código QR dele para de funcionar. Isso não pode ser desfeito.",
   "ibgDeleted": "Cartão removido.",
   "ibgLogEdit": "Crachá editado: {0}",
-  "ibgLogDelete": "Crachá removido: {0}"
+  "ibgLogDelete": "Crachá removido: {0}",
+  "ibgLink": "Vincular a uma conta da equipe",
+  "ibgLinkTitle": "Vincular {0} a uma conta da equipe",
+  "ibgLinkPick": "Escolha uma conta",
+  "ibgLinkKeep": "Nome a manter",
+  "ibgLinkKeepCard": "O cartão: {0}",
+  "ibgLinkKeepAcct": "A conta: {0}",
+  "ibgLinkHas": "Esta conta já tem um cartão. Esse cartão será removido e o código QR dele vai parar de funcionar.",
+  "ibgHasCard": "tem cartão",
+  "ibgLinked": "Cartão vinculado a {0}.",
+  "ibgUnlink": "Desvincular da conta",
+  "ibgUnlinkBody": "O cartão de {0} continua, com o mesmo código QR, mas deixa de estar ligado à conta da equipe dessa pessoa.",
+  "ibgUnlinked": "Cartão desvinculado.",
+  "ibgLogLink": "Crachá vinculado a uma conta da equipe: {0}",
+  "ibgLogUnlink": "Crachá desvinculado da conta: {0}"
 }

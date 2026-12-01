@@ -6,7 +6,8 @@ import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 // volunteer card is a numbered card with no name, assigned to a volunteer for a day and returned. Team > ID badges
 // lists them (the QR files, every detail edited from the row, replace, cancel, remove, add); a scan in the desk's scanner, or the address
 // opened by a phone's camera, shows the person to a staff account. 20261201210000: Edit (name, Arabic name, job title,
-// mobile, colour, photo), the Needs reprint mark, Remove card.
+// mobile, colour, photo), the Needs reprint mark, Remove card. 20261201234000: a card with no login linked to a staff
+// account (a part-timer is one), and unlinked.
 
 const A = 'abcdefgh2345', P = 'pppprrrr3333', V1 = 'mnpqrstuvwxy', V2 = 'vvvvwwww4444', NEW = 'zzzzyyyy2222';
 const link = (c: string) => `https://staff.micromobility.sa/?id=${c}`;
@@ -282,6 +283,57 @@ test.describe('@staff:team ID badges', () => {
     await card(page).locator('#ibg-e-title').fill('Operations');
     const [acc] = await Promise.all([sent(page, 'staff_id_badge_edit'), card(page).locator('#ibg-e-save').click()]);
     expect(acc.postDataJSON()).toEqual({ p_code: null, p_patch: { colour: '', user_id: 'u5', name_ar: '', title: 'Operations', phone: '' } });
+  });
+
+  test('a card with no login is linked to a staff or part-timer account, and a linked card is unlinked', async ({ page }) => {
+    const accts = [
+      { user_id: 'u7', name: 'Rex F', email: 'rex@example.test', role: 'mechanic', part_timer: true, off: false, has_card: true },
+      { user_id: 'u8', name: null, email: 'new@example.test', role: 'frontdesk', part_timer: false, off: false, has_card: false },
+    ];
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_accounts': accts, 'rpc:staff_id_badge_link': { code: P, linked: true, removed: 1 } });
+    const rows = rowsOf(page);
+    await rows.nth(1).locator('.rq-more').click();
+    await page.getByRole('menuitem', { name: 'Link to a staff account' }).click();
+    await expect(card(page).locator('#ibg-h')).toHaveText('Link Rex Fontelera to a staff account');
+    await expect(card(page).locator('#ibg-l-user option').nth(1)).toHaveText('Rex F · rex@example.test (Part-timer, has a card)');
+    await expect(card(page).locator('#ibg-l-keep-f')).toBeHidden();
+    await expect(card(page).locator('#ibg-l-has')).toBeHidden();
+    // no account picked: nothing is sent
+    await card(page).locator('#ibg-l-save').click();
+    await expect(toastOf(page).filter({ hasText: 'Choose an account' }).first()).toBeAttached();
+
+    // an account with a name of its own and a card of its own: which name stands is asked, and the other card's end is said
+    await card(page).locator('#ibg-l-user').selectOption('u7');
+    await expect(card(page).locator('#ibg-l-keep option')).toHaveText(['The card: Rex Fontelera', 'The account: Rex F']);
+    await expect(card(page).locator('#ibg-l-has')).toContainText('That card will be removed');
+    // an account with no name and no card: neither question
+    await card(page).locator('#ibg-l-user').selectOption('u8');
+    await expect(card(page).locator('#ibg-l-keep-f')).toBeHidden();
+    await expect(card(page).locator('#ibg-l-has')).toBeHidden();
+    await card(page).locator('#ibg-l-user').selectOption('u7');
+    await card(page).locator('#ibg-l-keep').selectOption('account');
+    const [req] = await Promise.all([sent(page, 'staff_id_badge_link'), card(page).locator('#ibg-l-save').click()]);
+    expect(req.postDataJSON()).toEqual({ p_code: P, p_user: 'u7', p_keep: 'account' });
+    await expect(card(page)).toHaveCount(0);
+
+    // the Edit dialog of a no-login card offers the same; a card with a login does not
+    await rows.nth(1).locator('.ibg-edit').click();
+    await expect(card(page).locator('#ibg-e-link')).toHaveText('Link to a staff account');
+    await card(page).locator('#ibg-e-link').click();
+    await card(page).locator('#ibg-l-user').selectOption('u8');
+    const [req2] = await Promise.all([sent(page, 'staff_id_badge_link'), card(page).locator('#ibg-l-save').click()]);
+    expect(req2.postDataJSON()).toEqual({ p_code: P, p_user: 'u8', p_keep: 'card' });
+    await rows.nth(0).locator('.ibg-edit').click();
+    await expect(card(page).locator('#ibg-e-link')).toHaveCount(0);
+    await card(page).locator('.btn-secondary', { hasText: 'Cancel' }).click();
+
+    // a card that has a login: Unlink, after a question
+    await rows.nth(0).locator('.rq-more').click();
+    await expect(page.getByRole('menuitem', { name: 'Link to a staff account' })).toHaveCount(0);
+    await page.getByRole('menuitem', { name: 'Unlink from the account' }).click();
+    await expect(page.locator('#confirm-modal .confirm-box')).toContainText('no longer tied to their staff login');
+    const [un] = await Promise.all([sent(page, 'staff_id_badge_link'), page.locator('#confirm-modal .chrome-dact .btn-red').click()]);
+    expect(un.postDataJSON()).toEqual({ p_code: A, p_user: null, p_keep: null });
   });
 
   test('Add volunteer badges asks how many', async ({ page }) => {

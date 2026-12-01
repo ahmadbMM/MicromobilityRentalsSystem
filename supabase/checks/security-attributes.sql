@@ -33,6 +33,8 @@ with expected(fname, want_definer, note) as (values
   ('staff_id_badge_edit', true, 'the ID badges, editing: reaches a table nobody can read (20261201210000)'),
   ('staff_id_badge_delete', true, 'the ID badges, editing: reaches a table nobody can read (20261201210000)'),
   ('staff_id_badge_spare', true, 'the ID badges, editing: reaches a table nobody can read (20261201210000)'),
+  ('staff_id_badge_link', true, 'the ID badges, linking a card to an account: reaches a table nobody can read (20261201234000)'),
+  ('staff_id_badge_accounts', true, 'the ID badges, linking a card to an account: reaches a table nobody can read (20261201234000)'),
   ('hub_feed', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
   ('hub_pick_level', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
   ('hub_post_img', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
