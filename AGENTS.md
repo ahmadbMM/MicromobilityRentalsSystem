@@ -5819,3 +5819,45 @@ product (mm-platform); this repository holds the database, the staff forms and t
   Tests: `tests/featured.spec.ts`.
 - Local build after it (on main cc5d8e6f): customer 394.4 -> 394.6 KB, staff 1334.0 -> 1334.3, core 368.4 unchanged; no
   budget moved.
+
+## Custom bikes (2026-12-01, migration 20261201235500)
+
+The website's custom bike designer (micromobility.sa/custom-bike, mm-platform) lets a rider design an ALVAS DA54 road bike
+and press Send request; the request lands here and staff work it in the section **Custom bikes**.
+- **Stored:** `custom_bike_requests` (RLS on, no policy, no table grant: read and written through the functions only).
+  `id` (the reference people see is `'CB-' || lpad(id, 4, '0')`), `customer_id` (a signed-in rider, else null), `name`,
+  `phone`, `notes` (600), `lang`, `model` (`da54`), `code` (the design's share code, 1 to 600 of `[A-Za-z0-9._~-]`),
+  `design` (the designer's own state, an object of at most 6,000 bytes), `factory` (1 to 40 lines) and `shop` (0 to 30),
+  `factory_total` / `shop_total` (0 to 500,000), `status` (new, contacted, quoted, ordered, delivered, cancelled),
+  `staff_note` (1,000), `created_at`, `updated_at`, `updated_by`. A line is `{k: label (60), v: value (160), p: price
+  (0 to 200,000), pantone?: (120)}`, no `<`, `>` or backtick; `_cbk_lines` keeps only those keys. **factory** is the
+  manufacturer's order, **shop** the accessories MicroMobility supplies locally (never part of the factory order). The
+  lines are a snapshot in English written by the website, so staff read what the customer read after a price changes.
+- **The website's door, a fixed contract:** `custom_bike_request(p jsonb)` (anon may call; `_ip_gate('custombike', 8,
+  10 minutes)`; name and phone read as `workshop_request` reads them; `customer_id` + `token` through `_cust_token_ok`)
+  answers `{ok, id, ref}`, with `repeat: true` when the same phone sent the same `code` in the last 10 minutes (an
+  advisory lock on the phone), or `{ok: false, error}`: `throttled`, `name`, `phone`, `notes`, `model`, `design` (a bad
+  code, design, factory or shop), `total`. Change its keys or answers only together with the website.
+- **Staff functions** (Sales' right, `_staff_mod('cashier')`, with edit to write): `staff_custom_bike_list(p_status)` =
+  the rows as a JSON array, newest first, 300 at most, every column and `ref` (in `_READ_RPC`);
+  `staff_custom_bike_set(p_id, p_status, p_note)` = `{ok, row}` or `{ok: false, error: 'gone'}`: null keeps the status
+  or the note, `''` clears the note; it stamps `updated_at` and `updated_by` (`_ask_who()`).
+- **A pattern's repetition count stops at 255 in Postgres:** `'^[...]{1,600}$'` is refused when it first runs ("invalid
+  repetition count(s)"), not when the function or the check is created. The code's length is checked apart from its
+  characters.
+- **Staff:** section Custom bikes (`custombikes`, `/custom-bikes`, in Money after the Store on the rail, the part
+  `staff-parts/custombike.js`, `renderCustomBikes`, names `_cbk*`, keys `cbk*`, classes `.cbk-*`, the rail's mark
+  `_ART.frame`). Derived from Sales in `_modIds` and `_MOD_PARENT`, so `staff_set_access` never hears of it; on the
+  front desk's (`DESK_TABS`), the manager's, the cashier's and the owner's lists. A card per request: the reference,
+  when it came (Riyadh), the name, the mobile as a WhatsApp link, Factory order, MicroMobility order and their sum,
+  the status. Details opens the two orders apart (each line with its Pantone code where it has one), the customer's
+  note, the staff note with Save and the status, each written by `staff_custom_bike_set` and logged; an account that
+  only reads Sales sees neither control. Open design opens `SITE_URL + '/custom-bike?d=' + code` in a new tab; Copy
+  factory order puts a plain-text sheet on the clipboard (reference, model, each line with its Pantone code; no price
+  and nothing about the customer) and Copy MicroMobility order the accessories with their prices and total
+  (`_cbkSheet`, English, as the lines are). Search and one filter, the status, behind Filters. The rail's number is
+  the new ones (`_cbkCount`, a `STAFF_ENTRY`, every five minutes through `_secPolls`). A database without the
+  functions draws the could-not-load state with Try again and asks for no count.
+- Budgets: customer 399 -> 400, staff 1376 -> 1381, core 382 -> 383 (local 396.9 / 1371.6 / 380.4).
+- `tests/custom-bikes.spec.ts` (`@staff:custombikes`, `@build`); the migration was run twice and its functions tested on
+  a local Postgres 17 with stand-ins for the helpers, never on a remote database.

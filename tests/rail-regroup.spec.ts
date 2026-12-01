@@ -20,11 +20,11 @@ const at = (page: Page) => new URL(page.url()).pathname;
 const people = (page: Page) => page.locator('#staff-tab-nav .tab-btn[data-stab="community"]');
 
 test.describe('@staff:shell the rail regrouped (2026-11-30)', () => {
-  test('25 entries (Results, 2026-12-01, keeps its own, after the Marketplace); Chat, Ask, Badge requests and Testimonials are not on the rail but under People', async ({ page }) => {
+  test('26 entries (Results, 2026-12-01, keeps its own, after the Marketplace; Custom bikes, 2026-12-01, after the Store); Chat, Ask, Badge requests and Testimonials are not on the rail but under People', async ({ page }) => {
     await staff(page);
     const nav = page.locator('#staff-tab-nav');
     const order = await nav.locator('.tab-btn[data-stab]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.stab));
-    expect(order).toHaveLength(25);
+    expect(order).toHaveLength(26);
     for (const k of ['chat', 'ask', 'badgereq', 'testimonials']) expect(order).not.toContain(k);
     expect(order.slice(order.indexOf('community'), order.indexOf('community') + 3)).toEqual(['community', 'market', 'results']);
   });

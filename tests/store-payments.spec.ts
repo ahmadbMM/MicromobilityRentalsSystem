@@ -94,7 +94,7 @@ test.describe('@staff:store the sections only where the database has them', () =
     expect(new URL(page.url()).pathname).toBe('/store');
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="store"] .tab-badge')).toHaveText('1');
     // a section list that names Sales names them too, and the Team page sends them only without it
-    expect(await page.evaluate(`JSON.stringify(_modIds(['cashier']))`)).toBe('["cashier","store","payments"]');
+    expect(await page.evaluate(`JSON.stringify(_modIds(['cashier']))`)).toBe('["cashier","store","payments","custombikes"]'); // Custom bikes (2026-12-01) come with Sales too
     expect(await page.evaluate(`JSON.stringify(_modSend(['cashier','store','payments']))`)).toBe('["cashier"]');
   });
 });
