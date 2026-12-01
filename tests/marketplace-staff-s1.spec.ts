@@ -158,6 +158,8 @@ async function marketDb(page: Page, db: Db) {
     // the second half's reads (MK-S2), enough for the whole build's frame to open its views
     if (fn === 'staff_market_shops') return ok({ items: [{ ...SHOP, address: null, map_url: null, phone: null, whatsapp: null, about_en: null, about_ar: null, returns_en: null, returns_ar: null, sells: null, logo: null,
       decided_by: 'Spec Staff', decided_at: AT, decision_note: null, approved_at: AT, agreement_version: '2026-11-21', agreement_at: AT, created_at: AT, updated_at: AT }], total: 1 });
+    if (fn === 'staff_market_checks') return ok({ items: [{ id: 21, listing_id: 11, customer_id: 'c1', status: 'requested', price: 150, preferred_date: '2026-12-05', note: null, booked_for: null, checklist: [], done_at: null, done_by: null, staff_note: null,
+      created_at: NOW, updated_at: NOW, listing_title: 'Road bike', listing_status: 'live', listing_photo: null, listing_city: 'jeddah', customer_name: PEOPLE.c1.name, customer_phone: PEOPLE.c1.phone }], total: 1, check_price: 150 });
     if (fn === 'staff_market_commission') return ok({ items: [{ listing_id: 16, title: 'Swim fins', seller_kind: 'private', customer_id: 'c1', customer_name: PEOPLE.c1.name, customer_phone: PEOPLE.c1.phone, shop_name: null,
       sold_at: AT, sold_price: 100, commission_pct: 1, commission_due: 1, received: false, received_at: null, received_by: null, note: null }], total: 1, due_sum: 1, received_sum: 0 });
     return ok(null);
@@ -237,7 +239,7 @@ test.describe('@staff:market the section', () => {
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="market"] .tab-badge')).toHaveAttribute('title', '6 waiting for the team');
     await expect(sec(page).locator('h1')).toHaveText('Marketplace');
     await expect(sec(page).locator('.mk-open')).toHaveCount(0); // the public page is linked only while the website shows it
-    expect(await page.evaluate(`JSON.stringify(S._mkCounts)`)).toBe('{"on":false,"held":2,"reports":2,"shops_pending":2,"commission_due":1,"live":2}');
+    expect(await page.evaluate(`JSON.stringify(S._mkCounts)`)).toBe('{"on":false,"held":2,"reports":2,"shops_pending":2,"commission_due":1,"live":2,"checks":0}');
     expect(calls(db, 'staff_market_mode')).toHaveLength(1);
     // derived from People: never sent to staff_set_access, opened by the roles that open People
     expect(await page.evaluate(`JSON.stringify(_modIds(['community']))`)).toContain('"market"');
@@ -247,7 +249,7 @@ test.describe('@staff:market the section', () => {
     // the views of this half, Listings first; the others are not offered while their functions are not there
     await expect(sec(page).locator('.mk-views .mk-grp .filter-pill')).toHaveText(await page.evaluate(`typeof _mkShopsHtml`) === 'function' ? [/^Moderation/, /^Business/] : [/^Moderation/]);
     await expect(sec(page).locator('.mk-views .mk-sub .filter-pill')).toHaveText([/^Needs action/, /^Listings$/, /^Held\s*2$/, /^Reports\s*2$/, /^Sellers$/]);
-    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers'].concat(await page.evaluate(`typeof _mkShopsHtml`) === 'function' ? ['Shops', 'Our listings', 'Commission', 'Categories', 'Settings'] : []));
+    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers'].concat(await page.evaluate(`typeof _mkShopsHtml`) === 'function' ? ['Shops', 'Our listings', 'Commission', 'Checks', 'Categories', 'Settings'] : []));
   });
 
   test('a view has its own address; an address that names none, or a view that is not there, opens Listings', async ({ page }) => {
@@ -263,7 +265,7 @@ test.describe('@staff:market the section', () => {
     expect(new URL(page.url()).pathname).toBe('/marketplace');
     await page.goBack();
     await expect(view(page, 'sellers')).toHaveAttribute('aria-pressed', 'true');
-    expect(await page.evaluate(`JSON.stringify(SUB_PATHS.market)`)).toBe('{"listings":"","needs":"needs-action","held":"held","reports":"reports","sellers":"sellers","shops":"shops","ours":"our-listings","commission":"commission","settings":"settings","cats":"categories"}');
+    expect(await page.evaluate(`JSON.stringify(SUB_PATHS.market)`)).toBe('{"listings":"","needs":"needs-action","held":"held","reports":"reports","sellers":"sellers","shops":"shops","ours":"our-listings","commission":"commission","checks":"checks","settings":"settings","cats":"categories"}');
     await page.evaluate(`_setSub('market','nope');renderMarket()`);
     await expect(view(page, 'listings')).toHaveAttribute('aria-pressed', 'true');
     // Ctrl K opens the views too, as it does every section's
@@ -867,9 +869,9 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
       delete window._mkSetLoad; // a view with one of its two functions missing is not offered
       renderMarket();
     })()`);
-    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers', 'Shops', 'Our listings', 'Commission', 'Categories']);
+    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers', 'Shops', 'Our listings', 'Commission', 'Checks', 'Categories']);
     await page.evaluate(`window._mkSetLoad=()=>Promise.resolve();renderMarket()`);
-    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers', 'Shops', 'Our listings', 'Commission', 'Categories', 'Settings']);
+    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers', 'Shops', 'Our listings', 'Commission', 'Checks', 'Categories', 'Settings']);
     expect(await page.evaluate(`window.__s2.length`)).toBe(0); // nothing is loaded until its view is opened
     // opened: its load is asked once, and the section is drawn again when it settles
     await openView(page, 'shops');
@@ -890,7 +892,7 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     await expect(sec(page).locator('.s2-body')).toHaveText('S2 shops');
     // a view that throws does not take the section down
     await page.evaluate(`window._mkShopsHtml=()=>{throw new Error('spec')};_mkPaint()`);
-    expect((await allViews(page)).length).toBe(10);
+    expect((await allViews(page)).length).toBe(11);
     await expect(sec(page).locator('.mk-body')).toContainText('Try again');
   });
 
@@ -900,7 +902,7 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     // the stand-in test above skips itself once MK-S2 is in the build; this one needs it there
     expect(await page.evaluate(`['Shops','Ours','Com','Set','Cats'].map(n=>typeof window['_mk'+n+'Html']+'/'+typeof window['_mk'+n+'Load']).join()`))
       .toBe(Array(5).fill('function/function').join());
-    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers', 'Shops', 'Our listings', 'Commission', 'Categories', 'Settings']);
+    expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers', 'Shops', 'Our listings', 'Commission', 'Checks', 'Categories', 'Settings']);
     // each S2 load is asked by the frame, through the seam's own names
     await page.evaluate(`(()=>{window.__s2=[];for(const n of ['Shops','Ours','Com','Set','Cats']){const f=window['_mk'+n+'Load'];window['_mk'+n+'Load']=(force)=>{window.__s2.push(n);return f(force);};}})()`);
     const steps: [string, string, string][] = [
@@ -911,6 +913,7 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
       ['shops', '/marketplace/shops', '.mks-row[data-mks="5"]'],
       ['ours', '/marketplace/our-listings', '.mks-row[data-mks="15"]'],
       ['commission', '/marketplace/commission', '.mks-row[data-mks="16"]'],
+      ['checks', '/marketplace/checks', '.mks-row[data-mks="21"]'],
       ['settings', '/marketplace/settings', '#mks-on'],
       ['cats', '/marketplace/categories', '.mks-row[data-mks="cycling"]'],
     ];
@@ -932,7 +935,7 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     await expect.poll(() => calls(db, 'staff_market_counts').length).toBe(before + 1);
     // Ctrl K offers the nine views
     expect(await page.evaluate(`_n6tCmds().filter(c=>c.sub&&c.go[2]==='market').map(c=>c.l)`)).toEqual(['Marketplace › Needs action', 'Marketplace › Held', 'Marketplace › Reports', 'Marketplace › Sellers',
-      'Marketplace › Shops', 'Marketplace › Our listings', 'Marketplace › Commission', 'Marketplace › Settings', 'Marketplace › Categories']);
+      'Marketplace › Shops', 'Marketplace › Our listings', 'Marketplace › Commission', 'Marketplace › Checks', 'Marketplace › Settings', 'Marketplace › Categories']);
   });
 
   test('Arabic: the section, its views and a listing read right to left, with the cities and product types in Arabic', async ({ page }) => {
