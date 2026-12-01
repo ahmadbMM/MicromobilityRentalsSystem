@@ -5539,3 +5539,19 @@ the rider switches it on; Gold / Silver / Bronze to each gender's top three; a s
 - **All genders (migration 20261128170000, the user 2026-11-28)**: `distance_board` / `staff_distance_board` take `p_gender
   'all'`: everyone ranked together. The switch reads All / Men / Women; a signed-out visitor starts on All, a signed-in
   rider on their own gender. The podium stays per gender (a row's medal is the rider's own).
+
+## Low rating on the last ride: the roster's mark (2026-12-01, no migration)
+The user: "in jcc bookings i want you to put an indicator to show that this customer have rated us a low rating the last
+time he came". From the customer experience study of that day (`research_notes/Customer experience study 2026-12-01/`,
+kept out of git): a rider who rated 6 or under rated low again 5 times in 18, against 15 in 1,187 after a 9 or 10.
+- **The mark** (`_lrOf`, `_lrChip`, `_lrChipG` for a folded party; core, beside `_n6cFirstChip` on the row, the open party's
+  rows, the cards): on a circuit ride (`_rideKind` `jcc`) a rider waiting, on the waitlist or riding carries
+  `Last ride N/10` in red when the account's latest earlier rated ride (any kind, the one `_lfbBox` reads) scored `LR_LOW`
+  (6) or under on the bell's score (`_rgLowest`: the lower of service and bike on a session, else the headline score; a
+  quick score with no detail counts). It sits on the account's own rider still to ride (the row in the account's name,
+  else the first), never on a guest, a walk-in, a Saturday or any other kind of ride. A better rating on a later ride
+  takes it away; so does tonight's ride ending. Worked out once per `S.queue` array and account-night (`_lrC`).
+- **Tapped** (`_lrOpen`, through `_s10W` so it rides in the desk part with `_lfbBox`): the centred pop-up `.lr-pop` with
+  the ride, when it was rated, each score (6 or under in red), the reason under it, older tags, the comment. Read-only.
+- **The Status filter** `lowrate` ("Low rating on the last ride", `lrTip`) lists them; offered on a circuit ride only.
+- Budgets staff 1326 -> 1328, core 368 -> 369 (`scripts/split-staff.mjs`). `tests/low-rating-last-ride.spec.ts`.

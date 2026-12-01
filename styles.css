@@ -14350,6 +14350,19 @@ body.view-staff .sess-summary-chip.th-snd96 .n6c-left{color:var(--snd-mut);}
 body.view-staff .sess-summary-chip:is(.th-jcc,.th-snd96) .n6c-left.n6c-full{color:#fca5a5;}
 .n6c-pace{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:var(--sf-fs-sm);color:var(--muted);padding:4px 0 2px;}
 .n6c-first{display:inline-flex;align-items:center;margin-inline-start:6px;padding:1px 6px;font-size:var(--sf-fs-xs);font-weight:600;line-height:16px;background:#b35c00;color:#fff;border-radius:var(--sf-r-xs);vertical-align:middle;white-space:nowrap;}
+/* Low rating on the last ride (2026-12-01): the roster's red mark, a button, and the pop-up it opens */
+body.view-staff :is(#tab-queue,#tab-waitlist) .lr-mk{position:relative;display:inline-flex;align-items:center;gap:3px;flex:none;width:auto;height:auto;min-width:0;min-height:0;margin:0;margin-inline-start:6px;padding:1px 6px;font:inherit;font-size:var(--sf-fs-xs);font-weight:600;line-height:16px;color:var(--red);background:rgba(var(--red-rgb),.1);border:1px solid rgba(var(--red-rgb),.45);border-radius:var(--sf-r-xs);vertical-align:middle;white-space:nowrap;cursor:pointer;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .lr-mk .art-ic{flex:none;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .lr-mk::after{content:"";position:absolute;inset:-13px -4px;} /* a card's mark is 44px to touch */
+.lr-pop .lr-body{display:flex;flex-direction:column;gap:6px;}
+.lr-pop .lr-when{color:var(--muted);font-size:var(--sf-fs-sm);}
+.lr-pop .lr-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.lr-pop .lr-row b{font-weight:600;white-space:nowrap;}
+.lr-pop .lr-row .lr-lo{color:var(--red);}
+.lr-pop .lr-why{padding-inline-start:10px;border-inline-start:2px solid rgba(var(--red-rgb),.4);overflow-wrap:anywhere;}
+.lr-pop .lr-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.lr-pop .lr-tags span{padding:0 6px;border:1px solid var(--border);border-radius:var(--sf-r-pill);font-size:var(--sf-fs-xs);}
+.lr-pop .lr-note{font-style:italic;overflow-wrap:anywhere;}
 .n6c-st{display:inline-block;margin-top:3px;padding:1px 6px;font-size:var(--sf-fs-xs);font-weight:600;line-height:16px;border-radius:var(--sf-r-xs);color:#fff;white-space:nowrap;}
 .n6c-st-amber{background:#b35c00;}.n6c-st-blue{background:#1864ab;}.n6c-st-violet{background:#6741d9;}
 .n6c-st-teal{background:#087f5b;}.n6c-st-pink{background:#c2255c;}.n6c-st-grey{background:#495057;}
