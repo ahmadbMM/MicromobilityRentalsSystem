@@ -1290,7 +1290,7 @@
     :is(#tab-community,#tab-customers,#tab-analytics) .cmy-b700{font-weight:600;}
     :is(#tab-community,#tab-customers,#tab-analytics) .cmy-valw{text-align:end;flex-shrink:0;}
     :is(#tab-community,#tab-customers,#tab-analytics) .cmy-more{padding:14px 0;text-align:center;}
-    :is(#tab-community,#tab-customers,#tab-analytics) .cmy-nav{margin:14px 0 6px;}
+    :is(#tab-community,#tab-customers,#tab-analytics,.ppl-desk) .cmy-nav{margin:14px 0 6px;}
     /* a tag's chip (_tagChip), in every place it is drawn */
     :is(#tab-community,#tab-customers,#tab-analytics) .cmy-tc,#new-acct-modal .cmy-tc,#confirm-modal .cmy-tc,#cust-modal .cmy-tc{background:var(--cmy-tbg);border-color:var(--cmy-tbd);}
     :is(#tab-community,#tab-customers,#tab-analytics) .cmy-tcf,#new-acct-modal .cmy-tcf,#confirm-modal .cmy-tcf,#cust-modal .cmy-tcf{color:var(--cmy-tfg);}
@@ -12251,8 +12251,8 @@ body.view-staff #am-cust-rows .am-av-none{display:flex;align-items:center;justif
    positional selector (:last-child, :nth-child) here: Chrome tests it on every element before the section scope,
    and a Bookings row's repaint then restyles the whole roster (roster-repaint-budget). */
 @media (max-width:640px){
-  #tab-community .cmy-nav,#tab-customers .cmy-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
-  #tab-community .cmy-nav>*,#tab-customers .cmy-nav>*{width:100%;min-width:0;min-height:40px;height:40px;margin:0;padding:0 6px;justify-content:center;text-align:center;}
+  #tab-community .cmy-nav,#tab-customers .cmy-nav,.ppl-desk .cmy-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  #tab-community .cmy-nav>*,#tab-customers .cmy-nav>*,.ppl-desk .cmy-nav>*{width:100%;min-width:0;min-height:40px;height:40px;margin:0;padding:0 6px;justify-content:center;text-align:center;}
   #tab-community .apps-kinds,#tab-customers .apps-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;}
   #tab-community .apps-kinds>.apps-kind,#tab-customers .apps-kinds>.apps-kind{width:100%;justify-content:center;}
   #tab-community .form-section .filter-row,#tab-customers .form-section .filter-row,#tab-community .cmy-am-acts,#tab-customers .cmy-am-acts,#tab-community .cmy-am-pills,#tab-customers .cmy-am-pills,#tab-community .sv-bar,#tab-customers .sv-bar,#tab-community .ca-tb-row,#tab-customers .ca-tb-row,#tab-community .ca-views,#tab-customers .ca-views{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;}

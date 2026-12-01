@@ -220,15 +220,15 @@ test.describe('@staff:community badge requests', () => {
   }
   const sec = (page: Page) => page.locator('#tab-badgereq');
   const row = (page: Page, id: number) => sec(page).locator(`.bdr-row[data-req="${id}"]`);
-  const rail = (page: Page) => page.locator('#staff-tab-nav .tab-btn[data-stab="badgereq"]');
+  const rail = (page: Page) => page.locator('#staff-tab-nav .tab-btn[data-stab="community"]'); // People's Community desk since 2026-11-30: the number rolls up onto People
   const pill = (page: Page, name: RegExp) => sec(page).locator('.filter-pill', { hasText: name });
 
   test('a section of its own at /badge-requests, its number on the rail; each proof opens; Give writes the badge and deletes the proof', async ({ page }) => {
     await staff(page);
-    expect(new URL(page.url()).pathname).toBe('/badge-requests');
+    expect(new URL(page.url()).pathname).toBe('/people/badge-requests');
     await expect(rail(page)).toHaveAttribute('aria-current', 'page'); // a phone keeps the rail behind its menu
-    await expect(rail(page).locator('.snav-lbl')).toContainText('Badge requests');
-    await expect(rail(page).locator('.tab-badge')).toHaveText('2');
+    await expect(rail(page).locator('.snav-lbl')).toContainText('People');
+    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /Badge requests: Requests waiting: 2\b/);
     await expect(sec(page).locator('h1')).toHaveText('Badge requests');
     await expect(pill(page, /^Waiting/)).toHaveText('Waiting (2)');
     await expect(pill(page, /^Waiting/)).toHaveAttribute('aria-pressed', 'true');
@@ -271,7 +271,7 @@ test.describe('@staff:community badge requests', () => {
     const rows = given[0].postDataJSON();
     expect(rows.map((x: { badge_id: string }) => x.badge_id)).toEqual(['bd_senior_marshal', 'bd_marshal']);
     expect(rows[0]).toMatchObject({ customer_id: 'c1', note: 'Thanks for sweeping' });
-    await expect(rail(page).locator('.tab-badge')).toHaveText('1');
+    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /Badge requests: Requests waiting: 1\b/);
     await expect(row(page, 1)).toHaveCount(0); // no longer waiting
     await pill(page, /^Given/).click();
     await expect(pill(page, /^Given/)).toHaveText('Given (2)');
@@ -288,7 +288,7 @@ test.describe('@staff:community badge requests', () => {
     await page.evaluate('doUndo()');
     await expect.poll(() => answered.length).toBe(2);
     expect(answered[1].postDataJSON()).toEqual({ status: 'pending', decided_at: null, decided_by: null, reply: null });
-    await expect(rail(page).locator('.tab-badge')).toHaveText('2');
+    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /Badge requests: Requests waiting: 2\b/);
     await pill(page, /^Waiting/).click();
     await page.route(/\/rest\/v1\/badge_requests\?select=proof/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
       body: JSON.stringify([{ proof: null, proof_name: 'race.png' }]) })); // the database cleared it with the answer
@@ -414,7 +414,7 @@ test.describe('@staff:community badge requests', () => {
     await expect(pill(page, /^Waiting/)).toHaveText('Waiting (1)');
     await expect(pill(page, /^All/)).toHaveText('All (3)');
     await expect(pill(page, /^Hidden/)).toHaveText('Hidden (1)');
-    await expect(rail(page).locator('.tab-badge')).toHaveText('1');
+    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /Badge requests: Requests waiting: 1\b/);
     expect(await page.evaluate(`_bdrWaitN()`)).toBe(1);
 
     // An answered one hides from its own pill too.
@@ -440,7 +440,7 @@ test.describe('@staff:community badge requests', () => {
     await expect(page.locator('.toast').last()).toContainText('Senior Marshal · Lina Haddad back in the list');
     expect(hid[3].postDataJSON()).toEqual({ hidden_at: null, hidden_by: null });
     await expect(pill(page, /^Hidden/)).toHaveText('Hidden (0)');
-    await expect(rail(page).locator('.tab-badge')).toHaveText('2');
+    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /Badge requests: Requests waiting: 2\b/);
   });
 
   test('a refused Hide puts the request back; a database without the columns reads the requests and Hide says so', async ({ page }) => {
@@ -451,7 +451,7 @@ test.describe('@staff:community badge requests', () => {
     await row(page, 2).getByRole('button', { name: 'Hide', exact: true }).click();
     await expect(row(page, 2)).toBeVisible();
     await expect(pill(page, /^Hidden/)).toHaveText('Hidden (0)');
-    await expect(rail(page).locator('.tab-badge')).toHaveText('2');
+    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /Badge requests: Requests waiting: 2\b/);
 
     // A database from before 20261114120000: the read naming the columns is refused, the plain one answers.
     await page.route(/\/rest\/v1\/badge_requests\?select=id%2C/, (r) => /hidden_at/.test(decodeURIComponent(r.request().url()))

@@ -159,7 +159,7 @@ function calls(page: Page, fn: string) {
   return out;
 }
 const sec = (page: Page) => page.locator('#tab-ask');
-const rail = (page: Page) => page.locator('#staff-tab-nav .tab-btn[data-stab="ask"]');
+const rail = (page: Page) => page.locator('#staff-tab-nav .tab-btn[data-stab="community"]'); // Ask is People's Community desk since 2026-11-30: its number rolls up onto People
 const row = (page: Page, id: number) => sec(page).locator(`.ask-pg[data-ask-pg="${id}"]`);
 const answer = (page: Page, id: number) => sec(page).locator(`.ask-a[data-ask-a="${id}"]`);
 const pop = (page: Page) => page.locator('#ask-pop [role="dialog"]');
@@ -174,11 +174,11 @@ async function openPage(page: Page, id: number, tab: 'setup' | 'answers' | 'resu
 test.describe('@staff:ask Ask: questions put to an audience', () => {
   test('the address /ask opens the section: the pages from staff_ask_pages, the answers waiting on the rail, the state filter behind Filters', async ({ page }) => {
     await staff(page);
-    expect(new URL(page.url()).pathname).toBe('/ask');
+    expect(new URL(page.url()).pathname).toBe('/people/ask');
     await expect(rail(page)).toHaveAttribute('aria-current', 'page');
-    await expect(rail(page).locator('.snav-lbl')).toContainText('Ask');
-    await expect(rail(page).locator('.tab-badge')).toHaveText('5'); // staff_ask_pending
-    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', '5 waiting for approval');
+    await expect(rail(page).locator('.snav-lbl')).toContainText('People');
+    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /Ask: 5 waiting for approval/); // staff_ask_pending
+    await expect(sec(page).locator('#ppl-desk-nav [data-ppl-desk="ask"]')).toHaveText('Ask (5)');
     await expect(rail(page).locator('.snav-ico svg')).toHaveCount(1);
     await expect(sec(page).locator('h1')).toHaveText('Ask');
     await expect(sec(page).locator('.ask-pg')).toHaveCount(4);
@@ -919,8 +919,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await expect(sec(page).locator('.empty-state')).toHaveText('Ask is not set up on the database yet.');
     await expect(sec(page).locator('h1')).toHaveText('Ask');
     await expect(sec(page).locator('.ask-new')).toHaveCount(0);
-    await expect(rail(page).locator('.snav-lbl')).toHaveText('Ask');
-    await expect(rail(page).locator('.tab-badge')).toHaveCount(0);
+    await expect(sec(page).locator('#ppl-desk-nav [data-ppl-desk="ask"]')).toHaveText('Ask');
     await expect(page.locator('#err-bar-el, .toast.error')).toHaveCount(0); // a missing function is not an error to show
     const n = asked.length;
     await page.evaluate(`S._askCAt=0;_ask().at=0;setStaffTab('queue');setStaffTab('ask');_secPolls(true)`);
@@ -941,8 +940,8 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
       'rpc:staff_ask_stats': stats({ by_lang: { ar: 4 }, top_people: [{ customer_id: 'c1', name: 'لينا حداد', answers: 3, approved: 2 }] }) },
     { cq_lang: 'ar', cq_lang_pick: '1' });
     await page.locator('html[dir="rtl"]').waitFor();
-    await expect(rail(page).locator('.snav-lbl')).toContainText('اسأل');
-    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', '1 بانتظار الموافقة');
+    await expect(sec(page).locator('#ppl-desk-nav [data-ppl-desk="ask"]')).toHaveText('اسأل (1)');
+    await expect(rail(page).locator('.tab-badge')).toHaveAttribute('title', /اسأل: 1 بانتظار الموافقة/);
     await expect(sec(page).locator('h1')).toHaveText('اسأل');
     await expect(sec(page).locator('.ask-pg')).toHaveCount(2);
     expect(await sec(page).evaluate((e) => getComputedStyle(e).direction)).toBe('rtl');
@@ -1059,7 +1058,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     expect(asks()).toBe(0);
     await page2.evaluate(`S._staffAuthed=true;renderStaffTabs()`);
     await expect.poll(asks).toBe(1);
-    await expect(page2.locator('#staff-tab-nav .tab-btn[data-stab="ask"] .tab-badge')).toHaveText('5');
+    await expect(page2.locator('#staff-tab-nav .tab-btn[data-stab="community"] .tab-badge')).toHaveAttribute('title', /Ask: 5 waiting for approval/); // People's, rolled up (2026-11-30)
     expect(await page2.evaluate(`S.staffTab`)).toBe('queue');
     await page2.evaluate(`renderStaffTabs()`);
     expect(asks()).toBe(1); // asked once, not on every paint
@@ -1688,7 +1687,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await expect.poll(q).toBe('1');
     await sec(page).locator('.filter-pill[data-ask-tab="stats"]').click();
     await expect.poll(q).toBe('1.stats');
-    expect(new URL(page.url()).pathname).toBe('/ask');
+    expect(new URL(page.url()).pathname).toBe('/people/ask');
     // a reload comes back to the page and its tab
     await page.reload();
     await waitForSb(page);

@@ -571,10 +571,9 @@ const setRoute = (page: Page) => page.route('**/rest/v1/rpc/staff_chat_set', (r)
 test.describe('@staff:chat the Chat section', () => {
   test('its own page under People, with the reported messages waiting on the rail; the room oldest first under its day; the writer opens their account', async ({ page }) => {
     await staff(page);
-    expect(new URL(page.url()).pathname).toBe('/chat');
-    const order = await page.locator('#staff-tab-nav .tab-btn[data-stab]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.stab));
-    expect(order.indexOf('chat')).toBe(order.indexOf('testimonials') + 1);
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="chat"] .tab-badge')).toHaveText('2'); // 24 and 23: reported, nobody looked (21 was kept)
+    expect(new URL(page.url()).pathname).toBe('/people/chat'); // People's Community desk since 2026-11-30; /chat still opens it
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="community"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat (2)'); // 24 and 23: reported, nobody looked (21 was kept)
     await expect(sec(page).locator('h1')).toHaveText('Community chat');
     await expect(sec(page).locator('#chs-log')).toHaveAttribute('role', 'log');
     await expect(fpill(page, /^All/)).toHaveText('All (5)');
@@ -619,7 +618,7 @@ test.describe('@staff:chat the Chat section', () => {
     await expect(sec(page).locator('[aria-controls="fm-chs"]')).toContainText('(1)');
     // the Members' page no longer has a Chat pill
     expect(await page.evaluate(`typeof _acChHtml`)).toBe('undefined');
-    expect(await page.locator('#tab-chat [style]').count()).toBe(0);
+    expect(await page.locator('#tab-chat [style]:not(.search-clear)').count()).toBe(0); // the search's clear button is shown and hidden through the CSSOM (_mountSearchClears), whenever the page's markup changes
   });
 
   test('Edit: in place, with the words the staffer saw; the message says it was edited and by whom; its earlier wordings open', async ({ page }) => {
@@ -695,12 +694,12 @@ test.describe('@staff:chat the Chat section', () => {
     expect(calls(log, 'staff_chat_set')[0]!.body).toEqual({ p_mid: 24, p_removed: false });
     await expect(msg(page, 24).getByRole('button', { name: 'Keep' })).toHaveCount(0);
     await expect(fpill(page, /^Reported/)).toHaveText('Reported (1)');
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="chat"] .tab-badge')).toHaveText('1');
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat (1)');
     await msg(page, 23).getByRole('button', { name: 'Put back' }).click();
     await expect.poll(() => calls(log, 'staff_chat_set').length).toBe(2);
     expect(calls(log, 'staff_chat_set')[1]!.body).toEqual({ p_mid: 23, p_removed: false });
     expect(await items(page, 23)).toContain('Delete'); // in its ⋯ now that it is back
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="chat"] .tab-badge')).toHaveCount(0);
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat');
     await pick(page, 22, 'Delete'); // no question: Put back undoes it
     await expect.poll(() => calls(log, 'staff_chat_set').length).toBe(3);
     expect(calls(log, 'staff_chat_set')[2]!.body).toEqual({ p_mid: 22, p_removed: true });
@@ -787,7 +786,7 @@ test.describe('@staff:chat the Chat section', () => {
     rt.broadcast('realtime:hub-chat', 'staff', {});
     await expect(msg(page, 21)).toContainText('Reports: 2');
     await expect(msg(page, 21).locator('#chs-ed')).toHaveValue('Editing here');
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="chat"] .tab-badge')).toHaveText('3');
+    await expect(page.locator('#ppl-desk-nav [data-ppl-desk="chat"]')).toHaveText('Chat (3)');
   });
 
   test('Earlier messages reads the page before the first one held; staff keep every message', async ({ page }) => {
