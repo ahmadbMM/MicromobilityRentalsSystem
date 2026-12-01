@@ -3269,7 +3269,9 @@ staff or admins only ... and i want all badges to be linked to their staff accou
 give"): these are the printed ID cards people wear. Word keys `ibg*`, functions `_ibg*`, table `id_badges`.
 - **The QR holds an address and nothing else**: `https://staff.micromobility.sa/?id=<code>` (`_ibgUrl`; 12 characters of
   `a-hjkmnp-z2-9`, random). No name, number or detail is in the code, so a card that is lost or photographed gives nothing.
-  The printed card may carry the name, the job title and the number (`badge_no`, shown as four digits).
+  The printed card carries the name and, on its rear side only, the number (`badge_no`, shown as four digits); no job title
+  (the user, 2026-12-01: "i want the number to be written for volunteers and to be from the rear side only, no job title in
+  the badge"). `id_badges.title` and `staff_id_badge_set`'s `p_title` stay in the database, unused by the page.
 - **One row a person, issued by the database.** `id_badges` holds a staff account (`user_id`) or a volunteer
   (`customer_id`, following `volunteers` with `on update cascade`, so a merge moves it), never both. Triggers
   `id_badge_staff_ai` (a new staff row, or a role change; not the old blood-donation `volunteer` role) and
@@ -3289,9 +3291,9 @@ give"): these are the printed ID cards people wear. Word keys `ibg*`, functions 
   hours, events, skills, T-shirt, days, nationality, blood type and the emergency contact, with Open account for an account
   that opens People. Each look is a line in the Action Log (`ibgLogScan`).
 - **Team > ID badges** (`/team/id-badges`, `S.teamView='idbadges'`, `SUB_PATHS.team`, `GS_SUBS.team`): search, Filters
-  (group, card state), the job title typed on the row, QR code (one `.svg`, black on white, no logo, 1024 px), All QR codes
-  (a stored `.zip` of every picture on the list plus `id-badges.csv`), Copy the list (number | name | job title | group |
-  link, one line a person: what the card's designer pastes), and under ⋯ Copy link, Replace card, Cancel / Restore card.
+  (group, card state), QR code (one `.svg`, black on white, no logo, 1024 px), All QR codes
+  (a stored `.zip` of every picture on the list plus `id-badges.csv`), Copy the list (number | name | group | link,
+  one line a person: what the card's designer pastes), and under ⋯ Copy link, Replace card, Cancel / Restore card.
   The Owner role reads the list and changes nothing.
 - **The part.** All of it is in the `team` part; `_ibgOpen` is one of its entries (`STAFF_PARTS.team`), so the core's
   scanner and `_ibgResume` reach it through the stand-in and a front desk account fetches the part at its first badge scan.

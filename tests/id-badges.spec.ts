@@ -2,7 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
 // ID badges (2026-12-01, migration 20261201150000): every staff account and active volunteer holds a card whose QR
-// is only <staff address>/?id=<code>. Team > ID badges lists them (the QR files, the job title, replace, cancel);
+// is only <staff address>/?id=<code>. Team > ID badges lists them (the QR files, replace, cancel; no job title:
+// the card carries none);
 // a scan in the desk's scanner, or the address opened by a phone's camera, shows the person to a staff account.
 
 const A = 'abcdefgh2345', V = 'mnpqrstuvwxy', NEW = 'zzzzyyyy2222';
@@ -42,7 +43,8 @@ test.describe('@staff:team ID badges', () => {
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText('0001');
     await expect(rows.nth(0)).toContainText('Sara Desk');
-    await expect(rows.nth(0).locator('.ibg-title')).toHaveValue('Operations lead');
+    await expect(rows.nth(0)).not.toContainText('Operations lead'); // the card carries no job title (the user, 2026-12-01)
+    await expect(rows.nth(0).locator('input')).toHaveCount(0);
     await expect(rows.nth(0)).toContainText('Scans: 2');
     await expect(rows.nth(1)).toContainText('Omar Helper');
     await expect(rows.nth(1).locator('.ibg-role')).toHaveText('Volunteer');
@@ -61,7 +63,7 @@ test.describe('@staff:team ID badges', () => {
     await expect(card(page).locator('#ibg-h')).toHaveText('Sara Desk');
     await expect(card(page).locator('.ibg-flag.is-on')).toContainText('Valid badge');
     await expect(card(page)).toContainText('Employee');
-    await expect(card(page)).toContainText('Operations lead');
+    await expect(card(page)).not.toContainText('Operations lead');
     await expect(card(page)).toContainText('No. 0001');
     await expect(card(page)).toContainText('sara@example.test');
     await expect(card(page)).toContainText('Part-timer');
@@ -122,14 +124,9 @@ test.describe('@staff:team ID badges', () => {
     await expect(card(page)).toHaveCount(0);
   });
 
-  test('the job title is saved, and Replace gives the card a new code', async ({ page }) => {
-    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_set': { code: V, title: 'Ride marshal', revoked_at: null }, 'rpc:staff_id_badge_replace': { code: NEW, badge_no: 1 } });
+  test('Replace gives the card a new code', async ({ page }) => {
+    await boot(page, '/team/id-badges', { 'rpc:staff_id_badge_replace': { code: NEW, badge_no: 1 } });
     const rows = page.locator('#tab-team .ibg-row');
-    const t2 = rows.nth(1).locator('.ibg-title');
-    await t2.fill('Ride marshal');
-    const [set] = await Promise.all([sent(page, 'staff_id_badge_set'), t2.blur()]);
-    expect(set.postDataJSON()).toEqual({ p_code: V, p_title: 'Ride marshal', p_revoked: false });
-
     await rows.nth(0).locator('.rq-more').click();
     await page.getByRole('menuitem', { name: 'Replace card' }).click();
     await expect(page.locator('#confirm-modal .confirm-box')).toContainText('stops working now');
@@ -161,8 +158,8 @@ test.describe('@staff:team ID badges', () => {
     await page.locator('#ibg-list').click();
     const txt = await page.evaluate('window.__copied') as string;
     expect(txt.split('\n')).toEqual([
-      `0001 | Sara Desk | Operations lead | Employee | ${link(A)}`,
-      `0002 | Omar Helper | Volunteer | Volunteer | ${link(V)}`,
+      `0001 | Sara Desk | Employee | ${link(A)}`,
+      `0002 | Omar Helper | Volunteer | ${link(V)}`,
     ]);
   });
 
@@ -181,7 +178,6 @@ test.describe('@staff:team ID badges', () => {
     await boot(page, '/team/id-badges');
     const row = page.locator('#tab-team .ibg-row').nth(0);
     await expect(row).toContainText('Sara Desk');
-    await expect(row.locator('.ibg-title')).toHaveCount(0);
     await expect(row.locator('.rq-more')).toHaveCount(0);
     await expect(row.locator('.ibg-view')).toBeVisible();
   });
