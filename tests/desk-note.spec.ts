@@ -36,6 +36,8 @@ function calls(page: Page) {
   return seq;
 }
 const field = (page: Page) => page.locator('#reg-note');
+// The field is folded behind its own link until it is opened or holds a note (2026-11-30, item 4).
+const openNote = async (page: Page) => { const l = page.locator('#reg-note-open'); if (await l.count()) await l.click(); };
 const firstId = (c: { body: Record<string, unknown> }) => (c.body.p_entries as Record<string, unknown>[])[0].id;
 
 test.describe('@customer:reserve note for the desk', () => {
@@ -43,6 +45,10 @@ test.describe('@customer:reserve note for the desk', () => {
     await rider(page, { 'rpc:booking_note_set': { ok: true, note: 'First time on a bike' } });
     const seq = calls(page);
     await page.evaluate(at(D1, 3));
+    await expect(field(page)).toHaveCount(0); // folded: its link only
+    await expect(page.locator('#reg-note-open')).toHaveAttribute('aria-expanded', 'false');
+    await openNote(page);
+    await expect(field(page)).toBeFocused();
     await expect(page.getByLabel('Note for the desk')).toBeVisible();
     await expect(field(page)).toHaveAttribute('maxlength', '200');
     await expect(field(page)).not.toHaveAttribute('placeholder', /./);
@@ -69,6 +75,7 @@ test.describe('@customer:reserve note for the desk', () => {
     await rider(page);
     const seq = calls(page);
     await page.evaluate(at(D1, 3));
+    await openNote(page);
     await field(page).fill('x'.repeat(250));
     await expect.poll(async () => (await field(page).inputValue()).length).toBe(200);
     expect(await page.evaluate('S.regNote.length')).toBe(200);
@@ -96,6 +103,7 @@ test.describe('@customer:reserve note for the desk', () => {
     await rider(page, { 'rpc:booking_note_set': { ok: false, error: 'none' } });
     const seq = calls(page);
     await page.evaluate(at(D1, 3));
+    await openNote(page);
     await field(page).fill('First time on a bike');
     await page.evaluate('submitReg()');
     const dlg = page.locator('#confirm-modal .confirm-box');
@@ -133,16 +141,19 @@ test.describe('@customer:reserve note for the desk', () => {
   test('a note one account typed never reaches the next on a shared phone, nor a new start', async ({ page }) => {
     await rider(page);
     await page.evaluate(at(D1, 3));
+    await openNote(page);
     await field(page).fill('My son is nervous, asthma');
     // signed out without booking; another rider signs in on the same phone
     await page.evaluate('doLogout(true)');
     await page.evaluate(`_signinApply({id:'c2',name:'Other Rider',email:'other@example.com',phone:'0500000002',session_token:'tok-c2',height:170,type_preference:'Road',nationality:'SA',birth_date:'1990-01-01'})`);
     await page.evaluate(at(D1, 3));
+    await openNote(page);
     await expect(field(page)).toHaveValue('');
     // another account signing in on the tab, with no sign-out between
     await field(page).fill('Typed by the second rider');
     await page.evaluate(`_signinApply({id:'c3',name:'Third Rider',email:'third@example.com',phone:'0500000003',session_token:'tok-c3',height:170,type_preference:'Road',nationality:'SA',birth_date:'1990-01-01'})`);
     await page.evaluate(at(D1, 3));
+    await openNote(page);
     await expect(field(page)).toHaveValue('');
     // the same account starting another booking starts empty too
     await field(page).fill('For the first ride');
@@ -153,6 +164,7 @@ test.describe('@customer:reserve note for the desk', () => {
   test('Arabic', async ({ page }) => {
     await rider(page, {}, [], 'ar');
     await page.evaluate(at(D1, 3));
+    await openNote(page);
     await expect(page.getByLabel('ملاحظة لفريق الاستقبال')).toBeVisible();
   });
 });

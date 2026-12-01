@@ -98,9 +98,9 @@ test.describe('Blood Donation free ride code', () => {
   test("someone else's code is refused by the server's answer", async ({ page }) => {
     await boot(page, [], { 'rpc:promo_lookup': { ok: false, reason: 'not_yours' } });
     await step2(page, 1, ['Hybrid']);
-    await page.evaluate('S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10)
-    await page.locator('#reg-promo-step2').fill('BD-1A2B3C4D');
-    await page.locator('#reg-promo-btn-step2').click();
+    await page.evaluate('S.regStep=3;S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10), on the review step since 2026-11-30 (item 3)
+    await page.locator('#reg-promo-review').fill('BD-1A2B3C4D');
+    await page.locator('#reg-promo-btn-review').click();
     await expect.poll(() => page.evaluate('S._promoMsg')).toContain('another account');
     expect(await page.evaluate('S.promoApplied')).toBeNull();
   });
@@ -125,6 +125,7 @@ test.describe('@customer:reserve the volunteer free ride code', () => {
     await expect(box.locator('.fr-t')).toHaveText('You have a volunteer free ride');
     await box.locator('.fr-go').click();
     await expect.poll(() => page.evaluate('S.promoApplied&&S.promoApplied.one')).toBe(true);
+    await page.evaluate('S.regStep=3;renderRegister()'); // the code is said on the review alone (rider UI round 2026-11-30)
     await expect(page.locator('.cu-promo-disc .code-k-vl, .cu-promo-disc .code-ic').first()).toBeAttached();
     expect(await page.evaluate(`[_codeKindOf('VL-7F3A92C1'),_codeOne('vl-7f3a92c1'),_codeKindOf('BD-1A2B3C4D'),_frVl({entry_id:'q1',code:'BD-1A2B3C4D'})]`)).toEqual(['vl', true, 'bd', false]);
   });
@@ -137,9 +138,9 @@ test.describe('@customer:reserve the volunteer free ride code', () => {
     await expect(box.locator('.fr-t')).toHaveText('You have a volunteer free ride');
     await expect(box).toContainText('Carbon');
     await expect(box.locator('.fr-go')).toHaveCount(0);
-    await page.evaluate('S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10)
-    await page.locator('#reg-promo-step2').fill('VL-7F3A92C1');
-    await page.locator('#reg-promo-btn-step2').click();
+    await page.evaluate('S.regStep=3;S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10), on the review step since 2026-11-30 (item 3)
+    await page.locator('#reg-promo-review').fill('VL-7F3A92C1');
+    await page.locator('#reg-promo-btn-review').click();
     await expect.poll(() => page.evaluate('S._promoMsg')).toContain('Carbon');
     // the session rule is the blood codes' (_bldCodeSessOk): a JCC ride takes it, the Saturday ride does not
     expect(await page.evaluate(`[_bldOpenCodes().filter(y=>!y.ref&&_bldCodeSessOk(_sessDisp('s0'))).length,_bldOpenCodes().filter(y=>!y.ref&&_bldCodeSessOk(_sessDisp('s1'))).length]`)).toEqual([1, 0]);

@@ -3271,6 +3271,43 @@ customers and force them even add it in the sign up page and all forms currently
   area has a forced pop-up. NOT the Petromin form (the owner, 2026-10-07: "dont ask for a contact on petromin form").
   `tests/emergency-required.spec.ts`.
 
+## ID badges for the team and the volunteers (2026-12-01, migration 20261201150000)
+The user: "i am designing badges i want the rear side of it to include a qr code that shows all the info of the person to
+staff or admins only ... and i want all badges to be linked to their staff accounts". Not the riders' badges ("Badges staff
+give"): these are the printed ID cards people wear. Word keys `ibg*`, functions `_ibg*`, table `id_badges`.
+- **The QR holds an address and nothing else**: `https://staff.micromobility.sa/?id=<code>` (`_ibgUrl`; 12 characters of
+  `a-hjkmnp-z2-9`, random). No name, number or detail is in the code, so a card that is lost or photographed gives nothing.
+  The printed card carries the name and, on its rear side only, the number (`badge_no`, shown as four digits); no job title
+  (the user, 2026-12-01: "i want the number to be written for volunteers and to be from the rear side only, no job title in
+  the badge"). `id_badges.title` and `staff_id_badge_set`'s `p_title` stay in the database, unused by the page.
+- **One row a person, issued by the database.** `id_badges` holds a staff account (`user_id`) or a volunteer
+  (`customer_id`, following `volunteers` with `on update cascade`, so a merge moves it), never both. Triggers
+  `id_badge_staff_ai` (a new staff row, or a role change; not the old blood-donation `volunteer` role) and
+  `id_badge_vol_ai` (a volunteer who becomes `active`) insert it; the migration filled everyone in. RLS on, no policy,
+  no grant: only the four functions reach it.
+- **Who reads a card** is the database's rule, not the page's: `staff_id_badge_lookup(code)` answers any signed-in staff
+  account but the Door role, and raises `STAFF_ONLY` for anyone else (a rider, a portal volunteer, nobody signed in). It
+  counts the scan (`scans`, `last_scan_at`, `last_scan_by`). `valid` is false for a cancelled card, a disabled account, or
+  a volunteer who is not active or whose `expires_on` has passed. `staff_id_badge_list()` is the admins' and the Owner's;
+  `staff_id_badge_set(code, title, cancelled)` and `staff_id_badge_replace(code)` (same person and number, a NEW code: the
+  old QR opens nothing) are the admins'.
+- **Three ways in, one card** (`_ibgOpen` -> `_ibgCard`, in `#confirm-modal`): the desk's scanner (`_scanIdUrl` in
+  `_onScanPayload`, before the bike and ticket readers; refused while Scan several holds a list), a phone's camera opening
+  the address (`_readIdParam` at boot takes `?id=` off the address bar and parks it in `cq_pending_ibg`; `goStaff` runs
+  `_ibgResume` once a staff session stands, as `?bike=` does; a visitor who is not staff sees the sign-in and no card), and
+  View on the list. A staff card shows role, email, mobile, since, last sign-in and sections; a volunteer's shows contact,
+  hours, events, skills, T-shirt, days, nationality, blood type and the emergency contact, with Open account for an account
+  that opens People. Each look is a line in the Action Log (`ibgLogScan`).
+- **Team > ID badges** (`/team/id-badges`, `S.teamView='idbadges'`, `SUB_PATHS.team`, `GS_SUBS.team`): search, Filters
+  (group, card state), QR code (one `.svg`, black on white, no logo, 1024 px), All QR codes
+  (a stored `.zip` of every picture on the list plus `id-badges.csv`), Copy the list (number | name | group | link,
+  one line a person: what the card's designer pastes), and under ⋯ Copy link, Replace card, Cancel / Restore card.
+  The Owner role reads the list and changes nothing.
+- **The part.** All of it is in the `team` part; `_ibgOpen` is one of its entries (`STAFF_PARTS.team`), so the core's
+  scanner and `_ibgResume` reach it through the stand-in and a front desk account fetches the part at its first badge scan.
+  `staff_id_badge_list` and `staff_id_badge_lookup` are in `_READ_RPC` (a read-only account may call them).
+- Spec: `tests/id-badges.spec.ts`.
+
 ## Team > Invite writes Auth's tables itself (2026-10-09)
 - `staff_invite` (20261009162000) is a definer function that INSERTs straight into `auth.users`,
   `auth.identities` and `staff` (bcrypt via `crypt()`, email pre-confirmed, empty token strings) - the page
@@ -5609,3 +5646,48 @@ kept out of git): a rider who rated 6 or under rated low again 5 times in 18, ag
   the ride, when it was rated, each score (6 or under in red), the reason under it, older tags, the comment. Read-only.
 - **The Status filter** `lowrate` ("Low rating on the last ride", `lrTip`) lists them; offered on a circuit ride only.
 - Budgets staff 1326 -> 1328, core 368 -> 369 (`scripts/split-staff.mjs`). `tests/low-rating-last-ride.spec.ts`.
+||||||| parent of 390fccb2 (Rider UI round (the user, 2026-11-30: "do 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15"): ride rows say a shared collect time and price once above them and a circuit row's status sits on its time line; bike buttons the same height; the promo code on the review only; the desk note folded behind a link; the total inside the details card; ticket buttons as icon over a label on a phone; the Rides link off the top bar outside booking; Account rows say "Add" in amber; no count on Pick your event; the Community load-error card in the app's words; +966 phone format; iPhone and iPad text follows the phone's text size (capped); the sign-in page without its second logo; event cards one height (not beside the Blood Donation card). The unbuilt rider Light/Dark setting is dropped.)
+
+
+## Rider UI round (2026-11-30, no migration)
+
+The user asked for UI enhancements on the booking app, then said "do 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15". CSS is in one block
+at the end of styles.css ("Rider UI round of 2026-11-30"). The user also dropped the rider dark look from the 19 Nov round for
+good: never port its branch (5cb3d6c6, `cq_rider_theme`). The rider pages stay `color-scheme: only light`.
+- **1 Ride rows.** `_rowMeta(s)` is the meta line (collect time, from-price, sunrise). When every row in the list is a plain
+  one (no full, not-open-yet, Defe, KAUST, yoga, paint or farm card) and all of them say the same thing, `_metaOnce` says it
+  once above the rows (`.sess-meta-once`) and the rows drop it. A plain row with an "i" is `.sess-wrap-ie`: the "i" sits at
+  the end of the row's second line, under the tick, and that line is drawn even when it holds nothing else.
+  A circuit row's status (Waitlist, N left, held, refused: `_st`) sits on its time line, so a full row is no taller
+  than its neighbours. A community row keeps it on its short meta line, because its Gathering/Start time is long.
+- **2 Bike types.** `.tp-price` is a block under the name in `#tab-register .type-grid`, so every button is the same height.
+- **3 Promo code** is on the review only (`_promoBoxHtml('review',…)`). The riders step lost its `step2` box. Specs open it with
+  `S.regStep=3;S._promoOpen=true`. `setBikeType` repaints `#reg-promo-disc-review`.
+- **4 Review.** `_dntRvHtml` is a "+ Note for the desk" link (`#reg-note-open`, `_dntOpenBox`, `S._dntOpen`, reset with
+  `_promoOpen`) until opened or holding a note. `detailsCard(tail)` takes the total: `#reg-sum` is now `.cu-rv-sum` at the
+  foot of the booking card, not a card of its own (wallet slot and race note go with it). The waiver tick is on the first
+  screen at 390x844.
+- **5** Both review Change links are `--fs-15`; `.cu-rv-k`/`.cu-rv-sec` are `--fs-12` (they were 10px, and the riders'
+  Change inherited it).
+- **6** At 520px and below, a ticket's calendar / directions / live buttons put the icon above a one-line label.
+- **7 Account rows.** A row that lacks something shows `accAddShort` ("Add") in amber. The full "Add …" is the value's
+  `title` and its `.sr-only` text. Specs read `[aria-hidden="true"]` and `.sr-only`.
+  Delete's amber "Requested" is not an Add: it passes `full:1` and keeps its words.
+- **8** "Pick your event" has no count (`.lec-n` is gone from the markup).
+- **9** On a phone, the top bar's ticket (`.chrome-rides`) is hidden while the tab bar shows. It stays on the booking steps.
+- **10** The Community tab's load failure says `mbErr` (what failed) in `.hub-load-err`, with a gap under the title
+  (member-hub.js).
+- **11** Phone numbers are written `+966 57 954 3997` (no brackets) on the footer and the Account support row.
+- **12 Phone text size.** The rider tokens `--fs-12…--fs-34` are `calc(N * var(--fs-u))`. `--fs-u` is 1px everywhere,
+  except on an iPhone or iPad (`html.ios-dt`, set by the head script next to `lite`). There the rider root takes
+  `font:-apple-system-body` (Dynamic Type, 17px by default) and `--fs-u` is `clamp(1px, 1rem/17, 1.35px)`: never below the
+  design's size (macOS WebKit gives 13px), at most 135%. Raw px sizes (inputs at 16px, display numbers, SVG text) stay
+  fixed. Staff pages are unaffected. Android Chrome scales text itself, so no `text-scale` meta was added: with it, the raw
+  px text would stop scaling.
+- **13** Staff Access was already off the live customer address (`no-staff-entry`, `_isLiveCustomerHost`); it still shows on
+  previews and local runs, where specs use it.
+- **14** The sign-in page (`#auth-modal.as-page`) hides `.auth-logo`: the top bar's mark is the page's one logo.
+- **15** `.landing-events-grid` rows are `1fr`: every event card is the tallest card's height. Experiences' marks sit at
+  its foot.
+  Not when the Blood Donation card is on the page (`:not(:has(>.bld-wrap))`): it keeps its own height and leaves its
+  neighbours alone.

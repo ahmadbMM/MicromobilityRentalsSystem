@@ -159,8 +159,8 @@ test.describe('promo codes', () => {
   test('a code typed with Arabic-Indic digits is the same code', async ({ page }) => {
     await boot(page, { promo_codes: [{ id: 'p1', code: 'RIDE20', kind: 'pct', value: 20, active: true }] });
     await page.evaluate(`S.selEvent='jcc';goCustomer('register');S.selSession='${S1}';S.regQty=1;S.regBikeHeights=['175'];S.regBikeTypes=['Road'];S.regStep=2;renderRegister()`);
-    await page.evaluate('S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10)
-    await page.locator('#reg-promo-step2').fill('RIDE٢٠');
+    await page.evaluate('S.regStep=3;S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10), on the review step since 2026-11-30 (item 3)
+    await page.locator('#reg-promo-review').fill('RIDE٢٠');
     await page.evaluate(`applyPromoCode()`);
     expect(await page.evaluate('S.promoApplied&&S.promoApplied.code')).toBe('RIDE20');
   });
@@ -168,10 +168,10 @@ test.describe('promo codes', () => {
   test('switching the bike type updates the discount line under the code', async ({ page }) => {
     await boot(page);
     await page.evaluate(`S.selEvent='jcc';goCustomer('register');S.selSession='${S1}';S.regQty=1;S.regBikeHeights=['175'];S.regBikeTypes=['Road Carbon'];
-      S.promoApplied={code:'CARB',kind:'flat',value:50,applies_to:'Road Carbon'};S.regStep=2;renderRegister()`);
-    await expect(page.locator('#reg-promo-disc-step2')).toContainText('50');
+      S.promoApplied={code:'CARB',kind:'flat',value:50,applies_to:'Road Carbon'};S.regStep=3;renderRegister()`);
+    await expect(page.locator('#reg-promo-disc-review')).toContainText('50');
     await page.evaluate(`setBikeType(0,'Hybrid')`);
-    await expect(page.locator('#reg-promo-disc-step2')).toBeEmpty();
+    await expect(page.locator('#reg-promo-disc-review')).toBeEmpty();
   });
 });
 

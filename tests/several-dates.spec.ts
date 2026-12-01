@@ -135,7 +135,7 @@ test.describe('@customer:reserve several dates at once', () => {
     await expect(list.first()).toContainText(await page.evaluate(`shortDate('${day(1)}')`) as string); // in date order
     for (let i = 0; i < 3; i++) await expect(list.nth(i)).toContainText('150');
     await expect(page.locator('#tab-register .cu-sum-total')).toContainText('450');
-    await expect(page.locator('#tab-register .cu-promo-link')).toHaveCount(0); // no code in this mode
+    await expect(page.locator('#tab-register .cu-promo-link:not(#reg-note-open)')).toHaveCount(0); // no code in this mode
     await expect(page.locator('#reg-waiver-cb')).toHaveCount(1);
     await expect(confirmBtn(page)).toBeDisabled();
     await page.locator('#reg-waiver-cb').check();

@@ -213,7 +213,7 @@ test.describe('@customer:members the Community page', () => {
   test('a failed read offers to try again, and the retry opens the page', async ({ page }) => {
     await rider(page, { 'rpc:hub_feed': { __rpcError: { status: 500, code: 'XX000', message: 'boom' } } });
     await page.evaluate(`setCustTab('members')`);
-    await expect(page.locator('#tab-members')).toContainText('We could not do that');
+    await expect(page.locator('#tab-members')).toContainText('We could not load this page'); // the app's own words since the rider UI round (2026-11-30)
     await stubSupabase(page, { sessions: [], customers, queue_entries: [], bikes: [], 'rpc:community_member': true, 'rpc:hub_feed': feed });
     await page.locator('#tab-members button', { hasText: 'Try again' }).click();
     await expect(page.locator('#hub-body .hub-hero')).toBeVisible();

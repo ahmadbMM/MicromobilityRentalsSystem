@@ -51,7 +51,10 @@ test.describe('@customer:account the account menu and its pages', () => {
     await expect(page.locator('#acc-v-emergency')).toHaveText('Ali Saleh');
     await expect(page.locator('#acc-v-about')).toHaveText('Architect');
     // the photo is the one thing missing: said on its row, in amber, not in a sentence
-    await expect(page.locator('#acc-v-personal')).toHaveText('Add profile photo');
+    // a plain "Add" on screen; the full words are its title and its screen-reader text (2026-11-30, item 7)
+    await expect(page.locator('#acc-v-personal [aria-hidden="true"]')).toHaveText('Add');
+    await expect(page.locator('#acc-v-personal .sr-only')).toHaveText('Add profile photo');
+    await expect(page.locator('#acc-v-personal')).toHaveAttribute('title', 'Add profile photo');
     await expect(page.locator('#acc-v-personal')).toHaveClass(/acc-add/);
     const last = page.locator('#tab-account .acc-menu .acc-row:visible').last();
     await expect(last).toHaveId('acc-r-delete');
@@ -194,6 +197,7 @@ test.describe('@customer:account the account menu and its pages', () => {
   test('Arabic: the rows mirror and say their values in Arabic', async ({ page }) => {
     await open(page, {}, '/account?lang=ar');
     await expect(page.locator('#acc-r-personal .acc-row-t')).toHaveText('البيانات الشخصية');
-    await expect(page.locator('#acc-v-personal')).toHaveText('أضف صورة الملف');
+    await expect(page.locator('#acc-v-personal .sr-only')).toHaveText('أضف صورة الملف');
+    await expect(page.locator('#acc-v-personal [aria-hidden="true"]')).toHaveText('أضف');
   });
 });

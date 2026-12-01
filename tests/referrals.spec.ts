@@ -419,7 +419,8 @@ test.describe('@customer:reserve the friend\'s referral discount', () => {
     await step2(page, 's0', ['Hybrid', 'Hybrid']);
     expect(await page.evaluate('S.promoApplied&&[S.promoApplied.code,S.promoApplied.one,S.promoApplied.auto,S.promoApplied.value]')).toEqual(['RW-K7MQ2X-4FZ', true, true, 50]);
     const fare = await page.evaluate(`priceForType('Hybrid')`) as number;
-    await expect(page.locator('#reg-promo-disc-step2')).toContainText(String(fare / 2));
+    await page.evaluate('S.regStep=3;renderRegister()'); // the code is said on the review alone (rider UI round 2026-11-30)
+    await expect(page.locator('#reg-promo-disc-review')).toContainText(String(fare / 2));
     // what is booked: rider 1 at half, carrying the code; rider 2 at the full fare, without it (one use, one bike)
     const rows = await page.evaluate(`(()=>{const es=[{price:${fare},typePreference:'Hybrid'},{price:${fare},typePreference:'Hybrid'}];_applyPromoToEntries(es);return es.map(e=>[e.price,e.promoCode||null]);})()`);
     expect(rows).toEqual([[fare / 2, 'RW-K7MQ2X-4FZ'], [fare, null]]);
@@ -476,9 +477,9 @@ test.describe('@customer:reserve the friend\'s referral discount', () => {
     const calls = rpcs(page);
     await rider(page, { sessions: [jcc, sat, pm], 'rpc:customer_referral': card({ can_enter: true, joined: 0, rode: 0, earned: 0 }), 'rpc:customer_blood_rewards': [], 'rpc:promo_lookup': { ok: false, reason: 'invalid' } }, '/', false);
     await step2(page, 's0', ['Hybrid']);
-    await page.evaluate('S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10)
-    await page.locator('#reg-promo-step2').fill('k7mq2x');
-    await page.locator('#reg-promo-btn-step2').click();
+    await page.evaluate('S.regStep=3;S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10), on the review step since 2026-11-30 (item 3)
+    await page.locator('#reg-promo-review').fill('k7mq2x');
+    await page.locator('#reg-promo-btn-review').click();
     await expect(page.locator('.cu-promo-err')).toContainText('Invalid or inactive code');
     expect(await page.evaluate('S.promoApplied')).toBeNull();
     expect(calls.filter((c) => c.name === 'customer_set_referrer')).toHaveLength(0);
@@ -489,25 +490,25 @@ test.describe('@customer:reserve the friend\'s referral discount', () => {
     const paidSat = { ...sat, id: 's3', session_date: '2099-02-14', paid_ride: true };
     await friend(page, { sessions: [jcc, sat, pm, paidSat], 'rpc:promo_lookup': { ok: false, reason: 'invalid' } });
     await step2(page, 's0', ['Road Carbon']);
-    await page.evaluate('S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10)
-    await page.locator('#reg-promo-step2').fill('k7mq2x');
-    await page.locator('#reg-promo-btn-step2').click();
+    await page.evaluate('S.regStep=3;S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10), on the review step since 2026-11-30 (item 3)
+    await page.locator('#reg-promo-review').fill('k7mq2x');
+    await page.locator('#reg-promo-btn-review').click();
     await expect(page.locator('.cu-promo-err')).toContainText(await page.evaluate(`t('errRefCodeCarbon')`) as string);
     expect(await page.evaluate('S.promoApplied')).toBeNull();
     await step2(page, 's3', ['Hybrid']);
     expect(await page.evaluate('S.promoApplied')).toBeNull();
-    await page.evaluate('S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10)
-    await page.locator('#reg-promo-step2').fill('SUMMER');
-    await page.locator('#reg-promo-btn-step2').click();
+    await page.evaluate('S.regStep=3;S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10), on the review step since 2026-11-30 (item 3)
+    await page.locator('#reg-promo-review').fill('SUMMER');
+    await page.locator('#reg-promo-btn-review').click();
     await expect(page.locator('.cu-promo-err')).toContainText(await page.evaluate(`t('errRefCodeSession')`) as string);
     expect(await page.evaluate('S.promoApplied')).toBeNull();
     // taken off on a JCC ride, typed back in
     await page.evaluate(`S._rwOff='s0'`);
     await step2(page, 's0', ['Hybrid']);
     expect(await page.evaluate('S.promoApplied')).toBeNull();
-    await page.evaluate('S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10)
-    await page.locator('#reg-promo-step2').fill('k7mq2x');
-    await page.locator('#reg-promo-btn-step2').click();
+    await page.evaluate('S.regStep=3;S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10), on the review step since 2026-11-30 (item 3)
+    await page.locator('#reg-promo-review').fill('k7mq2x');
+    await page.locator('#reg-promo-btn-review').click();
     await expect.poll(() => page.evaluate('S.promoApplied&&[S.promoApplied.code,S.promoApplied.one]')).toEqual(['RW-K7MQ2X-4FZ', true]);
     expect(calls.filter((c) => c.name === 'customer_set_referrer')).toHaveLength(0);
   });
