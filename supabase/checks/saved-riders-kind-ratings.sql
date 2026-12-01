@@ -73,6 +73,11 @@ with f(sig, client) as (values
   select 'a wrong sign-in is refused (NOT_AUTHORIZED) and reads nothing',
          (select public._cust_token_ok('no-such-account', 'no-such-token') is not true)
   union all
+  -- read through query_to_xml so the check also runs where pg_cron is not installed (nothing is written)
+  select 'the daily job mm-riders-purge is scheduled once (true where pg_cron is not installed)',
+         case when to_regclass('cron.job') is null then true
+              else (xpath('/row/n/text()', query_to_xml('select count(*) as n from cron.job where jobname = ''mm-riders-purge''', false, true, '')))[1]::text::int = 1 end
+  union all
   select 'the ledger holds 20261201210000',
          exists (select 1 from supabase_migrations.schema_migrations where version = '20261201210000')
 )

@@ -18,8 +18,9 @@
 --       100 to 250, the booking steps' own range. The bike: empty, or one a rider may pick (Road, Hybrid, Mountain,
 --       Kids, Road Carbon, Own; never Any, which is staff's). 12 riders an account at most.
 --     customer_rider_remove(p_id, p_token, p_rider_id) -> true when a rider of the account was removed, false when the
---       account holds no such rider. A removed rider is only marked (removed_at) and is deleted for good 30 days later,
---       the next time the account saves or removes a rider.
+--       account holds no such rider. A removed rider is only marked (removed_at) and is deleted for good 30 days later:
+--       by the daily job mm-riders-purge (pg_cron, 00:45 UTC, a plain delete as mm-safety-feedback-purge is), and at
+--       once the next time that account saves or removes a rider.
 --     A wrong or ended sign-in gets NOT_AUTHORIZED (42501), as customer_wallet and the other customer functions that
 --     answer with rows do. Bad input gets BAD_INPUT (22023) with the field in the detail (name, name_chars, height,
 --     bike_type, id), a rider that is not the account's NOT_FOUND (P0002), a thirteenth rider RIDERS_FULL (P0001),
@@ -41,6 +42,7 @@
 --     arguments, same jsonb answer, so no drop is needed; the count is gone and every kind has a row.
 --
 -- Rollback:
+--   select cron.unschedule('mm-riders-purge');
 --   drop trigger if exists customer_riders_anon on public.customers;
 --   drop function if exists public.customer_riders_list(text, text), public.customer_rider_save(text, text, jsonb),
 --     public.customer_rider_remove(text, text, uuid), public._customer_riders_anon();
@@ -218,6 +220,16 @@ drop trigger if exists customer_riders_anon on public.customers;
 create trigger customer_riders_anon after update of name on public.customers
   for each row when (new.name = 'Former Rider' and new.email is null and new.phone is null and old.name is distinct from new.name)
   execute function public._customer_riders_anon();
+
+-- A rider removed 30 days ago goes for good, whether or not the account ever comes back (the job's shape is
+-- 20261127180000's and 20261121400000's; skipped where pg_cron is not installed).
+do $cron$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.unschedule(jobid) from cron.job where jobname = 'mm-riders-purge';
+    perform cron.schedule('mm-riders-purge', '45 0 * * *', $j$delete from public.customer_riders where removed_at < now() - interval '30 days'$j$);
+  end if;
+end $cron$;
 
 
 /* -- 3. the rating average per kind -------------------------------------------------------------------------- */
