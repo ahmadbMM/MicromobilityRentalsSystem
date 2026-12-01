@@ -3342,6 +3342,15 @@ IndexedDB opener, and a second declaration of a name wins silently), tables `id_
   card (`staff_id_badge_delete`) takes a card and its holds away for good. A volunteer card takes its colour only.
   Copy the list is now group | name, or `No. 0001` | Arabic name | colour | link, a dash for a detail not filled in.
   `staff_id_badge_person` and the inline job title box are no longer called by the page.
+- **A card with no login is linked to a staff account later, and unlinked** (the user, 2026-12-01: "add a way to link an
+  unlinked id badge to a staff or partimer account"; migration 20261201234000). A part-timer is a staff account
+  (`part_timers.user_id`), so one picker serves both: `_ibgLink` (the row menu and the Edit dialog of a no-login card)
+  reads `staff_id_badge_accounts()` and calls `staff_id_badge_link(code, user, keep)`. The card keeps its code, so a
+  printed card goes on working. An account gets a card by itself when it is made, so the one picked may already hold
+  one: the function deletes that other card, and the dialog says so first. `keep = 'card'` (the default) makes the
+  card's typed name the account's name everywhere; `keep = 'account'` keeps the account's and stamps `reprint_at` when
+  they differ; the choice shows only when the account has a different name of its own. Unlink
+  (`staff_id_badge_link(code, null, null)`) leaves the card with the name it showed, typed, and the account with none.
 - Spec: `tests/id-badges.spec.ts`.
 
 ## Team > Invite writes Auth's tables itself (2026-10-09)
