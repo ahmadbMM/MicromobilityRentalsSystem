@@ -21,7 +21,7 @@
 --       account holds no such rider. A removed rider is only marked (removed_at) and is deleted for good 30 days later:
 --       by the daily job mm-riders-purge (pg_cron, 00:45 UTC, a plain delete as mm-safety-feedback-purge is), and at
 --       once the next time that account saves or removes a rider.
---     A wrong or ended sign-in gets NOT_AUTHORIZED (42501), as customer_wallet and the other customer functions that
+--     A wrong or ended sign-in gets NOT_AUTHORIZED (42501), as customer_lockers and the other customer functions that
 --     answer with rows do. Bad input gets BAD_INPUT (22023) with the field in the detail (name, name_chars, height,
 --     bike_type, id), a rider that is not the account's NOT_FOUND (P0002), a thirteenth rider RIDERS_FULL (P0001),
 --     a name another of the account's riders holds BAD_INPUT with the detail duplicate.
