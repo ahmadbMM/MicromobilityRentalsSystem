@@ -3297,7 +3297,7 @@ IndexedDB opener, and a second declaration of a name wins silently), tables `id_
 - **Team > ID badges** (`/team/id-badges`, `S.teamView='idbadges'`, `SUB_PATHS.team`, `GS_SUBS.team`): the team first,
   then the volunteer cards by number. Search, Filters (group, card state), the job title on a team row, Assign / Return /
   Change on a volunteer row, QR code (one `.svg`, black on white, no logo, 1024 px), All QR codes (a stored `.zip` plus
-  `id-badges.csv`), Copy the list (group | name, or `No. 0001` for a volunteer card | link: what the card's designer
+  `id-badges.csv`), Copy the list (group, `Staff` or `Volunteer` (the user: "on staff cards mention staff not employee") | name, or `No. 0001` for a volunteer card | link: what the card's designer
   pastes), Add a person, Add volunteer badges, and under the row menu Copy link, Edit person, Replace card, Cancel /
   Restore card. The Owner role reads the list and changes nothing. A success toast is spoken, not drawn (`.toast.quiet`).
 - **The part.** All of it is in the `team` part; `_ibgOpen` is one of its entries (`STAFF_PARTS.team`), so the core's

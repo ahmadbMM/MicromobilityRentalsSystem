@@ -11501,7 +11501,7 @@
   "ibgSub": "Cada membro da equipe tem um cartão com um código QR, e os cartões de voluntários são numerados e atribuídos a cada evento. Uma conta da equipe conectada que escaneia um deles vê a pessoa. Qualquer outra pessoa vê a página de login.",
   "ibgFind": "Buscar nome, e-mail ou número",
   "ibgGroup": "Grupo",
-  "ibgEmp": "Funcionário",
+  "ibgEmp": "Equipe",
   "ibgVol": "Voluntário",
   "ibgCard": "Cartão",
   "ibgOn": "Ativo",

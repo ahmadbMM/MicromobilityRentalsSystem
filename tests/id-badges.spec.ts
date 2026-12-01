@@ -81,7 +81,7 @@ test.describe('@staff:team ID badges', () => {
     await expect(card(page)).toBeVisible();
     await expect(card(page).locator('#ibg-h')).toHaveText('Sara Desk');
     await expect(card(page).locator('.ibg-flag.is-on')).toContainText('Valid badge');
-    await expect(card(page).locator('.ibg-chips')).toContainText('Employee');
+    await expect(card(page).locator('.ibg-chips')).toContainText('Staff');
     await expect(card(page).locator('.ibg-chips')).toContainText('Operations');
     await expect(card(page).locator('.ibg-chips')).not.toContainText('No.'); // the number is the volunteer cards'
     await expect(card(page)).toContainText('sara@example.test');
@@ -255,8 +255,8 @@ test.describe('@staff:team ID badges', () => {
     const txt = await page.evaluate('window.__copied') as string;
     // a team card by its name, a volunteer card by its number: it carries no name and no job title
     expect(txt.split('\n')).toEqual([
-      `Employee | Sara Desk | ${link(A)}`,
-      `Employee | Rex Fontelera | ${link(P)}`,
+      `Staff | Sara Desk | ${link(A)}`,
+      `Staff | Rex Fontelera | ${link(P)}`,
       `Volunteer | No. 0001 | ${link(V1)}`,
       `Volunteer | No. 0002 | ${link(V2)}`,
     ]);
