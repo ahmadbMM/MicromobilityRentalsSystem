@@ -145,7 +145,7 @@ async function frame(page: Page) {
     if(!p){p=document.createElement('div');p.id='tab-market';p.className='tab-panel';document.getElementById('tab-testimonials').after(p);}
     const V={shops:[_mkShopsHtml,_mkShopsLoad],ours:[_mkOursHtml,_mkOursLoad],commission:[_mkComHtml,_mkComLoad],settings:[_mkSetHtml,_mkSetLoad],cats:[_mkCatsHtml,_mkCatsLoad]};
     window.__mkV='shops';window.__mkCounts=0;
-    window._mkPaint=function(){p.innerHTML='<h1 class="page-title">Marketplace</h1><div class="form-section ws-mt0">'+V[window.__mkV][0]()+'</div>';};
+    window._mkPaint=function(){p.innerHTML='<h1 class="page-title">Marketplace</h1><div class="mk-head-acts">'+(typeof MK_HEAD!=='undefined'&&MK_HEAD[window.__mkV]?MK_HEAD[window.__mkV]():'')+'</div><div class="form-section ws-mt0">'+V[window.__mkV][0]()+'</div>';}; // ui30: a view's head buttons (New listing, Add a sport)
     window._mkCount=function(){window.__mkCounts++;};
     window.__mkOpen=function(k,force){window.__mkV=k;window._mkPaint();return Promise.resolve(V[k][1](!!force)).then(()=>{window._mkPaint();});};
   })()`);
@@ -166,6 +166,11 @@ async function staff(page: Page, fx: Fixtures = {}, role = 'admin') {
 const panel = (page: Page) => page.locator('#tab-market');
 const pop = (page: Page) => page.locator('#mks-pop [role="dialog"]');
 const rowOf = (page: Page, id: string | number) => page.locator(`#tab-market .mks-row[data-mks="${id}"]`);
+// ui30, item 14: a row's one button, the rest in its ⋯ menu
+async function pick(page: Page, row: ReturnType<Page['locator']>, label: string) {
+  await row.locator('.rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: label }).click();
+}
 const confirmBox = (page: Page) => page.locator('#confirm-modal .confirm-box');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
@@ -316,8 +321,10 @@ test.describe('@staff:market Our listings', () => {
     const calls = rpcCalls(page);
     await open(page, 'ours');
     expect(of(calls, 'staff_market_listings')[0].body).toEqual({ p: { kind: 'company', status: 'all', limit: 200, offset: 0 } });
-    const acts = (id: number) => rowOf(page, id).locator('.mks-acts button').allTextContents();
-    expect(await acts(11)).toEqual(['Edit', 'Publish', 'Remove']);
+    // the next step as the row's button, the others in its menu
+    const acts = async (id: number) => [(await rowOf(page, id).locator('.mks-acts button:not(.rq-more)').allTextContents()).join(),
+      ...(await page.evaluate(`((S._rowMenus||{})['mksou:${id}']||[]).map(i=>i.label)`) as string[])];
+    expect(await acts(11)).toEqual(['Publish', 'Edit', 'Remove']);
     expect(await acts(12)).toEqual(['Edit', 'Mark reserved', 'Mark sold', 'Renew', 'Remove']); // three days left: Renew
     expect(await acts(13)).toEqual(['Edit', 'Back to live', 'Mark sold', 'Remove']);
     expect(await acts(14)).toEqual(['Back to live', 'Remove']);
@@ -458,26 +465,26 @@ test.describe('@staff:market Our listings', () => {
     await answer(page, 'staff_market_company_state', (b) => ({ listing: full(Number(b.p_listing), 'live') }));
     await open(page, 'ours');
     const st = () => of(calls, 'staff_market_company_state').map((c) => c.body);
-    await rowOf(page, 12).getByRole('button', { name: 'Mark sold' }).click();
+    await pick(page, rowOf(page, 12), 'Mark sold');
     const price = page.locator('#prompt-input');
     await expect(price).toHaveValue('2012');
     await price.fill('0');
     await page.locator('#confirm-modal').getByRole('button', { name: 'Mark sold' }).click();
     await expect(page.locator('.toast', { hasText: 'Check this field: Price (SAR)' })).toHaveCount(1);
     expect(st()).toHaveLength(0);
-    await rowOf(page, 12).getByRole('button', { name: 'Mark sold' }).click();
+    await pick(page, rowOf(page, 12), 'Mark sold');
     await price.fill('1800');
     await page.locator('#confirm-modal').getByRole('button', { name: 'Mark sold' }).click();
     await expect.poll(() => st().length).toBe(1);
     expect(st()[0]).toEqual({ p_listing: 12, p_action: 'sold', p_price: 1800 });
-    await rowOf(page, 12).getByRole('button', { name: 'Mark reserved' }).click();
+    await pick(page, rowOf(page, 12), 'Mark reserved');
     await expect.poll(() => st().length).toBe(2);
-    await rowOf(page, 13).getByRole('button', { name: 'Back to live' }).click();
+    await pick(page, rowOf(page, 13), 'Back to live');
     await expect.poll(() => st().length).toBe(3);
-    await rowOf(page, 15).getByRole('button', { name: 'Renew' }).click();
+    await pick(page, rowOf(page, 15), 'Renew');
     await expect.poll(() => st().length).toBe(4);
     expect(st().slice(1)).toEqual([{ p_listing: 12, p_action: 'reserved', p_price: null }, { p_listing: 13, p_action: 'live', p_price: null }, { p_listing: 15, p_action: 'renew', p_price: null }]);
-    await rowOf(page, 14).getByRole('button', { name: 'Remove' }).click();
+    await pick(page, rowOf(page, 14), 'Remove');
     await expect(confirmBox(page)).toContainText('Remove Road bike 14?');
     expect(st()).toHaveLength(4);
     await confirmBox(page).getByRole('button', { name: 'Remove' }).click();
@@ -490,7 +497,7 @@ test.describe('@staff:market Our listings', () => {
     const calls = rpcCalls(page);
     await answer(page, 'staff_market_company_state', () => refuse('MKT_STATE'));
     await open(page, 'ours');
-    await rowOf(page, 13).getByRole('button', { name: 'Back to live' }).click();
+    await pick(page, rowOf(page, 13), 'Back to live');
     await expect(page.locator('.toast', { hasText: 'That step is no longer possible from its current status.' })).toHaveCount(1);
     await expect.poll(() => of(calls, 'staff_market_listings').length).toBe(2);
   });
@@ -678,7 +685,7 @@ test.describe('@staff:market Categories', () => {
     await expect(rowOf(page, 'cycling-helmets').locator('.mks-meta')).toContainText('New items only');
     await p.getByRole('button', { name: 'Product types: Running' }).click();
     await expect(rowOf(page, 'running-old').locator('.mks-pill')).toHaveText('Hidden');
-    await expect(rowOf(page, 'running-old').getByRole('button', { name: 'Show' })).toBeVisible();
+    expect(await page.evaluate(`((S._rowMenus||{})['mksca:running-old']||[]).map(i=>i.label)`)).toEqual(['Show']);
   });
 
   test('a product type edited, a sport and a product type added, one hidden: each through staff_market_category_save', async ({ page }) => {
@@ -706,7 +713,7 @@ test.describe('@staff:market Categories', () => {
     await expect(rowOf(page, 'cycling-helmets').locator('.mks-meta')).toContainText('Order: 35');
     await expect(rowOf(page, 'cycling-helmets').locator('.mks-meta')).not.toContainText('New items only');
     // a new product type: its key follows the sport and the English name
-    await rowOf(page, 'cycling').getByRole('button', { name: 'Add a product type' }).click();
+    await pick(page, rowOf(page, 'cycling'), 'Add a product type');
     await expect(d.locator('#mks-pop-t')).toHaveText('New product type in Cycling');
     await d.getByLabel('Name (English)').fill('Indoor trainers');
     await expect(d.getByLabel('Key (lower-case letters, digits and dashes)')).toHaveValue('cycling-indoor-trainers');
@@ -726,7 +733,7 @@ test.describe('@staff:market Categories', () => {
     await expect(pop(page)).toHaveCount(0);
     expect(saved()[2]).toEqual({ slug: 'padel', name_en: 'Padel', name_ar: 'البادل', sort: 30, visible: true, parent: null });
     // hidden at once; nothing is ever deleted
-    await rowOf(page, 'running').getByRole('button', { name: 'Hide' }).click();
+    await pick(page, rowOf(page, 'running'), 'Hide');
     await expect.poll(() => saved().length).toBe(4);
     expect(saved()[3]).toEqual({ slug: 'running', visible: false });
     await expect(rowOf(page, 'running').locator('.mks-pill')).toHaveText('Hidden');
@@ -756,7 +763,7 @@ test.describe('@staff:market the views without their data, in Arabic, and on a p
     await expect(rowOf(page, 3).locator('.mks-meta')).toContainText('جدة');
     await open(page, 'ours');
     await expect(rowOf(page, 12).locator('.mks-meta')).toContainText('دراجات الطريق');
-    await expect(rowOf(page, 12).getByRole('button', { name: 'تحديد كمُباع' })).toBeVisible();
+    expect(await page.evaluate(`((S._rowMenus||{})['mksou:12']||[]).map(i=>i.label)`)).toContain('تحديد كمُباع');
     expect(await panel(page).evaluate((el) => getComputedStyle(el).direction)).toBe('rtl');
   });
 

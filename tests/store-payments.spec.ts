@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { sheetAct, sheetActs } from './helpers/store-sheet';
 
 // The Store and Payments sections (2026-11-10, migration 20261110150000): what the staff page asks of the database
 // (staff_store_*, staff_payments, staff_pay_refund_decline, the tables under RLS) and of the website's server
@@ -131,7 +132,7 @@ test.describe('@staff:store orders', () => {
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1002' }).click();
     await expect(sh).toContainText('National short address');
     await expect(sh).toContainText('JRDA1234');
-    await expect(sh.locator('button', { hasText: 'Delivered' })).toBeVisible();
+    await expect.poll(() => sheetActs(page)).toContain('Delivered'); // ui30: Out for delivery is the primary, Delivered in More
   });
 
   test('cancel with a reason and the PIN, then the refund owed goes through the website to the card', async ({ page }) => {
@@ -143,7 +144,7 @@ test.describe('@staff:store orders', () => {
     await page.evaluate(`setStaffTab('store')`);
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1001' }).click();
     const sh = page.locator('#sto-modal [role="dialog"]');
-    await sh.locator('button', { hasText: 'Cancel order…' }).click();
+    await sheetAct(page, 'Cancel order…');
     await sh.locator('button', { hasText: /^Cancel order$/ }).click(); // no reason yet: said in the sheet, nothing sent
     await expect(sh.locator('.sto-err')).toContainText('Write why');
     expect(seen.filter((c) => c.name === 'staff_store_order_cancel')).toHaveLength(0);
@@ -152,7 +153,7 @@ test.describe('@staff:store orders', () => {
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_order_cancel').length).toBe(1);
     expect(seen.find((c) => c.name === 'staff_store_order_cancel')!.body).toMatchObject({ p_order: 'o1', p_reason: 'Out of stock at the supplier', p_op: 'Spec Staff' });
     await expect(sh.locator('.sto-due')).toContainText('Refund owed');
-    await sh.locator('button', { hasText: 'Refund…' }).click();
+    await sheetAct(page, 'Refund…');
     const rf = page.locator('#pay-rf [role="dialog"]');
     await expect(rf).toContainText('Refund MM-1001');
     await expect(rf.locator('#pay-rf-amt')).toHaveValue('200');
@@ -170,7 +171,7 @@ test.describe('@staff:store orders', () => {
     await refundEndpoint(page, { ok: false, error: 'PAY_TOO_MUCH' });
     await page.evaluate(`setStaffTab('store')`);
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1001' }).click();
-    await page.locator('#sto-modal button', { hasText: 'Refund…' }).click();
+    await sheetAct(page, 'Refund…');
     const rf = page.locator('#pay-rf [role="dialog"]');
     await rf.locator('#pay-rf-amt').fill('150');
     await rf.locator('#pay-rf-why').fill('Partial');
@@ -194,7 +195,7 @@ test.describe('@staff:store products', () => {
     const sec = page.locator('#tab-store');
     await expect(sec.locator('.sto-prod')).toHaveCount(1);
     await expect(sec.locator('.sto-prod')).toContainText('4 in stock');
-    await sec.locator('button', { hasText: 'New product' }).click();
+    await sec.locator('.sto-head-acts button', { hasText: 'New product' }).click();
     const pe = page.locator('#sto-pe [role="dialog"]');
     await pe.locator('#sto-pe-name_en').fill('Trail Helmet');
     await expect(pe.locator('#sto-pe-slug')).toHaveValue('trail-helmet');

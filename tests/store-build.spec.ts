@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { sheetAct, sheetActs } from './helpers/store-sheet';
 
 // The store build's staff side (2026-11-15, migration 20261115235500, staging only): the Store's new views (returns,
 // back-in-stock requests, reviews, promo codes, gift cards, low stock), the product editor's new parts (photo order and
@@ -86,13 +87,13 @@ test.describe('@staff:store the order sheet: out for delivery, the SMSA label, a
     await expect(sh).toContainText('By card');
     await expect(sh.locator('.sto-kv', { hasText: 'By card' })).toContainText('SAR 200'); // 270 less 50 on the gift card and 20 from the wallet
     await expect(sh).toContainText('09:00–13:00');
-    await expect(sh.locator('button', { hasText: 'Create SMSA label' })).toHaveCount(0);
-    await sh.locator('button', { hasText: 'Out for delivery' }).click();
+    expect(await sheetActs(page)).not.toContain('Create SMSA label');
+    await sheetAct(page, 'Out for delivery');
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_order_set').length).toBe(1);
     expect(seen.find((c) => c.name === 'staff_store_order_set')!.body).toMatchObject({ p_order: 'o2', p_status: 'out', p_courier: null });
     await expect(sh.locator('.sto-sh-top .sto-pill')).toHaveText('Out for delivery');
     await expect(sh.locator('button', { hasText: 'Delivered' })).toBeVisible();
-    await expect(sh.locator('button', { hasText: 'Out for delivery' })).toHaveCount(0);
+    expect(await sheetActs(page)).not.toContain('Out for delivery');
   });
 
   test('a slot that kept its own hours shows them, not the hours the time has in the settings now', async ({ page }) => {
@@ -118,7 +119,7 @@ test.describe('@staff:store the order sheet: out for delivery, the SMSA label, a
     await page.route(/\/rest\/v1\/rpc\/staff_store_orders/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
       body: JSON.stringify([{ ...o, status: 'shipped', courier: 'SMSA', tracking_no: '290012345678' }]) }));
     const dl = page.waitForEvent('download');
-    await sh.locator('button', { hasText: 'Create SMSA label' }).click();
+    await sheetAct(page, 'Create SMSA label');
     expect((await dl).suggestedFilename()).toBe('SMSA-290012345678.pdf');
     expect(sent[0].auth).toBe('Bearer tok-staff');
     expect(sent[0].body).toEqual({ order: 'o3' });
@@ -133,7 +134,7 @@ test.describe('@staff:store the order sheet: out for delivery, the SMSA label, a
     await page.evaluate(`setStaffTab('store')`);
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1003' }).click();
     const sh = page.locator('#sto-modal [role="dialog"]');
-    await sh.locator('button', { hasText: 'Create SMSA label' }).click();
+    await sheetAct(page, 'Create SMSA label');
     await expect(sh.locator('.sto-err')).toContainText('SMSA labels are not set up yet');
   });
 
@@ -149,12 +150,12 @@ test.describe('@staff:store the order sheet: out for delivery, the SMSA label, a
     await page.evaluate(`setStaffTab('store')`);
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1004' }).click();
     const sh = page.locator('#sto-modal [role="dialog"]');
-    await expect(sh.locator('button', { hasText: 'Shipped…' })).toBeVisible(); // the courier's way is offered, the label is not
-    await expect(sh.locator('button', { hasText: 'Create SMSA label' })).toHaveCount(0);
+    await expect.poll(() => sheetActs(page)).toContain('Shipped…'); // the courier's way is offered, the label is not
+    expect(await sheetActs(page)).not.toContain('Create SMSA label');
     await page.evaluate('_stoClose()');
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1005' }).click();
     const dl = page.waitForEvent('download');
-    await sh.locator('button', { hasText: 'Create SMSA label' }).click();
+    await sheetAct(page, 'Create SMSA label');
     expect((await dl).suggestedFilename()).toBe('SMSA-290055500011.pdf');
     expect(sent[0].body).toEqual({ order: 'o5' });
     await expect(sh.locator('.sto-err')).toContainText('the order was not marked shipped');
@@ -177,7 +178,7 @@ test.describe('@staff:store the order sheet: out for delivery, the SMSA label, a
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1006' }).click();
     const sh = page.locator('#sto-modal [role="dialog"]');
     const before = seen.filter((c) => c.name === 'staff_store_orders').length;
-    await sh.locator('button', { hasText: 'Create SMSA label' }).click();
+    await sheetAct(page, 'Create SMSA label');
     await expect(sh.locator('.sto-err')).toContainText('This order has moved on meanwhile');
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_orders').length).toBeGreaterThan(before);
   });
@@ -244,9 +245,9 @@ test.describe('@staff:store Void cards and refund', () => {
     await page.locator('#tab-store .sto-pills .filter-pill', { hasText: 'All' }).click();
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1007' }).click();
     const sh = page.locator('#sto-modal [role="dialog"]');
-    await expect(sh.locator('button', { hasText: 'Cancel order' })).toHaveCount(0);
-    await expect(sh.locator('button', { hasText: /^Refund…$/ })).toHaveCount(0); // nothing owed: no plain refund of a gift card order
-    await sh.locator('button', { hasText: 'Void cards and refund…' }).click();
+    expect(await sheetActs(page)).not.toContain('Cancel order…');
+    expect(await sheetActs(page)).not.toContain('Refund…'); // nothing owed: no plain refund of a gift card order
+    await sheetAct(page, 'Void cards and refund…');
     const form = sh.locator('.sto-form');
     await expect(form.locator('.sto-kv', { hasText: 'Gift cards to void' })).toContainText('2');
     await expect(form.locator('.sto-kv', { hasText: 'Unspent' })).toContainText('SAR 140');
@@ -256,8 +257,8 @@ test.describe('@staff:store Void cards and refund', () => {
     expect(seen.find((c) => c.name === 'staff_store_order_gift_refund')!.body).toEqual({ p_order: 'o7', p_op: 'Spec Staff', p_approval: null });
     await expect(page.locator('.toast').last()).toContainText('MM-1007: gift cards voided');
     await expect(sh.locator('.sto-due')).toContainText('Refund owed: SAR 140');
-    await expect(sh.locator('button', { hasText: 'Void cards and refund…' })).toHaveCount(0);
-    await expect(sh.locator('button', { hasText: /^Refund…$/ })).toBeVisible(); // the refund owed, sent from the sheet
+    await expect.poll(() => sheetActs(page)).not.toContain('Void cards and refund…');
+    await expect.poll(() => sheetActs(page)).toContain('Refund…'); // the refund owed, sent from the sheet
     await expect(sh.locator('.sto-tl li', { hasText: 'Gift cards voided' })).toContainText('Gift cards voided · 140.00 SAR');
     await expect(sh).toContainText('GC-AAAA-BBBB-CCCC');
   });
@@ -277,8 +278,8 @@ test.describe('@staff:store Void cards and refund', () => {
     await page.evaluate(`setStaffTab('store')`);
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1008' }).click();
     const sh = page.locator('#sto-modal [role="dialog"]');
-    await expect(sh.locator('button', { hasText: 'Cancel order' })).toBeVisible(); // the goods keep their own way
-    await sh.locator('button', { hasText: 'Void cards and refund…' }).click();
+    await expect.poll(() => sheetActs(page)).toContain('Cancel order…'); // the goods keep their own way
+    await sheetAct(page, 'Void cards and refund…');
     await expect(sh.locator('.sto-form .sto-kv', { hasText: 'To refund' })).toContainText('SAR 150');
     await sh.locator('.sto-acts button', { hasText: /^Void cards and refund$/ }).click();
     const gate = page.locator('#op-gate-modal .op-gate');
@@ -287,14 +288,14 @@ test.describe('@staff:store Void cards and refund', () => {
     await page.evaluate(`_opgKey('1');_opgKey('2');_opgKey('3');_opgKey('4')`);
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_order_gift_refund').length).toBe(1);
     expect(seen.find((c) => c.name === 'staff_store_order_gift_refund')!.body).toEqual({ p_order: 'o8', p_op: 'Huda', p_approval: 'mgr-tok' });
-    await expect(sh.locator('button', { hasText: 'Void cards and refund…' })).toHaveCount(0);
+    await expect.poll(() => sheetActs(page)).not.toContain('Void cards and refund…');
     // staff without the refund right never see it
     await page.evaluate(`_stoClose();S.staffRole='staff';S._myCaps={can_refund:false};`);
     await page.route(/\/rest\/v1\/rpc\/staff_store_orders/, (r) => r.fulfill(json([o])));
     await page.evaluate(`_stoLoad(true)`);
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1008' }).click();
     await expect(sh.locator('button', { hasText: 'Delivered' }).or(sh.locator('button', { hasText: 'Preparing' })).first()).toBeVisible();
-    await expect(sh.locator('button', { hasText: 'Void cards and refund…' })).toHaveCount(0);
+    await expect.poll(() => sheetActs(page)).not.toContain('Void cards and refund…');
   });
 
   test('a refusal of the database is said in the form', async ({ page }) => {
@@ -307,7 +308,7 @@ test.describe('@staff:store Void cards and refund', () => {
     await page.locator('#tab-store .sto-pills .filter-pill', { hasText: 'All' }).click();
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1009' }).click();
     const sh = page.locator('#sto-modal [role="dialog"]');
-    await sh.locator('button', { hasText: 'Void cards and refund…' }).click();
+    await sheetAct(page, 'Void cards and refund…');
     await sh.locator('.sto-acts button', { hasText: /^Void cards and refund$/ }).click();
     await expect(sh.locator('.sto-form .sto-err')).toBeVisible();
     await expect(sh.locator('.sto-acts button', { hasText: /^Void cards and refund$/ })).toBeEnabled();
@@ -398,7 +399,7 @@ test.describe('@staff:store promo codes and gift cards', () => {
     await staff(page, { store_promo_codes: [] });
     await view(page, 'codes');
     await expect(page.locator('#tab-store')).toContainText('only while a discount licence number is set');
-    await page.locator('#tab-store button', { hasText: 'New code' }).click();
+    await page.locator('#tab-store .sto-head-acts button', { hasText: 'New code' }).click();
     const dlg = page.locator('#sto-dlg [role="dialog"]');
     await dlg.locator('#sto-cd-code').fill('eid10');
     await dlg.locator('#sto-cd-value').fill('10');
@@ -410,7 +411,7 @@ test.describe('@staff:store promo codes and gift cards', () => {
     const pc = writes(page, 'store_promo_codes');
     await staff(page, { store_promo_codes: [], site_content: [LIC] });
     await view(page, 'codes');
-    await page.locator('#tab-store button', { hasText: 'New code' }).click();
+    await page.locator('#tab-store .sto-head-acts button', { hasText: 'New code' }).click();
     const dlg = page.locator('#sto-dlg [role="dialog"]');
     await dlg.locator('#sto-cd-code').fill('eid10');
     await dlg.locator('#sto-cd-value').fill('95');
@@ -461,8 +462,12 @@ test.describe('@staff:store products: low stock, bulk prices, Duplicate, the edi
       store_variants: [vari('va1', 'pa', { stock: 2, color_en: 'Blue' }), vari('va2', 'pa', { stock: 9 }), vari('vb1', 'pb', { stock: 0 }), vari('vc1', 'pc', { stock: 0, size: 'M' }), vari('vc2', 'pc', { stock: 1, active: false })],
       site_content: [{ key: 'store.lowStock', value: 2, updated_at: NOW }] });
     await view(page, 'orders');
-    const pill = page.locator('#tab-store .sto-views .filter-pill', { hasText: 'Low stock' });
-    await expect(pill.locator('.tab-badge')).toHaveText('2'); // the draft and the inactive variant are not counted
+    // ui30: Low stock is in the Catalogue group, whose pill carries its number
+    const grp = page.locator('#tab-store [data-sto-grp="catalog"]');
+    await expect(grp.locator('.tab-badge')).toHaveText('2'); // the draft and the inactive variant are not counted
+    await grp.click();
+    const pill = page.locator('#tab-store .sto-sub .filter-pill', { hasText: 'Low stock' });
+    await expect(pill.locator('.tab-badge')).toHaveText('2');
     await pill.click();
     await expect.poll(() => new URL(page.url()).pathname).toBe('/store/low-stock');
     const rows = page.locator('#tab-store .sto-prod');
@@ -479,7 +484,7 @@ test.describe('@staff:store products: low stock, bulk prices, Duplicate, the edi
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle', price: 45 }), prod('pb', { name_en: 'Lamp', price: 199, compare_at: 210 }), prod('pc', { name_en: 'Gloves', price: 80 })],
       store_variants: [vari('va1', 'pa', { price: 55 })] });
     await view(page, 'products');
-    await page.locator('#tab-store button', { hasText: 'Bulk edit' }).click();
+    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
     await page.locator('#tab-store .sto-prod-pick', { hasText: 'Bottle' }).locator('input').check();
     await page.locator('#tab-store .sto-prod-pick', { hasText: 'Lamp' }).locator('input').check();
     await expect(page.locator('#sto-bulk-go')).toHaveText('Apply to 2');
@@ -488,7 +493,7 @@ test.describe('@staff:store products: low stock, bulk prices, Duplicate, the edi
     await expect.poll(() => pw.length + vw.length).toBe(3);
     await expect(page.locator('#toast-container')).toContainText('Prices changed on 2 products');
     pw.length = 0; vw.length = 0;
-    await page.locator('#tab-store button', { hasText: 'Bulk edit' }).click();
+    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
     await page.locator('#tab-store .sto-prod-pick', { hasText: 'Lamp' }).locator('input').check();
     await page.locator('#sto-bulk-v').fill('10');
     await page.locator('#sto-bulk-go').click();
@@ -654,7 +659,7 @@ test.describe('@staff:store products: low stock, bulk prices, Duplicate, the edi
     const pw = writes(page, 'store_products');
     await staff(page, { store_products: [], store_variants: [] });
     await view(page, 'products');
-    await page.locator('#tab-store button', { hasText: 'New product' }).click();
+    await page.locator('#tab-store .sto-head-acts button', { hasText: 'New product' }).click();
     const pe = page.locator('#sto-pe [role="dialog"]');
     await pe.locator('#sto-pe-name_en').fill('Gift card');
     await pe.locator('#sto-pe-price').fill('100');
@@ -820,7 +825,7 @@ test.describe('@staff:store review fixes', () => {
     const pw = writes(page, 'store_products');
     await staff(page, { store_products: [], store_variants: [] });
     await view(page, 'products');
-    await page.locator('#tab-store button', { hasText: 'New product' }).click();
+    await page.locator('#tab-store .sto-head-acts button', { hasText: 'New product' }).click();
     const pe = page.locator('#sto-pe [role="dialog"]');
     await pe.locator('#sto-pe-name_en').fill('Saved');
     await pe.locator('#sto-pe-price').fill('50');
@@ -883,7 +888,7 @@ test.describe('@staff:store review fixes', () => {
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle', price: 45 }), prod('pg', { name_en: 'Gift card', kind: 'gift_card', category: 'gift', slug: 'gift-card', price: 100 })], store_variants: [],
       site_content: [{ key: 'store.delivery', value: { pickup: { on: true, fee: 0 }, jeddah: { on: true, fee: 20 }, ksa: { on: false }, freeOver: 0 }, updated_at: NOW }] });
     await view(page, 'products');
-    await page.locator('#tab-store button', { hasText: 'Bulk edit' }).click();
+    await page.evaluate(`(()=>{const m=(S._rowMenus||{})['sto:prodmore']||[];const i=m.find(x=>/bulk edit/i.test(x.label));if(i)i.act();})()`); // ui30: Bulk edit is in the Products header's More menu
     await expect(page.locator('#tab-store .sto-prod-pick')).toHaveCount(1);
     await page.locator('#tab-store button', { hasText: 'Select all' }).click();
     await expect(page.locator('#sto-bulk-go')).toHaveText('Apply to 1');

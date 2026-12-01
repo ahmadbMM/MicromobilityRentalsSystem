@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { sheetAct } from './helpers/store-sheet';
 import { freshModule } from './helpers/fresh-module';
 
 // The store's staff screens of the 2026-11-18 build (the user: "do all"; the website's B1-B4 on staging): quotes (N23), the
@@ -270,7 +271,7 @@ test.describe('@staff:store the order sheet (N07 N13 N14 N15 N17 N23 N29 N30 N31
     await view(page, 'orders');
     await expect.poll(() => page.evaluate(`_stoKey('store.push.on')`)).toBe(true);
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1001' }).click();
-    await sheet(page).locator('button', { hasText: 'Ready for pickup' }).click();
+    await sheetAct(page, 'Ready for pickup');
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0]).toEqual({ store: true, staffToken: 'tok-staff', customerId: 'c1', title: 'Ready for pickup', message: 'Order MM-1001 is ready at the showroom',
       url: `/store/order/1001?k=${KEY}`, tag: 'order-1001', lang: 'en' });
@@ -289,7 +290,7 @@ test.describe('@staff:store the order sheet (N07 N13 N14 N15 N17 N23 N29 N30 N31
     await page.locator('#tab-store .sto-row', { hasText: 'MM-1001' }).click();
     const sh = sheet(page);
     await expect(sh.locator('button', { hasText: 'Photos and checks' })).toHaveCount(0);
-    await sh.locator('button', { hasText: 'Ready for pickup' }).click();
+    await sheetAct(page, 'Ready for pickup');
     await expect(page.locator('#toast-container')).toContainText('MM-1001');
     await page.waitForTimeout(300);
     expect(sent).toHaveLength(0);
@@ -429,7 +430,8 @@ test.describe('@staff:store products: the fleet bike (N25) and the photos\' copi
     up.length = 0;
     await view(page, 'products');
     await expect.poll(() => page.evaluate('(S._sto.prods||[]).length')).toBe(1);
-    await page.locator('#tab-store .sto-head-acts button', { hasText: 'Resize photos' }).click();
+    await page.locator('#tab-store .sto-head-acts .rq-more').click(); // ui30: New product, and the rest in More
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Resize photos' }).click();
     await expect(page.locator('#toast-container')).toContainText('Photos resized: 1');
     expect(up.sort()).toEqual(['store/pr9/old1.w1600.webp', 'store/pr9/old1.w320.webp']);
   });
