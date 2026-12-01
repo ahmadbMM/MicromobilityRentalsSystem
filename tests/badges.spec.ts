@@ -579,10 +579,12 @@ test.describe('@customer:account badges', () => {
       // 'fuel' is not here: retired. Night Owl is an admin's own, not given to this rider.
       { slug: 'bd_cnight', icon: 'moon', color: 'purple', name: 'Night Owl', description: 'Rode a late ride', system: false, auto: false, sort: 500 },
     ];
+    // A season that is never open today (a fixed 1 Dec - 28 Feb window failed on 1 Dec 2026): the month six months from now.
+    const om = String(((new Date().getMonth() + 6) % 12) + 1).padStart(2, '0'), OFF_SEASON = { from: `${om}-01`, to: `${om}-28` };
     await rider(page, {
       'rpc:customer_my_badges': [mine[1]],
       'rpc:badge_catalog': catalog,
-      'rpc:badge_seasons': [{ slug: 'winter_series', icon: 'snow', color: 'blue', name: 'Winter Series', system: true, rule: { rides: 6, windows: [{ from: '12-01', to: '02-28' }] } }],
+      'rpc:badge_seasons': [{ slug: 'winter_series', icon: 'snow', color: 'blue', name: 'Winter Series', system: true, rule: { rides: 6, windows: [OFF_SEASON] } }],
     });
     await page.waitForFunction('S._bdgCat&&S._bdgCat.length>0');
     // The new Marshal pops up first; closed, Badges to earn opens the rest.
