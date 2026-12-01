@@ -27,11 +27,23 @@ export const STAFF_HOSTS = new Set(['view-staff', 'tab-queue', 'tab-waitlist', '
   'pin-modal', 'bike-modal', 'checkin-modal', 'edit-price-modal', 'optlist-modal', 'return-pay-modal', 'return-modal', 'cust-modal',
   'bike-profile-modal', 'cashier-modal', 'receipt-edit-modal', 'team-mgr-modal', 'cancel-reason-modal', 'walkin-modal', 'op-gate-modal',
   'wl-add-modal', 'comm-add-modal', 'rider-walkin-modal', 'jcc-group-modal', 'group-edit-modal', 'new-acct-modal', 'booking-edit-modal',
-  'booking-note-modal', 'print-opts-modal', 'qnum-edit-modal', 'reschedule-modal', 'scan-modal', 'rider-modal', 'rider-report-modal']);
+  'booking-note-modal', 'print-opts-modal', 'qnum-edit-modal', 'reschedule-modal', 'scan-modal', 'rider-modal', 'rider-report-modal',
+  // the dialog hosts the sections draw for themselves (Store, Payments, Marketplace, Lockers, Ask, the desk; ui30, 2026-11-30)
+  'sto-modal', 'sto-dlg', 'sto-pe', 'pay-rf', 'xp-pk', 'sps-dlg', 'sps-sup', 'sps-cam', 'spc-dlg', 'mk-modal', 'mks-pop', 'lk-as', 'lk-modal', 'lk-rent',
+  'lk-hand', 'lk-ed', 'lk-item', 'lk-out', 'ask-pop', 'desk-sheet', 'eon-modal', 'ptc-modal', 'dep-modal', 'dq-modal', 'mny-modal']);
 /** staffSelTest, widened by STAFF_HOSTS. */
 export function staffRuleTest(customerText, staffText) {
   const base = staffSelTest(customerText, staffText);
-  return (sel) => base(sel) || requiredNames(sel).some((n) => STAFF_HOSTS.has(n));
+  return (sel) => base(sel) || requiredNames(sel).some((n) => STAFF_HOSTS.has(n)) || hostGroup(sel);
+}
+// `:is(#lk-ed,#lk-item) .x` needs one of the hosts in the group, so it is a staff rule when every one of them is a staff
+// host (requiredNames leaves an :is() group out, as one of its names alone is not required). Not inside a :not().
+function hostGroup(sel) {
+  const s = sel.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '');
+  return [...s.matchAll(/:is\(([^()]*)\)/g)].some((m) => {
+    const alts = m[1].split(',').map((a) => a.trim());
+    return alts.length > 0 && alts.every((a) => /^#[\w-]+$/.test(a) && STAFF_HOSTS.has(a.slice(1)));
+  });
 }
 const LADDER = new Set([0, 4, 8, 12, 14, 16]);
 

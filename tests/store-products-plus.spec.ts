@@ -536,7 +536,7 @@ test.describe('@staff:store stock: adjust, count, receive, history; suppliers (S
     await page.evaluate(`_spsGo('suppliers')`);
     await expect(d.locator('.sto-row')).toHaveCount(1);
     await expect(d.locator('.sto-row')).toContainText('Acme Cycles');
-    await expect(d.locator('.sto-row')).toContainText('1 products');
+    await expect(d.locator('.sto-row')).toContainText('1 product');
     await viaSeam(page, `_stoSupOpen('')`);
     const f = page.locator('#sps-sup [role="dialog"]');
     await f.locator('button', { hasText: /^Save$/ }).click();
