@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
 
-// Store + Marketplace round 2 (2026-12-01; rentals migration 20261201230000), the staff side: Marketplace > Checks (the
+// Store + Marketplace round 2 (2026-12-01; rentals migration 20261201235000), the staff side: Marketplace > Checks (the
 // paid workshop checks sellers ask for: Book, Done with its checklist, Cancel), the two new Marketplace settings
 // (company_on, check_price), Our listings hidden while company_on is false, the Store editor's ex-rental, rental type and
 // kit fields, and the Store setting store.tabby_line. All traffic is stubbed; the data is

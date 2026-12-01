@@ -27502,7 +27502,7 @@ function _mksSetVals(){
   const how=ob(v('commission_how')),lim=ob(v('limits')),w=v('blocked_words'),tv=v('terms_version');
   const D={pct:num(v('commission_pct'),0,20,1,1),howEn:typeof how.en==='string'?how.en:'',howAr:typeof how.ar==='string'?how.ar:'',days:num(v('listing_days'),7,180,60),hold:num(v('auto_hold_reports'),2,20,3),terms:typeof tv==='string'&&MKS_TERMS.test(tv)?tv:'2026-11-21',
     words:(Array.isArray(w)?w:[]).filter(x=>typeof x==='string').join('\n'),
-    // round 2 (20261201230000): our own listings shown (company_on), and the workshop check's price (blank: off)
+    // round 2 (20261201235000): our own listings shown (company_on), and the workshop check's price (blank: off)
     company:String(v('company_on')===true),check:typeof v('check_price')==='number'&&Number.isInteger(v('check_price'))&&v('check_price')>=1&&v('check_price')<=100000?String(v('check_price')):''};
   D.l=MKS_LIM.map(([path,lo,hi,d])=>{const ks=path.split('.');return num(ks[1]?ob(lim[ks[0]])[ks[1]]:lim[path],lo,hi,d);}); // the limits, in MKS_LIM's order
   return D;
@@ -27612,7 +27612,7 @@ async function _mksSetSave(sure){
   _mksPaint();
 }
 
-// ── MK-R2: Workshop checks (round 2, 2026-12-01; migration 20261201230000) ──
+// ── MK-R2: Workshop checks (round 2, 2026-12-01; migration 20261201235000) ──
 // A private seller asks, from My listings on the website, for a paid check of a listing at our workshop (the price is
 // marketplace.check_price, paid there; nothing about the sale changes). Here staff see the requests (staff_market_checks),
 // book one for a day, cancel it, or mark it done with its checklist (staff_market_check_set): done puts "Checked by our
@@ -30362,7 +30362,7 @@ function _spsPeInit(P,p){
     seo_title_en:g('seo_title_en'),seo_title_ar:g('seo_title_ar'),seo_desc_en:g('seo_desc_en'),seo_desc_ar:g('seo_desc_ar'),
     max_per_order:n(p&&p.max_per_order),preorder:!!(p&&p.preorder),ships_on:g('ships_on'),weight_g:n(p&&p.weight_g),dl:n(dm.l),dw:n(dm.w),dh:n(dm.h),low_stock_at:n(p&&p.low_stock_at),
     tags:Array.isArray(p&&p.tags)?p.tags.map(String):[],colls:[],cost:'',supplier_id:'',supplier_sku:'',staff_note:'',reorder_at:'',
-    // round 2 (20261201230000): an ex-rental bike's record, the booking-app bike type it rents as, a ride-ready kit
+    // round 2 (20261201235000): an ex-rental bike's record, the booking-app bike type it rents as, a ride-ready kit
     ex_rental:!!(p&&p.ex_rental),grade:R2_GRADES.includes(g('grade'))?g('grade'):'',rentals_count:n(p&&p.rentals_count),serviced_on:g('serviced_on'),
     rental_type:g('rental_type'),kit:!!(p&&p.kit),cl:(Array.isArray(p&&p.checklist)?p.checklist:[]).map(c=>({en:_stoStr(c,'en'),ar:_stoStr(c,'ar')}))};
   P.x0={colls:[],privS:null};P.tagIn='';P.hist=null;
@@ -30530,7 +30530,7 @@ function _spsPeCols(P){
     seo_title_en:s(x.seo_title_en)||null,seo_title_ar:s(x.seo_title_ar)||null,seo_desc_en:s(x.seo_desc_en)||null,seo_desc_ar:s(x.seo_desc_ar)||null,
     max_per_order:mpo,preorder:!!x.preorder,ships_on:x.preorder?s(x.ships_on)||null:null,weight_g:wg,dims_cm:dims,tags:x.tags.slice(0,12),low_stock_at:lsa,...r2.v}};
 }
-// ── Round 2 (2026-12-01; migration 20261201230000): the Store's ex-rental bikes, the bike type a product rents as, kits ──
+// ── Round 2 (2026-12-01; migration 20261201235000): the Store's ex-rental bikes, the bike type a product rents as, kits ──
 // An ex-rental bike (Pre-owned on the website) carries its grade, how many rentals it did, the day it was last serviced and
 // the inspection checklist in English and Arabic. rental_type is the booking app's bike type: only a product that has one
 // shows "Rent it first" and "Try it on a ride" on the website. kit puts a product in the Ride-ready kits row. The fields
@@ -31611,7 +31611,7 @@ function _spcSetVals(){
     seoTe:str(seo.title_en),seoTa:str(seo.title_ar),seoDe:str(seo.desc_en),seoDa:str(seo.desc_ar),sort:SPC_SORTS.some(x=>x[0]===so)?so:'featured',
     ssOn:ss.on===true,ssUnder:String(Number.isInteger(ss.under)&&ss.under>0?ss.under:5),nbOn:nb.on===true,nbDays:String(Number.isInteger(nb.days)&&nb.days>0?nb.days:30),
     minO:pos(v('store.minOrder')),maxP:pos(v('store.maxPerOrder')),
-    // round 2 (20261201230000): the Tabby line under bike prices (the Store's free delivery lines read freeOver above)
+    // round 2 (20261201235000): the Tabby line under bike prices (the Store's free delivery lines read freeOver above)
     tline:v('store.tabby_line')===true};
 }
 function _spcSetD(){const Q=_spc();return Q.set||(Q.set=_spcSetVals());}
@@ -32717,7 +32717,7 @@ async function _mkCount(force){
   if(d&&typeof d==='object'&&!Array.isArray(d)){
     const n=k=>Math.max(0,Math.floor(Number(d[k]))||0),was=JSON.stringify(S._mkCounts||null);
     S._mkCounts={on:d.on===true,held:n('held'),reports:n('reports'),shops_pending:n('shops_pending'),commission_due:n('commission_due'),live:n('live'),checks:n('checks'),
-      ...(typeof d.company_on==='boolean'?{company_on:d.company_on}:{})}; // round 2 (20261201230000): the checks waiting, and whether our own listings are shown (a database before it says neither)
+      ...(typeof d.company_on==='boolean'?{company_on:d.company_on}:{})}; // round 2 (20261201235000): the checks waiting, and whether our own listings are shown (a database before it says neither)
     S._mkN=S._mkCounts.held+S._mkCounts.reports+S._mkCounts.shops_pending;
     if(JSON.stringify(S._mkCounts)!==was)_mkPaint(); // the views' own numbers
   }

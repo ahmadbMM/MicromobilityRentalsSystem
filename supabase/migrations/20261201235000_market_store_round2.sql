@@ -82,7 +82,7 @@
 --   delete from site_content where key in ('marketplace.company_on', 'marketplace.check_price', 'store.tabby_line');
 --   alter table public.store_products drop column ex_rental, drop column grade, drop column rentals_count, drop column serviced_on,
 --     drop column checklist, drop column rental_type, drop column kit; drop function public._store_checklist_ok(jsonb);
---   delete from supabase_migrations.schema_migrations where version = '20261201230000';
+--   delete from supabase_migrations.schema_migrations where version = '20261201235000';
 -- Note: 20261121300100's own checks count 17 staff_market_* functions; after this file there are 19, so that file
 -- cannot be re-run as it stands without its count raised.
 -- Idempotent: run twice, the second run changes nothing (settings staff changed are left as they are).
@@ -206,9 +206,9 @@ create trigger market_check_requests_touch before update on public.market_check_
 
 -- ── Settings ─────────────────────────────────────────────────────────────────────────────────────────────────────
 insert into public.site_content (key, value, updated_by) values
-  ('marketplace.company_on', 'false'::jsonb, 'migration 20261201230000'),
-  ('marketplace.check_price', 'null'::jsonb, 'migration 20261201230000'),
-  ('store.tabby_line', 'false'::jsonb, 'migration 20261201230000')
+  ('marketplace.company_on', 'false'::jsonb, 'migration 20261201235000'),
+  ('marketplace.check_price', 'null'::jsonb, 'migration 20261201235000'),
+  ('store.tabby_line', 'false'::jsonb, 'migration 20261201235000')
 on conflict (key) do nothing;
 
 -- ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1266,7 +1266,7 @@ begin
 end $chk$;
 
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261201230000', 'market_store_round2')
+values ('20261201235000', 'market_store_round2')
 on conflict (version) do nothing;
 
 commit;
