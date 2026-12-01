@@ -171,7 +171,7 @@
        every rule of app.css again, on top. The test is _staffWanted's, which the staff loader repeats. -->
   <script>var _stw=false;try{_stw=localStorage.getItem('cq_staff')==='1'||sessionStorage.getItem('cq_staff_entry')==='1'||/^staff\./i.test(location.hostname)||/[?&](?:staff|bike|locker)(?:[=&]|$)/.test(location.search)||/^\/(?:bookings|dashboard|sales|inventory|workshop|customers|community|people|badge-requests|lockers|ambassadors|volunteers|vendors|website|messages|analytics|history|team|settings)(?:\/|$)/.test(location.pathname);}catch(e){}document.write(_stw?'<link rel="stylesheet" href="/styles.css?v=0" data-staff-css>':'<link rel="stylesheet" href="/app.css?v=0">');</script>
   <noscript><link rel="stylesheet" href="/app.css?v=0"></noscript>
-<script>try{var _dm=navigator.deviceMemory;if(_dm&&_dm<=4)document.documentElement.classList.add('lite');}catch(e){}try{document.documentElement.setAttribute('data-theme','dark');localStorage.removeItem('cq_theme');(function(){var st=localStorage.getItem('cq_staff_theme')||(localStorage.getItem('cq_booth')==='1'?'booth':''),de=document.documentElement,mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)'),sys=function(){try{if(localStorage.getItem('cq_staff_theme')!=='system')return;if(mq.matches)de.setAttribute('data-staff-theme','dark');else de.removeAttribute('data-staff-theme');}catch(e){}};if(st==='system'&&mq)sys();else if(st==='dark'||st==='booth')de.setAttribute('data-staff-theme',st);if(mq&&mq.addEventListener)mq.addEventListener('change',sys);})();if(localStorage.getItem('cq_phone_simple')==='1')document.documentElement.setAttribute('data-staff-simple','');if(localStorage.getItem('cq_rail')==='hover')document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('rail-hover');});}catch(e){}</script>
+<script>try{var _dm=navigator.deviceMemory;if(_dm&&_dm<=4)document.documentElement.classList.add('lite');}catch(e){}try{if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios-dt');}catch(e){}try{document.documentElement.setAttribute('data-theme','dark');localStorage.removeItem('cq_theme');(function(){var st=localStorage.getItem('cq_staff_theme')||(localStorage.getItem('cq_booth')==='1'?'booth':''),de=document.documentElement,mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)'),sys=function(){try{if(localStorage.getItem('cq_staff_theme')!=='system')return;if(mq.matches)de.setAttribute('data-staff-theme','dark');else de.removeAttribute('data-staff-theme');}catch(e){}};if(st==='system'&&mq)sys();else if(st==='dark'||st==='booth')de.setAttribute('data-staff-theme',st);if(mq&&mq.addEventListener)mq.addEventListener('change',sys);})();if(localStorage.getItem('cq_phone_simple')==='1')document.documentElement.setAttribute('data-staff-simple','');if(localStorage.getItem('cq_rail')==='hover')document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('rail-hover');});}catch(e){}</script>
 </head>
 <body>
 <button type="button" id="skip-main" class="skip-link" data-on-click='["_skipToMain"]'>Skip to content</button>
@@ -446,11 +446,11 @@ window.mmLoading=(function(){
       <div class="mf-contact">
         <a href="https://wa.me/966566668818" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         <span class="mf-dot" aria-hidden="true">·</span>
-        <a href="tel:+966566668818" class="mf-ltr">+(966) 56 666 8818</a>
+        <a href="tel:+966566668818" class="mf-ltr">+966 56 666 8818</a>
         <span class="mf-dot" aria-hidden="true">·</span>
         <a href="mailto:info@micromobility.sa" class="mf-ltr">info@micromobility.sa</a>
         <span class="mf-dot" aria-hidden="true">·</span>
-        <a href="https://wa.me/966579543997" target="_blank" rel="noopener noreferrer"><span id="mf-support">Tech support</span>&nbsp;<span class="mf-ltr">+(966) 57 954 3997</span></a>
+        <a href="https://wa.me/966579543997" target="_blank" rel="noopener noreferrer"><span id="mf-support">Tech support</span>&nbsp;<span class="mf-ltr">+966 57 954 3997</span></a>
         <span class="mf-dot" aria-hidden="true">·</span>
         <a href="/?privacy" id="mf-privacy" data-on-click='["_on_page_1",{"@":"event"},{"@":"this"}]'>Privacy Notice</a>
       </div>
@@ -1142,7 +1142,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   
   nameLabel:'Name',timeLabel:'Time',
   profileInfo:'Your details',
-  accPgPersonal:'Personal details',accPgContact:'Contact',accPgResidence:'Where you live',accPgEmergency:'Emergency contacts',accPgRiding:'Riding',accPgAbout:'About you',accPgHelp:'Help',rhBtn:'Need help?',rhLost:"I can't find the group",rhHurt:"I'm hurt or unwell",rhBike:'My bike broke down',rhOther:'Something else',rhWa:'WhatsApp us',rhCall:'Call us',rhAmb:'Ambulance 997',rhLoc:'with your location',accGrpActivity:'Activity',accGrpSettings:'Settings',accInviteTile:'Invite friends',accAddX:'Add {0}',accEmAdd:'Add a contact',accOn:'On',accOff:'Off',accDelPending:'Requested',accDiscardQ:'Discard your changes?',accDiscard:'Discard',accKeepEditing:'Keep editing',
+  accPgPersonal:'Personal details',accPgContact:'Contact',accPgResidence:'Where you live',accPgEmergency:'Emergency contacts',accPgRiding:'Riding',accPgAbout:'About you',accPgHelp:'Help',rhBtn:'Need help?',rhLost:"I can't find the group",rhHurt:"I'm hurt or unwell",rhBike:'My bike broke down',rhOther:'Something else',rhWa:'WhatsApp us',rhCall:'Call us',rhAmb:'Ambulance 997',rhLoc:'with your location',accGrpActivity:'Activity',accGrpSettings:'Settings',accInviteTile:'Invite friends',accAddX:'Add {0}',accAddShort:'Add',accEmAdd:'Add a contact',accOn:'On',accOff:'Off',accDelPending:'Requested',accDiscardQ:'Discard your changes?',accDiscard:'Discard',accKeepEditing:'Keep editing',
   cochTitle:'Company challenge',bdgCompanyChallenge:'Company Challenge',bdgCompanyChallengeD:'Finish a session in your company’s challenge',bdgCompanyChallengeA:'For everyone who took part in their company’s challenge and finished at least one session before it ended.',cochsTab:'Company challenges',cochsNew:'New company challenge',cochsCode:'Join code',cochsMin:'Minimum team size',cochsTeam:'Taking part',cochsSessions:'Sessions completed',cochsBadges:'Badges given',cochsRiders:'Riders who joined',cochsNone:'No company challenges yet.',cochsNoRiders:'Nobody has joined yet.',cochsStOn:'Running',cochsStEnded:'Ended',cochsErrFields:'Give the company, a code of 4 to 12 letters or numbers, both dates (the end on or after the start) and a team size of 10 to 500.',cochsErrTaken:'Another challenge already uses this code.',cochsErrGone:'This challenge was deleted on another device.',cochsDelAsk:'Delete this company challenge?',cochsRemoveAsk:'Remove {0} from this challenge?',
   siGoogle:'Google sign-in',siApple:'Apple sign-in',
   accProfession:'Profession',accProfessionPh:'e.g. Engineer',accWorkplace:'Company',accWorkplacePh:'The company you work for',accHeardPick:'Choose one',errProfession:'Enter your profession: 2 to 80 characters.',errWorkplace:'Enter your company: 2 to 120 characters.',caLblWork:'Company',
@@ -1866,7 +1866,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   
   nameLabel:'الاسم',timeLabel:'الوقت',
   profileInfo:'بياناتك',
-  accPgPersonal:'البيانات الشخصية',accPgContact:'التواصل',accPgResidence:'مكان السكن',accPgEmergency:'جهات اتصال الطوارئ',accPgRiding:'الركوب',accPgAbout:'نبذة عنك',accPgHelp:'المساعدة',rhBtn:'تحتاج مساعدة؟',rhLost:'لا أجد المجموعة',rhHurt:'أنا مصاب أو لست بخير',rhBike:'تعطلت دراجتي',rhOther:'شيء آخر',rhWa:'راسلنا واتساب',rhCall:'اتصل بنا',rhAmb:'الإسعاف 997',rhLoc:'مع موقعك',accGrpActivity:'النشاط',accGrpSettings:'الإعدادات',accInviteTile:'دعوة الأصدقاء',accAddX:'أضف {0}',accEmAdd:'أضف جهة اتصال',accOn:'مفعّلة',accOff:'متوقفة',accDelPending:'تم الطلب',accDiscardQ:'تجاهل التغييرات؟',accDiscard:'تجاهل',accKeepEditing:'متابعة التعديل',
+  accPgPersonal:'البيانات الشخصية',accPgContact:'التواصل',accPgResidence:'مكان السكن',accPgEmergency:'جهات اتصال الطوارئ',accPgRiding:'الركوب',accPgAbout:'نبذة عنك',accPgHelp:'المساعدة',rhBtn:'تحتاج مساعدة؟',rhLost:'لا أجد المجموعة',rhHurt:'أنا مصاب أو لست بخير',rhBike:'تعطلت دراجتي',rhOther:'شيء آخر',rhWa:'راسلنا واتساب',rhCall:'اتصل بنا',rhAmb:'الإسعاف 997',rhLoc:'مع موقعك',accGrpActivity:'النشاط',accGrpSettings:'الإعدادات',accInviteTile:'دعوة الأصدقاء',accAddX:'أضف {0}',accAddShort:'أضف',accEmAdd:'أضف جهة اتصال',accOn:'مفعّلة',accOff:'متوقفة',accDelPending:'تم الطلب',accDiscardQ:'تجاهل التغييرات؟',accDiscard:'تجاهل',accKeepEditing:'متابعة التعديل',
   cochTitle:'تحدي الشركة',bdgCompanyChallenge:'تحدي الشركة',bdgCompanyChallengeD:'أكمل جلسة ضمن تحدي شركتك',bdgCompanyChallengeA:'لكل من شارك في تحدي شركته وأكمل جلسة واحدة على الأقل قبل انتهائه.',cochsTab:'تحديات الشركات',cochsNew:'تحدي شركة جديد',cochsCode:'رمز الانضمام',cochsMin:'الحد الأدنى لحجم الفريق',cochsTeam:'المشاركون',cochsSessions:'الجلسات المكتملة',cochsBadges:'الأوسمة الممنوحة',cochsRiders:'المنضمون',cochsNone:'لا توجد تحديات شركات بعد.',cochsNoRiders:'لم ينضم أحد بعد.',cochsStOn:'جارٍ',cochsStEnded:'انتهى',cochsErrFields:'أدخل اسم الشركة ورمزًا من 4 إلى 12 حرفًا أو رقمًا والتاريخين (النهاية في يوم البداية أو بعده) وحجم فريق من 10 إلى 500.',cochsErrTaken:'هذا الرمز مستخدم في تحدٍّ آخر.',cochsErrGone:'حُذف هذا التحدي من جهاز آخر.',cochsDelAsk:'حذف تحدي الشركة هذا؟',cochsRemoveAsk:'إزالة {0} من هذا التحدي؟',
   siGoogle:'تسجيل الدخول عبر Google',siApple:'تسجيل الدخول عبر Apple',
   accProfession:'المهنة',accProfessionPh:'مثال: مهندس',accWorkplace:'الشركة',accWorkplacePh:'الشركة التي تعمل فيها',accHeardPick:'اختر واحداً',errProfession:'أدخل مهنتك: من 2 إلى 80 حرفاً.',errWorkplace:'أدخل اسم شركتك: من 2 إلى 120 حرفاً.',caLblWork:'الشركة',
@@ -16270,7 +16270,7 @@ function renderLandingAvail(){
   if(ev){
     if(!cust){ev.innerHTML='';}
     else{
-      // Round two (2026-11-08): the greeting leads; the heading says how many events there are. Until
+      // Round two (2026-11-08): the greeting leads, then the events heading (its count went 2026-11-30, item 8). Until
       // the first load lands, tile-shaped placeholders that only show after 300ms (styles.css, .lq-skel).
       // Experiences leads, under today's ticket (the owner's pick Q3 a, 2026-11-13): the weekly ride most people come for,
       // one-off events after it. A Petromin tag holder's own card stays above it (Petromin Days, 2026-10-12). Its card is the
@@ -16309,7 +16309,7 @@ function renderLandingAvail(){
           </button>`)].filter(Boolean);
       const today=S.dataLoaded?_todayCardHtml(cust):'';
       ev.innerHTML=`${_lqGreetHtml(cust)}${S.dataLoaded?`${today}${_frLandHtml(cust)}${_featLandHtml()}
-        <h2 class="landing-events-title">${t('landChooseEvent')}<span class="lec-n">${tiles.length}</span></h2>
+        <h2 class="landing-events-title">${t('landChooseEvent')}</h2>
         <div class="landing-events-grid">${tiles.join('')}</div>`:_skelHtml(3,'lq-skel-lec')}`;
     }
     _lqNightWatch();
@@ -20154,6 +20154,13 @@ function renderRegister(){
   // Branch is not shown to customers (staff-only); no branch filter or labels here.
   const branchFilter='';
 
+  // When bikes go out, the price and the sunrise, the meta line under a row's time (_rowMeta). A list whose every row is a
+  // plain one saying the same says it once above the rows (the user, 2026-11-30, item 1: "show the repeated line only where it differs").
+  const _rowMeta=s=>{const _pr=_sessFromPrice(s),_coll=_needsBike(s)&&!_gathersTime(s)?fmt12h(sessionCollectTime(s)):'',_sr=_sunriseTxt(s);
+    return[_coll?t('ticketCollectAt').replace('{0}',_coll):'',_pr,_sr?t('sunriseAt').replace('{0}',_sr):''].filter(Boolean);};
+  const _metaOnce=(()=>{if(available.length<2)return null;
+    if(available.some(x=>_sessFb(x)||_bwOpensText(x)||_isDefe(x)||_isKtri(x)||_isYoga(x)||_isPaint(x)||_isFarm(x)))return null;
+    const k=available.map(x=>_rowMeta(x).join('\u0001'));return k[0]&&k.every(x=>x===k[0])?_rowMeta(available[0]):null;})();
   const _row=s=>{
         const _dt=_infoDetailsBtn(s,1);
         // Full, no waitlist (_sessFb): the date stays where riders look for it, said full, and the next one is where to go.
@@ -20199,19 +20206,20 @@ function renderRegister(){
         // What a rider needs before they commit is on the card itself: today or tomorrow said in
         // words, how many places are left once few are, and what it costs. The meta line under the
         // time says when bikes go out and the price, which used to wait until every rider had a type.
-        const _dw=_dayWord(s.session_date||s.id),_pr=_sessFromPrice(s);
-        const _coll=_needsBike(s)&&!_gathersTime(s)?fmt12h(sessionCollectTime(s)):'';
-        const _sr=_sunriseTxt(s),_meta=[_coll?t('ticketCollectAt').replace('{0}',_coll):'',_pr,_sr?t('sunriseAt').replace('{0}',_sr):''].filter(Boolean); // sunrise on the Saturday ride (Q5)
+        const _dw=_dayWord(s.session_date||s.id);
+        const _meta=_metaOnce?[]:_rowMeta(s); // sunrise on the Saturday ride (Q5); said once above the rows when every row says the same
         // The picked ride wears the green wash and a tick at the end of its first line (a named ride's kicker, else its
         // time, which then keeps its whole width); the tick settles in on the tap that picked it (S._tickFor), not on
         // every repaint (round two, 2026-11-08).
+        // the status (Waitlist, N left, held, refused) sits on a circuit row's time line, so a row with one is no taller than its neighbours (rider UI round 2026-11-30); a community row's long Gathering/Start time keeps it on the short meta line
+        const _st=!_rej&&_held?_held:_rej||isFull||_low||_fw?`<span class="sess-card-spots ${_rej?'spots-rej':isFull?'spots-red':'spots-low'}">${_rej?t('rejCardNote'):isFull?t('waitlistLabel'):_low?spotsLeftLabel(_n):esc(t('fewSpots'))}</span>`:_mfm?_mfMarkHtml(s,'sess-card-spots spots-mf'):'';
         const _tk='<span class="sess-tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>';
-        return`<div class="sess-wrap${_dt?' has-about':''}"><button type="button" id="sc-${esc(s.id)}" role="${_md?'checkbox':'radio'}" class="sess-card ${_evClass(s)}${sel?' sess-selected':''}${_c?' sess-card-comm':''}${_rej?' sess-card-rej':''}${_dw?' sess-card-near':''}${S._tickFor===s.id?' sess-just':''}${_mdX?' sess-card-off':''}" aria-checked="${sel?'true':'false'}"${_mdX?' aria-disabled="true"':''} tabindex="${(_md?_mdF===s.id:sel||(!S.selSession&&_first===s.id))?'0':'-1'}" data-on-click="${_on(_md?'_mdtTick':'selectSessCard',s.id)}">
+        return`<div class="sess-wrap${_dt?' has-about sess-wrap-ie':''}"><button type="button" id="sc-${esc(s.id)}" role="${_md?'checkbox':'radio'}" class="sess-card ${_evClass(s)}${sel?' sess-selected':''}${_c?' sess-card-comm':''}${_rej?' sess-card-rej':''}${_dw?' sess-card-near':''}${S._tickFor===s.id?' sess-just':''}${_mdX?' sess-card-off':''}" aria-checked="${sel?'true':'false'}"${_mdX?' aria-disabled="true"':''} tabindex="${(_md?_mdF===s.id:sel||(!S.selSession&&_first===s.id))?'0':'-1'}" data-on-click="${_on(_md?'_mdtTick':'selectSessCard',s.id)}">
           ${_c?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}${_partnerHtml(s,'sess-partner')}${_tk}</span>`:''}
           <span class="sess-card-head">
-            <span class="sess-card-time"><bdi>${sessionTime(s)}</bdi></span>${_c?'':_tk}
+            <span class="sess-card-time"><bdi>${sessionTime(s)}</bdi></span>${_c?'':_st+_tk}
           </span>
-          ${_meta.length||_rej||_held||isFull||_low||_fw||_mfm?`<span class="sess-card-sub"><span class="sess-card-meta">${_meta.map(x=>`<bdi>${_sarA(esc(x))}</bdi>`).join(' &middot; ')}</span>${!_rej&&_held?_held:_rej||isFull||_low||_fw?`<span class="sess-card-spots ${_rej?'spots-rej':isFull?'spots-red':'spots-low'}">${_rej?t('rejCardNote'):isFull?t('waitlistLabel'):_low?spotsLeftLabel(_n):esc(t('fewSpots'))}</span>`:_mfm?_mfMarkHtml(s,'sess-card-spots spots-mf'):''}</span>`:''}
+          ${_meta.length||_dt||_c&&_st?`<span class="sess-card-sub"><span class="sess-card-meta">${_meta.map(x=>`<bdi>${_sarA(esc(x))}</bdi>`).join(' &middot; ')}</span>${_c?_st:''}</span>`:''}
           ${_spotSaid(s)?`<span class="sess-card-bf sess-card-reveal">${_cuIc('clock',13)}<bdi>${esc(_revealLine(s))}</bdi></span>`:_bfAt(s)?`<span class="sess-card-bf">${_cuIc('cup',13)}<bdi>${esc(_bfAt(s))}</bdi></span>`:''}
           ${_kindArt(s,'sess-motif')}
         </button>${_dt}</div>`;
@@ -20545,6 +20553,7 @@ function renderRegister(){
     ${usualBtn}
     ${branchFilter}
     <div class="session-picker-wrap" id="session-picker-wrap">
+      ${!_soleSess&&_metaOnce&&_pickable?`<p class="sess-meta-once">${_metaOnce.map(x=>`<bdi>${_sarA(esc(x))}</bdi>`).join(' &middot; ')}</p>`:''}
       ${_soleSess?_soleSessHtml(_soleSess):(_rc?_rcMonthHtml(_rc):'')+(_pickable?`<div class="session-cards-grid" role="${_md?'group':'radiogroup'}" aria-labelledby="reg-h" data-on-keydown="${_on(_md?'_mdtKey':'_rgKey',_EV,_EL)}">${sessCards}</div>`:`<div class="session-cards-grid">${sessCards}</div>`)}
       ${(()=>{ // community ride staff-marked FULL: reservations still work but land on the waitlist - say so up front
         if(!S.selSession)return'';
@@ -20592,7 +20601,6 @@ function renderRegister(){
       ${qtyStepper}
       ${bikeSections}
       ${_bldRedeemHtml(!_freeSel&&!isModifyMode&&!_mdN)}
-      ${_promoBoxHtml('step2',_promoDisc,_freeSel||_mdN||(isModifyMode&&S.regQty<=existingEntries.length),isModifyMode)}
     </div>
     <div class="mm-reg-foot cu-foot">
       <button class="btn-secondary" data-on-click="${_on("regGoStep",1)}">${t('regBackBtn')}</button>
@@ -20657,7 +20665,7 @@ function renderRegister(){
       <button class="btn-secondary" data-on-click="${_on("regGoStep",_regPrevStep(_selSessObj,3))}" ${S.regSubmitting?'disabled':''}>${t('regBackBtn')}</button>
       <button class="btn-primary cu-f1${_wvWait?' cu-dim':''}" data-on-click="${_on(isModifyMode?'submitModifyBooking':'submitReg')}" ${S.regSubmitting||_wvWait?'disabled':''}${S.regSubmitting?' aria-busy="true"':''}>${isModifyMode?t('modifyBookingBtn'):!_mdN&&_regWlNow(selSess,S.regQty)?t('regJoinWlBtn'):_bkAmt>0?_sarA(esc(t('regBookAmt').replace('{0}',_sar(_bkAmt)))):t('regBookBtn')}</button>
     </div>`;
-  const detailsCard=`<div class="form-section">
+  const detailsCard=tail=>`<div class="form-section">
       <div class="cu-rv-head">
         <div>
           ${_mdN?_mdtRvHtml(hasRange?_sarRange(totalMin,totalMax):_sar(totalMin)):`<div class="cu-rv-k">${t(_ncSel?'sessWord':'reviewSessionLabel')}</div>
@@ -20675,6 +20683,7 @@ function renderRegister(){
       ${reviewRiders}
       ${reviewAddons}
       ${_promoBoxHtml('review',_promoDisc,_freeSel||_mdN||(isModifyMode&&S.regQty<=existingEntries.length),isModifyMode)}
+      ${tail||''}
     </div>`;
   const panel3=`
     ${stepHeader(t('regStep3Title'))}
@@ -20713,9 +20722,7 @@ function renderRegister(){
       </div>`;
     })()}
     ${isModifyMode||_mdN?'':_lkReviewHtml(_selSessObj)}
-    ${detailsCard}
-    ${alreadyHere?'':_dntRvHtml()}
-    ${_isBlood(_selSessObj)?'':`<div class="form-section cu-mt16" id="reg-sum">${(()=>{
+    ${detailsCard(_isBlood(_selSessObj)?'':`<div class="cu-rv-sum" id="reg-sum">${(()=>{
       const rentalStr=_promoAf!=null?_sar(_promoAf):totalDisplay;
       const grandStr=grandTotalStr;
       return`${_xtra>0?`<div class="cu-sum-row"><span class="cu-c-muted">${t(_ncSel?'sessWord':'reviewRentalLabel')}</span><span class="cu-fw700"><bdi>${esc(rentalStr)}</bdi></span></div>
@@ -20727,7 +20734,8 @@ function renderRegister(){
       </div>
       ${_cwReviewSlot(_selSessObj,grandStr,_freeSel||isModifyMode||_mdN,_promoAf!=null?_promoAf+_xtra:totalMax+_xtra)/* not on an edit: its save takes nothing from the wallet (the ticket's own switch pays the rows after) */}
       ${_isRace(_selSessObj)?`<div class="price-note vl-pay-note">${t(_isArena(_selSessObj)?'arPriceNote':'vlPriceNote')} ${esc(_vlPayLine(_selSessObj))}</div>`:''}`;
-    })()}</div>`}
+    })()}</div>`)/* the total closes the booking's card (item 4, 2026-11-30): the Book button says it too */}
+    ${alreadyHere?'':_dntRvHtml()}
     ${waiverCard}
     ${alreadyBanner}
     ${confirmBtns}`;
@@ -20983,7 +20991,9 @@ function _mdtOkHtml(tks){
 // (20261119600300; customer_create_booking is not rebuilt for it): one call a booking, one for each of several dates. The
 // ticket's Edit shows it to change or clear. One that did not save is said in a centred dialog with Try again; the booking
 // stands either way. A booking still in the outbox (no signal) cannot carry it yet, and is said the same way.
-function _dntRvHtml(){return`<div class="form-section cu-mt16 dnt-rv"><label for="reg-note" class="dnt-l">${t('dntLabel')}</label><textarea id="reg-note" class="dnt-in" rows="2" maxlength="200" dir="auto" data-on-input="${_on('_dntIn',_P('value'))}">${esc(S.regNote||'')}</textarea></div>`;}
+// Folded behind its own link until the rider opens it or has typed one (item 4, 2026-11-30), so the waiver's tick is in the first screen.
+function _dntRvHtml(){if(!S._dntOpen&&!S.regNote)return`<div class="dnt-rv dnt-rv-c"><button type="button" class="cu-promo-link" id="reg-note-open" aria-expanded="false" data-on-click="${_on('_dntOpenBox')}">${_cuIc('plus',16)}<span>${t('dntLabel')}</span></button></div>`;
+  return`<div class="form-section cu-mt16 dnt-rv"><label for="reg-note" class="dnt-l">${t('dntLabel')}</label><textarea id="reg-note" class="dnt-in" rows="2" maxlength="200" dir="auto" data-on-input="${_on('_dntIn',_P('value'))}">${esc(S.regNote||'')}</textarea></div>`;}
 function _dntIn(v){S.regNote=String(v||'').slice(0,200);}
 async function _dntSet(id,n){
   let r=null;try{const c=S.loggedIn||getSession();r=await sb.rpc('booking_note_set',{p_id:c.id,p_token:c.session_token,p_booking:id,p_note:n||''});}catch(e){}
@@ -21004,6 +21014,7 @@ async function _dntEdit(ex){
 function _dntSeed(ex){S.regNote=ex.map(e=>e.riderNote).find(Boolean)||'';S._dntMod=1;}
 function _dntModOff(){if(S._dntMod){S._dntMod=0;S.regNote='';}}
 // Read-only in the ticket's Details, and so on the staff Booking card, which shows Details open.
+function _dntOpenBox(){S._dntOpen=true;renderRegister();setTimeout(()=>{const f=document.getElementById('reg-note');if(f)f.focus();},0);}
 function _dntTkHtml(g){const n=g.map(e=>e.riderNote).find(Boolean);return n?`<div class="tk-dnt"><span class="cu-k10">${t('dntLabel')}</span><bdi>${esc(n)}</bdi></div>`:'';}
 // ── The Reserve funnel (row 20): which steps a booking attempt reached, for staff's Analytics. No account, no name:
 //    a random id per attempt, the event kind, and a refusal's code. Each step once per attempt; sent in a batch.
@@ -21124,7 +21135,7 @@ function regNextToReview(){
   if(validateRegInputs()){S.regReturn=null;S.regStep=_regNextStep(_sessDisp(S.selSession),2);_regVT(false,renderRegister);_pushNav();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}_regFocus();}
 }
 function regBookAnother(){
-  _fnlNew();S._promoOpen=false;S.regReturn=null;S._wlJoin=null;
+  _fnlNew();S._promoOpen=false;S._dntOpen=false;S.regReturn=null;S._wlJoin=null;
   S.lastTickets=[];S.selSession=null;S.regStep=1;S.regQty=1;_regDrop();
   S.regBikeSizes=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regRideGroup=null;S.regRunKm=null;S.regTriRace=null;S.regKtBike=null;S.regKtType=null;S.regKtMust=false;S.regVl=null;S.regShare=null;S.regBldRole=null;S.regBldClub=null;S.regBldClubNone=false;S.regRiderNames=[];S.modifyEntryId=null;S._alreadyBookedSession=null;S.promoApplied=null;S._promoMsg='';S.regAddons=[];
   renderRegister();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}
@@ -21545,7 +21556,7 @@ function setBikeType(idx,type){
   const sd=document.getElementById('reg-side-sum');if(sd)sd.textContent=_regGrandStr(_ss);
   // The code's discount line follows the type as well: a Road-only code stops applying the moment
   // the rider switches to a Hybrid, and the line kept promising the old discount.
-  const dl=document.getElementById('reg-promo-disc-step2');if(dl)dl.innerHTML=_promoDiscLine(_regPromoDisc());
+  const dl=document.getElementById('reg-promo-disc-review');if(dl)dl.innerHTML=_promoDiscLine(_regPromoDisc());
   const br=document.getElementById('bld-redeem');if(br)br.innerHTML=_bldRedeemInner(); // it waits for rider 1's type, and says no to Carbon
 }
 
@@ -22054,7 +22065,7 @@ async function _submitReg(){
     S._rHeight='';S._rDate='';S.selSession=null;S.regType=null;
     S.regQty=1;S.regBikeSizes=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regRideGroup=null;S.regRunKm=null;S.regTriRace=null;S.regKtBike=null;S.regKtType=null;S.regKtMust=false;S.regVl=null;S.regShare=null;S.regBldRole=null;S.regBldClub=null;S.regBldClubNone=false;S.regRiderNames=[];S._alreadyBookedSession=null;S.regStep=1;S.promoApplied=null;S._promoMsg='';S.regAddons=[];
     S.waiverOk=false;S._waiverSess=null; // agreed for THIS booking; the next one asks again
-    S._wlJoin=null;S._promoOpen=false;S.regReturn=null;S._mdt=null;
+    S._wlJoin=null;S._promoOpen=false;S._dntOpen=false;S.regReturn=null;S._mdt=null;
     _fnl(bookingStatus==='waitlist'&&!entries.some(e=>e.status!=='waitlist')?'waitlisted':'booked');_fnlNew(); // the attempt ends here (row 20)
     S._okPlay=true;setTimeout(()=>{S._okPlay=false;},0); // the booked moment plays on this booking's paints only
     const _qn=entries.map(e=>e.queueNum);
@@ -35442,7 +35453,7 @@ function renderAccount(){
         <button type="button" class="acc-row" id="acc-lang-btn" data-on-click="${_on("showLangMenu",_EV)}"><span class="acc-row-ic">${_cuIc('globe',20)}</span><span class="acc-row-t">${t('settingsLanguage')}</span><span class="acc-row-v">${(LANGS.find(x=>x.code===S.lang)||LANGS[0]).label}</span>${_cuIc('go',16,1)}</button>
         ${cust.session_token?`<button type="button" class="acc-row" id="acc-pwd-btn" data-on-click="${_on("_accPwdOpen")}"><span class="acc-row-ic">${_cuIc('lock',20)}</span><span class="acc-row-t">${t('authPassword')}</span><span class="acc-row-v">${t('accPwdBtn')}</span>${_cuIc('go',16,1)}</button>`:''}
         ${row('help','help') /* Help (2026-11-16): the answers, a message to the team, WhatsApp and Call (rider-help.js) */}
-        <a class="acc-row" id="acc-help-row" href="https://wa.me/${FORGOT_PW_WA}" target="_blank" rel="noopener noreferrer"><span class="acc-row-ic">${_cuIc('chat',20)}</span><span class="acc-row-t">${t('footSupport')}</span><span class="acc-row-v"><bdi dir="ltr">+(966) 57 954 3997</bdi></span>${_cuIc('go',16,1)}</a>
+        <a class="acc-row" id="acc-help-row" href="https://wa.me/${FORGOT_PW_WA}" target="_blank" rel="noopener noreferrer"><span class="acc-row-ic">${_cuIc('chat',20)}</span><span class="acc-row-t">${t('footSupport')}</span><span class="acc-row-v"><bdi dir="ltr">+966 57 954 3997</bdi></span>${_cuIc('go',16,1)}</a>
       </div></div>
       <div class="acc-grp"><div class="acc-list">
         <button type="button" class="acc-row acc-row-red" id="acc-out-btn" data-on-click="${_on("doLogout")}"><span class="acc-row-ic">${_cuIc('out',20,1)}</span><span class="acc-row-t">${t('logOut')}</span></button>
@@ -35705,7 +35716,9 @@ function _accMiss(c,ks){return ks.filter(k=>k==='type_preference'?!(c[k]&&c[k]!=
 function _accRowsPaint(){
   const c=S.loggedIn||getSession();
   if(!c||!document.getElementById('acc-r-personal'))return;
-  const put=(k,html,o)=>{o=o||{};const r=document.getElementById('acc-r-'+k);if(!r)return;if('show' in o)r.hidden=!o.show;const v=document.getElementById('acc-v-'+k);if(v){v.innerHTML=html||'';v.classList.toggle('acc-add',!!o.add);}};
+  // Something missing says a plain "Add" in amber (item 7, 2026-11-30: the whole "Add country of residence and city" was cut
+  // off mid-word); the full words stay its title and its screen-reader text.
+  const put=(k,html,o)=>{o=o||{};const r=document.getElementById('acc-r-'+k);if(!r)return;if('show' in o)r.hidden=!o.show;const v=document.getElementById('acc-v-'+k);if(v){v.innerHTML=o.add&&!o.full?`<span aria-hidden="true">${esc(t('accAddShort'))}</span><span class="sr-only">${html||''}</span>`:html||'';v.classList.toggle('acc-add',!!o.add);if(o.add&&!o.full)v.title=v.textContent.slice(t('accAddShort').length);else v.removeAttribute('title');}};
   const val=(k,ks,html)=>{const m=_accMiss(c,ks);put(k,m.length?esc(t('accAddX').replace('{0}',_listJoin(m))):html,{add:m.length>0});};
   val('personal',['photo','name','birth_date'],`<bdi>${esc(c.name||'')}</bdi>`);
   val('contact',['email','phone'],`<bdi dir="ltr">${esc(c.phone||c.email||'')}</bdi>`);
@@ -35737,7 +35750,7 @@ function _accRowsPaint(){
   put('updates',un,{show:_inbOk()});
   put('notifications',un||(rn?esc(t(c.ride_news?'accOn':'accOff')):''),{show:rn||pushSupported()||_inbOk()});
   const cf=document.getElementById('acc-cal-btn');if(cf)cf.hidden=!_calfOn(c); // the calendar address (F27): once the database has it
-  put('delete',c.deletion_requested_at?esc(t('accDelPending')):'',{show:!!c.session_token&&S._delUnavailable!==c.id&&c.deletion_requested_at!==undefined,add:!!c.deletion_requested_at});
+  put('delete',c.deletion_requested_at?esc(t('accDelPending')):'',{show:!!c.session_token&&S._delUnavailable!==c.id&&c.deletion_requested_at!==undefined,add:!!c.deletion_requested_at,full:1});
   const g=document.getElementById('acc-g-activity');
   put('testimonial','',{show:S._tstOn===true&&!!c.session_token}); // Write a testimonial: while riders are shown testimonials (site_content testimonials.on)
   if(g)g.hidden=!['ambassador','volunteer','purchases','learn','company','testimonial'].some(k=>{const r=document.getElementById('acc-r-'+k);return r&&!r.hidden;});

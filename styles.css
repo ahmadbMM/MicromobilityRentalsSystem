@@ -8718,7 +8718,10 @@ body:not(.view-staff){
   --amber:#8A5C14; --amber-2:#B98A1A; --amber-wash:rgba(185,138,26,.10); --red:#A33B2E; --red-line:rgba(163,59,46,.4);
   --night-amber:#F2C66D; --night-red:#FF9A8C; --night-red-line:rgba(255,154,140,.4);
   --wallet:#000000; --wallet-ink:#FFFFFF; --scrim:rgba(26,25,25,.36);
-  --fs-12:12px; --fs-13:13px; --fs-15:15px; --fs-17:17px; --fs-20:20px; --fs-26:26px; --fs-34:34px;
+  /* One unit, 1px on every device but an iPhone or iPad, where it follows the phone's text size (item 12, 2026-11-30: see
+     html.ios-dt at the end of the file); every rider size below is counted in it. */
+  --fs-u:1px;
+  --fs-12:calc(12 * var(--fs-u)); --fs-13:calc(13 * var(--fs-u)); --fs-15:calc(15 * var(--fs-u)); --fs-17:calc(17 * var(--fs-u)); --fs-20:calc(20 * var(--fs-u)); --fs-26:calc(26 * var(--fs-u)); --fs-34:calc(34 * var(--fs-u));
   --r-ctl:14px; --r-card:26px; --r-sheet:32px; --r-hero:36px; --r-chip:8px;
   /* soft depth: warm-hued layers, offset down only (so RTL needs no mirroring) */
   --lq-1:0 1px 2px rgba(64,52,44,.06),0 2px 6px rgba(64,52,44,.05);
@@ -16876,3 +16879,41 @@ body.dbd-on{overflow:hidden;}
   body:not(.view-staff) #tab-members .hub-secs .hub-sec:first-child:nth-last-child(4) ~ .hub-sec{padding:0 4px;font-size:var(--fs-12);}
 }
 .dbd-you{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:var(--green);color:#fff;font-size:var(--fs-12);font-weight:600;vertical-align:middle;}
+/* ── Rider UI round of 2026-11-30 (the user: "do 1 2 3 ... 15") ───────────────────────────────────────────────────────
+   1: a ride row's "i" sits at the end of its second line, under the tick, instead of on a line of its own; a list
+   whose rows all say the same "Collect bikes from ... · from ..." says it once above them (.sess-meta-once). */
+body:not(.view-staff) .sess-wrap-ie>.sess-card{padding-bottom:14px;}
+body:not(.view-staff) .sess-wrap-ie>.sess-card .sess-card-sub,
+body:not(.view-staff) .sess-wrap-ie>.sess-card .sess-card-bf{padding-inline-end:40px;min-height:22px;}
+body:not(.view-staff) .sess-wrap-ie>.sess-about.sess-i{top:auto;bottom:3px;inset-inline-start:auto;inset-inline-end:6px;}
+body:not(.view-staff) .sess-meta-once{margin:0 0 12px;font-size:var(--fs-13);color:var(--ink-2);}
+/* 2: every bike-type button says its name, then its price under it, so the buttons are one height whatever the name's length. */
+body:not(.view-staff) #tab-register .type-grid .tp-txt .tp-price{display:block;margin-top:1px;}
+/* 4: the total closes the booking's card on the review (#reg-sum moved in); the desk note is a link until opened. */
+body:not(.view-staff) #tab-register .cu-rv-sum{margin-top:6px;padding-top:12px;border-top:1px solid var(--line);}
+body:not(.view-staff) #tab-register .dnt-rv-c{margin-top:6px;padding-inline:4px;}
+/* 5: both Change links one size and look (the riders' one inherited its heading's 10px); the review's small labels one step up. */
+body:not(.view-staff) #tab-register .cu-rv-chg{font-size:var(--fs-15);font-weight:600;}
+body:not(.view-staff) #tab-register :is(.cu-rv-k,.cu-rv-sec){font-size:var(--fs-12);}
+/* 6: on a phone a ticket's Add to calendar / Get directions put the icon over a one-line label instead of breaking the label in two. */
+@media (max-width:520px){
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns :is(.cu-tk-cal,.cu-tk-dir,.cu-tk-live),
+  body:not(.view-staff) #tab-register .cu-tk-acts :is(.cu-tk-btn,.cu-tk-link){flex-direction:column;gap:4px;min-height:58px;padding:8px 4px;font-size:var(--fs-13);white-space:nowrap;overflow-wrap:normal;line-height:1.15;}
+}
+/* 8: "Pick your event" has no count beside it (markup). 9: on a phone the top bar's ticket leaves while the tab bar's
+   Bookings is on screen; it stays on the booking steps, where the tab bar steps aside, and on a wide screen. */
+@media (max-width:767px){
+  body:not(.view-staff).view-customer:not(:has(#tab-register.active .mm-reg-foot)) #topbar .chrome-rides{display:none;}
+}
+/* 10: the Community tab's "could not load" card keeps the page's gap under its title and says what failed (member-hub.js). */
+body:not(.view-staff) #tab-members #hub-body>.hub-load-err{margin-top:14px;}
+/* 14: the signed-out sign-in page shows the mark once, in the top bar, so the form starts higher.
+   15: every event card on the home page is one height (the tallest), its words at the top and its marks at the foot. */
+body:not(.view-staff) #auth-modal.as-page .auth-logo{display:none;}
+body:not(.view-staff) .landing-events-grid:not(:has(>.bld-wrap)){grid-auto-rows:1fr;}
+body:not(.view-staff) .landing-events-grid .landing-event-card.ev-community>.lec2-copy{display:flex;flex-direction:column;justify-content:space-between;height:100%;}
+/* 12: the phone's own text size. On an iPhone or iPad (html.ios-dt, the head script) the rider pages take the system's body size
+   (Dynamic Type: 17px at the default setting) as the root, and the rider unit --fs-u follows it, from the design's size (never
+   smaller) up to 135% (the largest accessibility sizes would break the cards). Staff pages and inputs keep their own sizes. */
+html.ios-dt:has(> body:not(.view-staff)){font:-apple-system-body;}
+html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}

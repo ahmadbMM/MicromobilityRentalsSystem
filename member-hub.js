@@ -306,7 +306,7 @@ function _hubRender() {
   if (S._hubView === 'chat' && S._chtOff) S._hubView = null;
   if (S._hubView === 'chat' && c) { _chtPaint(body, c); return; }
   if (!d) {
-    body.innerHTML = h ? `<div class="hub-card" role="status"><strong class="hub-name">${_hT('err')}</strong><button type="button" class="btn-primary hub-wide" data-on-click="${_on('_hubRetry')}">${_hT('retry')}</button></div>` : _skelHtml(2, 'hub-skel');
+    body.innerHTML = h ? `<div class="hub-card hub-load-err" role="status"><strong class="hub-name">${typeof t === 'function' ? t('mbErr') : _hT('err')}</strong><button type="button" class="btn-primary hub-wide" data-on-click="${_on('_hubRetry')}">${_hT('retry')}</button></div>` : _skelHtml(2, 'hub-skel');
     return;
   }
   if (S._hubView === 'mentor' && S._mt && S._mt.off) S._hubView = null;

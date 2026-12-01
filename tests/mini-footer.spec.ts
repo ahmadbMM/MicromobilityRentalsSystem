@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 test('carries exactly the spec content, and nothing of the full footer', async ({ page }) => {
   const f = page.locator('#app-footer');
   await expect(f).not.toContainText('Power your path');   // the tagline was removed on request
-  await expect(f).toContainText('+(966) 56 666 8818');
+  await expect(f).toContainText('+966 56 666 8818');
   await expect(f).toContainText('info@micromobility.sa');
   await expect(f).toContainText('Thu Al-Nurayn St, Al Sharafeyah, Jeddah 23218');
   expect(plain(await f.innerText())).toContain('Sat–Thu 14:00–22:00 · Fri closed');
@@ -97,10 +97,10 @@ test('the Tech support number is in the footer, in the language of the page', as
   const link = page.locator('#app-footer a[href="https://wa.me/966579543997"]');
   await expect(link).toBeVisible();
   await expect(link).toContainText('Tech support');
-  await expect(link).toContainText('+(966) 57 954 3997');
+  await expect(link).toContainText('+966 57 954 3997');
   await page.evaluate(`setLang('ar')`);
   await expect(link).toContainText('الدعم الفني');
-  await expect(link).toContainText('+(966) 57 954 3997');
+  await expect(link).toContainText('+966 57 954 3997');
 });
 
 test('a phone has no footer, so the account page gives the Tech support number', async ({ page }) => {
@@ -109,5 +109,5 @@ test('a phone has no footer, so the account page gives the Tech support number',
   const link = page.locator('#tab-account a[href="https://wa.me/966579543997"]');
   await expect(link).toBeVisible();
   await expect(link).toContainText('Tech support');
-  await expect(link).toContainText('+(966) 57 954 3997');
+  await expect(link).toContainText('+966 57 954 3997');
 });
