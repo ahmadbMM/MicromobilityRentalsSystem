@@ -11536,5 +11536,14 @@
   "mkAsSellerNote": "Somente leitura. É isto que o vendedor vê dos seus anúncios; nada aqui os altera.",
   "mkLogAsSeller": "Viu o marketplace como o vendedor {0}",
   "mkSeeAll": "Ver tudo",
-  "mkNeedsNone": "Nada aguarda a equipe"
+  "mkNeedsNone": "Nada aguarda a equipe",
+  "sfsFineN": "{0} respostas Sim",
+  "msgNoText": "Ainda não há mensagem em {0}.",
+  "svDQ": "que corresponde a “{0}”",
+  "svDShows": "Mostra: {0}.",
+  "svDAll": "Mostra tudo, sem filtros.",
+  "caTagLbl": "Contas com a etiqueta",
+  "caTagAny": "Qualquer etiqueta",
+  "bdgFind": "Procurar um emblema",
+  "bdgFindNone": "Nenhum emblema com esse nome."
 }

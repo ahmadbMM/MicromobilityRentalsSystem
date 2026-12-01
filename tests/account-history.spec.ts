@@ -57,11 +57,11 @@ const box = (page: Page, id: string) => page.locator(`#${id} .modal-box`);
 
 test('the Accounts row shows what is coming up and opens it over the rider\'s past', async ({ page }) => {
   await staff(page);
-  const btn = page.locator('.am-row[data-cust="c1"] .am-hist');
-  // the count rides beside the button's name (the name only shows on a phone card)
-  await expect(btn.locator('.am-hist-n')).toHaveText('3');         // today's ride and two ahead; the party is one
-  await expect(btn).toHaveClass(/\bon\b/);
-  await expect(page.locator('.am-row[data-cust="c2"] .am-hist .am-hist-n')).toHaveCount(0);
+  // in the row's ⋯ since ui30, the count in its name
+  await page.locator('.am-row[data-cust="c1"] .rq-more').click();
+  const btn = page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' });
+  await expect(btn).toContainText('Upcoming 3');         // today's ride and two ahead; the party is one
+  expect(await page.evaluate(`S._rowMenus['am:c2'].some(i=>/Upcoming/.test(i.label))`)).toBe(false);
   await btn.click();
 
   await expect(modal(page).locator('#ah-title')).toHaveText('Lina Haddad');
@@ -90,7 +90,8 @@ test('the Accounts row shows what is coming up and opens it over the rider\'s pa
 
 test('Edit opens the booking over the history, and Escape closes one window at a time', async ({ page }) => {
   await staff(page);
-  await page.locator('.am-row[data-cust="c1"] .am-hist').click();
+  await page.locator('.am-row[data-cust="c1"] .rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' }).click();
   await modal(page).locator('.ah-edit').first().click();
   await expect(page.locator('#booking-edit-modal .modal-title')).toContainText('#1');
   await page.keyboard.press('Escape');
@@ -109,7 +110,8 @@ test('Edit opens the booking over the history, and Escape closes one window at a
 
 test('an open history follows the data, and leaves itself alone when nothing of the rider\'s changed', async ({ page }) => {
   await staff(page);
-  await page.locator('.am-row[data-cust="c1"] .am-hist').click();
+  await page.locator('.am-row[data-cust="c1"] .rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' }).click();
   await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 2', 'History 3', 'Customer activity']);
   expect(await page.evaluate(`(()=>{const b=document.querySelector('#cust-modal .ah-box');
     S.queue=S.queue.map(e=>e.id==='x1'?{...e,status:'cancelled'}:e);_renderStaffTab();
@@ -147,7 +149,8 @@ test('rides older than the device holds come in one small read, for this rider o
     const stray = { ...row('o2', { id: OLD, day: 'Friday', session_date: OLD }, 12, 'Someone Else', 'c3', 'done') };
     return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([old, stray]) });
   });
-  await page.locator('.am-row[data-cust="c1"] .am-hist').click();
+  await page.locator('.am-row[data-cust="c1"] .rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' }).click();
   await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 2', 'History 4', 'Customer activity']);
   await expect(cards(page).last()).toContainText('#11');
   await expect(modal(page)).not.toContainText('Someone Else');
@@ -156,7 +159,8 @@ test('rides older than the device holds come in one small read, for this rider o
   expect(reads[0]).toMatch(/session_date=lt\.\d{4}-\d{2}-\d{2}/);
   // Opened again: already in hand, nothing asked twice; and no customer list reload either way.
   await modal(page).locator('.ah-close').click();
-  await page.locator('.am-row[data-cust="c1"] .am-hist').click();
+  await page.locator('.am-row[data-cust="c1"] .rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' }).click();
   await expect(cards(page)).toHaveCount(7);
   expect(reads).toHaveLength(1);
   expect(customerReads).toBe(0);
@@ -217,7 +221,8 @@ test('@staff:people the account window is in three parts, and Bookings & history
   await expect(pane('acct')).toBeVisible();
   await modal(page).locator('.ah-close').click();
   // The row's Bookings & history: the rides first.
-  await page.locator('.am-row[data-cust="c1"] .am-hist').click();
+  await page.locator('.am-row[data-cust="c1"] .rq-more').click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' }).click();
   await expect(pane('stats')).toBeVisible();
   await expect(modal(page).locator('.ah-edit').first()).toBeVisible();
   await modal(page).locator('.ah-close').click();

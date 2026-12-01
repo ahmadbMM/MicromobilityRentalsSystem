@@ -11536,5 +11536,14 @@
   "mkAsSellerNote": "Basahin lang. Ito ang nakikita ng seller sa kanyang mga listing; walang binabago rito.",
   "mkLogAsSeller": "Tiningnan ang marketplace bilang seller na si {0}",
   "mkSeeAll": "Tingnan lahat",
-  "mkNeedsNone": "Walang naghihintay sa team"
+  "mkNeedsNone": "Walang naghihintay sa team",
+  "sfsFineN": "{0} sagot na Oo",
+  "msgNoText": "Wala pang mensahe sa {0}.",
+  "svDQ": "tugma sa “{0}”",
+  "svDShows": "Ipinapakita: {0}.",
+  "svDAll": "Ipinapakita ang lahat, walang filter.",
+  "caTagLbl": "Mga account na may tag",
+  "caTagAny": "Anumang tag",
+  "bdgFind": "Maghanap ng badge",
+  "bdgFindNone": "Walang badge na may ganyang pangalan."
 }

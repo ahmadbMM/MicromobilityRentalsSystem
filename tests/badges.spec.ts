@@ -72,7 +72,8 @@ test.describe('@staff:community badges', () => {
     await community(page, 'accounts');
     const sent = writes(page, 'customer_badges');
     const lina = page.locator('#am-cust-rows .am-row[data-cust="c1"]');
-    await lina.locator('.am-bdg-btn').click();
+    await lina.locator('.rq-more').click(); // in the row's ⋯ since ui30
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Badges' }).click();
     await expect(modal(page)).toContainText('Badges · Lina Haddad');
     // First Lap is hers by riding: listed as held, not offered.
     await expect(modal(page).locator('.bdg-list')).toContainText('First Lap');
@@ -120,7 +121,8 @@ test.describe('@staff:community badges', () => {
     await staff(page);
     await community(page, 'accounts');
     const sent = writes(page, 'customer_badges');
-    await page.locator('#am-cust-rows .am-row[data-cust="c1"] .am-bdg-btn').click();
+    await page.locator('#am-cust-rows .am-row[data-cust="c1"] .rq-more').click();
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Badges' }).click();
     await modal(page).locator('.bdg-pick', { hasText: 'Marshal' }).click();
     await modal(page).locator('.bdg-pick', { hasText: 'Night Owl' }).click();
     await modal(page).locator('.bdg-pick', { hasText: 'Champion' }).click();
@@ -247,7 +249,8 @@ test.describe('@staff:community badges', () => {
     await staff(page, { badges: [...badges, ...race], customer_badges: [...customer_badges, { customer_id: 'c1', badge_id: 'bd_t25', note: null, session_id: null, awarded_by: 'Malik', awarded_at: '2026-10-08T18:00:00Z' }] });
     await community(page, 'accounts');
     const sent = writes(page, 'customer_badges');
-    await page.locator('#am-cust-rows .am-row[data-cust="c1"] .am-bdg-btn').click();
+    await page.locator('#am-cust-rows .am-row[data-cust="c1"] .rq-more').click();
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Badges' }).click();
     await modal(page).locator('.bdg-pick', { hasText: 'T100 Finisher' }).click();
     await modal(page).locator('#bdg-note').fill('Jeddah');
     await modal(page).getByRole('button', { name: 'Give badge' }).click();
@@ -268,7 +271,8 @@ test.describe('@staff:community badges', () => {
   test('an unpaid returned ride earns nothing in the dialog', async ({ page }) => {
     await staff(page, { queue_entries: queue_entries.map((q) => (q.id === 'q1' ? { ...q, paid: false } : q)) });
     await community(page, 'accounts');
-    await page.locator('#am-cust-rows .am-row[data-cust="c1"] .am-bdg-btn').click();
+    await page.locator('#am-cust-rows .am-row[data-cust="c1"] .rq-more').click();
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Badges' }).click();
     await expect(modal(page).locator('.bdg-list')).not.toContainText('Earned by riding');
   });
 
@@ -349,7 +353,7 @@ test.describe('@staff:community badges', () => {
     await staff(page, { badges: [], customer_badges: [] });
     await community(page, 'accounts');
     await expect(page.locator('#am-cust-rows .am-row[data-cust="c1"]')).toBeVisible();
-    await expect(page.locator('#am-cust-rows .am-bdg-btn')).toHaveCount(0);
+    expect(await page.evaluate(`S._rowMenus['am:c1'].some(i=>/Badges/.test(i.label))`)).toBe(false);
     await page.evaluate(`setStaffTab('community');setCommTab('badges')`);
     await expect(page.locator('#tab-community')).toContainText('Badges are not set up on the database yet.');
   });

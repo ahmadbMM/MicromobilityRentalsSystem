@@ -11536,5 +11536,14 @@
   "mkAsSellerNote": "Solo lectura. Esto es lo que el vendedor ve de sus anuncios; nada aquí los cambia.",
   "mkLogAsSeller": "Vio el mercado como el vendedor {0}",
   "mkSeeAll": "Ver todo",
-  "mkNeedsNone": "Nada espera al equipo"
+  "mkNeedsNone": "Nada espera al equipo",
+  "sfsFineN": "{0} respuestas Sí",
+  "msgNoText": "Aún no hay mensaje en {0}.",
+  "svDQ": "que coincide con «{0}»",
+  "svDShows": "Muestra: {0}.",
+  "svDAll": "Muestra todo, sin filtros.",
+  "caTagLbl": "Cuentas con la etiqueta",
+  "caTagAny": "Cualquier etiqueta",
+  "bdgFind": "Buscar una insignia",
+  "bdgFindNone": "No hay ninguna insignia con ese nombre."
 }

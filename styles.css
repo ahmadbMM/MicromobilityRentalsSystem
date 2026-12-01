@@ -7538,7 +7538,7 @@ body.snav-open .fab-row{display:none !important;}
   body.view-staff #am-cust-rows .am-cust-name{white-space:normal;font-size:var(--sf-fs-md);}
   body.view-staff #am-cust-rows .am-cust-contact{white-space:normal;overflow:visible;font-size:var(--sf-fs-xs);line-height:1.7;word-break:break-word;}
   body.view-staff #am-cust-rows .am-cust-actions{
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;
+    display:grid;grid-template-columns:minmax(0,1fr) var(--sf-ctl-size);gap:6px;margin-top:12px;
   }
   body.view-staff #am-cust-rows .am-cust-actions .btn-sm{
     width:100%;min-width:0;gap:6px;font-size:var(--staff-fs-sm);padding-inline:8px;white-space:normal;text-align:center;
@@ -8303,6 +8303,10 @@ body.view-staff .natnew-chk{display:flex;align-items:center;gap:8px;min-height:4
 body.view-staff .natnew-chk input{appearance:checkbox;-webkit-appearance:checkbox;width:16px;height:16px;margin:0;flex:none;}
 body.view-staff .natnew-tools #natnew-reset{min-height:40px;}
 body.view-staff .natnew-tools #natnew-reset[hidden]{display:none;}
+body.view-staff #natnew-reset[hidden]{display:none;}
+/* New nationalities' details to show, in its Filters' Advanced (ui30) */
+body.view-staff .filter-more .natnew-cust{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;}
+body.view-staff .nn-sec>.nn-sub{margin:0 0 12px;}
 body.view-staff .natnew-count{margin-top:12px;font-size:var(--sf-fs-sm);color:var(--muted);}
 body.view-staff .natnew-count+.natnew-list,body.view-staff .natnew-count+.natnew-grp{margin-top:6px;}
 body.view-staff .natnew-grp{margin-top:12px;}
@@ -12117,11 +12121,11 @@ body.view-staff .pii-v:focus{outline:medium none;}
   body.view-staff .am-list .am-none{color:var(--muted-l,var(--muted));}
   body.view-staff .am-list .am-c-tags{display:flex;align-items:center;white-space:normal;overflow:visible;}
   body.view-staff .am-list .am-c-soc{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;}
-  /* the same six buttons, the same width on every row (and an empty slot of that width over them in the header) */
-  body.view-staff .am-list .am-cust-actions{flex:none;width:316px;display:flex;justify-content:flex-end;align-items:center;gap:6px;}
-  body.view-staff .am-list .am-cust-actions .btn-sm{height:36px;min-height:var(--sf-ctl-size);padding:0;justify-content:center;}
-  body.view-staff .am-list .am-cust-actions .btn-sm:is(.am-flag,.am-hist,.am-vcard,.am-bdg-btn){width:32px;}
-  body.view-staff .am-list .am-cust-actions .btn-sm:not(.am-flag,.am-hist,.am-vcard,.am-bdg-btn){width:60px;}
+  /* one action and its ⋯, the same width on every row (and an empty slot of that width over them in the header) (ui30) */
+  body.view-staff .am-list .am-cust-actions{flex:none;width:118px;display:flex;justify-content:flex-end;align-items:center;gap:6px;}
+  body.view-staff .am-list .am-cust-actions .btn-sm{height:var(--sf-ctl-size);min-height:var(--sf-ctl-size);padding:0;justify-content:center;}
+  body.view-staff .am-list .am-cust-actions .am-one{width:68px;}
+  body.view-staff .am-list .am-cust-actions .rq-more{width:var(--sf-ctl-size);}
   body.view-staff .am-list .am-sel{width:36px;height:36px;flex:none;}
   /* the header: the columns' names in the staff tables' style */
   body.view-staff .am-list .am-head{min-height:40px;padding-block:0;background:var(--sf-head,var(--s2));}
@@ -12154,8 +12158,24 @@ body.view-staff .pii-v:focus{outline:medium none;}
   body.view-staff .am-list .am-c-sub:not(:has(>:not(.am-heard))){display:none;}
   body.view-staff .am-list :is(.am-c-email,.am-c-phone){font-size:var(--sf-fs-sm);}
   body.view-staff .am-list .am-c-email{color:var(--muted);}
-  body.view-staff .am-list .am-cust-actions{width:292px;}
-  body.view-staff .am-list .am-cust-actions .btn-sm:not(.am-flag,.am-hist,.am-vcard,.am-bdg-btn){width:48px;}
+}
+/* the account window open beside the list from 1280px (body.ah-side) leaves the list a tablet's width: its two-line rows
+   too, so nothing draws over the phone column (ui30) */
+@media (min-width:1280px){
+  body.view-staff.ah-side .am-list :is(.am-cust,.am-head){min-height:66px;gap:10px;padding-inline:12px;}
+  body.view-staff.ah-side .am-list :is(.am-cust,.am-head) .am-cust-main{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);
+    grid-template-areas:"n p" "e s" "t t";gap:2px 14px;}
+  body.view-staff.ah-side .am-list .am-c-name{grid-area:n;}
+  body.view-staff.ah-side .am-list .am-c-email{grid-area:e;color:var(--muted);}
+  body.view-staff.ah-side .am-list .am-c-phone{grid-area:p;}
+  body.view-staff.ah-side .am-list .am-c-soc{grid-area:s;}
+  body.view-staff.ah-side .am-list .am-c-tags{grid-area:t;}
+  body.view-staff.ah-side .am-list .am-head .am-cust-main>:nth-child(1){grid-area:n;}
+  body.view-staff.ah-side .am-list .am-head .am-cust-contact>:nth-child(1){grid-area:e;}
+  body.view-staff.ah-side .am-list .am-head .am-cust-contact>:nth-child(2){grid-area:p;}
+  body.view-staff.ah-side .am-list .am-head .am-cust-main>:nth-child(3){grid-area:s;}
+  body.view-staff.ah-side .am-list .am-head .am-cust-main>:nth-child(4){display:none;}
+  body.view-staff.ah-side .am-list .am-c-tags:has(.am-none){display:none;}
 }
 /* the social accounts cell, every width: the handle as text with the other networks as icons beside it, the
    follower count under it as text in the average's colour (2026-10-11, the owner: "cluttered and some info is
@@ -12235,6 +12255,10 @@ body.view-staff #am-cust-rows .am-av-none{display:flex;align-items:center;justif
   #tab-community .cmy-am-title,#tab-customers .cmy-am-title{display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:6px 8px;}
   #tab-community .cmy-am-title>.cmy-am-acts,#tab-customers .cmy-am-title>.cmy-am-acts{grid-column:1/-1;margin:4px 0 0;}
   #tab-community .cmy-am-acts>button,#tab-customers .cmy-am-acts>button{font-size:var(--sf-fs-sm);padding:0 8px;}
+  /* ui30: New account, Select and ⋯ on one row, and the filter pills one line that swipes, so the first account is above the fold */
+  #tab-community .cmy-am-acts,#tab-customers .cmy-am-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;}
+  #tab-community .cmy-am-pills,#tab-customers .cmy-am-pills{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;}
+  #tab-community .cmy-am-pills>*,#tab-customers .cmy-am-pills>*{flex:none;width:auto;padding-inline:12px;white-space:nowrap;}
   /* the Sort picker takes the row (its longest choice is long), Card details the next */
   #tab-community .ca-tb-row,#tab-customers .ca-tb-row{grid-template-columns:minmax(0,1fr);}
   #tab-community :is(.sv-bar,.ca-tb-row)>label select,#tab-customers :is(.sv-bar,.ca-tb-row)>label select{margin:0;box-sizing:border-box;}
@@ -14778,6 +14802,13 @@ body:not(.view-staff) .bdr-doc{color:var(--go);}
 /* ── Testimonials (staff, 2026-11-18): the summary, the switch and the page's link on top, then the list; Add testimonial ── */
 /* ── Safety feedback, the staff section (2026-11-21): the trends on top, then the rows, each with its answers ── */
 #tab-safety .sfs-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 20px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--sf-r-card,12px);}
+/* the trends fold under their heading, folded on a phone (ui30) */
+#tab-safety .sfs-tr{margin:0 0 14px;padding:0 14px;border:1px solid var(--border);border-radius:var(--sf-r-card,12px);}
+#tab-safety .sfs-tr>.sfs-tr-h{display:flex;align-items:center;gap:8px;min-height:var(--sf-ctl-size);font-weight:600;cursor:pointer;}
+#tab-safety .sfs-tr>.sfs-trends{margin:0 0 12px;padding:0;border:0;}
+/* a report's yes answers, folded under its problems (ui30) */
+#tab-safety .sfs-fine>summary{cursor:pointer;width:max-content;max-width:100%;}
+#tab-safety .sfs-bad>span{color:var(--red,#c0392b);}
 #tab-safety .sfs-tcol{display:grid;align-content:start;gap:6px;min-width:0;}
 #tab-safety .sfs-th{font-size:var(--sf-fs-sm);font-weight:600;color:var(--text);}
 #tab-safety .sfs-tchips{display:flex;flex-wrap:wrap;gap:6px;}
@@ -16944,3 +16975,15 @@ html[data-staff-theme="dark"] body.view-staff .am-pick:is(:has(.tag-banned),:has
   body.view-staff #tab-queue .section-header>div:first-child{flex:1 1 auto;}
   body.view-staff #tab-queue .sf-head-actions.rq-hacts{flex-wrap:wrap!important;overflow:visible;max-width:100%;}
 }
+
+/* ── ui30 (2026-11-30): in Arabic or Urdu a Latin name, email or phone in a staff list is cut at its own end ("Jana K…",
+   not "…areem"): each cell takes its direction from its own words, and keeps to the right while it fits ── */
+html[dir="rtl"] body.view-staff :is(.am-cust-name,.am-c-email,.am-c-phone,.n6p-name,.natnew-name,.cmy-ca-name,.cmy-ca-contact,.mg-name,.bd-name,.cmy-lb-name,.cmy-ms-name,.cmy-sp-name,.hist-lg-name,.ho-name,.mw-sug-name,.sess-rider-name,.rq-cname,.rq-gname,.co-who){unicode-bidi:plaintext;text-align:right;}
+/* ui30: a saved view's sentence under the views' row; the Badges dialog's search; Add rider's Tag filter while one is picked */
+body.view-staff .sv-bar .sv-desc{flex:1 0 100%;grid-column:1/-1;margin:2px 0 0;font-size:var(--sf-fs-xs);}
+body.view-staff .sv-box .sv-desc{margin:0 0 10px;font-size:var(--sf-fs-sm);}
+body.view-staff .bdg-dlg .bdg-q{width:100%;margin:0 0 10px;box-sizing:border-box;}
+body.view-staff .ca-tagf .filter-field{display:flex;flex-direction:column;gap:4px;}
+body.view-staff .ca-tagf select.ca-tag-on{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);}
+body.view-staff .filter-row>.sv-bar:has(>.sv-desc){flex-wrap:wrap;max-width:100%;}
+#confirm-modal .bdg-pickw[hidden],#confirm-modal .bdg-info[hidden]{display:none;}

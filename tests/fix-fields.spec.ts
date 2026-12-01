@@ -367,7 +367,8 @@ test('staff tick fields in a report-builder dialog and the row says what was ask
   const sent = patches(page);
   await expect(page.locator('.am-row[data-cust="c2"] .am-fix')).toHaveText(/Asked to correct: Name/);
   await expect(page.locator('.am-row[data-cust="c1"] .am-fix')).toHaveCount(0);
-  await page.click('.am-row[data-cust="c1"] .am-flag');
+  await page.click('.am-row[data-cust="c1"] .rq-more'); // in the row's ⋯ since ui30
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Ask to correct' }).click();
   const dlg = page.locator('#confirm-modal .fl-box');
   await expect(dlg).toBeVisible();
   await expect(dlg.locator('.fl-preview')).toContainText('Let’s get your details right'); // the rider's message, above the fields
@@ -385,7 +386,7 @@ test('staff tick fields in a report-builder dialog and the row says what was ask
   expect(sent).toEqual([{ fix_fields: ['email', 'phone'] }]);                  // the account's order, not the tap order
   expect(await page.evaluate('_refDirty')).toBe(false);                        // no full customer-list reload queued for one flag
   await expect(page.locator('.am-row[data-cust="c1"] .am-fix')).toHaveText(/Asked to correct: Email Address, Phone Number/);
-  await expect(page.locator('.am-row[data-cust="c1"] .am-flag')).toHaveClass(/\bon\b/);
+  expect(await page.evaluate(`S._rowMenus['am:c1'].some(i=>/Ask to correct \\(2\\)/.test(i.label))`)).toBe(true);
 });
 
 test('the account editor shows the request and can withdraw it', async ({ page }) => {

@@ -54,9 +54,10 @@ test.describe('@staff:customers wallet', () => {
     await staff(page, { 'rpc:staff_wallet_change': { ok: true, customer_id: 'c1', balance: 170 } });
     await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
     const row = page.locator('#am-cust-rows .am-row[data-cust="c1"]');
-    await expect(row.locator('.am-cw-btn.on')).toBeVisible();
-    await expect(page.locator('#am-cust-rows .am-row[data-cust="c2"] .am-cw-btn:not(.on)')).toBeVisible();
-    await row.locator('.am-cw-btn').click();
+    // in the row's ⋯ since ui30, with the balance in its name
+    expect(await page.evaluate(`S._rowMenus['am:c2'].some(i=>/Wallet/.test(i.label))`)).toBe(true);
+    await row.locator('.rq-more').click();
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Wallet' }).click();
     const dlg = page.getByRole('dialog', { name: /Wallet · Rana Rider/ });
     await expect(dlg.locator('.cw-num')).toContainText('SAR 120');
     await expect(dlg.locator('.cw-line')).toContainText('Money added');
@@ -266,7 +267,7 @@ test.describe('@staff:customers wallet', () => {
     await page.waitForFunction('S._cwOff===true');
     await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
     await expect(page.locator('#am-cust-rows .am-row[data-cust="c1"]')).toBeVisible();
-    await expect(page.locator('.am-cw-btn')).toHaveCount(0);
+    expect(await page.evaluate(`S._rowMenus['am:c1'].some(i=>/Wallet/.test(i.label))`)).toBe(false);
     await expect(page.locator('#tab-community .ppl-sub')).not.toContainText('Wallets'); // Accounts' own row since staff round s10 (People in groups)
     await expect(page.locator('#tab-community .ppl-sub')).toContainText('Flagged');
   });

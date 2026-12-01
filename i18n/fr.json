@@ -11536,5 +11536,14 @@
   "mkAsSellerNote": "Lecture seule. Voici ce que le vendeur voit de ses annonces ; rien ici ne les modifie.",
   "mkLogAsSeller": "A consulté la marketplace comme le vendeur {0}",
   "mkSeeAll": "Tout voir",
-  "mkNeedsNone": "Rien n’attend l’équipe"
+  "mkNeedsNone": "Rien n’attend l’équipe",
+  "sfsFineN": "{0} réponses Oui",
+  "msgNoText": "Pas encore de message en {0}.",
+  "svDQ": "correspondant à « {0} »",
+  "svDShows": "Affiche : {0}.",
+  "svDAll": "Affiche tout, sans filtre.",
+  "caTagLbl": "Comptes avec l’étiquette",
+  "caTagAny": "Toute étiquette",
+  "bdgFind": "Chercher un badge",
+  "bdgFindNone": "Aucun badge de ce nom."
 }
