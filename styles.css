@@ -15673,6 +15673,15 @@ body.view-staff.view-staff #mks-pop .confirm-box{width:min(var(--sf-dlg-l),calc(
 #tab-market .mks-sec h3{margin:8px 0 0;font-size:var(--sf-fs-md);font-weight:600;}
 #tab-market .mks-sw{display:inline-flex;align-items:center;gap:8px;font-size:var(--sf-fs-md);cursor:pointer;}
 #tab-market .mks-set-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;}
+/* round 2 (2026-12-01): a workshop check's checklist on its row, and the checklist editor in the pop-up */
+#tab-market .mks-ckl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 0;padding:0;list-style:none;font-size:var(--sf-fs-sm);}
+#tab-market .mks-ckl li{display:inline-flex;align-items:center;gap:4px;}
+#tab-market .mks-ckl li.mks-ok{color:var(--green);}
+#tab-market .mks-ckl li.mks-no{color:var(--red);}
+#mks-pop .mks-ckrows{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;}
+#mks-pop .mks-ckrow{display:flex;align-items:center;gap:8px;}
+#mks-pop .mks-ckrow input[type=text]{flex:1 1 auto;min-width:0;}
+#mks-pop .mks-ckrow input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;flex:none;width:18px;height:18px;min-height:0;margin:0;opacity:1;position:static;}
 @media (max-width:767px){
   :is(#tab-market,#mks-pop) .mks-grid{grid-template-columns:minmax(0,1fr);}
   #mks-pop .mks-kv{grid-template-columns:minmax(0,1fr);}
