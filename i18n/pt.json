@@ -12082,7 +12082,7 @@
   "ktbStLog": "Transporte definido: {0}",
   "ktbStSaved": "Transporte salvo",
   "ktbTbaSw": "Horário de encontro a anunciar",
-  "sessEventKtbusHint": "Transporte para o KAUST Triathlon, membros da comunidade: lugar no ônibus 100, bicicleta na van 50, os dois 135, pago por transferência com comprovante que nossa equipe confirma. Uma vaga por pessoa, sem limite. Em destaque em Experiências MicroMobility.",
+  "sessEventKtbusHint": "Transporte para o KAUST Triathlon, membros da comunidade: lugar no ônibus 100, bicicleta na van 50, os dois 120, pago por transferência com comprovante que nossa equipe confirma. Uma vaga por pessoa, sem limite. Em destaque em Experiências MicroMobility.",
   "ktbErrBusFull": "O ônibus está lotado. Você ainda pode enviar sua bicicleta na van.",
   "ktbBusSeatsLbl": "Lugares no ônibus"
 }

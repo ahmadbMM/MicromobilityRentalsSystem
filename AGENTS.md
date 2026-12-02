@@ -2287,7 +2287,7 @@ Triathlon booking; round trip.
 `ride_kind 'ktbus'` (event_kind community, open_to_all false, paid_ride true, price 0, no approval, hide_queue, 500 places),
 id suffix `-kb` (NC_ID). `_isKtbus(s)`. KIND_TRAITS: no bike, no breakfast, no gathering pair, one place per account
 (`_ktbus_entry_guard` ONE_PER_SESSION), editSeats. Featured (FEAT_KINDS), members only (lock mark via `_moMark`).
-- **Options** `KTB_OPTS` (bus 100, van 50, both 135; short names Bus / Van / Bus + van). Step 2 `_ktbPanelHtml` (S.regKtbOpt);
+- **Options** `KTB_OPTS` (bus 100, van 50, both 120; short names Bus / Van / Bus + van). Step 2 `_ktbPanelHtml` (S.regKtbOpt);
   after the booking `_ktbSave` -> `customer_set_kt_trans(p_id,p_token,p_entry,p_opt)` (queue_entries.kt_trans); the server prices
   the row from the option (`_kt_trans_price`, trigger `trg_enforce_booking_price_kb`, `_fare_now`). `_evSeatPrice(s,e)` reads the
   option (the booking's, or the step's). No promo box, no Wallet credit, no lockers, no Apple pass (`_walletOk`).

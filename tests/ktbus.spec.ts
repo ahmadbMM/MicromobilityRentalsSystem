@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows } from './helpers/supabase';
 
 // KAUST Triathlon Transport (the user, 2026-12-02): community members book a seat on the bus to the KAUST Triathlon (100),
-// their bike on the van (50) or both (135); the Saturday Social Ride's meeting point; the gathering time to be announced;
+// their bike on the van (50) or both (120); the Saturday Social Ride's meeting point; the gathering time to be announced;
 // a round trip. Paid by bank transfer with a proof picture staff approve (the Arena race's machinery); no QR code or number
 // until then. Featured in Experiences and offered on the KAUST Triathlon's ticket.
 
@@ -89,7 +89,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
   test('booking: the option step with its prices, the server prices it, the proof goes up, the place waits for the check', async ({ page }) => {
     await custBoot(page);
     const rows = await captureBookingRows(page);
-    const sets = await captureRpc(page, 'customer_set_kt_trans', { ok: true, kt_trans: 'both', price: 135 });
+    const sets = await captureRpc(page, 'customer_set_kt_trans', { ok: true, kt_trans: 'both', price: 120 });
     const sent = await captureRpc(page, 'customer_vl_ticket', true);
     await page.evaluate(`selectEvent('community')`);
     await page.locator('#tab-register .sess-card.ktb-card').click();
@@ -103,7 +103,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     await expect(opts.nth(0).locator('.ktb-price')).toContainText('100');
     await expect(opts.nth(1)).toContainText('Bike on the van');
     await expect(opts.nth(1).locator('.ktb-price')).toContainText('50');
-    await expect(opts.nth(2).locator('.ktb-price')).toContainText('135');
+    await expect(opts.nth(2).locator('.ktb-price')).toContainText('120');
     await expect(page.locator('#tab-register .ktb-panel')).toContainText('To be announced');
     await expect(page.locator('#tab-register .ktb-panel a.ktb-map')).toHaveAttribute('href', SAT_MAP);
     // none picked: not on
@@ -113,7 +113,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     await page.locator('#ktb-next').click();
     await expect.poll(() => page.evaluate('S.regStep')).toBe(3);
     await expect(page.locator('#tab-register')).toContainText('Bus seat + bike on the van');
-    await expect(page.locator('#tab-register .cu-sum-total')).toContainText('135');
+    await expect(page.locator('#tab-register .cu-sum-total')).toContainText('120');
     await expect(page.locator('#tab-register #promo-toggle, #tab-register .promo-box')).toHaveCount(0);
     await page.locator('#reg-waiver-cb').check();
     await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
@@ -127,7 +127,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     await expect(gate).toContainText('Alinma Bank');
     await expect(gate).toContainText('Altnql Aldqyq Almhdwdt Company');
     await expect(gate).toContainText('SA82 0500 0068 2062 0017 5000');
-    await expect(gate).toContainText('135');
+    await expect(gate).toContainText('120');
     await expect(gate).toContainText('KB-');
     await expect(gate.locator('.vt-yn')).toHaveCount(0);
     await gate.locator('input[type=file]').setInputFiles({ name: 'r.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
@@ -233,6 +233,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
   test('the server sets the price from the option and keeps the transport to members (migration)', async () => {
     const sql = readFileSync('supabase/migrations/20261202160000_ktri_transport.sql', 'utf8');
     expect(sql).toMatch(/when 'bus' then 100::numeric when 'van' then 50::numeric when 'both' then 135::numeric/);
+    expect(readFileSync('supabase/migrations/20261202210000_ktbus_both_120.sql', 'utf8')).toMatch(/when 'bus' then 100::numeric when 'van' then 50::numeric when 'both' then 120::numeric/);
     expect(sql).toContain('create trigger trg_enforce_booking_price_kb');
     expect(sql).toMatch(/customer_set_kt_trans\(p_id text, p_token text, p_entry text, p_opt text\)/);
     expect(sql).toContain("raise exception 'NOT_MEMBER'");
@@ -248,7 +249,7 @@ test.describe('@staff:bookings KAUST Triathlon Transport', () => {
   test('staff see the option, the reference and the proof; Confirm approves; the session counts seats and bikes', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await stubSupabase(page, { sessions: [kb, sat], bikes: [], queue_entries: [
-      row('q4', { kt_trans: 'both', price: 135, vl_ticket: 'buy', vl_receipt_at: '2099-12-02T10:00:00Z', customer_id: 'c4', name: 'Nora Saleh' }),
+      row('q4', { kt_trans: 'both', price: 120, vl_ticket: 'buy', vl_receipt_at: '2099-12-02T10:00:00Z', customer_id: 'c4', name: 'Nora Saleh' }),
       row('q5', { kt_trans: 'van', price: 50, customer_id: 'c5', name: 'Omar Ali', queue_num: 4 }),
       row('q6', { kt_trans: 'bus', price: 100, customer_id: 'c6', name: 'Lina Omar', queue_num: 5 }),
     ] });

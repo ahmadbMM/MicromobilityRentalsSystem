@@ -12082,7 +12082,7 @@
   "ktbStLog": "Transport défini : {0}",
   "ktbStSaved": "Transport enregistré",
   "ktbTbaSw": "Heure de rassemblement à annoncer",
-  "sessEventKtbusHint": "Transport pour le KAUST Triathlon, membres de la communauté : place dans le bus 100, vélo dans la camionnette 50, les deux 135, payé par virement avec un reçu confirmé par notre équipe. Une place chacun, sans limite. Mis en avant dans Expériences MicroMobility.",
+  "sessEventKtbusHint": "Transport pour le KAUST Triathlon, membres de la communauté : place dans le bus 100, vélo dans la camionnette 50, les deux 120, payé par virement avec un reçu confirmé par notre équipe. Une place chacun, sans limite. Mis en avant dans Expériences MicroMobility.",
   "ktbErrBusFull": "Le bus est complet. Vous pouvez toujours envoyer votre vélo dans la camionnette.",
   "ktbBusSeatsLbl": "Places dans le bus"
 }
