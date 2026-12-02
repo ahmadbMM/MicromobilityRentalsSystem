@@ -12076,11 +12076,13 @@
   "ktbErrPaid": "Bayad na ang booking na ito. Hilingin sa aming team na baguhin ito.",
   "ktbErrMember": "Ang serbisyong ito ay para sa mga miyembro ng komunidad.",
   "ktbStCol": "Sakay",
-  "ktbStSum": "Upuan sa bus {0} · Bisikleta sa van {1}",
+  "ktbStSum": "Upuan sa bus {0} sa {1} · Bisikleta sa van {2}",
   "ktbStNone": "Hindi pa napili",
   "ktbStEdit": "Sakay",
   "ktbStLog": "Itinakda ang sakay: {0}",
   "ktbStSaved": "Na-save ang sakay",
   "ktbTbaSw": "Iaanunsyo pa ang oras ng pagtitipon",
-  "sessEventKtbusHint": "Sakay papuntang KAUST Triathlon para sa mga miyembro ng komunidad: upuan sa bus 100, bisikleta sa van 50, pareho 135, bayad sa bank transfer na may resibong kinukumpirma ng aming team. Isang puwesto bawat isa, walang limitasyon. Itinatampok sa MicroMobility Experiences."
+  "sessEventKtbusHint": "Sakay papuntang KAUST Triathlon para sa mga miyembro ng komunidad: upuan sa bus 100, bisikleta sa van 50, pareho 135, bayad sa bank transfer na may resibong kinukumpirma ng aming team. Isang puwesto bawat isa, walang limitasyon. Itinatampok sa MicroMobility Experiences.",
+  "ktbErrBusFull": "Puno na ang bus. Maaari mo pa ring ipadala ang bisikleta mo sa van.",
+  "ktbBusSeatsLbl": "Mga upuan sa bus"
 }

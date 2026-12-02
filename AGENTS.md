@@ -2304,6 +2304,12 @@ id suffix `-kb` (NC_ID). `_isKtbus(s)`. KIND_TRAITS: no bike, no breakfast, no g
 - **Staff**: Bookings' Race column becomes Transport (`_ktbStCell`: option, reference, `_vtStaffChip`), `_ktbSumHtml` "Bus seats N ·
   Bikes on van N", row menu Transport (`_ktbStEdit`, writes kt_trans; the server reprices unless paid), new-session kind
   (`_on_renderSessions_kb`: 500 places, 05:00, TBA on). Desk adds work as for any kind; set the option from the row menu.
+- **The bus has 15 seats** (the user, 2026-12-02: "15 seats only"; migration 20261202190000_ktbus_bus_cap): `bike_slots._bus`
+  (default 15, `_ktbCap`; "Bus seats" field beside the TBA switch in the editor and new form, `_ktbBusVal`). Seats = live rows with
+  kt_trans bus/both; the van has no cap. Server: `_kt_bus_cap`, `_kt_bus_check` (advisory lock, BUS_FULL) from
+  customer_set_kt_trans and the price trigger (staff may go over; a row holding a seat keeps it). Riders see no count:
+  `kt_bus_full(p_session)` -> boolean greys Bus seat / Bus + van with "Full" (`_ktbFullLoad`, `S._ktbFullM`); BUS_FULL says
+  `ktbErrBusFull`. Staff summary "Bus seats N of CAP · Bikes on van N".
 - DB: `supabase/migrations/20261202160000_ktri_transport.sql`; session `supabase/checks/ktri-transport-session-2026-12-04.sql`
   (run after the app and the migration are live). Tests: `tests/ktbus.spec.ts`.
 

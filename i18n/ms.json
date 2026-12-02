@@ -12076,11 +12076,13 @@
   "ktbErrPaid": "Tempahan ini sudah dibayar. Minta pasukan kami untuk mengubahnya.",
   "ktbErrMember": "Perkhidmatan ini untuk ahli komuniti.",
   "ktbStCol": "Pengangkutan",
-  "ktbStSum": "Tempat duduk bas {0} · Basikal dalam van {1}",
+  "ktbStSum": "Tempat duduk bas {0} daripada {1} · Basikal dalam van {2}",
   "ktbStNone": "Belum dipilih",
   "ktbStEdit": "Pengangkutan",
   "ktbStLog": "Pengangkutan ditetapkan: {0}",
   "ktbStSaved": "Pengangkutan disimpan",
   "ktbTbaSw": "Waktu berkumpul akan diumumkan",
-  "sessEventKtbusHint": "Pengangkutan KAUST Triathlon untuk ahli komuniti: tempat duduk bas 100, basikal dalam van 50, kedua-duanya 135, dibayar melalui pindahan bank dengan resit yang disahkan pasukan kami. Satu tempat setiap orang, tiada had. Ditonjolkan dalam MicroMobility Experiences."
+  "sessEventKtbusHint": "Pengangkutan KAUST Triathlon untuk ahli komuniti: tempat duduk bas 100, basikal dalam van 50, kedua-duanya 135, dibayar melalui pindahan bank dengan resit yang disahkan pasukan kami. Satu tempat setiap orang, tiada had. Ditonjolkan dalam MicroMobility Experiences.",
+  "ktbErrBusFull": "Bas sudah penuh. Anda masih boleh menghantar basikal anda dengan van.",
+  "ktbBusSeatsLbl": "Tempat duduk bas"
 }

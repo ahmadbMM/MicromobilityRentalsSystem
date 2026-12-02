@@ -16857,6 +16857,9 @@ html[data-staff-theme="dark"] body.view-staff .ev-ktbus{--ev:#6FB2F0;--ev-rgb:11
 .ktb-offer-p{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:600;}
 .ktb-offer-go{justify-self:start;min-height:44px;}
 .ktb-ref{font-size:var(--sf-fs-xs);color:var(--text-2,#555);}
+.ktb-opt.ktb-off{opacity:.55;cursor:not-allowed;}
+.ktb-full{margin-inline-start:8px;font-weight:700;color:#B42318;}
+.ktb-full-note{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#FEF3F2;color:#912018;font-size:13px;font-weight:600;}
 .ktb-sum{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:600;color:var(--kt-blue-dk);}
 html[data-staff-theme="dark"] .ktb-sum{color:#6FB2F0;}
 @media(max-width:400px){.kt-card-title{font-size:20px;}.kt-card-mark{height:26px;}.kt-flow-mark{height:34px;}.kt-know-k{min-width:0;width:100%;}.feat-kt .feat-name.kt-card-title{font-size:18px;}}

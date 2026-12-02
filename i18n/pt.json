@@ -12076,11 +12076,13 @@
   "ktbErrPaid": "Esta reserva está paga. Peça à nossa equipe para alterá-la.",
   "ktbErrMember": "Este serviço é para membros da comunidade.",
   "ktbStCol": "Transporte",
-  "ktbStSum": "Lugares no ônibus {0} · Bicicletas na van {1}",
+  "ktbStSum": "Lugares no ônibus {0} de {1} · Bicicletas na van {2}",
   "ktbStNone": "Não escolhido",
   "ktbStEdit": "Transporte",
   "ktbStLog": "Transporte definido: {0}",
   "ktbStSaved": "Transporte salvo",
   "ktbTbaSw": "Horário de encontro a anunciar",
-  "sessEventKtbusHint": "Transporte para o KAUST Triathlon, membros da comunidade: lugar no ônibus 100, bicicleta na van 50, os dois 135, pago por transferência com comprovante que nossa equipe confirma. Uma vaga por pessoa, sem limite. Em destaque em Experiências MicroMobility."
+  "sessEventKtbusHint": "Transporte para o KAUST Triathlon, membros da comunidade: lugar no ônibus 100, bicicleta na van 50, os dois 135, pago por transferência com comprovante que nossa equipe confirma. Uma vaga por pessoa, sem limite. Em destaque em Experiências MicroMobility.",
+  "ktbErrBusFull": "O ônibus está lotado. Você ainda pode enviar sua bicicleta na van.",
+  "ktbBusSeatsLbl": "Lugares no ônibus"
 }

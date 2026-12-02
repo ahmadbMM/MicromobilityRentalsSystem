@@ -34,7 +34,7 @@ const row = (id: string, x: Record<string, unknown> = {}) => ({
 });
 
 async function custBoot(page: Page, fx: Record<string, unknown> = {}, member = true) {
-  await stubSupabase(page, { sessions: [kb, ktri, sat], queue_entries: [], 'rpc:community_member': member, 'rpc:customer_vl_ticket': true, ...fx });
+  await stubSupabase(page, { sessions: [kb, ktri, sat], queue_entries: [], 'rpc:community_member': member, 'rpc:customer_vl_ticket': true, 'rpc:kt_bus_full': false, ...fx });
   await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', email: 'sara@example.com', birth_date: '1995-05-05' });
   await page.goto('/');
   await waitForSb(page);
@@ -177,6 +177,59 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     expect(html).not.toContain('Need a ride to KAUST?');
   });
 
+  test('a full bus: Bus seat and Bus + van say Full and cannot be picked; the van is still booked', async ({ page }) => {
+    await custBoot(page, { 'rpc:kt_bus_full': true });
+    await page.evaluate(`selectEvent('community')`);
+    await page.locator('#tab-register .sess-card.ktb-card').click();
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(2);
+    await expect(page.locator('#tab-register .ktb-full-note')).toHaveText('The bus is full. You can still send your bike on the van.');
+    for (const o of ['bus', 'both']) {
+      const b = page.locator(`#ktb-opt-wrap .ktb-opt[data-opt="${o}"]`);
+      await expect(b).toBeDisabled();
+      await expect(b.locator('.ktb-full')).toHaveText('Full');
+    }
+    await expect(page.locator('#ktb-opt-wrap .ktb-opt[data-opt="van"]')).toBeEnabled();
+    await expect(page.locator('#tab-register .ktb-panel')).not.toContainText(/\d+ (seats|left)/);
+    await page.locator('#ktb-opt-wrap .ktb-opt[data-opt="van"]').click();
+    await page.locator('#ktb-next').click();
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(3);
+    await expect(page.locator('#tab-register')).toContainText('Bike on the van');
+  });
+
+  test('the server says BUS_FULL: the message, and the options refresh with the bus greyed', async ({ page }) => {
+    const open = row('m3', { kt_trans: null, price: 0 });
+    await custBoot(page, { queue_entries: [open], 'rpc:my_bookings': [open] });
+    await page.route(/\/rest\/v1\/rpc\/customer_set_kt_trans/, (r) => r.fulfill({ status: 400, headers: JSON_HDR,
+      body: JSON.stringify({ code: 'P0001', message: 'BUS_FULL', details: 'BUS_FULL', hint: 'The bus is full. The van still takes bikes.' }) }));
+    await page.evaluate(`setCustTab('myrides')`);
+    const tk = page.locator('#tab-myrides .ktb-pick');
+    await expect(tk.locator('.ktb-opt[data-opt="bus"]')).toBeEnabled();
+    await tk.locator('.ktb-opt[data-opt="bus"]').click();
+    await expect(page.locator('.toast').filter({ hasText: 'The bus is full. You can still send your bike on the van.' })).toBeAttached();
+    await expect(page.locator('#tab-myrides .ktb-pick .ktb-opt[data-opt="bus"]')).toBeDisabled();
+    await expect(page.locator('#tab-myrides .ktb-pick .ktb-opt[data-opt="van"]')).toBeEnabled();
+  });
+
+  test('a booking that holds a bus seat keeps it when the bus is full (Bus <-> Bus + van stays open)', async ({ page }) => {
+    await custBoot(page, { 'rpc:kt_bus_full': true });
+    const html = await page.evaluate(`_ktbOptsHtml('bus','_ktbSet','x',true,true)`) as string;
+    expect(html).not.toContain('disabled');
+  });
+
+  test('the bus cap migration: 15 by default from bike_slots._bus, BUS_FULL under a lock, staff may go over, a yes or no for the app', async () => {
+    const sql = readFileSync('supabase/migrations/20261202190000_ktbus_bus_cap.sql', 'utf8');
+    expect(sql).toMatch(/"_bus".*15\)/s);
+    expect(sql).toContain("pg_advisory_xact_lock(hashtext('ktbus:'");
+    expect(sql).toContain("raise exception 'BUS_FULL'");
+    expect(sql).toContain('if not v_staff and new.kt_trans in (\'bus\', \'both\')');
+    expect(sql).toContain('grant execute on function public.kt_bus_full(text) to anon, authenticated;');
+    expect(sql).toContain("values ('20261202190000', 'ktbus_bus_cap')");
+    // the first migration is as it was applied (no cap there)
+    expect(readFileSync('supabase/migrations/20261202160000_ktri_transport.sql', 'utf8')).not.toContain('BUS_FULL');
+    expect(readFileSync('supabase/checks/ktri-transport-session-2026-12-04.sql', 'utf8')).toContain('"_bus":15');
+  });
+
   test('the server sets the price from the option and keeps the transport to members (migration)', async () => {
     const sql = readFileSync('supabase/migrations/20261202160000_ktri_transport.sql', 'utf8');
     expect(sql).toMatch(/when 'bus' then 100::numeric when 'van' then 50::numeric when 'both' then 135::numeric/);
@@ -207,7 +260,7 @@ test.describe('@staff:bookings KAUST Triathlon Transport', () => {
     await waitForSb(page);
     await page.waitForFunction('getQueue().length>0');
     await page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${KB}';renderStaffQueue()`);
-    await expect(page.locator('#tab-queue .ktb-sum')).toContainText('Bus seats 2 · Bikes on van 2');
+    await expect(page.locator('#tab-queue .ktb-sum')).toContainText('Bus seats 2 of 15 · Bikes on van 2');
     const cell = await page.evaluate(`_ktbStCell(getQueue().find(e=>e.id==='q4'))`) as string;
     expect(cell).toContain('Bus + van');
     expect(cell).toContain('KB-');
@@ -230,6 +283,9 @@ test.describe('@staff:bookings KAUST Triathlon Transport', () => {
     await expect(page.locator('#tab-sessions .ev-pick.ev-ktbus')).toHaveText('KAUST Triathlon Transport');
     await expect(page.locator('#ns-spots')).toHaveValue('500');
     await expect(page.locator('#ns-tba')).toBeChecked();
+    await expect(page.locator('#ns-bus')).toHaveValue('15');
+    await page.locator('#ns-bus').fill('20');
+    expect(await page.evaluate(`[S.newSessBus,_ktbBusVal(S.newSessBus),_ktbBusVal(''),_ktbCap({bike_slots:'{"_bus":12}'}),_ktbCap({bike_slots:'{}'})]`)).toEqual(['20', 20, 15, 12, 15]);
     expect(await page.evaluate(`[_nsComm(),_nsSeats(),_nsKind(),_sessIdSuffix('ktbus')]`)).toEqual([true, true, 'ktbus', '-kb']);
   });
 });
