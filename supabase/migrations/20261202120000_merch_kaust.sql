@@ -116,10 +116,12 @@ create table if not exists public.merch_settings (
   updated_at     timestamptz not null default now()
 );
 comment on table public.merch_settings is 'The MMC x KAUST collection: open switch, bank details, VAT and CR numbers (hidden until set), the KAUST Triathlon collection''s last day (Riyadh), the size chart {item:{size:text}} (20261202120000).';
-insert into public.merch_settings (id, open, bank_name, bank_name_ar, beneficiary, beneficiary_ar, iban, account_no)
+insert into public.merch_settings (id, open, bank_name, bank_name_ar, beneficiary, beneficiary_ar, iban, account_no, vat_no, cr_no)
 values (1, true, 'Alinma Bank', 'مصرف الإنماء', 'Altnql Aldqyq Almhdwdt Company', 'شركة التنقل الدقيق المحدودة',
-        'SA8205000068206200175000', '68206200175000')
+        'SA8205000068206200175000', '68206200175000', '312555068900003', '1009107240')
 on conflict (id) do nothing;
+-- the VAT and CR numbers (the owner, 2026-12-02: the numbers on micromobility.sa's footer), on a row from an earlier run too
+update public.merch_settings set vat_no = coalesce(vat_no, '312555068900003'), cr_no = coalesce(cr_no, '1009107240') where id = 1;
 
 alter table public.merch_items enable row level security;
 alter table public.merch_stock enable row level security;
