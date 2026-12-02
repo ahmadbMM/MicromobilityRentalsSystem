@@ -235,7 +235,7 @@ test.describe('@staff:bookings the rider\'s note for the desk', () => {
   // it off the account's other rows on that ride; empty clears it; Undo puts it back.
   test('staff change, add and clear the note; Undo puts it back', async ({ page }) => {
     await page.clock.setFixedTime(NOW);
-    const rows = staffRows.map((r) => ({ ...r }));
+    const rows: Array<(typeof staffRows)[number] & { rider_note?: string | null }> = staffRows.map((r) => ({ ...r }));
     const patches: { url: string; body: Record<string, unknown> }[] = [];
     await stubSupabase(page, { queue_entries: rows, sessions: [{ id: 's0', day: 'Tuesday', session_date: DAY, capacity: 20, status: 'open', created_at: 1, bike_slots: JSON.stringify({ _total: 20, _time: '20:00 - 22:00' }) }], bikes: [], customers });
     // the server keeps what staff wrote, so a row read again after the save reads the new note
