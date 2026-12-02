@@ -12084,5 +12084,14 @@
   "ktbTbaSw": "Heure de rassemblement à annoncer",
   "sessEventKtbusHint": "Transport pour le KAUST Triathlon, membres de la communauté : place dans le bus 100, vélo dans la camionnette 50, les deux 120, payé par virement avec un reçu confirmé par notre équipe. Une place chacun, sans limite. Mis en avant dans Expériences MicroMobility.",
   "ktbErrBusFull": "Le bus est complet. Vous pouvez toujours envoyer votre vélo dans la camionnette.",
-  "ktbBusSeatsLbl": "Places dans le bus"
+  "ktbBusSeatsLbl": "Places dans le bus",
+  "ktbGateQ": "Avez-vous un accès au portail de KAUST ?",
+  "ktbGateS": "Vous l’obtenez par le lien lors de votre inscription à la course de triathlon, ou lors de la réservation de votre hôtel à KAUST.",
+  "ktbGateYes": "Oui",
+  "ktbGateNo": "Non",
+  "ktbGateNeed": "Il vous faut pour entrer à KAUST. Réservez votre accès ici :",
+  "ktbGateBtn": "Réserver l’accès à KAUST",
+  "ktbGateErr": "Répondez : avez-vous un accès au portail de KAUST ?",
+  "ktbGateHave": "Je l’ai maintenant",
+  "ktbStGate": "Portail : {0}"
 }

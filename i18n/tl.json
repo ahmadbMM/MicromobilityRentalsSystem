@@ -12084,5 +12084,14 @@
   "ktbTbaSw": "Iaanunsyo pa ang oras ng pagtitipon",
   "sessEventKtbusHint": "Sakay papuntang KAUST Triathlon para sa mga miyembro ng komunidad: upuan sa bus 100, bisikleta sa van 50, pareho 120, bayad sa bank transfer na may resibong kinukumpirma ng aming team. Isang puwesto bawat isa, walang limitasyon. Itinatampok sa MicroMobility Experiences.",
   "ktbErrBusFull": "Puno na ang bus. Maaari mo pa ring ipadala ang bisikleta mo sa van.",
-  "ktbBusSeatsLbl": "Mga upuan sa bus"
+  "ktbBusSeatsLbl": "Mga upuan sa bus",
+  "ktbGateQ": "Mayroon ka bang gate access sa KAUST?",
+  "ktbGateS": "Makukuha mo ito sa link kapag nagparehistro ka sa triathlon race, o kapag nag-book ka ng hotel sa KAUST.",
+  "ktbGateYes": "Oo",
+  "ktbGateNo": "Hindi",
+  "ktbGateNeed": "Kailangan mo ito para makapasok sa KAUST. I-book ang gate access mo rito:",
+  "ktbGateBtn": "Mag-book ng KAUST gate access",
+  "ktbGateErr": "Sumagot: mayroon ka bang gate access sa KAUST?",
+  "ktbGateHave": "Mayroon na ako",
+  "ktbStGate": "Gate: {0}"
 }

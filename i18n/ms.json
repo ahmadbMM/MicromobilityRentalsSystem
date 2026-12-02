@@ -12084,5 +12084,14 @@
   "ktbTbaSw": "Waktu berkumpul akan diumumkan",
   "sessEventKtbusHint": "Pengangkutan KAUST Triathlon untuk ahli komuniti: tempat duduk bas 100, basikal dalam van 50, kedua-duanya 120, dibayar melalui pindahan bank dengan resit yang disahkan pasukan kami. Satu tempat setiap orang, tiada had. Ditonjolkan dalam MicroMobility Experiences.",
   "ktbErrBusFull": "Bas sudah penuh. Anda masih boleh menghantar basikal anda dengan van.",
-  "ktbBusSeatsLbl": "Tempat duduk bas"
+  "ktbBusSeatsLbl": "Tempat duduk bas",
+  "ktbGateQ": "Adakah anda mempunyai akses pintu masuk KAUST?",
+  "ktbGateS": "Anda mendapatkannya melalui pautan semasa mendaftar untuk perlumbaan triatlon, atau semasa menempah hotel di KAUST.",
+  "ktbGateYes": "Ya",
+  "ktbGateNo": "Tidak",
+  "ktbGateNeed": "Anda memerlukannya untuk masuk ke KAUST. Tempah akses pintu masuk di sini:",
+  "ktbGateBtn": "Tempah akses pintu masuk KAUST",
+  "ktbGateErr": "Jawab: adakah anda mempunyai akses pintu masuk KAUST?",
+  "ktbGateHave": "Saya sudah ada",
+  "ktbStGate": "Pintu masuk: {0}"
 }

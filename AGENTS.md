@@ -2304,6 +2304,11 @@ id suffix `-kb` (NC_ID). `_isKtbus(s)`. KIND_TRAITS: no bike, no breakfast, no g
 - **Staff**: Bookings' Race column becomes Transport (`_ktbStCell`: option, reference, `_vtStaffChip`), `_ktbSumHtml` "Bus seats N ·
   Bikes on van N", row menu Transport (`_ktbStEdit`, writes kt_trans; the server reprices unless paid), new-session kind
   (`_on_renderSessions_kb`: 500 places, 05:00, TBA on). Desk adds work as for any kind; set the option from the row menu.
+- **KAUST gate access** (the user, 2026-12-02; migration 20261202230000_ktbus_gate): the review (last step) asks a required
+  Yes / No "Do you have KAUST gate access?" (`_ktbGateStepHtml`, S.regKtbGate); No shows the booking link at once
+  (`KTB_GATE_URL`, `_ktbGateLinkHtml`) and does not block. Saved after the option with `customer_set_kt_gate(p_id,p_token,p_entry,
+  p_yes)` (queue_entries.kt_gate, row field `ktGate`). The ticket shows the box with the link and "I have it now" until the answer
+  is Yes (`_ktbGateTkHtml`); staff's Transport cell says "Gate: Yes / No / —" (`_ktbGateSt`).
 - **The bus has 15 seats** (the user, 2026-12-02: "15 seats only"; migration 20261202190000_ktbus_bus_cap): `bike_slots._bus`
   (default 15, `_ktbCap`; "Bus seats" field beside the TBA switch in the editor and new form, `_ktbBusVal`). Seats = live rows with
   kt_trans bus/both; the van has no cap. Server: `_kt_bus_cap`, `_kt_bus_check` (advisory lock, BUS_FULL) from

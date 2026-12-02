@@ -91,6 +91,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     const rows = await captureBookingRows(page);
     const sets = await captureRpc(page, 'customer_set_kt_trans', { ok: true, kt_trans: 'both', price: 120 });
     const sent = await captureRpc(page, 'customer_vl_ticket', true);
+    const gates = await captureRpc(page, 'customer_set_kt_gate', { ok: true, kt_gate: false });
     await page.evaluate(`selectEvent('community')`);
     await page.locator('#tab-register .sess-card.ktb-card').click();
     await expect.poll(() => page.evaluate('S.selSession')).toBe(KB);
@@ -115,10 +116,29 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     await expect(page.locator('#tab-register')).toContainText('Bus seat + bike on the van');
     await expect(page.locator('#tab-register .cu-sum-total')).toContainText('120');
     await expect(page.locator('#tab-register #promo-toggle, #tab-register .promo-box')).toHaveCount(0);
+    // the last step: KAUST gate access, Yes or No, required; No shows the booking link and still lets the booking through
+    const kg = page.locator('#ktb-gate-wrap');
+    await expect(kg.locator('.ktb-gate-q')).toHaveText('Do you have KAUST gate access?');
+    await expect(kg).toContainText('when you register for the triathlon race, or when you book your hotel at KAUST');
     await page.locator('#reg-waiver-cb').check();
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect(page.locator('.toast').filter({ hasText: 'do you have KAUST gate access?' })).toBeAttached();
+    expect(rows.length).toBe(0);
+    await kg.locator('[data-gate="yes"]').click();
+    await expect(page.locator('#ktb-gate-wrap .ktb-gate-go')).toHaveCount(0);
+    await page.locator('#ktb-gate-wrap [data-gate="no"]').click();
+    const go = page.locator('#ktb-gate-wrap a.ktb-gate-go');
+    await expect(go).toHaveText('Book KAUST gate access');
+    await expect(go).toHaveAttribute('href', 'https://vms.kaust.edu.sa/Public/EventVisitors/VisitorsInformation?UniqueKey=hbEjIKUn1AcTFvUXKuUMevPkFJE767s1A');
+    await expect(go).toHaveAttribute('target', '_blank');
+    await expect(go).toHaveAttribute('rel', 'noopener');
+    await expect(page.locator('#ktb-gate-wrap')).toContainText('You need it to enter KAUST.');
+    if (!(await page.locator('#reg-waiver-cb').isChecked())) await page.locator('#reg-waiver-cb').check();
     await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0]).toMatchObject({ session_id: KB, type_preference: 'None' });
+    await expect.poll(() => gates.length).toBe(1);
+    expect(gates[0]).toMatchObject({ p_id: 'c1', p_entry: rows[0].id, p_yes: false });
     await expect.poll(() => sets.length).toBe(1);
     expect(sets[0]).toMatchObject({ p_id: 'c1', p_opt: 'both', p_entry: rows[0].id });
     // straight to the bank details: MicroMobility's Alinma account, the server's price, the reference
@@ -161,6 +181,23 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     expect(html).not.toContain('Payment needed');
     expect(html).toContain('#3');
     expect(html).toContain('Receipt confirmed');
+  });
+
+  test('the ticket keeps the gate access link until the rider has it; Yes hides it', async ({ page }) => {
+    const no = row('m4', { kt_gate: false });
+    await custBoot(page, { queue_entries: [no], 'rpc:my_bookings': [no] });
+    const calls = await captureRpc(page, 'customer_set_kt_gate', { ok: true, kt_gate: true });
+    await page.evaluate(`setCustTab('myrides')`);
+    const box = page.locator('#tab-myrides .ktb-gate-tk');
+    await expect(box.locator('a.ktb-gate-go')).toHaveAttribute('href', /vms\.kaust\.edu\.sa\/Public\/EventVisitors/);
+    await box.locator('.ktb-gate-have').click();
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]).toMatchObject({ p_entry: 'm4', p_yes: true });
+    await expect(page.locator('#tab-myrides .ktb-gate-tk')).toHaveCount(0);
+    // an old row (not asked) shows the box too
+    const html = await page.evaluate(`_ktbGateTkHtml({id:'z',ktGate:null})`) as string;
+    expect(html).toContain('ktb-gate-go');
+    expect(await page.evaluate(`_ktbGateTkHtml({id:'z',ktGate:true})`)).toBe('');
   });
 
   test('the KAUST Triathlon ticket offers the transport until the account holds one', async ({ page }) => {
@@ -228,6 +265,11 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     // the first migration is as it was applied (no cap there)
     expect(readFileSync('supabase/migrations/20261202160000_ktri_transport.sql', 'utf8')).not.toContain('BUS_FULL');
     expect(readFileSync('supabase/checks/ktri-transport-session-2026-12-04.sql', 'utf8')).toContain('"_bus":15');
+    const g = readFileSync('supabase/migrations/20261202230000_ktbus_gate.sql', 'utf8');
+    expect(g).toContain('alter table public.queue_entries add column if not exists kt_gate boolean;');
+    expect(g).toMatch(/customer_set_kt_gate\(p_id text, p_token text, p_entry text, p_yes boolean\)/);
+    expect(g).toContain("raise exception 'NOT_KTBUS'");
+    expect(g).toContain("values ('20261202230000', 'ktbus_gate')");
   });
 
   test('the server sets the price from the option and keeps the transport to members (migration)', async () => {
@@ -250,7 +292,7 @@ test.describe('@staff:bookings KAUST Triathlon Transport', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await stubSupabase(page, { sessions: [kb, sat], bikes: [], queue_entries: [
       row('q4', { kt_trans: 'both', price: 120, vl_ticket: 'buy', vl_receipt_at: '2099-12-02T10:00:00Z', customer_id: 'c4', name: 'Nora Saleh' }),
-      row('q5', { kt_trans: 'van', price: 50, customer_id: 'c5', name: 'Omar Ali', queue_num: 4 }),
+      row('q5', { kt_trans: 'van', price: 50, customer_id: 'c5', name: 'Omar Ali', queue_num: 4, kt_gate: false }),
       row('q6', { kt_trans: 'bus', price: 100, customer_id: 'c6', name: 'Lina Omar', queue_num: 5 }),
     ] });
     await page.route(/\/rest\/v1\/vl_receipts/, (r) => r.fulfill({ status: 200, headers: JSON_HDR, body: JSON.stringify({ img: 'data:image/png;base64,' + PNG }) }));
@@ -266,6 +308,8 @@ test.describe('@staff:bookings KAUST Triathlon Transport', () => {
     expect(cell).toContain('Bus + van');
     expect(cell).toContain('KB-');
     expect(cell).toContain('Receipt to check');
+    expect(cell).toContain('Gate: —');
+    expect(await page.evaluate(`_ktbStCell(getQueue().find(e=>e.id==='q5'))`)).toContain('Gate: No');
     expect(await page.evaluate(`[_sfTheme(_sessGet('${KB}')),KIND_IC.ktbus,_editSeats(_sessGet('${KB}')),_noGroupAdd(_sessGet('${KB}')),_paidToOrg({paid:true,pay_method:'transfer',sessionId:'${KB}'})]`)).toEqual(['ktri', 'bus', true, true, false]);
     await page.evaluate(`_vtRcptOpen('q4')`);
     await page.locator('#vl-staff-host').getByRole('button', { name: 'Confirm receipt' }).click();
