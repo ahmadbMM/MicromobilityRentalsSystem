@@ -227,7 +227,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     expect(html).toContain('Receipt sent');
     expect(html).toContain('To change, cancel and book again.');
     expect(html).toContain('Round trip to KAUST Urban Beach');
-    expect(html).not.toContain('#3');
+    expect(html).not.toMatch(/#3(?!9;)/); // no number (an escaped apostrophe is &#39;)
     await page.evaluate(`setCustTab('myrides')`);
     const box = page.locator('#tab-myrides .ktb-gate-tk');
     await expect(box.locator('a.ktb-gate-go')).toHaveAttribute('href', GATE);
@@ -240,6 +240,34 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     expect(html).not.toContain('Payment needed');
     expect(html).toContain('#3');
     expect(html).toContain('Receipt confirmed');
+  });
+
+  test('the driver and bus documents: a bus seat sees the gate pass box and the pictures (read on demand, never cached); a van seat does not', async ({ page }) => {
+    const bus = row('m5', { kt_trans: 'both', kt_pair: 'm6', price: 120 });
+    const van = row('m6', { session_id: KV, kt_trans: 'van', price: 50, queue_num: 2 });
+    await custBoot(page, { queue_entries: [bus, van], 'rpc:my_bookings': [bus, van] });
+    const docs = await captureRpc(page, 'customer_kt_bus_docs', []);
+    const html = await page.evaluate(`renderBookingTicket([getQueue().find(e=>e.id==='m5')],{actions:true})`) as string;
+    expect(html).toContain('KAUST gate pass');
+    expect(html).toContain('You must apply for your KAUST gate pass through your hotel, with your own details and the driver&#39;s details below.');
+    expect(html).toContain('ktb-docs-soon');
+    await expect.poll(() => docs.length).toBeGreaterThan(0);
+    expect(docs[0]).toMatchObject({ p_id: 'c1' });
+    expect(await page.evaluate(`_ktbTkHtml(getQueue().find(e=>e.id==='m6'),false)`)).not.toContain('KAUST gate pass');
+    // the pictures, from the call (a tiny generated picture, never a real document)
+    await page.unroute(/\/rest\/v1\/rpc\/customer_kt_bus_docs/);
+    await captureRpc(page, 'customer_kt_bus_docs', [{ label: 'reg', img: 'data:image/png;base64,' + PNG }, { label: 'driver', img: 'data:image/png;base64,' + PNG }]);
+    await page.evaluate(`_ktbDocsLoad(true)`);
+    await expect.poll(() => page.evaluate(`(S._ktbDocs&&S._ktbDocs.v||[]).length`)).toBe(2);
+    await page.evaluate(`setCustTab('myrides')`);
+    const pics = page.locator('#tab-myrides .ktb-docs .ktb-doc img');
+    await expect(pics).toHaveCount(2);
+    await expect(pics.first()).toHaveAttribute('alt', 'Bus registration');
+    await expect(pics.nth(1)).toHaveAttribute('alt', 'Driver ID and licence');
+    await pics.first().click();
+    await expect(page.locator('#photo-lightbox img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+    // kept in memory only: nothing on the device holds the pictures
+    expect(await page.evaluate(`(()=>{let n=0;for(let i=0;i<localStorage.length;i++){const v=localStorage.getItem(localStorage.key(i))||'';if(v.includes('${PNG.slice(0, 24)}'))n++;}return n;})()`)).toBe(0);
   });
 
   test('the KAUST Triathlon ticket offers the transport to a member, found by its kind, until it leaves or the account holds one', async ({ page }) => {
@@ -274,6 +302,14 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     expect(sql).toContain("raise exception 'BIKE_REQUIRED'");
     expect(sql).toContain("check (kt_bike is null or kt_bike in ('own', 'rented'))");
     expect(sql).toContain("values ('20261202230000', 'ktbus_two_sessions')");
+    const d = readFileSync('supabase/migrations/20261202235000_ktbus_bus_docs.sql', 'utf8');
+    expect(d).toContain('alter table public.kt_bus_docs enable row level security;');
+    expect(d).toContain('revoke all on table public.kt_bus_docs from public, anon, authenticated;');
+    expect(d).toContain("_staff_mod('sessions', true)");
+    expect(d).toContain("and q.kt_trans in ('bus', 'both')");
+    expect(d).toContain("cron.schedule('mm-kt-bus-docs'");
+    expect(d).toContain("(now() at time zone 'Asia/Riyadh')::date - 2");
+    expect(d).toContain("values ('20261202235000', 'ktbus_bus_docs')");
     for (const f of ['20261202160000_ktri_transport.sql', '20261202190000_ktbus_bus_cap.sql']) expect(readFileSync(`supabase/migrations/${f}`, 'utf8')).not.toContain('kt_pair');
     const chk = readFileSync('supabase/checks/ktri-transport-sessions-2026-12-03.sql', 'utf8');
     expect(chk).toContain("('2026-12-03-kb', 'Thursday', '2026-12-03', 15, 'open', '{\"_time\":\"17:00 - 17:00\",\"_tba\":false,\"_veh\":\"bus\"}'");
@@ -319,6 +355,37 @@ test.describe('@staff:bookings KAUST Triathlon Transport', () => {
     await page.locator('#vl-staff-host').getByRole('button', { name: 'Confirm receipt' }).click();
     await expect.poll(() => calls.length).toBe(1);
     expect(calls[0]).toEqual({ p_entry_id: 'q4', p_ok: true });
+  });
+
+  test('the bus session editor: the driver and bus documents, listed, uploaded and deleted; none on the van session', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await stubSupabase(page, { sessions: [kb, kv, sat], bikes: [], queue_entries: [] });
+    const list = await captureRpc(page, 'staff_kt_bus_docs', [{ id: 'd1', label: 'reg', img: 'data:image/png;base64,' + PNG, sort: 0 }]);
+    const puts = await captureRpc(page, 'staff_kt_bus_docs_put', 'd2');
+    const dels = await captureRpc(page, 'staff_kt_bus_docs_del', true);
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setStaffTab('sessions');startEditSession('${KB}')`);
+    const box = page.locator('.ktb-docs-st');
+    await expect(box).toContainText('Driver and bus documents');
+    await expect.poll(() => list.length).toBeGreaterThan(0);
+    expect(list[0]).toEqual({ p_session: KB });
+    await expect(box.locator('.ktb-doc-row')).toHaveCount(1);
+    await expect(box.locator('.ktb-doc-row')).toContainText('Bus registration');
+    await box.locator('#ktb-doc-kind').selectOption('driver');
+    await box.locator('.ktb-doc-pick input[type=file]').setInputFiles({ name: 'd.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
+    await expect.poll(() => puts.length).toBe(1);
+    expect(puts[0]).toMatchObject({ p_session: KB, p_label: 'driver' });
+    expect(String(puts[0].p_img)).toMatch(/^data:image\/jpeg;base64,/);
+    // Delete asks twice
+    await box.locator('.ktb-doc-row button').first().click();
+    expect(dels.length).toBe(0);
+    await box.locator('.ktb-doc-row button').first().click();
+    await expect.poll(() => dels.length).toBe(1);
+    expect(dels[0]).toEqual({ p_id: 'd1' });
+    await page.evaluate(`startEditSession('${KV}')`);
+    await expect(page.locator('.ktb-docs-st')).toHaveCount(0);
   });
 
   test('the new session form makes a Bus or a Bike van session: 15 places, 5 PM, members only, -kb / -kv', async ({ page }) => {

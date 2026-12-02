@@ -12113,5 +12113,19 @@
   "ktbBikeErr": "Responda: de quem é a bicicleta que vai na van?",
   "ktbBikeK": "Sua bicicleta",
   "ktbBikeOwnS": "Bicicleta própria",
-  "ktbBikeRentedS": "Alugada na MicroMobility"
+  "ktbBikeRentedS": "Alugada na MicroMobility",
+  "ktbDocsT": "Passe de acesso à KAUST",
+  "ktbDocsTxt": "Você deve solicitar seu passe de acesso à KAUST pelo seu hotel, com seus dados e os dados do motorista abaixo.",
+  "ktbDocsSoon": "Os dados do motorista aparecerão aqui em breve.",
+  "ktbDocRegL": "Documento do ônibus",
+  "ktbDocDrvL": "Identidade e habilitação do motorista",
+  "ktbDocsSt": "Documentos do motorista e do ônibus",
+  "ktbDocsStHint": "Os passageiros do ônibus veem estas fotos para solicitar o passe da KAUST. São apagadas 2 dias após a sessão.",
+  "ktbDocsUp": "Enviar foto",
+  "ktbDocsNone": "Ainda não há documentos.",
+  "ktbDocsDel": "Excluir",
+  "ktbDocsDelQ": "Toque de novo para excluir",
+  "ktbDocsKind": "Documento",
+  "ktbDocsLog": "Documento do ônibus adicionado: {0}",
+  "ktbDocsSaved": "Documento salvo"
 }

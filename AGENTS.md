@@ -2335,6 +2335,14 @@ id suffix `-kb` (NC_ID). `_isKtbus(s)`. KIND_TRAITS: no bike, no breakfast, no g
     and shows no receipt chip on it. No change of option after booking ("To change, cancel and book again").
   - The booked page shows both tickets of a pair (`_mdtDone` does not fold ktbus dates into the multi-date summary).
   - Staff summary `_ktbSumHtml`: "Bus: N of 15 · Bike van: N of 15" from each session's own places.
+  - **Driver and bus documents** (the user, 2026-12-02 night: "show these for people reserving the bus"; migration
+    20261202235000_ktbus_bus_docs). PERSONAL DATA, the repos are public: the pictures live only in `kt_bus_docs` (RLS, no
+    policies, functions only), never in the repo, assets, tests (specs use a generated 1 px PNG) or the device's cache.
+    Staff upload / view / delete them in the bus session's editor (`_ktbDocsStaffHtml`: staff_kt_bus_docs,
+    staff_kt_bus_docs_put, staff_kt_bus_docs_del; labels are keys 'reg' / 'driver'). A rider with a live bus seat (bus or
+    both) sees the "KAUST gate pass" box (apply through the hotel with your details and the driver's) and the pictures on
+    the ticket and booked page (`_ktbDocsHtml`, customer_kt_bus_docs, memory only, `_photoZoom` to view). Deleted two days
+    after the session (`_kt_bus_docs_purge`, cron mm-kt-bus-docs).
   - Sessions: `supabase/checks/ktri-transport-sessions-2026-12-03.sql` (2026-12-03-kb and -kv, 15 each, 17:00, _tba false).
 
 ## Wednesday Community Ride (2026-11-25)

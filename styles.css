@@ -16866,6 +16866,13 @@ html[data-staff-theme="dark"] body.view-staff .ev-ktbus{--ev:#6FB2F0;--ev-rgb:11
 .ktb-gate-no{display:grid;gap:8px;font-size:13px;font-weight:600;color:#912018;}
 .ktb-gate-go,.ktb-gate-have{justify-self:start;min-height:44px;}
 .ktb-gate-st{white-space:nowrap;}
+.ktb-docs-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.ktb-doc{margin:0;display:grid;gap:4px;}
+.ktb-doc img{width:100%;height:auto;max-height:220px;object-fit:contain;background:#fff;border:1px solid rgba(21,101,180,.25);border-radius:8px;cursor:zoom-in;}
+.ktb-doc figcaption{font-size:12px;font-weight:600;}
+.ktb-doc-row{display:flex;align-items:center;gap:10px;margin:6px 0;}
+.ktb-doc-th{width:64px;height:48px;object-fit:cover;border-radius:var(--sf-r-xs);cursor:zoom-in;}
+.ktb-docs-up{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;}
 .ktb-sum{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:600;color:var(--kt-blue-dk);}
 html[data-staff-theme="dark"] .ktb-sum{color:#6FB2F0;}
 @media(max-width:400px){.kt-card-title{font-size:20px;}.kt-card-mark{height:26px;}.kt-flow-mark{height:34px;}.kt-know-k{min-width:0;width:100%;}.feat-kt .feat-name.kt-card-title{font-size:18px;}}

@@ -12113,5 +12113,19 @@
   "ktbBikeErr": "Répondez : à qui est le vélo qui part dans la camionnette ?",
   "ktbBikeK": "Votre vélo",
   "ktbBikeOwnS": "Vélo personnel",
-  "ktbBikeRentedS": "Loué chez MicroMobility"
+  "ktbBikeRentedS": "Loué chez MicroMobility",
+  "ktbDocsT": "Laissez-passer KAUST",
+  "ktbDocsTxt": "Vous devez demander votre laissez-passer KAUST via votre hôtel, avec vos propres informations et celles du chauffeur ci-dessous.",
+  "ktbDocsSoon": "Les informations du chauffeur apparaîtront ici bientôt.",
+  "ktbDocRegL": "Carte grise du bus",
+  "ktbDocDrvL": "Pièce d’identité et permis du chauffeur",
+  "ktbDocsSt": "Documents du chauffeur et du bus",
+  "ktbDocsStHint": "Les passagers du bus voient ces photos pour demander leur laissez-passer KAUST. Supprimées 2 jours après la session.",
+  "ktbDocsUp": "Envoyer une photo",
+  "ktbDocsNone": "Aucun document pour l’instant.",
+  "ktbDocsDel": "Supprimer",
+  "ktbDocsDelQ": "Touchez encore pour supprimer",
+  "ktbDocsKind": "Document",
+  "ktbDocsLog": "Document du bus ajouté : {0}",
+  "ktbDocsSaved": "Document enregistré"
 }

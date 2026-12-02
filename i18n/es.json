@@ -12113,5 +12113,19 @@
   "ktbBikeErr": "Responde: ¿de quién es la bici que va en la furgoneta?",
   "ktbBikeK": "Tu bici",
   "ktbBikeOwnS": "Bici propia",
-  "ktbBikeRentedS": "Alquilada en MicroMobility"
+  "ktbBikeRentedS": "Alquilada en MicroMobility",
+  "ktbDocsT": "Pase de acceso a KAUST",
+  "ktbDocsTxt": "Debes solicitar tu pase de acceso a KAUST a través de tu hotel, con tus datos y los datos del conductor de abajo.",
+  "ktbDocsSoon": "Los datos del conductor aparecerán aquí pronto.",
+  "ktbDocRegL": "Registro del autobús",
+  "ktbDocDrvL": "Identificación y licencia del conductor",
+  "ktbDocsSt": "Documentos del conductor y del autobús",
+  "ktbDocsStHint": "Los pasajeros del autobús ven estas fotos para solicitar su pase de KAUST. Se borran 2 días después de la sesión.",
+  "ktbDocsUp": "Subir foto",
+  "ktbDocsNone": "Aún no hay documentos.",
+  "ktbDocsDel": "Eliminar",
+  "ktbDocsDelQ": "Toca otra vez para eliminar",
+  "ktbDocsKind": "Documento",
+  "ktbDocsLog": "Documento del autobús añadido: {0}",
+  "ktbDocsSaved": "Documento guardado"
 }

@@ -12113,5 +12113,19 @@
   "ktbBikeErr": "উত্তর দিন: ভ্যানে কার সাইকেল যাবে?",
   "ktbBikeK": "আপনার সাইকেল",
   "ktbBikeOwnS": "নিজের সাইকেল",
-  "ktbBikeRentedS": "MicroMobility থেকে ভাড়া"
+  "ktbBikeRentedS": "MicroMobility থেকে ভাড়া",
+  "ktbDocsT": "KAUST গেট পাস",
+  "ktbDocsTxt": "আপনার হোটেলের মাধ্যমে, আপনার নিজের ও নিচের চালকের তথ্য দিয়ে KAUST গেট পাসের জন্য আবেদন করতে হবে।",
+  "ktbDocsSoon": "চালকের তথ্য শীঘ্রই এখানে দেখা যাবে।",
+  "ktbDocRegL": "বাসের রেজিস্ট্রেশন",
+  "ktbDocDrvL": "চালকের পরিচয়পত্র ও লাইসেন্স",
+  "ktbDocsSt": "চালক ও বাসের কাগজপত্র",
+  "ktbDocsStHint": "বাসে আসন থাকা যাত্রীরা KAUST গেট পাসের আবেদনের জন্য এই ছবিগুলো দেখেন। সেশনের 2 দিন পরে মুছে যায়।",
+  "ktbDocsUp": "ছবি আপলোড করুন",
+  "ktbDocsNone": "এখনও কোনো কাগজ নেই।",
+  "ktbDocsDel": "মুছুন",
+  "ktbDocsDelQ": "মুছতে আবার চাপুন",
+  "ktbDocsKind": "কাগজ",
+  "ktbDocsLog": "বাসের কাগজ যোগ হয়েছে: {0}",
+  "ktbDocsSaved": "কাগজ সংরক্ষিত হয়েছে"
 }

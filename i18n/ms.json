@@ -12113,5 +12113,19 @@
   "ktbBikeErr": "Jawab: basikal siapa yang dibawa van?",
   "ktbBikeK": "Basikal anda",
   "ktbBikeOwnS": "Basikal sendiri",
-  "ktbBikeRentedS": "Disewa dari MicroMobility"
+  "ktbBikeRentedS": "Disewa dari MicroMobility",
+  "ktbDocsT": "Pas pintu masuk KAUST",
+  "ktbDocsTxt": "Anda perlu memohon pas pintu masuk KAUST melalui hotel anda, dengan butiran anda sendiri dan butiran pemandu di bawah.",
+  "ktbDocsSoon": "Butiran pemandu akan muncul di sini tidak lama lagi.",
+  "ktbDocRegL": "Pendaftaran bas",
+  "ktbDocDrvL": "Kad pengenalan dan lesen pemandu",
+  "ktbDocsSt": "Dokumen pemandu dan bas",
+  "ktbDocsStHint": "Penumpang bas melihat gambar ini untuk memohon pas KAUST. Dipadam 2 hari selepas sesi.",
+  "ktbDocsUp": "Muat naik gambar",
+  "ktbDocsNone": "Belum ada dokumen.",
+  "ktbDocsDel": "Padam",
+  "ktbDocsDelQ": "Ketik sekali lagi untuk memadam",
+  "ktbDocsKind": "Dokumen",
+  "ktbDocsLog": "Dokumen bas ditambah: {0}",
+  "ktbDocsSaved": "Dokumen disimpan"
 }

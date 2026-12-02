@@ -12113,5 +12113,19 @@
   "ktbBikeErr": "Sumagot: kaninong bisikleta ang isasakay sa van?",
   "ktbBikeK": "Ang bisikleta mo",
   "ktbBikeOwnS": "Sariling bisikleta",
-  "ktbBikeRentedS": "Inupahan sa MicroMobility"
+  "ktbBikeRentedS": "Inupahan sa MicroMobility",
+  "ktbDocsT": "KAUST gate pass",
+  "ktbDocsTxt": "Kailangan mong mag-apply ng KAUST gate pass sa pamamagitan ng iyong hotel, gamit ang sarili mong detalye at ang detalye ng driver sa ibaba.",
+  "ktbDocsSoon": "Lalabas dito ang detalye ng driver sa lalong madaling panahon.",
+  "ktbDocRegL": "Rehistro ng bus",
+  "ktbDocDrvL": "ID at lisensya ng driver",
+  "ktbDocsSt": "Mga dokumento ng driver at bus",
+  "ktbDocsStHint": "Nakikita ng mga may upuan sa bus ang mga larawang ito para mag-apply ng KAUST gate pass. Binubura 2 araw pagkatapos ng session.",
+  "ktbDocsUp": "Mag-upload ng larawan",
+  "ktbDocsNone": "Wala pang dokumento.",
+  "ktbDocsDel": "Burahin",
+  "ktbDocsDelQ": "I-tap muli para burahin",
+  "ktbDocsKind": "Dokumento",
+  "ktbDocsLog": "Naidagdag ang dokumento ng bus: {0}",
+  "ktbDocsSaved": "Na-save ang dokumento"
 }
