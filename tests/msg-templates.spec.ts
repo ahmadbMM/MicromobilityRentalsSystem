@@ -77,7 +77,8 @@ test('the rider messages come in English and Arabic, an admin\'s Arabic text fir
   await boot(page, { rm_privacy: { ar: 'تذكير بالخصوصية يا {first_name}' } });
   await page.waitForFunction(`S._tpl&&S._tpl.rm_privacy`);
   await page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${SAT}';renderStaffQueue()`);
-  await page.locator('#tab-queue .rq-msg').first().click();
+  await page.locator('#tab-queue .rq-more').filter({ visible: true }).first().click();
+  await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Messages for this rider' }).click();
   const box = page.locator('#confirm-modal .ca-msg-box');
   await box.locator('.rm-opt[data-rm="ride"]').click();
   await box.locator('[data-rm-lang="ar"]').click(); // the built-in Arabic ride details, the ride's own date and times

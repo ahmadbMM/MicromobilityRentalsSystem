@@ -7110,7 +7110,6 @@ body.view-staff .ca-link{padding-block:4px;margin-block:-4px;} /* 24x24 hit area
 .rm-opt:hover,.rm-opt:focus-visible{border-color:var(--green);background:rgba(var(--green-rgb),.08)}
 .rm-opt b{font-size:var(--sf-fs-md)}
 .rm-opt span{font-size:var(--sf-fs-sm);color:var(--muted);line-height:1.4}
-.rq-msg{display:inline-flex;align-items:center;justify-content:center}
 /* The Saturday ride's groups (2026-10-02): Beg / Int in the Bookings table, the staff pickers */
 .rg-chip{display:inline-block;min-width:30px;text-align:center;padding:2px 7px;border-radius:var(--sf-r-pill,var(--sf-r-pill));font-size:var(--sf-fs-xs);font-weight:600;letter-spacing:0;text-transform:none;border:1px solid rgba(var(--green-rgb),.35);color:var(--green);background:rgba(var(--green-rgb),.08)}
 .rg-chip.rg-int{border-color:var(--border);color:var(--text);background:var(--s3)}
@@ -14507,7 +14506,6 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-r2{display:flex;a
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-r2 .rq-ccl{width:24px;height:24px;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-r2 .rider-sub{display:inline-flex;align-items:center;gap:4px;margin:0;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-r2 .rq-ccin{display:inline-flex;margin:0;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .rq-r2 .rq-msg{width:28px;min-width:28px;height:28px;min-height:28px;padding:0;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .walk-in-badge{white-space:nowrap;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-price .rq-adbtn,body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-price .rq-adchip{display:flex;width:fit-content;margin-top:3px;margin-inline-start:auto;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-wal{display:inline-flex;margin-inline-start:4px;vertical-align:-1px;color:var(--muted);}

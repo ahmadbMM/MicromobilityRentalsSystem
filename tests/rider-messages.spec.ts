@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
-// Every Saturday Social Ride booking carries an envelope in plain sight (not in the ⋯ menu). It
-// opens three messages - ride details, the photo and privacy reminder, road etiquette - each to
+// Every Saturday Social Ride booking has "Messages for this rider" in its ⋯ menu (2026-12-02: no longer an envelope on
+// the card, which read as a message the booking holds). It opens three messages - ride details, the photo and privacy reminder, road etiquette - each to
 // copy or send on WhatsApp. The ride details read the day, the gathering and start times and the
-// meeting point off the session. A JCC booking has no envelope.
+// meeting point off the session. A JCC booking has no such item.
 
 const SAT = 'sat-1', JCC = 'jcc-1';
 const MEET = 'https://maps.app.goo.gl/spec-meet';
@@ -19,6 +19,11 @@ const e = (id: string, sid: string, x: Record<string, unknown> = {}) => ({
   name: 'R ' + id, phone: '0550000009', type_preference: 'Any', size: 'M', status: 'waiting',
   paid: false, price: 0, registered_at: '2099-01-01T10:00:00Z', approval: 'approved', customer_id: 'cust-' + id, ...x });
 
+const rmItem = (page: import('@playwright/test').Page) => page.locator('.row-sheet .pay-menu-opt', { hasText: 'Messages for this rider' });
+async function openMenu(page: import('@playwright/test').Page) {
+  await page.locator('#tab-queue .rq-more').filter({ visible: true }).first().click();
+}
+
 async function boot(page: import('@playwright/test').Page, sid: string, rows: Record<string, unknown>[]) {
   await stubSupabase(page, { sessions, queue_entries: rows, bikes: [] });
   await unlockStaff(page);
@@ -31,9 +36,9 @@ async function boot(page: import('@playwright/test').Page, sid: string, rows: Re
 
 test('a Saturday booking opens its three messages, ride details read off the session', async ({ page }) => {
   await boot(page, SAT, [e('a', SAT), e('p', SAT, { approval: 'pending' }), e('w', SAT, { status: 'waitlist', waitlist_num: 1 })]);
-  // one envelope per booking, whatever its status
-  await expect(page.locator('#tab-queue .rq-msg')).toHaveCount(3);
-  await page.locator('#tab-queue .rq-msg').first().click();
+  await expect(page.locator('#tab-queue .rq-msg')).toHaveCount(0); // no envelope on the card
+  await openMenu(page);
+  await rmItem(page).click();
   const box = page.locator('#confirm-modal .ca-msg-box');
   await expect(box.locator('.rm-opt')).toHaveText([/Ride details/, /Photo & privacy reminder/, /Road etiquette/]);
 
@@ -68,8 +73,9 @@ test('a Saturday booking opens its three messages, ride details read off the ses
   await expect(page.locator('#confirm-modal .ca-msg-box')).toHaveCount(0);
 });
 
-test('a JCC booking carries no envelope', async ({ page }) => {
+test('a JCC booking has no ride messages in its menu', async ({ page }) => {
   await boot(page, JCC, [e('j', JCC, { session_day: 'Sunday', session_date: '2099-10-04', approval: null })]);
-  await expect(page.locator('#tab-queue .rq-more').first()).toBeVisible();
-  await expect(page.locator('#tab-queue .rq-msg')).toHaveCount(0);
+  await openMenu(page);
+  await expect(page.locator('.row-sheet .pay-menu-opt').first()).toBeVisible();
+  await expect(rmItem(page)).toHaveCount(0);
 });
