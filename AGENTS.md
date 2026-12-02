@@ -2298,25 +2298,44 @@ id suffix `-kb` (NC_ID). `_isKtbus(s)`. KIND_TRAITS: no bike, no breakfast, no g
   account) with the reference `_ktbRef` (KB-XXXXXX from the booking id), `customer_vl_ticket` / `vl_receipts` / `staff_vl_receipt`
   take ktbus rows; `_arHold` holds the number and QR while unpaid. Staff Confirm = paid, pay_method transfer, which is OUR money
   (`_paidToOrg` false on ktbus; `_mnySplit` puts it in a `transfer` share, never drawer cash or card; `_mt_core` patched).
-- **Ticket** `_ktbTkHtml` (option with Change until paid or a proof is sent, gathering time, map, round trip, then `_vtTkHtml`).
+- **Ticket** `_ktbTkHtml` (option with "To change, cancel and book again", departure, map, round trip, the gate box, then `_vtTkHtml`).
   The KAUST Triathlon ticket and booked page show `_ktbOfferHtml` ("Need a ride to KAUST?") while the account holds no live ktbus place.
 - Look: the KAUST Triathlon's (`ktri-skin` via `_ktOn`, `_ktbSessCard` with kt classes, featured `.feat-kt`, tickets `th-ktri`).
 - **Staff**: Bookings' Race column becomes Transport (`_ktbStCell`: option, reference, `_vtStaffChip`), `_ktbSumHtml` "Bus seats N ·
   Bikes on van N", row menu Transport (`_ktbStEdit`, writes kt_trans; the server reprices unless paid), new-session kind
   (`_on_renderSessions_kb`: 500 places, 05:00, TBA on). Desk adds work as for any kind; set the option from the row menu.
-- **KAUST gate access** (the user, 2026-12-02; migration 20261202230000_ktbus_gate): the review (last step) asks a required
+- **The bus leaves Thursday 3 Dec 2026 at 5 PM** (the user, 2026-12-02: "put that the bus moves at 5 p.m. thursday 3 december"):
+  session 2026-12-03-kb, `_time` "17:00 - 17:00", `_tba` false. For ktbus the first time of `_time` is the departure:
+  sessionTime says "Bus leaves 5 PM" (`ktbGatherK`), the ticket / step / Details row "Bus leaves: 5 PM · Thursday 3 Dec"
+  (`_ktbWhen`); `_tba` on says "Bus departure time to be announced". The return is "and back", no time. The KAUST Triathlon's
+  "Need a ride to KAUST?" card (`_ktbOfferHtml`) finds the open ktbus session by kind (`_ktbSess`) while it has not left
+  (`_ktbAhead`, KSA) and shows to Community members only (`_infoMember`); the kind itself stays members only.
+- **KAUST gate access** (the user, 2026-12-02; migration 20261202230000_ktbus_two_sessions): the review (last step) asks a required
   Yes / No "Do you have KAUST gate access?" (`_ktbGateStepHtml`, S.regKtbGate); No shows the booking link at once
-  (`KTB_GATE_URL`, `_ktbGateLinkHtml`) and does not block. Saved after the option with `customer_set_kt_gate(p_id,p_token,p_entry,
-  p_yes)` (queue_entries.kt_gate, row field `ktGate`). The ticket shows the box with the link and "I have it now" until the answer
+  (`KTB_GATE_URL`, `_ktbGateLinkHtml`) and does not block. Sent with the booking (`p_gate`) and changed from the ticket with `customer_set_kt_gate(p_id,p_token,p_entry,
+  p_yes)` (queue_entries.kt_gate on both rows of a pair, row field `ktGate`). The ticket shows the box with the link and "I have it now" until the answer
   is Yes (`_ktbGateTkHtml`); staff's Transport cell says "Gate: Yes / No / —" (`_ktbGateSt`).
-- **The bus has 15 seats** (the user, 2026-12-02: "15 seats only"; migration 20261202190000_ktbus_bus_cap): `bike_slots._bus`
-  (default 15, `_ktbCap`; "Bus seats" field beside the TBA switch in the editor and new form, `_ktbBusVal`). Seats = live rows with
-  kt_trans bus/both; the van has no cap. Server: `_kt_bus_cap`, `_kt_bus_check` (advisory lock, BUS_FULL) from
-  customer_set_kt_trans and the price trigger (staff may go over; a row holding a seat keeps it). Riders see no count:
-  `kt_bus_full(p_session)` -> boolean greys Bus seat / Bus + van with "Full" (`_ktbFullLoad`, `S._ktbFullM`); BUS_FULL says
-  `ktbErrBusFull`. Staff summary "Bus seats N of CAP · Bikes on van N".
-- DB: `supabase/migrations/20261202160000_ktri_transport.sql`; session `supabase/checks/ktri-transport-session-2026-12-04.sql`
-  (run after the app and the migration are live). Tests: `tests/ktbus.spec.ts`.
+- **Two sessions, a bus and a bike van, 15 places each** (the user, 2026-12-02 evening: "the bus can hold 15 and van can hold 15,
+  add them as sessions in the staff panel and allow admins to modify on them and add manually and do as they can do in other
+  sessions"; migration 20261202230000_ktbus_two_sessions, which supersedes the single-session bus cap of 20261202190000 and
+  the option change of customer_set_kt_trans, now NO_CHANGE). Both ride_kind ktbus, told apart by `bike_slots._veh` ('bus' |
+  'van'; `_ktbVeh`, `_ktbVan`, `_ktbPairSess` = the same day's other one); ids -kb / -kv; each its own capacity, run by staff
+  like any session (the new-session form asks Bus / Bike van, `_ktbVehSet`, S.newSessVeh; the editor keeps `_veh`). Riders
+  see the bus session alone (`_evMatch` community and `_featLand` leave the van out; its card is named for the service).
+  - Booking: one call `customer_book_kt_trans(p_id,p_token,p_bus,p_van,p_opt,p_gate,p_waiver,p_bike)` from `_ktbBook` (it
+    replaces customer_create_booking for the kind, `_submitReg`): bus -> a bus row, van -> a van row, both -> one each linked
+    by `kt_pair` (bus row 120, van row 0; `_ktbRowPrice` = the server's `_kt_row_price`). Full is `kt_trans_full(p_bus,p_van)`
+    -> {bus, van} (`_ktbFullLoad`, `_ktbOff`: a full bus greys Bus seat and Bus + van, a full van Van and Bus + van; never a
+    count); BUS_FULL / VAN_FULL from the server send the rider back to the options. One transport booking per account.
+  - Whose bike goes on the van (the user: "when choosing the van make sure to ask the customer if he owns a bike or was it
+    rented from micromobility"): own / rented, asked for van and both (`_ktbBikeStepHtml`, S.regKtbBike, `kt_bike`,
+    BIKE_REQUIRED); the ticket's "Your bike" line and staff's cell say it.
+  - A pair moves together (`_kt_pair_follow`): the bus row paid marks the van row paid at 0; either cancelled cancels the
+    other. The van row's ticket says it is paid with the bus seat (`ktbPairNote`); staff's cell marks "with van" / "with bus"
+    and shows no receipt chip on it. No change of option after booking ("To change, cancel and book again").
+  - The booked page shows both tickets of a pair (`_mdtDone` does not fold ktbus dates into the multi-date summary).
+  - Staff summary `_ktbSumHtml`: "Bus: N of 15 · Bike van: N of 15" from each session's own places.
+  - Sessions: `supabase/checks/ktri-transport-sessions-2026-12-03.sql` (2026-12-03-kb and -kv, 15 each, 17:00, _tba false).
 
 ## Wednesday Community Ride (2026-11-25)
 The user: "create a new session called Wednesday Community Ride, a hybrid between Petromin Wednesday and Saturday Social
