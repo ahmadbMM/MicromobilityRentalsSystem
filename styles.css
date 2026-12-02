@@ -17294,7 +17294,7 @@ body.mch-open{overflow:hidden;}
 .mch-tier{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:rgba(var(--green-rgb),.14);font-size:12px;font-weight:700;color:var(--green-d,#0c7a3d);}
 .mch-price-mem{margin-top:2px;font-size:13px;color:var(--ink-2);}
 .mch-lbl{margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--ink-2);}
-.mch-sizes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.mch-sizes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;} /* one row, as many columns as the item has sizes (2026-12-02: XS for the T-shirt, 3XL for the hoodie) */
 .mch-size{display:grid;justify-items:center;align-content:center;min-height:44px;padding:4px 2px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;}
 .mch-size small{font-size:10px;font-weight:600;color:var(--ink-3);}
 .mch-size.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);}

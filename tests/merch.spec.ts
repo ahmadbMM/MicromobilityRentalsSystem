@@ -11,17 +11,19 @@ import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/s
 const J = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
 type Row = Record<string, unknown>;
 type Call = { fn: string; body: Row };
-const SZ = ['S', 'M', 'L', 'XL', '2XL'];
-const sizes = (out: string[] = []) => Object.fromEntries(SZ.map((z) => [z, !out.includes(z)]));
-const items = (o: { teeOut?: string[] } = {}) => [
-  { id: 'tee', name: 'T-shirt', name_ar: 'تي شيرت', price_full: 165, price_member: 132, sizes: { black: sizes(o.teeOut), white: sizes() } },
-  { id: 'hoodie', name: 'Hoodie', name_ar: 'هودي', price_full: 275, price_member: 220, sizes: { black: sizes(), white: sizes(SZ) } },
+// Since 20261202220000 (the owner, 2026-12-02): the T-shirt black and white, XS to 2XL; the hoodie black only, S to 3XL.
+// The answer's keys come in the database's order (jsonb sorts them), not the page's: the page orders them itself.
+const TEE = ['XS', 'S', 'M', 'L', 'XL', '2XL'], HOOD = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+const sizes = (zs: string[], out: string[] = []) => Object.fromEntries([...zs].sort().map((z) => [z, !out.includes(z)]));
+const items = (o: { teeOut?: string[]; whiteOut?: boolean } = {}) => [
+  { id: 'tee', name: 'T-shirt', name_ar: 'تي شيرت', price_full: 165, price_member: 132, sizes: { black: sizes(TEE, o.teeOut), white: sizes(TEE, o.whiteOut ? TEE : []) } },
+  { id: 'hoodie', name: 'Hoodie', name_ar: 'هودي', price_full: 275, price_member: 220, sizes: { black: sizes(HOOD) } },
 ];
 const pub = (o: Row = {}) => ({ open: true, ktri_open: true, ktri_until: '2026-12-04', vat_no: null, cr_no: null, size_chart: null, items: items(), ...o });
 const BANK = { bank_name: 'Alinma Bank', bank_name_ar: 'مصرف الإنماء', beneficiary: 'Altnql Aldqyq Almhdwdt Company', beneficiary_ar: 'شركة التنقل الدقيق المحدودة', iban: 'SA8205000068206200175000', account_no: '68206200175000' };
 type Db = { pub: Row; tier: string; orders: Row[]; order?: Row; calls: Call[]; staff: Row[]; stock: Row[]; settings: Row; writes: { url: string; body: Row }[] };
 const newDb = (o: Partial<Db> = {}): Db => ({ pub: pub(), tier: 'member', orders: [], calls: [], staff: [], writes: [],
-  stock: ['tee', 'hoodie'].flatMap((i) => ['black', 'white'].flatMap((c) => SZ.map((z) => ({ item_id: i, color: c, size: z, qty: 5 })))),
+  stock: [...['black', 'white'].flatMap((c) => TEE.map((z) => ({ item_id: 'tee', color: c, size: z, qty: 5 }))), ...HOOD.map((z) => ({ item_id: 'hoodie', color: 'black', size: z, qty: 5 }))].reverse(), // any order: the page orders them
   settings: { id: 1, open: true, ...BANK, vat_no: null, cr_no: null, ktri_until: '2026-12-04', size_chart: null }, ...o });
 const unit = (tier: string, it: Row) => (tier === 'full' ? it.price_full : tier === 'member' ? it.price_member : Number(it.price_full) / 2);
 async function merchDb(page: Page, db: Db) {
@@ -112,21 +114,26 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await expect(tee.locator('.mch-price b')).toContainText('132');
     await expect(tee.locator('.mch-tier')).toHaveText('Member price');
     await expect(tee.locator('.mch-price small')).toHaveText('incl. VAT');
-    await expect(tee.locator('.mch-size').nth(3)).toBeDisabled(); // XL sold out in black
-    await expect(tee.locator('.mch-size').nth(3)).toContainText('Sold out');
-    await expect(b.locator('.mch-item[data-item="hoodie"] .mch-size').first()).toBeEnabled();
-    // white hoodie: every size sold out
-    await b.locator('.mch-item[data-item="hoodie"] .mch-colors .mch-tog').nth(1).click();
-    await expect(b.locator('.mch-item[data-item="hoodie"] .mch-none')).toBeVisible();
-    await expect(b.locator('.mch-item[data-item="hoodie"] img')).toHaveAttribute('src', '/assets/merch/hoodie-white-front.webp');
-    await b.locator('.mch-item[data-item="hoodie"] .mch-sides .mch-tog').nth(1).click();
-    await expect(b.locator('.mch-item[data-item="hoodie"] img')).toHaveAttribute('src', '/assets/merch/hoodie-white-back.webp');
-    await b.locator('.mch-item[data-item="hoodie"] .mch-colors .mch-tog').nth(0).click();
+    // each item's colours and sizes are the data's, in the canonical order: the T-shirt XS to 2XL in black and white,
+    // the hoodie S to 3XL in black only
+    await expect(tee.locator('.mch-size')).toHaveText(['XS', 'S', 'M', 'L', 'XLSold out', '2XL']);
+    await expect(tee.locator('.mch-colors .mch-tog')).toHaveText(['Black', 'White']);
+    await expect(tee.locator('.mch-size').nth(4)).toBeDisabled(); // XL sold out in black
+    const hd = b.locator('.mch-item[data-item="hoodie"]');
+    await expect(hd.locator('.mch-size')).toHaveText(['S', 'M', 'L', 'XL', '2XL', '3XL']);
+    await expect(hd.locator('.mch-colors .mch-tog')).toHaveText(['Black']);
+    await expect(hd.locator('.mch-colors .mch-tog')).toHaveAttribute('aria-pressed', 'true');
+    await expect(hd.locator('.mch-size').first()).toBeEnabled();
+    await hd.locator('.mch-sides .mch-tog').nth(1).click();
+    await expect(hd.locator('img')).toHaveAttribute('src', '/assets/merch/hoodie-black-back.webp');
+    // the T-shirt in white: every size sold out
+    await tee.locator('.mch-colors .mch-tog').nth(1).click();
+    await expect(tee.locator('img')).toHaveAttribute('src', '/assets/merch/tee-white-front.webp');
+    await tee.locator('.mch-colors .mch-tog').nth(0).click();
     // two tees in M, one hoodie in L
-    await tee.locator('.mch-size').nth(1).click();
+    await tee.locator('.mch-size').nth(2).click();
     await tee.locator('.mch-step').nth(1).click();
     await tee.locator('.mch-add').click();
-    const hd = b.locator('.mch-item[data-item="hoodie"]');
     await hd.locator('.mch-size').nth(2).click();
     await hd.locator('.mch-add').click();
     await expect(b.locator('.mch-cart .mch-line')).toHaveCount(2);
@@ -176,7 +183,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await expect(tee.locator('.mch-tier')).toHaveText('Event price');
     await expect(b.locator('.mch-pickup input[value="ktri"]')).toHaveCount(0);
     await expect(b.locator('.mch-legal')).toContainText('300000000000003');
-    await tee.locator('.mch-size').nth(0).click();
+    await tee.locator('.mch-size').nth(1).click();
     await tee.locator('.mch-add').click();
     await b.locator('.mch-pickup input[value="branch"]').check();
     await b.locator('#mch-file').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: PNG });
@@ -186,7 +193,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     db.order = { ok: false, error: 'reused' };
     db.pub = pub({ ktri_open: false });
     await b.locator('.mch-line .mch-rm').click();
-    await tee.locator('.mch-size').nth(1).click();
+    await tee.locator('.mch-size').nth(2).click();
     await tee.locator('.mch-add').click();
     await b.locator('.mch-send').click();
     await expect(b.locator('.mch-err')).toContainText('already attached to another order');
@@ -279,8 +286,10 @@ test.describe('@staff:merch the Merch section', () => {
     await staff(page, db);
     await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Stock' }).click();
     const qty = tab(page).locator('.mrc-qty');
-    await expect(qty).toHaveCount(20);
-    await qty.nth(1).fill('12');
+    await expect(qty).toHaveCount(18); // the rows that exist: T-shirt black and white XS-2XL, hoodie black S-3XL
+    await expect(tab(page).locator('.mrc-stock tbody th')).toHaveText(['T-shirt · Black', 'T-shirt · White', 'Hoodie · Black']);
+    await expect(tab(page).locator('.mrc-stock thead th[dir]')).toHaveText(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL']);
+    await qty.nth(2).fill('12');
     await tab(page).locator('.mrc-stock-save').click();
     await expect.poll(() => db.writes.length).toBe(1);
     expect(db.writes[0].body).toEqual({ qty: 12 });
@@ -290,6 +299,10 @@ test.describe('@staff:merch the Merch section', () => {
     await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Settings' }).click();
     await expect(tab(page).locator('#mrc-s-iban')).toHaveValue('SA8205000068206200175000');
     await tab(page).locator('#mrc-s-vat_no').fill('300000000000003');
+    await expect(tab(page).locator('input[aria-label="T-shirt XS"]')).toHaveCount(1);
+    await expect(tab(page).locator('input[aria-label="T-shirt 3XL"]')).toHaveCount(0);
+    await expect(tab(page).locator('input[aria-label="Hoodie 3XL"]')).toHaveCount(1);
+    await expect(tab(page).locator('input[aria-label="Hoodie XS"]')).toHaveCount(0);
     await tab(page).locator('input[aria-label="T-shirt M"]').fill('Chest 104 cm');
     await tab(page).locator('#mrc-s-open').uncheck();
     await tab(page).locator('.mrc-set-save').click();

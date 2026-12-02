@@ -21,7 +21,7 @@
 const MCH_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const MCH_T = {
   title: ['MMC x KAUST collection', 'مجموعة MMC x KAUST', 'Collection MMC x KAUST', 'Colección MMC x KAUST', 'Coleção MMC x KAUST', 'MMC x KAUST کلیکشن', 'MMC x KAUST कलेक्शन', 'MMC x KAUST na koleksyon', 'MMC x KAUST संग्रह', 'MMC x KAUST কালেকশন', 'Koleksi MMC x KAUST'],
-  intro: ['T-shirts and hoodies in black and white. Order here, pay by bank transfer, and collect your order once our team has checked the payment.', 'تيشيرتات وهوديز بالأسود والأبيض. اطلب هنا، وادفع بتحويل بنكي، واستلم طلبك بعد أن يتحقق فريقنا من الدفع.', 'T-shirts et sweats à capuche en noir et blanc. Commandez ici, payez par virement et retirez votre commande une fois le paiement vérifié par notre équipe.', 'Camisetas y sudaderas en negro y blanco. Pide aquí, paga por transferencia y recoge tu pedido cuando nuestro equipo haya comprobado el pago.', 'T-shirts e hoodies em preto e branco. Encomende aqui, pague por transferência e levante a encomenda depois de a nossa equipa confirmar o pagamento.', 'سیاہ اور سفید ٹی شرٹس اور ہوڈیز۔ یہاں آرڈر کریں، بینک ٹرانسفر سے ادائیگی کریں، اور ہماری ٹیم کی تصدیق کے بعد اپنا آرڈر وصول کریں۔', 'काले और सफ़ेद रंग में टी-शर्ट और हुडी। यहाँ ऑर्डर करें, बैंक ट्रांसफ़र से भुगतान करें, और हमारी टीम के भुगतान जाँचने के बाद अपना ऑर्डर लें।', 'Mga T-shirt at hoodie na itim at puti. Mag-order dito, magbayad sa bank transfer, at kunin ang order kapag nasuri na ng aming team ang bayad.', 'कालो र सेतो रङमा टी-सर्ट र हुडी। यहाँ अर्डर गर्नुहोस्, बैंक ट्रान्सफरबाट तिर्नुहोस्, र हाम्रो टोलीले भुक्तानी जाँचेपछि अर्डर लिनुहोस्।', 'কালো ও সাদা রঙে টি-শার্ট ও হুডি। এখানে অর্ডার করুন, ব্যাংক ট্রান্সফারে টাকা দিন, আর আমাদের টিম পেমেন্ট যাচাই করার পর অর্ডার নিন।', 'Baju-T dan hoodie hitam dan putih. Pesan di sini, bayar melalui pindahan bank, dan ambil pesanan selepas pasukan kami menyemak bayaran.'],
+  intro: ['T-shirts and hoodies. Order here, pay by bank transfer, and collect your order once our team has checked the payment.', 'تيشيرتات وهوديز. اطلب هنا، وادفع بتحويل بنكي، واستلم طلبك بعد أن يتحقق فريقنا من الدفع.', 'T-shirts et sweats à capuche. Commandez ici, payez par virement et retirez votre commande une fois le paiement vérifié par notre équipe.', 'Camisetas y sudaderas. Pide aquí, paga por transferencia y recoge tu pedido cuando nuestro equipo haya comprobado el pago.', 'T-shirts e hoodies. Encomende aqui, pague por transferência e levante a encomenda depois de a nossa equipa confirmar o pagamento.', 'ٹی شرٹس اور ہوڈیز۔ یہاں آرڈر کریں، بینک ٹرانسفر سے ادائیگی کریں، اور ہماری ٹیم کی تصدیق کے بعد اپنا آرڈر وصول کریں۔', 'टी-शर्ट और हुडी। यहाँ ऑर्डर करें, बैंक ट्रांसफ़र से भुगतान करें, और हमारी टीम के भुगतान जाँचने के बाद अपना ऑर्डर लें।', 'Mga T-shirt at hoodie. Mag-order dito, magbayad sa bank transfer, at kunin ang order kapag nasuri na ng aming team ang bayad.', 'टी-सर्ट र हुडी। यहाँ अर्डर गर्नुहोस्, बैंक ट्रान्सफरबाट तिर्नुहोस्, र हाम्रो टोलीले भुक्तानी जाँचेपछि अर्डर लिनुहोस्।', 'টি-শার্ট ও হুডি। এখানে অর্ডার করুন, ব্যাংক ট্রান্সফারে টাকা দিন, আর আমাদের টিম পেমেন্ট যাচাই করার পর অর্ডার নিন।', 'Baju-T dan hoodie. Pesan di sini, bayar melalui pindahan bank, dan ambil pesanan selepas pasukan kami menyemak bayaran.'],
   tee: ['T-shirt', 'تيشيرت', 'T-shirt', 'Camiseta', 'T-shirt', 'ٹی شرٹ', 'टी-शर्ट', 'T-shirt', 'टी-सर्ट', 'টি-শার্ট', 'Baju-T'],
   hoodie: ['Hoodie', 'هودي', 'Sweat à capuche', 'Sudadera', 'Hoodie', 'ہوڈی', 'हुडी', 'Hoodie', 'हुडी', 'হুডি', 'Hoodie'],
   black: ['Black', 'أسود', 'Noir', 'Negro', 'Preto', 'سیاہ', 'काला', 'Itim', 'कालो', 'কালো', 'Hitam'],
@@ -109,8 +109,12 @@ const MCH_T = {
   vat: ['VAT number', 'الرقم الضريبي', 'Numéro de TVA', 'Número de IVA', 'Número de IVA', 'VAT نمبر', 'VAT नंबर', 'VAT number', 'VAT नम्बर', 'VAT নম্বর', 'Nombor VAT'],
   cr: ['Commercial registration', 'السجل التجاري', 'Registre du commerce', 'Registro mercantil', 'Registo comercial', 'کمرشل رجسٹریشن', 'वाणिज्यिक पंजीकरण', 'Commercial registration', 'व्यापारिक दर्ता', 'বাণিজ্যিক নিবন্ধন', 'Pendaftaran komersial'],
 };
-const MCH_SIZES = ['S', 'M', 'L', 'XL', '2XL'];
+// The canonical orders. Which colours and sizes an item has comes from the data (merch_stock's rows, as merch_public sends
+// them in item.sizes): since 20261202220000 the T-shirt is black and white, XS to 2XL, the hoodie black only, S to 3XL.
+const MCH_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 const MCH_COLORS = ['black', 'white'];
+function _mchColorsOf(it) { const z = (it && it.sizes) || {}; return MCH_COLORS.filter((c) => z[c] && typeof z[c] === 'object'); }
+function _mchSizesOf(it, c) { const z = ((it && it.sizes) || {})[c] || {}; return MCH_SIZES.filter((s) => s in z); }
 const MCH_PDF_MAX = 2000000;
 const MCH_REF_KEY = 'mm_merch_ref';
 const MCH_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -211,11 +215,12 @@ function _mchPriceHtml(it) {
     ${lbl && u < full ? `<div class="mch-tier">${esc(_mchT(lbl))}</div>` : ''}`;
 }
 function _mchItemHtml(it) {
-  const P = _mchPick(it.id), id = esc(it.id), open = _mchState().d.open;
+  const P = _mchPick(it.id), id = esc(it.id), open = _mchState().d.open, cols = _mchColorsOf(it);
+  if (cols.length && !cols.includes(P.color)) { P.color = cols[0]; P.size = ''; }
   const img = `/assets/merch/${encodeURIComponent(it.id)}-${P.color}-${P.side}.webp`;
   const tog = (k, v, lbl, fn) => `<button type="button" class="mch-tog${P[k] === v ? ' on' : ''}" aria-pressed="${P[k] === v}" data-on-click="${_on(fn, it.id, v)}">${lbl}</button>`;
-  const anyIn = MCH_SIZES.some((z) => _mchIn(it, P.color, z));
-  const sizes = MCH_SIZES.map((z) => { const ok = _mchIn(it, P.color, z); return `<button type="button" class="mch-size${P.size === z ? ' on' : ''}${ok ? '' : ' out'}" aria-pressed="${P.size === z}"${ok && open ? '' : ' disabled'} aria-label="${esc(z + (ok ? '' : ', ' + _mchT('soldOut')))}" data-on-click="${_on('_mchSize', it.id, z)}"><span dir="ltr">${z}</span>${ok ? '' : `<small>${esc(_mchT('soldOut'))}</small>`}</button>`; }).join('');
+  const zs = _mchSizesOf(it, P.color), anyIn = zs.some((z) => _mchIn(it, P.color, z));
+  const sizes = zs.map((z) => { const ok = _mchIn(it, P.color, z); return `<button type="button" class="mch-size${P.size === z ? ' on' : ''}${ok ? '' : ' out'}" aria-pressed="${P.size === z}"${ok && open ? '' : ' disabled'} aria-label="${esc(z + (ok ? '' : ', ' + _mchT('soldOut')))}" data-on-click="${_on('_mchSize', it.id, z)}"><span dir="ltr">${z}</span>${ok ? '' : `<small>${esc(_mchT('soldOut'))}</small>`}</button>`; }).join('');
   return `<section class="mch-item" data-item="${id}" aria-labelledby="mch-n-${id}">
     <div class="mch-pic"><img src="${img}" alt="${esc(_mchItemName(it) + ', ' + _mchT(P.color) + ', ' + _mchT(P.side))}" loading="lazy" decoding="async">
       <div class="mch-sides">${tog('side', 'front', esc(_mchT('front')), '_mchSide')}${tog('side', 'back', esc(_mchT('back')), '_mchSide')}</div></div>
@@ -223,7 +228,7 @@ function _mchItemHtml(it) {
       <h3 class="mch-name" id="mch-n-${id}">${esc(_mchItemName(it))}</h3>
       ${_mchPriceHtml(it)}
       <div class="mch-lbl">${esc(_mchT('colour'))}</div>
-      <div class="mch-colors">${MCH_COLORS.map((c) => tog('color', c, `<span class="mch-dot mch-dot-${c}" aria-hidden="true"></span>${esc(_mchT(c))}`, '_mchColor')).join('')}</div>
+      <div class="mch-colors">${cols.map((c) => tog('color', c, `<span class="mch-dot mch-dot-${c}" aria-hidden="true"></span>${esc(_mchT(c))}`, '_mchColor')).join('')}</div>
       <div class="mch-lbl">${esc(_mchT('size'))}</div>
       <div class="mch-sizes">${sizes}</div>
       ${anyIn ? '' : `<p class="mch-none">${esc(_mchT('allSoldOut'))}</p>`}
@@ -237,8 +242,9 @@ function _mchItemHtml(it) {
 function _mchChartHtml() {
   const M = _mchState(), ch = M.d.size_chart, items = M.d.items || [];
   const has = ch && typeof ch === 'object' && items.some((it) => ch[it.id] && MCH_SIZES.some((z) => String(ch[it.id][z] || '').trim()));
+  const of = (it) => new Set(_mchColorsOf(it).flatMap((c) => _mchSizesOf(it, c))), any = items.map(of), rows = MCH_SIZES.filter((z) => any.some((x) => x.has(z)));
   const tbl = has ? `<table class="mch-chart"><thead><tr><th scope="col">${esc(_mchT('size'))}</th>${items.map((it) => `<th scope="col">${esc(_mchItemName(it))}</th>`).join('')}</tr></thead>
-    <tbody>${MCH_SIZES.map((z) => `<tr><th scope="row" dir="ltr">${z}</th>${items.map((it) => `<td dir="auto">${esc(String((ch[it.id] || {})[z] || '').trim() || '—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+    <tbody>${rows.map((z) => `<tr><th scope="row" dir="ltr">${z}</th>${items.map((it, n) => `<td dir="auto">${any[n].has(z) ? esc(String((ch[it.id] || {})[z] || '').trim() || '—') : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`
     : `<p class="mch-muted">${esc(_mchT('chartNone'))}</p>`;
   return `<details class="mch-sec mch-chartbox"><summary>${esc(_mchT('chartT'))}</summary>${tbl}</details>`;
 }
@@ -319,7 +325,7 @@ function _mchInfoHtml() {
 
 // ── picking ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 function _mchSide(id, v) { _mchPick(id).side = v === 'back' ? 'back' : 'front'; _mchPaint(); }
-function _mchColor(id, v) { const P = _mchPick(id); P.color = MCH_COLORS.includes(v) ? v : 'black'; if (P.size && !_mchIn(_mchItem(id), P.color, P.size)) P.size = ''; _mchPaint(); }
+function _mchColor(id, v) { const P = _mchPick(id); const cs = _mchColorsOf(_mchItem(id)); P.color = cs.includes(v) ? v : cs[0] || 'black'; if (P.size && !_mchIn(_mchItem(id), P.color, P.size)) P.size = ''; _mchPaint(); }
 function _mchSize(id, z) { const P = _mchPick(id); if (!_mchIn(_mchItem(id), P.color, z)) return; P.size = z; _mchPaint(); }
 function _mchQty(id, d) { const P = _mchPick(id); P.qty = Math.max(1, Math.min(10, P.qty + d)); _mchPaint(); }
 function _mchAdd(id) {

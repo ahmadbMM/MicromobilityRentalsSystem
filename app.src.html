@@ -32518,7 +32518,12 @@ const MRC_ST={pending:'mrcStPending',approved:'mrcStApproved',handed:'mrcStHande
 const MRC_TONE={pending:'warning',approved:'success',handed:'muted',rejected:'danger',cancelled:'muted'};
 const MRC_PK={ktri:'mrcPkKtri',branch:'mrcPkBranch',jcc:'mrcPkJcc'};
 const MRC_TIER={full:'mrcTierFull',member:'mrcTierMember',attendee:'mrcTierAttendee',participant:'mrcTierParticipant'};
-const MRC_SIZES=['S','M','L','XL','2XL'],MRC_COLORS=['black','white'],MRC_ITEMS=['tee','hoodie'];
+const MRC_SIZES=['XS','S','M','L','XL','2XL','3XL'],MRC_COLORS=['black','white'],MRC_ITEMS=['tee','hoodie']; // the canonical orders; what exists is merch_stock's rows (20261202220000: T-shirt black and white XS-2XL, hoodie black S-3XL)
+// The rows that exist, in the canonical orders: [{i,c,sizes}] per item and colour, and every size any of them has.
+function _mrcRows(){const st=(S._mrcCfg&&S._mrcCfg.stock)||[],has=(i,c,z)=>st.some(x=>x.item_id===i&&x.color===c&&x.size===z);
+  const rows=MRC_ITEMS.flatMap(i=>MRC_COLORS.map(c=>({i,c,sizes:MRC_SIZES.filter(z=>has(i,c,z))}))).filter(r=>r.sizes.length);
+  return{rows,sizes:MRC_SIZES.filter(z=>rows.some(r=>r.sizes.includes(z)))};}
+function _mrcItemSizes(i){const R=_mrcRows().rows.filter(r=>r.i===i);return MRC_SIZES.filter(z=>R.some(r=>r.sizes.includes(z)));}
 function _mrcV(){return S._mrcV||(S._mrcV={tab:'orders',f:'pending',q:'',pk:'',it:'',n:40,ask:{},reply:{}});}
 async function _mrcLoad(force){
   if(!sb||S._mrcBusy||(!force&&S._mrcAt&&Date.now()-S._mrcAt<6e4))return;
@@ -32640,9 +32645,10 @@ function _mrcQtyOf(i,c,z){const r=((S._mrcCfg&&S._mrcCfg.stock)||[]).find(x=>x.i
 function _mrcQtyIn(k,el){(S._mrcDraft=S._mrcDraft||{})[k]=el.value;}
 function _mrcStockHtml(){
   const ro=!_editOk('merch'),D=S._mrcDraft||{};
-  const tbl=MRC_ITEMS.map(i=>MRC_COLORS.map(c=>`<tr><th scope="row">${esc(_mrcItemName(i))} · ${esc(t(c==='white'?'mrcWhite':'mrcBlack'))}</th>${MRC_SIZES.map(z=>{const k=`${i}|${c}|${z}`,v=D[k]!=null?D[k]:_mrcQtyOf(i,c,z);return`<td><input type="number" class="mrc-qty" min="0" max="9999" step="1" inputmode="numeric" aria-label="${esc(_mrcItemName(i)+' '+t(c==='white'?'mrcWhite':'mrcBlack')+' '+z)}" value="${esc(String(v))}"${ro?' disabled':''} data-on-input="${_on('_mrcQtyIn',k,_EL)}"></td>`;}).join('')}</tr>`).join('')).join('');
+  const W=_mrcRows();
+  const tbl=W.rows.map(({i,c,sizes})=>`<tr><th scope="row">${esc(_mrcItemName(i))} · ${esc(t(c==='white'?'mrcWhite':'mrcBlack'))}</th>${W.sizes.map(z=>{if(!sizes.includes(z))return'<td></td>';const k=`${i}|${c}|${z}`,v=D[k]!=null?D[k]:_mrcQtyOf(i,c,z);return`<td><input type="number" class="mrc-qty" min="0" max="9999" step="1" inputmode="numeric" aria-label="${esc(_mrcItemName(i)+' '+t(c==='white'?'mrcWhite':'mrcBlack')+' '+z)}" value="${esc(String(v))}"${ro?' disabled':''} data-on-input="${_on('_mrcQtyIn',k,_EL)}"></td>`;}).join('')}</tr>`).join('');
   return`<p class="am-meta">${esc(t('mrcStockSub'))}</p>
-    <div class="mrc-tblwrap"><table class="mrc-stock"><thead><tr><th scope="col"></th>${MRC_SIZES.map(z=>`<th scope="col" dir="ltr">${z}</th>`).join('')}</tr></thead><tbody>${tbl}</tbody></table></div>
+    <div class="mrc-tblwrap"><table class="mrc-stock"><thead><tr><th scope="col"></th>${W.sizes.map(z=>`<th scope="col" dir="ltr">${z}</th>`).join('')}</tr></thead><tbody>${tbl}</tbody></table></div>
     ${ro?'':`<div class="ca-actions"><button type="button" class="btn-primary mrc-stock-save"${S._mrcWr?' disabled':''} data-on-click="${_on('_mrcStockSave')}">${esc(t('mrcSave'))}</button></div>`}`;
 }
 // Only the counts that changed, each written over the count staff saw: an order taken since then leaves the row as it is,
@@ -32670,14 +32676,15 @@ function _mrcSettingsHtml(){
   const ro=!_editOk('merch'),s=(S._mrcCfg&&S._mrcCfg.set)||{},d=S._mrcSetD||{},v=k=>d[k]!=null?d[k]:s[k]!=null?s[k]:'',off=ro?' disabled':'';
   const fld=(k,lbl,attrs)=>`<div class="form-group"><label for="mrc-s-${k}">${esc(t(lbl))}</label><input id="mrc-s-${k}" type="text"${attrs||''} value="${esc(String(v(k)))}"${off} data-on-input="${_on('_mrcSetIn',k,_EL)}"></div>`;
   const ch=d.size_chart||s.size_chart||{};
-  const chart=MRC_ITEMS.map(i=>`<tr><th scope="row">${esc(_mrcItemName(i))}</th>${MRC_SIZES.map(z=>`<td><input type="text" maxlength="60" dir="auto" aria-label="${esc(_mrcItemName(i)+' '+z)}" value="${esc(String((ch[i]||{})[z]||''))}"${off} data-on-input="${_on('_mrcChartIn',i,z,_EL)}"></td>`).join('')}</tr>`).join('');
+  const W=_mrcRows(),cs=W.sizes;
+  const chart=MRC_ITEMS.filter(i=>_mrcItemSizes(i).length).map(i=>{const own=_mrcItemSizes(i);return`<tr><th scope="row">${esc(_mrcItemName(i))}</th>${cs.map(z=>!own.includes(z)?'<td></td>':`<td><input type="text" maxlength="60" dir="auto" aria-label="${esc(_mrcItemName(i)+' '+z)}" value="${esc(String((ch[i]||{})[z]||''))}"${off} data-on-input="${_on('_mrcChartIn',i,z,_EL)}"></td>`).join('')}</tr>`;}).join('');
   const open=d.open!=null?!!d.open:!!s.open;
   return`<div class="form-group"><label class="vm-switch"><input type="checkbox" class="web-toggle" role="switch" id="mrc-s-open"${open?' checked':''}${off} data-on-change="${_on('_mrcSetIn','open',_EL)}"><span><b>${esc(t('mrcOpenL'))}</b><span class="am-meta vm-block">${esc(t('mrcOpenHint'))}</span></span></label></div>
     <div class="mrc-grid2">${fld('bank_name','mrcBankName',' maxlength="80"')}${fld('bank_name_ar','mrcBankNameAr',' maxlength="80" dir="rtl"')}${fld('beneficiary','mrcBenef',' maxlength="120"')}${fld('beneficiary_ar','mrcBenefAr',' maxlength="120" dir="rtl"')}${fld('iban','mrcIban',' maxlength="34" dir="ltr" autocapitalize="characters"')}${fld('account_no','mrcAcct',' maxlength="30" dir="ltr" inputmode="numeric"')}${fld('vat_no','mrcVat',' maxlength="30" dir="ltr"')}${fld('cr_no','mrcCr',' maxlength="30" dir="ltr"')}
       <div class="form-group"><label for="mrc-s-ktri_until">${esc(t('mrcKtriUntil'))}</label><input id="mrc-s-ktri_until" type="date" value="${esc(String(v('ktri_until')||''))}"${off} data-on-input="${_on('_mrcSetIn','ktri_until',_EL)}"></div></div>
     <p class="am-meta">${esc(t('mrcVatHint'))}</p>
     <h3 class="mrc-h3">${esc(t('mrcChartT'))}</h3><p class="am-meta">${esc(t('mrcChartHint'))}</p>
-    <div class="mrc-tblwrap"><table class="mrc-stock mrc-chart"><thead><tr><th scope="col"></th>${MRC_SIZES.map(z=>`<th scope="col" dir="ltr">${z}</th>`).join('')}</tr></thead><tbody>${chart}</tbody></table></div>
+    <div class="mrc-tblwrap"><table class="mrc-stock mrc-chart"><thead><tr><th scope="col"></th>${cs.map(z=>`<th scope="col" dir="ltr">${z}</th>`).join('')}</tr></thead><tbody>${chart}</tbody></table></div>
     ${ro?'':`<div class="ca-actions"><button type="button" class="btn-primary mrc-set-save"${S._mrcWr?' disabled':''} data-on-click="${_on('_mrcSetSave')}">${esc(t('mrcSave'))}</button></div>`}`;
 }
 function _mrcChartIn(i,z,el){const d=S._mrcSetD||(S._mrcSetD={}),s=(S._mrcCfg&&S._mrcCfg.set)||{};const ch=d.size_chart||(d.size_chart=JSON.parse(JSON.stringify(s.size_chart||{})));(ch[i]=ch[i]||{})[z]=String(el.value||'').slice(0,60);}
