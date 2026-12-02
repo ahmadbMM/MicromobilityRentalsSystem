@@ -141,6 +141,7 @@ test.describe('@staff:team s10 trust: section rights', () => {
     for (const [role, tabs] of Object.entries(roleTabs)) {
       const line = new RegExp(`when '${role}' then array\\[([^\\]]*)\\]`).exec(sql);
       const dbIds = line ? line[1].replace(/'/g, '').split(',').filter(Boolean) : (role === 'frontdesk' ? ['queue', 'cashier', 'workshop'] : []);
+      if (['admin', 'manager', 'owner'].includes(role)) dbIds.push('merch'); // Merch (2026-12-02): 20261202120000 patches _staff_role_mods to give it to these three
       for (const tab of tabs) expect(dbIds, `${role} opens ${tab}`).toContain(parent[tab] || tab);
     }
   });

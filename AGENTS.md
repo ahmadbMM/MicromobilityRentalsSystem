@@ -5928,3 +5928,33 @@ be retired in favour of the website, so each fix is small and local. Spec: `test
   (no count, no Places row while open), `jcc-rider-cap`, `farm-night` (the plus disabled), `round-two-rider` (no number
   box), `still-coming` (one tap on every kind), `desk-note`, `lockers` (booth), `fix5-ra1-lang` (the description; the
   plural test runs on a staff device), `booked-mark` (Yoga), and `event-info`'s Close is the sheet's own button.
+
+## The MMC x KAUST collection (2026-12-02, migration 20261202120000)
+
+The owner: "create a new featured t-shirts and hoodies selling page on both website and booking app i want it to be pinned in
+the home page on loading ... put the micromobility bank account details and ask them to transfer the money to it in order to
+purchase it and ask them to attach the payment proof and let staff approve it later in order to reserve them a t-shirt, dont
+mark anyone that they are participant or attendee unless staff marks them as one". The page names the collab "MMC x KAUST":
+the owner's own exception to MicroMobility only, for this page alone.
+
+- **Riders.** The landing reads `merch_public` once a load (`_mchPubLoad`); while it says `open`, `_mchCardHtml` is pinned at
+  the TOP of the home (above the greeting) and on the sign-in page (`#mch-auth`), and a centred pop-up shows once per person
+  (`_mchPopMaybe`; localStorage `mm_merch_pop:<account id>`, `mm_merch_pop:device` before sign-in; it waits while another gate
+  or pop-up is up). The page is `rider-merch.js` (stamped `MCH_V`, words in eleven languages in `MCH_T`, deps in
+  `window._mchDeps`): pictures per colour front/back (`assets/merch/<item>-<colour>-<side>.webp`), sizes S-2XL (a sold-out one
+  disabled: the database sends in stock / sold out, never a count), the rider's price with the full one struck through and
+  Member price / Event price, the size chart staff fill in (else a "coming soon" line), the order, the collection (KAUST
+  Triathlon only while `ktri_open`), the bank details with copy buttons, the reference `MK-XXXX` made on the device
+  (`mm_merch_ref`) before the transfer and sent as `p_ref`, the required proof (a picture made small, or a PDF of 2 MB) and
+  Send; My orders with Cancel while one waits; returns, seller, contact, VAT and CR. Signed out: full and member prices and
+  Sign in to order (`S._mchAfter` brings the page back once signed in).
+- **Prices are the server's** (`customer_merch_order`): Event attendee / Event participant tags (staff-given only, never by
+  any booking or check-in) 50% off, else an active Community tag 20% off, else full; merged accounts count.
+- **Staff: Merch** (`data-stab="merch"`, `/merch-orders`, Money after Custom bikes, part `staff-parts/merch.js`,
+  `renderMerch`): Orders (pills by status, search, Filters: collection, item; proof viewer; Approve with the "a screenshot is
+  not proof" line, Reject with a note, Handed over, each a second tap, through `staff_merch_decide`), Stock (20 counts, each
+  written over the count staff saw: `.eq('qty', old)`), Settings (open, bank, VAT, CR, KAUST Triathlon's last day, size
+  chart). Its own section id: `staff_set_access` knows `merch` since the migration, `_staff_role_mods` gives it to admin,
+  manager and owner (and `ROLE_TABS` here); an account with its own list needs Merch ticked. Rail number `_mrcCount`.
+- **Privacy Notice 2026-12-02** (no re-ask): an orders row and a retention line, the proof deleted 30 days after staff decide
+  (`_merch_proof_purge`, pg_cron `mm-merch-proofs`). `tests/merch.spec.ts`.

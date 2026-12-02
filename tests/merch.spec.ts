@@ -1,0 +1,323 @@
+import { test, expect, type Page } from '@playwright/test';
+import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/supabase';
+
+// The MMC x KAUST collection (the owner, 2026-12-02: "create a new featured t-shirts and hoodies selling page on both
+// website and booking app i want it to be pinned in the home page on loading ... put the micromobility bank account
+// details and ask them to transfer the money to it in order to purchase it and ask them to attach the payment proof and
+// let staff approve it later in order to reserve them a t-shirt"; migration 20261202120000).
+// Riders: the home's pinned card, the once-per-person pop-up, the page (rider-merch.js). Staff: the Merch section
+// (/merch-orders). Every function is stubbed here as the migration answers it.
+
+const J = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+type Row = Record<string, unknown>;
+type Call = { fn: string; body: Row };
+const SZ = ['S', 'M', 'L', 'XL', '2XL'];
+const sizes = (out: string[] = []) => Object.fromEntries(SZ.map((z) => [z, !out.includes(z)]));
+const items = (o: { teeOut?: string[] } = {}) => [
+  { id: 'tee', name: 'T-shirt', name_ar: 'تي شيرت', price_full: 165, price_member: 132, sizes: { black: sizes(o.teeOut), white: sizes() } },
+  { id: 'hoodie', name: 'Hoodie', name_ar: 'هودي', price_full: 275, price_member: 220, sizes: { black: sizes(), white: sizes(SZ) } },
+];
+const pub = (o: Row = {}) => ({ open: true, ktri_open: true, ktri_until: '2026-12-04', vat_no: null, cr_no: null, size_chart: null, items: items(), ...o });
+const BANK = { bank_name: 'Alinma Bank', bank_name_ar: 'مصرف الإنماء', beneficiary: 'Altnql Aldqyq Almhdwdt Company', beneficiary_ar: 'شركة التنقل الدقيق المحدودة', iban: 'SA8205000068206200175000', account_no: '68206200175000' };
+type Db = { pub: Row; tier: string; orders: Row[]; order?: Row; calls: Call[]; staff: Row[]; stock: Row[]; settings: Row; writes: { url: string; body: Row }[] };
+const newDb = (o: Partial<Db> = {}): Db => ({ pub: pub(), tier: 'member', orders: [], calls: [], staff: [], writes: [],
+  stock: ['tee', 'hoodie'].flatMap((i) => ['black', 'white'].flatMap((c) => SZ.map((z) => ({ item_id: i, color: c, size: z, qty: 5 })))),
+  settings: { id: 1, open: true, ...BANK, vat_no: null, cr_no: null, ktri_until: '2026-12-04', size_chart: null }, ...o });
+const unit = (tier: string, it: Row) => (tier === 'full' ? it.price_full : tier === 'member' ? it.price_member : Number(it.price_full) / 2);
+async function merchDb(page: Page, db: Db) {
+  await page.route(/\/rest\/v1\/rpc\/(merch_public|customer_merch|customer_merch_order|customer_merch_cancel|staff_merch_orders|staff_merch_proof|staff_merch_decide)\b/, async (route) => {
+    const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
+    let body: Row = {};
+    try { body = route.request().postDataJSON() as Row; } catch { /* no body */ }
+    db.calls.push({ fn, body });
+    const ok = (v: unknown) => route.fulfill({ status: 200, headers: J, body: JSON.stringify(v) });
+    if (fn === 'merch_public') return ok(db.pub);
+    if (fn === 'customer_merch') return ok({ ...db.pub, tier: db.tier, bank: BANK, orders: db.orders, items: (db.pub.items as Row[]).map((it) => ({ ...it, unit: unit(db.tier, it) })) });
+    if (fn === 'customer_merch_order') {
+      const out = db.order ?? { ok: true, ref: body.p_ref, total: 0 };
+      if ((out as Row).ok === true) db.orders = [{ ref: (out as Row).ref, lines: body.p_lines, total: (out as Row).total, pickup: body.p_pickup, status: 'pending', created_at: '2026-12-02T10:00:00Z', reply: null }, ...db.orders];
+      return ok(out);
+    }
+    if (fn === 'customer_merch_cancel') { const o = db.orders.find((x) => x.ref === body.p_ref); if (!o || o.status !== 'pending') return ok({ ok: false, error: 'state' }); o.status = 'cancelled'; return ok({ ok: true }); }
+    if (fn === 'staff_merch_orders') return ok(db.staff.filter((x) => !body.p_status || x.status === body.p_status));
+    if (fn === 'staff_merch_proof') return ok({ proof: PNG_URL, proof_kind: 'image', proof_name: 'receipt.png' });
+    const x = db.staff.find((y) => y.id === body.p_id);
+    if (!x) return ok({ ok: false, error: 'gone' });
+    x.status = body.p_action === 'approve' ? 'approved' : body.p_action === 'handed' ? 'handed' : 'rejected';
+    if (body.p_action === 'reject') x.reply = body.p_reply;
+    return ok({ ok: true, status: x.status, by: 'Spec Staff' });
+  });
+  await page.route(/\/rest\/v1\/merch_(stock|settings)\b/, async (route) => {
+    const req = route.request(), url = req.url();
+    if (req.method() === 'PATCH') {
+      const body = req.postDataJSON() as Row;
+      db.writes.push({ url, body });
+      return route.fulfill({ status: 200, headers: J, body: JSON.stringify(url.includes('merch_settings') ? [{ ...db.settings, ...body }] : [{ qty: body.qty }]) });
+    }
+    if (url.includes('merch_settings')) return route.fulfill({ status: 200, headers: J, body: JSON.stringify(req.headers()['accept']?.includes('vnd.pgrst.object') ? db.settings : [db.settings]) });
+    return route.fulfill({ status: 200, headers: J, body: JSON.stringify(db.stock) });
+  });
+}
+const PNG_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const PNG = Buffer.from(PNG_URL.split(',')[1], 'base64');
+const calls = (db: Db, fn: string) => db.calls.filter((c) => c.fn === fn);
+async function rider(page: Page, db: Db, signedIn = true) {
+  await stubSupabase(page, { bikes: [], customers: [], sessions: [], 'rpc:my_bookings': [] });
+  await merchDb(page, db);
+  if (signedIn) await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
+  await page.goto('/');
+  await waitForSb(page);
+}
+const box = (page: Page) => page.locator('#mch-page .mch-box');
+
+test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
+  test('the card is pinned at the top of the home; the pop-up shows once per account and opens the page', async ({ page }) => {
+    const db = newDb();
+    await rider(page, db);
+    const card = page.locator('#land-events > .mch-card');
+    await expect(card).toBeVisible();
+    await expect(page.locator('#land-events > *').first()).toHaveClass(/mch-card/);
+    await expect(card).toContainText('MMC x KAUST');
+    await expect(card).toContainText('KAUST Triathlon on Fri 4 Dec');
+    const pop = page.locator('#mch-pop .mch-pop');
+    await expect(pop).toBeVisible();
+    expect(await page.evaluate(`localStorage.getItem('mm_merch_pop:c1')`)).toBe('1');
+    await pop.locator('.mch-pop-go').click();
+    await expect(box(page)).toBeVisible();
+    await expect(page.locator('#mch-pop .mch-pop')).toHaveCount(0);
+    await box(page).locator('.mch-x').click();
+    await expect(box(page)).toHaveCount(0);
+    await page.reload();
+    await waitForSb(page);
+    await expect(page.locator('#land-events > .mch-card')).toBeVisible();
+    await page.waitForTimeout(400);
+    await expect(page.locator('#mch-pop .mch-pop')).toHaveCount(0); // seen once on this account
+  });
+
+  test('closed, or a database without the functions: no card and no pop-up', async ({ page }) => {
+    const db = newDb({ pub: pub({ open: false }) });
+    await rider(page, db);
+    await expect.poll(() => calls(db, 'merch_public').length).toBeGreaterThan(0);
+    await page.waitForTimeout(300);
+    await expect(page.locator('.mch-card')).toHaveCount(0);
+    await expect(page.locator('#mch-pop .mch-pop')).toHaveCount(0);
+  });
+
+  test('member prices, sold-out sizes, the cart, collection, bank details with the reference, the required proof, Send and My orders', async ({ page }) => {
+    const db = newDb({ pub: pub({ items: items({ teeOut: ['XL'] }) }), order: { ok: true, ref: 'MK-ABCD', total: 484 } });
+    await rider(page, db);
+    await page.locator('#mch-pop .mch-pop-go').click();
+    const b = box(page), tee = b.locator('.mch-item[data-item="tee"]');
+    await expect(tee.locator('.mch-was')).toContainText('165');
+    await expect(tee.locator('.mch-price b')).toContainText('132');
+    await expect(tee.locator('.mch-tier')).toHaveText('Member price');
+    await expect(tee.locator('.mch-price small')).toHaveText('incl. VAT');
+    await expect(tee.locator('.mch-size').nth(3)).toBeDisabled(); // XL sold out in black
+    await expect(tee.locator('.mch-size').nth(3)).toContainText('Sold out');
+    await expect(b.locator('.mch-item[data-item="hoodie"] .mch-size').first()).toBeEnabled();
+    // white hoodie: every size sold out
+    await b.locator('.mch-item[data-item="hoodie"] .mch-colors .mch-tog').nth(1).click();
+    await expect(b.locator('.mch-item[data-item="hoodie"] .mch-none')).toBeVisible();
+    await expect(b.locator('.mch-item[data-item="hoodie"] img')).toHaveAttribute('src', '/assets/merch/hoodie-white-front.webp');
+    await b.locator('.mch-item[data-item="hoodie"] .mch-sides .mch-tog').nth(1).click();
+    await expect(b.locator('.mch-item[data-item="hoodie"] img')).toHaveAttribute('src', '/assets/merch/hoodie-white-back.webp');
+    await b.locator('.mch-item[data-item="hoodie"] .mch-colors .mch-tog').nth(0).click();
+    // two tees in M, one hoodie in L
+    await tee.locator('.mch-size').nth(1).click();
+    await tee.locator('.mch-step').nth(1).click();
+    await tee.locator('.mch-add').click();
+    const hd = b.locator('.mch-item[data-item="hoodie"]');
+    await hd.locator('.mch-size').nth(2).click();
+    await hd.locator('.mch-add').click();
+    await expect(b.locator('.mch-cart .mch-line')).toHaveCount(2);
+    await expect(b.locator('.mch-order .mch-total b')).toContainText('484');
+    // the bank details: the IBAN in groups of four, its copy without spaces; the reference to write in the note
+    await expect(b.locator('.mch-bank')).toContainText('SA82 0500 0068 2062 0017 5000');
+    await expect(b.locator('.mch-bank')).toContainText('Altnql Aldqyq Almhdwdt Company');
+    await expect(b.locator('.mch-bank')).toContainText('Alinma Bank');
+    const ref = await page.evaluate(`localStorage.getItem('mm_merch_ref')`);
+    expect(ref).toMatch(/^MK-[2-9A-HJ-NP-Z]{4}$/);
+    await expect(b.locator('.mch-refnote')).toContainText(`Write ${ref} in the transfer note`);
+    // Send waits for the collection and the proof
+    await expect(b.locator('.mch-send')).toBeDisabled();
+    await expect(b.locator('.mch-pickup input[value="ktri"]')).toHaveCount(1);
+    await b.locator('.mch-pickup input[value="ktri"]').check();
+    await expect(b.locator('.mch-send')).toBeDisabled();
+    await b.locator('#mch-file').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: PNG });
+    await expect(b.locator('.mch-file')).toContainText('receipt.png');
+    await expect(b.locator('.mch-send')).toBeEnabled();
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-sent')).toContainText('MK-ABCD');
+    const sent = calls(db, 'customer_merch_order')[0].body;
+    expect(sent.p_lines).toEqual([{ item: 'tee', color: 'black', size: 'M', qty: 2 }, { item: 'hoodie', color: 'black', size: 'L', qty: 1 }]); // no price: the server's
+    expect(sent.p_pickup).toBe('ktri');
+    expect(sent.p_ref).toBe(ref);
+    expect(String(sent.p_proof)).toMatch(/^data:image\/jpeg;base64,/);
+    expect(await page.evaluate(`localStorage.getItem('mm_merch_ref')`)).toBeNull(); // a new reference for the next order
+    // My orders: waiting, and a cancel on the second tap
+    const o = b.locator('.mch-mine .mch-o[data-ref="MK-ABCD"]');
+    await expect(o.locator('.mch-st')).toHaveText('Waiting for check');
+    await o.locator('.mch-cancel').click();
+    await expect(o.locator('.mch-cancel')).toHaveText('Tap again to cancel');
+    await o.locator('.mch-cancel').click();
+    await expect(o.locator('.mch-st')).toHaveText('Cancelled');
+    expect(calls(db, 'customer_merch_cancel')[0].body.p_ref).toBe('MK-ABCD');
+    // the returns policy and the seller
+    await expect(b.locator('.mch-legal')).toContainText('Size exchange only');
+    await expect(b.locator('.mch-legal')).not.toContainText('VAT number');
+  });
+
+  test('a refusal is said: sizes sold out meanwhile are marked; a receipt already used is refused; KAUST Triathlon gone after its day', async ({ page }) => {
+    const db = newDb({ tier: 'participant', order: { ok: false, error: 'stock', lines: [{ item: 'tee', color: 'black', size: 'S' }] }, pub: pub({ ktri_open: false, vat_no: '300000000000003' }) });
+    await rider(page, db);
+    await page.locator('#mch-pop .mch-pop-go').click();
+    const b = box(page), tee = b.locator('.mch-item[data-item="tee"]');
+    await expect(tee.locator('.mch-price b')).toContainText('82.50');
+    await expect(tee.locator('.mch-tier')).toHaveText('Event price');
+    await expect(b.locator('.mch-pickup input[value="ktri"]')).toHaveCount(0);
+    await expect(b.locator('.mch-legal')).toContainText('300000000000003');
+    await tee.locator('.mch-size').nth(0).click();
+    await tee.locator('.mch-add').click();
+    await b.locator('.mch-pickup input[value="branch"]').check();
+    await b.locator('#mch-file').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: PNG });
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-err')).toContainText('just sold out');
+    await expect(b.locator('.mch-line.short')).toHaveCount(1);
+    db.order = { ok: false, error: 'reused' };
+    db.pub = pub({ ktri_open: false });
+    await b.locator('.mch-line .mch-rm').click();
+    await tee.locator('.mch-size').nth(1).click();
+    await tee.locator('.mch-add').click();
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-err')).toContainText('already attached to another order');
+  });
+
+  test('signed out: the sign-in page carries the card, the pop-up once per device, full and member prices, and Sign in to order', async ({ page }) => {
+    const db = newDb();
+    await rider(page, db, false);
+    await expect(page.locator('#mch-auth .mch-card')).toBeVisible();
+    await expect(page.locator('#mch-pop .mch-pop')).toBeVisible();
+    expect(await page.evaluate(`localStorage.getItem('mm_merch_pop:device')`)).toBe('1');
+    await page.locator('#mch-pop .mch-pop-go').click();
+    const b = box(page), tee = b.locator('.mch-item[data-item="tee"]');
+    await expect(tee.locator('.mch-price b')).toContainText('165');
+    await expect(tee.locator('.mch-price-mem')).toContainText('132');
+    await expect(b.locator('.mch-bank')).toHaveCount(0);
+    await expect(b.locator('#mch-file')).toHaveCount(0);
+    expect(calls(db, 'customer_merch')).toHaveLength(0);
+    await b.locator('.mch-signin-btn').click();
+    await expect(box(page)).toHaveCount(0);
+    expect(await page.evaluate(`S._mchAfter`)).toBe(true);
+  });
+});
+
+// ── staff ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const O = (id: number, o: Row = {}) => ({ id, ref: 'MK-' + 'ABCDEFGH'.slice(id - 1, id + 3), customer_id: 'c' + id, name: 'Rider ' + id, phone: '+966500000' + String(id).padStart(3, '0'), email: null,
+  lines: [{ item: 'tee', color: 'black', size: 'M', qty: 2, unit: 132 }], tier: 'member', total: 264, pickup: 'ktri', proof_kind: 'image', proof_name: 'r.png', has_proof: true,
+  status: 'pending', created_at: '2026-12-02T09:00:00Z', decided_at: null, decided_by: null, reply: null, handed_at: null, handed_by: null, ...o });
+async function staff(page: Page, db: Db) {
+  await stubSupabase(page, { sessions: [], queue_entries: [], bikes: [], customers: [], site_content: [] });
+  await merchDb(page, db);
+  await unlockStaff(page);
+  await page.goto('/merch-orders');
+  await waitForSb(page);
+  await page.waitForFunction(`S.view==='staff'&&S.staffTab==='merch'`);
+}
+const tab = (page: Page) => page.locator('#tab-merch');
+const row = (page: Page, id: number) => tab(page).locator(`.mrc-row[data-mrc="${id}"]`);
+
+test.describe('@staff:merch the Merch section', () => {
+  test('orders: waiting ones first, the bank-app line beside Approve, two taps to approve, a reject with its note, handed over, the rail’s number', async ({ page }) => {
+    const db = newDb({ staff: [O(1), O(2), O(3, { status: 'approved' }), O(4, { status: 'rejected', reply: 'No transfer' })] });
+    await staff(page, db);
+    await expect(tab(page).locator('h1.page-title')).toHaveText('Merch');
+    await expect(tab(page).locator('.mrc-row')).toHaveCount(2); // the Waiting pill
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="merch"] .tab-badge')).toHaveText('2');
+    const r1 = row(page, 1);
+    await expect(r1.locator('.mrc-check')).toContainText('A screenshot is not proof');
+    await expect(r1.locator('.mrc-check')).toContainText('SAR 264');
+    await expect(r1.locator('.mrc-check')).toContainText('MK-ABCD');
+    await r1.locator('.mrc-approve').click();
+    await expect(r1.locator('.mrc-approve')).toContainText('Tap again');
+    expect(calls(db, 'staff_merch_decide')).toHaveLength(0);
+    await r1.locator('.mrc-approve').click();
+    await expect.poll(() => calls(db, 'staff_merch_decide').length).toBe(1);
+    expect(calls(db, 'staff_merch_decide')[0].body).toEqual({ p_id: 1, p_action: 'approve', p_reply: null });
+    await expect(row(page, 1)).toHaveCount(0); // left the Waiting pill
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="merch"] .tab-badge')).toHaveText('1');
+    const r2 = row(page, 2);
+    await r2.locator('.mrc-reject').click();
+    await r2.locator('#mrc-reply-2').fill('We could not find the transfer');
+    await r2.locator('.mrc-reject').click();
+    await expect.poll(() => calls(db, 'staff_merch_decide').length).toBe(2);
+    expect(calls(db, 'staff_merch_decide')[1].body).toEqual({ p_id: 2, p_action: 'reject', p_reply: 'We could not find the transfer' });
+    // Reserved: Handed over
+    await tab(page).locator('.filter-pill', { hasText: 'Reserved' }).click();
+    await expect(tab(page).locator('.mrc-row')).toHaveCount(2);
+    const r3 = row(page, 3);
+    await expect(r3.locator('.mrc-check')).toHaveCount(0);
+    await r3.locator('.mrc-handed').click();
+    await r3.locator('.mrc-handed').click();
+    await expect.poll(() => calls(db, 'staff_merch_decide').length).toBe(3);
+    expect(calls(db, 'staff_merch_decide')[2].body.p_action).toBe('handed');
+    // the proof opens as a picture
+    await tab(page).locator('.filter-pill', { hasText: 'All' }).click();
+    await row(page, 4).locator('.mrc-proof').click();
+    await expect(page.locator('#confirm-modal .mrc-pf img')).toBeVisible();
+    await page.locator('#confirm-modal .mrc-pf .chrome-x').click();
+    // the filters sit behind the Filters button
+    await expect(tab(page).locator('.filter-more')).not.toHaveClass(/open/);
+  });
+
+  test('stock: only the changed counts, each over the count staff saw; settings: the switch, VAT and the size chart', async ({ page }) => {
+    const db = newDb();
+    await staff(page, db);
+    await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Stock' }).click();
+    const qty = tab(page).locator('.mrc-qty');
+    await expect(qty).toHaveCount(20);
+    await qty.nth(1).fill('12');
+    await tab(page).locator('.mrc-stock-save').click();
+    await expect.poll(() => db.writes.length).toBe(1);
+    expect(db.writes[0].body).toEqual({ qty: 12 });
+    expect(db.writes[0].url).toContain('item_id=eq.tee');
+    expect(db.writes[0].url).toContain('size=eq.M');
+    expect(db.writes[0].url).toContain('qty=eq.5');
+    await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Settings' }).click();
+    await expect(tab(page).locator('#mrc-s-iban')).toHaveValue('SA8205000068206200175000');
+    await tab(page).locator('#mrc-s-vat_no').fill('300000000000003');
+    await tab(page).locator('input[aria-label="T-shirt M"]').fill('Chest 104 cm');
+    await tab(page).locator('#mrc-s-open').uncheck();
+    await tab(page).locator('.mrc-set-save').click();
+    await expect.poll(() => db.writes.length).toBe(2);
+    const w = db.writes[1].body;
+    expect(w.vat_no).toBe('300000000000003');
+    expect(w.open).toBe(false);
+    expect(w.size_chart).toEqual({ tee: { M: 'Chest 104 cm' } });
+  });
+
+  test('the section is its own: admin, manager and owner open it, the front desk does not; the Team page may send it', async ({ page }) => {
+    const db = newDb();
+    await staff(page, db);
+    const opens = (role: string) => page.evaluate(`(()=>{setStaffRole('${role}');const ok=_deskTabOk('merch');setStaffRole('admin');return ok;})()`);
+    expect(await opens('manager')).toBe(true);
+    expect(await opens('owner')).toBe(true);
+    expect(await opens('frontdesk')).toBe(false);
+    expect(await page.evaluate(`JSON.stringify(_modSend(['cashier','merch']))`)).toBe('["cashier","merch"]'); // staff_set_access knows it (20261202120000)
+    expect(await page.evaluate(`_sectionName('merch')`)).toBe('Merch');
+  });
+});
+
+test.describe('@build merch', () => {
+  test('rider-merch.js carries every word in eleven languages and is stamped into the page; the privacy notice names the proof', async ({ page }) => {
+    await stubSupabase(page, {});
+    await page.goto('/');
+    await waitForSb(page);
+    expect(await page.evaluate(`MCH_V`)).toMatch(/^[0-9a-f]{10}$/);
+    expect(await page.evaluate(`_mchLoad()`)).toBe(true);
+    const bad = await page.evaluate(`Object.entries(MCH_T).filter(([,r])=>r.length!==11||r.some(w=>!w)).map(([k])=>k)`);
+    expect(bad).toEqual([]);
+    expect(await page.evaluate(`PRIVACY_VERSION`)).toBe('2026-12-02');
+    expect(await page.evaluate(`JSON.stringify(PRIVACY_NOTICE.en)`)).toContain('MMC x KAUST collection order');
+    expect(await page.evaluate(`JSON.stringify(PRIVACY_NOTICE.ar)`)).toContain('MMC x KAUST');
+  });
+});
