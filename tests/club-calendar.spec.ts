@@ -213,7 +213,7 @@ test('@customer:account the migration: a switch on the rider\'s own row, and whi
   const app = readFileSync('app.src.html', 'utf8');
   // ...and the KAUST Triathlon (20261122150000) restates the feed with the kind added to both lists, then the Tee Painting
   // Workshop (20261123150000)
-  expect(app).toContain("const FEAT_KINDS=['yoga','defe5k','farm','ktri','paint'];");
+  expect(app).toContain("const FEAT_KINDS=['yoga','defe5k','farm','ktri','paint','ktbus'];");
   expect(readFileSync('supabase/migrations/20261122150000_kaust_triathlon.sql', 'utf8')).toContain("then k.kind in ('yoga', 'defe5k', 'farm', 'ktri')");
   expect(readFileSync('supabase/migrations/20261123150000_tee_painting.sql', 'utf8')).toContain("then k.kind in ('yoga', 'defe5k', 'farm', 'ktri', 'paint')");
   // the Wednesday Community Ride (20261125170000): its own kind, featurable by the switch, never featured by default
@@ -221,6 +221,10 @@ test('@customer:account the migration: a switch on the rider\'s own row, and whi
   expect(wc).toContain("'blood', 'yoga', 'farm', 'event', 'ktri', 'paint', 'wed') then s.ride_kind");
   expect(wc).toContain("or (k.kind in ('saturday', 'petromin', 'swim', 'defe5k', 'yoga', 'farm', 'ktri', 'paint', 'wed')");
   expect(wc).toContain("then k.kind in ('yoga', 'defe5k', 'farm', 'ktri', 'paint')");
+  // the KAUST Triathlon Transport (20261202160000): featured as made, patched into the live feed
+  const kb = readFileSync('supabase/migrations/20261202160000_ktri_transport.sql', 'utf8');
+  expect(kb).toContain("then k.kind in ('yoga', 'defe5k', 'farm', 'ktri', 'paint', 'ktbus')");
+  expect(kb).toContain("'blood', 'yoga', 'farm', 'event', 'ktri', 'paint', 'wed', 'ktbus') then s.ride_kind");
   for (const f of ['calendar_link', 'calendar_feed', 'calendar_club_set']) {
     expect(code).toContain(`grant execute on function public.${f}(`);
     expect(readFileSync('supabase/checks/security-attributes.sql', 'utf8')).toContain(`('${f}',`);

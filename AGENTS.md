@@ -2278,6 +2278,35 @@ gathering (start and end, like yoga); activity waiver; one place per account (`_
   name = the session's own title, ورشة الرسم على التيشيرت. Catalogue row: migration `20261124100000_tee_painting_badge`
   (sort 94). Tests: `tests/tee-painting.spec.ts`.
 
+## KAUST Triathlon Transport (2026-12-02, migration 20261202160000)
+The user: "add a new service to be reserved that allows community members to book a seat on the bus heading to kaust triathlon,
+the meeting point is the same as saturday social ride the gathering time will be announced later add 2 types of services, one is
+the bus heading to kaust for 100 sar the second is the van taking their bike to kaust for 50 sar, and if both together it costs
+135 sar". Picks: bank transfer + proof, staff approve (as the Arena race); no place limit; featured AND offered inside the KAUST
+Triathlon booking; round trip.
+`ride_kind 'ktbus'` (event_kind community, open_to_all false, paid_ride true, price 0, no approval, hide_queue, 500 places),
+id suffix `-kb` (NC_ID). `_isKtbus(s)`. KIND_TRAITS: no bike, no breakfast, no gathering pair, one place per account
+(`_ktbus_entry_guard` ONE_PER_SESSION), editSeats. Featured (FEAT_KINDS), members only (lock mark via `_moMark`).
+- **Options** `KTB_OPTS` (bus 100, van 50, both 135; short names Bus / Van / Bus + van). Step 2 `_ktbPanelHtml` (S.regKtbOpt);
+  after the booking `_ktbSave` -> `customer_set_kt_trans(p_id,p_token,p_entry,p_opt)` (queue_entries.kt_trans); the server prices
+  the row from the option (`_kt_trans_price`, trigger `trg_enforce_booking_price_kb`, `_fare_now`). `_evSeatPrice(s,e)` reads the
+  option (the booking's, or the step's). No promo box, no Wallet credit, no lockers, no Apple pass (`_walletOk`).
+- **Where and when**: the Saturday ride's meeting point (`_ownMapUrl` falls back to `_wcMeetUrl()`; `_venueName` = Meeting
+  point); the gathering time is To be announced while `bike_slots._tba` is on (`_ktbTba`, `_ktbTimeTxt`, sessionTime); staff
+  untick "Gathering time to be announced" in the editor / new form (`_ktbTbaSwitch`) and set the time. Round trip to KAUST Urban Beach.
+- **Paying**: the Arena race's transfer flow: `_vtAsk` opens on the bank details at once (`KTB_BANK`, Alinma, MicroMobility's own
+  account) with the reference `_ktbRef` (KB-XXXXXX from the booking id), `customer_vl_ticket` / `vl_receipts` / `staff_vl_receipt`
+  take ktbus rows; `_arHold` holds the number and QR while unpaid. Staff Confirm = paid, pay_method transfer, which is OUR money
+  (`_paidToOrg` false on ktbus; `_mnySplit` puts it in a `transfer` share, never drawer cash or card; `_mt_core` patched).
+- **Ticket** `_ktbTkHtml` (option with Change until paid or a proof is sent, gathering time, map, round trip, then `_vtTkHtml`).
+  The KAUST Triathlon ticket and booked page show `_ktbOfferHtml` ("Need a ride to KAUST?") while the account holds no live ktbus place.
+- Look: the KAUST Triathlon's (`ktri-skin` via `_ktOn`, `_ktbSessCard` with kt classes, featured `.feat-kt`, tickets `th-ktri`).
+- **Staff**: Bookings' Race column becomes Transport (`_ktbStCell`: option, reference, `_vtStaffChip`), `_ktbSumHtml` "Bus seats N ·
+  Bikes on van N", row menu Transport (`_ktbStEdit`, writes kt_trans; the server reprices unless paid), new-session kind
+  (`_on_renderSessions_kb`: 500 places, 05:00, TBA on). Desk adds work as for any kind; set the option from the row menu.
+- DB: `supabase/migrations/20261202160000_ktri_transport.sql`; session `supabase/checks/ktri-transport-session-2026-12-04.sql`
+  (run after the app and the migration are live). Tests: `tests/ktbus.spec.ts`.
+
 ## Wednesday Community Ride (2026-11-25)
 The user: "create a new session called Wednesday Community Ride, a hybrid between Petromin Wednesday and Saturday Social
 Ride, starting point is the same as the Saturday social ride but bikes are not complimentary, it is paid the same way

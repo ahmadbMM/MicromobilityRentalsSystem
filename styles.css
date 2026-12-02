@@ -16843,6 +16843,22 @@ html[data-staff-theme="dark"] body.view-staff .sess-summary-chip.th-ktri .sess-c
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-ev-ktri{--rq-ev:#1565b4;}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-ev-ktri{--rq-ev:#6fb2f0;}
 html[data-staff-theme="dark"] body.view-staff .kt-race-chip{background:rgba(111,178,240,.16);color:#9CCBF3;}
+/* KAUST Triathlon Transport (2026-12-02): the triathlon's look; the options, the offer on its ticket, staff's counts */
+.ev-ktbus{--ev:#1565B4;--ev-rgb:21,101,180;}
+body:not(.view-staff) .ev-ktbus:not(.landing-event-card){--ev:#1565B4;--ev-rgb:21,101,180;}
+html[data-staff-theme="dark"] body.view-staff .ev-ktbus{--ev:#6FB2F0;--ev-rgb:111,178,240;}
+.ktb-opt .ktb-price{font-weight:700;color:var(--kt-blue-dk);}
+.ktb-card .kt-sbr{margin-top:2px;}
+.ktb-from{font-weight:700;color:var(--kt-blue-dk);}
+.ktb-map{font-weight:600;color:var(--kt-blue);}
+.ktb-offer{display:grid;gap:6px;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:linear-gradient(180deg,var(--kt-sky) 0%,#fff 100%);border:1px solid rgba(21,101,180,.3);color:var(--kt-navy);}
+.ktb-offer-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--kt-blue-dk);}
+.ktb-offer-s{font-size:13px;line-height:1.45;}
+.ktb-offer-p{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:600;}
+.ktb-offer-go{justify-self:start;min-height:44px;}
+.ktb-ref{font-size:var(--sf-fs-xs);color:var(--text-2,#555);}
+.ktb-sum{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:600;color:var(--kt-blue-dk);}
+html[data-staff-theme="dark"] .ktb-sum{color:#6FB2F0;}
 @media(max-width:400px){.kt-card-title{font-size:20px;}.kt-card-mark{height:26px;}.kt-flow-mark{height:34px;}.kt-know-k{min-width:0;width:100%;}.feat-kt .feat-name.kt-card-title{font-size:18px;}}
 /* the bike for the race, and the promise to register on the race's own site (2026-11-22) */
 .kt-bike{display:grid;gap:8px;margin-top:16px;}
