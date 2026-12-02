@@ -167,7 +167,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await expect(b.locator('.mch-legal')).not.toContainText('VAT number');
   });
 
-  test('a refusal is said: sizes sold out meanwhile are marked; a receipt already used is refused; KAUST Triathlon gone after its day', async ({ page }) => {
+  test('a refusal is said: sizes sold out meanwhile are marked; a receipt already used is refused; a fourth order waiting is refused; KAUST Triathlon gone after its day', async ({ page }) => {
     const db = newDb({ tier: 'participant', order: { ok: false, error: 'stock', lines: [{ item: 'tee', color: 'black', size: 'S' }] }, pub: pub({ ktri_open: false, vat_no: '300000000000003' }) });
     await rider(page, db);
     await page.locator('#mch-pop .mch-pop-go').click();
@@ -190,6 +190,11 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await tee.locator('.mch-add').click();
     await b.locator('.mch-send').click();
     await expect(b.locator('.mch-err')).toContainText('already attached to another order');
+    // three orders already waiting for the check: a fourth is refused until one is answered or cancelled
+    db.order = { ok: false, error: 'limit' };
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-err')).toContainText('You have 3 orders waiting for our check');
+    expect(calls(db, 'customer_merch_order')).toHaveLength(3);
   });
 
   test('signed out: the sign-in page carries the card, the pop-up once per device, full and member prices, and Sign in to order', async ({ page }) => {

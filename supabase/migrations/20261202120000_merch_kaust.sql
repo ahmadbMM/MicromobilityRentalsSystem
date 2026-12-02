@@ -20,6 +20,7 @@
 --  5. customer_merch(p_id, p_token)           the page for a signed-in rider: + tier, own unit prices, bank, orders.
 --  6. customer_merch_order(p_id, p_token, p_lines, p_pickup, p_proof, p_proof_name, p_ref): p_ref is the reference the
 --     page showed before the transfer (MK-XXXX); kept when free, else a new one is made and returned.
+--     Refused with 'limit' when the person already has 3 orders waiting (pending), counting merged accounts.
 --  7. customer_merch_cancel(p_id, p_token, p_ref)        a pending order only; the stock goes back.
 --  8. staff_merch_orders(p_status)            staff list (no proof), with the buyer's name, phone and email.
 --     staff_merch_proof(p_id)                 one order's proof.
@@ -317,6 +318,13 @@ begin
   if not _cust_token_ok(p_id, p_token) then return jsonb_build_object('ok', false, 'error', 'token'); end if;
   select * into v_set from merch_settings where id = 1;
   if not found or not v_set.open then return jsonb_build_object('ok', false, 'error', 'closed'); end if;
+
+  -- at most 3 orders waiting for a check per person (their account and those merged into it): a picture alone passes as a
+  -- proof, so one account could otherwise hold the whole stock until staff reject its orders (lead review, 2026-12-02)
+  if (select count(*) from merch_orders o join customers c on c.id = o.customer_id
+       where (c.id = p_id or c.merged_into = p_id) and o.status = 'pending') >= 3 then
+    return jsonb_build_object('ok', false, 'error', 'limit');
+  end if;
 
   if v_pick not in ('ktri', 'branch', 'jcc')
      or (v_pick = 'ktri' and (now() at time zone 'Asia/Riyadh')::date > v_set.ktri_until) then
