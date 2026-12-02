@@ -11261,6 +11261,8 @@
   "dntLabel": "Nota para el puesto",
   "dntFail": "Tu nota para el puesto no se guardó.",
   "dntRider": "Nota del cliente",
+  "dntStSaved": "Nota del cliente guardada.",
+  "dntStCleared": "Nota del cliente borrada.",
   "coTitle": "Recogida",
   "coSub": "Participantes registrados que aún esperan su bicicleta, del más antiguo al más reciente, tal como los muestran las pantallas de las zonas de recogida. Toca Entregada cuando un participante tenga su bicicleta: sale de la pantalla.",
   "coRoad": "Zona de carretera",

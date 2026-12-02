@@ -5534,6 +5534,13 @@ answered "do 1 2 3 5 7 9 11". Items 5 (text size) and 11 (the dark look) have th
 - **Note for the desk (9).** The review step's field (`_dntRvHtml`, 200 characters), saved after each booking by
   `booking_note_set` (`_dntAfter`; a failure says so with Try again), changed from the ticket's Edit, read-only in
   Details. Staff: `_dntRow` mark on the roster (live rows only), `_dntCi` in the drawer, the Booking card.
+  **Staff change it** (the user, 2026-12-02: "add a way to edit rider's note on their bookings by staff"): Rider's note in a
+  live booking's ⋯ menu (`_dntItem`, beside Booking number on rows, parties and cards; icon `_dntStOpen:['bk','chat']`) and
+  Edit in the mark's pop-up (`_dntOpen`) open `_dntStOpen`, a centred pop-up with the note (200 characters). `_dntStSave`
+  tidies it as `booking_note_set` does (one space, trimmed, empty clears); `_dntStWrite` writes `queue_entries.rider_note`
+  directly (staff, like the booking number) on the row carrying the note (`_dntHolder`: the account's live row that has one,
+  else the menu's row) and nulls it on the account's other rows on that ride. Undo puts the old note back. No migration.
+  Spec: tests/desk-note.spec.ts "staff change, add and clear".
 - **`_regDrop()`** clears the note, the ticked dates and pending retries on sign-out, a new event, Book another, Book
   my usual / again, the waiver re-ask, and whenever the signed-in account changes (`S._regFor`): staff share phones.
 

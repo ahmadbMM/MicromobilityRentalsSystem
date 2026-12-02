@@ -11261,6 +11261,8 @@
   "dntLabel": "Nota untuk gerai",
   "dntFail": "Nota anda untuk gerai tidak disimpan.",
   "dntRider": "Nota penunggang",
+  "dntStSaved": "Nota penunggang disimpan.",
+  "dntStCleared": "Nota penunggang dikosongkan.",
   "coTitle": "Pengambilan",
   "coSub": "Peserta yang telah daftar masuk dan masih menunggu basikal mereka, yang paling lama dahulu, seperti yang dipaparkan oleh TV di kawasan pengambilan. Ketik Diserahkan apabila peserta sudah mendapat basikal: mereka hilang daripada TV.",
   "coRoad": "Kawasan jalan raya",

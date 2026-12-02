@@ -230,6 +230,81 @@ test.describe('@staff:bookings the rider\'s note for the desk', () => {
     await expect(card.locator('.tk-dnt')).toContainText(NOTE);
   });
 
+  // Staff change it (the user, 2026-12-02: "add a way to edit rider's note on their bookings by staff"): Edit in the note's
+  // pop-up and Rider's note in a live booking's ⋯ menu open one centred pop-up; Save writes the row that carries it and takes
+  // it off the account's other rows on that ride; empty clears it; Undo puts it back.
+  test('staff change, add and clear the note; Undo puts it back', async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+    const rows = staffRows.map((r) => ({ ...r }));
+    const patches: { url: string; body: Record<string, unknown> }[] = [];
+    await stubSupabase(page, { queue_entries: rows, sessions: [{ id: 's0', day: 'Tuesday', session_date: DAY, capacity: 20, status: 'open', created_at: 1, bike_slots: JSON.stringify({ _total: 20, _time: '20:00 - 22:00' }) }], bikes: [], customers });
+    // the server keeps what staff wrote, so a row read again after the save reads the new note
+    await page.route('**/rest/v1/queue_entries*', async (route) => {
+      const req = route.request(), u = new URL(req.url()), q = (k: string) => (u.searchParams.get(k) || '').replace(/^(eq|neq)\./, '');
+      if (req.method() === 'PATCH') {
+        const body = req.postDataJSON() as Record<string, unknown>;
+        patches.push({ url: decodeURIComponent(u.search), body });
+        rows.forEach((r) => {
+          const hit = u.searchParams.get('id')?.startsWith('eq.') ? r.id === q('id')
+            : r.customer_id === q('customer_id') && r.session_id === q('session_id') && r.id !== q('id') && r.rider_note != null;
+          if (hit) Object.assign(r, body);
+        });
+        return route.fallback();
+      }
+      if (req.method() === 'GET') {
+        const ids = /^in\.\((.*)\)$/.exec(u.searchParams.get('id') || '');
+        const out = ids ? rows.filter((r) => ids[1].split(',').map((x) => x.replace(/"/g, '')).includes(r.id)) : rows;
+        return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(out) });
+      }
+      return route.fallback();
+    });
+    await stubRealtime(page);
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setStaffTab('queue');setSfSession('s0')`);
+    await page.waitForFunction(`typeof _dntOpen==='function'&&typeof _dntStOpen==='function'`);
+    const marks = page.locator('#tab-queue .rq-rnote:visible');
+    const pop = page.locator('#confirm-modal [role="dialog"]');
+    const box = page.locator('#dnt-st-in');
+    // 1. Edit from the note's pop-up: the note is there to change
+    await marks.click();
+    await pop.getByRole('button', { name: 'Edit' }).click();
+    await expect(box).toHaveValue(NOTE);
+    await expect(box).toHaveAttribute('maxlength', '200');
+    await box.fill('  Nervous   at the start\nline  ');
+    await page.locator('#dnt-st-save').click();
+    await expect(pop).toHaveCount(0);
+    await expect(marks).toHaveAccessibleName("Rider's note: Nervous at the start line");
+    expect(patches[0]).toMatchObject({ body: { rider_note: 'Nervous at the start line' } });
+    expect(patches[0].url).toContain(`id=eq.${A}`);
+    expect(patches[1].url).toContain('customer_id=eq.cust-amal'); // off the account's other rows on that ride
+    expect(patches[1].body).toEqual({ rider_note: null });
+    // 2. the ⋯ menu offers it on a live booking with no note; Badr's cancelled booking's old note stays where it is
+    await page.evaluate(`renderStaffQueue()`);
+    const offered = await page.evaluate(`(S._rowMenus||{})['${B}']?.some(i=>i.run===\`_dntStOpen('${B}')\`)`);
+    expect(offered).toBe(true);
+    await page.evaluate(`_dntStOpen('${B}')`);
+    await expect(box).toHaveValue('');
+    await box.fill('Bringing his own helmet');
+    await page.locator('#dnt-st-save').click();
+    await expect(marks).toHaveCount(2);
+    await expect(page.locator(`#tab-queue [data-id="${B}"] .rq-rnote:visible`)).toHaveAccessibleName("Rider's note: Bringing his own helmet");
+    expect(rows.find((r) => r.id === B0)!.rider_note).toBeNull(); // the old cancelled note is taken off, as booking_note_set does
+    // 3. empty clears it; Undo puts it back
+    await page.evaluate(`_dntStOpen('${B}')`);
+    await box.fill('   ');
+    await page.locator('#dnt-st-save').click();
+    await expect(marks).toHaveCount(1);
+    expect(patches.at(-2)!.body).toEqual({ rider_note: null });
+    await page.locator('#topbar-right .undo-btn').click();
+    await expect(marks).toHaveCount(2);
+    expect(rows.find((r) => r.id === B)!.rider_note).toBe('Bringing his own helmet');
+    // 4. a finished booking offers nothing
+    await page.evaluate(`S.queue.find(x=>x.id==='${B}').status='done';renderStaffQueue()`);
+    expect(await page.evaluate(`_dntItem('${B}')`)).toBeNull();
+  });
+
   test('Arabic says whose note it is', async ({ page }) => {
     await page.clock.setFixedTime(NOW);
     await stubSupabase(page, { queue_entries: staffRows, sessions: [{ id: 's0', day: 'Tuesday', session_date: DAY, capacity: 20, status: 'open', created_at: 1, bike_slots: JSON.stringify({ _total: 20, _time: '20:00 - 22:00' }) }], bikes: [], customers });

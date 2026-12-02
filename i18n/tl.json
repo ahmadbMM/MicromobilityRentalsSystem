@@ -11261,6 +11261,8 @@
   "dntLabel": "Tala para sa booth",
   "dntFail": "Hindi na-save ang tala mo para sa booth.",
   "dntRider": "Tala ng customer",
+  "dntStSaved": "Na-save ang tala ng customer.",
+  "dntStCleared": "Na-clear ang tala ng customer.",
   "coTitle": "Kuhanan",
   "coSub": "Mga kalahok na naka-check in at naghihintay pa ng bisikleta, pinakamatagal muna, gaya ng ipinapakita ng mga TV sa mga kuhanan. I-tap ang Naibigay kapag hawak na ng kalahok ang bisikleta: aalis siya sa TV.",
   "coRoad": "Lugar ng road",

@@ -11261,6 +11261,8 @@
   "dntLabel": "Nota para o estande",
   "dntFail": "Sua nota para o estande não foi salva.",
   "dntRider": "Nota do cliente",
+  "dntStSaved": "Nota do cliente guardada.",
+  "dntStCleared": "Nota do cliente apagada.",
   "coTitle": "Recolha",
   "coSub": "Participantes com check-in feito que ainda esperam pela bicicleta, do mais antigo ao mais recente, como os ecrãs das zonas de recolha os mostram. Toque em Entregue quando um participante tiver a bicicleta: sai do ecrã.",
   "coRoad": "Zona de estrada",

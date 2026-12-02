@@ -11261,6 +11261,8 @@
   "dntLabel": "Note pour le stand",
   "dntFail": "Votre note pour le stand n'a pas été enregistrée.",
   "dntRider": "Note du client",
+  "dntStSaved": "Note du client enregistrée.",
+  "dntStCleared": "Note du client effacée.",
   "coTitle": "Retrait",
   "coSub": "Les participants enregistrés qui attendent encore leur vélo, du plus ancien au plus récent, comme les affichent les écrans des zones de retrait. Touchez Remis quand un participant a son vélo : il quitte l'écran.",
   "coRoad": "Zone route",
