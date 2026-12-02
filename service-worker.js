@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-b06ca068cf';
+const CACHE = 'mmcq-bad66b7720';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
