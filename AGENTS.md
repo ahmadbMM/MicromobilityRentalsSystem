@@ -6154,3 +6154,39 @@ the Sessions section's head (`.ss-bpr`, beside Customize). Names `_bpr*`, keys `
   on a booking with care_hold_case or xp_second_hold. The check-in drawers draw `_crCiBox` (desk part, via `_s10W`): the promise
   with "Promise kept" and "Looked after" ticks (`staff_care_set` lets Bookings change rights set those two only).
 - Tests: `tests/care.spec.ts`. SQL tested on a local Postgres 17 with stubs, applied twice.
+
+## Care lists and numbers (2026-12-03)
+The customer experience study's S06-S10 (builder B of the Care build; the tables and RPCs are migration
+20261203160000_care.sql, see "Care: low ratings become cases"). Shared helpers (core): `CX_CAUSES` (the seven cause keys,
+labels `cxc*`), `_cxLow()` (biz `care_low`, 6), `_cxMon`/`_cxAdd` (ISO weeks, Monday), `_cxList` (rows of a care RPC: an
+array, or `{fn: value}` per row), `_cxRead(k, fn, args, paint)` (one read at a time into `S[k] = {rows, err, at}`),
+`_cxCaseWk`/`_cxCaseCz` (a case's week, and its causes: the rider's and staff's one, each once, as `staff_cx_numbers`).
+- Staff part **cx** (`scripts/split-staff.mjs`): entries `_sftRender`, `_cxReviewRender`, `_nrcMount`, `_nrcBell`.
+- **S06 Silent first-timers** `_sftRender(host)` (the Care section's First-timers tab calls it with its body element):
+  accounts whose FIRST finished ride (any kind) was 3 to 10 days ago, with no rating on any ride, nothing booked since,
+  and not seen since that ride. Last-seen signal: `customer_seen.seen_at` through `staff_last_seen` (S._lsMap; People's
+  `_lsEnsure` when its part is here, else one paged read of our own, `_sftSeen`); a database without it leaves the rating
+  and the booking to decide (after 8 s). Each row: language picker (`_remLangOf`, by nationality), WhatsApp with template
+  `care_ask` (TPL group `tplgCx`; built-in text in 11 languages `CX_ASK_MSG`, reached from `_tplBuiltIn` by name; logged
+  via `data-wa-t`), Save answer (centred pop-up): a staff note `staff_comments` kind `customer`, and with "A complaint"
+  ticked `staff_care_open(p_customer, p_entry, 'first_timer', p_note)`. A note written since the ride reads Answered.
+- **S07 Night report card** `_nrcCard(s)`: hosts `[data-nrc=<session id>]` in Sessions' detail and in the close-out's
+  summary (`_eonOpen`), filled by `_nrcMount()`. From the device's bookings: share of 9 and 10 (headline `rating_exp`),
+  lows (`_rgLowest` <= care_low) and their `rating_detail.causes`, no-shows, median minutes check-in -> `handed_at`, types
+  that ran out (closed on the night, or every in-service bike of a type out at once). Far from normal (`_nrcFar`): low
+  share or no-show share over twice the median of the kind's last 8 nights (3 nights at least, 2 or more of them): red,
+  and bell kind `nrc` (admins with Sessions, last 3 days; `NT_KINDS` switch `ntkNrc`). The bell calls `_nrcBell` only once
+  the part is here (`_stubP` check): its stand-in would add the line after the bell was drawn and repaint under a person
+  typing (ui30-chat-bell's "/" spec caught it).
+- **S08 Workshop "Check before next ride"** (workshop part): pill `data-ws-filter="check"` beside Bike reports; one read a
+  minute of `bikes` `check_due_at, check_due_why, off_floor_at, off_floor_why` (`_cxkLoad`; a database without the
+  columns: no pill); each bike with why and its open `Rating: ` bike reports (rider, date, bike score, words). Checked
+  (`_editOk('workshop')`): `staff_bike_check_clear(p_bike)`, then those reports resolved, the bike's status read again.
+- **S09 Analytics > Customer experience** (`anView 'cx'`, `/analytics/cx`, admins or `care` access): `staff_cx_numbers`
+  for the last 12 weeks: tiles (rated %, 9-10 %, low %, first-timers back %, median hours to contact, closed, repeat low,
+  top causes) with change on last week and a bar a week, a week table, and every make-it-right given (`staff_care_cases`
+  with `remedy`: date, rider, kind, code, by).
+- **S10 Weekly review** `_cxReviewRender(host)` (the Care section's Weekly review tab): week picker (not past this week),
+  causes ranked with this week, the week before and the change; "What we changed" (`staff_care_changes()`, filtered by
+  `week`) and Add (`staff_care_change_add(p_week, p_text)`, `_editOk('care')`).
+- Spec: tests/care-lists.spec.ts (draws the two tabs into a host of its own).
