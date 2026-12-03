@@ -128,11 +128,30 @@ function _mchSvg(k, px) { px = px || 16; return `<svg aria-hidden="true" class="
 function _mchL(r) { const i = MCH_LANGS.indexOf(S.lang); return r[i < 0 ? 0 : i] || r[0] || ''; }
 function _mchT(k) { return _mchL(MCH_T[k] || []); }
 function _mchDep() { return window._mchDeps || {}; }
+// The look staff set on the Merch section's Page tab (merch_settings.look and merch_items.look, migration 20261203120000).
+// Every key is optional: a word is the rider's language, then English, then the built-in one; a switch hides only when
+// false; a picture only from the photos bucket or micromobility.sa. {} = the page as built. S._mchPrev: staff's unsaved
+// look ({look, items: {id: look}}) while they preview it.
+const MCH_ACC = ['green', 'black', 'orange', 'blue', 'red', 'purple'];
+const MCH_IMG_OK = /^https:\/\/([a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/photos\/[^\s"'<>]+|(experiences\.)?micromobility\.sa\/[^\s"'<>]*)$/;
+function _mchImgOk(u) { return typeof u === 'string' && u.length <= 600 && MCH_IMG_OK.test(u); }
+function _mchObj(o) { return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+function _mchLook() { const p = S._mchPrev; if (p) return _mchObj(p.look); const M = _mchState(); return _mchObj(M.d && M.d.look); }
+function _mchILook(it) { const p = S._mchPrev; return _mchObj(p ? _mchObj(p.items)[it && it.id] : it && it.look); }
+function _mchLx(m, def) { m = _mchObj(m); for (const k of [S.lang, 'en']) { const v = m[k]; if (typeof v === 'string' && v.trim()) return v.trim(); } return def; }
+function _mchTx(k, def) { return _mchLx(_mchObj(_mchLook().text)[k], def); }
+function _mchShow(k) { return _mchObj(_mchLook().show)[k] !== false; }
+function _mchPkOn(v) { return _mchObj(_mchLook().pickups)[v] !== false; }
+function _mchPkLbl(v, k) { return _mchLx(_mchObj(_mchLook().pickup_text)[v], _mchT(k)); }
+function _mchAccCls() { const a = _mchLook().accent; return MCH_ACC.includes(a) ? ' mch-acc mch-acc-' + a : ''; }
+function _mchPhotos(it, c) { const p = _mchObj(_mchILook(it).photos)[c]; return Array.isArray(p) ? p.filter(_mchImgOk).slice(0, 8) : []; }
+function _mchColName(it, c) { return _mchLx(_mchObj(_mchILook(it).colors)[c], _mchT(c)); }
+function _mchITx(it, k) { return _mchLx(_mchObj(_mchILook(it).text)[k], ''); }
 function _mchAr() { return S.lang === 'ar' || S.lang === 'ur'; }
 function _mchSar(n) { const d = _mchDep(); const s = d.sar ? d.sar(n) : 'SAR ' + n; return d.sarA ? d.sarA(esc(s)) : esc(s); }
 function _mchToast(m, k) { const d = _mchDep(); if (d.toast) d.toast(m, k); }
 function _mchSession() { const d = _mchDep(); const c = d.session ? d.session() : null; return c && c.id && c.session_token ? c : null; }
-function _mchItemName(it) { return MCH_T[it.id] ? _mchT(it.id) : (S.lang === 'ar' ? it.name_ar : it.name) || it.name || it.id; }
+function _mchItemName(it) { return _mchITx(it, 'name') || (MCH_T[it.id] ? _mchT(it.id) : (S.lang === 'ar' ? it.name_ar : it.name) || it.name || it.id); }
 function _mchDay(v) { try { return new Date(v).toLocaleDateString(((_mchDep().locale && _mchDep().locale()) || 'en') + '-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Riyadh' }); } catch (_) { return String(v || '').slice(0, 10); } }
 // The reference the rider writes in the transfer note: made once, kept on the device until an order is sent with it.
 function _mchRef() {
@@ -155,8 +174,9 @@ function _mchUnit(it) { return it && it.unit != null ? Number(it.unit) : Number(
 function _mchTotal() { const M = _mchState(); return M.cart.reduce((n, l) => n + l.qty * _mchUnit(_mchItem(l.item)), 0); }
 
 // ── open, read ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-function _mchPage() {
+function _mchPage(prev) {
   const M = _mchState(); M.sent = null; M.sendErr = ''; M.cancelAsk = '';
+  S._mchPrev = prev && typeof prev === 'object' ? prev : null;
   _mchPaint(true); _mchFetch();
 }
 async function _mchFetch() {
@@ -168,14 +188,14 @@ async function _mchFetch() {
   if (r && !r.error && r.data && typeof r.data === 'object') {
     M.d = r.data;
     if (S._mchP) Object.assign(S._mchP, { open: r.data.open, ktri_open: r.data.ktri_open, items: r.data.items });
-    if (!M.d.ktri_open && M.pickup === 'ktri') M.pickup = '';
+    if ((!M.d.ktri_open && M.pickup === 'ktri') || (M.pickup && !_mchPkOn(M.pickup))) M.pickup = '';
   } else M.err = true;
   _mchPaint();
 }
 function _mchClose() {
   const M = _mchState(); if (M.busy) return;
   const m = document.getElementById('mch-page'); if (m) m.innerHTML = '';
-  document.body.classList.remove('mch-open');
+  document.body.classList.remove('mch-open'); S._mchPrev = null;
   const d = _mchDep(); if (d.home) d.home();
 }
 function _on_mchBd(event, el) { if (event.target === el) _mchClose(); }
@@ -191,21 +211,22 @@ function _mchPaint(open) {
   let body;
   if (!M.d) body = M.err ? `<div class="mch-load-err" role="alert"><p>${esc(_mchT('loadErr'))}</p><button type="button" class="btn-primary" data-on-click="${_on('_mchFetch')}">${esc(_mchT('retry'))}</button></div>` : '<div class="mch-skel" aria-hidden="true"><span></span><span></span><span></span></div>';
   else if (M.sent) body = _mchSentHtml() + _mchMineHtml() + _mchInfoHtml();
-  else body = `<p class="mch-intro">${esc(_mchT('intro'))}</p>
+  else body = `${_mchHeroHtml()}<p class="mch-intro">${esc(_mchTx('intro', _mchT('intro')))}</p>
     ${M.d.open ? '' : `<p class="mch-closed" role="status">${esc(_mchT('closed'))}</p>`}
     <div class="mch-items">${(M.d.items || []).map(_mchItemHtml).join('')}</div>
-    ${_mchChartHtml()}
+    ${_mchShow('size_chart') ? _mchChartHtml() : ''}
     ${M.d.open ? _mchOrderHtml() : ''}
     ${_mchMineHtml()}
     ${_mchInfoHtml()}`;
   m.innerHTML = `<div class="modal-backdrop mch-bd" data-on-click="${_on('_on_mchBd', _EV, _EL)}" data-on-keydown="${_on('_on_mchKey', _EV)}">
-    <div class="mch-box" role="dialog" aria-modal="true" aria-labelledby="mch-t">
-      <div class="mch-head"><h2 id="mch-t" class="mch-title">${esc(_mchT('title'))}</h2>
+    <div class="mch-box${M.d ? _mchAccCls() : ''}" role="dialog" aria-modal="true" aria-labelledby="mch-t">
+      <div class="mch-head"><h2 id="mch-t" class="mch-title">${esc(M.d ? _mchTx('title', _mchT('title')) : _mchT('title'))}</h2>
         <button type="button" class="chrome-x x-close mch-x" aria-label="${esc(_mchT('close'))}"${M.busy ? ' disabled' : ''} data-on-click="${_on('_mchClose')}">&times;</button></div>
       <div class="mch-body">${body}</div>
     </div></div>`;
   if (open) { const x = m.querySelector('.mch-x'); if (x) try { x.focus({ preventScroll: true }); } catch (_) {} }
 }
+function _mchHeroHtml() { const u = _mchLook().hero; return _mchImgOk(u) ? `<img class="mch-hero" src="${esc(u)}" alt="" decoding="async">` : ''; }
 function _mchPriceHtml(it) {
   const M = _mchState(), full = Number(it.price_full);
   if (!_mchSigned()) return `<div class="mch-price"><b>${_mchSar(full)}</b> <small>${esc(_mchT('inclVat'))}</small></div>
@@ -217,18 +238,22 @@ function _mchPriceHtml(it) {
 function _mchItemHtml(it) {
   const P = _mchPick(it.id), id = esc(it.id), open = _mchState().d.open, cols = _mchColorsOf(it);
   if (cols.length && !cols.includes(P.color)) { P.color = cols[0]; P.size = ''; }
-  const img = `/assets/merch/${encodeURIComponent(it.id)}-${P.color}-${P.side}.webp`;
+  const ph = _mchPhotos(it, P.color), pn = Math.min(Math.max(0, P.pic | 0), Math.max(0, ph.length - 1));
+  const img = ph.length ? ph[pn] : `/assets/merch/${encodeURIComponent(it.id)}-${P.color}-${P.side}.webp`;
   const tog = (k, v, lbl, fn) => `<button type="button" class="mch-tog${P[k] === v ? ' on' : ''}" aria-pressed="${P[k] === v}" data-on-click="${_on(fn, it.id, v)}">${lbl}</button>`;
   const zs = _mchSizesOf(it, P.color), anyIn = zs.some((z) => _mchIn(it, P.color, z));
   const sizes = zs.map((z) => { const ok = _mchIn(it, P.color, z); return `<button type="button" class="mch-size${P.size === z ? ' on' : ''}${ok ? '' : ' out'}" aria-pressed="${P.size === z}"${ok && open ? '' : ' disabled'} aria-label="${esc(z + (ok ? '' : ', ' + _mchT('soldOut')))}" data-on-click="${_on('_mchSize', it.id, z)}"><span dir="ltr">${z}</span>${ok ? '' : `<small>${esc(_mchT('soldOut'))}</small>`}</button>`; }).join('');
   return `<section class="mch-item" data-item="${id}" aria-labelledby="mch-n-${id}">
-    <div class="mch-pic"><img src="${img}" alt="${esc(_mchItemName(it) + ', ' + _mchT(P.color) + ', ' + _mchT(P.side))}" loading="lazy" decoding="async">
-      <div class="mch-sides">${tog('side', 'front', esc(_mchT('front')), '_mchSide')}${tog('side', 'back', esc(_mchT('back')), '_mchSide')}</div></div>
+    <div class="mch-pic"><img src="${esc(img)}" alt="${esc(_mchItemName(it) + ', ' + _mchColName(it, P.color) + (ph.length ? '' : ', ' + _mchT(P.side)))}" loading="lazy" decoding="async">
+      ${ph.length ? (ph.length > 1 ? `<div class="mch-sides">${ph.map((u, n) => `<button type="button" class="mch-tog${n === pn ? ' on' : ''}" aria-pressed="${n === pn}" aria-label="${esc(_mchItemName(it) + ' ' + (n + 1))}" data-on-click="${_on('_mchPic', it.id, n)}">${n + 1}</button>`).join('')}</div>` : '')
+        : `<div class="mch-sides">${tog('side', 'front', esc(_mchT('front')), '_mchSide')}${tog('side', 'back', esc(_mchT('back')), '_mchSide')}</div>`}</div>
     <div class="mch-info">
       <h3 class="mch-name" id="mch-n-${id}">${esc(_mchItemName(it))}</h3>
+      ${_mchITx(it, 'badge') ? `<span class="mch-badge">${esc(_mchITx(it, 'badge'))}</span>` : ''}
+      ${_mchITx(it, 'desc') ? `<p class="mch-desc">${esc(_mchITx(it, 'desc'))}</p>` : ''}
       ${_mchPriceHtml(it)}
       <div class="mch-lbl">${esc(_mchT('colour'))}</div>
-      <div class="mch-colors">${cols.map((c) => tog('color', c, `<span class="mch-dot mch-dot-${c}" aria-hidden="true"></span>${esc(_mchT(c))}`, '_mchColor')).join('')}</div>
+      <div class="mch-colors">${cols.map((c) => tog('color', c, `<span class="mch-dot mch-dot-${c}" aria-hidden="true"></span>${esc(_mchColName(it, c))}`, '_mchColor')).join('')}</div>
       <div class="mch-lbl">${esc(_mchT('size'))}</div>
       <div class="mch-sizes">${sizes}</div>
       ${anyIn ? '' : `<p class="mch-none">${esc(_mchT('allSoldOut'))}</p>`}
@@ -248,7 +273,7 @@ function _mchChartHtml() {
     : `<p class="mch-muted">${esc(_mchT('chartNone'))}</p>`;
   return `<details class="mch-sec mch-chartbox"><summary>${esc(_mchT('chartT'))}</summary>${tbl}</details>`;
 }
-function _mchLineName(l) { const it = _mchItem(l.item); return `${it ? _mchItemName(it) : l.item} · ${_mchT(l.color)} · `; }
+function _mchLineName(l) { const it = _mchItem(l.item); return `${it ? _mchItemName(it) : l.item} · ${it ? _mchColName(it, l.color) : _mchT(l.color)} · `; }
 function _mchOrderHtml() {
   const M = _mchState(), signed = _mchSigned(), off = M.busy ? ' disabled' : '';
   const short = (l) => M.short.some((x) => x.item === l.item && x.color === l.color && x.size === l.size) || !_mchIn(_mchItem(l.item), l.color, l.size);
@@ -262,14 +287,15 @@ function _mchOrderHtml() {
     : `<p class="mch-empty">${_mchSvg('shirt', 18)}<span>${esc(_mchT('cartEmpty'))}</span></p>`;
   if (!signed) return `<section class="mch-sec mch-order" aria-labelledby="mch-cart-t"><h3 id="mch-cart-t" class="mch-h">${esc(_mchT('cartT'))}</h3>${lines}
     <div class="mch-signin"><p>${esc(_mchT('signInP'))}</p><button type="button" class="btn-primary mch-signin-btn" data-on-click="${_on('_mchGoSignIn')}">${esc(_mchT('signInT'))}</button></div></section>`;
-  const pk = (v, k) => `<label class="mch-pk"><input type="radio" name="mch-pickup" value="${v}"${M.pickup === v ? ' checked' : ''}${off} data-on-change="${_on('_mchPickup', v)}"><span>${esc(_mchT(k))}</span></label>`;
+  const pk = (v, k) => `<label class="mch-pk"><input type="radio" name="mch-pickup" value="${v}"${M.pickup === v ? ' checked' : ''}${off} data-on-change="${_on('_mchPickup', v)}"><span>${esc(_mchPkLbl(v, k))}</span></label>`;
   const ref = _mchRef(), tot = _mchTotal(), b = M.d.bank || {}, ar = _mchAr();
   const row = (k, v, cp, ltr) => `<div class="mch-row"><span class="mch-k">${esc(_mchT(k))}</span><span class="mch-v"${ltr ? ' dir="ltr"' : ''}>${v}</span>${cp ? `<button type="button" class="btn-sm btn-secondary mch-cp" aria-label="${esc(_mchT('copy') + ' ' + _mchT(k))}" data-on-click="${_on('_mchCopy', cp)}">${_mchSvg('copy', 14)}<span>${esc(_mchT('copy'))}</span></button>` : ''}</div>`;
   const iban = String(b.iban || ''), pf = M.proof;
   const ready = M.cart.length && M.pickup && pf && !M.cart.some(short);
   return `<section class="mch-sec mch-order" aria-labelledby="mch-cart-t"><h3 id="mch-cart-t" class="mch-h">${esc(_mchT('cartT'))}</h3>${lines}</section>
     <div class="mch-sec mch-pickup" role="radiogroup" aria-labelledby="mch-pk-t"><h3 id="mch-pk-t" class="mch-h">${esc(_mchT('pickT'))}</h3>
-      ${M.d.ktri_open ? pk('ktri', 'pkKtri') : ''}${pk('branch', 'pkBranch')}${pk('jcc', 'pkJcc')}</div>
+      ${_mchTx('collect_note', '') ? `<p class="mch-muted mch-pknote">${esc(_mchTx('collect_note', ''))}</p>` : ''}
+      ${M.d.ktri_open && _mchPkOn('ktri') ? pk('ktri', 'pkKtri') : ''}${_mchPkOn('branch') ? pk('branch', 'pkBranch') : ''}${_mchPkOn('jcc') ? pk('jcc', 'pkJcc') : ''}</div>
     <section class="mch-sec mch-pay" aria-labelledby="mch-pay-t"><h3 id="mch-pay-t" class="mch-h">${esc(_mchT('payT'))}</h3>
       <p class="mch-muted">${esc(_mchT('payHow'))}</p>
       <div class="mch-bank">
@@ -305,7 +331,7 @@ function _mchMineHtml() {
       const ask = M.cancelAsk === o.ref, busy = M.cancelBusy === o.ref;
       return `<div class="mch-o" data-ref="${esc(o.ref)}" data-status="${esc(o.status)}">
       <div class="mch-o-head"><b dir="ltr">${esc(o.ref)}</b><span class="mch-st mch-st-${esc(o.status)}">${esc(_mchT(MCH_ST[o.status] || 'stPending'))}</span></div>
-      <div class="mch-muted">${esc(_mchT('orderedOn').replace('{0}', _mchDay(o.created_at)))} · ${esc(_mchT(pk[o.pickup] || 'pkBranch'))}</div>
+      <div class="mch-muted">${esc(_mchT('orderedOn').replace('{0}', _mchDay(o.created_at)))} · ${esc(_mchPkLbl(o.pickup, pk[o.pickup] || 'pkBranch'))}</div>
       <ul class="mch-o-lines">${(o.lines || []).map((l) => `<li>${l.qty} × ${esc(_mchLineName(l))}<span dir="ltr">${esc(l.size)}</span></li>`).join('')}</ul>
       <div class="mch-total"><span>${esc(_mchT('total'))}</span><b>${_mchSar(o.total)}</b></div>
       ${o.reply ? `<p class="mch-reply"><span>${esc(_mchT('replyK'))}:</span> <bdi>${esc(o.reply)}</bdi></p>` : ''}
@@ -315,17 +341,19 @@ function _mchMineHtml() {
 }
 function _mchInfoHtml() {
   const M = _mchState(), d = M.d || {}, wa = String(_mchDep().wa || '');
-  return `<section class="mch-sec mch-legal" aria-labelledby="mch-ret-t"><h3 id="mch-ret-t" class="mch-h">${esc(_mchT('returnsT'))}</h3><p class="mch-muted">${esc(_mchT('returnsP'))}</p>
-    <h3 class="mch-h">${esc(_mchT('sellerT'))}</h3><p class="mch-muted">${esc(_mchT('sellerP'))}</p>
-    ${d.vat_no ? `<p class="mch-muted">${esc(_mchT('vat'))}: <span dir="ltr">${esc(d.vat_no)}</span></p>` : ''}
-    ${d.cr_no ? `<p class="mch-muted">${esc(_mchT('cr'))}: <span dir="ltr">${esc(d.cr_no)}</span></p>` : ''}
+  const ret = _mchShow('returns'), vat = _mchShow('vat');
+  return `<section class="mch-sec mch-legal"${ret ? ' aria-labelledby="mch-ret-t"' : ''}>${ret ? `<h3 id="mch-ret-t" class="mch-h">${esc(_mchT('returnsT'))}</h3><p class="mch-muted">${esc(_mchTx('returns', _mchT('returnsP')))}</p>` : ''}
+    ${_mchShow('seller') ? `<h3 class="mch-h">${esc(_mchT('sellerT'))}</h3><p class="mch-muted">${esc(_mchT('sellerP'))}</p>` : ''}
+    ${d.vat_no && vat ? `<p class="mch-muted">${esc(_mchT('vat'))}: <span dir="ltr">${esc(d.vat_no)}</span></p>` : ''}
+    ${d.cr_no && vat ? `<p class="mch-muted">${esc(_mchT('cr'))}: <span dir="ltr">${esc(d.cr_no)}</span></p>` : ''}
     ${wa ? `<p class="mch-muted"><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer">${esc(_mchT('contact'))} <span dir="ltr">+${esc(wa.slice(0, 3))} ${esc(wa.slice(3, 5))} ${esc(wa.slice(5, 8))} ${esc(wa.slice(8))}</span></a></p>` : ''}
   </section>`;
 }
 
 // ── picking ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 function _mchSide(id, v) { _mchPick(id).side = v === 'back' ? 'back' : 'front'; _mchPaint(); }
-function _mchColor(id, v) { const P = _mchPick(id); const cs = _mchColorsOf(_mchItem(id)); P.color = cs.includes(v) ? v : cs[0] || 'black'; if (P.size && !_mchIn(_mchItem(id), P.color, P.size)) P.size = ''; _mchPaint(); }
+function _mchPic(id, n) { _mchPick(id).pic = Math.max(0, n | 0); _mchPaint(); }
+function _mchColor(id, v) { const P = _mchPick(id); P.pic = 0; const cs = _mchColorsOf(_mchItem(id)); P.color = cs.includes(v) ? v : cs[0] || 'black'; if (P.size && !_mchIn(_mchItem(id), P.color, P.size)) P.size = ''; _mchPaint(); }
 function _mchSize(id, z) { const P = _mchPick(id); if (!_mchIn(_mchItem(id), P.color, z)) return; P.size = z; _mchPaint(); }
 function _mchQty(id, d) { const P = _mchPick(id); P.qty = Math.max(1, Math.min(10, P.qty + d)); _mchPaint(); }
 function _mchAdd(id) {
@@ -338,7 +366,7 @@ function _mchAdd(id) {
 }
 function _mchLineQty(i, d) { const M = _mchState(), l = M.cart[i]; if (!l || M.busy) return; l.qty = Math.max(1, Math.min(10, l.qty + d)); _mchPaint(); }
 function _mchRemove(i) { const M = _mchState(); if (M.busy) return; M.cart.splice(i, 1); M.sendErr = ''; _mchPaint(); }
-function _mchPickup(v) { const M = _mchState(); if (M.busy) return; M.pickup = ['ktri', 'branch', 'jcc'].includes(v) ? v : ''; M.sendErr = ''; _mchPaint(); }
+function _mchPickup(v) { const M = _mchState(); if (M.busy) return; M.pickup = ['ktri', 'branch', 'jcc'].includes(v) && _mchPkOn(v) ? v : ''; M.sendErr = ''; _mchPaint(); }
 async function _mchCopy(v) { try { await navigator.clipboard.writeText(String(v)); _mchToast(_mchT('copied'), 'success'); } catch (_) { _mchToast(String(v), 'info'); } }
 function _mchGoSignIn() { const d = _mchDep(); const m = document.getElementById('mch-page'); if (m) m.innerHTML = ''; document.body.classList.remove('mch-open'); if (d.signIn) d.signIn(); }
 
@@ -389,7 +417,7 @@ async function _mchSend() {
   if (e === 'stock') { M.short = Array.isArray(a.lines) ? a.lines : []; _mchFetch(); }
   if (e === 'closed') _mchFetch();
   M.sendErr = e === 'pickup' ? (M.pickup === 'ktri' ? _mchT('errKtri') : _mchT('errPickup')) : _mchT(MCH_ERR[e] || 'errNet');
-  if (e === 'pickup' && M.pickup === 'ktri') { M.pickup = ''; _mchFetch(); }
+  if (e === 'pickup') { M.pickup = ''; _mchFetch(); }
   _mchPaint();
   const x = document.querySelector('#mch-page .mch-err'); if (x) try { x.scrollIntoView({ block: 'nearest' }); } catch (_) {}
 }

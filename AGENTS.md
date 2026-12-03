@@ -6037,3 +6037,31 @@ the owner's own exception to MicroMobility only, for this page alone.
   handed-over, rejected or cancelled order. The rider reads the new place through `customer_merch`; nothing changes there.
 - **Privacy Notice 2026-12-02** (no re-ask): an orders row and a retention line, the proof deleted 30 days after staff decide
   (`_merch_proof_purge`, pg_cron `mm-merch-proofs`). `tests/merch.spec.ts`.
+
+## Merch page look (2026-12-03, migration 20261203120000)
+The user, 2026-12-03: "include customizationn as much as possible in the report builder and in the merch page too" (the
+merch page = the booking app's rider page and micromobility.sa's /merch).
+- **DB:** `merch_settings.look` (object, <= 30000 bytes) and `merch_items.look` (object, <= 8000), both `not null default
+  '{}'`. `_merch_public_core()` gives `look` and each item's `look`, so `merch_public` / `customer_merch` carry them.
+  `customer_merch_order` refuses a place with `look.pickups.<place> = false` ('pickup'; an anchored `_swap` on the ktri
+  line, which stops the migration if its anchor is gone). Staff write both columns, the three prices, `active` and `sort`
+  straight through the existing RLS update policies (`_staff_mod('merch', true)`).
+- **Shape:** settings `{text:{title,intro,card_title,card_text,popup_title,popup_text,returns,collect_note,badge:{<lang>:text}},
+  show:{home_card,popup,size_chart,returns,vat,seller}, accent: green|black|orange|blue|red|purple, hero, pickups:{ktri,branch,jcc},
+  pickup_text:{<place>:{<lang>:text}}}`; item `{text:{name,desc,badge}, photos:{<colour>:[url..8]}, colors:{<colour>:{<lang>:text}}}`.
+  `badge` (settings) = the home card's kicker; `collect_note` and an item's desc/badge show only when set; `vat:false`
+  hides the VAT and CR lines. Every key optional; `{}` = the page as built. The website mirrors it (scratchpad
+  B-CONTRACT.md was the hand-over).
+- **Reading (rider-merch.js `_mchLook`, `_mchTx`, `_mchShow`, `_mchPkOn`, `_mchPhotos`; app.src.html `_mchLk*` for the
+  card and pop-up):** the rider's language, then `en`, then the built-in word; a switch hides only on `false`; pictures
+  only from the photos bucket's public URL or micromobility.sa / experiences.micromobility.sa (anything else dropped);
+  accent = class `mch-acc mch-acc-<name>` setting `--mch-acc` (buttons, selected toggles, badges). Custom pictures replace
+  the colour's Front/Back with numbered buttons.
+- **Staff Page tab** (`_mlk*`, keys `mlk*`, classes `.mlk-*`, beside Orders / Stock / Settings): the home card preview
+  repainting as staff type (`_mchCardHtml(look, '_mlkPreview')`), Preview page (`_mchOpen(prev)` -> `window._mchPage(prev)`,
+  `S._mchPrev` until closed), the six switches, accent swatches, banner and per item/colour pictures (upload to `photos`
+  `p/merch-*` like `_pmInvUpload`, or paste an allowed link; reorder, remove; 8 per colour), every word in EN and AR with
+  "More languages" (the other nine), Reset per word, collection places on/off with their label, each item's On sale,
+  prices, order, name/description/badge and colour names. Save cleans the draft (blank words, empty maps, bad pictures
+  dropped) and PATCHes only the rows and fields that changed. Read-only without `_editOk('merch')`.
+- Spec: tests/merch-look.spec.ts.
