@@ -17512,3 +17512,26 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .cr-held{display:inline-flex;align
 .cxr-add input{flex:1 1 220px;min-width:0;}
 :is(#tab-workshop) .ws-c-red{color:var(--red);}
 :is(#tab-workshop) .ws-bg-red{background:var(--red);}
+
+/* care rider (C) ── Care on the rating page (2026-12-03): the causes to tap under a low score and "Did you get the bike you
+   booked?" as the page's own outlined chips (the breakfast skip's look), the screen after a low score, the Google review
+   line, the second-ride offer, the team's line on the next ticket, and the bike report standing high while checked in */
+body:not(.view-staff) #rate-modal :is(.rcx-causes,.rcx-gb){display:flex;flex-direction:column;gap:8px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper);}
+body:not(.view-staff) #rate-modal :is(.rcx-chips,.rcx-yns){display:flex;flex-wrap:wrap;gap:8px;}
+body:not(.view-staff) #rate-modal :is(.rcx-chip,.rcx-yn){min-height:40px;background:var(--card);border:1px solid var(--line-2);border-radius:999px;padding:8px 14px;font-family:var(--font-body);font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;}
+body:not(.view-staff) #rate-modal .rcx-yn{min-width:72px;}
+body:not(.view-staff) #rate-modal :is(.rcx-chip,.rcx-yn).on{border-color:var(--go);background:var(--go-wash);color:var(--go-2);}
+body:not(.view-staff) #rate-modal :is(.rcx-chip,.rcx-yn):focus-visible{outline:2px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) #rate-modal .rcx-fin-p{margin:10px 0 0;font-weight:500;font-size:var(--fs-15,15px);line-height:1.45;color:var(--ink-2);}
+body:not(.view-staff) #rate-modal .rcx-g{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:14px;font-weight:700;font-size:var(--fs-14,14px);color:var(--go-2);text-decoration:underline;text-underline-offset:3px;}
+body:not(.view-staff) #rate-modal .rcx-g .cu-ic{flex-shrink:0;}
+body:not(.view-staff) .rcx-home{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--go);border-radius:var(--r-card);background:var(--go-wash);color:var(--ink);font:inherit;font-weight:700;text-align:start;cursor:pointer;}
+body:not(.view-staff) .rcx-home-ic{display:inline-flex;color:var(--go-2);flex-shrink:0;}
+body:not(.view-staff) .rcx-home-t{flex:1;min-width:0;line-height:1.35;}
+body:not(.view-staff) .rcx-home:focus-visible{outline:2px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) .rcx-tk{display:flex;align-items:flex-start;gap:8px;margin:8px 0 10px;font-size:var(--fs-13,13px);font-weight:500;line-height:1.4;}
+body:not(.view-staff) .rcx-tk .cu-ic{flex-shrink:0;margin-top:1px;color:var(--go);}
+body:not(.view-staff) .rcx-tk-k{white-space:nowrap;}
+body:not(.view-staff) .brp-row-live{margin:10px 0 12px;}
+body:not(.view-staff) .brp-row-live>.brp-live{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--ac-fill);border-radius:var(--r-ctl);background:var(--ac-fill);color:var(--acink);font-family:var(--font-body);font-weight:700;font-size:15px;cursor:pointer;}
+body:not(.view-staff) .brp-row-live>.brp-live:focus-visible{outline:2px solid var(--go);outline-offset:3px;}
