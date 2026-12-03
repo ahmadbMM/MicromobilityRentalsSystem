@@ -200,6 +200,9 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       // the MMC x KAUST collection (20261202120000): closed unless a spec gives it an answer (no home card, no pop-up);
       // tests/merch.spec.ts
       if (body === undefined && (rpc[1] === 'merch_public' || rpc[1] === 'customer_merch')) body = null;
+      // Care (20261203160000): no cases unless a spec gives an answer, and no 404 in the console (a rider's ticket with a
+      // booking ahead asks it once); tests/care-rider.spec.ts
+      if (body === undefined && rpc[1] === 'customer_care_mine') body = [];
       if (body === undefined && rpc[1] === 'list_sessions') body = fixtures['sessions'] || [];
       // The desk's one-call functions (production since 2026-09; the page no longer carries the
       // multi-write fallbacks, 2026-10-04): answered as the server would, from the fixtures.

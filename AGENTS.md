@@ -1773,6 +1773,38 @@ buttons have fixed widths so every row's columns line up.
 - **The cancel dialog says what is missing inside it** (`#cr-err`, `_crErr`: `cancelReasonPick`, `cancelReasonWrite`),
   not in a bar that goes.
 
+**Care on the rating page (2026-12-03):** the customer experience study's A01-A07 (rider side; staff Care section,
+migration `20261203160000_care.sql` and the website's mirror are other builders'). Prefix `_rcx*`, words `rcx*` (11
+languages), CSS `/* care rider (C) */`, tests/care-rider.spec.ts.
+- **The Care line** is `RCX_LOW` = biz `care_low` (default 6, Q01), read in `_bizApplyPub` from the public copy
+  (`biz.public`: `staff_set_biz` must mirror `care_low` and `google_review_url`). It is not `RG_LOW` (why is asked).
+- **Stored keys (the contract; the website writes the same):** `rating_detail.causes` (A02) = any of `RCX_CAUSES`
+  `bike_fault, size, not_booked, seat, waiting, staff, other`, offered (`.rcx-chip`, multi, optional) only while some
+  score on the page is at or under `RCX_LOW`, sent only then; the four bike causes are not offered with no bike question.
+  `got_booked` true/false (A03, "Did you get the bike you booked?", Yes/No, optional, a second tap clears) only on a
+  circuit or Petromin ride (`_rideKind` jcc/petromin) whose page asks the bike. `secs` (S11) on every rating: whole
+  seconds from `openRateModal` (`g.t0`) to the send, 0-86400. `_rcxDetail` builds the three.
+- **After the send:** `_rgLowest` of what was sent at or under `RCX_LOW` shows the `care` screen (A04: "Thank you." /
+  "A member of the team will message you within a day.") in place of every last screen; no testimonial step. Otherwise
+  the old flow, and `_rcxFin`: a fin with Book whose ride was the rider's only one (`_rcxSecond`: `_p5N` 1, within 14
+  days, nothing ahead, a fleet type) turns Book into the second-ride offer (A05, "Book your next ride, we’ll hold a {0}
+  for you" -> `_rcxSecondGo`, Book again with that type); with no fin and a Google link set, a `thx` screen. Every Care
+  screen and the last screen carry the Google line (A06, `_rcxGHtml`, biz `google_review_url`, https only, nothing when
+  empty). `_rgFinDone` opens the next ride waiting, since these screens can follow one with another still to rate.
+- **The offer on the Reserve tab's first step** (`_rcxHomeHtml`, `.rcx-home`) under the same rules. The hold itself is the
+  database's. Staff's first-timers list (`_n6cFtOpen`) prefills its WhatsApp with template `care_second` (TPL quick group,
+  built-in `RCX_SECOND_DEF` in 11 languages, fills first_name, type, booking_link; empty for an own bike), logged as
+  `care_second`. That list is 14-120 days after the first ride, past the database's 14-day hold window.
+- **A01 at once:** `_rcxSeen` notes each session where the rider had a row waiting or active on this page; a pending
+  rating on such a session opens unforced (`openRateModal(id,false,true)`, `g.live`) with Later; Later adds the row to
+  `S._rcxLater` and it is not asked again until the next open (then forced as before, Q10). A customer realtime reload on
+  any tab now calls `_forceRatingPrompt` too.
+- **A04 on the ticket:** `customer_care_mine(p_id,p_token)` read once a page per account when a booking is ahead
+  (`_rcxMineLoad`; rows or `{rows}`); the newest row with a promise or an unused code (`remedy_used_at` empty) shows one
+  line (`.rcx-tk`, "From our team:" + promise + "Your code X") on the soonest booking ahead only. The stub answers [].
+- **A07:** while a rider of the booking is checked in (`_brpLive`), the bike report button stands right under the status
+  line, filled (`.brp-row-live .brp-live`); back in its old place once done.
+
 ## The ride night on the ticket, the route, Your rides (2026-10-01)
 
 The owner, 2026-10-01: "do 1 2 5 6 10" (from an engagement list). All read data the app already holds; no migration.
