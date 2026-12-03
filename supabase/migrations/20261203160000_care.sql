@@ -8,7 +8,7 @@
 -- sees in Updates, and may make it right: hold a bike next ride, half price or a free ride (free: a manager).
 --
 --  1. Settings (staff_options 'biz', admins through staff_set_biz): care_low (6), care_owner (staff user id) and
---     care_owner_name, google_review_url (seeded with the website's Google reviews link, https://maps.app.goo.gl/zoJuVDraMQzDBD6f9), score_public (true). care_low,
+--     care_owner_name, google_review_url (seeded with the Jeddah Corniche Circuit pin (DIRECTIONS_URL), https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7), score_public (true). care_low,
 --     google_review_url and score_public are copied to site_content 'biz.public' (staff_set_biz learns them) for the rider pages.
 --  2. Tables: care_cases (one per rated booking; also website feedback, first-timer answers, by hand) and
 --     care_changes (the weekly review's "what we changed"). RLS on, no grants: the functions below only.
@@ -96,16 +96,16 @@ end $f$;
 /* -- 1. settings ----------------------------------------------------------------------------------------------------- */
 -- the defaults under what admins already saved (their values win)
 insert into public.staff_options (key, items, updated_at)
-values ('biz', '{"care_low": 6, "score_public": true, "google_review_url": "https://maps.app.goo.gl/zoJuVDraMQzDBD6f9"}'::jsonb, now())
+values ('biz', '{"care_low": 6, "score_public": true, "google_review_url": "https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7"}'::jsonb, now())
 on conflict (key) do update
-  set items = '{"care_low": 6, "score_public": true, "google_review_url": "https://maps.app.goo.gl/zoJuVDraMQzDBD6f9"}'::jsonb
+  set items = '{"care_low": 6, "score_public": true, "google_review_url": "https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7"}'::jsonb
               || case when jsonb_typeof(public.staff_options.items) = 'object' then public.staff_options.items else '{}'::jsonb end
   where jsonb_typeof(coalesce(public.staff_options.items, '{}'::jsonb)) = 'object'
     and not (coalesce(public.staff_options.items, '{}'::jsonb) ? 'care_low' and coalesce(public.staff_options.items, '{}'::jsonb) ? 'score_public'
              and coalesce(public.staff_options.items, '{}'::jsonb) ? 'google_review_url');
 -- the rider pages' copy
 insert into public.site_content (key, value, updated_by)
-select 'biz.public', jsonb_build_object('care_low', coalesce(o.items -> 'care_low', '6'::jsonb), 'google_review_url', coalesce(o.items -> 'google_review_url', '"https://maps.app.goo.gl/zoJuVDraMQzDBD6f9"'::jsonb),
+select 'biz.public', jsonb_build_object('care_low', coalesce(o.items -> 'care_low', '6'::jsonb), 'google_review_url', coalesce(o.items -> 'google_review_url', '"https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7"'::jsonb),
                                         'score_public', coalesce(o.items -> 'score_public', 'true'::jsonb)), 'care migration'
   from public.staff_options o where o.key = 'biz'
 on conflict (key) do update
