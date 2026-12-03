@@ -171,7 +171,7 @@ test.describe('@staff:merch the merch report builder and the Orders view', () =>
     expect(s1).toContain('<v>484</v>'); // the money a number in Excel
     const [c] = await Promise.all([page.waitForEvent('download'), dlg(page).locator('.mrb-csv').click()]);
     expect(c.suggestedFilename()).toMatch(/^merch-contacts_.*\.csv$/);
-    const csv = readFileSync((await c.path())!).toString('utf8').replace(/^﻿/, '').split('\n');
+    const csv = readFileSync((await c.path())!).toString('utf8').replace(/^\uFEFF/, '').split('\n');
     expect(csv[0]).toBe('No.,Name,Phone,WhatsApp number,Email,Orders,Units,Total');
     expect(csv[1]).toBe('1,Lina Haddad,+966551112222,,lina@example.com,2,3,SAR 484.00');
     await page.evaluate(`window.__clip='';navigator.clipboard.writeText=(s)=>{window.__clip=s;return Promise.resolve();}`);
