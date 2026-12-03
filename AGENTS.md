@@ -6087,3 +6087,25 @@ merch page = the booking app's rider page and micromobility.sa's /merch).
   prices, order, name/description/badge and colour names. Save cleans the draft (blank words, empty maps, bad pictures
   dropped) and PATCHes only the rows and fields that changed. Read-only without `_editOk('merch')`.
 - Spec: tests/merch-look.spec.ts.
+
+## Bike types and prices report (2026-12-03)
+
+The user: "add an option to extract a report builder out of all sessions applicable to contain all bike types and sizes and
+prices". A builder (`_bprOpen`, its own staff part `bikeprice`, `STAFF_PART_TABS.bikeprice=[]`, so it is fetched the first
+time it opens) from a Reports card (`_rp2Cat` id `bikeprice`, area rides, gated by Bookings like the session report) and from
+the Sessions section's head (`.ss-bpr`, beside Customize). Names `_bpr*`, keys `bpr*`, choices in `cq_bikeprice_rep_opts`.
+- **Sessions**: every one a bike is ridden on (`_needsBike`; no swim, run, yoga, paint...), not deleted or cancelled; Coming /
+  Past / All, From / To, Open and fully booked only (on by default), kinds of session (those present), in `_sessOrder`.
+- **A row is** a bike type on a session (default), a size on a session, or a session (its types, prices and sizes in one cell).
+  The types are what the booking page offers there (`bikeTypeOpts(_ownOffered, _noCarbon)`, never Any); closed types
+  (`closed_types`) are kept and marked Closed unless switched off; own bike only when asked for; a type filter.
+- **Price** a rider pays there (`_bprPrice`): own bike 0, a free community ride 0, an event's seat price (`_evSeatPrice`), else
+  `priceForType`. Printed as plain numbers under "Price (SAR)": prices are public, so a staffer who is no admin keeps them
+  (`_rxNoMoney` strips SAR amounts only).
+- **Sizes and heights** from the owner's `SIZE_CHART` (`_bprSizes`; Road Carbon reads Road's, Kids is "≤ KIDS_MAX_CM cm").
+  Places, booked (`_n6rTypePlaces` / `_n6rHeld`) and left per type; per size only where the session counts sizes
+  (`_bprSizePlaces`: the size grid or the bikes picked). Fleet available (bikes of the type and size now `available`).
+- **Sections**: Price list (standard and employee fares, sizes and heights), Fleet by type and size ("available now / in the
+  fleet", retired and missing not counted), the sessions (grouped by session, type, kind or not). PDF (`_reportShell` rid
+  `bikeprice`), Excel (`_vrbXlsx`, a sheet a section), CSV.
+- Budget: staff half 1410 -> 1416 (local 1397.9 -> 1403.6). Spec: tests/bike-types-prices-report.spec.ts.
