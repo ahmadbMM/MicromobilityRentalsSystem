@@ -27,7 +27,7 @@ const newDb = (o: Partial<Db> = {}): Db => ({ pub: pub(), tier: 'member', orders
   settings: { id: 1, open: true, ...BANK, vat_no: null, cr_no: null, ktri_until: '2026-12-04', size_chart: null }, ...o });
 const unit = (tier: string, it: Row) => (tier === 'full' ? it.price_full : tier === 'member' ? it.price_member : Number(it.price_full) / 2);
 async function merchDb(page: Page, db: Db) {
-  await page.route(/\/rest\/v1\/rpc\/(merch_public|customer_merch|customer_merch_order|customer_merch_cancel|staff_merch_orders|staff_merch_proof|staff_merch_decide)\b/, async (route) => {
+  await page.route(/\/rest\/v1\/rpc\/(merch_public|customer_merch|customer_merch_order|customer_merch_cancel|staff_merch_orders|staff_merch_proof|staff_merch_decide|staff_merch_pickup)\b/, async (route) => {
     const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
     let body: Row = {};
     try { body = route.request().postDataJSON() as Row; } catch { /* no body */ }
@@ -45,6 +45,7 @@ async function merchDb(page: Page, db: Db) {
     if (fn === 'staff_merch_proof') return ok({ proof: PNG_URL, proof_kind: 'image', proof_name: 'receipt.png' });
     const x = db.staff.find((y) => y.id === body.p_id);
     if (!x) return ok({ ok: false, error: 'gone' });
+    if (fn === 'staff_merch_pickup') { if (x.status !== 'pending' && x.status !== 'approved') return ok({ ok: false, error: 'state', status: x.status }); x.pickup = body.p_pickup; return ok({ ok: true, pickup: x.pickup, by: 'Spec Staff' }); }
     x.status = body.p_action === 'approve' ? 'approved' : body.p_action === 'handed' ? 'handed' : 'rejected';
     if (body.p_action === 'reject') x.reply = body.p_reply;
     return ok({ ok: true, status: x.status, by: 'Spec Staff' });
@@ -279,6 +280,33 @@ test.describe('@staff:merch the Merch section', () => {
     await page.locator('#confirm-modal .mrc-pf .chrome-x').click();
     // the filters sit behind the Filters button
     await expect(tab(page).locator('.filter-more')).not.toHaveClass(/open/);
+  });
+
+  // the user, 2026-12-03: "allow staff to edit the collection place of the merch"
+  test('collection: staff move a waiting or reserved order to another place; a handed-over one and a read-only account read it', async ({ page }) => {
+    const db = newDb({ staff: [O(1), O(2, { status: 'approved', pickup: 'jcc' }), O(3, { status: 'handed' })] });
+    await staff(page, db);
+    const pk = (id: number) => row(page, id).locator('select.mrc-pk');
+    await expect(pk(1)).toHaveValue('ktri');
+    await pk(1).selectOption('branch');
+    await expect.poll(() => calls(db, 'staff_merch_pickup').length).toBe(1);
+    expect(calls(db, 'staff_merch_pickup')[0].body).toEqual({ p_id: 1, p_pickup: 'branch' });
+    await expect(pk(1)).toHaveValue('branch');
+    expect(await page.evaluate(`_mrcGet(1).pickup`)).toBe('branch');
+    await tab(page).locator('.filter-pill', { hasText: 'All' }).click();
+    await pk(2).selectOption('ktri'); // reserved: still movable, the KAUST Triathlon too
+    await expect.poll(() => calls(db, 'staff_merch_pickup').length).toBe(2);
+    expect(calls(db, 'staff_merch_pickup')[1].body).toEqual({ p_id: 2, p_pickup: 'ktri' });
+    await expect(pk(3)).toHaveCount(0); // handed over: text only
+    await expect(row(page, 3)).toContainText('KAUST Triathlon');
+    // an order that changed meanwhile is said, and the list read again
+    db.staff[0].status = 'handed';
+    await pk(1).selectOption('jcc');
+    await expect(page.locator('#err-bar-el, .toast.error').first()).toContainText('This order changed meanwhile');
+    await expect(pk(1)).toHaveCount(0);
+    // a read-only account reads it
+    await page.evaluate(`window._editOk=()=>false;renderMerch()`);
+    await expect(tab(page).locator('select.mrc-pk')).toHaveCount(0);
   });
 
   test('stock: only the changed counts, each over the count staff saw; settings: the switch, VAT and the size chart', async ({ page }) => {

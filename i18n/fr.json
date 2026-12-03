@@ -12018,6 +12018,7 @@
   "mrcDecidedBy": "Par {0} · {1}",
   "mrcByRider": "le client",
   "mrcStateErr": "Cette commande a changé entre-temps. La liste est relue.",
+  "mrcPkDone": "{0} : retrait déplacé de {1} à {2}.",
   "mrcGone": "Cette commande n’existe plus.",
   "mrcDoneApprove": "{0} approuvée : réservée",
   "mrcDoneHanded": "{0} remise",

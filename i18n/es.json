@@ -12018,6 +12018,7 @@
   "mrcDecidedBy": "Por {0} · {1}",
   "mrcByRider": "el cliente",
   "mrcStateErr": "Este pedido cambió mientras tanto. Se vuelve a leer la lista.",
+  "mrcPkDone": "{0}: recogida cambiada de {1} a {2}.",
   "mrcGone": "Este pedido ya no existe.",
   "mrcDoneApprove": "{0} aprobado: reservado",
   "mrcDoneHanded": "{0} entregado",

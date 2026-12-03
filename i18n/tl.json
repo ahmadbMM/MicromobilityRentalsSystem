@@ -12018,6 +12018,7 @@
   "mrcDecidedBy": "Ni {0} · {1}",
   "mrcByRider": "ang rider",
   "mrcStateErr": "Nagbago ang order na ito. Binasa ulit ang listahan.",
+  "mrcPkDone": "{0}: inilipat ang kukunan mula {1} papuntang {2}.",
   "mrcGone": "Wala na ang order na ito.",
   "mrcDoneApprove": "Naaprubahan ang {0}: nakareserba",
   "mrcDoneHanded": "Naibigay ang {0}",

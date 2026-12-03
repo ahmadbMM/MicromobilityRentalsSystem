@@ -12018,6 +12018,7 @@
   "mrcDecidedBy": "Oleh {0} · {1}",
   "mrcByRider": "pelanggan",
   "mrcStateErr": "Pesanan ini berubah. Senarai dibaca semula.",
+  "mrcPkDone": "{0}: tempat pengambilan dipindah dari {1} ke {2}.",
   "mrcGone": "Pesanan ini tiada lagi.",
   "mrcDoneApprove": "{0} diluluskan: ditempah",
   "mrcDoneHanded": "{0} diserahkan",

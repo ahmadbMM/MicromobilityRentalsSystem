@@ -6030,5 +6030,10 @@ the owner's own exception to MicroMobility only, for this page alone.
   written over the count staff saw: `.eq('qty', old)`), Settings (open, bank, VAT, CR, KAUST Triathlon's last day, size
   chart). Its own section id: `staff_set_access` knows `merch` since the migration, `_staff_role_mods` gives it to admin,
   manager and owner (and `ROLE_TABS` here); an account with its own list needs Merch ticked. Rail number `_mrcCount`.
+- **Staff change the collection place** (the user, 2026-12-03: "allow staff to edit the collection place of the merch"):
+  on a pending or reserved order, with Merch's edit right, the Collection line is a picker (`_mrcPkHtml`, `.mrc-pk`) saved
+  at once by `_mrcPickup` through `staff_merch_pickup(p_id, p_pickup)` (migration 20261203090000, applied to staging and
+  prod 2026-12-03): ktri / branch / jcc, the KAUST Triathlon allowed after `ktri_until` (staff decide), 'state' for a
+  handed-over, rejected or cancelled order. The rider reads the new place through `customer_merch`; nothing changes there.
 - **Privacy Notice 2026-12-02** (no re-ask): an orders row and a retention line, the proof deleted 30 days after staff decide
   (`_merch_proof_purge`, pg_cron `mm-merch-proofs`). `tests/merch.spec.ts`.

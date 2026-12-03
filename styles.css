@@ -12534,6 +12534,7 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(
 .tag-info-d p{margin:0;line-height:1.5;color:var(--text);}
 .tag-info-d .tag-info-none{color:var(--muted);}
 .dnt-st-in{display:block;width:100%;box-sizing:border-box;min-height:88px;resize:vertical;font:inherit;} /* staff change the rider's note (2026-12-02) */
+.mrc-pk{max-width:100%;font:inherit;font-weight:600;} /* staff change a merch order's collection place (2026-12-03) */
 /* A PIF holder's company in the tag's pop-up, with the button that changes it, and the company picker (2026-11-19). */
 .tag-info-co{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
 .tag-info-co b{font-weight:600;margin-inline-end:4px;}
