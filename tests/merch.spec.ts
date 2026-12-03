@@ -144,7 +144,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await expect(b.locator('.mch-bank')).toContainText('Altnql Aldqyq Almhdwdt Company');
     await expect(b.locator('.mch-bank')).toContainText('Alinma Bank');
     const ref = await page.evaluate(`localStorage.getItem('mm_merch_ref')`);
-    expect(ref).toMatch(/^MK-[2-9A-HJ-NP-Z]{4}$/);
+    expect(ref).toMatch(/^MK[2-9A-HJ-NP-Z]{4}$/); // no hyphen: banks refuse one in the transfer note (2026-12-03)
     await expect(b.locator('.mch-refnote')).toContainText(`Write ${ref} in the transfer note`);
     // Send waits for the collection and the proof
     await expect(b.locator('.mch-send')).toBeDisabled();

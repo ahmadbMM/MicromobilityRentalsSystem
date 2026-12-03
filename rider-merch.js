@@ -8,7 +8,7 @@
 //     when theirs is lower, named Member price or Event price; incl. VAT;
 //   - the size chart staff fill in (merch_settings.size_chart), else a line that says it comes soon: no invented numbers;
 //   - the order (several lines), where it is collected (KAUST Triathlon only until its day ends, Riyadh), the bank details
-//     with copy buttons, the reference to write in the transfer note (made here, kept by the server when free), the proof
+//     with copy buttons, the reference to write in the transfer note (MK and four characters, no hyphen; made here, kept by the server when free), the proof
 //     (a picture made small, or a PDF of 2 MB at most: required) and Send;
 //   - My orders with their status (Waiting for check, Reserved, Handed over, Not accepted with our note, Cancelled), and
 //     Cancel while one waits;
@@ -137,9 +137,9 @@ function _mchDay(v) { try { return new Date(v).toLocaleDateString(((_mchDep().lo
 // The reference the rider writes in the transfer note: made once, kept on the device until an order is sent with it.
 function _mchRef() {
   let r = ''; try { r = localStorage.getItem(MCH_REF_KEY) || ''; } catch (_) {}
-  if (/^MK-[2-9A-HJ-NP-Z]{4}$/.test(r)) return r;
+  if (/^MK[2-9A-HJ-NP-Z]{4}$/.test(r)) return r; // no hyphen: a bank's transfer note refuses one (the user, 2026-12-03); an old MK-XXXX kept here is made again
   const a = new Uint32Array(4); try { crypto.getRandomValues(a); } catch (_) { for (let i = 0; i < 4; i++) a[i] = Math.floor(Math.random() * 1e9); }
-  r = 'MK-' + Array.from(a, (x) => MCH_ABC[x % MCH_ABC.length]).join('');
+  r = 'MK' + Array.from(a, (x) => MCH_ABC[x % MCH_ABC.length]).join('');
   try { localStorage.setItem(MCH_REF_KEY, r); } catch (_) {}
   return r;
 }

@@ -2295,7 +2295,7 @@ id suffix `-kb` (NC_ID). `_isKtbus(s)`. KIND_TRAITS: no bike, no breakfast, no g
   point); the gathering time is To be announced while `bike_slots._tba` is on (`_ktbTba`, `_ktbTimeTxt`, sessionTime); staff
   untick "Gathering time to be announced" in the editor / new form (`_ktbTbaSwitch`) and set the time. Round trip to KAUST Urban Beach.
 - **Paying**: the Arena race's transfer flow: `_vtAsk` opens on the bank details at once (`KTB_BANK`, Alinma, MicroMobility's own
-  account) with the reference `_ktbRef` (KB-XXXXXX from the booking id), `customer_vl_ticket` / `vl_receipts` / `staff_vl_receipt`
+  account) with the reference `_ktbRef` (KBXXXXXX from the booking id: no hyphen since 2026-12-03, a bank's transfer note refuses one), `customer_vl_ticket` / `vl_receipts` / `staff_vl_receipt`
   take ktbus rows; `_arHold` holds the number and QR while unpaid. Staff Confirm = paid, pay_method transfer, which is OUR money
   (`_paidToOrg` false on ktbus; `_mnySplit` puts it in a `transfer` share, never drawer cash or card; `_mt_core` patched).
 - **Ticket** `_ktbTkHtml` (option with "To change, cancel and book again", departure, map, round trip, the gate box, then `_vtTkHtml`).
@@ -6018,7 +6018,7 @@ the owner's own exception to MicroMobility only, for this page alone.
   `window._mchDeps`): pictures per colour front/back (`assets/merch/<item>-<colour>-<side>.webp`), sizes S-2XL (a sold-out one
   disabled: the database sends in stock / sold out, never a count), the rider's price with the full one struck through and
   Member price / Event price, the size chart staff fill in (else a "coming soon" line), the order, the collection (KAUST
-  Triathlon only while `ktri_open`), the bank details with copy buttons, the reference `MK-XXXX` made on the device
+  Triathlon only while `ktri_open`), the bank details with copy buttons, the reference `MKXXXX` made on the device (no hyphen since 2026-12-03, the user: "the reference number when transferring money cant include a hyphen"; migration 20261203100000: new ones MKXXXX, a proposed MK-XXXX still kept, old orders keep theirs, staff search ignores the hyphen)
   (`mm_merch_ref`) before the transfer and sent as `p_ref`, the required proof (a picture made small, or a PDF of 2 MB) and
   Send; My orders with Cancel while one waits; returns, seller, contact, VAT and CR. Signed out: full and member prices and
   Sign in to order (`S._mchAfter` brings the page back once signed in).

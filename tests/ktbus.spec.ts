@@ -167,7 +167,8 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     await expect(gate).toContainText('Alinma Bank');
     await expect(gate).toContainText('SA82 0500 0068 2062 0017 5000');
     await expect(gate).toContainText('120');
-    await expect(gate).toContainText('KB-');
+    await expect(gate).toContainText(/KB[A-Z0-9]{1,6}/); // no hyphen: banks refuse one in the transfer note (2026-12-03)
+    await expect(gate).not.toContainText('KB-');
     await gate.locator('input[type=file]').setInputFiles({ name: 'r.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
     await gate.locator('.pg-btn').click();
     await expect.poll(() => sent.length).toBe(1);
@@ -339,7 +340,8 @@ test.describe('@staff:bookings KAUST Triathlon Transport', () => {
     const cell = await page.evaluate(`_ktbStCell(getQueue().find(e=>e.id==='q4'))`) as string;
     expect(cell).toContain('Bus + van');
     expect(cell).toContain('with van');
-    expect(cell).toContain('KB-');
+    expect(cell).toMatch(/KB[A-Z0-9]{1,6}/);
+    expect(cell).not.toContain('KB-');
     expect(cell).toContain('Receipt to check');
     expect(cell).toContain('Gate: —');
     const vcell = await page.evaluate(`_ktbStCell(getQueue().find(e=>e.id==='q7'))`) as string;

@@ -14128,8 +14128,9 @@ function _ktbPairSess(s){if(!_isKtbus(s))return null;const v=_ktbVeh(s)==='van'?
 // A place's price: a booking's row by its option and its session; on the steps, the option picked (bus 100, van 50, both 120).
 function _ktbSeat(s,e){if(e){const p=_ktbRowPrice(e.ktTrans,_ktbVeh(s));return p!=null?p:Math.max(0,Number(e.price)||0);}
   const p=_ktbPrice(s&&S.selSession===s.id?S.regKtbOpt:null);return p!=null?p:Math.max(0,Number(s&&s.price)||0);}
-// The reference for the transfer note: the booking's own, from its id (the number waits for the payment).
-function _ktbRef(e){return 'KB-'+String((e&&e.id)||'').replace(/[^a-z0-9]/gi,'').slice(-6).toUpperCase();}
+// The reference for the transfer note: the booking's own, from its id (the number waits for the payment). No hyphen: a
+// bank's transfer note refuses one (the user, 2026-12-03: "the reference number when transferring money cant include a hyphen").
+function _ktbRef(e){return 'KB'+String((e&&e.id)||'').replace(/[^a-z0-9]/gi,'').slice(-6).toUpperCase();}
 function _ktbTba(s){return !!(parseSlots(s&&s.bike_slots)||{})._tba;}
 function _ktbGather(s){if(!s||_ktbTba(s))return'';const p=_timeText((parseSlots(s.bike_slots)||{})._time||'').split('-')[0].trim();return p?fmt12h(p):'';}
 function _ktbTimeTxt(s){const g=_ktbGather(s);return g?t('ktbGatherK')+' '+g:t('ktbTbaLong');} // "Bus leaves 5 PM" (the user, 2026-12-02: "the bus moves at 5 p.m. thursday 3 december")
@@ -32698,7 +32699,7 @@ function _mrcMore(){_mrcV().n+=40;renderMerch();}
 function _mrcShown(f){
   const W=_mrcV(),q=W.q.trim().toLowerCase();f=f==null?W.f:f;
   return(S._mrc||[]).filter(x=>(f==='all'||x.status===f)&&(!W.pk||x.pickup===W.pk)&&(!W.it||(x.lines||[]).some(l=>l&&l.item===W.it))
-    &&(!q||[x.ref,x.name,x.email].some(v=>String(v||'').toLowerCase().includes(q))||_phoneHit(x.phone,W.q)));
+    &&(!q||[x.ref,x.name,x.email].some(v=>String(v||'').toLowerCase().includes(q))||String(x.ref||'').toLowerCase().replace(/-/g,'').includes(q.replace(/-/g,''))||_phoneHit(x.phone,W.q))); // MK-ABCD (before 2026-12-03) is found as MKABCD, and MKABCD as MK-ABCD
 }
 function _mrcItemName(id){return t(id==='hoodie'?'mrcHoodie':'mrcTee');}
 function _mrcLine(l){return`${l.qty} × ${esc(_mrcItemName(l.item))} · ${esc(t(l.color==='white'?'mrcWhite':'mrcBlack'))} · <bdi dir="ltr">${esc(l.size)}</bdi> <span class="am-meta">(${_money(l.unit)})</span>`;}
