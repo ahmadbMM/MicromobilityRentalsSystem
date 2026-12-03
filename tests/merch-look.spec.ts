@@ -139,7 +139,8 @@ test.describe('@customer:merch the merch page look', () => {
     await expect(b.locator('.mch-hero')).toHaveCount(0);
     await expect(b.locator('.mch-item[data-item="tee"] .mch-name')).toHaveText('T-shirt');
     await expect(b.locator('.mch-item[data-item="tee"] .mch-sides .mch-tog')).toHaveText(['Front', 'Back']);
-    await expect(b.locator('.mch-pickup input[type=radio]')).toHaveCount(3);
+    await expect(b.locator('.mch-pickup input[type=radio]')).toHaveCount(4); // KAUST Triathlon, branch, JCC, Saturday Social Ride (2026-12-03)
+    await expect(b.locator('.mch-pickup')).toContainText('At the Saturday Social Ride');
     await expect(b.locator('.mch-chartbox')).toHaveCount(1);
     await expect(b.locator('.mch-legal')).toContainText('Size exchange only');
     await expect(b.locator('.mch-legal')).toContainText('Seller');

@@ -53,6 +53,7 @@ const MCH_T = {
   pkKtri: ['At KAUST Triathlon, Fri 4 Dec', 'في ترايثلون كاوست، الجمعة 4 ديسمبر', 'Au KAUST Triathlon, ven. 4 déc.', 'En el KAUST Triathlon, vie. 4 dic.', 'No KAUST Triathlon, sex. 4 dez.', 'KAUST Triathlon پر، جمعہ 4 دسمبر', 'KAUST Triathlon पर, शुक्र 4 दिसंबर', 'Sa KAUST Triathlon, Biy 4 Dis', 'KAUST Triathlon मा, शुक्र 4 डिसेम्बर', 'KAUST Triathlon-এ, শুক্র 4 ডিসেম্বর', 'Di KAUST Triathlon, Jumaat 4 Dis'],
   pkBranch: ['At the MicroMobility branch, Sharafeyah', 'في فرع مايكروموبيليتي، الشرفية', 'À l’agence MicroMobility, Sharafeyah', 'En la tienda MicroMobility, Sharafeyah', 'Na loja MicroMobility, Sharafeyah', 'مائیکرو موبیلیٹی برانچ، شرفیہ', 'MicroMobility ब्रांच, शराफ़िया', 'Sa MicroMobility branch, Sharafeyah', 'MicroMobility शाखा, शराफिया', 'MicroMobility শাখা, শারাফিয়া', 'Di cawangan MicroMobility, Sharafeyah'],
   pkJcc: ['At the Jeddah Corniche Circuit (JCC)', 'في حلبة كورنيش جدة', 'Au Jeddah Corniche Circuit (JCC)', 'En el Jeddah Corniche Circuit (JCC)', 'No Jeddah Corniche Circuit (JCC)', 'جدہ کورنیش سرکٹ (JCC) پر', 'जेद्दा कॉर्निश सर्किट (JCC) पर', 'Sa Jeddah Corniche Circuit (JCC)', 'जेद्दा कर्निस सर्किट (JCC) मा', 'জেদ্দা কর্নিশ সার্কিট (JCC)-এ', 'Di Jeddah Corniche Circuit (JCC)'],
+  pkSat: ['At the Saturday Social Ride', 'في جولة السبت الاجتماعية', 'À la Sortie sociale du samedi', 'En el Recorrido social del sábado', 'No Passeio social de sábado', 'ہفتے کی سوشل رائیڈ پر', 'शनिवार सोशल राइड पर', 'Sa Saturday Social Ride', 'शनिबार सामाजिक राइडमा', 'শনিবারের সোশ্যাল রাইডে', 'Di Kayuhan Sosial Sabtu'], // the Saturday Social Ride (the user, 2026-12-03)
   pickupK: ['Collection', 'الاستلام', 'Retrait', 'Recogida', 'Levantamento', 'وصولی', 'लेने की जगह', 'Kukunin sa', 'लिने ठाउँ', 'সংগ্রহ', 'Pengambilan'],
   payT: ['Pay by bank transfer', 'ادفع بتحويل بنكي', 'Payez par virement', 'Paga por transferencia', 'Pague por transferência', 'بینک ٹرانسفر سے ادائیگی کریں', 'बैंक ट्रांसफ़र से भुगतान करें', 'Magbayad sa bank transfer', 'बैंक ट्रान्सफरबाट तिर्नुहोस्', 'ব্যাংক ট্রান্সফারে টাকা দিন', 'Bayar melalui pindahan bank'],
   payHow: ['Transfer the exact total to this account, then attach the receipt below. We reserve your items once we see the payment in our bank.', 'حوّل الإجمالي بالضبط إلى هذا الحساب، ثم أرفق الإيصال أدناه. نحجز قطعك عندما نرى الدفعة في حسابنا البنكي.', 'Virez le total exact sur ce compte, puis joignez le reçu ci-dessous. Nous réservons vos articles dès que le paiement apparaît sur notre compte.', 'Transfiere el total exacto a esta cuenta y adjunta el comprobante abajo. Reservamos tus artículos cuando veamos el pago en nuestro banco.', 'Transfira o total exato para esta conta e anexe o comprovativo abaixo. Reservamos os seus artigos quando virmos o pagamento no nosso banco.', 'پوری رقم اس اکاؤنٹ میں ٹرانسفر کریں، پھر نیچے رسید منسلک کریں۔ ہمارے بینک میں ادائیگی دکھنے پر ہم آپ کی اشیاء ریزرو کر دیتے ہیں۔', 'पूरी कुल राशि इस खाते में ट्रांसफ़र करें, फिर नीचे रसीद जोड़ें। हमारे बैंक में भुगतान दिखते ही हम आपका सामान रिज़र्व कर देते हैं।', 'I-transfer ang eksaktong kabuuan sa account na ito, saka ilakip ang resibo sa ibaba. Irereserba namin ang mga item kapag nakita namin ang bayad sa aming bangko.', 'ठ्याक्कै जम्मा रकम यो खातामा ट्रान्सफर गर्नुहोस्, अनि तल रसिद जोड्नुहोस्। हाम्रो बैंकमा भुक्तानी देखेपछि हामी सामान आरक्षित गर्छौं।', 'মোট টাকা ঠিক এই অ্যাকাউন্টে ট্রান্সফার করুন, তারপর নিচে রসিদ যুক্ত করুন। আমাদের ব্যাংকে টাকা দেখলেই আমরা আপনার জিনিস রিজার্ভ করি।', 'Pindahkan jumlah tepat ke akaun ini, kemudian lampirkan resit di bawah. Kami menempah barangan anda sebaik sahaja bayaran kelihatan dalam bank kami.'],
@@ -295,7 +296,7 @@ function _mchOrderHtml() {
   return `<section class="mch-sec mch-order" aria-labelledby="mch-cart-t"><h3 id="mch-cart-t" class="mch-h">${esc(_mchT('cartT'))}</h3>${lines}</section>
     <div class="mch-sec mch-pickup" role="radiogroup" aria-labelledby="mch-pk-t"><h3 id="mch-pk-t" class="mch-h">${esc(_mchT('pickT'))}</h3>
       ${_mchTx('collect_note', '') ? `<p class="mch-muted mch-pknote">${esc(_mchTx('collect_note', ''))}</p>` : ''}
-      ${M.d.ktri_open && _mchPkOn('ktri') ? pk('ktri', 'pkKtri') : ''}${_mchPkOn('branch') ? pk('branch', 'pkBranch') : ''}${_mchPkOn('jcc') ? pk('jcc', 'pkJcc') : ''}</div>
+      ${M.d.ktri_open && _mchPkOn('ktri') ? pk('ktri', 'pkKtri') : ''}${_mchPkOn('branch') ? pk('branch', 'pkBranch') : ''}${_mchPkOn('jcc') ? pk('jcc', 'pkJcc') : ''}${_mchPkOn('saturday') ? pk('saturday', 'pkSat') : ''}</div>
     <section class="mch-sec mch-pay" aria-labelledby="mch-pay-t"><h3 id="mch-pay-t" class="mch-h">${esc(_mchT('payT'))}</h3>
       <p class="mch-muted">${esc(_mchT('payHow'))}</p>
       <div class="mch-bank">
@@ -325,7 +326,7 @@ function _mchSentHtml() {
 function _mchMineHtml() {
   const M = _mchState(), L = (M.d && M.d.orders) || [];
   if (!L.length) return '';
-  const pk = { ktri: 'pkKtri', branch: 'pkBranch', jcc: 'pkJcc' };
+  const pk = { ktri: 'pkKtri', branch: 'pkBranch', jcc: 'pkJcc', saturday: 'pkSat' };
   return `<section class="mch-sec mch-mine" aria-labelledby="mch-mine-t"><h3 id="mch-mine-t" class="mch-h">${esc(_mchT('mineT'))}</h3>
     ${L.map((o) => {
       const ask = M.cancelAsk === o.ref, busy = M.cancelBusy === o.ref;
@@ -366,7 +367,7 @@ function _mchAdd(id) {
 }
 function _mchLineQty(i, d) { const M = _mchState(), l = M.cart[i]; if (!l || M.busy) return; l.qty = Math.max(1, Math.min(10, l.qty + d)); _mchPaint(); }
 function _mchRemove(i) { const M = _mchState(); if (M.busy) return; M.cart.splice(i, 1); M.sendErr = ''; _mchPaint(); }
-function _mchPickup(v) { const M = _mchState(); if (M.busy) return; M.pickup = ['ktri', 'branch', 'jcc'].includes(v) && _mchPkOn(v) ? v : ''; M.sendErr = ''; _mchPaint(); }
+function _mchPickup(v) { const M = _mchState(); if (M.busy) return; M.pickup = ['ktri', 'branch', 'jcc', 'saturday'].includes(v) && _mchPkOn(v) ? v : ''; M.sendErr = ''; _mchPaint(); }
 async function _mchCopy(v) { try { await navigator.clipboard.writeText(String(v)); _mchToast(_mchT('copied'), 'success'); } catch (_) { _mchToast(String(v), 'info'); } }
 function _mchGoSignIn() { const d = _mchDep(); const m = document.getElementById('mch-page'); if (m) m.innerHTML = ''; document.body.classList.remove('mch-open'); if (d.signIn) d.signIn(); }
 

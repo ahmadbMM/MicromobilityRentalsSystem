@@ -6030,6 +6030,9 @@ the owner's own exception to MicroMobility only, for this page alone.
   written over the count staff saw: `.eq('qty', old)`), Settings (open, bank, VAT, CR, KAUST Triathlon's last day, size
   chart). Its own section id: `staff_set_access` knows `merch` since the migration, `_staff_role_mods` gives it to admin,
   manager and owner (and `ROLE_TABS` here); an account with its own list needs Merch ticked. Rail number `_mrcCount`.
+- **Saturday Social Ride as a collection place** (the user, 2026-12-03: "add saturday social ride as an option for collection
+  point"): pickup `saturday` (migration 20261203140000, both DBs): rider-merch.js `pkSat`, staff `MRC_PK.saturday` /
+  `mrcPkSat`, the Page tab's on/off; the website the same. Offered always (no last day), unless the page look turns it off.
 - **Staff change the collection place** (the user, 2026-12-03: "allow staff to edit the collection place of the merch"):
   on a pending or reserved order, with Merch's edit right, the Collection line is a picker (`_mrcPkHtml`, `.mrc-pk`) saved
   at once by `_mrcPickup` through `staff_merch_pickup(p_id, p_pickup)` (migration 20261203090000, applied to staging and
