@@ -12535,6 +12535,17 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(
 .tag-info-d .tag-info-none{color:var(--muted);}
 .dnt-st-in{display:block;width:100%;box-sizing:border-box;min-height:88px;resize:vertical;font:inherit;} /* staff change the rider's note (2026-12-02) */
 .mrc-pk{max-width:100%;font:inherit;font-weight:600;} /* staff change a merch order's collection place (2026-12-03) */
+/* merch: the Orders view (compact cards, groups) and the report builder's column rows (2026-12-03) */
+#tab-merch .mrc-grp{margin:14px 0 6px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);}
+#tab-merch .mrc-row.mrc-cmp{padding-block:8px;}
+#tab-merch .mrc-cmp .ca-grid{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;}
+#tab-merch .mrc-cmp .ca-kv>span{display:none;}
+#tab-merch .mrc-cmp .mrc-lines{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;padding:0;list-style:none;}
+#tab-merch .mrc-cmp .mrc-proofrow{margin-top:4px;}
+#print-opts-modal .mrb-cols{display:flex;flex-direction:column;gap:4px;margin-bottom:14px;}
+#print-opts-modal .mrb-col{display:flex;align-items:center;gap:6px;}
+#print-opts-modal .mrb-col .rpt-row-b{width:auto;flex:0 0 auto;padding-inline-end:2px;}
+#print-opts-modal .mrb-col input{flex:1;min-width:0;}
 /* A PIF holder's company in the tag's pop-up, with the button that changes it, and the company picker (2026-11-19). */
 .tag-info-co{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
 .tag-info-co b{font-weight:600;margin-inline-end:4px;}

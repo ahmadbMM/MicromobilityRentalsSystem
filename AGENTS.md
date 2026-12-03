@@ -6035,6 +6035,25 @@ the owner's own exception to MicroMobility only, for this page alone.
   at once by `_mrcPickup` through `staff_merch_pickup(p_id, p_pickup)` (migration 20261203090000, applied to staging and
   prod 2026-12-03): ktri / branch / jcc, the KAUST Triathlon allowed after `ktri_until` (staff decide), 'state' for a
   handed-over, rejected or cancelled order. The rider reads the new place through `customer_merch`; nothing changes there.
+- **The merch report builder** (the user, 2026-12-03: "add a way to extract a report builder for merch and include
+  customizationn as much as possible in the report builder and in the merch page too"): Report builder in the Orders
+  toolbar (`_can('export')`, `.mrb-btn`) and a Reports card (`_rp2Cat` id `merch`, area money; `_mrbOpen` is a merch part
+  entry in scripts/split-staff.mjs). Built on the answers builder's pieces (`_rbBar('merch')` saved setups, live preview,
+  `_reportShell` rid `merch` look c, `_vrbXlsx`, `_csvCell`). Rows an order, an item line or a person (orders summed);
+  `MRB_COLS` every order field, the line's item/colour/size/qty/unit/line total, and every account field the device holds
+  (`_custById`, tags, Community; never an ID number), Signature and Collected (`td.rp-sign`). `o.cols` is the ordered
+  list (up/down), `o.lbl` the renamed headings; sets `MRB_SETS` collect/pay/stock/contacts/all; sections summary, matrix
+  (item x colour x size), place, day, tier, list; filters (status and place many at once, the rest behind Filters),
+  `MRB_SORTS`, `MRB_GROUPS`; title/subtitle (default: the set's name and the filters), page way round (`data-or` on the
+  report's html, read by `_rxFit`), money with or without SAR. PDF, Excel (list, summary, matrix, the tables), CSV and Copy
+  as text, each on the personal-data line by its column keys (`_mrbPii`, not the renamable headings). Choices in
+  `cq_merch_rep_opts`. Non-admins get the PDF's amounts taken out as every report (Q10). Names `_mrb*`, keys `mrb*`.
+- **The Orders view** (same request): View in the Orders toolbar (`.mrv-btn`, `_mrvOpen`, centred): which details a card
+  shows (`W.vw.show`: phone, total, tier, pickup, lines, proof, reply, by), full or compact cards (`.mrc-cmp`), sort (new =
+  the server's order, old, total, name, place), group (none, status, place, item, tier, day; `.mrc-grp` headings), page
+  size 20/40/80/200, and saved views (a name, the view and the filters) in `cq_merch_views` (`{cur, list}`) on the device.
+  The Filters panel adds price (tier), colour, size, proof, dates and total range (`_mrvOk`). The standard view draws the
+  list exactly as before. `tests/merch-report.spec.ts`.
 - **Privacy Notice 2026-12-02** (no re-ask): an orders row and a retention line, the proof deleted 30 days after staff decide
   (`_merch_proof_purge`, pg_cron `mm-merch-proofs`). `tests/merch.spec.ts`.
 
