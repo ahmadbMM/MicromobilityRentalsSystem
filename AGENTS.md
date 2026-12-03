@@ -6087,3 +6087,48 @@ merch page = the booking app's rider page and micromobility.sa's /merch).
   prices, order, name/description/badge and colour names. Save cleans the draft (blank words, empty maps, bad pictures
   dropped) and PATCHes only the rows and fields that changed. Read-only without `_editOk('merch')`.
 - Spec: tests/merch-look.spec.ts.
+
+## Care: low ratings become cases (2026-12-03, migration 20261203160000)
+- **What** (the user's customer experience study picks, S01-S12 staff, Q01-Q14 owner answers): a rating whose lowest score
+  (`_care_lowest`, as `_rgLowest`) is at or under Settings' `care_low` (6) opens a `care_cases` row on the server (trigger
+  `_care_on_rating`, one per booking; a re-rate updates it). Due in 24 hours; `contact_way` call for 1-4, WhatsApp for 5-6,
+  `manager_call` and `escalated` when the customer's previous rated ride was low too (S05). `unclear` (S11): every reason under
+  3 letters or only digits, or `rating_detail.secs` < 8 - a tag only, nothing is left out of any average or mark.
+- **Other sources**: `public_feedback_send` (website /feedback, W03: 'ok' | 'limit' | 'bad', 3 a phone a day, 30 a day),
+  `staff_care_open` ('manual' / 'first_timer'). Customer matched by the last 9 digits of the phone when exactly one has it.
+- **rating_detail** keeps `causes` (bike_fault, size, not_booked, seat, waiting, staff, other), `got_booked`, `secs`, `lang`
+  (`customer_booking_update` patched by anchor; its line carries "(20261203160000)").
+- **S08**: a low bike score with the rider's cause `bike_fault` files a `bike_reports` row (fault 'other', note "Rating: ...")
+  and stamps `bikes.check_due_at/_why/_case`; the bike's last two rated rides both low on the bike set `bikes.off_floor_at/_why`
+  and status `maintenance` (only from available or check). `staff_bike_check_clear(p_bike)` (Workshop change) clears both and
+  puts a bike Care took off the floor back to available. The new bikes columns are granted like every bikes column.
+- **Holds** (trigger `_care_on_insert`, before insert): S12, a case with `hold_armed` (cause not_booked or size, or remedy
+  'hold') from the last 60 days holds a bike on the customer's next waiting booking (`to_reserve`, `queue_entries.care_hold_case`,
+  the case's promise "Hold a <type> <size>", `hold_entry`). A05: a rider whose only done ride was in the last 120 days gets
+  `to_reserve` + `queue_entries.xp_second_hold` on the second booking (once). The booking's own type is held, never changed.
+- **A01**: a booking turning done with no rating writes one Updates row (push_outbox tag `care-rate-<session>`, key `carerate`
+  or `carerate_s`, url `/my-bookings?rate=<entry>`). **A04**: a reply saved by staff writes a `carereply` row (body = reply).
+  `customer_care_mine(p_id, p_token)` answers a plain array: reply, an unkept promise, an unused code (`remedy_code`).
+- **Make it right** (`staff_care_remedy`, Care or Bookings change; 'free' needs role admin or manager): half / free = a one-use
+  CR + 6 code for the account, 60 days; every one writes staff_actions (kind care_remedy) and customer_activity; admins' bell
+  `care_remedy` (NT_KINDS_OFF) lists the last 7 days (Q06).
+- **Settings** (staff_options biz, `_bizSave`; Care > Settings, admins): `care_low`, `care_owner` / `care_owner_name`,
+  `google_review_url` (seeded with the Jeddah Corniche Circuit pin, https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7), `score_public` (W04, `public_rider_score`). care_low,
+  google_review_url and score_public are in biz.public (staff_set_biz pub_keys, BIZ_PUB_KEYS).
+- **Staff section** `care` (`/care`, Today after Safety feedback, part `staff-parts/care.js`, `renderCare`; ROLE_TABS manager
+  and owner; `_staff_role_mods` admin/manager/owner; `staff_set_access` knows it). Tabs: Cases (New/Contacted/Resolved/All,
+  overdue first in red, Filters), First-timers and Weekly review (drawn by `_sftRender(host)` / `_cxReviewRender(host)`, named
+  by text through globalThis; "Coming soon" until they exist), Feedback QR (https://micromobility.sa/feedback, printable),
+  Settings. Case pop-up `_crOpen` (centred): Call / WhatsApp (both always; the lead one by Q04), the recovery message
+  `care_sorry` (TPL group `tplgCare`, built-in words `CR_MSG` in 11 languages, the rider's language from `lang_pref`, a picker
+  beside it; the link carries `data-wa-t`, so `_waTap` logs it; tapping marks Contacted), status, cause, owner, note, promise,
+  reply, Make it right on a second tap (`S._crArm`). Names `_cr*` / `CR_*` / `.cr-*` (NOT `_crw*`, Tonight's crew, nor `_crErr`,
+  the cancel reasons).
+- **Core**: `_crCount` (entry point, `_secPolls`, 3 minutes): `staff_care_cases` of 30 days (Care view) and `staff_care_marks`
+  (Bookings). The bell's `lowrate` kind is Care's now (`_crBell`, section care): one line per New case, one per overdue case.
+  Dashboard "Waiting on the office" tile `dnaCare`.
+- **Roster** (`_lrOf`, Q07-Q09): circuit AND Petromin; the line is `_crLow()`; no mark 90 days after the rating, nor once the
+  case was ticked Looked after before tonight (ticked tonight: a green "Looked after" chip). `_crHeldChip`: "Held: <type> <size>"
+  on a booking with care_hold_case or xp_second_hold. The check-in drawers draw `_crCiBox` (desk part, via `_s10W`): the promise
+  with "Promise kept" and "Looked after" ticks (`staff_care_set` lets Bookings change rights set those two only).
+- Tests: `tests/care.spec.ts`. SQL tested on a local Postgres 17 with stubs, applied twice.
