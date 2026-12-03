@@ -371,6 +371,7 @@ window.mmLoading=(function(){
     <button class="tab-btn"        data-stab="sessions"  data-on-click='["setStaffTab","sessions"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Sessions</span></button>
     <button class="tab-btn"        data-stab="lockers"   data-on-click='["setStaffTab","lockers"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Lockers</span></button>
     <button class="tab-btn"        data-stab="safety"    data-on-click='["setStaffTab","safety"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Safety feedback</span></button>
+    <button class="tab-btn"        data-stab="care"      data-on-click='["setStaffTab","care"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Care</span></button>
     <button class="tab-btn"        data-stab="volunteers" data-on-click='["setStaffTab","volunteers"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Volunteers</span></button>
     <span class="snav-group" data-group="snavFleet" role="heading" aria-level="2">Fleet</span>
     <button class="tab-btn"        data-stab="inventory" data-on-click='["setStaffTab","inventory"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Inventory</span></button>
@@ -409,6 +410,7 @@ window.mmLoading=(function(){
     <div id="tab-sessions"  class="tab-panel"></div>
     <div id="tab-lockers"   class="tab-panel"></div>
     <div id="tab-safety"    class="tab-panel"></div>
+    <div id="tab-care"      class="tab-panel"></div>
     <div id="tab-inventory"  class="tab-panel"></div>
     <div id="tab-cashier"   class="tab-panel"></div>
     <div id="tab-store"     class="tab-panel"></div>
@@ -1361,6 +1363,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   hlpBtn:'Call for help',hlpWhereQ:'Where',hlpAtDesk:'Desk',hlpAtBikes:'Bikes',hlpAtLockers:'Lockers',hlpAtDoor:'Door',hlpAtOther:'Other',hlpNote:'Note',hlpErrWhere:'Choose where.',hlpOffline:'Not connected: the call cannot go out. Check the connection and try again.',hlpCalling:'Calling for help at {0}',hlpComing:'On the way',hlpNoOne:'No one yet',hlpEnd:'End call',hlpNeeds:'{0} needs help at {1}',hlpOmw:'On my way',hlpKind:'Calls for help',hlpNtN:'Calls for help today: {0}',hlpLogCall:'Called for help: {0}', // Call for help (2026-11-18)
   ckOpenNight:'Open the night',ckOpenTitle:'Opening checklist',ckCloseTitle:'Close-night checklist',ckAutoH:'Checked by the app',ckStaffH:'Ticked by staff',ckAutoBikes:'No one is still on a bike',ckNobodyOn:'Every rider is back',ckOnBike:'{0} still on a bike: {1}',ckAutoOwed:'Everyone who owes has paid',ckAllPaid:'Nobody owes',ckOweN:'{0} still owe {1}',ckAllLeft:'Everyone who owes is left owing on purpose',ckLeaveOwing:'Leave owing',ckAutoLockers:'Every locker emptied and its key back',ckNoLockers:'No lockers tonight',ckKeysBack:'Every key is back',ckAutoOutbox:'This phone has no unsent changes',ckAllSent:'Everything is sent',ckAutoDrawer:'The cash drawer is counted',ckDrawerDone:'Counted',ckDrawerNot:'Not counted yet',ckNoCash:'No cash taken tonight',ckDoneSr:'Done',ckOpenSr:'Not done',ckProgress:'{0} of {1} done',ckAllDone:'All done',ckNotDone:'Not done yet: {0}',ckMust:'The checklist must be complete before Close out',ckNoteAuto:'The night has a handover note',ckIncN:'{0} recorded tonight',ckTestScan:'Test the scanner',ckGoBack:'Go back',ckAnyway:'Close out anyway',ckLogOpen:'Close checklist: closed with {0} open ({1})',ckLogDone:'Close checklist done',ckSetTitle:'Night checklists',ckSetSub:'What staff tick when they open the night and before Close out. The app checks riders still out, money owed, lockers, unsent changes and the drawer count by itself.',ckItemN:'Item {0}',ckUp:'Move up',ckDown:'Move down',ckAddItem:'Add item',ckSavedLog:'Night checklists saved',ckPrep:'Bike prep done',ckHelmetsOut:'Helmets out',ckFloat:'Cash float counted',ckScanner:'Scanner phone charged and camera works',ckLockers:'Lockers checked',ckHelmetsBack:'Helmets counted and back',ckStored:'Bikes locked and stored, container closed',ckIncident:'Any incident written down',ckNote:'Handover note written for the next shift',
   lfbTitle:'Last ride',lrTip:'Low rating on the last ride',bnwMenu:'Book next week',bnwBook:'Book',bnwTonight:'Tonight\'s first-timers',bnwAgain:'Booked again',ckAutoRebook:'First-timers asked about next week',bnwCkAll:'Every first-timer has booked again',bnwCkN:'{0} not booked yet',bnwCkTick:'Mark as asked', // Last feedback at check-in and Book next week (2026-11-18)
+  crTitle:'Care',crSub:'Low ratings become cases: contact within 24 hours, then make it right',crNewN:'{0} new cases',crHeld:'Held: {0}',crHeldTip:'A bike held for this rider, as Care promised',crHeldFt:'A bike held for a first-timer\'s second ride',crLooked:'Looked after',crLookedBy:'Looked after by {0}',crPromiseDone:'Promise kept',ntiCare:'Low rating: {0} gave {1}/10',ntiCareLate:'Not contacted after 24 hours: {0}',ntiCareRemedy:'{0} gave {1} to {2}',ntkCrRemedy:'Make it right given (admins)',crRemHold:'Hold a bike',crRemHalf:'Half price',crRemFree:'Free ride',dnaCare:'Care cases',crTplSorry:'Sorry after a low rating',crCBike:'Bike fault',crCSize:'Wrong size',crCBooked:'Not the bike booked',crCSeat:'Seat',crCWait:'Waiting',crCStaff:'Staff',crCOther:'Other',crStNew:'New',crStContacted:'Contacted',crStResolved:'Resolved',crSrcRating:'Rating',crSrcFeedback:'Website feedback',crSrcFt:'First-timer',crSrcManual:'By hand',crOverdue:'{0} h overdue',crDueIn:'Due in {0} h',crMgrCall:'Manager call',crUnclear:'Unclear',crScoreOf:'Score {0} of 10',crNoOwner:'No owner',crNoMatch:'No case matches',crNoneNew:'No new cases',crNone:'No cases here',crNoDb:'Care is not set up on this database yet',crCause:'Cause',crOwner:'Owner',crKind:'Ride',crSource:'Came from',crOnly:'Only these',crSearch:'Search a name, phone or what they wrote',crWrote:'What they wrote',crRide:'Ride',crAccount:'Account',crEarlier:'Earlier cases',crCall:'Call',crSorryBtn:'Send sorry message',crLang:'Language of the message',crNoPhone:'No phone number',crSeeMsg:'See the message',crNote:'Note for the team',crPick:'Pick one',crPromise:'What we promised',crReply:'Reply to the rider',crReplyHint:'They read it in Updates in the app',crFix:'Make it right',crUsed:'used',crSure:'Tap again to confirm',crBackNew:'Back to new',crMarkContacted:'Mark contacted',crResolve:'Resolve',crKept:'Promise kept, ticked by {0}',crDone_new:'{0} is back to new',crDone_contacted:'{0} contacted',crDone_resolved:'{0} resolved',crReplied:'Reply sent to {0}',crSaved:'Case of {0} saved',crErrMgr:'Free rides need a manager',crErrAcct:'This person has no account for a code',crErrUsed:'That code was already used: it cannot be changed',crRemDone:'{0} given to {1}',crQrTitle:'Feedback QR',crQrPrint:'Print the QR',crQrHead:'Tell us how it went',crQrSub:'Scan to send us your feedback',crAdminOnly:'Admins only',crSetTitle:'Care settings',crSetOwner:'Care person',crSetLow:'Low rating line (1 to 9; 6 means 6 or under)',crSetReview:'Google review link',crSetPublic:'Show the live rider score on the website',crErrLow:'Write a whole number from 1 to 9',crErrUrl:'The link must start with https://',crSetSaved:'Care settings saved',crTabCases:'Cases',crTabFt:'First-timers',crTabReview:'Weekly review',crTabQr:'Feedback QR',crTabSet:'Settings',crSoon:'Coming soon', // Care (2026-12-03, migration 20261203160000)
   wgOutdatedMsg:'This page is out of date and the waiver has changed. It reloads now: read the new waiver and agree to it.',
   toastUndoCheckinWl:'Check-in reversed - rider moved back to the waitlist.',amTagDelBody:'Deleting the tag removes it from every account that holds it.',vndResetQ:'Reset the password for {0}?',vndResetBody:'The current password stops working and this login is signed out of the vendor portal on every device. You then get a new temporary password to send.',vndDeactivateQ:'Deactivate {0}?',vndDeactivateBody:'This login is signed out of the vendor portal on every device and can’t sign in until it is activated again.',
   setTabAccount:'My account',setTabBusiness:'Business',setTabPricing:'Pricing',bizPageSub:'How the business runs: limits, times, lists, targets, approvals and how long data is kept. Admins change them; everyone sees them.',prPageSub:'The fares riders pay for each bike type. Admins change them; riders see the new fares straight away.',bizReadOnly:'Only an admin can change these settings.',bizCardDetails:'Business details',bizCardDetailsSub:'Printed on receipts and shown in the website footer.',bizSellerName:'Seller name on receipts',bizSellerAddr:'Seller address on receipts',bizVatNo:'VAT number (15 digits)',bizVatPct:'VAT rate (%)',bizAddr:'Address (footer)',bizHours:'Opening hours (footer)',bizCardLimits:'Booking limits',bizCardLimitsSub:'How many riders one account may book. The database checks the same numbers.',bizGroupMax:'Riders per account on a community ride',bizEventMax:'Seats per account at an event',bizJccCap:'Riders per account on a circuit night',bizCardTimes:'Times and thresholds',bizCardTimesSub:'An empty field uses the value shown in grey.',bizCollect:'Bike collection starts (minutes before the ride)',bizOverdue:'A ride counts as overdue after (minutes)',bizIdle:'Lock the staff app after inactivity (minutes)',bizPinHold:'A PIN approval lasts (seconds, up to 270)',bizRgLow:'A rating at or below this score needs a reason',bizCardFit:'Fitting',bizCardFitSub:'Which bike size suits which height. Staff see it at check-in.',bizKidsMax:'Kids bikes up to (cm)',bizSizeChart:'Size chart',bizSizeHint:'Height up to (cm) and size, smallest first; the last size has no height. Example: 159 XS, 172 S, 179 M, 189 L, XL',bizSizeErr:'Write each step as a height and a size (XS, S, M, L or XL), with heights going up, and end with a size on its own.',bizCardLists:'Places, partners and inventory lists',bizCardListsSub:'Separate entries with commas.',bizLocations:'Bike locations',bizCompanies:'Corporate partners (Petromin stays)',bizEquipCats:'Equipment categories (Helmet stays)',bizSuppCats:'Supplement categories (ProteinSnacks stays)',bizProtein:'Protein snack types',bizMustKeep:'{0} must stay on this list.',bizCardReasons:'Reason lists',bizCardReasonsSub:'Untick a reason to stop offering it. Bookings that already carry it keep it.',bizCancel:'Cancellation reasons on offer',bizCancelOwn:'Your own cancellation reasons',bizCancelOwnHint:'Separate them with commas. They show exactly as typed, in every language.',bizVendorRs:'Reasons a venue\'s date is closed',bizBdMiles:'Birthday milestones (ages)',bizCardStock:'Reorder rule',bizCardStockSub:'The shopping list orders up to the largest of: the low-stock level times the multiplier, what sold, and the minimum.',bizReorderMult:'Low-stock level multiplier',bizReorderMin:'Minimum to keep on the shelf',bizCardKpi:'Targets',bizCardKpiSub:'Monthly targets the Dashboard and Analytics track. Money in is ride fares and till sales together. Leave a field empty for no target.',kpiRides:'Rides completed',kpiOccupancyPct:'Occupancy (%)',kpiRatingOf10:'Average rating (out of 10)',kpiSalesSar:'Money in (SAR)',kpiOccupancy:'Occupancy',kpiRating:'Average rating',kpiSales:'Money in',kpiTitle:'This month against targets',kpiSavedLog:'Ride fares target changed',bizCardApprovals:'Approvals',bizCardApprovalsSub:'Who must approve money given away or paid back.',bizPinAll:'Every operator needs a PIN to approve (no PIN, no approval)',bizMgrOver:'Manager approval above (SAR, empty = never)',bizMgrFor:'Manager approval for',bizApprovers:'Managers who may approve (with their own PIN)',bizApvNeeded:'Tick at least one manager who may approve.',bizRangeErr:'Enter a number from {0} to {1}.',bizVatErr:'A VAT number has 15 digits.',bizSavedLog:'Business settings saved: {0}',rtnKeepTitle:'Keep data for',retSub:'Older records are deleted every night at 03:30. Purge now does it straight away.',retStaffActions:'Action log',retCustActivity:'Customer activity',retAuditLog:'Change history (audit)',retSiteHistory:'Website edit history',retErrorLog:'Error log',retMonths:'months',retDays:'days',retAnon:'Anonymise accounts inactive for (years, empty = never)',retAnonHint:'Names, phones, emails and contacts are removed; the counts in reports stay.',retAnonShort:'Accounts to anonymise',retPreview:'Would be removed now',retPreviewBtn:'Preview',retPurgeBtn:'Purge now',retPurgeBody:'{0} records will be deleted or anonymised for good. This cannot be undone.',retNothing:'Nothing is old enough to remove.',retPurgedLog:'Old records removed: {0}',prTitle:'Fares',prSub:'Fare: what a rider pays. Highest: the most a booking that may become this type is quoted (empty = the fare). Employee: a Petromin employee\'s fare (empty = the standard fare).',prFare:'Fare (SAR)',prMax:'Highest (SAR)',prEmp:'Employee (SAR)',prEmpRule:'The employee fare applies only to employees registered through the Petromin form.',prMaxErr:'The highest fare cannot be lower than the fare.',prDefault:'Default fare',prDefaultSub:'Counted for a booking that has no price of its own.',prSavedLog:'Fare changed: {0} {1}',capNoExport:'Your account cannot export lists. An admin can allow it in Team.',capNoRefund:'Your account cannot give refunds. An admin can allow it in Team.',capNoUndo:'Your account cannot undo actions. An admin can allow it in Team.',mgrApproveTitle:'Manager approval: {0}',mgrApproveSub:'This needs a manager. Choose a manager and enter their PIN.',mgrApprovedLog:'{0} approved: {1}',mgrNoneMsg:'A manager must approve this, but no manager with a PIN has been set. An admin sets them in Settings > Business.',mgrNeededMsg:'A manager must approve this.',pinAllMsg:'You need a PIN to approve this. Ask an admin to set one for you in Team.',histRangeCustom:'Custom dates',histFrom:'From',histTo:'To',smAssignee:'Assigned to',smMine:'Mine',smUnassigned:'Nobody',smAssignedToast:'{0} assigned to {1}',smUnassignedToast:'{0} no longer assigned',smFirstReply:'first reply after {0}',smWaiting:'waiting {0}',smMinN:'{0} min',smHrN:'{0} h',smDayN:'{0} days',svViews:'Saved views',svPick:'Choose a view',svShared:'team',svSave:'Save view',svSaveTitle:'Save this view',svName:'Name',svNameErr:'Give the view a name (two letters or more).',svShareTeam:'Share with the team',svSaved:'View saved',svSavedLog:'Saved view: {0}',svDelete:'Delete view',svDeletedLog:'Deleted view: {0}',roleManager:'Manager',tmCaps:'Can also',capExport:'Export lists',capCosts:'See costs',capRefund:'Refund',capUndo:'Undo',tmCapsLog:'Account {0} can also: {1}',tmLastSignIn:'Last sign-in',tmNever:'Never',tmDisabled:'Disabled',tmPreset:'Apply a preset',presetDesk:'Desk',presetLeader:'Ride leader',presetMechanic:'Mechanic',presetCashier:'Cashier',presetManager:'Manager',presetOwner:'Owner (view only)',tmResetPwd:'New temporary password',tmResetBody:'{0} gets a temporary password and must choose a new one at the next sign-in.',tmResetLog:'Temporary password set for {0}',tmDisable:'Disable',tmEnable:'Enable',tmDisableBody:'{0} will not be able to sign in or do anything in the staff app until enabled again.',tmEnableBody:'{0} will be able to sign in again.',tmDisabledLog:'Account disabled: {0}',tmEnabledLog:'Account enabled: {0}',tmInvite:'Add a sign-in',tmInviteSub:'Creates the account with a temporary password; the person chooses their own at the first sign-in.',tmInviteRole:'Role',tmInviteBtn:'Create sign-in',tmInvitedLog:'Sign-in created: {0} ({1})',tmTempPwd:'Temporary password',tmTempPwdSub:'Give this password to {0}. It is shown only once.',tmCopy:'Copy',tmCopied:'Copied',tmLastAdmin:'This is the last admin account, so it cannot be disabled.',tmNotYourself:'You cannot do this to your own account.',
@@ -2090,6 +2093,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   hlpBtn:'طلب مساعدة',hlpWhereQ:'أين',hlpAtDesk:'المكتب',hlpAtBikes:'الدراجات',hlpAtLockers:'الخزائن',hlpAtDoor:'البوابة',hlpAtOther:'مكان آخر',hlpNote:'ملاحظة',hlpErrWhere:'اختر المكان.',hlpOffline:'غير متصل: لا يمكن إرسال الطلب. تحقّق من الاتصال وحاول مجددًا.',hlpCalling:'جارٍ طلب المساعدة عند {0}',hlpComing:'في الطريق',hlpNoOne:'لا أحد بعد',hlpEnd:'إنهاء الطلب',hlpNeeds:'طلب مساعدة من {0} عند {1}',hlpOmw:'أنا في الطريق',hlpKind:'طلبات المساعدة',hlpNtN:'طلبات المساعدة اليوم: {0}',hlpLogCall:'طلب مساعدة: {0}', // Call for help (2026-11-18)
   ckOpenNight:'افتتاح الليلة',ckOpenTitle:'قائمة الافتتاح',ckCloseTitle:'قائمة إنهاء الليلة',ckAutoH:'يتحقق منها التطبيق',ckStaffH:'يؤشّر عليها الفريق',ckAutoBikes:'لا أحد ما زال على دراجة',ckNobodyOn:'عاد جميع الراكبين',ckOnBike:'{0} ما زالوا على دراجة: {1}',ckAutoOwed:'دفع كل من عليه مبلغ',ckAllPaid:'لا أحد عليه مبلغ',ckOweN:'{0} ما زال عليهم {1}',ckAllLeft:'كل من عليه مبلغ تُرك مديناً عن قصد',ckLeaveOwing:'إبقاؤه مديناً',ckAutoLockers:'كل خزانة أُفرغت وأُعيد مفتاحها',ckNoLockers:'لا خزائن الليلة',ckKeysBack:'أُعيدت كل المفاتيح',ckAutoOutbox:'لا تغييرات غير مرسلة على هذا الهاتف',ckAllSent:'أُرسل كل شيء',ckAutoDrawer:'تم عدّ درج النقد',ckDrawerDone:'تم العدّ',ckDrawerNot:'لم يُعدّ بعد',ckNoCash:'لم يُستلم أي نقد الليلة',ckDoneSr:'تم',ckOpenSr:'لم يتم',ckProgress:'تم {0} من {1}',ckAllDone:'تم كل شيء',ckNotDone:'لم يتم بعد: {0}',ckMust:'يجب إكمال القائمة قبل إنهاء الليلة',ckNoteAuto:'لليلة ملاحظة تسليم',ckIncN:'{0} سُجّلت الليلة',ckTestScan:'تجربة الماسح',ckGoBack:'رجوع',ckAnyway:'إنهاء الليلة على أي حال',ckLogOpen:'قائمة الإنهاء: أُنهيت الليلة و{0} بنود لم تتم ({1})',ckLogDone:'اكتملت قائمة الإنهاء',ckSetTitle:'قوائم الليلة',ckSetSub:'ما يؤشّر عليه الفريق عند افتتاح الليلة وقبل إنهائها. يتحقق التطبيق بنفسه من الراكبين الذين لم يعودوا والمبالغ المستحقة والخزائن والتغييرات غير المرسلة وعدّ الدرج.',ckItemN:'البند {0}',ckUp:'نقل لأعلى',ckDown:'نقل لأسفل',ckAddItem:'إضافة بند',ckSavedLog:'حُفظت قوائم الليلة',ckPrep:'تم تجهيز الدراجات',ckHelmetsOut:'الخوذ مُخرجة',ckFloat:'تم عدّ نقد الافتتاح',ckScanner:'هاتف المسح مشحون والكاميرا تعمل',ckLockers:'تم فحص الخزائن',ckHelmetsBack:'عُدّت الخوذ وأُعيدت',ckStored:'الدراجات مقفلة ومخزّنة والحاوية مغلقة',ckIncident:'دُوّنت أي حادثة',ckNote:'كُتبت ملاحظة تسليم للمناوبة التالية',
   lfbTitle:'آخر جولة',lrTip:'تقييم منخفض في آخر جولة',bnwMenu:'احجز الأسبوع القادم',bnwBook:'احجز',bnwTonight:'الجدد الليلة',bnwAgain:'حجز مجدداً',ckAutoRebook:'سُئل الجدد عن الأسبوع القادم',bnwCkAll:'كل الجدد حجزوا مجدداً',bnwCkN:'{0} لم يحجزوا بعد',bnwCkTick:'تم سؤالهم', // Last feedback at check-in and Book next week (2026-11-18)
+  crTitle:'العناية',crSub:'التقييمات المنخفضة تصبح حالات: تواصل خلال 24 ساعة ثم عالج الأمر',crNewN:'{0} حالات جديدة',crHeld:'محجوزة: {0}',crHeldTip:'دراجة محجوزة لهذا الراكب كما وعدت العناية',crHeldFt:'دراجة محجوزة للجولة الثانية لراكب جديد',crLooked:'تمت العناية',crLookedBy:'تمت العناية بواسطة {0}',crPromiseDone:'تم الوفاء بالوعد',ntiCare:'تقييم منخفض: {0} أعطى {1}/10',ntiCareLate:'لم يتم التواصل بعد 24 ساعة: {0}',ntiCareRemedy:'{0} منح {1} إلى {2}',ntkCrRemedy:'التعويضات الممنوحة (للمشرفين)',crRemHold:'حجز دراجة',crRemHalf:'نصف السعر',crRemFree:'جولة مجانية',dnaCare:'حالات العناية',crTplSorry:'اعتذار بعد تقييم منخفض',crCBike:'عطل في الدراجة',crCSize:'مقاس غير مناسب',crCBooked:'ليست الدراجة المحجوزة',crCSeat:'المقعد',crCWait:'الانتظار',crCStaff:'الفريق',crCOther:'أخرى',crStNew:'جديدة',crStContacted:'تم التواصل',crStResolved:'تم الحل',crSrcRating:'تقييم',crSrcFeedback:'ملاحظات الموقع',crSrcFt:'راكب جديد',crSrcManual:'يدوياً',crOverdue:'متأخرة {0} ساعة',crDueIn:'مستحقة خلال {0} ساعة',crMgrCall:'اتصال من المدير',crUnclear:'غير واضح',crScoreOf:'التقييم {0} من 10',crNoOwner:'بلا مسؤول',crNoMatch:'لا توجد حالة مطابقة',crNoneNew:'لا توجد حالات جديدة',crNone:'لا توجد حالات هنا',crNoDb:'العناية غير مفعّلة في قاعدة البيانات هذه بعد',crCause:'السبب',crOwner:'المسؤول',crKind:'الجولة',crSource:'المصدر',crOnly:'هذه فقط',crSearch:'ابحث بالاسم أو الهاتف أو ما كتبوه',crWrote:'ما كتبوه',crRide:'الجولة',crAccount:'الحساب',crEarlier:'حالات سابقة',crCall:'اتصال',crSorryBtn:'إرسال رسالة اعتذار',crLang:'لغة الرسالة',crNoPhone:'لا يوجد رقم هاتف',crSeeMsg:'عرض الرسالة',crNote:'ملاحظة للفريق',crPick:'اختر',crPromise:'ما وعدنا به',crReply:'الرد على الراكب',crReplyHint:'يقرأه في التحديثات داخل التطبيق',crFix:'عالج الأمر',crUsed:'مستخدم',crSure:'اضغط مرة أخرى للتأكيد',crBackNew:'إعادة إلى جديدة',crMarkContacted:'تم التواصل',crResolve:'حل الحالة',crKept:'تم الوفاء بالوعد بواسطة {0}',crDone_new:'{0} عادت إلى جديدة',crDone_contacted:'تم التواصل مع {0}',crDone_resolved:'تم حل حالة {0}',crReplied:'أُرسل الرد إلى {0}',crSaved:'حُفظت حالة {0}',crErrMgr:'الجولة المجانية تحتاج إلى مدير',crErrAcct:'لا يوجد حساب لهذا الشخص لمنحه رمزاً',crErrUsed:'استُخدم هذا الرمز بالفعل ولا يمكن تغييره',crRemDone:'مُنح {0} إلى {1}',crQrTitle:'رمز QR للملاحظات',crQrPrint:'طباعة الرمز',crQrHead:'أخبرنا كيف كانت',crQrSub:'امسح الرمز لإرسال ملاحظاتك',crAdminOnly:'للمشرفين فقط',crSetTitle:'إعدادات العناية',crSetOwner:'مسؤول العناية',crSetLow:'حد التقييم المنخفض (من 1 إلى 9؛ 6 تعني 6 أو أقل)',crSetReview:'رابط تقييم Google',crSetPublic:'عرض تقييم الراكبين على الموقع',crErrLow:'اكتب رقماً صحيحاً من 1 إلى 9',crErrUrl:'يجب أن يبدأ الرابط بـ https://',crSetSaved:'حُفظت إعدادات العناية',crTabCases:'الحالات',crTabFt:'الراكبون الجدد',crTabReview:'المراجعة الأسبوعية',crTabQr:'رمز QR',crTabSet:'الإعدادات',crSoon:'قريباً', // Care (2026-12-03, migration 20261203160000)
   wgOutdatedMsg:'هذه الصفحة قديمة وقد تغيّر الإقرار. ستُعاد تحميلها الآن: اقرأ الإقرار الجديد ووافق عليه.',
   toastUndoCheckinWl:'تم التراجع عن تسجيل الدخول - الراكب عاد إلى قائمة الانتظار.',amTagDelBody:'حذف الوسم يزيله من كل حساب يحمله.',vndResetQ:'إعادة تعيين كلمة المرور لـ {0}؟',vndResetBody:'تتوقف كلمة المرور الحالية عن العمل، ويُسجَّل خروج حساب الدخول هذا من بوابة الموردين على كل الأجهزة. ثم تحصل على كلمة مرور مؤقتة جديدة لإرسالها.',vndDeactivateQ:'إيقاف {0}؟',vndDeactivateBody:'يُسجَّل خروج حساب الدخول هذا من بوابة الموردين على كل الأجهزة، ولا يمكنه تسجيل الدخول حتى يُعاد تفعيله.',
   setTabAccount:'حسابي',setTabBusiness:'النشاط التجاري',setTabPricing:'الأسعار',bizPageSub:'طريقة عمل النشاط: الحدود والأوقات والقوائم والأهداف والموافقات ومدة حفظ البيانات. يغيّرها المسؤولون ويطّلع عليها الجميع.',prPageSub:'الأسعار التي يدفعها الراكب لكل نوع دراجة. يغيّرها المسؤولون، ويرى الركاب الأسعار الجديدة فورًا.',bizReadOnly:'لا يغيّر هذه الإعدادات إلا المسؤول.',bizCardDetails:'بيانات النشاط',bizCardDetailsSub:'تُطبع على الإيصالات وتظهر في أسفل الموقع.',bizSellerName:'اسم البائع في الإيصالات',bizSellerAddr:'عنوان البائع في الإيصالات',bizVatNo:'الرقم الضريبي (15 رقمًا)',bizVatPct:'نسبة ضريبة القيمة المضافة (%)',bizAddr:'العنوان (أسفل الموقع)',bizHours:'ساعات العمل (أسفل الموقع)',bizCardLimits:'حدود الحجز',bizCardLimitsSub:'عدد الركاب الذين يحق لحساب واحد حجزهم. وقاعدة البيانات تتحقق من الأرقام نفسها.',bizGroupMax:'الركاب لكل حساب في جولة المجتمع',bizEventMax:'المقاعد لكل حساب في الفعالية',bizJccCap:'الركاب لكل حساب في ليلة الحلبة',bizCardTimes:'الأوقات والحدود',bizCardTimesSub:'الحقل الفارغ يأخذ القيمة الظاهرة باللون الرمادي.',bizCollect:'يبدأ استلام الدراجات (بالدقائق قبل الجولة)',bizOverdue:'تُعدّ الجولة متأخرة بعد (بالدقائق)',bizIdle:'قفل تطبيق الموظفين بعد عدم النشاط (بالدقائق)',bizPinHold:'مدة صلاحية الموافقة بالرمز (بالثواني، حتى 270)',bizRgLow:'التقييم بهذه الدرجة أو أقل يتطلب سببًا',bizCardFit:'مقاسات الدراجات',bizCardFitSub:'مقاس الدراجة المناسب لكل طول. يراه الموظفون عند تسجيل الحضور.',bizKidsMax:'دراجات الأطفال حتى طول (سم)',bizSizeChart:'جدول المقاسات',bizSizeHint:'الطول حتى (سم) ثم المقاس، من الأصغر إلى الأكبر، وآخر مقاس بلا طول. مثال: 159 XS, 172 S, 179 M, 189 L, XL',bizSizeErr:'اكتب كل خطوة بطول ثم مقاس (XS أو S أو M أو L أو XL)، والأطوال تصاعدية، واختم بمقاس وحده.',bizCardLists:'المواقع والشركاء وقوائم المخزون',bizCardListsSub:'افصل بين العناصر بفواصل.',bizLocations:'مواقع الدراجات',bizCompanies:'الشركات الشريكة (بترومين باقية)',bizEquipCats:'فئات المعدات (Helmet باقية)',bizSuppCats:'فئات المكملات (ProteinSnacks باقية)',bizProtein:'أنواع وجبات البروتين الخفيفة',bizMustKeep:'يجب أن يبقى {0} في هذه القائمة.',bizCardReasons:'قوائم الأسباب',bizCardReasonsSub:'ألغِ تحديد السبب لإيقاف عرضه. الحجوزات التي تحمله تبقى كما هي.',bizCancel:'أسباب الإلغاء المعروضة',bizCancelOwn:'أسباب إلغاء خاصة بكم',bizCancelOwnHint:'افصل بينها بفواصل. تظهر كما كُتبت تمامًا في كل اللغات.',bizVendorRs:'أسباب إغلاق موعد المطعم',bizBdMiles:'أعمار أعياد الميلاد المميزة',bizCardStock:'قاعدة إعادة الطلب',bizCardStockSub:'قائمة الشراء تطلب حتى الأكبر من: حد انخفاض المخزون مضروبًا في المعامل، والكمية المبيعة، والحد الأدنى.',bizReorderMult:'معامل حد انخفاض المخزون',bizReorderMin:'أقل كمية تبقى على الرف',bizCardKpi:'الأهداف',bizCardKpiSub:'أهداف شهرية تتابعها لوحة القيادة والتحليلات. إجمالي الدخل هو أجور الجولات ومبيعات الكاشير معًا. اترك الحقل فارغًا إن لم يكن هناك هدف.',kpiRides:'الجولات المكتملة',kpiOccupancyPct:'نسبة الإشغال (%)',kpiRatingOf10:'متوسط التقييم (من 10)',kpiSalesSar:'إجمالي الدخل (SAR)',kpiOccupancy:'نسبة الإشغال',kpiRating:'متوسط التقييم',kpiSales:'إجمالي الدخل',kpiTitle:'هذا الشهر مقارنة بالأهداف',kpiSavedLog:'تم تغيير هدف أجور الجولات',bizCardApprovals:'الموافقات',bizCardApprovalsSub:'من يجب أن يوافق على المبالغ المجانية أو المستردة.',bizPinAll:'كل مشغّل يحتاج رمزًا للموافقة (بلا رمز لا موافقة)',bizMgrOver:'موافقة المدير فوق (SAR، فارغ = أبدًا)',bizMgrFor:'موافقة المدير على',bizApprovers:'المديرون المخوّلون بالموافقة (برمزهم الخاص)',bizApvNeeded:'حدّد مديرًا واحدًا على الأقل مخوّلًا بالموافقة.',bizRangeErr:'أدخل رقمًا من {0} إلى {1}.',bizVatErr:'الرقم الضريبي مكوّن من 15 رقمًا.',bizSavedLog:'تم حفظ إعدادات النشاط: {0}',rtnKeepTitle:'مدة حفظ البيانات',retSub:'تُحذف السجلات الأقدم كل ليلة الساعة 03:30. وزر الحذف الآن ينفّذ ذلك فورًا.',retStaffActions:'سجل الإجراءات',retCustActivity:'نشاط العملاء',retAuditLog:'سجل التغييرات (التدقيق)',retSiteHistory:'سجل تعديلات الموقع',retErrorLog:'سجل الأخطاء',retMonths:'أشهر',retDays:'أيام',retAnon:'إخفاء هوية الحسابات غير النشطة منذ (سنوات، فارغ = أبدًا)',retAnonHint:'تُحذف الأسماء وأرقام الجوال والبريد وجهات الاتصال، وتبقى الأعداد في التقارير.',retAnonShort:'حسابات سيُخفى صاحبها',retPreview:'سيُحذف الآن',retPreviewBtn:'معاينة',retPurgeBtn:'احذف الآن',retPurgeBody:'سيُحذف {0} سجلًا أو تُخفى هويته نهائيًا، ولا يمكن التراجع عن ذلك.',retNothing:'لا توجد سجلات قديمة بما يكفي لحذفها.',retPurgedLog:'تم حذف السجلات القديمة: {0}',prTitle:'أسعار الجولات',prSub:'السعر: ما يدفعه الراكب. الأعلى: أعلى سعر يُعرض لحجز قد يصبح من هذا النوع (فارغ = السعر نفسه). الموظف: سعر موظف بترومين (فارغ = السعر العادي).',prFare:'السعر (SAR)',prMax:'الأعلى (SAR)',prEmp:'الموظف (SAR)',prEmpRule:'سعر الموظف لا يُطبّق إلا على الموظفين المسجلين عبر نموذج بترومين.',prMaxErr:'لا يمكن أن يكون السعر الأعلى أقل من السعر.',prDefault:'السعر الافتراضي',prDefaultSub:'يُحتسب للحجز الذي ليس له سعر خاص.',prSavedLog:'تم تغيير السعر: {0} {1}',capNoExport:'لا يملك حسابك صلاحية تصدير القوائم. يستطيع المسؤول منحها من صفحة الفريق.',capNoRefund:'لا يملك حسابك صلاحية الاسترداد. يستطيع المسؤول منحها من صفحة الفريق.',capNoUndo:'لا يملك حسابك صلاحية التراجع. يستطيع المسؤول منحها من صفحة الفريق.',mgrApproveTitle:'موافقة المدير: {0}',mgrApproveSub:'هذا الإجراء يحتاج إلى مدير. اختر المدير وأدخل رمزه.',mgrApprovedLog:'وافق {0} على: {1}',mgrNoneMsg:'يجب أن يوافق مدير على هذا، ولم يُحدَّد مدير لديه رمز. يحدده المسؤول من الإعدادات > النشاط التجاري.',mgrNeededMsg:'يجب أن يوافق مدير على هذا.',pinAllMsg:'تحتاج إلى رمز للموافقة على هذا. اطلب من المسؤول تعيينه لك من صفحة الفريق.',histRangeCustom:'تواريخ مخصصة',histFrom:'من',histTo:'إلى',smAssignee:'مسنَد إلى',smMine:'رسائلي',smUnassigned:'لا أحد',smAssignedToast:'أُسندت {0} إلى {1}',smUnassignedToast:'أُلغي إسناد {0}',smFirstReply:'أول رد بعد {0}',smWaiting:'بانتظار الرد منذ {0}',smMinN:'{0} دقيقة',smHrN:'{0} ساعة',smDayN:'{0} يوم',svViews:'العروض المحفوظة',svPick:'اختر عرضًا',svShared:'للفريق',svSave:'احفظ العرض',svSaveTitle:'حفظ هذا العرض',svName:'الاسم',svNameErr:'اكتب اسمًا للعرض (حرفان على الأقل).',svShareTeam:'مشاركة مع الفريق',svSaved:'تم حفظ العرض',svSavedLog:'عرض محفوظ: {0}',svDelete:'احذف العرض',svDeletedLog:'عرض محذوف: {0}',roleManager:'مدير',tmCaps:'يمكنه أيضًا',capExport:'تصدير القوائم',capCosts:'رؤية التكاليف',capRefund:'الاسترداد',capUndo:'التراجع',tmCapsLog:'الحساب {0} يمكنه أيضًا: {1}',tmLastSignIn:'آخر تسجيل دخول',tmNever:'لم يسجّل بعد',tmDisabled:'معطّل',tmPreset:'تطبيق دور جاهز',presetDesk:'الاستقبال',presetLeader:'قائد الجولة',presetMechanic:'الفني',presetCashier:'الكاشير',presetManager:'المدير',presetOwner:'المالك (اطلاع فقط)',tmResetPwd:'كلمة مرور مؤقتة جديدة',tmResetBody:'سيحصل {0} على كلمة مرور مؤقتة، وعليه اختيار كلمة جديدة عند تسجيل الدخول القادم.',tmResetLog:'تم تعيين كلمة مرور مؤقتة لـ {0}',tmDisable:'تعطيل',tmEnable:'تفعيل',tmDisableBody:'لن يتمكن {0} من تسجيل الدخول أو القيام بأي إجراء في تطبيق الموظفين حتى يُفعَّل من جديد.',tmEnableBody:'سيتمكن {0} من تسجيل الدخول مجددًا.',tmDisabledLog:'تم تعطيل الحساب: {0}',tmEnabledLog:'تم تفعيل الحساب: {0}',tmInvite:'إضافة حساب دخول',tmInviteSub:'يُنشئ الحساب بكلمة مرور مؤقتة، ويختار صاحبه كلمة مروره عند أول تسجيل دخول.',tmInviteRole:'الدور',tmInviteBtn:'إنشاء الحساب',tmInvitedLog:'تم إنشاء حساب دخول: {0} ({1})',tmTempPwd:'كلمة المرور المؤقتة',tmTempPwdSub:'سلّم كلمة المرور هذه إلى {0}. لن تظهر إلا مرة واحدة.',tmCopy:'نسخ',tmCopied:'تم النسخ',tmLastAdmin:'هذا آخر حساب مسؤول، لذا لا يمكن تعطيله.',tmNotYourself:'لا يمكنك تنفيذ هذا على حسابك.',
@@ -2449,7 +2453,7 @@ function isAdmin(){return S.staffRole==='admin';}
 // form's registrations, which the same desk checks in). Any other section bounces to Bookings.
 // Inside Riders the summary report stays admin-only (renderRiders).
 const DESK_TABS=['queue','waitlist','lockers','cashier','custombikes','workshop']; // Lockers (2026-11-09): the desk gives them // the Waitlist (2026-11-09): a section of its own, opened by whoever opens Bookings // the Petromin registrations are a page inside Queue; workshop bikes come in at the desk
-const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','waitlist','lockers','safety','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','chat','market','results','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','custombikes','inventory'],owner:['dashboard','queue','waitlist','lockers','safety','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','chat','market','results','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
+const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','chat','market','results','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','custombikes','inventory'],owner:['dashboard','queue','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','chat','market','results','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
 function _roleTabs(role){return role==='admin'?_staffSections():(ROLE_TABS[role]||DESK_TABS).filter(_stoSecOk);}
 // The Store and Payments (2026-11-10) are sections only where the database has them (staff_store_ready, _stoProbe): not on
 // the rail, not among the Team page's sections, not in "every section" anywhere else. A catalogue-only database
@@ -2462,7 +2466,7 @@ function _deskTabOk(tab){return tab==='settings'||tab==='reports'&&S.staffRole!=
 // call into (a return's fleet check, a void's reason, the night summary). Every other part comes the first time something asks for it (its stand-in fetches it).
 // Before the role is known nothing is held back. People's rarely opened views (peopleapps, peoplemore: staff round s10,
 // item 47) come only when one is opened; a session's report (sessreport) with the desk's parts.
-const STAFF_PART_TABS={bikeprice:[],merch:['merch'],custombike:['custombikes'],safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],results:['results'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
+const STAFF_PART_TABS={care:['care'],bikeprice:[],merch:['merch'],custombike:['custombikes'],safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],results:['results'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
 function _staffPartWanted(n){const tabs=STAFF_PART_TABS[n];if(!tabs||!S.staffRole)return true;return tabs.some(_deskTabOk);}
 // A staff account's own preferences (2026-10-09): staff.prefs through staff_my_prefs, with this
 // device's copy (cq_prefs, kept per account) read at once so a reload starts as the person left it.
@@ -3607,6 +3611,7 @@ function entryFromDB(e){
     removedFrom:e.removed_from||null, // what a removed row was before removal, so Restore can bring it back as that
     walletPaid:Number(e.wallet_paid)||0, // how much of this booking the wallet holds (20261103140000)
     toReserve:!!e.to_reserve, // staff mark: hold a bike for this booking, before one is chosen
+    careHoldCase:e.care_hold_case||null,xpSecondHold:!!e.xp_second_hold, // Care (20261203160000): a bike held for a promise (S12) or a first-timer's second ride (A05)
     reserved:!!e.reserved, // a bike held for this booking with no fleet bike chosen (2026-10-07)
     reservedBikeNo:e.reserved_bike_no||null, // the number typed for it when that bike is not in the fleet
     deskNote:e.desk_note||null, // staff's note on the booking ("left ID"), 20261009200000
@@ -5670,7 +5675,7 @@ function _bizPubBoot(){
   },()=>{});
 }
 // The keys a rider's page reads (staff_set_biz mirrors the same list into biz.public).
-const BIZ_PUB_KEYS=['group_ride_max','event_seat_max','jcc_account_cap','rg_low','default_price','cancel_off','cancel_custom','addr','hours','vat_no'];
+const BIZ_PUB_KEYS=['group_ride_max','event_seat_max','jcc_account_cap','rg_low','default_price','cancel_off','cancel_custom','addr','hours','vat_no','care_low','google_review_url','score_public']; // care_low, google_review_url, score_public: Care (20261203160000)
 function _bizPubOf(b){const o={};if(b&&typeof b==='object')BIZ_PUB_KEYS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(b,k))o[k]=b[k];});return o;}
 // An amount as riders read it: the riyal sign (U+20C1, drawn by fonts/riyal.woff2 wherever the
 // face has none) on the LEFT of the number in every language, as SAMA sets it, with a no-break
@@ -8183,7 +8188,7 @@ let _navRestoring=false;
 // them its cached shell; both carry the same list, and tests/paths.spec.ts checks the three agree.
 // Bookings stays date-less (the 2026-09-22 rule: it opens on tonight's ride): a ride picked on the
 // page adds ?session=<id>, so that link can be shared, and a plain /bookings still lands on tonight.
-const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',custombikes:'custom-bikes',merch:'merch-orders',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',results:'race-results',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
+const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',care:'care',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',custombikes:'custom-bikes',merch:'merch-orders',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',results:'race-results',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
 // People's Community desk (2026-11-30, the owner: regroup the rail): Chat, Ask, Badge requests and Testimonials keep their
 // section ids (rights, G-chords, the palette and the bell open them as before) and are drawn as People's sub-views at
 // /people/<segment>; their old addresses (/chat, /ask, /badge-requests, /testimonials) still open them, and the first paint
@@ -17750,6 +17755,7 @@ function setStaffTab(tab,o){
   else if(tab==='testimonials')renderTestimonials();
   else if(tab==='results')renderResults(); // race results (2026-12-01, migration 20261201130000)
   else if(tab==='safety')renderSafety(); // safety feedback (2026-11-21, migration 20261121400000)
+  else if(tab==='care')renderCare(); // Care: low ratings become cases (2026-12-03, migration 20261203160000)
   else if(tab==='merch')renderMerch(); // the MMC x KAUST collection's orders, stock and settings (2026-12-02, migration 20261202120000)
   else if(tab==='custombikes')renderCustomBikes(); // custom bike requests (2026-12-01, migration 20261201235500)
   else if(tab==='chat')renderChat(); // the Community chat (2026-11-20, migration 20261120233000)
@@ -18154,7 +18160,7 @@ function _meetLL(s){
 }
 function _meetNm(s){return String((s&&((S.lang==='ar'&&s.meet_name_ar)||s.meet_name))||'').trim();}
 
-const _SNAV_ICON={reports:'print',store:'bag',custombikes:'frame',merch:'shirt',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',results:'flag',chat:'chat',safety:'shield',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
+const _SNAV_ICON={reports:'print',store:'bag',custombikes:'frame',merch:'shirt',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',results:'flag',chat:'chat',safety:'shield',care:'heart',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
 // Icons make the collapsed hover-rail usable (64px shows art only, labels appear on hover).
 function _fillNavIcons(){
   if(!_ART.bag)_ART.bag='<path opacity=".35" d="M4 8h16l-1.1 12.2A2 2 0 0 1 16.9 22H7.1a2 2 0 0 1-2-1.8z"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9h-2V6.5a2 2 0 0 0-4 0V9z"/>'; // the Store's mark (2026-11-10), kept here for the same reason
@@ -18270,6 +18276,8 @@ function renderStaffTabs(){
   document.getElementById('tab-chat')      .classList.toggle('active',S.staffTab==='chat');
   document.getElementById('tab-safety')    .classList.toggle('active',S.staffTab==='safety');
   _sfsRailSync();if(!S._sfsCAt&&S._staffAuthed&&_deskTabOk('safety'))_sfsCount(); // Safety feedback's name, and the new ones (then _secPolls)
+  document.getElementById('tab-care').classList.toggle('active',S.staffTab==='care');
+  _crRailSync();if(!S._crCAt&&S._staffAuthed&&(_deskTabOk('care')||_deskTabOk('queue')))_crCount(); // Care's name and its new cases, the roster's marks (then _secPolls)
   document.getElementById('tab-custombikes').classList.toggle('active',S.staffTab==='custombikes');
   document.getElementById('tab-merch').classList.toggle('active',S.staffTab==='merch');
   _mrcRailSync();if(!S._mrcCAt&&S._staffAuthed&&_deskTabOk('merch'))_mrcCount(); // Merch's name, and the orders waiting for a check (then _secPolls)
@@ -20089,7 +20097,7 @@ function _n6tOpenLink(){
 const _N6T_REC='cq_gs_recent',_N6T_KIND_TAB={booking:'queue',acct:'community',bike:'inventory',item:'inventory',ws:'workshop',vol:'volunteers',ca:'community',la:'community',bdr:'badgereq',ven:'vendors',amb:'ambassadors',tag:'community',ttl:'community',tm:'team',sm:'messages',cat:'catalog',ord:'store',pay:'payments',lk:'lockers'};
 // Every command says its keyboard shortcut (when this device has them on) and answers to its name in English and Arabic
 // whatever the language on screen (s10, item 29).
-const GS_AKA={dashboard:'لوحة القيادة',queue:'الحجوزات',waitlist:'قائمة الانتظار',sessions:'الجلسات',lockers:'الخزائن',cashier:'المبيعات till',store:'المتجر',payments:'المدفوعات',custombikes:'الدراجات المخصّصة',merch:'المنتجات',
+const GS_AKA={dashboard:'لوحة القيادة',queue:'الحجوزات',waitlist:'قائمة الانتظار',sessions:'الجلسات',lockers:'الخزائن',cashier:'المبيعات till',store:'المتجر',payments:'المدفوعات',custombikes:'الدراجات المخصّصة',merch:'المنتجات',care:'رعاية العملاء',
   inventory:'المخزون',workshop:'الورشة',community:'الأشخاص accounts',badgereq:'طلبات الأوسمة',ask:'اسأل',testimonials:'الشهادات',results:'النتائج',market:'السوق',ambassadors:'السفراء',volunteers:'المتطوعون',vendors:'الموردون',website:'الموقع',
   catalog:'كتالوج الدراجات',messages:'الرسائل',analytics:'التحليلات',history:'السجل',team:'الفريق',settings:'الإعدادات',next:'تسجيل دخول التالي',walkin:'زيارة مباشرة',scan:'مسح التذكرة',newsess:'جلسة جديدة',closeout:'إنهاء الليلة'};
 function _gsAka(k,lk){return(GS_AKA[k]||'')+' '+((LANG.en||{})[lk]||'');}
@@ -20246,7 +20254,7 @@ function _ntLoaded(){
 let _ntkRefs=null,_ntkKey=null,_ntkOut=null;
 function _ntKinds(){
   const W=S._ws,M=S._sm,V=S.vm,refs=[S.queue,S.inventory,S.bikes,S.customers,S.customerTags,S.staffOptions,W&&W.jobs,M&&M.rows,S._caApps,S._laApps,S._vendorLate,S._rpiSnaps,S.sessions,V&&V.rows,V&&V.shifts,V&&V.sess,S._wlOff,S._bdrRows,S._flags,S._stoPaid,S._payDue,S._caWaitN,S._laWaitN,
-    S._chsRep,S._mkCounts,S._tsmWait,S._dbdWait,S._sto&&S._sto.A&&S._sto.A.cl,S._sto&&S._sto.A&&S._sto.A.arr,S._sto&&S._sto.L&&S._sto.L.quotes&&S._sto.L.quotes.rows]; // ui30's kinds
+    S._chsRep,S._mkCounts,S._tsmWait,S._dbdWait,S._sto&&S._sto.A&&S._sto.A.cl,S._sto&&S._sto.A&&S._sto.A.arr,S._sto&&S._sto.L&&S._sto.L.quotes&&S._sto.L.quotes.rows,S._crRows]; // ui30's kinds; S._crRows: Care's cases (2026-12-03)
   const c=(o,f)=>o?o.length+':'+o.filter(f).length:'-',q=S.queue||[];
   const key=[q.length,q.filter(e=>e.status==='active'||e.ratingExp).length,q.filter(e=>!e.paid).length,q.filter(e=>e.waiverVersion===null).length,S._stoArrN|0,c(S.inventory,it=>{const n=Number(it.qty)||0,lo=Number(it.low_threshold)||0;return n<=0||(lo>0&&n<=lo);}),
     (S.bikes||[]).map(b=>b&&b.status).join(),c(W&&W.jobs,j=>j.status==='new'),c(M&&M.rows,m=>m.status==='new'),c(S._caApps,a=>a.status==='pending'),c(S._laApps,a=>a.status==='pending'),
@@ -20298,7 +20306,7 @@ function _ntKindsNow(){
     if(ppl)add('bday',_bdTodayOpen().map(r=>({id:r.c.id+'|'+r.y,txt:t('ntiBday').replace('{0}',nm(r.c))})),'ntBday','green',['_on_goCommunity','birthdays'],L.riders);
     if(ok('messages'))add('msgs',_smNew().map(m=>({id:m.id,txt:t('ntiMsgs').replace('{0}',nm(m)),at:m.created_at})),'ntMsgs','green',['setStaffTab','messages'],S._sm&&S._sm.rows);
     if(ok('inventory'))add('attn',_bkAttnRows(getBikes()).map(r=>({id:r.b.id,txt:t('ntiAttn').replace('{0}',nm(r.b))})),'ntAttn','warn',['_on_goInventoryBikes'],L.year); // due for service counts the year's rides against service_every
-    if(ok('analytics'))add('lowrate',getQueue().filter(e=>e.status==='done'&&_rgLowest(e)>0&&_rgLowest(e)<=4&&Date.now()-_rodeAt(e)<7*864e5).map(e=>({id:e.id,txt:t('ntiLowRate').replace('{0}',nm(e)).replace('{1}',String(_rgLowest(e))),at:e.checkedOutAt,fa:e.ratedAt||null,nofold:!e.ratedAt})),'ntLowRate','red',['_on_goRatings'],L.queue); // a rider's week-old 4/10 is worth a look
+    {const f=globalThis['_cr'+'Bell'];if(typeof f==='function')f(add);} // Care (2026-12-03): a new case per low rating (it leaves the bell when the case leaves New), overdue ones, and for admins every make-it-right
     // a venue cancelling a confirmed breakfast late (vendor_cancel, 20261004130000): the poll's 30-day list
     if(ok('vendors'))add('vlate',(S._vendorLate||[]).map(b=>({id:b.id,txt:t('ntiVendorLate').replace('{0}',b.name||'').replace('{1}',shortDate(b.day)),at:b.at})),'ntVendorLate','red',['_on_goVendorLate'],Array.isArray(S._vendorLate));
     if(ppl)add('natnew',_natNewRows().map(c=>({id:c.id,txt:t('ntiNatNew').replace('{0}',nm(c)).replace('{1}',nationalityLabel(String(c.nationality).trim())),at:c.created_at,nofold:true})),'ntNatNew','green',['_on_goCommunity','nationalities'],L.riders); // a nationality the community has nobody from
@@ -20309,7 +20317,7 @@ function _ntKindsNow(){
 // The kinds a staffer can turn off on their Settings page (staff.nt_off), in the bell's order, with
 // the label the page shows; the admin-only ones are offered to admins only.
 // The third field is the section a kind's line opens (2026-11-06; it was "admins only"): Settings offers a kind to an account that has it.
-const NT_KINDS=[['refheld','ntkRefHeld','community'],['long','ntkLong','queue'],['coopen','ntkCoOpen','queue'],['kiosk','ntkKiosk','queue'],['ws','ntkWs','workshop'],['apps','ntkApps','community'],['learn','ntkLearn','community'],['bday','ntkBday','community'],['msgs','ntkMsgs','messages'],['attn','ntkAttn','inventory'],['lowrate','ntkLowRate','analytics'],['stock','ntkStock','inventory'],['vlate','ntkVendorLate','vendors'],['natnew','ntkNatNew','community'],['closeout','ntkCloseout','analytics'],['remind','ntkRemind','queue'],['wlfree','ntkWlFree','queue'],['sneeds','ntkSn','queue'],['sfull','ntkSFull','sessions'],['gonogo','ntkGoNoGo','sessions'],['vsign','ntkVSign','volunteers'],['vopen','ntkVOpen','volunteers'],['snote','sntTitle','queue'],
+const NT_KINDS=[['refheld','ntkRefHeld','community'],['long','ntkLong','queue'],['coopen','ntkCoOpen','queue'],['kiosk','ntkKiosk','queue'],['ws','ntkWs','workshop'],['apps','ntkApps','community'],['learn','ntkLearn','community'],['bday','ntkBday','community'],['msgs','ntkMsgs','messages'],['attn','ntkAttn','inventory'],['lowrate','ntkLowRate','care'],['stock','ntkStock','inventory'],['vlate','ntkVendorLate','vendors'],['natnew','ntkNatNew','community'],['closeout','ntkCloseout','analytics'],['remind','ntkRemind','queue'],['wlfree','ntkWlFree','queue'],['sneeds','ntkSn','queue'],['sfull','ntkSFull','sessions'],['gonogo','ntkGoNoGo','sessions'],['vsign','ntkVSign','volunteers'],['vopen','ntkVOpen','volunteers'],['snote','sntTitle','queue'],
   ['help','hlpKind','queue'], // a call for help from another staff device (2026-11-18)
   ['watch','ntkWatch','community'], // someone a staffer watches books or arrives (People round, 2026-11-18)
   ['mention','ntkMention','community'], // a staff note that @mentions this staffer (ui30, 2026-11-30)
@@ -20318,7 +20326,7 @@ const NT_KINDS=[['refheld','ntkRefHeld','community'],['long','ntkLong','queue'],
 const NT_KINDS_OFF=[['bdr','ntkBdr','badgereq'],['stoord','ntkStoOrd','store'],['refowed','ntkRefOwed','payments'],['flags','ntkFlags','community'],['fup','ntkFup','community'],['sfy','ntkSfy','safety'],
   // ui30 (2026-11-30, item 19): the queues that were only rail numbers, and the desk's two blockers (item 27)
   ['owed','ntkOwed','queue'],['nowv','ntkNoWv','queue'],['chsrep','ntkChsRep','chat'],['mkheld','ntkMkHeld','market'],['mkrep','ntkMkRep','market'],['tsmwait','ntkTsm','testimonials'],
-  ['dbdclaim','ntkDbd','analytics'],['stocl','ntkStoCl','store'],['stoarr','ntkStoArr','store'],['stoqt','ntkStoQt','store']]; // sfy: a new safety feedback telling of a crash or an injury (2026-11-21) // fup: follow-ups due today or overdue (s10b, migration 20261111180700)
+  ['dbdclaim','ntkDbd','analytics'],['care_remedy','ntkCrRemedy','care'],['stocl','ntkStoCl','store'],['stoarr','ntkStoArr','store'],['stoqt','ntkStoQt','store']]; // sfy: a new safety feedback telling of a crash or an injury (2026-11-21) // fup: follow-ups due today or overdue (s10b, migration 20261111180700)
 // Settings groups the switches by the section their lines open (s10, item 33): Desk, People, Fleet, Volunteers, and the
 // Office for every other section.
 const NT_GROUPS=[['presetDesk','queue sessions waitlist lockers safety'],['snavPeople','community badgereq chat testimonials market'],['snavFleet','inventory workshop'],['tabVolunteers','volunteers'],['ntgOffice','']];
@@ -22481,6 +22489,7 @@ function _renderStaffTab(bg){ // bg: a repaint for data that arrived, not for so
   else if(tab==='testimonials'){if(!bg)renderTestimonials();} // its own loader
   else if(tab==='results'){if(!bg)renderResults();} // its own loader (race results, 2026-12-01)
   else if(tab==='safety'){if(!bg)renderSafety();} // its own loader (2026-11-21)
+  else if(tab==='care'){if(!bg)renderCare();} // its own loader (2026-12-03)
   else if(tab==='custombikes'){if(!bg)renderCustomBikes();} // its own loader (2026-12-01)
   else if(tab==='merch'){if(!bg)renderMerch();} // its own loader (2026-12-02)
   else if(tab==='chat'){if(!bg)renderChat();else{const f=globalThis['_chs'+'Paint'];if(typeof f==='function')f();}} // its own loader, live by itself; the desk's data (the writers' names) only redraws what changed, by a built name (the part's own)
@@ -32654,6 +32663,305 @@ function renderSafety(){
   el.innerHTML=`${_secHead(esc(t('sfsTitle')),esc(t('sfsSub')))}<div class="form-section ws-mt0">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
 }
+// ── Care: low ratings become cases (the user, 2026-12-03: the customer experience study's S01-S12; migration 20261203160000) ──
+// /care, in Today after Safety feedback (the part staff-parts/care.js; the database's own section 'care', with admin,
+// manager and owner). A rating whose lowest score is at or under Settings' care_low (6) opens a case on the server, as do the
+// website's feedback form (micromobility.sa/feedback, its QR on the QR tab), a first-timer's answer and staff by hand.
+// The list: New / Contacted / Resolved / All, overdue first (24 hours, Q03) and red; Filters behind the button. A case opens
+// in the centred pop-up: what they wrote, the ride and its scores, the rider's earlier cases, Call (1 to 4, or a manager's
+// call when the previous rated ride was low too) and WhatsApp (5 and 6), both always there, the recovery message
+// (care_sorry, 11 languages, logged as a WhatsApp and marking the case Contacted), the cause (S10), the owner, a note, what
+// was promised (shown at check-in), the reply the rider reads in Updates (A04) and Make it right: Hold a bike, Half price,
+// Free (managers and admins, Q05), each on a second tap, each logged for the owner (Q06). Tabs: Cases, First-timers and
+// Weekly review (drawn by _sftRender and _cxReviewRender, the Care lists build), Feedback QR, Settings (admins).
+const CR_CAUSES=['bike_fault','size','not_booked','seat','waiting','staff','other'];
+const CR_CAUSE={bike_fault:'crCBike',size:'crCSize',not_booked:'crCBooked',seat:'crCSeat',waiting:'crCWait',staff:'crCStaff',other:'crCOther'};
+const CR_ST={new:'crStNew',contacted:'crStContacted',resolved:'crStResolved'};
+const CR_SRC={rating:'crSrcRating',feedback:'crSrcFeedback',first_timer:'crSrcFt',manual:'crSrcManual'};
+const CR_FEEDBACK_URL='https://micromobility.sa/feedback';
+// The recovery message's built-in words (care_sorry), one set a language; admins may write their own on Settings > Messages.
+const CR_MSG={
+  en:{hi:'Hi {first_name},',thanks:'Thank you for telling us how your ride went. You wrote: “{quote}”',sorry:'We are sorry it was not what it should have been.',sign:'{staff}, MicroMobility',hold:'We will keep a {0} ready for you on your next ride.',half:'Your next ride is half price with the code {0}.',free:'Your next ride is on us with the code {0}.',bike:'bike'},
+  ar:{hi:'مرحباً {first_name}،',thanks:'شكراً لإخبارنا كيف كانت جولتك. كتبت: «{quote}»',sorry:'نعتذر لأنها لم تكن كما ينبغي.',sign:'{staff}، مايكروموبيليتي',hold:'سنجهّز لك {0} في جولتك القادمة.',half:'جولتك القادمة بنصف السعر مع الرمز {0}.',free:'جولتك القادمة على حسابنا مع الرمز {0}.',bike:'دراجة'},
+  fr:{hi:'Bonjour {first_name},',thanks:'Merci de nous avoir dit comment s’est passée votre sortie. Vous avez écrit : « {quote} »',sorry:'Nous sommes désolés qu’elle n’ait pas été à la hauteur.',sign:'{staff}, MicroMobility',hold:'Nous vous garderons un {0} pour votre prochaine sortie.',half:'Votre prochaine sortie est à moitié prix avec le code {0}.',free:'Votre prochaine sortie est offerte avec le code {0}.',bike:'vélo'},
+  es:{hi:'Hola, {first_name}:',thanks:'Gracias por contarnos cómo fue tu salida. Escribiste: «{quote}»',sorry:'Sentimos que no fuera como debía.',sign:'{staff}, MicroMobility',hold:'Te tendremos lista una {0} en tu próxima salida.',half:'Tu próxima salida es a mitad de precio con el código {0}.',free:'Tu próxima salida corre de nuestra cuenta con el código {0}.',bike:'bicicleta'},
+  pt:{hi:'Olá, {first_name}!',thanks:'Obrigado por nos contar como foi o seu passeio. Você escreveu: “{quote}”',sorry:'Sentimos muito que não tenha sido como deveria.',sign:'{staff}, MicroMobility',hold:'Vamos deixar uma {0} pronta para você no próximo passeio.',half:'Seu próximo passeio sai pela metade do preço com o código {0}.',free:'Seu próximo passeio é por nossa conta com o código {0}.',bike:'bicicleta'},
+  ur:{hi:'ہیلو {first_name}،',thanks:'ہمیں اپنی سواری کے بارے میں بتانے کا شکریہ۔ آپ نے لکھا: “{quote}”',sorry:'ہمیں افسوس ہے کہ یہ ویسی نہیں رہی جیسی ہونی چاہیے تھی۔',sign:'{staff}، MicroMobility',hold:'آپ کی اگلی سواری کے لیے ہم ایک {0} تیار رکھیں گے۔',half:'کوڈ {0} کے ساتھ آپ کی اگلی سواری آدھی قیمت پر ہے۔',free:'کوڈ {0} کے ساتھ آپ کی اگلی سواری ہماری طرف سے مفت ہے۔',bike:'بائیک'},
+  hi:{hi:'नमस्ते {first_name},',thanks:'हमें अपनी राइड के बारे में बताने के लिए धन्यवाद। आपने लिखा: “{quote}”',sorry:'हमें खेद है कि यह वैसी नहीं रही जैसी होनी चाहिए थी।',sign:'{staff}, MicroMobility',hold:'आपकी अगली राइड के लिए हम एक {0} तैयार रखेंगे।',half:'कोड {0} के साथ आपकी अगली राइड आधी कीमत पर है।',free:'कोड {0} के साथ आपकी अगली राइड हमारी ओर से मुफ़्त है।',bike:'बाइक'},
+  tl:{hi:'Hi {first_name},',thanks:'Salamat sa pagsabi sa amin kung kumusta ang ride mo. Isinulat mo: “{quote}”',sorry:'Paumanhin at hindi ito naging gaya ng nararapat.',sign:'{staff}, MicroMobility',hold:'Magtatabi kami ng {0} para sa iyo sa susunod mong ride.',half:'Kalahating presyo ang susunod mong ride gamit ang code na {0}.',free:'Libre namin ang susunod mong ride gamit ang code na {0}.',bike:'bike'},
+  ne:{hi:'नमस्ते {first_name},',thanks:'तपाईंको राइड कस्तो रह्यो भनेर बताउनुभएकोमा धन्यवाद। तपाईंले लेख्नुभयो: “{quote}”',sorry:'यो जस्तो हुनुपर्थ्यो त्यस्तो नभएकोमा हामी माफी चाहन्छौं।',sign:'{staff}, MicroMobility',hold:'तपाईंको अर्को राइडका लागि हामी एउटा {0} तयार राख्नेछौं।',half:'कोड {0} सँग तपाईंको अर्को राइड आधा मूल्यमा छ।',free:'कोड {0} सँग तपाईंको अर्को राइड हाम्रो तर्फबाट निःशुल्क छ।',bike:'बाइक'},
+  bn:{hi:'হ্যালো {first_name},',thanks:'আপনার রাইড কেমন ছিল জানানোর জন্য ধন্যবাদ। আপনি লিখেছেন: “{quote}”',sorry:'আমরা দুঃখিত যে এটি যেমন হওয়া উচিত ছিল তেমন হয়নি।',sign:'{staff}, MicroMobility',hold:'আপনার পরের রাইডের জন্য আমরা একটি {0} তৈরি রাখব।',half:'কোড {0} দিয়ে আপনার পরের রাইড অর্ধেক দামে।',free:'কোড {0} দিয়ে আপনার পরের রাইড আমাদের পক্ষ থেকে বিনামূল্যে।',bike:'বাইক'},
+  ms:{hi:'Hai {first_name},',thanks:'Terima kasih kerana memberitahu kami tentang tunggangan anda. Anda menulis: “{quote}”',sorry:'Kami mohon maaf kerana ia tidak seperti yang sepatutnya.',sign:'{staff}, MicroMobility',hold:'Kami akan menyediakan {0} untuk anda pada tunggangan seterusnya.',half:'Tunggangan anda seterusnya separuh harga dengan kod {0}.',free:'Tunggangan anda seterusnya percuma daripada kami dengan kod {0}.',bike:'basikal'},
+};
+function _crDefault(id,lang){
+  const m=CR_MSG[lang]||CR_MSG.en;
+  return id==='care_sorry'?[m.hi,'',m.thanks,'',m.sorry,'{done}','',m.sign].join('\n'):'';
+}
+function _crV(){return S._crV||(S._crV={f:'new',q:'',cause:'',source:'',owner:'',kind:'',esc:'',unclear:'',from:'',to:'',n:40});}
+async function _crLoad(force){
+  if(!sb||S._crBusy||(!force&&S._crAt&&Date.now()-S._crAt<6e4))return;
+  S._crBusy=true;S._crAt=Date.now();
+  let r;try{r=await sb.rpc('staff_care_cases',{p_status:null,p_since:null});}catch(e){r={error:e};}
+  S._crBusy=false;
+  const was=S._crSig;
+  if(r&&!r.error&&Array.isArray(r.data)){S._cr=r.data;S._crErr=false;S._crGone=false;_crRowsSet(r.data);}
+  else if(r&&r.error&&_rpcAbsent(r.error))S._crGone=true;
+  else S._crErr=true;
+  S._crSig=JSON.stringify([S._cr||null,!!S._crErr,!!S._crGone]);
+  _crRailSync();
+  if(force||S._crSig!==was){_crPaint();_crPopPaint();}
+}
+function _crPaint(){if(S.view==='staff'&&S.staffTab==='care')renderCare();}
+function _crGet(id){return(S._cr||S._crRows||[]).find(x=>String(x.id)===String(id))||null;}
+function _crPut(row){if(!row||row.id==null)return;const L=S._cr||(S._cr=[]),i=L.findIndex(x=>String(x.id)===String(row.id));if(i>=0)L[i]=row;else L.unshift(row);_crRowsSet(L);S._crCAt=0;_crCount(true);}
+function _crName(x){return x.rider_name||x.contact_name||'—';}
+function _crCausesOf(x){const c=(x.causes||[]).slice();if(x.cause&&!c.includes(x.cause))c.push(x.cause);return c;}
+function _crDay(x){return x.created_at?_ksaYmd(Date.parse(x.created_at)):'';}
+function _crKindName(k){return k?_evKindName(k):'';}
+function _crRide(x){return[x.session_date?shortDate(String(x.session_date).slice(0,10)):'',_crKindName(x.ride_kind),[x.bike_type,x.bike_size].filter(v=>v&&v!=='Any').join(' ')].filter(Boolean).join(' · ');}
+function _crHours(ms){const h=Math.round(Math.abs(ms)/36e5);return h<1?'<1':String(h);}
+function _crDue(x){
+  if(x.status!=='new')return esc(t(CR_ST[x.status]||'crStNew'));
+  const d=Date.parse(x.due_at)-Date.now();
+  return d<0?`<span class="cr-due-late">${esc(t('crOverdue').replace('{0}',_crHours(d)))}</span>`:esc(t('crDueIn').replace('{0}',_crHours(d)));
+}
+function _crSet(k,v){const W=_crV();W[k]=String(v||'');W.n=40;renderCare();}
+function _crQ(v){const W=_crV();W.q=String(v||'');W.n=40;const h=document.getElementById('cr-list');if(h)h.innerHTML=_crListHtml();else renderCare();}
+function _crMore(){_crV().n+=40;renderCare();}
+function _crTabGo(k){S._crTab=k;renderCare();}
+function _crShown(){
+  const W=_crV(),ws=W.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return(S._cr||[]).filter(x=>(W.f==='all'||x.status===W.f)&&(!W.cause||_crCausesOf(x).includes(W.cause))&&(!W.source||x.source===W.source)
+    &&(!W.owner||(W.owner==='none'?!x.owner_id:String(x.owner_id)===W.owner))&&(!W.kind||x.ride_kind===W.kind)
+    &&(!W.esc||x.escalated)&&(!W.unclear||x.unclear)&&(!W.from||_crDay(x)>=W.from)&&(!W.to||_crDay(x)<=W.to)
+    &&(!ws.length||(h=>ws.every(w=>h.includes(w)))([_crName(x),x.phone,x.rider_text,x.note,x.promise,x.reply].filter(Boolean).join(' ').toLowerCase())))
+    .sort((a,b)=>(_crLateOf(b)-_crLateOf(a))||String(b.created_at).localeCompare(String(a.created_at)));
+}
+function _crRow(x){
+  const late=_crLateOf(x),c=_crCausesOf(x),lo=x.score!=null&&x.score<=4;
+  const tags=(x.escalated?_pill('bad',esc(t('crMgrCall')),'cr-tag'):'')+(x.unclear?_pill('muted',esc(t('crUnclear')),'cr-tag'):'')
+    +(x.source&&x.source!=='rating'?_pill('info',esc(t(CR_SRC[x.source]||x.source)),'cr-tag'):'')+(x.remedy?_pill('good',esc(t(CR_REMEDY[x.remedy])),'cr-tag'):'');
+  return`<button type="button" class="cr-row cr-st-${esc(x.status)}${late?' cr-late':''}" data-crid="${esc(String(x.id))}" data-on-click="${_on('_crOpen',x.id)}">
+    <span class="cr-sc${lo?' cr-lo':''}" aria-label="${esc(t('crScoreOf').replace('{0}',x.score??'-'))}"><b class="num">${esc(String(x.score??'-'))}</b><small>/10</small></span>
+    <span class="cr-main"><span class="cr-nm"><bdi>${esc(_crName(x))}</bdi></span>${tags}
+      <span class="am-meta cr-ride">${esc(_crRide(x)||fmtStamp(x.created_at))}</span>
+      ${c.length?`<span class="cr-causes">${c.map(k=>`<span>${esc(t(CR_CAUSE[k]||k))}</span>`).join('')}</span>`:''}</span>
+    <span class="cr-side"><span class="cr-own">${esc(x.owner_name||t('crNoOwner'))}</span><span class="cr-due">${_crDue(x)}</span></span></button>`;
+}
+function _crListHtml(){
+  const W=_crV(),L=_crShown(),filt=!!(W.q.trim()||W.cause||W.source||W.owner||W.kind||W.esc||W.unclear||W.from||W.to);
+  if(!L.length)return _emptyState(esc(t(filt?'crNoMatch':W.f==='new'?'crNoneNew':'crNone')),{icon:'heart'});
+  return`<div class="cr-list-in">${L.slice(0,W.n).map(_crRow).join('')}</div>
+    ${L.length>W.n?`<button type="button" class="btn-secondary btn-sm cr-more" data-on-click="${_on('_crMore')}">${esc(t('amShowMore').replace('{0}',Math.min(40,L.length-W.n)))}</button>`:''}`;
+}
+function _crCasesHtml(){
+  const D=S._cr,W=_crV();
+  if(S._crGone)return _emptyState(esc(t('crNoDb')));
+  if(!D)return S._crErr?_loadErr(t('errConnection'),_on('_crLoad',true)):skeletonList();
+  const n=k=>k==='all'?D.length:D.filter(x=>x.status===k).length;
+  const pill=(k,l)=>`<button type="button" class="filter-pill${W.f===k?' active':''}" aria-pressed="${W.f===k}" data-on-click="${_on('_crSet','f',k)}">${esc(l)}${_cnt(n(k))}</button>`;
+  const opt=(v,l,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(l)}</option>`;
+  const sel=(k,label,opts)=>_fField(esc(label),`<select aria-label="${esc(label)}" data-on-change="${_on('_crSet',k,_P('value'))}">${opts}</select>`);
+  const day=(k,label)=>_fField(esc(label),`<input type="date" aria-label="${esc(label)}" value="${esc(W[k])}" data-on-change="${_on('_crSet',k,_P('value'))}">`);
+  const owners=[...new Map(D.filter(x=>x.owner_id).map(x=>[String(x.owner_id),x.owner_name||'—'])).entries()];
+  const kinds=[...new Set(D.map(x=>x.ride_kind).filter(Boolean))];
+  const main=sel('cause',t('crCause'),opt('',t('filterAll'),!W.cause)+CR_CAUSES.map(k=>opt(k,t(CR_CAUSE[k]),W.cause===k)).join(''))
+    +sel('owner',t('crOwner'),opt('',t('filterAll'),!W.owner)+opt('none',t('crNoOwner'),W.owner==='none')+owners.map(([id,nm])=>opt(id,nm,W.owner===id)).join(''))
+    +sel('kind',t('crKind'),opt('',t('filterAll'),!W.kind)+kinds.map(k=>opt(k,_crKindName(k),W.kind===k)).join(''));
+  const adv=sel('source',t('crSource'),opt('',t('filterAll'),!W.source)+Object.keys(CR_SRC).map(k=>opt(k,t(CR_SRC[k]),W.source===k)).join(''))
+    +sel('esc',t('crMgrCall'),opt('',t('filterAll'),!W.esc)+opt('1',t('crOnly'),!!W.esc))
+    +sel('unclear',t('crUnclear'),opt('',t('filterAll'),!W.unclear)+opt('1',t('crOnly'),!!W.unclear))
+    +day('from',t('sfsFrom'))+day('to',t('sfsTo'));
+  return`<div class="filter-bar">${listToolbar({key:'cr',q:{v:W.q,fn:_on('_crQ',_P('value')),ph:t('crSearch')},
+      pills:pill('new',t('crStNew'))+pill('contacted',t('crStContacted'))+pill('resolved',t('crStResolved'))+pill('all',t('filterAll')),
+      f:[main,adv,[..._fS(_crV,'cause owner kind'),..._fS(_crV,'source esc unclear from to',true)],renderCare]})}</div>
+    <div id="cr-list">${_crListHtml()}</div>`;
+}
+// ── the case, in the centred pop-up ──
+function _crLang(x){const l=S._crLangPick&&S._crLangPick[x.id]||x.lang_pref;return CR_MSG[l]?l:(S.lang==='ar'?'ar':'en');}
+function _crLangSet(id,v){(S._crLangPick=S._crLangPick||{})[id]=v;_crPopPaint();}
+function _crDone(x,lang){
+  const m=CR_MSG[lang]||CR_MSG.en;
+  if(x.remedy==='hold')return m.hold.replace('{0}',[x.bike_type,x.bike_size].filter(v=>v&&v!=='Any').join(' ')||m.bike);
+  if((x.remedy==='half'||x.remedy==='free')&&x.remedy_code)return m[x.remedy].replace('{0}',x.remedy_code);
+  return x.promise||'';
+}
+function _crSorryText(x){
+  const lang=_crLang(x),q=String(x.rider_text||'').replace(/\s+/g,' ').trim(),quote=q.length>140?q.slice(0,139).trim()+'…':q;
+  const me=String(_opName()||x.owner_name||'').trim().split(/\s+/)[0]||'MicroMobility';
+  const vars={first_name:String(_crName(x)).trim().split(/\s+/)[0]||'',quote,done:_crDone(x,lang),staff:me};
+  const o=_tplUse('care_sorry',lang,vars);
+  return o!=null?o:_tplFill(_crDefault('care_sorry',lang),vars);
+}
+function _crOpen(id){S._crPop=id;S._crArm=null;_crOwnersLoad();_crPopPaint(true);}
+function _crClose(){S._crPop=null;closeConfirm();}
+function _crPopPaint(first){
+  const id=S._crPop,x=id!=null&&_crGet(id),m=document.getElementById('confirm-modal');if(!x||!m)return;
+  if(!first&&m.style.display!=='block')return;
+  const ro=!_editOk('care'),mgr=S.staffRole==='admin'||S.staffRole==='manager',sid=esc(String(x.id));
+  const ph=_waDigits(x.whatsapp||x.phone||''),call=x.escalated||(x.score!=null&&x.score<=4);
+  const d=x.rating_detail&&x.rating_detail.s&&typeof x.rating_detail.s==='object'?x.rating_detail.s:null;
+  const scores=d?Object.keys(d).filter(k=>d[k]>=1).map(k=>`<span class="${d[k]<=_crLow()?'cr-lo':''}">${esc(_rgLabel(k,''))} <b class="num">${d[k]}/10</b></span>`).join(''):'';
+  const hist=(S._cr||[]).filter(y=>y.id!==x.id&&((x.customer_id&&y.customer_id===x.customer_id)||(!x.customer_id&&x.phone&&y.phone===x.phone)));
+  const fld=(lbl,inner)=>`<div class="form-group">${lbl}${inner}</div>`;
+  const owners=S._crOwners||[];
+  const arm=k=>S._crArm===x.id+'|'+k;
+  const rb=(k,cls)=>`<button type="button" class="btn-sm ${arm(k)?'btn-red':cls}" data-on-click="${_on('_crRemedy',x.id,k)}"${x.remedy===k?' aria-pressed="true"':''}>${esc(t(arm(k)?'crSure':CR_REMEDY[k]))}</button>`;
+  const msg=ph?_crSorryText(x):'',wa=ph?'https://wa.me/'+ph+'?text='+encodeURIComponent(msg):'';
+  const st=(k,cls)=>x.status===k?'':`<button type="button" class="btn-sm ${cls}" data-on-click="${_on('_crStatus',x.id,k)}">${esc(t({new:'crBackNew',contacted:'crMarkContacted',resolved:'crResolve'}[k]))}</button>`;
+  m.style.display='block';
+  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_confirmDialog_1",_EV,_EL)}">
+    <div class="confirm-box cr-pop" role="dialog" aria-modal="true" aria-labelledby="dlgt-cr">
+      <div class="chrome-dh10"><div class="chrome-dt" id="dlgt-cr"><bdi>${esc(_crName(x))}</bdi> · <span class="num">${esc(String(x.score??'-'))}/10</span></div>
+        <button type="button" data-on-click="${_on('_crClose')}" aria-label="${t('closeBtn')}" class="chrome-xt x-close">&times;</button></div>
+      <div class="chrome-dbody cr-body">
+        <div class="cr-meta">${_pill(x.status==='new'?(_crLateOf(x)?'bad':'warn'):x.status==='resolved'?'good':'info',esc(t(CR_ST[x.status]||'crStNew')))}
+          ${x.escalated?_pill('bad',esc(t('crMgrCall'))):''}${x.unclear?_pill('muted',esc(t('crUnclear'))):''}
+          <span class="am-meta">${esc(t(CR_SRC[x.source]||'crSrcRating'))} · ${esc(fmtStamp(x.created_at))} · ${_crDue(x)}</span></div>
+        ${x.rider_text?`<div class="cr-said"><div class="sfs-k">${esc(t('crWrote'))}</div><p dir="auto">${esc(x.rider_text)}</p></div>`:''}
+        ${_crCausesOf(x).length?`<div class="cr-causes">${_crCausesOf(x).map(k=>`<span>${esc(t(CR_CAUSE[k]||k))}</span>`).join('')}</div>`:''}
+        <div class="cr-ride2"><span>${esc(t('crRide'))}: ${esc(_crRide(x)||'—')}${x.bike_id?` · <bdi dir="ltr">${esc(String(x.bike_id))}</bdi>`:''}</span>${scores?`<div class="cr-scores">${scores}</div>`:''}
+          ${x.customer_id?`<button type="button" class="ca-link" data-on-click="${_on('openAccountHistory',x.customer_id)}">${esc(t('crAccount'))}</button>`:''}</div>
+        ${hist.length?`<div class="cr-hist"><div class="sfs-k">${esc(t('crEarlier'))}</div><ul>${hist.slice(0,6).map(y=>`<li><button type="button" class="ca-link" data-on-click="${_on('_crOpen',y.id)}">${esc(_crDay(y))} · ${esc(String(y.score??'-'))}/10 · ${esc(t(CR_ST[y.status]||'crStNew'))}</button></li>`).join('')}</ul></div>`:''}
+        <div class="cr-contact" data-wa-c="${esc(String(x.customer_id||''))}" data-wa-t="care_sorry">
+          ${ph?`<a class="btn-sm ${call?'btn-primary':'btn-secondary'}" href="tel:+${esc(ph)}">${_artIcon('phone',13)} ${esc(t(x.escalated?'crMgrCall':'crCall'))}</a>
+            <a class="btn-sm ${call?'btn-secondary':'btn-primary'}" href="${esc(wa)}" target="_blank" rel="noopener" data-on-click="${_on('_crSent',x.id)}">${_artIcon('whatsapp',13)} ${esc(t('crSorryBtn'))}</a>
+            <label class="cr-lang"><span class="sr-only">${esc(t('crLang'))}</span><select aria-label="${esc(t('crLang'))}" data-on-change="${_on('_crLangSet',x.id,_P('value'))}">${LANGS.filter(l=>CR_MSG[l.code]).map(l=>`<option value="${esc(l.code)}"${_crLang(x)===l.code?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>`
+            :`<span class="am-meta">${esc(t('crNoPhone'))}</span>`}
+        </div>
+        ${ph?`<details class="cr-msg"><summary class="am-meta">${esc(t('crSeeMsg'))}</summary><p dir="auto">${esc(msg)}</p></details>`:''}
+        ${ro?`${x.note?`<div class="cr-said"><div class="sfs-k">${esc(t('crNote'))}</div><p dir="auto">${esc(x.note)}</p></div>`:''}`:`
+        <div class="cr-acts">${st('contacted','btn-primary')}${st('resolved','btn-secondary')}${st('new','btn-secondary')}</div>
+        <div class="cr-grid">
+          ${fld(`<label for="cr-cause-${sid}">${esc(t('crCause'))}</label>`,`<select id="cr-cause-${sid}" aria-label="${esc(t('crCause'))}"><option value="">${esc(t('crPick'))}</option>${CR_CAUSES.map(k=>`<option value="${k}"${x.cause===k?' selected':''}>${esc(t(CR_CAUSE[k]))}</option>`).join('')}</select>`)}
+          ${fld(`<label for="cr-owner-${sid}">${esc(t('crOwner'))}</label>`,`<select id="cr-owner-${sid}" aria-label="${esc(t('crOwner'))}"><option value="">${esc(t('crNoOwner'))}</option>${(x.owner_id&&!owners.some(o=>String(o.user_id)===String(x.owner_id))?[{user_id:x.owner_id,name:x.owner_name}]:[]).concat(owners).map(o=>`<option value="${esc(String(o.user_id))}"${String(o.user_id)===String(x.owner_id||'')?' selected':''}>${esc(o.name||'—')}</option>`).join('')}</select>`)}
+        </div>
+        ${fld(`<label for="cr-note-${sid}">${esc(t('crNote'))}</label>`,`<textarea id="cr-note-${sid}" aria-label="${esc(t('crNote'))}" rows="2" maxlength="2000" dir="auto">${esc(x.note||'')}</textarea>`)}
+        ${fld(`<label for="cr-promise-${sid}">${esc(t('crPromise'))}</label>`,`<input id="cr-promise-${sid}" aria-label="${esc(t('crPromise'))}" maxlength="200" dir="auto" value="${esc(x.promise||'')}">`)}
+        ${fld(`<label for="cr-reply-${sid}">${esc(t('crReply'))}</label>`,`<textarea id="cr-reply-${sid}" aria-label="${esc(t('crReply'))}" rows="2" maxlength="1000" dir="auto" aria-describedby="cr-rh-${sid}">${esc(x.reply||'')}</textarea><div class="am-meta" id="cr-rh-${sid}">${esc(t('crReplyHint'))}</div>`)}
+        <div class="cr-acts"><button type="button" class="btn-primary btn-sm" data-on-click="${_on('_crSave',x.id)}">${esc(t('saveBtn'))}</button></div>
+        <div class="cr-fix"><div class="sfs-k">${esc(t('crFix'))}</div>
+          ${x.remedy?`<div class="am-meta">${esc(t(CR_REMEDY[x.remedy]))}${x.remedy_code?` · <bdi dir="ltr" class="num">${esc(x.remedy_code)}</bdi>${x.remedy_used?' · '+esc(t('crUsed')):''}`:''} · ${esc(x.remedy_by_name||'')}</div>`:''}
+          <div class="cr-acts">${rb('hold','btn-secondary')}${rb('half','btn-secondary')}${mgr?rb('free','btn-secondary'):''}</div></div>`}
+        ${x.promise_kept_at?`<div class="am-meta">${esc(t('crKept').replace('{0}',x.promise_kept_by_name||'—'))}</div>`:''}
+        ${x.looked_after_at?`<div class="am-meta">${esc(t('crLookedBy').replace('{0}',x.looked_after_by_name||'—'))}</div>`:''}
+      </div>
+    </div></div>`;
+  if(first){const b=m.querySelector('.x-close');if(b)try{b.focus({preventScroll:true});}catch(_){}}
+}
+async function _crOwnersLoad(){
+  if(S._crOwners||S._crOwnB||!sb)return;S._crOwnB=true;
+  let r;try{r=await sb.rpc('staff_owner_choices');}catch(e){r={error:e};}
+  S._crOwnB=false;if(r&&!r.error&&Array.isArray(r.data)){S._crOwners=r.data;_crPopPaint();}
+}
+async function _crWrite(id,patch,ctx){
+  if(S._crWr)return null;S._crWr=true;
+  let r;try{r=await sb.rpc('staff_care_set',{p_id:Number(id),p_patch:patch});}catch(e){r={error:e};}
+  S._crWr=false;
+  if(r&&r.error){_writeErr(r,ctx);return null;}
+  if(r&&r.data)_crPut(r.data);
+  return r.data;
+}
+async function _crStatus(id,st){
+  const x=_crGet(id);if(!x||!CR_ST[st]||x.status===st)return;
+  if(!(await _crWrite(id,{status:st},'care '+st)))return;
+  const msg=t('crDone_'+st).replace('{0}',_crName(x));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
+  _crPaint();_crPopPaint();
+}
+async function _crSave(id){
+  const x=_crGet(id);if(!x)return;
+  const v=k=>{const el=document.getElementById('cr-'+k+'-'+id);return el?String(el.value||'').trim():null;},p={};
+  const cmp={note:'note',promise:'promise',reply:'reply',cause:'cause',owner:'owner_id'};
+  Object.keys(cmp).forEach(k=>{const nv=v(k);if(nv!=null&&nv!==String(x[cmp[k]]||''))p[cmp[k]]=nv;});
+  if(!Object.keys(p).length){toast(t('sfsNoChange'),'info');return;}
+  if(!(await _crWrite(id,p,'care save')))return;
+  const msg=t(p.reply?'crReplied':'crSaved').replace('{0}',_crName(x));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
+  _crPaint();_crPopPaint();
+}
+// The recovery message was opened in WhatsApp (the link itself is logged as a WhatsApp, care_sorry): the case is Contacted.
+function _crSent(id){const x=_crGet(id);if(x&&x.status==='new'&&_editOk('care'))_crWrite(id,{contacted:true},'care contacted').then(r=>{if(r){_crPaint();_crPopPaint();}});}
+// Make it right, on a second tap: hold, half price, free (managers). The server logs it for the owner and writes the code.
+async function _crRemedy(id,k){
+  const x=_crGet(id);if(!x||!CR_REMEDY[k])return;
+  const key=x.id+'|'+k;
+  if(S._crArm!==key){S._crArm=key;_crPopPaint();clearTimeout(S._crArmT);S._crArmT=setTimeout(()=>{if(S._crArm===key){S._crArm=null;_crPopPaint();}},4000);return;}
+  S._crArm=null;
+  let r;try{r=await sb.rpc('staff_care_remedy',{p_id:Number(id),p_kind:k});}catch(e){r={error:e};}
+  if(r&&r.error){_writeErr(r,'care remedy');_crPopPaint();return;}
+  const d=r&&r.data||{};
+  if(!d.ok){toast(t({manager:'crErrMgr',account:'crErrAcct',used:'crErrUsed'}[d.error]||'errConnection'),'error');_crPopPaint();return;}
+  const msg=t('crRemDone').replace('{0}',t(CR_REMEDY[k])).replace('{1}',_crName(x))+(d.code?' · '+d.code:'');
+  logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
+  await _crLoad(true);
+}
+// ── Feedback QR (W03) and Settings (admins) ──
+function _crQrHtml(){
+  return`<div class="form-section cr-qr"><h2 class="form-title">${esc(t('crQrTitle'))}</h2>
+    <div class="cr-qr-box">${ticketQR(CR_FEEDBACK_URL,220)}</div>
+    <div class="am-meta"><bdi dir="ltr">${esc(CR_FEEDBACK_URL)}</bdi></div>
+    <div class="cr-acts"><button type="button" class="btn-primary btn-sm" data-on-click="${_on('_crQrPrint')}">${_artIcon('print',13)} ${esc(t('crQrPrint'))}</button></div></div>`;
+}
+function _crQrPrint(){
+  const w=window.open('','_blank');if(!w){toast(t('errConnection'),'error');return;}
+  _loadQrcode().then(()=>{
+    let svg='';try{svg=QR.svg(CR_FEEDBACK_URL,{size:420,margin:4,logo:false,pad:6});}catch(_){}
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(t('crQrTitle'))}</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:40px;color:#111}h1{font-size:28px;margin:0 0 6px}p{font-size:18px;margin:0 0 24px}svg{width:420px;height:420px}</style></head><body><h1>${esc(t('crQrHead'))}</h1><p>${esc(t('crQrSub'))}</p>${svg}<p dir="ltr">${esc(CR_FEEDBACK_URL.replace('https://',''))}</p></body></html>`);
+    w.document.close();setTimeout(()=>{try{w.print();}catch(_){}},300);
+  });
+}
+function _crSetHtml(){
+  if(!isAdmin())return _emptyState(esc(t('crAdminOnly')));
+  const owners=S._crOwners||[],cur=String(_biz('care_owner','')),low=_crLow(),url=String(_biz('google_review_url','')),pub=_biz('score_public',true)!==false;
+  return`<div class="form-section cr-set"><h2 class="form-title">${esc(t('crSetTitle'))}</h2>
+    <div class="form-group"><label for="cr-s-owner">${esc(t('crSetOwner'))}</label><select id="cr-s-owner"><option value="">${esc(t('crNoOwner'))}</option>${owners.map(o=>`<option value="${esc(String(o.user_id))}"${String(o.user_id)===cur?' selected':''}>${esc(o.name||'—')}</option>`).join('')}</select></div>
+    <div class="form-group"><label for="cr-s-low">${esc(t('crSetLow'))}</label><input id="cr-s-low" type="number" min="1" max="9" step="1" inputmode="numeric" value="${low}"></div>
+    <div class="form-group"><label for="cr-s-url">${esc(t('crSetReview'))}</label><input id="cr-s-url" type="url" dir="ltr" maxlength="300" placeholder="https://g.page/r/..." value="${esc(url)}"></div>
+    <label class="cr-check"><input id="cr-s-pub" type="checkbox"${pub?' checked':''}> ${esc(t('crSetPublic'))}</label>
+    <div class="cr-acts"><button type="button" class="btn-primary btn-sm" data-on-click="${_on('_crSetSave')}">${esc(t('saveBtn'))}</button></div></div>`;
+}
+async function _crSetSave(){
+  if(!isAdmin())return;
+  const g=id=>document.getElementById(id),low=parseInt(g('cr-s-low').value,10),url=String(g('cr-s-url').value||'').trim(),own=String(g('cr-s-owner').value||'');
+  if(!(low>=1&&low<=9)){toast(t('crErrLow'),'error');return;}
+  if(url&&!/^https:\/\/[^\s]+$/.test(url)){toast(t('crErrUrl'),'error');return;}
+  const o=(S._crOwners||[]).find(x=>String(x.user_id)===own);
+  const b=await _bizSave({care_low:low,google_review_url:url,score_public:!!g('cr-s-pub').checked,care_owner:own||null,care_owner_name:o?o.name:null},t('crSetSaved'));
+  if(b){toast(t('crSetSaved'),'success');S._crMkV=(S._crMkV|0)+1;renderCare();}
+}
+function renderCare(){
+  const el=document.getElementById('tab-care');if(!el)return;
+  _crLoad();
+  const tab=S._crTab||'cases',a=document.activeElement,fid=a&&a.id==='cr-q'?a.id:'',pos=fid?a.selectionStart:null;
+  const tabs=[['cases','crTabCases'],['ft','crTabFt'],['review','crTabReview'],['qr','crTabQr']].concat(isAdmin()?[['set','crTabSet']]:[]);
+  const nav=`<div class="filter-pills cr-tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" class="filter-pill${tab===k?' active':''}" aria-selected="${tab===k}" data-on-click="${_on('_crTabGo',k)}">${esc(t(l))}</button>`).join('')}</div>`;
+  let body;
+  if(tab==='qr')body=_crQrHtml();
+  else if(tab==='set'){_crOwnersLoad();body=_crSetHtml();}
+  else if(tab==='ft'||tab==='review')body=`<div id="cr-host" class="cr-host">${skeletonList()}</div>`;
+  else body=_crCasesHtml();
+  el.innerHTML=`${_secHead(esc(t('crTitle')),esc(t('crSub')))}${nav}<div class="form-section ws-mt0">${body}</div>`;
+  // the Care lists build's two tabs draw into the host (named by text: they live in that build's code)
+  if(tab==='ft'||tab==='review'){const f=globalThis[tab==='ft'?'_sft'+'Render':'_cxReview'+'Render'],h=document.getElementById('cr-host');if(h){if(typeof f==='function')f(h);else h.innerHTML=_emptyState(esc(t('crSoon')));}}
+  const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
+}
+// ── At check-in (S04, Q08, Q09): the case's promise with Done, and Looked after; every desk (Bookings change) may tick ──
+// Drawn in the check-in drawers beside Last ride (the desk part, named by _sntLoad), for the account's own rider: the case of
+// the low rating the roster marks (_lrOf), or the case whose promised bike this booking holds (care_hold_case).
+function _crCiBox(e){
+  if(!e)return'';
+  const h=_lrOf(e),mk=(h&&h.mk)||(e.careHoldCase&&S._crMk?[...S._crMk.values()].find(x=>String(x.id)===String(e.careHoldCase)):null);
+  if(!mk)return'';
+  const ro=!_editOk('queue')&&!_editOk('care'),tick=(k,on,l)=>`<label class="cr-tick"><input type="checkbox"${on?' checked':''}${ro?' disabled':''} data-on-change="${_on('_crTick',mk.id,k,_P('checked'))}"> ${esc(t(l))}</label>`;
+  return`<div class="lfb cr-ci" role="note" aria-label="${esc(t('crTitle'))}"><div class="lfb-h">${_artIcon('heart',12)} <b>${esc(t('crTitle'))}</b>${mk.score!=null?` · <span class="num">${mk.score}/10</span>`:''}</div>`
+    +(mk.promise?`<div class="cr-ci-p"><b>${esc(t('crPromise'))}:</b> <bdi>${esc(mk.promise)}</bdi></div>${tick('promise_kept',!!mk.promise_kept_at,'crPromiseDone')}`:'')
+    +tick('looked_after',!!mk.looked_after_at,'crLooked')+'</div>';
+}
+async function _crTick(caseId,k,on){
+  let r;try{r=await sb.rpc('staff_care_set',{p_id:Number(caseId),p_patch:{[k]:!!on}});}catch(err){r={error:err};}
+  if(r&&r.error){_writeErr(r,'care tick');}
+  else{logAction(t(k==='looked_after'?'crLooked':'crPromiseDone')+(on?'':' ×'),{k:'care',e:'care_cases',id:String(caseId)});S._crCAt=0;await _crCount(true);}
+  try{renderCheckinModal();}catch(_){}
+}
 // ── Merch: the rail's number (2026-12-02, migration 20261202120000) ───────────────────────────────────────────────────
 // The MMC x KAUST orders waiting for a check (staff_merch_orders('pending')) at most every five minutes, on any section
 // (_secPolls); the section's own read sets it too. A database from before the migration: no number, not asked again.
@@ -39303,6 +39611,7 @@ const _ART={
   moon:'<path d="M21.4 13.2A9.2 9.2 0 1 1 10.8 2.6a7.2 7.2 0 0 0 10.6 10.6Z"/><path opacity=".35" d="M17.4 2.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/>',
   chat:'<path opacity=".35" d="M4 3.5h16a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-9.2L5.6 21v-4H4a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M6.5 7.6h11v1.9h-11zm0 3.6h7.4v1.9H6.5z"/>', // a speech bubble: staff comments on the booking menu (2026-11-10)
   tag:'<path opacity=".35" d="M2 3.5A1.5 1.5 0 0 1 3.5 2h7.6l10.4 10.4-9.1 9.1L2 11.1Z"/><path d="M7 4.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/>', // a label: an account's Tags in its ⋯ (ui30)
+  heart:'<path opacity=".35" d="M12 21.2 3.6 12.9a5.2 5.2 0 0 1 7.4-7.4l1 1 1-1a5.2 5.2 0 0 1 7.4 7.4Z"/><path d="M11 9.2h2v2.6h2.6v2H13v2.6h-2v-2.6H8.4v-2H11Z"/>', // a heart with a cross: Care (2026-12-03)
   shield:'<path opacity=".35" d="M12 2 20 5.2v6.1c0 5-3.4 8.9-8 10.7-4.6-1.8-8-5.7-8-10.7V5.2Z"/><path d="M10.9 7h2.2v3.9H17v2.2h-3.9V17h-2.2v-3.9H7v-2.2h3.9Z"/>', // a shield with a cross: Safety feedback on the rail (2026-11-21)
 };
 function _artIcon(kind,px){
@@ -40126,12 +40435,13 @@ function _dnaRows(q){
   r('badgereq','dnaBadges',(S._bdrRows||[]).filter(x=>x.status==='pending'&&!x.hidden_at).length,['setStaffTab','badgereq'],'info');
   r('market','dnaHeld',S._mkCounts&&S._mkCounts.held,['_dnaMk']);
   r('safety','dnaSafety',S._sfsN,['setStaffTab','safety'],'bad');
+  r('care','dnaCare',S._crN,['setStaffTab','care'],S._crLate?'bad':'warn'); // Care (2026-12-03): cases still New; red when one is past its 24 hours
   {const f=globalThis['_fup'+'Due'];if(typeof f==='function')r('community','dnaFup',f(),['_on_goCommunity','followups']);}
   {const f=globalThis['_ar'+'Count'];if(typeof f==='function')r('community','dnaRisk',f(),['_on_goCommunity','atrisk'],'info');}
   return out;
 }
 function _dnaCard(q){
-  const secs=['queue','community','badgereq','market','safety'];if(!secs.some(_deskTabOk))return'';
+  const secs=['queue','community','badgereq','market','safety','care'];if(!secs.some(_deskTabOk))return'';
   const rows=_dnaRows(q||[]);
   return`<div class="form-section dash-card dash-needs" data-dash="needs" aria-labelledby="dna-h"><h2 class="form-title" id="dna-h">${esc(t('dnaTitle'))}</h2>${rows.length?`<div class="dna-grid">${rows.map(x=>{const l=t(x.key);
     return`<button type="button" class="dna-tile dna-${x.tone}" data-dna="${esc(x.key)}" data-on-click="${_on(...x.go)}" aria-label="${esc(l+': '+x.n)}"><strong>${x.n}</strong><span>${esc(l)}</span></button>`;}).join('')}</div>`:_emptyState(t('dashAllClear'))}</div>`;
@@ -47053,6 +47363,8 @@ const TPL=[
   ['tplgRemind',[['remind_24h','tplRemind24',['first_name','ride','date','time','cancel_link']],['remind_2h','tplRemind2',['first_name','ride','date','time','cancel_link']],['remind_late','n6cLateKind',['first_name','ride','time','cancel_link']],['wl_moved','promoNudgeTitle',['first_name','ride','date','time','cancel_link']],['wl_offer','tplWlOffer',['first_name','ride','date','time','minutes','claim_link']]]],
   // The line on a rider's first-ride anniversary card (new features build F16, 2026-11-13): shown on Stats, never sent; its built-in text in all ten languages is LM_LINE_DEF
   ['tplgLm',[['lm_anniv','tplLmAnniv',[]]]],
+  // Care (2026-12-03): the recovery message after a low rating, in all eleven languages (CR_MSG, the care part's)
+  ['tplgCare',[['care_sorry','crTplSorry',['first_name','quote','done','staff']]]],
   // WhatsApp announcements (2026-11-16): the week's message, opening + one block per session + closing, and each session's own
   ['tplgWk',[['wk_head','annWkHead',['week','booking_link']],...ANN_TYPES.map(([k,l])=>['wk_'+k,l,ANN_FILLS]),['wk_foot','annWkFoot',['jcc_days']]]],
   ['tplgAnn',[...ANN_TYPES.filter(([k])=>k!=='saturday').map(([k,l])=>['ann_'+k,l,ANN_FILLS]),['ann_invite','ivtTpl',IVT_FILLS]]],
@@ -47205,6 +47517,7 @@ function _tplBuiltIn(id,lang){
   if(id.startsWith('amb_')){const m=AMB_MSG[L];return[hi(m),'',id==='amb_reject'?m.reject:m.welcome,'',m.team].join('\n');}
   if(id==='bd_wish')return String(BD_MSG[L]||'').replace('{name}','{first_name}');
   if(id==='lm_anniv')return LM_LINE_DEF[lang]||LM_LINE_DEF.en;
+  if(id==='care_sorry'){const f=globalThis['_crDef'+'ault'];return typeof f==='function'?f(id,lang):'';} // CR_MSG lives in the care part
   // REM_MSG lives with the reminders (staff part 'remind'), which every staff device loads once the desk has painted.
   if(/^(remind_|wl_offer|wl_moved)/.test(id)){const f=globalThis['_remDef'+'ault'];return typeof f==='function'?f(id,lang):'';}
   const lk={wa_turn:'waYourTurnMsg',wa_miss:'waMissYouMsg',an_rfm:'anRfmMsg',cn_cancel:'cnMsgDefault',seg_ops:'segOpsMsg',seg_news:'segNewsMsg'}[id];
@@ -51745,7 +52058,7 @@ function renderStaffQueue(_resultsOnly){
   }else if(S.sfStatus==='rlsaid'){
     filtered=filtered.filter(e=>e.status==='waiting'&&!!_rlMin(e)); // the riders who said on their ticket they are running late
   }else if(S.sfStatus==='lowrate'){
-    filtered=filtered.filter(e=>!!_lrOf(e)); // a circuit ride's riders who rated their last ride low (2026-12-01)
+    filtered=filtered.filter(e=>!!_lrOf(e)); // a circuit or Petromin ride's riders who rated their last ride low (2026-12-01; Petromin since Care, 2026-12-03)
   }else if(S.sfStatus==='nowaiver'){
     filtered=filtered.filter(_dkYNoWv); // no waiver on record yet (the staff review, 2026-10-28, S14-best-practice-03)
   }else if(S.sfStatus!=='all'){
@@ -51874,7 +52187,7 @@ function renderStaffQueue(_resultsOnly){
     sessions.filter(s=>s.status!=='deleted').sort(_sessOrder).map(s=>`<option value="${esc(s.id)}"${S.sfSession===s.id?' selected':''}>${esc(_sessLabel(s))}${_sessFull(s)?` (${t('statusFull')})`:s.status==='closed'?` (${t('statusClosed')})`:''}</option>`).join('');
   const qStatusOpts=(_commSel
     ?['all','approved','pending','waitlist','late','rlsaid','rejected','cancelled','nowaiver']  // approval funnel
-    :['all','waiting','nothere','reserved','toreserve','waitlist','active','done','late','rlsaid','lowrate','noshow','cancelled','nowaiver']).filter(s=>(s!=='late'&&s!=='rlsaid')||S.sfStatus===s||S.sfSession==='all'||_ltrAt(_sessGet(S.sfSession))!=null).filter(s=>s!=='lowrate'||S.sfStatus===s||(S.sfSession!=='all'&&_rideKind(_sessGet(S.sfSession))==='jcc'&&!!_sessGet(S.sfSession))).concat(S.sfStatus==='donepaid'?['donepaid']:[]).concat(S.sfStatus==='owing'?['owing']:[]).concat(S.sfStatus==='nwx'?['nwx']:[]).filter(s=>!_bldQ()||(s!=='reserved'&&s!=='toreserve')).map(s=>{ // ride lifecycle; the Completed chip's own view only while it is picked
+    :['all','waiting','nothere','reserved','toreserve','waitlist','active','done','late','rlsaid','lowrate','noshow','cancelled','nowaiver']).filter(s=>(s!=='late'&&s!=='rlsaid')||S.sfStatus===s||S.sfSession==='all'||_ltrAt(_sessGet(S.sfSession))!=null).filter(s=>s!=='lowrate'||S.sfStatus===s||(S.sfSession!=='all'&&['jcc','petromin'].includes(_rideKind(_sessGet(S.sfSession)))&&!!_sessGet(S.sfSession))).concat(S.sfStatus==='donepaid'?['donepaid']:[]).concat(S.sfStatus==='owing'?['owing']:[]).concat(S.sfStatus==='nwx'?['nwx']:[]).filter(s=>!_bldQ()||(s!=='reserved'&&s!=='toreserve')).map(s=>{ // ride lifecycle; the Completed chip's own view only while it is picked
     const l={all:t('filterAll'),owing:t('n6bOwing'),nwx:t('nwxOpt'),late:t('ltrLate'),rlsaid:t('rlSaidOpt'),lowrate:t('lrTip'),donepaid:t('statCompleted')+' · '+t('paidLabel'),waiting:t('statExpected'),nothere:t('notHereChip'),nowaiver:t('qYNoWv'),reserved:t('statusReserved'),toreserve:t('statusToReserve'),active:t(_ncQ()?'tkStIn':'onBikeStat'),done:t('statCompleted'),noshow:t('filterNoshow'),cancelled:t('statusCancelled'),
       approved:t('apprApprovedChip'),pending:t('apprPendingChip'),waitlist:t('waitlistLabel'),rejected:t('filterRejected')}[s];
     return`<option value="${s}"${S.sfStatus===s?' selected':''}>${l}</option>`;}).join('');
@@ -54706,8 +55019,8 @@ async function _pinApprove(what,opt){
 // only some of those (staff.modules_edit); null is everything its role allows. The role itself
 // (admin or front desk) is still what the database enforces; section rights are this page's.
 // a function, not a const: the first tab can be asked for during boot, before this line has run
-function _staffSections(){return['queue','waitlist','sessions','lockers','safety','dashboard','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','chat','market','results','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
-const SECTION_KEY={reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',custombikes:'cbkTitle',merch:'mrcTitle',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',results:'rsxTitle',chat:'chsRail',safety:'sfsTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
+function _staffSections(){return['queue','waitlist','sessions','lockers','safety','care','dashboard','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','chat','market','results','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
+const SECTION_KEY={reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',custombikes:'cbkTitle',merch:'mrcTitle',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',results:'rsxTitle',chat:'chsRail',safety:'sfsTitle',care:'crTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
 function _sectionName(k){return k==='website'?'micromobility.sa':t(SECTION_KEY[k]||k);}
 // An account's section lists, with the Vendors section's id before 2026-10-03 ('fnb') read as today's.
 // Customers and Community are one section, People, since 2026-11-06 (id 'community'): a list naming either names it.
@@ -60475,14 +60788,18 @@ async function _dntStWrite(e,n){
 // reason given under it, the comment. A better rating on a later ride takes the mark away by itself; so does the ride
 // ending. The device holds every booking since the first ride on record (QUEUE_WINDOW_DAYS), so "earlier" is complete.
 // Worked out once per S.queue array and account-night. The Status filter lists them (lowrate) on a circuit ride.
-const LR_LOW=6;
-let _lrSrc=null,_lrLen=-1,_lrC=null;
+const LR_LOW=6; // the built-in line; Settings > Care's care_low replaces it (_crLow, 2026-12-03)
+let _lrSrc=null,_lrLen=-1,_lrC=null,_lrMkV=-1;
 function _lrScore(x){const v=Number(_rgLowest(x))||Number(x.ratingExp)||Number(x.ratingBike)||0;return v>=1&&v<=10?v:0;}
 function _lrLive(x){return x.status==='waiting'||x.status==='waitlist'||x.status==='active';}
+// Care (2026-12-03, Q07-Q09): the mark is on circuit AND Petromin rides, at Settings' care_low (6), and it goes after a better
+// later rating (the latest rated ride is no longer low), once the case is ticked Looked after before this ride (ticked on this
+// ride's own night the chip says Looked after instead), and 90 days after that rating whatever happened.
 function _lrOf(e){
-  if(!e||!e.customerId||!_lrLive(e)||e.approval==='rejected'||_rideKind(_sessGet(e.sessionId))!=='jcc'||!_sessGet(e.sessionId))return null;
+  const s0=e&&_sessGet(e.sessionId);
+  if(!e||!e.customerId||!_lrLive(e)||e.approval==='rejected'||!s0||!['jcc','petromin'].includes(_rideKind(s0)))return null;
   const q=S.queue,n=q?q.length:0;
-  if(!_lrC||_lrSrc!==q||_lrLen!==n){_lrSrc=q;_lrLen=n;_lrC=new Map();}
+  if(!_lrC||_lrSrc!==q||_lrLen!==n||_lrMkV!==(S._crMkV|0)){_lrSrc=q;_lrLen=n;_lrMkV=S._crMkV|0;_lrC=new Map();}
   const cid=String(e.customerId),key=cid+'|'+e.sessionId;
   let h=_lrC.get(key);
   if(h===undefined){
@@ -60490,20 +60807,70 @@ function _lrOf(e){
     const all=_ahByCust().get(cid)||[],k=_n6cRideKey(e);
     const r=all.filter(x=>x.sessionId!==e.sessionId&&x.status==='done'&&_n6cRideKey(x)<k&&(x.ratingDetail||x.ratingBike||x.ratingExp)).sort((a,b)=>_n6cRideKey(b).localeCompare(_n6cRideKey(a)))[0];
     const v=r?_lrScore(r):0;
-    if(v&&v<=LR_LOW){
-      const c=_custById(cid),nm=x=>String(x||'').trim().toLowerCase();
-      const own=all.filter(x=>x.sessionId===e.sessionId&&_lrLive(x)&&x.approval!=='rejected').sort((a,b)=>(a.queueNum||0)-(b.queueNum||0));
-      h={r,v,on:String((own.find(x=>c&&nm(x.name)===nm(c.name))||own[0]||e).id)};
+    const at=r?(Date.parse(r.ratedAt||'')||Date.parse(String(r.sessionDate||'').slice(0,10)+'T12:00:00+03:00')||0):0;
+    if(v&&v<=_crLow()&&Date.now()-at<=90*864e5){
+      const mk=_crMkOf(r.id),day=String(e.sessionDate||'').slice(0,10),la=mk&&mk.looked_after_at?_ksaYmd(Date.parse(mk.looked_after_at)):'';
+      if(!la||la>=day){
+        const c=_custById(cid),nm=x=>String(x||'').trim().toLowerCase();
+        const own=all.filter(x=>x.sessionId===e.sessionId&&_lrLive(x)&&x.approval!=='rejected').sort((a,b)=>(a.queueNum||0)-(b.queueNum||0));
+        h={r,v,mk,la:!!la,on:String((own.find(x=>c&&nm(x.name)===nm(c.name))||own[0]||e).id)};
+      }
     }
     _lrC.set(key,h);
   }
   return h&&h.on===String(e.id)?h:null;
 }
 function _lrChip(e){
-  const h=_lrOf(e);if(!h)return'';
-  return`<button type="button" class="lr-mk" title="${esc(t('lrTip'))}" aria-label="${esc(t('lrTip')+': '+h.v+'/10')}" data-on-click="${_on('_s10W','_lr'+'Open',e.id,_EV)}">${_artIcon('star',11)}<span>${esc(t('lfbTitle'))} <bdi dir="ltr" class="num">${h.v}/10</bdi></span></button>`;
+  const h=_lrOf(e),held=_crHeldChip(e);if(!h)return held;
+  if(h.la)return`<button type="button" class="lr-mk lr-ok" title="${esc(t('crLooked'))}" aria-label="${esc(t('crLooked')+': '+h.v+'/10')}" data-on-click="${_on('_s10W','_lr'+'Open',e.id,_EV)}">${_artIcon('check',11)}<span>${esc(t('crLooked'))}</span></button>`+held;
+  return`<button type="button" class="lr-mk" title="${esc(t('lrTip'))}" aria-label="${esc(t('lrTip')+': '+h.v+'/10')}" data-on-click="${_on('_s10W','_lr'+'Open',e.id,_EV)}">${_artIcon('star',11)}<span>${esc(t('lfbTitle'))} <bdi dir="ltr" class="num">${h.v}/10</bdi></span></button>`+held;
 }
-function _lrChipG(g){const e=(g||[]).find(x=>_lrOf(x));return e?_lrChip(e):'';} // a folded party's row and card
+function _lrChipG(g){const e=(g||[]).find(x=>_lrOf(x)||_crHeld(x));return e?_lrChip(e):'';} // a folded party's row and card
+// ── Care: the core's share (2026-12-03, migration 20261203160000) ─────────────────────────────────────────────────────────
+// The low line (Settings > Care's care_low, 6), the roster's marks (staff_care_marks: every desk with Bookings), the held
+// booking's chip, the rail's number and the bell. The Care section itself is the part staff-parts/care.js.
+function _crLow(){return _bizN('care_low',LR_LOW,1,9);}
+function _crMkOf(entryId){const m=S._crMk;return m&&entryId!=null?m.get(String(entryId))||null:null;}
+function _crHeld(e){return !!e&&e.status==='waiting'&&!!(e.careHoldCase||e.xpSecondHold);}
+function _crHeldChip(e){
+  if(!_crHeld(e))return'';
+  const w=[e.typePreference,e.size].filter(x=>x&&x!=='Any').join(' ');
+  return`<span class="cr-held" title="${esc(t(e.careHoldCase?'crHeldTip':'crHeldFt'))}">${_artIcon('lock',11)}<span>${esc(t('crHeld').replace('{0}',w))}</span></span>`;
+}
+// The cases of the last 30 days (Care's view right) and the marks (Bookings or Care), at most every three minutes.
+async function _crCount(force){
+  if(!sb||S._crCB||(!force&&S._crCAt&&Date.now()-S._crCAt<18e4))return;
+  S._crCB=true;S._crCAt=Date.now();
+  const since=new Date(Date.now()-30*864e5).toISOString().slice(0,10),q=p=>Promise.resolve(p).then(r=>r,e=>({error:e}));
+  const[a,b]=await Promise.all([_deskTabOk('care')&&!S._crGone?q(sb.rpc('staff_care_cases',{p_status:null,p_since:since})):null,
+    !S._crMkGone?q(sb.rpc('staff_care_marks')):null]);
+  S._crCB=false;
+  if(a){if(!a.error&&Array.isArray(a.data))_crRowsSet(a.data);else if(a.error&&_rpcAbsent(a.error))S._crGone=true;}
+  if(b){if(!b.error&&Array.isArray(b.data))_crMkSet(b.data);else if(b.error&&_rpcAbsent(b.error))S._crMkGone=true;}
+  _crRailSync();
+}
+function _crLateOf(x){return!!x&&x.status==='new'&&Date.parse(x.due_at)<Date.now();}
+function _crRowsSet(L){
+  S._crRows=L;const nw=L.filter(x=>x.status==='new');S._crN=nw.length;S._crLate=nw.some(_crLateOf);
+  try{_ntSync();}catch(_){}
+}
+function _crMkSet(L){
+  const sig=JSON.stringify(L);if(sig===S._crMkSig)return;S._crMkSig=sig;
+  const m=new Map();L.forEach(x=>{if(x&&x.entry_id)m.set(String(x.entry_id),x);});
+  S._crMk=m;S._crMkV=(S._crMkV|0)+1;
+  if(S.view==='staff'&&S.staffTab==='queue')try{renderStaffQueue();}catch(_){}
+}
+function _crRailSync(){const n=S._crN|0;_railCount('care',t('crTitle'),n,t('crNewN').replace('{0}',n));}
+// The bell (the lowrate kind, Settings' switch kept): one line a NEW case (gone once it leaves New), one more when it is
+// past its 24 hours, and for admins one line for every make-it-right of the last 7 days (care_remedy, Q06).
+function _crBell(add){
+  if(!_deskTabOk('care'))return;
+  const R=S._crRows,L=Array.isArray(R)?R:[],nm=x=>x.rider_name||x.contact_name||'—',sc=x=>x.score!=null?String(x.score):'-';
+  add('lowrate',[...L.filter(x=>x.status==='new').map(x=>({id:x.id,txt:t('ntiCare').replace('{0}',nm(x)).replace('{1}',sc(x)),at:x.created_at})),
+    ...L.filter(_crLateOf).map(x=>({id:'o'+x.id,txt:t('ntiCareLate').replace('{0}',nm(x)),at:x.due_at}))],'ntLowRate','red',['setStaffTab','care'],Array.isArray(R));
+  if(isAdmin())add('care_remedy',L.filter(x=>x.remedy&&x.remedy_at&&Date.now()-Date.parse(x.remedy_at)<7*864e5).map(x=>({id:x.id+'|'+x.remedy,txt:t('ntiCareRemedy').replace('{0}',x.remedy_by_name||'—').replace('{1}',t(CR_REMEDY[x.remedy]||x.remedy)).replace('{2}',nm(x)),at:x.remedy_at})),'ntkCrRemedy','warn',['setStaffTab','care'],Array.isArray(R));
+}
+const CR_REMEDY={hold:'crRemHold',half:'crRemHalf',free:'crRemFree'};
 // The mark, tapped: that rating whole. The row does not open too. It rides in the desk part (_s10W, with _lfbBox): the
 // roster's mark is the core's, the pop-up comes with the part.
 function _lrOpen(id,ev){
@@ -60521,7 +60888,7 @@ function _lrOpen(id,ev){
         <button type="button" data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-xt x-close">&times;</button></div>
       <div class="chrome-dbody lr-body">
         <div class="lr-when">${esc(shortDate(day))}${s?' · '+esc(_evName(s)):''}${r.ratedAt?' · '+esc(t('anRatedAt').replace('{0}',fmtStamp(r.ratedAt))):''}</div>
-        ${rows.map(([l,v,w])=>`<div class="lr-row"><span>${esc(l)}</span><b class="num${v<=LR_LOW?' lr-lo':''}"><bdi dir="ltr">${v}/10</bdi></b></div>${w?`<div class="lr-why"><bdi>${esc(w)}</bdi></div>`:''}`).join('')}
+        ${rows.map(([l,v,w])=>`<div class="lr-row"><span>${esc(l)}</span><b class="num${v<=_crLow()?' lr-lo':''}"><bdi dir="ltr">${v}/10</bdi></b></div>${w?`<div class="lr-why"><bdi>${esc(w)}</bdi></div>`:''}`).join('')}
         ${tags.length?`<div class="lr-tags">${tags.map(x=>`<span>${esc(RATE_TAGS.includes(x)?_rateTagLabel(x):String(x))}</span>`).join('')}</div>`:''}
         ${note?`<div class="lr-note"><bdi>${esc(note)}</bdi></div>`:''}
       </div>
@@ -65550,7 +65917,7 @@ function _incAhSec(a){
 // The desk part's half: the notes' pop-up, Record incident and History > Incidents.
 function _s10Miss(e){return /PGRST205|42P01/.test(String((e&&e.code)||''));}
 async function _sntLoad(ids,force){
-  const o=_snt();ids=ids.map(String).filter(i=>i&&(force||!o.ask.has(i)));if(!ids.length||o.miss)return[_sntBell,_sntDash,_incAhSec,_lfbBox,_bnwItem,_sxhBox,_dntCi,_lrOpen].length; // these ride in this part (_s10W); 2026-11-18: the check-in drawer's Last ride and Store order to hand over, the ⋯ menu's Book next week
+  const o=_snt();ids=ids.map(String).filter(i=>i&&(force||!o.ask.has(i)));if(!ids.length||o.miss)return[_sntBell,_sntDash,_incAhSec,_lfbBox,_bnwItem,_sxhBox,_dntCi,_lrOpen,_crCiBox].length; // these ride in this part (_s10W); 2026-11-18: the check-in drawer's Last ride and Store order to hand over, the ⋯ menu's Book next week
   ids.forEach(i=>o.ask.add(i));
   let r;try{r=await sb.from('session_notes').select().in('session_id',ids).order('created_at').limit(1000);}catch(e){r={error:e};}
   if(!r||r.error){if(_s10Miss(r&&r.error)){o.miss=true;_sntPaint('');}return;}
@@ -67647,7 +68014,7 @@ function renderCheckinModal(){
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
       <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${noShowFlag(e)}${lateFlag(e)}${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}${_ciTitleTag(e)}</div>
       ${_hBadge}
-      ${_s10W('_lfb'+'Box',e)}${_s10W('_dnt'+'Ci',e)}${_s10W('_sxh'+'Box',e)}
+      ${_s10W('_lfb'+'Box',e)}${_s10W('_cr'+'CiBox',e)}${_s10W('_dnt'+'Ci',e)}${_s10W('_sxh'+'Box',e)}
       ${_ciNoteHtml(e)}${_vtCiHtml(e)}${_dkYWvLine(e)}
       ${_stepsHtml}${_ciAllPaidHtml(e)}
       ${_ciChainHtml(e)}
@@ -67706,7 +68073,7 @@ function _ciSatRender(e,m,_hBadge,_stepsHtml){
     <div class="modal-box bkm-cbox ci-sat" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
       <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · ${esc(e.name)}${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${_dkYUnappr(e)?` <span class="ci-ttag">${esc(t('apprPendingChip'))}</span>`:''}</div>
       ${_hBadge}
-      ${_s10W('_lfb'+'Box',e)}${_s10W('_dnt'+'Ci',e)}${_s10W('_sxh'+'Box',e)}
+      ${_s10W('_lfb'+'Box',e)}${_s10W('_cr'+'CiBox',e)}${_s10W('_dnt'+'Ci',e)}${_s10W('_sxh'+'Box',e)}
       ${_dkYWvLine(e)}
       ${_stepsHtml}
       <div class="form-group bkm-fg812"><label>${t('bikeTypeLabel')}</label>
@@ -90798,7 +91165,7 @@ function _bootStaffTab(nav){
   let st='';try{st=(nav&&nav.stab)||sessionStorage.getItem('cq_nav_stab')||'';}catch(e){}
   if(st==='logs'){S.histView='log';st='history';}
   if(st==='fnb')st='vendors'; // the section's id until 2026-10-03
-  return['queue','waitlist','sessions','lockers','safety','cashier','store','payments','custombikes','merch','inventory','customers','community','badgereq','ask','testimonials','chat','market','results','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
+  return['queue','waitlist','sessions','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','customers','community','badgereq','ask','testimonials','chat','market','results','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
 }
 // The tab iOS opens for a bike tag (2026-10-09, D15): when a staff tab is already open on this device, the
 // bike goes to it over the 'mm-staff' channel and this tab only says so - nothing is loaded. No answer
@@ -91292,6 +91659,7 @@ function _secPolls(full){
   if(_deskTabOk('ask'))_askCount(); // Ask's answers waiting for approval, on the rail (2026-11-13)
   if(_deskTabOk('testimonials'))_tsmCount(); // the testimonials waiting for review, on the rail (2026-11-18)
   if(_deskTabOk('chat'))_chsCount(); // the chat's reported messages nobody has looked at, on the rail (2026-11-20)
+  if(_deskTabOk('care')||_deskTabOk('queue'))_crCount(); // Care (2026-12-03): the cases on the rail and in the bell, the roster's marks
   if(_deskTabOk('market'))_mkCount(); // the Marketplace: listings held, open reports and shops waiting, on the rail (2026-11-20)
   if(_deskTabOk('safety'))_sfsCount(); // safety feedback's new ones on the rail, a crash or injury in the bell (2026-11-21)
   if(_deskTabOk('merch'))_mrcCount(); // the MMC x KAUST orders waiting for a check, on the rail (2026-12-02)

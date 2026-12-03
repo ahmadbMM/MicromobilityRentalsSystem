@@ -79,8 +79,8 @@ test('every rating lists the time it was given, the most recent first; an older 
 });
 
 test.describe('staff', () => {
-  async function boot(page: Page) {
-    await stubSupabase(page, { sessions, queue_entries: queue, bikes: [] });
+  async function boot(page: Page, extra: Record<string, unknown> = {}) {
+    await stubSupabase(page, { sessions, queue_entries: queue, bikes: [], ...extra });
     await unlockStaff(page);
     await page.goto('/');
     await waitForSb(page);
@@ -105,16 +105,18 @@ test.describe('staff', () => {
     await expect(tags).toBeHidden();
   });
 
-  test('a low rating from the last week rings the bell and leads to Ratings; an old one does not', async ({ page }) => {
-    await boot(page);
-    const kinds = await page.evaluate(`_ntKinds().filter(k=>k.k==='lowrate').map(k=>k.ids)`) as string[][];
-    expect(kinds).toEqual([['r2']]); // r3's low score is three weeks old
-    await page.evaluate(`_on_goRatings()`);
-    expect(await page.evaluate(`S.staffTab+'/'+S.anView`)).toBe('analytics/ratings');
+  // Care (2026-12-03, migration 20261203160000): the lowrate kind is Care's now - one line per case still New (the server opens
+  // one for every rating at or under care_low), one more once it is past its 24 hours; it leads to Care. tests/care.spec.ts.
+  test('the bell rings once a New care case and leads to Care', async ({ page }) => {
+    const c = (id: number, status: string, due: string) => ({ id, status, due_at: due, created_at: '2026-01-01T00:00:00Z', score: 3, rider_name: `R${id}` });
+    await boot(page, { 'rpc:staff_care_cases': [c(1, 'new', '2999-01-01T00:00:00Z'), c(2, 'new', '2000-01-01T00:00:00Z'), c(3, 'contacted', '2000-01-01T00:00:00Z')] });
+    await page.evaluate(`S._crCAt=0;_crCount(true)`);
+    await expect.poll(() => page.evaluate(`(_ntKinds().find(k=>k.k==='lowrate')||{ids:[]}).ids.sort()`)).toEqual(['1', '2', 'o2']);
+    expect(await page.evaluate(`JSON.stringify(_ntKinds().find(k=>k.k==='lowrate').go)`)).toBe('["setStaffTab","care"]');
   });
 
   // A session's rating has no experience question since 2026-11-03: a low bike alone rings the bell (the owner, 2026-11-04).
-  test('a session rated low on its bike rings the bell with that score; an older rating and a Saturday ride read as before', async ({ page }) => {
+  test('a session rated low on its bike counts as low; an older rating and a Saturday ride read as before', async ({ page }) => {
     const rental = (s: Record<string, number>) => ({ rating_exp: s.experience || s.service, rating_bike: s.bike || null, rating_detail: { form: 'rental', s, why: {} } });
     const q = [
       done('lowbike', 1, rental({ service: 9, bike: 3 })),
@@ -128,8 +130,8 @@ test.describe('staff', () => {
     await unlockStaff(page);
     await page.goto('/');
     await waitForSb(page);
-    const items = await page.evaluate(`_ntKinds().find(k=>k.k==='lowrate').items.map(x=>[x.id,x.txt.replace(/^.*: /,'')])`) as string[][];
-    expect(items.sort()).toEqual([['lowbike', '3/10'], ['lowsvc', '3/10']]);
+    const low = await page.evaluate(`getQueue().filter(e=>_rgLowest(e)>0&&_rgLowest(e)<=4).map(e=>[e.id,_rgLowest(e)])`) as Array<[string, number]>;
+    expect(low.sort()).toEqual([['lowbike', 3], ['lowsvc', 3]]);
     await page.evaluate(`setStaffTab('analytics');setAnView('ratings')`);
     await expect(page.locator(`#tab-analytics .an-bysess-card tbody tr[data-day="${day(1)}"]`)).toContainText('▼2');
   });

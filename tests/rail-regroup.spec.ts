@@ -24,7 +24,7 @@ test.describe('@staff:shell the rail regrouped (2026-11-30)', () => {
     await staff(page);
     const nav = page.locator('#staff-tab-nav');
     const order = await nav.locator('.tab-btn[data-stab]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.stab));
-    expect(order).toHaveLength(27); // Merch (2026-12-02), after Custom bikes
+    expect(order).toHaveLength(28); // Care (2026-12-03), after Safety feedback; Merch (2026-12-02), after Custom bikes
     for (const k of ['chat', 'ask', 'badgereq', 'testimonials']) expect(order).not.toContain(k);
     expect(order.slice(order.indexOf('community'), order.indexOf('community') + 3)).toEqual(['community', 'market', 'results']);
   });

@@ -40,7 +40,7 @@ test.describe('@staff:shell s10', () => {
     const nav = page.locator('#staff-tab-nav');
     expect(await nav.locator('.snav-group').allTextContents()).toEqual(['Today', 'Fleet', 'Money', 'People', 'Partners & web', 'Admin']);
     const order = await nav.locator('.tab-btn[data-stab]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.stab));
-    expect(order).toEqual(['dashboard', 'queue', 'waitlist', 'sessions', 'lockers', 'safety', 'volunteers', 'inventory', 'workshop', 'catalog', 'cashier', 'payments', 'store', 'custombikes', 'merch',
+    expect(order).toEqual(['dashboard', 'queue', 'waitlist', 'sessions', 'lockers', 'safety', 'care', 'volunteers', 'inventory', 'workshop', 'catalog', 'cashier', 'payments', 'store', 'custombikes', 'merch',
       'community', 'market', 'results', 'vendors', 'ambassadors', 'website', 'messages', 'analytics', 'history', 'reports', 'team', 'settings']); // Ask (2026-11-13), under People; Reports after History (2026-11-13); the Marketplace after People (2026-11-20: on the rail only where the database has it); Badge requests, Ask, Testimonials and Chat are People's Community desk (2026-11-30); Results after the Marketplace (2026-12-01); Custom bikes after the Store (2026-12-01)
     await page.evaluate(`setStaffTab('settings')`);
     const inView = () => page.evaluate(`(()=>{const n=document.getElementById('staff-tab-nav'),a=n.querySelector('.tab-btn[data-stab="settings"]').getBoundingClientRect(),b=n.getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1;})()`);
