@@ -8,8 +8,8 @@
 -- sees in Updates, and may make it right: hold a bike next ride, half price or a free ride (free: a manager).
 --
 --  1. Settings (staff_options 'biz', admins through staff_set_biz): care_low (6), care_owner (staff user id) and
---     care_owner_name, google_review_url (empty until staff fill it), score_public (true). care_low and
---     google_review_url are copied to site_content 'biz.public' (staff_set_biz learns them) for the rider pages.
+--     care_owner_name, google_review_url (seeded with the website's Google reviews link, https://maps.app.goo.gl/zoJuVDraMQzDBD6f9), score_public (true). care_low,
+--     google_review_url and score_public are copied to site_content 'biz.public' (staff_set_biz learns them) for the rider pages.
 --  2. Tables: care_cases (one per rated booking; also website feedback, first-timer answers, by hand) and
 --     care_changes (the weekly review's "what we changed"). RLS on, no grants: the functions below only.
 --     queue_entries.care_hold_case (the case whose hold this booking carries), queue_entries.xp_second_hold (a
@@ -31,7 +31,7 @@
 --       _care_on_insert  (before a new booking): S12, the customer's case with an armed hold (cause not_booked or
 --                        size, or the remedy 'hold') from the last 60 days holds a bike on their next booking
 --                        (to_reserve, care_hold_case, the case's promise "Hold a <type> <size>"); A05, a rider whose
---                        only done ride was in the last 14 days gets the bike held on their second booking
+--                        only done ride was in the last 120 days gets the bike held on their second booking
 --                        (to_reserve, xp_second_hold). The booking's own type is held; it is never changed.
 --  5. Staff (section 'care', _staff_mod('care')): staff_care_cases, staff_care_set, staff_care_remedy, staff_care_open,
 --     staff_care_changes, staff_care_change_add, staff_cx_numbers; staff_care_marks (Bookings: the roster's marks);
@@ -60,7 +60,7 @@
 --     drop column if exists check_due_case, drop column if exists off_floor_at, drop column if exists off_floor_why;
 --   delete from public.push_words where key in ('carerate', 'carerate_s', 'carereply');
 --   customer_booking_update: re-run its definition from before (its changed line carries "(20261203160000)");
---   staff_set_biz, staff_set_access, _staff_role_mods: remove 'care_low', 'google_review_url', 'care' by hand (harmless).
+--   staff_set_biz, staff_set_access, _staff_role_mods: remove 'care_low', 'google_review_url', 'score_public', 'care' by hand (harmless).
 --   delete from supabase_migrations.schema_migrations where version = '20261203160000';
 -- Idempotent. Needs _staff_mod, _staff_role_mods, staff_set_access, staff_set_biz, _biz_int, _cust_token_ok, _accts_of,
 -- _push_text, push_words / push_outbox.key, _session_kind, _ask_text, _ask_who, _cact_add, bike_reports.
@@ -96,16 +96,17 @@ end $f$;
 /* -- 1. settings ----------------------------------------------------------------------------------------------------- */
 -- the defaults under what admins already saved (their values win)
 insert into public.staff_options (key, items, updated_at)
-values ('biz', '{"care_low": 6, "score_public": true, "google_review_url": ""}'::jsonb, now())
+values ('biz', '{"care_low": 6, "score_public": true, "google_review_url": "https://maps.app.goo.gl/zoJuVDraMQzDBD6f9"}'::jsonb, now())
 on conflict (key) do update
-  set items = '{"care_low": 6, "score_public": true, "google_review_url": ""}'::jsonb
+  set items = '{"care_low": 6, "score_public": true, "google_review_url": "https://maps.app.goo.gl/zoJuVDraMQzDBD6f9"}'::jsonb
               || case when jsonb_typeof(public.staff_options.items) = 'object' then public.staff_options.items else '{}'::jsonb end
   where jsonb_typeof(coalesce(public.staff_options.items, '{}'::jsonb)) = 'object'
     and not (coalesce(public.staff_options.items, '{}'::jsonb) ? 'care_low' and coalesce(public.staff_options.items, '{}'::jsonb) ? 'score_public'
              and coalesce(public.staff_options.items, '{}'::jsonb) ? 'google_review_url');
 -- the rider pages' copy
 insert into public.site_content (key, value, updated_by)
-select 'biz.public', jsonb_build_object('care_low', coalesce(o.items -> 'care_low', '6'::jsonb), 'google_review_url', coalesce(o.items -> 'google_review_url', '""'::jsonb)), 'care migration'
+select 'biz.public', jsonb_build_object('care_low', coalesce(o.items -> 'care_low', '6'::jsonb), 'google_review_url', coalesce(o.items -> 'google_review_url', '"https://maps.app.goo.gl/zoJuVDraMQzDBD6f9"'::jsonb),
+                                        'score_public', coalesce(o.items -> 'score_public', 'true'::jsonb)), 'care migration'
   from public.staff_options o where o.key = 'biz'
 on conflict (key) do update
   set value = (case when jsonb_typeof(public.site_content.value) = 'object' then public.site_content.value else '{}'::jsonb end) || excluded.value;
@@ -115,7 +116,7 @@ declare v text;
 begin
   v := pg_get_functiondef('public.staff_set_biz(jsonb)'::regprocedure);
   if position('''care_low''' in v) = 0 then
-    v := pg_temp._swap(v, 'pub_keys text[] := array[', 'pub_keys text[] := array[''care_low'',''google_review_url'',');
+    v := pg_temp._swap(v, 'pub_keys text[] := array[', 'pub_keys text[] := array[''care_low'',''google_review_url'',''score_public'',');
     if position('''care_low''' in v) = 0 then raise exception 'staff_set_biz: pub_keys not found'; end if;
     execute v;
   end if;
@@ -230,7 +231,7 @@ create trigger care_cases_stamp before update on public.care_cases for each row 
 alter table public.queue_entries add column if not exists care_hold_case bigint;
 alter table public.queue_entries add column if not exists xp_second_hold boolean not null default false;
 comment on column public.queue_entries.care_hold_case is 'Care (20261203160000): the care case whose promised bike hold this booking carries (to_reserve set on insert).';
-comment on column public.queue_entries.xp_second_hold is 'Care (20261203160000): a first-timer''s second ride, booked within 14 days of the first: a bike held (A05).';
+comment on column public.queue_entries.xp_second_hold is 'Care (20261203160000): a first-timer''s second ride, booked within 120 days of the first: a bike held (A05).';
 
 alter table public.bikes add column if not exists check_due_at timestamptz;
 alter table public.bikes add column if not exists check_due_why text;
@@ -567,14 +568,14 @@ begin
        where id = c.id;
       return new;
     end if;
-    -- A05: their only done ride was in the last 14 days; one row of the booking (the first that comes in)
+    -- A05: their only done ride was in the last 120 days (the lead, 2026-12-03: the staff first-timers offer reaches riders 14 to 120 days after it); one row of the booking (the first that comes in)
     select count(distinct q.session_id) into v_done from queue_entries q where q.customer_id = new.customer_id and q.status = 'done';
     if v_done = 1 then
       select * into v_first from queue_entries q where q.customer_id = new.customer_id and q.status = 'done'
        order by q.session_date desc limit 1;
       if v_first.id is not null and v_first.session_id is distinct from new.session_id
          and coalesce(v_first.type_preference, '') not in ('', 'Own', 'None')
-         and coalesce(v_first.session_date, '') ~ '^\d{4}-\d{2}-\d{2}$' and v_first.session_date::date >= v_today - 14
+         and coalesce(v_first.session_date, '') ~ '^\d{4}-\d{2}-\d{2}$' and v_first.session_date::date >= v_today - 120
          and not exists (select 1 from queue_entries q where q.customer_id = new.customer_id and q.xp_second_hold) then
         new.to_reserve := true;
         new.xp_second_hold := true;
@@ -945,8 +946,9 @@ end $function$;
 
 
 /* -- 8. riders and the website ---------------------------------------------------------------------------------------- */
--- A04: the rider's own cases that carry something for them (a reply, a promise, a code), last 120 days. code only while
--- it can still be used.
+-- A04: what the rider's own cases still carry for them (last 120 days), newest first, as a jsonb array (both apps show
+-- whatever it returns): the reply, a promise not yet kept, a code not yet used (remedy_code; also as code, with code_until),
+-- the hold. A row with none of these is left out. A wrong or expired session answers [].
 create or replace function public.customer_care_mine(p_id text, p_token text)
  returns jsonb
  language plpgsql
@@ -954,22 +956,26 @@ create or replace function public.customer_care_mine(p_id text, p_token text)
  set search_path to 'public'
 as $function$
 begin
-  if p_id is null or p_token is null or not _cust_token_ok(p_id, p_token) then return jsonb_build_object('ok', false, 'error', 'signin'); end if;
-  return jsonb_build_object('ok', true, 'items', coalesce((
-    select jsonb_agg(jsonb_build_object('id', c.id, 'entry_id', c.entry_id, 'reply', c.reply, 'replied_at', c.replied_at,
-             'remedy', c.remedy,
-             'code', case when p.code is not null and p.active and coalesce(p.uses, 0) < coalesce(p.max_uses, 1)
-                               and (p.expires_at is null or p.expires_at >= (now() at time zone 'Asia/Riyadh')::date) then p.code end,
-             'code_until', p.expires_at,
-             'promise', c.promise, 'promise_kept', c.promise_kept_at is not null,
-             'hold_entry', c.hold_entry, 'hold_type', h.type_preference, 'hold_size', h.size, 'created_at', c.created_at)
-             order by c.created_at desc)
-      from care_cases c
-      left join lateral (select pc.code, pc.active, pc.uses, pc.max_uses, pc.expires_at from promo_codes pc
-                          where c.remedy_code is not null and lower(pc.code) = lower(c.remedy_code) limit 1) p on true
-      left join queue_entries h on h.id = c.hold_entry
-     where c.customer_id = any(_accts_of(p_id)) and c.created_at > now() - interval '120 days'
-       and (c.reply is not null or c.promise is not null or c.remedy is not null)), '[]'::jsonb));
+  if p_id is null or p_token is null or not _cust_token_ok(p_id, p_token) then return '[]'::jsonb; end if;
+  return coalesce((
+    select jsonb_agg(x.j order by x.created_at desc)
+      from (select c.created_at,
+                   jsonb_build_object('id', c.id, 'entry_id', c.entry_id, 'reply', c.reply, 'replied_at', c.replied_at,
+                     'remedy', c.remedy, 'remedy_code', k.ok_code, 'code', k.ok_code, 'code_until', case when k.ok_code is not null then p.expires_at end,
+                     'remedy_used_at', coalesce(c.remedy_used_at, case when coalesce(p.uses, 0) > 0 then c.updated_at end),
+                     'promise', case when c.promise_kept_at is null then c.promise end,
+                     'hold_entry', case when c.promise_kept_at is null then c.hold_entry end, 'hold_type', h.type_preference, 'hold_size', h.size,
+                     'created_at', c.created_at) as j,
+                   c.reply, c.promise_kept_at, c.promise, k.ok_code
+              from care_cases c
+              left join lateral (select pc.code, pc.active, pc.uses, pc.max_uses, pc.expires_at from promo_codes pc
+                                  where c.remedy_code is not null and lower(pc.code) = lower(c.remedy_code) limit 1) p on true
+              cross join lateral (select case when p.code is not null and p.active and coalesce(p.uses, 0) < coalesce(p.max_uses, 1)
+                                                and (p.expires_at is null or p.expires_at >= (now() at time zone 'Asia/Riyadh')::date)
+                                              then p.code end as ok_code) k
+              left join queue_entries h on h.id = c.hold_entry
+             where c.customer_id = any(_accts_of(p_id)) and c.created_at > now() - interval '120 days') x
+     where x.reply is not null or (x.promise is not null and x.promise_kept_at is null) or x.ok_code is not null), '[]'::jsonb);
 end $function$;
 
 -- W03: the website's feedback form, no account. p: name, phone, date (YYYY-MM-DD, optional), kind (circuit, petromin,
