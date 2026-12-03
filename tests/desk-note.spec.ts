@@ -290,7 +290,7 @@ test.describe('@staff:bookings the rider\'s note for the desk', () => {
     await page.locator('#dnt-st-save').click();
     await expect(marks).toHaveCount(2);
     await expect(page.locator(`#tab-queue [data-id="${B}"] .rq-rnote:visible`)).toHaveAccessibleName("Rider's note: Bringing his own helmet");
-    expect(rows.find((r) => r.id === B0)!.rider_note).toBeNull(); // the old cancelled note is taken off, as booking_note_set does
+    await expect.poll(() => rows.find((r) => r.id === B0)!.rider_note).toBeNull(); // the old cancelled note is taken off, as booking_note_set does
     // 3. empty clears it; Undo puts it back
     await page.evaluate(`_dntStOpen('${B}')`);
     await box.fill('   ');
@@ -299,10 +299,10 @@ test.describe('@staff:bookings the rider\'s note for the desk', () => {
     expect(patches.at(-2)!.body).toEqual({ rider_note: null });
     await page.locator('#topbar-right .undo-btn').click();
     await expect(marks).toHaveCount(2);
-    expect(rows.find((r) => r.id === B)!.rider_note).toBe('Bringing his own helmet');
+    await expect.poll(() => rows.find((r) => r.id === B)!.rider_note).toBe('Bringing his own helmet'); // the undo's write lands after the mark is back
     // 4. a finished booking offers nothing
-    await page.evaluate(`S.queue.find(x=>x.id==='${B}').status='done';renderStaffQueue()`);
-    expect(await page.evaluate(`_dntItem('${B}')`)).toBeNull();
+    // (the undo's row read can land meanwhile and bring the row back as waiting: mark it and ask in one go, again until it holds)
+    await expect.poll(() => page.evaluate(`(getQueue().find(x=>x.id==='${B}').status='done',_dntItem('${B}'))`)).toBeNull();
   });
 
   test('Arabic says whose note it is', async ({ page }) => {
