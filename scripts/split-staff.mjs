@@ -72,6 +72,7 @@ export const STAFF_ENTRY = [
   '_tsmCount', // the testimonials waiting for review, on the rail (2026-11-18): asked by _secPolls too; only ever on a staff page
   '_mrcCount', // the MMC x KAUST orders waiting for a check on the rail (2026-12-02): asked by _secPolls too; only ever on a staff page
   '_cbkCount', // the new custom bike requests on the rail (2026-12-01): asked by _secPolls too; only ever on a staff page
+  '_crCount', // Care's cases on the rail and in the bell, and the roster's marks (2026-12-03): asked by _secPolls too; only ever on a staff page
   '_sfsCount', // safety feedback's new ones on the rail and a crash or injury in the bell (2026-11-21): asked by _secPolls too; only ever on a staff page
   '_chsCount', // the chat's reported messages nobody has looked at, on the rail (2026-11-20): asked by _secPolls too; only ever on a staff page
   '_mkCount', // the Marketplace's waiting number on the rail (2026-11-20): asked by _secPolls too; only ever on a staff page
@@ -539,6 +540,7 @@ export const STAFF_PARTS = {
   chat: ['renderChat'], // 2026-11-20: Chat (/chat) - the Community chat's staff page: the room live, edit, delete, keep, mute, the team's box; the rail's number stays in the core
   merch: ['renderMerch', '_mrbOpen'], // 2026-12-03: the merch report builder, from a Reports card too; 2026-12-02: Merch (/merch-orders) - the MMC x KAUST collection's orders (proof, approve, reject, handed over), stock and settings; the rail's number stays in the core
   custombike: ['renderCustomBikes'], // 2026-12-01: Custom bikes (/custom-bikes) - the website's custom bike requests: the list, a request's two orders, its status and note, the copied sheets; the rail's number stays in the core
+  care: ['renderCare'], // 2026-12-03: Care (/care) - low ratings as cases: the list, a case's pop-up (contact, cause, owner, note, promise, reply, make it right), the recovery message's built-in words, the weekly review and first-timers tabs' host, the feedback QR and Care settings; the rail's number, the bell and the roster's marks stay in the core
   safety: ['renderSafety'], // 2026-11-21: Safety feedback (/safety) - the list, its trends, the status, note and reply; the rail's number and the bell line stay in the core
   testimonials: ['renderTestimonials'], // 2026-11-18: Testimonials (/testimonials) - the list, its actions, the switch and Add testimonial; the rail's number stays in the core
   market: ['renderMarket'], // 2026-11-20: the Marketplace (/marketplace) - listings, held, reports and sellers (MK-S1), shops, our listings, commission, settings and categories (MK-S2); the probe and the rail's number stay in the core
