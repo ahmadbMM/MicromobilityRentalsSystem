@@ -12492,5 +12492,7 @@
   "bprNone": "Ninguna sesión coincide con estas opciones.",
   "bprNSess": "{0} sesiones",
   "bprFleetTot": "Todas las tallas",
-  "bprFleetKey": "Cada celda: disponibles ahora / en la flota (no se cuentan las retiradas ni las perdidas)."
+  "bprFleetKey": "Cada celda: disponibles ahora / en la flota (no se cuentan las retiradas ni las perdidas).",
+  "bkaNone": "No hay solicitudes de este ciclista.",
+  "bkaOpen": "Abrir en Solicitudes"
 }

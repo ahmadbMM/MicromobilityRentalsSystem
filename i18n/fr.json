@@ -12492,5 +12492,7 @@
   "bprNone": "Aucune session ne correspond à ces choix.",
   "bprNSess": "{0} sessions",
   "bprFleetTot": "Toutes tailles",
-  "bprFleetKey": "Chaque case : disponibles maintenant / dans la flotte (vélos retirés et manquants non comptés)."
+  "bprFleetKey": "Chaque case : disponibles maintenant / dans la flotte (vélos retirés et manquants non comptés).",
+  "bkaNone": "Aucune demande de ce cycliste.",
+  "bkaOpen": "Ouvrir dans Demandes"
 }

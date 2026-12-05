@@ -12492,5 +12492,7 @@
   "bprNone": "Tiada sesi yang sepadan dengan pilihan ini.",
   "bprNSess": "{0} sesi",
   "bprFleetTot": "Semua saiz",
-  "bprFleetKey": "Setiap sel: tersedia sekarang / dalam armada (basikal bersara dan hilang tidak dikira)."
+  "bprFleetKey": "Setiap sel: tersedia sekarang / dalam armada (basikal bersara dan hilang tidak dikira).",
+  "bkaNone": "Tiada permohonan daripada penunggang ini.",
+  "bkaOpen": "Buka dalam Permohonan"
 }

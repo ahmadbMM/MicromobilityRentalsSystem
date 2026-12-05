@@ -12492,5 +12492,7 @@
   "bprNone": "Walang session na tugma sa mga piniling ito.",
   "bprNSess": "{0} session",
   "bprFleetTot": "Lahat ng sukat",
-  "bprFleetKey": "Bawat cell: available ngayon / nasa fleet (hindi kasama ang retirado at nawawala)."
+  "bprFleetKey": "Bawat cell: available ngayon / nasa fleet (hindi kasama ang retirado at nawawala).",
+  "bkaNone": "Walang aplikasyon mula sa rider na ito.",
+  "bkaOpen": "Buksan sa Mga Aplikasyon"
 }

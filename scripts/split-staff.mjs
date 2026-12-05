@@ -582,7 +582,7 @@ export const STAFF_PARTS = {
   // (community and learning to ride) in one; in the other Recognition (badges, titles, the members' page), Birthdays (and
   // its printed week), Referrals, Tags, Duplicates, the customers' activity log, the account report (its builder and the
   // default print) and the actions on a group of accounts (openSegmentActions, from the selection and the report).
-  peopleapps: ['_commApplications', '_learnApplications', '_commMentors'], // + People > Mentorship (2026-11-13)
+  peopleapps: ['_commApplications', '_learnApplications', '_commMentors', '_bkaOpen'], // + People > Mentorship (2026-11-13); + a booking's rider's applications, from its ⋯ menu (2026-12-05)
   peoplemore: ['_commBadges', '_commTitles', '_commActivities', '_commBirthdays', '_refRpHtml', '_commTags', '_commDuplicates',
     'renderCustActivity', 'showAccountReportOptions', 'printDefaultAccountReport', 'openSegmentActions',
     '_commCompanies', '_pplNat'], // 2026-11-25: + People > New nationalities (its list, Invite and the rest). 2026-11-13 (F26): Recognition > Company challenges (the list, a challenge's dialog, who joined)

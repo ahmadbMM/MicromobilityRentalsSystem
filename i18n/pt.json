@@ -12492,5 +12492,7 @@
   "bprNone": "Nenhuma sessão corresponde a estas escolhas.",
   "bprNSess": "{0} sessões",
   "bprFleetTot": "Todos os tamanhos",
-  "bprFleetKey": "Cada célula: disponíveis agora / na frota (bicicletas retiradas e perdidas não contam)."
+  "bprFleetKey": "Cada célula: disponíveis agora / na frota (bicicletas retiradas e perdidas não contam).",
+  "bkaNone": "Não há candidaturas deste ciclista.",
+  "bkaOpen": "Abrir em Candidaturas"
 }
