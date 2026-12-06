@@ -12549,5 +12549,9 @@
   "ansDone": "{0}টি অ্যাকাউন্ট এখন {1} বলে",
   "ansForgotToast": "ভুলে গেছে: {0}",
   "ansNotSameToast": "আলাদা রাখা হয়েছে",
-  "ansOkToast": "ঠিক হিসেবে চিহ্নিত"
+  "ansOkToast": "ঠিক হিসেবে চিহ্নিত",
+  "ansWhyAbbr": "হয়তো সংক্ষিপ্ত রূপ",
+  "ansAllWhy": "সব কারণ",
+  "ansAskAll": "সব {0} জনকে সংশোধন করতে বলুন",
+  "ansMakeCaps": "এটিকে {0} করুন"
 }

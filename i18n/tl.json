@@ -12549,5 +12549,9 @@
   "ansDone": "{0} account ang nagsasabi na ngayon ng {1}",
   "ansForgotToast": "Kinalimutan: {0}",
   "ansNotSameToast": "Pinanatiling hiwalay",
-  "ansOkToast": "Minarkahang tama"
+  "ansOkToast": "Minarkahang tama",
+  "ansWhyAbbr": "Baka daglat",
+  "ansAllWhy": "Lahat ng dahilan",
+  "ansAskAll": "Hilingin sa lahat ng {0} na itama",
+  "ansMakeCaps": "Gawing {0}"
 }

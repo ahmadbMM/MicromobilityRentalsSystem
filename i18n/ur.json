@@ -12549,5 +12549,9 @@
   "ansDone": "{0} اکاؤنٹس اب {1} کہتے ہیں",
   "ansForgotToast": "بھلا دیا: {0}",
   "ansNotSameToast": "الگ رکھے گئے",
-  "ansOkToast": "درست کے طور پر نشان زد"
+  "ansOkToast": "درست کے طور پر نشان زد",
+  "ansWhyAbbr": "شاید مخفف",
+  "ansAllWhy": "تمام وجوہات",
+  "ansAskAll": "تمام {0} سے درستی کا کہیں",
+  "ansMakeCaps": "اسے {0} کریں"
 }

@@ -3674,6 +3674,18 @@ future ones".
   - All answers: search, sort, pick any answers and name them. Saved names: grouped by name, Forget per answer.
   - Not the same and Looks right are the team's: `staff_options` key `answers_tidy_ok`, entries `g|field|answers` and
     `w|field|answer`, written as Looks fine is.
+- **Round two (2026-12-06, migration 20261207020000; the user: "mirror it to the website too, refresh and look for other
+  similarities and go beyond").** Groups match the same words in any order (`_dcGWords`; a profession says a word once,
+  a company drops `DC_ORG_DROP` joining words and legal forms); `_dcWords` reads a whole answer in `DC_SAME` first
+  (غير موظف, Arabic organisation names) then word by word. A company or school also joins an abbreviation and its name
+  (initials with and without joining words), an answer carrying a capitals abbreviation as a word, and a shorter answer
+  whose words start a longer one unless it is one `DC_GENERIC` word. May look wrong adds `Abbr` (2-5 Latin letters, no
+  vowel, not in capitals) with Make it NWC (`_dcCaps`, remembered), reason filters (`S._dc.why`) and Ask all shown
+  (`_dcAskAll`). The database keeps staff's casing: `answer_words` (words with capitals after the first letter in
+  `answer_names`, kept in step by a statement trigger) and `_answer_tidy` applies it after the capitals. Riders:
+  `answer_suggestions(field)` (public; staff names held by 2+ live accounts and answers held by 3+, no-answers out, 400 at
+  most) fills a datalist on the five rider inputs (My Account, the check-up, application changes) through `_ansList`
+  (customer half, `cq_ans_<field>` kept a day); the website does the same on its account, learn-to-ride and community forms.
 - Keys are `ans*`: a staff key starting with d (the customer half builds `'d'+...`) or t (analytics and store build
   `'t'+...`) would not ride with its part. tests/tidy-answers.spec.ts.
 

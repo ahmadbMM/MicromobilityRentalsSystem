@@ -26,11 +26,12 @@ const people = [
 ];
 
 async function open(page: Page, extra: Record<string, unknown> = {}) {
-  await stubSupabase(page, { sessions: [], queue_entries: [], bikes: [], customers: people, tags: [], customer_tags: [], ...extra });
+  const fx = { sessions: [], queue_entries: [], bikes: [], customers: people, tags: [], customer_tags: [], ...extra };
+  await stubSupabase(page, fx);
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.waitForFunction(`getCustomers().length===${people.length}`);
+  await page.waitForFunction(`getCustomers().length===${(fx.customers as unknown[]).length}`);
   await page.evaluate(`_listOk.riders=true;setStaffTab('community');setCommTab('tidy')`);
   await expect(page.locator('#tab-community .ans-page, #tab-community .dc-page')).toBeVisible();
 }
@@ -164,5 +165,72 @@ test.describe('@staff:people Tidy answers', () => {
     await open(page);
     expect(await page.evaluate(`[_dcCap('  medical   student of kau '),_dcCap('IT engineer'),_dcCap('3rd year'),_dcCap('(eng) at aramco'),_dcCap('طالب')]`))
       .toEqual(['Medical Student of Kau', 'IT Engineer', '3rd Year', '(Eng) at Aramco', 'طالب']);
+  });
+
+  // Round two (the user, 2026-12-06: "refresh and look for other similarities and go beyond")
+  const orgs = [
+    cust('w1', 'Ahmad One', 'Engineer', 'KAU'), cust('w2', 'Basim Two', 'Engineer', 'King Abdulaziz University'),
+    cust('w3', 'Celia Three', 'طالبة طب', 'جامعة الملك عبدالعزيز'), cust('w4', 'Dalia Four', 'Medical Student', 'MOH'),
+    cust('w5', 'Ezra Five', 'Physician', 'Ministry of Health'), cust('w6', 'Faris Six', 'Doctor', 'وزارة الصحة'),
+    cust('w7', 'Ghalia Seven', 'Nurse', 'IMC'), cust('w8', 'Hamza Eight', 'Nursing', 'Imc College'),
+    cust('w9', 'Ibrahim Nine', 'Sales', 'Bupa'), cust('w10', 'Jamal Ten', 'Sales', 'Bupa Arabia'),
+    cust('w11', 'Karim Eleven', 'Sales', 'Turner & Townsend'), cust('w12', 'Laith Twelve', 'Sales', 'Turner and Townsend Co.'),
+    cust('w13', 'Mona Thirteen', 'Sales', 'King Fahd'), cust('w14', 'Nadia Fourteen', 'Sales', 'King Fahad Hospital'),
+    cust('w15', 'Osama Fifteen', 'Sales', 'Dar'), cust('w16', 'Rami Sixteen', 'Sales', 'Dar Alhekma'),
+    cust('w17', 'Sami Seventeen', 'Sales', 'Nwc'),
+  ];
+
+  test('round two, company or school: abbreviations, Arabic names, a carried abbreviation, shorter forms and legal forms', async ({ page }) => {
+    await open(page, { customers: orgs });
+    await page.locator('#tab-community .dc-fields .filter-pill', { hasText: 'Company' }).click();
+    const set = async (t: string) => (await card(page, t).locator('.dc-var bdi').allInnerTexts()).sort();
+    expect(await set('King Abdulaziz University')).toEqual(['KAU', 'King Abdulaziz University', 'جامعة الملك عبدالعزيز'].sort());
+    await expect(card(page, 'King Abdulaziz University').locator('input[type=text]')).toHaveValue('King Abdulaziz University');
+    expect(await set('Ministry of Health')).toEqual(['MOH', 'Ministry of Health', 'وزارة الصحة'].sort());
+    expect(await set('Imc College')).toEqual(['IMC', 'Imc College']);
+    expect(await set('Bupa Arabia')).toEqual(['Bupa', 'Bupa Arabia']);
+    expect(await set('Townsend')).toEqual(['Turner & Townsend', 'Turner and Townsend Co.']);
+    // one generic word never takes in what starts with it
+    await expect(page.locator('#tab-community .dc-card', { hasText: 'King Fahd' })).toHaveCount(0);
+    await expect(page.locator('#tab-community .dc-card', { hasText: 'Dar Alhekma' })).toHaveCount(0);
+  });
+
+  test('round two, profession: word order, physician, nursing and Arabic job words', async ({ page }) => {
+    await open(page, { customers: orgs });
+    const set = async (t: string) => (await card(page, t).locator('.dc-var bdi').allInnerTexts()).sort();
+    expect(await set('Medical Student')).toEqual(['Medical Student', 'طالبة طب'].sort());
+    expect(await set('Physician')).toEqual(['Doctor', 'Physician']);
+    expect(await set('Nursing')).toEqual(['Nurse', 'Nursing']);
+  });
+
+  test('round two: an abbreviation written small is made capitals in one tap; reasons filter; Ask all shown', async ({ page }) => {
+    const calls = rpcBodies(page, 'staff_answer_name');
+    await open(page, { customers: [...people, ...orgs], 'rpc:staff_answer_name': 1 });
+    await page.locator('#tab-community .dc-fields .filter-pill', { hasText: 'Company' }).click();
+    await page.locator('#tab-community .dc-views .filter-pill', { hasText: 'May look wrong' }).click();
+    await page.locator('#tab-community .dc-whys .filter-pill', { hasText: 'Maybe an abbreviation' }).click();
+    await expect(page.locator('#tab-community .dc-wrong')).toHaveCount(1);
+    await expect(wrongRow(page, 'Nwc').locator('.dc-why')).toHaveText('Maybe an abbreviation');
+    await page.locator('#tab-community .dc-whys .filter-pill', { hasText: 'Every reason' }).click();
+    await expect(page.locator('#tab-community .dc-wrong')).not.toHaveCount(1);
+    await page.getByRole('button', { name: /^Ask all \d+ to correct$/ }).click();
+    await expect(page.locator('#confirm-modal .fl-row[data-flag="workplace"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.evaluate(`_flagClose()`);
+    await page.locator('#tab-community .dc-whys .filter-pill', { hasText: 'Maybe an abbreviation' }).click();
+    await wrongRow(page, 'Nwc').getByRole('button', { name: 'Make it NWC' }).click();
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]).toMatchObject({ p_field: 'workplace', p_from: ['Nwc'], p_to: 'NWC', p_remember: true });
+  });
+
+  test('riders are offered the agreed names as they type (answer_suggestions, a datalist, kept a day)', async ({ page }) => {
+    const calls = rpcBodies(page, 'answer_suggestions');
+    await open(page, { 'rpc:answer_suggestions': ['Student', 'Engineer', 'Doctor'] });
+    await page.evaluate(`localStorage.removeItem('cq_ans_profession')`);
+    expect(await page.evaluate(`_ansList('profession')`)).toBe(' list="ans-dl-profession"');
+    await expect(page.locator('#ans-dl-profession option')).toHaveCount(3);
+    expect(await page.locator('#ans-dl-profession option').evaluateAll(o => o.map(x => (x as HTMLOptionElement).value))).toEqual(['Student', 'Engineer', 'Doctor']);
+    expect(calls).toEqual([{ p_field: 'profession' }]);
+    const kept = await page.evaluate(`JSON.parse(localStorage.getItem('cq_ans_profession')).l`);
+    expect(kept).toEqual(['Student', 'Engineer', 'Doctor']);
   });
 });

@@ -12549,5 +12549,9 @@
   "ansDone": "{0} cuentas dicen ahora {1}",
   "ansForgotToast": "Olvidado: {0}",
   "ansNotSameToast": "Se mantienen separadas",
-  "ansOkToast": "Marcada como correcta"
+  "ansOkToast": "Marcada como correcta",
+  "ansWhyAbbr": "Quizá una abreviatura",
+  "ansAllWhy": "Todos los motivos",
+  "ansAskAll": "Pedir a los {0} que corrijan",
+  "ansMakeCaps": "Escribir {0}"
 }

@@ -12549,5 +12549,9 @@
   "ansDone": "{0} akaun kini menyatakan {1}",
   "ansForgotToast": "Dilupakan: {0}",
   "ansNotSameToast": "Disimpan berasingan",
-  "ansOkToast": "Ditanda sebagai betul"
+  "ansOkToast": "Ditanda sebagai betul",
+  "ansWhyAbbr": "Mungkin singkatan",
+  "ansAllWhy": "Semua sebab",
+  "ansAskAll": "Minta kesemua {0} betulkan",
+  "ansMakeCaps": "Jadikan {0}"
 }

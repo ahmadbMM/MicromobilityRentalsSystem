@@ -12549,5 +12549,9 @@
   "ansDone": "{0} खाते अब {1} कहते हैं",
   "ansForgotToast": "भुलाया: {0}",
   "ansNotSameToast": "अलग रखे गए",
-  "ansOkToast": "सही के रूप में चिह्नित"
+  "ansOkToast": "सही के रूप में चिह्नित",
+  "ansWhyAbbr": "शायद संक्षिप्त रूप",
+  "ansAllWhy": "सभी कारण",
+  "ansAskAll": "सभी {0} से सुधारने को कहें",
+  "ansMakeCaps": "इसे {0} करें"
 }
