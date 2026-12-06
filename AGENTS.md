@@ -6019,7 +6019,7 @@ the website.
 - **No `style="..."` in rider-results.js** (2026-12-06): the build does not read that file, so nothing refused the two
   inline styles the board shipped with (the leg bar's shares, the wide table's columns), and the page's policy would
   have. A run-time value goes in `data-cssv="${_cssv({...})}"` there as everywhere; a spec reads the file for it.
-- **Results linked to accounts, the rider's half (2026-12-06, migration 20261206230000, NOT YET APPLIED when this was
+- **Results linked to accounts, the rider's half (2026-12-06, migration 20261207003000, NOT YET APPLIED when this was
   pushed: the code waits for it).** `race_result_links` (post, the row's `id` inside detail, account, legs, status linked
   / claimed / declined). `my_results` feeds **My results** above the posts (`_rsm*`): personal bests per distance (a
   contest's `d`; the best finish among their own races, the best of each leg, a relay's own legs counted) and a card per

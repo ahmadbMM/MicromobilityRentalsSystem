@@ -61,7 +61,7 @@ const RSF_T = {
   faster: ['{t} faster than average', 'أسرع من المتوسط بـ {t}', '{t} plus rapide que la moyenne', '{t} más rápido que el promedio', '{t} mais rápido que a média', 'اوسط سے {t} تیز', 'औसत से {t} तेज़', '{t} mas mabilis kaysa karaniwan', 'औसतभन्दा {t} छिटो', 'গড়ের চেয়ে {t} দ্রুত', '{t} lebih pantas daripada purata'],
   slower: ['{t} slower than average', 'أبطأ من المتوسط بـ {t}', '{t} plus lent que la moyenne', '{t} más lento que el promedio', '{t} mais lento que a média', 'اوسط سے {t} سست', 'औसत से {t} धीमा', '{t} mas mabagal kaysa karaniwan', 'औसतभन्दा {t} ढिलो', 'গড়ের চেয়ে {t} ধীর', '{t} lebih perlahan daripada purata'],
   best: ['Strongest leg', 'أقوى مرحلة', 'Meilleure épreuve', 'Mejor segmento', 'Melhor segmento', 'بہترین مرحلہ', 'सबसे मज़बूत चरण', 'Pinakamalakas na bahagi', 'सबैभन्दा बलियो चरण', 'সেরা ধাপ', 'Segmen terkuat'],
-  // results linked to the account (2026-12-06, migration 20261206230000)
+  // results linked to the account (2026-12-06, migration 20261207003000)
   mine: ['My results', 'نتائجي', 'Mes résultats', 'Mis resultados', 'Os meus resultados', 'میرے نتائج', 'मेरे परिणाम', 'Mga resulta ko', 'मेरा नतिजा', 'আমার ফলাফল', 'Keputusan saya'],
   pbs: ['Personal bests', 'أفضل أرقامي', 'Records personnels', 'Mejores marcas', 'Recordes pessoais', 'ذاتی بہترین', 'व्यक्तिगत सर्वश्रेष्ठ', 'Pinakamahusay kong oras', 'व्यक्तिगत उत्कृष्ट', 'ব্যক্তিগত সেরা', 'Rekod peribadi'],
   wait: ['Waiting for approval', 'بانتظار الموافقة', 'En attente de validation', 'Pendiente de aprobación', 'A aguardar aprovação', 'منظوری کا انتظار', 'स्वीकृति की प्रतीक्षा', 'Naghihintay ng pag-apruba', 'स्वीकृतिको प्रतीक्षामा', 'অনুমোদনের অপেক্ষায়', 'Menunggu kelulusan'],
@@ -329,7 +329,7 @@ function _rsbDraw(host) {
   if (B.show != null) { const el = document.querySelector(`.rsb-row[data-i="${B.show}"]`); B.show = null; if (el) try { el.scrollIntoView({ block: 'center' }); } catch (_) {} }
   if (typing) { const q = document.getElementById('rsb-q'); if (q) { q.focus({ preventScroll: true }); try { q.setSelectionRange(q.value.length, q.value.length); } catch (_) {} } } // a redraw mid-search keeps the box
 }
-// Asking needs the database's links (migration 20261206230000: result_get then answers `mine`).
+// Asking needs the database's links (migration 20261207003000: result_get then answers `mine`).
 function _rsbCanAsk() { const it = S._rsb && S._rsb.item; return !!_rsfCust() && !!it && Array.isArray(it.mine); }
 // The viewer's links on this post, and whether one is in a contest of individuals (one row there is theirs at most).
 function _rsbLinks() { const it = S._rsb && S._rsb.item; return _rsfCust() && it && Array.isArray(it.mine) ? it.mine.filter((m) => m && typeof m.row === 'string') : []; }
@@ -480,7 +480,7 @@ function _rsbDetail(r, c) {
 }
 
 // ── My results: the account's linked results (the user, 2026-12-06: "people can see their rankings and previous
-// participations from their account page"; migration 20261206230000) ──────────────────────────────────
+// participations from their account page"; migration 20261207003000) ──────────────────────────────────
 // my_results: each linked (or asked-for, waiting) row with its post, contest and how many finished. Above the posts on
 // the Results page: personal bests (the best finish among their own races and the best of each leg, a relay's own legs
 // counted, per distance: a contest's `d`), then a card per result that opens the board on their row.

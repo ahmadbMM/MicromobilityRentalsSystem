@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-8931c59d87';
+const CACHE = 'mmcq-405be01873';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -28,7 +28,7 @@ const STAFF_JS = './staff.js?v=48b7b347d4';
 // adds over app.css, so it rides with staff.js.
 // The staff half's parts (staff-parts/, 2026-10-01): the build stamps the list, each by its hash.
 const STAFF_PARTS = ["./staff-parts/analytics.js?v=acbdcaae75","./staff-parts/community.js?v=6a2a6dd6a8","./staff-parts/bikes.js?v=013082fbbe","./staff-parts/cashier.js?v=122f3bcb2e","./staff-parts/catalog.js?v=08c5345a69","./staff-parts/inventory.js?v=a56d0410bc","./staff-parts/website.js?v=188398a975","./staff-parts/history.js?v=158253d50c","./staff-parts/wallet.js?v=4336c7103d","./staff-parts/workshop.js?v=28f459cf69","./staff-parts/ambassadors.js?v=fafee72b03","./staff-parts/messages.js?v=d119a9c9b8","./staff-parts/volunteers.js?v=7abb8ab8d9","./staff-parts/vendors.js?v=569855592a","./staff-parts/sessions.js?v=2e4b18691c","./staff-parts/lockers.js?v=346c54a41d","./staff-parts/ask.js?v=3bf272a1ae","./staff-parts/chat.js?v=cd647ea731","./staff-parts/bikeprice.js?v=dec037b02f","./staff-parts/merch.js?v=9b51eea6c0","./staff-parts/custombike.js?v=ce5fd48423","./staff-parts/care.js?v=55d74fe741","./staff-parts/cx.js?v=44b0a179ad","./staff-parts/safety.js?v=b07ae33613","./staff-parts/testimonials.js?v=c017a32650","./staff-parts/market.js?v=08da8458e2","./staff-parts/store.js?v=6a0eb0d5d1","./staff-parts/sela.js?v=a7ece2ddf1","./staff-parts/vlap.js?v=3c8739690f","./staff-parts/imports.js?v=db96f3cce4","./staff-parts/team.js?v=8ec87d5dfa","./staff-parts/settings.js?v=47680fbb29","./staff-parts/fleet.js?v=6c839872d1","./staff-parts/money.js?v=37c7b3c1b9","./staff-parts/desk.js?v=5c94b6208c","./staff-parts/deskq.js?v=e247cb01d6","./staff-parts/kiosk.js?v=192ce76299","./staff-parts/deposits.js?v=0e3e87fcdd","./staff-parts/remind.js?v=8841052cfd","./staff-parts/announce.js?v=978f1716f6","./staff-parts/peopleapps.js?v=c53b9ad8ea","./staff-parts/peoplemore.js?v=3a6f0112b8","./staff-parts/sessreport.js?v=91207a0af6","./staff-parts/reports.js?v=3c2f3db502","./staff-parts/door.js?v=d887f832ad"];
-const APP_JS = './app.js?v=caee33cf5b';
+const APP_JS = './app.js?v=b255b5b727';
 const APP_CSS = './app.css?v=47df9ef5b9';
 const SHELL = [
   SHELL_KEY,

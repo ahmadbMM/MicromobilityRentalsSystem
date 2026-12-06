@@ -283,7 +283,7 @@ test.describe('@customer:account race results, the board', () => {
   });
 });
 
-// ── Results linked to the account (2026-12-06, migration 20261206230000) ─────────────────────────────────────────────
+// ── Results linked to the account (2026-12-06, migration 20261207003000) ─────────────────────────────────────────────
 const lcard = (link: number, row: number, o: Row = {}): Row => ({ link, status: 'linked', legs: [], at: '2026-12-06T10:00:00Z',
   result: { id: 11, event: 'KAUST Triathlon', event_ar: null, title: 'KAUST Triathlon 2026 results', title_ar: null, date: '2026-12-04' },
   contest: detail.contests.find((c) => c.k === detail.rows[row].k), row: detail.rows[row], n: 5, ng: 4, nag: 3, first_t: '1:58:16', ...o });

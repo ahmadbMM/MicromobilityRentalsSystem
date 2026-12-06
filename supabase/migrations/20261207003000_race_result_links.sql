@@ -36,7 +36,8 @@
 --     public._rr_row(jsonb, text), public._rr_detail(jsonb), public._rr_int(jsonb);
 --   restore result_get from 20261206210000 and results_popup, staff_results, staff_result_get, staff_result_save from
 --     20261201130000; drop table if exists public.race_result_links; alter table public.race_results drop column if exists badge_id;
---   delete from supabase_migrations.schema_migrations where version = '20261206230000';
+--   delete from supabase_migrations.schema_migrations where version = '20261207003000';
+-- First written as 20261206230000, the number the Friday Ride's migration took the same hour; never applied under it.
 -- Idempotent. Needs 20261201130000_race_results and 20261206210000_race_results_detail.
 -- ============================================================================
 
@@ -545,8 +546,7 @@ begin
   end if;
   return new;
 end $function$;
-drop trigger if exists customers_rr_links_merge on public.customers;
-create trigger customers_rr_links_merge after update of merged_into on public.customers
+create or replace trigger customers_rr_links_merge after update of merged_into on public.customers
   for each row execute function public._rr_links_follow_merge();
 
 -- 6. who may call what ---------------------------------------------------------------------------------------------
@@ -605,7 +605,7 @@ end $chk$;
 notify pgrst, 'reload schema';
 
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261206230000', 'race_result_links')
+values ('20261207003000', 'race_result_links')
 on conflict (version) do nothing;
 
 commit;
@@ -618,4 +618,4 @@ commit;
 --           'staff_result_link_delete', 'staff_result_detail_save', '_rr_link_put', '_rr_link_card', '_rr_detail', '_rr_row',
 --           '_rr_contest', '_rr_int', '_rr_links_follow_merge')) as functions,
 --        (select count(*) from pg_trigger where tgname = 'customers_rr_links_merge') as trg,
---        (select name from supabase_migrations.schema_migrations where version = '20261206230000') as ledger;
+--        (select name from supabase_migrations.schema_migrations where version = '20261207003000') as ledger;
