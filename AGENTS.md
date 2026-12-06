@@ -5918,6 +5918,19 @@ the website.
   website's copy must be synced (see the Chat section's note on the three syncs).
 - **Names:** the reports already own `_rr*`, `RR_*`, `rr*` keys and `.rr-*` classes: race results use `_rsl*` / `RSL_V`, `rsl*` keys, `.rsl-*` classes and `_rsf*` in the file.
 - `tests/race-results.spec.ts`; the suite's stub answers `results_popup`, `results_list` and `staff_results` empty by default.
+- **The results board (2026-12-06, migration 20261206210000).** The user, on the KAUST Triathlon: "extract all results and
+  show them in our website even detailed results ... allow people to search by name and by bib number". A post may carry
+  `race_results.detail` (jsonb, 600 KB at most): `{v, source, contests: [{k, name, name_ar, team, link}], rows: [{k, b, n,
+  ag, g, r, gr, ar, t, legs: {swim|bike|run|…: [time, pace or speed, overall place on the leg, age-group place]}}]}`. Cards
+  say `detailed`; `result_get` hands `detail` over; `results_popup` does not (its pop-up shows **Find your result** instead
+  of the places). A detailed post opens as a board on Account > Results (`S._rsb`, `_rsbGo` / `_rsbPage` / `_rsbDraw` /
+  `_rsbList`, classes `.rsb-*` in styles.css): the post, **Original results** (the organiser's page per contest), **Your
+  result** (rows whose words are the account name's), search by name (word starts, accents off) or bib (prefix) across every
+  contest, a tab per contest, Women / Men and age-group filters, sort by finish or a leg, a podium, rows that open on their
+  ranks (overall / gender / age group, behind first), a leg bar and each leg's pace and places. Only `#rsb-list` / `#rsb-ctl`
+  redraw while typing; the Results list's late answer never paints over an open board. Staff have no editor for `detail`:
+  it is loaded by the lead with SQL from the organiser's export (staff_result_save leaves the column alone). The website
+  mirrors it on /results?id=N.
 
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)
