@@ -23867,7 +23867,7 @@ function _rslPopTurn(){
   _rslOpen(String(it.id),it);return true;
 }
 function _rslLoad(){
-  window._rslDeps={ic:_cuIc,skel:skeletonList,offline:_offlineStop,absent:_rpcAbsent,date:shortDate,acc:()=>setCustTab('account','results')};
+  window._rslDeps={ic:_cuIc,skel:skeletonList,offline:_offlineStop,absent:_rpcAbsent,date:shortDate,left:()=>{if(S.view==='customer'&&S.custTab==='account'&&_accPage()==='results')_accBack();}}; // left: the page over the whole screen was closed; Account > Results (its way in) goes back to the menu
   if(window._rsfPage)return Promise.resolve(true);
   if(S._rslLoading)return S._rslLoading;
   return(S._rslLoading=new Promise(res=>{
@@ -23878,7 +23878,7 @@ function _rslLoad(){
   }));
 }
 function _rslPageOpen(){_rslLoad().then(ok=>{if(ok)window._rsfPage();else toast(t('errConnection'),'error');});}
-// One post in a centred pop-up: by its id (read whole), or the pop-up's post as results_popup gave it.
+// One post: by its id, as a page over the whole screen (2026-12-06); the start-up chain's new post (item), centred once.
 function _rslOpen(id,item){_rslLoad().then(ok=>{if(ok)window._rsfOpen(Number(id),item&&typeof item==='object'?item:null);else toast(t('errConnection'),'error');});}
 // A past booking of a session with a post: Results.
 function _rslBtn(sid){
@@ -38421,7 +38421,7 @@ function renderAccount(){
     ${page('updates','<div id="inb-body" class="inb-body"></div>',1)}
     ${page('help','<div id="rh-help" class="rh-help"></div>',1)}
     ${page('testimonial','<div id="tst-page" class="tst-page"></div>',1)}
-    ${page('results','<div id="rsl-page" class="rsl-page"></div>',1) /* Race results (2026-12-01): rider-results.js */}
+    ${page('results','<div id="rsl-acc" class="rsl-acc"></div>',1) /* Race results (2026-12-01): rider-results.js draws its page over the whole screen (#rsl-pg, 2026-12-06) */}
     ${page('safety','<div id="sfy-page" class="sfy-page"></div>',1) /* Safety feedback (2026-11-21): no row on the menu, it opens from a past booking (_sfyGo) or its link */}
     ${page('delete',`
     ${(()=>{

@@ -17016,11 +17016,12 @@ body:not(.view-staff) #tab-members .hub-secs .hub-sec:first-child:nth-last-child
 }
 .hub-lb .hub-lb-go{display:grid;gap:8px;margin-top:12px;}
 body.dbd-on{overflow:hidden;}
-.dbd-page{position:fixed;inset:0;z-index:190;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;}
-.dbd-box{display:flex;flex-direction:column;width:100%;max-width:560px;max-height:calc(100dvh - 32px);background:var(--card);color:var(--ink);border-radius:var(--r-sheet);box-shadow:var(--pl-1);outline:none;overflow:hidden;}
-.dbd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 8px;}
+/* A page over the whole screen (the user, 2026-12-06: "a whole page not a pop up ... the same thing goes for leaderboard"); it was a 560px box */
+.dbd-page{position:fixed;inset:0;z-index:190;background:var(--paper,var(--card));display:flex;align-items:stretch;justify-content:center;padding:0;}
+.dbd-box{display:flex;flex-direction:column;width:100%;height:100%;background:var(--paper,var(--card));color:var(--ink);outline:none;overflow:hidden;}
+.dbd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) max(18px,calc((100% - 824px)/2)) 10px;border-bottom:1px solid var(--line);}
 .dbd-title{margin:0;font-size:var(--fs-20);font-weight:600;}
-.dbd-body{overflow:auto;padding:4px 18px 20px;-webkit-overflow-scrolling:touch;}
+.dbd-body{flex:1;overflow:auto;padding:12px max(18px,calc((100% - 824px)/2)) calc(28px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;}
 .dbd-sw{display:flex;gap:2px;margin:8px 0;padding:4px;border-radius:999px;background:var(--card-3);}
 .dbd-sb{flex:1 1 0;min-width:0;min-height:40px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:inherit;font-size:var(--fs-13);font-weight:500;cursor:pointer;}
 .dbd-sb.active{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--pl-1);}
@@ -17354,6 +17355,46 @@ html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
 .rsb-leg-t{font-weight:700;font-variant-numeric:tabular-nums;}
 .rsb-leg-r{grid-column:1/-1;font-size:12px;color:var(--muted);padding-inline-start:15px;}
 .rsb-org{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--green);text-decoration:none;}
+/* Results as a page over the whole screen (the user, 2026-12-06: "a whole page not a pop up"): #rsl-pg, a bar and the page */
+body.rsl-on{overflow:hidden;}
+.rsl-pg{position:fixed;inset:0;z-index:190;display:flex;flex-direction:column;background:var(--paper,var(--bg));color:var(--ink,var(--text));}
+.rsl-pg-bar{flex:none;border-bottom:1px solid var(--border);background:var(--paper,var(--bg));padding-top:env(safe-area-inset-top);}
+.rsl-pg-w{width:100%;max-width:1080px;margin-inline:auto;padding-inline:16px;}
+.rsl-pg-bar .rsl-pg-w{display:flex;align-items:center;gap:12px;min-height:56px;}
+.rsl-pg-x{display:inline-flex;align-items:center;gap:6px;flex:none;}
+.rsl-pg-t{margin:0;font-size:18px;font-weight:700;line-height:1.2;}
+.rsl-pg-in{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;outline:none;padding:16px 0 calc(32px + env(safe-area-inset-bottom));}
+.rsl-post{max-width:720px;}
+.rsl-pg .rsl-list{max-width:720px;}
+/* The fuller board: the contest in numbers, every leg in columns on a wide screen, a finisher against the field */
+.rsb-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;}
+.rsb-stat{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--s1);}
+.rsb-stat span{font-size:11px;color:var(--muted);}
+.rsb-stat strong{font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums;}
+.rsb-stat small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rsb-c,.rsb-hrow{display:none;}
+.rsb-time-leg+.rsb-time-fin{display:none;}
+.rsb-sum{margin:0 0 12px;font-size:13px;}
+.rsb-up{color:var(--green);}
+.rsb-down{color:var(--muted);}
+.rsb-best{margin-inline-start:8px;padding:2px 8px;border-radius:999px;background:var(--s2);font-size:11px;font-style:normal;font-weight:600;color:var(--green);}
+.rsb-outs{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
+.rsb-cert{display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
+@media (min-width:640px){.rsb-stats{grid-template-columns:repeat(3,minmax(0,1fr));}.rsb-ranks{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}}
+@media (min-width:900px){
+  .rsb-stats{grid-template-columns:repeat(6,minmax(0,1fr));}
+  .rsb-table .rsb-hrow,.rsb-table .rsb-row-b{display:grid;grid-template-columns:var(--rsb-cols);align-items:center;column-gap:10px;}
+  .rsb-hrow{padding:6px 12px;font-size:12px;font-weight:600;color:var(--muted);}
+  .rsb-table .rsb-c{display:block;text-align:end;font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted);}
+  .rsb-hrow .rsb-c{font-size:12px;}
+  .rsb-table .rsb-time{text-align:end;}
+  .rsb-table .rsb-time-leg{display:none;}
+  .rsb-table .rsb-time-leg+.rsb-time-fin{display:block;}
+  .rsb-table .rsb-time-fin:not(.rsb-c-on){font-weight:500;color:var(--muted);}
+  .rsb-table.rsb-q .rsb-time-fin{font-weight:700;color:var(--text);}
+  .rsb-table .rsb-c.rsb-c-on{font-weight:700;color:var(--text);}
+  .rsb-det{max-width:760px;}
+}
 /* the staff section, People > Results */
 .rsx-top{margin-bottom:12px;}
 .rsx-t{display:block;margin:6px 0 2px;}

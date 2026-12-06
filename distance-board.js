@@ -203,12 +203,12 @@ function _dbdPaint() {
   const was = el && el.querySelector('.dbd-body'), top = was ? was.scrollTop : 0;
   if (!el) {
     el = document.createElement('div'); el.id = 'dbd-page'; el.className = 'dbd-page';
-    el.addEventListener('click', (e) => { if (e.target === el) _dbdClose(); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('#confirm-modal .modal-backdrop')) _dbdClose(); }); // a page over the whole screen (2026-12-06): no backdrop to tap
     document.body.appendChild(el); document.body.classList.add('dbd-on');
   }
   const sub = D.b === 'month' ? _dT('monthP') : D.b === 'lifetime' ? _dT('lifetimeP') : D.b === 'year' ? _dT('yearP') : '';
   el.innerHTML = `<div class="dbd-box" role="dialog" aria-modal="true" aria-labelledby="dbd-title" tabindex="-1">
-    <div class="dbd-head"><h2 id="dbd-title" class="dbd-title">${esc(_dT('title'))}</h2><button type="button" class="chrome-x x-close" aria-label="${esc(_dbdW('close', 'Close'))}" data-on-click="${_on('_dbdClose')}">&times;</button></div>
+    <div class="dbd-head"><h2 id="dbd-title" class="dbd-title">${esc(_dT('title'))}</h2><button type="button" class="btn-secondary dbd-x" data-on-click="${_on('_dbdClose')}">${esc(_dbdW('close', 'Close'))}</button></div>
     <div class="dbd-body">
       ${_dbdSwitch('b', DBD_BOARDS.map((b) => [b, _dbdBoardName(b)]), D.b)}
       ${_dbdSwitch('g', [['all', _dT('all')], ['male', _dT('men')], ['female', _dT('women')]], D.g)}

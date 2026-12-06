@@ -84,8 +84,20 @@ test.describe('@customer:account race results, the rider', () => {
     await expect(pg.locator('.rsl-item')).toHaveCount(2);
     await expect(pg.locator('.rsl-item').nth(1)).toContainText('Victory Lap results');
     expect(calls.find((c) => c.fn === 'results_list')!.body.p_token).toBe('tok-spec');
+    // the page is over the whole screen, and a post opens in it (not in a pop-up)
+    await expect(page.locator('#rsl-pg')).toBeVisible();
+    await expect(page.locator('#rsl-pg-t')).toHaveText('Results');
     await pg.locator('.rsl-item').nth(1).click();
-    await expect(pop(page).locator('#rsl-pop-t')).toHaveText('Victory Lap results');
+    await expect(pop(page)).toHaveCount(0);
+    await expect(pg.locator('.rsb-title')).toHaveText('Victory Lap results');
+    await expect(pg.locator('.rsl-tab tbody tr')).toHaveCount(2);
+    await expect(pg.locator('a.rsl-full')).toHaveAttribute('href', 'https://example.com/results');
+    // Back: the list, then off the page, and Account is on its menu again
+    await page.locator('.rsl-pg-x').click();
+    await expect(pg.locator('.rsl-item')).toHaveCount(2);
+    await page.locator('.rsl-pg-x').click();
+    await expect(page.locator('#rsl-pg')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(`_accPage()`)).toBeNull();
     expect(calls.find((c) => c.fn === 'result_get')!.body).toMatchObject({ p_rid: 5, p_id: 'c1', p_token: 'tok-spec' });
   });
 
@@ -93,7 +105,7 @@ test.describe('@customer:account race results, the rider', () => {
     const calls: Call[] = [];
     await rider(page, { result_get: { ok: false, error: 'members' } }, calls);
     await page.evaluate(`_rslOpen('9')`);
-    await expect(pop(page).locator('.rsl-note')).toHaveText('This post is no longer available.');
+    await expect(page.locator('#rsl-page .rsl-note')).toHaveText('This post is no longer available.');
   });
 
   test('a past booking of a session with a post carries Results; the Community card shows the newest post', async ({ page }) => {
@@ -109,9 +121,10 @@ test.describe('@customer:account race results, the rider', () => {
     await open(a);
     await expect(tab.locator(`#wl-${a} .rsl-btn`)).toHaveText(/See results/);
     await tab.locator(`#wl-${a} .rsl-btn`).click();
-    await expect(pop(page).locator('#rsl-pop-t')).toHaveText('Our riders on the podium');
-    await pop(page).locator('.rsl-ok').click();
-    await expect(pop(page)).toHaveCount(0);
+    await expect(page.locator('#rsl-page .rsb-title')).toHaveText('Our riders on the podium');
+    await page.keyboard.press('Escape'); // the list
+    await page.keyboard.press('Escape'); // off the page
+    await expect(page.locator('#rsl-pg')).toHaveCount(0);
     await open(b);
     await expect(tab.locator(`#wl-${b} .rsl-btn`)).toHaveCount(0);
     const card = await page.evaluate(`_rslHubCard()`);
@@ -136,7 +149,8 @@ const leg = (t: string, pace: string, r: number, ar: number) => [t, pace, r, ar]
 const detail = {
   v: 1, source: 'raceresult',
   contests: [
-    { k: 'oly', name: 'Individual Olympic', name_ar: 'أولمبي فردي', team: false, link: 'https://my.raceresult.com/437828/results#3_A20A27' },
+    { k: 'oly', name: 'Individual Olympic', name_ar: 'أولمبي فردي', team: false, link: 'https://my.raceresult.com/437828/results#3_A20A27',
+      legs: ['swim', 'bike', 'run'], cert: 'https://my.raceresult.com/437828/details0/certificate/{x}/All%20Certificates' },
     { k: 'tspr', name: 'Team Sprint', name_ar: 'سبرنت فرق', team: true, link: 'https://my.raceresult.com/437828/results#2_129C1D' },
   ],
   rows: [
@@ -148,7 +162,7 @@ const detail = {
       legs: { swim: leg('32:50', '2:03 min/100m', 5, 1), bike: leg('1:06:10', '36.3 km/h', 5, 1), run: leg('44:01', '4:24 min/km', 3, 1) } },
     { k: 'oly', b: '51', n: 'Giulia Bennici', ag: 'F16-44', g: 'F', r: 4, gr: 1, ar: 1, t: '2:28:09',
       legs: { swim: leg('35:36', '2:13 min/100m', 6, 1), bike: leg('1:06:04', '36.3 km/h', 4, 1), run: leg('46:29', '4:39 min/km', 4, 1) } },
-    { k: 'oly', b: '42', n: 'Spec Rider', ag: 'M16-44', g: 'M', r: 5, gr: 4, ar: 3, t: '2:40:10',
+    { id: 'p1042', x: '1042', k: 'oly', b: '42', n: 'Spec Rider', ag: 'M16-44', g: 'M', r: 5, gr: 4, ar: 3, t: '2:40:10',
       legs: { swim: leg('20:51', '1:18 min/100m', 0, 0), bike: leg('1:12:09', '33.3 km/h', 6, 4), run: leg('1:07:10', '6:43 min/km', 6, 4) } },
     // the database's own key order (run, bike, swim): the board puts the race's order back
     { k: 'tspr', b: '26', n: 'TKS Middle School Champions', ag: '', g: '', r: 1, ar: 1, t: '1:11:04',
@@ -188,8 +202,21 @@ test.describe('@customer:account race results, the board', () => {
     await expect(pg.locator('.rsb-open .rsb-leg')).toHaveCount(3);
     await expect(pg.locator('.rsb-open .rsb-leg').nth(1)).toContainText('33.3 km/h');
     await expect(pg.locator('.rsb-open .rsb-org')).toHaveAttribute('href', 'https://my.raceresult.com/437828/results#3_A20A27');
-    // back to every post
-    await pg.locator('.rsb-back').click();
+    // against the field: behind the age group's first, the top share, each leg beside the average, the strongest leg
+    await expect(pg.locator('.rsb-open .rsb-rank').nth(4)).toContainText('+41:54'); // the age group's first is the race's first
+    await expect(pg.locator('.rsb-open .rsb-sum')).toContainText('Top 100%');
+    await expect(pg.locator('.rsb-open .rsb-leg').first()).toContainText('faster than average');
+    await expect(pg.locator('.rsb-open .rsb-leg').nth(1)).toContainText('Overall 6/5');
+    await expect(pg.locator('.rsb-open .rsb-best')).toHaveCount(0); // bike and run both 6th: no one strongest leg
+    await expect(pg.locator('.rsb-open .rsb-cert')).toHaveAttribute('href', 'https://my.raceresult.com/437828/details0/certificate/1042/All%20Certificates');
+    // the contest in numbers
+    await expect(pg.locator('.rsb-stat')).toHaveCount(6);
+    await expect(pg.locator('.rsb-stat').first()).toContainText('5');
+    await expect(pg.locator('.rsb-stat').first()).toContainText('1 Women · 4 Men');
+    await expect(pg.locator('.rsb-stat').nth(1)).toContainText('Feher Moussa');
+    await expect(pg.locator('.rsb-stat').nth(3)).toContainText('Spec Rider'); // the fastest swim
+    // Back: every post
+    await page.locator('.rsl-pg-x').click();
     await expect(pg.locator('.rsb-title')).toHaveCount(0);
   });
 
@@ -224,14 +251,15 @@ test.describe('@customer:account race results, the board', () => {
     // sort by swim: the fastest swimmer first, with his swim time
     await pg.locator('.rsb-pill', { hasText: 'Swim' }).click();
     await expect(pg.locator('.rsb-row').first()).toContainText('Spec Rider');
-    await expect(pg.locator('.rsb-row').first().locator('.rsb-time')).toHaveText('20:51');
+    await expect(pg.locator('.rsb-row').first().locator('.rsb-c-on:visible')).toHaveText('20:51');
     // the team contest has no gender or age-group filters
     await pg.locator('.rsb-tab', { hasText: 'Team Sprint' }).click();
     await expect(pg.locator('.rsb-row')).toHaveCount(1);
     await expect(pg.locator('.rsb-sel')).toHaveCount(0);
     await expect(pg.locator('.rsb-pill', { hasText: 'Women' })).toHaveCount(0);
     await pg.locator('.rsb-row-b').click();
-    await expect(pg.locator('.rsb-open .rsb-leg-n')).toHaveText(['Swim', 'Bike', 'Run']);
+    await expect(pg.locator('.rsb-open .rsb-leg-n')).toHaveText([/^Swim/, /^Bike/, /^Run/]);
+    await expect(pg.locator('.rsb-open .rsb-best')).toHaveText('Strongest leg'); // the bike, 2nd of the teams
   });
 
   test('Account > Results marks a searchable post; Arabic names the contests in Arabic', async ({ page }) => {

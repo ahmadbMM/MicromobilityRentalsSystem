@@ -6002,6 +6002,20 @@ the website.
   redraw while typing; the Results list's late answer never paints over an open board. Staff have no editor for `detail`:
   it is loaded by the lead with SQL from the organiser's export (staff_result_save leaves the column alone). The website
   mirrors it on /results?id=N.
+- **A whole page, and the fuller board (2026-12-06).** The user: "i want the results page for customers to be a whole page not
+  a pop up the same thing goes for leaderboard section" and "include all the details you can in the results page". Results
+  are a page over the whole screen: `#rsl-pg` (a bar with Back, then `#rsl-page`; `_rsfFull`, `_rsfBack`, `_rsfFullClose`,
+  body.rsl-on), holding every post or one post (`S._rsb`: the board, or a post's text and places when it has no detail).
+  Account > Results opens it (its own page is the empty `#rsl-acc`; closing calls `_rslDeps.left`, which takes Account
+  back to its menu); so do the Community card, a past booking's See results and the announcement's buttons. Only the
+  start-up chain's new post is still centred (`_rslOpen(id, item)`). `.rsl-full` is the Full results LINK's class: never
+  the page's. The board adds the contest in numbers (`_rsbRead` stats: finishers, women / men, the fastest, the average,
+  each leg's fastest), every leg's time and the gap in columns from 900 px (`--rsb-cols`), and in an opened row: behind the
+  age group's first, Top N%, each leg against the field's average and its places out of how many, the strongest leg, the
+  organiser's certificate (a contest's `cert` address with `{x}` for the row's `x`). A contest's `legs` array is the race's
+  order: jsonb hands an object's keys back as run, bike, swim. Rows carry a stable `id` (links will key on it). The
+  leaderboards (`distance-board.js`, `.dbd-page`) are a page over the whole screen too: styles only, plus Close as a
+  worded button and Escape.
 
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)
