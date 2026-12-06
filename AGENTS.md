@@ -6028,6 +6028,24 @@ the website.
   is me** (`result_claim`; a relay's row asks for the legs first; refusals taken / declined / limit / legs said in the
   row). Nothing of it shows until `mine` is an array (`_rsbCanAsk`). `results_popup`'s `linked` is the start-up chain's
   second pop-up (`_rslPopTurn`, `window._rsfLinked`, `result_link_seen`): staff linked a result, shown once.
+- **Results linked to accounts, the staff's half (2026-12-06).** People > Results: each post row says how many finished,
+  are linked and wait, and **Results and links** opens the manager (`_rsxLinks`, `S._rsxm`, drawn in `#rsxm`). It is
+  `staff-results.js`: a file of its own like rider-results.js (`RSXM_V` stamped by the build, in assemble-dist's list and
+  eslint's ignores, deps in `window._rsxmDeps`, names `_rx*`, classes `.rxm-*` under `#tab-results`), so it costs the
+  staff budget nothing; its words are in the file, **English and Arabic only** (other languages read English). Three
+  parts. **Links:** riders' asks (Approve / Decline), proposals worked out on the device from `S.customers` (`_rxSugg`:
+  the same name's words in any order, or a booker of the post's sessions with the same first and last name; whether they
+  booked, the contest's `book` = their `tri_race`, gender and age against the row; "sure" = the one account of that
+  name with nothing against it; Link, Not them, Link the N sure ones = `staff_result_links_bulk`), then every finisher
+  with its account(s), Link an account (a picker: proposals or relay bookers first, any account by name or mobile; a
+  team's row asks for the legs; TAKEN asks before replacing) and Unlink on a second tap; the badge a linked result
+  gives. **Results:** a row or a contest edited by hand, rows added and removed, places worked out from the times
+  (`_rxPlaces`: overall, gender, age group, each leg), saved whole (`staff_result_detail_save`, which gives new rows
+  their ids and drops the links of rows that went). **Import:** a raceresult.com address read by
+  `functions/api/results-import.js` (staff token, an event of digits, only raceresult.com hosts; the organiser's lists
+  as they are) and turned into contests and rows by `_rxFromLists` (a row's id is `p` + the participant's id, so a
+  second import keeps the links; a contest already here is replaced under its own key), or a spreadsheet's copy with a
+  header line. The import gives times, not pace or the organiser's per-leg places: Work out places fills the places.
 
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)

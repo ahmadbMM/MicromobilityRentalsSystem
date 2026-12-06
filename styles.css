@@ -17380,6 +17380,47 @@ body.rsl-on{overflow:hidden;}
 .rsb-best{margin-inline-start:8px;padding:2px 8px;border-radius:999px;background:var(--s2);font-size:11px;font-style:normal;font-weight:600;color:var(--green);}
 .rsb-outs{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
 .rsb-cert{display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
+/* Staff: a post's whole race and its accounts (staff-results.js, 2026-12-06) */
+#tab-results .rxm-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:0 0 10px;}
+#tab-results .rxm-title{margin:0 0 2px;font-size:18px;}
+#tab-results .rxm-meta{margin:0 0 10px;}
+#tab-results .rxm-dirty{color:var(--orange);}
+#tab-results .rxm-tabs{display:flex;gap:4px;padding:4px;margin:0 0 14px;border-radius:10px;background:var(--s2);}
+#tab-results .rxm-tab{flex:1;min-height:36px;border:0;border-radius:8px;background:transparent none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;}
+#tab-results .rxm-tab[aria-selected="true"]{background:var(--s1);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+#tab-results .rxm-sec{margin:0 0 18px;}
+#tab-results .rxm-sec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px;}
+#tab-results .rxm-card{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:var(--s1);}
+#tab-results .rxm-card.rxm-sure{border-color:var(--green);}
+#tab-results .rxm-pair{display:grid;grid-template-columns:1fr;gap:4px;margin:0 0 6px;}
+#tab-results .rxm-why{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px;}
+#tab-results .rxm-warn{color:var(--red);}
+#tab-results .rxm-all{margin:0 0 10px;}
+#tab-results .rxm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;}
+#tab-results .rxm-bar input[type=search]{flex:1 1 220px;min-width:0;}
+#tab-results .rxm-bar select{width:auto;max-width:100%;}
+#tab-results .rxm-fs,#tab-results .rxm-legs{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;}
+#tab-results .rxm-f{min-height:32px;padding:4px 12px;border:1px solid var(--border);border-radius:999px;background:var(--s1);color:var(--text);font:inherit;font-size:13px;cursor:pointer;}
+#tab-results .rxm-f[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--s1);}
+#tab-results .rxm-row{border-bottom:1px solid var(--border);padding:8px 0;}
+#tab-results .rxm-row-h{display:flex;align-items:flex-start;gap:10px;}
+#tab-results .rxm-row-t{flex:1;min-width:0;}
+#tab-results .rxm-pl{flex:none;display:grid;place-items:center;min-width:32px;height:28px;border-radius:8px;background:var(--s2);font-weight:600;font-size:13px;}
+#tab-results .rxm-acc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;color:var(--green);}
+#tab-results .rxm-picker{margin:8px 0 4px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--s2);}
+#tab-results .rxm-picker input[type=search]{width:100%;margin:6px 0;}
+#tab-results .rxm-cand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);}
+#tab-results .rxm-cand:last-child{border-bottom:0;}
+#tab-results .rxm-taken{margin:6px 0;color:var(--red);}
+#tab-results .rxm-tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px;}
+#tab-results .rxm-t{width:100%;border-collapse:collapse;font-size:13px;}
+#tab-results .rxm-t th,#tab-results .rxm-t td{padding:6px 8px;text-align:start;border-bottom:1px solid var(--border);white-space:nowrap;}
+#tab-results .rxm-t tr.rxm-on td:nth-child(3){color:var(--green);}
+#tab-results .rxm-acts{margin:0 0 10px;}
+#tab-results .rxm-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;}
+#tab-results .rxm-gl{margin:6px 0 10px;padding-inline-start:18px;}
+#tab-results .rxm-paste{margin-top:16px;}
+@media (min-width:700px){#tab-results .rxm-pair{grid-template-columns:1fr 1fr;gap:12px;}#tab-results .rxm-4{grid-template-columns:repeat(4,minmax(0,1fr));}}
 /* Results linked to the account (2026-12-06): My results and personal bests above the posts, This is me on the board */
 .rsm{margin:0 0 20px;}
 .rsm-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px;font-weight:700;}

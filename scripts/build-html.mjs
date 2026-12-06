@@ -168,6 +168,9 @@ src = src.replace("const MCH_V=''", `const MCH_V='${createHash('sha256').update(
 // rider-results.js, the race results pop-up and page (2026-12-01), the same way.
 if (!src.includes("const RSL_V=''")) throw new Error('build: RSL_V placeholder missing');
 src = src.replace("const RSL_V=''", `const RSL_V='${createHash('sha256').update(await readFile(new URL('../rider-results.js', import.meta.url))).digest('hex').slice(0, 10)}'`);
+// staff-results.js, a post's whole race and its accounts for staff (2026-12-06), the same way.
+if (!src.includes("const RSXM_V=''")) throw new Error('build: RSXM_V placeholder missing');
+src = src.replace("const RSXM_V=''", `const RSXM_V='${createHash('sha256').update(await readFile(new URL('../staff-results.js', import.meta.url))).digest('hex').slice(0, 10)}'`);
 src = src.replace("const TST_V=''", `const TST_V='${createHash('sha256').update(await readFile(new URL('../rider-testimonial.js', import.meta.url))).digest('hex').slice(0, 10)}'`);
 // rider-help.js, the Help page's own file (Account > Help, 2026-11-16), the same way.
 if (!src.includes("const RH_V=''")) throw new Error('build: RH_V placeholder missing');

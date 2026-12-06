@@ -561,5 +561,6 @@ function _rsfLinked(x) {
 }
 
 window._rsfLinked = _rsfLinked;
+window._rsbGo = _rsbGo; // staff: the board as riders see it (staff-results.js)
 window._rsfPage = _rsfPage;
 window._rsfOpen = _rsfOpen;

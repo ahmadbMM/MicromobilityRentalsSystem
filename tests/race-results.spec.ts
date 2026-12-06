@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
+import { freshModule } from './helpers/fresh-module';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
 
 // Race results (the user, 2026-12-01: "share race/competition results Like announce race arabia or victory lap results or
@@ -391,7 +392,7 @@ test.describe('@customer:account race results, linked to the account', () => {
 });
 
 // ── Staff: People > Results ────────────────────────────────────────────────────────────────────────────────────────
-type StaffDb = { items: Row[]; calls: Call[] };
+type StaffDb = { items: Row[]; calls: Call[]; detail?: Row; links?: Row[]; custs?: Row[] };
 async function staffDb(page: Page, db: StaffDb) {
   await page.route(/\/rest\/v1\/rpc\/staff_result/, async (route) => {
     const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
@@ -400,7 +401,22 @@ async function staffDb(page: Page, db: StaffDb) {
     db.calls.push({ fn, body });
     const ok = (v: unknown) => route.fulfill({ status: 200, headers: J, body: JSON.stringify(v) });
     if (fn === 'staff_results') return ok(db.items);
-    if (fn === 'staff_result_get') { const x = db.items.find((y) => y.id === body.p_rid); return ok(x ? { ...whole(Number(x.id)), ...x } : null); }
+    if (fn === 'staff_result_get') { const x = db.items.find((y) => y.id === body.p_rid); return ok(x ? { ...whole(Number(x.id)), ...x, ...(db.detail ? { detail: db.detail, badge: null } : {}) } : null); }
+    // the whole race and its links (migration 20261207003000), as the database answers
+    const L = db.links || (db.links = []);
+    const refuse = (code: string) => route.fulfill({ status: 400, headers: J, body: JSON.stringify({ code: 'P0001', message: code }) });
+    if (fn === 'staff_result_links') return ok({ sessions: [], badge: null, links: L });
+    if (fn === 'staff_result_link_delete') { db.links = L.filter((l) => l.id !== body.p_id); return ok(1); }
+    if (fn === 'staff_result_links_bulk') { for (const x of body.p_items as Row[]) L.push({ id: 200 + L.length, row: x.row, customer: x.customer, name: (db.custs || []).find((c) => c.id === x.customer)?.name, legs: [], status: 'linked', source: 'suggest' }); return ok({ done: (body.p_items as Row[]).length, skipped: 0 }); }
+    if (fn === 'staff_result_link_save') {
+      const q = body.p as Row, team = q.row === 'p1127';
+      if (q.status === 'linked' && !team && L.some((l) => l.row === q.row && l.status === 'linked' && l.customer !== q.customer)) { if (!q.replace) return refuse('TAKEN'); db.links = L.filter((l) => !(l.row === q.row && l.status === 'linked')); }
+      if (q.status === 'linked' && team && !(q.legs as string[]).length) return refuse('LEGS');
+      const was = (db.links as Row[]).find((l) => l.row === q.row && l.customer === q.customer);
+      if (was) Object.assign(was, { status: q.status, legs: q.legs }); else (db.links as Row[]).push({ id: 300 + (db.links as Row[]).length, row: q.row, customer: q.customer, name: (db.custs || []).find((c) => c.id === q.customer)?.name, legs: q.legs, status: q.status, source: q.source });
+      return ok(1);
+    }
+    if (fn === 'staff_result_detail_save') { const dd = body.p_detail as { rows: Row[] }; dd.rows.forEach((r, i) => { if (!r.id) r.id = 'rnew' + i; }); db.detail = dd as unknown as Row; return ok({ ok: true, rows: dd.rows.length, unlinked: 0, detail: dd }); }
     if (fn === 'staff_result_delete') { db.items = db.items.filter((y) => y.id !== body.p_rid); return ok(1); }
     const p = body.p as Row;
     const id = p.id ? Number(p.id) : 100 + db.items.length;
@@ -410,7 +426,7 @@ async function staffDb(page: Page, db: StaffDb) {
   });
 }
 async function staff(page: Page, db: StaffDb) {
-  await stubSupabase(page, { sessions: [sess(d(-2), { title: 'Victory Lap' })], queue_entries: [], bikes: [], customers: [], site_content: [] });
+  await stubSupabase(page, { sessions: [sess(d(-2), { title: 'Victory Lap' })], queue_entries: [], bikes: [], customers: db.custs || [], site_content: [] });
   await staffDb(page, db);
   await unlockStaff(page);
   await page.goto('/race-results');
@@ -474,6 +490,176 @@ test.describe('@staff:results the section', () => {
   });
 });
 
+// ── Staff: Results and links (staff-results.js; migration 20261207003000) ─────────────────────────────────────────────
+const CUSTS: Row[] = [
+  { id: 'c1', name: 'Spec Rider', phone: '0500000001', gender: 'male', birth_date: '1995-05-05' },
+  { id: 'c2', name: 'Giulia Bennici', phone: '0500000002', gender: 'female', birth_date: '1992-03-03' },
+  { id: 'c3', name: 'Someone Else', phone: '0500000003', gender: 'male', birth_date: null },
+];
+const mgrDb = (links: Row[] = []): StaffDb => ({ items: [{ ...post(11, { detailed: true }), event: 'KAUST Triathlon', title: 'KAUST Triathlon 2026 results', status: 'published', popup: true, seen: 0,
+  updated_at: '2099-01-01T09:00:00Z', finishers: 6, links: links.filter((l) => l.status === 'linked').length, claims: links.filter((l) => l.status === 'claimed').length }],
+  calls: [], detail: JSON.parse(JSON.stringify(detail)) as Row, links, custs: CUSTS });
+async function mgr(page: Page, db: StaffDb) {
+  await staff(page, db);
+  await page.locator('#tab-results .rsx-row button', { hasText: 'Results and links' }).click();
+  await expect(page.locator('#rsxm .rxm-title')).toHaveText('KAUST Triathlon 2026 results');
+  return page.locator('#rsxm');
+}
+const saves = (db: StaffDb) => db.calls.filter((c) => c.fn === 'staff_result_link_save').map((c) => c.body.p as Row);
+
+test.describe('@staff:results results and links', () => {
+  test('the post says how many finished, are linked and wait; a rider\'s ask is approved; proposals are linked one by one; a link is taken off', async ({ page }) => {
+    const db = mgrDb([{ id: 50, row: 'p1035', customer: 'c9', name: 'Gigi B', phone: '0555000000', legs: [], status: 'claimed', source: 'claim' }]);
+    await staff(page, db);
+    const row = page.locator('#tab-results .rsx-row');
+    await expect(row.locator('.tsm-h')).toContainText('6 finishers');
+    await expect(row.locator('.rsx-claims')).toHaveText('1 waiting for an answer');
+    await row.locator('button', { hasText: 'Results and links' }).click();
+    const m = page.locator('#rsxm');
+    // the ask
+    await expect(m.locator('.rxm-claims .rxm-card')).toHaveCount(1);
+    await expect(m.locator('.rxm-claims .rxm-card')).toContainText('Gigi B');
+    await expect(m.locator('.rxm-claims .rxm-card')).toContainText('Giulia Bennici');
+    // proposals: a finisher and the account of its name, with why
+    const sg = m.locator('.rxm-sugg .rxm-card');
+    await expect(sg).toHaveCount(2);
+    const spec = m.locator('.rxm-sugg .rxm-card[data-row="p1042"]');
+    await expect(spec).toContainText('Same name');
+    await expect(spec).toContainText('Gender fits');
+    await expect(spec).toContainText('Age fits');
+    await expect(m.locator('.rxm-all')).toHaveText('Link the 2 sure ones');
+    await spec.locator('.rxm-ok').click();
+    await expect.poll(() => saves(db)[0]).toMatchObject({ rid: '11', row: 'p1042', customer: 'c1', status: 'linked', source: 'suggest', legs: [] });
+    await expect(sg).toHaveCount(1);
+    await expect(m.locator('.rxm-row[data-row="p1042"] .rxm-acc')).toContainText('Spec Rider');
+    // approve the ask: the row is that account's, and the other proposal for it goes
+    await m.locator('.rxm-claims .rxm-ok').click();
+    await expect.poll(() => saves(db)[1]).toMatchObject({ row: 'p1035', customer: 'c9', status: 'linked' });
+    await expect(m.locator('.rxm-claims')).toHaveCount(0);
+    await expect(sg).toHaveCount(0);
+    await expect(m.locator('.rxm-meta')).toContainText('2 linked');
+    // unlink on a second tap
+    const un = m.locator('.rxm-row[data-row="p1042"] .rxm-un');
+    await un.click();
+    await expect(un).toHaveText('Tap again to unlink');
+    await un.click();
+    await expect.poll(() => db.calls.filter((c) => c.fn === 'staff_result_link_delete').length).toBe(1);
+    await expect(m.locator('.rxm-row[data-row="p1042"] .rxm-acc')).toHaveCount(0);
+  });
+
+  test('all the sure proposals at once; a declined ask', async ({ page }) => {
+    const db = mgrDb([{ id: 50, row: 'p1127', customer: 'c3', name: 'Someone Else', legs: ['run'], status: 'claimed', source: 'claim' }]);
+    const m = await mgr(page, db);
+    await expect(m.locator('.rxm-claims .rxm-card')).toContainText('Run');
+    await m.locator('.rxm-claims .rxm-no').click();
+    await expect.poll(() => saves(db)[0]).toMatchObject({ row: 'p1127', customer: 'c3', status: 'declined' });
+    await m.locator('.rxm-all').click();
+    await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_links_bulk')?.body.p_items).toEqual([{ row: 'p1035', customer: 'c2', legs: [] }, { row: 'p1042', customer: 'c1', legs: [] }]);
+    await expect(m.locator('.rxm-sugg')).toHaveCount(0);
+  });
+
+  test('a relay\'s row: the picker searches every account and asks for the legs; an individual\'s row that is taken asks before replacing', async ({ page }) => {
+    const db = mgrDb([{ id: 60, row: 'p1042', customer: 'c1', name: 'Spec Rider', legs: [], status: 'linked', source: 'staff' }]);
+    const m = await mgr(page, db);
+    const team = m.locator('.rxm-row[data-row="p1127"]');
+    await team.locator('.rxm-pick').click();
+    await team.locator('#rxm-pq').fill('some');
+    await expect(team.locator('.rxm-cand')).toHaveCount(1);
+    await team.locator('.rxm-cand .rxm-ok').click();
+    await expect(team.locator('.rxm-picker .cu-acc-err')).toHaveText('Pick their part of the race first.');
+    await team.locator('.rxm-leg', { hasText: 'Bike' }).click();
+    await team.locator('.rxm-cand .rxm-ok').click();
+    await expect.poll(() => saves(db)[0]).toMatchObject({ row: 'p1127', customer: 'c3', legs: ['bike'], status: 'linked' });
+    await expect(team.locator('.rxm-acc')).toContainText('Someone Else');
+    await expect(team.locator('.rxm-acc')).toContainText('Bike');
+    // a second person on the same team
+    await expect(team.locator('.rxm-pick')).toHaveText('Add another');
+    // the individual's row is Spec Rider's: linking another account asks first
+    const one = m.locator('.rxm-row[data-row="p1042"]');
+    await one.locator('.rxm-pick').click();
+    await one.locator('#rxm-pq').fill('0500000002'); // by mobile
+    await one.locator('.rxm-cand .rxm-ok').click();
+    await expect(one.locator('.rxm-taken')).toContainText('This result is linked to Spec Rider');
+    await one.locator('.rxm-rep').click();
+    await expect.poll(() => saves(db).at(-1)).toMatchObject({ row: 'p1042', customer: 'c2', replace: true });
+    await expect(one.locator('.rxm-acc')).toContainText('Giulia Bennici');
+  });
+
+  test('Results: a finisher edited, places worked out from the times, saved; a spreadsheet\'s copy read into a new contest', async ({ page }) => {
+    const db = mgrDb();
+    const m = await mgr(page, db);
+    await m.locator('.rxm-tab', { hasText: 'Results' }).click();
+    await expect(m.locator('.rxm-t tbody tr')).toHaveCount(5);
+    await expect(m.locator('.rxm-t thead th')).toHaveText(['Place', 'Bib', 'Name', 'Age group', 'Swim', 'Bike', 'Run', 'Finish', '']);
+    await expect(m.locator('.rxm-save')).toBeDisabled();
+    await m.locator('.rxm-t tbody tr', { hasText: 'Spec Rider' }).locator('.rxm-ed').click();
+    await m.locator('#rx-t').fill('1:50:00');
+    await m.locator('#rx-l-swim-0').fill('19:00');
+    await m.locator('.rxm-rowok').click();
+    await m.locator('.rxm-recalc').click();
+    await expect(m.locator('.rxm-t tbody tr').first()).toContainText('Spec Rider');
+    await expect(m.locator('.rxm-meta')).toContainText('Unsaved changes');
+    await m.locator('.rxm-save').click();
+    await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_detail_save')).toBeTruthy();
+    const sent = (db.calls.find((c) => c.fn === 'staff_result_detail_save')!.body.p_detail as { rows: Row[] }).rows.find((r) => r.n === 'Spec Rider')!;
+    expect(sent).toMatchObject({ id: 'p1042', t: '1:50:00', r: 1, gr: 1, ar: 1 });
+    expect((sent.legs as Record<string, unknown[]>).swim.slice(0, 3)).toEqual(['19:00', '1:18 min/100m', 1]);
+    await expect(m.locator('.rxm-meta')).not.toContainText('Unsaved changes');
+    // Import: a spreadsheet's copy
+    await m.locator('.rxm-tab', { hasText: 'Import' }).click();
+    await m.locator('#rxm-paste').fill('Contest\tBib\tName\tGender\tTime\tSwim\tRun\nFun Run\t7\tNew Person\tF\t25:00\t5:00\t20:00\nFun Run\t8\tOther One\tM\t24:00\t6:00\t18:00');
+    await m.locator('.rxm-pread').click();
+    await expect(m.locator('.rxm-got')).toContainText('2 finishers in 1 contests');
+    await m.locator('.rxm-use').click();
+    await expect(m.locator('.rxm-t tbody tr')).toHaveCount(2);
+    await expect(m.locator('.rxm-t tbody tr').first()).toContainText('Other One'); // the faster one first
+    await expect(m.locator('.rxm-t thead th')).toHaveText(['Place', 'Bib', 'Name', 'Age group', 'Swim', 'Run', 'Finish', '']);
+    // leaving with unsaved changes asks once
+    await m.locator('.rxm-back').click();
+    await expect(m.locator('.rxm-back')).toHaveText('Tap again to leave without saving');
+    await m.locator('.rxm-back').click();
+    await expect(page.locator('#rsxm')).toHaveCount(0);
+  });
+
+  test('Import from the organiser\'s page: the lists become contests and finishers, a row keeps the participant\'s id', async ({ page }) => {
+    const db = mgrDb();
+    let asked: Row = {};
+    await page.route('**/api/results-import', async (route) => {
+      asked = route.request().postDataJSON() as Row;
+      return route.fulfill({ status: 200, headers: J, body: JSON.stringify({ ok: true, name: 'Some Race', lists: [
+        { contest: '1', contestName: 'Individual Sprint', url: 'https://my.raceresult.com/437828/results#1_575033', fields: ['BIB', 'ID', 'WithStatus([AgeGroupRank.p])', 'DisplayName', 'P1', 'Bike', 'Run', 'TIME'],
+          labels: ['Bib', '', 'Place', 'Name', 'Swim', 'Bike', 'Run', 'Time'], groups: [{ name: 'F16-44', rows: [['105', '963', '1.', 'Rautek, Anna', '14:04', '30:35', '28:08', '1:12:47']] }, { name: 'M16-44', rows: [['113', '971', '1.', 'Aref, Eyad', '08:53', '33:40', '20:29', '1:03:02']] }] },
+        { contest: '2', contestName: 'Team Sprint', url: 'https://my.raceresult.com/437828/results#2_129C1D', fields: ['BIB', 'ID', 'RANK1.th', 'CLUB', 'P1', 'Bike', 'Run', 'TIME'],
+          labels: ['Bib', '', 'Place', 'Team', 'Swim', 'Bike', 'Run', 'Time'], groups: [{ name: 'Team Sprint', rows: [['26', '1127', '1st', 'TKS Middle School Champions', '13:41', '30:56', '26:27', '1:11:04']] }] },
+      ] }) });
+    });
+    const m = await mgr(page, db);
+    await m.locator('.rxm-tab', { hasText: 'Import' }).click();
+    await m.locator('#rxm-url').fill('https://my.raceresult.com/437828/results#1_575033');
+    await m.locator('.rxm-read').click();
+    await expect(m.locator('.rxm-got')).toContainText('3 finishers in 2 contests');
+    expect(asked.event).toBe('437828');
+    await m.locator('.rxm-use').click();
+    await expect(m.locator('.rxm-t tbody tr')).toHaveCount(2);
+    await expect(m.locator('.rxm-t tbody tr').first()).toContainText('Eyad Aref');
+    await m.locator('.rxm-save').click();
+    await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_detail_save')).toBeTruthy();
+    const dd = db.calls.find((c) => c.fn === 'staff_result_detail_save')!.body.p_detail as { rows: Row[]; contests: Row[] };
+    expect(dd.rows.find((r) => r.n === 'Anna Rautek')).toMatchObject({ id: 'p963', x: '963', k: 'c1', b: '105', ag: 'F16-44', g: 'F', r: 2, gr: 1, ar: 1, t: '1:12:47' });
+    // the contest that was already here (the same name) is replaced under its own key: its row keeps its id, so its links
+    expect(dd.rows.filter((r) => r.id === 'p1127')).toHaveLength(1);
+    expect(dd.rows.find((r) => r.id === 'p1127')).toMatchObject({ k: 'tspr', n: 'TKS Middle School Champions', ag: '', r: 1 });
+    expect((dd.rows.find((r) => r.id === 'p1127')!.legs as Record<string, unknown[]>).swim.slice(0, 2)).toEqual(['13:41', '2:53 min/100m']); // the same time: its pace is kept
+    expect(dd.contests.map((c) => c.k)).toEqual(['oly', 'tspr', 'c1']);
+    expect(dd.contests.find((c) => c.k === 'c1')).toMatchObject({ team: false, name: 'Individual Sprint', legs: ['swim', 'bike', 'run'] });
+    // a wrong address is said, nothing is asked
+    await m.locator('.rxm-tab', { hasText: 'Import' }).click();
+    await m.locator('#rxm-url').fill('https://example.com/437828');
+    await m.locator('.rxm-read').click();
+    await expect(m.locator('.rxm-body .cu-acc-err')).toHaveText('The results could not be read from that address.');
+  });
+});
+
 test.describe('@build race results', () => {
   test('rider-results.js carries every word in eleven languages and is stamped into the page', async ({ page }) => {
     await stubSupabase(page, {});
@@ -483,6 +669,48 @@ test.describe('@build race results', () => {
     expect(await page.evaluate(`_rslLoad()`)).toBe(true);
     const bad = await page.evaluate(`Object.entries(RSF_T).filter(([,r])=>r.length!==11||r.some(w=>!w)).map(([k])=>k)`);
     expect(bad).toEqual([]);
+  });
+
+  test('staff-results.js is stamped into the page, writes no style attribute, and says every word in English and Arabic', async ({ page }) => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'staff-results.js'), 'utf8').replace(/^\/\/.*$/gm, '');
+    expect(src).not.toMatch(/style\s*=\s*["'`$]/);
+    expect(src).not.toMatch(/setAttribute\(\s*['"]style/);
+    await staff(page, { items: [], calls: [] }); // the staff half holds the loader
+    expect(await page.evaluate(`RSXM_V`)).toMatch(/^[0-9a-f]{10}$/);
+    expect(await page.evaluate(`_rsxmLoad()`)).toBe(true);
+    expect(await page.evaluate(`Object.entries(RXM_T).filter(([,r])=>r.length!==2||r.some(w=>!w)).map(([k])=>k)`)).toEqual([]);
+  });
+
+  test('the import function: staff only, an event of digits only, and nothing but raceresult.com is asked', async () => {
+    const real = globalThis.fetch, asked: string[] = [];
+    let staffAnswers = ['false', 'true'];
+    globalThis.fetch = (async (u: RequestInfo | URL) => {
+      const url = String(u); asked.push(url);
+      if (url.includes('/rpc/is_staff')) return new Response(staffAnswers.shift() || 'true');
+      if (url.endsWith('/results/config?lang=en')) return new Response(JSON.stringify({ key: 'abcdef123456', server: 'my-in-1.raceresult.com', contests: { 1: 'Sprint' }, eventname: 'Race',
+        TabConfig: { Lists: [{ Name: 'Result Lists|Age Group', Contest: '1', ID: 'AB12', Mode: '' }, { Name: 'Kids', Contest: '5', ID: 'ZZ', Mode: 'hidden' }] } }));
+      if (url.includes('/results/list?')) return new Response(JSON.stringify({ DataFields: ['BIB', 'ID', 'DisplayName', 'TIME'], list: { Fields: [{ Expression: 'DisplayName', Label: 'Name' }] },
+        data: { '#1_Sprint': { '#1_F16-44': [['1', '9', 'Doe, Jane', '1:00:00']] } } }));
+      return new Response('{}', { status: 404 });
+    }) as typeof fetch;
+    try {
+      const post = (await freshModule('functions/api/results-import.js')).onRequestPost as (c: { request: Request; env: Record<string, string> }) => Promise<Response>;
+      const call = (body: Row) => post({ request: new Request('https://site.test/api/results-import', { method: 'POST', body: JSON.stringify(body) }), env: { SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' } });
+      expect((await call({ staffToken: 'st', event: '../evil.example' })).status).toBe(400);
+      expect((await call({ event: '437828' })).status).toBe(400);
+      expect(asked).toHaveLength(0);
+      expect((await call({ staffToken: 'st', event: '437828' })).status).toBe(403); // not staff: nothing else is asked
+      expect(asked).toHaveLength(1);
+      const j = await (await call({ staffToken: 'st', event: '437828' })).json() as { ok: boolean; lists: Row[] };
+      expect(j.ok).toBe(true);
+      expect(j.lists).toHaveLength(1); // the hidden list is left out
+      expect(j.lists[0]).toMatchObject({ contest: '1', contestName: 'Sprint', url: 'https://my.raceresult.com/437828/results#1_AB12', fields: ['BIB', 'ID', 'DisplayName', 'TIME'],
+        labels: ['', '', 'Name', ''], groups: [{ name: 'F16-44', rows: [['1', '9', 'Doe, Jane', '1:00:00']] }] });
+      const out = asked.filter((x) => !x.startsWith('https://db.test/'));
+      expect(out.length).toBe(2);
+      expect(out.every((x) => /^https:\/\/my[\w-]*\.raceresult\.com\/437828\/results\//.test(x))).toBe(true);
+      staffAnswers = ['true'];
+    } finally { globalThis.fetch = real; }
   });
 
   test('no style attribute in the markup rider-results.js writes: the policy refuses it, a run-time value goes in data-cssv', async ({ page }) => {
