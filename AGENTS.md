@@ -2443,6 +2443,36 @@ MicroMobility Experiences (`_evMatch` community), NOT in FEAT_KINDS (staff can s
   2026-11-25 to 2027-02-24), run after the app AND the migration are live; read-only check
   `supabase/checks/wednesday-community-ride-check.sql`. Tests: `tests/wednesday-ride.spec.ts`.
 
+## Friday Ride and the Friday Ride tag (2026-12-06, migration 20261206230000)
+The user: "create a new friday ride under micromobility experiences only make it visible for accounts that hold the new
+Friday badge i want you to create, i will give you more details later". Their picks: name Friday Ride (جولة الجمعة), a
+bike and the word FRI outlined in coral #c2410c, staff give it by hand, staff-only; seen by accounts that hold the tag AND
+are community members ("both"). The ride's own details are owed.
+- **The tag** `tag_friday` (slug `friday`, locked, never auto-granted, staff-only): a `PRO_TAGS` row (`k` fri, `sf`
+  `sfFri`, `am` `amFri`, `rk` `proFri`, `acct`, `nt`, `np`, `wd:'FRI'` with `_PRO_SVG.fri`, a bike) shown where Doctor /
+  PIF / Banker show. Outlined: `.fri-mk` and the chip are white with the mark and a 1px inset edge in coral
+  (`TAG_BRANDS.friday` `fill:'#fff'`; `.am-chip.tag-brand:has(.tag-svg-fri)`), white on the dark theme too; band `.fri-row`.
+  Words `friLabel` in eleven languages.
+- **The ride** `ride_kind 'fri'`, id suffix `-fr`, `_isFri(s)`, `TAG_FRIDAY`. Until its details come it is the Wednesday
+  Community Ride in everything (see that section: paid at the desk, FCFS, party of two, no groups / distance / route,
+  gathers at the Saturday ride's point, 500 places never counted out, Saturday look, ticket th-saturday, short name
+  `snFri` Friday, bike mark); the new-session form starts at 06:00 / 06:30. Not in FEAT_KINDS. Words `evFriName`,
+  `snFri`, `infoDtFri`, `sessEventFriHint`; pass `RIDES.fri`, Google pass, ICS `FEED_WORDS.fri`, hub `INT_KIND.fri`.
+- **Who sees it.** `addSession` and the editor (`_ce`) save every fri row with `required_tag_id = TAG_FRIDAY` and
+  `open_to_all false` (every other kind still writes null). Server: the table's RLS hides tag-gated rows from all but
+  staff; `list_sessions` sends a fri row only to a holder who is `_member_active` (or someone booked on it);
+  `customer_create_booking` / `customer_booking_update` refuse a non-holder (SESSION_CLOSED) and `_community_booking_gate`
+  a non-member; `calendar_feed` club events check the tag; `rider_sessions` and `volunteer_opportunities` (anon lists)
+  never name a `required_tag_id` session; the anon `queue_public` view leaves out fri rows (so no ids or counts leak).
+  Client: `_evMatch(s,'community')` drops a fri row for a non-member (not on the staff view), `_commMarks` shows its
+  mark to members only. **Never in the announcements** (`_annWeekSess` drops it: a WhatsApp message goes to a group, not
+  only to holders; no `ann_fri` / `wk_fri`), and the invite (`_ivtListHtml`) offers it only for a tag holder.
+  Not closed (staff-made, venue-side): the collection-area TV (`screen_feed`) lists every session of the day,
+  `volunteer_me`'s open_count and `hub_feed`'s volunteer id would count / name a fri session if staff open volunteering on it.
+- Migration `20261206230000_friday_ride` (tag row, promo kind list, `_session_kind`, `_vol_sess_name`, `booking_late`,
+  `calendar_feed`, `list_sessions`, `rider_sessions`, `volunteer_opportunities`, `queue_public`, push words `kind:fri`).
+  Read-only check `supabase/checks/friday-ride-check.sql`. No sessions are made. Tests: `tests/friday-ride.spec.ts`.
+
 ## Farm House Night (2026-11-13)
 The Farmhouse Night (title_ar ليلة فارم هاوس; first named Nawar Farm House Night, renamed by the user
 2026-11-13 to The Little Farmhouse Night, then 2026-11-14 "remove little from the name of the farmhouse"), Thu 19 Nov 2026 at Farmhouse, Dhahban (map link in meet_url, the name in meet_name / meet_name_ar): arrival from 16:30, dinner 20:30. The user: approval like the Saturday Social Ride, inside MicroMobility

@@ -1,0 +1,187 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
+
+// The Friday Ride and its tag (the user, 2026-12-06: "create a new friday ride under micromobility experiences only make
+// it visible for accounts that hold the new Friday badge i want you to create", then their picks): a session kind inside
+// MicroMobility Experiences, not featured, seen only by accounts holding the Friday Ride tag that are community members.
+// Until its details come it is the Wednesday Community Ride's shape. The tag: a bike and FRI outlined in coral #c2410c on
+// a white chip, staff-only, given by hand. All Supabase traffic is stubbed: the server's own filter (list_sessions, the
+// table's RLS) is the migration's; these check the page never shows it to a non-member and the forms gate every row.
+
+const FR = '2099-12-04-fr';
+const SAT_MAP = 'https://maps.app.goo.gl/pdcMn1mGcCdabia7A?g_st=ic';
+const CORAL = 'rgb(194, 65, 12)';
+const fri = {
+  id: FR, session_date: '2099-12-04', day: 'Friday', status: 'open', capacity: 500, created_at: 1,
+  event_kind: 'community', ride_kind: 'fri', needs_approval: false, hide_queue: true, spots: 500, open_to_all: false,
+  required_tag_id: 'tag_friday', paid_ride: true, price: null, title: null, meet_url: SAT_MAP,
+  bike_slots: '{"_time":"06:00 - 06:30"}',
+};
+const sat = {
+  id: '2099-12-05', session_date: '2099-12-05', day: 'Saturday', status: 'open', capacity: 120, created_at: 1,
+  event_kind: 'community', ride_kind: 'saturday', needs_approval: true, hide_queue: true, spots: 120, open_to_all: false,
+  meet_url: SAT_MAP, bike_slots: '{"_time":"06:00 - 06:30"}',
+};
+const tag = (id: string, slug: string, name: string, color: string) => ({ id, slug, name, color, description: null, locked: true, auto_grant: false });
+const tags = [tag('tag_saturday', 'saturday', 'Community', '#0c7a3d'), tag('tag_friday', 'friday', 'Friday Ride', '#c2410c')];
+const cust = (id: string, name: string) => ({ id, name, email: id + '@example.test', phone: '05000000' + id.slice(1).padStart(2, '0'), height: 170, created_at: '2026-01-01T00:00:00Z' });
+const customers = [cust('c1', 'Faris Friday'), cust('c2', 'Nora Nobody')];
+const customer_tags = [{ customer_id: 'c1', tag_id: 'tag_friday', added_by: 'staff', added_at: 1, note: null }];
+const row = (n: number, cid: string, name: string) => ({
+  id: 'q' + n, session_id: sat.id, session_day: 'Saturday', session_date: sat.session_date, queue_num: n, name, customer_id: cid,
+  phone: '', email: '', type_preference: 'Road', size: 'M', status: 'waiting', paid: false, price: 0, registered_at: '2099-12-01T10:00:00Z',
+});
+
+async function custBoot(page: Page, member: boolean) {
+  await stubSupabase(page, { sessions: [fri, sat], queue_entries: [], 'rpc:community_member': member });
+  await loginCustomer(page, { id: 'c1', name: 'Faris Friday', email: 'faris@example.com', birth_date: '1995-05-05' });
+  await page.goto('/');
+  await waitForSb(page);
+  await page.evaluate('goLanding()');
+}
+async function staffBoot(page: Page, fx: Record<string, unknown> = {}) {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await stubSupabase(page, { sessions: [fri, sat], bikes: [], queue_entries: [], tags, customers, customer_tags, staff_options: [], ...fx });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+}
+
+test.describe('@customer:fri Friday Ride', () => {
+  test('a holder who is a member finds it inside Experiences, not featured, in the Wednesday ride\'s shape', async ({ page }) => {
+    await custBoot(page, true);
+    const k = await page.evaluate(`(()=>{const s=allSessions().find(x=>x.id==='${FR}');
+      return {kind:_rideKind(s),bike:_needsBike(s),approval:_isApprovalRide(s),groups:_hasRideGroups(s),gathers:_gathersTime(s),
+        party:_isGroupRide(s),max:_maxRiders(s),feat:_featured(s),exp:_evMatch(s,'community'),ev:_evOf(s),km:_rideKm(s),
+        time:sessionTime(s),where:_venueName(s),map:_ownMapUrl(s),noCount:_wcNoCount(s),show:_infoShowSess(s)};})()`);
+    expect(k).toEqual({
+      kind: 'fri', bike: true, approval: false, groups: false, gathers: true, party: true, max: 2, feat: false, exp: true,
+      ev: 'community', km: 0, time: 'Gathering 6 AM · Start 6:30 AM', where: 'Meeting point', map: SAT_MAP, noCount: true, show: true,
+    });
+    await expect(page.locator('#land-events .lec-marks .lec-mk.ev-fri')).toHaveCount(1);
+    expect(await page.evaluate(`_featLand().some(s=>s.id==='${FR}')`)).toBe(false);
+    await page.evaluate(`selectEvent('community')`);
+    const card = page.locator('#tab-register .sess-card.ev-fri');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Friday Ride');
+    await expect(card).not.toContainText(/left|places/i);
+    await expect(page.locator('#tab-register .sess-feat .ev-fri')).toHaveCount(0);
+  });
+
+  test('anyone who is not a member never sees it: no card, no mark, no Details, no count', async ({ page }) => {
+    await custBoot(page, false);
+    await expect(page.locator('#land-events .landing-events-grid')).toBeVisible();
+    await expect(page.locator('#land-events .lec-mk.ev-fri')).toHaveCount(0);
+    const s = `allSessions().find(x=>x.id==='${FR}')`;
+    expect(await page.evaluate(`[_evMatch(${s},'community'),_infoShowSess(${s}),_infoDetailsBtn(${s},1),_featIn(${s})]`)).toEqual([false, false, '', false]);
+    // Experiences' list of dates holds the Saturday ride, never the Friday Ride
+    expect(await page.evaluate(`allSessions().filter(x=>_evMatch(x,'community')).map(x=>x.id)`)).toEqual([sat.id]);
+    await expect(page.locator('body')).not.toContainText('Friday Ride');
+  });
+});
+
+test.describe('@staff:sessions Friday Ride', () => {
+  test('the new session form saves it tag-gated and members only: required_tag_id tag_friday, open_to_all false', async ({ page }) => {
+    await staffBoot(page, { sessions: [sat] });
+    await page.evaluate(`setStaffTab('sessions');S.showAddSession=true;renderSessions()`);
+    await page.locator('#tab-sessions .ev-pick.ev-fri').click();
+    await expect(page.locator('#tab-sessions .ev-pick.ev-fri')).toHaveText('Friday Ride');
+    await expect(page.locator('#tab-sessions .ss-hint', { hasText: 'Friday ride' })).toContainText('Friday Ride tag');
+    await expect(page.locator('#ns-spots')).toHaveValue('500');
+    await expect(page.locator('#ns-map')).toHaveValue(SAT_MAP);
+    await expect(page.locator('#newSessKm-all')).toHaveCount(0);
+    await expect(page.locator('#ns-route')).toHaveCount(0);
+    expect(await page.evaluate(`[S.newSessStartTime,S.newSessEndTime,_nsComm(),_nsSeats(),_nsKind(),_sessIdSuffix('fri')]`)).toEqual(['06:00', '06:30', true, true, 'fri', '-fr']);
+    const posts: Record<string, unknown>[] = [];
+    page.on('request', (r) => { if (r.url().includes('/rest/v1/sessions') && r.method() === 'POST') { try { posts.push(r.postDataJSON()); } catch { /* */ } } });
+    await page.locator('#ns-date').fill('2099-12-11');
+    await page.evaluate(`addSession()`);
+    await expect.poll(() => posts.length).toBe(1);
+    expect(posts[0]).toMatchObject({ id: '2099-12-11-fr', capacity: 500, spots: 500, event_kind: 'community', ride_kind: 'fri',
+      required_tag_id: 'tag_friday', open_to_all: false, paid_ride: true, needs_approval: false, hide_queue: true, title: null,
+      meet_url: SAT_MAP, bike_slots: '{"_time":"06:00 - 06:30"}' });
+    expect(posts[0].price ?? null).toBeNull();
+  });
+
+  test('the editor keeps it tag-gated and members only', async ({ page }) => {
+    await staffBoot(page);
+    await page.waitForFunction(`allSessions().length>0`);
+    const writes: string[] = [];
+    page.on('request', (r) => { if (r.method() === 'PATCH' && r.url().includes('/rest/v1/sessions')) writes.push(r.postData() || ''); });
+    await page.evaluate(`S.editSessionId='${FR}';S.editSessDate='2099-12-04';S.editSessStatus='open';
+      S.editSessTitle='';S.editSessMapUrl='${SAT_MAP}';S.editSessTotal=500;saveSessionEdit()`);
+    await expect.poll(() => writes.some((w) => w.includes('required_tag_id')), { timeout: 6000 }).toBe(true);
+    const ce = writes.map((w) => JSON.parse(w)).find((w) => 'required_tag_id' in w);
+    expect(ce).toMatchObject({ required_tag_id: 'tag_friday', open_to_all: false, needs_approval: false });
+    const kind = writes.map((w) => JSON.parse(w)).find((w) => 'ride_kind' in w);
+    expect(kind).toMatchObject({ ride_kind: 'fri', paid_ride: true });
+  });
+
+  test('its short name and mark, never in the announcements, offered to invite only a holder', async ({ page }) => {
+    await staffBoot(page);
+    await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
+    const s = `allSessions().find(x=>x.id==='${FR}')`;
+    expect(await page.evaluate(`[_sessShort(${s}),_sfTheme(${s}),_evClass(${s}),KIND_IC.fri,SESS_MK_IC.fri,_editSeats(${s}),_stockEvName('Friday Ride'),_tkTheme(${s})]`))
+      .toEqual(['Friday', 'comm', 'ev-fri', 'bike', 'bike', true, true, 'saturday']);
+    expect(await page.evaluate(`[ANN_TYPES.some(x=>x[0]==='fri'),_annWeekSess(_wkSunOf('2099-12-04')).some(x=>x.id==='${FR}'),_annWeekSess(_wkSunOf('2099-12-04')).some(x=>x.id==='2099-12-05')]`))
+      .toEqual([false, false, true]);
+    const offered = (cid: string) => page.evaluate(`(()=>{S._ivt={cid:'${cid}',bid:'',k:'',q:'',lang:'en'};return _ivtListHtml(S._ivt).includes('data-ivt="${FR}"');})()`);
+    expect(await offered('c1')).toBe(true);
+    expect(await offered('c2')).toBe(false);
+  });
+});
+
+test.describe('@staff:tags The Friday Ride tag', () => {
+  test('its outlined chip, the mark beside the account\'s name and on bookings, its band', async ({ page }) => {
+    await staffBoot(page, { queue_entries: customers.map((c, i) => row(i + 1, c.id, c.name)) });
+    await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
+    await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
+    const nameRow = (name: string) => page.locator('#am-cust-rows .am-cust', { has: page.locator('.am-cust-name', { hasText: name }) });
+    const chip = nameRow('Faris Friday').locator('.am-chip.tag-brand', { has: page.locator('.tag-svg-fri') });
+    await expect(chip).toHaveCount(1);
+    await expect(chip).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(chip).toHaveCSS('color', CORAL);
+    await expect(chip.locator('.pro-wd')).toHaveText('FRI');
+    await expect(chip.locator('svg.fri-ico')).toHaveCount(1);
+    const mk = nameRow('Faris Friday').locator('.am-c-nm .fri-mk');
+    await expect(mk).toHaveCount(1);
+    await expect(mk).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(mk).toHaveCSS('color', CORAL);
+    await expect(nameRow('Nora Nobody').locator('.fri-mk')).toHaveCount(0);
+    await page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${sat.id}';S.sfShowFinished=true;renderStaffQueue()`);
+    const tr = page.locator(`#tab-queue .queue-table tbody tr[data-id="q1"]`);
+    await expect(tr).toHaveClass(/\bpro-row\b.*\bfri-row\b.*\bpro-nt\b/);
+    await expect(tr.locator('.fri-mk')).toHaveAttribute('title', 'Friday Ride');
+    expect(await tr.locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow)).toContain(CORAL);
+    expect(await page.evaluate(`_proChips(getQueue().find(e=>e.id==='q1'),1)`)).not.toContain('fri-mk'); // off the printed sheets
+    // the dark theme keeps the white plate
+    await page.evaluate(`document.documentElement.setAttribute('data-staff-theme','dark')`);
+    await expect(tr.locator('.fri-mk')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  });
+});
+
+test.describe('@build Friday Ride outside the page', () => {
+  test('the passes, the calendar feed and the migration know the kind and keep it from non-holders', async () => {
+    expect(readFileSync('functions/api/ics.js', 'utf8')).toContain("const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri']);");
+    expect(readFileSync('functions/api/google-wallet.js', 'utf8')).toContain('fri: "Friday Ride"');
+    expect(readFileSync('scripts/wallet/wallet-pass.src.js', 'utf8')).toContain('fri:      { ...EXP, venue: "Friday Ride" }');
+    expect(readFileSync('functions/api/wallet-pass.js', 'utf8')).toContain('"Friday Ride"');
+    const m = readFileSync('supabase/migrations/20261206230000_friday_ride.sql', 'utf8');
+    expect(m).toContain("('tag_friday', 'friday', 'Friday Ride', '#c2410c',");
+    expect(m).toContain("'paint','wed','ktbus','fri') then s.ride_kind");
+    expect(m).toContain("when 'fri' then 'Friday Ride'");
+    expect(m).toContain("and (coalesce(x.ride_kind, '') <> 'fri' or coalesce(_member_active(p_id), false)))");
+    expect(m).toContain('and s.required_tag_id is null   -- nor a private event');
+    expect(m).toContain("AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.id = queue_entries.session_id AND s.ride_kind = 'fri');");
+    // the club calendar: its own kind, the tag checked, never featured by default, the ktbus patches kept
+    expect(m).toContain("then k.kind in ('yoga', 'defe5k', 'farm', 'ktri', 'paint', 'ktbus')");
+    expect(m).toContain('and (s.required_tag_id is null');
+    expect(m).toContain("values ('20261206230000', 'friday_ride')");
+    expect((m.match(/^\s*(stable )?security definer\s*$/gim) || []).length).toBe(7); // the six functions and volunteer_opportunities
+    expect(m).toContain('and s.required_tag_id is null; -- never a private event (the Friday Ride)');
+    expect(m.replace(/--.*$/gm, '')).not.toMatch(/\b(drop (table|function|view)|delete from)\b/i);
+    const chk = readFileSync('supabase/checks/friday-ride-check.sql', 'utf8').replace(/--.*$/gm, '');
+    expect(chk).not.toMatch(/\b(insert|update|delete|alter|create|drop)\b/i);
+  });
+});
