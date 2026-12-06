@@ -87,7 +87,6 @@ test.describe('@staff:people Tidy answers', () => {
   test('May look wrong: no-answers, junk, a title, a place as a job and the rider\'s own name; Ask to correct ticks the field', async ({ page }) => {
     await open(page);
     await page.locator('#tab-community .dc-views .filter-pill', { hasText: 'May look wrong' }).click();
-    const rows = page.locator('#tab-community .dc-wrong');
     await expect(wrongRow(page, 'None').locator('.dc-why')).toHaveText('Says they have none');
     await expect(wrongRow(page, 'Abcd').locator('.dc-why')).toHaveText('Not a real answer');
     await expect(wrongRow(page, 'Mr').locator('.dc-why')).toHaveText('A title, not a job');
@@ -102,7 +101,6 @@ test.describe('@staff:people Tidy answers', () => {
     const calls = rpcBodies(page, 'staff_answer_name');
     await open(page, { 'rpc:staff_answer_name': 1, staff_options: [] });
     await page.locator('#tab-community .dc-views .filter-pill', { hasText: 'May look wrong' }).click();
-    const rows = page.locator('#tab-community .dc-wrong');
     await wrongRow(page, 'Abcd').getByRole('button', { name: 'Correct', exact: true }).click();
     const dlg = page.locator('#confirm-modal');
     await expect(dlg.locator('.dc-rem input')).not.toBeChecked();
@@ -120,7 +118,6 @@ test.describe('@staff:people Tidy answers', () => {
     await open(page);
     await page.locator('#tab-community .dc-fields .filter-pill', { hasText: 'Company' }).click();
     await page.locator('#tab-community .dc-views .filter-pill', { hasText: 'May look wrong' }).click();
-    const rows = page.locator('#tab-community .dc-wrong');
     await expect(wrongRow(page, 'Student').locator('.dc-why')).toHaveText(['A job, not a company or school', 'Same as their profession']); // Carl: Students / Student
     await expect(wrongRow(page, 'Doctor').locator('.dc-why')).toHaveText(['A job, not a company or school', 'Same as their profession']);
     await expect(wrongRow(page, 'Aramco')).toHaveCount(0);
