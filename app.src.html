@@ -3347,7 +3347,7 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','staff_results','staff_result_get','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks']);
+const _READ_RPC=new Set(['merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','staff_results','staff_result_get','my_results','staff_result_links','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks']);
 function _fetchT(input,init){
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const _rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(String((input&&input.url)||input));
@@ -23860,8 +23860,14 @@ function _rslPopTurn(){
   const P=S._rslP;
   if(!P||P.id!==c.id){_rslRead(c);return true;}
   if(P.busy)return true;
-  const it=P.d&&P.d.item;if(!it||P.shown)return false;
+  const it=P.d&&P.d.item,lk=P.d&&P.d.linked,post=!!it&&!P.shown,mine=!post&&!!lk&&!!lk.link&&!P.shownL; // a new post first; on a later turn, a result staff linked to the account (2026-12-06)
+  if(!post&&!mine)return false;
   const m=document.getElementById('confirm-modal');if(m&&m.style.display==='block')return true; // another pop-up first
+  if(mine){
+    P.shownL=true;
+    Promise.resolve(sb.rpc('result_link_seen',{p_id:c.id,p_token:c.session_token,p_link:Number(lk.link)})).then(r=>{if(r&&r.error)_writeErr(r,'result link seen');},()=>{});
+    _rslLoad().then(ok=>{if(ok&&window._rsfLinked)window._rsfLinked(lk);});return true;
+  }
   P.shown=true;
   Promise.resolve(sb.rpc('result_seen',{p_id:c.id,p_token:c.session_token,p_rid:Number(it.id)})).then(r=>{if(r&&r.error)_writeErr(r,'result seen');},()=>{}); // shown once: it never pops up again, here or on the website
   _rslOpen(String(it.id),it);return true;

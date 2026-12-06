@@ -17340,7 +17340,7 @@ html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
 .rsb-rank strong{font-size:17px;font-variant-numeric:tabular-nums;}
 .rsb-rank small{font-size:12px;font-weight:500;color:var(--muted);}
 .rsb-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px;margin:0 0 6px;}
-.rsb-seg{min-width:4px;}
+.rsb-seg{flex:var(--rsb-f,1) 1 0;min-width:4px;}
 .rsb-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:0 0 10px;}
 .rsb-key span{display:inline-flex;align-items:center;gap:5px;}
 .rsb-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle;}
@@ -17380,6 +17380,30 @@ body.rsl-on{overflow:hidden;}
 .rsb-best{margin-inline-start:8px;padding:2px 8px;border-radius:999px;background:var(--s2);font-size:11px;font-style:normal;font-weight:600;color:var(--green);}
 .rsb-outs{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
 .rsb-cert{display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
+/* Results linked to the account (2026-12-06): My results and personal bests above the posts, This is me on the board */
+.rsm{margin:0 0 20px;}
+.rsm-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px;font-weight:700;}
+.rsm-h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted);}
+.rsm-pbs{margin:0 0 12px;}
+.rsm-pb h4{margin:0 0 6px;font-size:14px;font-weight:700;}
+.rsm-pb-g{grid-template-columns:repeat(2,minmax(0,1fr));}
+.rsm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:720px;}
+.rsm-li{border:1px solid var(--border);border-radius:14px;background:var(--s1);overflow:hidden;}
+.rsm-card{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border:0;background:none;color:var(--text);font:inherit;text-align:start;cursor:pointer;}
+.rsm-card>.cu-ic{flex:none;color:var(--muted-l);}
+.rsm-wait{align-self:flex-start;margin-top:2px;padding:2px 8px;border-radius:999px;background:var(--s2);font-size:11px;font-weight:600;color:var(--orange);}
+.rsm-cancel{margin:0 12px 12px;}
+.rsb-you-w{display:flex;align-items:center;gap:8px;}
+.rsb-you-w .rsb-you-row{flex:1;min-width:0;}
+.rsb-ask{border-color:var(--border);}
+.rsb-ask .rsb-you-k{color:var(--muted);}
+.rsb-claim{display:inline-flex;align-items:center;gap:6px;flex:none;}
+.rsb-mine{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 12px;}
+.rsb-on-acc{padding:2px 10px;border-radius:999px;background:var(--s2);font-size:12px;font-weight:600;color:var(--green);}
+.rsb-note{margin:0;font-size:13px;color:var(--green);}
+.rsb-note.rsb-bad{color:var(--red);}
+.rsl-linked-row{cursor:default;padding-inline:0;}
+@media (min-width:640px){.rsm-pb-g{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media (min-width:640px){.rsb-stats{grid-template-columns:repeat(3,minmax(0,1fr));}.rsb-ranks{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}}
 @media (min-width:900px){
   .rsb-stats{grid-template-columns:repeat(6,minmax(0,1fr));}

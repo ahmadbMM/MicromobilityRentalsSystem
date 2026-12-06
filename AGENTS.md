@@ -6016,6 +6016,18 @@ the website.
   order: jsonb hands an object's keys back as run, bike, swim. Rows carry a stable `id` (links will key on it). The
   leaderboards (`distance-board.js`, `.dbd-page`) are a page over the whole screen too: styles only, plus Close as a
   worded button and Escape.
+- **No `style="..."` in rider-results.js** (2026-12-06): the build does not read that file, so nothing refused the two
+  inline styles the board shipped with (the leg bar's shares, the wide table's columns), and the page's policy would
+  have. A run-time value goes in `data-cssv="${_cssv({...})}"` there as everywhere; a spec reads the file for it.
+- **Results linked to accounts, the rider's half (2026-12-06, migration 20261206230000, NOT YET APPLIED when this was
+  pushed: the code waits for it).** `race_result_links` (post, the row's `id` inside detail, account, legs, status linked
+  / claimed / declined). `my_results` feeds **My results** above the posts (`_rsm*`): personal bests per distance (a
+  contest's `d`; the best finish among their own races, the best of each leg, a relay's own legs counted) and a card per
+  result that opens the board on their row (`_rsbGo(id, null, {row})`). On the board, `result_get`'s `mine` makes Your
+  result (linked or waiting); a row of the account's name is offered under **Is this you?** and any opened row has **This
+  is me** (`result_claim`; a relay's row asks for the legs first; refusals taken / declined / limit / legs said in the
+  row). Nothing of it shows until `mine` is an array (`_rsbCanAsk`). `results_popup`'s `linked` is the start-up chain's
+  second pop-up (`_rslPopTurn`, `window._rsfLinked`, `result_link_seen`): staff linked a result, shown once.
 
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)

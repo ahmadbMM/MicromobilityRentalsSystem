@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import * as fs from 'fs';
+import * as path from 'path';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
 
 // Race results (the user, 2026-12-01: "share race/competition results Like announce race arabia or victory lap results or
@@ -24,19 +26,20 @@ const whole = (id: number, o: Row = {}): Row => ({ ...post(id), body: 'Well done
   photo_url: null, ...o });
 
 async function riderDb(page: Page, answers: Record<string, unknown>, calls: Call[]) {
-  await page.route(/\/rest\/v1\/rpc\/(results_popup|result_seen|results_list|result_get)\b/, async (route) => {
+  await page.route(/\/rest\/v1\/rpc\/(results_popup|result_seen|results_list|result_get|my_results|result_claim|result_claim_cancel|result_link_seen)\b/, async (route) => {
     const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
     let body: Row = {};
     try { body = route.request().postDataJSON() as Row; } catch { /* none */ }
     calls.push({ fn, body });
-    return route.fulfill({ status: 200, headers: J, body: JSON.stringify(answers[fn] ?? { ok: true }) });
+    const a = answers[fn];
+    return route.fulfill({ status: 200, headers: J, body: JSON.stringify((typeof a === 'function' ? (a as (b: Row) => unknown)(body) : a) ?? { ok: true }) });
   });
 }
-async function rider(page: Page, answers: Record<string, unknown>, calls: Call[], fx: Fixtures = {}) {
+async function rider(page: Page, answers: Record<string, unknown>, calls: Call[], fx: Fixtures = {}, name = 'Spec Rider') {
   const q = (fx.queue_entries as Row[]) || [];
   await stubSupabase(page, { bikes: [], customers: [], 'rpc:my_bookings': q, ...fx });
   await riderDb(page, answers, calls);
-  await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
+  await loginCustomer(page, { id: 'c1', name });
   await page.goto('/');
   await waitForSb(page);
 }
@@ -150,8 +153,8 @@ const detail = {
   v: 1, source: 'raceresult',
   contests: [
     { k: 'oly', name: 'Individual Olympic', name_ar: 'أولمبي فردي', team: false, link: 'https://my.raceresult.com/437828/results#3_A20A27',
-      legs: ['swim', 'bike', 'run'], cert: 'https://my.raceresult.com/437828/details0/certificate/{x}/All%20Certificates' },
-    { k: 'tspr', name: 'Team Sprint', name_ar: 'سبرنت فرق', team: true, link: 'https://my.raceresult.com/437828/results#2_129C1D' },
+      legs: ['swim', 'bike', 'run'], cert: 'https://my.raceresult.com/437828/details0/certificate/{x}/All%20Certificates', d: 'Olympic' },
+    { k: 'tspr', name: 'Team Sprint', name_ar: 'سبرنت فرق', team: true, link: 'https://my.raceresult.com/437828/results#2_129C1D', d: 'Sprint' },
   ],
   rows: [
     { k: 'oly', b: '57', n: 'Feher Moussa', ag: 'M16-44', g: 'M', r: 1, gr: 1, ar: 1, t: '1:58:16',
@@ -160,12 +163,12 @@ const detail = {
       legs: { swim: leg('29:44', '1:51 min/100m', 3, 2), bike: leg('1:03:46', '37.6 km/h', 3, 3), run: leg('40:46', '4:04 min/km', 2, 2) } },
     { k: 'oly', b: '39', n: 'Bachir Nasr', ag: 'M45-55', g: 'M', r: 3, gr: 3, ar: 1, t: '2:23:01',
       legs: { swim: leg('32:50', '2:03 min/100m', 5, 1), bike: leg('1:06:10', '36.3 km/h', 5, 1), run: leg('44:01', '4:24 min/km', 3, 1) } },
-    { k: 'oly', b: '51', n: 'Giulia Bennici', ag: 'F16-44', g: 'F', r: 4, gr: 1, ar: 1, t: '2:28:09',
+    { id: 'p1035', k: 'oly', b: '51', n: 'Giulia Bennici', ag: 'F16-44', g: 'F', r: 4, gr: 1, ar: 1, t: '2:28:09',
       legs: { swim: leg('35:36', '2:13 min/100m', 6, 1), bike: leg('1:06:04', '36.3 km/h', 4, 1), run: leg('46:29', '4:39 min/km', 4, 1) } },
     { id: 'p1042', x: '1042', k: 'oly', b: '42', n: 'Spec Rider', ag: 'M16-44', g: 'M', r: 5, gr: 4, ar: 3, t: '2:40:10',
       legs: { swim: leg('20:51', '1:18 min/100m', 0, 0), bike: leg('1:12:09', '33.3 km/h', 6, 4), run: leg('1:07:10', '6:43 min/km', 6, 4) } },
     // the database's own key order (run, bike, swim): the board puts the race's order back
-    { k: 'tspr', b: '26', n: 'TKS Middle School Champions', ag: '', g: '', r: 1, ar: 1, t: '1:11:04',
+    { id: 'p1127', k: 'tspr', b: '26', n: 'TKS Middle School Champions', ag: '', g: '', r: 1, ar: 1, t: '1:11:04',
       legs: { run: leg('26:27', '5:12 min/km', 6, 6), bike: leg('30:56', '38.7 km/h', 2, 2), swim: leg('13:41', '2:53 min/100m', 5, 5) } },
   ],
 };
@@ -280,6 +283,113 @@ test.describe('@customer:account race results, the board', () => {
   });
 });
 
+// ── Results linked to the account (2026-12-06, migration 20261206230000) ─────────────────────────────────────────────
+const lcard = (link: number, row: number, o: Row = {}): Row => ({ link, status: 'linked', legs: [], at: '2026-12-06T10:00:00Z',
+  result: { id: 11, event: 'KAUST Triathlon', event_ar: null, title: 'KAUST Triathlon 2026 results', title_ar: null, date: '2026-12-04' },
+  contest: detail.contests.find((c) => c.k === detail.rows[row].k), row: detail.rows[row], n: 5, ng: 4, nag: 3, first_t: '1:58:16', ...o });
+
+test.describe('@customer:account race results, linked to the account', () => {
+  test('My results above the posts: personal bests, a card per result that opens the board on its row, a waiting ask taken back', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, {
+      results_popup: { ok: true, item: null, sessions: {}, latest: post(11) },
+      results_list: { ok: true, items: [post(11, { detailed: true })], signed_in: true },
+      my_results: { ok: true, items: [lcard(31, 4), lcard(32, 5, { status: 'claimed', legs: ['bike'], n: 1 })] },
+      result_get: { ok: true, item: race({ mine: [{ link: 31, row: 'p1042', legs: [], status: 'linked' }] }) },
+    }, calls);
+    await page.evaluate(`setCustTab('account','results')`);
+    const pg = page.locator('#rsl-page'), box = pg.locator('#rsm-box');
+    await expect(box.locator('.rsm-card')).toHaveCount(2);
+    expect(calls.find((c) => c.fn === 'my_results')!.body).toMatchObject({ p_id: 'c1', p_token: 'tok-spec' });
+    // personal bests: the linked race only, its finish and each leg, under its distance
+    await expect(box.locator('.rsm-pb h4')).toHaveText(['Olympic']);
+    await expect(box.locator('.rsm-pb .rsb-stat')).toHaveCount(4);
+    await expect(box.locator('.rsm-pb .rsb-stat').first()).toContainText('2:40:10');
+    await expect(box.locator('.rsm-pb .rsb-stat').nth(1)).toContainText('20:51');
+    // the cards: the race, the contest, the place out of how many; a relay shows the team and the rider's own leg
+    await expect(box.locator('.rsm-card').first()).toContainText('KAUST Triathlon');
+    await expect(box.locator('.rsm-card').first()).toContainText('5/5');
+    await expect(box.locator('.rsm-card').nth(1)).toContainText('TKS Middle School Champions');
+    await expect(box.locator('.rsm-card').nth(1)).toContainText('Bike 30:56');
+    await expect(box.locator('.rsm-card').nth(1).locator('.rsb-time')).toHaveText('30:56');
+    await expect(box.locator('.rsm-card').nth(1).locator('.rsm-wait')).toHaveText('Waiting for approval');
+    // the ask is taken back
+    await box.locator('.rsm-cancel').click();
+    await expect(box.locator('.rsm-card')).toHaveCount(1);
+    expect(calls.find((c) => c.fn === 'result_claim_cancel')!.body).toMatchObject({ p_link: 32 });
+    // a card opens the board on the rider's row
+    await box.locator('.rsm-card').click();
+    await expect(pg.locator('.rsb-row.rsb-open')).toContainText('Spec Rider');
+    await expect(pg.locator('.rsb-open .rsb-on-acc')).toHaveText('On your account');
+    await expect(pg.locator('.rsb-you .rsb-you-row')).toContainText('Spec Rider');
+    await expect(pg.locator('.rsb-ask')).toHaveCount(0);
+  });
+
+  test('This is me: a row of the rider\'s name is offered and the ask waits for staff; a relay asks for the legs; a refusal says why', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, {
+      results_popup: { ok: true, item: null, sessions: {}, latest: post(11) },
+      result_get: { ok: true, item: race({ mine: [] }) },
+      result_claim: (b: Row) => (b.p_row === 'p1035' ? { ok: false, error: 'taken' } : { ok: true, status: 'claimed', link: 40 }),
+    }, calls);
+    await page.evaluate(`_rslOpen('11')`);
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-ask')).toContainText('Is this you?');
+    await expect(pg.locator('.rsb-ask')).toContainText('Spec Rider');
+    await expect(pg.locator('.rsb-you:not(.rsb-ask)')).toHaveCount(0);
+    await pg.locator('.rsb-ask .rsb-claim').click();
+    await expect.poll(() => calls.find((c) => c.fn === 'result_claim')?.body).toMatchObject({ p_id: 'c1', p_token: 'tok-spec', p_rid: 11, p_row: 'p1042', p_legs: [] });
+    await expect(pg.locator('.rsb-ask')).toHaveCount(0);
+    await expect(pg.locator('.rsb-you .rsm-wait')).toHaveText('Waiting for approval');
+    await expect(pg.locator('.rsb-open .rsb-note')).toHaveText('Sent. It will show on your account once our team confirms it.');
+    // one row of individuals is theirs at most: another finisher's opened row has no ask
+    await pg.locator('.rsb-row-b').first().click();
+    await expect(pg.locator('.rsb-open .rsb-claim')).toHaveCount(0);
+    // a relay: the legs first
+    await pg.locator('.rsb-tab', { hasText: 'Team Sprint' }).click();
+    await pg.locator('.rsb-row-b').click();
+    await pg.locator('.rsb-open .rsb-claim').click();
+    await expect(pg.locator('.rsb-open .rsb-note.rsb-bad')).toHaveText('Choose your part of the race first.');
+    await pg.locator('.rsb-open .rsb-mine .rsb-pill', { hasText: 'Bike' }).click();
+    await pg.locator('.rsb-open .rsb-claim').click();
+    await expect.poll(() => calls.filter((c) => c.fn === 'result_claim').map((c) => [c.body.p_row, c.body.p_legs])).toEqual([['p1042', []], ['p1127', ['bike']]]);
+    await expect(pg.locator('.rsb-you')).toContainText('Bike 30:56');
+  });
+
+  test('a refused ask says why', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race({ mine: [] }) },
+      result_claim: { ok: false, error: 'taken' } }, calls, {}, 'Giulia Bennici');
+    await page.evaluate(`_rslOpen('11')`);
+    const pg = page.locator('#rsl-page');
+    await pg.locator('.rsb-ask .rsb-claim').click();
+    await expect(pg.locator('.rsb-open .rsb-note.rsb-bad')).toHaveText('This result is already linked to another account. Contact us if it is yours.');
+    await expect(pg.locator('.rsb-ask')).toHaveCount(1);
+  });
+
+  test('staff linked a result: the pop-up once, and See my result opens the board on it', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, {
+      results_popup: { ok: true, item: null, sessions: {}, latest: post(11), linked: lcard(31, 4) },
+      result_get: { ok: true, item: race({ mine: [{ link: 31, row: 'p1042', legs: [], status: 'linked' }] }) },
+    }, calls);
+    const box = page.locator('#confirm-modal .rsl-linked');
+    await expect(box.locator('#rsl-pop-t')).toHaveText('Your result is on your account');
+    await expect(box).toContainText('Spec Rider');
+    await expect(box).toContainText('Individual Olympic');
+    await expect(box).toContainText('5/5');
+    await expect(box.locator('.rsb-time')).toHaveText('2:40:10');
+    await expect.poll(() => calls.filter((c) => c.fn === 'result_link_seen').map((c) => c.body.p_link)).toEqual([31]);
+    await box.locator('.rsl-mine').click();
+    await expect(box).toHaveCount(0);
+    await expect(page.locator('#rsl-page .rsb-row.rsb-open')).toContainText('Spec Rider');
+    // not again in this page life
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+    await page.evaluate(`_forceRatingPrompt()`);
+    await expect(page.locator('#confirm-modal .rsl-linked')).toHaveCount(0);
+  });
+});
+
 // ── Staff: People > Results ────────────────────────────────────────────────────────────────────────────────────────
 type StaffDb = { items: Row[]; calls: Call[] };
 async function staffDb(page: Page, db: StaffDb) {
@@ -373,5 +483,19 @@ test.describe('@build race results', () => {
     expect(await page.evaluate(`_rslLoad()`)).toBe(true);
     const bad = await page.evaluate(`Object.entries(RSF_T).filter(([,r])=>r.length!==11||r.some(w=>!w)).map(([k])=>k)`);
     expect(bad).toEqual([]);
+  });
+
+  test('no style attribute in the markup rider-results.js writes: the policy refuses it, a run-time value goes in data-cssv', async ({ page }) => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'rider-results.js'), 'utf8').replace(/^\/\/.*$/gm, '');
+    expect(src).not.toMatch(/style\s*=\s*["'`$]/);
+    expect(src).not.toMatch(/setAttribute\(\s*['"]style/);
+    // and the values land through the page's own observer: the bar's shares and the wide table's columns
+    const calls: Call[] = [];
+    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race() } }, calls);
+    await page.evaluate(`_rslOpen('11')`);
+    const pg = page.locator('#rsl-page');
+    await pg.locator('.rsb-row-b').first().click();
+    await expect.poll(() => pg.locator('.rsb-open .rsb-seg').first().evaluate((el) => getComputedStyle(el).flexGrow)).toBe(String(23 * 60 + 18));
+    await expect.poll(() => pg.locator('.rsb-table').evaluate((el) => (el as HTMLElement).style.getPropertyValue('--rsb-cols'))).toContain('84px 84px 84px');
   });
 });

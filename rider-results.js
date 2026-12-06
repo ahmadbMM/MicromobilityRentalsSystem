@@ -10,7 +10,8 @@
 // The text is the post's own: Arabic when the page is Arabic and staff wrote it, else English. The page's own words are in
 // eleven languages below. A file of its own, fetched when first needed; the build stamps its address (RSL_V). What it takes
 // from the page comes in window._rslDeps (app.src.html _rslLoad). Hand-written, not generated.
-/* global S, sb, esc, _on, _EV, _EL, closeConfirm */
+// No style="..." in the markup: the page's policy refuses it. A run-time value goes in data-cssv (the page sets it).
+/* global S, sb, esc, _on, _EV, _EL, _P, _cssv, closeConfirm */
 const RSF_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const RSF_T = {
   empty: ['No results posted yet', 'لا توجد نتائج منشورة بعد', 'Aucun résultat publié pour le moment', 'Aún no hay resultados publicados', 'Ainda não há resultados publicados', 'ابھی کوئی نتائج شائع نہیں ہوئے', 'अभी कोई परिणाम प्रकाशित नहीं हुआ', 'Wala pang nai-post na resulta', 'अहिलेसम्म कुनै नतिजा प्रकाशित भएको छैन', 'এখনও কোনো ফলাফল প্রকাশিত হয়নি', 'Belum ada keputusan diterbitkan'],
@@ -60,6 +61,22 @@ const RSF_T = {
   faster: ['{t} faster than average', 'أسرع من المتوسط بـ {t}', '{t} plus rapide que la moyenne', '{t} más rápido que el promedio', '{t} mais rápido que a média', 'اوسط سے {t} تیز', 'औसत से {t} तेज़', '{t} mas mabilis kaysa karaniwan', 'औसतभन्दा {t} छिटो', 'গড়ের চেয়ে {t} দ্রুত', '{t} lebih pantas daripada purata'],
   slower: ['{t} slower than average', 'أبطأ من المتوسط بـ {t}', '{t} plus lent que la moyenne', '{t} más lento que el promedio', '{t} mais lento que a média', 'اوسط سے {t} سست', 'औसत से {t} धीमा', '{t} mas mabagal kaysa karaniwan', 'औसतभन्दा {t} ढिलो', 'গড়ের চেয়ে {t} ধীর', '{t} lebih perlahan daripada purata'],
   best: ['Strongest leg', 'أقوى مرحلة', 'Meilleure épreuve', 'Mejor segmento', 'Melhor segmento', 'بہترین مرحلہ', 'सबसे मज़बूत चरण', 'Pinakamalakas na bahagi', 'सबैभन्दा बलियो चरण', 'সেরা ধাপ', 'Segmen terkuat'],
+  // results linked to the account (2026-12-06, migration 20261206230000)
+  mine: ['My results', 'نتائجي', 'Mes résultats', 'Mis resultados', 'Os meus resultados', 'میرے نتائج', 'मेरे परिणाम', 'Mga resulta ko', 'मेरा नतिजा', 'আমার ফলাফল', 'Keputusan saya'],
+  pbs: ['Personal bests', 'أفضل أرقامي', 'Records personnels', 'Mejores marcas', 'Recordes pessoais', 'ذاتی بہترین', 'व्यक्तिगत सर्वश्रेष्ठ', 'Pinakamahusay kong oras', 'व्यक्तिगत उत्कृष्ट', 'ব্যক্তিগত সেরা', 'Rekod peribadi'],
+  wait: ['Waiting for approval', 'بانتظار الموافقة', 'En attente de validation', 'Pendiente de aprobación', 'A aguardar aprovação', 'منظوری کا انتظار', 'स्वीकृति की प्रतीक्षा', 'Naghihintay ng pag-apruba', 'स्वीकृतिको प्रतीक्षामा', 'অনুমোদনের অপেক্ষায়', 'Menunggu kelulusan'],
+  thisMe: ['This is me', 'هذا أنا', 'C’est moi', 'Soy yo', 'Sou eu', 'یہ میں ہوں', 'यह मैं हूँ', 'Ako ito', 'यो म हुँ', 'এটা আমি', 'Ini saya'],
+  isYou: ['Is this you?', 'هل هذا أنت؟', 'Est-ce vous ?', '¿Eres tú?', 'É você?', 'کیا یہ آپ ہیں؟', 'क्या यह आप हैं?', 'Ikaw ba ito?', 'के यो तपाईं हुनुहुन्छ?', 'এটা কি আপনি?', 'Adakah ini anda?'],
+  claimSent: ['Sent. It will show on your account once our team confirms it.', 'تم الإرسال. ستظهر في حسابك بعد تأكيد فريقنا.', 'Envoyé. Il apparaîtra sur votre compte après confirmation par notre équipe.', 'Enviado. Aparecerá en tu cuenta cuando nuestro equipo lo confirme.', 'Enviado. Aparecerá na sua conta quando a nossa equipa confirmar.', 'بھیج دیا گیا۔ ہماری ٹیم کی تصدیق کے بعد یہ آپ کے اکاؤنٹ میں نظر آئے گا۔', 'भेज दिया गया। हमारी टीम की पुष्टि के बाद यह आपके खाते में दिखेगा।', 'Naipadala na. Lalabas ito sa account mo kapag nakumpirma ng aming team.', 'पठाइयो। हाम्रो टोलीले पुष्टि गरेपछि यो तपाईंको खातामा देखिनेछ।', 'পাঠানো হয়েছে। আমাদের দল নিশ্চিত করলে এটি আপনার অ্যাকাউন্টে দেখা যাবে।', 'Dihantar. Ia akan dipaparkan dalam akaun anda selepas pasukan kami mengesahkannya.'],
+  claimCancel: ['Cancel request', 'إلغاء الطلب', 'Annuler la demande', 'Cancelar solicitud', 'Cancelar pedido', 'درخواست منسوخ کریں', 'अनुरोध रद्द करें', 'Kanselahin ang hiling', 'अनुरोध रद्द गर्नुहोस्', 'অনুরোধ বাতিল করুন', 'Batalkan permintaan'],
+  eTaken: ['This result is already linked to another account. Contact us if it is yours.', 'هذه النتيجة مرتبطة بحساب آخر. تواصل معنا إن كانت لك.', 'Ce résultat est déjà lié à un autre compte. Contactez-nous s’il est à vous.', 'Este resultado ya está vinculado a otra cuenta. Contáctanos si es tuyo.', 'Este resultado já está ligado a outra conta. Contacte-nos se for seu.', 'یہ نتیجہ پہلے ہی کسی اور اکاؤنٹ سے منسلک ہے۔ اگر یہ آپ کا ہے تو ہم سے رابطہ کریں۔', 'यह परिणाम पहले से किसी और खाते से जुड़ा है। अगर यह आपका है तो हमसे संपर्क करें।', 'Naka-link na ang resultang ito sa ibang account. Makipag-ugnayan sa amin kung sa iyo ito.', 'यो नतिजा पहिले नै अर्को खातासँग जोडिएको छ। यो तपाईंको हो भने हामीलाई सम्पर्क गर्नुहोस्।', 'এই ফলাফল ইতিমধ্যে অন্য অ্যাকাউন্টের সাথে যুক্ত। এটি আপনার হলে আমাদের সাথে যোগাযোগ করুন।', 'Keputusan ini sudah dipautkan ke akaun lain. Hubungi kami jika ia milik anda.'],
+  eDeclined: ['Our team could not confirm this result as yours. Contact us if that is a mistake.', 'لم يتمكن فريقنا من تأكيد أن هذه النتيجة لك. تواصل معنا إن كان ذلك خطأ.', 'Notre équipe n’a pas pu confirmer que ce résultat est le vôtre. Contactez-nous en cas d’erreur.', 'Nuestro equipo no pudo confirmar que este resultado es tuyo. Contáctanos si es un error.', 'A nossa equipa não conseguiu confirmar que este resultado é seu. Contacte-nos se for um engano.', 'ہماری ٹیم اس نتیجے کی آپ کے نام تصدیق نہیں کر سکی۔ اگر یہ غلطی ہے تو ہم سے رابطہ کریں۔', 'हमारी टीम इस परिणाम की आपके नाम पुष्टि नहीं कर सकी। अगर यह गलती है तो हमसे संपर्क करें।', 'Hindi nakumpirma ng aming team na sa iyo ang resultang ito. Makipag-ugnayan sa amin kung mali ito.', 'हाम्रो टोलीले यो नतिजा तपाईंको हो भनी पुष्टि गर्न सकेन। यो गल्ती हो भने हामीलाई सम्पर्क गर्नुहोस्।', 'আমাদের দল এই ফলাফল আপনার বলে নিশ্চিত করতে পারেনি। এটি ভুল হলে আমাদের সাথে যোগাযোগ করুন।', 'Pasukan kami tidak dapat mengesahkan keputusan ini milik anda. Hubungi kami jika ini satu kesilapan.'],
+  eLimit: ['You have several requests waiting. Please wait for our team to answer them.', 'لديك عدة طلبات بانتظار الرد. يرجى انتظار رد فريقنا.', 'Vous avez plusieurs demandes en attente. Merci d’attendre la réponse de notre équipe.', 'Tienes varias solicitudes pendientes. Espera la respuesta de nuestro equipo.', 'Tem vários pedidos pendentes. Aguarde a resposta da nossa equipa.', 'آپ کی کئی درخواستیں زیر التوا ہیں۔ براہ کرم ہماری ٹیم کے جواب کا انتظار کریں۔', 'आपके कई अनुरोध लंबित हैं। कृपया हमारी टीम के उत्तर की प्रतीक्षा करें।', 'Marami kang hiling na naghihintay. Pakihintay ang sagot ng aming team.', 'तपाईंका धेरै अनुरोध पर्खाइमा छन्। कृपया हाम्रो टोलीको जवाफ पर्खनुहोस्।', 'আপনার বেশ কয়েকটি অনুরোধ অপেক্ষায় আছে। অনুগ্রহ করে আমাদের দলের উত্তরের অপেক্ষা করুন।', 'Anda mempunyai beberapa permintaan yang menunggu. Sila tunggu jawapan pasukan kami.'],
+  eLegs: ['Choose your part of the race first.', 'اختر مرحلتك في السباق أولاً.', 'Choisissez d’abord votre partie de la course.', 'Elige primero tu parte de la carrera.', 'Escolha primeiro a sua parte da prova.', 'پہلے ریس میں اپنا حصہ منتخب کریں۔', 'पहले दौड़ में अपना हिस्सा चुनें।', 'Piliin muna ang bahagi mo sa karera.', 'पहिले दौडमा आफ्नो भाग छान्नुहोस्।', 'প্রথমে রেসে আপনার অংশ বেছে নিন।', 'Pilih bahagian perlumbaan anda dahulu.'],
+  yourLegs: ['Your part of the race', 'مرحلتك في السباق', 'Votre partie de la course', 'Tu parte de la carrera', 'A sua parte da prova', 'ریس میں آپ کا حصہ', 'दौड़ में आपका हिस्सा', 'Ang bahagi mo sa karera', 'दौडमा तपाईंको भाग', 'রেসে আপনার অংশ', 'Bahagian perlumbaan anda'],
+  linkedT: ['Your result is on your account', 'نتيجتك أُضيفت إلى حسابك', 'Votre résultat est sur votre compte', 'Tu resultado está en tu cuenta', 'O seu resultado está na sua conta', 'آپ کا نتیجہ آپ کے اکاؤنٹ میں ہے', 'आपका परिणाम आपके खाते में है', 'Nasa account mo na ang resulta mo', 'तपाईंको नतिजा तपाईंको खातामा छ', 'আপনার ফলাফল আপনার অ্যাকাউন্টে আছে', 'Keputusan anda ada dalam akaun anda'],
+  seeMine: ['See my result', 'عرض نتيجتي', 'Voir mon résultat', 'Ver mi resultado', 'Ver o meu resultado', 'میرا نتیجہ دیکھیں', 'मेरा परिणाम देखें', 'Tingnan ang resulta ko', 'मेरो नतिजा हेर्नुहोस्', 'আমার ফলাফল দেখুন', 'Lihat keputusan saya'],
+  onAcc: ['On your account', 'في حسابك', 'Sur votre compte', 'En tu cuenta', 'Na sua conta', 'آپ کے اکاؤنٹ میں', 'आपके खाते में', 'Nasa account mo', 'तपाईंको खातामा', 'আপনার অ্যাকাউন্টে', 'Dalam akaun anda'],
   cert: ['Certificate', 'الشهادة', 'Certificat', 'Certificado', 'Certificado', 'سرٹیفکیٹ', 'प्रमाणपत्र', 'Sertipiko', 'प्रमाणपत्र', 'সনদ', 'Sijil'],
 };
 function _rsfT(k) {
@@ -155,6 +172,7 @@ async function _rsfPage(force) {
   if (S._rsb) { _rsbPage(host); return; } // one post is open
   const c = _rsfCust(), id = c ? c.id : '';
   const L = S._rslL && S._rslL.id === id ? S._rslL : null;
+  _rsmLoad(force); // the account's own results, above the posts
   if (L && L.items) host.innerHTML = _rsfListHtml(L.items);
   else { const sk = _rsfDep().skel; host.innerHTML = sk ? sk() : ''; }
   if (!force && L && L.items && Date.now() - L.at < 6e4) return;
@@ -169,8 +187,9 @@ async function _rsfPage(force) {
 }
 function _rsfReload() { _rsfPage(true); }
 function _rsfListHtml(items) {
-  if (!items.length) return `<p class="rsl-note">${esc(_rsfT('empty'))}</p>`;
-  return `<ul class="rsl-list">${items.map((x) => {
+  const mine = `<div id="rsm-box">${_rsmHtml()}</div>`;
+  if (!items.length) return `${mine}<p class="rsl-note">${esc(_rsfT('empty'))}</p>`;
+  return `${mine}<ul class="rsl-list">${items.map((x) => {
     const ev = _rsfPick(x, 'event', 'event_ar'), ti = _rsfPick(x, 'title', 'title_ar'), dt = _rsfDate(x.date || x.published_at);
     return `<li><button type="button" class="rsl-item" data-on-click="${_on('_rsfOpenId', String(x.id))}">
       <span class="rsl-item-ic">${_rsfIc('flag', 20)}</span><span class="rsl-item-tx"><strong><bdi>${esc(ti)}</bdi></strong>
@@ -259,7 +278,7 @@ function _rsbCName(c) { return (S.lang === 'ar' && c.name_ar) || c.name; }
 // Open a post as a page. item: the whole post when the caller holds it (result_get's item, with its `detail` key).
 function _rsbGo(id, item, o) {
   closeConfirm(); S._rslShow = null;
-  S._rsb = { id: Number(id), item: item && typeof item === 'object' && 'detail' in item ? item : null, only: !!(o && o.only), k: '', q: '', g: '', ag: '', sort: 'finish', open: '' };
+  S._rsb = { id: Number(id), item: item && typeof item === 'object' && 'detail' in item ? item : null, only: !!(o && o.only), want: (o && o.row) || '', k: '', q: '', g: '', ag: '', sort: 'finish', open: '' };
   _rsfPage(true); _rsfTop();
 }
 async function _rsbPage(host) {
@@ -281,7 +300,13 @@ function _rsbDraw(host) {
   if (!B.k || !B.d.contests.some((c) => c.k === B.k)) B.k = B.d.contests[0].k;
   const ev = _rsfPick(it, 'event', 'event_ar'), ti = _rsfPick(it, 'title', 'title_ar'), body = _rsfPick(it, 'body', 'body_ar'), dt = _rsfDate(it.date);
   const links = B.d.contests.filter((c) => c.link);
-  const mine = _rsbMine(B.d), typing = document.activeElement && document.activeElement.id === 'rsb-q';
+  if (B.want) { const w = B.d.rows.find((r) => r.id === B.want); B.want = ''; if (w) { B.k = w.k; B.open = String(w.i); B.show = w.i; } } // My results opened it on a row
+  // the viewer's own rows: linked or asked for (result_get's `mine`), then rows of their name they may ask for
+  const ML = _rsbLinks(), has = new Set(ML.map((m) => m.row));
+  const mine = Array.isArray(it.mine) ? ML.map((m) => ({ r: B.d.rows.find((r) => r.id === m.row), m })).filter((x) => x.r)
+    : _rsbMine(B.d).map((r) => ({ r, m: { row: r.id, legs: [], status: 'linked' } })); // the database before links: the rows of the account's name, as before
+  const ask = _rsbCanAsk() ? _rsbMine(B.d).filter((r) => r.id && !has.has(r.id) && !_rsbHasIn(r.k)) : [];
+  const typing = document.activeElement && document.activeElement.id === 'rsb-q';
   const ph = /^data:image\/(jpeg|png|webp);base64,/.test(String(it.photo_url || '')) ? it.photo_url : '';
   host.innerHTML = `<header class="rsb-head">${ph ? `<img class="rsl-photo" src="${esc(ph)}" alt="">` : ''}
       <div class="rsl-ev">${_rsfIc('flag', 16)} <bdi>${esc(ev)}</bdi>${dt ? ` · <bdi>${esc(dt)}</bdi>` : ''}</div>
@@ -291,10 +316,9 @@ function _rsbDraw(host) {
         ${!links.length ? `<a class="rsb-chip" href="${esc(_rsfLink(it.link))}" target="_blank" rel="noopener noreferrer">${esc(_rsfT('full'))}</a>` : ''}</div>` : ''}
     </header>
     ${mine.length ? `<section class="rsb-you" aria-label="${esc(_rsfT('you'))}"><span class="rsb-you-k">${_rsfIc('person', 16)} ${esc(_rsfT('you'))}</span>
-      ${mine.slice(0, 3).map((r) => { const c = B.d.contests.find((x) => x.k === r.k);
-        return `<button type="button" class="rsb-you-row" data-on-click="${_on('_rsbShowRow', String(r.i))}"><span class="rsb-place">${esc(String(r.r || '–'))}</span>
-          <span class="rsb-rt"><strong><bdi>${esc(r.n)}</bdi></strong><span class="rsb-sub"><bdi>${esc(_rsbCName(c))}</bdi>${r.b ? ` · ${esc(_rsfT('bib'))} <bdi dir="ltr">${esc(r.b)}</bdi>` : ''}</span></span>
-          <span class="rsb-time" dir="ltr">${esc(r.t)}</span></button>`; }).join('')}</section>` : ''}
+      ${mine.slice(0, 6).map((x) => _rsbYouRow(x.r, x.m)).join('')}</section>` : ''}
+    ${ask.length ? `<section class="rsb-you rsb-ask" aria-label="${esc(_rsfT('isYou'))}"><span class="rsb-you-k">${_rsfIc('help', 16)} ${esc(_rsfT('isYou'))}</span>
+      ${ask.slice(0, 3).map((r) => _rsbYouRow(r, null)).join('')}</section>` : ''}
     <div class="rsb-search"><span class="rsb-search-ic">${_rsbIcS(18)}</span>
       <input id="rsb-q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(_rsfT('search'))}" aria-label="${esc(_rsfT('search'))}" value="${esc(B.q)}" data-on-input="${_on('_rsbQ', _P('value'))}"></div>
     <div class="rsb-tabs" role="tablist">${B.d.contests.map((c) => `<button type="button" role="tab" class="rsb-tab" aria-selected="${c.k === B.k}" data-on-click="${_on('_rsbTab', c.k)}"><bdi>${esc(_rsbCName(c))}</bdi></button>`).join('')}</div>
@@ -302,7 +326,57 @@ function _rsbDraw(host) {
     <div id="rsb-ctl" class="rsb-ctl"></div>
     <div id="rsb-list" class="rsb-list-wrap"></div>`;
   _rsbList();
+  if (B.show != null) { const el = document.querySelector(`.rsb-row[data-i="${B.show}"]`); B.show = null; if (el) try { el.scrollIntoView({ block: 'center' }); } catch (_) {} }
   if (typing) { const q = document.getElementById('rsb-q'); if (q) { q.focus({ preventScroll: true }); try { q.setSelectionRange(q.value.length, q.value.length); } catch (_) {} } } // a redraw mid-search keeps the box
+}
+// Asking needs the database's links (migration 20261206230000: result_get then answers `mine`).
+function _rsbCanAsk() { const it = S._rsb && S._rsb.item; return !!_rsfCust() && !!it && Array.isArray(it.mine); }
+// The viewer's links on this post, and whether one is in a contest of individuals (one row there is theirs at most).
+function _rsbLinks() { const it = S._rsb && S._rsb.item; return _rsfCust() && it && Array.isArray(it.mine) ? it.mine.filter((m) => m && typeof m.row === 'string') : []; }
+function _rsbHasIn(k) { const B = S._rsb, c = B.d.contests.find((x) => x.k === k); return !!c && !c.team && _rsbLinks().some((m) => { const r = B.d.rows.find((y) => y.id === m.row); return r && r.k === k; }); }
+// A row in Your result / Is this you?: m its link (linked or waiting), null a row of the viewer's name to ask for.
+function _rsbYouRow(r, m) {
+  const B = S._rsb, c = B.d.contests.find((x) => x.k === r.k), legs = m && Array.isArray(m.legs) ? m.legs.filter((k) => r.legs.some((L) => L.k === k)) : [];
+  const one = c.team && legs.length === 1 ? r.legs.find((L) => L.k === legs[0]) : null; // a relay's one leg: its time is theirs
+  return `<div class="rsb-you-w"><button type="button" class="rsb-you-row" data-on-click="${_on('_rsbShowRow', String(r.i))}"><span class="rsb-place">${esc(String((one ? one.r : r.r) || '–'))}</span>
+      <span class="rsb-rt"><strong><bdi>${esc(r.n)}</bdi></strong><span class="rsb-sub"><bdi>${esc(_rsbCName(c))}</bdi>${r.b ? ` · ${esc(_rsfT('bib'))} <bdi dir="ltr">${esc(r.b)}</bdi>` : ''}</span>
+        ${legs.length ? `<span class="rsb-sub">${esc(_rsfT('yourLegs'))}: ${legs.map((k) => { const L = r.legs.find((y) => y.k === k); return `${esc(_rsbLegName(k))} <bdi dir="ltr">${esc(L.t)}</bdi>`; }).join(' · ')}</span>` : ''}
+        ${m && m.status === 'claimed' ? `<span class="rsm-wait">${esc(_rsfT('wait'))}</span>` : ''}</span>
+      <span class="rsb-time" dir="ltr">${esc(one ? one.t : r.t)}</span></button>
+    ${m ? '' : `<button type="button" class="btn-primary btn-sm rsb-claim" data-on-click="${_on('_rsbClaim', String(r.i))}">${esc(_rsfT('thisMe'))}</button>`}</div>`;
+}
+// "This is me": the ask goes to staff (result_claim). A team's row: with the legs picked in the opened row (B.pick).
+async function _rsbClaim(i) {
+  const B = S._rsb, r = B && B.d.rows[Number(i)]; if (!r || !r.id || B.claiming) return;
+  const c = B.d.contests.find((x) => x.k === r.k), legs = c.team ? (B.pick && B.pick.i === r.i ? B.pick.legs : []) : [];
+  if (c.team && !legs.length) { B.note = { i: r.i, bad: true, msg: _rsfT('eLegs') }; B.open = String(r.i); _rsbList(); return; }
+  B.claiming = true;
+  let a; try { a = await sb.rpc('result_claim', { ..._rsfTok(), p_rid: B.id, p_row: r.id, p_legs: legs }); } catch (e) { a = { error: e }; }
+  if (S._rsb !== B) return; B.claiming = false;
+  const d = a && !a.error ? a.data : null;
+  if (d && d.ok) {
+    if (!Array.isArray(B.item.mine)) B.item.mine = [];
+    if (!B.item.mine.some((m) => m.row === r.id)) B.item.mine.push({ link: d.link, row: r.id, legs, status: d.status || 'claimed' });
+    S._rsm = null; B.pick = null; B.note = { i: r.i, bad: false, msg: _rsfT(d.status === 'linked' ? 'onAcc' : 'claimSent') };
+  } else {
+    const k = { taken: 'eTaken', declined: 'eDeclined', limit: 'eLimit', legs: 'eLegs', gone: 'gone', members: 'gone' }[d && d.error];
+    B.note = { i: r.i, bad: true, msg: _rsfT(k || 'errLoad') };
+  }
+  B.open = String(r.i); const h = document.getElementById('rsl-page'); if (h) _rsbDraw(h);
+}
+function _rsbPick(i, k) {
+  const B = S._rsb; if (!B.pick || B.pick.i !== Number(i)) B.pick = { i: Number(i), legs: [] };
+  B.pick.legs = B.pick.legs.includes(k) ? B.pick.legs.filter((x) => x !== k) : [...B.pick.legs, k]; B.note = null; _rsbList();
+}
+// In an opened row, for a signed-in rider: theirs (linked / waiting), or the ask.
+function _rsbClaimHtml(r, c) {
+  if (!_rsbCanAsk() || !r.id) return '';
+  const B = S._rsb, m = _rsbLinks().find((x) => x.row === r.id), note = B.note && B.note.i === r.i ? `<p class="rsb-note${B.note.bad ? ' rsb-bad' : ''}" role="status">${esc(B.note.msg)}</p>` : '';
+  if (m) return `<div class="rsb-mine"><span class="${m.status === 'claimed' ? 'rsm-wait' : 'rsb-on-acc'}">${esc(_rsfT(m.status === 'claimed' ? 'wait' : 'onAcc'))}</span>${note}</div>`;
+  if (!c.team && _rsbHasIn(r.k)) return '';
+  const picked = B.pick && B.pick.i === r.i ? B.pick.legs : [];
+  return `<div class="rsb-mine">${c.team ? `<div class="rsb-pills" role="group" aria-label="${esc(_rsfT('yourLegs'))}"><span class="rsb-pills-k">${esc(_rsfT('yourLegs'))}</span>${r.legs.map((L) => `<button type="button" class="rsb-pill" aria-pressed="${picked.includes(L.k)}" data-on-click="${_on('_rsbPick', String(r.i), L.k)}">${esc(_rsbLegName(L.k))}</button>`).join('')}</div>` : ''}
+    <button type="button" class="btn-secondary btn-sm rsb-claim" data-on-click="${_on('_rsbClaim', String(r.i))}">${_rsfIc('person', 14)} ${esc(_rsfT('thisMe'))}</button>${note}</div>`;
 }
 function _rsbQ(v) { S._rsb.q = String(v || '').slice(0, 60); _rsbList(); }
 function _rsbTab(k) { const B = S._rsb; B.k = k; B.g = ''; B.ag = ''; B.sort = 'finish'; B.open = ''; _rsbList(); }
@@ -359,7 +433,7 @@ function _rsbList() {
   // the columns' names, drawn on a wide screen only (the rows carry every leg's time there)
   const hk = (k, label) => `<span class="rsb-c${B.sort === k ? ' rsb-c-on' : ''}">${esc(label)}</span>`;
   const head = V.q ? '' : `<div class="rsb-hrow" aria-hidden="true"><span>${esc(_rsfT('place'))}</span><span>${esc(_rsfT(c.team ? 'team' : 'name'))}</span>${st.legKs.map((k) => hk(k, _rsbLegName(k))).join('')}${hk('finish', _rsfT('finish'))}<span class="rsb-c">${esc(_rsfT('behind'))}</span><span></span></div>`;
-  host.innerHTML = `${count}${pod}<div class="rsb-table${V.q ? ' rsb-q' : ''}${B.sort !== 'finish' && !V.q ? ' rsb-legsort' : ''}" style="--rsb-cols:${V.q ? '44px minmax(0,1fr) 92px 16px' : `44px minmax(0,1fr) ${st.legKs.map(() => '84px').join(' ')} 92px 84px 16px`}">${head}<ul class="rsb-list">${V.rows.map((x) => _rsbRowHtml(x, V)).join('')}</ul></div>`;
+  host.innerHTML = `${count}${pod}<div class="rsb-table${V.q ? ' rsb-q' : ''}${B.sort !== 'finish' && !V.q ? ' rsb-legsort' : ''}" data-cssv="${_cssv({ '--rsb-cols': V.q ? '44px minmax(0,1fr) 92px 16px' : `44px minmax(0,1fr) ${st.legKs.map(() => '84px').join(' ')} 92px 84px 16px` })}">${head}<ul class="rsb-list">${V.rows.map((x) => _rsbRowHtml(x, V)).join('')}</ul></div>`;
 }
 function _rsbRowHtml(x, V) {
   const B = S._rsb, r = x.r, c = B.d.contests.find((y) => y.k === r.k), st = B.d.stats[r.k], open = B.open === String(r.i);
@@ -379,7 +453,7 @@ function _rsbDetail(r, c) {
   const gapAg = !c.team && A && A.n > 1 ? _rsbGap(me, A.win) : '';
   const top = r.r && st.n > 1 ? Math.max(1, Math.ceil((r.r / st.n) * 100)) : 0;
   const tot = r.legs.reduce((a, L) => a + (Number.isFinite(_rsbSec(L.t)) ? _rsbSec(L.t) : 0), 0);
-  const bar = tot ? `<div class="rsb-bar" aria-hidden="true">${r.legs.map((L) => { const s = _rsbSec(L.t); return Number.isFinite(s) ? `<span class="rsb-seg rsb-l-${esc(L.k)}" style="flex:${s} 1 0"></span>` : ''; }).join('')}</div>
+  const bar = tot ? `<div class="rsb-bar" aria-hidden="true">${r.legs.map((L) => { const s = _rsbSec(L.t); return Number.isFinite(s) ? `<span class="rsb-seg rsb-l-${esc(L.k)}" data-cssv="${_cssv({ '--rsb-f': String(s) })}"></span>` : ''; }).join('')}</div>
     <div class="rsb-key">${r.legs.map((L) => `<span><i class="rsb-dot rsb-l-${esc(L.k)}"></i>${esc(_rsbLegName(L.k))}</span>`).join('')}</div>` : '';
   const rank = (label, p, n) => (p ? `<div class="rsb-rank"><span>${esc(label)}</span><strong dir="ltr">${esc(String(p))}${n ? `<small>/${n}</small>` : ''}</strong></div>` : '');
   // the strongest leg: the best place on a leg, when the places tell two legs apart
@@ -399,10 +473,93 @@ function _rsbDetail(r, c) {
     ${top || dAvg ? `<p class="rsb-sum">${[top ? `<strong>${esc(_rsfT('top').replace('{n}', String(top)))}</strong>` : '', dAvg ? `<span class="${dAvg < 0 ? 'rsb-up' : 'rsb-down'}">${esc(_rsfT(dAvg < 0 ? 'faster' : 'slower').replace('{t}', _rsbHms(Math.abs(dAvg))))}</span>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
     ${bar}
     ${r.legs.length ? `<ul class="rsb-legs" aria-label="${esc(_rsfT('leg'))}">${r.legs.map(legLi).join('')}</ul>` : ''}
+    ${_rsbClaimHtml(r, c)}
     <div class="rsb-outs">${cert ? `<a class="btn-secondary rsb-cert" href="${esc(cert)}" target="_blank" rel="noopener noreferrer">${_rsfIc('doc', 16)} ${esc(_rsfT('cert'))}</a>` : ''}
       ${c.link ? `<a class="rsb-org" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer">${_rsfIc('chain', 14)} ${esc(_rsfT('seeOrg'))}</a>` : ''}</div>
   </div>`;
 }
 
+// ── My results: the account's linked results (the user, 2026-12-06: "people can see their rankings and previous
+// participations from their account page"; migration 20261206230000) ──────────────────────────────────
+// my_results: each linked (or asked-for, waiting) row with its post, contest and how many finished. Above the posts on
+// the Results page: personal bests (the best finish among their own races and the best of each leg, a relay's own legs
+// counted, per distance: a contest's `d`), then a card per result that opens the board on their row.
+// S._rsm: {id, at, items}.
+async function _rsmLoad(force) {
+  const c = _rsfCust(); if (!c) return;
+  const M = S._rsm && S._rsm.id === c.id ? S._rsm : null;
+  if ((!force && M && Date.now() - M.at < 6e4) || S._rsmBusy) return;
+  S._rsmBusy = true;
+  let r; try { r = await sb.rpc('my_results', _rsfTok()); } catch (e) { r = { error: e }; }
+  S._rsmBusy = false;
+  const d = r && !r.error ? r.data : null;
+  if (!d || !d.ok) return; // not there yet (the database before the migration) or a failed read: the posts alone
+  S._rsm = { id: c.id, at: Date.now(), items: Array.isArray(d.items) ? d.items.filter((x) => x && x.row && x.result && x.contest) : [] };
+  const box = document.getElementById('rsm-box'); if (box && !S._rsb) box.innerHTML = _rsmHtml();
+}
+function _rsmClass(C) { return (S.lang === 'ar' && _rsbS(C.d_ar, 60)) || _rsbS(C.d, 60) || (S.lang === 'ar' && _rsbS(C.name_ar)) || _rsbS(C.name); }
+function _rsmLegs(x) { const L = x.row.legs && typeof x.row.legs === 'object' ? x.row.legs : {}; return (x.contest.team === true ? (Array.isArray(x.legs) ? x.legs : []) : Object.keys(L)).filter((k) => Array.isArray(L[k])).sort((a, b) => _rsbLegAt(a) - _rsbLegAt(b)); }
+function _rsmHtml() {
+  const c = _rsfCust(), M = c && S._rsm && S._rsm.id === c.id ? S._rsm.items : null;
+  if (!M || !M.length) return '';
+  return `<section class="rsm" aria-labelledby="rsm-h"><h2 id="rsm-h" class="rsm-h">${_rsfIc('person', 18)} ${esc(_rsfT('mine'))}</h2>
+    ${_rsmPbHtml(M.filter((x) => x.status === 'linked'))}
+    <ul class="rsm-list">${M.map(_rsmCard).join('')}</ul></section><h2 class="rsm-h">${_rsfIc('flag', 18)} ${esc(_rsfT('all'))}</h2>`;
+}
+function _rsmCard(x) {
+  const R = x.result, C = x.contest, r = x.row, team = C.team === true, wait = x.status === 'claimed', legs = team ? _rsmLegs(x) : [];
+  const one = legs.length === 1 ? r.legs[legs[0]] : null, dt = _rsfDate(R.date);
+  const place = one ? _rsbN(one[2]) : _rsbN(r.r), n = _rsbN(x.n);
+  return `<li class="rsm-li"><button type="button" class="rsm-card" data-on-click="${_on('_rsmOpen', String(R.id), _rsbS(r.id, 40))}">
+      <span class="rsb-place${place && place <= 3 ? ' rsb-top' : ''}">${esc(String(place || '–'))}</span>
+      <span class="rsb-rt"><strong><bdi>${esc(_rsfPick(R, 'event', 'event_ar'))}</bdi></strong>
+        <span class="rsb-sub"><bdi>${esc((S.lang === 'ar' && _rsbS(C.name_ar)) || _rsbS(C.name))}</bdi>${dt ? ` · <bdi>${esc(dt)}</bdi>` : ''}${place && n ? ` · <bdi dir="ltr">${place}/${n}</bdi>` : ''}</span>
+        ${team ? `<span class="rsb-sub"><bdi>${esc(_rsbS(r.n))}</bdi>${legs.length ? ` · ${legs.map((k) => `${esc(_rsbLegName(k))} <bdi dir="ltr">${esc(_rsbS(r.legs[k][0], 20))}</bdi>`).join(' · ')}` : ''}</span>` : ''}
+        ${wait ? `<span class="rsm-wait">${esc(_rsfT('wait'))}</span>` : ''}</span>
+      <span class="rsb-time" dir="ltr">${esc(one ? _rsbS(one[0], 20) : _rsbS(r.t, 20))}</span>${_rsfIc('go', 14, 1)}</button>
+    ${wait ? `<button type="button" class="btn-secondary btn-sm rsm-cancel" data-on-click="${_on('_rsmCancel', String(x.link))}">${esc(_rsfT('claimCancel'))}</button>` : ''}</li>`;
+}
+// The best finish (their own races, not a relay's) and the best of each leg (a relay's own legs too), per distance.
+function _rsmPbHtml(linked) {
+  const G = new Map();
+  for (const x of linked) {
+    const cls = _rsmClass(x.contest), ev = _rsfPick(x.result, 'event', 'event_ar'), g = G.get(cls) || { fin: null, legs: {} }; G.set(cls, g);
+    if (x.contest.team !== true) { const s = _rsbSec(x.row.t); if (Number.isFinite(s) && (!g.fin || s < g.fin.s)) g.fin = { s, t: _rsbS(x.row.t, 20), ev }; }
+    for (const k of _rsmLegs(x)) { const t = _rsbS(x.row.legs[k][0], 20), s = _rsbSec(t); if (Number.isFinite(s) && (!g.legs[k] || s < g.legs[k].s)) g.legs[k] = { s, t, ev }; }
+  }
+  const cell = (label, b) => `<div class="rsb-stat"><span>${esc(label)}</span><strong dir="ltr">${esc(b.t)}</strong><small><bdi>${esc(b.ev)}</bdi></small></div>`;
+  const rows = [...G].map(([cls, g]) => { const ks = Object.keys(g.legs).sort((a, b) => _rsbLegAt(a) - _rsbLegAt(b));
+    return g.fin || ks.length ? `<div class="rsm-pb"><h4><bdi>${esc(cls)}</bdi></h4><div class="rsb-stats rsm-pb-g">${g.fin ? cell(_rsfT('finish'), g.fin) : ''}${ks.map((k) => cell(_rsbLegName(k), g.legs[k])).join('')}</div></div>` : ''; }).join('');
+  return rows ? `<div class="rsm-pbs"><h3 class="rsm-h3">${esc(_rsfT('pbs'))}</h3>${rows}</div>` : '';
+}
+function _rsmOpen(rid, row) { _rsbGo(String(rid), null, { row: String(row || '') }); }
+async function _rsmCancel(link) {
+  let r; try { r = await sb.rpc('result_claim_cancel', { ..._rsfTok(), p_link: Number(link) }); } catch (e) { r = { error: e }; }
+  if (r && !r.error && S._rsm) { S._rsm.items = S._rsm.items.filter((x) => String(x.link) !== String(link)); const box = document.getElementById('rsm-box'); if (box) box.innerHTML = _rsmHtml(); }
+}
+// The start-up chain's other pop-up: staff linked a result to the account (results_popup's `linked`, shown once).
+function _rsfLinked(x) {
+  if (!x || !x.row || !x.result || !x.contest) return;
+  const m = document.getElementById('confirm-modal'); if (!m) return;
+  const R = x.result, C = x.contest, r = x.row, team = C.team === true, legs = team ? _rsmLegs(x) : [], dt = _rsfDate(R.date);
+  const place = _rsbN(r.r), n = _rsbN(x.n);
+  S._rslShow = { id: 'l' + x.link };
+  m.style.display = 'block';
+  m.innerHTML = `<div class="modal-backdrop cm-backdrop" data-on-click="${_on('_on_rsf_bd', _EV, _EL)}">
+    <div class="confirm-box cm-box rsl-box rsl-linked" role="dialog" aria-modal="true" aria-labelledby="rsl-pop-t">
+      <div class="chrome-dh10"><div class="chrome-dt" id="rsl-pop-t">${esc(_rsfT('linkedT'))}</div>
+        <button type="button" data-on-click="${_on('_rsfClose')}" aria-label="${esc(_rsfT('close'))}" class="chrome-xt x-close">&times;</button></div>
+      <div class="rsl-pop-body"><div class="rsl-ev">${_rsfIc('flag', 16)} <bdi>${esc(_rsfPick(R, 'event', 'event_ar'))}</bdi>${dt ? ` · <bdi>${esc(dt)}</bdi>` : ''}</div>
+        <div class="rsb-you-row rsl-linked-row"><span class="rsb-place${place && place <= 3 ? ' rsb-top' : ''}">${esc(String(place || '–'))}</span>
+          <span class="rsb-rt"><strong><bdi>${esc(_rsbS(r.n))}</bdi></strong><span class="rsb-sub"><bdi>${esc((S.lang === 'ar' && _rsbS(C.name_ar)) || _rsbS(C.name))}</bdi>${place && n ? ` · <bdi dir="ltr">${place}/${n}</bdi>` : ''}</span>
+            ${legs.length ? `<span class="rsb-sub">${esc(_rsfT('yourLegs'))}: ${legs.map((k) => `${esc(_rsbLegName(k))} <bdi dir="ltr">${esc(_rsbS(r.legs[k][0], 20))}</bdi>`).join(' · ')}</span>` : ''}</span>
+          <span class="rsb-time" dir="ltr">${esc(_rsbS(r.t, 20))}</span></div></div>
+      <div class="cm-actions"><button type="button" class="btn-secondary rsl-ok" data-on-click="${_on('_rsfClose')}">${esc(_rsfT('close'))}</button>
+        <button type="button" class="btn-primary rsl-mine" data-on-click="${_on('_rsmOpen', String(R.id), _rsbS(r.id, 40))}">${esc(_rsfT('seeMine'))}</button></div>
+    </div></div>`;
+  try { const b = m.querySelector('.rsl-mine'); if (b) b.focus({ preventScroll: true }); } catch (_) {}
+}
+
+window._rsfLinked = _rsfLinked;
 window._rsfPage = _rsfPage;
 window._rsfOpen = _rsfOpen;
