@@ -342,10 +342,8 @@ grant execute on function public.staff_set_vvip(text[], boolean, bigint, bigint,
 -- 8. Once: a VIP's upcoming free row on a session without a bike, free by the tag (own name, no code), whose fare is
 --    above 0, goes back to unpaid at that fare (the user's pick: charge them). Past rides are never changed.
 update public.queue_entries q
-   set paid = false, price = f.fare
-  from customers c,
-       sessions s,
-       lateral (select _fare_now(q.session_id, q.id, q.type_preference) fare) f
+   set paid = false, price = _fare_now(q.session_id, q.id, q.type_preference)
+  from customers c, sessions s
  where c.id = q.customer_id and s.id = q.session_id
    and _is_vip(q.customer_id) and not _is_vvip(q.customer_id)
    and _tag_house(q.customer_id, q.session_id) = ''
@@ -354,7 +352,7 @@ update public.queue_entries q
    and coalesce(q.wallet_paid, 0) = 0 and q.pay_method is null
    and lower(btrim(coalesce(q.name, ''))) = lower(btrim(coalesce(c.name, '')))
    and left(coalesce(s.session_date, q.session_date, ''), 10) >= to_char(now() at time zone 'Asia/Riyadh', 'YYYY-MM-DD')
-   and coalesce(f.fare, 0) > 0;
+   and coalesce(_fare_now(q.session_id, q.id, q.type_preference), 0) > 0;
 
 insert into supabase_migrations.schema_migrations (version, name)
 values ('20261206120000', 'vvip_tag')
