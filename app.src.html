@@ -47237,7 +47237,7 @@ function _bkaSec(k,m){
   if(!Array.isArray(L))return h+`<div class="am-meta">${esc(t(err&&!busy?(k==='la'?'laLoadErr':'caLoadErr'):'loadingLabel'))}</div>`;
   const mine=_bkaMine(k,m);
   if(!mine.length)return'';
-  return h+mine.map(a=>`<div class="bka-item" data-bka="${esc(k)}">${k==='la'?_laRow(a):_caRow(a)}<div class="ca-actions bka-acts"><button type="button" class="btn-secondary btn-sm bka-go" data-on-click="${_on('_bkaGo',k,String(a.id))}">${esc(t('bkaOpen'))}</button></div></div>`).join('');
+  return h+mine.map(a=>`<div class="bka-item" data-bka="${esc(k)}">${k==='la'?_laRow(a):_caRow(a)}<div class="ca-actions bka-acts"><button type="button" class="btn-secondary btn-sm bka-fix" data-on-click="${_on('_bkaFix',k,String(a.id))}">${esc(t('caFixBtn'))}</button><button type="button" class="btn-secondary btn-sm bka-go" data-on-click="${_on('_bkaGo',k,String(a.id))}">${esc(t('bkaOpen'))}</button></div></div>`).join('');
 }
 function _bkaPaint(){
   const m=S._bka,host=document.getElementById('confirm-modal');if(!m||!host)return;
@@ -47251,6 +47251,23 @@ function _bkaPaint(){
         <button type="button" class="ca-x x-close" data-on-click="${_on('_bkaClose')}" aria-label="${t('closeBtn')}">&times;</button></div>
       <div class="bka-body">${ca}${la}${ready&&!ca&&!la?`<div class="am-meta bka-none">${esc(t('bkaNone'))}</div>`:''}</div>
     </div></div>`;
+}
+// Ask for changes (the user, 2026-12-06: "in the new applications button add an ask for changes button too"): the lists'
+// own dialog (_caFxOpen) over the pop-up; the pop-up comes back when it is cancelled, or after the request is sent and the
+// message it shows (_caMsgShow / _laMsgShow) is closed, with the card showing what was asked. As _rmWrite: S._bka is
+// cleared meanwhile so nothing repaints over the dialog, and closeConfirm's S._afterConfirm brings it back.
+function _bkaFix(k,id){
+  const keep=S._bka;if(!keep)return;
+  S._bka=null;clearTimeout(S._bkaT);
+  const back=()=>{
+    if(S._bka)return; // opened again meanwhile
+    if(S._caWorking||S._laWorking){setTimeout(back,300);return;} // the request is on its way: its message comes next
+    if(S._caFx||S._caMsg||S._laMsg){S._afterConfirm=back;return;} // still asking, or its message is up
+    S._bka=keep;_bkaPaint();
+  };
+  S._afterConfirm=back;
+  _caFxOpen(id,k==='la'?'la':'ca');
+  if(!S._caFx){S._afterConfirm=null;S._bka=keep;_bkaPaint();} // it did not open (another write is running)
 }
 // Open in Applications: the card's list, on its status (its Invited list), searched by its mobile (else its email or name),
 // with no Filter panel picks that could hide it.

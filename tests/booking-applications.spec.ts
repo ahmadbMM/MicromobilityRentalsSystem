@@ -41,10 +41,10 @@ const learn_applications = [
     customer_id: 'cust-amal', existing_account: true, account_oauth: null, status: 'pending', name: 'Amal Road', email: 'amal.road@example.com', phone: '+966500000011', learner_age: 30 },
 ];
 
-async function boot(page: Page) {
+async function boot(page: Page, extra: Record<string, unknown> = {}) {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.clock.setFixedTime(NOW);
-  await stubSupabase(page, { queue_entries: rows, sessions, bikes: [], customers, tags: [], customer_tags: [], site_content: [], community_applications, learn_applications });
+  await stubSupabase(page, { queue_entries: rows, sessions, bikes: [], customers, tags: [], customer_tags: [], site_content: [], community_applications, learn_applications, ...extra });
   await stubRealtime(page);
   await unlockStaff(page);
   await page.goto('/');
@@ -100,5 +100,41 @@ test.describe('@staff:bookings A booking rider\'s applications', () => {
     await page.locator('#confirm-modal .modal-backdrop').click({ position: { x: 5, y: 5 } });
     await expect(dlg(page)).toHaveCount(0);
     expect(await page.evaluate(`S._bka`)).toBeNull();
+  });
+  test('Ask for changes on a card: cancelled, the pop-up is back; sent, its message, then the pop-up with the card asked', async ({ page }) => {
+    const TOKEN = 'cd'.repeat(18);
+    await boot(page, {
+      'rpc:staff_community_ask_changes': { ok: true, token: TOKEN, fields: ['profession'] },
+      'rpc:staff_learn_ask_changes': { ok: true, token: TOKEN, fields: ['notes'] },
+    });
+    const calls: string[] = [];
+    page.on('request', (r) => { const m = /rpc\/(staff_\w+_ask_changes)/.exec(r.url()); if (r.method() === 'POST' && m) calls.push(m[1] + ':' + JSON.parse(r.postData() || '{}').p_id); });
+    await open(page, A);
+    await expect(dlg(page).locator('.bka-fix')).toHaveCount(2);
+    const fx = page.locator('#confirm-modal .ca-fx-box');
+    // cancelled
+    await dlg(page).locator('.bka-item[data-bka="ca"] .bka-fix').click();
+    await expect(fx).toBeVisible();
+    await expect(dlg(page)).toHaveCount(0);
+    await fx.locator('.btn-secondary', { hasText: 'Cancel' }).click();
+    await expect(dlg(page)).toBeVisible();
+    // sent: the message shows, and closing it brings the pop-up back with the request on the card
+    await dlg(page).locator('.bka-item[data-bka="ca"] .bka-fix').click();
+    await fx.locator('[data-ca-fix="profession"]').click();
+    await fx.locator('.ca-fx-go').click();
+    const msg = page.locator('#confirm-modal .ca-msg-box').filter({ has: page.locator('textarea') });
+    await expect(msg).toBeVisible();
+    await expect(msg.locator('textarea')).toHaveValue(new RegExp('appfix=' + TOKEN));
+    await msg.locator('.ca-x').click();
+    await expect(dlg(page)).toBeVisible();
+    await expect(dlg(page).locator('.bka-item[data-bka="ca"] .ca-fix-wait')).toBeVisible();
+    // the learn-to-ride sign-up asks through its own call
+    await dlg(page).locator('.bka-item[data-bka="la"] .bka-fix').click();
+    await fx.locator('[data-ca-fix]').first().click();
+    await fx.locator('.ca-fx-go').click();
+    await expect(msg).toBeVisible();
+    await msg.locator('.ca-x').click();
+    await expect(dlg(page)).toBeVisible();
+    expect(calls).toEqual(['staff_community_ask_changes:ca-amal', 'staff_learn_ask_changes:la-amal']);
   });
 });
