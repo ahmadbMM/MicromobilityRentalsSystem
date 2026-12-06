@@ -82297,7 +82297,13 @@ function _scYTagArm(cid,tid){
 function _scYUnarm(was,cid){const p=was?String(was).split('|')[0]:'';if(p&&p!==String(cid))_amRepaintRow(p);}
 // Put customer_tags rows into the list by (customer, tag), replacing what is there: a grant can
 // arrive twice (our own write, then its staff-ref echo) and must still count once.
-function _ctMerge(rows){const key=x=>x.customer_id+'\u0000'+x.tag_id,k=new Set((rows||[]).map(key));S.customerTags=[...(S.customerTags||[]).filter(x=>!k.has(key(x))),...(rows||[])];}
+// VIP and VVIP are never held together (the user, 2026-12-06): a grant of one takes the other off the account here, as the
+// database's customer_tags_vip_one_tier does (20261206150000). A lapsed grant takes nothing off.
+function _ctMerge(rows){
+  const key=x=>x.customer_id+'\u0000'+x.tag_id,k=new Set((rows||[]).map(key));
+  const off=new Set((rows||[]).filter(x=>_isVipTid(x.tag_id)&&!_tagLapsed(x)).map(x=>x.customer_id+'\u0000'+(x.tag_id===TAG_VIP?TAG_VVIP:TAG_VIP)));
+  S.customerTags=[...(S.customerTags||[]).filter(x=>!k.has(key(x))&&!off.has(key(x))),...(rows||[])];
+}
 // A temporary grant whose window has closed. It stays on file (the chip reads "expired"), but it
 // is not a tag the rider holds: the picker shows it off, and tapping it grants the tag afresh
 // instead of deleting the old row. A grant that has not started yet still counts as held there,

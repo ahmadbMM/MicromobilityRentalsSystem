@@ -497,6 +497,8 @@ the VIP holders stay VIP, a VIP's own bike pays, VIP rows already free on a paid
 - **The rider's own app** reads `customer_profile.default_pay`: 'house' for a VVIP, 'vip' for a VIP, which
   `_housePayTypes` reads as 'bikes'. The website maps 'vip' to every rider type but Own (mm-platform `accountFrom`).
 - Road Carbon stays hidden from both (`customer_profile`, `_vip_no_carbon`, `_type_room_else`, `_regTypeHidden`).
+- **Never both** (the user, same day: VVIP is the bigger VIP): giving one takes the other off. The database does it
+  (`customer_tags_vip_one_tier`, migration 20261206150000), and `_ctMerge` drops the other tier's row on screen.
 - Tests: tests/vip-tag.spec.ts.
 
 ## The influencer tag (2026-11-12, migration 20261112235800)

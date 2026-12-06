@@ -116,6 +116,16 @@ test('giving VIP leaves a Tee Painting booking to pay; giving VVIP puts it on th
   expect(ps[0].url).toContain('id=eq.q3');
   expect(ps[0].body).toEqual({ paid: true, price: 0 });
   expect(await page.evaluate(`_vipTier({id:'v1'})`)).toBe('vvip');
+  // never both (2026-12-06): VVIP took VIP off the account
+  expect(await page.evaluate(`S.customerTags.filter(ct=>ct.customer_id==='v1').map(ct=>ct.tag_id)`)).toEqual(['tag_vvip']);
+  // and VIP given back takes VVIP off; the Tee Painting booking goes back to pay
+  ps.length = 0;
+  await page.evaluate(`showTagGrantModal('v1','tag_vip')`);
+  await page.evaluate(`saveTagGrant()`);
+  await expect.poll(() => ps.length).toBe(1);
+  expect(ps[0].url).toContain('id=eq.q3');
+  expect(ps[0].body).toMatchObject({ paid: false }); // at the session's fare (this fixture sets none)
+  expect(await page.evaluate(`S.customerTags.filter(ct=>ct.customer_id==='v1').map(ct=>ct.tag_id)`)).toEqual(['tag_vip']);
 });
 
 test('giving VIP puts the live bookings in their name on the house at once; taking it away puts them back', async ({ page }) => {
