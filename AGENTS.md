@@ -476,6 +476,29 @@ a worker in a chef's hat on slate, and the blacklist's ring and slash are red. K
 choice: the square mark after the name, every mark in a row, and the special needs, community, VIP, JCC, Petromin, IMC,
 Victory Lap and No call-out looks. The migration only brings `tags.color` in step with `TAG_BRANDS`.
 
+## VVIP, and VIP as bike rentals only (2026-12-06, migration 20261206120000)
+
+The user: "add a new vvip tag and make everything that applies on vip tag apply on it, then change the vip tag to only put
+bike rentals on the house". Picks on the decision page (artifact Fn1rx6kopZWsnaMVxFhXXM): Road Carbon hidden for VVIP too,
+the VIP holders stay VIP, a VIP's own bike pays, VIP rows already free on a paid session without a bike are charged.
+
+- **VVIP** (`tag_vvip`, slug `vvip`, locked): every booking on the house, whatever the session or type (VIP's old terms).
+  Chip: the letters VVIP (`assets/tag-vvip.svg`) in champagne #b08d57 on a black chip edged in champagne
+  (`TAG_BRANDS.vvip`, `fill:'#121212'`). Given and taken through `staff_set_vvip` (VIP's rules: PIN, manager over the limit);
+  `_vip_tag_guard` and `_tags_admin_guard` guard it as VIP.
+- **VIP** now covers only a session with our bike (not `_noCycle`; in SQL `_session_kind` not a kind without a bike) and
+  only a rented type (never `Own`). Tee Painting, the KAUST bus, Victory Lap, the runs, a swim... pay.
+- **One rule, two sides.** Client: `_vipTier(c)` ('vvip' | 'vip' | ''), `_houseCovers(dp,tier,ty,s)` and
+  `_custHouseFor(c,ty,s)` take the session; `_houseReprice` passes each row's session to its `was`/`now`. Server:
+  `_tag_house(customer, session)` answers 'all', the rented types plus Any, '' or null (no tier: `default_pay` decides),
+  read by `_apply_default_pay`, `customer_create_booking`, `customer_booking_update` (a move re-judges a tier holder's free
+  row on the new ride) and `_house_earned(customer,name,type,session)` (the guards and `_promo_free_drop` pass the session).
+  A tier outranks `default_pay`.
+- **The rider's own app** reads `customer_profile.default_pay`: 'house' for a VVIP, 'vip' for a VIP, which
+  `_housePayTypes` reads as 'bikes'. The website maps 'vip' to every rider type but Own (mm-platform `accountFrom`).
+- Road Carbon stays hidden from both (`customer_profile`, `_vip_no_carbon`, `_type_room_else`, `_regTypeHidden`).
+- Tests: tests/vip-tag.spec.ts.
+
 ## The influencer tag (2026-11-12, migration 20261112235800)
 
 `tags` row `tag_influencer` (slug `influencer`, locked, never auto-granted): staff give it by hand and **only staff

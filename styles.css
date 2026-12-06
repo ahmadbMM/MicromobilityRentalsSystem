@@ -1232,6 +1232,9 @@
     .tag-logo-mm{width:16px;-webkit-mask-image:url('assets/tag-mm.svg');mask-image:url('assets/tag-mm.svg');}
     /* VIP's letters sit smaller than the other marks (the owner, 2026-09-30: "make the vip font smaller"). */
     .tag-logo-vip{width:20px;height:10px;vertical-align:-1px;-webkit-mask-image:url('assets/tag-vip.svg');mask-image:url('assets/tag-vip.svg');}
+    /* VVIP (2026-12-06): the letters VVIP, as small as VIP's, in champagne on its black chip (TAG_BRANDS.vvip fill). */
+    .tag-logo-vvip{width:28px;height:10px;vertical-align:-1px;-webkit-mask-image:url('assets/tag-vvip.svg');mask-image:url('assets/tag-vvip.svg');}
+    .tag-brand .tag-logo-vvip,.cmy-cf-vvip .tag-logo-vvip{background-color:#b08d57;}
     .am-chip.tag-brand{color:#fff;gap:6px;padding:3px 10px;}
     /* Food blogger, Food worker, Lawyer, Medical doctor, Senior: the tag's name in place of its mark (2026-11-29). */
     .tag-nm{display:inline-block;flex-shrink:0;font-weight:600;line-height:1.2;white-space:nowrap;}
@@ -1393,6 +1396,7 @@
     #new-acct-modal .cmy-row6,#comm-add-modal .cmy-row6{display:flex;gap:6px;margin-top:4px;}
     #new-acct-modal .cmy-cf-heard{font-size:var(--sf-fs-sm);font-weight:600;padding:6px 0;}
     #new-acct-modal .cmy-cf-vip{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 12px;border-radius:var(--sf-r-ctl);background:#a67c00;color:#fff;font-size:var(--sf-fs-xs);font-weight:600;line-height:1.4;}
+    #new-acct-modal .cmy-cf-vvip{background:#121212;color:#fff;box-shadow:inset 0 0 0 1px #b08d57;}
     #new-acct-modal .cmy-cf-rn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;}
     #new-acct-modal .cmy-rn-on{font-size:var(--sf-fs-sm);font-weight:600;color:var(--green);}
     #new-acct-modal .cmy-rn-off{font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);}

@@ -64,6 +64,8 @@ const NOT_YET_IN_DB = new Set(['customer_set_height', 'customer_set_birth_nat',
   // VIP and a default payment on the house through the on-the-house approval (20261029150000): the page writes the
   // tables as before without them; tests/b2-d-security.spec.ts stubs them by name.
   'staff_set_vip', 'staff_set_default_pay',
+  // VVIP's own door (20261206120000), as staff_set_vip.
+  'staff_set_vvip',
   // The "My month" card's own read (20261114081300): without it the Community tab shows no card;
   // tests/my-month.spec.ts stubs it by name.
   'hub_month',
