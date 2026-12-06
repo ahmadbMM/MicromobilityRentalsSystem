@@ -150,8 +150,9 @@ const detail = {
       legs: { swim: leg('35:36', '2:13 min/100m', 6, 1), bike: leg('1:06:04', '36.3 km/h', 4, 1), run: leg('46:29', '4:39 min/km', 4, 1) } },
     { k: 'oly', b: '42', n: 'Spec Rider', ag: 'M16-44', g: 'M', r: 5, gr: 4, ar: 3, t: '2:40:10',
       legs: { swim: leg('20:51', '1:18 min/100m', 0, 0), bike: leg('1:12:09', '33.3 km/h', 6, 4), run: leg('1:07:10', '6:43 min/km', 6, 4) } },
+    // the database's own key order (run, bike, swim): the board puts the race's order back
     { k: 'tspr', b: '26', n: 'TKS Middle School Champions', ag: '', g: '', r: 1, ar: 1, t: '1:11:04',
-      legs: { swim: leg('13:41', '2:53 min/100m', 5, 5), bike: leg('30:56', '38.7 km/h', 2, 2), run: leg('26:27', '5:12 min/km', 6, 6) } },
+      legs: { run: leg('26:27', '5:12 min/km', 6, 6), bike: leg('30:56', '38.7 km/h', 2, 2), swim: leg('13:41', '2:53 min/100m', 5, 5) } },
   ],
 };
 const race = (o: Row = {}): Row => whole(11, { event: 'KAUST Triathlon', title: 'KAUST Triathlon 2026 results', standings: [], detailed: true, detail, ...o });
@@ -229,6 +230,8 @@ test.describe('@customer:account race results, the board', () => {
     await expect(pg.locator('.rsb-row')).toHaveCount(1);
     await expect(pg.locator('.rsb-sel')).toHaveCount(0);
     await expect(pg.locator('.rsb-pill', { hasText: 'Women' })).toHaveCount(0);
+    await pg.locator('.rsb-row-b').click();
+    await expect(pg.locator('.rsb-open .rsb-leg-n')).toHaveText(['Swim', 'Bike', 'Run']);
   });
 
   test('Account > Results marks a searchable post; Arabic names the contests in Arabic', async ({ page }) => {

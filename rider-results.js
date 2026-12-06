@@ -152,6 +152,8 @@ function _rsfOpenId(id) { _rsfOpen(Number(id), null); }
 // contest, a tab per contest, gender / age-group filters, sort by finish or a leg, a podium and a row per finisher that
 // opens on its legs. Only the list redraws as the search is typed (the box keeps its focus).
 const RSB_LEG_T = { swim: 'swim', bike: 'bike', run: 'run' };
+const RSB_LEG_ORDER = ['swim', 't1', 'bike', 't2', 'run'];
+function _rsbLegAt(k) { const i = RSB_LEG_ORDER.indexOf(String(k).toLowerCase()); return i < 0 ? RSB_LEG_ORDER.length : i; }
 function _rsbIcS(px) { return `<svg aria-hidden="true" class="cu-ic" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`; }
 function _rsbOk(d) { return !!(d && typeof d === 'object' && Array.isArray(d.rows) && Array.isArray(d.contests) && d.contests.length); }
 const _rsbS = (v, n) => (typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '').slice(0, n || 120);
@@ -163,7 +165,8 @@ function _rsbRead(d) {
   const ks = new Set(contests.map((c) => c.k));
   const rows = d.rows.filter((r) => r && typeof r === 'object' && ks.has(_rsbS(r.k, 20)) && _rsbS(r.n)).slice(0, 3000).map((r, i) => {
     const legs = [];
-    if (r.legs && typeof r.legs === 'object') for (const lk of Object.keys(r.legs).slice(0, 8)) {
+    // the database hands an object's keys back in its own order (run, bike, swim): the race's order is put back
+    if (r.legs && typeof r.legs === 'object') for (const lk of Object.keys(r.legs).slice(0, 8).sort((x, y) => _rsbLegAt(x) - _rsbLegAt(y))) {
       const L = Array.isArray(r.legs[lk]) ? r.legs[lk] : [];
       legs.push({ k: _rsbS(lk, 20), t: _rsbS(L[0], 20), pace: _rsbS(L[1], 30), r: _rsbN(L[2]), ar: _rsbN(L[3]) });
     }
