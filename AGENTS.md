@@ -3606,6 +3606,47 @@ profession and company/school unskippable".
   languages; the website's AccountMenu.words.ts too, where `lib/fix-pages.ts` sends both asks to /account/about).
   Tests: `tests/community-profession-required.spec.ts`.
 
+## Tidy answers: capital letters and one name for answers that mean the same (2026-12-06, migration 20261206200000)
+
+The user, 2026-12-06: "add me a page that has all similarities in fields and allow me to name them in one name, for
+example if someones profession is student and another one is college or stdent show it to me and allow me to unify
+answers as much as possible and show me answers that may look wrong to correct them or for me to ask them to correct
+them, i want to do data cleansing in general, make all fields have the first letter uppercase force the current ones and
+future ones".
+
+- **Database.** `_cap_words(text, is_name)` trims, folds spaces and gives every word a capital first letter (nothing else
+  changes: IT, CEO, KAUST keep theirs; a word opening with a digit is left; in a profession or company a small joining
+  word typed small - of, and, at, de ... - stays small unless it opens the answer). Triggers `customers_tidy`,
+  `community_applications_tidy` and `learn_applications_tidy` (`_answers_tidy_row`, BEFORE INSERT OR UPDATE, every
+  update) apply it to name, profession and workplace, and on customers to both emergency contact names and
+  `sport_other`; a tidy that would leave a name shorter than 2 keeps the old text (their checks need 2). Profession and
+  workplace go through `_answer_tidy(field, text)`: the name in `answer_names` for the answer's `_answer_key` (lower case,
+  Arabic alef/hamza forms, alef maqsura, taa marbuta and tatweel folded, everything not a letter or digit dropped), else
+  the capitals. The migration tidied every existing row once. Relations, heard-from, city, country and nationality are
+  codes or picker values and are not touched.
+- **`staff_answer_name(field, from[], to, remember, by)`** (People edit access, `_staff_mod('community', true)`): every
+  account and application whose answer is one of `from` gets `to` (capitalised); with remember the keys of `from` and
+  `to` are saved in `answer_names` (with one `variant` as typed, for staff to read) and names that pointed at one of
+  `from` move to `to`. Returns the accounts changed. `staff_answer_forget(field, keys[])` removes saved names. Staff read
+  `answer_names` directly (People view access). The client changes `S.customers` in place as the server wrote it.
+- **People > Accounts > Tidy answers** (`/people/tidy-answers`, sub-view `tidy`, `_commTidy` in the peoplemore part),
+  profession or company or school:
+  - Similar answers (`_dcGroups`): one key after `_dcWords` (case, accents and Arabic marks, letter forms, an Arabic
+    feminine ending, an English plural, punctuation, `DC_SAME` abbreviations and common Arabic job words in English,
+    College/University with or alone as a profession = student), or keys a letter or two apart (one at 5+ letters, two
+    at 8+), or one key the other plus "ing". Each group: tick or untick answers, a suggested name (the group's most
+    common meaning, Latin first, spelled as that meaning), Use this name (a dialog with "Give this name to new answers
+    too", on by default) or Not the same.
+  - May look wrong (`_dcWrong`): an email or link, a no-answer (`DC_NONE`), a title, junk (`DC_JUNK`), numbers, too
+    short, repeated letters, a place as a profession (`DC_PLACE` without a job word), a job as the company, very long,
+    the rider's own name, the same answer as the profession. Correct (the naming dialog, remember off), Ask to correct
+    (the flag dialog with the field ticked, bulk when several accounts), Looks right.
+  - All answers: search, sort, pick any answers and name them. Saved names: grouped by name, Forget per answer.
+  - Not the same and Looks right are the team's: `staff_options` key `answers_tidy_ok`, entries `g|field|answers` and
+    `w|field|answer`, written as Looks fine is.
+- Keys are `ans*`: a staff key starting with d (the customer half builds `'d'+...`) or t (analytics and store build
+  `'t'+...`) would not ride with its part. tests/tidy-answers.spec.ts.
+
 ## Competing in a sport (2026-11-10, migration 20261110233000)
 
 The user: "add a question and keep as a field in all accounts and force it on community members the next time they
