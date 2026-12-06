@@ -61,7 +61,7 @@ test('staff ask a new sign-up for changes, get the link and message, and the car
   expect(await msg.locator('#la-msg-text').inputValue()).toContain('• الشركة');
   await msg.locator('.ca-x').click();
 
-  await expect(row(page, 'l1').locator('.ca-fix-wait')).toContainText('Company, Instagram');
+  await expect(row(page, 'l1').locator('.ca-fix-wait')).toContainText('Company or school, Instagram');
   await row(page, 'l1').locator('.la-fix-msg').click();
   await expect(page.locator('#confirm-modal #la-msg-text')).toHaveValue(new RegExp(`learnfix=${TOKEN}`));
 });

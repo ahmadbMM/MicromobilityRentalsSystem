@@ -82,7 +82,7 @@ test('a workplace or profession the forms would refuse is refused before anythin
   page.on('request', (r) => { if (/rpc\/customer_(update_profile|set_about)/.test(r.url())) calls.push(r.url()); });
   await page.fill('#acc-workplace', 'x');
   await page.locator('#acc-save-about').click();
-  await expect(page.locator('#acc-err-about')).toHaveText('Enter your company: 2 to 120 characters.');
+  await expect(page.locator('#acc-err-about')).toHaveText('Enter your company or school: 2 to 120 characters.');
   await page.fill('#acc-workplace', 'Almarai');
   await page.fill('#acc-profession', '<b>');
   await page.locator('#acc-save-about').click();
@@ -97,7 +97,7 @@ test('the server refusing a workplace says so on the form', async ({ page }) => 
   });
   await page.fill('#acc-workplace', 'Saudia');
   await page.locator('#acc-save-about').click();
-  await expect(page.locator('#acc-err-about')).toHaveText('Enter your company: 2 to 120 characters.');
+  await expect(page.locator('#acc-err-about')).toHaveText('Enter your company or school: 2 to 120 characters.');
 });
 
 test('before the database has customer_about the page keeps its old form', async ({ page }) => {

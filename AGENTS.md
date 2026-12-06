@@ -3592,6 +3592,20 @@ The owner: "create a field for the accounts ... and allow people to add their bl
 - Privacy notice 2026-10-14 has a blood type row (en + ar); `PRIVACY_ASK_FROM` unchanged (no re-ask).
 - `BLOOD_TYPES` / `_btLabel` sit beside `EM_RELS`. Tests: `tests/blood-type.spec.ts`.
 
+## A Community member's profession and company or school are required (2026-12-06, migration 20261206170000)
+
+The user, 2026-12-06: "force community members the next time they open the website or login to ask them for their
+profession and company/school unskippable".
+- `_customer_asks` asks `'profession'` and `'workplace'` of every live Community member (tag_saturday) with none on
+  file, as the Instagram and the sport: the check-up opens at sign-in and when the site opens signed in (`_commAskCheck`),
+  Log out is the only way off, and `customer_create_booking` refuses the member's bookings meanwhile (FIX_FIRST).
+  `customer_fix_save`'s "I don't have one" never clears a member's profession or workplace.
+- Client: `MEMBER_REQ` (`instagram`, `profession`, `workplace`) drives `_fixOwnAsk` / `_fixMayNone`: no "I don't have
+  one" for a member; an account that is not one keeps it for a staff flag. `_fixGate` reads `commAccess()` for any of them.
+- The workplace field reads "Company or school" everywhere (`accWorkplace`, `accWorkplacePh`, `errWorkplace`, eleven
+  languages; the website's AccountMenu.words.ts too, where `lib/fix-pages.ts` sends both asks to /account/about).
+  Tests: `tests/community-profession-required.spec.ts`.
+
 ## Competing in a sport (2026-11-10, migration 20261110233000)
 
 The user: "add a question and keep as a field in all accounts and force it on community members the next time they
