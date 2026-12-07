@@ -408,11 +408,15 @@ let out = await minify(src, {
 // match (customerCss in scripts/split-staff.mjs, read against the page and app.js as they ship), and
 // the staff loader adds styles.css itself. app.css is written minified here, so the file in the repo
 // is the file that ships and its tag is the hash of those bytes.
-const appCssRes = customerCss(cssSource, out + '\n' + appCode, staffAll);
+// The survey page's classes (.svy-*) are also written by the staff Surveys editor's preview, so staff.js names them;
+// rider-survey.js is read as part of the customer's page here, or every .svy-* rule would be taken for a staff rule
+// and left out of app.css (2026-12-08).
+const riderSideText = await readFile(new URL('../rider-survey.js', import.meta.url), 'utf8');
+const appCssRes = customerCss(cssSource, out + '\n' + appCode + '\n' + riderSideText, staffAll);
 // ── Staff rules stay on the type scale, weights <= 600 and the radius ladder (staff round s10, item 27) ──
 // scripts/check-staff-css.mjs; the intentional exceptions, each with its reason, are in scripts/staff-css-allow.json.
 {
-  const c = checkStaffCss(cssSource, out + '\n' + appCode, staffAll, loadAllow());
+  const c = checkStaffCss(cssSource, out + '\n' + appCode + '\n' + riderSideText, staffAll, loadAllow());
   if (c.offenders.length || c.stale.length) throw new Error(`build: styles.css's staff rules left their tokens (use --sf-fs-*, a weight of 400-600 and the --sf-r-* ladder, or add a reason to scripts/staff-css-allow.json):\n${c.offenders.map((o) => `  ${o.why}: ${o.sel} { ${o.prop}: ${o.value} }`).concat(c.stale.map((a) => `  allow-list entry matches nothing: ${a.sel} { ${a.prop}: ${a.value} }`)).join('\n')}`);
   console.log(`build: staff CSS on its tokens (type scale, weights <= 600, radius ladder; ${c.allowed} listed exceptions)`);
 }
