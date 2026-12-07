@@ -129,7 +129,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
       await expect.poll(() => marks(db).filter((m) => m === 'skip').length).toBe(before + 1);
       await expect(box(page)).toHaveCount(0);
       await expect(card(page)).toBeVisible();
-      await page.evaluate(`localStorage.removeItem('mm_survey_pop:7:c1');renderLandingAvail()`); // as a person who has not met it
+      await page.evaluate(`localStorage.removeItem('mm_survey_pop:7:c1');S._popOnce=false;renderLandingAvail()`); // as a person who has not met it, on another visit
     }
   });
 
@@ -167,7 +167,9 @@ test.describe('@customer:survey the card and the pop-up', () => {
     for (let i = 0; i < 6; i++) { await page.evaluate(`renderLandingAvail()`); expect((await up()).filter(Boolean).length).toBe(1); } // repaints never add the other
     const first = (await up())[0] ? 'mch' : 'svy';
     await page.locator(first === 'mch' ? '#mch-pop .mch-pop-no' : '#svy-pop .svy-pop-no').click();
-    await page.evaluate(`renderLandingAvail()`); // the next paint of the home
+    for (let i = 0; i < 3; i++) await page.evaluate(`renderLandingAvail()`); // later paints of the home, the same visit
+    expect((await up()).filter(Boolean).length).toBe(0); // one pop-up a visit: the other waits for the next one
+    await page.reload();
     await expect(page.locator(first === 'mch' ? '#svy-pop .svy-pop' : '#mch-pop .mch-pop')).toBeVisible();
     expect((await up()).filter(Boolean).length).toBe(1);
   });

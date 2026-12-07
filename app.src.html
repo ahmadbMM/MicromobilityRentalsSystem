@@ -8931,8 +8931,8 @@ function _mchPopMaybe(){
   if(!_mchLive()||!_mchLkOn('popup')||S.view!=='landing'||_isStaffHost()||S._mchPopUp||_mchPopSeen()||_svyUp())return; // never over the survey's pop-up or page (2026-12-08)
   if(S._mchAfter&&(S.loggedIn||getSession())){S._mchAfter=false;_mchPopMark();_mchOpen();return;} // signed in from the page: back to it
   const busy=[...document.querySelectorAll('.modal-backdrop,.auth-backdrop')].some(b=>b.offsetParent!==null&&!b.closest('#auth-modal.as-page')&&!b.closest('#mch-pop'));
-  if(busy)return;
-  _mchPopMark();S._mchPopUp=true;
+  if(busy||S._popOnce)return; // one pop-up a visit: the survey's was shown on this load (2026-12-08)
+  _mchPopMark();S._mchPopUp=true;S._popOnce=true;
   let m=document.getElementById('mch-pop');if(!m){m=document.createElement('div');m.id='mch-pop';document.body.appendChild(m);}
   m.innerHTML=`<div class="modal-backdrop mch-pop-bd" data-on-click="${_on('_on_mchPopBd',_EV,_EL)}">
     <div class="confirm-box mch-pop${_mchLkAcc()}" role="dialog" aria-modal="true" aria-labelledby="mch-pop-t">
@@ -9068,8 +9068,8 @@ function _svyPopMaybe(where){
   if(!_svyPopDue())return;
   // a fixed backdrop has no offsetParent: what is drawn is asked of its boxes
   const busy=S._mchPopUp||document.body.classList.contains('mch-open')||_svyUp()||[...document.querySelectorAll('.modal-backdrop,.auth-backdrop')].some(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('#auth-modal.as-page')&&!b.closest('#svy-pop'));
-  if(busy)return;
-  _svyPopMarkLocal();S._svyPopUp=true;_svyMark('pop');
+  if(busy||S._popOnce)return; // one pop-up a visit: after the collection's, the survey's waits for the next visit
+  _svyPopMarkLocal();S._svyPopUp=true;S._popOnce=true;_svyMark('pop');
   const pp=p.pop&&typeof p.pop==='object'?p.pop:{},cd=p.card&&typeof p.card==='object'?p.card:{};
   let m=document.getElementById('svy-pop');if(!m){m=document.createElement('div');m.id='svy-pop';document.body.appendChild(m);}
   m.innerHTML=`<div class="modal-backdrop svy-pop-bd" data-on-click="${_on('_on_svyPopBd',_EV,_EL)}" data-on-keydown="${_on('_on_svyPopKey',_EV)}">
