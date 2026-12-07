@@ -74,6 +74,7 @@ const RXM_T = {
   bib: ['Bib', 'رقم الصدرية', 'Dossard', 'Dorsal', 'Dorsal', 'بب', 'बिब', 'Bib', 'बिब', 'বিব', 'Bib'],
   name: ['Name', 'الاسم', 'Nom', 'Nombre', 'Nome', 'نام', 'नाम', 'Pangalan', 'नाम', 'নাম', 'Nama'],
   team: ['Team', 'الفريق', 'Équipe', 'Equipo', 'Equipa', 'ٹیم', 'टीम', 'Koponan', 'टिम', 'দল', 'Pasukan'],
+  withP: ['with {0}', 'مع {0}', 'avec {0}', 'con {0}', 'com {0}', '{0} کے ساتھ', '{0} के साथ', 'kasama si {0}', '{0} सँग', '{0}-এর সাথে', 'bersama {0}'],
   ag: ['Age group', 'الفئة العمرية', 'Catégorie d’âge', 'Grupo de edad', 'Escalão etário', 'عمر گروپ', 'आयु वर्ग', 'Pangkat ng edad', 'उमेर समूह', 'বয়স বিভাগ', 'Kumpulan umur'],
   gender: ['Gender', 'الجنس', 'Sexe', 'Género', 'Género', 'جنس', 'लिंग', 'Kasarian', 'लिङ्ग', 'লিঙ্গ', 'Jantina'],
   time: ['Finish', 'الوقت النهائي', 'Arrivée', 'Meta', 'Chegada', 'فنش', 'फिनिश', 'Tapos', 'फिनिस', 'ফিনিশ', 'Penamat'],
@@ -147,11 +148,12 @@ function _rxCName(c) { return (S.lang === 'ar' && c.name_ar) || c.name || c.k; }
 function _rxRead(d) {
   const ok = d && typeof d === 'object' && Array.isArray(d.contests) && Array.isArray(d.rows);
   const contests = (ok ? d.contests : []).filter((c) => c && _rxS(c.k, 20)).map((c) => ({ k: _rxS(c.k, 20), name: _rxS(c.name, 80), name_ar: _rxS(c.name_ar, 80), team: c.team === true,
+    grp: _rxS(c.grp, 80), grp_ar: _rxS(c.grp_ar, 80), tab: _rxS(c.tab, 80), tab_ar: _rxS(c.tab_ar, 80), pair: c.pair === true && c.team !== true,
     link: _rxS(c.link, 500), cert: _rxS(c.cert, 500), d: _rxS(c.d, 60), d_ar: _rxS(c.d_ar, 60), book: _rxS(c.book, 40), legs: (Array.isArray(c.legs) ? c.legs : []).map((x) => _rxS(x, 20).toLowerCase()).filter(Boolean) }));
   const rows = (ok ? d.rows : []).filter((r) => r && _rxS(r.n)).map((r) => {
     const legs = {}; if (r.legs && typeof r.legs === 'object') for (const k of Object.keys(r.legs)) { const L = Array.isArray(r.legs[k]) ? r.legs[k] : []; legs[_rxS(k, 20).toLowerCase()] = [_rxS(L[0], 20), _rxS(L[1], 30), _rxN(L[2]), _rxN(L[3])]; }
     return { id: _rxS(r.id, 40), x: _rxS(r.x, 40), k: _rxS(r.k, 20), b: _rxS(r.b, 12), n: _rxS(r.n), ag: _rxS(r.ag, 30), g: /^[FM]$/.test(_rxS(r.g, 1).toUpperCase()) ? _rxS(r.g, 1).toUpperCase() : '',
-      r: _rxN(r.r), gr: _rxN(r.gr), ar: _rxN(r.ar), t: _rxS(r.t, 20), legs };
+      r: _rxN(r.r), gr: _rxN(r.gr), ar: _rxN(r.ar), t: _rxS(r.t, 20), legs, w: _rxS(r.w), tm: _rxS(r.tm, 40) };
   });
   return { source: ok ? _rxS(d.source, 40) : '', contests, rows };
 }
@@ -187,7 +189,7 @@ async function _rxLinksLoad() {
 async function _rxBooked() {
   const M = _rxM(), ids = (M.post && Array.isArray(M.post.sessions) ? M.post.sessions : []).map(String).filter(Boolean).slice(0, 20);
   M.booked = new Map(); if (!ids.length) return;
-  let r; try { r = await sb.from('queue_entries').select('customer_id,status,tri_race,tri_team,tri_legs').in('session_id', ids); } catch (e) { r = { error: e }; }
+  let r; try { r = await sb.from('queue_entries').select('customer_id,status,tri_race,tri_team,tri_legs,vl').in('session_id', ids); } catch (e) { r = { error: e }; }
   if (_rxM() !== M || !r || r.error || !Array.isArray(r.data)) return;
   for (const q of r.data) if (q && q.customer_id && !['cancelled', 'removed', 'noshow'].includes(String(q.status || ''))) M.booked.set(String(q.customer_id), q);
   M.sg = null; _rxDraw();
@@ -221,7 +223,7 @@ function _rxSugg(M) {
     const near = bookedCusts.filter((a) => !exact.includes(a) && (() => { const w = _rxFold(a.name).split(' '); return w.length > 1 && words.length > 1 && w[0] === words[0] && w[w.length - 1] === words[words.length - 1]; })());
     for (const a of [...exact, ...near]) {
       if (pairs.has(row.id + '|' + a.id) || M.hide.has(row.id + '|' + a.id)) continue;
-      const isExact = exact.includes(a), bk = booked.get(String(a.id)), race = !!(bk && c.book && bk.tri_race === c.book), age = _rxAgeFit(row, a, date), gen = _rxGenFit(row, a);
+      const isExact = exact.includes(a), bk = booked.get(String(a.id)), race = !!(bk && c.book && (bk.tri_race === c.book || (bk.vl && typeof bk.vl === 'object' && `${bk.vl.race}_${bk.vl.div}` === c.book))), age = _rxAgeFit(row, a, date), gen = _rxGenFit(row, a);
       const score = (isExact ? 3 : 1.5) + (bk ? 2 : 0) + (race ? 1 : 0) + (gen > 0 ? 0.5 : gen < 0 ? -3 : 0) + (age > 0 ? 0.5 : age < 0 ? -2 : 0) - (isExact && exact.length > 1 ? 1 : 0);
       out.push({ row, c, a, exact: isExact, twins: isExact ? exact.length : 1, bk: !!bk, race, age, gen, score, sure: isExact && exact.length === 1 && gen >= 0 && age >= 0 });
     }
@@ -261,7 +263,7 @@ function _rxBack() {
 function _rxView() { const M = _rxM(), f = _rxD().view; if (f) f(M.id, { ...M.post, detailed: true, detail: M.d, mine: null, photo_url: null }); }
 function _rxCan() { const d = _rxD(); if (d.canEdit && !d.canEdit()) { if (d.ro) d.ro(); return false; } return true; }
 function _rxSay(msg) { const d = _rxD(); try { if (d.log) d.log(msg, { k: 'results', e: 'results', id: String(_rxM().id) }); if (d.toast) d.toast(msg, 'success'); } catch (_) {} }
-function _rxRowLine(row, c) { return `<bdi>${esc(row.n)}</bdi> <span class="am-meta">${esc(_rxCName(c))}${row.b ? ' · ' + esc(_rxT('bib')) + ' <bdi dir="ltr">' + esc(row.b) + '</bdi>' : ''}${row.ag ? ' · <bdi dir="ltr">' + esc(row.ag) + '</bdi>' : ''}${row.t ? ' · <bdi dir="ltr">' + esc(row.t) + '</bdi>' : ''}</span>`; }
+function _rxRowLine(row, c) { return `<bdi>${esc(row.n)}</bdi> <span class="am-meta">${esc(_rxCName(c))}${row.b ? ' · ' + esc(_rxT('bib')) + ' <bdi dir="ltr">' + esc(row.b) + '</bdi>' : ''}${row.ag ? ' · <bdi dir="ltr">' + esc(row.ag) + '</bdi>' : ''}${row.t ? ' · <bdi dir="ltr">' + esc(row.t) + '</bdi>' : ''}${row.w ? ' · ' + esc(_rxT('withP')).replace('{0}', '<bdi>' + esc(row.w) + '</bdi>') : ''}</span>`; }
 function _rxAccLine(a) { const ph = String(a.phone || ''); return `<bdi>${esc(a.name || '')}</bdi>${ph ? ` <span class="am-meta" dir="ltr">${esc(ph)}</span>` : ''}`; }
 
 // ── Links ──────────────────────────────────────────────────────────────────────────────────────────
@@ -482,7 +484,8 @@ function _rxRowOk() {
   const legs = {}; for (const k of E.legKs) { const t = _rxS(F['rx-l-' + k + '-0'], 20), p = _rxS(F['rx-l-' + k + '-1'], 30); if (t || p) legs[k] = [t, p, _rxN(F['rx-l-' + k + '-2']), _rxN(F['rx-l-' + k + '-3'])]; }
   const was = E.i >= 0 ? M.d.rows[E.i] : null;
   const row = { id: was ? was.id : '', x: _rxS(F['rx-x'], 40), k: F['rx-k'], b: _rxS(F['rx-b'], 12), n, ag: _rxS(F['rx-ag'], 30), g: /^[FM]$/.test(F['rx-g']) ? F['rx-g'] : '',
-    r: _rxN(F['rx-r']), gr: _rxN(F['rx-gr']), ar: _rxN(F['rx-ar']), t: _rxS(F['rx-t'], 20), legs };
+    r: _rxN(F['rx-r']), gr: _rxN(F['rx-gr']), ar: _rxN(F['rx-ar']), t: _rxS(F['rx-t'], 20), legs, w: was && was.k === F['rx-k'] ? was.w : '', tm: was && was.k === F['rx-k'] ? was.tm : '' };
+  if (was && row.tm && was.n !== row.n) for (const o of M.d.rows) if (o !== was && o.k === row.k && o.tm === row.tm && o.w === was.n) o.w = row.n;
   if (was) M.d.rows[E.i] = row; else M.d.rows.push(row);
   M.k = row.k; M.ed = null; M.err = ''; M.dirty = true; M.sg = null; _rxDraw();
 }
@@ -518,6 +521,11 @@ function _rxPlaces(M) {
   for (const c of M.d.contests) {
     const R = M.d.rows.filter((r) => r.k === c.k), rank = (list, sec, set) => { let n = 0; for (const r of list.filter((x) => Number.isFinite(sec(x))).sort((a, b) => sec(a) - sec(b))) set(r, ++n); };
     for (const r of R) { r.r = null; r.gr = null; if (!c.team) r.ar = null; }
+    if (c.pair) { // a doubles race: a place per team, said on both partners' rows
+      const tk = (r) => r.tm || 'r' + M.d.rows.indexOf(r), first = [...new Map(R.map((r) => [tk(r), r])).values()];
+      rank(first, (r) => _rxSec(r.t), (r, n) => { for (const o of R) if (tk(o) === tk(r)) o.r = n; });
+      continue;
+    }
     rank(R, (r) => _rxSec(r.t), (r, n) => { r.r = n; if (c.team) r.ar = n; });
     if (!c.team) {
       for (const g of ['F', 'M']) rank(R.filter((r) => r.g === g), (r) => _rxSec(r.t), (r, n) => { r.gr = n; });

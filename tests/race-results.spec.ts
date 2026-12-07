@@ -289,6 +289,97 @@ const lcard = (link: number, row: number, o: Row = {}): Row => ({ link, status: 
   result: { id: 11, event: 'KAUST Triathlon', event_ar: null, title: 'KAUST Triathlon 2026 results', title_ar: null, date: '2026-12-04' },
   contest: detail.contests.find((c) => c.k === detail.rows[row].k), row: detail.rows[row], n: 5, ng: 4, nag: 3, first_t: '1:58:16', ...o });
 
+// ── Groups and doubles (2026-12-07, Victory Lap by Fitness Empire, migration 20261207200000) ─────────────────────────
+// The user: "a new event that is done before i want you to publish its results in the website and booking app in the
+// best way possible". Five races in four divisions each: a contest names its group (`grp`) and its short name (`tab`);
+// a doubles contest (`pair`) has a row per athlete, partners sharing the place, each naming the other (`w`, `tm`).
+const vlC = (k: string, grp: string, tab: string, pair = false) => ({ k, name: `${grp} · ${tab.split(' · ')[0]}`, name_ar: '', team: false, grp, grp_ar: grp === 'Men’s Doubles' ? 'زوجي الرجال' : '',
+  tab, tab_ar: tab === 'Elite · 6.1 km' ? 'النخبة · 6.1 كم' : '', ...(pair ? { pair: true } : {}), d: 'Hybrid race' });
+const vlP = (b: number, n: string, r: number, t: string, tm: string, w: string) => ({ id: 'b' + b, k: 'md_el', b: String(b), n, g: 'M', r, t, tm, w, legs: {} });
+const vlDetail = {
+  v: 1, source: 'kaminsports',
+  contests: [vlC('ws_so', 'Women’s Singles', 'Sprint Open · 4 km'), vlC('ws_el', 'Women’s Singles', 'Elite · 6.1 km'),
+    vlC('md_so', 'Men’s Doubles', 'Sprint Open · 4 km', true), vlC('md_el', 'Men’s Doubles', 'Elite · 6.1 km', true)],
+  rows: [
+    { id: 'b323', k: 'ws_so', b: '323', n: 'Tania Strydom', g: 'F', r: 1, t: '33:26', legs: {} },
+    { id: 'b313', k: 'ws_so', b: '313', n: 'Eman Bukhari', g: 'F', r: 2, t: '52:08', legs: {} },
+    { id: 'b317', k: 'ws_so', b: '317', n: 'Sarah Barayyan', g: 'F', r: 3, t: '52:10', legs: {} },
+    { id: 'b107', k: 'ws_so', b: '107', n: 'Reem Almaiman', g: 'F', t: 'DSQ', legs: {} },
+    { id: 'b27', k: 'ws_el', b: '27', n: 'Rawan Zahran', g: 'F', r: 1, t: '1:02:05', legs: {} },
+    { id: 'b362', k: 'md_so', b: '362', n: 'Jude Waez', g: 'M', r: 1, t: '33:49', tm: 'Team 60', w: 'Omar Waez', legs: {} },
+    { id: 'b361', k: 'md_so', b: '361', n: 'Omar Waez', g: 'M', r: 1, t: '33:49', tm: 'Team 60', w: 'Jude Waez', legs: {} },
+    vlP(64, 'Abdallah Alireza', 1, '46:45', 'Team 80', 'Rakan Alireza'), vlP(52, 'Rakan Alireza', 1, '46:45', 'Team 80', 'Abdallah Alireza'),
+    vlP(24, 'Sahbi Daboussi', 2, '48:43', 'Team 8', 'Yosri Belkhir'), vlP(22, 'Yosri Belkhir', 2, '48:43', 'Team 8', 'Sahbi Daboussi'),
+    vlP(58, 'Ahmed Felifel', 3, '50:35', 'Team 58', 'Spec Rider'), vlP(69, 'Spec Rider', 3, '50:35', 'Team 58', 'Ahmed Felifel'),
+    vlP(39, 'Emad Saad', 4, '50:55', 'Team 91', 'Mohammed Jaafar'), vlP(38, 'Mohammed Jaafar', 4, '50:55', 'Team 91', 'Emad Saad'),
+  ],
+};
+const vlRace = (o: Row = {}): Row => whole(12, { event: 'Victory Lap by Fitness Empire', title: 'Victory Lap 2026 results', standings: [], detailed: true, detail: vlDetail, ...o });
+
+test.describe('@customer:account race results, groups and doubles', () => {
+  test('the races are pills and their divisions the tabs; a doubles race counts teams, stands a team on each step and names the partner', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(12) }, result_get: { ok: true, item: vlRace() } }, calls);
+    await page.evaluate(`setCustTab('account','results')`);
+    await page.evaluate(`_rslOpen('12')`);
+    const pg = page.locator('#rsl-page');
+    // the first race: its divisions only, by their short names
+    await expect(pg.locator('.rsb-grps .rsb-pill')).toHaveText(['Women’s Singles', 'Men’s Doubles']);
+    await expect(pg.locator('.rsb-grps .rsb-pill[aria-pressed="true"]')).toHaveText('Women’s Singles');
+    await expect(pg.locator('.rsb-tab')).toHaveText(['Sprint Open · 4 km', 'Elite · 6.1 km']);
+    // a disqualified row is listed last with no place, and is not a finisher
+    await expect(pg.locator('.rsb-row')).toHaveCount(4);
+    await expect(pg.locator('.rsb-count')).toHaveText('3 finishers');
+    await expect(pg.locator('.rsb-stat').first()).toContainText('3');
+    await expect(pg.locator('.rsb-row').last()).toContainText('Reem Almaiman');
+    await expect(pg.locator('.rsb-row').last().locator('.rsb-place')).toHaveText('–');
+    await expect(pg.locator('.rsb-row').last().locator('.rsb-time-fin')).toHaveText('DSQ');
+    await expect(pg.locator('.rsb-pod li')).toHaveCount(3);
+    // one gender only: no Women / Men filter
+    await expect(pg.locator('#rsb-ctl .rsb-pill')).toHaveCount(0);
+    // the other division, then the other race: the same division there
+    await pg.locator('.rsb-tab', { hasText: 'Elite' }).click();
+    await expect(pg.locator('.rsb-row')).toHaveCount(1);
+    await pg.locator('.rsb-grps .rsb-pill', { hasText: 'Men’s Doubles' }).click();
+    await expect(pg.locator('.rsb-grps .rsb-pill[aria-pressed="true"]')).toHaveText('Men’s Doubles');
+    await expect(pg.locator('.rsb-tab[aria-selected="true"]')).toHaveText('Elite · 6.1 km');
+    // doubles: eight athletes, four teams; a team on each step
+    await expect(pg.locator('.rsb-row')).toHaveCount(8);
+    await expect(pg.locator('.rsb-count')).toHaveText('4 teams');
+    await expect(pg.locator('.rsb-stat').first()).toContainText('Teams');
+    await expect(pg.locator('.rsb-stat').first()).toContainText('4');
+    await expect(pg.locator('.rsb-pod li')).toHaveCount(3);
+    await expect(pg.locator('.rsb-pod-1')).toContainText('Abdallah Alireza & Rakan Alireza');
+    await expect(pg.locator('.rsb-pod-3')).toContainText('Ahmed Felifel & Spec Rider');
+    await expect(pg.locator('.rsb-row').first()).toContainText('with Rakan Alireza');
+    await expect(pg.locator('.rsb-row .rsb-place').nth(1)).toHaveText('1'); // the partner shares the place
+    // the rider's own row: third of four teams, with the partner and the team
+    await pg.locator('.rsb-you-row').click();
+    await expect(pg.locator('.rsb-row.rsb-open')).toContainText('Spec Rider');
+    await expect(pg.locator('.rsb-open .rsb-rank').first()).toContainText('3/4');
+    await expect(pg.locator('.rsb-open .rsb-pair')).toContainText('Team 58');
+    await expect(pg.locator('.rsb-open .rsb-pair')).toContainText('with Ahmed Felifel');
+    // a search crosses the races and says the whole contest
+    await pg.locator('#rsb-q').fill('323');
+    await expect(pg.locator('.rsb-row')).toHaveCount(1);
+    await expect(pg.locator('.rsb-row')).toContainText('Women’s Singles · Sprint Open');
+    await expect(pg.locator('.rsb-grps')).toHaveClass(/rsb-dim/);
+  });
+
+  test('Arabic names the race and the division in Arabic; a row asked for opens its own race', async ({ page }) => {
+    const calls: Call[] = [];
+    await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
+    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(12) }, result_get: { ok: true, item: vlRace() } }, calls);
+    await page.evaluate(`setCustTab('account','results')`);
+    await page.evaluate(`_rslLoad().then(() => _rsbGo(12, null, { row: 'b24' }))`);
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-grps .rsb-pill[aria-pressed="true"]')).toHaveText('زوجي الرجال');
+    await expect(pg.locator('.rsb-tab[aria-selected="true"]')).toHaveText('النخبة · 6.1 كم');
+    await expect(pg.locator('.rsb-row.rsb-open')).toContainText('Sahbi Daboussi');
+    await expect(pg.locator('.rsb-row.rsb-open .rsb-sub')).toContainText('مع Yosri Belkhir');
+  });
+});
+
 test.describe('@customer:account race results, linked to the account', () => {
   test('My results above the posts: personal bests, a card per result that opens the board on its row, a waiting ask taken back', async ({ page }) => {
     const calls: Call[] = [];
@@ -645,6 +736,38 @@ test.describe('@staff:results results and links', () => {
     await expect(m.locator('.rxm-back')).toHaveText('Tap again to leave without saving');
     await m.locator('.rxm-back').click();
     await expect(page.locator('#rsxm')).toHaveCount(0);
+  });
+
+  test('a doubles race edited by staff keeps its groups and partners; places are worked out per team', async ({ page }) => {
+    const db = mgrDb(); db.detail = JSON.parse(JSON.stringify(vlDetail)) as Row;
+    const m = await mgr(page, db);
+    await expect(m.locator('.rxm-row[data-row="b64"]')).toContainText('with Rakan Alireza');
+    await m.locator('.rxm-tab', { hasText: 'Results' }).click();
+    await m.locator('.rxm-bar select').selectOption('md_el');
+    await expect(m.locator('.rxm-t tbody tr')).toHaveCount(8);
+    // the fourth team was faster than the third after all: both partners' times, then the places
+    for (const n of ['Emad Saad', 'Mohammed Jaafar']) {
+      await m.locator('.rxm-t tbody tr', { hasText: n }).locator('.rxm-ed').click();
+      await m.locator('#rx-t').fill('49:00');
+      await m.locator('.rxm-rowok').click();
+    }
+    await m.locator('.rxm-t tbody tr', { hasText: 'Sahbi Daboussi' }).locator('.rxm-ed').click();
+    await m.locator('#rx-n').fill('Sahbi Dabousi');
+    await m.locator('.rxm-rowok').click();
+    await m.locator('.rxm-recalc').click();
+    await m.locator('.rxm-save').click();
+    await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_detail_save')).toBeTruthy();
+    const sent = db.calls.find((c) => c.fn === 'staff_result_detail_save')!.body.p_detail as { rows: Row[]; contests: Row[] };
+    expect(sent.contests.find((c) => c.k === 'md_el')).toMatchObject({ grp: 'Men’s Doubles', tab: 'Elite · 6.1 km', tab_ar: 'النخبة · 6.1 كم', pair: true });
+    const by = (id: string) => sent.rows.find((r) => r.id === id)!;
+    expect(by('b39')).toMatchObject({ r: 3, t: '49:00', w: 'Mohammed Jaafar', tm: 'Team 91' });
+    expect(by('b38')).toMatchObject({ r: 3, w: 'Emad Saad' });
+    expect(by('b58')).toMatchObject({ r: 4, w: 'Spec Rider' });
+    expect(by('b69')).toMatchObject({ r: 4 });
+    expect(by('b64')).toMatchObject({ r: 1 }); expect(by('b52')).toMatchObject({ r: 1 });
+    expect(by('b24')).toMatchObject({ n: 'Sahbi Dabousi', r: 2 });
+    expect(by('b22')).toMatchObject({ r: 2, w: 'Sahbi Dabousi' }); // the partner's row says the new name
+    expect(by('b107')).toMatchObject({ t: 'DSQ', r: null });
   });
 
   test('Import from the organiser\'s page: the lists become contests and finishers, a row keeps the participant\'s id', async ({ page }) => {

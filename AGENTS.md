@@ -6069,6 +6069,26 @@ the website.
   /results on the website and `results_list` answer anyone), and says a result linked to the account, by staff or on
   the rider's ask, shows under the account and is unlinked on request; the retention line adds the link. The website's
   copy is synced the three ways the Chat section names.
+- **Groups and doubles: Victory Lap by Fitness Empire's results (2026-12-07, migration 20261207200000).** The user: "a new
+  event that is done before i want you to publish its results in the website and booking app in the best way possible,
+  extract all possible results ... do the everything applicable to it that you did to kaust". The race (26 Oct 2026, Jeddah
+  Corniche Circuit, session `2026-10-26-vl`) has five races in four divisions: twenty lists, 248 athletes. The organiser's
+  page (kaminsports.sa/events/victory-lap-by-fitness-empire) draws them from `https://api.kaminsports.sa/api/v1/events/<slug>`
+  and `.../results` (public JSON: lists of Place, Bib, Name, Team, Category, Division, Time; no splits, no age groups).
+  Loaded by the lead with SQL as production post 6 / staging post 5 (badge `bd_victory_lap`, the session, no photo: the
+  organiser's is a picture of people). Names tidied (capitals, a doubled surname, an email address taken out of one; two
+  the organiser has no name for say "Name not listed"). `detail` gained, all optional: a contest's `grp` / `grp_ar` (the
+  race) and `tab` / `tab_ar` (the division): when every contest names a group and there are two, the board draws the
+  groups as pills above the tabs (`_rsbTabsHtml` in `#rsb-nav`, `_rsbGrp` keeps the division across races); `pair` (a
+  doubles race: a row per athlete so each links to their own account, partners sharing the place and the time) with a
+  row's `w` (the partner) and `tm` (the organiser's team label): such a contest counts teams (`st.n`, "N teams", the
+  ranks' "/N"), stands a team on each podium step and says "with <partner>" on the row. A row with no place and DNF or
+  DSQ as its time is listed last and is not a finisher (`done` in `_rsbRead`). Women / Men pills only when a contest has
+  both. `_rr_detail` keeps the new fields (patched in place), staff-results.js carries them through an edit (`_rxRead`,
+  `_rxRowOk` renames the partner's `w`), `_rxPlaces` ranks a doubles race per team, and a contest's `book` also matches a
+  Victory Lap booking's `vl.race + '_' + vl.div` (`ws_so` ... `xd_el`) for the proposals. A contest's `d` here is
+  "Hybrid race 4 km" / "Hybrid race doubles 6.1 km": never "Sprint", which is the triathlon's personal best. The website
+  mirrors it (ResultsBoard).
 
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)

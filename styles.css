@@ -17310,6 +17310,9 @@ html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
 .rsb-tab{flex:1 0 auto;min-height:36px;padding:6px 12px;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;}
 .rsb-tab[aria-selected="true"]{background:var(--s1);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
 .rsb-tabs.rsb-dim{opacity:.45;}
+.rsb-grps{margin:0 0 8px;}
+.rsb-grps.rsb-dim{opacity:.45;}
+.rsb-sum.rsb-pair{color:var(--muted);}
 .rsb-ctl{display:flex;flex-direction:column;gap:8px;margin:0 0 6px;}
 .rsb-ctl:empty{display:none;}
 .rsb-pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
