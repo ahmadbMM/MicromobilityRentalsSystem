@@ -53,6 +53,8 @@ const RXM_T = {
   unlink: ['Unlink', 'إلغاء الربط', 'Délier', 'Desvincular', 'Remover ligação', 'لنک ہٹائیں', 'लिंक हटाएँ', 'Alisin ang link', 'लिङ्क हटाउनुहोस्', 'লিংক সরান', 'Nyahpaut'],
   unlinkSure: ['Tap again to unlink', 'اضغط مرة أخرى لإلغاء الربط', 'Touchez à nouveau pour délier', 'Toca otra vez para desvincular', 'Toque de novo para remover a ligação', 'لنک ہٹانے کے لیے دوبارہ دبائیں', 'लिंक हटाने के लिए फिर टैप करें', 'I-tap muli para alisin ang link', 'लिङ्क हटाउन फेरि ट्याप गर्नुहोस्', 'লিংক সরাতে আবার ট্যাপ করুন', 'Ketik sekali lagi untuk nyahpaut'],
   linkAcc: ['Link an account', 'ربط حساب', 'Lier un compte', 'Vincular una cuenta', 'Ligar uma conta', 'اکاؤنٹ منسلک کریں', 'खाता लिंक करें', 'Mag-link ng account', 'खाता जोड्नुहोस्', 'অ্যাকাউন্ট যুক্ত করুন', 'Pautkan akaun'],
+  teamN: ['{0} of {1} parts linked', 'تم ربط {0} من {1} مراحل', '{0} parties sur {1} liées', '{0} de {1} partes vinculadas', '{0} de {1} partes ligadas', '{1} میں سے {0} حصے منسلک', '{1} में से {0} हिस्से लिंक', '{0} sa {1} bahagi ang naka-link', '{1} मध्ये {0} भाग जोडिएका', '{1}টির মধ্যে {0}টি অংশ যুক্ত', '{0} daripada {1} bahagian dipautkan'],
+  onTeam: ['On this team', 'ضمن هذا الفريق', 'Dans cette équipe', 'En este equipo', 'Nesta equipa', 'اس ٹیم میں', 'इस टीम में', 'Sa koponang ito', 'यो टिममा', 'এই দলে', 'Dalam pasukan ini'],
   addAcc: ['Add another', 'إضافة آخر', 'Ajouter un autre', 'Añadir otra', 'Adicionar outra', 'ایک اور شامل کریں', 'एक और जोड़ें', 'Magdagdag pa', 'अर्को थप्नुहोस्', 'আরেকটি যোগ করুন', 'Tambah lagi'],
   pickAcc: ['Search an account by name or mobile', 'ابحث عن حساب بالاسم أو الجوال', 'Rechercher un compte par nom ou mobile', 'Buscar una cuenta por nombre o móvil', 'Pesquisar uma conta por nome ou telemóvel', 'نام یا موبائل سے اکاؤنٹ تلاش کریں', 'नाम या मोबाइल से खाता खोजें', 'Maghanap ng account ayon sa pangalan o mobile', 'नाम वा मोबाइलले खाता खोज्नुहोस्', 'নাম বা মোবাইল দিয়ে অ্যাকাউন্ট খুঁজুন', 'Cari akaun mengikut nama atau nombor telefon bimbit'],
   legs: ['Their part of the race', 'مرحلته في السباق', 'Sa partie de la course', 'Su parte de la carrera', 'A parte que fez na prova', 'ریس میں ان کا حصہ', 'दौड़ में उनका हिस्सा', 'Ang bahagi niya sa karera', 'दौडमा उहाँको भाग', 'রেসে তাঁর অংশ', 'Bahagian perlumbaannya'],
@@ -295,54 +297,96 @@ function _rxLinksHtml(M) {
   return badge + claimHtml + sgHtml + list;
 }
 function _rxRowHtml(M, r, c, ls) {
-  const open = M.pick && M.pick.row === r.id, can = c.team || !ls.length;
+  if (c.team) return _rxTeamHtml(M, r, c, ls);
+  const open = M.pick && M.pick.row === r.id;
   return `<div class="rxm-row${ls.length ? ' rxm-on' : ''}" data-row="${esc(r.id)}"><div class="rxm-row-h"><span class="rxm-pl">${esc(String(r.r || '–'))}</span><div class="rxm-row-t">${_rxRowLine(r, c)}
-        ${ls.map((l) => `<div class="rxm-acc">${_rxIc('person', 14)} ${_rxAccLine(l)}${l.legs && l.legs.length ? ` <span class="tsm-chip">${l.legs.map((k) => esc(_rxLegName(k))).join(' · ')}</span>` : ''}${l.seen ? ` <span class="am-meta">${esc(_rxT('seen'))}</span>` : ''}
+        ${ls.map((l) => `<div class="rxm-acc">${_rxIc('person', 14)} ${_rxAccLine(l)}${l.seen ? ` <span class="am-meta">${esc(_rxT('seen'))}</span>` : ''}
           <button type="button" class="btn-sm ${M.sure === 'un|' + l.id ? 'btn-red' : 'btn-secondary'} rxm-un" data-on-click="${_on('_rxUnlink', String(l.id))}">${esc(_rxT(M.sure === 'un|' + l.id ? 'unlinkSure' : 'unlink'))}</button></div>`).join('')}</div>
-      ${can || !c.team ? `<button type="button" class="btn-sm btn-secondary rxm-pick" aria-expanded="${!!open}" data-on-click="${_on('_rxPick', r.id)}">${esc(_rxT(ls.length ? (c.team ? 'addAcc' : 'edit') : 'linkAcc'))}</button>` : ''}</div>
+      <button type="button" class="btn-sm btn-secondary rxm-pick" aria-expanded="${!!open}" data-on-click="${_on('_rxPick', r.id, '')}">${esc(_rxT(ls.length ? 'edit' : 'linkAcc'))}</button></div>
     ${open ? _rxPickHtml(M, r, c, ls) : ''}</div>`;
 }
-// The account picker under a row: proposals and relay bookers first, then a search of every account on the device.
+// A team's row (the user, 2026-12-07: "allow staff to associate a leg of the team race ... to an account and to
+// associate/link the team to the 2 or 3 accounts who participated"): a line per leg with its time and who did it. An
+// empty leg takes an account (Link an account: the team's other members and the relay's bookers first, then any account);
+// an account may hold more than one leg, so a team is two or three accounts. Unlink takes one leg off an account: with
+// no leg left, the account is off the team.
+function _rxTeamLegs(M, r) { const c = M.d.contests.find((x) => x.k === r.k), at = (k) => { const i = c ? c.legs.indexOf(k) : -1; if (i >= 0) return i; const j = RX_LEGS.indexOf(k); return 100 + (j < 0 ? RX_LEGS.length : j); }; return Object.keys(r.legs).sort((a, b) => at(a) - at(b)); }
+function _rxTeamHtml(M, r, c, ls) {
+  const legKs = _rxTeamLegs(M, r), done = legKs.filter((k) => ls.some((l) => (l.legs || []).includes(k))).length;
+  return `<div class="rxm-row rxm-team${ls.length ? ' rxm-on' : ''}" data-row="${esc(r.id)}"><div class="rxm-row-h"><span class="rxm-pl">${esc(String(r.r || '–'))}</span><div class="rxm-row-t">${_rxRowLine(r, c)}
+      <div class="am-meta rxm-teamn">${esc(_rxT('teamN', done, legKs.length))}</div></div></div>
+    <div class="rxm-slots">${legKs.map((k) => {
+      const who = ls.filter((l) => (l.legs || []).includes(k)), open = M.pick && M.pick.row === r.id && M.pick.leg === k;
+      return `<div class="rxm-slot${who.length ? ' rxm-on' : ''}" data-leg="${esc(k)}"><div class="rxm-slot-h"><span class="rxm-slot-k">${esc(_rxLegName(k))} <bdi dir="ltr" class="am-meta">${esc((r.legs[k] || [''])[0])}</bdi></span>
+          <div class="rxm-slot-who">${who.map((l) => { const key = 'leg|' + l.id + '|' + k; return `<div class="rxm-acc">${_rxIc('person', 14)} ${_rxAccLine(l)}${l.seen ? ` <span class="am-meta">${esc(_rxT('seen'))}</span>` : ''}
+              <button type="button" class="btn-sm ${M.sure === key ? 'btn-red' : 'btn-secondary'} rxm-un" data-on-click="${_on('_rxLegOff', String(l.id), k)}">${esc(_rxT(M.sure === key ? 'unlinkSure' : 'unlink'))}</button></div>`; }).join('')}
+            ${who.length ? '' : `<button type="button" class="btn-sm btn-secondary rxm-pick" aria-expanded="${!!open}" data-on-click="${_on('_rxPick', r.id, k)}">${esc(_rxT('linkAcc'))}</button>`}</div></div>
+        ${open ? _rxPickHtml(M, r, c, ls) : ''}</div>`; }).join('')}</div></div>`;
+}
+// The account picker: under an individual's row (its proposals first), or under a team's leg (the team's other members and
+// the relay's bookers first); typing searches every account on the device by name or mobile.
 function _rxPickHtml(M, r, c, ls) {
-  const P = M.pick, q = _rxFold(P.q), digits = String(P.q || '').replace(/\D/g, ''), has = new Set(ls.map((l) => String(l.customer)));
+  const P = M.pick, q = _rxFold(P.q), digits = String(P.q || '').replace(/\D/g, '');
+  const mates = new Map(ls.map((l) => [String(l.customer), l])), has = c.team ? new Set(ls.filter((l) => (l.legs || []).includes(P.leg)).map((l) => String(l.customer))) : new Set(mates.keys());
   const custs = (_rxD().custs ? _rxD().custs() : []).filter((a) => a && a.id && !a.merged_into && a.name && !has.has(String(a.id)));
+  const why = (a) => (c.team && mates.has(String(a.id)) ? _rxT('onTeam') : '');
   let cand;
-  if (q.length >= 2 || digits.length >= 4) cand = custs.filter((a) => (q.length >= 2 && _rxFold(a.name).includes(q)) || (digits.length >= 4 && String(a.phone || '').replace(/\D/g, '').includes(digits))).slice(0, 12).map((a) => ({ a, why: '' }));
-  else if (c.team) cand = custs.filter((a) => { const b = (M.booked || new Map()).get(String(a.id)); return b && c.book && b.tri_race === c.book; }).slice(0, 20).map((a) => ({ a, why: _rxT('bookedRelay'), legs: ((M.booked.get(String(a.id)) || {}).tri_legs || []) }));
-  else cand = _rxSugg(M).filter((x) => x.row.id === r.id).map((x) => ({ a: x.a, why: _rxT(x.exact ? 'rName' : 'rNear') }));
-  const legKs = c.team ? Object.keys(r.legs).sort((a, b) => RX_LEGS.indexOf(a) - RX_LEGS.indexOf(b)) : [];
+  if (q.length >= 2 || digits.length >= 4) cand = custs.filter((a) => (q.length >= 2 && _rxFold(a.name).includes(q)) || (digits.length >= 4 && String(a.phone || '').replace(/\D/g, '').includes(digits))).slice(0, 12).map((a) => ({ a, why: why(a) }));
+  else if (c.team) {
+    const booked = M.booked || new Map(), team = custs.filter((a) => mates.has(String(a.id))).map((a) => ({ a, why: _rxT('onTeam') }));
+    cand = team.concat(custs.filter((a) => !mates.has(String(a.id)) && c.book && (booked.get(String(a.id)) || {}).tri_race === c.book).slice(0, 20).map((a) => ({ a, why: _rxT('bookedRelay') })));
+  } else cand = _rxSugg(M).filter((x) => x.row.id === r.id).map((x) => ({ a: x.a, why: _rxT(x.exact ? 'rName' : 'rNear') }));
   const taken = P.taken ? `<div class="rxm-taken" role="alert">${esc(_rxT('taken', P.taken.was))} <button type="button" class="btn-sm btn-red rxm-rep" data-on-click="${_on('_rxLink', r.id, P.taken.cust, 'staff', true)}">${esc(_rxT('replace'))}</button>
-      <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_rxPick', r.id)}">${esc(_rxT('cancel'))}</button></div>` : '';
-  return `<div class="rxm-picker">${c.team ? `<div class="rxm-legs" role="group" aria-label="${esc(_rxT('legs'))}"><span class="am-meta">${esc(_rxT('legs'))}</span>${legKs.map((k) => `<button type="button" class="rxm-f rxm-leg" aria-pressed="${P.legs.includes(k)}" data-on-click="${_on('_rxLeg', k)}">${esc(_rxLegName(k))}</button>`).join('')}</div>` : ''}
+      <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_rxPick', r.id, '')}">${esc(_rxT('cancel'))}</button></div>` : '';
+  return `<div class="rxm-picker">
     <input id="rxm-pq" type="search" placeholder="${esc(_rxT('pickAcc'))}" aria-label="${esc(_rxT('pickAcc'))}" value="${esc(P.q || '')}" data-on-input="${_on('_rxPickQ', _P('value'))}">
     ${P.err ? `<p class="cu-acc-err" role="alert">${esc(P.err)}</p>` : ''}${taken}
     <div class="rxm-cands">${cand.length ? cand.map((x) => `<div class="rxm-cand" data-cust="${esc(String(x.a.id))}"><div>${_rxAccLine(x.a)}${x.why ? ` <span class="tsm-chip">${esc(x.why)}</span>` : ''}</div>
       <button type="button" class="btn-sm btn-primary rxm-ok" data-on-click="${_on('_rxLink', r.id, String(x.a.id), 'staff')}">${esc(_rxT('link'))}</button></div>`).join('') : (q.length >= 2 || digits.length >= 4 ? `<p class="am-meta">${esc(_rxT('noAcc'))}</p>` : '')}</div></div>`;
 }
 function _rxSet(k, v) { const M = _rxM(); M[k] = v; M.sure = ''; _rxDraw(); }
-function _rxPick(rowId) { const M = _rxM(); M.sure = ''; M.pick = M.pick && M.pick.row === rowId ? null : { row: rowId, q: '', legs: [], err: '', taken: null }; _rxDraw(); if (M.pick) { const i = document.getElementById('rxm-pq'); if (i) try { i.focus({ preventScroll: true }); } catch (_) {} } }
+function _rxPick(rowId, leg) { const M = _rxM(), k = String(leg || ''); M.sure = ''; M.pick = M.pick && M.pick.row === rowId && M.pick.leg === k ? null : { row: rowId, leg: k, q: '', err: '', taken: null }; _rxDraw(); if (M.pick) { const i = document.getElementById('rxm-pq'); if (i) try { i.focus({ preventScroll: true }); } catch (_) {} } }
 function _rxPickQ(v) { const M = _rxM(); if (!M.pick) return; M.pick.q = String(v || '').slice(0, 60); M.pick.err = ''; M.pick.taken = null; _rxDraw(); }
-function _rxLeg(k) { const P = _rxM().pick; if (!P) return; P.legs = P.legs.includes(k) ? P.legs.filter((x) => x !== k) : [...P.legs, k]; P.err = ''; _rxDraw(); }
 function _rxSkip(rowId, custId) { const M = _rxM(); M.hide.add(rowId + '|' + custId); M.sg = null; _rxDraw(); }
 function _rxErrCode(r) { return String((r && r.error && r.error.message) || '').trim(); }
 async function _rxLink(rowId, custId, source, replace) {
   const M = _rxM(); if (!_rxCan() || M.working) return;
   const r = M.d.rows.find((x) => x.id === rowId), c = r && M.d.contests.find((x) => x.k === r.k); if (!r || !c) return;
   const P = M.pick && M.pick.row === rowId ? M.pick : null;
-  let legs = []; if (c.team) { legs = P ? P.legs : []; if (!legs.length) { const b = (M.booked || new Map()).get(String(custId)); legs = b && Array.isArray(b.tri_legs) ? b.tri_legs.filter((k) => r.legs[k]) : []; }
-    if (!legs.length) { if (P) { P.err = _rxT('legsNeed'); _rxDraw(); } else _rxPick(rowId); return; } }
+  let legs = [];
+  if (c.team) { // the leg whose picker is open, added to the legs this account already holds on the team
+    if (!P || !P.leg || !r.legs[P.leg]) { if (P) { P.err = _rxT('legsNeed'); _rxDraw(); } return; }
+    const mine = M.links.find((l) => l.row === rowId && String(l.customer) === String(custId) && l.status === 'linked');
+    legs = [...new Set([...(mine && Array.isArray(mine.legs) ? mine.legs : []), P.leg])];
+  }
   M.working = true;
   const a = await _rxRpc('staff_result_link_save', { p: { rid: String(M.id), row: rowId, customer: String(custId), legs, status: 'linked', source: source === 'suggest' ? 'suggest' : 'staff', replace: replace === true, by: (_rxD().op && _rxD().op()) || null } });
   if (_rxM() !== M) return; M.working = false;
   if (a && a.error) {
     const code = _rxErrCode(a);
-    if (code === 'TAKEN') { const was = M.links.find((l) => l.row === rowId && l.status === 'linked'); M.pick = { row: rowId, q: P ? P.q : '', legs, err: '', taken: { cust: String(custId), was: (was && was.name) || '' } }; _rxDraw(); return; }
+    if (code === 'TAKEN') { const was = M.links.find((l) => l.row === rowId && l.status === 'linked'); M.pick = { row: rowId, leg: '', q: P ? P.q : '', err: '', taken: { cust: String(custId), was: (was && was.name) || '' } }; _rxDraw(); return; }
     if (code === 'LEGS' && P) { P.err = _rxT('legsNeed'); _rxDraw(); return; }
     const w = _rxD().werr; if (w) w(a, 'result link'); return;
   }
   const acc = (_rxD().custs ? _rxD().custs() : []).find((x) => String(x.id) === String(custId));
-  _rxSay(_rxT('linked', r.n, (acc && acc.name) || ''));
+  _rxSay(_rxT('linked', c.team && P ? r.n + ' · ' + _rxLegName(P.leg) : r.n, (acc && acc.name) || ''));
   M.pick = null; await _rxLinksLoad();
+}
+// One leg off an account, on a second tap: its other legs stay; with none left the account is off the team.
+async function _rxLegOff(linkId, leg) {
+  const M = _rxM(); if (!_rxCan() || M.working) return;
+  const key = 'leg|' + linkId + '|' + leg;
+  if (M.sure !== key) { M.sure = key; _rxDraw(); return; }
+  M.sure = '';
+  const l = M.links.find((x) => String(x.id) === String(linkId)), r = l && M.d.rows.find((x) => x.id === l.row); if (!l) return;
+  const left = (l.legs || []).filter((k) => k !== leg);
+  M.working = true;
+  const a = left.length ? await _rxRpc('staff_result_link_save', { p: { rid: String(M.id), row: l.row, customer: String(l.customer), legs: left, status: 'linked', by: (_rxD().op && _rxD().op()) || null } })
+    : await _rxRpc('staff_result_link_delete', { p_id: Number(linkId) });
+  if (_rxM() !== M) return; M.working = false;
+  if (a && a.error) { const w = _rxD().werr; if (w) w(a, 'result unlink'); return; }
+  _rxSay(_rxT('unlinked', ((r && r.n) || '') + ' · ' + _rxLegName(leg), l.name || ''));
+  await _rxLinksLoad();
 }
 async function _rxDecide(linkId, status) {
   const M = _rxM(); if (!_rxCan() || M.working) return;

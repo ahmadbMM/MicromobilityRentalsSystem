@@ -558,22 +558,48 @@ test.describe('@staff:results results and links', () => {
     await expect(m.locator('.rxm-sugg')).toHaveCount(0);
   });
 
-  test('a relay\'s row: the picker searches every account and asks for the legs; an individual\'s row that is taken asks before replacing', async ({ page }) => {
+  test('a relay\'s row is its legs: each leg takes an account, one account may hold two, a leg comes off alone; an individual\'s row that is taken asks before replacing', async ({ page }) => {
     const db = mgrDb([{ id: 60, row: 'p1042', customer: 'c1', name: 'Spec Rider', legs: [], status: 'linked', source: 'staff' }]);
     const m = await mgr(page, db);
-    const team = m.locator('.rxm-row[data-row="p1127"]');
-    await team.locator('.rxm-pick').click();
-    await team.locator('#rxm-pq').fill('some');
-    await expect(team.locator('.rxm-cand')).toHaveCount(1);
-    await team.locator('.rxm-cand .rxm-ok').click();
-    await expect(team.locator('.rxm-picker .cu-acc-err')).toHaveText('Pick their part of the race first.');
-    await team.locator('.rxm-leg', { hasText: 'Bike' }).click();
-    await team.locator('.rxm-cand .rxm-ok').click();
+    const team = m.locator('.rxm-row[data-row="p1127"]'), slot = (k: string) => team.locator(`.rxm-slot[data-leg="${k}"]`);
+    // the race's order, each leg with its time, none linked yet
+    await expect(team.locator('.rxm-slot-k')).toHaveText([/^Swim\s+13:41$/, /^Bike\s+30:56$/, /^Run\s+26:27$/]);
+    await expect(team.locator('.rxm-teamn')).toHaveText('0 of 3 parts linked');
+    // the bike leg: any account, by name
+    await slot('bike').locator('.rxm-pick').click();
+    await slot('bike').locator('#rxm-pq').fill('some');
+    await expect(slot('bike').locator('.rxm-cand')).toHaveCount(1);
+    await slot('bike').locator('.rxm-cand .rxm-ok').click();
     await expect.poll(() => saves(db)[0]).toMatchObject({ row: 'p1127', customer: 'c3', legs: ['bike'], status: 'linked' });
-    await expect(team.locator('.rxm-acc')).toContainText('Someone Else');
-    await expect(team.locator('.rxm-acc')).toContainText('Bike');
-    // a second person on the same team
-    await expect(team.locator('.rxm-pick')).toHaveText('Add another');
+    await expect(slot('bike').locator('.rxm-acc')).toContainText('Someone Else');
+    await expect(slot('bike').locator('.rxm-pick')).toHaveCount(0);
+    await expect(team.locator('.rxm-teamn')).toHaveText('1 of 3 parts linked');
+    // the run leg: the team's member is offered first, and now holds two legs
+    await slot('run').locator('.rxm-pick').click();
+    await expect(slot('run').locator('.rxm-cand')).toHaveCount(1);
+    await expect(slot('run').locator('.rxm-cand')).toContainText('On this team');
+    await slot('run').locator('.rxm-cand .rxm-ok').click();
+    await expect.poll(() => saves(db)[1]).toMatchObject({ row: 'p1127', customer: 'c3', legs: ['bike', 'run'], status: 'linked' });
+    // the swim leg: a second account, by mobile: the team is two accounts
+    await slot('swim').locator('.rxm-pick').click();
+    await slot('swim').locator('#rxm-pq').fill('0500000002');
+    await slot('swim').locator('.rxm-cand .rxm-ok').click();
+    await expect.poll(() => saves(db)[2]).toMatchObject({ row: 'p1127', customer: 'c2', legs: ['swim'], status: 'linked' });
+    await expect(team.locator('.rxm-teamn')).toHaveText('3 of 3 parts linked');
+    await expect(slot('swim').locator('.rxm-acc')).toContainText('Giulia Bennici');
+    await expect(slot('run').locator('.rxm-acc')).toContainText('Someone Else');
+    // one leg comes off alone, on a second tap: the account keeps its other leg
+    await slot('run').locator('.rxm-un').click();
+    await expect(slot('run').locator('.rxm-un')).toHaveText('Tap again to unlink');
+    await slot('run').locator('.rxm-un').click();
+    await expect.poll(() => saves(db)[3]).toMatchObject({ row: 'p1127', customer: 'c3', legs: ['bike'], status: 'linked' });
+    await expect(slot('run').locator('.rxm-pick')).toHaveText('Link an account');
+    await expect(slot('bike').locator('.rxm-acc')).toContainText('Someone Else');
+    // its last leg: the account is off the team
+    await slot('bike').locator('.rxm-un').click();
+    await slot('bike').locator('.rxm-un').click();
+    await expect.poll(() => db.calls.filter((c) => c.fn === 'staff_result_link_delete').length).toBe(1);
+    await expect(team.locator('.rxm-teamn')).toHaveText('1 of 3 parts linked');
     // the individual's row is Spec Rider's: linking another account asks first
     const one = m.locator('.rxm-row[data-row="p1042"]');
     await one.locator('.rxm-pick').click();

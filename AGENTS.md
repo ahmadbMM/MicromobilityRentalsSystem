@@ -6058,6 +6058,12 @@ the website.
   as they are) and turned into contests and rows by `_rxFromLists` (a row's id is `p` + the participant's id, so a
   second import keeps the links; a contest already here is replaced under its own key), or a spreadsheet's copy with a
   header line. The import gives times, not pace or the organiser's per-leg places: Work out places fills the places.
+  **A team's row is its legs** (the user, 2026-12-07: "allow staff to associate a leg of the team race of kaust to an
+  account and to associate/link the team to the 2 or 3 accounts who participated"): `_rxTeamHtml` draws a line per leg
+  (the race's order, the leg's time) with who did it; an empty leg has Link an account (`_rxPick(row, leg)`: the team's
+  other members and the relay's bookers first, then any account), and linking adds that leg to the legs the account
+  already holds on the row (`_rxLink`), so one link row per account carries its legs. Unlink on a leg (`_rxLegOff`)
+  takes that leg off; with none left the link is deleted. The database is as it was (a link's `legs`).
 - **Privacy Notice 2026-12-07** (no re-ask, `PRIVACY_ASK_FROM` unchanged): the results row names the bib number, the age
   group and each part's time, says results are shown in the app and on the website (it said "to signed-in riders", but
   /results on the website and `results_list` answer anyone), and says a result linked to the account, by staff or on
