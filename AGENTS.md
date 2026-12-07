@@ -628,6 +628,15 @@ prefix: `pifCoLabel`, `bnkCoLabel`, ...): `_proCoTag`, `_proCo`, `_proCoState`, 
 `#pif-co-other` for both tags. The `(pif|bnk)Co*` keys are built from `ck`, so they are listed in DYNAMIC_KEYS
 (scripts/split-staff.mjs); a new tag with a company list adds its prefix there. tests/banker-tag.spec.ts.
 
+## The Diplomat tag (2026-12-07, migration 20261207230000)
+
+`tags` row `tag_diplomat` (slug `diplomat`, name "Diplomat": a diplomat, or anyone on an embassy's or a consulate's
+staff); locked, never auto-granted, staff-only. The user asked for the tag only ("add a new diplomat tag", no pick
+page), so the look is the builder's: a globe drawn in lines (`_PRO_SVG.dip`) on diplomatic navy `#1e3a6e` (a faint chip
+edge and a lighter band `#6f9bf0` on the dark theme). A `PRO_TAGS` row (`k` dip, `sf` `sfDip`, `am` `amDip`, `rk`
+`proDip`) shown as Doctor and PIF are (`acct`, `nt`, `np`); it carries no company (no `cos`).
+tests/diplomat-tag.spec.ts.
+
 ## Tapping a tag shows its name and description (2026-11-18)
 
 The user: "make clicking on a tag from staff shows the name and description of it". `_tagTap(id)` adds

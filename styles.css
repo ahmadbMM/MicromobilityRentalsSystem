@@ -12534,6 +12534,12 @@ html[data-staff-theme="dark"] .bnk-row{--pro-c:#40a066;}
 .am-pick .tag-svg-fri{background:#fff;color:#c2410c;box-shadow:inset 0 0 0 1px #c2410c;padding:2px 4px;border-radius:var(--sf-r-xs);}
 .fri-row{--pro-c:#c2410c;--pro-cn:#ff8a4c;}
 html[data-staff-theme="dark"] .fri-row{--pro-c:#f76707;}
+/* The Diplomat tag (2026-12-07): a globe drawn in lines on diplomatic navy, shown as Doctor and PIF are. The navy is
+   dark, so the dark theme gets a faint edge on the chip and a lighter band. */
+.dip-mk{background:#1e3a6e;}
+html[data-staff-theme="dark"] .dip-mk{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);}
+.dip-row{--pro-c:#1e3a6e;--pro-cn:#91b4ff;}
+html[data-staff-theme="dark"] .dip-row{--pro-c:#6f9bf0;}
 body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).pro-row:not(.pro-nt):not(.inf-row):not(.food-row):not(.fwk-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:var(--pro-c);}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).pro-row:not(.pro-nt):not(.inf-row):not(.food-row):not(.fwk-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:var(--pro-cn);}
 /* Tapping a tag's mark or chip opens its name and description (_tagInfo, 2026-11-18), above any dialog it sits in. */
@@ -17108,7 +17114,7 @@ body.view-staff #comm-add-modal .cmy-ca-own-cb{-webkit-appearance:checkbox;appea
 :root{--tag-plate:#fff;}
 html[data-staff-theme="dark"]{--tag-plate:#e4e2da;}
 .am-pick .tag-img-imc,.am-pick .tag-img-pif{background:var(--tag-plate);}
-html[data-staff-theme="dark"] body.view-staff .am-pick:is(:has(.tag-banned),:has(.tag-svg-rcb),:has(.tag-svg-bnk)){--tc:#ededea!important;}
+html[data-staff-theme="dark"] body.view-staff .am-pick:is(:has(.tag-banned),:has(.tag-svg-rcb),:has(.tag-svg-bnk),:has(.tag-svg-dip)){--tc:#ededea!important;}
 /* Phone targets: tag chips and Mark wished at 44px (36 and 32). */
 @media (max-width:767px){body.view-staff .am-pick{min-height:44px;}}
 /* Bookings on a phone: when the header carries a night's own buttons (Approve all, Publish), they go under the title as a
