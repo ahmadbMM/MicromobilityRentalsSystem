@@ -165,6 +165,9 @@ src = src.replace("const SFY_V=''", `const SFY_V='${createHash('sha256').update(
 // rider-merch.js, the MMC x KAUST collection page (2026-12-02), the same way.
 if (!src.includes("const MCH_V=''")) throw new Error('build: MCH_V placeholder missing');
 src = src.replace("const MCH_V=''", `const MCH_V='${createHash('sha256').update(await readFile(new URL('../rider-merch.js', import.meta.url))).digest('hex').slice(0, 10)}'`);
+// rider-survey.js, the survey page (2026-12-08), the same way.
+if (!src.includes("const SVY_V=''")) throw new Error('build: SVY_V placeholder missing');
+src = src.replace("const SVY_V=''", `const SVY_V='${createHash('sha256').update(await readFile(new URL('../rider-survey.js', import.meta.url))).digest('hex').slice(0, 10)}'`);
 // rider-results.js, the race results pop-up and page (2026-12-01), the same way.
 if (!src.includes("const RSL_V=''")) throw new Error('build: RSL_V placeholder missing');
 src = src.replace("const RSL_V=''", `const RSL_V='${createHash('sha256').update(await readFile(new URL('../rider-results.js', import.meta.url))).digest('hex').slice(0, 10)}'`);
