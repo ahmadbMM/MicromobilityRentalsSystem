@@ -266,6 +266,50 @@ test.describe('@customer:account race results, the board', () => {
     await expect(pg.locator('.rsb-open .rsb-best')).toHaveText('Strongest leg'); // the bike, 2nd of the teams
   });
 
+  // A run (the user, 2026-12-07, on the Def'e 5K: "extract all possible results and details and info you can"; migration
+  // 20261207210000): the gun time it is ranked by and the chip time, the pace, the nationality, an age-group place out of
+  // how many with no group name, and the clock worked out from the contest's start.
+  test('a run: chip time and pace, a sort by chip time, the nationality filter, and an opened row\'s facts', async ({ page }) => {
+    const calls: Call[] = [];
+    const run = { v: 1, source: 'raceresult',
+      contests: [{ k: '5k', name: '5 km Run', name_ar: 'جري 5 كم', team: false, link: 'https://my.raceresult.com/430882/results#0_672D9B',
+        cert: 'https://my.raceresult.com/430882/details0/certificate/{x}/Certi%205km', d: '5 km', at: '19:15:00' }],
+      rows: [
+        { id: 'p678', x: '678', k: '5k', b: '1189', n: 'Amin Abdullah', g: 'M', nat: 'AF', r: 1, gr: 1, ar: 1, an: 83, t: '16:08', ct: '16:06', p: '3:13 min/km' },
+        { id: 'p545', x: '545', k: '5k', b: '333', n: 'Nawaf Fakeeh', g: 'M', nat: 'SA', r: 2, gr: 2, ar: 1, an: 58, t: '17:07', ct: '17:04', p: '3:25 min/km' },
+        { id: 'p900', x: '900', k: '5k', b: '77', n: 'Spec Rider', g: 'F', nat: 'SA', r: 3, gr: 1, ar: 2, an: 40, t: '23:06', ct: '16:00', p: '4:37 min/km' },
+      ] };
+    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(12) },
+      result_get: { ok: true, item: whole(12, { event: "Def'e Breast Cancer Awareness 5K Run", title: "Def'e 5K results", standings: [], detailed: true, detail: run }) } }, calls);
+    await page.evaluate(`setCustTab('account','results')`);
+    await page.evaluate(`_rslOpen('12')`);
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-row')).toHaveCount(3);
+    await expect(pg.locator('.rsb-row').first()).toContainText('Bib 1189 · Afghanistan');
+    await expect(pg.locator('.rsb-stat', { hasText: 'Nationalities' })).toContainText('2');
+    // the columns of a wide screen: chip time and pace before the gun time
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await expect(pg.locator('.rsb-hrow span')).toHaveText(['Place', 'Name', 'Chip time', 'Pace', 'Gun time', 'Behind first', '']);
+    await expect(pg.locator('.rsb-row').first().locator('.rsb-c')).toHaveText(['16:06', '3:13 min/km', '–']);
+    // by chip time the late starter is first
+    await pg.locator('.rsb-pill', { hasText: 'Chip time' }).click();
+    await expect(pg.locator('.rsb-row').first()).toContainText('Spec Rider');
+    await expect(pg.locator('.rsb-row').first().locator('.rsb-place')).toHaveText('1');
+    await pg.locator('.rsb-pill', { hasText: 'Gun time' }).click();
+    // one nationality: its own places
+    await pg.locator('.rsb-nat').selectOption('SA');
+    await expect(pg.locator('.rsb-row')).toHaveCount(2);
+    await expect(pg.locator('.rsb-row').nth(1).locator('.rsb-place')).toHaveText('2');
+    await pg.locator('.rsb-nat').selectOption('');
+    // opened: the age group out of how many (the race names no groups), and the facts
+    await pg.locator('.rsb-row', { hasText: 'Spec Rider' }).locator('.rsb-row-b').click();
+    const open = pg.locator('.rsb-row.rsb-open');
+    await expect(open.locator('.rsb-rank', { hasText: 'Age group' })).toContainText('2/40');
+    await expect(open.locator('.rsb-facts div')).toHaveText(['Gun time23:06', 'Chip time16:00', 'Pace4:37 min/km', 'Started at19:22:06', 'Finished at19:38:06', 'NationalitySaudi Arabia']);
+    await expect(open.locator('.rsb-cert')).toHaveAttribute('href', 'https://my.raceresult.com/430882/details0/certificate/900/Certi%205km');
+    await expect(open.locator('.rsb-leg')).toHaveCount(0);
+  });
+
   test('Account > Results marks a searchable post; Arabic names the contests in Arabic', async ({ page }) => {
     const calls: Call[] = [];
     await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
@@ -806,6 +850,40 @@ test.describe('@staff:results results and links', () => {
     await m.locator('#rxm-url').fill('https://example.com/437828');
     await m.locator('.rxm-read').click();
     await expect(m.locator('.rxm-body .cu-acc-err')).toHaveText('The results could not be read from that address.');
+  });
+
+  // A run's list (2026-12-07): gun and chip time, a pace, a flag and a gender column are a row's own fields, not legs;
+  // a disqualified row is no result; the fields are kept by a row's edit and by Work out places.
+  test('Import a run: chip time, pace, nationality and gender are read as the row\'s own, a disqualified row is left out, and an edit keeps them', async ({ page }) => {
+    const db = mgrDb();
+    await page.route('**/api/results-import', (route) => route.fulfill({ status: 200, headers: J, body: JSON.stringify({ ok: true, name: 'A Run', lists: [
+      { contest: '0', contestName: 'DEFE 5KM RUN', url: 'https://my.raceresult.com/430882/results#0_672D9B',
+        fields: ['BIB', 'ID', 'WithStatus([AUTORANK])', 'DisplayName', 'NATION.FLAG', 'GenderMF', 'choose([CONTEST];[Finish.C1];[Finish.C2];[Finish.c3])', 'choose([CONTEST];[Finish.C1.CHIP];[Finish.C2.CHIP];[Finish.C3.CHIP])', 'choose([CONTEST];[TotalDistance5K.PACE];[TotalDistance1.6K.PACE];[TotalDistance1k.PACE])'],
+        labels: ['Bib', '', 'Place', 'Name', 'Nat.', 'Gender', 'Total Time Gun', 'Total Time Chip', 'Avg.Pace'],
+        groups: [{ name: 'DEFE 5KM RUN', rows: [['1189', '678', '1', 'AMIN ABDULLAH', '[img:/graphics/flags/AF.svg]', 'M', '16:08', '16:06', '3:13'],
+          ['20', '901', '20', 'Sara Test', '[img:/graphics/flags/SA.svg]', 'F', '23:06', '23:02', '4:37'], ['1000', '704', 'DSQ', 'Left Out', '[img:/graphics/flags/SA.svg]', 'F', '2:49', '2:49', '0:33']] }] },
+    ] }) }));
+    const m = await mgr(page, db);
+    await m.locator('.rxm-tab', { hasText: 'Import' }).click();
+    await m.locator('#rxm-url').fill('https://my.raceresult.com/430882/results#0_672D9B');
+    await m.locator('.rxm-read').click();
+    await expect(m.locator('.rxm-got')).toContainText('2 finishers in 1 contests');
+    await m.locator('.rxm-use').click();
+    await m.locator('.rxm-t tbody tr', { hasText: 'Sara Test' }).locator('.rxm-ed').click();
+    await expect(m.locator('#rx-ct')).toHaveValue('23:02');
+    await expect(m.locator('#rx-nat')).toHaveValue('SA');
+    await m.locator('#rx-an').fill('40');
+    await m.locator('#rx-ar').fill('2');
+    await m.locator('.rxm-rowok').click();
+    await m.locator('.rxm-recalc').click();
+    await m.locator('.rxm-save').click();
+    await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_detail_save')).toBeTruthy();
+    const dd = db.calls.find((c) => c.fn === 'staff_result_detail_save')!.body.p_detail as { rows: Row[]; contests: Row[] };
+    expect(dd.rows.find((r) => r.id === 'p678')).toMatchObject({ n: 'AMIN ABDULLAH', g: 'M', nat: 'AF', t: '16:08', ct: '16:06', p: '3:13 min/km', ag: '', r: 1, gr: 1 });
+    expect(dd.rows.find((r) => r.id === 'p678')!.legs).toEqual({});
+    expect(dd.rows.find((r) => r.id === 'p901')).toMatchObject({ g: 'F', nat: 'SA', ct: '23:02', an: 40, ar: 2, r: 2, gr: 1 }); // the place in an unnamed group is kept
+    expect(dd.rows.some((r) => r.n === 'Left Out')).toBe(false);
+    expect((dd.contests.find((c) => c.name === 'DEFE 5KM RUN') as Row).legs).toEqual([]);
   });
 });
 

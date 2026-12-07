@@ -6090,6 +6090,26 @@ the website.
   "Hybrid race 4 km" / "Hybrid race doubles 6.1 km": never "Sprint", which is the triathlon's personal best. The website
   mirrors it (ResultsBoard).
 
+- **A run's own details (2026-12-07, migration 20261207210000).** The user, on the Def'e Breast Cancer Awareness 5K Run
+  (raceresult event 430882, production post 7, 1,016 finishers): "extract all possible results and details and info you
+  can". A run's list has no legs and names no age groups, and carries what a triathlon's does not. `detail` gains, all
+  optional: a row's `ct` (chip time; `t` is then the **gun** time, the one the organiser ranks by), `p` (the pace as
+  the organiser words it), `nat` (the country's two letters; its name comes from `Intl.DisplayNames` in the page's
+  language, never a flag emoji) and `an` (how many are in the row's age group: the place shows as `ar/an` with no group
+  name); a contest's `at` (the gun's time of day: a row's Started at = `at` + gun - chip and Finished at = `at` + gun
+  are worked out, not stored). The board (`_rsbRead` stats `ct` / `p` / `nat`): a Chip time and a Pace column, the
+  finish worded Gun time, a sort by chip time (`_rsbSortT`), a nationality filter (`B.nat`, places 1..n inside it), a
+  Nationalities number, the country on a row's second line, and an opened row's facts (`.rsb-facts`). `_rr_detail`
+  keeps the fields (patched in place, as 20261207200000 did the same day for Victory Lap's groups and pairs). Staff:
+  `_rxRun` keeps them on every row, a row's form edits them, a contest's form has the start's time of day, Work out
+  places leaves a place in an unnamed group (`an` without `ag`) alone, and the import reads a run's list (a chip,
+  pace, flag and gender column are the row's own, not legs; a DSQ / DNF / DNS row is left out; a group named as the
+  contest is not an age group). How post 7 was loaded: the organiser's list fetched by the database itself (`pg_net`,
+  production only), places by gun order, gender and age-group places worked out and checked against each runner's
+  detail feed (the four disqualified left out and taken out of the counts), names tidied (no dashes, no emoji, all
+  capitals or none made Title Case), an md5 of every row compared with the copy built on the lead's machine before the
+  insert. Staging has no copy of the post (no `pg_net` there).
+
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)
 

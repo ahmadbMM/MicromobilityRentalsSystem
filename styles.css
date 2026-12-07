@@ -17385,6 +17385,12 @@ body.rsl-on{overflow:hidden;}
 .rsb-c,.rsb-hrow{display:none;}
 .rsb-time-leg+.rsb-time-fin{display:none;}
 .rsb-sum{margin:0 0 12px;font-size:13px;}
+/* a run's facts in an opened row (gun and chip time, pace, the clock, nationality): 2026-12-07 */
+.rsb-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:0 0 12px;}
+.rsb-facts div{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.rsb-facts dt{font-size:11px;color:var(--muted);}
+.rsb-facts dd{margin:0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+@media (min-width:640px){.rsb-facts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}}
 .rsb-up{color:var(--green);}
 .rsb-down{color:var(--muted);}
 .rsb-best{margin-inline-start:8px;padding:2px 8px;border-radius:999px;background:var(--s2);font-size:11px;font-style:normal;font-weight:600;color:var(--green);}
