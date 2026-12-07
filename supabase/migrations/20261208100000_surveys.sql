@@ -122,6 +122,11 @@ begin
     elsif new.status <> 'closed' then new.closed_at := null;
     else new.closed_at := old.closed_at;
     end if;
+    -- a survey that told riders their answers arrive without their name keeps that promise once anyone has answered
+    if coalesce((old.settings->>'anonymous') = 'true', false) and not coalesce((new.settings->>'anonymous') = 'true', false)
+       and exists (select 1 from survey_responses r where r.survey_id = old.id) then
+      new.settings := new.settings || '{"anonymous": true}'::jsonb;
+    end if;
   end if;
   if new.featured and (tg_op = 'INSERT' or not old.featured) then
     update surveys set featured = false where featured and id is distinct from new.id;
