@@ -387,6 +387,7 @@ window.mmLoading=(function(){
     <button class="tab-btn"        data-stab="community" data-on-click='["setStaffTab","community"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">People</span></button>
     <button class="tab-btn"        data-stab="market"    data-on-click='["setStaffTab","market"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Marketplace</span></button>
     <button class="tab-btn"        data-stab="results"   data-on-click='["setStaffTab","results"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Results</span></button>
+    <button class="tab-btn"        data-stab="surveys"   data-on-click='["setStaffTab","surveys"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Surveys</span></button>
     <span class="snav-group" data-group="snavPartners" role="heading" aria-level="2">Partners &amp; web</span>
     <button class="tab-btn"        data-stab="vendors"       data-on-click='["setStaffTab","vendors"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Vendors</span></button>
     <button class="tab-btn"        data-stab="ambassadors" data-on-click='["setStaffTab","ambassadors"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Ambassadors</span></button>
@@ -422,6 +423,7 @@ window.mmLoading=(function(){
     <div id="tab-ask"       class="tab-panel"></div>
     <div id="tab-testimonials" class="tab-panel"></div>
     <div id="tab-results" class="tab-panel"></div>
+    <div id="tab-surveys" class="tab-panel"></div>
     <div id="tab-chat"      class="tab-panel"></div>
     <div id="tab-market"    class="tab-panel"></div>
     <div id="tab-analytics"  class="tab-panel"></div>
@@ -1442,6 +1444,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   mkErrGone:"This no longer exists.",mkErrInput:"The database did not accept that.",mkErrRight:"This account cannot change the Marketplace.",mkDoneHide:"Marketplace: listing {0} hidden",mkDoneRestore:"Marketplace: listing {0} restored",mkDoneRelease:"Marketplace: listing {0} released",mkDoneCheck:"Marketplace: listing {0} marked checked by our team",mkDoneUncheck:"Marketplace: checked mark removed from listing {0}",mkDoneDismiss:"Marketplace: report on {0} dismissed",mkDoneAction:"Marketplace: report on {0} actioned",
   mkDoneReopen:"Marketplace: report on {0} reopened",mkDoneStrike:"Marketplace: strike added to {0}",mkDoneUnstrike:"Marketplace: strike removed from {0}",mkDoneSuspend:"Marketplace: {0} suspended",mkDoneUnsuspend:"Marketplace: suspension lifted for {0}",mkDoneMet:"Marketplace: {0} marked met by our team",mkDoneUnmet:"Marketplace: met mark removed from {0}",mkDoneNote:"Marketplace: staff note saved for {0}",mkLogThread:"Marketplace: read the reported conversation on listing {0}",mkEvRelease:"Released",
   mkEvRestore:"Restored",mkEvUncheck:"Checked mark removed",mkEvEdit:"Edited",mkEvUnreserve:"No longer reserved",mkEvUnsold:"Sale undone",mkEvRenew:"Renewed",mkEvReportSet:"Report decided",mkBySystem:"System",mkByCustomer:"Customer",mkMsgsMore:"Older messages are not shown.",mkEvThreadRead:"Conversation read",mkEvUnblock:"Block lifted",mkCityOther:"Another city",
+  svsTitle:"Surveys",svsSub:"Ask riders and every account, then read the answers",svsAccBlack:"Black",svsAccBlue:"Blue",svsAccDefault:"Default (green)",svsAccGreen:"Green",svsAccOrange:"Orange",svsAccPurple:"Purple",svsAccRed:"Red",svsAddOpt:"Add option",svsAddQ:"Add question",svsAll:"All surveys",svsAlways:"Always shown",svsAnonLine:"This survey is anonymous: answers come without names.",svsAnswer:"Answer",svsAudAll:"Everyone",svsAudMembers:"Community members only",svsAudOthers:"Everyone else only",svsAudience:"Who is asked",svsAvgRank:"place {0}",svsAvgRankH:"Average place",svsBench:"In-app surveys commonly reach 15% (good) to 25% or more (great) of the people asked.",svsBot2:"Bottom two",svsBoth:"in both versions",svsByAge:"Age",svsByAuto:"Members and everyone else, where asked both",svsByGender:"Gender",svsByLang:"Language",svsByNat:"Nationality",svsByNone:"No split",svsBySince:"Member since (year)",svsByVersion:"Members and everyone else",svsChecksT:"Worth a look",svsCkAnd:"may be two questions in one (\"and\").",svsCkAr:"has no Arabic text.",svsCkLabels:"is a scale with no end labels.",svsCkLong:"This version takes more than 2 minutes.",svsCkMany:"This version has more than 7 questions.",svsCkNpsWhy:"asks for a score with no \"why\" question after it.",svsCkOpts:"has more than 7 options and no shuffle.",svsCkReq:"This version has more than one required question.",svsCkTextLast:"is an open question that is not last.",svsClearAll:"Clear all answers",svsClearBody:"This deletes all {0} answers and who saw the survey. The survey itself stays. It cannot be undone.",svsClearType:"Type {0} to confirm",svsCleared:"Survey answers cleared: {0}",svsClosedOn:"Closed",svsCloses:"Closes",svsCmpBy:"Compared by: {0}",svsCond:"conditional",svsCopied1:"Copied to the other version",svsCopyAll:"Copy all from the other version",svsCopyLink:"Copy link",svsCopyOf:"{0} (copy)",svsCopyTo:"Copy to the other version",svsCount:"Count",svsCreated:"Survey created: {0}",svsDatesBad:"The closing time must be after the opening time.",svsDay:"Day",svsDelHas:"This survey has answers. Clear them in Results first.",svsDeleted:"Survey deleted: {0}",svsDetractors:"Detractors (0 to 6)",svsDist:"Every answer",svsDown:"Move down",svsDropAnswered:"Answered",svsDropReached:"Reached",svsDropT:"Where people stop",svsDropV:"{0} answered of {1} who reached it",svsDup:"Duplicate",svsDuped:"Survey duplicated: {0}",svsEdit:"Edit",svsEmpty:"No surveys yet.",svsFDone:"Sent",svsFFrom:"From",svsFLater:"Not now",svsFOpened:"Opened it",svsFPop:"Got the pop-up",svsFSeen:"Saw the card or pop-up",svsFStart:"Start",svsFStarted:"Started",svsFTo:"To",svsFVer:"Version",svsFeatHint:"Pinned on the home, with the pop-up. One survey at a time.",svsFeatL:"Featured on the home",svsFeatReplace:"Replaces \"{0}\" on the home when saved.",svsFeatured:"Featured",svsFew:"Other (too few)",svsFewLine:"Other groups (too few to compare): {0} answers, under {1} each.",svsFull100:"Stacked to 100%",svsFunnel:"From seeing it to sending it",svsGone:"This is no longer there.",svsHelp:"Help line",svsHi:"High end label",svsIfAny:"When the answer is any of",svsIfGte:"at least",svsIfLte:"at most",svsIfNum:"Number",svsIfOp:"Comparison",svsIncPartial:"Include unfinished answers",svsLangNote:"People answer scales differently from one language to another: read this comparison with care.",svsLayPage:"All on one page",svsLaySteps:"One question per screen",svsLinkCopied:"Link copied",svsLo:"Low end label",svsLoadErr:"Could not load the surveys.",svsMax:"Highest",svsMaxLen:"Longest answer (characters)",svsMaxPicks:"Most picks",svsMean:"Average",svsMedian:"Median",svsMin:"Lowest",svsMissMember:"The Community members version has no questions.",svsMissNone:"There are no questions.",svsMissOpts:"Question {0} needs at least two options.",svsMissOther:"The Everyone else version has no questions.",svsMissT:"Before this survey can open:",svsMissTitle:"The survey has no title (Texts).",svsMore:"Show {0} more",svsMoreInExport:"{0} more in the export.",svsMultiNote:"Share of the people who answered; several picks each, so the bars pass 100% together.",svsNAns:"{0} answers",svsNDone:"sent",svsNPartial:"unfinished",svsNew:"New survey",svsNo:"No",svsNoAns:"No answers yet.",svsNoEnd:"no closing time",svsNoLabel:"(no question text)",svsNoLimit:"no limit",svsNoMatch:"Nothing matches.",svsNoQ:"No questions yet.",svsNoResp:"No answers here.",svsNoStart:"open now",svsNotGiven:"Not given",svsNoteText:"Text",svsNpsScore:"NPS",svsNumMax:"Highest allowed",svsNumMin:"Lowest allowed",svsOpenSure:"Tap again to open",svsOpened:"Opened",svsOpens:"Opens",svsOptN:"Option {0}",svsOptions:"Options",svsOther:"Add \"Other\" with a text box",svsOtherL:"Other",svsOtherTexts:"What \"Other\" said ({0})",svsPassives:"Passives (7 to 8)",svsPeer:"Someone else saved this survey meanwhile. Nothing was written.",svsPeerReload:"Load their version",svsPerDay:"Answers per day",svsPnts:"Add \"Prefer not to say\"",svsPntsL:"Prefer not to say",svsPntsLine:"Prefer not to say: {0} (not in the percentages)",svsPointLabels:"Label every point",svsPopBooked:"After a booking is made",svsPopHome:"On the home",svsPopLine:"The pop-up reached {0}: {1} tapped Start, {2} tapped Not now.",svsPreview:"Preview",svsProgBar:"A bar",svsProgCount:"A count (2 of 6)",svsProgOff:"Nothing",svsPromoters:"Promoters (9 to 10)",svsPvAs:"Preview as",svsPvCard:"Home card",svsPvLang:"Preview language",svsPvNext:"Next screen",svsPvPage:"Survey",svsPvPop:"Pop-up",svsPvPrev:"Previous screen",svsPvShow:"Preview shows",svsQLabel:"Question",svsQn:"Question {0}",svsRange:"Range",svsRankNote:"A longer bar is a better average place (1 = first).",svsRateSeen:"of the {0} who saw it",svsReached:"{0} reached it",svsRefresh:"Refresh",svsRemove:"Remove",svsRequired:"Required",svsRespDeleted:"Survey answer {0} deleted: {1}",svsRespN:"Response #{0}",svsRespT:"Answer sheets",svsRiyadh:"Times are Riyadh time.",svsSAccent:"Card colour",svsSAllowEdit:"A sent answer may be changed while the survey is open",svsSAnon:"Anonymous",svsSAnonHint:"Staff never see who answered.",svsSAnonLocked:"Cannot be turned off once someone has answered.",svsSAutosave:"Keep unfinished answers and resume them",svsSBack:"Allow going back",svsSCardAfter:"Keep the card as \"Thank you\" after answering",svsSEst:"Minutes told to riders",svsSGoal:"Answers goal",svsSLayout:"Layout",svsSMinN:"Smallest group compared",svsSOutcome:"After closing, show the result note as the home card",svsSPopAgain:"Show the pop-up once more after (days, 0 = never)",svsSPopWhen:"When the pop-up shows",svsSPopup:"Show the pop-up once",svsSProgress:"Progress shown",svsSSignedOut:"Show before sign-in",svsSWarnN:"Mark \"small sample\" under",svsSaved:"Survey saved: {0}",svsSearch:"Search surveys",svsSearchAns:"Search these answers",svsSetPage:"The survey page",svsSetReach:"Card and pop-up",svsSetResults:"Results",svsSheetBtn:"Open",svsShowIf:"Shown only if",svsShowNum:"Show numbers",svsShuffle:"Shuffle the options",svsSkipped:"No answer",svsSmall:"small sample",svsSmallTip:"Fewer than {0} answers: read with care.",svsSparkL:"Answers per day, last 30 days: {0} in all, {1} on the busiest day",svsSplit:"Two versions (Community members / Everyone else)",svsSplitBy:"Split by",svsStClosed:"Closed",svsStDone:"Sent",svsStDraft:"Draft",svsStOpen:"Open",svsStPartial:"Unfinished",svsStSched:"Scheduled",svsSure:"Tap again",svsTCompletion:"Completion",svsTCompletionSub:"of {0} who started",svsTDone:"Answers",svsTGoal:"Goal",svsTMedian:"Median time",svsTRate:"Response rate",svsTRateSub:"of {0} accounts asked",svsTSplit:"Members / everyone else",svsTabQuestions:"Questions",svsTabResults:"Results",svsTabSettings:"Settings",svsTabTexts:"Texts",svsTooBig:"This survey is too large to save. Shorten it.",svsTop2:"Top two",svsTplBlank:"Blank",svsTplBlankSub:"Start with no questions",svsTplNps:"Satisfaction (NPS + reasons)",svsTplNpsSub:"Would you recommend us, why, what to improve",svsTplPulse:"Community pulse",svsTplPulseSub:"Belonging, rides wanted, one idea",svsTplRide:"After the ride",svsTplRideSub:"The ride, the bike, safety, anything else",svsTwoVer:"two versions",svsTxCard:"The home card",svsTxCardTitle:"Card title",svsTxIntro:"Introduction",svsTxKick:"Card top line",svsTxMeta:"Card bottom line",svsTxOutcome:"You said, we did",svsTxOutcomeL:"Result note",svsTxOutcomeSub:"Shown as the home card for 30 days after closing, when its setting is on.",svsTxPage:"The survey page",svsTxPop:"The pop-up",svsTxPopText:"Pop-up text",svsTxPopTitle:"Pop-up title",svsTxThanks:"Thank-you text",svsTxTitle:"Title",svsTyDropdown:"Dropdown",svsTyLong:"Long text",svsTyMulti:"Several choices",svsTyNote:"Note (text only)",svsTyNps:"Recommend 0 to 10 (NPS)",svsTyNumber:"Number",svsTyRank:"Ranking",svsTyScale:"Scale",svsTySingle:"One choice",svsTyStars:"Stars",svsTyText:"Short text",svsTyYesno:"Yes or no",svsType:"Type",svsUnsaved:"Unsaved changes",svsUntitled:"Untitled survey",svsUp:"Move up",svsVerMember:"Community members",svsVerOther:"Everyone else",svsView:"View",svsWarnB:"This survey already has {0} answers. Changing this can make them unreadable in the results.",svsWarnGo:"Change anyway",svsWarnT:"Answers exist",svsWordsL:"Words said most",svsXId:"Response",svsXName:"Name",svsXPhone:"Mobile",svsXSecs:"Seconds",svsXSent:"Sent",svsXStarted:"Started",svsXSummary:"Summary",svsYes:"Yes",
   cbkTitle:"Custom bikes",mrcTitle:"Merch",mrcSub:"The MMC x KAUST collection: orders, stock and settings",mrcWaitN:"{0} waiting for a check",mrcOrders:"Orders",mrcStock:"Stock",mrcSettings:"Settings",mrcStPending:"Waiting for check",mrcStApproved:"Reserved",mrcStHanded:"Handed over",mrcStRejected:"Not accepted",mrcStCancelled:"Cancelled",mrcPkKtri:"KAUST Triathlon",mrcPkBranch:"Branch (Sharafeyah)",mrcPkJcc:"JCC",mrcPkSat:"Saturday Social Ride",mrcTierFull:"Full price",mrcTierMember:"Member (20% off)",mrcTierAttendee:"Event attendee (50% off)",mrcTierParticipant:"Event participant (50% off)",mrcTee:"T-shirt",mrcHoodie:"Hoodie",mrcBlack:"Black",mrcWhite:"White",mrcItem:"Item",mrcTotal:"Total",mrcTier:"Price",mrcPickup:"Collection",mrcSearch:"Search reference, name or mobile",mrcEmpty:"No merch orders yet.",mrcNoMatch:"No order matches.",mrcLoadErr:"Could not load the merch orders.",mrcProofBtn:"View payment proof",mrcProofT:"Payment proof",mrcProofGone:"Proof deleted (30 days after the decision)",mrcProofNone:"No proof",mrcOpenPdf:"Open the PDF",mrcSave:"Save",mrcCheckLine:"A screenshot is not proof: approve only when {0} with {1} is in our bank app.",mrcApprove:"Approve",mrcApproveSure:"Tap again: payment seen in the bank",mrcHanded:"Handed over",mrcHandedSure:"Tap again to mark handed over",mrcReject:"Reject",mrcRejectSure:"Tap again to reject (stock goes back)",mrcReplyL:"Note to the rider",mrcHandedBy:"Handed over by {0} · {1}",mrcDecidedBy:"By {0} · {1}",mrcByRider:"the rider",mrcStateErr:"This order changed meanwhile. The list is read again.",mrcPkDone:"{0}: collection moved from {1} to {2}.",mrcGone:"This order no longer exists.",mrcDoneApprove:"{0} approved: reserved",mrcDoneHanded:"{0} handed over",mrcDoneReject:"{0} not accepted: stock returned",mrcStockSub:"Units on hand per colour and size. Riders see only in stock or sold out. Sent orders take their units; a rejected or cancelled one gives them back.",mrcQtyBad:"Each count is a whole number from 0.",mrcNoChange:"Nothing changed.",mrcStockSaved:"Stock saved ({0} changed)",mrcStockMoved:"An order took units meanwhile: some counts were not saved. Check the counts read again.",mrcOpenL:"Orders open",mrcOpenHint:"Off: the home card and pop-up go, and nobody can send an order.",mrcBankName:"Bank (English)",mrcBankNameAr:"Bank (Arabic)",mrcBenef:"Beneficiary (English)",mrcBenefAr:"Beneficiary (Arabic)",mrcIban:"IBAN",mrcAcct:"Account number",mrcVat:"VAT number",mrcCr:"CR number",mrcKtriUntil:"KAUST Triathlon collection: last day",mrcVatHint:"The VAT and CR lines show to riders only once filled in.",mrcChartT:"Size chart",mrcChartHint:"What riders read per size, for example \"Chest 104 cm · Length 72 cm\". Empty: they read that the measurements come soon.",mrcDateBad:"Pick a date.",mrcIbanBad:"That IBAN does not look right (SA and 22 digits).",mrcAcctBad:"The account number is digits only.",mrcSetSaved:"Merch settings saved",cbkNewN:"{0} new",cbkLoadErr:"Could not load the custom bike requests.",cbkEmpty:"No custom bike requests yet.",cbkNoMatch:"No request matches.",cbkSearch:"Search reference, name or mobile",cbkStNew:"New",cbkStContacted:"Contacted",cbkStQuoted:"Quoted",cbkStOrdered:"Ordered",cbkStDelivered:"Delivered",cbkStCancelled:"Cancelled",cbkFactory:"Factory order",cbkShop:"MicroMobility order",cbkTotal:"Total",cbkNote:"Customer's note",cbkStaffNote:"Staff note",cbkPantone:"Pantone",cbkNoLines:"No accessories",cbkDetails:"Details",cbkHide:"Hide details",cbkOpenDesign:"Open design",cbkCopyF:"Copy factory order",cbkCopyS:"Copy MicroMobility order",cbkCopied:"Copied",cbkDoneSt:"{0} is now {1}",cbkDoneNote:"Note saved on {0}",cbkGone:"This request is no longer there.",
   bprTitle:"Bike types and prices",bprLay:"A row is",bprLayT:"A bike type on a session",bprLayZ:"A size on a session",bprLayS:"A session",bprWhen:"Sessions",bprWUp:"Coming",bprWPast:"Past",bprLive:"Open and fully booked sessions only",bprKinds:"Kinds of session",bprTypes:"Bike types (none picked: all)",bprClosedT:"Include bike types closed on a session",bprOwn:"Include own bike",bprSecPrices:"Price list",bprSecFleet:"Fleet by type and size",bprSecList:"Sessions",bprCols:"Columns",bprGKind:"Kind of session",bprCDay:"Day",bprCTime:"Time",bprCSess:"Session",bprCVenue:"Venue",bprCType:"Bike type",bprCPrice:"Price (SAR)",bprCEmp:"Employee price (SAR)",bprCSizes:"Sizes",bprCHeights:"Sizes and heights",bprCSize:"Size",bprCHeight:"Height",bprCPlaces:"Places",bprCBooked:"Booked",bprCLeft:"Left",bprCFleet:"Fleet available",bprCClosed:"Closed",bprCTypes:"Bike types and prices",bprCNote:"Note",bprFree:"Free ride",bprSeat:"Event price",bprOwnNote:"Own bike",bprClosed:"Closed",bprNone:"No session matches these choices.",bprNSess:"{0} sessions",bprFleetTot:"All sizes",bprFleetKey:"Each cell: available now / in the fleet (retired and missing bikes not counted).",
   mrbBtn:"Report builder",mrbTitle:"Merch report",mrbLay:"A row is",mrbLayO:"An order",mrbLayL:"An item line",mrbLayP:"A person",mrbSetCollect:"Collection sheet",mrbSetPay:"Payments check",mrbSetStock:"Stock to hand out",mrbSetContacts:"Contacts",mrbSetAll:"Everything",mrbRef:"Reference",mrbCreated:"Ordered",mrbDecAt:"Decided at",mrbDecBy:"Decided by",mrbHandAt:"Handed over at",mrbHandBy:"Handed over by",mrbNLines:"Lines",mrbUnits:"Units",mrbItems:"Items",mrbLines:"What was ordered",mrbColor:"Colour",mrbSize:"Size",mrbQty:"Qty",mrbUnit:"Unit price",mrbLTotal:"Line total",mrbProofKind:"Proof type",mrbHasProof:"Payment proof",mrbProofYes:"With proof",mrbProofNo:"Without proof",mrbAcct:"Account",mrbOrders:"Orders",mrbRefs:"References",mrbFirst:"First order",mrbLast:"Last order",mrbSign:"Signature",mrbGot:"Collected",mrbSecMatrix:"Units by item, colour and size",mrbSecPlace:"By collection place",mrbSecDay:"By day",mrbSecTier:"By price",mrbSecList:"The list",mrbByStatus:"By status",mrbTPaid:"Reserved and handed over",mrbFMin:"Total from",mrbFMax:"Total up to",mrbSNew:"Newest first",mrbSOld:"Oldest first",mrbSHi:"Total, highest first",mrbSLo:"Total, lowest first",mrbSItem:"Item, colour and size",mrbGItemC:"Item and colour",mrbTitleL:"Title",mrbSubL:"Subtitle",mrbOrient:"Page",mrbOrAuto:"Fit the table",mrbOrP:"Portrait",mrbOrL:"Landscape",mrbSar:"Write SAR before amounts",mrbCopy:"Copy as text",mrbCopied:"Copied ({0} rows)",mrbColsPicked:"Columns on the report, in order",mrbColLbl:"Column name",mrbUp:"Move up",mrbDown:"Move down",mrbMore:"More columns",mrvBtn:"View",mrvTitle:"Orders view",mrvShow:"On each card",mrvCards:"Cards",mrvFull:"Full",mrvCompact:"Compact",mrvPage:"Per page",mrvSaved:"Saved views",mrvPick:"Choose a view",mrvSave:"Save this view",mrvName:"View name",mrvDel:"Delete view",mrvSavedT:"View saved: {0}",mrvReset:"Standard view",
@@ -2175,6 +2178,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   mkErrGone:"لم يعد موجوداً.",mkErrInput:"لم تقبل قاعدة البيانات ذلك.",mkErrRight:"هذا الحساب لا يمكنه تعديل السوق.",mkDoneHide:"السوق: أُخفي الإعلان {0}",mkDoneRestore:"السوق: أُعيد عرض الإعلان {0}",mkDoneRelease:"السوق: أُلغي إيقاف الإعلان {0}",mkDoneCheck:"السوق: وُضعت علامة «فحصه فريقنا» على الإعلان {0}",mkDoneUncheck:"السوق: أُزيلت علامة الفحص عن الإعلان {0}",mkDoneDismiss:"السوق: رُفض البلاغ عن {0}",mkDoneAction:"السوق: اتُّخذ إجراء في البلاغ عن {0}",
   mkDoneReopen:"السوق: أُعيد فتح البلاغ عن {0}",mkDoneStrike:"السوق: أُضيفت مخالفة إلى {0}",mkDoneUnstrike:"السوق: أُزيلت مخالفة عن {0}",mkDoneSuspend:"السوق: أُوقف {0}",mkDoneUnsuspend:"السوق: رُفع الإيقاف عن {0}",mkDoneMet:"السوق: سُجّل أن فريقنا قابل {0}",mkDoneUnmet:"السوق: أُزيلت علامة المقابلة عن {0}",mkDoneNote:"السوق: حُفظت ملاحظة الفريق عن {0}",mkLogThread:"السوق: قُرئت المحادثة المُبلَّغ عنها في الإعلان {0}",mkEvRelease:"أُلغي الإيقاف",
   mkEvRestore:"أُعيد العرض",mkEvUncheck:"أُزيلت علامة الفحص",mkEvEdit:"عُدّل",mkEvUnreserve:"أُلغي الحجز",mkEvUnsold:"أُلغي البيع",mkEvRenew:"جُدّد",mkEvReportSet:"قرار في بلاغ",mkBySystem:"النظام",mkByCustomer:"العميل",mkMsgsMore:"الرسائل الأقدم غير معروضة.",mkEvThreadRead:"قُرئت المحادثة",mkEvUnblock:"رُفع الحظر",mkCityOther:"مدينة أخرى",
+  svsTitle:"الاستبيانات",svsSub:"اسأل الراكبين وكل الحسابات ثم اقرأ الإجابات",svsAccBlack:"أسود",svsAccBlue:"أزرق",svsAccDefault:"الافتراضي (أخضر)",svsAccGreen:"أخضر",svsAccOrange:"برتقالي",svsAccPurple:"بنفسجي",svsAccRed:"أحمر",svsAddOpt:"إضافة خيار",svsAddQ:"إضافة سؤال",svsAll:"كل الاستبيانات",svsAlways:"يظهر دائماً",svsAnonLine:"هذا الاستبيان مجهول: تصل الإجابات دون أسماء.",svsAnswer:"الإجابة",svsAudAll:"الجميع",svsAudMembers:"أعضاء المجتمع فقط",svsAudOthers:"غير الأعضاء فقط",svsAudience:"من يُسأل",svsAvgRank:"المرتبة {0}",svsAvgRankH:"متوسط المرتبة",svsBench:"تبلغ استبيانات التطبيقات عادةً 15% (جيد) إلى 25% أو أكثر (ممتاز) ممن سُئلوا.",svsBot2:"أدنى خيارين",svsBoth:"في النسختين",svsByAge:"العمر",svsByAuto:"الأعضاء وغيرهم حيث سُئل الطرفان",svsByGender:"الجنس",svsByLang:"اللغة",svsByNat:"الجنسية",svsByNone:"بلا تقسيم",svsBySince:"سنة إنشاء الحساب",svsByVersion:"الأعضاء وغيرهم",svsChecksT:"يستحق نظرة",svsCkAnd:"قد يكون سؤالين في سؤال واحد (\"و\").",svsCkAr:"ليس له نص عربي.",svsCkLabels:"مقياس بلا تسميات للطرفين.",svsCkLong:"هذه النسخة تستغرق أكثر من دقيقتين.",svsCkMany:"في هذه النسخة أكثر من 7 أسئلة.",svsCkNpsWhy:"يطلب تقييماً دون سؤال \"لماذا\" بعده.",svsCkOpts:"له أكثر من 7 خيارات دون ترتيب عشوائي.",svsCkReq:"في هذه النسخة أكثر من سؤال مطلوب.",svsCkTextLast:"سؤال مفتوح ليس الأخير.",svsClearAll:"مسح كل الإجابات",svsClearBody:"يحذف هذا كل الإجابات ({0}) ومن شاهد الاستبيان. يبقى الاستبيان نفسه. لا يمكن التراجع.",svsClearType:"اكتب {0} للتأكيد",svsCleared:"مُسحت إجابات الاستبيان: {0}",svsClosedOn:"أُغلق",svsCloses:"يُغلق",svsCmpBy:"مقارنة حسب: {0}",svsCond:"مشروط",svsCopied1:"نُسخ إلى النسخة الأخرى",svsCopyAll:"نسخ الكل من النسخة الأخرى",svsCopyLink:"نسخ الرابط",svsCopyOf:"{0} (نسخة)",svsCopyTo:"نسخ إلى النسخة الأخرى",svsCount:"العدد",svsCreated:"أُنشئ الاستبيان: {0}",svsDatesBad:"يجب أن يكون وقت الإغلاق بعد وقت الفتح.",svsDay:"اليوم",svsDelHas:"لهذا الاستبيان إجابات. امسحها من النتائج أولاً.",svsDeleted:"حُذف الاستبيان: {0}",svsDetractors:"المنتقدون (0 إلى 6)",svsDist:"كل الإجابات",svsDown:"تحريك لأسفل",svsDropAnswered:"أجابوا",svsDropReached:"وصلوا",svsDropT:"أين يتوقف الناس",svsDropV:"{0} أجابوا من {1} وصلوا إليه",svsDup:"تكرار",svsDuped:"كُرّر الاستبيان: {0}",svsEdit:"تعديل",svsEmpty:"لا استبيانات بعد.",svsFDone:"أرسلوا",svsFFrom:"من",svsFLater:"ليس الآن",svsFOpened:"فتحوه",svsFPop:"ظهرت لهم النافذة",svsFSeen:"شاهدوا البطاقة أو النافذة",svsFStart:"ابدأ",svsFStarted:"بدأوا",svsFTo:"إلى",svsFVer:"النسخة",svsFeatHint:"يُثبَّت في الرئيسية مع النافذة. استبيان واحد في كل مرة.",svsFeatL:"مميّز في الرئيسية",svsFeatReplace:"يحلّ محل \"{0}\" في الرئيسية عند الحفظ.",svsFeatured:"مميّز",svsFew:"أخرى (قليلة جداً)",svsFewLine:"مجموعات أخرى (أقل من أن تُقارن): {0} إجابات، أقل من {1} لكل مجموعة.",svsFull100:"مكدّس إلى 100%",svsFunnel:"من المشاهدة إلى الإرسال",svsGone:"لم يعد هذا موجوداً.",svsHelp:"سطر توضيحي",svsHi:"تسمية الطرف الأعلى",svsIfAny:"عندما تكون الإجابة أياً من",svsIfGte:"على الأقل",svsIfLte:"على الأكثر",svsIfNum:"الرقم",svsIfOp:"المقارنة",svsIncPartial:"تضمين الإجابات غير المكتملة",svsLangNote:"يختلف أسلوب الإجابة على المقاييس من لغة إلى أخرى: اقرأ هذه المقارنة بحذر.",svsLayPage:"الكل في صفحة واحدة",svsLaySteps:"سؤال في كل شاشة",svsLinkCopied:"نُسخ الرابط",svsLo:"تسمية الطرف الأدنى",svsLoadErr:"تعذّر تحميل الاستبيانات.",svsMax:"الأعلى",svsMaxLen:"أطول إجابة (حروف)",svsMaxPicks:"أقصى عدد اختيارات",svsMean:"المتوسط",svsMedian:"الوسيط",svsMin:"الأدنى",svsMissMember:"نسخة أعضاء المجتمع بلا أسئلة.",svsMissNone:"لا توجد أسئلة.",svsMissOpts:"السؤال {0} يحتاج خيارين على الأقل.",svsMissOther:"نسخة غير الأعضاء بلا أسئلة.",svsMissT:"قبل أن يُفتح هذا الاستبيان:",svsMissTitle:"الاستبيان بلا عنوان (النصوص).",svsMore:"عرض {0} أخرى",svsMoreInExport:"{0} أخرى في التصدير.",svsMultiNote:"نسبة من أجابوا؛ لكل شخص عدة اختيارات، لذا يتجاوز مجموع الأعمدة 100%.",svsNAns:"{0} إجابات",svsNDone:"مُرسلة",svsNPartial:"غير مكتملة",svsNew:"استبيان جديد",svsNo:"لا",svsNoAns:"لا إجابات بعد.",svsNoEnd:"بلا وقت إغلاق",svsNoLabel:"(بلا نص للسؤال)",svsNoLimit:"بلا حد",svsNoMatch:"لا شيء مطابق.",svsNoQ:"لا أسئلة بعد.",svsNoResp:"لا إجابات هنا.",svsNoStart:"مفتوح الآن",svsNotGiven:"غير محدد",svsNoteText:"النص",svsNpsScore:"NPS",svsNumMax:"أعلى قيمة مسموحة",svsNumMin:"أدنى قيمة مسموحة",svsOpenSure:"اضغط مرة أخرى للفتح",svsOpened:"فُتح",svsOpens:"يُفتح",svsOptN:"الخيار {0}",svsOptions:"الخيارات",svsOther:"إضافة \"أخرى\" مع مربع نص",svsOtherL:"أخرى",svsOtherTexts:"ما كُتب في \"أخرى\" ({0})",svsPassives:"المحايدون (7 إلى 8)",svsPeer:"حفظ شخص آخر هذا الاستبيان في هذه الأثناء. لم يُكتب شيء.",svsPeerReload:"تحميل نسختهم",svsPerDay:"الإجابات في اليوم",svsPnts:"إضافة \"أفضّل عدم الإجابة\"",svsPntsL:"أفضّل عدم الإجابة",svsPntsLine:"أفضّل عدم الإجابة: {0} (خارج النسب)",svsPointLabels:"تسمية كل نقطة",svsPopBooked:"بعد إتمام الحجز",svsPopHome:"في الرئيسية",svsPopLine:"ظهرت النافذة لـ {0}: {1} ضغطوا ابدأ، {2} ضغطوا ليس الآن.",svsPreview:"معاينة",svsProgBar:"شريط",svsProgCount:"عدّاد (2 من 6)",svsProgOff:"لا شيء",svsPromoters:"المروّجون (9 إلى 10)",svsPvAs:"معاينة كـ",svsPvCard:"بطاقة الرئيسية",svsPvLang:"لغة المعاينة",svsPvNext:"الشاشة التالية",svsPvPage:"الاستبيان",svsPvPop:"النافذة",svsPvPrev:"الشاشة السابقة",svsPvShow:"المعاينة تعرض",svsQLabel:"السؤال",svsQn:"السؤال {0}",svsRange:"المدى",svsRankNote:"العمود الأطول يعني مرتبة أفضل في المتوسط (1 = الأول).",svsRateSeen:"من {0} شاهدوه",svsReached:"{0} وصلوا إليه",svsRefresh:"تحديث",svsRemove:"إزالة",svsRequired:"مطلوب",svsRespDeleted:"حُذفت إجابة الاستبيان {0}: {1}",svsRespN:"الإجابة رقم {0}",svsRespT:"أوراق الإجابات",svsRiyadh:"الأوقات بتوقيت الرياض.",svsSAccent:"لون البطاقة",svsSAllowEdit:"يمكن تعديل الإجابة المرسلة ما دام الاستبيان مفتوحاً",svsSAnon:"مجهول",svsSAnonHint:"لا يرى الموظفون من أجاب.",svsSAnonLocked:"لا يمكن إيقافه بعد أن يجيب أحد.",svsSAutosave:"حفظ الإجابات غير المكتملة واستكمالها",svsSBack:"السماح بالرجوع",svsSCardAfter:"إبقاء البطاقة بعبارة \"شكراً\" بعد الإجابة",svsSEst:"الدقائق المذكورة للراكبين",svsSGoal:"هدف الإجابات",svsSLayout:"التخطيط",svsSMinN:"أصغر مجموعة تُقارن",svsSOutcome:"بعد الإغلاق، عرض ملاحظة النتيجة كبطاقة الرئيسية",svsSPopAgain:"إظهار النافذة مرة أخرى بعد (أيام، 0 = أبداً)",svsSPopWhen:"متى تظهر النافذة",svsSPopup:"إظهار النافذة مرة واحدة",svsSProgress:"عرض التقدّم",svsSSignedOut:"العرض قبل تسجيل الدخول",svsSWarnN:"وسم \"عيّنة صغيرة\" تحت",svsSaved:"حُفظ الاستبيان: {0}",svsSearch:"بحث في الاستبيانات",svsSearchAns:"بحث في هذه الإجابات",svsSetPage:"صفحة الاستبيان",svsSetReach:"البطاقة والنافذة",svsSetResults:"النتائج",svsSheetBtn:"فتح",svsShowIf:"يظهر فقط إذا",svsShowNum:"عرض الأرقام",svsShuffle:"ترتيب الخيارات عشوائياً",svsSkipped:"بلا إجابة",svsSmall:"عيّنة صغيرة",svsSmallTip:"أقل من {0} إجابات: اقرأ بحذر.",svsSparkL:"الإجابات في اليوم، آخر 30 يوماً: {0} إجمالاً، {1} في أكثر يوم",svsSplit:"نسختان (أعضاء المجتمع / غير الأعضاء)",svsSplitBy:"تقسيم حسب",svsStClosed:"مغلق",svsStDone:"مُرسلة",svsStDraft:"مسودة",svsStOpen:"مفتوح",svsStPartial:"غير مكتملة",svsStSched:"مجدول",svsSure:"اضغط مرة أخرى",svsTCompletion:"نسبة الإكمال",svsTCompletionSub:"من {0} بدأوا",svsTDone:"الإجابات",svsTGoal:"الهدف",svsTMedian:"الوقت الوسيط",svsTRate:"نسبة الاستجابة",svsTRateSub:"من {0} حساباً سُئلوا",svsTSplit:"الأعضاء / غيرهم",svsTabQuestions:"الأسئلة",svsTabResults:"النتائج",svsTabSettings:"الإعدادات",svsTabTexts:"النصوص",svsTooBig:"هذا الاستبيان أكبر من أن يُحفظ. اختصره.",svsTop2:"أعلى خيارين",svsTplBlank:"فارغ",svsTplBlankSub:"ابدأ بلا أسئلة",svsTplNps:"الرضا (NPS + الأسباب)",svsTplNpsSub:"هل توصي بنا، لماذا، وما الذي نحسّنه",svsTplPulse:"نبض المجتمع",svsTplPulseSub:"الانتماء، الجولات المطلوبة، فكرة واحدة",svsTplRide:"بعد الجولة",svsTplRideSub:"الجولة، الدراجة، الأمان، وأي شيء آخر",svsTwoVer:"نسختان",svsTxCard:"بطاقة الرئيسية",svsTxCardTitle:"عنوان البطاقة",svsTxIntro:"المقدمة",svsTxKick:"السطر العلوي للبطاقة",svsTxMeta:"السطر السفلي للبطاقة",svsTxOutcome:"قلتم ففعلنا",svsTxOutcomeL:"ملاحظة النتيجة",svsTxOutcomeSub:"تظهر كبطاقة الرئيسية 30 يوماً بعد الإغلاق عند تفعيل إعدادها.",svsTxPage:"صفحة الاستبيان",svsTxPop:"النافذة",svsTxPopText:"نص النافذة",svsTxPopTitle:"عنوان النافذة",svsTxThanks:"نص الشكر",svsTxTitle:"العنوان",svsTyDropdown:"قائمة منسدلة",svsTyLong:"نص طويل",svsTyMulti:"عدة اختيارات",svsTyNote:"ملاحظة (نص فقط)",svsTyNps:"التوصية من 0 إلى 10 (NPS)",svsTyNumber:"رقم",svsTyRank:"ترتيب",svsTyScale:"مقياس",svsTySingle:"اختيار واحد",svsTyStars:"نجوم",svsTyText:"نص قصير",svsTyYesno:"نعم أو لا",svsType:"النوع",svsUnsaved:"تغييرات غير محفوظة",svsUntitled:"استبيان بلا عنوان",svsUp:"تحريك لأعلى",svsVerMember:"أعضاء المجتمع",svsVerOther:"غير الأعضاء",svsView:"عرض",svsWarnB:"لهذا الاستبيان {0} إجابات بالفعل. قد يجعلها هذا التغيير غير مقروءة في النتائج.",svsWarnGo:"غيّر على أي حال",svsWarnT:"توجد إجابات",svsWordsL:"أكثر الكلمات تكراراً",svsXId:"الإجابة",svsXName:"الاسم",svsXPhone:"الجوال",svsXSecs:"الثواني",svsXSent:"أُرسلت",svsXStarted:"بدأت",svsXSummary:"الملخص",svsYes:"نعم",
   cbkTitle:"الدراجات المخصّصة",mrcTitle:"المنتجات",mrcSub:"مجموعة MMC x KAUST: الطلبات والمخزون والإعدادات",mrcWaitN:"{0} بانتظار التحقق",mrcOrders:"الطلبات",mrcStock:"المخزون",mrcSettings:"الإعدادات",mrcStPending:"بانتظار التحقق",mrcStApproved:"محجوز",mrcStHanded:"تم التسليم",mrcStRejected:"غير مقبول",mrcStCancelled:"ملغى",mrcPkKtri:"ترايثلون كاوست",mrcPkBranch:"الفرع (الشرفية)",mrcPkJcc:"حلبة كورنيش جدة",mrcPkSat:"جولة السبت الاجتماعية",mrcTierFull:"السعر الكامل",mrcTierMember:"عضو (خصم 20%)",mrcTierAttendee:"حضور فعالية (خصم 50%)",mrcTierParticipant:"مشارك في فعالية (خصم 50%)",mrcTee:"تيشيرت",mrcHoodie:"هودي",mrcBlack:"أسود",mrcWhite:"أبيض",mrcItem:"القطعة",mrcTotal:"الإجمالي",mrcTier:"السعر",mrcPickup:"الاستلام",mrcSearch:"ابحث بالمرجع أو الاسم أو الجوال",mrcEmpty:"لا توجد طلبات بعد.",mrcNoMatch:"لا يوجد طلب مطابق.",mrcLoadErr:"تعذّر تحميل الطلبات.",mrcProofBtn:"عرض إثبات الدفع",mrcProofT:"إثبات الدفع",mrcProofGone:"حُذف الإثبات (بعد 30 يومًا من القرار)",mrcProofNone:"لا يوجد إثبات",mrcOpenPdf:"افتح ملف PDF",mrcSave:"حفظ",mrcCheckLine:"لقطة الشاشة ليست إثباتًا: اقبل فقط عندما يظهر {0} مع {1} في تطبيق البنك.",mrcApprove:"قبول",mrcApproveSure:"اضغط مجددًا: رأيت الدفعة في البنك",mrcHanded:"تم التسليم",mrcHandedSure:"اضغط مجددًا لتأكيد التسليم",mrcReject:"رفض",mrcRejectSure:"اضغط مجددًا للرفض (يعود المخزون)",mrcReplyL:"ملاحظة للعميل",mrcHandedBy:"سلّمها {0} · {1}",mrcDecidedBy:"بواسطة {0} · {1}",mrcByRider:"العميل",mrcStateErr:"تغيّر هذا الطلب في الأثناء. أُعيدت قراءة القائمة.",mrcPkDone:"{0}: نُقل مكان الاستلام من {1} إلى {2}.",mrcGone:"لم يعد هذا الطلب موجودًا.",mrcDoneApprove:"قُبل {0}: محجوز",mrcDoneHanded:"سُلّم {0}",mrcDoneReject:"رُفض {0}: أُعيد المخزون",mrcStockSub:"الوحدات المتوفرة لكل لون ومقاس. يرى العملاء \"متوفر\" أو \"نفد\" فقط. الطلبات المرسلة تأخذ وحداتها، والمرفوضة أو الملغاة تعيدها.",mrcQtyBad:"كل عدد رقم صحيح من 0.",mrcNoChange:"لم يتغير شيء.",mrcStockSaved:"حُفظ المخزون ({0} تغيير)",mrcStockMoved:"أخذ طلب وحدات في الأثناء: لم تُحفظ بعض الأعداد. راجع الأعداد بعد إعادة قراءتها.",mrcOpenL:"الطلبات مفتوحة",mrcOpenHint:"عند الإيقاف: تختفي البطاقة والنافذة المنبثقة، ولا يمكن لأحد إرسال طلب.",mrcBankName:"البنك (بالإنجليزية)",mrcBankNameAr:"البنك (بالعربية)",mrcBenef:"المستفيد (بالإنجليزية)",mrcBenefAr:"المستفيد (بالعربية)",mrcIban:"الآيبان",mrcAcct:"رقم الحساب",mrcVat:"الرقم الضريبي",mrcCr:"رقم السجل التجاري",mrcKtriUntil:"آخر يوم للاستلام في ترايثلون كاوست",mrcVatHint:"يظهر سطرا الرقم الضريبي والسجل التجاري للعملاء بعد تعبئتهما فقط.",mrcChartT:"جدول المقاسات",mrcChartHint:"ما يقرؤه العملاء لكل مقاس، مثل \"الصدر 104 سم · الطول 72 سم\". إن تُرك فارغًا: يقرؤون أن القياسات ستُنشر قريبًا.",mrcDateBad:"اختر تاريخًا.",mrcIbanBad:"الآيبان غير صحيح (SA و22 رقمًا).",mrcAcctBad:"رقم الحساب أرقام فقط.",mrcSetSaved:"حُفظت إعدادات المنتجات",cbkNewN:"{0} جديدة",cbkLoadErr:"تعذّر تحميل طلبات الدراجات المخصّصة.",cbkEmpty:"لا توجد طلبات دراجات مخصّصة بعد.",cbkNoMatch:"لا يوجد طلب مطابق.",cbkSearch:"ابحث برقم الطلب أو الاسم أو الجوال",cbkStNew:"جديد",cbkStContacted:"تم التواصل",cbkStQuoted:"تم إرسال عرض السعر",cbkStOrdered:"تم الطلب",cbkStDelivered:"تم التسليم",cbkStCancelled:"ملغى",cbkFactory:"طلب المصنع",cbkShop:"طلب MicroMobility",cbkTotal:"الإجمالي",cbkNote:"ملاحظة العميل",cbkStaffNote:"ملاحظة الموظفين",cbkPantone:"بانتون",cbkNoLines:"لا توجد إكسسوارات",cbkDetails:"التفاصيل",cbkHide:"إخفاء التفاصيل",cbkOpenDesign:"فتح التصميم",cbkCopyF:"نسخ طلب المصنع",cbkCopyS:"نسخ طلب MicroMobility",cbkCopied:"تم النسخ",cbkDoneSt:"حالة {0} الآن: {1}",cbkDoneNote:"تم حفظ الملاحظة على {0}",cbkGone:"هذا الطلب لم يعد موجودًا.",
   bprTitle:"أنواع الدراجات والأسعار",bprLay:"كل صف هو",bprLayT:"نوع دراجة في جلسة",bprLayZ:"مقاس في جلسة",bprLayS:"جلسة",bprWhen:"الجلسات",bprWUp:"القادمة",bprWPast:"السابقة",bprLive:"الجلسات المفتوحة والمكتملة فقط",bprKinds:"أنواع الجلسات",bprTypes:"أنواع الدراجات (بدون اختيار: الكل)",bprClosedT:"تضمين أنواع الدراجات المغلقة في الجلسة",bprOwn:"تضمين الدراجة الخاصة",bprSecPrices:"قائمة الأسعار",bprSecFleet:"الأسطول حسب النوع والمقاس",bprSecList:"الجلسات",bprCols:"الأعمدة",bprGKind:"نوع الجلسة",bprCDay:"اليوم",bprCTime:"الوقت",bprCSess:"الجلسة",bprCVenue:"المكان",bprCType:"نوع الدراجة",bprCPrice:"السعر (ريال)",bprCEmp:"سعر الموظف (ريال)",bprCSizes:"المقاسات",bprCHeights:"المقاسات والأطوال",bprCSize:"المقاس",bprCHeight:"الطول",bprCPlaces:"الأماكن",bprCBooked:"المحجوز",bprCLeft:"المتبقي",bprCFleet:"المتاح في الأسطول",bprCClosed:"مغلق",bprCTypes:"أنواع الدراجات والأسعار",bprCNote:"ملاحظة",bprFree:"رحلة مجانية",bprSeat:"سعر الفعالية",bprOwnNote:"دراجة خاصة",bprClosed:"مغلق",bprNone:"لا توجد جلسة تطابق هذه الاختيارات.",bprNSess:"{0} جلسة",bprFleetTot:"كل المقاسات",bprFleetKey:"كل خانة: المتاح الآن / في الأسطول (لا تُحسب الدراجات المتقاعدة أو المفقودة).",
   mrbBtn:"منشئ التقارير",mrbTitle:"تقرير المنتجات",mrbLay:"كل صف هو",mrbLayO:"طلب",mrbLayL:"سطر قطعة",mrbLayP:"شخص",mrbSetCollect:"كشف الاستلام",mrbSetPay:"مراجعة المدفوعات",mrbSetStock:"المخزون المطلوب تسليمه",mrbSetContacts:"جهات الاتصال",mrbSetAll:"كل شيء",mrbRef:"المرجع",mrbCreated:"تاريخ الطلب",mrbDecAt:"وقت القرار",mrbDecBy:"صاحب القرار",mrbHandAt:"وقت التسليم",mrbHandBy:"سلّمها",mrbNLines:"الأسطر",mrbUnits:"القطع",mrbItems:"القطع المطلوبة",mrbLines:"ما طُلب",mrbColor:"اللون",mrbSize:"المقاس",mrbQty:"الكمية",mrbUnit:"سعر القطعة",mrbLTotal:"إجمالي السطر",mrbProofKind:"نوع الإثبات",mrbHasProof:"إثبات الدفع",mrbProofYes:"مع إثبات",mrbProofNo:"بدون إثبات",mrbAcct:"الحساب",mrbOrders:"الطلبات",mrbRefs:"المراجع",mrbFirst:"أول طلب",mrbLast:"آخر طلب",mrbSign:"التوقيع",mrbGot:"تم الاستلام",mrbSecMatrix:"القطع حسب النوع واللون والمقاس",mrbSecPlace:"حسب مكان الاستلام",mrbSecDay:"حسب اليوم",mrbSecTier:"حسب السعر",mrbSecList:"القائمة",mrbByStatus:"حسب الحالة",mrbTPaid:"محجوز ومُسلّم",mrbFMin:"الإجمالي من",mrbFMax:"الإجمالي حتى",mrbSNew:"الأحدث أولًا",mrbSOld:"الأقدم أولًا",mrbSHi:"الإجمالي، الأعلى أولًا",mrbSLo:"الإجمالي، الأقل أولًا",mrbSItem:"النوع واللون والمقاس",mrbGItemC:"النوع واللون",mrbTitleL:"العنوان",mrbSubL:"العنوان الفرعي",mrbOrient:"الصفحة",mrbOrAuto:"حسب الجدول",mrbOrP:"عمودي",mrbOrL:"أفقي",mrbSar:"كتابة ر.س قبل المبالغ",mrbCopy:"نسخ كنص",mrbCopied:"تم النسخ ({0} صف)",mrbColsPicked:"أعمدة التقرير بالترتيب",mrbColLbl:"اسم العمود",mrbUp:"تحريك لأعلى",mrbDown:"تحريك لأسفل",mrbMore:"أعمدة أخرى",mrvBtn:"العرض",mrvTitle:"عرض الطلبات",mrvShow:"في كل بطاقة",mrvCards:"البطاقات",mrvFull:"كاملة",mrvCompact:"مختصرة",mrvPage:"في كل صفحة",mrvSaved:"العروض المحفوظة",mrvPick:"اختر عرضًا",mrvSave:"حفظ هذا العرض",mrvName:"اسم العرض",mrvDel:"حذف العرض",mrvSavedT:"حُفظ العرض: {0}",mrvReset:"العرض الافتراضي",
@@ -2461,7 +2465,7 @@ function isAdmin(){return S.staffRole==='admin';}
 // form's registrations, which the same desk checks in). Any other section bounces to Bookings.
 // Inside Riders the summary report stays admin-only (renderRiders).
 const DESK_TABS=['queue','waitlist','lockers','cashier','custombikes','workshop']; // Lockers (2026-11-09): the desk gives them // the Waitlist (2026-11-09): a section of its own, opened by whoever opens Bookings // the Petromin registrations are a page inside Queue; workshop bikes come in at the desk
-const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','chat','market','results','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','custombikes','inventory'],owner:['dashboard','queue','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','chat','market','results','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
+const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','custombikes','inventory'],owner:['dashboard','queue','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
 function _roleTabs(role){return role==='admin'?_staffSections():(ROLE_TABS[role]||DESK_TABS).filter(_stoSecOk);}
 // The Store and Payments (2026-11-10) are sections only where the database has them (staff_store_ready, _stoProbe): not on
 // the rail, not among the Team page's sections, not in "every section" anywhere else. A catalogue-only database
@@ -2474,7 +2478,7 @@ function _deskTabOk(tab){return tab==='settings'||tab==='reports'&&S.staffRole!=
 // call into (a return's fleet check, a void's reason, the night summary). Every other part comes the first time something asks for it (its stand-in fetches it).
 // Before the role is known nothing is held back. People's rarely opened views (peopleapps, peoplemore: staff round s10,
 // item 47) come only when one is opened; a session's report (sessreport) with the desk's parts.
-const STAFF_PART_TABS={care:['care'],bikeprice:[],merch:['merch'],custombike:['custombikes'],safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],results:['results'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
+const STAFF_PART_TABS={surveys:['surveys'],care:['care'],bikeprice:[],merch:['merch'],custombike:['custombikes'],safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],results:['results'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
 function _staffPartWanted(n){const tabs=STAFF_PART_TABS[n];if(!tabs||!S.staffRole)return true;return tabs.some(_deskTabOk);}
 // A staff account's own preferences (2026-10-09): staff.prefs through staff_my_prefs, with this
 // device's copy (cq_prefs, kept per account) read at once so a reload starts as the person left it.
@@ -8218,7 +8222,7 @@ let _navRestoring=false;
 // them its cached shell; both carry the same list, and tests/paths.spec.ts checks the three agree.
 // Bookings stays date-less (the 2026-09-22 rule: it opens on tonight's ride): a ride picked on the
 // page adds ?session=<id>, so that link can be shared, and a plain /bookings still lands on tonight.
-const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',care:'care',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',custombikes:'custom-bikes',merch:'merch-orders',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',results:'race-results',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
+const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',care:'care',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',custombikes:'custom-bikes',merch:'merch-orders',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',surveys:'surveys',results:'race-results',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
 // People's Community desk (2026-11-30, the owner: regroup the rail): Chat, Ask, Badge requests and Testimonials keep their
 // section ids (rights, G-chords, the palette and the bell open them as before) and are drawn as People's sub-views at
 // /people/<segment>; their old addresses (/chat, /ask, /badge-requests, /testimonials) still open them, and the first paint
@@ -17968,6 +17972,7 @@ function setStaffTab(tab,o){
   else if(tab==='badgereq')renderBadgeRequests();
   else if(tab==='ask')renderAsk();
   else if(tab==='testimonials')renderTestimonials();
+  else if(tab==='surveys')renderSurveys(); // Surveys (2026-12-08, migration 20261208100000)
   else if(tab==='results')renderResults(); // race results (2026-12-01, migration 20261201130000)
   else if(tab==='safety')renderSafety(); // safety feedback (2026-11-21, migration 20261121400000)
   else if(tab==='care')renderCare(); // Care: low ratings become cases (2026-12-03, migration 20261203160000)
@@ -18377,7 +18382,7 @@ function _meetLL(s){
 }
 function _meetNm(s){return String((s&&((S.lang==='ar'&&s.meet_name_ar)||s.meet_name))||'').trim();}
 
-const _SNAV_ICON={reports:'print',store:'bag',custombikes:'frame',merch:'shirt',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',results:'flag',chat:'chat',safety:'shield',care:'heart',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
+const _SNAV_ICON={reports:'print',store:'bag',custombikes:'frame',merch:'shirt',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',surveys:'clip',results:'flag',chat:'chat',safety:'shield',care:'heart',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
 // Icons make the collapsed hover-rail usable (64px shows art only, labels appear on hover).
 function _fillNavIcons(){
   if(!_ART.bag)_ART.bag='<path opacity=".35" d="M4 8h16l-1.1 12.2A2 2 0 0 1 16.9 22H7.1a2 2 0 0 1-2-1.8z"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9h-2V6.5a2 2 0 0 0-4 0V9z"/>'; // the Store's mark (2026-11-10), kept here for the same reason
@@ -18385,6 +18390,7 @@ function _fillNavIcons(){
   if(!_ART.ask)_ART.ask='<path opacity=".35" d="M4 3.5h16a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-9.2L5.6 21v-4H4a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M9.6 8.3a2.4 2.4 0 1 1 3.9 1.9c-.9.7-1.5 1.2-1.5 2.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="14.7" r="1.15"/>'; // Ask's mark (2026-11-13): a question in a speech bubble, kept here like the two above
   if(!_ART.shirt)_ART.shirt='<path opacity=".35" d="M8 9v11.5h8V9Z"/><path d="M8.5 3.5 4 6l1.8 4 2.2-1v11.5h8V9l2.2 1L20 6l-4.5-2.5c-.6 1.6-1.9 2.5-3.5 2.5s-2.9-.9-3.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>'; // Merch's mark (2026-12-02): a T-shirt
   if(!_ART.frame)_ART.frame='<path opacity=".35" d="M8.6 7.6h8.2l-5.5 9.2Z"/><path d="M4.2 16.8 8.6 7.6h8.2l-5.5 9.2H4.2ZM7.9 5.2l3.4 11.6M16.1 5.4l3.7 11.4M6.4 5.2h3M16.1 5.4h2.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'; // Custom bikes' mark (2026-12-01): a frame, its saddle and bar
+  if(!_ART.clip)_ART.clip='<path opacity=".35" d="M6 4.5h12a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V6A1.5 1.5 0 0 1 6 4.5Z"/><path d="M9 2.5h6a1 1 0 0 1 1 1V6H8V3.5a1 1 0 0 1 1-1Z"/><path d="M7.6 11.2l1.3 1.3 2.3-2.6M7.6 16.2l1.3 1.3 2.3-2.6M13.6 11.6h3M13.6 16.6h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'; // Surveys' mark (2026-12-08): a clipboard with ticks
   if(!_ART.quote)_ART.quote='<path opacity=".35" d="M4 3.5h16a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-9.2L5.6 21v-4H4a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M7 13.4c0-2.6 1-4.4 3.2-5.4l.6 1.1c-1.1.6-1.6 1.3-1.7 2.2H10.6V13.4Zm6 0c0-2.6 1-4.4 3.2-5.4l.6 1.1c-1.1.6-1.6 1.3-1.7 2.2H16.6V13.4Z"/>'; // Testimonials' mark (2026-11-18): quotation marks in a speech bubble
   document.querySelectorAll('#staff-tab-nav .tab-btn').forEach(b=>{
     const ic=b.querySelector('.snav-ico');
@@ -18488,6 +18494,7 @@ function renderStaffTabs(){
   document.getElementById('tab-ask')       .classList.toggle('active',S.staffTab==='ask');
   _askRailSync();if(!S._askCAt&&S._staffAuthed&&_deskTabOk('ask'))_askCount(); // Ask's name, and the answers waiting for approval (then _secPolls)
   document.getElementById('tab-testimonials').classList.toggle('active',S.staffTab==='testimonials');
+  document.getElementById('tab-surveys').classList.toggle('active',S.staffTab==='surveys');_svsRailSync(); // Surveys' name in the language on screen (no number)
   document.getElementById('tab-results').classList.toggle('active',S.staffTab==='results');
   _tsmRailSync();if(!S._tsmCAt&&S._staffAuthed&&_deskTabOk('testimonials'))_tsmCount(); // Testimonials' name, and those waiting for review (then _secPolls)
   document.getElementById('tab-chat')      .classList.toggle('active',S.staffTab==='chat');
@@ -20316,7 +20323,7 @@ const _N6T_REC='cq_gs_recent',_N6T_KIND_TAB={booking:'queue',acct:'community',bi
 // Every command says its keyboard shortcut (when this device has them on) and answers to its name in English and Arabic
 // whatever the language on screen (s10, item 29).
 const GS_AKA={dashboard:'لوحة القيادة',queue:'الحجوزات',waitlist:'قائمة الانتظار',sessions:'الجلسات',lockers:'الخزائن',cashier:'المبيعات till',store:'المتجر',payments:'المدفوعات',custombikes:'الدراجات المخصّصة',merch:'المنتجات',care:'رعاية العملاء',
-  inventory:'المخزون',workshop:'الورشة',community:'الأشخاص accounts',badgereq:'طلبات الأوسمة',ask:'اسأل',testimonials:'الشهادات',results:'النتائج',market:'السوق',ambassadors:'السفراء',volunteers:'المتطوعون',vendors:'الموردون',website:'الموقع',
+  inventory:'المخزون',workshop:'الورشة',community:'الأشخاص accounts',badgereq:'طلبات الأوسمة',ask:'اسأل',testimonials:'الشهادات',surveys:'الاستبيانات',results:'النتائج',market:'السوق',ambassadors:'السفراء',volunteers:'المتطوعون',vendors:'الموردون',website:'الموقع',
   catalog:'كتالوج الدراجات',messages:'الرسائل',analytics:'التحليلات',history:'السجل',team:'الفريق',settings:'الإعدادات',next:'تسجيل دخول التالي',walkin:'زيارة مباشرة',scan:'مسح التذكرة',newsess:'جلسة جديدة',closeout:'إنهاء الليلة'};
 function _gsAka(k,lk){return(GS_AKA[k]||'')+' '+((LANG.en||{})[lk]||'');}
 // Ctrl K opens every sub-view too ("People › Applications", "Analytics › Ratings"): one per SUB_PATHS entry named here
@@ -22695,7 +22702,7 @@ function _deferWhileTyping(tab){
   return true;
 }
 function _renderStaffTab(bg){ // bg: a repaint for data that arrived, not for something the staffer did
-  _dqInit();_stoTabLabelSync();_askRailSync();_tsmRailSync();_chsRailSync();_mkRailSync();_sfsRailSync();_cbkRailSync();_mrcRailSync(); // the Store's, Payments', Ask's, Testimonials' and Chat's names, in the language on screen
+  _dqInit();_stoTabLabelSync();_askRailSync();_tsmRailSync();_chsRailSync();_mkRailSync();_sfsRailSync();_cbkRailSync();_mrcRailSync();_svsRailSync(); // the Store's, Payments', Ask's, Testimonials' and Chat's names, in the language on screen
   if(S.staffRole==='door'){_doorShow();return;}
   const tab=S.staffTab;
   if(bg&&['cashier','inventory','community','customers','bikes'].includes(tab)&&_deferWhileTyping(tab)){try{_ahRefresh();}catch(_){}try{_ntSync();}catch(_){}return;}
@@ -22708,6 +22715,7 @@ function _renderStaffTab(bg){ // bg: a repaint for data that arrived, not for so
   else if(tab==='community')renderCommunity();
   else if(tab==='badgereq'){if(!bg)renderBadgeRequests();} // its own loader: the desk's data has nothing for it
   else if(tab==='testimonials'){if(!bg)renderTestimonials();} // its own loader
+  else if(tab==='surveys'){if(!bg)renderSurveys();} // its own loader (2026-12-08)
   else if(tab==='results'){if(!bg)renderResults();} // its own loader (race results, 2026-12-01)
   else if(tab==='safety'){if(!bg)renderSafety();} // its own loader (2026-11-21)
   else if(tab==='care'){if(!bg)renderCare();} // its own loader (2026-12-03)
@@ -32838,6 +32846,7 @@ function _sfsCountSet(d){
   try{_ntSync();}catch(_){}
 }
 // The rail's name and the new ones, in the language on screen (the label loop in render() leaves it alone).
+function _svsRailSync(){_railCount('surveys',t('svsTitle'),0,'');} // Surveys' name on the rail (2026-12-08); the section itself is the part staff-parts/surveys.js
 function _sfsRailSync(){const n=S._sfsN|0;_railCount('safety',t('sfsTitle'),n,t('sfsNewN').replace('{0}',n));}
 // ── Safety feedback, the staff section (the user, 2026-11-21: "i dont want it to be an incident report but more of a way
 // we can gather info and feedback on how we can make our services better and safer and more responsive"; migration
@@ -34115,6 +34124,879 @@ function renderMerch(){
   el.innerHTML=`${_secHead(esc(t('mrcTitle')),esc(t('mrcSub')))}<div class="form-section mrc-sec"><div class="mrc-seg" role="group" aria-label="${esc(t('mrcTitle'))}">${seg}</div>${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
 }
+// ── Surveys, the staff section (2026-12-08, migration 20261208100000) ─────────────────────────────────────────────
+// The user: "create a new survey section in the staff website to ask customers and all accounts to fill them ... i want
+// you to visualize the results as much as possible and make me able to edit and customize and control the survey and its
+// settings as much as possible". /surveys, in People after Results on the rail (the part staff-parts/surveys.js).
+//   The list: every survey as a card (staff_survey_list): its state, Featured, dates, answers, a line of answers per day;
+//     New (blank or a starter), Duplicate, Delete (second tap; refused while it holds answers), Copy link, Preview.
+//   The editor: Questions (one list, or two versions: Community members / Everyone else), Texts, Settings, Results, with
+//     a phone preview beside it that repaints as staff type. The draft is S._svsS.cur.d; Save writes the one row over
+//     the updated_at it was read with (a peer's save meanwhile is said, never overwritten); leaving with unsaved work
+//     asks (_draftReg). The database keeps one survey featured (a trigger), stamps updated_at and created_by itself.
+//   Results (staff_survey_results): tiles, the funnel, answers per day, every question drawn by its type, the drop-off,
+//     Split by (small multiples), filters behind the Filters button, each answer sheet, CSV / Excel / a printable sheet.
+//     The numbers are small pure functions (_svsStat, _svsGroups, _svsDrop, ...) so tests/staff-surveys.spec.ts reads
+//     them exactly. Nothing is drawn with a library: bars are CSS widths (data-cssv), each chart has its table.
+// The database's right is _staff_mod('surveys'): the section's own id. Names _svs*, keys svs*, classes .svs-*.
+const SVS_TYPES=['single','multi','dropdown','yesno','scale','nps','stars','text','long','number','rank','note'];
+const SVS_TY={single:'svsTySingle',multi:'svsTyMulti',dropdown:'svsTyDropdown',yesno:'svsTyYesno',scale:'svsTyScale',nps:'svsTyNps',stars:'svsTyStars',text:'svsTyText',long:'svsTyLong',number:'svsTyNumber',rank:'svsTyRank',note:'svsTyNote'};
+const SVS_OPTED=['single','multi','dropdown','rank'],SVS_PICK=['single','multi','dropdown','yesno'],SVS_NUM=['scale','nps','stars','number'];
+const SVS_ST={draft:'svsStDraft',open:'svsStOpen',sched:'svsStSched',closed:'svsStClosed'},SVS_TONE={draft:'muted',open:'success',sched:'info',closed:'neutral'};
+const SVS_AUD={all:'svsAudAll',members:'svsAudMembers',others:'svsAudOthers'};
+const SVS_BY={'':'svsByAuto',none:'svsByNone',version:'svsByVersion',g:'svsByGender',nat:'svsByNat',age:'svsByAge',lang:'svsByLang',since:'svsBySince'};
+const SVS_AGES=['<18','18-24','25-34','35-44','45-54','55+'],SVS_ACCENTS=['green','black','orange','blue','red','purple'];
+const SVS_SET={popup:true,pop_when:'home',pop_again_days:0,card_after:false,signed_out:true,layout:'steps',progress:'count',back:true,est_min:null,anonymous:false,allow_edit:false,autosave:true,goal:null,min_n:5,warn_n:30,accent:null,outcome_card:false};
+const SVS_CHK={many:'svsCkMany',long:'svsCkLong',req:'svsCkReq',textlast:'svsCkTextLast',opts:'svsCkOpts',labels:'svsCkLabels',and:'svsCkAnd',ar:'svsCkAr',npswhy:'svsCkNpsWhy'};
+const SVS_MISS={title:'svsMissTitle',none:'svsMissNone',member:'svsMissMember',other:'svsMissOther',opts:'svsMissOpts'};
+// What the rider's card and pop-up say when staff leave a text empty (the Texts tab's placeholders; English and Arabic,
+// the two languages staff write).
+const SVS_PH={title:['Survey','استبيان'],intro:['',''],thanks:['Your answers are in. Thank you for helping us improve.','وصلتنا إجاباتك. شكرًا لمساعدتنا على التحسّن.'],
+  'card.kick':['Survey','استبيان'],'card.title':['Tell us what you think','شاركنا رأيك'],'card.meta':['{0} questions · about {1} min','{0} أسئلة · نحو {1} د'],
+  'pop.title':['Tell us what you think','شاركنا رأيك'],'pop.text':['We would like to hear from you. It is short, and your answers help us improve.','نودّ أن نسمع منك. الاستبيان قصير، وإجاباتك تساعدنا على التحسّن.'],outcome:['','']};
+function _svsStop(){return S._svsStopS||(S._svsStopS=new Set(('the and for are but not you your with this that was were have has had from they them their what when where which who will would can could should about into than then there here very just also more most some any all our out its it is in on at to of a an as be by or if so we i me my do did does no yes too one two get got been being am us he she his her'
+  +' في من على إلى الى عن مع هذا هذه ذلك التي الذي ما لا لم لن إن ان أن كان كانت هو هي هم نحن أنا انا انت أنت كل قد بعد قبل عند حتى ثم أو او بل لكن ليس غير بين لي له لها لنا كما إذا اذا جدا جداً فقط أي اي هل يا').split(' ')));}
+function _svs(){return S._svsS||(S._svsS={list:null,err:false,busy:false,cur:null,res:{},sure:'',f:'',q:''});}
+function _svsRo(){return!_editOk('surveys');}
+function _svsTx(o,l){return o&&typeof o==='object'?String(o[l||'en']||o.en||o.ar||'').trim():'';}
+function _svsL(){return S.lang==='ar'?'ar':'en';}
+function _svsInt(v,d){const n=Math.round(Number(v));return v==null||v===''||!isFinite(n)?d:n;}
+function _svsHas(v){return v!=null&&v!==''&&!(Array.isArray(v)&&!v.length);}
+function _svsPct(a,b){return b>0?Math.round(a/b*1000)/10:0;}
+function _svsR(v,d){const m=Math.pow(10,d==null?1:d);return Math.round(v*m)/m;}
+function _svsMedian(xs){if(!xs.length)return null;const a=xs.slice().sort((x,y)=>x-y),m=a.length>>1;return a.length%2?a[m]:_svsR((a[m-1]+a[m])/2,2);}
+function _svsMean(xs){return xs.length?_svsR(xs.reduce((s,x)=>s+x,0)/xs.length,2):null;}
+function _svsAns(q){return!!q&&!!q.id&&q.type!=='note';}
+// The minutes the riders are told (the database's own sum): a minute for every four taps and one for each written answer.
+function _svsEst(qs){const a=(qs||[]).filter(_svsAns),w=a.filter(q=>q.type==='text'||q.type==='long').length;return Math.max(1,Math.ceil((a.length-w)/4+w));}
+function _svsVerQs(d,ver){const V=(d.def&&d.def.versions)||{};return((V[d.split?ver:'other']||{}).questions)||[];}
+// A question is shown when its show_if holds on the answers (every rule written must hold; an unanswered source hides it).
+function _svsShown(q,ans){
+  const c=q&&q.show_if;if(!c||!c.q)return true;const v=(ans||{})[c.q];if(!_svsHas(v))return false;
+  if(Array.isArray(c.any)&&c.any.length&&!(Array.isArray(v)?v:[v]).some(x=>c.any.includes(String(x))))return false;
+  if(c.gte!=null&&!(Number(v)>=Number(c.gte)))return false;
+  if(c.lte!=null&&!(Number(v)<=Number(c.lte)))return false;
+  return true;
+}
+// The questions the results draw: one line per id. With two versions an id in both is one question (its versions
+// compare); with one questionnaire every answer, a member's or not, is to the same list.
+function _svsQList(row){
+  const V=((row&&row.def)||{}).versions||{},o=((V.other||{}).questions||[]).filter(_svsAns);
+  if(!row||!row.split)return o.map(q=>({q,vers:['member','other'],one:true}));
+  const out=[],at={};
+  (((V.member||{}).questions)||[]).filter(_svsAns).forEach(q=>{at[q.id]=out.push({q,vers:['member']})-1;});
+  o.forEach(q=>{if(at[q.id]!=null){const it=out[at[q.id]];it.vers.push('other');it.q2=q;}else out.push({q,vers:['other']});});
+  return out;
+}
+function _svsOpts(q,q2){
+  if(q.type==='yesno')return[{id:'yes'},{id:'no'}];
+  const o=(q.options||[]).filter(x=>x&&x.id&&x.id!=='other'&&x.id!=='pnts').slice();
+  ((q2&&q2.options)||[]).forEach(x=>{if(x&&x.id&&x.id!=='other'&&x.id!=='pnts'&&!o.some(y=>y.id===x.id))o.push(x);});
+  if(q.other||(q2&&q2.other))o.push({id:'other'});
+  return o;
+}
+function _svsWords(texts){
+  const c={};
+  (texts||[]).forEach(s=>{const seen={};String(s).toLowerCase().replace(/[ً-ْـ]/g,'').split(/[^\p{L}\p{N}]+/u).forEach(w=>{if(w.length<3||_svsStop().has(w)||/^\d+$/.test(w)||seen[w])return;seen[w]=1;c[w]=(c[w]||0)+1;});});
+  return Object.keys(c).filter(w=>c[w]>=2).map(w=>({w,n:c[w]})).sort((a,b)=>b.n-a.n||(a.w<b.w?-1:1)).slice(0,12);
+}
+// A number question's bars: whole numbers over a short range get a bar each, anything else six equal bins.
+function _svsHist(xs){
+  if(!xs.length)return[];const lo=Math.min(...xs),hi=Math.max(...xs);
+  if(xs.every(Number.isInteger)&&hi-lo<=11){const o=[];for(let v=lo;v<=hi;v++)o.push({lo:v,hi:v,n:xs.filter(x=>x===v).length});return o;}
+  const k=6,w=(hi-lo)/k||1,o=[];for(let i=0;i<k;i++)o.push({lo:_svsR(lo+i*w,2),hi:_svsR(lo+(i+1)*w,2),n:0});
+  xs.forEach(x=>{o[Math.min(k-1,Math.floor((x-lo)/w))].n++;});return o;
+}
+// One question's numbers from the answer sheets given (each {answers}); q2: the same id in the other version.
+//   choice: base = who answered other than Prefer not to say (pnts, its own line, out of every percentage); opts by count.
+//   scale / stars / nps: the distribution, mean, median, top and bottom two boxes; nps the three groups and the score.
+//   number: min, median, mean, max and the bars; rank: the average place (1 = first), best first; text: newest first.
+function _svsStat(q,rows,q2){
+  const ty=q.type,vals=[];(rows||[]).forEach(r=>{const v=(r.answers||{})[q.id];if(_svsHas(v))vals.push([v,r]);});
+  const o={type:ty,n:vals.length};
+  if(SVS_PICK.includes(ty)){
+    const c={},other=[];let pnts=0,base=0;
+    vals.forEach(([v,r])=>{const a=(Array.isArray(v)?v:[v]).map(String),real=a.filter(x=>x!=='pnts');if(!real.length){pnts++;return;}base++;[...new Set(real)].forEach(x=>{c[x]=(c[x]||0)+1;});
+      if(real.includes('other')){const tx=String((r.answers||{})[q.id+':o']||'').trim();if(tx)other.push(tx);}});
+    o.base=base;o.pnts=pnts;o.other=other;
+    o.opts=_svsOpts(q,q2).map((x,i)=>({id:x.id,o:x,i,n:c[x.id]||0,pct:_svsPct(c[x.id]||0,base)})).sort((a,b)=>b.n-a.n||a.i-b.i);
+    return o;
+  }
+  if(ty==='scale'||ty==='stars'||ty==='nps'){
+    const lo=ty==='nps'?0:ty==='stars'?1:Math.max(0,Math.min(10,_svsInt(q.min,1))),hi=ty==='nps'?10:ty==='stars'?5:Math.max(lo+1,Math.min(10,_svsInt(q.max,5)));
+    const xs=vals.map(x=>Number(x[0])).filter(x=>Number.isInteger(x)&&x>=lo&&x<=hi),m=xs.length,cnt=f=>xs.filter(f).length;
+    o.n=m;o.lo=lo;o.hi=hi;o.dist=[];for(let v=lo;v<=hi;v++){const k=cnt(x=>x===v);o.dist.push({v,n:k,pct:_svsPct(k,m)});}
+    o.mean=_svsMean(xs);o.median=_svsMedian(xs);o.top2=_svsPct(cnt(x=>x>=hi-1),m);o.bot2=_svsPct(cnt(x=>x<=lo+1),m);
+    const mid=(lo+hi)/2;o.neg=_svsPct(cnt(x=>x<mid),m);o.neu=_svsPct(cnt(x=>x===mid),m);o.pos=_svsPct(cnt(x=>x>mid),m);
+    if(ty==='nps'){const p=cnt(x=>x>=9),d=cnt(x=>x<=6);o.prom=p;o.pass=m-p-d;o.det=d;o.score=m?Math.round((p-d)/m*100):null;}
+    return o;
+  }
+  if(ty==='number'){const xs=vals.map(x=>Number(x[0])).filter(isFinite);o.n=xs.length;o.min=xs.length?Math.min(...xs):null;o.max=xs.length?Math.max(...xs):null;o.mean=_svsMean(xs);o.median=_svsMedian(xs);o.hist=_svsHist(xs);return o;}
+  if(ty==='rank'){
+    const s={},k={};let m=0;vals.forEach(([v])=>{if(!Array.isArray(v))return;m++;v.forEach((id,i)=>{s[id]=(s[id]||0)+i+1;k[id]=(k[id]||0)+1;});});
+    o.n=m;o.opts=_svsOpts(q,q2).filter(x=>x.id!=='other').map((x,i)=>({id:x.id,o:x,i,n:k[x.id]||0,avg:k[x.id]?_svsR(s[x.id]/k[x.id],2):null})).sort((a,b)=>(a.avg==null)-(b.avg==null)||a.avg-b.avg||a.i-b.i);
+    return o;
+  }
+  o.list=vals.map(([v,r])=>({txt:String(v),at:r.submitted_at||r.updated_at||r.started_at||'',r})).sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0);
+  o.words=_svsWords(o.list.map(x=>x.txt));
+  return o;
+}
+function _svsSegKey(r,by){const s=r.seg||{};const v=by==='version'?r.version:by==='g'?s.g:by==='nat'?s.nat:by==='age'?s.age:by==='lang'?r.lang:by==='since'?s.since:null;return v==null?'':String(v);}
+// The groups a comparison draws: largest first (versions and age bands in their own order), a nationality past the top
+// eight and any group under minN folded into one "too few" group (few:true, last).
+function _svsGroups(rows,by,minN){
+  const m=new Map();(rows||[]).forEach(r=>{const k=_svsSegKey(r,by);if(!m.has(k))m.set(k,[]);m.get(k).push(r);});
+  let g=[...m.entries()].map(([k,rs])=>({k,n:rs.length,rows:rs}));
+  const ord=by==='version'?['member','other']:by==='age'?SVS_AGES:null;
+  g.sort((a,b)=>ord?(ord.indexOf(a.k)<0?99:ord.indexOf(a.k))-(ord.indexOf(b.k)<0?99:ord.indexOf(b.k)):by==='since'?(a.k<b.k?-1:1):b.n-a.n||(a.k<b.k?-1:1));
+  const keep=[],fold=[];let top=0;
+  g.forEach(x=>{if(x.n<(minN||1)||(by==='nat'&&top>=8))fold.push(x);else{keep.push(x);top++;}});
+  if(fold.length)keep.push({k:'~few',few:true,n:fold.reduce((s,x)=>s+x.n,0),rows:fold.flatMap(x=>x.rows),of:fold.length});
+  return keep;
+}
+// f: {ver, st, from, to (Riyadh days), g, nat, age, lang}; an answer's day is the day it was sent, else last touched.
+function _svsRowDay(r){return _ksaDayOf(r.submitted_at||r.updated_at||r.started_at||'');}
+function _svsFilter(rows,f){
+  f=f||{};return(rows||[]).filter(r=>{const s=r.seg||{},d=(f.from||f.to)?_svsRowDay(r):'';
+    return(!f.ver||r.version===f.ver)&&(!f.st||r.status===f.st)&&(!f.from||d>=f.from)&&(!f.to||d<=f.to)&&(!f.g||s.g===f.g)&&(!f.nat||s.nat===f.nat)&&(!f.age||s.age===f.age)&&(!f.lang||r.lang===f.lang);});
+}
+// How far each sheet went, per question in a version's order: reached = sent, or it answered up to the one before;
+// answered = it holds an answer. One entry per result question (its versions summed).
+function _svsDrop(row,rows){
+  const V=((row&&row.def)||{}).versions||{},out={};
+  ['member','other'].forEach(ver=>{
+    const qs=(((V[row.split?ver:'other']||{}).questions)||[]).filter(_svsAns),rs=(rows||[]).filter(r=>r.version===ver);
+    rs.forEach(r=>{const a=r.answers||{};let last=-1;qs.forEach((q,i)=>{if(_svsHas(a[q.id]))last=i;});
+      qs.forEach((q,i)=>{const e=out[q.id]||(out[q.id]={reached:0,answered:0});if(r.status==='done'?_svsShown(q,a):i<=last+1)e.reached++;if(_svsHas(a[q.id]))e.answered++;});});
+  });
+  return out;
+}
+function _svsSecs(s){s=Math.round(Number(s)||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+// The tiles' numbers. elig: {member, other}; rate = sent answers of the accounts that could answer.
+function _svsTiles(rows,elig,goal,ver){
+  const done=(rows||[]).filter(r=>r.status==='done'),e=elig||{},pool=ver==='member'?e.member|0:ver==='other'?e.other|0:(e.member|0)+(e.other|0);
+  const secs=done.map(r=>Number(r.secs)).filter(x=>isFinite(x)&&x>0),m=done.filter(r=>r.version==='member').length;
+  return{done:done.length,started:(rows||[]).length,pool,rate:pool?_svsPct(done.length,pool):null,completion:(rows||[]).length?_svsPct(done.length,rows.length):null,median:_svsMedian(secs),member:m,other:done.length-m,goal:goal>0?goal:null,goalPct:goal>0?Math.min(100,_svsPct(done.length,goal)):null};
+}
+// Saw it > opened it > started > sent. Each step is at least the one after it (an answer with no reach row still counts).
+function _svsFunnel(reach,rows){
+  const r=reach||{},started=(rows||[]).length,done=(rows||[]).filter(x=>x.status==='done').length,opened=Math.max(r.opened|0,started),seen=Math.max(r.seen|0,r.pop|0,opened);
+  return{seen,opened,started,done,pop:r.pop|0,later:r.skip|0,start:r.pop_opened!=null?r.pop_opened|0:Math.max(0,(r.pop|0)-(r.skip|0))};
+}
+// Sent answers per Riyadh day, every day from the first to the last (the last 60 at most), with the opening and closing days.
+function _svsDays(rows,row){
+  const c={};(rows||[]).forEach(r=>{if(r.status!=='done')return;const d=_ksaDayOf(r.submitted_at||'');if(d)c[d]=(c[d]||0)+1;});
+  const ks=Object.keys(c).sort();if(!ks.length)return[];
+  const op=row&&row.opens_at?_ksaDayOf(row.opens_at):'',cl=row&&(row.closed_at||row.closes_at)?_ksaDayOf(row.closed_at||row.closes_at):'';
+  const out=[];let t0=Date.parse(ks[0]+'T00:00:00Z');const t1=Date.parse(ks[ks.length-1]+'T00:00:00Z');if((t1-t0)/864e5>59)t0=t1-59*864e5;
+  for(let x=t0;x<=t1;x+=864e5){const d=new Date(x).toISOString().slice(0,10);out.push({d,n:c[d]||0,open:d===op,close:d===cl});}
+  return out;
+}
+function _svsState(x){
+  if(!x||x.status==='draft'||!x.status)return'draft';if(x.status==='closed')return'closed';
+  const now=Date.now();if(x.opens_at&&Date.parse(x.opens_at)>now)return'sched';if(x.closes_at&&Date.parse(x.closes_at)<=now)return'closed';return'open';
+}
+// What stops a survey from opening (Settings lists them): no title, no questions, an empty version, a choice with under two options.
+function _svsMissing(d){
+  const out=[],V=(d.def&&d.def.versions)||{},qs=v=>(((V[v]||{}).questions)||[]),a=v=>qs(v).filter(_svsAns);
+  if(!_svsTx(d.def&&d.def.title,'en')&&!_svsTx(d.def&&d.def.title,'ar'))out.push({k:'title'});
+  if(d.split){if(!a('member').length&&!a('other').length)out.push({k:'none'});else{if(!a('member').length&&d.audience!=='others')out.push({k:'member'});if(!a('other').length&&d.audience!=='members')out.push({k:'other'});}}
+  else if(!a('other').length)out.push({k:'none'});
+  (d.split?['member','other']:['other']).forEach(v=>qs(v).forEach((q,i)=>{if(SVS_OPTED.includes(q.type)&&(q.options||[]).filter(o=>_svsTx(o.label,'en')||_svsTx(o.label,'ar')).length<2)out.push({k:'opts',ver:v,q:q.id,i:i+1});}));
+  return out;
+}
+// The editor's advice, never a refusal (research round, section 5 of the brief): each names its version and question.
+function _svsChecks(d){
+  const out=[];
+  (d.split?['member','other']:['other']).forEach(ver=>{
+    const all=_svsVerQs(d,ver),qs=all.filter(_svsAns),add=(k,q)=>out.push({k,ver,q:q?q.id:'',i:q?all.indexOf(q)+1:0});
+    if(qs.length>7)add('many');
+    if(!(d.settings&&d.settings.est_min>0)&&_svsEst(qs)>2)add('long');
+    if(qs.filter(q=>q.required).length>1)add('req');
+    const open=q=>q.type==='text'||q.type==='long';
+    qs.forEach((q,i)=>{
+      if(open(q)&&i<qs.length-1&&!(i>0&&qs[i-1].type==='nps'))add('textlast',q);
+      if(SVS_OPTED.includes(q.type)&&q.type!=='rank'&&(q.options||[]).length>7&&!q.shuffle)add('opts',q);
+      if(q.type==='scale'&&!(_svsTx(q.lo,'en')&&_svsTx(q.hi,'en'))&&!((q.labels||[]).some(l=>_svsTx(l,'en'))))add('labels',q);
+      if(/ and | و /i.test(' '+_svsTx(q.label,'en')+' ')||/ و /.test(' '+String((q.label||{}).ar||'')+' '))add('and',q);
+      if(q.type==='nps'&&!(qs[i+1]&&open(qs[i+1])))add('npswhy',q);
+    });
+    all.forEach(q=>{const noAr=o=>_svsTx(o,'en')&&!String((o||{}).ar||'').trim();if(noAr(q.label)||(q.options||[]).some(o=>noAr(o.label)))add('ar',q);});
+  });
+  return out;
+}
+// ── Surveys: the list, the draft and the editor ──
+function _svsPaint(){if(S.view==='staff'&&S.staffTab==='surveys')renderSurveys();}
+async function _svsLoad(force){
+  const A=_svs();if(!sb||A.busy||(A.list&&!force&&Date.now()-(A.at||0)<6e4))return;
+  A.busy=true;let r;try{r=await sb.rpc('staff_survey_list');}catch(e){r={error:e};}
+  A.busy=false;A.at=Date.now();
+  if(r&&!r.error&&Array.isArray(r.data)){A.list=r.data;A.err=false;}else A.err=true;
+  if(A.want!=null&&A.list){const w=A.want;A.want=null;const x=A.list.find(y=>String(y.id)===String(w.id));if(x)_svsOpenGo(x.id,w.tab);}
+  if(!A.cur)_svsPaint();else if(A.cur.id!=null){const x=A.list&&A.list.find(y=>y.id===A.cur.id);if(x)A.cur.cnt=x;}
+}
+function _svsReload(){const A=_svs();A.err=false;_svsLoad(true);_svsPaint();}
+function _svsGet(id){return((_svs().list)||[]).find(x=>String(x.id)===String(id))||null;}
+function _svsTitle(x){const d=(x&&x.def)||{};return _svsTx(d.title,_svsL())||t('svsUntitled');}
+function _svsUrl(id){return SITE_URL+'/survey/'+id;}
+function _svsLocal(iso){const ms=Date.parse(iso||'');return isNaN(ms)?'':new Date(ms+108e5).toISOString().slice(0,16);}
+function _svsIso(v){const m=/^\d{4}-\d\d-\d\dT\d\d:\d\d/.exec(String(v||'')),ms=m?Date.parse(m[0]+':00+03:00'):NaN;return isNaN(ms)?null:new Date(ms).toISOString();}
+function _svsLang2(o){o=o&&typeof o==='object'?o:{};return{en:String(o.en||''),ar:String(o.ar||'')};}
+function _svsIdsOf(d){const s=new Set();['member','other'].forEach(v=>(((d.def.versions[v]||{}).questions)||[]).forEach(q=>{s.add(q.id);(q.options||[]).forEach(o=>s.add(o.id));}));return s;}
+// A new id for a question (q...) or an option (o...): never one this survey holds or has held while it was open here.
+function _svsId(p){const C=_svs().cur,used=C?C.ids:new Set();let id;do{id=p+Math.random().toString(36).slice(2,8);}while(used.has(id)||id==='other');used.add(id);return id;}
+function _svsQNorm(q){const o={...q,id:String(q.id||''),type:SVS_TYPES.includes(q.type)?q.type:'text',label:_svsLang2(q.label),help:_svsLang2(q.help),required:!!q.required};
+  if(Array.isArray(q.options))o.options=q.options.filter(x=>x&&x.id).map(x=>({id:String(x.id),label:_svsLang2(x.label)}));
+  if(q.lo||q.hi||o.type==='scale'){o.lo=_svsLang2(q.lo);o.hi=_svsLang2(q.hi);}
+  if(Array.isArray(q.labels))o.labels=q.labels.map(_svsLang2);
+  return o;}
+function _svsDraft(row){
+  const df=JSON.parse(JSON.stringify((row&&row.def)||{})),V=df.versions||{},c=df.card||{},p=df.pop||{},qs=v=>(((V[v]||{}).questions)||[]).filter(q=>q&&q.id).map(_svsQNorm),st={...SVS_SET,...((row&&row.settings)||{})};
+  if(st.progress===false)st.progress='off';else if(st.progress===true||!['count','bar','off'].includes(st.progress))st.progress='count';
+  return{status:(row&&row.status)||'draft',featured:!!(row&&row.featured),opens_at:(row&&row.opens_at)||null,closes_at:(row&&row.closes_at)||null,audience:SVS_AUD[row&&row.audience]?row.audience:'all',split:!row||row.split!==false,
+    def:{title:_svsLang2(df.title),intro:_svsLang2(df.intro),thanks:_svsLang2(df.thanks),outcome:_svsLang2(df.outcome),card:{kick:_svsLang2(c.kick),title:_svsLang2(c.title),meta:_svsLang2(c.meta)},pop:{title:_svsLang2(p.title),text:_svsLang2(p.text)},versions:{member:{questions:qs('member')},other:{questions:qs('other')}}},settings:st};
+}
+function _svsQNew(type){
+  const q={id:_svsId('q'),type,label:{en:'',ar:''},help:{en:'',ar:''},required:false},op=()=>({id:_svsId('o'),label:{en:'',ar:''}});
+  if(SVS_OPTED.includes(type)){q.options=[op(),op()];if(type!=='rank'){q.other=false;q.shuffle=false;}if(type!=='rank')q.pnts=false;}
+  if(type==='yesno')q.pnts=false;
+  if(type==='scale'){q.min=1;q.max=5;q.lo={en:'',ar:''};q.hi={en:'',ar:''};}
+  return q;
+}
+// The draft as the database keeps it: words trimmed, each question with its own type's fields only, an option with no
+// words dropped, a show_if kept only while it names an earlier question that can carry it.
+function _svsClean(d){
+  const L=o=>{const x=_svsLang2(o);return{en:x.en.trim(),ar:x.ar.trim()};},int=(v,lo,hi,dv)=>{const n=_svsInt(v,null);return n==null?dv:Math.max(lo,Math.min(hi,n));};
+  const qs=ver=>{const out=[];
+    (d.def.versions[ver].questions||[]).forEach(q=>{
+      const o={id:q.id,type:q.type,label:L(q.label),help:L(q.help),required:q.type==='note'?false:!!q.required};
+      if(SVS_OPTED.includes(q.type)){o.options=(q.options||[]).map(x=>({id:x.id,label:L(x.label)})).filter(x=>x.label.en||x.label.ar);if(q.type!=='rank'){o.other=!!q.other;o.shuffle=!!q.shuffle;}if(q.type==='multi'||q.type==='rank'){const m=int(q.max,0,99,0);if(m)o.max=m;}}
+      if(SVS_PICK.includes(q.type))o.pnts=!!q.pnts;
+      if(q.type==='scale'){o.min=int(q.min,0,9,1);o.max=Math.max(o.min+1,int(q.max,1,10,5));o.lo=L(q.lo);o.hi=L(q.hi);const lb=(q.labels||[]).slice(0,o.max-o.min+1).map(L);if(lb.some(x=>x.en||x.ar))o.labels=lb;}
+      if(q.type==='text'||q.type==='long'){const m=int(q.maxlen,1,q.type==='text'?200:2000,0);if(m)o.maxlen=m;}
+      if(q.type==='number'){['min','max'].forEach(k=>{const n=Number(q[k]);if(q[k]!=null&&q[k]!==''&&isFinite(n))o[k]=n;});}
+      const c=q.show_if,src=c&&out.find(x=>x.id===c.q);
+      if(src&&SVS_PICK.includes(src.type)&&Array.isArray(c.any)&&c.any.length)o.show_if={q:c.q,any:c.any.map(String)};
+      else if(src&&SVS_NUM.includes(src.type)){const s={q:c.q};['gte','lte'].forEach(k=>{const n=Number(c[k]);if(c[k]!=null&&c[k]!==''&&isFinite(n))s[k]=n;});if(s.gte!=null||s.lte!=null)o.show_if=s;}
+      out.push(o);});
+    return out;};
+  const s=d.settings||{},st={popup:!!s.popup,pop_when:s.pop_when==='after_booking'?'after_booking':'home',pop_again_days:int(s.pop_again_days,0,999,0),card_after:!!s.card_after,signed_out:!!s.signed_out,layout:s.layout==='page'?'page':'steps',progress:['bar','off'].includes(s.progress)?s.progress:'count',back:!!s.back,
+    est_min:int(s.est_min,1,60,null),anonymous:!!s.anonymous,allow_edit:!!s.allow_edit,autosave:!!s.autosave,goal:int(s.goal,1,1e6,null),min_n:int(s.min_n,1,1000,5),warn_n:int(s.warn_n,1,10000,30),accent:SVS_ACCENTS.includes(s.accent)?s.accent:null,outcome_card:!!s.outcome_card};
+  const f=d.def;
+  return{status:['open','closed'].includes(d.status)?d.status:'draft',featured:!!d.featured,opens_at:d.opens_at||null,closes_at:d.closes_at||null,audience:SVS_AUD[d.audience]?d.audience:'all',split:!!d.split,settings:st,
+    def:{title:L(f.title),intro:L(f.intro),thanks:L(f.thanks),outcome:L(f.outcome),card:{kick:L(f.card.kick),title:L(f.card.title),meta:L(f.card.meta)},pop:{title:L(f.pop.title),text:L(f.pop.text)},versions:{member:{questions:qs('member')},other:{questions:qs('other')}}}};
+}
+function _svsCur(row,tab,d){
+  const A=_svs(),C={id:row?row.id:null,row:row||null,cnt:row||null,tab:tab||'questions',ver:'other',openQ:'',sure:'',busy:false,peer:false,miss:false,ids:new Set(),pv:{ver:'other',lang:_svsL(),mode:'page',step:0},
+    rv:{by:'',inc:true,full:false,f:{ver:'',st:'',from:'',to:'',g:'',nat:'',age:'',lang:''},tq:{},open:null,n:30}};
+  A.cur=C;C.d=d||_svsDraft(row);C.ids=_svsIdsOf(C.d);if(C.d.split&&C.d.audience!=='others'){C.ver='member';C.pv.ver='member';}
+  C.d0=row?JSON.stringify(C.d):'';
+  _draftReg('svs','surveys',_svsDirty,()=>{_svs().cur=null;});
+  return C;
+}
+function _svsDirty(){const C=_svs().cur;return!!(C&&C.d&&JSON.stringify(C.d)!==C.d0);}
+function _svsAnsN(){const C=_svs().cur,x=C&&C.cnt;return x?(x.n_done|0)+(x.n_partial|0):0;}
+function _svsTop(){try{const m=document.getElementById('staff-main');if(m)m.scrollTop=0;window.scrollTo(0,0);}catch(_){}}
+function _svsAddr(){
+  try{const u=new URL(location.href),A=S._svsS,on=S.view==='staff'&&S.staffTab==='surveys';if(on&&A&&A.want!=null)return;
+    const C=on&&A&&A.cur,v=C&&C.id!=null?String(C.id)+(C.tab!=='questions'?'.'+C.tab:''):'';
+    if((u.searchParams.get('survey')||'')===v)return;if(v)u.searchParams.set('survey',v);else u.searchParams.delete('survey');
+    history.replaceState(history.state,'',u.pathname+u.search+u.hash);}catch(_){}
+}
+function _svsOpenGo(id,tab){const x=_svsGet(id);if(!x)return;const C=_svsCur(x,['texts','settings','results'].includes(tab)?tab:'questions');if(C.tab==='results')_svsResLoad();_svsTop();_svsPaint();}
+function _svsOpen(id,tab){if(_svsDirty()&&_draftAsk('surveys',()=>_svsOpenGo(id,tab)))return;_svsOpenGo(id,tab);}
+function _svsBackGo(){_svs().cur=null;_svsTop();_svsLoad(true);_svsPaint();}
+function _svsBack(){if(_svsDirty()&&_draftAsk('surveys',_svsBackGo))return;_svsBackGo();}
+function _svsTab(k){const C=_svs().cur;if(!C)return;C.tab=k;C.sure='';if(k==='results')_svsResLoad();_svsPaint();}
+// ── The starters ──
+function _svsTpl(k){
+  const o=(...l)=>l.map(x=>({id:_svsId('o'),label:{en:x[0],ar:x[1]}})),q=(type,en,ar,x)=>({..._svsQNew(type),label:{en,ar},...(x||{})});
+  if(k==='nps')return{title:{en:'How are we doing?',ar:'ما رأيك بنا؟'},qs:[q('nps','How likely are you to recommend MicroMobility to a friend?','ما مدى احتمال أن توصي صديقاً بـ MicroMobility؟'),q('long','What is the main reason for your score?','ما السبب الرئيسي لتقييمك؟'),
+    q('multi','What should we improve first?','ما الذي ينبغي أن نحسّنه أولاً؟',{options:o(['The bikes','الدراجات'],['Booking','الحجز'],['The routes','المسارات'],['Prices','الأسعار'],['Our team','فريقنا']),other:true,max:2})]};
+  if(k==='ride')return{title:{en:'After your ride',ar:'بعد جولتك'},qs:[q('stars','How was your ride?','كيف كانت جولتك؟'),q('single','How was the bike?','كيف كانت الدراجة؟',{options:o(['Great','ممتازة'],['Fine','جيدة'],['It had a problem','كانت بها مشكلة'])}),
+    q('yesno','Did you feel safe on the route?','هل شعرت بالأمان على المسار؟'),q('long','Anything we should know?','هل من شيء تودّ إخبارنا به؟')]};
+  return{title:{en:'Community pulse',ar:'نبض المجتمع'},qs:[q('scale','I feel part of the Community.','أشعر أنني جزء من المجتمع.',{min:1,max:5,lo:{en:'Strongly disagree',ar:'لا أوافق بشدة'},hi:{en:'Strongly agree',ar:'أوافق بشدة'}}),
+    q('multi','Which rides do you want more of?','أي الجولات تريد المزيد منها؟',{options:o(['Saturday Social Ride','جولة السبت الاجتماعية'],['Weekday evening rides','جولات مساء أيام الأسبوع'],['Long rides','الجولات الطويلة'],['Beginner rides','جولات المبتدئين']),other:true}),
+    q('long','One thing that would make the Community better','شيء واحد يجعل المجتمع أفضل')]};
+}
+function _svsNew(){if(_svsRo()){_roRefusal();return;}
+  const b=(k,nm,sub)=>`<button type="button" class="svs-tpl" data-tpl="${k}" data-on-click="${_on('_svsNewGo',k)}"><b>${esc(t(nm))}</b><span class="am-meta">${esc(t(sub))}</span></button>`;
+  _svsPop('new',t('svsNew'),`<div class="svs-tpls">${b('','svsTplBlank','svsTplBlankSub')}${b('nps','svsTplNps','svsTplNpsSub')}${b('ride','svsTplRide','svsTplRideSub')}${b('pulse','svsTplPulse','svsTplPulseSub')}</div>`);}
+function _svsNewGo(k){
+  _svsPopClose();const C=_svsCur(null,'questions');C.d.split=false;C.ver=C.pv.ver='other';
+  if(k){const T=_svsTpl(k);C.d.def.title=T.title;C.d.def.versions.other.questions=T.qs;}
+  _svsTop();_svsPaint();
+}
+async function _svsDup(id){
+  if(_svsRo()){_roRefusal();return;}const x=_svsGet(id),A=_svs();if(!x||A.wr)return;
+  const d=_svsClean(_svsDraft(x));d.status='draft';d.featured=false;d.opens_at=d.closes_at=null;const cp=t('svsCopyOf');['en','ar'].forEach(l=>{if(d.def.title[l])d.def.title[l]=cp.replace('{0}',d.def.title[l]);});
+  A.wr=true;let w;try{w=await sb.from('surveys').insert(d).select('*');}catch(e){w={error:e};}A.wr=false;if(_writeErr(w,'survey copy'))return;
+  const msg=t('svsDuped').replace('{0}',_svsTitle(x));logAction(msg,{k:'surveys',e:'surveys',id:String(((w.data||[])[0]||{}).id||'')});toast(msg,'success');_svsLoad(true);
+}
+async function _svsDel(id){
+  if(_svsRo()){_roRefusal();return;}const x=_svsGet(id),A=_svs();if(!x||A.wr)return;
+  if((x.n_done|0)+(x.n_partial|0)>0){toast(t('svsDelHas'),'error');return;}
+  if(A.sure!=='del|'+id){A.sure='del|'+id;_svsPaint();return;}
+  A.sure='';A.wr=true;let w;try{w=await sb.from('surveys').delete().eq('id',id).select('id');}catch(e){w={error:e};}A.wr=false;if(_writeErr(w,'survey delete'))return;
+  const msg=t('svsDeleted').replace('{0}',_svsTitle(x));logAction(msg,{k:'surveys',e:'surveys',id:String(id)});toast(msg,'success');_svsLoad(true);
+}
+async function _svsCopyLink(id){const u=_svsUrl(id);try{await navigator.clipboard.writeText(u);toast(t('svsLinkCopied'),'success');}catch(e){toast(u,'info');}}
+function _svsSetF(v){_svs().f=String(v||'');_svsPaint();}
+function _svsQIn(v){_svs().q=String(v||'');const l=document.getElementById('svs-list');if(l)l.innerHTML=_svsListHtml();}
+// A line of the sent answers per day (the last 30): the list's small picture, its numbers in the name.
+function _svsSpark(days){
+  const ks=Object.keys(days||{}).sort();if(!ks.length)return'';
+  const t1=Date.parse(ks[ks.length-1]+'T00:00:00Z'),v=[];for(let i=29;i>=0;i--)v.push(days[new Date(t1-i*864e5).toISOString().slice(0,10)]|0);
+  const mx=Math.max(1,...v),pts=v.map((n,i)=>`${_svsR(2+i*96/29,1)},${_svsR(26-n/mx*22,1)}`).join(' ');
+  return`<svg class="svs-spark" viewBox="0 0 100 30" width="100" height="30" role="img" aria-label="${esc(t('svsSparkL').replace('{0}',v.reduce((s,n)=>s+n,0)).replace('{1}',mx))}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function _svsDates(x){const a=x.opens_at?fmtStamp(x.opens_at):'',b=x.closes_at?fmtStamp(x.closes_at):'';return a||b?`${a||t('svsNoStart')} – ${b||t('svsNoEnd')}`:'';}
+function _svsListHtml(){
+  const A=_svs(),ro=_svsRo(),q=A.q.trim().toLowerCase();
+  const rows=(A.list||[]).filter(x=>(!A.f||_svsState(x)===A.f)&&(!q||(_svsTx((x.def||{}).title,'en')+' '+_svsTx((x.def||{}).title,'ar')).toLowerCase().includes(q)));
+  if(!rows.length)return _emptyState(esc(t((A.list||[]).length?'svsNoMatch':'svsEmpty')),{icon:'clip'});
+  return rows.map(x=>{const st=_svsState(x),id=x.id,done=x.n_done|0,part=x.n_partial|0,seen=x.n_seen|0,del=A.sure==='del|'+id,dt=_svsDates(x);
+    return`<div class="ca-row svs-row" data-sid="${esc(String(id))}"><div class="svs-row-top"><div class="svs-grow"><button type="button" class="svs-name" data-on-click="${_on('_svsOpen',id,done+part?'results':'questions')}"><bdi>${esc(_svsTitle(x))}</bdi></button>
+        <div class="svs-marks">${_pill(SVS_TONE[st],esc(t(SVS_ST[st])),'svs-st')}${x.featured?_pill('warning',esc(t('svsFeatured')),'svs-feat'):''}<span class="am-meta">${esc(t(SVS_AUD[x.audience]||'svsAudAll'))}${x.split?' · '+esc(t('svsTwoVer')):''}</span></div>
+        ${dt?`<div class="am-meta svs-dates">${esc(dt)}</div>`:''}</div>${_svsSpark(x.days)}</div>
+      <div class="svs-nums"><span><b class="num">${done}</b> ${esc(t('svsNDone'))}</span><span><b class="num">${part}</b> ${esc(t('svsNPartial'))}</span>${seen?`<span><b class="num">${Math.round(_svsPct(done,seen))}%</b> ${esc(t('svsRateSeen').replace('{0}',seen))}</span>`:''}</div>
+      <div class="ca-actions"><button type="button" class="btn-sm btn-primary svs-open" data-on-click="${_on('_svsOpen',id,'questions')}">${esc(t(ro?'svsView':'svsEdit'))}</button><button type="button" class="btn-sm btn-secondary svs-res" data-on-click="${_on('_svsOpen',id,'results')}">${esc(t('svsTabResults'))}</button>
+        <button type="button" class="btn-sm btn-secondary svs-prev" data-on-click="${_on('_svsPrevOpen',id)}">${esc(t('svsPreview'))}</button><button type="button" class="btn-sm btn-secondary svs-link" data-on-click="${_on('_svsCopyLink',id)}">${esc(t('svsCopyLink'))}</button>
+        ${ro?'':`<button type="button" class="btn-sm btn-secondary svs-dup" data-on-click="${_on('_svsDup',id)}">${esc(t('svsDup'))}</button><button type="button" class="btn-sm ${del?'btn-red':'btn-muted'} svs-del" data-on-click="${_on('_svsDel',id)}">${esc(t(del?'svsSure':'deleteBtn'))}</button>`}</div></div>`;}).join('');
+}
+function _svsListBody(){
+  const A=_svs();if(!A.list)return A.err?_loadErr(esc(t('svsLoadErr')),_on('_svsReload')):skeletonList();
+  const n=k=>(A.list||[]).filter(x=>!k||_svsState(x)===k).length,pill=(f,l)=>`<button type="button" class="filter-pill${A.f===f?' active':''}" aria-pressed="${A.f===f}" data-on-click="${_on('_svsSetF',f)}">${esc(l)}${_cnt(n(f))}</button>`;
+  return`<div class="filter-bar">${listToolbar({key:'svs',q:{v:A.q,fn:_on('_svsQIn',_P('value')),ph:t('svsSearch')},pills:pill('',t('filterAll'))+pill('open',t('svsStOpen'))+pill('sched',t('svsStSched'))+pill('draft',t('svsStDraft'))+pill('closed',t('svsStClosed')),
+    extra:_svsRo()?'':`<button type="button" class="btn-sm btn-primary svs-new" data-on-click="${_on('_svsNew')}">${esc(t('svsNew'))}</button>`})}</div><div class="ca-list" id="svs-list">${_svsListHtml()}</div>`;
+}
+// ── A centred pop-up of the section's own (the type picker, an answer sheet, Clear all, the list's preview) ──
+const SVS_POPC={new:'svs-pop-new',types:'svs-pop-types',prev:'svs-pop-prev',sheet:'svs-pop-sheet',clear:'svs-pop-clear'};
+function _on_svsPop_1(event,el){if(event.target===el)_svsPopClose();}
+function _svsPop(kind,title,body){
+  const m=document.getElementById('confirm-modal');if(!m)return;m.style.display='block';
+  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on_svsPop_1',_EV,_EL)}"><div class="confirm-box svs-pop ${SVS_POPC[kind]||''}" role="dialog" aria-modal="true" aria-labelledby="svs-pop-t">
+    <div class="svs-pop-h"><div id="svs-pop-t" class="chrome-dt">${esc(title)}</div><button type="button" data-on-click="${_on('_svsPopClose')}" aria-label="${esc(t('closeBtn'))}" class="chrome-x x-close">&times;</button></div>${body}</div></div>`;
+}
+function _svsPopClose(){const A=_svs();A.pop=null;if(A.cur)A.cur.rv.open=null;closeConfirm();}
+// ── The editor's fields ──
+function _svsFid(path){return'svs-'+path.replace(/[^a-z0-9]+/gi,'-');}
+function _svsQGet(ver,id){const C=_svs().cur;return C?(C.d.def.versions[ver].questions||[]).find(q=>q.id===id)||null:null;}
+function _svsRef(path){
+  const p=path.split('.');let o=_svs().cur.d;
+  if(p[0]==='q'){o=_svsQGet(p[1],p[2]);if(!o)return null;p.splice(0,3);
+    if(p[0]==='o'){const op=(o.options||[]).find(x=>x.id===p[1]);return op?[op.label||(op.label={}),p[2]]:null;}
+    if(p[0]==='pl'){const L=o.labels||(o.labels=[]),i=+p[1];while(L.length<=i)L.push({en:'',ar:''});return[L[i],p[2]];}}
+  for(let i=0;i<p.length-1;i++)o=o[p[i]]&&typeof o[p[i]]==='object'?o[p[i]]:(o[p[i]]={});
+  return[o,p[p.length-1]];
+}
+// kind: t text (the preview and the advice repaint, the form stays), n number, c checkbox, s select (the form repaints).
+// Anonymous is locked on by the database once anyone has answered, so it is here too.
+function _svsIn(path,el,kind){
+  if(_svsRo())return;const C0=_svs().cur;if(path==='settings.anonymous'&&C0.row&&(C0.row.settings||{}).anonymous&&_svsAnsN()>0)return;const r=_svsRef(path);if(!r)return;let v=kind==='c'?!!el.checked:el.value;
+  if(kind==='n'){v=String(v).trim()===''?null:Number(_asciiDigits(String(v)));if(v!=null&&!isFinite(v))v=null;}
+  if(kind==='d')v=_svsIso(v);
+  if(kind==='b')v=v==='1';
+  r[0][r[1]]=v;if(kind==='t'||kind==='n'||kind==='d')_svsSoft();else _svsPaint();
+}
+function _svsSoft(){
+  const C=_svs().cur;if(!C)return;const set=(id,h)=>{const n=document.getElementById(id);if(n)n.innerHTML=h;};
+  set('svs-pv',_svsPvHtml());set('svs-checks',_svsChecksHtml());
+  const m=document.getElementById('svs-dirty');if(m)m.hidden=!_svsDirty();
+  if(C.openQ){const[ver,id]=C.openQ.split('|'),q=_svsQGet(ver,id),n=document.querySelector(`#tab-surveys .svs-q[data-qid="${CSS.escape(id)}"] .svs-q-lbl`);if(n&&q)n.textContent=_svsTx(q.label,_svsL())||t('svsNoLabel');}
+}
+function _svsOff(){return _svsRo()?' disabled':'';}
+function _svsF2(path,lbl,o,x){
+  x=x||{};const id=_svsFid(path),off=_svsOff(),one=l=>{const v=esc(String((o||{})[l]||'')),a=`id="${id}-${l}" maxlength="${x.max||200}"${l==='ar'?' dir="rtl" lang="ar"':' dir="ltr" lang="en"'}${x.ph?` placeholder="${esc(x.ph[l==='ar'?1:0]||'')}"`:''}${off} data-on-input="${_on('_svsIn',path+'.'+l,_EL,'t')}"`;
+    const nm=esc(lbl+(l==='ar'?' AR':' EN'));return`<div class="form-group"><label for="${id}-${l}">${esc(lbl)} <span class="label-hint">${l==='ar'?'AR':'EN'}</span></label>${x.area?`<textarea rows="${x.area}" aria-label="${nm}" ${a}>${v}</textarea>`:`<input type="text" aria-label="${nm}" value="${v}" ${a}>`}</div>`;};
+  return`<div class="svs-f2">${one('en')}${one('ar')}</div>`;
+}
+function _svsSw(path,lbl,on,hint,lock){const id=_svsFid(path);return`<label class="vm-switch svs-sw" for="${id}"><input type="checkbox" class="web-toggle" role="switch" id="${id}"${on?' checked':''}${lock?' disabled':_svsOff()} data-on-change="${_on('_svsIn',path,_EL,'c')}"><span><b>${esc(lbl)}</b>${hint?`<span class="am-meta vm-block">${esc(hint)}</span>`:''}</span></label>`;}
+function _svsSel(path,lbl,val,opts,kind){const id=_svsFid(path);return`<div class="form-group"><label for="${id}">${esc(lbl)}</label><select id="${id}"${_svsOff()} data-on-change="${_on('_svsIn',path,_EL,kind||'s')}">${opts.map(([v,l])=>`<option value="${esc(String(v))}"${String(val==null?'':val)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`;}
+function _svsNumF(path,lbl,val,x){x=x||{};const id=_svsFid(path);return`<div class="form-group"><label for="${id}">${esc(lbl)}</label><input id="${id}" type="number" inputmode="numeric" min="${x.min==null?0:x.min}" max="${x.max||9999}" step="1" value="${val==null?'':esc(String(val))}"${x.ph!=null?` placeholder="${esc(String(x.ph))}"`:''}${_svsOff()} data-on-input="${_on('_svsIn',path,_EL,'n')}"></div>`;}
+// ── Questions ──
+function _svsVer(v){const C=_svs().cur;if(!C)return;C.ver=v;C.pv.ver=v;C.pv.step=0;C.openQ='';C.sure='';_svsPaint();}
+function _svsSplit(el){
+  const C=_svs().cur;if(!C||_svsRo())return;const on=!!el.checked,V=C.d.def.versions;
+  // one list becomes Everyone else's; turning two back into one keeps Everyone else's (the members' list stays stored)
+  C.d.split=on;if(on&&!V.member.questions.length&&V.other.questions.length)V.member.questions=JSON.parse(JSON.stringify(V.other.questions));
+  C.ver=C.pv.ver=on?'member':'other';C.openQ='';_svsPaint();
+}
+function _svsQList2(){const C=_svs().cur;return C.d.def.versions[C.d.split?C.ver:'other'].questions;}
+function _svsVerNow(){const C=_svs().cur;return C.d.split?C.ver:'other';}
+function _svsAddOpen(){
+  if(_svsRo()){_roRefusal();return;}
+  _svsPop('types',t('svsAddQ'),`<div class="svs-types">${SVS_TYPES.map(k=>`<button type="button" class="svs-type" data-type="${k}" data-on-click="${_on('_svsAdd',k)}">${_svsMini(k)}<b>${esc(t(SVS_TY[k]))}</b></button>`).join('')}</div>`);
+}
+function _svsAdd(type){const C=_svs().cur;if(!C||!SVS_TYPES.includes(type))return;_svsPopClose();const q=_svsQNew(type);_svsQList2().push(q);C.openQ=_svsVerNow()+'|'+q.id;C.pv.step=_svsQList2().length;_svsPaint();const f=document.getElementById(_svsFid(`q.${_svsVerNow()}.${q.id}.label`)+'-en');if(f)try{f.focus();}catch(_){}}
+function _svsWarn(go){if(_svsAnsN()>0)confirmDialog({title:t('svsWarnT'),body:esc(t('svsWarnB').replace('{0}',_svsAnsN())),confirmLabel:esc(t('svsWarnGo')),confirmClass:'btn-red',onConfirm:go});else go();}
+function _svsQAct(act,id){
+  const C=_svs().cur;if(!C)return;const ver=_svsVerNow(),L=_svsQList2(),i=L.findIndex(q=>q.id===id);if(i<0)return;
+  if(act==='open'){C.openQ=C.openQ===ver+'|'+id?'':ver+'|'+id;C.sure='';C.pv.step=i+1;_svsPaint();return;}
+  if(_svsRo()){_roRefusal();return;}
+  if(act==='up'||act==='down'){const j=i+(act==='up'?-1:1);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];}
+  else if(act==='dup'){const c=JSON.parse(JSON.stringify(L[i]));c.id=_svsId('q');(c.options||[]).forEach(o=>{o.id=_svsId('o');});delete c.show_if;L.splice(i+1,0,c);C.openQ=ver+'|'+c.id;}
+  else if(act==='copy'){const o=ver==='member'?'other':'member',T=C.d.def.versions[o].questions,c=JSON.parse(JSON.stringify(L[i])),k=T.findIndex(q=>q.id===id);if(k>=0)T[k]=c;else T.push(c);toast(t('svsCopied1'),'success');}
+  else if(act==='del'){if(C.sure!=='del|'+id){C.sure='del|'+id;_svsPaint();return;}C.sure='';_svsWarn(()=>{const k=L.findIndex(q=>q.id===id);if(k>=0)L.splice(k,1);if(C.openQ===ver+'|'+id)C.openQ='';_svsPaint();});return;}
+  _svsPaint();
+  const b=document.querySelector(`#tab-surveys .svs-q[data-qid="${CSS.escape(id)}"] [data-act="${act}"]`);if(b&&!b.disabled)try{b.focus({preventScroll:true});}catch(_){}
+}
+function _svsCopyAll(){
+  const C=_svs().cur;if(!C||_svsRo())return;const ver=_svsVerNow(),o=ver==='member'?'other':'member',go=()=>{C.d.def.versions[ver].questions=JSON.parse(JSON.stringify(C.d.def.versions[o].questions));C.sure='';C.openQ='';_svsPaint();};
+  if(_svsQList2().length&&C.sure!=='copyall'){C.sure='copyall';_svsPaint();return;}
+  go();
+}
+function _svsQType(id,type){
+  const q=_svsQGet(_svsVerNow(),id);if(!q||!SVS_TYPES.includes(type)||q.type===type)return;
+  const el=document.getElementById(_svsFid(`q.${_svsVerNow()}.${id}.type`));
+  if(_svsAnsN()>0&&el)el.value=q.type; // stays as it was until the warning is answered
+  _svsWarn(()=>{const n=_svsQNew(type),keep={id:q.id,label:q.label,help:q.help,required:type==='note'?false:q.required,show_if:q.show_if};if(SVS_OPTED.includes(type)&&Array.isArray(q.options))keep.options=q.options;
+    Object.keys(q).forEach(k=>delete q[k]);Object.assign(q,n,keep);if(!q.show_if)delete q.show_if;_svsPaint();});
+}
+function _svsOpt(id,act,oid){
+  const C=_svs().cur,q=_svsQGet(_svsVerNow(),id);if(!C||!q||_svsRo())return;const L=q.options||(q.options=[]),i=L.findIndex(o=>o.id===oid);
+  if(act==='add'){const o={id:_svsId('o'),label:{en:'',ar:''}};L.push(o);_svsPaint();const f=document.getElementById(_svsFid(`q.${_svsVerNow()}.${id}.o.${o.id}`)+'-en');if(f)try{f.focus();}catch(_){}return;}
+  if(i<0)return;
+  if(act==='up'||act==='down'){const j=i+(act==='up'?-1:1);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];_svsPaint();return;}
+  if(act==='del')_svsWarn(()=>{const k=L.findIndex(o=>o.id===oid);if(k>=0)L.splice(k,1);_svsPaint();});
+}
+function _svsPreset(id,lo,hi){const q=_svsQGet(_svsVerNow(),id);if(!q||_svsRo())return;_svsWarn(()=>{q.min=lo;q.max=hi;_svsPaint();});}
+function _svsPl(id,el){const q=_svsQGet(_svsVerNow(),id);if(!q||_svsRo())return;if(el.checked)q.labels=q.labels&&q.labels.length?q.labels:[{en:'',ar:''}];else delete q.labels;_svsPaint();}
+// show_if: the earlier question, then its answers (a choice) or a number at least / at most.
+function _svsIf(id,k,v,el){
+  const q=_svsQGet(_svsVerNow(),id);if(!q||_svsRo())return;
+  if(k==='q'){if(!v)delete q.show_if;else q.show_if={q:v};}
+  else if(!q.show_if)return;
+  else if(k==='any'){const a=new Set(q.show_if.any||[]);if(el.checked)a.add(v);else a.delete(v);q.show_if.any=[...a];}
+  else if(k==='op'){const n=q.show_if.gte!=null?q.show_if.gte:q.show_if.lte;delete q.show_if.gte;delete q.show_if.lte;q.show_if[v==='lte'?'lte':'gte']=n==null?0:n;}
+  else if(k==='n'){const op=q.show_if.lte!=null?'lte':'gte',n=Number(_asciiDigits(String(el.value)));q.show_if[op]=isFinite(n)?n:0;_svsSoft();return;}
+  _svsPaint();
+}
+function _svsIc(k){return`<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svs-ic">${{up:'<path d="M6 14l6-6 6 6"/>',down:'<path d="M6 10l6 6 6-6"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',copy:'<path d="M4 12h14M13 6l6 6-6 6"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'}[k]||''}</svg>`;}
+// A drawn miniature of each question type, for the type picker.
+function _svsMini(k){
+  const ln=(x,y,w)=>`<path d="M${x} ${y}h${w}"/>`,dot=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="3.2"${on?' fill="currentColor"':''}/>`,box=(x,y,on)=>`<rect x="${x-3}" y="${y-3}" width="6.4" height="6.4" rx="1.4"${on?' fill="currentColor"':''}/>`;
+  const star=(x,on)=>`<path d="M${x} 11l2 4.2 4.6.6-3.4 3.2.9 4.5-4.1-2.3-4.1 2.3.9-4.5-3.4-3.2 4.6-.6Z"${on?' fill="currentColor"':''}/>`;
+  const g={single:dot(8,9,1)+ln(15,9,34)+dot(8,18)+ln(15,18,26)+dot(8,27)+ln(15,27,30),multi:box(8,9,1)+ln(15,9,34)+box(8,18,1)+ln(15,18,26)+box(8,27)+ln(15,27,30),
+    dropdown:'<rect x="5" y="11" width="54" height="14" rx="4"/><path d="M47 16l4 4 4-4"/>'+ln(11,18,22),yesno:'<rect x="5" y="11" width="25" height="14" rx="7" fill="currentColor" fill-opacity=".25"/><rect x="34" y="11" width="25" height="14" rx="7"/>'+ln(13,18,9)+ln(42,18,9),
+    scale:[0,1,2,3,4].map(i=>`<circle cx="${10+i*11}" cy="16" r="4.2"${i===3?' fill="currentColor"':''}/>`).join('')+ln(6,28,10)+ln(48,28,10),nps:[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<rect x="${4+i*5.2}" y="13" width="4" height="10" rx="1"${i>8?' fill="currentColor"':''}/>`).join(''),
+    stars:[0,1,2,3,4].map(i=>`<g transform="translate(${i*11.5-2} 1) scale(.62)">${star(14,i<4)}</g>`).join(''),text:'<rect x="5" y="11" width="54" height="14" rx="4"/>'+ln(11,18,18),long:'<rect x="5" y="5" width="54" height="26" rx="4"/>'+ln(11,12,40)+ln(11,18,34)+ln(11,24,22),
+    number:'<rect x="5" y="11" width="54" height="14" rx="4"/><path d="M13 15v6M19 15h3v3h-3v3h3M27 15h3v6h-3M27 18h3"/>',rank:ln(18,9,30)+ln(18,18,30)+ln(18,27,30)+'<path d="M8 7v4M7 16h2v2H7v2h2M7 25h2v4H7M7 27h2M54 12l3-4 3 4M54 24l3 4 3-4"/>',note:ln(8,10,48)+ln(8,16,48)+ln(8,22,48)+ln(8,28,28)};
+  return`<svg aria-hidden="true" class="svs-mini" viewBox="0 0 64 36" width="64" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${g[k]||''}</svg>`;
+}
+function _svsQBody(q,i,L){
+  const ver=_svsVerNow(),p=`q.${ver}.${q.id}`,off=_svsOff(),ty=q.type,ro=_svsRo();let x='';
+  if(SVS_OPTED.includes(ty)){
+    x+=`<fieldset class="svs-opts"><legend>${esc(t('svsOptions'))}</legend>${(q.options||[]).map((o,k)=>{const id=_svsFid(`${p}.o.${o.id}`),nm=t('svsOptN').replace('{0}',k+1),b=(a,ic,dis)=>`<button type="button" class="svs-ib"${dis||ro?' disabled':''} aria-label="${esc(t(a==='up'?'svsUp':a==='down'?'svsDown':'svsRemove')+' '+nm)}" data-on-click="${_on('_svsOpt',q.id,a,o.id)}">${_svsIc(ic)}</button>`;
+      return`<div class="svs-opt" data-oid="${esc(o.id)}"><input type="text" id="${id}-en" maxlength="120" dir="ltr" lang="en" aria-label="${esc(nm)} EN" placeholder="${esc(nm)} EN" value="${esc(o.label.en||'')}"${off} data-on-input="${_on('_svsIn',`${p}.o.${o.id}.en`,_EL,'t')}"><input type="text" id="${id}-ar" maxlength="120" dir="rtl" lang="ar" aria-label="${esc(nm)} AR" placeholder="${esc(nm)} AR" value="${esc(o.label.ar||'')}"${off} data-on-input="${_on('_svsIn',`${p}.o.${o.id}.ar`,_EL,'t')}">${b('up','up',!k)}${b('down','down',k===q.options.length-1)}${b('del','x')}</div>`;}).join('')}
+      ${ro?'':`<button type="button" class="btn-sm btn-secondary svs-opt-add" data-on-click="${_on('_svsOpt',q.id,'add','')}">${esc(t('svsAddOpt'))}</button>`}</fieldset><div class="svs-sws">`;
+    if(ty!=='rank')x+=_svsSw(p+'.other',t('svsOther'),q.other)+_svsSw(p+'.shuffle',t('svsShuffle'),q.shuffle);
+    if(ty!=='rank')x+=_svsSw(p+'.pnts',t('svsPnts'),q.pnts);
+    x+='</div>';if(ty==='multi'||ty==='rank')x+=`<div class="svs-f2">${_svsNumF(p+'.max',t('svsMaxPicks'),q.max||null,{min:0,max:99,ph:t('svsNoLimit')})}</div>`;
+  }
+  if(ty==='yesno')x+=`<div class="svs-sws">${_svsSw(p+'.pnts',t('svsPnts'),q.pnts)}</div>`;
+  if(ty==='scale'){
+    const lo=_svsInt(q.min,1),hi=_svsInt(q.max,5),pre=(a,b)=>`<button type="button" class="filter-pill${lo===a&&hi===b?' active':''}" aria-pressed="${lo===a&&hi===b}"${off} data-on-click="${_on('_svsPreset',q.id,a,b)}"><span dir="ltr">${a}–${b}</span></button>`;
+    x+=`<div class="svs-seg" role="group" aria-label="${esc(t('svsRange'))}"><span class="am-meta">${esc(t('svsRange'))}</span>${pre(1,5)}${pre(1,7)}${pre(0,10)}</div>${_svsF2(p+'.lo',t('svsLo'),q.lo,{max:60})}${_svsF2(p+'.hi',t('svsHi'),q.hi,{max:60})}
+      <label class="vm-switch svs-sw"><input type="checkbox" class="web-toggle" role="switch" id="${_svsFid(p+'.pl')}"${q.labels?' checked':''}${off} data-on-change="${_on('_svsPl',q.id,_EL)}"><span><b>${esc(t('svsPointLabels'))}</b></span></label>`;
+    if(q.labels)for(let v=lo;v<=hi;v++)x+=_svsF2(`${p}.pl.${v-lo}`,String(v),q.labels[v-lo],{max:40});
+  }
+  if(ty==='text'||ty==='long')x+=`<div class="svs-f2">${_svsNumF(p+'.maxlen',t('svsMaxLen'),q.maxlen||null,{min:1,max:ty==='text'?200:2000,ph:ty==='text'?200:2000})}</div>`;
+  if(ty==='number')x+=`<div class="svs-f2">${_svsNumF(p+'.min',t('svsNumMin'),q.min,{min:-1e9,max:1e9})}${_svsNumF(p+'.max',t('svsNumMax'),q.max,{min:-1e9,max:1e9})}</div>`;
+  // shown only if: an earlier question that takes a pick or a number
+  const src=L.slice(0,i).filter(s=>SVS_PICK.includes(s.type)||SVS_NUM.includes(s.type)),c=q.show_if,sq=c&&src.find(s=>s.id===c.q),sid=_svsFid(p+'.if');
+  let cond='';
+  if(src.length||c){
+    cond=`<div class="svs-if"><div class="form-group"><label for="${sid}">${esc(t('svsShowIf'))}</label><select id="${sid}"${off} data-on-change="${_on('_svsIf',q.id,'q',_P('value'))}"><option value="">${esc(t('svsAlways'))}</option>${src.map(s=>`<option value="${esc(s.id)}"${c&&c.q===s.id?' selected':''}>${esc((L.indexOf(s)+1)+'. '+(_svsTx(s.label,_svsL())||t(SVS_TY[s.type])))}</option>`).join('')}</select></div>`;
+    if(sq&&SVS_PICK.includes(sq.type)){const os=[..._svsOpts(sq),...(sq.pnts?[{id:'pnts'}]:[])];cond+=`<fieldset class="svs-any"><legend>${esc(t('svsIfAny'))}</legend>${os.map(o=>`<label class="svs-chk"><input type="checkbox" value="${esc(o.id)}"${(c.any||[]).includes(o.id)?' checked':''}${off} data-on-change="${_on('_svsIf',q.id,'any',o.id,_EL)}"><span>${esc(_svsOptLbl(sq,o,_svsL()))}</span></label>`).join('')}</fieldset>`;}
+    else if(sq){const op=c.lte!=null?'lte':'gte';cond+=`<div class="svs-ifn"><select aria-label="${esc(t('svsIfOp'))}"${off} data-on-change="${_on('_svsIf',q.id,'op',_P('value'))}"><option value="gte"${op==='gte'?' selected':''}>${esc(t('svsIfGte'))}</option><option value="lte"${op==='lte'?' selected':''}>${esc(t('svsIfLte'))}</option></select><input type="number" id="${sid}-n" aria-label="${esc(t('svsIfNum'))}" step="1" value="${esc(String(c[op]==null?'':c[op]))}"${off} data-on-input="${_on('_svsIf',q.id,'n','',_EL)}"></div>`;}
+    cond+='</div>';
+  }
+  return`<div class="svs-q-body">${_svsSel(p+'.type',t('svsType'),ty,SVS_TYPES.map(k=>[k,t(SVS_TY[k])])).replace(/data-on-change="[^"]*"/,`data-on-change="${_on('_svsQType',q.id,_P('value'))}"`)}
+    ${_svsF2(p+'.label',t(ty==='note'?'svsNoteText':'svsQLabel'),q.label,{max:300,area:ty==='note'?3:0})}${ty==='note'?'':_svsF2(p+'.help',t('svsHelp'),q.help,{max:300})}
+    ${ty==='note'?'':`<div class="svs-sws">${_svsSw(p+'.required',t('svsRequired'),q.required)}</div>`}${x}${cond}</div>`;
+}
+function _svsOptLbl(q,o,l){return o.id==='yes'?t('svsYes'):o.id==='no'?t('svsNo'):o.id==='other'?t('svsOtherL'):o.id==='pnts'?t('svsPntsL'):_svsTx(o.label,l)||o.id;}
+function _svsChecksHtml(){
+  const C=_svs().cur,ck=_svsChecks(C.d);if(!ck.length)return'';
+  return`<h3 class="svs-h3">${esc(t('svsChecksT'))}</h3><ul class="svs-cks">${ck.map(c=>`<li class="svs-ck" data-ck="${c.k}">${C.d.split?`<span class="svs-ck-v">${esc(t(c.ver==='member'?'svsVerMember':'svsVerOther'))}</span> `:''}${c.i?`<b>${esc(t('svsQn').replace('{0}',c.i))}</b> `:''}${esc(t(SVS_CHK[c.k]))}</li>`).join('')}</ul>`;
+}
+function _svsQuestionsHtml(){
+  const C=_svs().cur,d=C.d,ro=_svsRo(),ver=_svsVerNow(),L=_svsQList2(),sid=_svsFid('split');
+  const vt=k=>`<button type="button" class="filter-pill${C.ver===k?' active':''}" aria-pressed="${C.ver===k}" data-ver="${k}" data-on-click="${_on('_svsVer',k)}">${esc(t(k==='member'?'svsVerMember':'svsVerOther'))}${_cnt(d.def.versions[k].questions.length)}</button>`;
+  const rows=L.map((q,i)=>{const open=C.openQ===ver+'|'+q.id,del=C.sure==='del|'+q.id,nm=t('svsQn').replace('{0}',i+1),b=(a,ic,lbl,dis)=>`<button type="button" class="svs-ib${a==='del'&&del?' svs-ib-sure':''}" data-act="${a}"${dis?' disabled':''} aria-label="${esc(lbl+' '+nm)}" title="${esc(lbl)}" data-on-click="${_on('_svsQAct',a,q.id)}">${a==='del'&&del?esc(t('svsSure')):_svsIc(ic)}</button>`;
+    const both=d.split&&d.def.versions[ver==='member'?'other':'member'].questions.some(x=>x.id===q.id);
+    return`<li class="svs-q${open?' open':''}" data-qid="${esc(q.id)}"><div class="svs-q-h"><button type="button" class="svs-q-t" aria-expanded="${open}" data-on-click="${_on('_svsQAct','open',q.id)}"><span class="svs-q-n num">${i+1}</span><span class="svs-q-main"><span class="svs-q-lbl">${esc(_svsTx(q.label,_svsL())||t('svsNoLabel'))}</span>
+        <span class="am-meta">${esc(t(SVS_TY[q.type]))}${q.required?' · '+esc(t('svsRequired')):''}${q.show_if?' · '+esc(t('svsCond')):''}${both?' · '+esc(t('svsBoth')):''}</span></span></button>
+      ${ro?'':`<span class="svs-q-acts">${b('up','up',t('svsUp'),!i)}${b('down','down',t('svsDown'),i===L.length-1)}${b('dup','dup',t('svsDup'))}${d.split?b('copy','copy',t('svsCopyTo')):''}${b('del','del',t('deleteBtn'))}</span>`}</div>${open?_svsQBody(q,i,L):''}</li>`;}).join('');
+  return`<label class="vm-switch svs-sw svs-split" for="${sid}"><input type="checkbox" class="web-toggle" role="switch" id="${sid}"${d.split?' checked':''}${_svsOff()} data-on-change="${_on('_svsSplit',_EL)}"><span><b>${esc(t('svsSplit'))}</b></span></label>
+    ${d.split?`<div class="svs-seg svs-vers" role="group" aria-label="${esc(t('svsSplit'))}">${vt('member')}${vt('other')}${ro?'':`<button type="button" class="btn-sm ${C.sure==='copyall'?'btn-red':'btn-muted'} svs-copyall" data-on-click="${_on('_svsCopyAll')}">${esc(t(C.sure==='copyall'?'svsSure':'svsCopyAll'))}</button>`}</div>`:''}
+    ${L.length?`<ol class="svs-qs">${rows}</ol>`:_emptyState(esc(t('svsNoQ')),{icon:'clip'})}
+    ${ro?'':`<div class="ca-actions"><button type="button" class="btn-sm btn-primary svs-addq" data-on-click="${_on('_svsAddOpen')}">${esc(t('svsAddQ'))}</button></div>`}
+    <div id="svs-checks" class="svs-checks">${_svsChecksHtml()}</div>`;
+}
+// ── Texts ──
+function _svsTextsHtml(){
+  const C=_svs().cur,f=C.d.def,qs=_svsVerQs(C.d,C.pv.ver).filter(_svsAns),est=C.d.settings.est_min>0?C.d.settings.est_min:_svsEst(qs),g=(path,lbl,o,area,max)=>_svsF2('def.'+path,t(lbl),o,{area,max,ph:SVS_PH[path].map(x=>x.replace('{0}',qs.length).replace('{1}',est))});
+  return`<h3 class="svs-h3">${esc(t('svsTxPage'))}</h3>${g('title','svsTxTitle',f.title,0,120)}${g('intro','svsTxIntro',f.intro,3,1000)}${g('thanks','svsTxThanks',f.thanks,3,1000)}
+    <h3 class="svs-h3">${esc(t('svsTxCard'))}</h3>${g('card.kick','svsTxKick',f.card.kick,0,40)}${g('card.title','svsTxCardTitle',f.card.title,0,80)}${g('card.meta','svsTxMeta',f.card.meta,0,80)}
+    <h3 class="svs-h3">${esc(t('svsTxPop'))}</h3>${g('pop.title','svsTxPopTitle',f.pop.title,0,80)}${g('pop.text','svsTxPopText',f.pop.text,3,300)}
+    <h3 class="svs-h3">${esc(t('svsTxOutcome'))}</h3><p class="am-meta">${esc(t('svsTxOutcomeSub'))}</p>${g('outcome','svsTxOutcomeL',f.outcome,4,1500)}`;
+}
+// ── Settings ──
+function _svsStatus(k){
+  const C=_svs().cur;if(!C||_svsRo())return;const d=C.d;
+  if(k==='open'&&d.status!=='open'){const miss=_svsMissing(d);C.miss=true;if(miss.length){C.sure='';_svsPaint();return;}if(C.sure!=='open'){C.sure='open';_svsPaint();return;}}
+  C.sure='';d.status=k;_svsPaint();
+}
+function _svsSettingsHtml(){
+  const C=_svs().cur,d=C.d,s=d.settings,A=_svs(),miss=_svsMissing(d),est=Math.max(...(d.split?['member','other']:['other']).map(v=>_svsEst(_svsVerQs(d,v))));
+  const stb=k=>{const sure=k==='open'&&C.sure==='open';return`<button type="button" class="filter-pill${d.status===k?' active':''}${sure?' svs-sure':''}" aria-pressed="${d.status===k}" data-st="${k}"${_svsOff()} data-on-click="${_on('_svsStatus',k)}">${esc(sure?t('svsOpenSure'):t(SVS_ST[k]))}</button>`;};
+  const other=(A.list||[]).find(x=>x.featured&&x.id!==C.id),dt=(k,lbl)=>{const id=_svsFid(k);return`<div class="form-group"><label for="${id}">${esc(t(lbl))}</label><input type="datetime-local" id="${id}" value="${esc(_svsLocal(d[k]))}"${_svsOff()} data-on-input="${_on('_svsIn',k,_EL,'d')}"></div>`;};
+  return`<h3 class="svs-h3">${esc(t('colStatus'))}</h3><div class="svs-seg svs-status" role="group" aria-label="${esc(t('colStatus'))}">${stb('draft')}${stb('open')}${stb('closed')}</div>
+    ${C.miss&&miss.length&&d.status!=='open'?`<div class="svs-miss" role="alert"><b>${esc(t('svsMissT'))}</b><ul>${miss.map(m=>`<li data-miss="${m.k}">${esc(t(SVS_MISS[m.k]).replace('{0}',m.i||''))}${m.ver&&d.split?' ('+esc(t(m.ver==='member'?'svsVerMember':'svsVerOther'))+')':''}</li>`).join('')}</ul></div>`:''}
+    ${_svsSw('featured',t('svsFeatL'),d.featured,d.featured&&other?t('svsFeatReplace').replace('{0}',_svsTitle(other)):t('svsFeatHint'))}
+    <div class="svs-f2">${dt('opens_at','svsOpens')}${dt('closes_at','svsCloses')}</div><p class="am-meta">${esc(t('svsRiyadh'))}</p>
+    <div class="svs-f2">${_svsSel('audience',t('svsAudience'),d.audience,Object.keys(SVS_AUD).map(k=>[k,t(SVS_AUD[k])]))}</div>
+    <h3 class="svs-h3">${esc(t('svsSetReach'))}</h3><div class="svs-sws">${_svsSw('settings.popup',t('svsSPopup'),s.popup)}${_svsSw('settings.signed_out',t('svsSSignedOut'),s.signed_out)}${_svsSw('settings.card_after',t('svsSCardAfter'),s.card_after)}${_svsSw('settings.outcome_card',t('svsSOutcome'),s.outcome_card)}</div>
+    <div class="svs-f2">${_svsSel('settings.pop_when',t('svsSPopWhen'),s.pop_when,[['home',t('svsPopHome')],['after_booking',t('svsPopBooked')]])}${_svsNumF('settings.pop_again_days',t('svsSPopAgain'),s.pop_again_days,{min:0,max:999})}
+      ${_svsSel('settings.accent',t('svsSAccent'),s.accent||'',[['',t('svsAccDefault')],...SVS_ACCENTS.map(k=>[k,t(SVS_ACC[k])])])}</div>
+    <h3 class="svs-h3">${esc(t('svsSetPage'))}</h3><div class="svs-f2">${_svsSel('settings.layout',t('svsSLayout'),s.layout,[['steps',t('svsLaySteps')],['page',t('svsLayPage')]])}${_svsSel('settings.progress',t('svsSProgress'),s.progress,[['count',t('svsProgCount')],['bar',t('svsProgBar')],['off',t('svsProgOff')]])}
+      ${_svsNumF('settings.est_min',t('svsSEst'),s.est_min,{min:1,max:60,ph:est})}</div>
+    <div class="svs-sws">${_svsSw('settings.back',t('svsSBack'),s.back)}${_svsSw('settings.autosave',t('svsSAutosave'),s.autosave)}${_svsSw('settings.allow_edit',t('svsSAllowEdit'),s.allow_edit)}${(lk=>_svsSw('settings.anonymous',t('svsSAnon'),lk||s.anonymous,t(lk?'svsSAnonLocked':'svsSAnonHint'),lk))(!!(C.row&&(C.row.settings||{}).anonymous)&&_svsAnsN()>0)}</div>
+    <h3 class="svs-h3">${esc(t('svsSetResults'))}</h3><div class="svs-f2">${_svsNumF('settings.goal',t('svsSGoal'),s.goal,{min:1,max:1e6})}${_svsNumF('settings.min_n',t('svsSMinN'),s.min_n,{min:1,max:1000})}${_svsNumF('settings.warn_n',t('svsSWarnN'),s.warn_n,{min:1,max:10000})}</div>`;
+}
+const SVS_ACC={green:'svsAccGreen',black:'svsAccBlack',orange:'svsAccOrange',blue:'svsAccBlue',red:'svsAccRed',purple:'svsAccPurple'};
+// ── Save: the one row, over the updated_at it was read with ──
+async function _svsSave(){
+  if(_svsRo()){_roRefusal();return;}const A=_svs(),C=A.cur;if(!C||C.busy)return;
+  const up=_svsClean(C.d);
+  if(up.status==='open'&&_svsMissing(up).length){C.miss=true;C.tab='settings';C.d.status=C.row?C.row.status==='open'?'draft':C.row.status:'draft';toast(t('svsMissT'),'error');_svsPaint();return;}
+  if(up.opens_at&&up.closes_at&&up.closes_at<=up.opens_at){toast(t('svsDatesBad'),'error');return;}
+  if(JSON.stringify(up.def).length>190000||JSON.stringify(up.settings).length>19000){toast(t('svsTooBig'),'error');return;}
+  C.busy=true;_svsPaint();
+  let res;try{if(C.id==null)res=await sb.from('surveys').insert(up).select('*');else res=await sb.from('surveys').update(up).eq('id',C.id).eq('updated_at',C.row.updated_at).select('*');}catch(e){res={error:e};}
+  C.busy=false;
+  if(_writeErr(res,'survey save')){_svsPaint();return;}
+  const w=Array.isArray(res.data)?res.data:[];
+  if(!w.length){C.peer=true;toast(t('svsPeer'),'error');_svsPaint();return;} // a peer saved meanwhile: nothing was written
+  const row=w[0],was=C.row;C.id=row.id;C.row=row;C.cnt={...(C.cnt||{}),...row};C.peer=false;C.miss=false;C.d=_svsDraft(row);C.d0=JSON.stringify(C.d);
+  const msg=t(was?'svsSaved':'svsCreated').replace('{0}',_svsTitle(row));logAction(msg,{k:'surveys',e:'surveys',id:String(row.id)});toast(msg,'success');
+  delete A.res[row.id];A.at=0;_svsLoad(true);_svsPaint();
+}
+// A peer's save: read the row again (the draft here is dropped, said first by the banner's button).
+async function _svsPeerReload(){
+  const A=_svs(),C=A.cur;if(!C||C.id==null)return;let r;try{r=await sb.from('surveys').select('*').eq('id',C.id).maybeSingle();}catch(e){r={error:e};}
+  if(!r||r.error||!r.data){toast(t('svsLoadErr'),'error');return;}
+  const tab=C.tab,n=_svsCur(r.data,tab);n.cnt={...(C.cnt||{}),...r.data};_svsPaint();
+}
+// ── The phone preview: the questionnaire as a rider meets it, drawn here (the rider's module is never loaded by this
+// part), with the rider page's markup and classes (.svy-*; its rules in styles.css carry no rider scope, the home card's do). English and Arabic, the two languages staff write. ──
+const SVS_PVW={en:{title:'Survey',close:'Close',start:'Start',next:'Next',back:'Back',skip:'Skip',send:'Send',done:'Done',later:'Not now',of:'{0} of {1}',meta:'{0} questions · about {1} min',req:'Required',other:'Other',pnts:'Prefer not to say',yes:'Yes',no:'No',pick:'Choose…',
+    anon:'Your answers reach our team without your name. Answering is optional, and you can skip any question.',linked:'Your answers are linked to your account and seen by our team. Answering is optional, and you can skip any question.',notice:'Privacy Notice',cond:'Shown only after an answer above',up:'Move up',down:'Move down',remove:'Remove',thanks:'Thank you'},
+  ar:{title:'استبيان',close:'إغلاق',start:'ابدأ',next:'التالي',back:'السابق',skip:'تخطَّ',send:'إرسال',done:'تم',later:'ليس الآن',of:'{0} من {1}',meta:'{0} أسئلة · نحو {1} د',req:'مطلوب',other:'أخرى',pnts:'أفضّل عدم الإجابة',yes:'نعم',no:'لا',pick:'اختر…',
+    anon:'تصل إجاباتك إلى فريقنا بدون اسمك. الإجابة اختيارية، ويمكنك تخطي أي سؤال.',linked:'إجاباتك مرتبطة بحسابك ويراها فريقنا. الإجابة اختيارية، ويمكنك تخطي أي سؤال.',notice:'إشعار الخصوصية',cond:'يظهر فقط بعد إجابة أعلاه',up:'تحريك لأعلى',down:'تحريك لأسفل',remove:'إزالة',thanks:'شكرًا لك'}};
+function _svsPvCtx(){const A=_svs();return A.pop&&A.pop.d?A.pop:A.cur?A.cur:null;}
+function _svsPvSet(k,v){const X=_svsPvCtx();if(!X)return;X.pv[k]=v;if(k!=='step')X.pv.step=0;_svsPvPaint();}
+function _svsPvStep(dir){const X=_svsPvCtx();if(!X)return;const n=_svsVerQs(X.d,X.pv.ver).length;X.pv.step=Math.max(0,Math.min(n+1,(X.pv.step|0)+dir));_svsPvPaint();}
+function _svsPvPaint(){const set=(id,h)=>{const n=document.getElementById(id);if(n)n.innerHTML=h;};set('svs-pvbar',_svsPvBar());set('svs-pv',_svsPvHtml());}
+function _svsPvBar(){
+  const X=_svsPvCtx();if(!X)return'';const pv=X.pv,d=X.d,b=(k,v,l)=>`<button type="button" class="filter-pill${pv[k]===v?' active':''}" aria-pressed="${pv[k]===v}" data-pv="${k}-${v}" data-on-click="${_on('_svsPvSet',k,v)}">${esc(l)}</button>`;
+  const n=_svsVerQs(d,pv.ver).length,steps=pv.mode==='page'&&d.settings.layout!=='page';
+  return`${d.split?`<div class="svs-seg" role="group" aria-label="${esc(t('svsPvAs'))}">${b('ver','member',t('svsVerMember'))}${b('ver','other',t('svsVerOther'))}</div>`:''}
+    <div class="svs-seg" role="group" aria-label="${esc(t('svsPvLang'))}">${b('lang','en','EN')}${b('lang','ar','AR')}</div>
+    <div class="svs-seg" role="group" aria-label="${esc(t('svsPvShow'))}">${b('mode','page',t('svsPvPage'))}${b('mode','card',t('svsPvCard'))}${b('mode','pop',t('svsPvPop'))}</div>
+    ${steps?`<div class="svs-seg svs-pvnav"><button type="button" class="btn-sm btn-muted" aria-label="${esc(t('svsPvPrev'))}"${pv.step<=0?' disabled':''} data-on-click="${_on('_svsPvStep',-1)}">${_svsIc('up')}</button><span class="am-meta num" dir="ltr">${pv.step|0} / ${n+1}</span><button type="button" class="btn-sm btn-muted" aria-label="${esc(t('svsPvNext'))}"${pv.step>=n+1?' disabled':''} data-on-click="${_on('_svsPvStep',1)}">${_svsIc('down')}</button></div>`:''}`;
+}
+// One question as rider-survey.js draws it (_svpQHtml / _svpCtlHtml): the same elements and classes, nothing picked, no handlers.
+function _svsPvQ(q,l,i,d){
+  const W=SVS_PVW[l],ty=q.type,lbl=_svsTx(q.label,l),help=_svsTx(q.help,l),hid='svy-q-'+esc(q.id),by=`aria-labelledby="${hid}"`;let x='';
+  const opt=(label,role)=>`<button type="button" class="svy-opt"${role?` role="${role}" aria-checked="false"`:''} tabindex="-1">${role?'<span class="svy-opt-m" aria-hidden="true"></span>':''}<span class="svy-opt-l" dir="auto">${esc(label)}</span></button>`;
+  const os=()=>{const o=_svsOpts(q).filter(x=>x.id!=='other').map(x=>x.id==='yes'?W.yes:x.id==='no'?W.no:_svsTx(x.label,l)||x.id);if(ty!=='yesno'&&q.other)o.push(W.other);if(q.pnts)o.push(W.pnts);return o;};
+  if(ty==='note')return`<div class="svy-q svy-note" data-type="note"><h3 class="svy-q-l" id="${hid}" dir="auto">${esc(lbl)}</h3>${help?`<p class="svy-q-h" dir="auto">${esc(help)}</p>`:''}</div>`;
+  if(ty==='single'||ty==='yesno'||ty==='multi'){const multi=ty==='multi';x=`<div class="svy-opts${ty==='yesno'?' svy-yn':''}" role="${multi?'group':'radiogroup'}" ${by}>${os().map(o=>opt(o,multi?'checkbox':'radio')).join('')}</div>`;}
+  else if(ty==='dropdown')x=`<select class="svy-sel" aria-label="${esc(lbl||W.pick)}" tabindex="-1"><option value="">${esc(W.pick)}</option>${os().map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+  else if(ty==='scale'||ty==='nps'){const lo=ty==='nps'?0:Math.max(0,Math.min(10,_svsInt(q.min,1))),hi=ty==='nps'?10:Math.max(lo+1,Math.min(10,_svsInt(q.max,5))),n=hi-lo+1,page=d.settings.layout==='page';let h='';
+    for(let v=lo;v<=hi;v++){const pl=ty==='scale'?_svsTx((q.labels||[])[v-lo],l):'';h+=`<button type="button" class="svy-pt" role="radio" aria-checked="false" aria-label="${esc(pl?v+' · '+pl:String(v))}" tabindex="-1"><span class="svy-pt-n">${v}</span>${page&&pl?`<span class="svy-pt-l" dir="auto">${esc(pl)}</span>`:''}</button>`;}
+    const a=ty==='scale'?_svsTx(q.lo,l):'',b=ty==='scale'?_svsTx(q.hi,l):'';
+    x=`<div class="svy-scale ${SVS_SC[n]||''}${n>7?' svy-scale-w':''}" role="radiogroup" ${by}>${h}</div>${a||b?`<div class="svy-ends"><span class="svy-lo" dir="auto">${esc(a)}</span><span class="svy-hi" dir="auto">${esc(b)}</span></div>`:''}`;}
+  else if(ty==='stars')x=`<div class="svy-stars" role="radiogroup" ${by}>${[1,2,3,4,5].map(v=>`<button type="button" class="svy-star" role="radio" aria-checked="false" aria-label="${esc(W.of.replace('{0}',v).replace('{1}',5))}" tabindex="-1"><svg aria-hidden="true" class="svy-star-i" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8L12 3.2Z"/></svg></button>`).join('')}</div>`;
+  else if(ty==='text')x=`<input type="text" class="svy-in" aria-label="${esc(lbl||W.title)}" tabindex="-1" readonly>`;
+  else if(ty==='long')x=`<textarea class="svy-ta" rows="5" aria-label="${esc(lbl||W.title)}" tabindex="-1" readonly></textarea>`;
+  else if(ty==='number')x=`<input type="number" class="svy-in svy-num" inputmode="decimal" aria-label="${esc(lbl||W.title)}" tabindex="-1" readonly>`;
+  else if(ty==='rank')x=`<div class="svy-opts svy-rank-pool" role="group" ${by}>${os().map(o=>opt(o,'')).join('')}</div>`; // nothing ranked yet: every option waits in the pool
+  return`<div class="svy-q" data-q="${esc(q.id)}" data-type="${esc(ty)}">${q.show_if?`<div class="svs-pv-cond">${esc(W.cond)}</div>`:''}<h3 class="svy-q-l" id="${hid}"><span dir="auto">${esc(lbl||'…')}</span>${q.required?` <span class="svy-req">${esc(W.req)}</span>`:''}</h3>${help?`<p class="svy-q-h" dir="auto">${esc(help)}</p>`:''}${x}</div>`;
+}
+const SVS_SC={2:'svy-sc-2',3:'svy-sc-3',4:'svy-sc-4',5:'svy-sc-5',6:'svy-sc-6',7:'svy-sc-7',8:'svy-sc-8',9:'svy-sc-9',10:'svy-sc-10',11:'svy-sc-11'};
+// The phone: the home card, the pop-up, or the page's box (.svy-box: head, progress, body, foot) at the screen staff stepped to.
+function _svsPvHtml(){
+  const X=_svsPvCtx();if(!X)return'';const d=X.d,pv=X.pv,l=pv.lang==='ar'?'ar':'en',W=SVS_PVW[l],f=d.def,s=d.settings,all=_svsVerQs(d,pv.ver),qs=all.filter(_svsAns),est=s.est_min>0?s.est_min:_svsEst(qs);
+  const meta=W.meta.replace('{0}',qs.length).replace('{1}',est),ph=k=>SVS_PH[k][l==='ar'?1:0],acc=SVS_ACCC[s.accent]||'',title=_svsTx(f.title,l)||W.title,ctitle=_svsTx(f.card.title,l)||_svsTx(f.title,l)||ph('card.title');
+  const btn=(c,w)=>`<button type="button" class="${c}" tabindex="-1">${esc(w)}</button>`;
+  let h;
+  if(pv.mode==='card')h=`<button type="button" class="svy-card svy-card-new${acc}" tabindex="-1"><span class="svy-card-pic">${_artIcon('clip',34)}</span><span class="svy-card-copy"><span class="svy-card-kick">${esc(_svsTx(f.card.kick,l)||ph('card.kick'))}</span><span class="svy-card-title">${esc(ctitle)}</span><span class="svy-card-meta">${esc(_svsTx(f.card.meta,l)||meta)}</span></span><span class="svy-card-go">${_svsIc('copy')}</span></button>`;
+  else if(pv.mode==='pop')h=`<div class="confirm-box svy-pop${acc}" role="group" aria-label="${esc(t('svsPvPop'))}"><div class="svy-pop-pic">${_artIcon('clip',44)}</div><h2 class="svy-pop-t">${esc(_svsTx(f.pop.title,l)||ctitle)}</h2><p class="svy-pop-p">${esc(_svsTx(f.pop.text,l)||ph('pop.text'))}</p><p class="svy-pop-m">${esc(meta)}</p><div class="svy-pop-act">${btn('btn-primary svy-pop-go',W.start)}${btn('btn-secondary svy-pop-no',W.later)}</div></div>`;
+  else{
+    const page=s.layout==='page',st=page?1:Math.max(0,Math.min(all.length+1,pv.step|0)),mode=!all.length||st===0?'intro':st>all.length?'thanks':'q',q=all[st-1];
+    let prog='',body,foot='';
+    if(mode==='intro')body=`<div class="svy-intro">${_svsTx(f.intro,l)?`<p class="svy-intro-t" dir="auto">${esc(_svsTx(f.intro,l))}</p>`:''}<p class="svy-meta">${esc(meta)}</p><p class="svy-consent">${esc(s.anonymous?W.anon:W.linked)} <button type="button" class="svy-pv" tabindex="-1">${esc(W.notice)}</button></p>${btn('btn-primary svy-start',W.start)}</div>`;
+    else if(mode==='thanks')body=`<div class="svy-thanks"><svg aria-hidden="true" class="svy-tick" width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20"/><path d="m15 24.5 6 6 12-13"/></svg><h3 class="svy-thanks-t">${esc(W.thanks)}</h3><p class="svy-thanks-p" dir="auto">${esc(_svsTx(f.thanks,l)||ph('thanks'))}</p>${btn('btn-primary svy-done',W.done)}</div>`;
+    else if(page){body=`<div class="svy-qs svy-qs-page">${all.map((x,i)=>_svsPvQ(x,l,i,d)).join('')}</div>`;foot=`<div class="svy-foot"><div class="svy-foot-row"><span class="svy-foot-sp"></span>${btn('btn-primary svy-send',W.send)}</div></div>`;}
+    else{
+      const at=Math.max(1,_svsAns(q)?qs.indexOf(q)+1:qs.filter(x=>all.indexOf(x)<st-1).length),txt=W.of.replace('{0}',at).replace('{1}',qs.length),last=st>=all.length;
+      if(qs.length&&s.progress!=='off')prog=s.progress==='bar'?`<div class="svy-prog"><progress class="svy-bar" max="${qs.length}" value="${at}" aria-label="${esc(txt)}"></progress></div>`:`<div class="svy-prog"><span class="svy-count">${esc(txt)}</span></div>`;
+      body=`<div class="svy-qs">${_svsPvQ(q,l,st-1,d)}</div>`;
+      foot=`<div class="svy-foot"><div class="svy-foot-row">${st>1&&s.back!==false?btn('btn-secondary svy-back',W.back):''}<span class="svy-foot-sp"></span>${_svsAns(q)&&!q.required&&!last?btn('svy-skip',W.skip):''}${btn(last?'btn-primary svy-send':'btn-primary svy-next',last?W.send:W.next)}</div></div>`;
+    }
+    h=`<div class="svy-box${acc}" data-mode="${mode}"><div class="svy-head"><h2 class="svy-title" dir="auto">${esc(title)}</h2><button type="button" class="chrome-x x-close svy-x" aria-label="${esc(W.close)}" tabindex="-1">&times;</button></div>${prog}<div class="svy-body">${body}</div>${foot}</div>`;
+  }
+  return`<div class="svs-phone" data-mode="${pv.mode}" data-ver="${pv.ver}" lang="${l}" dir="${l==='ar'?'rtl':'ltr'}">${h}</div>`;
+}
+const SVS_ACCC={green:' svy-acc svy-acc-green',black:' svy-acc svy-acc-black',orange:' svy-acc svy-acc-orange',blue:' svy-acc svy-acc-blue',red:' svy-acc svy-acc-red',purple:' svy-acc svy-acc-purple'};
+function _svsPvPane(){return`<aside class="svs-aside" aria-label="${esc(t('svsPreview'))}"><h3 class="svs-h3">${esc(t('svsPreview'))}</h3><div id="svs-pvbar" class="svs-pvbar">${_svsPvBar()}</div><div id="svs-pv">${_svsPvHtml()}</div></aside>`;}
+// The list's Preview: the saved survey in the same phone, in a centred pop-up.
+function _svsPrevOpen(id){
+  const x=_svsGet(id),A=_svs();if(!x)return;const d=_svsDraft(x);
+  A.pop={d,pv:{ver:d.split&&d.audience!=='others'?'member':'other',lang:_svsL(),mode:'page',step:0}};
+  _svsPop('prev',_svsTitle(x),`<div id="svs-pvbar" class="svs-pvbar">${_svsPvBar()}</div><div id="svs-pv">${_svsPvHtml()}</div>`);
+}
+// ── The editor's page ──
+function _svsEdHtml(){
+  const A=_svs(),C=A.cur,d=C.d,ro=_svsRo(),st=C.row?_svsState({...C.row,status:d.status,opens_at:d.opens_at,closes_at:d.closes_at}):'draft';
+  const tab=(k,l)=>`<button type="button" class="filter-pill${C.tab===k?' active':''}" aria-pressed="${C.tab===k}" data-tab="${k}" data-on-click="${_on('_svsTab',k)}">${esc(t(l))}</button>`;
+  const side=C.tab==='questions'||C.tab==='texts'||C.tab==='settings';
+  const body=C.tab==='results'?_svsResHtml():C.tab==='texts'?_svsTextsHtml():C.tab==='settings'?_svsSettingsHtml():_svsQuestionsHtml();
+  return`<div class="svs-ed-h"><button type="button" class="btn-sm btn-secondary svs-back" data-on-click="${_on('_svsBack')}">‹ ${esc(t('svsAll'))}</button>
+      <h2 class="svs-ed-t"><bdi>${esc(_svsTx(d.def.title,_svsL())||t('svsUntitled'))}</bdi></h2>${_pill(SVS_TONE[st],esc(t(SVS_ST[st])),'svs-st')}${d.featured?_pill('warning',esc(t('svsFeatured')),'svs-feat'):''}
+      <span id="svs-dirty" class="svs-dirty"${_svsDirty()?'':' hidden'}>${esc(t('svsUnsaved'))}</span>
+      <span class="svs-grow"></span>${C.id!=null?`<button type="button" class="btn-sm btn-secondary svs-link" data-on-click="${_on('_svsCopyLink',C.id)}">${esc(t('svsCopyLink'))}</button>`:''}
+      ${ro?'':`<button type="button" class="btn-sm btn-primary svs-save"${C.busy?' disabled':''} data-on-click="${_on('_svsSave')}">${esc(t('saveBtn'))}</button>`}</div>
+    ${C.peer?`<div class="svs-miss svs-peer" role="alert"><b>${esc(t('svsPeer'))}</b> <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_svsPeerReload')}">${esc(t('svsPeerReload'))}</button></div>`:''}
+    <div class="svs-seg svs-tabs" role="group" aria-label="${esc(t('svsTitle'))}">${tab('questions','svsTabQuestions')}${tab('texts','svsTabTexts')}${tab('settings','svsTabSettings')}${C.id!=null?tab('results','svsTabResults'):''}</div>
+    <div class="svs-ed${side?' svs-ed-2':''}" data-tab="${C.tab}"><div class="svs-main">${body}</div>${side?_svsPvPane():''}</div>`;
+}
+function renderSurveys(){
+  const el=document.getElementById('tab-surveys');if(!el)return;const A=_svs();
+  if(!A.booted){A.booted=1;try{const v=new URL(location.href).searchParams.get('survey');if(v){const p=v.split('.');A.want={id:p[0],tab:p[1]||''};}}catch(_){}}
+  _svsLoad();
+  const a=document.activeElement,fid=a&&a.id&&el.contains(a)?a.id:'';let pos=null;try{pos=fid&&/^(text|search)$/.test(a.type||'')||fid&&a.tagName==='TEXTAREA'?a.selectionStart:null;}catch(_){}
+  el.innerHTML=`${_secHead(esc(t('svsTitle')),esc(t('svsSub')))}<div class="form-section svs-sec">${A.cur?_svsEdHtml():_svsListBody()}</div>`;
+  const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
+  _svsAddr();
+}
+// ── Results ──
+async function _svsResLoad(force){
+  const A=_svs(),C=A.cur;if(!sb||!C||C.id==null)return;const id=C.id,R=A.res[id]||(A.res[id]={});
+  if(R.busy||(R.data&&!force&&Date.now()-R.at<6e4))return;
+  R.busy=true;let r;try{r=await sb.rpc('staff_survey_results',{p_survey:id});}catch(e){r={error:e};}
+  R.busy=false;R.at=Date.now();
+  if(r&&!r.error&&r.data&&Array.isArray(r.data.responses)){R.data=r.data;R.err=false;if(A.cur&&A.cur.id===id){const rs=r.data.responses;A.cur.cnt={...(A.cur.cnt||{}),n_done:rs.filter(x=>x.status==='done').length,n_partial:rs.filter(x=>x.status!=='done').length};}}
+  else R.err=true;
+  if(A.cur&&A.cur.id===id&&A.cur.tab==='results')_svsPaint();
+}
+function _svsResReload(){const A=_svs(),C=A.cur;if(!C)return;const R=A.res[C.id];if(R)R.err=false;_svsResLoad(true);_svsPaint();}
+function _svsRes(){const A=_svs(),C=A.cur;return C&&A.res[C.id]&&A.res[C.id].data||null;}
+// The sheets on screen: the filters, then Include unfinished answers for everything a question draws.
+function _svsRows(){const C=_svs().cur,R=_svsRes(),all=_svsFilter(R?R.responses:[],C.rv.f);return{all,q:C.rv.inc?all:all.filter(r=>r.status==='done')};}
+function _svsRv(k,v){const C=_svs().cur;if(!C)return;if(k==='inc'||k==='full')C.rv[k]=!!v;else if(k==='by')C.rv.by=String(v||'');else if(k==='n')C.rv.n+=30;else C.rv.f[k]=String(v||'');_svsPaint();}
+function _svsRvF(){const C=_svs().cur;return C?C.rv.f:{};}
+function _svsGLabel(by,k){
+  if(k==='~few')return t('svsFew');if(k==='')return t('svsNotGiven');
+  if(by==='version')return t(k==='member'?'svsVerMember':'svsVerOther');
+  if(by==='g')return/^m/i.test(k)?t('genderMale'):/^f/i.test(k)?t('genderFemale'):k;
+  if(by==='nat')return nationalityLabel(k)||k;
+  if(by==='lang'){const L=LANGS.find(x=>x.code===k);return L?L.label:k;}
+  return k;
+}
+function _svsN(v){return v==null?'—':String(v);}
+function _svsSmall(n){const C=_svs().cur,w=_svsInt(C&&C.d.settings.warn_n,30);return n>0&&n<w?` <span class="svs-small" title="${esc(t('svsSmallTip').replace('{0}',w))}">${esc(t('svsSmall'))}</span>`:'';}
+function _svsNumT(head,rows){return`<details class="svs-numt"><summary>${esc(t('svsShowNum'))}</summary><div class="svs-tblwrap"><table class="svs-tbl"><thead><tr>${head.map(h=>`<th scope="col">${esc(String(h))}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td class="num">${esc(_svsN(v))}</td>`:`<th scope="row"><bdi>${esc(_svsN(v))}</bdi></th>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;}
+// Horizontal bars from zero. items: [{l, w (0..100 of the track), v (the words at the bar's end), cls}].
+function _svsBars(items,cls){return`<div class="svs-bars${cls?' '+cls:''}">${items.map(x=>`<div class="svs-bar${x.cls?' '+x.cls:''}" title="${esc(x.l+': '+x.v)}"><span class="svs-bar-l"><bdi>${esc(x.l)}</bdi></span><span class="svs-bar-t"><i data-cssv="${_cssv({'--w':Math.max(0,Math.min(100,x.w))+'%'})}"></i></span><span class="svs-bar-v num">${esc(x.v)}</span></div>`).join('')}</div>`;}
+function _svsPv(p,n){return`${Math.round(p)}% · ${n}`;}
+// A stacked bar. segs: [{k: neg|neu|pos|a|b|c, l, pct, n, o (strength 0..1)}]. div: centred on the midpoint (the
+// neutral share straddles the centre line; every width is halved so both sides fit), else a 100% bar.
+function _svsStack(segs,div){
+  const neg=segs.filter(s=>s.k==='neg').reduce((a,s)=>a+s.pct,0),neu=segs.filter(s=>s.k==='neu').reduce((a,s)=>a+s.pct,0),f=div?.5:1,pad=div?Math.max(0,50-(neg+neu/2)*f):0;
+  return`<div class="svs-stack${div?' svs-div':''}">${pad?`<span class="svs-stack-pad" data-cssv="${_cssv({'--w':_svsR(pad,2)+'%'})}"></span>`:''}${segs.filter(s=>s.pct>0).map(s=>`<span class="${SVS_SEGC[s.k]}" title="${esc(s.l+': '+_svsPv(s.pct,s.n))}" data-cssv="${_cssv({'--w':_svsR(s.pct*f,2)+'%','--o':s.o==null?1:s.o})}">${s.pct*f>=6?`<b class="num">${Math.round(s.pct)}%</b>`:''}</span>`).join('')}</div>`;
+}
+const SVS_SEGC={neg:'svs-seg-neg',neu:'svs-seg-neu',pos:'svs-seg-pos'};
+function _svsLegend(segs){return`<ul class="svs-legend">${segs.map(s=>`<li><i class="${SVS_SEGC[s.k]}" data-cssv="${_cssv({'--o':s.o==null?1:s.o})}"></i><bdi>${esc(s.l)}</bdi> <span class="num">${esc(_svsPv(s.pct,s.n))}</span></li>`).join('')}</ul>`;}
+function _svsScaleSegs(q,st,l){const mid=(st.lo+st.hi)/2,half=(st.hi-st.lo)/2||1;return st.dist.map(d=>{const pl=_svsTx((q.labels||[])[d.v-st.lo],l),end=d.v===st.lo?_svsTx(q.lo,l):d.v===st.hi?_svsTx(q.hi,l):'';return{k:d.v<mid?'neg':d.v>mid?'pos':'neu',l:String(d.v)+(pl||end?' '+(pl||end):''),pct:d.pct,n:d.n,o:d.v===mid?1:_svsR(.45+.55*Math.abs(d.v-mid)/half,2)};});}
+function _svsNpsSegs(st){const m=st.n;return[{k:'neg',l:t('svsDetractors'),pct:_svsPct(st.det,m),n:st.det},{k:'neu',l:t('svsPassives'),pct:_svsPct(st.pass,m),n:st.pass},{k:'pos',l:t('svsPromoters'),pct:_svsPct(st.prom,m),n:st.prom}];}
+function _svsFacts(pairs){return`<dl class="svs-facts">${pairs.filter(Boolean).map(([l,v])=>`<div><dt>${esc(l)}</dt><dd class="num">${esc(_svsN(v))}</dd></div>`).join('')}</dl>`;}
+// One question's picture from its numbers; cmp: a compact copy inside a comparison (no table, no texts).
+function _svsChart(q,st,l,cmp,order){
+  const ty=q.type,full=_svs().cur.rv.full;
+  if(!st.n)return`<p class="am-meta svs-none">${esc(t('svsNoAns'))}</p>`;
+  if(SVS_PICK.includes(ty)){
+    const os=order?order.map(id=>st.opts.find(o=>o.id===id)).filter(Boolean):st.opts,items=os.map(o=>({l:_svsOptLbl(q,o.o,l),w:o.pct,v:_svsPv(o.pct,o.n)}));
+    return _svsBars(items)+(st.pnts?`<p class="am-meta svs-pnts">${esc(t('svsPntsLine').replace('{0}',st.pnts))}</p>`:'')+(cmp?'':(ty==='multi'?`<p class="am-meta">${esc(t('svsMultiNote'))}</p>`:'')
+      +_svsNumT([t('svsAnswer'),t('svsCount'),'%'],[...os.map(o=>[_svsOptLbl(q,o.o,l),o.n,o.pct+'%']),...(st.pnts?[[t('svsPntsL'),st.pnts,'']]:[])])
+      +(st.other.length?`<details class="svs-others"><summary>${esc(t('svsOtherTexts').replace('{0}',st.other.length))}</summary><ul>${st.other.map(x=>`<li><bdi>${esc(x)}</bdi></li>`).join('')}</ul></details>`:''));
+  }
+  if(ty==='scale'||ty==='stars'||ty==='nps'){
+    const segs=ty==='nps'?_svsNpsSegs(st):_svsScaleSegs(q,st,l),div=ty==='scale'&&!full;
+    const facts=_svsFacts([ty==='nps'?[t('svsNpsScore'),st.score]:null,[t('svsMean'),st.mean],[t('svsMedian'),st.median],ty==='nps'?null:[t('svsTop2'),st.top2+'%'],ty==='nps'?null:[t('svsBot2'),st.bot2+'%']]);
+    if(cmp)return _svsStack(segs,div)+facts;
+    return facts+(ty==='stars'?'':_svsStack(segs,div)+_svsLegend(segs))+`<div class="svs-sub">${esc(t('svsDist'))}</div>`+_svsBars(st.dist.map(d=>({l:String(d.v),w:d.pct,v:_svsPv(d.pct,d.n)})),'svs-bars-num')
+      +_svsNumT([t('svsAnswer'),t('svsCount'),'%'],st.dist.map(d=>[String(d.v),d.n,d.pct+'%']));
+  }
+  if(ty==='number'){
+    const mx=Math.max(1,...st.hist.map(h=>h.n)),facts=_svsFacts([[t('svsMin'),st.min],[t('svsMedian'),st.median],[t('svsMean'),st.mean],[t('svsMax'),st.max]]),lab=h=>h.lo===h.hi?String(h.lo):h.lo+' – '+h.hi;
+    return facts+(cmp?'':_svsBars(st.hist.map(h=>({l:lab(h),w:h.n/mx*100,v:String(h.n)})),'svs-bars-num')+_svsNumT([t('svsAnswer'),t('svsCount')],st.hist.map(h=>[lab(h),h.n])));
+  }
+  if(ty==='rank'){
+    const k=st.opts.length||1,os=order?order.map(id=>st.opts.find(o=>o.id===id)).filter(Boolean):st.opts;
+    // the bar grows with a better place: first of k fills the track, last leaves 1/k
+    return _svsBars(os.map(o=>({l:_svsOptLbl(q,o.o,l),w:o.avg==null?0:(k+1-o.avg)/k*100,v:o.avg==null?'—':t('svsAvgRank').replace('{0}',o.avg)+' · '+o.n})))+(cmp?'':`<p class="am-meta">${esc(t('svsRankNote'))}</p>`+_svsNumT([t('svsAnswer'),t('svsAvgRankH'),t('svsCount')],os.map(o=>[_svsOptLbl(q,o.o,l),o.avg,o.n])));
+  }
+  return'';
+}
+function _svsTq(qid,el){const C=_svs().cur;if(!C)return;C.rv.tq[qid]=String(el.value||'');const n=document.getElementById('svs-tl-'+qid);if(n)n.innerHTML=_svsTextList(qid);}
+function _svsTqWord(qid,w){const C=_svs().cur;if(!C)return;C.rv.tq[qid]=C.rv.tq[qid]===w?'':w;_svsPaint();}
+function _svsTextList(qid){
+  const C=_svs().cur,it=_svsQList(C.row).find(x=>x.q.id===qid);if(!it)return'';
+  const st=_svsStat(it.q,_svsRows().q.filter(r=>it.vers.includes(r.version))),s=String(C.rv.tq[qid]||'').trim().toLowerCase(),L=st.list.filter(x=>!s||x.txt.toLowerCase().includes(s));
+  if(!L.length)return`<p class="am-meta">${esc(t('svsNoMatch'))}</p>`;
+  return`<ul class="svs-texts">${L.slice(0,50).map(x=>`<li><bdi>${esc(x.txt)}</bdi><span class="am-meta">${esc(x.at?fmtStamp(x.at):'')}${C.row.split?' · '+esc(t(x.r.version==='member'?'svsVerMember':'svsVerOther')):''}</span></li>`).join('')}</ul>${L.length>50?`<p class="am-meta">${esc(t('svsMoreInExport').replace('{0}',L.length-50))}</p>`:''}`;
+}
+function _svsQCard(it,rows,i){
+  const C=_svs().cur,q=it.q,l=_svsL(),R=_svsRes(),qr=rows.filter(r=>it.vers.includes(r.version)),st=_svsStat(q,qr,it.q2),minN=_svsInt(C.d.settings.min_n,5);
+  const shared=C.row.split&&it.vers.length===2,by=C.rv.by===''?(shared&&!C.rv.f.ver?'version':'none'):C.rv.by;
+  let body;
+  if(q.type==='text'||q.type==='long'){
+    const cur=C.rv.tq[q.id]||'';
+    body=`${st.words.length?`<div class="svs-words" role="group" aria-label="${esc(t('svsWordsL'))}">${st.words.map(w=>`<button type="button" class="filter-pill${cur===w.w?' active':''}" aria-pressed="${cur===w.w}" data-on-click="${_on('_svsTqWord',q.id,w.w)}"><bdi>${esc(w.w)}</bdi>${_cnt(w.n)}</button>`).join('')}</div>`:''}
+      ${st.n?`<input type="search" class="search-input svs-tq" id="svs-tq-${esc(q.id)}" aria-label="${esc(t('svsSearchAns'))}" placeholder="${esc(t('svsSearchAns'))}" value="${esc(cur)}" data-on-input="${_on('_svsTq',q.id,_EL)}">`:''}<div id="svs-tl-${esc(q.id)}">${st.n?_svsTextList(q.id):`<p class="am-meta svs-none">${esc(t('svsNoAns'))}</p>`}</div>`;
+  }else{
+    body=_svsChart(q,st,l);
+    if(by!=='none'&&st.n){
+      const gs=_svsGroups(qr.filter(r=>_svsHas((r.answers||{})[q.id])),by,minN),real=gs.filter(g=>!g.few),few=gs.find(g=>g.few),draw=[...real,...(few&&few.n>=minN?[few]:[])];
+      if(real.length>1||(real.length===1&&few)){
+        const order=st.opts?st.opts.map(o=>o.id):null;
+        body+=`<div class="svs-cmp" data-by="${by}"><div class="svs-sub">${esc(t('svsCmpBy').replace('{0}',t(SVS_BY[by])))}</div><div class="svs-sms">${draw.map(g=>{const gst=_svsStat(q,g.rows,it.q2);return`<section class="svs-sm" data-g="${esc(g.k)}"><h4><bdi>${esc(_svsGLabel(by,g.k))}</bdi> <span class="am-meta num">n=${gst.n}</span>${_svsSmall(gst.n)}</h4>${_svsChart(q,gst,l,true,order)}</section>`;}).join('')}</div>
+          ${few&&few.n<minN?`<p class="am-meta svs-fewline">${esc(t('svsFewLine').replace('{0}',few.n).replace('{1}',minN))}</p>`:''}${by==='lang'?`<p class="am-meta svs-langnote">${esc(t('svsLangNote'))}</p>`:''}</div>`;
+      }
+    }
+  }
+  const dr=(R&&C._drop||{})[q.id];
+  return`<section class="svs-qc" data-q="${esc(q.id)}" data-type="${q.type}" aria-labelledby="svs-qc-${esc(q.id)}"><h3 id="svs-qc-${esc(q.id)}" class="svs-qc-h"><span class="num">${i+1}.</span> <bdi>${esc(_svsTx(q.label,l)||t('svsNoLabel'))}</bdi></h3>
+    <div class="am-meta svs-qc-m">${esc(t(SVS_TY[q.type]))} · ${esc(t('svsNAns').replace('{0}',st.n))}${C.row.split&&it.vers.length===1?' · '+esc(t(it.vers[0]==='member'?'svsVerMember':'svsVerOther')):''}${dr&&dr.reached?' · '+esc(t('svsReached').replace('{0}',dr.reached)):''}${_svsSmall(st.n)}</div>${body}</section>`;
+}
+function _svsCols(items,cls){const mx=Math.max(1,...items.map(x=>x.n));return`<div class="svs-cols${cls?' '+cls:''}">${items.map(x=>`<div class="svs-col${x.mark?' svs-col-mark':''}" title="${esc(x.l+': '+x.n+(x.mark?' · '+x.mark:''))}"><span class="svs-col-v num">${x.n||''}</span><i data-cssv="${_cssv({'--h':_svsR(x.n/mx*100,1)+'%'})}"></i><span class="svs-col-l num">${esc(x.s)}</span>${x.mark?`<span class="svs-col-m">${esc(x.mark)}</span>`:''}</div>`).join('')}</div>`;}
+function _svsResHtml(){
+  const A=_svs(),C=A.cur,Rr=A.res[C.id]||{},R=Rr.data;
+  if(!R)return Rr.err?_loadErr(esc(t('svsLoadErr')),_on('_svsResReload')):skeletonList();
+  const rv=C.rv,f=rv.f,S0=C.d.settings,{all,q:qrows}=_svsRows(),T=_svsTiles(all,R.eligible,_svsInt(S0.goal,0),f.ver),items=_svsQList(C.row),anon=!!(R.survey&&(R.survey.settings||{}).anonymous);
+  C._drop=_svsDrop(C.row,all);
+  const opt=(k,v,l)=>`<option value="${esc(v)}"${f[k]===v?' selected':''}>${esc(l)}</option>`,sel=(k,lbl,os)=>_fField(esc(lbl),`<select aria-label="${esc(lbl)}" data-on-change="${_on('_svsRv',k,_P('value'))}">${opt(k,'',t('filterAll'))+os.map(([v,l])=>opt(k,v,l)).join('')}</select>`);
+  const uniq=fn=>[...new Set(R.responses.map(fn).filter(Boolean))].sort(),day=(k,lbl)=>_fField(esc(lbl),`<input type="date" aria-label="${esc(lbl)}" value="${esc(f[k])}" data-on-change="${_on('_svsRv',k,_P('value'))}">`);
+  const main=sel('ver',t('svsFVer'),[['member',t('svsVerMember')],['other',t('svsVerOther')]])+sel('st',t('colStatus'),[['done',t('svsStDone')],['partial',t('svsStPartial')]])+day('from',t('svsFFrom'))+day('to',t('svsFTo'))
+    +sel('g',t('svsByGender'),uniq(r=>(r.seg||{}).g).map(k=>[k,_svsGLabel('g',k)]))+sel('nat',t('svsByNat'),uniq(r=>(r.seg||{}).nat).map(k=>[k,_svsGLabel('nat',k)]))+sel('age',t('svsByAge'),SVS_AGES.map(k=>[k,k]))+sel('lang',t('svsByLang'),uniq(r=>r.lang).map(k=>[k,_svsGLabel('lang',k)]));
+  const sw=(k,lbl)=>`<label class="vm-switch svs-sw svs-rsw"><input type="checkbox" class="web-toggle" role="switch" id="svs-rv-${k}"${rv[k]?' checked':''} data-on-change="${_on('_svsRv',k,_P('checked'))}"><span>${esc(lbl)}</span></label>`;
+  const exp=_can('export')?`<button type="button" class="btn-sm btn-secondary svs-x-csv" data-on-click="${_on('_svsCsv')}">CSV</button><button type="button" class="btn-sm btn-secondary svs-x-xlsx" data-on-click="${_on('_svsXlsx')}">Excel</button><button type="button" class="btn-sm btn-secondary svs-x-pdf" data-on-click="${_on('_svsPrint')}">PDF</button>`:'';
+  const bar=`<div class="filter-bar svs-rbar"><div class="filter-row lt-row">${_fPanel('svsr',main,'',_fS(_svsRvF,'ver st from to g nat age lang'),_svsPaint)}
+      <label class="filter-field svs-by"><span class="filter-field-lbl">${esc(t('svsSplitBy'))}</span><select id="svs-rv-by" data-on-change="${_on('_svsRv','by',_P('value'))}">${Object.keys(SVS_BY).map(k=>`<option value="${k}"${rv.by===k?' selected':''}>${esc(t(SVS_BY[k]))}</option>`).join('')}</select></label>
+      ${sw('inc',t('svsIncPartial'))}${sw('full',t('svsFull100'))}<span class="svs-grow"></span>${exp}<button type="button" class="btn-sm btn-muted svs-refresh" data-on-click="${_on('_svsResReload')}">${esc(t('svsRefresh'))}</button></div></div>`;
+  const tile=(k,v,l,sub)=>`<div class="svs-tile" data-tile="${k}"><b class="num">${esc(_svsN(v))}</b><span>${esc(l)}</span>${sub?`<small class="am-meta">${sub}</small>`:''}</div>`;
+  const tiles=`<div class="svs-tiles">${tile('done',T.done,t('svsTDone'),_svsSmall(T.done).trim())}${tile('rate',T.rate==null?null:T.rate+'%',t('svsTRate'),esc(t('svsTRateSub').replace('{0}',T.pool)))}${tile('completion',T.completion==null?null:T.completion+'%',t('svsTCompletion'),esc(t('svsTCompletionSub').replace('{0}',T.started)))}
+    ${tile('median',T.median==null?null:_svsSecs(T.median),t('svsTMedian'))}${tile('split',T.member+' / '+T.other,t('svsTSplit'))}${T.goal?tile('goal',T.goalPct+'%',t('svsTGoal'),`<span class="svs-meter" role="img" aria-label="${esc(T.done+' / '+T.goal)}"><i data-cssv="${_cssv({'--w':T.goalPct+'%'})}"></i></span> <span class="num">${T.done} / ${T.goal}</span>`):''}</div><p class="am-meta svs-bench">${esc(t('svsBench'))}</p>`;
+  const F=_svsFunnel(R.reach,R.responses),fx=F.seen||1,fb=(l,n)=>({l,w:n/fx*100,v:`${n} · ${Math.round(_svsPct(n,fx))}%`});
+  const funnel=`<section class="svs-card svs-funnel" aria-labelledby="svs-h-fun"><h3 id="svs-h-fun" class="svs-h3">${esc(t('svsFunnel'))}</h3>${_svsBars([fb(t('svsFSeen'),F.seen),fb(t('svsFOpened'),F.opened),fb(t('svsFStarted'),F.started),fb(t('svsFDone'),F.done)])}
+    ${F.pop?`<p class="am-meta svs-popline">${esc(t('svsPopLine').replace('{0}',F.pop).replace('{1}',F.start).replace('{2}',F.later))}</p>`:''}${_svsNumT([t('svsFunnel'),t('svsCount')],[[t('svsFSeen'),F.seen],[t('svsFOpened'),F.opened],[t('svsFStarted'),F.started],[t('svsFDone'),F.done],[t('svsFPop'),F.pop],[t('svsFStart'),F.start],[t('svsFLater'),F.later]])}</section>`;
+  const D=_svsDays(all,C.row),days=D.length?`<section class="svs-card svs-days" aria-labelledby="svs-h-day"><h3 id="svs-h-day" class="svs-h3">${esc(t('svsPerDay'))}</h3>${_svsCols(D.map(x=>({l:x.d,s:x.d.slice(8),n:x.n,mark:x.open?t('svsOpened'):x.close?t('svsClosedOn'):''})))}
+    <p class="am-meta" dir="ltr">${esc(D[0].d)} – ${esc(D[D.length-1].d)}</p>${_svsNumT([t('svsDay'),t('svsCount')],D.filter(x=>x.n||x.open||x.close).map(x=>[x.d+(x.open?' ('+t('svsOpened')+')':x.close?' ('+t('svsClosedOn')+')':''),x.n]))}</section>`:'';
+  const drop=items.length?`<section class="svs-card svs-drop" aria-labelledby="svs-h-drop"><h3 id="svs-h-drop" class="svs-h3">${esc(t('svsDropT'))}</h3>${(()=>{const mx=Math.max(1,...items.map(it=>(C._drop[it.q.id]||{}).reached||0));return _svsBars(items.map((it,i)=>{const e=C._drop[it.q.id]||{reached:0,answered:0};return{l:(i+1)+'. '+(_svsTx(it.q.label,_svsL())||t('svsNoLabel')),w:e.answered/mx*100,v:t('svsDropV').replace('{0}',e.answered).replace('{1}',e.reached)};}));})()}
+    ${_svsNumT([t('svsQLabel'),t('svsDropReached'),t('svsDropAnswered')],items.map((it,i)=>{const e=C._drop[it.q.id]||{reached:0,answered:0};return[(i+1)+'. '+_svsTx(it.q.label,_svsL()),e.reached,e.answered];}))}</section>`:'';
+  const shown=all.slice(0,rv.n),ro=_svsRo();
+  const resp=`<section class="svs-card svs-resp" aria-labelledby="svs-h-resp"><h3 id="svs-h-resp" class="svs-h3">${esc(t('svsRespT'))} <span class="am-meta num">${all.length}</span></h3>${anon?`<p class="am-meta svs-anon">${esc(t('svsAnonLine'))}</p>`:''}
+    ${all.length?`<ul class="svs-rl">${shown.map(r=>{const del=C.sure==='rdel|'+r.id,who=!anon&&r.customer_id?`<button type="button" class="svs-who" data-on-click="${_on('openAccountHistory',r.customer_id)}"><bdi>${esc(r.name||'—')}</bdi>${r.phone?` <bdi dir="ltr" class="am-meta">${esc(r.phone)}</bdi>`:''}</button>`:`<span class="svs-who-n">${esc(t('svsRespN').replace('{0}',r.id))}</span>`;
+        return`<li class="svs-r" data-rid="${esc(String(r.id))}">${who}${_pill(r.status==='done'?'success':'warning',esc(t(r.status==='done'?'svsStDone':'svsStPartial')))}<span class="am-meta">${esc(t(r.version==='member'?'svsVerMember':'svsVerOther'))} · ${esc(fmtStamp(r.submitted_at||r.updated_at||r.started_at))}${r.secs?' · '+_svsSecs(r.secs):''}</span><span class="svs-grow"></span>
+          <button type="button" class="btn-sm btn-secondary svs-r-open" data-on-click="${_on('_svsSheet',r.id)}">${esc(t('svsSheetBtn'))}</button>${ro?'':`<button type="button" class="btn-sm ${del?'btn-red':'btn-muted'} svs-r-del" data-on-click="${_on('_svsRespDel',r.id)}">${esc(t(del?'svsSure':'deleteBtn'))}</button>`}</li>`;}).join('')}</ul>
+      ${all.length>shown.length?`<button type="button" class="btn-sm btn-secondary svs-more" data-on-click="${_on('_svsRv','n',1)}">${esc(t('svsMore').replace('{0}',all.length-shown.length))}</button>`:''}`:`<p class="am-meta svs-none">${esc(t('svsNoResp'))}</p>`}
+    ${ro||!R.responses.length?'':`<div class="ca-actions"><button type="button" class="btn-sm btn-red svs-clear" data-on-click="${_on('_svsClearOpen')}">${esc(t('svsClearAll'))}</button></div>`}</section>`;
+  return`${bar}${tiles}<div class="svs-grid2">${funnel}${days}</div>
+    <div class="svs-qcs">${items.length?items.map((it,i)=>_svsQCard(it,qrows,i)).join(''):_emptyState(esc(t('svsNoQ')),{icon:'clip'})}</div>${drop}${resp}`;
+}
+// ── One answer sheet, deleting one, clearing all ──
+function _svsAnsTxt(q,a,l){
+  const v=(a||{})[q.id];if(!_svsHas(v))return'';
+  const one=x=>{const o=x==='other'?{id:'other'}:x==='pnts'?{id:'pnts'}:x==='yes'||x==='no'?{id:x}:(q.options||[]).find(y=>y.id===x);return o?_svsOptLbl(q,o,l)+(x==='other'&&a[q.id+':o']?': '+a[q.id+':o']:''):String(x);};
+  if(Array.isArray(v))return v.map(one).join(q.type==='rank'?' > ':'; ');
+  return SVS_PICK.includes(q.type)?one(String(v)):String(v);
+}
+function _svsSheet(rid){
+  const C=_svs().cur,R=_svsRes(),r=R&&R.responses.find(x=>String(x.id)===String(rid));if(!C||!r)return;
+  const qs=(((C.row.def||{}).versions||{})[C.row.split?r.version:'other']||{}).questions||[],l=_svsL(),anon=!r.customer_id;
+  C.rv.open=rid;
+  _svsPop('sheet',anon?t('svsRespN').replace('{0}',r.id):(r.name||t('svsRespN').replace('{0}',r.id)),`<div class="am-meta svs-sheet-m">${esc(t(r.status==='done'?'svsStDone':'svsStPartial'))} · ${esc(t(r.version==='member'?'svsVerMember':'svsVerOther'))} · ${esc(fmtStamp(r.submitted_at||r.updated_at||r.started_at))}${r.lang?' · '+esc(_svsGLabel('lang',r.lang)):''}${r.secs?' · '+_svsSecs(r.secs):''}</div>
+    <dl class="svs-sheet">${qs.filter(_svsAns).map((q,i)=>{const v=_svsAnsTxt(q,r.answers,l);return`<div><dt>${i+1}. ${esc(_svsTx(q.label,l)||t('svsNoLabel'))}</dt><dd>${v?`<bdi>${esc(v)}</bdi>`:`<span class="am-meta">${esc(t('svsSkipped'))}</span>`}</dd></div>`;}).join('')}</dl>`);
+}
+async function _svsRpc(fn,args){let r;try{r=await sb.rpc(fn,args);}catch(e){r={error:e};}if(_writeErr(r,'surveys '+fn))return null;if(r.data&&r.data.ok===false){toast(t('svsGone'),'error');return null;}return r.data||{ok:true};}
+async function _svsRespDel(rid){
+  if(_svsRo()){_roRefusal();return;}const C=_svs().cur;if(!C||C.busy)return;
+  if(C.sure!=='rdel|'+rid){C.sure='rdel|'+rid;_svsPaint();return;}
+  C.sure='';C.busy=true;const ok=await _svsRpc('staff_survey_response_delete',{p_id:Number(rid)});C.busy=false;if(!ok){_svsPaint();return;}
+  const msg=t('svsRespDeleted').replace('{0}',rid).replace('{1}',_svsTitle(C.row));logAction(msg,{k:'surveys',e:'survey_responses',id:String(rid)});toast(msg,'success');_svsResLoad(true);
+}
+function _svsClearOpen(){
+  if(_svsRo()){_roRefusal();return;}const R=_svsRes();if(!R)return;
+  _svsPop('clear',t('svsClearAll'),`<p>${esc(t('svsClearBody').replace('{0}',R.responses.length))}</p><div class="form-group"><label for="svs-clear-in">${esc(t('svsClearType').replace('{0}','DELETE'))}</label><input type="text" id="svs-clear-in" dir="ltr" autocomplete="off" autocapitalize="characters" maxlength="10"></div>
+    <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('_svsPopClose')}">${esc(t('cancelBtn'))}</button><button type="button" class="btn-red svs-clear-go" data-on-click="${_on('_svsClearGo')}">${esc(t('svsClearAll'))}</button></div>`);
+}
+async function _svsClearGo(){
+  const C=_svs().cur,el=document.getElementById('svs-clear-in');if(!C||!el||C.busy)return;
+  if(String(el.value||'').trim().toUpperCase()!=='DELETE'){toast(t('svsClearType').replace('{0}','DELETE'),'error');try{el.focus();}catch(_){}return;}
+  C.busy=true;const ok=await _svsRpc('staff_survey_clear',{p_survey:C.id});C.busy=false;if(!ok)return;
+  _svsPopClose();const msg=t('svsCleared').replace('{0}',_svsTitle(C.row));logAction(msg,{k:'surveys',e:'survey_responses',id:String(C.id)});toast(msg,'success');_svs().at=0;_svsLoad(true);_svsResLoad(true);
+}
+// ── Export: a row per answer sheet, a column per question (several picks as "a; b"); no names when anonymous ──
+function _svsExp(){
+  const C=_svs().cur,R=_svsRes(),l=_svsL(),items=_svsQList(C.row),anon=!!((R.survey||{}).settings||{}).anonymous,rows=_svsRows().q;
+  const head=[t('svsXId'),t('colStatus'),t('svsFVer'),t('svsByLang'),t('svsXStarted'),t('svsXSent'),t('svsXSecs'),...(anon?[]:[t('svsXName'),t('svsXPhone')]),t('svsByGender'),t('svsByNat'),t('svsByAge'),t('svsBySince'),...items.map((it,i)=>(i+1)+'. '+(_svsTx(it.q.label,l)||it.q.id))];
+  const body=rows.map(r=>{const s=r.seg||{};return[r.id,t(r.status==='done'?'svsStDone':'svsStPartial'),t(r.version==='member'?'svsVerMember':'svsVerOther'),r.lang||'',r.started_at?fmtStamp(r.started_at):'',r.submitted_at?fmtStamp(r.submitted_at):'',r.secs==null?'':r.secs,...(anon?[]:[r.name||'',r.phone||'']),s.g?_svsGLabel('g',s.g):'',s.nat?_svsGLabel('nat',s.nat):'',s.age||'',s.since==null?'':s.since,
+    ...items.map(it=>{const q=it.vers.includes(r.version)?(it.q2&&r.version==='other'?it.q2:it.q):null;if(!q)return'';const v=(r.answers||{})[q.id];return SVS_NUM.includes(q.type)&&_svsHas(v)?Number(v):_svsAnsTxt(q,r.answers,l);})];});
+  return{head,body,anon,items,rows};
+}
+function _svsFile(ext){const C=_svs().cur;return`survey-${C.id}_${_ksaDayOf(Date.now())}.${ext}`;}
+function _svsExpDone(X,via){const what=t('svsTitle')+': '+_svsTitle(_svs().cur.row);_piiExport(what,X.body.length,X.anon?[]:['phone'],via);try{logAction(t('logCsvExport').replace('{0}',what).replace('{1}',String(X.body.length)));}catch(_){}}
+function _svsCsv(){
+  if(!_can('export'))return;
+  const X=_svsExp();if(!X.body.length){toast(t('svsNoResp'),'warning');return;}
+  const csv=[X.head,...X.body].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));S._svsCsvLast=csv;
+  const a=document.createElement('a');a.href=url;a.download=_svsFile('csv');a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
+  _svsExpDone(X,'export');
+}
+// The per-question numbers as rows (Excel's second sheet, the printable sheet's tables).
+function _svsSumRows(X){
+  const l=_svsL(),out=[];
+  X.items.forEach((it,i)=>{const q=it.q,st=_svsStat(q,X.rows.filter(r=>it.vers.includes(r.version)),it.q2),nm=(i+1)+'. '+(_svsTx(q.label,l)||q.id);
+    if(st.opts&&q.type!=='rank')st.opts.forEach(o=>out.push([nm,_svsOptLbl(q,o.o,l),o.n,o.pct+'%']));
+    else if(st.opts)st.opts.forEach(o=>out.push([nm,_svsOptLbl(q,o.o,l),o.n,o.avg==null?'':t('svsAvgRank').replace('{0}',o.avg)]));
+    else if(st.dist){st.dist.forEach(d=>out.push([nm,String(d.v),d.n,d.pct+'%']));out.push([nm,t('svsMean'),st.n,_svsN(st.mean)]);if(st.score!=null)out.push([nm,t('svsNpsScore'),st.n,st.score]);}
+    else if(st.hist){out.push([nm,t('svsMin')+' / '+t('svsMedian')+' / '+t('svsMean')+' / '+t('svsMax'),st.n,[st.min,st.median,st.mean,st.max].map(_svsN).join(' / ')]);}
+    else out.push([nm,t(SVS_TY[q.type]),st.n,'']);
+    if(st.pnts)out.push([nm,t('svsPntsL'),st.pnts,'']);});
+  return out;
+}
+function _svsXlsx(){
+  if(!_can('export'))return;
+  const X=_svsExp();if(!X.body.length){toast(t('svsNoResp'),'warning');return;}const sum=_svsSumRows(X);
+  _vrbXlsx([{name:t('svsRespT'),head:X.head,widths:X.head.map((_,i)=>i<13?14:30),rows:X.body,st:X.body.map(()=>0),filter:1},{name:t('svsXSummary'),head:[t('svsQLabel'),t('svsAnswer'),t('svsCount'),'%'],widths:[44,34,10,14],rows:sum,st:sum.map(()=>0)}],_svsFile('xlsx'));
+  _svsExpDone(X,'export');
+}
+function _svsPrint(){
+  if(!_can('export'))return;
+  const C=_svs().cur,R=_svsRes(),X=_svsExp(),{all}=_svsRows(),T=_svsTiles(all,R.eligible,_svsInt(C.d.settings.goal,0),C.rv.f.ver),sum=_svsSumRows(X),what=t('svsTitle');
+  const tl=(v,l)=>`<div class="total-item"><span class="total-num">${esc(_svsN(v))}</span><span class="total-lbl">${esc(l)}</span></div>`,by={};sum.forEach(r=>{(by[r[0]]=by[r[0]]||[]).push(r);});
+  const body=`<div class="totals">${tl(T.done,t('svsTDone'))}${tl(T.rate==null?null:T.rate+'%',t('svsTRate'))}${tl(T.completion==null?null:T.completion+'%',t('svsTCompletion'))}${tl(T.median==null?null:_svsSecs(T.median),t('svsTMedian'))}${tl(T.member+' / '+T.other,t('svsTSplit'))}</div>
+    ${Object.keys(by).map(k=>`<h2>${esc(k)}</h2><table><thead><tr><th>${esc(t('svsAnswer'))}</th><th>${esc(t('svsCount'))}</th><th>%</th></tr></thead><tbody>${by[k].map(r=>`<tr><td class="rp-name"><bdi>${esc(String(r[1]))}</bdi></td><td>${esc(String(r[2]))}</td><td>${esc(String(r[3]))}</td></tr>`).join('')}</tbody></table>`).join('')||`<div class="rp-none">${esc(t('svsNoResp'))}</div>`}`;
+  const html=_reportShell({rid:'surveys',kind:esc(what),title:esc(_svsTitle(C.row)),subtitle:esc(t('svsNAns').replace('{0}',X.body.length)),maxWidth:'900px',body});
+  logAction(t('logPrintedReport'));
+  if(_openReport(html,1000,760,null)===null)toast(t('repPopupBlocked'),'info');
+}
+// ── end of Surveys ──
 // ── Custom bikes: the rail's number (2026-12-01, migration 20261201235500) ─────────────────────────────────────────
 // The new requests (staff_custom_bike_list('new')) at most every five minutes, on any section (_secPolls); the section's
 // own read sets it too. A database from before the migration: no number, and not asked again until the section's own
@@ -55584,8 +56466,8 @@ async function _pinApprove(what,opt){
 // only some of those (staff.modules_edit); null is everything its role allows. The role itself
 // (admin or front desk) is still what the database enforces; section rights are this page's.
 // a function, not a const: the first tab can be asked for during boot, before this line has run
-function _staffSections(){return['queue','waitlist','sessions','lockers','safety','care','dashboard','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','chat','market','results','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
-const SECTION_KEY={reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',custombikes:'cbkTitle',merch:'mrcTitle',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',results:'rsxTitle',chat:'chsRail',safety:'sfsTitle',care:'crTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
+function _staffSections(){return['queue','waitlist','sessions','lockers','safety','care','dashboard','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
+const SECTION_KEY={reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',custombikes:'cbkTitle',merch:'mrcTitle',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',surveys:'svsTitle',results:'rsxTitle',chat:'chsRail',safety:'sfsTitle',care:'crTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
 function _sectionName(k){return k==='website'?'micromobility.sa':t(SECTION_KEY[k]||k);}
 // An account's section lists, with the Vendors section's id before 2026-10-03 ('fnb') read as today's.
 // Customers and Community are one section, People, since 2026-11-06 (id 'community'): a list naming either names it.
@@ -92080,7 +92962,7 @@ function _bootStaffTab(nav){
   let st='';try{st=(nav&&nav.stab)||sessionStorage.getItem('cq_nav_stab')||'';}catch(e){}
   if(st==='logs'){S.histView='log';st='history';}
   if(st==='fnb')st='vendors'; // the section's id until 2026-10-03
-  return['queue','waitlist','sessions','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','customers','community','badgereq','ask','testimonials','chat','market','results','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
+  return['queue','waitlist','sessions','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','customers','community','badgereq','ask','testimonials','surveys','chat','market','results','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
 }
 // The tab iOS opens for a bike tag (2026-10-09, D15): when a staff tab is already open on this device, the
 // bike goes to it over the 'mm-staff' channel and this tab only says so - nothing is loaded. No answer

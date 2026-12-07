@@ -6550,3 +6550,78 @@ array, or `{fn: value}` per row), `_cxRead(k, fn, args, paint)` (one read at a t
   causes ranked with this week, the week before and the change; "What we changed" (`staff_care_changes()`, filtered by
   `week`) and Add (`staff_care_change_add(p_week, p_text)`, `_editOk('care')`).
 - Spec: tests/care-lists.spec.ts (draws the two tabs into a host of its own).
+
+## Surveys: the staff section (2026-12-08, migration 20261208100000)
+
+The user, 2026-12-07: "create a new survey section in the staff website to ask customers and all accounts to fill them ...
+i want you to visualize the results as much as possible and make me able to edit and customize and control the survey and
+its settings as much as possible". The database and the riders' side are the section "Surveys" (builder A's); this is the
+staff half.
+
+- **Where.** `data-stab="surveys"`, `/surveys`, the rail's People group after Results (Testimonials is a People sub-view,
+  not a rail entry), no rail number (`_svsRailSync` in the core only names it), part `staff-parts/surveys.js`
+  (`STAFF_PARTS.surveys=['renderSurveys']`), its own section id: `ROLE_TABS` admin (all), manager and owner,
+  `_staffSections`, `SECTION_KEY` (`svsTitle`, a core word), `STAFF_PATHS`, `GS_AKA`, `_bootStaffTab`, the three
+  route lists (functions/_middleware.js, scripts/serve.mjs, service-worker.js), `tab-surveys` in check-staff-css. The
+  icon is `_ART.clip` (a clipboard with ticks, set in `_fillNavIcons`). Names `_svs*`, keys `svs*` (all in the part's
+  pack but `svsTitle`), classes `.svs-*`; state `S._svsS` (`{list, cur, res, pop}`). Read-only without
+  `_editOk('surveys')`. `?survey=<id>[.texts|.settings|.results]` reopens a survey (`_svsAddr`).
+- **The list** (`staff_survey_list`): a card per survey with its state (`_svsState`: Draft / Open / Scheduled = opens
+  later / Closed = status or `closes_at` passed), Featured, dates, sent and unfinished answers, sent / seen, and
+  `_svsSpark` (the row's `days`, last 30). New (Blank or a starter: `_svsTpl` nps / ride / pulse, EN + AR, one list),
+  Duplicate (a draft copy, never featured), Delete (second tap; refused in the client while the survey holds answers:
+  the database would cascade), Copy link (the booking app's `/survey/<id>`), Preview (the phone in a centred pop-up).
+- **The editor.** The draft is `cur.d` (`_svsDraft(row)`: every text `{en, ar}`, settings over `SVS_SET`); `_svsClean`
+  is what is written: each question with its own type's fields only, an option with no words dropped, a `show_if` kept
+  only while it names an earlier question that can carry it. Save is ONE insert or one
+  `update(...).eq('id').eq('updated_at', as read)`: no row back = a peer saved (`cur.peer`, the banner's "Load their
+  version"; nothing written). The database's trigger owns `updated_at`, `created_by`, `closed_at`, unfeatures every
+  other survey when one becomes featured (so Settings only SAYS which one is replaced) and keeps `settings.anonymous`
+  on once a survey has an answer (the switch is locked then; the row the save returns is what the page keeps).
+  `_draftReg('svs','surveys')` asks before leaving unsaved work. Question and option ids are random (`_svsId`, `q…` /
+  `o…`), never one the survey holds or held while open; Duplicate makes new ids, Copy to the other version keeps the id
+  (the same id in both versions is the same question in the results).
+  - *Questions*: the Two versions switch (turning it on copies the one list to the members' side), a list per version,
+    Copy all from the other version (second tap), per question: up, down, duplicate, copy across, delete (second tap),
+    edit in place (type, label and help EN + AR, required, options with Other / shuffle / Prefer not to say / most
+    picks, the scale's range presets, end labels and a label per point, text length, a number's bounds, Shown only
+    if). A type change, a removed option or question, or a new range on a survey WITH answers asks first (`_svsWarn`).
+    The type picker draws a miniature of each of the twelve types (`_svsMini`). Under the list, `_svsChecks`: advice
+    that never blocks (over 7 questions, over 2 minutes, more than one required, an open question that is not last
+    unless it follows the score, over 7 options unshuffled, a scale without labels, "and" in a label, a missing Arabic,
+    a score with no why after it).
+  - *Texts*: title, intro, thank-you, the card's three lines, the pop-up's two, the result note; placeholders are the
+    app's default words (`SVS_PH`, a copy of the riders' `svy*` defaults: keep in step).
+  - *Settings*: status (Open asks a second tap; `_svsMissing` lists what stops it: no title, no questions, an empty
+    version that the audience needs, a choice with under two options), Featured, opens / closes (Riyadh time), the
+    audience, and every `settings` key.
+  - *The phone preview* (`_svsPvHtml`, beside Questions / Texts / Settings): as a member or everyone else, EN or AR,
+    the survey screen by screen, the home card, the pop-up. It writes the SAME markup and classes as rider-survey.js
+    (`.svy-box` and inside; `_svsPvQ` mirrors `_svpQHtml` / `_svpCtlHtml`) and is styled by the riders' own rules;
+    only the home card's rules are rider-scoped, so `.svs-phone .svy-card` repeats them. The rider module is never
+    loaded by the part; a change of the rider page's markup is made in both.
+- **Results** (`staff_survey_results`, kept a minute; `_svsRows()` = the filters, then "Include unfinished answers" for
+  everything a question draws). All maths are pure functions the spec reads: `_svsStat(q, rows, q2)` per type
+  (choice: `base` leaves Prefer not to say out of every percentage, options sorted by count; multi: share of the
+  people who answered; scale / stars / nps: distribution, mean, median, top and bottom two, nps's three groups and
+  score; number: min / median / mean / max and `_svsHist`; rank: average place, best first; text: newest first and
+  `_svsWords`, EN + AR stop words in `_svsStop`), `_svsTiles`, `_svsFunnel`, `_svsDays`, `_svsDrop`,
+  `_svsGroups(rows, by, minN)` (largest first, the top eight nationalities, anything under `min_n` folded into one
+  "too few" group), `_svsFilter`. Charts are CSS only: a bar is `--w` on the track (from zero), a column `--h`
+  (`data-cssv`), the staff chart tokens `--ck-*` (one hue for a series; orange / grey / blue for below / middle /
+  above, the strength as `--o`), a number on every bar and segment, a "Show numbers" table under each (`_svsNumT`),
+  logical properties so Arabic mirrors. An agreement scale is a diverging bar centred on the midpoint (`_svsStack(segs,
+  true)`: widths halved, a spacer first) or, with "Stacked to 100%", a full bar. "small sample" (`_svsSmall`) marks
+  anything under `settings.warn_n` (30). Split by: auto (a question asked in both versions: members beside everyone
+  else), none, version, gender, nationality, age, language (with the note that languages answer scales differently),
+  member since; small multiples in the whole's option order. Filters behind the Filters button (`_fPanel('svsr')`).
+  Answer sheets: the name opens the account (`openAccountHistory`), "Response #n" when anonymous; Open (the sheet),
+  Delete (second tap, `staff_survey_response_delete`, logged), Clear all (type DELETE, `staff_survey_clear`, logged).
+  Exports (`_can('export')`): CSV and Excel (`_vrbXlsx`: a row per sheet, a column per question, several picks "a; b",
+  a Summary sheet), PDF (`_reportShell` rid `surveys`: the numbers only); names and mobiles only while the survey is
+  not anonymous, on the personal-data line (`_piiExport`).
+- **Traps met.** A top-level `const X=new Set(...)` (any call in an initialiser) stays in the CUSTOMER half: the stop
+  words are a function (`_svsStop`). A class built from a variable (`svs-pop-${kind}`) keeps its CSS rule in app.css:
+  the classes are spelled out in `SVS_POPC` / `SVS_SEGC` / `SVS_SC` / `SVS_ACCC`. `'n'+i` in a part is a key PREFIX to
+  the language split: every staff key starting with n moved to the core (+5 KB) until it went.
+- Spec: tests/staff-surveys.spec.ts (`@staff:surveys`).
