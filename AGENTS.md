@@ -2465,7 +2465,7 @@ are community members ("both"). The ride's own details are owed.
 - **The ride** `ride_kind 'fri'`, id suffix `-fr`, `_isFri(s)`, `TAG_FRIDAY`. Until its details come it is the Wednesday
   Community Ride in everything (see that section: paid at the desk, FCFS, party of two, no groups / distance / route,
   gathers at the Saturday ride's point, 500 places never counted out, Saturday look, ticket th-saturday, short name
-  `snFri` Friday, bike mark); the new-session form starts at 06:00 / 06:30. Not in FEAT_KINDS. Words `evFriName`,
+  `snFri` Friday, bike mark); the new-session form starts at 05:30 / 06:00 (gather 5:30 AM, start 6:00 AM), meets at `FRI_MEET_URL` and rides `FRI_KM` 60 km (its distance field is shown, unlike the Wednesday ride; the user, 2026-12-07). Not in FEAT_KINDS. Words `evFriName`,
   `snFri`, `infoDtFri`, `sessEventFriHint`; pass `RIDES.fri`, Google pass, ICS `FEED_WORDS.fri`, hub `INT_KIND.fri`.
 - **Who sees it.** `addSession` and the editor (`_ce`) save every fri row with `required_tag_id = TAG_FRIDAY` and
   `open_to_all false` (every other kind still writes null). Server: the table's RLS hides tag-gated rows from all but

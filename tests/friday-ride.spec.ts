@@ -11,6 +11,7 @@ import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/s
 
 const FR = '2099-12-04-fr';
 const SAT_MAP = 'https://maps.app.goo.gl/pdcMn1mGcCdabia7A?g_st=ic';
+const FRI_MAP = 'https://maps.app.goo.gl/C9xTPm2dJPRsnoXk8?g_st=ic';
 const CORAL = 'rgb(194, 65, 12)';
 const fri = {
   id: FR, session_date: '2099-12-04', day: 'Friday', status: 'open', capacity: 500, created_at: 1,
@@ -89,10 +90,10 @@ test.describe('@staff:sessions Friday Ride', () => {
     await expect(page.locator('#tab-sessions .ev-pick.ev-fri')).toHaveText('Friday Ride');
     await expect(page.locator('#tab-sessions .ss-hint', { hasText: 'Friday ride' })).toContainText('Friday Ride tag');
     await expect(page.locator('#ns-spots')).toHaveValue('500');
-    await expect(page.locator('#ns-map')).toHaveValue(SAT_MAP);
-    await expect(page.locator('#newSessKm-all')).toHaveCount(0);
+    await expect(page.locator('#ns-map')).toHaveValue(FRI_MAP);
+    await expect(page.locator('#newSessKm-all')).toHaveValue('60');
     await expect(page.locator('#ns-route')).toHaveCount(0);
-    expect(await page.evaluate(`[S.newSessStartTime,S.newSessEndTime,_nsComm(),_nsSeats(),_nsKind(),_sessIdSuffix('fri')]`)).toEqual(['06:00', '06:30', true, true, 'fri', '-fr']);
+    expect(await page.evaluate(`[S.newSessStartTime,S.newSessEndTime,_nsComm(),_nsSeats(),_nsKind(),_sessIdSuffix('fri')]`)).toEqual(['05:30', '06:00', true, true, 'fri', '-fr']);
     const posts: Record<string, unknown>[] = [];
     page.on('request', (r) => { if (r.url().includes('/rest/v1/sessions') && r.method() === 'POST') { try { posts.push(r.postDataJSON()); } catch { /* */ } } });
     await page.locator('#ns-date').fill('2099-12-11');
@@ -100,7 +101,7 @@ test.describe('@staff:sessions Friday Ride', () => {
     await expect.poll(() => posts.length).toBe(1);
     expect(posts[0]).toMatchObject({ id: '2099-12-11-fr', capacity: 500, spots: 500, event_kind: 'community', ride_kind: 'fri',
       required_tag_id: 'tag_friday', open_to_all: false, paid_ride: true, needs_approval: false, hide_queue: true, title: null,
-      meet_url: SAT_MAP, bike_slots: '{"_time":"06:00 - 06:30"}' });
+      meet_url: FRI_MAP, bike_slots: '{"_time":"05:30 - 06:00","_km":{"all":60}}' });
     expect(posts[0].price ?? null).toBeNull();
   });
 

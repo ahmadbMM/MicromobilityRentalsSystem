@@ -14107,7 +14107,7 @@ function _isPaint(s){return !!s&&_rideKind(s)==='paint';}
 // ride_prices fare per type at the desk, own bike free); a party of two per account (_isGroupRide). No place limit: the
 // session holds 500 places (WC_SPOTS) and never says how many are left (_wcNoCount).
 function _isWed(s){return !!s&&_rideKind(s)==='wed';}
-const WC_SPOTS=500,WC_MEET_URL='https://maps.app.goo.gl/pdcMn1mGcCdabia7A?g_st=ic';
+const WC_SPOTS=500,WC_MEET_URL='https://maps.app.goo.gl/pdcMn1mGcCdabia7A?g_st=ic',FRI_MEET_URL='https://maps.app.goo.gl/C9xTPm2dJPRsnoXk8?g_st=ic',FRI_KM='60'; // the Friday Ride's own meeting place and 60 km (the user, 2026-12-07)
 function _wcNoCount(s){return _isWed(s)||_isFri(s)||_isKtbus(s);}
 // The form's map: the latest Saturday ride's meeting point, else the one it has used since 2026-11.
 function _wcMeetUrl(){const l=allSessions().filter(x=>x.status!=='deleted'&&_rideKind(x)==='saturday'&&_safeUrl(x.meet_url)).sort((a,b)=>String(b.session_date||b.id).localeCompare(String(a.session_date||a.id)))[0];return l?_safeUrl(l.meet_url):WC_MEET_URL;}
@@ -42017,7 +42017,7 @@ function _nsFill(){
   const blank=_nsFillBlank(),base=S._nsAuto||blank,same=(a,b)=>{const nz=v=>v==null||v===''||(Array.isArray(v)&&!v.length)?'':JSON.stringify(v);return nz(a)===nz(b);},free=k=>same(S[k],base[k]);
   const k=S.newSessEvent||'jcc',day=x=>String(x.session_date||x.id);
   const last=allSessions().filter(x=>x.status!=='deleted'&&_nsKindOf(x)===k).sort((a,b)=>day(b).localeCompare(day(a))||String(b.id).localeCompare(String(a.id)))[0];
-  const from=last?_nsCopy(last,{newSessEvent:k}):k==='community'?{newSessStartTime:'06:00',newSessEndTime:'06:30'}:k==='paint'?{newSessStartTime:'15:00',newSessEndTime:'18:00'}:k==='wed'?{newSessStartTime:'18:30',newSessEndTime:'19:00',newSessMapUrl:_wcMeetUrl()}:k==='fri'?{newSessStartTime:'06:00',newSessEndTime:'06:30',newSessMapUrl:_wcMeetUrl()}:{}; // the Friday Ride: gather 6:00, start 6:30 until its details come (2026-12-06) // the tee painting: 3 to 6 PM (2026-11-23); the Wednesday Community Ride: meet 6:30, ride 7 PM (2026-11-25)
+  const from=last?_nsCopy(last,{newSessEvent:k}):k==='community'?{newSessStartTime:'06:00',newSessEndTime:'06:30'}:k==='paint'?{newSessStartTime:'15:00',newSessEndTime:'18:00'}:k==='wed'?{newSessStartTime:'18:30',newSessEndTime:'19:00',newSessMapUrl:_wcMeetUrl()}:k==='fri'?{newSessStartTime:'05:30',newSessEndTime:'06:00',newSessMapUrl:FRI_MEET_URL,newSessKm:{all:FRI_KM}}:{}; // the Friday Ride: gather 5:30, start 6:00, its own meeting place, 60 km (the user, 2026-12-07) // the tee painting: 3 to 6 PM (2026-11-23); the Wednesday Community Ride: meet 6:30, ride 7 PM (2026-11-25)
   const next={...blank};Object.keys(blank).forEach(f=>{if(f in from)next[f]=from[f];});
   const bikes=NS_FILL_BIKES.every(free);
   Object.keys(next).forEach(f=>{if(NS_FILL_BIKES.includes(f)?bikes:free(f))S[f]=next[f];});
@@ -43079,7 +43079,7 @@ function _on_renderSessions_df(event,el){S.newSessEvent='defe5k';_nsFill();if(!S
 function _on_renderSessions_yg(event,el){S.newSessEvent='yoga';_nsFill();renderSessions()} // yoga (2026-11-12)
 function _on_renderSessions_tr(event,el){S.newSessEvent='testride';_nsFill();renderSessions()} // test rides of shop bikes (EF23, 2026-11-18)
 function _on_renderSessions_kt(event,el){S.newSessEvent='ktri';if(!S.newSessStartTime)S.newSessStartTime='06:00';if(!S.newSessEndTime)S.newSessEndTime='11:00';_nsFill();renderSessions()} // the KAUST Triathlon (2026-11-22)
-function _on_renderSessions_fr(event,el){S.newSessEvent='fri';_nsFill();if(!S.newSessSpots)S.newSessSpots=String(WC_SPOTS);if(!S.newSessMapUrl)S.newSessMapUrl=_wcMeetUrl();renderSessions()} // the Friday Ride (2026-12-06)
+function _on_renderSessions_fr(event,el){S.newSessEvent='fri';_nsFill();if(!S.newSessSpots)S.newSessSpots=String(WC_SPOTS);if(!S.newSessMapUrl)S.newSessMapUrl=FRI_MEET_URL;if(!(S.newSessKm||{}).all)S.newSessKm={...(S.newSessKm||{}),all:FRI_KM};renderSessions()} // the Friday Ride (2026-12-06)
 function _on_renderSessions_wc(event,el){S.newSessEvent='wed';_nsFill();if(!S.newSessSpots)S.newSessSpots=String(WC_SPOTS);if(!S.newSessMapUrl)S.newSessMapUrl=_wcMeetUrl();renderSessions()} // the Wednesday Community Ride (2026-11-25)
 function _on_renderSessions_tp(event,el){S.newSessEvent='paint';_nsFill();if(S.newSessPrice===''||S.newSessPrice==null)S.newSessPrice='130';renderSessions()} // the Tee Painting Workshop (2026-11-23)
 function _on_renderSessions_fh(event,el){S.newSessEvent='farm';if(!S.newSessStartTime)S.newSessStartTime='16:30';if(!S.newSessEndTime)S.newSessEndTime='20:30';_nsFill();renderSessions()} // the Farm House Night (2026-11-13)
@@ -43248,7 +43248,7 @@ function renderSessions(){
       ${_n6sFormHtml()}
 
       ${_wlCapFieldHtml('ns')}
-      ${_kindHas(_nsKind(),'bike')&&_nsKind()!=='saturday'&&_nsKind()!=='wed'&&_nsKind()!=='fri'?_rideKmField('newSessKm'):''}
+      ${_kindHas(_nsKind(),'bike')&&_nsKind()!=='saturday'&&_nsKind()!=='wed'?_rideKmField('newSessKm'):''}
       ${_nsKind()==='petromin'?_pmInvField('newSessInv'):''}
       ${_nsRouteHtml()}
       ${(S.newSessEvent==='petromin'||S.newSessEvent==='swim'||S.newSessEvent==='workshop'||S.newSessEvent==='snd96'||S.newSessEvent==='event'||S.newSessEvent==='runher'||S.newSessEvent==='vlap'||S.newSessEvent==='arena'||S.newSessEvent==='defe5k'||S.newSessEvent==='yoga'||S.newSessEvent==='farm'||S.newSessEvent==='ktri'||S.newSessEvent==='paint'||S.newSessEvent==='wed'||S.newSessEvent==='fri')?`
@@ -43478,7 +43478,7 @@ function renderSessions(){
         ${t('bikeFleetComp')}${S.editSessMode==='fleet'?` &nbsp;·&nbsp; <span class="ss-c-green"><bdi>${esTotal} ${t('bikesWord')}</bdi> ${t('assignBikeTitle').toLowerCase()}</span>`:''}
       </label>`}
       ${_wlCapFieldHtml('es')}
-      ${_needsBike(editSess)&&!_hasRideGroups(editSess)&&!_isWed(editSess)&&!_isFri(editSess)?_rideKmField('editSessKm'):''}
+      ${_needsBike(editSess)&&!_hasRideGroups(editSess)&&!_isWed(editSess)?_rideKmField('editSessKm'):''}
       ${_rideKind(editSess)==='petromin'?_pmInvField('editSessInv'):''}
       ${_editSeats(editSess)?'':S.editSessMode==='counts'?`
         <div class="ss-counts-wrap">
@@ -44510,7 +44510,7 @@ function _nsSlots(timeVal,collectVal){
   if(S.newSessBup&&_nsKind()!=='saturday')slots._bup=1; // the Build-up plan, where staff set the switch (_bupSessSwitch, 2026-11-18)
   if(_nsFeatOk()&&S.newSessFeat!=null)Object.assign(slots,_featSlot(S.newSessFeat,_nsKind())); // Featured, where staff set the switch (2026-11-13)
   if(_nsSeats()&&_kindHasBf(S.newSessEvent))_bfMemSlot(slots,!!S.newSessBfMem); // who sees the breakfast spot (_bfMemFieldHtml, 2026-11-13)
-  if(_kindHas(_nsKind(),'bike')&&_nsKind()!=='saturday'&&_nsKind()!=='wed'&&_nsKind()!=='fri')Object.assign(slots,_rgKmSlot('newSessKm',['all'])); // the Wednesday Community Ride has no distance (2026-11-25)
+  if(_kindHas(_nsKind(),'bike')&&_nsKind()!=='saturday'&&_nsKind()!=='wed')Object.assign(slots,_rgKmSlot('newSessKm',['all'])); // the Wednesday Community Ride has no distance (2026-11-25); the Friday Ride has (60 km, 2026-12-07)
   if(_nsKind()==='petromin')Object.assign(slots,_pmInvSlot('newSessInv'));
   if(collectVal&&!_nsTwoTimes())slots._collect=collectVal; // blank/0 = unlimited waitlist
   if(!_nsTwoTimes()){const w=_wlCollectSlot(S.newSessWlCollect,String(timeVal).split('-')[0].trim(),_nsKind());if(w!==undefined)slots._wlCollect=w;} // the waitlist's own (_wlCollectTime)
