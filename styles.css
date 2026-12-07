@@ -12642,6 +12642,13 @@ html[dir="rtl"] :is(#tab-queue,#tab-waitlist) .satc-fold[aria-expanded="false"] 
    colour (--code-k), lighter on dark screens and on the dark live ticket. */
 .code-tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin-inline-start:6px;padding:1px 6px;font-size:11px;font-weight:600;line-height:1.5;color:var(--text);background:var(--sf-chip,var(--s2));border:1px solid var(--sf-line2,var(--border));border-radius:var(--sf-r-xs,4px);white-space:nowrap;vertical-align:middle;unicode-bidi:isolate;}
 .code-tag.satc-chip{display:inline-flex;}
+/* A ride code's tag picture beside its name (2026-12-07) */
+.code-logo{height:12px;width:auto;max-width:80px;object-fit:contain;margin-inline-end:4px;vertical-align:middle;flex:none;}
+.code-full .code-logo{height:14px;}
+.satc-li .code-logo,.satc-who .code-logo{height:16px;max-width:110px;}
+.satc-tag{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;}
+.satc-tag-lbl{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);}
+.satc-tag-img{height:28px;width:auto;max-width:170px;object-fit:contain;padding:3px 6px;background:#fff;border:1px solid var(--sf-line2,var(--border));border-radius:var(--sf-r-xs,4px);}
 .code-ic{flex:none;color:var(--code-k,currentColor);}
 .code-c{min-width:0;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:isolate;}
 .code-k-rw{--code-k:#0a7a4b;}

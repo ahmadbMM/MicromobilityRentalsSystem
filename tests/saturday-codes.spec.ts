@@ -255,7 +255,7 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await expect(imc.locator('.satc-del')).toBeDisabled(); // it has bookings
     await imc.locator('input[type=text]').fill('IMC team');
     await imc.locator('input[type=number]').fill('25');
-    await dlg.locator('.satc-row[data-code="CLUB"] input[type=checkbox]').uncheck();
+    await dlg.locator('.satc-row[data-code="CLUB"] input[id^="satc-la-"]').uncheck();
     await dlg.locator('.satc-row[data-code="SPARE"] .satc-del').click();
     await expect(dlg.locator('.satc-row[data-code="SPARE"]')).toHaveCount(0);
     // a new code: one already there in another case is refused before anything is written
@@ -273,9 +273,9 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     expect(writes[1].m).toBe('POST');
     expect(writes[1].url).toContain('on_conflict=code');
     expect(writes[1].body).toEqual([
-      { code: 'IMC', name: 'IMC team', places: 25, active: true },
-      { code: 'CLUB', name: '', places: null, active: false },
-      { code: 'NEW26', name: 'Run club', places: null, active: true },
+      { code: 'IMC', name: 'IMC team', places: 25, active: true, fee: null, logo: null },
+      { code: 'CLUB', name: '', places: null, active: false, fee: null, logo: null },
+      { code: 'NEW26', name: 'Run club', places: null, active: true, fee: null, logo: null },
     ]);
     await expect(page.locator('#confirm-modal .satc-dlg')).toHaveCount(0);
   });
@@ -303,17 +303,96 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await expect(dlg.locator('#satc-rnc-0')).toHaveValue('VIPS1');
     await dlg.locator('.satc-save').click();
     await expect.poll(() => writes.length).toBe(3);
-    expect(writes[0]).toMatchObject({ m: 'POST', body: [{ code: 'VIPS1', name: '', places: null, active: false }] }); // made for this ride: off for the others
+    expect(writes[0]).toMatchObject({ m: 'POST', body: [{ code: 'VIPS1', name: '', places: null, active: false, fee: null, logo: null }] }); // made for this ride: off for the others
     expect(writes[1].m).toBe('DELETE');
     expect(writes[1].url).toContain(`saturday_code_rides?session_id=eq.${SAT}&code=in.(ONLYHERE)`);
     expect(writes[2].m).toBe('POST');
     expect(writes[2].url).toContain('on_conflict=session_id,code');
     expect(writes[2].body).toEqual([
-      { session_id: SAT, code: 'IMC', active: false, own_places: false, places: null },
-      { session_id: SAT, code: 'CLUB', active: null, own_places: true, places: 7 },
-      { session_id: SAT, code: 'SPARE', active: false, own_places: true, places: null },
-      { session_id: SAT, code: 'VIPS1', active: true, own_places: true, places: 4 },
+      { session_id: SAT, code: 'IMC', active: false, own_places: false, places: null, own_fee: false, fee: null },
+      { session_id: SAT, code: 'CLUB', active: null, own_places: true, places: 7, own_fee: false, fee: null },
+      { session_id: SAT, code: 'SPARE', active: false, own_places: true, places: null, own_fee: false, fee: null },
+      { session_id: SAT, code: 'VIPS1', active: true, own_places: true, places: 4, own_fee: false, fee: null },
     ]);
+  });
+
+  // A code may cost money (the user, 2026-12-07, 20261207140000): a Paid code switch and an amount on the list, which a
+  // ride can change; switched off, the code is free. The amount is only shown (the panel here, the page to the rider).
+  test('a paid code: the amount on the summary, the Paid code switch and amount on the list, and this ride\'s own price', async ({ page }) => {
+    await boot(page, {
+      saturday_codes: codes.map((c) => (c.code === 'IMC' ? { ...c, fee: 50 } : { ...c, fee: null })),
+      saturday_code_rides: [{ session_id: SAT, code: 'ONLYHERE', active: true, own_places: true, places: 3, own_fee: true, fee: 12.5 }, { session_id: SAT, code: 'SPARE', active: false, own_places: false, places: null }],
+    });
+    const items = page.locator('#tab-queue .satc-panel .satc-li');
+    await expect(items.nth(0).locator('.satc-fee')).toContainText('50');
+    await expect(items.nth(1).locator('.satc-fee')).toHaveText('Free');
+    await expect(items.nth(2).locator('.satc-fee')).toContainText('12.50');
+    const writes: { m: string; url: string; body: unknown }[] = [];
+    page.on('request', (r) => { if (r.method() !== 'GET' && r.method() !== 'HEAD' && /saturday_code/.test(r.url())) writes.push({ m: r.method(), url: decodeURIComponent(r.url()), body: r.postDataJSON() }); });
+    await page.locator('#tab-queue .satc-edit').click();
+    const dlg = page.locator('#confirm-modal .satc-dlg');
+    // This ride: CLUB is paid here only, IMC is free here
+    const club = dlg.locator('.satc-row[data-code="CLUB"]');
+    await expect(club.locator('select').nth(2).locator('option').first()).toHaveText('As the list (Free)');
+    await club.locator('select').nth(2).selectOption('paid');
+    await club.locator('.satc-fee-in').fill('0');
+    await dlg.locator('.satc-save').click();
+    await expect(page.locator('.toast').last()).toContainText('Type the amount to pay');
+    expect(writes).toEqual([]);
+    await club.locator('.satc-fee-in').fill('30');
+    await dlg.locator('.satc-row[data-code="IMC"] select').nth(2).selectOption('free');
+    await expect(dlg.locator('.satc-row[data-code="ONLYHERE"] .satc-fee-in')).toHaveValue('12.5');
+    // All rides: SPARE becomes a paid code, IMC's switch goes off (free)
+    await dlg.locator('.satc-tab').filter({ hasText: 'All rides' }).click();
+    const imc = dlg.locator('.satc-row[data-code="IMC"]');
+    await expect(imc.locator('.satc-fee-in')).toHaveValue('50');
+    await imc.locator('input[id$="-pd"]').uncheck();
+    await expect(imc.locator('.satc-fee-in')).toHaveCount(0);
+    const spare = dlg.locator('.satc-row[data-code="SPARE"]');
+    await spare.locator('input[id$="-pd"]').check();
+    await spare.locator('.satc-fee-in').fill('75.5');
+    await dlg.locator('.satc-save').click();
+    await expect.poll(() => writes.length).toBe(2);
+    expect(writes[0].body).toEqual([
+      { code: 'IMC', name: 'IMC staff', places: 20, active: true, fee: null, logo: null },
+      { code: 'SPARE', name: 'Spare', places: 5, active: true, fee: 75.5, logo: null },
+    ]);
+    expect(writes[1].body).toEqual([
+      { session_id: SAT, code: 'IMC', active: null, own_places: false, places: null, own_fee: true, fee: null },
+      { session_id: SAT, code: 'CLUB', active: null, own_places: false, places: null, own_fee: true, fee: 30 },
+    ]);
+  });
+
+  // A code's tag (the user, 2026-12-07, saturday_codes.logo): a picture staff add in Edit codes, drawn beside the code's
+  // name on each booking that came with it and on the summary.
+  test('a code\'s tag picture: beside the code on its bookings and the summary, added and removed in Edit codes', async ({ page }) => {
+    const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGP4z8DwHwQZGBgAOuUD/W2nV/UAAAAASUVORK5CYII=';
+    await boot(page, { saturday_codes: codes.map((c) => ({ ...c, logo: c.code === 'IMC' ? PNG : null })) });
+    await expect(page.locator('#tab-queue .satc-panel .satc-li').nth(0).locator('img.code-logo')).toHaveAttribute('src', PNG);
+    await expect(page.locator('#tab-queue .satc-panel .satc-li').nth(1).locator('img.code-logo')).toHaveCount(0);
+    await expect.poll(() => page.locator('#q-results .satc-chip img.code-logo').count()).toBeGreaterThan(0);
+    const writes: { m: string; url: string; body: unknown }[] = [];
+    page.on('request', (r) => { if (r.method() !== 'GET' && r.method() !== 'HEAD' && /saturday_code/.test(r.url())) writes.push({ m: r.method(), url: decodeURIComponent(r.url()), body: r.postDataJSON() }); });
+    await page.locator('#tab-queue .satc-edit').click();
+    const dlg = page.locator('#confirm-modal .satc-dlg');
+    await dlg.locator('.satc-tab').filter({ hasText: 'All rides' }).click();
+    const imc = dlg.locator('.satc-row[data-code="IMC"]');
+    await expect(imc.locator('.satc-tag-img')).toHaveAttribute('src', PNG);
+    await imc.locator('.satc-tag-del').click();
+    await expect(imc.locator('.satc-tag-img')).toHaveCount(0);
+    await expect(imc.locator('.satc-tag-pick')).toHaveText('Add a tag image');
+    const club = dlg.locator('.satc-row[data-code="CLUB"]');
+    await club.locator('input[type=file]').setInputFiles({ name: 'tag.png', mimeType: 'image/png', buffer: Buffer.from(PNG.split(',')[1], 'base64') });
+    await expect(club.locator('.satc-tag-img')).toHaveAttribute('src', /^data:image\/(webp|png);base64,/);
+    // not a picture: refused, nothing changes
+    await dlg.locator('.satc-row[data-code="SPARE"] input[type=file]').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hi') });
+    await expect(page.locator('.toast').last()).toContainText('This picture could not be used.');
+    await dlg.locator('.satc-save').click();
+    await expect.poll(() => writes.length).toBe(1);
+    const body = writes[0].body as { code: string; logo: string | null }[];
+    expect(body.map((r) => r.code)).toEqual(['IMC', 'CLUB']);
+    expect(body[0].logo).toBeNull();
+    expect(body[1].logo).toMatch(/^data:image\/(webp|png);base64,/);
   });
 
   test('a code the database finds bookings for is not removed', async ({ page }) => {
