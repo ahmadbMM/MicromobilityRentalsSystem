@@ -10491,11 +10491,32 @@ function _entryCodes(es){
 }
 function _codeTag(x,full){
   const kn=t(CODE_KINDS[x.k]||'codeKindPromo'),w=esc(kn+': '+(x.txt!==x.code?x.txt+' · '+x.code:x.code));
-  return`<span class="code-tag code-k-${esc(x.k)}${full?' code-full':''}${x.k==='sat'?' satc-chip':''}" title="${w}">${_codeIc(x.k,full?14:12)}${full?`<span class="code-kn">${esc(kn)}</span>`:''}${x.logo?`<img class="code-logo" src="${esc(x.logo)}" alt="" aria-hidden="true">`:''}<bdi class="code-c">${esc(x.txt)}</bdi></span>`;
+  return`<span class="code-tag code-k-${esc(x.k)}${full?' code-full':''}${x.k==='sat'?' satc-chip':''}"${x.k==='sat'?` data-rc="${esc(x.code)}"`:''} title="${w}">${_codeIc(x.k,full?14:12)}${full?`<span class="code-kn">${esc(kn)}</span>`:''}${x.logo?`<img class="code-logo" src="${esc(x.logo)}" alt="" aria-hidden="true">`:''}<bdi class="code-c">${esc(x.txt)}</bdi></span>`;
 }
 // The rider's ticket: on the row that used it, the mark, the kind's name and the code, and what it took off the bike's fare.
+// A ride code's tag on the rider's own ticket (the user, 2026-12-07: "show the tag on the rider's ticket too"): the
+// codes list is staff only, so my_ride_code_tags (20261207160000) gives the pictures of the codes this rider's own
+// bookings came with, asked once in ten minutes while a ticket shows one; the answer is put on the chips already drawn.
+function _rcTagFor(code){
+  const c=S.loggedIn||getSession(),T=S._rcT;
+  if(!c||!c.session_token||!sb||!code)return'';
+  if(T&&T.id===c.id&&T.map[code]!==undefined)return T.map[code];
+  if(T&&T.id===c.id&&(T.busy||T.gone||Date.now()-T.at<6e5))return'';
+  const M=S._rcT={id:c.id,map:T&&T.id===c.id?T.map:{},busy:true,at:Date.now(),gone:false};
+  Promise.resolve(sb.rpc('my_ride_code_tags',{p_id:c.id,p_token:c.session_token})).then(r=>{
+    M.busy=false;M.at=Date.now();
+    if(r&&r.error){if(_rpcAbsent(r.error))M.gone=true;return;}
+    for(const x of (r&&r.data)||[])if(x&&x.code&&typeof x.logo==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(x.logo))M.map[x.code]=x.logo;
+    document.querySelectorAll('.cu-tr-code .code-k-sat[data-rc]').forEach(el=>{
+      const l=M.map[el.getAttribute('data-rc')];if(!l||el.querySelector('.code-logo'))return;
+      const im=document.createElement('img');im.className='code-logo';im.src=l;im.alt='';im.setAttribute('aria-hidden','true');
+      el.insertBefore(im,el.querySelector('.code-c'));
+    });
+  },()=>{M.busy=false;M.at=Date.now();});
+  return'';
+}
 function _codeRowHtml(e){
-  const L=_entryCodes(e);if(!L.length)return'';
+  const L=_entryCodes(e).map(x=>x.k==='sat'?{...x,logo:_rcTagFor(x.code)}:x);if(!L.length)return'';
   const s=_sessDisp(e.sessionId),seat=_evSeatPrice(s,e),base=seat!=null?seat:priceForEntryType(e,e.typePreference||'Any'),pr=Number(e.price??0); // the booking's own fare table (a Petromin employee's 50, where the device knows it)
   const off=e.promoCode&&base>pr?Math.round((base-pr)*100)/100:0;
   return`<div class="cu-tr-code">${L.map(x=>_codeTag(x,1)).join('')}${off?`<bdi class="code-off" dir="ltr">− ${esc(_sar(off))}</bdi>`:''}</div>`;
