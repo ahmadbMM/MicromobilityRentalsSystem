@@ -6044,7 +6044,7 @@ the website.
   are linked and wait, and **Results and links** opens the manager (`_rsxLinks`, `S._rsxm`, drawn in `#rsxm`). It is
   `staff-results.js`: a file of its own like rider-results.js (`RSXM_V` stamped by the build, in assemble-dist's list and
   eslint's ignores, deps in `window._rsxmDeps`, names `_rx*`, classes `.rxm-*` under `#tab-results`), so it costs the
-  staff budget nothing; its words are in the file, **English and Arabic only** (other languages read English). Three
+  staff budget nothing; its words are in the file, in eleven languages (`RXM_T`, `RXM_LANGS`, the rider file's order). Three
   parts. **Links:** riders' asks (Approve / Decline), proposals worked out on the device from `S.customers` (`_rxSugg`:
   the same name's words in any order, or a booker of the post's sessions with the same first and last name; whether they
   booked, the contest's `book` = their `tri_race`, gender and age against the row; "sure" = the one account of that
@@ -6058,6 +6058,11 @@ the website.
   as they are) and turned into contests and rows by `_rxFromLists` (a row's id is `p` + the participant's id, so a
   second import keeps the links; a contest already here is replaced under its own key), or a spreadsheet's copy with a
   header line. The import gives times, not pace or the organiser's per-leg places: Work out places fills the places.
+- **Privacy Notice 2026-12-07** (no re-ask, `PRIVACY_ASK_FROM` unchanged): the results row names the bib number, the age
+  group and each part's time, says results are shown in the app and on the website (it said "to signed-in riders", but
+  /results on the website and `results_list` answer anyone), and says a result linked to the account, by staff or on
+  the rider's ask, shows under the account and is unlinked on request; the retention line adds the link. The website's
+  copy is synced the three ways the Chat section names.
 
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)

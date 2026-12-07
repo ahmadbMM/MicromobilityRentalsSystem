@@ -671,14 +671,15 @@ test.describe('@build race results', () => {
     expect(bad).toEqual([]);
   });
 
-  test('staff-results.js is stamped into the page, writes no style attribute, and says every word in English and Arabic', async ({ page }) => {
+  test('staff-results.js is stamped into the page, writes no style attribute, and says every word in eleven languages', async ({ page }) => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'staff-results.js'), 'utf8').replace(/^\/\/.*$/gm, '');
     expect(src).not.toMatch(/style\s*=\s*["'`$]/);
     expect(src).not.toMatch(/setAttribute\(\s*['"]style/);
     await staff(page, { items: [], calls: [] }); // the staff half holds the loader
     expect(await page.evaluate(`RSXM_V`)).toMatch(/^[0-9a-f]{10}$/);
     expect(await page.evaluate(`_rsxmLoad()`)).toBe(true);
-    expect(await page.evaluate(`Object.entries(RXM_T).filter(([,r])=>r.length!==2||r.some(w=>!w)).map(([k])=>k)`)).toEqual([]);
+    expect(await page.evaluate(`Object.entries(RXM_T).filter(([,r])=>r.length!==11||r.some(w=>!w)).map(([k])=>k)`)).toEqual([]);
+    expect(await page.evaluate(`RXM_LANGS.join()`)).toBe('en,ar,fr,es,pt,ur,hi,tl,ne,bn,ms'); // the rider file's languages, in its order
   });
 
   test('the import function: staff only, an event of digits only, and nothing but raceresult.com is asked', async () => {

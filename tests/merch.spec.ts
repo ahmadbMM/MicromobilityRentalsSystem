@@ -362,7 +362,7 @@ test.describe('@build merch', () => {
     expect(await page.evaluate(`_mchLoad()`)).toBe(true);
     const bad = await page.evaluate(`Object.entries(MCH_T).filter(([,r])=>r.length!==11||r.some(w=>!w)).map(([k])=>k)`);
     expect(bad).toEqual([]);
-    expect(await page.evaluate(`PRIVACY_VERSION`)).toBe('2026-12-02');
+    expect(await page.evaluate(`PRIVACY_VERSION`)).toBe('2026-12-07');
     expect(await page.evaluate(`JSON.stringify(PRIVACY_NOTICE.en)`)).toContain('MMC x KAUST collection order');
     expect(await page.evaluate(`JSON.stringify(PRIVACY_NOTICE.ar)`)).toContain('MMC x KAUST');
   });
