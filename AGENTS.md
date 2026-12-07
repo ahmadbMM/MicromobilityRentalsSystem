@@ -6064,6 +6064,25 @@ the website.
   other members and the relay's bookers first, then any account), and linking adds that leg to the legs the account
   already holds on the row (`_rxLink`), so one link row per account carries its legs. Unlink on a leg (`_rxLegOff`)
   takes that leg off; with none left the link is deleted. The database is as it was (a link's `legs`).
+- **A chip-ranked run with timing mats (2026-12-07, migration 20261207220000).** The user, on Masafat's 10K-JED (Jeddah,
+  4 Dec 2026, timed on Sporthive: 10 KM, 5 KM, 3 KM Family, 3 KM Kids, 1,275 finishers; production post 8): "publish its
+  results in the website and booking app in the best way possible, extract all possible results and details". The
+  organiser ranks by the CHIP time, so a row's `t` is the chip time and a new optional `gt` is the gun time (the Def'e
+  run's `ct` is the other way round); an opened row then says Chip time and Gun time. Pace and nationality are the run
+  fields above (`p` worked out from the chip time and the distance, `nat`; `IL` is never read). The timing mats are legs
+  `s1`..`s8`, named "Split N" (`split` in rider-results.js, `l_split` in staff-results.js) with their own colours
+  (`.rsb-l-s1`.. written as specific as the grey fallback). `_rr_detail` keeps `gt` (patched in place); staff-results.js
+  carries it through an edit (`_rxRun`; no field edits it). The organiser's split distances are not real (the last
+  "kilometre" of the 10 KM takes a minute), so a split has a time and a place and no pace; a runner who missed a mat keeps
+  only the sections whose own mat and the one before both read. Names lose decorative symbols and emoji.
+  **Sporthive's feed:** `https://eventresults-api.speedhive.com/sporthive/events/<id>` (+ `/races`), then
+  `/sporthive/races/<race id>/participants?page=N` (ten a page, `last` ends it; `size` is refused): chip and gun time,
+  country, gender place, `legs[0].participantSplits`. The athlete's page (the certificate's button is there) is
+  `sporthive.com/events/s/<event>/race/<race>/bib/<bib>`: the contest's `cert`. Too many requests for results-import.js
+  (50 a call on the free plan): the lead loads such a race with SQL. No CLI reaches the new account and the SQL goes
+  through the MCP as text, so the rows went in packed (`bib|name|g|chip s|gun-chip s|cc|split s,…`, about 10 KB a call,
+  each guarded by the chunk's md5 and the rows already there), a last statement built the rows (places on each split by
+  `rank()`), and one md5 over every row was compared with the local build.
 - **Privacy Notice 2026-12-07** (no re-ask, `PRIVACY_ASK_FROM` unchanged): the results row names the bib number, the age
   group and each part's time, says results are shown in the app and on the website (it said "to signed-in riders", but
   /results on the website and `results_list` answer anyone), and says a result linked to the account, by staff or on

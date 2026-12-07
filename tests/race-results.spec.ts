@@ -175,6 +175,41 @@ const detail = {
 };
 const race = (o: Row = {}): Row => whole(11, { event: 'KAUST Triathlon', title: 'KAUST Triathlon 2026 results', standings: [], detailed: true, detail, ...o });
 
+// A race ranked by its chip time, with timing mats (2026-12-07, Masafat's 10K-JED, migration 20261207220000): the mats are
+// legs s1.., a row carries its gun time beside the chip time it is ranked by.
+test.describe('@customer:account race results, a chip-ranked run with splits', () => {
+  const run = {
+    v: 1, source: 'sporthive',
+    contests: [{ k: 'k10', name: '10 KM', team: false, d: '10 km run', legs: ['s1', 's2'], link: 'https://sporthive.com/events/s/e/race/r',
+      cert: 'https://sporthive.com/events/s/e/race/r/bib/{x}' }],
+    rows: [
+      { id: 'b1', x: '1', k: 'k10', b: '1', n: 'Majd Turki', g: 'M', r: 1, gr: 1, t: '40:00', gt: '40:02', p: '4:00 min/km', nat: 'SA', legs: { s2: ['24:00', '', 1], s1: ['16:00', '', 1] } },
+      { id: 'b2', x: '2', k: 'k10', b: '2', n: 'Sanchia Du Preez', g: 'F', r: 2, gr: 1, t: '50:00', gt: '50:30', p: '5:00 min/km', nat: 'za', legs: { s1: ['20:00', '', 2], s2: ['30:00', '', 2] } },
+      { id: 'b3', x: '3', k: 'k10', b: '3', n: 'Third Runner', g: 'M', r: 3, gr: 2, t: '1:00:00', p: '6:00 min/km', nat: 'IL', legs: {} },
+    ],
+  };
+  test('the mats are Split 1, Split 2; an opened row says chip and gun time; a country we do not list is not read', async ({ page }) => {
+    const calls: Call[] = [];
+    const it = race({ event: '10K-JED', title: '10K-JED results', detail: run }), card = { ...it }; delete card.detail;
+    await rider(page, { results_popup: { ok: true, item: card, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, calls);
+    await pop(page).locator('.rsl-find').click();
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-title')).toHaveText('10K-JED results');
+    await expect(pg.locator('.rsb-stat', { hasText: 'Nationalities' })).toContainText('2');
+    await expect(pg.locator('.rsb-stat', { hasText: 'Split 1 · Fastest' })).toContainText('16:00');
+    await expect(pg.locator('.rsb-pills .rsb-pill', { hasText: 'Split 2' })).toHaveCount(1);
+    await pg.locator('.rsb-row').nth(1).locator('.rsb-row-b').click();
+    await expect(pg.locator('.rsb-open .rsb-facts div')).toHaveText([/Chip time\s*50:00/, /Gun time\s*50:30/, /Pace\s*5:00 min\/km/, /Nationality\s*South Africa/]);
+    await expect(pg.locator('.rsb-open .rsb-leg .rsb-leg-n')).toHaveText([/Split 1/, /Split 2/]);
+    await expect(pg.locator('.rsb-open .rsb-seg.rsb-l-s1')).toHaveCount(1);
+    await expect(pg.locator('.rsb-open .rsb-seg.rsb-l-s1')).toHaveCSS('background-color', 'rgb(47, 111, 214)');
+    await expect(pg.locator('.rsb-open .rsb-cert')).toHaveAttribute('href', 'https://sporthive.com/events/s/e/race/r/bib/2');
+    // no gun time, a country we do not list: the pace alone
+    await pg.locator('.rsb-row').nth(2).locator('.rsb-row-b').click();
+    await expect(pg.locator('.rsb-open .rsb-facts div')).toHaveText([/Pace\s*6:00 min\/km/]);
+  });
+});
+
 test.describe('@customer:account race results, the board', () => {
   test('the pop-up offers Find your result instead of the list; it opens the board on Account > Results', async ({ page }) => {
     const calls: Call[] = [];

@@ -129,6 +129,7 @@ const RXM_T = {
   pasteBad: ['No rows could be read: the first line needs Name and Time columns.', 'تعذّرت قراءة الصفوف: السطر الأول يحتاج عمودي Name و Time.', 'Aucune ligne lue : la première ligne doit contenir les colonnes Name et Time.', 'No se pudo leer ninguna fila: la primera línea necesita las columnas Name y Time.', 'Não foi possível ler nenhuma linha: a primeira linha precisa das colunas Name e Time.', 'کوئی قطار نہیں پڑھی جا سکی: پہلی سطر میں Name اور Time کالم ضروری ہیں۔', 'कोई पंक्ति नहीं पढ़ी जा सकी: पहली पंक्ति में Name और Time कॉलम चाहिए।', 'Walang nabasang hilera: kailangan ng unang linya ang mga column na Name at Time.', 'कुनै पङ्क्ति पढ्न सकिएन: पहिलो लाइनमा Name र Time स्तम्भ चाहिन्छ।', 'কোনো সারি পড়া যায়নি: প্রথম লাইনে Name ও Time কলাম থাকতে হবে।', 'Tiada baris dapat dibaca: baris pertama memerlukan lajur Name dan Time.'],
   l_swim: ['Swim', 'السباحة', 'Natation', 'Natación', 'Natação', 'تیراکی', 'तैराकी', 'Paglangoy', 'पौडी', 'সাঁতার', 'Renang'],
   l_bike: ['Bike', 'الدراجة', 'Vélo', 'Bicicleta', 'Bicicleta', 'سائیکل', 'साइकिल', 'Bisikleta', 'साइकल', 'সাইকেল', 'Basikal'],
+  l_split: ['Split {n}', 'المقطع {n}', 'Section {n}', 'Tramo {n}', 'Troço {n}', 'حصہ {n}', 'खंड {n}', 'Bahagi {n}', 'खण्ड {n}', 'অংশ {n}', 'Bahagian {n}'],
   l_run: ['Run', 'الجري', 'Course à pied', 'Carrera', 'Corrida', 'دوڑ', 'दौड़', 'Takbo', 'दौड', 'দৌড়', 'Larian'],
   l_t1: ['Transition 1', 'الانتقال 1', 'Transition 1', 'Transición 1', 'Transição 1', 'ٹرانزیشن 1', 'ट्रांज़िशन 1', 'Transisyon 1', 'ट्रान्जिसन 1', 'ট্রানজিশন 1', 'Peralihan 1'],
   l_t2: ['Transition 2', 'الانتقال 2', 'Transition 2', 'Transición 2', 'Transição 2', 'ٹرانزیشن 2', 'ट्रांज़िशन 2', 'Transisyon 2', 'ट्रान्जिसन 2', 'ট্রানজিশন 2', 'Peralihan 2'],
@@ -147,12 +148,13 @@ const _rxN = (v) => { const n = typeof v === 'number' ? v : /^\d{1,5}$/.test(Str
 function _rxSec(t) { const p = String(t || '').trim().split(':'); if (!p[0] || p.some((x) => !/^\d{1,3}$/.test(x))) return Infinity; return p.reduce((a, x) => a * 60 + Number(x), 0); }
 function _rxFold(s) { return String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
 function _rxKey(s) { return _rxFold(s).split(' ').sort().join(' '); }
-function _rxLegName(k) { return RXM_T['l_' + k] ? _rxT('l_' + k) : k; }
+function _rxLegName(k) { return RXM_T['l_' + k] ? _rxT('l_' + k) : /^s[1-8]$/.test(k) ? _rxT('l_split').replace('{n}', k.slice(1)) : k; }
 function _rxCName(c) { return (S.lang === 'ar' && c.name_ar) || c.name || c.k; }
 // A run's own fields on a row (2026-12-07, migration 20261207210000): chip time, pace, nationality (two letters), how
 // many are in the age group. Only the ones the row has, so a race without them is saved as it was.
 function _rxRun(r) {
-  const o = {}, ct = _rxS(r.ct, 20), p = _rxS(r.p, 30), nat = _rxS(r.nat, 2).toUpperCase(), an = _rxN(r.an);
+  const o = {}, ct = _rxS(r.ct, 20), p = _rxS(r.p, 30), nat = _rxS(r.nat, 2).toUpperCase(), an = _rxN(r.an), gt = _rxS(r.gt, 20);
+  if (gt) o.gt = gt; // the gun time of a race ranked by its chip time (10K-JED, migration 20261207220000): kept as it came, no field edits it
   if (ct) o.ct = ct; if (p) o.p = p; if (/^[A-Z]{2}$/.test(nat)) o.nat = nat; if (an) o.an = an;
   return o;
 }
@@ -500,7 +502,7 @@ function _rxRowOk() {
   const was = E.i >= 0 ? M.d.rows[E.i] : null;
   const row = { id: was ? was.id : '', x: _rxS(F['rx-x'], 40), k: F['rx-k'], b: _rxS(F['rx-b'], 12), n, ag: _rxS(F['rx-ag'], 30), g: /^[FM]$/.test(F['rx-g']) ? F['rx-g'] : '',
     r: _rxN(F['rx-r']), gr: _rxN(F['rx-gr']), ar: _rxN(F['rx-ar']), t: _rxS(F['rx-t'], 20), legs, w: was && was.k === F['rx-k'] ? was.w : '', tm: was && was.k === F['rx-k'] ? was.tm : '',
-    ..._rxRun({ ct: F['rx-ct'], p: F['rx-p'], nat: F['rx-nat'], an: F['rx-an'] }) };
+    ..._rxRun({ ct: F['rx-ct'], p: F['rx-p'], nat: F['rx-nat'], an: F['rx-an'], gt: was ? was.gt : '' }) };
   if (was && row.tm && was.n !== row.n) for (const o of M.d.rows) if (o !== was && o.k === row.k && o.tm === row.tm && o.w === was.n) o.w = row.n;
   if (was) M.d.rows[E.i] = row; else M.d.rows.push(row);
   M.k = row.k; M.ed = null; M.err = ''; M.dirty = true; M.sg = null; _rxDraw();

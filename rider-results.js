@@ -81,6 +81,8 @@ const RSF_T = {
   seeMine: ['See my result', 'عرض نتيجتي', 'Voir mon résultat', 'Ver mi resultado', 'Ver o meu resultado', 'میرا نتیجہ دیکھیں', 'मेरा परिणाम देखें', 'Tingnan ang resulta ko', 'मेरो नतिजा हेर्नुहोस्', 'আমার ফলাফল দেখুন', 'Lihat keputusan saya'],
   onAcc: ['On your account', 'في حسابك', 'Sur votre compte', 'En tu cuenta', 'Na sua conta', 'آپ کے اکاؤنٹ میں', 'आपके खाते में', 'Nasa account mo', 'तपाईंको खातामा', 'আপনার অ্যাকাউন্টে', 'Dalam akaun anda'],
   // a run's own details (2026-12-07, the Def'e 5K: chip and gun time, pace, nationality, the clock)
+  // a running race's timing mats are legs s1..s8 (2026-12-07, Masafat's 10K-JED)
+  split: ['Split {n}', 'المقطع {n}', 'Section {n}', 'Tramo {n}', 'Troço {n}', 'حصہ {n}', 'खंड {n}', 'Bahagi {n}', 'खण्ड {n}', 'অংশ {n}', 'Bahagian {n}'],
   chip: ['Chip time', 'وقت الشريحة', 'Temps réel', 'Tiempo neto', 'Tempo de chip', 'چپ ٹائم', 'चिप समय', 'Chip time', 'चिप समय', 'চিপ সময়', 'Masa cip'],
   gun: ['Gun time', 'الوقت الرسمي', 'Temps officiel', 'Tiempo oficial', 'Tempo oficial', 'گن ٹائم', 'गन समय', 'Gun time', 'गन समय', 'গান সময়', 'Masa rasmi'],
   pace: ['Pace', 'المعدل', 'Allure', 'Ritmo', 'Ritmo', 'رفتار', 'गति', 'Pace', 'गति', 'গতি', 'Rentak'],
@@ -236,7 +238,7 @@ function _rsfOpenId(id) { _rsfOpen(Number(id), null); }
 const RSB_LEG_T = { swim: 'swim', bike: 'bike', run: 'run' };
 const RSB_LEG_ORDER = ['swim', 't1', 'bike', 't2', 'run'];
 function _rsbLegAt(k) { const i = RSB_LEG_ORDER.indexOf(String(k).toLowerCase()); return i < 0 ? RSB_LEG_ORDER.length : i; }
-function _rsbLegName(k) { return RSB_LEG_T[k] ? _rsfT(RSB_LEG_T[k]) : k; }
+function _rsbLegName(k) { return RSB_LEG_T[k] ? _rsfT(RSB_LEG_T[k]) : /^s[1-8]$/.test(k) ? _rsfT('split').replace('{n}', k.slice(1)) : k; }
 function _rsbIcS(px) { return `<svg aria-hidden="true" class="cu-ic" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`; }
 function _rsbOk(d) { return !!(d && typeof d === 'object' && Array.isArray(d.rows) && Array.isArray(d.contests) && d.contests.length); }
 const _rsbS = (v, n) => (typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '').slice(0, n || 120);
@@ -263,7 +265,8 @@ function _rsbRead(d) {
     const g = _rsbS(r.g, 2).toUpperCase();
     return { i, id: _rsbS(r.id, 40), x: _rsbS(r.x, 40), k: c.k, b: _rsbS(r.b, 12), n: _rsbS(r.n), ag: _rsbS(r.ag, 30), g: g === 'F' || g === 'M' ? g : '',
       r: _rsbN(r.r), gr: _rsbN(r.gr), ar: _rsbN(r.ar), t: _rsbS(r.t, 20), legs, f: _rsbFold(_rsbS(r.n)), w: c.pair ? _rsbS(r.w) : '', tm: c.pair ? _rsbS(r.tm, 40) : '',
-      ct: _rsbS(r.ct, 20), p: _rsbS(r.p, 30), nat: /^[A-Za-z]{2}$/.test(_rsbS(r.nat, 2)) ? _rsbS(r.nat, 2).toUpperCase() : '', an: _rsbN(r.an) };
+      ct: _rsbS(r.ct, 20), p: _rsbS(r.p, 30), nat: /^[A-Za-z]{2}$/.test(_rsbS(r.nat, 2)) && _rsbS(r.nat, 2).toUpperCase() !== 'IL' ? _rsbS(r.nat, 2).toUpperCase() : '', an: _rsbN(r.an),
+      gt: _rsbS(r.gt, 20) }; // gt: the gun time of a race the organiser ranks by its chip time (`t` is then the chip time; 10K-JED)
   });
   const stats = {};
   for (const c of contests) {
@@ -544,6 +547,7 @@ function _rsbDetail(r, c) {
   // a run's facts: [label, value, a word (not a number)]
   const chipS = _rsbSec(r.ct), facts = [];
   if (r.ct) { facts.push([_rsfT('gun'), r.t], [_rsfT('chip'), r.ct]); }
+  else if (r.gt) { facts.push([_rsfT('chip'), r.t], [_rsfT('gun'), r.gt]); }
   if (r.p) facts.push([_rsfT('pace'), r.p]);
   if (c.at && Number.isFinite(me)) {
     const s0 = Number.isFinite(chipS) && chipS <= me ? _rsbClock(c.at, me - chipS) : '', f0 = _rsbClock(c.at, me);
