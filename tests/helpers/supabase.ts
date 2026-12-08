@@ -111,6 +111,9 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
   // The staff half's sections (staff-parts/) load with it, so a spec may call their functions at once;
   // tests/staff-parts.spec.ts covers the way they arrive on a real device (after the first paint).
   await page.addInitScript(() => { (window as unknown as { __staffPartsNow?: boolean }).__staffPartsNow = true; });
+  // The rider parts (rider-parts/, the one-off events' steps and skins) the same way; tests/rider-parts.spec.ts
+  // covers the way they arrive on a real phone (the first time an event's flow or ticket is drawn).
+  await page.addInitScript(() => { const w = window as unknown as { __riderPartsNow?: boolean }; if (w.__riderPartsNow === undefined) w.__riderPartsNow = true; });
   // The forced post-ride rating page covers everything for a rider with an unrated finished ride from
   // RATE_FROM (2026-10-03) on, and fixtures dated relative to today cross that day one by one (cust-fit and
   // the badges specs went red on 2026-10-06). Off here; the specs about it call rateGateOn.

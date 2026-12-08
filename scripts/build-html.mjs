@@ -12,6 +12,7 @@ import { minify as terserMinify } from 'terser';
 import CleanCSS from 'clean-css';
 import {
   splitStaff, resolveIncludes, mainScript, staffOnlyLangKeys, partLangKeys, customerCss, gateHover, splitSections,
+  RIDER_PARTS, riderLoader, riderEntries, riderSkinCss, riderPartLangKeys,
   checkHandlerNames, formatHandlerOffenders, checkBareWrites, formatBareWrites, checkSizeBudget, gzipBytes,
   checkCustomerColors, checkKindContrast, checkNoEmoji, includedFiles, checkPhoneRulesVersion, checkFieldNames, formatFieldNames,
 } from './split-staff.mjs';
@@ -245,6 +246,26 @@ const cssSource = await readFile(cssUrl, 'utf8');
 const cssHash = createHash('sha256').update(new CleanCSS({ level: 1 }).minify(cssSource).styles).digest('hex').slice(0, 10);
 const split = splitStaff(src, '/staff.js?v=__STAFF_V__', `/styles.css?v=${cssHash}`);
 
+// ── The rider parts: each one-off event's step, ticket block and skin leave app.js and app.css (2026-12-08) ──
+// RIDER_PARTS in scripts/split-staff.mjs names the ways in. What the staff half, the page's own markup or a
+// hand-written side file names stays in app.js (they call it without waiting for a part), as does whatever
+// the core itself reaches.
+const sideText = (await Promise.all(DIST_FILES.filter((f) => /\.js$/.test(f) && !['app.js', 'staff.js', 'service-worker.js'].includes(f))
+  .map((f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8')))).join('\n');
+const riderSplit = (() => {
+  const m = mainScript(split.html);
+  const outside = new Set((split.html.slice(0, m.open) + split.html.slice(m.close) + '\n' + split.staff + '\n' + sideText).match(/[A-Za-z_$][\w$]*/g) || []);
+  const ent = riderEntries(outside);
+  const r = splitSections(m.code, ent.parts, [...outside], {}, { loader: riderLoader(), what: 'customer half' });
+  split.html = split.html.slice(0, m.open) + r.core + split.html.slice(m.close);
+  if (ent.left.length) console.log(`build: rider parts - ${ent.left.join(', ')} named outside the customer's script, left in app.js`);
+  return r;
+})();
+const riderPartsText = Object.values(riderSplit.parts).join('\n');
+// The skins (every rule under a part's skin class) leave the customer's stylesheet with them; styles.css, which a
+// staff device loads, keeps them.
+const riderSkins = riderSkinCss(cssSource);
+
 // ── Every form field has a name a screen reader can say (a WARNING, 2026-10-04) ──────────
 // A field with no <label for>, wrapping <label>, aria-label or aria-labelledby is read out as "edit
 // text". Each half is read and reported on its own (see checkFieldNames): the staff half's functions,
@@ -261,9 +282,14 @@ console.log(formatFieldNames(checkFieldNames(raw, { except: staffFnNames })));
 let custHtml = split.html;
 const custLangSpan = langObjectText(custHtml);
 const allKeys = [...new Set(Object.values(LANG_ALL).flatMap((o) => Object.keys(o)))];
-const staffKeys = staffOnlyLangKeys(allKeys, custHtml.slice(0, custLangSpan.start) + custHtml.slice(custLangSpan.end), split.staff);
+const custNoLang = custHtml.slice(0, custLangSpan.start) + custHtml.slice(custLangSpan.end);
+const staffKeys = staffOnlyLangKeys(allKeys, custNoLang + '\n' + riderPartsText, split.staff); // a rider part's words are the customer's
+// A rider part's English rides in its own file when nothing else can ask for the key (riderPartLangKeys); the other
+// languages keep it in lang/<code>.json, so a part never waits on a second file.
+const riderKeyHome = riderPartLangKeys(allKeys.filter((k) => !staffKeys.has(k)), custNoLang + '\n' + split.staff + '\n' + sideText, riderSplit.parts);
+const riderKeys = new Set(Object.values(riderKeyHome).flatMap((x) => [...x]));
 const langPart = (o, staff) => Object.fromEntries(Object.entries(o).filter(([k]) => staffKeys.has(k) === staff));
-custHtml = custHtml.slice(0, custLangSpan.start) + langText(langPart(LANG_ALL[INLINE_LANG], false)) + custHtml.slice(custLangSpan.end);
+custHtml = custHtml.slice(0, custLangSpan.start) + langText(Object.fromEntries(Object.entries(langPart(LANG_ALL[INLINE_LANG], false)).filter(([k]) => !riderKeys.has(k)))) + custHtml.slice(custLangSpan.end);
 // Since 2026-10-09 the staff keys are cut once more, by the staff part that names them (partLangKeys in
 // scripts/split-staff.mjs): the desk's core keeps what it can ask for, and each part carries the rest in
 // its own file (English) and in lang/staff-<part>-<code>.json (the other languages, fetched with the part).
@@ -279,6 +305,7 @@ const withEn = (code, keys, what) => {
 };
 sections.core = withEn(sections.core, keyHome.core, 'the desk core');
 for (const n of Object.keys(sections.parts)) if (keyHome.parts[n].size) sections.parts[n] = withEn(sections.parts[n], keyHome.parts[n], `staff part ${n}`);
+for (const n of Object.keys(riderSplit.parts)) if (riderKeyHome[n].size) riderSplit.parts[n] = withEn(riderSplit.parts[n], riderKeyHome[n], `rider part ${n}`);
 const langDir = new URL('../lang/', import.meta.url);
 await mkdir(langDir, { recursive: true });
 for (const f of await readdir(langDir)) if (/^staff-[a-z]+-[a-z]{2,3}\.json$/.test(f)) await rm(new URL(f, langDir)); // the parts' packs of the last build
@@ -359,10 +386,39 @@ console.log(`build: staff half -> staff.js ${split.report.staffBytes} -> ${staff
 // compiled-code cache. As its own file, named by its hash, it is kept a year like staff.js and the
 // page shrinks to its markup. A plain <script src> in the same place runs at the same moment the
 // inline one did: before the deferred supabase-js, with the markup above it parsed.
+// The rider parts, minified and named by their own hash like the staff parts; app.js is stamped with the
+// names before its own hash is taken. A part with no code (a skin alone) has no .js, one with no skin no .css.
+const riderDir = new URL('../rider-parts/', import.meta.url);
+await rm(riderDir, { recursive: true, force: true });
+await mkdir(riderDir, { recursive: true });
+const riderParts = {}, riderCss = {}, riderPartsV = {};
+for (const name of Object.keys(RIDER_PARTS)) {
+  riderPartsV[name] = ['', ''];
+  if (riderSplit.report[name]) {
+    const min = await terserMinify(riderSplit.parts[name], TERSER_OPTS);
+    if (!min.code) throw new Error(`build: rider-parts/${name}.js did not minify`);
+    const c = stampSite(min.code.replace(/fonts\/fonts\.css(?:\?v=[a-z0-9]+)?(?=["'])/g, `fonts/fonts.css?v=${fontsHash}`));
+    riderParts[name] = c;
+    riderPartsV[name][0] = createHash('sha256').update(c).digest('hex').slice(0, 10);
+    await writeFile(new URL(`${name}.js`, riderDir), c);
+  }
+  if (riderSkins.parts[name].trim()) {
+    const c = new CleanCSS({ level: 1 }).minify(gateHover(riderSkins.parts[name]).css);
+    if (c.errors.length) throw new Error(`build: rider-parts/${name}.css did not minify: ${c.errors.join('; ')}`);
+    riderCss[name] = c.styles;
+    riderPartsV[name][1] = createHash('sha256').update(c.styles).digest('hex').slice(0, 10);
+    await writeFile(new URL(`${name}.css`, riderDir), c.styles);
+  }
+}
+console.log(`build: rider parts -> ${Object.keys(RIDER_PARTS).map((n) => `${n} ${riderParts[n] ? (gzipBytes(riderParts[n]) / 1000).toFixed(1) : 0}${riderCss[n] ? ' + css ' + (gzipBytes(riderCss[n]) / 1000).toFixed(1) : ''}`).join(', ')} KB gzipped (${riderKeys.size} English strings and ${riderSkins.moved} skin rules with them)`);
 const srcWithMain = src;
 const main = mainScript(src);
 const appMin = await terserMinify(main.code, TERSER_OPTS);
 if (!appMin.code) throw new Error('build: app.js did not minify');
+// Stamped after minifying, as STAFF_PARTS_V is in staff.js: the worker reads the value out of app.js as JSON.
+if (!appMin.code.includes('var RIDER_PARTS_V={};')) throw new Error('build: the rider parts loader placeholder (RIDER_PARTS_V) is missing');
+appMin.code = appMin.code.replace('var RIDER_PARTS_V={};', `var RIDER_PARTS_V=${JSON.stringify(riderPartsV)};`);
+if (!/function _riderPartPaint\(/.test(appMin.code)) throw new Error('build: _riderPartPaint is not in the customer half (app.src.html must name it from customer code)');
 let appCode = stampSite(appMin.code
   .replace(/fonts\/fonts\.css(?:\?v=[a-z0-9]+)?(?=["'])/g, `fonts/fonts.css?v=${fontsHash}`));
 if (/fonts\/fonts\.css(?!\?v=[a-f0-9]{10}["'])/.test(appCode)) throw new Error('build: a fonts.css reference in app.js was left without its hash');
@@ -370,7 +426,11 @@ const appHash = createHash('sha256').update(appCode).digest('hex').slice(0, 10);
 await writeFile(new URL('../app.js', import.meta.url), appCode); // written here, as staff.js is: the service worker's precache list is checked against the tree below
 const tagAt = main.open - '<script>'.length;
 if (src.slice(tagAt, main.open) !== '<script>') throw new Error('build: the main script does not open with a bare <script>');
-src = src.slice(0, tagAt) + `<script src="/app.js?v=${appHash}"></script>` + src.slice(main.close + '</script>'.length);
+// defer (2026-12-08): the page's last tag, so nothing is parsed after it, but a plain script still holds the parser
+// and the first paint's bookkeeping until it has come and run; deferred, it runs when the markup is done, after the
+// deferred supabase-js above it (so the client is built at once instead of polled for) and before DOMContentLoaded,
+// which the boot's listeners wait for as they did. The language and direction are set by the <head>'s own script.
+src = src.slice(0, tagAt) + `<script src="/app.js?v=${appHash}" defer></script>` + src.slice(main.close + '</script>'.length);
 
 let out = await minify(src, {
   collapseWhitespace: true,
@@ -411,8 +471,8 @@ let out = await minify(src, {
 // The survey page's classes (.svy-*) are also written by the staff Surveys editor's preview, so staff.js names them;
 // rider-survey.js is read as part of the customer's page here, or every .svy-* rule would be taken for a staff rule
 // and left out of app.css (2026-12-08).
-const riderSideText = await readFile(new URL('../rider-survey.js', import.meta.url), 'utf8');
-const appCssRes = customerCss(cssSource, out + '\n' + appCode + '\n' + riderSideText, staffAll);
+const riderSideText = await readFile(new URL('../rider-survey.js', import.meta.url), 'utf8') + '\n' + Object.values(riderParts).join('\n'); // and the rider parts: their classes are the customer's
+const appCssRes = customerCss(riderSkins.css, out + '\n' + appCode + '\n' + riderSideText, staffAll);
 // ── Staff rules stay on the type scale, weights <= 600 and the radius ladder (staff round s10, item 27) ──
 // scripts/check-staff-css.mjs; the intentional exceptions, each with its reason, are in scripts/staff-css-allow.json.
 {
@@ -470,17 +530,21 @@ let sw = await readFile(swUrl, 'utf8');
 const swBefore = sw;
 // The staff half rides in the shell on staff hosts (service-worker.js, STAFF_JS) under its own
 // hash, stamped here before the precache list is checked below.
+if (!/const RIDER_PARTS = \[[^\]]*\];/.test(sw)) throw new Error('build: service-worker.js has no const RIDER_PARTS = [...] to stamp');
+if (!/'\.\/lang\/ar\.json\?v=[A-Za-z0-9_]+'/.test(sw)) throw new Error("build: service-worker.js has no './lang/ar.json?v=' in its shell list to stamp");
+sw = sw.replace(/const RIDER_PARTS = \[[^\]]*\];/, `const RIDER_PARTS = ${JSON.stringify(Object.entries(riderPartsV).flatMap(([n, v]) => [v[0] ? `./rider-parts/${n}.js?v=${v[0]}` : '', v[1] ? `./rider-parts/${n}.css?v=${v[1]}` : '']).filter(Boolean))};`)
+  .replace(/lang\/ar\.json\?v=[A-Za-z0-9_]+/g, `lang/ar.json?v=${packHash.ar}`); // the Arabic pack rides in the shell (2026-12-08)
 sw = sw.replace(/const STAFF_PARTS = \[[^\]]*\];/, `const STAFF_PARTS = ${JSON.stringify(Object.keys(staffPartsV).map((n) => `./staff-parts/${n}.js?v=${staffPartsV[n]}`))};`)
   .replace(/staff\.js\?v=[A-Za-z0-9_]+/g, `staff.js?v=${staffHash}`)
   .replace(/app\.js\?v=[A-Za-z0-9_]+/g, `app.js?v=${appHash}`)
   .replace(/app\.css\?v=[A-Za-z0-9_]+/g, `app.css?v=${appCssHash}`)
   .replace(/fonts\.css\?v=[A-Za-z0-9_]+/g, `fonts.css?v=${fontsHash}`);
 const NOT_CACHE_FIRST = new Set(['index.html', 'service-worker.js', '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'styles.css', 'staff.js', 'app.js', 'app.css', 'report.css', 'receipt.css']); // staff.js, app.js, app.css, report.css, receipt.css: asked for with their own hash (?v=), like the packs
-const VERSIONED_DIRS = new Set(['functions', 'lang', 'cities', 'staff-parts']);
+const VERSIONED_DIRS = new Set(['functions', 'lang', 'cities', 'staff-parts', 'rider-parts']);
 const shipped = (rel) => DIST_FILES.includes(rel) || DIST_DIRS.some((d) => rel.startsWith(d + '/'));
 // Every file the worker precaches must also ship, or cache.addAll() rejects and the worker
 // never installs in production. Checked here so it fails at build time, not at "Assemble dist".
-const shellList = [...sw.matchAll(/'\.\/([^']+?)(?:\?v=[A-Za-z0-9_]+)?'/g)].map((m) => m[1]);
+const shellList = [...sw.matchAll(/['"]\.\/([^'"]+?)(?:\?v=[A-Za-z0-9_]+)?['"]/g)].map((m) => m[1]); // the stamped lists are written with double quotes
 for (const rel of new Set(shellList)) {
   if (rel === '') continue;
   if (!shipped(rel)) throw new Error(`build: service-worker.js precaches ${rel}, which scripts/assemble-dist.mjs does not ship`);
@@ -534,7 +598,7 @@ if (sw !== swBefore) await writeFile(swUrl, sw);
 // finding every copy. app.src.html carries __SITE_ORIGIN__ and the two SEO files are
 // rewritten here, all from site.config.json.
 out = stampSite(out);
-for (const [name, code] of [['index.html', out], ['app.js', appCode], ['staff.js', staffMin.code], ...Object.entries(staffParts).map(([n, c]) => [`staff-parts/${n}.js`, c])]) {
+for (const [name, code] of [['index.html', out], ['app.js', appCode], ['staff.js', staffMin.code], ...Object.entries(staffParts).map(([n, c]) => [`staff-parts/${n}.js`, c]), ...Object.entries(riderParts).map(([n, c]) => [`rider-parts/${n}.js`, c])]) {
   if (/__SITE_(?:FORMER_)?ORIGINS?__/.test(code)) throw new Error(`build: a site origin placeholder survived substitution in ${name}`);
 }
 
@@ -612,7 +676,7 @@ if (shrink < 0.05) {
 // with their bytes, so the policy line in _headers is written here from the built page (and the
 // /staff/ stub). An on*="..." attribute anywhere in the shipped markup would be dead on the page
 // - the build refuses it instead.
-for (const [name, text] of [['index.html', out], ['app.js', appCode], ['staff.js', staffMin.code], ...Object.entries(staffParts).map(([n, c]) => [`staff-parts/${n}.js`, c])]) {
+for (const [name, text] of [['index.html', out], ['app.js', appCode], ['staff.js', staffMin.code], ...Object.entries(staffParts).map(([n, c]) => [`staff-parts/${n}.js`, c]), ...Object.entries(riderParts).map(([n, c]) => [`rider-parts/${n}.js`, c])]) {
   const bad = text.match(/[\s`'"]on[a-z]+=["'][^"']{0,80}/); // any quote or backtick before it too: five handlers hid behind a template literal's backtick until 2026-09-28
   if (bad) throw new Error(`build: ${name} still carries an inline handler, which the policy would block: ${bad[0]}`);
   if (/javascript:/i.test(text)) throw new Error(`build: ${name} carries a javascript: URL, which the policy would block`);
@@ -676,6 +740,9 @@ if (/\?v=/.test(early)) throw new Error('build: an Early Hints address carries a
 const EARLY_RE = /^(?:# The root page's Early Hints[^\n]*\n)?\/\n  Link: [^\n]*\n/m;
 headers = EARLY_RE.test(headers) ? headers.replace(EARLY_RE, early) : headers.replace(/^(\/vendor\/\*\n)/m, `${early}$1`);
 if (!headers.includes(early)) throw new Error('build: could not write the Early Hints block into _headers');
+// The rider parts are named by their hash like the staff parts, and kept as long.
+if (!headers.includes('/rider-parts/*\n')) headers = headers.replace(/^(\/staff-parts\/\*\n(  [^\n]*\n)+)/m, (m, a, l) => `${a}/rider-parts/*\n${l}`);
+if (!/^\/rider-parts\/\*\n  Cache-Control: public, max-age=31536000, immutable$/m.test(headers)) throw new Error('build: could not write the /rider-parts/* cache rule into _headers');
 if (headers !== headersBefore) await writeFile(headersUrl, headers);
 
 // ── The customer system keeps its colours in its tokens (scripts/split-staff.mjs) ─────────────

@@ -85,6 +85,18 @@ functions (exported by `scripts/split-staff.mjs`) so CI catches a regression eve
   zlib default level); the build prints both numbers. `SIZE_BUDGET_CUSTOMER_KB` / `SIZE_BUDGET_STAFF_KB` in the
   environment move a limit for one run; a deliberate step up edits `SIZE_BUDGET_DEFAULT_KB` with the reason in
   the commit.
+- **Rider parts (2026-12-08).** The build cuts each one-off event's booking step, ticket block and skin, and the
+  privacy notice's text, out of `app.js` and `app.css` into `rider-parts/<name>.js` and `.css` (generated, like
+  `staff-parts/`; `RIDER_PARTS` in `scripts/split-staff.mjs`). The source stays where it is in `app.src.html`
+  and `styles.css`. A part's ways in are named there as `html` (the page draws with its answer: the stand-in
+  answers `''` and `_riderPartPaint` draws the page again when the part lands) or `run` (a button, a pop-up, an
+  awaited save: the stand-in fetches the part, then calls it). Never name a function the page asks for a value
+  while it draws or checks. Whatever the core also reaches stays in `app.js`, so a new call from the core into an
+  event's code moves that code back and the customer budget (374 KB) says so. A `skin` class sends every rule
+  under it to the part's stylesheet, fetched when the class is on `<body>` (`_riderPartsSync`). The worker
+  precaches every part (`RIDER_PARTS` in `service-worker.js`), a staff device gets them with `staff.js`, and the
+  suite's stubs load them before the boot (`window.__riderPartsNow`; `tests/rider-parts.spec.ts` sets it false).
+  A new one-off event gets its own part.
 - **Translation keys (`npm run lint`).** `check-i18n` fails on a `t('key')` whose key `en` does not define and
   warns with the sorted list of `en` keys nothing references (no `t('key')`, no string literal equal to the key
   such as a `SECTION_KEY` map value, no dynamic prefix read off `t('rateTag'+…)` and template-literal calls, or

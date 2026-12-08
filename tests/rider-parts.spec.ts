@@ -1,0 +1,159 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync, readdirSync } from 'node:fs';
+import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
+
+// The rider parts (UX round of 2026-12-08, "the first visit is heavy and getting heavier"): each one-off event's
+// booking step, ticket block and skin, and the privacy notice's text, are cut out of app.js and app.css by the
+// build (RIDER_PARTS in scripts/split-staff.mjs) into rider-parts/, fetched the first time the page needs one.
+// The rest of the suite asks for every part before the boot goes on (window.__riderPartsNow, tests/helpers/
+// supabase.ts); here they arrive the way they do on a rider's phone.
+
+const BD = '2099-11-05-bd';
+const blood = {
+  id: BD, session_date: '2099-11-05', day: 'Thursday', status: 'open', capacity: 500, created_at: 1,
+  event_kind: 'community', ride_kind: 'blood', needs_approval: false, hide_queue: true, spots: 500, open_to_all: true,
+  paid_ride: false, location: 'JCC', meet_url: 'https://maps.app.goo.gl/U77D5RvQPagN8Yke8', bike_slots: '{"_time":"17:00 - 23:00"}',
+};
+const custFx = () => ({
+  sessions: [blood], queue_entries: [],
+  'rpc:customer_profile': [{ id: 'c1', name: 'Sara Haddad', email: 'sara@example.com', phone: '+966500000001', birth_date: '1995-05-05', height: 165, type_preference: 'Any', nationality: 'Saudi Arabia' }],
+  'rpc:customer_blood_type': 'O+', 'rpc:customer_emergency': [{ emergency_name: 'Nora Haddad', emergency_phone: '+966551234567', emergency_relation: 'sibling' }], 'rpc:customer_blood_rewards': [],
+});
+// The way a real phone gets them: on demand. Registered before the stubs, whose own script leaves a set value alone.
+async function onDemand(page: Page) {
+  await page.addInitScript(() => { (window as unknown as { __riderPartsNow?: boolean }).__riderPartsNow = false; });
+  const asked: string[] = [];
+  page.on('request', (r) => { const p = new URL(r.url()).pathname; if (p.startsWith('/rider-parts/')) asked.push(p); });
+  return asked;
+}
+const read = (f: string) => readFileSync(f, 'utf8');
+
+test.describe('@customer:parts the rider parts', () => {
+  test('the build cut the events and the privacy notice out of app.js, and named every part in the worker and the page', () => {
+    const app = read('app.js'), sw = read('service-worker.js');
+    const v = JSON.parse(/RIDER_PARTS_V=(\{[^}]*\})/.exec(app)![1]) as Record<string, [string, string]>;
+    expect(Object.keys(v).sort()).toEqual(['blood', 'ktbus', 'ktri', 'more', 'privacy', 'race', 'runher', 'snd']);
+    const files = readdirSync('rider-parts').sort();
+    const named = Object.entries(v).flatMap(([n, [js, css]]) => [js ? `${n}.js` : '', css ? `${n}.css` : '']).filter(Boolean).sort();
+    expect(files).toEqual(named);
+    // every part rides in the worker's shell under the hash app.js asks for it by, so it opens with no signal
+    for (const [n, [js, css]] of Object.entries(v)) {
+      if (js) expect(sw, n).toContain(`"./rider-parts/${n}.js?v=${js}"`);
+      if (css) expect(sw, n).toContain(`"./rider-parts/${n}.css?v=${css}"`);
+    }
+    // the text and the steps are in the parts, not in the core; the core keeps a stand-in
+    expect(app).not.toContain('PRIVACY_NOTICE={');
+    expect(read('rider-parts/privacy.js')).toContain('PRIVACY_NOTICE={');
+    expect(app).toMatch(/function _bldPanelHtml\(\.\.\.\w+\)\{return _rpGo\("_bldPanelHtml","blood",\w+,1\)\}/);
+    expect(read('rider-parts/blood.js')).toMatch(/function _bldPanelHtml\(/);
+    expect(read('rider-parts/race.js')).toMatch(/function _vlPanelHtml\(/);
+    expect(read('rider-parts/ktbus.js')).toMatch(/async function _ktbBook\(/);
+    // a skin's rules left app.css with it; styles.css, which a staff device loads, keeps them
+    expect(read('app.css')).not.toContain('body.bld-skin');
+    expect(read('rider-parts/blood.css')).toContain('body.bld-skin');
+    expect(read('rider-parts/snd.css')).toContain('body.snd96');
+    expect(read('styles.css')).toContain('body.bld-skin');
+    // a part's own English rides with it
+    expect(read('rider-parts/race.js')).toMatch(/^Object\.assign\(LANG\.en,\{/);
+  });
+
+  test('a first visit fetches no part; the privacy notice brings its own, once', async ({ page }) => {
+    const asked = await onDemand(page);
+    await stubSupabase(page, { sessions: [] });
+    await page.goto('/');
+    await waitForSb(page);
+    expect(asked).toEqual([]);
+    expect(await page.evaluate(() => typeof (window as unknown as Record<string, unknown>).PRIVACY_NOTICE)).toBe('undefined');
+    await page.evaluate(() => { (window as unknown as Record<string, () => void>).showPrivacyNotice(); });
+    await expect(page.locator('#privacy-backdrop .pv-box .pv-h').first()).toBeVisible();
+    await expect(page.locator('#privacy-backdrop .pv-x')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#privacy-backdrop')).toHaveCount(0);
+    await page.evaluate(() => { (window as unknown as Record<string, () => void>).showPrivacyNotice(); });
+    await expect(page.locator('#privacy-backdrop .pv-box')).toBeVisible();
+    expect(asked).toEqual(['/rider-parts/privacy.js']);
+  });
+
+  test("an event's flow fetches its part and skin when its card is opened, and the step is drawn when they land", async ({ page }) => {
+    const asked = await onDemand(page);
+    await stubSupabase(page, custFx());
+    await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', email: 'sara@example.com', birth_date: '1995-05-05' });
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => { release = r; });
+    await page.route('**/rider-parts/blood.js*', async (route) => { await held; await route.continue(); });
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate('goLanding()');
+    // the card is the core's: it shows with no part
+    await expect(page.locator('.bld-card')).toBeVisible();
+    expect(asked).toEqual([]);
+    await page.locator('.bld-card').click();
+    await expect(page.locator('body')).toHaveClass(/bld-skin/);
+    await expect.poll(() => asked.slice().sort()).toEqual(['/rider-parts/blood.css', '/rider-parts/blood.js']);
+    // the code is still on its way: the flow's own head is not drawn yet, and nothing has thrown
+    await expect(page.locator('#tab-register .bld-head')).toHaveCount(0);
+    await expect(page.locator('#tab-register .mm-reg-foot .btn-primary')).toBeVisible();
+    release();
+    await expect(page.locator('#tab-register .bld-head .bld-plate img')).toBeVisible();
+    // the skin's rules apply (the stylesheet is the part's, not app.css's)
+    await expect.poll(() => page.evaluate(() => [...document.styleSheets].some((s) => /\/rider-parts\/blood\.css/.test(s.href || '')))).toBe(true);
+    // Next is the part's own function behind a stand-in: it runs, and the donor step is drawn
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect(page.locator('#bld-next')).toBeVisible();
+    expect(asked.filter((p) => p === '/rider-parts/blood.js').length).toBe(1);
+    expect(asked.some((p) => /race|ktri|ktbus|privacy/.test(p))).toBe(false);
+  });
+
+  test('a part that cannot be fetched says so where the rider tapped, and the next tap asks again', async ({ page }) => {
+    const asked = await onDemand(page);
+    await stubSupabase(page, { sessions: [] });
+    let fail = true;
+    await page.route('**/rider-parts/privacy.js*', async (route) => { if (fail) await route.abort(); else await route.continue(); });
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(() => { (window as unknown as Record<string, () => void>).showPrivacyNotice(); });
+    await expect(page.locator('#toast-container .toast').first()).toBeVisible();
+    await expect(page.locator('#privacy-backdrop')).toHaveCount(0);
+    fail = false;
+    await page.evaluate(() => { (window as unknown as Record<string, () => void>).showPrivacyNotice(); });
+    await expect(page.locator('#privacy-backdrop .pv-box')).toBeVisible();
+    expect(asked).toEqual(['/rider-parts/privacy.js', '/rider-parts/privacy.js']);
+  });
+
+  test('the staff half brings every part with it, so a staff screen never meets a stand-in', async ({ page }) => {
+    await page.addInitScript(() => { (window as unknown as { __riderPartsNow?: boolean }).__riderPartsNow = false; });
+    await stubSupabase(page, { sessions: [] });
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(() => (window as unknown as Record<string, () => Promise<void>>)._loadStaff());
+    const r = await page.evaluate(() => {
+      const w = window as unknown as { _rpStub: Record<string, unknown> } & Record<string, unknown>;
+      return Object.keys(w._rpStub).filter((f) => w[f] === w._rpStub[f]);
+    });
+    expect(r).toEqual([]);
+  });
+});
+
+test.describe('@customer:parts the page is not held by its script', () => {
+  test('app.js is deferred, the language and direction are set before it runs, and the hidden hero image stays lazy', async ({ page }) => {
+    const html = read('index.html');
+    expect(html).toMatch(/<script src="\/app\.js\?v=[a-f0-9]{10}" defer(="defer")?><\/script>/);
+    // the hero picture stays lazy: its card is hidden on the sign-in page and the event list (auth-gate, events-only),
+    // so an eager tag would fetch 38 KB nobody sees
+    expect(/<img src="\/hero\.webp"[^>]*>/.exec(html)![0]).toContain('loading="lazy"');
+    // Arabic: <html lang dir> are the <head> script's, there before the stylesheet and long before app.js
+    await page.route(/\/app\.js(\?|$)/, (route) => route.abort());
+    await stubSupabase(page, { sessions: [] });
+    await page.goto('/?lang=ar', { waitUntil: 'domcontentloaded' });
+    expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, typeof (window as unknown as Record<string, unknown>).S])).toEqual(['ar', 'rtl', 'undefined']);
+    await expect(page.locator('#loading-screen')).toBeVisible();
+  });
+
+  test('the worker precaches the Arabic words under the hash the page asks for them by', () => {
+    const sw = read('service-worker.js');
+    const ar = /\/lang\/ar\.json\?v=([a-f0-9]{10})/.exec(sw)![1];
+    expect(read('index.html')).toMatch(new RegExp(`__LANG_V=\\{[^}]*\\bar:"${ar}"`)); // the <head>'s prefetch and the loader ask by this hash
+    expect(sw).toContain(`'./lang/ar.json?v=${ar}'`);
+    expect(sw).toMatch(/\.\.\.RIDER_PARTS,/);
+  });
+});

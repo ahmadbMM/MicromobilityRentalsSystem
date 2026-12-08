@@ -8385,6 +8385,7 @@ function showView(v){
   _syncArTheme(); // so does the Arena Heros one
   _syncBldTheme(); // and the Blood Donation event's
   _syncYgTheme();_syncFhTheme();_syncKtTheme();_syncTpTheme(); // and yoga's, the farm night's, the KAUST Triathlon's and the tee painting's
+  if(typeof _riderPartsSync==='function')_riderPartsSync(); // a skin that is on has its stylesheet and code on the way (rider-parts/)
 }
 
 let _navRestoring=false;
@@ -18168,6 +18169,7 @@ function setCustTab(tab,part){
   _syncArTheme(); // and the Arena Heros one
   _syncBldTheme(); // and the Blood Donation event's
   _syncYgTheme();_syncFhTheme();_syncKtTheme();_syncTpTheme(); // and yoga's, the farm night's, the KAUST Triathlon's and the tee painting's
+  if(typeof _riderPartsSync==='function')_riderPartsSync(); // a skin that is on has its stylesheet and code on the way (rider-parts/)
   renderCustomerTabs();
   if(tab==='myrides')renderMyRides();
   else if(tab==='register')renderRegister();
@@ -19831,7 +19833,7 @@ async function _tcOpen(id){
   const r=S._tc={id:e.id,busy:true,err:false,blob:null,file:null,url:''};
   _tcPaint(e);
   const {g,past}=_tcGroup(e);
-  const [lk]=await Promise.all([_tcLockers(g),_loadQrcode()]); // the code drawn now: the frame has no page code to fill it later
+  const [lk]=await Promise.all([_tcLockers(g),_loadQrcode(),typeof _loadRiderParts==='function'?_loadRiderParts().catch(()=>{}):null]); // the code drawn now: the frame has no page code to fill it later; an event's ticket block is a rider part, here before the card is drawn
   const fr=document.querySelector('#confirm-modal .tc-frame');
   if(S._tc!==r||!fr)return;
   // the blank page a new frame starts with can say it has loaded after this (Firefox): only the card's page counts
@@ -22487,6 +22489,7 @@ function renderRegister(){
   // The National Day ride carries its own identity through every step of the wizard: the
   // skin is one class on <body> (styles.css owns the palette), the lockup one banner here.
   _syncSndTheme();_syncDefeTheme();_syncArTheme();_syncBldTheme();_syncYgTheme();_syncFhTheme();_syncKtTheme();_syncTpTheme();
+  if(typeof _riderPartsSync==='function')_riderPartsSync(_riderPartPaint); // the skin's stylesheet and the event's code, fetched the moment its flow is on (rider-parts/); naming the painter here keeps it in the customer half (the build's loader finds it by name)
   const _sndHead=_sndOn()?`<div class="snd-flow-head">
       <img src="/assets/snd96-logo.svg" class="snd-flow-logo" alt="${esc(t('evSnd96Name'))}" decoding="async" data-on-error="${_on("_on_renderRegister_6",_EV,_EL)}">
       <div class="snd-flow-name">${esc(t('evSnd96Name'))}</div>
@@ -94116,6 +94119,14 @@ const ILLUS_HISTORY=`<svg width="72" height="72" viewBox="0 0 72 72" fill="none"
 
 
 // Re-render whatever view is currently active (used after a background data refresh).
+// A one-off event's booking step, ticket block and skin are not in app.js: the build cuts them into rider-parts/
+// (RIDER_PARTS in scripts/split-staff.mjs, 2026-12-08), fetched the first time the page needs one. What the page
+// drew meanwhile with a stand-in's empty answer is drawn again here, once, when the part lands.
+function _riderPartPaint(){
+  if(S.view==='customer'){renderRegister();renderMyRides();}
+  else if(S.view==='landing')renderLandingAvail();
+  if(S._xg)renderRaceGate();
+}
 function _refreshView(){
   if(S.view==='staff'){renderStaffQueue();if(!(S.staffTab==='bikes'&&_deferWhileTyping('bikes')))renderBikes();
     // Any other tab through the renderer that knows them all (Riders and Inventory were missing). Sessions too: it skips
@@ -94187,6 +94198,9 @@ function _bikeHereInstead(code,kind){try{sessionStorage.setItem('cq_bike_here','
   // staff device fetches it before the roster is painted, so the snapshot paint and the staff
   // boot below run against real functions. In the source, where nothing is split, this is nothing.
   if(typeof _loadStaff==='function'&&_staffWanted())await _loadStaff().catch(()=>{});
+  // window.__riderPartsNow (the test suite's stubs): the rider parts come before the boot goes on, so a spec may call an
+  // event's functions at once; tests/rider-parts.spec.ts covers the way they arrive on a real phone.
+  if(window.__riderPartsNow&&typeof _loadRiderParts==='function')await _loadRiderParts().catch(()=>{});
   // A known staff device with a stored auth session paints the last snapshot NOW, before the
   // deferred supabase-js script and the auth round trip - the two waits that used to stand
   // between opening the app and seeing the roster. The auth verdict below only ever takes the

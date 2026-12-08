@@ -38,7 +38,7 @@ export const FILES = [
 // lang/ holds the build-generated translation packs the app fetches at runtime.
 // assets/ holds the brand mark the loading state masks. cities/ holds one city list per
 // country for the city-of-residence picker (scripts/build-cities.mjs).
-export const DIRS = ['functions', 'staff', 'staff-parts', 'vendor', 'splash', 'fonts', 'lang', 'assets', 'cities']; // staff-parts: the staff half's sections, written by build-html
+export const DIRS = ['functions', 'staff', 'staff-parts', 'rider-parts', 'vendor', 'splash', 'fonts', 'lang', 'assets', 'cities']; // staff-parts: the staff half's sections, written by build-html; rider-parts: the one-off events' steps and skins, the same way (2026-12-08)
 
 // Which requests run functions/_middleware.js (2026-10-05). With no _routes.json every request did:
 // one Function invocation per font, image and script on every page load. Excluded now: the asset

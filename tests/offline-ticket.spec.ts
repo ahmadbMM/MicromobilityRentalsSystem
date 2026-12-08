@@ -39,11 +39,12 @@ test.describe('@customer:offline a ticket with no signal', () => {
       await page.route(/supabase\.co|open-meteo\.com|cloudflareinsights\.com/, (r) => r.abort());
       await stubRealtime(page);
       try {
+        // (Urdu's: the Arabic pack rides in the shell under its own hash since 2026-12-08, so an older copy of it is not carried.)
         // An older version's cache, as a phone holds it after earlier visits: a language pack and the scanner's
         // library (named by version), and an unversioned image.
         await page.goto(site.url + 'robots.txt');
         await page.evaluate(() => caches.open('mmcq-oldversion0').then((c) => Promise.all([
-          c.put('/lang/ar.json?v=abcdef0123', new Response('{"kept":1}')),
+          c.put('/lang/ur.json?v=abcdef0123', new Response('{"kept":1}')),
           c.put('/vendor/jsqr-1.4.0.min.js', new Response('/* kept */')),
           c.put('/not-versioned.png', new Response('x')),
         ])));
@@ -62,7 +63,7 @@ test.describe('@customer:offline a ticket with no signal', () => {
             db: await has('/vendor/supabase-js-2.117.2.min.js'),
             riyal: await has('/fonts/Riyal-400.woff2'),
             face: await has('/fonts/Rubik-var-latin.woff2'),
-            pack: await has('/lang/ar.json?v=abcdef0123'),
+            pack: await has('/lang/ur.json?v=abcdef0123'),
             scanner: await has('/vendor/jsqr-1.4.0.min.js'),
             img: await has('/not-versioned.png'),
           };

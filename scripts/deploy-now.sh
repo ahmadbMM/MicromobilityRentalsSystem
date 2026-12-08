@@ -62,7 +62,7 @@ npm run build:wallet --silent
 # alone, so a stale app.js, staff.js, staff part, pack, _headers (the CSP) or wallet function went
 # live from here while git held another; then five files the build also writes (the middleware's
 # hosts, the sitemap, robots.txt, the certificate's two) were missing (bug hunt 2026-11-18).
-GENERATED="index.html app.js app.css lang staff-parts service-worker.js functions/_middleware.js sitemap.xml robots.txt staff.js display.js _headers certificate.css assets/certificate.html functions/api/wallet-pass.js functions/api/push-send.js"
+GENERATED="index.html app.js app.css lang staff-parts rider-parts service-worker.js functions/_middleware.js sitemap.xml robots.txt staff.js display.js _headers certificate.css assets/certificate.html functions/api/wallet-pass.js functions/api/push-send.js"
 # shellcheck disable=SC2086
 git diff --quiet -- $GENERATED || {
   [ "${1:-}" = "--dirty" ] || { echo "✗ the build changed generated files — commit them (or --dirty):" >&2; git diff --stat -- $GENERATED | tail -5 >&2; exit 1; }
@@ -70,7 +70,7 @@ git diff --quiet -- $GENERATED || {
 # git diff never sees a file the build has just CREATED (a new staff part or part pack): the stray
 # check above ran before the build, so it went up from here while CI refused the same commit
 # (ci.yml's check of lang and staff-parts; bug hunt 2026-10-28).
-new=$(git ls-files --others --exclude-standard -- lang staff-parts)
+new=$(git ls-files --others --exclude-standard -- lang staff-parts rider-parts)
 if [ -n "$new" ] && [ "${1:-}" != "--dirty" ]; then
   echo "✗ the build wrote files git does not track — commit them (or --dirty):" >&2
   echo "$new" | head -10 >&2
