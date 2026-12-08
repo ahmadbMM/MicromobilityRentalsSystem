@@ -12874,5 +12874,10 @@
   "bkCountsAs": "Contar en el inventario como",
   "bkCountsNone": "Solo gravel",
   "bkInclGravel": "incl. {0} gravel",
-  "bkGravelAs": "{0} contadas como {1}"
+  "bkGravelAs": "{0} contadas como {1}",
+  "wamDone": "Mensaje enviado",
+  "srlOn": "Llega tarde",
+  "srlOff": "No llega tarde",
+  "retCondOut": "Fuera de servicio",
+  "retOutHeld": "Reservada para"
 }

@@ -12874,5 +12874,10 @@
   "bkCountsAs": "Bilangin sa inventory bilang",
   "bkCountsNone": "Gravel lang",
   "bkInclGravel": "kasama ang {0} gravel",
-  "bkGravelAs": "{0} na binilang bilang {1}"
+  "bkGravelAs": "{0} na binilang bilang {1}",
+  "wamDone": "Na-message na",
+  "srlOn": "Mahuhuli",
+  "srlOff": "Hindi mahuhuli",
+  "retCondOut": "Hindi magagamit",
+  "retOutHeld": "Nakareserba kay"
 }
