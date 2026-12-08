@@ -159,6 +159,11 @@ function _rxRun(r) {
   if (lc) o.lc = lc; // how many laps a cycling race's rider rode (2026-12-08, migration 20261208210000); one who did not complete them is a DNF with the laps done
   if (gt) o.gt = gt; // the gun time of a race ranked by its chip time (10K-JED, migration 20261207220000): kept as it came, no field edits it
   if (ct) o.ct = ct; if (p) o.p = p; if (/^[A-Z]{2}$/.test(nat)) o.nat = nat; if (an) o.an = an;
+  // a leg's laps (2026-12-08, the S3F U20 Series Jeddah 2; migration 20261208220000): kept as they came, no field edits them
+  if (r.lp && typeof r.lp === 'object' && !Array.isArray(r.lp)) {
+    const lp = {}; for (const k of Object.keys(r.lp).slice(0, 8)) if (Array.isArray(r.lp[k]) && r.lp[k].length) lp[_rxS(k, 20).toLowerCase()] = r.lp[k].slice(0, 30).map((t) => _rxS(t, 20));
+    if (Object.keys(lp).length) o.lp = lp;
+  }
   return o;
 }
 // The whole race as a working copy (plain objects, saved whole by staff_result_detail_save).
@@ -166,7 +171,8 @@ function _rxRead(d) {
   const ok = d && typeof d === 'object' && Array.isArray(d.contests) && Array.isArray(d.rows);
   const contests = (ok ? d.contests : []).filter((c) => c && _rxS(c.k, 20)).map((c) => ({ k: _rxS(c.k, 20), name: _rxS(c.name, 80), name_ar: _rxS(c.name_ar, 80), team: c.team === true,
     grp: _rxS(c.grp, 80), grp_ar: _rxS(c.grp_ar, 80), tab: _rxS(c.tab, 80), tab_ar: _rxS(c.tab_ar, 80), pair: c.pair === true && c.team !== true,
-    link: _rxS(c.link, 500), cert: _rxS(c.cert, 500), d: _rxS(c.d, 60), d_ar: _rxS(c.d_ar, 60), book: _rxS(c.book, 40), at: _rxS(c.at, 8), lc: _rxN(c.lc), legs: (Array.isArray(c.legs) ? c.legs : []).map((x) => _rxS(x, 20).toLowerCase()).filter(Boolean) }));
+    link: _rxS(c.link, 500), cert: _rxS(c.cert, 500), d: _rxS(c.d, 60), d_ar: _rxS(c.d_ar, 60), book: _rxS(c.book, 40), at: _rxS(c.at, 8), lc: _rxN(c.lc), legs: (Array.isArray(c.legs) ? c.legs : []).map((x) => _rxS(x, 20).toLowerCase()).filter(Boolean),
+    ...(c.lpm && typeof c.lpm === 'object' && !Array.isArray(c.lpm) && Object.keys(c.lpm).length ? { lpm: c.lpm } : {}) }));
   const rows = (ok ? d.rows : []).filter((r) => r && _rxS(r.n)).map((r) => {
     const legs = {}; if (r.legs && typeof r.legs === 'object') for (const k of Object.keys(r.legs)) { const L = Array.isArray(r.legs[k]) ? r.legs[k] : []; legs[_rxS(k, 20).toLowerCase()] = [_rxS(L[0], 20), _rxS(L[1], 30), _rxN(L[2]), _rxN(L[3])]; }
     return { id: _rxS(r.id, 40), x: _rxS(r.x, 40), k: _rxS(r.k, 20), b: _rxS(r.b, 12), n: _rxS(r.n), ag: _rxS(r.ag, 30), g: /^[FM]$/.test(_rxS(r.g, 1).toUpperCase()) ? _rxS(r.g, 1).toUpperCase() : '',
@@ -531,7 +537,7 @@ function _rxRowOk() {
   const was = E.i >= 0 ? M.d.rows[E.i] : null;
   const row = { id: was ? was.id : '', x: _rxS(F['rx-x'], 40), k: F['rx-k'], b: _rxS(F['rx-b'], 12), n, ag: _rxS(F['rx-ag'], 30), g: /^[FM]$/.test(F['rx-g']) ? F['rx-g'] : '',
     r: _rxN(F['rx-r']), gr: _rxN(F['rx-gr']), ar: _rxN(F['rx-ar']), t: _rxS(F['rx-t'], 20), legs, w: was && was.k === F['rx-k'] ? was.w : '', tm: was && was.k === F['rx-k'] ? was.tm : '',
-    ..._rxRun({ ct: F['rx-ct'], p: F['rx-p'], nat: F['rx-nat'], an: F['rx-an'], lc: F['rx-lc'], gt: was ? was.gt : '' }) };
+    ..._rxRun({ ct: F['rx-ct'], p: F['rx-p'], nat: F['rx-nat'], an: F['rx-an'], lc: F['rx-lc'], gt: was ? was.gt : '', lp: was ? was.lp : null }) };
   if (was && row.tm && was.n !== row.n) for (const o of M.d.rows) if (o !== was && o.k === row.k && o.tm === row.tm && o.w === was.n) o.w = row.n;
   if (was) M.d.rows[E.i] = row; else M.d.rows.push(row);
   M.k = row.k; M.ed = null; M.err = ''; M.dirty = true; M.sg = null; _rxDraw();

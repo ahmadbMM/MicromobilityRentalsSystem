@@ -269,6 +269,41 @@ test.describe('@customer:account race results, an aquathlon with its transition'
   });
 });
 
+// A leg's laps (2026-12-08, the S3F U20 Series Jeddah 2, migration 20261208220000): a row's lp {leg: [lap times]} and a
+// contest's lpm {leg: metres a lap} list the laps under their leg in an opened row.
+test.describe('@customer:account race results, a leg with laps', () => {
+  const aq = {
+    v: 1, source: 'sporthive',
+    contests: [{ k: 'jr', name: 'Junior', team: false, d: 'Aquathlon 400 m swim, 1.6 km run', legs: ['swim', 't1', 'run'], lpm: { run: 320 } }],
+    rows: [
+      { id: 'a1', k: 'jr', b: '6', n: 'Yousif Abobakr', g: 'M', r: 1, gr: 1, t: '12:53',
+        legs: { swim: ['05:57', '1:29 min/100m', 2], t1: ['00:50', '', 2], run: ['06:06', '3:49 min/km', 1] }, lp: { run: ['01:07', '01:11', '01:17', '01:16', '01:17'] } },
+      { id: 'a2', k: 'jr', b: '7', n: 'Albaraa Alkatheri', g: 'M', r: 2, gr: 2, t: '13:18',
+        legs: { swim: ['06:13', '1:33 min/100m', 3], t1: ['00:30', '', 1], run: ['06:37', '4:08 min/km', 2] }, lp: { run: ['01:11', '01:13', '01:22', '01:26', '01:27'] } },
+      { id: 'a3', k: 'jr', b: '1', n: 'No Laps', g: 'F', r: 3, gr: 1, t: '15:22', legs: { swim: ['06:19', '', 4], run: ['08:28', '', 3] }, lp: ['01:00'] },
+    ],
+  };
+  test('an opened row lists the run laps with pace, place and the fastest lap; a row without laps has none', async ({ page }) => {
+    const calls: Call[] = [];
+    const it = race({ event: 'S3F U20 Series Jeddah 2', title: 'S3F U20 Series Jeddah 2 results', detail: aq }), card = { ...it }; delete card.detail;
+    await rider(page, { results_popup: { ok: true, item: card, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, calls);
+    await pop(page).locator('.rsl-find').click();
+    const pg = page.locator('#rsl-page');
+    await pg.locator('.rsb-row').nth(1).locator('.rsb-row-b').click();
+    const run = pg.locator('.rsb-open .rsb-leg', { has: page.locator('.rsb-laps') });
+    await expect(run).toHaveCount(1);
+    await expect(run.locator('.rsb-leg-n').first()).toContainText('Run');
+    await expect(run.locator('.rsb-laps-h')).toHaveText(/Laps · 5 × 320 m/);
+    await expect(run.locator('.rsb-lap .rsb-lap-n')).toHaveText([/^Lap 1\s*Fastest lap$/, /^Lap 2$/, /^Lap 3$/, /^Lap 4$/, /^Lap 5$/]);
+    await expect(run.locator('.rsb-lap').first().locator('.rsb-leg-t')).toHaveText('01:11');
+    await expect(run.locator('.rsb-lap').first().locator('.rsb-leg-p')).toHaveText('3:42 min/km');
+    await expect(run.locator('.rsb-lap').first().locator('.rsb-leg-r')).toHaveText('Overall 2/2');
+    await expect(run.locator('.rsb-lap-b > i').first()).toHaveCSS('background-color', 'rgb(31, 154, 90)');
+    await pg.locator('.rsb-row').nth(2).locator('.rsb-row-b').click();
+    await expect(pg.locator('.rsb-open .rsb-laps')).toHaveCount(0);
+  });
+});
+
 test.describe('@customer:account race results, the board', () => {
   test('the pop-up offers Find your result instead of the list; it opens the board on Account > Results', async ({ page }) => {
     const calls: Call[] = [];

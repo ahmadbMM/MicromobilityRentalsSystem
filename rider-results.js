@@ -85,6 +85,10 @@ const RSF_T = {
   onAcc: ['On your account', 'في حسابك', 'Sur votre compte', 'En tu cuenta', 'Na sua conta', 'آپ کے اکاؤنٹ میں', 'आपके खाते में', 'Nasa account mo', 'तपाईंको खातामा', 'আপনার অ্যাকাউন্টে', 'Dalam akaun anda'],
   // a run's own details (2026-12-07, the Def'e 5K: chip and gun time, pace, nationality, the clock)
   // a running race's timing mats are legs s1..s8 (2026-12-07, Masafat's 10K-JED)
+  // a leg's laps (2026-12-08, the S3F U20 Series Jeddah 2: the run's 320 m laps)
+  laps: ['Laps', 'اللفات', 'Tours', 'Vueltas', 'Voltas', 'چکر', 'चक्कर', 'Mga lap', 'चक्कर', 'ল্যাপ', 'Pusingan'],
+  lapN: ['Lap {n}', 'اللفة {n}', 'Tour {n}', 'Vuelta {n}', 'Volta {n}', 'چکر {n}', 'चक्कर {n}', 'Lap {n}', 'चक्कर {n}', 'ল্যাপ {n}', 'Pusingan {n}'],
+  fastLap: ['Fastest lap', 'أسرع لفة', 'Tour le plus rapide', 'Vuelta más rápida', 'Volta mais rápida', 'تیز ترین چکر', 'सबसे तेज़ चक्कर', 'Pinakamabilis na lap', 'सबैभन्दा छिटो चक्कर', 'দ্রুততম ল্যাপ', 'Pusingan terpantas'],
   split: ['Split {n}', 'المقطع {n}', 'Section {n}', 'Tramo {n}', 'Troço {n}', 'حصہ {n}', 'खंड {n}', 'Bahagi {n}', 'खण्ड {n}', 'অংশ {n}', 'Bahagian {n}'],
   chip: ['Chip time', 'وقت الشريحة', 'Temps réel', 'Tiempo neto', 'Tempo de chip', 'چپ ٹائم', 'चिप समय', 'Chip time', 'चिप समय', 'চিপ সময়', 'Masa cip'],
   gun: ['Gun time', 'الوقت الرسمي', 'Temps officiel', 'Tiempo oficial', 'Tempo oficial', 'گن ٹائم', 'गन समय', 'Gun time', 'गन समय', 'গান সময়', 'Masa rasmi'],
@@ -314,7 +318,8 @@ function _rsbRead(d) {
   const contests = d.contests.filter((c) => c && typeof c === 'object' && _rsbS(c.k, 20)).slice(0, 20).map((c) => ({
     k: _rsbS(c.k, 20), name: _rsbS(c.name) || _rsbS(c.k, 20), name_ar: _rsbS(c.name_ar), team: c.team === true, link: _rsfLink(c.link),
     grp: _rsbS(c.grp, 80), grp_ar: _rsbS(c.grp_ar, 80), tab: _rsbS(c.tab, 80), tab_ar: _rsbS(c.tab_ar, 80), pair: c.pair === true && c.team !== true,
-    cert: _rsfLink(_rsbS(c.cert, 500)), lc: _rsbN(c.lc), at: /^\d{1,2}:\d\d(:\d\d)?$/.test(_rsbS(c.at, 8)) ? _rsbS(c.at, 8) : '', legs: (Array.isArray(c.legs) ? c.legs : []).map((x) => _rsbS(x, 20).toLowerCase()).filter(Boolean).slice(0, 8) }));
+    cert: _rsfLink(_rsbS(c.cert, 500)), lc: _rsbN(c.lc), at: /^\d{1,2}:\d\d(:\d\d)?$/.test(_rsbS(c.at, 8)) ? _rsbS(c.at, 8) : '', legs: (Array.isArray(c.legs) ? c.legs : []).map((x) => _rsbS(x, 20).toLowerCase()).filter(Boolean).slice(0, 8),
+    lpm: _rsbLpm(c.lpm) }));
   const byK = new Map(contests.map((c) => [c.k, c]));
   // the races in groups (Victory Lap: a race, then its divisions): only when every contest names its group and there are two
   const grps = contests.every((c) => c.grp) ? [...new Set(contests.map((c) => c.grp))] : [];
@@ -342,6 +347,12 @@ function _rsbRead(d) {
       const xs = R.map((r) => ({ r, L: r.legs.find((y) => y.k === k) })).filter((x) => x.L && Number.isFinite(_rsbSec(x.L.t)));
       if (xs.length) st.legs[k] = { n: xs.length, best: xs.reduce((a, x) => (_rsbSec(x.L.t) < _rsbSec(a.L.t) ? x : a)), avg: Math.round(xs.reduce((a, x) => a + _rsbSec(x.L.t), 0) / xs.length) };
     }
+    // each lap's times across the field (a leg's laps), for a lap's place
+    st.laps = {};
+    for (const r of R) for (const k of Object.keys(r.lp)) {
+      const A = st.laps[k] || (st.laps[k] = []);
+      r.lp[k].forEach((t, j) => { const s = _rsbSec(t); if (Number.isFinite(s)) (A[j] || (A[j] = [])).push(s); });
+    }
     stats[c.k] = st;
   }
   return { contests, rows, stats, grps };
@@ -361,7 +372,7 @@ function _rsbRow(r, i, byK) {
     ct: _rsbS(r.ct, 20), p: _rsbS(r.p, 30), nat: /^[A-Za-z]{2}$/.test(_rsbS(r.nat, 2)) && _rsbS(r.nat, 2).toUpperCase() !== 'IL' ? _rsbS(r.nat, 2).toUpperCase() : '', an: _rsbN(r.an),
     gt: _rsbS(r.gt, 20), // gt: the gun time of a race the organiser ranks by its chip time (`t` is then the chip time; 10K-JED)
     sp: _rsbS(r.sp, 20), h1: _rsbS(r.h1, 20), h2: _rsbS(r.h2, 20), st: clk(r.st), ft: clk(r.ft), // a big run: speed, the halves, the clock at the start and the finish
-    lc: _rsbN(r.lc) }; // a lap race: the laps ridden (2026-12-08, the 3rd Open cycling race) // a big run: speed, the halves, the clock at the start and the finish
+    lc: _rsbN(r.lc), lp: _rsbLp(r.lp) }; // lc: a lap race's laps ridden (2026-12-08, the 3rd Open cycling race); lp: a leg's lap times (the S3F U20 Series Jeddah 2)
 }
 // A big race's numbers come counted by the database (the rows are not here to count): the same shape, every value checked.
 function _rsbBigStats(S0, contests) {
@@ -375,6 +386,35 @@ function _rsbBigStats(S0, contests) {
       win: _rsbS(o(s.win).t, 20) ? { t: _rsbS(o(s.win).t, 20), n: _rsbS(o(s.win).n), w: '' } : null, avg: _rsbN(s.avg) };
   }
   return out;
+}
+// A leg's laps (2026-12-08): a row's lp {leg: [lap time, ...]} and a contest's lpm {leg: metres a lap}, read as the rest.
+function _rsbLp(v) {
+  const o = {}; if (!v || typeof v !== 'object' || Array.isArray(v)) return o;
+  for (const k of Object.keys(v).slice(0, 8)) { const a = Array.isArray(v[k]) ? v[k].slice(0, 30).map((t) => _rsbS(t, 20)) : []; if (a.some((t) => Number.isFinite(_rsbSec(t)))) o[_rsbS(k, 20).toLowerCase()] = a; }
+  return o;
+}
+function _rsbLpm(v) {
+  const o = {}; if (!v || typeof v !== 'object' || Array.isArray(v)) return o;
+  for (const k of Object.keys(v).slice(0, 8)) { const m = Number(v[k]); if (Number.isFinite(m) && m >= 10 && m <= 100000) o[_rsbS(k, 20).toLowerCase()] = Math.round(m); }
+  return o;
+}
+// The laps of one leg, opened: each lap's time, pace (when the race says a lap's length), a bar (longer is faster), the
+// place on that lap across the race, and the fastest lap.
+function _rsbLapsHtml(r, c, k) {
+  const L = r.lp[k]; if (!L || !L.length) return '';
+  const st = S._rsb.d.stats[r.k], F = (st.laps && st.laps[k]) || [], m = c.lpm[k] || 0;
+  const secs = L.map(_rsbSec), ok = secs.filter(Number.isFinite), min = ok.length ? Math.min(...ok) : 0;
+  const fast = ok.length > 1 && secs.filter((s) => s === min).length === 1 ? secs.indexOf(min) : -1;
+  const dist = m ? (m >= 1000 ? `${+(m / 1000).toFixed(2)} km` : `${m} m`) : '';
+  const li = (t, j) => {
+    const s = secs[j]; if (!Number.isFinite(s)) return '';
+    const pace = m ? _rsbHms(Math.round((s * 1000) / m)) + ' min/km' : '';
+    const pl = F[j] && F[j].length > 1 ? 1 + F[j].filter((x) => x < s).length : 0;
+    return `<li class="rsb-lap"><span class="rsb-lap-n">${esc(_rsfT('lapN').replace('{n}', String(j + 1)))}${j === fast ? `<em class="rsb-best">${esc(_rsfT('fastLap'))}</em>` : ''}</span>
+      <span class="rsb-lap-b" aria-hidden="true"><i class="${esc(_rsbLegCls(k, c))}" data-cssv="${_cssv({ '--rsb-w': String(min && s ? Math.round((min / s) * 100) / 100 : 0) })}"></i></span>
+      <span class="rsb-leg-p" dir="ltr">${esc(pace)}</span><span class="rsb-leg-t" dir="ltr">${esc(t)}</span>${pl ? `<span class="rsb-leg-r">${esc(_rsfT('overall'))} <bdi dir="ltr">${pl}/${F[j].length}</bdi></span>` : ''}</li>`;
+  };
+  return `<div class="rsb-laps-w"><p class="rsb-laps-h">${esc(_rsfT('laps'))}${dist ? ` · <bdi dir="ltr">${L.length} × ${esc(dist)}</bdi>` : ''}</p><ol class="rsb-laps">${L.map(li).join('')}</ol></div>`;
 }
 // Seconds from h:mm:ss / mm:ss (Infinity when there is no time, so it sorts last).
 function _rsbSec(t) { const p = String(t || '').split(':'); if (!p[0] || p.some((x, i) => !(i === p.length - 1 ? /^\d{1,3}(\.\d{1,3})?$/ : /^\d{1,3}$/).test(x))) return Infinity; return p.reduce((a, x) => a * 60 + Number(x), 0); }
@@ -746,7 +786,7 @@ function _rsbDetail(r, c) {
       d ? `<span class="${d < 0 ? 'rsb-up' : 'rsb-down'}">${esc(_rsfT(d < 0 ? 'faster' : 'slower').replace('{t}', _rsbHms(Math.abs(d))))}</span>` : ''].filter(Boolean);
     if (L.cum) bits0.push(`${esc(_rsfT('atMat'))} <bdi dir="ltr">${esc(L.cum)}</bdi>`);
     return `<li class="rsb-leg"><span class="rsb-leg-n"><i class="rsb-dot ${esc(_rsbLegCls(L.k, c))}"></i>${esc(_rsbLegName(L.k))}${strong === L.k ? `<em class="rsb-best">${esc(_rsfT('best'))}</em>` : ''}</span>
-      <span class="rsb-leg-p" dir="ltr">${esc(L.pace)}</span><span class="rsb-leg-t" dir="ltr">${esc(L.t)}</span>${bits0.length ? `<span class="rsb-leg-r">${bits0.join(' · ')}</span>` : ''}</li>`;
+      <span class="rsb-leg-p" dir="ltr">${esc(L.pace)}</span><span class="rsb-leg-t" dir="ltr">${esc(L.t)}</span>${bits0.length ? `<span class="rsb-leg-r">${bits0.join(' · ')}</span>` : ''}${_rsbLapsHtml(r, c, L.k)}</li>`;
   };
   const cert = c.cert && r.x ? c.cert.replace('{x}', encodeURIComponent(r.x)) : '';
   const dAvg = st.avg && Number.isFinite(me) && st.n > 1 ? me - st.avg : 0;

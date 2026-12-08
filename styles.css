@@ -17377,6 +17377,15 @@ html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
 .rsb-leg-p{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}
 .rsb-leg-t{font-weight:700;font-variant-numeric:tabular-nums;}
 .rsb-leg-r{grid-column:1/-1;font-size:12px;color:var(--muted);padding-inline-start:15px;}
+.rsb-laps-w{grid-column:1/-1;margin:6px 0 2px;padding-inline-start:15px;}
+.rsb-laps-h{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--muted);}
+.rsb-laps{list-style:none;margin:0;padding:0;}
+.rsb-lap{display:grid;grid-template-columns:minmax(0,auto) minmax(40px,1fr) auto auto;align-items:center;gap:2px 10px;padding:5px 0;border-top:1px dashed var(--border);font-size:13px;}
+.rsb-lap-n{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;}
+.rsb-lap-b{height:6px;border-radius:3px;background:var(--s2);overflow:hidden;}
+.rsb-lap-b>i{display:block;height:100%;width:calc(var(--rsb-w,0) * 100%);border-radius:3px;}
+.rsb-lap .rsb-leg-r{padding-inline-start:0;}
+.rsb-lap-b>i:not(.rsb-l-swim):not(.rsb-l-bike):not(.rsb-l-run){background:#8a939b;}
 .rsb-org{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--green);text-decoration:none;}
 /* Results as a page over the whole screen (the user, 2026-12-06: "a whole page not a pop up"): #rsl-pg, a bar and the page */
 body.rsl-on{overflow:hidden;}
