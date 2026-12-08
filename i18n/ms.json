@@ -12897,5 +12897,10 @@
   "bkCountsAs": "Kira dalam inventori sebagai",
   "bkCountsNone": "Gravel sahaja",
   "bkInclGravel": "termasuk {0} gravel",
-  "bkGravelAs": "{0} dikira sebagai {1}"
+  "bkGravelAs": "{0} dikira sebagai {1}",
+  "wamDone": "Telah dimesej",
+  "srlOn": "Akan lewat",
+  "srlOff": "Tidak lewat",
+  "retCondOut": "Tidak beroperasi",
+  "retOutHeld": "Disimpan untuk"
 }

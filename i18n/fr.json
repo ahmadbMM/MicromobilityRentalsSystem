@@ -12897,5 +12897,10 @@
   "bkCountsAs": "Compter dans l'inventaire comme",
   "bkCountsNone": "Gravel uniquement",
   "bkInclGravel": "dont {0} gravel",
-  "bkGravelAs": "{0} comptés comme {1}"
+  "bkGravelAs": "{0} comptés comme {1}",
+  "wamDone": "Message envoyé",
+  "srlOn": "En retard",
+  "srlOff": "Pas en retard",
+  "retCondOut": "Hors service",
+  "retOutHeld": "Réservé pour"
 }
