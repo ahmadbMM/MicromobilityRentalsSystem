@@ -109,6 +109,8 @@ test.describe('@staff:bookings bkx payment method (17)', () => {
   test('bulk Mark paid: one tap is card, the button beside it asks how', async ({ page }) => {
     await desk(page, [row('e6', 6, 'Solo Six'), row('e7', 7, 'Solo Seven')]);
     await page.evaluate(`S.sfSelected=['e6','e7'];renderStaffQueue()`);
+    const mb = page.locator('#q-bulk .rq-bulkmb'); // a phone folds the bulk line's other actions behind the rows button (bkx 19)
+    if (await mb.isVisible() && (await mb.getAttribute('aria-expanded')) !== 'true') await mb.click();
     await page.locator('#q-bulk .pm-bulk').click();
     await page.locator('.pay-menu-popup').getByRole('menuitem', { name: 'Cash' }).click();
     await expect.poll(() => page.evaluate(`['e6','e7'].map(id=>_qGet(id).pay_method)`)).toEqual(['cash', 'cash']);

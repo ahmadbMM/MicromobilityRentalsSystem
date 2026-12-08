@@ -56289,7 +56289,7 @@ function showPayMenu(id,evt){
   const isHouse=entry.paid&&(entry.price??DEFAULT_PRICE)===0,how=_payHowTxt(entry)?entry.pay_method:'';
   const opts=[
     {label:t('pendingLabel'),mode:'pending',active:!entry.paid},
-    {label:ICON_TICK+t('paidLabel'),mode:'paid',active:entry.paid&&!isHouse}, // one tap, no method asked
+    {label:`${_artIcon('check',13)} ${t('paidLabel')}`,mode:'paid',active:entry.paid&&!isHouse}, // one tap, no method asked
     {label:`${t('onTheHouseLabel')} · SAR 0`,mode:'house',active:isHouse},
   ];
   const act=o=>o.mode==='price'?['showEditPriceModal',id]:o.mode==='wpay'?['_cwDeskPay',id]:o.mode==='wrefund'?['_cwDeskRefund',id]:['togglePayment',id,o.mode];
@@ -56297,13 +56297,13 @@ function showPayMenu(id,evt){
   _payMenuOpen(entry,(_payHeld(entry)?`<div class="pay-menu-note">${esc(t('payHeldNote').replace('{0}',_ksaHm(entry.payHoldUntil)))}</div>`:'')
     +opts.map(o=>btn(o)).join('')
     +`<div class="pm-how" role="group" aria-label="${esc(t('payMethod'))}"><span class="pm-how-l">${esc(t('payMethod'))}</span>${_PAY_HOW.map(m=>btn({label:esc(t(_PAY_HOW_T[m])),mode:m,active:how===m},' pm-m')).join('')}</div>`
-    +[{label:`${esc(t('editPriceBtn'))}…`,mode:'price',act:1},..._cwPayOpts(entry).map(o=>({...o,act:1}))].map(o=>btn(o)).join(''),evt); // the pill is the whole control: price lives here too
+    +[{label:`${_artIcon('pencil',13)} ${esc(t('editPriceBtn'))}…`,mode:'price',act:1},..._cwPayOpts(entry).map(o=>({...o,act:1}))].map(o=>btn(o)).join(''),evt); // the pill is the whole control: price lives here too
 }
 // The pay menu of a booking paid online (2026-11-10): how it was paid (the card's brand and last four, read once when the
 // menu opens) and Refund, which goes through the website's server (an admin's, with the PIN, as every refund).
 function _payOnlMenu(e,evt){
   const card=(S._payCard||{})[e.paymentId];
-  _payMenuOpen(e,`<div class="pay-menu-note pay-menu-onl">${ICON_TICK}${esc(t('payOnline'))} · ${_money(Number(e.card_amount)>0?e.card_amount:_bookingAmount(e))}<span id="pay-menu-card">${card?' · '+esc(card):''}</span></div>`
+  _payMenuOpen(e,`<div class="pay-menu-note pay-menu-onl">${_artIcon('check',12)} ${esc(t('payOnline'))} · ${_money(Number(e.card_amount)>0?e.card_amount:_bookingAmount(e))}<span id="pay-menu-card">${card?' · '+esc(card):''}</span></div>`
     +(isAdmin()&&e.paymentId?`<button type="button" class="pay-menu-opt" data-act="1" data-on-click="${_on("_on_showPayMenu_1",_EV,_EL,['_payBkRefund',e.id])}">${esc(t('payRefundBtn'))}…</button>`:''),evt);
   if(!card&&e.paymentId&&sb)Promise.resolve(sb.from('payments').select('method,brand,last4').eq('id',e.paymentId).limit(1)).then(r=>{
     const p=r&&!r.error&&r.data&&r.data[0];if(!p)return;
