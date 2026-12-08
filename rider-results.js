@@ -40,6 +40,9 @@ const RSF_T = {
   swim: ['Swim', 'السباحة', 'Natation', 'Natación', 'Natação', 'تیراکی', 'तैराकी', 'Paglangoy', 'पौडी', 'সাঁতার', 'Renang'],
   bike: ['Bike', 'الدراجة', 'Vélo', 'Bicicleta', 'Bicicleta', 'سائیکل', 'साइकिल', 'Bisikleta', 'साइकल', 'সাইকেল', 'Basikal'],
   run: ['Run', 'الجري', 'Course à pied', 'Carrera', 'Corrida', 'دوڑ', 'दौड़', 'Takbo', 'दौड', 'দৌড়', 'Larian'],
+  // a triathlon's or aquathlon's transitions (2026-12-08, the S3F U20 Series Jeddah 3), the staff tool's words
+  t1: ['Transition 1', 'الانتقال 1', 'Transition 1', 'Transición 1', 'Transição 1', 'ٹرانزیشن 1', 'ट्रांज़िशन 1', 'Transisyon 1', 'ट्रान्जिसन 1', 'ট্রানজিশন 1', 'Peralihan 1'],
+  t2: ['Transition 2', 'الانتقال 2', 'Transition 2', 'Transición 2', 'Transição 2', 'ٹرانزیشن 2', 'ट्रांज़िशन 2', 'Transisyon 2', 'ट्रान्जिसन 2', 'ট্রানজিশন 2', 'Peralihan 2'],
   finish: ['Finish', 'الوقت النهائي', 'Arrivée', 'Meta', 'Chegada', 'فنش', 'फिनिश', 'Tapos', 'फिनिस', 'ফিনিশ', 'Penamat'],
   sort: ['Sort by', 'ترتيب حسب', 'Trier par', 'Ordenar por', 'Ordenar por', 'ترتیب', 'क्रम', 'Ayusin ayon sa', 'क्रम', 'সাজান', 'Isih mengikut'],
   behind: ['Behind first', 'الفارق عن الأول', 'Écart avec le premier', 'Detrás del primero', 'Atrás do primeiro', 'پہلے سے فرق', 'पहले से अंतर', 'Agwat sa una', 'पहिलोसँगको फरक', 'প্রথম থেকে ব্যবধান', 'Jarak dari pertama'],
@@ -276,7 +279,7 @@ function _rsfOpenId(id) { _rsfOpen(Number(id), null); }
 // language) and `an` (how many are in the age group, for a race that names no groups); a contest's `at` is the gun's
 // time of day, from which a row's start and finish clock are worked out. They add: a Chip time and a Pace column, a
 // sort by chip time, a nationality filter, a Nationalities number, and the facts of an opened row.
-const RSB_LEG_T = { swim: 'swim', bike: 'bike', run: 'run' };
+const RSB_LEG_T = { swim: 'swim', t1: 't1', bike: 'bike', t2: 't2', run: 'run' };
 const RSB_LEG_ORDER = ['swim', 't1', 'bike', 't2', 'run'];
 function _rsbLegAt(k) { const i = RSB_LEG_ORDER.indexOf(String(k).toLowerCase()); return i < 0 ? RSB_LEG_ORDER.length : i; }
 function _rsbLegName(k) { return RSB_LEG_T[k] ? _rsfT(RSB_LEG_T[k]) : /^s[1-8]$/.test(k) ? _rsfT('split').replace('{n}', k.slice(1)) : k; }
@@ -573,8 +576,8 @@ function _rsbDetail(r, c) {
   const bar = tot ? `<div class="rsb-bar" aria-hidden="true">${r.legs.map((L) => { const s = _rsbSec(L.t); return Number.isFinite(s) ? `<span class="rsb-seg rsb-l-${esc(L.k)}" data-cssv="${_cssv({ '--rsb-f': String(s) })}"></span>` : ''; }).join('')}</div>
     <div class="rsb-key">${r.legs.map((L) => `<span><i class="rsb-dot rsb-l-${esc(L.k)}"></i>${esc(_rsbLegName(L.k))}</span>`).join('')}</div>` : '';
   const rank = (label, p, n) => (p ? `<div class="rsb-rank"><span>${esc(label)}</span><strong dir="ltr">${esc(String(p))}${n ? `<small>/${n}</small>` : ''}</strong></div>` : '');
-  // the strongest leg: the best place on a leg, when the places tell two legs apart
-  const ranked = r.legs.filter((L) => L.r), bestR = ranked.length > 1 ? Math.min(...ranked.map((L) => L.r)) : 0;
+  // the strongest leg: the best place on a leg, when the places tell two legs apart (a transition is not a leg one is strong on)
+  const ranked = r.legs.filter((L) => L.r && !/^t[12]$/.test(L.k)), bestR = ranked.length > 1 ? Math.min(...ranked.map((L) => L.r)) : 0;
   const strong = bestR && ranked.filter((L) => L.r === bestR).length === 1 ? ranked.find((L) => L.r === bestR).k : '';
   const legLi = (L) => {
     const F = st.legs[L.k], s = _rsbSec(L.t), d = F && Number.isFinite(s) && F.n > 1 ? s - F.avg : 0;

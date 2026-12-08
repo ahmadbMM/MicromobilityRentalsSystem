@@ -242,6 +242,33 @@ test.describe('@customer:account race results, a chip-ranked run with splits', (
   });
 });
 
+// An aquathlon in age groups (2026-12-08, the S3F U20 Series Jeddah 3): swim, the transition and run; a transition has a
+// name of its own, never the key, and carries no place so it is never the strongest leg.
+test.describe('@customer:account race results, an aquathlon with its transition', () => {
+  const aq = {
+    v: 1, source: 'sporthive',
+    contests: [{ k: 'u15f', name: 'Under 15 Girls', grp: 'Under 15', tab: 'Girls', team: false, d: 'Swim 400 m · Run 1.6 km', legs: ['swim', 't1', 'run'] },
+      { k: 'u15m', name: 'Under 15 Boys', grp: 'Under 15', tab: 'Boys', team: false, d: 'Swim 400 m · Run 1.6 km', legs: ['swim', 't1', 'run'] }],
+    rows: [
+      { id: 'b133', x: '133', k: 'u15f', b: '133', n: 'Hala Aref', g: 'F', r: 1, gr: 1, t: '12:19', legs: { run: ['6:20', '3:58 min/km', 1], swim: ['5:33', '1:23 min/100m', 1], t1: ['0:27', ''] } },
+      { id: 'b140', x: '140', k: 'u15f', b: '140', n: 'Razan Ahmed', g: 'F', r: 2, gr: 2, t: '12:39', legs: { swim: ['5:43', '1:26 min/100m', 2], t1: ['0:30', ''], run: ['6:27', '4:02 min/km', 2] } },
+      { id: 'b101', x: '101', k: 'u15m', b: '101', n: 'Eyad Aref', g: 'M', r: 1, gr: 1, t: '11:09', legs: { swim: ['5:06', '1:17 min/100m', 1], t1: ['0:25', ''], run: ['5:39', '3:32 min/km', 1] } },
+    ],
+  };
+  test('the legs read Swim, Transition 1, Run in the race order', async ({ page }) => {
+    const calls: Call[] = [];
+    const it = race({ event: 'S3F U20 Series Jeddah 3', title: 'S3F U20 Series Jeddah 3 results', detail: aq }), card = { ...it }; delete card.detail;
+    await rider(page, { results_popup: { ok: true, item: card, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, calls);
+    await pop(page).locator('.rsl-find').click();
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-pills .rsb-pill', { hasText: 'Transition 1' })).toHaveCount(1);
+    await expect(pg.locator('.rsb-stat', { hasText: 'Transition 1 · Fastest' })).toContainText('0:27');
+    await pg.locator('.rsb-row').nth(0).locator('.rsb-row-b').click();
+    await expect(pg.locator('.rsb-open .rsb-leg .rsb-leg-n')).toHaveText([/Swim/, /Transition 1/, /Run/]);
+    await expect(pg.locator('.rsb-open .rsb-key')).not.toContainText('t1');
+  });
+});
+
 test.describe('@customer:account race results, the board', () => {
   test('the pop-up offers Find your result instead of the list; it opens the board on Account > Results', async ({ page }) => {
     const calls: Call[] = [];
