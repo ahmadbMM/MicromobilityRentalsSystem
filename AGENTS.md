@@ -6730,3 +6730,28 @@ staff half.
   `_ciBikeMatch`. NOT the session bike pickers or the database's `_type_places` (a session's picked bikes count by
   their own type), and not the CSV import (an imported Gravel bike counts as Gravel only).
 - Spec: tests/gravel-counts-as.spec.ts.
+
+## First names only: a restricted front desk account (2026-12-08)
+
+The user: "create me a front desk role but i want it to be very restricted ... i want customers first names only to be
+visible and no phone number are allowed to be visible even no calls or whatsapp options". An account with
+`staff.pii_min = true` (migration `20261209120000_desk_first_names_only`; set by SQL, the Team page has no switch yet)
+sees riders by first name only, with no phone, email, WhatsApp, birth date, nationality or tags, and cannot call or
+message anyone. The first one is Abdulaziz Bathabit's front desk sign-in (Bookings with Sessions, Lockers and the
+Waitlist, and Workshop; no refund, house, costs, export or undo).
+
+- **The database holds it.** `_staff_pii_min()`. A restrictive select policy `pii_min_block` on every table holding a
+  person's name or contact details; five masked views the account reads instead (`desk_queue_entries`,
+  `desk_customers`, `desk_waitlist_v`, `desk_locker_rentals`, `desk_workshop_jobs`), built by `_desk_views_build()`
+  from `_pii_min_cols(table)` (name cut by `_first_name`, the rest null), written through the INSTEAD OF trigger
+  `_desk_view_write` (no hidden column or id may change, no rider account is edited, the section edit right is checked);
+  `staff_sync` reads the views for this account and gives it no tags; and the PostgREST pre-request
+  `_pgrst_pre_request` (`pgrst.db_pre_request` on the authenticator role) refuses it every RPC outside `_pii_min_rpcs()`.
+- **A new column on one of the five tables** is not in its view until `select public._desk_views_build();` runs again
+  (in the migration that adds it). **A new RPC the desk needs** goes into `_pii_min_rpcs()` only if it returns no name,
+  phone or email, or masks them when `_staff_pii_min()`. **A new table holding people's details** gets `pii_min_block`.
+- **Never drop or rename `_pgrst_pre_request`** while the authenticator role names it: PostgREST would fail every request.
+- **The client** (`_pmSet`, `_pmView`, in `_accessSet` and `_roWrap`): `S._piiMin`, the `pii-min` class on `<html>`,
+  table reads mapped to the views (an upsert becomes an insert), a 30 s refresh (Realtime sends it nothing), the
+  device's rider copy dropped when the kind of account changes, and tel:/sms:/mailto:/WhatsApp links hidden (CSS) and
+  refused (`window.open` and a capturing click guard). `tests/desk-first-names.spec.ts`.

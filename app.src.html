@@ -56711,11 +56711,49 @@ function _accessSet(row,uid){
   S._myView=_modIds(row&&row.modules_view);
   S._myEdit=_modIds(row&&row.modules_edit);
   S._myCaps=row&&row.caps&&typeof row.caps==='object'&&!Array.isArray(row.caps)?row.caps:null; // export, costs, refund, undo (_can, 2026-10-09)
-  try{localStorage.setItem('cq_access',JSON.stringify({uid:String(uid||''),view:S._myView,edit:S._myEdit,caps:S._myCaps}));}catch(_){}
+  _pmSet(!!(row&&row.pii_min));
+  try{localStorage.setItem('cq_access',JSON.stringify({uid:String(uid||''),view:S._myView,edit:S._myEdit,caps:S._myCaps,pm:!!S._piiMin}));}catch(_){}
   if(S.view==='staff'){try{if(!_deskTabOk(S.staffTab))setStaffTab(_firstTab());else renderStaffTabs();}catch(_){}}
 }
 // Until the account's row answers, the lists this device last saw for that account stand.
-(function(){try{const a=JSON.parse(localStorage.getItem('cq_access')||'null');if(a&&a.uid&&a.uid===localStorage.getItem('cq_role_uid')){S._myView=_modIds(a.view);S._myEdit=_modIds(a.edit);S._myCaps=a.caps&&typeof a.caps==='object'?a.caps:null;}}catch(_){}})();
+(function(){try{const a=JSON.parse(localStorage.getItem('cq_access')||'null');if(a&&a.uid&&a.uid===localStorage.getItem('cq_role_uid')){S._myView=_modIds(a.view);S._myEdit=_modIds(a.edit);S._myCaps=a.caps&&typeof a.caps==='object'?a.caps:null;if(a.pm)_pmSet(true);}}catch(_){}})();
+// ── First names only (staff.pii_min, migration 20261209120000; the user, 2026-12-08) ───────────────────────────────
+// A front desk account that sees riders by first name, with no phone, email or WhatsApp, and no way to call or message.
+// The DATABASE holds the line: the rider tables answer this account nothing (pii_min_block), staff_sync and the five
+// desk_* views give it masked rows, and functions outside _pii_min_rpcs() are refused. Here the client reads those
+// views in place of the tables (_pmView, in _roWrap), refreshes every 30 s (Realtime sends it nothing), drops any copy
+// of riders the device kept for another kind of account, and hides and blocks call, WhatsApp, SMS and email links.
+function _pmView(t){return t==='queue_entries'?'desk_queue_entries':t==='customers'?'desk_customers':t==='desk_waitlist'?'desk_waitlist_v':t==='locker_rentals'?'desk_locker_rentals':t==='workshop_jobs'?'desk_workshop_jobs':null;}
+function _pmSet(on){
+  let was=null;try{was=localStorage.getItem('cq_pii_min');}catch(_){}
+  S._piiMin=on;
+  try{document.documentElement.classList.toggle('pii-min',on);}catch(_){}
+  try{localStorage.setItem('cq_pii_min',on?'1':'0');}catch(_){}
+  // a copy made for the other kind of account goes: full rows must never stay on a first-names-only device, and a
+  // masked copy must not stand in for a full one
+  if((was===null&&on)||(was!==null&&(was==='1')!==on)){
+    try{_syncDrop();}catch(_){}
+    S.queue=[];S.customers=[];S.customerTags=[];
+    if(S._staffAuthed)setTimeout(()=>{try{loadData();}catch(_){}},0);
+  }
+  if(on&&!S._pmPoll)S._pmPoll=setInterval(()=>{
+    if(S.view!=='staff'||document.visibilityState!=='visible')return;
+    Promise.resolve(loadDataLight()).then(()=>{try{_renderStaffTab(true);}catch(_){}}).catch(()=>{});
+  },30000);
+  if(!on&&S._pmPoll){clearInterval(S._pmPoll);S._pmPoll=null;}
+}
+function _pmBlockedUrl(u){return /^\s*(tel:|sms:|mailto:|whatsapp:|https?:\/\/([a-z]+\.)?(wa\.me|whatsapp\.com))/i.test(String(u||''));}
+(function(){
+  try{
+    const o=window.open;
+    window.open=function(u,...a){if(S._piiMin&&_pmBlockedUrl(u))return null;return o.call(window,u,...a);};
+    document.addEventListener('click',e=>{
+      if(!S._piiMin)return;
+      const a=e.target&&e.target.closest&&e.target.closest('a[href]');
+      if(a&&_pmBlockedUrl(a.getAttribute('href'))){e.preventDefault();e.stopPropagation();}
+    },true);
+  }catch(_){}
+})();
 // Read-only (#9): while the section on screen is one this account may open but not change, its
 // writes are refused here with one notice. The audit log, the error log and the sales and
 // bookings this device queued elsewhere (the two outbox flushes) still go through. Declared with
@@ -56741,7 +56779,9 @@ function _roWrap(client){
   if(!client||client.__roWrapped)return client;
   const from=client.from.bind(client),rpc=client.rpc.bind(client);
   client.from=function(tbl){
-    const q=from(tbl);
+    const pm=S._piiMin&&_pmView(tbl); // first names only: the masked view stands in for the table (20261209120000)
+    const q=from(pm||tbl);
+    if(pm&&typeof q.upsert==='function')q.upsert=function(rows){return q.insert(rows);}; // a view takes no ON CONFLICT; a duplicate answers 23505, which the outbox handles
     if(_roOkTable(tbl))return q;
     ['insert','update','upsert','delete'].forEach(m=>{const orig=q[m];if(typeof orig==='function')q[m]=function(...a){return _roNow()?_roRefusal():orig.apply(q,a);};});
     return q;

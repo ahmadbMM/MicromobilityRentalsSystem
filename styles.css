@@ -18206,3 +18206,7 @@ body:not(.view-staff) #tab-rsec .rsec-b.active{background:var(--card);color:var(
 .dbd-empty{margin:12px 0;color:var(--ink-2);}
 .dbd-wait-s{height:56px;}
 @media (forced-colors:active){.dbd-pmd{forced-color-adjust:none;border:1px solid CanvasText;}}
+
+/* First names only (staff.pii_min, 20261209120000): no call, WhatsApp, SMS or email links on this account's screens */
+html.pii-min a[href^="tel:"],html.pii-min a[href^="sms:"],html.pii-min a[href^="mailto:"],html.pii-min a[href^="whatsapp:"],
+html.pii-min a[href*="wa.me"],html.pii-min a[href*="whatsapp.com"]{display:none!important}
