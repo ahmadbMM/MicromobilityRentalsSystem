@@ -16116,7 +16116,7 @@ body.view-staff .sh-more{white-space:nowrap;border:1px solid var(--sf-ctl,var(--
 body.view-staff .sh-more .sh-dt{display:none;}
 @media (min-width:768px){body.view-staff .sh-more.sh-ph{display:none!important;}}
 body.view-staff .row-sheet .rmt-tile>svg{width:20px;height:20px;flex-shrink:0;color:var(--green-d);}
-body.view-staff .row-sheet .rmt-tile:disabled{opacity:.5;cursor:not-allowed;}
+body.view-staff .row-sheet .rmt-tile:disabled,body.view-staff .row-sheet .rmt-tile[aria-disabled="true"]{opacity:.5;cursor:not-allowed;}
 /* a share that runs stays in the header with its Stop; which role it is, the words after it say */
 body.view-staff #tab-queue .rq-hacts .live-share{display:inline-flex;align-items:center;gap:8px;margin:0;}
 body.view-staff #tab-queue .rq-hacts .live-share select{display:none;}

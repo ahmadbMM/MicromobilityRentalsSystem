@@ -19611,6 +19611,7 @@ function _rowMenu(id,items,title,who){
     const svg=!it.ic&&/^\s*(<svg[\s\S]*?<\/svg>)/.exec(it.label); // a header button's own icon (_shItems)
     btn.innerHTML=it.danger?_rsText(it.label):`${it.ic?_artIcon(it.ic,20):svg?svg[1]:''}<span class="rmt-tl">${_rsText(it.label)}</span>`;
     if(it.off){btn.disabled=true;btn.title=it.tip||'';}
+    else if(it.lock){btn.setAttribute('aria-disabled','true');btn.title=it.tip||'';} // locked: looks off, and the tap says why (_whyLocked)
     btn.addEventListener('click',ev=>{ev.stopPropagation();close();it.act();});
     return btn;
   }
@@ -19642,7 +19643,7 @@ function _rowMenu(id,items,title,who){
 function _shItems(html){
   const tp=document.createElement('template');tp.innerHTML=html||'';
   return[...tp.content.querySelectorAll('button,a[href]')].map(b=>{const c=b.className||'';
-    return{label:b.innerHTML.trim()+(b.textContent.trim()?'':' '+esc(b.title||b.getAttribute('aria-label')||'')),act:()=>_shRun(b.outerHTML),danger:/\b(btn-red|ss-c-red|sh-danger)\b/.test(c),off:b.disabled,tip:b.title,desk:/\bhide-mobile\b/.test(c)};});
+    return{label:b.innerHTML.trim()+(b.textContent.trim()?'':' '+esc(b.title||b.getAttribute('aria-label')||'')),act:()=>_shRun(b.outerHTML),danger:/\b(btn-red|ss-c-red|sh-danger)\b/.test(c),off:b.disabled,lock:b.getAttribute('aria-disabled')==='true',tip:b.title,desk:/\bhide-mobile\b/.test(c)};});
 }
 // A control that is locked says why when tapped: a title never shows on a touch screen (UX round 2026-12-08). The button
 // is aria-disabled, not disabled, so the tap arrives; the reason is the title's own words, as an error.
@@ -25255,12 +25256,14 @@ async function _ormSet(sid,on){
   let r;try{r=await sb.rpc('open_reminder_set',{p_id:c.id,p_token:c.session_token,p_session:sid,p_on:on});}catch(e){r={error:e};}
   S._ormBusy=false;
   const d=r&&!r.error&&r.data,m=S._orm&&S._orm.id===c.id?S._orm:(S._orm={id:c.id,ids:[],part:1});
+  let say=null;
   if(r&&r.error&&_rpcAbsent(r.error))S._ormOff=true;
   else if(d&&d.ok===true){m.ids=m.ids.filter(x=>x!==sid);if(on)m.ids.push(sid);}
-  else if(d&&d.error==='open'){_errNote(t('ormIsOpen'));_bwLoad(true);} // it opened meanwhile: the list is read again and the date becomes bookable
-  else _errNote(t(d&&d.error?'ormNo':'errConnection'),1);
+  else if(d&&d.error==='open'){say=[t('ormIsOpen'),0];_bwLoad(true);} // it opened meanwhile: the list is read again and the date becomes bookable
+  else say=[t(d&&d.error?'ormNo':'errConnection'),1];
   if(S.view==='customer'&&S.custTab==='register')renderRegister();
   if(d&&d.ok===true)_ormOpen(sid);else closeConfirm(); // the pop-up says what it holds now: Reminder set and Remove, or the two offers again
+  if(say)_errNote(say[0],say[1]); // after the pop-up has gone: a notice drawn inside it would go with it
 }
 // ── A calendar address of the rider's own (new features build F27, 2026-11-13) ────────────────────────────────
 // Account, Settings, "Calendar": a centred pop-up with Add to my calendar (a webcal link), Copy the address and
@@ -27653,7 +27656,7 @@ function _lkTkHtml(g,sess,past,lk){
         <bdi class="cu-fw800-13">${esc(_sar(fee||(r&&r.price)||0))}</bdi>
       </div>`;}).join('')}
     ${own.map(r=>`<div class="cu-tk-ad">
-        <span class="cu-tk-ad-name"><bdi>${esc(_lkPeriodTxt(r.period))}</bdi>${r.code?` · <b class="lk-code"><bdi>${esc(String(r.code))}</bdi></b>`:''}</span>
+        <span class="cu-tk-ad-name"><bdi>${esc(_lkPeriodTxt(r.period))}</bdi>${r.code?` · <b class="lk-code">${_ltrH(esc(String(r.code)))}</b>`:''}</span>
         <bdi class="cu-fw800-13">${esc(r.paid?t('lkPaidWallet'):_sar(r.price||0))}</bdi>
       </div>`).join('')}
   </div>`;

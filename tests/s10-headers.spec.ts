@@ -132,7 +132,12 @@ test.describe('@staff:bookings s10 section header', () => {
     const names = (await tileNames(page)).join('|');
     for (const n of ['Mark full', 'Close bike types', 'Close out (7)', 'Copy link', 'Riders CSV', 'Clone', 'Print lead sheet']) expect(names).toContain(n);
     await expect(sheet(page).locator('.rmt-foot .rmt-tile')).toHaveText(['Close', 'Cancel session (7)', 'Delete']);
-    await expect(sheet(page).locator('.rmt-foot').getByRole('menuitem', { name: 'Delete' })).toBeDisabled(); // it has bookings
+    // it has bookings: locked (aria-disabled since the UX round, 2026-12-08), and the tap says why instead of deleting
+    const del = sheet(page).locator('.rmt-foot').getByRole('menuitem', { name: 'Delete' });
+    await expect(del).toHaveAttribute('aria-disabled', 'true');
+    await del.click({ force: true }); // Playwright counts aria-disabled as not enabled; a finger's tap arrives
+    await expect(page.getByRole('alert').filter({ hasText: 'Has bookings' }).or(page.locator('.act-err', { hasText: 'Has bookings' })).first()).toBeAttached();
+    expect(await page.evaluate(`allSessions().some(s=>s.session_date==='${TODAY}')`)).toBe(true);
   });
 
   test('a sales receipt: Print and ⋯ (Edit, Share, Changes; Refund and Void at the foot)', async ({ page }) => {

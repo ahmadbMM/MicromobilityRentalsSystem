@@ -172,7 +172,7 @@ test.describe('@customer:reserve Remind me when booking opens', () => {
     await expect(btn(page, MF)).toHaveText('Remind me');
     await btn(page, MF).click();
     await pop(page).getByRole('button', { name: 'Tell me in Updates' }).click();
-    await expect(page.locator('.toast.error')).toContainText('Booking is open now');
+    await expect(page.locator('#err-note')).toContainText('Booking is open now'); // a rider's problem stays as the one notice, not a toast (UX round, 2026-12-08)
     await expect(pop(page)).toHaveCount(0);
   });
 

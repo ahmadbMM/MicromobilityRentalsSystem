@@ -121,7 +121,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = new URL('../', import.meta.url);
   const rd = (p) => readFileSync(new URL(p, root), 'utf8');
   const parts = readdirSync(new URL('staff-parts/', root)).filter((f) => f.endsWith('.js')).map((f) => rd('staff-parts/' + f));
-  const css = rd('styles.css'), cust = rd('index.html') + '\n' + rd('app.js') + '\n' + rd('rider-survey.js'), staff = rd('staff.js') + '\n' + parts.join('\n');
+  const rparts = readdirSync(new URL('rider-parts/', root)).filter((f) => f.endsWith('.js')).map((f) => rd('rider-parts/' + f)); // the rider parts' classes are the customer's, as the build reads them
+  const css = rd('styles.css'), cust = rd('index.html') + '\n' + rd('app.js') + '\n' + rd('rider-survey.js') + '\n' + rparts.join('\n'), staff = rd('staff.js') + '\n' + parts.join('\n');
   if (process.argv.includes('--stats')) {
     const isStaff = staffRuleTest(cust, staff); const n = { size: new Map(), weight: new Map(), radius: new Map() };
     (function walk(text) {

@@ -354,7 +354,7 @@ test.describe('@customer:reserve lockers', () => {
     await page.evaluate(`_lkMineLoad(null,true)`);
     await page.waitForFunction(`_lkMine().length===1`);
     const html = await page.evaluate(`_lkTkHtml([entryFromDB(${JSON.stringify(held)})],_sessGet('s1'),false)`);
-    expect(html).toContain('<bdi>7</bdi>');
+    expect(html).toContain('<bdi dir="ltr" translate="no">7</bdi>'); // a code keeps its order and is not translated (UX round, 2026-12-08)
     expect(html).toContain('9 PM - 11 PM');
     expect(html).not.toContain('lkTkRemove'); // its key was given: no Remove
     expect(await page.evaluate(`addonLineItems([{id:'locker',qty:1,p:10}])[0].name`)).toBe('Locker');
@@ -583,7 +583,7 @@ test.describe('@customer:reserve lockers round two', () => {
     await page.evaluate(`_lkMineLoad(null,true)`);
     await page.waitForFunction(`_lkMine().length===1`);
     const html = await page.evaluate(`_lkTkHtml([entryFromDB(${JSON.stringify(held)})],_sessGet('s1'),false)`);
-    expect(html).toContain('<bdi>7</bdi>');
+    expect(html).toContain('<bdi dir="ltr" translate="no">7</bdi>'); // a code keeps its order and is not translated (UX round, 2026-12-08)
     expect(html).toContain('Paid from your wallet');
     await page.evaluate(`_lkOfferLoad('s1',true);_lkBoardLoad('${TODAY}',true)`);
     await page.waitForFunction(`!!_lkOffer('s1')&&!!_lkBoard('${TODAY}')`);
