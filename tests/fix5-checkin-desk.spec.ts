@@ -68,6 +68,7 @@ test.describe('@staff:checkin the payment carried into the bike picker', () => {
     const p = patches(page, 'queue_entries');
     const ci = checkins(page);
     await page.evaluate(`showCheckinModal('q1')`);
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     await page.locator('#checkin-modal .bkm-alink').click();
     await expect.poll(() => page.evaluate('S.modalRider')).toBe('q1');
     await expect(page.locator('#bkm-carry')).toHaveCount(0);
@@ -82,6 +83,7 @@ test.describe('@staff:checkin the payment carried into the bike picker', () => {
     const p = patches(page, 'queue_entries');
     await page.evaluate(`showCheckinModal('q1')`);
     await payPaid(page).click();
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     await page.locator('#checkin-modal .bkm-alink').click();
     await expect(page.locator('#bkm-carry')).toContainText('Paid');
     await page.evaluate(`(async()=>{S.modalBikes=['b1'];await confirmAssign();})()`);
@@ -92,6 +94,7 @@ test.describe('@staff:checkin the payment carried into the bike picker', () => {
     await boot(page, fx);
     await page.evaluate(`showCheckinModal('q1')`);
     await payPaid(page).click();
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     await page.locator('#checkin-modal .bkm-alink').click();
     await expect(page.locator('#bkm-carry')).toBeVisible();
     await page.locator('#bike-modal .pay-toggle.house').click();

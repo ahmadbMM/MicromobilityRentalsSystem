@@ -12891,5 +12891,7 @@
   "srlOn": "Vai atrasar",
   "srlOff": "Não vai atrasar",
   "retCondOut": "Fora de serviço",
-  "retOutHeld": "Reservada para"
+  "retOutHeld": "Reservada para",
+  "ckxMore": "Mais detalhes",
+  "ckxNoMatch": "Nenhuma reserva de hoje corresponde."
 }

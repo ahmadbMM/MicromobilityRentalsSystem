@@ -8000,29 +8000,36 @@ body.view-staff .web-ed-list-foot{display:flex;gap:10px;align-items:center;margi
 #checkin-modal .ci-chain .btn-sm{min-height:var(--sf-ctl-size);max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #checkin-modal .ci-chain .btn-sm[disabled]{opacity:.45;cursor:default;}
 #checkin-modal .ci-chain-pos{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;}
-@media(min-width:1024px){
-  body.view-staff.view-staff #checkin-modal .modal-backdrop.ci-drawer-bg{justify-content:flex-end;align-items:stretch;padding:0;
-    background:rgba(17,21,18,.14);backdrop-filter:none;-webkit-backdrop-filter:none;}
-  body.view-staff #checkin-modal .ci-drawer-bg>.modal-box{max-width:none!important;width:min(480px,100vw);height:100vh;max-height:100vh;height:100dvh;max-height:100dvh; /* dvh: on an iPad the toolbar covered the foot (bug hunt 2026-10-28) */
-    margin:0;border-radius:0;border-start-start-radius:var(--sf-r-pop);border-end-start-radius:var(--sf-r-pop);border-width:0;border-inline-start:1px solid var(--sf-line2);animation:ciDrawerIn .22s cubic-bezier(.2,.8,.2,1) both;}
-  html[dir="rtl"] body.view-staff #checkin-modal .ci-drawer-bg>.modal-box{animation-name:ciDrawerInRtl;}
-}
-/* Docked at 1280px and up (staff round s10, D4; the owner, 2026-11-10): no scrim, under the top bar, and the roster stays in use
-   beside it - the backdrop lets every tap through and only the panel takes them; body.ci-dock (set while a check-in is open,
-   _ciPaint / closeCheckinModal) makes the page room for it. Narrower screens keep the drawer over its light scrim, phones the sheet. */
-@media(min-width:1280px){
-  body.view-staff{--ci-dock-w:clamp(400px,32vw,480px);}
-  body.view-staff.view-staff #checkin-modal .modal-backdrop.ci-drawer-bg{top:var(--topbar-h,56px);background:transparent;pointer-events:none;animation:none;}
-  body.view-staff #checkin-modal .ci-drawer-bg>.modal-box{pointer-events:auto;width:var(--ci-dock-w);height:calc(100dvh - var(--topbar-h,56px));max-height:calc(100dvh - var(--topbar-h,56px));
-    border-end-start-radius:0;box-shadow:var(--sf-sh-2,0 8px 24px rgba(16,19,18,.14));}
-  body.view-staff.ci-dock #view-staff .view-main{padding-inline-end:calc(var(--ci-dock-w) + 16px);}
-  /* both side panels open (the account window's, D5, is on the same edge): the one opened last is on top; the page keeps
-     the account window's wider room (body.ah-side), which serves either */
-  body.view-staff.ci-top #checkin-modal .modal-backdrop{z-index:201;}
-}
-@keyframes ciDrawerIn{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
-@keyframes ciDrawerInRtl{from{transform:translateX(-24px);opacity:.6}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){body.view-staff #checkin-modal .ci-drawer-bg>.modal-box{animation:none;}}
+/* One centred pop-up on every screen (the owner, 2026-12-08): the side panel of 1024px and the dock of 1280px, which squeezed
+   the page beside it, are gone. Opened over the account window's side panel it is above it (body.ci-top). */
+@media(min-width:768px){#checkin-modal .bkm-cbox{max-width:480px;}}
+body.view-staff.ci-top #checkin-modal .modal-backdrop{z-index:201;}
+/* More details: one fold for what a check-in rarely needs (_ciMoreHtml). */
+#checkin-modal .ci-more{margin-top:12px;border-top:1px solid var(--sf-line2,var(--border));}
+#checkin-modal .ci-more-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 0;background:transparent none;border:0;color:var(--text);font:inherit;font-size:var(--sf-fs-sm);font-weight:600;text-align:start;cursor:pointer;}
+#checkin-modal .ci-more-btn:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:var(--sf-r-xs);}
+#checkin-modal .ci-more-btn .art-ic{flex:none;color:var(--muted);}
+#checkin-modal .ci-more-body>.ci-chain{margin-top:0;}
+#checkin-modal .ci-payg>.bkm-money{margin:2px 0 8px;}
+/* Paid with (optional): Cash / Card / Bank transfer under a Paid choice - the check-in, the return sheets, the pay menu. */
+.pm-how{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.pm-how-l{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);margin-inline-end:2px;}
+.pm-how .pm-m.toggle-btn{flex:1 1 0;min-width:0;min-height:36px;padding:6px 8px;font-size:var(--sf-fs-xs);}
+.modal-backdrop.row-sheet-bg.pay-menu-c{align-items:center;justify-content:center;padding:12px;}
+.pay-menu-c .row-sheet,html[dir="rtl"] .pay-menu-c .row-sheet{width:min(360px,100%);height:auto;max-height:85svh;border-radius:var(--sf-r-sheet);border:1px solid var(--border);animation-name:rowSheetUp;}
+.pay-menu-c .row-sheet-list{flex:none;}
+.pay-menu-c .pm-how{margin:0;padding:10px 18px;border-bottom:1px solid var(--border);}
+.pay-menu-c .pm-how .pay-menu-opt.pm-m{flex:1 1 0;width:auto;min-height:40px;justify-content:center;padding:8px;border:1px solid var(--border);border-radius:var(--sf-r-ctl,8px);font-size:var(--sf-fs-sm);}
+.pay-menu-c .pm-how .pay-menu-opt.pm-m.active{border-color:var(--green);}
+.pay-menu-c .pay-menu-opt .cu-ic{flex:none;}
+.pay-how-t{margin-inline-start:4px;font-weight:500;opacity:.8;}
+.pm-bulk.btn-sm{padding-inline:8px;margin-inline-start:-4px;}
+/* The scanner's find box: a line per booking, Check in beside the riders still expected. */
+#scan-modal .scan-fl{text-align:start;}
+#scan-modal .scan-fr{display:flex;align-items:center;gap:6px;border-top:1px solid rgba(var(--tint-rgb),.06);}
+#scan-modal .scan-fr:first-child{border-top:0;}
+#scan-modal .scan-fr .mw-sug{flex:1 1 auto;min-width:0;border-top:0;min-height:44px;}
+#scan-modal .scan-fr-in{flex:none;margin-inline-end:8px;}
 
 /* ── The NFC receipt on the phone that tapped the tag (Claude Design #5) ── */
 #checkin-modal .ci-nfc-rcpt{margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(var(--green-rgb),.35);background:rgba(var(--green-rgb),.06);border-radius:var(--r-md);display:flex;flex-direction:column;gap:4px;}

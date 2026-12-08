@@ -12891,5 +12891,7 @@
   "srlOn": "Mahuhuli",
   "srlOff": "Hindi mahuhuli",
   "retCondOut": "Hindi magagamit",
-  "retOutHeld": "Nakareserba kay"
+  "retOutHeld": "Nakareserba kay",
+  "ckxMore": "Higit pang detalye",
+  "ckxNoMatch": "Walang booking ngayong araw na tumutugma."
 }

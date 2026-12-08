@@ -1503,9 +1503,9 @@ Check-in and bike handling at the booth (the owner's first pain). Client only; `
   let a page use the torch gets no button. `toggleScanTorch` sets it with `applyConstraints({advanced:[{torch}]})`;
   `_scanTorch` lasts the page's life (not stored), so Keep scanning and a later open come back lit. The torch goes out
   with the track. Spec: tests/scan-torch.spec.ts (a canvas stream with a stubbed torch).
-- **Open the next rider is REMOVED** (the `cq_ci_next` toggle, 2026-10-04/09; the owner, 2026-10-11): after a single
-  rider's Confirm the check-in closes and focus goes back to the roster (`_ciAfterConfirm`). The next rider opens by
-  itself only inside a party or a scanned batch.
+- **The next rider (the owner, 2026-10-11 and 2026-12-08):** after a Confirm the next rider opens by itself ONLY inside
+  a party or a scanned list (`_ciNextOrDone`, `_ciPartyRest`); a single rider's Confirm opens nobody. The "Open the next
+  rider" toggle (`cq_ci_next`) is gone. Spec: tests/bkx-checkin.spec.ts.
 - **Not here yet**: `_notHere(e)` (waiting, today's ride, past `_sessStart`) is the `nothere` status filter
   and a stat chip; the rows keep their call / WhatsApp pair.
 - **This device** (Settings): Keep screen on at the desk (`cq_wake`, default on; `_wakeSync` holds a screen
@@ -4768,7 +4768,29 @@ Builder "flows" of the s10 round (items 6, 10, D2, D4 of `reports/Staff website 
   so History > Log can undo it. Riders who owe keep their own drawer: the drawer stays on them, or, when the open
   rider went in, `_ciCloseForNext` + `_ciAfterConfirm` open the party's next rider. Paid stays preselected (D3,
   unchanged).
-- **Docked check-in (D4, owner yes):** at `min-width:1280px` the check-in drawer sits under the top bar with no scrim.
+- **The check-in is one centred pop-up (bkx 15, the owner, 2026-12-08; this replaces the docked panel described below):**
+  no side panel at 1024px, no dock at 1280px, `_ciDock()` is gone and the page under it never moves; `body.ci-dock` only
+  says a check-in is open (`_wakeSync`). Essentials first: title, height/type, the notes and marks, the waiver line, party
+  steps, the Bike field, Payment (the amount is said ONCE, on `#ci-money`; Confirm reads "Confirm · Paid"), a deposit to
+  take, the bike type, the collection area, a locker booked for the rider. `_ciMoreHtml` folds the rest under **More
+  details** (`#ci-more-btn`, `S._ciMore`): the Previous/Next chain, Assign bike…, the add-a-locker offer, the Status
+  radios, To staff list / Add a booking / Emergency contact. The fold is closed for every rider opened, stands open
+  while Status is not Check in, and closing it takes Status back to Check in. A spec that uses a folded block opens it
+  first (`S._ciMore=true;renderCheckinModal()`). The desk keys `[` `]` `X` (`_kbDesk`) open the fold when what they press is
+  in it. The Saturday ride keeps its three buttons (`_ciSatRender`).
+- **How a rental was paid is optional (bkx 17, 2026-12-08):** `_PAY_HOW` = cash / card / bank, offered as one tap in the
+  pay menu (`showPayMenu` → `_payMenuOpen`, a centred pop-up, no inline position), the check-in (`S._ciHow`,
+  `_payHowChips`), both return sheets (`S._retHow`) and beside the bulk Mark paid (`_bulkPayHow`). Plain Paid is still one
+  tap and still writes `card` (or keeps a method already said). A transfer to MicroMobility's account is **`bank`**, never
+  `transfer`: `transfer` is the organiser's money (`_paidToOrg`), which no total counts, here or in `_mt_core`. `bank` is
+  revenue and neither card nor drawer cash (`_mnySplit`). Bulk return and the party / group / History Mark paid still
+  write `card`. The pay pill says the method beside Paid (`.pay-how-t`) for cash and bank only: card is what plain Paid
+  writes, so every older paid row would say it.
+- **The scanner's find box (bkx 16, 2026-12-08):** `#scan-find-q` under the camera (`_scanFindHtml`, not while a check-in
+  is open, not for volunteers or the Door): the roster's `_searchHit` over today's bookings; a pick goes through
+  `_scanTicket` as a scan of that ticket would, and Check in on a line runs `_expressCheckin` for that rider. Express
+  says "No waiver yet" in amber when it lets such a rider in.
+- **Docked check-in (D4, owner yes; SUPERSEDED 2026-12-08, see above):** at `min-width:1280px` the check-in drawer sits under the top bar with no scrim.
   The backdrop is `pointer-events:none` and the panel `auto`, so the roster beside it takes taps. `body.ci-dock`
   (set in `_ciPaint`, cleared in `closeCheckinModal`) gives `#staff-main` an end padding of `--ci-dock-w`. `_ciDock()`
   makes the dialog `aria-modal="false"`, and the global Tab handler does not trap it. The focus manager still moves

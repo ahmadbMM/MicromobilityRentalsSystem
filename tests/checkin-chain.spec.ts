@@ -21,6 +21,7 @@ test('Previous and Next walk the riders still to check in, and keep what was set
   await page.evaluate(`setStaffTab('queue')`);
   await page.evaluate(`showCheckinModal('e1')`);
   const modal = page.locator('#checkin-modal');
+  await modal.locator('#ci-more-btn').click(); // the chain is under More details (2026-12-08)
   const chain = modal.locator('.ci-chain');
   await expect(chain.locator('.ci-chain-pos')).toHaveText('1 / 3'); // the active rider is not in it
   await expect(chain.locator('.ci-prev')).toBeDisabled();
@@ -29,17 +30,20 @@ test('Previous and Next walk the riders still to check in, and keep what was set
   await modal.getByRole('button', { name: 'Road', exact: true }).click();
   await chain.locator('.ci-next').click();
   await expect(modal.getByText('#2 Badr Omar')).toBeVisible();
+  await modal.locator('#ci-more-btn').click(); // closed again for each rider
   await expect(chain.locator('.ci-chain-pos')).toHaveText('2 / 3');
   await chain.locator('.ci-next').click();
   await expect(modal.getByText('#4 Dana Faisal')).toBeVisible();
+  await modal.locator('#ci-more-btn').click();
   await expect(chain.locator('.ci-next')).toBeDisabled();
   await chain.locator('.ci-prev').click();
+  await modal.locator('#ci-more-btn').click();
   await chain.locator('.ci-prev').click();
   await expect(modal.getByText('#1 Ali Saad')).toBeVisible();
   await expect(modal.getByRole('button', { name: 'Road', exact: true })).toHaveClass(/active/);
 });
 
-test('on a desktop the check-in is a panel at the side, the roster still in view', async ({ page }) => {
+test('on a desktop the check-in is a centred pop-up (2026-12-08; it was a panel at the side)', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await stubSupabase(page, { sessions, queue_entries: queue, bikes: [] });
   await unlockStaff(page);
@@ -47,12 +51,11 @@ test('on a desktop the check-in is a panel at the side, the roster still in view
   await waitForSb(page);
   await page.evaluate(`setStaffTab('queue')`);
   await page.evaluate(`showCheckinModal('e2')`);
-  const box = await page.locator('#checkin-modal .ci-drawer-bg > .modal-box').boundingBox();
+  const dlg = page.locator('#checkin-modal .ci-drawer-bg > .modal-box');
+  await dlg.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const box = await dlg.boundingBox();
   expect(box).not.toBeNull();
-  expect(Math.round(box!.x + box!.width)).toBeGreaterThanOrEqual(1360);
+  expect(Math.abs((box!.x + box!.width / 2) - 683)).toBeLessThan(8);
   expect(box!.width).toBeLessThanOrEqual(481);
-  // docked under the top bar since staff round s10 (D4): the rest of the height, to the foot
-  const top = await page.evaluate(`document.getElementById('topbar').offsetHeight`) as number;
-  expect(Math.round(box!.y)).toBeLessThanOrEqual(top + 1);
-  expect(Math.round(box!.y + box!.height)).toBeGreaterThanOrEqual(898);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(900);
 });

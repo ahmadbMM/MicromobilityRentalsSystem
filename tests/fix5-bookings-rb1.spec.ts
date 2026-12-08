@@ -234,6 +234,7 @@ test.describe('@staff:bookings rb1 roster (2026-10-05)', () => {
     await page.evaluate(`setStaffTab('queue');setSfSession('s0');S.sfSort='name';S.sfSortDir=1;renderStaffQueue()`);
     expect(await page.evaluate('S._qOrder')).toEqual(['e1', 'e3', 'e2']);
     await page.evaluate(`showCheckinModal('e1')`);
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     await expect(page.locator('#checkin-modal .ci-chain .ci-next')).toContainText('Zed');
   });
 

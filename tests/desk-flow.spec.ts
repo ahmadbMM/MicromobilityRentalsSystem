@@ -71,9 +71,10 @@ test('Confirm on the check-in modal says what it records for the payment', async
   await queue(page);
   await page.evaluate(`showCheckinModal('w1')`);
   const btn = page.locator('#ci-confirm');
-  await expect(btn).toContainText(/Confirm · Paid SAR \d/); // the amount too (2026-10-09, D11)
+  await expect(btn).toHaveText('Confirm · Paid'); // the amount is said once, on the payment line (2026-12-08; on the button too since 2026-10-09)
+  await expect(page.locator('#ci-money')).toContainText(/SAR \d/);
   await page.evaluate(`_on_renderCheckinModal_3(null,null,'pending')`);
-  await expect(btn).toContainText(/Confirm · Pending SAR \d/);
+  await expect(btn).toHaveText('Confirm · Pending');
 });
 
 // The Give bike step is gone (the owner 2026-10-12; removed 2026-12-08): checked in is on a bike, number or not.
