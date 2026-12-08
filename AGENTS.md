@@ -6237,6 +6237,15 @@ the website.
   `bnavBook5` (shorter in French and Tagalog); the gliding pill follows the picked button's box (`_bnavPill` /
   `_bnavPillSet`, `--pl` / `--pw`, a ResizeObserver). New keys tabResults, rsecRaces, rsecBoards, rslMine, bnavResv5,
   bnavBook5 (rslTitle went). Specs: race-results, distance-leaderboards, member-hub.
+- **No head counts on the results board (2026-12-08; the user: "the full race board still shows finisher counts and
+  "place of N"", the owner's rule: customers never see head counts).** The board riders see (`rider-results.js`, also what
+  staff open as "the board as riders see it") shows no count of people anywhere: no "N finishers" / "N teams" line (the
+  `.rsb-count` paragraph is gone), no Finishers / Teams card (nor its women / men split) and no Nationalities card in the
+  contest in numbers (Fastest, Average and each leg's fastest stay), no "(n)" after an age group or a nationality in the
+  filters, no "/N" after a place (overall, gender, age group, a leg's, a lap's), no "Top N%", and the staff-linked pop-up
+  says the place alone. A plain place stays. The stats (`st.n`, `st.g`, `st.ag[..].n`, `st.nat`) are still counted for the
+  average, the gaps and the filters' lists, never drawn. Keys finishers, teams, teamsN, finN, top, nats went. Staff
+  screens (People > Results, staff-results.js) keep their counts. The website's board mirrors it.
 
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)
