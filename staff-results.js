@@ -171,6 +171,28 @@ function _rxRead(d) {
   });
   return { source: ok ? _rxS(d.source, 40) : '', contests, rows };
 }
+// A big race (its rows are in the database's table, migration 20261208230000): the working copy holds the linked rows,
+// the rows whose name is an account's (staff_result_suggest) and the rows a search finds (result_rows). Nothing is edited.
+function _rxBigAdd(M, list) {
+  const got = _rxRead({ contests: M.d.contests, rows: Array.isArray(list) ? list : [] }).rows, have = new Set(M.d.rows.map((r) => r.id));
+  let n = 0; for (const r of got) if (r.id && !have.has(r.id) && M.d.contests.some((c) => c.k === r.k)) { M.d.rows.push(r); have.add(r.id); n++; }
+  if (n) M.sg = null;
+  return n;
+}
+async function _rxBigSugg() {
+  const M = _rxM(), a = await _rxRpc('staff_result_suggest', { p_rid: M.id });
+  if (_rxM() !== M || !a || a.error || !Array.isArray(a.data)) return;
+  if (_rxBigAdd(M, a.data.map((x) => x && x.row))) _rxDraw();
+}
+function _rxBigFind(v) {
+  const M = _rxM(), q = String(v || '').trim().slice(0, 60);
+  clearTimeout(M.bigT); if (q.length < 2) return;
+  M.bigT = setTimeout(async () => {
+    const a = await _rxRpc('result_rows', { p_rid: M.id, p: { q, lim: 60 } });
+    if (_rxM() !== M || !a || a.error || !a.data || !a.data.ok) return;
+    if (_rxBigAdd(M, a.data.rows)) _rxDraw();
+  }, 350);
+}
 function _rxLegKeys(M, k) {
   const c = M.d.contests.find((x) => x.k === k), seen = new Set(c ? c.legs : []);
   for (const r of M.d.rows) if (r.k === k) for (const lk of Object.keys(r.legs)) seen.add(lk);
@@ -188,10 +210,13 @@ async function _rsxmOpen() {
   M.busy = false;
   if (!g || g.error || !g.data) { M.err = _rxT('err'); _rxDraw(); return; }
   M.post = g.data; M.d = _rxRead(g.data.detail); M.badge = g.data.badge || '';
+  M.big = !!(g.data.detail && typeof g.data.detail.big === 'number');
+  M.bigN = M.big && g.data.detail.stats && typeof g.data.detail.stats === 'object' ? Object.values(g.data.detail.stats).reduce((a, x) => a + (x && Number(x.n) > 0 ? Number(x.n) : 0), 0) : 0;
+  if (M.big) M.tab = 'links';
   M.linksOk = !!(l && !l.error && l.data); M.links = M.linksOk && Array.isArray(l.data.links) ? l.data.links : [];
   M.k = ''; M.q = ''; M.f = ''; M.sg = null; M.hide = new Set();
-  if (!M.d.rows.length && M.tab === 'links') M.tab = 'import';
-  _rxDraw(); _rxBooked(); _rxBadges();
+  if (!M.d.rows.length && M.tab === 'links' && !M.big) M.tab = 'import';
+  _rxDraw(); _rxBooked(); _rxBadges(); if (M.big) _rxBigSugg();
 }
 async function _rxLinksLoad() {
   const M = _rxM(), l = await _rxRpc('staff_result_links', { p_rid: M.id });
@@ -257,8 +282,8 @@ function _rsxmHtml() {
   return `<div class="rxm-top"><button type="button" class="btn-sm btn-secondary rxm-back" data-on-click="${_on('_rxBack')}">${esc(M.sure === 'leave' ? _rxT('leaveSure') : _rxT('back'))}</button>
       ${M.d.rows.length ? `<button type="button" class="btn-sm btn-secondary rxm-view" data-on-click="${_on('_rxView')}">${esc(_rxT('view'))}</button>` : ''}</div>
     <h2 class="rxm-title"><bdi>${esc((S.lang === 'ar' && M.post.title_ar) || M.post.title || '')}</bdi></h2>
-    <div class="am-meta rxm-meta">${esc(_rxT('n', M.d.rows.length))} · ${esc(_rxT('nLinked', nL))}${M.dirty ? ` · <strong class="rxm-dirty">${esc(_rxT('unsaved'))}</strong>` : ''}</div>
-    <div class="rxm-tabs" role="tablist">${tab('links')}${tab('edit')}${tab('import')}</div>
+    <div class="am-meta rxm-meta">${esc(_rxT('n', M.big ? M.bigN : M.d.rows.length))} · ${esc(_rxT('nLinked', nL))}${M.dirty ? ` · <strong class="rxm-dirty">${esc(_rxT('unsaved'))}</strong>` : ''}</div>
+    <div class="rxm-tabs" role="tablist">${tab('links')}${M.big ? '' : tab('edit') + tab('import')}</div>
     ${M.err ? `<p class="cu-acc-err" role="alert">${esc(M.err)}</p>` : ''}
     <div class="rxm-body">${M.tab === 'links' ? _rxLinksHtml(M) : M.tab === 'edit' ? _rxEditHtml(M) : _rxImpHtml(M)}</div>`;
 }
@@ -268,7 +293,7 @@ function _rxDraw() {
   h.innerHTML = _rsxmHtml();
   if (id) { const el = document.getElementById(id); if (el) { try { el.focus({ preventScroll: true }); if (pos != null) el.setSelectionRange(pos, pos); } catch (_) {} } } // a box being typed in keeps its place
 }
-function _rxTab(k) { const M = _rxM(); M.tab = k; M.err = ''; M.sure = ''; M.pick = null; M.ed = null; M.edC = null; _rxDraw(); }
+function _rxTab(k) { const M = _rxM(); M.tab = M.big ? 'links' : k; M.err = ''; M.sure = ''; M.pick = null; M.ed = null; M.edC = null; _rxDraw(); }
 function _rxBack() {
   const M = _rxM();
   if (M.dirty && M.sure !== 'leave') { M.sure = 'leave'; _rxDraw(); return; }
@@ -283,7 +308,7 @@ function _rxAccLine(a) { const ph = String(a.phone || ''); return `<bdi>${esc(a.
 // ── Links ──────────────────────────────────────────────────────────────────────────────────────────
 function _rxLinksHtml(M) {
   if (!M.linksOk) return `<p class="am-meta">${esc(_rxT('noDb'))}</p>`;
-  if (!M.d.rows.length) return `<p class="am-meta">${esc(_rxT('noRace'))}</p>`;
+  if (!M.d.rows.length && !M.big) return `<p class="am-meta">${esc(_rxT('noRace'))}</p>`;
   const rowOf = (id) => M.d.rows.find((r) => r.id === id), conOf = (r) => M.d.contests.find((c) => c.k === r.k) || { k: r.k, name: r.k, legs: [] };
   const claims = M.links.filter((l) => l.status === 'claimed').map((l) => ({ l, r: rowOf(l.row) })).filter((x) => x.r);
   const sg = _rxSugg(M), sure = sg.filter((x) => x.sure);
@@ -360,7 +385,7 @@ function _rxPickHtml(M, r, c, ls) {
     <div class="rxm-cands">${cand.length ? cand.map((x) => `<div class="rxm-cand" data-cust="${esc(String(x.a.id))}"><div>${_rxAccLine(x.a)}${x.why ? ` <span class="tsm-chip">${esc(x.why)}</span>` : ''}</div>
       <button type="button" class="btn-sm btn-primary rxm-ok" data-on-click="${_on('_rxLink', r.id, String(x.a.id), 'staff')}">${esc(_rxT('link'))}</button></div>`).join('') : (q.length >= 2 || digits.length >= 4 ? `<p class="am-meta">${esc(_rxT('noAcc'))}</p>` : '')}</div></div>`;
 }
-function _rxSet(k, v) { const M = _rxM(); M[k] = v; M.sure = ''; _rxDraw(); }
+function _rxSet(k, v) { const M = _rxM(); M[k] = v; M.sure = ''; _rxDraw(); if (k === 'q' && M.big) _rxBigFind(v); }
 function _rxPick(rowId, leg) { const M = _rxM(), k = String(leg || ''); M.sure = ''; M.pick = M.pick && M.pick.row === rowId && M.pick.leg === k ? null : { row: rowId, leg: k, q: '', err: '', taken: null }; _rxDraw(); if (M.pick) { const i = document.getElementById('rxm-pq'); if (i) try { i.focus({ preventScroll: true }); } catch (_) {} } }
 function _rxPickQ(v) { const M = _rxM(); if (!M.pick) return; M.pick.q = String(v || '').slice(0, 60); M.pick.err = ''; M.pick.taken = null; _rxDraw(); }
 function _rxSkip(rowId, custId) { const M = _rxM(); M.hide.add(rowId + '|' + custId); M.sg = null; _rxDraw(); }

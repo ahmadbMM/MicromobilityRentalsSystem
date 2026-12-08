@@ -17319,6 +17319,19 @@ html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
 .rsb-pill[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--s1);}
 #rsl-page .rsb-sel select{width:auto;max-width:100%;min-height:36px;height:auto;padding:4px 32px 4px 12px;border:1px solid var(--border);border-radius:999px;background-color:var(--s1);color:var(--text);font:inherit;font-size:13px;font-weight:400;}
 [dir="rtl"] #rsl-page .rsb-sel select{padding:4px 12px 4px 32px;}
+/* every column sorts, the filters behind one button, Show more (2026-12-08) */
+.rsb-fbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--s1);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+.rsb-fbtn[aria-expanded="true"]{border-color:var(--text);}
+.rsb-fn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--text);color:var(--s1);font-size:12px;font-weight:600;}
+.rsb-fm{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--s1);}
+.rsb-fm[hidden]{display:none;}
+.rsb-fm .rsb-sel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.rsb-clear{align-self:flex-start;min-height:36px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;}
+.rsb-more{display:block;margin:12px auto 0;}
+.rsb-hb{appearance:none;-webkit-appearance:none;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;}
+.rsb-hb-s{text-align:start;}
+.rsb-hb.rsb-c-on{color:var(--text);}
+.rsb-ar{margin-inline-start:3px;font-style:normal;}
 .rsb-count{font-size:12px;color:var(--muted);margin:6px 0 8px;}
 .rsb-pod{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;}
 .rsb-pod li{order:2;}.rsb-pod .rsb-pod-1{order:1;}.rsb-pod .rsb-pod-3{order:3;}

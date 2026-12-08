@@ -6056,6 +6056,25 @@ the website.
   order: jsonb hands an object's keys back as run, bike, swim. Rows carry a stable `id` (links will key on it). The
   leaderboards (`distance-board.js`, `.dbd-page`) are a page over the whole screen too: styles only, plus Close as a
   worded button and Escape.
+- **The results board sorts by every column, keeps its filters behind one button, and reads a big race a page at a time**
+  (the user, 2026-12-08, on the Riyadh Marathon's 29,002 finishers: "add sorts on all columns available and ... all filters
+  possible but under a filter button, apply this to this race and all races uploaded before ... and ... in the future").
+  Data-driven, nothing per race: `_rsbSorts(c, st)` lists what a contest can be sorted by (place, name, bib, gender, age
+  group, nationality, time, chip, gun, pace, every leg), `S._rsb.sort` + `.dir`; a wide screen's column names are buttons
+  (`_rsbSort`, second tap turns it round). `#rsb-ctl` is the **Filters** button (`.rsb-fbtn`, counts the filters that are
+  on, never the sort) and its panel `#rsb-fm`: gender, age group, nationality, Sort by, Order, Clear filters. The search
+  box stays outside. A hundred rows, then **Show more** (`RSB_PAGE`, `_rsbMore`). Rows without the sorted value come last
+  both ways. A new row field that should sort or filter goes in `_rsbSorts` / `_rsbSortV` and in `result_rows`.
+  **Big races** (migration 20261208230000): a post too large for `detail` (600 KB, 3,000 rows) keeps its rows in
+  `race_result_rows`; its detail is `{big: <post id>, contests, stats, rows: []}` (`stats`: each contest counted when it
+  was loaded, read by `_rsbBigStats`; `of` / `gof` the organiser's own field sizes). `result_rows(rid, id, token, p)`
+  answers a page sorted and filtered by the database (`_rsbBigView` / `_rsbFetch`; the search waits 300 ms; `fs` = the
+  rows of the account's name for Is this you?). `_rr_row` and `_rr_link_card` read the table when the detail says big, so
+  claims, links, badges and My results need nothing else; `result_get` / `staff_result_get` put the linked rows in
+  `detail.rows`. Staff: Results and links on a big post is the Links tab only (`M.big`): proposals come from
+  `staff_result_suggest`, the search asks `result_rows`; `staff_result_detail_save` refuses it (BIG). Rows are loaded by
+  SQL, never typed. Run rows may carry `sp` (speed), `h1` / `h2` (halves), `st` / `ft` (the clock), legs named `km<mark>`
+  ("10 km", coloured by their turn, never the strongest leg) with a fifth value: the time at that mark.
 - **No `style="..."` in rider-results.js** (2026-12-06): the build does not read that file, so nothing refused the two
   inline styles the board shipped with (the leg bar's shares, the wide table's columns), and the page's policy would
   have. A run-time value goes in `data-cssv="${_cssv({...})}"` there as everywhere; a spec reads the file for it.
