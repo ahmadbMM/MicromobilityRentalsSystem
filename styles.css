@@ -18105,6 +18105,20 @@ body.view-staff .dc-more{align-self:flex-start;}
 body.view-staff .dc-dlg{display:flex;flex-direction:column;gap:10px;}
 body.view-staff .dc-dlg input[type=text]{width:100%;}
 body.view-staff .dc-dlg-from .dc-var{cursor:default;}
+/* People > Suggested tags (2026-12-08): one card per tag, a row per person with why and Give / Not a fit */
+body.view-staff .sgt-head .sgt-n{font-size:var(--sf-fs-sm);color:var(--muted);}
+body.view-staff .sgt-head .sgt-all{margin-inline-start:auto;}
+body.view-staff .sgt-rows{display:flex;flex-direction:column;}
+body.view-staff .sgt-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0;border-top:1px solid var(--sf-line,var(--border));}
+body.view-staff .sgt-row:first-child{border-top:0;}
+body.view-staff .sgt-who{display:flex;align-items:center;gap:8px;flex:1 1 180px;min-width:0;}
+body.view-staff .sgt-nm{min-height:36px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--text);text-align:start;cursor:pointer;overflow-wrap:anywhere;}
+body.view-staff .sgt-nm:hover{color:var(--blue);}
+body.view-staff .sgt-lvl{padding:2px 8px;border-radius:var(--sf-r-pill);font-size:var(--sf-fs-sm);white-space:nowrap;}
+body.view-staff .sgt-lvl2{background:rgba(var(--green-rgb),.14);color:var(--green-d);}
+body.view-staff .sgt-lvl1{background:var(--amber-wash);color:var(--amber);}
+body.view-staff .sgt-why{display:flex;flex-direction:column;gap:2px;flex:2 1 240px;min-width:0;font-size:var(--sf-fs-sm);color:var(--muted);overflow-wrap:anywhere;}
+body.view-staff .sgt-co{color:var(--text);}
 body.view-staff .dc-rem{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:400;text-transform:none;letter-spacing:normal;cursor:pointer;}
 body.view-staff .dc-rem input{appearance:checkbox;-webkit-appearance:checkbox;width:16px;height:16px;margin:0;flex:none;}
 

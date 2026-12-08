@@ -3645,6 +3645,31 @@ profession and company/school unskippable".
   languages; the website's AccountMenu.words.ts too, where `lib/fix-pages.ts` sends both asks to /account/about).
   Tests: `tests/community-profession-required.spec.ts`.
 
+## People > Suggested tags (2026-12-08, no migration)
+
+The user: "add me a new page in staff for suggested tags to be given to people do your deep research and implement it".
+People > More > Suggested tags (`/people/suggested-tags`, sub-view `sugtags`, `_commSugTags` in the peoplemore part):
+who should probably hold a staff tag they do not hold yet. Nothing is given by itself.
+
+- **Signals** (`SGT_RULES`, one row per tag; `p` the profession, `w` the company or school): whole words after `_dcFold`
+  (`_sgtHas`; an Arabic word also behind ال / و / ب / لل), `s` likely, `m` maybe, `no` turns the half off, `dn` makes a
+  likely one a maybe (art director, section head), `x` likely only as the whole answer (Sela, Elm, SAMI, SAB, GIB,
+  SAMA, ANB). A profession saying student, trainee or undergraduate (`SGT_P_NO`) suggests no job tag. Tags read:
+  Medical doctor, Banker (+ the bank names `SGT_BANKS`), PIF (`SGT_PIF`, PIF_COS's companies), Lawyer, HR, Marketing,
+  Senior, Diplomat, Food worker, Food blogger, Influencer (also Instagram followers through `_igNum`: 10k+ likely,
+  5k+ maybe; the 72 holders' quarter mark was 9.8k on prod), IMC (not IMC College) and Petromin.
+- **Left out on purpose:** Community (approving an application gives it and staff may untick it there: on 2026-12-08
+  185 approved accounts were without it), VIP / VVIP (PIN), Blacklist, Special needs, event and bike tags (nothing on
+  file says). A tag missing or hidden on the Tags page is not offered; nor is a tag held now, or one whose rival is held
+  (`_tagRivalHeld`: Community and Petromin / Victory Lap).
+- **Each row** says Likely or Maybe and the answer it was read from; PIF and Banker rows name the company or bank
+  (`_sgtCo`; another bank by the name typed). **Give** opens `showTagGrantModal` with that company picked; **Give to all
+  likely** (per tag, a second tap on the same button) writes as the group grant does (`_segTag`: a lapsed row gives way,
+  upsert on the key, 200 a time, PIF/Banker with their `note`); **Not a fit** and **Suggest again** are the team's,
+  `staff_options` `tag_suggest_no` (entries `<account>|<tag>`, any staff may write a new key: `_staff_opt_ok`).
+- Filters (`_fPanel` key `sgt`): tag, how sure; advanced Show (Suggestions / Marked not a fit). Keys `sgt*`.
+  tests/suggested-tags.spec.ts.
+
 ## Tidy answers: capital letters and one name for answers that mean the same (2026-12-06, migration 20261206200000)
 
 The user, 2026-12-06: "add me a page that has all similarities in fields and allow me to name them in one name, for
