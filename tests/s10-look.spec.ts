@@ -59,15 +59,19 @@ const tr = (name: string) => `#tab-queue .queue-table-desktop-wrap tbody tr:has-
 const css = (page: Page, sel: string, prop: string) => page.locator(sel).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
 
 test.describe('@staff:bookings the look pass on Bookings', () => {
-  test('D6: only a no-show and an overdue ride keep a tint; every row keeps its 3px edge', async ({ page }) => {
+  // D6 (plain rows but for a no-show) was taken back by the Bookings round (the owner, 2026-12-08): the state tints the
+  // whole row; an overdue ride is a deeper amber than a checked-in row; no state edge.
+  test('each state tints its row; an overdue ride is a deeper amber than a checked-in one', async ({ page }) => {
     await bookings(page);
     const bg = (name: string) => css(page, `${tr(name)} td:nth-child(3)`, 'background-color');
-    for (const n of ['Waiting Rider', 'Fresh Ride', 'Done Rider']) expect(await bg(n), n).toBe('rgb(255, 255, 255)');
+    expect(await bg('Waiting Rider')).toBe('rgb(255, 255, 255)');
+    expect(await bg('Fresh Ride')).toBe('rgb(255, 250, 235)');
+    expect(await bg('Done Rider')).toBe('rgb(238, 252, 243)');
     await expect(page.locator(tr('Long Ride'))).toHaveClass(/\brow-overdue\b/);
     await expect(page.locator(tr('Fresh Ride'))).not.toHaveClass(/\brow-overdue\b/);
-    expect(await bg('Long Ride')).toBe('rgb(255, 250, 235)');
+    expect(await bg('Long Ride')).toBe('rgb(253, 233, 176)');
     expect(await bg('No Show Rider')).toBe('rgb(254, 242, 242)');
-    expect(await css(page, `${tr('Fresh Ride')} td:first-child`, 'box-shadow')).toContain('inset');
+    expect(await css(page, `${tr('Fresh Ride')} td:first-child`, 'box-shadow')).not.toContain('inset');
   });
 
   test('green is for actions: the row action is tonal, heights and sort headers are ink; pills are round', async ({ page }) => {

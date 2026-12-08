@@ -92,7 +92,7 @@ test.describe('@staff:store ui30 the Store', () => {
     await expect(contact.locator('a.btn-sm')).toHaveText([/Call/, /WhatsApp/]);
     expect(await contact.locator('a.btn-sm').first().evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe('none');
     // Close, the More menu, then the one primary (Preparing)
-    await expect(sh.locator('.sto-acts > button')).toHaveText(['Close', '⋯', 'Preparing']);
+    await expect(sh.locator('.sto-acts > button')).toHaveText(['Close', '', 'Preparing']);
     expect(await sheetActs(page)).toEqual(['Close', 'Preparing', 'Ready for pickup', 'Refund…', 'Cancel order…']);
     await spyAccount(page);
     await contact.locator('.sto-who').click();
@@ -115,7 +115,7 @@ test.describe('@staff:store ui30 the Store', () => {
     await page.route(/\/rest\/v1\/rpc\/staff_store_stock_moves/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
       body: JSON.stringify(moves.filter((m) => m.reason === (r.request().postDataJSON() || {}).p_reason)) }));
     await page.evaluate(`S.stoView='products';setStaffTab('store')`);
-    await expect(sec(page).locator('.sto-head-acts > button')).toHaveText(['New product', '⋯']);
+    await expect(sec(page).locator('.sto-head-acts > button')).toHaveText(['New product', '']);
     await sec(page).locator('.sto-head-acts .rq-more').click();
     await expect(page.locator('.row-sheet .pay-menu-opt')).toContainText(['Resize photos', 'Bulk edit']);
     await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bulk edit' }).click();

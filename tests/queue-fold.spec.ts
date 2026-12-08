@@ -30,10 +30,10 @@ test('finished riders fold to one line and open on tap', async ({ page }) => {
   await expect(vis(page, 'Rider d1')).toHaveCount(0);
   await expect(vis(page, 'Rider n1')).toHaveCount(0);
   const fold = page.locator('.fold-btn:visible');
-  await expect(fold).toHaveText('1 finished · 1 no-show — Show ▾');   // cancelled rows are not on the roster unless asked for
+  await expect(fold).toHaveText('1 finished · 1 no-show — Show');   // cancelled rows are not on the roster unless asked for
   await fold.click();
   await expect(vis(page, 'Rider d1')).toHaveCount(1);
-  await expect(page.locator('.fold-btn:visible')).toHaveText('Hide finished ▴');
+  await expect(page.locator('.fold-btn:visible')).toHaveText('Hide finished');
   await page.evaluate(`setSfStatus('done')`);                            // a status filter shows everything it names, no fold
   await expect(page.locator('.fold-btn')).toHaveCount(0);
   await expect(vis(page, 'Rider d1')).toHaveCount(1);

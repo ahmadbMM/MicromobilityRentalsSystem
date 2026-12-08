@@ -614,7 +614,7 @@ test.describe('@staff:market Held', () => {
     await expect(sec(page).locator('.mk-row')).toHaveCount(2);
     await expect(lrow(page, 12).locator('.mk-r-tags')).toContainText('Blocked words');
     await expect(lrow(page, 13).locator('.mk-r-tags')).toContainText('Duplicate serial number');
-    await expect(lrow(page, 12).locator('.mk-r-acts button')).toHaveText(['Release', '⋯']);
+    await expect(lrow(page, 12).locator('.mk-r-acts button')).toHaveText(['Release', '']);
     expect(await menuOf(page, 'mkh:12')).toEqual(['Hide']);
     await lrow(page, 12).locator('.mk-r-acts button', { hasText: 'Release' }).click();
     await expect.poll(() => calls(db, 'staff_market_listing_set')).toEqual([{ p_listing: 12, p_action: 'release', p_note: null }]);
@@ -655,10 +655,10 @@ test.describe('@staff:market Reports', () => {
     await expect(r1.locator('p.mk-text')).toHaveText('These are copies.');
     await expect(r1.locator('.mk-meta')).toContainText('Reported by: Huda Saleh · 0559990001');
     await expect(r1.locator('.mk-meta')).toContainText('About: Omar Faruq');
-    await expect(r1.locator('.mk-acts button')).toHaveText(['Review', '⋯']);
+    await expect(r1.locator('.mk-acts button')).toHaveText(['Review', '']);
     expect(await menuOf(page, 'mkr:1')).toEqual(['Dismiss', 'Hide listing', 'Add a strike', 'Suspend']);
     await expect(r2.locator('.mk-rep-h')).toContainText('Conversation');
-    await expect(r2.locator('.mk-acts button')).toHaveText(['Review', '⋯']);
+    await expect(r2.locator('.mk-acts button')).toHaveText(['Review', '']);
     expect(await menuOf(page, 'mkr:2')).toEqual(['Open listing', 'Dismiss', 'Hide listing', 'Add a strike', 'Suspend']);
     // the listing a report is about: Review opens it (a conversation's report opens the conversation)
     await r1.locator('button', { hasText: 'Review' }).click();
@@ -702,7 +702,7 @@ test.describe('@staff:market Reports', () => {
     await sec(page).locator('.mk-pills .filter-pill', { hasText: 'Dismissed' }).click();
     await expect.poll(() => last(db, 'staff_market_reports')).toEqual({ p_status: 'dismissed' });
     await expect(rep(page, 2).locator('.mk-meta')).toContainText('Decided by Spec Staff');
-    await expect(rep(page, 2).locator('.mk-acts button')).toHaveText(['Review', '⋯']);
+    await expect(rep(page, 2).locator('.mk-acts button')).toHaveText(['Review', '']);
     expect(await menuOf(page, 'mkr:2')).toEqual(['Open listing', 'Reopen']);
     await pick(page, rep(page, 2), 'Reopen');
     await expect.poll(() => set().at(-1)).toEqual({ p_report: 2, p_action: 'open', p_note: null });
@@ -766,7 +766,7 @@ test.describe('@staff:market Sellers', () => {
     await expect(c2.locator('.mk-sel-h')).toContainText('New account');
     await expect(c2.locator('.mk-sel-figs .mk-chip')).toHaveText([/Strikes\s*1/, /On sale\s*0/, /Sold\s*0/, /Reports\s*1/]);
     await expect(c2.locator('.mk-sel-note')).toHaveText('Staff note: Asked twice about copies.');
-    await expect(c2.locator('.mk-acts button')).toHaveText(['View as seller', '⋯']);
+    await expect(c2.locator('.mk-acts button')).toHaveText(['View as seller', '']);
     expect(await menuOf(page, 'mks:c2')).toEqual(['Met by our team', 'Staff note', 'Add a strike', 'Remove a strike', 'Suspend']);
     await expect(c3.locator('.mk-sel-h .mk-pill')).toHaveText('Suspended');
     await expect(c3.locator('.mk-sel-h')).toContainText('Shop: Wadi Cycles');
@@ -838,7 +838,7 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     await pop(page).locator('.mk-x').click();
     await openView(page, 'reports');
     await expect(rep(page, 1).locator('.mk-acts button')).toHaveText(['Review']);
-    await expect(rep(page, 2).locator('.mk-acts button')).toHaveText(['Review', '⋯']);
+    await expect(rep(page, 2).locator('.mk-acts button')).toHaveText(['Review', '']);
     expect(await menuOf(page, 'mkr:2')).toEqual(['Open listing']);
     await rep(page, 2).locator('button', { hasText: 'Review' }).click();
     await expect(pop(page).locator('.mk-msg')).toHaveCount(2); // a read: allowed
@@ -970,7 +970,7 @@ test.describe('@staff:market staff UI round ui30: groups, Needs action, View as 
     await expect(sec(page).locator('.mk-views [data-mk-grp="mod"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(sec(page).locator('.mk-need', { hasText: 'Held' }).locator('.mk-row')).toHaveCount(2);
     await expect(sec(page).locator('.mk-need', { hasText: 'Reports' }).locator('.mk-rep')).toHaveCount(2);
-    await expect(lrow(page, 12).locator('.mk-r-acts button')).toHaveText(['Release', '⋯']);
+    await expect(lrow(page, 12).locator('.mk-r-acts button')).toHaveText(['Release', '']);
     await lrow(page, 12).locator('.mk-r-acts button', { hasText: 'Release' }).click();
     await expect.poll(() => calls(db, 'staff_market_listing_set')).toEqual([{ p_listing: 12, p_action: 'release', p_note: null }]);
     await expect(sec(page).locator('.mk-need', { hasText: 'Held' }).locator('.mk-row')).toHaveCount(1);
