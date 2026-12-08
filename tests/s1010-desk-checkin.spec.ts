@@ -104,22 +104,6 @@ test.describe('@staff:bookings s1010 desk', () => {
     await expect(page.locator('#checkin-modal .bk-sugg')).toHaveCount(0); // a bike is chosen: no more suggestions
   });
 
-  test.skip('D3 + D2: a "Needs bike" row gives a bike; Hand-over opens on that rider and a suggested chip hands it over', async ({ page }) => {
-    await boot(page);
-    const swaps: Record<string, unknown>[] = [];
-    page.on('request', (r) => { if (r.url().includes('/rest/v1/rpc/staff_swap_bike')) swaps.push(r.postDataJSON()); });
-    const give = page.locator('.give-bike-btn').filter({ visible: true }).first();
-    await expect(give).toHaveText('Give bike');
-    await give.click();
-    await expect.poll(() => page.evaluate('S.queueView')).toBe('handover');
-    expect(await page.evaluate('S._hoSel')).toBe(N);
-    const chip = page.locator('#ho-host .bk-sugg-b').first();
-    await expect(chip).toBeVisible();
-    await chip.click();
-    await expect.poll(() => swaps.length).toBe(1);
-    expect(swaps[0]).toMatchObject({ p_booking_id: N });
-  });
-
   test('D7: an owing rider\'s return opens on Paid, and after the till the return sheet comes back on Paid', async ({ page }) => {
     await boot(page);
     await page.evaluate(`doReturn('${R}')`);
@@ -190,7 +174,7 @@ test.describe('@staff:bookings s1010 desk', () => {
     await expect(s).toBeVisible();
     await expect(s.locator('#dk-sheet-t')).toContainText('My shift');
     await expect(s).toContainText('Check in: #9 Someone');
-    await expect(s).not.toContainText('Needs bike'); // the Give bike step is off (GIVE_BIKE_STEP, 2026-10-12)
+    await expect(s).not.toContainText('Needs bike'); // the Give bike step is gone (2026-10-12; removed 2026-12-08)
     await expect(s).toContainText('Still owing · 1');
     await expect(s).toContainText('Rami Owes');
     await s.getByRole('button', { name: 'Close' }).last().click();

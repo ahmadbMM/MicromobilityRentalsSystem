@@ -76,7 +76,7 @@ test('Confirm on the check-in modal says what it records for the payment', async
   await expect(btn).toContainText(/Confirm · Pending SAR \d/);
 });
 
-// The Give bike step is off (GIVE_BIKE_STEP, the owner 2026-10-12): checked in is on a bike, number or not.
+// The Give bike step is gone (the owner 2026-10-12; removed 2026-12-08): checked in is on a bike, number or not.
 test('a checked-in rider without a bike reads "On bike" and is returned, not given a bike', async ({ page }) => {
   await queue(page);
   const rows = page.locator('.queue-table tbody tr, .q-card');

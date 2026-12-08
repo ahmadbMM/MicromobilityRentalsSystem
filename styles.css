@@ -1714,6 +1714,12 @@
       .row-sheet{width:100%;height:auto;max-height:85svh;border-radius:var(--sf-r-sheet);border:1px solid var(--border);animation-name:rowSheetUp;}
       .row-sheet .pay-menu-opt.danger{margin-top:0;}
     }
+    /* The tile menus (a booking's ⋯, a header's More actions) are a centred pop-up at every width (2026-12-08; the owner:
+       all pop-ups centred): on a laptop they were a sheet on the end edge. The plain list menus above keep the edge. */
+    @media(min-width:768px){
+      .modal-backdrop.row-sheet-bg:has(>.rmt-tiles){align-items:center;justify-content:center;padding:24px;}
+      .row-sheet.rmt-tiles{width:min(460px,100%);height:auto;max-height:min(86vh,760px);border:1px solid var(--border);border-radius:var(--sf-r-sheet);animation-name:rowSheetUp;}
+    }
     /* A booking's ⋯ menu as grouped tiles (2026-11-10): the booking at a glance under its name, the actions as
        tiles of three under their headings (the rare ones last in theirs), the dangerous one alone at the foot.
        The head stays put and the tiles scroll; the bikes' and volunteers' menus keep the list above. */
@@ -2423,7 +2429,7 @@
     :is(#tab-queue,#tab-waitlist,#tab-history) .rq-ccl{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(var(--green-rgb),.1);border:1px solid rgba(var(--green-rgb),.25);color:var(--green);text-decoration:none;transition:background .18s,color .18s,border-color .18s,transform .18s,box-shadow .18s,opacity .18s;}
     :is(#tab-queue,#tab-waitlist,#tab-history,#checkin-modal) .rq-nsflag{margin-inline-start:5px;font-size:var(--staff-fs-sm,12px);color:var(--orange);font-weight:600;white-space:nowrap;border:1px solid var(--orange);border-radius:var(--sf-r-xs);padding:1px 5px;}
     :is(#tab-queue,#tab-waitlist,#wl-add-modal) .rq-fs0{flex-shrink:0;}
-    :is(#tab-queue,#tab-waitlist,#wl-add-modal) .rq-mb10{margin-bottom:10px;}
+    :is(#tab-queue,#tab-waitlist,#wl-add-modal,#tab-team) .rq-mb10{margin-bottom:10px;}
     :is(#tab-queue,#tab-waitlist) .rq-mut12{color:var(--muted);font-size:var(--sf-fs-xs);}
     :is(#tab-queue,#tab-waitlist) .rq-c-green{color:var(--green);}
     :is(#tab-queue,#tab-waitlist) .rq-c-orange{color:var(--orange);}
@@ -2434,7 +2440,7 @@
     :is(#tab-queue,#tab-waitlist) .rq-vm{vertical-align:middle;}
     :is(#tab-queue,#tab-waitlist) .rq-none{display:none;}
     :is(#tab-queue,#tab-waitlist) .rq-mw0{min-width:0;}
-    :is(#tab-queue,#tab-waitlist) .rq-f1{flex:1;}
+    :is(#tab-queue,#tab-waitlist,#tab-team) .rq-f1{flex:1;}
     :is(#tab-queue,#tab-waitlist) .rq-end{text-align:end;}
     :is(#tab-queue,#tab-waitlist) .rq-b700{font-weight:600;}
     :is(#tab-queue,#tab-waitlist) .rq-b800{font-weight:600;}
@@ -2446,15 +2452,15 @@
     :is(#tab-queue,#tab-waitlist) .rq-mt4{margin-top:4px;}
     :is(#tab-queue,#tab-waitlist) .rq-mb4{margin-bottom:4px;}
     :is(#tab-queue,#tab-waitlist) .rq-mb6{margin-bottom:6px;}
-    :is(#tab-queue,#tab-waitlist) .rq-mb12{margin-bottom:12px;}
+    :is(#tab-queue,#tab-waitlist,#tab-team) .rq-mb12{margin-bottom:12px;}
     :is(#tab-queue,#tab-waitlist) .rq-mb14{margin-bottom:14px;}
     :is(#tab-queue,#tab-waitlist) .rq-ml8{margin-inline-start:8px;}
-    :is(#tab-queue,#tab-waitlist) .rq-flex8{display:flex;gap:8px;}
+    :is(#tab-queue,#tab-waitlist,#tab-team) .rq-flex8{display:flex;gap:8px;}
     :is(#tab-queue,#tab-waitlist) .rq-hacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
     :is(#tab-queue,#tab-waitlist) .rq-print{background:rgba(var(--tint-rgb),.05);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--sf-r-xs);padding:6px 12px;cursor:pointer;font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);font-family:var(--font-body);transition:background .18s,color .18s,border-color .18s,transform .18s,box-shadow .18s,opacity .18s;line-height:1;}
-    :is(#tab-queue,#tab-waitlist) .rq-rt{max-width:420px;}
+    :is(#tab-queue,#tab-waitlist,#tab-team) .rq-rt{max-width:420px;}
     :is(#tab-queue,#tab-waitlist) .rq-rtt{display:flex;align-items:center;gap:8px;}
-    :is(#tab-queue,#tab-waitlist) .rq-rtd{font-size:var(--sf-fs-xs);color:var(--muted);margin-bottom:14px;}
+    :is(#tab-queue,#tab-waitlist,#tab-team) .rq-rtd{font-size:var(--sf-fs-xs);color:var(--muted);margin-bottom:14px;}
     :is(#tab-queue,#tab-waitlist) .rq-wx{font-weight:600;color:var(--muted);}
     :is(#tab-queue,#tab-waitlist) .rq-wx-warn{font-weight:600;color:var(--orange);}
     :is(#tab-queue,#tab-waitlist) .rq-fill-ok{width:var(--rq-w);background:var(--ac-fill);}
@@ -4621,7 +4627,7 @@
        action. :focus-visible only, so a mouse click draws nothing; the ring is the accent (which
        the dark theme lifts), outside the control, so it also shows on the filled active pills. */
     body.view-staff :is(.filter-pill,.sort-pill,.toggle-btn,.an-nav-btn,.inv-navbtn,.density-btn,.view-toggle-btn,
-      #staff-tab-nav .tab-btn,.staff-tabbar .tb-btn,.snav-pin,.ho-row,.sess-card,.sess-lc,.mg-name,.pay-toggle,
+      #staff-tab-nav .tab-btn,.staff-tabbar .tb-btn,.snav-pin,.sess-card,.sess-lc,.mg-name,.pay-toggle,
       .actions-cell .btn-sm,.q-card .btn-sm,.btn-sm[aria-haspopup="menu"],.sf-icon-btn,.fold-btn,.party-toggle,
       .stat-chip-clickable,.dash-kpi,.dash-row,.cal-sess,.row-select input):focus-visible{
       outline:2px solid var(--green);outline-offset:2px;}
@@ -8634,24 +8640,6 @@ body.view-staff .cat-err[hidden]{display:none;}
   body.view-staff .cat-bar>*{width:100%;}
 }
 
-/* ── Bookings > Hand-over: the bikes side of the desk (2026-09-28) ── */
-body.view-staff .ho-give{display:flex;gap:8px;align-items:stretch;margin-top:12px;}
-body.view-staff .ho-give input{flex:1;min-width:0;font-size:var(--sf-fs-xl);font-weight:600;letter-spacing:.5px;padding:10px 14px;}
-body.view-staff .ho-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
-body.view-staff .ho-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;width:100%;text-align:start;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);color:var(--text);font-family:var(--font-body);cursor:pointer;}
-body.view-staff .ho-row.sel{border-color:var(--green);background:rgba(var(--green-rgb),.08);box-shadow:0 0 0 2px rgba(var(--green-rgb),.25);}
-body.view-staff .ho-num{font-weight:600;font-size:var(--sf-fs-lg);min-width:44px;}
-body.view-staff .ho-name{font-weight:600;font-size:var(--sf-fs-md);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-body.view-staff .ho-name small{display:block;font-size:var(--staff-fs-sm);color:var(--muted);font-weight:600;}
-body.view-staff .ho-spec{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted-l);white-space:nowrap;}
-body.view-staff .ho-since{font-size:var(--staff-fs-sm);font-weight:600;color:var(--muted);white-space:nowrap;}
-body.view-staff .ho-out{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
-body.view-staff .ho-out-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);}
-@media(max-width:767px){
-  body.view-staff .ho-row,body.view-staff .ho-out-row{grid-template-columns:auto 1fr;}
-  body.view-staff .ho-spec,body.view-staff .ho-since,body.view-staff .ho-out-row .btn-sm{grid-column:2;}
-}
-
 /* ── Bookings > Collection: the bike collection areas and their TVs (2026-11-21, migration 20261121120000) ── */
 #co-host .co-areas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;}
 #co-host .co-tvbtn{margin-inline-start:auto;}
@@ -8694,8 +8682,6 @@ body.view-staff #co-host .co-row .co-err{grid-column:1/-1;max-width:none;margin:
 
 /* Hand-over's two headings, and the sheet a tag tapped on a bike that is out opens (in the
    confirm dialog), without inline styles (2026-09-28; see the desk's dialogs above). */
-#ho-host .bkm-ho14{margin-top:14px;}
-#ho-host .bkm-ho18{margin-top:18px;}
 
 /* ── Community > Duplicates: merging two accounts for one person (2026-09-28) ── */
 body.view-staff .mg-group{border:1px solid var(--border);border-radius:var(--sf-r-ctl);padding:10px 12px;margin-top:10px;background:var(--s1);}
@@ -10960,10 +10946,6 @@ body.view-staff .ca-actions>:is(.btn-primary,.btn-secondary,.btn-sm,.btn-muted,.
 body.view-staff #tab-cashier .sl-wrap{padding-inline:0;}
 #tab-cashier .sl-tile-nm{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;line-height:1.25;overflow-wrap:anywhere;}
 
-/* ── Hand-over (2026-10-03): the bike-number box no longer spans the page; with nobody waiting for a bike
-   it folds away, since there is no one to give one to. ── */
-body.view-staff .ho-give{max-width:640px;}
-body.view-staff .ho-give.ho-give-idle{display:none;}
 /* the fleet row's actions: Edit, maybe Found, and the ⋯ menu, on one line (2026-10-03) */
 body.view-staff #tab-inventory .actions-cell.flt-acts{flex-wrap:nowrap;min-width:0;}
 body.view-staff #tab-inventory .actions-cell.flt-acts>.rq-more{flex:0 0 auto;min-width:36px;}
@@ -11525,7 +11507,7 @@ html[dir="rtl"] body.view-staff .queue-mobile-view .q-card:is(.row-waiting,.row-
 body.view-staff :is(#tab-queue,#tab-waitlist) .q-card.rq-cleft:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel){border-inline-start-color:var(--rs-line);}
 /* the status badge as a pill in its row's colour (st-* marks a booking's state: badge-active also
    dresses the Member column and Petromin's booking numbers, which keep their look) */
-body.view-staff .status-badge:is(.st-waiting,.st-needsbike,.st-waitlist,.st-toreserve,.st-reserved,.st-active,.st-done,.st-noshow,.st-cancelled,.st-removed){
+body.view-staff .status-badge:is(.st-waiting,.st-waitlist,.st-toreserve,.st-reserved,.st-active,.st-done,.st-noshow,.st-cancelled,.st-removed){
   padding:3px 10px 3px 8px;border-radius:var(--sf-r-pill);border:none;line-height:1.25;}
 /* the waitlist stays the louder word on the roster (waitlist-visible), at 700 rather than the old 900 */
 body.view-staff .status-badge.badge-waitlist{font-weight:700;}
@@ -11533,7 +11515,7 @@ body.view-staff .status-badge.st-waiting{background:#fff;color:#3d4540;box-shado
 body.view-staff .status-badge.st-waitlist{background:#ffedd5;color:#9a3412;box-shadow:inset 0 0 0 1px rgba(234,88,12,.3);}
 body.view-staff .status-badge.st-toreserve{background:#fae8ff;color:#86198f;box-shadow:inset 0 0 0 1px rgba(192,38,211,.28);}
 body.view-staff .status-badge.st-reserved{background:var(--sf-plum-wash);color:var(--sf-plum-ink);box-shadow:inset 0 0 0 1px rgba(var(--sf-plum-rgb),.3);}
-body.view-staff .status-badge:is(.st-active,.st-needsbike){background:#fdf1cc;color:#7a4d06;box-shadow:inset 0 0 0 1px rgba(212,160,23,.42);}
+body.view-staff .status-badge.st-active{background:#fdf1cc;color:#7a4d06;box-shadow:inset 0 0 0 1px rgba(212,160,23,.42);}
 body.view-staff .status-badge.st-done{background:#dcfce7;color:#166534;box-shadow:inset 0 0 0 1px rgba(22,163,74,.3);}
 body.view-staff .status-badge:is(.st-noshow,.st-cancelled,.st-removed){background:#fee2e2;color:#991b1b;box-shadow:inset 0 0 0 1px rgba(220,38,38,.28);}
 /* the money: paid green, pending amber, on the house teal */
@@ -11550,11 +11532,11 @@ html[data-staff-theme="booth"] body.view-staff .status-badge.st-waiting{color:#1
 html[data-staff-theme="booth"] body.view-staff .status-badge.st-waitlist{color:#6b1d06;}
 html[data-staff-theme="booth"] body.view-staff .status-badge.st-toreserve{color:#5f0f66;}
 html[data-staff-theme="booth"] body.view-staff .status-badge.st-reserved{color:var(--sf-plum-ink);}
-html[data-staff-theme="booth"] body.view-staff .status-badge:is(.st-active,.st-needsbike){color:#4a3000;}
+html[data-staff-theme="booth"] body.view-staff .status-badge.st-active{color:#4a3000;}
 html[data-staff-theme="booth"] body.view-staff .status-badge.st-done{color:#05522a;}
 html[data-staff-theme="booth"] body.view-staff .status-badge:is(.st-noshow,.st-cancelled,.st-removed){color:#7d1d12;}
 html[data-staff-theme="booth"] body.view-staff .pay-toggle:is(.paid,.pending,.house){color:#000;}
-html[data-staff-theme="booth"] body.view-staff .status-badge:is(.st-waiting,.st-needsbike,.st-waitlist,.st-toreserve,.st-reserved,.st-active,.st-done,.st-noshow,.st-cancelled,.st-removed){box-shadow:inset 0 0 0 2px currentColor;}
+html[data-staff-theme="booth"] body.view-staff .status-badge:is(.st-waiting,.st-waitlist,.st-toreserve,.st-reserved,.st-active,.st-done,.st-noshow,.st-cancelled,.st-removed){box-shadow:inset 0 0 0 2px currentColor;}
 /* the figures above the roster wear their rows' colours: the strip is the key */
 body.view-staff :is(#tab-queue,#tab-waitlist) .stat-chip:is(.sc-waiting,.sc-nothere,.sc-waitlist,.sc-active,.sc-done)::before{content:'';width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--sc-edge);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .stat-chip:is(.sc-waiting,.sc-nothere,.sc-waitlist,.sc-active,.sc-done) b{color:var(--sc-ink);}
@@ -11994,7 +11976,7 @@ html[data-staff-theme="dark"] body.view-staff .status-badge.st-waiting{backgroun
 html[data-staff-theme="dark"] body.view-staff .status-badge.st-waitlist{background:#3a2210;color:#fdba74;}
 html[data-staff-theme="dark"] body.view-staff .status-badge.st-toreserve{background:#3a1640;color:#f0abfc;}
 html[data-staff-theme="dark"] body.view-staff .status-badge.st-reserved{background:var(--sf-plum-wash);color:var(--sf-plum-ink);}
-html[data-staff-theme="dark"] body.view-staff .status-badge:is(.st-active,.st-needsbike){background:#3a2f0c;color:#fcd34d;}
+html[data-staff-theme="dark"] body.view-staff .status-badge.st-active{background:#3a2f0c;color:#fcd34d;}
 html[data-staff-theme="dark"] body.view-staff .status-badge.st-done{background:#12371f;color:#86efac;}
 html[data-staff-theme="dark"] body.view-staff .status-badge:is(.st-noshow,.st-cancelled,.st-removed){background:#3d1717;color:#fca5a5;}
 /* the figures above the roster: the key in the dark rows' colours */
@@ -12399,18 +12381,18 @@ html[data-theme="dark"] body:not(.view-staff) .ptn-chip,html[data-staff-theme="d
    colours are tokens. A new mark is one line here. */
 :root{--mark-ptn:#D782A0;--mark-cm:#0c7a3d;--mark-inf:#862e9c;--mark-food:#0b7285;--mark-fwk:#475569;--mark-bdf:#c8102e;--rm-dir:1;}
 html[dir="rtl"]{--rm-dir:-1;}
-:is(tr,.q-card,.ho-row):is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){--rm-p:0px;--rm-m:0px;--rm-k:0px;--rm-kc:transparent;
+:is(tr,.q-card):is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){--rm-p:0px;--rm-m:0px;--rm-k:0px;--rm-kc:transparent;
   --rm-band:inset calc(var(--rm-dir)*var(--rm-p)) 0 0 var(--mark-ptn),inset calc(var(--rm-dir)*(var(--rm-p) + var(--rm-m))) 0 0 var(--mark-cm),inset calc(var(--rm-dir)*(var(--rm-p) + var(--rm-m) + var(--rm-k))) 0 0 var(--rm-kc);
   --rm-edge:inset calc(var(--rm-dir)*(var(--rm-p) + var(--rm-m) + var(--rm-k) + 4px)) 0 0 var(--rs-edge,transparent);}
-:is(tr,.q-card,.ho-row).ptn-row-mark{--rm-p:4px;}
-:is(tr,.q-card,.ho-row).cm-row-mark{--rm-m:3px;}
-:is(tr,.q-card,.ho-row).pro-row{--rm-k:3px;--rm-kc:var(--pro-c);}
-:is(tr,.q-card,.ho-row).fwk-row{--rm-k:3px;--rm-kc:var(--mark-fwk);}
-:is(tr,.q-card,.ho-row).food-row{--rm-k:3px;--rm-kc:var(--mark-food);}
-:is(tr,.q-card,.ho-row).inf-row{--rm-k:3px;--rm-kc:var(--mark-inf);}
-:is(tr,.q-card,.ho-row).bdf-row{--rm-p:0px;--rm-m:0px;--rm-k:6px;--rm-kc:var(--mark-bdf);}
+:is(tr,.q-card).ptn-row-mark{--rm-p:4px;}
+:is(tr,.q-card).cm-row-mark{--rm-m:3px;}
+:is(tr,.q-card).pro-row{--rm-k:3px;--rm-kc:var(--pro-c);}
+:is(tr,.q-card).fwk-row{--rm-k:3px;--rm-kc:var(--mark-fwk);}
+:is(tr,.q-card).food-row{--rm-k:3px;--rm-kc:var(--mark-food);}
+:is(tr,.q-card).inf-row{--rm-k:3px;--rm-kc:var(--mark-inf);}
+:is(tr,.q-card).bdf-row{--rm-p:0px;--rm-m:0px;--rm-k:6px;--rm-kc:var(--mark-bdf);}
 .queue-table tbody tr:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row) td:first-child,
-:is(.q-card,.ho-row):is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){box-shadow:var(--rm-band);}
+.q-card:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){box-shadow:var(--rm-band);}
 body.view-staff .queue-table tbody tr:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row) td:first-child{box-shadow:var(--rm-band),var(--rm-edge),calc(var(--rm-dir)*1px) 0 0 var(--border);}
 body.view-staff .queue-mobile-view .q-card:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){box-shadow:var(--rm-band),var(--rm-edge);}
 /* ══ COMMUNITY MEMBERS ON THE ROSTER (the owner, 2026-10-23) ══════════════════════════════════════
@@ -17120,7 +17102,7 @@ html[data-staff-theme="dark"] body.view-staff .am-pick:is(:has(.tag-banned),:has
 
 /* ── ui30 (2026-11-30): in Arabic or Urdu a Latin name, email or phone in a staff list is cut at its own end ("Jana K…",
    not "…areem"): each cell takes its direction from its own words, and keeps to the right while it fits ── */
-html[dir="rtl"] body.view-staff :is(.am-cust-name,.am-c-email,.am-c-phone,.n6p-name,.natnew-name,.cmy-ca-name,.cmy-ca-contact,.mg-name,.bd-name,.cmy-lb-name,.cmy-ms-name,.cmy-sp-name,.hist-lg-name,.ho-name,.mw-sug-name,.sess-rider-name,.rq-cname,.rq-gname,.co-who){unicode-bidi:plaintext;text-align:right;}
+html[dir="rtl"] body.view-staff :is(.am-cust-name,.am-c-email,.am-c-phone,.n6p-name,.natnew-name,.cmy-ca-name,.cmy-ca-contact,.mg-name,.bd-name,.cmy-lb-name,.cmy-ms-name,.cmy-sp-name,.hist-lg-name,.mw-sug-name,.sess-rider-name,.rq-cname,.rq-gname,.co-who){unicode-bidi:plaintext;text-align:right;}
 /* ui30: a saved view's sentence under the views' row; the Badges dialog's search; Add rider's Tag filter while one is picked */
 body.view-staff .sv-bar .sv-desc{flex:1 0 100%;grid-column:1/-1;margin:2px 0 0;font-size:var(--sf-fs-xs);}
 body.view-staff .sv-box .sv-desc{margin:0 0 10px;font-size:var(--sf-fs-sm);}

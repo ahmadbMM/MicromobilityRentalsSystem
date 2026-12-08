@@ -313,8 +313,8 @@ test.describe('@staff:bookings b2-d the walk-up waitlist books Pending, then ask
 });
 
 test.describe('@staff:bookings b2-d the customer password reset (P15)', () => {
-  // Since staff round s10 the key is a tile in the Bookings header's More actions (People): how many the menu would show.
-  const keyN = (page: Page) => page.evaluate(`(((S._shMenus||{})['sh:queue']||{}).grp||[]).filter(g=>/toggleResetTool/.test(g[1]||'')).length`);
+  // Since 2026-12-08 the tool is at the foot of Team > Access (it was a tile in the Bookings header's More actions): whether Team would draw it.
+  const keyN = (page: Page) => page.evaluate(`_tmPwdToolHtml()?1:0`);
   const roster = async (page: Page, js = '') => {
     await page.evaluate(`${js}setStaffTab('queue');S.queueView='bookings';renderStaffQueue()`);
     await expect(page.locator('#tab-queue .page-title').first()).toBeVisible();
@@ -332,7 +332,7 @@ test.describe('@staff:bookings b2-d the customer password reset (P15)', () => {
     await expect.poll(() => keyN(page)).toBe(0);
     await roster(page, `setStaffRole('frontdesk');S._myEdit=['cashier'];`);
     await expect.poll(() => keyN(page)).toBe(0);
-    await page.evaluate(`S.showResetTool=true;renderStaffQueue()`);
+    await page.evaluate(`S.teamView='access';_tm().ops=_tm().ops||[];_tm().accts=_tm().accts||[];setStaffTab('team');renderTeam()`);
     await expect(page.locator('#staff-reset-email')).toHaveCount(0); // the tool itself stays shut too
   });
 
@@ -341,7 +341,7 @@ test.describe('@staff:bookings b2-d the customer password reset (P15)', () => {
       'rpc:staff_set_customer_temp_password': { __rpcError: { status: 403, code: '42501', message: 'ROLE_REFUSED' } } });
     await page.route(/\/rest\/v1\/customers\?.*email=ilike/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([{ id: 'c9', name: 'Lost Key' }]) }));
     await roster(page);
-    await page.evaluate(`S.showResetTool=true;renderStaffQueue()`);
+    await page.evaluate(`S.teamView='access';_tm().ops=_tm().ops||[];_tm().accts=_tm().accts||[];setStaffTab('team');renderTeam()`);
     await page.fill('#staff-reset-email', 'lost@example.test');
     await page.fill('#staff-reset-pw', 'Corniche8');
     await page.evaluate('staffResetPassword()');
