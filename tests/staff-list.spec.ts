@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { answerWlAsk } from './helpers/waitlist';
 
 // "To staff list" (mwFromBooking) used to accept ONLY waitlisted bookings and return in
 // silence for anything else — so on a normal queued booking the action simply did nothing
@@ -46,7 +47,7 @@ test.describe('adding a booking to the staff list', () => {
   test('a plain queued booking can be added — it used to do nothing at all', async ({ page }) => {
     await boot(page);
     const rows = watchInserts(page);
-    await page.evaluate(`mwFromBooking('e-wait')`);
+    await page.evaluate(`_mwPark('e-wait')`);
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0].booking_id).toBe('e-wait');
     expect(rows[0].kind).toBe('managed');
@@ -55,7 +56,7 @@ test.describe('adding a booking to the staff list', () => {
   test('a waitlisted booking still works, as before', async ({ page }) => {
     await boot(page);
     const rows = watchInserts(page);
-    await page.evaluate(`mwFromBooking('e-wl')`);
+    await page.evaluate(`_mwPark('e-wl')`);
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0].booking_id).toBe('e-wl');
   });
@@ -63,7 +64,7 @@ test.describe('adding a booking to the staff list', () => {
   test('a booking that already rode is refused out loud, not silently', async ({ page }) => {
     await boot(page);
     const rows = watchInserts(page);
-    await page.evaluate(`mwFromBooking('e-done')`);
+    await page.evaluate(`_mwPark('e-done')`);
     await expect(page.locator('.toast')).toContainText(/staff list/i);
     expect(rows).toHaveLength(0);
   });
@@ -71,14 +72,14 @@ test.describe('adding a booking to the staff list', () => {
   test('adding the same booking twice is refused', async ({ page }) => {
     await boot(page);
     const rows = watchInserts(page);
-    await page.evaluate(`(async () => { await mwFromBooking('e-wait'); await mwFromBooking('e-wait'); })()`);
+    await page.evaluate(`(async () => { await _mwPark('e-wait'); await _mwPark('e-wait'); })()`);
     await expect.poll(() => rows.length).toBe(1); // the second attempt never reaches the server
   });
 
   test('an RLS denial is reported instead of looking like nothing happened', async ({ page }) => {
     // What a staff device with a lapsed Auth session hits: the policy is is_staff().
     await boot(page, { table: 'desk_waitlist' });
-    await page.evaluate(`mwFromBooking('e-wait')`);
+    await page.evaluate(`_mwPark('e-wait')`);
     await expect(page.locator('#err-bar-el')).toBeVisible();
     await expect(page.locator('#err-bar-el')).toContainText(/session may have expired/i);
   });
@@ -133,6 +134,7 @@ test.describe('finding riders to put on the staff list', () => {
     const rows = watchInserts(page);
     await page.locator('#mw-browse').click();
     await page.locator('#mw-suggest .mw-sug').first().click();
+    await answerWlAsk(page);
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0].booking_id).toBe('e-wl');
     // still open for the next pick, minus the one just added
@@ -156,6 +158,7 @@ test.describe('finding riders to put on the staff list', () => {
     const rows = watchInserts(page);
     await page.locator('#mw-name').fill('Salma');
     await page.locator('#mw-suggest .mw-sug').first().click();
+    await answerWlAsk(page);
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0].name).toBe('Salma Nour');
     expect(rows[0].kind).toBe('managed');
@@ -277,6 +280,7 @@ test.describe('parties, not single riders', () => {
     const rows = watchInserts(page);
     await page.locator('#mw-browse').click();
     await page.locator('#mw-suggest .mw-sug').first().click();
+    await answerWlAsk(page);
     await expect.poll(() => rows.length).toBe(3);
     expect(rows.map((r) => r.booking_id).sort()).toEqual(['g1', 'g2', 'g3']);
     const orders = rows.map((r) => Number(r.sort_order)).sort((a, b) => a - b);
@@ -287,13 +291,13 @@ test.describe('parties, not single riders', () => {
   test('parking ONE rider from the roster takes their whole party', async ({ page }) => {
     await open(page);
     const rows = watchInserts(page);
-    await page.evaluate(`mwFromBooking('g2')`);
+    await page.evaluate(`_mwPark('g2')`);
     await expect.poll(() => rows.length).toBe(3);
   });
 
   test('the list shows one card for the party, each rider with their own controls', async ({ page }) => {
     await open(page);
-    await page.evaluate(`mwFromBooking('g1')`);
+    await page.evaluate(`_mwPark('g1')`);
     await expect.poll(async () => page.locator('#mw-host .q-card').count()).toBe(1);
     const card = page.locator('#mw-host .q-card').first();
     await expect(card).toContainText('Tamer Group');
@@ -305,7 +309,7 @@ test.describe('parties, not single riders', () => {
 
   test('a position typed against the party moves every rider in it', async ({ page }) => {
     await open(page);
-    await page.evaluate(`(async()=>{ await mwFromBooking('s1'); await mwFromBooking('g1'); })()`);
+    await page.evaluate(`(async()=>{ await _mwPark('s1'); await _mwPark('g1'); })()`);
     await expect.poll(async () => page.locator('#mw-host .q-card').count()).toBe(2);
     // party is second; send it to position 1
     const partyRow = await page.evaluate(`_mwGroups()[1][0].id`);
@@ -335,7 +339,7 @@ test.describe('party-level actions', () => {
     await page.goto('/');
     await waitForSb(page);
     await page.evaluate(`setStaffTab('queue');S.queueView='managed';renderStaffQueue()`);
-    await page.evaluate(`mwFromBooking('g1')`);
+    await page.evaluate(`_mwPark('g1')`);
     await expect.poll(async () => page.locator('#mw-host .q-card').count()).toBe(1);
   }
 
@@ -373,7 +377,7 @@ test.describe('party-level actions', () => {
     await unlockStaff(page);
     await page.goto('/');
     await waitForSb(page);
-    await page.evaluate(`setStaffTab('queue');S.queueView='managed';renderStaffQueue();mwFromBooking('g1')`);
+    await page.evaluate(`setStaffTab('queue');S.queueView='managed';renderStaffQueue();_mwPark('g1')`);
     await expect.poll(async () => page.locator('#mw-host .q-card').count()).toBe(1);
     await expect(page.locator('#mw-host').getByRole('button', { name: /Paid \(/i })).toHaveCount(0);
     await expect(page.locator('#mw-host').getByRole('button', { name: /Check in \(2\)/i })).toHaveCount(1);
@@ -422,6 +426,7 @@ test.describe('finding a booking by its number', () => {
     const rows = watchInserts(page);
     await page.locator('#mw-name').fill('42');
     await page.locator('#mw-name').press('Enter');
+    await answerWlAsk(page);
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0].booking_id).toBe('e42');       // the booking, not a walk-up row
     expect(rows[0].name).toBe('Forty Two');
@@ -450,6 +455,7 @@ test.describe('finding a booking by its number', () => {
     await page.locator('#mw-name').fill('Walk Up Guest');
     await expect(page.locator('#mw-suggest .mw-sug')).toHaveCount(0);
     await page.locator('#mw-name').press('Enter');
+    await answerWlAsk(page);
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0].name).toBe('Walk Up Guest');
     expect(rows[0].booking_id ?? null).toBeNull();
@@ -508,14 +514,14 @@ test.describe('the session picker', () => {
     await page.evaluate(`mwSetSess('2099-02-07')`);
     await page.evaluate(`S._mwQ='Closed';_mwRenderSuggest()`);
     await expect(page.locator('#mw-suggest')).toContainText('Closed Night Rider');
-    await page.evaluate(`mwFromBooking('sh1')`);
+    await page.evaluate(`_mwPark('sh1')`);
     await expect.poll(async () => page.locator('#mw-host .q-card').count()).toBe(1);
     await expect(page.locator('#mw-host')).toContainText('Closed Night Rider');
   });
 
   test('narrows the list to that session, and says so when it empties', async ({ page }) => {
     await open(page);
-    await page.evaluate(`(async()=>{await mwFromBooking('e-wait');await mwFromBooking('o1');})()`);
+    await page.evaluate(`(async()=>{await _mwPark('e-wait');await _mwPark('o1');})()`);
     // two cards: the two just parked. 'e-wl' - a booking the capacity rule waitlisted - is not
     // copied here; the staff list holds only what staff put on it (since 2026-09-16).
     await expect.poll(async () => page.locator('#mw-host .q-card').count()).toBe(2);
@@ -547,7 +553,7 @@ test.describe('the session picker', () => {
     // Someone standing at the desk with no booking is not "on" any ride. Filtering them out
     // of every session view would lose them while their rider is still waiting.
     await open(page);
-    await page.evaluate(`S._mwQ='';document.getElementById('mw-name').value='Walk Up';addManagedWl()`);
+    await page.evaluate(`S._mwQ='';document.getElementById('mw-name').value='Walk Up';addManagedWl({tys:['Any'],h:null})`);
     await expect.poll(async () => page.locator('#mw-host .q-card').count()).toBe(1); // the walk-up alone: waitlisted bookings are not copied here
     await page.evaluate(`mwSetSess('2099-02-09')`);
     await expect(page.locator('#mw-host .q-card')).toContainText('Walk Up');
@@ -586,7 +592,8 @@ test.describe('choosing the bike type', () => {
       const m = r.url().match(/\/rest\/v1\/([^/?]+)/);
       if (m && r.method() === 'PATCH') writes.push({ table: m[1], body: r.postData() || '' });
     });
-    await page.locator('#mw-host .mw-type').first().selectOption('Road');
+    await page.locator('#mw-host .wl-chg').first().click(); // the bike pop-up (2026-12-08)
+    await answerWlAsk(page, ['Road']);
     await expect.poll(() => writes.some((w) => w.table === 'desk_waitlist' && /"bike_type":"Road"/.test(w.body))).toBe(true);
     expect(writes.some((w) => w.table === 'queue_entries')).toBe(false); // there is no booking to touch
   });
@@ -601,7 +608,8 @@ test.describe('choosing the bike type', () => {
       const m = r.url().match(/\/rest\/v1\/([^/?]+)/);
       if (m && r.method() === 'PATCH') writes.push({ table: m[1], body: r.postData() || '' });
     });
-    await page.locator('#mw-host .mw-type').first().selectOption('Road');
+    await page.locator('#mw-host .wl-chg').first().click(); // the bike pop-up (2026-12-08)
+    await answerWlAsk(page, ['Road']);
     // the booking is the source of truth for the roster, the ticket and check-in
     await expect.poll(() => writes.some((w) => w.table === 'queue_entries' && /"type_preference":"Road"/.test(w.body))).toBe(true);
     // ...and it reprices, because this row is unpaid and still at the canonical fare
@@ -616,7 +624,8 @@ test.describe('choosing the bike type', () => {
     ]);
     const writes: string[] = [];
     page.on('request', (r) => { if (r.method() === 'PATCH' && r.url().includes('queue_entries')) writes.push(r.postData() || ''); });
-    await page.locator('#mw-host .mw-type').first().selectOption('Road');
+    await page.locator('#mw-host .wl-chg').first().click(); // the bike pop-up (2026-12-08)
+    await answerWlAsk(page, ['Road']);
     await expect.poll(() => writes.some((b) => /"type_preference":"Road"/.test(b))).toBe(true);
     expect(writes.some((b) => /"price"/.test(b))).toBe(false);
   });

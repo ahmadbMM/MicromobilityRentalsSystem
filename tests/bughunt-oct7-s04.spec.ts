@@ -48,7 +48,7 @@ test.describe('@staff:bookings the desk', () => {
     await waitForSb(page);
     await page.evaluate('goStaff()');
     expect(await page.evaluate('_wlOpenSess().map(s=>s.id)')).toEqual(['s0']);
-    expect(await page.evaluate(`_mwTypeCell(_wlRowById('wr'),_qGet('r1'))`)).toBe('');
+    expect(await page.evaluate(`_wlBikeCell(_wlRowById('wr'))`)).toBe(''); // the Waitlist by bike's cell (2026-12-08)
   });
 
   test('a party checked in from the Staff List can be undone, like the roster\'s bulk check-in', async ({ page }) => {

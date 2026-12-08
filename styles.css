@@ -2597,15 +2597,50 @@
     :is(#tab-queue,#tab-waitlist) .rq-mwlist{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-width:900px;}
     :is(#tab-queue,#tab-waitlist) .rq-avail{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--green);border:1px solid rgba(var(--green-rgb),.35);border-radius:var(--sf-r-xs);padding:1px 7px;white-space:nowrap;}
     :is(#tab-queue,#tab-waitlist) .rq-pen{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-xs);padding:6px;min-width:24px;min-height:24px;line-height:1;}
-    #wl-add-modal .rq-wlty{flex:1;padding:9px;border-radius:var(--sf-r-xs);border:1.5px solid var(--border);background:transparent none;color:var(--muted);font-weight:600;font-size:var(--sf-fs-xs);cursor:pointer;font-family:inherit;}
-    #wl-add-modal .rq-wlty-on{flex:1;padding:9px;border-radius:var(--sf-r-xs);border:1.5px solid var(--green);background:rgba(var(--green-rgb),.12);color:var(--green);font-weight:600;font-size:var(--sf-fs-xs);cursor:pointer;font-family:inherit;}
     #wl-add-modal .rq-wlbox{max-width:440px;}
     #wl-add-modal .rq-wlg1{margin:14px 0 10px;}
-    #wl-add-modal .rq-wltys{display:flex;gap:6px;}
     #wl-add-modal .rq-wlx{display:flex;gap:6px;margin-bottom:6px;align-items:center;}
     #wl-add-modal .rq-f1m0{flex:1;min-width:0;}
-    #wl-add-modal .rq-wlxsel{width:110px;flex-shrink:0;}
     #wl-add-modal .rq-wladd{width:100%;margin:2px 0 12px;}
+    /* The Waitlist by bike (2026-12-08): the Hybrid / Mountain / Road pages, each rider's choices in order with height and
+       fitted size, and the bike pop-up (#wl-ask-modal). Each bike page has one accent (--wl-ac), used as a dot and a rule. */
+    #tab-waitlist .wl-pages{margin-top:12px;margin-bottom:0;}
+    #tab-waitlist .wl-pg-hybrid,#wl-ask-modal .wla-ty.type-hybrid,#tab-waitlist .wl-ch.type-hybrid{--wl-ac:var(--green);}
+    #tab-waitlist .wl-pg-mountain,#wl-ask-modal .wla-ty.type-mountain,#tab-waitlist .wl-ch.type-mountain{--wl-ac:var(--orange);}
+    #tab-waitlist .wl-pg-road,#wl-ask-modal :is(.wla-ty.type-road,.wla-ty.type-roadcarbon),#tab-waitlist :is(.wl-ch.type-road,.wl-ch.type-roadcarbon){--wl-ac:var(--blue);}
+    #tab-waitlist .wl-page.wl-pg-hybrid::before,#tab-waitlist .wl-page.wl-pg-mountain::before,#tab-waitlist .wl-page.wl-pg-road::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--wl-ac);margin-inline-end:6px;vertical-align:1px;}
+    #tab-waitlist .wl-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;padding:9px 12px;border:1px solid var(--sf-line,rgba(var(--tint-rgb),.12));border-inline-start:3px solid var(--wl-ac,var(--green));border-radius:var(--sf-r-xs);background:var(--sf-card,var(--s1));max-width:900px;box-sizing:border-box;}
+    #tab-waitlist .wl-sum-h{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:var(--sf-fs-sm);}
+    #tab-waitlist .wl-sum-sz{display:flex;flex-wrap:wrap;gap:6px;}
+    #tab-waitlist .wl-sz{font-size:var(--staff-fs-sm,12px);padding:2px 8px;border-radius:var(--sf-r-xs);border:1px solid var(--sf-line,rgba(var(--tint-rgb),.12));color:var(--muted);white-space:nowrap;}
+    #tab-waitlist .wl-sz b{color:var(--text);margin-inline-end:4px;}
+    #tab-waitlist .wl-sz-none{border-color:rgba(var(--red-rgb),.35);}
+    #tab-waitlist .wl-bike{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;}
+    #tab-waitlist .wl-chs{display:inline-flex;flex-wrap:wrap;gap:4px;}
+    #tab-waitlist .wl-ch{display:inline-flex;align-items:center;gap:5px;font-size:var(--staff-fs-sm,12px);font-weight:600;padding:2px 8px;border-radius:var(--sf-r-xs);white-space:nowrap;}
+    #tab-waitlist .wl-ch-on{box-shadow:inset 0 -2px 0 var(--wl-ac,var(--green));}
+    #tab-waitlist .wl-ch-n{display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:50%;font-size:var(--wl-n-fs,10px);background:var(--wl-ac,var(--muted));color:#fff;}
+    #tab-waitlist .wl-ch-sz{color:var(--muted);font-weight:600;}
+    #tab-waitlist .wl-h{font-size:var(--sf-fs-sm);font-weight:600;white-space:nowrap;}
+    #tab-waitlist button.wl-h-none{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);background:transparent none;border:1px dashed rgba(var(--warn-rgb),.6);border-radius:var(--sf-r-xs);padding:2px 8px;cursor:pointer;font-family:inherit;}
+    #tab-waitlist .rq-avail.wl-none{color:var(--red);border-color:rgba(var(--red-rgb),.35);}
+    #tab-waitlist .wl-chg{min-height:28px;padding:2px 10px;}
+    #wl-ask-modal .wla-box{max-width:480px;width:100%;}
+    #wl-ask-modal .wla-who{display:block;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);margin-top:2px;}
+    #wl-ask-modal .wla-sub{font-size:var(--sf-fs-xs);color:var(--muted);margin:2px 0 10px;}
+    #wl-ask-modal .wla-list{display:flex;flex-direction:column;gap:12px;max-height:min(60vh,520px);overflow:auto;}
+    #wl-ask-modal .wla-r{padding:10px;border:1px solid var(--sf-line,rgba(var(--tint-rgb),.12));border-radius:var(--sf-r-xs);}
+    #wl-ask-modal .wla-r.wla-bad{border-color:var(--red);}
+    #wl-ask-modal .wla-name{font-weight:600;font-size:var(--sf-fs-sm);margin-bottom:8px;}
+    #wl-ask-modal .wla-tys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+    #wl-ask-modal .wla-ty{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:6px;border-radius:var(--sf-r-xs);border:1.5px solid var(--border);background:transparent none;color:var(--text);font-weight:600;font-size:var(--sf-fs-xs);cursor:pointer;font-family:inherit;}
+    #wl-ask-modal .wla-ty.on{border-color:var(--wl-ac,var(--green));box-shadow:inset 0 0 0 1px var(--wl-ac,var(--green));background:rgba(var(--tint-rgb),.04);}
+    #wl-ask-modal .wla-n{position:absolute;top:4px;inset-inline-start:4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:var(--wl-n-fs,11px);background:var(--wl-ac,var(--green));color:#fff;}
+    #wl-ask-modal .wla-sz{font-size:var(--wl-n-fs,11px);color:var(--muted);font-weight:600;}
+    #wl-ask-modal .wla-hl{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);}
+    #wl-ask-modal .wla-h{width:96px;}
+    #wl-ask-modal .wla-err{color:var(--red);font-size:var(--sf-fs-xs);font-weight:600;margin-top:6px;}
+    #wl-ask-modal .wla-same{margin-top:10px;}
 
     @media(min-width:768px) and (max-width:1023px){
       .view-main{padding:20px 20px 36px;}
@@ -10867,8 +10902,8 @@ body:not(.view-staff) .tk-dnt{display:flex;flex-direction:column;gap:2px;margin:
 .sv-bar .sv-lbl{display:flex;flex-direction:column;gap:2px;min-width:0;margin:0;}
 .sv-bar .sv-pick{max-width:260px;min-height:38px;}
 .sv-bar button{min-height:var(--sf-ctl-size);}
-.sv-box{max-width:420px;width:calc(100% - 32px);}
-.sv-box .modal-footer,.tm-pwd-box .modal-footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
+.sv-box,.tm-info-box{max-width:420px;width:calc(100% - 32px);}
+.sv-box .modal-footer,.tm-pwd-box .modal-footer,.tm-info-box .modal-footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
 .kpi-card{margin:0 0 16px;}
 .kpi-card .kpi-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px;}
 .kpi-card .kpi-top{display:flex;justify-content:space-between;gap:8px;font-size:var(--sf-fs-sm);color:var(--muted);margin-bottom:6px;}
@@ -17267,6 +17302,10 @@ body.view-staff .sec-tabs>:not(.filter-pill){margin-inline-start:8px;}
   body.view-staff .sec-tabs:not(.q-views){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
   body.view-staff .sec-tabs:not(.q-views)>*{width:100%;min-width:0;min-height:44px;margin:0;white-space:normal;line-height:1.15;text-align:center;justify-content:center;}
   body.view-staff .sec-tabs:not(.q-views)>:not(.filter-pill){grid-column:1/-1;}
+  /* The Waitlist's bike pages (2026-12-08): every page on one row (four, or five with Other); no dots, the room is the names'. */
+  body.view-staff #tab-waitlist .sec-tabs.wl-pages{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);}
+  body.view-staff #tab-waitlist .wl-page::before{display:none;}
+  body.view-staff #tab-waitlist .wl-chg{flex:0 0 auto;width:auto;}
   /* People and Analytics: the tab cells closer together, and Analytics' two group names left out (the cells say it),
      so the first figures come two rows sooner */
   body.view-staff :is(#tab-community,#tab-customers) .cmy-nav{gap:4px;}
@@ -17395,7 +17434,6 @@ html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
 .rsb-hb-s{text-align:start;}
 .rsb-hb.rsb-c-on{color:var(--text);}
 .rsb-ar{margin-inline-start:3px;font-style:normal;}
-.rsb-count{font-size:12px;color:var(--muted);margin:6px 0 8px;}
 .rsb-pod{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;}
 .rsb-pod li{order:2;}.rsb-pod .rsb-pod-1{order:1;}.rsb-pod .rsb-pod-3{order:3;}
 @media (min-width:520px){.rsb-pod .rsb-pod-1{order:2;}.rsb-pod .rsb-pod-2{order:1;}}
@@ -17422,7 +17460,6 @@ html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
 .rsb-rank{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--s2);}
 .rsb-rank span{font-size:11px;color:var(--muted);}
 .rsb-rank strong{font-size:17px;font-variant-numeric:tabular-nums;}
-.rsb-rank small{font-size:12px;font-weight:500;color:var(--muted);}
 .rsb-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px;margin:0 0 6px;}
 .rsb-seg{flex:var(--rsb-f,1) 1 0;min-width:4px;}
 .rsb-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:0 0 10px;}
@@ -18269,3 +18306,7 @@ body:not(.view-staff) #tab-rsec .rsec-b.active{background:var(--card);color:var(
 .dbd-empty{margin:12px 0;color:var(--ink-2);}
 .dbd-wait-s{height:56px;}
 @media (forced-colors:active){.dbd-pmd{forced-color-adjust:none;border:1px solid CanvasText;}}
+
+/* First names only (staff.pii_min, 20261209120000): no call, WhatsApp, SMS or email links on this account's screens */
+html.pii-min a[href^="tel:"],html.pii-min a[href^="sms:"],html.pii-min a[href^="mailto:"],html.pii-min a[href^="whatsapp:"],
+html.pii-min a[href*="wa.me"],html.pii-min a[href*="whatsapp.com"]{display:none!important}
