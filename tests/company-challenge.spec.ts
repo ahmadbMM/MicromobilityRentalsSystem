@@ -530,7 +530,7 @@ test.describe('@staff:people company challenges', () => {
     const keys = ['cochsTab', 'cochsNew', 'cochsCode', 'cochsMin', 'cochsTeam', 'cochsSessions', 'cochsBadges', 'cochsRiders', 'cochsNone', 'cochsNoRiders', 'cochsStOn', 'cochsStEnded', 'cochsErrFields', 'cochsErrTaken', 'cochsDelAsk', 'cochsRemoveAsk'];
     expect(await page.evaluate(`${JSON.stringify(keys)}.filter(k=>!LANG.en[k])`)).toEqual([]);
     for (const lang of ['ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']) {
-      const packs = ['community', 'peoplemore'].map((p) => JSON.parse(readFileSync(resolve(__dirname, `../lang/staff-${p}-${lang}.json`), 'utf8')) as Record<string, string>);
+      const packs = ['community-', 'peoplemore-', ''].map((p) => JSON.parse(readFileSync(resolve(__dirname, `../lang/staff-${p}${lang}.json`), 'utf8')) as Record<string, string>); // '' the desk's own pack: a word Ctrl K uses too (cochsTab) is built there
       const all = Object.assign({}, ...packs) as Record<string, string>;
       expect(keys.filter((k) => !all[k] || all[k] === ''), lang).toEqual([]);
       expect(all.cochsRemoveAsk, lang).toContain('{0}');
