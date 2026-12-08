@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-e9b6951225';
+const CACHE = 'mmcq-23ad55efce';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -32,7 +32,7 @@ const STAFF_PARTS = ["./staff-parts/analytics.js?v=e9849ceea6","./staff-parts/co
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
 const RIDER_PARTS = ["./rider-parts/blood.js?v=a220d2ab2d","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=bd770e9ddb","./rider-parts/ktri.js?v=70231216ff","./rider-parts/ktri.css?v=0e3908d74e","./rider-parts/ktbus.js?v=71404b4202","./rider-parts/more.js?v=34b314cb43","./rider-parts/more.css?v=26649dcc11","./rider-parts/snd.css?v=6e26415abd","./rider-parts/privacy.js?v=063fa260df"];
-const APP_JS = './app.js?v=9791278bb6';
+const APP_JS = './app.js?v=e40a252cf6';
 const APP_CSS = './app.css?v=2ed3550f90';
 const SHELL = [
   SHELL_KEY,
@@ -42,7 +42,7 @@ const SHELL = [
   // The Arabic words (2026-12-08): most riders read Arabic, and the page could not say a word of it offline
   // until the pack had been fetched once. Named by its hash, which the build stamps.
   './lang/ar.json?v=735eb6ed6a',
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=242bb98c01']),
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=1532724c39']),
   './manifest.json',
   './logo.webp', // the page's logos are lossless WebP since 2026-10-01 (the PNGs still ship, for links from elsewhere)
   './logo-dark.webp',
