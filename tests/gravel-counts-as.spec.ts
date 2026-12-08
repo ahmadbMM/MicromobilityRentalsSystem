@@ -71,3 +71,45 @@ test('a bike moved off Gravel saves no Count as', async ({ page }) => {
   await page.evaluate(`saveBikeEdit()`);
   await expect.poll(() => writes.find((w) => w.method === 'PATCH' && 'counts_as' in w.body)?.body).toMatchObject({ type: 'Road', counts_as: null });
 });
+
+// A session's picked fleet counts a counted Gravel bike once, as the type it counts as (_bkSlotType; the database's
+// _type_places reads coalesce(counts_as, type), 20261209090000).
+test('a picked session counts a counted Gravel bike as Hybrid, not Gravel', async ({ page }) => {
+  await stubSupabase(page, { bikes: FLEET });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  const r = await page.evaluate(`(()=>{const s={id:'s1',bike_slots:JSON.stringify({_bikes:['h1','g1','g2']})};
+    return [_n6rTypePlaces(s,'Hybrid'),_n6rTypePlaces(s,'Gravel'),_bkSlotType(bikeById('g1')),_bkSlotType(bikeById('g2'))];})()`);
+  expect(r).toEqual([2, 1, 'Hybrid', 'Gravel']);
+});
+
+test('the CSV import reads counts_as, and refuses it off Gravel', async ({ page }) => {
+  await stubSupabase(page, { bikes: FLEET });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.evaluate(openBikes);
+  const csv = 'number,type,counts_as,size\n10,Gravel,hybrid,M\n11,Gravel,,M\n12,Road,Hybrid,M\n13,Gravel,Mountain,M';
+  const rows = await page.evaluate((c) => (window as any)._bkCsvRows(c).rows.map((r: any) => [r.bike.counts_as, r.errs]), csv);
+  expect(rows).toEqual([
+    ['Hybrid', []],
+    [null, []],
+    [null, ['bkImportErrCounts']],
+    [null, ['bkImportErrCounts']],
+  ]);
+});
+
+test('the check-in quick Add bike sends Count as for Gravel only', async ({ page }) => {
+  await stubSupabase(page, { bikes: FLEET });
+  const writes = recordBikeWrites(page);
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.evaluate(`S.modalAddBikeType='Gravel';S.modalAddBikeFrame='Aluminum';S.modalAddBikeNumber='20';_bkmCountsSet('Road')`).catch(() => {});
+  await page.evaluate(`modalQuickAddBike()`).catch(() => {});
+  await expect.poll(() => writes.find((w) => w.method === 'POST' && w.body.bike_number === 20)?.body.counts_as).toBe('Road');
+  await page.evaluate(`S.modalAddBikeType='Road';S.modalAddBikeFrame='Aluminum';S.modalAddBikeNumber='21';S.modalAddBikeCounts='Hybrid'`);
+  await page.evaluate(`modalQuickAddBike()`).catch(() => {});
+  await expect.poll(() => writes.find((w) => w.method === 'POST' && w.body.bike_number === 21)?.body).toMatchObject({ type: 'Road', counts_as: null });
+});

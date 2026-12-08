@@ -12909,5 +12909,6 @@
   "wlAskSub": "ایک یا زیادہ چنیں، پہلی پسند پہلے۔",
   "wlSameForAll": "سب کے لیے یہی",
   "wlPickType": "کم از کم ایک قسم کی سائیکل چنیں۔",
-  "wlEmptyPage": "{0} کے لیے کوئی منتظر نہیں۔"
+  "wlEmptyPage": "{0} کے لیے کوئی منتظر نہیں۔",
+  "bkImportErrCounts": "بطور شمار: Road یا Hybrid، صرف Gravel بائیک پر"
 }

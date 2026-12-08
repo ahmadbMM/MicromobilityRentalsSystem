@@ -12909,5 +12909,6 @@
   "wlAskSub": "Touchez un ou plusieurs, le premier choix d’abord.",
   "wlSameForAll": "Pareil pour tous",
   "wlPickType": "Choisissez au moins un type de vélo.",
-  "wlEmptyPage": "Personne n’attend {0}."
+  "wlEmptyPage": "Personne n’attend {0}.",
+  "bkImportErrCounts": "Compté comme : Road ou Hybrid, sur un vélo Gravel uniquement"
 }

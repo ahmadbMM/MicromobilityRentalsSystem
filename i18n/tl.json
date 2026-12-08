@@ -12909,5 +12909,6 @@
   "wlAskSub": "Pumili ng isa o higit pa, una ang unang pili.",
   "wlSameForAll": "Pareho sa lahat",
   "wlPickType": "Pumili ng kahit isang uri ng bisikleta.",
-  "wlEmptyPage": "Walang naghihintay ng {0}."
+  "wlEmptyPage": "Walang naghihintay ng {0}.",
+  "bkImportErrCounts": "Bilang bilang: Road o Hybrid, sa Gravel na bike lang"
 }

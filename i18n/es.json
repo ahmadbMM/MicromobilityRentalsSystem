@@ -12909,5 +12909,6 @@
   "wlAskSub": "Toca uno o varios, la primera opción primero.",
   "wlSameForAll": "Igual para todos",
   "wlPickType": "Elige al menos un tipo de bici.",
-  "wlEmptyPage": "Nadie espera {0}."
+  "wlEmptyPage": "Nadie espera {0}.",
+  "bkImportErrCounts": "Cuenta como: Road o Hybrid, solo en una bici Gravel"
 }
