@@ -1,0 +1,1 @@
+body.ktri-skin:not(.view-staff){--go:#1565B4;--go-2:#0D4B8C;--go-wash:rgba(21,101,180,.12);--neon:#9CCBF3;--green-rgb:21,101,180;--accent2:rgba(21,101,180,.45)}body.ktri-skin:not(.view-staff) .toggle-btn.active{background:var(--kt-blue);border-color:var(--kt-blue);color:#fff}
