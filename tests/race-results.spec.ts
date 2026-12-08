@@ -598,6 +598,33 @@ test.describe('@customer:account race results, sorts, filters and big races', ()
 });
 
 test.describe('@customer:account race results, groups and doubles', () => {
+  // Hybrid One Bahar (2026-12-08): partners each timed and placed on their own; no pair, so the race counts athletes
+  test('a race of pairs placed one by one names the partner and the team on each row and counts finishers', async ({ page }) => {
+    const hoDetail = { v: 1, source: 'sporthive', contests: [{ k: 'dbl', name: 'Doubles', team: false, d: 'Hybrid race doubles 7 km', legs: [] }],
+      rows: [
+        { id: 'pa', k: 'dbl', b: '248', n: 'Wissem Maraoui', ag: 'M20-29', g: 'M', r: 1, gr: 1, ar: 1, t: '42:25', tm: 'Hybrid Duo', w: 'Ahmed Felifel', legs: {} },
+        { id: 'pb', k: 'dbl', b: '311', n: 'Ali Ben Slimen', ag: 'M20-29', g: 'M', r: 2, gr: 2, ar: 2, t: '44:04', tm: 'Team skhakshouka', w: 'Rimah Mhatli', legs: {} },
+        { id: 'pc', k: 'dbl', b: '328', n: 'Rimah Mhatli', ag: 'F20-29', g: 'F', r: 3, gr: 1, ar: 1, t: '44:16', tm: 'Team skhakshouka', w: 'Ali Ben Slimen', legs: {} },
+        { id: 'pd', k: 'dbl', b: '249', n: 'Ahmed Felifel', ag: 'M20-29', g: 'M', r: 4, gr: 3, ar: 3, t: '44:43', tm: 'Hybrid Duo', w: 'Wissem Maraoui', legs: {} },
+        { id: 'pe', k: 'dbl', b: '150', n: 'Mounir Elnagar', ag: 'M30-39', g: 'M', t: 'DSQ', tm: 'Alnawras', legs: {} },
+      ] };
+    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(14) },
+      result_get: { ok: true, item: whole(14, { event: 'Hybrid One Bahar', title: 'Hybrid One Bahar results', standings: [], detailed: true, detail: hoDetail }) } }, []);
+    await page.evaluate(`setCustTab('account','results')`);
+    await page.evaluate(`_rslOpen('14')`);
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-count')).toHaveText('4 finishers');
+    await expect(pg.locator('.rsb-pod-1')).toContainText('Wissem Maraoui');
+    await expect(pg.locator('.rsb-pod-1')).not.toContainText('&');
+    await expect(pg.locator('.rsb-row').first()).toContainText('with Ahmed Felifel');
+    await expect(pg.locator('.rsb-row .rsb-place').nth(3)).toHaveText('4');
+    await pg.locator('.rsb-row').nth(2).locator('.rsb-row-b').click();
+    await expect(pg.locator('.rsb-open .rsb-pair')).toContainText('Team skhakshouka');
+    await expect(pg.locator('.rsb-open .rsb-pair')).toContainText('with Ali Ben Slimen');
+    await expect(pg.locator('.rsb-row').last()).toContainText('Mounir Elnagar');
+    await expect(pg.locator('.rsb-row').last().locator('.rsb-time-fin')).toHaveText('DSQ');
+  });
+
   test('the races are pills and their divisions the tabs; a doubles race counts teams, stands a team on each step and names the partner', async ({ page }) => {
     const calls: Call[] = [];
     await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(12) }, result_get: { ok: true, item: vlRace() } }, calls);

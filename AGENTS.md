@@ -6175,6 +6175,14 @@ the website.
   detail feed (the four disqualified left out and taken out of the counts), names tidied (no dashes, no emoji, all
   capitals or none made Title Case), an md5 of every row compared with the copy built on the lead's machine before the
   insert. Staging has no copy of the post (no `pg_net` there).
+- **Pairs placed one by one: Hybrid One Bahar (2026-12-08, no migration).** Hybrid One Bahar (Jeddah, 12 Sep 2026,
+  Sporthive event ca85080b-5ce0-4bfe-874b-03ba3ec5efab: Solo 7 km, Doubles 7 km, Kids 2.6 km, 190 athletes) times and
+  places each Doubles athlete on their own, so its contest has no `pair`; a row's `w` and `tm` are now kept in any contest
+  that is not a relay (`team`), so each row still names the partner and the team while the contest counts athletes and the
+  podium stands athletes (rider-results.js `_rsbRead`; the website's lib/results.ts the same). Sporthive's teams come in by
+  `teamName` (four teams carry two `teamId`s). Age groups are the gender and the organiser's band (`M20-29`), places worked
+  out by chip time; DNF / DSQ rows are kept with no place; names tidied as before; a number for a name says "Name not
+  listed". The post (with the race photos' address, gallery.runnertag.site/events/107168, in its text) is inserted by SQL.
 - **The Results section (2026-12-08, migration 20261208160000).** The user: "in my account page change results to show only
   personal results that the account owner did and add a new result section in the app and website". A fifth tab **Results**
   (`#tab-rsec`, key `rsec`, `/results` and `/results/leaderboards`; `CUST_PATHS.rsec`, `APP_ROUTE` in the middleware, the

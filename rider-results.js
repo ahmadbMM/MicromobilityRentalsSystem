@@ -368,7 +368,7 @@ function _rsbRow(r, i, byK) {
   legs.sort((x, y) => at(c, x.k) - at(c, y.k));
   const g = _rsbS(r.g, 2).toUpperCase(), clk = (v) => (/^\d{1,2}:\d\d(:\d\d)?$/.test(_rsbS(v, 8)) ? _rsbS(v, 8) : '');
   return { i, id: _rsbS(r.id, 40), x: _rsbS(r.x, 40), k: c.k, b: _rsbS(r.b, 12), n: _rsbS(r.n), ag: _rsbS(r.ag, 30), g: g === 'F' || g === 'M' ? g : '',
-    r: _rsbN(r.r), gr: _rsbN(r.gr), ar: _rsbN(r.ar), t: _rsbS(r.t, 20), legs, f: _rsbFold(_rsbS(r.n)), w: c.pair ? _rsbS(r.w) : '', tm: c.pair ? _rsbS(r.tm, 40) : '',
+    r: _rsbN(r.r), gr: _rsbN(r.gr), ar: _rsbN(r.ar), t: _rsbS(r.t, 20), legs, f: _rsbFold(_rsbS(r.n)), w: c.team ? '' : _rsbS(r.w), tm: c.team ? '' : _rsbS(r.tm, 40), // the partner and the team: a doubles race (pair), or a race of pairs who are timed and placed one by one (Hybrid One Bahar)
     ct: _rsbS(r.ct, 20), p: _rsbS(r.p, 30), nat: /^[A-Za-z]{2}$/.test(_rsbS(r.nat, 2)) && _rsbS(r.nat, 2).toUpperCase() !== 'IL' ? _rsbS(r.nat, 2).toUpperCase() : '', an: _rsbN(r.an),
     gt: _rsbS(r.gt, 20), // gt: the gun time of a race the organiser ranks by its chip time (`t` is then the chip time; 10K-JED)
     sp: _rsbS(r.sp, 20), h1: _rsbS(r.h1, 20), h2: _rsbS(r.h2, 20), st: clk(r.st), ft: clk(r.ft), // a big run: speed, the halves, the clock at the start and the finish
@@ -698,7 +698,7 @@ async function _rsbAskLoad() {
 function _rsbStatsHtml(c, st) {
   const card = (label, val, sub) => `<div class="rsb-stat"><span>${esc(label)}</span><strong dir="ltr">${esc(val)}</strong>${sub ? `<small><bdi>${esc(sub)}</bdi></small>` : ''}</div>`;
   const mix = !c.team && st.g.F && st.g.M ? `${st.g.F || 0} ${_rsfT('women')} · ${st.g.M || 0} ${_rsfT('men')}` : '';
-  return `<div class="rsb-stats">${card(_rsfT(c.pair ? 'teams' : 'finN'), String(st.n), mix)}${st.win ? card(_rsfT('fastest'), st.win.t, st.win.w ? `${st.win.n} & ${st.win.w}` : st.win.n) : ''}${st.avg ? card(_rsfT('avg'), _rsbHms(st.avg), '') : ''}${Object.keys(st.nat).length > 1 ? card(_rsfT('nats'), String(Object.keys(st.nat).length), '') : ''}
+  return `<div class="rsb-stats">${card(_rsfT(c.pair ? 'teams' : 'finN'), String(st.n), mix)}${st.win ? card(_rsfT('fastest'), st.win.t, c.pair && st.win.w ? `${st.win.n} & ${st.win.w}` : st.win.n) : ''}${st.avg ? card(_rsfT('avg'), _rsbHms(st.avg), '') : ''}${Object.keys(st.nat).length > 1 ? card(_rsfT('nats'), String(Object.keys(st.nat).length), '') : ''}
     ${_rsbColKs(st).map((k) => (st.legs[k] ? card(`${_rsbLegName(k)} · ${_rsfT('fastest')}`, st.legs[k].best.L.t, st.legs[k].best.r.n) : '')).join('')}</div>`;
 }
 function _rsbList() {
