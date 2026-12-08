@@ -3535,6 +3535,14 @@ IndexedDB opener, and a second declaration of a name wins silently), tables `id_
   row that already has a staff row is refused. A staffer changing their OWN email onto such an address
   (`staff_set_own_email`) is still refused: that would be two Auth users on one email.
 
+## Team > Edit details (2026-12-08)
+- An admin changes another account's name and sign-in email from its card (`_tmInfoOpen` / `_tmInfoSave`, a centred
+  dialog, PIN first). `staff_team_set_info(user, name, email)` (20261208235000, admins) sends only what changed (null =
+  keep): the name goes where `staff_my_settings` puts it (display_name, op_name, the team-list entry with its PIN;
+  NAME_TAKEN as there); the email moves in `auth.users`, the email identity and `staff_phones` together (EMAIL_TAKEN),
+  so the password and phone sign-in keep working. The rider profile (`customers`) is a separate login and is not
+  touched. The server writes the staff_actions line. Your own name stays in Settings. `tests/team-edit-details.spec.ts`.
+
 ## On the house is approved on the server (2026-10-09)
 - `staff_set_house(booking, on, op, approval)` (20261009205000) is the desk's door for a hand-chosen ride on
   the house: `_pin_ok` + `_mgr_ok('house', fare, approval)`. `_houseSet` calls it from the pay menu, the booking

@@ -10853,8 +10853,8 @@ body:not(.view-staff) .tk-dnt{display:flex;flex-direction:column;gap:2px;margin:
 .sv-bar .sv-lbl{display:flex;flex-direction:column;gap:2px;min-width:0;margin:0;}
 .sv-bar .sv-pick{max-width:260px;min-height:38px;}
 .sv-bar button{min-height:var(--sf-ctl-size);}
-.sv-box{max-width:420px;width:calc(100% - 32px);}
-.sv-box .modal-footer,.tm-pwd-box .modal-footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
+.sv-box,.tm-info-box{max-width:420px;width:calc(100% - 32px);}
+.sv-box .modal-footer,.tm-pwd-box .modal-footer,.tm-info-box .modal-footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
 .kpi-card{margin:0 0 16px;}
 .kpi-card .kpi-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px;}
 .kpi-card .kpi-top{display:flex;justify-content:space-between;gap:8px;font-size:var(--sf-fs-sm);color:var(--muted);margin-bottom:6px;}
