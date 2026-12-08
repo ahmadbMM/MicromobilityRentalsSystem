@@ -23,6 +23,10 @@ async function open(page: Page, fixtures: Fixtures) {
   await unlockStaff(page);
   const writes: Write[] = [];
   page.on('request', (r) => {
+    // the return itself is the staff_return call: noted as 'rpc:staff_return' (the row's own status cannot be waited on: the
+    // desk paints it done, then reloads it from the stub, which still says active, so a poll could miss the done)
+    const rpc = r.url().match(/\/rest\/v1\/rpc\/([a-z_]+)/);
+    if (rpc) { writes.push({ method: r.method(), table: 'rpc:' + rpc[1], url: decodeURIComponent(r.url()), body: null }); return; }
     const m = r.url().match(/\/rest\/v1\/([a-z_]+)(\?|$)/);
     if (m && !['GET', 'HEAD', 'OPTIONS'].includes(r.method())) {
       let body: unknown = null; try { body = r.postDataJSON(); } catch { /* none */ }
@@ -57,7 +61,7 @@ test.describe('@staff:bikes needs-a-check after a return', () => {
     await page.evaluate("doReturn('e1')");
     await page.locator('#return-modal').getByRole('button', { name: 'Needs a check' }).click();
     await page.locator('#ret-confirm').click();
-    await expect.poll(() => page.evaluate("getQueue().find(e=>e.id==='e1').status")).toBe('done');
+    await expect.poll(() => writes.some((w) => w.table === 'rpc:staff_return')).toBe(true);
     await expect.poll(() => writes.filter((w) => w.table === 'bike_assignments').length).toBe(1); // the operator, after the answer
     expect(writes.filter((w) => w.table === 'bikes')).toEqual([]);
   });
@@ -74,7 +78,7 @@ test.describe('@staff:bikes needs-a-check after a return', () => {
     const writes = await open(page, base);
     await page.evaluate("doReturn('e1')");
     await page.locator('#ret-confirm').click();
-    await expect.poll(() => page.evaluate("getQueue().find(e=>e.id==='e1').status")).toBe('done');
+    await expect.poll(() => writes.some((w) => w.table === 'rpc:staff_return')).toBe(true);
     await page.waitForTimeout(300);
     expect(writes.filter((w) => w.table === 'bikes' || w.table === 'bike_assignments')).toEqual([]);
   });
