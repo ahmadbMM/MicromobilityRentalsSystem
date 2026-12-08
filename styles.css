@@ -18315,6 +18315,9 @@ body:not(.view-staff) #tab-rsec .rsec-b.active{background:var(--card);color:var(
    phone's pop-up). Open or folded is kept per device (cq_wk_open, _wkFoldTog). */
 body.view-staff #tab-queue #sess-strip .sess-bar-mobile{display:block;margin:0;}
 body.view-staff #tab-queue #sess-strip .wk-mbar{align-items:center;}
+/* The Petromin page keeps its own night picker beside the search (its nights are not Bookings' sessions): on a desk the strip's
+   picker and its before/after steps stay off there; the Week grid is as it was. A phone keeps the strip's picker as the page's one. */
+@media(min-width:768px){body.view-staff #tab-queue #pm-host #sess-strip :is(.sess-bar-mobile,.wk-step){display:none;}}
 body.view-staff #tab-queue #sess-strip .wk-step,body.view-staff #tab-queue #sess-strip .wk-ann-bar{display:none;}
 body.view-staff #tab-queue #sess-strip .wk-snext svg{transform:scaleX(-1);}
 html[dir="rtl"] body.view-staff #tab-queue #sess-strip .wk-sprev svg{transform:scaleX(-1);}
