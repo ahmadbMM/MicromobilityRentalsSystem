@@ -212,6 +212,8 @@ test.describe('@staff:bookings bkx layout, phone and tablet', () => {
     await bookings(page, TODAY, 'S.sfShowFinished=true;');
     await expect(page.locator('.fab-row .walkin-fab')).toBeVisible();
     await expect(page.locator('.fab-row .scan-fab')).toBeVisible();
+    // the Arabic font and the pair's entrance settle first: a card measured mid-reflow read as under the pair at scroll 0
+    await page.evaluate(() => document.fonts.ready.then(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null)))));
     const hits = () => page.evaluate(() => {
       const fabs = [...document.querySelectorAll('.fab-row .fab-btn')].map((e) => e.getBoundingClientRect());
       const acts = [...document.querySelectorAll('#q-results .q-card .rq-act, #q-results .q-card .rq-more, #q-results .q-card .pay-toggle, #q-results .q-card input[type="checkbox"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
