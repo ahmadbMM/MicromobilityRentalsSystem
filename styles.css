@@ -11516,12 +11516,11 @@ body.view-staff .queue-table tbody tr:is(.row-waiting,.row-waitlist,.row-toreser
 body.view-staff .queue-table tbody tr:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel) td:first-child{background:var(--rs-bg);}
 body.view-staff .queue-table tbody tr:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel):hover td,
 body.view-staff .queue-table tbody tr:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel):hover td:first-child{background:linear-gradient(rgba(15,18,21,.04),rgba(15,18,21,.04)) var(--rs-bg);}
-body.view-staff .queue-table tbody tr:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel) td:first-child{box-shadow:inset 3px 0 0 var(--rs-edge),1px 0 0 var(--border);}
-html[dir="rtl"] body.view-staff .queue-table tbody tr:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel) td:first-child{box-shadow:inset -3px 0 0 var(--rs-edge),-1px 0 0 var(--border);}
+/* bkx 6 (2026-12-08): the state is the whole row's colour; the start edge says one thing only, a community member (.cm-row-mark) */
+body.view-staff .queue-table tbody tr:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel) td:first-child{box-shadow:calc(var(--rm-dir)*1px) 0 0 var(--border);}
 body.view-staff .queue-table tbody tr:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel) td{border-bottom-color:rgba(15,18,21,.07);}
 body.view-staff .queue-mobile-view .q-card:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel){
-  background:var(--rs-bg);border-color:var(--rs-line);box-shadow:inset 3px 0 0 var(--rs-edge);opacity:1;}
-html[dir="rtl"] body.view-staff .queue-mobile-view .q-card:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel){box-shadow:inset -3px 0 0 var(--rs-edge);}
+  background:var(--rs-bg);border-color:var(--rs-line);box-shadow:none;opacity:1;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .q-card.rq-cleft:is(.row-waiting,.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid,.row-noshow-cancel){border-inline-start-color:var(--rs-line);}
 /* the status badge as a pill in its row's colour (st-* marks a booking's state: badge-active also
    dresses the Member column and Petromin's booking numbers, which keep their look) */
@@ -12399,20 +12398,11 @@ html[data-theme="dark"] body:not(.view-staff) .ptn-chip,html[data-staff-theme="d
    colours are tokens. A new mark is one line here. */
 :root{--mark-ptn:#D782A0;--mark-cm:#0c7a3d;--mark-inf:#862e9c;--mark-food:#0b7285;--mark-fwk:#475569;--mark-bdf:#c8102e;--rm-dir:1;}
 html[dir="rtl"]{--rm-dir:-1;}
-:is(tr,.q-card,.ho-row):is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){--rm-p:0px;--rm-m:0px;--rm-k:0px;--rm-kc:transparent;
-  --rm-band:inset calc(var(--rm-dir)*var(--rm-p)) 0 0 var(--mark-ptn),inset calc(var(--rm-dir)*(var(--rm-p) + var(--rm-m))) 0 0 var(--mark-cm),inset calc(var(--rm-dir)*(var(--rm-p) + var(--rm-m) + var(--rm-k))) 0 0 var(--rm-kc);
-  --rm-edge:inset calc(var(--rm-dir)*(var(--rm-p) + var(--rm-m) + var(--rm-k) + 4px)) 0 0 var(--rs-edge,transparent);}
-:is(tr,.q-card,.ho-row).ptn-row-mark{--rm-p:4px;}
-:is(tr,.q-card,.ho-row).cm-row-mark{--rm-m:3px;}
-:is(tr,.q-card,.ho-row).pro-row{--rm-k:3px;--rm-kc:var(--pro-c);}
-:is(tr,.q-card,.ho-row).fwk-row{--rm-k:3px;--rm-kc:var(--mark-fwk);}
-:is(tr,.q-card,.ho-row).food-row{--rm-k:3px;--rm-kc:var(--mark-food);}
-:is(tr,.q-card,.ho-row).inf-row{--rm-k:3px;--rm-kc:var(--mark-inf);}
-:is(tr,.q-card,.ho-row).bdf-row{--rm-p:0px;--rm-m:0px;--rm-k:6px;--rm-kc:var(--mark-bdf);}
-.queue-table tbody tr:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row) td:first-child,
-:is(.q-card,.ho-row):is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){box-shadow:var(--rm-band);}
-body.view-staff .queue-table tbody tr:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row) td:first-child{box-shadow:var(--rm-band),var(--rm-edge),calc(var(--rm-dir)*1px) 0 0 var(--border);}
-body.view-staff .queue-mobile-view .q-card:is(.ptn-row-mark,.cm-row-mark,.inf-row,.food-row,.fwk-row,.pro-row,.bdf-row){box-shadow:var(--rm-band),var(--rm-edge);}
+/* bkx 6 (2026-12-08): the start edge keeps ONE meaning, a community member's 3px green. The partner's, the tags' and the
+   blood donor's bands and the state's edge are gone: the state is the row's colour, the rest are marks and chips. */
+:is(.q-card,.ho-row).cm-row-mark,body.view-staff .queue-mobile-view .q-card.cm-row-mark{box-shadow:inset calc(var(--rm-dir)*3px) 0 0 var(--mark-cm);}
+body.view-staff .queue-table tbody tr.cm-row-mark td:first-child{box-shadow:inset calc(var(--rm-dir)*3px) 0 0 var(--mark-cm),calc(var(--rm-dir)*1px) 0 0 var(--border);}
+html[data-staff-theme="dark"]{--mark-cm:#25d184;}
 /* ══ COMMUNITY MEMBERS ON THE ROSTER (the owner, 2026-10-23) ══════════════════════════════════════
    A community member's booking, on any night: a community-green band down the start edge of the row or the phone
    card (_cmRow), outside the status edge, which moves in by 6px; the community's mark after the name (_cmChip); the
@@ -12427,7 +12417,6 @@ body.view-staff .queue-mobile-view .q-card:is(.ptn-row-mark,.cm-row-mark,.inf-ro
 .bdf-mk svg{display:block;width:12px;height:12px;}
 :root body.view-staff .queue-table tbody tr.bdf-row td:not(.cm-cell){background:linear-gradient(rgba(200,16,46,.2),rgba(200,16,46,.2)) var(--rs-bg,var(--s1));border-bottom-color:rgba(200,16,46,.45);}
 :root body.view-staff .queue-mobile-view .q-card.bdf-row:not(.cm-row-mark){background:linear-gradient(rgba(200,16,46,.2),rgba(200,16,46,.2)) var(--rs-bg,var(--s1));}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.bdf-row td:first-child{padding-inline-start:14px;}
 :root body.view-staff :is(#tab-queue,#tab-waitlist) .bdf-row .rider-name{font-weight:600;}
 :root body.view-staff :is(#tab-queue,#tab-waitlist) .bdf-row .rider-name{color:#a50d26;}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .bdf-row .rider-name{color:#ff8a9a;}
@@ -13596,26 +13585,7 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .q-live-count .overdue-banner{padd
    community mark (6px green + 4px status = 10px), the Petromin mark (8px) and both (14px), in every
    language and theme; a plain row's 4px status edge still clears the 6px. Only the body cells move: the
    header sets the column's width, and at 1280px the roster has 9px to spare. */
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.ptn-row-mark td:first-child{padding-inline-start:12px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.cm-row-mark td:first-child{padding-inline-start:14px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.cm-row-mark.ptn-row-mark td:first-child{padding-inline-start:18px;}
-/* the influencer's magenta band (2026-11-12): 6px + 4px status = 10px alone, 14px beside the rose, 16px inside the
-   green, 20px with all three */
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.inf-row td:first-child{padding-inline-start:14px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.inf-row:is(.ptn-row-mark,.cm-row-mark) td:first-child{padding-inline-start:20px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.inf-row.cm-row-mark.ptn-row-mark td:first-child{padding-inline-start:24px;}
-/* the food blogger's purple band (2026-11-14): the same room as the influencer's magenta */
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.food-row:not(.inf-row) td:first-child{padding-inline-start:14px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.food-row:not(.inf-row):is(.ptn-row-mark,.cm-row-mark) td:first-child{padding-inline-start:20px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.food-row:not(.inf-row).cm-row-mark.ptn-row-mark td:first-child{padding-inline-start:24px;}
-/* the food worker's brown band (2026-11-15): the same room again */
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.fwk-row:not(.inf-row):not(.food-row) td:first-child{padding-inline-start:14px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.fwk-row:not(.inf-row):not(.food-row):is(.ptn-row-mark,.cm-row-mark) td:first-child{padding-inline-start:20px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.fwk-row:not(.inf-row):not(.food-row).cm-row-mark.ptn-row-mark td:first-child{padding-inline-start:24px;}
-/* the work tags' bands (2026-11-18): the same room again */
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.pro-row:not(.inf-row):not(.food-row):not(.fwk-row) td:first-child{padding-inline-start:14px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.pro-row:not(.inf-row):not(.food-row):not(.fwk-row):is(.ptn-row-mark,.cm-row-mark) td:first-child{padding-inline-start:20px;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.pro-row:not(.inf-row):not(.food-row):not(.fwk-row).cm-row-mark.ptn-row-mark td:first-child{padding-inline-start:24px;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.cm-row-mark td:first-child{padding-inline-start:10px;}
 
 /* Dark: a header cell that stays put while the rest moves needs a solid fill. --sf-head is 5% white on
    the dark desk, so the roster's sticky header showed the rows scrolling under it, Manage Record in
@@ -14562,10 +14532,11 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-price .rq-adline,
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-bkname{white-space:nowrap;}
 /* the status: the pill and its marks, then one line of words that ends in an ellipsis rather than wrap */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st1{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;white-space:nowrap;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2{display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--sf-fs-xs);line-height:16px;color:var(--muted);}
-body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-st2{max-width:128px;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;margin-top:3px;overflow:hidden;white-space:normal;overflow-wrap:anywhere;font-size:var(--sf-fs-xs);line-height:16px;color:var(--muted);}
+body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-st2{min-width:128px;max-width:220px;} /* bkx 8: two lines, no longer one cut at 128px */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-el,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-el-late,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-held,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-by,
-body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .cx-why,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-dnote,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-wnum,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .n6p-pin{display:inline;margin:0;padding:0;white-space:nowrap;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-wnum{display:inline;margin:0;padding:0;white-space:nowrap;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 :is(.cx-why,.rq-dnote,.n6p-pin){display:inline;margin:0;padding:0;white-space:normal;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-rnote{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;min-width:0;min-height:0;align-self:center;margin:0;margin-inline-start:4px;padding:0;border:0;border-radius:var(--sf-r-pill,999px);background:rgba(var(--blue-rgb),.12);color:var(--blue);cursor:pointer;vertical-align:middle;} /* the rider's note for the desk (2026-11-19) */
 body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .rq-rnote{width:44px;margin-block:-16px;background:transparent none;} /* a card's buttons are 44px to touch: the mark takes no more of the line */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .pos-badge{display:inline;margin:0;padding:0;border:0;background:transparent;font:inherit;font-weight:600;color:var(--text);}
@@ -14604,8 +14575,38 @@ html[data-staff-theme="booth"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq
 /* a write still out: a dashed edge on the status pill; a refusal: why, on the row, under its action */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-pend .status-badge{outline:1px dashed currentColor;outline-offset:2px;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-pend .rq-act{cursor:progress;}
-body.view-staff :is(#tab-queue,#tab-waitlist) .rq-err{display:block;max-width:230px;margin-top:4px;margin-inline-start:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:end;font-size:var(--sf-fs-xs);font-weight:600;line-height:16px;color:var(--red);}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-err{display:flex;align-items:flex-start;justify-content:flex-end;gap:4px;max-width:260px;margin-top:4px;margin-inline-start:auto;text-align:end;font-size:var(--sf-fs-xs);font-weight:600;line-height:16px;color:var(--red);}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-err{color:#ff8a80;}
+/* ── Bookings round bkx (2026-12-08): rows ──
+   20 a refusal stays on its row until the action lands or staff dismiss it (.rq-errx) */
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-err>.art-ic{flex:none;margin-top:2px;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-errm{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-errx{position:relative;flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin:-2px 0;padding:0;border:0;border-radius:var(--sf-r-pill);background:transparent;color:inherit;cursor:pointer;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-errx::after{content:'';position:absolute;inset:-12px;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-errx:hover{background:rgba(var(--red-rgb),.12);}
+/* 7 a step back (Re-open, Customer showed, Restore) is a quiet outline; the step forward keeps the green */
+html body.view-staff :is(#tab-queue,#tab-waitlist) .rq-act.rq-back{background:transparent;color:var(--text);border:1px solid var(--sf-line2,var(--border));font-weight:500;}
+html body.view-staff :is(#tab-queue,#tab-waitlist) .rq-act.rq-back:hover{background:var(--sf-hover);}
+html[data-staff-theme="booth"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-act.rq-back{background:#fff;color:#000;border:2px solid #000;}
+/* 8 the rider's name is the largest thing on a row or card; the height steps down beside it */
+body.view-staff :is(#tab-queue,#tab-waitlist) :is(.rq-nm,.rq-cname,.rq-cname2){font-size:var(--sf-fs-lg);font-weight:600;line-height:1.25;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .q-type-cell .q-height,body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .q-height{font-size:var(--sf-fs-md);}
+body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .rq-fs22{font-size:var(--sf-fs-lg);}
+.vip-mk{display:inline-flex;align-items:center;flex:none;margin-inline-start:6px;vertical-align:middle;cursor:pointer;}
+/* the marks that left the row, in the booking's menu and the check-in pop-up */
+.rmt-marks{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.rmt-marks>*{margin:0;}
+.rmt-dnote{margin-top:6px;font-size:var(--sf-fs-sm);color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;}
+/* 9 a folded party's progress */
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-pprog{display:inline-flex;align-items:center;gap:4px;font-size:var(--sf-fs-xs);font-weight:600;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-pprog.rq-pall{color:var(--sf-green-ink,var(--green));}
+html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-pprog.rq-pall{color:#86efac;}
+/* 14 drawn icons where the labels held text glyphs */
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-more>.art-ic{display:block;margin:auto;}
+body.view-staff :is(.party-toggle,.fold-btn,.pay-toggle,.pay-menu-opt,.rq-act,.rq-apok,.stat-chip,.rq-due-ok,.rq-c-green,.pay-menu-onl)>.art-ic{vertical-align:-2px;}
+body.view-staff .art-ic.art-up{transform:rotate(180deg);}
+/* 6 a party's frame keeps its top and bottom lines but not its pale green start line: the start edge is a member's only */
+body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tr.rq-gleft{border-inline-start:0;}
 /* the selection's actions, in the filter row's place and sticky under the night's figures */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow{position:sticky;top:calc(var(--staff-stick,var(--topbar-h,56px)) + var(--q-lc-h,0px));z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:8px 10px;background:var(--sf-card,var(--s1));border:1px solid var(--sf-line,var(--border));border-radius:var(--sf-r-card,var(--sf-r-card));box-shadow:var(--sf-sh-2,0 4px 12px rgba(0,0,0,.08));}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkn{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:var(--sf-r-pill,var(--sf-r-pill));background:var(--green);color:#fff;font-size:var(--sf-fs-sm);font-weight:600;white-space:nowrap;}
@@ -16045,12 +16046,11 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-
   background:rgba(37,209,132,.13);color:#86efac;border-color:rgba(37,209,132,.38);}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-act.btn-green:hover{background:rgba(37,209,132,.2);color:#b7f5cf;}
 
-/* D6 (the owner: yes) A row is tinted only for an exception: a no-show (or cancelled) and a ride past the overdue mark.
-   Every other state keeps its 3px edge and its pill on a plain row; the figures bar's dots are the edges' colours. */
-body.view-staff :is(tr,.q-card):is(.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid){--rs-bg:var(--sf-card);}
-body.view-staff :is(tr,.q-card).row-overdue{--rs-bg:#fffaeb;}
-html[data-staff-theme="dark"] body.view-staff :is(tr,.q-card):is(.row-waitlist,.row-toreserve,.row-reserved,.row-active,.row-done,.row-done-paid){--rs-bg:var(--sf-card);}
-html[data-staff-theme="dark"] body.view-staff :is(tr,.q-card).row-overdue{--rs-bg:#242013;}
+/* D6 (staff round s10) reset every state but a no-show to the card's white here, which is why checked-in and completed
+   rows read white with a 3px edge. Taken back (bkx 6, the owner, 2026-12-08): each state tints its whole row again
+   ("Bookings in colour"), and a ride past the overdue mark is a deeper amber than a checked-in row. */
+body.view-staff :is(tr,.q-card).row-overdue{--rs-bg:#fde9b0;--rs-line:#e9c46a;}
+html[data-staff-theme="dark"] body.view-staff :is(tr,.q-card).row-overdue{--rs-bg:#3d3010;--rs-line:#8a6a14;}
 
 /* 23 Bookings' session cards: Soft Solid cards (white, a 3px edge in the session's state, a thin fill bar), the
    circuit's and the National Day ride's too (their navy and dark green were the only dark gradients on the page). */

@@ -5014,8 +5014,21 @@ Items 48-50 of `reports/Staff website design and function.md` (builder "features
   other languages untouched; proper nouns kept. Codes (promo, booking numbers) may stay uppercase.
 - **Green** is a primary action or success only: heights, sort headers, the Sessions "today" heading, session-card names
   are ink; the roster's one action slot is a tonal button (booth keeps solid). Payment pills are round.
-- **D6:** a roster row is tinted only for an exception: `row-noshow-cancel` and `row-overdue` (`_rowOverdue(e)`, on a
-  bike past `OVERDUE_RIDE_MIN`, the figures bar's overdue count). Other states keep the 3px edge and the pill.
+- **D6 (taken back 2026-12-08, the Bookings round):** D6 reset every state but a no-show to a plain white row with a 3px
+  edge. The owner's rule stands again: the WHOLE row or phone card is its state's colour (waiting white, checked in
+  yellow, completed green, no-show/cancelled red, waitlist orange, to be reserved fuchsia, reserved violet);
+  `row-overdue` (`_rowOverdue(e)`, past `OVERDUE_RIDE_MIN`) is a deeper amber. The start edge has ONE meaning, a
+  community member's 3px green (`.cm-row-mark`): no state edge, no partner/tag/blood-donor bands, no party-frame start line.
+- **Bookings rows (2026-12-08):** `_rowBtn` picks the button's weight by its action (`_ROW_BACK`: Re-open, Customer
+  showed, Restore are `.rq-back`, a quiet outline; forward steps keep the green). The name is the largest text
+  (`--sf-fs-lg`; height `--sf-fs-md`). After the name only `_rowMarks` (member, special needs, blacklist, VIP/VVIP,
+  blood-donor ride, first ride, still coming, low rating, the Saturday ride-count marks) beside the partner chip, kiosk/invite chips and the
+  no-show/late flags; the other tags (`_rowMore`: influencer, food, work tags, IMC, lead, walk-in) are
+  in the ⋯ menu's summary (`_rsChips`, with the desk note whole) and the check-in pop-up. A NEW tag's mark goes in
+  `_rowMore` unless staff act on it at the desk. Status line 2 wraps to two lines. A folded party shows `_partyProg`
+  ("3 of 5 checked in", `partyProgIn`). A refusal (`_rowErrs`) has no timer: it stays until `_rowPending`, a landed
+  write (`_rowOk` from `_landed` / the check-in) or the row's dismiss button (`_rowErrX`). Icons `more`, `check`,
+  `chev` (`.art-up` turns it) replace the glyphs ⋯ ✓ ▾ ▴ in Bookings: no text glyphs as icons.
 - **Bookings' session cards:** the circuit and the National Day ride render `th-plain` (Soft Solid card) with
   `ss-<status>` for the 3px edge; the light event themes stay. Analytics' insight cards are neutral with a state edge;
   its Today band is the Dashboard's `.dash-kpi` tiles; Sessions' detail tiles are an equal grid that wraps.
