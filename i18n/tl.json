@@ -12870,5 +12870,9 @@
   "ansWhyAbbr": "Baka daglat",
   "ansAllWhy": "Lahat ng dahilan",
   "ansAskAll": "Hilingin sa lahat ng {0} na itama",
-  "ansMakeCaps": "Gawing {0}"
+  "ansMakeCaps": "Gawing {0}",
+  "bkCountsAs": "Bilangin sa inventory bilang",
+  "bkCountsNone": "Gravel lang",
+  "bkInclGravel": "kasama ang {0} gravel",
+  "bkGravelAs": "{0} na binilang bilang {1}"
 }

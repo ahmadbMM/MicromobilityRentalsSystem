@@ -12870,5 +12870,9 @@
   "ansWhyAbbr": "হয়তো সংক্ষিপ্ত রূপ",
   "ansAllWhy": "সব কারণ",
   "ansAskAll": "সব {0} জনকে সংশোধন করতে বলুন",
-  "ansMakeCaps": "এটিকে {0} করুন"
+  "ansMakeCaps": "এটিকে {0} করুন",
+  "bkCountsAs": "ইনভেন্টরিতে যেভাবে গণনা হবে",
+  "bkCountsNone": "শুধু গ্রাভেল",
+  "bkInclGravel": "{0}টি গ্রাভেলসহ",
+  "bkGravelAs": "{0}টি {1} হিসেবে গণনা"
 }

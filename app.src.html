@@ -1138,7 +1138,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   
   ahBtn:'Bookings & history',ahCurrent:'Current bookings',ahFuture:'Future bookings',ahHistory:'History',ahTabAccount:'Account & wallet',ahTabStats:'Stats',ahNoCurrent:'Nothing booked for today.',ahNoFuture:'No future bookings.',ahNoHistory:'Nothing in the history yet.',ahUpcoming:'Upcoming',
   custProfileTitle:'Customer profile',custTotalRides:'Completed rides',custTotalSpent:'Total spent',custFavType:'Favorite type',custAvgRating:'Avg rating',custMemberSince:'First seen',custWalkIn:'Walk-in (no account)',
-  addToCalendarBtn:'Add to calendar',autoLabel:'auto',bikeCategoryLabel:'Category',bikeWheelSize:'Wheel size',bikeBrakes:'Brakes',bikeWeight:'Weight (kg)',bikeNumberEditHint:'suggested — change it if you need to',bikeNumberTaken:'Already used by {0}',
+  addToCalendarBtn:'Add to calendar',autoLabel:'auto',bkCountsAs:'Count in inventory as',bkCountsNone:'Gravel only',bkInclGravel:'incl. {0} gravel',bkGravelAs:'{0} counted as {1}',bikeCategoryLabel:'Category',bikeWheelSize:'Wheel size',bikeBrakes:'Brakes',bikeWeight:'Weight (kg)',bikeNumberEditHint:'suggested — change it if you need to',bikeNumberTaken:'Already used by {0}',
   youreNext:'You’re next',onBikeNow:'On the bike now',inQueueMsg:'You\'re in the queue',
   profilePhotoLabel:'Profile photo',bikePhotoLabel:'Bike photo',uploadPhotoBtn:'Upload photo',removePhotoBtn:'Remove',photoSavedToast:'Photo updated',photoErrToast:'Could not read that image.',
   tierNewcomer:'Newcomer',tierRegular:'Regular',tierPro:'Pro',tierElite:'Elite',tierLegend:'Legend',
@@ -1877,7 +1877,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   
   ahBtn:'الحجوزات والسجل',ahCurrent:'الحجوزات الحالية',ahFuture:'الحجوزات القادمة',ahHistory:'السجل',ahTabAccount:'الحساب والمحفظة',ahTabStats:'الإحصاءات',ahNoCurrent:'لا توجد حجوزات اليوم.',ahNoFuture:'لا توجد حجوزات قادمة.',ahNoHistory:'لا يوجد سجل بعد.',ahUpcoming:'القادمة',
   custProfileTitle:'ملف العميل',custTotalRides:'الجولات المكتملة',custTotalSpent:'إجمالي الإنفاق',custFavType:'النوع المفضل',custAvgRating:'متوسط التقييم',custMemberSince:'أول ظهور',custWalkIn:'زائر (بدون حساب)',
-  addToCalendarBtn:'أضف إلى التقويم',autoLabel:'تلقائي',bikeCategoryLabel:'الفئة',bikeWheelSize:'مقاس العجلة',bikeBrakes:'الفرامل',bikeWeight:'الوزن (كجم)',bikeNumberEditHint:'مقترح — غيّره إن لزم',bikeNumberTaken:'مستخدم بالفعل لـ {0}',
+  addToCalendarBtn:'أضف إلى التقويم',autoLabel:'تلقائي',bkCountsAs:'تُحسب في المخزون كـ',bkCountsNone:'حصى فقط',bkInclGravel:'منها {0} حصى',bkGravelAs:'{0} تُحسب {1}',bikeCategoryLabel:'الفئة',bikeWheelSize:'مقاس العجلة',bikeBrakes:'الفرامل',bikeWeight:'الوزن (كجم)',bikeNumberEditHint:'مقترح — غيّره إن لزم',bikeNumberTaken:'مستخدم بالفعل لـ {0}',
   youreNext:'دورك التالي',onBikeNow:'على الدراجة الآن',inQueueMsg:'أنت في الطابور',
   profilePhotoLabel:'صورة الملف',bikePhotoLabel:'صورة الدراجة',uploadPhotoBtn:'رفع صورة',removePhotoBtn:'إزالة',photoSavedToast:'تم تحديث الصورة',photoErrToast:'تعذّرت قراءة الصورة.',
   tierNewcomer:'مبتدئ',tierRegular:'منتظم',tierPro:'محترف',tierElite:'نخبة',tierLegend:'أسطورة',
@@ -3607,7 +3607,7 @@ const getBikes=()=>S.bikes||[];
 // The bikes table is public-read, but its NFC / serial / condition columns are readable only
 // through the staff RPCs (20260911 migration): select('*') would now fail with a permission
 // error for every device, so the fetch lists the public columns by name.
-const BIKE_COLS='id,name,size,type,colors,color_names,status,brand,model,groupset,speeds,rental_price,location,frame_type,bike_number,in_service_date,retired_date,photo,last_serviced_at,wheel_size,brake_type,weight_kg';
+const BIKE_COLS='id,name,size,type,counts_as,colors,color_names,status,brand,model,groupset,speeds,rental_price,location,frame_type,bike_number,in_service_date,retired_date,photo,last_serviced_at,wheel_size,brake_type,weight_kg';
 const getCustomers=()=>S.customers||[];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
 
@@ -6365,6 +6365,9 @@ function spotsLeftLabel(n){
   if(n===0)return t('spotsFull');
   return _tn('spotsLeft',n); // the language's own forms (2026-10-05): one/many only gave Arabic "2 مقاعد" for its dual
 }
+// A Gravel bike staff count as a Road or a Hybrid bike (bikes.counts_as, 20261208200000; the user, 2026-12-08): it
+// adds to that type's amounts in Inventory > Bikes and is offered to riders booked on that type.
+function _bkIs(b,ty){return!!b&&!!ty&&(b.type===ty||(b.type==='Gravel'&&b.counts_as===ty));}
 const TYPE_CLS={Road:'type-road',Hybrid:'type-hybrid',Mountain:'type-mountain',Kids:'type-kids',Gravel:'type-gravel',Any:'type-any','Road Carbon':'type-roadcarbon'};
 // Own-property lookup: a stored value such as 'constructor' must not find Object's own members.
 function _own(o,k){return k!=null&&Object.prototype.hasOwnProperty.call(o,k);}
@@ -6725,7 +6728,7 @@ function _bestFreeBike(e){
   const base=PREMIUM_TIERS[ty]||ty,carbon=ty==='Road Carbon';
   // A waiting or waitlisted booking holds its bike for its own night only (_rsvSameDay, as the picker; bug hunt 2026-11-18).
   const held=new Set();getQueue().forEach(x=>{if(x.id!==e.id&&(x.status==='active'||(x.status==='waiting'||x.status==='waitlist')&&_rsvSameDay(x,e)))getAssignedBikeIds(x).forEach(b=>held.add(b));});
-  const sd=_bsvDayOf(e),free=(S.bikes||[]).filter(b=>b.status==='available'&&!held.has(b.id)&&!_bkSvcOn(b.id,sd)&&(!base||base==='Any'||b.type===base)); // not one booked for service that night
+  const sd=_bsvDayOf(e),free=(S.bikes||[]).filter(b=>b.status==='available'&&!held.has(b.id)&&!_bkSvcOn(b.id,sd)&&(!base||base==='Any'||_bkIs(b,base))); // not one booked for service that night
   // Nothing of the rider's size: another free bike of theirs, never across the Kids line (bug hunt 2026-11-11): an adult's Any
   // booking was handed whatever came first in the fleet, a Kids bike among them, and a child's an adult bike.
   const kid=ty==='Kids'||(Number(e.height)>0&&bikeFit(e.height,'Road')==='Kids');
@@ -17771,7 +17774,7 @@ function _ciNfcReceiptHtml(e){
 function _ciBikeMatch(e,b){
   const want=resolvedType(e)||'Any',base=PREMIUM_TIERS[want]||want; // what was BOOKED - the type buttons follow the bike
   const size=Number(e.height)>0?bikeFit(e.height,base==='Any'?b.type:base):(e.size||''); // on the chart of the type booked
-  const match=(base==='Any'||b.type===base)&&(!size||_bikeFits(e,b)||(!b.size&&size!=='Kids'&&b.type!=='Kids'));
+  const match=(base==='Any'||_bkIs(b,base))&&(!size||_bikeFits(e,b)||(!b.size&&size!=='Kids'&&b.type!=='Kids'));
   return{match,line:match?t('nfcRcptMatch'):t('nfcRcptMismatch').replace('{0}',[typeLabel(want),sizeName(size)].filter(Boolean).join(' · ')).replace('{1}',[typeLabel(b.type),b.size].filter(Boolean).join(' · '))};
 }
 function _ciNfcUndo(){
@@ -19700,7 +19703,7 @@ function payBtnMw(w){const isHouse=w.paid&&_wlRowPrice(w)===0;return`<button cla
 // How many of a type are free right now, as a chip. Shared by the Waitlist page and the Staff
 // List, which ask the same question next to the same decision.
 const availChip=avail=>avail>0?`<span class="rq-avail">${t('wlAvailNow').replace('{0}',avail)}</span>`:`<span class="rq-mut">—</span>`;
-function _wlAvail(ty){const base=PREMIUM_TIERS[ty]||ty;return(S.bikes||[]).filter(b=>b.status==='available'&&(!base||base==='Any'||b.type===base)).length;} // premium tiers count their fulfilling base type (Road Carbon -> Road)
+function _wlAvail(ty){const base=PREMIUM_TIERS[ty]||ty;return(S.bikes||[]).filter(b=>b.status==='available'&&(!base||base==='Any'||_bkIs(b,base))).length;} // premium tiers count their fulfilling base type (Road Carbon -> Road)
 function _wlOpenSess(){return allSessions().filter(x=>_sessLive(x)&&!_isApprovalRide(x)&&_needsBike(x)).sort(_sessOrder);} // a walk-up waits for a bike: never booked onto a ride without one (a morning run was "tonight's ride" until it ended, 2026-10-07)
 // The view mirrors the Bookings queue page: same section header (live indicator, header
 // buttons, density toggle), stat cards, filter bar (session + search), desktop table and
@@ -51511,8 +51514,8 @@ function _wiStockHint(){
   if(!ty||ty==='Any'||ty==='Own'){el.textContent='';return;}
   const h=parseInt(document.getElementById('wi-height')?.value);
   const fit=h>0?bikeFit(h,ty):'',kids=fit==='Kids',fty=kids?'Kids':(PREMIUM_TIERS[ty]||ty); // 144 cm and under: the Kids bikes on the rack
-  if(!(S.bikes||[]).some(b=>b.type===fty&&b.status!=='retired')){el.textContent='';return;} // the fleet holds none of this type: nothing to warn of (round s10, item 11; the fleet was emptied in September)
-  const free=(S.bikes||[]).filter(b=>b.status==='available'&&!_bkSvcOn(b.id)&&b.type===fty&&(kids||!fit||b.size===fit));
+  if(!(S.bikes||[]).some(b=>_bkIs(b,fty)&&b.status!=='retired')){el.textContent='';return;} // the fleet holds none of this type: nothing to warn of (round s10, item 11; the fleet was emptied in September)
+  const free=(S.bikes||[]).filter(b=>b.status==='available'&&!_bkSvcOn(b.id)&&_bkIs(b,fty)&&(kids||!fit||b.size===fit));
   const what=kids?typeLabel('Kids'):`${typeLabel(ty)}${fit?' '+fit:''}`;
   if(!free.length){el.style.color='var(--orange)';el.textContent=t('wiNoStockHint').replace('{0}',what);}
   else{el.style.color='var(--muted)';el.textContent=t('wiStockHint').replace('{0}',String(free.length)).replace('{1}',what);}
@@ -68416,7 +68419,7 @@ async function _hoAssign(entryId,d){
   // follows only where nothing has fixed it - an unpaid booking without a promo code, on a ride that
   // charges - and is written below; for the others the question says what they paid stays.
   const _pref=e.typePreference||'Any';
-  const _other=_pref!=='Any'&&!!b.type&&b.type!==_pref&&PREMIUM_TIERS[_pref]!==b.type;
+  const _other=_pref!=='Any'&&!!b.type&&!_bkIs(b,_pref)&&!_bkIs(b,PREMIUM_TIERS[_pref]);
   const _follows=_other&&!e.paid&&!e.promoCode&&!_freeSessIds.has(e.sessionId);
   if(_other&&!await askConfirm({title:t(_follows?'hoTypeConfirm':'hoTypeConfirmKeep').replace('{0}',typeLabel(b.type)).replace('{1}',typeLabel(_pref)),confirmLabel:t('hoGiveBtn'),confirmClass:'btn-primary'}))return;
   const rsv=_rsvHolder(b.id,e.id);
@@ -70120,8 +70123,8 @@ function renderModal(){
   const mq=(S.modalSearch||'').trim().toLowerCase();
   const matchSearch=b=>!mq||[b.name,b.brand,b.model,b.type,b.size,b.groupset].some(v=>v&&String(v).toLowerCase().includes(mq));
   const matchFilter=b=>(S.modalFilterSize==='all'||b.size===S.modalFilterSize)&&(S.modalFilterBrand==='all'||(b.brand||'')===S.modalFilterBrand)&&(S.modalFilterModel==='all'||(b.model||'')===S.modalFilterModel);
-  const prefBikes=sortBikes((prefType==='Any'?allBikes:allBikes.filter(b=>b.type===prefType)).filter(b=>matchSearch(b)&&matchFilter(b)));
-  const otherBikes=prefType==='Any'?[]:sortBikes(allBikes.filter(b=>b.type!==prefType&&matchSearch(b)&&matchFilter(b)));
+  const prefBikes=sortBikes((prefType==='Any'?allBikes:allBikes.filter(b=>_bkIs(b,prefType))).filter(b=>matchSearch(b)&&matchFilter(b)));
+  const otherBikes=prefType==='Any'?[]:sortBikes(allBikes.filter(b=>!_bkIs(b,prefType)&&matchSearch(b)&&matchFilter(b)));
   const otherAvail=otherBikes.filter(b=>b.status==='available'&&!_bkSvcOn(b.id,_bsvDayOf(rider))).length;
   const allBrands=[...new Set(allBikes.map(b=>b.brand).filter(Boolean))].sort();
   const brandModels=[...new Set(allBikes.filter(b=>S.modalFilterBrand==='all'||(b.brand||'')===S.modalFilterBrand).map(b=>b.model).filter(Boolean))].sort();
@@ -70796,6 +70799,8 @@ function removeColor(i){if(S.addBikeColors.length<=1)return;S.addBikeColors.spli
 
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_renderBikes_1(event,el,a0){S.addBikeType=a0;renderBikes()}
+function _bkCountsSet(v){S._bkCountsAs=v==='Road'||v==='Hybrid'?v:'';renderBikes();}
+function _bkCountsVal(){return S.addBikeType==='Gravel'&&(S._bkCountsAs==='Road'||S._bkCountsAs==='Hybrid')?S._bkCountsAs:null;}
 function _on_renderBikes_2(event,el,a0){S.addBikeColors[a0]=el.value;updateColorPreview()}
 function _on_renderBikes_3(event,el,a0){S.addBikeColorNames[a0]=el.value}
 function _on_renderBikes_4(event,el){S._bkFrame=el.value;_updateBkNamePreview()}
@@ -70854,6 +70859,8 @@ function renderBikes(_resultsOnly){
   const sizeOpts=BIKE_SIZES.map(v=>`<option value="${v}"${curSize===v?' selected':''}>${v}</option>`).join('');
   const bkTypeBtns=['Road','Hybrid','Mountain','Kids','Gravel'].map(ty=>
     `<button class="toggle-btn${S.addBikeType===ty?' active':''}" aria-pressed="${(S.addBikeType===ty)?'true':'false'}" data-on-click="${_on("_on_renderBikes_1",_EV,_EL,ty)}">${typeLabel(ty)}</button>`).join('');
+  // Gravel only: which type's amounts the bike adds to ('' = Gravel's own)
+  const bkCountsField=S.addBikeType==='Gravel'?`<div class="form-row"><div class="form-group flt-fgtype"><label>${t('bkCountsAs')}</label><div class="toggle-group" role="group" aria-label="${esc(t('bkCountsAs'))}">${['','Road','Hybrid'].map(v=>`<button type="button" class="toggle-btn${(S._bkCountsAs||'')===v?' active':''}" aria-pressed="${(S._bkCountsAs||'')===v?'true':'false'}" data-on-click="${_on("_bkCountsSet",v)}">${v?typeLabel(v):t('bkCountsNone')}</button>`).join('')}</div></div></div>`:'';
   const colorSlots=S.addBikeColors.map((c,i)=>`
     <div class="color-slot flt-cslot">
       <input aria-label="${esc(t('colorWord'))} ${i+1}" type="color" value="${_bkHex(c)}" data-on-input="${_on("_on_renderBikes_2",_EV,_EL,i)}">
@@ -70889,6 +70896,7 @@ function renderBikes(_resultsOnly){
       <div class="form-group"><label for="bk-frame">${t('bikeFrameTypeLabel')} ${_optEditBtn('frames')}</label>${frameField}</div>
       <div class="form-group flt-fgsize"><label for="bk-size">${t('walkinSize')}</label><select id="bk-size" data-on-change="${_on("_on_renderBikes_7",_EV,_EL)}">${sizeOpts}</select></div>
     </div>
+    ${bkCountsField}
     <div class="form-row">
       <div class="form-group"><label for="bk-number">${t('bikeNumberLabel')}</label>${numField}</div>
     </div>
@@ -71084,7 +71092,7 @@ function renderBikes(_resultsOnly){
     if(S.bkTypeFilter!=='all'&&S.bkTypeFilter!==ty) return '';
     // A type with zero bikes ever added gets a compact one-line prompt instead of a full
     // empty header+table, so a fresh fleet doesn't force scrolling past several blank tables.
-    if(!bkSearch&&S.bkStatus==='all'&&S.bkSize==='all'&&_bkBrand==='all'&&!bikes.some(b=>b.type===ty)){
+    if(!bkSearch&&S.bkStatus==='all'&&S.bkSize==='all'&&_bkBrand==='all'&&!bikes.some(b=>_bkIs(b,ty))){
       return`<div class="flt-tp">
         <div class="flt-ac10">
           <div class="flt-tbar20" data-cssv="${_cssv({'--flt-type':color})}"></div>
@@ -71124,7 +71132,9 @@ function renderBikes(_resultsOnly){
       else if(col==='rider')   v=String((bikeUserMap[a.id]||{}).name||'').localeCompare(String((bikeUserMap[b.id]||{}).name||''));
       return v!==0?v*dir:a.name.localeCompare(b.name);
     });
-    const all=bikes.filter(b=>b.type===ty&&!_bkOut(b));
+    const all=bikes.filter(b=>_bkIs(b,ty)&&!_bkOut(b)); // a Gravel bike counted as this type adds to its amounts
+    const tyGravel=ty==='Gravel'?0:all.filter(b=>b.type==='Gravel').length;
+    const gvAs=ty==='Gravel'?['Road','Hybrid'].map(x=>[x,bikes.filter(b=>b.type==='Gravel'&&b.counts_as===x&&!_bkOut(b)).length]).filter(x=>x[1]):[];
     const tyAvail=all.filter(b=>b.status==='available').length;
     const tyUse  =all.filter(b=>b.status==='in-use').length;
     const headCount=S.bkStatus==='all'?all.length:typeBikes.length;
@@ -71157,6 +71167,8 @@ function renderBikes(_resultsOnly){
               <bdi>${all.length} ${t('bikesWord')}</bdi> &nbsp;·&nbsp;
               <bdi class="flt-gr">${tyAvail} ${t('availLabel').toLowerCase()}</bdi>
               ${tyUse>0?` &nbsp;·&nbsp; <bdi class="flt-ml">${tyUse} ${t('inUseLabel').toLowerCase()}</bdi>`:''}
+              ${tyGravel?` &nbsp;·&nbsp; <bdi>${esc(t('bkInclGravel').replace('{0}',String(tyGravel)))}</bdi>`:''}
+              ${gvAs.map(([x,n])=>` &nbsp;·&nbsp; <bdi>${esc(t('bkGravelAs').replace('{0}',String(n)).replace('{1}',typeLabel(x)))}</bdi>`).join('')}
             </div>
           </div>
         </div>
@@ -71417,7 +71429,7 @@ function _bkPrivPatch(isNew){
 }
 // A tag already on another bike: the database's unique index says so.
 function _bkTagTaken(err){return !!err&&String(err.code||'')==='23505'&&/tag_uid/.test(String(err.message||'')+String(err.details||''));}
-function _resetBikeForm(){S._bkPriv=null;S._bkWheel='';S._bkBrake='';S._bkWeight='';S._bkWheelAdd=false;S._bkBrakeAdd=false;S.showAddBike=false;S.editBikeId=null;S.addBikeType=null;S.addBikeSize='M';S.addBikeColors=['#6ee89a'];S.addBikeColorNames=[''];S._bkName='';S._bkNameCustom=false;S._bkBrand='';S._bkModel='';S._bkGroupset='';S._bkSpeeds='';S._bkRentalPrice='';S._bkBrandAdd=false;S._bkModelAdd=false;S._bkGroupsetAdd=false;S._bkFrame='';S._bkNumber='';S._bkStartDate=_todayISO();S._bkPhoto='';}
+function _resetBikeForm(){S._bkPriv=null;S._bkCountsAs='';S._bkWheel='';S._bkBrake='';S._bkWeight='';S._bkWheelAdd=false;S._bkBrakeAdd=false;S.showAddBike=false;S.editBikeId=null;S.addBikeType=null;S.addBikeSize='M';S.addBikeColors=['#6ee89a'];S.addBikeColorNames=[''];S._bkName='';S._bkNameCustom=false;S._bkBrand='';S._bkModel='';S._bkGroupset='';S._bkSpeeds='';S._bkRentalPrice='';S._bkBrandAdd=false;S._bkModelAdd=false;S._bkGroupsetAdd=false;S._bkFrame='';S._bkNumber='';S._bkStartDate=_todayISO();S._bkPhoto='';}
 
 function _bkWeightVal(){const v=parseFloat(document.getElementById('bk-weight')?.value??S._bkWeight);return isNaN(v)||v<=0?null:Math.round(v*10)/10;}
 function _bkSpecsLine(b){return [b.wheel_size,b.brake_type,b.weight_kg!=null?`${b.weight_kg} kg`:''].filter(Boolean).map(x=>esc(String(x))).join(' · ');}
@@ -71690,7 +71702,7 @@ async function _addBikeNow(){
   const colorNames=S.addBikeColorNames.slice(0,S.addBikeColors.length).map(n=>n||'');
   const rentalPrice=_bkRentalVal();
   const startDate=(document.getElementById('bk-start')?.value||S._bkStartDate||_todayISO());
-  const bike={id:uid(),name,size,type:S.addBikeType,colors:[...S.addBikeColors],color_names:colorNames,status:'available',brand,model,groupset,speeds,rental_price:rentalPrice,frame_type:S._bkFrame,bike_number:bikeNum,in_service_date:startDate,retired_date:null,wheel_size:wheel||null,brake_type:brake||null,weight_kg:_bkWeightVal(),..._bkPrivPatch(true).patch};
+  const bike={id:uid(),name,size,type:S.addBikeType,counts_as:_bkCountsVal(),colors:[...S.addBikeColors],color_names:colorNames,status:'available',brand,model,groupset,speeds,rental_price:rentalPrice,frame_type:S._bkFrame,bike_number:bikeNum,in_service_date:startDate,retired_date:null,wheel_size:wheel||null,brake_type:brake||null,weight_kg:_bkWeightVal(),..._bkPrivPatch(true).patch};
   const ins=await sb.from('bikes').insert(bike);
   if(ins.error){
     // Another device took this number between the check above and the insert. It used to be
@@ -71719,7 +71731,7 @@ async function _addBikeNow(){
 // are; cloning replaces them. Shared so a field added to the form cannot be remembered by
 // one of the two and quietly forgotten by the other.
 function _bkFillForm(bike){
-  S.addBikeType=bike.type;S.addBikeSize=bike.size;
+  S.addBikeType=bike.type;S.addBikeSize=bike.size;S._bkCountsAs=bike.counts_as||'';
   S.addBikeColors=bike.colors&&bike.colors.length?[...bike.colors]:['#6ee89a'];
   S.addBikeColorNames=bike.color_names&&bike.color_names.length?[...bike.color_names]:S.addBikeColors.map(()=>''); // map the DEFAULTED colors — bike.colors may be undefined (legacy/imported bike) and would crash
   S._bkBrand=bike.brand||'';S._bkModel=bike.model||'';
@@ -71796,11 +71808,11 @@ async function _saveBikeEditNow(){
   // status this device last saw and the undo restored the one from edit time, so undoing an
   // edit after the bike was retired (or handed out) put it back in the pool as available.
   // Retire, maintenance, check-in and return own the status.
-  const prev={name:existing.name,size:existing.size,type:existing.type,colors:[...(existing.colors||[])],color_names:[...(existing.color_names||[])],brand:existing.brand||null,model:existing.model||null,groupset:existing.groupset||null,speeds:existing.speeds||null,rental_price:existing.rental_price??null,frame_type:existing.frame_type||null,bike_number:existing.bike_number??null,in_service_date:existing.in_service_date||null,wheel_size:existing.wheel_size||null,brake_type:existing.brake_type||null,weight_kg:existing.weight_kg??null};
+  const prev={name:existing.name,size:existing.size,type:existing.type,counts_as:existing.counts_as||null,colors:[...(existing.colors||[])],color_names:[...(existing.color_names||[])],brand:existing.brand||null,model:existing.model||null,groupset:existing.groupset||null,speeds:existing.speeds||null,rental_price:existing.rental_price??null,frame_type:existing.frame_type||null,bike_number:existing.bike_number??null,in_service_date:existing.in_service_date||null,wheel_size:existing.wheel_size||null,brake_type:existing.brake_type||null,weight_kg:existing.weight_kg??null};
   const prevPhoto=existing.photo||null;
   const bid=S.editBikeId;
   const priv=_bkPrivPatch(false);Object.assign(prev,priv.prev);
-  const res=await sb.from('bikes').update({...priv.patch,name,size,type:S.addBikeType,colors:[...S.addBikeColors],color_names:editColorNames,brand,model,groupset,speeds,rental_price:rentalPrice,frame_type:S._bkFrame,bike_number:bikeNum,in_service_date:startDate,wheel_size:wheel||null,brake_type:brake||null,weight_kg:_bkWeightVal()}).eq('id',bid);
+  const res=await sb.from('bikes').update({...priv.patch,name,size,type:S.addBikeType,counts_as:_bkCountsVal(),colors:[...S.addBikeColors],color_names:editColorNames,brand,model,groupset,speeds,rental_price:rentalPrice,frame_type:S._bkFrame,bike_number:bikeNum,in_service_date:startDate,wheel_size:wheel||null,brake_type:brake||null,weight_kg:_bkWeightVal()}).eq('id',bid);
   if(res.error&&_errKind(res.error)==='dup'){toast(_bkTagTaken(res.error)?t('bkTagTaken'):t('errBikeNumberDup'),'error');return;} // the form stays as it is
   if(_writeErr(res,'save bike'))return;
   await _wr(sb.from('bikes').update({photo:S._bkPhoto||null}).eq('id',bid),'save bike photo');

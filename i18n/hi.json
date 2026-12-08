@@ -12870,5 +12870,9 @@
   "ansWhyAbbr": "शायद संक्षिप्त रूप",
   "ansAllWhy": "सभी कारण",
   "ansAskAll": "सभी {0} से सुधारने को कहें",
-  "ansMakeCaps": "इसे {0} करें"
+  "ansMakeCaps": "इसे {0} करें",
+  "bkCountsAs": "इन्वेंटरी में इस रूप में गिनें",
+  "bkCountsNone": "केवल ग्रेवल",
+  "bkInclGravel": "{0} ग्रेवल सहित",
+  "bkGravelAs": "{0} को {1} के रूप में गिना गया"
 }

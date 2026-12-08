@@ -12870,5 +12870,9 @@
   "ansWhyAbbr": "Mungkin singkatan",
   "ansAllWhy": "Semua sebab",
   "ansAskAll": "Minta kesemua {0} betulkan",
-  "ansMakeCaps": "Jadikan {0}"
+  "ansMakeCaps": "Jadikan {0}",
+  "bkCountsAs": "Kira dalam inventori sebagai",
+  "bkCountsNone": "Gravel sahaja",
+  "bkInclGravel": "termasuk {0} gravel",
+  "bkGravelAs": "{0} dikira sebagai {1}"
 }

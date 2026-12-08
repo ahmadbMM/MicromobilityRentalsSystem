@@ -12870,5 +12870,9 @@
   "ansWhyAbbr": "شاید مخفف",
   "ansAllWhy": "تمام وجوہات",
   "ansAskAll": "تمام {0} سے درستی کا کہیں",
-  "ansMakeCaps": "اسے {0} کریں"
+  "ansMakeCaps": "اسے {0} کریں",
+  "bkCountsAs": "انوینٹری میں بطور شمار کریں",
+  "bkCountsNone": "صرف گریول",
+  "bkInclGravel": "بشمول {0} گریول",
+  "bkGravelAs": "{0} بطور {1} شمار"
 }

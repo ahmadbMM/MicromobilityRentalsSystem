@@ -12870,5 +12870,9 @@
   "ansWhyAbbr": "Quizá una abreviatura",
   "ansAllWhy": "Todos los motivos",
   "ansAskAll": "Pedir a los {0} que corrijan",
-  "ansMakeCaps": "Escribir {0}"
+  "ansMakeCaps": "Escribir {0}",
+  "bkCountsAs": "Contar en el inventario como",
+  "bkCountsNone": "Solo gravel",
+  "bkInclGravel": "incl. {0} gravel",
+  "bkGravelAs": "{0} contadas como {1}"
 }

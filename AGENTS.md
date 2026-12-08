@@ -6665,3 +6665,16 @@ staff half.
   the classes are spelled out in `SVS_POPC` / `SVS_SEGC` / `SVS_SC` / `SVS_ACCC`. `'n'+i` in a part is a key PREFIX to
   the language split: every staff key starting with n moved to the core (+5 KB) until it went.
 - Spec: tests/staff-surveys.spec.ts (`@staff:surveys`).
+
+## Gravel bikes counted as Road or Hybrid (2026-12-08)
+
+- `bikes.counts_as` (migration 20261208200000, applied on staging and prod): `'Road'`, `'Hybrid'` or null; a check
+  allows it only on a Gravel bike, and anon/authenticated read it (the fleet is read by column, `BIKE_COLS`).
+- The bike form (Inventory > Bikes, Add / Edit / Clone) shows "Count in inventory as" (Gravel only / Road / Hybrid)
+  while the type is Gravel (`S._bkCountsAs`, `_bkCountsSet`); `_bkCountsVal()` writes null for any other type.
+- `_bkIs(bike, type)`: the bike is that type, or a Gravel bike counted as it. Used for the type sections' amounts
+  ("incl. N gravel" on Road / Hybrid, "N counted as X" on Gravel; the bike is still LISTED under Gravel), `_wlAvail`,
+  the walk-in "none free" line, auto-assign, the assign picker's preferred list, the "other type" price question and
+  `_ciBikeMatch`. NOT the session bike pickers or the database's `_type_places` (a session's picked bikes count by
+  their own type), and not the CSV import (an imported Gravel bike counts as Gravel only).
+- Spec: tests/gravel-counts-as.spec.ts.
