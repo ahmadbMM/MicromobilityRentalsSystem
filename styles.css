@@ -12050,6 +12050,25 @@ body.view-staff .x-close:is(#_x,*):focus-visible{outline:2px solid var(--sf-gree
   :is(html[lang="ar"],html[lang="ur"]) body.view-staff table.t-cards:is(#_x,*) td[data-label]::before{letter-spacing:0;text-transform:none;}
   body.view-staff :is(.table-wrapper,.an-scroll-x,.an-scroll-x-touch,.vendor-tbl):has(> table.t-cards){overflow-x:visible;border:none;background:none;border-radius:0;}
 }
+/* UX round 2026-12-08 (staff lists). The phone card rule above (table.t-cards) now also carries the money, report,
+   analytics, locker, part-timer, inventory and care tables: their own scroll boxes let go, and a row's header cell
+   (th scope="row") heads its card. */
+@media(max-width:767px){
+  body.view-staff :is(.mny-tw,.table-wrap,.an-tbl-wrap,.lk-rp-wrap,.ar-wrap,.rp2-tw):has(> table.t-cards){overflow-x:visible;border:none;background:none;border-radius:0;}
+  body.view-staff table.t-cards:is(#_x,*) tbody th{display:block;width:100%;padding:5px 0;border:none;background:none;text-align:start;font-weight:600;}
+}
+/* One loading rule (_ldg): a first load's placeholder waits a second before it shows, so a quick load shows nothing;
+   a control at work (.ld-ctl, aria-busy) spins inside itself. */
+.ld-first{visibility:hidden;animation:ldFirstIn 0s linear 1s forwards;}
+@keyframes ldFirstIn{to{visibility:visible;}}
+@media (prefers-reduced-motion:reduce){.ld-first{visibility:visible;animation:none;}}
+body.view-staff .ld-ctl[aria-busy="true"]{cursor:progress;}
+body.view-staff .ld-ctl[aria-busy="true"]::after{content:'';flex:none;display:inline-block;width:12px;height:12px;margin-inline-start:6px;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;vertical-align:-1px;animation:mmSpin .7s linear infinite;}
+@media (prefers-reduced-motion:reduce){body.view-staff .ld-ctl[aria-busy="true"]::after{animation-duration:1.6s!important;animation-iteration-count:infinite!important;}}
+/* "N of M" with Show more (_nOfM), under every staff list that stops at a cut */
+body.view-staff .ls-nofm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 4px;}
+/* Results: a post's marks are the standard pills (_pill) */
+#tab-results .tsm-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;}
 /* ── The staff dark theme, brought back as a choice (Settings > This device > Theme, 2026-10-09) and
    checked against today's screens: the roster's state colours (2026-10-07) were drawn for paper only, so
    on dark each state takes a deep wash of its own hue with the same bright edge, and so do the money
