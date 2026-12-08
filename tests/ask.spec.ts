@@ -1072,6 +1072,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     const phone = test.info().project.name === 'mobile';
     const audit = async (label: string, root = '#tab-ask') => {
       await page.waitForTimeout(350); // a pop-up's entry animation
+      await page.evaluate(() => scrollTo(0, 0)); // a click's own scroll can leave the People tabs half under the fixed top bar, which axe reads as a covered target
       const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 4).join(' | ')}`), label).toEqual([]);
       if (!phone) return;

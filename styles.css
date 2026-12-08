@@ -14647,6 +14647,7 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-wnum{display:inline;ma
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 :is(.cx-why,.rq-dnote,.n6p-pin){display:inline;margin:0;padding:0;white-space:normal;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-rnote{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;min-width:0;min-height:0;align-self:center;margin:0;margin-inline-start:4px;padding:0;border:0;border-radius:var(--sf-r-pill,999px);background:rgba(var(--blue-rgb),.12);color:var(--blue);cursor:pointer;vertical-align:middle;} /* the rider's note for the desk (2026-11-19) */
 body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .rq-rnote{width:44px;margin-block:-16px;background:transparent none;} /* a card's buttons are 44px to touch: the mark takes no more of the line */
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-rnote{position:relative;z-index:1;} /* above the party toggle's 44px touch area, which reaches over the name line on a phone card */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .pos-badge{display:inline;margin:0;padding:0;border:0;background:transparent;font:inherit;font-weight:600;color:var(--text);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-wnum{font-weight:600;color:var(--orange);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-ltr{display:inline;margin:0;padding:0;white-space:nowrap;font-weight:600;color:var(--orange);} /* Late arrivals (2026-11-18) */
