@@ -33,7 +33,7 @@ test('a paid booking is not moved to a dearer bike from the phone; one that cost
   await expect.poll(() => page.evaluate('S.modifyEntryId')).toBe('holder');
   // Road Carbon is 250: the desk hands that bike over and takes the difference
   await page.evaluate(`S.regBikeTypes=['Road Carbon'];submitModifyBooking()`);
-  await expect(page.locator('.toast').last()).toContainText('already paid');
+  await expect(page.locator('#err-note')).toContainText('already paid');
   expect(updates.length).toBe(0);
   await page.evaluate(`S.regBikeTypes=['Mountain'];submitModifyBooking()`);
   await expect.poll(() => updates.length).toBe(1);

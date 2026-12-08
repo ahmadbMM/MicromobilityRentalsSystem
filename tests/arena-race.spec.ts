@@ -378,9 +378,9 @@ test.describe('@customer:arena Arena Heros Hybrid Race', () => {
 
   test('a refusal from the database is said in the rider’s words', async ({ page }) => {
     await custBoot(page);
-    const said = await page.evaluate(`(()=>{const out=[];const t0=window.toast;window.toast=(m)=>out.push(m);
+    const said = await page.evaluate(`(()=>{const out=[];const t0=window._errNote;window._errNote=(m)=>out.push(m);
       _bookRefused({message:'x',details:'VL_ONE_EACH'},_sessGet('${AH}'));
-      _bookRefused({message:'This team is complete.',details:'VL_TEAM_FULL'},_sessGet('${AH}'));window.toast=t0;return out;})()`);
+      _bookRefused({message:'This team is complete.',details:'VL_TEAM_FULL'},_sessGet('${AH}'));window._errNote=t0;return out;})()`);
     expect(said).toEqual(['You already have a place in the Arena Heros Hybrid Race.', 'This team already has two athletes.']);
   });
 });

@@ -524,8 +524,8 @@ test.describe('@customer:reserve the friend\'s referral discount', () => {
   test('the server\'s refusals are said in the rider\'s words', async ({ page }) => {
     await rider(page, { 'rpc:customer_blood_rewards': [] });
     for (const [d, k] of [['REF_CODE_CARBON', 'errRefCodeCarbon'], ['REF_CODE_SESSION', 'errRefCodeSession']]) {
-      await page.evaluate(`document.getElementById('toast-container').innerHTML='';_bookRefused({message:'x',details:${JSON.stringify(d)}},_sessDisp('s0'))`);
-      await expect(page.locator('#toast-container')).toContainText(await page.evaluate(`t(${JSON.stringify(k)})`) as string);
+      await page.evaluate(`_errNoteOff();_bookRefused({message:'x',details:${JSON.stringify(d)}},_sessDisp('s0'))`);
+      await expect(page.locator('#err-note')).toContainText(await page.evaluate(`t(${JSON.stringify(k)})`) as string);
     }
   });
 });

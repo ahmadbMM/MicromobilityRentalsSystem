@@ -83,7 +83,7 @@ test.describe('@customer:petromin Petromin Days', () => {
     await page.evaluate(`S._pmMem.ok=false;S._pmMem.at=Date.now()`); // the cached yes is gone; the server now answers no
     await page.route('**/rest/v1/rpc/petromin_member', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'false' }));
     await page.evaluate(`selectEvent('petromin')`);
-    await expect(page.locator('#toast-container')).toContainText("Petromin Days are for Petromin's team.");
+    await expect(page.locator('#err-note')).toContainText("Petromin Days are for Petromin's team.");
     expect(await page.evaluate('S.view')).toBe('landing');
   });
 

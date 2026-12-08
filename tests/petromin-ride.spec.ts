@@ -226,7 +226,7 @@ test.describe('it behaves like a circuit session, not like the Saturday ride', (
        S.regBikeTypes=['Road','Road','Road','Road','Road'];
        S.regRiderNames=['A','B','C','D','E']; S.promoApplied=null; S.waiverOk=true;S._pmInvSeen=S.selSession;submitReg();`,
     );
-    await expect(page.locator('.toast')).toContainText(/up to 2 riders/i);
+    await expect(page.locator('#err-note')).toContainText(/up to 2 riders/i);
     expect(rows).toHaveLength(0);           // nothing was posted
     expect(await page.evaluate('S.regQty')).toBe(2);
   });

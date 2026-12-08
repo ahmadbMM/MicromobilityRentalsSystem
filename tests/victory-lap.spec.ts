@@ -260,9 +260,9 @@ test.describe('@customer:vlap Victory Lap', () => {
 
   test('a refusal from the database is said in the rider’s words', async ({ page }) => {
     await custBoot(page);
-    const said = await page.evaluate(`(()=>{const out=[];const t0=window.toast;window.toast=(m)=>out.push(m);
+    const said = await page.evaluate(`(()=>{const out=[];const t0=window._errNote;window._errNote=(m)=>out.push(m);
       _bookRefused({message:'This team is complete.',details:'VL_TEAM_FULL'},_sessGet('${VL}'));
-      _bookRefused({message:'x',details:'VL_ONE_EACH'},_sessGet('${VL}'));window.toast=t0;return out;})()`);
+      _bookRefused({message:'x',details:'VL_ONE_EACH'},_sessGet('${VL}'));window._errNote=t0;return out;})()`);
     expect(said).toEqual(['This team already has two athletes.', 'You already have this kind of place in Victory Lap. You can hold one Singles and one Doubles place.']);
   });
 

@@ -189,7 +189,7 @@ test.describe('@customer:lockers an automatic locker on the review', () => {
     const seen = calls(page);
     await rider(page, { 'rpc:customer_locker_reserve': { __rpcError: { status: 400, code: 'P0001', message: 'LOCKERS_FULL' } } });
     await page.evaluate(`(async()=>{S.regQty=1;S.regLocker='late';S.regLockerCodes=['7'];await _lkAfterBook([{id:'q1',status:'waiting'}],_sessGet('s1'),false);})()`);
-    await expect(page.locator('.toast', { hasText: 'The lockers for that time are all taken.' })).toBeVisible();
+    await expect(page.locator('#err-note', { hasText: 'The lockers for that time are all taken.' })).toBeVisible();
     expect(seen.filter((c) => c.name === 'customer_locker_reserve').length).toBe(1);
   });
 });

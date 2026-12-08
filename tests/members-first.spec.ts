@@ -84,7 +84,7 @@ test.describe('@customer:reserve members book first', () => {
     const err = `{code:'P0001',message:'MEMBERS_FIRST',details:'${AT.replace('.000', '')}'}`;
     expect(await page.evaluate(`_errMessage(${err})`)).toBe('Members book first on this date. Everyone can book from Today · 12 PM.');
     await page.evaluate(`_bookRefused(${err},_sessGet('${JCC}'))`);
-    await expect(page.locator('.toast').filter({ hasText: 'Members book first on this date.' })).toBeVisible();
+    await expect(page.locator('#err-note').filter({ hasText: 'Members book first on this date.' })).toBeVisible();
     // a refusal with no time still says who books first; any other error is left alone
     expect(await page.evaluate(`_mfErrOf({message:'MEMBERS_FIRST'})`)).toBe('Members book first');
     expect(await page.evaluate(`_mfErrOf({message:'SESSION_CLOSED'})`)).toBe('');

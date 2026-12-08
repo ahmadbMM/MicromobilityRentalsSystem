@@ -133,7 +133,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     await expect(page.locator('#ktb-bike-wrap .kt-sub')).toHaveText('Whose bike goes on the van?');
     await expect(page.locator('#ktb-bike-wrap .ktb-bk')).toHaveText(['My own bike', 'A bike I rented from MicroMobility']);
     await page.locator('#ktb-next').click();
-    await expect(page.locator('.toast').filter({ hasText: 'whose bike goes on the van?' })).toBeAttached();
+    await expect(page.locator('#err-note').filter({ hasText: 'whose bike goes on the van?' })).toBeAttached();
     expect(await page.evaluate('S.regStep')).toBe(2);
     await page.locator('#ktb-bike-wrap .ktb-bk[data-bike="rented"]').click();
     await page.locator('#ktb-next').click();
@@ -146,7 +146,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     await expect(kg).toContainText('when you register for the triathlon race, or when you book your hotel at KAUST');
     await page.locator('#reg-waiver-cb').check();
     await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
-    await expect(page.locator('.toast').filter({ hasText: 'do you have KAUST gate access?' })).toBeAttached();
+    await expect(page.locator('#ktb-gate-wrap [data-group-err]')).toContainText('do you have KAUST gate access?'); // said at the question itself
     expect(books.length).toBe(0);
     await kg.locator('[data-gate="yes"]').click();
     await expect(page.locator('#ktb-gate-wrap .ktb-gate-go')).toHaveCount(0);
@@ -212,7 +212,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
     await page.locator('#ktb-gate-wrap [data-gate="yes"]').click();
     await page.locator('#reg-waiver-cb').check();
     await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
-    await expect(page.locator('.toast').filter({ hasText: 'The bus is full. You can still send your bike on the van.' })).toBeAttached();
+    await expect(page.locator('#err-note').filter({ hasText: 'The bus is full. You can still send your bike on the van.' })).toBeAttached();
     await expect.poll(() => page.evaluate('S.regStep')).toBe(2);
     await expect(page.locator('#ktb-opt-wrap .ktb-opt[data-opt="bus"]')).toBeDisabled();
     await expect(page.locator('#ktb-opt-wrap .ktb-opt[data-opt="van"]')).toBeEnabled();

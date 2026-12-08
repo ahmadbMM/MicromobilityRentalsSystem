@@ -318,7 +318,7 @@ test.describe('@customer:reserve lockers', () => {
     await page.route('**/rest/v1/rpc/locker_board*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...board, taken: { e: ['3', '7'], l: ['4'] } }) }));
     expect(await page.evaluate(`_lkPicksFresh(_sessGet('s1'))`)).toBe(false);
     expect(await page.evaluate(`JSON.stringify(S.regLockerCodes)`)).toBe('["8"]');
-    await expect(page.locator('.toast', { hasText: 'Locker 7 was just taken. Pick another.' })).toBeVisible();
+    await expect(page.locator('#err-note', { hasText: 'Locker 7 was just taken. Pick another.' })).toBeVisible();
   });
 
   test('a Petromin night offers its one period; a free ride offers none', async ({ page }) => {

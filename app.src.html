@@ -6384,6 +6384,7 @@ function _writeLog(err,ctx,kind){
 // showing an error add a button that directs to the missing info").
 let _errBarRetry=null,_errBarAct=null;
 function errorBar(msg,retry,detail,act){
+  if((S.view==='customer'||S.view==='landing')&&!act){_errNote(msg,typeof retry==='function'?retry:0);return;} // a rider's screen: the one notice (_errNote)
   const old=document.getElementById('err-bar-el');if(old)old.remove();
   _errBarRetry=typeof retry==='function'?retry:null;
   _errBarAct=act&&typeof act.fn==='function'?act.fn:null;
@@ -6784,8 +6785,8 @@ async function _fetchPassBlob(bookingId){
   return{ok:true,blob:await res.blob()};
 }
 function _walletErrToast(r){ // r = failed _fetchPassBlob result
-  if(r.reason==='auth'){toast(t('walletErr'),'error');return;}
-  let _m=t('walletErr');if(r.error)_m+=' ['+r.status+': '+r.error+']';else if(r.status)_m+=' ['+r.status+']';toast(_m,'error');
+  if(r.reason==='auth'){_errNote(t('walletErr'),1);return;}
+  let _m=t('walletErr');if(r.error)_m+=' ['+r.status+': '+r.error+']';else if(r.status)_m+=' ['+r.status+']';_errNote(_m);
 }
 async function addBookingToWallet(bookingId,btn){
   const _old=btn?btn.innerHTML:'';if(btn){btn.disabled=true;btn.innerHTML=esc(t('walletAdding'));}
@@ -6799,7 +6800,7 @@ async function addBookingToWallet(bookingId,btn){
     // Navigating to the .pkpass blob triggers iOS Safari's "Add to Apple Wallet" sheet.
     const a=document.createElement('a');a.href=url;a.download='booking.pkpass';document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
-  }catch(e){toast(t('walletErr'),'error');}
+  }catch(e){_errNote(t('walletErr'),1);}
   finally{if(btn){btn.disabled=false;btn.innerHTML=_old;}}
 }
 // Product photo lightbox: tap an add-on thumbnail to see it big (closes on tap, Esc or the x)
@@ -7670,7 +7671,7 @@ async function toggleRideNews(){
   const b=document.getElementById('acc-rn-btn');if(b)b.disabled=true;
   const r=await _consentsRpc(cust.id,cust.session_token,null,want);
   S._rnBusy=false;
-  if(!r){if(b)b.disabled=false;toast(t('errConnection'),'error');return;}
+  if(!r){if(b)b.disabled=false;_errNote(t('errConnection'),1);return;}
   _consentsKeep(cust,r);
   toast(t(r.ride_news?'rideNewsSavedOn':'rideNewsSavedOff'));
   renderAccount();
@@ -7745,7 +7746,7 @@ async function _consentAnswer(news){
     // Answered, but it did not save. Once more; a second failure lets them through rather
     // than lock the site behind the popup - still unanswered, they are asked next visit.
     S._rnAskFails=(S._rnAskFails||0)+1;
-    if(S._rnAskFails>=2){m.remove();toast(t('errConnection'),'error');return;}
+    if(S._rnAskFails>=2){m.remove();_errNote(t('errConnection'),1);return;}
     btns.forEach(b=>b.disabled=false);
     if(err)err.textContent=t('errConnection');
     return;
@@ -7778,7 +7779,7 @@ async function _delCheck(cust){
 async function _delSet(on){
   const cust=S.loggedIn;if(!cust||!cust.session_token)return false;
   const r=await _delRpc(cust.id,cust.session_token,on);
-  if(!r){toast(t('errConnection'),'error');return false;}
+  if(!r){_errNote(t('errConnection'),1);return false;}
   const cur=S.loggedIn;if(cur&&cur.id===cust.id){S.loggedIn={...cur,deletion_requested_at:r.requested_at||null};setSession(S.loggedIn);}
   toast(t(on?'delRequestedToast':'delWithdrawnToast'));renderAccount();return true;
 }
@@ -7822,7 +7823,7 @@ const ST_TONE={warning:'sto-p-paid sto-p-preparing pay-p-partly_refunded sto-p-l
   danger:'sto-p-exp sps-p-out mk-p-hidden sfs-k-crash sfs-k-injury'};
 function _stTone(c){c=' '+String(c||'').trim()+' ';for(const k in ST_TONE)if((' '+ST_TONE[k]+' ').includes(c))return k;return'neutral';}
 function _pill(tone,text,cls){return`<span class="st-pill st-${tone||'neutral'}${cls?' '+cls:''}">${text}</span>`;}
-function _formErr(id,msg){const el=document.getElementById(id);if(el&&el.getClientRects().length){_fieldErr(el,msg);try{el.focus();}catch(_){}}else toast(msg,'error');}
+function _formErr(id,msg){const el=document.getElementById(id);if(el&&el.getClientRects().length){_fieldErr(el,msg);try{el.focus();}catch(_){}}else _errNote(msg);}
 function _fieldErr(el,msg){
   if(!el)return;
   if(!el.id)el.id='f'+Math.random().toString(36).slice(2,9);
@@ -7856,11 +7857,54 @@ function _groupErr(el,msg){
   e.setAttribute('role','alert');
   e.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="cu-shrink0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>'+esc(msg)+'</span>';
   el.appendChild(e);
+  if(!el.id)el.id='g'+Math.random().toString(36).slice(2,9);
+  e.id=el.id+'-err';el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',e.id);
 }
 function _groupOk(el){
   if(!el)return;
   el.querySelectorAll('[data-group-err]').forEach(e=>e.remove());
+  el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');
 }
+// ── A rider's problem is shown one of two ways (UX round, 2026-12-08: "booking errors should stay on the step until
+// fixed", "two error patterns instead of six"). (a) At the field: _fieldErr for a box, _groupErr for a set of buttons,
+// tied to it by aria-invalid and aria-describedby. (b) _errNote: one notice block (role=alert) that stays, with Retry
+// when trying again can help (no connection, no answer from the server): retry is a function, or 1 for the control
+// just tapped. It sits where the rider is: on the booking step above its buttons (kept in S._regErr, so a repaint of
+// the step keeps it), in the open pop-up, else at the top of the page. It leaves when the rider acts again: a tap of
+// any control (on the booking step: its Back, Continue or Book, another date, another page). No bottom toast, no
+// bottom bar. Staff screens keep theirs.
+let _enFn=null,_enTap=null,_enAt=0;
+function _enBox(){return [...document.querySelectorAll('.modal-backdrop')].filter(b=>b.getClientRects().length).pop();}
+function _errNote(msg,retry){
+  if(S.view!=='customer'&&S.view!=='landing'){toast(msg,'error');return;} // staff screens keep their toast
+  _errNoteOff();
+  const tap=Date.now()-_enAt<60000?_enTap:null,reg=S.view==='customer'&&S.custTab==='register'&&!_enBox();
+  _enFn=typeof retry==='function'?retry:retry&&tap?()=>{
+    const b=reg&&document.querySelector('#tab-register .mm-reg-foot .btn-primary:not([disabled])');
+    if(tap.isConnected)tap.click();else if(b)b.click();else _onRun(tap.getAttribute('data-on-click'),tap,new Event('click'));}:null;
+  if(reg)S._regErr={m:msg,s:S.selSession};
+  _enDraw(msg,1);
+}
+function _enDraw(msg,go){
+  const o=document.getElementById('err-note');if(o)o.remove();
+  const n=document.createElement('div');n.id='err-note';n.className='mm-note err-note';n.setAttribute('role','alert');
+  n.innerHTML=`<span>${esc(msg)}</span>${_enFn?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_errNoteRetry')}">${t('retryBtn')}</button>`:''}`;
+  const reg=S._regErr&&S.view==='customer'&&document.getElementById('tab-register'),box=!reg&&_enBox(),mb=box&&(box.querySelector('.modal-box')||box),tab=S.view==='customer'&&document.querySelector('#view-customer .tab-panel.active'),land=S.view==='landing'&&document.getElementById('view-landing');
+  if(reg){const f=reg.querySelector('.mm-reg-foot');if(f)f.before(n);else reg.prepend(n);}
+  else if(mb){const f=mb.querySelector('.modal-footer');if(f)f.before(n);else mb.append(n);}
+  else if(tab)tab.before(n);
+  else if(land)land.prepend(n); // the signed-in home: at its top
+  else{toast(msg,'error');return;}
+  if(go)try{n.scrollIntoView({behavior:_sb(),block:'center'});}catch(e){}
+}
+function _errNoteOff(){S._regErr=null;_enFn=null;const n=document.getElementById('err-note');if(n)n.remove();}
+function _errNoteRetry(){const fn=_enFn;_errNoteOff();if(fn)fn();}
+document.addEventListener('click',ev=>{
+  const b=ev.target&&ev.target.closest&&ev.target.closest('[data-on-click]'),n=document.getElementById('err-note');
+  if(!b||(n&&n.contains(b)))return;
+  _enTap=b;_enAt=Date.now();
+  if(S._regErr?(!b.closest('#tab-register')||b.closest('.mm-reg-foot')||(S.regStep||1)===1):n)_errNoteOff();
+},true);
 // ── The rider password rule (2026-11-11, migration 20261111130000) ──────────────────────────
 // 8 or more characters and not one too easy to guess: one character over and over, or one of PWD_COMMON
 // (compared in lower case). The database's _pwd_common keeps the same list, and so does the website
@@ -9192,7 +9236,7 @@ function _mchLoad(){
     document.head.appendChild(s);
   }));
 }
-function _mchOpen(prev){_mchLoad().then(ok=>{if(ok)window._mchPage(prev);else toast(t('errConnection'),'error');});}
+function _mchOpen(prev){_mchLoad().then(ok=>{if(ok)window._mchPage(prev);else _errNote(t('errConnection'),1);});}
 // "Sign in to order": the page closes on the sign-in page and comes back once signed in (_mchPopMaybe).
 function _mchSignIn(){S._mchAfter=true;if(S.view!=='landing'||S.loggedIn||getSession()){goLanding();return;}const i=document.getElementById('a-identifier');if(i)try{i.focus();}catch(_){}}
 // ── Surveys (the user, 2026-12-07: "create a new survey section in the staff website to ask customers and all accounts to
@@ -9338,7 +9382,7 @@ function _svyLoad(){
   }));
 }
 // id: a survey a link names (/survey/<id>); none = the featured one.
-function _svyOpen(id){_svyLoad().then(ok=>{if(ok)window._svyPage(id==null||id===''?null:id);else toast(t('errConnection'),'error');});}
+function _svyOpen(id){_svyLoad().then(ok=>{if(ok)window._svyPage(id==null||id===''?null:id);else _errNote(t('errConnection'),1);});}
 // "Sign in to start": the page closes on the sign-in page and comes back once signed in (_svyAfterMaybe).
 function _svySignIn(id){S._svyAfter=id==null||id===''?true:id;if(S.view!=='landing'||_svySess()){goLanding();return;}const i=document.getElementById('a-identifier');if(i)try{i.focus();}catch(_){}}
 // Staff: the session forms' switch, for a date inside MicroMobility Experiences. The new form's follows the kind picked
@@ -9814,7 +9858,7 @@ async function commAccess(){
 async function _commGate(nc){
   const a=await commAccess();
   if(a===true)return true;
-  if(a===null)toast(t('errConnection'),'error');else showCommMembersModal(nc); // nc: the gate is a bike-free session's, said as a session (2026-10-18)
+  if(a===null)_errNote(t('errConnection'),1);else showCommMembersModal(nc); // nc: the gate is a bike-free session's, said as a session (2026-10-18)
   return false;
 }
 // ── Petromin Days (the owner, 2026-10-12) ──────────────────────────────────────────────────────
@@ -9843,10 +9887,10 @@ async function _pmGate(){
   const c=S.loggedIn||getSession();if(!c||!c.id)return false;
   if(_pmHeld())return true;
   let r;try{r=await sb.rpc('petromin_member',{p_id:c.id,p_token:c.session_token||null});}catch(e){r={error:e};}
-  if(!r||r.error){toast(t('errConnection'),'error');return false;}
+  if(!r||r.error){_errNote(t('errConnection'),1);return false;}
   S._pmMem={id:c.id,ok:r.data===true,busy:false,err:false,at:Date.now()};
   if(r.data===true)return true;
-  toast(t('pmDaysNo'),'error');if(S.view==='landing')renderLandingAvail();
+  _errNote(t('pmDaysNo'));if(S.view==='landing')renderLandingAvail();
   return false;
 }
 // The members gate a members-only date answers to: the Petromin tag on a Petromin night opened under
@@ -9865,7 +9909,7 @@ async function _pmCommGate(s){
     let r;try{r=await sb.rpc('petromin_member',{p_id:c.id,p_token:c.session_token||null});}catch(e){r={error:e};}
     if(r&&!r.error){S._pmMem={id:c.id,ok:r.data===true,busy:false,err:false,at:Date.now()};if(r.data===true)return true;showCommMembersModal(_noCycle(s));return false;}
   }
-  toast(t('errConnection'),'error');
+  _errNote(t('errConnection'),1);
   return false;
 }
 // The Petromin Days card: Petromin's mark, and the next night when one is on the books.
@@ -10315,11 +10359,11 @@ let _runBusy=false;
 async function _runNext(sess){
   if(_runBusy)return;
   const all=_isDefe(sess);if(all)S.regRunKm=5; // the Defe run: 5 km, every detail shown (2026-10-18)
-  if(!_runKmOk(S.regRunKm)){const w=document.getElementById('run-km-wrap');_groupErr(w,t('errRunKm'));toast(t('errRunKm'),'error');if(w)w.scrollIntoView({behavior:_sb(),block:'center'});return;}
+  if(!_runKmOk(S.regRunKm)){const w=document.getElementById('run-km-wrap');_groupErr(w,t('errRunKm'));_errNote(t('errRunKm'));if(w)w.scrollIntoView({behavior:_sb(),block:'center'});return;}
   const acc=S._runAcc,em=S._em,c=S.loggedIn||getSession();
   if(!c||!acc||!acc.v||!em||(!em.v&&!em.gone)){_runAccLoad(true);renderRegister();return;}
   const r=acc.v,ev=em.v||{name:'',phone:'',rel:''},nd=_runNeedsFor(sess,r,ev),D=_runD(),g=id=>document.getElementById(id);
-  const bad=(id,msg)=>{const el=g(id);if(el){_fieldErr(el,msg);el.scrollIntoView({behavior:_sb(),block:'center'});try{el.focus({preventScroll:true});}catch(_){}}else toast(msg,'error');};
+  const bad=(id,msg)=>{const el=g(id);if(el){_fieldErr(el,msg);el.scrollIntoView({behavior:_sb(),block:'center'});try{el.focus({preventScroll:true});}catch(_){}}else _errNote(msg);};
   let name=null,email=null,dob=null,emNew=null;
   if(nd.name){
     const f=String(g('run-first')?g('run-first').value:(D.first||'')),l=String(g('run-last')?g('run-last').value:(D.last||''));
@@ -10365,7 +10409,7 @@ async function _runNext(sess){
     S._runDraft={id:c.id};
   }catch(err){
     const d=String((err&&(err.details||err.detail))||'');
-    toast(_emErrSay(err),'error');
+    _errNote(_emErrSay(err),1);
     if(/^em_/.test(d)){const k=d==='em_relation'?'rel':d==='em_name'?'name':'phone';const el=g('run-em-'+k);if(el)_fieldErr(el,_emErrSay(err));}
     return;
   }finally{_runBusy=false;if(btn)btn.disabled=false;}
@@ -10663,7 +10707,7 @@ async function _bldNext(sess){
   const acc=S._runAcc,c=S.loggedIn||getSession(),b=S._bt;
   if(!c||!acc||!acc.v||!b||b.busy||b.err){_bldRetry();return;}
   const g=id=>document.getElementById(id),r=acc.v;
-  const bad=(id,msg)=>{const el=g(id);if(el){_fieldErr(el,msg);el.scrollIntoView({behavior:_sb(),block:'center'});try{el.focus({preventScroll:true});}catch(_){}}else toast(msg,'error');};
+  const bad=(id,msg)=>{const el=g(id);if(el){_fieldErr(el,msg);el.scrollIntoView({behavior:_sb(),block:'center'});try{el.focus({preventScroll:true});}catch(_){}}else _errNote(msg);};
   if(!S.regBldRole){bad('bld-role-g',t('errBloodRole'));return;}
   const vis=S.regBldRole==='visitor';
   if(!S.regBldClubNone&&!String(S.regBldClub||'').trim()){bad('bld-club-g',t('errBloodClub'));return;}
@@ -10719,7 +10763,7 @@ async function _bldNext(sess){
       b.v=bt;
     }
     S._runDraft={id:c.id};
-  }catch(err){if(/phone_taken/.test(String((err&&err.message)||err||''))){bad('bld-phone',t('errPhoneExists'));return;}toast(_emErrSay(err),'error');return;} // another account holds that number
+  }catch(err){if(/phone_taken/.test(String((err&&err.message)||err||''))){bad('bld-phone',t('errPhoneExists'));return;}_errNote(_emErrSay(err),1);return;} // another account holds that number
   finally{_bldBusy=false;if(btn)btn.disabled=false;}
   if(!_shareAgreed()){_shareAsk(sess);return;}
   _runGo(sess);
@@ -11042,7 +11086,7 @@ async function _refEnter(){
   S._refSending=true;const d=await _refSend(c,v,'code');S._refSending=false;
   if(d&&d.ok){toast(t('refEnterOk'));_refLoad(c,true,true);return;}
   const k=d?({self:'refErrSelf',already:'refErrAlready',not_new:'refErrNotNew',off:'refErrOff',busy:'errTooManyTries'}[d.reason]||'refErrInvalid'):'errConnection'; // busy: too many tries from this address (customer_set_referrer, 20261110235400)
-  const msg=document.getElementById('ref-in-msg');if(msg)msg.textContent=t(k);else toast(t(k),'error');
+  const msg=document.getElementById('ref-in-msg');if(msg)msg.textContent=t(k);else _errNote(t(k));
 }
 function _bldQ(){return _isBlood(_sessGet(S.sfSession));}
 function _ncQ(){return S.sfSession!=='all'&&_noCycle(_sessGet(S.sfSession));} // the roster shows one session without bikes
@@ -14516,7 +14560,7 @@ function _ktLegsPick(cur,fn,arg){
     return`<button type="button" class="toggle-btn kt-leg${on?' active':''}" aria-pressed="${on?'true':'false'}" data-leg="${l}" data-on-click="${arg!=null?_on(fn,arg,l):_on(fn,l)}">${esc(_ktLegName(l))}</button>`;}).join('')}</div>`;
 }
 // Two legs at most: a third tick is refused with a word, never swapped silently.
-function _ktLegsToggle(cur,l){const a=_ktLegsOf(cur),i=a.indexOf(l);if(i>=0){a.splice(i,1);return a;}if(a.length>=2){toast(t('ktErrLegs2'),'error');return null;}return _ktLegsOf([...a,l]);}
+function _ktLegsToggle(cur,l){const a=_ktLegsOf(cur),i=a.indexOf(l);if(i>=0){a.splice(i,1);return a;}if(a.length>=2){_errNote(t('ktErrLegs2'));return null;}return _ktLegsOf([...a,l]);}
 function _ktTeamErrKey(err){const m=String((err&&(err.message||err.details||err.hint))||'');
   return /NO_TEAM/.test(m)?'ktErrNoTeam':/TEAM_FULL/.test(m)?'ktErrFull':/LEG_TAKEN/.test(m)?'ktErrLeg':/THROTTLED/.test(m)?'errTooManyTries':'errConnection';}
 // The rider's own call: start ('new'), join, change legs or leave. Its answer goes onto the row the device holds.
@@ -14673,7 +14717,7 @@ function _ktbBikeStepHtml(){
   return`<div class="kt-bike ktb-bike" id="ktb-bike-wrap"><div class="kt-sub" id="ktb-bike-lbl">${esc(t('ktbBikeQ'))}</div><div class="kt-races" role="radiogroup" aria-labelledby="ktb-bike-lbl">${o('own')}${o('rented')}</div></div>`;
 }
 function _ktbFullMsg(f){return f.bus&&f.van?'ktbErrAllFull':f.bus?'ktbErrBusFull':f.van?'ktbErrVanFull':'';}
-function _ktbPick(k){if(!_ktbOpt(k))return;const f=_ktbFull(S.selSession);if(_ktbOff(k,f)){toast(t(_ktbFullMsg(f)),'error');return;}S.regKtbOpt=k;renderRegister();}
+function _ktbPick(k){if(!_ktbOpt(k))return;const f=_ktbFull(S.selSession);if(_ktbOff(k,f)){_errNote(t(_ktbFullMsg(f)));return;}S.regKtbOpt=k;renderRegister();}
 function _ktbPanelHtml(){
   const s=_sessDisp(S.selSession),full=_ktbFull(S.selSession),fm=_ktbFullMsg(full);_ktbFullLoad(S.selSession);
   if(_ktbOff(S.regKtbOpt,full))S.regKtbOpt=null; // filled meanwhile: pick again
@@ -14681,9 +14725,9 @@ function _ktbPanelHtml(){
     <div class="kt-know kt-know-step">${_ktbRowsHtml([..._ktbFacts(s),[t('ktbPayK'),esc(t('ktbPayV'))]])}</div>`;
 }
 async function _ktbNext(){
-  if(S.regKtbOpt){const f=await _ktbFullLoad(S.selSession,true);if(_ktbOff(S.regKtbOpt,f)){S.regKtbOpt=null;toast(t(_ktbFullMsg(f)),'error');renderRegister();return;}} // asked again at the step's end
-  if(!_ktbOpt(S.regKtbOpt)){const w=document.getElementById('ktb-opt-wrap');_groupErr(w,t('ktbErrOpt'));toast(t('ktbErrOpt'),'error');if(w)w.scrollIntoView({behavior:_sb(),block:'center'});return;}
-  if(_ktbVanOpt(S.regKtbOpt)&&S.regKtbBike!=='own'&&S.regKtbBike!=='rented'){const w=document.getElementById('ktb-bike-wrap');_groupErr(w,t('ktbBikeErr'));toast(t('ktbBikeErr'),'error');if(w)w.scrollIntoView({behavior:_sb(),block:'center'});return;}
+  if(S.regKtbOpt){const f=await _ktbFullLoad(S.selSession,true);if(_ktbOff(S.regKtbOpt,f)){S.regKtbOpt=null;_errNote(t(_ktbFullMsg(f)));renderRegister();return;}} // asked again at the step's end
+  if(!_ktbOpt(S.regKtbOpt)){const w=document.getElementById('ktb-opt-wrap');_groupErr(w,t('ktbErrOpt'));_errNote(t('ktbErrOpt'));if(w)w.scrollIntoView({behavior:_sb(),block:'center'});return;}
+  if(_ktbVanOpt(S.regKtbOpt)&&S.regKtbBike!=='own'&&S.regKtbBike!=='rented'){const w=document.getElementById('ktb-bike-wrap');_groupErr(w,t('ktbBikeErr'));_errNote(t('ktbBikeErr'));if(w)w.scrollIntoView({behavior:_sb(),block:'center'});return;}
   S.regReturn=null;S.regStep=3;_regVT(false,renderRegister);_pushNav();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}_regFocus();
 }
 // The booking, in one call (customer_book_kt_trans, 20261202230000): one row, or two linked rows for both. It replaces
@@ -14696,8 +14740,8 @@ async function _ktbBook(s){
   if(!r||r.error||!r.data||!r.data.ok||!Array.isArray(r.data.entries)||!r.data.entries.length){
     const m=String((r&&r.error&&[r.error.message,r.error.details,r.error.hint].join(' '))||'');
     if(/BUS_FULL|VAN_FULL/.test(m)){const M=S._ktbFullM||(S._ktbFullM={}),f={...(_ktbFull(s.id)),...(/BUS_FULL/.test(m)?{bus:true}:{van:true})};M[s.id]={v:f,at:Date.now(),busy:false};
-      S.regKtbOpt=null;S.regStep=2;toast(t(/BUS_FULL/.test(m)?'ktbErrBusFull':'ktbErrVanFull'),'error');}
-    else toast(t(/ONE_PER_SESSION/.test(m)?'ktbErrOne':/NOT_MEMBER/.test(m)?'ktbErrMember':/BIKE_REQUIRED/.test(m)?'ktbBikeErr':/WAIVER/.test(m)?'errSomethingWrong':/SESSION_CLOSED/.test(m)?'ktbErrClosed':'errConnection'),'error');
+      S.regKtbOpt=null;S.regStep=2;_errNote(t(/BUS_FULL/.test(m)?'ktbErrBusFull':'ktbErrVanFull'));}
+    else _errNote(t(/ONE_PER_SESSION/.test(m)?'ktbErrOne':/NOT_MEMBER/.test(m)?'ktbErrMember':/BIKE_REQUIRED/.test(m)?'ktbBikeErr':/WAIVER/.test(m)?'errSomethingWrong':/SESSION_CLOSED/.test(m)?'ktbErrClosed':'errConnection'),1);
     _fnl('failed');renderRegister();return;
   }
   const now=new Date().toISOString(),rows=r.data.entries.map(x=>{const xs=_sessDisp(x.session_id)||s;return{id:x.id,sessionId:x.session_id,sessionDay:xs.day,sessionDate:xs.session_date||x.session_id,
@@ -14736,7 +14780,7 @@ async function _ktbGateSave(id,yes){
   const fix=q=>{if(q&&(q.id===id||(pr&&q.id===pr)))q.ktGate=!!yes;};fix(pr&&_qGet(pr));fix(_qGet(id));(S.lastTickets||[]).forEach(fix);try{_cacheSave();}catch(_){}
   return true;
 }
-async function _ktbGateHave(id){if(S._ktbBusy)return;S._ktbBusy=true;const ok=await _ktbGateSave(id,true);S._ktbBusy=false;if(ok)toast(t('ktbSaved'),'success');else toast(t('errConnection'),'error');_ktbRepaint();}
+async function _ktbGateHave(id){if(S._ktbBusy)return;S._ktbBusy=true;const ok=await _ktbGateSave(id,true);S._ktbBusy=false;if(ok)toast(t('ktbSaved'),'success');else _errNote(t('errConnection'),1);_ktbRepaint();}
 // The ticket: while the rider has not said Yes, the question's words, the link and "I have it now"; nothing once they have it.
 function _ktbGateTkHtml(e){
   if(!e||e.ktGate===true)return'';
@@ -14912,7 +14956,7 @@ async function _ktGate(s){
   if(_ktKnownNo()){_ktOut();return false;}
   const a=await commAccess();
   if(a===true)return true;
-  if(a===null){toast(t('errConnection'),'error');return false;}
+  if(a===null){_errNote(t('errConnection'),1);return false;}
   _ktOut();return false;
 }
 function _on_ktOut_bd(event,el){if(event.target===el)closeConfirm()}
@@ -15037,14 +15081,14 @@ function _ktStepErr(){
   return null;
 }
 async function _ktNext(){
-  const er=_ktStepErr();if(er){const w=document.getElementById(er[0]);_groupErr(w,t(er[1]));toast(t(er[1]),'error');if(w)w.scrollIntoView({behavior:_sb(),block:'center'});return;}
+  const er=_ktStepErr();if(er){const w=document.getElementById(er[0]);_groupErr(w,t(er[1]));_errNote(t(er[1]));if(w)w.scrollIntoView({behavior:_sb(),block:'center'});return;}
   // Joining a team: the code read first (its race, the legs taken), so a wrong code or a leg already taken is said here.
   if(_ktIsTeam(S.regTriRace)&&S.regKtTeam==='join'){
     if(S._ktPeekBusy)return;const c=S.loggedIn||getSession();
     S._ktPeekBusy=true;let r;try{r=await sb.rpc('tri_team_peek',{p_id:c&&c.id,p_token:c&&c.session_token,p_session_id:S.selSession,p_code:S.regKtCode});}catch(e){r={error:e};}
     S._ktPeekBusy=false;
     const p=r&&!r.error&&Array.isArray(r.data)?r.data[0]:null,w=document.getElementById('kt-team-wrap');
-    const bad=k=>{_groupErr(w,t(k));toast(t(k),'error');if(w)w.scrollIntoView({behavior:_sb(),block:'center'});};
+    const bad=k=>{_groupErr(w,t(k));_errNote(t(k));if(w)w.scrollIntoView({behavior:_sb(),block:'center'});};
     if(!r||r.error)return bad(_ktTeamErrKey(r&&r.error));
     if(!p)return bad('ktErrNoTeam');
     if(p.is_full)return bad('ktErrFull');
@@ -15066,7 +15110,7 @@ async function _ktSaveRace(ids,k){
 async function _ktTeamAfter(id,race,mode,code,legs){
   if(!_ktIsTeam(race)||(mode!=='new'&&mode!=='join'))return;
   const r=await _ktTeamCall(id,mode,mode==='join'?code:null,legs);
-  if(r.err)toast(t(r.err),'error');
+  if(r.err)_errNote(t(r.err));
   else if(mode==='new')toast(t('ktTeamMade').replace('{0}',r.data.team));
   else toast(t('ktTeamJoined').replace('{0}',r.data.team));
 }
@@ -15080,16 +15124,16 @@ async function _ktTkSave(id){
   const f=S._ktTk;if(!f||f.id!==id||S._ktBusy)return;
   const e=_qGet(id)||(S.lastTickets||[]).find(x=>x&&x.id===id),inTeam=!!((_ktTmOf(e)||{}).team||(e&&e.triTeam));
   const op=inTeam?'legs':f.mode;
-  if(op!=='new'&&op!=='join'&&op!=='legs'){toast(t('ktErrTeam'),'error');return;}
-  if(op==='join'&&!/^(KT-?)?[A-Z0-9]{2,12}$/.test(f.code||'')){toast(t('ktErrCode'),'error');return;}
-  if(!_ktLegsOf(f.legs).length){toast(t('ktErrLegs'),'error');return;}
+  if(op!=='new'&&op!=='join'&&op!=='legs'){_errNote(t('ktErrTeam'));return;}
+  if(op==='join'&&!/^(KT-?)?[A-Z0-9]{2,12}$/.test(f.code||'')){_errNote(t('ktErrCode'));return;}
+  if(!_ktLegsOf(f.legs).length){_errNote(t('ktErrLegs'));return;}
   S._ktBusy=true;const r=await _ktTeamCall(id,op,f.code,f.legs);S._ktBusy=false;
-  if(r.err){toast(t(r.err),'error');return;}
+  if(r.err){_errNote(t(r.err));return;}
   S._ktTk=null;toast(t(op==='new'?'ktTeamMade':op==='join'?'ktTeamJoined':'ktTeamSaved').replace('{0}',r.data.team||''));_defeRegPaint();
 }
 async function _ktTkLeave(id){
   if(S._ktBusy)return;S._ktBusy=true;const r=await _ktTeamCall(id,'leave');S._ktBusy=false;
-  if(r.err){toast(t(r.err),'error');return;}
+  if(r.err){_errNote(t(r.err));return;}
   S._ktTk=null;toast(t('ktTeamLeft'));_defeRegPaint();
 }
 async function _ktTkCopy(code){try{await navigator.clipboard.writeText(String(code||''));toast(t('ktTeamCopied'));}catch(_){toast(String(code||''),'info');}}
@@ -15128,7 +15172,7 @@ async function _ktRaceSet(id,k){
   await _ktSaveRace([id],k);S._ktBusy=false;
   const now=(_qGet(id)||{}).triRace;
   if(now===k&&was!==k){toast(t('ktRaceSaved'));try{_cacheSave();}catch(_){}}
-  else if(now!==k){if(q)q.triRace=was;toast(t('errConnection'),'error');}
+  else if(now!==k){if(q)q.triRace=was;_errNote(t('errConnection'),1);}
   _defeRegPaint();
 }
 function _ktKnowHtml(e){
@@ -15409,8 +15453,8 @@ async function _vlGate(){
   const c=S.loggedIn||getSession();if(!c||!c.id)return false;
   if(_vlHeld())return true;
   let r;try{r=await sb.rpc('vlap_member',{p_id:c.id,p_token:c.session_token||null});}catch(e){r={error:e};}
-  if(r&&r.error&&_rpcAbsent(r.error)){const a=await commAccess();if(a===true)return true;if(a===null)toast(t('errConnection'),'error');else showVlNoModal();return false;}
-  if(!r||r.error){toast(t('errConnection'),'error');return false;}
+  if(r&&r.error&&_rpcAbsent(r.error)){const a=await commAccess();if(a===true)return true;if(a===null)_errNote(t('errConnection'),1);else showVlNoModal();return false;}
+  if(!r||r.error){_errNote(t('errConnection'),1);return false;}
   S._vlMem={id:c.id,ok:r.data===true,busy:false,err:false,at:Date.now()};
   if(r.data===true){_infoRepaint();return true;}
   showVlNoModal();return false;
@@ -15533,7 +15577,7 @@ async function _vlPeek(){
   if(!c||!c.session_token)return;
   if(el)V.code=el.value;
   const ar=_isArena(_sessDisp(V.sid)),code=_vlCode(V.code,ar?'AH':'VL'),cb=t(ar?'arCodeBad':'vlCodeBad');
-  if(code.length<7){if(el)_fieldErr(el,cb);toast(cb,'error');return;}
+  if(code.length<7){if(el)_fieldErr(el,cb);else _errNote(cb);return;}
   V.peek={busy:true,code};renderRegister();
   let r;try{r=await sb.rpc('vl_team_peek',{p_id:c.id,p_token:c.session_token,p_session_id:V.sid,p_code:code});}catch(e){r={error:e};}
   if(S.regVl!==V||!V.peek||V.peek.code!==code)return;
@@ -15621,13 +15665,13 @@ async function _vlStepNext(sess){
   const V=_vlD(),acc=S._runAcc,em=S._em,c=S.loggedIn||getSession();
   if(!c||!acc||!acc.v||!em||(!em.v&&!em.gone)){_runAccLoad(true);renderRegister();return;}
   const r=acc.v,ev=em.v||{name:'',phone:'',rel:''},nd=_runNeeds(r,ev),D=_runD(),g=id=>document.getElementById(id);
-  const bad=(id,msg)=>{const el=g(id);if(el){_fieldErr(el,msg);el.scrollIntoView({behavior:_sb(),block:'center'});try{el.focus({preventScroll:true});}catch(_){}}else toast(msg,'error');};
-  const grp=(id,msg)=>{const w=g(id);_groupErr(w,msg);toast(msg,'error');if(w)w.scrollIntoView({behavior:_sb(),block:'center'});};
+  const bad=(id,msg)=>{const el=g(id);if(el){_fieldErr(el,msg);el.scrollIntoView({behavior:_sb(),block:'center'});try{el.focus({preventScroll:true});}catch(_){}}else _errNote(msg);};
+  const grp=(id,msg)=>{const w=g(id);_groupErr(w,msg);_errNote(msg);if(w)w.scrollIntoView({behavior:_sb(),block:'center'});};
   const gender=_vlGenderNow(),needG=!(r.gender==='male'||r.gender==='female');
   if(!gender){grp('vl-g-wrap',t('vlErrGender'));return;}
   if(!V.race){grp('vl-race-wrap',t('vlErrRace'));return;}
   const dbl=_vlIsDbl(V.race),joining=dbl&&V.mode==='join';
-  if(joining&&!_vlJoining(V)){const el=g('vl-code');if(el)_fieldErr(el,t('vlErrJoin'));toast(t('vlErrJoin'),'error');return;}
+  if(joining&&!_vlJoining(V)){const el=g('vl-code');if(el)_fieldErr(el,t('vlErrJoin'));_errNote(t('vlErrJoin'),1);return;}
   if(joining&&V.peek.need&&V.peek.need!==gender){grp('vl-g-wrap',t(V.peek.need==='female'?'vlNeedWoman':'vlNeedMan'));return;}
   if(!joining&&!V.div){grp('vl-div-wrap',t('vlErrDiv'));return;}
   if(!V.shirt){grp('vl-shirt-wrap',t('vlErrShirt'));return;}
@@ -15681,7 +15725,7 @@ async function _vlStepNext(sess){
     S._runDraft={id:c.id};
   }catch(err){
     const d=String((err&&(err.details||err.detail))||'');
-    toast(_emErrSay(err),'error');
+    _errNote(_emErrSay(err),1);
     if(/^em_/.test(d)){const k=d==='em_relation'?'rel':d==='em_name'?'name':'phone';const el=g('run-em-'+k);if(el)_fieldErr(el,_emErrSay(err));}
     return;
   }finally{_vlBusy=false;if(btn)btn.disabled=false;}
@@ -15742,8 +15786,8 @@ async function _arStepNext(sess){
   if(_vlBusy)return;
   const V=_vlD(),acc=S._runAcc,c=S.loggedIn||getSession(),g=id=>document.getElementById(id);
   if(!c||!acc||!acc.v){_runAccLoad(true);renderRegister();return;}
-  const bad=(id,msg)=>{const el=g(id);if(el){_fieldErr(el,msg);el.scrollIntoView({behavior:_sb(),block:'center'});try{el.focus({preventScroll:true});}catch(_){}}else toast(msg,'error');};
-  const grp=(id,msg)=>{const w=g(id);_groupErr(w,msg);toast(msg,'error');if(w)w.scrollIntoView({behavior:_sb(),block:'center'});};
+  const bad=(id,msg)=>{const el=g(id);if(el){_fieldErr(el,msg);el.scrollIntoView({behavior:_sb(),block:'center'});try{el.focus({preventScroll:true});}catch(_){}}else _errNote(msg);};
+  const grp=(id,msg)=>{const w=g(id);_groupErr(w,msg);_errNote(msg);if(w)w.scrollIntoView({behavior:_sb(),block:'center'});};
   const v=id=>String(g(id)?g(id).value:'').trim(),f=_nameClean(v('ar-first')),l=_nameClean(v('ar-last')),em=v('ar-email').toLowerCase(),ph=_normPhone(v('ar-phone'),v('ar-cc')||'+966');
   if(!_cleanIdent(f)){bad('ar-first',t('errEnterName'));return;}
   if(!_cleanIdent(l)){bad('ar-last',t('errEnterName'));return;}
@@ -15754,7 +15798,7 @@ async function _arStepNext(sess){
   const gender=_vlGenderNow();
   if(!gender){grp('vl-g-wrap',t('vlErrGender'));return;}
   const joining=V.mode==='join';
-  if(joining&&!_vlJoining(V)){const el=g('vl-code');if(el)_fieldErr(el,t('vlErrJoin'));toast(t('vlErrJoin'),'error');return;}
+  if(joining&&!_vlJoining(V)){const el=g('vl-code');if(el)_fieldErr(el,t('vlErrJoin'));_errNote(t('vlErrJoin'),1);return;}
   if(!joining&&!V.div){grp('vl-div-wrap',t('vlErrDiv'));return;}
   const race=joining?V.peek.race:gender==='female'?'wd':'md';
   if(VL_RACE_G[race]!==gender){grp('vl-g-wrap',t('vlErrGenderRace'));return;}
@@ -15764,7 +15808,7 @@ async function _arStepNext(sess){
     _vlBusy=true;const btn=g('vl-next');if(btn)btn.disabled=true;
     try{const x=await sb.rpc('customer_set_gender',{p_id:c.id,p_token:c.session_token,p_gender:gender});if(x.error||x.data!==true)throw(x.error||new Error('denied'));
       acc.v={...acc.v,gender};S.loggedIn={...(S.loggedIn||c),gender};setSession(S.loggedIn);}
-    catch(err){toast(_emErrSay(err),'error');return;}
+    catch(err){_errNote(_emErrSay(err),1);return;}
     finally{_vlBusy=false;if(btn)btn.disabled=false;}
   }
   if(!_shareAgreed()){_shareAsk(sess);return;}
@@ -16025,7 +16069,7 @@ async function _vlEditSave(){
   const e=_qGet(d.id)||getQueue().find(x=>x.id===d.id),v=_vlOf(e);if(!e||!v){_vlEdClose();return;}
   const p={};if(d.div&&d.div!==v.div)p.div=d.div;if(d.shirt&&d.shirt!==v.shirt)p.shirt=d.shirt;if((d.t5k||null)!==(v.t5k||null))p.t5k=d.t5k||'';
   if(_isArena(_sessDisp(e.sessionId))){ // the Arena race: the details as typed, checked as on the athlete step
-    const el=id=>document.getElementById('vl-ed-'+id),bad=(id,msg)=>{const x=el(id);if(x)_fieldErr(x,msg);toast(msg,'error');};
+    const el=id=>document.getElementById('vl-ed-'+id),bad=(id,msg)=>{const x=el(id);if(x)_fieldErr(x,msg);_errNote(msg);};
     const f=_titleCaseName(_nameClean(d.first)),l=_titleCaseName(_nameClean(d.last)),em=String(d.email||'').trim().toLowerCase(),ph=_normPhone(d.ph,d.cc||'+966');
     if(!_cleanIdent(f)||!_cleanIdent(l)){bad(_cleanIdent(f)?'last':'first',t('errEnterName'));return;}
     if(!_nameCharsOk(f,l)||!_namePartsOk(f,l)){bad('first',t(_nameCharsOk(f,l)?'errNameShort':'errNameChars'));return;}
@@ -16040,7 +16084,7 @@ async function _vlEditSave(){
   d.busy=false;
   if(!r||r.error||r.data!==true){
     const k=String(((r&&r.error)&&((r.error.details||r.error.detail||'')+' '+(r.error.message||'')))||'');
-    toast(/VL_TEAM_LOCKED/.test(k)?t('vlDivLocked'):/VL_DETAILS|BAD_INPUT/.test(k)?t('vlErrDetails'):r&&r.data===false?t('errSessionClosed'):t('errConnection'),'error');_vlEditPaint();return;
+    _errNote(/VL_TEAM_LOCKED/.test(k)?t('vlDivLocked'):/VL_DETAILS|BAD_INPUT/.test(k)?t('vlErrDetails'):r&&r.data===false?t('errSessionClosed'):t('errConnection'),1);_vlEditPaint();return;
   }
   e.vl={...v,...p,...(p.t5k===''?{t5k:undefined}:{})};if(p.t5k==='')delete e.vl.t5k;
   _vlEdClose();toast(t('vlEdSaved'),'success');
@@ -16330,7 +16374,7 @@ async function _sgPick(s){
   if(!_sessGender(s))return true;
   let c=S.loggedIn||getSession()||{};if(c.gender===undefined)c=await _fixProfile(c);
   if(c.gender===undefined||_sgOk(s,c))return true;
-  toast(_sgErr(s),'error');S.selSession=null;renderRegister();return false;
+  _errNote(_sgErr(s));S.selSession=null;renderRegister();return false;
 }
 async function selectSessCard(id){
   if(_isKtri(_sessDisp(id))&&!(await _ktGate(_sessDisp(id))))return; // the KAUST Triathlon: anyone but a member goes to the race's registration (2026-11-22)
@@ -18201,7 +18245,7 @@ function _currentSessId(){
   return s?s.id:'all';
 }
 
-function setCustTab(tab,part){
+function setCustTab(tab,part){if(tab!==S.custTab)_errNoteOff(); // another page: the last one's problem goes (_errNote)
   if(S.view!=='customer'&&getSession())showView('customer'); // a customer tab implies the customer view
   S.custTab=tab;try{document.title=_pageTitle();}catch(e){}
   if(tab==='members')_hubDotOff(); // the dot goes as the tab opens (R4); the tab's read clears it on the server
@@ -22557,6 +22601,7 @@ function renderRegister(){
     document.title=_pageTitle();
     if(!hasTickets){if(curStep===1){if(available.length)_fnl('list');if(S.selSession)_fnl('pick');}else _fnl(curStep===2?'step2':'step3');}
   }
+  if(S._regErr){if(S.selSession&&S.selSession!==S._regErr.s)_errNoteOff();else _enDraw(S._regErr.m);} // the step's problem stays on it through a repaint (_errNote)
   if(keep)_regRefocus(keep);
   if(hasTickets)_lqNightWatch(); // the new tickets, under the tab bar that is back
 }
@@ -22667,7 +22712,7 @@ function _mdtRvHtml(pr){const L=_mdtList();return`<div class="cu-rv-k">${esc(_tn
 // asking for a place: seat_only, so a date that filled meanwhile is refused, never waitlisted), online only. The dates
 // booked stand; the others are named in a centred pop-up with the reason in words. The attempt is recorded once, one buzz.
 async function _mdtSubmit(){
-  const cust=S.loggedIn||getSession();if(!cust){toast(t('errLoginFirst'),'error');return;}
+  const cust=S.loggedIn||getSession();if(!cust){_errNote(t('errLoginFirst'));return;}
   if(_offlineStop(()=>submitReg())||await _fixGate(()=>submitReg()))return;
   const s0=_sessDisp(S.selSession),qty=Math.min(S.regQty||1,_maxRiders(s0)),nm=x=>String(x||'').trim().toLowerCase();
   ensureBikeSizes();if(!validateRegInputs())return;
@@ -22856,7 +22901,7 @@ function _rgKey(ev,el){
   const nx=all[(cur+f*rtl+all.length)%all.length];nx.click();
   requestAnimationFrame(()=>{const b=nx.id&&document.getElementById(nx.id)||nx;try{b.focus();}catch(e){}});
 }
-function regGoStep(n,fwd){const back=!fwd&&n<(S.regStep||1);S.regStep=n;_regVT(back,renderRegister);_pushNav();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}_regFocus();}
+function regGoStep(n,fwd){_errNoteOff();const back=!fwd&&n<(S.regStep||1);S.regStep=n;_regVT(back,renderRegister);_pushNav();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}_regFocus();}
 // A step change slides the new step in from the side it comes from, mirrored in Arabic and Urdu (row 19): a fade alone under
 // reduced motion, nothing on a lite phone or the staff screens. The step is drawn at once; only its look moves, and never the
 // bar, which a moving parent would unpin.
@@ -22889,7 +22934,7 @@ function _adRowTap(ev,el,id){const b=ev.target.closest('button,a,input,[role="bu
 // (its riders step is asked again, as bikes depend on the ride).
 function _regChange(step){S.regReturn=S.selSession;regGoStep(step);}
 function regNextFromSession(){
-  if(!S.selSession){toast(t('errSelectSession'),'error');return;}
+  if(!S.selSession){_errNote(t('errSelectSession'));return;}
   if(S.regReturn&&S.regReturn===S.selSession){S.regReturn=null;regGoStep(3);return;}
   S.regReturn=null;
   // Nothing to ask on the riders step when there is no bike to size or choose: the workshop and the
@@ -23091,32 +23136,32 @@ function _applyPromoToEntries(entries){
 
 function validateRegInputs(){
   const cust=S.loggedIn||getSession();
-  if(!cust){toast(t('errLoginFirst'),'error');return false;}
-  if(!S.selSession){toast(t('errSelectSession'),'error');return false;}
+  if(!cust){_errNote(t('errLoginFirst'));return false;}
+  if(!S.selSession){_errNote(t('errSelectSession'));return false;}
   const qty=S.regQty||1;
   ensureBikeSizes();
   // Run for Her: the distance, and 18 or over (the runner step asked for both; a page that came round
   // another way is sent back to it).
   {const _rs=_sessDisp(S.selSession);
   if(_isDefe(_rs))S.regRunKm=5; // the Defe run is 5 km, no choice (2026-10-18)
-  if(_isKtbus(_rs)&&_ktbOpt(S.regKtbOpt)&&S.regKtbGate!=='yes'&&S.regKtbGate!=='no'){const w=document.getElementById('ktb-gate-wrap');if(S.regStep!==3){S.regStep=3;renderRegister();}_groupErr(document.getElementById('ktb-gate-wrap')||w,t('ktbGateErr'));toast(t('ktbGateErr'),'error');const w2=document.getElementById('ktb-gate-wrap');if(w2)w2.scrollIntoView({behavior:_sb(),block:'center'});return false;} // KAUST gate access: answered, Yes or No (2026-12-02)
-  if(_isKtbus(_rs)&&!_ktbOpt(S.regKtbOpt)){toast(t('ktbErrOpt'),'error');if(S.regStep!==2){S.regStep=2;renderRegister();}return false;} // the KAUST transport: the option (2026-12-02)
-  if(_isKtri(_rs)&&_ktStepErr()){toast(t(_ktStepErr()[1]),'error');if(S.regStep!==2){S.regStep=2;renderRegister();}return false;} // the KAUST Triathlon: which race (2026-11-22)
+  if(_isKtbus(_rs)&&_ktbOpt(S.regKtbOpt)&&S.regKtbGate!=='yes'&&S.regKtbGate!=='no'){const w=document.getElementById('ktb-gate-wrap');if(S.regStep!==3){S.regStep=3;renderRegister();}_groupErr(document.getElementById('ktb-gate-wrap')||w,t('ktbGateErr'));const w2=document.getElementById('ktb-gate-wrap');if(w2)w2.scrollIntoView({behavior:_sb(),block:'center'});return false;} // KAUST gate access: answered, Yes or No (2026-12-02)
+  if(_isKtbus(_rs)&&!_ktbOpt(S.regKtbOpt)){_errNote(t('ktbErrOpt'));if(S.regStep!==2){S.regStep=2;renderRegister();}return false;} // the KAUST transport: the option (2026-12-02)
+  if(_isKtri(_rs)&&_ktStepErr()){_errNote(t(_ktStepErr()[1]));if(S.regStep!==2){S.regStep=2;renderRegister();}return false;} // the KAUST Triathlon: which race (2026-11-22)
   if(_isBlood(_rs)){
-    if(!S.regBldRole||(!S.regBldClubNone&&!String(S.regBldClub||'').trim())){if(S.regStep!==2){S.regStep=2;renderRegister();}toast(t(S.regBldRole?'errBloodClub':'errBloodRole'),'error');return false;}
+    if(!S.regBldRole||(!S.regBldClubNone&&!String(S.regBldClub||'').trim())){if(S.regStep!==2){S.regStep=2;renderRegister();}_errNote(t(S.regBldRole?'errBloodClub':'errBloodRole'));return false;}
     if(_runUnder18(cust,_rs)){_bldAgeModal();return false;}
     if(S.regBldRole!=='visitor'&&S._bldInfoSeen!==_rs.id){showBloodInfo();return false;}
     if(!_shareAgreed()){_shareAsk(_rs);return false;}
   }
   if(_rideKind(_rs)==='runher'){
-    if(!_runKmOk(S.regRunKm)){toast(t('errRunKm'),'error');if(S.regStep!==2){S.regStep=2;renderRegister();}return false;}
+    if(!_runKmOk(S.regRunKm)){_errNote(t('errRunKm'));if(S.regStep!==2){S.regStep=2;renderRegister();}return false;}
     if(_runUnder18(cust,_rs)){_runAgeModal();return false;}
     if(!_shareAgreed()){_shareAsk(_rs);return false;}
   }
   // Victory Lap: the athlete step's choices, 16 or over, and the agreement with Kamin Sports (2026-10-17).
   if(_isRace(_rs)){
     const V=_vlD(),ar=_isArena(_rs),ok=!!(V.race&&(ar?V.first:V.shirt)&&(_vlIsDbl(V.race)&&V.mode==='join'?_vlJoining(V):V.div));
-    if(!ok){toast(t('vlErrDetails'),'error');if(S.regStep!==2){S.regStep=2;renderRegister();}return false;}
+    if(!ok){_errNote(t('vlErrDetails'));if(S.regStep!==2){S.regStep=2;renderRegister();}return false;}
     if(!ar&&_vlUnder16(cust,_rs)){_vlAgeModal();return false;}
     if(!_shareAgreed()){_shareAsk(_rs);return false;}
   }}
@@ -23126,14 +23171,14 @@ function validateRegInputs(){
       if((S.regRiderNames[i]!==undefined?S.regRiderNames[i]:i===0?cust.name:'').trim())continue;
       const nInp=document.getElementById(`reg-rider-name-${i}`);
       if(nInp){_fieldErr(nInp,t('errEnterName'));nInp.scrollIntoView({behavior:_sb(),block:'center'});nInp.focus({preventScroll:true});}
-      else toast(`${t('partName')} (${i+1})`,'error');
+      else _errNote(`${t('partName')} (${i+1})`);
       return false;
     }
     return true;
   }
   if(_hasRideGroups(_sessDisp(S.selSession))&&!_rgOk(S.regRideGroup)){
     const wrap=document.getElementById('reg-group-wrap');
-    _groupErr(wrap,t('errPickGroup'));if(!wrap)toast(t('errPickGroup'),'error');
+    _groupErr(wrap,t('errPickGroup'));if(!wrap)_errNote(t('errPickGroup'));
     if(wrap)wrap.scrollIntoView({behavior:_sb(),block:'center'});
     return false;
   }
@@ -23142,7 +23187,7 @@ function validateRegInputs(){
     if(isNaN(h)||h<100||h>250){
       const hInp=document.getElementById(`reg-height-${i}`);
       if(hInp){_fieldErr(hInp,t('errValidHeightCm'));hInp.scrollIntoView({behavior:_sb(),block:'center'});hInp.focus({preventScroll:true});}
-      else toast(qty>1?`${t('errValidHeightCm')} (${t('bike')} ${i+1})`:t('errValidHeightCm'),'error');
+      else _errNote(qty>1?`${t('errValidHeightCm')} (${t('bike')} ${i+1})`:t('errValidHeightCm'));
       return false;
     }
   }
@@ -23154,19 +23199,19 @@ function validateRegInputs(){
     if(!S.regBikeTypes[i]){
       const wrap=document.getElementById(`reg-type-wrap-${i}`);
       _groupErr(wrap,t('errSelectTypeGeneric'));
-      if(!wrap)toast(qty>1?`${t('errSelectTypeGeneric')} (${t('bike')} ${i+1})`:t('errSelectTypeGeneric'),'error');
+      if(!wrap)_errNote(qty>1?`${t('errSelectTypeGeneric')} (${t('bike')} ${i+1})`:t('errSelectTypeGeneric'));
       if(wrap)wrap.scrollIntoView({behavior:_sb(),block:'center'});
       return false;
     }
     if(S.regBikeTypes[i]==='Kids'&&parseInt(_asciiDigits(S.regBikeHeights[i]))>KIDS_MAX_CM){ // the owner's chart, 2026-11-10 Q1
       const wrap=document.getElementById(`reg-type-wrap-${i}`),m=t('errKidsTall').replace('{0}',String(KIDS_MAX_CM));
-      if(wrap){_groupErr(wrap,m);wrap.scrollIntoView({behavior:_sb(),block:'center'});}else toast(m,'error');
+      if(wrap){_groupErr(wrap,m);wrap.scrollIntoView({behavior:_sb(),block:'center'});}else _errNote(m);
       return false;
     }
     if(qty>1&&!(S.regRiderNames[i]!==undefined?S.regRiderNames[i]:i===0?cust.name:'').trim()){
       const nInp=document.getElementById(`reg-rider-name-${i}`);
       if(nInp){_fieldErr(nInp,t('errEnterName'));nInp.scrollIntoView({behavior:_sb(),block:'center'});nInp.focus({preventScroll:true});}
-      else toast(`${t('riderName')||"Rider's Full Name"} (${t('bike')} ${i+1})`,'error');
+      else _errNote(`${t('riderName')||"Rider's Full Name"} (${t('bike')} ${i+1})`);
       return false;
     }
   }
@@ -23445,8 +23490,8 @@ function _waiverRefusal(err){return /WAIVER_REQUIRED/.test(((err&&err.code)||'')
 // The waiver card on the review, brought into view with its tick focused.
 function _wvFocus(){const c=document.getElementById('reg-waiver'),b=document.getElementById('reg-waiver-cb');if(!c)return;try{c.scrollIntoView({block:'center',behavior:_sb()});}catch(e){}try{if(b)b.focus({preventScroll:true});}catch(e){}}
 function _waiverBack(){
-  toast(t(_isBlood(_sessDisp(S.selSession))?'bldWvTick':'waiverRequired'),'error');S.waiverOk=false;S._waiverSess=null;
-  S.regStep=3;renderRegister();_pushNav();_wvFocus();
+  const m=t(_isBlood(_sessDisp(S.selSession))?'bldWvTick':'waiverRequired');S.waiverOk=false;S._waiverSess=null;
+  S.regStep=3;renderRegister();_pushNav();_errNote(m);_wvFocus(); // said on the review above Book, and stays until the rider acts (_errNote)
 }
 // A booking queued offline that the server refused for its waiver (a row queued by an older build,
 // before every kind asked for one) can never land as it is: nobody agreed. It leaves the outbox, and
@@ -23454,7 +23499,7 @@ function _waiverBack(){
 function _waiverReask(rows){
   const r0=rows[0],sess=r0&&_sessDisp(r0.session_id),ids=new Set(rows.map(r=>r.id));
   S.queue=(S.queue||[]).filter(e=>!ids.has(e.id));
-  if(!sess||!_sessLive(sess)||S.view!=='customer'){toast(t(_isBlood(_sessDisp(S.selSession))?'bldWvTick':'waiverRequired'),'error');return;}
+  if(!sess||!_sessLive(sess)||S.view!=='customer'){_errNote(t(_isBlood(_sessDisp(S.selSession))?'bldWvTick':'waiverRequired'));return;}
   S.selEvent=_evOf(sess);S.selSession=sess.id;S.modifyEntryId=null;S.lastTickets=[];S._alreadyBookedSession=null;
   S.regQty=rows.length;S.regRiderNames=rows.map(r=>r.name||'');S.regBikeTypes=rows.map(r=>r.type_preference||undefined);
   S.regBikeHeights=rows.map(r=>r.height?String(r.height):'');S.regBikeSizes=rows.map(r=>r.size||'');
@@ -23483,20 +23528,20 @@ function _bookRefused(err,sess){
   if(/SATURDAY_LINK/.test(m+' '+String((err&&(err.details||err.detail))||''))){S._satLink=true;S._satLinkAt=Date.now();_satLinkModal();return;}
   if(/STALE_SESSION/.test(m)){doLogout(true);toast(t('errSessionStale'),'warning');return;}
   // The waitlist staff capped (bike_slots._wl) filled while this rider was on the form (WAITLIST_FULL, bug hunt 2026-11-18).
-  if(/WAITLIST_FULL/.test(m+' '+String((err&&(err.details||err.detail))||''))){toast(t('errWaitlistFull'),'error');loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}
-  if(/SESSION_CLOSED/.test(m)){toast(t('errSessionClosed'),'error');loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}
+  if(/WAITLIST_FULL/.test(m+' '+String((err&&(err.details||err.detail))||''))){_errNote(t('errWaitlistFull'));loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}
+  if(/SESSION_CLOSED/.test(m)){_errNote(t('errSessionClosed'));loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}
   // A type staff closed while this rider was on the form (TYPE_CLOSED, _type_closed_guard): the sessions are read again
   // and the riders step, with that type greyed and no longer picked, asks for another.
-  if(/TYPE_CLOSED/.test(m)){toast(t('errTypeClosed'),'error');loadDataLight().then(()=>{if(S.view==='customer'){S.regStep=2;renderRegister();}}).catch(()=>{});return;}
+  if(/TYPE_CLOSED/.test(m)){_errNote(t('errTypeClosed'));loadDataLight().then(()=>{if(S.view==='customer'){S.regStep=2;renderRegister();}}).catch(()=>{});return;}
   // A type whose places another rider took while this one was on the form (TYPE_FULL, _type_full_guard 20261111180600):
   // said on the review, above its riders and their Change; the riders step then shows that type Full.
   if(/TYPE_FULL/.test(m)){S._capErr=1;loadDataLight().catch(()=>{}).then(()=>{if(S.view==='customer'){S.regStep=3;renderRegister();}});return;}
   // A men-only or women-only session this account is not for (GENDER_ONLY, 20261027150000): said in words, and the
   // sessions read again, which no longer list it.
-  {const sg=_sgErrOf(err);if(sg){toast(sg,'error');loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}}
+  {const sg=_sgErrOf(err);if(sg){_errNote(sg);loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}}
   // Members book first (MEMBERS_FIRST, 20261118210800): a page painted before the window began, or a membership that lapsed.
   // Said with the moment everyone may book; the sessions are read again, so the list holds the date as the server does.
-  {const mf=_mfErrOf(err);if(mf){toast(mf,'error');S.selSession=null;loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}}
+  {const mf=_mfErrOf(err);if(mf){_errNote(mf);S.selSession=null;loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}}
   // The booking window (_booking_window_guard: 'NOT_OPEN_YET: booking for <date> opens on <day>', or
   // 'opens at HH:MM' on the day itself) reached riders as the database words it (2026-10-05). It is
   // said in their language with the day it opens, and the window is read again, so the list greys
@@ -23504,7 +23549,7 @@ function _bookRefused(err,sess){
   if(/NOT_OPEN_YET/.test(m)){
     const day=(/opens on (\d{4}-\d{2}-\d{2})/.exec(m)||[])[1],at=(/opens at (\d{1,2}:\d{2})/.exec(m)||[])[1],w=_bwGet();
     const when=day?shortDate(day)+(w.at?' '+w.at:''):at?shortDate(todayStr())+' '+at:'';
-    toast(when?t('bwOpensOn').replace('{0}',when):t('errSessionClosed'),'error');
+    _errNote(when?t('bwOpensOn').replace('{0}',when):t('errSessionClosed'));
     _bwLoad(true).then(()=>{if(S.view==='customer'&&S.custTab==='register')renderRegister();}).catch(()=>{});
     return;
   }
@@ -23512,7 +23557,7 @@ function _bookRefused(err,sess){
   // build than the database. Nothing on it can fix that, so it says so and reloads into the current
   // one, whose waiver the rider then reads and agrees to (2026-10-05).
   if(/WAIVER_OUTDATED/.test(m+' '+((err&&(err.details||err.detail))||''))){
-    toast(t('waiverOutdatedMsg'),'error');
+    _errNote(t('waiverOutdatedMsg'));
     setTimeout(()=>{try{location.reload();}catch(_){}},2500);
     return;
   }
@@ -23521,31 +23566,31 @@ function _bookRefused(err,sess){
   {const _rd=m+' '+String((err&&(err.details||err.detail))||'');
   if(/RUN_AGE/.test(_rd)){_runAgeModal();return;}
   if(/BLOOD_AGE/.test(_rd)){_bldAgeModal();return;}
-  if(/BLOOD_DETAILS/.test(_rd)){S.regStep=2;_runAccLoad(true);renderRegister();toast(t('errBloodDetails'),'error');return;}
+  if(/BLOOD_DETAILS/.test(_rd)){S.regStep=2;_runAccLoad(true);renderRegister();_errNote(t('errBloodDetails'));return;}
   if(/BLOOD_SHARE/.test(_rd)){S.regShare=null;const _s=(sess&&sess.id)?sess:_sessDisp(S.selSession);if(_s)_shareAsk(_s);return;}
-  if(/REF_CODE_CARBON/.test(_rd)){toast(t('errRefCodeCarbon'),'error');return;}
-  if(/REF_CODE_SESSION/.test(_rd)){toast(t('errRefCodeSession'),'error');return;}
-  if(/BLOOD_CODE_CARBON/.test(_rd)){toast(t('errBloodCodeCarbon'),'error');return;}
-  if(/BLOOD_CODE_SESSION/.test(_rd)){toast(t('errBloodCodeSession'),'error');return;}
-  if(/RUN_KM|RUN_DETAILS/.test(_rd)){S.regStep=2;_runAccLoad(true);renderRegister();toast(t(/RUN_KM/.test(_rd)?'errRunKm':'errRunDetails'),'error');return;}
-  if(/RUN_SHARE/.test(_rd)){S.regShare=null;const _s=(sess&&sess.id)?sess:_sessDisp(S.selSession);if(_s)_shareAsk(_s);else toast(t('errRunShare'),'error');return;}}
+  if(/REF_CODE_CARBON/.test(_rd)){_errNote(t('errRefCodeCarbon'));return;}
+  if(/REF_CODE_SESSION/.test(_rd)){_errNote(t('errRefCodeSession'));return;}
+  if(/BLOOD_CODE_CARBON/.test(_rd)){_errNote(t('errBloodCodeCarbon'));return;}
+  if(/BLOOD_CODE_SESSION/.test(_rd)){_errNote(t('errBloodCodeSession'));return;}
+  if(/RUN_KM|RUN_DETAILS/.test(_rd)){S.regStep=2;_runAccLoad(true);renderRegister();_errNote(t(/RUN_KM/.test(_rd)?'errRunKm':'errRunDetails'));return;}
+  if(/RUN_SHARE/.test(_rd)){S.regShare=null;const _s=(sess&&sess.id)?sess:_sessDisp(S.selSession);if(_s)_shareAsk(_s);else _errNote(t('errRunShare'));return;}}
   // Victory Lap (20261017210000): each of _vl_entry_guard's codes in the rider's words; the step is asked again.
   {const _vd=m+' '+String((err&&(err.details||err.detail))||''),vk=(/VL_[A-Z_]+/.exec(_vd)||[])[0];
   if(vk){
     if(vk==='VL_AGE'){_vlAgeModal();return;}
-    if(vk==='VL_SHARE'){S.regShare=null;const _s=(sess&&sess.id)?sess:_sessDisp(S.selSession);if(_s)_shareAsk(_s);else toast(t('errRunShare'),'error');return;}
+    if(vk==='VL_SHARE'){S.regShare=null;const _s=(sess&&sess.id)?sess:_sessDisp(S.selSession);if(_s)_shareAsk(_s);else _errNote(t('errRunShare'));return;}
     const key={VL_ONE_EACH:_isArena(sess&&sess.id?sess:_sessDisp(S.selSession))?'arErrOneEach':'vlErrOneEach',VL_NO_TEAM:'vlErrNoTeam',VL_TEAM_FULL:'vlErrTeamFull',VL_TEAM_SELF:'vlErrTeamSelf',VL_GENDER:'vlErrGenderRace',
       VL_RACE:'vlErrRace',VL_DIV:'vlErrDiv',VL_SHIRT:'vlErrShirt',VL_TEAM_LOCKED:'vlDivLocked'}[vk]||'vlErrDetails';
     if(vk!=='VL_ONE_EACH'){if(S.regVl&&/TEAM|GENDER/.test(vk))S.regVl.peek=null;S.regStep=2;_runAccLoad(true);renderRegister();}
-    toast(t(key),'error');return;
+    _errNote(t(key));return;
   }}
   // Our bikes went while they booked (the member cap, MEMBER_BIKES_FULL): back to the bike, own bike only.
-  if(_mbRefused(err)){const sid=(sess&&sess.id)||S.selSession;if(sid){S._mbFull=S._mbFull||{};S._mbFull[sid]=true;}S.regStep=2;renderRegister();toast(t('mbFullMsg'),'error');return;}
+  if(_mbRefused(err)){const sid=(sess&&sess.id)||S.selSession;if(sid){S._mbFull=S._mbFull||{};S._mbFull[sid]=true;}S.regStep=2;renderRegister();_errNote(t('mbFullMsg'));return;}
   const rule=_rideRuleRefusal(err);
   if(rule==='MEMBERS_ONLY'){showCommMembersModal(_ncNow(sess&&sess.id?sess:null));return;}
-  if(rule==='ONE_PER_SESSION'){toast(t('errAlreadyBooked'),'error');return;}
-  if(rule==='GROUP_CAP'){const n=(m.match(/Up to (\d+)/)||[])[1]||String(_maxRiders(sess));toast(t(_ncNow(sess&&sess.id?sess:null)?'errGroupCapSess':'errGroupCap').replace('{0}',n),'error');return;}
-  toast(_errMessage(err),'error');
+  if(rule==='ONE_PER_SESSION'){_errNote(t('errAlreadyBooked'));return;}
+  if(rule==='GROUP_CAP'){const n=(m.match(/Up to (\d+)/)||[])[1]||String(_maxRiders(sess));_errNote(t(_ncNow(sess&&sess.id?sess:null)?'errGroupCapSess':'errGroupCap').replace('{0}',n));return;}
+  _errNote(_errMessage(err),1);
 }
 // The first height a rider gives is kept on the account, so the next booking starts from it.
 // A customer's own write to customers is refused by RLS without an error (no row matches), so the
@@ -23586,18 +23631,17 @@ async function submitReg(){
 async function _submitReg(){
   S._capErr=0;
   const cust=S.loggedIn||getSession();
-  if(!cust){toast(t('errLoginFirst'),'error');return;}
+  if(!cust){_errNote(t('errLoginFirst'));return;}
   if(!S.selSession){
-    _groupErr(document.getElementById('session-picker-wrap'),t('errSelectSession'));
-    toast(t('errSelectSession'),'error');
+    {const w=document.getElementById('session-picker-wrap');if(w)_groupErr(w,t('errSelectSession'));else _errNote(t('errSelectSession'));}
     document.getElementById('session-picker-wrap')?.scrollIntoView({behavior:_sb(),block:'center'});
     return;
   }
   const _selSess0=_sessDisp(S.selSession);
-  if(!_sessLive(_selSess0)||_sessPastDay(_selSess0)){toast(t('errSessionClosed'),'error');return;}
+  if(!_sessLive(_selSess0)||_sessPastDay(_selSess0)){_errNote(t('errSessionClosed'));return;}
   if(!(await _sgPick(_selSess0)))return; // men only or women only: that gender alone (2026-10-27)
   // no "own bike" on a ride that does not offer it, however the choice got here
-  if(!_ownOffered(_selSess0)&&S.regBikeTypes.slice(0,S.regQty).includes('Own')){S.regBikeTypes=S.regBikeTypes.map(ty=>ty==='Own'?'':ty);renderRegister();toast(t('errBikeTypeReq'),'error');return;}
+  if(!_ownOffered(_selSess0)&&S.regBikeTypes.slice(0,S.regQty).includes('Own')){S.regBikeTypes=S.regBikeTypes.map(ty=>ty==='Own'?'':ty);renderRegister();_errNote(t('errBikeTypeReq'));return;}
   // Members gate, re-checked at submit: the card/event clicks are already gated, but no
   // state path may insert a community booking for a non-member (the DB trigger backstops this).
   if(_isCommunity(_selSess0)&&!_openToAll(_selSess0)&&!(await _sessGate(_selSess0)))return; // no answer says the connection failed, a real no opens the members popup (2026-10-05)
@@ -23612,7 +23656,7 @@ async function _submitReg(){
   if(_isCommunity(_selSess0)&&!_partyRide(_selSess0)){qty=1;S.regQty=1;}
   // The party cap, restated at submit: the stepper stops at it, but no state path may post past it.
   if(qty>_maxRiders(_selSess0)){S.regQty=_maxRiders(_selSess0);ensureBikeSizes();S._qtyCapNote=!_partyRide(_selSess0);
-    toast(_partyRide(_selSess0)?t(_noCycle(_selSess0)?'errGroupCapSess':'errGroupCap').replace('{0}',String(_maxRiders(_selSess0))):t('jccCapNote').replace('{0}',String(JCC_ACCOUNT_CAP)),'warning');renderRegister();return;}
+    _errNote(_partyRide(_selSess0)?t(_noCycle(_selSess0)?'errGroupCapSess':'errGroupCap').replace('{0}',String(_maxRiders(_selSess0))):t('jccCapNote').replace('{0}',String(JCC_ACCOUNT_CAP)));renderRegister();return;}
   if(_noCarbon(_selSess0))S.regBikeTypes=S.regBikeTypes.map(ty=>ty==='Road Carbon'?'Road':ty); // carbon is off every community ride but Petromin
   ensureBikeSizes();
   if(!validateRegInputs())return;
@@ -23640,7 +23684,7 @@ async function _submitReg(){
   let bookingStatus=_needSeats>0&&(_sessFull(sess0)||(!_commSel0&&spotsLeft(S.selSession)<_needSeats))?'waitlist':'waiting';
   // A capped waitlist can fill up: refuse rather than quietly seating riders past the cap. Only those needing a place go on it.
   if(bookingStatus==='waitlist'&&waitlistRoom(S.selSession)<_needSeats){
-    toast(t('errWaitlistFull'),'error');return;
+    _errNote(t('errWaitlistFull'));return;
   }
 
   const email=cust.email||'',phone=cust.phone||'';
@@ -23706,7 +23750,7 @@ async function _submitReg(){
     // over-seat. (Closes the single-stale-client capacity window; the DB capacity trigger in the
     // SQL bundle closes the rarer two-devices-at-once race.)
     {const _s=_sessDisp(S.selSession);if(_needSeats>0&&(_sessFull(_s)||(!_commSel0&&spotsLeft(S.selSession)<_needSeats)))bookingStatus='waitlist';}
-    if(bookingStatus==='waitlist'&&waitlistRoom(S.selSession)<_needSeats){toast(t('errWaitlistFull'),'error');return;}
+    if(bookingStatus==='waitlist'&&waitlistRoom(S.selSession)<_needSeats){_errNote(t('errWaitlistFull'));return;}
     const sess=_sessDisp(S.selSession)||{day:'',session_date:S.selSession};
     const baseQNum=nextQNum(S.selSession);
     
@@ -23784,7 +23828,7 @@ async function _submitReg(){
             // Any is staff's to give (20261002160000): a type left as Any goes back to be chosen
             if(/PICK_TYPE/.test(_msg+' '+((err&&err.message)||''))){
               S.regBikeTypes=S.regBikeTypes.map(ty=>ty==='Any'?undefined:ty);S.regStep=2;renderRegister();
-              toast(t('errSelectTypeGeneric'),'error');return;
+              _errNote(t('errSelectTypeGeneric'));return;
             }
             _fnl('refused',(/[A-Z][A-Z_]{3,}/.exec(_msg+' '+((err&&err.message)||''))||[''])[0]);
             _bookRefused(err,sess);
@@ -23827,7 +23871,7 @@ async function _submitReg(){
       // A booking queued offline is not on the server yet, and the booking call carries no add-ons:
       // the write cannot land, so the rider is told at once to add them from My Bookings.
       let _aw;if(_queued)_aw={error:{message:'queued offline'}};else try{_aw=await _ownEntryUpdate(entries[0].id,{addons:_aj});}catch(e){_aw={error:e};}
-      if(_aw&&_aw.error){toast(t('errAddonsNotSaved'),'error');}
+      if(_aw&&_aw.error){_errNote(t('errAddonsNotSaved'));}
       else{
         entries[0].addons=S.regAddons;
         // Consume add-on stock once for the whole booking
@@ -23898,8 +23942,8 @@ function _modNameLocked(i){
 async function submitModifyBooking(){
   S._capErr=0;
   const cust=S.loggedIn||getSession();
-  if(!cust){toast(t('errLoginFirst'),'error');return;}
-  if(!S.selSession){toast(t('errSelectSession'),'error');return;}
+  if(!cust){_errNote(t('errLoginFirst'));return;}
+  if(!S.selSession){_errNote(t('errSelectSession'));return;}
   if(S.regSubmitting)return;S.regSubmitting=true; // double-tap would insert added riders twice
   _regBusyBtn(true);
   try{
@@ -23926,12 +23970,12 @@ async function submitModifyBooking(){
     if(!S.regBikeTypes[i]){
       const wrap=document.getElementById(`reg-type-wrap-${i}`);
       if(wrap){_groupErr(wrap,t('errSelectTypeGeneric'));wrap.scrollIntoView({behavior:_sb(),block:'center'});}
-      toast(newQty>1?`${t('errSelectTypeGeneric')} (${t('bike')} ${i+1})`:t('errSelectTypeGeneric'),'error');return;
+      _errNote(newQty>1?`${t('errSelectTypeGeneric')} (${t('bike')} ${i+1})`:t('errSelectTypeGeneric'));return;
     }
   }
 
   const sess=_sessDisp(S.selSession)||{day:'',session_date:S.selSession};
-  if(sess.status&&!_sessLive(sess)){toast(t('errSelectSession'),'error');return;} // session closed under them mid-edit
+  if(sess.status&&!_sessLive(sess)){_errNote(t('errSelectSession'));return;} // session closed under them mid-edit
   // Riders added here are new bookings, which the server refuses while the account owes details (FIX_FIRST), and the
   // ticket's Edit comes here past the event pick's request: asked now, before anything is sent. An edit that adds
   // nobody goes through customer_booking_update alone, which does not refuse for them, so it is not held up.
@@ -23946,7 +23990,7 @@ async function submitModifyBooking(){
   if(newQty>existing.length){
     const added=newQty-existing.length,seats=_bike?S.regBikeTypes.slice(existing.length,newQty).filter(ty=>ty!=='Own'||_ownTakesPlace(sess)).length:added;
     const toWl=seats>0&&(_sessFull(sess)||(!_isApprovalRide(sess)&&spotsLeft(S.selSession)<seats)); // an added owner is seated on a full ride (customer_create_booking)
-    if(toWl&&waitlistRoom(S.selSession)<seats){toast(t('errWaitlistFull'),'error');return;}
+    if(toWl&&waitlistRoom(S.selSession)<seats){_errNote(t('errWaitlistFull'));return;}
   }
   // A paid booking keeps what was paid for: a dearer bike on it is the desk's to hand over, and
   // the server refuses the change. Checked before anything is sent, so nothing half-saves. Fare against the greater of the
@@ -23955,7 +23999,7 @@ async function submitModifyBooking(){
   for(let i=0;_bike&&i<Math.min(newQty,existing.length);i++){
     const entry=existing[i],newType=S.regBikeTypes[i];
     const _house=entry.paid&&(entry.price??DEFAULT_PRICE)===0&&!entry.promoCode;
-    if(entry.paid&&!_house&&entry.typePreference!==newType&&priceForEntryType(entry,newType)>Math.max(priceForEntryType(entry,entry.typePreference),entry.price??DEFAULT_PRICE)){toast(t('errPaidTypeDesk'),'error');return;}
+    if(entry.paid&&!_house&&entry.typePreference!==newType&&priceForEntryType(entry,newType)>Math.max(priceForEntryType(entry,entry.typePreference),entry.price??DEFAULT_PRICE)){_errNote(t('errPaidTypeDesk'));return;}
   }
   const calls=[];
   let _addedRes=null; // rows the booking RPC returns for riders added during this edit
@@ -24038,8 +24082,8 @@ async function submitModifyBooking(){
       // server answers a bare false (customer_booking_update, bug hunt 2026-11-10), said here in the rider's words.
       const _fi=res.indexOf(fail);
       if(await _fixRefused(fail.error,()=>submitModifyBooking()))S.regSubmitting=false;
-      else if(_ownSw.includes(_fi)&&fail.error&&fail.error.message==='denied'&&!fail.error.code)toast(t('mbFullMsg'),'error');
-      else if(_paidSw.includes(_fi)&&fail.error&&fail.error.message==='denied'&&!fail.error.code)toast(t('errPaidTypeDesk'),'error');
+      else if(_ownSw.includes(_fi)&&fail.error&&fail.error.message==='denied'&&!fail.error.code)_errNote(t('mbFullMsg'));
+      else if(_paidSw.includes(_fi)&&fail.error&&fail.error.message==='denied'&&!fail.error.code)_errNote(t('errPaidTypeDesk'));
       else _bookRefused(fail.error,sess);
       await loadDataLight();renderRegister();return;
     }
@@ -24198,7 +24242,7 @@ function _rtLoad(run){
   if(S._rtLoading)return;S._rtLoading=true;
   const s=document.createElement('script');s.src='/route-page.js?v='+RT_V;
   s.onload=()=>{S._rtLoading=false;if(window._rtpOpen)run();};
-  s.onerror=()=>{S._rtLoading=false;s.remove();toast(t('mbErr'),'error');}; // not fetched (offline, a failed request): said, and the next tap asks again
+  s.onerror=()=>{S._rtLoading=false;s.remove();_errNote(t('mbErr'),1);}; // not fetched (offline, a failed request): said, and the next tap asks again
   document.head.appendChild(s);
 }
 function _rtOpen(slug){_rtLoad(()=>window._rtpOpen(slug));}
@@ -24215,7 +24259,7 @@ function _dbdLoad(run,fail){
   (S._dbdRun=S._dbdRun||[]).push([run,fail]); // every ask waits for the file (the Results tab and My results may both ask)
   if(S._dbdLoading)return;S._dbdLoading=true;
   const s=document.createElement('script');s.src='/distance-board.js?v='+DBD_V;
-  const done=ok=>{S._dbdLoading=false;const L=S._dbdRun||[];S._dbdRun=null;let said=false;L.forEach(([r,f])=>{try{if(ok)r();else if(f)f();else if(!said){said=true;toast(t('mbErr'),'error');}}catch(e){}});};
+  const done=ok=>{S._dbdLoading=false;const L=S._dbdRun||[];S._dbdRun=null;let said=false;L.forEach(([r,f])=>{try{if(ok)r();else if(f)f();else if(!said){said=true;_errNote(t('mbErr'),1);}}catch(e){}});};
   s.onload=()=>done(!!window._dbdMount);
   s.onerror=()=>{s.remove();done(false);}; // not fetched (offline): said, and the next tap asks again
   document.head.appendChild(s);
@@ -24439,8 +24483,8 @@ async function _rlSave(sid,min){
   const d=r&&!r.error&&r.data;
   if(r&&r.error&&_rpcAbsent(r.error))S._rlOff=true;
   else if(d&&d.ok===true)_rlRows(sid).forEach(e=>{e.lateMin=min||null;e.lateAt=min?(d.late_at||new Date().toISOString()):null;if(d.coming_at)e.comingAt=d.coming_at;});
-  else if(d&&(d.error==='closed'||d.error==='none')){toast(t(d.error==='closed'?'rlNoMore':'rlNoPlace'),'error');try{await loadData();}catch(_){}} // started long ago, called off or no longer seated: said, and what the server knows wins
-  else toast(t('errConnection'),'error');
+  else if(d&&(d.error==='closed'||d.error==='none')){_errNote(t(d.error==='closed'?'rlNoMore':'rlNoPlace'));try{await loadData();}catch(_){}} // started long ago, called off or no longer seated: said, and what the server knows wins
+  else _errNote(t('errConnection'),1);
   _stcPaint();
 }
 function _stcPaint(){if(S.view!=='customer')return;renderMyRides();if(S.custTab==='members'&&window._hubRender)window._hubRender();}
@@ -24454,7 +24498,7 @@ async function _stcYes(sid,el){
   if(r&&r.error&&_rpcAbsent(r.error))S._stcOff=true;
   else if(d&&d.ok===true){const at=d.coming_at||new Date().toISOString();getQueue().forEach(e=>{if(e.customerId===c.id&&e.sessionId===sid&&e.status==='waiting')e.comingAt=at;});}
   else if(d&&(d.error==='closed'||d.error==='none')){try{await loadData();}catch(_){}} // started, called off or no longer seated: what the server knows wins
-  else toast(t('errConnection'),'error');
+  else _errNote(t('errConnection'),1);
   _stcPaint();
 }
 // "Can't come" on a Saturday Social Ride (the user, 2026-11-20: "if the customer chose he is not coming for the saturday
@@ -24531,7 +24575,7 @@ function _brpOpen(id){
   if(S._brpLoading)return;S._brpLoading=true;
   const s=document.createElement('script');s.src='/bike-report.js?v='+BRP_V;
   s.onload=()=>{S._brpLoading=false;if(window._brpShow)window._brpShow(id);};
-  s.onerror=()=>{S._brpLoading=false;s.remove();toast(t('errConnection'),'error');}; // not fetched (offline, a failed request)
+  s.onerror=()=>{S._brpLoading=false;s.remove();_errNote(t('errConnection'),1);}; // not fetched (offline, a failed request)
   document.head.appendChild(s);
 }
 // ── Help on the ride (the user, 2026-11-16: "do 1 5" of the booking app's new sections) ───────────────────────────────
@@ -24600,7 +24644,7 @@ function _rhPageOpen(){
   if(S._rhLoading)return;S._rhLoading=true;
   const s=document.createElement('script');s.src='/rider-help.js?v='+RH_V;
   s.onload=()=>{S._rhLoading=false;if(window._rhPage)window._rhPage();};
-  s.onerror=()=>{S._rhLoading=false;s.remove();toast(t('errConnection'),'error');};
+  s.onerror=()=>{S._rhLoading=false;s.remove();_errNote(t('errConnection'),1);};
   document.head.appendChild(s);
 }
 // ── Testimonials (the user, 2026-11-18: "Create a testimonials page but don't make it visible, People write their
@@ -24632,7 +24676,7 @@ function _tstLoad(){
     document.head.appendChild(s);
   }));
 }
-function _tstPageOpen(){_tstLoad().then(ok=>{if(ok)window._tstPage();else toast(t('errConnection'),'error');});}
+function _tstPageOpen(){_tstLoad().then(ok=>{if(ok)window._tstPage();else _errNote(t('errConnection'),1);});}
 // A day as the rider reads it: a date (YYYY-MM-DD) or a time stamp.
 function _tstDay(v){const s=String(v||'');if(!s)return'';try{return shortDate(/^\d{4}-\d\d-\d\d$/.test(s)?s:fmtDate(new Date(s)));}catch(_){return s.slice(0,10);}}
 // What a booking was, as the database's _tm_about reads it: a Saturday community ride, a workshop, a session (rentals,
@@ -24719,7 +24763,7 @@ function _sfyLoad(){
     document.head.appendChild(s);
   }));
 }
-function _sfyPageOpen(){_sfyLoad().then(ok=>{if(ok)window._sfrPage();else toast(t('errConnection'),'error');});}
+function _sfyPageOpen(){_sfyLoad().then(ok=>{if(ok)window._sfrPage();else _errNote(t('errConnection'),1);});}
 // The card's button: the booking's entry, the page opened for it.
 function _sfyGo(id){S._sfyEntry=String(id||'');S._sfyF=null;setCustTab('account','safety');try{window.scrollTo(0,0);}catch(_){}}
 // An arrival at /account/safety?b=<entry> (the website's link): the booking it names, then the query comes off.
@@ -24811,11 +24855,11 @@ function _rslAccOpen(){
   Promise.all([_rslLoad(),new Promise(res=>_dbdLoad(()=>res(true),()=>res(false)))]).then(([ok])=>{
     const h=document.getElementById('rsl-acc');
     if(!h||S.custTab!=='account'||_accPage()!=='results')return;
-    if(ok&&window._rsmAcc)window._rsmAcc(h);else toast(t('errConnection'),'error');
+    if(ok&&window._rsmAcc)window._rsmAcc(h);else _errNote(t('errConnection'),1);
   });
 }
 // One post: by its id, as a page over the whole screen (2026-12-06); the start-up chain's new post (item), centred once.
-function _rslOpen(id,item){_rslLoad().then(ok=>{if(ok)window._rsfOpen(Number(id),item&&typeof item==='object'?item:null);else toast(t('errConnection'),'error');});}
+function _rslOpen(id,item){_rslLoad().then(ok=>{if(ok)window._rsfOpen(Number(id),item&&typeof item==='object'?item:null);else _errNote(t('errConnection'),1);});}
 // A past booking of a session with a post: Results.
 function _rslBtn(sid){
   const d=_rslD(),id=d&&d.sessions?d.sessions[String(sid)]:null;if(!id)return'';
@@ -25082,10 +25126,10 @@ function renderBookingTicket(entries,opts){
 // without a booking to vouch for it, an iPhone saves the page's file too.
 function downloadBookingICS(sessionId,bookingId){
   const sess=_sessDisp(sessionId);
-  if(!sess){toast(t('errSessionClosed'),'error');return;}
+  if(!sess){_errNote(t('errSessionClosed'));return;}
   const dateRaw=(sess.session_date||sess.id||'').slice(0,10);
   const date=dateRaw.replace(/-/g,'');
-  if(date.length!==8){toast(t('errSessionClosed'),'error');return;}
+  if(date.length!==8){_errNote(t('errSessionClosed'));return;}
   const raw=((parseSlots(sess.bike_slots)||{})._time)||'09:00 - 11:00';
   const m=raw.match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
   let sMin=540,eMin=660;
@@ -25213,8 +25257,8 @@ async function _ormSet(sid,on){
   const d=r&&!r.error&&r.data,m=S._orm&&S._orm.id===c.id?S._orm:(S._orm={id:c.id,ids:[],part:1});
   if(r&&r.error&&_rpcAbsent(r.error))S._ormOff=true;
   else if(d&&d.ok===true){m.ids=m.ids.filter(x=>x!==sid);if(on)m.ids.push(sid);}
-  else if(d&&d.error==='open'){toast(t('ormIsOpen'),'error');_bwLoad(true);} // it opened meanwhile: the list is read again and the date becomes bookable
-  else toast(t(d&&d.error?'ormNo':'errConnection'),'error');
+  else if(d&&d.error==='open'){_errNote(t('ormIsOpen'));_bwLoad(true);} // it opened meanwhile: the list is read again and the date becomes bookable
+  else _errNote(t(d&&d.error?'ormNo':'errConnection'),1);
   if(S.view==='customer'&&S.custTab==='register')renderRegister();
   if(d&&d.ok===true)_ormOpen(sid);else closeConfirm(); // the pop-up says what it holds now: Reminder set and Remove, or the two offers again
 }
@@ -25248,7 +25292,7 @@ function _calfLoad(run){
   if(S._calfLoading)return;S._calfLoading=true;
   const s=document.createElement('script');s.src='/calendar-feed.js?v='+CALF_V;
   s.onload=()=>{S._calfLoading=false;if(window._calfOpen)run();};
-  s.onerror=()=>{S._calfLoading=false;s.remove();toast(t('mbErr'),'error');}; // not fetched (offline, a failed request): said, and the next tap asks again
+  s.onerror=()=>{S._calfLoading=false;s.remove();_errNote(t('mbErr'),1);}; // not fetched (offline, a failed request): said, and the next tap asks again
   document.head.appendChild(s);
 }
 function _calfGo(){_calfLoad(()=>window._calfOpen());}
@@ -25435,9 +25479,9 @@ async function addBookingToGWallet(bookingId,btn){
     const res=await fetch('/api/google-wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerId:c.id,token:c.session_token,bookingId,groupIds})});
     if(res.status===501){_gwReady=false;if(btn){const w=btn.closest('.wallet-slot');if(w)w.remove();}return;}
     let d=null;try{d=await res.json();}catch(_){}
-    if(!res.ok||!d||!d.ok||!d.url){toast(t('walletErr'),'error');return;}
+    if(!res.ok||!d||!d.ok||!d.url){_errNote(t('walletErr'),1);return;}
     window.location.assign(d.url);
-  }catch(e){toast(t('walletErr'),'error');}
+  }catch(e){_errNote(t('walletErr'),1);}
   finally{if(btn){btn.disabled=false;btn.innerHTML=_old;}}
 }
 // A ride the rider actually completed: done, and paid - or on a complimentary ride, where there
@@ -25890,7 +25934,7 @@ async function acceptWaiverGate(){
   // Only the waiver in force is taken (the owner, 2026-10-07; customer_accept_waiver refuses an older one with
   // WAIVER_OUTDATED since 20261007234500): a page older than the waiver says so and reloads into the current one,
   // whose waiver the rider then reads and agrees to, as a booking does.
-  if(res&&res.error&&_waiverOutdatedErr(res.error)){toast(t('wgOutdatedMsg'),'error');setTimeout(()=>{try{location.reload();}catch(_){}},2500);return;}
+  if(res&&res.error&&_waiverOutdatedErr(res.error)){_errNote(t('wgOutdatedMsg'));setTimeout(()=>{try{location.reload();}catch(_){}},2500);return;}
   if(!res||res.error||typeof res.data!=='number'||res.data<0){g.saving=false;g.net=true;renderWaiverGate();return;}
   const at=new Date().toISOString().replace(/\.\d+Z$/,'Z');
   getQueue().forEach(e=>{if(e.sessionId===g.sid&&e.customerId===c.id&&e.waiverVersion===null){e.waiverVersion=_waiverVersionFor(s,e)||vers[0];e.waiverAt=at;}});
@@ -26586,13 +26630,13 @@ function _invText(code){return t('invMsg').replace('{0}','https://micromobility.
 async function _invShare(){
   const c=S.loggedIn||getSession();if(!c)return;
   const had=S._invCode&&S._invCode.forId===c.id&&S._invCode.code,code=had||await _invEnsure(c);
-  if(!code){toast(t('invErr'),'error');return;}
+  if(!code){_errNote(t('invErr'),1);return;}
   const text=_invText(code);
   if(navigator.share){
     try{await navigator.share({text});return;}
     catch(e){
       if(e&&e.name==='AbortError')return; // they closed the sheet; anything else falls through to WhatsApp
-      if(!had&&e&&e.name==='NotAllowedError'){toast(t('invErr'),'error');return;} // the tap ran out while the code was read: said, and the next tap has it (bug hunt 2026-11-18, app15-2)
+      if(!had&&e&&e.name==='NotAllowedError'){_errNote(t('invErr'),1);return;} // the tap ran out while the code was read: said, and the next tap has it (bug hunt 2026-11-18, app15-2)
     }
   }
   window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
@@ -26630,7 +26674,7 @@ async function _ttSavePrefs(shown,hidden){
   a.shown=shown;a.hidden=hidden;S._ttSaving=true;_ttMinePaint();
   let r;try{r=await sb.rpc('customer_title_prefs',{p_id:c.id,p_token:c.session_token,p_shown:a.titles.some(x=>x.id===shown)?shown:null,p_hidden:hidden});}catch(e){r={error:e};}
   S._ttSaving=false;
-  if(!r||r.error||!r.data||r.data.ok!==true){Object.assign(a,was);_ttMinePaint();toast(t('ttSaveErr'),'error');return;}
+  if(!r||r.error||!r.data||r.data.ok!==true){Object.assign(a,was);_ttMinePaint();_errNote(t('ttSaveErr'),1);return;}
   toast(t('ttSaved'));
 }
 function _ttPick(id){const a=S._ttMine;if(a)_ttSavePrefs(id,a.hidden);}
@@ -26702,7 +26746,7 @@ function _llOpen(){
   if(S._llLoading)return;S._llLoading=true;
   const s=document.createElement('script');s.src='/learn-ladder.js?v='+LL_V;
   s.onload=()=>{S._llLoading=false;if(window._llRender)window._llRender();};
-  s.onerror=()=>{S._llLoading=false;s.remove();toast(t('errConnection'),'error');};
+  s.onerror=()=>{S._llLoading=false;s.remove();_errNote(t('errConnection'),1);};
   document.head.appendChild(s);
 }
 // The page's activities live in their own file, fetched here, so no other rider carries them.
@@ -26747,7 +26791,7 @@ function _shrLoad(job){
   if(S._shrLoading)return;S._shrLoading=true;
   const s=document.createElement('script');s.src='/badge-share.js?v='+SHR_V;
   s.onload=()=>{S._shrLoading=false;if(S._shr&&window._shrRender)window._shrRender();};
-  s.onerror=()=>{S._shrLoading=false;s.remove();S._shr=null;toast(t('mbErr'),'error');}; // not fetched (offline): said, and the next tap asks again
+  s.onerror=()=>{S._shrLoading=false;s.remove();S._shr=null;_errNote(t('mbErr'),1);}; // not fetched (offline): said, and the next tap asks again
   document.head.appendChild(s);
 }
 function _shrBadge(i){_shrLoad({kind:'badge',i});}
@@ -26927,7 +26971,7 @@ async function _bdrSend(){
   let r;try{r=await sb.rpc('customer_badge_request',{p_id:c.id,p_token:c.session_token,p_badge:d.slug,p_comment:String(d.note||'').trim()||null,p_proof:d.proof?d.proof.url:null,p_proof_name:d.proof?d.proof.name:null});}catch(e){r={error:e};}
   if(S._bdr!==d)return;
   d.busy=false;
-  if(r&&r.error&&_rpcAbsent(r.error)){S._bdrOff=true;_bdrClose();_mrBadgesPaint();toast(t('bdrErrBadge'),'error');return;}
+  if(r&&r.error&&_rpcAbsent(r.error)){S._bdrOff=true;_bdrClose();_mrBadgesPaint();_errNote(t('bdrErrBadge'));return;}
   const a=r&&!r.error&&r.data,e=a&&a.ok===false&&a.error;
   if(!a||a.ok!==true){
     d.err=t(e==='held'?'bdrErrHeld':e==='limit'?'bdrErrLimit':e==='badge'?'bdrErrBadge':e==='proof'?'bdrProofBad':'pgErrNet');_bdrPaint();
@@ -27367,7 +27411,7 @@ async function _cwTicket(ids,on){
   S._cwBusy=false;
   // A wallet payment is not taken back once the ride is over (WALLET_NOT_OPEN, customer_wallet_release, bug hunt 2026-11-10).
   const _over=!on&&/WALLET_NOT_OPEN/.test(String((r.error&&r.error.message)||''))&&String(ids).split(',').some(id=>{const e=_qGet(id);return !!e&&_sessEnded(_sessDisp(e.sessionId));});
-  if(r.error){toast(_over?t('errSessionClosed'):_cwRiderSay(r.error),'error');_cwSwitchesPaint();_cwMineLoad(cur,true);return;}
+  if(r.error){_errNote(_over?t('errSessionClosed'):_cwRiderSay(r.error));_cwSwitchesPaint();_cwMineLoad(cur,true);return;}
   haptic();_cwRowsApply(r.data&&r.data.rows);
   if(S._cwMine&&r.data&&r.data.balance!=null)S._cwMine.bal=Number(r.data.balance)||0;
   if(S.custTab==='myrides')renderMyRides();else setCustTab('myrides');
@@ -27438,7 +27482,7 @@ async function _lkBoardLoad(day,force){
   S._lkBoards[day]={v:r&&!r.error?r.data:(c&&c.v)||null,at:Date.now(),busy:false};
   // a door picked here that someone reserved meanwhile is dropped (the owner, 2026-11-09: a reserved locker is nobody else's), and said
   const b=S.regLocker&&_lkBoard(day),tk=b&&_lkTakenFor(b,S.regLocker),gone=tk?_lkRegPicks().filter(x=>tk.has(x)):[];
-  if(gone.length){S.regLockerCodes=_lkRegPicks().filter(x=>!gone.includes(x));toast(t('lkPickGone').replace('{0}',gone.join(', ')),'error');}
+  if(gone.length){S.regLockerCodes=_lkRegPicks().filter(x=>!gone.includes(x));_errNote(t('lkPickGone').replace('{0}',gone.join(', ')));}
   if(S.regStep===3&&S.regLocker)renderRegister();
 }
 // Right before booking: the cabinet read again, so a picked door someone reserved meanwhile stops the booking at the
@@ -27447,8 +27491,8 @@ async function _lkPicksFresh(sess){
   const n=_lkRegPicks().length,day=_lkSessDay(sess),b=_lkBoard(day),on=!!S.regLocker&&_lkPeriodsOf(_lkKind(sess)).includes(S.regLocker);
   // A time that ended while the review was open is dropped and said; a time ticked with no door picked on the cabinet stops
   // the booking there (bug hunt 2026-11-10: both booked with no locker, or an ended one at full price, and said nothing).
-  if(on&&_lkOver(_lkOffer(sess&&sess.id),day,S.regLocker)){_lkRegReset();toast(t('lkErrEnded'),'error');renderRegister();return false;}
-  if(on&&!n&&b&&b.kind){toast(t('lkPickDoor'),'error');try{document.getElementById('reg-lk')?.scrollIntoView({behavior:_sb(),block:'center'});}catch(_){}return false;}
+  if(on&&_lkOver(_lkOffer(sess&&sess.id),day,S.regLocker)){_lkRegReset();_errNote(t('lkErrEnded'));renderRegister();return false;}
+  if(on&&!n&&b&&b.kind){_errNote(t('lkPickDoor'));try{document.getElementById('reg-lk')?.scrollIntoView({behavior:_sb(),block:'center'});}catch(_){}return false;}
   if(!S.regLocker||!n||!b)return true;
   await _lkBoardLoad(day,true);
   if(_lkRegPicks().length>=n)return true;
@@ -27550,7 +27594,7 @@ function _lkRegReset(){S.regLocker='';S.regLockerCodes=[];}
 async function _lkAfterBook(entries,sess,queued){
   const p=S.regLocker,fee=_lkRegFee(sess),n=_lkRegN(sess),day=_lkSessDay(sess),codes=_lkBoard(day)?_lkRegPicks().slice():null;_lkRegReset();
   if(!p||!(fee>0))return;
-  if(queued){toast(t('lkErrOffline'),'error');return;}
+  if(queued){_errNote(t('lkErrOffline'));return;}
   const cur=S.loggedIn||getSession();if(!cur||!cur.session_token)return;
   const ids=(entries||[]).filter(e=>e.status==='waiting'||e.status==='waitlist').slice(0,n).map(e=>e.id);
   if(!ids.length)return;
@@ -27565,7 +27609,7 @@ async function _lkAfterBook(entries,sess,queued){
   }
   if(sess&&S._lkOffers)delete S._lkOffers[sess.id];
   if(S._lkBoards)delete S._lkBoards[day];
-  if(r.error){toast(_lkRiderSay(r.error),'error');return;}
+  if(r.error){_errNote(_lkRiderSay(r.error));return;}
   if(swap){const got=((r.data&&r.data.lockers)||[]).map(x=>x&&x.code).filter(Boolean);toast(got.length?t('lkGotOther').replace('{0}',got.join(', ')):t('lkErrJustTaken'),'info');}
   _lkRowsApply(r.data&&r.data.rows);
   _lkMineLoad(cur,true);
@@ -27620,7 +27664,7 @@ function _lkTkRemove(id){
 async function _lkTkRemoveGo(id){
   const cur=S.loggedIn||getSession();if(!cur||!cur.session_token)return;
   let r;try{r=await sb.rpc('customer_locker_cancel',{p_id:cur.id,p_token:cur.session_token,p_booking_ids:[id]});}catch(e){r={error:e};}
-  if(r.error){toast(_lkRiderSay(r.error),'error');return;}
+  if(r.error){_errNote(_lkRiderSay(r.error));return;}
   haptic();_lkRowsApply(r.data&&r.data.rows);toast(t('lkRemoved'));
   await _lkMineLoad(cur,true);
   if(S.custTab==='myrides')renderMyRides();
@@ -27653,7 +27697,7 @@ function _lkOwnDrop(id){
   confirmDialog({title:t('lkDropQ'),body:r&&r.paid?t('lkDropBack'):'',confirmLabel:t('lkRemove'),confirmClass:'btn-red',onConfirm:async()=>{
     const cur=S.loggedIn||getSession();if(!cur||!cur.session_token)return;
     let x;try{x=await sb.rpc('customer_locker_drop',{p_id:cur.id,p_token:cur.session_token,p_rental:id});}catch(e){x={error:e};}
-    if(x.error){toast(_lkRiderSay(x.error),'error');return;}
+    if(x.error){_errNote(_lkRiderSay(x.error));return;}
     haptic();toast(t('lkRemoved'));
     if(r&&r.paid)_cwMineLoad(cur,true);
     await _lkMineLoad(cur,true);
@@ -41043,10 +41087,10 @@ function pickImage(input,cb,max,square,onFail){
       c.getContext('2d').drawImage(img,0,0,w,h);
       _photoOut(c,cb);
     };
-    img.onerror=()=>{toast(t('photoErrToast'),'error');if(onFail)onFail();};
+    img.onerror=()=>{_errNote(t('photoErrToast'),1);if(onFail)onFail();};
     img.src=ev.target.result;
   };
-  reader.onerror=()=>{toast(t('photoErrToast'),'error');if(onFail)onFail();};
+  reader.onerror=()=>{_errNote(t('photoErrToast'),1);if(onFail)onFail();};
   reader.readAsDataURL(file);
 }
 // The account page's photo row (the picture or the initials, Upload and Remove).
@@ -41082,13 +41126,13 @@ function _photoSaveErr(error){return error&&_errKind(error)==='net'?t('errNoInte
 async function _saveAccPhoto(dataUrl){
   const cust=S.loggedIn;if(!cust)return;
   const{data:ok,error}=await sb.rpc('customer_set_photo',{p_id:cust.id,p_token:cust.session_token,p_photo:dataUrl});
-  if(error||!ok){toast(_photoSaveErr(error),'error');return;}
+  if(error||!ok){_errNote(_photoSaveErr(error),1);return;}
   if(_accPhotoSet(cust,dataUrl))toast(t('photoSavedToast'));
 }
 async function accRemovePhoto(){
   const cust=S.loggedIn;if(!cust)return;
   const{data:ok,error}=await sb.rpc('customer_set_photo',{p_id:cust.id,p_token:cust.session_token,p_photo:null});
-  if(error||!ok){toast(_photoSaveErr(error),'error');return;}
+  if(error||!ok){_errNote(_photoSaveErr(error),1);return;}
   _accPhotoSet(cust,null);
 }
 
@@ -41572,7 +41616,7 @@ async function _entryAddonMutate(id,addonId,delta){
     try{e.addons=JSON.parse(_before);}catch(_){e.addons=[];}
     // In words a person can act on, not the raw PostgREST text ("JWT expired", the RLS sentence, a bare "denied"); on a
     // staff device as every refused write is: the bar, the offline mark and the error log
-    if(_asCustomer())toast(_errMessage(res.error)||t('errConnection'),'error');else _writeErr(res,'add-on change');
+    if(_asCustomer())_errNote(_errMessage(res.error)||t('errConnection'),1);else _writeErr(res,'add-on change');
     return false;
   }
   // Waitlist rows hold NO stock (the invariant everywhere): their add-ons are consumed at
@@ -60132,11 +60176,11 @@ function _rsRefused(err,sess){
   if(!err)return false;
   const m=String((err.code||'')+' '+(err.message||'')+' '+(err.details||''));
   if(_rideRuleRefusal(err)==='MEMBERS_ONLY'){showCommMembersModal(_noCycle(sess));return true;}
-  if(/NOT_OPEN_YET/.test(m)){toast(_bwOpensText(sess)||t('rsNotOpenYet'),'error');return true;}
-  if(_mfErrOf(err)){toast(_mfErrOf(err),'error');return true;} // members book first (20261118210800)
-  if(/PAID_MOVE/.test(m)){toast(t('rsPaidMove'),'error');return true;}
-  if(/TYPE_CLOSED/.test(m)){toast(t('rsTypeClosed'),'error');return true;}
-  if(/TYPE_FULL/.test(m)){toast(t('rsTypeFull'),'error');return true;}
+  if(/NOT_OPEN_YET/.test(m)){_errNote(_bwOpensText(sess)||t('rsNotOpenYet'));return true;}
+  if(_mfErrOf(err)){_errNote(_mfErrOf(err));return true;} // members book first (20261118210800)
+  if(/PAID_MOVE/.test(m)){_errNote(t('rsPaidMove'));return true;}
+  if(/TYPE_CLOSED/.test(m)){_errNote(t('rsTypeClosed'));return true;}
+  if(/TYPE_FULL/.test(m)){_errNote(t('rsTypeFull'));return true;}
   return false;
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
@@ -60145,7 +60189,7 @@ function showRescheduleModal(fromSessionId){
   const cust=S.loggedIn;if(!cust)return;
   if(_offlineStop(()=>showRescheduleModal(fromSessionId)))return;
   const moving=getQueue().filter(e=>e.customerId===cust.id&&e.sessionId===fromSessionId&&(e.status==='waiting'||e.status==='waitlist'));
-  if(!moving.length){toast(t('errCancelWaiting'),'error');return;}
+  if(!moving.length){_errNote(t('errCancelWaiting'));return;}
   // Community rides are never a reschedule target: they're invite-only (tag-gated), solo,
   // and approval-based — moving a JCC group in would bypass all three rules.
   // Nor is the National Day ride, in either direction. Entry to it is the federation's own
@@ -60184,19 +60228,19 @@ async function rescheduleBooking(fromSessionId,toSessionId){
   if(_isApprovalRide(newSess)){closeRescheduleModal();return;} // never a reschedule target (invite-only, solo, approval-based); the DB update-gate backstops this
   if(_rideKind(newSess)==='snd96'||_rideKind(_sessDisp(fromSessionId))==='snd96'){closeRescheduleModal();return;} // National Day: in or out, see showRescheduleModal
   // the same rule as the list (a list drawn a while ago may name a ride that has ended or is not one to move to)
-  if(!_rsTarget(newSess,fromSessionId)){closeRescheduleModal();toast(!_bwOpen(newSess)?(_bwOpensOn(newSess).mf?t('mfRefused').replace('{0}',_mfWhen(newSess)):_bwOpensText(newSess)||t('rsNotOpenYet')):t('errSessionClosed'),'error');return;}
+  if(!_rsTarget(newSess,fromSessionId)){closeRescheduleModal();_errNote(!_bwOpen(newSess)?(_bwOpensOn(newSess).mf?t('mfRefused').replace('{0}',_mfWhen(newSess)):_bwOpensText(newSess)||t('rsNotOpenYet')):t('errSessionClosed'));return;}
   // A type closed on that date is said before anything moves: the server refuses only the rider on it, which would
   // leave a party split across two dates. The list stays open for another date.
-  if(moving.some(e=>_typeClosed(newSess,e.typePreference))){toast(t('rsTypeClosed'),'error');return;}
+  if(moving.some(e=>_typeClosed(newSess,e.typePreference))){_errNote(t('rsTypeClosed'));return;}
   // ...and a type whose places there are all taken (20261111180600), each rider of it counted
-  {const n={};if(moving.some(e=>(n[e.typePreference]=(n[e.typePreference]||0)+1)>(_capLeft(newSess,e.typePreference)??99))){toast(t('rsTypeFull'),'error');return;}}
+  {const n={};if(moving.some(e=>(n[e.typePreference]=(n[e.typePreference]||0)+1)>(_capLeft(newSess,e.typePreference)??99))){_errNote(t('rsTypeFull'));return;}}
   // Same capacity yardstick as booking (spotsLeft): counting only waiting+active here let a
   // rescheduler land as 'waiting' ahead of riders already waitlisted in the target session.
-  if(spotsLeft(toSessionId)<moving.length){toast(t('rescheduleFull'),'error');return;}
+  if(spotsLeft(toSessionId)<moving.length){_errNote(t('rescheduleFull'));return;}
   // ...and a paid booking onto a ride with another fare for its type, which the server refuses (PAID_MOVE) for that rider
   // alone while the others move (bug hunt 2026-11-18). A free row the account's house rule covers is left to the server.
   {const _fs=_sessDisp(fromSessionId),_fare=(e,s)=>_isFreeRide(s)?0:(_evSeatPrice(s)??priceForEntryType({...e,sessionId:s.id},e.typePreference));
-   if(_fs&&moving.some(e=>e.paid&&(Number(e.price)>0||e.promoCode)&&_fare(e,_fs)!==_fare(e,newSess))){toast(t('rsPaidMove'),'error');return;}}
+   if(_fs&&moving.some(e=>e.paid&&(Number(e.price)>0||e.promoCode)&&_fare(e,_fs)!==_fare(e,newSess))){_errNote(t('rsPaidMove'));return;}}
   closeRescheduleModal();
   // Booked offline and still queued locally? Retarget the outbox rows — the live UPDATE below
   // would match nothing and the later flush would resurrect the booking in the OLD session.
@@ -60261,7 +60305,7 @@ async function rescheduleBooking(fromSessionId,toSessionId){
 
 async function cancelBooking(id,reason,why){
   const entry=_qGet(id);
-  if(!entry||(entry.status!=='waiting'&&entry.status!=='waitlist')){toast(t('errCancelWaiting'),'error');return;}
+  if(!entry||(entry.status!=='waiting'&&entry.status!=='waitlist')){_errNote(t('errCancelWaiting'));return;}
   // The ticket's Cancel speaks for the whole BOOKING ("Your spot has been freed"), and Edit /
   // Reschedule both act on the whole group — cancelling only rider 1 left the co-riders
   // waiting in the DB to become no-shows. Cancel every cancellable rider of this booking.
@@ -60280,7 +60324,7 @@ async function cancelBooking(id,reason,why){
   const live=group.filter(e=>!_boIds.has(e.id));
   // A paid ride that is over is settled at close-out, not cancelled by the rider: the server refuses it (customer_booking_update,
   // bug hunt 2026-11-10), said in words before anything is sent rather than as a failed write.
-  if(_asCustomer()&&live.some(e=>e.paid||Number(e.walletPaid)>0)&&_sessEnded(_sessDisp(entry.sessionId))){toast(t('errSessionClosed'),'error');return;}
+  if(_asCustomer()&&live.some(e=>e.paid||Number(e.walletPaid)>0)&&_sessEnded(_sessDisp(entry.sessionId))){_errNote(t('errSessionClosed'));return;}
   const savedQNum=entry.queueNum;
   const saved=live.map(e=>({id:e.id,status:e.status,queueNum:e.queueNum,bikeIds:getAssignedBikeIds(e)}));
   // The reason rides on the cancel itself, for every rider of the booking.
@@ -81888,7 +81932,7 @@ async function _bookOutboxFlushRun(){
       if(res&&res.error&&_waiverOutdatedErr(res.error)){
         const _ws=_sessDisp(row.session_id);
         if(row.waiver_version&&row.waiver_version!==_waiverVersionFor(_ws,{bloodRole:row.blood_role})){if(!_reasking&&(!noWaiver.length||noWaiver[0].session_id===row.session_id)){noWaiver.push(row);done.push(row.id);}continue;}
-        if(!S._wvReload&&S.view==='customer'){S._wvReload=true;toast(t('waiverOutdatedMsg'),'error');setTimeout(()=>{try{location.reload();}catch(_){}},2500);}
+        if(!S._wvReload&&S.view==='customer'){S._wvReload=true;_errNote(t('waiverOutdatedMsg'));setTimeout(()=>{try{location.reload();}catch(_){}},2500);}
         continue;
       }
       if(res&&res.error&&_waiverRefusal(res.error)){if(!_reasking&&(!noWaiver.length||noWaiver[0].session_id===row.session_id)){noWaiver.push(row);done.push(row.id);}continue;}

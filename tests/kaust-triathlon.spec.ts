@@ -334,7 +334,7 @@ test.describe('@customer:ktri KAUST Triathlon visitors and relay teams', () => {
     await page.locator('#kt-legs-wrap .kt-leg[data-leg="swim"]').click();
     await page.locator('#kt-must').check();
     await page.locator('#kt-next').click();
-    await expect(page.locator('.toast').last()).toContainText('A teammate already does that leg.');
+    await expect(page.locator('#err-note')).toContainText('A teammate already does that leg.');
     expect(await page.evaluate('S.regStep')).toBe(2);
   });
 

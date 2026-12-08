@@ -123,11 +123,11 @@ test.describe('@customer:reserve activity waiver', () => {
     await expect.poll(() => posts.length, { timeout: 6000 }).toBeGreaterThan(0);
     await expect.poll(() => page.evaluate('S.waiverOk')).toBe(false);
     expect(await page.evaluate('S.regStep')).toBe(3);
-    await expect(page.locator('.toast').filter({ hasText: 'Tick the waiver to continue.' })).toBeVisible();
+    await expect(page.locator('#err-note').filter({ hasText: 'Tick the waiver to continue.' })).toBeVisible();
     await expect(page.locator('#tab-register')).toContainText('Activity waiver');
     await expect(page.locator('#tab-register .mm-reg-foot .btn-primary')).toBeDisabled();
     // the raw code never reaches the screen
-    await expect(page.locator('.toast').filter({ hasText: 'WAIVER_REQUIRED' })).toHaveCount(0);
+    await expect(page.locator('#err-note, .toast').filter({ hasText: 'WAIVER_REQUIRED' })).toHaveCount(0);
   });
 
   test('a booking queued offline without a waiver, refused on sync, leaves the outbox and re-asks on that ride', async ({ page }) => {
@@ -141,7 +141,7 @@ test.describe('@customer:reserve activity waiver', () => {
     expect(await page.evaluate(`getQueue().some(e=>e.id==='ob1')`)).toBe(false);
     expect(await page.evaluate('[S.custTab,S.selSession,S.regStep,S.regQty]')).toEqual(['register', WS, 3, 1]);
     await expect(page.locator('#tab-register')).toContainText('Activity waiver');
-    await expect(page.locator('.toast').filter({ hasText: 'Tick the waiver to continue.' })).toBeVisible();
+    await expect(page.locator('#err-note').filter({ hasText: 'Tick the waiver to continue.' })).toBeVisible();
   });
 
   test('two rides queued offline and refused: the second waits in the outbox and is re-asked once the first form is left', async ({ page }) => {

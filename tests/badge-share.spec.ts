@@ -222,7 +222,7 @@ test.describe('@customer:account share a badge, a title or a finished challenge'
     await page.route('**/badge-share.js*', (r) => r.abort());
     await page.locator('#tab-account .mr-badge', { hasText: 'Marshal' }).click();
     await pop(page).locator('.badge-pop-shr button').click();
-    await expect(page.locator('#toast-container')).toContainText('We could not load this page');
+    await expect(page.locator('#err-note')).toContainText('We could not load this page');
     await expect(pop(page).locator('.badge-pop-nm')).toHaveText('Marshal'); // the badge's pop-up is still there
     await page.unroute('**/badge-share.js*');
     await pop(page).locator('.badge-pop-shr button').click();

@@ -72,7 +72,7 @@ test('confirm is refused until the box is ticked', async ({ page }) => {
   // even called directly, nothing is booked: the rider is shown the waiver
   await page.evaluate(`submitReg()`);
   expect(await page.evaluate('S.regStep')).toBe(3);
-  await expect(page.locator('.toast')).toContainText(/tick the waiver/i);
+  await expect(page.locator('#err-note')).toContainText(/tick the waiver/i);
   await expect(page.locator('#reg-waiver-cb')).toBeFocused();
   await page.waitForTimeout(300);
   expect(rpc).toEqual([]);

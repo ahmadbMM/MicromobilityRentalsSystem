@@ -155,7 +155,7 @@ test.describe('@customer:partner partner places', () => {
     await expect(page.locator('#reg-type-wrap-0 button[data-type="Hybrid"]')).toBeEnabled();
     await page.evaluate(`S.regStep=3;_bookRefused({code:'P0001',message:'Our bikes are taken for this ride. You can still join with your own bike.',details:'MEMBER_BIKES_FULL'},_sessGet('${SAT}'))`);
     expect(await page.evaluate('S.regStep')).toBe(2);
-    await expect(page.locator('.toast').filter({ hasText: 'Our bikes are taken' }).first()).toBeVisible();
+    await expect(page.locator('#err-note').filter({ hasText: 'Our bikes are taken' })).toBeVisible();
     await expect(page.locator('#reg-type-wrap-0 button[data-type="Hybrid"]')).toBeDisabled();
     await expect(page.locator('#reg-type-wrap-0 button[data-type="Own"]')).toHaveAttribute('aria-checked', 'true');
     // staff read the same refusal with the limit

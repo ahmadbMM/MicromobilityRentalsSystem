@@ -37,7 +37,7 @@ async function boot(page: Page, cust: Record<string, unknown> = {}, fx: Record<s
 const card = (page: Page, id: string) => page.locator(`#tab-register .sess-card[data-on-click*="${id}"]`);
 const sheet = (page: Page) => page.locator('#bike-info-modal .ev-info');
 const fact = (page: Page, label: string) => sheet(page).locator('.ev-info-facts > div').filter({ has: page.locator('dt', { hasText: label }) }).locator('dd');
-const errToast = (page: Page) => page.locator('#toast-container .toast.error');
+const errToast = (page: Page) => page.locator('#err-note');
 
 test.describe('@customer:reserve pool gender: men only, women only or mixed', () => {
   test('a woman sees every date with its chip, men-only too, and books hers', async ({ page }) => {

@@ -13,7 +13,7 @@ const night = (id: string, extra: Record<string, unknown> = {}) => ({
 });
 const OPEN = '2099-03-03', SHUT = '2099-03-10';
 const pill = (page: Page, ty: string, slot = 0) => page.locator(`#tab-register [data-type-slot="${slot}"][data-type="${ty}"]`);
-const errToast = (page: Page) => page.locator('#toast-container .toast.error');
+const errToast = (page: Page) => page.locator('#err-note');
 
 async function rider(page: Page, fx: Fixtures = {}, cust: Record<string, unknown> = {}) {
   const sessions = [night(OPEN), night(SHUT, { closed_types: ['Road'] })];

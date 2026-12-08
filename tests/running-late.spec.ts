@@ -135,7 +135,7 @@ test.describe('@customer:bookings Running late on the ticket', () => {
     page.on('request', (r) => { if (/\/(rpc\/my_bookings|queue_entries)$/.test(new URL(r.url()).pathname)) reads++; });
     await still(page).locator('.rl-btn').click();
     await pop(page).locator('button', { hasText: '10 min' }).click();
-    await expect(page.locator('.toast.error')).toContainText('Too late to change this now');
+    await expect(page.locator('#err-note')).toContainText('Too late to change this now');
     await expect.poll(() => reads).toBeGreaterThan(0);
     await expect(still(page).locator('.rl-chip')).toHaveCount(0);
     // offline: the centred Try again, before anything is sent

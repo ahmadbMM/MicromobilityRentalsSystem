@@ -84,7 +84,7 @@ test.describe('@customer:reserve fix5 booking form', () => {
     await open(page);
     await page.evaluate(`setCustTab('register');_bookRefused({code:'P0001',message:'NOT_OPEN_YET: booking for 2099-02-10 opens on 2099-02-03'},null)`);
     const day = await page.evaluate(`shortDate('2099-02-03')`) as string;
-    const box = page.locator('#toast-container');
+    const box = page.locator('#err-note');
     await expect(box).toContainText('Booking opens');
     await expect(box).toContainText(day);
     await expect(box).not.toContainText('NOT_OPEN_YET');
@@ -93,7 +93,7 @@ test.describe('@customer:reserve fix5 booking form', () => {
   test('a waiver the server no longer takes says the page is out of date', async ({ page }) => {
     await open(page);
     await page.evaluate(`setCustTab('register');_bookRefused({code:'P0001',message:'WAIVER_OUTDATED: the waiver changed'},null)`);
-    await expect(page.locator('#toast-container')).toContainText('out of date');
+    await expect(page.locator('#err-note')).toContainText('out of date');
     await expect(page.locator('#toast-container')).not.toContainText('WAIVER_OUTDATED');
   });
 
@@ -105,7 +105,7 @@ test.describe('@customer:reserve fix5 booking form', () => {
     await page.evaluate(`S.lastTickets=[];S.selEvent='jcc';S.selSession='${S1}';S.regStep=2;setCustTab('register')`);
     await expect.poll(() => page.evaluate('S.modifyEntryId')).toBe('w1');
     await page.evaluate(`S.regQty=2;ensureBikeSizes();S.regBikeTypes=['Road','Road'];S.regBikeHeights=['175','170'];S.regRiderNames=['Spec Rider','Friend Two'];S.waiverOk=true;S._waiverSess='${S1}';submitModifyBooking()`);
-    await expect(page.locator('#toast-container')).toContainText('waitlist for this session is full');
+    await expect(page.locator('#err-note')).toContainText('waitlist for this session is full');
     expect(creates.length).toBe(0);
   });
 

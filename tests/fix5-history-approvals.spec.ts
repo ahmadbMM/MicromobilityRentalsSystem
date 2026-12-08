@@ -224,7 +224,7 @@ test.describe('@customer:reschedule where a booking can move', () => {
     test(`a move refused with ${code.split(':')[0]} is said in the rider's words`, async ({ page }) => {
       await rider(page, { 'rpc:customer_booking_update': { __rpcError: { status: 400, code: 'P0001', message: code } } });
       await page.evaluate(`rescheduleBooking('s0','s1')`);
-      await expect(page.locator('.toast', { hasText: said }).first()).toBeVisible();
+      await expect(page.locator('#err-note', { hasText: said })).toBeVisible();
       await expect(page.locator('#err-bar-el')).toBeHidden();
     });
   }
@@ -234,7 +234,7 @@ test.describe('@customer:reschedule where a booking can move', () => {
     const rpcs: string[] = [];
     page.on('request', (r) => { if (r.url().includes('/rpc/customer_booking_update')) rpcs.push(r.url()); });
     await page.evaluate(`rescheduleBooking('s0','far')`);
-    await expect(page.locator('.toast', { hasText: 'Booking opens' }).first()).toBeVisible();
+    await expect(page.locator('#err-note', { hasText: 'Booking opens' })).toBeVisible();
     expect(rpcs).toHaveLength(0);
   });
 });

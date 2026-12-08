@@ -43,7 +43,7 @@ test.describe('the waiver', () => {
     await page.evaluate(`submitReg()`);
     expect(await page.evaluate('S.regStep')).toBe(3); // the review, where the waiver is (2026-10-10)
     await expect(page.locator('#reg-waiver-cb')).toBeFocused();
-    await expect(page.locator('.toast')).toContainText(/tick the waiver/i);
+    await expect(page.locator('#err-note')).toContainText(/tick the waiver/i);
     await page.waitForTimeout(200);
     expect(rows.length).toBe(0);
   });
@@ -182,8 +182,8 @@ test.describe('refusals from the server', () => {
     await boot(page, refuse('SESSION_CLOSED'));
     await page.evaluate(atReview('S.waiverOk=true;'));
     await page.evaluate(`submitReg()`);
-    await expect(page.locator('.toast').last()).toContainText(await page.evaluate(`t('errSessionClosed')`) as string);
-    await expect(page.locator('.toast')).not.toContainText('SESSION_CLOSED');
+    await expect(page.locator('#err-note')).toContainText(await page.evaluate(`t('errSessionClosed')`) as string);
+    await expect(page.locator('#err-note')).not.toContainText('SESSION_CLOSED');
   });
 
   test('a dead token signs the rider out instead of failing every retry', async ({ page }) => {
@@ -204,14 +204,14 @@ test.describe('refusals from the server', () => {
     await boot(page, rule('Une place par personne.', 'ONE_PER_SESSION'));
     await page.evaluate(atReview('S.waiverOk=true;'));
     await page.evaluate(`submitReg()`);
-    await expect(page.locator('.toast').last()).toContainText(await page.evaluate(`t('errAlreadyBooked')`) as string);
+    await expect(page.locator('#err-note')).toContainText(await page.evaluate(`t('errAlreadyBooked')`) as string);
   });
 
   test('GROUP_CAP in the detail is the group-cap message; the number comes from the sentence', async ({ page }) => {
     await boot(page, rule('Up to 2 riders per booking on this ride.', 'GROUP_CAP'));
     await page.evaluate(atReview('S.waiverOk=true;'));
     await page.evaluate(`submitReg()`);
-    await expect(page.locator('.toast').last()).toContainText(await page.evaluate(`t('errGroupCap').replace('{0}','2')`) as string);
+    await expect(page.locator('#err-note')).toContainText(await page.evaluate(`t('errGroupCap').replace('{0}','2')`) as string);
   });
 
   test('MEMBERS_ONLY in the detail opens the members dialog', async ({ page }) => {
@@ -225,7 +225,7 @@ test.describe('refusals from the server', () => {
     await boot(page, rule('One place per person on this session.'));
     await page.evaluate(atReview('S.waiverOk=true;'));
     await page.evaluate(`submitReg()`);
-    await expect(page.locator('.toast').last()).toContainText(await page.evaluate(`t('errAlreadyBooked')`) as string);
+    await expect(page.locator('#err-note')).toContainText(await page.evaluate(`t('errAlreadyBooked')`) as string);
     expect(await page.evaluate(`[
       _rideRuleRefusal({message:'This ride is for community members only.'}),
       _rideRuleRefusal({message:'Up to 2 riders per booking on this ride.'}),

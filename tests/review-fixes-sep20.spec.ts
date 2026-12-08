@@ -52,7 +52,7 @@ test.describe('a customer reschedule really moves the booking', () => {
     await page.goto('/');
     await waitForSb(page);
     await page.evaluate(`rescheduleBooking('s0','s1')`);
-    await expect(page.locator('#err-bar-el')).toBeVisible();
+    await expect(page.locator('#err-note')).toBeVisible(); // a rider's screen: the one notice, not the bottom bar
     await expect(page.locator('.toast', { hasText: /Rescheduled/i })).toHaveCount(0);
   });
 });
@@ -237,7 +237,7 @@ test('a night that has already been and gone is not offered or accepted', async 
     `S.selSession='sPast'; S.regQty=1; S.regBikeHeights=[175]; S.regBikeTypes=['Hybrid'];
      S.regRiderNames=['Spec Rider']; S.promoApplied=null; S.waiverOk=true; submitReg();`,
   );
-  await expect(page.locator('.toast')).toBeVisible();
+  await expect(page.locator('#err-note')).toBeVisible();
   expect(rows).toHaveLength(0);
 });
 
