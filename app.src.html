@@ -19211,18 +19211,18 @@ function _rowMenu(id,items,title,who){
   const RS_ITEM={
     // Status
     confirmNoShow:['st','close','wl'],showRescheduleEdit:['st','cycle','wla'],openModal:['st','bike','a'],doUndoCheckin:['st','undo','a'],
-    _dkYRetNote:['st','download','a'],_n6cStOpen:['st','pin','a'],_reserveFromMenu:['st','bike','wl'],_releaseReserved:['st','bike','wl'],
+    _dkYRetNote:['st','download','a'],_n6cStOpen:['st','pin','wla'],_reserveFromMenu:['st','bike','wl'],_releaseReserved:['st','bike','wl'],
     staffToWaitlist:['st','clock','w'],commToWaitlist:['st','clock','p'],staffFromWaitlist:['st','promote','l'],
     _toggleToReserve:['st','bike','w'],mwFromBooking:['st','rows','wl'],_srlToggle:['st','clock','w'],
     // Booking
     showBookingEditModal:['bk','pencil','pwla'],_bldEditOpen:['bk','pencil','pwla'],_deskNoteEdit:['bk','note','wla'],showCashierModal:['bk','cart','a'],
     _qclCall:['bk','bell','w'],_lkAssignOpen:['bk','lock','pwlad'],_scOpen:['bk','chat'],_dntStOpen:['bk','chat'],_rmOpen:['bk','','pwla'],_tcOpen:['bk','share'],
     _vlAthleteEdit:['bk','flag','wlad'],_ktStEdit:['bk','flag','wlad'],_ktbStEdit:['bk','flag','wlad'],_pmVisToggle:['bk','','wlad'],
-    _bnwOpen:['bk','ticket','ad'], // Book next week (2026-11-18): the desk part's item (_bnwItem)
+    _bnwOpen:['bk','ticket','wlad'], // Book next week (2026-11-18): the desk part's item (_bnwItem); waiting, on a bike or done (bk-feedback-rebook)
     showEditQNumModal:['bk','ticket','pwl'],
     // Account
-    showEditCustomerModal:['ac','person'],_runEmShow:['ac','phone','ad'],_incOpen:['ac','warn','ad'],_lnfOpen:['ac','box','ad'],
-    _bkaOpen:['ac','rows'],_ivtOpen:['ac','invite','dnc'],_leadToggle:['ac','flag','ad'],
+    showEditCustomerModal:['ac','person'],_runEmShow:['ac','phone','wlad'],_incOpen:['ac','warn','wlad'],_lnfOpen:['ac','box','wlad'],
+    _bkaOpen:['ac','rows'],_ivtOpen:['ac','invite'],_leadToggle:['ac','flag','wlad'], // Invite on EVERY booking whatever its status (2026-11-19)
     // Party
     showGroupEditModal:['pt','people'],_togglePartyOpen:['pt','rows'],approveParty:['pt',''],showBulkReturn:['pt','download'],groupMarkPaid:['pt','wallet'],
     confirmPartyUndoCheckin:['pt','undo'],confirmPartyNoShow:['pt','close'],_vlPairOpen:['pt','people','wl'],
@@ -19485,11 +19485,11 @@ function _shOpen(event,id){
       _isKtri(s)?it(`${_artIcon('flag',12)} ${t('ktStEdit')}`,'_ktStEdit',()=>_ktStEdit(id)):_isKtbus(s)?it(`${_artIcon('flag',12)} ${t('ktbStEdit')}`,'_ktbStEdit',()=>_ktbStEdit(id)):null,
       // Visitor (2026-11-17): a member's booking on a Petromin night, staff's pick, the ride free (_pmVisToggle).
       _pmVisOffer(e)?it(`${_artIcon('walk',12)} ${t(e.pmVisitor?'pmVisOff':'pmVisOn')}`,'_pmVisToggle',()=>_pmVisToggle(id)):null,
-      (st==='a'||st==='d')?_s10W('_bnw'+'Item',e):null, // Book next week (2026-11-18): drawn by the desk part, none when no next ride of the kind takes it
+      _s10W('_bnw'+'Item',e), // Book next week (2026-11-18): drawn by the desk part, none when no next ride of the kind takes it
       // Account
       _custId?{label:`${_artIcon('person',12)} ${t('custBtn')}`,run:`showEditCustomerModal('${_custId}')`,act:()=>showEditCustomerModal(_custId)}:null,
       _emCid?{label:`${_artIcon('phone',12)} ${t('emTitle')}`,run:`_runEmShow('${_emCid}')`,act:()=>_runEmShow(_emCid)}:null,
-      (st==='a'||st==='d')?_incMenu(e,_emCid?null:'bk'):null, // Record incident (round s10, item 49): beside the emergency contact (under Booking when there is none), never in the row's slot
+      _incMenu(e,_emCid?null:'bk'), // Record incident (round s10, item 49): beside the emergency contact (under Booking when there is none), never in the row's slot
       {label:`${_artIcon('box',12)} ${t('lnfMenu')}`,run:`_lnfOpen('${e.sessionId}','${id}')`,act:()=>_lnfOpen(e.sessionId,id),g:_emCid?null:'bk'}, // Record found item (2026-11-18): Lost and found's form with this booking filled in, after Record incident
       it(`${_artIcon('rows',12)} ${t('commTabApplications')}`,'_bkaOpen',()=>_bkaOpen(id)), // its rider's applications, community and learn to ride, in a pop-up (the user, 2026-12-05)
       {label:`${_artIcon('invite',12)} ${t('ivtBtn')}`,run:`_ivtOpen('','${id}')`,act:()=>_ivtOpen('',id)}, // invite its rider to a session, a ready message (2026-11-19)
@@ -54416,8 +54416,8 @@ function renderQRow(e){
         </div>
         ${sessLabel}
         <div class="rq-sb8">
-          <div class="rq-mw0"><div class="rider-name rq-cname2">${esc(primary.name)}${_ptnChip(primary)}${_rowMarks(primary,group)}${noShowFlag(primary)}${lateFlag(primary)}${group.map(x=>_ptChip(x)).join('')}${_dqMark(group)}</div>
-            <div class="rq-csub">${(pg=>pg?pg+'<span class="rq-dot" aria-hidden="true">·</span>':'')(_partyProg(group))}${_partyCountsLine(group)}${_dntGrp(group)}</div>
+          <div class="rq-mw0"><div class="rider-name rq-cname2">${esc(primary.name)}${_ptnChip(primary)}${_rowMarks(primary,group)}${noShowFlag(primary)}${lateFlag(primary)}${group.map(x=>_ptChip(x)).join('')}${_dqMark(group)}${_dntGrp(group)}</div>
+            <div class="rq-csub">${(pg=>pg?pg+'<span class="rq-dot" aria-hidden="true">·</span>':'')(_partyProg(group))}${_partyCountsLine(group)}</div>
             <button type="button" class="party-toggle" aria-expanded="false" data-on-click="${_on("_togglePartyOpen",_pk)}">${t('partyShowRiders')} ${_artIcon('chev',12)}</button></div>
           <div class="rq-cr">${_contactCell(primary.groupPhone||primary.phone,primary)}</div>
         </div>
@@ -62824,7 +62824,7 @@ function _n6bByLine(e){
 // booking's first; a folded party's row and card), named with the note; a tap opens the whole note in the centred pop-up
 // (_dntOpen, desk part). Live bookings only (a cancelled one's old note is not news). Read-only; the row keeps its height.
 function _dntRow(e){return e.riderNote&&(e.status==='waiting'||e.status==='waitlist'||e.status==='active')?`<button type="button" class="rq-rnote" aria-label="${esc(t('dntRider')+': '+e.riderNote)}" title="${esc(e.riderNote)}" data-on-click="${_on('_dntOpen',e.id,_EV)}">${_artIcon('chat',13)}</button>`:'';}
-function _dntGrp(g){const e=g.find(x=>x.riderNote);return e?_dntRow(e):'';} // a folded party's row and card
+function _dntGrp(g){const e=g.find(x=>x.riderNote);return e?_dntRow(e):'';} // a folded party's row and card (on a phone card after the name: the counts line beside the progress fills its width)
 // ── Staff change the rider's note (the user, 2026-12-02: "add a way to edit rider's note on their bookings by staff") ─────
 // The ⋯ menu's Rider's note on a live booking (beside Booking number) and Edit in the note's pop-up (_dntOpen) open one
 // centred pop-up. Save writes queue_entries.rider_note on the row that carries the booking's note (the one holding it,
@@ -84307,6 +84307,7 @@ function _tagInfo(id,ev,cid){
   const tg=(S.tags||[]).find(x=>x.id===id),m=document.getElementById('confirm-modal');
   if(!tg||!m||m.style.display==='block')return;
   if(ev){ev.stopPropagation();ev.preventDefault();}
+  document.querySelectorAll('.row-sheet-bg').forEach(x=>x.remove()); // a mark in a booking's ⋯ summary (bkx 8): the sheet goes, or it covers the pop-up
   const face=_tagBrand(tg)?_tagChip(tg,null,1):`<span class="tag-info-dot" data-cssv="${_cssv({'--tc':_tagColor(tg)})}"></span>`;
   // A PIF or Banker holder's mark: the company or bank they work at (or none), and the button that changes it.
   const cp=_proCoTag(id),pif=!!cp&&!!cid&&_proCid(cp,cid),co=pif?_proCo(cp,cid):'';
