@@ -9044,7 +9044,10 @@ body:not(.view-staff) :is(input,select,textarea):focus{border-color:var(--go);bo
 /* On the darkest surface (card-3) secondary ink and the action green read 4.35:1 and 4.41:1, under 4.5:1: the surfaces that
    carry text take the deeper pair there (UX round, 2026-12-08; ink-3-deep is 4.91:1 and go-2 6.26:1 on card-3). */
 body:not(.view-staff) :is(.rec-t,.acc-views,.hub-secs,#customer-tab-nav,.dbd-sw,.ak-chip,.ll-lv-n,.lec-n,.dbd-row.mine,.bk-pend .bk-ok-disc,
-  #tab-register .btn-primary:is(.cu-dim,.cu-off),#tab-account .acc-row:active,#tab-account :is(button,a).inb-row:active,.mr-season-next:hover,#rate-modal .rg-fin .pg-btn.rg-fin-2:hover){
+  #tab-register .btn-primary:is(.cu-dim,.cu-off),#tab-account .acc-row:active,#tab-account :is(button,a).inb-row:active){
+  --ink-3:var(--ink-3-deep);--muted-l:var(--ink-3-deep);--go:var(--go-2);--green:var(--go-2);--green-d:var(--go-2);}
+/* the hover ones apart: the build puts a rule with :hover under (hover:hover), which would take the rest off phones */
+body:not(.view-staff) :is(.mr-season-next:hover,#rate-modal .rg-fin .pg-btn.rg-fin-2:hover){
   --ink-3:var(--ink-3-deep);--muted-l:var(--ink-3-deep);--go:var(--go-2);--green:var(--go-2);--green-d:var(--go-2);}
 /* phone numbers and their codes read left to right in Arabic too ("966+" otherwise) */
 html[dir="rtl"] body:not(.view-staff) :is(.phone-cc,input[type="tel"],input[type="email"],.auth-cc-row select){direction:ltr;}

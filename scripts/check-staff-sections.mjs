@@ -39,7 +39,7 @@ export function staffSectionGaps(src, a11y) {
   const subs = listOf(src, /const SUB_PATHS=\{([\s\S]*?)\n\};/, 'SUB_PATHS');
   const gs = listOf(src, /const GS_SUBS=\{([\s\S]*?)\};/, 'GS_SUBS');
   for (const m of subs.matchAll(/^\s*([a-z0-9_]+):\{([^}]*)\}/gm)) {
-    const k = m[1], views = [...m[2].matchAll(/([a-z0-9_]+):'([^']*)'/g)].filter((x) => x[2] !== '').map((x) => x[1]);
+    const k = m[1], views = [...m[2].matchAll(/([A-Za-z0-9_]+):'([^']*)'/g)].filter((x) => x[2] !== '').map((x) => x[1]);
     const listed = ((new RegExp(`(?:^|[,{\\s])${k}:'([^']*)'`).exec(gs) || [])[1] || '').split(/\s+/).map((p) => p.split(':')[0]);
     for (const v of views) if (!listed.includes(v) && !SUB_EXEMPT[`${k}.${v}`]) out.push(`Ctrl K: the view ${k}/${v} is not in GS_SUBS (or SUB_EXEMPT in scripts/check-staff-sections.mjs, with its reason)`);
   }

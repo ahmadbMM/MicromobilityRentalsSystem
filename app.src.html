@@ -21005,7 +21005,7 @@ const GS_AKA={dashboard:'لوحة القيادة',queue:'الحجوزات',waitl
 function _gsAka(k,lk){return(GS_AKA[k]||'')+' '+((LANG.en||{})[lk]||'');}
 // Ctrl K opens every sub-view too ("People › Applications", "Analytics › Ratings"): one per SUB_PATHS entry named here
 // (a section's own page is its Go to), each only where this account may open it.
-const GS_SUBS={queue:'petromin:ridersTitle handover:hoTitle collect:coTitle',sessions:'table:ssLayTable cal:calViewCal sum:shSummary',lockers:'reservations:lkViewRes units:lkViewUnits items:lkItems report:lkViewReport history:lkViewHist',
+const GS_SUBS={queue:'petromin:ridersTitle collect:coTitle',waitlist:'Hybrid:typeHybrid Mountain:typeMountain Road:typeRoad other:wlPageOther',sessions:'table:ssLayTable cal:calViewCal sum:shSummary',lockers:'reservations:lkViewRes units:lkViewUnits items:lkItems report:lkViewReport history:lkViewHist',
   store:'products:stoProducts stock:stoLowStock returns:stoReturns requests:stoRequests reviews:stoReviews codes:stoCodes cards:stoCards quotes:stoQuotes claims:stoClaims moves:stoVMoves suppliers:stoVSuppliers categories:spcVCats collections:spcVColls reports:spcVReports settings:spcVSettings',payments:'refunds:payOwed xp:payKXp settings:paySettings',history:'log:logsTitle audit:auTitle exceptions:exTitle till:tillTitle access:piiTitle incidents:incdTitle',
   inventory:'supplements:invSecSupplements equipment:invSecEquipment',
   community:'summary:shSummary accounts:commTabAccounts applications:commTabApplications learning:appsLearn flagged:commTabFlagged tags:amTagsTitle badges:mrBadgesTitle titles:ttTab activities:acTab birthdays:commTabBirthdays mentors:mtsTitle wallets:cwTabWallets referrals:commTabReferrals activity:custTabActivity followups:afuTab atrisk:arTab companies:cochsTab nationalities:nnTab tidy:ansTab sugtags:sgtTab duplicates:commTabDuplicates',
@@ -21018,7 +21018,7 @@ const GS_SUBS={queue:'petromin:ridersTitle handover:hoTitle collect:coTitle',ses
 function _gsSubOk(k,v){
   const a=isAdmin(),c=a||_viewOk('cashier'),x={'history.audit':a,'history.exceptions':c,'history.till':c,'history.access':a||S.staffRole==='owner','community.duplicates':a,'store.products':a,'payments.settings':a,'analytics.team':a,'analytics.volunteers':_deskTabOk('volunteers'),'market.ours':!(S._mkCounts&&S._mkCounts.company_on===false),
     // the views added to the palette in the UX round (2026-12-08), each where its section shows it
-    'queue.handover':!!GIVE_BIKE_STEP,'history.incidents':a,'analytics.cx':a||_deskTabOk('care'),'sessions.sum':_ssBlk('figs')}[k+'.'+v];
+    'history.incidents':a,'analytics.cx':a||_deskTabOk('care'),'sessions.sum':_ssBlk('figs')}[k+'.'+v];
   return x!==false&&!!SUB_PATHS[k]&&_own(SUB_PATHS[k],v);
 }
 function _n6tCmds(){
