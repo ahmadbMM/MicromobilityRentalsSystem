@@ -79,12 +79,12 @@ test.describe('@staff:bookings the roster on touch', () => {
     expect(m.page).toBeLessThanOrEqual(0);
     expect(m.box).toBeLessThanOrEqual(0);
   });
-  test('a mouse keeps the desk sizes: the row action is 38px, the figure chips 32px', async ({ browser }) => {
+  test('a mouse keeps the desk sizes: the row action is 38px, the figure chips 28px', async ({ browser }) => {
     const ctx = await browser.newContext({ hasTouch: false, viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     await open(page, 1280);
     expect(await page.locator('#tab-queue .queue-table .rq-act').first().evaluate((e) => e.getBoundingClientRect().height)).toBe(38);
-    expect(await page.locator('#tab-queue .stat-chip-clickable').first().evaluate((e) => e.getBoundingClientRect().height)).toBe(32);
+    expect(await page.locator('#tab-queue .stat-chip-clickable').first().evaluate((e) => e.getBoundingClientRect().height)).toBe(28); // the figures' first line is 28px since the Bookings layout round (2026-12-08)
     await ctx.close();
   });
   // The header's tools already fold on a phone. On a tablet they were measured before folding them there too: the
@@ -146,7 +146,7 @@ test.describe('@staff:bookings one quiet button, locked controls, booth tokens',
     const b = page.locator('#ux8-lock');
     await expect(b).toBeDisabled();
     expect(await b.evaluate((e) => getComputedStyle(e).opacity)).toBe('0.3');
-    await b.click({ force: true });
+    await b.dispatchEvent('click'); // on the button itself: a phone's floating Walk-in and Scan pair can lie over a forced tap's point
     await expect(page.locator('#toast-container .toast.error[role="alert"]')).toHaveText('Has bookings');
   });
   test('the booth has its own chart colours, each readable on white, and Merch > Look reads the desk\'s tokens', async ({ page }) => {
