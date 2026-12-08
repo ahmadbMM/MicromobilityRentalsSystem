@@ -1425,12 +1425,15 @@ and emoji checks, so they must hold none of those): `route-page.js` (`RT_V`), `c
 
 Built from the owner's answers on 2026-09-27/28; the source of each is in the commit messages.
 
-- **Express and Hand-over.** The scanner's Express switch (`_scanExpress`, `cq_scan_express`) checks a
-  paid rider in on the scan, the party with them, one Undo (`_expressCheckin`). Bookings > Hand-over
-  (`/bookings/handover`, `renderHandover`) lists riders checked in without a bike; a typed number, a
-  tag or a sticker goes to the picked rider through `staff_swap_bike` (`_hoAssign`); the pick is kept
-  in `localStorage.cq_ho` for the tab iOS opens for a tag (`_hoTarget`). A tag on a bike that is out
+- **Express.** The scanner's Express switch (`_scanExpress`, `cq_scan_express`) checks a
+  paid rider in on the scan, the party with them, one Undo (`_expressCheckin`). A tag on a bike that is out
   offers its return (`_rtTapSheet`).
+- **Hand-over is REMOVED (2026-12-08, the owner).** The Bookings > Hand-over page, the Give bike step behind
+  `GIVE_BIKE_STEP` (off since 2026-10-12: a checked-in rider is on a bike), `_awaitsBike`, the "Needs bike" badge, the
+  desk outbox's `swap` kind and every `ho*` string and `.ho-*` rule are gone from the source. `/bookings/handover`
+  (and a saved `handover` tab or view) opens Bookings. A bike is given in the check-in's Bike field or from ⋯ >
+  Change bike; "Give bike" remains only as the check-in button's word for a rider with a bike held (`_isReserved`).
+  Do not bring the page back: Bookings > Collection (`renderCollect`, Handed) is the bikes side of the desk.
 - **Fleet.** `_bkOut(b)` is the one predicate for a bike out of the pool (retired, maintenance,
   missing); `setMissing` toggles missing. CSV import: `_bkCsvRows` checks every row, `_bkCsvPreview`
   shows them, `_bkCsvImport` inserts in chunks with one Undo; `BK_CSV_COLS` is the template.
@@ -1500,9 +1503,9 @@ Check-in and bike handling at the booth (the owner's first pain). Client only; `
   let a page use the torch gets no button. `toggleScanTorch` sets it with `applyConstraints({advanced:[{torch}]})`;
   `_scanTorch` lasts the page's life (not stored), so Keep scanning and a later open come back lit. The torch goes out
   with the track. Spec: tests/scan-torch.spec.ts (a canvas stream with a stubbed torch).
-- **Open the next rider** (`cq_ci_next`, the toggle under the check-in's Previous/Next): after a single
-  rider's Confirm, `_ciAfterConfirm` opens the next rider still expected on the roster as shown, after this
-  one or else from the top. Parties, scanned groups and a camera that is coming back are left as they were.
+- **Open the next rider is REMOVED** (the `cq_ci_next` toggle, 2026-10-04/09; the owner, 2026-10-11): after a single
+  rider's Confirm the check-in closes and focus goes back to the roster (`_ciAfterConfirm`). The next rider opens by
+  itself only inside a party or a scanned batch.
 - **Not here yet**: `_notHere(e)` (waiting, today's ride, past `_sessStart`) is the `nothere` status filter
   and a stat chip; the rows keep their call / WhatsApp pair.
 - **This device** (Settings): Keep screen on at the desk (`cq_wake`, default on; `_wakeSync` holds a screen
@@ -3801,7 +3804,7 @@ each application card. Until the table exists `S._scMissing` and the thread says
 section layout per section, and 25 control heights. The rules now (CSS: "STAFF TIDY" at the end of styles.css):
 
 - **ui30 shared pieces (2026-11-30)**: a section's header is `_secHead(title, sub, actsHtml, cls, id)` (title at the top
-  of its row, so a view with buttons does not move it; Collection and Hand-over draw theirs above the tabs and the week
+  of its row, so a view with buttons does not move it; Collection draws its own above the tabs and the week
   strip); its views are underline tabs (`.sec-tabs` on the row of `.filter-pill`s; three equal cells on a phone); a
   count in a tab, pill or filter chip is `_cnt(n)` (a spaced `.num` badge, "Held 2", nothing at 0, never "(2)"); a two- or
   three-way switch is `.seg-switch`; a status is `_pill(tone, text, cls)` with tone neutral / info / success / warning /
@@ -3815,7 +3818,18 @@ section layout per section, and 25 control heights. The rules now (CSS: "STAFF T
   row's end (`.section-header`, which keeps a gap and wraps), the section's tabs under the title, then the content.
   Workshop, Ambassadors, Vendors and Messages carry their title above their card; Inventory's Bikes / Equipment /
   Supplements are tabs (`.inv-tabs`, the buttons keep `.inv-navbtn`). A new section follows the same order.
-- **Bookings' views** (Bookings, the Petromin page, Hand-over while `GIVE_BIKE_STEP`; Sessions was one until 2026-11-06, the Waitlist until 2026-11-09) sit under each view's own title: every view draws
+- **A booking's ⋯ menu shows only what applies (2026-12-08, the owner).** `RS_ITEM` (beside `_rowMenu`) is the one
+  table: `fn:[heading, icon, states]`, the rows in the ORDER the tiles show under each heading (most used first; there
+  is no `rare` flag any more), `states` the rider states the tile is for (`_rsState`: p request not approved, w waiting,
+  l waitlisted, a checked in, d completed, n no-show, c cancelled; none = every state). `_entryMenu(e,opt)` lists every
+  candidate with its own condition and `_rsApplies` drops the ones the state does not take, so a NEW ⋯ action needs an
+  `RS_ITEM` row WITH its states and a line in `_entryMenu`. The list is built when the menu is opened or read: the
+  roster paints only the ⋯ button and `S._rowMenus[id]` is a getter (specs read it as before). Tiles stay equal, the
+  headings stay, no fold; the tile sheet (row menus and a header's More actions) is a centred pop-up at every width.
+  Spec: tests/bkx-menus.spec.ts. In Bookings "Cancel" (`cancelBtn`) only cancels a booking or a session; a button
+  that leaves a dialog says Close (`closeBtn`). The bulk bar's buttons say the action then the count ("Check in 3").
+  The roster's Bike column shows only when a rider on show holds or has a bike held (`_qc.asg`).
+- **Bookings' views** (Bookings, Collection, the Petromin page; Hand-over was one until 2026-12-08, Sessions until 2026-11-06, the Waitlist until 2026-11-09) sit under each view's own title: every view draws
   them itself from `_qvPillsHtml(tail)` right after its header (the roster, renderRiders); the
   roster passes the live-location switch as the row's tail, and draws no lone Bookings pill when it has no other view. The roster's title is `tabQueue` ("Bookings").
 - **The night's figures are one sticky bar**, `#q-live-count`: the live three (`.q-lc-nums`, D16; Not arrived first
@@ -4778,8 +4792,9 @@ Report "Staff website design and function", items 14-17, 28, D5 and D9. `tests/s
   their heading's markup. A button whose handler needs to stay on the page (a file field's change) keeps that field on the
   page and the tile clicks it (`#bk-csv-in`, `_bkCsvOpen`).
 - **Where**: Bookings (`sh:queue`: + Walk-in solid; Session settings, the Saturday messages, waitlist offers and Close out
-  in sight; Add group, Add rider, Reminders, Reset password, Print report / Day sheet, Bike prep, First-timers, My shift,
-  Share my location as leader or sweeper (`_liveAs`), Comfortable / Compact in More; the second and third rows are gone,
+  in sight; Add group, Add rider, Reminders, Print report / Day sheet, Bike prep, First-timers, My shift,
+  Share my location as leader or sweeper (`_liveAs`) in More - since 2026-12-08 Reset customer password is at the foot of
+  Team > Access (`_tmPwdToolHtml`, the same `_scYPwdOk` roles) and Comfortable / Compact is only Settings > Display's switch; the second and third rows are gone,
   a running share stays in the header with its Stop), Sessions detail (`sh:sess`: Edit solid, Open in Bookings), the
   account window (`sh:acct`, in `_n6pAhBar`: Call, WhatsApp, Edit, the wallet, a correction already asked for; Tags,
   Badges, New booking, Ask to correct, Merge, Copy link, Changes in More; `.ah-actions` is only its stand-in until
@@ -4961,8 +4976,8 @@ Items 48-50 of `reports/Staff website design and function.md` (builder "features
   Dashboard card shows today's latest five (no card when there are none).
 - **Incidents** (`booking_incidents`: staff read; queue editors write; admins delete; no edits; the database copies the
   booking's session, account and name and stamps who recorded it; `happened_at` never in the future). "Record incident"
-  is a ⋯ menu entry (`_incMenu`, RS_ITEM `_incOpen:['ac','warn']`, right after Emergency contact on waiting, on-bike and
-  done bookings), never the row's slot; its label and the sheet's chips carry the count. The sheet (desk part) asks what
+  is a ⋯ menu entry (`_incMenu`, RS_ITEM `_incOpen:['ac','warn','ad']`, right after Emergency contact on on-bike and
+  done bookings since 2026-12-08), never the row's slot; its label and the sheet's chips carry the count. The sheet (desk part) asks what
   happened with six named buttons, when (now, Riyadh) and a note. The account window's Stats part lists the account's
   incidents (`_incAhSec`); admins have **History > Incidents** (`/history/incidents`, the latest 200; RLS lets an admin delete a row, the page
   offers no button yet).
@@ -5816,8 +5831,8 @@ The user: "put tv screens in both bike collection areas, we have 2 bike collecti
 road bikes area, that in realtime shows checked in bookings, shows their booking number height bike type and bike size".
 Their picks: an Android/Fire TV stick per TV running our own small app (they declined paying for Fully Kiosk Browser);
 each row shows the booking number, first name, the party's "1 of 3", height, type and size, with a chime; staff pick each
-TV's session; pairing by code; English + Arabic. A row was to leave when a bike is assigned, but the Give bike step is off
-(GIVE_BIKE_STEP, the owner 2026-10-12) and production's `bikes` table is empty, so it leaves on **Handed** instead (and
+TV's session; pairing by code; English + Arabic. A row was to leave when a bike is assigned, but the Give bike step is gone
+(the owner 2026-10-12; removed 2026-12-08) and production's `bikes` table is empty, so it leaves on **Handed** instead (and
 after 30 minutes on the TV); a bike on the booking also clears it, for when the fleet comes back.
 - **Database.** `queue_entries.collect_area` ('road' | 'hm', null = by type: Road/Road Carbon/Gravel road, Hybrid/Mountain
   hm, Kids/Any on both TVs), `handed_at`, `handed_by`; `staff_collect_set(id, area, handed, by)` is the one write (Bookings
@@ -5869,8 +5884,7 @@ instead of On bike; no height and no size; "participants" instead of riders. Spe
 - **Close-out**: `closeOutBodyNc` (S._coXC.nc), `coXMayArriveNc`, `coXAskTitleNc` / `coXAskBodyNc`; night notes
   placeholder `sntPhNc`. Dashboard: `dashInNow`, `dashDoneTodayNc`, `dashBookedTodayNc` when any of today's sessions
   has no bikes. Checklists and crew roles were already gated (`CK_BIKE`, `_crwRoles`).
-- Not changed: the Height report in Analytics, aria labels that say riders (ciPartyLabel, ciChainLabel), Hand-over
-  (off while GIVE_BIKE_STEP is false).
+- Not changed: the Height report in Analytics, aria labels that say riders (ciPartyLabel, ciChainLabel).
 
 ## Distance leaderboards (2026-11-27, migration 20261127180000)
 

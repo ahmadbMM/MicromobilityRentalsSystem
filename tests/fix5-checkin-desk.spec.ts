@@ -162,49 +162,6 @@ test.describe('@staff:checkin undo and reserve', () => {
   });
 });
 
-test.describe('@staff:handover riders and fares', () => {
-  test('nobody checked in waits for a bike while the Give bike step is off (the owner, 2026-10-12)', async ({ page }) => {
-    await boot(page, { queue_entries: [entry('own', 1, 'active', { type_preference: 'Own', paid: true, price: 0 }), entry('r2', 2, 'active', { paid: true })] });
-    await page.evaluate(`S.sfSession='s0';localStorage.setItem('cq_ho',JSON.stringify({id:'own',at:Date.now()}))`);
-    expect(await page.evaluate('_hoRows().map(e=>e.id)')).toEqual([]);
-    expect(await page.evaluate(`statusBadgeFor(getQueue().find(x=>x.id==='own'))`)).not.toContain('Needs bike');
-    expect(await page.evaluate(`statusBadgeFor(getQueue().find(x=>x.id==='r2'))`)).not.toContain('Needs bike');
-    expect(await page.evaluate('_hoTarget()')).toBeNull();
-  });
-
-  test('a Road Carbon rider handed a Road bike is not asked about the fare', async ({ page }) => {
-    await boot(page, { queue_entries: [entry('rc', 1, 'active', { type_preference: 'Road Carbon', price: 250 })], bikes: [bike('r1', 1, 'Road')] });
-    const calls = rpcCalls(page);
-    const p = patches(page, 'queue_entries');
-    await page.evaluate(`_hoAssign('rc',{found:true,bike:getBikes().find(b=>b.id==='r1')})`);
-    await expect(page.locator('#confirm-modal .confirm-box')).toHaveCount(0);
-    expect(calls.some((c) => c.name === 'staff_swap_bike')).toBe(true);
-    expect(p.some((x) => 'type_preference' in x.body)).toBe(false);
-  });
-
-  test('an unpaid rider handed another type is asked, and the fare follows the bike', async ({ page }) => {
-    await boot(page, { queue_entries: [entry('hy', 1, 'active')], bikes: [bike('r1', 1, 'Road')] });
-    const p = patches(page, 'queue_entries');
-    const done = page.evaluate(`_hoAssign('hy',{found:true,bike:getBikes().find(b=>b.id==='r1')})`);
-    await expect(page.locator('#confirm-modal')).toContainText('The fare follows the bike.');
-    await page.evaluate('_doConfirm()');
-    await done;
-    const fare = p.find((x) => 'type_preference' in x.body);
-    expect(fare?.body).toEqual({ type_preference: 'Road', price: 75 });
-    expect(fare?.url).toContain('paid=eq.false');
-  });
-
-  test('a paid rider handed another type is told their fare stays, and it does', async ({ page }) => {
-    await boot(page, { queue_entries: [entry('pd', 1, 'active', { paid: true })], bikes: [bike('r1', 1, 'Road')] });
-    const p = patches(page, 'queue_entries');
-    const done = page.evaluate(`_hoAssign('pd',{found:true,bike:getBikes().find(b=>b.id==='r1')})`);
-    await expect(page.locator('#confirm-modal')).toContainText('Their fare stays as it is.');
-    await page.evaluate('_doConfirm()');
-    await done;
-    expect(p.some((x) => 'type_preference' in x.body || 'price' in x.body)).toBe(false);
-  });
-});
-
 test.describe('@staff:scanner Express, scanned lists and what is owed', () => {
   const SAT = { id: 'sat', day: 'Saturday', session_date: D, capacity: 20, spots: 20, status: 'open', created_at: 1,
     event_kind: 'community', ride_kind: 'saturday', needs_approval: true };

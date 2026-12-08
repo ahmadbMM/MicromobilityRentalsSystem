@@ -132,7 +132,7 @@ test.describe('@staff:bookings round two roster', () => {
     await expect(bar).toBeVisible();
     await expect(bar).toHaveAttribute('role', 'toolbar');
     await expect(bar.locator('.rq-bulkn')).toHaveText('2 selected');
-    for (const b of ['Check in', 'Mark paid', 'No-show (2)', 'Clear']) await expect(bar.getByRole('button', { name: b })).toBeVisible();
+    for (const b of ['Check in', 'Mark paid', 'No-show 2', 'Clear']) await expect(bar.getByRole('button', { name: b })).toBeVisible();
     await expect(page.locator('#tab-queue .filter-bar #sf-search-input')).toBeVisible(); // beside the filter row, which stays (bkx 19, 2026-12-08; it took its place before)
     expect(await bar.evaluate((e) => getComputedStyle(e).position)).toBe('sticky');
     await expect(page.locator('#tab-queue .rq-bulk')).toHaveCount(0); // the old bottom bar

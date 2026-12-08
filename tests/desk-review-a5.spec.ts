@@ -153,7 +153,7 @@ test('the password reset tool prints a server message as text', async ({ page })
     status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
     body: JSON.stringify({ code: 'XX000', message: '<img src=x id=pwn>' }),
   }));
-  await page.evaluate(`S.showResetTool=true;renderStaffQueue()`);
+  await page.evaluate(`S.teamView='access';_tm().ops=_tm().ops||[];_tm().accts=_tm().accts||[];setStaffTab('team');renderTeam()`);
   await page.fill('#staff-reset-email', 'someone@example.test');
   await page.fill('#staff-reset-pw', 'Corniche8');
   await page.evaluate('staffResetPassword()');
