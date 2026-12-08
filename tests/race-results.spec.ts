@@ -1200,3 +1200,70 @@ test.describe('@build race results', () => {
     await expect.poll(() => pg.locator('.rsb-table').evaluate((el) => (el as HTMLElement).style.getPropertyValue('--rsb-cols'))).toContain('84px 84px 84px');
   });
 });
+
+// A lap race (2026-12-08, the 3rd Open cycling race at Jeddah Corniche Circuit, raceresult 395519, migration 20261208210000):
+// times to the hundredth, a row's lap count (lc) and the race's (contest lc); a rider who did not complete them is a DNF with the
+// laps done, listed after the classified riders, more laps first.
+test.describe('@customer:account race results, a lap race', () => {
+  const laps = {
+    v: 1, source: 'raceresult',
+    contests: [{ k: 'm1629', name: 'Men 16-29', grp: 'Men', tab: '16-29', team: false, lc: 7, d: 'Corniche Circuit cycling race, 7 laps', link: 'https://my.raceresult.com/395519/results#0_8AF0E5' },
+      { k: 'w1629', name: 'Women 16-29', grp: 'Women', tab: '16-29', team: false, lc: 4, link: 'https://my.raceresult.com/395519/results#0_8AF0E5' }],
+    rows: [
+      { id: 'p59', x: '59', k: 'm1629', b: '209', n: 'Abdu Asiri', g: 'M', ag: '16-29', r: 1, t: '59:07.55', p: '8:27 min/lap', lc: 7 },
+      { id: 'p94', x: '94', k: 'm1629', b: '248', n: 'Turki Alkhatib', g: 'M', ag: '16-29', r: 2, t: '59:09.68', p: '8:27 min/lap', lc: 7 },
+      { id: 'p232', x: '232', k: 'm1629', b: '311', n: 'Said Mamdouh', g: 'M', ag: '16-29', r: 3, t: '59:09.74', p: '8:27 min/lap', lc: 7 },
+      { id: 'p11', x: '11', k: 'm1629', b: '161', n: 'Lapped Five', g: 'M', ag: '16-29', t: 'DNF', lc: 5 },
+      { id: 'p23', x: '23', k: 'm1629', b: '172', n: 'Lapped Six', g: 'M', ag: '16-29', t: 'DNF', lc: 6 },
+      { id: 'p127', x: '127', k: 'w1629', b: '263', n: 'Sidra Alsharif', g: 'F', ag: '16-29', r: 1, t: '41:18.72', p: '10:20 min/lap', lc: 4 },
+    ],
+  };
+  test('hundredths are read and the gaps said to the hundredth; a Laps column; a DNF after the classified, more laps first; "5 of 7"', async ({ page }) => {
+    const it = race({ event: '3rd Open Cycling Race for All', title: '3rd Open Cycling Race for All results', detail: laps }), card = { ...it }; delete card.detail;
+    await rider(page, { results_popup: { ok: true, item: card, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, []);
+    await pop(page).locator('.rsl-find').click();
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-row .rsb-rt strong')).toHaveText(['Abdu Asiri', 'Turki Alkhatib', 'Said Mamdouh', 'Lapped Six', 'Lapped Five']);
+    await expect(pg.locator('.rsb-row').nth(1).locator('.rsb-c-gap')).toHaveText('+0:02.13');
+    await expect(pg.locator('.rsb-row').nth(2).locator('.rsb-c-gap')).toHaveText('+0:02.19');
+    await expect(pg.locator('.rsb-row').nth(4).locator('.rsb-time-fin')).toHaveText('DNF');
+    await pg.locator('.rsb-row').nth(4).locator('.rsb-row-b').click();
+    await expect(pg.locator('.rsb-open .rsb-facts div')).toHaveText([/Laps\s*5 of 7/]);
+    await pg.locator('.rsb-row').nth(1).locator('.rsb-row-b').click();
+    await expect(pg.locator('.rsb-open .rsb-facts div')).toHaveText([/Laps\s*7 of 7/, /Pace\s*8:27 min\/lap/]);
+    await expect(pg.locator('.rsb-open .rsb-rank', { hasText: 'Behind first' })).toContainText('+0:02.13');
+    await page.setViewportSize({ width: 1280, height: 900 }); // a wide screen draws the laps in a column of their own
+    await expect(pg.locator('.rsb-hrow')).toContainText('Laps');
+  });
+});
+
+test.describe('@customer:account race results, the import of a list of every contest', () => {
+  test('a dropdown of contests is asked one by one; contests as a list\'s top groups become lists of their own', async () => {
+    const real = globalThis.fetch, asked: string[] = [];
+    let cfg: Row = {};
+    globalThis.fetch = (async (u: RequestInfo | URL) => {
+      const url = String(u); asked.push(url);
+      if (url.includes('/rpc/is_staff')) return new Response('true');
+      if (url.endsWith('/results/config?lang=en')) return new Response(JSON.stringify(cfg));
+      if (url.includes('/results/list?')) {
+        const f = new URL(url).searchParams.get('f') || '';
+        if (cfg.eventname === 'Splash') return new Response(JSON.stringify({ DataFields: ['BIB', 'ID', 'DisplayName', 'TIME'], groupFilters: [{ Type: 1, Value: '5 KM', Values: ['5 KM', '2 KM'] }],
+          data: f.startsWith('2 KM') ? { '#2_2 KM': [['2', '8', 'Two', '9:00']] } : { '#1_5 KM': [['1', '7', 'One', '16:00']] } }));
+        return new Response(JSON.stringify({ DataFields: ['BIB', 'ID', 'FIRSTNAME', 'NumberOfLaps', 'TIME'],
+          data: { '#1_Men 16-29': [['209', '59', 'Rider', '7', '59:07.55']], '#5_Women 16-29': [['263', '127', 'Riderin', '4', '41:18.72']] } }));
+      }
+      return new Response('{}', { status: 404 });
+    }) as typeof fetch;
+    try {
+      const post = (await freshModule('functions/api/results-import.js')).onRequestPost as (c: { request: Request; env: Record<string, string> }) => Promise<Response>;
+      const call = async (event: string) => (await post({ request: new Request('https://site.test/api/results-import', { method: 'POST', body: JSON.stringify({ staffToken: 'st', event }) }), env: { SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' } })).json() as { ok: boolean; lists: Row[] };
+      cfg = { key: 'abcdef123456', server: 'my3.raceresult.com', contests: { 1: '5 KM', 2: '2 KM' }, eventname: 'Splash', TabConfig: { Lists: [{ Name: 'Overall', Contest: '0', ID: '672D9B' }] } };
+      let j = await call('413324');
+      expect(j.lists.map((l) => [l.contest, l.contestName, (l.groups as Row[])[0].rows[0][2]])).toEqual([['1', '5 KM', 'One'], ['2', '2 KM', 'Two']]);
+      expect(asked.filter((x) => x.includes('&f=2%20KM%0C%3CIgnore%3E'))).toHaveLength(1);
+      cfg = { key: 'abcdef123456', server: 'my1.raceresult.com', contests: { 1: 'Men 16-29', 5: 'Women 16-29' }, eventname: 'Cycling', TabConfig: { Lists: [{ Name: 'Online|Final', Contest: '0', ID: '8AF0E5' }] } };
+      j = await call('395519');
+      expect(j.lists.map((l) => [l.contest, l.contestName])).toEqual([['1', 'Men 16-29'], ['5', 'Women 16-29']]);
+    } finally { globalThis.fetch = real; }
+  });
+});

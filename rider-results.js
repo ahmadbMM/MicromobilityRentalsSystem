@@ -88,6 +88,8 @@ const RSF_T = {
   split: ['Split {n}', 'المقطع {n}', 'Section {n}', 'Tramo {n}', 'Troço {n}', 'حصہ {n}', 'खंड {n}', 'Bahagi {n}', 'खण्ड {n}', 'অংশ {n}', 'Bahagian {n}'],
   chip: ['Chip time', 'وقت الشريحة', 'Temps réel', 'Tiempo neto', 'Tempo de chip', 'چپ ٹائم', 'चिप समय', 'Chip time', 'चिप समय', 'চিপ সময়', 'Masa cip'],
   gun: ['Gun time', 'الوقت الرسمي', 'Temps officiel', 'Tiempo oficial', 'Tempo oficial', 'گن ٹائم', 'गन समय', 'Gun time', 'गन समय', 'গান সময়', 'Masa rasmi'],
+  lapsOf: ['{n} of {m}', '{n} من {m}', '{n} sur {m}', '{n} de {m}', '{n} de {m}', '{m} میں سے {n}', '{m} में से {n}', '{n} sa {m}', '{m} मध्ये {n}', '{m}টির মধ্যে {n}', '{n} daripada {m}'],
+  lapsC: ['Laps', 'اللفات', 'Tours', 'Vueltas', 'Voltas', 'چکر', 'लैप', 'Laps', 'ल्याप', 'ল্যাপ', 'Pusingan'],
   pace: ['Pace', 'المعدل', 'Allure', 'Ritmo', 'Ritmo', 'رفتار', 'गति', 'Pace', 'गति', 'গতি', 'Rentak'],
   nat: ['Nationality', 'الجنسية', 'Nationalité', 'Nacionalidad', 'Nacionalidade', 'قومیت', 'राष्ट्रीयता', 'Nasyonalidad', 'राष्ट्रियता', 'জাতীয়তা', 'Kewarganegaraan'],
   allNat: ['All nationalities', 'كل الجنسيات', 'Toutes les nationalités', 'Todas las nacionalidades', 'Todas as nacionalidades', 'تمام قومیتیں', 'सभी राष्ट्रीयताएँ', 'Lahat ng nasyonalidad', 'सबै राष्ट्रियता', 'সব জাতীয়তা', 'Semua kewarganegaraan'],
@@ -292,6 +294,10 @@ function _rsfOpenId(id) { _rsfOpen(Number(id), null); }
 // language) and `an` (how many are in the age group, for a race that names no groups); a contest's `at` is the gun's
 // time of day, from which a row's start and finish clock are worked out. They add: a Chip time and a Pace column, a
 // sort by chip time, a nationality filter, a Nationalities number, and the facts of an opened row.
+// A lap race (2026-12-08, the 3rd Open cycling race at Jeddah Corniche Circuit, raceresult 395519; migration
+// 20261208210000): a row's `lc` (how many laps it rode; a rider who did not complete them is a DNF in `t` with the laps
+// done) and a contest's `lc` (the race's laps; `lp` is a leg's lap times, the S3F aquathlon's). They add a Laps column, "5 of 7" in an opened row and a lapped rider after one with more laps.
+// Times may carry hundredths (59:07.55): read, sorted and the gaps said to the hundredth.
 const RSB_LEG_T = { swim: 'swim', t1: 't1', bike: 'bike', t2: 't2', run: 'run' };
 const RSB_LEG_ORDER = ['swim', 't1', 'bike', 't2', 'run'];
 function _rsbLegAt(k) { const i = RSB_LEG_ORDER.indexOf(String(k).toLowerCase()); return i < 0 ? RSB_LEG_ORDER.length : i; }
@@ -308,7 +314,7 @@ function _rsbRead(d) {
   const contests = d.contests.filter((c) => c && typeof c === 'object' && _rsbS(c.k, 20)).slice(0, 20).map((c) => ({
     k: _rsbS(c.k, 20), name: _rsbS(c.name) || _rsbS(c.k, 20), name_ar: _rsbS(c.name_ar), team: c.team === true, link: _rsfLink(c.link),
     grp: _rsbS(c.grp, 80), grp_ar: _rsbS(c.grp_ar, 80), tab: _rsbS(c.tab, 80), tab_ar: _rsbS(c.tab_ar, 80), pair: c.pair === true && c.team !== true,
-    cert: _rsfLink(_rsbS(c.cert, 500)), at: /^\d{1,2}:\d\d(:\d\d)?$/.test(_rsbS(c.at, 8)) ? _rsbS(c.at, 8) : '', legs: (Array.isArray(c.legs) ? c.legs : []).map((x) => _rsbS(x, 20).toLowerCase()).filter(Boolean).slice(0, 8) }));
+    cert: _rsfLink(_rsbS(c.cert, 500)), lc: _rsbN(c.lc), at: /^\d{1,2}:\d\d(:\d\d)?$/.test(_rsbS(c.at, 8)) ? _rsbS(c.at, 8) : '', legs: (Array.isArray(c.legs) ? c.legs : []).map((x) => _rsbS(x, 20).toLowerCase()).filter(Boolean).slice(0, 8) }));
   const byK = new Map(contests.map((c) => [c.k, c]));
   // the races in groups (Victory Lap: a race, then its divisions): only when every contest names its group and there are two
   const grps = contests.every((c) => c.grp) ? [...new Set(contests.map((c) => c.grp))] : [];
@@ -324,7 +330,7 @@ function _rsbRead(d) {
     const legKs = [...new Set(R.flatMap((r) => r.legs.map((L) => L.k)))].sort((x, y) => at(c, x) - at(c, y));
     // who finished: a place or a time (a DNF or DSQ row has neither); partners of a doubles race count once, as their team
     const done = R.filter((r) => r.r || Number.isFinite(_rsbSec(r.t)));
-    const st = { n: c.pair ? new Set(done.map((r) => r.tm || 'r' + r.i)).size : done.length, g: {}, ag: {}, nat: {}, ct: R.some((r) => Number.isFinite(_rsbSec(r.ct))), gt: R.some((r) => Number.isFinite(_rsbSec(r.gt))), p: R.some((r) => r.p), b: R.some((r) => r.b), legKs, legs: {}, win: null, avg: fin.length ? Math.round(fin.reduce((a, x) => a + x, 0) / fin.length) : null };
+    const st = { n: c.pair ? new Set(done.map((r) => r.tm || 'r' + r.i)).size : done.length, g: {}, ag: {}, nat: {}, ct: R.some((r) => Number.isFinite(_rsbSec(r.ct))), gt: R.some((r) => Number.isFinite(_rsbSec(r.gt))), p: R.some((r) => r.p), b: R.some((r) => r.b), lc: R.some((r) => r.lc), legKs, legs: {}, win: null, avg: fin.length ? Math.round(fin.reduce((a, x) => a + x, 0) / fin.length) : null };
     for (const r of done) {
       const s = _rsbSec(r.t);
       if (Number.isFinite(s) && (!st.win || s < _rsbSec(st.win.t))) st.win = r;
@@ -354,7 +360,8 @@ function _rsbRow(r, i, byK) {
     r: _rsbN(r.r), gr: _rsbN(r.gr), ar: _rsbN(r.ar), t: _rsbS(r.t, 20), legs, f: _rsbFold(_rsbS(r.n)), w: c.pair ? _rsbS(r.w) : '', tm: c.pair ? _rsbS(r.tm, 40) : '',
     ct: _rsbS(r.ct, 20), p: _rsbS(r.p, 30), nat: /^[A-Za-z]{2}$/.test(_rsbS(r.nat, 2)) && _rsbS(r.nat, 2).toUpperCase() !== 'IL' ? _rsbS(r.nat, 2).toUpperCase() : '', an: _rsbN(r.an),
     gt: _rsbS(r.gt, 20), // gt: the gun time of a race the organiser ranks by its chip time (`t` is then the chip time; 10K-JED)
-    sp: _rsbS(r.sp, 20), h1: _rsbS(r.h1, 20), h2: _rsbS(r.h2, 20), st: clk(r.st), ft: clk(r.ft) }; // a big run: speed, the halves, the clock at the start and the finish
+    sp: _rsbS(r.sp, 20), h1: _rsbS(r.h1, 20), h2: _rsbS(r.h2, 20), st: clk(r.st), ft: clk(r.ft), // a big run: speed, the halves, the clock at the start and the finish
+    lc: _rsbN(r.lc) }; // a lap race: the laps ridden (2026-12-08, the 3rd Open cycling race) // a big run: speed, the halves, the clock at the start and the finish
 }
 // A big race's numbers come counted by the database (the rows are not here to count): the same shape, every value checked.
 function _rsbBigStats(S0, contests) {
@@ -370,8 +377,9 @@ function _rsbBigStats(S0, contests) {
   return out;
 }
 // Seconds from h:mm:ss / mm:ss (Infinity when there is no time, so it sorts last).
-function _rsbSec(t) { const p = String(t || '').split(':'); if (!p[0] || p.some((x) => !/^\d{1,3}$/.test(x))) return Infinity; return p.reduce((a, x) => a * 60 + Number(x), 0); }
-function _rsbHms(s) { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60, z = (n) => String(n).padStart(2, '0'); return h ? `${h}:${z(m)}:${z(x)}` : `${m}:${z(x)}`; }
+function _rsbSec(t) { const p = String(t || '').split(':'); if (!p[0] || p.some((x, i) => !(i === p.length - 1 ? /^\d{1,3}(\.\d{1,3})?$/ : /^\d{1,3}$/).test(x))) return Infinity; return p.reduce((a, x) => a * 60 + Number(x), 0); }
+// h:mm:ss or m:ss, with hundredths when the time has them (a cycling race's 59:07.55)
+function _rsbHms(s) { const c = Math.round(s * 100), w = Math.floor(c / 100), f = c % 100, h = Math.floor(w / 3600), m = Math.floor((w % 3600) / 60), z = (n) => String(n).padStart(2, '0'), x = z(w % 60) + (f ? '.' + z(f) : ''); return h ? `${h}:${z(m)}:${x}` : `${m}:${x}`; }
 function _rsbGap(a, b) { return Number.isFinite(a) && Number.isFinite(b) ? (a > b ? '+' + _rsbHms(a - b) : '–') : ''; }
 // Lower case, marks off, letters and digits only, one space between words.
 function _rsbFold(s) { return String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
@@ -416,7 +424,7 @@ function _rsbNat(code) {
 // The time a row is sorted by, when the sort is not the finish: a leg's, or the chip time.
 function _rsbSortT(r, k) { return k === 'ct' ? r.ct : (r.legs.find((L) => L.k === k) || {}).t || ''; }
 // A clock time (the contest's `at`) moved on by so many seconds.
-function _rsbClock(at, add) { const b = _rsbSec(at.split(':').length === 2 ? at + ':00' : at); if (!Number.isFinite(b) || !Number.isFinite(add) || add < 0) return ''; const s = (b + add) % 86400, z = (n) => String(n).padStart(2, '0'); return `${Math.floor(s / 3600)}:${z(Math.floor((s % 3600) / 60))}:${z(s % 60)}`; }
+function _rsbClock(at, add) { const b = _rsbSec(at.split(':').length === 2 ? at + ':00' : at); if (!Number.isFinite(b) || !Number.isFinite(add) || add < 0) return ''; const s = Math.floor(b + add) % 86400, z = (n) => String(n).padStart(2, '0'); return `${Math.floor(s / 3600)}:${z(Math.floor((s % 3600) / 60))}:${z(s % 60)}`; }
 
 // Open a post as a page. item: the whole post when the caller holds it (result_get's item, with its `detail` key).
 function _rsbGo(id, item, o) {
@@ -559,6 +567,7 @@ function _rsbSorts(c, st) {
   if (st.ct) out.push(['ct', _rsfT('chip')]);
   if (st.gt) out.push(['gt', _rsfT('gun')]);
   if (st.p) out.push(['p', _rsfT('pace')]);
+  if (st.lc) out.push(['lc', _rsfT('lapsC')]);
   for (const k of st.legKs) out.push([k, _rsbLegName(k)]);
   return out;
 }
@@ -574,6 +583,7 @@ function _rsbSortV(r, k) {
   if (k === 'ct') return sec(r.ct);
   if (k === 'gt') return sec(r.gt);
   if (k === 'p') return sec(String(r.p).split(' ')[0]);
+  if (k === 'lc') return r.lc ? -r.lc : null; // the most laps first, as the race ranks them
   return sec((r.legs.find((L) => L.k === k) || {}).t);
 }
 // The place a row shows at index n of a view of `total` rows.
@@ -590,7 +600,7 @@ function _rsbView() {
   if (B.d.big) return _rsbBigView(q);
   if (q) { const all = B.d.rows.filter((r) => _rsbHit(r, q)).sort((a, b) => _rsbSec(a.t) - _rsbSec(b.t)); return { q: true, total: all.length, more: all.length > B.lim, rows: all.slice(0, B.lim).map((r) => ({ r, p: r.r })) }; }
   let rows = B.d.rows.filter((r) => r.k === B.k && (!B.g || r.g === B.g) && (!B.ag || r.ag === B.ag) && (!B.nat || r.nat === B.nat));
-  const fin = (a, b) => (a.r || 1e9) - (b.r || 1e9) || _rsbSec(a.t) - _rsbSec(b.t), desc = B.dir === 'desc';
+  const fin = (a, b) => (a.r || 1e9) - (b.r || 1e9) || (b.lc || 0) - (a.lc || 0) || _rsbSec(a.t) - _rsbSec(b.t), desc = B.dir === 'desc';
   if (B.sort === 'finish') { rows = rows.sort(fin); if (desc) rows.reverse(); }
   else {
     const V = new Map(rows.map((r) => [r, _rsbSortV(r, B.sort)]));
@@ -695,10 +705,10 @@ function _rsbList() {
   // the columns' names, drawn on a wide screen only (the rows carry every leg's time there): each one sorts
   const colKs = _rsbColKs(st);
   const hk = (k, label, cls) => `<button type="button" class="rsb-hb${cls ? ' ' + cls : ' rsb-c'}${B.sort === k ? ' rsb-c-on' : ''}"${B.sort === k ? ` aria-sort="${B.dir === 'desc' ? 'descending' : 'ascending'}"` : ''} data-on-click="${_on('_rsbSort', k)}">${esc(label)}${B.sort === k ? `<i class="rsb-ar" aria-hidden="true">${B.dir === 'desc' ? '↓' : '↑'}</i>` : ''}</button>`;
-  const head = V.q ? '' : `<div class="rsb-hrow">${hk('finish', _rsfT('place'), 'rsb-hb-s')}${hk('name', _rsfT(c.team ? 'team' : 'name'), 'rsb-hb-s')}${colKs.map((k) => hk(k, _rsbLegName(k))).join('')}${st.ct ? hk('ct', _rsfT('chip')) : ''}${st.p ? hk('p', _rsfT('pace')) : ''}${hk('t', _rsfT(st.ct ? 'gun' : 'finish'))}<span class="rsb-c">${esc(_rsfT('behind'))}</span><span></span></div>`;
+  const head = V.q ? '' : `<div class="rsb-hrow">${hk('finish', _rsfT('place'), 'rsb-hb-s')}${hk('name', _rsfT(c.team ? 'team' : 'name'), 'rsb-hb-s')}${colKs.map((k) => hk(k, _rsbLegName(k))).join('')}${st.ct ? hk('ct', _rsfT('chip')) : ''}${st.p ? hk('p', _rsfT('pace')) : ''}${st.lc ? hk('lc', _rsfT('lapsC')) : ''}${hk('t', _rsfT(st.ct ? 'gun' : 'finish'))}<span class="rsb-c">${esc(_rsfT('behind'))}</span><span></span></div>`;
   const more = V.more ? `<button type="button" class="btn-secondary rsb-more"${V.busy ? ' disabled' : ''} data-on-click="${_on('_rsbMore')}">${esc(_rsfT(V.busy ? 'loading' : 'more'))}</button>` : '';
   const legSort = st.legKs.includes(B.sort) || B.sort === 'ct' || B.sort === 'gt';
-  host.innerHTML = `${count}${pod}<div class="rsb-table${V.q ? ' rsb-q' : ''}${legSort && !V.q ? ' rsb-legsort' : ''}" data-cssv="${_cssv({ '--rsb-cols': V.q ? '44px minmax(0,1fr) 92px 16px' : `44px minmax(0,1fr) ${colKs.map(() => '84px').join(' ')}${st.ct ? ' 84px' : ''}${st.p ? ' 104px' : ''} 92px 84px 16px` })}">${head}<ul class="rsb-list">${V.rows.map((x) => _rsbRowHtml(x, V)).join('')}</ul></div>${more}`;
+  host.innerHTML = `${count}${pod}<div class="rsb-table${V.q ? ' rsb-q' : ''}${legSort && !V.q ? ' rsb-legsort' : ''}" data-cssv="${_cssv({ '--rsb-cols': V.q ? '44px minmax(0,1fr) 92px 16px' : `44px minmax(0,1fr) ${colKs.map(() => '84px').join(' ')}${st.ct ? ' 84px' : ''}${st.p ? ' 104px' : ''}${st.lc ? ' 56px' : ''} 92px 84px 16px` })}">${head}<ul class="rsb-list">${V.rows.map((x) => _rsbRowHtml(x, V)).join('')}</ul></div>${more}`;
 }
 // The legs a wide screen gives a column each: every one, unless the race has too many (a marathon's mats stay in the opened row).
 function _rsbColKs(st) { return st.legKs.length > 5 ? [] : st.legKs; }
@@ -707,7 +717,7 @@ function _rsbRowHtml(x, V) {
   const legSort = !V.q && (st.legKs.includes(B.sort) || B.sort === 'ct' || B.sort === 'gt');
   const sub = [V.q ? `<bdi>${esc(_rsbCName(c))}</bdi>` : '', r.b ? `${esc(_rsfT('bib'))} <bdi dir="ltr">${esc(r.b)}</bdi>` : '', r.ag ? `<bdi dir="ltr">${esc(r.ag)}</bdi>` : (c.team ? esc(_rsfT('team')) : ''), r.nat ? `<bdi>${esc(_rsbNat(r.nat))}</bdi>` : '', _rsbWith(r)].filter(Boolean).join(' · ');
   const cols = V.q ? '' : _rsbColKs(st).map((k) => { const L = r.legs.find((y) => y.k === k); return `<span class="rsb-c${B.sort === k ? ' rsb-c-on' : ''}" dir="ltr">${esc(L ? L.t : '')}</span>`; }).join('')
-    + (st.ct ? `<span class="rsb-c${B.sort === 'ct' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.ct)}</span>` : '') + (st.p ? `<span class="rsb-c${B.sort === 'p' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.p)}</span>` : '');
+    + (st.ct ? `<span class="rsb-c${B.sort === 'ct' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.ct)}</span>` : '') + (st.p ? `<span class="rsb-c${B.sort === 'p' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.p)}</span>` : '') + (st.lc ? `<span class="rsb-c${B.sort === 'lc' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.lc ? String(r.lc) : '')}</span>` : '');
   const gap = V.q ? '' : `<span class="rsb-c rsb-c-gap" dir="ltr">${esc(_rsbGap(_rsbSec(r.t), st.win ? _rsbSec(st.win.t) : Infinity))}</span>`;
   return `<li class="rsb-row${open ? ' rsb-open' : ''}" data-i="${r.i}"><button type="button" class="rsb-row-b" aria-expanded="${open}" data-on-click="${_on('_rsbToggle', String(r.i))}">
       <span class="rsb-place${x.p && x.p <= 3 ? ' rsb-top' : ''}">${esc(String(x.p || '–'))}</span>
@@ -744,6 +754,7 @@ function _rsbDetail(r, c) {
   const chipS = _rsbSec(r.ct), facts = [];
   if (r.ct) { facts.push([_rsfT('gun'), r.t], [_rsfT('chip'), r.ct]); }
   else if (r.gt) { facts.push([_rsfT('chip'), r.t], [_rsfT('gun'), r.gt]); }
+  if (r.lc) facts.push([_rsfT('lapsC'), c.lc ? _rsfT('lapsOf').replace('{n}', String(r.lc)).replace('{m}', String(c.lc)) : String(r.lc), !!c.lc]);
   if (r.p) facts.push([_rsfT('pace'), r.p]);
   if (r.sp) facts.push([_rsfT('speed'), r.sp]);
   if (r.h1) facts.push([_rsfT('h1'), r.h1]);
