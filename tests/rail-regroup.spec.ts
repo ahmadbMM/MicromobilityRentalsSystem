@@ -20,13 +20,13 @@ const at = (page: Page) => new URL(page.url()).pathname;
 const people = (page: Page) => page.locator('#staff-tab-nav .tab-btn[data-stab="community"]');
 
 test.describe('@staff:shell the rail regrouped (2026-11-30)', () => {
-  test('26 entries (Results, 2026-12-01, keeps its own, after the Marketplace; Custom bikes, 2026-12-01, after the Store); Chat, Ask, Badge requests and Testimonials are not on the rail but under People', async ({ page }) => {
+  test('24 entries; Chat, Ask, Badge requests and Testimonials (and since 2026-12-08 the five folded then) are not on the rail but under People, the Store and Care', async ({ page }) => {
     await staff(page);
     const nav = page.locator('#staff-tab-nav');
     const order = await nav.locator('.tab-btn[data-stab]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.stab));
-    expect(order).toHaveLength(29); // Surveys (2026-12-08), after Results; Care (2026-12-03), after Safety feedback; Merch (2026-12-02), after Custom bikes
-    for (const k of ['chat', 'ask', 'badgereq', 'testimonials']) expect(order).not.toContain(k);
-    expect(order.slice(order.indexOf('community'), order.indexOf('community') + 4)).toEqual(['community', 'market', 'results', 'surveys']);
+    expect(order).toHaveLength(24); // 29 until 2026-12-08 (the owner: "Fold them"): Results and Surveys joined the Community desk, Custom bikes and Merch the Store, Safety feedback Care
+    for (const k of ['chat', 'ask', 'badgereq', 'testimonials', 'results', 'surveys', 'custombikes', 'merch', 'safety']) expect(order).not.toContain(k);
+    expect(order.slice(order.indexOf('community'), order.indexOf('community') + 2)).toEqual(['community', 'market']);
   });
 
   for (const [old, tab, seg] of [['/chat', 'chat', 'chat'], ['/ask', 'ask', 'ask'], ['/badge-requests', 'badgereq', 'badge-requests'], ['/testimonials', 'testimonials', 'testimonials']]) {
@@ -36,7 +36,7 @@ test.describe('@staff:shell the rail regrouped (2026-11-30)', () => {
       await expect.poll(() => at(page)).toBe(`/people/${seg}`);
       await expect(people(page)).toHaveAttribute('aria-current', 'page');
       const desk = page.locator(`#tab-${tab} #ppl-desk-nav`);
-      await expect(desk.locator('[data-ppl-desk]')).toHaveCount(4);
+      await expect(desk.locator('[data-ppl-desk]')).toHaveCount(6); // Results and Surveys too since 2026-12-08
       await expect(desk.locator(`[data-ppl-desk="${tab}"]`)).toHaveAttribute('aria-pressed', 'true');
       await expect(page.locator(`#tab-${tab} #ppl-grp [data-ppl-grp="desk"]`)).toHaveClass(/active/);
       // the new address opens it too, and a reload stays there
@@ -81,8 +81,110 @@ test.describe('@staff:shell the rail regrouped (2026-11-30)', () => {
     await expect(badge).toHaveText('99+');
     expect(await page.evaluate(`[_railBadge(0,'x'),_railBadge(99,'x').includes('>99<'),_railBadge(100,'x').includes('>99+<')]`)).toEqual(['', true, true]);
     // the sections still on the rail use the same rule
-    await page.evaluate(`S._sfsN=120;_sfsRailSync()`);
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="safety"] .tab-badge')).toHaveText('99+');
+    await page.evaluate(`S._crN=120;_crRailSync()`);
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="care"] .tab-badge')).toHaveText('99+');
+  });
+});
+
+// The second fold (2026-12-08, the owner: "Fold them"): Custom bikes and Merch are views of the Store, Safety feedback a view
+// of Care, Results and Surveys views of People's Community desk. Section ids, rights and old addresses are unchanged.
+test.describe('@staff:shell the rail folded again (2026-12-08)', () => {
+  for (const [old, tab, now, parent] of [['/custom-bikes', 'custombikes', '/store/custom-bikes', 'store'], ['/merch-orders', 'merch', '/store/merch', 'store'], ['/safety', 'safety', '/care/safety', 'care']]) {
+    test(`the old address ${old} opens the view at ${now}, ${parent} lit, the fold's row under its title`, async ({ page }) => {
+      await staff(page, old);
+      await page.waitForFunction(`S.staffTab==='${tab}'`);
+      await expect.poll(() => at(page)).toBe(now);
+      await expect(page.locator(`#staff-tab-nav .tab-btn[data-stab="${parent}"]`)).toHaveAttribute('aria-current', 'page');
+      await expect(page.locator('#staff-tab-nav .tab-btn[aria-current="page"]')).toHaveCount(1);
+      const row = page.locator(`#tab-${tab} .sec-fold`);
+      await expect(row.locator(`[data-fold-tab="${tab}"]`)).toHaveAttribute('aria-pressed', 'true');
+      await page.goto(now); // the new address opens it too
+      await page.waitForFunction(`S.view==='staff'&&S.staffTab==='${tab}'`);
+      expect(at(page)).toBe(now);
+    });
+  }
+  for (const [old, tab, seg] of [['/race-results', 'results', 'race-results'], ['/surveys', 'surveys', 'surveys']]) {
+    test(`the old address ${old} opens the view at /people/${seg}, on the Community desk`, async ({ page }) => {
+      await staff(page, old);
+      await page.waitForFunction(`S.staffTab==='${tab}'`);
+      await expect.poll(() => at(page)).toBe(`/people/${seg}`);
+      await expect(people(page)).toHaveAttribute('aria-current', 'page');
+      await expect(page.locator(`#tab-${tab} #ppl-desk-nav [data-ppl-desk="${tab}"]`)).toHaveAttribute('aria-pressed', 'true');
+      await page.goto(`/people/${seg}`);
+      await page.waitForFunction(`S.view==='staff'&&S.staffTab==='${tab}'`);
+      expect(at(page)).toBe(`/people/${seg}`);
+    });
+  }
+
+  test('the rows move between a section and its views; the numbers roll up onto the Store and Care', async ({ page }) => {
+    await staff(page, '/care');
+    await page.waitForFunction(`S.staffTab==='care'`);
+    await expect(page.locator('#tab-care .sec-fold [data-fold-tab]')).toHaveText(['Care', 'Safety feedback']);
+    await page.locator('#tab-care .sec-fold [data-fold-tab="safety"]').click();
+    await expect.poll(() => at(page)).toBe('/care/safety');
+    await page.evaluate(`S._crN=2;S._sfsN=3;_sfsRailSync()`);
+    const care = page.locator('#staff-tab-nav .tab-btn[data-stab="care"] .tab-badge');
+    await expect(care).toHaveText('5');
+    await expect(care).toHaveAttribute('title', '2 new cases · Safety feedback: 3 new');
+    await expect(page.locator('#tab-safety .sec-fold [data-fold-tab]')).toHaveText(['Care 2', 'Safety feedback 3']);
+    await page.locator('#tab-safety .sec-fold [data-fold-tab="care"]').click();
+    await expect.poll(() => at(page)).toBe('/care');
+    // the Store: its own page offers the two views, and their numbers count on its rail button
+    await page.evaluate(`S._storeReady=true;S._storeMode='full';setStaffTab('store')`);
+    await page.waitForFunction(`S.staffTab==='store'`);
+    await expect(page.locator('#tab-store .sto-grp [data-fold-tab]')).toHaveText(['Custom bikes', 'Merch']); // at the end of the Store's group row
+    await page.evaluate(`S._stoWaitN=0;S._mrcN=4;S._cbkN=1;_mrcRailSync()`);
+    const store = page.locator('#staff-tab-nav .tab-btn[data-stab="store"] .tab-badge').first();
+    await expect(store).toHaveText('5');
+    await expect(store).toHaveAttribute('title', 'Custom bikes: 1 new · Merch: 4 waiting for a check');
+    await expect(page.locator('#tab-store .sto-grp [data-fold-tab]')).toHaveText(['Custom bikes 1', 'Merch 4']);
+    await page.locator('#tab-store .sto-grp [data-fold-tab="merch"]').click();
+    await expect.poll(() => at(page)).toBe('/store/merch');
+    await expect(page.locator('#tab-merch .sec-fold [data-fold-tab]')).toHaveText(['Store', 'Custom bikes 1', /^Merch/]); // Merch's own read sets its number again
+    await page.evaluate(`setStaffTab('custombikes')`); // a bell line, a G-chord or a link from another section: as before
+    await expect.poll(() => at(page)).toBe('/store/custom-bikes');
+  });
+
+  test('rights go by the view\'s own section: Merch without the Store, Safety feedback without Care, and neither without its own', async ({ page }) => {
+    await staff(page, '/');
+    // an account limited to Bookings and Merch (Safety feedback comes with Bookings: _modIds)
+    await page.evaluate(`S._storeReady=true;S._storeMode='full';S._myView=_modIds(['queue','merch']);S._myEdit=S._myView;renderStaffTabs();`);
+    const shown = () => page.locator('#staff-tab-nav .tab-btn[data-stab]').evaluateAll((b) => b.filter((x) => (x as HTMLElement).style.display !== 'none').map((x) => (x as HTMLElement).dataset.stab));
+    const rail = await shown();
+    expect(rail).toContain('store'); // the Store's button stands for Merch
+    expect(rail).toContain('care'); // and Care's for Safety feedback
+    expect(await page.evaluate(`[_deskTabOk('store'),_deskTabOk('merch'),_deskTabOk('custombikes'),_deskTabOk('care'),_deskTabOk('safety')]`)).toEqual([false, true, false, false, true]);
+    await page.locator('#staff-tab-nav .tab-btn[data-stab="store"]').click();
+    await page.waitForFunction(`S.staffTab==='merch'`);
+    await expect.poll(() => at(page)).toBe('/store/merch');
+    await expect(page.locator('#tab-merch .sec-fold')).toHaveCount(0); // one view alone: no row, nothing else of the Store
+    await page.evaluate(`setStaffTab('store')`);
+    expect(await page.evaluate(`S.staffTab`)).toBe('merch');
+    await page.evaluate(`setStaffTab('custombikes')`);
+    expect(await page.evaluate(`S.staffTab`)).not.toBe('custombikes');
+    await page.locator('#staff-tab-nav .tab-btn[data-stab="care"]').click();
+    await page.waitForFunction(`S.staffTab==='safety'`);
+    await expect(page.locator('#tab-safety .sec-fold')).toHaveCount(0);
+    // the Store without Merch or Custom bikes: no view offered, and their addresses do not open them
+    await page.evaluate(`S._myView=['store'];S._myEdit=['store'];setStaffTab('store')`);
+    await page.waitForFunction(`S.staffTab==='store'`);
+    await expect(page.locator('#tab-store [data-fold-tab]')).toHaveCount(0);
+    expect(await shown()).toEqual(['store', 'reports', 'settings']);
+    await page.evaluate(`setStaffTab('merch')`);
+    expect(await page.evaluate(`S.staffTab`)).toBe('store');
+    // People's desk: Results alone
+    await page.evaluate(`S._myView=['results'];S._myEdit=[];setStaffTab('community')`);
+    await page.waitForFunction(`S.staffTab==='results'`);
+    await expect.poll(() => at(page)).toBe('/people/race-results');
+    expect(await shown()).toEqual(['community', 'reports', 'settings']);
+  });
+
+  test('Ctrl K names a folded view under its section and opens it', async ({ page }) => {
+    await staff(page, '/');
+    const names = await page.evaluate(`_n6tCmds().filter(c=>c.k==='gsKindGo'&&!c.sub).map(c=>c.l)`) as string[];
+    for (const l of ['Store › Custom bikes', 'Store › Merch', 'Care › Safety feedback', 'People › Results', 'People › Surveys', 'People › Chat']) expect(names).toContain(l);
+    await page.evaluate(`_n6tCmd('go','merch')`);
+    await expect.poll(() => at(page)).toBe('/store/merch');
   });
 });
 

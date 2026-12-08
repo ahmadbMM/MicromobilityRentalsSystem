@@ -73,16 +73,18 @@ test.describe('@staff:store the sections only where the database has them', () =
   test('no staff_store_ready (production): no Store or Payments on the rail, and their address opens nothing', async ({ page }) => {
     await staff(page, {});
     await expect.poll(() => page.evaluate('S._storeReady')).toBe(false);
-    expect(await railBtn(page, 'store')).toBe('none');
+    // since 2026-12-08 the Store's rail button stands for its folded views (Custom bikes, Merch: SEC_FOLD), which production has;
+    // it opens the first of them, never the Store itself
+    expect(await railBtn(page, 'store')).toBe('');
     expect(await railBtn(page, 'payments')).toBe('none');
     await page.evaluate(`setStaffTab('store')`);
-    expect(await page.evaluate('S.staffTab')).not.toBe('store');
-    expect(new URL(page.url()).pathname).not.toBe('/store');
+    expect(await page.evaluate('S.staffTab')).toBe('custombikes');
+    expect(new URL(page.url()).pathname).toBe('/store/custom-bikes');
   });
   test('the function missing (404, PGRST202) reads as absent too', async ({ page }) => {
     await staff(page, { 'rpc:staff_store_ready': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.staff_store_ready in the schema cache' } } });
     await expect.poll(() => page.evaluate('S._storeReady')).toBe(false);
-    expect(await railBtn(page, 'store')).toBe('none');
+    expect(await page.evaluate(`_deskTabOk('store')`)).toBe(false); // the rail button stays for Custom bikes and Merch (SEC_FOLD)
     expect(await railBtn(page, 'payments')).toBe('none');
   });
   test('ready: both on the rail with the orders to prepare counted, /store opens once the database says yes', async ({ page }) => {

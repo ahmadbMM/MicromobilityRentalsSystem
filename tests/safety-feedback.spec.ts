@@ -215,8 +215,9 @@ test.describe('@staff:safety the section', () => {
       F(4, { status: 'closed', kind: 'unsafe', causes: ['other_people'] })], calls: [] };
     await staff(page, db);
     const tab = page.locator('#tab-safety');
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="safety"] .tab-badge')).toHaveText('3');
-    await expect(tab.locator('.filter-pill')).toHaveText(['New 3', 'Followed up', 'Closed 1', 'All 4']);
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="care"] .tab-badge')).toHaveText('3'); // a view of Care since 2026-12-08: Care's rail number counts it
+    await expect(tab.locator('.sec-fold .filter-pill')).toHaveText(['Care', 'Safety feedback 3']);
+    await expect(tab.locator('.filter-bar .filter-pill')).toHaveText(['New 3', 'Followed up', 'Closed 1', 'All 4']);
     await expect(tab.locator('.sfs-row')).toHaveCount(3);
     // trends over every one: what happened, the causes, the averages, the session and place told twice
     const tr = tab.locator('.sfs-trends');

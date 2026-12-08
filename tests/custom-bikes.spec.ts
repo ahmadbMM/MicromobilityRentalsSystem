@@ -55,15 +55,14 @@ test.describe('@staff:custombikes the section', () => {
   test('the list: a card per request, the totals and their sum, the mobile as a WhatsApp link, the rail’s number, the status filter behind Filters', async ({ page }) => {
     const db: Db = { items: [R(3, { name: 'Omar Khalid', phone: '+447911123456', shop: [], shop_total: 0, notes: null }), R(2, { status: 'quoted', staff_note: 'Quote sent on WhatsApp' }), R(1)], calls: [] };
     await staff(page, db);
-    await expect(page).toHaveURL(/\/custom-bikes$/);
+    await expect(page).toHaveURL(/\/store\/custom-bikes$/); // a view of the Store since 2026-12-08: the old /custom-bikes opens it there
     await expect(tab(page).locator('h1.page-title')).toHaveText('Custom bikes');
     await expect(tab(page).locator('.cbk-row')).toHaveCount(3);
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="custombikes"] .snav-lbl')).toContainText('Custom bikes');
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="custombikes"] .tab-badge')).toHaveText('2'); // the new ones
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="custombikes"] .snav-ico svg')).toHaveCount(1); // its own drawn mark, no emoji
-    // the rail: in Money, right after the Store
-    const order = await page.locator('#staff-tab-nav .tab-btn[data-stab]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.stab));
-    expect(order[order.indexOf('store') + 1]).toBe('custombikes');
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="custombikes"]')).toHaveCount(0); // no rail button of its own: the Store's is lit and carries its number
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="store"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="store"] .tab-badge')).toHaveText('2'); // the new ones
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="store"] .tab-badge')).toHaveAttribute('title', 'Custom bikes: 2 new');
+    await expect(tab(page).locator('.sec-fold [data-fold-tab="custombikes"]')).toHaveText('Custom bikes 2');
     // a card: reference, name, when it came (Riyadh: 18:30 UTC is 21:30), the status, the mobile, the two totals and their sum
     const c1 = card(page, 1);
     await expect(c1.locator('.cbk-ref')).toHaveText('CB-0001');
@@ -140,7 +139,7 @@ test.describe('@staff:custombikes the section', () => {
     await expect.poll(() => calls(db, 'staff_custom_bike_set').length).toBe(1);
     expect(calls(db, 'staff_custom_bike_set')[0].body).toEqual({ p_id: 1, p_status: 'contacted', p_note: null });
     await expect(c1.locator('.cbk-pill')).toHaveText('Contacted');
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="custombikes"] .tab-badge')).toHaveCount(0); // none new any more
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="store"] .tab-badge')).toHaveCount(0); // none new any more
     await expect(c1.locator('.cbk-det')).toBeVisible(); // the card stays open
     // the note, as typed
     await c1.locator('#cbk-note-1').fill('  Called, wants a quote by Thursday ');
@@ -193,7 +192,7 @@ test.describe('@staff:custombikes the section', () => {
     await staff(page, db);
     await expect(tab(page).locator('.empty-state.es-err')).toContainText('Could not load the custom bike requests.');
     await expect(tab(page).locator('.cbk-row')).toHaveCount(0);
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="custombikes"] .tab-badge')).toHaveCount(0);
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="store"] .tab-badge')).toHaveCount(0);
     // another section opens as ever, and coming back still says so
     await page.evaluate(`setStaffTab('queue')`);
     await expect(page.locator('#tab-queue')).toHaveClass(/active/);
@@ -203,7 +202,7 @@ test.describe('@staff:custombikes the section', () => {
     db.absent = false;
     await tab(page).locator('.es-err button').click();
     await expect(card(page, 1)).toBeVisible();
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="custombikes"] .tab-badge')).toHaveText('1');
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="store"] .tab-badge')).toHaveText('1');
     expect(errors).toEqual([]);
   });
 
@@ -236,7 +235,7 @@ test.describe('@staff:custombikes the section', () => {
     const db: Db = { items: [R(1)], calls: [] };
     await staff(page, db, { cq_lang: 'ar' });
     await page.evaluate(`setLang('ar')`);
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="custombikes"] .snav-lbl')).toContainText('الدراجات المخصّصة');
+    await expect(tab(page).locator('.sec-fold [data-fold-tab="custombikes"]')).toContainText('الدراجات المخصّصة');
     await expect(tab(page).locator('h1.page-title')).toHaveText('الدراجات المخصّصة');
     const c1 = card(page, 1);
     await expect(c1.locator('.cbk-pill')).toHaveText('جديد');

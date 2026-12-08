@@ -245,7 +245,7 @@ test.describe('@staff:merch the Merch section', () => {
     await staff(page, db);
     await expect(tab(page).locator('h1.page-title')).toHaveText('Merch');
     await expect(tab(page).locator('.mrc-row')).toHaveCount(2); // the Waiting pill
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="merch"] .tab-badge')).toHaveText('2');
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="store"] .tab-badge')).toHaveText('2');
     const r1 = row(page, 1);
     await expect(r1.locator('.mrc-check')).toContainText('A screenshot is not proof');
     await expect(r1.locator('.mrc-check')).toContainText('SAR 264');
@@ -257,7 +257,7 @@ test.describe('@staff:merch the Merch section', () => {
     await expect.poll(() => calls(db, 'staff_merch_decide').length).toBe(1);
     expect(calls(db, 'staff_merch_decide')[0].body).toEqual({ p_id: 1, p_action: 'approve', p_reply: null });
     await expect(row(page, 1)).toHaveCount(0); // left the Waiting pill
-    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="merch"] .tab-badge')).toHaveText('1');
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="store"] .tab-badge')).toHaveText('1');
     const r2 = row(page, 2);
     await r2.locator('.mrc-reject').click();
     await r2.locator('#mrc-reply-2').fill('We could not find the transfer');

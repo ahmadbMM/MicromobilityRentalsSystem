@@ -39,7 +39,7 @@ test.describe('@staff:store ui30 the Store', () => {
   test('the views sit in four named groups, the open group\'s views under them; a phone has cells three to a row', async ({ page }) => {
     await staff(page, { 'rpc:staff_store_orders': [order('o1', 1001, 'paid')] });
     await page.evaluate(`setStaffTab('store')`);
-    await expect(sec(page).locator('.sto-grp .filter-pill')).toHaveText([/^Sales/, /^Catalogue/, /^Marketing/, /^Setup/]);
+    await expect(sec(page).locator('.sto-grp .filter-pill')).toHaveText([/^Sales/, /^Catalogue/, /^Marketing/, /^Setup/, /^Custom bikes/, /^Merch/]); // the Store's two folded views end the row (2026-12-08): six cells, still two rows on a phone
     await expect(sec(page).locator('[data-sto-grp="sell"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(sec(page).locator('.sto-sub .filter-pill').first()).toHaveText(/^Orders/);
     await expect(sec(page).locator('.page-sub')).toBeVisible();

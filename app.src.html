@@ -370,14 +370,16 @@ window.mmLoading=(function(){
   <nav class="tab-nav" id="staff-tab-nav" aria-label="Staff sections">
     <!-- Six groups since 2026-11-10 (the owner, staff round s10, D7): Today, Fleet, Money, People, Partners & web, Admin.
          Markup only: the section ids, paths, G-key chords and ROLE_TABS are unchanged. 24 entries since 2026-11-30 (the owner:
-         regroup the rail): Badge requests, Ask, Testimonials and Chat are People's "Community desk" sub-views (PPL_DESK). -->
+         regroup the rail): Badge requests, Ask, Testimonials and Chat are People's "Community desk" sub-views (PPL_DESK).
+         24 again since 2026-12-08 (it had grown to 29; the owner: "Fold them"): Results and Surveys joined the Community desk,
+         Custom bikes and Merch are views of the Store, and Safety feedback is a view of Care (SEC_FOLD). The rule: a new feature
+         is a view of an existing section unless it has its own daily queue. -->
     <span class="snav-group" data-group="snavToday" role="heading" aria-level="2">Today</span>
     <button class="tab-btn"        data-stab="dashboard" data-on-click='["setStaffTab","dashboard"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Dashboard</span></button>
     <button class="tab-btn active" data-stab="queue"     data-on-click='["setStaffTab","queue"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Bookings</span></button>
     <button class="tab-btn"        data-stab="waitlist"  data-on-click='["setStaffTab","waitlist"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Waitlist</span></button>
     <button class="tab-btn"        data-stab="sessions"  data-on-click='["setStaffTab","sessions"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Sessions</span></button>
     <button class="tab-btn"        data-stab="lockers"   data-on-click='["setStaffTab","lockers"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Lockers</span></button>
-    <button class="tab-btn"        data-stab="safety"    data-on-click='["setStaffTab","safety"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Safety feedback</span></button>
     <button class="tab-btn"        data-stab="care"      data-on-click='["setStaffTab","care"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Care</span></button>
     <button class="tab-btn"        data-stab="volunteers" data-on-click='["setStaffTab","volunteers"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Volunteers</span></button>
     <span class="snav-group" data-group="snavFleet" role="heading" aria-level="2">Fleet</span>
@@ -388,13 +390,9 @@ window.mmLoading=(function(){
     <button class="tab-btn"        data-stab="cashier"   data-on-click='["setStaffTab","cashier"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Sales</span></button>
     <button class="tab-btn"        data-stab="payments"  data-on-click='["setStaffTab","payments"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Payments</span></button>
     <button class="tab-btn"        data-stab="store"     data-on-click='["setStaffTab","store"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Store</span></button>
-    <button class="tab-btn"        data-stab="custombikes" data-on-click='["setStaffTab","custombikes"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Custom bikes</span></button>
-    <button class="tab-btn"        data-stab="merch" data-on-click='["setStaffTab","merch"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Merch</span></button>
     <span class="snav-group" data-group="snavPeople" role="heading" aria-level="2">People</span>
     <button class="tab-btn"        data-stab="community" data-on-click='["setStaffTab","community"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">People</span></button>
     <button class="tab-btn"        data-stab="market"    data-on-click='["setStaffTab","market"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Marketplace</span></button>
-    <button class="tab-btn"        data-stab="results"   data-on-click='["setStaffTab","results"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Results</span></button>
-    <button class="tab-btn"        data-stab="surveys"   data-on-click='["setStaffTab","surveys"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Surveys</span></button>
     <span class="snav-group" data-group="snavPartners" role="heading" aria-level="2">Partners &amp; web</span>
     <button class="tab-btn"        data-stab="vendors"       data-on-click='["setStaffTab","vendors"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Vendors</span></button>
     <button class="tab-btn"        data-stab="ambassadors" data-on-click='["setStaffTab","ambassadors"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Ambassadors</span></button>
@@ -8407,8 +8405,14 @@ const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',wa
 // section ids (rights, G-chords, the palette and the bell open them as before) and are drawn as People's sub-views at
 // /people/<segment>; their old addresses (/chat, /ask, /badge-requests, /testimonials) still open them, and the first paint
 // writes the new address. Their numbers roll up onto People's rail count (_pplTabLabel).
-const PPL_DESK=['chat','ask','badgereq','testimonials'];
-const PPL_DESK_SEG={chat:'chat',ask:'ask',badgereq:'badge-requests',testimonials:'testimonials'};
+const PPL_DESK=['chat','ask','badgereq','testimonials','results','surveys']; // Results and Surveys since 2026-12-08 (/race-results, /surveys before)
+const PPL_DESK_SEG={chat:'chat',ask:'ask',badgereq:'badge-requests',testimonials:'testimonials',results:'race-results',surveys:'surveys'};
+// The same fold for two more sections (2026-12-08, the owner: "Fold them"): Custom bikes and Merch are views of the Store at
+// /store/custom-bikes and /store/merch, Safety feedback a view of Care at /care/safety. Each keeps its section id (rights,
+// the palette, the bell and setStaffTab open it as before) and its old address (/custom-bikes, /merch-orders, /safety) still
+// opens it; the parent's rail button is lit on it and carries its number (_secFoldWaits).
+const SEC_FOLD={custombikes:'store',merch:'store',safety:'care'};
+const SEC_FOLD_SEG={custombikes:'custom-bikes',merch:'merch',safety:'safety'};
 const CUST_PATHS={register:'reserve',myrides:'my-bookings',account:'account',members:'members',rsec:'results'}; // rsec: the Results section (2026-12-08), /results and /results/leaderboards
 // The account page's three parts (the owner, 2026-11-09): Account at /account, then /account/stats and /account/badges.
 const ACC_VIEWS=['account','stats','badges'];
@@ -8499,7 +8503,7 @@ function _setSub(tab,seg){
   else if(tab==='waitlist')S._wlPage=key;
 }
 function _pathFor(st){
-  if(st.view==='staff'){const b=PPL_DESK_SEG[st.stab]?'people/'+PPL_DESK_SEG[st.stab]:STAFF_PATHS[st.stab]||'bookings';return'/'+b+(st.sub?'/'+st.sub:'');}
+  if(st.view==='staff'){const b=PPL_DESK_SEG[st.stab]?'people/'+PPL_DESK_SEG[st.stab]:_own(SEC_FOLD,st.stab)?STAFF_PATHS[SEC_FOLD[st.stab]]+'/'+SEC_FOLD_SEG[st.stab]:STAFF_PATHS[st.stab]||'bookings';return'/'+b+(st.sub?'/'+st.sub:'');}
   if(st.view==='customer')return'/'+(CUST_PATHS[st.ctab]||'reserve')+((st.ctab==='account'||st.ctab==='rsec')&&st.sub?'/'+st.sub:'');
   return st.auth==='signup'?'/'+SIGNUP_PATH:'/';
 }
@@ -8521,6 +8525,7 @@ function _parsePath(pathname){
   const sub=segs.slice(1).join('/');
   if(segs[0]==='community'&&sub==='stats')return{view:'staff',stab:'analytics',sub:'community'};
   if(stab==='community'){const d=PPL_DESK.find(k=>PPL_DESK_SEG[k]===segs[1]);if(d)return{view:'staff',stab:d,sub:segs.slice(2).join('/')};} // People's Community desk
+  {const d=Object.keys(SEC_FOLD).find(k=>SEC_FOLD[k]===stab&&SEC_FOLD_SEG[k]===segs[1]);if(d)return{view:'staff',stab:d,sub:segs.slice(2).join('/')};} // the Store's and Care's folded views (SEC_FOLD)
   if(stab==='history'&&sub==='customers')return{view:'staff',stab:'community',sub:'activity'};
   // Sessions was a view of Bookings until 2026-11-06: /bookings/sessions and its calendar open the section.
   if(stab==='queue'&&(sub==='sessions'||sub==='sessions/calendar'))return{view:'staff',stab:'sessions',sub:sub==='sessions'?'':'calendar'};
@@ -18196,6 +18201,7 @@ function setStaffTab(tab,o){
   if(tab==='market'&&S._mkMode===undefined)S._mkWant=Date.now(); // the Marketplace, asked for before the database said it has it: opened once it does (_mkProbe), when asked for: an answer that comes much later leaves the page where the staffer is
   if((tab==='store'||tab==='payments')&&S._storeReady===undefined)S._stoWant=tab; // asked before the database said it has them: opened once it does (_stoProbe)
   if(tab==='community'&&!_deskTabOk(tab)){const d=_pplDeskTabs()[0];if(d)tab=d;} // People's rail button for an account with only its Community desk views
+  if((tab==='store'||tab==='care')&&!_deskTabOk(tab)){const d=_secFoldTabs(tab)[0];if(d)tab=d;} // the Store's or Care's rail button for an account with only a folded view of it (SEC_FOLD)
   if(!_deskTabOk(tab)){_n6uNoTab(tab);tab=_firstTab();} // Front Desk mode: only its own sections (DESK_TABS); an account: only its own list
   if(tab==='queue'&&S.staffTab!=='queue')_autoSelectSession(); // opening the queue: back to the current session
   if(tab==='queue'&&o&&o.sid&&o.sid!=='all'&&!String(o.sid).startsWith('pm:')){if(S.queueView==='petromin')S.queueView='bookings';_sfDayGuard(o.sid);S.sfSession=o.sid;S.sfLimit=150;S._sfPicked=true;} // setSfSession's state, without its paint
@@ -18719,7 +18725,7 @@ function renderStaffTabs(){
   document.getElementById('staff-tab-nav').classList.toggle('desk-mode',_desk); // ERP rail: suite labels hide in Front Desk mode
   document.querySelectorAll('#staff-tab-nav .tab-btn').forEach(b=>{
     b.style.display=_railTabOk(b.dataset.stab)?'':'none';
-    const _on=b.dataset.stab===S.staffTab||b.dataset.stab==='community'&&PPL_DESK.includes(S.staffTab); // People is lit on its Community desk views too
+    const _on=b.dataset.stab===S.staffTab||b.dataset.stab==='community'&&PPL_DESK.includes(S.staffTab)||_own(SEC_FOLD,S.staffTab)&&SEC_FOLD[S.staffTab]===b.dataset.stab; // People is lit on its Community desk views too, the Store and Care on their folded views
     b.classList.toggle('active',_on);
     if(_on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
@@ -20939,7 +20945,8 @@ function _n6tCmds(){
   if(edQ){const sid=_currentSessId(),s=sid&&sid!=='all'?_sessGet(sid):null;if(s&&String(s.session_date||s.id).slice(0,10)===todayStr()&&_coCount(sid))act(t('gsCmdCloseOut'),['_n6tCmd','closeout',sid],_evName(s));}
   [..._staffSections(),'settings'].filter(_deskTabOk).forEach(k=>{
     const nm=k==='settings'?t('tabSettings'):_sectionName(k),lk=k==='settings'?'tabSettings':SECTION_KEY[k],g=_n6uGoKey(k);
-    out.push({k:'gsKindGo',l:nm,go:['_n6tCmd','go',k],sc:g?'G '+g.toUpperCase():'',a:_gsAka(k,lk)});
+    const par=PPL_DESK.includes(k)?'community':_own(SEC_FOLD,k)?SEC_FOLD[k]:''; // a folded view says where it lives: "People › Chat", "Store › Merch"
+    out.push({k:'gsKindGo',l:par?_sectionName(par)+' › '+nm:nm,go:['_n6tCmd','go',k],sc:g?'G '+g.toUpperCase():'',a:_gsAka(k,lk)});
     String(GS_SUBS[k]||'').split(' ').forEach(p=>{const[v,vk]=p.split(':');if(vk&&_gsSubOk(k,v))out.push({k:'gsKindGo',l:nm+' › '+t(vk),go:['_n6tCmd','sub',k,v],sub:1,a:_gsAka(k,lk)});});
   });
   return out;
@@ -29393,7 +29400,7 @@ function renderStore(){
   const G=S._stoNav=STO_GROUPS.map(([g,l,vs])=>[g,l,vs.filter(shown)]).filter(x=>x[2].length),grp=G.find(x=>x[2].includes(v))||G[0]; // S._stoNav: what the nav offers (specs read it)
   const gtab=([g,l,vs])=>{const on=grp&&grp[0]===g,c=vs.reduce((a,k)=>a+(Number(n[k])||0),0);return`<button type="button" class="filter-pill${on?' active':''}" aria-pressed="${!!on}" data-sto-grp="${g}" data-on-click="${_on("_stoView",vs[0])}">${esc(t(l))}${c?` <span class="tab-badge">${c}</span>`:''}</button>`;};
   el.innerHTML=`${_secHead(esc(t('tabStore')),esc(t('stoSub')),head?`<div class="sto-head-acts">${head}</div>`:'','sto-head')}
-    <div class="filter-bar sto-views"><div class="filter-row sec-tabs cmy-nav sto-grp">${G.map(gtab).join('')}</div>${grp&&grp[2].length>1?`<div class="filter-row sec-tabs cmy-nav sto-sub">${grp[2].map(tab).join('')}</div>`:''}</div>
+    <div class="filter-bar sto-views"><div class="filter-row sec-tabs cmy-nav sto-grp">${G.map(gtab).join('')}${_secFoldPills('store')}</div>${grp&&grp[2].length>1?`<div class="filter-row sec-tabs cmy-nav sto-sub">${grp[2].map(tab).join('')}</div>`:''}</div>
     <div class="form-section ws-mt0">${body()}</div>`;
   const k=fid&&document.getElementById(fid);
   if(k){try{k.focus({preventScroll:true});if(sel!=null&&k.setSelectionRange)k.setSelectionRange(sel,sel);}catch(_){}}
@@ -33491,7 +33498,7 @@ function _pplGrpRow(on){
   const h=(_deskTabOk('community')?PPL_GROUPS.map(([g,k,vs])=>b(g,esc(t(k))+(g==='accounts'?n(_pplWaitN()):''),'setCommTab',vs[0])).join(''):'')+(D.length?b('desk',esc(t('pplGrpDesk'))+n(dn),'setStaffTab',D[0]):'');
   return`<div class="filter-row cmy-nav" id="ppl-grp">${h}</div>`;
 }
-const PPL_DESK_NM={chat:'chsRail',ask:'tabAsk',badgereq:'bdrStTitle',testimonials:'qtTitle'};
+const PPL_DESK_NM={chat:'chsRail',ask:'tabAsk',badgereq:'bdrStTitle',testimonials:'qtTitle',results:'rsxTitle',surveys:'svsTitle'};
 // What waits on the desk, for People's rail number and its title (_pplTabLabel reaches it by a built name): [count, words].
 function _pplDeskWaits(){const W={chat:'chsWaitN',ask:'tabAskWait',badgereq:'bdrStWaitN',testimonials:'qtWaitN'};return _pplDeskTabs().map(k=>[_pplDeskN(k),k]).filter(x=>x[0]>0).map(([x,k])=>[x,t(PPL_DESK_NM[k])+': '+t(W[k]).replace('{0}',x)]);}
 function _pplDeskRow(cur){
@@ -33556,8 +33563,8 @@ function _sfsCountSet(d){
   try{_ntSync();}catch(_){}
 }
 // The rail's name and the new ones, in the language on screen (the label loop in render() leaves it alone).
-function _svsRailSync(){_railCount('surveys',t('svsTitle'),0,'');} // Surveys' name on the rail (2026-12-08); the section itself is the part staff-parts/surveys.js
-function _sfsRailSync(){const n=S._sfsN|0;_railCount('safety',t('sfsTitle'),n,t('sfsNewN').replace('{0}',n));}
+function _svsRailSync(){_pplRailSync();} // Surveys' name on the rail (2026-12-08); the section itself is the part staff-parts/surveys.js
+function _sfsRailSync(){_crRailSync();} // Safety feedback is a view of Care since 2026-12-08: its new ones count on Care's rail number
 // ── Safety feedback, the staff section (the user, 2026-11-21: "i dont want it to be an incident report but more of a way
 // we can gather info and feedback on how we can make our services better and safer and more responsive"; migration
 // 20261121400000) ──
@@ -33748,7 +33755,7 @@ function renderSafety(){
         f:[main,adv,[..._fS(_sfsV,'kind cause sev'),..._fS(_sfsV,'sess from to',true)],renderSafety],views:'safety',csv:_on('_sfsCsv')})}</div>
       <div id="sfs-list">${_sfsListHtml()}</div>`;
   }
-  el.innerHTML=`${_secHead(esc(t('sfsTitle')),esc(t('sfsSub')))}<div class="form-section ws-mt0">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('sfsTitle')),esc(t('sfsSub')))}${_secFoldRow('safety')}<div class="form-section ws-mt0">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
 }
 // ── Care: low ratings become cases (the user, 2026-12-03: the customer experience study's S01-S12; migration 20261203160000) ──
@@ -34027,7 +34034,7 @@ function renderCare(){
   else if(tab==='set'){_crOwnersLoad();body=_crSetHtml();}
   else if(tab==='ft'||tab==='review')body=`<div id="cr-host" class="cr-host">${skeletonList()}</div>`;
   else body=_crCasesHtml();
-  el.innerHTML=`${_secHead(esc(t('crTitle')),esc(t('crSub')))}${nav}<div class="form-section ws-mt0">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('crTitle')),esc(t('crSub')))}${_secFoldRow('care')}${nav}<div class="form-section ws-mt0">${body}</div>`;
   // the Care lists build's two tabs draw into the host (named by text: they live in that build's code)
   if(tab==='ft'||tab==='review'){const f=globalThis[tab==='ft'?'_sft'+'Render':'_cxReview'+'Render'],h=document.getElementById('cr-host');if(h){if(typeof f==='function')f(h);else h.innerHTML=_emptyState(esc(t('crSoon')));}}
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
@@ -34062,7 +34069,7 @@ async function _mrcCount(force){
   else if(r&&r.error&&_rpcAbsent(r.error))S._mrcGone=true;
   _mrcRailSync();
 }
-function _mrcRailSync(){const n=S._mrcN|0;_railCount('merch',t('mrcTitle'),n,t('mrcWaitN').replace('{0}',n));}
+function _mrcRailSync(){_stoTabLabelSync();_secFoldSync();} // Merch is a view of the Store since 2026-12-08: its orders waiting count on the Store's rail number
 // ── Merch, the staff section (2026-12-02, migration 20261202120000) ──────────────────────────────────────────────────
 // /merch-orders, in Money after Custom bikes (the part staff-parts/merch.js). The MMC x KAUST collection the riders order
 // on the booking app and micromobility.sa (rider-merch.js): three parts on one switch.
@@ -34834,7 +34841,7 @@ function renderMerch(){
     else if(!S._mrcCfg){_mrcCfgLoad();body=S._mrcCfgErr?_loadErr(esc(t('mrcLoadErr')),_on('_mrcCfgLoad',true)):skeletonList();}
     else body=W.tab==='stock'?_mrcStockHtml():_mrcSettingsHtml();
   }
-  el.innerHTML=`${_secHead(esc(t('mrcTitle')),esc(t('mrcSub')))}<div class="form-section mrc-sec"><div class="mrc-seg" role="group" aria-label="${esc(t('mrcTitle'))}">${seg}</div>${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('mrcTitle')),esc(t('mrcSub')))}${_secFoldRow('merch')}<div class="form-section mrc-sec"><div class="mrc-seg" role="group" aria-label="${esc(t('mrcTitle'))}">${seg}</div>${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
 }
 // ── Surveys, the staff section (2026-12-08, migration 20261208100000) ─────────────────────────────────────────────
@@ -35493,7 +35500,7 @@ function renderSurveys(){
   if(!A.booted){A.booted=1;try{const v=new URL(location.href).searchParams.get('survey');if(v){const p=v.split('.');A.want={id:p[0],tab:p[1]||''};}}catch(_){}}
   _svsLoad();
   const a=document.activeElement,fid=a&&a.id&&el.contains(a)?a.id:'';let pos=null;try{pos=fid&&/^(text|search)$/.test(a.type||'')||fid&&a.tagName==='TEXTAREA'?a.selectionStart:null;}catch(_){}
-  el.innerHTML=`${_secHead(esc(t('svsTitle')),esc(t('svsSub')))}<div class="form-section svs-sec">${A.cur?_svsEdHtml():_svsListBody()}</div>`;
+  el.innerHTML=`${_secHead(esc(t('svsTitle')),esc(t('svsSub')))}${_pplDeskHead('surveys')}<div class="form-section svs-sec">${A.cur?_svsEdHtml():_svsListBody()}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
   _svsAddr();
 }
@@ -35724,7 +35731,7 @@ async function _cbkCount(force){
   _cbkRailSync();
 }
 // The rail's name and the new ones, in the language on screen (the label loop in render() leaves it alone).
-function _cbkRailSync(){const n=S._cbkN|0;_railCount('custombikes',t('cbkTitle'),n,t('cbkNewN').replace('{0}',n));}
+function _cbkRailSync(){_stoTabLabelSync();_secFoldSync();} // Custom bikes is a view of the Store since 2026-12-08: its new requests count on the Store's rail number
 // ── Custom bikes, the staff section (2026-12-01, migration 20261201235500) ─────────────────────────────────────────
 // /custom-bikes, in Money after the Store on the rail (the part staff-parts/custombike.js). The website's custom bike
 // designer (micromobility.sa/custom-bike) sends a rider's design of a road bike through custom_bike_request; staff read
@@ -35859,7 +35866,7 @@ function renderCustomBikes(){
     body=`<div class="filter-bar">${listToolbar({key:'cbk',q:{v:W.q,fn:_on('_cbkQ',_P('value')),ph:t('cbkSearch')},f:[main,'',_fS(_cbkV,'st'),renderCustomBikes]})}</div>
       <div class="ca-list" id="cbk-list">${_cbkListHtml()}</div>`;
   }
-  el.innerHTML=`${_secHead(esc(t('cbkTitle')))}<div class="form-section cbk-sec">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('cbkTitle')))}${_secFoldRow('custombikes')}<div class="form-section cbk-sec">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
 }
 // ── Testimonials, the staff section (the user, 2026-11-18; migration 20261119120000) ─────────────────────────────────
@@ -35915,7 +35922,7 @@ function renderResults(){
   else if(!S._rsx)body=S._rsxErr?_loadErr(t('errConnection'),_on('_rsxLoad',true)):_ldg();
   else body=`<div class="tsm-top-acts rsx-top">${_editOk('results')?`<button type="button" class="btn-sm btn-primary rsx-new" data-on-click="${_on('_rsxEdit','')}">${esc(t('rsxNew'))}</button>`:''}</div>
     <div id="rsx-list">${S._rsx.length?S._rsx.map(_rsxRow).join(''):`<div class="am-meta tsm-none">${esc(t('rsxNone'))}</div>`}</div>`;
-  el.innerHTML=`<h1 class="page-title">${esc(t('rsxTitle'))}</h1><div class="form-section ws-mt0">${body}</div>`;
+  el.innerHTML=`<h1 class="page-title">${esc(t('rsxTitle'))}</h1>${_pplDeskHead('results')}<div class="form-section ws-mt0">${body}</div>`;
 }
 // Results and links (2026-12-06, migration 20261207003000): a post's whole race edited by hand or loaded from the organiser's
 // page, and its rows linked to accounts. Its own file, fetched when first opened (staff-results.js, RSXM_V); S._rsxm = {id, ...}
@@ -63338,7 +63345,7 @@ function _crMkSet(L){
   S._crMk=m;S._crMkV=(S._crMkV|0)+1;
   if(S.view==='staff'&&S.staffTab==='queue')try{renderStaffQueue();}catch(_){}
 }
-function _crRailSync(){const n=S._crN|0;_railCount('care',t('crTitle'),n,t('crNewN').replace('{0}',n));}
+function _crRailSync(){const c=_deskTabOk('care')?S._crN|0:0,W=c?[t('crNewN').replace('{0}',c)]:[];let n=c;_secFoldWaits('care').forEach(([x,l])=>{n+=x;W.push(l);});_railCount('care',t('crTitle'),n,W.join(' · '));_secFoldSync();} // Care's number adds Safety feedback's, its folded view (SEC_FOLD, 2026-12-08)
 // The bell (the lowrate kind, Settings' switch kept): one line a NEW case (gone once it leaves New), one more when it is
 // past its 24 hours, and for admins one line for every make-it-right of the last 7 days (care_remedy, Q06).
 function _crBell(add){
@@ -87187,7 +87194,30 @@ function _pplTabLabel(){
 // A rail button's number (2026-11-30): one rule everywhere, 99+ above 99. aria: the title is its name too.
 function _railBadge(n,title,aria,cls){n=Math.floor(Number(n))||0;return n>0?` <span class="tab-badge${cls?' '+cls:''}" title="${esc(title)}"${aria?` aria-label="${esc(title)}"`:''}>${n>99?'99+':n}</span>`:'';}
 // Who sees People on the rail: People's own views, or any of its Community desk views.
-function _railTabOk(k){return _deskTabOk(k)&&_simpleTabOk(k)||k==='community'&&_pplDeskTabs().length>0;}
+function _railTabOk(k){return _deskTabOk(k)&&_simpleTabOk(k)||k==='community'&&_pplDeskTabs().length>0||_secFoldTabs(k).length>0;}
+// The Store's and Care's folded views (SEC_FOLD, 2026-12-08) this account can open, each by its own section's right.
+function _secFoldTabs(p){return Object.keys(SEC_FOLD).filter(k=>SEC_FOLD[k]===p&&_deskTabOk(k)&&_simpleTabOk(k));}
+function _secFoldN(k){return k==='merch'?S._mrcN|0:k==='custombikes'?S._cbkN|0:k==='safety'?S._sfsN|0:k==='care'&&_deskTabOk('care')?S._crN|0:0;}
+// What waits on a section's folded views, for its rail number and that number's title: [count, words].
+function _secFoldWaits(p){const W={merch:'mrcWaitN',custombikes:'cbkNewN',safety:'sfsNewN'};return _secFoldTabs(p).map(k=>[_secFoldN(k),k]).filter(x=>x[0]>0).map(([x,k])=>[x,_sectionName(k)+': '+t(W[k]).replace('{0}',x)]);}
+// The row under the title of a section with folded views and of each of those views: the section, then its views, the one
+// on screen lit. An account with one of them alone sees no row.
+function _secFoldRow(cur){
+  const p=_own(SEC_FOLD,cur)?SEC_FOLD[cur]:cur,T=(_deskTabOk(p)&&_simpleTabOk(p)?[p]:[]).concat(_secFoldTabs(p));
+  if(T.length<2)return'';
+  return`<div class="ppl-desk sec-fold" data-sec-fold="${p}" data-k="${T.map(k=>k+_secFoldN(k)).join(' ')}"><div class="filter-row cmy-nav">${T.map(k=>_secFoldPill(k,cur)).join('')}</div></div>`;
+}
+function _secFoldPill(k,cur){return`<button type="button" class="filter-pill${cur===k?' active':''}" aria-pressed="${cur===k}" data-fold-tab="${k}" data-on-click="${_on('setStaffTab',k)}">${esc(_sectionName(k))}${_cnt(_secFoldN(k))}</button>`;}
+// The Store's own page has no row to spare on a phone: its folded views are pills at the end of its group row.
+function _secFoldPills(p){return _deskTabOk(p)?_secFoldTabs(p).map(k=>_secFoldPill(k,p)).join(''):'';}
+// A count changed: the row on screen, when its numbers did.
+function _secFoldSync(){
+  if(S.view!=='staff'||!/^[a-z]+$/.test(String(S.staffTab)))return;
+  if(S.staffTab==='store'){document.querySelectorAll('#tab-store .sto-grp [data-fold-tab]').forEach(b=>{b.innerHTML=esc(_sectionName(b.dataset.foldTab))+_cnt(_secFoldN(b.dataset.foldTab));});return;}
+  const d=document.querySelector('#tab-'+S.staffTab+' .sec-fold');if(!d)return;
+  const h=_secFoldRow(S.staffTab),k=/ data-k="([^"]*)"/.exec(h);
+  if(k&&k[1]!==d.dataset.k)d.outerHTML=h;
+}
 function _pplTabLabelSync(){const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="community"] .snav-lbl');if(l)l.innerHTML=_pplTabLabel();}
 // ── People, second review (2026-11-06): a likely duplicate while making an account, what needs staff today, a find box
 // that goes by keys, one timeline per person, when someone was last messaged, how complete a profile is, faster
@@ -94706,7 +94736,8 @@ async function _stoCounts(force){
   _stoTabLabelSync();try{_ntSync();}catch(_){}
   {const f=globalThis['_stoAq'+'Tick'];if(typeof f==='function')f();} // "I'm here" at the showroom (2026-11-18, N14): the store part's read, by name
 }
-function _stoTabLabel(k){const n=k==='store'?S._stoWaitN||0:S._payOwedN||0,w=t(k==='store'?'stoWaitBadge':'payOwedBadge').replace('{0}',n),a=k==='store'?S._stoArrN||0:0,aw=t('stoArrBadge').replace('{0}',a);return esc(t(k==='store'?'tabStore':'tabPayments'))+_railBadge(n,w,1)+_railBadge(a,aw,1,'sto-arr-badge');}
+function _stoTabLabel(k){let n=k==='store'?(_deskTabOk('store')?S._stoWaitN||0:0):S._payOwedN||0,w=t(k==='store'?'stoWaitBadge':'payOwedBadge').replace('{0}',n);if(k==='store'){const W=n?[w]:[];_secFoldWaits('store').forEach(([x,l])=>{n+=x;W.push(l);});if(W.length)w=W.join(' · ');} // the Store's number adds its folded views' (Custom bikes, Merch: SEC_FOLD)
+  const a=k==='store'?S._stoArrN||0:0,aw=t('stoArrBadge').replace('{0}',a);return esc(t(k==='store'?'tabStore':'tabPayments'))+_railBadge(n,w,1)+_railBadge(a,aw,1,'sto-arr-badge');}
 function _stoTabLabelSync(){['store','payments'].forEach(k=>{const l=document.querySelector(`#staff-tab-nav .tab-btn[data-stab="${k}"] .snav-lbl`);if(l)l.innerHTML=_stoTabLabel(k);});}
 // A booking the rider paid online (pay_method 'online', set by the payment itself): the desk shows it, never changes how
 // it was paid (the database refuses with PAID_ONLINE), and refunds it through the website (Payments).

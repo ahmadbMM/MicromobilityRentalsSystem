@@ -107,23 +107,23 @@ const openResults = async (page: Page, id = 7) => { await card(page, id).locator
 const stat = (page: Page, id: string, ver = '') => page.evaluate(`(()=>{const C=_svs().cur,it=_svsQList(C.row).find(x=>x.q.id===${JSON.stringify(id)}),rows=_svsRows().q.filter(r=>it.vers.includes(r.version)&&(!${JSON.stringify(ver)}||r.version===${JSON.stringify(ver)}));const s=_svsStat(it.q,rows,it.q2);if(s.opts)s.opts=s.opts.map(o=>({id:o.id,n:o.n,pct:o.pct,avg:o.avg}));if(s.list)s.list=s.list.map(x=>x.txt);return JSON.parse(JSON.stringify(s));})()`) as Promise<Row>;
 
 test.describe('@staff:surveys the Surveys section', () => {
-  test('the section: its rail button in People, its address, its name, who opens it', async ({ page }) => {
+  test('the section: a view of the Community desk under People, its address, its name, who opens it', async ({ page }) => {
     const db = newDb();
     await staff(page, db);
     await expect(tab(page).locator('h1.page-title')).toHaveText('Surveys');
-    const btn = page.locator('#staff-tab-nav .tab-btn[data-stab="surveys"]');
-    await expect(btn.locator('.snav-lbl')).toHaveText('Surveys');
-    await expect(btn.locator('.snav-ico svg.art-clip')).toHaveCount(1); // the drawn clipboard
-    await expect(btn.locator('.tab-badge')).toHaveCount(0); // no rail number
-    expect(new URL(page.url()).pathname).toBe('/surveys');
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="surveys"]')).toHaveCount(0); // no rail button of its own since 2026-12-08: People's is lit
+    await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="community"]')).toHaveAttribute('aria-current', 'page');
+    await expect(tab(page).locator('#ppl-desk-nav [data-ppl-desk="surveys"]')).toHaveText('Surveys'); // no number
+    await expect(tab(page).locator('#ppl-desk-nav [data-ppl-desk="surveys"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(new URL(page.url()).pathname).toBe('/people/surveys'); // the old /surveys opens it there
     const opens = (role: string) => page.evaluate(`(()=>{setStaffRole('${role}');const ok=_deskTabOk('surveys');setStaffRole('admin');return ok;})()`);
     for (const r of ['admin', 'manager', 'owner']) expect(await opens(r), r).toBe(true);
     for (const r of ['frontdesk', 'leader', 'mechanic', 'cashier', 'door', 'volunteer']) expect(await opens(r), r).toBe(false);
     expect(await page.evaluate(`JSON.stringify(_modSend(['cashier','surveys']))`)).toBe('["cashier","surveys"]'); // its own id: staff_set_access knows it (20261208100000)
     expect(await page.evaluate(`_sectionName('surveys')`)).toBe('Surveys');
     expect(await page.evaluate(`_staffSections().includes('surveys')&&STAFF_PATHS.surveys`)).toBe('surveys');
-    await page.evaluate(`setLang('ar')`);
-    await expect(btn.locator('.snav-lbl')).toHaveText('الاستبيانات');
+    await page.evaluate(`setLang('ar');setStaffTab('surveys')`); // the roles tried above left the section
+    await expect(tab(page).locator('#ppl-desk-nav [data-ppl-desk="surveys"]')).toHaveText('الاستبيانات');
   });
 
   test('the list: state, Featured, answers, the line of answers per day, Copy link, Duplicate, Delete only when it holds no answers', async ({ page, context }) => {

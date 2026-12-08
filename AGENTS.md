@@ -277,6 +277,20 @@ characters, no overlapping `/x/*`) and runs every excluded file through the midd
   Community desk lit, then the desk's own tabs) under its title; People's rail button is lit on them, shown to an account
   that can open any of them (`_railTabOk`), and its number adds theirs (`_pplTabLabel`, `_pplRailSync`). Every rail number
   goes through `_railBadge` (99+ above 99); a section's rail name and number through `_railCount`.
+- **The rail's rule and its second fold (2026-12-08, the owner: "Fold them").** A new feature is a VIEW of an existing
+  section unless it has its own daily queue: do not add a rail button for it. The rail went back from 29 to 24: Results and
+  Surveys joined People's Community desk (`PPL_DESK`: `/people/race-results`, `/people/surveys`); Custom bikes and Merch
+  are views of the Store (`/store/custom-bikes`, `/store/merch`) and Safety feedback a view of Care (`/care/safety`)
+  through `SEC_FOLD` / `SEC_FOLD_SEG`. As with the desk, every one keeps its section id: rights (`_deskTabOk` by its own
+  id, staff_set_access's list untouched), `setStaffTab`, the bell and Ctrl K (named "Store › Merch") are unchanged, and
+  the old addresses (`/race-results`, `/surveys`, `/custom-bikes`, `/merch-orders`, `/safety`) open them, the first paint
+  writing the new one; `STAFF_PATHS` and the APP_ROUTE / STAFF_ROUTE lists keep the old segments for that. The parent's
+  rail button is lit on its views, is shown to an account that can open any of them and then opens the first
+  (`_railTabOk`, `_secFoldTabs`), and its number adds theirs (`_secFoldWaits` in `_stoTabLabel` and `_crRailSync`).
+  `_secFoldRow(tab)` draws the row (the section, then its views) under the title of Care and of each view; the Store's
+  own page ends its group row with them instead (`_secFoldPills`: no row to spare on a phone). An account with one of
+  them alone sees no row. To fold another section: add it to `SEC_FOLD` (or `PPL_DESK`), draw the row
+  in its renderer, remove its rail button, and point its rail-sync at the parent's.
 - Asset addresses in the app are root-relative (`/styles.css`, `/vendor/…`, `/lang/…`): a page
   at `/bookings/riders` must still find them. Never write `./x` in the source.
 - The suite runs on `node scripts/serve.mjs` (Cloudflare Pages + the middleware, stood in for),
