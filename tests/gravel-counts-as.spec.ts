@@ -91,7 +91,11 @@ test('the CSV import reads counts_as, and refuses it off Gravel', async ({ page 
   await waitForSb(page);
   await page.evaluate(openBikes);
   const csv = 'number,type,counts_as,size\n10,Gravel,hybrid,M\n11,Gravel,,M\n12,Road,Hybrid,M\n13,Gravel,Mountain,M';
-  const rows = await page.evaluate((c) => (window as any)._bkCsvRows(c).rows.map((r: any) => [r.bike.counts_as, r.errs]), csv);
+  type CsvRow = { bike: { counts_as: string | null }; errs: string[] };
+  const rows = await page.evaluate(
+    (c) => (window as unknown as { _bkCsvRows: (t: string) => { rows: CsvRow[] } })._bkCsvRows(c).rows.map((r) => [r.bike.counts_as, r.errs]),
+    csv,
+  );
   expect(rows).toEqual([
     ['Hybrid', []],
     [null, []],

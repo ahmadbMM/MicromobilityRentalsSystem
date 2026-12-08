@@ -435,3 +435,63 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await expect(page.locator('#q-results .satc-cell')).toHaveCount(0);
   });
 });
+
+// Riders by ride code (the user, 2026-12-08: "add a way to extract a report with names under a code in saturday social
+// ride so i can know who is participating under that code").
+test.describe('@staff:reports Saturday ride codes: riders by code', () => {
+  const entries = [
+    row({ id: 'r1', name: 'Imc Rider', customer_id: 'c2', ride_code: 'IMC', queue_num: 11, phone: '0551110001', registered_at: '2099-01-01T09:00:00Z' }),
+    row({ id: 'r2', name: 'Imc Gone', customer_id: 'c3', ride_code: 'IMC', queue_num: 12, status: 'cancelled' }),
+    row({ id: 'r3', name: 'Imc Came', customer_id: 'c6', ride_code: 'IMC', queue_num: 14, status: 'done', registered_at: '2099-01-01T08:00:00Z' }),
+    row({ id: 'r4', name: 'Club Rider', customer_id: 'c4', ride_code: 'CLUB', queue_num: 13 }),
+    row({ id: 'm1', name: 'Member One', customer_id: 'c5', queue_num: 1 }),
+  ];
+  const codes = [
+    { code: 'IMC', name: 'IMC staff', places: 20, active: true, created_at: '2026-11-08T10:00:00Z' },
+    { code: 'CLUB', name: '', places: null, active: true, created_at: '2026-11-08T10:01:00Z' },
+  ];
+  async function boot(page: import('@playwright/test').Page) {
+    await stubSupabase(page, { sessions: [satur()], queue_entries: entries, bikes: [], saturday_codes: codes, saturday_code_rides: [], saturday_settings: [{ link_only: false }] });
+    await page.route(/\/rest\/v1\/rpc\/report_log_add/, (r) => r.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify({ id: 9, no: 'MM-RPT-2099-00009' }) }));
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction(`getQueue().length>0`);
+    await page.evaluate(`S.staffRole='admin';setStaffTab('queue');S.queueView='bookings';S.sfSession='${SAT}';renderStaffQueue()`);
+    await page.evaluate(`window.__rep=[];S._rxTap=(h)=>{window.__rep.push(h);return true;};`);
+  }
+  const last = (page: import('@playwright/test').Page) => page.evaluate(`(window.__rep||[]).slice(-1)[0]||''`) as Promise<string>;
+
+  test('the panel\'s Riders by code lists every code\'s riders by name; each code\'s Riders lists that code alone', async ({ page }) => {
+    await boot(page);
+    const panel = page.locator('#tab-queue .satc-panel');
+    await expect(panel.locator('.satc-rep')).toContainText('Riders by code');
+    await panel.locator('.satc-rep').click();
+    await expect.poll(() => last(page)).toContain('Riders by code');
+    const all = await last(page);
+    expect(all).toContain('IMC staff &middot; <bdi>IMC</bdi> &middot; Riders: 2');
+    expect(all).toContain('CLUB &middot; Riders: 1');
+    expect(all).toContain('Imc Rider');
+    expect(all).toContain('Imc Came');
+    expect(all).toContain('Club Rider');
+    expect(all).toContain('0551110001');
+    expect(all).not.toContain('Imc Gone'); // cancelled
+    expect(all).not.toContain('Member One'); // booked without a code
+    expect(all.indexOf('Imc Came')).toBeLessThan(all.indexOf('Imc Rider')); // in the order they booked
+    // the IMC line's own button: that code alone
+    await panel.locator('.satc-li').filter({ hasText: 'IMC staff' }).locator('.satc-rep1').click();
+    await expect.poll(() => page.evaluate(`(window.__rep||[]).length`)).toBe(2);
+    const one = await last(page);
+    expect(one).toContain('Riders with the code IMC staff');
+    expect(one).toContain('Imc Rider');
+    expect(one).not.toContain('Club Rider');
+  });
+
+  test('a card of its own in Reports, for a Saturday ride', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(`setStaffTab('reports')`);
+    await expect(page.locator('#tab-reports .rp2-card[data-rp2="ridecode"]')).toContainText('Riders by code');
+    await page.evaluate(`_rp2Cat().find(c=>c[0]==='ridecode')[5]('${SAT}')`);
+    await expect.poll(() => last(page)).toContain('Club Rider');
+  });
+});
