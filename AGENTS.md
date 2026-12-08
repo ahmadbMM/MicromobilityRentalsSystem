@@ -6823,9 +6823,15 @@ staff half.
   while the type is Gravel (`S._bkCountsAs`, `_bkCountsSet`); `_bkCountsVal()` writes null for any other type.
 - `_bkIs(bike, type)`: the bike is that type, or a Gravel bike counted as it. Used for the type sections' amounts
   ("incl. N gravel" on Road / Hybrid, "N counted as X" on Gravel; the bike is still LISTED under Gravel), `_wlAvail`,
-  the walk-in "none free" line, auto-assign, the assign picker's preferred list, the "other type" price question and
-  `_ciBikeMatch`. NOT the session bike pickers or the database's `_type_places` (a session's picked bikes count by
-  their own type), and not the CSV import (an imported Gravel bike counts as Gravel only).
+  the walk-in "none free" line, auto-assign and the suggested bikes, the assign picker's preferred list, the "other
+  type" price question, `_ciBikeMatch` and the bike-price fleet counts (`_bprFleet`).
+- `_bkSlotType(bike)`: the ONE type a bike holds a session place of (`counts_as` or its type), so a picked fleet counts
+  it once: the session bike pickers (it is listed under Road / Hybrid there, and Select all of a type takes it), the
+  slot counts written on save, `_n6rTypePlaces`, `_bprSizePlaces`, `_n6rFleetOut`, the slot summary, `inFleet`.
+  The database's `_type_places` reads `coalesce(counts_as, type)` the same way (20261209090000, both DBs).
+- The CSV import has a `counts_as` column (after `type`; aliases counts_as / count_as / counts / counted_as): empty,
+  Road or Hybrid, and a value on a type other than Gravel is refused (`bkImportErrCounts`). The check-in's quick Add
+  bike asks it too (`S.modalAddBikeCounts`, `_bkmCountsSet`).
 - Spec: tests/gravel-counts-as.spec.ts.
 
 ## First names only: a restricted front desk account (2026-12-08)

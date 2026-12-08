@@ -11761,6 +11761,9 @@
   "bdgKaustTriVis": "Visitante do KAUST Triathlon",
   "bdgKaustTriVisD": "Veio torcer no KAUST Triathlon",
   "bdgKaustTriVisA": "Por vir torcer no KAUST Triathlon com a comunidade MicroMobility. Ganha quando a nossa equipa regista a sua entrada como visitante, ou concedido pela nossa equipa.",
+  "bdgSplash": "Finisher do Summer Splash",
+  "bdgSplashD": "Terminou o Summer Splash Jeddah 2026",
+  "bdgSplashA": "Por terminar o Summer Splash Jeddah 2026, os 5 km ou os 2 km. Atribuído quando a nossa equipa liga o seu resultado da prova à sua conta.",
   "ktVis": "Visitante",
   "ktVisD": "Venha assistir e torcer pelos atletas. Grátis para membros da comunidade, sem bicicleta.",
   "ktVisV": "Vem assistir e torcer",
@@ -12909,5 +12912,6 @@
   "wlAskSub": "Toque num ou mais, a primeira escolha primeiro.",
   "wlSameForAll": "Igual para todos",
   "wlPickType": "Escolha pelo menos um tipo de bicicleta.",
-  "wlEmptyPage": "Ninguém está à espera de {0}."
+  "wlEmptyPage": "Ninguém está à espera de {0}.",
+  "bkImportErrCounts": "Conta como: Road ou Hybrid, só numa bicicleta Gravel"
 }
