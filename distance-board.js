@@ -2,12 +2,12 @@
 // rides further, shared on social media; then "add a leaderboard for distance lifetime and distance year to date and let
 // customers apply to it manually by add image or pdf that proves it and staff approves it"). Migration 20261127180000.
 //
-// Riders: the page opened from the Community tab's Leaderboard part and from /leaderboard (a link anyone may open, signed
-// in or not). Four boards (Longest ride, This month, Lifetime, This year), men and women apart; only members are ranked,
-// each row with the rider's full name (the user, 2026-11-28: "show all full names on the leaderboard"). The signed-in
-// rider sees their own place, Share (the picture is drawn by badge-share.js, kind 'dist') and Add a distance:
+// Riders: since 2026-12-08 (the Results section) the boards are the Results tab's Leaderboards part (_dbdMount), for
+// signed-in accounts only; /leaderboard and the Community card open that part. Seven boards (below), All / Men / Women and
+// an age band; every row with the rider's full name (the user, 2026-11-28: "show all full names on the leaderboard"). The
+// rider sees their own place pinned on top, Share (the picture is drawn by badge-share.js, kind 'dist') and Add a distance:
 // one ride, or a total over dates, with a picture or a PDF as proof, for staff to approve. Nothing about anyone else but
-// the place, the distance and an opted-in name; no count of riders.
+// the place, the figure and the name; no count of riders.
 // Staff: the Distance leaderboards section under Analytics > Leaderboard (_dbdStaff): the boards with full names, the
 // claims waiting (proof, the km to count, a reply, Approve / Decline), Add a distance for an account, the entries with
 // Remove. Gold, Silver and Bronze (lr_gold / lr_silver / lr_bronze) follow the database (_lr_podium_sync).
@@ -61,6 +61,44 @@ const DBD_T = {
   stStaff: ['Added by our team', 'أضافها فريقنا', 'Ajoutée par notre équipe', 'Añadida por nuestro equipo', 'Adicionada pela nossa equipa', 'ہماری ٹیم نے شامل کیا', 'हमारी टीम ने जोड़ा', 'Idinagdag ng aming team', 'हाम्रो टोलीले थपेको', 'আমাদের দল যোগ করেছে', 'Ditambah oleh pasukan kami'],
   withdraw: ['Take back', 'سحب', 'Retirer', 'Retirar', 'Retirar', 'واپس لیں', 'वापस लें', 'Bawiin', 'फिर्ता लिनुहोस्', 'ফিরিয়ে নিন', 'Tarik balik'],
   loadErr: ['We could not load the leaderboard.', 'تعذّر تحميل لوحة المتصدرين.', 'Impossible de charger le classement.', 'No se pudo cargar la clasificación.', 'Não foi possível carregar a classificação.', 'لیڈر بورڈ لوڈ نہیں ہو سکا۔', 'लीडरबोर्ड लोड नहीं हो सका।', 'Hindi ma-load ang leaderboard.', 'लिडरबोर्ड लोड हुन सकेन।', 'লিডারবোর্ড লোড করা যায়নি।', 'Papan pendahulu tidak dapat dimuatkan.'],
+  // the Results section's boards (2026-12-08, migration 20261208160000)
+  rides_month: ['Rides this month', 'الرحلات هذا الشهر', 'Sorties ce mois-ci', 'Rutas este mes', 'Pedaladas este mês', 'اس مہینے کی سواریاں', 'इस महीने की सवारियाँ', 'Biyahe ngayong buwan', 'यो महिनाका सवारी', 'এই মাসের রাইড', 'Kayuhan bulan ini'],
+  rides_year: ['Rides this year', 'الرحلات هذا العام', 'Sorties cette année', 'Rutas este año', 'Pedaladas este ano', 'اس سال کی سواریاں', 'इस साल की सवारियाँ', 'Biyahe ngayong taon', 'यो वर्षका सवारी', 'এই বছরের রাইড', 'Kayuhan tahun ini'],
+  streak: ['Saturday streak', 'سلسلة أيام السبت', 'Série du samedi', 'Racha de sábados', 'Sequência de sábados', 'ہفتے کی مسلسل سواریاں', 'लगातार शनिवार', 'Sunod-sunod na Sabado', 'लगातार शनिबार', 'টানা শনিবার', 'Sabtu berturut-turut'],
+  rides_monthP: ['Finished rides this month', 'الرحلات المكتملة هذا الشهر', 'Sorties terminées ce mois-ci', 'Rutas terminadas este mes', 'Pedaladas concluídas este mês', 'اس مہینے مکمل کی گئی سواریاں', 'इस महीने पूरी की गई सवारियाँ', 'Mga natapos na biyahe ngayong buwan', 'यो महिना पूरा गरिएका सवारी', 'এই মাসে শেষ করা রাইড', 'Kayuhan yang selesai bulan ini'],
+  rides_yearP: ['Finished rides this year', 'الرحلات المكتملة هذا العام', 'Sorties terminées cette année', 'Rutas terminadas este año', 'Pedaladas concluídas este ano', 'اس سال مکمل کی گئی سواریاں', 'इस साल पूरी की गई सवारियाँ', 'Mga natapos na biyahe ngayong taon', 'यो वर्ष पूरा गरिएका सवारी', 'এই বছরে শেষ করা রাইড', 'Kayuhan yang selesai tahun ini'],
+  streakP: ['Saturday rides in a row', 'رحلات السبت المتتالية', 'Sorties du samedi d’affilée', 'Sábados seguidos rodando', 'Sábados seguidos a pedalar', 'لگاتار ہفتے کی سواریاں', 'लगातार शनिवार की सवारियाँ', 'Sunod-sunod na biyahe tuwing Sabado', 'लगातार शनिबारका सवारी', 'টানা শনিবারের রাইড', 'Kayuhan Sabtu berturut-turut'],
+  dist: ['Distance', 'المسافة', 'Distance', 'Distancia', 'Distância', 'فاصلہ', 'दूरी', 'Distansya', 'दूरी', 'দূরত্ব', 'Jarak'],
+  rides: ['Rides', 'الرحلات', 'Sorties', 'Rutas', 'Pedaladas', 'سواریاں', 'सवारियाँ', 'Mga biyahe', 'सवारी', 'রাইড', 'Kayuhan'],
+  streakG: ['Streak', 'السلسلة', 'Série', 'Racha', 'Sequência', 'سلسلہ', 'सिलसिला', 'Sunod-sunod', 'निरन्तरता', 'ধারাবাহিকতা', 'Berturut-turut'],
+  ageL: ['Age', 'العمر', 'Âge', 'Edad', 'Idade', 'عمر', 'आयु', 'Edad', 'उमेर', 'বয়স', 'Umur'],
+  ageAll: ['All ages', 'كل الأعمار', 'Tous âges', 'Todas las edades', 'Todas as idades', 'تمام عمریں', 'सभी आयु', 'Lahat ng edad', 'सबै उमेर', 'সব বয়স', 'Semua umur'],
+  u30: ['Under 30', 'أقل من 30', 'Moins de 30 ans', 'Menos de 30', 'Menos de 30', '30 سے کم', '30 से कम', 'Wala pang 30', '30 भन्दा कम', '30-এর কম', 'Bawah 30'],
+  a30: ['30–39', '30–39', '30–39', '30–39', '30–39', '30–39', '30–39', '30–39', '30–39', '30–39', '30–39'],
+  a40: ['40–49', '40–49', '40–49', '40–49', '40–49', '40–49', '40–49', '40–49', '40–49', '40–49', '40–49'],
+  a50: ['50+', '50+', '50+', '50+', '50+', '50+', '50+', '50+', '50+', '50+', '50+'],
+  ridesN: ['{0} rides', '{0} رحلات', '{0} sorties', '{0} rutas', '{0} pedaladas', '{0} سواریاں', '{0} सवारियाँ', '{0} biyahe', '{0} सवारी', '{0}টি রাইড', '{0} kayuhan'],
+  ride1: ['1 ride', 'رحلة واحدة', '1 sortie', '1 ruta', '1 pedalada', '1 سواری', '1 सवारी', '1 biyahe', '1 सवारी', '1টি রাইড', '1 kayuhan'],
+  satN: ['{0} Saturdays', '{0} أيام سبت', '{0} samedis', '{0} sábados', '{0} sábados', '{0} ہفتے', '{0} शनिवार', '{0} Sabado', '{0} शनिबार', '{0} শনিবার', '{0} Sabtu'],
+  sat1: ['1 Saturday', 'سبت واحد', '1 samedi', '1 sábado', '1 sábado', '1 ہفتہ', '1 शनिवार', '1 Sabado', '1 शनिबार', '1 শনিবার', '1 Sabtu'],
+  nextKm: ['{0} more to pass #{1}', 'تبقّى {0} لتتجاوز #{1}', 'Encore {0} pour dépasser #{1}', 'Faltan {0} para pasar al #{1}', 'Faltam {0} para passar o #{1}', '#{1} سے آگے نکلنے کے لیے {0} مزید', '#{1} से आगे निकलने के लिए {0} और', '{0} pa para malampasan ang #{1}', '#{1} लाई उछिन्न अझै {0}', '#{1}-কে ছাড়াতে আরও {0}', '{0} lagi untuk memintas #{1}'],
+  nextRides: ['{0} more rides to pass #{1}', 'تبقّى {0} رحلات لتتجاوز #{1}', 'Encore {0} sorties pour dépasser #{1}', 'Faltan {0} rutas para pasar al #{1}', 'Faltam {0} pedaladas para passar o #{1}', '#{1} سے آگے نکلنے کے لیے {0} مزید سواریاں', '#{1} से आगे निकलने के लिए {0} और सवारियाँ', '{0} biyahe pa para malampasan ang #{1}', '#{1} लाई उछिन्न अझै {0} सवारी', '#{1}-কে ছাড়াতে আরও {0}টি রাইড', '{0} kayuhan lagi untuk memintas #{1}'],
+  nextRide1: ['1 more ride to pass #{1}', 'رحلة واحدة أخرى لتتجاوز #{1}', 'Encore 1 sortie pour dépasser #{1}', 'Falta 1 ruta para pasar al #{1}', 'Falta 1 pedalada para passar o #{1}', '#{1} سے آگے نکلنے کے لیے 1 مزید سواری', '#{1} से आगे निकलने के लिए 1 और सवारी', '1 biyahe pa para malampasan ang #{1}', '#{1} लाई उछिन्न अझै 1 सवारी', '#{1}-কে ছাড়াতে আরও 1টি রাইড', '1 kayuhan lagi untuk memintas #{1}'],
+  nextSat: ['{0} more Saturdays to pass #{1}', 'تبقّى {0} أيام سبت لتتجاوز #{1}', 'Encore {0} samedis pour dépasser #{1}', 'Faltan {0} sábados para pasar al #{1}', 'Faltam {0} sábados para passar o #{1}', '#{1} سے آگے نکلنے کے لیے {0} مزید ہفتے', '#{1} से आगे निकलने के लिए {0} और शनिवार', '{0} Sabado pa para malampasan ang #{1}', '#{1} लाई उछिन्न अझै {0} शनिबार', '#{1}-কে ছাড়াতে আরও {0} শনিবার', '{0} Sabtu lagi untuk memintas #{1}'],
+  nextSat1: ['1 more Saturday to pass #{1}', 'سبت واحد آخر لتتجاوز #{1}', 'Encore 1 samedi pour dépasser #{1}', 'Falta 1 sábado para pasar al #{1}', 'Falta 1 sábado para passar o #{1}', '#{1} سے آگے نکلنے کے لیے 1 مزید ہفتہ', '#{1} से आगे निकलने के लिए 1 और शनिवार', '1 Sabado pa para malampasan ang #{1}', '#{1} लाई उछिन्न अझै 1 शनिबार', '#{1}-কে ছাড়াতে আরও 1 শনিবার', '1 Sabtu lagi untuk memintas #{1}'],
+  offKm: ['You are not on this board yet. Ride with us or add a distance to get on it.', 'لست على هذه اللوحة بعد. اركب معنا أو أضف مسافة لتظهر عليها.', 'Vous n’êtes pas encore dans ce classement. Roulez avec nous ou ajoutez une distance pour y figurer.', 'Aún no estás en esta clasificación. Rueda con nosotros o añade una distancia para aparecer.', 'Ainda não está nesta classificação. Pedale connosco ou adicione uma distância para aparecer.', 'آپ ابھی اس بورڈ پر نہیں ہیں۔ اس پر آنے کے لیے ہمارے ساتھ سواری کریں یا فاصلہ شامل کریں۔', 'आप अभी इस बोर्ड पर नहीं हैं। इस पर आने के लिए हमारे साथ सवारी करें या दूरी जोड़ें।', 'Wala ka pa sa board na ito. Bumiyahe kasama namin o magdagdag ng distansya para mapasama.', 'तपाईं अझै यो बोर्डमा हुनुहुन्न। यसमा आउन हामीसँग सवारी गर्नुहोस् वा दूरी थप्नुहोस्।', 'আপনি এখনও এই বোর্ডে নেই। এতে আসতে আমাদের সাথে রাইড করুন বা দূরত্ব যোগ করুন।', 'Anda belum berada di papan ini. Berkayuh bersama kami atau tambah jarak untuk tersenarai.'],
+  offRides: ['You are not on this board yet. Finish a ride with us to get on it.', 'لست على هذه اللوحة بعد. أكمل رحلة معنا لتظهر عليها.', 'Vous n’êtes pas encore dans ce classement. Terminez une sortie avec nous pour y figurer.', 'Aún no estás en esta clasificación. Termina una ruta con nosotros para aparecer.', 'Ainda não está nesta classificação. Conclua uma pedalada connosco para aparecer.', 'آپ ابھی اس بورڈ پر نہیں ہیں۔ اس پر آنے کے لیے ہمارے ساتھ ایک سواری مکمل کریں۔', 'आप अभी इस बोर्ड पर नहीं हैं। इस पर आने के लिए हमारे साथ एक सवारी पूरी करें।', 'Wala ka pa sa board na ito. Tapusin ang isang biyahe kasama namin para mapasama.', 'तपाईं अझै यो बोर्डमा हुनुहुन्न। यसमा आउन हामीसँग एउटा सवारी पूरा गर्नुहोस्।', 'আপনি এখনও এই বোর্ডে নেই। এতে আসতে আমাদের সাথে একটি রাইড শেষ করুন।', 'Anda belum berada di papan ini. Selesaikan satu kayuhan bersama kami untuk tersenarai.'],
+  offSat: ['You are not on this board yet. Join our Saturday ride to get on it.', 'لست على هذه اللوحة بعد. انضم إلى رحلة السبت لتظهر عليها.', 'Vous n’êtes pas encore dans ce classement. Rejoignez notre sortie du samedi pour y figurer.', 'Aún no estás en esta clasificación. Únete a nuestra ruta del sábado para aparecer.', 'Ainda não está nesta classificação. Junte-se à nossa pedalada de sábado para aparecer.', 'آپ ابھی اس بورڈ پر نہیں ہیں۔ اس پر آنے کے لیے ہماری ہفتے کی سواری میں شامل ہوں۔', 'आप अभी इस बोर्ड पर नहीं हैं। इस पर आने के लिए हमारी शनिवार की सवारी में शामिल हों।', 'Wala ka pa sa board na ito. Sumali sa aming biyahe tuwing Sabado para mapasama.', 'तपाईं अझै यो बोर्डमा हुनुहुन्न। यसमा आउन हाम्रो शनिबारको सवारीमा सामेल हुनुहोस्।', 'আপনি এখনও এই বোর্ডে নেই। এতে আসতে আমাদের শনিবারের রাইডে যোগ দিন।', 'Anda belum berada di papan ini. Sertai kayuhan Sabtu kami untuk tersenarai.'],
+  near: ['Around you', 'من حولك', 'Autour de vous', 'A tu alrededor', 'À sua volta', 'آپ کے آس پاس', 'आपके आसपास', 'Malapit sa iyo', 'तपाईंको वरिपरि', 'আপনার আশেপাশে', 'Di sekitar anda'],
+  find: ['Find a rider on this board', 'ابحث عن راكب في هذه اللوحة', 'Trouver un cycliste dans ce classement', 'Buscar un ciclista en esta clasificación', 'Procurar um ciclista nesta classificação', 'اس بورڈ پر کسی رائیڈر کو تلاش کریں', 'इस बोर्ड पर किसी राइडर को खोजें', 'Maghanap ng rider sa board na ito', 'यो बोर्डमा राइडर खोज्नुहोस्', 'এই বোর্ডে রাইডার খুঁজুন', 'Cari penunggang di papan ini'],
+  noHit: ['No rider on this board matches.', 'لا يوجد راكب مطابق في هذه اللوحة.', 'Aucun cycliste de ce classement ne correspond.', 'Ningún ciclista de esta clasificación coincide.', 'Nenhum ciclista desta classificação corresponde.', 'اس بورڈ پر کوئی رائیڈر میل نہیں کھاتا۔', 'इस बोर्ड पर कोई राइडर मेल नहीं खाता।', 'Walang tumugmang rider sa board na ito.', 'यो बोर्डमा कुनै राइडर मेल खाँदैन।', 'এই বোর্ডে কোনো রাইডার মেলেনি।', 'Tiada penunggang di papan ini yang sepadan.'],
+  up: ['Up {0} since the week began', 'تقدّم {0} منذ بداية الأسبوع', 'Gagné {0} depuis le début de la semaine', 'Subió {0} desde el inicio de la semana', 'Subiu {0} desde o início da semana', 'ہفتے کے آغاز سے {0} اوپر', 'सप्ताह की शुरुआत से {0} ऊपर', 'Umakyat ng {0} mula simula ng linggo', 'हप्ताको सुरुदेखि {0} माथि', 'সপ্তাহের শুরু থেকে {0} উপরে', 'Naik {0} sejak awal minggu'],
+  down: ['Down {0} since the week began', 'تراجع {0} منذ بداية الأسبوع', 'Perdu {0} depuis le début de la semaine', 'Bajó {0} desde el inicio de la semana', 'Desceu {0} desde o início da semana', 'ہفتے کے آغاز سے {0} نیچے', 'सप्ताह की शुरुआत से {0} नीचे', 'Bumaba ng {0} mula simula ng linggo', 'हप्ताको सुरुदेखि {0} तल', 'সপ্তাহের শুরু থেকে {0} নিচে', 'Turun {0} sejak awal minggu'],
+  yourPlace: ['Your place', 'مركزك', 'Votre place', 'Tu puesto', 'A sua posição', 'آپ کی پوزیشن', 'आपका स्थान', 'Ang puwesto mo', 'तपाईंको स्थान', 'আপনার স্থান', 'Kedudukan anda'],
+  podium: ['Top three', 'المراكز الثلاثة الأولى', 'Les trois premiers', 'Los tres primeros', 'Os três primeiros', 'پہلے تین', 'शीर्ष तीन', 'Nangungunang tatlo', 'शीर्ष तीन', 'শীর্ষ তিন', 'Tiga teratas'],
+  emptyB: ['No one is on this board yet.', 'لا أحد على هذه اللوحة بعد.', 'Personne n’est encore dans ce classement.', 'Aún no hay nadie en esta clasificación.', 'Ainda não há ninguém nesta classificação.', 'ابھی اس بورڈ پر کوئی نہیں ہے۔', 'अभी इस बोर्ड पर कोई नहीं है।', 'Wala pang tao sa board na ito.', 'अहिलेसम्म यो बोर्डमा कोही छैन।', 'এই বোর্ডে এখনও কেউ নেই।', 'Belum ada sesiapa di papan ini.'],
+  signin: ['Sign in to see the leaderboards.', 'سجّل الدخول لرؤية لوحات المتصدرين.', 'Connectez-vous pour voir les classements.', 'Inicia sesión para ver las clasificaciones.', 'Inicie sessão para ver as classificações.', 'لیڈر بورڈز دیکھنے کے لیے سائن ان کریں۔', 'लीडरबोर्ड देखने के लिए साइन इन करें।', 'Mag-sign in para makita ang mga leaderboard.', 'लिडरबोर्ड हेर्न साइन इन गर्नुहोस्।', 'লিডারবোর্ড দেখতে সাইন ইন করুন।', 'Log masuk untuk melihat papan pendahulu.'],
+  signBtn: ['Sign in', 'تسجيل الدخول', 'Se connecter', 'Iniciar sesión', 'Iniciar sessão', 'سائن ان کریں', 'साइन इन करें', 'Mag-sign in', 'साइन इन गर्नुहोस्', 'সাইন ইন করুন', 'Log masuk'],
   // staff
   sTitle: ['Distance leaderboards', 'لوحات المسافات', 'Classements des distances', 'Clasificaciones de distancia', 'Classificações de distância', 'فاصلے کے لیڈر بورڈز', 'दूरी के लीडरबोर्ड', 'Mga leaderboard ng distansya', 'दूरीका लिडरबोर्ड', 'দূরত্বের লিডারবোর্ড', 'Papan pendahulu jarak'],
   sMembers: ['Members only', 'الأعضاء فقط', 'Membres seulement', 'Solo miembros', 'Só membros', 'صرف اراکین', 'केवल सदस्य', 'Mga miyembro lang', 'सदस्य मात्र', 'শুধু সদস্য', 'Ahli sahaja'],
@@ -109,17 +147,41 @@ function _dbdRead(v) {
 const DBD_MEDAL = { 1: ['lr1', 'gold'], 2: ['lr2', 'silver'], 3: ['lr3', 'orange'] };
 function _dbdMedal(n, cls) { const m = DBD_MEDAL[n]; return m && typeof _bdgMedal === 'function' ? _bdgMedal(m[0], m[1], cls) : ''; }
 
-// ── The rider's page ─────────────────────────────────────────────────────────────────────────────────────
-function _dbdState() { return S._dbd || (S._dbd = { b: 'longest', g: '', cache: {}, mine: null }); }
-function _dbdKey(b, g) { return b + ':' + g; }
-async function _dbdFetch(b, g) {
-  const D = _dbdState(), c = _dbdCust(), key = _dbdKey(b, g);
-  const tok = (D.tok = (D.tok || 0) + 1);
+// ── The rider's boards: Results › Leaderboards (the Results section, 2026-12-08, migration 20261208160000) ───────────────
+// The user: "search for the best way to visualize and display community leaderboard i want it to have a page the same way
+// results have". Their picks: drawn inside the Results tab's Leaderboards part (_dbdMount(host, o), the app's renderRsec),
+// signed-in accounts only (distance_board answers {ok:false, error:'signin'} otherwise: the sign-in line). Seven boards in
+// three groups (Distance: Longest ride, This month, This year, Lifetime; Rides: this month, this year; Streak: Saturdays in
+// a row), All / Men / Women (the account's own gender first), an age band (p_age); the account's place pinned on top (the
+// figure, what it takes to pass the next place, the week's movement, Share, Add a distance), the podium (1-3, the number
+// written on each medal), places 4-10, Around you (`near`: 5 above and 5 below once the account is past 10) and Find a
+// rider (p_q, 300 ms after typing, 2 letters or more: its `hits` stand in for the list until cleared). Arrows: a row's
+// `pr` (its place when the week began) against `r`; none with an age band or All (the server sends no pr then).
+// No count of riders anywhere (the owner's rule): only places, names and figures.
+const DBD_ALL = ['longest', 'month', 'year', 'lifetime', 'rides_month', 'rides_year', 'streak'];
+const DBD_RB = [['dist', ['longest', 'month', 'year', 'lifetime']], ['rides', ['rides_month', 'rides_year']], ['streakG', ['streak']]];
+const DBD_AGES = [['', 'ageAll'], ['u30', 'u30'], ['30s', 'a30'], ['40s', 'a40'], ['50p', 'a50']];
+function _dbdState() { return S._dbd || (S._dbd = { b: 'longest', g: '', age: '', q: '', cache: {}, hits: {}, mine: null, host: null, forId: null }); }
+function _dbdKey(b, g, a) { return b + ':' + g + ':' + (a || ''); }
+function _dbdCur() { const D = _dbdState(); return D.cache[_dbdKey(D.b, D.g, D.age)]; }
+function _dbdStale(hit, c) { return !hit || hit.err || hit.signin || Date.now() - hit.at > 6e4 || hit.forId !== (c ? c.id : ''); }
+function _dbdUnit(b) { return DBD_BOARDS.includes(b) ? 'km' : b === 'streak' ? 'sat' : 'rides'; }
+// A board's figure: km and miles on the distance boards, else rides or Saturdays (one of each said in the singular).
+function _dbdFig(unit, v, km) {
+  if (unit === 'km') return _dbdKm(km != null ? km : v);
+  const n = Math.round(Number(v) || 0);
+  return unit === 'sat' ? (n === 1 ? _dT('sat1') : _dF('satN', n)) : (n === 1 ? _dT('ride1') : _dF('ridesN', n));
+}
+async function _dbdFetch(b, g, a, q) {
+  const D = _dbdState(), c = _dbdCust(), key = _dbdKey(b, g, a);
   let r;
-  try { r = await sb.rpc('distance_board', { p_board: b, p_gender: g, p_id: c ? c.id : null, p_token: c ? c.session_token : null }); } catch (e) { r = { error: e }; }
-  const a = r && !r.error && r.data;
-  D.cache[key] = a && a.ok ? { at: Date.now(), rows: Array.isArray(a.rows) ? a.rows : [], me: a.me || null, forId: c ? c.id : '' } : { at: Date.now(), err: true };
-  if (D.tok === tok || D.b + ':' + D.g === key) _dbdPaint();
+  try { r = await sb.rpc('distance_board', { p_board: b, p_gender: g, p_id: c ? c.id : null, p_token: c ? c.session_token : null, p_age: a || null, p_q: q || null }); } catch (e) { r = { error: e }; }
+  const x = r && !r.error && r.data, arr = (v) => (Array.isArray(v) ? v.filter((y) => y && typeof y === 'object') : []);
+  const out = x && x.ok ? { at: Date.now(), unit: x.unit || _dbdUnit(b), rows: arr(x.rows), near: arr(x.near), hits: arr(x.hits), me: x.me && typeof x.me === 'object' ? x.me : null, forId: c ? c.id : '' }
+    : x && x.error === 'signin' ? { at: Date.now(), signin: true } : { at: Date.now(), err: true };
+  if (q) { D.hits[key + '|' + q] = out; if (D.q === q && _dbdKey(D.b, D.g, D.age) === key) _dbdListPaint(); return; }
+  D.cache[key] = out;
+  if (_dbdKey(D.b, D.g, D.age) === key) _dbdPaint();
 }
 async function _dbdMineFetch() {
   const D = _dbdState(), c = _dbdCust(); if (!c) { D.mine = null; return; }
@@ -128,63 +190,89 @@ async function _dbdMineFetch() {
   const a = r && !r.error && r.data;
   if (a && a.ok) { D.mine = { ...a, forId: c.id }; _dbdPaint(); }
 }
-function _dbdOpen(opts) {
-  const D = _dbdState(), c = _dbdCust();
-  const o = opts || {};
-  if (o.board && DBD_BOARDS.includes(o.board)) D.b = o.board;
-  if (!D.g) D.g = c && c.gender === 'female' ? 'female' : c && c.gender === 'male' ? 'male' : 'all'; // signed out: everyone together
-  D.open = true; D.from = document.activeElement;
+// o.board: the board to show (a Community card, My results' places, /leaderboard).
+function _dbdMount(host, o) {
+  const D = _dbdState(), c = _dbdCust(), opt = o || {}, fid = c ? c.id : '';
+  D.host = host || null;
+  if (D.forId !== fid) { D.forId = fid; D.g = ''; D.age = ''; D.q = ''; D.cache = {}; D.hits = {}; D.mine = null; } // another account: nothing of the last one's
+  if (opt.board && DBD_ALL.includes(opt.board) && opt.board !== D.b) { D.b = opt.board; D.q = ''; }
+  if (!D.g) D.g = c && c.gender === 'female' ? 'female' : c && c.gender === 'male' ? 'male' : 'all';
   _dbdPaint();
-  const box = document.querySelector('#dbd-page .dbd-box'); if (box) try { box.focus({ preventScroll: true }); } catch (_) {}
-  const hit = D.cache[_dbdKey(D.b, D.g)];
-  if (!hit || hit.err || Date.now() - hit.at > 6e4 || hit.forId !== (c ? c.id : '')) _dbdFetch(D.b, D.g);
-  if (c) _dbdMineFetch();
-}
-function _dbdClose() {
-  const D = _dbdState(); D.open = false;
-  const el = document.getElementById('dbd-page'); if (el) el.remove();
-  document.body.classList.remove('dbd-on');
-  const dep = _dbdLent(); try { if (dep.closed) dep.closed(); } catch (_) {}
-  const f = D.from; D.from = null; try { if (f && f.isConnected) f.focus(); } catch (_) {}
+  if (!c) return;
+  if (_dbdStale(_dbdCur(), c)) _dbdFetch(D.b, D.g, D.age);
+  _dbdMineFetch();
 }
 function _dbdSet(k, v) {
   const D = _dbdState();
-  if (k === 'b' && DBD_BOARDS.includes(v)) D.b = v; else if (k === 'g' && (v === 'male' || v === 'female' || v === 'all')) D.g = v; else return; // 'all': everyone together (2026-11-28)
-  const c = _dbdCust(), hit = D.cache[_dbdKey(D.b, D.g)];
+  if (k === 'b' && DBD_ALL.includes(v)) D.b = v; else if (k === 'g' && (v === 'male' || v === 'female' || v === 'all')) D.g = v;
+  else if (k === 'a' && DBD_AGES.some(([x]) => x === v)) D.age = v; else return;
+  D.q = ''; clearTimeout(D.qt);
+  const c = _dbdCust();
   _dbdPaint();
-  if (!hit || hit.err || Date.now() - hit.at > 6e4 || hit.forId !== (c ? c.id : '')) _dbdFetch(D.b, D.g);
+  if (c && _dbdStale(_dbdCur(), c)) _dbdFetch(D.b, D.g, D.age);
 }
-function _dbdRetry() { const D = _dbdState(); delete D.cache[_dbdKey(D.b, D.g)]; _dbdPaint(); _dbdFetch(D.b, D.g); }
-function _dbdBoardName(b) { return _dT(b === 'month' ? 'month' : b === 'lifetime' ? 'lifetime' : b === 'year' ? 'year' : 'longest'); }
+function _dbdRetry() { const D = _dbdState(); delete D.cache[_dbdKey(D.b, D.g, D.age)]; _dbdPaint(); _dbdFetch(D.b, D.g, D.age); }
+function _dbdSignIn() { const dep = _dbdLent(); try { if (dep.signin) dep.signin(); } catch (_) {} }
+function _dbdBoardName(b) { return _dT(DBD_T[b] && DBD_ALL.includes(b) ? b : 'longest'); }
 function _dbdSwitch(k, list, on) {
   return `<div class="dbd-sw" role="group">${list.map(([v, w]) => `<button type="button" class="dbd-sb${v === on ? ' active' : ''}" aria-pressed="${v === on}" data-on-click="${_on('_dbdSet', k, v)}">${esc(w)}</button>`).join('')}</div>`;
 }
-function _dbdRowsHtml(hit) {
+function _dbdPills(k, list, on, label) {
+  return `<div class="dbd-pills" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${list.map(([v, w]) => `<button type="button" class="dbd-pl${v === on ? ' active' : ''}" aria-pressed="${v === on}" data-on-click="${_on('_dbdSet', k, v)}">${esc(w)}</button>`).join('')}</div>`;
+}
+// The week's movement: a drawn chevron and the places gained or lost; nothing when the same, unknown, or filtered.
+function _dbdArrow(r) {
+  const D = _dbdState();
+  if (D.age || D.g === 'all' || !r || r.pr == null || r.r == null) return '';
+  const d = Number(r.pr) - Number(r.r); if (!Number.isFinite(d) || !d) return '';
+  const up = d > 0, n = Math.abs(d), say = _dF(up ? 'up' : 'down', n);
+  return `<span class="dbd-mv ${up ? 'up' : 'down'}" title="${esc(say)}"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg><span aria-hidden="true" dir="ltr">${n}</span><span class="sr-only">${esc(say)}</span></span>`;
+}
+function _dbdRowHtml(r, unit) {
+  return `<li class="dbd-row${r.mine ? ' mine' : ''}"><span class="dbd-r">${esc(String(r.r))}</span>
+      <bdi class="dbd-nm">${r.medal ? _dbdMedal(r.medal, 'dbd-medal') : ''}<span class="dbd-nmt">${esc(r.name || _dT('member'))}</span>${r.mine ? ` <span class="dbd-you">${esc(_dT('you'))}</span>` : ''}</bdi>
+      <span class="dbd-km" dir="ltr">${esc(_dbdFig(unit, r.v, r.km))}</span><span class="dbd-mvc">${_dbdArrow(r)}</span></li>`;
+}
+// The podium: places 1 to 3 (shared places keep their number), gold, silver and bronze with the number on the medal.
+function _dbdPodHtml(P, unit) {
+  return `<ol class="dbd-pod" aria-label="${esc(_dT('podium'))}">${P.map((r, i) => `<li class="dbd-pod-${i + 1}${r.mine ? ' mine' : ''}">
+      <span class="dbd-pmd dbd-pmd-${Math.min(3, Math.max(1, Number(r.r) || 1))}" aria-hidden="true">${esc(String(r.r))}</span><span class="sr-only">#${esc(String(r.r))}</span>
+      <bdi class="dbd-pnm">${esc(r.name || _dT('member'))}</bdi>${r.mine ? `<span class="dbd-you">${esc(_dT('you'))}</span>` : ''}
+      <span class="dbd-pfig" dir="ltr">${esc(_dbdFig(unit, r.v, r.km))}</span>${_dbdArrow(r)}</li>`).join('')}</ol>`;
+}
+function _dbdBoardHtml(hit) {
   if (!hit) return `<div class="dbd-wait" role="status"></div>`;
   if (hit.err) return `<div class="dbd-err" role="alert"><span>${esc(_dT('loadErr'))}</span><button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_dbdRetry')}">${esc(_dT('retry'))}</button></div>`;
-  if (!hit.rows.length) return '';
-  return `<ol class="dbd-list">${hit.rows.map((r) => `<li class="dbd-row${r.mine ? ' mine' : ''}">
-      <span class="dbd-r">${esc(String(r.r))}</span>
-      <span class="dbd-md">${r.medal ? _dbdMedal(r.medal, 'dbd-medal') : ''}</span>
-      <bdi class="dbd-nm">${esc(r.name || _dT('member'))}${r.mine ? ` <span class="dbd-you">${esc(_dT('you'))}</span>` : ''}</bdi>
-      <span class="dbd-km" dir="ltr">${esc(_dbdKm(r.km))}</span></li>`).join('')}</ol>`;
+  const top = hit.rows.slice(0, 10);
+  if (!top.length) return `<p class="dbd-empty">${esc(_dT('emptyB'))}</p>`;
+  let k = 0; while (k < 3 && k < top.length && Number(top[k].r) <= 3) k++;
+  const rest = top.slice(k), near = hit.near.filter((r) => Number(r.r) > 0);
+  return `${k ? _dbdPodHtml(top.slice(0, k), hit.unit) : ''}
+    ${rest.length ? `<ol class="dbd-list">${rest.map((r) => _dbdRowHtml(r, hit.unit)).join('')}</ol>` : ''}
+    ${near.length ? `<h3 class="dbd-near">${esc(_dT('near'))}</h3><ol class="dbd-list dbd-nearl">${near.map((r) => _dbdRowHtml(r, hit.unit)).join('')}</ol>` : ''}`;
 }
-function _dbdMineHtml(c, hit) {
-  const D = _dbdState(), M = D.mine && D.mine.forId === c.id ? D.mine : null, me = hit && !hit.err ? hit.me : null;
-  const member = me ? !!me.member : M ? !!M.member : true;
-  const val = D.b === 'lifetime' ? M && M.lifetime : D.b === 'year' ? M && M.year : D.b === 'longest' ? M && M.best : me && me.km;
-  const ranked = me && me.r;
-  return `<div class="dbd-me">
-      <div class="dbd-me-top">
-        <div class="dbd-me-place">${ranked ? `<span class="dbd-me-r">#${esc(String(me.r))}</span>` : ''}${D.b === 'longest' && M && M.medal ? _dbdMedal(M.medal, 'dbd-medal') : ''}</div>
-        <div class="dbd-me-km" dir="ltr">${val ? esc(_dbdKm(ranked ? me.km : val)) : ''}</div>
-      </div>
-      ${member ? '' : `<p class="dbd-note">${esc(_dT('onlyMembers'))}</p>`}
-      <div class="dbd-acts">
+// The place to pass: the row holding the next higher figure (rows or near), else the place above.
+function _dbdNextR(hit, me) {
+  const want = Number(me.v != null ? me.v : me.km) + Number(me.next);
+  const x = hit.rows.concat(hit.near).find((r) => Math.abs(Number(r.v != null ? r.v : r.km) - want) < 1e-6);
+  return x ? Number(x.r) : Math.max(1, Number(me.r) - 1);
+}
+function _dbdMeHtml(c, hit) {
+  const D = _dbdState(), me = hit.me; if (!me) return '';
+  const M = D.mine && D.mine.forId === c.id ? D.mine : null, unit = hit.unit, ranked = me.r != null && Number(me.r) > 0, kmB = DBD_BOARDS.includes(D.b);
+  let next = '';
+  if (ranked && Number(me.r) > 1 && me.next != null && Number(me.next) > 0) {
+    const to = _dbdNextR(hit, me), n = Number(me.next);
+    next = unit === 'km' ? _dF('nextKm', _dbdKm(n), to) : unit === 'sat' ? _dF(n === 1 ? 'nextSat1' : 'nextSat', _dbdNum(n), to) : _dF(n === 1 ? 'nextRide1' : 'nextRides', _dbdNum(n), to);
+  }
+  const off = me.member === false ? _dT('onlyMembers') : _dT(unit === 'km' ? 'offKm' : unit === 'sat' ? 'offSat' : 'offRides');
+  return `<section class="dbd-me${ranked ? ' on' : ''}" aria-labelledby="dbd-me-h"><h3 id="dbd-me-h" class="dbd-me-h">${esc(_dT('yourPlace'))}</h3>
+      ${ranked ? `<div class="dbd-me-top"><div class="dbd-me-place"><span class="dbd-me-r">#${esc(String(me.r))}</span>${_dbdArrow(me)}${D.b === 'longest' && M && M.medal ? _dbdMedal(M.medal, 'dbd-medal') : ''}</div>
+        <div class="dbd-me-km" dir="ltr">${esc(_dbdFig(unit, me.v, me.km))}</div></div>${next ? `<p class="dbd-next">${esc(next)}</p>` : ''}` : `<p class="dbd-note">${esc(off)}</p>`}
+      ${ranked || kmB ? `<div class="dbd-acts">
         ${ranked ? `<button type="button" class="btn-primary" data-on-click="${_on('_dbdShare')}">${_cuIc('share', 16)}<span>${esc(_dbdW('share', 'Share'))}</span></button>` : ''}
-        <button type="button" class="btn-secondary" data-on-click="${_on('_dbdClaimOpen')}">${_cuIc('plus', 16)}<span>${esc(_dT('add'))}</span></button>
-      </div>
-    </div>`;
+        ${kmB ? `<button type="button" class="btn-secondary" data-on-click="${_on('_dbdClaimOpen')}">${_cuIc('plus', 16)}<span>${esc(_dT('add'))}</span></button>` : ''}
+      </div>` : ''}</section>`;
 }
 function _dbdClaimsHtml(c) {
   const D = _dbdState(), M = D.mine && D.mine.forId === c.id ? D.mine : null, L = M && Array.isArray(M.claims) ? M.claims : [];
@@ -196,38 +284,59 @@ function _dbdClaimsHtml(c) {
       <div class="dbd-ci-s"><span class="dbd-pill">${esc(st(x))}</span>${x.reply ? ` <bdi class="dbd-reply">${esc(x.reply)}</bdi>` : ''}${x.status === 'pending' && x.source === 'claim' ? ` <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_dbdWithdraw', x.id)}">${esc(_dT('withdraw'))}</button>` : ''}</div>
     </li>`).join('')}</ul></div>`;
 }
-function _dbdPaint() {
-  const D = _dbdState(); if (!D.open) return;
-  const c = _dbdCust(), hit = D.cache[_dbdKey(D.b, D.g)];
-  let el = document.getElementById('dbd-page');
-  const was = el && el.querySelector('.dbd-body'), top = was ? was.scrollTop : 0;
-  if (!el) {
-    el = document.createElement('div'); el.id = 'dbd-page'; el.className = 'dbd-page';
-    el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('#confirm-modal .modal-backdrop')) _dbdClose(); }); // a page over the whole screen (2026-12-06): no backdrop to tap
-    document.body.appendChild(el); document.body.classList.add('dbd-on');
-  }
-  const sub = D.b === 'month' ? _dT('monthP') : D.b === 'lifetime' ? _dT('lifetimeP') : D.b === 'year' ? _dT('yearP') : '';
-  el.innerHTML = `<div class="dbd-box" role="dialog" aria-modal="true" aria-labelledby="dbd-title" tabindex="-1">
-    <div class="dbd-head"><h2 id="dbd-title" class="dbd-title">${esc(_dT('title'))}</h2><button type="button" class="btn-secondary dbd-x" data-on-click="${_on('_dbdClose')}">${esc(_dbdW('close', 'Close'))}</button></div>
-    <div class="dbd-body">
-      ${_dbdSwitch('b', DBD_BOARDS.map((b) => [b, _dbdBoardName(b)]), D.b)}
-      ${_dbdSwitch('g', [['all', _dT('all')], ['male', _dT('men')], ['female', _dT('women')]], D.g)}
-      ${sub ? `<p class="dbd-sub">${esc(sub)}</p>` : ''}
-      ${c ? _dbdMineHtml(c, hit) : ''}
-      ${_dbdRowsHtml(hit)}
-      ${c ? _dbdClaimsHtml(c) : ''}
-    </div></div>`;
-  const b = el.querySelector('.dbd-body'); if (b && top) b.scrollTop = top;
+function _dbdHitsHtml() {
+  const D = _dbdState(); if (D.q.length < 2) return '';
+  const h = D.hits[_dbdKey(D.b, D.g, D.age) + '|' + D.q];
+  if (!h) return `<div class="dbd-wait dbd-wait-s" role="status"></div>`;
+  if (h.err || h.signin) return `<div class="dbd-err" role="alert"><span>${esc(_dT(h.signin ? 'signin' : 'loadErr'))}</span></div>`;
+  return h.hits.length ? `<ol class="dbd-list dbd-hitl">${h.hits.map((r) => _dbdRowHtml(r, h.unit)).join('')}</ol>` : `<p class="dbd-empty">${esc(_dT('noHit'))}</p>`;
 }
-// The picture: the board's name, the distance, the place and the board's gender; the medal for a podium place on the
+// Typing: only the list and the hits redraw (the field keeps its focus).
+function _dbdListPaint() {
+  const D = _dbdState(), l = document.getElementById('dbd-lst'), h = document.getElementById('dbd-hits');
+  if (l) l.hidden = D.q.length >= 2;
+  if (h) h.innerHTML = _dbdHitsHtml();
+}
+function _dbdQ(el) {
+  const D = _dbdState(), q = String((el && el.value) || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  clearTimeout(D.qt);
+  if (q.length < 2) { D.q = ''; _dbdListPaint(); return; }
+  D.qt = setTimeout(() => {
+    D.q = q; _dbdListPaint();
+    const h = D.hits[_dbdKey(D.b, D.g, D.age) + '|' + q];
+    if (!h || h.err || Date.now() - h.at > 6e4) _dbdFetch(D.b, D.g, D.age, q);
+  }, 300);
+}
+function _dbdPaint() {
+  const D = _dbdState(), host = D.host; if (!host || !host.isConnected) return;
+  const c = _dbdCust(), hit = _dbdCur(), a = document.activeElement, foc = a && a.id === 'dbd-q' && host.contains(a);
+  if (!c || (hit && hit.signin)) {
+    host.innerHTML = `<div class="dbd-rp"><div class="dbd-sign" role="status"><p>${esc(_dT('signin'))}</p><button type="button" class="btn-primary" data-on-click="${_on('_dbdSignIn')}">${esc(_dT('signBtn'))}</button></div></div>`;
+    return;
+  }
+  const sub = D.b === 'longest' ? '' : _dT(D.b + 'P'), ok = hit && !hit.err;
+  host.innerHTML = `<div class="dbd-rp">
+    <div class="dbd-boards">${DBD_RB.map(([g, bs]) => `<div class="dbd-bg"><span class="dbd-bgl" id="dbd-bg-${g}">${esc(_dT(g))}</span>${_dbdPills('b', bs.map((b) => [b, _dbdBoardName(b)]), D.b, '').replace('role="group"', `role="group" aria-labelledby="dbd-bg-${g}"`)}</div>`).join('')}</div>
+    ${_dbdSwitch('g', [['all', _dT('all')], ['male', _dT('men')], ['female', _dT('women')]], D.g)}
+    <div class="dbd-ages">${_dbdPills('a', DBD_AGES.map(([v, k]) => [v, _dT(k)]), D.age, _dT('ageL'))}</div>
+    ${sub ? `<p class="dbd-sub">${esc(sub)}</p>` : ''}
+    ${ok ? _dbdMeHtml(c, hit) : ''}
+    <div id="dbd-lst"${D.q.length >= 2 ? ' hidden' : ''}>${_dbdBoardHtml(hit)}</div>
+    ${ok ? `<div class="dbd-find"><label for="dbd-q">${esc(_dT('find'))}</label><input id="dbd-q" type="search" autocomplete="off" maxlength="40" value="${esc(D.q)}" data-on-input="${_on('_dbdQ', _DBD_EL)}"></div>` : ''}
+    <div id="dbd-hits" aria-live="polite">${_dbdHitsHtml()}</div>
+    ${DBD_BOARDS.includes(D.b) ? _dbdClaimsHtml(c) : ''}
+  </div>`;
+  if (foc) { const f = document.getElementById('dbd-q'); if (f) try { f.focus({ preventScroll: true }); const n = f.value.length; f.setSelectionRange(n, n); } catch (_) {} }
+}
+// The picture: the board's name, the figure, the place and the board's gender; the medal for a podium place on the
 // longest ride, else the road; the leaderboard's address at its foot (badge-share.js draws it and hands it to the share sheet).
 function _dbdShare() {
-  const D = _dbdState(), c = _dbdCust(), hit = D.cache[_dbdKey(D.b, D.g)], me = hit && !hit.err ? hit.me : null;
+  const D = _dbdState(), c = _dbdCust(), hit = _dbdCur(), me = hit && !hit.err && !hit.signin ? hit.me : null;
   if (!c || !me || !me.r || typeof _shrLoad !== 'function') return;
   const M = D.mine && D.mine.forId === c.id ? D.mine : null, medal = D.b === 'longest' && M && M.medal ? DBD_MEDAL[M.medal] : null;
-  const label = D.b === 'month' ? _dT('monthP') : D.b === 'lifetime' ? _dT('lifetimeP') : D.b === 'year' ? _dT('yearP') : _dT('longest');
+  const label = D.b === 'longest' ? _dT('longest') : _dT(D.b + 'P');
   _shrLoad({ kind: 'dist', sub0: {
-    label, name: _dbdKm(me.km), level: D.g === 'all' ? '#' + me.r : '#' + me.r + ' · ' + _dT(D.g === 'female' ? 'women' : 'men'), date: '',
+    label, name: _dbdFig(hit.unit, me.v, me.km), level: D.g === 'all' ? '#' + me.r : '#' + me.r + ' · ' + _dT(D.g === 'female' ? 'women' : 'men'), date: '',
     medal: medal ? { icon: medal[0], color: medal[1] } : { icon: 'road', color: 'green' },
     file: 'micromobility-' + D.b, foot: DBD_LINK,
   } });
@@ -239,7 +348,6 @@ async function _dbdWithdraw(id) {
   if (!r || r.error) { toast(_dT('eNet'), 'error'); return; }
   _dbdMineFetch();
 }
-
 // ── Add a distance (a claim) ─────────────────────────────────────────────────────────────────────────────
 function _dbdClaimOpen() {
   if (!_dbdCust()) return;
@@ -498,6 +606,7 @@ function _dbdStAddFor(id, dep) {
   _dbdStAddPaint();
   const f = document.getElementById('dbd-a-km'); if (f) try { f.focus(); } catch (_) {}
 }
-window._dbdOpen = _dbdOpen;
+window._dbdMount = _dbdMount; // Results › Leaderboards (2026-12-08)
+window._dbdWords = { name: _dbdBoardName, fig: _dbdFig, unit: _dbdUnit, boards: DBD_ALL }; // My results' places (rider-results.js)
 window._dbdStAddFor = _dbdStAddFor;
 window._dbdStaff = _dbdStaff;

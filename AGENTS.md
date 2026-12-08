@@ -5881,6 +5881,25 @@ the rider switches it on; Gold / Silver / Bronze to each gender's top three; a s
 - **All genders (migration 20261128170000, the user 2026-11-28)**: `distance_board` / `staff_distance_board` take `p_gender
   'all'`: everyone ranked together. The switch reads All / Men / Women; a signed-out visitor starts on All, a signed-in
   rider on their own gender. The podium stays per gender (a row's medal is the rider's own).
+- **The Results section's leaderboard (2026-12-08, migration 20261208160000, the user: "search for the best way to visualize and
+  display community leaderboard i want it to have a page the same way results have").** The page over the screen
+  (`#dbd-page`, `_dbdOpen` / `_dbdClose`) is gone: the boards are the Results tab's **Leaderboards** part, drawn by
+  `_dbdMount(host, {board})` into `#rsec-host`; `_dbdPage(o)` (the Community card, old callers) is `_rsecBoard(o.board)`, and
+  /leaderboard parses to `{view:'customer', ctab:'rsec', sub:'leaderboards'}` (parked as `rsec/leaderboards` until signed in).
+  Signed-in accounts only: `distance_board(p_board, p_gender, p_id, p_token, p_age, p_q)` answers `{ok:false, error:'signin'}`
+  otherwise (said with a Sign in button, `_dbdSignIn` -> `_dbdDeps.signin` = `_rsecSignIn`). Seven boards in three groups
+  (`DBD_ALL`, `DBD_RB`: Distance longest/month/year/lifetime, Rides rides_month/rides_year, Streak streak; the staff half keeps
+  `DBD_BOARDS`, the four km boards), All / Men / Women, age pills (`DBD_AGES`, `p_age` u30/30s/40s/50p). State `S._dbd` {b, g,
+  age, q, cache by `b:g:age`, hits by `key|q`}. Layout: the account's place pinned (`_dbdMeHtml`, `.dbd-me.on` green: #r, the
+  figure, `me.next` as "N more to pass #R" (`_dbdNextR`: the row holding the next higher figure, else r-1), the arrow, Share,
+  Add a distance on the km boards); not on the board: how to get on it (`offKm` / `offRides` / `offSat`, or members only);
+  the podium (`_dbdPodHtml`, `ol.dbd-pod`, ranks 1-3 with the number on the medal, 2-1-3 from 520 px), places 4-10, "Around
+  you" (`near`), then **Find a rider** (`_dbdQ`: 300 ms, two letters, `p_q`; `hits` replace the list in `#dbd-hits` until
+  cleared; only `#dbd-lst` / `#dbd-hits` redraw). Figures `_dbdFig(unit, v, km)`: km and miles, "17 rides" / "1 ride", "9
+  Saturdays" / "1 Saturday". Arrows `_dbdArrow` (pr - r, a drawn chevron and the number, sr-only words), none with an age band
+  or All. Rows 11-50 the server still sends are not drawn. `window._dbdWords` lends names and figures to My results.
+  `_dbdLoad(run, fail)` queues every ask while the file loads. `tests/distance-leaderboards.spec.ts` (the stub answers
+  `my_board_places` empty and `distance_board` with `near` / `hits` / `me`).
 
 ## Staff UI round ui30: Store, Marketplace, Payments (2026-11-30, migration 20261201110000)
 The user: "do them all" (report "Staff UI enhancements 2026-11-30", items 9, 12, 14, 17, 23). Spec: `tests/ui30-store.spec.ts`,
@@ -6137,6 +6156,27 @@ the website.
   detail feed (the four disqualified left out and taken out of the counts), names tidied (no dashes, no emoji, all
   capitals or none made Title Case), an md5 of every row compared with the copy built on the lead's machine before the
   insert. Staging has no copy of the post (no `pg_net` there).
+- **The Results section (2026-12-08, migration 20261208160000).** The user: "in my account page change results to show only
+  personal results that the account owner did and add a new result section in the app and website". A fifth tab **Results**
+  (`#tab-rsec`, key `rsec`, `/results` and `/results/leaderboards`; `CUST_PATHS.rsec`, `APP_ROUTE` in the middleware, the
+  service worker and serve.mjs) between Community and Account, in the top nav and the bottom bar (`#bnav-rsec`), for every
+  signed-in account (`_rsecOn`, painted by `_rsecNavPaint` from `_commNavPaint`). `renderRsec` draws the title, the switch
+  Races | Leaderboards (`.rsec-sw`, `_rsecSet`, `S._rsecPart` 'races' | 'board') and `#rsec-host`. **Races** is rider-results.js
+  `_rsfRaces(host)` (`_rsrLoad`, `_rsrPaint`, `_rsrQ`): `results_list(p_id, p_token, p_limit: 100)`, "Your result" (`.rsr-tag`)
+  on cards with `mine`, a search by title or event (`#rsr-q`; only `#rsr-list` redraws); a post opens the page over the screen
+  as before (`_rsbGo` is always `only` now: Back closes it onto whatever opened it; `_rsfPage` with no post goes to Races).
+  `results_list` / `result_get` answering `signin` show `_rsfSignHtml` (Sign in -> `_rslDeps.signin`). **Account > Results is
+  My results** (`_ACC_PG_T` 'rslMine'; `_rslAccOpen` loads rider-results.js and distance-board.js, then `_rsmAcc(#rsl-acc)`
+  draws in the account page, not over it): the year (`_rsmYearHtml`: races finished this year from my_results, km from the
+  `year` place, the best overall place this year; only the numbers it has), personal bests, the places (`_rsmPlaces`:
+  `my_board_places(p_id, p_token)`; `_rsmPlacesHtml`, each opens Results › Leaderboards on its board through
+  `_rslDeps.board`), their results newest first (no "of N" any more) and Is this you? (`_rsmFind` -> Races). The pop-up's
+  and the Community card's All results open Races (`_rslDeps.races`). Community's Leaderboard part is a card in Challenges
+  (member-hub.js `lbAll` / `lbGo`; `HUB_SECS` back to three). The bar: five buttons on a phone are a flex row sized to their
+  words (`.bnav-5`, 10px labels; under 400 px the capsule's edges shrink), with Reserve and Bookings in `bnavResv5` /
+  `bnavBook5` (shorter in French and Tagalog); the gliding pill follows the picked button's box (`_bnavPill` /
+  `_bnavPillSet`, `--pl` / `--pw`, a ResizeObserver). New keys tabResults, rsecRaces, rsecBoards, rslMine, bnavResv5,
+  bnavBook5 (rslTitle went). Specs: race-results, distance-leaderboards, member-hub.
 
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)

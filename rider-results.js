@@ -5,8 +5,8 @@
 //     places (place, name, category, time: full names, the user's pick) and Full results (the organiser's page). The
 //     start-up chain opens the newest post a signed-in rider has not seen (results_popup); the Community card, a past
 //     booking's Results and the page below open one by its id (result_get, which marks it seen).
-//   - the page Account > Results (/account/results): every published post the rider may read, newest first (results_list;
-//     a members-only post reaches members only).
+//   - Results › Races (the Results tab, 2026-12-08): every published post the account may read, newest first
+//     (results_list; a members-only post reaches members only), and Account › Results: My results, the account's own.
 // The text is the post's own: Arabic when the page is Arabic and staff wrote it, else English. The page's own words are in
 // eleven languages below. A file of its own, fetched when first needed; the build stamps its address (RSL_V). What it takes
 // from the page comes in window._rslDeps (app.src.html _rslLoad). Hand-written, not generated.
@@ -92,6 +92,20 @@ const RSF_T = {
   startAt: ['Started at', 'وقت الانطلاق', 'Départ à', 'Salida a las', 'Partida às', 'آغاز کا وقت', 'शुरू किया', 'Nagsimula nang', 'सुरु भएको समय', 'শুরুর সময়', 'Mula pada'],
   finAt: ['Finished at', 'وقت الوصول', 'Arrivée à', 'Llegada a las', 'Chegada às', 'اختتام کا وقت', 'समाप्त किया', 'Natapos nang', 'सकिएको समय', 'শেষের সময়', 'Tamat pada'],
   cert: ['Certificate', 'الشهادة', 'Certificat', 'Certificado', 'Certificado', 'سرٹیفکیٹ', 'प्रमाणपत्र', 'Sertipiko', 'प्रमाणपत्र', 'সনদ', 'Sijil'],
+  // the Results section (2026-12-08, migration 20261208160000): Races and My results
+  searchR: ['Search races', 'ابحث في السباقات', 'Rechercher une course', 'Buscar carreras', 'Pesquisar provas', 'ریس تلاش کریں', 'दौड़ खोजें', 'Maghanap ng karera', 'दौड खोज्नुहोस्', 'রেস খুঁজুন', 'Cari perlumbaan'],
+  noRace: ['No race matches your search.', 'لا يوجد سباق يطابق بحثك.', 'Aucune course ne correspond à votre recherche.', 'Ninguna carrera coincide con tu búsqueda.', 'Nenhuma prova corresponde à sua pesquisa.', 'آپ کی تلاش سے کوئی ریس میل نہیں کھاتی۔', 'आपकी खोज से कोई दौड़ मेल नहीं खाती।', 'Walang karerang tumugma sa hinahanap mo.', 'तपाईंको खोजसँग कुनै दौड मेल खाँदैन।', 'আপনার খোঁজের সাথে কোনো রেস মেলেনি।', 'Tiada perlumbaan yang sepadan dengan carian anda.'],
+  signin: ['Sign in to see the results.', 'سجّل الدخول لرؤية النتائج.', 'Connectez-vous pour voir les résultats.', 'Inicia sesión para ver los resultados.', 'Inicie sessão para ver os resultados.', 'نتائج دیکھنے کے لیے سائن ان کریں۔', 'परिणाम देखने के लिए साइन इन करें।', 'Mag-sign in para makita ang mga resulta.', 'नतिजा हेर्न साइन इन गर्नुहोस्।', 'ফলাফল দেখতে সাইন ইন করুন।', 'Log masuk untuk melihat keputusan.'],
+  signBtn: ['Sign in', 'تسجيل الدخول', 'Se connecter', 'Iniciar sesión', 'Iniciar sessão', 'سائن ان کریں', 'साइन इन करें', 'Mag-sign in', 'साइन इन गर्नुहोस्', 'সাইন ইন করুন', 'Log masuk'],
+  yearH: ['Your {n}', 'عامك {n}', 'Votre année {n}', 'Tu {n}', 'O seu {n}', 'آپ کا {n}', 'आपका {n}', 'Ang {n} mo', 'तपाईंको {n}', 'আপনার {n}', '{n} anda'],
+  yRaces: ['Races finished', 'سباقات أنهيتها', 'Courses terminées', 'Carreras terminadas', 'Provas concluídas', 'مکمل کی گئی ریسیں', 'पूरी की गई दौड़ें', 'Mga natapos na karera', 'पूरा गरिएका दौड', 'শেষ করা রেস', 'Perlumbaan ditamatkan'],
+  yKm: ['Kilometres ridden', 'الكيلومترات المقطوعة', 'Kilomètres parcourus', 'Kilómetros recorridos', 'Quilómetros percorridos', 'طے کیے گئے کلومیٹر', 'तय किए गए किलोमीटर', 'Kilometrong nabiyahe', 'पार गरिएका किलोमिटर', 'চালানো কিলোমিটার', 'Kilometer dikayuh'],
+  yBest: ['Best finish', 'أفضل مركز', 'Meilleure place', 'Mejor puesto', 'Melhor posição', 'بہترین پوزیشن', 'सर्वश्रेष्ठ स्थान', 'Pinakamahusay na puwesto', 'उत्कृष्ट स्थान', 'সেরা স্থান', 'Kedudukan terbaik'],
+  placesH: ['Your places on the leaderboards', 'مراكزك في لوحات المتصدرين', 'Vos places dans les classements', 'Tus puestos en las clasificaciones', 'As suas posições nas classificações', 'لیڈر بورڈز پر آپ کی پوزیشنیں', 'लीडरबोर्ड पर आपके स्थान', 'Ang mga puwesto mo sa mga leaderboard', 'लिडरबोर्डमा तपाईंका स्थान', 'লিডারবোর্ডে আপনার স্থান', 'Kedudukan anda di papan pendahulu'],
+  myRaces: ['Your races', 'سباقاتك', 'Vos courses', 'Tus carreras', 'As suas provas', 'آپ کی ریسیں', 'आपकी दौड़ें', 'Ang mga karera mo', 'तपाईंका दौड', 'আপনার রেস', 'Perlumbaan anda'],
+  isYouT: ['Ran a race and your result is not here? Find the race, open it and tap This is me on your row.', 'شاركت في سباق ونتيجتك ليست هنا؟ ابحث عن السباق وافتحه واضغط «هذا أنا» على صفك.', 'Vous avez couru et votre résultat n’est pas ici ? Trouvez la course, ouvrez-la et touchez « C’est moi » sur votre ligne.', '¿Corriste una carrera y tu resultado no está aquí? Busca la carrera, ábrela y toca «Soy yo» en tu fila.', 'Fez uma prova e o seu resultado não está aqui? Procure a prova, abra-a e toque em «Sou eu» na sua linha.', 'آپ نے ریس میں حصہ لیا اور آپ کا نتیجہ یہاں نہیں؟ ریس تلاش کریں، کھولیں اور اپنی قطار پر "یہ میں ہوں" دبائیں۔', 'आपने दौड़ में भाग लिया और आपका परिणाम यहाँ नहीं है? दौड़ खोजें, खोलें और अपनी पंक्ति पर "यह मैं हूँ" दबाएँ।', 'Sumali ka sa karera at wala rito ang resulta mo? Hanapin ang karera, buksan ito at i-tap ang "Ako ito" sa row mo.', 'तपाईंले दौडमा भाग लिनुभयो र नतिजा यहाँ छैन? दौड खोज्नुहोस्, खोल्नुहोस् र आफ्नो पङ्क्तिमा "यो म हुँ" थिच्नुहोस्।', 'রেসে অংশ নিয়েছেন কিন্তু ফলাফল এখানে নেই? রেসটি খুঁজে খুলুন এবং আপনার সারিতে "এটা আমি" চাপুন।', 'Menyertai perlumbaan tetapi keputusan anda tiada di sini? Cari perlumbaan itu, bukanya dan ketik "Ini saya" pada baris anda.'],
+  findRace: ['Find a race', 'ابحث عن سباق', 'Trouver une course', 'Buscar una carrera', 'Procurar uma prova', 'ریس تلاش کریں', 'दौड़ खोजें', 'Maghanap ng karera', 'दौड खोज्नुहोस्', 'রেস খুঁজুন', 'Cari perlumbaan'],
+  noMine: ['No results on your account yet.', 'لا توجد نتائج في حسابك بعد.', 'Aucun résultat sur votre compte pour le moment.', 'Aún no hay resultados en tu cuenta.', 'Ainda não há resultados na sua conta.', 'ابھی آپ کے اکاؤنٹ میں کوئی نتیجہ نہیں۔', 'अभी आपके खाते में कोई परिणाम नहीं है।', 'Wala pang resulta sa account mo.', 'तपाईंको खातामा अहिलेसम्म कुनै नतिजा छैन।', 'আপনার অ্যাকাউন্টে এখনও কোনো ফলাফল নেই।', 'Belum ada keputusan dalam akaun anda.'],
 };
 function _rsfT(k) {
   const row = RSF_T[k] || [''], i = RSF_LANGS.indexOf(S.lang);
@@ -141,7 +155,7 @@ function _rsfModal(inner, title) {
     </div></div>`;
   try { const b = m.querySelector('.rsl-ok'); if (b) b.focus({ preventScroll: true }); } catch (_) {}
 }
-function _rsfAll() { _rsfClose(); S._rsb = null; _rsfPage(true); }
+function _rsfAll() { _rsfClose(); _rsfFullClose(); const f = _rsfDep().races; if (f) f(); } // every post: Results › Races (2026-12-08)
 // item: the start-up chain's new post, centred once (the announcement). An id alone: the post as a page (below).
 function _rsfOpen(id, item) {
   if (item && item.title && !('detail' in item)) { S._rslShow = { id: Number(id) }; _rsfModal(_rsfPostHtml(item), _rsfPick(item, 'title', 'title_ar')); return; }
@@ -150,10 +164,9 @@ function _rsfOpen(id, item) {
 
 // ── The page, over the whole screen (the user, 2026-12-06: "i want the results page for customers to be a whole page not
 // a pop up") ─────────────────────────────────────────────────────────────────────────────────────────
-// #rsl-pg: a bar (Back, Results) and #rsl-page. It shows every post (results_list) or one post (S._rsb: its whole race
-// as a board, or its text and places). Back goes from a post to the list, from the list off the page. Account > Results
-// opens it; so do the Community card, a past booking's See results and the announcement's buttons.
-// S._rslL: {id, at, items}. Read when the list opens, again after a minute.
+// #rsl-pg: a bar (Back, Results) and #rsl-page holding one post (S._rsb: its whole race as a board, or its text and
+// places). Since the Results section (2026-12-08) the list of posts is the Results tab's Races part, so Back closes the
+// page onto whatever opened it: Races, My results, the Community card, a past booking's See results, the announcement.
 function _rsfFull() {
   let el = document.getElementById('rsl-pg');
   if (!el) {
@@ -170,10 +183,7 @@ function _rsfFull() {
   return document.getElementById('rsl-page');
 }
 function _rsfTop() { const h = document.querySelector('#rsl-pg .rsl-pg-in'); if (h) h.scrollTop = 0; }
-function _rsfBack() {
-  if (S._rsb && !S._rsb.only) { S._rsb = null; _rsfPage(false); _rsfTop(); return; }
-  _rsfFullClose();
-}
+function _rsfBack() { _rsfFullClose(); } // the page holds one post since the Results section (2026-12-08): Back closes it onto the list it came from
 function _rsfFullClose() {
   S._rsb = null;
   const el = document.getElementById('rsl-pg'); if (!el) return;
@@ -181,33 +191,64 @@ function _rsfFullClose() {
   const f = _rsfDep().left; if (f) try { f(); } catch (_) {}
   const from = S._rsfFrom; S._rsfFrom = null; try { if (from && from.isConnected) from.focus(); } catch (_) {}
 }
-async function _rsfPage(force) {
-  const host = _rsfFull();
-  if (S._rsb) { _rsbPage(host); return; } // one post is open
-  const c = _rsfCust(), id = c ? c.id : '';
-  const L = S._rslL && S._rslL.id === id ? S._rslL : null;
-  _rsmLoad(force); // the account's own results, above the posts
-  if (L && L.items) host.innerHTML = _rsfListHtml(L.items);
-  else { const sk = _rsfDep().skel; host.innerHTML = sk ? sk() : ''; }
-  if (!force && L && L.items && Date.now() - L.at < 6e4) return;
-  if (S._rslLBusy) return; S._rslLBusy = true;
-  let r; try { r = await sb.rpc('results_list', { ..._rsfTok(), p_limit: 50 }); } catch (e) { r = { error: e }; }
-  S._rslLBusy = false;
-  const d = r && !r.error ? r.data : null, h = document.getElementById('rsl-page'); if (!h) return;
-  if (d && d.ok) S._rslL = { id, at: Date.now(), items: Array.isArray(d.items) ? d.items : [] };
-  if (S._rsb) return; // a post opened meanwhile: the list waits for its Back
-  if (d && d.ok) { h.innerHTML = _rsfListHtml(S._rslL.items); return; }
-  if (!(L && L.items)) h.innerHTML = `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsfReload')}">${esc(_rsfT('retry'))}</button></div>`;
+// One post on the page (S._rsb); without one, the list of every post is Results › Races (2026-12-08).
+function _rsfPage() {
+  if (!S._rsb) { _rsfFullClose(); const f = _rsfDep().races; if (f) f(); return; }
+  _rsbPage(_rsfFull());
 }
-function _rsfReload() { _rsfPage(true); }
-function _rsfListHtml(items) {
-  const mine = `<div id="rsm-box">${_rsmHtml()}</div>`;
-  if (!items.length) return `${mine}<p class="rsl-note">${esc(_rsfT('empty'))}</p>`;
-  return `${mine}<ul class="rsl-list">${items.map((x) => {
+// ── Results › Races (the Results section, 2026-12-08, migration 20261208160000) ──────────────────────────────────────
+// The Results tab's first part (the app's renderRsec): every post the account may read, newest first (results_list), a
+// "Your result" tag where the account ran (`mine`), and a search by title or event (both languages, accents off). A post
+// opens the board over the whole screen as before; Back closes it onto this list. Signed-in accounts only: results_list
+// answers {ok:false, error:'signin'} otherwise, said with a Sign in button. S._rslL: {id, at, items | signin}.
+function _rsfSignIn() { const f = _rsfDep().signin; if (f) try { f(); } catch (_) {} }
+function _rsfSignHtml() { return `<div class="rsl-note rsr-sign" role="status"><p>${esc(_rsfT('signin'))}</p><button type="button" class="btn-primary" data-on-click="${_on('_rsfSignIn')}">${esc(_rsfT('signBtn'))}</button></div>`; }
+function _rsfRaces(host) {
+  S._rsrHost = host || null; S._rsrErr = false;
+  const c = _rsfCust(), L = c && S._rslL && S._rslL.id === c.id ? S._rslL : null;
+  _rsrPaint();
+  if (c && !(L && L.items && Date.now() - L.at < 6e4)) _rsrLoad();
+}
+async function _rsrLoad() {
+  const c = _rsfCust(); if (!c || S._rslLBusy) return;
+  S._rslLBusy = true;
+  let r; try { r = await sb.rpc('results_list', { ..._rsfTok(), p_limit: 100 }); } catch (e) { r = { error: e }; }
+  S._rslLBusy = false;
+  const d = r && !r.error ? r.data : null;
+  if (d && d.ok) S._rslL = { id: c.id, at: Date.now(), items: Array.isArray(d.items) ? d.items.filter((x) => x && x.id != null) : [] };
+  else if (d && d.error === 'signin') S._rslL = { id: c.id, at: Date.now(), signin: true };
+  else S._rsrErr = true;
+  _rsrPaint();
+}
+function _rsrReload() { S._rsrErr = false; _rsrPaint(); _rsrLoad(); }
+function _rsrPaint() {
+  const host = S._rsrHost; if (!host || !host.isConnected) return;
+  const c = _rsfCust(), L = c && S._rslL && S._rslL.id === c.id ? S._rslL : null;
+  if (!c || (L && L.signin)) { host.innerHTML = _rsfSignHtml(); return; }
+  if (!L || !L.items) {
+    if (S._rsrErr) { host.innerHTML = `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsrReload')}">${esc(_rsfT('retry'))}</button></div>`; return; }
+    const sk = _rsfDep().skel; host.innerHTML = sk ? sk() : ''; return;
+  }
+  if (!L.items.length) { host.innerHTML = `<p class="rsl-note">${esc(_rsfT('empty'))}</p>`; return; }
+  const a = document.activeElement, foc = a && a.id === 'rsr-q';
+  host.innerHTML = `<div class="rsr"><div class="rsr-find">${_rsbIcS(18)}<input id="rsr-q" type="search" autocomplete="off" maxlength="60" aria-label="${esc(_rsfT('searchR'))}" placeholder="${esc(_rsfT('searchR'))}" value="${esc(S._rsrQ || '')}" data-on-input="${_on('_rsrQ', _P('value'))}"></div>
+    <div id="rsr-list">${_rsrListHtml(L.items)}</div></div>`;
+  if (foc) { const f = document.getElementById('rsr-q'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {} }
+}
+function _rsrQ(v) {
+  S._rsrQ = String(v || '').slice(0, 60);
+  const c = _rsfCust(), L = c && S._rslL && S._rslL.id === c.id ? S._rslL : null, el = document.getElementById('rsr-list');
+  if (el && L && L.items) el.innerHTML = _rsrListHtml(L.items);
+}
+function _rsrListHtml(items) {
+  const q = _rsbFold(S._rsrQ || ''), ws = q ? q.split(' ') : [];
+  const list = ws.length ? items.filter((x) => { const h = ' ' + _rsbFold([x.title, x.title_ar, x.event, x.event_ar].filter(Boolean).join(' ')); return ws.every((w) => h.includes(' ' + w) || h.includes(w)); }) : items;
+  if (!list.length) return `<p class="rsl-note" role="status">${esc(_rsfT('noRace'))}</p>`;
+  return `<ul class="rsl-list">${list.map((x) => {
     const ev = _rsfPick(x, 'event', 'event_ar'), ti = _rsfPick(x, 'title', 'title_ar'), dt = _rsfDate(x.date || x.published_at);
-    return `<li><button type="button" class="rsl-item" data-on-click="${_on('_rsfOpenId', String(x.id))}">
+    return `<li><button type="button" class="rsl-item${x.mine ? ' rsr-mine' : ''}" data-on-click="${_on('_rsfOpenId', String(x.id))}">
       <span class="rsl-item-ic">${_rsfIc('flag', 20)}</span><span class="rsl-item-tx"><strong><bdi>${esc(ti)}</bdi></strong>
-      <span class="rsl-item-m"><bdi>${esc(ev)}</bdi>${dt ? ` · <bdi>${esc(dt)}</bdi>` : ''}</span>${x.detailed ? `<span class="rsl-item-s">${_rsbIcS(14)} ${esc(_rsfT('search'))}</span>` : ''}</span>${_rsfIc('go', 16, 1)}</button></li>`;
+      <span class="rsl-item-m"><bdi>${esc(ev)}</bdi>${dt ? ` · <bdi>${esc(dt)}</bdi>` : ''}</span>${x.mine ? `<span class="rsr-tag">${esc(_rsfT('you'))}</span>` : ''}${x.detailed ? `<span class="rsl-item-s">${_rsbIcS(14)} ${esc(_rsfT('search'))}</span>` : ''}</span>${_rsfIc('go', 16, 1)}</button></li>`;
   }).join('')}</ul>`;
 }
 function _rsfOpenId(id) { _rsfOpen(Number(id), null); }
@@ -342,8 +383,8 @@ function _rsbClock(at, add) { const b = _rsbSec(at.split(':').length === 2 ? at 
 // Open a post as a page. item: the whole post when the caller holds it (result_get's item, with its `detail` key).
 function _rsbGo(id, item, o) {
   closeConfirm(); S._rslShow = null;
-  S._rsb = { id: Number(id), item: item && typeof item === 'object' && 'detail' in item ? item : null, only: !!(o && o.only), want: (o && o.row) || '', k: '', q: '', g: '', ag: '', nat: '', sort: 'finish', open: '' };
-  _rsfPage(true); _rsfTop();
+  S._rsb = { id: Number(id), item: item && typeof item === 'object' && 'detail' in item ? item : null, only: true, want: (o && o.row) || '', k: '', q: '', g: '', ag: '', nat: '', sort: 'finish', open: '' };
+  _rsfPage(); _rsfTop();
 }
 async function _rsbPage(host) {
   const B = S._rsb;
@@ -355,7 +396,7 @@ async function _rsbPage(host) {
   if (S._rsb !== B) return;
   const d = r && !r.error ? r.data : null, h = document.getElementById('rsl-page');
   if (d && d.ok && d.item) { B.item = d.item; if (h) _rsbDraw(h); return; }
-  if (h) h.innerHTML = `<p class="rsl-note" role="alert">${esc(d && (d.error === 'gone' || d.error === 'members') ? _rsfT('gone') : _rsfT('errLoad'))}</p>`;
+  if (h) h.innerHTML = d && d.error === 'signin' ? _rsfSignHtml() : `<p class="rsl-note" role="alert">${esc(d && (d.error === 'gone' || d.error === 'members') ? _rsfT('gone') : _rsfT('errLoad'))}</p>`;
 }
 function _rsbDraw(host) {
   const B = S._rsb, it = B.item;
@@ -568,12 +609,14 @@ function _rsbDetail(r, c) {
   </div>`;
 }
 
-// ── My results: the account's linked results (the user, 2026-12-06: "people can see their rankings and previous
-// participations from their account page"; migration 20261207003000) ──────────────────────────────────
-// my_results: each linked (or asked-for, waiting) row with its post, contest and how many finished. Above the posts on
-// the Results page: personal bests (the best finish among their own races and the best of each leg, a relay's own legs
-// counted, per distance: a contest's `d`), then a card per result that opens the board on their row.
-// S._rsm: {id, at, items}.
+// ── My results: only the account owner's own (Account › Results, the Results section, 2026-12-08) ────────────────────
+// The user: "in my account page change results to show only personal results that the account owner did". The page draws
+// in the account page itself (#rsl-acc, _rsmAcc): their year (races finished this year, km this year from the year
+// board, the best overall place this year), personal bests, their place on each leaderboard (my_board_places; a place
+// opens Results › Leaderboards on that board), each of their results newest first (opening the board on their row) and
+// "Is this you?" (Results › Races, to find a race). Nobody else's posts. my_results: each linked (or asked-for, waiting)
+// row with its post and contest. S._rsm: {id, at, items | signin}; S._rsmP: {id, at, places, member | signin}.
+function _rsmAcc(host) { S._rsmHost = host || null; _rsmPaint(); _rsmLoad(false); _rsmPlaces(false); }
 async function _rsmLoad(force) {
   const c = _rsfCust(); if (!c) return;
   const M = S._rsm && S._rsm.id === c.id ? S._rsm : null;
@@ -582,27 +625,68 @@ async function _rsmLoad(force) {
   let r; try { r = await sb.rpc('my_results', _rsfTok()); } catch (e) { r = { error: e }; }
   S._rsmBusy = false;
   const d = r && !r.error ? r.data : null;
-  if (!d || !d.ok) return; // not there yet (the database before the migration) or a failed read: the posts alone
-  S._rsm = { id: c.id, at: Date.now(), items: Array.isArray(d.items) ? d.items.filter((x) => x && x.row && x.result && x.contest) : [] };
-  const box = document.getElementById('rsm-box'); if (box && !S._rsb) box.innerHTML = _rsmHtml();
+  if (d && d.ok) S._rsm = { id: c.id, at: Date.now(), items: Array.isArray(d.items) ? d.items.filter((x) => x && x.row && x.result && x.contest) : [] };
+  else if (d && d.error === 'signin') S._rsm = { id: c.id, at: Date.now(), items: [], signin: true };
+  else if (!M) S._rsm = { id: c.id, at: 0, items: [] }; // not there or a failed read: nothing of theirs to show
+  _rsmPaint();
 }
+async function _rsmPlaces(force) {
+  const c = _rsfCust(); if (!c) return;
+  const P = S._rsmP && S._rsmP.id === c.id ? S._rsmP : null;
+  if ((!force && P && Date.now() - P.at < 6e4) || S._rsmPBusy) return;
+  S._rsmPBusy = true;
+  let r; try { r = await sb.rpc('my_board_places', _rsfTok()); } catch (e) { r = { error: e }; }
+  S._rsmPBusy = false;
+  const d = r && !r.error ? r.data : null;
+  if (d && d.ok) S._rsmP = { id: c.id, at: Date.now(), member: d.member !== false, places: Array.isArray(d.places) ? d.places.filter((p) => p && p.board && p.r != null) : [] };
+  else if (d && d.error === 'signin') S._rsmP = { id: c.id, at: Date.now(), places: [], signin: true };
+  else if (!P) S._rsmP = { id: c.id, at: 0, places: [] };
+  _rsmPaint();
+}
+function _rsmPaint() {
+  const host = S._rsmHost; if (!host || !host.isConnected) return;
+  const c = _rsfCust(), M = c && S._rsm && S._rsm.id === c.id ? S._rsm : null, P = c && S._rsmP && S._rsmP.id === c.id ? S._rsmP : null;
+  if (!c || (M && M.signin) || (P && P.signin)) { host.innerHTML = _rsfSignHtml(); return; }
+  if (!M || !P) { const sk = _rsfDep().skel; host.innerHTML = sk ? sk() : ''; return; }
+  const day = (x) => String((x.result && x.result.date) || ''), items = M.items.slice().sort((a, b) => day(b).localeCompare(day(a))), linked = items.filter((x) => x.status === 'linked');
+  host.innerHTML = `<div class="rsm rsm-acc">
+    ${_rsmYearHtml(linked, P)}
+    ${_rsmPbHtml(linked)}
+    ${_rsmPlacesHtml(P)}
+    <section class="rsm-sec" aria-labelledby="rsm-mine-h"><h3 class="rsm-h3" id="rsm-mine-h">${esc(_rsfT('myRaces'))}</h3>
+      ${items.length ? `<ul class="rsm-list">${items.map(_rsmCard).join('')}</ul>` : `<p class="rsl-note">${esc(_rsfT('noMine'))}</p>`}</section>
+    <section class="rsm-you" aria-labelledby="rsm-you-h"><h3 class="rsm-h3" id="rsm-you-h">${esc(_rsfT('isYou'))}</h3><p>${esc(_rsfT('isYouT'))}</p>
+      <button type="button" class="btn-secondary" data-on-click="${_on('_rsmFind')}">${_rsbIcS(16)} ${esc(_rsfT('findRace'))}</button></section>
+  </div>`;
+}
+// The year so far (Riyadh's calendar): only the account's own numbers, and only those it has.
+function _rsmYearHtml(linked, P) {
+  const y = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 4), W = window._dbdWords;
+  const yr = linked.filter((x) => String(x.result.date || '').slice(0, 4) === y);
+  const km = P.places.find((p) => p.board === 'year'), best = yr.filter((x) => x.contest.team !== true).map((x) => _rsbN(x.row.r)).filter(Boolean);
+  const cell = (k, v) => `<div class="rsb-stat"><span>${esc(_rsfT(k))}</span><strong dir="ltr">${esc(v)}</strong></div>`;
+  const cells = (yr.length ? cell('yRaces', String(yr.length)) : '') + (km && Number(km.v) > 0 && W ? cell('yKm', W.fig('km', km.v)) : '') + (best.length ? cell('yBest', '#' + Math.min(...best)) : '');
+  return cells ? `<section class="rsm-yr" aria-labelledby="rsm-yr-h"><h3 class="rsm-h3" id="rsm-yr-h">${esc(_rsfT('yearH').replace('{n}', y))}</h3><div class="rsb-stats">${cells}</div></section>` : '';
+}
+function _rsmPlacesHtml(P) {
+  const W = window._dbdWords; if (!W || !P.places.length) return '';
+  const L = P.places.filter((p) => W.boards.includes(p.board)).sort((a, b) => W.boards.indexOf(a.board) - W.boards.indexOf(b.board));
+  if (!L.length) return '';
+  return `<section class="rsm-sec" aria-labelledby="rsm-pl-h"><h3 class="rsm-h3" id="rsm-pl-h">${esc(_rsfT('placesH'))}</h3><ul class="rsm-pll">${L.map((p) => `<li><button type="button" class="rsm-plb" data-on-click="${_on('_rsmBoard', String(p.board))}">
+      <span class="rsm-plr" dir="ltr">#${esc(String(p.r))}</span><span class="rsm-pln">${esc(W.name(p.board))}</span><span class="rsm-plv" dir="ltr">${esc(W.fig(p.unit || W.unit(p.board), p.v, null))}</span>${_rsfIc('go', 14, 1)}</button></li>`).join('')}</ul></section>`;
+}
+function _rsmBoard(b) { const f = _rsfDep().board; if (f) f(String(b)); }
+function _rsmFind() { const f = _rsfDep().races; if (f) f(); }
 function _rsmClass(C) { return (S.lang === 'ar' && _rsbS(C.d_ar, 60)) || _rsbS(C.d, 60) || (S.lang === 'ar' && _rsbS(C.name_ar)) || _rsbS(C.name); }
 function _rsmLegs(x) { const L = x.row.legs && typeof x.row.legs === 'object' ? x.row.legs : {}; return (x.contest.team === true ? (Array.isArray(x.legs) ? x.legs : []) : Object.keys(L)).filter((k) => Array.isArray(L[k])).sort((a, b) => _rsbLegAt(a) - _rsbLegAt(b)); }
-function _rsmHtml() {
-  const c = _rsfCust(), M = c && S._rsm && S._rsm.id === c.id ? S._rsm.items : null;
-  if (!M || !M.length) return '';
-  return `<section class="rsm" aria-labelledby="rsm-h"><h2 id="rsm-h" class="rsm-h">${_rsfIc('person', 18)} ${esc(_rsfT('mine'))}</h2>
-    ${_rsmPbHtml(M.filter((x) => x.status === 'linked'))}
-    <ul class="rsm-list">${M.map(_rsmCard).join('')}</ul></section><h2 class="rsm-h">${_rsfIc('flag', 18)} ${esc(_rsfT('all'))}</h2>`;
-}
 function _rsmCard(x) {
   const R = x.result, C = x.contest, r = x.row, team = C.team === true, wait = x.status === 'claimed', legs = team ? _rsmLegs(x) : [];
   const one = legs.length === 1 ? r.legs[legs[0]] : null, dt = _rsfDate(R.date);
-  const place = one ? _rsbN(one[2]) : _rsbN(r.r), n = _rsbN(x.n);
+  const place = one ? _rsbN(one[2]) : _rsbN(r.r); // no "of N" on the account's own page (the owner's rule: no counts of people)
   return `<li class="rsm-li"><button type="button" class="rsm-card" data-on-click="${_on('_rsmOpen', String(R.id), _rsbS(r.id, 40))}">
       <span class="rsb-place${place && place <= 3 ? ' rsb-top' : ''}">${esc(String(place || '–'))}</span>
       <span class="rsb-rt"><strong><bdi>${esc(_rsfPick(R, 'event', 'event_ar'))}</bdi></strong>
-        <span class="rsb-sub"><bdi>${esc((S.lang === 'ar' && _rsbS(C.name_ar)) || _rsbS(C.name))}</bdi>${dt ? ` · <bdi>${esc(dt)}</bdi>` : ''}${place && n ? ` · <bdi dir="ltr">${place}/${n}</bdi>` : ''}</span>
+        <span class="rsb-sub"><bdi>${esc((S.lang === 'ar' && _rsbS(C.name_ar)) || _rsbS(C.name))}</bdi>${dt ? ` · <bdi>${esc(dt)}</bdi>` : ''}</span>
         ${team ? `<span class="rsb-sub"><bdi>${esc(_rsbS(r.n))}</bdi>${legs.length ? ` · ${legs.map((k) => `${esc(_rsbLegName(k))} <bdi dir="ltr">${esc(_rsbS(r.legs[k][0], 20))}</bdi>`).join(' · ')}` : ''}</span>` : ''}
         ${wait ? `<span class="rsm-wait">${esc(_rsfT('wait'))}</span>` : ''}</span>
       <span class="rsb-time" dir="ltr">${esc(one ? _rsbS(one[0], 20) : _rsbS(r.t, 20))}</span>${_rsfIc('go', 14, 1)}</button>
@@ -624,7 +708,7 @@ function _rsmPbHtml(linked) {
 function _rsmOpen(rid, row) { _rsbGo(String(rid), null, { row: String(row || '') }); }
 async function _rsmCancel(link) {
   let r; try { r = await sb.rpc('result_claim_cancel', { ..._rsfTok(), p_link: Number(link) }); } catch (e) { r = { error: e }; }
-  if (r && !r.error && S._rsm) { S._rsm.items = S._rsm.items.filter((x) => String(x.link) !== String(link)); const box = document.getElementById('rsm-box'); if (box) box.innerHTML = _rsmHtml(); }
+  if (r && !r.error && S._rsm) { S._rsm.items = S._rsm.items.filter((x) => String(x.link) !== String(link)); _rsmPaint(); }
 }
 // The start-up chain's other pop-up: staff linked a result to the account (results_popup's `linked`, shown once).
 function _rsfLinked(x) {
@@ -653,3 +737,5 @@ window._rsfLinked = _rsfLinked;
 window._rsbGo = _rsbGo; // staff: the board as riders see it (staff-results.js)
 window._rsfPage = _rsfPage;
 window._rsfOpen = _rsfOpen;
+window._rsfRaces = _rsfRaces; // Results › Races (2026-12-08)
+window._rsmAcc = _rsmAcc; // Account › Results: My results (2026-12-08)

@@ -27,7 +27,7 @@ const whole = (id: number, o: Row = {}): Row => ({ ...post(id), body: 'Well done
   photo_url: null, ...o });
 
 async function riderDb(page: Page, answers: Record<string, unknown>, calls: Call[]) {
-  await page.route(/\/rest\/v1\/rpc\/(results_popup|result_seen|results_list|result_get|my_results|result_claim|result_claim_cancel|result_link_seen)\b/, async (route) => {
+  await page.route(/\/rest\/v1\/rpc\/(results_popup|result_seen|results_list|result_get|my_results|my_board_places|result_claim|result_claim_cancel|result_link_seen)\b/, async (route) => {
     const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
     let body: Row = {};
     try { body = route.request().postDataJSON() as Row; } catch { /* none */ }
@@ -74,35 +74,68 @@ test.describe('@customer:account race results, the rider', () => {
     await expect(pop(page).locator('.rsl-tab thead th').first()).toHaveText('المركز');
   });
 
-  test('nothing new: no pop-up; Account > Results lists every post and opens one', async ({ page }) => {
+  test('nothing new: no pop-up; Results › Races lists every post, marks the ones the account ran, searches and opens one', async ({ page }) => {
     const calls: Call[] = [];
     await rider(page, {
       results_popup: { ok: true, item: null, sessions: {}, latest: post(7) },
-      results_list: { ok: true, items: [post(7), post(5, { event: 'Victory Lap', title: 'Victory Lap results', date: '2026-10-30' })], signed_in: true },
+      results_list: { ok: true, items: [post(7, { mine: true }), post(5, { event: 'Victory Lap', title: 'Victory Lap results', date: '2026-10-30', mine: false })], signed_in: true },
       result_get: { ok: true, item: whole(5, { event: 'Victory Lap', title: 'Victory Lap results' }) },
     }, calls);
     await expect.poll(() => calls.filter((c) => c.fn === 'results_popup').length).toBe(1);
     await expect(pop(page)).toHaveCount(0);
-    await page.evaluate(`setCustTab('account','results')`);
+    await page.evaluate(`setCustTab('rsec','races')`);
+    expect(new URL(page.url()).pathname).toBe('/results');
+    const host = page.locator('#rsec-host');
+    await expect(host.locator('.rsl-item')).toHaveCount(2);
+    await expect(host.locator('.rsl-item').nth(1)).toContainText('Victory Lap results');
+    expect(calls.find((c) => c.fn === 'results_list')!.body).toMatchObject({ p_id: 'c1', p_token: 'tok-spec', p_limit: 100 });
+    // "Your result" on the post the account ran, and only there
+    await expect(host.locator('.rsl-item').first().locator('.rsr-tag')).toHaveText('Your result');
+    await expect(host.locator('.rsl-item').nth(1).locator('.rsr-tag')).toHaveCount(0);
+    // the search filters by title or event, keeping the field's focus
+    const q = host.locator('#rsr-q');
+    await q.fill('victory');
+    await expect(host.locator('.rsl-item')).toHaveCount(1);
+    await expect(q).toBeFocused();
+    await q.fill('zzz');
+    await expect(host.locator('.rsl-note')).toHaveText('No race matches your search.');
+    await q.fill('');
+    await expect(host.locator('.rsl-item')).toHaveCount(2);
+    // a post opens over the whole screen (not in a pop-up)
+    await host.locator('.rsl-item').nth(1).click();
     const pg = page.locator('#rsl-page');
-    await expect(pg.locator('.rsl-item')).toHaveCount(2);
-    await expect(pg.locator('.rsl-item').nth(1)).toContainText('Victory Lap results');
-    expect(calls.find((c) => c.fn === 'results_list')!.body.p_token).toBe('tok-spec');
-    // the page is over the whole screen, and a post opens in it (not in a pop-up)
-    await expect(page.locator('#rsl-pg')).toBeVisible();
-    await expect(page.locator('#rsl-pg-t')).toHaveText('Results');
-    await pg.locator('.rsl-item').nth(1).click();
     await expect(pop(page)).toHaveCount(0);
+    await expect(page.locator('#rsl-pg-t')).toHaveText('Results');
     await expect(pg.locator('.rsb-title')).toHaveText('Victory Lap results');
     await expect(pg.locator('.rsl-tab tbody tr')).toHaveCount(2);
     await expect(pg.locator('a.rsl-full')).toHaveAttribute('href', 'https://example.com/results');
-    // Back: the list, then off the page, and Account is on its menu again
-    await page.locator('.rsl-pg-x').click();
-    await expect(pg.locator('.rsl-item')).toHaveCount(2);
+    // Back: off the page, onto Races
     await page.locator('.rsl-pg-x').click();
     await expect(page.locator('#rsl-pg')).toHaveCount(0);
-    await expect.poll(() => page.evaluate(`_accPage()`)).toBeNull();
+    await expect(host.locator('.rsl-item')).toHaveCount(2);
+    expect(await page.evaluate(`S.custTab`)).toBe('rsec');
     expect(calls.find((c) => c.fn === 'result_get')!.body).toMatchObject({ p_rid: 5, p_id: 'c1', p_token: 'tok-spec' });
+  });
+
+  test('an account the database no longer knows: Races and a post say Sign in', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { results_list: { ok: false, error: 'signin' }, result_get: { ok: false, error: 'signin' } }, calls);
+    await page.evaluate(`setCustTab('rsec','races')`);
+    await expect(page.locator('#rsec-host .rsr-sign')).toContainText('Sign in to see the results.');
+    await expect(page.locator('#rsec-host .rsr-sign').getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await page.evaluate(`_rslOpen('9')`);
+    await expect(page.locator('#rsl-page .rsr-sign')).toContainText('Sign in to see the results.');
+  });
+
+  test('the pop-up\'s All results opens Results › Races', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { results_popup: { ok: true, item: whole(7), sessions: {}, latest: post(7) }, results_list: { ok: true, items: [post(7)], signed_in: true } }, calls);
+    await pop(page).locator('.rsl-all').click();
+    await expect(pop(page)).toHaveCount(0);
+    await expect.poll(() => page.evaluate(`S.custTab+'/'+S._rsecPart`)).toBe('rsec/races');
+    await expect(page.locator('#rsec-host .rsl-item')).toHaveCount(1);
+    // the Community card's All results too
+    expect(await page.evaluate(`_rslHubInner()`)).toContain('&quot;setCustTab&quot;,&quot;rsec&quot;,&quot;races&quot;');
   });
 
   test('a members-only post a rider may not read says so', async ({ page }) => {
@@ -126,7 +159,6 @@ test.describe('@customer:account race results, the rider', () => {
     await expect(tab.locator(`#wl-${a} .rsl-btn`)).toHaveText(/See results/);
     await tab.locator(`#wl-${a} .rsl-btn`).click();
     await expect(page.locator('#rsl-page .rsb-title')).toHaveText('Our riders on the podium');
-    await page.keyboard.press('Escape'); // the list
     await page.keyboard.press('Escape'); // off the page
     await expect(page.locator('#rsl-pg')).toHaveCount(0);
     await open(b);
@@ -254,9 +286,9 @@ test.describe('@customer:account race results, the board', () => {
     await expect(pg.locator('.rsb-stat').first()).toContainText('1 Women · 4 Men');
     await expect(pg.locator('.rsb-stat').nth(1)).toContainText('Feher Moussa');
     await expect(pg.locator('.rsb-stat').nth(3)).toContainText('Spec Rider'); // the fastest swim
-    // Back: every post
+    // Back: off the page
     await page.locator('.rsl-pg-x').click();
-    await expect(pg.locator('.rsb-title')).toHaveCount(0);
+    await expect(page.locator('#rsl-pg')).toHaveCount(0);
   });
 
   test('search by name or bib across every contest; filters, a leg sort and the team tab', async ({ page }) => {
@@ -345,7 +377,7 @@ test.describe('@customer:account race results, the board', () => {
     await expect(open.locator('.rsb-leg')).toHaveCount(0);
   });
 
-  test('Account > Results marks a searchable post; Arabic names the contests in Arabic', async ({ page }) => {
+  test('Results › Races marks a searchable post; Arabic names the contests in Arabic', async ({ page }) => {
     const calls: Call[] = [];
     await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
     await rider(page, {
@@ -353,11 +385,12 @@ test.describe('@customer:account race results, the board', () => {
       results_list: { ok: true, items: [post(11, { detailed: true }), post(5)], signed_in: true },
       result_get: { ok: true, item: race() },
     }, calls);
-    await page.evaluate(`setCustTab('account','results')`);
-    const pg = page.locator('#rsl-page');
-    await expect(pg.locator('.rsl-item').first().locator('.rsl-item-s')).toHaveText('ابحث بالاسم أو رقم الصدرية');
-    await expect(pg.locator('.rsl-item').nth(1).locator('.rsl-item-s')).toHaveCount(0);
-    await pg.locator('.rsl-item').first().click();
+    await page.evaluate(`setCustTab('rsec','races')`);
+    const pg = page.locator('#rsl-page'), host = page.locator('#rsec-host');
+    await expect(host.locator('.rsl-item').first().locator('.rsl-item-s')).toHaveText('ابحث بالاسم أو رقم الصدرية');
+    await expect(host.locator('.rsl-item').nth(1).locator('.rsl-item-s')).toHaveCount(0);
+    await expect(host.locator('#rsr-q')).toHaveAttribute('placeholder', 'ابحث في السباقات');
+    await host.locator('.rsl-item').first().click();
     await expect(pg.locator('.rsb-tab')).toHaveText(['أولمبي فردي', 'سبرنت فرق']);
     await expect(pg.locator('#rsb-q')).toHaveAttribute('placeholder', 'ابحث بالاسم أو رقم الصدرية');
   });
@@ -460,40 +493,83 @@ test.describe('@customer:account race results, groups and doubles', () => {
 });
 
 test.describe('@customer:account race results, linked to the account', () => {
-  test('My results above the posts: personal bests, a card per result that opens the board on its row, a waiting ask taken back', async ({ page }) => {
+  test('My results: only the account\'s own: personal bests, places on the leaderboards, the year, each result opening the board on its row, Is this you?', async ({ page }) => {
     const calls: Call[] = [];
+    const y = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 4), inYear = { id: 11, event: 'KAUST Triathlon', event_ar: null, title: 'KAUST Triathlon 2026 results', title_ar: null, date: y + '-01-04' };
     await rider(page, {
       results_popup: { ok: true, item: null, sessions: {}, latest: post(11) },
-      results_list: { ok: true, items: [post(11, { detailed: true })], signed_in: true },
-      my_results: { ok: true, items: [lcard(31, 4), lcard(32, 5, { status: 'claimed', legs: ['bike'], n: 1 })] },
+      results_list: { ok: true, items: [post(11, { detailed: true }), post(5)], signed_in: true },
+      my_results: { ok: true, items: [lcard(31, 4, { result: inYear }), lcard(32, 5, { status: 'claimed', legs: ['bike'], n: 1 })] },
+      my_board_places: { ok: true, gender: 'male', member: true, places: [{ board: 'streak', r: 4, v: 9, unit: 'sat' }, { board: 'longest', r: 12, v: 90, unit: 'km' }, { board: 'year', r: 7, v: 1234.5, unit: 'km' }, { board: 'rides_month', r: 2, v: 1, unit: 'rides' }] },
       result_get: { ok: true, item: race({ mine: [{ link: 31, row: 'p1042', legs: [], status: 'linked' }] }) },
     }, calls);
     await page.evaluate(`setCustTab('account','results')`);
-    const pg = page.locator('#rsl-page'), box = pg.locator('#rsm-box');
+    expect(new URL(page.url()).pathname).toBe('/account/results');
+    const box = page.locator('#rsl-acc');
+    await expect(page.locator('#acc-pg-results-h')).toHaveText('My results');
     await expect(box.locator('.rsm-card')).toHaveCount(2);
     expect(calls.find((c) => c.fn === 'my_results')!.body).toMatchObject({ p_id: 'c1', p_token: 'tok-spec' });
+    expect(calls.find((c) => c.fn === 'my_board_places')!.body).toEqual({ p_id: 'c1', p_token: 'tok-spec' });
+    // nobody else's posts: the list of every post is Results › Races now
+    expect(calls.some((c) => c.fn === 'results_list')).toBe(false);
+    await expect(box.locator('.rsl-item')).toHaveCount(0);
+    await expect(page.locator('#rsl-pg')).toHaveCount(0); // drawn in the account page, not over the screen
+    // the year: races finished this year, km from the year board, the best overall place this year
+    const yr = box.locator('.rsm-yr');
+    await expect(yr.locator('h3')).toHaveText('Your ' + y);
+    await expect(yr.locator('.rsb-stat')).toHaveText([/Races finished\s*1/, /Kilometres ridden\s*1234\.5 km · 767\.1 mi/, /Best finish\s*#5/]);
     // personal bests: the linked race only, its finish and each leg, under its distance
     await expect(box.locator('.rsm-pb h4')).toHaveText(['Olympic']);
     await expect(box.locator('.rsm-pb .rsb-stat')).toHaveCount(4);
     await expect(box.locator('.rsm-pb .rsb-stat').first()).toContainText('2:40:10');
-    await expect(box.locator('.rsm-pb .rsb-stat').nth(1)).toContainText('20:51');
-    // the cards: the race, the contest, the place out of how many; a relay shows the team and the rider's own leg
-    await expect(box.locator('.rsm-card').first()).toContainText('KAUST Triathlon');
-    await expect(box.locator('.rsm-card').first()).toContainText('5/5');
-    await expect(box.locator('.rsm-card').nth(1)).toContainText('TKS Middle School Champions');
-    await expect(box.locator('.rsm-card').nth(1)).toContainText('Bike 30:56');
-    await expect(box.locator('.rsm-card').nth(1).locator('.rsb-time')).toHaveText('30:56');
-    await expect(box.locator('.rsm-card').nth(1).locator('.rsm-wait')).toHaveText('Waiting for approval');
+    // the places, in the boards' order, each with its figure; no count of riders
+    const pl = box.locator('.rsm-plb');
+    await expect(pl).toHaveCount(4);
+    await expect(pl.nth(0)).toHaveText(/#12\s*Longest ride\s*90 km · 55\.9 mi/);
+    await expect(pl.nth(1)).toHaveText(/#7\s*This year\s*1234\.5 km/);
+    await expect(pl.nth(2)).toHaveText(/#2\s*Rides this month\s*1 ride$/);
+    await expect(pl.nth(3)).toHaveText(/#4\s*Saturday streak\s*9 Saturdays/);
+    // the cards: the race, the contest; no "of N"; a relay shows the team and the rider's own leg
+    // newest first: the relay of 4 Dec, then the January race
+    await expect(box.locator('.rsm-card').nth(1)).toContainText('KAUST Triathlon');
+    await expect(box.locator('.rsm-card').nth(1)).toContainText('Individual Olympic');
+    await expect(box.locator('.rsm-card').nth(1)).not.toContainText('5/5');
+    await expect(box.locator('.rsm-card').first()).toContainText('TKS Middle School Champions');
+    await expect(box.locator('.rsm-card').first()).toContainText('Bike 30:56');
+    await expect(box.locator('.rsm-card').first().locator('.rsm-wait')).toHaveText('Waiting for approval');
     // the ask is taken back
     await box.locator('.rsm-cancel').click();
     await expect(box.locator('.rsm-card')).toHaveCount(1);
     expect(calls.find((c) => c.fn === 'result_claim_cancel')!.body).toMatchObject({ p_link: 32 });
-    // a card opens the board on the rider's row
+    // a card opens the board on the rider's row; Back comes back to My results
     await box.locator('.rsm-card').click();
+    const pg = page.locator('#rsl-page');
     await expect(pg.locator('.rsb-row.rsb-open')).toContainText('Spec Rider');
     await expect(pg.locator('.rsb-open .rsb-on-acc')).toHaveText('On your account');
-    await expect(pg.locator('.rsb-you .rsb-you-row')).toContainText('Spec Rider');
     await expect(pg.locator('.rsb-ask')).toHaveCount(0);
+    await page.locator('.rsl-pg-x').click();
+    await expect(page.locator('#rsl-pg')).toHaveCount(0);
+    await expect(box.locator('.rsm-card')).toHaveCount(1);
+    expect(await page.evaluate(`_accPage()`)).toBe('results');
+    // Is this you?: Results › Races
+    await expect(box.locator('.rsm-you h3')).toHaveText('Is this you?');
+    await box.locator('.rsm-you').getByRole('button', { name: 'Find a race' }).click();
+    await expect.poll(() => page.evaluate(`S.custTab+'/'+S._rsecPart`)).toBe('rsec/races');
+    await expect(page.locator('#rsec-host .rsl-item')).toHaveCount(2);
+  });
+
+  test('My results: a place opens Results › Leaderboards on that board; nothing yet says so', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { my_results: { ok: true, items: [] }, my_board_places: { ok: true, gender: 'female', member: true, places: [{ board: 'rides_year', r: 3, v: 17, unit: 'rides' }] } }, calls);
+    await page.route(/\/rest\/v1\/rpc\/(distance_board|customer_distances)$/, (route) => route.fulfill({ status: 200, headers: J, body: JSON.stringify({ ok: true, unit: 'rides', rows: [], near: [], hits: null, me: {} }) }));
+    await page.evaluate(`setCustTab('account','results')`);
+    const box = page.locator('#rsl-acc');
+    await expect(box.locator('.rsl-note')).toHaveText('No results on your account yet.');
+    await expect(box.locator('.rsm-yr')).toHaveCount(0); // no numbers this year: no year card
+    await box.locator('.rsm-plb').click();
+    await expect.poll(() => page.evaluate(`S.custTab+'/'+S._rsecPart`)).toBe('rsec/board');
+    await expect(page.locator('#rsec-host .dbd-boards .dbd-pl.active')).toHaveText('Rides this year');
+    expect(new URL(page.url()).pathname).toBe('/results/leaderboards');
   });
 
   test('This is me: a row of the rider\'s name is offered and the ask waits for staff; a relay asks for the legs; a refusal says why', async ({ page }) => {

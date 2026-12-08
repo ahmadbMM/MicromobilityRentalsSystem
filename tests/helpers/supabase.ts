@@ -192,7 +192,9 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       // the distance leaderboards (20261127180000): empty boards unless a spec gives an answer, and no 404 in the console
       // (Analytics > Leaderboard asks the staff board on every paint); tests/distance-leaderboards.spec.ts
       if (body === undefined && rpc[1] === 'staff_distance_board') body = [];
-      if (body === undefined && rpc[1] === 'distance_board') body = { ok: true, rows: [] };
+      if (body === undefined && rpc[1] === 'distance_board') body = { ok: true, rows: [], near: [], hits: null, me: {} };
+      // the Results section (20261208160000): no places on any board unless a spec gives an answer (My results asks it); tests/results-section.spec.ts
+      if (body === undefined && rpc[1] === 'my_board_places') body = { ok: true, gender: null, member: false, places: [] };
       if (body === undefined && rpc[1] === 'customer_distances') body = { ok: true, best: null, lifetime: 0, year: 0, public: false, member: true, medal: null, claims: [] };
       // race results (20261201130000): nothing posted unless a spec gives an answer, and no 404 in the console (every
       // signed-in rider's start-up asks results_popup); tests/race-results.spec.ts
