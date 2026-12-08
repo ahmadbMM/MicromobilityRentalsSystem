@@ -106,9 +106,11 @@ test('@staff:bookings on a tablet the pinned booking number stays readable while
   // (Settings > This device): since the staff panel tidy (2026-10-27) the roster needs 783px at the usual size, 33 more
   // than a 780 tablet gives it - too little for the next column to reach the middle of the pinned one, where onTop
   // looks; one size up the roster is ~130px wider than its box.
-  await staffAt(page, 780, 1100);
+  // Since the Bookings round (2026-12-08, layout item 4) a tablet under 1000px gets the cards, so the table's narrowest
+  // screen is 1000px; with the text at its largest (130) the roster still overflows its box there.
+  await staffAt(page, 1000, 1100);
   // sfShowFinished: the no-show row would otherwise be folded into the "finished" line
-  await page.evaluate(`localStorage.setItem('cq_text_size','115');_uiApply();setStaffTab('queue');S.queueView='bookings';S.sfSession='${S1}';S.sfShowFinished=true;renderStaffQueue()`);
+  await page.evaluate(`localStorage.setItem('cq_text_size','130');_uiApply();setStaffTab('queue');S.queueView='bookings';S.sfSession='${S1}';S.sfShowFinished=true;renderStaffQueue()`);
   const wrap = page.locator('#tab-queue .queue-table-desktop-wrap');
   await expect(wrap).toBeVisible();
   const overflow = await wrap.evaluate((w) => w.scrollWidth - w.clientWidth);

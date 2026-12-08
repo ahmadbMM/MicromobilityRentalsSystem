@@ -69,7 +69,9 @@ test.describe('@staff:checkin s10 trust: focus and status', () => {
     const read = () => page.evaluate(() => {
       const lc = document.getElementById('q-live-count'), th = document.querySelector('#tab-queue .queue-table-desktop-wrap .queue-table thead') as HTMLElement | null;
       const tb = document.getElementById('topbar');
-      return { pad: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop), want: (tb ? tb.offsetHeight : 0) + (lc ? lc.offsetHeight : 0) + (th ? th.offsetHeight : 0) + 12,
+      // only the bar's live line sticks since the Bookings round (2026-12-08): its first line (--q-rest-h) scrolls away
+      const rest = parseFloat(document.getElementById('tab-queue')!.style.getPropertyValue('--q-rest-h')) || 0;
+      return { pad: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop), want: (tb ? tb.offsetHeight : 0) + (lc ? lc.offsetHeight - rest : 0) + (th ? th.offsetHeight : 0) + 12,
         stack: document.documentElement.style.getPropertyValue('--q-stack') };
     });
     await expect.poll(async () => { const r = await read(); return Math.abs(r.pad - r.want) <= 1 && parseFloat(r.stack) > 0; }).toBe(true);

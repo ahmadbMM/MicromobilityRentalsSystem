@@ -102,6 +102,16 @@ for (const lang of ['en', 'ar']) {
       await staffAt(page, width, 900, { lang });
       // the text one size up (Settings > This device), so this small night's roster is as wide as a busy one's
       await page.evaluate(`localStorage.setItem('cq_text_size','115');_uiApply();setStaffTab('queue');S.queueView='bookings';S.sfSession='${TODAY}';renderStaffQueue()`);
+      if (width < 1000) {
+        // under 1000px the roster is cards since the Bookings round (2026-12-08, layout item 4): every card's Check in is whole on screen
+        await expect(page.locator('#q-results .q-card').first()).toBeVisible();
+        const acts = await page.evaluate(() => [...document.querySelectorAll('#q-results .q-card .rq-act.btn-green')].filter((b) => b.getBoundingClientRect().width)
+          .map((b) => { const r = b.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; }));
+        expect(acts.length).toBeGreaterThan(5);
+        for (const a of acts) expect(a).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1); // no sideways page scroll
+        return;
+      }
       const wrap = page.locator('#tab-queue .queue-table-desktop-wrap');
       await expect(wrap).toBeVisible();
       expect(await wrap.evaluate((w) => w.scrollWidth - w.clientWidth)).toBeGreaterThan(40); // it really scrolls in its box

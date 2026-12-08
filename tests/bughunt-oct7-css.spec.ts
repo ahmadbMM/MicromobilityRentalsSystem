@@ -79,7 +79,8 @@ test('Arabic: the booking being changed shows its queue number at the end of the
 });
 
 test('tablet: the roster of one ride has no blank Session column', async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 1000 });
+  // the table starts at 1000px since the Bookings round (2026-12-08, layout item 4: narrower tablets get the cards): a landscape tablet
+  await page.setViewportSize({ width: 1024, height: 1000 });
   await stubSupabase(page, { sessions: [S('2099-10-21', {})], queue_entries: [B('j1', '2099-10-21', { customer_id: null, phone: '0500000001' })], bikes: [] });
   await unlockStaff(page);
   await page.goto('/');
