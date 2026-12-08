@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-904ef65afa';
+const CACHE = 'mmcq-73c1661f1e';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -32,7 +32,7 @@ const STAFF_PARTS = ["./staff-parts/analytics.js?v=517a4a356c","./staff-parts/co
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
 const RIDER_PARTS = ["./rider-parts/blood.js?v=a220d2ab2d","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=70231216ff","./rider-parts/ktri.css?v=0e3908d74e","./rider-parts/ktbus.js?v=71404b4202","./rider-parts/more.js?v=34b314cb43","./rider-parts/more.css?v=26649dcc11","./rider-parts/snd.css?v=6e26415abd","./rider-parts/privacy.js?v=063fa260df"];
-const APP_JS = './app.js?v=84bd409b64';
+const APP_JS = './app.js?v=602256a810';
 const APP_CSS = './app.css?v=946ef6601c';
 const SHELL = [
   SHELL_KEY,
