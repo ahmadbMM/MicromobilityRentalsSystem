@@ -18559,3 +18559,26 @@ body.view-staff #tab-queue .q-live-count .q-lc-rest .n6c-pace{margin:0;}
 /* First names only (staff.pii_min, 20261209120000): no call, WhatsApp, SMS or email links on this account's screens */
 html.pii-min a[href^="tel:"],html.pii-min a[href^="sms:"],html.pii-min a[href^="mailto:"],html.pii-min a[href^="whatsapp:"],
 html.pii-min a[href*="wa.me"],html.pii-min a[href*="whatsapp.com"]{display:none!important}
+
+/* ── UX round 2026-12-08, the eleven languages: one block of per-script rules ─────────────────────────────────────
+   Arabic and Urdu letters join and Hindi, Nepali and Bengali stack marks on the letter, so text in those five is
+   never tracked (W3C alreq: spacing breaks the joins); a typed field keeps its own (a code box spaces its digits).
+   text-transform:uppercase does nothing to these scripts, so it is left as it is. */
+html:is(:lang(ar),:lang(ur),:lang(hi),:lang(ne),:lang(bn)) body :not(input){letter-spacing:0!important;}
+/* The controls and titles set tight for Latin (line-height 1 to 1.2) get room for descenders, dots and the marks above
+   and below the line, at every text size up to the iPhone's largest (html.ios-dt). Their boxes stand on a minimum
+   height, so a one-line label keeps its size. */
+html:is(:lang(ar),:lang(ur)) body :is(.btn-primary,.btn-secondary,.btn-sm,.tab-btn,.page-title,.form-title,.modal-title,.q-lc-btn,.stat-chip,.filter-pill,.pay-toggle,.view-toggle-btn,.ticket-value,.status-badge,.cust-bnav-btn span){line-height:1.5!important;}
+html:is(:lang(hi),:lang(ne),:lang(bn)) body :is(.btn-primary,.btn-secondary,.btn-sm,.tab-btn,.page-title,.form-title,.modal-title,.q-lc-btn,.stat-chip,.filter-pill,.pay-toggle,.view-toggle-btn,.ticket-value,.status-badge,.cust-bnav-btn span){line-height:1.45!important;}
+/* The rider's tab bar (five tabs since Results, 2026-12-08): a minimum height, not a fixed one, and a label too long
+   for its tab goes onto a second line instead of running under its neighbour. */
+html body:not(.view-staff) .cust-bnav-btn{height:auto;}
+html body:not(.view-staff) .cust-bnav-btn span{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;}
+/* The stock section's tabs wrap their label instead of cutting it with an ellipsis. */
+body.view-staff #tab-inventory .inv-tabs>.inv-navbtn{overflow:visible;text-overflow:clip;white-space:normal;}
+/* A ticket's value that needs two lines splits them evenly, so a time range does not leave its "AM" (or its Arabic mark) alone on the second. */
+body:not(.view-staff) .ticket-value{text-wrap:balance;}
+/* Segmented switches (a bike type, a pay choice) and the staff phone tab bar wrap a long label onto a second line instead
+   of cutting it with an ellipsis; they stand on min-height, so a one-line label keeps its size. */
+body .type-grid .toggle-btn,body .cw-seg .toggle-btn{white-space:normal;text-overflow:clip;overflow-wrap:anywhere;}
+body.view-staff .staff-tabbar .tb-btn span{white-space:normal;text-overflow:clip;overflow-wrap:anywhere;text-align:center;line-height:1.15;}

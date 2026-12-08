@@ -1595,6 +1595,14 @@ price, payment, venue and the bike rule until after booking.
   declared in `fonts/fonts.css` under Space Grotesk and IBM Plex Sans Arabic **with the same weight
   descriptors as their existing faces** (a face with a range of its own wins the weight match and sends
   every other character to the next font). The desk keeps "SAR".
+- **Dates, times and numbers go through `_dtf(locale, options)` / `_fmtD(date, options, locale?)` /
+  `_fmtN(n, options)`** (2026-12-08): they pin the Gregorian calendar, Western digits, Riyadh's clock
+  (unless `timeZone:'UTC'` is given for a bare day or month) and a stated hour cycle (`_hcOf`). Never
+  `toLocaleDateString` / `toLocaleTimeString` / `new Intl.DateTimeFormat` directly, and never read a
+  YYYY-MM-DD key from a formatter (`_ksaYmd`); `tests/pinned-formats.spec.ts` refuses both. Weeks start
+  on Sunday in every language. Text that leaves the page with no markup (WhatsApp, share, title,
+  aria-label) isolates a code, phone, time or Latin name with `_isoT` (always) or `_isoR` (when the
+  page is right to left); `_tplFill` does it for every filled-in value with Latin letters or digits (and no Arabic script of its own) in a message with Arabic in it.
 - **Counts** use `_tn(base, n)`: keys `base_zero|one|two|few|many|other` in every language, chosen by
   `Intl.PluralRules` (Arabic's dual and 3-10 forms). check-i18n reads the suffixes as dynamic and lets a
   plural form drop `{0}` (Arabic "رحلتان"). Arabic strings use Western digits only.

@@ -153,7 +153,7 @@ function _mchSar(n) { const d = _mchDep(); const s = d.sar ? d.sar(n) : 'SAR ' +
 function _mchToast(m, k) { const d = _mchDep(); if (d.toast) d.toast(m, k); }
 function _mchSession() { const d = _mchDep(); const c = d.session ? d.session() : null; return c && c.id && c.session_token ? c : null; }
 function _mchItemName(it) { return _mchITx(it, 'name') || (MCH_T[it.id] ? _mchT(it.id) : (S.lang === 'ar' ? it.name_ar : it.name) || it.name || it.id); }
-function _mchDay(v) { try { return new Date(v).toLocaleDateString(((_mchDep().locale && _mchDep().locale()) || 'en') + '-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Riyadh' }); } catch (_) { return String(v || '').slice(0, 10); } }
+function _mchDay(v) { try { return new Date(v).toLocaleDateString((_mchDep().locale && _mchDep().locale()) || 'en-GB', { calendar: 'gregory', numberingSystem: 'latn', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Riyadh' }); } catch (_) { return String(v || '').slice(0, 10); } }
 // The reference the rider writes in the transfer note: made once, kept on the device until an order is sent with it.
 function _mchRef() {
   let r = ''; try { r = localStorage.getItem(MCH_REF_KEY) || ''; } catch (_) {}

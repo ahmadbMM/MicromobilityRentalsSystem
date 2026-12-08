@@ -22,7 +22,7 @@
 // bottom corner of every page (app.src.html _chtFab*, the user's "show the chat in booking app as an icon at the bottom
 // corner of the page"), no longer a card in the Club part.
 /* global S, sb, esc, _on, getSession, _cssv, shortDate, t, _cuIc, sessionTime, _dayWord, _evName, _evOf, _evKindName, allSessions,
-   _isCommunity, _sessPastDay, _sessEnded, _bwOpen, _sessFull, _sgOk, _sgChip, _myRideGroups, _sessGet, getQueue, setCustTab, _locale,
+   _isCommunity, _sessPastDay, _sessEnded, _bwOpen, _sessFull, _sgOk, _sgChip, _myRideGroups, _sessGet, getQueue, setCustTab, _locale, _dtf,
    _mrBadgeList, _mrBadgeInfo, _rideKind, _skelHtml, _bdgMedal, toast, selectEvent, selectSessCard, _bookingAhead, _ptnAll,
    _arHold, _isApprovalRide, _commPublished, _needsBike, _typeClosed, _mfMarkHtml, todayStr,
    NATIONALITIES, nationalityLabel, _natFor, _selOnce, askConfirm, closeConfirm, _EL, _EV, _sbCooling, _chtFabPaint, goLanding */
@@ -130,7 +130,7 @@ function _hDate(d) { const s = String(d || '').slice(0, 10); return /^\d{4}-\d\d
 function _hTok(c) { return { p_id: c.id, p_token: c.session_token }; }
 function _hN(n) { return `<bdi>${esc(String(Number(n) || 0))}</bdi>`; }
 function _hMonth(ym, withYear) { // "2026-10" -> "October" (or "October 2026") in the page's language
-  try { return new Intl.DateTimeFormat(_locale(), { month: 'long', year: withYear ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(ym.slice(0, 7) + '-15T00:00:00Z')); } catch (_) { return ym.slice(0, 7); }
+  try { return _dtf(_locale(), { month: 'long', year: withYear ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(ym.slice(0, 7) + '-15T00:00:00Z')); } catch (_) { return ym.slice(0, 7); }
 }
 
 // ── The read: one call, kept on the phone ───────────────────────────────────────────────────────
@@ -663,7 +663,7 @@ function _planHtml() {
   if (!p || (!p.off && Date.now() - p.at >= 12e4)) _planFetch();
   if (!p || p.off || !Array.isArray(p.days) || !p.days.length) return '';
   const today = todayStr(), name = _hT('plan'), month = /^\d{4}-\d\d$/.test(p.month) ? _hMonth(p.month, false) : '';
-  let fmt = null; try { fmt = new Intl.DateTimeFormat(_locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); } catch (_) {}
+  let fmt = null; try { fmt = _dtf(_locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); } catch (_) {}
   const box = (x) => {
     const past = x.past || x.date < today, at = new Date(x.date + 'T12:00:00Z');
     let label = x.date; try { if (fmt) label = fmt.format(at); } catch (_) {}
@@ -731,7 +731,7 @@ function _bupHtml(c) {
   for (const e of Q) { const s = _sessGet(e.sessionId); if (s && _rideKind(s) === 'saturday') { const k = _bupYmd(s.session_date || s.id); (mine[k] = mine[k] || []).push(e); }; }
   for (const s of S.sessions || []) { if (s && _rideKind(s) === 'saturday' && s.status !== 'deleted' && !s.draft) { const k = _bupYmd(s.session_date || s.id); (sats[k] = sats[k] || []).push(s); }; }
   const w = _hubW();
-  let fmt = null; try { fmt = new Intl.DateTimeFormat(_locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (_) {}
+  let fmt = null; try { fmt = _dtf(_locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (_) {}
   const row = (d) => {
     const E = mine[d] || [], L = (sats[d] || []).filter((s) => !s.cancelled_at), past = d < today;
     let cls = '', end = '';
@@ -1408,7 +1408,7 @@ async function _akListFetch(force) {
 function _akCardHtml() {
   const c = _hCust(), l = S._akList;
   if (!c || !l || l.forId !== c.id || l.off || !l.pages.length) return '';
-  const when = (iso) => { const t = Date.parse(iso || ''); if (Number.isNaN(t)) return ''; try { return new Intl.DateTimeFormat(_locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Riyadh' }).format(t); } catch (_) { return ''; } };
+  const when = (iso) => { const t = Date.parse(iso || ''); if (Number.isNaN(t)) return ''; try { return _dtf(_locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Riyadh' }).format(t); } catch (_) { return ''; } };
   const rows = l.pages.slice(0, 6).map((p) => {
     const all = Number(p.questions) || 0, done = Math.min(all, Number(p.answered) || 0), finished = all > 0 && done >= all;
     const meta = done > 0 ? _hF('akProg', done, all) : p.closes_at && when(p.closes_at) ? _hF('akUntil', when(p.closes_at)) : '';
@@ -1898,7 +1898,7 @@ function _chtPageHtml(key) {
 function _chtTime(at) {
   try {
     const l = _locale();
-    if (!S._chtFmt || S._chtFmt.l !== l) S._chtFmt = { l, f: new Intl.DateTimeFormat(l, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Riyadh' }) };
+    if (!S._chtFmt || S._chtFmt.l !== l) S._chtFmt = { l, f: _dtf(l, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Riyadh' }) };
     return S._chtFmt.f.format(new Date(at));
   } catch (_) { return ''; }
 }

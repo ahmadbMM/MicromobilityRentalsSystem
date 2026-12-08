@@ -11,7 +11,7 @@
 // same quiz clock against the database's time. Their words are the site's own, in the app's ten languages.
 // A file of its own, fetched only when a member opens a page (_akLoad in member-hub.js), with the address the build
 // stamps (ASK_HUB_V). Hand-written, not generated. No inline style: run-time values go through data-cssv.
-/* global S, sb, esc, _on, _EL, _EV, _locale, _isRtl, _skelHtml, _cssv, _hCust, _hTok, _hT, HUB_LANGS, _hubRender */
+/* global S, sb, esc, _on, _EL, _EV, _locale, _dtf, _fmtN, _isRtl, _skelHtml, _cssv, _hCust, _hTok, _hT, HUB_LANGS, _hubRender */
 const AK_T = {
   until: ["Open until {0}", "مفتوح حتى {0}", "Ouvert jusqu’au {0}", "Abierta hasta {0}", "Aberta até {0}", "{0} تک کھلا ہے", "{0} तक खुला है", "Bukas hanggang {0}", "{0} सम्म खुला", "{0} পর্যন্ত খোলা", 'Dibuka hingga {0}'],
   opens: ["Opens {0}", "يفتح {0}", "Ouvre le {0}", "Abre el {0}", "Abre em {0}", "{0} کو شروع", "{0} को शुरू", "Magbubukas sa {0}", "{0} मा खुल्छ", "{0} তারিখে শুরু", 'Dibuka {0}'],
@@ -105,11 +105,11 @@ function _akLat(s) {
 }
 const _akLen = (s) => [...String(s || '')].length;
 const _akFold = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-function _akN(n, d) { try { return new Intl.NumberFormat(_locale(), { maximumFractionDigits: d == null ? 1 : d }).format(n); } catch (_) { return String(n); } }
+function _akN(n, d) { try { return _fmtN(n, { maximumFractionDigits: d == null ? 1 : d }); } catch (_) { return String(n); } }
 const _akPct = (share) => Math.round(_akClamp(share || 0, 0, 1) * 100) + '%';
 function _akWhen(iso) {
   const t = Date.parse(iso || ''); if (Number.isNaN(t)) return '';
-  try { return new Intl.DateTimeFormat(_locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Riyadh' }).format(t); } catch (_) { return ''; }
+  try { return _dtf(_locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Riyadh' }).format(t); } catch (_) { return ''; }
 }
 
 // ── The kinds and their settings ────────────────────────────────────────────────────────────────────

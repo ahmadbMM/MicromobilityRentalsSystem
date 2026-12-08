@@ -5925,8 +5925,8 @@ function _meetHeld(s){return _spotHeld(s)&&!_safeUrl(s.meet_url)&&!_meetLL(s)&&!
 function _revealWhen(s){
   const r=_revealMs(s);if(!r)return'';
   let ds,wd,hm;
-  try{const d=new Date(r);ds=_ksaYmd(d);wd=d.toLocaleDateString('en-US',{weekday:'long',timeZone:KSA_TZ});
-    hm=d.toLocaleTimeString('en-GB',{hourCycle:'h23',hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){return'';}
+  try{const d=new Date(r);ds=_ksaYmd(d);wd=_fmtD(d,{weekday:'long',timeZone:KSA_TZ},'en-US');
+    hm=_fmtD(d,{hourCycle:'h23',hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ},'en-GB');}catch(_){return'';}
   return`${_dayWord(ds)||(dayLabel(wd)+' · '+shortDate(ds))} · ${fmt12h(hm)}`;
 }
 function _revealLine(s){return t('revealSpotsAt').replace('{0}',_revealWhen(s));}
@@ -6008,6 +6008,44 @@ const KSA_TZ='Asia/Riyadh';
 // threw every date comparison (2026-10-27). An unreadable date gives 'Invalid Date', as Intl did.
 function _ksaYmd(at){const ms=+new Date(at);return isFinite(ms)?new Date(ms+108e5).toISOString().slice(0,10):'Invalid Date';}
 function fmtDate(d){return _ksaYmd(d);} 
+// ── One family for every date, time and number the app prints (UX round 2026-12-08) ─────────────────────────────
+// _dtf(locale, options) is Intl.DateTimeFormat with the four things no screen may leave to the device or the
+// language: the Gregorian calendar, Western digits, Riyadh's clock unless the caller names another zone ('UTC' for
+// a bare day or month), and a stated hour cycle whenever an hour is printed (_hcOf: 24-hour where the language
+// writes it so, 12-hour elsewhere; a caller's own hourCycle or hour12 wins). The locales of LANGS say calendar and
+// digits too (-u-ca-gregory-nu-latn); the options say it again so a locale built by hand cannot drop them. One
+// formatter is kept per locale and option set: building one is slow and a list stamps every row.
+// _fmtD(date, options, locale) prints with it (the desk's language unless a locale is given: a message's own);
+// with no field named it prints the whole date and time, as toLocaleString did. _fmtN is the same for a number.
+// Never read a YYYY-MM-DD key back from these: that is _ksaYmd (the en-CA note above).
+function _hcOf(loc){return /^(en|fr|es|pt|ne)\b/.test(String(loc||''))?'h23':'h12';}
+const _DTF=new Map(),_DT_FIELDS=['weekday','era','year','month','day','dayPeriod','hour','minute','second','fractionalSecondDigits','timeZoneName','dateStyle','timeStyle'];
+function _dtf(loc,opt){
+  const k=loc+'|'+JSON.stringify(opt||{});let f=_DTF.get(k);if(f)return f;
+  const o={calendar:'gregory',numberingSystem:'latn',timeZone:KSA_TZ,...opt};
+  if(!_DT_FIELDS.some(x=>o[x]!==undefined))o.year=o.month=o.day=o.hour=o.minute=o.second='numeric';
+  if((o.hour!==undefined||o.timeStyle!==undefined)&&o.hourCycle===undefined&&o.hour12===undefined)o.hourCycle=_hcOf(loc);
+  f=new Intl.DateTimeFormat(loc,o);if(_DTF.size>400)_DTF.clear();_DTF.set(k,f);return f;
+}
+function _fmtD(d,opt,loc){const x=d instanceof Date?d:new Date(d);return isNaN(x)?'Invalid Date':_dtf(loc||_locale(),opt).format(x);}
+const _NF=new Map();
+function _fmtN(n,opt){const L=_locale(),k=L+'|'+JSON.stringify(opt||{});let f=_NF.get(k);if(!f){f=new Intl.NumberFormat(L,{numberingSystem:'latn',...opt});if(_NF.size>100)_NF.clear();_NF.set(k,f);}return f.format(n);}
+// A value inside text that leaves the page with no markup (a WhatsApp message, a share text, a title, an aria-label): the
+// Unicode isolates do there what <bdi> does in markup, so a code, a phone number, a time range or a Latin name keeps its
+// own order inside an Arabic or Urdu line. A value with Arabic letters takes its own direction (FSI), any other reads
+// left to right (LRI): a bare phone number has no letters to say so, and its groups would swap. The marks are written as
+// the characters themselves. Never around a link (it would break it) or text of several lines (an isolate ends with its line).
+function _isoT(v){const x=v==null?'':String(v);return !x.trim()||/\n|:\/\/|^www\./.test(x)||/^[⁦⁨]/.test(x)?x:(/[\u0590-\u08FF]/.test(x)?'⁨':'⁦')+x+'⁩';}
+function _isoR(v){return _isRtl()?_isoT(v):v==null?'':String(v);} // only when the page itself reads right to left
+// The same in markup: a time, a time range, a code, a phone or a booking number reads left to right inside an Arabic or Urdu
+// line (a range "6:00 - 6:30" would otherwise come out end first); one that carries Arabic-script letters (the ص/م marks,
+// Urdu's day parts, a label in front) takes its own direction instead, or a mark would jump across its number. Either way
+// the browser's translator leaves it alone (translate="no"; the staff page itself is open to translation).
+function _ltrH(h){const x=h==null?'':String(h);return`<bdi${/[\u0590-\u08FF]/.test(x)?'':' dir="ltr"'} translate="no">${x}</bdi>`;}
+// The browser's own translator: the rider pages keep translate="no" (they come in the eleven languages already, and a
+// translated ride name or code would not match the desk), the staff page offers it to a staffer who reads none of the
+// eleven. Codes, names, times and numbers keep translate="no" on their own wrappers (_ltrH).
+function _syncTranslate(v){const de=document.documentElement,st=v==='staff';de.setAttribute('translate',st?'yes':'no');de.classList.toggle('notranslate',!st);let m=document.querySelector('meta[name="google"]');if(st){if(m)m.remove();}else if(!m){m=document.createElement('meta');m.name='google';m.content='notranslate';document.head.appendChild(m);}}
 // Intl date formatting is slow and a roster asks for the same few dates hundreds of times a
 // render, so the answer is cached per language. The cache is small: a season has a few dates.
 const _shortDateCache=new Map();
@@ -6030,7 +6068,7 @@ function shortDate(ds){
   const s=String(ds),m=/^(\d{4}-\d{2}-\d{2})(.*)$/.exec(s);
   try{
     const d=typeof ds==='number'?new Date(ds):m&&/^[T ]\d/.test(m[2])?new Date(s.replace(' ','T').replace(/([+-]\d{2})$/,'$1:00')):m?new Date(m[1]+'T12:00:00+03:00'):new Date(NaN);
-    out=isNaN(d)?(m?m[1]:''):d.toLocaleDateString(_locale(),{day:'numeric',month:'short',year:'numeric',timeZone:KSA_TZ});
+    out=isNaN(d)?(m?m[1]:''):_fmtD(d,{day:'numeric',month:'short',year:'numeric',timeZone:KSA_TZ});
     if(!isNaN(d)&&out){if(_shortDateDay.size>4000)_shortDateDay.clear();_shortDateDay.set(out.replace(/\s+/g,' ').trim(),Date.parse(fmtDate(d)+'T00:00:00Z'));}
   }catch{out=m?m[1]:'';}
   if(_shortDateCache.size>2000)_shortDateCache.clear();
@@ -6491,7 +6529,7 @@ function dayLabel(day){
   const ck=lang+idx;let v=_dayLabelCache.get(ck);
   if(!v){
     // 7 Jan 2024 is a Sunday; the browser's own weekday names, in the visitor's language.
-    try{v=new Date(Date.UTC(2024,0,7+idx,12)).toLocaleDateString(_locale(),{weekday:'long',timeZone:'UTC'});v=v.charAt(0).toUpperCase()+v.slice(1);}catch(e){v=day;}
+    try{v=_fmtD(new Date(Date.UTC(2024,0,7+idx,12)),{weekday:'long',timeZone:'UTC'});v=v.charAt(0).toUpperCase()+v.slice(1);}catch(e){v=day;}
     _dayLabelCache.set(ck,v);
   }
   return v;
@@ -6921,7 +6959,7 @@ function _cxAtTxt(x){const at=_cxAtMs(x),s=at?fmtStamp(new Date(at).toISOString(
 const _cxAtF=new Map();
 function _cxAtShort(x,hm){
   const at=_cxAtMs(x);if(!at)return'';
-  try{const L=_locale(),k=L+(hm?'|t':'');let f=_cxAtF.get(k);if(!f){f=new Intl.DateTimeFormat(L,{timeZone:KSA_TZ,...(hm?{}:{day:'numeric',month:'short'}),hour:'2-digit',minute:'2-digit',hour12:false});_cxAtF.set(k,f);}return f.format(new Date(at));}catch(_){return'';}
+  try{const L=_locale(),k=L+(hm?'|t':'');let f=_cxAtF.get(k);if(!f){f=_dtf(L,{timeZone:KSA_TZ,...(hm?{}:{day:'numeric',month:'short'}),hour:'2-digit',minute:'2-digit',hour12:false});_cxAtF.set(k,f);}return f.format(new Date(at));}catch(_){return'';}
 }
 function _cxAtHtml(x,cls){const s=_cxAtShort(x);return s?`<span class="${cls||'cx-at'}" title="${esc(_cxAtTxt(x))}">${_artIcon('clock',11)} <bdi>${esc(s)}</bdi></span>`:'';}
 function esc(s){return s==null?'':String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -8373,7 +8411,7 @@ function showView(v){
   document.getElementById('view-landing').classList.toggle('active',v==='landing');
   document.getElementById('view-customer').classList.toggle('active',v==='customer');
   document.getElementById('view-staff').classList.toggle('active',v==='staff');
-  document.body.classList.toggle('view-staff',v==='staff');
+  document.body.classList.toggle('view-staff',v==='staff');_syncTranslate(v);
   _syncCustNav();
   document.title=_pageTitle(); // one name per address, in the language on screen (2026-10-05)
   renderTopbarRight();
@@ -9037,7 +9075,7 @@ function _featLand(){
 // the place is not said a second time under it (2026-12-01).
 function _featCardHtml(s){
   const ds=String(s.session_date||s.id).slice(0,10),yg=_isYoga(s),fh=_isFarm(s),kt=_isKtri(s)||_isKtbus(s),kb=_isKtbus(s),tp=_isPaint(s);let wd='',dn=ds.slice(8),mo='';
-  try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>d.toLocaleDateString(_locale(),{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'});mo=f({month:'short'});}catch(e){}
+  try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>_fmtD(d,{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'});mo=f({month:'short'});}catch(e){}
   const soon=_bwOpensText(s),full=_sessFull(s),n=spotsLeft(s.id),low=!soon&&!full&&!_isApprovalRide(s)&&n>0&&n<=3,few=!soon&&!low&&_sessFew(s);
   const st=_heldHtml(s)||(_sessFb(s)?`<span class="sess-card-spots spots-red">${t('sessFbk')}</span>`:soon?`<span class="sess-card-spots spots-soon"><bdi>${esc(_bwOpensOn(s).mf?t('mfStatus'):soon)}</bdi></span>`:full?`<span class="sess-card-spots spots-red">${t('waitlistLabel')}</span>`:low||few?`<span class="sess-card-spots spots-low">${esc(t('fewSpots'))}</span>`:_mfMarkHtml(s,'sess-card-spots spots-mf')); // three or fewer left says the word too, never the number (XL06-B, 2026-12-01) // members book first: its status to anyone else, its mark to a member (20261118210800) // the rider's own place first (_heldSt)
   const row=l=>l.filter(Boolean).map(x=>`<span><bdi>${_sarA(esc(x))}</bdi></span>`).join(''); // the span takes the page's direction (its rule and room sit on its start side); the bdi keeps the words' own
@@ -10422,7 +10460,7 @@ function _runCardHtml(){
   const s=allSessions().filter(x=>_rideKind(x)==='runher'&&_sessLive(x)&&!_sessPastDay(x)).sort((a,b)=>String(a.session_date||a.id).localeCompare(String(b.session_date||b.id)))[0];
   if(!s)return'';
   const ds=String(s.session_date||s.id).slice(0,10);
-  let day=ds;try{day=new Date(ds+'T12:00:00+03:00').toLocaleDateString(_locale(),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
+  let day=ds;try{day=_fmtD(new Date(ds+'T12:00:00+03:00'),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
   const parts=_timeText((parseSlots(s.bike_slots)||{})._time).split('-').map(x=>x.trim());
   const start=fmt12h(parts[_gathersTime(s)&&parts[1]?1:0]||'');
   return`<button class="landing-event-card lec2 ev-runher rf-card" data-on-click="${_on("selectEvent","runher")}">
@@ -10480,7 +10518,7 @@ function _bldTkTypePaint(){const h=_bldTkTypeInner();document.querySelectorAll('
 function _bldSumHtml(vis){return`<ul class="bld-sum">${(vis?['bldSumAge']:['bldSumAge','bldSumWeight','bldSumId','bldSumTips']).map(k=>`<li>${_cuIc('tick',14)}<span>${esc(t(k))}</span></li>`).join('')}</ul>`;}
 function _bldWhenTxt(s){
   const ds=String(s.session_date||s.id).slice(0,10);
-  let day=ds;try{day=new Date(ds+'T12:00:00+03:00').toLocaleDateString(_locale(),{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
+  let day=ds;try{day=_fmtD(new Date(ds+'T12:00:00+03:00'),{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
   return[day,sessionTime(s),_venueName(s)].filter(Boolean).map(x=>`<bdi>${esc(x)}</bdi>`).join(' · ');
 }
 function _bldCardWrap(){
@@ -10986,7 +11024,7 @@ function _refLink(code){return'__SITE_ORIGIN__/signup?ref='+encodeURIComponent(c
 // As the community invitation: a phone's share sheet from the tap itself, else WhatsApp. The app sends nothing.
 async function _refShare(){
   const m=S._refMine;if(!m||!m.code)return;
-  const text=t('refMsg').replace('{0}',_refLink(m.code)).replace('{1}',m.code);
+  const text=t('refMsg').replace('{0}',_refLink(m.code)).replace('{1}',_isoR(m.code));
   if(navigator.share){
     try{await navigator.share({text});return;}
     catch(e){if(e&&e.name==='AbortError')return;}
@@ -11423,7 +11461,7 @@ function _doorWhy(e){
   if(_dkYUnappr(e))return desk(t('apprPendingChip'));
   if(_dkYNoWv(e))return desk(t('qYNoWv'));
   const owe=e.paid||_freeSessIds.has(e.sessionId)||_ownFree(e)?0:Math.round(((e.price??DEFAULT_PRICE)+addonsCost(entryAddons(e))-_walPaid(e))*100)/100;
-  if(owe>0)return desk(t('zgOwes').replace('{0}',owe.toLocaleString(_locale(),{maximumFractionDigits:2})));
+  if(owe>0)return desk(t('zgOwes').replace('{0}',_fmtN(owe,{maximumFractionDigits:2})));
   if(_needsBike(s)&&!_hasRideGroups(s)&&_ciDepNeed(e,resolvedType(e)||'Any')>0)return desk(t('zgDeposit'));
   return null;
 }
@@ -12461,7 +12499,7 @@ async function _n6vUndoDo(sid,cid,kind,back){const x=_vdOne(sid,cid);if(x&&await
   if(back&&kind==='in'&&x.status==='done'&&!_n6vLiveAward(sid,cid).length){if(!await _vmRpc('staff_volunteer_shift_save',{p_session:sid,p_customer:cid,p_status:'accepted'},null,true))return;x.status='accepted';}
   closeConfirm();renderVolunteers();}}
 // The certificate's dates, as the portal writes them: "5 November 2026", and the day it is issued.
-function _n6vCertDay(ymd,lang){if(!ymd)return'';try{return new Date(`${String(ymd).slice(0,10)}T12:00:00+03:00`).toLocaleDateString(`${lang}-u-ca-gregory-nu-latn`,{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric'});}catch(_){return String(ymd);}}
+function _n6vCertDay(ymd,lang){if(!ymd)return'';try{return _fmtD(new Date(`${String(ymd).slice(0,10)}T12:00:00+03:00`),{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric'},`${lang}-u-ca-gregory-nu-latn`);}catch(_){return String(ymd);}}
 // Badges reached with an award (VL14): said by name.
 function _n6vReached(L){const W=_vm();(Array.isArray(L)?L:[]).forEach(x=>{if(x&&+x.hours>0){(W.reached||(W.reached={}))[x.customer_id]=+x.hours;W.rev++;toast(t('zvReached').replace('{0}',_vmName(x.customer_id)).replace('{1}',String(x.hours)));}});}
 // The level reached stays on the person's row until the page reloads (no bar: the owner's rule).
@@ -13875,7 +13913,7 @@ function _n6wSay(fn,e){
   try{_logError(fn+': '+m,'volunteers',true);}catch(_){}
 }
 async function _n6wCall(fn,args){let r;try{r=await sb.rpc(fn,args);}catch(e){r={error:e};}return r||{error:{message:'no answer'}};}
-function _n6wDay(d){try{return new Date(Date.UTC(2026,0,4+Number(d))).toLocaleDateString(_locale(),{weekday:'short',timeZone:'UTC'});}catch(_){return String(d);}}
+function _n6wDay(d){try{return _fmtD(new Date(Date.UTC(2026,0,4+Number(d))),{weekday:'short',timeZone:'UTC'});}catch(_){return String(d);}}
 function _n6wDow(sid){const d=String(_vmSess(sid)?.session_date||sid||'').slice(0,10);const ms=Date.parse(d+'T12:00:00Z');return isFinite(ms)?new Date(ms).getUTCDay():-1;}
 function _n6wVol(cid){return(_vm().rows||[]).find(v=>v.customer_id===cid)||null;}
 // The number a volunteer's WhatsApp is on: the one they gave on the portal, else the account's.
@@ -14147,7 +14185,7 @@ async function _n6wCertRevoke(id,cid){
   toast(t('zvSaved'));renderVolunteers();
   back();
 }
-function _n6wCertDay(ymd,loc){try{return new Date(String(ymd).slice(0,10)+'T12:00:00+03:00').toLocaleDateString(loc+'-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric'});}catch(_){return String(ymd||'');}}
+function _n6wCertDay(ymd,loc){try{return _fmtD(new Date(String(ymd).slice(0,10)+'T12:00:00+03:00'),{timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric'},loc+'-u-ca-gregory-nu-latn');}catch(_){return String(ymd||'');}}
 function _n6wCertPrint(c){
   // One template for every certificate (_vcPrint, certificate/README.md). The row carries what it
   // was issued with; a row read back from volunteer_certs before migration 20261108220000 has no
@@ -15221,7 +15259,7 @@ function renderRaceGate(){
     <div class="wg-sess">
       <div class="wg-ev">${esc(ev)}</div>
       <div class="wg-ln">${_cuIc('cal',15)}<span>${esc(dayLabel(s.day||g.day))} · ${esc(shortDate(s.session_date||g.sid))}</span></div>
-      <div class="wg-ln">${_cuIc('clock',15)}<bdi>${esc(sessionTime(s))}</bdi></div>
+      <div class="wg-ln">${_cuIc('clock',15)}${_ltrH(esc(sessionTime(s)))}</div>
       ${ven&&ven!==ev?`<div class="wg-ln">${_cuIc('pin',15)}<span>${esc(ven)}</span></div>`:''}
     </div>
     <p id="rr-sub" class="pg-sub rr-sub">${esc(t(_isKtri(s)?'ktRegSub':'defeRegSub'))}</p>
@@ -15415,7 +15453,7 @@ function _vlAgeModal(){
 function _vlCardHtml(){
   const s=_vlSoon();if(!s)return'';
   const ds=String(s.session_date||s.id).slice(0,10);
-  let day=ds;try{day=new Date(ds+'T12:00:00+03:00').toLocaleDateString(_locale(),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
+  let day=ds;try{day=_fmtD(new Date(ds+'T12:00:00+03:00'),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
   const doors=fmt12h(_timeText((parseSlots(s.bike_slots)||{})._time).split('-').map(x=>x.trim())[0]||'');
   return`<button class="landing-event-card lec2 ev-vlap vl-card" data-on-click="${_on("selectEvent","vlap")}">
     <span class="vl-card-main">
@@ -15440,7 +15478,7 @@ function _arLogoImg(cls){return`<img class="${cls}" src="${AR_LOGO}" alt="" widt
 // line of its own on a narrow card) and .ar-mi clips the rule a line would otherwise start with.
 function _arWhenHtml(s){
   const ds=String(s.session_date||s.id).slice(0,10);
-  let day=ds;try{day=new Date(ds+'T12:00:00+03:00').toLocaleDateString(_locale(),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
+  let day=ds;try{day=_fmtD(new Date(ds+'T12:00:00+03:00'),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
   return`<span class="ar-mi">${[day,sessionTime(s),_venueName(s)].filter(Boolean).map(x=>`<span><bdi>${esc(x)}</bdi></span>`).join('')}</span>`; // the rule sits on the span, which reads in the page's direction (a <bdi> takes its text's: "Gymnation" made the venue's left-to-right)
 }
 function _arCardHtml(){
@@ -15790,7 +15828,7 @@ function _vlTkHtml(g,sess,past){
 // The code goes to the partner as words with a link that opens Victory Lap here.
 async function _vlShareCode(id){
   const e=_qGet(id)||getQueue().find(x=>x.id===id),v=_vlOf(e);if(!v||!v.team)return;
-  const ar=_isArena(_sessDisp(e.sessionId)),txt=t(ar?'arShareMsg':'vlShareMsg').replace('{0}',v.team).replace('{1}',_vlRaceTxt(v.race))+'\n'+location.origin+'/?ev='+(ar?'arena':'vlap');
+  const ar=_isArena(_sessDisp(e.sessionId)),txt=t(ar?'arShareMsg':'vlShareMsg').replace('{0}',_isoR(v.team)).replace('{1}',_isoR(_vlRaceTxt(v.race)))+'\n'+location.origin+'/?ev='+(ar?'arena':'vlap');
   try{if(navigator.share){await navigator.share({text:txt});return;}}catch(_){return;}
   try{await navigator.clipboard.writeText(txt);toast(t('vlCodeCopied'));}catch(_){toast(v.team,'info');}
 }
@@ -16101,7 +16139,7 @@ function _infoFacts(s,next){
   // Victory Lap's price is said only to those who may book it (the owner, 2026-10-17)
   const pr=(k!=='vlap'||_vlHeld()||(_vlMember(),false))?_sessFromPrice(s):'';if(pr)rows.push([t('infoPrice'),`<bdi>${esc(pr)}${k==='vlap'||k==='arena'?' · '+esc(t(k==='vlap'?'vlPerAthlete':'arPerAthlete')):''}</bdi>`]);
   const coll=_needsBike(s)&&!_gathersTime(s)?fmt12h(sessionCollectTime(s)):'';
-  rows.push([t(next?'infoNext':'infoWhen'),esc(`${dayLabel(s.day)} · ${shortDate(s.session_date||s.id)}`)+`<br><bdi>${esc(sessionTime(s))}</bdi>`+(coll?`<br>${esc(t('ticketCollectAt').replace('{0}',coll))}`:'')]);
+  rows.push([t(next?'infoNext':'infoWhen'),esc(`${dayLabel(s.day)} · ${shortDate(s.session_date||s.id)}`)+`<br>${_ltrH(esc(sessionTime(s)))}`+(coll?`<br>${esc(t('ticketCollectAt').replace('{0}',coll))}`:'')]);
   {const sr=_sunriseTxt(s);if(sr)rows.push([t('sunriseLbl'),`<bdi>${esc(sr)}</bdi>`]);} // sunrise on the Saturday ride (Q5, 2026-11-13)
   if(_meetHeld(s))rows.push([t('infoWhere'),esc(t('meetPointLbl'))]); // its link not in the row: no map, never the circuit's
   else{const href=_ownMapUrl(s)||(k==='runher'?'':DIRECTIONS_URL);
@@ -16589,7 +16627,7 @@ function _dobErr(v){
 function _dobLimits(y,m){const x=_dobMax().split('-').map(Number);return{mMax:y===x[0]?x[1]:12,dMax:(y===x[0]&&m===x[1])?x[2]:31};}
 function _dobMonthOpts(cur,mMax){return `<option value="">${esc(t('dobMonth'))}</option>`+_dobMonths().map((nm,i)=>`<option value="${i+1}"${i+1===cur?' selected':''}${i+1>mMax?' disabled':''}>${esc(nm)}</option>`).join('');}
 function _dobMonths(){
-  try{const f=new Intl.DateTimeFormat(_locale(),{month:'long'});return Array.from({length:12},(_,i)=>f.format(new Date(2000,i,1)));}
+  try{const f=_dtf(_locale(),{month:'long',timeZone:'UTC'});return Array.from({length:12},(_,i)=>f.format(new Date(Date.UTC(2000,i,15))));}
   catch(e){return ['January','February','March','April','May','June','July','August','September','October','November','December'];}
 }
 function _dobDayOpts(dim,cur,dMax){return `<option value="">${esc(t('dobDay'))}</option>`+Array.from({length:dim},(_,i)=>i+1).map(n=>`<option value="${n}"${n===cur?' selected':''}${n>(dMax||31)?' disabled':''}>${n}</option>`).join('');}
@@ -16984,7 +17022,7 @@ function _fixWasHtml(k,c){
   if(k==='name')v=c.name||'';
   else if(k==='email')v=c.email||'';
   else if(k==='phone')v=c.phone||'';
-  else if(k==='birth_date'&&c.birth_date){try{v=new Date(c.birth_date+'T12:00:00').toLocaleDateString(_locale(),{day:'numeric',month:'long',year:'numeric'});}catch(e){v=c.birth_date;}}
+  else if(k==='birth_date'&&c.birth_date){try{v=_fmtD(new Date(String(c.birth_date).slice(0,10)+'T12:00:00+03:00'),{day:'numeric',month:'long',year:'numeric'});}catch(e){v=c.birth_date;}}
   else if(k==='gender'&&c.gender)v=t(c.gender==='female'?'genderFemale':'genderMale');
   else if(k==='nationality'&&c.nationality)v=nationalityLabel(c.nationality);
   else if(k==='residence')v=[c.country?nationalityLabel(c.country):'',c.city?cityLabel(c.city,c.country):''].filter(Boolean).join(' · ');
@@ -17552,7 +17590,7 @@ function _todayCardHtml(cust){
   const num=(!sess||_arHold(sess,mine)||(_isApprovalRide(sess)&&!_satNumOk(sess,mine)))?'':mine.filter(e=>e.status!=='waitlist').map(e=>'#'+e.queueNum).join(', ');
   return`<button type="button" class="land-today${wl?' wl':''}" data-on-click="${_on("setCustTab","myrides")}">
     <span class="land-today-k">${esc(on?t(_needsBike(sess)?'onBikeNow':'tkStIn'):wl?t('wlOnList'):t('mrToday'))}</span>
-    <span class="land-today-t"><bdi>${sessionTime(sess)}</bdi>${num?` <bdi dir="ltr" class="land-today-n">${esc(num)}</bdi>`:''}</span>
+    <span class="land-today-t">${_ltrH(sessionTime(sess))}${num?` <bdi dir="ltr" class="land-today-n">${esc(num)}</bdi>`:''}</span>
     <span class="land-today-v">${esc(_venueName(sess))} ${_sgChip(sess)}</span>
     ${(!on&&!wl)?_cdHtml(sess,td,'land-today-cd'):wl?_wlCollectHtml(sess):''}
     <span class="land-today-go">${t('tkShowTicket')}</span>
@@ -17661,7 +17699,7 @@ function renderClaim(){
   if(!g){m.innerHTML='';return;}
   const se=(g.d||{}).session||{},tm=String(se.time||'').split('-')[0].trim(),st=g.st,end=st!=='ask'&&st!=='load';
   if(end&&st!=='net')try{sessionStorage.removeItem(WLC_KEY);}catch(e){} // an answered link does not open again on the next page
-  let when='';if(se.date)try{when=new Date(String(se.date).slice(0,10)+'T12:00:00Z').toLocaleDateString(_locale(),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})+(tm?' · '+fmt12h(tm):'');}catch(e){}
+  let when='';if(se.date)try{when=_fmtD(new Date(String(se.date).slice(0,10)+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})+(tm?' · '+fmt12h(tm):'');}catch(e){}
   const b=(fn,a,k,c)=>`<button type="button" class="${c||'pg-btn'}" data-on-click="${_on(fn,a)}"${g.busy?' disabled':''}>${t(k)}</button>`;
   m.innerHTML=`<div class="auth-backdrop"><div class="pg-box fx-box wlc-box" role="dialog" aria-modal="true" aria-labelledby="wlc-title" tabindex="-1">${st==='load'?skeletonList():`
     <div class="fx-kicker">${_cuIc('clock',14)}${t('wlcKicker')}</div>
@@ -17722,7 +17760,7 @@ async function _afxOpen(tok){
 function _afxWasHtml(k,v){
   let s='';
   if(v!=null&&v!==''){
-    if(k==='birth_date'){try{s=new Date(v+'T12:00:00').toLocaleDateString(_locale(),{day:'numeric',month:'long',year:'numeric'});}catch(e){s=String(v);}}
+    if(k==='birth_date'){try{s=_fmtD(new Date(String(v).slice(0,10)+'T12:00:00+03:00'),{day:'numeric',month:'long',year:'numeric'});}catch(e){s=String(v);}}
     else if(k==='gender')s=t(v==='female'?'genderFemale':'genderMale');
     else if(k==='nationality')s=nationalityLabel(v);
     else if(k==='height')s=v+' '+t('cmUnit');
@@ -21639,7 +21677,7 @@ function _on_renderRegister_6(event,el){el.remove()}
 // The heading's date carries its year only when that is not this year: every date listed is still ahead (the user's pick 7, 2026-11-13).
 function _dayNoYear(ds){
   const d=String(ds||'').slice(0,10);
-  if(d.slice(0,4)===todayStr().slice(0,4)){try{const x=new Date(d+'T12:00:00+03:00');if(!isNaN(x))return x.toLocaleDateString(_locale(),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}}
+  if(d.slice(0,4)===todayStr().slice(0,4)){try{const x=new Date(d+'T12:00:00+03:00');if(!isNaN(x))return _fmtD(x,{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}}
   return shortDate(d);
 }
 function _sessDays(list,row){
@@ -21677,14 +21715,14 @@ function _rcPlan(list){
   S._rcDays=days;S._rcShown=day;
   return{by,days,day,selD,list:by[day]};
 }
-function _rcLong(iso){try{return new Date(iso+'T12:00:00+03:00').toLocaleDateString(_locale(),{weekday:'long',day:'numeric',month:'long',timeZone:KSA_TZ});}catch(e){return iso;}}
+function _rcLong(iso){try{return _fmtD(new Date(iso+'T12:00:00+03:00'),{weekday:'long',day:'numeric',month:'long',timeZone:KSA_TZ});}catch(e){return iso;}}
 function _rcMonthHtml(p){
   const ym=p.day.slice(0,7),[y,m]=ym.split('-').map(Number),td=todayStr();
   const months=[...new Set(p.days.map(d=>d.slice(0,7)))],mi=months.indexOf(ym);
   const n=new Date(Date.UTC(y,m,0)).getUTCDate(),lead=new Date(Date.UTC(y,m-1,1)).getUTCDay(); // weeks start on Sunday, as in Saudi Arabia
   let title=ym,dow='';
-  try{title=new Date(Date.UTC(y,m-1,15,12)).toLocaleDateString(_locale(),{month:'long',year:'numeric',timeZone:'UTC'});}catch(e){}
-  for(let i=0;i<7;i++){let w='';try{w=new Date(Date.UTC(2024,0,7+i,12)).toLocaleDateString(_locale(),{weekday:'narrow',timeZone:'UTC'});}catch(e){}dow+=`<span class="rc-dow">${esc(w)}</span>`;}
+  try{title=_fmtD(new Date(Date.UTC(y,m-1,15,12)),{month:'long',year:'numeric',timeZone:'UTC'});}catch(e){}
+  for(let i=0;i<7;i++){let w='';try{w=_fmtD(new Date(Date.UTC(2024,0,7+i,12)),{weekday:'narrow',timeZone:'UTC'});}catch(e){}dow+=`<span class="rc-dow">${esc(w)}</span>`;}
   let cells='<span class="rc-pad"></span>'.repeat(lead);
   for(let d=1;d<=n;d++){
     const iso=`${ym}-${String(d).padStart(2,'0')}`,l=p.by[iso],cl=(iso===td?' today':'')+(iso<td?' past':'');
@@ -21728,8 +21766,8 @@ function _rcKey(ev){
 function _regFootSum(s){
   if(_mdtMany())return`<span class="reg-foot-sum"><span>${esc(_tn('mdtDates',_mdtIds().length))}</span></span>`; // several dates: how many
   const d=String(s.session_date||s.id).slice(0,10);let dm='';
-  try{dm=new Date(d+'T12:00:00+03:00').toLocaleDateString(_locale(),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
-  return`<span class="reg-foot-sum"><span>${esc(_dayWord(d)||dayLabel(s.day))}${dm?' · '+esc(dm):''}${_regWlMark(s)?` <span class="cu-wl-chip">${t('waitlistLabel')}</span>`:''}</span><bdi>${sessionTime(s)}</bdi></span>`;
+  try{dm=_fmtD(new Date(d+'T12:00:00+03:00'),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
+  return`<span class="reg-foot-sum"><span>${esc(_dayWord(d)||dayLabel(s.day))}${dm?' · '+esc(dm):''}${_regWlMark(s)?` <span class="cu-wl-chip">${t('waitlistLabel')}</span>`:''}</span>${_ltrH(sessionTime(s))}</span>`;
 }
 // Whether this booking would land on the waitlist, as submitReg decides it: a night staff marked full, or (a seat-counted
 // one) fewer places than the riders who need one. The bar, the review's ride line and Confirm say so before the tap
@@ -21893,7 +21931,7 @@ function renderRegister(){
         if(_sessFb(s)){const _h=_heldHtml(s);return`<div class="sess-wrap${_dt?' has-about':''}"><div class="sess-card sess-card-fbk ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
           ${_evNamed(s)?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}</span>`:''}
           <span class="sess-card-head">
-            <span class="sess-card-time"><bdi>${sessionTime(s)}</bdi></span></span>
+            <span class="sess-card-time">${_ltrH(sessionTime(s))}</span></span>
           <span class="sess-card-sub"><span class="sess-card-meta">${_h}</span>${_h?'':`<span class="sess-card-spots spots-red">${t('sessFbk')}</span>`}</span>
           ${_moMark(s)}${_h?'':`<span class="sess-card-bf sess-card-reveal sess-fbk-l">${_cuIc('cal',13)}<bdi>${esc(_fbkNextTxt(s))}</bdi></span>`}${_kindArt(s,'sess-motif')}</div>${_dt}</div>`;}
         const _soon=_bwOpensText(s),_mfw=_soon&&_bwOpensOn(s).mf; // members book first: said as such, and when everyone may under it (20261118210800)
@@ -21901,7 +21939,7 @@ function renderRegister(){
         if(_soon)return`<div class="sess-wrap${_dt||_ob?' has-about':''}"><div class="sess-card sess-card-soon${_mfw?' sess-card-mf':''} ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
           ${_evNamed(s)?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}</span>`:''}
           <span class="sess-card-head">
-            <span class="sess-card-time"><bdi>${sessionTime(s)}</bdi></span></span>
+            <span class="sess-card-time">${_ltrH(sessionTime(s))}</span></span>
           <span class="sess-card-sub"><span class="sess-card-meta">${_heldHtml(s)}</span>${_mfw?`<span class="sess-card-spots spots-soon">${_cuIc('lock',13)}<bdi>${esc(t('mfStatus'))}</bdi></span>`:`<span class="sess-card-spots spots-soon">${_cuIc('clock',13)}<bdi data-bw="${esc(s.id)}">${esc(_soon)}</bdi></span>`}</span>
           ${_moMark(s)}${_mfw?`<span class="sess-card-bf sess-card-reveal sess-mf-l">${_cuIc('clock',13)}<bdi data-bw="${esc(s.id)}">${esc(_soon)}</bdi></span>`:''}${_kindArt(s,'sess-motif')}</div>${_dt}${_ob}</div>`;
         const sel=_md?S._mdt.includes(s.id):S.selSession===s.id,_mdX=_md&&!sel&&!(_mdtOk(s)&&S._mdt.length<MDT_MAX); // a date that cannot be ticked now, or past the eight
@@ -21943,7 +21981,7 @@ function renderRegister(){
         return`<div class="sess-wrap${_dt?' has-about sess-wrap-ie':''}"><button type="button" id="sc-${esc(s.id)}" role="${_md?'checkbox':'radio'}" class="sess-card ${_evClass(s)}${sel?' sess-selected':''}${_c?' sess-card-comm':''}${_rej?' sess-card-rej':''}${_dw?' sess-card-near':''}${S._tickFor===s.id?' sess-just':''}${_mdX?' sess-card-off':''}" aria-checked="${sel?'true':'false'}"${_mdX?' aria-disabled="true"':''} tabindex="${(_md?_mdF===s.id:sel||(!S.selSession&&_first===s.id))?'0':'-1'}" data-on-click="${_on(_md?'_mdtTick':'selectSessCard',s.id)}">
           ${_c?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}${_partnerHtml(s,'sess-partner')}${_tk}</span>`:''}
           <span class="sess-card-head">
-            <span class="sess-card-time"><bdi>${sessionTime(s)}</bdi></span>${_c?'':_st+_tk}
+            <span class="sess-card-time">${_ltrH(sessionTime(s))}</span>${_c?'':_st+_tk}
           </span>
           ${_meta.length||_dt||_c&&_st?`<span class="sess-card-sub"><span class="sess-card-meta">${_meta.map(x=>`<bdi>${_sarA(esc(x))}</bdi>`).join(' &middot; ')}</span>${_c?_st:''}</span>`:''}
           ${_moMark(s)}${_spotSaid(s)?`<span class="sess-card-bf sess-card-reveal">${_cuIc('clock',13)}<bdi>${esc(_revealLine(s))}</bdi></span>`:_bfAt(s)?`<span class="sess-card-bf">${_cuIc('cup',13)}<bdi>${esc(_bfAt(s))}</bdi></span>`:''}
@@ -22205,21 +22243,21 @@ function renderRegister(){
       <div class="ticket-top">
         <div class="ticket-num-label wl-loud">${t('wlOnList')}</div>
         ${_wlc?_wlCollectHtml(_sess):''}
-        ${_pend?'':`<div class="ticket-num">#${tkt.queueNum}</div>`}
+        ${_pend?'':`<div class="ticket-num">${_ltrH('#'+tkt.queueNum)}</div>`}
         <div class="wl-note">${t('wlPosNoNumMsg')}</div>
         <div class="ticket-qr-wrap">${qrHtml}</div>
       </div>`:`
       <div class="ticket-top">
         ${_pend?`<div class="ticket-num-label">${t('tkNotSentTitle')}</div>`:`<div class="ticket-num-label">${t(_isBlood(_sess)?(_bldVis(tkt)?'bldVisNumLabel':'bldNumLabel'):_isRun(_sess)?'runNumLabel':_isRace(_sess)?'vlNumLabel':'queueNumLabel')}</div>
-        <div class="ticket-num">#${tkt.queueNum}</div>`}
+        <div class="ticket-num">${_ltrH('#'+tkt.queueNum)}</div>`}
         <div class="ticket-qr-wrap">${qrHtml}</div>
       </div>`}
       <div class="ticket-cols">
         <div class="ticket-col"><div class="ticket-label">${t('colSession')}</div><div class="ticket-value">${esc(dayLabel(tkt.sessionDay))} ${esc(shortDate(tkt.sessionDate))} ${_sgChip(_sess)}</div></div>
-        ${_collect?`<div class="ticket-col"><div class="ticket-label">${esc(_collectLbl)}</div><div class="ticket-value">${esc(_collect)}</div></div>`:''}
-        <div class="ticket-col"><div class="ticket-label">${t('timeLabel')}</div><div class="ticket-value"><bdi>${sessTime}</bdi></div></div>
+        ${_collect?`<div class="ticket-col"><div class="ticket-label">${esc(_collectLbl)}</div><div class="ticket-value">${_ltrH(esc(_collect))}</div></div>`:''}
+        <div class="ticket-col"><div class="ticket-label">${t('timeLabel')}</div><div class="ticket-value">${_ltrH(sessTime)}</div></div>
         <div class="ticket-col"><div class="ticket-label">${t('tkWhereLabel')}</div><div class="ticket-value">${esc(_venueName(_sess))}</div></div>
-        <div class="ticket-col"><div class="ticket-label">${t('nameLabel')}</div><div class="ticket-value">${esc(tkt.name)}</div></div>
+        <div class="ticket-col"><div class="ticket-label">${t('nameLabel')}</div><div class="ticket-value"><bdi translate="no">${esc(tkt.name)}</bdi></div></div>
         ${_runKmOk(tkt.runKm)?`<div class="ticket-col"><div class="ticket-label">${t('runKmLabel')}</div><div class="ticket-value">${esc(_runKmTxt(tkt.runKm))}</div></div>`:''}
         ${_vlOf(tkt)?`<div class="ticket-col"><div class="ticket-label">${t('vlRaceLabel')}</div><div class="ticket-value">${esc(_vlRaceTxt(_vlOf(tkt).race))}</div></div>`:''}
       </div>
@@ -22541,7 +22579,7 @@ function _bkOkHtml(tks,wl,appr,nc){
   if(pend)return`<section class="bk-ok bk-pend" aria-labelledby="bk-ok-t">
     <span class="bk-ok-disc" aria-hidden="true">${_cuIc('clock',28)}</span>
     <h1 class="page-title bk-ok-t" id="bk-ok-t" tabindex="-1">${t('tkNotSentTitle')}</h1>
-    ${(()=>{const q=tks[0],s=_sessDisp(q.sessionId),d=String(q.sessionDate||q.sessionId||'').slice(0,10);return`<p class="bk-ok-s">${s?`<bdi>${esc(_evTitle(s))}</bdi><br>`:''}${esc(_dayWord(d)||dayLabel(q.sessionDay))} · ${esc(shortDate(d))}${s?` · <bdi>${sessionTime(s)}</bdi>`:''}</p>`;})()}
+    ${(()=>{const q=tks[0],s=_sessDisp(q.sessionId),d=String(q.sessionDate||q.sessionId||'').slice(0,10);return`<p class="bk-ok-s">${s?`<bdi>${esc(_evTitle(s))}</bdi><br>`:''}${esc(_dayWord(d)||dayLabel(q.sessionDay))} · ${esc(shortDate(d))}${s?` · ${_ltrH(sessionTime(s))}`:''}</p>`;})()}
   </section>`;
   const p=tks[0],s=_sessDisp(p.sessionId),seat=tks.filter(x=>x.status!=='waitlist'),d=String(p.sessionDate||p.sessionId||'').slice(0,10),w=seat[0];
   const wal=!w||!s||!_walletOk(s,[w])?'':_hasWallet()?`<button type="button" class="btn-wallet" data-on-click="${_on("addBookingToWallet",w.id,_EL)}" aria-label="${t('addToWallet')}">${WALLET_GLYPH} ${t('addToWallet')}</button>`
@@ -22550,7 +22588,7 @@ function _bkOkHtml(tks,wl,appr,nc){
   return`<section class="bk-ok${S._okPlay?' play':''}" aria-labelledby="bk-ok-t">
     <span class="bk-ok-disc" aria-hidden="true"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="28"/><path pathLength="1" d="M16 29l8 8 16-17"/></svg></span>
     <h1 class="page-title bk-ok-t" id="bk-ok-t" tabindex="-1">${wl?t('toastWaitlisted'):appr?t('tkReservedTitle'):t('tkBookedTitle')}</h1>
-    <p class="bk-ok-s">${s?`<bdi>${esc(_evTitle(s))}</bdi><br>`:''}${esc(_dayWord(d)||dayLabel(p.sessionDay))} · ${esc(shortDate(d))}${s?` · <bdi>${sessionTime(s)}</bdi>`:''}</p>
+    <p class="bk-ok-s">${s?`<bdi>${esc(_evTitle(s))}</bdi><br>`:''}${esc(_dayWord(d)||dayLabel(p.sessionDay))} · ${esc(shortDate(d))}${s?` · ${_ltrH(sessionTime(s))}`:''}</p>
     ${wl?'':_bkHubHtml(s)}
     ${sub?`<p class="bk-ok-sub">${sub}</p>`:''}
     <div class="bk-ok-btns"><button type="button" class="btn-primary" data-on-click="${_on('_bkOkShow')}">${t('tkShowTicket')}</button>${wal}</div>
@@ -22622,9 +22660,9 @@ function _mdtKey(ev,el){
   const nx=all[(cur+f*((ev.key==='ArrowRight'||ev.key==='ArrowLeft')&&getComputedStyle(el).direction==='rtl'?-1:1)+all.length)%all.length];
   all.forEach(b=>{b.tabIndex=b===nx?0:-1;});try{nx.focus();}catch(e){}
 }
-function _mdtWhen(s){return`${esc(dayLabel(s.day))} · ${esc(shortDate(s.session_date||s.id))} · <bdi>${sessionTime(s)}</bdi>`;}
+function _mdtWhen(s){return`${esc(dayLabel(s.day))} · ${esc(shortDate(s.session_date||s.id))} · ${_ltrH(sessionTime(s))}`;}
 // The dates on the review and in the wide screen's summary, in date order; on the review each with its price (pr).
-function _mdtRvHtml(pr){const L=_mdtList();return`<div class="cu-rv-k">${esc(_tn('mdtDates',L.length))}</div><ul class="mdt-rv">${L.map(s=>`<li><span class="mdt-w">${esc(dayLabel(s.day))} · ${esc(shortDate(s.session_date||s.id))}<bdi>${sessionTime(s)}</bdi></span>${pr?`<bdi>${_sarA(esc(pr))}</bdi>`:''}</li>`).join('')}</ul>`;}
+function _mdtRvHtml(pr){const L=_mdtList();return`<div class="cu-rv-k">${esc(_tn('mdtDates',L.length))}</div><ul class="mdt-rv">${L.map(s=>`<li><span class="mdt-w">${esc(dayLabel(s.day))} · ${esc(shortDate(s.session_date||s.id))}${_ltrH(sessionTime(s))}</span>${pr?`<bdi>${_sarA(esc(pr))}</bdi>`:''}</li>`).join('')}</ul>`;}
 // Confirm: the dates one after another, each its own booking through the call a single Confirm makes (customer_create_booking,
 // asking for a place: seat_only, so a date that filled meanwhile is refused, never waitlisted), online only. The dates
 // booked stand; the others are named in a centred pop-up with the reason in words. The attempt is recorded once, one buzz.
@@ -23260,7 +23298,7 @@ function _regSideHtml(sess){
     <h2 class="reg-side-h">${t('regSummary')}</h2>
     ${_evNamed(sess)?`<div class="reg-side-k">${esc(_evName(sess))} ${_sgChip(sess)}</div>`:''}
     ${_mdtMany()?_mdtRvHtml():`<div class="reg-side-when">${_dayWord(sess.session_date||sess.id)?`<strong>${esc(_dayWord(sess.session_date||sess.id))}</strong> &middot; `:''}${esc(dayLabel(sess.day))} &middot; ${esc(shortDate(sess.session_date||sess.id))}</div>
-    <div class="reg-side-time"><bdi>${sessionTime(sess)}</bdi></div>`}
+    <div class="reg-side-time">${_ltrH(sessionTime(sess))}</div>`}
     <div class="reg-side-where">${esc(_venueName(sess))}</div>
     ${(()=>{const r=_rideRoute(sess);return r&&r.km?`<div class="reg-side-row"><span>${t('rtTitle')}</span><span>${esc(t(r.lap?'rtLap':'rtKm').replace('{0}',_kmTxt(r.km)))}</span></div>`:'';})()}
     ${_needsBike(sess)?`<div class="reg-side-row"><span>${t('numBikes')}</span><span>${S.regQty}</span></div>`:''}
@@ -24075,7 +24113,7 @@ function _tkThemeCls(s){const th=_tkTheme(s);return th?` tk-th th-${th}`:'';}
 // is checked in, a bike assigned is on the bike, every row done is done. A rider's phone hears of
 // it when the fleet moves (the bikes table is on its live channel), which on a ride night is all
 // the time; nothing polls for it.
-function _tkHm(iso){if(!iso)return'';try{return new Date(iso).toLocaleTimeString(_locale(),{timeZone:KSA_TZ,hour:'numeric',minute:'2-digit'});}catch(_){return'';}}
+function _tkHm(iso){if(!iso)return'';try{return _fmtD(new Date(iso),{timeZone:KSA_TZ,hour:'numeric',minute:'2-digit'});}catch(_){return'';}}
 function _tkBike(g){for(const e of g){const b=getAssignedBikes(e)[0];if(b)return b;}return null;}
 function _tkStages(g,sess){
   const inn=g.some(e=>e.status==='active'||e.status==='done'),done=g.every(e=>e.status==='done'),bk=_tkBike(g);
@@ -24314,7 +24352,7 @@ const _TK_SHARE_IC='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false
 const _TK_LIVE_IC='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="2.4"/><path d="M7.2 14.8a6.8 6.8 0 1 1 9.6 0"/><path d="M4.4 17.6a10.8 10.8 0 1 1 15.2 0"/></svg>';
 function _tkShareText(e){
   const sess=_sessDisp(e.sessionId);
-  return[sess?_evName(sess):t('landCommTitle'),`${dayLabel(e.sessionDay)} ${shortDate(e.sessionDate||e.sessionId)}`,sess?sessionTime(sess):'',(sess&&!_meetHeld(sess))?_venueName(sess):''].filter(Boolean).join(' · ');
+  return[sess?_evName(sess):t('landCommTitle'),`${dayLabel(e.sessionDay)} ${shortDate(e.sessionDate||e.sessionId)}`,sess?sessionTime(sess):'',(sess&&!_meetHeld(sess))?_venueName(sess):''].filter(Boolean).map(_isoR).join(' · ');
 }
 function _tkShareUrl(e){
   const sess=_sessDisp(e.sessionId),ev=sess?_evOf(sess):'',base=location.origin+'/';
@@ -25150,7 +25188,7 @@ function _ormMine(){
 function _ormOpen(sid){
   const s=_sessDisp(sid),m=document.getElementById('confirm-modal'),at=s&&_ormAt(s);if(!m||!at)return;
   const c=S.loggedIn||getSession(),on=_ormOn(sid),d=new Date(at);let w='';
-  try{w=d.toLocaleDateString(_locale(),{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ})+', '+fmt12h(d.toLocaleTimeString('en-GB',{hourCycle:'h23',hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}));}catch(_){}
+  try{w=_fmtD(d,{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ})+', '+fmt12h(_fmtD(d,{hourCycle:'h23',hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ},'en-GB'));}catch(_){}
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_dirPick_1",_EV,_EL)}">
     <div class="confirm-box orm-pop" role="dialog" aria-modal="true" aria-labelledby="dlgt-orm">
@@ -25808,7 +25846,7 @@ function renderWaiverGate(){
     <div class="wg-sess">
       <div class="wg-ev">${esc(ev)} ${_sgChip(s)}</div>
       <div class="wg-ln">${_cuIc('cal',15)}<span>${esc(dayLabel(s.day||r0.sessionDay))} · ${esc(shortDate(r0.sessionDate||s.session_date||g.sid))}</span></div>
-      <div class="wg-ln">${_cuIc('clock',15)}<bdi>${esc(sessionTime(s))}</bdi></div>
+      <div class="wg-ln">${_cuIc('clock',15)}${_ltrH(esc(sessionTime(s)))}</div>
       ${ven&&ven!==ev?`<div class="wg-ln">${_cuIc('pin',15)}<span>${esc(ven)}</span></div>`:''}
       <div class="wg-sec">${_isBlood(s)?esc(vs.length>1?vs.map(x=>_bldWho(x.e)).join(' · '):_bldWho(r0)):t(_needsBike(s)?'reviewRidersLabel':'reviewPartLabel')}</div>
       <ul class="wg-riders">${rows.map(e=>`<li>${noNum||e.queueNum==null||e.status==='waitlist'?'':`<bdi class="wg-num">#${e.queueNum}</bdi>`}<span>${esc(e.name||'')}</span></li>`).join('')}</ul>
@@ -25917,7 +25955,7 @@ function renderShareGate(){
     <div class="wg-sess">
       <div class="wg-ev">${esc(ev)}</div>
       <div class="wg-ln">${_cuIc('cal',15)}<span>${esc(dayLabel(s.day||g.day))} · ${esc(shortDate(s.session_date||g.sid))}</span></div>
-      <div class="wg-ln">${_cuIc('clock',15)}<bdi>${esc(sessionTime(s))}</bdi></div>
+      <div class="wg-ln">${_cuIc('clock',15)}${_ltrH(esc(sessionTime(s)))}</div>
       ${ven&&ven!==ev&&!bd?`<div class="wg-ln">${_cuIc('pin',15)}<span>${esc(ven)}</span></div>`:''}
     </div>
     <p id="sg-sub" class="pg-sub sg-sub">${t(bd?'bldShSub':ar?'arShSub':vl?'vlShSub':'rshSub')}</p>
@@ -26177,7 +26215,7 @@ function _bdgSpCls(b){const c=_bdgCol(b);return BDG_SPECIAL[c]?' special sp-'+c:
 function _listJoin(a){try{return new Intl.ListFormat(_locale(),{type:'conjunction'}).format(a);}catch(e){return a.join(', ');}}
 function _profPct(c){const f=[c.name,c.email,c.phone,c.height,c.birth_date,c.country,c.city,c.photo,(c.type_preference&&c.type_preference!=='Any')];return Math.round(f.filter(Boolean).length/f.length*100);}
 // A day on the KSA calendar, the one the rides run on.
-function _bdgDay(v){const ms=typeof v==='number'?v:Date.parse(v);if(!ms)return'';try{return new Date(ms).toLocaleDateString(_locale(),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric'});}catch(e){return'';}}
+function _bdgDay(v){const ms=typeof v==='number'?v:Date.parse(v);if(!ms)return'';try{return _fmtD(new Date(ms),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric'});}catch(e){return'';}}
 // Weeks since 1970 on the rides' own calendar (Sunday first, as _mrWeekStart), from a YYYY-MM-DD.
 function _bdgWk(ds){return Math.floor((Date.parse(String(ds).slice(0,10)+'T00:00:00Z')/864e5+4)/7);}
 // The longest run of ridden weeks ever, strict (best) and with one quiet week in any four forgiven
@@ -27074,7 +27112,7 @@ function _recHtml(all){
   const R={};all.forEach(e=>{if(e.status==='done'||e.status==='active'){const c=R[e.sessionId];if(!c||(e.queueNum||0)<(c.queueNum||0))R[e.sessionId]=e;}});
   const N=Object.values(R);if(N.length<2)return'';
   const day=e=>String(e.sessionDate||e.sessionId||'').slice(0,10),ss=e=>_sessGet(e.sessionId)||{},T=[];
-  const mo=d=>new Date(d.slice(0,7)+'-15T12:00:00Z').toLocaleDateString(_locale(),{month:'long',year:'numeric',timeZone:'UTC'});
+  const mo=d=>_fmtD(new Date(d.slice(0,7)+'-15T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});
   const tile=(n,l,v)=>T.push(`<div class="rec-t"><b class="rec-n"><bdi>${esc(n)}</bdi></b><span class="rec-l">${t(l)}</span>${v?`<span class="rec-v">${esc(v)}</span>`:''}</div>`);
   const W={};N.forEach(e=>{const d=day(e);if(_rideKind(ss(e))==='saturday'&&/^\d{4}-\d\d-\d\d$/.test(d)){const w=_bdgWk(d);if(!(W[w]>d))W[w]=d;}});
   let best=0,end='',run=0,prev=0;Object.keys(W).map(Number).sort((a,b)=>a-b).forEach(w=>{run=w===prev+1?run+1:1;prev=w;if(run>best){best=run;end=W[w];}});
@@ -27185,7 +27223,7 @@ function _mrCxRow(g){
   const chip=t(by==='staff'?'mrCxByUs':by==='customer'?'mrCxByYou':'statusCancelled');
   return`<div class="mr-cx" id="mrcx-${esc(_wlKey(p))}">
     <div class="mr-cx-top"><span class="mr-cx-n">${esc(sess?_evName(sess):t('landCommTitle'))}</span><span class="mr-cx-chip">${esc(chip)}</span></div>
-    <div class="mr-cx-w"><bdi>${esc(dayLabel(p.sessionDay))} ${esc(shortDate(p.sessionDate||p.sessionId))}</bdi>${sess?` · <bdi>${sessionTime(sess)}</bdi>`:''}</div>
+    <div class="mr-cx-w"><bdi>${esc(dayLabel(p.sessionDay))} ${esc(shortDate(p.sessionDate||p.sessionId))}</bdi>${sess?` · ${_ltrH(sessionTime(sess))}`:''}</div>
     ${_cxAtTxt(g)?`<div class="mr-cx-at">${esc(_cxAtTxt(g))}</div>`:''}
   </div>`;
 }
@@ -27566,7 +27604,7 @@ function _lkTkHtml(g,sess,past,lk){
     ${rows.map(({e,r,fee})=>{
       const code=r&&r.code?String(r.code):'',can=!past&&!lk&&r&&r.status==='reserved'&&!e.paid;
       return`<div class="cu-tk-ad">
-        <span class="cu-tk-ad-name">${g.length>1?esc(e.name)+' · ':''}${r?`<bdi>${esc(_lkPeriodTxt(r.period))}</bdi>`:''}${code?` · <b class="lk-code"><bdi>${esc(code)}</bdi></b>`:''}</span>
+        <span class="cu-tk-ad-name">${g.length>1?esc(e.name)+' · ':''}${r?`<bdi>${esc(_lkPeriodTxt(r.period))}</bdi>`:''}${code?` · <b class="lk-code">${_ltrH(esc(code))}</b>`:''}</span>
         ${can?`${r.bill_paid?'':`<button type="button" class="btn-sm btn-muted lk-tk-x" data-on-click="${_on("_lkOwnChange",r.id)}">${t('lkChange')}</button>`}<button type="button" class="btn-sm btn-muted lk-tk-x" data-on-click="${_on("_lkTkRemove",e.id)}">${t('lkRemove')}</button>`:''}
         <bdi class="cu-fw800-13">${esc(_sar(fee||(r&&r.price)||0))}</bdi>
       </div>`;}).join('')}
@@ -30973,7 +31011,7 @@ async function _stoReqSet(id,st){
 }
 
 // ── F42 / F94: reviews from verified buyers (the order page asks after Delivered); admins show or hide them ──
-function _stoMonth(ym){try{return new Date(String(ym)+'-15T12:00:00Z').toLocaleDateString(_locale(),{month:'short',year:'numeric',timeZone:'UTC'});}catch(_){return String(ym||'');}}
+function _stoMonth(ym){try{return _fmtD(new Date(String(ym)+'-15T12:00:00Z'),{month:'short',year:'numeric',timeZone:'UTC'});}catch(_){return String(ym||'');}}
 function _stoStars(n){n=Math.max(0,Math.min(5,Math.round(Number(n)||0)));return`<span class="sto-stars" role="img" aria-label="${esc(t('stoRvStars').replace('{0}',n))}">${[1,2,3,4,5].map(i=>i<=n?_artIcon('star',14):_cuIc('star',14)).join('')}</span>`;}
 function _stoRevHtml(){return _stoLFrame('reviews','stoRvSearch');}
 function _stoRevRows(){
@@ -31336,7 +31374,7 @@ function _stoPics(paths){
   return`<div class="sto-pics">${L.map((p,i)=>{const u=M[p]&&M[p].u,al=esc(t('stoPhotoN').replace('{0}',i+1));return u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="${al}" loading="lazy"></a>`:`<span class="sto-pic-w" role="img" aria-label="${al}">${_artIcon('camera',16)}</span>`;}).join('')}</div>`;
 }
 function _stoRtPics(oid,r){const ph=r&&Array.isArray(r.photos)&&r.photos.length?r.photos:((_stoAf(oid)||{}).return_photos||[]).filter(x=>x&&x.id===(r&&r.id)).flatMap(x=>x.photos||[]);return _stoPics(ph);}
-function _stoDayTxt(day){let d=String(day||'');try{d=new Date(d+'T12:00:00+03:00').toLocaleDateString(_locale(),{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ});}catch(_){}return d;}
+function _stoDayTxt(day){let d=String(day||'');try{d=_fmtD(new Date(d+'T12:00:00+03:00'),{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ});}catch(_){}return d;}
 function _stoHoTxt(h){return _stoDayTxt(h.day)+' · '+(h.at||'')+(h.to?'–'+h.to:'');}
 function _stoAnySlot(x){return!x||!x.day?'—':x.at?_stoHoTxt(x):_stoSlotTxt(x);}
 function _stoHasBike(o){const P=_sto().prods;return !P||(o.items||[]).some(i=>{const p=_stoProdById(i.product_id);return !!p&&_spsCatRoot(p.category)==='bikes';});} // a sub-category of bikes too (SPM-S2)
@@ -33212,7 +33250,7 @@ function _spcSetHtml(){
   const sel=(id,k,l,opts)=>`<div class="form-group pay-set-n"><label for="${id}">${esc(t(l))}</label><select id="${id}"${dis} data-on-change="${_on('_spcSetIn',k,_P('value'))}">${opts.map(([v,w])=>`<option value="${v}"${D[k]===v?' selected':''}>${esc(t(w))}</option>`).join('')}</select></div>`;
   const date=(id,k,l)=>`<div class="form-group pay-set-n"><label for="${id}">${esc(t(l))}</label><input id="${id}" type="date" dir="ltr" value="${esc(D[k])}"${dis} data-on-input="${_on('_spcSetIn',k,_P('value'))}"></div>`;
   const rm=(list,i,l)=>ro?'':`<button type="button" class="btn-sm btn-muted" aria-label="${esc(l)}" data-on-click="${_on('_spcSetRowDel',list,i)}">&times;</button>`;
-  const wd=d=>{try{return new Date(Date.UTC(2026,0,4+d)).toLocaleDateString(_locale(),{weekday:'short',timeZone:'UTC'});}catch(_){return String(d);}}; // 2026-01-04 is a Sunday
+  const wd=d=>{try{return _fmtD(new Date(Date.UTC(2026,0,4+d)),{weekday:'short',timeZone:'UTC'});}catch(_){return String(d);}}; // 2026-01-04 is a Sunday
   const tms=list=>D[list].map((x,i)=>`<div class="pay-set-tm"><input type="time" aria-label="${esc(t('paySetSlFrom').replace('{0}',i+1))}" value="${esc(x.from)}"${dis} data-on-input="${_on('_spcSetRow',list,i,'from',_P('value'))}"><span aria-hidden="true">–</span><input type="time" aria-label="${esc(t('paySetSlTo').replace('{0}',i+1))}" value="${esc(x.to)}"${dis} data-on-input="${_on('_spcSetRow',list,i,'to',_P('value'))}">${rm(list,i,t('stoRowDel').replace('{0}',i+1))}</div>`).join('');
   const dists=D.dsList.map((x,i)=>`<div class="pay-set-tm"><input type="text" maxlength="60" aria-label="${esc(t('paySetDistEn').replace('{0}',i+1))}" value="${esc(x.en)}"${dis} data-on-input="${_on('_spcSetRow','dsList',i,'en',_P('value'))}"><input type="text" maxlength="60" dir="rtl" aria-label="${esc(t('paySetDistAr').replace('{0}',i+1))}" value="${esc(x.ar)}"${dis} data-on-input="${_on('_spcSetRow','dsList',i,'ar',_P('value'))}">${rm('dsList',i,t('stoRowDel').replace('{0}',i+1))}</div>`).join('');
   const addRow=(list,l,max)=>ro||D[list].length>=max?'':`<button type="button" class="btn-secondary btn-sm pay-set-add" data-on-click="${_on('_spcSetRowAdd',list)}">${esc(t(l))}</button>`;
@@ -38674,7 +38712,7 @@ function _askSegSet(k,v){
   if(k==='q'){C.sgQ=String(v||'');if(C.sgBy==='q:'.concat(C.sgQ))C.sgBy='gender';}else C.sgBy=String(v||'gender');
   C.sgErr=false;renderAsk();_askSeg();
 }
-function _askDay(d){try{return new Intl.DateTimeFormat(_locale(),{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));}catch(_){return String(d||'');}}
+function _askDay(d){try{return _dtf(_locale(),{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));}catch(_){return String(d||'');}}
 function _askLangName(k){const l=LANGS.find(x=>x.code===k);return l?l.label:String(k||'')||t('askNotGiven');}
 // A nationality as the stats name it: the account's own, in capitals (accounts hold the country's English name), or
 // 'none' / 'other'. Shown as the country lists show it, in the language on screen.
@@ -39375,7 +39413,7 @@ function _lkEdPhone(r){
 // Each half of the message in its own language whatever the staff screen reads, the date always written (bug hunt 2026-11-11:
 // both halves carried the staff's language, and a locker for tonight said only "Today").
 function _lkMsgWhen(r,ar){
-  let day='';try{day=new Date(String(r.day||'')+'T12:00:00+03:00').toLocaleDateString(ar?'ar-u-ca-gregory-nu-latn':'en-GB-u-ca-gregory',{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ});}catch(_){day=String(r.day||'');}
+  let day='';try{day=_fmtD(new Date(String(r.day||'')+'T12:00:00+03:00'),{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ},ar?'ar-u-ca-gregory-nu-latn':'en-GB-u-ca-gregory');}catch(_){day=String(r.day||'');}
   const time=String(LK_TIMES[r.period]||'').replace(/(\d{1,2}):(\d{2})/g,(_,h,m)=>{const hr=parseInt(h,10);return`${hr%12||12}${m==='00'?'':':'+m} ${hr>=12?(ar?'م':'PM'):(ar?'ص':'AM')}`;});
   return{day,time};
 }
@@ -39966,7 +40004,7 @@ function _myrMore(all,cust){
   const now=todayStr(),y=+now.slice(0,4),m=+now.slice(5,7)-1,lo=_locale();
   const M=Array.from({length:12},(_,i)=>{const d=new Date(Date.UTC(y,m-11+i,1));return{k:d.toISOString().slice(0,7),d};});
   const cnt={};N.forEach(e=>{const k=day(e).slice(0,7);cnt[k]=(cnt[k]||0)+1;});
-  const V=M.map(x=>cnt[x.k]||0),mx=Math.max(...V),top=V.lastIndexOf(mx),mo=(d,o)=>d.toLocaleDateString(lo,{...o,timeZone:'UTC'});
+  const V=M.map(x=>cnt[x.k]||0),mx=Math.max(...V),top=V.lastIndexOf(mx),mo=(d,o)=>_fmtD(d,{...o,timeZone:'UTC'},lo);
   if(mx)out+=`<div class="myr-c myr-mo"><div class="myr-h">${t('myrMonths')}</div><ol class="myr-mo-c">${M.map((x,i)=>{const n=V[i],w=`${mo(x.d,{month:'long',year:'numeric'})}: ${n} ${_tn('mrRidesU',n)}`;
     return`<li title="${esc(w)}"><span class="sr-only">${esc(w)}</span><span class="myr-mo-a" aria-hidden="true">${i===top?`<span class="myr-mo-v">${n}</span>`:''}<span class="myr-mo-b${n?'':' z'}" data-cssv="${_cssv({'--h':Math.round(n/mx*80)+'%'})}"></span></span><span class="myr-mo-l" aria-hidden="true">${(11-i)%3?'':esc(mo(x.d,{month:'short'}))}</span></li>`;}).join('')}</ol></div>`;
   const list=(h,R)=>R.length?`<div class="myr-c"><div class="myr-h">${h}</div><dl class="myr-f myr-f0">${R.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`:'';
@@ -42023,7 +42061,7 @@ function _liveHtml(){
   const on=_liveOn(),role=S._liveRole||'leader';
   return `<div class="live-share"><select class="filter-select" aria-label="${esc(t('liveRoleLeader'))}" data-on-change="${_on("_on__liveRole",_EV,_EL)}"${on?' disabled':''}><option value="leader"${role==='leader'?' selected':''}>${t('liveRoleLeader')}</option><option value="sweeper"${role==='sweeper'?' selected':''}>${t('liveRoleSweeper')}</option></select>
     <button type="button" id="live-share-btn" class="btn-sm ${on?'btn-red':'btn-secondary'}" aria-pressed="${on?'true':'false'}" data-on-click="${_on("_liveToggle")}">${on?t('liveShareStop'):t('liveShareBtn')}</button>
-    <span id="live-share-msg" class="am-meta">${on&&S._live.lastAt?esc(t('liveShareOn').replace('{0}',new Date(S._live.lastAt).toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}))):''}</span></div>`;
+    <span id="live-share-msg" class="am-meta">${on&&S._live.lastAt?esc(t('liveShareOn').replace('{0}',_fmtD(new Date(S._live.lastAt),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}))):''}</span></div>`;
 }
 function _liveAs(role){S._liveRole=role;return _liveToggle();} // the header's More: share as the ride leader or the sweeper (s10)
 async function _liveToggle(){
@@ -42052,7 +42090,7 @@ async function _livePush(pos){
   if(r&&r.error&&_errKind(r.error)==='net')return;
   if(r&&r.error){if(_rpcAbsent(r.error))toast(t('dbPending'),'error');else toast(_rpcMessage(r.error),'error');await _liveStop();return;}
   L.lastAt=now;
-  const m=document.getElementById('live-share-msg');if(m)m.textContent=t('liveShareOn').replace('{0}',new Date(now).toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}));
+  const m=document.getElementById('live-share-msg');if(m)m.textContent=t('liveShareOn').replace('{0}',_fmtD(new Date(now),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}));
 }
 async function _liveStop(){
   const L=S._live;S._live=null;
@@ -42086,7 +42124,7 @@ function _bwWinOn(s){
   const today=todayStr();
   const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-w.days);const openDay=x.toISOString().slice(0,10);
   if(openDay>today)return{day:openDay,at:w.at};
-  if(openDay===today&&w.at){const now=new Date().toLocaleTimeString('en-GB',{hour12:false,timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit'});if(now<w.at)return{day:openDay,at:w.at};}
+  if(openDay===today&&w.at){const now=_fmtD(new Date(),{hour12:false,timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit'},'en-GB');if(now<w.at)return{day:openDay,at:w.at};}
   return null;
 }
 function _bwOpen(s,mem){return !_bwOpensOn(s,mem);}
@@ -42168,7 +42206,7 @@ function _dayShort(i){
   const lang=S.lang||'en',d=DAY_NAMES[i];
   if(lang==='ar')return DAY_NAMES_AR[d];
   if(lang==='ne')return DAY_NAMES_NE[d];
-  try{return new Date(Date.UTC(2024,0,7+i,12)).toLocaleDateString(_locale(),{weekday:'short',timeZone:'UTC'});}catch(e){return d.slice(0,3);}
+  try{return _fmtD(new Date(Date.UTC(2024,0,7+i,12)),{weekday:'short',timeZone:'UTC'});}catch(e){return d.slice(0,3);}
 }
 function _nsFillText(){
   const l=_nsFillDates(S.newSessDate,S.newSessRepeat,S.newSessDays,S.n6sEvery,S.n6sUntil);
@@ -42425,7 +42463,7 @@ function renderDashboard(){
   const tz=ts=>{try{return _ksaYmd(ts);}catch(_){return'';}};
   const seen=new Set(),feed=[...(S._dbLog||[]),...(S.fullLog||[])].filter(i=>i&&i.ts&&tz(i.ts)===today)
     .sort((a,b)=>b.ts-a.ts).filter(i=>{const k=`${i.label}|${i.by}|${Math.round(i.ts/1000)}`;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
-  const hhmm=ts=>{try{return new Date(ts).toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){return'';}};
+  const hhmm=ts=>{try{return _fmtD(new Date(ts),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){return'';}};
   const feedHtml=feed.length?feed.map(i=>`<div class="dash-feed-row"><span><strong>${esc(i.by||'')}</strong> — ${esc(i.label||'')}</span><small>${esc(hhmm(i.ts))}</small></div>`).join(''):_emptyState(t('dashNoActivity'));
   // A figure this account cannot open gives its place to one of its own (s10, item 34), and without Bookings or Sessions the
   // main figure is its own too: a mechanic sees the workshop's queue and the bikes due, not three greyed tiles.
@@ -42593,7 +42631,7 @@ function _sessCalHtml(list){
   const days=new Date(y,m,0).getDate(),lead=new Date(y,m-1,1).getDay();
   const byDay={};list.forEach(x=>{const d=String(x.session_date||x.id).slice(0,10);if(d.startsWith(ym))(byDay[d]=byDay[d]||[]).push(x);});
   const W=S._ws,jobs={};(W&&W.jobs||[]).forEach(j=>{if(['cancelled','completed'].includes(j.status))return;const d=j.scheduled_for?_ksaYmd(j.scheduled_for):String(j.preferred_date||'').slice(0,10);if(d.startsWith(ym))jobs[d]=(jobs[d]||0)+1;});
-  let title=ym;try{title=new Date(y,m-1,15).toLocaleDateString(_locale(),{month:'long',year:'numeric'});}catch(_){}
+  let title=ym;try{title=_fmtD(new Date(y,m-1,15),{month:'long',year:'numeric'});}catch(_){}
   let cells=DAY_NAMES.map((_,i)=>`<div class="cal-dow">${esc(_dayShort(i))}</div>`).join('');
   for(let i=0;i<lead;i++)cells+='<div class="cal-cell cal-pad" aria-hidden="true"></div>';
   for(let d=1;d<=days;d++){
@@ -42878,7 +42916,7 @@ function _ssGroupOf(s){
   const g=S.sessGroup,d=_ssDay(s);
   if(g==='day')return[d,_sessDayHead(s)];
   if(g==='week'){const k=_ssPlus(d,-_ssDow(s));return[k,t('ssWeekOf').replace('{0}',shortDate(k))];}
-  if(g==='month'){let l=d.slice(0,7);try{l=new Date(d+'T12:00:00Z').toLocaleDateString(_locale(),{month:'long',year:'numeric',timeZone:'UTC'});}catch(_){}return[d.slice(0,7),l];} // a label only: the key is the stored date
+  if(g==='month'){let l=d.slice(0,7);try{l=_fmtD(new Date(d+'T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});}catch(_){}return[d.slice(0,7),l];} // a label only: the key is the stored date
   if(g==='kind'){const k=_rideKind(s);return[k,_ssKindName(k)];}
   if(g==='status')return[s.status,t(SESS_STATUS_KEY[s.status]||'colStatus')];
   if(g==='dow'){const i=_ssDow(s);return[String(i),dayLabel(DAY_NAMES[i])];}
@@ -43254,7 +43292,7 @@ function _ssCell(c,s,x){
   {const v=_n6rCell(c,s);if(v!=null)return v;}
   if(c==='date')return`<button type="button" class="ss-link" data-on-click="${_on('_calOpen',s.id)}">${esc(shortDate(_ssDay(s)))}</button>${_n6rWx(_ssDay(s))}`;
   if(c==='day')return esc(dayLabel(s.day)||'');
-  if(c==='time')return`<bdi>${esc(sessionTime(s))}</bdi>`;
+  if(c==='time')return`${_ltrH(esc(sessionTime(s)))}`;
   if(c==='kind')return`<span class="ss-kind-c">${_sessMk(s)}${esc(_ssKindName(_rideKind(s)))}</span>`;
   if(c==='title')return esc(_evName(s))+(_sgChip(s)?' '+_sgChip(s):'');
   if(c==='status')return _ssStatusBadge(s);
@@ -43488,7 +43526,7 @@ function _n6rAnnText(s,lang){
   const L=LANG[lang]||LANG.en,tt=k=>(L&&L[k])||LANG.en[k]||'';
   const ar=lang==='ar'&&String(s.title_ar||'').trim(); // the Arabic name in Arabic, as _evName (bug hunt 2026-11-18)
   const name=ar||(s.title&&!_stockEvName(s.title)?String(s.title):tt(SS_KIND_KEY[_rideKind(s)]||'evJccName'));
-  let date=_ssDay(s);try{date=new Date(date+'T12:00:00Z').toLocaleDateString(lang==='ar'?'ar-SA-u-nu-latn-ca-gregory':'en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});}catch(_){}
+  let date=_ssDay(s);try{date=_fmtD(new Date(date+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'},lang==='ar'?'ar-SA-u-nu-latn-ca-gregory':'en-GB');}catch(_){}
   const tm=_timeText((parseSlots(s.bike_slots)||{})._time||''),place=String(s.location||'').trim();
   return _bkFirst(N6R_ANN[lang==='ar'?'ar':'en'].replace('{0}',name).replace('{1}',date).replace('{2}',tm).replace('{3}',place?' · '+place:'').replace('{4}',String(_ssS(s).left)).replace('{5}',_n6rBookLink(s)));
 }
@@ -43546,7 +43584,7 @@ function _n6rCalPop(id){
   const s=_sessGet(id);if(!s)return;
   const x=_ssS(s),ed=_editOk('sessions'),past=_ssDay(s)<todayStr();
   _n6rDlg('n6r-cp',esc(_evName(s)+' · '+shortDate(_ssDay(s))),
-    `<div class="n6r-cp"><div>${esc(dayLabel(s.day)||'')} · <bdi>${esc(sessionTime(s))}</bdi>${_n6rWx(_ssDay(s))} ${_ssStatusBadge(s)}</div>
+    `<div class="n6r-cp"><div>${esc(dayLabel(s.day)||'')} · ${_ltrH(esc(sessionTime(s)))}${_n6rWx(_ssDay(s))} ${_ssStatusBadge(s)}</div>
       <div><strong><bdi>${x.booked}/${x.cap}</bdi></strong> ${esc(t('colBookings'))} · ${x.left} ${esc(t('spotsLeft'))}${x.wl?` · ${x.wl} ${esc(t('ssCWl').toLowerCase())}`:''}</div>
       ${_n6rOutLine(s)}${_typesClosedLine(s,'sess-detail-tc')}${_n6rRotaLine(s.id)}</div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${t('closeBtn')}</button>
@@ -43796,7 +43834,7 @@ function _n6rPrintLead(sid){
     ${rows.map(e=>{const bk=bike?getAssignedBikes(e).map(b=>b.name).join(', '):'',fit=bike?_entryFitText(e):'';
       return`<tr><td class="rp-b7">#${e.queueNum||''}${e.status==='waitlist'&&e.waitlistNum?' · W'+e.waitlistNum:''}</td><td class="rp-name">${esc(e.name||'')}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e,1)}${_imcChip(e)}</td><td><bdi>${esc(fmtPhone(e.phone)||'')}</bdi></td>${bike?`<td>${esc(typeLabel(resolvedType(e)))}${fit?' '+esc(fit):''}${bk?' &middot; '+esc(bk):''}</td>`:''}<td>${esc(t(_stKey(e)))}</td><td></td></tr>`;}).join('')||`<tr><td colspan="${bike?6:5}">—</td></tr>`}
     </tbody></table></section>`;
-  const html=_reportShell({rid:'lead',kind:t('n6rLeadSheet'),title:esc(_evName(s)+_sgDot(s)),subtitle:`${esc(dayLabel(s.day)||'')} &middot; ${esc(shortDate(_ssDay(s)))} &middot; <bdi>${esc(sessionTime(s))}</bdi>`,
+  const html=_reportShell({rid:'lead',kind:t('n6rLeadSheet'),title:esc(_evName(s)+_sgDot(s)),subtitle:`${esc(dayLabel(s.day)||'')} &middot; ${esc(shortDate(_ssDay(s)))} &middot; ${_ltrH(esc(sessionTime(s)))}`,
     refNo:'MM-LEAD-'+_ssDay(s).slice(2).replace(/-/g,''),body});
   logAction(t('n6rLeadLog').replace('{0}',shortDate(_ssDay(s))));_piiExport('lead roster '+_ssDay(s),rows.length,['phone'],'print');
   _openReport(html,1100,760);
@@ -46583,7 +46621,7 @@ function _bdWaUrl(c){
 }
 // One formatter per language and shape (2026-10-31): a new one per row cost the birthday list ~20 ms a paint.
 const _bdDateF=new Map();
-function _bdDate(iso,opt){try{const L=_locale(),k=L+'|'+JSON.stringify(opt||{});let f=_bdDateF.get(k);if(!f){f=new Intl.DateTimeFormat(L,{timeZone:'UTC',...opt});_bdDateF.set(k,f);}return f.format(new Date(iso+'T12:00:00Z'));}catch(e){return iso;}}
+function _bdDate(iso,opt){try{const L=_locale(),k=L+'|'+JSON.stringify(opt||{});let f=_bdDateF.get(k);if(!f){f=_dtf(L,{timeZone:'UTC',...opt});_bdDateF.set(k,f);}return f.format(new Date(iso+'T12:00:00Z'));}catch(e){return iso;}}
 function _bdWhen(days){return days===0?t('bdToday'):days===1?t('bdTomorrow'):t('bdInDays').replace('{0}',days);}
 function _bdAgo(days){return days===1?t('bdYesterday'):t('bdDaysAgo').replace('{0}',days);}
 // The earliest ride each member has booked from today on, one pass over the queue.
@@ -46601,7 +46639,7 @@ function _bdWishHtml(c,y){
   const wa=ok
     ?`<a class="bd-wa" href="${esc(_bdWaUrl(c))}" target="_blank" rel="noopener" data-wa-t="bd_wish" data-wa-c="${esc(c.id)}" data-on-click="${_on("_bdWaClick",c.id,y)}" title="${esc(t('bdWishWa'))}" aria-label="${esc(t('bdWishWa'))}: ${esc(c.name||'')}">${_artIcon('whatsapp',14)}</a>`
     :`<span class="bd-wa off" role="img" title="${esc(t('bdNoPhone'))}" aria-label="${esc(t('bdNoPhone'))}">${_artIcon('whatsapp',14)}</span>`;
-  const tip=w?t('bdWishedBy').replace('{0}',w.by||'—')+(w.at?' · '+new Date(w.at).toLocaleString(_locale(),{timeZone:KSA_TZ,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''):t('bdMarkWished');
+  const tip=w?t('bdWishedBy').replace('{0}',w.by||'—')+(w.at?' · '+_fmtD(new Date(w.at),{timeZone:KSA_TZ,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''):t('bdMarkWished');
   return`<span class="bd-wish-cell">${wa}<button type="button" class="bd-wish${w?' on':''}" aria-pressed="${w?'true':'false'}" title="${esc(tip)}" aria-label="${esc(w?t('bdWished'):t('bdMarkWished'))}: ${esc(c.name||'')}" data-on-click="${_on("_bdMark",c.id,y,!w)}"><span class="bd-wish-ic" aria-hidden="true">${_tk()}</span><span class="bd-wish-lbl">${esc(w?t('bdWished'):t('bdMarkWished'))}</span></button></span>`;
 }
 function _bdAvatar(c){const i=String(c.name||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();return`<span class="bd-av" aria-hidden="true">${esc(i)}</span>`;}
@@ -46841,9 +46879,9 @@ function _caInvWhen(sess,lang){
   if(!sess)return out;
   if(sess.title)out.push(sess.title);
   const ds=String(sess.session_date||sess.id||''),dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ds);
-  try{out.push((dm?new Intl.DateTimeFormat(loc,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(+dm[1],+dm[2]-1,+dm[3],12))):ds));}catch(e){out.push(ds);}
+  try{out.push((dm?_dtf(loc,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(+dm[1],+dm[2]-1,+dm[3],12))):ds));}catch(e){out.push(ds);}
   const tm=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x);if(!m)return x;
-    try{return new Intl.DateTimeFormat(loc,{hour:'numeric',minute:'2-digit',timeZone:'UTC',...(lang==='en'?{hourCycle:'h12'}:{})}).format(new Date(Date.UTC(2000,0,1,+m[1],+m[2])));}catch(e){return x;}};
+    try{return _dtf(loc,{hour:'numeric',minute:'2-digit',timeZone:'UTC',...(lang==='en'?{hourCycle:'h12'}:{})}).format(new Date(Date.UTC(2000,0,1,+m[1],+m[2])));}catch(e){return x;}};
   const parts=_timeText((parseSlots(sess.bike_slots)||{})._time).split('-').map(x=>x.trim()).filter(Boolean);
   if(parts.length===2)out.push((_gathersTime(sess)?`${v.gather} ${tm(parts[0])} · ${v.start} ${tm(parts[1])}`:`${tm(parts[0])} – ${tm(parts[1])}`));
   else if(parts.length===1)out.push(tm(parts[0]));
@@ -47404,7 +47442,7 @@ function _caBkRender(){
     const chips=tags.map(tg=>{const on=b.tags.includes(tg.id);return`<button type="button" class="am-pick${on?' on':''}" aria-pressed="${on?'true':'false'}" data-ca-tag="${esc(tg.id)}" data-on-click="${_on("_caBkTog","tags",tg.id)}" data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?_tk()+' ':'+ '}${_tagFace(tg)}</button>`;}).join('');
     const rides=_caRides();if(b.ride&&!rides.some(s=>s.id===b.ride))b.ride='';
     const opt=s=>{const pick=b.ride===s.id,left=spotsLeft(s.id);
-      return`<button type="button" role="radio" class="ca-ap-ride${pick?' on':''}" aria-checked="${pick?'true':'false'}" data-ca-ride="${esc(s.id)}" data-on-click="${_on("_caBkRide",s.id)}"><b>${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))}${s.title?' · '+esc(s.title):''}</b><span class="ca-ap-rt"><bdi>${esc(sessionTime(s))}</bdi></span><span class="ca-ap-rl${left>0?'':' full'}">${esc(spotsLeftLabel(left))}</span></button>`;};
+      return`<button type="button" role="radio" class="ca-ap-ride${pick?' on':''}" aria-checked="${pick?'true':'false'}" data-ca-ride="${esc(s.id)}" data-on-click="${_on("_caBkRide",s.id)}"><b>${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))}${s.title?' · '+esc(s.title):''}</b><span class="ca-ap-rt">${_ltrH(esc(sessionTime(s)))}</span><span class="ca-ap-rl${left>0?'':' full'}">${esc(spotsLeftLabel(left))}</span></button>`;};
     const rs=b.ride&&_sessDisp(b.ride),tys=_caApTypes(rs);
     if(b.ty&&b.ty!=='answer'&&!tys.includes(b.ty))b.ty='';
     const few=rs&&spotsLeft(rs.id)<n?`<div class="tag-ban-warn" role="alert"><span>${esc(t('caBkFew').replace('{0}',String(Math.max(0,spotsLeft(rs.id)))).replace('{1}',String(n)))}</span></div>`:'';
@@ -48193,7 +48231,7 @@ function _caApRender(){
     // Saturday Social Ride already. One the account is booked on is shown, not pickable.
     const opt=s=>{
       const id=s?s.id:'',on=!!s&&_caBooked(cid,s.id),pick=st.ride===id;
-      const face=s?`<b>${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))}${s.title?' · '+esc(s.title):''}</b><span class="ca-ap-rt"><bdi>${esc(sessionTime(s))}</bdi></span><span class="ca-ap-rl${on?'':spotsLeft(s.id)>0?'':' full'}">${esc(on?t('caRideOn'):spotsLeftLabel(spotsLeft(s.id)))}</span>`:`<b>${t('caRideNone')}</b>`;
+      const face=s?`<b>${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))}${s.title?' · '+esc(s.title):''}</b><span class="ca-ap-rt">${_ltrH(esc(sessionTime(s)))}</span><span class="ca-ap-rl${on?'':spotsLeft(s.id)>0?'':' full'}">${esc(on?t('caRideOn'):spotsLeftLabel(spotsLeft(s.id)))}</span>`:`<b>${t('caRideNone')}</b>`;
       return `<button type="button" role="radio" class="ca-ap-ride${pick?' on':''}" data-ca-ride="${esc(id)}" aria-checked="${pick?'true':'false'}"${on?' disabled':` data-on-click="${_on("_caApRide",id)}"`}>${face}</button>`;};
     rideSec=`<div class="form-group ca-ap-sec"><label id="ca-ap-ride-l">${t('caRideLbl')}</label>
         ${rides.length?`<div class="ca-ap-rides" role="radiogroup" aria-labelledby="ca-ap-ride-l">${(inv?rides:[null,...rides]).map(opt).join('')}</div>`
@@ -49305,8 +49343,8 @@ function _laMsgShow(a,kind,d){
 function _laWhenLines(a,lang){
   const L=_langOf(lang),dt=new Date(a.lesson_at),out=[];
   try{
-    out.push(new Intl.DateTimeFormat(L.locale,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:KSA_TZ}).format(dt));
-    out.push(new Intl.DateTimeFormat(L.locale,{hour:'numeric',minute:'2-digit',timeZone:KSA_TZ,...(lang==='en'?{hourCycle:'h12'}:{})}).format(dt));
+    out.push(_dtf(L.locale,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:KSA_TZ}).format(dt));
+    out.push(_dtf(L.locale,{hour:'numeric',minute:'2-digit',timeZone:KSA_TZ,...(lang==='en'?{hourCycle:'h12'}:{})}).format(dt));
   }catch(e){out.push(fmtStamp(a.lesson_at));}
   if(a.lesson_place)out.push(a.lesson_place);
   return out;
@@ -49530,10 +49568,13 @@ function _tplOwnAny(id){const o=S._tpl&&_own(S._tpl,id)&&S._tpl[id];return !!o&&
 // Every message is written in any language the app speaks (2026-10-09; the applications' since 2026-10-07).
 function _tplLangs(){return LANGS.map(l=>l.code);}
 function _tplFill(src,vars){
-  const out=[];
+  // In a message with Arabic or Urdu in it, each filled-in value that holds Latin letters or digits (a name, a booking code,
+  // a phone number, a time) is isolated (_isoT), so it cannot reorder inside the right-to-left line; one that sits inside
+  // a link ("https://.../{code}") is left bare, and so is one in Arabic script ("5:45 ص", "3 أكتوبر"): it already reads with the line.
+  const out=[],rtl=/[\u0590-\u08FF]/.test(String(src));
   String(src).split('\n').forEach(line=>{
     let drop=false;
-    const l=line.replace(/\{([a-z_]+)\}/g,(m,k)=>{if(!_own(vars,k))return m;const v=vars[k]==null?'':String(vars[k]);if(!v.trim())drop=true;return v;});
+    const l=line.replace(/\{([a-z_]+)\}/g,(m,k,at)=>{if(!_own(vars,k))return m;const v=vars[k]==null?'':String(vars[k]);if(!v.trim())drop=true;return rtl&&/[A-Za-z0-9]/.test(v)&&!/[\u0590-\u08FF]/.test(v)&&!/^\{[a-z_]+\}$/.test(v)&&!/:\/\/\S*$|(^|\s)www\.\S*$/.test(line.slice(0,at))?_isoT(v):v;});
     if(!drop)out.push(l);
   });
   return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
@@ -49578,8 +49619,8 @@ function _qrVars(el){
   v.first_name=String((c&&c.name)||D.qrName||'').trim().split(/\s+/)[0]||'';
   const d=todayStr(),e=c&&getQueue().filter(x=>x.customerId===c.id&&(x.status==='waiting'||x.status==='waitlist')&&String(x.sessionDate||'').slice(0,10)>=d).sort((a,b)=>String(a.sessionDate).localeCompare(String(b.sessionDate)))[0],ss=e&&_sessGet(e.sessionId);
   if(ss){const L=_langOf(lang).locale,sd=String(ss.session_date||ss.id).slice(0,10),m=/^(\d{1,2}):(\d{2})/.exec(_sessStart(ss));
-    v.ride=v.title=_evName(ss);try{v.date=v.day=new Date(sd+'T12:00:00Z').toLocaleDateString(L,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});}catch(_){v.date=sd;}
-    if(m)try{v.time=v.start_time=new Intl.DateTimeFormat(L,{hour:'numeric',minute:'2-digit',timeZone:'UTC'}).format(new Date(Date.UTC(2000,0,1,+m[1],+m[2])));}catch(_){v.time=m[0];}
+    v.ride=v.title=_evName(ss);try{v.date=v.day=_fmtD(new Date(sd+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'},L);}catch(_){v.date=sd;}
+    if(m)try{v.time=v.start_time=_dtf(L,{hour:'numeric',minute:'2-digit',timeZone:'UTC'}).format(new Date(Date.UTC(2000,0,1,+m[1],+m[2])));}catch(_){v.time=m[0];}
     v.when=[v.date,v.time].filter(Boolean).join(' · ');}
   return v;
 }
@@ -49784,13 +49825,13 @@ function _rmRideText(sess,lang){
   const ds=String((sess&&(sess.session_date||sess.id))||''),dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ds);
   let day=ds;
   if(dm){const n=+dm[3],sf=(n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');
-    try{day=`${n}${sf} of ${new Intl.DateTimeFormat('en-GB',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(+dm[1],+dm[2]-1,n,12)))}`;}catch(_){}}
+    try{day=`${n}${sf} of ${_dtf('en-GB',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(+dm[1],+dm[2]-1,n,12)))}`;}catch(_){}}
   const tm=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x);if(!m)return x;const h=+m[1];return`${h%12||12}:${m[2]}${h<12?'AM':'PM'}`;};
   const p=_timeText((parseSlots(sess&&sess.bike_slots)||{})._time).split('-').map(x=>x.trim()).filter(Boolean);
   const meet=p.length>1?p[0]:'',start=p.length>1?p[1]:(p[0]||''),loc=_safeUrl(sess&&sess.meet_url);
   if(lang==='ar'){
     let dayAr=ds;
-    if(dm){try{dayAr=new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(+dm[1],+dm[2]-1,+dm[3],12)));}catch(_){}}
+    if(dm){try{dayAr=_dtf('ar-SA-u-nu-latn-ca-gregory',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(+dm[1],+dm[2]-1,+dm[3],12)));}catch(_){}}
     const tmAr=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x);if(!m)return x;const h=+m[1];return`${h%12||12}:${m[2]} ${h<12?'ص':'م'}`;};
     const v={beg_km:String(_rgKm(sess,'beg')),int_km:String(_rgKm(sess,'int')),date:dayAr,meet_time:meet?tmAr(meet):'',start_time:start?tmAr(start):'',meet_link:loc||'',booking_link:CA_SITE+'/',breakfast:_hasBreakfast(sess)?'*الإفطار بعد الجولة*':''};
     return _tplFill(_rmNoLoc(_tplOver('rm_ride','ar')??RM_RIDE_AR,loc),v);
@@ -50822,12 +50863,12 @@ function _annType(s){const k=_rideKind(s);if(k!=='swim')return k;return s.gender
 function _annTypeLbl(k){const r=ANN_TYPES.find(x=>x[0]===k);return r?t(r[1]):k;}
 // 19:00 -> "7:00 PM" / "7:00 م"
 function _annTm(v,L){const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||'').trim());if(!m)return'';if(L!=='en'&&L!=='ar')return _remTime(m[0],L);const h=+m[1];return`${h%12||12}:${m[2]} ${L==='ar'?(h<12?'ص':'م'):(h<12?'AM':'PM')}`;}
-function _annDay(iso,L){if(L!=='en'&&L!=='ar')try{return new Intl.DateTimeFormat(_langOf(L).locale,{weekday:'long',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));}catch(_){}const n=DAY_NAMES[new Date(iso+'T12:00:00Z').getUTCDay()];return L==='ar'?DAY_NAMES_AR[n]:n;}
+function _annDay(iso,L){if(L!=='en'&&L!=='ar')try{return _dtf(_langOf(L).locale,{weekday:'long',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));}catch(_){}const n=DAY_NAMES[new Date(iso+'T12:00:00Z').getUTCDay()];return L==='ar'?DAY_NAMES_AR[n]:n;}
 // "16th of November" / "16 نوفمبر", as the Saturday ride's message writes a date
-function _annDate(iso,L){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));if(!m)return String(iso);if(L!=='en'&&L!=='ar')try{return new Intl.DateTimeFormat(_langOf(L).locale,{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));}catch(_){}const n=+m[3],mo=ANN_MON[L][+m[2]-1];if(L==='ar')return`${n} ${mo}`;const sf=(n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');return`${n}${sf} of ${mo}`;}
+function _annDate(iso,L){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));if(!m)return String(iso);if(L!=='en'&&L!=='ar')try{return _dtf(_langOf(L).locale,{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));}catch(_){}const n=+m[3],mo=ANN_MON[L][+m[2]-1];if(L==='ar')return`${n} ${mo}`;const sf=(n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');return`${n}${sf} of ${mo}`;}
 // "15 – 21 November", "29 November – 5 December"
 // The month names of a language with none written here, from the browser (ui30)
-function _annMon(L){if(ANN_MON[L])return ANN_MON[L];try{const f=new Intl.DateTimeFormat(_langOf(L).locale,{month:'long',timeZone:'UTC'});return ANN_MON[L]=Array.from({length:12},(_,i)=>f.format(new Date(Date.UTC(2026,i,15))));}catch(_){return ANN_MON.en;}}
+function _annMon(L){if(ANN_MON[L])return ANN_MON[L];try{const f=_dtf(_langOf(L).locale,{month:'long',timeZone:'UTC'});return ANN_MON[L]=Array.from({length:12},(_,i)=>f.format(new Date(Date.UTC(2026,i,15))));}catch(_){return ANN_MON.en;}}
 function _annWeekLbl(sun,L){const a=/^\d{4}-(\d{2})-(\d{2})$/.exec(sun),b=/^\d{4}-(\d{2})-(\d{2})$/.exec(_ssPlus(sun,6));if(!a||!b)return'';const ma=_annMon(L)[+a[1]-1],mb=_annMon(L)[+b[1]-1];return a[1]===b[1]?`${+a[2]} – ${+b[2]} ${mb}`:`${+a[2]} ${ma} – ${+b[2]} ${mb}`;}
 // "Sunday, Tuesday or Wednesday" / "الأحد أو الثلاثاء أو الأربعاء"
 function _annJoin(l,L){if(L==='ar')return l.join(' أو ');if(L!=='en')try{return new Intl.ListFormat(_langOf(L).locale,{type:'disjunction'}).format(l);}catch(_){}return l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' or '+l[l.length-1];}
@@ -51278,7 +51319,7 @@ function _purchHtml(cust){
     <h2 class="form-title cu-mb12">${t('custPurchTitle')}${rows.length?` · <bdi class="cu-c-green">${esc(_sar(tot))}</bdi>`:''}</h2>
     ${rows.length?`<div class="cu-purch-list">${rows.map(r=>{
       const st=r.voided?'custPurchVoided':r.refunded?'cashRefunded':PAY[r.pay];
-      const when=[r.at?new Date(r.at).toLocaleDateString(_locale(),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric'}):'',r.session_title||''].filter(Boolean).join(' · ');
+      const when=[r.at?_fmtD(new Date(r.at),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric'}):'',r.session_title||''].filter(Boolean).join(' · ');
       return`<div class="cu-purch-row${off(r)?' off':''}">
         <div class="cu-purch-main"><div class="cu-purch-name">${esc(r.name||'')}${Number(r.qty)>1?` <span class="cu-c-muted">×${r.qty}</span>`:''}</div><div class="cu-purch-date">${esc(when)}</div></div>
         <div class="cu-purch-end"><bdi class="cu-purch-amt">${esc(_sar(amt(r)))}</bdi>${st?`<span class="cu-purch-pay">${t(st)}</span>`:''}</div>
@@ -51529,7 +51570,7 @@ function _cfSlHtml(d){
   const until=s&&s.locked_until?new Date(s.locked_until):null,locked=!!until&&until>new Date();
   let txt='';
   if(s&&typeof s==='object'){
-    if(locked){let hm='';try{hm=until.toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){}txt=t('slLocked').replace('{0}',hm);}
+    if(locked){let hm='';try{hm=_fmtD(until,{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){}txt=t('slLocked').replace('{0}',hm);}
     else txt=s.fails>0?t('slFails').replace('{0}',s.fails):t('slNone');
   }
   return`<span class="${locked?'cf-sl-on':'cf-sl-off'}">${esc(txt)}</span><button type="button" class="btn-sm btn-secondary cf-sl-btn" data-on-click="${_on("_cfSlReset")}">${t('slResetBtn')}</button>`;
@@ -52804,7 +52845,7 @@ function _koSessCard(s){
   const full=_sessFull(s),mine=_koMine(s.id);
   return`<li><button type="button" class="ko-ride${full?' ko-full':''}"${full?' disabled':''} data-on-click="${_on('_koRide',s.id)}">
     <span class="ko-ride-name">${esc(_evName(s))}</span>
-    <span class="ko-ride-ln">${_cuIc('clock',18)}<bdi>${esc(sessionTime(s))}</bdi></span>
+    <span class="ko-ride-ln">${_cuIc('clock',18)}${_ltrH(esc(sessionTime(s)))}</span>
     ${mine?`<span class="ko-ride-tag">${esc(t('kioskAlready').replace('{0}',String(mine.queueNum??'')))}</span>`:full?`<span class="ko-ride-tag">${esc(t('statusFull'))}</span>`:''}
   </button></li>`;
 }
@@ -52855,7 +52896,7 @@ function _koBody(){
   if(st==='waiver'){
     const s=_sessGet(K.sid),ver=_waiverVersionFor(s),w=ver?_waiverCopy(s):null;
     return`${back(_needsBike(s)?'bike':'ride')}<h1 class="ko-h1" id="ko-title">${esc(w?w.title:t('kioskJoinTitle'))}</h1>
-      <div class="ko-sess"><b>${esc(_evName(s))}</b> · <bdi>${esc(sessionTime(s))}</bdi> · <bdi>${esc(K.acct?K.acct.name:'')}</bdi></div>
+      <div class="ko-sess"><b>${esc(_evName(s))}</b> · ${_ltrH(esc(sessionTime(s)))} · <bdi>${esc(K.acct?K.acct.name:'')}</bdi></div>
       ${w?`<div class="ko-waiver" tabindex="0" role="region" aria-label="${esc(w.title)}">${esc(w.body)}</div>
       <label class="ko-agree${K.ok?' on':''}"><input type="checkbox"${K.ok?' checked':''}${K.busy?' disabled':''} data-on-change="${_on('_koAgree',_P('checked'))}"><span>${w.agree}</span></label>`:''}
       ${err}${_koBtn('_koSubmit',K.busy?t('pgSaving'):t('kioskJoinBtn'),'ko-primary',[],K.busy||(w&&!K.ok))}`;
@@ -52864,7 +52905,7 @@ function _koBody(){
     const R=K.res||{},s=_sessGet(R.sid);
     return`<div class="ko-done">${_cuIc('tick',56)}<h1 class="ko-h1" id="ko-title">${t(R.already?'kioskAlreadyTitle':'kioskDoneTitle')}</h1>
       <p class="ko-sub"><bdi>${esc(R.name||'')}</bdi>${R.qn!=null?` · <bdi>#${esc(String(R.qn))}</bdi>`:''}</p>
-      ${s?`<p class="ko-sub">${esc(_evName(s))} · <bdi>${esc(sessionTime(s))}</bdi></p>`:''}
+      ${s?`<p class="ko-sub">${esc(_evName(s))} · ${_ltrH(esc(sessionTime(s)))}</p>`:''}
       <p class="ko-desk">${t('kioskGoDesk')}</p>${_koBtn('_koDoneOk',t('kioskDoneBtn'),'ko-primary')}</div>`;
   }
   return'';
@@ -53503,7 +53544,7 @@ function _spkRow(o,s,on){
   let inner;
   if(s){
     const live=_sessLive(s)&&!_sessPastDay(s),left=live?Math.max(0,_placesCap(s)-_placesTaken(s)):null;
-    inner=`${_sessMk(s,16)}<span class="spk-r-txt"><span class="spk-r-nm">${esc(_evName(s))}</span><span class="spk-r-sub">${SESS_STATUS_KEY[s.status]?`<span class="badge-${esc(s.status)}">${esc(t(SESS_STATUS_KEY[s.status]))}</span>`:''}<bdi>${esc(sessionTime(s))}</bdi>${_sgChip(s)}</span>${_sessExtrasHtml(s,{wl:true})}</span>${left!=null?`<span class="spk-r-left">${left} ${esc(t('spotsLeft'))}</span>`:''}`;
+    inner=`${_sessMk(s,16)}<span class="spk-r-txt"><span class="spk-r-nm">${esc(_evName(s))}</span><span class="spk-r-sub">${SESS_STATUS_KEY[s.status]?`<span class="badge-${esc(s.status)}">${esc(t(SESS_STATUS_KEY[s.status]))}</span>`:''}${_ltrH(esc(sessionTime(s)))}${_sgChip(s)}</span>${_sessExtrasHtml(s,{wl:true})}</span>${left!=null?`<span class="spk-r-left">${left} ${esc(t('spotsLeft'))}</span>`:''}`;
   }else inner=`<span class="spk-r-txt"><span class="spk-r-nm">${esc(o.textContent)}</span></span>`;
   return`<button type="button" class="spk-row${on?' on':''}"${on?' aria-current="true"':''}${o.disabled?' disabled':''} data-on-click="${_on('_spkPick',o.value)}">${inner}${on?`<span class="spk-r-tick">${_cuIc('tick',14)}</span>`:''}</button>`;
 }
@@ -54427,7 +54468,7 @@ function renderStaffQueue(_resultsOnly){
     let out=_resTimeMemo.get(k);
     if(out===undefined){
       const d=new Date(e.registeredAt);
-      out=isNaN(d)?'—':d.toLocaleDateString(_locale(),{day:'numeric',month:'short',timeZone:KSA_TZ})+' · '+d.toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});
+      out=isNaN(d)?'—':_fmtD(d,{day:'numeric',month:'short',timeZone:KSA_TZ})+' · '+_fmtD(d,{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});
       if(_resTimeMemo.size>4000)_resTimeMemo.clear();
       _resTimeMemo.set(k,out);
     }
@@ -54905,13 +54946,13 @@ function renderQRow(e){
       if(!sessFiltered.length)continue;
       const groups=buildQueueGroups(sessFiltered);
       if(_phoneQ){
-        cardChunks.push(_cd('h:'+sess.id,`<div class="rq-shdr">${_sessMk(sess)}<strong class="rq-shdr-nm">${esc(_evName(sess))}</strong> &middot; ${esc(_sessDayWord(sess))} &middot; <bdi>${esc(sessionTime(sess))}</bdi>${_sgChip(sess)?' '+_sgChip(sess):''}</div>`));
+        cardChunks.push(_cd('h:'+sess.id,`<div class="rq-shdr">${_sessMk(sess)}<strong class="rq-shdr-nm">${esc(_evName(sess))}</strong> &middot; ${esc(_sessDayWord(sess))} &middot; ${_ltrH(esc(sessionTime(sess)))}${_sgChip(sess)?' '+_sgChip(sess):''}</div>`));
       }else{
         const nW=sessFiltered.filter(e=>e.status==='waiting').length;
         const nA=sessFiltered.filter(e=>e.status==='active').length;
         const nD=sessFiltered.filter(e=>e.status==='done').length;
         rowChunks.push(_tb('h:'+sess.id,`<tr class="sess-group-hdr"><td colspan="20">
-        ${_sessMk(sess)} <strong class="rq-shdr-nm">${esc(_evName(sess))}</strong> &nbsp;&middot;&nbsp; ${esc(_sessDayWord(sess))} &nbsp;&middot;&nbsp; <bdi>${esc(sessionTime(sess))}</bdi>${_sgChip(sess)?' '+_sgChip(sess):''}
+        ${_sessMk(sess)} <strong class="rq-shdr-nm">${esc(_evName(sess))}</strong> &nbsp;&middot;&nbsp; ${esc(_sessDayWord(sess))} &nbsp;&middot;&nbsp; ${_ltrH(esc(sessionTime(sess)))}${_sgChip(sess)?' '+_sgChip(sess):''}
         &nbsp;&nbsp;
         <span class="rq-c-green">${nW} ${t('waitingStat').toLowerCase()}</span>
         ${nA?` &middot; <span class="rq-c-text">${nA} ${t(_noCycle(sess)?'tkStIn':'onBikeStat').toLowerCase()}</span>`:''}
@@ -55564,7 +55605,7 @@ function _coXBell(add,L){
     return{id:s.id,txt:t('ntiCoOpen').replace('{0}',_coXDay(d)+' · '+_evName(s)).replace('{1}',String(n)),at:d+'T23:59:59+03:00',go:['_coXGo',s.id]};
   }),'ntCoOpen','warn',['setStaffTab','queue'],L.queue);
 }
-function _coXDay(d){try{return new Date(d+'T12:00:00Z').toLocaleDateString(_locale(),{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'});}catch(_){return d;}}
+function _coXDay(d){try{return _fmtD(new Date(d+'T12:00:00Z'),{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'});}catch(_){return d;}}
 function _coXGo(sid){S.queueView='bookings';_n6tToRide(sid);closeOutSession(sid);}
 // ── Sessions and Volunteers in the bell and on the rail (2026-11-06, ST13) ──
 // sfull: today's sessions still taking bookings with at most two places left (or 90% taken); a line opens the session.
@@ -56171,7 +56212,7 @@ function _satcPanelHtml(sid){
   const rows=codes.map(x=>({x,s:_satcOn(x,sid)})).filter(o=>o.s.on).map(({x,s})=>{
     const n=_satcLive(sid,x.code);
     const lg=_satcLogo(x.code);
-    return`<li class="satc-li">${lg?`<img class="code-logo" src="${esc(lg)}" alt="" aria-hidden="true">`:''}<b>${esc(_satcName(x.code))}</b> <span class="ptn-sub"><bdi>${esc(x.code)}</bdi> · ${esc((s.pl==null?t('satcBookedN'):t('satcBookedOf')).replace('{0}',String(n)).replace('{1}',String(s.pl)))} · <span class="satc-fee">${_sarA(esc(_satcFeeTxt(s.fee)))}</span></span>${_satcRepRows(sid,x.code).length?` <button type="button" class="btn-sm btn-muted satc-rep1" data-on-click="${_on('_satcRepOpen',sid,x.code)}">${ICON_PRINT} ${t('satcRepOne')}</button>`:''}</li>`;
+    return`<li class="satc-li">${lg?`<img class="code-logo" src="${esc(lg)}" alt="" aria-hidden="true">`:''}<b>${esc(_satcName(x.code))}</b> <span class="ptn-sub">${_ltrH(esc(x.code))} · ${esc((s.pl==null?t('satcBookedN'):t('satcBookedOf')).replace('{0}',String(n)).replace('{1}',String(s.pl)))} · <span class="satc-fee">${_sarA(esc(_satcFeeTxt(s.fee)))}</span></span>${_satcRepRows(sid,x.code).length?` <button type="button" class="btn-sm btn-muted satc-rep1" data-on-click="${_on('_satcRepOpen',sid,x.code)}">${ICON_PRINT} ${t('satcRepOne')}</button>`:''}</li>`;
   }).join('');
   const f=_satcFolded();
   return`<section class="ptn-panel satc-panel${f?' folded':''}" aria-label="${esc(t('satcTitle'))}">
@@ -56328,7 +56369,7 @@ function _satcPaint(){
       if(x.del)return'';
       const r=d.ride[x.code]||{on:'list',pm:'list',n:'',fm:'list',f:''},n=_satcLive(d.sid,x.code),opt=(v,l,cur)=>`<option value="${v}"${cur===v?' selected':''}>${esc(l)}</option>`;
       return`<div class="satc-row" data-code="${esc(x.code)}">
-        <div class="satc-who">${x.logo?`<img class="code-logo" src="${esc(x.logo)}" alt="" aria-hidden="true">`:''}<b>${esc(String(x.name||'').trim()||x.code)}</b> <span class="ptn-sub"><bdi>${esc(x.code)}</bdi> · ${esc(t('satcBookedN').replace('{0}',String(n)))}</span></div>
+        <div class="satc-who">${x.logo?`<img class="code-logo" src="${esc(x.logo)}" alt="" aria-hidden="true">`:''}<b>${esc(String(x.name||'').trim()||x.code)}</b> <span class="ptn-sub">${_ltrH(esc(x.code))} · ${esc(t('satcBookedN').replace('{0}',String(n)))}</span></div>
         <label for="satc-ro-${i}">${t('satcOnRide')}<select id="satc-ro-${i}" class="filter-select" data-on-change="${_on('_satcR',x.code,'on',_P('value'))}">${opt('list',t('satcAsList').replace('{0}',t(x.active?'amCodeOn':'amCodeOff')),r.on)}${opt('on',t('amCodeOn'),r.on)}${opt('off',t('amCodeOff'),r.on)}</select></label>
         <label for="satc-rm-${i}">${t('satcPlacesRide')}<select id="satc-rm-${i}" class="filter-select" data-on-change="${_on('_satcR',x.code,'pm',_P('value'))}">${opt('list',t('satcAsList').replace('{0}',x.places===''?t('ptnNoLimit'):x.places),r.pm)}${opt('none',t('ptnNoLimit'),r.pm)}${opt('num',t('satcPlNum'),r.pm)}</select></label>
         ${r.pm==='num'?`<label for="satc-rn-${i}">${t('ptnPlaces')}<input type="number" id="satc-rn-${i}" min="0" max="1000" inputmode="numeric" value="${esc(r.n)}" data-on-input="${_on('_satcR',x.code,'n',_P('value'))}"></label>`:''}
@@ -56339,7 +56380,7 @@ function _satcPaint(){
     add=`<button type="button" class="btn-sm btn-secondary satc-add" data-on-click="${_on('_satcAdd','r')}"${dis}>${t('satcAddRide')}</button>`;
   }else{
     rows=d.list.map((x,i)=>x.del?'':`<div class="satc-row" data-code="${esc(x.code)}">
-        <div class="satc-who"><b><bdi>${esc(x.code)}</bdi></b></div>
+        <div class="satc-who"><b>${_ltrH(esc(x.code))}</b></div>
         <label for="satc-ln-${i}">${t('ptnCodeNameLbl')}<input type="text" id="satc-ln-${i}" maxlength="60" autocomplete="off" placeholder="${esc(t('ptnCodeNamePh'))}" value="${esc(x.name)}" data-on-input="${_on('_satcL',i,'name',_P('value'))}"></label>
         <label for="satc-lp-${i}">${t('satcPlacesEach')}<input type="number" id="satc-lp-${i}" min="0" max="1000" inputmode="numeric" placeholder="${esc(t('ptnNoLimit'))}" value="${esc(x.places)}" data-on-input="${_on('_satcL',i,'places',_P('value'))}"></label>
         <label class="satc-sw" for="satc-la-${i}"><input type="checkbox" class="web-toggle" role="switch" id="satc-la-${i}"${x.active?' checked':''} data-on-change="${_on('_satcL',i,'active',_P('checked'))}"><span>${t('satcOnAll')}</span></label>
@@ -58855,7 +58896,7 @@ async function _tmPwdCopy(p){
 function _ibg(){return S._ibg||(S._ibg={rows:null,busy:false,missing:false,err:false,q:'',fk:'',fc:''});}
 function _ibgUrl(code){return(_isStaffHost()?location.origin:STAFF_ORIGIN)+'/?id='+code;}
 function _ibgNo(n){return String(n==null?'':n).padStart(4,'0');}
-function _ibgDay(v){const ms=Date.parse(v);if(!ms)return'';try{return new Date(ms).toLocaleDateString(_locale(),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric'});}catch(e){return'';}}
+function _ibgDay(v){const ms=Date.parse(v);if(!ms)return'';try{return _fmtD(new Date(ms),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric'});}catch(e){return'';}}
 function _ibgVol(r){return!!r&&r.kind==='volunteer';}
 function _ibgRow(code){return(_ibg().rows||[]).find(x=>x.code===code)||null;}
 // What a row is called: the person, or the numbered card.
@@ -59179,7 +59220,7 @@ function _ibgCard(d){
   const mail=m=>m?`<a href="mailto:${esc(m)}"><bdi dir="ltr">${esc(m)}</bdi></a>`:'';
   let rows='';
   if(vol){
-    const days=Array.isArray(w.days)?w.days.map(n=>{try{return new Date(Date.UTC(2026,0,4+Number(n))).toLocaleDateString(_locale(),{weekday:'short',timeZone:'UTC'});}catch(_){return String(n);}}).join(', '):'';
+    const days=Array.isArray(w.days)?w.days.map(n=>{try{return _fmtD(new Date(Date.UTC(2026,0,4+Number(n))),{weekday:'short',timeZone:'UTC'});}catch(_){return String(n);}}).join(', '):'';
     const em=[w.emergency_name,w.emergency_relation&&(EM_RELS.includes(w.emergency_relation)?t('emRel_'+w.emergency_relation):w.emergency_relation)].filter(Boolean).map(esc).join(' · ');
     rows=kv(t('ibgHeldFor'),esc(_ibgDay(w.day)))+kv(t('ibgMobile'),tel(w.phone))+kv(t('ibgWa'),wa(w.whatsapp||w.phone))+kv(t('ibgEmail'),mail(w.email))+kv(t('ibgSince'),esc(_ibgDay(w.since)))
       +kv(t('ibgHours'),esc(String(Math.round(Number(w.hours||0)*10)/10)))+kv(t('ibgEvents'),esc(String(w.events||0)))+kv(t('ibgLastShift'),esc(_ibgDay(w.last_shift)))
@@ -59598,7 +59639,7 @@ function _ptListHtml(month,hrs){
 }
 function _ptTotalsHtml(){
   const P=_pt(),L=_ptChosen(),tot=_ptSum(L),ppl=P.people||[];
-  let title=P.ym;try{const[y,m]=P.ym.split('-').map(Number);title=new Date(y,m-1,15).toLocaleDateString(_locale(),{month:'long',year:'numeric'});}catch(_){}
+  let title=P.ym;try{const[y,m]=P.ym.split('-').map(Number);title=_fmtD(new Date(y,m-1,15),{month:'long',year:'numeric'});}catch(_){}
   const pill=(fn,v,cur,label)=>`<button type="button" class="filter-pill${cur===v?' active':''}" aria-pressed="${cur===v}" data-on-click="${_on(fn,v)}">${label}</button>`;
   const head=`<div class="filter-row pt-modes">
       ${pill('_ptMode','range',P.mode,t('ptByRange'))}${pill('_ptMode','rides',P.mode,t('ptByRides'))}
@@ -60119,7 +60160,7 @@ function showRescheduleModal(fromSessionId){
   const list=opts.length?opts.map(s=>{
     const full=spotsLeft(s.id)<moving.length; // same yardstick as booking + rescheduleBooking
     return`<button ${full?'disabled':''} data-on-click="${_on("rescheduleBooking",fromSessionId,s.id)}" class="${full?'dk-rs-opt-full':'dk-rs-opt'}">
-      <span class="dk-rs-day">${dayLabel(s.day)} · ${shortDate(s.session_date||s.id)}<span class="dk-rs-time"> · <bdi>${esc(sessionTime(s))}</bdi>${esc(_sgDot(s))}</span></span>
+      <span class="dk-rs-day">${dayLabel(s.day)} · ${shortDate(s.session_date||s.id)}<span class="dk-rs-time"> · ${_ltrH(esc(sessionTime(s)))}${esc(_sgDot(s))}</span></span>
       <span class="${full?'dk-rs-st-full':'dk-rs-st'}">${full?t('statusFull'):t('availLabel')}</span>
     </button>`;
   }).join(''):_emptyState(t('rescheduleNoSessions'));
@@ -60549,7 +60590,7 @@ function renderLogs(){
   _stLoad('logs');
   const el=document.getElementById('hist-log-host')||document.getElementById('tab-logs');if(!el)return;
   try{_loadDbLogs();}catch(_){}
-  const fmtT=ts=>`<bdi>${fmt12h(new Date(ts).toLocaleTimeString('en-GB',{timeZone:KSA_TZ,hour12:false,hour:'2-digit',minute:'2-digit'}))}</bdi>`; // 12-hour on screen like every other time (2026-10-09); the CSV keeps 24-hour
+  const fmtT=ts=>`<bdi>${fmt12h(_fmtD(new Date(ts),{timeZone:KSA_TZ,hour12:false,hour:'2-digit',minute:'2-digit'},'en-GB'))}</bdi>`; // 12-hour on screen like every other time (2026-10-09); the CSV keeps 24-hour
   // This device's own lines are mirrored into staff_actions: a local line is dropped when the shared table holds its
   // client id (staff round s10, item 38; it was matched by its words within a minute, which dropped or doubled a line
   // when two desks logged the same action in that minute). A line from before the ids still goes against ONE shared
@@ -60651,7 +60692,7 @@ async function exportLogsCSV(){
   }finally{S._logCsvBusy=false;}
   if(S.view==='staff'&&S.staffTab==='history'&&S.histView==='log')renderLogs(); // S._logExport from every line now held
   const list=S._logExport||[];if(!list.length){toast(t('logsEmpty'),'warning');return;}
-  const fmt=ts=>new Date(ts).toLocaleString('en-GB',{timeZone:KSA_TZ,hour12:false});
+  const fmt=ts=>_fmtD(new Date(ts),{timeZone:KSA_TZ,hour12:false},'en-GB');
   const rows=[[t('logsColTime'),t('logsColBy'),t('logAccount'),t('logsColAction'),t('logColRecord'),t('logColRecordId'),t('logColAmount')],...list.map(i=>[fmt(i.ts||0),i.by||'',_personName(i.uid),i.label||'',(i.m&&i.m.entity)||'',(i.m&&i.m.entity_id)||'',i.m&&i.m.amount!=null?i.m.amount:''])];
   _downloadCsv('action_log.csv',rows,t('logsTitle'));
   if(S._dbLog&&S._dbLog.length&&!S._dbLogEnd)toast(t('csvNewestOnly').replace('{0}',String(S._dbLog.length)),'warning');
@@ -60781,7 +60822,7 @@ function renderCustActivity(){
   const c=_cact();
   try{_cactLoad(false);}catch(_){}
   const list=_cactList();S._cactExport=list;
-  const fmtT=at=>`<bdi>${fmt12h(new Date(at).toLocaleTimeString('en-GB',{timeZone:KSA_TZ,hour12:false,hour:'2-digit',minute:'2-digit'}))}</bdi>`; // 12-hour on screen (2026-10-09); the CSV keeps 24-hour
+  const fmtT=at=>`<bdi>${fmt12h(_fmtD(new Date(at),{timeZone:KSA_TZ,hour12:false,hour:'2-digit',minute:'2-digit'},'en-GB'))}</bdi>`; // 12-hour on screen (2026-10-09); the CSV keeps 24-hour
   const dayKey=at=>_ksaYmd(at);
   const todayK=todayStr(),yestK=fmtDate(new Date(Date.now()-864e5));
   const catPill=(v,l)=>`<button class="filter-pill${(S._cactCat||'all')===v?' active':''}" aria-pressed="${!!((S._cactCat||'all')===v)}" data-on-click="${_on("_on_cact_cat",_EV,_EL,v)}">${l}</button>`;
@@ -60849,7 +60890,7 @@ async function _ahActShow(cid,repaint){
 }
 function _ahActPaint(){
   const A=S._ahAct,h=document.getElementById('ah-act');if(!A||!h)return;
-  const fmt=at=>new Date(at).toLocaleString(_locale(),{timeZone:KSA_TZ,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+  const fmt=at=>_fmtD(new Date(at),{timeZone:KSA_TZ,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
   const rows=A.rows.map(r=>{const det=_cactDetail(r);return`<div class="lg-row ca-row"><span class="lg-time">${esc(fmt(r.at))}</span><span class="ca-text"><span class="ca-lbl">${esc(_cactLabel(r))}</span>${det?`<span class="ca-det">${esc(det)}</span>`:''}</span>${r.origin?`<span class="ca-src">${esc(r.origin)}</span>`:''}</div>`;}).join('');
   h.innerHTML=`${rows||(A.busy?_ldg():`<div class="ah-empty">${A.err?t('errConnection'):t('cactEmpty')}</div>`)}
     <div class="ah-act-foot">${!A.end&&A.rows.length?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_ahActShow",A.cid)}"${A.busy?' disabled':''}>${t('cactMore')}</button>`:''}
@@ -60872,7 +60913,7 @@ async function exportCustActivityCSV(){
   }finally{S._cactCsvBusy=false;}
   if(c.rows.length!==n0)S._cactExport=_cactList(); // the list as filtered on screen, now with the older lines read above
   const list=S._cactExport||[];if(!list.length){toast(t('cactEmpty'),'warning');return;}
-  const fmt=at=>new Date(at).toLocaleString('en-GB',{timeZone:KSA_TZ,hour12:false});
+  const fmt=at=>_fmtD(new Date(at),{timeZone:KSA_TZ,hour12:false},'en-GB');
   const rows=[[t('logsColTime'),t('logsColBy'),t('logsColAction'),t('cactColDetail'),t('cactColSite')],...list.map(r=>[fmt(r.at),r.who||'',_cactLabel(r),_cactDetail(r),r.origin||''])];
   _downloadCsv('customer_activity.csv',rows,t('cactTitle'),list.length);
   if(c.rows.length&&!c.end)toast(t('csvNewestOnly').replace('{0}',String(c.rows.length)),'warning');
@@ -61515,7 +61556,7 @@ function _wlAskSoon(sid){
 const REMIND_FROM_H=14;
 function _remTargets(sid){return(_qBySession().get(sid)||[]).filter(e=>e.status==='waiting'&&e.approval!=='pending'&&e.approval!=='rejected');}
 function _remDue(){
-  let h=0;try{h=+new Intl.DateTimeFormat('en-GB',{timeZone:KSA_TZ,hour:'2-digit',hourCycle:'h23'}).format(new Date());}catch(_){return[];} // h23: an engine that reads hour12:false as h24 says 24 just after midnight
+  let h=0;try{h=+_dtf('en-GB',{timeZone:KSA_TZ,hour:'2-digit',hourCycle:'h23'}).format(new Date());}catch(_){return[];} // h23: an engine that reads hour12:false as h24 says 24 just after midnight
   if(h<REMIND_FROM_H)return[];
   const tm=_ksaDayOf(Date.now()+864e5);
   return allSessions().filter(s=>String(s.session_date||s.id).slice(0,10)===tm&&!s.cancelled_at).map(s=>({s,n:_remTargets(s.id).filter(e=>!e.remindedAt).length})).filter(x=>x.n);
@@ -61540,7 +61581,7 @@ function _anSnCard(queue){
   const ns=l=>{const b=l.filter(e=>e.status==='done'||e.status==='noshow');return b.length?Math.round(b.filter(e=>e.status==='noshow').length/b.length*100):0;};
   const months=new Map();dS.forEach(e=>{const k=String(e.sessionDate||'').slice(0,7);if(!/^\d{4}-\d{2}$/.test(k))return;const m=months.get(k)||{r:new Set(),n:0};m.r.add(e.customerId);m.n++;months.set(k,m);});
   const mo=[...months.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-12),mx=Math.max(1,...mo.map(([,m])=>m.r.size));
-  const ml=k=>{const[y,m]=k.split('-').map(Number);try{return new Date(Date.UTC(y,m-1,15)).toLocaleDateString(_locale(),{month:'short',year:'2-digit',timeZone:'UTC'});}catch(_){return k;}};
+  const ml=k=>{const[y,m]=k.split('-').map(Number);try{return _fmtD(new Date(Date.UTC(y,m-1,15)),{month:'short',year:'2-digit',timeZone:'UTC'});}catch(_){return k;}};
   const stat=(lbl,val,sub)=>`<div class="hl-item"><div class="hl-label">${esc(lbl)}</div><div class="hl-value">${val}<span class="an-hl-note6">${esc(sub)}</span></div></div>`;
   return`<div class="chart-card sn-an">
     <div class="chart-card-title"><span class="sn-mk sn-an-mk" aria-hidden="true">${_SN_SVG}</span>${t('anSnTitle')}</div>
@@ -61678,9 +61719,9 @@ function _remLangOf(e){
 function _remPhone(e){const c=e.customerId?_custById(e.customerId):null;return _waDigits(c?_waNum(c):e.phone||'');}
 function _remTime(hhmm,lang){
   const m=/^(\d{1,2}):(\d{2})$/.exec(String(hhmm||'').trim());if(!m)return'';
-  try{return new Intl.DateTimeFormat(_langOf(lang).locale,{hour:'numeric',minute:'2-digit',timeZone:'UTC',...(lang==='en'?{hourCycle:'h12'}:{})}).format(new Date(Date.UTC(2000,0,1,+m[1],+m[2])));}catch(_){return m[0];} // 12-hour in English, as the invitation (_caInvWhen) and every screen
+  try{return _dtf(_langOf(lang).locale,{hour:'numeric',minute:'2-digit',timeZone:'UTC',...(lang==='en'?{hourCycle:'h12'}:{})}).format(new Date(Date.UTC(2000,0,1,+m[1],+m[2])));}catch(_){return m[0];} // 12-hour in English, as the invitation (_caInvWhen) and every screen
 }
-function _remDate(d,lang){try{return new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString(_langOf(lang).locale,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});}catch(_){return String(d).slice(0,10);}}
+function _remDate(d,lang){try{return _fmtD(new Date(String(d).slice(0,10)+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'},_langOf(lang).locale);}catch(_){return String(d).slice(0,10);}}
 // The message's fill-ins: the first name, the ride, its day and start time in the rider's language, and the links.
 function _remVars(e,sess,lang,extra){
   const raw=_timeText((parseSlots(sess&&sess.bike_slots)||{})._time||'09:00 - 11:00').split('-').map(x=>x.trim());
@@ -61698,7 +61739,7 @@ function openRemindSheet(sid,kind){
   const sess=_sessGet(sid);if(!sess)return;
   if(!_editOk('queue')){toast(t('roMode'),'info');return;}
   if(!kind){const st=_hhmmToMin(String((parseSlots(sess.bike_slots)||{})._time||'').split('-')[0].trim());
-    let now=0;try{now=_hhmmToMin(new Intl.DateTimeFormat('en-GB',{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()))||0;}catch(_){}
+    let now=0;try{now=_hhmmToMin(_dtf('en-GB',{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()))||0;}catch(_){}
     kind=String(sess.session_date||sid).slice(0,10)===todayStr()&&st!=null&&st-now<=6*60?'2h':'24h';
     if(kind==='2h'&&_n6cRemRows(sid,'late',1).length)kind='late';} // the ride has begun with riders not here: Running late? (BK13), even when every one of them already said so (the list then has nobody to send to)
   {const ae=document.activeElement;S._remRet=ae&&ae!==document.body?ae:null;}
@@ -61737,7 +61778,7 @@ function _remPaint(){
       <div class="seg-acts"><button type="button" class="btn-primary" data-on-click="${_on("_remRunStart")}"${todo.length?'':' disabled'}>${esc(t('remSendAll').replace('{0}',todo.length))}</button></div>
       ${rows.length?`<ul class="rem-list">${rows.map(e=>{const w=g.kind==='late'?(_n6cLateAt(e)?{at:_n6cLateAt(e),kind:'late'}:null):_remWhen(e),ph=_remPhone(e),lg=_remLangOf(e);
         return `<li class="rem-row${_remDone(e,g.kind)?' done':''}"><div class="rem-who"><b><bdi>${esc(e.name||'')}</bdi></b> <span class="rem-num">#${esc(String(e.queueNum??''))}</span>
-          <div class="rem-st">${w?esc(t('remRemindedAt').replace('{0}',fmt12h(new Date(w.at).toLocaleTimeString('en-GB',{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false}))).replace('{1}',t(_remKindKey(w.kind)))):t('remNotYet')}${ph?'':' · '+esc(t('remNoNumber'))}</div></div>
+          <div class="rem-st">${w?esc(t('remRemindedAt').replace('{0}',fmt12h(_fmtD(new Date(w.at),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false},'en-GB'))).replace('{1}',t(_remKindKey(w.kind)))):t('remNotYet')}${ph?'':' · '+esc(t('remNoNumber'))}</div></div>
           <select class="filter-select rem-lang" aria-label="${esc(t('remLangLbl').replace('{0}',e.name||''))}" data-on-change="${_on("_remLangSet",e.id,_P("value"))}">${lopts(lg)}</select>
           <button type="button" class="btn-sm btn-green rem-send" data-on-click="${_on("_remSendOne",e.id)}"${ph?'':' disabled'}>${_artIcon('whatsapp',13)} ${t('remSend')}</button></li>`;}).join('')}</ul>`:_emptyState(t('remNone'))}`;
   }
@@ -61824,7 +61865,7 @@ function _wloPaint(){
   // only the offers still open: one that ran out while the dialog was up has no Send left (bug hunt 2026-11-10)
   const live=_wlOffLive(g.offers,null,null),offered=new Set(live.map(o=>o.booking_id)),room=id=>_wloRoom(g,id)>0?dis:' disabled';
   const lopts=cur=>LANGS.map(l=>`<option value="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
-  const until=o=>fmt12h(new Date(o.expires_at).toLocaleTimeString('en-GB',{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false}));
+  const until=o=>fmt12h(_fmtD(new Date(o.expires_at),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false},'en-GB'));
   const offersHtml=!claim?'':g.offers===null?(g.err?'':`<div class="am-meta">${t('loadingLabel')}</div>`)
     :live.length?`<h3 class="wlo-h">${t('wloOpenOffers')}</h3><ul class="rem-list">${live.map(o=>{const e=_qGet(o.booking_id);if(!e||e.status!=='waitlist')return'';const ph=_remPhone(e); // a rider off the waitlist has no offer left to send (bug hunt 2026-10-28)
       return `<li class="rem-row"><div class="rem-who"><b><bdi>${esc(e.name||'')}</bdi></b> <span class="rem-num">W${esc(String(e.waitlistNum??''))}</span>
@@ -63196,7 +63237,7 @@ function _rowOverdue(e){return!!e&&e.status==='active'&&(_activeMinutes(e)||0)>=
 let _n6bHmF=null,_n6bHmL='';
 function _n6bHm(iso){
   const ms=Date.parse(iso||'');if(!ms)return'';
-  try{const l=_locale();if(!_n6bHmF||_n6bHmL!==l){_n6bHmF=new Intl.DateTimeFormat(l,{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});_n6bHmL=l;}return _n6bHmF.format(ms);}catch(_){return'';}
+  try{const l=_locale();if(!_n6bHmF||_n6bHmL!==l){_n6bHmF=_dtf(l,{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});_n6bHmL=l;}return _n6bHmF.format(ms);}catch(_){return'';}
 }
 function _n6bByLine(e){
   if(e.status==='active'&&e.checkedInBy){const w=t('n6bInBy').replace('{0}',_n6bHm(e.checkedInAt)).replace('{1}',e.checkedInBy);return`<span class="rq-by" title="${esc(w)}">${esc(w)}</span>`;}
@@ -63465,7 +63506,7 @@ const PARTNER_LOGO={}; // a partner's key -> its logo file (/assets/partners/...
 function _rxMoneyOk(rid){return !REPORT_MONEY[rid]||isAdmin();}
 // A heading in English and Arabic, for a partner's report (S14): the key's two words, once if they are the same.
 function _rxBi(key){const pick=l=>(typeof LANG==='object'&&LANG&&LANG[l]&&LANG[l][key])||(typeof LANG_STAFF!=='undefined'&&LANG_STAFF[l]&&LANG_STAFF[l][key])||'';const en=pick('en')||t(key),ar=pick('ar');return ar&&ar!==en?`${esc(en)} <span class="rx-ar" lang="ar" dir="rtl">${esc(ar)}</span>`:esc(en);}
-function _rxWhen(d){try{return d.toLocaleString(_locale(),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(_){return d.toISOString().slice(0,16).replace('T',' ');}}
+function _rxWhen(d){try{return _fmtD(d,{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(_){return d.toISOString().slice(0,16).replace('T',' ');}}
 // Every amount out of a report body, for staff who are not admins (Q10): a figure tile, a table column or a line that
 // says money (an rp-amt, or SAR/ر.س before a number) goes; the rest of the sheet stays as it is.
 function _rxNoMoney(html){
@@ -65013,7 +65054,7 @@ function _accBreakdown(k,rows,o){
       const months=[];
       for(let i=11;i>=0;i--){const k=cy*12+(cm-1)-i;months.push(`${Math.floor(k/12)}-${String(k%12+1).padStart(2,'0')}`);}
       const m=count(r=>_ksaDayOf(r.c.created_at).slice(0,7));
-      return months.map(ym=>({label:new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7)-1,1)).toLocaleDateString(_locale(),{month:'short',year:'2-digit',timeZone:'UTC'}),value:m.get(ym)||0}));}
+      return months.map(ym=>({label:_fmtD(new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7)-1,1)),{month:'short',year:'2-digit',timeZone:'UTC'}),value:m.get(ym)||0}));}
     case 'rides':{
       const order=[t('acrRidesNone'),t('acrRides14'),t('acrRides59'),t('acrRides10')];
       const m=count(r=>{const n=r.st.rides;return n<1?order[0]:n<5?order[1]:n<10?order[2]:order[3];});
@@ -65677,7 +65718,7 @@ function printCommunityRoster(sess){
       <td class="rp-name">${esc(e.name||'—')}${_ptnChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e,1)}${_imcChip(e)}</td>
       ${_showMem?`<td>${t(_isSatMember(e)?'memberYes':'memberNo')}</td>`:''}
       ${_ptn?`<td>${e.partner?esc([_ptnLabel(e.partner),_ptnCodeName(e),_ptnShirt(e)].filter(Boolean).join(' · ')):'—'}</td>`:''}
-      <td>${phone?`<a href="tel:${esc(phone)}"><bdi>${esc(phone)}</bdi></a>`:'—'}</td>
+      <td>${phone?`<a href="tel:${esc(phone)}">${_ltrH(esc(phone))}</a>`:'—'}</td>
       ${_bike?`<td>${e.height?esc(String(e.height))+' '+cm:'—'}</td>`:''}
       ${_bike?`<td>${esc(typeLabel(resolvedType(e)))}</td>`:''}
       <td>${esc(statusOf(e))}</td>
@@ -67075,7 +67116,7 @@ function addHistLog(action,entry,undoFn,kind){
     name:entry.name,
     queueNum:entry.queueNum,
     session:dayLabel(entry.sessionDay)+' '+shortDate(entry.sessionDate),
-    time:new Date().toLocaleTimeString('en-GB',{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit'}),
+    time:_fmtD(new Date(),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit'},'en-GB'),
     undoFn:undoFn||null,
     undone:false
   };
@@ -67804,14 +67845,14 @@ function _scanTicket(entry,say){
     return;
   }
   if(entry.status==='active'){ // already in: when, what they still owe, and whether they still need a bike
-    const at=entry.checkedInAt?new Date(entry.checkedInAt).toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}):'';
+    const at=entry.checkedInAt?_fmtD(new Date(entry.checkedInAt),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}):'';
     // what is owed is the rental and the add-ons, as the roster counts an unpaid rider (2026-10-05);
     const owe=!entry.paid?Math.max(0,Math.round(((_freeSessIds.has(entry.sessionId)?0:(entry.price??DEFAULT_PRICE))+addonsCost(entryAddons(entry))-_walPaid(entry))*100)/100):0;
     say([t('scanAlreadyIn').replace('{0}',entry.queueNum).replace('{1}',nm),at&&(t('scanInAt').replace('{0}',at)+(entry.checkedInBy?', '+entry.checkedInBy:'')),owe&&t('scanOwes').replace('{0}',owe)].filter(Boolean).join(' · ')+_noteTail(entry),'#ffb347');_scanDetailsPaint(_scanDetailsOf(entry));
     // Return from the scan (the staff review, 2026-11-06, BK06): the return rush at the end of the night.
     if(!collecting&&!S._ciId&&_editOk('queue')){_scanExcept={go:()=>{closeScanModal(false);doReturn(entry.id);},lbl:'retTitle'};_scanExceptRender();}
     return;}
-  if(entry.status==='done'&&entry.checkedOutBy){const at=entry.checkedOutAt?new Date(entry.checkedOutAt).toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}):'';
+  if(entry.status==='done'&&entry.checkedOutBy){const at=entry.checkedOutAt?_fmtD(new Date(entry.checkedOutAt),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}):'';
     say(t(_ncEntry(entry)?'scanDoneNc':'scanDone').replace('{0}',entry.queueNum).replace('{1}',nm)+' · '+t('n6bOutBy').replace('{0}',at).replace('{1}',entry.checkedOutBy),'var(--muted-l)');_scanDetailsPaint(_scanDetailsOf(entry));return;}
   if(entry.status==='done'){say(t(_ncEntry(entry)?'scanDoneNc':'scanDone').replace('{0}',entry.queueNum).replace('{1}',nm),'var(--muted-l)');_scanDetailsPaint(_scanDetailsOf(entry));return;}
   if(entry.status==='cancelled'){say(t('scanCancelled'),'var(--red)');return;}
@@ -68651,7 +68692,7 @@ function _lnfOwner(r){const e=r.booking_id&&_qGet(r.booking_id),c=r.customer_id&
 function _lnfPhone(r){const e=r.booking_id&&_qGet(r.booking_id),cid=r.customer_id||(e&&e.customerId)||'',c=cid&&_custById(cid);return _waDigits(_waNum(c)||(e&&e.phone)||'');}
 // The message to the owner, each half in its own language whatever the staff screen reads (as the locker messages).
 function _lnfMsg(r){
-  const s=_sessGet(r.session_id),f=(v,ar)=>{try{return new Date(String(v).slice(0,10)+'T12:00:00+03:00').toLocaleDateString(ar?'ar-u-ca-gregory-nu-latn':'en-GB-u-ca-gregory',{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ});}catch(_){return String(v||'');}};
+  const s=_sessGet(r.session_id),f=(v,ar)=>{try{return _fmtD(new Date(String(v).slice(0,10)+'T12:00:00+03:00'),{weekday:'short',day:'numeric',month:'short',timeZone:KSA_TZ},ar?'ar-u-ca-gregory-nu-latn':'en-GB-u-ca-gregory');}catch(_){return String(v||'');}};
   // the night's name as _evName gives it in that half's language, whatever the staff screen reads (bug hunt 2026-11-18, app37-8)
   const nm=ar=>{if(!s)return'';const w=S.lang;S.lang=ar?'ar':'en';try{return _evName(s);}finally{S.lang=w;}},day=_lnfDay(r.session_id),until=r.keep_until||_lnfPlus(day,LNF_KEEP_DAYS),what=String(r.what||'').trim();
   return`MicroMobility: we found something of yours at ${nm(0)} on ${f(day,0)}: ${what}. We keep it until ${f(until,0)}. Reply here to arrange collection.\n`
@@ -69159,7 +69200,7 @@ const HLP_AT=['desk','bikes','lockers','door','other'];
 const HLP_K={desk:'hlpAtDesk',bikes:'hlpAtBikes',lockers:'hlpAtLockers',door:'hlpAtDoor',other:'hlpAtOther'};
 function _hlpWhere(w){return t(_own(HLP_K,w)?HLP_K[w]:'hlpAtOther');}
 function _hlpLive(c){const a=Date.parse(c&&c.at);return!!(c&&c.id)&&isFinite(a)&&Date.now()-a<HLP_MS;}
-function _hlpHm(at){try{return new Intl.DateTimeFormat(_locale(),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(at));}catch(_){return'';}}
+function _hlpHm(at){try{return _dtf(_locale(),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(at));}catch(_){return'';}}
 // The caller's pop-up: where (named buttons) and a short note, then Call for help; while the call is open, who is on the
 // way and End call.
 function _hlpOpen(){
@@ -70187,7 +70228,7 @@ function _dqOpen(){
 const _DQ_KIND={checkin:'checkInBtn',return:'retTitle',pay:'colPayment',noshow:'noShowBtn',vtimes:'zwDqVol',walkin:'addWalkinBtn'}; // a move names itself (op.lk)
 function _dqRender(){
   const m=document.getElementById('dq-modal');if(!m)return;
-  const at=ms=>{try{return new Date(ms).toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){return'';}};
+  const at=ms=>{try{return _fmtD(new Date(ms),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){return'';}};
   const rows=_DQ.map(o=>`<li class="dq-row${o.st==='attention'?' dq-bad':''}">
       <div class="dq-what"><b>${esc(t(o.lk||_DQ_KIND[o.kind]||'checkInBtn'))}</b> · <bdi>${esc(o.label||'')}</bdi> <span class="dq-at num">${esc(at(o.at))}</span></div>
       <div class="dq-state">${o.st==='attention'?esc(t('dqAttn'))+(o.why?': '+esc(o.why):''):esc(t('dqWaiting'))}</div>
@@ -70280,7 +70321,7 @@ function _ciBikeStatusText(d){
   if(b.status==='available')return t('ciBikeAvailable');
   if(b.status==='in-use'){
     const who=(d.rented_to&&d.rented_to.name)||'';
-    let when='';try{if(d.rented_to&&d.rented_to.since)when=new Date(d.rented_to.since).toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(e){}
+    let when='';try{if(d.rented_to&&d.rented_to.since)when=_fmtD(new Date(d.rented_to.since),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(e){}
     return t('ciBikeRented').replace('{0}',who||'\u2014').replace('{1}',when||'\u2014');
   }
   if(b.status==='maintenance')return t('ciBikeMaint');
@@ -73524,7 +73565,7 @@ async function _autoSaveBkOpts(brand,model,groupset,wheel,brake){
 
 // One formatter per language: toLocaleString with options builds a new one on every call, and lists stamp every row.
 const _fmtStampF=new Map();
-function fmtStamp(iso){if(!iso)return'';try{const L=_locale();let f=_fmtStampF.get(L);if(!f){f=new Intl.DateTimeFormat(L,{timeZone:KSA_TZ,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});_fmtStampF.set(L,f);}return f.format(new Date(iso));}catch(_){return'';}}
+function fmtStamp(iso){if(!iso)return'';try{const L=_locale();let f=_fmtStampF.get(L);if(!f){f=_dtf(L,{timeZone:KSA_TZ,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});_fmtStampF.set(L,f);}return f.format(new Date(iso));}catch(_){return'';}}
 // Minutes as "35 min" / "1 h 35 min" in the reader's language (the units were English in every
 // language). Rounded first: the averages handed in here are fractional.
 function fmtDur(min){min=Math.round(Number(min)||0);if(min<1)return'—';if(min<60)return`${min} ${t('unitMin')}`;return`${Math.floor(min/60)} ${t('unitHour')} ${min%60} ${t('unitMin')}`;}
@@ -74910,7 +74951,7 @@ function _invRowHtml(r){
     <td>${esc(e.name)}${_ptnChip(e,1)}${_cmChip(e)}${_bdfChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${e.phone?`<div class="iv-fs12">${_piiLink('phone',e.phone,null,e.id,'https://wa.me/'+_waDigits(e.phone),'whatsapp','iv-link',' target="_blank" rel="noopener" dir="ltr"')}</div>`:''}</td>
     <td>${e.height?`${esc(String(e.height))} ${t('cmUnit')}`:`<span class="iv-muted">·</span>`}</td>
     <td>${typeBadge(r.type_preference)}</td>
-    <td>${shortDate(String(e.sessionId).slice(0,10))}${sess?`<div class="iv-sub"><bdi>${esc(sessionTime(sess))}</bdi></div>`:''}</td>
+    <td>${shortDate(String(e.sessionId).slice(0,10))}${sess?`<div class="iv-sub">${_ltrH(esc(sessionTime(sess)))}</div>`:''}</td>
     <td class="rider-time iv-nowrap">${e.checkedInAt?`<strong dir="ltr">${esc(_riderClock(e.checkedInAt))}</strong>`:`<span class="iv-muted">·</span>`}</td>
     <td class="rider-time iv-nowrap">${e.checkedOutAt?`<strong dir="ltr">${esc(_riderClock(e.checkedOutAt))}</strong>`:`<span class="iv-muted">·</span>`}</td>
     <td class="iv-nowrap rider-bike-cell">${b?`#${esc(_ciBikeNum(b))}`:'<span class="iv-muted">·</span>'}</td>
@@ -74943,7 +74984,7 @@ function _ridersFiltered(){
 // Minutes between check-in and return, shown under the check-out time as "1 h 35 min".
 function _riderDur(a,b){if(!a||!b)return '';const ms=new Date(b)-new Date(a);if(!(ms>0))return '';const m=Math.round(ms/60000),h=Math.floor(m/60);return h?`${h} ${t('unitHour')} ${String(m%60).padStart(2,'0')} ${t('unitMin')}`:`${m} ${t('unitMin')}`;} // units in the reader's language
 const _rcMemo=new Map(); // a time's label per language: Intl formatting was the dearest part of a Riders row
-function _riderClock(iso){const k=iso+'|'+_locale();let v=_rcMemo.get(k);if(v!==undefined)return v;try{v=new Date(iso).toLocaleTimeString(_locale(),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit'});}catch(e){v='';}if(_rcMemo.size>4000)_rcMemo.clear();_rcMemo.set(k,v);return v;}
+function _riderClock(iso){const k=iso+'|'+_locale();let v=_rcMemo.get(k);if(v!==undefined)return v;try{v=_fmtD(new Date(iso),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit'});}catch(e){v='';}if(_rcMemo.size>4000)_rcMemo.clear();_rcMemo.set(k,v);return v;}
 // Check-in / return: paint first, reconcile after (same order as the queue actions). The price is
 // set by a database trigger at return time and is never rendered in this tab.
 async function _riderPatch(id,patch,retry){
@@ -76206,7 +76247,7 @@ function renderRiders(_resultsOnly){
       <td>${esc(r.name)}${r.phone?`<div class="iv-fs12">${_piiLink('phone',r.phone,r.matched_customer_id,'rr:'+r.id,'https://wa.me/'+_waDigits(r.phone),'whatsapp','iv-link',' target="_blank" rel="noopener" dir="ltr"')}</div>`:''}${_lead?`<div class="iv-sub">${esc(t('ridersWith').replace('{0}',_lead.name||''))}</div>`:''}${Number(r.submissions)>1?`<div class="iv-sub">${esc(t('ridersResub').replace('{0}',r.submissions))}</div>`:''}</td>
       <td>${r.height?`${esc(String(r.height))} ${t('cmUnit')}`:`<span class="iv-muted">·</span>`}</td>
       <td>${typeBadge(r.type_preference)}</td>
-      <td>${r.session_id?`${shortDate(r.session_id.slice(0,10))}${sess?`<div class="iv-sub"><bdi>${esc(sessionTime(sess))}</bdi></div>`:''}`:`<span class="iv-muted">·</span>`}</td>
+      <td>${r.session_id?`${shortDate(r.session_id.slice(0,10))}${sess?`<div class="iv-sub">${_ltrH(esc(sessionTime(sess)))}</div>`:''}`:`<span class="iv-muted">·</span>`}</td>
       <td class="rider-time iv-nowrap">${r.checked_in_at?`<strong dir="ltr">${esc(_riderClock(r.checked_in_at))}</strong>${r.checked_in_by?`<div class="iv-sub">${esc(t('ridersBy').replace('{0}',r.checked_in_by))}</div>`:''}`:`<span class="iv-muted">·</span>`}</td>
       <td class="rider-time iv-nowrap">${r.checked_out_at?`<strong dir="ltr">${esc(_riderClock(r.checked_out_at))}</strong>${_riderDur(r.checked_in_at,r.checked_out_at)?`<div class="iv-sub">${esc(t('ridersRideTime').replace('{0}',_riderDur(r.checked_in_at,r.checked_out_at)))}</div>`:''}${r.checked_out_by?`<div class="iv-sub">${esc(t('ridersBy').replace('{0}',r.checked_out_by))}</div>`:''}`:`<span class="iv-muted">·</span>`}</td>
       <td class="iv-nowrap rider-bike-cell">${_riderBikeCell(r)}</td>
@@ -76227,7 +76268,7 @@ function renderRiders(_resultsOnly){
       <td>${esc(r.name)}${r.phone?`<div class="iv-fs12">${_piiLink('phone',r.phone,r.matched_customer_id,'rr:'+r.id,'https://wa.me/'+_waDigits(r.phone),'whatsapp','iv-link',' target="_blank" rel="noopener" dir="ltr"')}</div>`:''}<div class="iv-sub">${esc(counts)}</div><button type="button" class="party-toggle" aria-expanded="false" data-on-click="${_on("_toggleRiderParty",_riderKey(r))}">${t('partyShowRiders')} ▾</button></td>
       <td>${r.height?`${esc(String(r.height))} ${t('cmUnit')}`:`<span class="iv-muted">·</span>`}</td>
       <td><div class="iv-types">${types.map(ty=>typeBadge(ty)).join('')}</div></td>
-      <td>${r.session_id?`${shortDate(r.session_id.slice(0,10))}${sess?`<div class="iv-sub"><bdi>${esc(sessionTime(sess))}</bdi></div>`:''}`:`<span class="iv-muted">·</span>`}</td>
+      <td>${r.session_id?`${shortDate(r.session_id.slice(0,10))}${sess?`<div class="iv-sub">${_ltrH(esc(sessionTime(sess)))}</div>`:''}`:`<span class="iv-muted">·</span>`}</td>
       <td class="rider-time iv-nowrap"><strong>${n-nWait}/${n}</strong></td>
       <td class="rider-time iv-nowrap"><strong>${nOut}/${n}</strong></td>
       <td class="iv-nowrap rider-bike-cell">${g.map(_riderBikeCell).filter(x=>x.startsWith('<button')).join(' ')||'<span class="iv-muted">·</span>'}</td>
@@ -77008,7 +77049,7 @@ function _wsHistHtml(j){
   return`<ol class="ws-hist">${ev.map(e=>`<li><span class="ws-hist-at">${esc(fmtStamp(e.at))}</span> <b>${esc(_wsStage(e.status))}</b>${_wsNote(e.note)}${e.by&&e.by!=='website'?' · '+esc(t('flgBy').replace('{0}',e.by)):''}</li>`).join('')}</ol>`;
 }
 function _wsWhen(iso,lang){
-  try{return new Intl.DateTimeFormat(lang==='ar'?'ar-SA-u-nu-latn-ca-gregory':'en-GB',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:KSA_TZ}).format(new Date(iso));}
+  try{return _dtf(lang==='ar'?'ar-SA-u-nu-latn-ca-gregory':'en-GB',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:KSA_TZ}).format(new Date(iso));}
   catch(e){return fmtStamp(iso);}
 }
 function _wsMsgText(j,lang){
@@ -77786,7 +77827,7 @@ async function _vendorLoad(){
   renderVendors();
 }
 function _vendorAdd(ds,n){const d=new Date(ds+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
-function _vendorLong(ds){try{return new Date(ds+'T12:00:00+03:00').toLocaleDateString(_locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:KSA_TZ});}catch(e){return ds;}}
+function _vendorLong(ds){try{return _fmtD(new Date(ds+'T12:00:00+03:00'),{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:KSA_TZ});}catch(e){return ds;}}
 function _vendorVen(id){return(_vendor().venues||[]).find(v=>String(v.id)===String(id))||null;}
 function _vendorVName(v){return v?(S.lang==='ar'&&v.name_ar?v.name_ar:v.name):'';}
 function _vendorTier(id){return(_vendor().tiers||[]).find(x=>x.id===id)||null;}
@@ -77940,8 +77981,8 @@ function _vendorCalHtml(){
   const W=_vendor(),today=todayStr(),loc=_locale();
   if(!W.month)W.month=today.slice(0,7);
   const[y,m]=W.month.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)),days=new Date(Date.UTC(y,m,0)).getUTCDate();
-  const title=first.toLocaleDateString(loc,{month:'long',year:'numeric',timeZone:'UTC'});
-  const wd=[0,1,2,3,4,5,6].map(i=>new Date(Date.UTC(2023,0,1+i)).toLocaleDateString(loc,{weekday:'short',timeZone:'UTC'}));
+  const title=_fmtD(first,{month:'long',year:'numeric',timeZone:'UTC'},loc);
+  const wd=[0,1,2,3,4,5,6].map(i=>_fmtD(new Date(Date.UTC(2023,0,1+i)),{weekday:'short',timeZone:'UTC'},loc));
   const dm={},bm={};W.dates.forEach(d=>{dm[d.day]=d;});W.bk.forEach(b=>{(bm[b.day]=bm[b.day]||[]).push(b);});
   let cells='';for(let i=0;i<first.getUTCDay();i++)cells+='<span class="vendor-day vendor-blank" aria-hidden="true"></span>';
   for(let d=1;d<=days;d++){
@@ -78227,7 +78268,7 @@ async function _vendorPwCopy(){
 // ── Tell the venue ── a prefilled message after Confirm / Decline / Cancel / closing a date, and from
 // the venue dialog (its confirmed dates), sent on WhatsApp to the venue's contact mobile or copied.
 // The dialog sits over the one it came from; closing it goes back there (_vendorDlgClose).
-function _vendorTellDate(ds,lang){try{return new Date(ds+'T12:00:00+03:00').toLocaleDateString(lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:KSA_TZ});}catch(e){return ds;}}
+function _vendorTellDate(ds,lang){try{return _fmtD(new Date(ds+'T12:00:00+03:00'),{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:KSA_TZ},lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB');}catch(e){return ds;}}
 function _vendorTellMsg(it,lang){
   const m=VENDOR_TELL[lang]||VENDOR_TELL.en,v=_vendorVen(it.venue_id)||{},W=_vendor(),today=todayStr();
   const nm=String(v.contact_name||'').trim().split(/\s+/)[0]||(lang==='ar'&&v.name_ar?v.name_ar:v.name)||'';
@@ -80445,7 +80486,7 @@ function _n6wAnPaint(){
   const r1=v=>Math.round(v*10)/10,pct=(a,b)=>b?Math.round(a/b*100):0;
   const cur=M.get(ym(now)),tot=D.hours.reduce((a,h)=>a+(+h.hours||0),0),hmax=Math.max(1,...months.map(m=>M.get(m).h));
   const kpi=(v,l,sub)=>`<div class="analytics-kpi-card"><div class="analytics-kpi-value">${esc(String(v))}</div><div class="analytics-kpi-label">${esc(l)}</div>${sub?`<div class="an-c-muted">${esc(sub)}</div>`:''}</div>`;
-  const mon=m=>{try{return new Date(m+'-15T12:00:00Z').toLocaleDateString(_locale(),{month:'short',year:'2-digit',timeZone:'UTC'});}catch(_){return m;}};
+  const mon=m=>{try{return _fmtD(new Date(m+'-15T12:00:00Z'),{month:'short',year:'2-digit',timeZone:'UTC'});}catch(_){return m;}};
   host.innerHTML=`<div class="analytics-section-title">${esc(t('zwAnTitle'))}</div>
     <div class="analytics-kpi-grid">${kpi(r1(tot),t('zwAnHours'))}${kpi(r1(cur?cur.h:0),t('zwAnHoursMonth'))}${kpi(people,t('zwAnPeople'),cur?t('zwAnActiveMonth').replace('{0}',String(cur.who.size)):'')}${kpi(pct(back,people)+'%',t('zwAnBack'),t('zwAnBackSub').replace('{0}',String(back)).replace('{1}',String(people)))}${kpi(pct(ns,ns+came)+'%',t('zwAnNoShow'),t('zwAnNoShowSub').replace('{0}',String(ns)).replace('{1}',String(ns+came)))}</div>
     <div class="chart-card"><div class="chart-card-title">${esc(t('zwAnByMonth'))}</div><div class="chart-card-sub">${esc(t('zwAnByMonthSub'))}</div>
@@ -80546,7 +80587,7 @@ function _spAnPaint(){
   const groups=[...D.byGroup.entries()].sort((a,b)=>b[1]-a[1]).map(([g,c])=>({l:esc(_spGroupName(g)),n:c}));
   const others=[...D.others.values()].sort((a,b)=>b.ids.length-a.ids.length||a.text.localeCompare(b.text));
   const rd=D.ride,rrow=(l,x)=>`<tr><td>${esc(l)}</td><td>${n(x.n)}</td><td>${n(x.rd)}</td><td>${n(x.per)}</td><td>${n(x.act)}%</td></tr>`;
-  const wmax=Math.max(1,...D.weeks.map(w=>w.n)),wk=w=>{try{return new Date(w.from+'T12:00:00Z').toLocaleDateString(_locale(),{day:'numeric',month:'short',timeZone:'UTC'});}catch(_){return w.from;}};
+  const wmax=Math.max(1,...D.weeks.map(w=>w.n)),wk=w=>{try{return _fmtD(new Date(w.from+'T12:00:00Z'),{day:'numeric',month:'short',timeZone:'UTC'});}catch(_){return w.from;}};
   host.innerHTML=`<div class="analytics-section-title sp-an-head"><span>${esc(t('anNavSports'))}</span><span class="sp-an-btns">
       <button type="button" class="btn-secondary an-btn-sm" data-on-click="${_on("_spAnRefresh")}">${_artIcon('cycle',12)} ${esc(t('spAnRefresh'))}</button>
       <button type="button" class="btn-secondary an-btn-sm" data-on-click="${_on("_spAnCsv","answers")}">${_artIcon('download',12)} ${esc(t('spAnCsvAnswers'))}</button>
@@ -82300,7 +82341,7 @@ async function _rcWrite(w,rows,all,cust,at){
     <div class="mm-rule"></div>
     <div class="sub">${esc(addr)}<br>${t('rcVatNo')} <bdi>${esc(vatNo)}</bdi></div>
     <div class="rc-meta"><span>${t('rcNo')}</span><bdi>${no!=null?esc(String(no).padStart(6,'0')):'—'}</bdi></div>
-    <div class="sub">${new Date(at||Date.now()).toLocaleString(_locale(),{timeZone:KSA_TZ})}${cust?`<br>${esc(cust)}`:''}${sess?`<br>${esc(dayLabel(sess.day))} ${esc(shortDate(sess.session_date||sess.id))}`:''}${soldBy?`<br>${t('rcSeller')}: <bdi>${esc(soldBy)}</bdi>`:''}</div>
+    <div class="sub">${_fmtD(new Date(at||Date.now()),{timeZone:KSA_TZ})}${cust?`<br>${esc(cust)}`:''}${sess?`<br>${esc(dayLabel(sess.day))} ${esc(shortDate(sess.session_date||sess.id))}`:''}${soldBy?`<br>${t('rcSeller')}: <bdi>${esc(soldBy)}</bdi>`:''}</div>
     <table role="presentation"><tbody>${body}</tbody></table>
     <div class="rc-vat"><span>${t('rcSubtotal')}</span><bdi>${_money(net,_NOISO)}</bdi></div>
     <div class="rc-vat"><span>${t('rcVat').replace('{0}',rate)}</span><bdi>${_money(vat,_NOISO)}</bdi></div>
@@ -82506,7 +82547,7 @@ function _auVal(tbl,k,v){
   if(k==='tag_id'){const tg=(S.tags||[]).find(x=>x.id===v);if(tg)return tg.name;}
   if(k==='gender'&&(v==='male'||v==='female'))return t(v==='male'?'genderMale':'genderFemale');
   if(/_at$/.test(k)&&typeof v==='number'&&v>1e12)v=new Date(v).toISOString(); // a tag's window and grant time are ms
-  if(/_at$/.test(k)&&typeof v==='string'&&!isNaN(Date.parse(v)))return new Date(v).toLocaleString(_locale(),{timeZone:KSA_TZ,dateStyle:'medium',timeStyle:'short'});
+  if(/_at$/.test(k)&&typeof v==='string'&&!isNaN(Date.parse(v)))return _fmtD(new Date(v),{timeZone:KSA_TZ,dateStyle:'medium',timeStyle:'short'});
   const s=typeof v==='object'?JSON.stringify(v):String(v);
   return s.length>80?s.slice(0,79)+'…':s;
 }
@@ -82520,7 +82561,7 @@ function _auLines(r){
   return Object.keys(ch).filter(k=>!AU_HIDE.test(k)).map(k=>{if(r.op==='INSERT'&&!pair(ch[k]))return`${_auField(k)}: ${_auVal(r.tbl,k,ch[k])}`;const c=ch[k]||{};return`${_auField(k)}: ${_auVal(r.tbl,k,c.old)} → ${_auVal(r.tbl,k,c.new)}`;});
 }
 function _auWho(r){return _personName(r.actor,r.actor_email)||t('auSys');}
-function _auWhen(at){return new Date(at).toLocaleString(_locale(),{timeZone:KSA_TZ,dateStyle:'medium',timeStyle:'short'});}
+function _auWhen(at){return _fmtD(new Date(at),{timeZone:KSA_TZ,dateStyle:'medium',timeStyle:'short'});}
 function _auRowHtml(r,withTable){
   const lines=_auLines(r);
   return`<li class="mny-au-row">
@@ -82642,7 +82683,7 @@ function _auSearchDraw(noLoad){
 function _auCsv(){
   const A=_auS();if(!A.rows.length){toast(t('auEmpty'),'warning');return;}
   const rows=[[t('logsColTime'),t('auWho'),t('auTable'),t('auRecord'),'op',t('logsColAction')]];
-  A.rows.forEach(r=>rows.push([new Date(r.at).toLocaleString('en-GB',{timeZone:KSA_TZ,hour12:false}),_auWho(r),_auTblName(r.tbl),r.row_id||'',r.op,_auLines(r).join(' | ')]));
+  A.rows.forEach(r=>rows.push([_fmtD(new Date(r.at),{timeZone:KSA_TZ,hour12:false},'en-GB'),_auWho(r),_auTblName(r.tbl),r.row_id||'',r.op,_auLines(r).join(' | ')]));
   _downloadCsv('audit_trail.csv',rows,t('auTitle'));
 }
 
@@ -82685,7 +82726,7 @@ function _paRowHtml(r){
 function _paCsv(){
   const A=_paS();if(!A.rows.length){toast(t('piiNone'),'warning');return;}
   const rows=[[t('logsColTime'),t('piiColWho'),t('piiColRider'),t('piiColFields'),t('piiColVia'),t('piiColRows')]];
-  A.rows.forEach(r=>rows.push([new Date(r.at).toLocaleString('en-GB',{timeZone:KSA_TZ,hour12:false}),r.who||'',_paCust(r),_paFields(r),t('piiVia_'+r.via),r.n_rows==null?'':r.n_rows]));
+  A.rows.forEach(r=>rows.push([_fmtD(new Date(r.at),{timeZone:KSA_TZ,hour12:false},'en-GB'),r.who||'',_paCust(r),_paFields(r),t('piiVia_'+r.via),r.n_rows==null?'':r.n_rows]));
   _downloadCsv('data_access.csv',rows,t('piiTitle'));
 }
 async function _paTeamLoad(){
@@ -82872,7 +82913,7 @@ function _exDraw(noLoad){
 function _exCsv(){
   const list=_exShown();if(!list.length){toast(t('exNone'),'warning');return;}
   const rows=[[t('colDate'),t('exType'),t('exWhat'),t('logColAmount'),t('exOperator'),t('exReason'),t('auRecord')]];
-  list.forEach(i=>rows.push([new Date(i.at).toLocaleString('en-GB',{timeZone:KSA_TZ,hour12:false}),_exTypeName(i.type),i.what.join(', ')+(i.cust?' ('+i.cust+')':''),i.amt,i.op||'',i.reason||'',i.ref||'']));
+  list.forEach(i=>rows.push([_fmtD(new Date(i.at),{timeZone:KSA_TZ,hour12:false},'en-GB'),_exTypeName(i.type),i.what.join(', ')+(i.cust?' ('+i.cust+')':''),i.amt,i.op||'',i.reason||'',i.ref||'']));
   _downloadCsv(`exceptions_${_exS().from}_${_exS().to}.csv`,rows,t('exTitle'));
 }
 function _exPrint(){
@@ -83072,7 +83113,7 @@ function _tillVar(n){const v=Math.round((Number(n)||0)*100)/100;return`<span cla
 function _tillDraw(){
   const T=S._till;if(!T)return;
   const c=T.c,can=_editOk('cashier'),row=T.row,take=_tillNet(T);
-  const fmtT=at=>at?new Date(at).toLocaleTimeString(_locale(),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit'}):'';
+  const fmtT=at=>at?_fmtD(new Date(at),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit'}):'';
   let body='',foot=`<button type="button" class="btn-secondary" data-on-click="${_on("_mnyClose")}">${t('closeBtn')}</button>`;
   if(T.busy)body=_ldg();
   else if(T.err)body=`<div class="mny-empty">${esc(T.err)}</div>`;
@@ -83419,7 +83460,7 @@ function renderCashier(){
     const cardShown=Math.min(cardAmt,Math.max(0,paidNet-walAmt)),cashShown=Math.max(0,Math.round((paidNet-walAmt-cardShown)*100)/100);
     return`<div class="sl-rc${refunded?' sl-o60':''}">
       <div class="sl-rc-head">
-        <div class="sl-f11m">${esc(rc.cust||t('cashWalkup'))}${rc.at?` · ${new Date(rc.at).toLocaleTimeString(_locale(),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ})}`:''}${refunded?` · <span class="sl-refd">${t('cashRefunded')}</span>`:''}</div>
+        <div class="sl-f11m">${esc(rc.cust||t('cashWalkup'))}${rc.at?` · ${_fmtD(new Date(rc.at),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ})}`:''}${refunded?` · <span class="sl-refd">${t('cashRefunded')}</span>`:''}</div>
         <div class="sl-rc-acts">${(()=>{
           // Print and ⋯ instead of six equal buttons (staff round s10): Edit, Share and Changes as tiles, Refund and Void at the
           // sheet's foot (_shTools); Mark paid stays in sight while a line is pending.
@@ -84411,7 +84452,7 @@ function _tagActive(ct){const n=Date.now();return !!ct&&(ct.starts_at==null||ct.
 // On the KSA clock, like _tagActive's own comparison: a tag boundary set at Riyadh midnight
 // is just before 21:00 UTC, so a device further west printed the day before the one the
 // gate actually uses, and the chip disagreed with the behaviour by a day.
-function _tagDateFmt(ms){try{return new Date(ms).toLocaleDateString(_locale(),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}
+function _tagDateFmt(ms){try{return _fmtD(new Date(ms),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}
 // Gender for an account that has none, straight from the Community row. Only that row is drawn again.
 async function _amSetGender(cid,g){
   const c=(S.customers||[]).find(x=>x.id===cid);if(!c||(g!=='male'&&g!=='female'))return;
@@ -87017,7 +87058,7 @@ async function _igCall(body){
 function _igHandle(c){const v=c&&c.socials&&typeof c.socials==='object'?c.socials:null;const h=String((v&&v.instagram)||'').trim().replace(/^@+/,'');return /^[A-Za-z0-9._]{1,30}$/.test(h)?h:'';}
 // The row for the account's CURRENT handle, else null.
 function _igRow(c){const h=_igHandle(c),r=h&&S.igRows&&S.igRows.get(c.id);return r&&r.handle===h?r:null;}
-function _igFmt(n,compact){try{return Number(n).toLocaleString(_locale(),compact?{notation:'compact',maximumFractionDigits:1}:{});}catch(e){return String(n);}}
+function _igFmt(n,compact){try{return _fmtN(Number(n),compact?{notation:'compact',maximumFractionDigits:1}:{});}catch(e){return String(n);}}
 // The chip wears the account's place against the community's average (the owner, 2026-10-09: "green and greener
 // when their followers is above the community members average and red and redder when its below"): see _igTone.
 function _igChipHtml(c){
@@ -87387,7 +87428,7 @@ function _n6qTlItems(cid){
 function _n6qTlPaint(){
   const T=S._n6qTl,h=document.getElementById('n6q-tl');if(!T||!h)return;
   const qq=String(S._tlQ||'').trim().toLowerCase(),all=_n6qTlItems(T.cid).filter(x=>!qq||(x.txt+' '+x.sub+' '+x.full).toLowerCase().includes(qq)),list=all.slice(0,T.show);
-  const fmt=ms=>new Date(ms).toLocaleTimeString(_locale(),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false});
+  const fmt=ms=>_fmtD(new Date(ms),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false});
   let cur='',html='';
   list.forEach(x=>{const d=_ksaDayOf(x.ms);if(d!==cur){cur=d;html+=`<div class="lg-day">${esc(shortDate(d))}</div>`;}
     html+=`<div class="lg-row n6q-tl-row n6q-k-${x.kind}"><span class="lg-time">${esc(fmt(x.ms))}</span><span class="ca-text"><span class="ca-lbl">${esc(x.txt)}</span>${x.sub?`<span class="ca-det">${esc(x.sub)}</span>`:''}</span></div>`;});
@@ -90521,7 +90562,7 @@ function _acNumWeeksHtml(w){
 // what members see when a Saturday is lost; staff may set a month by hand, this month or one ahead (February for Ramadan), and
 // clearing a target set by hand lets the server size that month again. Ramadan is projected until staff confirm it after the
 // moon sighting; the Cool Season counts any session inside it.
-function _acMonthName(m){try{return new Date(String(m).slice(0,7)+'-15T12:00:00Z').toLocaleDateString(_locale(),{month:'long',year:'numeric',timeZone:'UTC'});}catch(_){return String(m).slice(0,7);}}
+function _acMonthName(m){try{return _fmtD(new Date(String(m).slice(0,7)+'-15T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});}catch(_){return String(m).slice(0,7);}}
 function _acMonth0(){return todayStr().slice(0,7)+'-01';}
 function _acClubHtml(){return _acCgHtml()+_acRamHtml();}
 function _acCgHtml(){
@@ -91343,7 +91384,7 @@ function _rrTrend(rows,score){
   const keys=[...days.keys()].sort();
   if(keys.length<=24)return keys.map(d=>{const x=days.get(d);return{label:shortDate(d),value:_rr1(x.s/x.n),n:x.n};});
   const m=new Map();keys.forEach(d=>{const k=d.slice(0,7),x=m.get(k)||{s:0,n:0},y=days.get(d);x.s+=y.s;x.n+=y.n;m.set(k,x);});
-  return[...m.keys()].map(k=>{const x=m.get(k);return{label:new Date(Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,1)).toLocaleDateString(_locale(),{month:'short',year:'2-digit',timeZone:'UTC'}),value:_rr1(x.s/x.n),n:x.n};});
+  return[...m.keys()].map(k=>{const x=m.get(k);return{label:_fmtD(new Date(Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,1)),{month:'short',year:'2-digit',timeZone:'UTC'}),value:_rr1(x.s/x.n),n:x.n};});
 }
 function _rrDist(rows,score){const c=Array(10).fill(0);rows.forEach(r=>{const v=score(r);if(v!=null)c[v-1]++;});return c.some(Boolean)?c.map((v,i)=>({label:String(i+1),value:v})):[];}
 // An average per group: [{label, value, n}], best first (worst first with low).
@@ -91786,7 +91827,7 @@ function _anAllStrip(){
     <div class="analytics-kpi-grid">${tile(r.rides,t('anTotalRides'))}${tile(r.riders,t('anRiders'))}${tile(_money(r.rev_rides),t('anCollected'))}${tile(_money(r.rev_sales),t('anMoTill'))}${tile(r.noshows,t('statusNoshow'))}${tile(r.cancellations,t('anCancellations'))}</div>
     <div class="an-fc-note">${t('anAllLocalNote')}</div>`;
 }
-function _anMonthLbl(ym){try{return new Date(ym+'-15T12:00:00Z').toLocaleDateString(_locale(),{month:'short',year:'numeric',timeZone:'UTC'});}catch(_){return ym;}}
+function _anMonthLbl(ym){try{return _fmtD(new Date(ym+'-15T12:00:00Z'),{month:'short',year:'numeric',timeZone:'UTC'});}catch(_){return ym;}}
 // Analytics > Months: every month on record, newest first, each against the same month a year earlier, and
 // this year's revenue by month over last year's. Drawn into its host whenever the view is shown (_anXPaint).
 function _anMonthsView(){
@@ -91801,7 +91842,7 @@ function _anMonthsView(){
   const ty=todayStr().slice(0,4),mo=Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0'));
   const val=(y,m)=>{const r=by.get(y+'-'+m);return r?Math.round(r.rev_rides+r.rev_sales):0;};
   const chart=_areaChart([{vals:mo.map(m=>val(ty,m)),color:_thc('--green','#03ff89'),label:ty,fill:true},{vals:mo.map(m=>val(String(ty-1),m)),color:'rgba(var(--tint-rgb),.35)',label:String(ty-1),fill:false,dashed:true}],
-    mo.map(m=>{try{return new Date(ty+'-'+m+'-15T12:00:00Z').toLocaleDateString(_locale(),{month:'short',timeZone:'UTC'});}catch(_){return m;}}),{unitPfx:'SAR '}); // the month alone: cutting the year off left "out. de" in Portuguese
+    mo.map(m=>{try{return _fmtD(new Date(ty+'-'+m+'-15T12:00:00Z'),{month:'short',timeZone:'UTC'});}catch(_){return m;}}),{unitPfx:'SAR '}); // the month alone: cutting the year off left "out. de" in Portuguese
   return`<div class="analytics-section-title">${t('anNavMonths')}</div><div class="page-sub">${t('anMoSub')}</div>${_anYKindOn()?`<div class="an-fc-note an-kind-note">${t('anKindSrvNote')}</div>`:''}
     <div class="chart-card"><div class="chart-card-title">${t('anMoChart').replace('{0}',ty).replace('{1}',String(ty-1))}</div>${chart}</div>
     <div class="chart-card"><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100" data-nosort><thead><tr><th>${t('anMoMonth')}</th><th>${t('anTotalRides')}</th><th>${t('anRiders')}</th><th>${t('anCollected')}</th><th>${t('anMoTill')}</th><th>${t('statusNoshow')}</th><th>${t('anCancellations')}</th><th>${t('anAvgOccupancy')}</th></tr></thead><tbody>${rows||`<tr><td colspan="8" class="an-c-muted">${t('anNoData2')}</td></tr>`}</tbody></table></div></div>`;
@@ -92290,7 +92331,7 @@ async function _rpiLoad(force){
   if(R.again){R.again=false;return _rpiLoad(true);}
   if(S.view==='staff'&&S.staffTab==='reports')_rp2Paint();
 }
-function _rpiMonth(iso){try{return new Date(String(iso).slice(0,10)+'T12:00:00Z').toLocaleDateString(_locale(),{month:'long',year:'numeric',timeZone:'UTC'});}catch(_){return String(iso).slice(0,7);}}
+function _rpiMonth(iso){try{return _fmtD(new Date(String(iso).slice(0,10)+'T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});}catch(_){return String(iso).slice(0,7);}}
 function _rpiTitle(x){
   return x.kind==='weekly_kpi'?t('repWeeklyTitle').replace('{0}',shortDate(x.period_from)).replace('{1}',shortDate(x.period_to))
     :x.kind==='monthly_kpi'?t('repMonthlyTitle').replace('{0}',_rpiMonth(x.period_from))
@@ -92329,7 +92370,7 @@ function _rpiSessLines(x){return(x.kind==='daily_closeout'&&Array.isArray((x.dat
 function _rpiDays(x){return((x.kind==='weekly_kpi'||x.kind==='monthly_kpi')&&Array.isArray((x.data||{}).by_day))?x.data.by_day:[];}
 function _rpiDayMoney(days){return days.some(d=>d&&d.fares!==undefined);}
 function _rpiDayTot(d){return _rpiN(d,'fares')+_rpiN(d,'sales');}
-function _rpiDayName(iso){try{return new Date(iso+'T12:00:00Z').toLocaleDateString(_locale(),{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'});}catch(_){return iso;}}
+function _rpiDayName(iso){try{return _fmtD(new Date(iso+'T12:00:00Z'),{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'});}catch(_){return iso;}}
 // The days name the fares with no method as the totals line does: with the wallet on, wallet money is in them too.
 function _rpiText(x){
   const L=[`MicroMobility - ${_rpiTitle(x)}`,..._rpiLines(x).map(([l,v])=>`• ${l}: ${v}`)];
@@ -93447,7 +93488,7 @@ function _renderAnalyticsNow(){
     // Heatmap (day × 2-hour slot)
     const heat=_anHeatGrid(done);let heatCard='';
     if(heat.hours.length){
-      const hLabel=h=>{try{return new Date(Date.UTC(2024,0,7,h)).toLocaleTimeString(_locale(),{hour:'numeric',hour12:true,timeZone:'UTC'}).replace(/\s/g,'');}catch(e){return`${((h+11)%12)+1}${h<12?'a':'p'}`;}};
+      const hLabel=h=>{try{return _fmtD(new Date(Date.UTC(2024,0,7,h)),{hour:'numeric',hour12:true,timeZone:'UTC'}).replace(/\s/g,'');}catch(e){return`${((h+11)%12)+1}${h<12?'a':'p'}`;}};
       const dow=d=>_dayShort(d);
       const cell=(d,h)=>{const v=(heat.grid[d]&&heat.grid[d][h])||0,a=heat.max?v/heat.max:0,bg=v?`rgba(var(--green-rgb),${(0.15+a*0.75).toFixed(2)})`:'var(--s3)';return`<td class="an-p0"><div title="${v}" class="an-heat-cell" data-cssv="${_cssv({'--an-bg':bg,'--an-fg':a>0.55?'#04150c':'var(--muted-l)'})}">${v||''}</div></td>`;};
       heatCard=`<div class="chart-card"><div class="chart-card-title">${t('anHeatTitle')}</div><div class="chart-card-sub">${t('anHeatSub')}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="an-collapse"><thead><tr><th><span class="sr-only">${t('colDay')}</span></th>${heat.hours.map(h=>`<th class="an-heat-th">${hLabel(h)}</th>`).join('')}</tr></thead><tbody>${_JSDOW.map((_,d)=>heat.grid[d]?`<tr><td class="an-heat-day">${dow(d)}</td>${heat.hours.map(h=>cell(d,h)).join('')}</tr>`:'').join('')}</tbody></table></div></div>`;
@@ -95458,7 +95499,7 @@ function _n6cStRead(fid){
 // before the column exists), and Close out's list of the no-shows-to-be worth a look: messaged and never came
 // ("messaged 18:40, no reply"), or carrying a state that counts as in.
 function _n6cLateAt(e){return(e&&((S._n6cLate&&S._n6cLate[e.id])||e.lateMsgAt))||null;}
-function _n6cHm(iso){try{return fmt12h(new Date(iso).toLocaleTimeString('en-GB',{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false}));}catch(_){return'';}}
+function _n6cHm(iso){try{return fmt12h(_fmtD(new Date(iso),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false},'en-GB'));}catch(_){return'';}}
 function _n6cCoHtml(list){
   const all=(list||[]).filter(e=>_n6cStIn(e)||_n6cLateAt(e)||_srlOn(e));if(!all.length)return'';
   const anyIn=all.some(_n6cStIn);

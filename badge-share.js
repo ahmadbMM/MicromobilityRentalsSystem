@@ -10,7 +10,7 @@
 // The picture is made before the button can be tapped, because a phone only opens its share sheet from the tap itself.
 // A file of its own, fetched on the first tap (_shrLoad in app.src.html), with its own words in all ten languages.
 // Hand-written, not generated; the build stamps its address (SHR_V).
-/* global S, esc, _on, _P, getSession, getQueue, _cuIc, _locale, _mrBadgeList, _bdgName, _bdgCol, _bdgMedal, _bdgDay,
+/* global S, esc, _on, _P, getSession, getQueue, _cuIc, _locale, _dtf, _mrBadgeList, _bdgName, _bdgCol, _bdgMedal, _bdgDay,
    _bdgPopClose, _bdgRode, _ncEntry, _rideKind, _ttName, _hubBdg, BDG_COLORS, toast, _monSub */
 const SHR_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const SHR_T = {
@@ -43,7 +43,7 @@ const _SHR_LRI = String.fromCharCode(0x2066), _SHR_PDI = String.fromCharCode(0x2
 function _sLtr(v) { return _SHR_LRI + String(v) + _SHR_PDI; }
 function _sPlain(s) { return String(s || '').split(_SHR_LRI).join('').split(_SHR_PDI).join(''); }
 function _sMonth(ymd) { // "2026-11-30" -> "November 2026" in the page's language
-  try { return new Intl.DateTimeFormat(_locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(String(ymd).slice(0, 7) + '-15T00:00:00Z')); } catch (_) { return String(ymd).slice(0, 7); }
+  try { return _dtf(_locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(String(ymd).slice(0, 7) + '-15T00:00:00Z')); } catch (_) { return String(ymd).slice(0, 7); }
 }
 
 // ── What is shared ──────────────────────────────────────────────────────────────────────────────
