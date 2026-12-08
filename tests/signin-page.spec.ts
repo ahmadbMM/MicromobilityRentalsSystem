@@ -28,8 +28,8 @@ test('Sign in is the first page: its title, and the line above the form that lea
   // the line sits right on top of the form (Google and Apple are gone, 2026-11-09), plain text: no border, no background
   expect(await page.evaluate(`!!document.querySelector('#auth-modal .auth-switch').nextElementSibling.querySelector('#a-identifier')`)).toBe(true);
   expect(await bar(page).evaluate((el) => { const c = getComputedStyle(el); return [c.borderTopWidth, c.backgroundColor]; })).toEqual(['0px', 'rgba(0, 0, 0, 0)']);
-  // the whole sentence is green (the link's own ink), 16px and centred
-  expect(await bar(page).evaluate((el) => { const c = getComputedStyle(el); return [c.color === getComputedStyle(el.querySelector('button')!).color, c.fontSize, c.textAlign]; })).toEqual([true, '16px', 'center']);
+  // the whole sentence is green (the link's own ink), 17px (the scale's step since the token sweep, 2026-12-08; it was 16px) and centred
+  expect(await bar(page).evaluate((el) => { const c = getComputedStyle(el); return [c.color === getComputedStyle(el.querySelector('button')!).color, c.fontSize, c.textAlign]; })).toEqual([true, '17px', 'center']);
   // arriving does not ring the link as if it were picked
   expect(await page.evaluate('document.activeElement === document.body')).toBe(true);
 });
