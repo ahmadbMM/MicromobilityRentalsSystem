@@ -133,6 +133,8 @@ test.describe('@staff ui30 the bell, Priority and snooze, "/" quick replies', ()
     expect(await page.evaluate(`S._smReply.text`)).toBe(v); // the dialog's own copy follows
     await page.locator('#confirm-modal .sm-wa').click();
     await expect.poll(() => page.evaluate(`(S.fullLog.filter(l=>l.m&&l.m.kind==='whatsapp').pop()||{}).label`)).toBe('WhatsApp: Reminder the day before · Amal Road');
+    // the send marks the message Replied and redraws the dialog (_smReplied): wait for it, or the redraw takes the caret
+    await expect.poll(() => page.evaluate(`_smFind(7).status`)).toBe('replied');
     // Escape closes the list and leaves the words
     await box.evaluate((e: HTMLTextAreaElement) => { e.focus(); e.setSelectionRange(e.value.length, e.value.length); });
     await box.pressSequentially(' /zzz');
