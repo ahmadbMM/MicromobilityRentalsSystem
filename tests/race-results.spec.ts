@@ -1291,10 +1291,10 @@ test.describe('@customer:account race results, the import of a list of every con
     }) as typeof fetch;
     try {
       const post = (await freshModule('functions/api/results-import.js')).onRequestPost as (c: { request: Request; env: Record<string, string> }) => Promise<Response>;
-      const call = async (event: string) => (await post({ request: new Request('https://site.test/api/results-import', { method: 'POST', body: JSON.stringify({ staffToken: 'st', event }) }), env: { SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' } })).json() as { ok: boolean; lists: Row[] };
+      const call = async (event: string) => (await (await post({ request: new Request('https://site.test/api/results-import', { method: 'POST', body: JSON.stringify({ staffToken: 'st', event }) }), env: { SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' } })).json()) as { ok: boolean; lists: Row[] };
       cfg = { key: 'abcdef123456', server: 'my3.raceresult.com', contests: { 1: '5 KM', 2: '2 KM' }, eventname: 'Splash', TabConfig: { Lists: [{ Name: 'Overall', Contest: '0', ID: '672D9B' }] } };
       let j = await call('413324');
-      expect(j.lists.map((l) => [l.contest, l.contestName, (l.groups as Row[])[0].rows[0][2]])).toEqual([['1', '5 KM', 'One'], ['2', '2 KM', 'Two']]);
+      expect(j.lists.map((l) => [l.contest, l.contestName, (l.groups as { rows: string[][] }[])[0].rows[0][2]])).toEqual([['1', '5 KM', 'One'], ['2', '2 KM', 'Two']]);
       expect(asked.filter((x) => x.includes('&f=2%20KM%0C%3CIgnore%3E'))).toHaveLength(1);
       cfg = { key: 'abcdef123456', server: 'my1.raceresult.com', contests: { 1: 'Men 16-29', 5: 'Women 16-29' }, eventname: 'Cycling', TabConfig: { Lists: [{ Name: 'Online|Final', Contest: '0', ID: '8AF0E5' }] } };
       j = await call('395519');
