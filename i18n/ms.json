@@ -12901,5 +12901,17 @@
   "bkCountsAs": "Kira dalam inventori sebagai",
   "bkCountsNone": "Gravel sahaja",
   "bkInclGravel": "termasuk {0} gravel",
-  "bkGravelAs": "{0} dikira sebagai {1}"
+  "bkGravelAs": "{0} dikira sebagai {1}",
+  "wlPageOther": "Lain-lain",
+  "wlNoHeight": "Tiada ketinggian",
+  "wlSzWaitFree": "{0} menunggu · {1} kosong",
+  "wlWaitingN": "{0} menunggu",
+  "wlFitFree": "{0} saiz {1}",
+  "wlEditChoice": "Basikal dan ketinggian",
+  "wlChange": "Tukar",
+  "wlAskTitle": "Basikal mana yang penunggang mahu?",
+  "wlAskSub": "Pilih satu atau lebih, pilihan pertama dahulu.",
+  "wlSameForAll": "Sama untuk semua",
+  "wlPickType": "Pilih sekurang-kurangnya satu jenis basikal.",
+  "wlEmptyPage": "Tiada sesiapa menunggu {0}."
 }

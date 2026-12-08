@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { answerWlAsk } from './helpers/waitlist';
 
 // The desk, 2026-10-05 fixes: Front desk never meets the Saturday side (search, day sheet, the
 // bell, the Staff List's rides and Browse), a walk-up's price follows its bike type, a phone typed
@@ -78,7 +79,8 @@ test.describe('@staff:bookings fix5 desk', () => {
     await page.evaluate('showWlAddModal()');
     await page.locator('#wl-name').fill('Digit Guest');
     await page.locator('#wl-phone').fill('٠٥٥١٢٣٤٥٦٧');
-    await page.evaluate('addDeskWaitlist()');
+    await page.evaluate('addDeskWaitlist();0');
+    await answerWlAsk(page);
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0].phone).toBe('+966551234567');
   });
@@ -96,6 +98,7 @@ test.describe('@staff:bookings fix5 desk', () => {
     await page.mouse.down();
     await page.waitForTimeout(450); // longer than the box's 180 ms close
     await page.mouse.up();
+    await answerWlAsk(page);
     await expect.poll(() => rows.some((r) => r.booking_id === 'k1')).toBe(true);
   });
 

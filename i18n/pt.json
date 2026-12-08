@@ -12901,5 +12901,17 @@
   "bkCountsAs": "Contar no inventário como",
   "bkCountsNone": "Só gravel",
   "bkInclGravel": "incl. {0} gravel",
-  "bkGravelAs": "{0} contadas como {1}"
+  "bkGravelAs": "{0} contadas como {1}",
+  "wlPageOther": "Outras",
+  "wlNoHeight": "Sem altura",
+  "wlSzWaitFree": "{0} à espera · {1} livres",
+  "wlWaitingN": "{0} à espera",
+  "wlFitFree": "{0} em {1}",
+  "wlEditChoice": "Bicicleta e altura",
+  "wlChange": "Alterar",
+  "wlAskTitle": "Que bicicleta o ciclista quer?",
+  "wlAskSub": "Toque num ou mais, a primeira escolha primeiro.",
+  "wlSameForAll": "Igual para todos",
+  "wlPickType": "Escolha pelo menos um tipo de bicicleta.",
+  "wlEmptyPage": "Ninguém está à espera de {0}."
 }

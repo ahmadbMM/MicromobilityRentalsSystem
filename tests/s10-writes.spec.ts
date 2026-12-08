@@ -159,7 +159,7 @@ test('To waitlist sends no W number, paints first, and reads only that row again
     return json(route, [{ id: 'w1', waitlist_num: 7, queue_num: 1 }]);
   });
   const sales = calls(page, /rest\/v1\/cashier_sales/, 'GET');
-  await page.evaluate(`staffToWaitlist('w1');0`);
+  await page.evaluate(`staffToWaitlist('w1',null);0`);
   await expect.poll(() => pats.length).toBe(1);
   expect(pats[0]).toMatchObject({ status: 'waitlist', waitlist_num: null });
   expect(await page.evaluate(`_qGet('w1').status`)).toBe('waitlist');         // painted before the answer
@@ -178,7 +178,7 @@ test('offline, a walk-in and a move wait in the desk outbox and go once the conn
   await page.locator('#walkin-modal [data-wi-type="Road"]').click();
   await page.locator('#walkin-modal .modal-footer button', { hasText: 'Add walk-in' }).click();
   await expect.poll(() => page.evaluate(`_DQ.map(o=>o.kind).join()`)).toBe('walkin');
-  await page.evaluate(`staffToWaitlist('w1');0`);
+  await page.evaluate(`staffToWaitlist('w1',null);0`);
   await expect.poll(() => page.evaluate(`_DQ.map(o=>o.kind).join()`)).toBe('walkin,move');
   expect(await page.evaluate(`getQueue().some(e=>e.name==='Walk Off')`)).toBe(true); // on the roster while it waits
   expect(await page.evaluate(`_qGet('w1').status`)).toBe('waitlist');

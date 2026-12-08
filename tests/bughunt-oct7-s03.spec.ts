@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/supabase';
+import { answerWlAsk } from './helpers/waitlist';
 
 // Bug hunt 2026-10-07 (registration fields to the row menus): the fixes that a spec can hold.
 
@@ -38,6 +39,7 @@ test.describe('@staff:bookings staff list: Enter acts on a search only', () => {
     // a search parks the account it names in full
     await page.locator('#mw-name').fill('newest account');
     await page.locator('#mw-name').press('Enter');
+    await answerWlAsk(page); // the bike pop-up (2026-12-08)
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0].name).toBe('Newest Account');
   });
@@ -60,6 +62,7 @@ test.describe('@staff:bookings staff list: Enter acts on a search only', () => {
     await page.locator('#mw-name').fill('Ali');
     await expect(page.locator('#mw-suggest .mw-sug')).toHaveCount(1); // Alia Saleh holds "ali"
     await page.locator('#mw-name').press('Enter');
+    await answerWlAsk(page); // the bike pop-up (2026-12-08)
     await expect.poll(() => rows.length).toBe(1);
     expect(rows[0].name).toBe('Ali');
     await expect(page.locator('#mw-name')).toHaveValue(''); // the first add has landed (it empties the form): type the next after it
@@ -67,6 +70,7 @@ test.describe('@staff:bookings staff list: Enter acts on a search only', () => {
     await page.locator('#mw-name').fill('Alia Saleh');
     await page.locator('#mw-phone').fill('0551234567');
     await page.locator('#mw-name').press('Enter');
+    await answerWlAsk(page);
     await expect.poll(() => rows.length).toBe(2);
     expect(rows[1].name).toBe('Alia Saleh');
     expect(rows[1].phone).toBe('+966551234567');

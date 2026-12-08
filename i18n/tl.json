@@ -12901,5 +12901,17 @@
   "bkCountsAs": "Bilangin sa inventory bilang",
   "bkCountsNone": "Gravel lang",
   "bkInclGravel": "kasama ang {0} gravel",
-  "bkGravelAs": "{0} na binilang bilang {1}"
+  "bkGravelAs": "{0} na binilang bilang {1}",
+  "wlPageOther": "Iba pa",
+  "wlNoHeight": "Walang taas",
+  "wlSzWaitFree": "{0} naghihintay · {1} bakante",
+  "wlWaitingN": "{0} naghihintay",
+  "wlFitFree": "{0} sa {1}",
+  "wlEditChoice": "Bisikleta at taas",
+  "wlChange": "Palitan",
+  "wlAskTitle": "Anong bisikleta ang gusto ng rider?",
+  "wlAskSub": "Pumili ng isa o higit pa, una ang unang pili.",
+  "wlSameForAll": "Pareho sa lahat",
+  "wlPickType": "Pumili ng kahit isang uri ng bisikleta.",
+  "wlEmptyPage": "Walang naghihintay ng {0}."
 }

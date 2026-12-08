@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { answerWlAsk } from './helpers/waitlist';
 
 // The Staff List (the Waitlist view of Bookings) is worked at speed through an arrival rush.
 // These pin what the review found it could not take: a stored id that breaks out of an inline
@@ -96,7 +97,8 @@ test('a double-click on Add puts the party on the list once', async ({ page }) =
   await page.evaluate(`showWlAddModal()`);
   await page.locator('#wl-name').fill('Family Head');
   await page.locator('#wl-phone').fill('0551234567');
-  await page.evaluate(`Promise.all([addDeskWaitlist(),addDeskWaitlist()])`);
+  await page.evaluate(`Promise.all([addDeskWaitlist(),addDeskWaitlist()]);0`);
+  await answerWlAsk(page);
   await expect.poll(() => rows.length).toBe(1);
   await page.waitForTimeout(300);
   expect(rows.length).toBe(1);
@@ -123,6 +125,7 @@ test('adding a walk-up empties the boxes for the next name', async ({ page }) =>
   await page.locator('#mw-name').fill('Walk Up Guest');
   await page.locator('#mw-phone').fill('0553334444');
   await page.locator('#mw-phone').press('Enter');
+  await answerWlAsk(page);
   await expect.poll(() => rows.length).toBe(1);
   expect(rows[0].phone).toBe('+966553334444'); // stored in the one form every phone is (bug hunt 2026-10-28)
   await expect(page.locator('#mw-name')).toHaveValue('');

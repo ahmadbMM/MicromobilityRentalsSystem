@@ -26,7 +26,7 @@ export const STAFF_HOSTS = new Set(['view-staff', 'tab-queue', 'tab-waitlist', '
   'tab-workshop', 'tab-messages', 'tab-ambassadors', 'tab-volunteers', 'tab-vendors', 'tab-team', 'tab-settings', 'tab-dashboard', 'tab-bikes',
   'pin-modal', 'bike-modal', 'checkin-modal', 'edit-price-modal', 'optlist-modal', 'return-pay-modal', 'return-modal', 'cust-modal',
   'bike-profile-modal', 'cashier-modal', 'receipt-edit-modal', 'team-mgr-modal', 'cancel-reason-modal', 'walkin-modal', 'op-gate-modal',
-  'wl-add-modal', 'comm-add-modal', 'rider-walkin-modal', 'jcc-group-modal', 'group-edit-modal', 'new-acct-modal', 'booking-edit-modal',
+  'wl-add-modal', 'wl-ask-modal', 'comm-add-modal', 'rider-walkin-modal', 'jcc-group-modal', 'group-edit-modal', 'new-acct-modal', 'booking-edit-modal',
   'booking-note-modal', 'print-opts-modal', 'qnum-edit-modal', 'reschedule-modal', 'scan-modal', 'rider-modal', 'rider-report-modal',
   // the dialog hosts the sections draw for themselves (Store, Payments, Marketplace, Lockers, Ask, the desk; ui30, 2026-11-30)
   'sto-modal', 'sto-dlg', 'sto-pe', 'pay-rf', 'xp-pk', 'sps-dlg', 'sps-sup', 'sps-cam', 'spc-dlg', 'mk-modal', 'mks-pop', 'lk-as', 'lk-modal', 'lk-rent',

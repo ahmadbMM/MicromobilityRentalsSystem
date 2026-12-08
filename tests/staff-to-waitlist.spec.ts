@@ -40,7 +40,7 @@ test('a waiting booking offers Move to waitlist; a waitlisted one does not', asy
 test('Move to waitlist puts the booking at the end of the line, guarded on waiting', async ({ page }) => {
   await open(page);
   const writes = patches(page);
-  await page.evaluate(`staffToWaitlist('e1')`);
+  await page.evaluate(`staffToWaitlist('e1',null)`);
   await expect.poll(() => writes.find((w) => /"status":"waitlist"/.test(w))).toBeTruthy();
   const w = writes.find((x) => /"status":"waitlist"/.test(x))!;
   expect(w).toContain('id=eq.e1');

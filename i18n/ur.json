@@ -12901,5 +12901,17 @@
   "bkCountsAs": "انوینٹری میں بطور شمار کریں",
   "bkCountsNone": "صرف گریول",
   "bkInclGravel": "بشمول {0} گریول",
-  "bkGravelAs": "{0} بطور {1} شمار"
+  "bkGravelAs": "{0} بطور {1} شمار",
+  "wlPageOther": "دیگر",
+  "wlNoHeight": "قد نہیں",
+  "wlSzWaitFree": "{0} منتظر · {1} دستیاب",
+  "wlWaitingN": "{0} منتظر",
+  "wlFitFree": "{0} سائز {1} میں",
+  "wlEditChoice": "سائیکل اور قد",
+  "wlChange": "تبدیل",
+  "wlAskTitle": "سوار کون سی سائیکل چاہتا ہے؟",
+  "wlAskSub": "ایک یا زیادہ چنیں، پہلی پسند پہلے۔",
+  "wlSameForAll": "سب کے لیے یہی",
+  "wlPickType": "کم از کم ایک قسم کی سائیکل چنیں۔",
+  "wlEmptyPage": "{0} کے لیے کوئی منتظر نہیں۔"
 }

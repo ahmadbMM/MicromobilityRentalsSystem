@@ -3333,6 +3333,37 @@ route lists in functions/_middleware.js, service-worker.js, scripts/serve.mjs), 
   A walk-up handed a bike from the list goes to the list's picked ride while the section is open (`_aimedMw`).
 - `tests/desk-waitlist.spec.ts`, `tests/paths.spec.ts`, `tests/queue-view-memory.spec.ts`.
 
+## The Waitlist by bike (2026-12-08)
+
+The user: "divide it into hybrid mountain road pages, when staff adds a booking to waitlist ask him what type of bike do
+the customer want allow to select one or more selections and if more than one selection was chosen put them in all
+sections in order and make sure all bookings in waitlist show the bike size and customer height".
+- **Pages**: All, Hybrid, Mountain, Road, and Other (Kids, a rider's own bike, a ride with no bike; its pill shows only
+  while it holds someone or is open). `S._wlPage`, `_wlSetPage`, `SUB_PATHS.waitlist` (`/waitlist/hybrid`, `/mountain`,
+  `/road`, `/other`), the pills `_wlPagesHtml` (counts) in `#wl-pg-host`, which a list-only repaint redraws too. A bike
+  page has a summary under the pills (`_wlPageSumHtml`): riders waiting, bikes free, and per fitted size waiting vs free.
+- **Choices**: `desk_waitlist.bike_types` (text[], first choice first) and `desk_waitlist.height` (migration
+  20261209130000, both DBs 2026-12-08). `bike_type` keeps the first choice for every older reader. `_wlChoices(w)` falls
+  back to the parked booking's type, else `bike_type`. Road Carbon waits on Road (PREMIUM_TIERS); Any waits on every
+  bike page. `_mwGroups` filters by page (`_wlPageMatch`) after the session filter, so a rider keeps their list place
+  among the others on every page of theirs, and a position typed on a page moves them among that page's riders only.
+- **Every row** (`_wlBikeCell`): height (`_wlHeight`: the booking's, else the row's) or a "No height" button, the choices
+  numbered in order with the fitted size on each (`_wlFitTxt`, bikeFit; staff only), the page's choice underlined, bikes
+  free of that type and of that size (`_wlFreeBikes`; `_wlFree(sid)` is another, older function), and Change (`mwEditChoice`). The old one-type select is gone.
+- **The bike pop-up** (`_wlAsk`, `#wl-ask-modal`, resolves answers or null): one block per rider, type tiles in tap order
+  (Any and Own stand alone, `_wlaClean`), height 100-250 cm required unless Own, sizes shown live, Same for everyone on a
+  party. Asked by: Move to waitlist (`staffToWaitlist(id, ans)`: the booking then goes on the section too, quietly;
+  its undo takes the row off), the picker / ⋯ "To staff list" / check-in window (`mwFromBooking` asks, `_mwPark(id,
+  ansBy, quiet)` parks; with answers only the bookings answered for), a typed walk-up (`addManagedWl(ans)`), a saved
+  account (`mwPickCustomer(id, ans)`), and Add to waitlist (the form keeps names and phone; Add opens the pop-up, closing
+  it returns to the form). A parked booking takes the first choice (`_mwBookingType`, the roster's repricing rule) and
+  the height with its size (`_wlBookingTake`). A ride with no bike asks nothing. Passing `null` as the answer skips it.
+- **Hand-over** (`_giveDeskBike`): on a bike page the walk-up is booked on that page's choice (`_wlTypeOn`), else the
+  first; height from the row, else the account; an unpaid row at its first choice's fare takes the new type's fare
+  (`_wlGivePrice`).
+- Not folded in: bookings the capacity rule waitlisted stay on Bookings until staff park them (the 2026-09-16 rule).
+- `tests/waitlist-by-bike.spec.ts`; `tests/helpers/waitlist.ts` `answerWlAsk` answers the pop-up in specs.
+
 ## A circuit night's waitlist collects later (2026-11-03)
 
 The owner: "show jcc waitlisted bookings that they collect their bikes on 9:15 and make it clear that they are
