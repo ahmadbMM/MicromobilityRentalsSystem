@@ -8892,6 +8892,9 @@ body:not(.view-staff) .ticket-card.ev-snd96{
 /* The page behind the page: the root carries the old dark theme for the staff side; a rider's
    canvas (overscroll, a phone's forced-dark heuristics) is paper and light-only. */
 html:has(> body:not(.view-staff)){--root-paper:#FBF9F4;background:var(--root-paper);color-scheme:only light;}
+/* the line above lost to :root[data-theme="dark"]{color-scheme:dark} (a pseudo-class outweighs it), so the rider's root was dark to the browser: said again at a weight that wins (the UX round, 2026-12-08). The skins below still follow and still win. */
+html:root:has(> body:not(.view-staff)){color-scheme:only light;}
+html:root:has(> body.snd96:not(.view-staff)){color-scheme:only dark;} /* the National Day skin is dark, as its root was */
 
 /* ── One family, inherited everywhere: no motorsport face on labels, no Arial in buttons ── */
 body:not(.view-staff) *:not(:where(.landing-event-card,.landing-event-card *)){font-family:inherit;}
@@ -8961,6 +8964,21 @@ body:not(.view-staff) .cu-ic{flex:none;vertical-align:-3px;}
 body:not(.view-staff) .cust-back-btn{min-height:44px;color:var(--ink-2);font-size:var(--fs-15);font-weight:600;gap:4px;}
 /* the wizard's own Back sits in its footer from step two; the page Back would be a second one */
 body:not(.view-staff):has(#tab-register.active .cu-foot) #cust-back-btn{display:none;}
+/* ── The UX round, 2026-12-08: Back inside flows only, the home's fixed order, the empty list, thumbnails, the first booking's pop-up ── */
+body:not(.view-staff) .cust-back-btn[hidden]{display:none;}
+body:not(.view-staff) #land-events .land-next{max-width:none;margin:0 0 4px;}
+body:not(.view-staff) #land-events .land-today+.land-next{margin-top:14px;}
+body:not(.view-staff) .land-more{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:14px 0 0;padding:0 18px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-15);font-weight:600;text-align:start;cursor:pointer;}
+body:not(.view-staff) .land-more:hover{background:var(--card-2);}
+body:not(.view-staff) .land-more:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+body:not(.view-staff) #land-events :is(.landing-events-grid,.land-more,.lq-skel)+:is(.mch-card,.svy-card,#land-free-rides,.feat-land){margin-top:24px;}
+body:not(.view-staff) #tab-register .cu-empty .orm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:4px 0 0;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;background:var(--card);color:var(--go);font:inherit;font-size:var(--fs-15);font-weight:600;cursor:pointer;}
+body:not(.view-staff) #tab-register .cu-empty .orm-btn:hover{background:var(--go-wash);}
+body:not(.view-staff) .thumb-btn{display:inline-flex;flex:none;margin:0;padding:0;border:0;border-radius:var(--r-chip);background:transparent none;color:inherit;font:inherit;cursor:zoom-in;}
+body:not(.view-staff) .thumb-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+body:not(.view-staff) .ktb-doc .thumb-btn{display:block;width:100%;}
+body:not(.view-staff) .fbp-dlg .fbp-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:16px 0 0;}
+body:not(.view-staff) .fbp-dlg .fbp-wal{margin:12px 0 0;}
 
 /* ── Chips: neutral; picked is ink with the neon dot (neon on the dark fill, as the brand says) ─── */
 body:not(.view-staff) .toggle-btn{background:var(--card);border:1px solid var(--line-2);border-radius:var(--r-ctl);color:var(--ink);font-weight:600;min-height:44px;}

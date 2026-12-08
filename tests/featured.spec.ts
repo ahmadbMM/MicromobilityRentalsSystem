@@ -106,9 +106,9 @@ test.describe('@customer:featured Featured dates', () => {
     await expect(card.locator('.feat-foot')).toContainText('SILKDEER');
     await expect(card.locator('.feat-foot')).toContainText('with Jassim Alsaady');
     await expect(card).not.toContainText(/ride|bike/i);
-    // above the event tiles, which are all still there
+    // under the event tiles (the home's fixed order, 2026-12-08), which are all still there
     const [f, tiles] = await Promise.all([sec.boundingBox(), page.locator('#land-events .landing-events-grid').boundingBox()]);
-    expect(f && tiles && f.y + f.height <= tiles.y).toBeTruthy();
+    expect(f && tiles && tiles.y + tiles.height <= f.y).toBeTruthy();
     await expect(page.locator('#land-events .landing-events-grid .landing-event-card')).toHaveCount(2);
   });
 

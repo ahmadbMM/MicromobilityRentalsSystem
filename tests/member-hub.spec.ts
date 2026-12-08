@@ -146,11 +146,11 @@ test.describe('@customer:members the Community tab', () => {
     await member(page);
     expect([...new Set(sent.map((x) => x.fn).filter((f) => (f.startsWith('hub_') && f !== 'hub_pulse' && f !== 'hub_plan' && f !== 'hub_season') || f === 'member_directory'))]).toEqual(['hub_feed']); // hub_pulse is the app's own light read (tests/community-reach-app.spec.ts); hub_plan is the Saturdays card's own, asked beside the feed, never before it (tests/plan-saturdays.spec.ts); hub_season is Ramadan's dates for the tab's season look, kept on the phone for six hours (tests/ramadan-season.spec.ts)
     await expect(page.locator('#hub-nav, .hub-tab, #tab-members .mb-row, #mb-q')).toHaveCount(0);
-    await expect(page.locator('#cust-back-btn')).toBeVisible(); // the Community tab keeps the page's Back (the user, 2026-11-11)
+    await expect(page.locator('#cust-back-btn')).toBeHidden(); // a tab's own page has no Back: the tab bar is the way out (the UX round, 2026-12-08; it kept one from 2026-11-11)
     await expect(page.locator('#hub-body')).not.toContainText(/kudos|No challenge is running/i);
     expect(await page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')).toBe(true);
     await page.evaluate(`setCustTab('myrides')`);
-    await expect(page.locator('#cust-back-btn')).toBeVisible();
+    await expect(page.locator('#cust-back-btn')).toBeHidden();
   });
 
   test('the next session to book opens Reserve on it; a session for the other gender is not offered', async ({ page }) => {

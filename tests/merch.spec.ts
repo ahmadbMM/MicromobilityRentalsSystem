@@ -79,7 +79,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await rider(page, db);
     const card = page.locator('#land-events > .mch-card');
     await expect(card).toBeVisible();
-    await expect(page.locator('#land-events > *').first()).toHaveClass(/mch-card/);
+    await expect(page.locator('#land-events > .landing-events-grid ~ .mch-card')).toHaveCount(1); // under the event tiles, never above the ticket or the next ride (the home's fixed order, 2026-12-08)
     await expect(card).toContainText('MMC x KAUST');
     await expect(card).toContainText('KAUST Triathlon on Fri 4 Dec');
     const pop = page.locator('#mch-pop .mch-pop');

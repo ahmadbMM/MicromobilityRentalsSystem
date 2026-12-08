@@ -284,6 +284,7 @@ function _hubRender() {
   _akListFetch();
   _intFetch();
   if (typeof _chtFabPaint === 'function') _chtFabPaint(); // the chat's button: its count, and hidden while the chat is open
+  if (typeof _custBackSync === 'function') _custBackSync(); // the page's Back: inside a page of the tab only (2026-12-08)
   // An open's first read goes at once, the copy on the phone painted meanwhile. A failed read (the copy kept and marked
   // stale, or none at all) is tried again two minutes on too, not only by Retry.
   if ((S._hubVisit && S._hubVisit.due && !S._hubVisit.sent) || !h || (d && !h.stale && Date.now() - h.at >= 12e4) || ((h.stale || !d) && Date.now() - (h.failAt || 0) >= 12e4)) _hubFetch();

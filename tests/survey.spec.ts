@@ -92,7 +92,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     const db = newDb();
     await rider(page, db);
     await expect(card(page)).toBeVisible();
-    await expect(page.locator('#land-events > *').first()).toHaveClass(/svy-card/); // no collection: the card leads
+    await expect(page.locator('#land-events > .landing-events-grid ~ .svy-card')).toHaveCount(1); // under the event tiles (the home's fixed order, 2026-12-08)
     await expect(card(page)).toContainText('Rider survey 2026');
     await expect(card(page)).toContainText('12 questions · about 5 min'); // the member version's numbers
     await expect(popup(page)).toBeVisible();
@@ -159,9 +159,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     await rider(page, db, { merch: true });
     await expect(page.locator('#land-events > .mch-card')).toBeVisible();
     await expect(card(page)).toBeVisible();
-    const kids = page.locator('#land-events > *');
-    await expect(kids.nth(0)).toHaveClass(/mch-card/); // the collection stays first
-    await expect(kids.nth(1)).toHaveClass(/svy-card/);
+    await expect(page.locator('#land-events > .landing-events-grid ~ .mch-card + .svy-card')).toHaveCount(1); // under the event tiles (2026-12-08), the collection first
     const up = () => page.evaluate(`[!!document.querySelector('#mch-pop .mch-pop'),!!document.querySelector('#svy-pop .svy-pop')]`) as Promise<boolean[]>;
     await expect.poll(async () => (await up()).filter(Boolean).length).toBe(1);
     for (let i = 0; i < 6; i++) { await page.evaluate(`renderLandingAvail()`); expect((await up()).filter(Boolean).length).toBe(1); } // repaints never add the other
