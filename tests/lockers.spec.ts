@@ -122,6 +122,7 @@ test.describe('@staff:lockers the Lockers section', () => {
     const seen = calls(page);
     await staff(page, { locker_rentals: [], 'rpc:staff_locker_reserve': { ok: true, id: 'R9', booking_id: 'q2', addons: '[{"id":"locker","qty":1,"p":15}]' } });
     await page.evaluate(`setStaffTab('queue');showCheckinModal('q2')`);
+    await page.locator('#checkin-modal #ci-more-btn').click(); // the offer to add a locker is under More details since 2026-12-08
     const box = page.locator('#lk-ci');
     await expect(box.getByRole('button')).toHaveCount(3);
     await box.getByRole('button', { name: '6 PM - 11 PM' }).click(); // both periods read as one span (the owner, 2026-11-09)

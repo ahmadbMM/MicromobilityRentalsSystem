@@ -135,6 +135,7 @@ test('the Saturday check-in asks the type and the group, with Cancel, Waiting an
 test('a JCC check-in keeps its full modal', async ({ page }) => {
   await staffBoot(page, JCC, [row('j', JCC)]);
   await page.evaluate(`showCheckinModal('j')`);
+  await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
   await expect(page.locator('#checkin-modal .ci-outcomes')).toBeVisible();
   await expect(page.locator('#checkin-modal .rg-field')).toHaveCount(0);
 });

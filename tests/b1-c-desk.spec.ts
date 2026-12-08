@@ -120,6 +120,7 @@ test.describe('@staff:bookings b1-c check-in panel (2026-10-28)', () => {
   test('the chosen outcome is drawn pressed with a tick, never filled like Confirm', async ({ page }) => {
     await boot(page, { sessions: [jcc('s1', D1)], queue_entries: [bk('e1', 's1', D1, 7, { name: 'Quick Rider' })] });
     await page.evaluate(`showCheckinModal('e1')`);
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     const out = (v: string) => page.locator(`#checkin-modal #ci-out-${v}`);
     await expect(out('checkin')).toHaveAttribute('aria-checked', 'true');
     await expect(out('checkin').locator('svg')).toHaveCount(1);          // the tick

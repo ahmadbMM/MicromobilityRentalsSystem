@@ -12874,5 +12874,7 @@
   "bkCountsAs": "Contar no inventário como",
   "bkCountsNone": "Só gravel",
   "bkInclGravel": "incl. {0} gravel",
-  "bkGravelAs": "{0} contadas como {1}"
+  "bkGravelAs": "{0} contadas como {1}",
+  "ckxMore": "Mais detalhes",
+  "ckxNoMatch": "Nenhuma reserva de hoje corresponde."
 }

@@ -12874,5 +12874,7 @@
   "bkCountsAs": "Kira dalam inventori sebagai",
   "bkCountsNone": "Gravel sahaja",
   "bkInclGravel": "termasuk {0} gravel",
-  "bkGravelAs": "{0} dikira sebagai {1}"
+  "bkGravelAs": "{0} dikira sebagai {1}",
+  "ckxMore": "Butiran lanjut",
+  "ckxNoMatch": "Tiada tempahan hari ini yang sepadan."
 }

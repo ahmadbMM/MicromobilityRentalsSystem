@@ -145,7 +145,9 @@ test.describe('@staff:bookings s1010 desk', () => {
     await page.evaluate(`showCheckinModal('${W}')`);
     const m = page.locator('#checkin-modal');
     await expect(m.locator('#dlgt-checkin .ci-ttag')).toHaveText('Waitlist');
-    await expect(m.locator('#ci-confirm')).toContainText(/Confirm · Paid SAR 75/);
+    await expect(m.locator('#ci-confirm')).toHaveText('Confirm · Paid'); // the amount is said once, on the payment line (2026-12-08)
+    await expect(m.locator('#ci-money')).toContainText('SAR 75');
+    await m.locator('#ci-more-btn').click();
     await expect(m.locator('#ci-out-waiting')).toHaveText('Save, check in later');
   });
 

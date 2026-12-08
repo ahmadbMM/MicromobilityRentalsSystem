@@ -122,7 +122,7 @@ test('staff checking a swimmer in are offered no bike', async ({ page }) => {
   await page.goto('/');
   await waitForSb(page);
   await page.waitForFunction(`getQueue().length>0`);
-  await page.evaluate(`showCheckinModal('q1')`);
+  await page.evaluate(`showCheckinModal('q1');S._ciMore=true;renderCheckinModal()`); // the Status choice is under More details since 2026-12-08
   const html = await page.evaluate(`document.getElementById('checkin-modal').innerHTML`) as string;
   expect(html).not.toContain('openModal(');       // no route into the bike picker
   expect(html).toContain('ci-out-checkin');        // but they can still be marked as here:

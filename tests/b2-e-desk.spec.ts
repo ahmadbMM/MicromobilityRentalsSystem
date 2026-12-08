@@ -356,6 +356,7 @@ test.describe('@staff:bookings b2-e emergency contact and the waiver at the desk
     expect(await menu('e1')).toContain(`_runEmShow('c1')`); // a circuit night, not only runs and races
     expect((await menu('e2')).some((r) => r.startsWith('_runEmShow'))).toBe(false); // a walk-in with no account
     await page.evaluate(`showCheckinModal('e1')`);
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     await page.locator('#checkin-modal #ci-em').click();
     const dlg = page.locator('#confirm-modal [role="dialog"]');
     await expect(dlg).toContainText('Mona Ali');

@@ -12874,5 +12874,7 @@
   "bkCountsAs": "Bilangin sa inventory bilang",
   "bkCountsNone": "Gravel lang",
   "bkInclGravel": "kasama ang {0} gravel",
-  "bkGravelAs": "{0} na binilang bilang {1}"
+  "bkGravelAs": "{0} na binilang bilang {1}",
+  "ckxMore": "Higit pang detalye",
+  "ckxNoMatch": "Walang booking ngayong araw na tumutugma."
 }

@@ -54,7 +54,7 @@ async function boot(page: Page, fixtures: Record<string, unknown> = {}) {
   await page.waitForFunction('S.dataLoaded===true');
 }
 const openCheckin = (page: Page, id: string) =>
-  page.evaluate(`S.staffTab='queue';renderStaffQueue();showCheckinModal(${JSON.stringify(id)})`);
+  page.evaluate(`S.staffTab='queue';renderStaffQueue();showCheckinModal(${JSON.stringify(id)});S._ciMore=true;renderCheckinModal()`); // Add a booking and To staff list are under More details since 2026-12-08
 const scan = (page: Page, code: string) => page.evaluate(`_onScanPayload(${JSON.stringify(code)})`);
 // Headless has no camera: let its error land first so it cannot overwrite what a scan says.
 const cameraSettled = (page: Page) => expect(page.locator('#scan-msg')).toContainText(/camera/i, { timeout: 15000 });
