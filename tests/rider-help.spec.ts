@@ -181,7 +181,7 @@ test.describe('@customer:account Help', () => {
     await expect(page.locator('#rh-help .rh-q p').nth(3)).toHaveText('No. Helmets are required. One comes with every bike.');
     await expect(page.locator('#rh-help .rh-talk-wa')).toHaveAttribute('href', 'https://wa.me/966566668818');
     await expect(page.locator('#rh-help .rh-talk-call')).toHaveAttribute('href', 'tel:+966566668818');
-    await expect(page.locator('#rh-help').getByLabel('Your message')).toHaveCSS('font-size', '16px');
+    await expect(page.locator('#rh-help').getByLabel('Your message')).toHaveCSS('font-size', /^1[67]px$/); // 16px or more: a phone's fields take the scale's 17px step since the token sweep (2026-12-08)
     if (process.env.SHOT_DIR) await page.locator('#acc-pg-help').screenshot({ path: `${process.env.SHOT_DIR}/rh-page-${test.info().project.name}.png` });
     // the address opens it too
     await page.goto('/account/help');

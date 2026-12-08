@@ -99,7 +99,7 @@ test.describe('@customer:bookings Report a bike problem on the ticket', () => {
     await expect(dlg(page).locator('.brp-opt')).toHaveText(['Brakes', 'Gears', 'Tyre', 'Chain', 'Saddle', 'Lights', 'Other']);
     await expect(dlg(page).locator('input[name="brp-bike"]')).toHaveCount(0); // one bike: nothing to choose
     await expect(dlg(page).getByLabel('Note (optional)')).toHaveAttribute('maxlength', '300');
-    await expect(dlg(page).getByLabel('Note (optional)')).toHaveCSS('font-size', '16px'); // the riders' own field size: a phone does not zoom in on it
+    await expect(dlg(page).getByLabel('Note (optional)')).toHaveCSS('font-size', /^1[67]px$/); // the riders' own field size, 16px or more (a phone's fields take the scale's 17px step since the token sweep, 2026-12-08): a phone does not zoom in on it
     // centred at every width, never a sheet at the foot
     const box = (await dlg(page).boundingBox())!, vp = page.viewportSize()!;
     expect(Math.abs(box.x + box.width / 2 - vp.width / 2)).toBeLessThan(2);

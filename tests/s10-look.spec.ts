@@ -16,7 +16,7 @@ test.describe('the build check on the staff CSS (item 27)', () => {
     const cases: [string, string, boolean][] = [
       ['font-size', '14px', true], ['font-size', 'var(--sf-fs-sm)', false], ['font-size', 'var(--staff-fs-sm,12px)', false],
       ['font', '700 13px/1.2 var(--font-body)', true], ['font-weight', '800', true], ['font-weight', '600', false],
-      ['border-radius', '6px', true], ['border-radius', '8px 8px 4px 4px', true], // since the token sweep (2026-12-08) the ladder's own numbers are written as its --sf-r-* tokens too ['border-radius', '50%', false], ['border-radius', 'var(--sf-r-pill)', false],
+      ['border-radius', '6px', true], ['border-radius', '8px 8px 4px 4px', true], ['border-radius', '50%', false], ['border-radius', 'var(--sf-r-pill)', false], // 8px 8px 4px 4px: since the token sweep (2026-12-08) the ladder's own numbers are written as its --sf-r-* tokens too
     ];
     const got = JSON.parse(mod(`console.log(JSON.stringify(${JSON.stringify(cases)}.map(([p, v]) => m.badDecl(p, v) !== '')))`));
     expect(got).toEqual(cases.map((c) => c[2]));
