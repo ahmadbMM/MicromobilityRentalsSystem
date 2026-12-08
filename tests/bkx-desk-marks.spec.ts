@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
-// The Bookings round of 2026-12-08, items 22, 25 and 26 (migration 20261208250000_bkx_desk_marks):
+// The Bookings round of 2026-12-08, items 22, 25 and 26 (migration 20261208237000_bkx_desk_marks):
 //  22  the WhatsApp mark: opening a rider's chat from Bookings records who and when on the booking (wa_by / wa_at); the
 //      row's icon and the ⋯ pop-up say it, and it reaches the other desks as any column.
 //  25  the return's outcome: OK is still the sheet's own answer; Damaged files the bike for Workshop (bike_reports); Out

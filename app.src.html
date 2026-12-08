@@ -3676,7 +3676,7 @@ function entryFromDB(e){
     remindedAt:e.reminded_at===undefined?undefined:(e.reminded_at||null),remindedKind:e.reminded_kind||null, // the last ride reminder staff sent, and which (20261009225000); undefined: read without the column
     comingAt:e.coming_at===undefined?undefined:(e.coming_at||null), // "Still coming?": when the rider said they are coming (booking_coming, 20261114080200); undefined: read without the column
     lateMin:e.late_min===undefined?undefined:(Number(e.late_min)||null),lateAt:e.late_at||null, // "Running late": about how late, and when said (booking_late, 20261119600100); undefined: read without the column
-    waBy:e.wa_by||null,waAt:e.wa_at===undefined?undefined:(e.wa_at||null),srlBy:e.srl_by||null,srlAt:e.srl_at===undefined?undefined:(e.srl_at||null), // the desk's marks (bkx, 20261208250000): who last opened this rider's WhatsApp and when; staff marked the rider running late; undefined: read without the column
+    waBy:e.wa_by||null,waAt:e.wa_at===undefined?undefined:(e.wa_at||null),srlBy:e.srl_by||null,srlAt:e.srl_at===undefined?undefined:(e.srl_at||null), // the desk's marks (bkx, 20261208237000): who last opened this rider's WhatsApp and when; staff marked the rider running late; undefined: read without the column
     bikeReportAt:e.bike_report_at===undefined?undefined:(e.bike_report_at||null), // "Report a bike problem": the rider's last report on this booking (bike_report, 20261114081500); undefined: read without the column
     // The waiver the row was agreed under. null when the row says it has none (a rider added at the
     // desk), undefined when the read did not carry the column: only a known null asks (_pendingWaiver).
@@ -20214,7 +20214,7 @@ function _waLog(url,src){
   if(S._ah)setTimeout(()=>{if(S._ah){S._ah.sig=null;_ahRender();}},0); // its Messages sent, once the tap has opened the chat
 }
 // The WhatsApp mark (bkx 22, 2026-12-08): the booking keeps who last opened its rider's chat and when (queue_entries.wa_by /
-// wa_at, 20261208250000), so two desks do not message the same rider. Written from _waLog, which every wa.me tap and every
+// wa_at, 20261208237000), so two desks do not message the same rider. Written from _waLog, which every wa.me tap and every
 // helper that opens a chat passes through; the row's icon and the ⋯ pop-up say it (_wamTxt), and the live channel carries
 // it to the other devices as any column. Nothing is written before the column is on the database.
 function _wamSet(e){
@@ -41365,7 +41365,7 @@ function _ltrMark(e){const m=_ltrMin(e);return m==null?'':`<span class="rq-ltr">
 // Running late (the customer round, 2026-11-19, item 1): the rider said on their ticket that they are about 10, 20 or 30
 // minutes late (_rlMin, booking_late). Said first on the status cell's second line until they are checked in, and in the check-in drawer.
 // Running late, set by staff (bkx 26, 2026-12-08): the rider told the desk (a call, a message) and staff marked the booking
-// from its ⋯ menu (queue_entries.srl_at / srl_by, 20261208250000). Only on a waiting rider; the database clears it at the
+// from its ⋯ menu (queue_entries.srl_at / srl_by, 20261208237000). Only on a waiting rider; the database clears it at the
 // check-in. It reads where the rider's own answer reads (the status cell, the check-in), sits in the same filter, and such a
 // rider is left out of Select all, of the "Running late?" message and is named in the close-out's list.
 function _srlOn(e){return !!e&&e.status==='waiting'&&!e.checkedInAt&&!!e.srlAt;}
@@ -61727,7 +61727,7 @@ function _retHeldHtml(e){
   const ids=getAssignedBikeIds(e),h=ids.length?getQueue().filter(x=>x.id!==e.id&&x.status==='waiting'&&getAssignedBikeIds(x).some(b=>ids.includes(b))):[];
   return h.length?` <b class="ret-held">${esc(t('retOutHeld'))} ${h.map(x=>`<bdi>#${esc(String(x.queueNum??''))} ${esc(x.name||'')}</bdi>${x.sessionDate?' · '+esc(shortDate(x.sessionDate)):''}`).join(', ')}</b>`:'';
 }
-// Damaged at return: one open report per bike for Workshop. A database before 20261208250000 refuses the insert and nothing
+// Damaged at return: one open report per bike for Workshop. A database before 20261208237000 refuses the insert and nothing
 // is said: the condition, the note and the picture are on the bike's own record as before.
 async function _retTicket(id,bikeIds,notes,photo){
   const e=_qGet(id)||{},note=('Return: damaged'+(notes?' · '+notes:'')).slice(0,300);
@@ -75714,7 +75714,7 @@ async function _brLoad(){
   const W=_ws();if(W.brBusy||W.brOff||!sb)return;W.brBusy=true;
   const sig=()=>W.br?W.br.map(r=>r.id+'@'+r.updated_at).join():null,was=sig();
   let r;try{r=await _pagedAll(()=>sb.from('bike_reports').select(BR_COLS+(W.brNoPh?'':',photo')).or('status.eq.open,created_at.gte.'+new Date(Date.now()-7776e6).toISOString()).order('created_at',{ascending:false}).order('id'));}catch(e){r={error:e};}
-  if(r.error&&String(r.error.code)==='42703'&&!W.brNoPh){W.brNoPh=true;W.brBusy=false;return _brLoad();} // no photo column yet (before 20261208250000)
+  if(r.error&&String(r.error.code)==='42703'&&!W.brNoPh){W.brNoPh=true;W.brBusy=false;return _brLoad();} // no photo column yet (before 20261208237000)
   W.brBusy=false;
   if(r.error){if(/^(PGRST205|42P01)$/.test(String(r.error.code||'')))W.brOff=true;return;}
   W.br=r.data||[];_brCount();

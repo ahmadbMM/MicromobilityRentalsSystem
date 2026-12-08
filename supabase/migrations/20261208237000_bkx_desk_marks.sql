@@ -1,5 +1,5 @@
 -- ============================================================================
--- 20261208250000_bkx_desk_marks
+-- 20261208237000_bkx_desk_marks
 --
 -- The Bookings round of 2026-12-08 (the owner marked all 26 proposals Build), items 22, 25 and 26. Additive only.
 --
@@ -33,7 +33,7 @@
 --   drop policy if exists "bike reports staff insert" on public.bike_reports;
 --   revoke insert on public.bike_reports from authenticated;
 --   alter table public.bike_reports drop constraint if exists bike_reports_photo_chk, drop column if exists photo;
---   remove the four lines marked 20261208250000 from my_bookings;
+--   remove the four lines marked 20261208237000 from my_bookings;
 --   drop trigger if exists queue_entries_bkx_marks_guard on public.queue_entries; drop function if exists public._bkx_marks_guard();
 --   alter table public.queue_entries drop constraint if exists queue_entries_bkx_by_len,
 --     drop column if exists wa_by, drop column if exists wa_at, drop column if exists srl_by, drop column if exists srl_at;
@@ -61,13 +61,13 @@ alter table public.queue_entries add constraint queue_entries_bkx_by_len
   check ((wa_by is null or char_length(wa_by) <= 120) and (srl_by is null or char_length(srl_by) <= 120)) not valid;
 alter table public.queue_entries validate constraint queue_entries_bkx_by_len;
 comment on column public.queue_entries.wa_by is
-  'The staff member who last opened this booking''s rider in WhatsApp from the staff site (the app''s operator name; 20261208250000). Staff only: my_bookings nulls it.';
+  'The staff member who last opened this booking''s rider in WhatsApp from the staff site (the app''s operator name; 20261208237000). Staff only: my_bookings nulls it.';
 comment on column public.queue_entries.wa_at is
-  'When staff last opened this booking''s rider in WhatsApp (20261208250000). Staff only.';
+  'When staff last opened this booking''s rider in WhatsApp (20261208237000). Staff only.';
 comment on column public.queue_entries.srl_by is
-  'The staff member who marked this rider running late (20261208250000). Staff only.';
+  'The staff member who marked this rider running late (20261208237000). Staff only.';
 comment on column public.queue_entries.srl_at is
-  'Running late, set by staff: when the desk marked a waiting rider as running late; cleared with any status but waiting (_bkx_marks_guard, 20261208250000). Staff only.';
+  'Running late, set by staff: when the desk marked a waiting rider as running late; cleared with any status but waiting (_bkx_marks_guard, 20261208237000). Staff only.';
 
 -- A rider's direct write keeps or blanks them (invoker, as _desk_marks_guard); the running-late mark ends with the wait.
 create or replace function public._bkx_marks_guard()
@@ -113,8 +113,8 @@ begin
       raise exception 'bkx_desk_marks: my_bookings is not as 20261119000300 left it (found % of [%]); add the four lines by hand', c, a;
     end if;
     d := replace(d, a, a || $b$
-    r.wa_by := null; r.wa_at := null;     /* who messaged the rider, and when: staff's (20261208250000) */
-    r.srl_by := null; r.srl_at := null;   /* staff's own running-late mark (20261208250000) */$b$);
+    r.wa_by := null; r.wa_at := null;     /* who messaged the rider, and when: staff's (20261208237000) */
+    r.srl_by := null; r.srl_at := null;   /* staff's own running-late mark (20261208237000) */$b$);
     execute d;
   end if;
 end $mig$;
@@ -125,7 +125,7 @@ alter table public.bike_reports drop constraint if exists bike_reports_photo_chk
 alter table public.bike_reports add constraint bike_reports_photo_chk
   check (photo is null or (photo ~ '^https://' and char_length(photo) <= 600));
 comment on column public.bike_reports.photo is
-  'The picture staff took at a damaged return (the photos bucket''s public address; 20261208250000). Null on a rider''s own report.';
+  'The picture staff took at a damaged return (the photos bucket''s public address; 20261208237000). Null on a rider''s own report.';
 
 drop policy if exists "bike reports staff insert" on public.bike_reports;
 create policy "bike reports staff insert" on public.bike_reports for insert to authenticated
@@ -166,7 +166,7 @@ begin
 end $chk$;
 
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261208250000', 'bkx_desk_marks')
+values ('20261208237000', 'bkx_desk_marks')
 on conflict (version) do nothing;
 
 notify pgrst, 'reload schema';
@@ -180,4 +180,4 @@ commit;
 --        (select prosecdef from pg_proc where oid = 'public.my_bookings(text,text)'::regprocedure) as my_bookings_definer,
 --        position('r.srl_at := null' in pg_get_functiondef('public.my_bookings(text,text)'::regprocedure)) > 0 as my_bookings_patched,
 --        (select count(*) from pg_policies where tablename = 'bike_reports' and policyname = 'bike reports staff insert') as ins_policy,
---        (select name from supabase_migrations.schema_migrations where version = '20261208250000') as ledger;
+--        (select name from supabase_migrations.schema_migrations where version = '20261208237000') as ledger;
