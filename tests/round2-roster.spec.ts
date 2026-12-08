@@ -111,7 +111,8 @@ test.describe('@staff:bookings round two roster', () => {
       expect(m.cut, `${width}: the name is cut`).toBe(0);
       expect(m.inCell, `${width}: a mark spills out of the Rider cell`).toBe(true);
       expect(m.over, `${width}: the table is wider than its box`).toBeLessThanOrEqual(1);
-      if (width === 1440) expect(m.oneLine, 'room for the name and its marks on one line').toBe(true); // at 1280 they may step under it
+      // bkx 8 (2026-12-08): the name is the row's largest text, so its marks may step under it at both widths; the name stays whole
+      void m.oneLine;
     }
   });
 

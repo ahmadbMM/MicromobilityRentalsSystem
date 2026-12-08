@@ -14528,6 +14528,8 @@ html[data-staff-theme="booth"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq
    Where the table has no room for the name and all its marks (a 1280 laptop), the marks step under the name. */
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-rider .rq-rn{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;white-space:nowrap;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-nm{flex-shrink:0;max-width:20em;overflow:hidden;text-overflow:ellipsis;}
+/* bkx 8 (2026-12-08): the name is now the row's largest text; under 1440px a long name wraps inside the Rider cell instead of widening the table */
+@media (max-width:1439px){body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-nm{flex-shrink:1;min-width:0;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;}}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table td.rq-rider{max-width:none;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-r2{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;min-width:0;margin-top:4px;overflow:hidden;white-space:nowrap;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-r2 .rq-ccl{width:24px;height:24px;}
