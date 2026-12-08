@@ -4551,7 +4551,7 @@ simplify and minimize as much as you think the staff using a phone won't need". 
   phone width (`_simpleOn()` = the attribute and `_qPhone()`, 767px); a wider screen keeps the full look with it on.
   `_prefBoot` repaints when the width crosses 767px with the switch on (`_simpleRepaint`).
 - **Sections**: the menu and the bar keep `SIMPLE_TABS` (Bookings, Sessions, People, Sales, Workshop, Volunteers,
-  Settings) through `_simpleTabOk` in `renderStaffTabs`, `_tbRender` (topped up to four from that list) and `_firstTab`.
+  Settings, and since the UX round of 2026-12-08 Lockers and Waitlist, last in the list so the bar's usual four stay) through `_simpleTabOk` in `renderStaffTabs`, `_tbRender` (topped up to four from that list) and `_firstTab`.
   The others still open from their address. The menu ends with "Show the full view" (`#snav-full`, `_simpleOff`).
 - **What goes** (styles.css, SIMPLE PHONE VIEW, all under 767px): the burger (More is the menu), the language select and
   the password key (both on Settings), every `.page-sub`, `.sv-bar`, `.filter-toggle` (the Filters and Advanced buttons) and
@@ -4560,7 +4560,7 @@ simplify and minimize as much as you think the staff using a phone won't need". 
   line, the second figures line, the filter panel (`#fm-q`), a card's select box and booked-at time; on Sessions the layouts,
   Customize, New Session, filters, booking window and promo codes; Sales' Close-out and Till; Workshop's Reports; Settings'
   Business / Pricing tabs and the message templates.
-- **What the script changes**: Bookings shows the roster (the Waitlist section is not on the simple view's rail: `SIMPLE_TABS`) and a card's add-ons row only lists add-ons
+- **What the script changes**: Bookings shows the roster (the Waitlist section is on the simple view's menu since 2026-12-08: `SIMPLE_TABS`) and a card's add-ons row only lists add-ons
   already there (no "+ Add-ons"; the pay pill's Edit price still adds them); Sessions is the cards layout, and a session's
   page keeps its figures, Open in Bookings and open / full / close (`d.stat`) and its riders; People is its find box alone
   (`S.communityTab` is left as it was for the full view); Volunteers is Shifts with no tabs.

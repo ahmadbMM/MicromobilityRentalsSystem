@@ -19419,6 +19419,9 @@ function _shItems(html){
   return[...tp.content.querySelectorAll('button,a[href]')].map(b=>{const c=b.className||'';
     return{label:b.innerHTML.trim()+(b.textContent.trim()?'':' '+esc(b.title||b.getAttribute('aria-label')||'')),act:()=>_shRun(b.outerHTML),danger:/\b(btn-red|ss-c-red|sh-danger)\b/.test(c),off:b.disabled,tip:b.title,desk:/\bhide-mobile\b/.test(c)};});
 }
+// A control that is locked says why when tapped: a title never shows on a touch screen (UX round 2026-12-08). The button
+// is aria-disabled, not disabled, so the tap arrives; the reason is the title's own words, as an error.
+function _whyLocked(k){toast(t(k),'error');}
 function _shRun(html){const h=document.createElement('div');h.hidden=true;h.innerHTML=html;document.body.appendChild(h);try{h.firstElementChild.click();}finally{h.remove();}}
 function _shTools(id,o){
   (S._shMenus=S._shMenus||{})[id]=o;
@@ -44249,7 +44252,7 @@ function renderSessions(){
           ['shGrpShare',mu('_ssCopyLink',id,t('ssCopyLink'))+mu('_ssRidersCsv',id,t('ssRidersCsv'))],
           ['shGrpSession',(_isBlood(_selSess)?'':`<button class="btn-sm btn-muted" data-on-click="${_on("cloneSession",id)}">${t('cloneSessBtn')}</button>`+(_editOk('sessions')?mu('fastCloneSession',id,t('fcBtn')):''))+_rmSessBtn(id)+_n6tVolBtn(id)
             +(_n6sSeriesOf(_selSess).length>1?mu('_n6sSelSeries',id,t('n6sSelSeries').replace('{0}',_n6sSeriesOf(_selSess).length)):'')+_n6rLinksHtml(_selSess)
-            +(isAdmin()?`<button class="btn-sm btn-red" data-on-click="${_on("deleteSession",id)}" ${d.booked>0?`disabled title="${t('hasBookingsTitle')}"`:''}>${t('deleteBtn')}</button>`:'')],
+            +(isAdmin()?`<button class="btn-sm btn-red" data-on-click="${d.booked>0?_on('_whyLocked','hasBookingsTitle'):_on("deleteSession",id)}" ${d.booked>0?`aria-disabled="true" title="${t('hasBookingsTitle')}"`:''}>${t('deleteBtn')}</button>`:'')],
         ]})}</div>`;
       })()}
       ${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
@@ -53871,7 +53874,7 @@ function renderWaitlist(){renderStaffQueue();}
 function _wlSecPaint(){
   const el=document.getElementById('tab-waitlist');if(!el)return;
   if(!S.dataLoaded){el.innerHTML=skeletonList(7);return;}
-  if(!_simpleTabOk('waitlist')){setStaffTab('queue');return;} // the simple phone view keeps the roster alone
+  if(!_simpleTabOk('waitlist')){setStaffTab('queue');return;} // a view that leaves the Waitlist out shows the roster (the simple phone view keeps it since 2026-12-08)
   if(_mwTyping()){renderManagedWl(true);return;} // never rebuild the inputs staff are typing in
   el.innerHTML='<div id="mw-host"></div>';renderManagedWl();_qBulkSync();
 }
@@ -54079,7 +54082,7 @@ function renderStaffQueue(_resultsOnly){
     return dup;
   })();
   const _dupMark=e=>_dupPhones.has(e.sessionId+'|'+e.phone)
-    ?`<span title="${t('dupPhoneTip')}" class="rq-dup"> ${_artIcon('warn',12)}</span>`:'';
+    ?`<span title="${t('dupPhoneTip')}" role="img" aria-label="${t('dupPhoneTip')}" class="rq-dup"> ${_artIcon('warn',12)}</span>`:'';
   // The simple phone view hides the Filters panel (#fm-q, styles.css SIMPLE PHONE VIEW), so the filters only that panel
   // sets are not applied there: one left on in the full view, or brought back from the account's preferences (ST_KEYS),
   // hid riders with nothing on screen to say so or clear it (bug hunt 2026-11-18). S keeps them for the full view. The
@@ -55771,7 +55774,7 @@ function _ptnCodeRowHtml(c,n,ed){
     ${S._spcNm?`<label>${t('ptnCodeNameLbl')}<input type="text" class="ptn-code-nm" maxlength="60" autocomplete="off" placeholder="${esc(t('ptnCodeNamePh'))}" value="${esc(nm||'')}"></label>`:''}
     <label>${t('ptnPlaces')}<input type="number" class="ptn-code-places" min="0" max="1000" value="${pl}"></label>
     ${c?`<span class="ptn-sub">${used}</span>`:''}
-    <button type="button" class="btn-sm ptn-code-del"${n?` disabled title="${esc(t('ptnCodeHasBookings'))}"`:''} data-on-click="${_on('_ptnCodeDel',{'@':'this'})}">${t('ptnCodeRemove')}</button>
+    <button type="button" class="btn-sm ptn-code-del"${n?` aria-disabled="true" title="${esc(t('ptnCodeHasBookings'))}"`:''} data-on-click="${n?_on('_whyLocked','ptnCodeHasBookings'):_on('_ptnCodeDel',{'@':'this'})}">${t('ptnCodeRemove')}</button>
   </div>`;
 }
 function _ptnCodesHtml(id,codes,mine,ed,p){
@@ -56172,7 +56175,7 @@ function _satcPaint(){
         <label class="satc-sw" for="satc-la-${i}"><input type="checkbox" class="web-toggle" role="switch" id="satc-la-${i}"${x.active?' checked':''} data-on-change="${_on('_satcL',i,'active',_P('checked'))}"><span>${t('satcOnAll')}</span></label>
         ${_satcFeeHtml(`satc-l-${i}`,!!x.paid,x.fee||'',_on('_satcL',i,'paid',_P('checked')),_on('_satcL',i,'fee',_P('value')))}
         ${_satcTagHtml('l',i,x.logo||'')}
-        <button type="button" class="btn-sm satc-del"${used(x.code)?` disabled title="${esc(t('ptnCodeHasBookings'))}"`:''} data-on-click="${_on('_satcDel',i)}"${dis}>${t('ptnCodeRemove')}</button>
+        <button type="button" class="btn-sm satc-del"${used(x.code)?` aria-disabled="true" title="${esc(t('ptnCodeHasBookings'))}"`:''} data-on-click="${used(x.code)?_on('_whyLocked','ptnCodeHasBookings'):_on('_satcDel',i)}"${dis}>${t('ptnCodeRemove')}</button>
       </div>`).join('');
     adds=d.newAll.map((x,i)=>_satcNewRow('a',i,x)).join('');
     add=`<button type="button" class="btn-sm btn-secondary satc-add" data-on-click="${_on('_satcAdd','a')}"${dis}>${t('ptnCodeAdd')}</button>`;
@@ -57305,7 +57308,7 @@ function _uiApply(){
 // It applies on a phone held upright (the roster's 767px): the menu and the bar keep the sections a night needs
 // (SIMPLE_TABS), People is its find box, Sessions its cards, and styles.css (SIMPLE PHONE VIEW) hides the office's tools.
 // A section left out still opens from its address; the menu's foot switches back to the full view (_simpleOff).
-const SIMPLE_TABS=['queue','sessions','community','cashier','workshop','volunteers','settings'];
+const SIMPLE_TABS=['queue','sessions','community','cashier','workshop','volunteers','settings','lockers','waitlist']; // Lockers and the Waitlist too (UX round 2026-12-08): the full bar puts Lockers beside Bookings, and a night's waitlist is worked at the ride; last, so the bar's usual four stay
 function _simplePref(){try{return localStorage.getItem('cq_phone_simple')==='1';}catch(_){return false;}}
 function _simpleOn(){return document.documentElement.hasAttribute('data-staff-simple')&&_qPhone();}
 function _simpleTabOk(k){return!_simpleOn()||SIMPLE_TABS.includes(k);}

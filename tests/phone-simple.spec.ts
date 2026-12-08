@@ -69,7 +69,7 @@ test.describe('@staff:settings simple phone view', () => {
     // the bar and the menu keep the night's sections, and the menu ends with the way back
     expect(await tabbar(page)).toEqual(['queue', 'sessions', 'community', 'cashier']);
     await page.locator('#staff-tabbar .tb-more').click();
-    expect(await menu(page)).toEqual(['queue', 'sessions', 'volunteers', 'workshop', 'cashier', 'community', 'settings']); // the rail's groups since staff round s10 (D7): Today, Fleet, Money, People, Admin
+    expect(await menu(page)).toEqual(['queue', 'waitlist', 'sessions', 'lockers', 'volunteers', 'workshop', 'cashier', 'community', 'settings']); // Lockers and the Waitlist since the UX round of 2026-12-08; the rail's groups since staff round s10 (D7): Today, Fleet, Money, People, Admin
     await expect(page.locator('#snav-full')).toHaveText('Show the full view');
     await page.locator('#snav-full').click();
     expect(await page.evaluate(`localStorage.getItem('cq_phone_simple')`)).toBeNull();
@@ -102,9 +102,10 @@ test.describe('@staff:settings simple phone view', () => {
     await page.locator('#q-live-count .q-lc-active').click();
     await expect(card(page, 'w1')).toHaveCount(0);
     await expect(card(page, 'a1')).toBeVisible();
-    // the waitlist view has no pill here: the roster shows instead
+    // the waitlist has no pill here: an old link to that view opens the Waitlist section, which the simple view keeps
+    // since the UX round of 2026-12-08 (SIMPLE_TABS)
     await page.evaluate(`S.queueView='managed';renderStaffQueue()`);
-    expect(await page.evaluate(`S.queueView`)).toBe('bookings');
+    expect(await page.evaluate(`[S.queueView,S.staffTab]`)).toEqual(['bookings', 'waitlist']);
   });
 
   test('the other sections on the simple phone: People is its find box, Sessions its cards, a session its essentials', async ({ page }) => {

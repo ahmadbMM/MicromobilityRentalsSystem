@@ -4384,8 +4384,10 @@
     /* destructive: white + red text + hairline at rest; red fill only on hover/confirm */
     body.view-staff .btn-red{background:var(--sf-card);color:var(--red);border:1px solid var(--sf-line);}
     body.view-staff .btn-red:hover{background:var(--red-fill);border-color:var(--red-fill);color:#fff;filter:none;}
-    body.view-staff .btn-muted{background:var(--sf-card);color:var(--text);border:1px solid var(--sf-line);}
-    body.view-staff .btn-muted:hover{background:var(--sf-hover2);}
+    /* one quiet style: .btn-muted is .btn-secondary's look (the same edge, lift and hover; UX round 2026-12-08). The
+       two "go" styles, .btn-primary and .btn-green, already draw the same fill. */
+    body.view-staff .btn-muted{background:var(--sf-card);color:var(--text);border:1px solid var(--sf-ctl);box-shadow:var(--sf-sh-lift);}
+    body.view-staff .btn-muted:hover{background:var(--sf-hover2);border-color:var(--sf-ctl-h);}
 
     /* ── Form fields ── */
     body.view-staff input[type="text"],body.view-staff input[type="tel"],
@@ -16789,6 +16791,41 @@ body.view-staff :is(#sess-strip,.wk-pop) .wk-nav{display:inline-flex;align-items
 body.view-staff :is(#sess-strip,.wk-pop) .wk-next svg{transform:scaleX(-1);}
 html[dir="rtl"] body.view-staff :is(#sess-strip,.wk-pop) .wk-prev svg{transform:scaleX(-1);}
 html[dir="rtl"] body.view-staff :is(#sess-strip,.wk-pop) .wk-next svg{transform:none;}
+/* ══ TOUCH TARGETS, PHONE TEXT AND THE BOOTH'S NEWER SECTIONS (UX round, 2026-12-08) ══════════════════════════════
+   The desk's rule is 38px controls and 44px on touch (--sf-ctl-size). These were written under it and a tablet at the
+   desk kept them small: the roster's one action and its menu (38px), the figure chips, which are filters (32px), the
+   week arrows, the WhatsApp square, the code rows' Remove. They take 44px under a coarse pointer at every width; none
+   of them grows a roster row sideways (tests/ux8-staff-touch.spec.ts measures 390, 768, 1024 and 1280px). The marks
+   inside a row (price pen, call, add-ons, a party's Show riders, a column's sort, Sync now) keep their drawn size and
+   take the 44px as a larger hit area, so a row keeps its columns. Compact density on a tablet stays the staffer's choice. */
+@media (pointer:coarse){
+  body.view-staff :is(#tab-queue,#tab-waitlist) :is(.queue-table .actions-cell,.q-card .rq-flw6)>*{height:44px;min-height:44px;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .q-live-count .stat-chip,
+  body.view-staff :is(#tab-queue,#tab-waitlist)>.stat-strip .stat-chip,
+  body.view-staff :is(#tab-queue,#tab-waitlist) .q-live-count .overdue-banner .btn-sm,
+  body.view-staff .fold-btn{min-height:44px;}
+  body.view-staff :is(#sess-strip,.wk-pop) .wk-nav{min-width:44px;}
+  body.view-staff .bd-wa,body.view-staff :is(#tab-queue,#tab-waitlist) .satc-arr{width:44px;height:44px;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) :is(.ptn-code-del,.ptn-code-add){height:44px;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) :is(.rq-pen,.rq-ccl,.party-toggle,.q-sort-btn),body.view-staff .sync-now{position:relative;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) :is(.rq-pen,.rq-ccl,.q-sort-btn)::after,body.view-staff .sync-now::after{content:'';position:absolute;inset:-11px;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .party-toggle::after{content:'';position:absolute;inset:-13px 0;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-adbtn::after{inset:-11px -2px;}
+}
+/* a phone: the last staff words under 12px (a form label's hint, a tab's count, the sponsor report's group and tag) */
+@media (max-width:767px){body.view-staff :is(.label-hint,.tab-badge,.sp-an-grp,.sp-an-tag){font-size:var(--staff-fs-sm);}}
+/* a Remove that is locked says why when tapped (a title never shows on touch): it looks disabled and stays tappable */
+body.view-staff .btn-sm[aria-disabled="true"]{opacity:.3;cursor:not-allowed;}
+/* Booth: the chart colours had no sunlight set, so Surveys' bars, ticks and marks kept the light theme's mid tones
+   (ticks 5:1, the comparison grey 2.4:1, amber 2.4:1 on white). Every one is 6.5:1 or better on the booth's white now. */
+html[data-staff-theme="booth"] body.view-staff{
+  --ck-1:#05522a; --ck-2:#1f4fa3; --ck-3:#8f3d0c; --ck-4:#6e2a55; --ck-5:#4a3bb0; --ck-6:#075f6e;
+  --ck-cmp:#5c5c5c; --ck-grid:rgba(0,0,0,.2); --ck-base:#4d4d4d; --ck-tick:#2e2e2e; --ck-track:rgba(0,0,0,.14);
+  --ck-st-warn:#5a3a00; --ck-st-bad:#7d1d12;
+}
+/* Merch > Look is drawn with the rider page's tokens, which the staff page never sets: its boxes had no edge and the
+   picked colour no ring, in every theme. They read the desk's tokens here. */
+body.view-staff #tab-merch{--ink:var(--text);--ink-2:var(--muted);--ink-3:var(--muted);--line:var(--sf-line);--line-2:var(--sf-ctl);--card:var(--sf-card);}
 body.view-staff :is(#sess-strip,.wk-pop) .wk-ann{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;}
 body.view-staff #sess-strip .wk-grid{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px;}
 body.view-staff #sess-strip .wk-day{display:flex;flex-direction:column;gap:6px;min-width:0;padding:6px;border-radius:var(--sf-r-ctl);background:var(--sf-sunken);}
