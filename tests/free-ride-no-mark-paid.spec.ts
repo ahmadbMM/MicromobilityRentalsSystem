@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+// bkx 19 (2026-12-08): a phone keeps the less-used selection actions behind the rows button; unfold it first
+const unfold = async (page: Page) => { const mb = page.locator('#q-bulk .rq-bulkmb'); if (await mb.isVisible() && (await mb.getAttribute('aria-expanded')) !== 'true') await mb.click(); };
 
 // A free ride has nothing to collect (the owner, 2026-10-06: "remove the mark paid button from free sessions only
 // keep check in status"). The roster's price and pay pills already read "—" there; now the bar shown for selected
@@ -55,11 +57,13 @@ test.describe('@staff:bookings free rides have no Mark paid', () => {
     await expect(bar.getByRole('button', { name: /Mark paid/ })).toHaveCount(0);
 
     await select(page, 'jcc', ['p1']);
+    await unfold(page);
     await expect(bar.getByRole('button', { name: /Mark paid/ })).toBeVisible();
 
     // Both rides selected on "All sessions": Mark paid is there for the circuit rider, and pays only them.
     const sent = patches(page);
     await select(page, 'all', ['f1', 'p1']);
+    await unfold(page);
     await bar.getByRole('button', { name: /Mark paid/ }).click();
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0]).toContain('id=eq.p1');

@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+
+// bkx 19 (2026-12-08): a phone keeps the less-used selection actions behind the rows button; unfold it first
+const bulkTap = async (page: Page, sel: string) => { const mb = page.locator('#q-bulk .rq-bulkmb'); if (await mb.isVisible() && (await mb.getAttribute('aria-expanded')) !== 'true') await mb.click(); await page.locator(sel).click(); };
 // These specs cover the automatic promotion: Settings > Business wl_offer_mode 'auto' (the default is 'staff' since
 // 2026-10-09, R7: staff choose who gets a freed place, tests/s1010-remind-waitlist.spec.ts).
 const WL_AUTO = [{ key: 'biz', items: { wl_offer_mode: 'auto' } }];
@@ -67,11 +70,11 @@ test.describe('@staff:bookings s1009 desk: no-show', () => {
     await page.evaluate(`S.sfSelected=['a'];renderStaffQueue()`);
     const all = page.locator('#bulk-selall');
     await expect(all).toContainText('Select all shown (4)'); // a, b expected; c on a bike; w waitlisted (selectable since staff round s10)
-    await all.click();
+    await bulkTap(page, '#bulk-selall');
     expect(await page.evaluate('S.sfSelected.slice().sort().join()')).toBe('a,b,c,w');
     const ns = page.locator('#bulk-noshow');
     await expect(ns).toContainText(/No-show \(2\)/i); // the waitlisted rider is not expected tonight: no No-show for them
-    await ns.click();
+    await bulkTap(page, '#bulk-noshow');
     // this ride (2099) has not started: asked first, the two named (the staff review, 2026-10-28: S03-core3-06);
     // b1-a-closeout.spec.ts holds the one tap on a ride that has begun
     const ask = page.locator('#confirm-modal .confirm-box');

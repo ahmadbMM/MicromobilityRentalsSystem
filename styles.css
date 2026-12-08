@@ -6046,6 +6046,8 @@ body.view-staff .q-card.row-toreserve{background:rgba(109,40,217,.04);border-col
 #walkin-modal .dk-mb10,#booking-edit-modal .dk-mb10,#cancel-night-modal .dk-mb10{margin-bottom:10px;}
 #walkin-modal .dk-mb14,#booking-edit-modal .dk-mb14{margin-bottom:14px;}
 #walkin-modal .dk-flex6,#booking-edit-modal .dk-flex6{display:flex;gap:6px;}
+/* bkx 24c: on a phone the bike types wrap to a second row instead of running off the dialog (Road Carbon was cut) */
+@media (max-width:640px){#walkin-modal #wi-type-grp .dk-flex6{flex-wrap:wrap;}#walkin-modal #wi-type-grp .dk-flex6>button{flex:1 1 auto;}}
 #walkin-modal .dk-f1-m0,#booking-edit-modal .dk-f1-m0{flex:1;min-width:0;}
 #walkin-modal .dk-fs0,#booking-edit-modal .dk-fs0{flex-shrink:0;}
 #cancel-night-modal .dk-f1,#return-modal .dk-f1,#qnum-edit-modal .dk-f1,#cancel-reason-modal .dk-f1{flex:1;}
@@ -7771,6 +7773,25 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 #bike-modal .bkm-mh{display:inline-flex;align-items:center;gap:4px;background:rgba(110,232,154,.12);border:1px solid rgba(110,232,154,.3);border-radius:var(--sf-r-xs);padding:3px 8px;font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--green);}
 #bike-modal .bkm-mb12{margin-bottom:12px;}
 #bike-modal .bkm-mfoot{display:flex;gap:10px;justify-content:space-between;}
+/* bkx 24b (2026-12-08): the confirm sits at the foot, which stays in sight while the bikes scroll; on a phone the bikes
+   are a list (pick, bike + marks, size, state on one row) instead of a seven-column table */
+#bike-modal .bkm-mfoot{position:sticky;bottom:-28px;z-index:2;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin:12px -28px -28px;padding:12px 28px;background:var(--s1);}
+#bike-modal .bkm-mgo{display:flex;gap:10px;margin-inline-start:auto;}
+@media (max-width:640px){
+  #bike-modal .bkm-mfoot{flex-direction:row;bottom:-20px;margin:12px -20px -20px;padding:10px 20px;gap:8px;}
+  #bike-modal .bkm-mfoot>.btn-secondary{flex:1 1 0;min-width:0;order:2;padding-inline:8px;}
+  #bike-modal .bkm-mgo{flex:1 0 100%;order:1;margin:0;gap:8px;}
+  #bike-modal .bkm-mgo>button{flex:1 1 0;min-width:0;min-height:44px;}
+  #bike-modal .bkm-twrap{overflow-x:visible;}
+  #bike-modal .bkm-twrap .bkm-table,#bike-modal .bkm-twrap .bkm-table tbody{display:block;width:100%;min-width:0;}
+  #bike-modal .bkm-table thead{display:none;}
+  #bike-modal .bkm-table tr.bkm-tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:0 10px;min-height:52px;padding:6px 10px;}
+  #bike-modal .bkm-table tr.bkm-tr>td{display:none;padding:0;border:0;}
+  #bike-modal .bkm-table tr.bkm-tr>td:is(:nth-child(1),:nth-child(2),:nth-child(5),:nth-child(8)){display:block;}
+  #bike-modal .bkm-table tr.bkm-tr+tr.bkm-tr{border-top:1px solid rgba(var(--tint-rgb),.07);}
+  #bike-modal .bkm-table .bkm-tdsz{min-width:28px;text-align:center;font-weight:600;}
+  #bike-modal .bkm-table .bkm-st{white-space:nowrap;}
+}
 #bike-modal .bkm-paywarn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(var(--warn-rgb),.1);border:1px solid rgba(var(--warn-rgb),.3);border-radius:var(--sf-r-xs);padding:10px 14px;margin-bottom:14px;}
 #bike-modal .bkm-payhouse{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(var(--purple-rgb),.08);border:1px solid rgba(var(--purple-rgb),.3);border-radius:var(--sf-r-xs);padding:10px 14px;margin-bottom:14px;}
 #bike-modal .bkm-paygreen{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(var(--green-rgb),.06);border:1px solid rgba(var(--green-rgb),.2);border-radius:var(--sf-r-xs);padding:10px 14px;margin-bottom:14px;}
@@ -11941,6 +11962,15 @@ body.view-staff :is(.rq-wx,.rq-wx-warn) .cu-ic{vertical-align:-2px;}
 #conn-banner.cb-refused{background:var(--red-fill,#a33b2e);}
 #conn-banner.cb-pending{background:#8a5c14;}
 #conn-banner.cb-offline{background:#b91c1c;box-shadow:0 2px 8px rgba(0,0,0,.4);}
+/* bkx 21 (2026-12-08): the staff side never draws it over the top bar: it sits under it, and on Bookings the header's
+   own Live spot says Offline instead (.cb-hdr, _updateConnBanner) */
+body.view-staff #conn-banner{top:var(--staff-top,var(--topbar-h,56px));z-index:70;padding:4px 10px;font-weight:600;letter-spacing:0;}
+body.view-staff #conn-banner.cb-hdr{display:none;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .refresh-indicator.is-off .refresh-dot{background:#b91c1c;animation:none;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .refresh-indicator.is-off #staff-refresh-label{color:#b91c1c;font-weight:600;}
+html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .refresh-indicator.is-off .refresh-dot{background:#ff8a80;}
+html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .refresh-indicator.is-off #staff-refresh-label{color:#ff8a80;}
+html[data-staff-theme="booth"] body.view-staff :is(#tab-queue,#tab-waitlist) .refresh-indicator.is-off #staff-refresh-label{color:#8a0f0f;}
 /* One close button (2026-10-09): every dialog's × wears .x-close beside its old class (chrome-x, ca-x, dk-x,
    sl-close, tm-x, bdg-x, flt-px, bkm-mx, ah-close...) and this one look wins over theirs (:is(#_,*) lifts
    it over their #dialog-scoped rules): the muted ×, a 44px target that keeps the header's height. */
@@ -14612,14 +14642,48 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow{position:sticky;top:ca
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkn{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:var(--sf-r-pill,var(--sf-r-pill));background:var(--green);color:#fff;font-size:var(--sf-fs-sm);font-weight:600;white-space:nowrap;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkx{margin-inline-start:auto;}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkn{color:#0e1013;}
+/* bkx 24e (2026-12-08): long languages. A phone's Desk tools button wraps to two lines instead of running off the
+   header (Portuguese), the Live line breaks between its pieces, not inside them, and the check-in's Confirm wraps
+   instead of being cut at both ends (Tagalog) */
 @media (max-width:767px){
-  /* a phone: the count and Clear on top, the actions two to a row under them */
-  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;}
-  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkn{grid-row:1;grid-column:1;justify-self:start;min-height:44px;}
-  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkx{grid-row:1;grid-column:2;justify-self:end;margin:0;}
-  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow .btn-sm{width:100%;min-width:0;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow .rq-bulkx{width:auto;}
+  body.view-staff #tab-queue .sf-head-actions.rq-hacts{min-width:0;max-width:48%;}
+  body.view-staff #tab-queue .sf-head-actions.rq-hacts>.sh-more{white-space:normal;max-width:100%;min-width:0;line-height:1.15;text-align:center;overflow-wrap:anywhere;padding-block:4px;}
+  body.view-staff #tab-queue .section-header .refresh-indicator{flex-wrap:wrap;row-gap:0;min-width:0;}
+  body.view-staff #tab-queue .section-header .refresh-indicator>*{white-space:nowrap;}
 }
+#checkin-modal .modal-footer>button{white-space:normal;overflow-wrap:anywhere;line-height:1.2;height:auto;padding-block:8px;}
+/* bkx 24d (2026-12-08): in Arabic and Urdu a party's numbers read first to last ("#6 - #8", not "#8 - #6"), and the
+   no-show history mark keeps its own order beside a Latin name */
+body.view-staff :is(#tab-queue,#tab-waitlist,#checkin-modal,.row-sheet) .queue-num-cell{direction:ltr;unicode-bidi:isolate;}
+body.view-staff :is(#tab-queue,#tab-waitlist,#tab-history,#checkin-modal,.row-sheet) .rq-nsflag{unicode-bidi:isolate;}
+#checkin-modal .bkm-stepof{display:inline-block;white-space:nowrap;unicode-bidi:isolate;}
+/* bkx 19 (2026-12-08): the filter row stays while rows are ticked; the actions are one line above the roster */
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow{margin:0 0 8px;padding:6px 10px;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkmore{display:contents;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkmb{display:none;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkx{order:9;}
+@media (max-width:767px){
+  /* a phone: the count, the first action, the rows button and Clear on one line; the rest unfolds under it, two to a row */
+  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow{gap:6px;padding:6px 8px;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow>.btn-sm{flex:0 1 auto;min-width:0;padding-inline:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow>.rq-bulkmb{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;margin-inline-start:auto;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow>.rq-bulkmb+.rq-bulkx{margin:0;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow>.rq-bulkx{order:0;flex:none;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkmore{display:none;order:10;flex:1 0 100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow.is-more .rq-bulkmore{display:grid;}
+  body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkmore .btn-sm{width:100%;min-width:0;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+}
+/* a ticked row or card: an inset edge in the ink colour, so it reads on every status colour (the box is its tick) */
+body.view-staff :is(#tab-queue,#tab-waitlist){--rq-seld:#1a1d21;}
+html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist){--rq-seld:#f2f3f5;}
+html[data-staff-theme="booth"] body.view-staff :is(#tab-queue,#tab-waitlist){--rq-seld:#000;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.rq-seld>td{box-shadow:inset 0 2px 0 var(--rq-seld),inset 0 -2px 0 var(--rq-seld);}
+body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.rq-seld>td:first-child{box-shadow:inset 0 2px 0 var(--rq-seld),inset 0 -2px 0 var(--rq-seld),inset 4px 0 0 var(--rq-seld);}
+body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.rq-seld>td:last-child{box-shadow:inset 0 2px 0 var(--rq-seld),inset 0 -2px 0 var(--rq-seld),inset -2px 0 0 var(--rq-seld);}
+html[dir="rtl"] body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.rq-seld>td:first-child{box-shadow:inset 0 2px 0 var(--rq-seld),inset 0 -2px 0 var(--rq-seld),inset -4px 0 0 var(--rq-seld);}
+html[dir="rtl"] body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tbody tr.rq-seld>td:last-child{box-shadow:inset 0 2px 0 var(--rq-seld),inset 0 -2px 0 var(--rq-seld),inset 2px 0 0 var(--rq-seld);}
+body.view-staff :is(#tab-queue,#tab-waitlist) :is(.q-card,.rq-cactn).rq-seld{outline:3px solid var(--rq-seld);outline-offset:-3px;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-cactn.rq-seld{border-radius:var(--sf-r-xs);}
 html[data-staff-theme="booth"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow{border:2px solid #000;box-shadow:none;}
 html[data-staff-theme="booth"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkn{background:#06602f;}
 /* the night's figures: the number the desk acts on first and larger, the others after it smaller */

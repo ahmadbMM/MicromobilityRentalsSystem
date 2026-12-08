@@ -1834,6 +1834,8 @@
   "spotsLeft": "restantes",
   "sendReceipt": "Reçu",
   "noHistory": "Aucun cycliste ne correspond aux filtres actuels.",
+  "qNoneYet": "Aucun cycliste pour le moment",
+  "qEmptyClrSearch": "Effacer la recherche",
   "assignBikeTitle": "Attribuer un vélo",
   "assignedBikeLabel": "Vélo attribué",
   "confirmCheckin": "Confirmer et enregistrer",

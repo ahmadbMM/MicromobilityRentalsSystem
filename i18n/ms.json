@@ -1834,6 +1834,8 @@
   "spotsLeft": "lagi",
   "sendReceipt": "Resit",
   "noHistory": "Tiada penunggang yang sepadan dengan penapis semasa.",
+  "qNoneYet": "Belum ada penunggang",
+  "qEmptyClrSearch": "Kosongkan carian",
   "assignBikeTitle": "Tetapkan basikal",
   "assignedBikeLabel": "Basikal yang ditetapkan",
   "confirmCheckin": "Sahkan & daftar masuk",

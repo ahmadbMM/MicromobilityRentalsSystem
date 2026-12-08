@@ -1834,6 +1834,8 @@
   "spotsLeft": "باقی",
   "sendReceipt": "رسید",
   "noHistory": "موجودہ فلٹرز سے کوئی رائیڈر میل نہیں کھاتا۔",
+  "qNoneYet": "ابھی تک کوئی رائیڈر نہیں",
+  "qEmptyClrSearch": "تلاش صاف کریں",
   "assignBikeTitle": "سائیکل تفویض کریں",
   "assignedBikeLabel": "تفویض شدہ سائیکل",
   "confirmCheckin": "تصدیق کریں اور چیک اِن کریں",

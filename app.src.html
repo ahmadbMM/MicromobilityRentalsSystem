@@ -959,7 +959,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   resultOf:'of',resultSessions:'sessions',
   resultRiders:'riders',resultRecords:'records',
   spotsLeft:'left',
-  sendReceipt:'Receipt',noHistory:'No riders match the current filters.',
+  sendReceipt:'Receipt',noHistory:'No riders match the current filters.',qNoneYet:'No riders yet',qEmptyClrSearch:'Clear search',
   assignBikeTitle:'Assign bike',assignedBikeLabel:'Assigned bike',confirmCheckin:'Confirm & check in',changeBikeTitle:'Change assigned bike',confirmBikeChange:'Confirm change',
   tabAccount:'Account',
   invBtn:'Invite a friend to a Saturday social ride',invMsg:'Hi! I ride with the MicroMobility community in Jeddah and I would love you to join us on a Saturday social ride. Please fill in this form to apply: {0}',invErr:'We could not make your invitation. Please try again.',caInvitedBy:'Invited by community member',
@@ -1701,7 +1701,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   resultOf:'من',resultSessions:'جلسات',
   resultRiders:'راكباً',resultRecords:'سجل',
   spotsLeft:'متبقٍ',
-  sendReceipt:'إيصال',noHistory:'لا يوجد راكبون يطابقون الفلتر الحالي.',
+  sendReceipt:'إيصال',noHistory:'لا يوجد راكبون يطابقون الفلتر الحالي.',qNoneYet:'لا يوجد راكبون بعد',qEmptyClrSearch:'مسح البحث',
   assignBikeTitle:'تخصيص دراجة',assignedBikeLabel:'الدراجة المخصصة',confirmCheckin:'تأكيد وتسجيل الدخول',changeBikeTitle:'تغيير الدراجة المخصصة',confirmBikeChange:'تأكيد التغيير',
   tabAccount:'الحساب',
   invBtn:'ادعُ صديقًا إلى جولة السبت الاجتماعية',invMsg:'مرحبًا! أركب مع مجتمع مايكروموبيليتي في جدة ويسعدني أن تنضم إلينا في جولة السبت الاجتماعية. يرجى تعبئة هذا النموذج للتقديم: {0}',invErr:'تعذّر إنشاء دعوتك. يرجى المحاولة مرة أخرى.',caInvitedBy:'بدعوة من عضو المجتمع',
@@ -51521,8 +51521,9 @@ function _wiRenderSuggest(v){
   const host=document.getElementById('wi-suggest'),inp=document.getElementById('wi-name');if(!host)return;
   host.inert=false;
   const q=String(v||'').trim();
-  const cs=_wiCustMatches(q);
-  if(!q&&!cs.length){host.style.display='none';host.innerHTML='';if(inp)inp.setAttribute('aria-expanded','false');return;}
+  const cs=q.length<2?[]:_wiCustMatches(q);
+  // bkx 24c (2026-12-08): the list waits for two characters; open at once it pushed the form's buttons under the fold on a phone
+  if(q.length<2){host.style.display='none';host.innerHTML='';if(inp)inp.setAttribute('aria-expanded','false');return;}
   const exact=cs.some(c=>String(c.name||'').trim().toLowerCase()===q.toLowerCase());
   const meta=c=>[c.phone?(_piiShown(c.id)?fmtPhone(c.phone):_piiMask('phone',c.phone)):'',c.height?`${c.height} ${t('cmUnit')}`:'',(c.type_preference&&c.type_preference!=='Any')?typeLabel(c.type_preference):''].filter(Boolean).map(x=>'<bdi>'+esc(String(x))+'</bdi>').join(' · ');
   host.innerHTML=`${(q&&(!exact||!cs.length))?`<button type="button" class="mw-sug wi-sug-new" role="option" data-on-mousedown="${_on("_on__wiRenderSuggest_1",_EV,_EL)}" data-on-click="${_on("_wiUseTyped")}"><span class="mw-sug-tag">＋</span><span class="mw-sug-name">${t('wiUseTyped').replace('{0}',esc(q))}</span></button>`:''}${cs.length?`<div class="mw-sug-head">${t('wiAccountsHead')}</div>${cs.map(c=>`<button type="button" class="mw-sug" role="option" data-on-mousedown="${_on("_on__wiRenderSuggest_2",_EV,_EL)}" data-on-click="${_on("_wiPickCust",c.id)}"><span class="mw-sug-tag cust">${t('mwCustTag')}</span><span class="mw-sug-name">${esc(c.name||'')}</span><span class="mw-sug-meta">${meta(c)}</span></button>`).join('')}`:''}`;
@@ -54154,9 +54155,9 @@ function renderQRow(e){
     <div class="section-header">
       <div>
         <h1 class="page-title q-head-title">${t('tabQueue')}</h1>
-        <div class="refresh-indicator rq-mt3">
+        <div class="refresh-indicator rq-mt3${_isOffline()?' is-off':''}">
           ${(()=>{const s1=S.sfSession&&S.sfSession!=='all'?_sessGet(S.sfSession):null;return s1&&!_needsBike(s1)?'':`<span class="page-sub q-sub">${t('qSub')} &nbsp;·&nbsp;</span>`;})()}<span class="refresh-dot"></span>
-          <span>${t('liveLabel')} &nbsp;·&nbsp; </span>
+          <span class="rq-livew"${_isOffline()?' hidden':''}>${t('liveLabel')} &nbsp;·&nbsp; </span>
           <span id="staff-refresh-label">${t('justNow')}</span>
           <span aria-hidden="true">&nbsp;·&nbsp;</span>${_syncBtnHtml()}
         </div>
@@ -54263,7 +54264,12 @@ function renderQRow(e){
   const _tb=(key,html)=>_qLeaf(key,html,'tbody'),_cd=(key,html)=>_qLeaf(key,html);
   const _qfN=[S.sfStatus!=='all',!_sq&&S.sfPay&&S.sfPay!=='all',!_sq&&S.sfBike&&S.sfBike!=='all',!_sq&&S.sfSize&&S.sfSize!=='all',!_sq&&_memv&&S.sfMember&&S.sfMember!=='all',!_sq&&_ptnv&&S.sfPtn&&S.sfPtn!=='all',_qc.km&&S.sfKm&&S.sfKm!=='all',_qc.vl&&S.sfVl&&S.sfVl!=='all',_qx.code&&_qf('sfCode'),_qx.rc&&_qf('sfRc'),_qx.shirt&&_qf('sfShirt'),_qc.grp&&_qf('sfGrp'),_qx.who&&_qf('sfGen'),_qx.who&&_qf('sfAge'),_qx.who&&_qf('sfNat'),_qx.sn&&_qf('sfSn'),_qx.inf&&_qf('sfInf'),_qx.food&&_qf('sfFood'),_qx.fwk&&_qf('sfFwk'),..._qx.pro.map(p=>_qf(p.sf)),_bldQ()&&_qf('sfRole')].filter(Boolean).length+(_bq&&!_sq?_bq.n():0); // the filters on (the Filter button's count)
   const _missHtml=!filtered.length&&S.sfSearch.trim()?_dkXMiss(S.sfSearch.trim(),base,_qfN,e=>(_fd&&_apprSessIds.has(e.sessionId))||_pmBooked.has(e.id)):'';
-  const _emptyHtml=`<div class="rq-p8">${emptyIllustration(ILLUS_PEOPLE,t('noHistory'))}${_missHtml}</div>`;
+  // bkx 21 (2026-12-08): a session nobody has booked yet says so and offers Walk-in; a search or filter that hides
+  // everybody says "no riders match" and offers to clear what hides them.
+  const _eS=S.sfSearch.trim(),_eNone=!base.length&&!_eS&&!_qfN,_eBtn=(on,l,c)=>`<button type="button" class="btn-sm ${c} rq-ebtn" data-on-click="${on}">${esc(l)}</button>`;
+  const _eAct=_eNone?((S.sfSession!=='all'&&_noWalkin(_sessGet(S.sfSession)))?'':_eBtn(_on('showWalkinModal'),t('addWalkin'),'btn-green'))
+    :_eS?_eBtn(_on('_qEmptyClr',1),t('qEmptyClrSearch'),'btn-secondary'):_qfN?_eBtn(_on('_qEmptyClr',0),t('qMissClear'),'btn-secondary'):'';
+  const _emptyHtml=`<div class="rq-p8 ${_eNone?'rq-enone':'rq-emiss'}">${emptyIllustration(ILLUS_PEOPLE,t(_eNone?'qNoneYet':'noHistory'),'',_eAct)}${_missHtml}</div>`;
   const _emptyPiece=()=>_phoneQ?_cd('empty',_emptyHtml):_tb('empty',`<tr><td colspan="20">${_emptyHtml}</td></tr>`);
   const rowChunks=[],cardChunks=[],list=_phoneQ?cardChunks:rowChunks;
   // The check-in panel's Previous / Next and "Open the next rider" walk the roster as it is drawn:
@@ -54367,7 +54373,7 @@ function renderQRow(e){
         </div>`;}).join('')}
       </div>`;
     })()}
-    ${_bulkHtml||`<div class="filter-bar">
+    ${`<div class="filter-bar">
       <div class="filter-row">
         <div class="${_srchCls('q',S.sfSearch)}" data-srch="q">
           ${_artIcon('search',13)}
@@ -54418,7 +54424,7 @@ function renderQRow(e){
       ${_qc.vl?_vlSplitHtml(base):''}
       ${_qc.ktb?_ktbSumHtml(base):''}
       <div class="result-count" id="q-result-count">${_qCntHtml()}</div>
-    </div>`}
+    </div>`}${_bulkHtml}
     <div id="q-results"></div>
     <!-- The night's two busiest actions stay within thumb reach on a phone while the roster
          scrolls, instead of riding away with the filter bar and the header (2026-09-22).
@@ -54455,13 +54461,13 @@ function renderQRow(e){
         <th class="rq-mng">${t('colManageBooking')}</th>
       </tr>`,'thead'),...rowChunks],'table'));
   const _tab=document.getElementById('tab-queue');
-  if(!_resultsOnly||!document.getElementById('q-results')){_qSyncShell(_tab,_shellHtml);_lcStick();}
+  if(!_resultsOnly||!document.getElementById('q-results')){_qSyncShell(_tab,_shellHtml);_lcStick();if(_isOffline())try{_tickRefreshLabel();}catch(_){}} // a header drawn again while offline says so at once (bkx 21)
   else{const _cnt=document.getElementById('q-result-count');if(_cnt)_cnt.innerHTML=_qCntHtml();}
   _qWrite(document.getElementById('q-results'),_results);
   _qPosApply(document.getElementById('q-results'));
   _kbMarkSync(); // the J/K mark back on its row, or dropped with it
   {const sa=document.querySelector('#q-results .rq-selall');if(sa)sa.indeterminate=_sel.length>0&&_sel.length<_nSelAll;}
-  _qBulkSync();
+  _qBulkSync();_qSelMark();
   if(!_resultsOnly)_qKeepScroll();
 }
 // The roster's selection bar is up on the Bookings tab: the floating pair and the toasts stand above
@@ -55760,16 +55766,30 @@ function _qBulkHtml(_sel,_nSelAll){
     const canPay=es.some(e=>!_freeSessIds.has(e.sessionId));
     const nMv=_editOk('queue')?es.filter(_bmvOk).length:0; // Move {0}: the ticked riders still in line (2026-11-18)
     const lbl=`${_sel.length} ${t('bulkSelectedLabel')}`;
-    return`<div class="rq-bulkrow" id="q-bulk" role="toolbar" aria-label="${esc(lbl)}">
+    // bkx 19 (2026-12-08): one line beside the filter row, which stays (search, Scan, Filters). A phone keeps the count, the
+    // first action, the drawn rows button and Clear on the line; the button unfolds the less-used actions under it.
+    const ci=nCi?`<button type="button" class="btn-sm btn-green" data-on-click="${_on("bulkSfCheckin")}">${t('bulkCheckinBtn')}</button>`:'';
+    const pay=canPay?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("bulkSfPaid")}">✓ ${t('bulkPaidBtn')}</button>`:'';
+    const ret=act.length?`<button type="button" class="btn-sm ${nCi?'btn-muted':'btn-green'}" data-on-click="${_on("_on_renderStaffQueue_17",_EV,_EL)}">${t('bulkReturnBtn')} (${act.length})</button>`:'';
+    const rest=[ci?ret:'',ci||ret?pay:'',
+      nNs?`<button type="button" class="btn-sm btn-muted" id="bulk-noshow" data-on-click="${_on("bulkSfNoShow")}">${t('noShowBtn')} (${nNs})</button>`:'',
+      nMv?`<button type="button" class="btn-sm btn-muted" id="bulk-move" data-on-click="${_on("_bmvOpen")}">${esc(t('bmvBtn').replace('{0}',nMv))}</button>`:'',
+      _nSelAll>_sel.length?`<button type="button" class="btn-sm btn-muted" id="bulk-selall" data-on-click="${_on("sfSelectAllShown")}">${t('bulkSelectAll')} (${_nSelAll})</button>`:''].filter(Boolean).join('');
+    return`<div class="rq-bulkrow${S._bkMore?' is-more':''}" id="q-bulk" role="toolbar" aria-label="${esc(lbl)}">
       <span class="rq-bulkn" role="status">${esc(lbl)}</span>
-      ${nCi?`<button type="button" class="btn-sm btn-green" data-on-click="${_on("bulkSfCheckin")}">${t('bulkCheckinBtn')}</button>`:''}
-      ${canPay?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("bulkSfPaid")}">✓ ${t('bulkPaidBtn')}</button>`:''}
-      ${act.length?`<button type="button" class="btn-sm ${nCi?'btn-muted':'btn-green'}" data-on-click="${_on("_on_renderStaffQueue_17",_EV,_EL)}">${t('bulkReturnBtn')} (${act.length})</button>`:''}
-      ${nNs?`<button type="button" class="btn-sm btn-muted" id="bulk-noshow" data-on-click="${_on("bulkSfNoShow")}">${t('noShowBtn')} (${nNs})</button>`:''}
-      ${nMv?`<button type="button" class="btn-sm btn-muted" id="bulk-move" data-on-click="${_on("_bmvOpen")}">${esc(t('bmvBtn').replace('{0}',nMv))}</button>`:''}
-      ${_nSelAll>_sel.length?`<button type="button" class="btn-sm btn-muted" id="bulk-selall" data-on-click="${_on("sfSelectAllShown")}">${t('bulkSelectAll')} (${_nSelAll})</button>`:''}
+      ${ci||ret||pay}
+      ${rest?`<button type="button" class="btn-sm btn-muted rq-bulkmb" aria-expanded="${S._bkMore?'true':'false'}" aria-label="${esc(t('moreActionsLbl'))}" title="${esc(t('moreActionsLbl'))}" data-on-click="${_on("_qBulkMore")}">${_artIcon('rows',16)}</button>`:''}
       <button type="button" class="btn-sm btn-muted rq-bulkx" data-on-click="${_on("clearSfSelect")}">${t('bulkClearSel')}</button>
+      ${rest?`<span class="rq-bulkmore">${rest}</span>`:''}
     </div>`;
+}
+function _qBulkMore(){S._bkMore=!S._bkMore;_qSelPaint();}
+// The ticked rows and cards wear .rq-seld (an inset edge, whatever the status colour under it): a party member's line on a
+// phone card, the card itself for a rider alone, the row in the table.
+function _qSelMark(){
+  const host=document.getElementById('q-results');if(!host||(!S.sfSelected.length&&!host.querySelector('.rq-seld')))return;
+  host.querySelectorAll('.rq-seld').forEach(x=>x.classList.remove('rq-seld'));
+  host.querySelectorAll('input.rq-chki:checked').forEach(x=>{const r=x.closest('tr,.rq-cactn,.q-card');if(r)r.classList.add('rq-seld');});
 }
 // A tick redraws what a tick changes (staff round s10, item 4): the selection's actions (#q-bulk), every row's box and
 // the header's box, not the roster (every tick rebuilt every row's markup). The first tick and the last untick swap the
@@ -55777,10 +55797,11 @@ function _qBulkHtml(_sel,_nSelAll){
 function _qSelPaint(){
   const host=document.getElementById('q-results'),bk=document.getElementById('q-bulk');
   const sel=S.sfSelected.filter(id=>_dkYSelOk(_qGet(id)));if(sel.length!==S.sfSelected.length)S.sfSelected=sel;
+  if(!sel.length)S._bkMore=false;
   if(!host||!bk||!sel.length||S.staffTab!=='queue'){renderStaffQueue();return;}
   const n=_sfSelectable().length,fresh=_qNode(_qBulkHtml(sel,n));
   if(fresh){bk.replaceWith(fresh);_lcStick();}
-  host.querySelectorAll('input.rq-chki[data-sel]').forEach(x=>{x.checked=sel.includes(x.dataset.sel);});
+  host.querySelectorAll('input.rq-chki[data-sel]').forEach(x=>{x.checked=sel.includes(x.dataset.sel);});_qSelMark();
   const sa=host.querySelector('.rq-selall');if(sa){sa.checked=sel.length>=n;sa.indeterminate=sel.length<n;}
 }
 function toggleSfSelect(id){
@@ -55798,7 +55819,7 @@ function _qSelClick(ev,el,id){
   }
   if(on!==S.sfSelected.includes(id))toggleSfSelect(id);else{S._selAt=id;_qSelPaint();}
 }
-function clearSfSelect(){S.sfSelected=[];renderStaffQueue();}
+function clearSfSelect(){S.sfSelected=[];S._bkMore=false;renderStaffQueue();}
 // The header's box (round two): every rider shown that a selection can act on, or none once they all are.
 function _qSelAllTog(){const all=_sfSelectable();if(all.length&&all.every(id=>S.sfSelected.includes(id)))clearSfSelect();else sfSelectAllShown();}
 // The riders the roster shows that a selection can act on (expected or on a bike), in its order. A request not approved yet
@@ -56100,6 +56121,7 @@ function _dkXMiss(q,base,nOn,hide){
 }
 function _dkXOpenRide(sid){setSfSession(sid);} // the search stays as typed
 // Every roster filter back to All, the search, the ride and the sort kept. noPaint: the caller paints (Ctrl K's jump, 2026-11-06).
+function _qEmptyClr(srch){if(srch){S.sfSearch='';S.sfLimit=150;renderStaffQueue();}else _dkXClearFilters();}
 function _dkXClearFilters(noPaint){['sfStatus','sfPay','sfSize','sfBike','sfMember','sfPtn','sfKm','sfVl','sfCode','sfRc','sfShirt','sfGrp','sfGen','sfAge','sfNat','sfSn','sfInf','sfFood','sfFwk',...PRO_SF,'sfBt','sfDon','sfRw','sfRole','sfClub'].forEach(k=>{S[k]='all';});S.sfAm={};S.sfOverdueFirst=false;S.sfLimit=150;if(noPaint!==true)renderStaffQueue();}
 // Enter in the queue search. A keyboard-wedge barcode scanner types the booking ref and
 // presses Enter; if that resolves to exactly one rider still expected - waiting or waitlisted,
@@ -70439,8 +70461,6 @@ function renderModal(){
       <div class="bkm-mhead">
         <div class="modal-title bkm-mb0" id="dlgt-bikeAssign">${rider.status==='active'?t('changeBikeTitle'):t('assignBikeTitle')}</div>
         <div class="bkm-mact">
-          ${rider.status==='waiting'||rider.status==='waitlist'?`<button class="btn-secondary bkm-mrsv" data-on-click="${_on("reserveBike")}" title="${t('reserveBikeBtn')}">${t('reserveBikeBtn')}</button>`:''}
-          <button class="btn-primary bkm-mok" data-on-click="${_on("confirmAssign")}">${rider.status==='active'?t('confirmBikeChange'):t('confirmCheckin')}${S.modalBikes.length>0?` (${S.modalBikes.length})`:''}</button>
           <button data-on-click="${_on("closeModal")}" aria-label="${t('closeBtn')}" class="bkm-mx x-close" data-on-mouseover="${_on("_on_renderModal_35",_EV,_EL)}" data-on-mouseout="${_on("_on_renderModal_36",_EV,_EL)}">&times;</button>
         </div>
       </div>
@@ -70454,7 +70474,9 @@ function renderModal(){
       ${fleetLine}
       ${cards}
       ${addBikeToggle}
-      <div class="modal-footer bkm-mfoot"><button class="btn-secondary" data-on-click="${_on("showCashierModal",rider.id)}">${t('cashierAddBtn')}</button><button class="btn-secondary" data-on-click="${_on("closeModal")}">${t('cancelBtn')}</button></div>
+      <div class="modal-footer bkm-mfoot"><button class="btn-secondary" data-on-click="${_on("showCashierModal",rider.id)}">${t('cashierAddBtn')}</button><button class="btn-secondary" data-on-click="${_on("closeModal")}">${t('cancelBtn')}</button><span class="bkm-mgo">
+          ${rider.status==='waiting'||rider.status==='waitlist'?`<button class="btn-secondary bkm-mrsv" data-on-click="${_on("reserveBike")}" title="${t('reserveBikeBtn')}">${t('reserveBikeBtn')}</button>`:''}
+          <button class="btn-primary bkm-mok" data-on-click="${_on("confirmAssign")}">${rider.status==='active'?t('confirmBikeChange'):t('confirmCheckin')}${S.modalBikes.length>0?` (${S.modalBikes.length})`:''}</button></span></div>
     </div>
   </div>`;
 }
@@ -93592,6 +93614,9 @@ function _tickRefreshLabel(){
   // counted beside the state, so the desk knows before closing the tab (2026-10-04).
   const n=_outboxCount()+_bookOutboxCount()+((S._dqN&&S._dqN())||0),u=n?' · '+t('syncUnsent').replace('{0}',n):''; // with the desk outbox (2026-10-10)
   el.classList.toggle('sync-unsent',!!n);
+  // bkx 21: offline, the header's own Live spot says so (no "Live" word, a red dot, the banner's sentence as its tip)
+  {const off=_isOffline(),ri=el.closest('.refresh-indicator'),lw=ri&&ri.querySelector('.rq-livew');if(ri)ri.classList.toggle('is-off',off);if(lw)lw.hidden=off;
+    if(off)el.title=t(_isUnreachable()?'unreachableBanner':'offlineBannerStaff');else el.removeAttribute('title');}
   if(_isOffline()){el.textContent=t('offlineLabel')+u;return;}
   if(S._cacheOnly){el.textContent=t('savedCopyLabel')+u;return;} // the boot snapshot with no server read yet: the desk must know it is looking at a copy
   if(_rtLive()&&(Date.now()-_lastRefresh)<RT_LIVE_STALE_MS){el.textContent=t('liveLabel')+u;return;} // a joined channel with no read landing for a quarter of an hour says how old the copy is instead
@@ -93627,7 +93652,9 @@ function _updateConnBanner(){
   }
   if(!b){b=document.createElement('div');b.id='conn-banner';b.setAttribute('role','status');
     document.body.appendChild(b);}
-  b.className='conn-banner cb-offline';
+  // bkx 21 (2026-12-08): on the staff side the Bookings header says Offline in its own Live spot (_tickRefreshLabel), so no
+  // banner is drawn over the top bar there; every other staff section keeps it as one line under the top bar (styles.css).
+  b.className='conn-banner cb-offline'+(S.view==='staff'&&S.staffTab==='queue'&&document.getElementById('staff-refresh-label')?' cb-hdr':'');
   // Unreachable is the server, not the device: Sync now may get through. Offline cannot.
   // Staff are told what does not wait for the connection (2026-10-09, B6): check-ins, returns and
   // payments are written at once and fail offline; only till sales (and riders' bookings) are kept.

@@ -1834,6 +1834,8 @@
   "spotsLeft": "बाँकी",
   "sendReceipt": "रसिद",
   "noHistory": "हालका फिल्टरसँग कुनै राइडर मेल खाँदैन।",
+  "qNoneYet": "अहिलेसम्म कुनै राइडर छैन",
+  "qEmptyClrSearch": "खोज खाली गर्नुहोस्",
   "assignBikeTitle": "साइकल तोक्नुहोस्",
   "assignedBikeLabel": "तोकिएको साइकल",
   "confirmCheckin": "पुष्टि गरी चेक-इन गर्नुहोस्",
