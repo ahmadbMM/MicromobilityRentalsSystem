@@ -24,7 +24,7 @@ test('a first-names-only account reads the masked views and has no call or Whats
   // an ordinary account reads the tables
   expect(await read()).toEqual(['bikes', 'customers', 'desk_waitlist', 'locker_rentals', 'queue_entries', 'workshop_jobs']);
 
-  await page.evaluate((uid) => (window as any)._accessSet({ role: 'frontdesk', pii_min: true }, uid), UID);
+  await page.evaluate((uid) => (window as unknown as { _accessSet: (r: object, u: string) => void })._accessSet({ role: 'frontdesk', pii_min: true }, uid), UID);
   expect(await read()).toEqual(['bikes', 'desk_customers', 'desk_locker_rentals', 'desk_queue_entries', 'desk_waitlist_v', 'desk_workshop_jobs']);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cq_access') || '{}').pm)).toBe(true);
 
@@ -42,7 +42,7 @@ test('a first-names-only account reads the masked views and has no call or Whats
   expect(await page.evaluate(() => window.open('https://wa.me/966500000000') === null && window.open('tel:+966500000000') === null)).toBe(true);
 
   // the account switched back: the tables again, links back
-  await page.evaluate((uid) => (window as any)._accessSet({ role: 'frontdesk', pii_min: false }, uid), UID);
+  await page.evaluate((uid) => (window as unknown as { _accessSet: (r: object, u: string) => void })._accessSet({ role: 'frontdesk', pii_min: false }, uid), UID);
   expect(await read()).toEqual(['bikes', 'customers', 'desk_waitlist', 'locker_rentals', 'queue_entries', 'workshop_jobs']);
   await expect(page.locator('#l-tel')).toBeVisible();
 });
