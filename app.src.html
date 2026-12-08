@@ -689,6 +689,7 @@ function _onExec(steps,el,ev){
     }
     const args=st.slice(1).map(a=>a&&typeof a==='object'&&'@'in a?(a['@']==='this'?el:a['@']==='event'?ev:el[a['@']]):a);
     const r=fn.apply(el,args);
+    if(_actCur&&r&&typeof r.then==='function')_actWait(_actCur,r);
     if(r===false)ev.preventDefault();
     if(ev.cancelBubble){ev.stopImmediatePropagation();return;} // an inline stopPropagation kept the document's own listeners out too
   }
@@ -713,12 +714,143 @@ document.addEventListener('click',e=>{
 },true);
 function _on_backdropOnly(event,el,fn){if(event.target===el)window[fn]();}
 function _onDispatch(ev){
-  const attr='data-on-'+ev.type,own=_ON_OWN[ev.type];
-  for(let el=ev.target;el&&el.nodeType===1;el=el.parentElement){
-    const spec=el.getAttribute(attr);
-    if(spec!==null){_onRun(spec,el,ev);if(ev.cancelBubble)return;}
-    if(own)return;
+  const attr='data-on-'+ev.type,own=_ON_OWN[ev.type],tap=ev.type==='click'||ev.type==='change';
+  let act=null;
+  try{
+    for(let el=ev.target;el&&el.nodeType===1;el=el.parentElement){
+      const spec=el.getAttribute(attr);
+      if(spec!==null){
+        if(tap&&!act&&!_actCur){act=_actTap(el,spec);if(act===false){ev.preventDefault();return;}} // a second tap on a control at work is dropped
+        _onRun(spec,el,ev);if(ev.cancelBubble)return;
+      }
+      if(own)return;
+    }
+  }finally{if(act){_actCur=null;_actSoon();}}
+}
+// ── The tapped control answers (UX round, 2026-12-08) ─────────────────────────────────────────────
+// The owner's rule puts no bar on the screen after an action, so a staff tap answers where it was made:
+//  - a handler that returns a promise (an async function) marks its button at work after _ACT_BUSY_AFTER ms
+//    (.act-busy, a ring in place of the label) and its row as waiting (.act-pend); a second tap on a button
+//    at work is dropped. A button its own code already marks (aria-busy, disabled) is left to that code.
+//  - a quiet toast (the success a screen reader still hears) draws a tick on that button for _ACT_DONE_MS
+//    (.act-done), nothing else.
+//  - an 'error' or 'warning' toast raised by the tap is written beside the control, in its row or its
+//    pop-up (.act-err, _ACT_ERR_MS), and the toast itself goes quiet (still an alert for a screen reader).
+//    A control that is no longer on screen (its pop-up closed) keeps the drawn toast.
+// A section repaints freely: the control is found again by its handler text, and the marks are put back
+// (a MutationObserver that lives only while a mark is owed). Staff screens only. data-act-free on a control
+// keeps the busy mark and the dropped second tap off it (a stepper tapped fast).
+const _ACT_BUSY_AFTER=220,_ACT_BUSY_MAX=20000,_ACT_DONE_MS=1300,_ACT_ERR_MS=12000,_ACT_NEAR_MS=4000;
+const _ACT_TICK='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.4 19.2 7.2"/></svg>';
+const _acts=new Map();
+let _actCur=null,_actLast=null,_actMo=null,_actRaf=0,_actTm=0,_actBar=false;
+function _actOn(){return !!document.body&&document.body.classList.contains('view-staff');}
+function _actIsBtn(el){return el.matches('button,a,[role="button"]')&&!el.matches('[aria-pressed],[aria-checked],[role="switch"],[role="tab"],[data-act-free]');}
+function _actTap(el,spec){
+  if(!_actOn())return null;
+  let a=_acts.get(spec);
+  if(a&&a.pend>0&&a.busy&&_actIsBtn(el))return false;
+  if(!a)a={spec,pend:0};
+  a.el=el;a.t0=Date.now();a.btn=_actIsBtn(el);a.done=0;a.err=null;a.busy=false;
+  _actCur=_actLast=a;return a;
+}
+function _actWait(a,p){
+  a.pend++;_acts.set(a.spec,a);
+  const n=a.t0,end=()=>{a.pend=Math.max(0,a.pend-1);_actSoon();};
+  p.then(end,e=>{end();throw e;}); // thrown again: a refusal nobody caught still reaches the page's unhandledrejection
+  setTimeout(_actSoon,_ACT_BUSY_AFTER+10);
+  setTimeout(()=>{if(a.t0===n&&a.pend){a.pend=0;_actSoon();}},_ACT_BUSY_MAX); // a handler waiting on a pop-up nobody answers
+}
+function _actEl(a){
+  let el=a.el;
+  if(!el||!el.isConnected){
+    el=null;
+    try{const q=CSS.escape(a.spec);el=document.querySelector('[data-on-click="'+q+'"],[data-on-change="'+q+'"]');}catch(e){}
+    if(el)a.el=el;
   }
+  return el&&el.getClientRects().length?el:null;
+}
+// Under a pop-up that opened after the tap: nothing is drawn on it there.
+function _actCovered(el){
+  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  if(x<0||y<0||x>window.innerWidth||y>window.innerHeight)return false;
+  const p=document.elementFromPoint(x,y);
+  return !!p&&p.closest(_BACKDROP_SEL)!==el.closest(_BACKDROP_SEL);
+}
+// toast() asks: true when the message is drawn (or ticked) at the control that caused it.
+function _actSaid(msg,type){
+  if(_actBar||!_actOn())return false;
+  const bad=type==='error'||type==='warning';
+  if(!bad&&type&&type!=='success')return false;
+  const now=Date.now(),l=[];
+  if(_actCur)l.push(_actCur);
+  if(_actLast&&_actLast!==_actCur&&(_actLast.pend>0||now-_actLast.t0<_ACT_NEAR_MS))l.push(_actLast);
+  for(const a of _acts.values())if(a.pend>0&&!l.includes(a))l.push(a);
+  for(const a of l){
+    if(!bad&&!a.btn)continue;
+    const el=_actEl(a);if(!el||_actCovered(el))continue;
+    if(bad){a.err={msg:String(msg),type,until:now+_ACT_ERR_MS};a.done=0;}
+    else if(!a.err)a.done=now+_ACT_DONE_MS;
+    _acts.set(a.spec,a);_actSoon();return true;
+  }
+  return false;
+}
+function _actSoon(){if(_actRaf)return;_actRaf=requestAnimationFrame(()=>{_actRaf=0;_actPaint();});}
+function _actErrPut(a,el){
+  const dlg=el.closest(_BACKDROP_SEL+',[role="dialog"],.modal-box');
+  const td=el.matches('tr')?el.lastElementChild:el.closest('td,th');
+  const inCell=!!td&&(!dlg||dlg.contains(td));
+  let h=el;
+  if(!inCell)for(let i=0;i<4;i++){
+    const p=h.parentElement;if(!p||p===document.body||p.matches(_BACKDROP_SEL+',[role="dialog"],.modal-box'))break;
+    const cs=getComputedStyle(p),d=cs.display;
+    if(((d==='flex'||d==='inline-flex')&&!/^column/.test(cs.flexDirection))||/^(inline-)?grid$/.test(d)||d==='inline'||d==='inline-block'||d==='contents')h=p;else break;
+  }
+  const box=document.createElement(!inCell&&h.parentElement&&/^(UL|OL)$/.test(h.parentElement.tagName)?'li':'div');
+  box.className='act-err';box._a=a;box._for=el;
+  box.innerHTML=(typeof _artIcon==='function'?_artIcon('warn',12)+' ':'')+esc(a.err.msg);
+  if(inCell)td.appendChild(box);else h.insertAdjacentElement(dlg?'beforebegin':'afterend',box);
+  const first=!a.err.shown;a.err.shown=true;a.box=box;
+  if(first)try{box.scrollIntoView({block:'nearest'});}catch(e){}
+}
+function _actPaint(){
+  const now=Date.now(),want=new Map(),rows=new Set(),errs=new Map();let next=Infinity;
+  for(const a of [..._acts.values()]){
+    if(a.done&&a.done<=now)a.done=0;
+    if(a.err&&a.err.until<=now)a.err=null;
+    if(!a.pend&&!a.done&&!a.err){a.busy=false;_acts.delete(a.spec);continue;}
+    const el=_actEl(a),slow=a.pend>0&&now-a.t0>=_ACT_BUSY_AFTER;
+    // The control left the screen with its message still owed (the pop-up closed after a save that came with a warning,
+    // the section changed): the message goes back on the bar, so it is never lost.
+    if(a.err&&!el){const e=a.err;a.err=null;_actBar=true;try{toast(e.msg,e.type);}finally{_actBar=false;}if(!a.pend&&!a.done){a.busy=false;_acts.delete(a.spec);continue;}}
+    a.busy=!!(el&&a.btn&&slow&&!a.done&&!el.matches('[aria-busy="true"],:disabled')&&!_actCovered(el));
+    if(el){
+      if(a.btn&&(a.busy||a.done))want.set(el,a.done?'done':'busy');
+      if(slow&&(a.busy||!a.btn)){const row=el.closest('tr,li,[role="row"]');if(row&&!_actCovered(el))rows.add(row);}
+      if(a.err)errs.set(a,el);
+    }
+    if(a.done)next=Math.min(next,a.done);
+    if(a.err)next=Math.min(next,a.err.until);
+  }
+  document.querySelectorAll('.act-busy,.act-done').forEach(el=>{
+    const w=want.get(el);if(w&&el.classList.contains('act-'+w))return;
+    el.classList.remove('act-busy','act-done','act-rel');const o=el.querySelector(':scope>.act-ov');if(o)o.remove();
+  });
+  want.forEach((w,el)=>{
+    if(el.classList.contains('act-'+w))return;
+    const cs=getComputedStyle(el),o=document.createElement('span');
+    o.className='act-ov'+(w==='busy'?' act-spin':'');o.setAttribute('aria-hidden','true');o.style.color=cs.color;
+    if(w==='done')o.innerHTML=_ACT_TICK;
+    if(cs.position==='static')el.classList.add('act-rel');
+    el.appendChild(o);el.classList.add('act-'+w);
+  });
+  document.querySelectorAll('.act-pend').forEach(r=>{if(!rows.has(r))r.classList.remove('act-pend');});
+  rows.forEach(r=>r.classList.add('act-pend'));
+  document.querySelectorAll('.act-err').forEach(b=>{const a=b._a;if(!a||!a.err||a.box!==b||errs.get(a)!==b._for)b.remove();});
+  errs.forEach((el,a)=>{if(!a.box||!a.box.isConnected)_actErrPut(a,el);});
+  if(_acts.size&&!_actMo){_actMo=new MutationObserver(_actSoon);_actMo.observe(document.body,{childList:true,subtree:true});}
+  else if(!_acts.size&&_actMo){_actMo.disconnect();_actMo=null;}
+  clearTimeout(_actTm);if(next<Infinity)_actTm=setTimeout(_actSoon,Math.max(30,next-now+20));
 }
 for(const _t of _ON_TYPES)document.addEventListener(_t,_onDispatch,!!_ON_OWN[_t]);
 
@@ -7161,8 +7293,11 @@ function fmtPhone(p){
 function toast(msg,type){
   if(typeof S!=='undefined'&&S&&S._rxPrev)return; // a builder's live preview says nothing
   const el=document.createElement('div');
-  const drawn=type==='error'||type==='warning'||type==='info';
-  el.className='toast'+(type?' '+type:'')+(drawn?'':' quiet');el.textContent=msg;
+  // On a staff screen the tapped control answers (_actSaid): a tick on it for a success, the refusal written
+  // beside it, and then no bar. 'quiet' is a failure said only to a screen reader (a row already shows it).
+  const drawn=(type==='error'||type==='warning'||type==='info')&&!(type!=='info'&&_actSaid(msg,type));
+  if(!drawn&&type!=='error'&&type!=='warning'&&type!=='info'&&type!=='quiet')_actSaid(msg,type);
+  el.className='toast'+(type?' '+type:'')+(drawn||type==='quiet'?'':' quiet');el.textContent=msg;
   // The polite region is #toast-live inside #toast-container; the error bar (role=alert) goes beside
   // it in the container, so an alert never sits inside a polite region (one region each).
   // An error is an alert of its own, beside the polite region (2026-10-09, WCAG 2.2.1 / 4.1.3); errors and
@@ -19463,7 +19598,7 @@ function _shOpen(event,id){
   // Restore) is a quiet outline (.rq-back), so a list of finished riders is not a column of green buttons that undo.
   // ic: a drawn icon before the label (bkx 14; Approve's tick was the glyph).
   const _ROW_BACK={doReopen:1,doUndoNoShow:1,doRestoreCancelled:1};
-  function _rowBtn(e,fn,label,cls,ic){const back=_ROW_BACK[fn]===1;return`<button type="button" class="btn-sm ${back||(cls&&/\bbtn-muted\b/.test(cls))?'':'btn-green '}${back?'btn-muted ':''}rq-act${back?' rq-back':''}${cls?' '+cls:''}" aria-label="${esc(label+' · '+_rowWho(e))}" data-on-click="${_on(fn,e.id)}">${ic?_artIcon(ic,13)+' ':''}${label}</button>`;}
+  function _rowBtn(e,fn,label,cls,ic){const back=_ROW_BACK[fn]===1;return`<button type="button" class="btn-sm ${back||(cls&&/\bbtn-muted\b/.test(cls))?'':'btn-green '}${back?'btn-muted ':''}rq-act${back?' rq-back':''}${cls?' '+cls:''}" aria-label="${esc(_rsText(label)+' · '+_rowWho(e))}" data-on-click="${_on(fn,e.id)}">${ic?_artIcon(ic,13)+' ':''}${label}</button>`;}
   // The rows answer at once (round two, s_dialog_speed): a desk tap paints its row and marks it pending (_rowPend, a dashed
   // edge on the status pill) until the server answers; a refusal puts the row back as it was and says why ON the row
   // (_rowErrs; the quiet toast says it to a screen reader), never on a bar. It stays through every repaint (bkx 20,
@@ -19491,7 +19626,7 @@ function _shOpen(event,id){
   function _rowSay(id,msg){
     if(!(S.view==='staff'&&S.staffTab==='queue'&&(S.queueView||'bookings')==='bookings')){[].concat(id).forEach(x=>_rowPend.delete(String(x)));errorBar(msg);return;} // no row on screen to say it on
     [].concat(id).forEach(x=>{const k=String(x);_rowPend.delete(k);_rowErrs.set(k,{msg});});
-    toast(msg); // quiet: said to a screen reader, drawn as nothing; the row says it on screen
+    toast(msg,'quiet'); // quiet: said to a screen reader, drawn as nothing; the row says it on screen (and no tick: it is a refusal)
   }
   function _rowErrHtml(id){const r=_rowErrs.get(String(id));return r?`<div class="rq-err" title="${esc(r.msg)}">${_artIcon('warn',11)}<span class="rq-errm">${esc(r.msg)}</span><button type="button" class="rq-errx" aria-label="${esc(t('closeBtn')+' · '+r.msg)}" data-on-click="${_on('_rowErrX',String(id))}">${_artIcon('close',10)}</button></div>`:'';}
   // bkx 8 (2026-12-08): the marks after a rider's name are a small set in one order, the ones staff act on at the desk:
@@ -20110,7 +20245,7 @@ function renderManagedWl(listOnly){
 // An empty place in a waitlist row for a control that row has not got, so every row's Pending, call pair,
 // + Add rider, Check In, ⋯ and Remove stand in the same columns (2026-10-27; they slid about row by row).
 function _mwSlot(k){return`<span class="mw-slot mw-s-${k}" aria-hidden="true"></span>`;}
-function payBtnMw(w){const isHouse=w.paid&&_wlRowPrice(w)===0;return`<button class="pay-toggle ${isHouse?'house':w.paid?'paid':'pending'}" data-on-click="${_on("showWlPayMenu",w.id,_EV)}">${isHouse?' '+t('onTheHouseLabel'):w.paid?'\u2713 '+t('paidLabel'):' '+t('pendingLabel')}</button>`;}
+function payBtnMw(w){const isHouse=w.paid&&_wlRowPrice(w)===0;return`<button class="pay-toggle ${isHouse?'house':w.paid?'paid':'pending'}" data-on-click="${_on("showWlPayMenu",w.id,_EV)}">${isHouse?' '+t('onTheHouseLabel'):w.paid?_tk()+' '+t('paidLabel'):' '+t('pendingLabel')}</button>`;}
 // How many of a type are free right now, as a chip. Shared by the Waitlist page and the Staff
 // List, which ask the same question next to the same decision.
 const availChip=avail=>avail>0?`<span class="rq-avail">${t('wlAvailNow').replace('{0}',avail)}</span>`:`<span class="rq-mut">—</span>`;
@@ -20265,7 +20400,7 @@ async function toggleWlPayment(id,mode){
   Object.assign(w,patch);
   renderStaffQueue(); // routes to whichever view is live (Waitlist page OR Staff List)
   haptic();
-  toast(paid&&price===0?' '+t('onTheHouseLabel'):paid?'✓ '+t('paidLabel'):t('pendingLabel'));
+  toast(paid&&price===0?' '+t('onTheHouseLabel'):paid?t('paidLabel'):t('pendingLabel'));
   const res=await sb.from('desk_waitlist').update(patch).eq('id',id);
   if(_writeErr(res,'payment')){Object.assign(w,prev);renderStaffQueue();return;}
   pushUndo(`${t('undoPayment')} ${w.name}`,async()=>{
@@ -34240,9 +34375,12 @@ async function _mrbCopy(){
 function _mrbOpen(){
   if(!_can('export')){toast(t('adminOnlyMsg'),'error');return;}
   if(S.staffTab!=='merch')setStaffTab('merch');
-  const go=n=>{if(S._mrc){S._mrbOn=1;_mrbPaint();}else if(n<60&&!S._mrcErr)setTimeout(()=>go(n+1),250);};
-  if(!S._mrc){_mrcLoad(true);toast(t('loadingLabel'),'info');}
-  go(0);
+  // The orders not read yet: the tapped button shows it is at work until they land (the promise), no "Loading" bar.
+  return new Promise(done=>{
+    const go=n=>{if(S._mrc){S._mrbOn=1;_mrbPaint();done();}else if(n<60&&!S._mrcErr)setTimeout(()=>go(n+1),250);else done();};
+    if(!S._mrc)_mrcLoad(true);
+    go(0);
+  });
 }
 function _mrbClose(){S._mrbOn=0;_closePrintOpts();}
 function _mrbBd(ev,el){if(ev.target===el)_mrbClose();}
@@ -39032,7 +39170,9 @@ async function exportAskXlsx(){
 // The builder's dialog, for the page on screen: its questions as they are now, the round on screen.
 function _akrOpen(){
   const C=_ask().cur,p=_askPg();if(!C||!C.id||!p)return;
-  if(!C.det){toast(t('loadingLabel'),'info');_askDetail();return;}
+  if(!C.det){ // not read yet: the button shows it is at work, and the dialog opens when the page lands (no "Loading" bar)
+    return (async()=>{for(let i=0;i<40&&_ask().cur===C&&!C.det;i++){await _askDetail();if(!C.det)await new Promise(r=>setTimeout(r,250));}if(_ask().cur===C&&C.det)_akrOpen();})();
+  }
   const qs=(C.det.questions||[]).filter(q=>ASK_KINDS.includes(q.kind)&&q.kind!=='info').map((q,i)=>({...q,i}));
   S._akr={pid:C.id,page:{...p,...(C.det.page||{})},qs,rnd:C.rnd||'',d:null,p:null,tok:0,fQ:'',fPick:'',pk:'',pkSet:null,
     hasR:qs.some(_askHasRight),hasQa:qs.some(q=>q.kind==='qa'),hasTx:qs.some(q=>ASK_TEXT.includes(q.kind))};
@@ -41422,6 +41562,8 @@ function _epOpenAddons(id){S._epReturnId=id;closeEditPriceModal();showAddonPicke
 // every piece adapts to its surface — ink on paper, white/neon on dark.
 // Same art language as _salesArt's product illustrations.
 const _ART={
+  // a tick, where the text glyph stood on Approve, Paid and the like (UX round 2026-12-08); _tk() is the 12 px one in a label
+  check:'<path d="M9.3 16.3 5.1 12.1 3.4 13.8l5.9 5.9L20.9 8.1l-1.7-1.7-9.9 9.9Z"/>',
   info:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/><path d="M10.9 10.2h2.2V17h-2.2v-6.8Zm0-3.7h2.2v2.2h-2.2V6.5Z"/>',
   globe:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a8.25 8.25 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.07 16Zm2.95-8H5.07a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.02 8ZM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.25 8.25 0 0 1 0 4h-3.38Z"/>',
   pencil:'<path opacity=".35" d="M3.6 17.2 2.5 21.5l4.3-1.1-3.2-3.2Z"/><path d="M4.7 16.1 15.9 4.9l3.2 3.2L7.9 19.3l-3.2-3.2Zm12.3-12.3 1.4-1.4a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3l-1.4 1.4-3.2-3.2Z"/>',
@@ -41478,6 +41620,7 @@ const _ART={
   more:'<circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/>',check:'<path d="m9.6 18.2-5.4-5.4 1.8-1.8 3.6 3.6 8.6-8.6 1.8 1.8L9.6 18.2Z"/>',chev:'<path d="m12 16.6-7.2-7.2 1.8-1.8 5.4 5.4 5.4-5.4 1.8 1.8-7.2 7.2Z"/>', // bkx 14 (2026-12-08): the row's menu, a tick and a fold arrow (.art-up turns it), where Bookings held the glyphs ⋯ ✓ ▾ ▴
   shield:'<path opacity=".35" d="M12 2 20 5.2v6.1c0 5-3.4 8.9-8 10.7-4.6-1.8-8-5.7-8-10.7V5.2Z"/><path d="M10.9 7h2.2v3.9H17v2.2h-3.9V17h-2.2v-3.9H7v-2.2h3.9Z"/>', // a shield with a cross: Safety feedback on the rail (2026-11-21)
 };
+function _tk(px){return _artIcon('check',px||12);}
 function _artIcon(kind,px){
   px=px||14;
   return`<svg aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 24 24" fill="currentColor" class="art-ic art-${kind}">${_ART[kind]||''}</svg>`;
@@ -41986,7 +42129,7 @@ async function _bwSave(){
   const r=value?await sb.from('site_content').upsert({key:'booking.window',value,updated_by:_opName()||null}):await sb.from('site_content').delete().eq('key','booking.window');
   if(_writeErr(r,'booking window'))return;
   S._bw=value;S._bwDays=undefined;S._bwAt=undefined;
-  logAction(`${t('bwTitle')}: ${value?`${days} · ${at||'—'}`:'—'}`);toast('✓ '+t('bwSaved'));renderSessions();
+  logAction(`${t('bwTitle')}: ${value?`${days} · ${at||'—'}`:'—'}`);toast(t('bwSaved'));renderSessions();
 }
 
 // ── New session: repeat on picked weekdays, and templates (Claude Design #11) ──
@@ -42045,7 +42188,7 @@ async function _nsTplSave(){
   if(!await _optWrite('session_templates',next)){S.staffOptions.session_templates=before;renderSessions();return;}
   S._nsTplId=id; // the rides made next carry it
   const msg=t('nsTplSaved').replace('{0}',label);
-  logAction(msg);toast(`✓ ${msg}`);renderSessions();
+  logAction(msg);toast(`${msg}`);renderSessions();
   // The future rides made from it follow the edit, if the staffer says so.
   const fut=prev?_nsTplFuture(id):[];
   if(fut.length&&await askConfirm({title:t('tplPushAsk').replace('{0}',fut.length).replace('{1}',label),confirmLabel:t('tplPushBtn'),confirmClass:'btn-primary'}))await _nsTplPush({id,label,form},fut);
@@ -42083,7 +42226,7 @@ async function _nsTplPush(tp,list){
   await _sessReload(list.map(x=>x.id));renderSessions();
   if(!n)return;
   const msg=t('tplPushed').replace('{0}',n);
-  toast('✓ '+msg);
+  toast(msg);
   pushUndo(`${msg} · ${tp.label}`,async()=>{
     let ok=true;for(const p of prev){if(await _wr(sb.from('sessions').update(p.back).eq('id',p.id),'undo'))ok=false;}
     await _sessReload(prev.map(p=>p.id));renderSessions();if(!ok)return false;
@@ -46449,7 +46592,7 @@ function _bdWishHtml(c,y){
     ?`<a class="bd-wa" href="${esc(_bdWaUrl(c))}" target="_blank" rel="noopener" data-wa-t="bd_wish" data-wa-c="${esc(c.id)}" data-on-click="${_on("_bdWaClick",c.id,y)}" title="${esc(t('bdWishWa'))}" aria-label="${esc(t('bdWishWa'))}: ${esc(c.name||'')}">${_artIcon('whatsapp',14)}</a>`
     :`<span class="bd-wa off" role="img" title="${esc(t('bdNoPhone'))}" aria-label="${esc(t('bdNoPhone'))}">${_artIcon('whatsapp',14)}</span>`;
   const tip=w?t('bdWishedBy').replace('{0}',w.by||'—')+(w.at?' · '+new Date(w.at).toLocaleString(_locale(),{timeZone:KSA_TZ,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''):t('bdMarkWished');
-  return`<span class="bd-wish-cell">${wa}<button type="button" class="bd-wish${w?' on':''}" aria-pressed="${w?'true':'false'}" title="${esc(tip)}" aria-label="${esc(w?t('bdWished'):t('bdMarkWished'))}: ${esc(c.name||'')}" data-on-click="${_on("_bdMark",c.id,y,!w)}"><span class="bd-wish-ic" aria-hidden="true">✓</span><span class="bd-wish-lbl">${esc(w?t('bdWished'):t('bdMarkWished'))}</span></button></span>`;
+  return`<span class="bd-wish-cell">${wa}<button type="button" class="bd-wish${w?' on':''}" aria-pressed="${w?'true':'false'}" title="${esc(tip)}" aria-label="${esc(w?t('bdWished'):t('bdMarkWished'))}: ${esc(c.name||'')}" data-on-click="${_on("_bdMark",c.id,y,!w)}"><span class="bd-wish-ic" aria-hidden="true">${_tk()}</span><span class="bd-wish-lbl">${esc(w?t('bdWished'):t('bdMarkWished'))}</span></button></span>`;
 }
 function _bdAvatar(c){const i=String(c.name||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();return`<span class="bd-av" aria-hidden="true">${esc(i)}</span>`;}
 function _bdFiltered(){
@@ -47248,7 +47391,7 @@ function _caBkRender(){
   let body='',wait=false;
   if(inv){
     const tags=_tagsShown().filter(tg=>tg.id!==TAG_BLACKLIST);
-    const chips=tags.map(tg=>{const on=b.tags.includes(tg.id);return`<button type="button" class="am-pick${on?' on':''}" aria-pressed="${on?'true':'false'}" data-ca-tag="${esc(tg.id)}" data-on-click="${_on("_caBkTog","tags",tg.id)}" data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?'✓ ':'+ '}${_tagFace(tg)}</button>`;}).join('');
+    const chips=tags.map(tg=>{const on=b.tags.includes(tg.id);return`<button type="button" class="am-pick${on?' on':''}" aria-pressed="${on?'true':'false'}" data-ca-tag="${esc(tg.id)}" data-on-click="${_on("_caBkTog","tags",tg.id)}" data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?_tk()+' ':'+ '}${_tagFace(tg)}</button>`;}).join('');
     const rides=_caRides();if(b.ride&&!rides.some(s=>s.id===b.ride))b.ride='';
     const opt=s=>{const pick=b.ride===s.id,left=spotsLeft(s.id);
       return`<button type="button" role="radio" class="ca-ap-ride${pick?' on':''}" aria-checked="${pick?'true':'false'}" data-ca-ride="${esc(s.id)}" data-on-click="${_on("_caBkRide",s.id)}"><b>${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))}${s.title?' · '+esc(s.title):''}</b><span class="ca-ap-rt"><bdi>${esc(sessionTime(s))}</bdi></span><span class="ca-ap-rl${left>0?'':' full'}">${esc(spotsLeftLabel(left))}</span></button>`;};
@@ -47573,7 +47716,7 @@ function _apSettings(){
   let body='';
   if(tab==='rules'){
     const c=_caCfg(),d={field:'age',op:'lt',value:'',action:'reject',tag:'',...(S._caRd||{})};
-    const defChips=_tagsShown().filter(tg=>tg.id!==TAG_BLACKLIST).map(tg=>{const on=c.defaultTags.includes(tg.id);return`<button type="button" class="am-pick${on?' on':''}" aria-pressed="${on?'true':'false'}" data-on-click="${_on("_caDefTagToggle",tg.id)}" data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?'✓ ':'+ '}${_tagFace(tg)}</button>`;}).join('');
+    const defChips=_tagsShown().filter(tg=>tg.id!==TAG_BLACKLIST).map(tg=>{const on=c.defaultTags.includes(tg.id);return`<button type="button" class="am-pick${on?' on':''}" aria-pressed="${on?'true':'false'}" data-on-click="${_on("_caDefTagToggle",tg.id)}" data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?_tk()+' ':'+ '}${_tagFace(tg)}</button>`;}).join('');
     const opSel=d.field==='age'?[['lt','caRuleUnder'],['gte','caRuleAtLeast']]:[['is','caRuleIs'],['contains','caRuleContains']];
     const sel=(opts)=>`<select id="ca-rd-val" class="filter-select" aria-label="${esc(t('caRuleValue'))}" data-on-change="${_on("_caRdVal",_P("value"))}">${opts.map(([v,l])=>`<option value="${esc(v)}"${d.value===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
     const valIn=d.field==='gender'?sel([['male',_caGender('male')],['female',_caGender('female')]])
@@ -48025,7 +48168,7 @@ function _caApRender(){
   const tags=_tagsShown().filter(tg=>tg.id!==(rej?TAG_COMMUNITY:TAG_BLACKLIST));
   const chips=tags.map(tg=>{
     const fixed=_caTagHeld(cid,tg.id),on=fixed||st.tags.includes(tg.id);
-    return `<button type="button" class="am-pick${on?' on':''}" data-ca-tag="${esc(tg.id)}" aria-pressed="${on?'true':'false'}"${fixed?' disabled':` data-on-click="${_on("_caApTag",tg.id)}"`} data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?'✓ ':'+ '}${_tagFace(tg)}</button>`;
+    return `<button type="button" class="am-pick${on?' on':''}" data-ca-tag="${esc(tg.id)}" aria-pressed="${on?'true':'false'}"${fixed?' disabled':` data-on-click="${_on("_caApTag",tg.id)}"`} data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?_tk()+' ':'+ '}${_tagFace(tg)}</button>`;
   }).join('');
   const tagSec=rej&&!acct?`<div class="ca-ap-none">${t('caRejNoAcct')}</div>`:`<div class="ca-ap-tags">${chips||`<span class="am-meta">${t('amNoTags')}</span>`}</div>`;
   // Blacklisting a Community member takes the Community tag away too, unless unticked, as the tag grant dialog does.
@@ -51937,7 +52080,7 @@ function showWalkinModal(){
         ${_spk(`<select id="wi-sess" aria-label="${esc(t('colSession'))}" data-on-change="${_on("_on_showWalkinModal_3",_EV,_EL)}">${open.map(x=>`<option value="${esc(x.id)}"${_s===x.id?' selected':''}>${esc(_sessLabel(x))}${_sessFull(x)?` (${t('statusFull')})`:''}</option>`).join('')}</select>`)}</div>
       ${_hasRideGroups(open.find(x=>x.id===_s))?_rgField(S._wiRg,'_wiRgSet',open.find(x=>x.id===_s)):''}
       ${_rideKind(open.find(x=>x.id===_s))==='runher'?_runKmField(S._wiKm,'_wiKmSet'):''}
-      ${_wiPayOn?`<div class="form-group dk-mb14"><label id="wi-pay-lbl">${t('colPayment')}</label><div class="ci-opts" role="group" aria-labelledby="wi-pay-lbl">${payBtn('pending',t('pendingLabel'))}${payBtn('card','✓ '+t('paidLabel'))}${payBtn('house',t('onTheHouseLabel'))}</div></div>`:''}
+      ${_wiPayOn?`<div class="form-group dk-mb14"><label id="wi-pay-lbl">${t('colPayment')}</label><div class="ci-opts" role="group" aria-labelledby="wi-pay-lbl">${payBtn('pending',t('pendingLabel'))}${payBtn('card',_tk()+' '+t('paidLabel'))}${payBtn('house',t('onTheHouseLabel'))}</div></div>`:''}
       <div class="modal-footer">
         <button class="btn-secondary" data-on-click="${_on("closeWalkinModal")}">${t('closeBtn')}</button>
         <button class="${S._wiBnw?'btn-primary':'btn-secondary'}" data-on-click="${_on("saveWalkin")}">${t(S._wiBnw?'bnwBook':'addWalkinBtn')}${S._wiRiders.length?` (${S._wiRiders.length+1})`:''}</button>
@@ -56873,7 +57016,7 @@ async function togglePayment(id,mode){
   entry.paid=newPaid;entry.price=newPrice;entry.pay_method=newMethod;entry.card_amount=null; // cash/card/house/pending clear any prior split
   if(_hs!=='ok')_rowPending(id,true);
   renderStaffQueue();renderHistory();
-  const stateLabel=newPaid&&newPrice===0?' '+t('onTheHouseLabel'):newPaid?'✓ '+t('paidLabel'):t('pendingLabel');
+  const stateLabel=newPaid&&newPrice===0?' '+t('onTheHouseLabel'):newPaid?t('paidLabel'):t('pendingLabel');
   haptic();
   toast(stateLabel);
   if(_hs!=='ok'){ // staff_set_house wrote it already
@@ -59148,7 +59291,7 @@ async function _ptAddPerson(){
   let r;try{r=await sb.from('part_timers').insert({user_id:a.user_id,name,active:true}).select('user_id,name,active').single();}finally{P._wBusy=false;}
   if(_writeErr(r,'part-timer add'))return;
   P.people=[...(P.people||[]),r.data].sort((x,y)=>String(x.name).localeCompare(String(y.name)));P.addAcct='';
-  const msg=t('ptAdded').replace('{0}',r.data.name);logAction(msg);toast(`✓ ${msg}`);renderTeam();
+  const msg=t('ptAdded').replace('{0}',r.data.name);logAction(msg);toast(`${msg}`);renderTeam();
 }
 async function _ptSavePerson(id){
   const P=_pt(),p=_ptPerson(id);if(!p)return;
@@ -59157,7 +59300,7 @@ async function _ptSavePerson(id){
   const r=await sb.from('part_timers').update({name}).eq('user_id',id).select('user_id,name,active').single();
   if(_writeErr(r,'part-timer save'))return;
   Object.assign(p,r.data);P.editPerson=null;
-  const msg=t('ptSaved').replace('{0}',p.name);logAction(msg);toast(`✓ ${msg}`);renderTeam();
+  const msg=t('ptSaved').replace('{0}',p.name);logAction(msg);toast(`${msg}`);renderTeam();
 }
 async function _ptToggleActive(id){
   const p=_ptPerson(id);if(!p)return;
@@ -59205,7 +59348,7 @@ async function _ptAddKind(){
   let r;try{r=await sb.from('part_timer_kinds').insert({...v,active:true}).select('id,name,rate,active').single();}finally{P._wBusy=false;}
   if(_writeErr(r,'part-timer kind add'))return;
   P.kinds=[...(P.kinds||[]),r.data].sort((a,b)=>String(a.name).localeCompare(String(b.name)));delete P.dr['nk-name'];delete P.dr['nk-rate'];
-  const msg=t('ptKindAdded').replace('{0}',r.data.name);logAction(`${msg} · ${_money(r.data.rate,_NOISO)}`);toast(`✓ ${msg}`);renderTeam();
+  const msg=t('ptKindAdded').replace('{0}',r.data.name);logAction(`${msg} · ${_money(r.data.rate,_NOISO)}`);toast(`${msg}`);renderTeam();
 }
 async function _ptSaveKind(id){
   const P=_pt(),k=_ptKind(id);if(!k)return;
@@ -59213,7 +59356,7 @@ async function _ptSaveKind(id){
   const r=await sb.from('part_timer_kinds').update(v).eq('id',id).select('id,name,rate,active').single();
   if(_writeErr(r,'part-timer kind save'))return;
   Object.assign(k,r.data);P.editKind=null;
-  const msg=t('ptKindSaved').replace('{0}',k.name);logAction(`${msg} · ${_money(k.rate,_NOISO)}`);toast(`✓ ${msg}`);renderTeam();
+  const msg=t('ptKindSaved').replace('{0}',k.name);logAction(`${msg} · ${_money(k.rate,_NOISO)}`);toast(`${msg}`);renderTeam();
 }
 async function _ptToggleKind(id){
   const k=_ptKind(id);if(!k)return;
@@ -59291,7 +59434,7 @@ async function _ptSaveShift(force){
   P.shifts=[r.data,...(P.shifts||[]).filter(x=>x.id!==r.data.id)].sort((a,b)=>String(b.work_date).localeCompare(String(a.work_date)));
   P.editId=null;P.f={...f,sid:'',hours:'',note:''};
   const msg=(was?t('ptUpdated'):t('ptLogged')).replace('{0}',String(row.hours)).replace('{1}',p.name);
-  logAction(`${msg} · ${k.name} · ${date}${s?' · '+_ptSessLabel(s):''} · ${_money(_ptAmt(r.data),_NOISO)}`);toast(`✓ ${msg}`);renderTeam();
+  logAction(`${msg} · ${k.name} · ${date}${s?' · '+_ptSessLabel(s):''} · ${_money(_ptAmt(r.data),_NOISO)}`);toast(`${msg}`);renderTeam();
 }
 function _ptDelShift(id){
   const P=_pt(),x=(P.shifts||[]).find(s=>s.id===id);if(!x||x.payout_id!=null)return;
@@ -59299,7 +59442,7 @@ function _ptDelShift(id){
     const r=await sb.from('part_timer_shifts').delete().eq('id',id);
     if(_writeErr(r,'part-timer hours delete'))return;
     P.shifts=(P.shifts||[]).filter(s=>s.id!==id);if(P.editId===id)_ptCancelEdit();
-    logAction(`${t('ptDeleted')}: ${_ptName(x.part_timer_id)} · ${x.work_date} · ${_ptH(x.hours)} · ${_money(_ptAmt(x),_NOISO)}`);toast(`✓ ${t('ptDeleted')}`);renderTeam();
+    logAction(`${t('ptDeleted')}: ${_ptName(x.part_timer_id)} · ${x.work_date} · ${_ptH(x.hours)} · ${_money(_ptAmt(x),_NOISO)}`);toast(`${t('ptDeleted')}`);renderTeam();
   }});
 }
 
@@ -59408,7 +59551,7 @@ async function _ptcSave(){
   const P=S._pt;if(P&&Array.isArray(P.shifts)&&Array.isArray(r.data))P.shifts=[...r.data,...P.shifts].sort((a,b)=>String(b.work_date).localeCompare(String(a.work_date)));
   const who=[...new Set(rows.map(x=>C.names.get(x.part_timer_id)||''))].join(', ');
   logAction(`${t('ptcTitle')} · ${_ptSessLabel(s)} · ${rows.map(x=>`${C.names.get(x.part_timer_id)||''} ${(_ptcKind(C,x.kind_id)||{}).name||''} ${_ptH(x.hours)}`).join(', ')} · ${_money(rows.reduce((n,x)=>n+x.hours*x.rate,0),_NOISO)}`);
-  _ptcClose();toast(`✓ ${t('ptcSaved').replace('{0}',who)}`);
+  _ptcClose();toast(`${t('ptcSaved').replace('{0}',who)}`);
   if(S.staffTab==='team')renderTeam();
 }
 
@@ -59518,7 +59661,7 @@ async function _ptPay(ids){
   if(_writeErr(r,'part-timer pay'))return;
   const got=Array.isArray(r.data)?r.data:[];
   got.forEach(po=>logAction(`${t('ptPayDone').replace('{0}',_ptName(po.part_timer_id))} · ${_ptH(po.hours)} · ${_money(po.amount,_NOISO)} · ${_ptMethod(po.method)} · ${po.paid_on}`));
-  toast(`✓ ${t('ptPayDone').replace('{0}',got.map(po=>_ptName(po.part_timer_id)).join(', '))}`);
+  toast(`${t('ptPayDone').replace('{0}',got.map(po=>_ptName(po.part_timer_id)).join(', '))}`);
   // the entries carry their payment here at once, then the server's copy is read (bug hunt 2026-11-18): emptied first, a read
   // that failed showed them still owed
   const by=new Map(got.map(po=>[po.part_timer_id,po.id])),want=new Set(ids.map(String));
@@ -59540,7 +59683,7 @@ function _ptUnpay(id){
   confirmDialog({title:t('ptUndoPay'),body:esc(`${t('ptUndoAsk')} ${_ptName(po.part_timer_id)} · ${shortDate(po.paid_on)} · ${_money(po.amount,_NOISO)}`),confirmLabel:t('ptUndoPay'),confirmClass:'btn-red',onConfirm:async()=>{
     const r=await sb.rpc('staff_pt_unpay',{p_payout_id:id});
     if(_writeErr(r,'part-timer unpay'))return;
-    logAction(`${t('ptUndone')}: ${_ptName(po.part_timer_id)} · ${po.paid_on} · ${_money(po.amount,_NOISO)}`);toast(`✓ ${t('ptUndone')}`);
+    logAction(`${t('ptUndone')}: ${_ptName(po.part_timer_id)} · ${po.paid_on} · ${_money(po.amount,_NOISO)}`);toast(`${t('ptUndone')}`);
     P.shifts=(P.shifts||[]).map(x=>x.payout_id===id?{...x,payout_id:null}:x);P.payouts=(P.payouts||[]).filter(x=>x.id!==id); // as the payment's
     if(S.staffTab==='team')renderTeam();_ptLoad();
   }});
@@ -59659,7 +59802,7 @@ async function _tmSave(uid){
   }
   delete T.edit[uid];
   const msg=t('acctSaved').replace('{0}',a.email||'');
-  logAction(`${msg} · ${d.role}${lv.view?' · '+lv.view.join(','):''}${lv.edit?' / '+lv.edit.join(','):''}`);toast(`✓ ${msg}`);
+  logAction(`${msg} · ${d.role}${lv.view?' · '+lv.view.join(','):''}${lv.edit?' / '+lv.edit.join(','):''}`);toast(`${msg}`);
   _tmLoad();
 }
 async function _tmAdd(){
@@ -59683,12 +59826,12 @@ async function _tmSetPin(name){
   if(!/^\d{4}$/.test(pin)){toast(t('opsPinBad'),'error');return;}
   const r=await sb.rpc('staff_set_operator_pin',{p_name:name,p_pin:pin});
   if(_writeErr(r,'operator pin'))return;
-  const msg=t('opsPinSaved').replace('{0}',name);logAction(msg);toast(`✓ ${msg}`);_tmLoad();
+  const msg=t('opsPinSaved').replace('{0}',name);logAction(msg);toast(`${msg}`);_tmLoad();
 }
 async function _tmClearPin(name){
   const r=await sb.rpc('staff_set_operator_pin',{p_name:name,p_pin:null});
   if(_writeErr(r,'operator pin'))return;
-  const msg=t('opsPinCleared').replace('{0}',name);logAction(msg);toast(`✓ ${msg}`);_tmLoad();
+  const msg=t('opsPinCleared').replace('{0}',name);logAction(msg);toast(`${msg}`);_tmLoad();
 }
 function _opGateSave(){
   const i=document.getElementById('op-gate-name');const v=(i?i.value:'').trim();
@@ -62087,7 +62230,7 @@ function showReturnPayModal(id){
       </div>
       <div class="dk-col10">
         <button class="btn-secondary dk-w100" data-on-click="${_on("showCashierModal",id)}">${t('cashierAddBtn')}</button>
-        <button class="btn-primary dk-w100" data-on-click="${_on("_on_showReturnPayModal_2",_EV,_EL,id)}">✓ ${t('returnMarkPaidBtn')}</button>
+        <button class="btn-primary dk-w100" data-on-click="${_on("_on_showReturnPayModal_2",_EV,_EL,id)}">${_tk(14)} ${t('returnMarkPaidBtn')}</button>
         ${_payHowChips(null,'_retPayHow',id)}
         <button class="dk-rp-pend" data-on-click="${_on("_on_showReturnPayModal_3",_EV,_EL,id)}"> ${t('returnPendingBtn')}</button>
         <button class="dk-link" data-on-click="${_on("closeReturnPayModal")}">${t('closeBtn')}</button>
@@ -62164,7 +62307,7 @@ function showEditPriceModal(id){
           <input id="ep-custom" type="number" min="0" step="0.01" value="${_grand}"
             class="dk-ep-in"
             data-on-keydown="${_on("_on_showEditPriceModal_2",_EV,_EL,id,_adTotal)}">
-          <button class="btn-primary dk-ep-ok" data-on-click="${_on("_on_showEditPriceModal_3",_EV,_EL,id,_adTotal)}" aria-label="${esc(t('saveBtn'))}">✓</button>
+          <button class="btn-primary dk-ep-ok" data-on-click="${_on("_on_showEditPriceModal_3",_EV,_EL,id,_adTotal)}" aria-label="${esc(t('saveBtn'))}">${_tk(16)}</button>
         </div>
       </div>
       <button class="dk-link-w" data-on-click="${_on("closeEditPriceModal")}">${t('closeBtn')}</button>
@@ -62344,13 +62487,13 @@ function renderReturnModal(){
       ${bikes?`<div class="modal-sub">${esc(bikes)}</div>`:''}
       ${S._retAsk?`<div class="form-group dk-rt-fgpay"><label id="ret-pay-lbl">${t('returnPayTitle')} · ${_money(_bookingDue(_retFare(e)))}</label>
         <div role="group" aria-labelledby="ret-pay-lbl" class="dk-rt-grp">
-          <button type="button" class="toggle-btn dk-f1${S._retPaid?' active':''}" aria-pressed="${S._retPaid?'true':'false'}" data-on-click="${_on("_retSetPaid",true)}">✓ ${t('paidLabel')}</button>
+          <button type="button" class="toggle-btn dk-f1${S._retPaid?' active':''}" aria-pressed="${S._retPaid?'true':'false'}" data-on-click="${_on("_retSetPaid",true)}">${_tk()} ${t('paidLabel')}</button>
           <button type="button" class="toggle-btn dk-f1${!S._retPaid?' active':''}" aria-pressed="${!S._retPaid?'true':'false'}" data-on-click="${_on("_retSetPaid",false)}">${t('pendingLabel')}</button>
           <button type="button" class="btn-secondary" data-on-click="${_on("_retToTill",e.id)}">${t('cashierAddBtn')}</button>
         </div>${S._retPaid?_payHowChips(S._retHow,'_retHowSet'):''}</div>`:''}
       <div class="form-group dk-fg-top"><label id="ret-cond-lbl">${t('retCondLabel')}</label>
         <div role="group" aria-labelledby="ret-cond-lbl" class="dk-rt-grp">
-          ${btn('ok','✓ '+t('retCondOk'))}${btn('needs_check',t('retCondCheck'))}${btn('damaged',t('retCondDamaged'))}${getAssignedBikeIds(e).length?btn('out',t('retCondOut')):''}
+          ${btn('ok',_tk()+' '+t('retCondOk'))}${btn('needs_check',t('retCondCheck'))}${btn('damaged',t('retCondDamaged'))}${getAssignedBikeIds(e).length?btn('out',t('retCondOut')):''}
         </div>
         <div id="ret-hint" aria-live="polite" class="dk-rt-hint">${_retOut()?t('retDamagedHint')+_retHeldHtml(e):S._retCond==='needs_check'?t('retCheckHint'):''}</div>
       </div>
@@ -62548,7 +62691,7 @@ function renderBulkReturn(){
       <div class="br-who"><span class="queue-num-cell br-num">#${esc(e.queueNum)}</span>
         <div class="br-name"><div>${esc(e.name||'')}</div>${bikes?`<div class="br-bike">${esc(bikes)}</div>`:''}</div>
         ${_brOwes(e)?`<span class="br-owe">${_money(_brAmt(e))}</span>`:''}${_depHeld(e.id)?`<span class="br-dep">${esc(t('depHeldShort').replace('{0}',_money(_depHeld(e.id).amount,_NOISO)))}</span>`:''}</div>
-      ${needs?`<div class="br-segs" role="group" aria-label="${esc(t('retCondLabel'))} · #${esc(e.queueNum)}">${seg(e,'ok','✓ '+t('retCondOk'))}${seg(e,'needs_check',t('retCondCheck'))}${seg(e,'damaged',t('retCondDamaged'))}</div>`:''}
+      ${needs?`<div class="br-segs" role="group" aria-label="${esc(t('retCondLabel'))} · #${esc(e.queueNum)}">${seg(e,'ok',_tk()+' '+t('retCondOk'))}${seg(e,'needs_check',t('retCondCheck'))}${seg(e,'damaged',t('retCondDamaged'))}</div>`:''}
     </div>`;
   }).join('');
   const payBtn=(v,lbl)=>`<button type="button" class="toggle-btn dk-f1${b.pay===v?' active':''}" aria-pressed="${b.pay===v}" data-on-click="${_on("_brSetPay",v)}">${lbl}</button>`;
@@ -62563,7 +62706,7 @@ function renderBulkReturn(){
         <textarea id="br-notes" rows="2" placeholder="${esc(t('retNotesPh'))}" class="dk-mt4">${esc(b.notes||'')}</textarea></div>`:''}
       ${owe.length?`<div class="br-pay">
         <div class="br-pay-q">${esc(t('bulkReturnUnpaid').replace('{0}',owe.length))} · ${_money(oweAmt)}</div>
-        <div class="dk-br-grp">${payBtn('paid','✓ '+t('bulkReturnMarkPaid'))}${payBtn('unpaid',t('bulkReturnNoPay'))}</div>
+        <div class="dk-br-grp">${payBtn('paid',_tk()+' '+t('bulkReturnMarkPaid'))}${payBtn('unpaid',t('bulkReturnNoPay'))}</div>
       </div>`:''}
       <div class="modal-footer">
         <button class="btn-secondary" data-on-click="${_on("closeBulkReturn")}">${t('closeBtn')}</button>
@@ -62756,9 +62899,9 @@ function _partyReturnBtn(group,small,who){
 function _partyMenuExtra(group,own,due){
   const a=group.filter(e=>e.status==='active').map(e=>e.id),w=group.filter(e=>e.status==='waiting').map(e=>e.id),p=group[0],ap=_apprPartyIds(group);
   return[
-    ap.length>1?{label:`✓ ${t('apprApproveBtn')} (${ap.length})`,run:`approveParty(${_idsArg(ap)})`,act:()=>approveParty(ap)}:null, // a family, approved together (2026-11-13)
+    ap.length>1?{label:`${_tk()} ${t('apprApproveBtn')} (${ap.length})`,run:`approveParty(${_idsArg(ap)})`,act:()=>approveParty(ap)}:null, // a family, approved together (2026-11-13)
     own!=null&&own!=='return'&&a.length?{label:`${t('returnAllBtn')} (${a.length})`,run:`showBulkReturn(${_idsArg(a)})`,act:()=>showBulkReturn(a)}:null,
-    own!=null&&own!=='paid'&&due&&p?{label:`✓ ${t('bulkPaidBtn')}`,run:`groupMarkPaid('${p.id}')`,act:()=>groupMarkPaid(p.id)}:null,
+    own!=null&&own!=='paid'&&due&&p?{label:`${_tk()} ${t('bulkPaidBtn')}`,run:`groupMarkPaid('${p.id}')`,act:()=>groupMarkPaid(p.id)}:null,
     a.length?{label:`${t('undoCheckinBtn')} (${a.length})`,run:`confirmPartyUndoCheckin(${_idsArg(a)})`,act:()=>confirmPartyUndoCheckin(a)}:null,
     w.length?{label:`${t('noShowBtn')} (${w.length})`,run:`confirmPartyNoShow(${_idsArg(w)})`,act:()=>confirmPartyNoShow(w)}:null,
   ];
@@ -70206,7 +70349,7 @@ function renderCheckinModal(){
         const cur=m.id===e.id,done=m.status==='active'||m.status==='done',out=['noshow','cancelled','removed'].includes(m.status),pend=!cur&&!done&&!out;
         const na=pend&&_dkYUnappr(m); // a request not approved yet: drawn, never opened from here (the staff review, 2026-10-28)
         const tap=!cur&&!na&&(pend||m.status==='noshow'); // a no-show can be opened again and brought back
-        const mark=done?'✓':out?'✕':String(i+1);
+        const mark=done?_tk(12):out?_artIcon('close',12):String(i+1);
         return `<li><button type="button" class="toggle-btn bkm-step${out?' bkm-stepout':''}${na?' bkm-stepna':''}${cur?' active':''}"${cur?' aria-current="step"':''}${tap?` data-on-click="${_on("showCheckinModal",m.id)}"`:' disabled'}><b class="bkm-stepn">${mark}</b>${esc(String(m.name||'').split(' ')[0])}${na?' · '+esc(t('apprPendingChip')):''}</button></li>`;}).join('')}</ol>`:'';
   // The rider's height (and the size it maps to) sits under the title: on the phone this modal
   // is where the bike gets picked, so the number staff size a bike by has to be on it.
@@ -70266,7 +70409,7 @@ function renderCheckinModal(){
         return `<div class="form-group bkm-fg810 ci-payg"><label>${t('colPayment')}</label>${line}${_payOnl(e)?`<div class="ci-opts"><span class="pay-toggle paid ci-pay-onl">✓ ${esc(t('payOnline'))}</span></div>`:`
         <div class="ci-opts">
           ${payBtn('pending',' '+t('pendingLabel'))}
-          ${payBtn('card','✓ '+t('paidLabel'))}
+          ${payBtn('card',_tk()+' '+t('paidLabel'))}
           ${payBtn('house',' '+t('onTheHouseLabel'))}
         </div>${S._ciPaid==='card'?_payHowChips(how,'_ciHowSet'):''}`}</div>`;})()}
       ${_bikeless?'':_ciDepHtml(e,S._ciType||resolvedType(e)||'Any')}
@@ -70694,7 +70837,7 @@ async function _confirmCheckinRun(_bikeId,_applyOnly){
   if(_depV)_depTake(e,_gotBikes[0]||null,_depV); // the deposit into the ledger (deposits part)
   _ciDropDraft(e.id);
   await _reloadRows([e.id]); // its repaint and this one are one paint (_qPaintSoon)
-  toast(`✓ #${e.queueNum} ${e.name}`);
+  toast(`#${e.queueNum} ${e.name}`);
   S._flashId=e.id;S._flashColor='green';setTimeout(()=>{S._flashId=null;},800);
   _qPaintSoon();
   _ciAfterConfirm(e);
@@ -70995,7 +71138,7 @@ function renderModal(){
           <span class="bkm-fs16"></span>
           <span class="bkm-paypur">${t('onTheHouseLabel')}</span>
           <button class="pay-toggle pending bkm-fs11" data-on-click="${_on("_on_renderModal_23",_EV,_EL,rider.id)}">${_artIcon('undo',11)} ${t('pendingLabel')}</button>
-          <button class="pay-toggle paid bkm-fs11" data-on-click="${_on("_on_renderModal_24",_EV,_EL,rider.id)}">✓ ${t('paidLabel')}</button>
+          <button class="pay-toggle paid bkm-fs11" data-on-click="${_on("_on_renderModal_24",_EV,_EL,rider.id)}">${_tk()} ${t('paidLabel')}</button>
         </div>`
       :`<div class="bkm-paygreen">
           <span class="bkm-payok">✓ ${t('paidLabel')} –</span>
@@ -72377,7 +72520,7 @@ async function _bkCsvImport(){
   await loadData();
   if(!ids.length){renderBikes();return;}
   const msg=t('bkImportDone').replace('{0}',ids.length);
-  toast('✓ '+msg);
+  toast(msg);
   pushUndo(msg,async()=>{
     const r=await sb.from('bikes').delete().in('id',ids);
     if(_writeErr(r,'undo import'))return false;
@@ -73176,7 +73319,7 @@ function _bkFieldHtml(id,val,addMode,list){
       <input id="${id}" type="text" value="${esc(val)}" placeholder="${t('typeNewLabel')||'Type new...'}"
         class="flt-f1"
         data-on-keydown="${_on("_on__bkFieldHtml_1",_EV,_EL,id)}"${id==='bk-wheel'||id==='bk-brake'?` data-on-input="${_on("_on__bkFieldHtml_2",_EV,_EL,id)}"`:''}>
-      <button class="btn-primary flt-optsave" data-on-click="${_on("_bkOptSave",id)}">✓ ${t('saveBtn')||'Save'}</button>
+      <button class="btn-primary flt-optsave" data-on-click="${_on("_bkOptSave",id)}">${_tk(14)} ${t('saveBtn')||'Save'}</button>
       <button class="btn-secondary flt-optx" data-on-click="${_on("_bkOptCancel",id)}" aria-label="${t('cancelBtn')}">${_artIcon('close',11)}</button>
     </div>`;
   }
@@ -73529,7 +73672,7 @@ function _n6pAhBar(c){
       +(isAdmin()?b(false,'download',t('prdExport'),`data-on-click="${_on('_prdExport',id)}"`):'')], // everything held on them, for their own request (people round, 7)
   ];
   const myT=_ctRowsFor(id).filter(ct=>!_tagLapsed(ct)).map(ct=>ct.tag_id);
-  const picker=S._n6pAhTags?`<div class="am-picker n6p-tags">${_tagsPickable(id).map(tg=>{const on=myT.includes(tg.id),sure=on&&S._scYTagSure===id+'|'+tg.id;return`<button type="button" class="am-pick${on?' on':''}${sure?' scy-sure':''}" aria-pressed="${on?'true':'false'}" data-on-click="${_on('_n6pAhTag',id,tg.id)}" data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?'✓ ':'+ '}${_tagFace(tg)}${sure?` <span class="scy-sure-t">${esc(t('scYTapRemove'))}</span>`:''}</button>`;}).join('')}</div>`:'';
+  const picker=S._n6pAhTags?`<div class="am-picker n6p-tags">${_tagsPickable(id).map(tg=>{const on=myT.includes(tg.id),sure=on&&S._scYTagSure===id+'|'+tg.id;return`<button type="button" class="am-pick${on?' on':''}${sure?' scy-sure':''}" aria-pressed="${on?'true':'false'}" data-on-click="${_on('_n6pAhTag',id,tg.id)}" data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?_tk()+' ':'+ '}${_tagFace(tg)}${sure?` <span class="scy-sure-t">${esc(t('scYTapRemove'))}</span>`:''}</button>`;}).join('')}</div>`:'';
   return`<div class="n6p-bar" role="group" aria-label="${esc(t('n6pActions'))}">${_shTools('sh:acct',{title:c.name||t('n6pActions'),vis,grp})}</div>${picker}`;
 }
 function _n6pAhTagsTog(){S._n6pAhTags=!S._n6pAhTags;_ahRender(true);}
@@ -74940,7 +75083,7 @@ async function _riderBookingIn(r){
     if(!_gb.length&&ty!=='Own'&&ty!=='None'&&getBikes().some(b=>!_bkOut(b)))toast(`${r.name||''}: ${t('ridersNoBikeFree')}`,'warning');
   }else{
     got.status='in-use'; // the next rider in a party must not be offered the same bike before the reload
-    toast(`✓ ${r.name||''} · ${t('assignedBikeLabel')}: ${got.name}`);
+    toast(`${r.name||''} · ${t('assignedBikeLabel')}: ${got.name}`);
   }
   try{localStorage.setItem('cq_ct_'+e.id,Date.now());}catch(_){} // the ride time the return records
   await _ciLeaveWl(e,wasWl);
@@ -82206,7 +82349,7 @@ async function _setSvcEvery(v){
   if(n===was){renderBikes();return;}
   if(!await _optWrite('service_every',[n])){S.staffOptions.service_every=[was];renderBikes();return;}
   const label=t('svcEveryN').replace('{0}',n);
-  logAction(label);toast(`✓ ${label}`);renderBikes();
+  logAction(label);toast(`${label}`);renderBikes();
 }
 // When a ride happened, not when it was booked: a ride booked on Monday and ridden on
 // Wednesday, after a service on Tuesday, is a ride since that service.
@@ -82240,7 +82383,7 @@ async function markBikeServiced(bid,from){
     }
     renderBikes();
   });
-  toast(`✓ ${b.name} — ${t('bpMarkServiced')}`);
+  toast(`${b.name} — ${t('bpMarkServiced')}`);
   renderBikes();
   if(from!=='attn')openBikeProfile(bid);
 }
@@ -83390,7 +83533,7 @@ function _invSelHtml(id,value,addMode,options,addLabel,aria){
     return`<div class="iv-row6">
       <input id="${id}" type="text" value="${esc(value==='__pending__'?'':value)}" placeholder="${addLabel}" class="iv-f1" aria-label="${esc(addLabel)}"
         data-on-keydown="${_on("_on__invSelHtml_1",_EV,_EL,id)}">
-      <button class="btn-primary iv-ok" data-on-click="${_on("_invOptSave",id)}" aria-label="${esc(t('saveBtn'))}">✓</button>
+      <button class="btn-primary iv-ok" data-on-click="${_on("_invOptSave",id)}" aria-label="${esc(t('saveBtn'))}">${_tk(16)}</button>
       <button class="btn-secondary iv-no" data-on-click="${_on("_invOptCancel",id)}" aria-label="${t('cancelBtn')}">${_artIcon('close',11)}</button>
     </div>`;
   }
@@ -85714,7 +85857,7 @@ function _amRowInner(c){
     const chips=myCT.length?myCT.map(ct=>_tagChip(_tm[ct.tag_id],ct)).join(''):'<span class="am-none">—</span>';
     const picking=S.tagCustId===c.id;
     // a held chip tapped once is armed: red, saying a second tap takes it off (_scYTagArm)
-    const picker=picking?`<div class="am-picker">${_tagsPickable(c.id).map(tg=>{const on=myHeld.has(tg.id),sure=on&&S._scYTagSure===c.id+'|'+tg.id;return `<button class="am-pick${on?' on':''}${sure?' scy-sure':''}" aria-pressed="${!!(on)}" data-on-click="${_on("toggleCustTag",c.id,tg.id)}" data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?'✓ ':'+ '}${_tagFace(tg)}${sure?` <span class="scy-sure-t">${esc(t('scYTapRemove'))}</span>`:''}</button>`;}).join('')||`<span class="am-meta">${t('amNoTags')}</span>`}</div>`:'';
+    const picker=picking?`<div class="am-picker">${_tagsPickable(c.id).map(tg=>{const on=myHeld.has(tg.id),sure=on&&S._scYTagSure===c.id+'|'+tg.id;return `<button class="am-pick${on?' on':''}${sure?' scy-sure':''}" aria-pressed="${!!(on)}" data-on-click="${_on("toggleCustTag",c.id,tg.id)}" data-cssv="${_cssv({'--tc':_tagColor(tg)})}" title="${esc(tg.name)}">${on?_tk()+' ':'+ '}${_tagFace(tg)}${sure?` <span class="scy-sure-t">${esc(t('scYTapRemove'))}</span>`:''}</button>`;}).join('')||`<span class="am-meta">${t('amNoTags')}</span>`}</div>`:'';
     // One line per account, in columns that line up down the list (2026-10-10, the owner: "make the accounts and
     // members pages look like a list ... very aligned and organized and equally space"): the name (with the sorted-on
     // value or the money spent under it), the email with its sign-in marks, the phone, the social accounts, the tags
@@ -86003,7 +86146,7 @@ async function _mgUndoWrite(id){
   let r;try{r=await sb.rpc('staff_unmerge_customers',{p_id:id});}catch(e){r={error:e};}
   if(r&&r.error){const m=String(r.error.message||'');toast(/TOO_LATE/.test(m)?t('mgTooLate'):_rpcAbsent(r.error)?t('dbPending'):_rpcMessage(r.error),'error');return false;}
   const nm=r&&r.data&&r.data.drop_name;
-  toast('✓ '+t('mgUndone').replace('{0}',nm||''));
+  toast(t('mgUndone').replace('{0}',nm||''));
   logAction(t('mgUndone').replace('{0}',nm||''));
   S._mgRows=null;if(S._prdO)S._prdO.at=0; // the owners and families are read again too
   refDirty();await loadData();if(_pplOpen())renderCommunity(); // the account is a plain row again: read the list, do not rebuild it here
@@ -87812,7 +87955,7 @@ async function _cwDeskPay(id){
   if(_isOffline()){toast(t('cwErrOffline'),'error');return;}
   let r;try{r=await sb.rpc('staff_wallet_pay_booking',{p_booking_ids:[id],p_op:_opName()||null});}catch(x){r={error:x};}
   if(r.error){if(r.error.message&&!r.error.said)r.error.said=_rpcSay(r.error);toast(_cwSay(r.error),'error');return;}
-  haptic();toast('✓ '+t('paidLabel'));
+  haptic();toast(t('paidLabel'));
   const _took=Number(r.data&&r.data.amount)||0;
   logAction(`${t('cwFromWallet')}: #${e.queueNum} ${e.name} · ${_money(_took,{isolate:false})}`,{k:'pay',e:'booking',id,amt:_took});
   await _reloadRows([id]);renderStaffQueue();_cwLoad(true).catch(()=>{});

@@ -35,7 +35,7 @@ async function open(page: P) {
 
 test('Waiting keeps the payment and type it was given, and Confirm leaves the rider waiting', async ({ page }) => {
   const { modal, patches } = await open(page);
-  await modal.getByRole('button', { name: '✓ Paid', exact: true }).click();
+  await modal.getByRole('button', { name: 'Paid', exact: true }).click();
   await modal.getByRole('button', { name: 'Road', exact: true }).click();
   await modal.locator('#ci-out-waiting').click();
   await expect(modal.locator('.modal-box')).toBeVisible();   // choosing does nothing on its own
@@ -92,7 +92,7 @@ test('every button in the modal matches the ones beside it, each outcome in its 
 // rents nothing — is shown Free, with no payment to choose, in the modal and on the roster.
 test('an unpaid rider opens on Paid, and the option says Paid without "Card"', async ({ page }) => {
   const { modal } = await open(page);
-  const paid = modal.getByRole('button', { name: '✓ Paid', exact: true });
+  const paid = modal.getByRole('button', { name: 'Paid', exact: true });
   await expect(paid).toHaveClass(/\bactive\b/);
   await expect(paid).not.toContainText('Card');
   // how it was paid is optional and asked beside it since 2026-12-08 (Cash / Card / Bank transfer), none picked
@@ -113,11 +113,11 @@ test('a bike owner has no payment to choose: Free in the modal, Free on the rost
   await page.evaluate(`showCheckinModal('o1')`);
   const modal = page.locator('#checkin-modal');
   await expect(modal.locator('#ci-money')).toHaveText('Free');
-  await expect(modal.getByRole('button', { name: '✓ Paid', exact: true })).toHaveCount(0);
+  await expect(modal.getByRole('button', { name: 'Paid', exact: true })).toHaveCount(0);
   await expect(modal.getByRole('button', { name: 'Pending', exact: true })).toHaveCount(0);
   // switched to a rented bike in the modal, there is something to pay again
   await modal.getByRole('button', { name: 'Road', exact: true }).click();
-  await expect(modal.getByRole('button', { name: '✓ Paid', exact: true })).toBeVisible();
+  await expect(modal.getByRole('button', { name: 'Paid', exact: true })).toBeVisible();
 });
 
 test('the members-only dialog has one button, Apply, that fits its text', async ({ page }) => {

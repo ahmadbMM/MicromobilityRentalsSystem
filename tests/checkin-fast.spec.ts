@@ -131,7 +131,7 @@ test('a no-show member can be opened again and brought back to be checked in', a
   });
   await page.evaluate(`showCheckinModal('p2')`);
   const modal = page.locator('#checkin-modal');
-  const step1 = modal.getByRole('list', { name: 'Riders in this party' }).getByRole('button', { name: /✕ First/ });
+  const step1 = modal.getByRole('list', { name: 'Riders in this party' }).getByRole('button', { name: /^First/ });
   await expect(step1).toBeEnabled();
   await step1.click();
   await expect(modal).toContainText('is marked no-show');

@@ -158,7 +158,7 @@ test.describe('After Hand-over', () => {
     await expect(m).toHaveCSS('display', 'flex');
     await expect(m.locator('#ret-title')).toContainText('#5 Riding Eid');
     await expect(m).toContainText('Road S 009');
-    await expect(m.getByRole('button', { name: '✓ OK' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(m.getByRole('button', { name: 'OK', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#confirm-modal')).toBeHidden(); // no chooser in front of it any more
     await m.getByRole('button', { name: 'Needs a check' }).click();
     await m.locator('#ret-notes').fill('Rear brake rubs');

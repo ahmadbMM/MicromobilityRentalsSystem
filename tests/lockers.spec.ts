@@ -541,7 +541,7 @@ test.describe('@staff:lockers round two', () => {
     await row.getByRole('button', { name: 'Take out of service' }).click();
     const dlg = page.getByRole('dialog', { name: 'Why is locker 2 out of service?' });
     await dlg.getByRole('button', { name: 'Take out of service' }).click();
-    await expect(page.locator('.toast', { hasText: 'Pick or type a reason' })).toBeVisible();
+    await expect(dlg.locator('.act-err')).toContainText('Pick or type a reason'); // said in the dialog, no bar (UX round 2026-12-08)
     await dlg.getByRole('button', { name: 'Broken lock' }).click();
     await dlg.getByRole('button', { name: 'Take out of service' }).click();
     await expect.poll(() => w.length).toBe(1);

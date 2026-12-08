@@ -96,7 +96,7 @@ test.describe('@staff:community one number on several accounts', () => {
     await expect.poll(() => t.asked.length).toBe(1);
     await expect(note(page)).toBeHidden();
     await page.locator('#new-acct-modal .btn-primary').click();
-    await expect(page.locator('.toast', { hasText: 'An account with this phone number already exists.' })).toBeVisible();
+    await expect(page.locator('.act-err', { hasText: 'An account with this phone number already exists.' })).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
     expect(t.patches).toHaveLength(0);
   });
 

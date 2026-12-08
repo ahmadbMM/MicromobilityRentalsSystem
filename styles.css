@@ -14711,6 +14711,22 @@ body.view-staff :is(.party-toggle,.fold-btn,.pay-toggle,.pay-menu-opt,.rq-act,.r
 body.view-staff .art-ic.art-up{transform:rotate(180deg);}
 /* 6 a party's frame keeps its top and bottom lines but not its pale green start line: the start edge is a member's only */
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table tr.rq-gleft{border-inline-start:0;}
+/* The tapped control answers (UX round 2026-12-08, _actPaint in app.src.html): at work, a ring in place of the label; done, a drawn
+   tick for a moment; a refusal, written beside the control in its row or pop-up. No bar, and nothing is added on a success. */
+body.view-staff .act-rel{position:relative;}
+body.view-staff :is(.act-busy,.act-done){color:transparent!important;}
+body.view-staff :is(.act-busy,.act-done)>:not(.act-ov){visibility:hidden;}
+body.view-staff .act-busy{cursor:progress;}
+body.view-staff .act-ov{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;}
+body.view-staff .act-ov.act-spin::before{content:'';width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:mmSpin .7s linear infinite;}
+@media (prefers-reduced-motion:reduce){body.view-staff .act-ov.act-spin::before{animation-duration:1.6s!important;animation-iteration-count:infinite!important;}}
+body.view-staff .act-pend{cursor:progress;}
+body.view-staff .act-pend :is(.status-badge,[class*="pill"],[class*="badge"]):not(button){outline:1px dashed currentColor;outline-offset:2px;}
+body.view-staff .act-err{display:block;margin:4px 0;list-style:none;white-space:normal;text-align:start;font-size:var(--sf-fs-xs);font-weight:600;line-height:16px;color:var(--red);}
+body.view-staff .act-err .art-ic{vertical-align:-2px;}
+html[data-staff-theme="dark"] body.view-staff .act-err{color:#ff8a80;}
+/* a drawn tick in a label (Approve, Paid, a step done), where the text glyph stood */
+body.view-staff .art-check{vertical-align:-2px;flex:none;}
 /* the selection's actions, in the filter row's place and sticky under the night's figures */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow{position:sticky;top:calc(var(--staff-stick,var(--topbar-h,56px)) + var(--q-lc-h,0px));z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:8px 10px;background:var(--sf-card,var(--s1));border:1px solid var(--sf-line,var(--border));border-radius:var(--sf-r-card,var(--sf-r-card));box-shadow:var(--sf-sh-2,0 4px 12px rgba(0,0,0,.08));}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkn{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:var(--sf-r-pill,var(--sf-r-pill));background:var(--green);color:#fff;font-size:var(--sf-fs-sm);font-weight:600;white-space:nowrap;}

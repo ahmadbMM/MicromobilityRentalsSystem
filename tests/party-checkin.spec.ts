@@ -51,7 +51,7 @@ test('a party row gets a one-tap Check in that activates every expected member',
   await expect(modal).toContainText('Rider 1 of 3');
   const steps = modal.getByRole('list', { name: 'Riders in this party' }).getByRole('button');
   await expect(steps).toHaveCount(3);
-  await expect(steps.nth(2)).toContainText('✓');                 // Grouped Three, already riding
+  await expect(steps.nth(2).locator('svg.art-check')).toHaveCount(1);                 // Grouped Three, already riding
   await expect(steps.nth(2)).toBeDisabled();
   await modal.locator('#ci-confirm').click(); // one member in, the next opens by itself
   await expect.poll(() => patched.filter((p) => p.status === 'active').map((p) => p.id)).toEqual(['e1']);

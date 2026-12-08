@@ -105,7 +105,7 @@ test('a refusal of a row action (Reject) is said, not swallowed', async ({ page 
   await card(page, 5).getByRole('button', { name: 'Reject' }).click();
   await expect.poll(() => calls.filter(c => c.url.includes('staff_ambassador_set')).length).toBe(1);
   // no dialog is open for a row's buttons: it used to change nothing and say nothing
-  await expect(page.locator('.toast').filter({ hasText: 'Admin only.' })).toBeVisible();
+  await expect(page.locator('.act-err').filter({ hasText: 'Admin only.' })).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
   await expect(card(page, 5)).toHaveAttribute('data-status', 'pending');
 });
 

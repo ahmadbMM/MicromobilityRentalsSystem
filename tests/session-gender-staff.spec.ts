@@ -143,7 +143,7 @@ test.describe('@staff:sessions pool gender', () => {
     await page.locator('#sess-edit-form .ss-form-acts .btn-primary').click();
     await expect.poll(() => patches.filter((p) => 'gender_only' in p).map((p) => p.gender_only)).toEqual(['female']);
     // one man; the woman and the account with no gender on file are not counted
-    await expect(page.locator('.toast.warning').filter({ hasText: 'Booked already and of the other gender: 1.' })).toBeVisible();
+    await expect(page.locator('.toast.warning:not(.quiet)').filter({ hasText: 'Booked already and of the other gender: 1.' })).toBeVisible(); // the editor closed: the note is on the bar
     expect(bookings).toHaveLength(0); // nobody is moved or cancelled by the save
   });
 
@@ -240,7 +240,7 @@ test.describe('@staff:sessions pool gender', () => {
     await expect(page.locator(`#be-sess option[value="${JCC_F}"]`)).toContainText('Circuit, women');
     await page.locator('#be-sess').selectOption(JCC_F);
     await page.evaluate(`saveBookingEdit()`);
-    await expect(page.locator('.toast.error').filter({ hasText: 'Omar Man: This session is for women only.' })).toBeVisible();
+    await expect(page.locator('.act-err').filter({ hasText: 'Omar Man: This session is for women only.' })).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
     await page.waitForTimeout(300);
     expect(moves.filter((p) => 'session_id' in p)).toHaveLength(0);
   });

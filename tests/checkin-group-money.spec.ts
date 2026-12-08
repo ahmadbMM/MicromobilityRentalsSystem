@@ -68,7 +68,7 @@ test('marking one rider paid is the only thing that moves the total', async ({ p
   await boot(page, [e('p1', { queue_num: 1 }), e('p2', { queue_num: 2 })]);
   await openPending(page, 'p1');
   expect(await money(page)).toContain('SAR 115 due');
-  await page.locator('#checkin-modal').getByRole('button', { name: '✓ Paid', exact: true }).click();
+  await page.locator('#checkin-modal').getByRole('button', { name: 'Paid', exact: true }).click();
   expect(await money(page)).toContain('SAR 57.50 due');
   await openPending(page, 'p2'); // the choice is still only a draft, but the line keeps telling the truth about it
   expect(await money(page)).toContain('SAR 57.50 due');

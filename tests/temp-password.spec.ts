@@ -89,7 +89,7 @@ test('a refused temporary password says so and keeps the editor open', async ({ 
   await editor(page, { 'rpc:staff_set_customer_temp_password': false });
   await page.locator('.cf-pwd-gen').click();
   await page.evaluate('saveCustForm()');
-  await expect(page.locator('.toast.error, .toast-error, #toast-container .error').first()).toBeVisible();
+  await expect(page.locator('.act-err').first()).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
   await expect(page.locator('#new-acct-modal #cf-pwd')).toBeVisible();
   await expect(page.locator('#confirm-modal .ca-msg-box')).toHaveCount(0);
 });

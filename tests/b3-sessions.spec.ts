@@ -178,7 +178,7 @@ test.describe('@staff:sessions an event in the editor', () => {
     await page.fill('#es-price', '120');
     await page.getByRole('button', { name: 'Community members' }).or(page.locator('[data-on-click*="_esWho"]').nth(1)).first().click();
     await page.evaluate('_saveSessionEdit()');
-    await expect(page.locator('.toast', { hasText: 'New bookings pay the new price. 1 unpaid' })).toBeVisible();
+    await expect(page.locator('.toast:not(.quiet)', { hasText: 'New bookings pay the new price. 1 unpaid' })).toBeVisible(); // the editor closed: the note is on the bar
     expect(patches(l)).toHaveLength(1);
     expect(patches(l)[0].body).toMatchObject({ price: 120, paid_ride: true, open_to_all: false, ride_kind: 'event' });
   });

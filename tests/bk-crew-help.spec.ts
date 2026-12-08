@@ -217,7 +217,7 @@ test.describe('@staff:bookings Tonight\'s crew', () => {
     await toRoster(page);
     await page.waitForFunction(`S._crw && S._crw.miss === true`);
     await page.locator('#q-live-count .crw-chip').click();
-    await expect(page.locator('.toast').filter({ hasText: 'Waiting for the database update' }).first()).toBeVisible();
+    await expect(page.locator('.act-err').filter({ hasText: 'Waiting for the database update' }).first()).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
     await expect(sheet(page)).toHaveCount(0);
     // the opening list's Crew set stays a tick staff make
     await page.evaluate(`_ckOpen('open','s0')`);

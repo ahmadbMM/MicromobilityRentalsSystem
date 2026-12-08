@@ -104,7 +104,8 @@ test.describe('@staff:lockers staff edit a reservation', () => {
     await row(page, 'Omar Other').getByRole('button', { name: 'Edit' }).click();
     await dlg(page).getByRole('button', { name: /9 PM - 11 PM/ }).click();
     await dlg(page).getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.locator('.toast.error').filter({ hasText: 'back to the wallet: an admin makes it' })).toBeVisible();
+    await expect(dlg(page).locator('.act-err')).toContainText('back to the wallet: an admin makes it'); // said in the dialog that caused it, no bar (UX round 2026-12-08)
+    await expect(page.locator('#toast-container .toast:not(.quiet)')).toHaveCount(0);
     await expect(dlg(page)).toBeVisible(); // nothing changed: the dialog stays
   });
 

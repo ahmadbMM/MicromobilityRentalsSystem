@@ -78,6 +78,7 @@ export const STAFF_ENTRY = [
   '_mkCount', // the Marketplace's waiting number on the rail (2026-11-20): asked by _secPolls too; only ever on a staff page
   '_stoCounts', // the Store's and Payments' numbers on the rail (2026-11-10): asked by _secPolls, which the customer half holds; only ever on a staff page
   '_brLoad', // the Workshop's bike reports (new features build F15, 2026-11-13): read beside the requests by _wsLoad and _wsPoll, which the customer half holds; only ever on a staff page
+  '_actPaint', // the tapped control's busy ring, tick and in-place refusal (UX round 2026-12-08): drawn on staff screens only, so the drawing stays out of every rider's page
 ];
 /** Entry points that fetch the staff half whatever the page's state: entering staff is the point. */
 const ALWAYS_LOAD = new Set(['goStaff', 'openPinModal', '_staffHostGate']);

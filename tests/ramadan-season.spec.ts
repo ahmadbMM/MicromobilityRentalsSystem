@@ -224,7 +224,7 @@ test.describe('@staff:community a seeded season challenge is moved in Activities
     await expect(page.locator('#tab-community [data-goal="goal_ramadan_2027"]')).toBeVisible();
     expect(await page.evaluate('S._ac.badges')).toBe(null);
     await page.locator('#tab-community [data-goal="goal_ramadan_2027"]').getByRole('button', { name: 'Edit' }).click();
-    await expect(page.locator('.toast').filter({ hasText: 'Connection error. Check your network.' })).toBeVisible();
+    await expect(page.locator('.act-err').filter({ hasText: 'Connection error. Check your network.' })).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
     await expect(page.locator('#ac-g-en')).toHaveCount(0);
     expect(w).toEqual([]);
   });

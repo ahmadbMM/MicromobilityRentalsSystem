@@ -161,7 +161,7 @@ test('the in-app scanner reads a bike sticker into the open modal, and an expire
   await expect(modal).toHaveCSS('display', 'flex');
   await expect(modal.locator('#ci-bike')).toHaveValue('');
   // A payment already chosen must survive the arrival of the bike.
-  await modal.getByRole('button', { name: '✓ Paid', exact: true }).click();
+  await modal.getByRole('button', { name: 'Paid', exact: true }).click();
   // @ts-expect-error app globals
   await page.evaluate(() => _onScanPayload('https://micromobilityrentals.pages.dev/?bike=42'));
   await expect(modal.locator('#ci-bike')).toHaveValue('42');

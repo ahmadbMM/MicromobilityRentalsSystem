@@ -120,7 +120,7 @@ test.describe('@staff:bookings round s10: notes, incidents, places left', () => 
     await toRoster(page);
     await page.waitForFunction(`S._snt&&S._snt.miss===true&&S._inc&&S._inc.miss===true`);
     await page.locator('#q-live-count .snt-chip').click();
-    await expect(page.locator('.toast').filter({ hasText: 'Waiting for the database update' }).first()).toBeVisible();
+    await expect(page.locator('.act-err').filter({ hasText: 'Waiting for the database update' }).first()).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
     await expect(page.locator('#desk-sheet [role="dialog"]')).toHaveCount(0);
   });
 

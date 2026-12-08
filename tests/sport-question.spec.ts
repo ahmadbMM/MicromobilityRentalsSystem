@@ -193,7 +193,7 @@ test.describe('@staff:accounts the sport answer', () => {
     await host.locator('.fx-opt', { hasText: 'Yes' }).click();
     await expect(page.locator('#cf-sp-add')).toBeVisible();
     await page.evaluate(`saveCustForm()`);
-    await expect(page.locator('.toast', { hasText: 'Choose at least one federation.' }).first()).toBeVisible();
+    await expect(page.locator('.act-err', { hasText: 'Choose at least one federation.' }).first()).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
   });
 
   test('never saves an answer it could not read', async ({ page }) => {

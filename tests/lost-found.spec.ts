@@ -163,7 +163,7 @@ test.describe('@staff:bookings Lost and found', () => {
     held[0].state = 'collected';
     const bottle = sheet.locator('#lnf-this .lnf-row', { hasText: 'Water bottle' });
     await bottle.getByRole('button', { name: 'Mark donated or disposed of' }).click();
-    await expect(page.locator('.toast').filter({ hasText: 'This item was just changed on another device' }).first()).toBeVisible();
+    await expect(page.locator('.act-err').filter({ hasText: 'This item was just changed on another device' }).first()).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
     await expect(bottle.locator('.lnf-st')).toHaveText('Collected');
     expect(sent[2].body).toEqual({ state: 'disposed' });
   });

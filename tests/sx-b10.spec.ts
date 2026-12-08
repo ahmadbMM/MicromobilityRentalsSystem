@@ -304,7 +304,7 @@ test.describe('@staff:bookings the early bird and the store order handed over at
     await expect.poll(() => page.evaluate('S._storeReady')).toBe(true);
     await page.evaluate(`showCheckinModal('q1')`);
     await drawer(page).locator('.sxh').getByRole('button', { name: 'Handed over' }).click();
-    await expect(page.locator('#toast-container .toast.error')).toBeVisible();
+    await expect(page.locator('.act-err')).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
     await expect(drawer(page).locator('.sxh')).toContainText('MM-1042');
     const p2 = await page.context().newPage();
     const seen2 = rpcCalls(p2);
@@ -391,7 +391,7 @@ test.describe('@staff:people passkeys on the account window, the switch, the act
     await page.evaluate(`openAccountHistory('cust-pk')`);
     await win(page).locator('.pk-li').getByRole('button', { name: 'Remove', exact: true }).click();
     await page.locator('[role="dialog"]').filter({ hasText: 'Remove the passkey' }).getByRole('button', { name: 'Remove', exact: true }).click();
-    await expect(page.locator('#toast-container .toast.error')).toBeVisible();
+    await expect(page.locator('.act-err')).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
     await expect(win(page).locator('.pk-li')).toHaveCount(1);
     // production: no staff_store_ready, so no staff_passkeys either
     const p2 = await page.context().newPage();

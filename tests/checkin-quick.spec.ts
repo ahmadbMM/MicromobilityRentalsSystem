@@ -25,7 +25,7 @@ test('quick check-in confirms payment + bike type without picking a bike', async
     if (r.method() === 'PATCH' && r.url().includes('/rest/v1/queue_entries') && r.url().includes('id=eq.e1')) patches.push(r.postDataJSON());
     const ci = checkinAsRow(r, 'e1'); if (ci) patches.push(ci);
   });
-  await modal.getByRole('button', { name: '✓ Paid', exact: true }).click();
+  await modal.getByRole('button', { name: 'Paid', exact: true }).click();
   await modal.getByRole('button', { name: 'Road', exact: true }).click();
   await modal.locator('#ci-confirm').click();
   await expect(modal).toBeHidden();
