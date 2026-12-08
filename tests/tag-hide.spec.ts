@@ -79,7 +79,7 @@ test('before the database has the column, Hide says so and writes nothing', asyn
   await boot(page, bare, writes);
   await page.evaluate(`setStaffTab('community');setCommTab('tags')`);
   await page.locator('.am-tag-row', { hasText: 'Coffee club' }).getByRole('button', { name: 'Hide' }).click();
-  await expect(page.getByText('Waiting for the database update')).toBeVisible();
+  await expect(page.locator('.act-err', { hasText: 'Waiting for the database update' })).toBeVisible();
   await expect(page.locator('.am-tag-row', { hasText: 'Coffee club' })).toBeVisible();
   expect(writes).toHaveLength(0);
 });

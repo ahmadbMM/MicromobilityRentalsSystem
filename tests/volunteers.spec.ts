@@ -311,7 +311,7 @@ test.describe('@staff:volunteers The Volunteers section', () => {
     await staff(page, { 'rpc:staff_volunteer_decide': { ok: true, n: 1, skipped: 1, expired: 1, unagreed: 1 } });
     await expect(row(page, 'c2')).toContainText('Agreement not accepted');
     await row(page, 'c2').getByRole('button', { name: 'Accept' }).click();
-    await expect(page.getByText('1 left out: their access has ended.')).toBeVisible();
+    await expect(page.locator('.act-err', { hasText: '1 left out: their access has ended.' })).toBeVisible();
     await expect(page.getByText('1 have not accepted the volunteer agreement yet')).toBeVisible();
   });
 

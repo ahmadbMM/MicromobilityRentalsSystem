@@ -137,7 +137,7 @@ test.describe('@staff:bookings Invite to a session', () => {
     await dlg(page).locator('[data-ivt-lang="ar"]').click();
     await expect(dlg(page).locator('#ivt-text')).toHaveAttribute('dir', 'rtl');
     const ar = await dlg(page).locator('#ivt-text').inputValue();
-    expect(ar).toMatch(/^مرحباً Amal،/);
+    expect(ar).toMatch(/^مرحباً \u2066Amal\u2069،/); // the name isolated in Arabic (UX round, 2026-12-08)
     expect(ar).toContain('الحجز:\nhttps://experiences.micromobility.sa/?tab=bookings');
     expect(ar).toContain('حجزنا لك مكانًا.');
     expect(ar).toContain('المجموعة: مجموعة المبتدئين (20 كم)');

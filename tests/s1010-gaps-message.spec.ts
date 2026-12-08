@@ -40,6 +40,6 @@ test.describe('@staff:customers messages in each rider\'s language', () => {
     const opened = (await page.evaluate('window.__opened') as string[]).map((u) => decodeURIComponent(u));
     expect(opened).toHaveLength(2);
     expect(opened[0]).toContain('Hi Lina, the ride starts at 9');
-    expect(opened[1]).toContain('مرحباً Omar، تبدأ الرحلة الساعة 9');
+    expect(opened[1]).toContain('مرحباً \u2066Omar\u2069، تبدأ الرحلة الساعة 9'); // the name isolated in Arabic (UX round, 2026-12-08)
   });
 });

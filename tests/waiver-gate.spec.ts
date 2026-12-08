@@ -135,7 +135,7 @@ test.describe('@customer:waiver desk-added booking waiver', () => {
     await m.locator('.wg-cb').check();
     const reloaded = page.waitForEvent('load', { timeout: 15000 });
     await m.locator('.pg-btn').click();
-    await expect(page.locator('.toast').filter({ hasText: 'the waiver has changed' })).toBeVisible();
+    await expect(page.locator('#err-note').filter({ hasText: 'the waiver has changed' })).toBeVisible(); // a rider's problem stays as the one notice, not a toast (UX round, 2026-12-08)
     await expect(m.locator('.pg-net')).toHaveCount(0); // not taken for a network failure
     await reloaded;
     expect(calls.length).toBe(1);

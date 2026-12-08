@@ -53,7 +53,7 @@ test.describe('@staff:bookings ride reminders', () => {
     const url = (await page.evaluate('window.__opened[0]')) as string;
     expect(url).toContain('https://wa.me/966500000022');
     const text = decodeURIComponent(url.split('text=')[1]);
-    expect(text).toContain('مرحباً Rider');
+    expect(text).toContain('مرحباً \u2066Rider\u2069'); // the name isolated in Arabic (UX round, 2026-12-08)
     expect(text).toContain('/my-bookings?lang=ar');
     await expect.poll(() => w.find((x) => /reminded_at/.test(x))).toBeTruthy();
     const p = w.find((x) => /reminded_at/.test(x))!;

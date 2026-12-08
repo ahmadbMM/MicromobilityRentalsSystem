@@ -66,7 +66,7 @@ test.describe('@customer:account member titles', () => {
     await account(page);
     await expect(page.locator('#tt-hide')).toHaveCount(0);
     await page.locator('#tt-mine .tt-pick', { hasText: 'Ride Captain' }).click();
-    await expect(page.locator('#toast-container')).toContainText('We could not save that');
+    await expect(page.locator('#err-note')).toContainText('We could not save that'); // a rider's problem stays as the one notice, not a toast (UX round, 2026-12-08)
     await expect(page.locator('#tt-mine .tt-pick.on')).toContainText('Legend');
   });
 
@@ -155,7 +155,7 @@ test.describe('@customer:account friend invite', () => {
     await expect.poll(() => page.evaluate('window._opened')).toContain('https://wa.me/?text=');
     await page.evaluate(`S._invCode=null;window._opened=null;sb.rpc=()=>Promise.resolve({data:{ok:false,error:'member'}})`);
     await invite(page).click();
-    await expect(page.locator('#toast-container')).toContainText('could not make your invitation');
+    await expect(page.locator('#err-note')).toContainText('could not make your invitation'); // a rider's problem stays as the one notice, not a toast (UX round, 2026-12-08)
     expect(await page.evaluate('window._opened')).toBeNull();
   });
 });

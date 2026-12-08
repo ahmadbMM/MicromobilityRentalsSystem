@@ -770,7 +770,7 @@ test.describe('@staff:bookings Blood Donation', () => {
     // Already used: refused, and it stays marked.
     await undo.click();
     await dlg.getByRole('button', { name: 'Undo donated' }).click();
-    await expect(page.getByText('already used')).toBeVisible();
+    await expect(page.locator('.act-err', { hasText: 'already used' })).toBeVisible();
     await expect(undo).toHaveCount(1);
     // Otherwise it goes back to Mark donated.
     used = false;

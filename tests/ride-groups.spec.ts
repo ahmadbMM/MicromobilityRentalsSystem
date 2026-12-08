@@ -185,7 +185,7 @@ test('a ride’s own distances show on the pills and in Ride details', async ({ 
   await expect(page.locator('#reg-group-wrap [data-rg]')).toHaveText([/Beginners’ group.*25 km/, /Intermediates’ group.*45 km/]);
   await loadStaffHalf(page); // Ride details is built on the staff side
   expect(await page.evaluate(`_rmRideText(allSessions()[0],'en')`)).toContain('Beginner’s Group *25km*\nIntermediate Group *45km*');
-  expect(await page.evaluate(`_rmRideText(allSessions()[0],'ar')`)).toContain('مجموعة المبتدئين *25 كم*\nمجموعة المتوسطين *45 كم*');
+  expect(await page.evaluate(`_rmRideText(allSessions()[0],'ar')`)).toContain('مجموعة المبتدئين *\u206625\u2069 كم*\nمجموعة المتوسطين *\u206645\u2069 كم*'); // numbers isolated in Arabic (UX round, 2026-12-08)
   expect(await page.evaluate(`_rmRideText({...allSessions()[0],bike_slots:'{"_time":"05:45 - 06:15"}'},'en')`)).toContain('*20km*'); // none set: the usual
 });
 

@@ -97,7 +97,7 @@ test.describe('@staff:care the Care section', () => {
     // Nour wrote her rating in Arabic: the message is Arabic, and a 6 leads with WhatsApp
     await page.evaluate(`_crOpen(2)`);
     await expect(dlg.locator('a[href^="https://wa.me/"]')).toHaveClass(/btn-primary/);
-    expect(decodeURIComponent((await dlg.locator('a[href^="https://wa.me/"]').getAttribute('href'))!)).toContain('مرحباً Nour،');
+    expect(decodeURIComponent((await dlg.locator('a[href^="https://wa.me/"]').getAttribute('href'))!)).toContain('مرحباً \u2066Nour\u2069،'); // the name isolated in Arabic (UX round, 2026-12-08)
   });
 
   test('make it right takes a second tap, and Free is for managers and admins only', async ({ page }) => {

@@ -25,7 +25,7 @@ test.describe('@customer:reserve fix5 ra1 members check', () => {
     await waitForSb(page);
     const conn = await page.evaluate(`t('errConnection')`) as string;
     await page.evaluate(`selectEvent('community')`);
-    await expect(page.locator('#toast-container')).toContainText(conn);
+    await expect(page.locator('#err-note')).toContainText(conn); // a rider's problem stays as the one notice, not a toast (UX round, 2026-12-08)
     await expect(page.locator('#confirm-modal .cm-box')).toHaveCount(0);
     expect(await page.evaluate(`S.selEvent`)).not.toBe('community');
     // the same from a ride's card

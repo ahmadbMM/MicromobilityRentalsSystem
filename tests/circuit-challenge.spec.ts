@@ -449,7 +449,7 @@ test.describe('@staff:community circuit challenge: Community > Activities > Circ
     await page.locator('#ac-l-en').fill('Spring 50');
     // no Arabic name, no last day: refused here, nothing sent
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(page.getByText('Fill in both names, a lap target, valid dates and 10 seconds or more between laps.')).toBeVisible();
+    await expect(page.locator('.act-err', { hasText: 'Fill in both names, a lap target, valid dates and 10 seconds or more between laps.' })).toBeVisible();
     expect(w).toHaveLength(0);
     await page.locator('#ac-l-ar').fill('ربيع 50');
     await page.locator('#ac-l-n-es').fill('Primavera 50');

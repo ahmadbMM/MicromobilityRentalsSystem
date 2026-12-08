@@ -55,7 +55,7 @@ test.describe('@staff:care Care lists and numbers', () => {
     // the question in the rider's language (a Saudi account: Arabic), the first name filled in, logged as care_ask
     const wa = rows.first().locator('a[data-wa-t="care_ask"]');
     const href = decodeURIComponent(await wa.getAttribute('href') || '');
-    expect(href).toContain('مرحباً Amal');
+    expect(href).toContain('مرحباً \u2066Amal\u2069'); // a Latin name keeps its order in Arabic: isolated (UX round, 2026-12-08)
     expect(href).toContain('جولتك الأولى');
     await rows.first().locator('.sft-lang').selectOption('fr');
     expect(decodeURIComponent(await rows.first().locator('a[data-wa-t="care_ask"]').getAttribute('href') || '')).toContain('Bonjour Amal');
