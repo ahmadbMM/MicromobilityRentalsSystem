@@ -54,7 +54,7 @@ test.describe('@staff:bookings free rides have no Mark paid', () => {
     await select(page, 'sat', ['f1', 'f2']);
     await expect(bar).toContainText('2 selected');
     await expect(bar.getByRole('button', { name: 'Check in' })).toBeVisible();
-    await expect(bar.getByRole('button', { name: /Mark paid/ })).toHaveCount(0);
+    await expect(bar.locator('#bulk-paid')).toHaveCount(0);
 
     await select(page, 'jcc', ['p1']);
     await unfold(page);

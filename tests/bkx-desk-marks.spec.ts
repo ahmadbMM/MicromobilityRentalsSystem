@@ -183,8 +183,8 @@ test.describe('@staff:bookings bkx 25: the return’s outcome', () => {
 
   test('OK is the sheet’s own answer: one tap returns the bike as before and files nothing', async ({ page }) => {
     const { rpcs, reports, m } = await fleet(page, [out()]);
-    await expect(m.locator(conds)).toHaveText(['✓ OK', 'Needs a check', 'Damaged', 'Out of service']);
-    await expect(m.locator(conds + '[aria-pressed=true]')).toHaveText('✓ OK');
+    await expect(m.locator(conds)).toHaveText(['OK', 'Needs a check', 'Damaged', 'Out of service']); // the tick is drawn (UX round 2026-12-08), not a text glyph
+    await expect(m.locator(conds + '[aria-pressed=true]')).toHaveText('OK');
     await m.locator('#ret-confirm').click();
     await expect.poll(() => rpcs.length).toBe(1);
     expect(rpcs[0]).toMatchObject({ p_booking_id: 'e1', p_return_condition: 'ok', p_notes: null });
