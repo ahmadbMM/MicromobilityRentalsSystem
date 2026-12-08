@@ -18170,3 +18170,150 @@ body:not(.view-staff) #tab-rsec .rsec-b.active{background:var(--card);color:var(
 .dbd-empty{margin:12px 0;color:var(--ink-2);}
 .dbd-wait-s{height:56px;}
 @media (forced-colors:active){.dbd-pmd{forced-color-adjust:none;border:1px solid CanvasText;}}
+
+/* ══ BOOKINGS ROUND, LAYOUT (2026-12-08; the owner's picks 1-5 and 12 of "Staff bookings enhancement") ══
+   A 1280x800 laptop showed no roster row on its first screen (the first at y=762): the week's seven columns, a Filters
+   row of its own and a two-line figures card stood above it. A phone's card was 291px and the floating pair covered
+   the row's action; a tablet's pinned Manage column covered Price, Payment and Status. */
+/* 1. The week is one line: the session before, the one picker, the session after, Week (opens the grid under it; a
+   phone's pop-up). Open or folded is kept per device (cq_wk_open, _wkFoldTog). */
+body.view-staff #tab-queue #sess-strip .sess-bar-mobile{display:block;margin:0;}
+body.view-staff #tab-queue #sess-strip .wk-mbar{align-items:center;}
+body.view-staff #tab-queue #sess-strip .wk-step,body.view-staff #tab-queue #sess-strip .wk-ann-bar{display:none;}
+body.view-staff #tab-queue #sess-strip .wk-snext svg{transform:scaleX(-1);}
+html[dir="rtl"] body.view-staff #tab-queue #sess-strip .wk-sprev svg{transform:scaleX(-1);}
+html[dir="rtl"] body.view-staff #tab-queue #sess-strip .wk-snext svg{transform:none;}
+body.view-staff #tab-queue #sess-strip .wk-open[aria-expanded="true"]{border-color:var(--sf-green-ink,var(--green));color:var(--sf-green-ink,var(--green));}
+body.view-staff #tab-queue #sess-strip.wk-on .wk-head{margin-top:10px;}
+@media(min-width:768px){
+  body.view-staff #tab-queue #sess-strip .wk-step{display:inline-flex;flex:none;min-height:var(--sf-ctl-size);min-width:var(--sf-ctl-size);}
+  body.view-staff #tab-queue #sess-strip .wk-step[disabled]{opacity:.4;cursor:default;}
+  body.view-staff #tab-queue #sess-strip .wk-mbar .spk{flex:0 1 440px;}
+  body.view-staff #tab-queue #sess-strip .wk-open{min-height:var(--sf-ctl-size);}
+  body.view-staff #tab-queue #sess-strip .wk-ann-bar{display:inline-flex;min-height:var(--sf-ctl-size);} /* the week's announcements stay one tap away while it is folded */
+}
+@media(min-width:768px) and (pointer:fine){
+  body.view-staff #tab-queue #sess-strip .rq-sesssel,body.view-staff #tab-queue #sess-strip .wk-mbar .spk-btn{height:var(--sf-ctl-size);min-height:var(--sf-ctl-size);font-size:var(--sf-fs-sm);}
+}
+/* 12. Saved views: one button on the search line, its choices in a centred pop-up */
+body.view-staff #tab-queue .sv-bar.sv-one{flex:0 1 auto;min-width:0;}
+body.view-staff #tab-queue .sv-open{display:inline-flex;align-items:center;gap:6px;max-width:240px;min-width:0;white-space:nowrap;}
+body.view-staff #tab-queue .sv-open .sv-open-n{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+body.view-staff .sv-pop{width:min(440px,calc(100vw - 24px));}
+body.view-staff .sv-pop .sv-list{display:flex;flex-direction:column;gap:6px;max-height:min(50vh,420px);overflow-y:auto;margin:10px 0 4px;}
+body.view-staff .sv-pop .sv-item{display:flex;align-items:stretch;gap:6px;}
+body.view-staff .sv-pop .sv-row{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;padding:6px 10px;border:1px solid var(--sf-line,var(--border));border-radius:var(--sf-r-ctl);background:var(--sf-card,var(--s1));color:var(--text);font:inherit;text-align:start;cursor:pointer;}
+body.view-staff .sv-pop .sv-row.sv-cur{border-color:var(--sf-green-ink,var(--green));box-shadow:0 0 0 2px var(--sf-accent-wash,rgba(12,122,61,.15));}
+body.view-staff .sv-pop .sv-rn{font-size:var(--sf-fs-sm);font-weight:600;overflow-wrap:anywhere;}
+body.view-staff .sv-pop .sv-rd{font-size:var(--sf-fs-xs);color:var(--muted);overflow-wrap:anywhere;}
+body.view-staff .sv-pop .sv-rdel{flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0;border:1px solid var(--sf-line,var(--border));border-radius:var(--sf-r-ctl);background:var(--sf-card,var(--s1));color:var(--red);cursor:pointer;}
+html[data-staff-theme="dark"] body.view-staff .sv-pop .sv-rdel{color:#ff8a80;}
+html[data-staff-theme="booth"] body.view-staff .sv-pop :is(.sv-row,.sv-rdel){border:2px solid #000;}
+/* 5. The figures bar sticks by its live line only. The night's other figures (.q-lc-rest: the riders, the waitlist,
+   Completed, the places left, Notes, Crew, the pace) are its first line and pass under the top bar as the roster
+   scrolls: the bar's top is lifted by that line's height (--q-rest-h, _lcStick). */
+body.view-staff #tab-queue .q-live-count{top:calc(var(--staff-stick) - var(--q-rest-h,0px));gap:4px 8px;padding:4px 8px;}
+body.view-staff #tab-queue .q-live-count .q-lc-rest{order:-1;flex:1 0 100%;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;}
+body.view-staff #tab-queue .q-live-count .q-lc-rest .stat-strip{padding-inline-start:0;border-inline-start:0;}
+body.view-staff #tab-queue .q-live-count .q-lc-rest .stat-chip{min-height:28px;}
+body.view-staff #tab-queue .q-live-count .q-lc-rest .n6c-pace{margin:0;}
+@media(pointer:fine){
+  body.view-staff #tab-queue .q-live-count .q-lc-btn{min-height:32px;}
+  body.view-staff #tab-queue .q-live-count .overdue-banner{min-height:32px;}
+}
+@media(max-width:767px){
+  /* a phone: every live figure in sight as equal cells (the line ended after the third), the rest a swipe on its own line */
+  body.view-staff #tab-queue .q-live-count{flex-wrap:wrap;overflow:visible;padding-inline-end:8px;-webkit-mask-image:none;mask-image:none;}
+  html[dir="rtl"] body.view-staff #tab-queue .q-live-count{-webkit-mask-image:none;mask-image:none;}
+  body.view-staff #tab-queue .q-live-count>*{flex:1 1 100%;}
+  body.view-staff #tab-queue .q-live-count .q-lc-rest{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-inline-end:24px;-webkit-mask-image:linear-gradient(to left,transparent,#000 24px);mask-image:linear-gradient(to left,transparent,#000 24px);}
+  html[dir="rtl"] body.view-staff #tab-queue .q-live-count .q-lc-rest{-webkit-mask-image:linear-gradient(to right,transparent,#000 24px);mask-image:linear-gradient(to right,transparent,#000 24px);}
+  body.view-staff #tab-queue .q-live-count .q-lc-rest::-webkit-scrollbar{display:none;}
+  body.view-staff #tab-queue .q-live-count .q-lc-rest>*{flex:0 0 auto;}
+  body.view-staff #tab-queue .q-live-count .q-lc-rest .n6c-pace{flex-wrap:nowrap;white-space:nowrap;padding:0;}
+  body.view-staff #tab-queue .q-live-count .q-lc-rest .s10-figs button{margin-block:-8px;} /* 44px to touch, in a 28px line */
+  body.view-staff #tab-queue>.overdue-banner{padding-block:4px;}
+  body.view-staff #tab-queue .q-live-count .q-lc-nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;min-width:0;}
+  body.view-staff #tab-queue .q-live-count .q-lc-nums>*{min-width:0;margin:0;}
+  body.view-staff #tab-queue .q-live-count .q-lc-nums .q-lc-btn{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;align-content:center;gap:0 4px;min-height:44px;padding:2px 4px;font-size:var(--sf-fs-xs);line-height:1.15;white-space:normal;text-align:center;overflow-wrap:anywhere;}
+}
+/* 4. Cards up to 999px (a tablet's table was 1,012px in a 790px box); two to a row from 600px */
+@media(max-width:999px){
+  body.view-staff #tab-queue .queue-mobile-view{display:block;}
+  body.view-staff #tab-queue .queue-table-desktop-wrap{display:none;}
+}
+@media(min-width:600px) and (max-width:999px){
+  body.view-staff #tab-queue .queue-mobile-view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;}
+  body.view-staff #tab-queue .queue-mobile-view>*{grid-column:1/-1;}
+  body.view-staff #tab-queue .queue-mobile-view>.q-card{grid-column:auto;margin:0;}
+}
+@media(min-width:768px) and (max-width:999px){
+  /* the card's controls are a finger's on a tablet too, as a phone's */
+  body.view-staff #tab-queue .q-card button,body.view-staff #tab-queue .q-card .btn-sm{min-height:44px;}
+  body.view-staff #tab-queue .q-card .btn-sm{justify-content:center;text-align:center;}
+  body.view-staff #tab-queue .q-card .rq-acts .rq-more{flex:0 0 44px;width:44px;min-width:44px;}
+}
+/* 2. The card, about 190px (it was 291): the number's line, the name with the status and the payment at its end, the
+   type line with a small Add-ons control, then call, WhatsApp, the one action and the menu on one row. The Add-ons
+   band is drawn only for a booking with add-ons. */
+@media(max-width:999px){
+  body.view-staff #tab-queue .queue-mobile-view .q-card{padding:10px 12px;}
+  body.view-staff #tab-queue .q-card .rq-ch{min-height:28px;margin-bottom:2px;}
+  body.view-staff #tab-queue .q-card .rq-cchk{margin-block:-8px;}
+  body.view-staff #tab-queue .q-card .rq-crow{padding:2px 0;}
+  body.view-staff #tab-queue .q-card .rq-crow>.rq-sb8{flex-wrap:nowrap;align-items:flex-start;gap:8px;}
+  body.view-staff #tab-queue .q-card .rq-crow .rq-cl{flex:1 1 auto;flex-wrap:wrap;align-content:center;row-gap:2px;min-width:0;min-height:44px;}
+  body.view-staff #tab-queue .q-card .rq-crow .rq-cl>*{margin-inline:0;max-width:100%;}
+  body.view-staff #tab-queue .q-card .rq-crow .rq-cname{flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+  body.view-staff #tab-queue .q-card .rq-crow .rq-cr{flex:0 0 auto;max-width:58%;min-width:0;align-items:center;}
+  body.view-staff #tab-queue .q-card .rq-crow .rq-cr .rq-end{margin:0;min-width:0;text-align:end;}
+  body.view-staff #tab-queue .q-card .rq-crow .rq-cr .rq-st1{justify-content:flex-end;flex-wrap:wrap;}
+  body.view-staff #tab-queue .q-card .rq-crow .rq-cr .rq-st2{max-width:150px;margin-inline-start:auto;}
+  body.view-staff #tab-queue .q-card .rq-csub{margin-top:0;line-height:26px;}
+  body.view-staff #tab-queue .q-card .rq-csub .rq-cadd{position:relative;float:inline-end;display:inline-flex;align-items:center;height:26px;min-height:26px!important;margin:0;margin-inline-start:8px;padding:0 10px;border-radius:var(--sf-r-pill,999px);line-height:1;white-space:nowrap;}
+  body.view-staff #tab-queue .q-card .rq-csub .rq-cadd::after{content:'';position:absolute;inset:-9px -4px;} /* a 44px target on a 26px pill */
+  body.view-staff #tab-queue .q-card .rq-cad{margin-top:6px;padding-top:6px;clear:both;}
+  body.view-staff #tab-queue .q-card .rq-cacts{margin-top:8px;clear:both;}
+  body.view-staff #tab-queue .q-card .rq-acts>.rq-cc{flex:none;display:flex;align-items:center;gap:6px;height:auto;min-height:0;}
+  body.view-staff #tab-queue .q-card .rq-acts>.rq-cc .rq-ccl{width:44px;height:44px;}
+  body.view-staff #tab-queue .q-card .rq-acts .rq-act{min-width:0;padding-inline:8px;white-space:normal;line-height:1.15;overflow-wrap:anywhere;}
+}
+/* 3. Walk-in and Scan still float on a phone, one over the other in the end corner, 44px: a card's action row ends
+   before their column (--fab-clear), so the row's action and its menu are never under them at any scroll, and the
+   list ends a pair's height above the foot. */
+@media(max-width:767px){
+  body.view-staff .fab-row{flex-direction:column;gap:8px;inset-inline-end:6px;}
+  body.view-staff .fab-btn{width:44px;height:44px;box-shadow:0 4px 14px rgba(0,0,0,.3);}
+  body.view-staff .fab-btn svg{width:22px;height:22px;}
+  body.view-staff #tab-queue{--fab-h:96px;--fab-clear:30px;}
+  body.view-staff #tab-queue .queue-mobile-view .q-card{padding-inline-end:calc(12px + var(--fab-clear));} /* the whole card ends before their column: the payment, the tick box and the menu too */
+}
+/* 4. A laptop's table (from 1000px): fixed column widths, so a column stays where it is between a search and a sort
+   and the menu's column is on screen at 1280 in every language; the rider takes what is left, a long action wraps
+   inside its cell ("Customer showed" was 131px and pushed every menu off the window's edge). */
+@media(min-width:1000px){
+  body.view-staff #tab-queue .queue-table-desktop-wrap .queue-table{table-layout:fixed;width:100%;min-width:880px;}
+  body.view-staff #tab-queue .queue-table th{white-space:normal;overflow:hidden;}
+  body.view-staff #tab-queue .queue-table th .q-sort-btn{white-space:normal;text-align:start;overflow-wrap:anywhere;}
+  body.view-staff #tab-queue .queue-table td{overflow:hidden;overflow-wrap:anywhere;}
+  body.view-staff #tab-queue .queue-table th.rq-numc{width:112px;} /* the booking's time under the number, whole ("15 Sept · 13:00") */
+  body.view-staff #tab-queue .queue-table th.qth-type{width:104px;}
+  body.view-staff #tab-queue .queue-table th.qth-bike{width:70px;}
+  body.view-staff #tab-queue .queue-table th.qth-price{width:88px;}
+  body.view-staff #tab-queue .queue-table th.qth-paid{width:96px;}
+  body.view-staff #tab-queue .queue-table th.qth-status{width:136px;}
+  body.view-staff #tab-queue .queue-table th.qth-session{width:92px;}
+  body.view-staff #tab-queue .queue-table th.qth-member{width:84px;}
+  body.view-staff #tab-queue .queue-table th.qth-grp,body.view-staff #tab-queue .queue-table th.qth-km,body.view-staff #tab-queue .queue-table th.qth-vl,body.view-staff #tab-queue .queue-table th.qth-rc{width:92px;}
+  body.view-staff #tab-queue .queue-table th.rq-mng{width:148px;}
+  body.view-staff #tab-queue .queue-table td:not(.rq-rider){white-space:normal;}
+  body.view-staff #tab-queue .queue-table .rq-rider .rq-nm{flex-shrink:1;max-width:100%;}
+  body.view-staff #tab-queue .queue-table .rq-st2{max-width:100%;}
+  body.view-staff #tab-queue .queue-table .rq-mng{white-space:normal;}
+  body.view-staff #tab-queue .queue-table .actions-cell.rq-acts .rq-act{flex:1 1 auto;min-width:0;padding-inline:6px;white-space:normal;line-height:1.1;overflow-wrap:anywhere;}
+  body.view-staff #tab-queue .queue-table .rq-err{max-width:100%;}
+}
+/* 1. Filters and the saved views end the search line (Filters wrapped to a row of its own at 1280) */
+@media(min-width:768px){
+  body.view-staff #tab-queue .filter-bar>.filter-row>.search-wrap{flex:1 1 220px;max-width:420px;}
+}

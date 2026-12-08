@@ -53024,7 +53024,7 @@ function _sessStripHtml(){
   const openSess=allSessions().filter(s=>_sessLive(s)&&!(_fd&&_isApprovalRide(s)))
     .sort(_sessOrder);
   const _pmSid=_pmStripNight(openSess);
-  const grid=`<div class="wk-grid sess-bar-desktop">${w.days.map(x=>`<div class="wk-day${x.d===td?' wk-today':''}${x.d<td?' wk-past':''}" role="group" aria-label="${esc(_wkDl(x))}">${_wkDh(x,td)}${x.list.length?x.list.map(_sessChipHtml).join(''):`<div class="wk-none">${esc(t('wkNone'))}</div>`}</div>`).join('')}</div>`;
+  const grid=()=>`<div class="wk-grid sess-bar-desktop">${w.days.map(x=>`<div class="wk-day${x.d===td?' wk-today':''}${x.d<td?' wk-past':''}" role="group" aria-label="${esc(_wkDl(x))}">${_wkDh(x,td)}${x.list.length?x.list.map(_sessChipHtml).join(''):`<div class="wk-none">${esc(t('wkNone'))}</div>`}</div>`).join('')}</div>`;
   const _pmBk=_pmBookedIds(); // the waiting counts below, as the roster counts
   const dropdownOpts=`<option value="all"${S.queueView!=='petromin'&&S.sfSession==='all'?' selected':''}>${t('allSessions')}</option>`+
     openSess.map(s=>{
@@ -53044,13 +53044,32 @@ function _sessStripHtml(){
       {const c=S.sfSession!=='all'&&!_open.has(S.sfSession)&&!past.some(s=>s.id===S.sfSession)?_sessGet(S.sfSession):null;if(c&&c.status!=='deleted'&&!(_fd&&_isApprovalRide(c)))past.push(c);} // the night on show, older than these 60 (bug hunt 2026-11-18): left out, the picker read All sessions and picking All did nothing
       return past.length?`<optgroup label="${esc(t('statusClosed'))}">${past.map(s=>`<option value="${esc(s.id)}"${S.queueView!=='petromin'&&S.sfSession===s.id?' selected':''}>${esc(_sessLabel(s))}</option>`).join('')}</optgroup>`:'';})();
 
-  return`<div id="sess-strip" class="wk-strip" role="region" aria-label="${esc(t('wkLabel'))}">${_wkHeadHtml(w)}${grid}
+  // One line (bookings round, 2026-12-08: the grid's seven columns took 215px and left a 1280x800 laptop no roster row on
+  // its first screen): the picked session in the one picker, a step to the session before and after it, and Week, which
+  // opens the grid under the line (a phone's pop-up, as before). Open or folded is kept per device (cq_wk_open).
+  const _go=_wkGridOn(),_si=openSess.findIndex(s=>S.queueView!=='petromin'&&s.id===S.sfSession);
+  const _stp=(k,cls,to)=>`<button type="button" class="btn-sm btn-muted wk-nav wk-step ${cls}" aria-label="${esc(t(k))}" title="${esc(t(k))}"${to?` data-on-click="${_on("setSfSession",to.id)}"`:' disabled'}>${WK_CHEV}</button>`;
+  return`<div id="sess-strip" class="wk-strip${_go?' wk-on':''}" role="region" aria-label="${esc(t('wkLabel'))}">
     <div class="sess-bar-mobile rq-mb14"><div class="wk-mbar">
+      ${_stp('zdPrev','wk-sprev',_si>0?openSess[_si-1]:null)}
       ${_spk(`<select id="rq-sess-sel" class="filter-select rq-sesssel" aria-label="${esc(t('colSession'))}" data-on-change="${_on("setSfSession",_P("value"))}">${dropdownOpts}</select>`)}
-      <button type="button" class="btn-secondary wk-open" aria-haspopup="dialog" data-on-click="${_on("_wkPopOpen")}">${_artIcon('cal',16)}<span>${esc(t('n6rCalWeek'))}</span></button>
-    </div></div></div>`;
+      ${_stp('zdNext','wk-snext',_si<0?openSess[0]:openSess[_si+1])}
+      <button type="button" class="btn-secondary wk-open" aria-haspopup="dialog" aria-expanded="${_go?'true':'false'}" data-on-click="${_on("_wkFoldTog")}">${_cuIc('cal',16)}<span>${esc(t('n6rCalWeek'))}</span></button>
+      ${_go?'':`<button type="button" class="btn-sm btn-secondary wk-ann wk-ann-bar" aria-haspopup="dialog" data-on-click="${_on("_annOpen",w.sun)}">${_artIcon('whatsapp',14)}<span>${esc(t('annBtn'))}</span></button>`}
+    </div></div>${_go?_wkHeadHtml(w)+grid():''}</div>`;
 }
-function _qPhone(){try{return matchMedia('(max-width:767px)').matches;}catch(e){return false;}} // styles.css: the queue shows its cards up to 767px
+function _wkGridOn(){try{return localStorage.getItem('cq_wk_open')==='1';}catch(e){return false;}}
+function _wkFoldTog(){
+  if(_qPhone()){_wkPopOpen();return;}
+  try{if(_wkGridOn())localStorage.removeItem('cq_wk_open');else localStorage.setItem('cq_wk_open','1');}catch(e){}
+  const el=document.getElementById('sess-strip');if(el)el.outerHTML=_sessStripHtml();
+  const b=document.querySelector('#sess-strip .wk-open');if(b)b.focus();
+}
+function _qPhone(){try{return matchMedia('(max-width:767px)').matches;}catch(e){return false;}} // styles.css: the phone's own pieces (the floating pair, Desk tools, the week's pop-up) up to 767px
+// The roster is cards up to 999px (bookings round, 2026-12-08): at 820px the table was 1,012px in a 790px box and its pinned
+// Manage column covered Price, Payment and Status. styles.css shows the cards at the same width.
+function _qCards(){try{return matchMedia('(max-width:999px)').matches;}catch(e){return false;}}
+try{matchMedia('(max-width:999px)').addEventListener('change',()=>{if(S.view==='staff'&&S.staffTab==='queue'&&!document.documentElement.hasAttribute('data-staff-simple'))renderStaffQueue();});}catch(e){}
 try{matchMedia('(max-width:767px)').addEventListener('change',()=>{if(S.view==='staff'&&S.staffTab==='queue'&&!document.documentElement.hasAttribute('data-staff-simple'))renderStaffQueue();});}catch(e){} // the simple phone view repaints for itself (_prefBoot)
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_renderStaffQueue_1(event,el){S.queueView='bookings';renderStaffQueue()}
@@ -53318,7 +53337,8 @@ function _lcStick(){
   const tab=document.getElementById('tab-queue'),lc=document.getElementById('q-live-count'),bk=document.getElementById('q-bulk');if(!tab)return;
   // --q-stack: the bar, the actions and the table's sticky header together, for the page's scroll-padding-top, so a row or
   // control that takes the focus scrolls clear of all of them (WCAG 2.4.11, staff round s10). A header that is not drawn (phone) is 0.
-  const set=()=>{try{const a=lc&&lc.isConnected?lc.offsetHeight:0,b=bk&&bk.isConnected?bk.offsetHeight:0,th=tab.querySelector('.queue-table-desktop-wrap .queue-table thead');
+  const set=()=>{try{const rs=lc&&lc.isConnected?lc.querySelector('.q-lc-rest'):null,r=rs&&rs.offsetHeight?rs.offsetTop+rs.offsetHeight+lc.clientTop:0;tab.style.setProperty('--q-rest-h',r+'px'); // the bar's first line (the night's other figures) passes under the top bar; its live line is what sticks (bookings round, 2026-12-08)
+    const a=(lc&&lc.isConnected?lc.offsetHeight:0)-r,b=bk&&bk.isConnected?bk.offsetHeight:0,th=tab.querySelector('.queue-table-desktop-wrap .queue-table thead');
     tab.style.setProperty('--q-lc-h',a+'px');tab.style.setProperty('--q-bk-h',b+'px');const q=(a+b+(th?th.offsetHeight:0))+'px';if(q!==_lcStack){_lcStack=q;document.documentElement.style.setProperty('--q-stack',q);}}catch(e){}}; // written only when it moves: an inherited property on <html> restyles the page
   set();
   try{if(_lcRo)_lcRo.disconnect();_lcRo=null;if(window.ResizeObserver){_lcRo=new ResizeObserver(set);_lcRo.observe(tab);if(lc)_lcRo.observe(lc);if(bk)_lcRo.observe(bk);}}catch(e){} // the section too: once it is hidden its pieces measure 0, so --q-stack goes back to 0 on every other section
@@ -53655,7 +53675,7 @@ function renderStaffQueue(_resultsOnly){
   function thQSort(col,label,cls=''){
     const active=S.sfSort===col;
     const arrow=active?(S.sfSortDir===1?'↑':'↓'):'';
-    return`<th class="an-sort-th an-sort-txt${active?' an-sort-active':''}${cls?' '+cls:''}"${active?` aria-sort="${S.sfSortDir===1?'ascending':'descending'}"`:''}><button type="button" class="q-sort-btn" data-on-click="${_on("setSfSort",col)}">${label}${active?' <span aria-hidden="true">'+arrow+'</span>':''}</button></th>`;
+    return`<th class="an-sort-th an-sort-txt qth-${String(col).replace(/\W/g,'')}${active?' an-sort-active':''}${cls?' '+cls:''}"${active?` aria-sort="${S.sfSortDir===1?'ascending':'descending'}"`:''}><button type="button" class="q-sort-btn" data-on-click="${_on("setSfSort",col)}">${label}${active?' <span aria-hidden="true">'+arrow+'</span>':''}</button></th>`;
   }
   const qSessOpts=`<option value="all"${S.sfSession==='all'?' selected':''}>${t('allSessions')}</option>`+
     // Every session, closed and finished nights included, so a past night can be reviewed
@@ -54008,6 +54028,10 @@ function renderQRow(e){
       // Pending / Paid (cash·card·split) / On-the-house menu.
       const payBtn=(_freeSessIds.has(e.sessionId)||_ownFree(e))?'':`<button class="pay-toggle ${_payPillCls(e)} rq-cpay" data-on-click="${_on("_on_renderStaffQueue_8",_EV,_EL,e.id)}">${_payPillTxt(e)}</button>`;
       const indent=n>1?' rq-ind22':'';
+      // The card's shorter (bookings round, 2026-12-08, 291px to about 190): the status and the payment end the name's line,
+      // call and WhatsApp start the action row, and the Add-ons band is drawn only for a booking that has add-ons; one
+      // without them keeps the way in as a small control on this line.
+      const _cadd=['waiting','active','waitlist'].includes(e.status)&&!_simpleOn()&&!_isBlood(_rowSess(e))&&!addonLineItems(entryAddons(e)).length?`<button type="button" data-on-click="${_on("_on_renderStaffQueue_9",_EV,_EL,e.id)}" class="rq-cadbtn rq-cadd" aria-label="${esc(t('addonEditTitle')+' · '+_rowWho(e))}">+ ${t('addonsLabel')}</button>`:'';
       return`<div class="rq-crow${i>0?' rq-ctop':''}">
         <div class="rq-sb8">
           <div class="rq-cl">
@@ -54015,10 +54039,11 @@ function renderQRow(e){
             <span class="rider-name rq-cname">${esc(e.name)}</span>${n>1?_ptnChip(e):''}${_cmChip(e)}${_bdfChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${_leadChip(e)}${_stcChip(e)}${_n6cFirstChip(e)}${_lrChip(e)}${_srmChip(e)}${i===0?noShowFlag(e)+lateFlag(e):''}${_ptChip(e)}${_dupMark(e)}${_dqMark(e)}
             ${e.height?`<span class="q-height rq-fs0"><bdi>${e.height} ${t('cmUnit')}</bdi></span>`:''}
           </div>
-          <div class="rq-cr">${e.phone?_contactCell(e.phone,e):''}<span class="rq-end">${statusCellHtml(e,n===1?_qPosBit(e,lp,totalW):'')}</span>${payBtn}</div>
+          <div class="rq-cr"><span class="rq-end">${statusCellHtml(e,n===1?_qPosBit(e,lp,totalW):'')}</span>${payBtn}</div>
         </div>
         <div class="rq-csub${indent}">
           ${_isKtri(_rowSess(e))&&_ktRaceOk(e.triRace)?`<span class="kt-race-chip kr-${esc(e.triRace)}">${esc(_ktRaceName(e.triRace))}</span> `:''}${_isKtbus(_rowSess(e))?_ktbStCell(e)+' ':''}${_hasRideGroups(_rowSess(e))?_rgChip(e)+' ':''}${_isBlood(_rowSess(e))?`<span class="bld-row">${_bldRoleCell(e)}${_bldVis(e)?'':`<span class="bld-cl">${t('btTitle')}: ${_bldBtCell(e)}</span>`}${_bldCell(e)}<span class="bld-club-l">${t('bldClubCol')}: ${_bldClubCell(e)}</span></span>`:_rideKind(_rowSess(e))==='runher'?_runKmCell(e)+' ':_isDefe(_rowSess(e))?_runKmCell(e)+' ':_isRace(_rowSess(e))?_vlCell(e)+' ':esc(typeLabel(e.typePreference))}${e.height&&_entryFitText(e)?` <span class="q-size">${esc(_entryFitText(e))}</span>`:''}${bikeInfo?` &middot; <span class="rq-ml">${esc(bikeInfo)}</span>`:''}${_freeSessIds.has(e.sessionId)?'':_ownFree(e)?` &middot; <span class="own-free">${t('invFree')}</span>`:` &middot; <bdi class="rq-cprice">${_money(e.price??DEFAULT_PRICE,_NOISO)}</bdi>`}
+          ${_cadd}
         </div>
       </div>`;
     }).join('');
@@ -54032,7 +54057,7 @@ function renderQRow(e){
     // each rider's one action and ⋯ on one row (1fr auto), the select box beside their name, or in the card's corner for one rider
     const actionsHtml=group.map((e,i)=>`<div${n>1&&i>0?' class="rq-cact"':''}>
       ${n>1?`<div class="rq-cactn"><span class="rq-cactw">${esc(e.name)}</span>${_bulkChk(e)}</div>`:''}
-      <div class="rq-flw6 rq-acts">${_entryActions(e,i===0?{extraMenu:[{label:t('menuBookingNum'),run:`showEditQNumModal('${primary.id}')`,act:()=>showEditQNumModal(primary.id)},_dntItem(primary.id),n>1?{label:t('menuPartyDetails'),run:`showGroupEditModal('${primary.id}')`,act:()=>showGroupEditModal(primary.id)}:null,...(n>1?_partyMenuExtra(group,_cNext==='paid'?'':_cNext,_cdue):[])]}:undefined)}</div>${_rowErrHtml(e.id)}
+      <div class="rq-flw6 rq-acts">${e.phone?_contactCell(e.phone,e):''}${_entryActions(e,i===0?{extraMenu:[{label:t('menuBookingNum'),run:`showEditQNumModal('${primary.id}')`,act:()=>showEditQNumModal(primary.id)},_dntItem(primary.id),n>1?{label:t('menuPartyDetails'),run:`showGroupEditModal('${primary.id}')`,act:()=>showGroupEditModal(primary.id)}:null,...(n>1?_partyMenuExtra(group,_cNext==='paid'?'':_cNext,_cdue):[])]}:undefined)}</div>${_rowErrHtml(e.id)}
     </div>`).join('');
     const _pk=_partyKey(primary)||primary.id;
     if(n>1&&!_partyIsOpen(_pk)&&!_apprSessIds.has(primary.sessionId)){
@@ -54079,7 +54104,7 @@ function renderQRow(e){
           const canEdit=_edOk(e);
           const ad=addonLineItems(entryAddons(e));
           const ce=canEdit||(e.status==='done'&&!_simpleOn()&&ad.some(a=>a.id===LK_LINE)); // a finished ride's locker (as the row's chip)
-          if(_isBlood(_rowSess(e))||(!ad.length&&!ce))return'';
+          if(_isBlood(_rowSess(e))||!ad.length)return'';
           return`<div class="rq-cad">
             <div class="rq-sb8">
               <span class="rq-cadl">${n>1?esc(e.name)+' · ':''}${t('addonsLabel')}</span>
@@ -54204,7 +54229,7 @@ function renderQRow(e){
   // Every party is its own keyed piece - a tbody in the table, a card on a phone - so a repaint
   // replaces the one that changed and leaves the others standing (_qLeaf and _qPatch, below).
   _qPosText=new Map();
-  const _phoneQ=_qPhone(),_rowOf=_phoneQ?(()=>''):renderGroupRow,_cardOf=_phoneQ?renderGroupCard:(()=>'');
+  const _phoneQ=_qCards(),_rowOf=_phoneQ?(()=>''):renderGroupRow,_cardOf=_phoneQ?renderGroupCard:(()=>'');
   const _tb=(key,html)=>_qLeaf(key,html,'tbody'),_cd=(key,html)=>_qLeaf(key,html);
   const _qfN=[S.sfStatus!=='all',!_sq&&S.sfPay&&S.sfPay!=='all',!_sq&&S.sfBike&&S.sfBike!=='all',!_sq&&S.sfSize&&S.sfSize!=='all',!_sq&&_memv&&S.sfMember&&S.sfMember!=='all',!_sq&&_ptnv&&S.sfPtn&&S.sfPtn!=='all',_qc.km&&S.sfKm&&S.sfKm!=='all',_qc.vl&&S.sfVl&&S.sfVl!=='all',_qx.code&&_qf('sfCode'),_qx.rc&&_qf('sfRc'),_qx.shirt&&_qf('sfShirt'),_qc.grp&&_qf('sfGrp'),_qx.who&&_qf('sfGen'),_qx.who&&_qf('sfAge'),_qx.who&&_qf('sfNat'),_qx.sn&&_qf('sfSn'),_qx.inf&&_qf('sfInf'),_qx.food&&_qf('sfFood'),_qx.fwk&&_qf('sfFwk'),..._qx.pro.map(p=>_qf(p.sf)),_bldQ()&&_qf('sfRole')].filter(Boolean).length+(_bq&&!_sq?_bq.n():0); // the filters on (the Filter button's count)
   const _missHtml=!filtered.length&&S.sfSearch.trim()?_dkXMiss(S.sfSearch.trim(),base,_qfN,e=>(_fd&&_apprSessIds.has(e.sessionId))||_pmBooked.has(e.id)):'';
@@ -54296,7 +54321,7 @@ function renderQRow(e){
     // (a phone keeps the overdue line as its own row under the bar: inside it, it would be a swipe away)
     const _ph=_qPhone();
     const _pace=_n6cPace(base); // BK10, the desk lead's pace line
-    return _lcHtml?`<div class="q-live-count" id="q-live-count" role="group" aria-label="${esc(t('lcAria'))}">${_lcHtml}${_lcUpdHtml()}${_stats}${_s10Figs()}${_ph?'':_pace+_od}</div>${_ph?_pace+_od:''}`:_stats+_s10Figs()+_pace+_od; // _s10Figs: places left by type, the night's notes (round s10)
+    return _lcHtml?`<div class="q-live-count" id="q-live-count" role="group" aria-label="${esc(t('lcAria'))}">${_lcHtml}${_lcUpdHtml()}<div class="q-lc-rest">${_stats}${_s10Figs()}${_pace}</div>${_ph?'':_od}</div>${_ph?_od:''}`:_stats+_s10Figs()+_pace+_od; // _s10Figs: places left by type, the night's notes (round s10)
   })()}
     ${(()=>{
       
@@ -54320,8 +54345,8 @@ function renderQRow(e){
             data-on-input="${_on("setSfSearch",_P("value"))}" data-on-keydown="${_on("_on_renderStaffQueue_14",_EV,_EL)}">
           ${_srchBtn()}
         </div>
-        <label class="filter-sess${_sessSummaryBar?' filter-sess-dup':''}"><span class="filter-field-lbl">${t('colSession')}</span>
-          ${_spk(`<select id="sf-sess-sel" class="filter-select" data-on-change="${_on("setSfSession",_P("value"))}" aria-label="${esc(t('colSession'))}">${qSessOpts}</select>`)}</label>
+        ${_sessSummaryBar?'':`<label class="filter-sess"><span class="filter-field-lbl">${t('colSession')}</span>
+          ${_spk(`<select id="sf-sess-sel" class="filter-select" data-on-change="${_on("setSfSession",_P("value"))}" aria-label="${esc(t('colSession'))}">${qSessOpts}</select>`)}</label>`/* one session picker (bookings round, 2026-12-08): the strip's, on every screen */}
         
         <button class="btn-sm btn-green scan-inline" data-on-click="${_on("openScanModal")}" title="${t('scanTitle')}">
           ${_artIcon('camera',14)}
@@ -54399,6 +54424,10 @@ function renderQRow(e){
         ${thQSort('status',t('colStatus'))}
         <th class="rq-mng">${t('colManageBooking')}</th>
       </tr>`,'thead'),...rowChunks],'table'));
+  // A row across the table spans the columns the head has, no more (bookings round, 2026-12-08): the table's columns are
+  // fixed widths now, and colspan="20" made up to eleven columns of its own that took the rider's width.
+  {const _tk=_results[_results.length-1].kids,_nc=(_tk[0].html.match(/<th[\s>]/g)||[]).length-(_tk[0].html.includes('rq-none')?1:0);
+    for(const c of _tk)if(c.key==='empty'||c.key==='fold'||String(c.key).startsWith('h:'))c.html=c.html.replace('colspan="20"','colspan="'+_nc+'"');}
   const _tab=document.getElementById('tab-queue');
   if(!_resultsOnly||!document.getElementById('q-results')){_qSyncShell(_tab,_shellHtml);_lcStick();}
   else{const _cnt=document.getElementById('q-result-count');if(_cnt)_cnt.innerHTML=_qCntHtml();}
@@ -57044,10 +57073,30 @@ function _svBar(sec){
   if(!SV_SECS[sec])return'';
   _svMove();
   const L=_savedViews(sec),cur=(S._svCur||{})[sec]||'',has=L.some(v=>v.id===cur),cv=L.find(v=>v.id===cur);
+  // Bookings (bookings round, 2026-12-08): one button, its choose / save / delete in a centred pop-up (_svPopRender); the
+  // select, Save view and Delete took a third of the search line.
+  if(sec==='queue')return`<div class="sv-bar sv-one" data-sv="${sec}"><button type="button" class="btn-sm ${cv?'btn-green':'btn-muted'} sv-open" aria-haspopup="dialog" data-on-click="${_on('_svPopOpen',sec)}">${_artIcon('rows',13)} <span class="sv-open-l">${esc(t('svViews'))}</span>${cv?`<span class="sv-open-n"> · ${esc(cv.name)}</span>`:''}</button></div>`;
   return`<div class="sv-bar" data-sv="${sec}"><label class="sv-lbl"><span class="filter-field-lbl">${t('svViews')}</span>
     <select class="filter-select sv-pick" aria-label="${esc(t('svViews'))}" data-on-change="${_on('_svPick',sec,_P('value'))}"><option value="">${esc(t('svPick'))}</option>${L.map(v=>`<option value="${esc(v.id)}"${v.desc?` title="${esc(v.desc)}"`:''}${v.id===cur?' selected':''}>${esc(v.name)}${v.shared?' · '+esc(t('svShared')):''}</option>`).join('')}</select></label>
     <button type="button" class="btn-sm btn-secondary sv-save" data-on-click="${_on('_svSaveOpen',sec)}">${t('svSave')}</button>
     ${has?`<button type="button" class="btn-sm btn-muted sv-del" data-on-click="${_on('_svDelete',sec,cur)}">${t('svDelete')}</button>`:''}${cv&&cv.desc?`<p class="sv-desc am-meta">${esc(cv.desc)}</p>`:''}</div>`;
+}
+function _svPopOpen(sec){S._svPop=sec;_svPopRender();}
+function _svPopClose(){S._svPop=null;closeConfirm();}
+function _on__svPop_1(event,el){if(event.target===el)_svPopClose()}
+function _svPopPick(sec,id){S._svPop=null;closeConfirm();_svPick(sec,id);}
+function _svPopSave(sec){S._svPop=null;_svSaveOpen(sec);}
+function _svPopDel(sec,id){S._svPop=null;_svDelete(sec,id);}
+function _svPopRender(){
+  const host=document.getElementById('confirm-modal'),sec=S._svPop;if(!sec||!host)return;
+  const L=_savedViews(sec),cur=(S._svCur||{})[sec]||'';
+  host.style.display='block';
+  host.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on__svPop_1',_EV,_EL)}"><div class="modal-box sv-pop" role="dialog" aria-modal="true" aria-labelledby="sv-pop-t">
+    <div class="ca-msg-head"><div class="modal-title cmy-m0" id="sv-pop-t">${esc(t('svViews'))}</div>
+      <button type="button" class="ca-x x-close" data-on-click="${_on('_svPopClose')}" aria-label="${t('closeBtn')}">&times;</button></div>
+    ${L.length?`<div class="sv-list">${cur?`<div class="sv-item"><button type="button" class="sv-row" data-on-click="${_on('_svPopPick',sec,'')}"><span class="sv-rn">${esc(t('svPick'))}</span></button></div>`:''}${L.map(v=>`<div class="sv-item"><button type="button" class="sv-row${v.id===cur?' sv-cur':''}" aria-pressed="${v.id===cur?'true':'false'}" data-on-click="${_on('_svPopPick',sec,v.id)}"><span class="sv-rn">${esc(v.name)}${v.shared?' · '+esc(t('svShared')):''}</span>${v.desc?`<span class="sv-rd">${esc(v.desc)}</span>`:''}</button><button type="button" class="sv-rdel" aria-label="${esc(t('svDelete')+' · '+v.name)}" title="${esc(t('svDelete'))}" data-on-click="${_on('_svPopDel',sec,v.id)}">${_artIcon('trash',16)}</button></div>`).join('')}</div>`:''}
+    <div class="modal-footer"><button type="button" class="btn-primary sv-save" data-on-click="${_on('_svPopSave',sec)}">${t('svSave')}</button></div>
+  </div></div>`;
 }
 function _svPick(sec,id){
   S._svCur={...(S._svCur||{}),[sec]:id||''};
