@@ -61,9 +61,10 @@ test.describe('@staff:bookings s10 section header', () => {
     const more = head.locator('.sh-more');
     await expect(more).toHaveText(/More actions/);
     await more.click();
-    await expect(sheet(page).locator('.rmt-grp-h')).toHaveText(['Session', 'Add', 'People', 'Reports', 'Your shift', 'View']); // Session: Open the night (D10)
+    await expect(sheet(page).locator('.rmt-grp-h')).toHaveText(['Session', 'Add', 'People', 'Reports', 'Your shift']); // no View: the density is Settings > Display's one switch (2026-12-08). Session: Open the night (D10)
     const names = await tileNames(page);
-    for (const n of ['Open the night', 'Add group', 'Reminders', 'Print report', 'Bike prep', 'First-timers', 'My shift', 'Share my location · Ride leader', 'Share my location · Sweeper', 'Comfortable', 'Compact']) expect(names.join('|')).toContain(n);
+    for (const n of ['Open the night', 'Add group', 'Reminders', 'Print report', 'Bike prep', 'First-timers', 'My shift', 'Share my location · Ride leader', 'Share my location · Sweeper']) expect(names.join('|')).toContain(n);
+    expect(names.join('|')).not.toMatch(/Comfortable|Compact|Reset customer password/); // Settings > Display's switch; Team > Access (2026-12-08)
     expect(names.join('|')).not.toContain('Close out'); // in sight on a desk: not twice
     await sheet(page).getByRole('menuitem', { name: 'My shift' }).click(); // a tile runs the button it stands for
     await expect(sheet(page)).toHaveCount(0);

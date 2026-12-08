@@ -86,6 +86,8 @@ const RXM_T = {
   // a run's own fields (2026-12-07)
   chip: ['Chip time', 'وقت الشريحة', 'Temps réel', 'Tiempo neto', 'Tempo de chip', 'چپ ٹائم', 'चिप समय', 'Chip time', 'चिप समय', 'চিপ সময়', 'Masa cip'],
   nat2: ['Nationality (two letters)', 'الجنسية (حرفان)', 'Nationalité (deux lettres)', 'Nacionalidad (dos letras)', 'Nacionalidade (duas letras)', 'قومیت (دو حروف)', 'राष्ट्रीयता (दो अक्षर)', 'Nasyonalidad (dalawang titik)', 'राष्ट्रियता (दुई अक्षर)', 'জাতীয়তা (দুই অক্ষর)', 'Kewarganegaraan (dua huruf)'],
+  lapsR: ['Laps ridden', 'اللفات المقطوعة', 'Tours effectués', 'Vueltas completadas', 'Voltas feitas', 'مکمل چکر', 'पूरे किए लैप', 'Mga lap na natapos', 'पूरा गरेका ल्याप', 'সম্পন্ন ল্যাপ', 'Pusingan diselesaikan'],
+  lapsC: ['Laps in the race', 'عدد لفات السباق', 'Tours de la course', 'Vueltas de la carrera', 'Voltas da prova', 'دوڑ کے چکر', 'दौड़ के लैप', 'Mga lap ng karera', 'दौडका ल्याप', 'রেসের ল্যাপ', 'Pusingan perlumbaan'],
   agN: ['Runners in the age group', 'عدد المشاركين في الفئة العمرية', 'Participants dans la catégorie d’âge', 'Participantes en el grupo de edad', 'Participantes no escalão', 'عمر گروپ میں شرکاء', 'आयु वर्ग में प्रतिभागी', 'Mga kalahok sa pangkat ng edad', 'उमेर समूहमा सहभागी', 'বয়স বিভাগে অংশগ্রহণকারী', 'Peserta dalam kumpulan umur'],
   cAt: ['Start time of day (for the clock times)', 'وقت الانطلاق (لحساب أوقات الساعة)', 'Heure du départ (pour les heures d’horloge)', 'Hora de salida (para las horas de reloj)', 'Hora da partida (para as horas de relógio)', 'آغاز کا وقت (گھڑی کے اوقات کے لیے)', 'शुरुआत का समय (घड़ी के समय के लिए)', 'Oras ng simula (para sa mga oras sa orasan)', 'सुरु हुने समय (घडीको समयका लागि)', 'শুরুর সময় (ঘড়ির সময়ের জন্য)', 'Masa mula (untuk masa jam)'],
   orgId: ['Organiser’s id', 'معرّف المنظم', 'Identifiant de l’organisateur', 'Id. del organizador', 'ID do organizador', 'منتظم کی آئی ڈی', 'आयोजक की आईडी', 'ID ng organizer', 'आयोजकको आईडी', 'আয়োজকের আইডি', 'ID penganjur'],
@@ -145,7 +147,7 @@ function _rxM() { return S._rsxm; }
 const RX_LEGS = ['swim', 't1', 'bike', 't2', 'run'];
 const _rxS = (v, n) => (typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '').slice(0, n || 120);
 const _rxN = (v) => { const n = typeof v === 'number' ? v : /^\d{1,5}$/.test(String(v || '').trim()) ? Number(v) : NaN; return Number.isFinite(n) && n > 0 ? Math.floor(n) : null; };
-function _rxSec(t) { const p = String(t || '').trim().split(':'); if (!p[0] || p.some((x) => !/^\d{1,3}$/.test(x))) return Infinity; return p.reduce((a, x) => a * 60 + Number(x), 0); }
+function _rxSec(t) { const p = String(t || '').trim().split(':'); if (!p[0] || p.some((x, i) => !(i === p.length - 1 ? /^\d{1,3}(\.\d{1,3})?$/ : /^\d{1,3}$/).test(x))) return Infinity; return p.reduce((a, x) => a * 60 + Number(x), 0); }
 function _rxFold(s) { return String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
 function _rxKey(s) { return _rxFold(s).split(' ').sort().join(' '); }
 function _rxLegName(k) { return RXM_T['l_' + k] ? _rxT('l_' + k) : /^s[1-8]$/.test(k) ? _rxT('l_split').replace('{n}', k.slice(1)) : k; }
@@ -153,9 +155,15 @@ function _rxCName(c) { return (S.lang === 'ar' && c.name_ar) || c.name || c.k; }
 // A run's own fields on a row (2026-12-07, migration 20261207210000): chip time, pace, nationality (two letters), how
 // many are in the age group. Only the ones the row has, so a race without them is saved as it was.
 function _rxRun(r) {
-  const o = {}, ct = _rxS(r.ct, 20), p = _rxS(r.p, 30), nat = _rxS(r.nat, 2).toUpperCase(), an = _rxN(r.an), gt = _rxS(r.gt, 20);
+  const o = {}, ct = _rxS(r.ct, 20), p = _rxS(r.p, 30), nat = _rxS(r.nat, 2).toUpperCase(), an = _rxN(r.an), gt = _rxS(r.gt, 20), lc = _rxN(r.lc);
+  if (lc) o.lc = lc; // how many laps a cycling race's rider rode (2026-12-08, migration 20261208210000); one who did not complete them is a DNF with the laps done
   if (gt) o.gt = gt; // the gun time of a race ranked by its chip time (10K-JED, migration 20261207220000): kept as it came, no field edits it
   if (ct) o.ct = ct; if (p) o.p = p; if (/^[A-Z]{2}$/.test(nat)) o.nat = nat; if (an) o.an = an;
+  // a leg's laps (2026-12-08, the S3F U20 Series Jeddah 2; migration 20261208220000): kept as they came, no field edits them
+  if (r.lp && typeof r.lp === 'object' && !Array.isArray(r.lp)) {
+    const lp = {}; for (const k of Object.keys(r.lp).slice(0, 8)) if (Array.isArray(r.lp[k]) && r.lp[k].length) lp[_rxS(k, 20).toLowerCase()] = r.lp[k].slice(0, 30).map((t) => _rxS(t, 20));
+    if (Object.keys(lp).length) o.lp = lp;
+  }
   return o;
 }
 // The whole race as a working copy (plain objects, saved whole by staff_result_detail_save).
@@ -163,13 +171,36 @@ function _rxRead(d) {
   const ok = d && typeof d === 'object' && Array.isArray(d.contests) && Array.isArray(d.rows);
   const contests = (ok ? d.contests : []).filter((c) => c && _rxS(c.k, 20)).map((c) => ({ k: _rxS(c.k, 20), name: _rxS(c.name, 80), name_ar: _rxS(c.name_ar, 80), team: c.team === true,
     grp: _rxS(c.grp, 80), grp_ar: _rxS(c.grp_ar, 80), tab: _rxS(c.tab, 80), tab_ar: _rxS(c.tab_ar, 80), pair: c.pair === true && c.team !== true,
-    link: _rxS(c.link, 500), cert: _rxS(c.cert, 500), d: _rxS(c.d, 60), d_ar: _rxS(c.d_ar, 60), book: _rxS(c.book, 40), at: _rxS(c.at, 8), legs: (Array.isArray(c.legs) ? c.legs : []).map((x) => _rxS(x, 20).toLowerCase()).filter(Boolean) }));
+    link: _rxS(c.link, 500), cert: _rxS(c.cert, 500), d: _rxS(c.d, 60), d_ar: _rxS(c.d_ar, 60), book: _rxS(c.book, 40), at: _rxS(c.at, 8), lc: _rxN(c.lc), legs: (Array.isArray(c.legs) ? c.legs : []).map((x) => _rxS(x, 20).toLowerCase()).filter(Boolean),
+    ...(c.lpm && typeof c.lpm === 'object' && !Array.isArray(c.lpm) && Object.keys(c.lpm).length ? { lpm: c.lpm } : {}) }));
   const rows = (ok ? d.rows : []).filter((r) => r && _rxS(r.n)).map((r) => {
     const legs = {}; if (r.legs && typeof r.legs === 'object') for (const k of Object.keys(r.legs)) { const L = Array.isArray(r.legs[k]) ? r.legs[k] : []; legs[_rxS(k, 20).toLowerCase()] = [_rxS(L[0], 20), _rxS(L[1], 30), _rxN(L[2]), _rxN(L[3])]; }
     return { id: _rxS(r.id, 40), x: _rxS(r.x, 40), k: _rxS(r.k, 20), b: _rxS(r.b, 12), n: _rxS(r.n), ag: _rxS(r.ag, 30), g: /^[FM]$/.test(_rxS(r.g, 1).toUpperCase()) ? _rxS(r.g, 1).toUpperCase() : '',
       r: _rxN(r.r), gr: _rxN(r.gr), ar: _rxN(r.ar), t: _rxS(r.t, 20), legs, w: _rxS(r.w), tm: _rxS(r.tm, 40), ..._rxRun(r) };
   });
   return { source: ok ? _rxS(d.source, 40) : '', contests, rows };
+}
+// A big race (its rows are in the database's table, migration 20261208230000): the working copy holds the linked rows,
+// the rows whose name is an account's (staff_result_suggest) and the rows a search finds (result_rows). Nothing is edited.
+function _rxBigAdd(M, list) {
+  const got = _rxRead({ contests: M.d.contests, rows: Array.isArray(list) ? list : [] }).rows, have = new Set(M.d.rows.map((r) => r.id));
+  let n = 0; for (const r of got) if (r.id && !have.has(r.id) && M.d.contests.some((c) => c.k === r.k)) { M.d.rows.push(r); have.add(r.id); n++; }
+  if (n) M.sg = null;
+  return n;
+}
+async function _rxBigSugg() {
+  const M = _rxM(), a = await _rxRpc('staff_result_suggest', { p_rid: M.id });
+  if (_rxM() !== M || !a || a.error || !Array.isArray(a.data)) return;
+  if (_rxBigAdd(M, a.data.map((x) => x && x.row))) _rxDraw();
+}
+function _rxBigFind(v) {
+  const M = _rxM(), q = String(v || '').trim().slice(0, 60);
+  clearTimeout(M.bigT); if (q.length < 2) return;
+  M.bigT = setTimeout(async () => {
+    const a = await _rxRpc('result_rows', { p_rid: M.id, p: { q, lim: 60 } });
+    if (_rxM() !== M || !a || a.error || !a.data || !a.data.ok) return;
+    if (_rxBigAdd(M, a.data.rows)) _rxDraw();
+  }, 350);
 }
 function _rxLegKeys(M, k) {
   const c = M.d.contests.find((x) => x.k === k), seen = new Set(c ? c.legs : []);
@@ -188,10 +219,13 @@ async function _rsxmOpen() {
   M.busy = false;
   if (!g || g.error || !g.data) { M.err = _rxT('err'); _rxDraw(); return; }
   M.post = g.data; M.d = _rxRead(g.data.detail); M.badge = g.data.badge || '';
+  M.big = !!(g.data.detail && typeof g.data.detail.big === 'number');
+  M.bigN = M.big && g.data.detail.stats && typeof g.data.detail.stats === 'object' ? Object.values(g.data.detail.stats).reduce((a, x) => a + (x && Number(x.n) > 0 ? Number(x.n) : 0), 0) : 0;
+  if (M.big) M.tab = 'links';
   M.linksOk = !!(l && !l.error && l.data); M.links = M.linksOk && Array.isArray(l.data.links) ? l.data.links : [];
   M.k = ''; M.q = ''; M.f = ''; M.sg = null; M.hide = new Set();
-  if (!M.d.rows.length && M.tab === 'links') M.tab = 'import';
-  _rxDraw(); _rxBooked(); _rxBadges();
+  if (!M.d.rows.length && M.tab === 'links' && !M.big) M.tab = 'import';
+  _rxDraw(); _rxBooked(); _rxBadges(); if (M.big) _rxBigSugg();
 }
 async function _rxLinksLoad() {
   const M = _rxM(), l = await _rxRpc('staff_result_links', { p_rid: M.id });
@@ -257,8 +291,8 @@ function _rsxmHtml() {
   return `<div class="rxm-top"><button type="button" class="btn-sm btn-secondary rxm-back" data-on-click="${_on('_rxBack')}">${esc(M.sure === 'leave' ? _rxT('leaveSure') : _rxT('back'))}</button>
       ${M.d.rows.length ? `<button type="button" class="btn-sm btn-secondary rxm-view" data-on-click="${_on('_rxView')}">${esc(_rxT('view'))}</button>` : ''}</div>
     <h2 class="rxm-title"><bdi>${esc((S.lang === 'ar' && M.post.title_ar) || M.post.title || '')}</bdi></h2>
-    <div class="am-meta rxm-meta">${esc(_rxT('n', M.d.rows.length))} · ${esc(_rxT('nLinked', nL))}${M.dirty ? ` · <strong class="rxm-dirty">${esc(_rxT('unsaved'))}</strong>` : ''}</div>
-    <div class="rxm-tabs" role="tablist">${tab('links')}${tab('edit')}${tab('import')}</div>
+    <div class="am-meta rxm-meta">${esc(_rxT('n', M.big ? M.bigN : M.d.rows.length))} · ${esc(_rxT('nLinked', nL))}${M.dirty ? ` · <strong class="rxm-dirty">${esc(_rxT('unsaved'))}</strong>` : ''}</div>
+    <div class="rxm-tabs" role="tablist">${tab('links')}${M.big ? '' : tab('edit') + tab('import')}</div>
     ${M.err ? `<p class="cu-acc-err" role="alert">${esc(M.err)}</p>` : ''}
     <div class="rxm-body">${M.tab === 'links' ? _rxLinksHtml(M) : M.tab === 'edit' ? _rxEditHtml(M) : _rxImpHtml(M)}</div>`;
 }
@@ -268,7 +302,7 @@ function _rxDraw() {
   h.innerHTML = _rsxmHtml();
   if (id) { const el = document.getElementById(id); if (el) { try { el.focus({ preventScroll: true }); if (pos != null) el.setSelectionRange(pos, pos); } catch (_) {} } } // a box being typed in keeps its place
 }
-function _rxTab(k) { const M = _rxM(); M.tab = k; M.err = ''; M.sure = ''; M.pick = null; M.ed = null; M.edC = null; _rxDraw(); }
+function _rxTab(k) { const M = _rxM(); M.tab = M.big ? 'links' : k; M.err = ''; M.sure = ''; M.pick = null; M.ed = null; M.edC = null; _rxDraw(); }
 function _rxBack() {
   const M = _rxM();
   if (M.dirty && M.sure !== 'leave') { M.sure = 'leave'; _rxDraw(); return; }
@@ -283,7 +317,7 @@ function _rxAccLine(a) { const ph = String(a.phone || ''); return `<bdi>${esc(a.
 // ── Links ──────────────────────────────────────────────────────────────────────────────────────────
 function _rxLinksHtml(M) {
   if (!M.linksOk) return `<p class="am-meta">${esc(_rxT('noDb'))}</p>`;
-  if (!M.d.rows.length) return `<p class="am-meta">${esc(_rxT('noRace'))}</p>`;
+  if (!M.d.rows.length && !M.big) return `<p class="am-meta">${esc(_rxT('noRace'))}</p>`;
   const rowOf = (id) => M.d.rows.find((r) => r.id === id), conOf = (r) => M.d.contests.find((c) => c.k === r.k) || { k: r.k, name: r.k, legs: [] };
   const claims = M.links.filter((l) => l.status === 'claimed').map((l) => ({ l, r: rowOf(l.row) })).filter((x) => x.r);
   const sg = _rxSugg(M), sure = sg.filter((x) => x.sure);
@@ -360,7 +394,7 @@ function _rxPickHtml(M, r, c, ls) {
     <div class="rxm-cands">${cand.length ? cand.map((x) => `<div class="rxm-cand" data-cust="${esc(String(x.a.id))}"><div>${_rxAccLine(x.a)}${x.why ? ` <span class="tsm-chip">${esc(x.why)}</span>` : ''}</div>
       <button type="button" class="btn-sm btn-primary rxm-ok" data-on-click="${_on('_rxLink', r.id, String(x.a.id), 'staff')}">${esc(_rxT('link'))}</button></div>`).join('') : (q.length >= 2 || digits.length >= 4 ? `<p class="am-meta">${esc(_rxT('noAcc'))}</p>` : '')}</div></div>`;
 }
-function _rxSet(k, v) { const M = _rxM(); M[k] = v; M.sure = ''; _rxDraw(); }
+function _rxSet(k, v) { const M = _rxM(); M[k] = v; M.sure = ''; _rxDraw(); if (k === 'q' && M.big) _rxBigFind(v); }
 function _rxPick(rowId, leg) { const M = _rxM(), k = String(leg || ''); M.sure = ''; M.pick = M.pick && M.pick.row === rowId && M.pick.leg === k ? null : { row: rowId, leg: k, q: '', err: '', taken: null }; _rxDraw(); if (M.pick) { const i = document.getElementById('rxm-pq'); if (i) try { i.focus({ preventScroll: true }); } catch (_) {} } }
 function _rxPickQ(v) { const M = _rxM(); if (!M.pick) return; M.pick.q = String(v || '').slice(0, 60); M.pick.err = ''; M.pick.taken = null; _rxDraw(); }
 function _rxSkip(rowId, custId) { const M = _rxM(); M.hide.add(rowId + '|' + custId); M.sg = null; _rxDraw(); }
@@ -473,7 +507,7 @@ function _rxField(id, v) { const M = _rxM(), F = M.ed ? M.ed.f : M.edC ? M.edC.f
 function _rxRowEdit(i) {
   const M = _rxM(), n = Number(i), r = n >= 0 ? M.d.rows[n] : null, c = M.d.contests.find((x) => x.k === (r ? r.k : M.k)); if (!c) return;
   const f = { 'rx-k': r ? r.k : M.k, 'rx-b': r ? r.b : '', 'rx-n': r ? r.n : '', 'rx-ag': r ? r.ag : '', 'rx-g': r ? r.g : '', 'rx-t': r ? r.t : '', 'rx-r': r && r.r ? r.r : '', 'rx-gr': r && r.gr ? r.gr : '', 'rx-ar': r && r.ar ? r.ar : '', 'rx-x': r ? r.x : '',
-    'rx-ct': r && r.ct ? r.ct : '', 'rx-p': r && r.p ? r.p : '', 'rx-nat': r && r.nat ? r.nat : '', 'rx-an': r && r.an ? r.an : '' };
+    'rx-ct': r && r.ct ? r.ct : '', 'rx-p': r && r.p ? r.p : '', 'rx-nat': r && r.nat ? r.nat : '', 'rx-an': r && r.an ? r.an : '', 'rx-lc': r && r.lc ? r.lc : '' };
   const legKs = _rxLegKeys(M, c.k);
   for (const k of legKs) { const L = (r && r.legs[k]) || ['', '', null, null]; f['rx-l-' + k + '-0'] = L[0]; f['rx-l-' + k + '-1'] = L[1]; f['rx-l-' + k + '-2'] = L[2] || ''; f['rx-l-' + k + '-3'] = L[3] || ''; }
   M.ed = { i: n, f, legKs, sure: false }; M.err = ''; _rxDraw();
@@ -487,6 +521,7 @@ function _rxRowForm(M) {
     <div class="rsx-2">${_rxIn('rx-gr', _rxT('gr'), F['rx-gr'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}${_rxIn('rx-ar', _rxT('ar'), F['rx-ar'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div>
     <div class="rsx-2">${_rxIn('rx-ct', _rxT('chip'), F['rx-ct'], 'type="text" maxlength="20" dir="ltr"')}${_rxIn('rx-p', _rxT('legP'), F['rx-p'], 'type="text" maxlength="30" dir="ltr"')}</div>
     <div class="rsx-2">${_rxIn('rx-nat', _rxT('nat2'), F['rx-nat'], 'type="text" maxlength="2" dir="ltr" placeholder="SA"')}${_rxIn('rx-an', _rxT('agN'), F['rx-an'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div>
+    <div class="rsx-2">${_rxIn('rx-lc', _rxT('lapsR'), F['rx-lc'], 'type="text" inputmode="numeric" maxlength="3" dir="ltr"')}</div>
     ${E.legKs.map((k) => `<fieldset class="form-group rsx-fs rxm-legfs"><legend>${esc(_rxLegName(k))}</legend><div class="rxm-4">${_rxIn('rx-l-' + k + '-0', _rxT('legT'), F['rx-l-' + k + '-0'], 'type="text" maxlength="20" dir="ltr"')}${_rxIn('rx-l-' + k + '-1', _rxT('legP'), F['rx-l-' + k + '-1'], 'type="text" maxlength="30" dir="ltr"')}${_rxIn('rx-l-' + k + '-2', _rxT('legR'), F['rx-l-' + k + '-2'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}${_rxIn('rx-l-' + k + '-3', _rxT('legA'), F['rx-l-' + k + '-3'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div></fieldset>`).join('')}
     ${_rxIn('rx-x', _rxT('orgId'), F['rx-x'], 'type="text" maxlength="40" dir="ltr"')}
     ${M.err ? `<p class="cu-acc-err" role="alert">${esc(M.err)}</p>` : ''}
@@ -502,7 +537,7 @@ function _rxRowOk() {
   const was = E.i >= 0 ? M.d.rows[E.i] : null;
   const row = { id: was ? was.id : '', x: _rxS(F['rx-x'], 40), k: F['rx-k'], b: _rxS(F['rx-b'], 12), n, ag: _rxS(F['rx-ag'], 30), g: /^[FM]$/.test(F['rx-g']) ? F['rx-g'] : '',
     r: _rxN(F['rx-r']), gr: _rxN(F['rx-gr']), ar: _rxN(F['rx-ar']), t: _rxS(F['rx-t'], 20), legs, w: was && was.k === F['rx-k'] ? was.w : '', tm: was && was.k === F['rx-k'] ? was.tm : '',
-    ..._rxRun({ ct: F['rx-ct'], p: F['rx-p'], nat: F['rx-nat'], an: F['rx-an'], gt: was ? was.gt : '' }) };
+    ..._rxRun({ ct: F['rx-ct'], p: F['rx-p'], nat: F['rx-nat'], an: F['rx-an'], lc: F['rx-lc'], gt: was ? was.gt : '', lp: was ? was.lp : null }) };
   if (was && row.tm && was.n !== row.n) for (const o of M.d.rows) if (o !== was && o.k === row.k && o.tm === row.tm && o.w === was.n) o.w = row.n;
   if (was) M.d.rows[E.i] = row; else M.d.rows.push(row);
   M.k = row.k; M.ed = null; M.err = ''; M.dirty = true; M.sg = null; _rxDraw();
@@ -510,7 +545,7 @@ function _rxRowOk() {
 function _rxRowDel() { const M = _rxM(), E = M.ed; if (!E.sure) { E.sure = true; _rxDraw(); return; } M.d.rows.splice(E.i, 1); M.ed = null; M.dirty = true; M.sg = null; _rxDraw(); }
 function _rxConEdit(k) {
   const M = _rxM(), c = k ? M.d.contests.find((x) => x.k === k) : null;
-  M.edC = { k: c ? c.k : '', sure: false, f: { 'rc-name': c ? c.name : '', 'rc-name_ar': c ? c.name_ar : '', 'rc-team': c ? c.team : false, 'rc-link': c ? c.link : '', 'rc-cert': c ? c.cert : '', 'rc-d': c ? c.d : '', 'rc-at': c ? c.at || '' : '', 'rc-legs': c ? (c.legs.length ? c.legs : _rxLegKeys(M, c.k)).join(', ') : 'swim, bike, run' } };
+  M.edC = { k: c ? c.k : '', sure: false, f: { 'rc-name': c ? c.name : '', 'rc-name_ar': c ? c.name_ar : '', 'rc-team': c ? c.team : false, 'rc-link': c ? c.link : '', 'rc-cert': c ? c.cert : '', 'rc-d': c ? c.d : '', 'rc-at': c ? c.at || '' : '', 'rc-lc': c && c.lc ? c.lc : '', 'rc-legs': c ? (c.legs.length ? c.legs : _rxLegKeys(M, c.k)).join(', ') : 'swim, bike, run' } };
   M.err = ''; _rxDraw();
 }
 function _rxConForm(M) {
@@ -518,7 +553,7 @@ function _rxConForm(M) {
   return `<div class="rxm-form"><div class="rsx-2">${_rxIn('rc-name', _rxT('cName'), F['rc-name'], 'type="text" maxlength="80"')}${_rxIn('rc-name_ar', _rxT('cNameAr'), F['rc-name_ar'], 'type="text" maxlength="80" dir="rtl"')}</div>
     <label class="rsx-chk"><input type="checkbox" id="rc-team"${F['rc-team'] ? ' checked' : ''} data-on-change="${_on('_rxField', 'rc-team', _P('checked'))}"> <span>${esc(_rxT('cTeam'))}</span></label>
     ${_rxIn('rc-d', _rxT('cDist'), F['rc-d'], 'type="text" maxlength="60"')}${_rxIn('rc-legs', _rxT('cLegs'), F['rc-legs'], 'type="text" maxlength="160" dir="ltr"')}
-    ${_rxIn('rc-at', _rxT('cAt'), F['rc-at'], 'type="text" maxlength="8" dir="ltr" placeholder="19:15:00"')}
+    ${_rxIn('rc-at', _rxT('cAt'), F['rc-at'], 'type="text" maxlength="8" dir="ltr" placeholder="19:15:00"')}${_rxIn('rc-lc', _rxT('lapsC'), F['rc-lc'], 'type="text" inputmode="numeric" maxlength="3" dir="ltr"')}
     ${_rxIn('rc-link', _rxT('cLink'), F['rc-link'], 'type="url" maxlength="500" dir="ltr" placeholder="https://"')}${_rxIn('rc-cert', _rxT('cCert'), F['rc-cert'], 'type="url" maxlength="500" dir="ltr" placeholder="https://"')}
     ${M.err ? `<p class="cu-acc-err" role="alert">${esc(M.err)}</p>` : ''}
     <div class="tsm-acts"><button type="button" class="btn-primary rxm-conok" data-on-click="${_on('_rxConOk')}">${esc(_rxT('ok'))}</button><button type="button" class="btn-secondary" data-on-click="${_on('_rxRowCancel')}">${esc(_rxT('cancel'))}</button>
@@ -531,7 +566,7 @@ function _rxConOk() {
   const legs = String(F['rc-legs'] || '').split(/[,،]/).map((x) => x.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '')).filter(Boolean).slice(0, 8);
   let c = E.k ? M.d.contests.find((x) => x.k === E.k) : null;
   if (!c) { let k = name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 12) || 'c'; while (M.d.contests.some((x) => x.k === k)) k = (k + '2').slice(0, 20); c = { k, book: '', d_ar: '' }; M.d.contests.push(c); }
-  Object.assign(c, { name, name_ar: _rxS(F['rc-name_ar'], 80), team: F['rc-team'] === true, link: ok(F['rc-link']), cert: ok(F['rc-cert']), d: _rxS(F['rc-d'], 60), at: /^\d{1,2}:\d\d(:\d\d)?$/.test(_rxS(F['rc-at'], 8)) ? _rxS(F['rc-at'], 8) : '', legs });
+  Object.assign(c, { name, name_ar: _rxS(F['rc-name_ar'], 80), team: F['rc-team'] === true, link: ok(F['rc-link']), cert: ok(F['rc-cert']), d: _rxS(F['rc-d'], 60), at: /^\d{1,2}:\d\d(:\d\d)?$/.test(_rxS(F['rc-at'], 8)) ? _rxS(F['rc-at'], 8) : '', lc: _rxN(F['rc-lc']), legs });
   M.k = c.k; M.edC = null; M.err = ''; M.dirty = true; M.sg = null; _rxDraw();
 }
 function _rxConDel() { const M = _rxM(), E = M.edC; if (!E.sure) { E.sure = true; _rxDraw(); return; } M.d.contests = M.d.contests.filter((c) => c.k !== E.k); M.d.rows = M.d.rows.filter((r) => r.k !== E.k); M.k = ''; M.edC = null; M.dirty = true; M.sg = null; _rxDraw(); }
@@ -585,7 +620,7 @@ function _rxImpHtml(M) {
     ${I.err ? `<p class="cu-acc-err" role="alert">${esc(I.err)}</p>` : ''}${got}`;
 }
 function _rxImpIn(k, v) { const I = _rxM().imp; if (I) I[k] = String(v || ''); }
-const RX_TIME = /^\d{1,3}:\d\d(:\d\d)?$/;
+const RX_TIME = /^\d{1,3}:\d\d(:\d\d)?(\.\d{1,3})?$/;
 function _rxLegKeyOf(label) { const s = String(label || '').toLowerCase(); return /swim|سباح/.test(s) ? 'swim' : /bike|cycl|دراج/.test(s) ? 'bike' : /run|جري/.test(s) ? 'run' : s.replace(/[^a-z0-9]+/g, '').slice(0, 12); }
 // The organiser's lists (functions/api/results-import.js) as contests and rows. A list's columns are told by their
 // field: BIB, ID (the participant: the row's id, so a second import keeps the links), a name, TIME, and every other
@@ -599,26 +634,28 @@ function _rxFromLists(data) {
     const iR = at(/rank/i);
     // a run's columns (2026-12-07): the chip time, the pace, the nationality (a flag's address or the letters), the gender
     const labAt = (re) => lab.findIndex((x) => re.test(String(x || ''))), iC = labAt(/chip/i) >= 0 ? labAt(/chip/i) : F.findIndex((x, i) => i !== iT && /\.CHIP\b/i.test(x) && !/;/.test(x));
-    const iP = labAt(/pace/i), iNat = at(/NATION/i), iG = at(/^GENDER|^SEX$/i);
+    const iP = labAt(/pace/i), iNat = at(/NATION/i), iG = at(/^GENDER|^SEX$/i), iLc = at(/^NumberOfLaps$|^LAPS$/i);
     if (iN < 0 || iT < 0) continue;
     const k = ('c' + String(L.contest || contests.length + 1)).slice(0, 20), base = String(L.url || '');
-    const legIdx = F.map((_, i) => i).filter((i) => ![iB, iId, iT, iN, iR, iC, iP, iNat, iG].includes(i) && (L.groups || []).some((g) => (g.rows || []).some((r) => RX_TIME.test(String(r[i] || '')))));
+    const legIdx = F.map((_, i) => i).filter((i) => ![iB, iId, iT, iN, iR, iC, iP, iNat, iG, iLc].includes(i) && (L.groups || []).some((g) => (g.rows || []).some((r) => RX_TIME.test(String(r[i] || '')))));
     const legKeys = legIdx.map((i) => _rxLegKeyOf(lab[i] || F[i]));
     if (!contests.some((c) => c.k === k)) contests.push({ k, name: _rxS(L.contestName, 80) || k, name_ar: '', team, link: /^https:\/\/\S+$/.test(base) ? base : '', cert: '', d: '', d_ar: '', book: '', legs: legKeys });
     for (const g of L.groups || []) {
       const gname = _rxS(g.name, 30), isAg = /\d/.test(gname) && !team && _rxFold(gname) !== _rxFold(L.contestName), gen = /^[FfWw]/.test(gname) ? 'F' : /^[Mm]/.test(gname) ? 'M' : '';
       for (const r of g.rows || []) {
         const pid = iId >= 0 ? _rxS(r[iId], 30) : '', id = pid ? 'p' + pid.replace(/[^A-Za-z0-9_-]/g, '') : ''; if (id && seen.has(id)) continue; if (id) seen.add(id);
-        if (iR >= 0 && /^(DSQ|DNF|DNS)/i.test(_rxS(r[iR], 12))) continue; // disqualified or did not finish: not a result
+        const out = iR >= 0 && /^(DSQ|DNF|DNS)/i.test(_rxS(r[iR], 12)), lapped = out && iLc >= 0 && /^DNF/i.test(_rxS(r[iR], 12)) && _rxN(r[iLc]);
+        if (out && !lapped) continue; // disqualified or did not finish: not a result (a lapped rider of a lap race is kept, a DNF with the laps done)
         let n = _rxS(r[iN]); if (!n) continue;
         if (!team && n.includes(',')) { const p = n.split(','); n = (p.slice(1).join(' ').trim() + ' ' + p[0].trim()).trim(); }
         const legs = {}; legIdx.forEach((i, j) => { const t = _rxS(r[i], 20); if (RX_TIME.test(t)) legs[legKeys[j]] = [t, '', null, null]; });
-        rows.push({ id, x: pid, k, b: iB >= 0 ? _rxS(r[iB], 12) : '', n: n.replace(/\s*-\s*/g, team ? ' - ' : ' ').replace(/\s+/g, ' '), ag: isAg ? gname : '', g: isAg ? gen : '', r: null, gr: null, ar: iR >= 0 && isAg ? _rxN(String(r[iR]).replace(/\D/g, '')) : null, t: _rxS(r[iT], 20), legs });
+        rows.push({ id, x: pid, k, b: iB >= 0 ? _rxS(r[iB], 12) : '', n: n.replace(/\s*-\s*/g, team ? ' - ' : ' ').replace(/\s+/g, ' '), ag: isAg ? gname : '', g: isAg ? gen : '', r: null, gr: null, ar: iR >= 0 && isAg && !lapped ? _rxN(String(r[iR]).replace(/\D/g, '')) : null, t: lapped ? 'DNF' : _rxS(r[iT], 20), legs: lapped ? {} : legs });
         const row = rows[rows.length - 1], gv = iG >= 0 ? _rxS(r[iG], 6).toUpperCase() : '', nv = iNat >= 0 ? _rxS(r[iNat], 60) : '', nm = /([A-Za-z]{2})\.svg/.exec(nv) || /^([A-Za-z]{2})$/.exec(nv);
         if (!team && !row.g) row.g = /^[FW]/.test(gv) ? 'F' : /^M/.test(gv) ? 'M' : (!isAg && /^(female|women)/i.test(gname) ? 'F' : !isAg && /^(male|men)/i.test(gname) ? 'M' : '');
         if (iC >= 0 && RX_TIME.test(_rxS(r[iC], 20))) row.ct = _rxS(r[iC], 20);
         if (iP >= 0 && _rxS(r[iP], 30)) row.p = RX_TIME.test(_rxS(r[iP], 30)) ? _rxS(r[iP], 30) + ' min/km' : _rxS(r[iP], 30);
         if (nm) row.nat = nm[1].toUpperCase();
+        if (iLc >= 0 && _rxN(r[iLc])) row.lc = _rxN(r[iLc]);
       }
     }
   }

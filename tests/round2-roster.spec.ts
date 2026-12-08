@@ -111,7 +111,8 @@ test.describe('@staff:bookings round two roster', () => {
       expect(m.cut, `${width}: the name is cut`).toBe(0);
       expect(m.inCell, `${width}: a mark spills out of the Rider cell`).toBe(true);
       expect(m.over, `${width}: the table is wider than its box`).toBeLessThanOrEqual(1);
-      if (width === 1440) expect(m.oneLine, 'room for the name and its marks on one line').toBe(true); // at 1280 they may step under it
+      // bkx 8 (2026-12-08): the name is the row's largest text, so its marks may step under it at both widths; the name stays whole
+      void m.oneLine;
     }
   });
 
@@ -124,7 +125,7 @@ test.describe('@staff:bookings round two roster', () => {
     expect(big).toBeGreaterThan(next + 4);
   });
 
-  test('ticked rows put their actions in the filter row\'s place, sticky, with no bar at the foot', async ({ page }) => {
+  test('ticked rows put their actions above the roster, sticky, with no bar at the foot', async ({ page }) => {
     await open(page);
     await row(page, 'w1').locator('td.rq-sel input').check();
     await row(page, 'w2').locator('td.rq-sel input').check();
@@ -132,8 +133,8 @@ test.describe('@staff:bookings round two roster', () => {
     await expect(bar).toBeVisible();
     await expect(bar).toHaveAttribute('role', 'toolbar');
     await expect(bar.locator('.rq-bulkn')).toHaveText('2 selected');
-    for (const b of ['Check in', 'Mark paid', 'No-show (2)', 'Clear']) await expect(bar.getByRole('button', { name: b })).toBeVisible();
-    await expect(page.locator('#tab-queue .filter-bar')).toHaveCount(0); // in its place
+    for (const b of [/^Check in/, /^Mark paid \d/, /^No-show 2/, /^Clear/]) await expect(bar.getByRole('button', { name: b })).toBeVisible();
+    await expect(page.locator('#tab-queue .filter-bar #sf-search-input')).toBeVisible(); // beside the filter row, which stays (bkx 19, 2026-12-08; it took its place before)
     expect(await bar.evaluate((e) => getComputedStyle(e).position)).toBe('sticky');
     await expect(page.locator('#tab-queue .rq-bulk')).toHaveCount(0); // the old bottom bar
     expect(await page.evaluate(`document.body.classList.contains('q-bulk')`)).toBe(false);

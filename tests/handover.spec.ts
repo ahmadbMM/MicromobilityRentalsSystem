@@ -5,9 +5,7 @@ import { stubSupabase, unlockStaff, waitForSb, checkinAsRow } from './helpers/su
 //  - Express: with the scanner's Express switch on, a scanned ticket whose rider has paid is checked
 //    in on the spot, the whole party with them, with one Undo; a rider who still owes gets the usual
 //    check-in modal, since payment is what happens next.
-//  - Hand-over: Bookings > Hand-over (/bookings/handover) lists the riders checked in and still
-//    without a bike. A bike number typed, a tag tapped or a sticker scanned goes to the picked rider
-//    (next in line by default) through staff_swap_bike, or the classic writes where it is missing.
+//  - Hand-over (Bookings > Hand-over, /bookings/handover) was removed on 2026-12-08: its address opens Bookings.
 //  - A tag tapped on a bike that is out opens its rider's return: the condition, notes and Return.
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
 const row = (id: string, qn: number, name: string, extra: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -30,7 +28,6 @@ const bikes = [
   { id: 'bk-43', bike_number: 43, name: 'Hybrid M 043', type: 'Hybrid', size: 'M', status: 'available', colors: [] },
   { id: 'bk-in', bike_number: 9, name: 'Road S 009', type: 'Road', size: 'S', status: 'in-use', colors: [] },
 ];
-const found = (b: Record<string, unknown>) => ({ found: true, bike: b, rented_to: null });
 
 // The stub serves its fixture rows as given; the writes are kept on a fresh copy per test, as the
 // database would keep them, so a re-read after a check-in comes back 'active'.
@@ -150,64 +147,9 @@ test.describe('Express', () => {
   });
 });
 
-test.describe('Hand-over', () => {
-  // Hand-over is hidden while the Give bike step is off (GIVE_BIKE_STEP, the owner 2026-10-12); a checked-in
-  // rider is on a bike. These come back when the switch does. The return by tag (not Hand-over) still runs.
-  const off = 'the Give bike step is off (GIVE_BIKE_STEP)';
-  test.skip('lists the riders checked in without a bike, has its own address, and hands a typed number over through staff_swap_bike', async ({ page }) => {
-    await boot(page, { 'rpc:staff_resolve_bike': found(bikes[0]), 'rpc:staff_swap_bike': { ok: true, noop: false, assignment_id: 'as1' } });
-    const swaps = rpcs(page, 'staff_swap_bike');
-    await page.evaluate(`setStaffTab('handover')`);
-    expect(await page.evaluate(`location.pathname`)).toBe('/bookings/handover');
-    const host = page.locator('#ho-host');
-    await expect(host).toContainText('Waiting for a bike (1)');
-    await expect(host.locator('.ho-row')).toHaveCount(1);
-    await expect(host.locator('.ho-row.sel')).toContainText('Bikeless Fadi'); // next in line, picked by itself
-    await expect(host).toContainText('On bikes (1)');
-    await expect(host).toContainText('Riding Eid');
-    // the pill carries the count
-    await expect(page.locator('#tab-queue .filter-pill.active')).toContainText('Hand-over 1');
-
-    await page.locator('#ho-bike').fill('42');
-    await page.locator('#ho-bike').press('Enter');
-    await expect.poll(() => swaps.length).toBe(1);
-    expect(swaps[0]).toEqual({ p_booking_id: F, p_new_bike_id: 'bk-42' });
-    await expect(host).toContainText('Nobody is waiting for a bike.');
-    expect(await page.evaluate(`getQueue().find(e=>e.id===${JSON.stringify(F)}).assignedBikeId`)).toBe('bk-42');
-    // a hand-over is on the record with an undo
-    expect(await page.evaluate(`S.undoStack.length`)).toBe(1);
-  });
-
-  test.skip('a tag tapped while the view is open goes to the picked rider; without the function it is said and nothing is written', async ({ page }) => {
-    await boot(page, {
-      'rpc:staff_resolve_bike': found(bikes[1]),
-      'rpc:staff_swap_bike': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.staff_swap_bike' } },
-    });
-    const qw = watch(page, 'queue_entries'), bw = watch(page, 'bikes');
-    await page.evaluate(`setStaffTab('handover')`);
-    await expect(page.locator('#ho-host .ho-row')).toHaveCount(1);
-    await page.evaluate(`_bikeArrived('43','nfc')`);
-    await expect(page.locator('.toast').filter({ hasText: /staff_swap_bike|function/i }).first()).toBeVisible();
-    expect(qw).toEqual([]);
-    expect(bw).toEqual([]);
-    await expect(page.locator('#ho-host .ho-row')).toHaveCount(1); // still waiting for a bike
-  });
-
-  test.skip('the picked rider is remembered for the tab a tag opens; leaving the view forgets them', async ({ page }) => {
-    await boot(page, { 'rpc:staff_resolve_bike': found(bikes[0]), 'rpc:staff_swap_bike': { ok: true, noop: false } });
-    await page.evaluate(`setStaffTab('handover')`);
-    await expect(page.locator('#ho-host .ho-row')).toHaveCount(1);
-    const kept = await page.evaluate(`JSON.parse(localStorage.getItem('cq_ho')||'null')`) as { id: string } | null;
-    expect(kept && kept.id).toBe(F);
-    // another tab, on Bookings, taps the tag: the remembered rider still gets the bike
-    await page.evaluate(`S.queueView='bookings';S.staffTab='queue'`);
-    expect(await page.evaluate(`(_hoTarget()||{}).id`)).toBe(F);
-    // leaving the view for good forgets the pick
-    await page.evaluate(`renderStaffQueue()`);
-    expect(await page.evaluate(`localStorage.getItem('cq_ho')`)).toBeNull();
-    expect(await page.evaluate(`_hoTarget()`)).toBeNull();
-  });
-
+test.describe('After Hand-over', () => {
+  // The Hand-over page and the Give bike step were removed for good (2026-12-08). The return by tag still runs, and
+  // the old address opens Bookings.
   test("a tag tapped on a bike that is out opens its rider's return: the condition, notes and Return", async ({ page }) => {
     await boot(page, { 'rpc:staff_resolve_bike': { found: true, bike: bikes[2], rented_to: { name: 'Riding Eid', since: '2026-01-01T18:00:00Z' } }, 'rpc:staff_return': { ok: true } });
     const rets = rpcs(page, 'staff_return');
@@ -226,12 +168,16 @@ test.describe('Hand-over', () => {
     await expect(m).toBeHidden();
   });
 
-  test(`/bookings/handover lands on Bookings while ${off}`, async ({ page }) => {
+  test('/bookings/handover (the removed page) lands on Bookings', async ({ page }) => {
     await stubSupabase(page, { queue_entries: rows(), sessions, bikes });
     await unlockStaff(page);
     await page.goto('/bookings/handover');
     await waitForSb(page);
     await expect.poll(() => page.evaluate(`S.queueView`)).toBe('bookings');
     await expect(page.locator('#ho-host')).toHaveCount(0);
+    await expect(page.locator('#tab-queue .page-title').first()).toBeVisible();
+    expect(await page.evaluate(`typeof renderHandover+typeof _hoRows+typeof _awaitsBike+typeof GIVE_BIKE_STEP`)).toBe('undefinedundefinedundefinedundefined');
+    await page.evaluate(`setStaffTab('handover')`); // a saved tab of that name
+    await expect.poll(() => page.evaluate(`S.staffTab+'/'+S.queueView`)).toBe('queue/bookings');
   });
 });

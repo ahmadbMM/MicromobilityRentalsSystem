@@ -1,6 +1,9 @@
 import { test, expect, type Page, type Request, type Route } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
+// bkx 19 (2026-12-08): a phone keeps the less-used selection actions behind the rows button; unfold it first
+const bulkTap = async (page: Page, sel: string) => { const mb = page.locator('#q-bulk .rq-bulkmb'); if (await mb.isVisible() && (await mb.getAttribute('aria-expanded')) !== 'true') await mb.click(); await page.locator(sel).click(); };
+
 // The staff review's second batch, desk part (2026-10-29; the review of 2026-10-28):
 // P10 an approval ride's request not approved yet stays out of Select all, the bulk Check in / No-show, a party's chain,
 //     Scan several and Express (S03-core3-05, S04-core4-04); Express holds back a waitlisted rider and a bike deposit, as the
@@ -87,8 +90,8 @@ test.describe('@staff:bookings b2-e requests not approved yet stay out of the fa
     const qw = writes(page, 'queue_entries');
     await page.evaluate(`setStaffTab('queue');S.queueView='bookings';setSfSession('w1');toggleSfSelect('a1')`);
     const all = page.locator('#bulk-selall');
-    await expect(all).toContainText('(3)'); // a1, a2 and the rider on the ride: never the three requests
-    await all.click();
+    await expect(all).toContainText(/ 3$/); // the count after the action (2026-12-08); a1, a2 and the rider on the ride: never the three requests
+    await bulkTap(page, '#bulk-selall');
     expect((await page.evaluate('S.sfSelected.slice().sort()')) as string[]).toEqual(['a1', 'a2', 'in1']);
     // a request put on the selection some other way is dropped by the bar, and by the actions themselves
     await page.evaluate(`S.sfSelected.push('p1','p2','r1');renderStaffQueue()`);
@@ -352,10 +355,12 @@ test.describe('@staff:bookings b2-e emergency contact and the waiver at the desk
     const cust = { id: 'c1', name: 'Rider e1', email: '', phone: '0550000001', emergency_name: 'Mona Ali', emergency_phone: '0551234567', emergency_relation: 'mother' };
     await boot(page, { sessions: [jcc('j1', TODAY)], queue_entries: [bk('e1', 'j1', TODAY, 1, { customer_id: 'c1' }), bk('e2', 'j1', TODAY, 2)], customers: [cust] });
     await page.evaluate(`setStaffTab('queue');S.queueView='bookings';setSfSession('j1')`);
-    const menu = (id: string) => page.evaluate(`(S._rowMenus['${id}']||[]).map(i=>i.run)`) as Promise<string[]>;
+    // the ⋯ tile is for a rider out on the ride or back (2026-12-08: the menu shows what applies); the check-in keeps it for one still waiting
+    const menu = (id: string) => page.evaluate(`(()=>{const e=getQueue().find(x=>x.id==='${id}');return _entryMenu({...e,status:'active'}).map(i=>i.run);})()`) as Promise<string[]>;
     expect(await menu('e1')).toContain(`_runEmShow('c1')`); // a circuit night, not only runs and races
     expect((await menu('e2')).some((r) => r.startsWith('_runEmShow'))).toBe(false); // a walk-in with no account
     await page.evaluate(`showCheckinModal('e1')`);
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     await page.locator('#checkin-modal #ci-em').click();
     const dlg = page.locator('#confirm-modal [role="dialog"]');
     await expect(dlg).toContainText('Mona Ali');

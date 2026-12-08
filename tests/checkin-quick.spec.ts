@@ -17,6 +17,7 @@ test('quick check-in confirms payment + bike type without picking a bike', async
 
   const modal = page.locator('#checkin-modal');
   await expect(modal.getByText('#7 Quick Rider')).toBeVisible();
+  await modal.locator('#ci-more-btn').click(); // under More details since the bkx check-in round (2026-12-08)
   await expect(modal.getByRole('button', { name: /Assign a Bike|Assign/i })).toBeVisible(); // classic picker still reachable
 
   const patches: Record<string, unknown>[] = [];

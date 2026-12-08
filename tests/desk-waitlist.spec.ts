@@ -97,9 +97,17 @@ test('the multi-rider add still puts a party on the list', async ({ page }) => {
   await page.locator('#wl-phone').fill('0551234567');   // required: a walk-up needs a contact
   await page.evaluate(`_wlxAdd()`);                     // re-renders, keeping what was typed
   await page.locator('#wlx-name-0').fill('Second Rider');
-  await page.locator('#wlx-type-0').selectOption('Hybrid'); // an extra rider's type is picked (B8)
-  await page.evaluate(`addDeskWaitlist()`);
+  await page.evaluate(`addDeskWaitlist();0`);
+  // Each rider's bike(s) and height are asked next, in the bike pop-up (the Waitlist by bike, 2026-12-08).
+  const ask = page.locator('#wl-ask-modal');
+  await expect(ask.locator('.wla-r')).toHaveCount(2);
+  await ask.locator('.wla-r[data-i="0"] .wla-ty[data-ty="Road"]').click();
+  await ask.locator('#wla-h-0').fill('180');
+  await ask.locator('.wla-r[data-i="1"] .wla-ty[data-ty="Hybrid"]').click(); // an extra rider's type is picked (B8)
+  await ask.locator('#wla-h-1').fill('165');
+  await ask.locator('.wla-ok').click();
   await expect.poll(() => rows.length).toBe(2);
+  expect(rows.map((r) => [r.name, r.bike_types, r.height])).toEqual([['Family Head', ['Road'], 180], ['Second Rider', ['Hybrid'], 165]]);
   await expect(page.locator('#mw-host')).toContainText('Family Head');
 });
 

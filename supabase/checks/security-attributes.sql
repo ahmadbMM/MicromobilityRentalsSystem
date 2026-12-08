@@ -776,7 +776,8 @@ with expected(fname, want_definer, note) as (values
   ('_chat_tick_staff', true, 'the Community chat: hub_chat and hub_chat_members triggers send the empty staff broadcast through realtime.send (20261120233000)'),
   ('_chat_changed', false, 'the Community chat: stamps hub_chat.changed_at on an update; reads only NEW (20261120233000)'),
   ('_chat_keep', false, 'the Community chat: how long members see a message, 6 hours; reads no table (20261120213000)'),
-  ('_chat_clean', false, 'the Community chat: cleans a message''s text; reads no table (20261120203000)')
+  ('_chat_clean', false, 'the Community chat: cleans a message''s text; reads no table (20261120203000)'),
+  ('staff_team_set_info', true, 'Team: an admin renames an account or changes its sign-in email in auth.users / auth.identities / staff_phones (20261208235000)')
 )
 select e.fname,
        case when p.oid is null then 'MISSING FROM DATABASE'

@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, checkinAsRow } from './helpers/supabase';
 
 // Staff website round s10 (2026-11-10), the desk's flows: "Check in all paid (N)" in a party's check-in drawer (D2) and the
-// check-in docked beside the roster at 1280px and up (D4). All traffic stubbed; invented data, a far-off date (no clock).
+// check-in's place on a desk screen (D4: docked at 1280px then, centred since 2026-12-08). All traffic stubbed; invented data, a far-off date (no clock).
 
 const row = (id: string, qn: number, name: string, x: Record<string, unknown> = {}): Record<string, unknown> => ({
   id, session_id: 's0', session_day: 'Friday', session_date: '2099-02-10', queue_num: qn, name, phone: '', customer_id: null,
@@ -72,49 +72,27 @@ test.describe('@staff:bookings s10 check-in all paid (D2)', () => {
   });
 });
 
-test.describe('@staff:bookings s10 check-in docked beside the roster (D4)', () => {
-  test('at 1280px and up: no scrim, the roster takes taps beside it, no Tab trap; Escape closes, focus moves in', async ({ page }) => {
-    test.skip(test.info().project.name === 'mobile', 'a desk screen');
-    await page.setViewportSize({ width: 1366, height: 900 });
-    await desk(page);
-    await page.evaluate(`showCheckinModal('e4')`);
-    const dlg = page.locator('#checkin-modal [role="dialog"]');
-    await expect(dlg).toBeVisible();
-    await expect(dlg).toHaveAttribute('aria-modal', 'false');
-    await expect.poll(() => page.evaluate(`document.getElementById('checkin-modal').contains(document.activeElement)`)).toBe(true);
-    expect(await page.evaluate(`getComputedStyle(document.querySelector('#checkin-modal .ci-drawer-bg')).backgroundColor`)).toBe('rgba(0, 0, 0, 0)');
-    expect(await page.evaluate(`document.body.classList.contains('ci-dock')`)).toBe(true);
-    // the page makes room: the roster's right edge stops at the panel's left edge
-    const panel = (await dlg.boundingBox())!;
-    const main = (await page.locator('#staff-main').boundingBox())!;
-    expect(panel.x + panel.width).toBeGreaterThanOrEqual(1360);
-    expect(await page.evaluate(`parseFloat(getComputedStyle(document.getElementById('staff-main')).paddingInlineEnd)`)).toBeGreaterThanOrEqual(panel.width);
-    expect(main.x).toBeLessThan(panel.x);
-    // a tap beside the panel lands on the roster, not on a backdrop
-    const hit = await page.evaluate(`(()=>{const el=document.elementFromPoint(${Math.round(panel.x - 40)},400);return!!el&&!el.closest('#checkin-modal')})()`);
-    expect(hit).toBe(true);
-    const search = page.locator('#sf-search-input').filter({ visible: true }).first();
-    await search.click();
-    await search.fill('Solo');
-    await expect.poll(() => page.evaluate('S.sfSearch')).toBe('Solo');
-    await expect(dlg).toBeVisible();                                     // still open beside it
-    expect(await page.evaluate('S._ciId')).toBe('e4');
-    // Tab is not trapped: from the roster it stays there
-    await search.press('Tab');
-    expect(await page.evaluate(`document.getElementById('checkin-modal').contains(document.activeElement)`)).toBe(false);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#checkin-modal [role="dialog"]')).toHaveCount(0);
-    expect(await page.evaluate(`document.body.classList.contains('ci-dock')`)).toBe(false);
-  });
-
-  test('below 1280px it stays a dialog over its scrim', async ({ page }) => {
-    test.skip(test.info().project.name === 'mobile', 'a desk screen (a phone keeps its sheet)');
-    await page.setViewportSize({ width: 1100, height: 800 });
-    await desk(page);
-    await page.evaluate(`showCheckinModal('e4')`);
-    const dlg = page.locator('#checkin-modal [role="dialog"]');
-    await expect(dlg).toHaveAttribute('aria-modal', 'true');
-    expect(await page.evaluate(`getComputedStyle(document.querySelector('#checkin-modal .ci-drawer-bg')).pointerEvents`)).not.toBe('none');
-    expect(await page.evaluate(`parseFloat(getComputedStyle(document.getElementById('staff-main')).paddingInlineEnd)`)).toBeLessThan(100);
-  });
+test.describe('@staff:bookings s10 check-in (D4, centred since 2026-12-08)', () => {
+  // It was docked beside the roster at 1280px and up, the page squeezed beside it; the owner (2026-12-08) has it one centred
+  // pop-up on every screen, the page under it left as it is (tests/bkx-checkin.spec.ts holds the layout).
+  for (const w of [1366, 1100]) {
+    test(`at ${w}px it is a dialog over its scrim, the page makes no room, Escape closes, focus moves in`, async ({ page }) => {
+      test.skip(test.info().project.name === 'mobile', 'a desk screen');
+      await page.setViewportSize({ width: w, height: 900 });
+      await desk(page);
+      await page.evaluate(`showCheckinModal('e4')`);
+      const dlg = page.locator('#checkin-modal [role="dialog"]');
+      await expect(dlg).toBeVisible();
+      await expect(dlg).toHaveAttribute('aria-modal', 'true');
+      await expect.poll(() => page.evaluate(`document.getElementById('checkin-modal').contains(document.activeElement)`)).toBe(true);
+      expect(await page.evaluate(`getComputedStyle(document.querySelector('#checkin-modal .ci-drawer-bg')).pointerEvents`)).not.toBe('none');
+      expect(await page.evaluate(`parseFloat(getComputedStyle(document.getElementById('staff-main')).paddingInlineEnd)`)).toBeLessThan(100);
+      await dlg.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+      const panel = (await dlg.boundingBox())!;
+      expect(Math.abs((panel.x + panel.width / 2) - w / 2)).toBeLessThan(8);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#checkin-modal [role="dialog"]')).toHaveCount(0);
+      expect(await page.evaluate(`document.body.classList.contains('ci-dock')`)).toBe(false);
+    });
+  }
 });

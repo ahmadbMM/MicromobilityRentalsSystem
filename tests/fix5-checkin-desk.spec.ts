@@ -68,6 +68,7 @@ test.describe('@staff:checkin the payment carried into the bike picker', () => {
     const p = patches(page, 'queue_entries');
     const ci = checkins(page);
     await page.evaluate(`showCheckinModal('q1')`);
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     await page.locator('#checkin-modal .bkm-alink').click();
     await expect.poll(() => page.evaluate('S.modalRider')).toBe('q1');
     await expect(page.locator('#bkm-carry')).toHaveCount(0);
@@ -82,6 +83,7 @@ test.describe('@staff:checkin the payment carried into the bike picker', () => {
     const p = patches(page, 'queue_entries');
     await page.evaluate(`showCheckinModal('q1')`);
     await payPaid(page).click();
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     await page.locator('#checkin-modal .bkm-alink').click();
     await expect(page.locator('#bkm-carry')).toContainText('Paid');
     await page.evaluate(`(async()=>{S.modalBikes=['b1'];await confirmAssign();})()`);
@@ -92,6 +94,7 @@ test.describe('@staff:checkin the payment carried into the bike picker', () => {
     await boot(page, fx);
     await page.evaluate(`showCheckinModal('q1')`);
     await payPaid(page).click();
+    await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
     await page.locator('#checkin-modal .bkm-alink').click();
     await expect(page.locator('#bkm-carry')).toBeVisible();
     await page.locator('#bike-modal .pay-toggle.house').click();
@@ -159,49 +162,6 @@ test.describe('@staff:checkin undo and reserve', () => {
     await page.evaluate(`(async()=>{openModal('e1');S.modalBikes=['h1'];await reserveBike();})()`);
     await expect(page.locator('.toast', { hasText: 'changed on another device' }).first()).toBeVisible();
     expect(await page.evaluate('S.undoStack.length')).toBe(0);
-  });
-});
-
-test.describe('@staff:handover riders and fares', () => {
-  test('nobody checked in waits for a bike while the Give bike step is off (the owner, 2026-10-12)', async ({ page }) => {
-    await boot(page, { queue_entries: [entry('own', 1, 'active', { type_preference: 'Own', paid: true, price: 0 }), entry('r2', 2, 'active', { paid: true })] });
-    await page.evaluate(`S.sfSession='s0';localStorage.setItem('cq_ho',JSON.stringify({id:'own',at:Date.now()}))`);
-    expect(await page.evaluate('_hoRows().map(e=>e.id)')).toEqual([]);
-    expect(await page.evaluate(`statusBadgeFor(getQueue().find(x=>x.id==='own'))`)).not.toContain('Needs bike');
-    expect(await page.evaluate(`statusBadgeFor(getQueue().find(x=>x.id==='r2'))`)).not.toContain('Needs bike');
-    expect(await page.evaluate('_hoTarget()')).toBeNull();
-  });
-
-  test('a Road Carbon rider handed a Road bike is not asked about the fare', async ({ page }) => {
-    await boot(page, { queue_entries: [entry('rc', 1, 'active', { type_preference: 'Road Carbon', price: 250 })], bikes: [bike('r1', 1, 'Road')] });
-    const calls = rpcCalls(page);
-    const p = patches(page, 'queue_entries');
-    await page.evaluate(`_hoAssign('rc',{found:true,bike:getBikes().find(b=>b.id==='r1')})`);
-    await expect(page.locator('#confirm-modal .confirm-box')).toHaveCount(0);
-    expect(calls.some((c) => c.name === 'staff_swap_bike')).toBe(true);
-    expect(p.some((x) => 'type_preference' in x.body)).toBe(false);
-  });
-
-  test('an unpaid rider handed another type is asked, and the fare follows the bike', async ({ page }) => {
-    await boot(page, { queue_entries: [entry('hy', 1, 'active')], bikes: [bike('r1', 1, 'Road')] });
-    const p = patches(page, 'queue_entries');
-    const done = page.evaluate(`_hoAssign('hy',{found:true,bike:getBikes().find(b=>b.id==='r1')})`);
-    await expect(page.locator('#confirm-modal')).toContainText('The fare follows the bike.');
-    await page.evaluate('_doConfirm()');
-    await done;
-    const fare = p.find((x) => 'type_preference' in x.body);
-    expect(fare?.body).toEqual({ type_preference: 'Road', price: 75 });
-    expect(fare?.url).toContain('paid=eq.false');
-  });
-
-  test('a paid rider handed another type is told their fare stays, and it does', async ({ page }) => {
-    await boot(page, { queue_entries: [entry('pd', 1, 'active', { paid: true })], bikes: [bike('r1', 1, 'Road')] });
-    const p = patches(page, 'queue_entries');
-    const done = page.evaluate(`_hoAssign('pd',{found:true,bike:getBikes().find(b=>b.id==='r1')})`);
-    await expect(page.locator('#confirm-modal')).toContainText('Their fare stays as it is.');
-    await page.evaluate('_doConfirm()');
-    await done;
-    expect(p.some((x) => 'type_preference' in x.body || 'price' in x.body)).toBe(false);
   });
 });
 

@@ -24,10 +24,10 @@ test('the payment menu is a menu: named, keyboard-driven, and focus returns to t
   const p = pill(page);
   await p.evaluate((el) => el.setAttribute('data-probe', '1'));
   await p.click();
-  const menu = page.locator('.pay-menu-popup[role="menu"]');
+  const menu = page.locator('.pay-menu-popup [role="menu"]');
   await expect(menu).toBeVisible();
   const items = menu.locator('[role="menuitemradio"]');
-  await expect(items).toHaveCount(3);                                   // the three states
+  await expect(items).toHaveCount(6);                                   // the three states, and how it was paid (optional, 2026-12-08)
   await expect(menu.getByRole('menuitem', { name: /Edit price/ })).toHaveCount(1);   // and the one action
   await expect(items.filter({ hasText: 'Pending' })).toHaveAttribute('aria-checked', 'true');   // the state it is in
   // the checked item has focus; the arrows move it; Escape closes and the pill has focus again
@@ -41,30 +41,25 @@ test('the payment menu is a menu: named, keyboard-driven, and focus returns to t
   expect(await page.evaluate(`document.activeElement && document.activeElement.getAttribute('data-probe')`)).toBe('1');
 });
 
-test('in Arabic the menu hangs off the pill\'s right edge', async ({ page }) => {
+test('in Arabic too the menu is a centred pop-up (2026-12-08; it hung off the pill)', async ({ page }) => {
   await roster(page, 'ar');
-  const p = pill(page);
-  await p.click();
-  const menu = page.locator('.pay-menu-popup[role="menu"]');
-  await expect(menu).toBeVisible();
-  // the menu scales in (payMenuIn, .15s): measured mid-animation its box is a few pixels off
-  await menu.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
-  // both measured once the menu is up: a background repaint between a measure and the click would move the pill
-  const pr = (await p.boundingBox())!;
-  const mr = (await menu.boundingBox())!;
-  // right edges meet - unless the screen is too narrow for that, when the menu stops at the left edge
-  const aligned = Math.abs((mr.x + mr.width) - (pr.x + pr.width)) < 6;
-  expect(aligned || mr.x <= 8).toBe(true);
+  await pill(page).click();
+  const sheet = page.locator('.pay-menu-popup .row-sheet');
+  await expect(sheet).toBeVisible();
+  await sheet.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const mr = (await sheet.boundingBox())!;
+  const vw = page.viewportSize()!.width;
+  expect(Math.abs((mr.x + mr.width / 2) - vw / 2)).toBeLessThan(8);
   await page.keyboard.press('Escape');
-  await expect(menu).toHaveCount(0);
+  await expect(sheet).toHaveCount(0);
 });
 
 test('a click outside closes it, a click on an item acts and closes it', async ({ page }) => {
   await roster(page);
   await pill(page).click();
-  const menu = page.locator('.pay-menu-popup[role="menu"]');
+  const menu = page.locator('.pay-menu-popup [role="menu"]');
   await expect(menu).toBeVisible();
-  await page.locator('#tab-queue .page-title').first().click(); // outside the menu (the top-left corner is the sections button on a phone since round two)
+  await page.locator('.pay-menu-popup').click({ position: { x: 4, y: 4 } }); // beside the centred pop-up, on its backdrop (2026-12-08)
   await expect(menu).toHaveCount(0);
   await pill(page).click();
   await expect(menu).toBeVisible();

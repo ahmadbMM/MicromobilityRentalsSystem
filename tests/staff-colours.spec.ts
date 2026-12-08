@@ -121,22 +121,23 @@ test.describe('@staff:bookings Bookings in colour', () => {
     const tr = (name: string) => `#tab-queue .queue-table-desktop-wrap tbody tr:has-text("${name}")`;
     const want: [string, string, string, string][] = [
       ['Waiting Rider', 'row-waiting', 'rgb(255, 255, 255)', 'st-waiting'],
-      // D6 (the owner, staff round s10): a row is tinted only for an exception (a no-show, a cancellation, an overdue
-      // ride); the others keep their 3px edge and their pill on a plain row
-      ['Bike Held', 'row-reserved', 'rgb(255, 255, 255)', 'st-reserved'],
-      ['To Hold', 'row-toreserve', 'rgb(255, 255, 255)', 'st-toreserve'],
-      ['Waitlisted Rider', 'row-waitlist', 'rgb(255, 255, 255)', 'st-waitlist'],
-      ['On The Bike', 'row-active', 'rgb(255, 255, 255)', 'st-active'],
-      ['Done Paid', 'row-done-paid', 'rgb(255, 255, 255)', 'st-done'],
-      ['Done Unpaid', 'row-done', 'rgb(255, 255, 255)', 'st-done'],
+      // The Bookings round (the owner, 2026-12-08): the WHOLE row is its state's colour again. D6 (staff round s10) had
+      // reset every state but a no-show to the card's white, so checked-in and completed rows read white with a 3px edge.
+      ['Bike Held', 'row-reserved', 'rgb(251, 245, 249)', 'st-reserved'],
+      ['To Hold', 'row-toreserve', 'rgb(252, 244, 255)', 'st-toreserve'],
+      ['Waitlisted Rider', 'row-waitlist', 'rgb(255, 246, 235)', 'st-waitlist'],
+      ['On The Bike', 'row-active', 'rgb(255, 250, 235)', 'st-active'],
+      ['Done Paid', 'row-done-paid', 'rgb(238, 252, 243)', 'st-done'],
+      ['Done Unpaid', 'row-done', 'rgb(238, 252, 243)', 'st-done'],
       ['No Show Rider', 'row-noshow-cancel', 'rgb(254, 242, 242)', 'st-noshow'],
     ];
     for (const [name, cls, colour, badge] of want) {
       await expect(page.locator(tr(name)), name).toHaveClass(new RegExp(`\\b${cls}\\b`));
       expect(await bg(page, `${tr(name)} td:nth-child(2)`), name).toBe(colour);
-      // the pinned first cell is the same solid colour (it masks the columns scrolling under it) with the edge
+      // the pinned first cell is the same solid colour (it masks the columns scrolling under it); the start edge is no
+      // longer the state's (it says one thing only, a community member), so no row here has an inset band
       expect(await bg(page, `${tr(name)} td:first-child`), name).toBe(colour);
-      expect(await page.locator(`${tr(name)} td:first-child`).evaluate((el) => getComputedStyle(el).boxShadow), name).toContain('inset');
+      expect(await page.locator(`${tr(name)} td:first-child`).evaluate((el) => getComputedStyle(el).boxShadow), name).not.toContain('inset');
       await expect(page.locator(`${tr(name)} .status-badge.${badge}`), name).toHaveCount(1);
       expect(await page.locator(tr(name)).evaluate((el) => getComputedStyle(el).opacity), name).toBe('1');
     }
@@ -173,12 +174,23 @@ test.describe('@staff:bookings Bookings in colour', () => {
     expect(await member.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   });
 
-  test('on a phone the cards take the same colours and edge (D6: a tint only for an exception)', async ({ page }) => {
+  test('on a phone the whole card takes its state’s colour, with no state edge', async ({ page }) => {
     await bookings(page, 390);
     const card = (name: string) => `#tab-queue .queue-mobile-view .q-card:has-text("${name}")`;
-    for (const [name, colour] of [['Waiting Rider', 'rgb(255, 255, 255)'], ['On The Bike', 'rgb(255, 255, 255)'], ['Done Paid', 'rgb(255, 255, 255)'], ['No Show Rider', 'rgb(254, 242, 242)']]) {
+    for (const [name, colour] of [['Waiting Rider', 'rgb(255, 255, 255)'], ['On The Bike', 'rgb(255, 250, 235)'], ['Done Paid', 'rgb(238, 252, 243)'], ['No Show Rider', 'rgb(254, 242, 242)']]) {
       expect(await bg(page, card(name)), name).toBe(colour);
-      expect(await page.locator(card(name)).first().evaluate((el) => getComputedStyle(el).boxShadow), name).toContain('inset');
+      expect(await page.locator(card(name)).first().evaluate((el) => getComputedStyle(el).boxShadow), name).not.toContain('inset');
     }
   });
+
+  // The dark theme and the booth keep the rule: a checked-in row and a completed row are not the waiting row's colour.
+  for (const theme of ['dark', 'booth']) {
+    test(`checked-in and completed rows are tinted in the ${theme} theme too`, async ({ page }) => {
+      await page.addInitScript((th) => localStorage.setItem('cq_staff_theme', th), theme);
+      await bookings(page);
+      const tr = (name: string) => `#tab-queue .queue-table-desktop-wrap tbody tr:has-text("${name}") td:nth-child(2)`;
+      const [w, a, d, n] = [await bg(page, tr('Waiting Rider')), await bg(page, tr('On The Bike')), await bg(page, tr('Done Paid')), await bg(page, tr('No Show Rider'))];
+      expect(new Set([w, a, d, n]).size, [w, a, d, n].join(' | ')).toBe(4);
+    });
+  }
 });

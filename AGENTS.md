@@ -1425,12 +1425,15 @@ and emoji checks, so they must hold none of those): `route-page.js` (`RT_V`), `c
 
 Built from the owner's answers on 2026-09-27/28; the source of each is in the commit messages.
 
-- **Express and Hand-over.** The scanner's Express switch (`_scanExpress`, `cq_scan_express`) checks a
-  paid rider in on the scan, the party with them, one Undo (`_expressCheckin`). Bookings > Hand-over
-  (`/bookings/handover`, `renderHandover`) lists riders checked in without a bike; a typed number, a
-  tag or a sticker goes to the picked rider through `staff_swap_bike` (`_hoAssign`); the pick is kept
-  in `localStorage.cq_ho` for the tab iOS opens for a tag (`_hoTarget`). A tag on a bike that is out
+- **Express.** The scanner's Express switch (`_scanExpress`, `cq_scan_express`) checks a
+  paid rider in on the scan, the party with them, one Undo (`_expressCheckin`). A tag on a bike that is out
   offers its return (`_rtTapSheet`).
+- **Hand-over is REMOVED (2026-12-08, the owner).** The Bookings > Hand-over page, the Give bike step behind
+  `GIVE_BIKE_STEP` (off since 2026-10-12: a checked-in rider is on a bike), `_awaitsBike`, the "Needs bike" badge, the
+  desk outbox's `swap` kind and every `ho*` string and `.ho-*` rule are gone from the source. `/bookings/handover`
+  (and a saved `handover` tab or view) opens Bookings. A bike is given in the check-in's Bike field or from ⋯ >
+  Change bike; "Give bike" remains only as the check-in button's word for a rider with a bike held (`_isReserved`).
+  Do not bring the page back: Bookings > Collection (`renderCollect`, Handed) is the bikes side of the desk.
 - **Fleet.** `_bkOut(b)` is the one predicate for a bike out of the pool (retired, maintenance,
   missing); `setMissing` toggles missing. CSV import: `_bkCsvRows` checks every row, `_bkCsvPreview`
   shows them, `_bkCsvImport` inserts in chunks with one Undo; `BK_CSV_COLS` is the template.
@@ -1500,9 +1503,9 @@ Check-in and bike handling at the booth (the owner's first pain). Client only; `
   let a page use the torch gets no button. `toggleScanTorch` sets it with `applyConstraints({advanced:[{torch}]})`;
   `_scanTorch` lasts the page's life (not stored), so Keep scanning and a later open come back lit. The torch goes out
   with the track. Spec: tests/scan-torch.spec.ts (a canvas stream with a stubbed torch).
-- **Open the next rider** (`cq_ci_next`, the toggle under the check-in's Previous/Next): after a single
-  rider's Confirm, `_ciAfterConfirm` opens the next rider still expected on the roster as shown, after this
-  one or else from the top. Parties, scanned groups and a camera that is coming back are left as they were.
+- **The next rider (the owner, 2026-10-11 and 2026-12-08):** after a Confirm the next rider opens by itself ONLY inside
+  a party or a scanned list (`_ciNextOrDone`, `_ciPartyRest`); a single rider's Confirm opens nobody. The "Open the next
+  rider" toggle (`cq_ci_next`) is gone. Spec: tests/bkx-checkin.spec.ts.
 - **Not here yet**: `_notHere(e)` (waiting, today's ride, past `_sessStart`) is the `nothere` status filter
   and a stat chip; the rows keep their call / WhatsApp pair.
 - **This device** (Settings): Keep screen on at the desk (`cq_wake`, default on; `_wakeSync` holds a screen
@@ -3333,6 +3336,37 @@ route lists in functions/_middleware.js, service-worker.js, scripts/serve.mjs), 
   A walk-up handed a bike from the list goes to the list's picked ride while the section is open (`_aimedMw`).
 - `tests/desk-waitlist.spec.ts`, `tests/paths.spec.ts`, `tests/queue-view-memory.spec.ts`.
 
+## The Waitlist by bike (2026-12-08)
+
+The user: "divide it into hybrid mountain road pages, when staff adds a booking to waitlist ask him what type of bike do
+the customer want allow to select one or more selections and if more than one selection was chosen put them in all
+sections in order and make sure all bookings in waitlist show the bike size and customer height".
+- **Pages**: All, Hybrid, Mountain, Road, and Other (Kids, a rider's own bike, a ride with no bike; its pill shows only
+  while it holds someone or is open). `S._wlPage`, `_wlSetPage`, `SUB_PATHS.waitlist` (`/waitlist/hybrid`, `/mountain`,
+  `/road`, `/other`), the pills `_wlPagesHtml` (counts) in `#wl-pg-host`, which a list-only repaint redraws too. A bike
+  page has a summary under the pills (`_wlPageSumHtml`): riders waiting, bikes free, and per fitted size waiting vs free.
+- **Choices**: `desk_waitlist.bike_types` (text[], first choice first) and `desk_waitlist.height` (migration
+  20261209130000, both DBs 2026-12-08). `bike_type` keeps the first choice for every older reader. `_wlChoices(w)` falls
+  back to the parked booking's type, else `bike_type`. Road Carbon waits on Road (PREMIUM_TIERS); Any waits on every
+  bike page. `_mwGroups` filters by page (`_wlPageMatch`) after the session filter, so a rider keeps their list place
+  among the others on every page of theirs, and a position typed on a page moves them among that page's riders only.
+- **Every row** (`_wlBikeCell`): height (`_wlHeight`: the booking's, else the row's) or a "No height" button, the choices
+  numbered in order with the fitted size on each (`_wlFitTxt`, bikeFit; staff only), the page's choice underlined, bikes
+  free of that type and of that size (`_wlFreeBikes`; `_wlFree(sid)` is another, older function), and Change (`mwEditChoice`). The old one-type select is gone.
+- **The bike pop-up** (`_wlAsk`, `#wl-ask-modal`, resolves answers or null): one block per rider, type tiles in tap order
+  (Any and Own stand alone, `_wlaClean`), height 100-250 cm required unless Own, sizes shown live, Same for everyone on a
+  party. Asked by: Move to waitlist (`staffToWaitlist(id, ans)`: the booking then goes on the section too, quietly;
+  its undo takes the row off), the picker / ⋯ "To staff list" / check-in window (`mwFromBooking` asks, `_mwPark(id,
+  ansBy, quiet)` parks; with answers only the bookings answered for), a typed walk-up (`addManagedWl(ans)`), a saved
+  account (`mwPickCustomer(id, ans)`), and Add to waitlist (the form keeps names and phone; Add opens the pop-up, closing
+  it returns to the form). A parked booking takes the first choice (`_mwBookingType`, the roster's repricing rule) and
+  the height with its size (`_wlBookingTake`). A ride with no bike asks nothing. Passing `null` as the answer skips it.
+- **Hand-over** (`_giveDeskBike`): on a bike page the walk-up is booked on that page's choice (`_wlTypeOn`), else the
+  first; height from the row, else the account; an unpaid row at its first choice's fare takes the new type's fare
+  (`_wlGivePrice`).
+- Not folded in: bookings the capacity rule waitlisted stay on Bookings until staff park them (the 2026-09-16 rule).
+- `tests/waitlist-by-bike.spec.ts`; `tests/helpers/waitlist.ts` `answerWlAsk` answers the pop-up in specs.
+
 ## A circuit night's waitlist collects later (2026-11-03)
 
 The owner: "show jcc waitlisted bookings that they collect their bikes on 9:15 and make it clear that they are
@@ -3535,6 +3569,14 @@ IndexedDB opener, and a second declaration of a name wins silently), tables `id_
   row that already has a staff row is refused. A staffer changing their OWN email onto such an address
   (`staff_set_own_email`) is still refused: that would be two Auth users on one email.
 
+## Team > Edit details (2026-12-08)
+- An admin changes another account's name and sign-in email from its card (`_tmInfoOpen` / `_tmInfoSave`, a centred
+  dialog, PIN first). `staff_team_set_info(user, name, email)` (20261208235000, admins) sends only what changed (null =
+  keep): the name goes where `staff_my_settings` puts it (display_name, op_name, the team-list entry with its PIN;
+  NAME_TAKEN as there); the email moves in `auth.users`, the email identity and `staff_phones` together (EMAIL_TAKEN),
+  so the password and phone sign-in keep working. The rider profile (`customers`) is a separate login and is not
+  touched. The server writes the staff_actions line. Your own name stays in Settings. `tests/team-edit-details.spec.ts`.
+
 ## On the house is approved on the server (2026-10-09)
 - `staff_set_house(booking, on, op, approval)` (20261009205000) is the desk's door for a hand-chosen ride on
   the house: `_pin_ok` + `_mgr_ok('house', fare, approval)`. `_houseSet` calls it from the pay menu, the booking
@@ -3644,6 +3686,31 @@ profession and company/school unskippable".
 - The workplace field reads "Company or school" everywhere (`accWorkplace`, `accWorkplacePh`, `errWorkplace`, eleven
   languages; the website's AccountMenu.words.ts too, where `lib/fix-pages.ts` sends both asks to /account/about).
   Tests: `tests/community-profession-required.spec.ts`.
+
+## People > Suggested tags (2026-12-08, no migration)
+
+The user: "add me a new page in staff for suggested tags to be given to people do your deep research and implement it".
+People > More > Suggested tags (`/people/suggested-tags`, sub-view `sugtags`, `_commSugTags` in the peoplemore part):
+who should probably hold a staff tag they do not hold yet. Nothing is given by itself.
+
+- **Signals** (`SGT_RULES`, one row per tag; `p` the profession, `w` the company or school): whole words after `_dcFold`
+  (`_sgtHas`; an Arabic word also behind ال / و / ب / لل), `s` likely, `m` maybe, `no` turns the half off, `dn` makes a
+  likely one a maybe (art director, section head), `x` likely only as the whole answer (Sela, Elm, SAMI, SAB, GIB,
+  SAMA, ANB). A profession saying student, trainee or undergraduate (`SGT_P_NO`) suggests no job tag. Tags read:
+  Medical doctor, Banker (+ the bank names `SGT_BANKS`), PIF (`SGT_PIF`, PIF_COS's companies), Lawyer, HR, Marketing,
+  Senior, Diplomat, Food worker, Food blogger, Influencer (also Instagram followers through `_igNum`: 10k+ likely,
+  5k+ maybe; the 72 holders' quarter mark was 9.8k on prod), IMC (not IMC College) and Petromin.
+- **Left out on purpose:** Community (approving an application gives it and staff may untick it there: on 2026-12-08
+  185 approved accounts were without it), VIP / VVIP (PIN), Blacklist, Special needs, event and bike tags (nothing on
+  file says). A tag missing or hidden on the Tags page is not offered; nor is a tag held now, or one whose rival is held
+  (`_tagRivalHeld`: Community and Petromin / Victory Lap).
+- **Each row** says Likely or Maybe and the answer it was read from; PIF and Banker rows name the company or bank
+  (`_sgtCo`; another bank by the name typed). **Give** opens `showTagGrantModal` with that company picked; **Give to all
+  likely** (per tag, a second tap on the same button) writes as the group grant does (`_segTag`: a lapsed row gives way,
+  upsert on the key, 200 a time, PIF/Banker with their `note`); **Not a fit** and **Suggest again** are the team's,
+  `staff_options` `tag_suggest_no` (entries `<account>|<tag>`, any staff may write a new key: `_staff_opt_ok`).
+- Filters (`_fPanel` key `sgt`): tag, how sure; advanced Show (Suggestions / Marked not a fit). Keys `sgt*`.
+  tests/suggested-tags.spec.ts.
 
 ## Tidy answers: capital letters and one name for answers that mean the same (2026-12-06, migration 20261206200000)
 
@@ -3776,7 +3843,7 @@ each application card. Until the table exists `S._scMissing` and the thread says
 section layout per section, and 25 control heights. The rules now (CSS: "STAFF TIDY" at the end of styles.css):
 
 - **ui30 shared pieces (2026-11-30)**: a section's header is `_secHead(title, sub, actsHtml, cls, id)` (title at the top
-  of its row, so a view with buttons does not move it; Collection and Hand-over draw theirs above the tabs and the week
+  of its row, so a view with buttons does not move it; Collection draws its own above the tabs and the week
   strip); its views are underline tabs (`.sec-tabs` on the row of `.filter-pill`s; three equal cells on a phone); a
   count in a tab, pill or filter chip is `_cnt(n)` (a spaced `.num` badge, "Held 2", nothing at 0, never "(2)"); a two- or
   three-way switch is `.seg-switch`; a status is `_pill(tone, text, cls)` with tone neutral / info / success / warning /
@@ -3790,7 +3857,18 @@ section layout per section, and 25 control heights. The rules now (CSS: "STAFF T
   row's end (`.section-header`, which keeps a gap and wraps), the section's tabs under the title, then the content.
   Workshop, Ambassadors, Vendors and Messages carry their title above their card; Inventory's Bikes / Equipment /
   Supplements are tabs (`.inv-tabs`, the buttons keep `.inv-navbtn`). A new section follows the same order.
-- **Bookings' views** (Bookings, the Petromin page, Hand-over while `GIVE_BIKE_STEP`; Sessions was one until 2026-11-06, the Waitlist until 2026-11-09) sit under each view's own title: every view draws
+- **A booking's ⋯ menu shows only what applies (2026-12-08, the owner).** `RS_ITEM` (beside `_rowMenu`) is the one
+  table: `fn:[heading, icon, states]`, the rows in the ORDER the tiles show under each heading (most used first; there
+  is no `rare` flag any more), `states` the rider states the tile is for (`_rsState`: p request not approved, w waiting,
+  l waitlisted, a checked in, d completed, n no-show, c cancelled; none = every state). `_entryMenu(e,opt)` lists every
+  candidate with its own condition and `_rsApplies` drops the ones the state does not take, so a NEW ⋯ action needs an
+  `RS_ITEM` row WITH its states and a line in `_entryMenu`. The list is built when the menu is opened or read: the
+  roster paints only the ⋯ button and `S._rowMenus[id]` is a getter (specs read it as before). Tiles stay equal, the
+  headings stay, no fold; the tile sheet (row menus and a header's More actions) is a centred pop-up at every width.
+  Spec: tests/bkx-menus.spec.ts. In Bookings "Cancel" (`cancelBtn`) only cancels a booking or a session; a button
+  that leaves a dialog says Close (`closeBtn`). The bulk bar's buttons say the action then the count ("Check in 3").
+  The roster's Bike column shows only when a rider on show holds or has a bike held (`_qc.asg`).
+- **Bookings' views** (Bookings, Collection, the Petromin page; Hand-over was one until 2026-12-08, Sessions until 2026-11-06, the Waitlist until 2026-11-09) sit under each view's own title: every view draws
   them itself from `_qvPillsHtml(tail)` right after its header (the roster, renderRiders); the
   roster passes the live-location switch as the row's tail, and draws no lone Bookings pill when it has no other view. The roster's title is `tabQueue` ("Bookings").
 - **The night's figures are one sticky bar**, `#q-live-count`: the live three (`.q-lc-nums`, D16; Not arrived first
@@ -4729,7 +4807,29 @@ Builder "flows" of the s10 round (items 6, 10, D2, D4 of `reports/Staff website 
   so History > Log can undo it. Riders who owe keep their own drawer: the drawer stays on them, or, when the open
   rider went in, `_ciCloseForNext` + `_ciAfterConfirm` open the party's next rider. Paid stays preselected (D3,
   unchanged).
-- **Docked check-in (D4, owner yes):** at `min-width:1280px` the check-in drawer sits under the top bar with no scrim.
+- **The check-in is one centred pop-up (bkx 15, the owner, 2026-12-08; this replaces the docked panel described below):**
+  no side panel at 1024px, no dock at 1280px, `_ciDock()` is gone and the page under it never moves; `body.ci-dock` only
+  says a check-in is open (`_wakeSync`). Essentials first: title, height/type, the notes and marks, the waiver line, party
+  steps, the Bike field, Payment (the amount is said ONCE, on `#ci-money`; Confirm reads "Confirm · Paid"), a deposit to
+  take, the bike type, the collection area, a locker booked for the rider. `_ciMoreHtml` folds the rest under **More
+  details** (`#ci-more-btn`, `S._ciMore`): the Previous/Next chain, Assign bike…, the add-a-locker offer, the Status
+  radios, To staff list / Add a booking / Emergency contact. The fold is closed for every rider opened, stands open
+  while Status is not Check in, and closing it takes Status back to Check in. A spec that uses a folded block opens it
+  first (`S._ciMore=true;renderCheckinModal()`). The desk keys `[` `]` `X` (`_kbDesk`) open the fold when what they press is
+  in it. The Saturday ride keeps its three buttons (`_ciSatRender`).
+- **How a rental was paid is optional (bkx 17, 2026-12-08):** `_PAY_HOW` = cash / card / bank, offered as one tap in the
+  pay menu (`showPayMenu` → `_payMenuOpen`, a centred pop-up, no inline position), the check-in (`S._ciHow`,
+  `_payHowChips`), both return sheets (`S._retHow`) and beside the bulk Mark paid (`_bulkPayHow`). Plain Paid is still one
+  tap and still writes `card` (or keeps a method already said). A transfer to MicroMobility's account is **`bank`**, never
+  `transfer`: `transfer` is the organiser's money (`_paidToOrg`), which no total counts, here or in `_mt_core`. `bank` is
+  revenue and neither card nor drawer cash (`_mnySplit`). Bulk return and the party / group / History Mark paid still
+  write `card`. The pay pill says the method beside Paid (`.pay-how-t`) for cash and bank only: card is what plain Paid
+  writes, so every older paid row would say it.
+- **The scanner's find box (bkx 16, 2026-12-08):** `#scan-find-q` under the camera (`_scanFindHtml`, not while a check-in
+  is open, not for volunteers or the Door): the roster's `_searchHit` over today's bookings; a pick goes through
+  `_scanTicket` as a scan of that ticket would, and Check in on a line runs `_expressCheckin` for that rider. Express
+  says "No waiver yet" in amber when it lets such a rider in.
+- **Docked check-in (D4, owner yes; SUPERSEDED 2026-12-08, see above):** at `min-width:1280px` the check-in drawer sits under the top bar with no scrim.
   The backdrop is `pointer-events:none` and the panel `auto`, so the roster beside it takes taps. `body.ci-dock`
   (set in `_ciPaint`, cleared in `closeCheckinModal`) gives `#staff-main` an end padding of `--ci-dock-w`. `_ciDock()`
   makes the dialog `aria-modal="false"`, and the global Tab handler does not trap it. The focus manager still moves
@@ -4753,8 +4853,9 @@ Report "Staff website design and function", items 14-17, 28, D5 and D9. `tests/s
   their heading's markup. A button whose handler needs to stay on the page (a file field's change) keeps that field on the
   page and the tile clicks it (`#bk-csv-in`, `_bkCsvOpen`).
 - **Where**: Bookings (`sh:queue`: + Walk-in solid; Session settings, the Saturday messages, waitlist offers and Close out
-  in sight; Add group, Add rider, Reminders, Reset password, Print report / Day sheet, Bike prep, First-timers, My shift,
-  Share my location as leader or sweeper (`_liveAs`), Comfortable / Compact in More; the second and third rows are gone,
+  in sight; Add group, Add rider, Reminders, Print report / Day sheet, Bike prep, First-timers, My shift,
+  Share my location as leader or sweeper (`_liveAs`) in More - since 2026-12-08 Reset customer password is at the foot of
+  Team > Access (`_tmPwdToolHtml`, the same `_scYPwdOk` roles) and Comfortable / Compact is only Settings > Display's switch; the second and third rows are gone,
   a running share stays in the header with its Stop), Sessions detail (`sh:sess`: Edit solid, Open in Bookings), the
   account window (`sh:acct`, in `_n6pAhBar`: Call, WhatsApp, Edit, the wallet, a correction already asked for; Tags,
   Badges, New booking, Ask to correct, Merge, Copy link, Changes in More; `.ah-actions` is only its stand-in until
@@ -4936,8 +5037,8 @@ Items 48-50 of `reports/Staff website design and function.md` (builder "features
   Dashboard card shows today's latest five (no card when there are none).
 - **Incidents** (`booking_incidents`: staff read; queue editors write; admins delete; no edits; the database copies the
   booking's session, account and name and stamps who recorded it; `happened_at` never in the future). "Record incident"
-  is a ⋯ menu entry (`_incMenu`, RS_ITEM `_incOpen:['ac','warn']`, right after Emergency contact on waiting, on-bike and
-  done bookings), never the row's slot; its label and the sheet's chips carry the count. The sheet (desk part) asks what
+  is a ⋯ menu entry (`_incMenu`, RS_ITEM `_incOpen:['ac','warn','ad']`, right after Emergency contact on on-bike and
+  done bookings since 2026-12-08), never the row's slot; its label and the sheet's chips carry the count. The sheet (desk part) asks what
   happened with six named buttons, when (now, Riyadh) and a note. The account window's Stats part lists the account's
   incidents (`_incAhSec`); admins have **History > Incidents** (`/history/incidents`, the latest 200; RLS lets an admin delete a row, the page
   offers no button yet).
@@ -4989,8 +5090,21 @@ Items 48-50 of `reports/Staff website design and function.md` (builder "features
   other languages untouched; proper nouns kept. Codes (promo, booking numbers) may stay uppercase.
 - **Green** is a primary action or success only: heights, sort headers, the Sessions "today" heading, session-card names
   are ink; the roster's one action slot is a tonal button (booth keeps solid). Payment pills are round.
-- **D6:** a roster row is tinted only for an exception: `row-noshow-cancel` and `row-overdue` (`_rowOverdue(e)`, on a
-  bike past `OVERDUE_RIDE_MIN`, the figures bar's overdue count). Other states keep the 3px edge and the pill.
+- **D6 (taken back 2026-12-08, the Bookings round):** D6 reset every state but a no-show to a plain white row with a 3px
+  edge. The owner's rule stands again: the WHOLE row or phone card is its state's colour (waiting white, checked in
+  yellow, completed green, no-show/cancelled red, waitlist orange, to be reserved fuchsia, reserved violet);
+  `row-overdue` (`_rowOverdue(e)`, past `OVERDUE_RIDE_MIN`) is a deeper amber. The start edge has ONE meaning, a
+  community member's 3px green (`.cm-row-mark`): no state edge, no partner/tag/blood-donor bands, no party-frame start line.
+- **Bookings rows (2026-12-08):** `_rowBtn` picks the button's weight by its action (`_ROW_BACK`: Re-open, Customer
+  showed, Restore are `.rq-back`, a quiet outline; forward steps keep the green). The name is the largest text
+  (`--sf-fs-lg`; height `--sf-fs-md`). After the name only `_rowMarks` (member, special needs, blacklist, VIP/VVIP,
+  blood-donor ride, first ride, still coming, low rating, the Saturday ride-count marks) beside the partner chip, kiosk/invite chips and the
+  no-show/late flags; the other tags (`_rowMore`: influencer, food, work tags, IMC, lead, walk-in) are
+  in the ⋯ menu's summary (`_rsChips`, with the desk note whole) and the check-in pop-up. A NEW tag's mark goes in
+  `_rowMore` unless staff act on it at the desk. Status line 2 wraps to two lines. A folded party shows `_partyProg`
+  ("3 of 5 checked in", `partyProgIn`). A refusal (`_rowErrs`) has no timer: it stays until `_rowPending`, a landed
+  write (`_rowOk` from `_landed` / the check-in) or the row's dismiss button (`_rowErrX`). Icons `more`, `check`,
+  `chev` (`.art-up` turns it) replace the glyphs ⋯ ✓ ▾ ▴ in Bookings: no text glyphs as icons.
 - **Bookings' session cards:** the circuit and the National Day ride render `th-plain` (Soft Solid card) with
   `ss-<status>` for the 3px edge; the light event themes stay. Analytics' insight cards are neutral with a state edge;
   its Today band is the Dashboard's `.dash-kpi` tiles; Sessions' detail tiles are an equal grid that wraps.
@@ -5778,8 +5892,8 @@ The user: "put tv screens in both bike collection areas, we have 2 bike collecti
 road bikes area, that in realtime shows checked in bookings, shows their booking number height bike type and bike size".
 Their picks: an Android/Fire TV stick per TV running our own small app (they declined paying for Fully Kiosk Browser);
 each row shows the booking number, first name, the party's "1 of 3", height, type and size, with a chime; staff pick each
-TV's session; pairing by code; English + Arabic. A row was to leave when a bike is assigned, but the Give bike step is off
-(GIVE_BIKE_STEP, the owner 2026-10-12) and production's `bikes` table is empty, so it leaves on **Handed** instead (and
+TV's session; pairing by code; English + Arabic. A row was to leave when a bike is assigned, but the Give bike step is gone
+(the owner 2026-10-12; removed 2026-12-08) and production's `bikes` table is empty, so it leaves on **Handed** instead (and
 after 30 minutes on the TV); a bike on the booking also clears it, for when the fleet comes back.
 - **Database.** `queue_entries.collect_area` ('road' | 'hm', null = by type: Road/Road Carbon/Gravel road, Hybrid/Mountain
   hm, Kids/Any on both TVs), `handed_at`, `handed_by`; `staff_collect_set(id, area, handed, by)` is the one write (Bookings
@@ -5831,8 +5945,7 @@ instead of On bike; no height and no size; "participants" instead of riders. Spe
 - **Close-out**: `closeOutBodyNc` (S._coXC.nc), `coXMayArriveNc`, `coXAskTitleNc` / `coXAskBodyNc`; night notes
   placeholder `sntPhNc`. Dashboard: `dashInNow`, `dashDoneTodayNc`, `dashBookedTodayNc` when any of today's sessions
   has no bikes. Checklists and crew roles were already gated (`CK_BIKE`, `_crwRoles`).
-- Not changed: the Height report in Analytics, aria labels that say riders (ciPartyLabel, ciChainLabel), Hand-over
-  (off while GIVE_BIKE_STEP is false).
+- Not changed: the Height report in Analytics, aria labels that say riders (ciPartyLabel, ciChainLabel).
 
 ## Distance leaderboards (2026-11-27, migration 20261127180000)
 
@@ -6056,6 +6169,25 @@ the website.
   order: jsonb hands an object's keys back as run, bike, swim. Rows carry a stable `id` (links will key on it). The
   leaderboards (`distance-board.js`, `.dbd-page`) are a page over the whole screen too: styles only, plus Close as a
   worded button and Escape.
+- **The results board sorts by every column, keeps its filters behind one button, and reads a big race a page at a time**
+  (the user, 2026-12-08, on the Riyadh Marathon's 29,002 finishers: "add sorts on all columns available and ... all filters
+  possible but under a filter button, apply this to this race and all races uploaded before ... and ... in the future").
+  Data-driven, nothing per race: `_rsbSorts(c, st)` lists what a contest can be sorted by (place, name, bib, gender, age
+  group, nationality, time, chip, gun, pace, every leg), `S._rsb.sort` + `.dir`; a wide screen's column names are buttons
+  (`_rsbSort`, second tap turns it round). `#rsb-ctl` is the **Filters** button (`.rsb-fbtn`, counts the filters that are
+  on, never the sort) and its panel `#rsb-fm`: gender, age group, nationality, Sort by, Order, Clear filters. The search
+  box stays outside. A hundred rows, then **Show more** (`RSB_PAGE`, `_rsbMore`). Rows without the sorted value come last
+  both ways. A new row field that should sort or filter goes in `_rsbSorts` / `_rsbSortV` and in `result_rows`.
+  **Big races** (migration 20261208230000): a post too large for `detail` (600 KB, 3,000 rows) keeps its rows in
+  `race_result_rows`; its detail is `{big: <post id>, contests, stats, rows: []}` (`stats`: each contest counted when it
+  was loaded, read by `_rsbBigStats`; `of` / `gof` the organiser's own field sizes). `result_rows(rid, id, token, p)`
+  answers a page sorted and filtered by the database (`_rsbBigView` / `_rsbFetch`; the search waits 300 ms; `fs` = the
+  rows of the account's name for Is this you?). `_rr_row` and `_rr_link_card` read the table when the detail says big, so
+  claims, links, badges and My results need nothing else; `result_get` / `staff_result_get` put the linked rows in
+  `detail.rows`. Staff: Results and links on a big post is the Links tab only (`M.big`): proposals come from
+  `staff_result_suggest`, the search asks `result_rows`; `staff_result_detail_save` refuses it (BIG). Rows are loaded by
+  SQL, never typed. Run rows may carry `sp` (speed), `h1` / `h2` (halves), `st` / `ft` (the clock), legs named `km<mark>`
+  ("10 km", coloured by their turn, never the strongest leg) with a fifth value: the time at that mark.
 - **No `style="..."` in rider-results.js** (2026-12-06): the build does not read that file, so nothing refused the two
   inline styles the board shipped with (the leg bar's shares, the wide table's columns), and the page's policy would
   have. A run-time value goes in `data-cssv="${_cssv({...})}"` there as everywhere; a spec reads the file for it.
@@ -6156,6 +6288,14 @@ the website.
   detail feed (the four disqualified left out and taken out of the counts), names tidied (no dashes, no emoji, all
   capitals or none made Title Case), an md5 of every row compared with the copy built on the lead's machine before the
   insert. Staging has no copy of the post (no `pg_net` there).
+- **Pairs placed one by one: Hybrid One Bahar (2026-12-08, no migration).** Hybrid One Bahar (Jeddah, 12 Sep 2026,
+  Sporthive event ca85080b-5ce0-4bfe-874b-03ba3ec5efab: Solo 7 km, Doubles 7 km, Kids 2.6 km, 190 athletes) times and
+  places each Doubles athlete on their own, so its contest has no `pair`; a row's `w` and `tm` are now kept in any contest
+  that is not a relay (`team`), so each row still names the partner and the team while the contest counts athletes and the
+  podium stands athletes (rider-results.js `_rsbRead`; the website's lib/results.ts the same). Sporthive's teams come in by
+  `teamName` (four teams carry two `teamId`s). Age groups are the gender and the organiser's band (`M20-29`), places worked
+  out by chip time; DNF / DSQ rows are kept with no place; names tidied as before; a number for a name says "Name not
+  listed". The post (with the race photos' address, gallery.runnertag.site/events/107168, in its text) is inserted by SQL.
 - **The Results section (2026-12-08, migration 20261208160000).** The user: "in my account page change results to show only
   personal results that the account owner did and add a new result section in the app and website". A fifth tab **Results**
   (`#tab-rsec`, key `rsec`, `/results` and `/results/leaderboards`; `CUST_PATHS.rsec`, `APP_ROUTE` in the middleware, the
@@ -6177,6 +6317,15 @@ the website.
   `bnavBook5` (shorter in French and Tagalog); the gliding pill follows the picked button's box (`_bnavPill` /
   `_bnavPillSet`, `--pl` / `--pw`, a ResizeObserver). New keys tabResults, rsecRaces, rsecBoards, rslMine, bnavResv5,
   bnavBook5 (rslTitle went). Specs: race-results, distance-leaderboards, member-hub.
+- **No head counts on the results board (2026-12-08; the user: "the full race board still shows finisher counts and
+  "place of N"", the owner's rule: customers never see head counts).** The board riders see (`rider-results.js`, also what
+  staff open as "the board as riders see it") shows no count of people anywhere: no "N finishers" / "N teams" line (the
+  `.rsb-count` paragraph is gone), no Finishers / Teams card (nor its women / men split) and no Nationalities card in the
+  contest in numbers (Fastest, Average and each leg's fastest stay), no "(n)" after an age group or a nationality in the
+  filters, no "/N" after a place (overall, gender, age group, a leg's, a lap's), no "Top N%", and the staff-linked pop-up
+  says the place alone. A plain place stays. The stats (`st.n`, `st.g`, `st.ag[..].n`, `st.nat`) are still counted for the
+  average, the gaps and the filters' lists, never drawn. Keys finishers, teams, teamsN, finN, top, nats went. Staff
+  screens (People > Results, staff-results.js) keep their counts. The website's board mirrors it.
 
 
 ## Experiences rebuild, the app's half (2026-12-01, migration 20261201230000)
@@ -6678,3 +6827,28 @@ staff half.
   `_ciBikeMatch`. NOT the session bike pickers or the database's `_type_places` (a session's picked bikes count by
   their own type), and not the CSV import (an imported Gravel bike counts as Gravel only).
 - Spec: tests/gravel-counts-as.spec.ts.
+
+## First names only: a restricted front desk account (2026-12-08)
+
+The user: "create me a front desk role but i want it to be very restricted ... i want customers first names only to be
+visible and no phone number are allowed to be visible even no calls or whatsapp options". An account with
+`staff.pii_min = true` (migration `20261209120000_desk_first_names_only`; set by SQL, the Team page has no switch yet)
+sees riders by first name only, with no phone, email, WhatsApp, birth date, nationality or tags, and cannot call or
+message anyone. The first one is Abdulaziz Bathabit's front desk sign-in (Bookings with Sessions, Lockers and the
+Waitlist, and Workshop; no refund, house, costs, export or undo).
+
+- **The database holds it.** `_staff_pii_min()`. A restrictive select policy `pii_min_block` on every table holding a
+  person's name or contact details; five masked views the account reads instead (`desk_queue_entries`,
+  `desk_customers`, `desk_waitlist_v`, `desk_locker_rentals`, `desk_workshop_jobs`), built by `_desk_views_build()`
+  from `_pii_min_cols(table)` (name cut by `_first_name`, the rest null), written through the INSTEAD OF trigger
+  `_desk_view_write` (no hidden column or id may change, no rider account is edited, the section edit right is checked);
+  `staff_sync` reads the views for this account and gives it no tags; and the PostgREST pre-request
+  `_pgrst_pre_request` (`pgrst.db_pre_request` on the authenticator role) refuses it every RPC outside `_pii_min_rpcs()`.
+- **A new column on one of the five tables** is not in its view until `select public._desk_views_build();` runs again
+  (in the migration that adds it). **A new RPC the desk needs** goes into `_pii_min_rpcs()` only if it returns no name,
+  phone or email, or masks them when `_staff_pii_min()`. **A new table holding people's details** gets `pii_min_block`.
+- **Never drop or rename `_pgrst_pre_request`** while the authenticator role names it: PostgREST would fail every request.
+- **The client** (`_pmSet`, `_pmView`, in `_accessSet` and `_roWrap`): `S._piiMin`, the `pii-min` class on `<html>`,
+  table reads mapped to the views (an upsert becomes an insert), a 30 s refresh (Realtime sends it nothing), the
+  device's rider copy dropped when the kind of account changes, and tel:/sms:/mailto:/WhatsApp links hidden (CSS) and
+  refused (`window.open` and a capturing click guard). `tests/desk-first-names.spec.ts`.

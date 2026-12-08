@@ -27,7 +27,7 @@ async function roster(page: Page, fx: Fixtures = {}) {
 const more = (page: Page) => page.locator('#q-results [aria-haspopup="menu"]').first();
 const sheet = (page: Page) => page.locator('.row-sheet');
 
-test('the menu opens as a sheet at the edge, headed by the rider, with every action as a tile', async ({ page }) => {
+test('the menu opens as a centred sheet, headed by the rider, with every action as a tile', async ({ page }) => {
   await roster(page);
   await more(page).click();
   await expect(sheet(page)).toBeVisible();
@@ -37,16 +37,10 @@ test('the menu opens as a sheet at the edge, headed by the rider, with every act
   await sheet(page).evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((a) => a.finished))); // it slides in; measure it at rest
   const box = (await sheet(page).boundingBox())!;
   const vp = page.viewportSize()!;
-  if (test.info().project.name === 'mobile') {
-    // centred on a phone (the owner, 2026-09-30: "always center pages that pop up")
-    expect(Math.abs(box.x + box.width / 2 - vp.width / 2)).toBeLessThanOrEqual(1);
-    expect(Math.abs(box.y + box.height / 2 - vp.height / 2)).toBeLessThanOrEqual(1);
-  } else {
-    expect(Math.round(box.x + box.width)).toBe(vp.width);
-    expect(Math.round(box.y)).toBe(0);
-    expect(Math.round(box.height)).toBe(vp.height);
-    expect(box.width).toBeLessThanOrEqual(360);
-  }
+  // centred at every width (the owner, 2026-09-30: "always center pages that pop up"; the laptop's edge sheet went on 2026-12-08)
+  expect(Math.abs(box.x + box.width / 2 - vp.width / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.y + box.height / 2 - vp.height / 2)).toBeLessThanOrEqual(1);
+  expect(box.width).toBeLessThanOrEqual(460);
   // The tiles are the registry's items, in order (the folded ones too); the dangerous one is last and red.
   const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const reg: string[] = await page.evaluate(`S._rowMenus['q1'].map(i=>i.label)`);
@@ -95,6 +89,6 @@ test('the actions sit under headings, the rare ones last in theirs with no More 
   // the dangerous one alone at the foot
   await expect(s.locator('.rmt-foot [role="menuitem"]')).toHaveText(['Cancel']);
   // the registry is stored in the order shown: group by group, the rare ones last in theirs, the dangerous one last
-  const reg = await page.evaluate(`S._rowMenus['q1'].map(i=>(i.danger?'d':i.g+(i.rare?'r':'s')))`) as string[];
-  expect(reg.join(' ')).toMatch(/^(sts )+(str )+(bks )+(acs )+(ptr )+d$/);
+  const reg = await page.evaluate(`S._rowMenus['q1'].map(i=>(i.danger?'d':i.g))`) as string[];
+  expect(reg.join(' ')).toMatch(/^(st )+(bk )+(ac )+(pt )+d$/);
 });

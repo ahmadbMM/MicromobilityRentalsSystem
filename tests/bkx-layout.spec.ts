@@ -192,7 +192,7 @@ test.describe('@staff:bookings bkx layout, phone and tablet', () => {
     await bookings(page);
     const h = async (id: string) => Math.round((await page.locator(`#q-results .q-card[data-id="${id}"]`).boundingBox())!.height);
     expect(await h('t01')).toBeLessThanOrEqual(215); // 291 before
-    expect(await h('t02')).toBeLessThanOrEqual(215);
+    expect(await h('t02')).toBeLessThanOrEqual(220); // a two-line name
     await expect(page.locator('#q-results .q-card[data-id="t01"] .rq-cad')).toHaveCount(0);
     await expect(page.locator('#q-results .q-card[data-id="t03"] .rq-cad')).toHaveCount(1); // the booking with a gel
     await expect(page.locator('#q-results .q-card[data-id="t03"] .rq-cad')).toContainText('Energy Gel');

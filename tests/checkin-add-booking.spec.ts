@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { answerWlAsk } from './helpers/waitlist';
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }); // the camera takes today's tickets (KSA day)
 
 // Two more things the check-in modal's Status section can do (2026-09-28). "Add a booking" opens
@@ -54,7 +55,7 @@ async function boot(page: Page, fixtures: Record<string, unknown> = {}) {
   await page.waitForFunction('S.dataLoaded===true');
 }
 const openCheckin = (page: Page, id: string) =>
-  page.evaluate(`S.staffTab='queue';renderStaffQueue();showCheckinModal(${JSON.stringify(id)})`);
+  page.evaluate(`S.staffTab='queue';renderStaffQueue();showCheckinModal(${JSON.stringify(id)});S._ciMore=true;renderCheckinModal()`); // Add a booking and To staff list are under More details since 2026-12-08
 const scan = (page: Page, code: string) => page.evaluate(`_onScanPayload(${JSON.stringify(code)})`);
 // Headless has no camera: let its error land first so it cannot overwrite what a scan says.
 const cameraSettled = (page: Page) => expect(page.locator('#scan-msg')).toContainText(/camera/i, { timeout: 15000 });
@@ -210,6 +211,7 @@ test('To staff list parks the rider from the modal and the run moves on without 
   await expect(modal.getByRole('list', { name: 'Riders checking in together' }).getByRole('button')).toHaveCount(2);
 
   await modal.getByRole('button', { name: 'To staff list' }).click();
+  await answerWlAsk(page); // the bike pop-up (2026-12-08)
   // One staff-list row for Amal's booking, said so, and the modal is on Badr - alone now.
   await expect.poll(() => parks.length).toBe(1);
   expect(parks[0].booking_id).toBe(A1);
@@ -222,7 +224,8 @@ test('To staff list parks the rider from the modal and the run moves on without 
   await modal.locator('#ci-confirm').click();
   await expect(modal).toBeHidden();
   await expect.poll(() => patches.filter((w) => w.body.status === 'active').map((w) => w.id.slice(0, 2))).toEqual(['b2']);
-  expect(patches.some((w) => w.id.startsWith('a1'))).toBe(false); // parked, not checked in
+  expect(patches.some((w) => w.id.startsWith('a1') && 'status' in w.body)).toBe(false); // parked, not checked in
+  expect(patches.some((w) => w.id.startsWith('a1') && w.body.height === 170)).toBe(true); // it took the height the bike pop-up was given (2026-12-08)
 });
 
 test('a rider already on the staff list is not offered it again; a solo rider parked closes the modal', async ({ page }) => {
@@ -241,6 +244,7 @@ test('a rider already on the staff list is not offered it again; a solo rider pa
   await openCheckin(page, E5);
   await expect(modal).toContainText('Solo Eid');
   await modal.getByRole('button', { name: 'To staff list' }).click();
+  await answerWlAsk(page); // the bike pop-up (2026-12-08)
   await expect(modal).toBeHidden();
   await expect.poll(() => parks.map((p) => p.booking_id)).toEqual([E5]);
   await expect.poll(() => page.evaluate('S._ciId')).toBeNull();

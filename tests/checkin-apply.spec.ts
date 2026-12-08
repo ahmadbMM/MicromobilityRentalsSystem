@@ -29,6 +29,7 @@ async function open(page: P) {
     // a check-in is one staff_checkin call carrying the payment (2026-10-04): read as the row it writes
     if (r.url().includes('/rest/v1/rpc/staff_checkin')) { const b = r.postDataJSON(); if (b.p_booking_id === 'e1') patches.push({ status: 'active', assigned_bike_id: b.p_bike_id, paid: b.p_paid, price: b.p_price, type_preference: b.p_type, pay_method: b.p_pay_method }); }
   });
+  await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // the Status choice is under More details since 2026-12-08
   return { modal, patches };
 }
 
@@ -93,7 +94,9 @@ test('an unpaid rider opens on Paid, and the option says Paid without "Card"', a
   const { modal } = await open(page);
   const paid = modal.getByRole('button', { name: '✓ Paid', exact: true });
   await expect(paid).toHaveClass(/\bactive\b/);
-  await expect(modal).not.toContainText('Card');
+  await expect(paid).not.toContainText('Card');
+  // how it was paid is optional and asked beside it since 2026-12-08 (Cash / Card / Bank transfer), none picked
+  await expect(modal.locator('.pm-how .pm-m.active')).toHaveCount(0);
 });
 
 test('a bike owner has no payment to choose: Free in the modal, Free on the roster', async ({ page }) => {

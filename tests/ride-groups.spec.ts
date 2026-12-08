@@ -93,7 +93,7 @@ test('the Saturday check-in asks the type and the group, with Cancel, Waiting an
   const box = page.locator('#checkin-modal .ci-sat');
   await expect(box).toBeVisible();
   await expect(box.locator('.ci-outcomes, #ci-bike, #ci-money')).toHaveCount(0); // no outcomes, no bike field, no money
-  await expect(box.locator('.modal-footer button')).toHaveText(['Cancel', 'Save, check in later', 'Check in']);
+  await expect(box.locator('.modal-footer button')).toHaveText(['Close', 'Save, check in later', 'Check in']);
   // Never greyed out in advance (staff round s10, item 6): tapped without a group, the dialog says so and nothing is written
   await expect(box.locator('#ci-confirm')).toBeEnabled();
   await expect(box.locator('#ci-waiting')).toBeEnabled();
@@ -135,6 +135,7 @@ test('the Saturday check-in asks the type and the group, with Cancel, Waiting an
 test('a JCC check-in keeps its full modal', async ({ page }) => {
   await staffBoot(page, JCC, [row('j', JCC)]);
   await page.evaluate(`showCheckinModal('j')`);
+  await page.evaluate(`S._ciMore=true;renderCheckinModal()`); // under More details since 2026-12-08
   await expect(page.locator('#checkin-modal .ci-outcomes')).toBeVisible();
   await expect(page.locator('#checkin-modal .rg-field')).toHaveCount(0);
 });

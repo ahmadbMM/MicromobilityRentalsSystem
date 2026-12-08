@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
+// bkx 19 (2026-12-08): a phone keeps the less-used selection actions behind the rows button; unfold it first
+const bulkTap = async (page: Page, sel: string) => { const mb = page.locator('#q-bulk .rq-bulkmb'); if (await mb.isVisible() && (await mb.getAttribute('aria-expanded')) !== 'true') await mb.click(); await page.locator(sel).click(); };
+
 // The staff review, 2026-10-28, P01 "Make Close out settle the night correctly":
 // - Close out names the paid riders it would mark No-show, each They rode / No-show, No-show by default; They rode is
 //   the checked-in riders' write, and the count line follows the choices (S03-core3-02, S13-open-items-01).
@@ -265,12 +268,12 @@ test.describe('@staff:bookings b1-a close out settles the night correctly', () =
     const box = page.locator('#confirm-modal .confirm-box');
     // an admin, a night that has begun: one tap, as before
     await pick(OLD, ['x1', 'x2']);
-    await page.locator('#bulk-noshow').click();
+    await bulkTap(page, '#bulk-noshow');
     await expect.poll(() => nsWrites().length).toBe(2);
     await expect(box).toHaveCount(0);
     // a session still ahead: asked first, and Cancel marks nobody
     await pick(FUT, ['z1']);
-    await page.locator('#bulk-noshow').click();
+    await bulkTap(page, '#bulk-noshow');
     await expect(box).toContainText('Their session has not started yet.');
     await expect(box).toContainText('#1 Rider Z1');
     await box.getByRole('button', { name: 'Cancel' }).click();
@@ -280,7 +283,7 @@ test.describe('@staff:bookings b1-a close out settles the night correctly', () =
     // a desk account cannot undo it: asked, the riders named and the paid one marked
     await page.evaluate(`setStaffRole('frontdesk')`);
     await pick(OLD, ['y1', 'y2']);
-    await page.locator('#bulk-noshow').click();
+    await bulkTap(page, '#bulk-noshow');
     await expect(box).toContainText('Mark these riders as no-show (2)?');
     await expect(box).toContainText('#3 Rider Y1');
     await expect(box).toContainText('#4 Rider Y2 · Paid');
