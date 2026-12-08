@@ -42,12 +42,14 @@ test.describe('@staff:bookings bkx the ⋯ menu by state', () => {
   test('each state gets its own tiles, in the table\'s order', async ({ page }) => {
     await roster(page);
     const w = await fns(page, 'w');
-    // waiting: what the desk does to a rider not in yet, the most used first under each heading
-    expect(w).toEqual(['confirmNoShow', 'showRescheduleEdit', '_reserveFromMenu', 'staffToWaitlist', '_toggleToReserve', 'mwFromBooking',
+    // waiting: what the desk does to a rider not in yet, the most used first under each heading. A rider on the premises
+    // keeps the check-in state (Late, Needs size swap), the emergency contact, Record incident, Record found item and Ride
+    // lead, as before the round; Invite is on every booking whatever its status (session-invite)
+    expect(w).toEqual(['confirmNoShow', 'showRescheduleEdit', '_n6cStOpen', '_reserveFromMenu', 'staffToWaitlist', '_toggleToReserve', 'mwFromBooking',
       'showBookingEditModal', '_deskNoteEdit', '_qclCall', '_lkAssignOpen', '_scOpen', '_dntStOpen', '_tcOpen', 'showEditQNumModal',
-      'showEditCustomerModal', '_bkaOpen', '_partyJoin', 'staffCancelEntry']);
-    expect(w.length).toBeLessThanOrEqual(18); // it was 26
-    for (const no of ['doUndoCheckin', 'openModal', '_n6cStOpen', '_runEmShow', '_incOpen', '_lnfOpen', '_ivtOpen', '_leadToggle', '_partyLeave', 'confirmRemove', 'staffFromWaitlist', 'showCashierModal']) expect(w).not.toContain(no);
+      'showEditCustomerModal', '_runEmShow', '_incOpen', '_lnfOpen', '_bkaOpen', '_ivtOpen', '_leadToggle', '_partyJoin', 'staffCancelEntry']);
+    expect(w.length).toBeLessThan(26); // it was 26
+    for (const no of ['doUndoCheckin', 'openModal', '_partyLeave', 'confirmRemove', 'staffFromWaitlist', 'showCashierModal']) expect(w).not.toContain(no);
 
     const l = await fns(page, 'l');
     expect(l).toContain('staffFromWaitlist');
@@ -55,8 +57,8 @@ test.describe('@staff:bookings bkx the ⋯ menu by state', () => {
 
     const a = await fns(page, 'a');
     expect(a.slice(0, 3)).toEqual(['showRescheduleEdit', 'openModal', 'doUndoCheckin']);
-    for (const yes of ['showCashierModal', 'showBookingEditModal', '_deskNoteEdit', '_runEmShow', '_incOpen', '_lnfOpen', 'staffCancelEntry']) expect(a).toContain(yes);
-    for (const no of ['confirmNoShow', '_reserveFromMenu', '_releaseReserved', '_toggleToReserve', 'staffToWaitlist', 'staffFromWaitlist', 'mwFromBooking', '_qclCall', 'showEditQNumModal', '_ivtOpen', 'confirmRemove']) expect(a).not.toContain(no);
+    for (const yes of ['showCashierModal', 'showBookingEditModal', '_deskNoteEdit', '_runEmShow', '_incOpen', '_lnfOpen', '_ivtOpen', 'staffCancelEntry']) expect(a).toContain(yes);
+    for (const no of ['confirmNoShow', '_reserveFromMenu', '_releaseReserved', '_toggleToReserve', 'staffToWaitlist', 'staffFromWaitlist', 'mwFromBooking', '_qclCall', 'showEditQNumModal', 'confirmRemove']) expect(a).not.toContain(no);
 
     const d = await built(page, 'd');
     for (const yes of ['_lkAssignOpen', '_scOpen', '_tcOpen', 'showEditCustomerModal', '_runEmShow', '_incOpen', '_lnfOpen', '_bkaOpen', '_ivtOpen', 'confirmRemove']) expect(d).toContain(yes);

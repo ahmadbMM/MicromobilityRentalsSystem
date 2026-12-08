@@ -237,7 +237,7 @@ test.describe('@staff:bookings partner places', () => {
     expect(await page.evaluate(`_repColFits(_sessGet('${SAT}'),'ptn')`)).toBe(true);
   });
 
-  test('the ribbon badge and the rose stripe mark Defe wherever staff see the booking; a member has neither', async ({ page }) => {
+  test('the ribbon badge marks Defe wherever staff see the booking (no stripe since bkx 8); a member has none', async ({ page }) => {
     await boot(page);
     const res = page.locator('#q-results');
     // the desktop draws the Bookings table, a phone the cards: whichever is on show carries the marks
@@ -252,9 +252,9 @@ test.describe('@staff:bookings partner places', () => {
     await expect(chip).toHaveAttribute('aria-label', 'With Defe');
     // berry on blush in the staff light theme, whatever the customer side's theme is
     expect(await chip.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(251, 228, 238)', 'rgb(162, 43, 99)']);
-    // the stripe is drawn: a rose inset on the start edge (the table's first cell, the card itself)
+    // no rose stripe: the start edge means only a community member since the Bookings round (2026-12-08, bkx 6)
     const edge = cards ? dRow : dRow.locator('td').first();
-    expect(await edge.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('rgb(215, 130, 160)');
+    expect(await edge.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain('rgb(215, 130, 160)');
     // a member's has neither
     const mRow = res.locator(sel('m1'));
     await expect(mRow).toBeVisible();

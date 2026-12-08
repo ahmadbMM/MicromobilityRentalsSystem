@@ -91,6 +91,7 @@ test("from a check-in's Add a booking, a ticket for another day waits the same w
   await boot(page, () => localStorage.setItem('cq_scan_multi', '0'));
   await page.evaluate(`S.staffTab='queue';renderStaffQueue();showCheckinModal('${T1}')`);
   const modal = page.locator('#checkin-modal [role="dialog"]');
+  await modal.locator('#ci-more-btn').click(); // Add a booking is under More details since the bkx check-in round (2026-12-08)
   await modal.getByRole('button', { name: /Add a booking/ }).click();
   await expect(page.locator('#scan-msg')).toContainText(/camera/i, { timeout: 15000 });
   await scan(page, 'MMC-2-b2b2b2');

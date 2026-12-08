@@ -214,7 +214,7 @@ test.describe('@staff:bookings Petromin invitees', () => {
     await expect(tr('tagaaaaaaaaaaa1')).not.toHaveClass(/\binf-row\b/);
     await expect(tr('tagaaaaaaaaaaa1').locator('.cm-mk')).toHaveCount(1);
     await expect(tr('tagaaaaaaaaaaa1').locator('.inf-mk')).toHaveCount(0);
-    // a member who is an influencer: both bands, both marks
+    // a member who is an influencer: the member's band, both marks
     await expect(tr('tagaaaaaaaaaaa2')).toHaveClass(/\bcm-row-mark\b/);
     await expect(tr('tagaaaaaaaaaaa2')).toHaveClass(/\binf-row\b/);
     await expect(tr('tagaaaaaaaaaaa2').locator('.cm-mk')).toHaveCount(1);
@@ -230,7 +230,7 @@ test.describe('@staff:bookings Petromin invitees', () => {
       expect(await sh('tagaaaaaaaaaaa1')).toContain('rgb(12, 122, 61)');
       const both = await sh('tagaaaaaaaaaaa2');
       expect(both).toContain('rgb(12, 122, 61)');
-      expect(both).toContain('rgb(134, 46, 156)');
+      expect(both).not.toContain('rgb(134, 46, 156)'); // the start edge means only a member since the Bookings round (2026-12-08); the influencer's star stays
       expect(await sh('tagaaaaaaaaaaa3')).not.toContain('rgb(12, 122, 61)');
     }
     expect(errs).toEqual([]);

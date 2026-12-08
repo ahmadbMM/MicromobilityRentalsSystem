@@ -48,6 +48,13 @@ const tr = (page: Page, id: string) => page.locator(`#tab-queue .queue-table tbo
 const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${LIVE}';S.sfShowFinished=true;renderStaffQueue()`);
 const accounts = (page: Page) => page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 const sh = (page: Page, id: string) => tr(page, id).locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow);
+// bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a community member; a tag's mark is
+// in the booking's ⋯ menu summary (and the check-in pop-up)
+const sheet = async (page: Page, id: string) => {
+  await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
+  await tr(page, id).locator('[aria-haspopup="menu"]').first().click();
+  return page.locator('.row-sheet .rmt-chips');
+};
 const info = (page: Page) => page.locator('#confirm-modal .tag-info');
 const nameRow = (page: Page, name: string) => page.locator('#am-cust-rows .am-cust', { has: page.locator('.am-cust-name', { hasText: name }) });
 
@@ -87,23 +94,23 @@ test.describe('@staff:tags The Medical doctor and PIF & subsidiaries tags', () =
     await expect(page.locator('#ah-title .pif-mk')).toHaveAttribute('title', 'PIF & subsidiaries · NEOM');
   });
 
-  test('Bookings: the mark after the name and the band; the name keeps its own colour', async ({ page }) => {
+  test('Bookings: the mark in the booking\'s menu, no band; the name keeps its own colour', async ({ page }) => {
     await boot(page);
     await roster(page);
     const plain = await tr(page, 'q6').locator('.rider-name').first().evaluate((el) => getComputedStyle(el).color);
     await expect(tr(page, 'q1')).toHaveClass(/\bpro-row\b.*\bdoc-row\b.*\bpro-nt\b/);
-    await expect(tr(page, 'q1').locator('.doc-mk')).toHaveCSS('background-color', BLUE);
-    await expect(tr(page, 'q1').locator('.doc-mk')).toHaveAttribute('title', 'Medical doctor');
-    expect(await sh(page, 'q1')).toContain(BLUE);
+    await expect((await sheet(page, 'q1')).locator('.doc-mk')).toHaveCSS('background-color', BLUE);
+    await expect((await sheet(page, 'q1')).locator('.doc-mk')).toHaveAttribute('title', 'Medical doctor');
+    expect(await sh(page, 'q1')).not.toContain(BLUE);
     await expect(tr(page, 'q1').locator('.rider-name').first()).toHaveCSS('color', plain);
-    await expect(tr(page, 'q2').locator('.pif-mk')).toHaveAttribute('title', 'PIF & subsidiaries · NEOM');
-    await expect(tr(page, 'q2').locator('.pif-mk')).toHaveCSS('background-color', WHITE);
-    expect(await sh(page, 'q2')).toContain(GOLD);
+    await expect((await sheet(page, 'q2')).locator('.pif-mk')).toHaveAttribute('title', 'PIF & subsidiaries · NEOM');
+    await expect((await sheet(page, 'q2')).locator('.pif-mk')).toHaveCSS('background-color', WHITE);
+    expect(await sh(page, 'q2')).not.toContain(GOLD);
     await expect(tr(page, 'q2').locator('.rider-name').first()).toHaveCSS('color', plain);
-    await expect(tr(page, 'q3').locator('.pif-mk')).toHaveAttribute('title', 'PIF & subsidiaries');
-    // a holder of both: both marks, the doctor's band
-    await expect(tr(page, 'q5').locator('.doc-mk + .pif-mk')).toHaveCount(1);
-    expect(await sh(page, 'q5')).toContain(BLUE);
+    await expect((await sheet(page, 'q3')).locator('.pif-mk')).toHaveAttribute('title', 'PIF & subsidiaries');
+    // a holder of both: both marks
+    await expect((await sheet(page, 'q5')).locator('.doc-mk + .pif-mk')).toHaveCount(1);
+    expect(await sh(page, 'q5')).not.toContain(BLUE);
     // the lawyer keeps the name in its colour
     await expect(tr(page, 'q4').locator('.rider-name').first()).toHaveCSS('color', TAUPE);
     await expect(tr(page, 'q6').locator('.pro-mk')).toHaveCount(0);
@@ -202,7 +209,7 @@ test.describe('@staff:tags The Medical doctor and PIF & subsidiaries tags', () =
     page.on('request', (r) => { if (r.method() === 'PATCH' && r.url().includes('/rest/v1/customer_tags')) patches.push({ url: r.url(), body: r.postDataJSON() }); });
     await boot(page);
     await roster(page);
-    await tr(page, 'q2').locator('.pif-mk').click();
+    await (await sheet(page, 'q2')).locator('.pif-mk').click();
     await expect(page.locator('#dlgt-taginfo')).toHaveText('PIF & subsidiaries');
     await expect(info(page).locator('.tag-info-cov')).toHaveText('NEOM');
     await info(page).locator('button', { hasText: 'Change company' }).click();
@@ -216,9 +223,9 @@ test.describe('@staff:tags The Medical doctor and PIF & subsidiaries tags', () =
     expect(patches[0].url).toContain('tag_id=eq.tag_pif');
     await expect(page.locator('#confirm-modal .confirm-box')).toHaveCount(0);
     expect(await page.evaluate(`_pifCo('c2')`)).toBe('Riyadh Air');
-    await expect(tr(page, 'q2').locator('.pif-mk')).toHaveAttribute('title', 'PIF & subsidiaries · Riyadh Air');
+    await expect((await sheet(page, 'q2')).locator('.pif-mk')).toHaveAttribute('title', 'PIF & subsidiaries · Riyadh Air');
     // a typed company opens on Other with its name; clearing it to No company writes null
-    await tr(page, 'q5').locator('.pif-mk').click();
+    await (await sheet(page, 'q5')).locator('.pif-mk').click();
     await expect(info(page).locator('.tag-info-cov')).toHaveText('Acme Holdings');
     await info(page).locator('button', { hasText: 'Change company' }).click();
     await expect(page.locator('#pif-co')).toHaveValue('_other');
@@ -229,11 +236,11 @@ test.describe('@staff:tags The Medical doctor and PIF & subsidiaries tags', () =
     expect(patches[1].body).toEqual({ note: null });
     await expect(page.locator('#confirm-modal .confirm-box')).toHaveCount(0);
     // no company: it says so
-    await tr(page, 'q3').locator('.pif-mk').click();
+    await (await sheet(page, 'q3')).locator('.pif-mk').click();
     await expect(info(page).locator('.tag-info-cov')).toHaveText('No company');
     await page.evaluate(`closeConfirm()`);
     // the doctor's mark and a PIF tap with no account carry no company line
-    await tr(page, 'q1').locator('.doc-mk').click();
+    await (await sheet(page, 'q1')).locator('.doc-mk').click();
     await expect(page.locator('#dlgt-taginfo')).toHaveText('Medical doctor');
     await expect(info(page).locator('.tag-info-co')).toHaveCount(0);
     await page.evaluate(`closeConfirm();_tagInfo('tag_pif',null)`);

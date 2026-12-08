@@ -138,8 +138,11 @@ test.describe('@staff:bookings s10 roster paint and selection', () => {
     await box(page, 'l1').check();
     await box(page, 'w3').check();
     const bulk = page.locator('#q-bulk');
-    await expect(bulk.getByRole('button', { name: 'No-show (1)' })).toBeVisible();
-    await bulk.getByRole('button', { name: 'Check in', exact: true }).click();
+    // the bulk labels are "action N" since the Bookings round (2026-12-08); a phone keeps No-show behind the rows button
+    const mb = bulk.locator('.rq-bulkmb');
+    if (await mb.isVisible() && (await mb.getAttribute('aria-expanded')) !== 'true') await mb.click();
+    await expect(bulk.getByRole('button', { name: 'No-show 1', exact: true })).toBeVisible();
+    await bulk.getByRole('button', { name: 'Check in 2', exact: true }).click();
     await expect.poll(() => sent.filter((x) => x.kind === 'checkin').map((x) => x.entity_id).sort()).toEqual(['l1', 'w3']);
     for (const x of sent.filter((r) => r.kind === 'checkin')) expect(x).toMatchObject({ entity: 'booking', action: expect.stringMatching(/^Check in: #(3|6) Rider (3|6)$/) });
     expect(await page.evaluate(`S.fullLog.filter(l=>l.m&&l.m.kind==='checkin').map(l=>l.m.entity_id).sort()`)).toEqual(['l1', 'w3']);

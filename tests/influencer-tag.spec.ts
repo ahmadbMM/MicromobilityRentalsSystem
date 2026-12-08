@@ -36,6 +36,13 @@ async function boot(page: Page, width = 1440, tags: Record<string, unknown>[] = 
   await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
 }
 const tr = (page: Page, id: string) => page.locator(`#tab-queue .queue-table tbody tr[data-id="${id}"]`);
+// bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a community member; a tag's mark is
+// in the booking's ⋯ menu summary (and the check-in pop-up)
+const sheet = async (page: Page, id: string) => {
+  await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
+  await tr(page, id).locator('[aria-haspopup="menu"]').first().click();
+  return page.locator('.row-sheet .rmt-chips');
+};
 const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${LIVE}';S.sfShowFinished=true;renderStaffQueue()`);
 
 test.describe('@staff:tags The influencer tag', () => {
@@ -50,24 +57,25 @@ test.describe('@staff:tags The influencer tag', () => {
     await expect(chip).not.toContainText('Influencer');
   });
 
-  test('Bookings: the star after a holder\'s name and a plum band down the row, inside a member\'s green', async ({ page }) => {
+  test('Bookings: the star in a holder\'s booking menu, no plum band (a member keeps the green), the name in plum', async ({ page }) => {
     await boot(page);
     await roster(page);
     await expect(tr(page, 'q3')).toHaveClass(/\binf-row\b/);
     await expect(tr(page, 'q1')).toHaveClass(/\binf-row\b/);
     await expect(tr(page, 'q2')).not.toHaveClass(/\binf-row\b/);
     await expect(tr(page, 'q4')).not.toHaveClass(/\binf-row\b/);
-    await expect(tr(page, 'q3').locator('.inf-mk')).toHaveAttribute('title', 'Influencer');
-    await expect(tr(page, 'q1').locator('.inf-mk')).toHaveCount(1);
-    await expect(tr(page, 'q2').locator('.inf-mk')).toHaveCount(0);
-    await expect(tr(page, 'q4').locator('.inf-mk')).toHaveCount(0);
+    await expect(tr(page, 'q3').locator('.inf-mk')).toHaveCount(0);
+    await expect((await sheet(page, 'q3')).locator('.inf-mk')).toHaveAttribute('title', 'Influencer');
+    await expect((await sheet(page, 'q1')).locator('.inf-mk')).toHaveCount(1);
+    await expect((await sheet(page, 'q2')).locator('.inf-mk')).toHaveCount(0);
+    await expect((await sheet(page, 'q4')).locator('.inf-mk')).toHaveCount(0);
+    await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
     const sh = (id: string) => tr(page, id).locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow);
-    expect(await sh('q3')).toContain(PLUM);
-    // a member who is also an influencer: the community's green outside, the plum inside
+    expect(await sh('q3')).not.toContain(PLUM);
+    // a member who is also an influencer: the community's green, the start edge's one meaning
     const both = await sh('q1');
     expect(both).toContain('rgb(12, 122, 61)');
-    expect(both).toContain(PLUM);
-    expect(both.indexOf('rgb(12, 122, 61)')).toBeLessThan(both.indexOf(PLUM));
+    expect(both).not.toContain(PLUM);
     // the name turns plum, unless the community's green dresses it
     await expect(tr(page, 'q3').locator('.rider-name').first()).toHaveCSS('color', PLUM);
     if (process.env.SHOT_DIR) await page.locator('#tab-queue .queue-table').screenshot({ path: `${process.env.SHOT_DIR}/inf-roster.png` });
@@ -76,8 +84,8 @@ test.describe('@staff:tags The influencer tag', () => {
     await page.evaluate(`renderStaffQueue()`);
     const card = page.locator('#tab-queue .queue-mobile-view .q-card[data-id="q3"]');
     await expect(card).toHaveClass(/\binf-row\b/);
-    await expect(card.locator('.inf-mk')).toHaveCount(1);
-    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).toContain(PLUM);
+    await expect(card.locator('.inf-mk')).toHaveCount(0);
+    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain(PLUM);
   });
 
   test('the Influencer filter on Bookings and on People', async ({ page }) => {

@@ -39,6 +39,13 @@ const tr = (page: Page, id: string) => page.locator(`#tab-queue .queue-table tbo
 const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${LIVE}';S.sfShowFinished=true;renderStaffQueue()`);
 const accounts = (page: Page) => page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 const sh = (page: Page, id: string) => tr(page, id).locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow);
+// bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a community member; a tag's mark is
+// in the booking's ⋯ menu summary (and the check-in pop-up)
+const sheet = async (page: Page, id: string) => {
+  await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
+  await tr(page, id).locator('[aria-haspopup="menu"]').first().click();
+  return page.locator('.row-sheet .rmt-chips');
+};
 const nameRow = (page: Page, name: string) => page.locator('#am-cust-rows .am-cust', { has: page.locator('.am-cust-name', { hasText: name }) });
 const info = (page: Page) => page.locator('#confirm-modal .tag-info');
 
@@ -54,22 +61,23 @@ test.describe('@staff:tags The Banker tag', () => {
     await expect(nameRow(page, 'Nora Nobody').locator('.am-c-nm .pro-mk')).toHaveCount(0);
   });
 
-  test('Bookings: the mark (titled with the bank) and the band; the name keeps its own colour', async ({ page }) => {
+  test('Bookings: the mark (titled with the bank) in the booking\'s menu, no band; the name keeps its own colour', async ({ page }) => {
     await boot(page);
     await roster(page);
     const plain = await tr(page, 'q4').locator('.rider-name').first().evaluate((el) => getComputedStyle(el).color);
     await expect(tr(page, 'q1')).toHaveClass(/\bpro-row\b.*\bbnk-row\b.*\bpro-nt\b/);
-    const mk = tr(page, 'q1').locator('.bnk-mk');
+    await expect(tr(page, 'q1').locator('.bnk-mk')).toHaveCount(0);
+    const mk = (await sheet(page, 'q1')).locator('.bnk-mk');
     await expect(mk).toHaveCSS('background-color', GREEN);
     await expect(mk).toHaveAttribute('title', 'Banker · Al Rajhi Bank');
     await expect(mk.locator('svg.pro-ico')).toHaveCount(1);
-    await expect(tr(page, 'q3').locator('.bnk-mk')).toHaveAttribute('title', 'Banker');
-    expect(await sh(page, 'q1')).toContain(GREEN);
+    await expect((await sheet(page, 'q3')).locator('.bnk-mk')).toHaveAttribute('title', 'Banker');
+    expect(await sh(page, 'q1')).not.toContain(GREEN);
     await expect(tr(page, 'q1').locator('.rider-name').first()).toHaveCSS('color', plain);
     await expect(tr(page, 'q4').locator('.pro-mk')).toHaveCount(0);
     await page.evaluate(`document.documentElement.setAttribute('data-staff-theme','dark')`);
     await roster(page);
-    expect(await sh(page, 'q1')).toContain('rgb(64, 160, 102)');
+    expect(await sh(page, 'q1')).not.toContain('rgb(64, 160, 102)');
   });
 
   test('off the printed sheets, still counted, filtered by bank and in the account report', async ({ page }) => {
@@ -127,7 +135,7 @@ test.describe('@staff:tags The Banker tag', () => {
     page.on('request', (r) => { if (r.method() === 'PATCH' && r.url().includes('/rest/v1/customer_tags')) patches.push({ url: r.url(), body: r.postDataJSON() }); });
     await boot(page);
     await roster(page);
-    await tr(page, 'q2').locator('.bnk-mk').click();
+    await (await sheet(page, 'q2')).locator('.bnk-mk').click();
     await expect(page.locator('#dlgt-taginfo')).toHaveText('Banker');
     await expect(info(page).locator('.tag-info-cov')).toHaveText('Emirates NBD');
     await info(page).locator('button', { hasText: 'Change bank' }).click();
@@ -141,8 +149,8 @@ test.describe('@staff:tags The Banker tag', () => {
     expect(patches[0].url).toContain('customer_id=eq.c2');
     expect(patches[0].url).toContain('tag_id=eq.tag_banker');
     await expect(page.locator('#confirm-modal .confirm-box')).toHaveCount(0);
-    await expect(tr(page, 'q2').locator('.bnk-mk')).toHaveAttribute('title', 'Banker · SAB');
-    await tr(page, 'q3').locator('.bnk-mk').click();
+    await expect.poll(() => page.evaluate(`_rsChips(_qGet('q2'))`)).toContain('Banker · SAB');
+    await (await sheet(page, 'q3')).locator('.bnk-mk').click();
     await expect(info(page).locator('.tag-info-cov')).toHaveText('No bank');
   });
 

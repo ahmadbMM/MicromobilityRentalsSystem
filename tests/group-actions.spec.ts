@@ -125,7 +125,7 @@ test('riders ticked on the roster come back together from the selection bar', as
   await queue(page);
   const calls = returns(page);
   await page.evaluate(`S.sfSelected=['p1','s1'];renderStaffQueue()`);
-  await page.getByRole('button', { name: 'Return bikes (2)' }).click();
+  await page.getByRole('button', { name: 'Return bikes 2', exact: true }).click(); // the bulk labels are "action N" since the Bookings round (2026-12-08)
   await expect(page.locator('#return-modal .br-row')).toHaveCount(2);
   await page.locator('#return-modal .toggle-btn', { hasText: 'Mark them paid' }).click();
   await page.locator('#br-go').click();

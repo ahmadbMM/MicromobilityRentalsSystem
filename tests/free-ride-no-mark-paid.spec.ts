@@ -58,13 +58,13 @@ test.describe('@staff:bookings free rides have no Mark paid', () => {
 
     await select(page, 'jcc', ['p1']);
     await unfold(page);
-    await expect(bar.getByRole('button', { name: /Mark paid/ })).toBeVisible();
+    await expect(bar.locator('#bulk-paid')).toBeVisible(); // Mark paid N; its pay-method button beside it is named Mark paid too
 
     // Both rides selected on "All sessions": Mark paid is there for the circuit rider, and pays only them.
     const sent = patches(page);
     await select(page, 'all', ['f1', 'p1']);
     await unfold(page);
-    await bar.getByRole('button', { name: /Mark paid/ }).click();
+    await bar.locator('#bulk-paid').click();
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0]).toContain('id=eq.p1');
     expect(sent.some((u) => u.includes('id=eq.f1'))).toBe(false);

@@ -87,7 +87,8 @@ test.describe('@staff:bookings Ride lead', () => {
     await ask.getByRole('button', { name: 'Mark as ride lead' }).click();
     await expect.poll(() => patches.length).toBe(1);
     expect(String(patches[0].led_at)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
-    await expect(page.locator('#tab-queue .lead-mk')).toHaveCount(1);
+    // the mark is in the booking's ⋯ summary since the Bookings round (2026-12-08, bkx 8: the row keeps a fixed set of marks)
+    await expect.poll(() => page.evaluate(`_rsChips(_qGet('r1'))`)).toContain('lead-mk');
     await expect.poll(() => labels('r1')).toContain('Not the ride lead');
 
     void page.evaluate(`void _leadToggle('r1')`).catch(() => {});

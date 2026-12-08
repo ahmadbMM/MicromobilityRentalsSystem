@@ -166,7 +166,7 @@ test.describe('@staff:ui30 density on a touch screen', () => {
 
 test.describe('@staff:ui30 row marks', () => {
   for (const dir of ['ltr', 'rtl']) {
-    test(`partner, member and influencer bands stack from the start edge (${dir})`, async ({ page }) => {
+    test(`the start edge is the member's green alone, whatever other tags the row has (${dir})`, async ({ page }) => {
       await staff(page);
       const sh = await page.evaluate((d) => {
         document.documentElement.setAttribute('dir', d);
@@ -177,12 +177,9 @@ test.describe('@staff:ui30 row marks', () => {
         t.remove(); return out;
       }, dir);
       const s = dir === 'rtl' ? '-' : '';
-      expect(sh[0]).toContain(`rgb(215, 130, 160) ${s}4px 0px 0px 0px inset`);
-      expect(sh[0]).toContain(`rgb(12, 122, 61) ${s}7px 0px 0px 0px inset`);
-      expect(sh[0]).toContain(`rgb(134, 46, 156) ${s}10px 0px 0px 0px inset`);
-      expect(sh[1]).toContain(`rgb(12, 122, 61) ${s}3px 0px 0px 0px inset`);
-      expect(sh[2]).toContain(`rgb(200, 16, 46) ${s}6px 0px 0px 0px inset`); // a donor's red stands alone
-      expect(sh[2]).not.toContain('rgb(12, 122, 61) ' + s + '3px');
+      // the Bookings round (2026-12-08, bkx 6): no partner, tag or blood-donor bands; the member's 3px green is the one edge
+      for (const x of sh) expect(x).toContain(`rgb(12, 122, 61) ${s}3px 0px 0px 0px inset`);
+      for (const c of ['rgb(215, 130, 160)', 'rgb(134, 46, 156)', 'rgb(200, 16, 46)']) expect(sh.join('|')).not.toContain(c);
     });
   }
 });

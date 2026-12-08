@@ -134,7 +134,7 @@ test.describe('@staff:sessions Friday Ride', () => {
 });
 
 test.describe('@staff:tags The Friday Ride tag', () => {
-  test('its outlined chip, the mark beside the account\'s name and on bookings, its band', async ({ page }) => {
+  test('its outlined chip, the mark beside the account\'s name and in a booking\'s menu (no band since bkx 8)', async ({ page }) => {
     await staffBoot(page, { queue_entries: customers.map((c, i) => row(i + 1, c.id, c.name)) });
     await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
     await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
@@ -153,12 +153,16 @@ test.describe('@staff:tags The Friday Ride tag', () => {
     await page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${sat.id}';S.sfShowFinished=true;renderStaffQueue()`);
     const tr = page.locator(`#tab-queue .queue-table tbody tr[data-id="q1"]`);
     await expect(tr).toHaveClass(/\bpro-row\b.*\bfri-row\b.*\bpro-nt\b/);
-    await expect(tr.locator('.fri-mk')).toHaveAttribute('title', 'Friday Ride');
-    expect(await tr.locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow)).toContain(CORAL);
+    // bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a member; the mark is in the ⋯ summary
+    await expect(tr.locator('.fri-mk')).toHaveCount(0);
+    await tr.locator('[aria-haspopup="menu"]').first().click();
+    const fmk = page.locator('.row-sheet .rmt-chips .fri-mk');
+    await expect(fmk).toHaveAttribute('title', 'Friday Ride');
+    expect(await tr.locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain(CORAL);
     expect(await page.evaluate(`_proChips(getQueue().find(e=>e.id==='q1'),1)`)).not.toContain('fri-mk'); // off the printed sheets
     // the dark theme keeps the white plate
     await page.evaluate(`document.documentElement.setAttribute('data-staff-theme','dark')`);
-    await expect(tr.locator('.fri-mk')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(fmk).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   });
 });
 

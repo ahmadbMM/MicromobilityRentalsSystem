@@ -12,7 +12,6 @@ import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 const LIVE = '2099-03-01';
 const SLATE = 'rgb(71, 85, 105)';
 const TEAL = 'rgb(11, 114, 133)';
-const PLUM = 'rgb(134, 46, 156)';
 const sessions = [{ id: LIVE, day: 'Sunday', session_date: LIVE, status: 'open', capacity: 20, created_at: 1, bike_slots: '{"_time":"21:00 - 23:00","_total":20}' }];
 const baseTags = [
   { id: 'tag_saturday', slug: 'saturday', name: 'Community', color: '#0c7a3d', locked: true, auto_grant: false },
@@ -45,6 +44,13 @@ async function boot(page: Page, width = 1440, tags: Record<string, unknown>[] = 
   await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
 }
 const tr = (page: Page, id: string) => page.locator(`#tab-queue .queue-table tbody tr[data-id="${id}"]`);
+// bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a community member; a tag's mark is
+// in the booking's ⋯ menu summary (and the check-in pop-up)
+const sheet = async (page: Page, id: string) => {
+  await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
+  await tr(page, id).locator('[aria-haspopup="menu"]').first().click();
+  return page.locator('.row-sheet .rmt-chips');
+};
 const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${LIVE}';S.sfShowFinished=true;renderStaffQueue()`);
 const accounts = (page: Page) => page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 
@@ -87,32 +93,27 @@ test.describe('@staff:tags The food worker tag', () => {
     await expect(page.locator('#ah-title .fwk-mk')).toHaveCount(0);
   });
 
-  test('Bookings: the mark after a holder\'s name and a slate band down the row, inside a member\'s green', async ({ page }) => {
+  test('Bookings: the mark in a holder\'s booking menu, no slate band (a member keeps the green), the name in slate', async ({ page }) => {
     await boot(page);
     await roster(page);
     await expect(tr(page, 'q3')).toHaveClass(/\bfwk-row\b/);
     await expect(tr(page, 'q1')).toHaveClass(/\bfwk-row\b/);
     await expect(tr(page, 'q2')).not.toHaveClass(/\bfwk-row\b/);
     await expect(tr(page, 'q4')).not.toHaveClass(/\bfwk-row\b/);
-    await expect(tr(page, 'q3').locator('.fwk-mk')).toHaveAttribute('title', 'Food worker');
-    await expect(tr(page, 'q1').locator('.fwk-mk')).toHaveCount(1);
-    await expect(tr(page, 'q2').locator('.fwk-mk')).toHaveCount(0);
-    await expect(tr(page, 'q4').locator('.fwk-mk')).toHaveCount(0);
+    await expect(tr(page, 'q3').locator('.fwk-mk')).toHaveCount(0);
+    await expect((await sheet(page, 'q3')).locator('.fwk-mk')).toHaveAttribute('title', 'Food worker');
+    await expect((await sheet(page, 'q1')).locator('.fwk-mk')).toHaveCount(1);
+    await expect((await sheet(page, 'q2')).locator('.fwk-mk')).toHaveCount(0);
+    await expect((await sheet(page, 'q4')).locator('.fwk-mk')).toHaveCount(0);
     const sh = (id: string) => tr(page, id).locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow);
-    expect(await sh('q3')).toContain(SLATE);
+    expect(await sh('q3')).not.toContain(SLATE);
     const both = await sh('q1');
-    expect(both).toContain('rgb(12, 122, 61)');
-    expect(both).toContain(SLATE);
-    expect(both.indexOf('rgb(12, 122, 61)')).toBeLessThan(both.indexOf(SLATE));
-    // an influencer keeps the plum band and a food blogger the teal; both marks show
-    const inf = await sh('q5');
-    expect(inf).toContain(PLUM);
-    expect(inf).not.toContain(SLATE);
-    await expect(tr(page, 'q5').locator('.inf-mk + .fwk-mk')).toHaveCount(1);
-    const fb = await sh('q6');
-    expect(fb).toContain(TEAL);
-    expect(fb).not.toContain(SLATE);
-    await expect(tr(page, 'q6').locator('.food-mk + .fwk-mk')).toHaveCount(1);
+    expect(both).toContain('rgb(12, 122, 61)'); // the member's green is the start edge's one meaning
+    expect(both).not.toContain(SLATE);
+    // an influencer or a food blogger who also works in food: both marks
+    await expect((await sheet(page, 'q5')).locator('.inf-mk + .fwk-mk')).toHaveCount(1);
+    await expect((await sheet(page, 'q6')).locator('.food-mk + .fwk-mk')).toHaveCount(1);
+    await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
     await expect(tr(page, 'q6').locator('.rider-name').first()).toHaveCSS('color', TEAL);
     // the name turns slate
     await expect(tr(page, 'q3').locator('.rider-name').first()).toHaveCSS('color', SLATE);
@@ -122,8 +123,8 @@ test.describe('@staff:tags The food worker tag', () => {
     await page.evaluate(`renderStaffQueue()`);
     const card = page.locator('#tab-queue .queue-mobile-view .q-card[data-id="q3"]');
     await expect(card).toHaveClass(/\bfwk-row\b/);
-    await expect(card.locator('.fwk-mk')).toHaveCount(1);
-    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).toContain(SLATE);
+    await expect(card.locator('.fwk-mk')).toHaveCount(0);
+    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain(SLATE);
   });
 
   test('the Food worker filter on Bookings and on People', async ({ page }) => {
@@ -158,8 +159,10 @@ test.describe('@staff:tags The food worker tag', () => {
     await expect(tr(page, 'q3')).toHaveCount(1);
     await expect(tr(page, 'q3')).not.toHaveClass(/\bfwk-row\b/);
     await expect(page.locator('#tab-queue .fwk-mk')).toHaveCount(0);
-    // the food blogger's own mark stays
-    await expect(tr(page, 'q6').locator('.food-mk')).toHaveCount(1);
+    // the food blogger's own mark stays (in the booking's menu since bkx 8)
+    await expect((await sheet(page, 'q6')).locator('.food-mk')).toHaveCount(1);
+    await expect((await sheet(page, 'q6')).locator('.fwk-mk')).toHaveCount(0);
+    await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
     await accounts(page);
     await expect(page.locator('#am-cust-rows .am-cust-name', { hasText: 'Walt Worker' })).toHaveCount(1);
     await expect(page.locator('#am-cust-rows .fwk-mk')).toHaveCount(0);

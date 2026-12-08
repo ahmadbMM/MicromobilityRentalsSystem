@@ -41,6 +41,13 @@ async function boot(page: Page, width = 1440, tags: Record<string, unknown>[] = 
   await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
 }
 const tr = (page: Page, id: string) => page.locator(`#tab-queue .queue-table tbody tr[data-id="${id}"]`);
+// bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a community member; a tag's mark is
+// in the booking's ⋯ menu summary (and the check-in pop-up)
+const sheet = async (page: Page, id: string) => {
+  await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
+  await tr(page, id).locator('[aria-haspopup="menu"]').first().click();
+  return page.locator('.row-sheet .rmt-chips');
+};
 const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${LIVE}';S.sfShowFinished=true;renderStaffQueue()`);
 const accounts = (page: Page) => page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 
@@ -83,29 +90,27 @@ test.describe('@staff:tags The food blogger tag', () => {
     await expect(page.locator('#ah-title .food-mk')).toHaveCount(0);
   });
 
-  test('Bookings: the fork and knife after a holder\'s name and a teal band down the row, inside a member\'s green', async ({ page }) => {
+  test('Bookings: the fork and knife in a holder\'s booking menu, no teal band (a member keeps the green), the name in teal', async ({ page }) => {
     await boot(page);
     await roster(page);
     await expect(tr(page, 'q3')).toHaveClass(/\bfood-row\b/);
     await expect(tr(page, 'q1')).toHaveClass(/\bfood-row\b/);
     await expect(tr(page, 'q2')).not.toHaveClass(/\bfood-row\b/);
     await expect(tr(page, 'q4')).not.toHaveClass(/\bfood-row\b/);
-    await expect(tr(page, 'q3').locator('.food-mk')).toHaveAttribute('title', 'Food blogger');
-    await expect(tr(page, 'q1').locator('.food-mk')).toHaveCount(1);
-    await expect(tr(page, 'q2').locator('.food-mk')).toHaveCount(0);
-    await expect(tr(page, 'q4').locator('.food-mk')).toHaveCount(0);
+    await expect(tr(page, 'q3').locator('.food-mk')).toHaveCount(0);
+    await expect((await sheet(page, 'q3')).locator('.food-mk')).toHaveAttribute('title', 'Food blogger');
+    await expect((await sheet(page, 'q1')).locator('.food-mk')).toHaveCount(1);
+    await expect((await sheet(page, 'q2')).locator('.food-mk')).toHaveCount(0);
+    await expect((await sheet(page, 'q4')).locator('.food-mk')).toHaveCount(0);
     const sh = (id: string) => tr(page, id).locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow);
-    expect(await sh('q3')).toContain(TEAL);
-    expect(await sh('q3')).toContain(TEAL + ' 3px 0px 0px 0px inset'); // the thin band (the tag redesign, 2026-11-15)
+    expect(await sh('q3')).not.toContain(TEAL);
     const both = await sh('q1');
-    expect(both).toContain('rgb(12, 122, 61)');
-    expect(both).toContain(TEAL);
-    expect(both.indexOf('rgb(12, 122, 61)')).toBeLessThan(both.indexOf(TEAL));
-    // an influencer who also blogs keeps the plum band, and both marks show (the influencer's first)
-    const inf = await sh('q5');
-    expect(inf).toContain(PLUM);
-    expect(inf).not.toContain(TEAL);
-    await expect(tr(page, 'q5').locator('.inf-mk + .food-mk')).toHaveCount(1);
+    expect(both).toContain('rgb(12, 122, 61)'); // the member's green is the start edge's one meaning
+    expect(both).not.toContain(TEAL);
+    expect(await sh('q5')).not.toContain(PLUM);
+    // an influencer who also blogs: both marks (the influencer's first)
+    await expect((await sheet(page, 'q5')).locator('.inf-mk + .food-mk')).toHaveCount(1);
+    await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
     // the name turns teal
     await expect(tr(page, 'q3').locator('.rider-name').first()).toHaveCSS('color', TEAL);
     if (process.env.SHOT_DIR) await page.locator('#tab-queue .queue-table').screenshot({ path: `${process.env.SHOT_DIR}/food-roster.png` });
@@ -114,8 +119,8 @@ test.describe('@staff:tags The food blogger tag', () => {
     await page.evaluate(`renderStaffQueue()`);
     const card = page.locator('#tab-queue .queue-mobile-view .q-card[data-id="q3"]');
     await expect(card).toHaveClass(/\bfood-row\b/);
-    await expect(card.locator('.food-mk')).toHaveCount(1);
-    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).toContain(TEAL);
+    await expect(card.locator('.food-mk')).toHaveCount(0);
+    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain(TEAL);
   });
 
   test('the Food blogger filter on Bookings and on People', async ({ page }) => {

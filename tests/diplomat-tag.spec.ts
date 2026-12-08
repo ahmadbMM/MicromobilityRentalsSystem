@@ -36,6 +36,13 @@ const tr = (page: Page, id: string) => page.locator(`#tab-queue .queue-table tbo
 const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${LIVE}';S.sfShowFinished=true;renderStaffQueue()`);
 const accounts = (page: Page) => page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 const sh = (page: Page, id: string) => tr(page, id).locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow);
+// bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a community member; a tag's mark is
+// in the booking's ⋯ menu summary (and the check-in pop-up)
+const sheet = async (page: Page, id: string) => {
+  await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
+  await tr(page, id).locator('[aria-haspopup="menu"]').first().click();
+  return page.locator('.row-sheet .rmt-chips');
+};
 const nameRow = (page: Page, name: string) => page.locator('#am-cust-rows .am-cust', { has: page.locator('.am-cust-name', { hasText: name }) });
 
 test.describe('@staff:tags The Diplomat tag', () => {
@@ -50,16 +57,17 @@ test.describe('@staff:tags The Diplomat tag', () => {
     await expect(nameRow(page, 'Nora Nobody').locator('.am-c-nm .pro-mk')).toHaveCount(0);
   });
 
-  test('Bookings: the mark and the band; the name keeps its own colour; tapping the mark names the tag', async ({ page }) => {
+  test('Bookings: the mark in the booking\'s menu, no band; the name keeps its own colour; tapping the mark names the tag', async ({ page }) => {
     await boot(page);
     await roster(page);
     const plain = await tr(page, 'q2').locator('.rider-name').first().evaluate((el) => getComputedStyle(el).color);
     await expect(tr(page, 'q1')).toHaveClass(/\bpro-row\b.*\bdip-row\b.*\bpro-nt\b/);
-    const mk = tr(page, 'q1').locator('.dip-mk');
+    await expect(tr(page, 'q1').locator('.dip-mk')).toHaveCount(0);
+    const mk = (await sheet(page, 'q1')).locator('.dip-mk');
     await expect(mk).toHaveCSS('background-color', NAVY);
     await expect(mk).toHaveAttribute('title', 'Diplomat');
     await expect(mk.locator('svg.pro-ico')).toHaveCount(1);
-    expect(await sh(page, 'q1')).toContain(NAVY);
+    expect(await sh(page, 'q1')).not.toContain(NAVY);
     await expect(tr(page, 'q1').locator('.rider-name').first()).toHaveCSS('color', plain);
     await expect(tr(page, 'q2').locator('.pro-mk')).toHaveCount(0);
     await mk.click();
@@ -68,7 +76,7 @@ test.describe('@staff:tags The Diplomat tag', () => {
     await expect(page.locator('#confirm-modal .tag-info-co')).toHaveCount(0); // no company on this tag
     await page.evaluate(`document.documentElement.setAttribute('data-staff-theme','dark')`);
     await roster(page);
-    expect(await sh(page, 'q1')).toContain('rgb(111, 155, 240)');
+    expect(await sh(page, 'q1')).not.toContain('rgb(111, 155, 240)');
   });
 
   test('off the printed sheets, still counted, filtered and in the account report', async ({ page }) => {

@@ -14,7 +14,6 @@ const TAUPE = 'rgb(125, 107, 93)';
 const BERRY = 'rgb(166, 30, 77)';
 const CHOC = 'rgb(138, 75, 31)';
 const INDIGO = 'rgb(76, 63, 209)';
-const PLUM = 'rgb(134, 46, 156)';
 const GREEN = 'rgb(12, 122, 61)';
 const sessions = [{ id: LIVE, day: 'Sunday', session_date: LIVE, status: 'open', capacity: 20, created_at: 1, bike_slots: '{"_time":"21:00 - 23:00","_total":20}' }];
 const tag = (id: string, slug: string, name: string, color: string, description: string | null) => ({ id, slug, name, color, description, locked: true, auto_grant: false });
@@ -54,6 +53,13 @@ const tr = (page: Page, id: string) => page.locator(`#tab-queue .queue-table tbo
 const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${LIVE}';S.sfShowFinished=true;renderStaffQueue()`);
 const accounts = (page: Page) => page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 const sh = (page: Page, id: string) => tr(page, id).locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow);
+// bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a community member; a tag's mark is
+// in the booking's ⋯ menu summary (and the check-in pop-up)
+const sheet = async (page: Page, id: string) => {
+  await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
+  await tr(page, id).locator('[aria-haspopup="menu"]').first().click();
+  return page.locator('.row-sheet .rmt-chips');
+};
 const info = (page: Page) => page.locator('#confirm-modal .tag-info');
 
 test.describe('@staff:tags The work tags: Lawyer, HR, Senior, Marketing', () => {
@@ -76,41 +82,39 @@ test.describe('@staff:tags The work tags: Lawyer, HR, Senior, Marketing', () => 
     await expect(chip('mkt').locator('.pro-wd')).toHaveCSS('text-transform', 'uppercase');
   });
 
-  test('Bookings: the mark after a holder\'s name, a band and the name in the tag\'s colour', async ({ page }) => {
+  test('Bookings: the mark in a holder\'s booking menu (no band since bkx 8) and the name in the tag\'s colour', async ({ page }) => {
     await boot(page);
     await roster(page);
     const cases: [string, string, string, string][] = [['q1', 'law', TAUPE, 'Lawyer'], ['q2', 'hrt', BERRY, 'HR'], ['q3', 'snr', CHOC, 'Senior'], ['q4', 'mkt', INDIGO, 'Marketing']];
     for (const [id, k, col, name] of cases) {
       await expect(tr(page, id)).toHaveClass(new RegExp(`\\bpro-row\\b.*\\b${k}-row\\b`));
-      await expect(tr(page, id).locator(`.${k}-mk`)).toHaveAttribute('title', name);
-      await expect(tr(page, id).locator(`.${k}-mk`)).toHaveCSS('background-color', col);
-      expect(await sh(page, id)).toContain(col);
+      await expect(tr(page, id).locator(`.${k}-mk`)).toHaveCount(0);
+      await expect((await sheet(page, id)).locator(`.${k}-mk`)).toHaveAttribute('title', name);
+      await expect((await sheet(page, id)).locator(`.${k}-mk`)).toHaveCSS('background-color', col);
+      expect(await sh(page, id)).not.toContain(col);
       await expect(tr(page, id).locator('.rider-name').first()).toHaveCSS('color', col);
     }
-    await expect(tr(page, 'q4').locator('.mkt-mk .pro-wd')).toHaveText('Marketing');
+    await expect((await sheet(page, 'q4')).locator('.mkt-mk .pro-wd')).toHaveText('Marketing');
+    await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
     await expect(tr(page, 'q7')).not.toHaveClass(/\bpro-row\b/);
     await expect(tr(page, 'q7').locator('.pro-mk')).toHaveCount(0);
-    // a holder of two: both marks, the first one's band
-    await expect(tr(page, 'q5').locator('.law-mk + .snr-mk')).toHaveCount(1);
-    expect(await sh(page, 'q5')).toContain(TAUPE);
-    expect(await sh(page, 'q5')).not.toContain(CHOC);
-    // an influencer keeps the plum band; both marks show
-    expect(await sh(page, 'q6')).toContain(PLUM);
-    expect(await sh(page, 'q6')).not.toContain(TAUPE);
-    await expect(tr(page, 'q6').locator('.inf-mk ~ .law-mk')).toHaveCount(1);
-    // a member: the green band, then the tag's inside it
+    // a holder of two: both marks
+    await expect((await sheet(page, 'q5')).locator('.law-mk + .snr-mk')).toHaveCount(1);
+    expect(await sh(page, 'q5')).not.toContain(TAUPE);
+    // an influencer: both marks show
+    await expect((await sheet(page, 'q6')).locator('.inf-mk ~ .law-mk')).toHaveCount(1);
+    // a member: the green band alone, the start edge's one meaning
     const both = await sh(page, 'q8');
     expect(both).toContain(GREEN);
-    expect(both).toContain(INDIGO);
-    expect(both.indexOf(GREEN)).toBeLessThan(both.indexOf(INDIGO));
+    expect(both).not.toContain(INDIGO);
     if (process.env.SHOT_DIR) await page.locator('#tab-queue .queue-table').screenshot({ path: `${process.env.SHOT_DIR}/work-tags-roster.png` });
     // the phone cards too
     await page.setViewportSize({ width: 390, height: 900 });
     await page.evaluate(`renderStaffQueue()`);
     const card = page.locator('#tab-queue .queue-mobile-view .q-card[data-id="q2"]');
     await expect(card).toHaveClass(/\bhrt-row\b/);
-    await expect(card.locator('.hrt-mk')).toHaveCount(1);
-    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).toContain(BERRY);
+    await expect(card.locator('.hrt-mk')).toHaveCount(0);
+    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain(BERRY);
   });
 
   test('not beside the account\'s name: Accounts and the account page carry no mark', async ({ page }) => {
@@ -159,9 +163,10 @@ test.describe('@staff:tags The work tags: Lawyer, HR, Senior, Marketing', () => 
     await expect(tr(page, 'q1')).toHaveCount(1);
     await expect(tr(page, 'q1')).not.toHaveClass(/\bpro-row\b/);
     await expect(page.locator('#tab-queue .law-mk')).toHaveCount(0);
-    // the senior mark and its band take over for a holder of both
-    await expect(tr(page, 'q5').locator('.snr-mk')).toHaveCount(1);
-    expect(await sh(page, 'q5')).toContain(CHOC);
+    // the senior mark stays for a holder of both (in the booking's menu since bkx 8)
+    await expect((await sheet(page, 'q5')).locator('.snr-mk')).toHaveCount(1);
+    await expect((await sheet(page, 'q5')).locator('.law-mk')).toHaveCount(0);
+    await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
     expect(await page.evaluate(`_amDefs(true).some(x=>x[0]==='amLaw')`)).toBe(false);
     expect(await page.evaluate(`_accReportHtml()`)).not.toContain('<h2>Lawyer</h2>');
   });
@@ -171,7 +176,7 @@ test.describe('@staff:tags Tapping a tag shows its name and description', () => 
   test('a mark on Bookings opens the centred pop-up with the tag\'s name and description', async ({ page }) => {
     await boot(page);
     await roster(page);
-    await tr(page, 'q1').locator('.law-mk').click();
+    await (await sheet(page, 'q1')).locator('.law-mk').click();
     await expect(info(page)).toBeVisible();
     await expect(page.locator('#dlgt-taginfo')).toHaveText('Lawyer');
     await expect(info(page).locator('.tag-info-d')).toHaveText('A lawyer: given by staff, seen only by staff.');
@@ -183,7 +188,7 @@ test.describe('@staff:tags Tapping a tag shows its name and description', () => 
     await info(page).locator('.x-close').click();
     await expect(info(page)).toHaveCount(0);
     // the other tags' marks too: the influencer's star and the community's mark
-    await tr(page, 'q6').locator('.inf-mk').click();
+    await (await sheet(page, 'q6')).locator('.inf-mk').click();
     await expect(page.locator('#dlgt-taginfo')).toHaveText('Influencer');
     await page.evaluate(`closeConfirm()`);
     await tr(page, 'q8').locator('.cm-mk').click();
@@ -194,7 +199,7 @@ test.describe('@staff:tags Tapping a tag shows its name and description', () => 
   test('a tag with no description says so', async ({ page }) => {
     await boot(page);
     await roster(page);
-    await tr(page, 'q4').locator('.mkt-mk').click();
+    await (await sheet(page, 'q4')).locator('.mkt-mk').click();
     await expect(page.locator('#dlgt-taginfo')).toHaveText('Marketing');
     await expect(info(page).locator('.tag-info-none')).toHaveText('No description yet. Admins write one on the Tags page.');
   });

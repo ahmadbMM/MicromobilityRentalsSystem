@@ -34,6 +34,13 @@ async function boot(page: Page, width = 1440, tags: Record<string, unknown>[] = 
   await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
 }
 const tr = (page: Page, id: string) => page.locator(`#tab-queue .queue-table tbody tr[data-id="${id}"]`);
+// bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a community member; a tag's mark is
+// in the booking's ⋯ menu summary (and the check-in pop-up)
+const sheet = async (page: Page, id: string) => {
+  await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
+  await tr(page, id).locator('[aria-haspopup="menu"]').first().click();
+  return page.locator('.row-sheet .rmt-chips');
+};
 const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${LIVE}';S.sfShowFinished=true;renderStaffQueue()`);
 
 test.describe('@staff:tags The IMC tag', () => {
@@ -52,23 +59,26 @@ test.describe('@staff:tags The IMC tag', () => {
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
   });
 
-  test('Bookings: the logo after a holder\'s name on the row and on the phone card, not after anyone else\'s', async ({ page }) => {
+  test('Bookings: the logo in a holder\'s booking menu (bkx 8: off the row and the phone card), not in anyone else\'s', async ({ page }) => {
     await boot(page);
     await roster(page);
-    const mk = tr(page, 'q1').locator('.imc-mk');
+    await expect(tr(page, 'q1').locator('.imc-mk')).toHaveCount(0);
+    const mk = (await sheet(page, 'q1')).locator('.imc-mk');
     await expect(mk).toHaveCount(1);
     await expect(mk).toHaveAttribute('title', 'IMC');
     await expect(mk).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(mk).toHaveCSS('border-top-color', IMC_BLUE);
     await expect(mk.locator('img')).toHaveAttribute('alt', 'IMC');
     await expect.poll(() => mk.locator('img').evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
-    await expect(tr(page, 'q2').locator('.imc-mk')).toHaveCount(0);
+    await expect((await sheet(page, 'q2')).locator('.imc-mk')).toHaveCount(0);
     // a grant that has run out is no longer marked
-    await expect(tr(page, 'q3').locator('.imc-mk')).toHaveCount(0);
+    await expect((await sheet(page, 'q3')).locator('.imc-mk')).toHaveCount(0);
+    await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
     if (process.env.SHOT_DIR) await page.locator('#tab-queue .queue-table').screenshot({ path: `${process.env.SHOT_DIR}/imc-roster.png` });
     await page.setViewportSize({ width: 390, height: 900 });
     await page.evaluate(`renderStaffQueue()`);
-    await expect(page.locator('#tab-queue .queue-mobile-view .q-card[data-id="q1"] .imc-mk')).toHaveCount(1);
+    await expect(page.locator('#tab-queue .queue-mobile-view .q-card[data-id="q1"] .imc-mk')).toHaveCount(0);
+    expect(await page.evaluate(`_rsChips(_qGet('q1'))`)).toContain('imc-mk');
     await expect(page.locator('#tab-queue .queue-mobile-view .q-card[data-id="q2"] .imc-mk')).toHaveCount(0);
   });
 

@@ -41,6 +41,13 @@ const tr = (page: Page, id: string) => page.locator(`#tab-queue .queue-table tbo
 const roster = (page: Page) => page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${LIVE}';S.sfShowFinished=true;renderStaffQueue()`);
 const accounts = (page: Page) => page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
 const sh = (page: Page, id: string) => tr(page, id).locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow);
+// bkx 8 (2026-12-08): the row keeps a fixed set of marks and the start edge means only a community member; a tag's mark is
+// in the booking's ⋯ menu summary (and the check-in pop-up)
+const sheet = async (page: Page, id: string) => {
+  await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
+  await tr(page, id).locator('[aria-haspopup="menu"]').first().click();
+  return page.locator('.row-sheet .rmt-chips');
+};
 const nameRow = (page: Page, name: string) => page.locator('#am-cust-rows .am-cust', { has: page.locator('.am-cust-name', { hasText: name }) });
 
 test.describe('@staff:tags The Raw carbon bike and Customized bike tags', () => {
@@ -69,32 +76,34 @@ test.describe('@staff:tags The Raw carbon bike and Customized bike tags', () => 
     await expect(page.locator('#ah-title .rcb-mk')).toHaveAttribute('title', 'Raw carbon bike');
   });
 
-  test('Bookings: the mark after the name and the band; the name keeps its own colour', async ({ page }) => {
+  test('Bookings: the mark in the booking\'s menu, no band; the name keeps its own colour', async ({ page }) => {
     await boot(page);
     await roster(page);
     const plain = await tr(page, 'q4').locator('.rider-name').first().evaluate((el) => getComputedStyle(el).color);
     await expect(tr(page, 'q1')).toHaveClass(/\bpro-row\b.*\brcb-row\b.*\bpro-nt\b/);
-    const mk = tr(page, 'q1').locator('.rcb-mk');
+    await expect(tr(page, 'q1').locator('.rcb-mk')).toHaveCount(0);
+    const mk = (await sheet(page, 'q1')).locator('.rcb-mk');
     await expect(mk).toHaveAttribute('title', 'Raw carbon bike');
     await expect(mk).toHaveCSS('background-color', CARBON);
     expect(await mk.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('repeating-linear-gradient');
-    expect(await sh(page, 'q1')).toContain(CARBON);
+    expect(await sh(page, 'q1')).not.toContain(CARBON);
     await expect(tr(page, 'q1').locator('.rider-name').first()).toHaveCSS('color', plain);
-    await expect(tr(page, 'q2').locator('.cub-mk')).toHaveCSS('background-color', ORANGE);
-    await expect(tr(page, 'q2').locator('.cub-mk')).toHaveText('CUSTOM');
-    expect(await sh(page, 'q2')).toContain(ORANGE);
+    await expect((await sheet(page, 'q2')).locator('.cub-mk')).toHaveCSS('background-color', ORANGE);
+    await expect((await sheet(page, 'q2')).locator('.cub-mk')).toHaveText('CUSTOM');
+    expect(await sh(page, 'q2')).not.toContain(ORANGE);
     await expect(tr(page, 'q2').locator('.rider-name').first()).toHaveCSS('color', plain);
-    await expect(tr(page, 'q3').locator('.rcb-mk + .cub-mk')).toHaveCount(1);
+    await expect((await sheet(page, 'q3')).locator('.rcb-mk + .cub-mk')).toHaveCount(1);
+    await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
     await expect(tr(page, 'q4').locator('.pro-mk')).toHaveCount(0);
     if (process.env.SHOT_DIR) await page.locator('#tab-queue .queue-table').screenshot({ path: `${process.env.SHOT_DIR}/rc-cb-roster.png` });
   });
 
-  test('the dark theme: a lighter band for the carbon tag, and an edge on its chip', async ({ page }) => {
+  test('the dark theme: no band for the carbon tag (bkx 8), and an edge on its chip', async ({ page }) => {
     await boot(page);
     await page.evaluate(`document.documentElement.setAttribute('data-staff-theme','dark')`);
     await roster(page);
-    expect(await sh(page, 'q1')).toContain('rgb(138, 147, 158)');
-    expect(await tr(page, 'q1').locator('.rcb-mk').evaluate((el) => getComputedStyle(el).boxShadow)).toContain('inset');
+    expect(await sh(page, 'q1')).not.toContain('rgb(138, 147, 158)');
+    expect(await (await sheet(page, 'q1')).locator('.rcb-mk').evaluate((el) => getComputedStyle(el).boxShadow)).toContain('inset');
     if (process.env.SHOT_DIR) await page.locator('#tab-queue .queue-table').screenshot({ path: `${process.env.SHOT_DIR}/rc-cb-roster-dark.png` });
   });
 
