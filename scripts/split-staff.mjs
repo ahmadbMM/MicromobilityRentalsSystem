@@ -590,7 +590,7 @@ export const STAFF_PARTS = {
   // 2026-11-11 (item 47): a session's report - its options dialog and the sheets it prints or saves (the report, its CSV, the
   // breakfast report, the Saturday roster) - out of the desk's core: ~9 KB gzipped no desk parsed before its first paint.
   // The day sheet and the close-out stay in the core.
-  sessreport: ['showPrintReportOptions'],
+  sessreport: ['showPrintReportOptions', '_satcRepOpen'], // 2026-12-08: + a Saturday ride's Riders by code report (the Ride codes panel, Reports)
   // 2026-11-13 (the reports rework): the report viewer (S1) - a report on a sheet over the site, its number, Excel, CSV and PDF -
   // fetched the first time a report opens; _reportShell and _openReport stay in the core with the sections that call them.
   reports: ['_rxView', 'renderReports'],
