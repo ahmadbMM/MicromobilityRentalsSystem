@@ -304,7 +304,7 @@
     .pv-box{max-width:760px;width:100%;max-height:88vh;overflow-y:auto;}
     .pv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;}
     .pv-upd{font-size:12px;color:var(--muted);margin-top:4px;}
-    .pv-x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:26px;line-height:1;padding:0 2px;}
+    .pv-x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:26px;line-height:1;padding:0 2px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-block-start:-9px;margin-inline-end:-9px;}
     .pv-note{font-size:12.5px;font-weight:700;color:var(--muted-l);background:rgba(var(--tint-rgb),.05);border-radius:6px;padding:8px 10px;margin-bottom:10px;}
     .pv-body{font-size:13.5px;line-height:1.65;color:var(--text);}
     .pv-h{font-size:15px;font-weight:800;margin:18px 0 6px;}
@@ -473,6 +473,15 @@
     #auth-modal .cu-w100-mt14{width:100%;margin-top:14px;}
     #rn-ask .cu-w100-mt6{width:100%;margin-top:6px;}
     #auth-modal .cu-rm-on{border-color:var(--green);background:var(--green);}
+    /* Remember me is a native checkbox (2026-12-08): it lies unseen over the drawn box, which follows :checked. */
+    #auth-modal .cu-rm-row{position:relative;min-height:44px;color:var(--muted-l);}
+    #auth-modal .cu-rm-cb{position:absolute;inset-inline-start:0;top:50%;width:20px;height:20px;margin:-10px 0 0;padding:0;opacity:0;cursor:pointer;}
+    #auth-modal .cu-rm-cb:checked+.cu-rm-box{border-color:var(--green);background:var(--green);}
+    #auth-modal .cu-rm-cb:not(:checked)+.cu-rm-box svg{display:none;}
+    #auth-modal .cu-rm-cb:focus-visible+.cu-rm-box{outline:2px solid var(--green);outline-offset:2px;}
+    #auth-modal .cu-rm-cb:checked~.cu-lbl13{color:var(--text);}
+    /* Sign in: the dial-code picker beside the email-or-mobile box shows only for a number typed without its code. */
+    #auth-modal .auth-id-row select[hidden]{display:none;}
     #auth-modal .cu-tick-on,#rn-ask .cu-tick-on{border-color:var(--green);background:var(--green);}
 
     .cust-topbar-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;}
@@ -7426,8 +7435,8 @@ body .vendor-dlg textarea.vendor-pw-msg{width:100%;min-height:170px;box-sizing:b
 /* Show/hide on a rider's password box (_pwEyeBtn, 2026-11-11): My Account, the forced change, sign-up and the
    check-up. The button sits inside the box's end, centred on any box height; :is(#_x,*) lifts each rule over the boxes' own (.auth-field input, .pg-field input) and the rider buttons'. */
 .pw-wrap{position:relative;}
-.pw-wrap input[type]:is(#_x,*){padding-inline-end:48px;}
-.pw-wrap .pw-eye:is(#_x,*){position:absolute;top:0;bottom:0;margin:auto 0;inset-inline-end:4px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:transparent none;border:0;border-radius:8px;color:var(--muted);cursor:pointer;padding:0;min-height:0;box-shadow:none;}
+.pw-wrap input[type]:is(#_x,*){padding-inline-end:52px;}
+.pw-wrap .pw-eye:is(#_x,*){position:absolute;top:0;bottom:0;margin:auto 0;inset-inline-end:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent none;border:0;border-radius:8px;color:var(--muted);cursor:pointer;padding:0;min-height:0;box-shadow:none;}
 #acc-pwd-modal .ap-hint{margin-top:8px;font-size:12.5px;color:#4f565c;}
 #acc-pwd-modal .pg-msg:not(:empty){margin-top:10px;}
 #acc-pwd-modal .ap-done{display:flex;gap:8px;align-items:flex-start;color:#0f1215;}

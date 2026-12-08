@@ -128,7 +128,7 @@ test.describe('signup', () => {
     await boot(page);
     const calls = await captureRpc(page, 'customer_signup', [{ session_token: 'tok-new' }]);
     await fillSignup(page);
-    await page.press('#a-height', 'Enter'); // Enter submits signup too
+    await page.press('#su-em-phone', 'Enter'); // Enter in the last box submits signup too (in an earlier one it is Next, 2026-12-08)
     await page.waitForFunction('document.getElementById("auth-modal").style.display==="none"');
     expect(calls.length).toBe(1);
     expect(calls[0].p_phone).toBe('+966508566560');

@@ -7203,10 +7203,27 @@ function closeAuthModal(){
 }
 
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
-function _on_renderAuthModal_4(event,el){if(event.key==='Enter')doLogin()}
-function _on_renderAuthModal_5(event,el){if(event.key==='Enter')doLogin()}
-function _on_renderAuthModal_6(event,el){if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleRememberMe();}}
-function _on_renderAuthModal_8(event,el){if(event.key==='Enter')doSignup()}
+// Sign in and Create account are real forms (2026-12-08): the browser's own submit (the button, or Enter
+// in the last box) sends them, so a password manager offers to save and fill. Enter in any earlier box is
+// the keyboard's Next: it moves to the next box. On sign-in, Enter in the first box sends the form when
+// the password is already there (a password manager filled both).
+function _authSubmit(event,mode){event.preventDefault();if(mode==='login')doLogin();else doSignup();}
+function _authNext(event,el){
+  if(event.key!=='Enter'||event.isComposing)return;
+  const f=el.form;if(!f)return;
+  const xs=[...f.querySelectorAll('input:not([type="checkbox"]):not([type="hidden"])')].filter(x=>!x.disabled&&x.getClientRects().length);
+  const nx=xs[xs.indexOf(el)+1];
+  if(!nx||(el.id==='a-identifier'&&nx.value))return;
+  event.preventDefault();try{nx.focus();}catch(_){}
+}
+// The sign-in box takes an email or a mobile number. Once what is typed reads as a number without its
+// country code, the dial-code picker shows beside it, so a number from outside Saudi Arabia signs in
+// without the rider typing the code. An email, or a number typed with + or 00, keeps it hidden.
+function _idInput(el){
+  const c=document.getElementById('a-lcc');if(!c||!el)return;
+  const v=_asciiDigits(_cleanIdent(el.value));
+  c.hidden=!(/^\d[\d\s().\-]{2,}$/.test(v)&&!/^00/.test(v));
+}
 function _on_authCancelHome(){closeAuthModal();goLanding();}
 // Forgotten passwords go to their own WhatsApp number, not the business line on the site (the owner,
 // 2026-10-11; the number corrected 2026-11-02). The footer's Tech support line is the same number.
@@ -7215,13 +7232,13 @@ function renderAuthModal(){
   const mode=S.authMode;
   // Same-mode re-renders (language/theme switches call render() while the modal is open)
   // must not wipe what the customer already typed. Mode switches still start clean.
-  const _KEEP=['a-identifier','a-pwd','a-first','a-last','a-email','a-phone','a-height','a-cc','a-forgot-email','a-forgot-phone','a-forgot-cc','a-reset-pwd','a-reset-pwd2',
+  const _KEEP=['a-identifier','a-lcc','a-pwd','a-first','a-last','a-email','a-phone','a-height','a-cc','a-forgot-email','a-forgot-phone','a-forgot-cc','a-reset-pwd','a-reset-pwd2',
     ...['su-em-','su-em2-'].flatMap(p=>['name','cc','phone','rel'].map(k=>p+k))];
   const _am=document.getElementById('auth-modal');
   const _snap={};if(S._authRenderMode===mode&&_am&&_am.style.display!=='none')_KEEP.forEach(id=>{const el=document.getElementById(id);if(el)_snap[id]=el.value;});
   const isLogin=mode==='login';
   const isForgot=mode==='forgot';
-  const ccOpts=_ccOpts('+966');
+  const ccOpts=_ccOpts('+966',true);
   // Same theme-aware pick as the topbar (dark shows logo.png, light shows logo-dark.png)
   const logoSrc='/logo-dark.webp'; // auth box is always the white paper surface — customer side is light-only; root-relative, the page may sit at /bookings/waitlist
   let title='',subtitle='',sw='',body='';
@@ -7249,35 +7266,36 @@ function renderAuthModal(){
     title=t('authLogin');
     sw=_switchBar(t('authNewTitle'),'signup',t('authSignup'));
     body=`
+      <form id="auth-form" class="auth-form" novalidate data-on-submit="${_on("_authSubmit",_EV,"login")}">
       <div class="auth-field"><label for="a-identifier">${t('authIdentifier')}</label>
-        <input id="a-identifier" type="text" autocapitalize="none" spellcheck="false" placeholder="${t('enterEmailOrPhone')}" autocomplete="username" data-on-keydown="${_on("_on_renderAuthModal_4",_EV,_EL)}"></div>
+        <div class="auth-cc-row auth-id-row"><select id="a-lcc" data-cc-named hidden aria-label="${esc(t('a11yDialCode'))}">${ccOpts}</select><input id="a-identifier" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${t('enterEmailOrPhone')}" autocomplete="username" required aria-required="true" data-on-input="${_on("_idInput",_EL)}" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}"></div></div>
       <div class="auth-field">
         <label for="a-pwd" class="cu-pwd-lbl">
           <span>${t('authPassword')}</span>
-          <button class="cu-forgot-link" data-on-click="${_on("switchAuthMode","forgot")}">${t('forgotPwLink')}</button>
+          <button type="button" class="cu-forgot-link" data-on-click="${_on("switchAuthMode","forgot")}">${t('forgotPwLink')}</button>
         </label>
-        <input id="a-pwd" type="password" autocomplete="current-password" placeholder="${t('authPassword')}" data-on-keydown="${_on("_on_renderAuthModal_5",_EV,_EL)}">
+        <input id="a-pwd" type="password" autocomplete="current-password" placeholder="${t('authPassword')}" required aria-required="true" enterkeyhint="go">
       </div>
-      <label id="rm-row" role="checkbox" tabindex="0" aria-checked="${S.rememberMe?'true':'false'}" aria-labelledby="rm-lbl" class="cu-rm-row" data-on-click="${_on("toggleRememberMe")}" data-on-keydown="${_on("_on_renderAuthModal_6",_EV,_EL)}">
-        <div id="rm-box" class="cu-rm-box${S.rememberMe?' cu-rm-on':''}">
-          ${S.rememberMe?`<svg aria-hidden="true" width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4l3.5 3.5L11 1" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}
-        </div>
-        <span id="rm-lbl" class="cu-lbl13 ${S.rememberMe?'cu-c-text':'cu-c-mutedl'}">${t('rememberMe')||'Remember me'}</span>
+      <label id="rm-row" class="cu-rm-row"><input type="checkbox" id="rm-cb" class="cu-rm-cb"${S.rememberMe?' checked':''} data-on-change="${_on("toggleRememberMe")}">
+        <span id="rm-box" class="cu-rm-box" aria-hidden="true"><svg aria-hidden="true" width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4l3.5 3.5L11 1" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span id="rm-lbl" class="cu-lbl13">${t('rememberMe')||'Remember me'}</span>
       </label>
-      <button class="btn-primary auth-submit" data-on-click="${_on("doLogin")}">${t('authLoginBtn')}</button>`;
+      <button type="submit" class="btn-primary auth-submit">${t('authLoginBtn')}</button>
+      </form>`;
   } else {
     title=t('authSignup');
     sw=_switchBar(t('authHaveTitle'),'login',t('authLogin'));
     // No Google or Apple sign-in anywhere (the owner, 2026-11-09: "i don't want to have any google or
     // apple sign in anymore"); accounts are made here, with an email or mobile number and a password.
     body=`
+      <form id="auth-form" class="auth-form" novalidate data-on-submit="${_on("_authSubmit",_EV,"signup")}">
       ${_refParked()?`<div class="auth-note" role="status">${esc(t('refSignupNote'))}</div>`:''}
       <div class="auth-namerow">
-        <div class="auth-field"><label for="a-first">${t('firstName')}</label><input id="a-first" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="given-name" placeholder="${t('phFirstName')}"></div>
-        <div class="auth-field"><label for="a-last">${t('lastName')}</label><input id="a-last" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="family-name" placeholder="${t('phLastName')}"></div>
+        <div class="auth-field"><label for="a-first">${t('firstName')}</label><input id="a-first" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="given-name" placeholder="${t('phFirstName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
+        <div class="auth-field"><label for="a-last">${t('lastName')}</label><input id="a-last" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="family-name" placeholder="${t('phLastName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
       </div>
-      <div class="auth-field"><label>${t('genderLabel')} &nbsp;<span class="cu-req">*</span></label>
-        <div class="cu-gender-row">
+      <div class="auth-field"><label id="sgn-lbl">${t('genderLabel')} &nbsp;<span class="cu-req">*</span></label>
+        <div class="cu-gender-row" id="sgn-row" role="group" aria-labelledby="sgn-lbl">
           <button id="sgn-male" type="button" aria-pressed="${S.signupGender==='male'}" class="toggle-btn ${_genderBtnCls('male',S.signupGender)}${S.signupGender==='male'?' active':''}"
             data-on-click="${_on("setSignupGender","male")}">${t('genderMale')}</button>
           <button id="sgn-female" type="button" aria-pressed="${S.signupGender==='female'}" class="toggle-btn ${_genderBtnCls('female',S.signupGender)}${S.signupGender==='female'?' active':''}"
@@ -7285,18 +7303,19 @@ function renderAuthModal(){
         </div>
       </div>
       <div class="auth-field"><label for="a-email">${t('authEmail')} &nbsp;<span class="cu-req">*</span></label>
-        <input id="a-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="${t('enterEmail')}" data-on-blur="${_on("_vBlur",_EL,"email")}"></div>
+        <input id="a-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="${t('enterEmail')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"email")}"></div>
       <div class="auth-field"><label for="a-phone">${t('authPhone')} &nbsp;<span class="cu-req">*</span></label>
         <div class="auth-cc-row">
-          <select id="a-cc" aria-label="${esc(t('a11yDialCode'))}">${ccOpts}</select>
-          <input id="a-phone" type="tel" inputmode="tel" autocomplete="tel" data-on-input="${_on("fmtPhoneInput",_EL)}" placeholder="${t('enterPhone')}" data-on-blur="${_on("_vBlur",_EL,"phone")}">
+          <select id="a-cc" data-cc-named aria-label="${esc(t('a11yDialCode'))}">${ccOpts}</select>
+          <input id="a-phone" type="tel" inputmode="tel" autocomplete="tel" data-on-input="${_on("fmtPhoneInput",_EL)}" placeholder="${t('enterPhone')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"phone")}">
         </div></div>
-      <div class="auth-field"><label for="a-pwd">${t('authPassword')} &nbsp;<span class="cu-req">*</span></label><div class="pw-wrap"><input id="a-pwd" type="password" autocomplete="new-password" placeholder="${t('authPasswordHint')}" data-on-blur="${_on("_vBlur",_EL,"pwd")}">${_pwEyeBtn()}</div></div>
+      <div class="auth-field"><label for="a-pwd">${t('authPassword')} &nbsp;<span class="cu-req">*</span></label><div class="pw-wrap"><input id="a-pwd" type="password" autocomplete="new-password" placeholder="${t('authPasswordHint')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"pwd")}">${_pwEyeBtn()}</div></div>
       <div class="auth-field"><label for="a-height">${t('heightLabel')} &nbsp;<span class="cu-req">*</span></label>
-        <input id="a-height" type="number" inputmode="numeric" placeholder="${t('heightPlaceholder')}" min="100" max="250" data-on-keydown="${_on("_on_renderAuthModal_8",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"height")}"></div>
+        <input id="a-height" type="number" inputmode="numeric" placeholder="${t('heightPlaceholder')}" min="100" max="250" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"height")}"></div>
       ${_suEmHtml()}
       ${_signupConsentHtml()}
-      <button class="btn-primary auth-submit" data-on-click="${_on("doSignup")}">${t('authSignupBtn')}</button>`;
+      <button type="submit" class="btn-primary auth-submit">${t('authSignupBtn')}</button>
+      </form>`;
   }
 
   document.getElementById('auth-modal').innerHTML=`
@@ -7310,12 +7329,13 @@ function renderAuthModal(){
       ${sw}
       ${body}
       ${!isForgot?`<button class="btn-secondary auth-cancel-btn cu-w100-mt10" data-on-click="${_on("_on_authCancelHome")}">${t('authCancel')}</button>`:''}
-      ${isForgot?'':`<button type="button" class="staff-access-btn cu-w100-mt14" data-on-click="${_on("staffAccessClick")}">${t('staffAccess')}</button>`}
+      ${isForgot||_isLiveCustomerHost()?'':`<button type="button" class="staff-access-btn cu-w100-mt14" data-on-click="${_on("staffAccessClick")}">${t('staffAccess')}</button>`}
     </div>
   </div>`;
   // A country-code select is never empty (+966 comes pre-selected), so "only fill an empty box"
   // skipped it: a language switch kept the typed number and quietly put it back under +966.
   Object.keys(_snap).forEach(id=>{const el=document.getElementById(id);if(el)el.value=_snap[id];});
+  _idInput(document.getElementById('a-identifier'));
   S._authRenderMode=mode;
 }
 
@@ -7393,7 +7413,7 @@ function switchAuthMode(mode){S.authMode=mode;if(mode!=='forgot'){S.forgotStep=1
 // Gender pills: male turns blue, female turns pink when selected (cu-g-male / cu-g-female in styles.css).
 function _genderBtnCls(which,sel){return which==='male'&&sel==='male'?'cu-f1 cu-g-male':which==='female'&&sel==='female'?'cu-f1 cu-g-female':'cu-f1';}
 function setSignupGender(g){
-  S.signupGender=g;
+  S.signupGender=g;_fieldOk(document.getElementById('sgn-row'));
   const m=document.getElementById('sgn-male'),f=document.getElementById('sgn-female');
   if(m){m.classList.toggle('active',g==='male');m.classList.toggle('cu-g-male',g==='male');m.setAttribute('aria-pressed',String(g==='male'));}
   if(f){f.classList.toggle('active',g==='female');f.classList.toggle('cu-g-female',g==='female');f.setAttribute('aria-pressed',String(g==='female'));}
@@ -7423,15 +7443,16 @@ function _tickSet(id,on){
 // is required, the second waits behind "Add a second contact" (S.suEm2) and is all three boxes or none.
 // doSignup saves them once the account exists (customer_set_emergency, customer_set_emergency2).
 function _suEmBoxes(pre){
+  const rq=pre==='su-em-'?' required aria-required="true"':'',last=pre==='su-em2-'||!S.suEm2; // the last box of the form says Done, every other one Next
   return`<div class="auth-field"><label for="${pre}name">${t('emName')} &nbsp;<span class="cu-req">*</span></label>
-      <input id="${pre}name" type="text" autocapitalize="words" autocomplete="off" maxlength="80" data-on-input="${_on("_nameInput",_EL)}"></div>
+      <input id="${pre}name" type="text" autocapitalize="words" autocomplete="off" maxlength="80" data-on-input="${_on("_nameInput",_EL)}"${rq} enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
     <div class="auth-field"><label for="${pre}phone">${t('emPhone')} &nbsp;<span class="cu-req">*</span></label>
       <div class="auth-cc-row">
-        <select id="${pre}cc" aria-label="${esc(t('a11yDialCode'))}">${_ccOpts('+966')}</select>
-        <input id="${pre}phone" type="tel" inputmode="tel" autocomplete="off" placeholder="5x xxx xxxx" data-on-input="${_on("fmtPhoneInput",_EL)}">
+        <select id="${pre}cc" data-cc-named aria-label="${esc(t('a11yDialCode'))}">${_ccOpts('+966',true)}</select>
+        <input id="${pre}phone" type="tel" inputmode="tel" autocomplete="off" placeholder="5x xxx xxxx" data-on-input="${_on("fmtPhoneInput",_EL)}"${rq} enterkeyhint="${last?'done':'next'}" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"emphone")}">
       </div></div>
     <div class="auth-field"><label for="${pre}rel">${t('emRelation')} &nbsp;<span class="cu-req">*</span></label>
-      <select id="${pre}rel"><option value="">${t('emPick')}</option>${EM_RELS.map(k=>`<option value="${k}">${esc(t('emRel_'+k))}</option>`).join('')}</select></div>`;
+      <select id="${pre}rel"${rq}><option value="">${t('emPick')}</option>${EM_RELS.map(k=>`<option value="${k}">${esc(t('emRel_'+k))}</option>`).join('')}</select></div>`;
 }
 function _suEmHtml(){
   return`<div class="auth-em" role="group" aria-labelledby="su-em-t">
@@ -7447,16 +7468,16 @@ function _suEmHtml(){
 }
 function _suEm2Open(){S.suEm2=true;renderAuthModal();setTimeout(()=>{const el=document.getElementById('su-em2-name');if(el)try{el.focus();}catch(_){}},0);}
 // The second contact as typed: null when all three boxes are empty, else what _emRead says.
-function _suEm2Read(own,first){
+function _suEm2Read(own,first,all){
   const v=k=>String((document.getElementById('su-em2-'+k)||{}).value||'').trim();
   if(!S.suEm2||(!v('name')&&!v('phone')&&!v('rel')))return null;
-  return _emRead('su-em2-',own,first);
+  return _emRead('su-em2-',own,first,all);
 }
 function _signupConsentHtml(){
   return _tickHtml('su-ack',!!S.signupAck,t('privacyAckOpt').replace('{0}',_privacyLink()),'toggleSignupAck',true)
     +_tickHtml('su-news',!!S.signupRideNews,t('rideNewsOpt'),'toggleSignupRideNews',false);
 }
-function toggleSignupAck(){S.signupAck=!S.signupAck;_tickSet('su-ack',S.signupAck);}
+function toggleSignupAck(){S.signupAck=!S.signupAck;_tickSet('su-ack',S.signupAck);_fieldOk(document.getElementById('su-ack'));}
 function toggleSignupRideNews(){S.signupRideNews=!S.signupRideNews;_tickSet('su-news',S.signupRideNews);}
 // Both answers through one token-checked RPC. privacy is a notice version to record as
 // confirmed, rideNews true/false the ride-news answer; leave either null to only read.
@@ -7594,16 +7615,10 @@ function requestAccountDeletion(){
   confirmDialog({title:t('delConfirmTitle'),body:esc(t('delConfirmBody')),confirmLabel:t('delConfirmBtn'),confirmClass:'btn-red',onConfirm:()=>_delSet(true)});
 }
 function withdrawAccountDeletion(){return _delSet(false);}
+// A native checkbox (2026-12-08): the box drawn beside it follows :checked in the stylesheet.
 function toggleRememberMe(){
-  S.rememberMe=!S.rememberMe;
-  const box=document.getElementById('rm-box');
-  const lbl=document.getElementById('rm-lbl');
-  if(!box)return;
-  box.style.borderColor=S.rememberMe?'var(--green)':'rgba(var(--tint-rgb),.2)';
-  box.style.background=S.rememberMe?'var(--green)':'transparent';
-  box.innerHTML=S.rememberMe?`<svg aria-hidden="true" width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4l3.5 3.5L11 1" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
-  if(lbl)lbl.style.color=S.rememberMe?'var(--text)':'var(--muted-l)';
-  const row=document.getElementById('rm-row');if(row)row.setAttribute('aria-checked',S.rememberMe?'true':'false');
+  const cb=document.getElementById('rm-cb');
+  S.rememberMe=cb?!!cb.checked:!S.rememberMe;
 }
 
 function authErr(msg){const el=document.getElementById('auth-err');if(el){el.textContent=msg;if(msg){try{el.scrollIntoView({block:'center',behavior:_sb()});}catch(e){}}}}
@@ -7696,11 +7711,14 @@ function _pwEyeBtn(){return`<button type="button" class="pw-eye" aria-pressed="f
 function _vBlur(el,kind){
   if(!el)return true;
   const v=(el.value||'').trim();
-  if(!v){_fieldOk(el);return true;}
+  if(!v)return true; // and a message already under an empty box (a required one, from the submit) stays until something is typed
   let msg='';
   if(kind==='name'&&v.split(/\s+/).length<2)msg=t('errEnterName');
+  else if(kind==='part'&&!_nameCharsOk(v))msg=t('errNameChars');
+  else if(kind==='part'&&!_namePartsOk(v))msg=t('errNameShort');
+  else if(kind==='emphone'&&_asciiDigits(v).replace(/\D/g,'').length<8)msg=t('errEmPhone');
   else if(kind==='email'&&!/^[^\s@<>"'()]+@[^\s@<>"'()]+\.[^\s@<>"'()]+$/.test(v))msg=t('errValidEmail');
-  else if(kind==='phone'&&v.replace(/\D/g,'').length<8)msg=t('errValidPhone');
+  else if(kind==='phone'&&_asciiDigits(v).replace(/\D/g,'').length<8)msg=t('errValidPhone');
   else if(kind==='pwd'&&_pwdBad(el.value))msg=_pwdErr(el.value);
   else if(kind==='height'){const h=parseInt(_asciiDigits(v));if(isNaN(h)||h<100||h>250)msg=t('errValidHeightCm');} // ١٧٠ is 170 (row 6)
   if(msg){_fieldErr(el,msg);return false;}
@@ -7822,7 +7840,7 @@ function _nameErr3(first,middle,last){
 // No quote, angle bracket or backtick either: these URLs go into href="..." attributes, and one
 // carrying a " closed the attribute and could add its own handler to a customer's ticket.
 function _safeUrl(v){const s=_cleanIdent(v).slice(0,500);return /^https?:\/\/[^\s"<>`]+$/i.test(s)?s:'';}
-function _asciiDigits(v){return String(v==null?'':v).replace(/[٠-٩]/g,c=>String.fromCharCode(c.charCodeAt(0)-1584)).replace(/[۰-۹]/g,c=>String.fromCharCode(c.charCodeAt(0)-1728));}
+function _asciiDigits(v){return String(v==null?'':v).replace(/[٠-٩]/g,c=>String.fromCharCode(c.charCodeAt(0)-1584)).replace(/[۰-۹]/g,c=>String.fromCharCode(c.charCodeAt(0)-1728)).replace(/[०-९]/g,c=>String.fromCharCode(c.charCodeAt(0)-2358)).replace(/[০-৯]/g,c=>String.fromCharCode(c.charCodeAt(0)-2486));} // Arabic, Persian, Devanagari and Bengali digits (2026-12-08)
 // The country codes the pickers offer, as digits. They are prefix-free (no code begins
 // another), so the first one a run of digits starts with is the only one it can start with.
 const _CC_DIGITS=new Set(COUNTRY_CODES.map(([c])=>c.slice(1)));
@@ -7950,40 +7968,50 @@ async function doSignup(){
   const name=_joinName(first,last);
   const email=_cleanIdent(document.getElementById('a-email')?.value||'').toLowerCase();
   const cc=document.getElementById('a-cc')?.value||'+966';
-  const phone=(document.getElementById('a-phone')?.value||'').replace(/\D/g,'');
+  const rawPhone=_asciiDigits(document.getElementById('a-phone')?.value||''); // as typed: +, 00, a leading 0, spaces and dashes are _normPhone's to read
+  const phone=rawPhone.replace(/\D/g,'');
   const pwd=(document.getElementById('a-pwd')?.value||'');
-  const _fe=(id,msg)=>{authErr(msg);_fieldErr(document.getElementById(id),msg);};
-  if(!_nameCharsOk(first)){_fe('a-first',t('errNameChars'));return;}
-  if(!_nameCharsOk(last)){_fe('a-last',t('errNameChars'));return;}
-  if(!_namePartsOk(first)){_fe('a-first',t('errNameShort'));return;}
-  if(!_namePartsOk(last)){_fe('a-last',t('errNameShort'));return;}
-  const _ne=_nameErr(first,last);
-  if(_ne){_fe(_ne==='last'?'a-last':'a-first',t('errEnterName'));return;}
-  if(!S.signupGender){authErr(t('errSelectGender'));return;}
-  if(!email){_fe('a-email',t('errEmailRequired'));return;}
-  if(!/^[^\s@<>"'()]+@[^\s@<>"'()]+\.[^\s@<>"'()]+$/.test(email)){_fe('a-email',t('errValidEmail'));return;}
-  if(!phone){_fe('a-phone',t('errPhoneRequired'));return;}
-  if(phone.length<8){_fe('a-phone',t('errValidPhone'));return;} // enforced at submit too — blur validation alone let short numbers through
-  if(_normPhone(phone,cc).replace(/\D/g,'').length>15){_fe('a-phone',t('errValidPhone'));return;} // the server takes 15 digits at most with the country code; more read as a connection error (bug hunt 2026-11-11)
-  {const pe=_pwdErr(pwd);if(pe){_fe('a-pwd',pe);return;}}
+  const _fe=(id,msg)=>{authErr(msg);const el=document.getElementById(id);_fieldErr(el,msg);try{if(el)el.focus();}catch(_){}};
+  // Every box is checked and every mistake shown at once, each beside its own box (2026-12-08; three
+  // mistakes used to cost three tries, one message at a time). The first one also goes to the alert
+  // line at the top, for a screen reader, and its box takes the focus.
+  const errs=[],_e=(id,msg)=>{if(!errs.some(x=>x[0]===id))errs.push([id,msg]);};
+  if(!_cleanIdent(first))_e('a-first',t('errEnterName'));else if(!_nameCharsOk(first))_e('a-first',t('errNameChars'));else if(!_namePartsOk(first))_e('a-first',t('errNameShort'));
+  if(!_cleanIdent(last))_e('a-last',t('errEnterName'));else if(!_nameCharsOk(last))_e('a-last',t('errNameChars'));else if(!_namePartsOk(last))_e('a-last',t('errNameShort'));
+  if(!errs.length){const _ne=_nameErr(first,last);if(_ne)_e(_ne==='last'?'a-last':'a-first',t('errEnterName'));}
+  if(!S.signupGender)_e('sgn-row',t('errSelectGender'));
+  if(!email)_e('a-email',t('errEmailRequired'));
+  else if(!/^[^\s@<>"'()]+@[^\s@<>"'()]+\.[^\s@<>"'()]+$/.test(email))_e('a-email',t('errValidEmail'));
+  if(!phone)_e('a-phone',t('errPhoneRequired'));
+  else if(phone.length<8||_normPhone(rawPhone,cc).replace(/\D/g,'').length>15)_e('a-phone',t('errValidPhone')); // the server takes 15 digits at most with the country code; more read as a connection error (bug hunt 2026-11-11)
+  {const pe=_pwdErr(pwd);if(pe)_e('a-pwd',pe);}
+  const heightRaw=parseInt(_asciiDigits(document.getElementById('a-height')?.value||''));
+  if(isNaN(heightRaw)||heightRaw<100||heightRaw>250)_e('a-height',t('errValidHeightCm'));
   // The emergency contact: the first required, a second only if added (both checked against this number)
-  const _own=_normPhone(phone,cc),em=_emRead('su-em-',_own,''),em2=em.err?null:_suEm2Read(_own,em.phone);
-  if(em.err){_fe(em.err[0],em.err[1]);return;}
-  if(em2&&em2.err){_fe(em2.err[0],em2.err[1]);return;}
-  if(!S.signupAck){authErr(t('privacyAckRequired'));document.getElementById('su-ack')?.focus();return;}
+  const _own=_normPhone(rawPhone,cc),em=_emRead('su-em-',_own,'',true),em2=_suEm2Read(_own,em.err?'':em.phone,true);
+  (em.errs||[]).forEach(x=>_e(x[0],x[1]));
+  ((em2&&em2.errs)||[]).forEach(x=>_e(x[0],x[1]));
+  if(!S.signupAck)_e('su-ack',t('privacyAckRequired'));
+  ['a-first','a-last','sgn-row','a-email','a-phone','a-pwd','a-height','su-em-name','su-em-phone','su-em-rel','su-em2-name','su-em2-phone','su-em2-rel','su-ack'].forEach(id=>{if(!errs.some(x=>x[0]===id))_fieldOk(document.getElementById(id));});
+  if(errs.length){
+    errs.forEach(x=>_fieldErr(document.getElementById(x[0]),x[1]));
+    const top=document.getElementById('auth-err');if(top)top.textContent=errs[0][1];
+    const f0=document.getElementById(errs[0][0]==='sgn-row'?'sgn-male':errs[0][0]);
+    if(f0)try{f0.focus({preventScroll:true});(f0.closest('.auth-field')||f0).scrollIntoView({block:'center',behavior:_sb()});}catch(_){}
+    return;
+  }
+  authErr('');
   if(S._authBusy)return;S._authBusy=true;_authBtnBusy(true); // block double-submit / held-Enter key-repeat bursts that created duplicate accounts
-  const heightRaw=parseInt(document.getElementById('a-height')?.value||'');
-  if(isNaN(heightRaw)||heightRaw<100||heightRaw>250){authErr(t('errValidHeightCm'));_fieldErr(document.getElementById('a-height'),t('errValidHeightCm'));S._authBusy=false;_authBtnBusy(false);return;}
-  const fullPhone=phone?_normPhone(phone,cc):'';
+  const fullPhone=phone?_normPhone(rawPhone,cc):'';
   try{
     {
       // Pre-check email and phone separately so the error says WHICH one is taken
       // (the signup RPC's DUPLICATE covers both and used to always read "email exists").
       try{
         const{data:exE}=await sb.rpc('customer_exists',{p_email:email,p_phone:''});
-        if(exE===true){authErr(t('errEmailExists'));return;}
+        if(exE===true){_fe('a-email',t('errEmailExists'));return;}
         const{data:exP}=await sb.rpc('customer_exists',{p_email:'',p_phone:fullPhone});
-        if(exP===true){authErr(t('errPhoneExists'));return;}
+        if(exP===true){_fe('a-phone',t('errPhoneExists'));return;}
       }catch(e){}
       const height=isNaN(heightRaw)?null:heightRaw;
       const newId=uid();
@@ -8029,14 +8057,17 @@ async function doLogin(){
   const rawInput=_cleanIdent(document.getElementById('a-identifier')?.value||'');
   const identifier=rawInput.toLowerCase();
   const pwd=(document.getElementById('a-pwd')?.value||'');
-  if(!identifier){authErr(t('errEmailOrPhone'));return;}
-  if(!pwd){authErr(t('errPasswordRequired'));return;}
+  const _le=(id,msg)=>{authErr(msg);const el=document.getElementById(id);_fieldErr(el,msg);try{if(el)el.focus({preventScroll:true});}catch(_){}};
+  if(!identifier){_le('a-identifier',t('errEmailOrPhone'));return;}
+  if(!pwd){_le('a-pwd',t('errPasswordRequired'));return;}
+  // The dial code picked beside a number typed without one (_idInput); +966 while the picker is hidden.
+  const _lcc=document.getElementById('a-lcc'),loginCc=(_lcc&&!_lcc.hidden&&_lcc.value)||'+966';
   if(S._authBusy)return;S._authBusy=true;_authBtnBusy(true);
   try{
     {
       // The DB matches phone digits EXACTLY, so "0508…" / "508…" must be normalized to the
       // stored +966… form or phone login always fails with "invalid credentials".
-      const ident=identifier.includes('@')?identifier:(_normPhone(rawInput,'+966')||identifier);
+      const ident=identifier.includes('@')?identifier:(_normPhone(rawInput,loginCc)||identifier);
       const{data,error}=await _rpcResilient('customer_login',{p_identifier:ident,p_pwd:pwd});
       // A request that never arrived is a connection problem, not a wrong password. Safari names
       // it "TypeError: Load failed", which the old test here did not know, so iPhone riders on a
@@ -8046,7 +8077,7 @@ async function doLogin(){
       // The box has no country picker, so a number typed without its + is read as Saudi. One that
       // is not a Saudi mobile that way (an Egyptian 010…, a Pakistani 03…) can never match; say
       // that it needs its country code rather than calling the password wrong.
-      const _ccHint=ident!==identifier&&!/^\s*(\+|00)/.test(rawInput)&&!/^\+9665\d{8}$/.test(ident);
+      const _ccHint=loginCc==='+966'&&ident!==identifier&&!/^\s*(\+|00)/.test(rawInput)&&!/^\+9665\d{8}$/.test(ident);
       if(!customer){authErr(t(_ccHint?'errLoginPhoneCc':'errInvalidCredentials'));return;}
       S.loggedIn=customer;setSession(customer);S._pwdCheckedFor=null;_pwdMustCheck(customer);
       await loadData();
@@ -9970,22 +10001,51 @@ function _emSplitPhone(p){
   let best='';for(const [code] of COUNTRY_CODES){if(v.startsWith(code)&&code.length>best.length)best=code;}
   return best?{cc:best,local:v.slice(best.length)}:{cc:'+966',local:v.slice(1)};
 }
-function _ccOpts(sel){const on=_selOnce(sel);return CC_SHOWN.map(([code])=>`<option value="${code}"${on(code)?' selected':''}>${code}</option>`).join('');}
+function _ccOpts(sel,named){
+  const on=_selOnce(sel);
+  if(named)return _ccNamedRows().map(([code,nm])=>`<option value="${code}" data-n="${esc(nm)}"${on(code)?' selected':''}>${code}</option>`).join('');
+  return CC_SHOWN.map(([code])=>`<option value="${code}"${on(code)?' selected':''}>${code}</option>`).join('');
+}
+// A dial-code picker that names its countries (2026-12-08: the list was bare numbers, so a rider from
+// abroad had to know their code and find it among them): select[data-cc-named], on Sign in and Create
+// account. The names are the nationality list's, in the rider's language, in alphabetical order, with
+// Saudi Arabia first and again in its own place. The closed picker has room for the code alone, so each
+// option reads "+20" until the picker is touched or focused and "Egypt +20" while it is open.
+let _ccNamedMemo=null;
+function _ccNamedRows(){
+  const lang=(S&&S.lang)||'en';
+  if(_ccNamedMemo&&_ccNamedMemo.lang===lang)return _ccNamedMemo.rows;
+  const en=Object.fromEntries(NATIONALITIES);
+  const rows=COUNTRY_CODES.map(([code,iso,own])=>[code,code==='+1'?nationalityLabel('United States')+' / '+nationalityLabel('Canada'):en[iso]?nationalityLabel(en[iso]):own]);
+  let cmp=(a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0;
+  try{const c=new Intl.Collator(lang);cmp=(a,b)=>c.compare(a[1],b[1]);}catch(e){}
+  const out=[rows[0],...rows.slice().sort(cmp)]; // COUNTRY_CODES opens with Saudi Arabia
+  _ccNamedMemo={lang,rows:out};
+  return out;
+}
+function _ccNames(sel,on){
+  if(!sel||sel.tagName!=='SELECT'||!sel.hasAttribute('data-cc-named')||!!sel._ccOn===on)return;
+  sel._ccOn=on;
+  for(const o of sel.options){const n=o.getAttribute('data-n');o.textContent=on&&n?n+' '+o.value:o.value;}
+}
+['focusin','pointerdown','touchstart','keydown'].forEach(tp=>document.addEventListener(tp,e=>_ccNames(e.target,true),true));
+['change','focusout'].forEach(tp=>document.addEventListener(tp,e=>_ccNames(e.target,false),true));
 // The contact as typed: {name, phone, rel} or {err:[field id, message]}. Its number may not be the
 // rider's own (the database says em_self), nor the other contact's, other (em_same, 20261007150000).
-function _emRead(pre,own,other){
+// all: every box's mistake comes back too, as errs (Create account shows them together).
+function _emRead(pre,own,other,all){
   const g=id=>document.getElementById(pre+id),D=pre==='run-em-'?_runD():pre==='acc-em2-'?(S._accEm2D||{}):(S._accEmD||{});
   const v=k=>{const el=g(k);return String(el?el.value:(D['em'+k]??''));};
   const n=_nameClean(v('name')),ph=_normPhone(v('phone'),v('cc')||'+966'),rel=v('rel');
-  if([...n].length<2)return{err:[pre+'name',t('errEmName')]};
-  if(!_nameCharsOk(n))return{err:[pre+'name',t('errNameChars')]};
-  if(!_namePartsOk(n))return{err:[pre+'name',t('errNameShort')]};
-  if(!/^\+?[0-9]{8,15}$/.test(ph))return{err:[pre+'phone',t('errEmPhone')]};
-  const o=String(own||'').replace(/\D/g,'');
-  if(o.length>=8&&ph.replace(/\D/g,'').slice(-9)===o.slice(-9))return{err:[pre+'phone',t('errEmSelf')]};
-  const x=String(other||'').replace(/\D/g,'');
-  if(x.length>=8&&ph.replace(/\D/g,'').slice(-9)===x.slice(-9))return{err:[pre+'phone',t('errEmSame')]};
-  if(!EM_RELS.includes(rel))return{err:[pre+'rel',t('errEmRelation')]};
+  const errs=[],pd=ph.replace(/\D/g,''),o=String(own||'').replace(/\D/g,''),x=String(other||'').replace(/\D/g,'');
+  if([...n].length<2)errs.push([pre+'name',t('errEmName')]);
+  else if(!_nameCharsOk(n))errs.push([pre+'name',t('errNameChars')]);
+  else if(!_namePartsOk(n))errs.push([pre+'name',t('errNameShort')]);
+  if(!/^\+?[0-9]{8,15}$/.test(ph))errs.push([pre+'phone',t('errEmPhone')]);
+  else if(o.length>=8&&pd.slice(-9)===o.slice(-9))errs.push([pre+'phone',t('errEmSelf')]);
+  else if(x.length>=8&&pd.slice(-9)===x.slice(-9))errs.push([pre+'phone',t('errEmSame')]);
+  if(!EM_RELS.includes(rel))errs.push([pre+'rel',t('errEmRelation')]);
+  if(errs.length)return all?{err:errs[0],errs}:{err:errs[0]};
   return{name:n,phone:ph,rel};
 }
 // The three boxes, for the runner step (pre 'run-em-') and My Account (pre 'acc-em-'); ev is what
