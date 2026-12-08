@@ -1332,3 +1332,23 @@ test.describe('@customer:account race results, the import of a list of every con
     } finally { globalThis.fetch = real; }
   });
 });
+
+// Summer Splash Jeddah 2026's finisher badge (2026-12-08, the user: "create a badge only for summer splash"; migration
+// 20261209160000): a race medal with SPLASH struck on it, given when staff link a result on the post, held only.
+test.describe('@customer:account the Summer Splash badge', () => {
+  test('a race medal of its own, held only, named in every language', async ({ page }) => {
+    await stubSupabase(page, {});
+    await page.goto('/');
+    await waitForSb(page);
+    const b = await page.evaluate(`(()=>{const m=_bdgMedal('summer_splash','blue'),k=_bdgMedal('kaust_triathlon','blue');
+      return {sys:BD_SYS.summer_splash,held:BDG_HELD_ONLY.has('summer_splash'),race:m.includes('bdg-race'),word:m.includes('>SPLASH<'),
+        differ:m.replace(/bdgsp\\d+/g,'')!==k.replace(/bdgsp\\d+/g,''),en:[t('bdgSplash'),t('bdgSplashD')]};})()`);
+    expect(b).toEqual({ sys: ['summer_splash', 'blue', 'bdgSplash'], held: true, race: true, word: true, differ: true,
+      en: ['Summer Splash Finisher', 'Finished Summer Splash Jeddah 2026'] });
+    for (const l of ['fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']) {
+      const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', `${l}.json`), 'utf8'));
+      for (const k of ['bdgSplash', 'bdgSplashD', 'bdgSplashA']) expect(j[k], `${l} ${k}`).toBeTruthy();
+      expect(/[०-९০-৯۰-۹٠-٩]/.test(j.bdgSplashD), `${l} uses Latin digits`).toBe(false);
+    }
+  });
+});
