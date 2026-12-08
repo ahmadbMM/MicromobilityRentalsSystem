@@ -17669,9 +17669,10 @@ function _lqNightWatch(){
 // Customer page Back: step back inside the Reserve wizard first, otherwise return to
 // the landing event picker - the same path the browser Back button now walks.
 // Back shows inside a flow only (the UX round, 2026-12-08): the booking steps, an event's list of dates, a page of the
-// account, a page inside Community. On a tab's own first page (Bookings, Results, Community, the Account menu) it only
+// account, a page inside Community. On a tab's own first page (Bookings, Results, the Account menu) it only
 // went home and stood over the tab bar, so it is hidden there.
-function _custRoot(){const tb=S.custTab;return tb==='myrides'||tb==='rsec'||(tb==='members'&&!S._hubView)||(tb==='account'&&!(_accView()==='account'&&_accPage()));}
+// Community keeps the page's Back on its own first page too (the user, 2026-12-09: "bring back the Community Back button"; 2026-11-11 rule).
+function _custRoot(){const tb=S.custTab;return tb==='myrides'||tb==='rsec'||(tb==='account'&&!(_accView()==='account'&&_accPage()));}
 function _custBackSync(){const b=document.getElementById('cust-back-btn');if(b)b.hidden=S.view==='customer'&&_custRoot();}
 function custBack(){
   if(S.custTab==='account'&&_accView()==='account'&&_accPage()){_accBack();return;} // a page of the account: back to its menu
