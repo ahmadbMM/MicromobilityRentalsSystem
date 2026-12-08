@@ -1833,6 +1833,8 @@
   "spotsLeft": "natitira",
   "sendReceipt": "Resibo",
   "noHistory": "Walang rider na tumutugma sa kasalukuyang mga filter.",
+  "qNoneYet": "Wala pang rider",
+  "qEmptyClrSearch": "I-clear ang paghahanap",
   "assignBikeTitle": "Mag-assign ng Bisikleta",
   "assignedBikeLabel": "Naka-assign na Bisikleta",
   "confirmCheckin": "Kumpirmahin at Mag-check In",

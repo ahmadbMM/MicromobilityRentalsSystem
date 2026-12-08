@@ -1833,6 +1833,8 @@
   "spotsLeft": "libres",
   "sendReceipt": "Recibo",
   "noHistory": "Ningún ciclista coincide con los filtros actuales.",
+  "qNoneYet": "Aún no hay ciclistas",
+  "qEmptyClrSearch": "Borrar búsqueda",
   "assignBikeTitle": "Asignar bici",
   "assignedBikeLabel": "Bici asignada",
   "confirmCheckin": "Confirmar y registrar",

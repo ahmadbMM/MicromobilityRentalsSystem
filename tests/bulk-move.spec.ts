@@ -1,6 +1,9 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
+// bkx 19 (2026-12-08): a phone keeps the less-used selection actions behind the rows button; unfold it first
+const bulkTap = async (page: Page, sel: string) => { const mb = page.locator('#q-bulk .rq-bulkmb'); if (await mb.isVisible() && (await mb.getAttribute('aria-expanded')) !== 'true') await mb.click(); await page.locator(sel).click(); };
+
 // Staff Bookings round, 2026-11-18, item 2: "Move selected riders to another session. Tick riders, then 'Move 8 to...'.
 // Payments stay with them, the type caps are checked, and it's one server call with a log line per rider."
 // The bulk row's Move {0} counts the ticked riders still in line (never one on a bike); the dialog (desk part) picks the
@@ -61,7 +64,7 @@ const patches = (page: Page) => {
 const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(body) });
 async function openMove(page: Page, ticked: string[]) {
   await page.evaluate(`S.sfSelected=${JSON.stringify(ticked)};renderStaffQueue()`);
-  await page.locator('#bulk-move').click();
+  await bulkTap(page, '#bulk-move');
   const dlg = page.locator('#desk-sheet [role="dialog"]');
   await expect(dlg.locator('#bmv-go')).toBeVisible();
   return dlg;

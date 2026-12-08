@@ -1,6 +1,9 @@
 import { test, expect, type Page, type Request, type Route } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
+// bkx 19 (2026-12-08): a phone keeps the less-used selection actions behind the rows button; unfold it first
+const bulkTap = async (page: Page, sel: string) => { const mb = page.locator('#q-bulk .rq-bulkmb'); if (await mb.isVisible() && (await mb.getAttribute('aria-expanded')) !== 'true') await mb.click(); await page.locator(sel).click(); };
+
 // The staff review's second batch, desk part (2026-10-29; the review of 2026-10-28):
 // P10 an approval ride's request not approved yet stays out of Select all, the bulk Check in / No-show, a party's chain,
 //     Scan several and Express (S03-core3-05, S04-core4-04); Express holds back a waitlisted rider and a bike deposit, as the
@@ -88,7 +91,7 @@ test.describe('@staff:bookings b2-e requests not approved yet stay out of the fa
     await page.evaluate(`setStaffTab('queue');S.queueView='bookings';setSfSession('w1');toggleSfSelect('a1')`);
     const all = page.locator('#bulk-selall');
     await expect(all).toContainText('(3)'); // a1, a2 and the rider on the ride: never the three requests
-    await all.click();
+    await bulkTap(page, '#bulk-selall');
     expect((await page.evaluate('S.sfSelected.slice().sort()')) as string[]).toEqual(['a1', 'a2', 'in1']);
     // a request put on the selection some other way is dropped by the bar, and by the actions themselves
     await page.evaluate(`S.sfSelected.push('p1','p2','r1');renderStaffQueue()`);

@@ -1961,6 +1961,8 @@
   "spotsLeft": "বাকি",
   "sendReceipt": "রসিদ",
   "noHistory": "বর্তমান ফিল্টারের সঙ্গে কোনো রাইডার মেলে না।",
+  "qNoneYet": "এখনও কোনো রাইডার নেই",
+  "qEmptyClrSearch": "অনুসন্ধান মুছুন",
   "assignBikeTitle": "সাইকেল বরাদ্দ",
   "assignedBikeLabel": "বরাদ্দ করা সাইকেল",
   "confirmCheckin": "নিশ্চিত করে চেক ইন করুন",

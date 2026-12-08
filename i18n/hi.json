@@ -1833,6 +1833,8 @@
   "spotsLeft": "बची",
   "sendReceipt": "रसीद",
   "noHistory": "मौजूदा फ़िल्टर से कोई राइडर मेल नहीं खाता।",
+  "qNoneYet": "अभी तक कोई राइडर नहीं",
+  "qEmptyClrSearch": "खोज साफ़ करें",
   "assignBikeTitle": "साइकिल सौंपें",
   "assignedBikeLabel": "सौंपी गई साइकिल",
   "confirmCheckin": "पुष्टि करें और चेक-इन करें",
