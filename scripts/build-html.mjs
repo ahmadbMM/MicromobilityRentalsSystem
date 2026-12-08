@@ -18,6 +18,7 @@ import {
 } from './split-staff.mjs';
 import { checkConfirmClass } from './check-confirm-class.mjs';
 import { checkStaffCss, loadAllow } from './check-staff-css.mjs';
+import { checkRiderCss, loadRiderAllow } from './check-rider-css.mjs';
 
 // Modularization foundation: logic can live in separate src/ files and be pulled in
 // at build time via `<!--include:path/to/file.js-->` markers. Inlining (not ES-module
@@ -478,7 +479,15 @@ const appCssRes = customerCss(riderSkins.css, out + '\n' + appCode + '\n' + ride
 {
   const c = checkStaffCss(cssSource, out + '\n' + appCode + '\n' + riderSideText, staffAll, loadAllow());
   if (c.offenders.length || c.stale.length) throw new Error(`build: styles.css's staff rules left their tokens (use --sf-fs-*, a weight of 400-600 and the --sf-r-* ladder, or add a reason to scripts/staff-css-allow.json):\n${c.offenders.map((o) => `  ${o.why}: ${o.sel} { ${o.prop}: ${o.value} }`).concat(c.stale.map((a) => `  allow-list entry matches nothing: ${a.sel} { ${a.prop}: ${a.value} }`)).join('\n')}`);
-  console.log(`build: staff CSS on its tokens (type scale, weights <= 600, radius ladder; ${c.allowed} listed exceptions)`);
+  console.log(`build: staff CSS on its tokens (type scale, weights <= 600, radius ladder, colours, z-index ladder; ${c.allowed} listed exceptions)`);
+}
+// ── Rider rules stay on the type scale, the radius ladder and 44px controls (the UX round's token sweep, 2026-12-08) ──
+// scripts/check-rider-css.mjs; the exceptions with their reasons are in scripts/rider-css-allow.json, the rules the sweep
+// left as they were in scripts/rider-css-baseline.json (a list that only shrinks).
+{
+  const c = checkRiderCss(cssSource, out + '\n' + appCode + '\n' + riderSideText, staffAll, loadRiderAllow());
+  if (c.offenders.length || c.stale.length) throw new Error(`build: styles.css's rider rules left their tokens (use a --fs-* step, an --r-* step and 44px controls, or add a reason to scripts/rider-css-allow.json):\n${c.offenders.map((o) => `  ${o.why}: ${o.sel} { ${o.prop}: ${o.value} }`).concat(c.stale.map((a) => `  allow-list entry matches nothing (take it out of scripts/rider-css-allow.json or rider-css-baseline.json): ${a.sel} { ${a.prop}: ${a.value} }`)).join('\n')}`);
+  console.log(`build: rider CSS on its tokens (type scale, radius ladder, 44px controls; ${c.allowed} listed exceptions)`);
 }
 const appHover = gateHover(appCssRes.css);
 const appCss = new CleanCSS({ level: 1 }).minify(appHover.css);

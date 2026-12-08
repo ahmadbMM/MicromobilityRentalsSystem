@@ -21001,22 +21001,24 @@ const _N6T_REC='cq_gs_recent',_N6T_KIND_TAB={booking:'queue',acct:'community',bi
 // whatever the language on screen (s10, item 29).
 const GS_AKA={dashboard:'لوحة القيادة',queue:'الحجوزات',waitlist:'قائمة الانتظار',sessions:'الجلسات',lockers:'الخزائن',cashier:'المبيعات till',store:'المتجر',payments:'المدفوعات',custombikes:'الدراجات المخصّصة',merch:'المنتجات',care:'رعاية العملاء',
   inventory:'المخزون',workshop:'الورشة',community:'الأشخاص accounts',badgereq:'طلبات الأوسمة',ask:'اسأل',testimonials:'الشهادات',surveys:'الاستبيانات',results:'النتائج',market:'السوق',ambassadors:'السفراء',volunteers:'المتطوعون',vendors:'الموردون',website:'الموقع',
-  catalog:'كتالوج الدراجات',messages:'الرسائل',analytics:'التحليلات',history:'السجل',team:'الفريق',settings:'الإعدادات',next:'تسجيل دخول التالي',walkin:'زيارة مباشرة',scan:'مسح التذكرة',newsess:'جلسة جديدة',closeout:'إنهاء الليلة'};
+  catalog:'كتالوج الدراجات',messages:'الرسائل',analytics:'التحليلات',history:'السجل',team:'الفريق',settings:'الإعدادات',reports:'التقارير',safety:'ملاحظات السلامة',chat:'الدردشة',next:'تسجيل دخول التالي',walkin:'زيارة مباشرة',scan:'مسح التذكرة',newsess:'جلسة جديدة',closeout:'إنهاء الليلة'};
 function _gsAka(k,lk){return(GS_AKA[k]||'')+' '+((LANG.en||{})[lk]||'');}
 // Ctrl K opens every sub-view too ("People › Applications", "Analytics › Ratings"): one per SUB_PATHS entry named here
 // (a section's own page is its Go to), each only where this account may open it.
-const GS_SUBS={queue:'petromin:ridersTitle',sessions:'table:ssLayTable cal:calViewCal',lockers:'reservations:lkViewRes units:lkViewUnits items:lkItems report:lkViewReport history:lkViewHist',
-  store:'products:stoProducts categories:spcVCats collections:spcVColls reports:spcVReports settings:spcVSettings',payments:'refunds:payOwed settings:paySettings',history:'log:logsTitle audit:auTitle exceptions:exTitle till:tillTitle access:piiTitle',
+const GS_SUBS={queue:'petromin:ridersTitle handover:hoTitle collect:coTitle',sessions:'table:ssLayTable cal:calViewCal sum:shSummary',lockers:'reservations:lkViewRes units:lkViewUnits items:lkItems report:lkViewReport history:lkViewHist',
+  store:'products:stoProducts stock:stoLowStock returns:stoReturns requests:stoRequests reviews:stoReviews codes:stoCodes cards:stoCards quotes:stoQuotes claims:stoClaims moves:stoVMoves suppliers:stoVSuppliers categories:spcVCats collections:spcVColls reports:spcVReports settings:spcVSettings',payments:'refunds:payOwed xp:payKXp settings:paySettings',history:'log:logsTitle audit:auTitle exceptions:exTitle till:tillTitle access:piiTitle incidents:incdTitle',
   inventory:'supplements:invSecSupplements equipment:invSecEquipment',
-  community:'accounts:commTabAccounts applications:commTabApplications learning:appsLearn flagged:commTabFlagged tags:amTagsTitle badges:mrBadgesTitle titles:ttTab activities:acTab birthdays:commTabBirthdays mentors:mtsTitle wallets:cwTabWallets referrals:commTabReferrals activity:custTabActivity followups:afuTab atrisk:arTab duplicates:commTabDuplicates',
+  community:'summary:shSummary accounts:commTabAccounts applications:commTabApplications learning:appsLearn flagged:commTabFlagged tags:amTagsTitle badges:mrBadgesTitle titles:ttTab activities:acTab birthdays:commTabBirthdays mentors:mtsTitle wallets:cwTabWallets referrals:commTabReferrals activity:custTabActivity followups:afuTab atrisk:arTab companies:cochsTab nationalities:nnTab tidy:ansTab sugtags:sgtTab duplicates:commTabDuplicates',
   catalog:'categories:catViewCats fields:catViewFields',vendors:'requests:vndVReq venues:vndVVen tiers:vndVTier feedback:vndVFb',
-  analytics:'revenue:anRevenue ridership:anRidership operations:anOperations fleet:anFleetSection months:anNavMonths ratings:anRatingsNav customers:anNavCustomers growth:anNavGrowth leaderboard:commTabLeaderboard community:anNavCommunity volunteers:tabVolunteers team:anNavTeam',
+  analytics:'revenue:anRevenue ridership:anRidership operations:anOperations fleet:anFleetSection months:anNavMonths ratings:anRatingsNav customers:anNavCustomers growth:anNavGrowth leaderboard:commTabLeaderboard distances:anNavDistances community:anNavCommunity cx:anNavCx reports:anNavReports volunteers:tabVolunteers team:anNavTeam',
   team:'parttimers:ptTab idbadges:ibgTab',volunteers:'applications:zaTab roster:tabPeople sessions:zvTabSessions hours:zrTabHours activity:zvTabActivity settings:zvTabSettings',settings:'business:setTabBusiness pricing:setTabPricing',
   market:'needs:mkVNeeds held:mkVHeld reports:mkVReports sellers:mkVSellers shops:mkVShops ours:mkVOurs commission:mkVCom checks:mkVChecks settings:mkVSet cats:mkVCats'}; // the Marketplace: the first half's views (MK-S1), then the second half's (MK-S2)
 // The views only some open, as their sections offer them: the admins' alone, History's money views by role, Analytics'
 // volunteers with the Volunteers section.
 function _gsSubOk(k,v){
-  const a=isAdmin(),c=a||_viewOk('cashier'),x={'history.audit':a,'history.exceptions':c,'history.till':c,'history.access':a||S.staffRole==='owner','community.duplicates':a,'store.products':a,'payments.settings':a,'analytics.team':a,'analytics.volunteers':_deskTabOk('volunteers'),'market.ours':!(S._mkCounts&&S._mkCounts.company_on===false)}[k+'.'+v];
+  const a=isAdmin(),c=a||_viewOk('cashier'),x={'history.audit':a,'history.exceptions':c,'history.till':c,'history.access':a||S.staffRole==='owner','community.duplicates':a,'store.products':a,'payments.settings':a,'analytics.team':a,'analytics.volunteers':_deskTabOk('volunteers'),'market.ours':!(S._mkCounts&&S._mkCounts.company_on===false),
+    // the views added to the palette in the UX round (2026-12-08), each where its section shows it
+    'queue.handover':!!GIVE_BIKE_STEP,'history.incidents':a,'analytics.cx':a||_deskTabOk('care'),'sessions.sum':_ssBlk('figs')}[k+'.'+v];
   return x!==false&&!!SUB_PATHS[k]&&_own(SUB_PATHS[k],v);
 }
 function _n6tCmds(){
@@ -21026,7 +21028,7 @@ function _n6tCmds(){
   if(edQ)act(t('scanBtn'),['_n6tCmd','scan'],'','T');
   if(_deskTabOk('sessions')&&_editOk('sessions'))act(String(t('newSession')).replace(/^\+\s*/,''),['_n6tCmd','newsess']);
   if(edQ){const sid=_currentSessId(),s=sid&&sid!=='all'?_sessGet(sid):null;if(s&&String(s.session_date||s.id).slice(0,10)===todayStr()&&_coCount(sid))act(t('gsCmdCloseOut'),['_n6tCmd','closeout',sid],_evName(s));}
-  [..._staffSections(),'settings'].filter(_deskTabOk).forEach(k=>{
+  [..._staffSections(),'reports','settings'].filter(_deskTabOk).forEach(k=>{ // Reports sits on the rail but outside _staffSections() (scripts/check-staff-sections.mjs)
     const nm=k==='settings'?t('tabSettings'):_sectionName(k),lk=k==='settings'?'tabSettings':SECTION_KEY[k],g=_n6uGoKey(k);
     const par=PPL_DESK.includes(k)?'community':_own(SEC_FOLD,k)?SEC_FOLD[k]:''; // a folded view says where it lives: "People › Chat", "Store › Merch"
     out.push({k:'gsKindGo',l:par?_sectionName(par)+' › '+nm:nm,go:['_n6tCmd','go',k],sc:g?'G '+g.toUpperCase():'',a:_gsAka(k,lk)});
@@ -36007,7 +36009,7 @@ function renderResults(){
   else if(!S._rsx)body=S._rsxErr?_loadErr(t('errConnection'),_on('_rsxLoad',true)):_ldg();
   else body=`<div class="tsm-top-acts rsx-top">${_editOk('results')?`<button type="button" class="btn-sm btn-primary rsx-new" data-on-click="${_on('_rsxEdit','')}">${esc(t('rsxNew'))}</button>`:''}</div>
     <div id="rsx-list">${S._rsx.length?S._rsx.map(_rsxRow).join(''):`<div class="am-meta tsm-none">${esc(t('rsxNone'))}</div>`}</div>`;
-  el.innerHTML=`<h1 class="page-title">${esc(t('rsxTitle'))}</h1>${_pplDeskHead('results')}<div class="form-section ws-mt0">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('rsxTitle')))}${_pplDeskHead('results')}<div class="form-section ws-mt0">${body}</div>`;
 }
 // Results and links (2026-12-06, migration 20261207003000): a post's whole race edited by hand or loaded from the organiser's
 // page, and its rows linked to accounts. Its own file, fetched when first opened (staff-results.js, RSXM_V); S._rsxm = {id, ...}
@@ -86727,7 +86729,7 @@ function renderBadgeRequests(){
   _bdrLoad();_bdgLoad(); // the badges and who holds them: Give, and "Already holds this badge"
   const W=_bdrV(),rows=S._bdrRows;
   const a=document.activeElement,fid=a&&a.id&&el.contains(a)&&/^(bdr-q|bdr-n-\d+)$/.test(a.id)?a.id:'',pos=fid?a.selectionStart:null; // a search or a note in use
-  const head=`<h1 class="page-title">${t('bdrStTitle')}</h1><div class="page-sub">${t('bdrStSub')}</div>${_pplDeskHead('badgereq')}`;
+  const head=`${_secHead(t('bdrStTitle'),t('bdrStSub'))}${_pplDeskHead('badgereq')}`;
   let body;
   if(S._bdrGone)body=_emptyState(t('bdrStNoDb'));
   else if(!rows)body=S._bdrErr?_loadErr(t('errConnection'),_on("_bdrLoad",true)):skeletonList();

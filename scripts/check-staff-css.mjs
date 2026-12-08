@@ -6,14 +6,23 @@
 // scripts/split-staff.mjs) it fails on:
 //   - a font-size (or a font shorthand) with a raw px length outside a var() (a token, or a token with a px fallback, passes);
 //   - a font-weight above 600 (700, 800, 900, bold, bolder);
-//   - a border-radius with a length off the ladder (0, 4, 8, 12, 14, 16 and 999px or more, 50% / 100%, var() pass).
+//   - a border-radius with a raw length (since the token sweep of 2026-12-08; it allowed the ladder's own numbers before):
+//     0, 50% / 100% and var() pass, every other length names an --sf-r-* step;
+//   - a raw hex colour outside a custom property (the token sweep: a colour is named once, as an --sf-* or other token,
+//     and the rules use var(); declaring a token with a hex value is where colours live, so -- properties pass);
+//   - a raw z-index number (the token sweep: the staff layers stand on the --z-* ladder at the top of styles.css; 0,
+//     auto and var() pass).
 // The few intentional exceptions are listed in scripts/staff-css-allow.json, each with its reason: { "sel": a piece of
 // the selector, "prop", "value": the declared value, "why" }. An entry that no longer matches anything fails too, so the
 // list never keeps an exception the CSS dropped.
+// The rules written before the token sweep that still carry a raw hex colour or radius are listed in
+// scripts/staff-css-baseline.json, in the same form: a list that only shrinks (an entry whose rule changes no longer
+// matches and fails as stale; take it out, and the changed rule then has to use a token). Write it again with
+// `node scripts/check-staff-css.mjs --write-baseline` only when a merge renamed selectors, never to let a new rule in.
 //
 // Usage: node scripts/check-staff-css.mjs [--stats]   (reads the built index.html, app.js, staff.js and staff-parts/;
 // exit 1 on any offender). The build runs it on the texts it has just built (build-html.mjs).
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cssTokens, splitSelectors, staffSelTest, requiredNames } from './split-staff.mjs';
 
@@ -75,9 +84,12 @@ export function badDecl(prop, value) {
     for (const m of v.matchAll(/(-?\d*\.?\d+)(px|rem|em)\b/g)) {
       const px = Number(m[1]) * (m[2] === 'px' ? 1 : 16);
       if (!LADDER.has(px) && px < 999) return 'radius off the ladder';
+      if (px !== 0) return 'raw radius';
     }
     return '';
   }
+  if (prop === 'z-index') return /^-?\d+$/.test(v) && v !== '0' ? 'raw z-index' : '';
+  if (!prop.startsWith('--') && /#[0-9a-f]{3,8}\b/i.test(v.replace(/url\((?:[^()]|\([^()]*\))*\)/g, 'URL'))) return 'raw hex colour';
   return '';
 }
 
@@ -103,7 +115,9 @@ export function checkStaffCss(css, customerText, staffText, allow) {
   const all = staffCssOffenders(css, staffRuleTest(customerText, staffText));
   const used = new Set();
   const offenders = all.filter((o) => {
-    const i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && o.sel.includes(a.sel));
+    // the entry naming the whole selector first, so a shorter entry that is a piece of it does not take its place
+    let i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && o.sel === a.sel);
+    if (i < 0) i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && o.sel.includes(a.sel));
     if (i >= 0) { used.add(i); return false; }
     return true;
   });
@@ -111,8 +125,11 @@ export function checkStaffCss(css, customerText, staffText, allow) {
   return { offenders, stale, allowed: used.size };
 }
 
-export function loadAllow(url = new URL('./staff-css-allow.json', import.meta.url)) {
+export const BASELINE_URL = new URL('./staff-css-baseline.json', import.meta.url);
+export const BASELINE_WHY = 'Written before the token sweep of 2026-12-08, which left it as it was: move it onto a token when the rule is next touched.';
+export function loadAllow(url = new URL('./staff-css-allow.json', import.meta.url), baseline = BASELINE_URL) {
   const list = JSON.parse(readFileSync(url, 'utf8'));
+  if (baseline) list.push(...JSON.parse(readFileSync(baseline, 'utf8')).map((b) => ({ ...b, why: b.why || BASELINE_WHY })));
   for (const a of list) if (!a.sel || !a.prop || !a.value || !a.why) throw new Error(`staff-css-allow.json: every entry names sel, prop, value and why: ${JSON.stringify(a)}`);
   return list;
 }
@@ -121,8 +138,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = new URL('../', import.meta.url);
   const rd = (p) => readFileSync(new URL(p, root), 'utf8');
   const parts = readdirSync(new URL('staff-parts/', root)).filter((f) => f.endsWith('.js')).map((f) => rd('staff-parts/' + f));
-  const rparts = readdirSync(new URL('rider-parts/', root)).filter((f) => f.endsWith('.js')).map((f) => rd('rider-parts/' + f)); // the rider parts' classes are the customer's, as the build reads them
-  const css = rd('styles.css'), cust = rd('index.html') + '\n' + rd('app.js') + '\n' + rd('rider-survey.js') + '\n' + rparts.join('\n'), staff = rd('staff.js') + '\n' + parts.join('\n');
+  // the rider parts' classes are the customer's, as in the build (build-html.mjs, riderSideText)
+  let riderParts = ''; try { riderParts = readdirSync(new URL('rider-parts/', root)).filter((f) => f.endsWith('.js')).map((f) => rd('rider-parts/' + f)).join('\n'); } catch { /* not built yet */ }
+  const css = rd('styles.css'), cust = rd('index.html') + '\n' + rd('app.js') + '\n' + rd('rider-survey.js') + '\n' + riderParts, staff = rd('staff.js') + '\n' + parts.join('\n');
   if (process.argv.includes('--stats')) {
     const isStaff = staffRuleTest(cust, staff); const n = { size: new Map(), weight: new Map(), radius: new Map() };
     (function walk(text) {
@@ -134,6 +152,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       }
     })(css);
     for (const k of Object.keys(n)) console.log(k, [...n[k]].sort((a, b) => b[1] - a[1]).map(([v, c]) => `${v} x${c}`).join(' | '));
+  }
+  if (process.argv.includes('--write-baseline')) {
+    // the offenders the hand-written allow-list does not name, written as the baseline (see the head of this file)
+    const all = staffCssOffenders(css, staffRuleTest(cust, staff)), own = loadAllow(undefined, null);
+    const rest = all.filter((o) => !own.some((a) => a.prop === o.prop && a.value === o.value && o.sel.includes(a.sel)));
+    const seen = new Set(), rows = [];
+    for (const o of rest) { const k = JSON.stringify([o.sel, o.prop, o.value]); if (!seen.has(k)) { seen.add(k); rows.push({ sel: o.sel, prop: o.prop, value: o.value }); } }
+    writeFileSync(BASELINE_URL, '[\n' + rows.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n]\n');
+    console.log(`check-staff-css: wrote ${rows.length} baseline entr(ies)`);
   }
   const r = checkStaffCss(css, cust, staff, loadAllow());
   for (const o of r.offenders) console.log(`${o.why}: ${o.sel} { ${o.prop}: ${o.value} }`);

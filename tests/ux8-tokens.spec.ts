@@ -1,0 +1,107 @@
+import { test, expect, type Page } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { stubSupabase, loginCustomer, unlockStaff, waitForSb, staffReady } from './helpers/supabase';
+
+// The UX round's token sweep and build guards (2026-12-08; reports/Staff and booking app UX review.md, "A token sweep completes
+// text scaling and stops the 44 px regressions" and "New sections skip the shared patterns within days of each tidy").
+
+const run = (file: string, code: string) => execFileSync(process.execPath, ['--input-type=module', '-e', `import * as m from './scripts/${file}'; ${code}`], { encoding: 'utf8' });
+
+test.describe('the build checks', () => {
+  test('rider CSS: a raw px size, an in-scale calc(), a raw radius and a control under 44px are refused; tokens pass', () => {
+    const cases: [string, string, string, boolean][] = [
+      ['font-size', '14px', '.x', true], ['font-size', 'var(--fs-15)', '.x', false], ['font-size', 'var(--fs-15,14px)', '.x', false],
+      ['font-size', 'calc(22 * var(--fs-u))', '.x', true], ['font-size', 'calc(60 * var(--fs-u,1px))', '.x', false],
+      ['font', '600 13px/1.2 inherit', '.x', true], ['border-radius', '10px', '.x', true], ['border-radius', 'var(--r-tile,10px)', '.x', false],
+      ['border-radius', '50%', '.x', false], ['border-radius', '0', '.x', false],
+      ['min-height', '36px', '.rsb-tab', true], ['min-height', '44px', '.rsb-tab', false], ['height', '32px', 'button.go', true],
+      ['height', '20px', '.rsb-tab::after', false], ['height', '20px', '.rsb-mark', false],
+    ];
+    const got = JSON.parse(run('check-rider-css.mjs', `console.log(JSON.stringify(${JSON.stringify(cases)}.map(([p, v, s]) => m.badRiderDecl(p, v, s) !== '')))`));
+    expect(got).toEqual(cases.map((c) => c[3]));
+  });
+  test('staff CSS: a raw hex colour, a raw z-index and a raw radius are refused; a token and a token\'s own hex pass', () => {
+    const cases: [string, string, boolean][] = [
+      ['color', '#123019', true], ['color', 'var(--sf-ink,#111)', false], ['--sf-chip-bg', '#f2f2ec', false], ['background', 'url(#grad)', false],
+      ['z-index', '250', true], ['z-index', 'var(--z-stack)', false], ['z-index', '0', false], ['z-index', 'auto', false],
+      ['border-radius', '8px', true], ['border-radius', 'var(--sf-r-ctl)', false],
+    ];
+    const got = JSON.parse(run('check-staff-css.mjs', `console.log(JSON.stringify(${JSON.stringify(cases)}.map(([p, v]) => m.badDecl(p, v) !== '')))`));
+    expect(got).toEqual(cases.map((c) => c[2]));
+  });
+  test('styles.css as it stands: no rider offender, no stale entry, and every exception gives its reason', () => {
+    const out = execFileSync(process.execPath, ['scripts/check-rider-css.mjs'], { encoding: 'utf8' });
+    expect(out).toMatch(/check-rider-css: 0 offender\(s\), 0 stale allow-list entr\(ies\), \d+ allowed/);
+    const allow = JSON.parse(run('check-rider-css.mjs', `console.log(JSON.stringify(m.loadRiderAllow(null)))`)) as { why: string }[];
+    for (const a of allow) expect(a.why.length).toBeGreaterThan(20);
+  });
+  test('the section check: no gap today, and a section left out of the palette, GS_AKA and the axe gate is named', () => {
+    expect(execFileSync(process.execPath, ['scripts/check-staff-sections.mjs'], { encoding: 'utf8' })).toContain('check-staff-sections: 0 gap(s)');
+    const gaps = JSON.parse(run('check-staff-sections.mjs', `import { readFileSync } from 'node:fs';
+      const src = readFileSync('app.src.html', 'utf8').replace('data-stab="settings"', 'data-stab="settings"></button><button data-stab="newsec"');
+      const a11y = readFileSync('tests/a11y.spec.ts', 'utf8').replace("'results'] as const", "] as const");
+      console.log(JSON.stringify(m.staffSectionGaps(src, a11y)))`)) as string[];
+    expect(gaps).toEqual(expect.arrayContaining([
+      expect.stringContaining('"newsec" is not in the palette'), expect.stringContaining('"newsec" has no Arabic search name'),
+      expect.stringContaining('axe gate: the section "newsec"'), expect.stringContaining('axe gate: the section "results"')]));
+  });
+});
+
+const S1 = '2099-02-01';
+const sessions = [{ id: S1, session_date: S1, day: 'Sunday', status: 'open', capacity: 10, created_at: 1, location: 'JCC', bike_slots: '{"_time":"21:00 - 23:00","_total":10}' }];
+async function rider(page: Page) {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await stubSupabase(page, { sessions, 'rpc:list_sessions': sessions, queue_entries: [], bikes: [], customers: [] });
+  await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
+  await page.goto('/');
+  await waitForSb(page);
+  await page.evaluate(`setCustTab('account')`);
+  await expect(page.locator('#tab-account .acc-row').first()).toBeVisible();
+}
+const px = (page: Page, sel: string, prop: string) => page.locator(sel).first().evaluate((el, p) => parseFloat(getComputedStyle(el).getPropertyValue(p)), prop);
+
+test.describe('the rider scale in rem', () => {
+  test('at the browser\'s default the sizes are the design\'s; a phone\'s larger text (a larger root) makes them larger', async ({ page }) => {
+    await rider(page);
+    expect(await page.evaluate(`getComputedStyle(document.body).getPropertyValue('--fs-u').trim()`)).toBe('.0625rem');
+    const row = '#tab-account .acc-row';
+    const base = await px(page, row, 'font-size');
+    expect(await page.evaluate(`parseFloat(getComputedStyle(document.body).getPropertyValue('--fs-17'))||getComputedStyle(document.body).getPropertyValue('--fs-17')`)).toBeTruthy();
+    await page.addStyleTag({ content: 'html{font-size:20px}' }); // an Android phone's text size at 125%
+    await expect.poll(() => px(page, row, 'font-size')).toBeCloseTo(base * 1.25, 1);
+  });
+  test('the secondary ink on the darkest surface reads 4.5:1: the account switch takes the deeper ink and green there', async ({ page }) => {
+    await rider(page);
+    const ink = await page.locator('#tab-account .acc-views').evaluate((el) => getComputedStyle(el).getPropertyValue('--ink-3').trim());
+    expect(ink.toUpperCase()).toBe('#66635B');
+  });
+});
+
+test.describe('@staff the sections share the patterns', () => {
+  const SECTIONS = ['dashboard', 'queue', 'waitlist', 'sessions', 'lockers', 'care', 'safety', 'volunteers', 'inventory', 'workshop', 'catalog', 'cashier',
+    'payments', 'store', 'custombikes', 'merch', 'community', 'market', 'vendors', 'ambassadors', 'website', 'messages', 'analytics', 'history', 'reports', 'team', 'settings',
+    'chat', 'ask', 'badgereq', 'testimonials', 'surveys', 'results'];
+  test('every section draws its header with _secHead, and Ctrl K offers Reports and the views added to it (the Store and Payments views are checked in the source)', async ({ page }) => {
+    test.setTimeout(120000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await stubSupabase(page, { sessions, queue_entries: [], bikes: [] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await staffReady(page);
+    await waitForSb(page);
+    // The sections whose page still writes its header by hand (a .section-header or an h1 of its own, from before _secHead):
+    // the list only shrinks; a section added after 2026-12-08 is not on it, so it fails here unless it uses _secHead.
+    const HAND = ['dashboard', 'queue', 'waitlist', 'sessions', 'volunteers', 'inventory', 'workshop', 'catalog', 'cashier', 'payments', 'community',
+      'market', 'vendors', 'ambassadors', 'website', 'messages', 'analytics', 'history', 'team', 'settings'];
+    const missing: string[] = [];
+    for (const k of SECTIONS) {
+      await page.evaluate((t) => (window as unknown as { setStaffTab: (x: string) => void }).setStaffTab(t), k);
+      const ok = await page.locator('#view-staff .tab-panel.active .sec-head').first().waitFor({ timeout: 4000 }).then(() => true, () => false);
+      if (!ok && !HAND.includes(k)) missing.push(k);
+      if (ok && HAND.includes(k)) missing.push(k + ' (uses _secHead now: take it off HAND)');
+    }
+    expect(missing).toEqual([]);
+    const subs = await page.evaluate(`_n6tCmds().map(c=>c.l)`) as string[];
+    expect(subs).toEqual(expect.arrayContaining(['Reports', 'Sessions › Summary', 'People › Tidy answers', 'People › Suggested tags', 'History › Incidents', 'Analytics › Distances']));
+  });
+});
