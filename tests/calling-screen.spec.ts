@@ -37,7 +37,9 @@ async function boot(page: Page, path = '/') {
 async function joinDesk(page: Page) {
   await page.evaluate('S._staffAuthed=true;_n6bPresStart()');
   await page.waitForFunction('typeof _n6bPresCh!=="undefined"&&!!_n6bPresCh&&_n6bPresCh.state==="joined"');
-  await page.evaluate('window.__qs=[];const c=_n6bPresCh,o=c.send.bind(c);c.send=m=>{window.__qs.push(m);return o(m);}');
+  // the screens answer at once, as a connected desk's do (the stub socket never acks, and a call still waiting holds the
+  // next tap on the same button: the double-tap guard, bug hunt 2026-12-09 app00-1)
+  await page.evaluate('window.__qs=[];const c=_n6bPresCh;c.send=m=>{window.__qs.push(m);return Promise.resolve("ok");}');
 }
 const sent = (page: Page) => page.evaluate('window.__qs.filter(m=>m.type==="broadcast")') as Promise<{ type: string; event: string; payload: Record<string, unknown> }[]>;
 const roster = (page: Page, name: string) => page.locator('.queue-table tbody tr, .q-card').filter({ hasText: name }).first();

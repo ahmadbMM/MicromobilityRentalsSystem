@@ -39810,7 +39810,7 @@ async function _lkItemsLoad(force){
   // and the found items (Lost and found, found_items 20261118221000), one list: without the table, the locker items alone
   // every item still kept (paged: an old one is the one most overdue), and the newest 300 collected or disposed (bug hunt 2026-12-09)
   const LIc='rental_id,note,state,keep_until,created_at,created_by,updated_at,updated_by,locker_rentals(day,period,name,customer_id,locker_id,booking_id)',FIc='id,session_id,booking_id,customer_id,name,what,place,note,state,keep_until,created_at';
-  const two=(tb,c,k)=>Promise.all([_pagedAll(()=>sb.from(tb).select(c).eq('state','kept').order('created_at',{ascending:false}).order(k)),sb.from(tb).select(c).neq('state','kept').order('created_at',{ascending:false}).limit(300)]).then(([a,b])=>a.error||b.error?{error:a.error||b.error}:{data:[...(a.data||[]),...(b.data||[])],error:null});
+  const two=(tb,c,k)=>Promise.all([_pagedAll(()=>sb.from(tb).select(c).eq('state','kept').order('created_at',{ascending:false}).order(k)),sb.from(tb).select(c).neq('state','kept').order('created_at',{ascending:false}).limit(300)]).then(([a,b])=>a.error||b.error?{error:a.error||b.error}:{data:[...(a.data||[]),...(b.data||[]).filter(x=>x.state!=='kept')],error:null}); // the second read holds no kept item
   let r,fi;try{[r,fi]=await Promise.all([two('locker_items',LIc,'rental_id'),two('found_items',FIc,'id')]);}catch(e){r={error:e};}
   I.busy=false;I.at=Date.now();
   if(r.error)I.err=true;else{I.err=false;I.rows=r.data||[];}
@@ -68803,7 +68803,9 @@ async function _incSave(){
   const note=String((document.getElementById('inc-note')||{}).value||'').trim().slice(0,1000);
   S._incBusy=true;let r;
   // A first-names-only account may write an incident but reads none back (pii_min_block, bug hunt 2026-12-09 dbgrants-1).
-  try{const ins=sb.from('booking_incidents').insert({booking_id:bid,kind:k,note:note||null,happened_at:new Date(ms).toISOString()});r=await(S._piiMin?ins:ins.select());}catch(e){r={error:e};}
+  const row0={booking_id:bid,kind:k,note:note||null,happened_at:new Date(ms).toISOString()};
+  if(S._piiMin){try{r=await sb.from('booking_incidents').insert(row0);}catch(e){r={error:e};}}
+  else{try{r=await sb.from('booking_incidents').insert(row0).select();}catch(e){r={error:e};}}
   S._incBusy=false;
   if(r&&r.error&&_s10Miss(r.error)){_inc().miss=true;toast(t('dbPending'),'error');return;}
   if(_writeErr(r,'incident'))return;

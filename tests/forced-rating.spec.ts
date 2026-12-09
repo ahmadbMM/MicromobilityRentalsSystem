@@ -59,7 +59,7 @@ test('a circuit ride: an unskippable page asks service and bike, and why for 6 o
   await m.locator('.pg-btn').click();
   await expect.poll(() => calls.length).toBe(1);
   expect(calls[0].p_patch).toEqual({ rating_bike: 6, rating_exp: 9, feedback: 'Lovely night', // rating_exp: the service, its headline score
-    rating_detail: { form: 'rental', s: { service: 9, bike: 6 }, why: { bike: 'Gears slipped' }, secs: expect.any(Number) } }); // secs: Care (2026-12-03)
+    rating_detail: { form: 'rental', s: { service: 9, bike: 6 }, why: { bike: 'Gears slipped' }, secs: expect.any(Number), lang: 'en' } }); // secs: Care (2026-12-03)
   // a 6 is at the Care line (care_low 6): the team's promise in place of the first-five-rides path (Care, A04); Done closes it
   await expect(m.locator('.rcx-fin .rg-fin-t')).toHaveText('Thank you.');
   await expect(m.locator('.rg-fin-n')).toHaveCount(0);
@@ -101,7 +101,7 @@ test('a Saturday social ride asks four questions, and a low ride or breakfast op
   await expect.poll(() => calls.length).toBe(1);
   expect(calls[0].p_patch).toEqual({ rating_bike: null, rating_exp: 10, feedback: null,
     rating_detail: { form: 'social', skip_bf: true, why: { ride: 'Slow start', ride_staff: 'Hard to find at the start' },
-      s: { ride: 8, ride_checkin: 10, ride_staff: 8, ride_route: 10, overall: 10 }, secs: expect.any(Number) } });
+      s: { ride: 8, ride_checkin: 10, ride_staff: 8, ride_route: 10, overall: 10 }, secs: expect.any(Number), lang: 'en' } });
   await expect(m.locator('.rg-fin .rg-fin-n')).toHaveText('1 of 5'); // a first ride: the path, then Done (F1)
   await m.locator('.rg-fin .gate-out').click();
   await expect.poll(() => open(page)).toBe(false);
@@ -123,7 +123,7 @@ test('a happy Saturday rider on one of our bikes answers four questions and noth
   await m.locator('.pg-btn').click();
   await expect.poll(() => calls.length).toBe(1);
   expect(calls[0].p_patch).toEqual({ rating_bike: 10, rating_exp: 10, feedback: null,
-    rating_detail: { form: 'social', why: {}, s: { ride: 10, ride_bike: 10, breakfast: 10, overall: 10 }, secs: expect.any(Number) } });
+    rating_detail: { form: 'social', why: {}, s: { ride: 10, ride_bike: 10, breakfast: 10, overall: 10 }, secs: expect.any(Number), lang: 'en' } });
 });
 
 test('it opens by itself the moment the site opens signed in, on whatever page that is', async ({ page }) => {
@@ -177,6 +177,6 @@ for (const loaded of [true, false]) test(`Run for Her asks service only, no bike
   await m.locator('.pg-btn').click();
   await expect.poll(() => calls.length).toBe(1);
   expect(calls[0].p_patch).toEqual({ rating_bike: null, rating_exp: 10, feedback: null,
-    rating_detail: { form: 'rental', s: { service: 10 }, why: {}, secs: expect.any(Number) } });
+    rating_detail: { form: 'rental', s: { service: 10 }, why: {}, secs: expect.any(Number), lang: 'en' } });
   await expect(page.locator('#toast, .toast').first()).toContainText('Thanks for rating your run.');
 });
