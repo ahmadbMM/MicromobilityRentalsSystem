@@ -2750,7 +2750,7 @@ async function staffAuthSignIn(identifier,password){
 // riders copy (_syncDrop, awaited), the action log, the cancellation log, the team list, the error
 // log, the role, the hand-over pick and every ride clock (cq_ct_*). The two outboxes hold work not
 // sent yet: they are sent first (_staffOutboxSettle) and only dropped once the staffer says so.
-const STAFF_WIPE_KEYS=['cq_full_log','cq_cancellations','cq_team','cq_errors','cq_role','cq_role_uid','cq_ho','cq_staff_seen','cq_op_idle'];
+const STAFF_WIPE_KEYS=['cq_full_log','cq_cancellations','cq_team','cq_errors','cq_role','cq_role_uid','cq_ho','cq_staff_seen','cq_op_idle','cq_nt_read2'];
 async function _staffWipe(){
   // The keys and the logs go at once, the copy of the lists after (2026-10-05): the boot's revoke
   // (_staffRevoked) does not wait for the IndexedDB clear, and the boot reads cq_full_log next.
@@ -14938,14 +14938,16 @@ function _ktbStPaint(){
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_ktbSt_bd",_EV,_EL)}">
     <div class="modal-box dk-mw420 kt-st" role="dialog" aria-modal="true" aria-labelledby="kbst-title">
       <div class="modal-title" id="kbst-title">${esc(t('ktbStEdit'))} · ${esc(e.name||'')}</div>
-      <div class="form-group"><label for="kbst-opt">${esc(t('ktbOptK'))}</label><select id="kbst-opt" data-on-change="${_on("_ktbStOpt",_P("value"))}">${KTB_OPTS.filter(o=>o[0]===_ktbVeh(_sessGet(e.sessionId))||o[0]==='both').map(o=>opt(o[0],t(o[2])+' · '+_ktbRowPrice(o[0],_ktbVeh(_sessGet(e.sessionId))),st.opt===o[0])).join('')}</select></div>
+      <div class="form-group"><label for="kbst-opt">${esc(t('ktbOptK'))}</label><select id="kbst-opt" data-on-change="${_on("_ktbStOpt",_P("value"))}">${KTB_OPTS.filter(o=>e.ktPair?o[0]==='both':o[0]===_ktbVeh(_sessGet(e.sessionId))).map(o=>opt(o[0],t(o[2])+' · '+_ktbRowPrice(o[0],_ktbVeh(_sessGet(e.sessionId))),st.opt===o[0])).join('')}</select></div>
       <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on("_ktbStX")}">${t('closeBtn')}</button><button type="button" class="btn-primary" id="kbst-save" data-on-click="${_on("_ktbStSave")}">${t('saveChangesBtn')}</button></div>
     </div></div>`;
 }
 // Written straight to the row (staff update); the server prices it from the option (trg_enforce_booking_price_kb) unless paid.
 async function _ktbStSave(){
   const st=S._ktbSt,e=st&&_qGet(st.id);if(!e||S._ktbStBusy)return;
-  const veh=_ktbVeh(_sessGet(e.sessionId)),k=_ktbOpt(st.opt)&&(st.opt===veh||st.opt==='both')?st.opt:veh,row={kt_trans:k};
+  // a bus + van pair is two rows (kt_pair): 'both' stays on both rows and a lone row keeps its own vehicle; moving a row in
+  // or out of a pair needs the other row made or cancelled with it, so that is cancel and book again (bug hunt 2026-12-09)
+  const veh=_ktbVeh(_sessGet(e.sessionId)),k=e.ktPair?'both':veh,row={kt_trans:k};
   if(!e.paid)row.price=_ktbRowPrice(k,veh)||0;
   S._ktbStBusy=true;const bad=await _wr(sb.from('queue_entries').update(row).eq('id',e.id),'save booking');S._ktbStBusy=false;
   if(bad)return;
@@ -15126,9 +15128,11 @@ async function _ktNext(){
 // Right after the booking: the race on each new row (the booking call itself is the same for every kind). A write that
 // fails leaves the race unpicked: the ticket then asks for it.
 async function _ktSaveRace(ids,k){
-  const c=S.loggedIn||getSession();if(!c||!c.id||!c.session_token||!_ktRaceOk(k)||k==='visitor')return; // a visitor is one from the booking itself
+  const c=S.loggedIn||getSession();if(!c||!c.id||!c.session_token||!_ktRaceOk(k)||k==='visitor')return'err'; // a visitor is one from the booking itself
+  let res='ok'; // 'ok' every row saved, 'no' the server said false to one, 'err' a call failed
   for(const id of ids){let r;try{r=await sb.rpc('customer_set_tri_race',{p_id:c.id,p_token:c.session_token,p_entry_id:id,p_race:k});}catch(e){r={error:e};}
-    if(r&&!r.error&&r.data===true){const q=_qGet(id);if(q)q.triRace=k;}}
+    if(r&&!r.error&&r.data===true){const q=_qGet(id);if(q)q.triRace=k;}else if(res==='ok'||r&&r.error)res=r&&!r.error?'no':'err';}
+  return res;
 }
 // Right after the booking: the team the rider started or joined on the race step. A call that fails says why, and the
 // ticket's team box asks again.
@@ -15194,10 +15198,10 @@ function _ktRaceEdit(id){S._ktEd=S._ktEd===id?null:id;_defeRegPaint();}
 async function _ktRaceSet(id,k){
   if(!_ktRaceOk(k)||S._ktBusy)return;S._ktBusy=true;
   const was=(_qGet(id)||{}).triRace;const q=_qGet(id);if(q)q.triRace=k;S._ktEd=null;_defeRegPaint();
-  await _ktSaveRace([id],k);S._ktBusy=false;
-  const now=(_qGet(id)||{}).triRace;
-  if(now===k&&was!==k){toast(t('ktRaceSaved'));try{_cacheSave();}catch(_){}}
-  else if(now!==k){if(q)q.triRace=was;_errNote(t('errConnection'),1);}
+  const res=await _ktSaveRace([id],k);S._ktBusy=false;
+  if(res==='ok'){if(was!==k){if(q){q.triTeam=null;q.triLegs=null;} // the server clears the relay team when the race changes
+    toast(t('ktRaceSaved'));try{_cacheSave();}catch(_){}}}
+  else{if(q)q.triRace=was;_errNote(t(res==='no'?'ieRefused':'errConnection'),1);}
   _defeRegPaint();
 }
 function _ktKnowHtml(e){
@@ -16580,10 +16584,12 @@ async function _openEventLink(){
   if(dl.ev==='arena'&&!_arLive())return;
   if(dl.rent){await _openRentLink(dl.rent);return;}
   {const k0=dl.ev==='community'&&dl.session&&_sessGet(dl.session);if(k0&&_isKtri(k0)&&_openToAll(k0))S._evPass='community';} // a link to a date open to everyone
-  await selectEvent(dl.ev);
-  if(!dl.session||S.selEvent!==dl.ev||S.view!=='customer')return;
-  const s=_sessDisp(dl.session);
-  if(s&&_sessLive(s)&&!_sessPastDay(s)&&_evMatch(s,dl.ev))await selectSessCard(s.id);
+  // the date goes with the event as its follow-up: a profile or check-up page that opens first runs it once saved (bug hunt 2026-12-09)
+  await selectEvent(dl.ev,async()=>{
+    if(!dl.session||S.selEvent!==dl.ev||S.view!=='customer')return;
+    const s=_sessDisp(dl.session);
+    if(s&&_sessLive(s)&&!_sessPastDay(s)&&_evMatch(s,dl.ev))await selectSessCard(s.id);
+  });
 }
 // A ?rent= link's type (_readEventLink): one of the bike types a rider books, matched without regard to case, spaces or
 // dashes ('road-carbon' is Road Carbon); anything else is ''.
@@ -16598,13 +16604,14 @@ function _rentNext(ty){
 // date rents it: the rider stays on the event picker, as with no link.
 async function _openRentLink(ty){
   const s=_rentNext(ty);if(!s)return;
-  await selectEvent('jcc');
-  if(S.selEvent!=='jcc'||S.view!=='customer')return;
-  if(!_regTyBarred(ty,s))S.regBikeTypes[0]=ty;
-  await selectSessCard(s.id);
+  await selectEvent('jcc',async()=>{ // after any profile or check-up page, as _openEventLink
+    if(S.selEvent!=='jcc'||S.view!=='customer')return;
+    if(!_regTyBarred(ty,s))S.regBikeTypes[0]=ty;
+    await selectSessCard(s.id);
+  });
 }
-async function selectEvent(ev){
-  if(await _profileGate(()=>selectEvent(ev)))return;
+async function selectEvent(ev,after){ // after: what a parked link opens next (_openEventLink), kept through the gates
+  if(await _profileGate(()=>selectEvent(ev,after)))return;
   // The ride itself is never named here: somebody who is not a member is told the rides are
   // invite-only and how to ask, not which ride is on. A check that failed says so (2026-10-05).
   const _pass=ev==='community'&&S._evPass==='community';S._evPass=null;S._evOpenOnly=false; // a date open to everyone inside Experiences (the KAUST Triathlon, 2026-11-22)
@@ -16628,12 +16635,16 @@ async function selectEvent(ev){
   // A one-date event has nothing to choose between. The National Day ride is a single night,
   // so picking its card opens the ride itself rather than a list holding one of it — and if
   // a second one is ever put on, the list comes back on its own.
-  const _one=_soleSessionFor(ev);
+  let _one=_soleSessionFor(ev),_sgNo=null;
+  // a men-only or women-only date the account is not for: the list with the reason, as a tap on it says (_sgPick, bug hunt 2026-12-09)
+  if(_one&&_sessGender(_one)){let c=S.loggedIn||getSession()||{};if(c.gender===undefined)c=await _fixProfile(c);if(c.gender!==undefined&&!_sgOk(_one,c)){_sgNo=_one;_one=null;}}
   if(_one)S.selSession=_one.id;
   goCustomer('register');
+  if(_sgNo)_errNote(_sgErr(_sgNo));
   // At the top, whatever was scrolled to reach the card: the list opened at the picker's scroll, under its heading,
   // cut at whichever date fell there, and that date read as the only one (2026-11-04). Not smooth: this is a new page.
   window.scrollTo(0,0);
+  if(typeof after==='function')await after();
 }
 // Staff set two things on an account that shape its own booking picker: types hidden from it
 // and an on-the-house perk (_regTypeHidden, _regHouseFor). The sign-in answers carry neither,
@@ -19042,7 +19053,10 @@ async function _mwPark(entryId,ansBy,quiet){
   // Consecutive sort_order, so the party lands together and stays together.
   let so=_wlManaged().reduce((m,x)=>Math.max(m,x.sort_order||0),0);
   // The bookings take their first choice and the height before the rows go on (a refusal parks nobody).
-  if(ansBy)for(const e of fresh){const a=ansBy.get(e.id);if(a&&!(await _wlBookingTake(e,a)))return;}
+  // A refusal part way puts back the riders already changed, so nobody is left half moved (bug hunt 2026-12-09).
+  if(ansBy){const took=[];for(const e of fresh){const a=ansBy.get(e.id);if(!a)continue;
+    took.push([e,{ty:e.typePreference||'Any',price:e.price,h:e.height??null,z:e.size??null}]);
+    if(!(await _wlBookingTake(e,a))){await _wlBookingUndo(took);return;}}}
   const rows=fresh.map(e=>({id:uid(),name:e.name||'',phone:e.phone||'',bike_type:resolvedType(e)||'Any',status:'waiting',paid:!!e.paid,
     kind:'managed',sort_order:++so,booking_id:e.id,author:_opName()||null,created_at:new Date().toISOString(),..._wlAnsCols(ansBy&&ansBy.get(e.id))}));
   const res=await sb.from('desk_waitlist').insert(rows);
@@ -19135,7 +19149,9 @@ function _wlNoBike(w){const bk=_wlBk(w),s=bk?_sessGet(bk.sessionId):null;return!
 /** The types a row's rider would take, first choice first. */
 function _wlChoices(w){
   const bk=_wlBk(w);
-  const raw=Array.isArray(w&&w.bike_types)&&w.bike_types.length?w.bike_types:[(bk?resolvedType(bk):w&&w.bike_type)||'Any'];
+  let raw=Array.isArray(w&&w.bike_types)&&w.bike_types.length?w.bike_types:[(bk?resolvedType(bk):w&&w.bike_type)||'Any'];
+  // the parked booking owns its type: one changed in the roster since leads the choices (bug hunt 2026-12-09)
+  if(bk){const bt=resolvedType(bk);if(bt&&bt!=='Any'&&raw[0]!==bt)raw=[bt,...raw.filter(x=>x!==bt)];}
   const out=[...new Set(raw.filter(x=>typeof x==='string'&&x))];
   return out.length?out:['Any'];
 }
@@ -19167,8 +19183,10 @@ function _wlFreeBikes(ty,h){
   const free=(S.bikes||[]).filter(b=>b.status==='available'&&(!base||base==='Any'||_bkIs(b,base)));
   if(!h||base==='Any')return{n:free.length,fit:null,z:''};
   const z=bikeFit(h,base);
-  return{n:free.length,fit:free.filter(b=>z==='Kids'?b.type==='Kids':b.size===z).length,z};
+  return{n:free.length,fit:z==='Kids'?_wlKidsFree():free.filter(b=>b.size===z).length,z};
 }
+// A child's fit is a Kids bike whatever page: counted from the whole fleet, not the page's type (bug hunt 2026-12-09).
+function _wlKidsFree(){return(S.bikes||[]).filter(b=>b.status==='available'&&b.type==='Kids').length;}
 function _wlSetPage(p){
   if(!WL_PAGES.includes(p))p='all';
   S._wlPage=p;
@@ -19193,7 +19211,7 @@ function _wlPageSumHtml(){
   const need=new Map();rows.forEach(w=>{const h=_wlHeight(w);const z=h?bikeFit(h,p):'?';need.set(z,(need.get(z)||0)+1);});
   const ord=['Kids','XS','S','M','L','XL','?'];
   const sz=[...need.keys()].sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).map(z=>{
-    const f=z==='?'?null:free.filter(b=>z==='Kids'?b.type==='Kids':b.size===z).length;
+    const f=z==='?'?null:z==='Kids'?_wlKidsFree():free.filter(b=>b.size===z).length;
     return`<span class="wl-sz${f===0?' wl-sz-none':''}"><b>${esc(z==='?'?t('wlNoHeight'):sizeName(z))}</b> ${esc(t('wlSzWaitFree').replace('{0}',String(need.get(z))).replace('{1}',f==null?'–':String(f)))}</span>`;}).join('');
   return`<div class="wl-sum wl-pg-${p.toLowerCase()}"><span class="wl-sum-h">${typeBadge(p)} ${esc(t('wlWaitingN').replace('{0}',String(rows.length)))} · ${esc(t('wlAvailNow').replace('{0}',String(free.length)))}</span>${sz?`<span class="wl-sum-sz">${sz}</span>`:''}</div>`;
 }
@@ -19327,6 +19345,16 @@ async function _wlBookingTake(bk,a){
     bk.height=p.height;bk.size=p.size;
   }
   return true;
+}
+// Puts parked bookings back as they were before _wlBookingTake ([booking, {ty, price, h, z}] pairs).
+async function _wlBookingUndo(took){
+  for(const[b,w]of took){const p={};
+    if((b.typePreference||'Any')!==w.ty)p.type_preference=w.ty;
+    if(b.price!==w.price)p.price=w.price;
+    if((b.height??null)!==w.h)p.height=w.h;
+    if((b.size??null)!==w.z)p.size=w.z;
+    if(!Object.keys(p).length)continue;
+    if(!_writeErr(await sb.from('queue_entries').update(p).eq('id',b.id),'undo')){b.typePreference=w.ty;b.price=w.price;b.height=w.h;b.size=w.z;}}
 }
 /** A party's label: the group's name if staff gave it one, else the first rider's. */
 function _mwGroupName(g){
@@ -20240,6 +20268,8 @@ async function _mwBookingType(bk,ty){
     // The BOOKING owns the type — the roster, the ticket and the check-in all read it there,
     // so writing only the list row would leave two screens disagreeing about the same rider.
     const patch={type_preference:ty};
+    // The frame size follows the new type's chart at the same height (Road and Hybrid/Mountain part), as the editor does (bug hunt 2026-12-09).
+    if(bk.height){const z=heightToSize(bk.height,ty);if(z!==(bk.size||''))patch.size=z;}
     // The roster's own repricing rule, not a new one: only an unpaid booking still sitting at
     // the canonical fare for its old type follows the change, so a promo price or a fare staff
     // set by hand is never silently rewritten.
@@ -20253,7 +20283,7 @@ async function _mwBookingType(bk,ty){
       if(_writeErr(r,'bike type'))return false;
       if(!(r&&r.data&&r.data.length)){delete patch.price;if(_writeErr(await sb.from('queue_entries').update(patch).eq('id',bk.id),'bike type'))return false;}
     }else if(_writeErr(await sb.from('queue_entries').update(patch).eq('id',bk.id),'bike type'))return false;
-    bk.typePreference=ty;if(patch.price!==undefined)bk.price=patch.price;
+    bk.typePreference=ty;if(patch.price!==undefined)bk.price=patch.price;if(patch.size!==undefined)bk.size=patch.size;
   }
   return true;
 }
@@ -20640,8 +20670,12 @@ async function _giveDeskBike(id){
     await loadDataLight();
     const _fresh=_qGet(entry.id);
     if(_fresh&&(_fresh.status!=='waiting'||(_fresh.paid&&!entry.paid))){toast(t('errCancelWaiting'),'warning');return false;}
-    if(_writeErr(await sb.from('queue_entries').delete().eq('id',entry.id),'undo'))return false;
+    // The list row first: a refusal there leaves the booking, and a refused delete puts the row back, so the rider is
+    // always on one of the two (bug hunt 2026-12-09).
     if(_writeErr(await sb.from('desk_waitlist').update({status:'waiting',resolved_at:null}).eq('id',id),'undo'))return false;
+    if(_writeErr(await sb.from('queue_entries').delete().eq('id',entry.id),'undo')){
+      _writeErr(await sb.from('desk_waitlist').update({status:'done',resolved_at:new Date().toISOString()}).eq('id',id),'waitlist');
+      return false;}
     w.status='waiting';
     await loadDataLight();renderStaffQueue();
   });
@@ -21333,8 +21367,12 @@ function _ntRows(kinds){return(kinds||_ntKinds()).filter(x=>x.ids.length).map(x=
 // that leaves its list (once the list is whole) is forgotten, so if it comes back it is news again.
 // Kinds the account turned off on Settings (staff.nt_off) are neither shown nor counted.
 const _NT_KEY='cq_nt_read2'; // cq_nt_read held the count-per-kind bell's read ids; the new bell starts clean
-function _ntSeen(){try{const v=JSON.parse(localStorage.getItem(_NT_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(_){return{};}}
-function _ntSeenSave(v){try{localStorage.setItem(_NT_KEY,JSON.stringify(v));localStorage.removeItem('cq_nt_read');localStorage.removeItem('cq_nt_seen');}catch(_){}}
+// Kept per staff account (cq_nt_read2:<account>), as the snooze is: one device-wide copy gave the next staffer on a shared
+// tablet the last one's reads, and _ntShare copied them into that account (bug hunt 2026-12-09). The old device-wide copy is read once and moved
+// to the first account that saves (_ntSeenSave removes it).
+function _ntKey(){return _NT_KEY+':'+(S._prefsUid||'');}
+function _ntSeen(){try{const v=JSON.parse(localStorage.getItem(_ntKey())??localStorage.getItem(_NT_KEY)??'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(_){return{};}}
+function _ntSeenSave(v){try{localStorage.setItem(_ntKey(),JSON.stringify(v));localStorage.removeItem(_NT_KEY);localStorage.removeItem('cq_nt_read');localStorage.removeItem('cq_nt_seen');}catch(_){}}
 // The new things, newest first: a kind counts only once its baseline has been taken.
 function _ntItems(kinds,seen,pri){
   seen=seen||_ntSeen();const off=_ntOff(),out=[],z=_ntSnz();
@@ -22508,7 +22546,7 @@ function renderRegister(){
   const confirmBtns=alreadyHere?'':`
     <div class="mm-reg-foot cu-foot">
       <button class="btn-secondary" data-on-click="${_on("regGoStep",_regPrevStep(_selSessObj,3))}" ${S.regSubmitting?'disabled':''}>${t('regBackBtn')}</button>
-      <button class="btn-primary cu-f1${_wvWait?' cu-dim':''}" data-on-click="${_on(isModifyMode?'submitModifyBooking':'submitReg')}" ${S.regSubmitting||_wvWait?'disabled':''}${S.regSubmitting?' aria-busy="true"':''}>${isModifyMode?t('modifyBookingBtn'):!_mdN&&_regWlNow(selSess,S.regQty)?t('regJoinWlBtn'):_bkAmt>0?_sarA(esc(t('regBookAmt').replace('{0}',_sar(_bkAmt)))):t('regBookBtn')}</button>
+      <button id="reg-book" class="btn-primary cu-f1${_wvWait?' cu-dim':''}" data-on-click="${_on(isModifyMode?'submitModifyBooking':'submitReg')}" ${S.regSubmitting||_wvWait?'disabled':''}${S.regSubmitting?' aria-busy="true"':''}>${isModifyMode?t('modifyBookingBtn'):!_mdN&&_regWlNow(selSess,S.regQty)?t('regJoinWlBtn'):_bkAmt>0?_sarA(esc(t('regBookAmt').replace('{0}',_sar(_bkAmt)))):t('regBookBtn')}</button>
     </div>`;
   const detailsCard=tail=>`<div class="form-section">
       <div class="cu-rv-head">
@@ -22953,7 +22991,7 @@ function _setRegAddonQty(id,delta){
   let a=S.regAddons.find(x=>x.id===id);
   if(!a){if(delta>0)S.regAddons.push({id,qty:1});}
   else{a.qty=Math.min(max,Math.max(0,a.qty+delta));if(a.qty<=0)S.regAddons=S.regAddons.filter(x=>x.id!==id);}
-  S._regPatch=['reg-ad-body','reg-ad-tog','reg-rv-ad','reg-sum','reg-side-sum']; // the rows and the sums, not the whole step (row 14); the wide screen's side total too (bug hunt 2026-11-11)
+  S._regPatch=['reg-ad-body','reg-ad-tog','reg-rv-ad','reg-sum','reg-side-sum','reg-book']; // the Book button's amount too (bug hunt 2026-12-09) // the rows and the sums, not the whole step (row 14); the wide screen's side total too (bug hunt 2026-11-11)
   renderRegister();
 }
 // A tap anywhere on an add-on's row picks it or takes it off; its own buttons (the tick, the picture, Nutrition, − and +)
@@ -24206,6 +24244,7 @@ function _cdAttr(sess,ds){
   const parts=_timeText((parseSlots(sess.bike_slots)||{})._time).split('-').map(x=>x.trim()),gat=_gathersTime(sess),L=[];
   if(gat){const fh=_isFarm(sess);L.push([_ksaAt(ds,parts[0]),fh?'fhCdArrive':'tkCdGather'],[_ksaAt(ds,parts[1]),fh?'fhCdDinner':'tkCdStart']);} // the Farm House Night: to arrival, then to dinner
   else{if(_needsBike(sess))L.push([_ksaAt(ds,sessionCollectTime(sess)),'tkCdCollect']);L.push([_ksaAt(ds,parts[0]),'tkCdStart']);}
+  for(let i=1;i<L.length;i++)if(Number.isFinite(L[i][0])&&Number.isFinite(L[i-1][0])&&L[i][0]<L[i-1][0])L[i][0]+=864e5; // past midnight is the next day's, as _stcTm (bug hunt 2026-12-09)
   return L.filter(x=>Number.isFinite(x[0])).map(x=>x[0]+':'+x[1]).join('|');
 }
 function _cdDur(min){const h=Math.floor(min/60),m=min%60;return h?(m?`${h} ${t('unitHour')} ${m} ${t('unitMin')}`:`${h} ${t('unitHour')}`):`${m} ${t('unitMin')}`;}

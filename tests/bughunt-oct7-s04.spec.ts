@@ -87,4 +87,18 @@ test.describe('@customer:reserve the booking form', () => {
     await page.evaluate(`_setRegAddonQty('inv1',1)`);
     await expect(page.locator('#reg-ad-inc-inv1')).toBeDisabled();
   });
+
+  test('the Book button\'s amount follows an add-on changed on the review (bug hunt 2026-12-09)', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(`S.inventory=[{id:'inv1',name:'Water',qty:50,price:5,category:'Beverages'}];
+      S.selEvent='jcc';goCustomer('register');S.selSession='${S1}';S.regQty=1;S.regBikeHeights=['175'];S.regBikeTypes=['Road'];
+      S.regRiderNames=[undefined];S.regAddons=[{id:'inv1',qty:1}];S.regAddonsOpen='${S1}';S.regStep=3;renderRegister()`);
+    const book = page.locator('#tab-register #reg-book');
+    await expect(book).toBeVisible();
+    const before = (await book.textContent()) || '';
+    await page.evaluate(`_setRegAddonQty('inv1',1)`);
+    await expect.poll(async () => (await book.textContent()) || '').not.toBe(before);
+    await page.evaluate(`_setRegAddonQty('inv1',-1)`);
+    await expect.poll(async () => (await book.textContent()) || '').toBe(before);
+  });
 });
