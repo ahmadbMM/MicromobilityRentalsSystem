@@ -262,6 +262,7 @@ as $$
 declare q queue_entries%rowtype; k text; d date; rid uuid; v_unit uuid;
 begin
   if not is_staff() then raise exception 'FORBIDDEN' using errcode = '42501'; end if;
+  if not _staff_mod('lockers', true) then raise exception 'FORBIDDEN' using errcode = '42501'; end if;   -- Lockers' edit right (bh9 sql10-3) (20261209210000)
   select * into q from queue_entries where id = p_booking_id for update;
   if q.id is null then raise exception 'BOOKING_NOT_FOUND' using errcode = 'P0002'; end if;
   if coalesce(q.status, '') not in ('waiting', 'waitlist', 'active') then raise exception 'LOCKER_NOT_OPEN: the booking is %', q.status using errcode = 'P0001'; end if;
@@ -300,6 +301,7 @@ as $$
 declare d date := coalesce(p_day, (now() at time zone 'Asia/Riyadh')::date); nm text; rid uuid; v_unit uuid;
 begin
   if not is_staff() then raise exception 'FORBIDDEN' using errcode = '42501'; end if;
+  if not _staff_mod('lockers', true) then raise exception 'FORBIDDEN' using errcode = '42501'; end if;   -- Lockers' edit right (bh9 sql05-2) (20261209210000)
   if p_period not in ('early', 'late', 'both', 'pm') then raise exception 'LOCKER_NOT_OPEN: no such period' using errcode = 'P0001'; end if;
   nm := nullif(btrim(coalesce(p_name, '')), '');
   if p_customer is not null then
@@ -323,6 +325,15 @@ begin
 end $$;
 revoke execute on function public.staff_locker_walkup(text, text, text, date) from public, anon;
 grant execute on function public.staff_locker_walkup(text, text, text, date) to authenticated;
+
+-- db1's Lockers gate must survive the two rebuilds above (bh9 preflight)
+do $lk$
+begin
+  if position('(20261209210000)' in pg_get_functiondef('public.staff_locker_reserve(text,text,boolean)'::regprocedure)) = 0
+     or position('(20261209210000)' in pg_get_functiondef('public.staff_locker_walkup(text,text,text,date)'::regprocedure)) = 0 then
+    raise exception 'bh9 db2: the Lockers gate of 20261209210000 is missing from staff_locker_reserve/walkup';
+  end if;
+end $lk$;
 
 -- ── sql07-2: _photos_upload_ok (from 20261111235100_bh11_live_b.sql) ────────────────────
 create or replace function public._photos_upload_ok()
@@ -653,7 +664,7 @@ begin
     _ids := _ids || _eid;$b$);
   v := pg_temp._once(v,
     $a$      coalesce(nullif(it->>'id',''), encode(gen_random_bytes(12),'hex')),$a$,
-    $b$      _eid,                               -- the caller's id, or the one made above (20261209220000)$b$);
+    $b$      _ids[_i + 1],                       -- this row's id: the caller's, or the one made above (20261209220000)$b$);
   execute v;
 end $do$;
 

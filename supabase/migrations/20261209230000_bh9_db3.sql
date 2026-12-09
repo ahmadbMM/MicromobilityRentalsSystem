@@ -88,12 +88,12 @@ do $pre$
 declare f record; v text;
 begin
   for f in select * from (values
-    ('public._desk_view_write()', 'a9284eefd634652deb4535474a7e11b3'),
+    ('public._desk_view_write()', '4717908af997ff06838be49729c40b2b'),
     ('public._hub_level_row(text,text[],date)', '2f6fad7deeb863c3334972049af1eb2e'),
     ('public._lr_board2(text)', 'a7d3ee2a26b5a60323a6904a19860808'),
     ('public._svc_out_for(text,text,text)', '81e3c1e6102384b10b5a11ed1533185c'),
     ('public.customer_locker_cancel(text,text,text[])', '494db25264cf92ece162ba0ee0057e72'),
-    ('public.public_feedback_send(jsonb)', '68cc47e63044894c7c4a40bca1a68704'),
+    ('public.public_feedback_send(jsonb)', '5b06ed03309822848612aaafa1a135d2'),
     ('public.session_opening(text,boolean)', 'd56849e82c051fa2826de36e93a316bd'),
     ('public.open_reminder_set(text,text,text,boolean)', '03df7666d1791c6e7a04128c33bf7b00'),
     ('public.staff_care_remedy(bigint,text)', '312981df7a42239e6759f7935a24d7aa'),
@@ -154,11 +154,13 @@ begin
   end if;
   -- the wallet's and the card's parts move only through their own functions
   if p_op = 'UPDATE' then
-    if q.wallet_paid is distinct from o.wallet_paid or q.payment_id is distinct from o.payment_id
+    -- payment_id is read from the json: production's queue_entries has no such column (staging's payments add it)
+    if q.wallet_paid is distinct from o.wallet_paid
+       or nullif(p_new -> 'payment_id', 'null'::jsonb) is distinct from nullif(p_old -> 'payment_id', 'null'::jsonb)
        or q.house_from is distinct from o.house_from then
       raise exception 'PII_MIN_MONEY: payment' using errcode = 'P0001';
     end if;
-  elsif coalesce(q.wallet_paid, 0) <> 0 or q.payment_id is not null or q.house_from is not null then
+  elsif coalesce(q.wallet_paid, 0) <> 0 or nullif(p_new -> 'payment_id', 'null'::jsonb) is not null or q.house_from is not null then
     raise exception 'PII_MIN_MONEY: payment' using errcode = 'P0001';
   end if;
   -- what rides free by the rules, not by the desk's say: an own bike, a Petromin visitor, a VIP / default payment
@@ -321,7 +323,7 @@ begin
      where p_board in ('rides_month', 'rides_year') and q.status = 'done'
        and (q.paid or q.type_preference = 'Own' or coalesce(q.price, 0) = 0)
        and coalesce(se.ride_kind, 'rental') not in ('swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k',
-                                                    'blood', 'yoga', 'ktri', 'paint')
+                                                    'blood', 'yoga', 'ktri', 'paint', 'farm', 'ktbus')
        and left(se.session_date, 10) ~ '^\d{4}-\d{2}-\d{2}$'),
   s as (
     select rb.cid, count(*)::numeric as v, max(rb.d) as d
@@ -517,7 +519,8 @@ begin
     return jsonb_build_object('ok', true, 'on', false);
   end if;
   select * into s from sessions where id = p_session;
-  if not found or coalesce(s.draft, false) or s.status = 'deleted' or s.cancelled_at is not null  -- a draft: none (bh9 db3, sql11-3) or s.ride_status is not distinct from 'cancelled'
+  -- a draft: none (bh9 db3, sql11-3)
+  if not found or coalesce(s.draft, false) or s.status = 'deleted' or s.cancelled_at is not null or s.ride_status is not distinct from 'cancelled'
      or not (s.status = 'open' or (s.status = 'closed' and s.opens_at is not null))
      or s.session_date < to_char(_ksa_today(), 'YYYY-MM-DD')
      or not _open_remind_ok(s, p_id) then

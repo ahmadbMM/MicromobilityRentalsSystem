@@ -68790,7 +68790,8 @@ async function _incSave(){
   if(!isFinite(ms)||ms>Date.now()+6e5){if(er)er.textContent=t('incdFuture');return;}
   const note=String((document.getElementById('inc-note')||{}).value||'').trim().slice(0,1000);
   S._incBusy=true;let r;
-  try{r=await sb.from('booking_incidents').insert({booking_id:bid,kind:k,note:note||null,happened_at:new Date(ms).toISOString()}).select();}catch(e){r={error:e};}
+  // A first-names-only account may write an incident but reads none back (pii_min_block, bug hunt 2026-12-09 dbgrants-1).
+  try{const ins=sb.from('booking_incidents').insert({booking_id:bid,kind:k,note:note||null,happened_at:new Date(ms).toISOString()});r=await(S._piiMin?ins:ins.select());}catch(e){r={error:e};}
   S._incBusy=false;
   if(r&&r.error&&_s10Miss(r.error)){_inc().miss=true;toast(t('dbPending'),'error');return;}
   if(_writeErr(r,'incident'))return;
