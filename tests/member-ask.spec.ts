@@ -83,7 +83,7 @@ test.describe('@customer:members Ask in the Community tab', () => {
     await openPage(page);
     await expect(page.locator('#ak-view')).toContainText('Your name is never shown with an answer');
     const res = page.locator('#ak-q-7 .ak-res');
-    await expect(res).toContainText('4 answers');
+    await expect(res).not.toContainText('answers'); // no answer totals on a rider's screen (mod3-3)
     await expect(res.locator('.ak-w5')).toHaveText('BBQ (3)');
     const box = page.locator('#ak-in-7');
     // any length (the user, 2026-11-14): the question's old max_len (25) is not read, the box takes up to the
@@ -192,7 +192,7 @@ test.describe('@customer:members Ask in the Community tab', () => {
     await expect(q1.getByRole('radio', { name: 'No' })).toHaveAttribute('aria-checked', 'true');
     await expect(q1.getByRole('radio', { name: 'Yes' })).toBeDisabled();
     await expect(q1.getByRole('button', { name: 'Send' })).toHaveCount(0);
-    await expect(q1.locator('.ak-bar').nth(1)).toContainText('3 · 60%');
+    await expect(q1.locator('.ak-bar').nth(1)).toContainText('60%');
     await expect(page.locator('#ak-q-2 .ak-res')).toHaveCount(0);
   });
 
@@ -223,7 +223,9 @@ test.describe('@customer:members Ask in the Community tab', () => {
     await expect(page.locator('#ak-me')).toHaveText('Your score 940 · place 1');
     await expect(page.locator('#ak-q-4 .ak-own')).toContainText('Correct');
     await expect(page.locator('#ak-q-4 .ak-own')).toContainText('940 points');
-    await expect(page.locator('#ak-q-4 .ak-res')).toContainText('8 of 12 got it right');
+    await expect(page.locator('#ak-q-4 .ak-res')).toContainText('67% got it right'); // a share, never "8 of 12" (mod3-3)
+    await expect(page.locator('#ak-q-4 .ak-res .ak-bar-v')).toHaveText(['33%', '67%']);
+    await expect(page.locator('#ak-q-4 .ak-res')).not.toContainText('12');
   });
 
   test('a page staff pace shows only the question on screen and follows them', async ({ page }) => {

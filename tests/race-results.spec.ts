@@ -841,7 +841,7 @@ test.describe('@customer:account race results, linked to the account', () => {
 });
 
 // ── Staff: People > Results ────────────────────────────────────────────────────────────────────────────────────────
-type StaffDb = { items: Row[]; calls: Call[]; detail?: Row; links?: Row[]; custs?: Row[] };
+type StaffDb = { items: Row[]; calls: Call[]; detail?: Row; links?: Row[]; custs?: Row[]; dv?: string; dvNow?: string };
 async function staffDb(page: Page, db: StaffDb) {
   await page.route(/\/rest\/v1\/rpc\/staff_result/, async (route) => {
     const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
@@ -850,7 +850,7 @@ async function staffDb(page: Page, db: StaffDb) {
     db.calls.push({ fn, body });
     const ok = (v: unknown) => route.fulfill({ status: 200, headers: J, body: JSON.stringify(v) });
     if (fn === 'staff_results') return ok(db.items);
-    if (fn === 'staff_result_get') { const x = db.items.find((y) => y.id === body.p_rid); return ok(x ? { ...whole(Number(x.id)), ...x, ...(db.detail ? { detail: db.detail, badge: null } : {}) } : null); }
+    if (fn === 'staff_result_get') { const x = db.items.find((y) => y.id === body.p_rid); return ok(x ? { ...whole(Number(x.id)), ...x, ...(db.detail ? { detail: db.detail, badge: null } : {}), ...(db.dv ? { dv: db.dv } : {}) } : null); }
     // the whole race and its links (migration 20261207003000), as the database answers
     const L = db.links || (db.links = []);
     const refuse = (code: string) => route.fulfill({ status: 400, headers: J, body: JSON.stringify({ code: 'P0001', message: code }) });
@@ -865,6 +865,7 @@ async function staffDb(page: Page, db: StaffDb) {
       if (was) Object.assign(was, { status: q.status, legs: q.legs }); else (db.links as Row[]).push({ id: 300 + (db.links as Row[]).length, row: q.row, customer: q.customer, name: (db.custs || []).find((c) => c.id === q.customer)?.name, legs: q.legs, status: q.status, source: q.source });
       return ok(1);
     }
+    if (fn === 'staff_result_detail_save' && db.dvNow && body.p_base !== db.dvNow) return refuse('STALE');
     if (fn === 'staff_result_detail_save') { const dd = body.p_detail as { rows: Row[] }; dd.rows.forEach((r, i) => { if (!r.id) r.id = 'rnew' + i; }); db.detail = dd as unknown as Row; return ok({ ok: true, rows: dd.rows.length, unlinked: 0, detail: dd }); }
     if (fn === 'staff_result_delete') { db.items = db.items.filter((y) => y.id !== body.p_rid); return ok(1); }
     const p = body.p as Row;
@@ -1063,11 +1064,22 @@ test.describe('@staff:results results and links', () => {
 
   test('Results: a finisher edited, places worked out from the times, saved; a spreadsheet\'s copy read into a new contest', async ({ page }) => {
     const db = mgrDb();
+    db.dv = 'dv-1';
     const m = await mgr(page, db);
     await m.locator('.rxm-tab', { hasText: 'Results' }).click();
     await expect(m.locator('.rxm-t tbody tr')).toHaveCount(5);
     await expect(m.locator('.rxm-t thead th')).toHaveText(['Place', 'Bib', 'Name', 'Age group', 'Swim', 'Bike', 'Run', 'Finish', '']);
     await expect(m.locator('.rxm-save')).toBeDisabled();
+    // the server's own version check (bug hunt 2026-12-09 mod14-3): the save names the copy read, and a save by
+    // someone else meanwhile is refused in words
+    db.dvNow = 'dv-other';
+    await m.locator('.rxm-t tbody tr', { hasText: 'Spec Rider' }).locator('.rxm-ed').click();
+    await m.locator('#rx-t').fill('1:51:00');
+    await m.locator('.rxm-rowok').click();
+    await m.locator('.rxm-save').click();
+    await expect(m.locator('.cu-acc-err').first()).toContainText('Someone else saved this race meanwhile');
+    expect(db.calls.find((c) => c.fn === 'staff_result_detail_save')!.body.p_base).toBe('dv-1');
+    db.calls.length = 0; db.dvNow = undefined;
     await m.locator('.rxm-t tbody tr', { hasText: 'Spec Rider' }).locator('.rxm-ed').click();
     await m.locator('#rx-t').fill('1:50:00');
     await m.locator('#rx-l-swim-0').fill('19:00');

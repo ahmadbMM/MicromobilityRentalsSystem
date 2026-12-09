@@ -36,8 +36,6 @@ const AK_T = {
   fewer: ["Fewer points for {0}", "نقاط أقل لـ {0}", "Moins de points pour {0}", "Menos puntos para {0}", "Menos pontos para {0}", "{0} کے پوائنٹس کم کریں", "{0} के पॉइंट घटाएँ", "Bawasan ang puntos para sa {0}", "{0} को अंक घटाउनुहोस्", "{0}-এর পয়েন্ট কমান", 'Kurangkan mata untuk {0}'],
   more: ["More points for {0}", "نقاط أكثر لـ {0}", "Plus de points pour {0}", "Más puntos para {0}", "Mais pontos para {0}", "{0} کے پوائنٹس بڑھائیں", "{0} के पॉइंट बढ़ाएँ", "Dagdagan ang puntos para sa {0}", "{0} को अंक बढाउनुहोस्", "{0}-এর পয়েন্ট বাড়ান", 'Tambah mata untuk {0}'],
   noAnswers: ["No answers yet", "لا توجد إجابات بعد", "Aucune réponse pour l’instant", "Aún no hay respuestas", "Ainda não há respostas", "ابھی کوئی جواب نہیں", "अभी कोई जवाब नहीं", "Wala pang sagot", "अहिलेसम्म कुनै जवाफ छैन", "এখনো কোনো উত্তর নেই", 'Belum ada jawapan'],
-  oneAnswer: ["1 answer", "إجابة واحدة", "1 réponse", "1 respuesta", "1 resposta", "1 جواب", "1 जवाब", "1 sagot", "1 जवाफ", "1টি উত্তর", '1 jawapan'],
-  answers: ["{0} answers", "الإجابات: {0}", "{0} réponses", "{0} respuestas", "{0} respostas", "جوابات: {0}", "जवाब: {0}", "Mga sagot: {0}", "जवाफ: {0}", "উত্তর: {0}", '{0} jawapan'],
   average: ["Average {0}", "المتوسط {0}", "Moyenne : {0}", "Promedio: {0}", "Média: {0}", "اوسط {0}", "औसत {0}", "Average: {0}", "औसत {0}", "গড় {0}", 'Purata {0}'],
   correct: ["Correct answer", "الإجابة الصحيحة", "Bonne réponse", "Respuesta correcta", "Resposta correta", "درست جواب", "सही जवाब", "Tamang sagot", "सही जवाफ", "সঠিক উত্তর", 'Jawapan betul'],
   upvote: ["Upvote ({0})", "تأييد ({0})", "Voter pour ({0})", "Votar a favor ({0})", "Votar a favor ({0})", "حمایت کریں ({0})", "समर्थन करें ({0})", "I-upvote ({0})", "समर्थन गर्नुहोस् ({0})", "সমর্থন করুন ({0})", 'Sokong ({0})'],
@@ -57,7 +55,7 @@ const AK_T = {
   secondsLeft: ["{0} seconds left", "الثواني المتبقية: {0}", "Secondes restantes : {0}", "Segundos restantes: {0}", "Segundos restantes: {0}", "باقی سیکنڈ: {0}", "बाकी सेकंड: {0}", "{0} segundo na lang", "बाँकी सेकेन्ड: {0}", "বাকি সেকেন্ড: {0}", '{0} saat lagi'],
   me: ["Your score {0}", "نقاطك {0}", "Votre score : {0}", "Tu puntuación: {0}", "Sua pontuação: {0}", "آپ کا اسکور: {0}", "आपका स्कोर: {0}", "Ang score mo: {0}", "तपाईंको स्कोर: {0}", "আপনার স্কোর: {0}", 'Skor anda {0}'],
   mePlace: ["Your score {0} · place {1}", "نقاطك {0} · المركز {1}", "Votre score : {0} · place {1}", "Tu puntuación: {0} · puesto {1}", "Sua pontuação: {0} · posição {1}", "آپ کا اسکور: {0} · مقام {1}", "आपका स्कोर: {0} · स्थान {1}", "Ang score mo: {0} · puwesto {1}", "तपाईंको स्कोर: {0} · स्थान {1}", "আপনার স্কোর: {0} · {1} নম্বরে", 'Skor anda {0} · tempat ke-{1}'], // no "of N": no head counts on a rider's screen (bug hunt 2026-12-09 mod3-3)
-  gotRight: ["{0} of {1} got it right", "الإجابات الصحيحة: {0} من {1}", "Bonnes réponses : {0} sur {1}", "Aciertos: {0} de {1}", "Acertos: {0} de {1}", "درست جواب: {1} میں سے {0}", "सही जवाब: {1} में से {0}", "{0} sa {1} ang tumama", "सही जवाफ: {1} मध्ये {0}", "{1} জনের মধ্যে {0} জন সঠিক", '{0} daripada {1} menjawab dengan betul'],
+  gotRight: ["{0} got it right", "الإجابات الصحيحة: {0}", "Bonnes réponses : {0}", "Aciertos: {0}", "Acertos: {0}", "درست جواب: {0}", "सही जवाब: {0}", "{0} ang tumama", "सही जवाफ: {0}", "সঠিক উত্তর: {0}", '{0} menjawab dengan betul'], // a share, never "x of y" (no head counts, bug hunt 2026-12-09 mod3-3)
   axisX: ["Across", "أفقياً", "Horizontal", "Horizontal", "Horizontal", "افقی", "आड़ा", "Pahalang", "तेर्सो", "আড়াআড়ি", 'Melintang'],
   axisY: ["Upwards", "للأعلى", "Vers le haut", "Hacia arriba", "Para cima", "اوپر کی طرف", "ऊपर की ओर", "Pataas", "माथितिर", "উপরের দিকে", 'Ke atas'],
   pinAt: ["{0}% across, {1}% down", "{0}% أفقياً، {1}% من الأعلى", "{0} % depuis la gauche, {1} % depuis le haut", "{0}% desde la izquierda, {1}% desde arriba", "{0}% a partir da esquerda, {1}% a partir do topo", "بائیں سے {0}%، اوپر سے {1}%", "बाएँ से {0}%, ऊपर से {1}%", "{0}% mula sa kaliwa, {1}% mula sa itaas", "बायाँबाट {0}%, माथिबाट {1}%", "বাঁ দিক থেকে {0}%, উপর থেকে {1}%", '{0}% melintang, {1}% ke bawah'],
@@ -1032,7 +1030,8 @@ function _akTick() {
 }
 
 // ── Results: each kind's first chart ───────────────────────────────────────────────────────────────
-const _akTotal = (n) => `<p class="ak-total">${esc(n === 0 ? _aT('noAnswers') : n === 1 ? _aT('oneAnswer') : _aF('answers', n))}</p>`;
+// no answer totals and no per-option counts on a rider's screen, only shares (no head counts, bug hunt 2026-12-09 mod3-3)
+const _akTotal = (n) => (n === 0 ? `<p class="ak-total">${esc(_aT('noAnswers'))}</p>` : '');
 const _akBarsHtml = (rows) => `<ul class="ak-bars">${rows.map((r) => `<li class="ak-bar${r.right ? ' right' : ''}${r.mine ? ' mine' : ''}"><div class="ak-bar-top"><span class="ak-bar-l" dir="auto">${r.no != null ? `<span class="ak-bar-no" aria-hidden="true">${r.no}</span>` : ''}${esc(r.label)}${r.right ? `<span class="ak-right">${_akIc('check', 14)}<span class="sr-only">${_aT('correct')}</span></span>` : ''}</span><span class="ak-bar-v"><bdi>${esc(r.val)}</bdi></span></div><div class="ak-bar-t"><span data-cssv="${_cssv({ '--w': (_akClamp(r.share, 0, 1) * 100).toFixed(1) + '%' })}"></span></div></li>`).join('')}</ul>`;
 function _akRes(a, full, q, raw) {
   const r = _akO(raw) || {}, n = Math.max(0, _akInt(r.n) ?? 0);
@@ -1068,8 +1067,8 @@ function _akRes(a, full, q, raw) {
     case 'choice': case 'quiz': {
       const c = q.kind === 'quiz' ? _akCfgQ(q.config) : _akCfgC(q.config), counts = _akO(r.counts) || {}, right = _akL(r.correct);
       const each = c.options.map((o) => Math.max(0, _akInt(counts[o.id]) ?? 0)), all = Math.max(n, ...each, 0), picked = _akSentIds(sent && sent.value, 'o');
-      body = _akBarsHtml(c.options.map((o, i) => ({ label: _akOt(o), share: all ? each[i] / all : 0, val: _akN(each[i], 0) + ' · ' + _akPct(all ? each[i] / all : 0), right: right.includes(o.id), mine: picked.includes(o.id) })));
-      if (q.kind === 'quiz' && right.length) { const got = Math.min(all, c.options.reduce((s, o, i) => s + (right.includes(o.id) ? each[i] : 0), 0)); body += `<p class="ak-meta">${esc(_aF('gotRight', got, all))}</p>`; }
+      body = _akBarsHtml(c.options.map((o, i) => ({ label: _akOt(o), share: all ? each[i] / all : 0, val: _akPct(all ? each[i] / all : 0), right: right.includes(o.id), mine: picked.includes(o.id) })));
+      if (q.kind === 'quiz' && right.length) { const got = Math.min(all, c.options.reduce((s, o, i) => s + (right.includes(o.id) ? each[i] : 0), 0)); body += `<p class="ak-meta">${esc(_aF('gotRight', _akPct(all ? got / all : 0)))}</p>`; }
       break;
     }
     case 'scales': {
@@ -1085,7 +1084,7 @@ function _akRes(a, full, q, raw) {
       const rows = _akOpts(q.config).map((o, i) => ({ i, label: _akOt(o), s: Math.max(0, _akNum(score[o.id]) ?? 0), p: _akNum(pos[o.id]) }));
       const top = Math.max(...rows.map((x) => x.s), 0), all = rows.reduce((s, x) => s + x.s, 0);
       rows.sort((x, y) => y.s - x.s || (x.p ?? Infinity) - (y.p ?? Infinity) || x.i - y.i);
-      body = _akBarsHtml(rows.map((x, i) => ({ no: i + 1, label: x.label, share: top ? x.s / top : 0, val: _akN(x.s, 0) + ' · ' + _akPct(all ? x.s / all : 0) })));
+      body = _akBarsHtml(rows.map((x, i) => ({ no: i + 1, label: x.label, share: top ? x.s / top : 0, val: _akPct(all ? x.s / all : 0) })));
       break;
     }
     case 'points': {
@@ -1116,10 +1115,10 @@ function _akRes(a, full, q, raw) {
     }
     case 'quiz_text': {
       const right = typeof r.right === 'number' ? _akClamp(_akInt(r.right) || 0, 0, n) : null, acc = _akL(r.correct).filter((x) => typeof x === 'string' && x.trim());
-      body = `${right === null ? '' : `<p class="ak-meta">${esc(_aF('gotRight', right, n))}</p>`}${acc.length ? `<p class="ak-reveal"><span class="ak-right">${_akIc('check', 14)}</span><span>${_aT('correct')}</span> <b dir="auto">${esc(acc.join(' · '))}</b></p>` : ''}`;
+      body = `${right === null ? '' : `<p class="ak-meta">${esc(_aF('gotRight', _akPct(n ? right / n : 0)))}</p>`}${acc.length ? `<p class="ak-reveal"><span class="ak-right">${_akIc('check', 14)}</span><span>${_aT('correct')}</span> <b dir="auto">${esc(acc.join(' · '))}</b></p>` : ''}`;
       break;
     }
-    default: break; // a form: its count alone
+    default: break; // a form: nothing more
   }
   // as on the website: with no answer yet, only that line
   return `<div class="ak-res" data-kind="${esc(q.kind)}">${_akTotal(n)}${n > 0 ? body : ''}</div>`;

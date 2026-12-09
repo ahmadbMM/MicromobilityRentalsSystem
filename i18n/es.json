@@ -12747,6 +12747,7 @@
   "ktbStEdit": "Transporte",
   "ktbStLog": "Transporte: {0}",
   "ktbStSaved": "Transporte guardado",
+  "ktbStPaidErr": "Esta reserva de transporte está pagada. Márcala primero como no pagada y luego cambia la opción.",
   "ktbTbaSw": "Hora de salida por anunciar",
   "sessEventKtbusHint": "Transporte al KAUST Triathlon para miembros de la comunidad: crea una sesión de Autobús y una de Furgoneta de bicis el mismo día (15 plazas cada una). Los miembros reservan asiento 100, bici en la furgoneta 50 o ambos 120 desde la tarjeta del autobús, pago por transferencia con un recibo que confirma nuestro equipo. Destacado en Experiencias MicroMobility.",
   "ktbErrBusFull": "El autobús está lleno. Aún puedes enviar tu bici en la furgoneta.",
