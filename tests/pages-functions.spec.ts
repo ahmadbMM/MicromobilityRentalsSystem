@@ -268,7 +268,8 @@ test.describe('the Apple Wallet pass', () => {
     expect(r.status).toBe(200);
     expect([r.json.backgroundColor, r.json.foregroundColor, r.json.labelColor]).toEqual(['rgb(255,251,245)', 'rgb(59,42,32)', 'rgb(180,83,47)']);
     const t = r.json.eventTicket, f = (list: { key: string }[], k: string) => list.find((x) => x.key === k) as { label: string; value: string } | undefined;
-    expect(f(t.secondaryFields, 'start')).toMatchObject({ label: 'STARTS', value: '4:00 PM' });
+    expect(f(t.headerFields, 'time')).toMatchObject({ label: 'STARTS', value: '4:00 PM' });
+    expect(f(t.secondaryFields, 'start')).toBeUndefined();
     expect(f(t.secondaryFields, 'end')).toMatchObject({ label: 'ENDS', value: '5:30 PM' });
     expect(f(t.auxiliaryFields, 'bring')).toMatchObject({ label: 'BRING', value: 'Yoga mat' });
     expect(f(t.backFields, 'venue')!.value).toBe('SILKDEER');
@@ -288,7 +289,8 @@ test.describe('the Apple Wallet pass', () => {
     expect(r.status).toBe(200);
     expect([r.json.backgroundColor, r.json.foregroundColor, r.json.labelColor]).toEqual(['rgb(255,253,247)', 'rgb(31,42,68)', 'rgb(199,54,43)']);
     const t = r.json.eventTicket, f = (list: { key: string }[], k: string) => list.find((x) => x.key === k) as { label: string; value: string } | undefined;
-    expect(f(t.secondaryFields, 'start')).toMatchObject({ label: 'STARTS', value: '3:00 PM' });
+    expect(f(t.headerFields, 'time')).toMatchObject({ label: 'STARTS', value: '3:00 PM' });
+    expect(f(t.secondaryFields, 'start')).toBeUndefined();
     expect(f(t.secondaryFields, 'end')).toMatchObject({ label: 'ENDS', value: '6:00 PM' });
     expect(f(t.backFields, 'venue')!.value).toBe('Red Mug Caffe');
     expect(f(t.backFields, 'pay')).toBeUndefined();
@@ -463,7 +465,9 @@ test.describe('the Apple Wallet pass', () => {
     expect(f(donor.json, 'auxiliaryFields', 'blood_type')).toBeUndefined();
     expect(f(donor.json, 'backFields', 'blood_type')!.value).toBe('O+');
     expect(f(visitor.json, 'backFields', 'blood_type')).toBeUndefined();
-    expect(f(donor.json, 'auxiliaryFields', 'hours')!.value).toBe('5:00 PM - 11:00 PM');
+    // the start in the header, the end on the front: each time once (2026-12-09)
+    expect(f(donor.json, 'headerFields', 'time')!.value).toBe('5:00 PM');
+    expect(f(donor.json, 'secondaryFields', 'end')!.value).toBe('11:00 PM');
     expect(f(donor.json, 'backFields', 'club')!.value).toBe('Jeddah Club');
     expect(f(visitor.json, 'backFields', 'club')).toBeUndefined();
     expect(f(donor.json, 'backFields', 'venue')!.value).toBe('Jeddah Corniche Circuit');
@@ -519,7 +523,8 @@ test.describe('the Apple Wallet pass', () => {
     expect(f('secondaryFields', 'riders')).toMatchObject({ label: 'RIDERS', value: '3 riders' });
     expect(f('headerFields', 'date')!.value).toBe('Thu 12 Nov');
     expect(f('secondaryFields', 'collect')).toMatchObject({ label: 'BIKES FROM', value: '6:45 PM' });
-    expect(f('secondaryFields', 'hours')!.value).toBe('7:00 PM - 10:00 PM');
+    expect(f('headerFields', 'time')!.value).toBe('7:00 PM');
+    expect(f('secondaryFields', 'end')!.value).toBe('10:00 PM');
     expect(f('auxiliaryFields', 'company')!.value).toBe('Petrolube');
     expect(f('auxiliaryFields', 'lead')!.value).toBe('Lead Rider');
     expect(f('backFields', 'venue')!.value).toBe('Jeddah Corniche Circuit');

@@ -72,7 +72,19 @@ test.describe('@wallet the Apple pass, 2026-12-09', () => {
 
   test('the header carries the start beside the date; the back says the day in words on the 12-hour clock', async () => {
     const sat = await apple({ ...booking, approval: 'approved' }, comm('saturday', { needs_approval: true, bike_slots: JSON.stringify({ _time: '06:00 - 06:30' }) }));
-    expect(sat.t.headerFields.map((x: F) => [x.label, x.value])).toEqual([['DATE', 'Sat 12 Dec'], ['STARTS', '6:30 AM']]);
+    // a ride that gathers: the header says when to turn up, the front when it starts, each once
+    expect(sat.t.headerFields.map((x: F) => [x.label, x.value])).toEqual([['DATE', 'Sat 12 Dec'], ['GATHERING', '6:00 AM']]);
+    expect(sat.f('secondaryFields', 'start')).toMatchObject({ label: 'RIDE STARTS', value: '6:30 AM' });
+    // no time twice on the front, on any kind
+    const front = (p: { t: Record<string, F[]> }) => ['headerFields', 'primaryFields', 'secondaryFields', 'auxiliaryFields'].flatMap((k) => p.t[k].map((x) => String(x.value))).filter((v) => /\d:\d\d/.test(v));
+    expect(new Set(front(sat)).size).toBe(front(sat).length);
+    const jcc = await apple(booking, circuit);
+    expect(jcc.t.headerFields.map((x: F) => [x.label, x.value])).toEqual([['DATE', 'Sat 12 Dec'], ['STARTS', '9:00 PM']]);
+    expect(new Set(front(jcc)).size).toBe(front(jcc).length);
+    for (const k of ['swim', 'yoga', 'paint', 'event', 'defe5k', 'vlap', 'runher', 'farm', 'blood', 'ktri']) {
+      const p = await apple({ ...booking, type_preference: 'None', tri_race: 'oly' } as typeof booking, comm(k, { bike_slots: JSON.stringify({ _time: '06:00 - 08:00' }) }));
+      expect(new Set(front(p)).size, k).toBe(front(p).length);
+    }
     expect(sat.f('backFields', 'when')!.value).toBe('Saturday 12 December 2026 · 6:30 AM');
     expect(sat.f('backFields', 'collect_b')!.value).toBe('From 6:00 AM · the ride leaves at 6:30 AM');
     const all = JSON.stringify(sat.t.backFields);
@@ -140,7 +152,9 @@ test.describe('@wallet the Apple pass, 2026-12-09', () => {
 
   test('the KAUST Triathlon: its race start on the 12-hour clock, no past dates, an athlete number', async () => {
     const k = await apple({ ...booking, type_preference: 'Road', tri_race: 'oly', price: 0 } as typeof booking, comm('ktri', { bike_slots: JSON.stringify({ _time: '05:30 - 11:00' }) }));
-    expect(k.f('secondaryFields', 'start')).toMatchObject({ label: 'RACE STARTS', value: '6:30 AM' });
+    // the race's own start, in the header (said once)
+    expect(k.f('headerFields', 'time')).toMatchObject({ label: 'STARTS', value: '6:30 AM' });
+    expect(k.f('secondaryFields', 'start')).toBeUndefined();
     expect(k.f('primaryFields', 'queue')!.label).toBe('ATHLETE NO.');
     expect(String(k.f('backFields', 'ktri')!.value)).not.toMatch(/Dec|Wed 2|Thursday 3/);
     expect(k.f('backFields', 'venue')!.value).toBe('KAUST Urban Beach');

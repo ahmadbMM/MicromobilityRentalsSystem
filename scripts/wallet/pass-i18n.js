@@ -10,6 +10,7 @@ const COLS = ["ar", "ur", "hi", "bn", "ne", "tl", "fr", "es", "pt", "ms"];
 const ROWS = [
   // the front's labels
   ["DATE", "التاريخ", "تاریخ", "तारीख", "তারিখ", "मिति", "PETSA", "DATE", "FECHA", "DATA", "TARIKH"],
+  ["GATHERING", "التجمع", "اجتماع", "इकट्ठा होना", "জমায়েত", "भेला", "PAGTITIPON", "RASSEMBLEMENT", "REUNIÓN", "ENCONTRO", "BERKUMPUL"],
   ["STARTS", "يبدأ", "آغاز", "शुरू", "শুরু", "सुरु", "SIMULA", "DÉBUT", "INICIO", "INÍCIO", "MULA"],
   ["ROLE", "الصفة", "کردار", "भूमिका", "ভূমিকা", "भूमिका", "TUNGKULIN", "RÔLE", "ROL", "FUNÇÃO", "PERANAN"],
   ["DONOR", "متبرع", "عطیہ دہندہ", "दाता", "দাতা", "दाता", "DONOR", "DONNEUR", "DONANTE", "DOADOR", "PENDERMA"],

@@ -287,22 +287,22 @@ function _bookingPass(b, cfg, lang) {
   // The name beside the number; on a strip whose art fills the right end, on the row below, so no text runs over the art.
   const nameField = ridersValue ? { key: "riders", label: isBlood ? T("NAME") : T((single ? who.one : who.many).toUpperCase()), value: ridersValue } : null;
   if (nameField) (isBlood || BUSY_ART[ride] ? secondary : primary).push(nameField);
-  // A ride that gathers has no bikes to collect: that time is when to turn up.
-  if (collectStr) secondary.push({
+  // Every time once (2026-12-09, the lead): a ride that gathers puts its gathering time, the time to turn up, in the header
+  // (GATHERING; the Farm House's ARRIVAL), and the front keeps when it starts; any other kind puts its start in the header
+  // and the front keeps only what the header does not say (bike collection, report time, the end).
+  const gathers = _gathersTime(sess) && !!collectStr;
+  if (collectStr && !gathers) secondary.push({
     key: "collect",
-    label: T(ride === "ktri" ? "REPORT BY" : ride === "farm" ? "ARRIVAL" : _gathersTime(sess) ? "GATHERING TIME" : bikeRide ? "BIKE COLLECTION" : "ARRIVE BY"), // the Farm House Night: arrival, then dinner (2026-11-13)
+    label: T(ride === "ktri" ? "REPORT BY" : bikeRide ? "BIKE COLLECTION" : "ARRIVE BY"),
     value: collectStr,
   });
-  if (ride === "ktri") { if (triStart) secondary.push({ key: "start", label: T("RACE STARTS"), value: triStart }); }
-  else if (startStr && !isBlood) secondary.push({ key: "start", label: T(ride === "farm" ? "DINNER" : isRun ? "RUN STARTS" : isRace ? "RACE STARTS" : bikeRide ? "RIDE STARTS" : "STARTS"), value: startStr });
-  // A session that neither hands out bikes nor gathers (the pool, T100, an event, yoga, the Tee Painting Workshop) shows
-  // its start and its end together, as the app's ticket does; the start alone would only repeat the header's.
-  if (!bikeRide && !isBlood && ride !== "ktri" && !_gathersTime(sess) && clock && clock.endMin != null && secondary.length < 4) secondary.push({ key: "end", label: T("ENDS"), value: hm(clock.endMin) }); // and the Tee Painting Workshop (2026-11-23)
+  if (gathers && startStr) secondary.push({ key: "start", label: T(ride === "farm" ? "DINNER" : isRun ? "RUN STARTS" : isRace ? "RACE STARTS" : bikeRide ? "RIDE STARTS" : "STARTS"), value: startStr });
+  // the end, where the session has one of its own (not a bike night: its end is on the back)
+  if (!bikeRide && !gathers && ride !== "ktri" && clock && clock.endMin != null && secondary.length < 4) secondary.push({ key: "end", label: T("ENDS"), value: hm(clock.endMin) });
   const auxiliary = [];
   if (ride === "yoga") auxiliary.push({ key: "bring", label: T("BRING"), value: T("Yoga mat") });
   if (triRace) auxiliary.push({ key: "race", label: T("YOUR RACE"), value: T(triRace[0]) });
   if (ride === "ktri" && b.type_preference && b.type_preference !== "None") auxiliary.push({ key: "bike", label: T("BIKE"), value: b.type_preference === "Own" ? T("Own bike") : T(_bikeLabel(b.type_preference)) + (b.size ? " " + b.size : "") });
-  if (isBlood && startStr) auxiliary.push({ key: "hours", label: T("HOURS"), value: clock && clock.endMin != null ? `${startStr} - ${hm(clock.endMin)}` : startStr });
   // A donor's blood type is health data: on the back only, never on the front the lock screen shows (2026-12-09).
   if (bikeType) auxiliary.push({ key: "bike", label: T("BIKE"), value: bikeType });
   if (isRun && (b.run_km === 3 || b.run_km === 5)) auxiliary.push({ key: "distance", label: T("DISTANCE"), value: T("{0} km", b.run_km) });
@@ -339,7 +339,8 @@ function _bookingPass(b, cfg, lang) {
   const dirUrl = meetHeld ? "" : ownUrl || (coords ? `https://maps.apple.com/?ll=${coords.lat},${coords.lng}&q=${encodeURIComponent(meetName || "Meeting point")}` : "") || (atCircuit ? DIRECTIONS : "");
   const place = coords || (meetHeld ? null : _meetPlace(sess, bikeRide, !atCircuit));
   const sessTime = clock ? (clock.endMin != null ? `${startStr} - ${hm(clock.endMin)}` : startStr) : String(b.session_time || "");
-  const headStart = ride === "ktri" ? triStart : startStr;
+  // the header's time: the gathering for a ride that gathers (when to turn up), else the start (the KAUST race's own)
+  const headTime = gathers ? { label: ride === "farm" ? "ARRIVAL" : "GATHERING", value: collectStr } : { label: "STARTS", value: ride === "ktri" ? triStart : startStr };
   const leaves = isRun ? "the run starts at {0}" : isRace ? "the race starts at {0}" : bikeRide ? "the ride leaves at {0}" : "it starts at {0}";
   const pass = {
     formatVersion: 1,
@@ -386,7 +387,7 @@ function _bookingPass(b, cfg, lang) {
       headerFields: [
         ...isBlood ? [{ key: "role", label: T("ROLE"), value: T(bloodVis ? "VISITOR" : "DONOR") }] : [],
         { key: "date", label: T("DATE"), value: shortWhen || venue || rideName },
-        ...headStart ? [{ key: "time", label: T("STARTS"), value: headStart }] : []
+        ...headTime.value ? [{ key: "time", label: T(headTime.label), value: headTime.value }] : []
       ],
       primaryFields: primary,
       secondaryFields: secondary,
@@ -394,7 +395,7 @@ function _bookingPass(b, cfg, lang) {
       backFields: [
         // The day in words and the session's own hours on the 12-hour clock: "06:00 - 06:30" read as a 30-minute ride.
         { key: "when", label: T("Session"), value: `${longWhen}${sessTime ? " \xB7 " + sessTime : ""}`.trim() },
-        // A ride that gathers has no bike to collect (the front says GATHERING TIME): the back says so too.
+        // A ride that gathers has no bike to collect (the header says GATHERING): the back says so too.
         ...collectStr ? [{ key: "collect_b", label: T(_gathersTime(sess) ? "Gathering" : bikeRide ? "Collect your bike" : "Arrive"), value: `${T("From {0}", collectStr)}${startStr ? ` \xB7 ${T(leaves, startStr)}` : ""}` }] : [],
         ...venue ? [{ key: "venue", label: T("Venue"), value: venue }] : [],
         // Wallet reads link markup only in attributedValue; in value it printed the raw <a> tag.
@@ -589,7 +590,8 @@ function _petrominPass(r, cfg, lang) {
       secondaryFields: [
         { key: "riders", label: T(count > 1 ? "RIDERS" : "RIDER"), value: count > 1 ? T("{0} riders", count) : name },
         ...collectStr ? [{ key: "collect", label: T("BIKES FROM"), value: collectStr }] : [],
-        ...hours ? [{ key: "hours", label: T("TIME"), value: hours }] : []
+        // the start is in the header: the front keeps the end
+        ...endMin != null ? [{ key: "end", label: T("ENDS"), value: hm(endMin) }] : []
       ],
       auxiliaryFields: [
         ...company ? [{ key: "company", label: T("COMPANY"), value: company }] : [],

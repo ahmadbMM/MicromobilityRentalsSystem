@@ -376,7 +376,7 @@ how a deploy is checked without a booking.
   meet_name) or own `meet_url` wins; else `sessions.location`, else `DEFAULT_LOC` (circuit kinds JCC, runher JYC, ktri
   KAUST Urban Beach). The pool, T100, yoga, paint and the Farm House with no place get no venue, no pin, no Directions
   and no `semantics.venueName` (they had the circuit's). Directions only for an own link, a map point (Apple Maps link) or the circuit.
-- **Front.** Header = DATE + STARTS (the start; the KAUST race's own start). QUEUE only on bike rides; a session with no
+- **Front.** Header = DATE + one time, said once on the front: GATHERING (Farm House ARRIVAL) on rides that gather, with RIDE/RUN/RACE STARTS kept below; STARTS (the KAUST race's own) on every other kind, with no front field repeating it (a party night keeps BIKE COLLECTION; others show ENDS; Petromin BIKES FROM + ENDS). QUEUE only on bike rides; a session with no
   bike says BOOKING NO., a run RUNNER NO., the Victory Lap and KAUST ATHLETE NO. Strips with art at their end
   (`BUSY_ART`) take one primary field and the name moves to the secondary row. A non-bike, non-gathering session shows
   STARTS and ENDS. The donor's blood type is on the back only. Back "Session" = the day in words + 12-hour hours.

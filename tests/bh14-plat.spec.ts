@@ -42,7 +42,10 @@ test.describe('@bh14 the Apple Wallet pass says only what the ride has', () => {
     expect(swim.field('collect')).toBeUndefined();
     expect(swim.field('collect_b')).toBeUndefined();
     expect(swim.field('bike')).toBeUndefined();
-    expect(swim.field('start')).toMatchObject({ label: 'STARTS', value: '9:00 PM' });
+    // the start is in the header (2026-12-09: each time once); the front keeps the end
+    expect(swim.json.eventTicket.headerFields.find((f: Field & { key: string }) => f.key === 'time')).toMatchObject({ label: 'STARTS', value: '9:00 PM' });
+    expect(swim.field('start')).toBeUndefined();
+    expect(swim.field('end')).toMatchObject({ label: 'ENDS', value: '11:00 PM' });
     expect(swim.field('help')!.value).toBe('Show this pass on arrival.');
     expect(swim.json.relevantDate).toBe('2026-09-23T21:00:00+03:00');
     // the circuit keeps its collection time, its bike and its line about bikes
@@ -55,7 +58,10 @@ test.describe('@bh14 the Apple Wallet pass says only what the ride has', () => {
 
   test('a ride that gathers says gathering on the back too', async () => {
     const sat = await pass({ ...booking, approval: 'approved' }, comm('saturday', { needs_approval: true, bike_slots: JSON.stringify({ _time: '06:30 - 07:00' }) }));
-    expect(sat.field('collect')!.label).toBe('GATHERING TIME');
+    // the gathering is the header's time (when to turn up), said once (2026-12-09)
+    expect(sat.json.eventTicket.headerFields.find((f: Field & { key: string }) => f.key === 'time')).toMatchObject({ label: 'GATHERING', value: '6:30 AM' });
+    expect(sat.field('collect')).toBeUndefined();
+    expect(sat.field('start')).toMatchObject({ label: 'RIDE STARTS', value: '7:00 AM' });
     expect(sat.field('collect_b')).toMatchObject({ label: 'Gathering', value: 'From 6:30 AM · the ride leaves at 7:00 AM' });
   });
 
