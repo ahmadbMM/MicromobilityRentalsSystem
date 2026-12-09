@@ -890,8 +890,8 @@ test.describe('@staff:results the section', () => {
     await tab.locator('#rsx-event').fill('Masafat Ride');
     await tab.locator('#rsx-title').fill('Masafat 100 km results');
     await tab.locator('#rsx-link').fill('https://example.com/masafat');
-    await tab.locator('#rsx-rows').fill('1\tSara Ahmed\tWomen\t03:10:00\n2, Omar Ali, Men, 03:20:00\n\n');
-    await expect(tab.locator('#rsx-rows-n')).toHaveText('2 places');
+    await tab.locator('#rsx-rows').fill('1\tSara Ahmed\tWomen\t03:10:00\n2, Omar Ali, Men, 03:20:00\n\tNoura Saleh\tWomen\n\n');
+    await expect(tab.locator('#rsx-rows-n')).toHaveText('3 places');
     await tab.locator('.rsx-sess input[type="checkbox"]').first().check();
     await tab.locator('#rsx-members_only').check();
     await tab.locator('.rsx-pub').click();
@@ -899,7 +899,8 @@ test.describe('@staff:results the section', () => {
     const save = db.calls.find((c) => c.fn === 'staff_result_save')!.body.p as Row;
     expect(save).toMatchObject({ event: 'Masafat Ride', title: 'Masafat 100 km results', link: 'https://example.com/masafat', status: 'published',
       members_only: true, popup: true, sessions: [d(-2)], by: 'Spec Staff' });
-    expect(save.standings).toEqual([{ p: '1', n: 'Sara Ahmed', c: 'Women', t: '03:10:00' }, { p: '2', n: 'Omar Ali', c: 'Men', t: '03:20:00' }]);
+    expect(save.standings).toEqual([{ p: '1', n: 'Sara Ahmed', c: 'Women', t: '03:10:00' }, { p: '2', n: 'Omar Ali', c: 'Men', t: '03:20:00' },
+      { p: '', n: 'Noura Saleh', c: 'Women', t: '' }]); // a row without a place keeps its name in the name (bug hunt 2026-12-09)
     expect('photo' in save).toBe(false);
     await expect(tab.locator('.rsx-row').first().locator('.tsm-h')).toContainText('Published');
   });

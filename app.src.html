@@ -34087,6 +34087,10 @@ function _crPopPaint(first){
   const rb=(k,cls)=>`<button type="button" class="btn-sm ${arm(k)?'btn-red':cls}" data-on-click="${_on('_crRemedy',x.id,k)}"${x.remedy===k?' aria-pressed="true"':''}>${esc(t(arm(k)?'crSure':CR_REMEDY[k]))}</button>`;
   const msg=ph?_crSorryText(x):'',wa=ph?'https://wa.me/'+ph+'?text='+encodeURIComponent(msg):'';
   const st=(k,cls)=>x.status===k?'':`<button type="button" class="btn-sm ${cls}" data-on-click="${_on('_crStatus',x.id,k)}">${esc(t({new:'crBackNew',contacted:'crMarkContacted',resolved:'crResolve'}[k]))}</button>`;
+  // what staff typed and have not saved stays through a repaint (a remedy's arm, the language, Mark contacted, the owners):
+  // a field whose value differs from the one it was drawn with is put back (bug hunt 2026-12-09)
+  const CRF=['cause','owner','note','promise','reply'],keep={};
+  if(!first)CRF.forEach(k=>{const el=document.getElementById('cr-'+k+'-'+String(x.id));if(!el)return;const dv=el.tagName==='SELECT'?((Array.from(el.options).find(o=>o.defaultSelected)||el.options[0]||{}).value||''):el.defaultValue;if(el.value!==dv)keep[k]=el.value;});
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_confirmDialog_1",_EV,_EL)}">
     <div class="confirm-box cr-pop" role="dialog" aria-modal="true" aria-labelledby="dlgt-cr">
@@ -34125,6 +34129,7 @@ function _crPopPaint(first){
         ${x.looked_after_at?`<div class="am-meta">${esc(t('crLookedBy').replace('{0}',x.looked_after_by_name||'—'))}</div>`:''}
       </div>
     </div></div>`;
+  Object.keys(keep).forEach(k=>{const el=document.getElementById('cr-'+k+'-'+String(x.id));if(el)el.value=keep[k];});
   if(first){const b=m.querySelector('.x-close');if(b)try{b.focus({preventScroll:true});}catch(_){}}
 }
 async function _crOwnersLoad(){
@@ -34948,14 +34953,16 @@ async function _mrcStockSave(){
   const D=S._mrcDraft||{},ch=[];
   for(const k of Object.keys(D)){const[i,c,z]=k.split('|'),v=String(D[k]).trim();if(!/^\d{1,4}$/.test(v)){toast(t('mrcQtyBad'),'error');return;}const n=Number(v),old=_mrcQtyOf(i,c,z);if(n!==old)ch.push({i,c,z,n,old});}
   if(!ch.length){toast(t('mrcNoChange'),'info');return;}
-  S._mrcWr=true;let moved=0;
+  S._mrcWr=true;let moved=0,failed=false;
   try{
     for(const x of ch){
       const w=await sb.from('merch_stock').update({qty:x.n}).eq('item_id',x.i).eq('color',x.c).eq('size',x.z).eq('qty',x.old).select('qty');
-      if(_writeErr(w,'merch stock'))return;
+      if(_writeErr(w,'merch stock')){failed=true;break;}
       if(!w.data||!w.data.length)moved++;
     }
   }finally{S._mrcWr=false;}
+  // a write that failed part way: the counts already written are read again, so a retry sends only the rest (bug hunt 2026-12-09)
+  if(failed){const D0=S._mrcDraft||{};await _mrcCfgLoad(true);if(S._mrcCfg){const N={};Object.keys(D0).forEach(k=>{const[i,c,z]=k.split('|');if(Number(String(D0[k]).trim())!==_mrcQtyOf(i,c,z))N[k]=D0[k];});S._mrcDraft=N;_mrcPaint();}return;}
   const msg=t('mrcStockSaved').replace('{0}',ch.length-moved);
   logAction(msg,{k:'merch',e:'merch_stock'});toast(moved?t('mrcStockMoved'):msg,moved?'error':'success');
   await _mrcCfgLoad(true);
@@ -35340,7 +35347,15 @@ async function _svsDel(id){
   if(_svsRo()){_roRefusal();return;}const x=_svsGet(id),A=_svs();if(!x||A.wr)return;
   if((x.n_done|0)+(x.n_partial|0)>0){toast(t('svsDelHas'),'error');return;}
   if(A.sure!=='del|'+id){A.sure='del|'+id;_svsPaint();return;}
-  A.sure='';A.wr=true;let w;try{w=await sb.from('surveys').delete().eq('id',id).select('id');}catch(e){w={error:e};}A.wr=false;if(_writeErr(w,'survey delete'))return;
+  // answers that came in since the list was read: the counts are read again first (bug hunt 2026-12-09), and the
+  // database's own refusal (SURVEY_HAS_ANSWERS) is said in the same words
+  A.sure='';A.wr=true;let w;try{
+    const c=await sb.rpc('staff_survey_list'),y=c&&!c.error&&Array.isArray(c.data)?c.data.find(z=>String(z.id)===String(id)):null;
+    if(c&&!c.error&&Array.isArray(c.data)){A.list=c.data;A.at=Date.now();}
+    if(y&&(y.n_done|0)+(y.n_partial|0)>0)w={has:true};else w=await sb.from('surveys').delete().eq('id',id).select('id');
+  }catch(e){w={error:e};}A.wr=false;
+  if(w&&(w.has||(w.error&&/SURVEY_HAS_ANSWERS/.test(String(w.error.message||''))))){toast(t('svsDelHas'),'error');_svsLoad(true);_svsPaint();return;}
+  if(_writeErr(w,'survey delete'))return;
   const msg=t('svsDeleted').replace('{0}',_svsTitle(x));logAction(msg,{k:'surveys',e:'surveys',id:String(id)});toast(msg,'success');_svsLoad(true);
 }
 async function _svsCopyLink(id){const u=_svsUrl(id);try{await navigator.clipboard.writeText(u);toast(t('svsLinkCopied'),'success');}catch(e){toast(u,'info');}}
@@ -35557,7 +35572,7 @@ function _svsSettingsHtml(){
   const stb=k=>{const sure=k==='open'&&C.sure==='open';return`<button type="button" class="filter-pill${d.status===k?' active':''}${sure?' svs-sure':''}" aria-pressed="${d.status===k}" data-st="${k}"${_svsOff()} data-on-click="${_on('_svsStatus',k)}">${esc(sure?t('svsOpenSure'):t(SVS_ST[k]))}</button>`;};
   const other=(A.list||[]).find(x=>x.featured&&x.id!==C.id),dt=(k,lbl)=>{const id=_svsFid(k);return`<div class="form-group"><label for="${id}">${esc(t(lbl))}</label><input type="datetime-local" id="${id}" value="${esc(_svsLocal(d[k]))}"${_svsOff()} data-on-input="${_on('_svsIn',k,_EL,'d')}"></div>`;};
   return`<h3 class="svs-h3">${esc(t('colStatus'))}</h3><div class="svs-seg svs-status" role="group" aria-label="${esc(t('colStatus'))}">${stb('draft')}${stb('open')}${stb('closed')}</div>
-    ${C.miss&&miss.length&&d.status!=='open'?`<div class="svs-miss" role="alert"><b>${esc(t('svsMissT'))}</b><ul>${miss.map(m=>`<li data-miss="${m.k}">${esc(t(SVS_MISS[m.k]).replace('{0}',m.i||''))}${m.ver&&d.split?' ('+esc(t(m.ver==='member'?'svsVerMember':'svsVerOther'))+')':''}</li>`).join('')}</ul></div>`:''}
+    ${C.miss&&miss.length?`<div class="svs-miss" role="alert"><b>${esc(t('svsMissT'))}</b><ul>${miss.map(m=>`<li data-miss="${m.k}">${esc(t(SVS_MISS[m.k]).replace('{0}',m.i||''))}${m.ver&&d.split?' ('+esc(t(m.ver==='member'?'svsVerMember':'svsVerOther'))+')':''}</li>`).join('')}</ul></div>`:''}
     ${_svsSw('featured',t('svsFeatL'),d.featured,d.featured&&other?t('svsFeatReplace').replace('{0}',_svsTitle(other)):t('svsFeatHint'))}
     <div class="svs-f2">${dt('opens_at','svsOpens')}${dt('closes_at','svsCloses')}</div><p class="am-meta">${esc(t('svsRiyadh'))}</p>
     <div class="svs-f2">${_svsSel('audience',t('svsAudience'),d.audience,Object.keys(SVS_AUD).map(k=>[k,t(SVS_AUD[k])]))}</div>
@@ -35574,7 +35589,7 @@ const SVS_ACC={green:'svsAccGreen',black:'svsAccBlack',orange:'svsAccOrange',blu
 async function _svsSave(){
   if(_svsRo()){_roRefusal();return;}const A=_svs(),C=A.cur;if(!C||C.busy)return;
   const up=_svsClean(C.d);
-  if(up.status==='open'&&_svsMissing(up).length){C.miss=true;C.tab='settings';C.d.status=C.row?C.row.status==='open'?'draft':C.row.status:'draft';toast(t('svsMissT'),'error');_svsPaint();return;}
+  if(up.status==='open'&&_svsMissing(up).length){C.miss=true;C.tab='settings';toast(t('svsMissT'),'error');_svsPaint();return;} // the status stays as staff set it: a failed check never unpublishes (bug hunt 2026-12-09)
   if(up.opens_at&&up.closes_at&&up.closes_at<=up.opens_at){toast(t('svsDatesBad'),'error');return;}
   if(JSON.stringify(up.def).length>190000||JSON.stringify(up.settings).length>19000){toast(t('svsTooBig'),'error');return;}
   C.busy=true;_svsPaint();
@@ -35933,7 +35948,13 @@ function _cbkV(){return S._cbkV||(S._cbkV={q:'',st:'',n:40,open:{}});}
 async function _cbkLoad(force){
   if(!sb||S._cbkBusy||(!force&&S._cbkAt&&Date.now()-S._cbkAt<6e4))return;
   S._cbkBusy=true;S._cbkAt=Date.now();
-  let r;try{r=await sb.rpc('staff_custom_bike_list',{p_status:null});}catch(e){r={error:e};}
+  let r;try{r=await sb.rpc('staff_custom_bike_list',{p_status:null});
+    // the list stops at the newest 300: past that, the requests still being worked are read by status too (bug hunt 2026-12-09)
+    if(r&&!r.error&&Array.isArray(r.data)&&r.data.length>=300){
+      const more=await Promise.all(['new','contacted','quoted','ordered'].map(k=>sb.rpc('staff_custom_bike_list',{p_status:k})));
+      const by=new Map(r.data.map(x=>[String(x.id),x]));more.forEach(m=>{if(m&&!m.error&&Array.isArray(m.data))m.data.forEach(x=>{if(!by.has(String(x.id)))by.set(String(x.id),x);});});
+      r={data:[...by.values()].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||(Number(b.id)-Number(a.id)))};
+    }}catch(e){r={error:e};}
   S._cbkBusy=false;
   const was=S._cbkSig;
   if(r&&!r.error&&Array.isArray(r.data)){S._cbk=r.data;S._cbkErr=false;S._cbkGone=false;_cbkCounted();}
@@ -36148,7 +36169,7 @@ function _rsxIn(k,el){const E=S._rsxEd;if(!E||!E.f)return;E.f[k]=el.type==='chec
 function _rsxSessT(sid,el){const E=S._rsxEd;if(!E||!E.f)return;const l=E.f.sessions.filter(x=>x!==sid);if(el.checked)l.push(sid);E.f.sessions=l;}
 // The places as pasted: one per line, place, name, category and time apart by tabs (a spreadsheet's copy) or commas.
 function _rsxRows(txt){
-  return String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,300).map(l=>{
+  return String(txt||'').split(/\r?\n/).filter(l=>l.trim()).slice(0,300).map(l=>{ // not trimmed before the split: an empty place (a leading tab) stays the first cell
     const p=(l.includes('\t')?l.split('\t'):l.split(',')).map(v=>v.trim());
     return{p:p[0]||'',n:p[1]||'',c:p[2]||'',t:p.slice(3).join(', ')};
   }).filter(r=>r.p||r.n);
@@ -36247,10 +36268,13 @@ async function _rsxDel(id){
 const TSM_PUBLIC='https://micromobility.sa/testimonials';
 function _tsmV(){return S._tsmV||(S._tsmV={f:'pending',q:'',about:'',src:'',stars:'',ph:'',feat:'',sort:'new',n:40});}
 async function _tsmLoad(force){
+  // a forced read (after a write) while an older read is out waits for it, then reads again (bug hunt 2026-12-09)
+  if(force&&S._tsmBusy&&S._tsmP){await S._tsmP;return _tsmLoad(true);}
   if(!sb||S._tsmBusy||(!force&&S._tsmAt&&Date.now()-S._tsmAt<6e4))return;
   S._tsmBusy=true;S._tsmAt=Date.now();
-  let r;try{r=await sb.rpc('staff_testimonials',{p_status:null});}catch(e){r={error:e};}
-  S._tsmBusy=false;
+  S._tsmP=(async()=>{try{return await sb.rpc('staff_testimonials',{p_status:null});}catch(e){return{error:e};}})();
+  const r=await S._tsmP;
+  S._tsmBusy=false;S._tsmP=null;
   const was=S._tsmSig;
   if(r&&!r.error&&r.data&&Array.isArray(r.data.items)){S._tsm=r.data;S._tsmErr=false;S._tsmGone=false;S._tsmN=Math.max(0,Math.floor(Number((r.data.counts||{}).pending))||0);S._tsmCAt=Date.now();}
   else if(r&&r.error&&_rpcAbsent(r.error))S._tsmGone=true;
@@ -39769,8 +39793,10 @@ async function _lkItemsLoad(force){
   const I=_lkItemsState();if(I.busy||(!force&&I.at&&Date.now()-I.at<30000))return;
   I.busy=true;
   // and the found items (Lost and found, found_items 20261118221000), one list: without the table, the locker items alone
-  let r,fi;try{[r,fi]=await Promise.all([sb.from('locker_items').select('rental_id,note,state,keep_until,created_at,created_by,updated_at,updated_by,locker_rentals(day,period,name,customer_id,locker_id,booking_id)').order('created_at',{ascending:false}).limit(300),
-    sb.from('found_items').select('id,session_id,booking_id,customer_id,name,what,place,note,state,keep_until,created_at').order('created_at',{ascending:false}).limit(300)]);}catch(e){r={error:e};}
+  // every item still kept (paged: an old one is the one most overdue), and the newest 300 collected or disposed (bug hunt 2026-12-09)
+  const LIc='rental_id,note,state,keep_until,created_at,created_by,updated_at,updated_by,locker_rentals(day,period,name,customer_id,locker_id,booking_id)',FIc='id,session_id,booking_id,customer_id,name,what,place,note,state,keep_until,created_at';
+  const two=(tb,c,k)=>Promise.all([_pagedAll(()=>sb.from(tb).select(c).eq('state','kept').order('created_at',{ascending:false}).order(k)),sb.from(tb).select(c).neq('state','kept').order('created_at',{ascending:false}).limit(300)]).then(([a,b])=>a.error||b.error?{error:a.error||b.error}:{data:[...(a.data||[]),...(b.data||[])],error:null});
+  let r,fi;try{[r,fi]=await Promise.all([two('locker_items',LIc,'rental_id'),two('found_items',FIc,'id')]);}catch(e){r={error:e};}
   I.busy=false;I.at=Date.now();
   if(r.error)I.err=true;else{I.err=false;I.rows=r.data||[];}
   if(fi&&!fi.error&&Array.isArray(fi.data))I.found=fi.data;else if(!I.found)I.found=[];
@@ -40092,7 +40118,7 @@ async function _lkHistLoad(force){
   if(H.busy||(!force&&H.at&&Date.now()-H.at<30000))return;
   H.busy=true;
   // with the on-the-house and refund columns, as the evening read (bug hunt 2026-11-18: a free or refunded locker read "At the till")
-  const L=_lkState(),q=c=>sb.from('locker_rentals').select(c).gte('day',_ksaYmd(Date.now()-60*864e5)).order('day',{ascending:false}).order('created_at',{ascending:false}).limit(1000);
+  const L=_lkState(),q=c=>_pagedAll(()=>sb.from('locker_rentals').select(c).gte('day',_ksaYmd(Date.now()-60*864e5)).order('day',{ascending:false}).order('created_at',{ascending:false}).order('id')); // paged past 1,000 (bug hunt 2026-12-09)
   let r;try{r=await q(LK_COLS+(L.noX?'':LK_COLS_X));
     if(r&&r.error&&!L.noX&&(String(r.error.code)==='42703'||/house|refunded|till_lines/.test(String(r.error.message||'')))){L.noX=true;r=await q(LK_COLS);}}catch(e){r={error:e};}
   H.busy=false;H.at=Date.now();
@@ -42139,7 +42165,9 @@ async function _srlToggle(id){
   if(_qCols&&!_qCols.includes('srl_at')){toast(t('dbPending'),'error');return;} // the column is not on the database yet
   const on=!_srlOn(e),was=[e.srlAt,e.srlBy],put=(a,b)=>{e.srlAt=a;e.srlBy=b;S.queue=getQueue().slice();renderStaffQueue();if(S._ciId===id)renderCheckinModal();};
   put(on?new Date().toISOString():null,on?(_opName()||null):null); // the row says it at once
-  if(_writeErr(await sb.from('queue_entries').update({srl_at:e.srlAt,srl_by:e.srlBy}).eq('id',id).eq('status','waiting'),'running late')){put(was[0],was[1]);return;}
+  const w=await sb.from('queue_entries').update({srl_at:e.srlAt,srl_by:e.srlBy}).eq('id',id).eq('status','waiting').select('id');
+  if(_writeErr(w,'running late')){put(was[0],was[1]);return;}
+  if(!w.data||!w.data.length){put(was[0],was[1]);toast(t('errChangedElsewhere'),'error');_reloadRows([id]).catch(()=>{});return;} // checked in or cancelled on another device (bug hunt 2026-12-09)
   logAction(`${t(on?'srlOn':'srlOff')}: #${e.queueNum??''} ${e.name||''}`,{k:'late',e:'booking',id});
   _reloadRows([id]).catch(()=>{});
 }
@@ -42900,7 +42928,7 @@ function _fcPick(el,k){
 function _fcGo(){
   const d=S._fc,el=document.getElementById('fc-date'),v=String(el&&el.value||'');
   if(!d)return;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){if(el){_fieldErr(el,t('errPickDate'));el.focus();}return;}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<todayStr()){if(el){_fieldErr(el,t('errPickDate'));el.focus();}return;} // a typed past date too (bug hunt 2026-12-09)
   S._fc=null;closeConfirm();
   return _busyRun('fast-clone',()=>_fcDo(d.id,v,d.st));
 }
@@ -43666,7 +43694,7 @@ const N6R_EV=['jcc','community','snd96','workshop','event','runher','petromin','
 // Its link is the message's only one, so it is the first link (_bkFirst) where it stands, at the end (the user, 2026-11-18:
 // the booking app's link is the first LINK, not the top line).
 const N6R_ANN={en:'{0} is open for booking: {1}, {2}{3}. {4} places left. Book here: {5}',ar:'الحجز مفتوح الآن في {0}: {1}، {2}{3}. الأماكن المتبقية: {4}. احجز من هنا: {5}'};
-function _n6rBookLink(s){const ev=_nsKindOf(s),o=_isStaffHost()?'__SITE_ORIGIN__':location.origin;return o+'/'+(N6R_EV.includes(ev)?'?ev='+ev+'&session='+encodeURIComponent(s.id):'');}
+function _n6rBookLink(s){const k=_nsKindOf(s),ev=N6R_EV.includes(k)||k==='testride'?k:_isCommunity(s)?'community':'jcc',o=_isStaffHost()?'__SITE_ORIGIN__':location.origin;return o+'/?ev='+ev+'&session='+encodeURIComponent(s.id);} // every kind opens its session (bug hunt 2026-12-09: yoga, wed, fri... gave the bare home page)
 function _n6rAnnText(s,lang){
   const L=LANG[lang]||LANG.en,tt=k=>(L&&L[k])||LANG.en[k]||'';
   const ar=lang==='ar'&&String(s.title_ar||'').trim(); // the Arabic name in Arabic, as _evName (bug hunt 2026-11-18)
