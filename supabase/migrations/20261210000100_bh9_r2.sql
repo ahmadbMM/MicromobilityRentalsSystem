@@ -67,6 +67,9 @@
 begin;
 set local lock_timeout = '5s';
 
+-- an earlier file run in the same session may have left its own pg_temp._once (3 arguments): drop both shapes first
+drop function if exists pg_temp._once(text, text, text);
+drop function if exists pg_temp._once(text, text, text, integer);
 create or replace function pg_temp._once(src text, a text, b text, n integer default 1) returns text
 language plpgsql as $f$
 declare c integer := (length(src) - length(replace(src, a, ''))) / greatest(length(a), 1);
