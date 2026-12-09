@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
+// These look at whole tickets side by side: since bk9 #15 a later booking on My Bookings is a row that opens in place,
+// so the page draws every one whole for them (tests/bk9-page.spec.ts holds the rows).
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { (window as unknown as Record<string, unknown>).__mrAllWhole = true; }); });
+
 // The booking ticket (the owner, 2026-09-30: "why is it out of frame"). Where made it five
 // fields in a four-column grid, so Name sat alone on a second row, and the pay and helmet
 // lines had no side padding, touching the card's edge while everything else was inset.

@@ -1,6 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
+// These look at whole tickets side by side: since bk9 #15 a later booking on My Bookings is a row that opens in place,
+// so the page draws every one whole for them (tests/bk9-page.spec.ts holds the rows).
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { (window as unknown as Record<string, unknown>).__mrAllWhole = true; }); });
+
 // The rider's booking ticket after the Bookings research (2026-12-09, reports/Bookings tickets and Wallet pass
 // 2026-12-09, items 1-9 and 11-14; 10 "You're next" left as it is): the number once, the money once, the locker as a
 // readable chip, Directions and More on the face with the rest in a centred pop-up, the waitlist without a big number,

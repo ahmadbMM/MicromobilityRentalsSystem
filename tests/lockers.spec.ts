@@ -558,7 +558,7 @@ test.describe('@staff:lockers round two', () => {
 });
 
 test.describe('@customer:reserve lockers round two', () => {
-  test('My bookings: a card per evening with the show-at-desk QR; Change opens the lockers page signed in', async ({ page }) => {
+  test('My bookings: a compact row per locker, the desk code under Details; Change opens the lockers page signed in', async ({ page }) => {
     const code = 'cd56'.repeat(12);
     const mine = [
       { id: RID, booking_id: null, day: TODAY, period: 'early', status: 'reserved', price: 10, on_bill: false, pay: 'desk', paid: false, code: '7', name: 'Rana Rider' },
@@ -569,10 +569,11 @@ test.describe('@customer:reserve lockers round two', () => {
     await page.evaluate(`_lkMineLoad(null,true)`);
     await page.waitForFunction(`_lkMine().length===2`);
     await page.evaluate(`setCustTab('myrides')`);
-    const ev = page.locator('#tab-myrides .lk-own-ev');
-    await expect(ev).toHaveCount(1);
-    await expect(ev).toContainText('Show this at the booth');
-    await expect(ev.locator('[data-qr]').first()).toHaveAttribute('data-qr', `https://micromobility.sa/lockers/r/${RID}`);
+    const ev = page.locator('#tab-myrides .lk-own');
+    await expect(ev.locator('.lk-own-row')).toHaveCount(2); // bk9 #20: one compact row per locker, no "Show this at the booth"
+    await expect(ev).not.toContainText('Show this at the booth');
+    await ev.locator('.lk-own-row').first().getByRole('button', { name: 'Details' }).click();
+    await expect(ev.locator('.lk-own-row').first().locator('[data-qr]').first()).toHaveAttribute('data-qr', `https://micromobility.sa/lockers/r/${RID}`);
     await expect(ev.locator('.lk-own-row').nth(1)).toContainText('Lina Rider'); // someone else's locker says whose
     await expect(ev.locator('.lk-own-row').nth(0)).not.toContainText('Rana Rider');
     await ev.locator('.lk-own-row').first().getByRole('button', { name: 'Change' }).click();

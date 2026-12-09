@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
+// These look at whole tickets side by side: since bk9 #15 a later booking on My Bookings is a row that opens in place,
+// so the page draws every one whole for them (tests/bk9-page.spec.ts holds the rows).
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { (window as unknown as Record<string, unknown>).__mrAllWhole = true; }); });
+
 // On a ride staff approve, the rider's card holds its QR code back until the verdict is in:
 // before the list is published nobody has been told the answer, and a code in hand would
 // announce it. When the answer does come, it is said loudly, not as another line of note

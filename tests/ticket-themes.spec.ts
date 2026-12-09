@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
+// These look at whole tickets side by side: since bk9 #15 a later booking on My Bookings is a row that opens in place,
+// so the page draws every one whole for them (tests/bk9-page.spec.ts holds the rows).
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { (window as unknown as Record<string, unknown>).__mrAllWhole = true; }); });
+
 // Every ticket in its event's colours (the owner, 2026-10-06: "make all booking cards themed the same way the
 // event card is themed", the whole card): Bookings' tickets wear their event-picker card's look and mark in
 // every state - the circuit's navy and chevrons, MicroMobility Experiences' white and pattern, Run for Her's
