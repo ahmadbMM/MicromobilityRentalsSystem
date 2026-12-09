@@ -13090,5 +13090,6 @@
   "t1SwLogSaved": "Tetapan perlumbaan T100 diubah",
   "t1StepMsg": "Perlumbaan mana yang anda sertai? Pilih satu. Pendaftaran dan bayaran perlumbaan itu sendiri dibuat di laman web T100, sebagai langkah terakhir.",
   "t1SwCd": "Tunjukkan kiraan detik di halaman utama",
-  "t1SwCdHint": "Pemasa dan kad ditunjukkan kepada setiap penunggang dengan \"Pendaftaran dibuka tidak lama lagi\", selagi perlumbaan itu sendiri masih dimatikan. Tiada apa yang boleh dibuka atau ditempah."
+  "t1SwCdHint": "Pemasa dan kad ditunjukkan kepada setiap penunggang dengan \"Pendaftaran dibuka tidak lama lagi\", selagi perlumbaan itu sendiri masih dimatikan. Tiada apa yang boleh dibuka atau ditempah.",
+  "t1TeamV": "Rakan pasukan relay berkumpul di sini: seorang memulakan pasukan dan berkongsi kodnya, yang lain menyertai dengan kod itu, dan setiap orang memilih peringkat masing-masing."
 }

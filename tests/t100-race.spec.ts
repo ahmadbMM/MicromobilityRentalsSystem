@@ -117,12 +117,23 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     // a run asks for no bike
     await page.locator('#tab-register .kt-race[data-race="run5k"]').click();
     await expect(page.locator('#kt-bike-wrap')).toHaveCount(0);
-    // a relay offers "No bike needed"
+    // a relay groups its teammates: start a team or join one with its code, and the legs; the bike is asked of the bike leg alone
     await page.locator('#tab-register .kt-race[data-race="sprint_relay"]').click();
-    await expect(page.locator('#tab-register .kt-bk[data-bike="none"]')).toBeVisible();
+    const team = page.locator('#kt-team-wrap');
+    await expect(team.locator('.kt-tm[data-team="new"]')).toBeVisible();
+    await expect(team.locator('.kt-tm[data-team="join"]')).toBeVisible();
+    await expect(page.locator('#kt-bike-wrap')).toHaveCount(0);
+    await team.locator('.kt-leg[data-leg="swim"]').click();
+    await expect(page.locator('#kt-bike-wrap')).toHaveCount(0);
+    await team.locator('.kt-leg[data-leg="bike"]').click();
+    await expect(page.locator('#kt-bike-wrap')).toBeVisible();
+    await expect(page.locator('#tab-register .kt-bk[data-bike="none"]')).toHaveCount(0);
+    await team.locator('.kt-tm[data-team="join"]').click();
+    await expect(page.locator('#kt-code')).toBeVisible();
+    expect(await page.evaluate(`[_ktIsTeam('t100_relay'),_ktIsTeam('sprint_relay'),_ktIsTeam('sprint'),_ktIsTeam('oly_team')]`)).toEqual([true, true, false, true]);
     // the Sprint: rent, Road Carbon says subject to availability
     await page.locator('#tab-register .kt-race[data-race="sprint"]').click();
-    await expect(page.locator('#tab-register .kt-bk[data-bike="none"]')).toHaveCount(0);
+    await expect(page.locator('#kt-team-wrap')).toHaveCount(0);
     await page.locator('#tab-register .kt-bk[data-bike="rent"]').click();
     // no price on any bike: prices and payment are announced later (the user, 2026-12-10)
     await expect(page.locator('#tab-register .kt-types [data-ty]').first()).toBeVisible();
@@ -186,6 +197,19 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
 
   // Staff's own prices for the race (t100.prices) stay saved and are tested with the settings pop-up below; riders are
   // shown no price since 2026-12-10 (prices and payment are announced later).
+
+  test('a relay ticket carries the team: its code to share, who does which leg, what is still needed', async ({ page }) => {
+    const mine = { id: 'q7', session_id: T1, session_day: 'Thursday', session_date: '2099-04-16', queue_num: 7, name: 'Sara Haddad',
+      phone: '+966500000001', type_preference: 'None', status: 'waiting', paid: false, price: 0,
+      registered_at: '2099-01-22T10:00:00Z', customer_id: 'c1', tri_race: 't100_relay', tri_team: 'KT-7QX4', tri_legs: 'swim', race_reg: 'no' };
+    await custBoot(page, { 'rpc:my_bookings': [mine], queue_entries: [mine],
+      'rpc:customer_tri_teams': [{ entry_id: 'q7', team: 'KT-7QX4', legs: 'swim', mates: [{ first: 'Omar', legs: 'bike' }] }] });
+    await page.evaluate(`S._rrLater={q7:true};S._xg=null;renderRaceGate();setCustTab('myrides')`);
+    const box = page.locator('#tab-myrides .ticket-card .kt-team').first();
+    await expect(box.locator('.kt-team-code')).toHaveText('KT-7QX4');
+    await expect(box).toContainText('Omar');
+    await expect(box).toContainText('Still needed: Run');
+  });
 
   test('My Bookings: the ticket in T100 navy with the race, the bike and the code', async ({ page }) => {
     const mine = { id: 'q1', session_id: T1, session_day: 'Thursday', session_date: '2099-04-16', queue_num: 4, name: 'Sara Haddad',

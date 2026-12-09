@@ -2710,6 +2710,11 @@ knows it). KIND_TRAITS: no bike, no breakfast, but it GATHERS: `_time` is "arriv
   wide cut (`font-stretch:125%`), upright, capitals, `-.03em` for every T100 name; plain width for text, labels and
   buttons; corners of `--r-sm`. The rider pages' sentence-case rule weighs as an id, so the T100 capitals are restated
   under `:is(#cu,*)`. Arabic and Urdu keep their own faces. The countdown's pop-up names the bikes with no price.
+- **Relay teams (2026-12-10, the user: "add a way to make relay teams group with each other in our website"):** the KAUST
+  Triathlon's relay teams, opened to `t100_relay` and `sprint_relay` (`_ktIsTeam` reads `_t1Rel`): the race step's Start
+  a team / Join with a code and the legs (`_ktTeamHtml`), the ticket's team box (`_ktTeamTkHtml` in `_t1KnowHtml`), staff's
+  "Race and team". The bike is asked of the teammate who takes the bike leg, so the relay's "No bike needed" option is gone.
+  Codes stay `KT-XXXX`. DB: 20261210150000_t100_relay_teams patches customer_tri_team, tri_team_peek, customer_tri_teams.
 - **No prices for riders (2026-12-10, the user: "hide the bike rental prices from the registration tell them that prices
   and payment are going to be announced later"):** the bike step, the review line, the ticket, Details and the pop-up name
   the bikes with no price and say `t1BikeV`. Staff's `t100.prices` stay saved (Sessions > T100 race) for when they are announced;
@@ -2729,8 +2734,8 @@ The user, 2026-12-09. The T100 Triathlon World Tour's Jeddah race, 16-17 April 2
   race stored on the booking (`tri_race`), the race-registration pop-up (`race_reg`) and staff's Race column and editor
   are shared. `_isKaust(s)` and `_isT1(s)` tell them apart where they differ. `_ktRaces(s)` gives the date's own races:
   `T1_RACES` is `t100`, `t100_relay`, `sprint`, `sprint_relay`, `run5k`, `run1k`, as the T100 page describes them. No
-  start time or fee is published, so none is shown (a tuple's empty start hides the line). No visitor, no relay team
-  codes. A run asks for no bike; a relay offers "No bike needed".
+  start time or fee is published, so none is shown (a tuple's empty start hides the line). No visitor. A run asks for
+  no bike; a relay's teammates group by a team code (below).
 - **Who registers.** A community member OR a holder of the T100 tag (`tag_t100`, locked, staff give it; `PRO_TAGS` row
   `t1t`). `_t1Gate()` asks `t100_member` afresh at every way in (`_ktGate`, `_sessGate`); the database decides
   (`_community_booking_gate` lets `_t100_holder` onto a `t100r` date). A holder who is not a member is let into

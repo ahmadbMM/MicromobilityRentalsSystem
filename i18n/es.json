@@ -13090,5 +13090,6 @@
   "t1SwLogSaved": "Ajustes de la carrera T100 cambiados",
   "t1StepMsg": "¿Qué carrera va a hacer? Elija una. La inscripción y el pago de la carrera se hacen en el sitio web de T100, como último paso.",
   "t1SwCd": "Mostrar la cuenta atrás en la página de inicio",
-  "t1SwCdHint": "El temporizador y la tarjeta se muestran a cada usuario con «La inscripción abre pronto», mientras la carrera siga desactivada. No se puede abrir ni reservar nada."
+  "t1SwCdHint": "El temporizador y la tarjeta se muestran a cada usuario con «La inscripción abre pronto», mientras la carrera siga desactivada. No se puede abrir ni reservar nada.",
+  "t1TeamV": "Los compañeros de relevo se agrupan aquí: uno crea el equipo y comparte su código, los demás se unen con él y cada uno elige sus tramos."
 }

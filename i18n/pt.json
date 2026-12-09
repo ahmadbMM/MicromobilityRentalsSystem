@@ -13090,5 +13090,6 @@
   "t1SwLogSaved": "Configurações da corrida T100 alteradas",
   "t1StepMsg": "Qual corrida você vai fazer? Escolha uma. A inscrição e o pagamento da corrida são feitos no site da T100, como último passo.",
   "t1SwCd": "Mostrar a contagem regressiva na página inicial",
-  "t1SwCdHint": "O cronômetro e o cartão aparecem para cada usuário com \"As inscrições abrem em breve\", enquanto a corrida em si continua desligada. Nada pode ser aberto ou reservado."
+  "t1SwCdHint": "O cronômetro e o cartão aparecem para cada usuário com \"As inscrições abrem em breve\", enquanto a corrida em si continua desligada. Nada pode ser aberto ou reservado.",
+  "t1TeamV": "Os colegas de revezamento se agrupam aqui: um cria a equipe e compartilha o código, os outros entram com ele e cada um escolhe os trechos que fará."
 }

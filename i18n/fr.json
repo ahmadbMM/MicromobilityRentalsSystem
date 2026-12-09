@@ -13090,5 +13090,6 @@
   "t1SwLogSaved": "Réglages de la course T100 modifiés",
   "t1StepMsg": "Quelle course faites-vous ? Choisissez-en une. L'inscription à la course et son paiement se font sur le site T100, en dernière étape.",
   "t1SwCd": "Afficher le compte à rebours sur la page d'accueil",
-  "t1SwCdHint": "Le minuteur et la carte s'affichent pour chaque participant avec « Les inscriptions ouvrent bientôt », tant que la course elle-même reste désactivée. Rien ne peut être ouvert ni réservé."
+  "t1SwCdHint": "Le minuteur et la carte s'affichent pour chaque participant avec « Les inscriptions ouvrent bientôt », tant que la course elle-même reste désactivée. Rien ne peut être ouvert ni réservé.",
+  "t1TeamV": "Les coéquipiers de relais se regroupent ici : l'un crée l'équipe et partage son code, les autres la rejoignent avec ce code, et chacun choisit ses étapes."
 }

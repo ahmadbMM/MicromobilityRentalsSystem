@@ -13090,5 +13090,6 @@
   "t1SwLogSaved": "Binago ang mga setting ng karera ng T100",
   "t1StepMsg": "Aling karera ang sasalihan ninyo? Pumili ng isa. Ang pagpaparehistro at pagbabayad para sa karera mismo ay sa website ng T100, bilang huling hakbang.",
   "t1SwCd": "Ipakita ang countdown sa home page",
-  "t1SwCdHint": "Makikita ng bawat rider ang timer at ang card na may \"Malapit nang magbukas ang rehistrasyon\", habang naka-off pa ang karera mismo. Walang mabubuksan o mabu-book."
+  "t1SwCdHint": "Makikita ng bawat rider ang timer at ang card na may \"Malapit nang magbukas ang rehistrasyon\", habang naka-off pa ang karera mismo. Walang mabubuksan o mabu-book.",
+  "t1TeamV": "Dito nagsasama ang mga magkakampi sa relay: ang isa ay gagawa ng team at ibabahagi ang code nito, sasali ang iba gamit ito, at pipiliin ng bawat isa ang kanilang leg."
 }
