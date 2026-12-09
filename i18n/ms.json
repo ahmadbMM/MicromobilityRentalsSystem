@@ -13088,5 +13088,7 @@
   "t1SwLogOn": "Perlumbaan T100 ditunjukkan kepada penunggang",
   "t1SwLogOff": "Perlumbaan T100 disembunyikan daripada penunggang",
   "t1SwLogSaved": "Tetapan perlumbaan T100 diubah",
-  "t1StepMsg": "Perlumbaan mana yang anda sertai? Pilih satu. Pendaftaran dan bayaran perlumbaan itu sendiri dibuat di laman web T100, sebagai langkah terakhir."
+  "t1StepMsg": "Perlumbaan mana yang anda sertai? Pilih satu. Pendaftaran dan bayaran perlumbaan itu sendiri dibuat di laman web T100, sebagai langkah terakhir.",
+  "t1SwCd": "Tunjukkan kiraan detik di halaman utama",
+  "t1SwCdHint": "Pemasa dan kad ditunjukkan kepada setiap penunggang dengan \"Pendaftaran dibuka tidak lama lagi\", selagi perlumbaan itu sendiri masih dimatikan. Tiada apa yang boleh dibuka atau ditempah."
 }

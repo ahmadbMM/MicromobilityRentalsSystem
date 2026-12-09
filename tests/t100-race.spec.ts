@@ -48,6 +48,24 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     expect(await page.evaluate(`_t1Gate()`)).toBe(false);
   });
 
+  test('the countdown alone: the timer and card show, the date stays hidden and nothing can be booked', async ({ page }) => {
+    await custBoot(page, {}, true, false);
+    await page.evaluate(`_t1PubSet({on:false,cd:true,at:'2099-04-16T00:00:00+03:00'})`);
+    const hero = page.locator('#land-events .t1-hero');
+    await expect(hero).toBeVisible();
+    await expect(hero.locator('.t1-cd-c')).toHaveCount(4);
+    await expect(hero.locator('.t1-hero-cta')).toHaveText('Registration opens soon');
+    await hero.click();
+    const info = page.locator('#confirm-modal .t1-info');
+    await expect(info.locator('.t1-i-race')).toHaveCount(6);
+    await expect(info.locator('.t1-info-go')).toHaveCount(0);
+    await expect(info.locator('.t1-info-soon')).toHaveText('Registration opens soon');
+    expect(await page.evaluate(`(async()=>[_t1On(),await _t1Gate()])()`)).toEqual([false, false]);
+    await page.evaluate(`closeConfirm();selectEvent('community')`);
+    await expect(page.locator('#tab-register .sess-card').first()).toBeVisible();
+    await expect(page.locator('#tab-register .sess-card.t1-card')).toHaveCount(0);
+  });
+
   test('switch on: the timer and card lead the home page; the pop-up says what the race is', async ({ page }) => {
     await custBoot(page);
     const hero = page.locator('#land-events .t1-hero');
@@ -193,7 +211,8 @@ test.describe('@staff:sessions Saudi Arabia T100', () => {
     await box.locator('#t1sw-p0').fill('120');
     await box.locator('#t1sw-save').click();
     await page.locator('.btn-primary', { hasText: 'Show it' }).click();
-    await expect.poll(() => sent.length).toBe(3);
+    await expect.poll(() => sent.length).toBe(4);
+    expect(sent.find((x) => x.key === 't100.countdown')!.value).toBe(false);
     expect(sent.find((x) => x.key === 't100.on')!.value).toBe(true);
     expect(sent.find((x) => x.key === 't100.at')!.value).toBe('2027-04-16T00:00:00+03:00');
     expect(sent.find((x) => x.key === 't100.prices')!.value).toEqual({ Road: 120 });
