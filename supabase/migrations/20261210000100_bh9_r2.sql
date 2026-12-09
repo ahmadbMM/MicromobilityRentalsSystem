@@ -255,7 +255,7 @@ begin
         select round(i.cost, 2) into v_cost from inventory i where i.id::text = e ->> 'id' limit 1;
       end if;
       v_qty := case when coalesce(e ->> 'qty', '') ~ '^\s*[0-9]{1,6}(\.[0-9]+)?\s*$' then (e ->> 'qty')::numeric else 0 end;
-      e := e || jsonb_build_object('cost', v_cost);
+      e := e - 'cost';  -- the unit cost is not kept on the row: every staffer can read parts, costs are can_see_costs only (preflight)
       v_tot := v_tot + coalesce(v_cost, 0) * v_qty;
     end if;
     v_out := v_out || jsonb_build_array(e);
