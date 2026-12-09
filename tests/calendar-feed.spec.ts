@@ -453,18 +453,19 @@ test.describe('@customer:account /api/ics, the calendar address', () => {
     expect((await fn({ request: get(key, '198.51.100.200'), env: {} })).status).toBe(503);
   });
 
-  test('each caller is metered before anything is looked at: the 61st call in five minutes is refused, another caller is served', async () => {
+  test('each caller is metered before anything is looked at: the 601st call in five minutes is refused, another caller is served', async () => {
     const fn = (await freshModule('functions/api/ics.js')).onRequestGet as Fn;
     const d = standIn(SESS, bookingsOf()), sent = wire(d);
     d.link('A');
     const guess = (i: number) => i.toString(16).padStart(64, 'e'); // a different guess every time
-    for (let i = 0; i < 60; i++) expect((await fn({ request: get(guess(i)), env })).status).toBe(200);
-    expect(sent).toHaveLength(60);
-    const over = await fn({ request: get(guess(60)), env });
+    // a calendar service fetches many riders' addresses from one address of its own: 600, not 60 (bug hunt 2026-12-09)
+    for (let i = 0; i < 600; i++) expect((await fn({ request: get(guess(i)), env })).status).toBe(200);
+    expect(sent).toHaveLength(600);
+    const over = await fn({ request: get(guess(600)), env });
     expect(over.status).toBe(429);
     expect(await over.text()).toBe('');
-    expect(sent).toHaveLength(60); // refused before the database was asked
-    expect((await fn({ request: get(guess(61), '203.0.113.99'), env })).status).toBe(200);
+    expect(sent).toHaveLength(600); // refused before the database was asked
+    expect((await fn({ request: get(guess(601), '203.0.113.99'), env })).status).toBe(200);
   });
 
   test('the address and its key are written nowhere: no log line, whatever happens', async () => {
@@ -528,6 +529,21 @@ test.describe('@customer:account the calendar\'s events', () => {
     expect(blocks[3]).toContain('DESCRIPTION:Gathering 5:30 AM · Start 6 AM\\nYour MicroMobility booking. Be at the meeting point by the gathering time');
   });
 
+  test('the KAUST bus and a test ride run start to end with no gathering line, under their own names; the bus says nothing about cycling', async () => {
+    const feedBody = await load();
+    const ics = feedBody([
+      { id: 'kb1', date: '2099-02-10', time: '17:00 - 18:00', ek: 'community', rk: 'ktbus', appr: false, title: null, loc: null },
+      { id: 'tr1', date: '2099-02-11', time: '16:00 - 17:00', ek: 'community', rk: 'testride', appr: false, title: null, loc: null },
+    ], 'en', 'https://site.test', NOW);
+    expect(field(ics, 'DTSTART')).toEqual(['20990210T140000Z', '20990211T130000Z']);
+    expect(field(ics, 'DTEND')).toEqual(['20990210T150000Z', '20990211T140000Z']); // the stored end, not two hours past it
+    expect(field(ics, 'SUMMARY')).toEqual(['KAUST Triathlon Transport', 'Test ride']);
+    const blocks = ics.split('BEGIN:VEVENT').slice(1);
+    for (const b of blocks) expect(b).not.toContain('Gathering');
+    expect(blocks[0]).not.toMatch(/\b(ride|bike|bikes|cycling|rental)\b/i);
+    expect(blocks[0]).toContain('DESCRIPTION:Your MicroMobility booking. Arrive 10 minutes early and show your ticket when you arrive.');
+  });
+
   test('what has ended is left out, what is under way stays; a spot not told yet names no place; a link that is not a web address is not served', async () => {
     const feedBody = await load();
     const now = Date.parse('2099-01-10T23:30:00+03:00');
@@ -575,7 +591,7 @@ test.describe('@customer:account the calendar\'s events', () => {
     const m = await freshModule('functions/api/ics.js');
     const langs = m.FEED_LANGS as string[], words = m.FEED_WORDS as Record<string, string[]>;
     expect(langs).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']);
-    const KEY: Record<string, string> = { ride: 'icsRideTitle', petromin: 'evPetroName', swim: 'evSwimName', workshop: 'evWorkshopName', snd96: 'evSnd96Name', event: 'evEventName', runher: 'evRunHerName', vlap: 'evVlapName', arena: 'evArenaName', defe5k: 'evDefeName', blood: 'evBloodName', yoga: 'evYogaName', farm: 'evFarmName', ktri: 'evKtriName', paint: 'evPaintName', wed: 'evWedName', fri: 'evFriName', saturday: 'evSatName', jcc: 'evJccName', jyc: 'venueJyc', gym: 'venueGymnation', meet: 'meetPointLbl', gather: 'commGatherShort', start: 'commStartShort', doors: 'vlDoorsShort', heat: 'vlHeatShort', arrive: 'fhArrive', dinner: 'fhDinner', dRide: 'icsDescRide', dMeet: 'icsDescMeet', dBike: 'icsDescBike', dVisit: 'icsDescVisit', alarm: 'icsAlarm' };
+    const KEY: Record<string, string> = { ride: 'icsRideTitle', petromin: 'evPetroName', swim: 'evSwimName', workshop: 'evWorkshopName', snd96: 'evSnd96Name', event: 'evEventName', runher: 'evRunHerName', vlap: 'evVlapName', arena: 'evArenaName', defe5k: 'evDefeName', blood: 'evBloodName', yoga: 'evYogaName', farm: 'evFarmName', ktri: 'evKtriName', paint: 'evPaintName', wed: 'evWedName', fri: 'evFriName', ktbus: 'evKtbusName', testride: 'evTestName', saturday: 'evSatName', jcc: 'evJccName', jyc: 'venueJyc', gym: 'venueGymnation', meet: 'meetPointLbl', gather: 'commGatherShort', start: 'commStartShort', doors: 'vlDoorsShort', heat: 'vlHeatShort', arrive: 'fhArrive', dinner: 'fhDinner', dRide: 'icsDescRide', dMeet: 'icsDescMeet', dBike: 'icsDescBike', dVisit: 'icsDescVisit', alarm: 'icsAlarm' };
     expect(Object.keys(words).sort()).toEqual(Object.keys(KEY).sort());
     for (const [k, row] of Object.entries(words)) {
       expect(row, k).toHaveLength(11);

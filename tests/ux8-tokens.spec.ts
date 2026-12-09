@@ -29,6 +29,12 @@ test.describe('the build checks', () => {
     const got = JSON.parse(run('check-staff-css.mjs', `console.log(JSON.stringify(${JSON.stringify(cases)}.map(([p, v]) => m.badDecl(p, v) !== '')))`));
     expect(got).toEqual(cases.map((c) => c[2]));
   });
+  test('an allow-list entry covers its own selector or one of a group\'s, never a longer selector that merely contains it', () => {
+    for (const f of ['check-rider-css.mjs', 'check-staff-css.mjs']) {
+      const got = JSON.parse(run(f, `console.log(JSON.stringify([['.btn-sm','.btn-sm'],['.a, .btn-sm','.btn-sm'],['.xp-card .btn-sm-alt','.btn-sm'],['.topbar-btn-x','.topbar-btn'],['.bk-card .bk-x','.bk-card']].map(([s, a]) => m.selCovers(s, a))))`));
+      expect(got, f).toEqual([true, true, false, false, false]);
+    }
+  });
   test('styles.css as it stands: no rider offender, no stale entry, and every exception gives its reason', () => {
     const out = execFileSync(process.execPath, ['scripts/check-rider-css.mjs'], { encoding: 'utf8' });
     expect(out).toMatch(/check-rider-css: 0 offender\(s\), 0 stale allow-list entr\(ies\), \d+ allowed/);

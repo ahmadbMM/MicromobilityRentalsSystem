@@ -68,12 +68,18 @@ export function riderCssOffenders(css, isStaffSel) {
 }
 
 /** The offenders neither list names, and the entries that name nothing. */
+// An entry names an offending rule when it is the rule's whole selector or one of its comma-separated selectors. A
+// plain piece of the text is not enough (bug hunt 2026-12-09): '.btn-sm' would cover a new '.xp .btn-sm-alt', and the
+// baseline, a list that only shrinks, would let new raw values in.
+export function selCovers(sel, entry) {
+  return sel === entry || sel.split(',').map((x) => x.trim()).includes(entry.trim());
+}
 export function checkRiderCss(css, customerText, staffText, allow) {
   const all = riderCssOffenders(css, staffRuleTest(customerText, staffText));
   const used = new Set();
   const offenders = all.filter((o) => {
     let i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && o.sel === a.sel);
-    if (i < 0) i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && o.sel.includes(a.sel));
+    if (i < 0) i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && selCovers(o.sel, a.sel));
     if (i >= 0) { used.add(i); return false; }
     return true;
   });
@@ -96,7 +102,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const css = rd('styles.css'), cust = rd('index.html') + '\n' + rd('app.js') + '\n' + rd('rider-survey.js') + '\n' + dir('rider-parts/'), staff = rd('staff.js') + '\n' + dir('staff-parts/');
   if (process.argv.includes('--write-baseline')) {
     const own = loadRiderAllow(null);
-    const rest = riderCssOffenders(css, staffRuleTest(cust, staff)).filter((o) => !own.some((a) => a.prop === o.prop && a.value === o.value && o.sel.includes(a.sel)));
+    const rest = riderCssOffenders(css, staffRuleTest(cust, staff)).filter((o) => !own.some((a) => a.prop === o.prop && a.value === o.value && selCovers(o.sel, a.sel)));
     const seen = new Set(), rows = [];
     for (const o of rest) { const k = JSON.stringify([o.sel, o.prop, o.value]); if (!seen.has(k)) { seen.add(k); rows.push({ sel: o.sel, prop: o.prop, value: o.value }); } }
     writeFileSync(BASELINE_URL, '[\n' + rows.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n]\n');

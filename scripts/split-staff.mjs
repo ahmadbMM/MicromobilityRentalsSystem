@@ -1762,7 +1762,10 @@ export function checkCustomerColors(css) {
 // and --k-<kind>-ink (the text and marks drawn on that tint). Both pairs must reach 4.5:1 (WCAG 2.2 AA, small text), so a
 // colour picked by eye cannot slip under it. Answers the sets found and the pairs that fall short.
 const relLum = (hex) => {
-  const h = hex.replace('#', ''), v = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6);
+  // #RGB and #RGBA are doubled out, #RRGGBB and #RRGGBBAA read as they are (the alpha is not weighed); any other
+  // length is no colour and answers NaN, which checkKindContrast reports instead of passing (bug hunt 2026-12-09)
+  const h = hex.replace('#', ''), v = h.length === 3 || h.length === 4 ? h.slice(0, 3).split('').map((c) => c + c).join('') : h.length === 6 || h.length === 8 ? h.slice(0, 6) : '';
+  if (!/^[0-9a-fA-F]{6}$/.test(v)) return NaN;
   const ch = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
 };
@@ -1772,7 +1775,7 @@ export function checkKindContrast(css) {
   const b = a < 0 ? -1 : css.indexOf(CUSTOMER_SYSTEM_END, a);
   const block = a < 0 || b < 0 ? '' : css.slice(a, b);
   const tok = {};
-  for (const m of block.matchAll(/--k-([a-z]+)(-tint|-ink)?\s*:\s*(#[0-9a-fA-F]{3,6})\b/g)) tok[m[1] + (m[2] || '')] = m[3];
+  for (const m of block.matchAll(/--k-([a-z]+)(-tint|-ink)?\s*:\s*(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4}))\b/g)) tok[m[1] + (m[2] || '')] = m[3];
   const kinds = Object.keys(tok).filter((k) => !k.includes('-'));
   const short = [];
   for (const k of kinds) {
@@ -1780,7 +1783,8 @@ export function checkKindContrast(css) {
     for (const [what, fg, bg] of pairs) {
       if (!fg || !bg) { short.push({ what, ratio: 0, why: 'missing' }); continue; }
       const r = contrastRatio(fg, bg);
-      if (r < 4.5) short.push({ what, ratio: Math.round(r * 100) / 100 });
+      if (!Number.isFinite(r)) short.push({ what, ratio: 0, why: 'unparsed' });
+      else if (r < 4.5) short.push({ what, ratio: Math.round(r * 100) / 100 });
     }
   }
   return { kinds, short };
@@ -1789,7 +1793,10 @@ export function checkKindContrast(css) {
 // ── No emoji (the owner, 2026-09-30: "use no emojis always create your own icons") ─────────────
 // An icon is drawn (the rider's _CU set, the staff's _ART set); an emoji or a pictograph standing
 // in for one is refused anywhere in the source, message templates and comments included.
-export const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{2B50}\u{2B55}\u{FE0F}]/u;
+// Also the characters drawn as emoji by default outside those blocks (watch, hourglass, the media and clock marks, the
+// curved arrows, the big squares, the wavy dash and the circled ideographs; bug hunt 2026-12-09): with no FE0F after
+// them they slipped through.
+export const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{2B50}\u{2B55}\u{FE0F}\u{231A}\u{231B}\u{23E9}-\u{23F3}\u{23F8}-\u{23FA}\u{2934}\u{2935}\u{25FD}\u{25FE}\u{2B1B}\u{2B1C}\u{3030}\u{303D}\u{3297}\u{3299}]/u;
 // typographic marks that are not emoji and are allowed: ✓ ✕ ✎ ★ (staff tables still print them)
 const EMOJI_OK = new Set(['\u2713', '\u2715', '\u270E', '\u2605']);
 export function checkNoEmoji(text) {

@@ -7,6 +7,10 @@
 // it only ever emails the address stored on a booking the caller actually owns.
 export async function onRequestPost(context) {
   const { request, env } = context;
+  // No email to riders for now (owner rule, 2026-11-08), even when Brevo keys are set.
+  // The text below also says "confirmed" with a number for waitlisted, unapproved and
+  // non-bike bookings, so it must not go out as it is.
+  if (env.RIDER_EMAIL !== 'on') return json({ ok: false, skipped: 'no rider email' });
   if (!env.BREVO_API_KEY || !env.BREVO_SENDER) {
     return json({ ok: false, skipped: 'not configured' }); // no-op until keys are set
   }

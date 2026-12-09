@@ -235,11 +235,15 @@ export async function onRequestPost(context) {
     group = group.filter((r) => !wl(r));
   }
   let sess = null;
+  let sessRead = false;
   if (b.session_id != null) {
     try {
       const sr = await fetch(`${SUPA}/rest/v1/rpc/list_sessions?id=eq.${encodeURIComponent(b.session_id)}`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) });
-      if (sr.ok) { const all = await sr.json(); if (Array.isArray(all)) sess = all.find((x) => x && x.id === b.session_id) || null; }
-    } catch { /* the pass is still worth issuing without the clock */ }
+      if (sr.ok) { const all = await sr.json(); if (Array.isArray(all)) { sessRead = true; sess = all.find((x) => x && x.id === b.session_id) || null; } }
+    } catch { /* refused below */ }
+    // As the Apple pass: a failed read would draw any session as a circuit bike ride with no time
+    // (and overwrite a right pass saved before), so it is refused instead.
+    if (!sessRead) return json({ ok: false, error: "session unavailable" }, 503);
   }
   // A ride staff approve: the pass is issued only to an approved rider, and without a number, as
   // the Apple pass and the app's own card hold that line.

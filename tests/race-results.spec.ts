@@ -1338,6 +1338,66 @@ test.describe('@customer:account race results, the import of a list of every con
   });
 });
 
+// Bug hunt 2026-12-09: a cut import says so, the gender of a parent group is kept, no column is offered past what a row holds,
+// a contest name matches loosely, and an unnamed contest's key cannot clash with a named one's.
+test.describe('@customer:account race results, the import\'s limits', () => {
+  test('the reader says when it cut the race; a parent group and a loose contest name are handed back; columns stop where rows stop', async () => {
+    const real = globalThis.fetch;
+    let cfg: Row = {}, list: Row = {};
+    globalThis.fetch = (async (u: RequestInfo | URL) => {
+      const url = String(u);
+      if (url.includes('/rpc/is_staff')) return new Response('true');
+      if (url.endsWith('/results/config?lang=en')) return new Response(JSON.stringify(cfg));
+      if (url.includes('/results/list?')) return new Response(JSON.stringify(list));
+      return new Response('{}', { status: 404 });
+    }) as typeof fetch;
+    try {
+      const post = (await freshModule('functions/api/results-import.js')).onRequestPost as (c: { request: Request; env: Record<string, string> }) => Promise<Response>;
+      const call = async () => (await (await post({ request: new Request('https://site.test/api/results-import', { method: 'POST', body: JSON.stringify({ staffToken: 'st', event: '437828' }) }), env: { SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' } })).json()) as { ok: boolean; truncated: boolean; lists: Row[] };
+      cfg = { key: 'abcdef123456', server: 'my.raceresult.com', contests: { 1: '10K' }, eventname: 'Run', TabConfig: { Lists: [{ Name: 'Overall', Contest: '1', ID: 'A1' }] } };
+      list = { DataFields: ['BIB', 'ID', 'DisplayName', 'TIME'], data: { '#1_Female': { '#1_18-29': [['1', '9', 'Jane Spec', '40:00']] }, '#2_Male': { '#1_18-29': [['2', '8', 'John Spec', '38:00']] } } };
+      let j = await call();
+      expect(j.truncated).toBe(false);
+      expect((j.lists[0].groups as Row[]).map((g) => [g.parent, g.name])).toEqual([['Female', '18-29'], ['Male', '18-29']]);
+      list = { DataFields: ['BIB', 'ID', 'DisplayName', 'TIME'], data: { '#1_10K': Array.from({ length: 4001 }, (_, i) => [String(i), String(i), 'Rider ' + i, '40:00']) } };
+      j = await call();
+      expect(j.truncated).toBe(true); // 4,001 finishers: one past the cap
+      list = { DataFields: Array.from({ length: 45 }, (_, i) => (i === 44 ? 'TIME' : 'F' + i)), data: { '#1_10K': [Array.from({ length: 45 }, () => 'x')] } };
+      j = await call();
+      expect((j.lists[0].fields as string[]).length).toBe(40);
+      expect(j.lists[0].fields as string[]).not.toContain('TIME');
+      cfg = { key: 'abcdef123456', server: 'my.raceresult.com', contests: { 1: '5K', 2: '10K' }, eventname: 'Run', TabConfig: { Lists: [{ Name: 'Overall', Contest: '0', ID: 'A1' }] } };
+      list = { DataFields: ['BIB', 'ID', 'DisplayName', 'TIME'], groupFilters: [{ Type: 1, Value: '5 k', Values: ['5 k', '10K'] }], data: { '#1_x': [['1', '9', 'Jane Spec', '40:00']] } };
+      j = await call();
+      expect(j.lists.map((l) => l.contest)).toEqual(['1', '2']); // '5 k' is the config's '5K'
+    } finally { globalThis.fetch = real; }
+  });
+
+  test('staff are not offered a cut race; a gender told by the group above is each band\'s own; an unnamed contest keeps apart from a named one', async ({ page }) => {
+    const db = mgrDb();
+    let body: Row = { ok: true, truncated: true, name: 'Big', lists: [] };
+    await page.route('**/api/results-import', (route) => route.fulfill({ status: 200, headers: J, body: JSON.stringify(body) }));
+    const m = await mgr(page, db);
+    await m.locator('.rxm-tab', { hasText: 'Import' }).click();
+    await m.locator('#rxm-url').fill('https://my.raceresult.com/437828/results');
+    await m.locator('.rxm-read').click();
+    await expect(m.locator('.rxm-body .cu-acc-err')).toHaveText('Not every finisher could be read from that address, so nothing was loaded.');
+    await expect(m.locator('.rxm-use')).toHaveCount(0);
+    body = { ok: true, truncated: false, name: 'Run', lists: [
+      { contest: '', contestName: '10 km', url: '', fields: ['BIB', 'ID', 'DisplayName', 'TIME'], labels: ['', '', '', ''], groups: [
+        { name: '18-29', parent: 'Female', rows: [['1', '901', 'Jane Spec', '40:00']] }, { name: '18-29', parent: 'Male', rows: [['2', '902', 'John Spec', '38:00']] }] },
+      { contest: '1', contestName: '5K', url: '', fields: ['BIB', 'ID', 'DisplayName', 'TIME'], labels: ['', '', '', ''], groups: [{ name: '5K', parent: '', rows: [['3', '903', 'Sam Spec', '20:00']] }] },
+    ] };
+    await m.locator('.rxm-read').click();
+    await expect(m.locator('.rxm-got')).toContainText('3 finishers in 2 contests');
+    const got = await page.evaluate(`_rxM().imp.got`) as { rows: Row[]; contests: Row[] };
+    expect(got.contests.map((c) => c.k)).toEqual(['x1', 'c1']);
+    expect(got.rows.find((r) => r.x === '901')).toMatchObject({ k: 'x1', g: 'F', ag: 'Female 18-29', ar: 1 });
+    expect(got.rows.find((r) => r.x === '902')).toMatchObject({ k: 'x1', g: 'M', ag: 'Male 18-29', ar: 1 });
+    expect(got.rows.find((r) => r.x === '903')).toMatchObject({ k: 'c1' });
+  });
+});
+
 // Summer Splash Jeddah 2026's finisher badge (2026-12-08, the user: "create a badge only for summer splash"; migration
 // 20261209160000): a race medal with SPLASH struck on it, given when staff link a result on the post, held only.
 test.describe('@customer:account the Summer Splash badge', () => {

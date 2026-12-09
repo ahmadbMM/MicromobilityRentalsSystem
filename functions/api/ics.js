@@ -120,8 +120,13 @@ function text(msg, status) {
 //   the spot is not told yet; the description opens with the booking app's link to that session (the booking link
 //   first), the URL is that link, and it rings no alarm. No "your ticket" line: it is not booked.
 const FEED_KEY = /^[0-9a-f]{64}$/;
-const FEED_MAX = 60, FEED_WINDOW_MS = 5 * 60000;
+// A subscribed calendar is fetched by the calendar service's own servers (Google, iCloud), many riders' addresses from
+// a few of their addresses: 60 would refuse them and leave riders' calendars stale (bug hunt 2026-12-09). The key's own
+// meter in the database stays the per-rider limit; this one only keeps one caller from flooding the database.
+const FEED_MAX = 600, FEED_WINDOW_MS = 5 * 60000;
 const _feedBy = new Map(); // caller -> { at, n }
+const OPEN_MAX = 60;
+const _openBy = new Map(); // the opening reminder's callers: a person's phone, not a calendar service
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -148,15 +153,15 @@ export async function onRequestGet(context) {
   return feedAnswer(feedBody(Array.isArray(data.items) ? data.items : [], data.lang, url.origin, now));
 }
 
-function feedGate(who, now) {
-  const m = _feedBy.get(who);
+function feedGate(who, now, by = _feedBy, max = FEED_MAX) {
+  const m = by.get(who);
   if (!m || now - m.at >= FEED_WINDOW_MS) {
-    if (_feedBy.size > 5000) for (const [k, v] of _feedBy) if (now - v.at >= FEED_WINDOW_MS) _feedBy.delete(k);
-    _feedBy.set(who, { at: now, n: 1 });
+    if (by.size > 5000) for (const [k, v] of by) if (now - v.at >= FEED_WINDOW_MS) by.delete(k);
+    by.set(who, { at: now, n: 1 });
     return true;
   }
   m.n++;
-  return m.n <= FEED_MAX;
+  return m.n <= max;
 }
 function feedLater(status) {
   return new Response('', { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'private, no-store', 'retry-after': '600' } });
@@ -196,6 +201,8 @@ export const FEED_WORDS = {
   fri: ['Friday Ride', 'جولة الجمعة', 'Sortie du vendredi', 'Recorrido del viernes', 'Passeio de sexta-feira', 'جمعہ کی رائیڈ', 'शुक्रवार राइड', 'Ride tuwing Biyernes', 'शुक्रबार राइड', 'শুক্রবারের রাইড', 'Kayuhan Jumaat'],
   wed: ['Wednesday Community Ride', 'جولة الأربعاء المجتمعية', 'Sortie communautaire du mercredi', 'Recorrido comunitario del miércoles', 'Passeio comunitário de quarta-feira', 'بدھ کی کمیونٹی رائیڈ', 'बुधवार कम्युनिटी राइड', 'Community Ride tuwing Miyerkules', 'बुधबार सामुदायिक राइड', 'বুধবারের কমিউনিটি রাইড', 'Kayuhan Komuniti Rabu'],
   farm: ['Farm House Night', 'ليلة المزرعة', 'Soirée à la ferme', 'Noche en la granja', 'Noite na fazenda', 'فارم ہاؤس نائٹ', 'फ़ार्म हाउस नाइट', 'Farm House Night', 'फार्म हाउस नाइट', 'ফার্ম হাউস নাইট', 'Malam di Ladang'],
+  ktbus: ['KAUST Triathlon Transport', 'النقل إلى ترايثلون كاوست', 'Transport KAUST Triathlon', 'Transporte al KAUST Triathlon', 'Transporte para o KAUST Triathlon', 'کاؤسٹ ٹرائتھلون ٹرانسپورٹ', 'KAUST ट्रायथलॉन ट्रांसपोर्ट', 'Sakay papuntang KAUST Triathlon', 'KAUST ट्रायथलन यातायात', 'KAUST ট্রায়াথলন পরিবহন', 'Pengangkutan KAUST Triathlon'],
+  testride: ['Test ride', 'تجربة دراجة', 'Essai de vélo', 'Prueba de bicicleta', 'Teste de bicicleta', 'سائیکل کی آزمائشی سواری', 'साइकिल की टेस्ट राइड', 'Test ride ng bisikleta', 'साइकलको टेस्ट राइड', 'সাইকেলের টেস্ট রাইড', 'Kayuhan percubaan'],
   saturday: ['Saturday Social Ride', 'جولة السبت الاجتماعية', 'Sortie sociale du samedi', 'Recorrido social del sábado', 'Passeio social de sábado', 'ہفتے کی سوشل رائیڈ', 'शनिवार सोशल राइड', 'Saturday Social Ride', 'शनिबार सामाजिक राइड', 'শনিবারের সোশ্যাল রাইড', 'Kayuhan Sosial Sabtu'],
   jcc: ['Jeddah Corniche Circuit', 'حلبة كورنيش جدة', 'Circuit de la Corniche de Djeddah', 'Circuito de la Corniche de Yeda', 'Circuito da Corniche de Jeddah', 'جدہ کورنیش سرکٹ', 'जेद्दाह कॉर्निश सर्किट', 'Jeddah Corniche Circuit', 'जेद्दा कोर्निश सर्किट', 'জেদ্দা কর্নিশ সার্কিট', 'Litar Corniche Jeddah'],
   jyc: ['Jeddah Yacht Club', 'نادي جدة لليخوت', 'Jeddah Yacht Club', 'Jeddah Yacht Club', 'Jeddah Yacht Club', 'جدہ یاٹ کلب', 'जेद्दाह यॉट क्लब', 'Jeddah Yacht Club', 'जेद्दा याट क्लब', 'জেদ্দা ইয়ট ক্লাব', 'Jeddah Yacht Club'],
@@ -213,8 +220,8 @@ export const FEED_WORDS = {
   dVisit: ['Your MicroMobility booking. Arrive 10 minutes early and show your ticket when you arrive.', 'حجزك مع MicroMobility. احضر قبل الموعد بـ 10 دقائق واعرض تذكرتك عند وصولك.', 'Votre réservation MicroMobility. Arrivez 10 minutes en avance et présentez votre billet à votre arrivée.', 'Tu reserva de MicroMobility. Llega 10 minutos antes y muestra tu entrada al llegar.', 'A sua reserva MicroMobility. Chegue 10 minutos antes e mostre o seu bilhete ao chegar.', 'آپ کی MicroMobility بکنگ۔ 10 منٹ پہلے پہنچیں اور پہنچنے پر اپنا ٹکٹ دکھائیں۔', 'आपकी MicroMobility बुकिंग। 10 मिनट पहले पहुँचें और पहुँचने पर अपना टिकट दिखाएँ।', 'Ang iyong booking sa MicroMobility. Dumating nang 10 minuto nang maaga at ipakita ang iyong ticket pagdating mo.', 'तपाईंको MicroMobility बुकिङ। 10 मिनेट अगाडि आइपुग्नुहोस् र आइपुग्दा आफ्नो टिकट देखाउनुहोस्।', 'আপনার MicroMobility বুকিং। 10 মিনিট আগে পৌঁছান এবং পৌঁছে আপনার টিকিট দেখান।', 'Tempahan MicroMobility anda. Tiba 10 minit lebih awal dan tunjukkan tiket anda apabila tiba.'],
   alarm: ['Reminder: {0}', 'تذكير: {0}', 'Rappel : {0}', 'Recordatorio: {0}', 'Lembrete: {0}', 'یاد دہانی: {0}', 'रिमाइंडर: {0}', 'Paalala: {0}', 'सम्झना: {0}', 'অনুস্মারক: {0}', 'Peringatan: {0}'],
 };
-const FEED_KINDS = ['petromin', 'swim', 'workshop', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'ktri', 'paint', 'wed', 'fri', 'petromin'];
-const FEED_NO_BIKE = new Set(['swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'ktri', 'paint', 'swim']);
+const FEED_KINDS = ['petromin', 'swim', 'workshop', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'ktri', 'paint', 'wed', 'fri', 'ktbus', 'testride'];
+const FEED_NO_BIKE = new Set(['swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'ktri', 'paint', 'ktbus']);
 const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri']); // their times are "gathering, then start" (the Farm House Night: arrival, then dinner)
 const FEED_VENUE = { JCC: 'jcc', JYC: 'jyc', 'Gymnation, Tahlia Street': 'gym' };
 
@@ -325,7 +332,7 @@ async function openingIcs(request, env, form) {
   const back = (r) => new Response(null, { status: 303, headers: { location: r && typeof r === 'object' && 'ek' in r ? `${origin}/?ev=${openEv(r)}&session=${encodeURIComponent(id)}` : `${origin}/`, 'cache-control': 'no-store' } });
   if (!OPEN_ID.test(id)) return back(null);
   const now = Date.now();
-  if (!feedGate(request.headers.get('cf-connecting-ip') || 'unknown', now)) return back(null);
+  if (!feedGate(request.headers.get('cf-connecting-ip') || 'unknown', now, _openBy, OPEN_MAX)) return back(null);
   const SUPA = env.SUPABASE_URL || 'https://qpffkzmsfyilicwcsszz.supabase.co';
   const ANON = env.SUPABASE_ANON_KEY;
   if (!ANON) return back(null);

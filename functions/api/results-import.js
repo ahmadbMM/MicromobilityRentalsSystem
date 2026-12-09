@@ -9,11 +9,13 @@
 // is a raceresult.com host.
 //
 // Body: { staffToken, event: "437828" }
-// Answer: { ok, name, lists: [{ contest, contestName, url, fields, labels, groups: [{ name, rows }] }] }
+// Answer: { ok, name, truncated, lists: [{ contest, contestName, url, fields, labels, groups: [{ name, parent, rows }] }] }
+// truncated: a cap below left rows, lists or contests out; staff are told and are not offered the cut copy (bug hunt
+// 2026-12-09: a race saved without its later finishers placed everyone else wrong).
 //
 // Cloudflare's free plan allows 50 subrequests per call: one staff check, the config, and a list each (12 at most),
 // plus one per contest when a list shows its contests behind a dropdown (24 list asks in all).
-const MAX_LISTS = 12, MAX_ROWS = 4000;
+const MAX_LISTS = 12, MAX_ROWS = 4000, MAX_COLS = 40;
 const HOST = /^my[\w-]*\.raceresult\.com$/;
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; results-import)', Accept: 'application/json' };
 
@@ -38,13 +40,14 @@ export async function onRequestPost(context) {
   } catch { return json({ ok: false, error: 'unreachable' }); }
   const key = String((cfg && cfg.key) || ''), server = HOST.test(String((cfg && cfg.server) || '')) ? cfg.server : 'my.raceresult.com';
   const all = cfg && cfg.TabConfig && Array.isArray(cfg.TabConfig.Lists) ? cfg.TabConfig.Lists : [];
-  const lists = all.filter((l) => l && l.Name && String(l.Mode || '') !== 'hidden').slice(0, MAX_LISTS);
+  const shown = all.filter((l) => l && l.Name && String(l.Mode || '') !== 'hidden'), lists = shown.slice(0, MAX_LISTS);
+  let cut = shown.length > MAX_LISTS;
   if (!/^[A-Za-z0-9]{8,64}$/.test(key) || !lists.length) return json({ ok: false, error: 'no lists' });
 
   const out = [];
   let rows = 0, asks = 0;
   const get = async (L, f) => {
-    if (++asks > MAX_LISTS + 12) return null;
+    if (++asks > MAX_LISTS + 12) { cut = true; return null; }
     try {
       const u = `https://${server}/${event}/results/list?key=${key}&listname=${encodeURIComponent(L.Name)}&page=results&contest=${encodeURIComponent(String(L.Contest || 0))}&r=all&l=0${f ? '&f=' + encodeURIComponent(f + '\f<Ignore>') : ''}`;
       const r = await fetch(u, { headers: UA });
@@ -52,7 +55,9 @@ export async function onRequestPost(context) {
     } catch { return null; }
   };
   const cName = (id) => String((cfg.contests && cfg.contests[id]) || '').slice(0, 80);
-  const idOf = (name) => Object.keys(cfg.contests || {}).find((id) => String(cfg.contests[id]).trim() === String(name).trim()) || '';
+  const fold = (v) => String(v).toLowerCase().replace(/\s+/g, '');
+  const idOf = (name) => Object.keys(cfg.contests || {}).find((id) => String(cfg.contests[id]).trim() === String(name).trim())
+    || Object.keys(cfg.contests || {}).find((id) => fold(cfg.contests[id]) === fold(name)) || '';
   for (const L of lists) {
     const j0 = await get(L, '');
     if (!j0) continue;
@@ -61,6 +66,7 @@ export async function onRequestPost(context) {
     // or the contests are the list's top groups, each then a list of its own.
     const drop = String(L.Contest || '0') === '0' && Array.isArray(j0.groupFilters) ? j0.groupFilters.find((g) => g && g.Type === 1 && Array.isArray(g.Values) && g.Values.length > 1) : null;
     const parts = [];
+    if (drop && drop.Values.length > 12) cut = true;
     if (drop) { for (const v of drop.Values.slice(0, 12)) { const j = String(v) === String(drop.Value) ? j0 : await get(L, String(v)); if (j) parts.push({ j, contest: idOf(v), contestName: String(v).slice(0, 80) }); } }
     else if (String(L.Contest || '0') === '0' && j0.data && typeof j0.data === 'object' && !Array.isArray(j0.data)) {
       const tops = Object.keys(j0.data), names = tops.map((k) => k.replace(/^#\d+_/, ''));
@@ -69,27 +75,29 @@ export async function onRequestPost(context) {
     if (!parts.length) parts.push({ j: j0, contest: String(L.Contest || ''), contestName: cName(L.Contest) });
     for (const P of parts) {
     const j = P.j;
-    const fields = Array.isArray(j && j.DataFields) ? j.DataFields.map((x) => String(x || '').slice(0, 80)) : [];
+    // as many columns as walk() keeps of each row: a column past them is not offered at all, never read as empty
+    const fields = Array.isArray(j && j.DataFields) ? j.DataFields.slice(0, MAX_COLS).map((x) => String(x || '').slice(0, 80)) : [];
     const defs = j && j.list && Array.isArray(j.list.Fields) ? j.list.Fields : [];
     const labels = fields.map((f) => { const d = defs.find((x) => x && x.Expression === f); return String((d && d.Label) || '').slice(0, 40); });
     const groups = [];
     walk(j && j.data, '', groups);
-    for (const g of groups) { g.rows = g.rows.slice(0, Math.max(0, MAX_ROWS - rows)); rows += g.rows.length; }
+    for (const g of groups) { const keep = Math.max(0, MAX_ROWS - rows); if (g.rows.length > keep) cut = true; g.rows = g.rows.slice(0, keep); rows += g.rows.length; }
     out.push({ contest: P.contest, contestName: P.contestName,
       url: `https://my.raceresult.com/${event}/results#${encodeURIComponent(String(L.Contest || 0))}_${encodeURIComponent(String(L.ID || ''))}`, fields, labels, groups });
     }
   }
-  return json({ ok: true, name: String((cfg && cfg.eventname) || '').slice(0, 120), lists: out });
+  return json({ ok: true, name: String((cfg && cfg.eventname) || '').slice(0, 120), truncated: cut, lists: out });
 }
 
 // The list's rows sit under one or two levels of groups ("#1_Individual Sprint" > "#1_F16-44"): each leaf is a group
-// named by its own key, without the "#n_" the organiser's page sorts by.
-function walk(d, name, into) {
+// named by its own key, without the "#n_" the organiser's page sorts by, and carries the group above it (parent: a
+// "Female" > "18-29" list says its gender only there).
+function walk(d, name, into, parent = '') {
   if (Array.isArray(d)) {
-    const rows = d.filter((r) => Array.isArray(r)).map((r) => r.slice(0, 40).map((v) => (v == null ? '' : String(v).slice(0, 120))));
-    if (rows.length) into.push({ name, rows });
+    const rows = d.filter((r) => Array.isArray(r)).map((r) => r.slice(0, MAX_COLS).map((v) => (v == null ? '' : String(v).slice(0, 120))));
+    if (rows.length) into.push({ name, parent, rows });
   } else if (d && typeof d === 'object') {
-    for (const k of Object.keys(d)) walk(d[k], String(k).replace(/^#\d+_/, '').slice(0, 60), into);
+    for (const k of Object.keys(d)) walk(d[k], String(k).replace(/^#\d+_/, '').slice(0, 60), into, name);
   }
 }
 

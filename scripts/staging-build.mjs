@@ -142,11 +142,14 @@ async function main() {
   execFileSync(process.execPath, ['scripts/assemble-dist.mjs'], { cwd: work, stdio: 'inherit' });
   const dist = join(work, 'dist');
 
-  // The Pages Functions fall back to production's project when the Pages project has no SUPABASE_URL of its own.
+  // The Pages Functions fall back to production's project when the Pages project has no SUPABASE_URL of its own, and to
+  // the live website (push-send's webOrigin, wallet-pass's _soOrigin) when it has no website origin set: both are the
+  // staging ones here (bug hunt 2026-12-09: the website left in them failed the check below on every staging build).
   for (const f of await listFiles(join(dist, 'functions'))) {
     if (!/\.js$/.test(f)) continue;
     const t = await readFile(f, 'utf8');
-    if (t.includes(PROD_REF)) await writeFile(f, t.split(PROD_REF).join(STAGING_REF));
+    const s = t.split(PROD_REF).join(STAGING_REF).replace(PROD_WEB_RE, STAGING_WEB);
+    if (s !== t) await writeFile(f, s);
   }
   // Every crawler shut out, every static file noindex too (the middleware does the rest).
   await writeFile(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');

@@ -12,9 +12,9 @@
 // before it are closed, done and rated, rides from it on are open with riders waiting.
 //
 // Apply every migration first (supabase db push against the staging project); the seed only writes
-// rows. Never run this against production: the check that opens its transaction refuses when a real
-// staff row exists, and the transaction then commits nothing, also in a client that carries on after
-// an error (psql without ON_ERROR_STOP).
+// rows. Never run this against production: the check that opens its transaction refuses when the project
+// already holds a real rider base (production has thousands of riders this seed never made), and the
+// transaction then commits nothing, also in a client that carries on after an error (psql without ON_ERROR_STOP).
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => a.startsWith('--') ? [a.slice(2), all[i + 1]] : []).filter((x) => x.length));
 const N_RIDERS = Math.max(20, Math.min(5000, parseInt(args.riders || '300', 10) || 300));
 const WEEKS = Math.max(1, Math.min(52, parseInt(args.weeks || '10', 10) || 10));
@@ -47,7 +47,11 @@ out.push(`-- staging seed: ${N_RIDERS} riders, ${WEEKS} weeks around ${TODAY}, s
 // closing commit rolls back, whichever client runs the file. Before the transaction it was a statement of its own,
 // and a client that carries on after an error (psql by default) committed the whole seed anyway.
 out.push(`begin;`);
-out.push(`do $$ begin if exists (select 1 from public.staff where user_id in (select id from auth.users where email like '%@micromobility.sa')) then raise exception 'This looks like production (staff accounts on the company domain): the seed refuses to run here.'; end if; end $$;`);
+// It was "a staff account on the company domain" (bug hunt 2026-12-09): production passed it as soon as no staff
+// email ended in @micromobility.sa, and a staging project the team signs in to with company emails refused. What only
+// production has is its riders: more than SEED_REAL_MAX accounts this seed did not write.
+const SEED_REAL_MAX = 1000;
+out.push(`do $$ begin if (select count(*) from public.customers where id not like 'stg-%') > ${SEED_REAL_MAX} then raise exception 'This looks like production (more than ${SEED_REAL_MAX} riders the seed did not write): the seed refuses to run here.'; end if; end $$;`);
 // tags
 out.push(`insert into public.tags (id, slug, name, color, description, auto_grant, locked, created_at) values ('tag_saturday','saturday','Community','#0c7a3d','Community member',false,true,${Date.now()}) on conflict (id) do nothing;`);
 // bikes: 40, numbered, types and sizes

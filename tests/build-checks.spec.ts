@@ -231,6 +231,17 @@ test.describe('@build build checks', () => {
     const found = checkNoEmoji(['const a = "Paid \u2713";', "toast('Happy birthday \u{1F382}');", '// a comment \u{1F6B2}', 'ok \u2605 \u2715']
       .join('\n'));
     expect(found.map((f) => f.line)).toEqual([2, 3]);
+    // drawn as emoji by default with no FE0F after them: the alarm clock, the stopwatch, the watch (bug hunt 2026-12-09)
+    expect(checkNoEmoji(['wake \u23F0', 'lap \u23F1', 'time \u231A', 'plain \u2192 arrow'].join('\n')).map((f) => f.line)).toEqual([1, 2, 3]);
+  });
+
+  test('a kind colour that is not a 3, 4, 6 or 8 digit hex fails the contrast check instead of passing', async () => {
+    const m = await import('../scripts/split-staff.mjs' as string) as { checkKindContrast(css: string): { kinds: string[]; short: { what: string; why?: string }[] }; CUSTOMER_SYSTEM_START: string; CUSTOMER_SYSTEM_END: string };
+    const css = (body: string) => `${m.CUSTOMER_SYSTEM_START}\n:root{${body}}\n${m.CUSTOMER_SYSTEM_END}`;
+    expect(m.checkKindContrast(css('--k-sat:#0c5a2d;--k-sat-tint:#eef7f0;--k-sat-ink:#0c3a1d;')).short).toEqual([]);
+    expect(m.checkKindContrast(css('--k-sat:#0c5a2d;--k-sat-tint:#eef7f0;--k-sat-ink:#012f;')).short).toEqual([]); // #RGBA reads as #RGB (#001122): dark on light
+    expect(m.checkKindContrast(css('--k-sat:#0c5a2d;--k-sat-tint:#eef7f0;--k-sat-ink:#eee8;')).short.map((x) => x.what)).toEqual(['--k-sat-ink on --k-sat-tint']);
+    expect(m.checkKindContrast(css('--k-sat:#0c5a2d;--k-sat-tint:#e6f2e;--k-sat-ink:#0c3a1d;')).short.map((x) => x.why)).toEqual(['missing']); // 5 digits: no colour
   });
 
   test('no emoji in the files app.src.html includes either', async () => {
