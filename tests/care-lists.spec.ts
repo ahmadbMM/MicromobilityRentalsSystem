@@ -190,5 +190,10 @@ test.describe('@staff:care Care lists and numbers', () => {
     await page.locator('#spec-care .cxr-wk button').first().click();
     await expect(t.nth(0)).toHaveText(/Wrong size\s*2/);
     await expect(page.locator('#spec-care .cxr-list')).toContainText('Older line');
+    // cases from the Sunday before last week's Monday (the server reads the date at UTC midnight, 03:00 in Riyadh), and the
+    // changes read for the week shown (bug hunt 2026-12-09, app71-5 / app71-6)
+    expect(rpcs.find((x) => x.fn === 'staff_care_cases')?.body).toMatchObject({ p_since: '2099-05-03' });
+    expect(rpcs.find((x) => x.fn === 'staff_care_changes')?.body).toEqual({ p_week: '2099-05-11' });
+    await expect.poll(() => rpcs.filter((x) => x.fn === 'staff_care_changes').map((x) => x.body && x.body.p_week)).toContain('2099-05-04');
   });
 });

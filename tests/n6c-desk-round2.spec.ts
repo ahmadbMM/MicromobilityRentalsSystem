@@ -84,6 +84,18 @@ test.describe('@staff:bookings The desk, second round', () => {
     await expect(dlg.locator('.n6c-ft-row')).toContainText('Lina First');
   });
 
+  test('the bike prep sheet counts a Gravel bike that counts as Road under Road (bug hunt 2026-12-09, app71-1)', async ({ page }) => {
+    const D = ksaDay(Date.now() + 864e5);
+    await desk(page, [sess('s1', D)], [bk('r1', 's1', D, 1), bk('r2', 's1', D, 2), bk('r3', 's1', D, 3)]);
+    await page.evaluate(`S.bikes=[{id:'b1',name:'R1',type:'Road',size:'M',status:'available'},{id:'b2',name:'G1',type:'Gravel',size:'M',counts_as:'Road',status:'available'},{id:'b3',name:'G2',type:'Gravel',size:'M',counts_as:'Road',status:'available'},{id:'b4',name:'G3',type:'Gravel',size:'M',status:'available'}]`);
+    await page.locator('#tab-queue .sh-more').click();
+    await page.getByRole('menuitem', { name: 'Bike prep' }).click();
+    const dlg = page.locator('#confirm-modal');
+    await expect(dlg.locator('table.n6c-prep tbody tr')).toHaveCount(1);
+    await expect(dlg.locator('table.n6c-prep tbody tr').first()).toContainText('3 / 3'); // 3 Road M needed, 1 Road + 2 Gravel-as-Road held
+    await expect(dlg.locator('table.n6c-prep .n6c-short')).toHaveCount(0);
+  });
+
   test('a check-in state is set from the booking menu and shows over the status', async ({ page }) => {
     const D = ksaDay(Date.now() + 864e5);
     const rows: Record<string, unknown>[] = [bk('r1', 's1', D, 1)];

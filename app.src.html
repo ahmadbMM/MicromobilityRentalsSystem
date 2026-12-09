@@ -90076,7 +90076,9 @@ async function _acUpdLoad(force){
     sb.from('interest_updates').select('id,interest,body_en,body_ar,reach,sent_at,sent_by_name').order('sent_at',{ascending:false}).limit(20)]);}catch(e){a={error:e};}
   S._acUpdBusy=false;
   const ok=a&&!a.error&&a.data&&typeof a.data==='object'&&!Array.isArray(a.data);
-  S._acUpd={at:Date.now(),off:!ok,n:ok?a.data:{},rows:b&&!b.error&&Array.isArray(b.data)?b.data:[]};
+  // "Not on this database" only when the function is missing; any other failure is said as one, with Try again (app67-3).
+  const miss=!ok&&!!(a&&a.error)&&/PGRST202|42883|Could not find the function|does not exist/.test(String(a.error.code||'')+' '+String(a.error.message||''));
+  S._acUpd={at:Date.now(),off:miss,err:!ok&&!miss,n:ok?a.data:{},rows:b&&!b.error&&Array.isArray(b.data)?b.data:[]};
   if(S.view==='staff'&&_pplOn('activities')&&S._acTabV==='updates')renderCommunity();
 }
 function _acUpdHtml(){
@@ -90084,6 +90086,7 @@ function _acUpdHtml(){
   if(!U||Date.now()-U.at>=6e4)_acUpdLoad();
   if(!U)return`<div class="am-meta">${t('mbLoading')}</div>`;
   if(U.off)return _emptyState(t('acMissing'));
+  if(U.err)return _loadErr(esc(t('errConnection')),_on('_acUpdLoad',true));
   const to=S._acUpdTo||'',K=U.n.keys||{};
   const pill=(k,l,c)=>`<button type="button" class="filter-pill${to===k?' active':''}" aria-pressed="${to===k}" data-on-click="${_on('_acUpdPick',k)}">${esc(l)} <span class="num">${Number(c)||0}</span></button>`;
   const rows=U.rows.map(r=>`<div class="am-tag-row ac-upd-row"><span class="ac-upd-txt"><strong>${esc(r.interest?_intName(r.interest):t('acUpdAll'))}</strong> · ${esc(_tn('acUpdN',Number(r.reach)||0))}<small>${esc(fmtStamp(r.sent_at))}${r.sent_by_name?' · '+esc(r.sent_by_name):''}</small><span dir="auto">${esc(r.body_en||'')}</span><span dir="rtl">${esc(r.body_ar||'')}</span></span></div>`).join('');
@@ -90096,7 +90099,7 @@ function _acUpdHtml(){
 function _acUpdPick(k){S._acUpdTo=INT_K[k]?k:'';renderCommunity();}
 function _acUpdIn(lang,v){if(lang==='ar')S._acUpdAr=String(v||'');else S._acUpdEn=String(v||'');}
 async function _acUpdSend(){
-  const U=S._acUpd;if(!U||U.off||S._acUpdSending)return;
+  const U=S._acUpd;if(!U||U.off||U.err||S._acUpdSending)return;
   const en=String(S._acUpdEn||'').trim(),ar=String(S._acUpdAr||'').trim(),to=S._acUpdTo||'';
   if(!en||!ar){toast(t('acUpdNeed'),'error');const f=document.getElementById(en?'ac-upd-ar':'ac-upd-en');if(f)f.focus();return;}
   const n=Number(to?(U.n.keys||{})[to]:U.n.members)||0;
@@ -90528,10 +90531,10 @@ function _acVal(id){const e=document.getElementById(id);return e?String(e.value|
 // ── the vote
 function _acVoteHtml(){
   const rows=S._ac.rounds.map(r=>{
-    const open=S._acRound===r.id,tl=S._acTally&&S._acTally.id===r.id?S._acTally.rows:null;
+    const open=S._acRound===r.id,tl=S._acTally&&S._acTally.id===r.id?S._acTally.rows:null,tlErr=!!(S._acTally&&S._acTally.id===r.id&&S._acTally.err);
     return`<div class="am-tag-row" data-round="${esc(r.id)}"><strong>${esc(r.label)}</strong><span class="am-meta">${esc(_acDate(r.opens_on))} – ${esc(_acDate(r.closes_on))}${r.winner_name?' · '+esc(t('acWinner').replace('{0}',r.winner_name)):''}</span>
       <div class="cmy-am-tacts"><button type="button" class="btn-sm ${open?'btn-primary':'btn-secondary'}" aria-expanded="${open}" data-on-click="${_on('_acRoundOpen',r.id)}">${t('acVotes')}</button>${_acSureBtn('rd'+r.id,t('deleteBtn'),'_acRoundDel',r.id)}</div></div>
-      ${open?`<div class="tg-holders">${!tl?`<div class="am-meta">${t('mbLoading')}</div>`:tl.length?tl.map(x=>`<div class="tg-row"><span class="tg-who"><strong>${esc(x.name||'—')}</strong><small>${esc(t('acVotesN').replace('{0}',x.votes))}</small></span>${r.winner_id?'':_acSureBtn('cr'+x.customer_id,t('acCrown'),'_acCrown',r.id,x.customer_id,x.name||'')}</div>`).join(''):_emptyState(t('acNoVotes'))}</div>`:''}`;
+      ${open?`<div class="tg-holders">${tlErr?_loadErr(esc(t('errConnection')),_on('_acRoundOpen',r.id,true)):!tl?`<div class="am-meta">${t('mbLoading')}</div>`:tl.length?tl.map(x=>`<div class="tg-row"><span class="tg-who"><strong>${esc(x.name||'—')}</strong><small>${esc(t('acVotesN').replace('{0}',x.votes))}</small></span>${r.winner_id?'':_acSureBtn('cr'+x.customer_id,t('acCrown'),'_acCrown',r.id,x.customer_id,x.name||'')}</div>`).join(''):_emptyState(t('acNoVotes'))}</div>`:''}`;
   }).join('')||_emptyState(t('acNone'));
   const titles=(S.titles||[]).filter(x=>!x.retired&&!x.auto_rides&&!x.path_step); // a path step is never a prize (app50-2): giving one takes the step held away
   return rows+(S._acRoundNew?`<div class="inline-form bdg-form"><div class="form-row">${_acField('ac-r-en','acLabelEn','type="text" maxlength="40"')}${_acField('ac-r-ar','acLabelAr','type="text" maxlength="40" dir="rtl"')}</div>
@@ -90548,11 +90551,12 @@ async function _acRoundSave(){
   const r=await sb.from('rotm_rounds').insert(row);if(_writeErr(r,'save vote'))return;
   S._ac.rounds=[row,...S._ac.rounds];S._acRoundNew=false;logAction(`${t('acNewRound')}: ${row.label}`);renderCommunity();
 }
-async function _acRoundOpen(id){
-  S._acRound=S._acRound===id?null:id;renderCommunity();if(!S._acRound)return;
+async function _acRoundOpen(id,again){ // again: Try again after a failed read, which keeps the panel open
+  if(!again||S._acRound!==id){S._acRound=S._acRound===id?null:id;}renderCommunity();if(!S._acRound)return;
   S._acTally=null;let r;try{r=await sb.rpc('staff_rotm_tally',{p_round:id});}catch(e){r={error:e};}
   if(S._acRound!==id)return;
-  S._acTally={id,rows:r&&!r.error&&Array.isArray(r.data)?r.data:[]};if(_pplOn('activities'))renderCommunity();
+  // A failed read says so with Try again: an empty list read as "nobody voted" (bug hunt 2026-12-09, app67-2).
+  const bad=!r||!!r.error||!Array.isArray(r.data);S._acTally={id,rows:bad?[]:r.data,err:bad};if(_pplOn('activities'))renderCommunity();
 }
 async function _acRoundDel(id){
   if(!_acArm('rd'+id))return;
@@ -90643,10 +90647,10 @@ function _acTplUse(id){
 }
 function _acGoalsHtml(){
   const rows=S._ac.goals.map(g=>{
-    const open=S._acGoal===g.id,pr=S._acProg&&S._acProg.id===g.id?S._acProg.rows:null;
+    const open=S._acGoal===g.id,pr=S._acProg&&S._acProg.id===g.id?S._acProg.rows:null,prErr=!!(S._acProg&&S._acProg.id===g.id&&S._acProg.err);
     return`<div class="am-tag-row" data-goal="${esc(g.id)}"><strong>${esc(g.name)}</strong><span class="am-meta">${t(g.kind==='goal'?'acKindGo':'acKindCh')} · ${esc(String(g.target))} · ${esc(_acDate(g.starts_on))} – ${esc(_acDate(g.ends_on))}${g.badge_id?' · '+esc(_acBadgeName(g.badge_id)):''}</span>
       <div class="cmy-am-tacts"><button type="button" class="btn-sm ${open?'btn-primary':'btn-secondary'}" aria-expanded="${open}" data-on-click="${_on('_acGoalOpen',g.id)}">${t('acWho')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_acGoalEdit',g.id)}">${t('editBtn')}</button>${_acSureBtn('go'+g.id,t('deleteBtn'),'_acGoalDel',g.id)}</div></div>
-      ${open?`<div class="tg-holders">${!pr?`<div class="am-meta">${t('mbLoading')}</div>`:pr.length?pr.map(x=>`<div class="tg-row"><span class="tg-who"><strong>${esc(x.name||'—')}</strong><small>${esc(t('acCountOf').replace('{0}',x.n).replace('{1}',g.target))}</small></span></div>`).join(''):_emptyState(t('acNone'))}</div>`:''}`;
+      ${open?`<div class="tg-holders">${prErr?_loadErr(esc(t('errConnection')),_on('_acGoalOpen',g.id,true)):!pr?`<div class="am-meta">${t('mbLoading')}</div>`:pr.length?pr.map(x=>`<div class="tg-row"><span class="tg-who"><strong>${esc(x.name||'—')}</strong><small>${esc(t('acCountOf').replace('{0}',x.n).replace('{1}',g.target))}</small></span></div>`).join(''):_emptyState(t('acNone'))}</div>`:''}`;
   }).join('')||_emptyState(t('acNone'));
   const d=S._acGoalNew&&S._acGoalNew!==true?S._acGoalNew:{},sel=(on)=>on?' selected':'';
   return rows+(S._acGoalNew?`<div class="inline-form bdg-form"><div class="form-row">${_acField('ac-g-en','acLabelEn','type="text" maxlength="60"',d.name)}${_acField('ac-g-ar','acLabelAr','type="text" maxlength="60" dir="rtl"',d.name_ar)}</div>
@@ -90681,11 +90685,11 @@ async function _acGoalSave(){
   const r=await sb.from('hub_goals').insert(row);if(_writeErr(r,'save goal'))return;
   S._ac.goals=[row,...S._ac.goals];S._acGoalNew=false;logAction(`${t('acNewGoal')}: ${row.name}`);renderCommunity();
 }
-async function _acGoalOpen(id){
-  S._acGoal=S._acGoal===id?null:id;renderCommunity();if(!S._acGoal)return;
+async function _acGoalOpen(id,again){ // again: Try again after a failed read, which keeps the panel open
+  if(!again||S._acGoal!==id){S._acGoal=S._acGoal===id?null:id;}renderCommunity();if(!S._acGoal)return;
   S._acProg=null;let r;try{r=await sb.rpc('staff_goal_progress',{p_goal:id});}catch(e){r={error:e};}
   if(S._acGoal!==id)return;
-  S._acProg={id,rows:r&&!r.error&&Array.isArray(r.data)?r.data:[]};if(_pplOn('activities'))renderCommunity();
+  const bad=!r||!!r.error||!Array.isArray(r.data);S._acProg={id,rows:bad?[]:r.data,err:bad}; // app67-2: a failed read is not "None"if(_pplOn('activities'))renderCommunity();
 }
 async function _acGoalDel(id){
   if(!_acArm('go'+id))return;
@@ -90877,12 +90881,12 @@ async function _acRepDel(id){
 }
 // ── the numbers (M25): whether the tab brings first-time riders back, read for this month or the last.
 function _acNumHtml(){
-  const m=S._acNumM||'this',x=S._acNum&&S._acNum.m===m?S._acNum.d:null;
-  if(!x&&!S._acNumBusy)setTimeout(()=>_acNumLoad(m),0);
+  const m=S._acNumM||'this',got=S._acNum&&S._acNum.m===m?S._acNum:null,x=got&&!got.err?got.d:null;
+  if(!got&&!S._acNumBusy)setTimeout(()=>_acNumLoad(m),0);
   const pill=(k,l)=>`<button type="button" class="filter-pill${m===k?' active':''}" data-on-click="${_on('_acNumPick',k)}">${l}</button>`;
   const row=(l,v)=>`<div class="am-tag-row"><span class="am-meta">${esc(l)}</span><strong><bdi>${esc(v==null?'-':String(v))}</bdi></strong></div>`;
-  return`<div class="filter-row">${pill('this',t('acNumThis'))}${pill('prev',t('acNumPrev'))}</div>`+(!x?`<div class="am-meta">${t('mbLoading')}</div>`:
-    row(t('acNumFirst'),x.first)+row(t('acNumBack'),x.first?`${x.back} (${Math.round(x.back/x.first*100)}%)`:x.back)+row(t('acNumOpen'),`${x.openers} / ${x.members}`)+row(t('acNumDays'),x.open_days)
+  return`<div class="filter-row">${pill('this',t('acNumThis'))}${pill('prev',t('acNumPrev'))}</div>`+(got&&got.err?_loadErr(esc(t('errConnection')),_on('_acNumLoad',m)):!x?`<div class="am-meta">${t('mbLoading')}</div>`:
+    row(t('acNumFirst'),x.first)+row(t('acNumBack'),x.first?`${x.back} (${Math.round(x.back/x.first*100)}%)`:x.back)+row(t('acNumOpen'),x.openers==null||x.members==null?null:`${x.openers} / ${x.members}`)+row(t('acNumDays'),x.open_days)
     +row(t('acNumCh'),x.challenges)+row(t('acNumPicked'),x.picked)+row(t('acNumMet'),x.met)+row(t('acNumClub'),x.club_target?`${x.club_n} / ${x.club_target}`:null)
     +_acNumSrcHtml(x.src)+_acNumWeeksHtml(x.weeks));
 }
@@ -90974,9 +90978,10 @@ async function _acRamSave(y0){
 }
 function _acNumPick(k){S._acNumM=k;renderCommunity();}
 async function _acNumLoad(m){
-  S._acNumBusy=true;const d=new Date(todayStr().slice(0,7)+'-01T12:00:00Z');if(m==='prev')d.setUTCMonth(d.getUTCMonth()-1);
+  if(S._acNumBusy)return;S._acNumBusy=true;const d=new Date(todayStr().slice(0,7)+'-01T12:00:00Z');if(m==='prev')d.setUTCMonth(d.getUTCMonth()-1);
   let r;try{r=await sb.rpc('staff_hub_numbers',{p_month:d.toISOString().slice(0,7)+'-01'});}catch(e){r={error:e};}
-  S._acNumBusy=false;S._acNum={m,d:r&&!r.error&&r.data?r.data:{}};if(S.view==='staff'&&_pplOn('activities'))renderCommunity();
+  // A failed read is kept as failed with Try again, not as a month of empty figures (bug hunt 2026-12-09, app67-1).
+  S._acNumBusy=false;S._acNum=r&&!r.error&&r.data&&typeof r.data==='object'?{m,d:r.data}:{m,err:true};if(S.view==='staff'&&_pplOn('activities'))renderCommunity();
 }
 // ── squads
 function _acSquadsHtml(){
@@ -91544,6 +91549,9 @@ function _rrTagName(k){return RATE_TAGS.includes(k)?_rateTagLabel(k):k;}
 // restaurant, who rode and on what, and whether it was the rider's first finished ride.
 function _rrRows(){
   const all=getQueue(),first=new Map(),rows=[];
+  // The device holds a window of bookings (twelve months, two at a cold start): a rider whose earliest ride held falls in
+  // its first month may have ridden before it, so that ride is neither First ride nor Returning (bug hunt 2026-12-09, app68-2).
+  const edge=_qWindowCut((S._fullWindow?QUEUE_WINDOW_DAYS:QUEUE_BOOT_DAYS)-31);
   all.forEach(e=>{if(e.status!=='done'||!e.customerId)return;const d=String(e.sessionDate||e.sessionId||'').slice(0,10),f=first.get(e.customerId);if(!f||d<f)first.set(e.customerId,d);});
   all.forEach(e=>{
     if(e.status!=='done'||!(e.ratingDetail||e.ratingBike||e.ratingExp))return;
@@ -91563,7 +91571,7 @@ function _rrRows(){
     rows.push({e,s,kind,form,day,q,why,venue:form==='social'&&s?String(s.breakfast_name||'').trim():'',skipBf:!!(d&&d.skip_bf),
       tags:(Array.isArray(e.ratingTags)?e.ratingTags:[]).map(String),note:String(e.feedback||'').trim(),when:_ratedWhen(e),
       name:String(e.name||'').trim(),qnum:e.queueNum,bikeList:bk,bikes:bk.map(b=>b.name).join(', '),type:resolvedType(e),
-      gender:c&&c.gender?String(c.gender):'',first:!!e.customerId&&first.get(e.customerId)===day});
+      gender:c&&c.gender?String(c.gender):'',first:!!e.customerId&&first.get(e.customerId)===day?(day<edge?null:true):false});
   });
   return rows;
 }
@@ -91686,7 +91694,7 @@ function _rrPick(){
     if(o.fType!=='all'&&r.type!==o.fType)return false;
     if(o.fGender!=='all'&&r.gender!==o.fGender)return false;
     if(o.fWho==='first'&&!r.first)return false;
-    if(o.fWho==='returning'&&r.first)return false;
+    if(o.fWho==='returning'&&r.first!==false)return false;
     return!qs.length||qs.some(k=>r.q[k]!=null); // a rating that answered none of the questions picked is not on it
   });
   return{o,qs,rows:_rrSort(rows,o.sort,_rrHead)};
@@ -92251,8 +92259,12 @@ function _rp2Ok(c){return (!REPORT_MONEY[c[0]]||isAdmin())&&_deskTabOk(c[3]);}
 // Run for Her and yoga among them.
 function _rp2Sessions(kind){
   const qb=kind==='ptn'?_qBySession():null;
-  return(S.sessions||[]).filter(s=>s&&s.status!=='deleted'&&(kind==='any'||kind==='sat'&&_rideKind(s)==='saturday'||kind==='run'&&_isRun(s)||kind==='race'&&_isRace(s)||kind==='ptn'&&(qb.get(s.id)||[]).some(e=>e.partner)))
-    .sort(_sessOrder).slice(0,80);
+  const l=(S.sessions||[]).filter(s=>s&&s.status!=='deleted'&&(kind==='any'||kind==='sat'&&_rideKind(s)==='saturday'||kind==='run'&&_isRun(s)||kind==='race'&&_isRace(s)||kind==='ptn'&&(qb.get(s.id)||[]).some(e=>e.partner)))
+    .sort(_sessOrder);
+  // Today's and the coming ones come first, then the past: keep some of both, so a long run of coming sessions never
+  // pushes yesterday's ride off the list (bug hunt 2026-12-09, app68-1).
+  const td=_sessOrderToday(),fu=l.filter(x=>String(x.session_date||x.id).slice(0,10)>=td).length,keep=Math.min(fu,40);
+  return l.slice(0,keep).concat(l.slice(fu,fu+80-keep));
 }
 function _rp2Fav(id){const f=new Set(_pref('state.repfav',[])||[]);if(f.has(id))f.delete(id);else f.add(id);_prefSet('state.repfav',[...f].slice(0,40));renderReports();}
 function _rp2Set(k,v){const R=_rp2();R[k]=v;renderReports();}
@@ -95943,10 +95955,10 @@ function _n6cPrepData(sid){
     const k=ty+'|'+z;need[k]=(need[k]||0)+1;
   });
   const have={},fleet=(S.bikes||[]).filter(b=>b&&!_bkOut(b)&&b.type);
-  fleet.forEach(b=>{const z=b.type==='Kids'?'Kids':(b.size||''),k=b.type+'|'+z;have[k]=(have[k]||0)+1;
+  fleet.forEach(b=>{const ty=_bkSlotType(b),z=b.type==='Kids'?'Kids':(b.size||''),k=ty+'|'+z;have[k]=(have[k]||0)+1; // a Gravel bike counts as the Road or Hybrid it stands for (counts_as; app71-1)
     // Road Carbon has no fleet type of its own (PREMIUM_TIERS): it is ridden on a Road bike, a carbon frame first
     // (_bestFreeBike), so its cell counts the carbon Road bikes of that size.
-    if(b.type===PREMIUM_TIERS['Road Carbon']&&/carbon/i.test(b.frame_type||'')){const kc='Road Carbon|'+z;have[kc]=(have[kc]||0)+1;}});
+    if(ty===PREMIUM_TIERS['Road Carbon']&&/carbon/i.test(b.frame_type||'')){const kc='Road Carbon|'+z;have[kc]=(have[kc]||0)+1;}});
   const order=[...types].sort((a,b)=>((N6C_PREP_TYPES.indexOf(a)+1)||99)-((N6C_PREP_TYPES.indexOf(b)+1)||99)||a.localeCompare(b));
   return{n:rows.length,wl,need,noH,have,fleet:fleet.length>0,types:order};
 }
@@ -96050,11 +96062,13 @@ function _sftRows(){
 // The last-seen map: People's own read when its part is here, else one read of ours (pages of 1,000).
 async function _sftSeen(){
   if(S._lsMap||S._lsGone||S._sftSeenBusy)return;
-  const f=globalThis['_ls'+'Ensure'];if(typeof f==='function'){f();return;}
-  S._sftSeenBusy=true;const m={};let gone=false;
+  // People's read repaints only People: the list here is painted again when its answer lands (bug hunt 2026-12-09, app71-4).
+  const f=globalThis['_ls'+'Ensure'];if(typeof f==='function'){f();const w=()=>{if(S._lsMap||S._lsGone){_sftPaint();return;}if(S._lsBusy)setTimeout(w,1000);};setTimeout(w,1000);return;}
+  S._sftSeenBusy=true;S._sftSeenFail=false;const m={};let gone=false,fail=false;
   for(let i=0;i<500000;i+=1000){let r;try{r=await sb.rpc('staff_last_seen').range(i,i+999);}catch(e){r={error:e};}
-    if(r.error){gone=true;break;}(r.data||[]).forEach(x=>{if(x&&x.id)m[x.id]={seen:x.seen_at||null,via:x.via||'',signin:x.signin_at||null};});if((r.data||[]).length<1000)break;}
-  S._sftSeenBusy=false;if(gone)S._lsGone=true;else S._lsMap=m;_sftPaint();
+    // Only a missing function is gone for the page (as _lsEnsure reads it); a failed read is tried again next time (app71-3).
+    if(r.error){if(/PGRST202|Could not find/.test(String(r.error.code||'')+String(r.error.message||'')))gone=true;else fail=true;break;}(r.data||[]).forEach(x=>{if(x&&x.id)m[x.id]={seen:x.seen_at||null,via:x.via||'',signin:x.signin_at||null};});if((r.data||[]).length<1000)break;}
+  S._sftSeenBusy=false;if(gone)S._lsGone=true;else if(fail)S._sftSeenFail=true;else S._lsMap=m;_sftPaint();
 }
 function _sftLang(cid){const o=S._sftL&&S._sftL[cid];return o||_remLangOf({id:'',customerId:cid});}
 function _sftLangSet(cid,v){(S._sftL=S._sftL||{})[cid]=v;_sftPaint();}
@@ -96081,7 +96095,7 @@ function _sftRender(host){
 }
 function _sftPaint(){
   const h=S._sftHost;if(!h||!h.isConnected)return;
-  if(!S._lsMap&&!S._lsGone&&Date.now()-(S._sftT0||0)<8000){h.innerHTML=skeletonList();clearTimeout(S._sftTm);S._sftTm=setTimeout(_sftPaint,800);return;} // the last-seen read, for up to 8 s
+  if(!S._lsMap&&!S._lsGone&&!S._sftSeenFail&&Date.now()-(S._sftT0||0)<8000){h.innerHTML=skeletonList();clearTimeout(S._sftTm);S._sftTm=setTimeout(_sftPaint,800);return;} // the last-seen read, for up to 8 s
   const rows=_sftRows(),ed=_editOk('care');
   const lopts=l=>LANGS.map(x=>`<option value="${esc(x.code)}"${x.code===l?' selected':''}>${esc(x.label||x.code)}</option>`).join('');
   const li=x=>{const ph=(x.c&&_waNum(x.c))||x.e.phone||'',wa=_waDigits(ph),s=_sessGet(x.e.sessionId),nm=(x.c&&x.c.name)||x.e.name||'',l=_sftLang(x.cid);
@@ -96255,10 +96269,14 @@ function _cxReviewRender(host){
 }
 function _cxrLoad(force){
   const old=o=>!o||(!o.busy&&Date.now()-(o.at||0)>(o.err?6e4:12e4));
-  const since=_cxAdd(S._cxrWk,-7);
-  if(force||old(S._cxrC)||S._cxrC.since>since){_cxRead('_cxrC','staff_care_cases',{p_status:null,p_since:since},_cxrPaint);S._cxrC.since=since;}
-  if(force||old(S._cxrX))_cxRead('_cxrX','staff_care_changes',{},_cxrPaint);
+  // From the Sunday before last week's Monday: the server reads the date as UTC midnight, 03:00 in Riyadh, and the cases are
+  // counted by their Saudi day (bug hunt 2026-12-09, app71-5). A read still loading keeps its own since and week; the one
+  // asked for meanwhile follows when it lands (app71-2). The changes are read for the week shown: the server keeps 200 (app71-6).
+  const since=_cxAdd(S._cxrWk,-8),wk=S._cxrWk,C=S._cxrC,X=S._cxrX;
+  if(force||old(C)||C.since>since){if(C&&C.busy)C.want=Math.max(C.want||0,force?2:1);else{_cxRead('_cxrC','staff_care_cases',{p_status:null,p_since:since},_cxrIn);S._cxrC.since=since;}}
+  if(force||old(X)||X.wk!==wk){if(X&&X.busy)X.want=Math.max(X.want||0,force?2:1);else{if(X&&X.wk!==wk)X.rows=null;_cxRead('_cxrX','staff_care_changes',{p_week:wk},_cxrIn);S._cxrX.wk=wk;}}
 }
+function _cxrIn(){let go=0;[S._cxrC,S._cxrX].forEach(o=>{if(o&&o.want&&!o.busy){go=Math.max(go,o.want);o.want=0;}});if(go)_cxrLoad(go>1);_cxrPaint();}
 function _cxrGo(n){const w=_cxAdd(S._cxrWk,7*n);if(w>_cxMon(todayStr()))return;S._cxrWk=w;_cxrLoad();_cxrPaint();}
 function _cxrPaint(){
   const h=S._cxrHost;if(!h||!h.isConnected)return;
