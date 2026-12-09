@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-ceee178d99';
+const CACHE = 'mmcq-568df22916';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -31,8 +31,8 @@ const STAFF_PARTS = ["./staff-parts/analytics.js?v=38b91f2afb","./staff-parts/co
 // The rider parts (rider-parts/, 2026-12-08): each one-off event's booking step, ticket block and skin, out of
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
-const RIDER_PARTS = ["./rider-parts/blood.js?v=e4ccd6c09e","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=d3e8174413","./rider-parts/ktri.css?v=2da9e827f1","./rider-parts/ktbus.js?v=e88b0925fa","./rider-parts/more.js?v=e704cef90a","./rider-parts/more.css?v=26649dcc11","./rider-parts/snd.css?v=6e26415abd","./rider-parts/privacy.js?v=063fa260df"];
-const APP_JS = './app.js?v=ac09a102e0';
+const RIDER_PARTS = ["./rider-parts/blood.js?v=e4ccd6c09e","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=eb039bf4e0","./rider-parts/ktri.css?v=2da9e827f1","./rider-parts/ktbus.js?v=e88b0925fa","./rider-parts/more.js?v=e704cef90a","./rider-parts/more.css?v=26649dcc11","./rider-parts/snd.css?v=6e26415abd","./rider-parts/privacy.js?v=063fa260df"];
+const APP_JS = './app.js?v=4085f70225';
 const APP_CSS = './app.css?v=13e08d0c64';
 const SHELL = [
   SHELL_KEY,

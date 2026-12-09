@@ -145,6 +145,11 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
   test('not a member and no tag: the members pop-up; a T100 tag holder who is not a member gets in', async ({ page }) => {
     await custBoot(page, { 'rpc:t100_member': false }, false);
     await page.locator('#land-events .t1-hero').click();
+    // the discount code is members' and tag holders' alone: the pop-up and the date's Details leave it out
+    await expect(page.locator('#confirm-modal .t1-info .t1-i-race')).toHaveCount(6);
+    await expect(page.locator('#confirm-modal .t1-code')).toHaveCount(0);
+    await expect(page.locator('#confirm-modal .t1-info')).not.toContainText('MICROMOBILITY15');
+    expect(await page.evaluate(`_infoFacts(allSessions().find(x=>x.id==='${T1}')).map(r=>r[1]).join(' ').includes('MICROMOBILITY15')`)).toBe(false);
     await page.locator('#confirm-modal .t1-info-go').click();
     await expect(page.locator('#confirm-modal #cm-title')).toBeVisible(); // the members pop-up
     await expect(page.locator('#confirm-modal .t1-info')).toHaveCount(0);

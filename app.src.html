@@ -15077,9 +15077,24 @@ async function _t1Gate(){
   let r;try{r=await sb.rpc('t100_member',{p_id:c.id,p_token:c.session_token||null});}catch(e){r={error:e};}
   if(r&&r.error&&_rpcAbsent(r.error))return _commGate(true); // a database from before 20261210120000: members alone
   if(!r||r.error){_errNote(t('errConnection'),1);return false;}
-  S._t1Mem={id:c.id,ok:r.data===true};
+  S._t1Mem={id:c.id,ok:r.data===true,busy:false,at:Date.now()};
   if(r.data===true)return true;
   showCommMembersModal(true);return false;
+}
+// The same answer for painting, never asked twice at once (as _vlMember): a yes is kept, a no is asked again after ten
+// minutes. The discount code is said only to those it answers yes for (the user, 2026-12-09: "discount code only visible
+// to tagged and members"): the pop-up of what the race is and the date's Details leave it out for everyone else.
+function _t1Member(){
+  const c=S.loggedIn||getSession();if(!c||!c.id||!sb)return false;
+  if(_infoMember())return true;
+  const m=S._t1Mem;if(m&&m.id===c.id&&(m.busy||m.ok||Date.now()-(m.at||0)<6e5))return !!m.ok;
+  const cur={id:c.id,ok:false,busy:true,at:Date.now()};S._t1Mem=cur;
+  Promise.resolve(sb.rpc('t100_member',{p_id:c.id,p_token:c.session_token||null})).then(r=>{
+    cur.busy=false;cur.at=Date.now();if(S._t1Mem!==cur)return;
+    cur.ok=!!r&&!r.error&&r.data===true;
+    if(cur.ok){try{_infoRepaint();if(document.querySelector('#confirm-modal .t1-info'))_t1Info();}catch(_){}}
+  },()=>{cur.busy=false;cur.at=Date.now();});
+  return false;
 }
 // The look. T100's own colours, read from t100triathlon.com (2026-12-09): the navy #02162d, the aqua #00ffca and cyan
 // #00ffff, white. Its graphic is "three sets of 100 individual lines" after an athlete's heart rate (the identity's
@@ -15106,7 +15121,7 @@ function _t1SessCard(s,o){
   </button>${o.dt}</div>`;
 }
 // What to know, on the race step and on the ticket.
-function _t1KnowRows(rent){return[[t('t1WhenK'),t('t1LandDates')],[t('infoWhere'),t('t1WhereV')],...(rent?[[t('t1RentK'),t('t1BikeV')]]:[]),[t('t1CodeK'),T1_CODE+' · '+t('t1CodeNote')]];}
+function _t1KnowRows(rent){return[[t('t1WhenK'),t('t1LandDates')],[t('infoWhere'),t('t1WhereV')],...(rent?[[t('t1RentK'),t('t1BikeV')]]:[]),...(_t1Member()?[[t('t1CodeK'),T1_CODE+' · '+t('t1CodeNote')]]:[])];}
 function _t1KnowHtml(e){
   const k=e.triRace,ed=!_ktRaceOk(k)&&e.status!=='done';
   const race=_ktRaceOk(k)?`<div class="kt-know-row kt-know-race"><span class="kt-know-k">${esc(t('ktRaceK'))}</span><span class="kt-know-v"><b>${esc(_ktRaceName(k))}</b><br><span class="kt-know-d">${esc(_ktRaceDist(k))}</span></span>${e.status==='done'?'':`<button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on("_ktPickOpen",e.id)}">${t('emChange')}</button>`}</div>`:'';
@@ -15117,7 +15132,7 @@ function _t1KnowHtml(e){
 // The code, and the way to T100's registration: shown before the rider leaves for it (the user: "show them the discount code
 // before that telling them dont forget to use it").
 async function _t1Copy(){try{await navigator.clipboard.writeText(T1_CODE);toast(t('t1Copied'));}catch(_){toast(T1_CODE,'info');}}
-function _t1CodeBox(){return`<div class="t1-code"><span class="t1-code-l">${esc(t('t1CodeK'))}</span><strong class="t1-code-v" dir="ltr">${T1_CODE}</strong><button type="button" class="btn-sm btn-secondary t1-code-copy" data-on-click="${_on("_t1Copy")}">${esc(t('t1Copy'))}</button><span class="t1-code-n">${esc(t('t1CodeNote'))}</span></div>`;}
+function _t1CodeBox(){if(!_t1Member())return'';return`<div class="t1-code"><span class="t1-code-l">${esc(t('t1CodeK'))}</span><strong class="t1-code-v" dir="ltr">${T1_CODE}</strong><button type="button" class="btn-sm btn-secondary t1-code-copy" data-on-click="${_on("_t1Copy")}">${esc(t('t1Copy'))}</button><span class="t1-code-n">${esc(t('t1CodeNote'))}</span></div>`;}
 function _t1RegBox(){return`<div class="t1-reg">${_t1CodeBox()}<a class="btn-primary t1-reg-link" href="${esc(T1_REG_URL)}" target="_blank" rel="noopener" aria-label="${esc(t('t1RegGo')+t('opensNewTab'))}">${esc(t('t1RegGo'))}</a></div>`;}
 function _t1GateTopHtml(){return`<div class="t1-gate-top">${_t1LinesSvg('t1-lines')}${_t1MarkHtml('t1-gate-mark')}<div class="t1-gate-h">${esc(t('t1RegTitle'))}</div></div>${_t1RegBox()}`;}
 // ── The timer and the card that lead the home page (the user: "a timer to be shown the first thing in the landing page") ──
@@ -15140,6 +15155,7 @@ function _t1Tick(){
 function _t1Watch(){if(!S._t1Iv&&document.querySelector('[data-t1cd]'))S._t1Iv=setInterval(_t1Tick,1000);}
 function _t1LandHtml(){
   if(!_t1LandOn())return'';
+  _t1Member(); // asked now, so the pop-up knows whether to say the code
   return`<section class="t1-land" aria-labelledby="t1-land-h"><button type="button" class="t1-hero" id="t1-hero" aria-haspopup="dialog" data-on-click="${_on("_t1Info")}">
     ${_t1LinesSvg('t1-lines')}
     <span class="t1-hero-top">${_t1MarkHtml('t1-hero-mark')}<span class="t1-hero-k"><bdi>${esc(t('t1LandKicker'))}</bdi><bdi>${esc(t('t1LandDates'))}</bdi></span></span>
@@ -16491,7 +16507,7 @@ function _infoFacts(s,next){
   if(k==='runher')rows.push([t('runKmLabel'),esc(RUN_KMS.map(_runKmTxt).join(' · '))]);
   if(k==='defe5k'){rows.push([t('runKmLabel'),esc(_runKmTxt(5))]);rows.push([t('defeKitLabel'),esc(t('defeKitTxt'))]);rows.push([t('defeRegLabel'),`<a href="${esc(DEFE_RACE_URL)}" target="_blank" rel="noopener">${esc(t('defeRegLinkShort'))}</a>`]);}
   if(k==='ktri'){rows.push([t('ktReportK'),`<bdi>${esc(fmt12h(KTRI_REPORT))}</bdi>`]);rows.push([t('ktBikeK'),esc(t('ktBikeV'))]);rows.push([t('ktRacesK'),esc(t('ktRacesV').replace('{0}',fmt12h('06:30')).replace('{1}',fmt12h('07:30')).replace('{2}',fmt12h('09:00')))]);rows.push([t('ktFeesK'),_sarA(esc(t('ktFeesV').replace('{0}',_sar(250)).replace('{1}',_sar(600)).replace('{2}',_sar(30))))]);rows.push([t('ktClosesK'),esc(t('ktClosesV'))]);rows.push([t('defeRegLabel'),`<a href="${esc(KTRI_REG_URL)}" target="_blank" rel="noopener">${esc(t('ktRegLinkShort'))}</a>`]);rows.push([t('ktGateK'),esc(t('ktGateV'))]);} // the KAUST Triathlon (2026-11-22)
-  if(k==='t100r'){rows.push([t('t1RacesK'),T1_RACES.map(r=>`<b>${esc(t(r[1]))}</b><br>${esc(t(r[2]))}`).join('<br>')]);rows.push([t('t1CourseK'),esc(t('t1CourseV'))]);rows.push([t('t1TempK'),`<bdi>${esc(t('t1TempV'))}</bdi>`]);rows.push([t('t1RentK'),_sarA(esc(_ktTypes().map(ty=>typeLabel(ty)+' '+_sar(_t1Price(ty))).join(' · ')+' · '+t('ktOwnBike')))+`<br>${esc(t('t1BikeV'))}`]);rows.push([t('t1CodeK'),`<strong dir="ltr">${T1_CODE}</strong> · ${esc(t('t1CodeNote'))}`]);rows.push([t('t1RefundK'),esc(t('t1RefundV'))]);rows.push([t('defeRegLabel'),`<a href="${esc(T1_REG_URL)}" target="_blank" rel="noopener">${esc(t('t1SiteBtn'))}</a>`]);} // the T100 race (2026-12-09)
+  if(k==='t100r'){rows.push([t('t1RacesK'),T1_RACES.map(r=>`<b>${esc(t(r[1]))}</b><br>${esc(t(r[2]))}`).join('<br>')]);rows.push([t('t1CourseK'),esc(t('t1CourseV'))]);rows.push([t('t1TempK'),`<bdi>${esc(t('t1TempV'))}</bdi>`]);rows.push([t('t1RentK'),_sarA(esc(_ktTypes().map(ty=>typeLabel(ty)+' '+_sar(_t1Price(ty))).join(' · ')+' · '+t('ktOwnBike')))+`<br>${esc(t('t1BikeV'))}`]);if(_t1Member())rows.push([t('t1CodeK'),`<strong dir="ltr">${T1_CODE}</strong> · ${esc(t('t1CodeNote'))}`]);rows.push([t('t1RefundK'),esc(t('t1RefundV'))]);rows.push([t('defeRegLabel'),`<a href="${esc(T1_REG_URL)}" target="_blank" rel="noopener">${esc(t('t1SiteBtn'))}</a>`]);} // the T100 race (2026-12-09)
   if(k==='yoga'){rows.push([t('ygLeadK'),esc(_ygLeadTxt(s))]);const d=_ygDurTxt(s);if(d)rows.push([t('ygDurK'),esc(d)]);rows.push([t('ygLevelK'),esc(t('ygLevelV'))]);rows.push([t('ygBringK'),esc(t('ygBringV'))]);} // yoga (2026-11-12)
   if(k==='ktbus'){rows.push([t('ktbOptsK'),_sarA(esc(KTB_OPTS.map(o=>t(o[2])+' '+_sar(o[1])).join(' · ')))]);rows.push([t('ktbGatherK'),`<bdi>${esc(_ktbWhen(s))}</bdi>`]);rows.push([t('ktbRoundK'),esc(t('ktbRoundV'))]);rows.push([t('ktbPayK'),esc(t('ktbPayV'))]);} // the KAUST transport (2026-12-02)
   if(k==='paint')rows.push([t('tpWhatK'),esc(t('tpWhatV'))]); // the Tee Painting Workshop (2026-11-23)
