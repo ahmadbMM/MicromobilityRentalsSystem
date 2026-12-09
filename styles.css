@@ -17223,9 +17223,9 @@ body:not(.view-staff) .ev-t100r:not(.landing-event-card){--ev:#02162d;--ev-rgb:2
 html[data-staff-theme="dark"] body.view-staff .ev-t100r{--ev:#00ffca;--ev-rgb:0,255,202;}
 body.t100-skin:not(.view-staff),.ticket-card.th-t100r,#race-gate .t1-gate,.t1-pop,.t1-info,.t1-card{--kt-blue:#02162d;--kt-blue-dk:#02162d;--kt-navy:#02162d;--kt-ink-2:#304c6d;--kt-sky:#e6fffa;--kt-sky-2:#f4fffd;--kt-sea:#00c9a0;--kt-sea-dk:#008689;}
 /* the name and the lines */
-.t1-mark{display:inline-block;flex:none;font-family:'Rubik','IBM Plex Sans Arabic',sans-serif;font-weight:900;font-style:italic;font-size:var(--fs-26,26px);line-height:1;letter-spacing:-.02em;color:#fff;white-space:nowrap;}
-.t1-mark b{font-weight:900;color:var(--t1-aqua);}
-.t1-mark-img{height:28px;width:auto;flex:none;display:block;}
+.t1-mark{display:block;flex:none;font-size:var(--fs-26,26px);height:.78em;width:auto;aspect-ratio:200/38.5;color:#fff;}
+.t1-logo{display:block;flex:none;font-size:var(--fs-26,26px);height:1.5em;width:auto;aspect-ratio:200/61;}
+.t1-mark-img{height:20px;width:auto;flex:none;display:block;}
 .t1-lines{position:absolute;z-index:-1;inset-inline:0;bottom:0;width:100%;height:34px;pointer-events:none;}
 .t1-lines path{fill:none;stroke:var(--t1-aqua);stroke-width:1;opacity:.5;vector-effect:non-scaling-stroke;}
 /* the timer and the card that lead the home page */
@@ -17236,7 +17236,6 @@ body.t100-skin:not(.view-staff),.ticket-card.th-t100r,#race-gate .t1-gate,.t1-po
 .t1-hero:focus-visible{outline:3px solid var(--t1-aqua);outline-offset:3px;}
 .t1-hero .t1-lines{height:46px;}
 .t1-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;}
-.t1-hero-mark{font-size:calc(38 * var(--fs-u,1px));}
 .t1-hero-k{display:grid;gap:2px;justify-items:end;text-align:end;font-size:var(--fs-12,12px);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--t1-aqua);min-width:0;}
 .t1-hero-k bdi:last-child{color:#fff;}
 :is(html[lang="ar"],html[lang="ur"]) :is(.t1-hero-k,.t1-cd-c span,.t1-card-sbr,.t1-flow-sub,.t1-info-d,.t1-code-l){letter-spacing:0;}
@@ -17294,7 +17293,6 @@ body:not(.view-staff) .t1-reg-link{display:flex;align-items:center;justify-conte
 body:not(.view-staff) .t1-gate .defe-reg-yn .toggle-btn.active{background:var(--t1-navy);border-color:var(--t1-navy);color:var(--t1-aqua);}
 body:not(.view-staff) .t1-gate .defe-reg-yn .toggle-btn.active::before{background:var(--t1-aqua);}
 .t1-pop .t1-mark{color:var(--t1-navy);font-size:var(--fs-20,20px);}
-.t1-pop .t1-mark b{color:var(--t1-teal);}
 /* the date card in the list of dates */
 body .sess-card.t1-card{position:relative;overflow:hidden;isolation:isolate;gap:6px;padding-top:14px;padding-bottom:40px;color:#fff;
   background:linear-gradient(135deg,var(--t1-navy) 0%,var(--t1-navy-2) 100%);border:1px solid var(--t1-navy);border-inline-start:3px solid var(--t1-aqua);}
@@ -17328,7 +17326,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-t100
   --night:#02162d;--night-2:#05274f;--night-ink:#fff;--night-ink-2:rgba(255,255,255,.76);--night-line:rgba(0,255,202,.3);--neon:#00ffca;
   --night-amber:#ffc107;--night-red:#ff8f8f;--night-red-line:rgba(255,143,143,.45);color:var(--night-ink);
   background:linear-gradient(160deg,#02162d 0%,#05274f 100%);border:1px solid #02162d;border-top:3px solid #00ffca;}
-.ticket-card .tk-logo-ev .tk-logo-t100r{height:26px;}
+.ticket-card .tk-logo-ev .tk-logo-t100r{height:18px;}
 .ticket-card.th-t100r .kt-know{background:var(--t1-pale-2);border-color:rgba(0,255,202,.5);border-inline-start-color:var(--t1-aqua);color:var(--t1-navy);}
 .ticket-card.th-t100r .defe-reg{background:#fff;border-color:var(--t1-aqua);color:var(--t1-navy);}
 .ticket-card.th-t100r .defe-reg.defe-reg-done .cu-ic{color:var(--t1-teal);}
@@ -17357,10 +17355,10 @@ html[data-staff-theme="dark"] .t1t-mk{box-shadow:inset 0 0 0 1px rgba(0,255,202,
    in: Archivo (fonts/fonts.css), its wide cut for the names and its plain width for the rest. Arabic and Urdu keep
    their own faces whole (Archivo draws no Arabic, and Rubik lacks eight Urdu letters). The riyal sign stays IBM Plex's. */
 :root{--t1-ff:'Archivo','Rubik','IBM Plex Sans Arabic','Noto Sans Devanagari','Noto Sans Bengali',sans-serif;}
-html:not([lang="ar"],[lang="ur"]) :is(body,body:not(.view-staff)) :is(.t1-hero,.t1-info,.t1-code,.t1-gate,.t1-gate-top,.t1-reg,.sess-card.t1-card,.t1-flow-head,.t1-mark,.t1-cb-note,.ticket-card.th-t100r,.land-today.th-t100r,.t1t-mk,.t1-sw-live){font-family:var(--t1-ff);}
-html:not([lang="ar"],[lang="ur"]) :is(body,body:not(.view-staff)) :is(.t1-mark,.t1-hero-h,.t1-info-t,.t1-gate-h,.t1-card-title,.t1-flow-name,.t1-cd-c b,.t1-cd-now,.t1-info-h,.t1-i-race b,.t1t-mk){font-family:var(--t1-ff);font-stretch:125%;font-style:normal;letter-spacing:-.03em;text-transform:uppercase;}
+html:not([lang="ar"],[lang="ur"]) :is(body,body:not(.view-staff)) :is(.t1-hero,.t1-info,.t1-code,.t1-gate,.t1-gate-top,.t1-reg,.sess-card.t1-card,.t1-flow-head,.t1-cb-note,.ticket-card.th-t100r,.land-today.th-t100r,.t1t-mk,.t1-sw-live){font-family:var(--t1-ff);}
+html:not([lang="ar"],[lang="ur"]) :is(body,body:not(.view-staff)) :is(.t1-hero-h,.t1-info-t,.t1-gate-h,.t1-card-title,.t1-flow-name,.t1-cd-c b,.t1-cd-now,.t1-info-h,.t1-i-race b,.t1t-mk){font-family:var(--t1-ff);font-stretch:125%;font-style:normal;letter-spacing:-.03em;text-transform:uppercase;}
 /* the rider pages' sentence-case rule weighs as an id (:is(#cu,*)); T100's capitals are this race's own look, so they answer it in kind */
-html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*):is(.t1-mark,.t1-hero-h,.t1-info-t,.t1-gate-h,.t1-card-title,.t1-flow-name,.t1-cd-c b,.t1-cd-now,.t1-info-h,.t1-i-race b,.t1t-mk){text-transform:uppercase;letter-spacing:-.03em;}
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*):is(.t1-hero-h,.t1-info-t,.t1-gate-h,.t1-card-title,.t1-flow-name,.t1-cd-c b,.t1-cd-now,.t1-info-h,.t1-i-race b,.t1t-mk){text-transform:uppercase;letter-spacing:-.03em;}
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*):is(.t1-hero-cta,.t1-info-go,.t1-reg-link,.t1-code .t1-code-copy,.t1-info-acts .btn-secondary,.t1-hero-k,.t1-cd-c span,.t1-card-sbr,.t1-flow-sub,.t1-info-d,.t1-code-l){text-transform:uppercase;letter-spacing:.02em;}
 html:not([lang="ar"],[lang="ur"]) :is(body,body:not(.view-staff)) :is(.t1-code-v){font-stretch:125%;letter-spacing:0;}
 html:not([lang="ar"],[lang="ur"]) :is(body,body:not(.view-staff)) :is(.t1-hero-cta,.t1-info-go,.t1-reg-link,.t1-code .t1-code-copy,.t1-info-acts .btn-secondary){font-family:var(--t1-ff);text-transform:uppercase;letter-spacing:0;}
@@ -17368,7 +17366,19 @@ html:not([lang="ar"],[lang="ur"]) :is(body,body:not(.view-staff)) :is(.t1-hero-c
 body:not(.view-staff) :is(.t1-info-go,.t1-reg-link,.t1-code .t1-code-copy,.t1-info-acts .btn-secondary){border-radius:var(--r-sm,6px);}
 html:not([lang="ar"],[lang="ur"]) body.view-staff .sess-summary-chip.th-t100r .sess-chip-event{font-family:var(--t1-ff);font-stretch:125%;letter-spacing:-.03em;text-transform:uppercase;}
 html:not([lang="ar"],[lang="ur"]) .bdg-race .bdg-t1t{font-family:var(--t1-ff);font-stretch:125%;font-weight:900;}
-@media(max-width:400px){.t1-hero{padding:16px 14px 42px;}.t1-hero-mark{font-size:var(--fs-34,34px);}.t1-cd{gap:6px;}.t1-cd-c b{font-size:var(--fs-26,26px);}.t1-cd-c span{letter-spacing:.02em;}.t1-card-title{font-size:var(--fs-20,20px);}.t1-hero-cta{width:100%;justify-content:center;}}
+/* T100's slant: the logo leans forward on cuts of about thirty degrees, and T100's pages cut their buttons and panels the
+   same way. The timer's cells, the buttons, the code and the headings' bars take that cut (the user, 2026-12-09: "make it
+   more themed like t100 than it is now"). A clip, so the 44px target and the text's direction stay as they are. */
+:root{--t1-cut:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);}
+:is(.t1-cd-c,.t1-cd-now,.t1-hero-cta){clip-path:var(--t1-cut);border-radius:0;}
+.t1-cd-c{--t1-cut:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding-inline:2px;box-shadow:none;background:rgba(0,255,202,.13);}
+body:not(.view-staff) :is(#cu,*).t1-cd-c span{letter-spacing:0;overflow-wrap:normal;font-stretch:84%;}
+.t1-info-mark{font-size:var(--fs-17,17px);}
+body:not(.view-staff) :is(.t1-info-go,.t1-reg-link,.t1-code .t1-code-copy){clip-path:var(--t1-cut);border-radius:0;padding-inline:22px;}
+.t1-info-h{position:relative;border-inline-start:0;padding-inline-start:16px;}
+.t1-info-h::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:8px;background:var(--t1-aqua);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);}
+.t1-hero::after{content:"";position:absolute;inset-block:0;inset-inline-end:-40px;width:150px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,255,202,.16),rgba(0,255,255,.04));clip-path:polygon(58% 0,100% 0,42% 100%,0 100%);}
+@media(max-width:400px){.t1-hero{padding:16px 14px 42px;}.t1-cd{gap:6px;}.t1-cd-c b{font-size:var(--fs-26,26px);}.t1-cd-c span{letter-spacing:.02em;}.t1-card-title{font-size:var(--fs-20,20px);}.t1-hero-cta{width:100%;justify-content:center;}}
 @media(forced-colors:active){.t1-hero,.t1-code,.sess-card.t1-card,.t1-flow-head{border:1px solid CanvasText;}.t1-lines{display:none;}}
 /* ════════════════════════════════════════════════════════════════════════
    TEE PAINTING WORKSHOP (the user, 2026-11-23) - drawing and colouring on MicroMobility T-shirts, a date inside

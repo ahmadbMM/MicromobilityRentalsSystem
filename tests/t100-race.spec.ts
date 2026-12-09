@@ -79,6 +79,9 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await expect(h).toHaveCSS('text-transform', 'uppercase');
     await expect(h).toHaveCSS('font-style', 'normal');
     await expect(h).toHaveCSS('font-stretch', '125%');
+    // T100's own logo, not a drawn one: the lockup on the timer, the T100 alone on the date's card
+    await expect(hero.locator('img.t1-logo')).toHaveAttribute('src', '/assets/t100-logo.svg');
+    expect(await page.evaluate(`_t1MarkHtml('x').includes(T1_LOGO_D)&&T1_LOGO_D.startsWith('M74.4719 6.74485')&&_bdgMedal('t100','gold','').includes(T1_LOGO_D)&&!_bdgMedal('t50','silver','').includes(T1_LOGO_D)`)).toBe(true);
     // it ticks
     const s0 = await hero.locator('[data-t1cd="3"]').textContent();
     await expect.poll(() => hero.locator('[data-t1cd="3"]').textContent(), { timeout: 4000 }).not.toBe(s0);

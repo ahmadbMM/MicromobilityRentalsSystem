@@ -2710,6 +2710,11 @@ knows it). KIND_TRAITS: no bike, no breakfast, but it GATHERS: `_time` is "arriv
   wide cut (`font-stretch:125%`), upright, capitals, `-.03em` for every T100 name; plain width for text, labels and
   buttons; corners of `--r-sm`. The rider pages' sentence-case rule weighs as an id, so the T100 capitals are restated
   under `:is(#cu,*)`. Arabic and Urdu keep their own faces. The countdown's pop-up names the bikes with no price.
+- **Logo and cut (2026-12-09, the user: "use this logo instead of the one you made up ... make it more themed like
+  t100"):** T100's own logo, from the file the user gave: `assets/t100-logo.svg` is the whole lockup (white, with TRIATHLON
+  WORLD TOUR; the timer and the pop-up's head, `_t1LogoImg`), `T1_LOGO_D` the T100 alone (`_t1MarkHtml`, in the text's
+  colour; `assets/t100-mark.svg` for the ticket; the T100 medal carries it, T50/T25 keep lettering). Never redraw it.
+  The logo's forward slant is taken by the timer's cells, the buttons and the headings' bars (`--t1-cut`, a clip-path).
 
 The user, 2026-12-09. The T100 Triathlon World Tour's Jeddah race, 16-17 April 2027. Ride kind `t100r` (id suffix `-t1`),
 `event_kind` community, `open_to_all` false, no `required_tag_id`. Migration `20261210120000_t100_race`; spec
