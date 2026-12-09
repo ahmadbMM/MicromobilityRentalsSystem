@@ -1,6 +1,7 @@
 -- ============================================================================
 -- Bug hunt 2026-12-09 (bh9), package r2stg: the custom bike designer, the Marketplace and the staff Custom bikes list.
--- STAGING ONLY, applied after 20261209235000_bh9_dbstg: this file stops unless 20261119300000 is in the ledger.
+-- BOTH databases (staging, then production), after 20261210000100_bh9_r2. Written for staging first; the preflight found
+-- every function it rebuilds is on production too, and custom_bike_request is open to the public key there as well.
 -- The functions it rebuilds came from files that are on BOTH databases (20261121300000_marketplace,
 -- 20261201235000_market_store_round2, 20261201235500_custom_bike_requests); production runs their older text, with
 -- the website features that call them switched off or not on main. Nothing here needs a staging-only object, so the
@@ -47,12 +48,7 @@
 begin;
 set local lock_timeout = '5s';
 
-do $pre$
-begin
-  if not exists (select 1 from supabase_migrations.schema_migrations where version = '20261119300000') then
-    raise exception '20261210000300 is for staging, after 20261119300000_sx_do_all.sql: that file is not in the ledger here';
-  end if;
-end $pre$;
+-- (no ledger guard: the file goes to BOTH databases, see the header)
 
 -- ── stg4-2: the designer's prices, and the request priced by the server ─────────────────────────────────────────
 -- A copy of apps/web/src/lib/designer/config.ts (the website's lib/__tests__/designer.test.ts holds the same
