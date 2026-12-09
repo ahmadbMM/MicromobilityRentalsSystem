@@ -2704,6 +2704,13 @@ knows it). KIND_TRAITS: no bike, no breakfast, but it GATHERS: `_time` is "arriv
 
 ## Saudi Arabia T100 race registration (`t100r`)
 
+- **Lettering (2026-12-09, the user: "use the t100 fonts and styles in all related designs"):** T100 sets names in
+  Transducer Extended and text in Aktiv Grotesk, both Adobe Fonts licensed to T100 alone, so neither is in this (public)
+  repo. Archivo (OFL, `fonts/Archivo-var-latin*.woff2`, one variable file with a width axis) stands in: `--t1-ff`, the
+  wide cut (`font-stretch:125%`), upright, capitals, `-.03em` for every T100 name; plain width for text, labels and
+  buttons; corners of `--r-sm`. The rider pages' sentence-case rule weighs as an id, so the T100 capitals are restated
+  under `:is(#cu,*)`. Arabic and Urdu keep their own faces. The countdown's pop-up names the bikes with no price.
+
 The user, 2026-12-09. The T100 Triathlon World Tour's Jeddah race, 16-17 April 2027. Ride kind `t100r` (id suffix `-t1`),
 `event_kind` community, `open_to_all` false, no `required_tag_id`. Migration `20261210120000_t100_race`; spec
 `tests/t100-race.spec.ts`.

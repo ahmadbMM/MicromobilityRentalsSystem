@@ -73,6 +73,12 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     expect(await page.evaluate(`document.getElementById('land-events').firstElementChild.classList.contains('t1-land')`)).toBe(true);
     await expect(hero.locator('.t1-cd-c')).toHaveCount(4);
     await expect(hero).toContainText('16-17 April 2027');
+    // T100's lettering: the wide open face standing in for Transducer Extended, upright capitals, tracked in
+    const h = hero.locator('.t1-hero-h');
+    await expect(h).toHaveCSS('font-family', /^"?Archivo/);
+    await expect(h).toHaveCSS('text-transform', 'uppercase');
+    await expect(h).toHaveCSS('font-style', 'normal');
+    await expect(h).toHaveCSS('font-stretch', '125%');
     // it ticks
     const s0 = await hero.locator('[data-t1cd="3"]').textContent();
     await expect.poll(() => hero.locator('[data-t1cd="3"]').textContent(), { timeout: 4000 }).not.toBe(s0);
