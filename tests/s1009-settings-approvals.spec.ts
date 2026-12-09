@@ -49,6 +49,16 @@ test.describe('@staff:approvals', () => {
     expect(calls.find((c) => c.name === 'staff_refund_receipt')!.body).toMatchObject({ p_op: 'Omar', p_approval: 'mgr-tok' });
   });
 
+  test('MM Team lines charge nothing: a refund whose team lines pass the limit asks no manager (bug hunt 2026-12-09, app62-2)', async ({ page }) => {
+    await boot(page, { mgr_over: 100, mgr_for: { refund: true }, approvers: ['Huda', 'Omar'] },
+      { 'rpc:staff_refund_receipt': { ok: true, receipt_id: 'r2', count: 2, items: [] } });
+    const calls = rpcs(page);
+    await page.evaluate(`window.__ans=undefined;_salesRefund('r2',[{id:'a',receipt_id:'r2',qty:1,price:50,pay:'paid'},{id:'b',receipt_id:'r2',qty:2,price:80,pay:'team'}],'Refund').then(v=>{window.__ans=v;});0`);
+    await expect.poll(() => calls.filter((c) => c.name === 'staff_refund_receipt').length).toBe(1);
+    expect(calls.some((c) => c.name === 'staff_pin_approve')).toBe(false);
+    await expect(page.locator('#op-gate-modal .op-gate')).toHaveCount(0);
+  });
+
   test('under the limit, or for a kind not ticked, the usual approval stands', async ({ page }) => {
     await boot(page, { mgr_over: 100, mgr_for: { refund: true }, approvers: ['Huda'] });
     expect(await page.evaluate(`_pinApprove('Refund',{kind:'refund',amount:50})`)).toBe(true);

@@ -82066,7 +82066,7 @@ async function _salesRefund(key,rows,what,reason){
   reason=reason?String(reason).slice(0,300):null; // refund_reason, as the void's
   if(_roNow()){_roRefusal();return false;}
   if(!_can('refund')){toast(t('capNoRefund'),'error');return false;} // Team > the account's caps (2026-10-09); the server checks it too
-  const opId=_opId(),amt=Math.round(rows.reduce((s2,x)=>s2+(x.pay==='refunded'?0:_lineCharge(x)),0)*100)/100,mo={kind:'refund',amount:amt};
+  const opId=_opId(),amt=Math.round(rows.reduce((s2,x)=>s2+(x.pay==='refunded'||x.pay==='team'?0:_lineCharge(x)),0)*100)/100,mo={kind:'refund',amount:amt}; // MM Team lines charge nothing: left out of the manager limit, as staff_refund_receipt does (bug hunt 2026-12-09, app62-2; 20261210000100)
   const wait=_outboxHoldsReceipt(key,rows.map(x=>x.id)); // behind its lines still waiting to be sent, as a void
   const r=wait?(await _pinApprove(what,mo)?{error:null,wait:true}:null):await _gatedRpc(what,a=>_rpcOp('staff_refund_receipt',{p_receipt_id:key,p_reason:reason,...a,p_op_id:opId}),mo);
   if(r===null)return false;
