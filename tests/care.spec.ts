@@ -73,6 +73,20 @@ test.describe('@staff:care the Care section', () => {
     await expect(rows.filter({ hasText: 'Cara Contacted' })).toContainText('Manager call');
   });
 
+  test('the rows take the desk\'s card in dark, and a staff box shows its tick in light (bug hunt 2026-12-09)', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('cq_staff_theme', 'dark'));
+    await bootCare(page);
+    const bg = await page.locator('#tab-care .cr-row:not(.cr-late)').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(bg).not.toBe('rgb(255, 255, 255)');
+    // light desk: inputs are appearance:none site-wide, so a plain staff checkbox must ask for the native box back
+    const ap = await page.evaluate(() => {
+      document.documentElement.removeAttribute('data-staff-theme');
+      const i = document.createElement('input'); i.type = 'checkbox'; document.querySelector('#tab-care')!.appendChild(i);
+      const v = getComputedStyle(i).appearance; i.remove(); return v;
+    });
+    expect(ap).not.toBe('none');
+  });
+
   test('a case opens centred; Call leads for a 1 to 4; the sorry message is in their language and marks the case Contacted', async ({ page }) => {
     const calls: Array<{ fn: string; body: Record<string, unknown> }> = [];
     await bootCare(page, CASES, calls);

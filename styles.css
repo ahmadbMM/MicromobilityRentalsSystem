@@ -2548,6 +2548,7 @@
     :is(#tab-queue,#tab-waitlist) .rq-num16{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--green);color:#fff;font-size:var(--staff-fs-sm,12px);font-weight:600;flex-shrink:0;}
     /* The party numbers: white on the light and booth desk greens (#0c7a3d 5.4:1, #05522a 9.4:1; black was 3.9:1 and 2.25:1), black on the dark desk's bright #25d184. */
     html[data-staff-theme="dark"] :is(#tab-queue,#tab-waitlist) :is(.rq-num16,.rq-num17){color:#000;}
+    html[data-staff-theme="dark"] :is(#tab-waitlist .wl-ch-n,#wl-ask-modal .wla-n){color:#000;} /* the dark desk's Road accent is near-white */
     :is(#tab-queue,#tab-waitlist) .rq-cname{font-weight:600;font-size:var(--sf-fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px;}
     :is(#tab-queue,#tab-waitlist) .rq-cname2{font-weight:600;font-size:var(--sf-fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     :is(#tab-queue,#tab-waitlist) .rq-cr{display:flex;align-items:center;gap:6px;flex-shrink:0;}
@@ -3842,6 +3843,7 @@
       button:not(:disabled):active{transform:scale(.97);}
       /* the search x is centred by its transform: a bare scale dropped it 13px while pressed (bug hunt 2026-10-28) */
       .search-clear:not(:disabled):active{transform:translateY(-50%) scale(.97);}
+      .chs-new:not(:disabled):active{transform:translateX(-50%) scale(.97);}
     }
     /* 6. Roomier action buttons on small phones - Check In / No-Show sit close together */
     @media(max-width:400px){
@@ -4415,6 +4417,9 @@
       border-color:var(--sf-green-ink);box-shadow:0 0 0 3px var(--sf-accent-wash);
     }
     body.view-staff input[type="checkbox"]{accent-color:var(--sf-green-ink);width:16px;height:16px;min-height:0;}
+    /* inputs are appearance:none site-wide: every staff box asks for the native one back (the switches and the dark
+       theme draw their own and outrank this) */
+    body.view-staff input[type="checkbox"]:not(.web-toggle):not([role="switch"]){-webkit-appearance:checkbox;appearance:checkbox;}
     body.view-staff label{font-size:var(--staff-fs-sm);font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);}
     :is(html[lang="ar"],html[lang="ur"]) body.view-staff label{letter-spacing:0;}
     body.view-staff .filter-select{
@@ -7834,10 +7839,14 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 #bike-modal .bkm-mfoot{display:flex;gap:10px;justify-content:space-between;}
 /* bkx 24b (2026-12-08): the confirm sits at the foot, which stays in sight while the bikes scroll; on a phone the bikes
    are a list (pick, bike + marks, size, state on one row) instead of a seven-column table */
-#bike-modal .bkm-mfoot{position:sticky;bottom:-28px;z-index:2;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin:12px -28px -28px;padding:12px 28px;background:var(--s1);}
+/* the bleed follows the box padding at each width (as the check-in dialog's --ci-px does) */
+#bike-modal .bkm-mbox{--bm-px:28px;--bm-pb:28px;}
+@media(min-width:768px) and (max-width:1023px){#bike-modal .bkm-mbox{--bm-px:24px;--bm-pb:24px;}}
+@media(max-width:767px){#bike-modal .bkm-mbox{--bm-px:16px;--bm-pb:20px;}}
+#bike-modal .bkm-mfoot{position:sticky;bottom:calc(-1*var(--bm-pb,28px));z-index:2;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin:12px calc(-1*var(--bm-px,28px)) calc(-1*var(--bm-pb,28px));padding:12px var(--bm-px,28px);background:var(--s1);}
 #bike-modal .bkm-mgo{display:flex;gap:10px;margin-inline-start:auto;}
 @media (max-width:640px){
-  #bike-modal .bkm-mfoot{flex-direction:row;bottom:-20px;margin:12px -20px -20px;padding:10px 20px;gap:8px;}
+  #bike-modal .bkm-mfoot{flex-direction:row;padding-block:10px;gap:8px;}
   #bike-modal .bkm-mfoot>.btn-secondary{flex:1 1 0;min-width:0;order:2;padding-inline:8px;}
   #bike-modal .bkm-mgo{flex:1 0 100%;order:1;margin:0;gap:8px;}
   #bike-modal .bkm-mgo>button{flex:1 1 0;min-width:0;min-height:44px;}
@@ -12782,13 +12791,13 @@ html[dir="rtl"] :is(#tab-queue,#tab-waitlist) .satc-fold[aria-expanded="false"] 
 .code-k-vl{--code-k:#1f7ae0;} /* the Volunteer badge's blue (2026-11-09) */
 .code-k-promo{--code-k:#8c3b6e;}
 .code-k-sat{--code-k:#1d4ed8;}
-html[data-theme="dark"] body:not(.view-staff) .code-k-rw,html[data-staff-theme="dark"] body.view-staff .code-k-rw,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-rw{--code-k:#6ee7b7;}
-html[data-theme="dark"] body:not(.view-staff) .code-k-rf,html[data-staff-theme="dark"] body.view-staff .code-k-rf,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-rf{--code-k:#5eead4;}
-html[data-theme="dark"] body:not(.view-staff) .code-k-rb,html[data-staff-theme="dark"] body.view-staff .code-k-rb,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-rb{--code-k:#fcd34d;}
-html[data-theme="dark"] body:not(.view-staff) .code-k-bd,html[data-staff-theme="dark"] body.view-staff .code-k-bd,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-bd{--code-k:#ff8a9a;}
-html[data-theme="dark"] body:not(.view-staff) .code-k-vl,html[data-staff-theme="dark"] body.view-staff .code-k-vl,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-vl{--code-k:#8fd0ff;}
-html[data-theme="dark"] body:not(.view-staff) .code-k-promo,html[data-staff-theme="dark"] body.view-staff .code-k-promo,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-promo{--code-k:#f0abd6;}
-html[data-theme="dark"] body:not(.view-staff) .code-k-sat,html[data-staff-theme="dark"] body.view-staff .code-k-sat,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-sat{--code-k:#93c5fd;}
+html[data-staff-theme="dark"] body.view-staff .code-k-rw,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-rw{--code-k:#6ee7b7;}
+html[data-staff-theme="dark"] body.view-staff .code-k-rf,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-rf{--code-k:#5eead4;}
+html[data-staff-theme="dark"] body.view-staff .code-k-rb,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-rb{--code-k:#fcd34d;}
+html[data-staff-theme="dark"] body.view-staff .code-k-bd,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-bd{--code-k:#ff8a9a;}
+html[data-staff-theme="dark"] body.view-staff .code-k-vl,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-vl{--code-k:#8fd0ff;}
+html[data-staff-theme="dark"] body.view-staff .code-k-promo,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-promo{--code-k:#f0abd6;}
+html[data-staff-theme="dark"] body.view-staff .code-k-sat,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-sat{--code-k:#93c5fd;}
 /* ...but the white themed tickets (Saturday and every ordinary ride, Run for Her, events, Petromin, the pool, Victory Lap,
    Defe 5K, blood) keep the base inks: the pale ones are for dark screens and the dark tickets (the live night, JCC,
    Arena), and every rider page carries data-theme="dark", so the line above reached the white tickets too. */
@@ -13015,7 +13024,6 @@ body:not(.view-staff) .fh-drop-list{list-style:none;margin:4px 0 14px;padding:0;
 body:not(.view-staff) .fh-drop-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:48px;padding:6px 12px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:var(--card);}
 body:not(.view-staff) .fh-drop-nm{font-weight:600;color:var(--ink);overflow-wrap:anywhere;min-width:0;}
 body:not(.view-staff) .fh-drop-you{font-size:var(--fs-13);font-weight:600;color:var(--fh-rust);}
-html[data-theme="dark"] body:not(.view-staff) .fh-drop-you{color:var(--fh-peach);}
 body:not(.view-staff) .fh-drop-ask{display:flex;gap:8px;flex-wrap:wrap;}
 body:not(.view-staff) .fh-drop :is(.fh-drop-btn,.fh-drop-yes,.fh-drop-no){min-height:40px;}
 /* the date's card: the venue's tile */
@@ -18128,7 +18136,7 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .cr-held{display:inline-flex;align
 /* the phone preview (also in the list's pop-up) */
 .svs-pvbar{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:10px;}
 .svs-pvbar .svs-seg{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0;}
-.svs-phone{box-sizing:border-box;width:100%;max-width:360px;min-height:420px;max-height:660px;margin:0 auto;padding:10px;overflow-y:auto;border:6px solid #1b1f1c;border-radius:16px;background:var(--s2,#f4f5f2);color:var(--ink,#141815);}
+.svs-phone{box-sizing:border-box;width:100%;max-width:360px;min-height:420px;max-height:660px;margin:0 auto;padding:10px;overflow-y:auto;border:6px solid #1b1f1c;border-radius:16px;--s2:#f4f5f2;--card:#fff;--card-2:#F4F1EA;--ink:#141815;--ink-2:#4A4843;--line:rgba(20,24,21,.12);--line-2:rgba(20,24,21,.24);background:var(--s2);color:var(--ink);} /* the rider's light tokens, so the preview reads the same on every desk theme */
 .svs-phone[data-mode="pop"]{display:flex;align-items:center;justify-content:center;background:rgba(20,24,21,.45);}
 .svs-phone[data-mode="card"]{padding-top:28px;}
 /* the rider page's box is a dialog over the page; in the frame it is a block of the frame's width */
@@ -18225,7 +18233,7 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .cr-held{display:inline-flex;align
 /* ── end of Surveys ── */
 #tab-care .cr-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
 #tab-care .cr-list-in{display:flex;flex-direction:column;gap:6px;}
-#tab-care .cr-row{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:44px;padding:10px 12px;font:inherit;text-align:start;color:inherit;background:var(--card,#fff);border:1px solid var(--border);border-radius:var(--sf-r-sm);cursor:pointer;}
+#tab-care .cr-row{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:44px;padding:10px 12px;font:inherit;text-align:start;color:inherit;background:var(--sf-card,var(--card,#fff));border:1px solid var(--border);border-radius:var(--sf-r-sm);cursor:pointer;}
 #tab-care .cr-row:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
 #tab-care .cr-row.cr-late{border-color:rgba(var(--red-rgb),.6);background:rgba(var(--red-rgb),.05);}
 #tab-care .cr-sc{flex:none;display:flex;align-items:baseline;gap:1px;min-width:44px;font-size:var(--sf-fs-xl);}
@@ -18358,7 +18366,7 @@ body.view-staff .dc-rem input{appearance:checkbox;-webkit-appearance:checkbox;wi
   body:not(.view-staff) .cust-bnav-grid.with-rsec{grid-template-columns:repeat(4,1fr);--n:4;}
   body:not(.view-staff) .cust-bnav-grid.bnav-5{display:flex;--n:5;}
   body:not(.view-staff) .cust-bnav-grid.bnav-5>.cust-bnav-btn{flex:1 1 auto;min-width:0;padding-inline:3px;}
-  body:not(.view-staff) .cust-bnav-grid.bnav-5>.cust-bnav-btn span{white-space:nowrap;font-size:calc(10 * var(--fs-u));letter-spacing:0;}
+  body:not(.view-staff) .cust-bnav-grid.bnav-5>.cust-bnav-btn span{font-size:calc(10 * var(--fs-u));letter-spacing:0;}
   @media(max-width:400px){ /* a narrow phone: the capsule gives its edges to the five buttons */
     body:not(.view-staff) #cust-bottom-nav:has(>.bnav-5){left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));padding:4px;}
     body:not(.view-staff) .cust-bnav-grid.bnav-5>.cust-bnav-btn{padding-inline:2px;}
