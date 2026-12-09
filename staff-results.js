@@ -136,6 +136,8 @@ const RXM_T = {
   l_t1: ['Transition 1', 'الانتقال 1', 'Transition 1', 'Transición 1', 'Transição 1', 'ٹرانزیشن 1', 'ट्रांज़िशन 1', 'Transisyon 1', 'ट्रान्जिसन 1', 'ট্রানজিশন 1', 'Peralihan 1'],
   l_t2: ['Transition 2', 'الانتقال 2', 'Transition 2', 'Transición 2', 'Transição 2', 'ٹرانزیشن 2', 'ट्रांज़िशन 2', 'Transisyon 2', 'ट्रान्जिसन 2', 'ট্রানজিশন 2', 'Peralihan 2'],
   takenBy: ['This result is already linked to {0}. Unlink it first.', 'هذه النتيجة مربوطة بـ {0}. ألغِ الربط أولاً.', 'Ce résultat est déjà lié à {0}. Déliez-le d’abord.', 'Este resultado ya está vinculado a {0}. Desvincúlalo primero.', 'Este resultado já está ligado a {0}. Remova primeiro a ligação.', 'یہ نتیجہ پہلے ہی {0} سے منسلک ہے۔ پہلے لنک ہٹائیں۔', 'यह परिणाम पहले से {0} से लिंक है। पहले लिंक हटाएँ।', 'Naka-link na ang resultang ito kay {0}. Alisin muna ang link.', 'यो नतिजा पहिले नै {0} सँग जोडिएको छ। पहिले लिङ्क हटाउनुहोस्।', 'এই ফলাফল ইতিমধ্যে {0}-এর সাথে যুক্ত। আগে লিংক সরান।', 'Keputusan ini sudah dipautkan kepada {0}. Nyahpaut dahulu.'],
+  stale: ['Someone else saved this race meanwhile. Open it again and redo your change.', 'حفظ شخص آخر هذا السباق في الأثناء. افتحه مرة أخرى وأعد تعديلك.', 'Quelqu’un d’autre a enregistré cette course entre-temps. Rouvrez-la et refaites votre modification.', 'Otra persona guardó esta carrera mientras tanto. Ábrela de nuevo y repite tu cambio.', 'Outra pessoa guardou esta prova entretanto. Abra-a de novo e refaça a alteração.', 'اس دوران کسی اور نے یہ ریس محفوظ کر دی۔ اسے دوبارہ کھولیں اور اپنی تبدیلی پھر سے کریں۔', 'इस बीच किसी और ने यह दौड़ सहेज दी। इसे फिर से खोलें और अपना बदलाव दोबारा करें।', 'May ibang nag-save ng karerang ito habang nag-e-edit ka. Buksan itong muli at ulitin ang pagbabago mo.', 'यसैबीच अरू कसैले यो दौड सेभ गर्नुभयो। यसलाई फेरि खोल्नुहोस् र आफ्नो परिवर्तन फेरि गर्नुहोस्।', 'এর মধ্যে অন্য কেউ এই রেসটি সংরক্ষণ করেছেন। এটি আবার খুলুন এবং আপনার পরিবর্তনটি আবার করুন।', 'Orang lain telah menyimpan perlumbaan ini sementara itu. Buka semula dan buat perubahan anda sekali lagi.'],
+  tooMany: ['Too many for one race: at most 3000 finishers in 20 contests. Nothing was added.', 'عدد كبير جدًا لسباق واحد: 3000 متسابق كحد أقصى في 20 فئة. لم تتم إضافة شيء.', 'Trop pour une seule course : 3000 classés au plus dans 20 catégories. Rien n’a été ajouté.', 'Demasiados para una carrera: como máximo 3000 finalistas en 20 categorías. No se añadió nada.', 'Demasiados para uma prova: no máximo 3000 classificados em 20 categorias. Nada foi adicionado.', 'ایک ریس کے لیے بہت زیادہ: زیادہ سے زیادہ 20 زمروں میں 3000 شرکاء۔ کچھ شامل نہیں کیا گیا۔', 'एक दौड़ के लिए बहुत अधिक: 20 श्रेणियों में अधिकतम 3000 प्रतिभागी। कुछ नहीं जोड़ा गया।', 'Sobra para isang karera: hanggang 3000 finisher sa 20 kategorya lang. Walang naidagdag.', 'एउटा दौडका लागि धेरै: 20 वर्गमा बढीमा 3000 सहभागी। केही थपिएन।', 'একটি রেসের জন্য খুব বেশি: 20টি বিভাগে সর্বোচ্চ 3000 জন। কিছুই যোগ করা হয়নি।', 'Terlalu banyak untuk satu perlumbaan: paling banyak 3000 peserta dalam 20 kategori. Tiada apa-apa ditambah.'],
   err: ['Something went wrong. Try again.', 'حدث خطأ. حاول مرة أخرى.', 'Une erreur s’est produite. Réessayez.', 'Algo salió mal. Inténtalo de nuevo.', 'Algo correu mal. Tente novamente.', 'کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔', 'कुछ गलत हो गया। फिर से कोशिश करें।', 'May nangyaring mali. Subukan muli.', 'केही गडबड भयो। फेरि प्रयास गर्नुहोस्।', 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।', 'Sesuatu tidak kena. Cuba lagi.'],
   n: ['{0} finishers', '{0} متسابق', '{0} classés', '{0} finalistas', '{0} concluíram', '{0} نے ریس مکمل کی', '{0} ने दौड़ पूरी की', '{0} ang nakatapos', '{0} जनाले दौड पूरा गरे', '{0} জন শেষ করেছেন', '{0} penamat'],
   nLinked: ['{0} linked', '{0} مربوط', '{0} liés', '{0} vinculados', '{0} ligados', '{0} منسلک', '{0} लिंक किए गए', '{0} naka-link', '{0} जोडिएको', '{0} যুক্ত', '{0} dipautkan'],
@@ -218,7 +220,7 @@ async function _rsxmOpen() {
   if (_rxM() !== M) return;
   M.busy = false;
   if (!g || g.error || !g.data) { M.err = _rxT('err'); _rxDraw(); return; }
-  M.post = g.data; M.d = _rxRead(g.data.detail); M.badge = g.data.badge || '';
+  M.post = g.data; M.d = _rxRead(g.data.detail); M.badge = g.data.badge || ''; M.base = JSON.stringify(g.data.detail || null); // what was read: a save checks nobody saved since
   M.big = !!(g.data.detail && typeof g.data.detail.big === 'number');
   M.bigN = M.big && g.data.detail.stats && typeof g.data.detail.stats === 'object' ? Object.values(g.data.detail.stats).reduce((a, x) => a + (x && Number(x.n) > 0 ? Number(x.n) : 0), 0) : 0;
   if (M.big) M.tab = 'links';
@@ -237,9 +239,13 @@ async function _rxLinksLoad() {
 async function _rxBooked() {
   const M = _rxM(), ids = (M.post && Array.isArray(M.post.sessions) ? M.post.sessions : []).map(String).filter(Boolean).slice(0, 20);
   M.booked = new Map(); if (!ids.length) return;
-  let r; try { r = await sb.from('queue_entries').select('customer_id,status,tri_race,tri_team,tri_legs,vl').in('session_id', ids); } catch (e) { r = { error: e }; }
-  if (_rxM() !== M || !r || r.error || !Array.isArray(r.data)) return;
-  for (const q of r.data) if (q && q.customer_id && !['cancelled', 'removed', 'noshow'].includes(String(q.status || ''))) M.booked.set(String(q.customer_id), q);
+  const all = []; // paged: a read stops at 1,000 rows
+  for (let from = 0; ; from += 1000) {
+    let r; try { r = await sb.from('queue_entries').select('id,customer_id,status,tri_race,tri_team,tri_legs,vl').in('session_id', ids).not('status', 'in', '(cancelled,removed,noshow)').order('id').range(from, from + 999); } catch (e) { r = { error: e }; }
+    if (_rxM() !== M || !r || r.error || !Array.isArray(r.data)) return;
+    all.push(...r.data); if (r.data.length < 1000) break;
+  }
+  for (const q of all) if (q && q.customer_id && !['cancelled', 'removed', 'noshow'].includes(String(q.status || ''))) M.booked.set(String(q.customer_id), q);
   M.sg = null; _rxDraw();
 }
 async function _rxBadges() {
@@ -250,7 +256,7 @@ async function _rxBadges() {
 
 // ── Proposals: a finisher and the accounts it may be ───────────────────────────────────────────────────────
 function _rxAgeFit(row, c, date) {
-  const m = /(\d{1,2})\s*-\s*(\d{1,2})/.exec(row.ag) || null, p = !m && /(\d{1,2})\s*\+/.exec(row.ag);
+  const m = /(?<!\d)(\d{1,2})\s*-\s*(\d{1,2})(?!\d)/.exec(row.ag) || null, p = !m && /(?<!\d)(\d{1,2})\s*\+/.exec(row.ag); // whole numbers: '2008-2009' (birth years) is no age group
   const bd = /^\d{4}-\d\d-\d\d/.test(String(c.birth_date || '')) ? String(c.birth_date).slice(0, 10) : '';
   if ((!m && !p) || !bd || !date) return 0;
   let age = Number(date.slice(0, 4)) - Number(bd.slice(0, 4)); if (date.slice(5) < bd.slice(5)) age--;
@@ -265,6 +271,9 @@ function _rxSugg(M) {
   const linkedRows = new Set(M.links.filter((l) => l.status === 'linked').map((l) => l.row)), pairs = new Set(M.links.map((l) => l.row + '|' + l.customer));
   const date = M.post && M.post.date ? String(M.post.date).slice(0, 10) : '', booked = M.booked || new Map(), out = [];
   const bookedCusts = custs.filter((c) => booked.has(String(c.id)));
+  // sure needs one finisher with the name, one account with it, written the same way, and that account on no other row
+  const rowKeys = new Map(); for (const r of M.d.rows) { const k = _rxKey(r.n); rowKeys.set(k, (rowKeys.get(k) || 0) + 1); }
+  const linkedCusts = new Set(M.links.filter((l) => l.status === 'linked').map((l) => String(l.customer)));
   for (const row of M.d.rows) {
     const c = M.d.contests.find((x) => x.k === row.k); if (!c || c.team || !row.id || linkedRows.has(row.id)) continue;
     const exact = byKey.get(_rxKey(row.n)) || [], words = _rxFold(row.n).split(' ');
@@ -273,7 +282,7 @@ function _rxSugg(M) {
       if (pairs.has(row.id + '|' + a.id) || M.hide.has(row.id + '|' + a.id)) continue;
       const isExact = exact.includes(a), bk = booked.get(String(a.id)), race = !!(bk && c.book && (bk.tri_race === c.book || (bk.vl && typeof bk.vl === 'object' && `${bk.vl.race}_${bk.vl.div}` === c.book))), age = _rxAgeFit(row, a, date), gen = _rxGenFit(row, a);
       const score = (isExact ? 3 : 1.5) + (bk ? 2 : 0) + (race ? 1 : 0) + (gen > 0 ? 0.5 : gen < 0 ? -3 : 0) + (age > 0 ? 0.5 : age < 0 ? -2 : 0) - (isExact && exact.length > 1 ? 1 : 0);
-      out.push({ row, c, a, exact: isExact, twins: isExact ? exact.length : 1, bk: !!bk, race, age, gen, score, sure: isExact && exact.length === 1 && gen >= 0 && age >= 0 });
+      out.push({ row, c, a, exact: isExact, twins: isExact ? exact.length : 1, bk: !!bk, race, age, gen, score, sure: isExact && exact.length === 1 && rowKeys.get(_rxKey(row.n)) === 1 && _rxFold(row.n) === _rxFold(a.name) && !linkedCusts.has(String(a.id)) && gen >= 0 && age >= 0 });
     }
   }
   out.sort((x, y) => y.score - x.score || x.row.n.localeCompare(y.row.n));
@@ -597,11 +606,15 @@ function _rxRecalc() { const M = _rxM(); _rxPlaces(M); M.dirty = true; M.err = '
 async function _rxSave() {
   const M = _rxM(); if (!_rxCan() || M.working || !M.dirty) return;
   M.working = true; M.err = '';
+  const now = await _rxRpc('staff_result_get', { p_rid: M.id });
+  if (_rxM() !== M) return;
+  if (!now || now.error || !now.data) { M.working = false; M.err = _rxT('err'); _rxDraw(); return; }
+  if (M.base != null && JSON.stringify(now.data.detail || null) !== M.base) { M.working = false; M.err = _rxT('stale'); _rxDraw(); return; }
   const a = await _rxRpc('staff_result_detail_save', { p_rid: M.id, p_detail: { v: 1, source: M.d.source || 'staff', contests: M.d.contests, rows: M.d.rows }, p_by: (_rxD().op && _rxD().op()) || null });
   if (_rxM() !== M) return; M.working = false;
   if (a && a.error) { const w = _rxD().werr; if (w) w(a, 'results save'); M.err = _rxT('err'); _rxDraw(); return; }
   const d = a.data || {};
-  M.d = _rxRead(d.detail); M.dirty = false; M.sure = '';
+  M.d = _rxRead(d.detail); M.base = JSON.stringify(d.detail || null); M.dirty = false; M.sure = '';
   _rxSay(_rxT('saved', d.rows || 0) + (d.unlinked ? ' · ' + _rxT('savedUn', d.unlinked) : ''));
   await _rxLinksLoad();
 }
@@ -680,6 +693,7 @@ function _rxPasteGo() {
   const H = lines.length ? cut(lines[0]).map((x) => x.toLowerCase()) : [], at = (re) => H.findIndex((x) => re.test(x));
   const iN = at(/^(name|team|الاسم)/), iT = at(/^(time|finish|total|الوقت)/), iC = at(/^(contest|race|category|الفئة)/), iB = at(/^(bib|رقم)/), iAg = at(/^age/), iG = at(/^(gender|sex|الجنس)/), iR = at(/^(place|rank|pos)/);
   if (iN < 0 || iT < 0 || lines.length < 2) { I.err = _rxT('pasteBad'); I.got = null; _rxDraw(); return; }
+  if (lines.length > 3001) { I.err = _rxT('tooMany'); I.got = null; _rxDraw(); return; }
   const legIdx = H.map((_, i) => i).filter((i) => ![iN, iT, iC, iB, iAg, iG, iR].includes(i) && lines.slice(1).some((l) => RX_TIME.test(cut(l)[i] || '')));
   const legKeys = legIdx.map((i) => _rxLegKeyOf(H[i])), contests = [], rows = [];
   for (const l of lines.slice(1, 3001)) {
@@ -699,6 +713,7 @@ function _rxPasteGo() {
 // replaced under its own key; a row keeps its place by id, so its links stay, and its pace when the time is the same.
 function _rxImpUse() {
   const M = _rxM(), I = M.imp, G = I && I.got; if (!G) return;
+  const snap = JSON.stringify({ c: M.d.contests, r: M.d.rows }); // put back when the race would pass what one race holds
   let first = '';
   for (const c of G.contests) {
     const rows = G.rows.filter((r) => r.k === c.k), ids = new Set(rows.map((r) => r.id).filter(Boolean));
@@ -707,13 +722,19 @@ function _rxImpUse() {
     const k = old ? old.k : c.k;
     if (old) Object.assign(old, { name: old.name || c.name, team: c.team, link: old.link || c.link, legs: old.legs.length ? old.legs : c.legs }); else M.d.contests.push({ ...c });
     const oldById = new Map(M.d.rows.filter((r) => r.k === k && r.id).map((r) => [r.id, r]));
+    // a row read without a participant id (a pasted sheet) keeps the old row's id, and so its links, by bib, else by name
+    const spare = [...oldById.values()].filter((o) => !ids.has(o.id)), used = new Set();
+    const one = (f) => { const L = spare.filter((o) => !used.has(o.id) && f(o)); return L.length === 1 ? L[0] : null; };
     M.d.rows = M.d.rows.filter((r) => r.k !== k).concat(rows.map((r) => {
-      const o = r.id ? oldById.get(r.id) : null, legs = { ...r.legs };
+      let o = r.id ? oldById.get(r.id) : null;
+      if (!o && !r.id) { o = (r.b && one((x) => x.b === r.b)) || one((x) => _rxKey(x.n) === _rxKey(r.n)); if (o) used.add(o.id); }
+      const legs = { ...r.legs };
       if (o) for (const lk of Object.keys(legs)) if (o.legs[lk] && o.legs[lk][0] === legs[lk][0] && o.legs[lk][1]) legs[lk] = [legs[lk][0], o.legs[lk][1], legs[lk][2], legs[lk][3]];
-      return { ...r, k, legs };
+      return o && !r.id ? { ...r, id: o.id, x: o.x || r.x, k, legs } : { ...r, k, legs };
     }));
     first = first || k;
   }
+  if (M.d.contests.length > 20 || M.d.rows.length > 3000) { const b = JSON.parse(snap); M.d.contests = b.c; M.d.rows = b.r; I.err = _rxT('tooMany'); _rxDraw(); return; }
   M.d.source = M.d.source || 'import'; I.got = null; I.paste = ''; M.dirty = true; M.sg = null; M.tab = 'edit'; M.k = first;
   const d = _rxD(); if (d.toast) d.toast(_rxT('impUsed')); _rxDraw();
 }

@@ -240,7 +240,7 @@ function _rtpClose() {
 // dep: what the staff page lends (_rtLineOpen): wr = _wr, op = _opName, log = logAction, done = after a save.
 function _rtpNum(v) { // a typed distance: Arabic and Persian digits and a comma for the point are read too
   const s = String(v == null ? '' : v).replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776)).replace(/[٫,]/g, '.').trim();
-  return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN;
+  return /^(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; // '.5' and '5.' too
 }
 // A GPX file's line (its track, else its route) and its named waypoints. null: not a GPX file, or no line in it.
 function _rtpParse(text) {
@@ -308,12 +308,12 @@ async function _rtpEdFile(el) {
 }
 async function _rtpEdSave() {
   const E = S._rtpEd; if (!E || E.busy) return;
-  const max = _rtpEdMax(E), turns = [];
+  const max = _rtpEdMax(E), cap = Math.max(max * 1.03, Number(_rtpRoute(E.slug).km) || 0) + 0.05, turns = []; // a thinned line runs a little short of the route's distance
   for (const x of E.turns) {
     const en = _rtpName(x.en), ar = _rtpName(x.ar), raw = String(x.km == null ? '' : x.km).trim();
     if (!en && !ar && !raw) continue; // a row left empty is not a turn point
     const km = _rtpNum(raw);
-    if ((!en && !ar) || !isFinite(km) || km > max + 0.05) { toast(_rtpT('edBadTurn'), 'error'); return; }
+    if ((!en && !ar) || !isFinite(km) || km > cap) { toast(_rtpT('edBadTurn'), 'error'); return; }
     turns.push({ km: Math.round(Math.min(km, max) * 100) / 100, en, ar });
   }
   turns.sort((a, b) => a.km - b.km);
@@ -322,12 +322,12 @@ async function _rtpEdSave() {
   // _wr says a refusal itself (the staff page's checked write) and answers true when the write did not land.
   const bad = await E.dep.wr(none ? sb.from('site_content').delete().eq('key', key) : sb.from('site_content').upsert({ key, value, updated_by: (E.dep.op && E.dep.op()) || null }), 'route line');
   E.busy = false;
-  if (S._rtpEd !== E) return;
-  if (bad) { _rtpEdPaint(); return; }
+  if (bad) { if (S._rtpEd === E) _rtpEdPaint(); return; }
+  // the write landed: logged and kept even when the editor was closed meanwhile
   _rtpCache[E.slug] = none ? null : _rtpClean(value);
   try { if (E.dep.log) E.dep.log(_rtpF('edLog', _rtpRoute(E.slug).name), { k: 'settings', e: 'site_content', id: key }); } catch (_) {}
   try { if (E.dep.done) E.dep.done(); } catch (_) {}
-  _rtpEdClose();
+  if (S._rtpEd === E) _rtpEdClose();
 }
 function _rtpEdClose() {
   const m = document.getElementById('confirm-modal');

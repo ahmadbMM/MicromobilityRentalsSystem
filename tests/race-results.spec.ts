@@ -581,6 +581,9 @@ test.describe('@customer:account race results, sorts, filters and big races', ()
     await pg.locator('.rsb-you-row').click();
     const open = pg.locator('.rsb-row.rsb-open');
     await expect(open).toContainText('Spec Rider');
+    // the row put in front is never on the podium: the winner keeps the first step
+    await expect(pg.locator('.rsb-pod-1')).toContainText('Runner 1');
+    await expect(pg.locator('.rsb-pod')).not.toContainText('Spec Rider');
     await expect(open.locator('.rsb-facts')).toContainText('Speed15.0 km/h');
     await expect(open.locator('.rsb-facts')).toContainText('Started at06:30:00');
     await expect(open.locator('.rsb-leg .rsb-leg-n')).toHaveText([/^5 km/, /^10 km/]);
@@ -697,7 +700,8 @@ test.describe('@customer:account race results, linked to the account', () => {
     await rider(page, {
       results_popup: { ok: true, item: null, sessions: {}, latest: post(11) },
       results_list: { ok: true, items: [post(11, { detailed: true }), post(5)], signed_in: true },
-      my_results: { ok: true, items: [lcard(31, 4, { result: inYear }), lcard(32, 5, { status: 'claimed', legs: ['bike'], n: 1 })] },
+      // after Cancel request the list is read again: the database no longer has the ask
+      my_results: () => ({ ok: true, items: [lcard(31, 4, { result: inYear }), ...(calls.some((c) => c.fn === 'result_claim_cancel') ? [] : [lcard(32, 5, { status: 'claimed', legs: ['bike'], n: 1 })])] }),
       my_board_places: { ok: true, gender: 'male', member: true, places: [{ board: 'streak', r: 4, v: 9, unit: 'sat' }, { board: 'longest', r: 12, v: 90, unit: 'km' }, { board: 'year', r: 7, v: 1234.5, unit: 'km' }, { board: 'rides_month', r: 2, v: 1, unit: 'rides' }] },
       result_get: { ok: true, item: race({ mine: [{ link: 31, row: 'p1042', legs: [], status: 'linked' }] }) },
     }, calls);

@@ -69,6 +69,7 @@ const RSF_T = {
   thisMe: ['This is me', 'هذا أنا', 'C’est moi', 'Soy yo', 'Sou eu', 'یہ میں ہوں', 'यह मैं हूँ', 'Ako ito', 'यो म हुँ', 'এটা আমি', 'Ini saya'],
   isYou: ['Is this you?', 'هل هذا أنت؟', 'Est-ce vous ?', '¿Eres tú?', 'É você?', 'کیا یہ آپ ہیں؟', 'क्या यह आप हैं?', 'Ikaw ba ito?', 'के यो तपाईं हुनुहुन्छ?', 'এটা কি আপনি?', 'Adakah ini anda?'],
   claimSent: ['Sent. It will show on your account once our team confirms it.', 'تم الإرسال. ستظهر في حسابك بعد تأكيد فريقنا.', 'Envoyé. Il apparaîtra sur votre compte après confirmation par notre équipe.', 'Enviado. Aparecerá en tu cuenta cuando nuestro equipo lo confirme.', 'Enviado. Aparecerá na sua conta quando a nossa equipa confirmar.', 'بھیج دیا گیا۔ ہماری ٹیم کی تصدیق کے بعد یہ آپ کے اکاؤنٹ میں نظر آئے گا۔', 'भेज दिया गया। हमारी टीम की पुष्टि के बाद यह आपके खाते में दिखेगा।', 'Naipadala na. Lalabas ito sa account mo kapag nakumpirma ng aming team.', 'पठाइयो। हाम्रो टोलीले पुष्टि गरेपछि यो तपाईंको खातामा देखिनेछ।', 'পাঠানো হয়েছে। আমাদের দল নিশ্চিত করলে এটি আপনার অ্যাকাউন্টে দেখা যাবে।', 'Dihantar. Ia akan dipaparkan dalam akaun anda selepas pasukan kami mengesahkannya.'],
+  eCancel: ['The request could not be cancelled. Please try again.', 'تعذّر إلغاء الطلب. حاول مرة أخرى.', 'La demande n’a pas pu être annulée. Veuillez réessayer.', 'No se pudo cancelar la solicitud. Inténtalo de nuevo.', 'Não foi possível cancelar o pedido. Tente novamente.', 'درخواست منسوخ نہیں ہو سکی۔ دوبارہ کوشش کریں۔', 'अनुरोध रद्द नहीं हो सका। फिर से कोशिश करें।', 'Hindi nakansela ang hiling. Pakisubukan muli.', 'अनुरोध रद्द गर्न सकिएन। फेरि प्रयास गर्नुहोस्।', 'অনুরোধটি বাতিল করা যায়নি। আবার চেষ্টা করুন।', 'Permintaan tidak dapat dibatalkan. Sila cuba lagi.'],
   claimCancel: ['Cancel request', 'إلغاء الطلب', 'Annuler la demande', 'Cancelar solicitud', 'Cancelar pedido', 'درخواست منسوخ کریں', 'अनुरोध रद्द करें', 'Kanselahin ang hiling', 'अनुरोध रद्द गर्नुहोस्', 'অনুরোধ বাতিল করুন', 'Batalkan permintaan'],
   eTaken: ['This result is already linked to another account. Contact us if it is yours.', 'هذه النتيجة مرتبطة بحساب آخر. تواصل معنا إن كانت لك.', 'Ce résultat est déjà lié à un autre compte. Contactez-nous s’il est à vous.', 'Este resultado ya está vinculado a otra cuenta. Contáctanos si es tuyo.', 'Este resultado já está ligado a outra conta. Contacte-nos se for seu.', 'یہ نتیجہ پہلے ہی کسی اور اکاؤنٹ سے منسلک ہے۔ اگر یہ آپ کا ہے تو ہم سے رابطہ کریں۔', 'यह परिणाम पहले से किसी और खाते से जुड़ा है। अगर यह आपका है तो हमसे संपर्क करें।', 'Naka-link na ang resultang ito sa ibang account. Makipag-ugnayan sa amin kung sa iyo ito.', 'यो नतिजा पहिले नै अर्को खातासँग जोडिएको छ। यो तपाईंको हो भने हामीलाई सम्पर्क गर्नुहोस्।', 'এই ফলাফল ইতিমধ্যে অন্য অ্যাকাউন্টের সাথে যুক্ত। এটি আপনার হলে আমাদের সাথে যোগাযোগ করুন।', 'Keputusan ini sudah dipautkan ke akaun lain. Hubungi kami jika ia milik anda.'],
   eDeclined: ['Our team could not confirm this result as yours. Contact us if that is a mistake.', 'لم يتمكن فريقنا من تأكيد أن هذه النتيجة لك. تواصل معنا إن كان ذلك خطأ.', 'Notre équipe n’a pas pu confirmer que ce résultat est le vôtre. Contactez-nous en cas d’erreur.', 'Nuestro equipo no pudo confirmar que este resultado es tuyo. Contáctanos si es un error.', 'A nossa equipa não conseguiu confirmar que este resultado é seu. Contacte-nos se for um engano.', 'ہماری ٹیم اس نتیجے کی آپ کے نام تصدیق نہیں کر سکی۔ اگر یہ غلطی ہے تو ہم سے رابطہ کریں۔', 'हमारी टीम इस परिणाम की आपके नाम पुष्टि नहीं कर सकी। अगर यह गलती है तो हमसे संपर्क करें।', 'Hindi nakumpirma ng aming team na sa iyo ang resultang ito. Makipag-ugnayan sa amin kung mali ito.', 'हाम्रो टोलीले यो नतिजा तपाईंको हो भनी पुष्टि गर्न सकेन। यो गल्ती हो भने हामीलाई सम्पर्क गर्नुहोस्।', 'আমাদের দল এই ফলাফল আপনার বলে নিশ্চিত করতে পারেনি। এটি ভুল হলে আমাদের সাথে যোগাযোগ করুন।', 'Pasukan kami tidak dapat mengesahkan keputusan ini milik anda. Hubungi kami jika ini satu kesilapan.'],
@@ -655,7 +656,7 @@ function _rsbBigView(q) {
   if (!B.pg || B.pg.key !== key) { B.pg = { key, rows: [], total: 0, busy: false, done: false, bad: false }; _rsbFetch(key, 0); }
   const P = B.pg; let rows = P.rows.map((r, n) => ({ r, p: q ? r.r : _rsbPlace(B, r, n, P.total) }));
   const pin = !q && B.pin != null ? B.d.rows[B.pin] : null; // the row asked for (Your result) leads when its page is not here yet
-  if (pin && pin.k === B.k && !P.rows.includes(pin)) rows = [{ r: pin, p: pin.r }, ...rows];
+  if (pin && pin.k === B.k && !P.rows.includes(pin)) rows = [{ r: pin, p: pin.r, pin: true }, ...rows];
   return { q: !!q, total: P.total, more: P.rows.length < P.total, rows, busy: !P.done, bad: P.bad, big: true };
 }
 // The database's rows join the board's own (one object a row, so an open row stays open).
@@ -730,7 +731,7 @@ function _rsbList() {
   if (V.bad && !V.rows.length) { host.innerHTML = `<p class="rsl-note" role="alert">${esc(_rsfT('errLoad'))}</p>`; return; }
   if (!V.rows.length) { host.innerHTML = `<p class="rsl-note">${esc(_rsfT('none'))}</p>`; return; }
   const legT = (r) => (B.sort === 't' ? r.t : _rsbSortT(r, B.sort));
-  const top = V.rows.filter((x) => x.r.r || Number.isFinite(_rsbSec(x.r.t)));
+  const top = V.rows.filter((x) => !x.pin && (x.r.r || Number.isFinite(_rsbSec(x.r.t)))); // a big race's own row put in front (x.pin) is never on the podium
   const steps = !lead ? [] : asTeams ? [...new Set(top.map((x) => x.r.tm || 'r' + x.r.i))].slice(0, 3).map((k) => top.filter((x) => (x.r.tm || 'r' + x.r.i) === k)) : top.slice(0, 3).map((x) => [x]);
   const pod = steps.length >= 3 ? `<ol class="rsb-pod">${steps.map((xs, n) => `<li class="rsb-pod-${n + 1}"><button type="button" data-on-click="${_on('_rsbToggle', String(xs[0].r.i))}">
       <span class="rsb-medal">${n + 1}</span><strong>${xs.map((x) => `<bdi>${esc(x.r.n)}</bdi>`).join(' &amp; ')}</strong><span class="rsb-time" dir="ltr">${esc(B.sort === 'finish' ? xs[0].r.t : legT(xs[0].r))}</span></button></li>`).join('')}</ol>` : '';
@@ -909,8 +910,13 @@ function _rsmPbHtml(linked) {
 }
 function _rsmOpen(rid, row) { _rsbGo(String(rid), null, { row: String(row || '') }); }
 async function _rsmCancel(link) {
-  let r; try { r = await sb.rpc('result_claim_cancel', { ..._rsfTok(), p_link: Number(link) }); } catch (e) { r = { error: e }; }
-  if (r && !r.error && S._rsm) { S._rsm.items = S._rsm.items.filter((x) => String(x.link) !== String(link)); _rsmPaint(); }
+  if (S._rsmCancelBusy) return;
+  S._rsmCancelBusy = true;
+  let r; try { r = await sb.rpc('result_claim_cancel', { ..._rsfTok(), p_link: Number(link) }); } catch (e) { r = { error: e }; } finally { S._rsmCancelBusy = false; }
+  const d = r && !r.error ? r.data : null, c = _rsfCust();
+  if (d && d.ok) { if (S._rsm) { S._rsm.items = S._rsm.items.filter((x) => String(x.link) !== String(link)); _rsmPaint(); } _rsmLoad(true); return; } // read again: staff may have answered it first
+  if (d && d.error === 'signin' && c) { S._rsm = { id: c.id, at: Date.now(), items: [], signin: true }; _rsmPaint(); return; }
+  if (typeof toast === 'function') toast(_rsfT('eCancel'), 'error');
 }
 // The start-up chain's other pop-up: staff linked a result to the account (results_popup's `linked`, shown once).
 function _rsfLinked(x) {

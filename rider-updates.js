@@ -65,7 +65,7 @@ async function _inbFetch() {
   S._inbBusy = true;
   let r; try { r = await sb.rpc('customer_updates', { p_id: c.id, p_token: c.session_token, p_lang: lang }); } catch (e) { r = { error: e }; }
   S._inbBusy = false;
-  const now = _inbCust(); if (!now || now.id !== c.id) return; // signed out, or another account, meanwhile: not theirs
+  const now = _inbCust(); if (!now || now.id !== c.id) { if (now && document.getElementById('inb-body')) _inbFetch(); return; } // signed out, or another account, meanwhile: not theirs (the one signed in now gets its own read)
   const d = r && !r.error && r.data, had = _inbMine();
   if (d && d.ok === true && Array.isArray(d.rows)) {
     S._inbList = { id: c.id, lang, at: Date.now(), rows: d.rows };

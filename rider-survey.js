@@ -171,7 +171,7 @@ function _svpPrivacy() { const d = _svpDep(); if (d.privacy) d.privacy(); }
 function _svpSheet() { const M = _svpState(), o = {}; _svpList(); for (const k of Object.keys(M.ans)) { const v = M.ans[k]; if (!(v == null || v === '' || (Array.isArray(v) && !v.length))) o[k] = v; } return o; }
 async function _svpSave(done) {
   const M = _svpState(), c = _svpSession(), d = _svpDep(); if (!c || !M.d) return { error: 'signin' };
-  let r; try { r = await sb.rpc('customer_survey_save', { p_id: c.id, p_token: c.session_token, p_survey: M.d.id, p_answers: _svpSheet(), p_done: !!done, p_lang: S.lang, p_secs: _svpSecs(), p_notice: d.notice || null }); } catch (e) { r = { error: e }; }
+  let r; try { r = await sb.rpc('customer_survey_save', { p_id: c.id, p_token: c.session_token, p_survey: M.d.id, p_answers: _svpSheet(), p_done: !!done, p_lang: S.lang, p_secs: M.edit ? null : _svpSecs(), p_notice: d.notice || null }); } catch (e) { r = { error: e }; }
   if (!r || r.error || !r.data || typeof r.data !== 'object') return { error: 'net' };
   return r.data.ok ? r.data : { error: r.data.error || 'net', q: r.data.q };
 }
@@ -185,7 +185,8 @@ function _svpKeepSoon() {
 function _svpFlush() {
   const M = S._svp; if (!M || !M.dirty || !M.d || M.busy) return;
   clearTimeout(M.saveT); M.dirty = false; _svpSecsKeep(false);
-  _svpSave(false).then((r) => { if (r && r.state === 'partial' && M.st === 'new') { M.st = 'partial'; const d = _svpDep(); if (d.state) d.state(M.d.id, 'partial'); } });
+  const p = _svpSave(false).then((r) => { if (r && r.state === 'partial' && M.st === 'new') { M.st = 'partial'; const d = _svpDep(); if (d.state) d.state(M.d.id, 'partial'); } });
+  M.saving = p; p.finally(() => { if (M.saving === p) M.saving = null; }).catch(() => {}); // Send waits for it, so a late keep never lands after the Send
 }
 // One question's answer, checked as the server will: '' when fine, else the words.
 function _svpCheck(q, need) {
@@ -206,6 +207,7 @@ async function _svpSend() {
   let bad = -1; L.forEach((q, i) => { const e = _svpCheck(q, true); if (e) { M.qerr[q.id] = e; if (bad < 0) bad = i; } });
   if (bad >= 0) { M.step = bad; _svpPaint(); _svpFocusQ(L[bad]); return; }
   clearTimeout(M.saveT); M.dirty = false; M.busy = true; _svpPaint();
+  if (M.saving) try { await M.saving; } catch (_) {}
   const r = await _svpSave(true);
   M.busy = false;
   if (S._svp !== M) return;
@@ -417,6 +419,8 @@ function _svpPaint(open) {
   document.body.classList.add('svy-open');
   const title = _svpTx(M.d && M.d.title, '') || _svpTx(M.note && M.note.title, '') || (p && (M.id == null || String(M.id) === String(p.id)) ? _svpTx(p.title, '') : '') || _svpT('title');
   const keep = M.focus; M.focus = '';
+  const at = M.mode + ':' + M.step + ':' + (M.edit ? 1 : 0), ob = open ? null : m.querySelector('.svy-body'), top = ob && m.getAttribute('data-at') === at ? ob.scrollTop : 0; // a tap keeps the list where it was
+  m.setAttribute('data-at', at);
   m.innerHTML = `<div class="modal-backdrop svy-bd" data-on-click="${_on('_on_svpBd', _EV, _EL)}" data-on-keydown="${_on('_on_svpKey', _EV)}">
     <div class="svy-box${_svpAccCls()}" role="dialog" aria-modal="true" aria-labelledby="svy-t" data-mode="${esc(M.mode)}">
       <div class="svy-head"><h2 id="svy-t" class="svy-title" dir="auto">${esc(title)}</h2>
@@ -425,6 +429,7 @@ function _svpPaint(open) {
       <div class="svy-body">${_svpBodyHtml()}</div>
       ${_svpFootHtml()}
     </div></div>`;
+  if (top) { const nb = m.querySelector('.svy-body'); if (nb) nb.scrollTop = top; }
   if (open) { const x = m.querySelector('.svy-x'); if (x) try { x.focus({ preventScroll: true }); } catch (_) {} }
   else if (keep) { const el = [...m.querySelectorAll('[data-fk]')].find((e) => e.getAttribute('data-fk') === keep); if (el) try { el.focus({ preventScroll: true }); } catch (_) {} }
 }

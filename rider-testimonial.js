@@ -200,15 +200,16 @@ async function _tstSendRpc(c, F, source, entry) {
 // S._tstF: the form {id, about, stars, body, photo, name, consent, names, since, busy, err, sent}; kept through repaints.
 function _tstMineLoad(c, force) {
   const M = S._tstMine && S._tstMine.id === c.id ? S._tstMine : (S._tstMine = { id: c.id, d: null, at: 0, busy: false, err: '' });
+  if (M.busy && M.p) return M.p; // a read already on its way: wait for its answer, never a null now
   if (!sb || M.busy || (!force && M.d && Date.now() - M.at < 6e4)) return Promise.resolve(M.d);
   M.busy = true; M.err = '';
-  return Promise.resolve(sb.rpc('testimonial_mine', { p_id: c.id, p_token: c.session_token })).then((r) => {
+  return (M.p = Promise.resolve(sb.rpc('testimonial_mine', { p_id: c.id, p_token: c.session_token })).then((r) => {
     M.busy = false; M.at = Date.now();
     const d = r && !r.error ? r.data : null, dep = _tstDep();
     if (d && d.ok === true) { M.d = d; if (dep.onSet) dep.onSet(d.on === true); }
     else M.err = r && r.error && dep.absent && dep.absent(r.error) ? 'gone' : 'net';
     return M.d;
-  }, () => { M.busy = false; M.err = 'net'; return M.d; });
+  }, () => { M.busy = false; M.err = 'net'; return M.d; }));
 }
 function _tstForm(c, d) {
   let F = S._tstF;
