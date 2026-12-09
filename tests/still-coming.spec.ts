@@ -94,7 +94,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     await shot('ticket-yes');
     expect(calls).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_session: SAT }]);
     expect(await page.evaluate(`S.queue.find(e=>e.id==='q1').comingAt`)).toBe('2026-11-13T04:00:00.000Z');
-    await expect(page.locator('#tab-myrides .ticket-card .cu-tk-actions button', { hasText: 'Cancel' })).toBeVisible(); // the ticket's own Cancel stays
+    await expect(page.locator('#tab-myrides .ticket-card .cu-tk-more')).toBeVisible(); // the ticket's own Cancel stays, in More (bk9 #4)
     await page.reload();
     await waitForSb(page);
     await page.evaluate(`setCustTab('myrides')`);
@@ -170,7 +170,8 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     expect(patches).toEqual([]);
     expect(calls).toHaveLength(0);
     // the ticket's own Cancel still opens the dialog with its reasons
-    await ticket(page).locator('button.btn-red.cu-act88').click();
+    await ticket(page).locator('.cu-tk-more').click();
+    await page.locator('#confirm-modal .tk-act-cancel').click();
     await expect(reasons).toBeVisible();
     await expect(reasons.locator('input[name="cr-reason"]').first()).toBeAttached();
     await reasons.locator('button', { hasText: 'Keep booking' }).click();
@@ -324,7 +325,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     await loginCustomer(page, { id: 'c1', name: 'Lina Haddad', gender: 'male' });
     await page.goto('/my-bookings?tk=q9');
     await waitForSb(page);
-    const tk = page.locator('#tab-myrides .ticket-card').filter({ has: page.locator('.cu-tk-share[data-on-click*="q8"]') });
+    const tk = page.locator('#tab-myrides .ticket-card').filter({ has: page.locator('.cu-tk-more[data-on-click*="q8"]') });
     await expect(tk).toHaveCount(1);
     await expect.poll(() => page.evaluate('window.scrollY')).toBeGreaterThan(0);
     await expect(tk).toBeInViewport();

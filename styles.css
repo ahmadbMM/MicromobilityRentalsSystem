@@ -10721,7 +10721,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.
 /* the buttons: Calendar and Directions side by side with Share as a square at the end of their row; today's Live map
    takes a row of its own under them */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns :is(.cu-tk-cal,.cu-tk-dir,.cu-tk-live,.cu-tk-share){display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding-inline:8px;font-size:var(--fs-15);font-weight:600;white-space:nowrap;text-decoration:none;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns :is(.cu-tk-cal,.cu-tk-dir,.cu-tk-live,.cu-tk-share,.cu-tk-more){display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding-inline:8px;font-size:var(--fs-15);font-weight:600;white-space:nowrap;text-decoration:none;}
 /* Calendar and Directions take a second line when their label is wider than the half row ("Ajouter au calendrier"
    on a 390px phone): a one-line label ran out of its button into the next one */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns :is(.cu-tk-cal,.cu-tk-dir){white-space:normal;line-height:1.2;text-align:center;overflow-wrap:anywhere;}
@@ -11256,7 +11256,7 @@ body .lec-wrap .lec-about.ab-vlap{inset-inline-start:25px;} /* under the words (
 
 /* The ticket (My Bookings and the one just booked): white, the logo, the checkered strip down the end edge as
    on the card; the team's code large, the partner, the T-shirt, how to pay. */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-vlap{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-vlap,body:not(.view-staff) .land-today.tk-th.th-vlap{
   --night:#fff;--night-ink:#0d0d0d;--night-ink-2:rgba(13,13,13,.62);--night-line:rgba(13,13,13,.14);--night-2:#f4f4f1;--neon:#5b3fd6;
   --night-amber:#8A5300;--night-red:#B42318;--night-red-line:rgba(180,35,24,.35);color:var(--night-ink);
   background:#fff;border:1px solid rgba(13,13,13,.28);padding-inline-end:36px;}
@@ -11389,7 +11389,7 @@ body:not(.view-staff) :is(#cu,*).ar-flow-name{font-family:var(--ar-face);font-si
 @media (max-width:640px){.ar-flow-head{padding:12px 14px 14px;}.ar-flow-partners{height:22px;}.ar-flow-logo{height:72px;}body:not(.view-staff) :is(#cu,*).ar-flow-name{font-size:calc(23 * var(--fs-u));}}
 /* the ticket: black with the hall's lamps across the top and the neon edge, the logo in the logo slot; the team's
    code box goes dark with it (it was light, and its Send button was white on white) */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-arena{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-arena,body:not(.view-staff) .land-today.tk-th.th-arena{
   --night:#0b0b0b;--night-2:rgba(255,255,255,.08);--night-ink:#fff;--night-ink-2:rgba(255,255,255,.74);--night-line:rgba(255,255,255,.18);--neon:#ff5a61;
   --night-amber:#ffc46b;--night-red:#ff8a8f;--night-red-line:rgba(255,138,143,.4);
   background:linear-gradient(180deg,rgba(11,11,11,.45) 0,rgba(11,11,11,.88) 150px,#0b0b0b 230px),url(/assets/arena-heros-band.webp) center top/auto 230px repeat-x,var(--ar-ink);
@@ -11723,12 +11723,12 @@ body.view-staff .sess-detail-rv{margin-top:4px;}
    rules in the customer system read .ticket-card:is(.tk-live,.tk-th) and are written in its colours,
    so each theme redefines those colours on the card and gives it the card's background. Outside the
    customer system on purpose: these are the event cards' own inks, like the cards themselves. */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc,body:not(.view-staff) .land-today.tk-th.th-jcc{
   --night:#06346F;--night-2:rgba(255,255,255,.08);--night-ink:#fff;--night-ink-2:rgba(255,255,255,.74);
   --night-line:rgba(159,213,238,.24);--neon:#9FD5EE;
   background:var(--jcc-chev) right 18px bottom 12px/74px 20px no-repeat,linear-gradient(112deg,var(--jcc-deep) 0%,var(--jcc-navy) 44%,var(--jcc-blue) 100%) #06346F;
   border:1px solid rgba(14,151,213,.4);color:#fff;}
-html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc{
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-jcc{
   background:var(--jcc-chev-rtl) left 18px bottom 12px/74px 20px no-repeat,linear-gradient(248deg,var(--jcc-deep) 0%,var(--jcc-navy) 44%,var(--jcc-blue) 100%) #06346F;}
 /* the chevrons sit in the card's bottom corner, under the last row of buttons: the card keeps room for them */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc{padding-bottom:30px;}
@@ -11744,46 +11744,46 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-right{flex-shrink:0;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-l{font-size:clamp(72px,calc((100cqw - var(--tk-qr)) / 2.4),120px);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-l.cu-num-3{font-size:clamp(72px,calc((100cqw - var(--tk-qr)) / 1.95),120px);}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-m{font-size:clamp(40px,calc((100cqw - var(--tk-qr)) / 2.9),72px);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-m{font-size:clamp(34px,calc((100cqw - var(--tk-qr)) / 3.9),72px);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-s{font-size:clamp(24px,calc((100cqw - var(--tk-qr)) / 4.9),48px);}
 /* the light cards: ink on white, the event's own accent where the night ticket has its neon */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim){
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim),body:not(.view-staff) .land-today.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim){
   --night:#fff;--night-ink:#1A1919;--night-ink-2:rgba(26,25,25,.62);--night-line:rgba(26,25,25,.12);
   --night-amber:#8A5300;--night-red:#B42318;--night-red-line:rgba(180,35,24,.35);color:var(--night-ink);}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-comm{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-comm,body:not(.view-staff) .land-today.tk-th.th-comm{
   --night-2:#F1F8F4;--neon:#077A4B;
   background:linear-gradient(to bottom left,rgba(255,255,255,0) 0,rgba(255,255,255,.8) 150px,#fff 280px) no-repeat,var(--mm-pattern) right -16px top -12px/112px auto repeat #fff;
   border:1px solid rgba(3,255,137,.34);}
-html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-comm{
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-comm,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-comm{
   background:linear-gradient(to bottom right,rgba(255,255,255,0) 0,rgba(255,255,255,.8) 150px,#fff 280px) no-repeat,var(--mm-pattern) left -16px top -12px/112px auto repeat #fff;}
 /* The Saturday Social Ride (the owner's pick C4, 2026-11-13): white and the brand green; the pattern stays the other
    Experiences tickets'. The dawn picture across its top went on 2026-11-13 (the user: "remove the images at the top of the booking cards"). */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-saturday{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-saturday,body:not(.view-staff) .land-today.tk-th.th-saturday{
   --night-2:#F1F8F4;--neon:var(--k-sat);background:#fff;border:1px solid rgba(7,122,75,.3);}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-runher{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-runher,body:not(.view-staff) .land-today.tk-th.th-runher{
   --night-2:#FDF0F5;--night-ink:#14304D;--night-ink-2:rgba(20,48,77,.66);--night-line:rgba(217,79,126,.22);--neon:#C2416E;
   background:radial-gradient(120% 60% at 100% 100%,rgba(242,120,159,.26) 0%,rgba(242,120,159,.1) 38%,rgba(255,255,255,0) 66%) #fff;
   border:1px solid rgba(217,79,126,.32);}
-html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-runher{
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-runher,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-runher{
   background:radial-gradient(120% 60% at 0% 100%,rgba(242,120,159,.26) 0%,rgba(242,120,159,.1) 38%,rgba(255,255,255,0) 66%) #fff;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-runher .ticket-num{font-family:'Marcellus','Space Grotesk',Georgia,serif;font-weight:400;}
 /* an event's ticket in the plum the rider side owns for events (round two, 2026-11-08: the violet was a framework's) */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-event{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-event,body:not(.view-staff) .land-today.tk-th.th-event{
   --night-2:#FAF1F6;--night-line:rgba(140,59,110,.18);--neon:#8C3B6E;
   background:linear-gradient(to bottom right,#fff 0 55%,rgba(140,59,110,.07) 100%) #fff;border:1px solid rgba(140,59,110,.3);}
 /* A Petromin night (2026-10-12): Petromin's red, its three speed stripes in the bottom corner, its logo as the mark. */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-petromin{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-petromin,body:not(.view-staff) .land-today.tk-th.th-petromin{
   --night-2:#FDF1F1;--night-line:rgba(214,32,42,.18);--neon:var(--k-pm);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='26' viewBox='0 0 96 26'%3E%3Cg fill='%23d6202a'%3E%3Cpath d='M10 0h86v5H6z'/%3E%3Cpath d='M18 10h78v5H14z' opacity='.7'/%3E%3Cpath d='M26 20h70v5H22z' opacity='.45'/%3E%3C/g%3E%3C/svg%3E") right 0 bottom 12px/96px 26px no-repeat,
     radial-gradient(110% 55% at 0% 100%,rgba(214,32,42,.09) 0%,rgba(214,32,42,0) 70%) #fff;
   border:1px solid rgba(214,32,42,.32);padding-bottom:40px;}
-html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-petromin{
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-petromin,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-petromin{
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='26' viewBox='0 0 96 26'%3E%3Cg fill='%23d6202a'%3E%3Cpath d='M0 0h86l4 5H0z'/%3E%3Cpath d='M0 10h78l4 5H0z' opacity='.7'/%3E%3Cpath d='M0 20h70l4 5H0z' opacity='.45'/%3E%3C/g%3E%3C/svg%3E") left 0 bottom 12px/96px 26px no-repeat,
     radial-gradient(110% 55% at 100% 100%,rgba(214,32,42,.09) 0%,rgba(214,32,42,0) 70%) #fff;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-petromin .ticket-num{font-style:italic;}
 .ticket-card .tk-logo-ev .tk-logo-petromin{height:30px;}
 /* The Triathlon Pool Session (2026-10-12): pool blue, the water's lines along the foot of the card. */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-swim{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-swim,body:not(.view-staff) .land-today.tk-th.th-swim{
   --night-2:#EAF6FB;--night-line:rgba(11,111,164,.16);--neon:var(--k-pool);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='26' viewBox='0 0 80 26'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0 6c10 0 10-5 20-5s10 5 20 5 10-5 20-5 10 5 20 5' stroke='%2338B6E6' stroke-width='2' opacity='.55'/%3E%3Cpath d='M-10 18c10 0 10-5 20-5s10 5 20 5 10-5 20-5 10 5 20 5 10-5 20-5' stroke='%230B6FA4' stroke-width='2' opacity='.35'/%3E%3C/g%3E%3C/svg%3E") left 0 bottom 6px/80px 26px repeat-x,
     linear-gradient(to bottom,#fff 0 52%,rgba(56,182,230,.10) 100%) #fff;
@@ -12907,12 +12907,12 @@ body:not(.view-staff) .defe-reg .defe-reg-link:hover{background:var(--df-berry-d
 .defe-reg.defe-reg-done .cu-ic{color:var(--df-berry);flex:none;}
 .defe-reg.defe-reg-done .btn-sm{border-radius:0;flex:none;}
 /* the ticket: white, Defe's wash, the logo as its mark */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-defe5k{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-defe5k,body:not(.view-staff) .land-today.tk-th.th-defe5k{
   --night:#fff;--night-2:#FDF0F5;--night-ink:#3B1328;--night-ink-2:rgba(59,19,40,.66);--night-line:rgba(162,43,99,.2);--neon:#A22B63;
   --night-amber:#8A5300;--night-red:#B42318;--night-red-line:rgba(180,35,24,.35);color:var(--night-ink);
   background:radial-gradient(120% 60% at 100% 100%,rgba(var(--df-wash),.28) 0%,rgba(var(--df-wash),.1) 38%,rgba(255,255,255,0) 66%) #fff;
   border:1px solid rgba(162,43,99,.32);}
-html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-defe5k{
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-defe5k,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-defe5k{
   background:radial-gradient(120% 60% at 0% 100%,rgba(var(--df-wash),.28) 0%,rgba(var(--df-wash),.1) 38%,rgba(255,255,255,0) 66%) #fff;}
 .ticket-card .tk-logo-ev .tk-logo-defe5k{height:34px;}
 .ticket-card .defe-when{margin:10px 0;}
@@ -12986,12 +12986,12 @@ html[dir="rtl"] .yg-flow-head{background:radial-gradient(120% 160% at 0% 100%,rg
 .yg-know-k{font-weight:800;color:var(--yg-clay-dk);min-width:76px;}
 .yg-know-v{min-width:0;overflow-wrap:anywhere;}
 /* the ticket: cream, the low sun along its foot, the mark */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-yoga{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-yoga,body:not(.view-staff) .land-today.tk-th.th-yoga{
   --night:var(--yg-cream);--night-2:#F6EADC;--night-ink:#3B2A20;--night-ink-2:rgba(59,42,32,.68);--night-line:rgba(180,83,47,.2);--neon:#B4532F;
   --night-amber:#8A5300;--night-red:#B42318;--night-red-line:rgba(180,35,24,.35);color:var(--night-ink);
   background:radial-gradient(120% 55% at 100% 100%,rgba(var(--yg-glow),.30) 0%,rgba(var(--yg-glow),.1) 38%,rgba(255,251,245,0) 66%) var(--yg-cream);
   border:1px solid rgba(180,83,47,.3);}
-html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-yoga{
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-yoga,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-yoga{
   background:radial-gradient(120% 55% at 0% 100%,rgba(var(--yg-glow),.30) 0%,rgba(var(--yg-glow),.1) 38%,rgba(255,251,245,0) 66%) var(--yg-cream);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-yoga .ticket-num{font-family:'Marcellus','Space Grotesk',Georgia,serif;font-weight:400;}
 .ticket-card .tk-logo-ev .tk-logo-yoga{height:30px;}
@@ -13072,12 +13072,12 @@ html[dir="rtl"] .fh-flow-head{background:linear-gradient(225deg,var(--fh-rust-lt
 .fh-flow-ig svg{width:16px;height:16px;flex:none;color:var(--fh-peach);}
 .fh-flow-ig:focus-visible{outline:2px solid var(--fh-peach);outline-offset:2px;border-radius:var(--r-mark,4px);}
 /* the ticket, in cream and rust */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-farm{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-farm,body:not(.view-staff) .land-today.tk-th.th-farm{
   --night:var(--fh-cream);--night-2:#F6E3D4;--night-ink:#3A1E14;--night-ink-2:rgba(58,30,20,.7);--night-line:rgba(138,63,39,.22);--neon:#8A3F27;
   --night-amber:#8A5300;--night-red:#B42318;--night-red-line:rgba(180,35,24,.35);color:var(--night-ink);
   background:radial-gradient(120% 55% at 100% 100%,rgba(var(--fh-glow),.34) 0%,rgba(var(--fh-glow),.12) 38%,rgba(251,243,234,0) 66%) var(--fh-cream);
   border:1px solid rgba(138,63,39,.32);}
-html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-farm{
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-farm,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-farm{
   background:radial-gradient(120% 55% at 0% 100%,rgba(var(--fh-glow),.34) 0%,rgba(var(--fh-glow),.12) 38%,rgba(251,243,234,0) 66%) var(--fh-cream);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-farm .ticket-num{font-family:'Rubik',sans-serif;font-weight:800;}
 body:not(.view-staff) .ticket-card.tk-th.th-farm :is(.code-k-rw,.code-k-rf,.code-k-rb,.code-k-bd,.code-k-vl,.code-k-promo,.code-k-sat){--code-k:#8A3F27;}
@@ -13985,7 +13985,7 @@ html[data-staff-theme="dark"] body.view-staff .bld-chip-v{background:#fff;color:
 .bld-more{display:block;width:100%;margin:12px 0 0;}
 .bld-note{margin:10px 0 0;font-size:var(--fs-13,12.5px);line-height:1.45;color:var(--bld-ink2);}
 /* the ticket */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-blood{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-blood,body:not(.view-staff) .land-today.tk-th.th-blood{
   --night:var(--bld-t-bg);--night-2:var(--bld-t-2);--night-ink:var(--bld-t-ink);--night-ink-2:var(--bld-t-ink2);--night-line:var(--bld-t-line);--neon:var(--bld-t-ac);
   --night-amber:#8A5300;--night-red:var(--bld-t-red);--night-red-line:var(--bld-t-line);color:var(--night-ink);
   background:var(--bld-t-bg);border:1px solid var(--bld-t-edge);border-radius:var(--bld-r);}
@@ -17112,7 +17112,7 @@ body:not(.view-staff) :is(.defe-reg,#race-gate) .kt-reg-link:hover{background:va
 .kt-out .kt-out-mark{height:28px;width:auto;flex:none;}
 .kt-out .kt-out-go{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
 /* the ticket: the sky, the sea along its foot */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-ktri{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-ktri,body:not(.view-staff) .land-today.tk-th.th-ktri{
   --night:#fff;--night-2:var(--kt-sky-2);--night-ink:var(--kt-navy);--night-ink-2:rgba(15,37,64,.7);--night-line:rgba(21,101,180,.2);--neon:var(--kt-blue);
   --night-amber:#8A5300;--night-red:#B42318;--night-red-line:rgba(180,35,24,.35);color:var(--night-ink);
   background:linear-gradient(180deg,var(--kt-sky) 0%,#fff 38%,#fff 88%,rgba(14,149,154,.12) 100%);border:1px solid rgba(21,101,180,.3);}
@@ -17220,12 +17220,12 @@ html[dir="rtl"] .tp-flow-head{background:radial-gradient(60% 140% at 0% 100%,rgb
 .tp-know-k{font-weight:800;color:var(--tp-red-dk);min-width:76px;}
 .tp-know-v{min-width:0;overflow-wrap:anywhere;}
 /* the ticket: canvas white, a wash of yellow and teal along its foot */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-paint{
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-paint,body:not(.view-staff) .land-today.tk-th.th-paint{
   --night:var(--tp-canvas);--night-2:var(--tp-wash);--night-ink:var(--tp-ink);--night-ink-2:rgba(31,42,68,.7);--night-line:rgba(31,42,68,.16);--neon:var(--tp-red);
   --night-amber:#8A5300;--night-red:#B42318;--night-red-line:rgba(180,35,24,.35);color:var(--night-ink);
   background:radial-gradient(70% 40% at 100% 100%,rgba(245,183,0,.20) 0%,rgba(245,183,0,0) 70%),radial-gradient(50% 30% at 80% 100%,rgba(14,140,132,.12) 0%,rgba(14,140,132,0) 70%) var(--tp-canvas);
   border:1px solid rgba(199,54,43,.28);}
-html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-paint{
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-paint,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-paint{
   background:radial-gradient(70% 40% at 0% 100%,rgba(245,183,0,.20) 0%,rgba(245,183,0,0) 70%),radial-gradient(50% 30% at 20% 100%,rgba(14,140,132,.12) 0%,rgba(14,140,132,0) 70%) var(--tp-canvas);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-paint .ticket-num{font-family:'Rubik',sans-serif;font-weight:800;}
 .ticket-card .tk-logo-ev .tk-logo-paint{height:30px;}
@@ -17483,7 +17483,7 @@ body:not(.view-staff) #tab-register .cu-rv-chg{font-size:var(--fs-15);font-weigh
 body:not(.view-staff) #tab-register :is(.cu-rv-k,.cu-rv-sec){font-size:var(--fs-12);}
 /* 6: on a phone a ticket's Add to calendar / Get directions put the icon over a one-line label instead of breaking the label in two. */
 @media (max-width:520px){
-  body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns :is(.cu-tk-cal,.cu-tk-dir,.cu-tk-live),
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns :is(.cu-tk-cal,.cu-tk-dir,.cu-tk-live,.cu-tk-more),
   body:not(.view-staff) #tab-register .cu-tk-acts :is(.cu-tk-btn,.cu-tk-link){flex-direction:column;gap:4px;min-height:58px;padding:8px 4px;font-size:var(--fs-13);white-space:nowrap;overflow-wrap:normal;line-height:1.15;}
 }
 /* 8: "Pick your event" has no count beside it (markup). 9: on a phone the top bar's ticket leaves while the tab bar's
@@ -18625,3 +18625,78 @@ body:not(.view-staff) .ticket-value{text-wrap:balance;}
    of cutting it with an ellipsis; they stand on min-height, so a one-line label keeps its size. */
 body .type-grid .toggle-btn,body .cw-seg .toggle-btn{white-space:normal;text-overflow:clip;overflow-wrap:anywhere;}
 body.view-staff .staff-tabbar .tb-btn span{white-space:normal;text-overflow:clip;overflow-wrap:anywhere;text-align:center;line-height:1.15;}
+
+/* ══ bk9: the rider's booking ticket (2026-12-09, research_notes/Bookings cards and Wallet pass 2026-12-09) ══════════
+   One number, one Total, the locker as a chip, three buttons and More, the waitlist without a number, one numeral style on
+   every theme, the seven white tickets told apart by a band and a mark, the reference and the live clock under the code,
+   and the home tab's today card in its ride's theme. */
+/* 1: a party's range on one line */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-num.cu-num-m:not(.tk-title){white-space:nowrap;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-num-block{min-width:0;}
+/* 6: one numeral on every ticket: the same face and weight whatever the theme; colour, mark and art carry the event */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th[class*="th-"] .ticket-num,
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .ticket-num{font-family:inherit;font-weight:800;font-style:normal;letter-spacing:-1px;}
+/* 11: a long title stops at two lines (the whole title is in Details) */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .ticket-num.tk-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;
+  font-size:var(--fs-26);line-height:1.15;letter-spacing:normal;overflow-wrap:anywhere;}
+body:not(.view-staff) .tk-full-title{padding:10px 0 4px;font-size:var(--fs-15);font-weight:700;line-height:1.35;}
+/* 11: the approval ride's corner says Awaiting approval, readable, with a clock */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .qr-hold.tk-appr-hold{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .qr-hold.tk-appr-hold span{font-size:var(--fs-13);font-weight:700;line-height:1.3;color:var(--ink-2);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .qr-hold.tk-appr-hold{color:var(--night-ink-2);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .qr-hold.tk-appr-hold span{color:var(--night-ink);}
+/* 5: the waitlist leads with its words, and its code keeps the corner's size */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-wl .wl-loud{font-size:var(--fs-17);font-weight:800;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-wl .ticket-right{flex-shrink:0;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-wl .ticket-num-block{min-width:0;}
+/* 12: the reference under the code */
+body:not(.view-staff) .tk-ref{align-self:stretch;margin-top:-2px;text-align:center;font-size:var(--fs-12);font-weight:700;letter-spacing:.3px;font-variant-numeric:tabular-nums;color:var(--ink-2);user-select:all;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .tk-ref{color:var(--night-ink-2);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-qr-big{flex-direction:column;align-items:center;gap:8px;}
+/* 13: the clock that ticks under today's code */
+body:not(.view-staff) .tk-clock{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-20);font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .tk-clock{color:var(--night-ink);}
+body:not(.view-staff) .tk-clock-dot{width:8px;height:8px;border-radius:50%;background:var(--go);animation:tkClockBeat 1s steps(2,jump-none) infinite;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .tk-clock-dot{background:var(--neon);}
+@keyframes tkClockBeat{from{opacity:1}to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){body:not(.view-staff) .tk-clock-dot{animation:none;}}
+/* 2: the Total with Pay at the booth (or Paid) beside it; Paid reads as done, never in an alarm colour */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .cu-tk-total{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .cu-tk-total-v{order:3;margin-inline-start:auto;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .cu-tk-total :is(.cu-pay-due,.cu-pay-ok){order:2;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .cu-pay-ok{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .cu-pay-ok{color:var(--night-ink-2);}
+/* 3: the locker as a chip in the ticket's own inks */
+body:not(.view-staff) .lk-chip{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 12px;border-radius:var(--r-pill);background:var(--card-2);color:var(--ink);font-weight:600;}
+body:not(.view-staff) .lk-chip .lk-code{color:inherit;font-weight:800;}
+body:not(.view-staff) .lk-chip-sep{opacity:.6;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .lk-tk .cu-tk-ad{flex-wrap:wrap;row-gap:8px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .lk-tk .cu-tk-ad>.cu-tk-ad-name{flex:1 1 100%;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .lk-tk .cu-tk-ad>.cu-tk-ad-name:only-of-type+bdi,body:not(.view-staff) :is(#tab-myrides,#tab-register) .lk-tk .cu-tk-ad>bdi:last-child{margin-inline-start:auto;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .lk-chip{background:var(--night-2);color:var(--night-ink);box-shadow:inset 0 0 0 1px var(--night-line);}
+/* 4: the face's buttons: Live map on the ride day takes its own row, then Directions and More side by side */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns{display:flex;flex-wrap:wrap;gap:8px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns>*{flex:1 1 0;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns>.cu-tk-live{flex-basis:100%;}
+body:not(.view-staff) .tk-acts-list{display:grid;gap:10px;padding:4px 20px 20px;}
+body:not(.view-staff) .tk-acts-list .tk-act{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;font-size:var(--fs-15);font-weight:600;}
+body:not(.view-staff) .tk-acts-dlg .chrome-dt{overflow-wrap:anywhere;}
+body:not(.view-staff) .kt-pick-list{display:grid;gap:10px;padding:4px 20px 20px;max-height:70vh;overflow:auto;}
+body:not(.view-staff) .kt-tk-pick .kt-pick-open{width:100%;min-height:48px;}
+/* 4: the chat's corner button never rests on a ticket's last button: the page keeps room under it */
+body:not(.view-staff):has(#cht-fab:not([hidden])) #tab-myrides::after{content:"";display:block;height:84px;}
+/* 7: the seven white tickets told apart: a band across the top in the kind's colour and its drawn mark beside the logo */
+body:not(.view-staff) .ev-saturday{--tk-band:var(--k-sat);}
+body:not(.view-staff) .ev-wed{--tk-band:#1F5FA8;}
+body:not(.view-staff) .ev-fri{--tk-band:#8A5A00;}
+body:not(.view-staff) .ev-event{--tk-band:#8C3B6E;}
+body:not(.view-staff) .ev-workshop{--tk-band:#5B3FA8;}
+body:not(.view-staff) .ev-testride{--tk-band:#C2410C;}
+body:not(.view-staff) .ev-defe5k{--tk-band:#A22B63;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th:is(.ev-saturday,.ev-wed,.ev-fri,.ev-event,.ev-workshop,.ev-testride,.ev-defe5k),
+body:not(.view-staff) .land-today.tk-th:is(.ev-saturday,.ev-wed,.ev-fri,.ev-event,.ev-workshop,.ev-testride,.ev-defe5k){border-top:6px solid var(--tk-band);}
+body:not(.view-staff) .ticket-num-block>.tk-logo:has(+.tk-kmark){display:inline-block;vertical-align:middle;}
+body:not(.view-staff) .tk-kmark{display:inline-grid;place-items:center;vertical-align:middle;width:32px;height:32px;margin:0 0 10px;margin-inline-start:10px;border-radius:50%;background:var(--tk-band,var(--go));color:var(--paper);}
+/* 14: the home tab's today card in its ride's theme (the theme rules above name .land-today.tk-th too) */
+body:not(.view-staff) .land-today.tk-th .land-today-go{color:var(--night);}
+body:not(.view-staff) .land-today.tk-th.wl{border:1.5px dashed var(--amber-2);}

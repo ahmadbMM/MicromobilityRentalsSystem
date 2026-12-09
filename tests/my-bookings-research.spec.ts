@@ -101,7 +101,8 @@ test.describe('@customer:bookings today at the desk', () => {
     const [a, b] = [page.locator('#tab-myrides .ticket-card').nth(0), page.locator('#tab-myrides .ticket-card').nth(1)];
     await expect(a.locator('.cu-tk-live')).toHaveAttribute('href', `https://micromobility.sa/live?session=t0`);
     await expect(b.locator('.cu-tk-live')).toHaveCount(0);
-    await b.getByRole('button', { name: 'Share' }).click();
+    await b.getByRole('button', { name: 'More' }).click(); // bk9 #4: Share is in More
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Share' }).click();
     const sh = await page.evaluate(`window.__shared`) as { text: string; url: string };
     expect(sh.text).toContain('Jeddah Corniche Circuit');
     expect(sh.text).toContain('9 PM');
@@ -131,14 +132,16 @@ test.describe('@customer:bookings the ticket\'s parts', () => {
   test('a waitlisted booking is left, not cancelled', async ({ page }) => {
     await open(page, [jcc('u3', off(3))], [bk('u3', off(3), { status: 'waitlist' })]);
     const card = page.locator('#tab-myrides .ticket-card').first();
-    await card.getByRole('button', { name: 'Leave waitlist' }).click();
+    await card.getByRole('button', { name: 'More' }).click();
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Leave waitlist' }).click();
     await expect(page.locator('#cancel-reason-modal .dk-cr-go')).toHaveText('Leave waitlist');
   });
 
   test('offline, a change is refused in a centred dialog before any reason is asked', async ({ page }) => {
     await open(page, [jcc('u5', off(5))], [bk('u5', off(5))]);
     await page.context().setOffline(true);
-    await page.locator('#tab-myrides .ticket-card').first().getByRole('button', { name: 'Cancel' }).click();
+    await page.locator('#tab-myrides .ticket-card').first().getByRole('button', { name: 'More' }).click();
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Cancel' }).click();
     await expect(page.locator('#confirm-modal [role="dialog"]')).toContainText('You’re offline. Connect to the internet to change this booking.');
     await expect(page.locator('#cancel-reason-modal')).toBeHidden();
     await page.context().setOffline(false);
@@ -172,7 +175,7 @@ test.describe('@customer:bookings the ticket\'s parts', () => {
     await page.context().route('**/api/ics', (r) => r.fulfill({ status: 200, contentType: 'text/calendar', body: 'BEGIN:VCALENDAR\r\nEND:VCALENDAR' }));
     const [req] = await Promise.all([
       page.context().waitForEvent('request', (r) => r.url().endsWith('/api/ics')),
-      page.locator('#tab-myrides .cu-tk-cal').click(),
+      page.locator('#tab-myrides .cu-tk-more').click().then(() => page.locator('#confirm-modal .tk-act-cal').click()),
     ]);
     expect(req.method()).toBe('POST');
     const body = new URLSearchParams(req.postData() || '');

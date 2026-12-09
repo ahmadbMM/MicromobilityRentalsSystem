@@ -60,7 +60,7 @@ test('the card is the rider\'s: the account\'s riders on one ticket, its code dr
   const card = frame(page).locator('.ticket-card');
   await expect(card).toContainText('Rider q1');
   await expect(card).toContainText('Rider q2');
-  await expect(card.locator('.ticket-num')).toHaveText(/#1\s*–\s*#2/);
+  await expect(card.locator('.ticket-num')).toHaveText(/^#1–2$/);
   await expect(card.locator('.cu-qr-box.cv canvas.qr-cv')).toHaveCount(1); // the code painted on its canvas, as on the rider's page
   for (const sel of ['.cu-tk-btns', '.wallet-slot', '.cu-tk-actions', '.cw-pay-slot']) await expect(card.locator(sel)).toHaveCount(0);
   // a rider's page: no view-staff on its body, nothing moving

@@ -357,7 +357,7 @@ test.describe('@customer:arena Arena Heros Hybrid Race', () => {
     expect(html).toContain('Elite');
     expect(html).not.toContain('6.1 km');
     expect(html).toContain('Transfer the amount and upload the receipt');
-    expect(html).toContain('Change details');
+    expect(html).toMatch(/_tkActsOpen.{0,60}vled/); // bk9 #4: Change details is in the ticket's More
     expect(html).not.toContain('buy one');
     expect(html).not.toContain('Pay at the booth');
     // Change details: the name, email and mobile as entered, and the division while alone in the team

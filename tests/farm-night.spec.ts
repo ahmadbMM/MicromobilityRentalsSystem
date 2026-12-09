@@ -186,7 +186,7 @@ test.describe('@customer:farm Farm House Night', () => {
     // its countdown runs to arrival, then to dinner
     expect(await page.evaluate(`_cdAttr(allSessions().find(x=>x.id==='${FH}'),'2099-11-19')`)).toMatch(/:fhCdArrive\|\d+:fhCdDinner$/);
     await expect(tk).not.toContainText(/\bbike\b/i);
-    await expect(page.locator('#tab-myrides .cu-act88', { hasText: 'Edit' })).toHaveCount(1);
+    expect(await page.locator('#tab-myrides .cu-tk-more').getAttribute('data-on-click')).toContain('fhdrop'); // bk9 #4: Edit is in More
   });
 
   // micromobility.sa/farmhouse (the user, 2026-11-15): the night is closed in the app and booked on that page with a
@@ -204,7 +204,8 @@ test.describe('@customer:farm Farm House Night', () => {
       if (r.url().includes('/rest/v1/rpc/customer_create_booking') || /\/rest\/v1\/queue_entries/.test(r.url())) adds.push(r.url());
     });
     await page.evaluate(`setCustTab('myrides')`);
-    await page.locator('#tab-myrides .fh-drop-open').click();
+    await page.locator('#tab-myrides .cu-tk-more').click();
+    await page.locator('#confirm-modal .tk-act-fhdrop').click();
     // the pop-up, not the booking flow: who is on the booking, no number, the account holder never taken off alone
     expect(await page.evaluate('S.custTab')).toBe('myrides');
     const dlg = page.locator('#confirm-modal .fh-drop');
@@ -238,8 +239,9 @@ test.describe('@customer:farm Farm House Night', () => {
     await custBoot(page, { 'rpc:my_bookings': mine, queue_entries: mine });
     await page.evaluate(`setCustTab('myrides')`);
     await expect(page.locator('#tab-myrides .ticket-card').first()).toHaveClass(/\bth-farm\b/);
-    await expect(page.locator('#tab-myrides .cu-act88', { hasText: 'Edit' })).toHaveCount(0);
-    await expect(page.locator('#tab-myrides .cu-act88', { hasText: 'Cancel' })).toHaveCount(1);
+    const acts = await page.locator('#tab-myrides .cu-tk-more').getAttribute('data-on-click'); // bk9 #4: More holds them
+    expect(acts).not.toContain('fhdrop');
+    expect(acts).toContain('cancel');
   });
 
   test('micromobility.sa/farmhouse\'s Forgot password comes back to the page', async ({ page }) => {

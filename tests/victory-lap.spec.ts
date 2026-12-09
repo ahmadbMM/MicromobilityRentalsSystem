@@ -140,7 +140,7 @@ test.describe('@customer:vlap Victory Lap', () => {
     expect(html).toContain('Waiting for your partner');
     expect(html).toContain('Send the code');
     expect(html).toContain('Do you already have a ticket, or would you like to buy one?');
-    expect(html).toContain('Change details');
+    expect(html).toMatch(/_tkActsOpen.{0,60}vled/); // bk9 #4: Change details is in the ticket's More
   });
 
   // The owner, 2026-10-23: once booked, "Do you already have a ticket, or would you like to buy one?" before the

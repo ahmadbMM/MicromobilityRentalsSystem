@@ -535,13 +535,13 @@ test('it reads the same whether or not the takeover is up', async ({ page }) => 
     card.querySelectorAll('*').forEach((el) => {
       const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim())
         .map((n) => n.textContent.trim()).join(' ');
-      const key = /^(Road|Riders ·|Total|Pay at the booth)$/.test(own) ? own : /^\u2066\u20C1\u00A075\u2069$/.test(own) ? 'price' : '';
+      const key = /^(Road|Total|Pay at the booth)$/.test(own) ? own : /^\u2066\u20C1\u00A075\u2069$/.test(own) ? 'price' : '';
       if (key && !out[key]) out[key] = getComputedStyle(el).color;
     });
     return out;
   })()`) as Promise<Record<string, string>>;
   const onPaper = await inks();
-  expect(Object.keys(onPaper).sort()).toEqual(['Pay at the booth', 'Riders ·', 'Road', 'Total', 'price']);
+  expect(Object.keys(onPaper).sort()).toEqual(['Pay at the booth', 'Road', 'Total', 'price']);
   await page.evaluate(`document.body.classList.add('snd96');renderMyRides();`);
   expect(await inks()).toEqual(onPaper);
 });
@@ -652,7 +652,8 @@ test('Edit on a National Day booking opens the ride, and saving it is an edit, n
   await page.goto('/');
   await waitForSb(page);
   await page.evaluate(`setCustTab('myrides')`);
-  await page.locator('.ticket-card button', { hasText: 'Edit' }).first().click();
+  await page.locator('.ticket-card .cu-tk-more').first().click(); // bk9 #4: Edit is in More
+  await page.locator('#confirm-modal .tk-act-edit').click();
   expect(await page.evaluate(`[S.selEvent,S.selSession,S.regStep]`)).toEqual(['snd96', 'snd1', 2]);
   expect(await page.evaluate(`document.body.classList.contains('snd96')`)).toBe(true);
   // the review step's button is the edit's own save, as the rider would press it

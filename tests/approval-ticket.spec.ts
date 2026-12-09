@@ -38,7 +38,7 @@ const qr = (p: import('@playwright/test').Page) => p.locator('#tab-myrides svg[r
 test('while the list is being decided: no code, and the card says why', async ({ page }) => {
   const card = await myBookings(page, [satur()], [row()]);
   await expect(card.locator('.qr-hold')).toBeVisible();
-  await expect(card.locator('.qr-hold')).toContainText(/once your place is confirmed/i);
+  await expect(card.locator('.qr-hold')).toHaveText('Awaiting approval'); // bk9 #11: a readable block, no 10px placeholder
   await expect(qr(page)).toHaveCount(0);
   await expect(card.locator('.appr-ok')).toHaveCount(0);
 });

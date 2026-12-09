@@ -1677,6 +1677,49 @@ opens whenever, the cancel dialog says nothing about where money goes, and no-sh
   and explicit Gregorian calendar and Latin digits for Arabic (`LANGS[].locale`).
 - `tests/my-bookings-research.spec.ts`.
 
+## The booking ticket after the Bookings research (bk9, 2026-12-09)
+
+From reports/Bookings tickets and Wallet pass 2026-12-09.md, items 1-9 and 11-14 (10, "You're next", left exactly as it
+was). `renderBookingTicket(entries,opts)` keeps its signature; the staff Booking card (opts.card) keeps Details open and
+shows no More button and no clock. Spec: tests/bk9-ticket.spec.ts.
+- **Number once (1):** the big number only. A one-rider ticket has no "Riders · #n" line and no #n chip on its row; a
+  party keeps "Riders" (no number) and each row's chip. A consecutive range is `#53–55`, nowrap (the circuit's `cu-num-m`
+  clamp divides by 3.9 so it fits beside the corner QR; its allow-list/baseline entries moved with it).
+- **Money once (2):** one Total = rides + add-ons (not the locker line) + lockers (`_lkTkDue`: each booking's locker fee
+  or its reservation's price, plus the evening's own lockers not paid). Pay at the booth / Paid / On the house sits once
+  beside the Total; a party's rows show their own amounts only when price or paid state differ (`_rowMoney`). Paid is a
+  tick in the ticket's quiet ink, never `--neon` (red on some themes).
+- **Locker (3):** `_lkChip` "Locker 7 · 6–8 PM" in `--night-2`/`--night-ink` on themed tickets; the "Locker" heading went.
+- **Face (4):** Live map (ride day, its own row), Directions, More. More (`_tkActsOpen(id,codes)`) is a centred
+  confirm-modal pop-up titled with the booking's event and date: Calendar (not on a waitlist), Share, then (opts.actions
+  and a waiting/waitlist row) Victory Lap edit / Edit / Farm drop / Reschedule / Cancel or Leave waitlist, each under the
+  rules its old button had. `_tkActGo` closes it and calls the old handler; Share stays open and says Copied without a
+  share sheet. Wallet buttons unchanged. With the chat button shown, #tab-myrides keeps 84px under its last ticket.
+  `_stcSeek` (the reminder link /my-bookings?tk=) now finds a ticket by its More button and scrolls far enough to show
+  its "Still coming?" row. Specs that pressed Share/Cancel/Edit/Calendar on the face now go through More.
+- **Waitlist (5):** no `.ticket-num`, "On the waitlist" leads (fs-17), the wlPosNoNumMsg paragraph is gone (the
+  collection-time line is the one line), the corner QR keeps 132px, no Total and no row amounts.
+- **Numeral (6):** every theme's `.ticket-num` is the card's own family, 800, upright (Marcellus, Chakra Petch, Rubik and
+  italic dropped for the number only); sizes unchanged (the circuit keeps its owner-asked large number).
+- **White themes (7):** saturday/wed/fri/event/workshop/testride/defe5k wear `--tk-band` as a 6px top border and a drawn
+  mark (`TK_KMARK` via `_tkKindMark`) beside the logo.
+- **Forms off the ticket (8):** KAUST race: a "Pick your race" button / Change opens `_ktPickOpen` (centred, radiogroup);
+  picking saves and closes (`_ktRaceEdit` is gone). Blood: `_bldTkHtml(e,s,past,'face'|'more')`: club + reward code on the
+  face, requirements, Read more and the paragraph in Details.
+- **Facts once (9):** a gathering ride's place line no longer repeats "Gathering at"; the paint ticket's know-box keeps
+  What only (`_tpKnowHtml(s,true)`).
+- **Approval header (11):** the corner says "Awaiting approval" (tkAwaitAppr, fs-13, a clock) instead of the 10px
+  placeholder; the arena's hold is unchanged. A `_noNum` title is `.tk-title`, clamped to two lines; a title over 28
+  characters is repeated whole at the top of Details (`.tk-full-title`).
+  ticketQrHold and ticketGatherAt were left unused and pruned from every language.
+- **Reference (12):** `_tkRefHtml` prints `bookingRef` (the QR payload, which the desk's find box takes) under the corner
+  and the large code, LTR-isolated; a waitlist prints the number-free `MMC-<id>` (the find box reads it the same way).
+- **Clock (13):** `_tkClockHtml` under the ride day's large code: hh:mm:ss Riyadh (`_fmtD` en-GB h23), `role="timer"`
+  with `aria-live="off"`, one 1s interval for all clocks, stopped while hidden or when none is left; the dot's blink stops
+  under reduced motion.
+- **Home today card (14):** `_todayCardHtml` adds `_evClass` + `_tkThemeCls`; every whole-card theme rule names
+  `.land-today.tk-th.th-*` beside the ticket's selector (a new theme must add both), its Show button inks in `--night`.
+
 ## Less like a template, second pass (2026-10-10)
 
 The owner asked again for the rider app to look less AI-made. A re-audit found the features added after the

@@ -39,7 +39,7 @@ test('after Publish: a rider on the list sees their booking number, under "Booki
   const card = await myBookings(page, [satur({ hide_queue: false })], [row()]);
   await expect(card.locator('.ticket-num')).toHaveText('#12');
   await expect(card.locator('.ticket-num-label')).toHaveText('Booking number');
-  await expect(card.locator('.cu-tr-num')).toHaveText('#12');
+  await expect(card.locator('.cu-tr-num')).toHaveCount(0); // bk9 #1: the number once, at the top
   expect(await page.evaluate(`bookingRef(getQueue().find(e=>e.id==='bk1'))`)).toBe('MMC-bk1'); // the QR stays number-free
 });
 

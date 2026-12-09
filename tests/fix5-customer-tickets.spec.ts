@@ -30,7 +30,7 @@ test.describe('@customer:bookings fix5 tickets', () => {
     const asked: string[] = [];
     page.on('request', (r) => { if (r.url().includes('customer_waitlist_ranks')) asked.push(r.url()); });
     await myRides(page, { 'rpc:customer_waitlist_ranks': [{ entry_id: 'c', rank: 2 }] });
-    await expect(page.locator('#tab-myrides .wl-note').first()).toContainText('in line for a place');
+    await expect(page.locator('#tab-myrides .wl-note')).toHaveCount(0); // bk9 #5: the paragraph went, the label leads
     await expect(page.locator('#tab-myrides .ticket-num-label.wl-loud').first()).toHaveText('On the waitlist');
     await expect(page.locator('#tab-myrides')).not.toContainText(/number 2|number 7|in line:/i);
     expect(asked).toEqual([]);
@@ -38,7 +38,7 @@ test.describe('@customer:bookings fix5 tickets', () => {
 
   test('with no rank from the server the ticket says only that the rider is in line', async ({ page }) => {
     await myRides(page, { 'rpc:customer_waitlist_ranks': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.customer_waitlist_ranks in the schema cache' } } });
-    await expect(page.locator('#tab-myrides .wl-note').first()).toContainText('in line for a place');
+    await expect(page.locator('#tab-myrides .ticket-num-label.wl-loud').first()).toHaveText('On the waitlist');
     await expect(page.locator('#tab-myrides')).not.toContainText('number 7');
     await expect(page.locator('#tab-myrides .ticket-num-label.wl-loud').first()).not.toContainText('number');
   });

@@ -114,7 +114,7 @@ test.describe('@customer:bookings Running late on the ticket', () => {
     // the Saturday ride, inside its window, booking by booking
     await page.clock.setFixedTime(at('05:00'));
     const paint = (js: string) => page.evaluate(`(()=>{const e=S.queue.find(x=>x.id==='q2'),s=S.sessions.find(x=>x.id==='${SAT}');${js};renderMyRides();})()`);
-    const st = page.locator('#tab-myrides .ticket-card').filter({ has: page.locator('.cu-tk-share[data-on-click*="q2"]') });
+    const st = page.locator('#tab-myrides .ticket-card').filter({ has: page.locator('.cu-tk-more[data-on-click*="q2"]') });
     await paint(`e.status='waiting'`);
     await expect(st.locator('.rl-btn')).toHaveCount(1);
     await paint(`e.status='waitlist'`);

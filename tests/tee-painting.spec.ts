@@ -119,11 +119,12 @@ test.describe('@customer:paint Tee Painting Workshop', () => {
     await page.evaluate(`setCustTab('myrides')`);
     const tk = page.locator('#tab-myrides .ticket-card').first();
     await expect(tk).toHaveClass(/\bth-paint\b/);
-    await expect(tk.locator('.tp-know')).toContainText('Red Mug Caffe');
-    await expect(tk.locator('.tp-know')).toContainText('3 PM - 6 PM');
+    await expect(tk.locator('.tp-know')).not.toContainText('Red Mug Caffe'); // bk9 #9: where and when are on the date line
+    await expect(tk.locator('.tk-when')).toContainText('Red Mug Caffe');
+    await expect(tk.locator('.tk-when')).toContainText('3 PM - 6 PM');
     await expect(tk.locator('.tp-know')).toContainText('Paint and colour your own MicroMobility T-shirt');
-    await expect(tk.locator('.cu-tr-money')).toContainText('130');
-    await expect(tk.locator('.cu-pay-due')).toHaveText('Pending');
+    await expect(tk.locator('.cu-tk-total-v')).toContainText('130'); // bk9 #2: the money once, on the Total
+    await expect(tk.locator('.cu-tk-total .cu-pay-due')).toHaveText('Pending');
     await expect(tk).not.toContainText(/booth/i);
     await expect(tk).not.toContainText(/\bbike\b/i);
     await expect(tk.locator('a.cu-tk-dir')).toHaveAttribute('href', MAP);

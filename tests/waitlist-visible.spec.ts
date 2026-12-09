@@ -32,15 +32,15 @@ test.describe('a rider on the waitlist', () => {
     await page.evaluate(`showView('customer');setCustTab('myrides')`);
 
     const card = page.locator('#tab-myrides').first();
-    await expect(card).toContainText('#3');                    // the number, not the word in its place
+    await expect(card.locator('.ticket-num')).toHaveCount(0);  // bk9 #5: no big number on a waitlist (it read as a place in line)
+    await expect(card.locator('.tk-ref').first()).toHaveText(/^MMC-/); // the reference to quote at the desk
     await expect(page.locator('.ticket-num-label.wl-loud').first()).toContainText(/waitlist/i);
     // the label says it (a status badge beside it only repeated the word, 2026-09-30) ...
     await expect(page.locator('#tab-myrides .badge-waitlist')).toHaveCount(0);
     // ... and they are told what it means and that nothing is held yet, never which number in the line
     // they are (the owner, 2026-11-10: "don't tell customers how much is their number in line")
     await expect(page.locator('.ticket-num-label.wl-loud').first()).toHaveText('On the waitlist');
-    await expect(page.locator('.wl-note').first()).toContainText('in line for a place');
-    await expect(page.locator('.wl-note').first()).toContainText('Nothing is held for you yet');
+    await expect(page.locator('#tab-myrides .wl-note')).toHaveCount(0); // bk9 #5: one short line at most, the label says it
     await expect(page.locator('#tab-myrides')).not.toContainText(/number 1|in line:/i);
   });
 });
