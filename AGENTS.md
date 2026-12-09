@@ -2712,8 +2712,9 @@ knows it). KIND_TRAITS: no bike, no breakfast, but it GATHERS: `_time` is "arriv
   under `:is(#cu,*)`. Arabic and Urdu keep their own faces. The countdown's pop-up names the bikes with no price.
 - **Logo and cut (2026-12-09, the user: "use this logo instead of the one you made up ... make it more themed like
   t100"):** T100's own logo, from the file the user gave: `assets/t100-logo.svg` is the whole lockup (white, with TRIATHLON
-  WORLD TOUR; the timer and the pop-up's head, `_t1LogoImg`), `T1_LOGO_D` the T100 alone (`_t1MarkHtml`, in the text's
-  colour; `assets/t100-mark.svg` for the ticket; the T100 medal carries it, T50/T25 keep lettering). Never redraw it.
+  WORLD TOUR; the timer and the pop-up's head, `_t1LogoImg`), `assets/t100-mark.svg` the T100 alone (`_t1MarkHtml`, a
+  mask in the text's colour; the ticket; an `<image>` on the T100 medal, T50/T25 keep lettering). Files, not a string in
+  app.js (the customer half's size budget; CI measures about 2 KB over a local build). Never redraw it.
   The logo's forward slant is taken by the timer's cells, the buttons and the headings' bars (`--t1-cut`, a clip-path).
 
 The user, 2026-12-09. The T100 Triathlon World Tour's Jeddah race, 16-17 April 2027. Ride kind `t100r` (id suffix `-t1`),

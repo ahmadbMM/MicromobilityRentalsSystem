@@ -467,12 +467,12 @@ test.describe('@customer:account badges', () => {
     await expect(pop).toContainText('T100 Finisher');
     await expect(pop).toContainText('Finished the 100km Triathlon at the Saudi Arabia T100 in Jeddah'); // its words name the race and the event since 2026-12-09
     await expect(pop.locator('svg.badge-pop-ic.bdg-race')).toHaveCount(1);
-    await expect(pop.locator('svg.badge-pop-ic path.bdg-t1l')).toHaveCount(1); // the T100 medal carries T100's own logo (2026-12-09)
+    await expect(pop.locator('svg.badge-pop-ic image.bdg-t1l')).toHaveCount(1); // the T100 medal carries T100's own logo (2026-12-09)
     // One badge in three levels (2026-10-09): T100 brings T25 and T50 with it, each its own medal.
     await expect(pop.locator('.badge-pop-lvn')).toHaveText('Level 3 of 3');
     await expect(pop.locator('.badge-lvl.on')).toHaveCount(3);
     await expect(pop.locator('.badge-lvl svg.bdg-race text:first-of-type')).toHaveText(['T25', 'T50']);
-    await expect(pop.locator('.badge-lvl svg.bdg-race path.bdg-t1l')).toHaveCount(1);
+    await expect(pop.locator('.badge-lvl svg.bdg-race image.bdg-t1l')).toHaveCount(1);
     await pop.getByRole('button', { name: 'Close' }).click();
     const tile = page.locator('#tab-account .mr-badges .mr-badge.ladder', { hasText: 'T100 Finisher' });
     await expect(tile).not.toHaveClass(/locked/);

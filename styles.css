@@ -17223,7 +17223,8 @@ body:not(.view-staff) .ev-t100r:not(.landing-event-card){--ev:#02162d;--ev-rgb:2
 html[data-staff-theme="dark"] body.view-staff .ev-t100r{--ev:#00ffca;--ev-rgb:0,255,202;}
 body.t100-skin:not(.view-staff),.ticket-card.th-t100r,#race-gate .t1-gate,.t1-pop,.t1-info,.t1-card{--kt-blue:#02162d;--kt-blue-dk:#02162d;--kt-navy:#02162d;--kt-ink-2:#304c6d;--kt-sky:#e6fffa;--kt-sky-2:#f4fffd;--kt-sea:#00c9a0;--kt-sea-dk:#008689;}
 /* the name and the lines */
-.t1-mark{display:block;flex:none;font-size:var(--fs-26,26px);height:.78em;width:auto;aspect-ratio:200/38.5;color:#fff;}
+.t1-mark{display:block;flex:none;font-size:var(--fs-26,26px);height:.78em;width:auto;aspect-ratio:200/38.5;color:#fff;background:currentColor;-webkit-mask:url(/assets/t100-mark.svg) center/contain no-repeat;mask:url(/assets/t100-mark.svg) center/contain no-repeat;}
+@media(forced-colors:active){.t1-mark{background:CanvasText;}}
 .t1-logo{display:block;flex:none;font-size:var(--fs-26,26px);height:1.5em;width:auto;aspect-ratio:200/61;}
 .t1-mark-img{height:20px;width:auto;flex:none;display:block;}
 .t1-lines{position:absolute;z-index:-1;inset-inline:0;bottom:0;width:100%;height:34px;pointer-events:none;}
