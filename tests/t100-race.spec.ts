@@ -1,0 +1,202 @@
+import { test, expect, type Page } from '@playwright/test';
+import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows } from './helpers/supabase';
+
+// The Saudi Arabia T100 race registration (the user, 2026-12-09): a date inside MicroMobility Experiences that every rider
+// sees once staff turn its switch on, registered by community members and holders of the T100 tag. A timer and a card lead
+// the home page. The race step is the KAUST Triathlon's with T100's races; a bike is rented at the circuit's prices (or
+// staff's own for this race) or the rider's own; Road Carbon says "subject to availability"; after the booking a pop-up
+// shows the code MICROMOBILITY15 and the way to T100's registration.
+
+const T1 = '2099-04-16-t1';
+const REG = 'https://in.registrations.protriathletes.org/saudi-arabia-t100-2027';
+const t100 = {
+  id: T1, session_date: '2099-04-16', day: 'Thursday', status: 'open', capacity: 500, created_at: 1,
+  event_kind: 'community', ride_kind: 't100r', needs_approval: false, hide_queue: true, spots: 500, open_to_all: false,
+  paid_ride: false, location: 'Jeddah', bike_slots: '{"_time":"06:00 - 18:00"}',
+};
+const sat = {
+  id: '2099-04-18-2', session_date: '2099-04-18', day: 'Saturday', status: 'open', capacity: 120, created_at: 1,
+  event_kind: 'community', ride_kind: 'saturday', needs_approval: true, hide_queue: true, spots: 120, open_to_all: false,
+  bike_slots: '{"_time":"06:00 - 06:30"}',
+};
+const ON = [{ key: 't100.on', value: true }, { key: 't100.at', value: '2099-04-16T00:00:00+03:00' }];
+
+async function custBoot(page: Page, fx: Record<string, unknown> = {}, member = true, on = true) {
+  await stubSupabase(page, { sessions: [t100, sat], queue_entries: [], site_content: on ? ON : [], 'rpc:community_member': member, 'rpc:t100_member': member, ...fx });
+  await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', email: 'sara@example.com', birth_date: '1995-05-05', height: 170 });
+  await page.goto('/');
+  await waitForSb(page);
+  await page.evaluate(`_t1PubSet(${JSON.stringify(on ? { on: true, at: '2099-04-16T00:00:00+03:00' } : { on: false })});goLanding()`);
+}
+
+test.describe('@customer:t100r Saudi Arabia T100', () => {
+  test('a kind of its own beside the KAUST Triathlon: bike-free row, race step, shown to everyone', async ({ page }) => {
+    await custBoot(page, {}, false);
+    const k = await page.evaluate(`(()=>{const s=allSessions().find(x=>x.id==='${T1}');
+      return {kind:_rideKind(s),t1:_isT1(s),fam:_isKtri(s),kaust:_isKaust(s),bike:_needsBike(s),approval:_isApprovalRide(s),info:_infoShowSess(s),reg:_isRaceRegSess(s),steps:_regSteps(s),wallet:_walletOk(s,[]),races:_ktRaces(s).map(r=>r[0])};})()`);
+    expect(k).toEqual({ kind: 't100r', t1: true, fam: true, kaust: false, bike: false, approval: false, info: true, reg: true, steps: [1, 2, 3], wallet: false,
+      races: ['t100', 't100_relay', 'sprint', 'sprint_relay', 'run5k', 'run1k'] });
+  });
+
+  test('switch off: no timer, no card, no date, no way in', async ({ page }) => {
+    await custBoot(page, {}, true, false);
+    await expect(page.locator('#land-events .landing-events-grid')).toBeVisible();
+    await expect(page.locator('.t1-hero')).toHaveCount(0);
+    await page.evaluate(`selectEvent('community')`);
+    await expect(page.locator('#tab-register .sess-card').first()).toBeVisible();
+    await expect(page.locator('#tab-register .sess-card.t1-card')).toHaveCount(0);
+    expect(await page.evaluate(`_t1Gate()`)).toBe(false);
+  });
+
+  test('switch on: the timer and card lead the home page; the pop-up says what the race is', async ({ page }) => {
+    await custBoot(page);
+    const hero = page.locator('#land-events .t1-hero');
+    await expect(hero).toBeVisible();
+    expect(await page.evaluate(`document.getElementById('land-events').firstElementChild.classList.contains('t1-land')`)).toBe(true);
+    await expect(hero.locator('.t1-cd-c')).toHaveCount(4);
+    await expect(hero).toContainText('16-17 April 2027');
+    // it ticks
+    const s0 = await hero.locator('[data-t1cd="3"]').textContent();
+    await expect.poll(() => hero.locator('[data-t1cd="3"]').textContent(), { timeout: 4000 }).not.toBe(s0);
+    await hero.click();
+    const info = page.locator('#confirm-modal .t1-info');
+    await expect(info).toBeVisible();
+    await expect(info.locator('.t1-i-race')).toHaveCount(6);
+    await expect(info).toContainText('2 km swim · 80 km bike · 18 km run');
+    await expect(info).toContainText('750 m swim · 20 km bike · 5 km run');
+    await expect(info.locator('.t1-code-v')).toHaveText('MICROMOBILITY15');
+    await expect(info).toContainText('Road Carbon');
+    await expect(info.locator('.t1-info-go')).toBeVisible();
+  });
+
+  test('a member registers: T100 races, Road Carbon note, then the code and the way to T100', async ({ page }) => {
+    const sent: { u: string; b: unknown }[] = [];
+    page.on('request', (r) => { const m = /rpc\/(customer_set_tri_race|customer_set_race_reg)/.exec(r.url()); if (m) sent.push({ u: m[1], b: r.postDataJSON() }); });
+    await custBoot(page, { 'rpc:customer_set_tri_race': true, 'rpc:customer_set_race_reg': true });
+    const rows = await captureBookingRows(page);
+    await page.locator('#land-events .t1-hero').click();
+    await page.locator('#confirm-modal .t1-info-go').click();
+    await expect.poll(() => page.evaluate('S.selSession')).toBe(T1);
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(2);
+    await expect(page.locator('body')).toHaveClass(/\bt100-skin\b/);
+    await expect(page.locator('body')).not.toHaveClass(/\bktri-skin\b/);
+    await expect(page.locator('#tab-register .t1-flow-head')).toContainText('Saudi Arabia T100');
+    await expect(page.locator('#tab-register .kt-race[data-race]')).toHaveCount(6); // no Visitor on the T100
+    // a run asks for no bike
+    await page.locator('#tab-register .kt-race[data-race="run5k"]').click();
+    await expect(page.locator('#kt-bike-wrap')).toHaveCount(0);
+    // a relay offers "No bike needed"
+    await page.locator('#tab-register .kt-race[data-race="sprint_relay"]').click();
+    await expect(page.locator('#tab-register .kt-bk[data-bike="none"]')).toBeVisible();
+    // the Sprint: rent, Road Carbon says subject to availability
+    await page.locator('#tab-register .kt-race[data-race="sprint"]').click();
+    await expect(page.locator('#tab-register .kt-bk[data-bike="none"]')).toHaveCount(0);
+    await page.locator('#tab-register .kt-bk[data-bike="rent"]').click();
+    await page.locator('#tab-register .kt-types [data-ty="Road Carbon"]').click();
+    const cb = page.locator('#confirm-modal .kt-cb');
+    await expect(cb).toContainText('Subject to availability');
+    await cb.locator('.kt-cb-ok').click();
+    await expect(page.locator('#tab-register .t1-cb-note')).toContainText('alloy road bike');
+    // the promise to register on T100's site is required
+    await page.locator('#kt-next').click();
+    expect(await page.evaluate('S.regStep')).toBe(2);
+    await page.locator('#kt-must').check();
+    await page.locator('#kt-next').click();
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(3);
+    await expect(page.locator('#tab-register')).toContainText('Sprint Triathlon');
+    await page.locator('#reg-waiver-cb').check();
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect.poll(() => rows.length).toBe(1);
+    expect(rows[0]).toMatchObject({ session_id: T1, type_preference: 'Road Carbon', price: 0 });
+    await expect.poll(() => sent.filter((x) => x.u === 'customer_set_tri_race').length).toBe(1);
+    expect(sent.find((x) => x.u === 'customer_set_tri_race')!.b).toMatchObject({ p_id: 'c1', p_race: 'sprint' });
+    // the pop-up: the code first, the way to T100, then the question; No can be passed with Done
+    const gate = page.locator('#race-gate .rr-box.t1-gate');
+    await expect(gate).toBeVisible();
+    await expect(gate.locator('.t1-code-v')).toHaveText('MICROMOBILITY15');
+    await expect(gate).toContainText("Don't forget to use it");
+    await expect(gate.locator('a.t1-reg-link')).toHaveAttribute('href', REG);
+    await expect(gate.locator('#rr-title')).toHaveText('Have you registered on the T100 website?');
+    await gate.locator('.defe-reg-yn .toggle-btn').nth(1).click();
+    await expect(gate.locator('.pg-btn')).toBeVisible();
+    await gate.locator('.pg-btn').click();
+    await expect(page.locator('#race-gate .rr-box')).toHaveCount(0);
+  });
+
+  test('not a member and no tag: the members pop-up; a T100 tag holder who is not a member gets in', async ({ page }) => {
+    await custBoot(page, { 'rpc:t100_member': false }, false);
+    await page.locator('#land-events .t1-hero').click();
+    await page.locator('#confirm-modal .t1-info-go').click();
+    await expect(page.locator('#confirm-modal #cm-title')).toBeVisible(); // the members pop-up
+    await expect(page.locator('#confirm-modal .t1-info')).toHaveCount(0);
+    expect(await page.evaluate('S.selSession')).toBeFalsy();
+    // staff give the tag
+    await page.evaluate(`closeConfirm()`);
+    await page.route('**/rest/v1/rpc/t100_member*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }));
+    await page.locator('#land-events .t1-hero').click();
+    await page.locator('#confirm-modal .t1-info-go').click();
+    await expect.poll(() => page.evaluate('S.selSession')).toBe(T1);
+    // the holder sees that date alone inside Experiences
+    await expect(page.locator('#tab-register .sess-card.t1-card')).toHaveCount(1);
+    await expect(page.locator('#tab-register .sess-card')).toHaveCount(1);
+  });
+
+  test("staff's own prices for the race replace the circuit's, type by type", async ({ page }) => {
+    await custBoot(page);
+    const p = await page.evaluate(`(()=>{const a=[_t1Price('Road'),_t1Price('Road Carbon')];_t1PubSet({on:true,at:'2099-04-16T00:00:00+03:00',pr:{Road:120,Hybrid:''}},true);
+      return {a,b:[_t1Price('Road'),_t1Price('Road Carbon'),_t1Price('Hybrid')===priceForType('Hybrid')],base:[priceForType('Road'),priceForType('Road Carbon')]};})()`) as { a: number[]; b: unknown[]; base: number[] };
+    expect(p.a).toEqual(p.base);
+    expect(p.b).toEqual([120, p.base[1], true]);
+  });
+
+  test('My Bookings: the ticket in T100 navy with the race, the bike and the code', async ({ page }) => {
+    const mine = { id: 'q1', session_id: T1, session_day: 'Thursday', session_date: '2099-04-16', queue_num: 4, name: 'Sara Haddad',
+      phone: '+966500000001', type_preference: 'Road', size: 'M', height: 170, status: 'waiting', paid: false, price: 0,
+      registered_at: '2099-01-22T10:00:00Z', customer_id: 'c1', tri_race: 't100', race_reg: 'no' };
+    await custBoot(page, { 'rpc:my_bookings': [mine], queue_entries: [mine] });
+    await page.evaluate(`S._rrLater={q1:true};S._xg=null;renderRaceGate();setCustTab('myrides')`);
+    const tk = page.locator('#tab-myrides .ticket-card').first();
+    await expect(tk).toHaveClass(/\bth-t100r\b/);
+    await expect(tk.locator('.t1-know')).toContainText('100km Triathlon');
+    await expect(tk.locator('.t1-know')).toContainText('2 km swim · 80 km bike · 18 km run');
+    await expect(tk.locator('.t1-know')).toContainText('Payment and collection details will be sent to you before the race.');
+    await expect(tk.locator('.t1-code-v')).toHaveText('MICROMOBILITY15');
+    await expect(tk.locator('a.t1-reg-link')).toHaveAttribute('href', REG);
+  });
+});
+
+test.describe('@staff:sessions Saudi Arabia T100', () => {
+  test('the session form offers it, and Sessions > T100 race saves the switch, the timer and the prices', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const sent: { key: string; value: unknown }[] = [];
+    page.on('request', (r) => { if (r.method() === 'POST' && /\/rest\/v1\/site_content/.test(r.url())) sent.push(...[JSON.parse(r.postData() || '{}')].flat()); });
+    await stubSupabase(page, { sessions: [t100, sat], bikes: [], queue_entries: [], site_content: [] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setStaffTab('sessions');S.showAddSession=true;renderSessions()`);
+    await page.locator('#tab-sessions .ev-pick.ev-t100r').click();
+    await expect(page.locator('#tab-sessions .ev-pick.ev-t100r')).toHaveText('Saudi Arabia T100');
+    expect(await page.evaluate(`[_nsComm(),_nsSeats(),_nsKind(),_sessIdSuffix('t100r')]`)).toEqual([true, true, 't100r', '-t1']);
+    expect(await page.evaluate(`_sessShort(allSessions().find(x=>x.id==='${T1}'))`)).toBe('T100');
+    // the tag staff give
+    expect(await page.evaluate(`PRO_TAGS.some(p=>p.id==='tag_t100')&&!!TAG_BRANDS.t100`)).toBe(true);
+    // the settings pop-up
+    await page.evaluate(`S.showAddSession=false;renderSessions()`);
+    await page.locator('#tab-sessions .t1-sw-btn').click();
+    const box = page.locator('#booking-edit-modal .t1-sw');
+    await expect(box).toBeVisible();
+    await expect(box.locator('#t1sw-on')).not.toBeChecked();
+    await expect(box.locator('#t1sw-save')).toBeEnabled();
+    await box.locator('#t1sw-on').check();
+    await box.locator('#t1sw-p0').fill('120');
+    await box.locator('#t1sw-save').click();
+    await page.locator('.btn-primary', { hasText: 'Show it' }).click();
+    await expect.poll(() => sent.length).toBe(3);
+    expect(sent.find((x) => x.key === 't100.on')!.value).toBe(true);
+    expect(sent.find((x) => x.key === 't100.at')!.value).toBe('2027-04-16T00:00:00+03:00');
+    expect(sent.find((x) => x.key === 't100.prices')!.value).toEqual({ Road: 120 });
+    await expect.poll(() => page.evaluate(`[_t1On(),_t1Price('Road')]`)).toEqual([true, 120]);
+  });
+});

@@ -2702,6 +2702,44 @@ knows it). KIND_TRAITS: no bike, no breakfast, but it GATHERS: `_time` is "arriv
     cancel, which a closed night allows); no add, no number; no Edit when the holder is alone. An approval ride never
     enters the Reserve tab's modify mode (it would show the hidden numbers), so Edit no longer opens the booking flow.
 
+## Saudi Arabia T100 race registration (`t100r`)
+
+The user, 2026-12-09. The T100 Triathlon World Tour's Jeddah race, 16-17 April 2027. Ride kind `t100r` (id suffix `-t1`),
+`event_kind` community, `open_to_all` false, no `required_tag_id`. Migration `20261210120000_t100_race`; spec
+`tests/t100-race.spec.ts`.
+
+- **A sibling of the KAUST Triathlon.** `_isKtri(s)` answers yes to both kinds, so the race step, the bike question, the
+  race stored on the booking (`tri_race`), the race-registration pop-up (`race_reg`) and staff's Race column and editor
+  are shared. `_isKaust(s)` and `_isT1(s)` tell them apart where they differ. `_ktRaces(s)` gives the date's own races:
+  `T1_RACES` is `t100`, `t100_relay`, `sprint`, `sprint_relay`, `run5k`, `run1k`, as the T100 page describes them. No
+  start time or fee is published, so none is shown (a tuple's empty start hides the line). No visitor, no relay team
+  codes. A run asks for no bike; a relay offers "No bike needed".
+- **Who registers.** A community member OR a holder of the T100 tag (`tag_t100`, locked, staff give it; `PRO_TAGS` row
+  `t1t`). `_t1Gate()` asks `t100_member` afresh at every way in (`_ktGate`, `_sessGate`); the database decides
+  (`_community_booking_gate` lets `_t100_holder` onto a `t100r` date). A holder who is not a member is let into
+  Experiences for that date alone (`S._evPass`, `_evOpenOnly`). Everyone sees the date and its Details.
+- **The switch.** Nothing shows to a rider until an admin turns it on: Sessions > T100 race (`_t1SwOpen`), which also
+  sets the moment the timer counts to and this race's bike prices. `site_content` keys `t100.on`, `t100.at`,
+  `t100.prices`, read with the public settings (`_bizPubBoot`, `_t1PubSet`, cached in `cq_biz_pub`). Off: no timer, no
+  card, the date left out of Experiences (`_evMatch`), `_t1Gate` false, and the database refuses a rider's own booking
+  (`T100_OFF`, `_ktri_entry_guard`). Staff always see the date.
+- **The home page.** `_t1LandHtml` leads `#land-events`: the timer (`_t1CdHtml`, ticked each second by `_t1Tick` while
+  it is on the page) and the card. A tap opens `_t1Info` (the races, the course, the bikes and prices, the code, T100's
+  refund rule); Register goes through `_featOpen`. The date has no Featured card of its own (`_featLand` skips it).
+- **Bikes.** Rented at the circuit's prices or staff's own for this race (`_t1Price`), or the rider's own. The booking's
+  price stays 0; payment and collection are told later (the user's pick). Road Carbon says "subject to availability"
+  in a pop-up, under the type and on the ticket (`ktCbMsg`).
+- **After the booking.** The pop-up (`renderRaceGate`, `.t1-gate`) shows the code `MICROMOBILITY15` first, then the
+  way to T100's registration (`T1_REG_URL`), then "Have you registered?". No lets the rider through with Done for
+  that visit, as on the Defe run. The ticket keeps the code and the link (`_t1KnowHtml`, `_t1RegBox`). No Wallet pass.
+- **The look.** T100's own colours read from its site: navy `#02162d`, aqua `#00ffca`, cyan `#00ffff`. The name is set
+  in the page's type (T100's typeface is licensed, its logo file is not ours); the row of fine lines (`_t1LinesSvg`)
+  is our drawing of the identity's heart-rate graphic. `body.t100-skin` from the race step on, `th-t100r` on the
+  ticket and staff chips; the `--kt-*` colours are set again wherever the T100 race shows.
+- **Announcements.** `wk_t100r` and `ann_t100r` (English and Arabic).
+- **Badges.** The T100 / T50 / T25 finisher medals are drawn by `_bdgT1` (`BDG_T1`) in the same look.
+- **Website.** See the mm-platform notes: the Experiences list shows the date; members register in the app.
+
 ## Featured (2026-11-13)
 The user: "create a new featured section under micromobility experiences in the booking app to put featured sessions
 and special events such as hatha yoga class", then "even created one in the main event card picker page".

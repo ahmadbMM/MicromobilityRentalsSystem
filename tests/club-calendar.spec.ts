@@ -213,7 +213,8 @@ test('@customer:account the migration: a switch on the rider\'s own row, and whi
   const app = readFileSync('app.src.html', 'utf8');
   // ...and the KAUST Triathlon (20261122150000) restates the feed with the kind added to both lists, then the Tee Painting
   // Workshop (20261123150000)
-  expect(app).toContain("const FEAT_KINDS=['yoga','defe5k','farm','ktri','paint','ktbus'];");
+  // ...and the T100 race (20261210120000), beside 'ktri' in the feed's lists
+  expect(app).toContain("const FEAT_KINDS=['yoga','defe5k','farm','ktri','paint','ktbus','t100r'];");
   expect(readFileSync('supabase/migrations/20261122150000_kaust_triathlon.sql', 'utf8')).toContain("then k.kind in ('yoga', 'defe5k', 'farm', 'ktri')");
   expect(readFileSync('supabase/migrations/20261123150000_tee_painting.sql', 'utf8')).toContain("then k.kind in ('yoga', 'defe5k', 'farm', 'ktri', 'paint')");
   // the Wednesday Community Ride (20261125170000): its own kind, featurable by the switch, never featured by default

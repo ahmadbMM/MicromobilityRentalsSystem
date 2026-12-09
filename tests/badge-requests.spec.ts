@@ -242,8 +242,8 @@ test.describe('@staff:community badge requests', () => {
     // requested"): the how-to line and, for an app badge, what it means; a badge staff made has its own words only.
     await expect(row(page, 1).locator('.bdr-desc')).toHaveText(['Led, swept or helped run 10 rides or events',
       'Senior marshals look after a whole stretch of the track. Given by the team after ten rides or events helped.']);
-    await expect(row(page, 2).locator('.bdr-desc')).toHaveText(['Finished the T100 race in Jeddah',
-      'For crossing the finish line of the T100 when the race came to Jeddah: the full distance. Given by our team.']);
+    await expect(row(page, 2).locator('.bdr-desc')).toHaveText(['Finished the 100km Triathlon at the Saudi Arabia T100 in Jeddah',
+      'For crossing the finish line of the 100km Triathlon at the Saudi Arabia T100 in Jeddah: 2 km swim, 80 km bike and 18 km run, the distance the professionals race. Given by our team.']);
     expect(await page.evaluate(`_bdrDescHtml({id:'bd_x',system:false,name:'Beach clean',description:'Helped clean the beach <3'})`))
       .toBe('<span class="am-meta bdr-desc"><bdi>Helped clean the beach &lt;3</bdi></span>');
 

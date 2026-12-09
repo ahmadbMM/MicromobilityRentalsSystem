@@ -465,7 +465,7 @@ test.describe('@customer:account badges', () => {
     await rider(page, { 'rpc:customer_my_badges': t100 });
     const pop = page.locator('#badge-pop');
     await expect(pop).toContainText('T100 Finisher');
-    await expect(pop).toContainText('Finished the T100 race in Jeddah');
+    await expect(pop).toContainText('Finished the 100km Triathlon at the Saudi Arabia T100 in Jeddah'); // its words name the race and the event since 2026-12-09
     await expect(pop.locator('svg.badge-pop-ic.bdg-race')).toHaveCount(1);
     await expect(pop.locator('svg.badge-pop-ic text').first()).toHaveText('T100');
     // One badge in three levels (2026-10-09): T100 brings T25 and T50 with it, each its own medal.
@@ -524,8 +524,8 @@ test.describe('@customer:account badges', () => {
     await expect(tile).not.toHaveClass(/locked/);
     await expect(tile.locator('.mr-badge-lv i.on')).toHaveCount(2);
     await expect(page.locator('#tab-account .mr-badge', { hasText: 'Ironman 70.3 Finisher' })).toHaveCount(0);
-    // the T100 medals keep their blue ribbon; neither Ironman drawing is offered in the icon picker
-    expect(await page.evaluate(`[_bdgMedal('t100','gold').includes('#1e4f96'),...['ironman_703','ironman_1406'].map(k=>BD_SYS[k][0]===k&&!!BDG_RACE[k]&&!BDG_GLYPH[k])]`)).toEqual([true, true, true]);
+    // the T100 medals keep their own drawing (T100's navy and aqua since 2026-12-09); neither Ironman drawing is offered in the icon picker
+    expect(await page.evaluate(`[_bdgMedal('t100','gold').includes('bdg-t1')&&!_bdgMedal('t100','gold').includes('#c8202f'),...['ironman_703','ironman_1406'].map(k=>BD_SYS[k][0]===k&&!!BDG_RACE[k]&&!BDG_GLYPH[k])]`)).toEqual([true, true, true]);
     const langs = ['ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'].map((l) => JSON.parse(readFileSync(`lang/${l}.json`, 'utf8')));
     expect(langs[0].bdgIronman703).toBe('إنجاز آيرونمان 70.3');
     for (const L of langs) for (const k of ['bdgIronman703', 'bdgIronman703D', 'bdgIronman703A', 'bdgIronman1406', 'bdgIronman1406D', 'bdgIronman1406A']) expect(L[k], k).toBeTruthy();
