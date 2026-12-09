@@ -239,18 +239,23 @@ test.describe('the Apple Wallet pass', () => {
     }
     // each says who it is for in its own words
     const label = async (k: string, party = false) => (await pass(road, comm(k), PW, party ? { rows: [mate], groupIds: [road.id, mate.id] } : {})).json.eventTicket.primaryFields;
-    expect((await label('defe5k')).map((f: { label: string }) => f.label)).toEqual(['RUNNER NO.', 'RUNNER']);
-    expect((await label('vlap')).map((f: { label: string }) => f.label)).toEqual(['ATHLETE NO.', 'ATHLETE']);
+    // the number alone over a strip whose art fills its end (2026-12-09); the name on the row below
+    const second = async (k: string) => (await pass(road, comm(k))).json.eventTicket.secondaryFields.find((f: { key: string }) => f.key === 'riders').label;
+    expect((await label('defe5k')).map((f: { label: string }) => f.label)).toEqual(['RUNNER NO.']);
+    expect(await second('defe5k')).toBe('RUNNER');
+    expect((await label('vlap')).map((f: { label: string }) => f.label)).toEqual(['ATHLETE NO.']);
+    expect(await second('vlap')).toBe('ATHLETE');
     expect((await label('swim', true)).find((f: { key: string }) => f.key === 'riders')).toMatchObject({ label: 'PARTICIPANTS', value: '2 participants' });
-    // the Victory Lap and the DEFE run are not the Saturday ride: their own colours, the neutral event art
+    // the Victory Lap and the DEFE run are not the Saturday ride: their own colours and, since 2026-12-09, their own art
     const P = await import('../scripts/wallet/pass-images.js' as string);
     const vl = await pass(road, comm('vlap'));
     expect(vl.json.labelColor).toBe('rgb(91,63,214)');
-    expect(Buffer.from(vl.files!['strip@2x.png']).toString('base64')).toBe(P.RIDE_IMAGES.event['strip@2x.png']);
+    expect(Buffer.from(vl.files!['strip@2x.png']).toString('base64')).toBe(P.VLAP_IMAGES['strip@2x.png']);
+    expect(Buffer.from(vl.files!['logo@2x.png']).toString('base64')).toBe(P.VLAP_IMAGES['logo@2x.png']);
     expect((await pass(road, comm('defe5k'))).json.labelColor).toBe('rgb(162,43,99)');
     // a bike ride still says so
     const sat = await pass(road, comm('saturday', { bike_slots: JSON.stringify({ _time: '05:30 - 06:00' }) }));
-    expect(sat.json.eventTicket.primaryFields.find((f: { key: string }) => f.key === 'riders').label).toBe('RIDER');
+    expect(sat.json.eventTicket.secondaryFields.find((f: { key: string }) => f.key === 'riders').label).toBe('RIDER');
     expect(sat.json.eventTicket.secondaryFields.find((f: { key: string }) => f.key === 'start').label).toBe('RIDE STARTS');
   });
 
@@ -267,7 +272,7 @@ test.describe('the Apple Wallet pass', () => {
     expect(f(t.secondaryFields, 'end')).toMatchObject({ label: 'ENDS', value: '5:30 PM' });
     expect(f(t.auxiliaryFields, 'bring')).toMatchObject({ label: 'BRING', value: 'Yoga mat' });
     expect(f(t.backFields, 'venue')!.value).toBe('SILKDEER');
-    expect(f(t.primaryFields, 'riders')!.label).toBe('PARTICIPANT');
+    expect(f(t.secondaryFields, 'riders')!.label).toBe('PARTICIPANT');
     const shown = [r.json.description, r.json.semantics.eventName, ...['headerFields', 'primaryFields', 'secondaryFields', 'auxiliaryFields', 'backFields'].flatMap((k) => t[k].flatMap((x: { label: string; value: unknown }) => [x.label, String(x.value)]))].join('\n');
     expect(shown).not.toMatch(CYCLING);
     const P = await import('../scripts/wallet/pass-images.js' as string);
@@ -454,8 +459,10 @@ test.describe('the Apple Wallet pass', () => {
     expect(donor.json.eventTicket.primaryFields).toHaveLength(1);
     expect(f(donor.json, 'secondaryFields', 'riders')!.value).toBe('Sara Haddad');
     // a donor's blood type, never a visitor's
-    expect(f(donor.json, 'auxiliaryFields', 'blood_type')!.value).toBe('O+');
-    expect(f(visitor.json, 'auxiliaryFields', 'blood_type')).toBeUndefined();
+    // on the back only (2026-12-09): health data stays off the front the lock screen shows
+    expect(f(donor.json, 'auxiliaryFields', 'blood_type')).toBeUndefined();
+    expect(f(donor.json, 'backFields', 'blood_type')!.value).toBe('O+');
+    expect(f(visitor.json, 'backFields', 'blood_type')).toBeUndefined();
     expect(f(donor.json, 'auxiliaryFields', 'hours')!.value).toBe('5:00 PM - 11:00 PM');
     expect(f(donor.json, 'backFields', 'club')!.value).toBe('Jeddah Club');
     expect(f(visitor.json, 'backFields', 'club')).toBeUndefined();
@@ -509,7 +516,7 @@ test.describe('the Apple Wallet pass', () => {
     expect(Buffer.from(files['strip@2x.png']).toString('base64')).toBe(P.RIDE_IMAGES.petromin['strip@2x.png']);
     // the number, the night, the hand-out time, the count, the company and the lead
     expect(f('primaryFields', 'booking')!.value).toBe('P-007');
-    expect(f('primaryFields', 'riders')).toMatchObject({ label: 'RIDERS', value: '3 riders' });
+    expect(f('secondaryFields', 'riders')).toMatchObject({ label: 'RIDERS', value: '3 riders' });
     expect(f('headerFields', 'date')!.value).toBe('Thu 12 Nov');
     expect(f('secondaryFields', 'collect')).toMatchObject({ label: 'BIKES FROM', value: '6:45 PM' });
     expect(f('secondaryFields', 'hours')!.value).toBe('7:00 PM - 10:00 PM');
@@ -530,7 +537,7 @@ test.describe('the Apple Wallet pass', () => {
     expect(f('backFields', 'riders_list')!.value).toBe('Lead Rider - Road\nMate Hidden - Hybrid\nKid Hidden - Kids');
     // one rider: their name, no count, no "booked by"
     const solo = JSON.parse(strFromU8(unzipSync(new Uint8Array(await (await run({ ...found, riders: [] })).arrayBuffer()))['pass.json']));
-    expect(solo.eventTicket.primaryFields.find((x: F) => x.key === 'riders')).toMatchObject({ label: 'RIDER', value: 'Lead Rider' });
+    expect(solo.eventTicket.secondaryFields.find((x: F) => x.key === 'riders')).toMatchObject({ label: 'RIDER', value: 'Lead Rider' });
     expect(solo.eventTicket.auxiliaryFields.find((x: F) => x.key === 'lead')).toBeUndefined();
     // a night with no hand-out time surfaces at its start
     const noCollect = JSON.parse(strFromU8(unzipSync(new Uint8Array(await (await run({ ...found, session: { ...found.session, collect: null } })).arrayBuffer()))['pass.json']));
@@ -846,12 +853,17 @@ test.describe('the Google Wallet pass', () => {
     expect(jwt.ok).toBe(true);
     expect(jwt.header).toMatchObject({ alg: 'RS256', typ: 'JWT' });
     expect(jwt.payload).toMatchObject({ iss: EMAIL, aud: 'google', typ: 'savetowallet', origins: ['https://site.test'] });
-    const obj = jwt.payload.payload.genericObjects[0];
+    // an event ticket since 2026-12-09: the session is the class, the booking the object, in the circuit's navy
+    const obj = jwt.payload.payload.eventTicketObjects[0];
+    const cls = jwt.payload.payload.eventTicketClasses[0];
     expect(obj.id).toBe('3388000000000000001.mm_abcdef123456');
-    expect(obj.classId).toBe('3388000000000000001.mm_ride');
-    expect(obj.barcode).toMatchObject({ type: 'QR_CODE', value: 'MMC-7-abcdef' });
-    expect(obj.textModulesData.find((m: { id: string }) => m.id === 'riders')).toMatchObject({ header: 'Riders (2)', body: 'Rider, Mate' });
-    expect(obj.logo.sourceUri.uri).toBe('https://site.test/logo.png');
+    expect(obj.classId).toBe(cls.id);
+    expect(cls.id).toMatch(/^3388000000000000001\.mm_s_/);
+    expect(obj.barcode).toMatchObject({ type: 'QR_CODE', value: 'MMC-7-abcdef', alternateText: 'MMC-7-abcdef' });
+    expect(obj.reservationInfo).toEqual({ confirmationCode: 'MMC-7-abcdef' });
+    expect(obj.textModulesData.find((m: { id: string }) => m.id === 'riders')).toMatchObject({ header: 'Riders', body: 'Rider, Mate' });
+    expect(cls.logo.sourceUri.uri).toBe('https://site.test/logo.png');
+    expect(obj.hexBackgroundColor).toBe('#06346F');
   });
 
   async function gpass(b: typeof booking, sess: Record<string, unknown> | null, google?: (url: string, init?: RequestInit) => Response | null) {
@@ -868,7 +880,8 @@ test.describe('the Google Wallet pass', () => {
       env: { GOOGLE_WALLET_ISSUER_ID: '3388000000000000001', GOOGLE_WALLET_SA_JSON: keyFile, SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' },
     });
     const body = await res.json();
-    return { status: res.status, obj: body.url ? verified(body.url.split('/save/')[1]).payload.payload.genericObjects[0] : null };
+    const pl = body.url ? verified(body.url.split('/save/')[1]).payload.payload : null;
+    return { status: res.status, obj: pl ? pl.eventTicketObjects[0] : null, cls: pl ? pl.eventTicketClasses[0] : null };
   }
 
   test('a ride staff approve: approved AND published, as the Apple pass and the app hold it', async () => {
@@ -878,18 +891,18 @@ test.describe('the Google Wallet pass', () => {
     const ok = await gpass({ ...booking, approval: 'approved' }, sat);
     expect(ok.status).toBe(200);
     expect(ok.obj.barcode.value).toBe('MMC-abcdef');
-    // a gathering ride runs out at the end of its day
-    expect(ok.obj.validTimeInterval).toEqual({ end: { date: '2026-09-23T23:59:00+03:00' } });
+    // a gathering ride is live from its gathering and runs out at the end of its day
+    expect(ok.obj.validTimeInterval).toEqual({ start: { date: '2026-09-23T05:30:00+03:00' }, end: { date: '2026-09-23T23:59:00+03:00' } });
   });
 
   test('a session that is not a bike ride names no rider and no bike (the owner, 2026-10-18)', async () => {
     const road = { ...booking, name: 'Sara', type_preference: 'Road' } as typeof booking;
     for (const [kind, header, name] of [['swim', 'Participant', 'Swim session'], ['event', 'Participant', 'Event'], ['defe5k', 'Runner', 'DEFE 5KM Run'], ['vlap', 'Athlete', 'Victory Lap']]) {
-      const { status, obj } = await gpass(road, { ...circuit, event_kind: 'community', ride_kind: kind, needs_approval: false });
+      const { status, obj, cls } = await gpass(road, { ...circuit, event_kind: 'community', ride_kind: kind, needs_approval: false });
       expect(status, kind).toBe(200);
       expect(obj.textModulesData.find((m: { id: string }) => m.id === 'riders').header, kind).toBe(header);
       expect(obj.textModulesData.find((m: { id: string }) => m.id === 'bikes'), kind).toBeUndefined();
-      expect(obj.header.defaultValue.value, kind).toBe(name);
+      expect(cls.eventName.defaultValue.value, kind).toBe(name);
       expect(JSON.stringify(obj.textModulesData.map((m: { header: string }) => m.header)), kind).not.toMatch(/rider|bike/i);
     }
     const sat = await gpass(road, { ...circuit, event_kind: 'community', ride_kind: 'saturday', needs_approval: false });
@@ -899,10 +912,10 @@ test.describe('the Google Wallet pass', () => {
   test('the pass runs out when the ride ends, and a booking that is over is not a live ticket', async () => {
     const live = await gpass(booking, { ...circuit, bike_slots: JSON.stringify({ _time: '21:00 - 00:30' }) });
     expect(live.obj.state).toBe('ACTIVE');
-    expect(live.obj.validTimeInterval).toEqual({ end: { date: '2026-09-24T00:30:00+03:00' } });
+    expect(live.obj.validTimeInterval).toEqual({ start: { date: '2026-09-23T21:00:00+03:00' }, end: { date: '2026-09-24T00:30:00+03:00' } });
     // the Farm House Night's clock is arrival, then dinner: the pass lasts the night, not until dinner (bug hunt 2026-11-18)
     const farm = await gpass(booking, { ...circuit, event_kind: 'community', ride_kind: 'farm', bike_slots: JSON.stringify({ _time: '16:30 - 20:30' }) });
-    expect(farm.obj.validTimeInterval).toEqual({ end: { date: '2026-09-23T23:59:00+03:00' } });
+    expect(farm.obj.validTimeInterval).toEqual({ start: { date: '2026-09-23T16:30:00+03:00' }, end: { date: '2026-09-23T23:59:00+03:00' } });
     expect((await gpass({ ...booking, status: 'cancelled' }, circuit)).obj.state).toBe('INACTIVE');
     expect((await gpass({ ...booking, status: 'noshow' }, circuit)).obj.state).toBe('INACTIVE');
     expect((await gpass({ ...booking, status: 'done' }, circuit)).obj.state).toBe('COMPLETED');
@@ -917,8 +930,10 @@ test.describe('the Google Wallet pass', () => {
     };
     const r = await gpass({ ...booking, status: 'cancelled' }, circuit, google);
     expect(r.status).toBe(200);
-    const put = calls.find((c) => c.method === 'PUT');
-    expect(put?.url).toBe('https://walletobjects.googleapis.com/walletobjects/v1/genericObject/3388000000000000001.mm_abcdef123456');
+    const put = calls.find((c) => c.method === 'PUT' && c.url.includes('/eventTicketObject/'));
+    expect(put?.url).toBe('https://walletobjects.googleapis.com/walletobjects/v1/eventTicketObject/3388000000000000001.mm_abcdef123456');
+    // the session's class too: a moved or retimed session reaches a saved pass
+    expect(calls.some((c) => c.method === 'PUT' && c.url.includes('/eventTicketClass/3388000000000000001.mm_s_'))).toBe(true);
     expect(put?.auth).toBe('Bearer tok');
     expect(JSON.parse(put!.body!).state).toBe('INACTIVE');
     const grant = new URLSearchParams(calls[0].body);

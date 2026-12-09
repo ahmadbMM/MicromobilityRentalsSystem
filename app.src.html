@@ -6782,7 +6782,7 @@ async function _fetchPassBlob(bookingId){
     groupIds=use.map(e=>e.id);
     use.forEach(e=>addonLineItems(entryAddons(e)).forEach(a=>addons.push({n:a.name,q:a.qty,p:a.lineTotal})));
   }catch(_){}
-  const res=await fetch('/api/wallet-pass',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerId:c.id,token:c.session_token,bookingId,groupIds,addons})});
+  const res=await fetch('/api/wallet-pass',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerId:c.id,token:c.session_token,bookingId,groupIds,addons,lang:(S&&S.lang)||'en'})}); // lang: the pass speaks the rider's app language (2026-12-09)
   if(!res.ok){let error=null;try{const j=await res.json();if(j&&j.error)error=j.error;}catch(_){}return{ok:false,status:res.status,error};}
   return{ok:true,blob:await res.blob()};
 }
@@ -25549,7 +25549,7 @@ async function addBookingToGWallet(bookingId,btn){
     let groupIds=[];
     try{const all=(typeof getQueue==='function'?getQueue():[]).filter(e=>e.customerId===c.id);const bk=all.find(e=>e.id===bookingId);const sid=bk&&bk.sessionId;
       groupIds=all.filter(e=>e.sessionId===sid&&(e.status==='waiting'||e.status==='active'||e.status==='waitlist')).map(e=>e.id);}catch(_){}
-    const res=await fetch('/api/google-wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerId:c.id,token:c.session_token,bookingId,groupIds})});
+    const res=await fetch('/api/google-wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerId:c.id,token:c.session_token,bookingId,groupIds,lang:(S&&S.lang)||'en'})});
     if(res.status===501){_gwReady=false;if(btn){const w=btn.closest('.wallet-slot');if(w)w.remove();}return;}
     let d=null;try{d=await res.json();}catch(_){}
     if(!res.ok||!d||!d.ok||!d.url){_errNote(t('walletErr'),1);return;}

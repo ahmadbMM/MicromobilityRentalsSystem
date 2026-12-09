@@ -12,6 +12,8 @@ const WT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'
 const req = createRequire(WT + '/package.json');
 const { chromium } = req('playwright');
 const OUT = path.resolve(process.argv[2] || '.');
+// node render-art.mjs <out> [theme,theme...]: only those themes' strips and logos
+const ONLY = process.argv[3] ? new Set(process.argv[3].split(',')) : null;
 fs.mkdirSync(OUT, { recursive: true });
 const css = fs.readFileSync(WT + '/styles.css', 'utf8');
 const chev = /--jcc-chev:(url\("data:image\/svg\+xml,[^"]+"\))/.exec(css)[1];
@@ -51,27 +53,41 @@ const STRIPS = {
   // Dukan's employees on the Petromin nights (2026-11-12): Dukan's greens (dukan.me) with its mark at the end, the rounded
   // D faint and the orange diamond inside it.
   dukan: `<div class="s" style="background:linear-gradient(112deg,#004F3D 0%,#1B7563 58%,#419B89 100%)"><svg viewBox="0 0 120 98" style="position:absolute;right:16px;top:0;width:120px;height:98px"><path d="M16 8h38a41 41 0 0 1 0 82H16a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z" fill="rgba(255,255,255,.14)"/><rect x="27" y="32" width="34" height="34" rx="8" transform="rotate(45 44 49)" fill="#EC2F04"/></svg></div>`,
+  // The Victory Lap (2026-12-09, its ticket's look, th-vlap): white, a soft violet at the end and the chequered flag down the
+  // strip's edge with the violet rule beside it; the fields sit over the plain start.
+  vlap: `<div class="s" style="background:linear-gradient(to right,#fff 0 46%,rgba(91,63,214,.09) 100%) #fff"><div style="position:absolute;top:0;bottom:0;right:0;width:42px;background-color:#0d0d0d;background-image:linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%);background-size:14px 14px;background-position:0 0,7px 7px"></div><div style="position:absolute;top:0;bottom:0;right:42px;width:4px;background:#5b3fd6"></div></div>`,
+  // The DEFE 5KM Run (2026-12-09, th-defe5k): the rose wash rising at the end, the berry route and its 5K pill.
+  defe5k: `<div class="s" style="background:radial-gradient(90% 150% at 100% 100%,rgba(215,130,160,.34) 0%,rgba(215,130,160,.12) 40%,rgba(255,255,255,0) 68%) #fff"><svg viewBox="0 0 160 98" style="position:absolute;right:0;bottom:0;width:160px;height:98px"><g fill="none" stroke-linecap="round"><path d="M10 92c30-6 46-30 74-34s48 8 70-12" stroke="#A22B63" stroke-width="3"/><path d="M30 96c26-4 40-20 62-22s40 4 64-8" stroke="#D782A0" stroke-width="2" opacity=".7"/></g><rect x="118" y="16" width="34" height="17" rx="8.5" fill="#A22B63"/><text x="135" y="28.2" text-anchor="middle" fill="#fff" style="font:700 10px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:.3px">5K</text></svg></div>`,
+  // The Farm House Night (2026-12-09, th-farm): the venue's cream, the evening glow and low sun, two rust hills and the farmhouse.
+  farm: `<div class="s" style="background:radial-gradient(80% 150% at 100% 100%,rgba(237,176,145,.5) 0%,rgba(237,176,145,.16) 42%,rgba(251,243,234,0) 70%) #FBF3EA"><svg viewBox="0 0 180 98" style="position:absolute;right:0;bottom:0;width:180px;height:98px"><circle cx="134" cy="56" r="20" fill="rgba(201,80,42,.28)"/><path d="M0 98c30-22 60-26 92-18s58 2 88-14v32z" fill="rgba(138,63,39,.2)"/><path d="M40 98c34-14 70-16 100-8s28 0 40-4v12z" fill="rgba(138,63,39,.32)"/><path d="M92 84l15-12 15 12v14H92z" fill="#8A3F27"/><rect x="103" y="86" width="8" height="12" fill="#FBF3EA"/></svg></div>`,
   blood_visitor: `<div class="s" style="background:#fff"><div style="position:absolute;inset:0 0 0 auto;width:178px;display:grid;place-items:center;background:#0B1F16;color:#fff;font:800 30px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:.04em">VISITOR</div></div>`,
 };
 // The logo: at most 160 x 50 points, the mark each event card wears.
 // A logo drawn here is its SVG (Dukan's mark in white, its diamond orange, to read on its green pass).
 const LOGOS = { jcc: ['jcc-white.webp', 330, 166], comm: ['logo-dark.webp', 241, 256], runher: ['assets/runher-partners.webp', 653, 120],
+  // the events' own marks (2026-12-09): the Victory Lap's, DEFE's and the Farm House's, as their tickets wear them
+  vlap: ['assets/victory-lap-dark.webp', 640, 235], defe5k: ['assets/defe-logo.svg', 977, 660], farm: ['assets/farm-logo.jpg', 150, 150],
+  // Petromin's red mark on a white chip, so it reads on the pass's red (2026-12-09: the pass carried MicroMobility's alone)
+  petromin: [`<div id="l" style="display:grid;place-items:center;width:120px;height:50px;background:#fff;border-radius:8px"><img src="${f('assets/petromin-logo.png')}" style="display:block;width:104px;height:auto"></div>`, 120, 50],
   dukan: ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><path d="M8 3h17a22 22 0 0 1 0 44H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z" fill="#fff"/><rect x="15" y="16" width="18" height="18" rx="4.5" transform="rotate(45 24 25)" fill="#EC2F04"/></svg>', 50, 50] };
 const browser = await chromium.launch();
 for (const scale of [1, 2, 3]) {
   const ctx = await browser.newContext({ deviceScaleFactor: scale, viewport: { width: 375, height: 98 } });
   const page = await ctx.newPage();
   for (const [k, html] of Object.entries(STRIPS)) {
+    if (ONLY && !ONLY.has(k)) continue;
     fs.writeFileSync(`${OUT}/_${k}.html`, `<html><body style="margin:0"><style>.s{position:relative;width:375px;height:98px;overflow:hidden}</style>${html}</body></html>`);
     await page.goto(`file://${OUT}/_${k}.html`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(250);
     await page.locator('.s').screenshot({ path: `${OUT}/${k}-strip${scale > 1 ? '@' + scale + 'x' : ''}.png` });
   }
   for (const [k, [src, w, h]] of Object.entries(LOGOS)) {
+    if (ONLY && !ONLY.has(k)) continue;
     const s = Math.min(160 / w, 50 / h), W = Math.round(w * s), H = Math.round(h * s);
     await page.setViewportSize({ width: W, height: H });
-    await page.setContent(`<html><body style="margin:0;background:transparent"><img id="l" src="${src.startsWith('<svg') ? 'data:image/svg+xml,' + encodeURIComponent(src) : f(src)}" style="display:block;width:${W}px;height:${H}px"></body></html>`);
-    await page.waitForFunction(() => document.getElementById('l').complete);
+    // a logo drawn as HTML (Petromin's chip) is its own #l; any other is an image
+    await page.setContent(`<html><body style="margin:0;background:transparent">${src.startsWith('<div') ? src : `<img id="l" src="${src.startsWith('<svg') ? 'data:image/svg+xml,' + encodeURIComponent(src) : f(src)}" style="display:block;width:${W}px;height:${H}px">`}</body></html>`);
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete));
     await page.locator('#l').screenshot({ path: `${OUT}/${k}-logo${scale > 1 ? '@' + scale + 'x' : ''}.png`, omitBackground: true });
     await page.setViewportSize({ width: 375, height: 98 });
   }

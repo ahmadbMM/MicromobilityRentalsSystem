@@ -137,7 +137,7 @@ test.describe('Google Wallet', () => {
     await expect(btn).toBeVisible();
     await btn.click();
     await expect.poll(() => posts.length).toBe(1);
-    expect(posts[0]).toMatchObject({ customerId: 'c1', token: 'tok-spec', bookingId: 'gw1', groupIds: ['gw1'] });
+    expect(posts[0]).toMatchObject({ customerId: 'c1', token: 'tok-spec', bookingId: 'gw1', groupIds: ['gw1'], lang: 'en' }); // the pass speaks the rider's app language (2026-12-09)
   });
   // 2026-10-24: the button waits for GET /api/google-wallet?ready; it was offered to every Android rider
   // while the function answered 501, and only vanished when tapped.
