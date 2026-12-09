@@ -80,6 +80,16 @@ test.describe('@staff:money b1 B: money by how it was taken', () => {
     expect(html).toMatch(/Unaccounted<\/span><span><bdi>SAR 50\.00/);
   });
 
+  test('a bank transfer taken at the desk is its own row and the close-out still balances (bug hunt 2026-12-09, app61-1)', async ({ page }) => {
+    const paidAll = money.filter((e) => e.id !== 'e4' && e.id !== 'e6').concat([qe('e7', 7, 'Bank Rider', { paid: true, price: 75, pay_method: 'bank' })]);
+    await boot(page, { queue_entries: paidAll });
+    await page.waitForFunction(`getQueue().length===5`);
+    expect(await page.evaluate(`_mnySum(getQueue().filter(e=>e.paid&&!_paidToOrg(e))).transfer`)).toBe(75);
+    const html = await printed(page, `(S._ctSession='s0', printCloseout())`);
+    expect(html).toContain('Bank transfer');
+    expect(html).not.toContain('rp-recon-off');
+  });
+
   test('the night\'s summary and the till leave it out of cash and show it in the warning colour', async ({ page }) => {
     await boot(page, { till_sessions: [{ id: 't1', day: D, session_id: 's0', float: 100, opened_at: `${D}T15:00:00Z`, opened_by_name: 'Spec Staff', closed_at: null }], till_counts: [] });
     await page.waitForFunction(`getQueue().length===6`);

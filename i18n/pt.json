@@ -5510,6 +5510,7 @@
   "invImportUpd": "Atualizar",
   "invImported": "{0} item(ns) importado(s)",
   "invImportErrName": "Sem nome",
+  "invImportErrBrand": "Vários itens têm este nome: adicione a marca",
   "invImportErrQty": "A quantidade deve ser um número inteiro, 0 ou mais",
   "invImportErrPrice": "Preço ou custo fora do limite",
   "invSupplier": "Fornecedor",

@@ -5510,6 +5510,7 @@
   "invImportUpd": "I-update",
   "invImported": "{0} item ang na-import",
   "invImportErrName": "Walang pangalan",
+  "invImportErrBrand": "Maraming item ang may ganitong pangalan: idagdag ang brand",
   "invImportErrQty": "Ang bilang ay dapat buong numero, 0 o higit pa",
   "invImportErrPrice": "Lampas sa saklaw ang presyo o cost",
   "invSupplier": "Supplier",

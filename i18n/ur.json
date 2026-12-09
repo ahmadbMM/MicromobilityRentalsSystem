@@ -5510,6 +5510,7 @@
   "invImportUpd": "اپ ڈیٹ",
   "invImported": "{0} آئٹمز درآمد ہو گئیں",
   "invImportErrName": "نام نہیں",
+  "invImportErrBrand": "اس نام کے کئی آئٹم ہیں: برانڈ شامل کریں",
   "invImportErrQty": "تعداد مکمل عدد ہونی چاہیے، 0 یا زیادہ",
   "invImportErrPrice": "قیمت یا لاگت حد سے باہر",
   "invSupplier": "سپلائر",

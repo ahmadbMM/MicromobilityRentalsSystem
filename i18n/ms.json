@@ -5510,6 +5510,7 @@
   "invImportUpd": "Kemas kini",
   "invImported": "{0} item diimport",
   "invImportErrName": "Tiada nama",
+  "invImportErrBrand": "Beberapa item mempunyai nama ini: tambah jenama",
   "invImportErrQty": "Kiraan mesti nombor bulat, 0 atau lebih",
   "invImportErrPrice": "Harga atau kos di luar julat",
   "invSupplier": "Pembekal",

@@ -5510,6 +5510,7 @@
   "invImportUpd": "হালনাগাদ",
   "invImported": "{0}টি আইটেম আমদানি হয়েছে",
   "invImportErrName": "নাম নেই",
+  "invImportErrBrand": "এই নামে একাধিক আইটেম আছে: ব্র্যান্ড যোগ করুন",
   "invImportErrQty": "সংখ্যাটি পূর্ণসংখ্যা হতে হবে, 0 বা বেশি",
   "invImportErrPrice": "দাম বা খরচ সীমার বাইরে",
   "invSupplier": "সরবরাহকারী",

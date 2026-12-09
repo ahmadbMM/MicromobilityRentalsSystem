@@ -214,6 +214,8 @@ test('a category cover replaced or removed leaves the bucket only when the categ
   await kids().getByRole('button', { name: 'Edit' }).click();
   await page.locator('#cat-cat-editor .web-ed-img .btn-red').click();
   await page.locator('#cat-cat-editor').getByRole('button', { name: 'Cancel' }).click();
+  // a changed category asks before it is dropped (bug hunt 2026-12-09, app60-1)
+  await page.locator('#confirm-modal [role="dialog"]').getByRole('button', { name: 'Leave without saving' }).click();
   await page.waitForTimeout(300);
   expect(removed).toHaveLength(0);
   // removed, then saved: now it goes
@@ -224,4 +226,18 @@ test('a category cover replaced or removed leaves the bucket only when the categ
   expect(row(writes[0].body)).toMatchObject({ id: 'c-kids', cover: null });
   await expect.poll(() => removed.length).toBe(1);
   expect(removed[0]).toContain('catalog/categories/c-kids/old.jpg');
+});
+
+test('a category being typed is not swapped for another without asking (bug hunt 2026-12-09, app60-1)', async ({ page }) => {
+  await open(page);
+  await panel(page).getByRole('button', { name: /^Categories/ }).click();
+  const kids = () => panel(page).locator('.cat-tree li[data-cat="kids"]');
+  await kids().getByRole('button', { name: 'Edit' }).click();
+  await page.locator('#cc-name-en').fill('Kids typed');
+  await panel(page).locator('.cat-tree li[data-cat="carbon"]').getByRole('button', { name: 'Edit' }).click();
+  const box = page.locator('#confirm-modal [role="dialog"]');
+  await expect(box).toBeVisible();
+  await box.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('#cc-name-en')).toHaveValue('Kids typed');
+  expect(await page.evaluate(`_draftsOn('catalog').length`)).toBe(1);
 });

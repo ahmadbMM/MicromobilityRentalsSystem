@@ -5510,6 +5510,7 @@
   "invImportUpd": "अद्यावधिक",
   "invImported": "{0} सामान आयात भए",
   "invImportErrName": "नाम छैन",
+  "invImportErrBrand": "यो नामका धेरै सामान छन्: ब्रान्ड थप्नुहोस्",
   "invImportErrQty": "संख्या पूर्णांक हुनुपर्छ, 0 वा बढी",
   "invImportErrPrice": "मूल्य वा लागत सीमाभन्दा बाहिर",
   "invSupplier": "आपूर्तिकर्ता",
