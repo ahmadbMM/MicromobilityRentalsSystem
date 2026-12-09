@@ -320,15 +320,17 @@ declare d text;
 begin
   d := pg_get_functiondef('public.customer_merch_order(text,text,jsonb,text,text,text,text)'::regprocedure);
   if position('(20261210010000)' in d) > 0 then raise notice 'customer_merch_order already refuses a reference in use'; return; end if;
+  -- before the stock is locked and taken: a plain return after the stock update would commit it with no order (preflight)
   d := pg_temp._r3once(d,
-$a$  if v_ref ~ '^MK-?[2-9A-HJ-NP-Z]{4}$' and not exists (select 1 from merch_orders where ref = v_ref) then
+$a$  perform 1 from merch_stock s
 $a$,
 $b$  -- the reference the page showed (the rider wrote it in the transfer note) already belongs to an order: refused, so the
   -- page shows a new one, never a new one made without a word (bh9 mod8-5) (20261210010000)
-  if v_ref ~ '^MK-?[2-9A-HJ-NP-Z]{4}$' and exists (select 1 from merch_orders where ref = v_ref) then
+  if upper(btrim(coalesce(p_ref, ''))) ~ '^MK-?[2-9A-HJ-NP-Z]{4}$'
+     and exists (select 1 from merch_orders where ref = upper(btrim(coalesce(p_ref, '')))) then
     return jsonb_build_object('ok', false, 'error', 'ref');
   end if;
-  if v_ref ~ '^MK-?[2-9A-HJ-NP-Z]{4}$' and not exists (select 1 from merch_orders where ref = v_ref) then
+  perform 1 from merch_stock s
 $b$);
   execute d;
 end $merch$;
