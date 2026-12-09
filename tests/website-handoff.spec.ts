@@ -37,6 +37,29 @@ test('signed out, it opens the sign-up and hands back once the rider is signed i
   await expect.poll(() => seen.length).toBe(1);
 });
 
+test('the website\'s nonce for the hand-over is carried back unchanged on the hand-back, and the address is cleaned', async ({ page }) => {
+  const HN = '0123456789abcdef'.repeat(2);
+  await stubSupabase(page, { ...fixtures, 'rpc:customer_handoff_create': CODE });
+  const seen = await catchSite(page);
+  await page.goto(`/?handoff=site&auth=signup&hn=${HN}`);
+  await waitForSb(page);
+  expect(await page.evaluate(`sessionStorage.getItem('cq_handoff_n')`)).toBe(HN);
+  expect(new URL(page.url()).search).toBe('');
+  await page.evaluate(`localStorage.setItem('cq_session', JSON.stringify({ id: 'c1', name: 'Spec Rider', email: 'spec@example.com', phone: '0500000001', session_token: 'tok-spec' }))`);
+  await page.reload();
+  await expect.poll(() => seen.length).toBe(1);
+  expect(seen[0]).toBe(`https://micromobility.sa/api/account/handoff?code=${CODE}&hn=${HN}`);
+});
+
+test('a nonce that is not the website\'s shape is never carried', async ({ page }) => {
+  await stubSupabase(page, { ...fixtures, 'rpc:customer_handoff_create': CODE });
+  const seen = await catchSite(page);
+  await loginCustomer(page);
+  await page.goto('/?handoff=site&hn=%22%3E%3Cx');
+  await expect.poll(() => seen.length).toBe(1);
+  expect(seen[0]).toBe(`https://micromobility.sa/api/account/handoff?code=${CODE}`);
+});
+
 test('before the database has the handoff, the rider simply stays here, signed in', async ({ page }) => {
   await stubSupabase(page, { ...fixtures, 'rpc:customer_handoff_create': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.customer_handoff_create' } } });
   const seen = await catchSite(page);

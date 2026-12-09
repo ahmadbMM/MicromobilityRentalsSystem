@@ -16466,6 +16466,7 @@ const _TABLINK_KEY='cq_open_tab';
 // (micromobility.sa/community/registration); once signed in they go back to its second step.
 // ?handoff=learn: the same from the learn-to-ride sign-up (micromobility.sa/experiences/learn).
 const _HANDOFF_KEY='cq_handoff';
+const _HANDOFF_N_KEY='cq_handoff_n';
 // The newest link wins: an event link and ?tab=bookings each drop the other one still parked in
 // this tab, which used to open on the next landing, long after the link that set it.
 function _readEventLink(){
@@ -16474,8 +16475,12 @@ function _readEventLink(){
     const _ho=q.get('handoff');
     if(_ho==='site'||_ho==='community'||_ho==='learn'||_ho==='defe'||_ho==='saturday'||_ho==='farmhouse'||_ho==='lockers'||_ho==='volunteer'){
       sessionStorage.setItem(_HANDOFF_KEY,_ho==='site'?'1':_ho);
+      // the website's nonce for this hand-over (?hn=, bug hunt 2026-12-09): carried back unchanged on the hand-back,
+      // which signs the website in at once only when it matches that browser's own note (_handoffToSite)
+      const hn=q.get('hn');
+      if(_ho==='site'&&hn&&/^[0-9a-f]{32}$/.test(hn))sessionStorage.setItem(_HANDOFF_N_KEY,hn);else sessionStorage.removeItem(_HANDOFF_N_KEY);
       const mode=q.get('auth');if(mode==='signup'||mode==='forgot')S.authMode=mode;
-      q.delete('handoff');q.delete('auth');
+      q.delete('handoff');q.delete('auth');q.delete('hn');
     }
     // ?rent=<bike type> (the website Store's "Rent it first", 2026-12-01): a normal rental of that type, parked like an
     // event link and opened on the next date that rents it (_rentNext). A type the app does not rent is dropped.
@@ -16564,9 +16569,10 @@ function _dropParkedLinks(){try{sessionStorage.removeItem(_TABLINK_KEY);sessionS
 // minutes, one use; mm-platform /api/account/handoff). Before the database has the function, or
 // if it answers nothing, the rider simply stays here, signed in.
 async function _handoffToSite(cust){
+  let hn=null;try{hn=sessionStorage.getItem(_HANDOFF_N_KEY);sessionStorage.removeItem(_HANDOFF_N_KEY);}catch(e){}
   try{
     const r=await sb.rpc('customer_handoff_create',{p_id:cust.id,p_token:cust.session_token});
-    if(!r.error&&typeof r.data==='string'&&/^[0-9a-f]{48}$/.test(r.data)){location.replace(SITE_URL+'/api/account/handoff?code='+r.data);return true;}
+    if(!r.error&&typeof r.data==='string'&&/^[0-9a-f]{48}$/.test(r.data)){location.replace(SITE_URL+'/api/account/handoff?code='+r.data+(hn&&/^[0-9a-f]{32}$/.test(hn)?'&hn='+hn:''));return true;}
   }catch(e){}
   return false;
 }
