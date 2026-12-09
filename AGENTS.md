@@ -2710,6 +2710,10 @@ knows it). KIND_TRAITS: no bike, no breakfast, but it GATHERS: `_time` is "arriv
   wide cut (`font-stretch:125%`), upright, capitals, `-.03em` for every T100 name; plain width for text, labels and
   buttons; corners of `--r-sm`. The rider pages' sentence-case rule weighs as an id, so the T100 capitals are restated
   under `:is(#cu,*)`. Arabic and Urdu keep their own faces. The countdown's pop-up names the bikes with no price.
+- **No prices for riders (2026-12-10, the user: "hide the bike rental prices from the registration tell them that prices
+  and payment are going to be announced later"):** the bike step, the review line, the ticket, Details and the pop-up name
+  the bikes with no price and say `t1BikeV`. Staff's `t100.prices` stay saved (Sessions > T100 race) for when they are announced;
+  showing them again means restoring `_t1Price` in `_ktBikeHtml`, `_ktBikeTxt` and `_infoFacts`.
 - **Logo and cut (2026-12-09, the user: "use this logo instead of the one you made up ... make it more themed like
   t100"):** T100's own logo, from the file the user gave: `assets/t100-logo.svg` is the whole lockup (white, with TRIATHLON
   WORLD TOUR; the timer and the pop-up's head, `_t1LogoImg`), `assets/t100-mark.svg` the T100 alone (`_t1MarkHtml`, a

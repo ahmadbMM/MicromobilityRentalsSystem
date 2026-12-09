@@ -124,6 +124,12 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await page.locator('#tab-register .kt-race[data-race="sprint"]').click();
     await expect(page.locator('#tab-register .kt-bk[data-bike="none"]')).toHaveCount(0);
     await page.locator('#tab-register .kt-bk[data-bike="rent"]').click();
+    // no price on any bike: prices and payment are announced later (the user, 2026-12-10)
+    await expect(page.locator('#tab-register .kt-types [data-ty]').first()).toBeVisible();
+    await expect(page.locator('#tab-register .kt-types .tp-price')).toHaveCount(0);
+    await expect(page.locator('#tab-register .kt-bk[data-bike="rent"]')).toContainText('Prices and payment will be announced later.');
+    await expect(page.locator('#tab-register .kt-know-step')).toContainText('Bike rental prices and payment will be announced later.');
+    expect(await page.evaluate(`_ktBikeTxt('Road','M',true)`)).toBe('Road · M');
     await page.locator('#tab-register .kt-types [data-ty="Road Carbon"]').click();
     const cb = page.locator('#confirm-modal .kt-cb');
     await expect(cb).toContainText('Subject to availability');
@@ -178,13 +184,8 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await expect(page.locator('#tab-register .sess-card')).toHaveCount(1);
   });
 
-  test("staff's own prices for the race replace the circuit's, type by type", async ({ page }) => {
-    await custBoot(page);
-    const p = await page.evaluate(`(()=>{const a=[_t1Price('Road'),_t1Price('Road Carbon')];_t1PubSet({on:true,at:'2099-04-16T00:00:00+03:00',pr:{Road:120,Hybrid:''}},true);
-      return {a,b:[_t1Price('Road'),_t1Price('Road Carbon'),_t1Price('Hybrid')===priceForType('Hybrid')],base:[priceForType('Road'),priceForType('Road Carbon')]};})()`) as { a: number[]; b: unknown[]; base: number[] };
-    expect(p.a).toEqual(p.base);
-    expect(p.b).toEqual([120, p.base[1], true]);
-  });
+  // Staff's own prices for the race (t100.prices) stay saved and are tested with the settings pop-up below; riders are
+  // shown no price since 2026-12-10 (prices and payment are announced later).
 
   test('My Bookings: the ticket in T100 navy with the race, the bike and the code', async ({ page }) => {
     const mine = { id: 'q1', session_id: T1, session_day: 'Thursday', session_date: '2099-04-16', queue_num: 4, name: 'Sara Haddad',
@@ -196,7 +197,7 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await expect(tk).toHaveClass(/\bth-t100r\b/);
     await expect(tk.locator('.t1-know')).toContainText('100km Triathlon');
     await expect(tk.locator('.t1-know')).toContainText('2 km swim · 80 km bike · 18 km run');
-    await expect(tk.locator('.t1-know')).toContainText('Payment and collection details will be sent to you before the race.');
+    await expect(tk.locator('.t1-know')).toContainText('Bike rental prices and payment will be announced later.');
     await expect(tk.locator('.t1-code-v')).toHaveText('MICROMOBILITY15');
     await expect(tk.locator('a.t1-reg-link')).toHaveAttribute('href', REG);
   });
