@@ -27527,7 +27527,7 @@ function _mrUpRow(g){
       ${_tkLogo(sess,true)}
       <span class="mr-up-tx">
         <span class="mr-up-l1"><span class="mr-up-n">${esc(name)}</span><span class="mr-up-chip mr-up-${chip}">${esc(t(sk))}</span></span>
-        <span class="mr-up-l2"><bdi>${esc(dayLabel(p.sessionDay))} ${esc(shortDate(d))}</bdi><span aria-hidden="true"> · </span><bdi>${sessionTime(sess)}</bdi><span aria-hidden="true"> · </span><span class="mr-up-v">${esc(_venueName(sess))}</span>${n>1?`<span aria-hidden="true"> · </span><bdi>${esc(nc?_nPeople(n):_nBikes(n))}</bdi>`:''}${num?`<span aria-hidden="true"> · </span><bdi dir="ltr" class="mr-up-num">${esc(num)}</bdi>`:''}</span>
+        <span class="mr-up-l2"><bdi>${esc(dayLabel(p.sessionDay))} ${esc(shortDate(d))}</bdi><span aria-hidden="true"> · </span><bdi>${sessionTime(sess)}</bdi>${_venueName(sess)&&_venueName(sess)!==name?`<span aria-hidden="true"> · </span><span class="mr-up-v">${esc(_venueName(sess))}</span>`:''}${n>1?`<span aria-hidden="true"> · </span><bdi>${esc(nc?_nPeople(n):_nBikes(n))}</bdi>`:''}${num?`<span aria-hidden="true"> · </span><bdi dir="ltr" class="mr-up-num">${esc(num)}</bdi>`:''}</span>
       </span>
     </button>
   </div>`;
