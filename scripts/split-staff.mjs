@@ -1699,7 +1699,7 @@ export function formatFieldNames(r, limit = 20) {
 // The Waitlist by bike (2026-12-08, migration 20261209130000): core 392 -> 396 for the Hybrid / Mountain / Road pages,
 // each row's choices with height and fitted size, and the bike pop-up every way onto the list asks (392.8 KB here; the
 // Waitlist is a desk section, so it is core, not a part). Riders' half unchanged.
-export const SIZE_BUDGET_DEFAULT_KB = { customer: 379, staff: 1504, core: 401 }; // The UX round on the Bookings layout round (2026-12-08): customer 420 -> 379 now that one-off events load from rider-parts/ (local 374.1, so the saving holds); staff 1500 -> 1504 and core 398 -> 401 for the round's shared staff helpers (local 1491.3 / 397.3; CI reads about 7 / 2.2 more)
+export const SIZE_BUDGET_DEFAULT_KB = { customer: 381, staff: 1512, core: 405 }; // The 2026-12-09 bug hunt's 340 fixes (local 374.5 / 1496.8 / 398.7; CI reads about 2.1 / 7 / 2.2 more). Before: // The UX round on the Bookings layout round (2026-12-08): customer 420 -> 379 now that one-off events load from rider-parts/ (local 374.1, so the saving holds); staff 1500 -> 1504 and core 398 -> 401 for the round's shared staff helpers (local 1491.3 / 397.3; CI reads about 7 / 2.2 more)
 export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */
