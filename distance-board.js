@@ -176,6 +176,7 @@ async function _dbdFetch(b, g, a, q) {
   const D = _dbdState(), c = _dbdCust(), key = _dbdKey(b, g, a);
   let r;
   try { r = await sb.rpc('distance_board', { p_board: b, p_gender: g, p_id: c ? c.id : null, p_token: c ? c.session_token : null, p_age: a || null, p_q: q || null }); } catch (e) { r = { error: e }; }
+  const now = _dbdCust(); if ((now ? now.id : '') !== (c ? c.id : '') || D !== S._dbd || D.forId !== (c ? c.id : '')) return; // signed out (or another account in) meanwhile: not theirs to see
   const x = r && !r.error && r.data, arr = (v) => (Array.isArray(v) ? v.filter((y) => y && typeof y === 'object') : []);
   const out = x && x.ok ? { at: Date.now(), unit: x.unit || _dbdUnit(b), rows: arr(x.rows), near: arr(x.near), hits: arr(x.hits), me: x.me && typeof x.me === 'object' ? x.me : null, forId: c ? c.id : '' }
     : x && x.error === 'signin' ? { at: Date.now(), signin: true } : { at: Date.now(), err: true };
@@ -309,7 +310,7 @@ function _dbdQ(el) {
 }
 function _dbdPaint() {
   const D = _dbdState(), host = D.host; if (!host || !host.isConnected) return;
-  const c = _dbdCust(), hit = _dbdCur(), a = document.activeElement, foc = a && a.id === 'dbd-q' && host.contains(a);
+  const c = _dbdCust(), h0 = _dbdCur(), hit = h0 && c && h0.forId != null && h0.forId !== c.id ? undefined : h0, a = document.activeElement, foc = a && a.id === 'dbd-q' && host.contains(a);
   if (!c || (hit && hit.signin)) {
     host.innerHTML = `<div class="dbd-rp"><div class="dbd-sign" role="status"><p>${esc(_dT('signin'))}</p><button type="button" class="btn-primary" data-on-click="${_on('_dbdSignIn')}">${esc(_dT('signBtn'))}</button></div></div>`;
     return;
@@ -438,19 +439,33 @@ function _dbdStaff(host, dep) {
   _dbdStPaint();
   if (!T.rows || Date.now() - T.at > 6e4) _dbdStLoad();
 }
+// Every claim still waiting, oldest first, a thousand rows a page: the newest 200 entries alone dropped an older claim from
+// Waiting once 200 newer rows were made (bug hunt 2026-12-09 mod1-1). The decided ones are the newest 200.
+const DBD_ST_COLS = 'id,customer_id,kind,km,date_from,ride_date,source,status,note,proof_kind,created_at,created_by,decided_at,decided_by,reply';
+async function _dbdStPending() {
+  let all = [];
+  for (let from = 0; from < 20000; from += 1000) {
+    const x = await sb.from('ride_distances').select(DBD_ST_COLS).eq('status', 'pending').order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
+    if (!x || x.error) return x || { error: true };
+    all = all.concat(x.data || []);
+    if (!x.data || x.data.length < 1000) break;
+  }
+  return { data: all };
+}
 async function _dbdStLoad() {
   const T = _dbdSt(), tok = (T.tok = (T.tok || 0) + 1);
-  let b, r;
+  let b, r, p;
   try {
-    [b, r] = await Promise.all([
+    [b, r, p] = await Promise.all([
       sb.rpc('staff_distance_board', { p_board: T.b, p_gender: T.g, p_members: T.members }),
-      sb.from('ride_distances').select('id,customer_id,kind,km,date_from,ride_date,source,status,note,proof_kind,created_at,created_by,decided_at,decided_by,reply').order('created_at', { ascending: false }).limit(200),
+      sb.from('ride_distances').select(DBD_ST_COLS).neq('status', 'pending').order('created_at', { ascending: false }).limit(200),
+      _dbdStPending(),
     ]);
   } catch (e) { b = { error: e }; }
   if (T.tok !== tok) return;
   T.at = Date.now();
-  T.err = !b || !!b.error || !r || !!r.error;
-  if (!T.err) { T.board = Array.isArray(b.data) ? b.data : []; T.rows = r.data || []; }
+  T.err = !b || !!b.error || !r || !!r.error || !p || !!p.error;
+  if (!T.err) { T.board = Array.isArray(b.data) ? b.data : []; T.rows = (p.data || []).filter((x) => x.status === 'pending').concat((r.data || []).filter((x) => x.status !== 'pending')); }
   _dbdStPaint();
 }
 function _dbdStSet(k, v) {
@@ -479,7 +494,7 @@ function _dbdStPaint() {
         ${x.proof_kind ? `<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_dbdStProof', x.id)}">${_cuIc(x.proof_kind === 'pdf' ? 'doc' : 'eye', 14)}<span>${esc(_dT('sProof'))}</span></button>` : ''}
         <label class="dbd-st-l"><span>${esc(_dT('sKmCount'))}</span><input type="text" inputmode="decimal" maxlength="8" dir="ltr" value="${esc((T.km || {})[x.id] != null ? T.km[x.id] : _dbdNum(x.km))}" data-on-input="${_on('_dbdStIn', 'km', x.id, _DBD_EL)}"${can ? '' : ' disabled'}></label>
         <input type="text" class="dbd-st-reply" maxlength="140" placeholder="${esc(_dT('sReply'))}" aria-label="${esc(_dT('sReply'))}" value="${esc((T.reply || {})[x.id] || '')}" data-on-input="${_on('_dbdStIn', 'reply', x.id, _DBD_EL)}"${can ? '' : ' disabled'}>
-        ${can ? `<button type="button" class="btn-sm btn-primary" data-on-click="${_on('_dbdStAnswer', x.id, true)}">${esc(_dT('sApprove'))}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_dbdStAnswer', x.id, false)}">${esc(_dT('sDecline'))}</button>` : ''}
+        ${can ? `<button type="button" class="btn-sm btn-primary"${(T.busy || {})[x.id] ? ' disabled' : ''} data-on-click="${_on('_dbdStAnswer', x.id, true)}">${esc(_dT('sApprove'))}</button><button type="button" class="btn-sm btn-secondary"${(T.busy || {})[x.id] ? ' disabled' : ''} data-on-click="${_on('_dbdStAnswer', x.id, false)}">${esc(_dT('sDecline'))}</button>` : ''}
       </div></div>`).join('')}</div>` : ''}
     ${sw('b', DBD_BOARDS.map((b) => [b, _dbdBoardName(b)]), T.b)}
     <div class="filter-row cmy-mb6">${[['all', _dT('all')], ['male', _dT('men')], ['female', _dT('women')]].map(([v, w]) => `<button type="button" class="filter-pill${v === T.g ? ' active' : ''}" aria-pressed="${v === T.g}" data-on-click="${_on('_dbdStSet', 'g', v)}">${esc(w)}</button>`).join('')}
@@ -492,15 +507,19 @@ function _dbdStPaint() {
       <td><button type="button" class="link-btn" data-on-click="${_on('_dbdStAcct', x.customer_id)}"><bdi>${esc(_dbdStName(x.customer_id))}</bdi></button></td>
       <td dir="ltr">${esc(kmTxt(x))}</td>
       <td><span class="dbd-pill">${esc(x.source === 'staff' ? _dT('stStaff') : x.status === 'approved' ? _dT('stOk') : _dT('stNo'))}</span>${x.decided_by ? ` <bdi>${esc(x.decided_by)}</bdi>` : ''}</td>
-      <td>${can && x.status === 'approved' ? `<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_dbdStRemove', x.id)}">${esc(_dT('sRemove'))}</button>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}`;
+      <td>${can && x.status === 'approved' ? `<button type="button" class="btn-sm btn-secondary"${(T.busy || {})[x.id] ? ' disabled' : ''} data-on-click="${_on('_dbdStRemove', x.id)}">${esc(_dT('sRemove'))}</button>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}`;
 }
 function _dbdStAcct(id) { if (_dbdDep && _dbdDep.open) _dbdDep.open(id); }
 async function _dbdStAnswer(id, ok) {
   const T = _dbdSt(), raw = (T.km || {})[id], km = raw == null || raw === '' ? null : _dbdRead(raw);
   if (raw != null && raw !== '' && !(km >= 1)) { toast(_dT('eKm'), 'error'); return; }
+  T.busy = T.busy || {}; if (T.busy[id]) return; // a second tap (or Decline after Approve) while the first answer is on its way
+  T.busy[id] = true; _dbdStPaint();
   let r;
   try { r = await sb.rpc('staff_distance_answer', { p_id: id, p_ok: !!ok, p_km: km == null ? null : Math.round(km * 10) / 10, p_reply: String((T.reply || {})[id] || '').trim() || null }); } catch (e) { r = { error: e }; }
+  finally { delete T.busy[id]; }
   const a = r && !r.error && r.data;
+  if (a && a.ok === false && a.error === 'gone') { _dbdStLoad(); return; } // already answered (by another staff member): the list says so
   if (!a || !a.ok) { toast(a && a.error === 'km' ? _dT('eKm') : _dT('eNet'), 'error'); _dbdStLoad(); return; }
   toast(_dT('sSaved'), 'success');
   if (T.km) delete T.km[id]; if (T.reply) delete T.reply[id];
@@ -509,25 +528,30 @@ async function _dbdStAnswer(id, ok) {
 }
 function _dbdStRemove(id) {
   const go = async () => {
+    const T = _dbdSt(); T.busy = T.busy || {}; if (T.busy[id]) return;
+    T.busy[id] = true; _dbdStPaint();
     let r;
     try { r = await sb.rpc('staff_distance_remove', { p_id: id }); } catch (e) { r = { error: e }; }
-    if (!r || r.error || !r.data || !r.data.ok) { toast(_dT('eNet'), 'error'); }
+    finally { delete T.busy[id]; }
+    if (r && !r.error && r.data && r.data.ok === false && r.data.error === 'gone') { /* already removed: the list says so */ }
+    else if (!r || r.error || !r.data || !r.data.ok) { toast(_dT('eNet'), 'error'); }
     else toast(_dT('sSaved'), 'success');
     if (_dbdDep.done) try { _dbdDep.done(); } catch (_) {}
     _dbdStLoad();
   };
   if (_dbdDep.ask) _dbdDep.ask(_dT('sRemoveQ'), go); else go();
 }
-let _dbdPfUrl = null;
+let _dbdPfUrl = null, _dbdPfTok = 0;
 async function _dbdStProof(id) {
   const m = document.getElementById('confirm-modal'); if (!m) return;
+  const tok = ++_dbdPfTok; // the viewer shows this claim's proof only: an earlier claim's slower answer is dropped
   if (_dbdPfUrl) { try { URL.revokeObjectURL(_dbdPfUrl); } catch (_) {} _dbdPfUrl = null; }
   const paint = (inner) => { m.style.display = 'block'; m.innerHTML = `<div class="modal-backdrop" data-on-click="${_on('_on_backdropOnly', _DBD_EV, _DBD_EL, '_dbdStProofClose')}"><div class="confirm-box vt-rc-box dbd-pf" role="dialog" aria-modal="true" aria-labelledby="dbd-pf-t">
     <div class="cmy-rej-head"><div id="dbd-pf-t" class="chrome-dt">${esc(_dT('sProofT'))}</div><button type="button" data-on-click="${_on('_dbdStProofClose')}" aria-label="${esc(_dbdW('close', 'Close'))}" class="chrome-x x-close">&times;</button></div>${inner}</div></div>`; };
   paint('<div class="vt-rc-wait"></div>');
   let x;
   try { x = await sb.from('ride_distances').select('proof,proof_name').eq('id', id).maybeSingle(); } catch (e) { x = { error: e }; }
-  if (!m.querySelector('.dbd-pf')) return;
+  if (tok !== _dbdPfTok || !m.querySelector('.dbd-pf')) return;
   if (!x || x.error) { paint(`<div class="vt-rc-wait">${esc(_dT('eNet'))}</div>`); return; }
   const u = String((x.data && x.data.proof) || ''), nm = String((x.data && x.data.proof_name) || '').replace(/[\\/:*?"<>|]+/g, '_') || 'proof-' + id;
   if (/^data:image\/(jpeg|png|webp);base64,/.test(u)) { paint(`<img class="vt-rc-img" src="${esc(u)}" alt="${esc(_dT('sProofT'))}">`); return; }
@@ -537,7 +561,7 @@ async function _dbdStProof(id) {
   _dbdPfUrl = href;
   paint(`<div class="bdr-pf-doc">${_cuIc('doc', 40)}<bdi>${esc(nm)}</bdi></div><div class="vt-rc-act"><a class="btn-primary" href="${esc(href)}" target="_blank" rel="noopener">${esc(_dT('sOpenPdf'))}</a></div>`);
 }
-function _dbdStProofClose() { const m = document.getElementById('confirm-modal'); if (m) { m.style.display = 'none'; m.innerHTML = ''; } }
+function _dbdStProofClose() { ++_dbdPfTok; const m = document.getElementById('confirm-modal'); if (m) { m.style.display = 'none'; m.innerHTML = ''; } }
 // Add a distance for an account: one ride or a total, approved at once.
 function _dbdStAddOpen() {
   S._dbdA = { q: '', id: '', kind: 'ride', km: '', d: '', from: '', note: '', busy: false }; // no date unless staff give one (the user, 2026-11-28)

@@ -622,6 +622,7 @@ function _rsbSortV(r, k) {
 }
 // The place a row shows at index n of a view of `total` rows.
 function _rsbPlace(B, r, n, total) {
+  if (!r.r && !Number.isFinite(_rsbSec(r.t))) return null; // DNF, DSQ: no place in any view (bug hunt 2026-12-09 mod9-3)
   const filt = B.g || B.ag || B.nat, asc = B.dir !== 'desc', at = asc ? n + 1 : total - n;
   if (B.sort === 'finish') return B.nat ? at : B.ag ? r.ar || at : B.g ? r.gr || at : r.r;
   const L = r.legs.find((x) => x.k === B.sort);

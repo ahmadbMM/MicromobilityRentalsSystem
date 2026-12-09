@@ -144,11 +144,16 @@ async function _rhSend() {
   // the account's name as site_message_send's name check takes it (_name_chars_ok: letters, marks, spaces and a period
   // after a letter): a name staff typed with a dash or a digit, or one from before the name rule, is refused with 'name'
   // otherwise, which the rider cannot change here (bug hunt 2026-11-18 mods0-6). The message carries the account's id.
-  const name = String(c.name || '').replace(/[^\p{L}\p{M}\s.]+/gu, ' ').replace(/(^|[\s.])\.+/gu, '$1').replace(/\s+/g, ' ').trim().slice(0, 120).trim() || 'Rider';
+  // ...nor what _name_chars_ok refuses although it is a letter or a mark: U+2000-U+2BFF and the emoji selector U+FE0F (mod7-1)
+  let name = String(c.name || '').replace(/[^\p{L}\p{M}\s.]+/gu, ' ').replace(/[\u2000-\u2bff\ufe0f]+/gu, ' ').replace(/(^|[\s.])\.+/gu, '$1').replace(/\s+/g, ' ').trim().slice(0, 120).trim() || 'Rider';
   let r;
-  try {
-    r = await sb.rpc('site_message_send', { p: { kind: 'help', topic: 'app', name, phone, email, message: msg, lang: S.lang || 'en', customer_id: c.id, token: c.session_token || '' } });
-  } catch (e) { r = { error: e }; }
+  for (let n = 0; n < 2; n++) {
+    try {
+      r = await sb.rpc('site_message_send', { p: { kind: 'help', topic: 'app', name, phone, email, message: msg, lang: S.lang || 'en', customer_id: c.id, token: c.session_token || '' } });
+    } catch (e) { r = { error: e }; }
+    if (!(r && !r.error && r.data && r.data.ok === false && r.data.error === 'name' && name !== 'Rider')) break;
+    name = 'Rider'; // a name the check still refuses: the message goes as 'Rider' (it carries the account's id)
+  }
   M.busy = false;
   const d = r && !r.error ? r.data : null;
   if (S._rhM !== M) return; // another account meanwhile

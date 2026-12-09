@@ -56,7 +56,7 @@ const AK_T = {
   points: ["{0} points", "النقاط: {0}", "Points : {0}", "Puntos: {0}", "Pontos: {0}", "پوائنٹس: {0}", "पॉइंट: {0}", "Puntos: {0}", "अंक: {0}", "পয়েন্ট: {0}", '{0} mata'],
   secondsLeft: ["{0} seconds left", "الثواني المتبقية: {0}", "Secondes restantes : {0}", "Segundos restantes: {0}", "Segundos restantes: {0}", "باقی سیکنڈ: {0}", "बाकी सेकंड: {0}", "{0} segundo na lang", "बाँकी सेकेन्ड: {0}", "বাকি সেকেন্ড: {0}", '{0} saat lagi'],
   me: ["Your score {0}", "نقاطك {0}", "Votre score : {0}", "Tu puntuación: {0}", "Sua pontuação: {0}", "آپ کا اسکور: {0}", "आपका स्कोर: {0}", "Ang score mo: {0}", "तपाईंको स्कोर: {0}", "আপনার স্কোর: {0}", 'Skor anda {0}'],
-  mePlace: ["Your score {0} · place {1} of {2}", "نقاطك {0} · المركز {1} من {2}", "Votre score : {0} · place {1} sur {2}", "Tu puntuación: {0} · puesto {1} de {2}", "Sua pontuação: {0} · posição {1} de {2}", "آپ کا اسکور: {0} · {2} میں سے مقام {1}", "आपका स्कोर: {0} · {2} में से स्थान {1}", "Ang score mo: {0} · puwesto {1} sa {2}", "तपाईंको स्कोर: {0} · {2} मध्ये स्थान {1}", "আপনার স্কোর: {0} · {2} জনের মধ্যে {1} নম্বরে", 'Skor anda {0} · tempat ke-{1} daripada {2}'],
+  mePlace: ["Your score {0} · place {1}", "نقاطك {0} · المركز {1}", "Votre score : {0} · place {1}", "Tu puntuación: {0} · puesto {1}", "Sua pontuação: {0} · posição {1}", "آپ کا اسکور: {0} · مقام {1}", "आपका स्कोर: {0} · स्थान {1}", "Ang score mo: {0} · puwesto {1}", "तपाईंको स्कोर: {0} · स्थान {1}", "আপনার স্কোর: {0} · {1} নম্বরে", 'Skor anda {0} · tempat ke-{1}'], // no "of N": no head counts on a rider's screen (bug hunt 2026-12-09 mod3-3)
   gotRight: ["{0} of {1} got it right", "الإجابات الصحيحة: {0} من {1}", "Bonnes réponses : {0} sur {1}", "Aciertos: {0} de {1}", "Acertos: {0} de {1}", "درست جواب: {1} میں سے {0}", "सही जवाब: {1} में से {0}", "{0} sa {1} ang tumama", "सही जवाफ: {1} मध्ये {0}", "{1} জনের মধ্যে {0} জন সঠিক", '{0} daripada {1} menjawab dengan betul'],
   axisX: ["Across", "أفقياً", "Horizontal", "Horizontal", "Horizontal", "افقی", "आड़ा", "Pahalang", "तेर्सो", "আড়াআড়ি", 'Melintang'],
   axisY: ["Upwards", "للأعلى", "Vers le haut", "Hacia arriba", "Para cima", "اوپر کی طرف", "ऊपर की ओर", "Pataas", "माथितिर", "উপরের দিকে", 'Ke atas'],
@@ -257,7 +257,7 @@ function _akShapeF(c, values) {
   for (const fd of _akFields(c)) {
     const raw = v[fd.id];
     if (fd.type === 'number') {
-      const n = _akTyped(raw);
+      const n = _akTyped(raw, true); // "1,000" is a thousand (bug hunt 2026-12-09 mod3-1: it was sent as 1)
       if (n === 'bad') return _akNo('invalid');
       if (n === null) { if (fd.required) return _akNo('empty'); continue; }
       f[fd.id] = n;
@@ -371,7 +371,7 @@ function _akState(q, full) {
   const mine = _akMine(full, q);
   if (!(_akPageOpen(full) && q.open)) return mine.length && !_akWritten(q.kind) ? 'shut' : 'none';
   if (!full.signed || !full.canAnswer) return full.signed ? 'none' : 'signin';
-  if (_akWritten(q.kind)) return mine.filter((m) => m.status !== 'rejected').length >= _akCfgW(q.kind, q.config).perPerson ? 'full' : 'open';
+  if (_akWritten(q.kind)) { const per = _akCfgW(q.kind, q.config).perPerson; return mine.filter((m) => m.status !== 'rejected').length >= per || mine.length >= per * 3 ? 'full' : 'open'; } // ask_send's own limit counts rejected answers too (3 x per person)
   if (!mine.length) return 'open';
   return q.kind === 'choice' && _akCfgC(q.config).change ? 'change' : 'done';
 }
@@ -605,7 +605,7 @@ function _akBlocks(a) {
   ].join('');
   const blocks = [headOf(p.title, head)];
   const me = _akMeLine(full);
-  if (me) blocks.push({ id: 'ak-me', cls: 'hub-card hub-flat ak-me', attrs: ' role="status"', parts: [['ak-me-t', `<strong>${esc(me.rank !== null && me.players !== null ? _aF('mePlace', _akN(me.score, 0), me.rank, me.players) : _aF('me', _akN(me.score, 0)))}</strong>`]] });
+  if (me) blocks.push({ id: 'ak-me', cls: 'hub-card hub-flat ak-me', attrs: ' role="status"', parts: [['ak-me-t', `<strong>${esc(me.rank !== null && me.players !== null ? _aF('mePlace', _akN(me.score, 0), me.rank) : _aF('me', _akN(me.score, 0)))}</strong>`]] });
   const paced = _akPaced(full) && open;
   if (paced) {
     const cur = _akLiveQ(full);

@@ -220,7 +220,7 @@ test.describe('@customer:members Ask in the Community tab', () => {
       live: live({ ver: 5, q: { 4: { open: false, reveal: true, started_at: started } }, results: { 4: { n: 12, counts: { a: 4, b: 8 }, correct: ['b'] } } }),
     });
     await page.evaluate('S._ak.readAt=0;_akRead(true)');
-    await expect(page.locator('#ak-me')).toHaveText('Your score 940 · place 1 of 12');
+    await expect(page.locator('#ak-me')).toHaveText('Your score 940 · place 1');
     await expect(page.locator('#ak-q-4 .ak-own')).toContainText('Correct');
     await expect(page.locator('#ak-q-4 .ak-own')).toContainText('940 points');
     await expect(page.locator('#ak-q-4 .ak-res')).toContainText('8 of 12 got it right');

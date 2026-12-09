@@ -92,7 +92,6 @@ const HUB_T = {
   yrKinds: ['What you tried', 'ما جرّبته', 'Ce que vous avez essayé', 'Lo que probaste', 'O que experimentou', 'آپ نے کیا آزمایا', 'आपने क्या आज़माया', 'Ang mga sinubukan mo', 'तपाईंले के प्रयास गर्नुभयो', 'আপনি যা চেষ্টা করেছেন', 'Apa yang anda cuba'],
   yrBusiest: ['Your busiest month', 'أكثر شهر نشاطًا لك', 'Votre mois le plus actif', 'Tu mes más activo', 'O seu mês mais ativo', 'آپ کا مصروف ترین مہینہ', 'आपका सबसे व्यस्त महीना', 'Pinakaabala mong buwan', 'तपाईंको सबैभन्दा व्यस्त महिना', 'আপনার সবচেয়ে সক্রিয় মাস', 'Bulan tersibuk anda'],
   yrBadges: ['Badges this year', 'شارات هذا العام', 'Badges cette année', 'Insignias este año', 'Emblemas este ano', 'اس سال کے بیج', 'इस साल के बैज', 'Mga badge ngayong taon', 'यस वर्षका ब्याज', 'এ বছরের ব্যাজ', 'Lencana tahun ini'],
-  yrShareOf: ['{0} of the club’s {1} sessions', '{0} من {1} جلسة للنادي', '{0} des {1} séances du club', '{0} de las {1} sesiones del club', '{0} das {1} sessões do clube', 'کلب کے {1} سیشنز میں سے {0}', 'क्लब के {1} सत्रों में से {0}', '{0} sa {1} session ng club', 'क्लबका {1} सत्रमध्ये {0}', 'ক্লাবের {1}টি সেশনের মধ্যে {0}টি', '{0} daripada {1} sesi kelab'],
   yrFirstOnly: ['Your first session: {0}', 'جلستك الأولى: {0}', 'Votre première séance : {0}', 'Tu primera sesión: {0}', 'A sua primeira sessão: {0}', 'آپ کا پہلا سیشن: {0}', 'आपका पहला सत्र: {0}', 'Ang una mong session: {0}', 'तपाईंको पहिलो सत्र: {0}', 'আপনার প্রথম সেশন: {0}', 'Sesi pertama anda: {0}'],
   yrNext: ['Your next challenge is ready', 'تحديك القادم جاهز', 'Votre prochain défi est prêt', 'Tu próximo reto está listo', 'O seu próximo desafio está pronto', 'آپ کا اگلا چیلنج تیار ہے', 'आपकी अगली चुनौती तैयार है', 'Handa na ang susunod mong hamon', 'तपाईंको अर्को चुनौती तयार छ', 'আপনার পরের চ্যালেঞ্জ প্রস্তুত', 'Cabaran anda seterusnya sudah tersedia'],
   yrShare: ['Share my year', 'شارك عامي', 'Partager mon année', 'Compartir mi año', 'Partilhar o meu ano', 'میرا سال شیئر کریں', 'मेरा साल साझा करें', 'Ibahagi ang taon ko', 'मेरो वर्ष साझा गर्नुहोस्', 'আমার বছর শেয়ার করুন', 'Kongsi tahun saya'],
@@ -718,7 +717,7 @@ function _bupHtml(c) {
   for (const e of Q) {
     if (e.status !== 'waiting' && e.status !== 'active') continue;
     const s = _sessGet(e.sessionId), d = s ? _bupYmd(s.session_date || s.id) : '';
-    if (!s || !_bupOk(d) || d <= today || s.cancelled_at || _rideKind(s) === 'saturday' || !(dep.slots(s.bike_slots) || {})._bup) continue;
+    if (!s || !_bupOk(d) || d <= today || s.cancelled_at || s.ride_status === 'cancelled' || _rideKind(s) === 'saturday' || !(dep.slots(s.bike_slots) || {})._bup) continue;
     if (!ev || d < ev.d || (d === ev.d && String(s.id) < String(ev.s.id))) ev = { s, d };
   }
   if (!ev) return '';
@@ -733,14 +732,14 @@ function _bupHtml(c) {
   const w = _hubW();
   let fmt = null; try { fmt = _dtf(_locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (_) {}
   const row = (d) => {
-    const E = mine[d] || [], L = (sats[d] || []).filter((s) => !s.cancelled_at), past = d < today;
+    const E = mine[d] || [], L = (sats[d] || []).filter((s) => !s.cancelled_at && s.ride_status !== 'cancelled'), past = d < today;
     let cls = '', end = '';
     if (E.some((e) => e.status === 'done' || (past && e.status === 'active'))) { cls = 'done'; end = `<span class="hub-bup-s">${_cuIc('tick', 14)}${_hT('goalDone')}</span>`; }
     else if (past) cls = 'past';
     else if (E.some((e) => e.status === 'waiting' || e.status === 'active')) { cls = 'held'; end = `<span class="hub-bup-s">${esc(w.booked || '')}</span>`; }
     else if (E.some((e) => e.status === 'waitlist')) end = `<span class="hub-bup-s">${_hT('wl')}</span>`;
     else {
-      const ok = L.find((s) => s.status === 'open' && _bwOpen(s, 1) && !_sessFull(s) && _sgOk(s, me)); // a member books in a members-first window too, as the hero does
+      const ok = L.find((s) => s.status === 'open' && !_sessPastDay(s) && !_sessEnded(s) && _bwOpen(s, 1) && !_sessFull(s) && _sgOk(s, me)); // a member books in a members-first window too, and never on one already over, as the hero does
       if (ok) end = `<button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_hubBook', ok.id)}">${_hT('book')}</button>`;
       else if (L.some((s) => _sgOk(s, me) && (s.status === 'full' || (s.status === 'closed' && (dep.slots(s.bike_slots) || {})._fbk)))) end = `<span class="hub-bup-s">${esc(w.full || '')}</span>`;
       else if (L.length && !L.some((s) => _sgOk(s, me))) cls = 'none'; // only the other gender's rides that day: nothing to wait for
@@ -904,7 +903,7 @@ function _monSub(c, ltr) {
 
 // ── The year (December and January) ─────────────────────────────────────────────────────────────
 // A card in the feed, "so far" until the last Saturday, opening slides the member moves through themselves (nothing moves
-// on its own). Only the member's own counts and the club's total; never anyone else. The first year is the months the club
+// on its own). Only the member's own counts; never anyone else, and no club total (bug hunt 2026-12-09 mod5-2). The first year is the months the club
 // rode in. One session: a single card.
 function _yrRange(y) { const f = String(y.club_first || ''); return /^\d{4}-(0[2-9]|1[0-2])/.test(f) ? _hF('yrRange', _hMonth(f, false)) : ''; }
 function _yrCardHtml(y) {
@@ -917,12 +916,11 @@ function _yrSlides(y) {
   if (n <= 1) return [`<div class="hub-big">${esc(_hF('yrFirstOnly', first))}</div>`];
   // A session without a ride kind is the circuit's own (the database says 'rental'): named as the circuit, once.
   const kinds = [...new Set((Array.isArray(y.kinds) ? y.kinds : []).map((k) => (k === 'rental' ? 'jcc' : k)))].map((k) => `<li>${_cuIc(_monIc(k), 18)} <span>${esc(_evKindName(k))}</span></li>`).join('');
-  const share = Number(y.club) >= 10 ? `<div class="hub-meta">${esc(_hF('yrShareOf', n, y.club))}</div>` : '';
   return [
     `<div class="hub-big">${esc(_hF('yrTitle', y.year))}</div>${_yrRange(y) ? `<div class="hub-meta">${esc(_yrRange(y))}</div>` : ''}<div class="hub-meta">${esc(_hF('yrSince', first))}</div>`,
     `<div class="hub-num">${_hN(n)}</div><div class="hub-meta">${_hT('yrSessions')}</div><div class="hub-meta">${esc(_hF('yrSatOf', Number(y.saturdays) || 0, Math.max(Number(y.sats_held) || 0, Number(y.saturdays) || 0)))}</div>`,
     `<div class="hub-k">${_hT('yrKinds')}</div><ul class="hub-kinds">${kinds}</ul>`,
-    `<div class="hub-k">${_hT('yrBusiest')}</div><div class="hub-big">${esc(y.busiest ? _hMonth(String(y.busiest), false) : '')}</div><div class="hub-meta">${esc(_hT('yrBadges'))}: ${_hN(y.badges)}</div>${share}`,
+    `<div class="hub-k">${_hT('yrBusiest')}</div><div class="hub-big">${esc(y.busiest ? _hMonth(String(y.busiest), false) : '')}</div><div class="hub-meta">${esc(_hT('yrBadges'))}: ${_hN(y.badges)}</div>`,
     `<div class="hub-big">${_hT('yrNext')}</div>`,
   ];
 }
@@ -1802,7 +1800,7 @@ async function _chtFetch(mode, viaTick) {
   if (g.loading) { if (mode === 'new') g.again = true; return; }
   const first = g.rows === null, args = _hTok(c);
   if (!first && mode === 'older') { if (!g.more || !g.rows.length) return; args.p_before = g.rows[0].id; }
-  else if (!first) args.p_after = g.rows.length ? g.rows[g.rows.length - 1].id : 0;
+  else if (!first) args.p_after = g.after != null ? g.after : g.rows.length ? g.rows[g.rows.length - 1].id : 0; // the last id READ, not the member's own just sent (bug hunt 2026-12-09 mod6-1)
   g.loading = true; g.fail = false;
   let r; try { r = await sb.rpc('chat_read', args); } catch (e) { r = { error: e }; }
   g.loading = false; g.readAt = Date.now();
@@ -1815,13 +1813,15 @@ async function _chtFetch(mode, viaTick) {
     if (d.me) g.me = d.me;
     const sn = Date.parse(d.now);
     if (Number(d.keep) > 0 && sn) { g.ttl = Number(d.keep) * 1000; g.skew = sn - Date.now(); }
-    if (first || d.reset) { g.rows = d.rows; g.more = !!d.more; g.jump = true; g.fresh = 0; got = true; }
+    const top = d.rows.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0);
+    if (first || d.reset) { g.rows = d.rows; g.more = !!d.more; g.jump = true; g.fresh = 0; got = true; g.after = top; }
     else if (args.p_before != null) {
       const have = new Set(g.rows.map((x) => x.id)), add = d.rows.filter((x) => !have.has(x.id));
       g.rows = [...add, ...g.rows]; g.more = !!d.more; g.keep = add.length > 0;
     } else {
       const gone = new Set(Array.isArray(d.gone) ? d.gone : []), have = new Set(g.rows.map((x) => x.id));
       const add = d.rows.filter((x) => !have.has(x.id) && !gone.has(x.id)), n0 = g.rows.length;
+      g.after = Math.max(g.after || 0, top);
       g.rows = g.rows.filter((x) => !gone.has(x.id));
       got = add.length > 0 || g.rows.length !== n0;
       // the team edited a message on the page (20261120233000): its words are swapped in place, marked edited

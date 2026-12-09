@@ -205,6 +205,40 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     expect(calls(db, 'customer_merch_order')).toHaveLength(3);
   });
 
+  // bug hunt 2026-12-09 mod8-3, mod8-2, mod8-1
+  test('a line found short frees Send once its count changes; an item switched off shows sold out; sign-out forgets the page', async ({ page }) => {
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(String(e)));
+    const db = newDb({ order: { ok: false, error: 'stock', lines: [{ item: 'tee', color: 'black', size: 'M' }] } });
+    await rider(page, db);
+    await page.locator('#mch-pop .mch-pop-go').click();
+    const b = box(page), tee = b.locator('.mch-item[data-item="tee"]'), hd = b.locator('.mch-item[data-item="hoodie"]');
+    await tee.locator('.mch-size').nth(2).click();
+    await tee.locator('.mch-step').nth(1).click();
+    await tee.locator('.mch-add').click();
+    await hd.locator('.mch-size').nth(2).click();
+    await hd.locator('.mch-add').click();
+    await b.locator('.mch-pickup input[value="branch"]').check();
+    await b.locator('#mch-file').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: PNG });
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-line.short')).toHaveCount(1);
+    await expect(b.locator('.mch-send')).toBeDisabled();
+    await b.locator('.mch-cart .mch-line').first().locator('.mch-step').first().click(); // two to one: the server checks again
+    await expect(b.locator('.mch-line.short')).toHaveCount(0);
+    await expect(b.locator('.mch-send')).toBeEnabled();
+    // staff switch the hoodie off: its line says sold out, the page still draws
+    db.pub = pub({ items: items().filter((x) => x.id === 'tee') });
+    await page.evaluate(`_mchFetch()`);
+    await expect(b.locator('.mch-item[data-item="hoodie"]')).toHaveCount(0);
+    await expect(b.locator('.mch-line.short')).toHaveCount(1);
+    await expect(b.locator('.mch-send')).toBeDisabled();
+    expect(errs).toEqual([]);
+    // signing out leaves nothing of the account's: no orders, cart or receipt, and no transfer reference
+    expect(await page.evaluate(`localStorage.getItem('mm_merch_ref')`)).not.toBeNull();
+    await page.evaluate(`doLogout(true)`);
+    expect(await page.evaluate(`[!S._mch||(!S._mch.d&&!S._mch.cart.length&&!S._mch.proof),localStorage.getItem('mm_merch_ref')===null].join(',')`)).toBe('true,true');
+  });
+
   test('signed out: the sign-in page carries the card, the pop-up once per device, full and member prices, and Sign in to order', async ({ page }) => {
     const db = newDb();
     await rider(page, db, false);

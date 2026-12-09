@@ -165,13 +165,17 @@ function _mchRef() {
 }
 function _mchRefDone() { try { localStorage.removeItem(MCH_REF_KEY); } catch (_) {} }
 function _mchState() {
-  return S._mch || (S._mch = { d: null, err: false, busy: false, load: false, cart: [], pick: {}, pickup: '', proof: null, sendErr: '', short: [], sent: null, cancelAsk: '', cancelBusy: '' });
+  // the page is one account's: another account signed in drops the last one's orders, cart and receipt (bug hunt 2026-12-09 mod8-1)
+  const sid = (_mchSession() || {}).id || '';
+  if (S._mch && S._mch.forId && sid && S._mch.forId !== sid) S._mch = null;
+  if (S._mch && sid && !S._mch.forId) S._mch.forId = sid;
+  return S._mch || (S._mch = { forId: sid,  d: null, err: false, busy: false, load: false, cart: [], pick: {}, pickup: '', proof: null, sendErr: '', short: [], sent: null, cancelAsk: '', cancelBusy: '' });
 }
 function _mchPick(id) { const M = _mchState(); return M.pick[id] || (M.pick[id] = { color: 'black', side: 'front', size: '', qty: 1 }); }
 function _mchItem(id) { const M = _mchState(); return ((M.d && M.d.items) || []).find((x) => x.id === id) || null; }
 function _mchIn(it, color, size) { return !!(it && it.sizes && it.sizes[color] && it.sizes[color][size] === true); }
 function _mchSigned() { const M = _mchState(); return !!(_mchSession() && M.d && M.d.tier); }
-function _mchUnit(it) { return it && it.unit != null ? Number(it.unit) : Number(it.price_full); }
+function _mchUnit(it) { if (!it) return 0; return it.unit != null ? Number(it.unit) : Number(it.price_full); } // an item staff switched off: its line shows sold out
 function _mchTotal() { const M = _mchState(); return M.cart.reduce((n, l) => n + l.qty * _mchUnit(_mchItem(l.item)), 0); }
 
 // ── open, read ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -186,6 +190,7 @@ async function _mchFetch() {
   let r; try { r = c ? await sb.rpc('customer_merch', { p_id: c.id, p_token: c.session_token }) : await sb.rpc('merch_public'); } catch (e) { r = { error: e }; }
   if (c && r && !r.error && r.data == null) { try { r = await sb.rpc('merch_public'); } catch (e) { r = { error: e }; } } // a token the server no longer knows: the page without the account
   M.load = false;
+  if (S._mch !== M) { _mchPaint(); return; } // signed out (or another account in) meanwhile: not this page's to show
   if (r && !r.error && r.data && typeof r.data === 'object') {
     M.d = r.data;
     if (S._mchP) Object.assign(S._mchP, { open: r.data.open, ktri_open: r.data.ktri_open, items: r.data.items });
@@ -365,8 +370,10 @@ function _mchAdd(id) {
   P.qty = 1; M.sendErr = ''; M.short = [];
   _mchToast(_mchT('added'), 'success'); _mchPaint();
 }
-function _mchLineQty(i, d) { const M = _mchState(), l = M.cart[i]; if (!l || M.busy) return; l.qty = Math.max(1, Math.min(10, l.qty + d)); _mchPaint(); }
-function _mchRemove(i) { const M = _mchState(); if (M.busy) return; M.cart.splice(i, 1); M.sendErr = ''; _mchPaint(); }
+// a changed line is no longer the one the server found short: Send is free again and the server checks once more (mod8-3)
+function _mchUnshort(M, l) { M.short = M.short.filter((x) => !(x.item === l.item && x.color === l.color && x.size === l.size)); M.sendErr = ''; }
+function _mchLineQty(i, d) { const M = _mchState(), l = M.cart[i]; if (!l || M.busy) return; const q = Math.max(1, Math.min(10, l.qty + d)); if (q !== l.qty) { l.qty = q; _mchUnshort(M, l); } _mchPaint(); }
+function _mchRemove(i) { const M = _mchState(); if (M.busy) return; const l = M.cart.splice(i, 1)[0]; if (l) _mchUnshort(M, l); M.sendErr = ''; _mchPaint(); }
 function _mchPickup(v) { const M = _mchState(); if (M.busy) return; M.pickup = ['ktri', 'branch', 'jcc', 'saturday'].includes(v) && _mchPkOn(v) ? v : ''; M.sendErr = ''; _mchPaint(); }
 async function _mchCopy(v) { try { await navigator.clipboard.writeText(String(v)); _mchToast(_mchT('copied'), 'success'); } catch (_) { _mchToast(String(v), 'info'); } }
 function _mchGoSignIn() { const d = _mchDep(); const m = document.getElementById('mch-page'); if (m) m.innerHTML = ''; document.body.classList.remove('mch-open'); if (d.signIn) d.signIn(); }

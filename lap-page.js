@@ -65,6 +65,12 @@ async function _lpPump() {
   if (!q.length) { _lpWatch(false); return; }
   const c = getSession();
   if (!c || !c.id || !c.session_token || c.session_token === L.deniedTok) { L.st = 'sign'; _lpRender(); _lpWatch(true); return; }
+  // A scan kept while another account was signed in is that account's lap, never this one's (bug hunt 2026-12-09 mod2-1).
+  if (q.some((x) => x.u && String(x.u) !== String(c.id))) {
+    _lpQSet(q.filter((x) => !x.u || String(x.u) === String(c.id)));
+    if (!_lpQ().length) { _lpWatch(false); if (L.d) _lpRender(); else _lapClose(); return; }
+    return _lpPump();
+  }
   L.busy = true;
   const s = q[0], ago = Math.max(0, Math.round((Date.now() - s.t) / 1000));
   let r;

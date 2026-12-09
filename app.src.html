@@ -8322,6 +8322,8 @@ function doLogout(silent){
   // sign-in check-up (_commAskCheck) was not asked again.
   S._rnFetchedFor=null;S._rnUnavailable=null;S._delFetchedFor=null;S._delUnavailable=null;S._commAskedFor=null;S._perksAsked=null;
   S._hub=null;S._mb=null; // the Community page's challenges and year were the member's own (member-hub.js)
+  S._dbd=null;S._mch=null;try{localStorage.removeItem('mm_merch_ref');}catch(e){} // their leaderboard places, merch orders, cart, receipt and transfer reference too (bug hunt 2026-12-09 mod1-3, mod8-1)
+  {const lq=(S._lapQ||[]).filter(x=>!x.u);S._lapQ=lq;try{if(lq.length)sessionStorage.setItem(LAP_KEY,JSON.stringify(lq));else sessionStorage.removeItem(LAP_KEY);}catch(e){}} // a lap kept while they were signed in is theirs, not the next person's (mod2-1)
   S._inb=null;S._inbList=null;_inbBadge(); // their Updates too, and the app icon's badge with them: a shared phone kept the last account's count (F3)
   if(sb&&sb.auth)try{sb.auth.signOut({scope:'local'});}catch(e){} // this device only (2026-10-05): the default, 'global', ended the rider's Google or Apple session on their other devices too
   S._rName='';S._rEmail='';S._rPhone='';S._rHeight='';
@@ -27157,7 +27159,8 @@ function _readLapParam(){
       u.searchParams.delete('lap');history.replaceState(history.state,'',u.pathname+u.search+u.hash);
       if(/^[a-z0-9]{6,16}$/.test(c)){
         let k='';try{crypto.getRandomValues(new Uint8Array(16)).forEach(b=>{k+=(b%36).toString(36);});}catch(e){while(k.length<16)k+=Math.floor(Math.random()*36).toString(36);}
-        q=q.concat({c,k,t:Date.now()});
+        let u='';try{const sc=getSession();u=sc&&sc.id?String(sc.id):'';}catch(e){}
+        q=q.concat({c,k,t:Date.now(),u}); // the account it was scanned on (bug hunt 2026-12-09 mod2-1): never sent for another
         try{sessionStorage.setItem(LAP_KEY,JSON.stringify(q));}catch(e){}
       }
     }

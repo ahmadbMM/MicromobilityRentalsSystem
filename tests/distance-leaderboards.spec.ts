@@ -433,4 +433,16 @@ test.describe('staff', () => {
     // the podium moves by itself: staff cannot give Gold, Silver or Bronze by hand
     expect(await page.evaluate(`[_bdgCanGive({slug:'lr_gold'}),_bdgCanGive({slug:'lr_bronze'}),_bdgCanGive({slug:'km100'})].join(',')`)).toBe('false,false,true');
   });
+  // bug hunt 2026-12-09 mod1-1: the claims waiting are read on their own (every one, a page at a time), not out of the newest 200
+  test('the claims waiting have their own read; the entries list the decided ones; a late proof is not shown under another claim', async ({ page }) => {
+    const calls: Call[] = [], urls: string[] = [];
+    page.on('request', (r) => { if (/\/rest\/v1\/ride_distances\b/.test(r.url())) urls.push(decodeURIComponent(r.url())); });
+    await staff(page, calls);
+    const h = page.locator('#an-dist-host');
+    await expect(h.locator('.dbd-st-c')).toHaveCount(1); // the stub answers every read with both rows: each read keeps its own
+    expect(urls.some((u) => u.includes('status=eq.pending') && u.includes('offset=0') && u.includes('limit=1000'))).toBe(true);
+    expect(urls.some((u) => u.includes('status=neq.pending') && u.includes('limit=200'))).toBe(true);
+    // mod1-2: a proof asked for a claim the viewer no longer shows is dropped
+    expect(await page.evaluate(`(async()=>{const m=document.getElementById('confirm-modal');const p=_dbdStProof(11);_dbdStProofClose();m.innerHTML='<div class="dbd-pf" id="other"></div>';await p;return !!document.getElementById('other');})()`)).toBe(true);
+  });
 });
