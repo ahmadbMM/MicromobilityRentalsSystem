@@ -12741,6 +12741,7 @@
   "ktbStEdit": "Sakay",
   "ktbStLog": "Itinakda ang sakay: {0}",
   "ktbStSaved": "Na-save ang sakay",
+  "ktbStPaidErr": "Bayad na ang booking na ito ng sakay. Markahan muna itong hindi bayad, saka palitan ang opsyon.",
   "ktbTbaSw": "Iaanunsyo pa ang oras ng alis",
   "sessEventKtbusHint": "Sakay papuntang KAUST Triathlon para sa mga miyembro ng komunidad: gumawa ng isang Bus session at isang Bike van session sa parehong araw (15 puwesto bawat isa). Nagbu-book ang mga miyembro ng upuan sa bus 100, bisikleta sa van 50 o pareho 120 mula sa card ng bus, bayad sa bank transfer na may resibong kinukumpirma ng aming team. Itinatampok sa MicroMobility Experiences.",
   "ktbErrBusFull": "Puno na ang bus. Maaari mo pa ring ipadala ang bisikleta mo sa van.",

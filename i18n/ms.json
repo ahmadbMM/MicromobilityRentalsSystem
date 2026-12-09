@@ -12741,6 +12741,7 @@
   "ktbStEdit": "Pengangkutan",
   "ktbStLog": "Pengangkutan ditetapkan: {0}",
   "ktbStSaved": "Pengangkutan disimpan",
+  "ktbStPaidErr": "Tempahan pengangkutan ini telah dibayar. Tandakan ia belum dibayar dahulu, kemudian tukar pilihan.",
   "ktbTbaSw": "Waktu bertolak akan diumumkan",
   "sessEventKtbusHint": "Pengangkutan KAUST Triathlon untuk ahli komuniti: buat satu sesi Bas dan satu sesi Van basikal pada hari yang sama (15 tempat setiap satu). Ahli menempah tempat duduk bas 100, basikal dalam van 50 atau kedua-duanya 120 dari kad bas, dibayar melalui pindahan bank dengan resit yang disahkan pasukan kami. Ditonjolkan dalam MicroMobility Experiences.",
   "ktbErrBusFull": "Bas sudah penuh. Anda masih boleh menghantar basikal anda dengan van.",

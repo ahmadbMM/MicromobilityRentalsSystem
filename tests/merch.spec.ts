@@ -202,7 +202,17 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     db.order = { ok: false, error: 'limit' };
     await b.locator('.mch-send').click();
     await expect(b.locator('.mch-err')).toContainText('You have 3 orders waiting for our check');
-    expect(calls(db, 'customer_merch_order')).toHaveLength(3);
+    // the reference shown is already another order's (bug hunt 2026-12-09 mod8-5): refused, said, and a new one is shown
+    const before = calls(db, 'customer_merch_order')[2].body.p_ref as string;
+    db.order = { ok: false, error: 'ref' };
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-err')).toContainText('already taken by another order');
+    db.order = undefined;
+    await b.locator('.mch-send').click();
+    await expect.poll(() => calls(db, 'customer_merch_order').length).toBe(5);
+    const after = calls(db, 'customer_merch_order')[4].body.p_ref as string;
+    expect(after).toMatch(/^MK[2-9A-HJ-NP-Z]{4}$/);
+    expect(after).not.toBe(before);
   });
 
   // bug hunt 2026-12-09 mod8-3, mod8-2, mod8-1

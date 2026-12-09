@@ -221,7 +221,7 @@ async function _rsxmOpen() {
   if (_rxM() !== M) return;
   M.busy = false;
   if (!g || g.error || !g.data) { M.err = _rxT('err'); _rxDraw(); return; }
-  M.post = g.data; M.d = _rxRead(g.data.detail); M.badge = g.data.badge || ''; M.base = JSON.stringify(g.data.detail || null); // what was read: a save checks nobody saved since
+  M.post = g.data; M.d = _rxRead(g.data.detail); M.badge = g.data.badge || ''; M.base = JSON.stringify(g.data.detail || null); M.dv = typeof g.data.dv === 'string' ? g.data.dv : null; // what was read: a save checks nobody saved since (the server too, by dv)
   M.big = !!(g.data.detail && typeof g.data.detail.big === 'number');
   M.bigN = M.big && g.data.detail.stats && typeof g.data.detail.stats === 'object' ? Object.values(g.data.detail.stats).reduce((a, x) => a + (x && Number(x.n) > 0 ? Number(x.n) : 0), 0) : 0;
   if (M.big) M.tab = 'links';
@@ -611,11 +611,15 @@ async function _rxSave() {
   if (_rxM() !== M) return;
   if (!now || now.error || !now.data) { M.working = false; M.err = _rxT('err'); _rxDraw(); return; }
   if (M.base != null && JSON.stringify(now.data.detail || null) !== M.base) { M.working = false; M.err = _rxT('stale'); _rxDraw(); return; }
-  const a = await _rxRpc('staff_result_detail_save', { p_rid: M.id, p_detail: { v: 1, source: M.d.source || 'staff', contests: M.d.contests, rows: M.d.rows }, p_by: (_rxD().op && _rxD().op()) || null });
+  const args = { p_rid: M.id, p_detail: { v: 1, source: M.d.source || 'staff', contests: M.d.contests, rows: M.d.rows }, p_by: (_rxD().op && _rxD().op()) || null };
+  // the server saves only over the copy read (p_base, bug hunt 2026-12-09 mod14-3); a database before it is asked without
+  let a = await _rxRpc('staff_result_detail_save', M.dv ? { ...args, p_base: M.dv } : args);
+  if (M.dv && a && a.error && (String(a.error.code || '') === 'PGRST202' || /could not find the function/i.test(String(a.error.message || '')))) a = await _rxRpc('staff_result_detail_save', args);
   if (_rxM() !== M) return; M.working = false;
+  if (a && a.error && /^STALE\b/.test(String(a.error.message || ''))) { M.err = _rxT('stale'); _rxDraw(); return; }
   if (a && a.error) { const w = _rxD().werr; if (w) w(a, 'results save'); M.err = _rxT('err'); _rxDraw(); return; }
   const d = a.data || {};
-  M.d = _rxRead(d.detail); M.base = JSON.stringify(d.detail || null); M.dirty = false; M.sure = '';
+  M.d = _rxRead(d.detail); M.base = JSON.stringify(d.detail || null); M.dv = typeof d.dv === 'string' ? d.dv : null; M.dirty = false; M.sure = '';
   _rxSay(_rxT('saved', d.rows || 0) + (d.unlinked ? ' · ' + _rxT('savedUn', d.unlinked) : ''));
   await _rxLinksLoad();
 }

@@ -12741,6 +12741,7 @@
   "ktbStEdit": "Transporte",
   "ktbStLog": "Transporte definido: {0}",
   "ktbStSaved": "Transporte salvo",
+  "ktbStPaidErr": "Esta reserva de transporte está paga. Marque-a primeiro como não paga e depois mude a opção.",
   "ktbTbaSw": "Horário de saída a anunciar",
   "sessEventKtbusHint": "Transporte para o KAUST Triathlon, membros da comunidade: crie uma sessão de Ônibus e uma de Van de bicicletas no mesmo dia (15 vagas cada). Os membros reservam lugar 100, bicicleta na van 50 ou os dois 120 pelo cartão do ônibus, pago por transferência com comprovante que nossa equipe confirma. Em destaque em Experiências MicroMobility.",
   "ktbErrBusFull": "O ônibus está lotado. Você ainda pode enviar sua bicicleta na van.",

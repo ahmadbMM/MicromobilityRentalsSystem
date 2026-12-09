@@ -12741,6 +12741,7 @@
   "ktbStEdit": "Transport",
   "ktbStLog": "Transport défini : {0}",
   "ktbStSaved": "Transport enregistré",
+  "ktbStPaidErr": "Cette réservation de transport est payée. Marquez-la d’abord comme non payée, puis changez l’option.",
   "ktbTbaSw": "Heure de départ à annoncer",
   "sessEventKtbusHint": "Transport pour le KAUST Triathlon, membres de la communauté : créez une session Bus et une session Camionnette à vélos le même jour (15 places chacune). Les membres réservent une place dans le bus 100, un vélo dans la camionnette 50 ou les deux 120 depuis la carte du bus, payés par virement avec un reçu confirmé par notre équipe. Mis en avant dans Expériences MicroMobility.",
   "ktbErrBusFull": "Le bus est complet. Vous pouvez toujours envoyer votre vélo dans la camionnette.",

@@ -359,6 +359,44 @@ test.describe('@staff:bookings KAUST Triathlon Transport', () => {
     expect(calls[0]).toEqual({ p_entry_id: 'q4', p_ok: true });
   });
 
+  test('the transport editor offers every option and moves the pair on the server (staff_set_kt_trans); a database without it keeps the pair whole', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await stubSupabase(page, { sessions: [kb, kv, sat], bikes: [], queue_entries: [
+      row('q4', { kt_trans: 'both', price: 120, kt_pair: 'q7', customer_id: 'c4', name: 'Nora Saleh' }),
+      row('q7', { session_id: KV, kt_trans: 'both', price: 0, kt_pair: 'q4', customer_id: 'c4', name: 'Nora Saleh' }),
+      row('q6', { kt_trans: 'bus', price: 100, customer_id: 'c6', name: 'Lina Omar', queue_num: 5 }),
+    ] });
+    const calls = await captureRpc(page, 'staff_set_kt_trans', { ok: true, entries: [
+      { id: 'q7', session_id: KV, status: 'waiting', paid: false, price: 50, kt_trans: 'van', kt_pair: null },
+      { id: 'q4', session_id: KB, status: 'cancelled', paid: false, price: 120, kt_trans: 'both', kt_pair: null }] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction('getQueue().length>0');
+    await page.evaluate(`setStaffTab('queue');_ktbStEdit('q7')`);
+    await expect(page.locator('#kbst-opt option')).toHaveCount(3);
+    await page.locator('#kbst-opt').selectOption('van');
+    await page.locator('#kbst-save').click();
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]).toEqual({ p_entry: 'q7', p_opt: 'van' });
+    await expect.poll(() => page.evaluate(`['q7','q4'].map(id=>{const e=getQueue().find(x=>x.id===id);return [e.ktTrans,e.ktPair,e.price,e.status];})`))
+      .toEqual([['van', null, 50, 'waiting'], ['both', null, 120, 'cancelled']]);
+    // the server refuses a paid row in words
+    await page.unroute(/\/rest\/v1\/rpc\/staff_set_kt_trans/);
+    await page.route(/\/rest\/v1\/rpc\/staff_set_kt_trans/, (r) => r.fulfill({ status: 400, headers: JSON_HDR, body: JSON.stringify({ code: 'P0001', message: 'PAID: A paid transport booking is not changed. Mark it unpaid first.' }) }));
+    await page.evaluate(`_ktbStEdit('q6')`);
+    await page.locator('#kbst-opt').selectOption('both');
+    await page.locator('#kbst-save').click();
+    await expect(page.locator('body')).toContainText('Mark it unpaid first');
+    // a database before the function: only what keeps a pair whole is offered
+    await page.unroute(/\/rest\/v1\/rpc\/staff_set_kt_trans/);
+    await page.route(/\/rest\/v1\/rpc\/staff_set_kt_trans/, (r) => r.fulfill({ status: 404, headers: JSON_HDR, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.staff_set_kt_trans' }) }));
+    await page.locator('#kbst-save').click();
+    await expect.poll(() => page.evaluate('S._ktbRpcGone')).toBe(true);
+    await expect(page.locator('#kbst-opt option')).toHaveCount(1);
+    await expect(page.locator('#kbst-opt option')).toHaveAttribute('value', 'bus');
+  });
+
   test('the bus session editor: the driver and bus documents, listed, uploaded and deleted; none on the van session', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await stubSupabase(page, { sessions: [kb, kv, sat], bikes: [], queue_entries: [] });
