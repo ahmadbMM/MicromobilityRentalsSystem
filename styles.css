@@ -15174,6 +15174,8 @@ body:not(.view-staff) .bdr-doc{color:var(--go);}
 #tab-market .mk-views .filter-row,#tab-market .mk-pills{flex-wrap:wrap;gap:6px;}
 #tab-market .mk-count{margin:10px 0 4px;}
 #tab-market .mk-more{display:flex;justify-content:center;padding:12px 0 4px;}
+.vm-more{display:flex;justify-content:center;padding:12px 0 4px;}
+.vrt-err{margin:4px 0 0;color:var(--red);font-weight:600;font-size:var(--sf-fs-sm);}
 :is(#tab-market,#mk-modal) .mk-muted{color:var(--muted);font-size:var(--sf-fs-xs);font-weight:400;}
 :is(#tab-market,#mk-modal) .mk-pill{display:inline-block;white-space:nowrap;}
 :is(#tab-market,#mk-modal) .mk-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--border);border-radius:var(--sf-r-pill);font-size:var(--sf-fs-xs);font-weight:500;color:var(--muted);}

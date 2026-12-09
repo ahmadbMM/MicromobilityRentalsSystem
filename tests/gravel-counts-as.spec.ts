@@ -117,3 +117,13 @@ test('the check-in quick Add bike sends Count as for Gravel only', async ({ page
   await page.evaluate(`modalQuickAddBike()`).catch(() => {});
   await expect.poll(() => writes.find((w) => w.method === 'POST' && w.body.bike_number === 21)?.body).toMatchObject({ type: 'Road', counts_as: null });
 });
+
+// A counted Gravel bike is priced as the type it counts as (bug hunt 2026-12-09): priceForBike gave it the 57.5 default.
+test('a counted Gravel bike is priced as its counted type', async ({ page }) => {
+  await stubSupabase(page, { bikes: [...FLEET, bike('g3', 5, 'Gravel', { counts_as: 'Road' })] });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  const r = await page.evaluate(`[priceForBike(bikeById('g3'))===priceForType('Road'),priceForBike(bikeById('g1'))===priceForType('Hybrid')]`);
+  expect(r).toEqual([true, true]);
+});

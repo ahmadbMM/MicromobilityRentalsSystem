@@ -7343,6 +7343,7 @@
   "zvManyHint": "Tampal nombor telefon, satu bagi setiap baris. Setiap nombor mesti sudah mempunyai akaun.",
   "zvManyDone": "Ditambah: {0}. Tidak ditemui: {1}.",
   "zvManyShared": "Tidak ditambah (lebih daripada satu akaun menggunakan nombor itu): {0}. Gunakan Tambah sukarelawan untuk memilih orangnya.",
+  "zvManyFailed": "Tidak dapat ditambah: {0}.",
   "zvHoursOn": "Tarikh",
   "zvHoursSession": "Sesi",
   "zvHoursNoSession": "Tiada sesi",

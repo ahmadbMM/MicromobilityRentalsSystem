@@ -54,6 +54,13 @@ test('an async action marks its button at work, drops a second tap, then draws a
   await expect(btn).toHaveText('Send');
 });
 
+// A double tap lands well inside the 220 ms before the ring is drawn (bug hunt 2026-12-09): the second one is dropped all the same.
+test('a fast double tap before the ring shows runs the action once', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { const b = document.getElementById('t-ok') as HTMLButtonElement; b.click(); b.click(); });
+  expect(await page.evaluate(() => (window as unknown as { _tRuns: number })._tRuns)).toBe(1);
+});
+
 test('a refusal is written in the row that caused it, survives a repaint, and draws no bar', async ({ page }) => {
   await open(page);
   await page.locator('#t-bad').click();
