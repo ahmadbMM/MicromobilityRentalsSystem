@@ -3952,7 +3952,6 @@
   "laTakingOffBtn": "Itigil ang sign-up",
   "laTakingOnLog": "Matutong magbisikleta: tumatanggap ulit ng sign-up",
   "laTakingOffLog": "Matutong magbisikleta: itinigil ang pagtanggap ng sign-up",
-  "laTakingAdminOnly": "Admin lang ang makakapagbago nito.",
   "laMsgMoved": "May bagong oras ang klase. Nasa mensahe ang bagong araw at oras.",
   "laMsgMade": "Ginawa ang account mula sa sign-up na ito. Nasa unang mensahe ang pansamantalang password nito; gumawa ng bago kung nawala ito.",
   "laErrDecided": "Nabago na ang sign-up na ito sa ibang device. Na-refresh na ang listahan.",

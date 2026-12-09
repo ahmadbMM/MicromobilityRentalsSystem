@@ -76,7 +76,7 @@ test.describe('@staff:community learn to ride: taking sign-ups', () => {
     await learnTab(page, [{ key: 'experiences.learn.taking', value: false }], 'owner');
     await expect(page.locator('#la-taking')).toBeDisabled();
     await expect(page.locator('#la-taking')).not.toBeChecked();
-    await expect(page.locator('.la-taking-hint')).toContainText('Only an admin can change this.');
+    await expect(page.locator('.la-taking-hint')).not.toContainText('Only an admin'); // no "why disabled" line (owner rule; bug hunt 2026-12-09)
   });
 
   test('a refused save says so and keeps what is saved', async ({ page }) => {

@@ -110,7 +110,7 @@ test('several approved at once, each with its default tags and rules', async ({ 
 });
 
 test('admins customize: default tags and rules, the messages in every language, the form\'s questions', async ({ page }) => {
-  await boot(page, { site_content: [{ key: 'community.form', value: { q: { profession: { on: true, req: false } } } }] });
+  await boot(page, { site_content: [{ key: 'community.form', value: { q: { profession: { on: true, req: false } } }, updated_at: '2026-12-01T10:00:00.000Z' }] });
   const writes: { url: string; body: unknown }[] = [];
   page.on('request', (r) => { if (['POST', 'PATCH'].includes(r.method()) && /staff_options|site_content/.test(r.url())) writes.push({ url: r.url(), body: r.postDataJSON() }); });
   await page.getByRole('button', { name: 'Customize' }).click();
@@ -143,8 +143,11 @@ test('admins customize: default tags and rules, the messages in every language, 
   await expect(prof.locator('input').nth(1)).not.toBeChecked();  // optional, as saved
   await set.locator('.cf-row[data-cf="linkedin"] input').first().uncheck();
   await expect.poll(() => writes.filter((w) => /site_content/.test(w.url)).length).toBe(1);
-  const form = writes.find((w) => /site_content/.test(w.url))!.body as { key: string; value: { q: Record<string, { on?: boolean; req?: boolean }> } };
-  expect(form.key).toBe('community.form');
+  // written over the row as it was read (bug hunt 2026-12-09), as the rules are: an update on its key and its updated_at
+  const fw = writes.find((w) => /site_content/.test(w.url))!;
+  expect(fw.url).toContain('key=eq.community.form');
+  expect(fw.url).toContain('updated_at=eq.');
+  const form = fw.body as { value: { q: Record<string, { on?: boolean; req?: boolean }> } };
   expect(form.value.q.linkedin.on).toBe(false);
   expect(form.value.q.profession.req).toBe(false); // what was there stays
 });

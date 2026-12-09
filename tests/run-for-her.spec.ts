@@ -198,6 +198,17 @@ test.describe('@staff:bookings Run for Her', () => {
     await page.evaluate(`setStaffTab('queue');S.queueView='bookings';S.sfSession='${RUN}';renderStaffQueue()`);
   }
 
+  test('a walk-in linked to an under-18 account by its phone is turned away, as a picked account is (bug hunt 2026-12-09)', async ({ page }) => {
+    await staffBoot(page, [row('r1', 5)], { customers: [{ id: 'cy', name: 'Lina Young', email: '', phone: '+966551110099', birth_date: '2085-03-03', gender: 'female' }] });
+    await page.waitForFunction(`(S.customers||[]).some(c=>c.id==='cy')`);
+    const posts: string[] = [];
+    page.on('request', (r) => { if (r.method() === 'POST' && /queue_entries/.test(r.url())) posts.push(r.url()); });
+    const made = await page.evaluate(`S._wiKm=5;_wiInsertRiders('${RUN}',[{name:'Lina Young',height:null,type:'Any'}],'+966551110099',null)`);
+    expect(made).toBeNull();
+    await expect(page.locator('.toast').last()).toContainText('For runners 18 and over');
+    expect(posts).toHaveLength(0);
+  });
+
   test('the roster shows each runner’s distance and splits them by it', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await staffBoot(page, [row('r1', 5, { status: 'active' }), row('r2', 3), row('r3', 5), row('r4', null)]);

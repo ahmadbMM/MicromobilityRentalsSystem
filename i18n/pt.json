@@ -3952,7 +3952,6 @@
   "laTakingOffBtn": "Parar de aceitar inscrições",
   "laTakingOnLog": "Aprender a pedalar: inscrições reabertas",
   "laTakingOffLog": "Aprender a pedalar: inscrições encerradas",
-  "laTakingAdminOnly": "Só um administrador pode alterar isto.",
   "laMsgMoved": "A aula tem um novo horário. A mensagem informa o novo dia e horário.",
   "laMsgMade": "A conta foi criada a partir desta inscrição. A senha temporária estava na primeira mensagem; crie uma nova se ela se perdeu.",
   "laErrDecided": "Esta inscrição já foi alterada em outro dispositivo. A lista foi atualizada.",

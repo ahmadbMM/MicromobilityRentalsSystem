@@ -3952,7 +3952,6 @@
   "laTakingOffBtn": "Arrêter les inscriptions",
   "laTakingOnLog": "Apprendre le vélo : inscriptions rouvertes",
   "laTakingOffLog": "Apprendre le vélo : inscriptions arrêtées",
-  "laTakingAdminOnly": "Seul un administrateur peut modifier ce réglage.",
   "laMsgMoved": "Le cours a un nouvel horaire. Le message indique le nouveau jour et la nouvelle heure.",
   "laMsgMade": "Le compte a été créé à partir de cette inscription. Son mot de passe temporaire figurait dans le premier message ; créez-en un nouveau s’il a été perdu.",
   "laErrDecided": "Cette inscription a déjà été modifiée sur un autre appareil. La liste a été actualisée.",

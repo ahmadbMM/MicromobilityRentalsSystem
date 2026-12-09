@@ -16944,7 +16944,7 @@ body.view-staff .bka-body{max-height:min(72vh,720px);overflow-y:auto;}
 body.view-staff .bka-h{margin:6px 0 8px;}
 body.view-staff .bka-item{margin:0 0 14px;}
 body.view-staff .bka-item>.ca-row{margin-bottom:6px;}
-body.view-staff .bka-item>.ca-row .ca-actions,body.view-staff .bka-item>.ca-row .ca-sel{display:none;}
+body.view-staff .bka-item>.ca-row .ca-actions,body.view-staff .bka-item>.ca-row .ca-sel,body.view-staff .bka-item>.ca-row .la-skills{display:none;}
 body.view-staff .bka-item>.ca-row .la-prio{pointer-events:none;} /* shown, changed in the list */
 body.view-staff .bka-acts{justify-content:flex-end;}
 body.view-staff .bka-acts .bka-go{width:auto;}

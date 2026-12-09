@@ -3952,7 +3952,6 @@
   "laTakingOffBtn": "Dejar de aceptar inscripciones",
   "laTakingOnLog": "Aprender a montar: se aceptan inscripciones de nuevo",
   "laTakingOffLog": "Aprender a montar: ya no se aceptan inscripciones",
-  "laTakingAdminOnly": "Solo un administrador puede cambiar esto.",
   "laMsgMoved": "La clase tiene una nueva hora. El mensaje indica el nuevo día y la nueva hora.",
   "laMsgMade": "La cuenta se creó a partir de esta inscripción. Su contraseña temporal iba en el primer mensaje; crea una nueva si se perdió.",
   "laErrDecided": "Esta inscripción ya se cambió en otro dispositivo. La lista se ha actualizado.",
