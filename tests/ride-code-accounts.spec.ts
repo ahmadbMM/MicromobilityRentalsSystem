@@ -125,7 +125,8 @@ test.describe('@staff:reports accounts by ride code', () => {
     await dlg(page).locator('[data-scb-cols="on"]').click();
     await tapReports(page);
     let r = await pdf(page);
-    let list = r.tables[1], h = list.head.split('|'), amal = list.rows.find((x) => x.includes('Amal Rider'))!.split('|');
+    let list = r.tables[1], h = list.head.split('|');
+    const amal = list.rows.find((x) => x.includes('Amal Rider'))!.split('|');
     const at = (k: string) => amal[h.indexOf(k)];
     expect(at('Country of residence')).toBe('Saudi Arabia');
     expect(at('City')).toBe('Jeddah');
