@@ -76,9 +76,10 @@ test.describe('@customer:bookings today at the desk', () => {
     await expect(first).toHaveClass(/tk-today/);
     const big = first.locator('.tk-qr-big .cu-qr-box');
     await expect(big).toHaveAttribute('data-px', '224');
-    await expect(big.locator('canvas')).toHaveAttribute('aria-label', /^Booking QR code MMC-\d+-q/);
-    await expect(page.locator('#tab-myrides .ticket-card').nth(1).locator('.tk-qr-big')).toHaveCount(0); // another day: the corner code
-    await expect(page.locator('#tab-myrides .ticket-card').nth(1).locator('.ticket-right .cu-qr-box')).toHaveAttribute('data-px', '132');
+    await expect(big.locator('canvas')).toHaveAttribute('aria-label', /^Check-in code to scan at the booth MMC-\d+-q/);
+    await page.locator('#up-u5 .mr-up-strip').click(); // bk9 #15: a later booking is a row that opens in place
+    await expect(page.locator('#tab-myrides #up-u5 .tk-qr-big')).toHaveCount(0); // another day: the corner code
+    await expect(page.locator('#tab-myrides #up-u5 .ticket-right .cu-qr-box')).toHaveAttribute('data-px', '132');
     await expect(first.locator('.tk-when-d')).toContainText(/Today.*Sunday.*9 PM/);
     // the first code on the page is tonight's ticket, the locker's comes after the bookings ahead
     const order = await page.evaluate(`(()=>{const a=document.querySelector('#tab-myrides .myrides-grid'),b=document.querySelector('#tab-myrides .lk-own');return !!(a&&b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING));})()`);
@@ -98,7 +99,8 @@ test.describe('@customer:bookings today at the desk', () => {
   test('today\'s bike ride links its live map; Share sends the booking as words and a link', async ({ page }) => {
     await page.addInitScript(() => { const w = window as unknown as Record<string, unknown>; w.__shared = null; Object.defineProperty(navigator, 'share', { configurable: true, value: (d: unknown) => { w.__shared = d; return Promise.resolve(); } }); });
     await open(page, [jcc('t0', off(0)), jcc('u5', off(5))], [bk('t0', off(0)), bk('u5', off(5))]);
-    const [a, b] = [page.locator('#tab-myrides .ticket-card').nth(0), page.locator('#tab-myrides .ticket-card').nth(1)];
+    await page.locator('#up-u5 .mr-up-strip').click(); // bk9 #15: a later booking is a row that opens in place
+    const [a, b] = [page.locator('#tab-myrides .ticket-card').nth(0), page.locator('#tab-myrides #up-u5')];
     await expect(a.locator('.cu-tk-live')).toHaveAttribute('href', `https://micromobility.sa/live?session=t0`);
     await expect(b.locator('.cu-tk-live')).toHaveCount(0);
     await b.getByRole('button', { name: 'More' }).click(); // bk9 #4: Share is in More

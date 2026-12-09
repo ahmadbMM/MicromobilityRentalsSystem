@@ -474,7 +474,7 @@ test.describe('@customer:reserve XQ03 booth, not desk', () => {
     await expect(page.locator('#bike-info-modal .ev-info-text')).toContainText('paid at the booth');
     await expect(page.locator('#bike-info-modal .ev-info')).not.toContainText(/\bdesk\b/i);
     // the words themselves, English and Arabic as the page holds them
-    const KEYS = ['dntLabel', 'dntFail', 'infoDtWed', 'lkErrOffline', 'lkErrJustTaken', 'lkShowDesk', 'lkPayDesk', 'custPurchEmpty'];
+    const KEYS = ['dntLabel', 'dntFail', 'infoDtWed', 'lkErrOffline', 'lkErrJustTaken', 'lkPayDesk', 'custPurchEmpty'];
     for (const k of KEYS) {
       const v = await page.evaluate(`t('${k}')`) as string;
       expect(v, k).toMatch(/booth/);

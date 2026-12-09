@@ -1,6 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
+// These look at whole tickets side by side: since bk9 #15 a later booking on My Bookings is a row that opens in place,
+// so the page draws every one whole for them (tests/bk9-page.spec.ts holds the rows).
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { (window as unknown as Record<string, unknown>).__mrAllWhole = true; }); });
+
 // The ticket through the night, the countdown, the route, Your rides and the closest badges
 // (the owner, 2026-10-01: "do 1 2 5 6 10"). The clock is held at 15:00 in Riyadh on the ride's
 // day; the ride is 18:00 - 20:00 at the circuit, so bikes are collected from 17:15.

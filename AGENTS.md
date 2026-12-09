@@ -1756,6 +1756,38 @@ shows no More button and no clock. Spec: tests/bk9-ticket.spec.ts.
 - **Home today card (14):** `_todayCardHtml` adds `_evClass` + `_tkThemeCls`; every whole-card theme rule names
   `.land-today.tk-th.th-*` beside the ticket's selector (a new theme must add both), its Show button inks in `--night`.
 
+## The Bookings page after the Bookings research (bk9 items 15-24, 2026-12-09)
+
+Same report, items 15-24 (the owner said yes to Q1, overriding the 10 Nov "upcoming stay whole tickets"). Spec:
+tests/bk9-page.spec.ts.
+- **Rows (15):** `_mrUpHtml` draws the bookings ahead. The next one (index 0) and every one on today (`_mrDayKey`) are whole
+  tickets; each later one is `_mrUpRow`: a `.ticket-card.mr-up` in its theme (`_tkLogo(sess,true)`), a `.mr-up-strip`
+  button (aria-expanded) with the name (`_evName`, a session word when bike-free), the state chip from a closed set
+  (`_mrStKey`: tkStBooked / waitlistLabel / payDueLabel / tkAwaitAppr; the transfer kinds race/paint/ktbus say Booked), then
+  date · time · place · the rider's own party (`_nBikes`/`_nPeople`, n>1) · the number only where the ticket shows one.
+  `_upToggle(k,quiet)` opens one at a time (`S._upOpen`), redrawing only the two items (today's line and clock run on),
+  View Transition / `.wl-anim` like the past stack, none under reduced motion; the opened ticket is
+  `renderBookingTicket(g,{actions:true,toggle:k,tgFn:'_upToggle',tgPre:'up-'})` (id `up-<_wlKey>`). `_stcSeek` opens a
+  row before looking for its More button. Specs that need a later booking's buttons open its row first.
+- **Day headings (16):** `h2.mr-day` Today / Tomorrow / This week (within six days) / Later, only with two or more bookings ahead.
+- **Top bar (17):** `.chrome-today` (`_tbTodayHtml`, before `.chrome-rides`), 44px, shown on every width only while the rider
+  holds a booking for today (`_todayHeld`; `_tbTodaySync` after the load and on each Bookings paint); `_goTodayTk` opens
+  Bookings at today's `.tk-qr-big`.
+- **Section links (18):** `nav.mr-jump` (`_mrJumpHtml`): Upcoming / Cancelled / Lockers / Past with counts, buttons that
+  scroll to `#mr-h-up`, `#mr-h-cx`, `#mr-h-lk`, `#mr-h-past` (`_mrJump`, focus moves there); none under three items or one section.
+- **Cancelled (19):** `.mr-cx-chip.mr-cx-you` neutral, `.mr-cx-us` amber (`--amber`, `--amber-wash`); never `--red`.
+- **Lockers (20):** `_lkOwnRows` / `_lkOwnHtml`: one `.lk-own-row.lk-own-c` per locker (code, day, period, pay, Change /
+  Remove); the desk's `/lockers/r/<id>` code folds under Details (`_tkMore('lk|'+id)`); `lkShowDesk` pruned everywhere.
+- **Past (21):** a strip with a done, unpaid, priced row carries `.wl-owed` (amber dot, aria-label pendingLabel).
+- **You're booked (22):** names the session with `_evName` (the circuit is Jeddah Corniche Circuit, as its ticket);
+  `renderOneTicket` drops its Wallet buttons on the first seated ticket when nothing is pending (`_okW`), so one shows.
+- **Cancel dialog (23):** `#cr-bk` (event, date · time, the party's names) heads the dialog; `aria-labelledby="cr-bk cr-title"`.
+- **Order and targets (24):** each ticket is `role="group"` with an aria-label (event, status `_tkStWord` (Booked, never
+  the payment, which the Total says), date, place, number; a label so the DOM text says each thing once); the visible
+  number label, number, status badge, date line and venue are aria-hidden. A booking QR is named `tkQrLbl`
+  ("Check-in code to scan at the booth MMC-…", svg and canvas). `.ktb-map` and `.tk-ig` on a ticket are 44px.
+- New words (11 languages): mrHdWeek, mrHdLater, mrSecLk, mrSecPast, mrSecNav, tbTodayTk, tkQrLbl.
+
 ## Less like a template, second pass (2026-10-10)
 
 The owner asked again for the rider app to look less AI-made. A re-audit found the features added after the

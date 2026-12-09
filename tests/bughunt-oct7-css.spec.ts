@@ -1,6 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
 
+// These look at whole tickets side by side: since bk9 #15 a later booking on My Bookings is a row that opens in place,
+// so the page draws every one whole for them (tests/bk9-page.spec.ts holds the rows).
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { (window as unknown as Record<string, unknown>).__mrAllWhole = true; }); });
+
 // Visual slips found by the 2026-10-07 stylesheet review:
 // - in Arabic and Urdu a rider's selects drew their chevron at the start edge, before the words, while the birth date's,
 //   the correction page's and every staff select draw it at the end;

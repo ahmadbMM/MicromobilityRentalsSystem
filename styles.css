@@ -2123,6 +2123,10 @@
     /* Two ids: #topbar > div:last-child and body.view-staff #topbar > div also set the gap. */
     #topbar#topbar > .chrome-tb-end{display:flex;align-items:center;gap:10px;}
     #topbar .chrome-rides{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;}
+    /* bk9 #17: today's ticket, shown only on a day the rider holds one for today (_tbTodaySync), on every width. */
+    #topbar .chrome-today{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 8px;}
+    #topbar .chrome-today[hidden]{display:none;}
+    #topbar .chrome-today-dot{position:absolute;top:8px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:var(--green);}
     #topbar .chrome-av-img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(var(--green-rgb),.4);}
     #topbar .chrome-av{width:32px;height:32px;border-radius:50%;background:rgba(var(--green-rgb),.2);border:1px solid rgba(var(--green-rgb),.4);display:flex;align-items:center;justify-content:center;font-size:var(--fs-12,12px);font-weight:900;color:var(--green);}
     #topbar .chrome-av-txt{min-width:0;display:block;}
@@ -10753,6 +10757,43 @@ body:not(.view-staff) #tab-myrides .mr-cx-n{min-width:0;font-size:var(--fs-15);f
 body:not(.view-staff) #tab-myrides .mr-cx-chip{flex:none;padding:3px 10px;border-radius:var(--r-pill);background:var(--card);border:1px solid var(--red-line);color:var(--red);font-size:var(--fs-12);font-weight:600;}
 body:not(.view-staff) #tab-myrides .mr-cx-w{margin-top:3px;font-size:var(--fs-13);color:var(--ink-2);font-variant-numeric:tabular-nums;}
 body:not(.view-staff) #tab-myrides .mr-cx-at{margin-top:2px;font-size:var(--fs-12);color:var(--ink-3);font-variant-numeric:tabular-nums;}
+/* bk9 the Bookings page (items 15-24, 2026-12-09). Day headings over the bookings ahead; a later booking's row in its
+   event's colours (the ticket theme's own background and ink, .ticket-card.tk-th) that opens in place; the links under
+   the title; the cancelled chips (by you neutral, by us amber); the past strip's owed mark; the compact locker rows; the
+   cancel dialog's booking; 44px for the small links on a ticket. */
+body:not(.view-staff) #tab-myrides .mr-day{margin:18px 0 2px;font-size:var(--fs-15);font-weight:700;color:var(--ink-2);}
+body:not(.view-staff) #tab-myrides .myrides-grid>.mr-day:first-child{margin-top:0;}
+body:not(.view-staff) #tab-myrides .ticket-card.mr-up{padding:0;overflow:hidden;}
+body:not(.view-staff) #tab-myrides .mr-up-strip{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;margin:0;padding:12px 16px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;}
+body:not(.view-staff) #tab-myrides .mr-up-strip:focus-visible{outline:2px solid currentColor;outline-offset:-4px;}
+body:not(.view-staff) #tab-myrides .mr-up-strip .tk-logo{flex:none;line-height:0;}
+body:not(.view-staff) #tab-myrides .mr-up-strip .tk-logo img{height:28px;max-width:96px;}
+body:not(.view-staff) #tab-myrides .mr-up-tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;}
+body:not(.view-staff) #tab-myrides .mr-up-l1{display:flex;align-items:center;gap:8px;min-width:0;}
+body:not(.view-staff) #tab-myrides .mr-up-n{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-15);font-weight:700;}
+body:not(.view-staff) #tab-myrides .mr-up-l2{font-size:var(--fs-13);line-height:1.35;opacity:.86;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+body:not(.view-staff) #tab-myrides .mr-up-num{font-weight:700;white-space:nowrap;}
+body:not(.view-staff) #tab-myrides .mr-up-chip{flex:none;padding:3px 10px;border-radius:var(--r-pill);font-size:var(--fs-12);font-weight:600;background:var(--card);color:var(--ink-2);border:1px solid var(--line-2);}
+body:not(.view-staff) #tab-myrides .mr-up-chip.mr-up-ok{color:var(--go-2);border-color:var(--go);}
+body:not(.view-staff) #tab-myrides .mr-up-chip:is(.mr-up-due,.mr-up-wl){color:var(--amber);background:var(--card);border-color:var(--amber-2);}
+body:not(.view-staff) #tab-myrides .mr-up-chip.mr-up-wl{border-style:dashed;}
+body:not(.view-staff) #tab-myrides .ticket-card.mr-up.wl-open,body:not(.view-staff) #tab-myrides .ticket-card[id^="up-"].wl-open{scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
+body:not(.view-staff) #tab-myrides .mr-jump{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 -8px;}
+body:not(.view-staff) #tab-myrides .mr-jump-a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-14);font-weight:600;cursor:pointer;}
+body:not(.view-staff) #tab-myrides .mr-jump-a:focus-visible{outline:2px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) #tab-myrides :is(#mr-h-up,#mr-h-cx,#mr-h-lk,#mr-h-past){scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
+body:not(.view-staff) #tab-myrides .mr-cx-chip.mr-cx-you{color:var(--ink-2);border-color:var(--line-2);background:var(--card-2);}
+body:not(.view-staff) #tab-myrides .mr-cx-chip.mr-cx-us{color:var(--amber);border-color:var(--amber-2);background:var(--amber-wash);}
+body:not(.view-staff) #tab-myrides .wl-owed{display:inline-block;width:9px;height:9px;margin-inline-end:8px;border-radius:50%;background:var(--amber-2);box-shadow:0 0 0 2px var(--card);vertical-align:middle;}
+body:not(.view-staff) #tab-myrides .lk-own-c{flex-direction:column;align-items:stretch;gap:6px;}
+body:not(.view-staff) #tab-myrides .lk-own-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;}
+body:not(.view-staff) #tab-myrides .lk-own-top .lk-own-t{flex:1 1 9em;}
+body:not(.view-staff) #tab-myrides .lk-own-c .tk-more{margin:0;}
+body:not(.view-staff) .cr-bk{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line);}
+body:not(.view-staff) .cr-bk .cr-bk-n{margin-bottom:2px;}
+body:not(.view-staff) :is(.cr-bk-w,.cr-bk-r){font-size:var(--fs-14);color:var(--ink-2);font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .cr-q{font-size:var(--fs-15);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card :is(.ktb-map,.tk-ig){display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
 /* painted from the phone's own copy: a mark beside the title, no sentence */
 body:not(.view-staff) #tab-myrides .mr-title{display:flex;align-items:center;gap:10px;}
 body:not(.view-staff) #tab-myrides .mr-saved{display:inline-flex;flex:none;width:22px;height:22px;color:var(--ink-3);}
