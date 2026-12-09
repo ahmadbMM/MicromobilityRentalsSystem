@@ -53174,7 +53174,8 @@ function showBookingEditModal(entryId){
     .map(s=>{
       // spotsLeft, as the save checks it: a hand count of waiting+active riders offered nights the
       // save then refused (finished riders still hold their place) and greyed out ones with room.
-      const full=s.id!==e.sessionId&&spotsLeft(s.id)<1;
+      // An own-bike rider moved onto a night that offers Own takes no place there (but on Petromin): a night full of rentals stays open to them (bug hunt 2026-12-09).
+      const full=s.id!==e.sessionId&&!(_isOwnBike(e)&&_ownOffered(s)&&!_ownTakesPlace(s))&&spotsLeft(s.id)<1;
       return`<option value="${esc(s.id)}"${_s===s.id?' selected':''}${full?' disabled':''}>${esc(_sessLabel(s))}${full?` (${t('statusFull')})`:''}</option>`;
     }).join('');
   const m=document.getElementById('booking-edit-modal');
@@ -53337,7 +53338,8 @@ async function _saveBookingEdit(){
     // spotsLeft, not a hand-rolled count: a place is held right through the ride and is still
     // held once the rider is done, so counting only waiting+active let finished riders free
     // phantom places and a 13th rider onto a 12-bike night.
-    if(spotsLeft(toSessionId)<1){toast(t('rescheduleFull'),'error');return;}
+    // Checked on the type the booking has after the move: an Own rider takes no place but on Petromin (_holdsSpot; bug hunt 2026-12-09).
+    if(_holdsSpot({status:'waiting',typePreference:_mc.p.type_preference||ty},newSess)&&spotsLeft(toSessionId)<1){toast(t('rescheduleFull'),'error');return;}
     Object.assign(patch,_mc.p);
     // The bike held for the old night comes back with the Undo (bug hunt 2026-12-09: it was let go for good)
     if('assigned_bike_id' in _mc.p)prev.assigned_bike_id=e.assignedBikeId??null;
@@ -55063,7 +55065,7 @@ function renderQRow(e){
         const live=one&&_editOk('queue')&&s1&&!_sessEnded(s1);
         const vis=(one?_rmSessBtn(sid)+_n6tSessBtn(sid):'')
           +(live?(()=>{const f=_wlMode()!=='auto'?_wlOpenFree(sid):0,n=f?_wlLine(sid).length:0;return f&&n?`<button type="button" class="btn-sm btn-muted rq-nw wl-open" aria-haspopup="dialog" data-on-click="${_on("openWlOffers",sid)}">${_artIcon('promote',13)} ${esc(t('wlFreeBtn').replace('{0}',String(f)))}</button>`:'';})():'')
-          +(()=>{const _co=one?_coCount(sid):0;return _co?`<button type="button" class="btn-sm btn-muted rq-nw co-head" data-on-click="${_on("closeOutSession",sid)}" title="${esc(t('closeOutHint'))}">${t('closeOutBtn')} (${_co})</button>`:'';})();
+          +(()=>{const _co=one&&_editOk('queue')?_coCount(sid):0;return _co?`<button type="button" class="btn-sm btn-muted rq-nw co-head" data-on-click="${_on("closeOutSession",sid)}" title="${esc(t('closeOutHint'))}">${t('closeOutBtn')} (${_co})</button>`:'';})();
         return _shTools('sh:queue',{title:t('tabQueue'),fold:1,visH:'shGrpSession',pri,vis,grp:[
           ['shGrpSession',`<button type="button" class="btn-sm btn-muted rq-nw hlp-open-btn" aria-haspopup="dialog" data-on-click="${_on('_hlpOpen')}">${_artIcon('hand',13)} ${esc(t('hlpBtn'))}</button>` // Call for help, first (2026-11-18)
             +(one&&s1&&!_sessEnded(s1)?`<button type="button" class="btn-sm btn-muted rq-nw ck-open-btn" aria-haspopup="dialog" data-on-click="${_on('_ckOpen','open',sid)}">${_artIcon('boxOn',13)} ${esc(t('ckOpenNight'))}</button>`:'') // the opening checklist (D10)
@@ -55768,9 +55770,13 @@ async function _cnUndo(sid,landed,was,prev,ext){
   landed.forEach(id=>{const p=was.get(id);if(p.bikes.length)withBike.push(id);else(plain[p.status]=plain[p.status]||[]).push(id);});
   const res=[],back=[];let short=false;
   for(const st of Object.keys(plain)){const u=await sb.from('queue_entries').update({status:st,...clear}).in('id',plain[st]).eq('status','cancelled').select('id');res.push(u);back.push(..._landedIds(u,plain[st]));}
+  // A bike held for a waiting row may have been reserved for or given to another rider since the cancel (bug hunt 2026-12-09):
+  // read fresh, and only the bikes still on the rack and held for nobody else go back to it.
+  if(withBike.some(id=>was.get(id).status!=='active'))await loadDataLight();
   await Promise.all(withBike.map(async id=>{
     const p=was.get(id);let av=p.assigned,claimed=[];
     if(p.status==='active'){claimed=await _reclaimBikes(p.bikes);if(claimed.length<p.bikes.length)short=true;av=claimed.length===0?null:claimed.length===1?claimed[0]:JSON.stringify(claimed);}
+    else{const keep=p.bikes.filter(b=>{const k=bikeById(b);return k&&k.status==='available'&&!_rsvHolder(b,id);});if(keep.length<p.bikes.length){short=true;av=keep.length===0?null:keep.length===1?keep[0]:JSON.stringify(keep);}}
     const u=await sb.from('queue_entries').update({status:p.status,...clear,assigned_bike_id:av}).eq('id',id).eq('status','cancelled').select('id');
     res.push(u);
     if(!(u&&u.error)&&u.data&&u.data.length)back.push(id);
@@ -55924,6 +55930,7 @@ function _n6bCoBlock(sid,pend){
   });
 }
 async function closeOutSession(sid){
+  if(!_editOk('queue'))return; // view-only Bookings never close a night out (bug hunt 2026-12-09), as the bell's _coXBell
   {const _p=_n6bCoPending(sid);if(_p.length){_n6bCoBlock(sid,_p);return;}} // nothing settled over changes still on this device (BK04)
   const rows=_coRows(sid); // the same day check and the same riders as the button's count
   // Riders on a bike are RETURNED (staff_return: bike back, check-out stamp, assignment closed),
@@ -58047,7 +58054,22 @@ async function _devOptSync(){
 function _devOptSave(f){
   const d=DEV_OPTS.find(x=>x[0]===f);if(!d)return;
   try{localStorage.setItem(d[1],JSON.stringify(S[f]));}catch(_){}
-  if(S._staffAuthed&&sb)Promise.resolve(_optWrite(d[2],S[f])).catch(()=>{});
+  if(!S._staffAuthed||!sb)return;
+  // Only what this device added goes onto the list as the server holds it now (_optMerge; bug hunt 2026-12-09): the whole
+  // copy written blind took away entries another device had added since this one last read. The defaults stay off the server.
+  const key=d[2],base=(S.staffOptions||{})[key],strs=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'&&x.trim()):[];
+  if(f==='invFlavoursByBrand'){
+    const m=S[f]&&typeof S[f]==='object'?S[f]:{},b0=base&&typeof base==='object'&&!Array.isArray(base)?base:{},add={};
+    Object.keys(m).forEach(b=>{const n=strs(m[b]).filter(x=>!strs(b0[b]).includes(x));if(n.length)add[b]=n;});
+    if(!Object.keys(add).length)return;
+    Promise.resolve(_optMerge(key,cur=>{let ch=false;Object.keys(add).forEach(b=>{const l=strs(cur[b]);add[b].forEach(x=>{if(!l.includes(x)){l.push(x);ch=true;}});cur[b]=l;});return ch?cur:null;},true))
+      .then(ok=>{if(!ok)return;const srv=(S.staffOptions||{})[key]||{},m2={...(S[f]||{})};Object.keys(srv).forEach(b=>{m2[b]=[...new Set([...strs(srv[b]),...strs(m2[b])])];});S[f]=m2;}).catch(()=>{});
+    return;
+  }
+  const dflt=f==='invBrandsSupp'?['SIS']:f==='bkLocations'?_bizV('locations',['Sharafeyah Branch','JCC']):[];
+  const add=strs(S[f]).filter(x=>!strs(base).includes(x)&&!dflt.includes(x));if(!add.length)return;
+  Promise.resolve(_optMerge(key,cur=>{const n=add.filter(x=>!cur.includes(x));return n.length?[...cur,...n]:null;}))
+    .then(ok=>{if(ok)S[f]=[...new Set([...dflt,...strs((S.staffOptions||{})[key]),...strs(S[f])])];}).catch(()=>{});
 }
 
 // ── Saved views (2026-10-09) ──
@@ -58192,10 +58214,9 @@ async function _svSaveDo(sec){
   const b=document.getElementById('sv-ok');if(b&&b.disabled)return; // a double tap saved the view twice
   if(b)b.disabled=true;
   if(shared){
-    const cur=await sb.from('staff_options').select('items').eq('key','views').maybeSingle();
-    if(_writeErr(cur,'saved views')){if(b)b.disabled=false;return;}
-    const list=Array.isArray(cur.data&&cur.data.items)?cur.data.items:[];
-    if(!await _optWrite('views',[...list.filter(x=>x&&x.id).slice(-199),v])){if(b)b.disabled=false;return;}
+    // Read fresh and written only while the row is still the one read (_optMerge; bug hunt 2026-12-09): a blind upsert of the
+    // list lost a view another manager saved or deleted at the same moment.
+    if(!await _optMerge('views',items=>[...items.filter(x=>x&&x.id).slice(-199),v])){if(b)b.disabled=false;return;}
   }else{const l=[..._svMine(sec),{...v,state:_svSlim(sec,v.state)}];
     if(!_svFits(l)){const e=document.getElementById('sv-err');if(e)e.textContent=t('caViewsFull');if(b)b.disabled=false;return;}
     _svPut(sec,l);}
@@ -58207,10 +58228,7 @@ function _svDelete(sec,id){
   const v=_savedViews(sec).find(x=>x.id===id);if(!v)return;
   confirmDialog({title:t('svDelete'),body:esc(v.name),confirmLabel:t('svDelete'),confirmClass:'btn-red',onConfirm:async()=>{
     if(v.shared){
-      const cur=await sb.from('staff_options').select('items').eq('key','views').maybeSingle();
-      if(_writeErr(cur,'saved views'))return;
-      const list=Array.isArray(cur.data&&cur.data.items)?cur.data.items:[];
-      if(!await _optWrite('views',list.filter(x=>x&&x.id!==id)))return;
+      if(!await _optMerge('views',items=>{const l=items.filter(x=>x&&x.id!==id);return l.length===items.length?null:l;}))return; // as the save (bug hunt 2026-12-09)
     }else _svPut(sec,_svMine(sec).filter(x=>x.id!==id));
     S._svCur={...(S._svCur||{}),[sec]:''};
     logAction(t('svDeletedLog').replace('{0}',v.name));
@@ -59108,7 +59126,7 @@ function _ibgRow(code){return(_ibg().rows||[]).find(x=>x.code===code)||null;}
 function _ibgName(r){return _ibgVol(r)?t('ibgVolBadge')+' '+_ibgNo(r.badge_no):(r.name||r.email||'');}
 // Who may hand a volunteer card out and take it back: admins, and whoever may change Volunteers (the database checks the same).
 function _ibgCanGive(){return isAdmin()||(S.staffRole!=='owner'&&_deskTabOk('volunteers')&&_editOk('volunteers'));} // the Owner role only looks
-function _ibgSay(e){const m=String((e&&e.message)||'');toast(_rpcAbsent(e)?t('dbPending'):/STAFF_ONLY/.test(m)?t('ibgStaffOnly'):/VOL_NOT_ACTIVE/.test(m)?t('ibgVolOff'):/BADGE_CANCELLED/.test(m)?t('ibgWhyCancelled'):/NAME_REQUIRED/.test(m)?t('ibgNameNeeded'):_rpcSay(e),'error');}
+function _ibgSay(e){const m=String((e&&e.message)||'');toast(_rpcAbsent(e)?t('dbPending'):/STAFF_ONLY/.test(m)?t('ibgStaffOnly'):/VOL_NOT_ACTIVE/.test(m)?t('ibgVolOff'):/BADGE_CANCELLED/.test(m)?t('ibgWhyCancelled'):/NAME_REQUIRED/.test(m)?t('ibgNameNeeded'):/BAD_NAME/.test(m)?t('errNameChars'):/NAME_TAKEN/.test(m)?t('tmInfoNameTaken').replace('{0}',()=>String((document.getElementById('ibg-e-name')||{}).value||'').trim()):_rpcSay(e),'error');}
 async function _ibgLoad(){
   const B=_ibg();if(B.busy||!sb)return;B.busy=true;
   let r;try{r=await sb.rpc('staff_id_badge_list');}catch(e){r={error:e};}
@@ -59270,11 +59288,20 @@ async function _ibgEditSave(){
   if(!_ibgVol(r)){
     const user=g('ibg-e-user');
     if(user){patch.user_id=user;nm=((E.spare||[]).find(a=>a.user_id===user)||{}).name||'';}
-    else{const name=g('ibg-e-name').replace(/\s+/g,' ');if(!name){toast(t('ibgNameNeeded'),'error');const e=document.getElementById('ibg-e-name');if(e)e.focus();return;}patch.name=name;nm=name;}
+    else{const name=g('ibg-e-name').replace(/\s+/g,' ');if(!name){toast(t('ibgNameNeeded'),'error');const e=document.getElementById('ibg-e-name');if(e)e.focus();return;}
+      // An account's card renames the account: the same name rules as Edit details (_tmInfoSave; bug hunt 2026-12-09),
+      // letters and spaces only and nobody else's name.
+      if(r&&!r.no_account&&name!==(r.name||'')){const ni=document.getElementById('ibg-e-name');
+        if(!/^[\p{L} ]{2,40}$/u.test(name)){if(ni){_fieldErr(ni,t('errNameChars'));ni.focus();}return;}
+        const lc=name.toLowerCase();if((_tm().accts||[]).some(a=>a.user_id!==r.user_id&&String(_tmName(a)||a.name||'').trim().toLowerCase()===lc)||(_tm().ops||[]).some(o=>o&&String(o.name||'').trim().toLowerCase()===lc&&String(o.name||'').trim().toLowerCase()!==String(r.name||'').trim().toLowerCase())){if(ni){_fieldErr(ni,t('tmInfoNameTaken').replace('{0}',()=>name));ni.focus();}return;}}
+      patch.name=name;nm=name;}
     patch.name_ar=g('ibg-e-name-ar');patch.title=g('ibg-e-title');patch.phone=g('ibg-e-phone');
     if(E.photoSet)patch.photo=E.photo||'';
   }
+  // One save at a time (bug hunt 2026-12-09): a quick second tap on Add a person made a second card.
+  if(E.busy)return;E.busy=true;const sv=document.getElementById('ibg-e-save');if(sv){sv.disabled=true;sv.setAttribute('aria-busy','true');}
   let x;try{x=await sb.rpc('staff_id_badge_edit',{p_code:E.code||null,p_patch:patch});}catch(e){x={error:e};}
+  finally{E.busy=false;const s2=document.getElementById('ibg-e-save');if(s2){s2.disabled=false;s2.removeAttribute('aria-busy');}}
   if(x&&x.error){_ibgSay(x.error);return;}
   S._ibgE=null;closeConfirm();logAction(t('ibgLogEdit').replace('{0}',nm));toast(t('setSaved'),'success');_ibgLoad();
 }
@@ -59347,9 +59374,13 @@ function _ibgAddOpen(){
   _ibgForm(t('ibgAddVol'),`<label class="ibg-f"><span>${esc(t('ibgHowMany'))}</span><input id="ibg-n" type="number" min="1" max="50" step="1" value="5" inputmode="numeric"></label>`,
     `<button type="button" class="btn-primary" id="ibg-n-save" data-on-click="${_on('_ibgAddSave')}">${t('ibgAddVol')}</button>`);
 }
+let _ibgAddBusy=false;
 async function _ibgAddSave(){
   const e=document.getElementById('ibg-n'),n=Math.min(50,Math.max(0,Math.floor(Number(e&&e.value)||0)));if(!n){if(e)e.focus();return;}
+  // One batch at a time (bug hunt 2026-12-09): a quick second tap added the cards twice.
+  const sv=document.getElementById('ibg-n-save');if(_ibgAddBusy||(sv&&sv.disabled))return;_ibgAddBusy=true;if(sv){sv.disabled=true;sv.setAttribute('aria-busy','true');}
   let x;try{x=await sb.rpc('staff_id_badge_add',{p_count:n});}catch(err){x={error:err};}
+  finally{_ibgAddBusy=false;const s2=document.getElementById('ibg-n-save');if(s2){s2.disabled=false;s2.removeAttribute('aria-busy');}}
   if(x&&x.error){_ibgSay(x.error);return;}
   closeConfirm();toast(t('ibgAdded').replace('{0}',(x&&x.data&&x.data.added)||n),'success');_ibgLoad();
 }
@@ -60850,7 +60881,8 @@ function renderLogs(){
   const catCls={pay:'lg-c-green',book:'lg-c-muted',bike:'lg-c-muted',inv:'lg-c-muted',auth:'lg-c-red',other:'lg-c-muted'}; // the chip's ink (styles.css)
   const catChip=c=>{const k=_LOG_CATS.find(x=>x[0]===c);return`<span class="lg-chip ${catCls[c]||'lg-c-muted'}">${t(k?k[1]:'logCatOther')}</span>`;};
   let out='',curDay=null;
-  list.slice(0,500).forEach(i=>{
+  // Each Load more draws its page too (bug hunt 2026-12-09): the fixed 500 left every line past it undrawn while the count rose.
+  list.slice(0,500+Math.max(0,(S._dbLog||[]).length-LOG_PAGE)).forEach(i=>{
     const dk=dayKey(i.ts||0);
     if(dk!==curDay){curDay=dk;out+=`<div class="lg-day">${dk===todayK?t('logToday'):dk===yestK?t('logYesterday'):dk}</div>`;}
     const _u=_undoableFor(i),_k=i.cid||(i.id!=null?'id:'+i.id:''),_ci=!_u&&_k&&i.m&&i.m.kind==='checkin'&&i.m.entity==='booking'&&i.m.entity_id;
@@ -61248,16 +61280,18 @@ async function commToWaitlist(id){
 // 2026-12-08): the booking takes the first choice and the height, and is put on the Waitlist section, on the page of each
 // choice, in their order. Closing the pop-up moves nothing. A ride with no bike asks nothing and parks nobody.
 async function staffToWaitlist(id,ans){
-  const e=_qGet(id);if(!e||e.status!=='waiting')return;
+  let e=_qGet(id);if(!e||e.status!=='waiting')return;
   const _bikeRide=_needsBike(_sessGet(e.sessionId));
   if(ans===undefined&&_bikeRide){
     const r=await _wlAsk({riders:[{name:e.name||'',h:e.height||'',tys:[resolvedType(e)].filter(ty=>ty&&ty!=='None'),opts:_wlAskTypes(_sessGet(e.sessionId))}]});
     if(!r)return;ans=r[0];
-    if(_qGet(id)!==e||e.status!=='waiting')return; // moved meanwhile, on this device or another
+    // Read again by id (bug hunt 2026-12-09): a reload while the pop-up was open made a new object for the same booking, and
+    // comparing objects dropped the move and its answers without a word. Moved meanwhile is said.
+    const cur=_qGet(id);if(!cur||cur.status!=='waiting'){toast(t('mwOnlyOpenMsg'),'warning');return;}e=cur;
   }
   const appr=_isApprovalRide(_sessGet(e.sessionId))&&e.approval==='approved';
   // the end of the line: no W number sent, the server gives the next (round s10); painted first, kept offline (_deskMove)
-  const m=await _deskMove(e,'waiting',{status:'waitlist',waitlist_num:null,...(appr?{approval:'pending'}:{})},'menuToWaitlist');
+  const m=await _deskMove(e,'waiting',{status:'waitlist',waitlist_num:null,...(appr?{approval:'pending'}:{})},'menuToWaitlist',false,ans&&_bikeRide?ans:null);
   if(!m)return;
   toast(t('toastToWaitlist'));
   if(m==='kept')return; // the outbox restocks and logs once it has landed (_dqAfter)
@@ -62174,10 +62208,15 @@ async function _wloSend(oid){
 }
 async function _wloWithdraw(oid){
   const g=S._wlo;if(!g||g.busy)return;
-  const r=await sb.from('waitlist_offers').update({status:'cancelled'}).eq('id',oid).eq('status','open').select('id');
-  if(_writeErr(r,'withdraw offer'))return;
-  g.offers=(g.offers||[]).filter(x=>x.id!==oid);
-  _wloPaint();
+  g.busy=true;_wloPaint();let r;
+  try{
+    try{r=await sb.from('waitlist_offers').update({status:'cancelled'}).eq('id',oid).eq('status','open').select('id');}catch(er){r={error:er};}
+    if(_writeErr(r,'withdraw offer'))return;
+    // No row changed: the rider claimed it, or it ended, a moment before (bug hunt 2026-12-09). Said, and read again, not shown as withdrawn.
+    if(!_landed(r)){await loadDataLight();renderStaffQueue();toast(t('errChangedElsewhere'),'warning');}
+    else g.offers=(g.offers||[]).filter(x=>x.id!==oid);
+    await _wloLoad(g.sid); // the free places and Next up as the server holds them now
+  }finally{g.busy=false;if(S._wlo===g)_wloPaint();}
 }
 // When a spot frees up (cancel / no-show), promote the oldest waitlisted rider in that session.
 // Community events NEVER auto-promote: staff hand-pick who comes off the waitlist when a spot
@@ -70144,14 +70183,14 @@ function _bwAns(x){return x&&x.ok?{data:x.r}:{error:{message:(x&&x.message)||t('
 const _MV_K={waitlist_num:'waitlistNum',queue_num:'queueNum'};
 // direct: sent now whatever waits for this rider (the outbox's own way back from a no-show, _n6bDqBack, which a move queued
 // behind its check-in would block).
-async function _deskMove(e,was,patch,lk,direct){
+async function _deskMove(e,was,patch,lk,direct,wl){ // wl: the bike choices a Move to waitlist parks once it lands (_dqAfter)
   const id=e.id,loc={};for(const k in patch)loc[_MV_K[k]||k]=patch[k];
   if(loc.status==='waitlist'&&loc.waitlistNum==null)loc.waitlistNum=nextWlNum(e.sessionId); // the paint's guess: the server gives the number
   const prev=Object.fromEntries(Object.keys(loc).map(k=>[k,e[k]===undefined?null:e[k]]));
   Object.assign(e,loc);_rowPending(id,true);renderStaffQueue();
   const send=()=>sb.from('queue_entries').update(patch).eq('id',id).eq('status',was).select('id,waitlist_num,queue_num');
   let q;if(direct)try{q={r:await send()};}catch(err){q={r:{error:err}};}
-  else q=await _dqTry(id,send,{kind:'move',was,args:patch,lk,label:_dqLabel(e),sid:e.sessionId,local:loc,prev});
+  else q=await _dqTry(id,send,{kind:'move',was,args:patch,lk,label:_dqLabel(e),sid:e.sessionId,local:loc,prev,...(wl?{wl}:{})});
   _rowPending(id,false);
   if(q.queued){renderStaffQueue();toast(`${_dqLabel(e)} · ${t('dqSavedToast')}`);return'kept';}
   S._wrRow=m=>_rowSay(id,m);
@@ -70412,7 +70451,7 @@ async function _dqAfter(op,res){
   }else if(op.kind==='move'){ // what the move does once it has landed, as the desk does after a direct one
     if(d.noop)return;
     if(op.args.status==='waiting'){if(op.was==='waitlist')await _mwRetireLinked(op.bid);await _consumeAddonsOnEnter(e);}
-    else if(op.was==='waiting')await _restockAddonsOnExit(e);
+    else if(op.was==='waiting'){await _restockAddonsOnExit(e);if(op.args.status==='waitlist'&&op.wl)await _mwPark(op.bid,new Map([[op.bid,op.wl]]),true);} // the bike choices given offline go on the Waitlist's bike pages (bug hunt 2026-12-09)
     logAction(`${t(op.lk||'colStatus')}: ${op.label||''}`);
   }else if(op.kind==='pay'){
     logAction(`${t('colPayment')}: ${op.label||''}`,{k:'pay',e:'booking',id:op.bid,amt:op.args&&op.args.paid?op.args.price:null});
@@ -73608,13 +73647,13 @@ async function _optWrite(key,items){
 // copy (read every few minutes), an add wrote over entries another device had added since. Read fresh, change(items) applied
 // (null: nothing to add), written only while the row is still the one read (updated_at), once more after a clash. Not read,
 // nothing is written.
-async function _optMerge(key,change){
+async function _optMerge(key,change,obj){ // obj: the row's items are a map, not a list (inv_flavs_by_brand)
   for(let i=0;i<2;i++){
     let r;try{r=await sb.from('staff_options').select('key,items,updated_at').eq('key',key);}catch(e){r={error:e};}
     if(_writeErr(r,'options'))return false;
-    const row=(r.data||[]).find(x=>x&&x.key===key)||null,cur=row&&Array.isArray(row.items)?row.items:[];
+    const row=(r.data||[]).find(x=>x&&x.key===key)||null,it=row&&row.items,cur=obj?(it&&typeof it==='object'&&!Array.isArray(it)?it:{}):(Array.isArray(it)?it:[]);
     if(row)S.staffOptions={...(S.staffOptions||{}),[key]:cur};
-    const next=change(cur.slice());if(!next)return true;
+    const next=change(obj?{...cur}:cur.slice());if(!next)return true;
     const at=new Date().toISOString();let w;
     try{w=row?await(row.updated_at==null?sb.from('staff_options').update({items:next,updated_at:at}).eq('key',key).is('updated_at',null):sb.from('staff_options').update({items:next,updated_at:at}).eq('key',key).eq('updated_at',row.updated_at)).select('key')
       :await sb.from('staff_options').insert({key,items:next,updated_at:at}).select('key');}catch(e){w={error:e};}

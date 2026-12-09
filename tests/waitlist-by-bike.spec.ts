@@ -115,6 +115,22 @@ test('Move to waitlist asks the bike, takes several in order, and puts the booki
   expect(await names(page)).toEqual(['Rider 1']);
 });
 
+// Bug hunt 2026-12-09 (app47-1): a reload while the pop-up was open made a new object for the same booking, and the move
+// was dropped without a word.
+test('a reload while the bike pop-up is open still moves and parks the booking', async ({ page }) => {
+  await open(page, { queue_entries: [qe('e1', 1, { height: 176 })] });
+  const dw = writes(page, 'POST', 'desk_waitlist');
+  const qp = writes(page, 'PATCH', 'queue_entries');
+  await page.evaluate(`staffToWaitlist('e1');0`);
+  const ask = page.locator('#wl-ask-modal');
+  await expect(ask.locator('.wla-ty[data-ty="Hybrid"]')).toHaveClass(/on/);
+  await page.evaluate(`S.queue=S.queue.map(x=>({...x}));0`); // what a sync does: every row rebuilt, nothing changed
+  await ask.locator('.wla-ok').click();
+  await expect.poll(() => qp.some((p) => p.status === 'waitlist')).toBe(true);
+  await expect.poll(() => dw.length).toBe(1);
+  expect(dw[0]).toMatchObject({ booking_id: 'e1', bike_type: 'Hybrid' });
+});
+
 test('closing the pop-up moves and parks nobody', async ({ page }) => {
   await open(page, { queue_entries: [qe('e1', 1)] });
   const dw = writes(page, 'POST', 'desk_waitlist');
