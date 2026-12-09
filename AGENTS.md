@@ -362,6 +362,42 @@ how a deploy is checked without a booking.
   one module per file path whatever the `?query`, so per-isolate throttles leaked between tests and spec files. The
   functions import nothing, which is what makes that work; keep it so.
 
+## Wallet passes after the Bookings report (2026-12-09, items 25 and 27-34)
+
+- **Language.** `scripts/wallet/pass-i18n.js` holds every word a pass prints in the 11 languages (rows `[en, ar, ur, hi,
+  bn, ne, tl, fr, es, pt, ms]`; `tr`, `fmtTime`, `fmtDayShort`, `fmtDayLong`, `fmtSar`: Gregorian, Western digits, 12-hour).
+  Each builder (`_bookingPass`, `_petrominPass`, `_storePass`) is a function of `lang`; `lprojFiles` builds the pass in
+  English (pass.json, its words are the keys) and once per language, and the differences become
+  `<lang>.lproj/pass.strings` (UTF-16 with BOM; Filipino as both `fil.lproj` and `tl.lproj`). `en.lproj` carries the
+  rider's app language, which the app now sends as `lang` to `/api/wallet-pass` and `/api/google-wallet`, so an English
+  iPhone shows the rider's choice and a phone in one of the other ten shows its own. A new word on a pass needs a row
+  in pass-i18n.js (tests/wallet-pass-bk9.spec.ts checks every label is in the table). Check Arabic RTL on a real iPhone.
+- **Place.** Venue, pin and Directions: a held meeting point names "Meeting point" only; a staff map point (meet_lat/lng,
+  meet_name) or own `meet_url` wins; else `sessions.location`, else `DEFAULT_LOC` (circuit kinds JCC, runher JYC, ktri
+  KAUST Urban Beach). The pool, T100, yoga, paint and the Farm House with no place get no venue, no pin, no Directions
+  and no `semantics.venueName` (they had the circuit's). Directions only for an own link, a map point (Apple Maps link) or the circuit.
+- **Front.** Header = DATE + one time, said once on the front: GATHERING (Farm House ARRIVAL) on rides that gather, with RIDE/RUN/RACE STARTS kept below; STARTS (the KAUST race's own) on every other kind, with no front field repeating it (a party night keeps BIKE COLLECTION; others show ENDS; Petromin BIKES FROM + ENDS). QUEUE only on bike rides; a session with no
+  bike says BOOKING NO., a run RUNNER NO., the Victory Lap and KAUST ATHLETE NO. Strips with art at their end
+  (`BUSY_ART`) take one primary field and the name moves to the secondary row. A non-bike, non-gathering session shows
+  STARTS and ENDS. The donor's blood type is on the back only. Back "Session" = the day in words + 12-hour hours.
+- **Codes and semantics.** Barcode `altText` = the reference (`MMC-<n>-<ref6>`, as the QR). `organizationName`
+  "MicroMobility" everywhere. `semantics.eventType` PKEventTypeSports for rides/runs/races (`SPORT`), `confirmationNumber`,
+  `totalPrice`. `groupingIdentifier` `mm-<session_id>`.
+- **Serial.** A booking pass's serial is the rider's lowest booking id on that session of ANY status (from my_bookings),
+  so a party whose first rider is cancelled replaces its pass instead of adding a second. Single passes keep their id.
+  The live-update service (webServiceURL, another builder) must map serial -> session + customer the same way.
+- **Art.** `render-art.mjs <out> [themes]` now draws vlap (chequered flag), defe5k (rose wash + route + 5K), farm (glow,
+  hills, farmhouse) and their marks, and Petromin's red mark on a white chip; base64 lands in pass-images.js
+  (`VLAP_IMAGES`, `DEFE5K_IMAGES`, `FARM_IMAGES`, `PETROMIN_IMAGES` logo).
+- **Petromin / store / KAUST.** The Petromin pass is voided when the lookup's `status` is over or called off, or
+  `cancelled: true` (rider_lookup deletes a cancelled party, so the live-update service feeds that). The store pickup
+  pass expires at 23:59 on its pickup day. The KAUST back text lost its hard-coded December dates.
+- **Google** (still 501 until `GOOGLE_WALLET_*`): an event ticket, class per session (`<issuer>.mm_s_<session>`, event
+  name, venue, `dateTime` start/doorsOpen/end, which drives Google's own reminder) and object per booking
+  (`eventTicketObject`, `reservationInfo`, `ticketHolderName`), `hexBackgroundColor` per kind (`KIND_COLOURS`; white Apple
+  kinds take their accent), every text a LocalizedString (`translatedValues`, English left out when the rider chose
+  another language). Each request PUTs the class and the object.
+
 ## Handlers live in attributes, not inline scripts (2026-09-27)
 
 The Content-Security-Policy in `_headers` allows no inline script: `onclick="..."` is dead on the

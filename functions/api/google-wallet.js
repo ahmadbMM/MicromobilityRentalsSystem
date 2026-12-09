@@ -1,5 +1,6 @@
-// POST /api/google-wallet {customerId, token, bookingId, groupIds?} -> {ok, url}
-// The rider's booking as a Google Wallet generic pass (2026-09-28), the Android half of the Apple
+// POST /api/google-wallet {customerId, token, bookingId, groupIds?, lang?} -> {ok, url}
+// The rider's booking as a Google Wallet event ticket (2026-09-28; a generic pass until 2026-12-09, now in the rider's
+// language and its event's colours), the Android half of the Apple
 // pass in wallet-pass.js: the booking is read through the token-checked my_bookings RPC with the
 // caller's own id and session token, so a rider can only ever hold a pass for their own booking,
 // and the pass is a signed "save to wallet" JWT (RS256, the issuer's service account key) that
@@ -21,9 +22,64 @@ const KIND_NAMES = { blood: "MicroMobility Blood Donation", yoga: "Hatha Yoga fo
 // riders (the owner, 2026-10-18: "make sure all non-cycling related sessions dont include anything about
 // cycling anywhere").
 const NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true };
-function people(kind, n) {
-  const [one, many] = kind === "runher" || kind === "defe5k" ? ["Runner", "Runners"] : kind === "vlap" ? ["Athlete", "Athletes"] : NO_BIKE[kind] ? ["Participant", "Participants"] : ["Rider", "Riders"];
-  return n > 1 ? `${many} (${n})` : one;
+// Each kind in its own colours (2026-12-09, the owner's rule that every pass wears its event's theme): Google draws one
+// colour, so a kind whose Apple pass is white takes its accent (the Apple pass's label colour), and a dark one its field.
+const KIND_COLOURS = { jcc: "#06346F", saturday: "#077A4B", saturday_member: "#045C38", wed: "#077A4B", fri: "#077A4B", petromin: "#A33B2E", swim: "#0D7D8F", workshop: "#077A4B", snd96: "#002628", runher: "#C2416E", event: "#6D28D9", vlap: "#5B3FD6", defe5k: "#A22B63", blood: "#0B1F16", blood_visitor: "#08683F", yoga: "#B4532F", farm: "#8A3F27", ktri: "#1565B4", paint: "#C7362B" };
+// The pass in the rider's language (2026-12-09): the eleven languages of the app. defaultValue is the rider's own; the
+// others ride along as translatedValues, so a phone set to one of them shows that one (English is left out when the rider
+// chose another, so an English phone keeps the rider's choice, as the Apple pass's en.lproj does).
+const LANGS = ["en", "ar", "ur", "hi", "bn", "ne", "tl", "fr", "es", "pt", "ms"];
+const WORDS = {
+  //        en, ar, ur, hi, bn, ne, tl, fr, es, pt, ms
+  ref: ["Reference", "المرجع", "حوالہ", "संदर्भ", "রেফারেন্স", "सन्दर्भ", "Reference", "Référence", "Referencia", "Referência", "Rujukan"],
+  when: ["When", "الموعد", "وقت", "कब", "কখন", "कहिले", "Kailan", "Quand", "Cuándo", "Quando", "Bila"],
+  num: ["Booking no.", "رقم الحجز", "بکنگ نمبر", "बुकिंग नं.", "বুকিং নং", "बुकिङ नं.", "Blg. ng booking", "N° de réservation", "N.º de reserva", "N.º da reserva", "No. tempahan"],
+  nums: ["Booking numbers", "أرقام الحجز", "بکنگ نمبرز", "बुकिंग नंबर", "বুকিং নম্বরগুলো", "बुकिङ नम्बरहरू", "Mga blg. ng booking", "Numéros de réservation", "Números de reserva", "Números da reserva", "Nombor tempahan"],
+  Rider: ["Rider", "الراكب", "سوار", "राइडर", "রাইডার", "राइडर", "Rider", "Cycliste", "Ciclista", "Ciclista", "Penunggang"],
+  Riders: ["Riders", "الركاب", "سوار", "राइडर्स", "রাইডাররা", "राइडरहरू", "Mga rider", "Cyclistes", "Ciclistas", "Ciclistas", "Para penunggang"],
+  Runner: ["Runner", "العدّاء", "رنر", "धावक", "দৌড়বিদ", "धावक", "Runner", "Coureur", "Corredor", "Corredor", "Pelari"],
+  Runners: ["Runners", "العدّاؤون", "رنرز", "धावकगण", "দৌড়বিদরা", "धावकहरू", "Mga runner", "Coureurs", "Corredores", "Corredores", "Para pelari"],
+  Athlete: ["Athlete", "الرياضي", "ایتھلیٹ", "एथलीट", "অ্যাথলিট", "खेलाडी", "Atleta", "Athlète", "Atleta", "Atleta", "Atlet"],
+  Athletes: ["Athletes", "الرياضيون", "ایتھلیٹس", "एथलीटगण", "অ্যাথলিটরা", "खेलाडीहरू", "Mga atleta", "Athlètes", "Atletas", "Atletas", "Para atlet"],
+  Participant: ["Participant", "المشارك", "شریک", "प्रतिभागी", "অংশগ্রহণকারী", "सहभागी", "Kalahok", "Participant", "Participante", "Participante", "Peserta"],
+  Participants: ["Participants", "المشاركون", "شرکاء", "प्रतिभागीगण", "অংশগ্রহণকারীরা", "सहभागीहरू", "Mga kalahok", "Participants", "Participantes", "Participantes", "Para peserta"],
+  role: ["Role", "الصفة", "کردار", "भूमिका", "ভূমিকা", "भूमिका", "Tungkulin", "Rôle", "Rol", "Função", "Peranan"],
+  Donor: ["Donor", "متبرع", "عطیہ دہندہ", "दाता", "দাতা", "दाता", "Donor", "Donneur", "Donante", "Doador", "Penderma"],
+  Visitor: ["Visitor", "زائر", "مہمان", "आगंतुक", "দর্শনার্থী", "आगन्तुक", "Bisita", "Visiteur", "Visitante", "Visitante", "Pelawat"],
+  bike: ["Bike", "الدراجة", "سائیکل", "साइकिल", "সাইকেল", "साइकल", "Bisikleta", "Vélo", "Bici", "Bicicleta", "Basikal"],
+  route: ["Route", "المسار", "راستہ", "रूट", "রুট", "रुट", "Ruta", "Parcours", "Ruta", "Percurso", "Laluan"],
+  Locker: ["Locker", "الخزانة", "لاکر", "लॉकर", "লকার", "लकर", "Locker", "Casier", "Taquilla", "Armário", "Loker"],
+  Lockers: ["Lockers", "الخزائن", "لاکرز", "लॉकर्स", "লকারগুলো", "लकरहरू", "Mga locker", "Casiers", "Taquillas", "Armários", "Loker-loker"],
+  gather: ["Gathering {0} · starts {1}", "التجمع {0} · البدء {1}", "اجتماع {0} · آغاز {1}", "इकट्ठा {0} · शुरू {1}", "জমায়েত {0} · শুরু {1}", "भेला {0} · सुरु {1}", "Pagtitipon {0} · simula {1}", "Rassemblement {0} · début {1}", "Reunión {0} · inicio {1}", "Encontro {0} · início {1}", "Berkumpul {0} · mula {1}"],
+  mine: ["My bookings", "حجوزاتي", "میری بکنگز", "मेरी बुकिंग", "আমার বুকিং", "मेरा बुकिङहरू", "Aking mga booking", "Mes réservations", "Mis reservas", "Minhas reservas", "Tempahan saya"],
+  dir: ["Directions", "الاتجاهات", "راستہ", "रास्ता", "দিকনির্দেশ", "बाटो", "Direksyon", "Itinéraire", "Cómo llegar", "Como chegar", "Arah"],
+  "Jeddah Corniche Circuit": ["Jeddah Corniche Circuit", "حلبة كورنيش جدة", "جدہ کورنیش سرکٹ", "जेद्दा कॉर्निश सर्किट", "জেদ্দা কর্নিশ সার্কিট", "जेद्दा कर्निस सर्किट", "Jeddah Corniche Circuit", "Circuit de la Corniche de Djeddah", "Circuito de la Corniche de Yeda", "Circuito da Corniche de Jidá", "Litar Corniche Jeddah"],
+  "Jeddah Yacht Club": ["Jeddah Yacht Club", "نادي جدة لليخوت", "جدہ یاٹ کلب", "जेद्दा यॉट क्लब", "জেদ্দা ইয়ট ক্লাব", "जेद्दा याट क्लब", "Jeddah Yacht Club", "Jeddah Yacht Club", "Jeddah Yacht Club", "Jeddah Yacht Club", "Kelab Kapal Layar Jeddah"],
+  "Meeting point": ["Meeting point", "نقطة التجمع", "ملاقات کا مقام", "मिलने की जगह", "মিলনস্থল", "भेट्ने ठाउँ", "Tagpuan", "Point de rendez-vous", "Punto de encuentro", "Ponto de encontro", "Tempat berkumpul"],
+};
+const passLang = (v) => { const l = String(v || "").trim().toLowerCase().replace(/[-_].*$/, ""); return LANGS.includes(l) ? l : "en"; };
+const word = (lang, k, ...a) => { const row = WORDS[k]; const s = row ? row[LANGS.indexOf(lang)] || row[0] : k; return s.replace(/\{(\d)\}/g, (_, n) => String(a[+n] == null ? "" : a[+n])); };
+// Google's language tags: Filipino is "fil"
+const gTag = (lang) => (lang === "tl" ? "fil" : lang);
+// A LocalizedString: make(lang) gives the words in one language
+function localized(lang, make) {
+  const def = make(lang);
+  const others = LANGS.filter((l) => l !== lang && !(l === "en" && lang !== "en"))
+    .map((l) => ({ language: gTag(l), value: make(l) })).filter((x) => x.value && x.value !== def);
+  return { defaultValue: { language: gTag(lang), value: def }, ...others.length ? { translatedValues: others } : {} };
+}
+// Dates and times on the 12-hour clock, Gregorian, Western digits in every language (the app's _dtf rule)
+const _loc = (lang) => `${lang === "tl" ? "fil" : lang === "en" ? "en-GB" : lang}-u-nu-latn-ca-gregory`;
+function fmtTime(lang, min) {
+  if (min == null) return "";
+  const h = Math.floor(min / 60) % 24, m = min % 60;
+  if (lang === "en") return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  try { return new Intl.DateTimeFormat(_loc(lang), { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h, m))); } catch { return fmtTime("en", min); }
+}
+function fmtDay(lang, iso) {
+  const d = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(iso || ""));
+  if (!d) return "";
+  try { return new Intl.DateTimeFormat(_loc(lang), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(+d[1], +d[2] - 1, +d[3], 12))).replace(/,/g, lang === "en" ? "" : ","); } catch { return String(iso); }
 }
 
 function json(o, status = 200) {
@@ -82,22 +138,33 @@ function isApproval(sess) { return isCommunity(sess) && sess.needs_approval !== 
 function isPublished(sess) { return isCommunity(sess) && sess.hide_queue === false; }
 // Rides that gather store "gathering - start" in _time and have no end (the app's KIND_TRAITS.gathering).
 const GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, farm: true, wed: true, fri: true }; // the Farm House Night: arrival, then dinner (bug hunt 2026-11-18)
-// When the pass stops being a ticket: the ride's end on its own day (past midnight rolls into the
-// next one), or the end of the ride's day when its clock has no end. A Jeddah time, +03:00.
-function validUntil(b, sess) {
-  const d = String(b.session_date || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (!d) return null;
+// The ride's clock in minutes from its own day's start: a gathering ride's gather and start, any other's start and end
+// (past midnight rolls into the next day). null when the session carries no clock.
+function clockOf(sess) {
   const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "").trim()); return m ? +m[1] * 60 + +m[2] : null; };
   const parts = String(rideTime(sess) || "").split("-").map((x) => x.trim()).filter(Boolean);
   const gathers = !!GATHERS[rideKind(sess)];
   let start = toMin(gathers ? parts[1] || parts[0] : parts[0]);
-  if (gathers && start != null && toMin(parts[0]) != null && start < toMin(parts[0])) start += 1440;
+  if (start == null) return null;
+  const gather = gathers && parts[1] ? toMin(parts[0]) : null;
+  if (gather != null && start < gather) start += 1440;
   let end = gathers ? null : toMin(parts[1]);
-  if (end != null && start != null && end <= start) end += 1440;
-  if (end == null) end = Math.floor((start || 0) / 1440) * 1440 + 23 * 60 + 59;
-  const t = new Date(Date.UTC(+d[1], +d[2] - 1, +d[3]) + end * 6e4);
+  if (end != null && end <= start) end += 1440;
+  return { start, end, gather };
+}
+// A Jeddah time (+03:00) on the booking's day, minutes after its midnight
+function atMin(b, min) {
+  const d = String(b.session_date || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!d || min == null) return null;
+  const t = new Date(Date.UTC(+d[1], +d[2] - 1, +d[3]) + min * 6e4);
   const p2 = (n) => String(n).padStart(2, "0");
   return `${t.getUTCFullYear()}-${p2(t.getUTCMonth() + 1)}-${p2(t.getUTCDate())}T${p2(t.getUTCHours())}:${p2(t.getUTCMinutes())}:00+03:00`;
+}
+// When the pass stops being a ticket: the ride's end on its own day, or the end of the ride's day when its clock has no end.
+function validUntil(b, sess) {
+  const c = clockOf(sess);
+  const start = c ? c.start : 0;
+  return atMin(b, c && c.end != null ? c.end : Math.floor(start / 1440) * 1440 + 23 * 60 + 59);
 }
 // A booking that is over, or was called off, is not a live ticket: Google shows it as such (the Apple
 // pass is voided for the same statuses).
@@ -112,8 +179,8 @@ const idOk = (s) => /^[A-Za-z0-9._-]{1,64}$/.test(String(s || ""));
 
 // The rider's lockers that night (customer_lockers, token-checked, 2026-11-09): on these bookings, or the rider's own
 // with no booking that evening. Read here like the add-ons, never taken from the device; none read, none printed.
-const LOCKER_SPANS = { early: "6 PM - 8 PM", late: "9 PM - 11 PM", both: "6 PM - 11 PM", pm: "7 PM - 9 PM" };
-const _lockerLine = (l) => [l.code ? `Locker ${l.code}` : "Locker", LOCKER_SPANS[l.period] || ""].filter(Boolean).join(" · ");
+const LOCKER_SPANS = { early: [1080, 1200], late: [1260, 1380], both: [1080, 1380], pm: [1140, 1260] };
+const _lockerLine = (l, lang = "en") => { const s = LOCKER_SPANS[l.period]; return [`${word(lang, "Locker")}${l.code ? " " + l.code : ""}`, s ? `${fmtTime(lang, s[0])} - ${fmtTime(lang, s[1])}` : ""].filter(Boolean).join(" · "); };
 async function _serverLockers(SUPA, hdr, customerId, token, group, day) {
   try {
     const r = await fetch(`${SUPA}/rest/v1/rpc/customer_lockers`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) });
@@ -127,47 +194,75 @@ async function _serverLockers(SUPA, hdr, customerId, token, group, day) {
     return [];
   }
 }
-function passPayload(env, b, group, sess, approvalRide, origin, lockers = []) {
+// Where a kind meets when staff named no place (as the Apple pass and the app's _sessLoc read it); none for the kinds whose
+// place the pass cannot know (2026-12-09: no circuit for the pool or a yoga date).
+const DEFAULT_LOC = { ktri: "KAUST Urban Beach", runher: "JYC", jcc: "JCC", snd96: "JCC", saturday: "JCC", wed: "JCC", fri: "JCC", event: "JCC", vlap: "JCC", defe5k: "JCC", blood: "JCC", petromin: "JCC" };
+const VENUES = { JCC: "Jeddah Corniche Circuit", JYC: "Jeddah Yacht Club" };
+const DIRECTIONS = "https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7";
+// An event ticket (2026-12-09; it was a generic pass): its class is the session (the event's name, its place and its
+// start, which Google reminds the rider of before it begins), its object the rider's booking.
+function passPayload(env, b, group, sess, approvalRide, origin, lockers = [], lang = "en", member = false) {
   const issuer = env.GOOGLE_WALLET_ISSUER_ID;
-  const classId = `${issuer}.mm_ride`;
+  const classId = `${issuer}.mm_s_${String(b.session_id || "none").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 60) || "none"}`;
   const objectId = `${issuer}.mm_${String(b.id).replace(/[^A-Za-z0-9._-]/g, "")}`;
   const ref6 = String(b.id || "").slice(0, 6);
   const num = approvalRide ? null : b.queue_num;
   const ref = ["MMC", num != null ? String(num) : null, ref6].filter(Boolean).join("-");
   const kind = rideKind(sess);
   const name = clean(sess && sess.title, 60) || KIND_NAMES[kind] || KIND_NAMES.jcc;
-  const when = [b.session_day, b.session_date].filter(Boolean).join(" ");
-  const time = rideTime(sess);
+  const clock = clockOf(sess);
+  const startAt = clock ? atMin(b, clock.start) : null;
+  const doorsAt = clock && clock.gather != null ? atMin(b, clock.gather) : null;
   const until = validUntil(b, sess);
+  // "Saturday 12 December 2026 · 6:00 PM - 8:00 PM", or a gathering ride's "Gathering 6:00 AM · starts 6:30 AM": the
+  // 12-hour clock in words (it printed "Saturday 2026-12-12 · 06:00 - 06:30", which read as a 30-minute ride)
+  const whenIn = (l) => [fmtDay(l, b.session_date) || [b.session_day, b.session_date].filter(Boolean).join(" "),
+    !clock ? "" : clock.gather != null ? word(l, "gather", fmtTime(l, clock.gather), fmtTime(l, clock.start)) : `${fmtTime(l, clock.start)}${clock.end != null ? " - " + fmtTime(l, clock.end) : ""}`].filter(Boolean).join(" · ");
   const riders = group.map((r) => clean(r.name, 40)).filter(Boolean).join(", ");
   const bikes = NO_BIKE[kind] ? "" : [...new Set(group.map((r) => clean(r.type_preference, 20)).filter((x) => x && x !== "None" && x !== "Any"))].join(", ");
-  const text = (id, header, body) => ({ id, header, body });
-  const modules = [text("ref", "Reference", ref), text("when", "When", [when, time].filter(Boolean).join(" · ") || "-")];
+  const L = (make) => localized(lang, make);
+  const text = (id, key, body) => { const h = L((l) => word(l, key)); const v = typeof body === "function" ? L(body) : null; return { id, header: h.defaultValue.value, localizedHeader: h, body: v ? v.defaultValue.value : body, ...v ? { localizedBody: v } : {} }; };
+  const [one, many] = kind === "runher" || kind === "defe5k" ? ["Runner", "Runners"] : kind === "vlap" ? ["Athlete", "Athletes"] : NO_BIKE[kind] ? ["Participant", "Participants"] : ["Rider", "Riders"];
+  const modules = [text("ref", "ref", ref), text("when", "when", (l) => whenIn(l) || "-")];
   // A Saturday Social Ride's list once it is published shows the booking number, as the app's _satNumOk and the
-  // Apple pass (satNum) do; the Google pass never did. The ref keeps no number, as on Apple (bug hunt 2026-10-28).
+  // Apple pass (satNum) do. The ref keeps no number, as on Apple (bug hunt 2026-10-28).
   const satNum = approvalRide && kind === "saturday" && isPublished(sess) && group.length > 0 && group.every((r) => r.approval === "approved" && !r.partner && r.status !== "waitlist" && r.status !== "cancelled");
   const satNums = satNum ? group.map((r) => r.queue_num).filter((n) => n != null).map(Number).sort((a, c) => a - c).map((n) => `#${n}`).join(", ") : "";
-  if (satNums) modules.push(text("num", group.length > 1 ? "Booking numbers" : "Booking no.", satNums));
-  if (riders) modules.push(text("riders", people(kind, group.length), riders));
-  if (kind === "blood") modules.push(text("role", "Role", b.blood_role === "visitor" ? "Visitor" : "Donor")); // donor or visitor (20261105140000)
-  if (bikes) modules.push(text("bikes", "Bike", bikes));
-  if (sess && sess.route_slug) modules.push(text("route", "Route", clean(sess.route_slug, 60)));
-  if (lockers.length) modules.push(text("lockers", lockers.length > 1 ? "Lockers" : "Locker", lockers.map(_lockerLine).join("\n")));
+  if (satNums) modules.push(text("num", group.length > 1 ? "nums" : "num", satNums));
+  if (riders) modules.push(text("riders", group.length > 1 ? many : one, riders));
+  if (kind === "blood") modules.push(text("role", "role", (l) => word(l, b.blood_role === "visitor" ? "Visitor" : "Donor"))); // donor or visitor (20261105140000)
+  if (bikes) modules.push(text("bikes", "bike", bikes));
+  if (sess && sess.route_slug) modules.push(text("route", "route", clean(sess.route_slug, 60)));
+  if (lockers.length) modules.push(text("lockers", lockers.length > 1 ? "Lockers" : "Locker", (l) => lockers.map((x) => _lockerLine(x, l)).join("\n")));
+  // the place: a point or link staff gave, the place staff named, else the kind's own; directions only where they are known
+  const locRaw = clean(sess && sess.location, 80);
+  const loc = locRaw || DEFAULT_LOC[kind] || "";
+  const ownUrl = /^https:\/\//.test(String((sess && sess.meet_url) || "")) ? String(sess.meet_url) : "";
+  const meetName = clean(sess && sess.meet_name, 80);
+  const venueKey = meetName || ((ownUrl && (!locRaw || approvalRide)) ? "Meeting point" : VENUES[loc.toUpperCase()] || loc);
+  const dirUrl = ownUrl || (loc.toUpperCase() === "JCC" ? DIRECTIONS : "");
+  const colour = KIND_COLOURS[kind === "blood" && b.blood_role === "visitor" ? "blood_visitor" : kind === "saturday" && member ? "saturday_member" : kind] || KIND_COLOURS.jcc;
+  const logo = { sourceUri: { uri: `${origin}/logo.png` }, contentDescription: { defaultValue: { language: "en", value: "MicroMobility" } } };
   return {
-    genericClasses: [{ id: classId, classTemplateInfo: { cardTemplateOverride: { cardRowTemplateInfos: [
-      { twoItems: { startItem: { firstValue: { fields: [{ fieldPath: "object.textModulesData['when']" }] } }, endItem: { firstValue: { fields: [{ fieldPath: "object.textModulesData['ref']" }] } } } },
-    ] } } }],
-    genericObjects: [{
+    eventTicketClasses: [{
+      id: classId, issuerName: "MicroMobility", reviewStatus: "UNDER_REVIEW",
+      eventName: { defaultValue: { language: gTag(lang), value: name } },
+      logo, hexBackgroundColor: colour,
+      ...venueKey ? { venue: { name: L((l) => word(l, venueKey)), address: L((l) => word(l, venueKey)) } } : {},
+      ...startAt ? { dateTime: { start: startAt, ...doorsAt ? { doorsOpen: doorsAt } : {}, ...until ? { end: until } : {} } } : {},
+    }],
+    eventTicketObjects: [{
       id: objectId, classId, state: passState(b),
-      ...(until ? { validTimeInterval: { end: { date: until } } } : {}),
-      cardTitle: { defaultValue: { language: "en", value: "MicroMobility" } },
-      header: { defaultValue: { language: "en", value: name } },
-      subheader: { defaultValue: { language: "en", value: [when, time].filter(Boolean).join(" · ") || "Booking" } },
-      logo: { sourceUri: { uri: `${origin}/logo.png` }, contentDescription: { defaultValue: { language: "en", value: "MicroMobility" } } },
-      hexBackgroundColor: "#0c7a3d",
+      ...(until ? { validTimeInterval: { ...startAt ? { start: { date: doorsAt || startAt } } : {}, end: { date: until } } } : {}),
+      hexBackgroundColor: colour,
+      ...riders ? { ticketHolderName: riders } : {},
+      ...satNums || num != null ? { ticketNumber: satNums || `#${num}` } : {},
+      reservationInfo: { confirmationCode: ref },
       barcode: { type: "QR_CODE", value: ref, alternateText: ref },
       textModulesData: modules,
-      linksModuleData: { uris: [{ uri: `${origin}/my-bookings`, description: "My bookings", id: "app" }] },
+      linksModuleData: { uris: [
+        ...dirUrl ? [{ uri: dirUrl, description: word(lang, "dir"), localizedDescription: L((l) => word(l, "dir")), id: "dir" }] : [],
+        { uri: `${origin}/my-bookings`, description: word(lang, "mine"), localizedDescription: L((l) => word(l, "mine")), id: "app" }] },
     }],
   };
 }
@@ -175,7 +270,7 @@ function passPayload(env, b, group, sess, approvalRide, origin, lockers = []) {
 // The Wallet REST API, for the update above: an OAuth token for the service account (a signed JWT
 // grant, kept per isolate until shortly before it expires), then a PUT of the object. 404 means the
 // rider never saved it - the save link creates it. Bounded, so a slow Google never holds the rider.
-const OBJECTS_URL = "https://walletobjects.googleapis.com/walletobjects/v1/genericObject/";
+const WALLET_API = "https://walletobjects.googleapis.com/walletobjects/v1/";
 let _token = null;
 async function accessToken(env) {
   const now = Math.floor(Date.now() / 1000);
@@ -192,11 +287,12 @@ async function accessToken(env) {
   _token = { value: j.access_token, exp: now + (Number(j.expires_in) || 3600), email: account(env).email };
   return _token.value;
 }
-async function updateObject(env, obj) {
+// what: "eventTicketObject" or "eventTicketClass" (a moved or retimed session updates its class: its start and place)
+async function updateObject(env, obj, what = "eventTicketObject") {
   try {
     const token = await accessToken(env);
     if (!token) return;
-    const res = await fetch(OBJECTS_URL + encodeURIComponent(obj.id), {
+    const res = await fetch(WALLET_API + what + "/" + encodeURIComponent(obj.id), {
       method: "PUT", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify(obj), signal: globalThis.AbortSignal.timeout(4000),
     });
@@ -260,13 +356,19 @@ export async function onRequestPost(context) {
   try {
     const now = Math.floor(Date.now() / 1000);
     const lockers = await _serverLockers(SUPA, hdr, customerId, token, group, String(b.session_date || "").slice(0, 10));
-    const payload = passPayload(env, b, group, sess, approvalRide, origin, lockers);
+    // a member's Saturday ride is green, as on Apple (community_member, token-checked; no answer is not a member)
+    let member = false;
+    if (rideKind(sess) === "saturday") {
+      try { const mr = await fetch(`${SUPA}/rest/v1/rpc/community_member`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) }); if (mr.ok) member = (await mr.json()) === true; } catch { /* the usual colour */ }
+    }
+    const payload = passPayload(env, b, group, sess, approvalRide, origin, lockers, passLang(body && body.lang), member);
     const jwt = await signJwt(env, { iss: account(env).email, aud: "google", typ: "savetowallet", iat: now, origins: [origin], payload });
     // A save link creates the object only when it does not exist yet: a pass saved before, then
     // saved again after the time, the party or the booking's state moved, kept its first content.
     // So the object already in Google is brought up to date as well (best effort: a failure here
     // still hands the rider the link).
-    await updateObject(env, payload.genericObjects[0]);
+    await updateObject(env, payload.eventTicketClasses[0], "eventTicketClass");
+    await updateObject(env, payload.eventTicketObjects[0]);
     return json({ ok: true, url: SAVE_URL + jwt });
   } catch (e) {
     console.error("google-wallet: sign failed", (e && e.stack) || e);
@@ -291,7 +393,7 @@ export async function onRequestGet(context) {
   if (now - _stWindow >= 60000) { _stWindow = now; _stSpent = 0; }
   if (++_stSpent > SELFTEST_PER_MIN) return json({ ok: false, error: "rate limited" }, 429);
   try {
-    const jwt = await signJwt(env, { iss: account(env).email, aud: "google", typ: "savetowallet", iat: Math.floor(Date.now() / 1000), payload: { genericObjects: [] } });
+    const jwt = await signJwt(env, { iss: account(env).email, aud: "google", typ: "savetowallet", iat: Math.floor(Date.now() / 1000), payload: { eventTicketObjects: [] } });
     if (!jwt) throw new Error("empty token");
     console.log("google-wallet: selftest signed", JSON.stringify({ issuer: env.GOOGLE_WALLET_ISSUER_ID, account: account(env).email }));
     return json({ ok: true });

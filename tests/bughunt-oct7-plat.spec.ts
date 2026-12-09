@@ -39,10 +39,13 @@ test.describe('@build platform fixes (2026-10-07)', () => {
       expect(res.status).toBe(200);
       const { url } = await res.json();
       const payload = JSON.parse(Buffer.from(url.split('/save/')[1].split('.')[1], 'base64url').toString('utf8'));
-      const obj = payload.payload.genericObjects[0];
-      expect(obj.header.defaultValue.value).toBe('Run for Her');
-      // it gathers, as the Apple pass reads it: no end on the clock, so the pass runs to the end of the day
-      expect(obj.validTimeInterval).toEqual({ end: { date: '2026-10-10T23:59:00+03:00' } });
+      // an event ticket since 2026-12-09: the session is its class, the booking its object
+      const cls = payload.payload.eventTicketClasses[0];
+      const obj = payload.payload.eventTicketObjects[0];
+      expect(cls.eventName.defaultValue.value).toBe('Run for Her');
+      // it gathers, as the Apple pass reads it: from the gathering, and no end on the clock, so the pass runs to the end of the day
+      expect(obj.validTimeInterval).toEqual({ start: { date: '2026-10-10T06:00:00+03:00' }, end: { date: '2026-10-10T23:59:00+03:00' } });
+      expect(cls.dateTime).toEqual({ start: '2026-10-10T06:30:00+03:00', doorsOpen: '2026-10-10T06:00:00+03:00', end: '2026-10-10T23:59:00+03:00' });
     } finally {
       globalThis.fetch = realFetch;
     }

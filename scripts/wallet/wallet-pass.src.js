@@ -33,6 +33,7 @@
 
 import { zipSync } from 'fflate';
 import { PASS_IMAGES, RIDE_IMAGES } from './pass-images.js';
+import { fmtDayLong, fmtDayShort, fmtSar, fmtTime, lprojFiles, passLang, tr } from './pass-i18n.js';
 import { b64ToBytes, certPemToDer, importSigner, keyPemToPkcs8, openP12, sha1hex, signDetached } from './sign.js';
 
 const SUPA_DEFAULT = "https://qpffkzmsfyilicwcsszz.supabase.co";
@@ -58,6 +59,8 @@ export async function onRequestPost(context) {
   if (body && body.storeOrder && typeof body.storeOrder === "object") return storeOrderPass(request, body.storeOrder, env, passTypeId, teamId);
   const { customerId, token, bookingId } = body || {};
   if (!customerId || !token || !bookingId) return json({ ok: false, error: "missing fields" }, 400);
+  // the rider's language in the app (2026-12-09): what en.lproj carries, so an iPhone set to English shows the rider's own
+  const lang = passLang(body && body.lang);
   const groupIds = Array.isArray(body && body.groupIds) ? body.groupIds.filter((x2) => typeof x2 === "string").slice(0, 50) : [];
   const SUPA = env.SUPABASE_URL || SUPA_DEFAULT;
   const ANON = env.SUPABASE_ANON_KEY;
@@ -159,7 +162,11 @@ export async function onRequestPost(context) {
   const { addons, known: addonsKnown } = await _serverAddons(SUPA, ANON, group);
   const lockers = await _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10));
   try {
-    const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member });
+    // The serial is the rider's first booking on this session, whatever its status (ids sorted): it stays the same when
+    // a party's first rider is cancelled or a seat is added, so a fresh download replaces the pass already in Wallet
+    // instead of adding a second one beside it (2026-12-09).
+    const serial = b.session_id != null ? rows.filter((r) => r && r.session_id === b.session_id && r.id).map((r) => String(r.id)).sort()[0] || b.id : b.id;
+    const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member, lang, serial });
     return new Response(pkpass, {
       headers: {
         "Content-Type": "application/vnd.apple.pkpass",
@@ -176,6 +183,31 @@ export async function onRequestPost(context) {
   }
 }
 async function buildPkpass(b, cfg) {
+  const sess = cfg.sess || null;
+  const ride = _rideOf(sess);
+  const bloodVis = ride === "blood" && b.blood_role === "visitor";
+  const satMember = ride === "saturday" && cfg.member === true;
+  // The pass in English (pass.json) and its words in the other ten languages (<lang>.lproj/pass.strings, 2026-12-09)
+  const { pass, files } = lprojFiles((lang) => _bookingPass(b, cfg, lang), passLang(cfg.lang));
+  // A ride with art of its own replaces only the files it names; the icon stays MicroMobility.
+  // a member's Saturday pass: the green field with the brand's own art (its green strip and mark read on green; the ride's
+  // dawn strip fades to white under the fields, where the white type would vanish)
+  return _seal(pass, { ...PASS_IMAGES, ...(satMember ? {} : RIDE_IMAGES[bloodVis ? "blood_visitor" : ride] || {}), ...files }, cfg.signer);
+}
+// Where a kind meets when staff named no place (the app's _sessLoc): the KAUST race at its beach, an unplaced Run for Her
+// at the Yacht Club, the circuit's own kinds at the circuit. Anything else (the pool, T100, yoga, paint, the Farm House)
+// has no place the pass can know: it names none, pins none and gives no directions rather than the circuit's (2026-12-09).
+const DEFAULT_LOC = { ktri: "KAUST Urban Beach", runher: "JYC", jcc: "JCC", snd96: "JCC", saturday: "JCC", wed: "JCC", fri: "JCC", event: "JCC", vlap: "JCC", defe5k: "JCC", blood: "JCC", petromin: "JCC" };
+const VENUES = { JCC: "Jeddah Corniche Circuit", JYC: "Jeddah Yacht Club" };
+// The kinds Siri and Maps suggestions file as sport (semantics.eventType); the rest stay generic.
+const SPORT = { jcc: true, snd96: true, saturday: true, wed: true, fri: true, petromin: true, dukan: true, swim: true, workshop: true, runher: true, vlap: true, defe5k: true, ktri: true, yoga: true };
+// Strips whose art fills the right end (the dawn, the route, the sun, the splashes, the flag): one primary field, so no
+// text runs over the art; the name moves to the row below (as the donor's pass always did).
+const BUSY_ART = { saturday: true, wed: true, fri: true, runher: true, yoga: true, ktri: true, paint: true, farm: true, vlap: true, defe5k: true, petromin: true, dukan: true };
+// The booking's pass in one language: every word through T, every time and date through the language's own clock.
+function _bookingPass(b, cfg, lang) {
+  const T = (s, ...a) => tr(lang, s, ...a);
+  const hm = (min) => fmtTime(lang, min);
   const group = Array.isArray(cfg.group) && cfg.group.length ? cfg.group : [b];
   const single = group.length === 1;
   const ref6 = b.id ? String(b.id).slice(0, 6) : "";
@@ -198,21 +230,18 @@ async function buildPkpass(b, cfg) {
   const satNum = approvalNoNum && ride === "saturday" && _commPublished(sess) && group.every((r) => r.approval === "approved" && !r.partner && r.status !== "waitlist");
   const hideNum = approvalNoNum && !satNum;
   const primaryNum = !approvalNoNum && b.queue_num != null ? String(b.queue_num) : "";
+  // The booking reference: what the QR carries, what the app prints under its code, and (2026-12-09) the barcode's text,
+  // so the desk can type it in when the camera cannot read the phone.
   const barcodeMsg = ["MMC", primaryNum, ref6].filter(Boolean).join("-");
   const nums = group.map((r) => r.queue_num != null ? Number(r.queue_num) : null).filter((n) => n != null).sort((a, c) => a - c);
-  const when = `${b.session_day || ""} ${b.session_date || ""}`.trim();
-  const shortWhen = _shortWhen(b.session_day, b.session_date);
+  const isoDay = /^\d{4}-\d{2}-\d{2}/.test(String(b.session_date || "")) ? String(b.session_date).slice(0, 10) : "";
+  const shortWhen = fmtDayShort(lang, isoDay) || _shortWhen(b.session_day, b.session_date);
+  const longWhen = fmtDayLong(lang, isoDay) || `${b.session_day || ""} ${b.session_date || ""}`.trim();
   const clock = _sessTimes(sess);
-  const collectStr = clock ? _hhmm(clock.collectMin) : "";
-  const startStr = clock ? _hhmm(clock.startMin) : "";
-  // an event names the place staff gave it (sessions.location), else the circuit; every other ride its skin's
-  // (the Victory Lap and the DEFE run too, when staff gave one: they are races, not rides)
-  const _loc = String((sess && sess.location) || "").trim();
-  const _locName = { JCC: "Jeddah Corniche Circuit", JYC: "Jeddah Yacht Club" }[_loc] || _loc;
-  const venue = ride === "event" || isBlood ? _locName || "Jeddah Corniche Circuit" : (ride === "vlap" || ride === "defe5k" || ride === "yoga" || ride === "farm" || ride === "ktri" || ride === "paint") && _locName ? _locName : skin.venue;
+  const collectStr = clock ? hm(clock.collectMin) : "";
+  const startStr = clock ? hm(clock.startMin) : "";
   const rideName = (sess && sess.title) || skin.venue;
   const numsDisplay = hideNum ? rideName : _numsDisplay(nums) || (b.queue_num != null ? `#${b.queue_num}` : rideName);
-  const time = _sessClock(sess) || b.session_time || "";
   const dates = _sessionDates(b, clock);
   // A booking that is over, or was called off, must not read as a live ticket. Apple cannot
   // take a pass off a phone - only the rider can delete one - but a pass built for a booking
@@ -224,20 +253,20 @@ async function buildPkpass(b, cfg) {
   // (the owner, 2026-10-18: "make sure all non-cycling related sessions dont include anything about
   // cycling anywhere").
   const isRun = ride === "runher" || ride === "defe5k";
-  const isRace = ride === "vlap";
+  const isRace = ride === "vlap" || ride === "ktri";
   const bikeRide = _needsBike(ride);
   const who = _people(ride);
-  const ridersValue = single ? b.name || "" : `${group.length} ${who.many.toLowerCase()}`;
+  const ridersValue = single ? b.name || "" : T(`{0} ${who.many.toLowerCase()}`, group.length);
   // A ride with no bike (the pool, T100, an event) books its seats as type 'None', and 'Any' is a
   // staff-only choice: neither is a bike to print ("BIKE: None" on a pool session's pass). The Google
   // pass leaves both out the same way.
   const types = !bikeRide ? [] : [...new Set(group.map((r) => _bikeLabel(r.type_preference)).filter((x) => x && x !== "None" && x !== "Any"))];
-  const bikeType = types.length === 1 ? types[0] : types.length > 1 ? "Mixed" : "";
+  const bikeType = types.length === 1 ? T(types[0]) : types.length > 1 ? T("Mixed") : "";
   const addons = Array.isArray(cfg.addons) ? cfg.addons : [];
   const rentalSum = group.reduce((s, r) => s + (r.price != null && r.price !== "" && !Number.isNaN(+r.price) ? +r.price : 0), 0);
   const addonSum = addons.reduce((s, a) => s + (Number(a.p) || 0), 0);
   const grand = Math.round((rentalSum + addonSum) * 100) / 100;
-  const priceStr = cfg.addonsKnown !== false && (rentalSum || addonSum) ? `SAR ${grand}` : "";
+  const priceStr = cfg.addonsKnown !== false && (rentalSum || addonSum) ? fmtSar(lang, grand) : "";
   // "Pay at the booth" only where something is owed, as the app's ticket says it: not on a free ride
   // (a community ride without paid_ride - the owner, 2026-10-06), not once every booking is paid, and
   // not when every price is a known zero with no add-ons.
@@ -245,65 +274,85 @@ async function buildPkpass(b, cfg) {
   const allPaid = group.every((r) => r.paid === true);
   const zero = cfg.addonsKnown !== false && !addonSum && group.every((r) => r.price != null && r.price !== "" && +r.price === 0);
   const owes = !freeRide && !allPaid && !zero;
-  // The queue number leads. It is what the desk asks for and what the rider has to read out,
-  // so it takes the biggest line on the pass, and the name it belongs to keeps the other half:
-  // the desk reads a number and a person off one line. The two clock times sit together below,
-  // where collection followed by departure reads as one sequence rather than as two starts.
-  const primary = [];
-  primary.push({ key: "queue", label: isBlood ? (bloodVis ? "VISITOR NO." : "DONOR NO.") : hideNum ? _whatLabel(ride) : satNum ? (single ? "BOOKING NO." : "BOOKING NUMBERS") : isRun ? "RUNNER NO." : isRace ? "ATHLETE NO." : single ? "QUEUE" : "QUEUE NUMBERS", value: numsDisplay });
-  if (ridersValue && !isBlood) primary.push({ key: "riders", label: (single ? who.one : who.many).toUpperCase(), value: ridersValue });
+  // The KAUST Triathlon (2026-11-22): its start is the member's own race (queue_entries.tri_race), not the session's
+  // reporting time, and it is printed on the 12-hour clock like every other time (it printed "06:30").
+  const triRace = ride === "ktri" ? KTRI_RACES[b.tri_race] || null : null;
+  const triStart = triRace ? hm(_pmMin(triRace[1])) : "";
+  // The number leads: it is what the desk asks for. QUEUE is the bike desk's word; a session with no bike has a booking
+  // number, a run a runner's, a race an athlete's.
+  const numLabel = isBlood ? (bloodVis ? "VISITOR NO." : "DONOR NO.") : hideNum ? _whatLabel(ride) : satNum ? (single ? "BOOKING NO." : "BOOKING NUMBERS")
+    : isRun ? "RUNNER NO." : isRace ? "ATHLETE NO." : bikeRide ? (single ? "QUEUE" : "QUEUE NUMBERS") : single ? "BOOKING NO." : "BOOKING NUMBERS";
+  const primary = [{ key: "queue", label: T(numLabel), value: numsDisplay }];
   const secondary = [];
-  if (ridersValue && isBlood) secondary.push({ key: "riders", label: "NAME", value: ridersValue });
-  // A ride that gathers has no bikes to collect: that time is when to turn up.
-  if (collectStr) secondary.push({
+  // The name beside the number; on a strip whose art fills the right end, on the row below, so no text runs over the art.
+  const nameField = ridersValue ? { key: "riders", label: isBlood ? T("NAME") : T((single ? who.one : who.many).toUpperCase()), value: ridersValue } : null;
+  if (nameField) (isBlood || BUSY_ART[ride] ? secondary : primary).push(nameField);
+  // Every time once (2026-12-09, the lead): a ride that gathers puts its gathering time, the time to turn up, in the header
+  // (GATHERING; the Farm House's ARRIVAL), and the front keeps when it starts; any other kind puts its start in the header
+  // and the front keeps only what the header does not say (bike collection, report time, the end).
+  const gathers = _gathersTime(sess) && !!collectStr;
+  if (collectStr && !gathers) secondary.push({
     key: "collect",
-    label: ride === "ktri" ? "REPORT BY" : ride === "farm" ? "ARRIVAL" : _gathersTime(sess) ? "GATHERING TIME" : bikeRide ? "BIKE COLLECTION" : "ARRIVE BY", // the Farm House Night: arrival, then dinner (2026-11-13)
+    label: T(ride === "ktri" ? "REPORT BY" : bikeRide ? "BIKE COLLECTION" : "ARRIVE BY"),
     value: collectStr,
   });
-  // the KAUST Triathlon (2026-11-22): its start is the member's own race (queue_entries.tri_race), not the session's reporting time
-  const triRace = ride === "ktri" ? KTRI_RACES[b.tri_race] || null : null;
-  if (ride === "ktri") { if (triRace) secondary.push({ key: "start", label: "RACE STARTS", value: triRace[1] }); }
-  else if (startStr && !isBlood) secondary.push({ key: "start", label: ride === "farm" ? "DINNER" : isRun ? "RUN STARTS" : isRace ? "RACE STARTS" : bikeRide ? "RIDE STARTS" : "STARTS", value: startStr });
-  // yoga ends at a time of its own (the app's ticket says start and end), and the mat comes with the member
-  if ((ride === "yoga" || ride === "paint") && clock && clock.endMin != null) secondary.push({ key: "end", label: "ENDS", value: _hhmm(clock.endMin) }); // and the Tee Painting Workshop (2026-11-23)
+  if (gathers && startStr) secondary.push({ key: "start", label: T(ride === "farm" ? "DINNER" : isRun ? "RUN STARTS" : isRace ? "RACE STARTS" : bikeRide ? "RIDE STARTS" : "STARTS"), value: startStr });
+  // the end, where the session has one of its own (not a bike night: its end is on the back)
+  if (!bikeRide && !gathers && ride !== "ktri" && clock && clock.endMin != null && secondary.length < 4) secondary.push({ key: "end", label: T("ENDS"), value: hm(clock.endMin) });
   const auxiliary = [];
-  if (ride === "yoga") auxiliary.push({ key: "bring", label: "BRING", value: "Yoga mat" });
-  if (triRace) auxiliary.push({ key: "race", label: "YOUR RACE", value: triRace[0] });
-  if (ride === "ktri" && b.type_preference && b.type_preference !== "None") auxiliary.push({ key: "bike", label: "BIKE", value: b.type_preference === "Own" ? "Own bike" : String(b.type_preference) + (b.size ? " " + b.size : "") });
-  if (isBlood && startStr) auxiliary.push({ key: "hours", label: "HOURS", value: clock && clock.endMin != null ? `${startStr} - ${_hhmm(clock.endMin)}` : startStr });
-  if (isBlood && !bloodVis && cfg.bloodType) auxiliary.push({ key: "blood_type", label: "BLOOD TYPE", value: cfg.bloodType === "unknown" ? "Not known" : cfg.bloodType });
-  if (bikeType) auxiliary.push({ key: "bike", label: "BIKE", value: bikeType });
-  if (isRun && (b.run_km === 3 || b.run_km === 5)) auxiliary.push({ key: "distance", label: "DISTANCE", value: `${b.run_km} km` });
-  if (priceStr) auxiliary.push({ key: "total", label: "TOTAL", value: priceStr });
+  if (ride === "yoga") auxiliary.push({ key: "bring", label: T("BRING"), value: T("Yoga mat") });
+  if (triRace) auxiliary.push({ key: "race", label: T("YOUR RACE"), value: T(triRace[0]) });
+  if (ride === "ktri" && b.type_preference && b.type_preference !== "None") auxiliary.push({ key: "bike", label: T("BIKE"), value: b.type_preference === "Own" ? T("Own bike") : T(_bikeLabel(b.type_preference)) + (b.size ? " " + b.size : "") });
+  // A donor's blood type is health data: on the back only, never on the front the lock screen shows (2026-12-09).
+  if (bikeType) auxiliary.push({ key: "bike", label: T("BIKE"), value: bikeType });
+  if (isRun && (b.run_km === 3 || b.run_km === 5)) auxiliary.push({ key: "distance", label: T("DISTANCE"), value: T("{0} km", b.run_km) });
+  if (priceStr) auxiliary.push({ key: "total", label: T("TOTAL"), value: priceStr });
   const ridersBack = single ? [] : [{
     key: "riders_list",
-    label: who.many,
+    label: T(who.many),
     value: group.slice().sort((a, c) => (a.queue_num || 0) - (c.queue_num || 0)).map((r) => {
       const bike = bikeRide ? _bikeLabel(r.type_preference) : "";
-      return `${hideNum || r.queue_num == null ? "" : `#${r.queue_num} `}${r.name || ""}${bike && bike !== "None" && bike !== "Any" ? " - " + bike : ""}`.trim();
+      return `${hideNum || r.queue_num == null ? "" : `#${r.queue_num} `}${r.name || ""}${bike && bike !== "None" && bike !== "Any" ? " - " + T(bike) : ""}`.trim();
     }).join("\n")
   }];
   const lockers = Array.isArray(cfg.lockers) ? cfg.lockers : [];
   const lockerCodes = lockers.map((l) => l.code).filter(Boolean);
-  if (lockerCodes.length && auxiliary.length < 4) auxiliary.push({ key: "locker", label: lockerCodes.length > 1 ? "LOCKERS" : "LOCKER", value: lockerCodes.join(", ") });
-  const lockersBack = lockers.length ? [{ key: "lockers", label: lockers.length > 1 ? "Lockers" : "Locker", value: lockers.map(_lockerLine).join("\n") }] : [];
-  const addonsBack = addons.length ? [{ key: "addons", label: "Add-ons", value: addons.map((a) => `${a.n}${a.q > 1 ? " x" + a.q : ""} - SAR ${a.p}`).join("\n") }] : [];
-  // A Saturday ride whose breakfast spot is told at a time staff chose (sessions.reveal_at, 2026-10-06): its
-  // meeting point shows at once (20261006170000). A row that came without it while held (a database before
-  // that) would read as the circuit here, so the pass then leaves the directions and the place out.
+  if (lockerCodes.length && auxiliary.length < 4) auxiliary.push({ key: "locker", label: T(lockerCodes.length > 1 ? "LOCKERS" : "LOCKER"), value: lockerCodes.join(", ") });
+  const lockersBack = lockers.length ? [{ key: "lockers", label: T(lockers.length > 1 ? "Lockers" : "Locker"), value: lockers.map((l) => _lockerLine(l, lang)).join("\n") }] : [];
+  const addonsBack = addons.length ? [{ key: "addons", label: T("Add-ons"), value: addons.map((a) => `${a.n}${a.q > 1 ? " x" + a.q : ""} - ${fmtSar(lang, a.p)}`).join("\n") }] : [];
+  // Where the session meets (2026-12-09: the right place on every pass). A Saturday ride whose breakfast spot is told at a
+  // time staff chose (sessions.reveal_at, 2026-10-06) names a meeting point and nothing more until then. A point staff
+  // placed on the map (meet_lat / meet_lng, named by meet_name) or a link of its own is the place; else the place staff
+  // named (sessions.location), else the kind's own (DEFAULT_LOC). Directions open the session's own link, a map at its
+  // point, or the circuit's link at the circuit; a place the pass cannot find has none (it gave the circuit's before).
   const meetHeld = !!_revealAhead(sess) && !/^https:\/\//.test(String((sess && sess.meet_url) || ""));
-  const meetUrl = meetHeld ? "" : _meetUrl(sess);
-  // where the session meets, read as the app's _sessLoc reads it (an unplaced Run for Her meets at the JYC)
-  const _away = _loc ? _loc.toUpperCase() !== "JCC" : ride === "runher";
-  // A meeting point staff placed on the map (sessions.meet_lat / meet_lng, 2026-11-13) is the place, named by meet_name.
-  const place = _meetCoords(sess, bikeRide) || (meetHeld ? null : _meetPlace(sess, bikeRide, _away));
+  const ownUrl = !meetHeld && /^https:\/\//.test(String((sess && sess.meet_url) || "")) ? String(sess.meet_url) : "";
+  const coords = _meetCoords(sess, bikeRide);
+  const locRaw = String((sess && sess.location) || "").trim();
+  const loc = locRaw || DEFAULT_LOC[ride] || "";
+  const atCircuit = loc.toUpperCase() === "JCC";
+  const meetName = coords && sess && String(sess.meet_name || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  // a ride that meets at a point (the Saturday, Wednesday and Friday rides, or a session with no place of its own) is "Meeting point"
+  const atPoint = !locRaw || approvalNoNum || ride === "wed" || ride === "fri";
+  const venueEn = meetHeld ? "Meeting point" : meetName ? meetName : (coords || ownUrl) && atPoint ? "Meeting point" : VENUES[loc.toUpperCase()] || loc;
+  const venue = venueEn ? T(venueEn) : "";
+  const dirUrl = meetHeld ? "" : ownUrl || (coords ? `https://maps.apple.com/?ll=${coords.lat},${coords.lng}&q=${encodeURIComponent(meetName || "Meeting point")}` : "") || (atCircuit ? DIRECTIONS : "");
+  const place = coords || (meetHeld ? null : _meetPlace(sess, bikeRide, !atCircuit));
+  const sessTime = clock ? (clock.endMin != null ? `${startStr} - ${hm(clock.endMin)}` : startStr) : String(b.session_time || "");
+  // the header's time: the gathering for a ride that gathers (when to turn up), else the start (the KAUST race's own)
+  const headTime = gathers ? { label: ride === "farm" ? "ARRIVAL" : "GATHERING", value: collectStr } : { label: "STARTS", value: ride === "ktri" ? triStart : startStr };
+  const leaves = isRun ? "the run starts at {0}" : isRace ? "the race starts at {0}" : bikeRide ? "the ride leaves at {0}" : "it starts at {0}";
   const pass = {
     formatVersion: 1,
     passTypeIdentifier: cfg.passTypeId,
     teamIdentifier: cfg.teamId,
-    serialNumber: String(b.id),
-    organizationName: "MicroMobility Rentals",
-    description: isBlood ? `${bloodVis ? "Visitor" : "Donor"} ${numsDisplay} - ${rideName}` : hideNum ? `Booking - ${rideName}` : `Booking ${numsDisplay} - ${rideName}`,
+    // One pass per rider per session (2026-12-09): onRequestPost names the serial after the rider's first booking on the
+    // session of any status, so a party whose first rider is cancelled replaces its pass instead of adding a second one.
+    serialNumber: String(cfg.serial || b.id),
+    // the rider's passes for one session file together in Wallet
+    ...b.session_id != null ? { groupingIdentifier: `mm-${b.session_id}` } : {},
+    organizationName: "MicroMobility",
+    description: isBlood ? T(bloodVis ? "Visitor {0} - {1}" : "Donor {0} - {1}", numsDisplay, rideName) : hideNum ? T("Booking - {0}", rideName) : T("Booking {0} - {1}", numsDisplay, rideName),
     foregroundColor: skin.fg || "rgb(242,245,242)",
     backgroundColor: skin.bg,
     labelColor: skin.label,
@@ -315,58 +364,67 @@ async function buildPkpass(b, cfg) {
     // time, or the bike collection, to the end. Older iOS ignores it and keeps relevantDate.
     ..._relevantDates(dates && (dates.collect || dates.start), dates && dates.end),
     ...dead ? { voided: true } : {},
-    barcodes: [{ format: "PKBarcodeFormatQR", message: barcodeMsg, messageEncoding: "iso-8859-1", altText: numsDisplay }],
+    barcodes: [{ format: "PKBarcodeFormatQR", message: barcodeMsg, messageEncoding: "iso-8859-1", altText: barcodeMsg }],
     // keep the legacy single-barcode field too for older iOS
-    barcode: { format: "PKBarcodeFormatQR", message: barcodeMsg, messageEncoding: "iso-8859-1", altText: numsDisplay },
+    barcode: { format: "PKBarcodeFormatQR", message: barcodeMsg, messageEncoding: "iso-8859-1", altText: barcodeMsg },
     // Lock-screen relevance at the place the ride actually meets. Only the circuit's own meeting
     // point, or a custom one whose link carries coordinates, can be placed; a ride that meets
     // somewhere the pass cannot pin gets no location rather than the circuit's.
-    ...place ? { locations: [{ latitude: place.lat, longitude: place.lng, relevantText: place.text }] } : {},
-    // Semantic tags let iOS drive Live Activities, lock-screen relevance and the event guide.
+    ...place ? { locations: [{ latitude: place.lat, longitude: place.lng, relevantText: T(place.text) }] } : {},
+    // Semantic tags let iOS drive Live Activities, lock-screen relevance, Siri and the event guide.
     semantics: {
       eventName: rideName,
-      venueName: venue,
+      ...venueEn ? { venueName: venueEn } : {},
       ...place ? { venueLocation: { latitude: place.lat, longitude: place.lng } } : {},
-      eventType: "PKEventTypeGeneric",
+      eventType: SPORT[ride] ? "PKEventTypeSports" : "PKEventTypeGeneric",
+      confirmationNumber: barcodeMsg,
+      ...priceStr && grand > 0 ? { totalPrice: { amount: String(grand), currencyCode: "SAR" } } : {},
       ...dates ? { eventStartDate: dates.start, eventEndDate: dates.end } : {}
     },
     eventTicket: {
-      // Header is the ONLY field visible when the pass is collapsed in the stack — put the
-      // most useful glance value (the date) here so a rider can find this pass among others.
-      headerFields: [...isBlood ? [{ key: "role", label: "ROLE", value: bloodVis ? "VISITOR" : "DONOR" }] : [], { key: "date", label: "SESSION", value: shortWhen || "Circuit" }],
+      // The header is all a pass shows collapsed in the stack: the day and, beside it, the start (2026-12-09), so two
+      // passes on one day are told apart without opening either.
+      headerFields: [
+        ...isBlood ? [{ key: "role", label: T("ROLE"), value: T(bloodVis ? "VISITOR" : "DONOR") }] : [],
+        { key: "date", label: T("DATE"), value: shortWhen || venue || rideName },
+        ...headTime.value ? [{ key: "time", label: T(headTime.label), value: headTime.value }] : []
+      ],
       primaryFields: primary,
       secondaryFields: secondary,
       auxiliaryFields: auxiliary,
       backFields: [
-        { key: "when", label: "Session", value: `${when}${time ? " \xB7 " + time : ""}`.trim() },
-        // A ride that gathers has no bike to collect (the front says GATHERING TIME): the back says so too.
-        ...collectStr ? [{ key: "collect_b", label: _gathersTime(sess) ? "Gathering" : bikeRide ? "Collect your bike" : "Arrive", value: `From ${collectStr}${startStr ? ` \xB7 ${isRun ? "the run starts" : isRace ? "the race starts" : bikeRide ? "the ride leaves" : "it starts"} at ${startStr}` : ""}` }] : [],
-        { key: "venue", label: "Venue", value: venue },
+        // The day in words and the session's own hours on the 12-hour clock: "06:00 - 06:30" read as a 30-minute ride.
+        { key: "when", label: T("Session"), value: `${longWhen}${sessTime ? " \xB7 " + sessTime : ""}`.trim() },
+        // A ride that gathers has no bike to collect (the header says GATHERING): the back says so too.
+        ...collectStr ? [{ key: "collect_b", label: T(_gathersTime(sess) ? "Gathering" : bikeRide ? "Collect your bike" : "Arrive"), value: `${T("From {0}", collectStr)}${startStr ? ` \xB7 ${T(leaves, startStr)}` : ""}` }] : [],
+        ...venue ? [{ key: "venue", label: T("Venue"), value: venue }] : [],
         // Wallet reads link markup only in attributedValue; in value it printed the raw <a> tag.
-        ...meetHeld ? [] : [{ key: "directions", label: "Directions", value: meetUrl, attributedValue: `<a href="${_attr(meetUrl)}">Open in Maps</a>` }],
+        ...dirUrl ? [{ key: "directions", label: T("Directions"), value: dirUrl, attributedValue: `<a href="${_attr(dirUrl)}">${T("Open in Maps")}</a>` }] : [],
         ...ridersBack,
+        ...ride === "ktri" ? [{ key: "ktri", label: T("The race"), value: [
+          ["Own", "None", "Any", ""].includes(String(b.type_preference || "")) ? "" : T("Bike collection: Sharafeyah branch, during working hours; the rental is paid there."),
+          T("Register and pay for your race on the KAUST Triathlon registration website: {0}", KTRI_REG_URL),
+          T("Not living at KAUST? Apply for your gate pass with the link the organisers send after you register.")].filter(Boolean).join(" ") }] : [],
         // and the club or community they answered (blood_club, 20261105150000)
-        ...ride === "ktri" ? [{ key: "ktri", label: "The race", value: (["Own", "None", "Any", ""].includes(String(b.type_preference || "")) ? "" : "Bike collection: Sharafeyah branch, Thursday 3 Dec, during working hours; the rental is paid there. ") + "You must register and pay for your race on the KAUST Triathlon registration website: " + KTRI_REG_URL + " (closes Wed 2 Dec, 11:50 PM). Not living at KAUST? Apply for your gate pass with the link the organisers send after you register." }] : [],
-        ...isBlood && b.blood_club ? [{ key: "club", label: "Club or community", value: String(b.blood_club) }] : [],
+        ...isBlood && b.blood_club ? [{ key: "club", label: T("Club or community"), value: String(b.blood_club) }] : [],
+        ...isBlood && !bloodVis && cfg.bloodType ? [{ key: "blood_type", label: T("Blood type"), value: cfg.bloodType === "unknown" ? T("Not known") : String(cfg.bloodType) }] : [],
         ...addonsBack,
         ...lockersBack,
         // the Tee Painting Workshop says no way to pay: it is announced later (2026-11-23)
-        ...owes && ride !== "paint" ? [{ key: "pay", label: "Payment", value: "Pay at the booth \u2014 cash, mada or STC Pay." }] : [],
-        { key: "help", label: "Good to know", value: bikeRide ? "Show this pass on arrival. Bikes are assigned first come, first served, so arrive a little early to get the type you picked." : bloodVis ? "Show this pass at the registration desk." : isBlood ? "Show this pass at the registration desk, with your national ID or Iqama." : ride === "yoga" ? "Show this pass on arrival. Bring your yoga mat and wear comfortable clothing. All levels are welcome, no yoga experience needed." : "Show this pass on arrival." },
-        { key: "ref", label: "Reference", value: barcodeMsg }
+        ...owes && ride !== "paint" ? [{ key: "pay", label: T("Payment"), value: T("Pay at the booth: cash, mada or STC Pay.") }] : [],
+        { key: "help", label: T("Good to know"), value: T(bikeRide ? "Show this pass on arrival. Bikes are assigned first come, first served, so arrive a little early to get the type you picked. A helmet comes free with every bike." : bloodVis ? "Show this pass at the registration desk." : isBlood ? "Show this pass at the registration desk, with your national ID or Iqama." : ride === "yoga" ? "Show this pass on arrival. Bring your yoga mat and wear comfortable clothing. All levels are welcome, no yoga experience needed." : "Show this pass on arrival.") },
+        { key: "ref", label: T("Reference"), value: barcodeMsg }
       ]
     }
   };
-  // A ride with art of its own replaces only the files it names; the icon stays MicroMobility.
-  // a member's Saturday pass: the green field with the brand's own art (its green strip and mark read on green; the ride's
-  // dawn strip fades to white under the fields, where the white type would vanish)
-  return _seal(pass, { ...PASS_IMAGES, ...(satMember ? {} : RIDE_IMAGES[bloodVis ? "blood_visitor" : ride] || {}) }, cfg.signer);
+  return pass;
 }
 // pass.json and the art, hashed into the manifest, the manifest signed, all of it zipped: the .pkpass.
 async function _seal(pass, art, signer) {
   const files = {};
   files["pass.json"] = strBytes(JSON.stringify(pass));
-  for (const [name, b64] of Object.entries(art)) files[name] = b64Bytes(b64);
+  // the art as base64; the lproj strings files as bytes already
+  for (const [name, v] of Object.entries(art)) files[name] = typeof v === "string" ? b64Bytes(v) : v;
   const manifest = {};
   for (const [name, bytes] of Object.entries(files)) manifest[name] = await sha1hex(bytes);
   const manifestStr = JSON.stringify(manifest);
@@ -382,7 +440,7 @@ async function _seal(pass, art, signer) {
 // company and the lead's name. No price anywhere: Petromin pays for these rides. A companion is named on the back
 // alone, never on the front, where the lock screen can show it. Its code is MMP-<number>, what the desk scanner
 // reads for these bookings (the app's _scanPmNo), as the form's own QR does.
-// English, as every pass here: nothing in this file is written per language, so petromin.lang is not read.
+// In the language the form was in (petromin.lang), and in the phone's own through the lproj strings (2026-12-09).
 //
 // rider_lookup's lock is keyed on the caller's address, and here the caller is this function: every rider shares
 // it. A few misses from one address are turned away here first, so one visitor guessing numbers through this door
@@ -432,7 +490,7 @@ async function petrominPass(request, q, env, passTypeId, teamId) {
     return json({ ok: false, error: "not found" }, 404);
   }
   try {
-    const pkpass = await buildPetrominPkpass(r, { signer: await getSigner(env), passTypeId, teamId });
+    const pkpass = await buildPetrominPkpass(r, { signer: await getSigner(env), passTypeId, teamId, lang: passLang(q.lang) });
     const file = String(r.booking_no).toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20);
     return new Response(pkpass, {
       headers: {
@@ -450,8 +508,14 @@ const _pmText = (v, max = 60) => String(v == null ? "" : v).replace(/\s+/g, " ")
 // "2026-11-12T19:00:00+03:00" as rider_lookup writes a night's start and end (Riyadh time), else "".
 const _pmIso = (v) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+03:00$/.test(String(v || "")) ? String(v) : "";
 const _pmMin = (hhmm) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "")); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 async function buildPetrominPkpass(r, cfg) {
+  const { pass, files } = lprojFiles((lang) => _petrominPass(r, cfg, lang), passLang(cfg.lang));
+  const dukan = _pmText(r.company) === "Dukan";
+  return _seal(pass, { ...PASS_IMAGES, ...(dukan ? RIDE_IMAGES.dukan : RIDE_IMAGES.petromin), ...files }, cfg.signer);
+}
+function _petrominPass(r, cfg, lang) {
+  const T = (s, ...a) => tr(lang, s, ...a);
+  const hm = (min) => fmtTime(lang, min);
   // A Dukan employee's registration (micromobility.sa/dukan, 2026-11-12) is a Petromin night's too: Dukan's colours, mark
   // and name, never the night's own title (which names Petromin), and no bike type to arrive early for (they pick none).
   const dukan = _pmText(r.company) === "Dukan";
@@ -468,31 +532,34 @@ async function buildPetrominPkpass(r, cfg) {
   const rideName = (!dukan && _pmText(s.title)) || skin.venue;
   const start = _pmIso(s.start), end = _pmIso(s.end);
   const day = start ? start.slice(0, 10) : "";
-  const dow = day ? WEEKDAYS[new Date(`${day}T12:00:00Z`).getUTCDay()] : "";
   const startMin = start ? _pmMin(start.slice(11, 16)) : null, endMin = end ? _pmMin(end.slice(11, 16)) : null;
-  const startStr = _hhmm(startMin);
-  const hours = startStr && endMin != null ? `${startStr} - ${_hhmm(endMin)}` : startStr;
+  const startStr = hm(startMin);
+  const hours = startStr && endMin != null ? `${startStr} - ${hm(endMin)}` : startStr;
   const collectMin = _pmMin(s.collect);
-  const collectStr = _hhmm(collectMin);
+  const collectStr = hm(collectMin);
   // When bikes are handed out, on the night's own date; a night with no hand-out time surfaces at its start.
   const collectAt = collectMin != null && day ? `${day}T${String(s.collect).padStart(5, "0")}:00+03:00` : "";
   // A Petromin night names no place of its own (rider_lookup's place is null): it meets at the circuit, and only
   // there can the pass pin a spot and give directions.
   const placeRaw = _pmText(s.place, 80);
   const atCircuit = !placeRaw || placeRaw.toUpperCase() === "JCC";
-  const venue = atCircuit ? "Jeddah Corniche Circuit" : { JYC: "Jeddah Yacht Club" }[placeRaw.toUpperCase()] || placeRaw;
+  const venue = T(atCircuit ? "Jeddah Corniche Circuit" : VENUES[placeRaw.toUpperCase()] || placeRaw);
+  // A registration that is no longer live is void (2026-12-09): an invitee's booking that is over or called off
+  // (petromin_invite_lookup's status), or an answer that says the registration was cancelled. rider_lookup deletes a
+  // cancelled party, so for those the live-update service hands Wallet this pass built with cancelled: true.
+  const dead = r.cancelled === true || ["done", "cancelled", "noshow", "removed"].includes(String(r.status || ""));
   const ridersList = [{ name: r.name, type: r.type }, ...riders].map((x) => {
     const bike = _bikeLabel(x.type);
-    return `${_pmText(x.name)}${bike && bike !== "None" && bike !== "Any" ? " - " + bike : ""}`;
+    return `${_pmText(x.name)}${bike && bike !== "None" && bike !== "Any" ? " - " + T(bike) : ""}`;
   }).join("\n");
-  const pass = {
+  return {
     formatVersion: 1,
     passTypeIdentifier: cfg.passTypeId,
     teamIdentifier: cfg.teamId,
     // Numbers start again every night (P-001 each Wednesday), so the night is part of what makes the pass its own.
     serialNumber: `${dukan ? "dukan" : invite ? "pminvite" : "petromin"}-${_pmText(s.id, 64) || day}-${no}`,
-    organizationName: "MicroMobility Rentals",
-    description: `Booking ${no} - ${rideName}`,
+    organizationName: "MicroMobility",
+    description: T("Booking {0} - {1}", no, rideName),
     foregroundColor: skin.fg || "rgb(242,245,242)",
     backgroundColor: skin.bg,
     labelColor: skin.label,
@@ -500,44 +567,48 @@ async function buildPetrominPkpass(r, cfg) {
     ...start ? { relevantDate: collectAt || start } : {},
     ..._relevantDates(collectAt || start, end),
     ...end ? { expirationDate: end } : {},
-    barcodes: [{ format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: no }],
-    barcode: { format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: no },
-    ...atCircuit ? { locations: [{ latitude: CIRCUIT.lat, longitude: CIRCUIT.lng, relevantText: CIRCUIT.text }] } : {},
+    ...dead ? { voided: true } : {},
+    barcodes: [{ format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: code }],
+    barcode: { format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: code },
+    ...atCircuit ? { locations: [{ latitude: CIRCUIT.lat, longitude: CIRCUIT.lng, relevantText: T(CIRCUIT.text) }] } : {},
     semantics: {
       eventName: rideName,
-      venueName: venue,
+      venueName: atCircuit ? "Jeddah Corniche Circuit" : placeRaw,
       ...atCircuit ? { venueLocation: { latitude: CIRCUIT.lat, longitude: CIRCUIT.lng } } : {},
-      eventType: "PKEventTypeGeneric",
+      eventType: "PKEventTypeSports",
+      confirmationNumber: code,
       ...start && end ? { eventStartDate: start, eventEndDate: end } : {}
     },
     eventTicket: {
-      headerFields: [{ key: "date", label: "SESSION", value: _shortWhen(dow, day) || (dukan ? "Dukan" : "Petromin") }],
-      // The lead by name, a party by its count: no companion's name on the front.
-      primaryFields: [
-        { key: "booking", label: "BOOKING NO.", value: no },
-        { key: "riders", label: count > 1 ? "RIDERS" : "RIDER", value: count > 1 ? `${count} riders` : name }
+      headerFields: [
+        { key: "date", label: T("DATE"), value: fmtDayShort(lang, day) || (dukan ? "Dukan" : "Petromin") },
+        ...startStr ? [{ key: "time", label: T("STARTS"), value: startStr }] : []
       ],
+      // The number alone over the strip (its bikes fill the right end); the lead by name, a party by its count, below it:
+      // no companion's name on the front.
+      primaryFields: [{ key: "booking", label: T("BOOKING NO."), value: no }],
       secondaryFields: [
-        ...collectStr ? [{ key: "collect", label: "BIKES FROM", value: collectStr }] : [],
-        ...hours ? [{ key: "hours", label: "TIME", value: hours }] : []
+        { key: "riders", label: T(count > 1 ? "RIDERS" : "RIDER"), value: count > 1 ? T("{0} riders", count) : name },
+        ...collectStr ? [{ key: "collect", label: T("BIKES FROM"), value: collectStr }] : [],
+        // the start is in the header: the front keeps the end
+        ...endMin != null ? [{ key: "end", label: T("ENDS"), value: hm(endMin) }] : []
       ],
       auxiliaryFields: [
-        ...company ? [{ key: "company", label: "COMPANY", value: company }] : [],
-        ...count > 1 && name ? [{ key: "lead", label: "BOOKED BY", value: name }] : []
+        ...company ? [{ key: "company", label: T("COMPANY"), value: company }] : [],
+        ...count > 1 && name ? [{ key: "lead", label: T("BOOKED BY"), value: name }] : []
       ],
       backFields: [
-        { key: "when", label: "Session", value: `${dow} ${day}${hours ? " \xB7 " + hours : ""}`.trim() },
-        ...collectStr ? [{ key: "collect_b", label: "Collect your bike", value: `From ${collectStr}${startStr ? ` \xB7 the ride leaves at ${startStr}` : ""}` }] : [],
-        { key: "venue", label: "Venue", value: venue },
-        ...atCircuit ? [{ key: "directions", label: "Directions", value: DIRECTIONS, attributedValue: `<a href="${_attr(DIRECTIONS)}">Open in Maps</a>` }] : [],
-        ...company ? [{ key: "company_b", label: "Company", value: company }] : [],
-        ...count > 1 ? [{ key: "riders_list", label: "Riders", value: ridersList }] : [],
-        { key: "help", label: "Good to know", value: dukan ? "Show this pass at the desk when you arrive. Bikes are assigned first come, first served, so arrive a little early. A helmet comes free with every bike." : "Show this pass at the desk when you arrive. Bikes are assigned first come, first served, so arrive a little early to get the type you picked. A helmet comes free with every bike." },
-        { key: "ref", label: "Reference", value: code }
+        { key: "when", label: T("Session"), value: `${fmtDayLong(lang, day)}${hours ? " \xB7 " + hours : ""}`.trim() },
+        ...collectStr ? [{ key: "collect_b", label: T("Collect your bike"), value: `${T("From {0}", collectStr)}${startStr ? ` \xB7 ${T("the ride leaves at {0}", startStr)}` : ""}` }] : [],
+        { key: "venue", label: T("Venue"), value: venue },
+        ...atCircuit ? [{ key: "directions", label: T("Directions"), value: DIRECTIONS, attributedValue: `<a href="${_attr(DIRECTIONS)}">${T("Open in Maps")}</a>` }] : [],
+        ...company ? [{ key: "company_b", label: T("Company"), value: company }] : [],
+        ...count > 1 ? [{ key: "riders_list", label: T("Riders"), value: ridersList }] : [],
+        { key: "help", label: T("Good to know"), value: T(dukan ? "Show this pass on arrival. Bikes are assigned first come, first served, so arrive a little early. A helmet comes free with every bike." : "Show this pass on arrival. Bikes are assigned first come, first served, so arrive a little early to get the type you picked. A helmet comes free with every bike.") },
+        { key: "ref", label: T("Reference"), value: code }
       ]
     }
   };
-  return _seal(pass, { ...PASS_IMAGES, ...(dukan ? RIDE_IMAGES.dukan : RIDE_IMAGES.petromin) }, cfg.signer);
 }
 // ── A store order's pickup pass (2026-11-18, N02 of the store build "do all") ──────────────────────────────────────────
 // The website's order page sends {storeOrder: {no, key, lang}} (its /api/store/wallet-pass relays it): the order's number
@@ -576,7 +647,7 @@ function _soOrigin(env) {
 async function storeOrderPass(request, q, env, passTypeId, teamId) {
   const no = typeof q.no === "number" ? q.no : typeof q.no === "string" && /^\d{1,9}$/.test(q.no.trim()) ? Number(q.no.trim()) : NaN;
   const key = typeof q.key === "string" ? q.key.trim().toLowerCase() : "";
-  const lang = q.lang === "ar" ? "ar" : "en";
+  const lang = passLang(q.lang);
   if (!Number.isInteger(no) || no < 1 || no > 999999999 || !/^[0-9a-f]{32}$/.test(key)) return json({ ok: false, error: "missing fields" }, 400);
   const SUPA = env.SUPABASE_URL || SUPA_DEFAULT;
   const ANON = env.SUPABASE_ANON_KEY;
@@ -616,6 +687,13 @@ async function storeOrderPass(request, q, env, passTypeId, teamId) {
   }
 }
 async function buildStorePkpass(p, cfg) {
+  const { pass, files } = lprojFiles((lang) => _storePass(p, cfg, lang), passLang(cfg.lang));
+  return _seal(pass, { "icon.png": PASS_IMAGES["icon.png"], "icon@2x.png": PASS_IMAGES["icon@2x.png"], "icon@3x.png": PASS_IMAGES["icon@3x.png"],
+    "logo.png": PASS_IMAGES["logo.png"], "logo@2x.png": PASS_IMAGES["logo@2x.png"], "logo@3x.png": PASS_IMAGES["logo@3x.png"], ...files }, cfg.signer);
+}
+function _storePass(p, cfg, lang) {
+  const T = (s, ...a) => tr(lang, s, ...a);
+  const hm = (min) => fmtTime(lang, min);
   const no = cfg.no, key = cfg.key;
   const code = `MMO-${no}-${key.slice(0, 6)}`;
   const page = `${cfg.origin}/store/order/${no}?k=${key}`;
@@ -626,8 +704,7 @@ async function buildStorePkpass(p, cfg) {
   const s = p.slot && typeof p.slot === "object" ? p.slot : null;
   const day = s && /^\d{4}-\d{2}-\d{2}$/.test(String(s.day || "")) ? String(s.day) : "";
   const fromMin = day ? _pmMin(s.from) : null, toMin = day ? _pmMin(s.to) : null;
-  const dow = day ? WEEKDAYS[new Date(`${day}T12:00:00Z`).getUTCDay()] : "";
-  const hours = fromMin != null ? `${_hhmm(fromMin)}${toMin != null ? ` - ${_hhmm(toMin)}` : ""}` : "";
+  const hours = fromMin != null ? `${hm(fromMin)}${toMin != null ? ` - ${hm(toMin)}` : ""}` : "";
   const startAt = fromMin != null ? `${day}T${String(s.from).padStart(5, "0")}:00+03:00` : "";
   // a window running past midnight (21:40 - 00:00) ends on the next day
   let endAt = "";
@@ -636,6 +713,9 @@ async function buildStorePkpass(p, cfg) {
     const r = new Date(end.getTime() + 3 * 3600000).toISOString();
     endAt = `${r.slice(0, 19)}+03:00`;
   }
+  // The pass leaves the stack on its own once the pickup day is over (2026-12-09): the end of that day in Riyadh, or the
+  // handover's end when it runs past midnight. An order with no day booked yet keeps no expiry.
+  const expires = day ? (endAt && endAt.slice(0, 10) > day ? endAt : `${day}T23:59:00+03:00`) : "";
   const items = Array.isArray(p.items) ? p.items.filter((x) => x && typeof x === "object").slice(0, 6) : [];
   const lines = items.map((x) => {
     const qty = Number.isInteger(x.qty) && x.qty > 0 && x.qty <= 10 ? x.qty : 1;
@@ -644,49 +724,48 @@ async function buildStorePkpass(p, cfg) {
   }).filter((x) => x.trim()).join("\n");
   const sr = p.showroom && typeof p.showroom === "object" ? p.showroom : {};
   const showEn = _pmText(sr.en, 120), showAr = _pmText(sr.ar, 120);
-  const showBack = (cfg.lang === "ar" && showAr) || showEn || showAr;
+  const showBack = (passLang(cfg.lang) === "ar" && showAr) || showEn || showAr; // the address in the language the order page asked for, in every lproj
   const name = _pmText(p.name, 40);
-  const primaryValue = day ? _shortWhen(dow, day) : ready ? "Ready" : "Preparing";
-  const pass = {
+  const primaryValue = day ? fmtDayShort(lang, day) : T(ready ? "Ready" : "Preparing");
+  return {
     formatVersion: 1,
     passTypeIdentifier: cfg.passTypeId,
     teamIdentifier: cfg.teamId,
     serialNumber: `store-${no}`,
     organizationName: "MicroMobility",
-    description: `Order MM-${no} - pickup`,
+    description: T("Order MM-{0} - pickup", no),
     foregroundColor: EXP.fg,
     backgroundColor: EXP.bg,
     labelColor: EXP.label,
     sharingProhibited: true,
     ...live ? {} : { voided: true },
     ...startAt ? { relevantDate: startAt } : {},
+    ...expires ? { expirationDate: expires } : {},
     ..._relevantDates(startAt, endAt),
     barcodes: [{ format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: `MM-${no}` }],
     barcode: { format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: `MM-${no}` },
     generic: {
-      headerFields: [{ key: "order", label: "ORDER", value: `MM-${no}` }],
-      primaryFields: [{ key: "pickup", label: "PICKUP", value: primaryValue }],
+      headerFields: [{ key: "order", label: T("ORDER"), value: `MM-${no}` }],
+      primaryFields: [{ key: "pickup", label: T("PICKUP"), value: primaryValue }],
       secondaryFields: [
-        ...hours ? [{ key: "time", label: "TIME", value: hours }] : [],
-        ...status ? [{ key: "status", label: "STATUS", value: status }] : []
+        ...hours ? [{ key: "time", label: T("TIME"), value: hours }] : [],
+        ...status ? [{ key: "status", label: T("STATUS"), value: T(status) }] : []
       ],
       auxiliaryFields: [
-        { key: "showroom", label: "SHOWROOM", value: showEn || "Jeddah" },
-        ...name ? [{ key: "name", label: "NAME", value: name }] : []
+        { key: "showroom", label: T("SHOWROOM"), value: showEn || T("Jeddah") },
+        ...name ? [{ key: "name", label: T("NAME"), value: name }] : []
       ],
       backFields: [
-        ...day ? [{ key: "when", label: "Pickup", value: `${dow} ${day}${hours ? " \xB7 " + hours : ""}`.trim() }] : [],
-        ...lines ? [{ key: "items", label: "In this order", value: lines }] : [],
-        ...showBack ? [{ key: "showroom_b", label: "Showroom", value: showBack }] : [],
-        { key: "page", label: "Your order", value: page, attributedValue: `<a href="${_attr(page)}">Open your order</a>` },
-        ...live ? [{ key: "here", label: "At the showroom", value: `${page}#arrive`, attributedValue: `<a href="${_attr(page + "#arrive")}">I'm here</a>` }] : [],
-        { key: "help", label: "Good to know", value: "Show this pass at the counter when you collect your order." },
-        { key: "ref", label: "Reference", value: code }
+        ...day ? [{ key: "when", label: T("Pickup"), value: `${fmtDayLong(lang, day)}${hours ? " \xB7 " + hours : ""}`.trim() }] : [],
+        ...lines ? [{ key: "items", label: T("In this order"), value: lines }] : [],
+        ...showBack ? [{ key: "showroom_b", label: T("Showroom"), value: showBack }] : [],
+        { key: "page", label: T("Your order"), value: page, attributedValue: `<a href="${_attr(page)}">${T("Open your order")}</a>` },
+        ...live ? [{ key: "here", label: T("At the showroom"), value: `${page}#arrive`, attributedValue: `<a href="${_attr(page + "#arrive")}">${T("I'm here")}</a>` }] : [],
+        { key: "help", label: T("Good to know"), value: T("Show this pass at the counter when you collect your order.") },
+        { key: "ref", label: T("Reference"), value: code }
       ]
     }
   };
-  return _seal(pass, { "icon.png": PASS_IMAGES["icon.png"], "icon@2x.png": PASS_IMAGES["icon@2x.png"], "icon@3x.png": PASS_IMAGES["icon@3x.png"],
-    "logo.png": PASS_IMAGES["logo.png"], "logo@2x.png": PASS_IMAGES["logo@2x.png"], "logo@3x.png": PASS_IMAGES["logo@3x.png"] }, cfg.signer);
 }
 function _numsDisplay(nums) {
   if (!nums || !nums.length) return "";
@@ -816,8 +895,12 @@ function _sessionDates(b, clock) {
 }
 // The rider's lockers that night (customer_lockers, token-checked, 2026-11-09): on these bookings, or the rider's own
 // with no booking that evening. Read here like the add-ons, never taken from the device; none read, none printed.
-const LOCKER_SPANS = { early: "6 PM - 8 PM", late: "9 PM - 11 PM", both: "6 PM - 11 PM", pm: "7 PM - 9 PM" };
-const _lockerLine = (l) => [l.code ? `Locker ${l.code}` : "Locker", LOCKER_SPANS[l.period] || ""].filter(Boolean).join(" · ");
+// a locker's hours, in minutes after midnight, read on the rider's own clock
+const LOCKER_SPANS = { early: [1080, 1200], late: [1260, 1380], both: [1080, 1380], pm: [1140, 1260] };
+const _lockerLine = (l, lang = "en") => {
+  const s = LOCKER_SPANS[l.period];
+  return [l.code ? tr(lang, "Locker {0}", l.code) : tr(lang, "Locker"), s ? `${fmtTime(lang, s[0])} - ${fmtTime(lang, s[1])}` : ""].filter(Boolean).join(" · ");
+};
 async function _serverLockers(SUPA, hdr, customerId, token, group, day) {
   try {
     const r = await fetch(`${SUPA}/rest/v1/rpc/customer_lockers`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) });
@@ -1043,12 +1126,6 @@ function _rideOf(sess) {
   if (sess.event_kind !== "community") return "jcc";
   const k = sess.ride_kind;
   return k === "petromin" || k === "swim" || k === "workshop" || k === "runher" || k === "event" || k === "vlap" || k === "defe5k" || k === "blood" || k === "yoga" || k === "farm" || k === "ktri" || k === "paint" || k === "wed" || k === "fri" ? k : "saturday";
-}
-function _hhmm(min) {
-  if (min == null) return "";
-  const h24 = Math.floor(min / 60) % 24, m = min % 60;
-  const h = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${h}:${String(m).padStart(2, "0")} ${h24 < 12 ? "AM" : "PM"}`;
 }
 function _bikeLabel(t) {
   const k = String(t || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
