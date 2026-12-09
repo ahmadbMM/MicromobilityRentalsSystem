@@ -1305,6 +1305,7 @@
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body) .cmy-c-green{color:var(--green);}
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body) .cmy-c-blue{color:var(--blue);}
     #new-acct-modal .cmy-c-orange{color:var(--orange);}
+    #confirm-modal .cmy-c-red{color:var(--red);font-weight:600;margin:6px 0;}
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body) .cmy-b700{font-weight:600;}
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body) .cmy-valw{text-align:end;flex-shrink:0;}
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body) .cmy-more{padding:14px 0;text-align:center;}

@@ -71397,7 +71397,7 @@ function renderModal(){
     (prefEmpty?`<div class="bkm-nooth">${t('noOtherTypes')}</div>`:'');
 
   // How many bikes are free right now - available, and not held for another waiting rider (Claude Design #3).
-  const _freeN=allBikes.filter(b=>b.status==='available'&&!_rsvBy[b.id]).length;
+  const _freeN=allBikes.filter(b=>b.status==='available'&&!_rsvBy[b.id]&&!_bkSvcOn(b.id,_svcDay)).length; // a bike booked out for service that night is not free (bug hunt 2026-12-09)
   const fleetLine=`<div class="bkm-fleet">${slots?`${t('sessionFleetLabel')}: ${slotsLabel(slots)} · `:''}<b class="num ${_freeN?'bkm-cgreen':'bkm-cred'}">${t('bikesFreeNow').replace('{0}',String(_freeN))}</b></div>`;
   const searchBar=`<div class="bkm-sbar">
     <span class="bkm-sico"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bkm-vam"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
@@ -72979,7 +72979,7 @@ async function _saveBikeEditNow(){
   }
   const editColorNames=S.addBikeColorNames.slice(0,S.addBikeColors.length).map(n=>n||'');
   const rentalPrice=_bkRentalVal();
-  const startDate=(document.getElementById('bk-start')?.value||S._bkStartDate||existing.in_service_date||_todayISO());
+  const startDate=(document.getElementById('bk-start')?.value||S._bkStartDate||existing.in_service_date||null); // an edit never stamps today on a bike with no date (bug hunt 2026-12-09)
   // The status is not the form's to write, and neither is its undo's: the edit sent back the
   // status this device last saw and the undo restored the one from edit time, so undoing an
   // edit after the bike was retired (or handed out) put it back in the pool as available.
@@ -73429,7 +73429,7 @@ async function _fleetAfterReturn(id,bikeIds,cond,photo,ans,x){
 // Checked, OK -> available; Send to maintenance -> maintenance (dated today). Only from 'check':
 // a bike someone else has cleared meanwhile is left as it is.
 async function _bkCheckClear(id,to){
-  const b=getBikes().find(x=>x.id===id);if(!b)return;
+  const b=getBikes().find(x=>x.id===id);if(!b||!_bpFleetCan())return;
   const patch=to==='maintenance'?{status:'maintenance',retired_date:_todayISO()}:{status:'available'};
   let r;try{r=await sb.from('bikes').update(patch).eq('id',id).eq('status','check').select('id');}catch(e){r={error:e};}
   if(_writeErr(r,'bike check'))return;
@@ -73438,12 +73438,13 @@ async function _bkCheckClear(id,to){
   renderBikes();
   const pm=document.getElementById('bike-profile-modal');if(pm&&pm.style.display==='flex'&&pm.querySelector(`#bp-fleet[data-bike="${CSS.escape(id)}"]`))openBikeProfile(id);
 }
+function _bpFleetCan(){return isAdmin()||_editOk('inventory')||_editOk('workshop');}
 function _flxWho(e){return e?`#${esc(e.queueNum)} <bdi>${esc(e.name||'')}</bdi>`:'';}
 // The profile's lower half: the check, the incidents, the maintenance log.
 async function _bpFleetFill(id){
   const host=document.getElementById('bp-fleet');if(!host||host.dataset.bike!==id)return;
   const b=getBikes().find(x=>x.id===id);if(!b)return;
-  const canEdit=_editOk(S.staffTab);
+  const canEdit=_bpFleetCan(); // the Inventory or Workshop edit right, whichever tab the profile opened from (bug hunt 2026-12-09)
   let inc=null,incPh=true,log=null,logMissing=false;
   const incQ=cols=>sb.from('bike_assignments').select(cols).eq('bike_id',id).or('return_condition.in.(needs_check,damaged),return_notes.not.is.null').order('returned_at',{ascending:false}).limit(50);
   const[ir,lr]=await Promise.all([incQ(INC_COLS+',return_photo,return_by_name').then(x=>x,e=>({error:e})),
@@ -73491,7 +73492,7 @@ function _svcHours(h){return h>=48?t('svcDays').replace('{0}',Math.round(h/24*10
 // item's cost now. A service stamps the bike serviced; "Back in service" frees a bike in maintenance or
 // on check.
 function _svcOpen(id){
-  const b=getBikes().find(x=>x.id===id);if(!b)return;
+  const b=getBikes().find(x=>x.id===id);if(!b||!_bpFleetCan())return;
   const now=_wsLocal(new Date().toISOString())||{date:todayStr(),time:''};
   S._svc={bike:id,kind:'service',work:'',parts:[],labour:'',mech:_opName()||'',from:'',to:'',back:b.status==='maintenance'||b.status==='check',at:now.date+'T'+now.time,busy:false};
   _svcRender();
@@ -73536,7 +73537,7 @@ function _svcPartAdd(){_svcRead();S._svc.parts.push({id:'',qty:'1'});_svcRender(
 function _svcPartDel(i){_svcRead();S._svc.parts.splice(i,1);_svcRender();}
 function _svcIso(v){return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v||'')?v+':00+03:00':null;} // Riyadh keeps no summer time
 async function _svcSave(){
-  _svcRead();const v=S._svc;if(!v||v.busy)return;const b=getBikes().find(x=>x.id===v.bike);if(!b)return;
+  _svcRead();const v=S._svc;if(!v||v.busy||!_bpFleetCan())return;const b=getBikes().find(x=>x.id===v.bike);if(!b)return;
   const labour=v.labour===''?0:_flxNum(v.labour);
   if(!(labour>=0&&labour<=100000))return _wsDlgErr('svcErrCost');
   const from=_svcIso(v.from),to=_svcIso(v.to);
@@ -73760,25 +73761,38 @@ async function _optListSave(){
   // in it, so the form kept it and the bike's save put it back on the list.
   const before=new Set((o.orig0||o.items.map(it=>it.orig)).filter(Boolean)),gone=v=>!!v&&before.has(v)&&!items.includes(v);
   let ok=true;
+  // Written onto the list as the database holds it now (bug hunt 2026-12-09): a blind write of the list as it opened wiped
+  // the entries another device had added meanwhile. Those (not in the list as it opened, not typed here) are kept.
+  const extra=cur=>cur.filter(x=>typeof x==='string'&&!before.has(x)&&!items.includes(x));
+  const flat=(key,sort)=>_optMerge(key,cur=>{const l=[...items,...extra(cur)];return sort?_srt(l):l;});
+  const mods=b=>b&&Array.isArray(b.models)?b.models:[];
   if(o.kind==='brands'){
     const prev=_optList('bike_brands');
-    ok=await _optWrite('bike_brands',rows.map(it=>{const was=it.orig?prev.find(b=>b.name===it.orig):null;return{name:it.v,models:(was&&Array.isArray(was.models))?was.models:[]};}).sort((a,b)=>a.name.localeCompare(b.name)));
+    ok=await _optMerge('bike_brands',cur=>{
+      const l=rows.map(it=>{const was=it.orig?(cur.find(b=>b&&b.name===it.orig)||prev.find(b=>b&&b.name===it.orig)):null;return{name:it.v,models:mods(was)};});
+      cur.forEach(b=>{if(b&&b.name&&!before.has(b.name)&&!items.includes(b.name))l.push({...b,models:mods(b)});});
+      return l.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    });
     if(!ok)return;
     S._bkBrand=ren(S._bkBrand);
     if(gone(S._bkBrand)){S._bkBrand='';S._bkModel='';}
   }else if(o.kind==='models'){
-    const l=_optList('bike_brands').map(b=>b.name===S._bkBrand?{...b,models:_srt(items)}:b);
-    // a brand the list does not hold (the form shows it anyway, _bkFieldHtml) joins it with these
-    // models: they were dropped and the editor closed as if saved (2026-10-07)
-    if(!l.some(b=>b&&b.name===S._bkBrand))l.push({name:S._bkBrand,models:_srt(items)}),l.sort((a,c)=>String(a&&a.name).localeCompare(String(c&&c.name)));
-    ok=await _optWrite('bike_brands',l);
+    const brand=S._bkBrand;
+    ok=await _optMerge('bike_brands',cur=>{
+      const b0=cur.find(b=>b&&b.name===brand),ms=_srt([...items,...extra(mods(b0))]);
+      const l=cur.map(b=>b&&b.name===brand?{...b,models:ms}:b);
+      // a brand the list does not hold (the form shows it anyway, _bkFieldHtml) joins it with these
+      // models: they were dropped and the editor closed as if saved (2026-10-07)
+      if(!b0)l.push({name:brand,models:ms}),l.sort((a,c)=>String(a&&a.name).localeCompare(String(c&&c.name)));
+      return l;
+    });
     if(!ok)return;
     S._bkModel=ren(S._bkModel);
     if(gone(S._bkModel))S._bkModel='';
-  }else if(o.kind==='groupsets'){ok=await _optWrite('bike_groupsets',_srt(items));if(!ok)return;S._bkGroupset=ren(S._bkGroupset);if(gone(S._bkGroupset))S._bkGroupset='';}
-  else if(o.kind==='wheels'){ok=await _optWrite('bike_wheels',items);if(!ok)return;S._bkWheel=ren(S._bkWheel);if(gone(S._bkWheel))S._bkWheel='';}
-  else if(o.kind==='brakes'){ok=await _optWrite('bike_brakes',items);if(!ok)return;S._bkBrake=ren(S._bkBrake);if(gone(S._bkBrake))S._bkBrake='';}
-  else{ok=await _optWrite('bike_frames',items);if(!ok)return;S._bkFrame=ren(S._bkFrame);if(gone(S._bkFrame))S._bkFrame='';}
+  }else if(o.kind==='groupsets'){ok=await flat('bike_groupsets',true);if(!ok)return;S._bkGroupset=ren(S._bkGroupset);if(gone(S._bkGroupset))S._bkGroupset='';}
+  else if(o.kind==='wheels'){ok=await flat('bike_wheels');if(!ok)return;S._bkWheel=ren(S._bkWheel);if(gone(S._bkWheel))S._bkWheel='';}
+  else if(o.kind==='brakes'){ok=await flat('bike_brakes');if(!ok)return;S._bkBrake=ren(S._bkBrake);if(gone(S._bkBrake))S._bkBrake='';}
+  else{ok=await flat('bike_frames');if(!ok)return;S._bkFrame=ren(S._bkFrame);if(gone(S._bkFrame))S._bkFrame='';}
   if(!ok)return;
   closeOptListModal();renderBikes();
 }
@@ -74368,9 +74382,11 @@ function _fupNeed(sc,ttl){const o=_fup(),k=sc+'@'+todayStr(),at=o.at[k];if(o.mis
 function _fupIn(sc,r){const d=todayStr();return sc==='due'?!r.done_at&&String(r.due_on)<=d:sc==='open'?!r.done_at:sc==='done'?!!r.done_at:!r.done_at&&String(r.customer_id)===sc.slice(2);}
 async function _fupLoad(sc,k){
   const o=_fup();let q=sb.from('account_followups').select();
-  q=sc==='due'?q.is('done_at',null).lte('due_on',todayStr()).order('due_on').limit(200):sc==='open'?q.is('done_at',null).order('due_on').limit(500)
-    :sc==='done'?q.not('done_at','is',null).order('done_at',{ascending:false}).limit(50):q.eq('customer_id',sc.slice(2)).is('done_at',null).order('due_on').limit(100);
-  let r;try{r=await q;}catch(e){r={error:e};}
+  // The due and open ones are read whole, page by page (bug hunt 2026-12-09): capped at 200 / 500, the newest due ones
+  // dropped off the bell and the Dashboard's count.
+  const all=sc==='due'||sc==='open';
+  if(!all)q=sc==='done'?q.not('done_at','is',null).order('done_at',{ascending:false}).limit(50):q.eq('customer_id',sc.slice(2)).is('done_at',null).order('due_on').limit(100);
+  let r;try{r=all?await _pagedAll(()=>{const x=sb.from('account_followups').select().is('done_at',null);return(sc==='due'?x.lte('due_on',todayStr()):x).order('due_on').order('id');}):await q;}catch(e){r={error:e};}
   if(!r||r.error){if(/PGRST205|42P01/.test(String((r&&r.error&&r.error.code)||'')))o.miss=true;else o.bad[k]=1;_fupPaint();return;} // asked again after its wait, or from the list's Try again
   delete o.bad[k];
   for(const[id,x]of o.rows)if(_fupIn(sc,x))o.rows.delete(id);
@@ -74827,7 +74843,7 @@ function _prdFamBook(cid){
   const rest=_prdFamOf(cid).map(x=>_custById(x.customer_id)).filter(p=>p&&String(p.id)!==String(cid));
   closeCustomerProfile();
   S._wiRiders=rest.map(p=>({name:p.name||'',height:p.height?String(p.height):'',type:p.type_preference&&p.type_preference!=='Any'?p.type_preference:'',custId:String(p.id)}));
-  Promise.resolve(showWalkinModal()).then(()=>{if(document.getElementById('wi-name'))_wiPickCust(String(cid));});
+  Promise.resolve(showWalkinModal()).then(()=>{if(document.getElementById('wi-name'))_wiPickCust(String(cid));else S._wiRiders=[];}); // not opened (no session takes walk-ins): the family is not left on a later walk-in (bug hunt 2026-12-09)
 }
 // ── Rides with (5): the people who came on the same booking or group, ride after ride, from the rides this device
 // holds (a year); an account opens its window. The person's own row is the one under their name.
@@ -76424,7 +76440,7 @@ function _rimCheck(text){
   return all.slice(hasHead?1:0).map(r=>{
     const name=_rimName(r[col.name]),id=String(r[col.id]??'').trim(),phone=String(col.phone!=null?r[col.phone]??'':'').trim(),co=col.company!=null?String(r[col.company]||'').trim():'';
     const o={line:r.line,name,id,phone,st:'new',why:''};
-    if(!id)o.why=t('rimErrId');else if(!name){o.why=t('rimErrName');o.nm=1;}else if(/[0-9]/.test(name)){o.why=t('rimErrDigits');o.nm=1;}
+    if(!id)o.why=t('rimErrId');else if(!name){o.why=t('rimErrName');o.nm=1;}else if(/\p{Nd}/u.test(name)){o.why=t('rimErrDigits');o.nm=1;}
     else if(co&&co.toLowerCase()!==coKey)o.why=t('rimErrCo').replace('{0}',co);
     if(o.why){o.st='err';return o;}
     const k=id.toUpperCase();if(seen.has(k)){o.st='dup';return o;}seen.add(k);
@@ -76980,20 +76996,23 @@ async function _wsSave(j,patch,okMsg,at,retry){
   _wsTabLabelSync();renderWorkshop();
   return true;
 }
+// A stage worked out from this device's copy lands only on that version (bug hunt 2026-12-09): a copy up to 30 s old
+// brought back a job another device had cancelled or completed. Changed since: said, read again, no message opened.
+function _wsStaleSaid(ok){if(ok!=='stale')return ok;toast(t('wsSaveErr'),'error');_wsLoad();return false;}
 async function _wsMove(id,status){
   const j=_wsFind(id);if(!j||j.status===status)return;
-  await _wsSave(j,{status},t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage(status)));
+  _wsStaleSaid(await _wsSave(j,{status},t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage(status)),j.updated_at||null));
 }
 async function _wsReopen(id){
   const j=_wsFind(id);if(!j)return;
   const to=j.scheduled_for?'confirmed':'new';
-  await _wsSave(j,{status:to},t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage(to)));
+  _wsStaleSaid(await _wsSave(j,{status:to},t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage(to)),j.updated_at||null));
 }
 async function _wsCancel(id){
   const j=_wsFind(id);if(!j)return;
   const ok=await askConfirm({title:t('wsCancelTitle').replace('{0}',_wsRef(j)),body:esc(t('wsCancelBody')),confirmLabel:t('wsCancelBtn'),confirmClass:'btn-red'});
   if(!ok)return;
-  if(await _wsSave(j,{status:'cancelled'},t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage('cancelled'))))_wsMsgOpen(j.id);
+  if(_wsStaleSaid(await _wsSave(j,{status:'cancelled'},t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage('cancelled')),j.updated_at||null))===true)_wsMsgOpen(j.id);
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on__wsDlg_1(event,el){if(event.target===el)closeConfirm()}
@@ -77041,7 +77060,7 @@ async function _wsScheduleSave(id){
   const iso=`${d}T${tm}:00+03:00`; // Riyadh keeps no summer time
   closeConfirm();
   const patch=j.status==='new'?{scheduled_for:iso,status:'confirmed'}:{scheduled_for:iso};
-  if(await _wsSave(j,patch,t('wsBookedToast').replace('{0}',_wsRef(j)).replace('{1}',fmtStamp(iso))))_wsMsgOpen(j.id);
+  if(_wsStaleSaid(await _wsSave(j,patch,t('wsBookedToast').replace('{0}',_wsRef(j)).replace('{1}',fmtStamp(iso)),j.updated_at||null))===true)_wsMsgOpen(j.id);
 }
 function _wsReady(id){
   const j=_wsFind(id);if(!j)return;
@@ -77175,6 +77194,14 @@ async function _wsPaySave(id){
   const row={id:uid(),receipt_id:rid,session_id:sess,customer_name:j.name||null,item_id:null,name:`${t('tabWorkshop')} ${_wsRef(j)} · ${j.service_label||j.service}`.slice(0,120),category:'workshop',qty:1,price:amt,pay:'paid',team_name:null,created_at:at};
   const acct=_wsAcct(j);if(acct&&S.hasCsCust!==false)row.customer_id=acct.id;
   const rows=[row];if(card)rows.push({id:uid(),receipt_id:rid,session_id:sess,customer_name:j.name||null,item_id:null,name:t('cashCard'),category:'__cardmeta__',qty:0,price:amt,pay:'paid',team_name:null,created_at:at});
+  // A first payment asks the database first (bug hunt 2026-12-09): a device whose till and job copy had not caught up
+  // took the whole price again and wrote its receipt over the other device's.
+  if(!p0&&!_ws().noX){
+    let q;try{q=await sb.from('workshop_jobs').select('paid_at,paid_receipt').eq('id',j.id);}catch(e){q={error:e};}
+    if(_writeErr(q,'workshop payment'))return;
+    const x=(q.data||[])[0];
+    if(x&&x.paid_receipt&&x.paid_receipt!==j.paid_receipt){j.paid_at=x.paid_at;j.paid_receipt=x.paid_receipt;closeConfirm();toast(t('lnfGone'),'warning');_wsLoad();renderWorkshop();return;}
+  }
   if(!_salesApply(rows,[]))return; // said already (read-only, or the device could not store it)
   closeConfirm();
   // A payment of what was still due is a receipt of its own: the job keeps its first payment and its price (the amount
@@ -79574,11 +79601,12 @@ function _catEdit(id){
   renderCatalog();
   if(C.ed.isNew)_catFocusLater('ce-brand');
 }
-function _catEdClose(){const C=_cat();if(!C.ed)return;if(!C.ed.dirty){C.ed=null;renderCatalog();return;}confirmDialog({title:t('catUnsaved'),confirmLabel:t('leaveNoSaveBtn'),confirmClass:'btn-primary',onConfirm:()=>{_cat().ed=null;renderCatalog();}});}
+function _catEdClose(){const C=_cat();if(!C.ed||C.ed.busy)return;if(!C.ed.dirty){C.ed=null;renderCatalog();return;}confirmDialog({title:t('catUnsaved'),confirmLabel:t('leaveNoSaveBtn'),confirmClass:'btn-primary',onConfirm:()=>{_cat().ed=null;renderCatalog();}});}
 function _catDirty(){const C=_cat();if(!C.ed)return;C.ed.dirty=true;C.ed.err='';_catSyncSave();}
 function _catSyncSave(){
   const C=_cat(),ed=C.ed,b=document.getElementById('ce-save'),e=document.getElementById('ce-err');
   if(b&&ed)b.disabled=ed.busy||ed.up>0||!ed.dirty;
+  const cx=document.getElementById('ce-cancel');if(cx&&ed)cx.disabled=!!ed.busy; // a save under way cannot be left as unsaved (bug hunt 2026-12-09)
   if(e&&ed){e.textContent=ed.err||'';e.hidden=!ed.err;}
 }
 function _catErr(msg){const ed=_cat().ed;if(!ed)return;ed.err=msg;_catSyncSave();}
@@ -79700,6 +79728,7 @@ async function _catSave(){
   }catch(e){
     ed.busy=false;
     const known=_catErrText(e);_catErr(known||t('catSaveErr')); // said in the form either way
+    if(known&&_cat().ed!==ed)toast(known,'error'); // the form is gone meanwhile: said all the same
     if(!known)_writeErr(r&&r.error===e?r:{error:e},'catalog save'); // and anything else through the error bar, which logs it
   }
 }
@@ -79913,7 +79942,7 @@ function _catEditorHtml(){
     <div class="cat-err" id="ce-err" role="alert" ${ed.err?'':'hidden'}>${esc(ed.err||'')}</div>
     <div class="web-actions">
       ${ed.isNew?'':`<button type="button" class="btn-red" data-on-click="${_on("_catDelete",ed.id)}">${t('deleteBtn')}</button>`}
-      <button type="button" class="btn-secondary" data-on-click="${_on("_catEdClose")}">${t('cancelBtn')}</button>
+      <button type="button" class="btn-secondary" id="ce-cancel" data-on-click="${_on("_catEdClose")}" ${ed.busy?'disabled':''}>${t('cancelBtn')}</button>
       <button type="button" class="btn-primary" id="ce-save" data-on-click="${_on("_catSave")}" ${ed.dirty&&!ed.busy&&!(ed.up>0)?'':'disabled'}>${t('saveBtn')}</button>
     </div>
   </div>`;

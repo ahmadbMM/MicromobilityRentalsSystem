@@ -35,7 +35,13 @@ async function boot(page: import('@playwright/test').Page) {
 }
 const upserts = (page: import('@playwright/test').Page) => {
   const out: Record<string, unknown>[] = [];
-  page.on('request', r => { if (r.method() === 'POST' && /staff_options/.test(r.url())) out.push(JSON.parse(r.postData() || '{}')); });
+  // a list editor's Save goes onto the row as the database holds it now (bug hunt 2026-12-09): a PATCH guarded on its updated_at
+  page.on('request', r => {
+    if (!/staff_options/.test(r.url()) || (r.method() !== 'POST' && r.method() !== 'PATCH')) return;
+    const b = JSON.parse(r.postData() || '{}');
+    if (r.method() === 'PATCH') b.key = (new URL(r.url()).searchParams.get('key') || '').replace(/^eq\./, '');
+    out.push(b);
+  });
   return out;
 };
 
@@ -73,11 +79,12 @@ test('a new model typed in lands under the chosen brand, in the shared list', as
 });
 
 test('the ✎ beside Brand edits the shared list: rename, remove, add', async ({ page }) => {
-  await boot(page);
+  const lists = await boot(page);
   const posts = upserts(page);
   await page.locator('.opt-edit[data-on-click*="brands"]').click();
   const modal = page.locator('#optlist-modal');
   await expect(modal).toContainText('Edit Brand');
+  (lists[0].items as { name: string; models: string[] }[]).push({ name: 'Cube', models: ['Attain'] }); // added on another device while the editor is open
   await modal.locator('input[aria-label="Giant"]').fill('Giant Bicycles');
   await modal.locator('button[aria-label$="Trek"]').click();           // remove Trek
   await modal.locator('#optlist-add').fill('Specialized');
@@ -85,13 +92,14 @@ test('the ✎ beside Brand edits the shared list: rename, remove, add', async ({
   await modal.locator('#optlist-save').click();
   await expect.poll(() => posts.length).toBe(1);
   const items = posts[0].items as { name: string; models: string[] }[];
-  expect(items.map(b => b.name)).toEqual(['Giant Bicycles', 'Specialized']);
+  expect(items.map(b => b.name)).toEqual(['Cube', 'Giant Bicycles', 'Specialized']);   // the other device's brand stays
+  expect(items.find(b => b.name === 'Cube')!.models).toEqual(['Attain']);
   expect(items.find(b => b.name === 'Giant Bicycles')!.models).toEqual(['TCR']);   // a rename keeps its models
   expect(items.find(b => b.name === 'Specialized')!.models).toEqual([]);            // a new brand starts empty, never another's models
   await expect(modal).toBeHidden();
   // a reference reload from boot may still land with the pre-save list; the fixture now holds
   // the saved one, so re-render and read until the form shows it
-  await expect.poll(() => page.evaluate(`(renderBikes(),[...document.querySelectorAll('#bk-brand option')].map(o=>o.value))`)).toEqual(['', 'Giant Bicycles', 'Specialized', '__add__']);
+  await expect.poll(() => page.evaluate(`(renderBikes(),[...document.querySelectorAll('#bk-brand option')].map(o=>o.value))`)).toEqual(['', 'Cube', 'Giant Bicycles', 'Specialized', '__add__']);
 });
 
 test('Models of a brand and frame types have their own editors', async ({ page }) => {

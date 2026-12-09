@@ -196,6 +196,21 @@ test('cancelling asks first, then offers the message', async ({ page }) => {
   await expect(dialog(page).locator('#ws-msg-lang')).toHaveValue('ar');
 });
 
+// A stage worked out from this device's copy lands only on that version (bug hunt 2026-12-09): a copy up to 30 s old
+// brought back a job another device had cancelled. Changed since, it says so and opens no message.
+test('cancelling lands only on the version shown; changed on another device, it says so and offers no message', async ({ page }) => {
+  const writes = await open(page);
+  await page.route(/\/rest\/v1\/workshop_jobs\?/, r => r.request().method() === 'PATCH'
+    ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '[]' })
+    : r.fallback());
+  await card(page, 42).getByRole('button', { name: 'Cancel request' }).click();
+  await dialog(page).getByRole('button', { name: 'Cancel request' }).click();
+  await expect.poll(() => writes.length).toBe(1);
+  expect(writes[0].url).toContain('updated_at=eq.2099-05-01T09:30:00Z');
+  await expect(page.locator('.toast.error')).toContainText('Could not save');
+  await expect(dialog(page).locator('#ws-msg-text')).toHaveCount(0);
+});
+
 test('search finds a request by its reference or a mobile typed the local way', async ({ page }) => {
   await open(page, { workshop_jobs: [job({}), job({ id: 7, name: 'Omar Hassan', phone: '+966500000007', status: 'completed' })] });
   await panel(page).locator('[data-ws-filter="all"]').click();
