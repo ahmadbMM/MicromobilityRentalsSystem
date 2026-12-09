@@ -62238,8 +62238,13 @@ async function _autoPromoteOldestWaitlist(sessionId,freedId){
   // The freed place is a bike, as _promote_next_waitlist reads it on the server: a waitlisted
   // rider on their own bike is not who it goes to, except on the Petromin ride (_ownTakesPlace).
   const own=_ownTakesPlace(sess);
-  const wl=(_qBySession().get(sessionId)||[]).filter(x=>x.status==='waitlist'&&(own||!_isOwnBike(x)))
+  // The members limit, as _promote_next_waitlist counts it (bug hunt 2026-12-09, app48-1): once the members' bookings reach
+  // sessions.member_cap, a member (no partner, not on their own bike) is passed over and the next partner rider gets the place.
+  const _mcap=sess&&sess.member_cap!=null?Number(sess.member_cap):null;
+  const _memFull=_mcap!=null&&(_qBySession().get(sessionId)||[]).filter(x=>!x.partner&&!['cancelled','removed','noshow','waitlist'].includes(x.status)&&(freedId==null||String(x.id)!==String(freedId))).length>=_mcap;
+  const wl=(_qBySession().get(sessionId)||[]).filter(x=>x.status==='waitlist'&&(own||!_isOwnBike(x))&&!(_memFull&&!x.partner&&!_isOwnBike(x)))
     .sort(_wlCmp); // staff-set W order first (W1 is next up), registration time as tiebreaker
+  const _noType=new Set(); // bike types the server said have no place left (bikes of it out of service): their riders are not asked again
   // Down the line until one promotion takes. This device's copy can be a moment behind: a first
   // candidate another desk had already promoted or cancelled used to end the attempt, and the
   // place this desk had just freed sat empty with riders still waiting for it.
@@ -62247,7 +62252,15 @@ async function _autoPromoteOldestWaitlist(sessionId,freedId){
     // Keeps its original booking number (stable numbers, no reuse — same rule as manual promote).
     // Status-guarded like the manual promote: a stale device auto-promoting an already-promoted
     // row must not consume its add-on stock a second time.
-    const _aq=await sb.from('queue_entries').update({status:'waiting'}).eq('id',e.id).eq('status','waitlist').select('id');
+    // Through staff_give_spot (bug hunt 2026-12-09, app48-1): under the ride's promotion lock it counts the places and the
+    // bikes of the rider's own type out of service, as the server's promotion does. NO_PLACE: this rider's type is full, the
+    // next in line of another type may still fit. Where the function is missing, the guarded update as before.
+    const _ty=String(e.typePreference||'');if(_noType.has(_ty))continue;
+    let _aq;try{_aq=await sb.rpc('staff_give_spot',{p_session_id:sessionId,p_booking_id:e.id});}catch(er){_aq={error:er};}
+    if(_aq.error&&_rpcAbsent(_aq.error))_aq=await sb.from('queue_entries').update({status:'waiting'}).eq('id',e.id).eq('status','waitlist').select('id');
+    else if(_aq.error&&/NO_PLACE/.test(String(_aq.error.message||''))){_noType.add(_ty);continue;}
+    else if(_aq.error&&/NOT_WAITLISTED/.test(String(_aq.error.message||'')))continue;
+    else if(!_aq.error)_aq={data:_aq.data&&_aq.data.ok?[{id:e.id}]:[],error:null};
     if(_writeErr(_aq,'promote from waitlist'))return false; // said; no promotion claimed (or stock consumed) over a refusal
     if(!(_aq.data&&_aq.data.length))continue; // lost the race for this one: the next in line gets the place
     e.status='waiting'; // holds the place now: a second promotion in the same pass (_noShowMany) counts it
@@ -62485,8 +62498,10 @@ async function doReturn(id){
   // sheet would record nothing, so it returns as a session without bikes does, in one tap; "Return with a note" in the row menu
   // opens the sheet (the staff review, 2026-10-28, S04-core4-02). Both come back with the fleet.
   if(needs&&!getAssignedBikeIds(entry).length&&_depOn())await _depLoad(true).catch(()=>{});
-  if(!needs||_dkYNoFleet(entry)){if(!entry.paid&&!_noPay){showReturnPayModal(id);return;}return _finishReturn(id,false,'ok',null);}
-  _dkYRetSheet(id,!entry.paid&&!_noPay);
+  // Only a rider who owes something is asked (bug hunt 2026-12-09, app48-3): a 100% code owes 0, as bulk return's _brOwes has it.
+  const _ask=!entry.paid&&!_noPay&&_bookingDue(_retFare(entry))>0;
+  if(!needs||_dkYNoFleet(entry)){if(_ask){showReturnPayModal(id);return;}return _finishReturn(id,false,'ok',null);}
+  _dkYRetSheet(id,_ask);
 }
 // The return sheet: the condition, the notes, the photo and - for a rider still owing - the payment, on one sheet where there
 // were two dialogs in a row. A rider who still owes opens on Paid, as the check-in does (2026-10-09, D7): rentals are card-only.
@@ -62498,7 +62513,7 @@ function _dkYRetSheet(id,ask){
   if(_depOn())_depLoad(true).then(ch=>{if(ch&&S._retId===id)renderReturnModal();},()=>{}); // a deposit taken on another device, as _execReturn reads it
 }
 // "Return with a note" (the row menu of a rider on a fleet-less ride): the sheet on demand, so damage can still be written down.
-function _dkYRetNote(id){const e=_qGet(id);if(e&&e.status==='active')_dkYRetSheet(id,!e.paid&&!_freeSessIds.has(e.sessionId));}
+function _dkYRetNote(id){const e=_qGet(id);if(e&&e.status==='active')_dkYRetSheet(id,!e.paid&&!_freeSessIds.has(e.sessionId)&&_bookingDue(_retFare(e))>0);}
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_showReturnPayModal_1(event,el){if(event.target===el)closeReturnPayModal()}
 function _on_showReturnPayModal_2(event,el,a0){closeReturnPayModal();_execReturn(a0,true)}
@@ -64220,6 +64235,8 @@ function _rxPdfMake(d,lib){
 function _rxVal(td){
   const tx=_rpCellTxt(td);
   if(!tx||/%/.test(tx))return tx;
+  // A phone or a zero-padded code stays text (bug hunt 2026-12-09, app49-1): +966501234567 came out as 966501234567, 05... lost its 0.
+  if(/^[^\p{L}\d+]*(\+\d{6,}|0\d)/u.test(tx)||/\d{10,}/.test(tx))return tx;
   const n=_rpNum(tx);return n!=null&&/^[^\p{L}]*(SAR|ر\.س)?[^\p{L}]*$/u.test(tx)?n:tx;
 }
 function _rxTableRows(tb){
@@ -65759,6 +65776,7 @@ function reportStatusLabel(st){
 }
 // km: one distance of Run for Her (3 | 5 | 'none'), from the builder's per-distance lines.
 function exportSessionExcel(km){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;} // a file of riders' contacts: export's gate, as every other (bug hunt 2026-12-09, app50-3)
   const sessId=S.sfSession;if(sessId==='all')return;
   const sess=_sessDisp(sessId);if(!sess)return;
   // Saturday Social Ride: roster-style export (same riders/columns as the printed roster,
@@ -65892,7 +65910,7 @@ function printCloseout(){
   // Card, cash and Method not recorded over the rider's WHOLE take (rental + add-ons), by _mnySplit (the
   // staff review, 2026-10-28, S10-money-01). Cash was "collected minus card", so a paid rider with no method
   // was counted into the drawer and the balance check below could never catch it.
-  const rs=_mnySum(rentPaid),rentCard=rs.card,rentCash=rs.cash,rentUnk=rs.unknown,rentWal=rs.wallet,rentOnl=rs.online;
+  const rs=_mnySum(rentPaid),rentCard=rs.card,rentCash=rs.cash,rentUnk=rs.unknown,rentWal=rs.wallet,rentOnl=rs.online,rentTrf=rs.transfer; // a bank / KAUST transfer: collected, in none of the others (bug hunt 2026-12-09, app50-1)
   let salesLines=[];daySessions.forEach(s=>{salesLines=salesLines.concat(_cashSessionLines(s.id));});
   const st=_salesTotals(salesLines);
   const grandCollected=r2(rentCollected+st.collected+addonCollected),grandPending=r2(rentPending+st.pending+addonPending);
@@ -65904,25 +65922,25 @@ function printCloseout(){
   // (a rider or sale marked paid with no method - shown as Method not recorded, never cash - or a refund that did not
   // restock) before the drawer is counted.
   const grandCard=r2(rentCard+coCard),grandCash=r2(rentCash+coCash); // add-on money already sits inside rentCard/rentCash by pay method
-  const reconDelta=r2(grandCollected-(grandCard+grandCash+rentWal+coWal+rentOnl)); // paid online (2026-11-10) is collected and in neither
+  const reconDelta=r2(grandCollected-(grandCard+grandCash+rentWal+coWal+rentOnl+rentTrf)); // paid online (2026-11-10) is collected and in neither
   // money rows print "SAR 1,310.00"; a count (the riders) prints the bare number - it read "SAR 45".
   // Figures are black (2026-10-01): blue card, green cash and an amber "Pending SAR 0" made a
   // balanced day look like a list of problems. Amber is kept for a pending sum above zero; card and
   // cash sit indented under what they split (rp-sub).
   const row=(label,val,o)=>{o=o||{};const cls=['rp-row',o.sub?'rp-sub':'',o.warn&&val>0?'rp-warn':''].filter(Boolean).join(' ');
     return`<div class="${cls}"><span>${label}</span><strong>${o.count?val:_rpSar(val)}</strong></div>`;};
-  const split=(card,cash,unk,wal,onl)=>row(t('cashCard'),card,{sub:1})+row(t('cashCash'),cash,{sub:1})+(onl>0?row(t('payOnline'),onl,{sub:1}):'')+(wal>0?row(t('cwTitle'),wal,{sub:1}):'')+(unk>0?row(`<span class="rp-amber">${t('mnyUnknown')}</span>`,unk,{sub:1,warn:1}):'');
+  const split=(card,cash,unk,wal,onl,trf)=>row(t('cashCard'),card,{sub:1})+row(t('cashCash'),cash,{sub:1})+(onl>0?row(t('payOnline'),onl,{sub:1}):'')+(trf>0?row(t('cwTransfer'),trf,{sub:1}):'')+(wal>0?row(t('cwTitle'),wal,{sub:1}):'')+(unk>0?row(`<span class="rp-amber">${t('mnyUnknown')}</span>`,unk,{sub:1,warn:1}):'');
   const catRows=st.cats.map(c=>`<tr><td class="rp-name">${esc(_invCatLabel(c.cat))}</td><td class="rp-tc">${c.qty}</td><td class="rp-te">${_rpAmt(c.value)}</td></tr>`).join('');
   // Nothing sold: one quiet line, not a block of zeros.
   const sold=st.cats.length||st.collected>0||st.pending>0||st.team>0||st.free>0||st.discount>0||st.refunded>0;
   const body=`
     <h2>${t('coRentals')}</h2>
-    ${row(t('printTotalRiders'),rentEntries.length,{count:1})}${row(t('printCollected'),rentCollected)}${rentCard>0||rentUnk>0||rentWal>0||rentOnl>0?split(rentCard,rentCash,rentUnk,rentWal,rentOnl):''}${row(t('printPending'),rentPending,{warn:1})}${toOrgSAR>0?row(t('vtColPaid'),toOrgSAR):''}${(addonCollected>0||addonPending>0)?row(t('addonsLabel')+' &middot; '+t('printCollected'),addonCollected)+(addonPending>0?row(t('addonsLabel')+' &middot; '+t('printPending'),addonPending,{warn:1}):''):''}
+    ${row(t('printTotalRiders'),rentEntries.length,{count:1})}${row(t('printCollected'),rentCollected)}${rentCard>0||rentUnk>0||rentWal>0||rentOnl>0||rentTrf>0?split(rentCard,rentCash,rentUnk,rentWal,rentOnl,rentTrf):''}${row(t('printPending'),rentPending,{warn:1})}${toOrgSAR>0?row(t('vtColPaid'),toOrgSAR):''}${(addonCollected>0||addonPending>0)?row(t('addonsLabel')+' &middot; '+t('printCollected'),addonCollected)+(addonPending>0?row(t('addonsLabel')+' &middot; '+t('printPending'),addonPending,{warn:1}):''):''}
     <h2>${t('coSales')}</h2>
     ${sold?`${st.cats.length?`<table><thead><tr><th class="rp-ts">${t('invCategory')}</th><th class="rp-tc">${t('cashQtyCol')}</th><th class="rp-te">${t('repValueSar')}</th></tr></thead><tbody>${catRows}</tbody></table>`:''}
     <div class="rp-mt8">${row(t('printCollected'),st.collected)}${(coCard>0||coCash>0||coWal>0)?split(coCard,coCash,0,coWal):''}${st.pending>0?row(t('printPending'),st.pending,{warn:1}):''}${st.team>0?row(t('payTeam'),st.team):''}${st.free>0?row(t('onTheHouseLabel'),st.free):''}${st.discount>0?row(t('cashDiscount'),st.discount):''}${st.refunded>0?row(t('cashRefunds'),st.refunded,{warn:1}):''}</div>`
     :`<div class="rp-none">${t('coNoSales')}</div>`}
-    <div class="rp-grand">${row('<strong>'+t('coGrand')+' &middot; '+t('printCollected')+'</strong>',grandCollected)}${grandCollected>0?split(grandCard,grandCash,rentUnk,r2(rentWal+coWal),rentOnl):''}${row('<strong>'+t('coGrand')+' &middot; '+t('printPending')+'</strong>',grandPending,{warn:1})}
+    <div class="rp-grand">${row('<strong>'+t('coGrand')+' &middot; '+t('printCollected')+'</strong>',grandCollected)}${grandCollected>0?split(grandCard,grandCash,rentUnk,r2(rentWal+coWal),rentOnl,rentTrf):''}${row('<strong>'+t('coGrand')+' &middot; '+t('printPending')+'</strong>',grandPending,{warn:1})}
     ${Math.abs(reconDelta)>=0.01?`<div class="rp-recon-off"><span>${t('coReconOff')}</span><span>${_rpSar(reconDelta)}</span></div>`:`<div class="rp-recon-ok">${t('coReconOk')} &#x2713;</div>`}</div>`;
   const html=_reportShell({rid:'close',kind:t('closeoutTitle'),title:t('closeoutTitle'),subtitle:`${dayLabel(sel.day)} &middot; ${shortDate(date)}${_bfAt(sel)?` &middot; ${esc(_bfAt(sel))}`:''}`,body,maxWidth:'560px'});
   _openReport(html,620,800);
@@ -66097,6 +66115,7 @@ function printSessionReport(km){
       <div class="total-item"><span class="total-num">${_rpSar(cardSAR)}</span><span class="total-lbl">${t('cashCard')}</span></div>
       <div class="total-item"><span class="total-num">${_rpSar(cashSAR)}</span><span class="total-lbl">${t('cashCash')}</span></div>
       ${onlSAR>0?`<div class="total-item"><span class="total-num">${_rpSar(onlSAR)}</span><span class="total-lbl">${t('payOnline')}</span></div>`:''}
+      ${ms.transfer>0?`<div class="total-item"><span class="total-num">${_rpSar(ms.transfer)}</span><span class="total-lbl">${t('cwTransfer')}</span></div>`:''}
       ${ms.wallet>0?`<div class="total-item"><span class="total-num">${_rpSar(ms.wallet)}</span><span class="total-lbl">${t('cwTitle')}</span></div>`:''}
       ${ms.unknown>0?`<div class="total-item"><span class="total-num rp-amber">${_rpSar(ms.unknown)}</span><span class="total-lbl rp-amber">${t('mnyUnknown')}</span></div>`:''}
       ${_snTile(entries)}${_infTile(entries)}${_foodTile(entries)}${_fwkTile(entries)}${_proTiles(entries)}
@@ -66181,6 +66200,7 @@ async function printSelaReport(){
   if(_openReport(html,1200,760,win)===null)toast(t('repPopupBlocked'),'info');
 }
 async function exportSelaXlsx(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;} // bug hunt 2026-12-09, app50-3
   const d=await _selaRows();if(!d)return;
   _piiExport(t('selaRepBtn'),d.rows.length,_piiCols(d.head),'export');
   const rows=[d.head,...d.rows.map(r=>r.cells)],st=[1,...d.rows.map(r=>r.wl?2:0)];
@@ -66370,7 +66390,7 @@ function _vlPrSet(k,val){const p=S._vlPr;if(!p||p.busy)return;p[k]=val;_vlPrPain
 function _vlPrBack(){S._vlPr=null;if(S._vlSt)_vlStaffPaint();else _vlClose();}
 function _vlPrCands(e){
   const v=_vlOf(e)||{},g=_vlGenderOf(e);
-  return getQueue().filter(x=>x.sessionId===e.sessionId&&x.id!==e.id&&x.customerId!==e.customerId&&['waiting','waitlist','active'].includes(x.status))
+  return getQueue().filter(x=>x.sessionId===e.sessionId&&x.id!==e.id&&(!e.customerId||x.customerId!==e.customerId)&&['waiting','waitlist','active'].includes(x.status))
     .filter(x=>{const xv=_vlOf(x)||{};if(!_vlIsDbl(xv.race))return false;if(xv.race!==v.race&&_vlIsDbl(v.race))return false;if(_vlMate(x))return false;
       const xg=_vlGenderOf(x);if(v.race==='xd'&&g&&xg&&g===xg)return false;return true;})
     .sort((a,b)=>Number(_vlStateOf(b)==='pair')-Number(_vlStateOf(a)==='pair')||(a.queueNum||0)-(b.queueNum||0));
@@ -67737,7 +67757,10 @@ function _scanFindPick(id,inNow){
   const i=document.getElementById('scan-find-q');if(i)i.value='';_scanFindTyping('');
   const say=_scanSayer();
   if(_scanChkOn()){_scanChkShow(x,say);return;}
-  if(inNow&&_dkYCan(x)&&!_scanMulti){_expressCheckin(x,say).then(ran=>{if(ran&&document.getElementById('scan-details'))_scanDetailsPaint(_scanDetailsOf(_qGet(id)||x));}).catch(()=>{});return;}
+  // A run still out for another party (bug hunt 2026-12-09, app52-1): this tap waits its turn and then runs, whatever the Express
+  // switch says (it went into _exWait, which _exNext empties with Express off, and the rider was never checked in).
+  if(inNow&&_dkYCan(x)&&!_scanMulti){const go=()=>{if(_exBusy){if(!_exBusy.has(id))setTimeout(go,250);return;}const y=_qGet(id)||x;if(!_dkYCan(y))return;
+    _expressCheckin(y,say).then(ran=>{if(ran&&document.getElementById('scan-details'))_scanDetailsPaint(_scanDetailsOf(_qGet(id)||y));}).catch(()=>{});};go();return;}
   _scanTicket(x,say);
 }
 function _loadJsQR(){
@@ -69144,7 +69167,7 @@ async function _ckLoad(ids,force){
   const o=_ck();ids=ids.map(String).filter(i=>i&&(force||!o.ask.has(i)));if(!ids.length||o.miss)return[_ckDash,_ckRt,_ckSetHtml].length; // these ride in this part (_s10W, setupRefRealtime)
   ids.forEach(i=>o.ask.add(i));
   let r;try{r=await sb.from('session_checks').select().in('session_id',ids).limit(2000);}catch(e){r={error:e};}
-  if(!r||r.error){if(_s10Miss(r&&r.error)){o.miss=true;_ckPaint();}return;}
+  if(!r||r.error){if(_s10Miss(r&&r.error)){o.miss=true;_ckPaint();}else ids.forEach(i=>o.ask.delete(i));return;} // a failed read is asked again by the next paint (bug hunt 2026-12-09, app53-2)
   ids.forEach(i=>{o.m.set(i,new Map());o.got.add(i);});
   (r.data||[]).forEach(_ckPut);
   _ckPaint();
@@ -69332,7 +69355,7 @@ async function _crwLoad(ids,force){
   const o=_crw();ids=ids.map(String).filter(i=>i&&(force||!o.ask.has(i)));if(!ids.length||o.miss)return[_crwRt].length; // _crwRt rides in this part (setupRefRealtime names it)
   ids.forEach(i=>o.ask.add(i));
   let r;try{r=await sb.from('session_crew').select().in('session_id',ids).limit(500);}catch(e){r={error:e};}
-  if(!r||r.error){if(_s10Miss(r&&r.error)){o.miss=true;_crwPaint('');}return;}
+  if(!r||r.error){if(_s10Miss(r&&r.error)){o.miss=true;_crwPaint('');}else ids.forEach(i=>o.ask.delete(i));return;} // asked again later (app53-2)
   ids.forEach(i=>{o.m.set(i,[]);o.got.add(i);});
   (r.data||[]).forEach(x=>{const l=o.m.get(String(x.session_id));if(l)l.push(x);});
   _crwPaint(ids.length===1?ids[0]:'');
@@ -69584,7 +69607,12 @@ function _partyJoin(id){
 }
 async function _partySetGroup(ids,gid,ctx){
   const prev=new Map(ids.map(i=>[i,(_qGet(i)||{}).groupId||null]));
-  if(_writeErr(await sb.from('queue_entries').update({group_id:gid}).in('id',ids),ctx))return null;
+  const r=await sb.from('queue_entries').update({group_id:gid}).in('id',ids).select('id');
+  if(_writeErr(r,ctx))return null;
+  // Every row must have taken it (bug hunt 2026-12-09, app53-3): one removed or changed on another desk matched nothing, and the
+  // party was said joined with nothing on the server. The rows as they stand, and said.
+  const got=new Set(((r&&r.data)||[]).map(x=>x&&x.id));
+  if(ids.some(i=>!got.has(i))){await _reloadRows(ids).catch(()=>{});renderStaffQueue();toast(t('errChangedElsewhere'),'warning');return null;}
   getQueue().forEach(q=>{if(ids.includes(q.id))q.groupId=gid;});S.queue=getQueue().slice();
   return prev;
 }
@@ -69763,7 +69791,9 @@ function _ciPartyAll(e){return _ciBatchOf(e)||_partyOf(e);}
 // more, or for one who is not the rider open (Confirm is that one's).
 function _ciPaidReady(e){
   const P=_ciPartyAll(e);if(P.length<2)return[];
-  const ed=m=>{const d=m.id===S._ciId?{type:S._ciType,bike:S._ciBike,paid:S._ciPaid}:(S._ciDrafts||{})[m.id];return!!d&&(!!(d.bike&&d.bike.bike)||d.paid==='pending'||(!!d.type&&d.type!==(resolvedType(m)||'Any')));};
+  // A payment changed in the drawer (On the house, a pay method) is a change too (bug hunt 2026-12-09, app53-1): it goes through Confirm.
+  const ed=m=>{const d=m.id===S._ciId?{type:S._ciType,bike:S._ciBike,paid:S._ciPaid,how:S._ciHow}:(S._ciDrafts||{})[m.id];return!!d&&(!!(d.bike&&d.bike.bike)||d.paid==='pending'||(!!d.type&&d.type!==(resolvedType(m)||'Any'))
+    ||(!!d.paid&&d.paid!==((m.price??DEFAULT_PRICE)===0?'house':'card'))||(!!d.how&&d.how!==m.pay_method));};
   return P.filter(m=>m.paid&&_dkYCan(m)&&m.status!=='waitlist'&&!_ciBusy.has(m.id)&&!_freeSessIds.has(m.sessionId)&&!_hasRideGroups(_sessDisp(m.sessionId))
     &&!(_needsBike(_sessGet(m.sessionId))&&_ciDepNeed(m,resolvedType(m)||'Any')>0)&&!ed(m));
 }
@@ -70819,8 +70849,7 @@ async function _dropOtherReservations(bikeIds,selfId){
     const nv=keep.length===0?null:keep.length===1?keep[0]:JSON.stringify(keep);
     let r;try{r=await sb.from('queue_entries').update({assigned_bike_id:nv}).eq('id',e.id).eq('assigned_bike_id',e.assignedBikeId).in('status',['waiting','waitlist']).select('id');}catch(err){r={error:err};}
     if(_writeErr(r,'move reservation'))continue;
-    e.assignedBikeId=nv;
-    if(_landed(r))moved.push({id:e.id,was,now:nv,bikes:had.filter(b=>ids.includes(b))});
+    if(_landed(r)){e.assignedBikeId=nv;moved.push({id:e.id,was,now:nv,bikes:had.filter(b=>ids.includes(b))});} // a write that matched nothing leaves the copy for the sync (app54-2)
   }
   return moved;
 }
@@ -71635,8 +71664,7 @@ async function _dropOtherBikeNo(no,selfId){
   for(const e of others){
     let r;try{r=await sb.from('queue_entries').update({reserved_bike_no:null}).eq('id',e.id).eq('reserved_bike_no',no).in('status',['waiting','waitlist']).select('id');}catch(err){r={error:err};}
     if(_writeErr(r,'move reservation'))continue;
-    e.reservedBikeNo=null;
-    if(_landed(r))moved.push({id:e.id,no});
+    if(_landed(r)){e.reservedBikeNo=null;moved.push({id:e.id,no});} // app54-2
   }
   return moved;
 }
@@ -81283,7 +81311,7 @@ function _mnySplit(e){
   if(e.card_amount!=null){const c=Math.min(Math.max(0,Number(e.card_amount)||0),p);return{card:c,cash:p-c,unknown:0,wallet:w,online:0};}
   return e.pay_method==='card'?{card:p,cash:0,unknown:0,wallet:w,online:0}:e.pay_method==='cash'?{card:0,cash:p,unknown:0,wallet:w,online:0}:{card:0,cash:0,unknown:p,wallet:w,online:0};
 }
-function _mnySum(rows){const o={card:0,cash:0,unknown:0,wallet:0,online:0};(rows||[]).forEach(e=>{const x=_mnySplit(e);o.card+=x.card;o.cash+=x.cash;o.unknown+=x.unknown;o.wallet+=x.wallet||0;o.online+=x.online||0;});for(const k in o)o[k]=Math.round(o[k]*100)/100;return o;}
+function _mnySum(rows){const o={card:0,cash:0,unknown:0,wallet:0,online:0,transfer:0};(rows||[]).forEach(e=>{const x=_mnySplit(e);o.card+=x.card;o.cash+=x.cash;o.unknown+=x.unknown;o.wallet+=x.wallet||0;o.online+=x.online||0;o.transfer+=x.transfer||0;});for(const k in o)o[k]=Math.round(o[k]*100)/100;return o;}
 // Sales rung up on bookings (the Cashier pop-up, src 'rental'): a paid line says how since 2026-10-28 (method
 // 'card' | 'cash', S05-core5-08); a line without one is cash, as they all were.
 function _mnyPurch(lines){const r=(lines||[]).filter(l=>l.src==='rental'),card=_salesTotals(r.filter(l=>l.method==='card')).collected;return{card,cash:Math.round((_salesTotals(r).collected-card)*100)/100};}

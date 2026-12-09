@@ -117,3 +117,28 @@ test.describe('@staff:money a transfer to the organiser is never our money', () 
     expect(html).not.toContain('450.00'); // would mean they joined what we collected
   });
 });
+
+// A rider who paid MicroMobility by bank transfer (pay_method 'bank', 2026-12-08) is collected and named on its own line: the
+// close-out balanced card + cash + wallet + online against Collected, so every transfer read as "reconciliation off"
+// (bug hunt 2026-12-09, app50-1).
+test.describe('@staff:money a bank transfer balances the close-out', () => {
+  const bqueue = [
+    qe('b1', 1, 'Card rider', { status: 'done', paid: true, price: 75, pay_method: 'card' }),
+    qe('b2', 2, 'Bank rider', { status: 'done', paid: true, price: 75, pay_method: 'bank' }),
+  ];
+  test.beforeEach(async ({ page }) => {
+    await stubSupabase(page, { sessions, queue_entries: bqueue });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction('getQueue().length===2');
+  });
+
+  test('the transfer has its own line and the day reconciles', async ({ page }) => {
+    const html = await closeoutHtml(page);
+    expect(html).toContain('150.00');
+    expect(html).toContain('Bank transfer');
+    expect(html).toContain('rp-recon-ok');
+    expect(html).not.toContain('rp-recon-off');
+  });
+});
