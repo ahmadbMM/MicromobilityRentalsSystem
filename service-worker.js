@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-942e0b51b9';
+const CACHE = 'mmcq-51e7f01fb0';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -22,7 +22,7 @@ const shellPage = (p) => p === '/' || p === '/index.html' || (APP_ROUTE.test(p) 
 // The staff half of the app rides in the shell on every host but the live customer one, so the
 // desk opens offline and after a deploy the new file is already on the device; its own hash is in
 // the name (the build stamps it), so a new build is a new entry and the old one just ages out.
-const STAFF_JS = './staff.js?v=6fd45d6c74';
+const STAFF_JS = './staff.js?v=290e7904ca';
 // The page's own script and stylesheet (2026-10-01: out of the page into files named by their hash).
 // The shell cannot open offline without them. styles.css is the whole stylesheet the staff loader
 // adds over app.css, so it rides with staff.js.
@@ -31,9 +31,9 @@ const STAFF_PARTS = ["./staff-parts/analytics.js?v=cb7864357f","./staff-parts/co
 // The rider parts (rider-parts/, 2026-12-08): each one-off event's booking step, ticket block and skin, out of
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
-const RIDER_PARTS = ["./rider-parts/blood.js?v=a220d2ab2d","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=d60d7783b6","./rider-parts/ktri.css?v=0e3908d74e","./rider-parts/ktbus.js?v=e88b0925fa","./rider-parts/more.js?v=34b314cb43","./rider-parts/more.css?v=26649dcc11","./rider-parts/snd.css?v=6e26415abd","./rider-parts/privacy.js?v=063fa260df"];
-const APP_JS = './app.js?v=04a179a078';
-const APP_CSS = './app.css?v=3ab1f72e73';
+const RIDER_PARTS = ["./rider-parts/blood.js?v=e4ccd6c09e","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=3a41bacabe","./rider-parts/ktri.css?v=0e3908d74e","./rider-parts/ktbus.js?v=e88b0925fa","./rider-parts/more.js?v=e704cef90a","./rider-parts/more.css?v=26649dcc11","./rider-parts/snd.css?v=6e26415abd","./rider-parts/privacy.js?v=063fa260df"];
+const APP_JS = './app.js?v=51f473f209';
+const APP_CSS = './app.css?v=f2e40c074d';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
@@ -41,8 +41,8 @@ const SHELL = [
   ...RIDER_PARTS,
   // The Arabic words (2026-12-08): most riders read Arabic, and the page could not say a word of it offline
   // until the pack had been fetched once. Named by its hash, which the build stamps.
-  './lang/ar.json?v=b2cb5cf5a4',
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=80b3cd4876']),
+  './lang/ar.json?v=e6742cf607',
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=d7dc238e60']),
   './manifest.json',
   './logo.webp', // the page's logos are lossless WebP since 2026-10-01 (the PNGs still ship, for links from elsewhere)
   './logo-dark.webp',
