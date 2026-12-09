@@ -84,6 +84,9 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await expect(info).toContainText('750 m swim · 20 km bike · 5 km run');
     await expect(info.locator('.t1-code-v')).toHaveText('MICROMOBILITY15');
     await expect(info).toContainText('Road Carbon');
+    // the bikes are named with no price (the price is said in the registration's bike step)
+    await expect(info.locator('.t1-i-bikes')).toHaveText(/Road Carbon/);
+    await expect(info.locator('.t1-i-bikes')).not.toHaveText(/\d/);
     await expect(info.locator('.t1-info-go')).toBeVisible();
   });
 

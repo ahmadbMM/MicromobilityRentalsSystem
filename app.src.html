@@ -15164,7 +15164,8 @@ function _t1LandHtml(){
     <span class="t1-hero-foot"><span class="t1-hero-who">${_cuIc('lock',13)}<bdi>${esc(t('t1WhoShort'))}</bdi></span><span class="t1-hero-cta">${esc(t(_t1On()?'t1LandCta':'t1Soon'))}${_cuIc('go',16,true)}</span></span>
   </button></section>`;
 }
-// What the race is: every race and its distances, the course, the bikes and their prices, the code, T100's refund rule.
+// What the race is: every race and its distances, the course, the bikes, the code, T100's refund rule. The bikes are named with no price
+// (the user, 2026-12-09: "hide the bike prices from the t100 countdown"); the price is said in the registration's bike step.
 // All of it is what the T100 page says (2026-12-09); what it has not published yet is said as not yet announced.
 function _on_t1Info_bd(event,el){if(event.target===el)closeConfirm()}
 function _t1Info(){
@@ -15186,7 +15187,7 @@ function _t1Info(){
         ${row(t('t1SwimK'),esc(t('t1SwimV')))}${row(t('t1BikeCK'),esc(t('t1BikeCV')))}${row(t('t1RunK'),esc(t('t1RunV')))}${row(t('t1WaterK'),`<bdi>26°C - 27°C</bdi>`)}${row(t('t1AirK'),`<bdi>27°C - 31°C</bdi>`)}
         <p class="t1-info-note">${esc(t('t1TbaV'))}</p>
         <h3 class="t1-info-h">${esc(t('t1RentK'))}</h3>
-        ${_ktTypes().map(ty=>row(typeLabel(ty),`<bdi>${_sarA(esc(_sar(_t1Price(ty))))}</bdi>`)).join('')}${row(t('ktOwnBike'),esc(t('t1OwnV')))}
+        <p class="t1-info-note t1-i-bikes">${esc(_ktTypes().map(typeLabel).join(' · '))}</p>${row(t('ktOwnBike'),esc(t('t1OwnV')))}
         <p class="t1-info-note">${esc(t('t1BikeV'))}</p><p class="t1-info-note">${esc(typeLabel('Road Carbon'))}: ${esc(t('ktCbMsg'))}</p>
         <h3 class="t1-info-h">${esc(t('t1RegH'))}</h3>
         <p class="t1-info-note">${esc(t('t1RegV'))}</p>
