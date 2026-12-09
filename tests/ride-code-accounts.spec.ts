@@ -16,15 +16,16 @@ const row = (o: Record<string, unknown>) => ({
   registered_at: '2099-01-01T10:00:00Z', ...o,
 });
 const queue_entries = [
-  row({ id: 'a1', session_id: SAT1, session_date: SAT1, queue_num: 1, name: 'Amal Rider', customer_id: 'c1', ride_code: 'IMC', status: 'done' }),
+  row({ id: 'a1', session_id: SAT1, session_date: SAT1, queue_num: 1, name: 'Amal Rider', customer_id: 'c1', ride_code: 'IMC', status: 'done', height: 165, rating_exp: 9, feedback: 'Lovely morning', desk_note: 'Left ID', ride_group: 'beg' }),
+  row({ id: 'a3', session_id: SAT2, session_date: SAT2, queue_num: 6, name: 'Amal Rider', customer_id: 'c1', ride_code: 'CLUB', status: 'noshow' }),
   row({ id: 'a2', session_id: SAT2, session_date: SAT2, queue_num: 1, name: 'Amal Rider', customer_id: 'c1', ride_code: 'IMC' }),
   row({ id: 'b1', session_id: SAT2, session_date: SAT2, queue_num: 2, name: 'Bader Rider', customer_id: 'c2', ride_code: 'IMC' }),
-  row({ id: 'g1', session_id: SAT2, session_date: SAT2, queue_num: 3, name: 'Gone Rider', customer_id: 'c3', ride_code: 'IMC', status: 'cancelled' }),
+  row({ id: 'g1', session_id: SAT2, session_date: SAT2, queue_num: 3, name: 'Gone Rider', customer_id: 'c3', ride_code: 'IMC', status: 'cancelled', cancel_reason: 'weather' }),
   row({ id: 'k1', session_id: SAT1, session_date: SAT1, queue_num: 4, name: 'Club Rider', customer_id: 'c4', ride_code: 'CLUB', status: 'done' }),
   row({ id: 'm1', session_id: SAT1, session_date: SAT1, queue_num: 5, name: 'No Code', customer_id: 'c5' }),
 ];
 const customers = [
-  { id: 'c1', name: 'Amal Rider', phone: '0551000001', email: 'amal@example.com', gender: 'female', nationality: 'Saudi Arabia', birth_date: '1990-05-01' },
+  { id: 'c1', name: 'Amal Rider', phone: '0551000001', email: 'amal@example.com', gender: 'female', nationality: 'Saudi Arabia', birth_date: '1990-05-01', country: 'Saudi Arabia', city: 'Jeddah', profession: 'Engineer', heard_from: 'instagram', created_at: '2026-01-05T10:00:00Z', emergency_name: 'Sara', emergency_phone: '0559999999', emergency_relation: 'sibling' },
   { id: 'c2', name: 'Bader Rider', phone: '0551000002', gender: 'male', nationality: 'Egypt' },
   { id: 'c3', name: 'Gone Rider', phone: '0551000003' },
   { id: 'c4', name: 'Club Rider', phone: '0551000004', gender: 'male' },
@@ -65,7 +66,7 @@ test.describe('@staff:reports accounts by ride code', () => {
     await expect(card).toContainText('Accounts by ride code');
     await card.locator('.rp2-go').click();
     await expect(dlg(page).locator('.modal-title')).toHaveText('Accounts by ride code');
-    await expect(dlg(page).locator('#scb-count')).toContainText('Accounts: 3 · Bookings: 4'); // the cancelled one left out
+    await expect(dlg(page).locator('#scb-count')).toContainText('Accounts: 3 · Bookings: 5'); // the cancelled one left out
     await expect(dlg(page).locator('[data-scb-code="IMC"]')).toContainText('IMC staff · IMC · 3');
     await tapReports(page);
     const r = await pdf(page);
@@ -73,10 +74,10 @@ test.describe('@staff:reports accounts by ride code', () => {
     expect(r.h2[0]).toBe('Accounts per code');
     expect(r.tables[0].head).toBe('Ride code|Accounts|Bookings|Rides checked in|First ride|Last ride');
     expect(r.tables[0].rows[0]).toMatch(/^IMC staff · IMC\|2\|3\|1\|/);
-    expect(r.tables[0].rows[1]).toMatch(/^CLUB\|1\|1\|1\|/);
-    expect(r.tables[0].rows[2]).toMatch(/^Total\|3\|4\|2\|/);
+    expect(r.tables[0].rows[1]).toMatch(/^CLUB\|2\|2\|1\|/);
+    expect(r.tables[0].rows[2]).toMatch(/^Total\|3\|5\|2\|/);
     expect(r.h2[1]).toBe('IMC staff · IMC · Accounts: 2');
-    expect(r.h2[2]).toBe('CLUB · Accounts: 1');
+    expect(r.h2[2]).toBe('CLUB · Accounts: 2');
     const imc = r.tables[1];
     expect(imc.head).toBe('No.|Name|Ride code|Phone Number|Gender|Age|Nationality|Membership|Rides booked|Rides checked in|First ride|Last ride');
     expect(imc.rows).toHaveLength(2);
@@ -115,5 +116,39 @@ test.describe('@staff:reports accounts by ride code', () => {
     await expect(b).toContainText('Accounts by ride code');
     await b.click();
     await expect(dlg(page).locator('.modal-title')).toHaveText('Accounts by ride code');
+  });
+
+  test('more fields: the account details, counts and other codes; the booking bike, rating, notes and why it was cancelled', async ({ page }) => {
+    await staff(page);
+    await page.evaluate(`_scbOpen('','')`);
+    await expect(dlg(page).locator('#scb-count')).toContainText('Bookings: 5');
+    await dlg(page).locator('[data-scb-cols="on"]').click();
+    await tapReports(page);
+    let r = await pdf(page);
+    let list = r.tables[1], h = list.head.split('|'), amal = list.rows.find((x) => x.includes('Amal Rider'))!.split('|');
+    const at = (k: string) => amal[h.indexOf(k)];
+    expect(at('Country of residence')).toBe('Saudi Arabia');
+    expect(at('City')).toBe('Jeddah');
+    expect(at('Profession')).toBe('Engineer');
+    expect(at('Heard of us from')).toBe('Instagram');
+    expect(at('Emergency contact')).toBe('Sara');
+    expect(at('Emergency contact phone')).toBe('0559999999');
+    expect(at('Other ride codes')).toBe('CLUB');
+    expect(at('Rides booked')).toBe('2');
+    expect(h).not.toContain('Bike type'); // a booking's own columns are for one row a booking
+    await dlg(page).locator('[data-scb-unit="b"]').click();
+    await dlg(page).locator('select[data-scb-f="fSt"]').selectOption('all');
+    await dlg(page).locator('[data-scb-cols="on"]').click();
+    r = await pdf(page);
+    list = r.tables[1]; h = list.head.split('|');
+    const row = (n: string, k: string) => list.rows.map((x) => x.split('|')).find((x) => x[h.indexOf('Name')] === n && x[h.indexOf('Ride')].startsWith('10 Jan'))?.[h.indexOf(k)];
+    expect(row('Amal Rider', 'Bike type')).toBe('Hybrid');
+    expect(row('Amal Rider', 'Height')).toBe('165 cm');
+    expect(row('Amal Rider', 'Rating (out of 10)')).toBe('9');
+    expect(row('Amal Rider', 'Rating comment')).toBe('Lovely morning');
+    expect(row('Amal Rider', 'Desk note')).toBe('Left ID');
+    expect(h).toContain('Price (SAR)'); // an admin's sheet
+    const gone = r.tables.flatMap((t) => t.rows).find((x) => x.includes('Gone Rider'))!;
+    expect(gone).toContain('The weather (heat, wind or dust)');
   });
 });
