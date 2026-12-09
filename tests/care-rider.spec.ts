@@ -57,7 +57,7 @@ test.describe('@customer:rating Care on the rating page', () => {
     await m.locator('.pg-btn').click();
     await expect.poll(() => calls.length).toBe(1);
     const d = calls[0].p_patch.rating_detail as Record<string, unknown>;
-    expect(d).toEqual({ form: 'rental', s: { service: 9, bike: 5 }, why: { bike: 'The chain kept slipping' }, causes: ['bike_fault', 'waiting'], got_booked: false, secs: expect.any(Number) });
+    expect(d).toEqual({ form: 'rental', s: { service: 9, bike: 5 }, why: { bike: 'The chain kept slipping' }, causes: ['bike_fault', 'waiting'], got_booked: false, secs: expect.any(Number), lang: 'en' });
     expect(Number.isInteger(d.secs) && (d.secs as number) >= 0).toBe(true);
     // A04: one screen, no first-five path, no testimonial step; the Google line (A06); Done closes it
     const fin = m.locator('.rcx-fin');
@@ -85,7 +85,7 @@ test.describe('@customer:rating Care on the rating page', () => {
     for (const k of ['ride', 'breakfast']) await m.locator(`#rgq-${k} .rg-b[data-v="9"]`).click();
     await m.locator('.pg-btn').click();
     await expect.poll(() => calls.length).toBe(1);
-    expect(calls[0].p_patch.rating_detail).toEqual({ form: 'social', s: { ride: 9, breakfast: 9, overall: 9 }, why: {}, secs: expect.any(Number) });
+    expect(calls[0].p_patch.rating_detail).toEqual({ form: 'social', s: { ride: 9, breakfast: 9, overall: 9 }, why: {}, secs: expect.any(Number), lang: 'en' }); // the page's language rides along (Care keeps it)
     await expect(m.locator('.rcx-fin')).toHaveCount(0); // a happy rating, no link set: the first-five path as before
     await expect(m.locator('.rg-fin .rg-fin-n')).toHaveText('1 of 5');
     await expect(m.locator('.rcx-g')).toHaveCount(0);

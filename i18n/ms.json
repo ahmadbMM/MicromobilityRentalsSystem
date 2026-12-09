@@ -10057,6 +10057,7 @@
   "paySetDistAr": "Daerah {0}, nama dalam bahasa Arab",
   "paySetDistEn": "Daerah {0}, nama dalam bahasa Inggeris",
   "paySetDistNeedEn": "Setiap daerah memerlukan nama dalam bahasa Inggeris",
+  "paySetLegalNeedEn": "Tambah nama sah dalam bahasa Inggeris juga",
   "paySetDistNone": "Tambah sekurang-kurangnya satu daerah, atau matikan semakan daerah",
   "paySetDistOn": "Hantar ke daerah ini sahaja",
   "paySetEcr": "Nombor CR kedai dalam talian",

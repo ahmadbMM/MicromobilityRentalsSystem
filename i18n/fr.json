@@ -10057,6 +10057,7 @@
   "paySetDistAr": "Quartier {0}, nom en arabe",
   "paySetDistEn": "Quartier {0}, nom en anglais",
   "paySetDistNeedEn": "Chaque quartier a besoin de son nom en anglais",
+  "paySetLegalNeedEn": "Ajoutez aussi la raison sociale en anglais",
   "paySetDistNone": "Ajoutez au moins un quartier, ou désactivez la vérification",
   "paySetDistOn": "Livrer uniquement ces quartiers",
   "paySetEcr": "Numéro CR de la boutique en ligne",

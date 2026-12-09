@@ -160,6 +160,7 @@ function _sfrPaint(fk) {
   if (!h || !M) return;
   if (!M.d) {
     h.innerHTML = M.busy ? (_sfrDep().skel ? _sfrDep().skel() : '') : M.err === 'gone' ? `<p class="tst-note">${esc(_sfrT('noDb'))}</p>`
+      : M.err === 'signin' ? `<p class="tst-note">${esc(_sfrT('errSignin'))}</p>`
       : `<div class="tst-note">${esc(_sfrT('errLoad'))} <button type="button" class="btn-secondary tst-retry" data-on-click="${_on('_sfrReload')}">${esc(_sfrT('retry'))}</button></div>`;
     return;
   }

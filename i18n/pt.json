@@ -10057,6 +10057,7 @@
   "paySetDistAr": "Bairro {0}, nome em árabe",
   "paySetDistEn": "Bairro {0}, nome em inglês",
   "paySetDistNeedEn": "Cada bairro precisa do nome em inglês",
+  "paySetLegalNeedEn": "Adicione também o nome legal em inglês",
   "paySetDistNone": "Adicione pelo menos um bairro ou desative a verificação",
   "paySetDistOn": "Entregar só nestes bairros",
   "paySetEcr": "Número CR da loja online",

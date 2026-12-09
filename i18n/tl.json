@@ -10057,6 +10057,7 @@
   "paySetDistAr": "Distrito {0}, pangalan sa Arabic",
   "paySetDistEn": "Distrito {0}, pangalan sa English",
   "paySetDistNeedEn": "Kailangan ng bawat distrito ang pangalan nito sa English",
+  "paySetLegalNeedEn": "Idagdag din ang legal na pangalan sa Ingles",
   "paySetDistNone": "Magdagdag ng kahit isang distrito, o patayin ang pag-check ng distrito",
   "paySetDistOn": "Mag-deliver lang sa mga distritong ito",
   "paySetEcr": "CR number ng e-store",

@@ -468,6 +468,7 @@ test.describe('@staff:lockers round two', () => {
 
   test('tonight\'s arrivals on the board, and the end of the night frees the never collected', async ({ page }) => {
     const seen = calls(page);
+    await page.clock.setFixedTime(new Date(`${TODAY}T20:30:00+03:00`)); // the early lockers are over: End of night is offered
     await staff(page, { locker_rentals: [rentals[0], ...pageRentals], 'rpc:staff_locker_sweep': { ok: true, freed: 2, out: ['1'] } });
     await page.evaluate(`setStaffTab('lockers')`);
     const sec = page.locator('#tab-lockers');
@@ -486,6 +487,11 @@ test.describe('@staff:lockers round two', () => {
     const ahead = await page.evaluate(`_lkCoHtml('s1')`) as string;
     expect(ahead).not.toContain('End of night');
     expect(ahead).toContain('Still out: 1');
+    // nor the Lockers tab (bug hunt 2026-12-09: its End of night freed and refunded lockers whose time had not begun)
+    expect(await page.evaluate(`_lkBoardHtml('${TODAY}')`)).not.toContain('End of night');
+    await page.evaluate(`_lkSweepAsk('${TODAY}')`);
+    await expect(page.getByRole('dialog', { name: 'Free the lockers never collected?' })).toHaveCount(0);
+    expect(seen.filter((c) => c.name === 'staff_locker_sweep').length).toBe(1);
     await page.clock.setFixedTime(new Date(`${TODAY}T20:30:00+03:00`));
     expect(await page.evaluate(`_lkCoHtml('s1')`)).toContain('End of night');
   });
