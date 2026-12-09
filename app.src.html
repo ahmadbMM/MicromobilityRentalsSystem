@@ -35952,8 +35952,20 @@ async function _cbkLoad(force){
   if(!sb||S._cbkBusy||(!force&&S._cbkAt&&Date.now()-S._cbkAt<6e4))return;
   S._cbkBusy=true;S._cbkAt=Date.now();
   let r;try{r=await sb.rpc('staff_custom_bike_list',{p_status:null});
-    // the list stops at the newest 300: past that, the requests still being worked are read by status too (bug hunt 2026-12-09)
+    // the list comes 300 at a time, newest first: the pages after it are read by p_before (the last id of the page
+    // before; bug hunt 2026-12-09, r2stg). A database still on the one-page function refuses p_before: then the
+    // requests still being worked are read by status too, so open ones past the newest 300 stay in the list.
+    let all=null;
     if(r&&!r.error&&Array.isArray(r.data)&&r.data.length>=300){
+      all=r.data.slice();let pg=r.data;
+      for(let i=0;i<60&&pg.length>=300;i++){
+        const q=await sb.rpc('staff_custom_bike_list',{p_status:null,p_before:pg[pg.length-1].id});
+        if(!q||q.error||!Array.isArray(q.data)){all=null;break;}
+        pg=q.data;all=all.concat(pg);
+      }
+      if(all)r={data:all};
+    }
+    if(!all&&r&&!r.error&&Array.isArray(r.data)&&r.data.length>=300){
       const more=await Promise.all(['new','contacted','quoted','ordered'].map(k=>sb.rpc('staff_custom_bike_list',{p_status:k})));
       const by=new Map(r.data.map(x=>[String(x.id),x]));more.forEach(m=>{if(m&&!m.error&&Array.isArray(m.data))m.data.forEach(x=>{if(!by.has(String(x.id)))by.set(String(x.id),x);});});
       r={data:[...by.values()].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||(Number(b.id)-Number(a.id)))};
