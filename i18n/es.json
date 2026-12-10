@@ -11796,7 +11796,7 @@
   "ktTeamJoinD": "Escribe el código de equipo que te compartió un compañero.",
   "ktTeamCodeL": "Código de equipo",
   "ktLegsQ": "Tus tramos",
-  "ktLegsNote": "Elige un tramo, o dos si haces dos. Cada tramo lo hace una sola persona del equipo.",
+  "ktLegsNote": "Un equipo tiene 2 o 3 atletas. En un equipo de 2, un atleta hace dos tramos. Cada tramo lo hace una sola persona del equipo.",
   "ktLegSwim": "Natación",
   "ktLegBike": "Bici",
   "ktLegRun": "Carrera",

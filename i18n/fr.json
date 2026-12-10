@@ -11796,7 +11796,7 @@
   "ktTeamJoinD": "Saisissez le code d’équipe qu’un coéquipier vous a donné.",
   "ktTeamCodeL": "Code d’équipe",
   "ktLegsQ": "Vos segments",
-  "ktLegsNote": "Choisissez un segment, ou deux si vous en faites deux. Chaque segment est fait une seule fois dans l’équipe.",
+  "ktLegsNote": "Une équipe compte 2 ou 3 athlètes. Dans une équipe de 2, un athlète fait deux segments. Chaque segment est fait une seule fois dans l’équipe.",
   "ktLegSwim": "Natation",
   "ktLegBike": "Vélo",
   "ktLegRun": "Course",
