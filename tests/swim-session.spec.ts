@@ -284,9 +284,9 @@ test('the pool session name on its card reads at 4.5:1 or better', async ({ page
   const ratio = await chip.evaluate((el) => {
     const rgb = (c: string) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
     const lum = (c: number[]) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-    let bgEl: Element | null = el, bg = 'rgba(0, 0, 0, 0)';
-    while (bgEl && /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(bg)) { bg = getComputedStyle(bgEl).backgroundColor; bgEl = bgEl.parentElement; }
-    const a = lum(rgb(getComputedStyle(el).color)), b = lum(rgb(bg));
+    // the name sits on the card's band, over a veil of the band's own colour (--kb; the owner, 2026-12-10)
+    const kb = getComputedStyle(el.closest('.sess-card')!).getPropertyValue('--kb').trim();
+    const a = lum(rgb(getComputedStyle(el).color)), b = lum([1, 3, 5].map((i) => parseInt(kb.slice(i, i + 2), 16)));
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   });
   expect(ratio).toBeGreaterThanOrEqual(4.5);
