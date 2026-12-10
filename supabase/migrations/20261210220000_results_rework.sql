@@ -5,7 +5,7 @@
 --   race_results.sport / organiser / organiser_ar / city / city_ar / thumb   how races are grouped and filtered; thumb is
 --                               a small picture for a list row (a list never carries the photo itself)
 --   staff_result_meta(rid, p, by)   staff set those fields (only the keys given)
---   race_result_favs, result_fav(id, token, rid, on)   a rider's favourite races; results_list says `fav`
+--   race_result_favs, result_fav(id, token, rid, on)   a rider's favourite races; results_list and result_get say `fav`
 --   race_result_idx             every row of a small post, as it is searched (kept by a trigger on race_results.detail);
 --                               a big post's rows are searched in race_result_rows
 --   results_search(id, token, q, limit)   the customers' master search: finishers by name, bib or team across every
@@ -21,7 +21,7 @@
 --
 -- None of the staff functions is in _pii_min_rpcs(): a first-names-only desk account is refused them, as before.
 --
--- Rollback: restore _rr_card (20261206210000), results_list (20261208160000), staff_results and result_rows
+-- Rollback: restore _rr_card (20261206210000), results_list (20261208160000), result_get, staff_results and result_rows
 --   (20261208230000); drop function staff_result_meta, result_fav, results_search, staff_results_search,
 --   staff_result_inbox, staff_result_account, _rr_find, _rr_idx_fill, _rr_idx_sync; drop trigger race_results_idx on race_results; drop table
 --   race_result_idx, race_result_favs; alter table race_results drop column sport, organiser, organiser_ar, city,
@@ -129,6 +129,24 @@ begin
            order by r.published_at desc, r.id desc
            limit greatest(1, least(coalesce(p_limit, 30), 300))) r;
   return jsonb_build_object('ok', true, 'items', v_items, 'signed_in', true);
+end $$;
+
+-- A post as its reader gets it: also whether it is a favourite of theirs.
+create or replace function public.result_get(p_rid bigint, p_id text default null, p_token text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v jsonb := _rr_viewer(p_id, p_token); r race_results%rowtype;
+begin
+  if v->>'id' is null then return jsonb_build_object('ok', false, 'error', 'signin'); end if;
+  select * into r from race_results where id = p_rid and status = 'published';
+  if not found then return jsonb_build_object('ok', false, 'error', 'gone'); end if;
+  if r.members_only and not (v->>'member')::boolean then return jsonb_build_object('ok', false, 'error', 'members'); end if;
+  insert into race_result_seen (customer_id, result_id) values (v->>'id', r.id) on conflict do nothing;
+  return jsonb_build_object('ok', true, 'item', _rr_card(r) || jsonb_build_object(
+    'body', r.body, 'body_ar', r.body_ar, 'standings', r.standings, 'photo_url', r.photo, 'detail', _rr_detail_with(r, v->>'id'),
+    'fav', exists (select 1 from race_result_favs f where f.result_id = r.id and f.customer_id = v->>'id'),
+    'mine', coalesce((
+        select jsonb_agg(jsonb_build_object('link', l.id, 'row', l.row_id, 'legs', to_jsonb(l.legs), 'status', l.status) order by l.id)
+          from race_result_links l where l.result_id = r.id and l.customer_id = v->>'id' and l.status in ('linked', 'claimed')), '[]'::jsonb)));
 end $$;
 
 -- 3. the rows of a small post, as they are searched ----------------------------------------------------------------
