@@ -11857,7 +11857,7 @@
   "sessEventWedHint": "Passeio de quarta-feira à noite para membros da comunidade: por ordem de chegada, sem aprovação, aluguer de bicicleta ao preço habitual pago no balcão (bicicleta própria grátis), encontro na partida do passeio de sábado. Sem limite de lugares.",
   "evFriName": "Passeio de sexta-feira",
   "snFri": "Sexta-feira",
-  "infoDtFri": "Um passeio para os membros da comunidade. Encontramo-nos às {gather} onde começa o Saturday Social Ride e partimos às {start}. Sem distância nem percurso definidos. Aluguer de bicicleta ao preço habitual, pago no balcão; traga a sua bicicleta e pedale de graça. Cada bicicleta inclui capacete.",
+  "infoDtFri": "Um passeio de sexta-feira com a comunidade. Encontramo-nos às {gather} no ponto de encontro e partimos às {start}.",
   "sessEventFriHint": "Passeio de sexta-feira visto por todos em Experiências, reservado só por quem tem a etiqueta Passeio de sexta-feira: por ordem de chegada, sem aprovação, cada ciclista traz a própria bicicleta, sem custo, encontro no ponto do Passeio de sexta-feira. Sem limite de vagas.",
   "closeOutBodyNc": "{0} participante(s) com check-in serão marcados como Concluído e {1} que nunca chegaram como Não compareceu. Os participantes da lista de espera não são alterados.",
   "coXMayArriveNc": "{0} participante(s) ainda podem chegar.",

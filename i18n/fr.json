@@ -11857,7 +11857,7 @@
   "sessEventWedHint": "Sortie du mercredi soir pour les membres de la communauté : premier arrivé premier servi, sans validation, location de vélo au tarif habituel réglée au comptoir (vélo personnel gratuit), rendez-vous au départ de la sortie du samedi. Pas de limite de places.",
   "evFriName": "Sortie du vendredi",
   "snFri": "Vendredi",
-  "infoDtFri": "Une sortie pour les membres de la communauté. Rendez-vous à {gather} au point de départ de la sortie sociale du samedi, départ à {start}. Pas de distance ni de parcours fixes. Location de vélo au tarif habituel, à régler au stand ; venez avec votre propre vélo et roulez gratuitement. Un casque est fourni avec chaque vélo.",
+  "infoDtFri": "Une sortie du vendredi avec la communauté. Rendez-vous à {gather} au point de rencontre, départ à {start}.",
   "sessEventFriHint": "Sortie du vendredi visible par tous dans Expériences, réservée aux seuls titulaires du tag Sortie du vendredi : premier arrivé, premier servi, sans validation, chacun apporte son propre vélo, gratuit, rendez-vous au point de la Sortie du vendredi. Places illimitées.",
   "closeOutBodyNc": "{0} participant(s) enregistré(s) seront marqués Terminé et {1} jamais arrivé(s) seront marqués Absent. Les participants en liste d'attente ne sont pas touchés.",
   "coXMayArriveNc": "{0} participant(s) peuvent encore arriver.",
