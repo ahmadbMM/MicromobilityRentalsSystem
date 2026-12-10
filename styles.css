@@ -10877,24 +10877,24 @@ body:not(.view-staff){
 body:not(.view-staff) :is(.ev-saturday,.ev-wed,.ev-fri){--k:var(--k-sat);--k-tint:var(--k-sat-tint);--k-ink:var(--k-sat-ink);--k-art:var(--art-dawn);--k-motif:var(--motif-sat);}
 body:not(.view-staff) .ev-swim{--k:var(--k-pool);--k-tint:var(--k-pool-tint);--k-ink:var(--k-pool-ink);--k-art:var(--art-pool);--k-motif:var(--motif-pool);}
 body:not(.view-staff) .ev-petromin{--k:var(--k-pm);--k-tint:var(--k-pm-tint);--k-ink:var(--k-pm-ink);--k-art:var(--art-pm);--k-motif:var(--motif-pm);}
-body:not(.view-staff) .ev-fri{--k:var(--k-fri);--k-tint:var(--k-fri-tint);--k-ink:var(--k-fri-ink);--k-art:var(--art2-fri);--k-motif:var(--motif2-fri);}
-body:not(.view-staff) .ev-saturday{--k:var(--k-sat);--k-tint:var(--k-sat-tint);--k-ink:var(--k-sat-ink);--k-art:var(--art2-sat);--k-motif:var(--motif2-sat);}
-body:not(.view-staff) .ev-wed{--k:var(--k-wed);--k-tint:var(--k-wed-tint);--k-ink:var(--k-wed-ink);--k-art:var(--art2-wed);--k-motif:var(--motif2-wed);}
-body:not(.view-staff) .ev-swim{--k:var(--k-pool);--k-tint:var(--k-pool-tint);--k-ink:var(--k-pool-ink);--k-art:var(--art2-pool);--k-motif:var(--motif2-pool);}
-body:not(.view-staff) .ev-workshop{--k:var(--k-prep);--k-tint:var(--k-prep-tint);--k-ink:var(--k-prep-ink);--k-art:var(--art2-prep);--k-motif:var(--motif2-prep);}
-body:not(.view-staff) .ev-yoga{--k:var(--k-yoga);--k-tint:var(--k-yoga-tint);--k-ink:var(--k-yoga-ink);--k-art:var(--art2-yoga);--k-motif:var(--motif2-yoga);}
-body:not(.view-staff) .ev-farm{--k:var(--k-farm);--k-tint:var(--k-farm-tint);--k-ink:var(--k-farm-ink);--k-art:var(--art2-farm);--k-motif:var(--motif2-farm);}
-body:not(.view-staff) .ev-paint{--k:var(--k-paint);--k-tint:var(--k-paint-tint);--k-ink:var(--k-paint-ink);--k-art:var(--art2-paint);--k-motif:var(--motif2-paint);}
-body:not(.view-staff) .ev-blood{--k:var(--k-blood);--k-tint:var(--k-blood-tint);--k-ink:var(--k-blood-ink);--k-art:var(--art2-blood);--k-motif:var(--motif2-blood);}
-body:not(.view-staff) .ev-ktbus{--k:var(--k-bus);--k-tint:var(--k-bus-tint);--k-ink:var(--k-bus-ink);--k-art:var(--art2-bus);--k-motif:var(--motif2-bus);}
-body:not(.view-staff) .ev-petromin{--k:var(--k-pm);--k-tint:var(--k-pm-tint);--k-ink:var(--k-pm-ink);--k-art:var(--art2-pm);--k-motif:var(--motif2-pm);}
-body:not(.view-staff) .ev-snd96{--k:var(--k-snd);--k-tint:var(--k-snd-tint);--k-ink:var(--k-snd-ink);--k-art:var(--art2-snd);--k-motif:var(--motif2-snd);}
-body:not(.view-staff) .ev-runher{--k:var(--k-run);--k-tint:var(--k-run-tint);--k-ink:var(--k-run-ink);--k-art:var(--art2-run);--k-motif:var(--motif2-run);}
-body:not(.view-staff) .ev-vlap{--k:var(--k-vl);--k-tint:var(--k-vl-tint);--k-ink:var(--k-vl-ink);--k-art:var(--art2-vl);--k-motif:var(--motif2-vl);}
-body:not(.view-staff) .ev-defe5k{--k:var(--k-defe);--k-tint:var(--k-defe-tint);--k-ink:var(--k-defe-ink);--k-art:var(--art2-defe);--k-motif:var(--motif2-defe);}
-body:not(.view-staff) .ev-ktri{--k:var(--k-ktri);--k-tint:var(--k-ktri-tint);--k-ink:var(--k-ktri-ink);--k-art:var(--art2-ktri);--k-motif:var(--motif2-ktri);}
-body:not(.view-staff) .ev-jcc{--k:var(--k-jcc);--k-tint:var(--k-jcc-tint);--k-ink:var(--k-jcc-ink);--k-art:var(--art2-jcc);--k-motif:var(--motif2-jcc);}
-body:not(.view-staff) .ev-t100r{--k:var(--k-race);--k-tint:var(--k-race-tint);--k-ink:var(--k-race-ink);--k-art:var(--art2-race);--k-motif:var(--motif2-race);}
+body:not(.view-staff) .ev-fri{--k:var(--k-fri);--k-tint:var(--k-fri-tint);--k-ink:var(--k-fri-ink);--k-art:var(--art2-fri);--k-motif:var(--motif2-fri);--kb:#C2410C;--ko:#FFFFFF;--k-lean:-9deg;}
+body:not(.view-staff) .ev-saturday{--k:var(--k-sat);--k-tint:var(--k-sat-tint);--k-ink:var(--k-sat-ink);--k-art:var(--art2-sat);--k-motif:var(--motif2-sat);--kb:#077A4B;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-wed{--k:var(--k-wed);--k-tint:var(--k-wed-tint);--k-ink:var(--k-wed-ink);--k-art:var(--art2-wed);--k-motif:var(--motif2-wed);--kb:#0B1F3F;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-swim{--k:var(--k-pool);--k-tint:var(--k-pool-tint);--k-ink:var(--k-pool-ink);--k-art:var(--art2-pool);--k-motif:var(--motif2-pool);--kb:#0D7D8F;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-workshop{--k:var(--k-prep);--k-tint:var(--k-prep-tint);--k-ink:var(--k-prep-ink);--k-art:var(--art2-prep);--k-motif:var(--motif2-prep);--kb:#134E4A;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-yoga{--k:var(--k-yoga);--k-tint:var(--k-yoga-tint);--k-ink:var(--k-yoga-ink);--k-art:var(--art2-yoga);--k-motif:var(--motif2-yoga);--kb:#F5ECF7;--ko:#40204F;}
+body:not(.view-staff) .ev-farm{--k:var(--k-farm);--k-tint:var(--k-farm-tint);--k-ink:var(--k-farm-ink);--k-art:var(--art2-farm);--k-motif:var(--motif2-farm);--kb:#1C1410;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-paint{--k:var(--k-paint);--k-tint:var(--k-paint-tint);--k-ink:var(--k-paint-ink);--k-art:var(--art2-paint);--k-motif:var(--motif2-paint);--kb:#FFFFFF;--ko:#1F1F1F;}
+body:not(.view-staff) .ev-blood{--k:var(--k-blood);--k-tint:var(--k-blood-tint);--k-ink:var(--k-blood-ink);--k-art:var(--art2-blood);--k-motif:var(--motif2-blood);--kb:#FFFFFF;--ko:#4C0519;}
+body:not(.view-staff) .ev-ktbus{--k:var(--k-bus);--k-tint:var(--k-bus-tint);--k-ink:var(--k-bus-ink);--k-art:var(--art2-bus);--k-motif:var(--motif2-bus);--kb:#EEF5FC;--ko:#0B2F57;}
+body:not(.view-staff) .ev-petromin{--k:var(--k-pm);--k-tint:var(--k-pm-tint);--k-ink:var(--k-pm-ink);--k-art:var(--art2-pm);--k-motif:var(--motif2-pm);--kb:#111111;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-snd96{--k:var(--k-snd);--k-tint:var(--k-snd-tint);--k-ink:var(--k-snd-ink);--k-art:var(--art2-snd);--k-motif:var(--motif2-snd);--kb:#03301C;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-runher{--k:var(--k-run);--k-tint:var(--k-run-tint);--k-ink:var(--k-run-ink);--k-art:var(--art2-run);--k-motif:var(--motif2-run);--kb:#C2416E;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-vlap{--k:var(--k-vl);--k-tint:var(--k-vl-tint);--k-ink:var(--k-vl-ink);--k-art:var(--art2-vl);--k-motif:var(--motif2-vl);--kb:#0D0D0D;--ko:#FFFFFF;--k-lean:-9deg;}
+body:not(.view-staff) .ev-defe5k{--k:var(--k-defe);--k-tint:var(--k-defe-tint);--k-ink:var(--k-defe-ink);--k-art:var(--art2-defe);--k-motif:var(--motif2-defe);--kb:#FBEAF2;--ko:#4A1230;}
+body:not(.view-staff) .ev-ktri{--k:var(--k-ktri);--k-tint:var(--k-ktri-tint);--k-ink:var(--k-ktri-ink);--k-art:var(--art2-ktri);--k-motif:var(--motif2-ktri);--kb:#F8FAFC;--ko:#0B2F57;}
+body:not(.view-staff) .ev-jcc{--k:var(--k-jcc);--k-tint:var(--k-jcc-tint);--k-ink:var(--k-jcc-ink);--k-art:var(--art2-jcc);--k-motif:var(--motif2-jcc);--kb:#0B1B3F;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-t100r{--k:var(--k-race);--k-tint:var(--k-race-tint);--k-ink:var(--k-race-ink);--k-art:var(--art2-race);--k-motif:var(--motif2-race);--kb:#02162D;--ko:#FFFFFF;}
 html[dir="rtl"] body:not(.view-staff) .ev-workshop .k-art,html[dir="rtl"] body:not(.view-staff) .k-art.ev-workshop{transform:none;} /* its drawing holds the T100 name */
 /* the drawing is an empty element, so Arabic turns it round without turning a word */
 html[dir="rtl"] body:not(.view-staff) .k-art{transform:scaleX(-1);}
@@ -10924,6 +10924,22 @@ body:not(.view-staff) .sess-comm-chip .k-tile{flex:none;width:26px;height:26px;b
 body:not(.view-staff) .sess-ride-no{font-size:var(--fs-12);font-weight:600;color:var(--ink-3);}
 body:not(.view-staff) .sess-card:has(>.sess-motif){position:relative;overflow:hidden;padding-bottom:20px;}
 body:not(.view-staff) .sess-card>.k-art.sess-motif{position:absolute;inset:auto 0 0 0;height:7px;background:var(--k-motif);pointer-events:none;}
+/* The drawing as a band across the card's top, the session's name over it (the owner, 2026-12-10: "make the cards look like
+   the mock-ups i picked"). The band is the kind's drawing (.sess-band, every themed kind but the circuit, whose rows are
+   time slots and keep the foot strip); a veil in the band's own colour (--kb) runs under the name, which is set in the
+   band's ink (--ko) and the kind's style. A kind with a card of its own wears the band above that card, without a name. */
+body:not(.view-staff) .sess-card:has(>.sess-band){position:relative;overflow:hidden;padding-top:98px;}
+body:not(.view-staff) .sess-card>.k-art.sess-band{position:absolute;inset:0 0 auto 0;height:84px;background:var(--k-art);pointer-events:none;}
+body:not(.view-staff) .sess-card:has(>.sess-card-kicker)>.k-art.sess-band::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 80%,transparent) 42%,transparent 72%);}
+html[dir="rtl"] body:not(.view-staff) .ev-workshop>.k-art.sess-band::after{transform:scaleX(-1);}
+body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker{position:absolute;z-index:1;inset:0 0 auto 0;height:84px;padding:10px 16px;align-items:flex-end;flex-wrap:nowrap;}
+body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker .sess-comm-chip.has-ic{min-width:0;color:var(--ko);font-size:var(--fs-20);line-height:1.1;font-weight:700;text-align:start;transform:skewX(var(--k-lean,0deg));transform-origin:0 100%;}
+:is(html[lang="ar"],html[lang="ur"]) body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker .sess-comm-chip.has-ic{font-size:var(--fs-17);transform:none;}
+body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker .sess-ride-no{color:var(--ko);opacity:.86;white-space:nowrap;}
+body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker .sess-tick{position:absolute;top:12px;inset-inline-end:14px;margin:0;}
+body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker{padding-inline-end:46px;}
+body:not(.view-staff) .sess-card:has(>.sess-band):not(.sess-selected)>.sess-card-kicker .sess-tick{background:var(--card);}
 /* the Continue bar's time keeps a second line rather than lose its end (B6) */
 body:not(.view-staff) .reg-foot-sum>bdi{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 /* a date's Details sheet: the kind's drawing across its top (C3), the ride's number by its name (Q6), the route (D1) */

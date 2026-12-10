@@ -66,12 +66,15 @@ const K = [
   ['jcc','jcc','#1E3A8A','#E8ECF7','linear-gradient(to right,#0B1B3F,#1E3A8A)'],
   ['race','t100r','#02162D','#E6FFFA','linear-gradient(to right,#02162D 0 70%,#00FFCA 70%)'],
 ];
+// the band on a card: the colour its name's veil fades from, the ink of the name on it, and how the name is set (it = leaning forward; the rider app sets no capitals, so up says nothing yet)
+const ON = {'fri': ['#C2410C', '#FFFFFF', 'it'], 'sat': ['#077A4B', '#FFFFFF', ''], 'wed': ['#0B1F3F', '#FFFFFF', 'up'], 'pool': ['#0D7D8F', '#FFFFFF', 'up'], 'prep': ['#134E4A', '#FFFFFF', 'up'], 'yoga': ['#F5ECF7', '#40204F', ''], 'farm': ['#1C1410', '#FFFFFF', ''], 'paint': ['#FFFFFF', '#1F1F1F', 'up'], 'blood': ['#FFFFFF', '#4C0519', ''], 'bus': ['#EEF5FC', '#0B2F57', ''], 'pm': ['#111111', '#FFFFFF', 'up'], 'snd': ['#03301C', '#FFFFFF', 'up'], 'run': ['#C2416E', '#FFFFFF', 'up'], 'vl': ['#0D0D0D', '#FFFFFF', 'it'], 'defe': ['#FBEAF2', '#4A1230', ''], 'ktri': ['#F8FAFC', '#0B2F57', 'up'], 'jcc': ['#0B1B3F', '#FFFFFF', 'up'], 'race': ['#02162D', '#FFFFFF', 'up']};
 let tok='',arts='',maps='',sizes=[];
 for(const [n,cls,k,tint,motif] of K){
   if(k){const kk=darken(k,'#FFFFFF'),ink=darken(kk,tint);tok+=`  --k-${n}:${kk}; --k-${n}-tint:${tint}; --k-${n}-ink:${ink};\n`}
   const a=enc(ART[n]());sizes.push(n+':'+a.length);
   arts+=`  --art2-${n}:${a};\n  --motif2-${n}:${motif};\n`;
-  maps+=`body:not(.view-staff) .ev-${cls}{--k:var(--k-${n});--k-tint:var(--k-${n}-tint);--k-ink:var(--k-${n}-ink);--k-art:var(--art2-${n});--k-motif:var(--motif2-${n});}\n`;
+  const [kb,ko,st]=ON[n];
+  maps+=`body:not(.view-staff) .ev-${cls}{--k:var(--k-${n});--k-tint:var(--k-${n}-tint);--k-ink:var(--k-${n}-ink);--k-art:var(--art2-${n});--k-motif:var(--motif2-${n});--kb:${kb};--ko:${ko};${st==='it'?'--k-lean:-9deg;':''}}\n`;
 }
 writeFileSync('tok.css',tok);writeFileSync('arts.css',arts);writeFileSync('maps.css',maps);
 const prev=`<!DOCTYPE html><meta charset=utf8><style>body{font:13px sans-serif;background:#ddd;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}:root{\n${tok}${arts}}div{background:#fff;border-radius:12px;overflow:hidden}i{display:block;height:72px}b{display:block;height:7px}</style>`+K.map(([n])=>`<div><i style="background:var(--art2-${n})"></i><p style="margin:6px 10px;color:var(--k-${n},#000)">${n}</p><b style="background:var(--motif2-${n})"></b></div>`).join('');

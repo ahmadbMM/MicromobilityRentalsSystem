@@ -3647,6 +3647,12 @@ related to the session itself"; the Friday Ride "a fast speedsters theme ... the
   blue `#1F5FA8`; neither wears the Saturday look now. The T100 prep workshop went from that coral to teal `#0F766E`, and
   yoga from clay to plum `#7E3F98` (the `--yg-*` set, yoga-mark.svg). Victory Lap keeps Fitness Empire's black, white
   chequers and purple; the T100 race its navy and aqua lines.
+- **The cards (the owner, 2026-12-10: "make the cards look like the mock-ups i picked")**: on a list row `_kindArt(s,'sess-motif')`
+  answers `.sess-band` for every themed kind but the circuit: the drawing 84px across the card's top, a veil in the band's
+  colour (`--kb`) under the name, the name (the row's kicker) over it in the band's ink (`--ko`), the tick in the band's
+  far corner. The Friday Ride's and Victory Lap's names lean (`--k-lean`); no capitals, as everywhere in the rider app. A
+  kind with a card of its own (yoga, farm, paint, DEFE, both KAUST cards) wears the band above that card without a name.
+  The circuit's rows are time slots and keep the 7px strip (`.sess-motif`).
 - **Not done**: the Wallet passes (the Friday and Wednesday passes still wear the Saturday art, yoga's Google pass is
   still clay `#B4532F`) and the bespoke Featured cards keep the art they had. `tests/session-themes.spec.ts`.
 
