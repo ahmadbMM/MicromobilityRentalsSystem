@@ -14784,7 +14784,7 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-num{text-align:en
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-price .rq-adline,body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-price .rq-due,body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-price .rq-due-ok{max-width:7.5em;margin-inline-start:auto;white-space:normal;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-bkname{white-space:nowrap;}
 /* the status: the pill and its marks, then one line of words that ends in an ellipsis rather than wrap */
-body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st1{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;white-space:nowrap;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st1{display:flex;align-items:center;flex-wrap:wrap;gap:4px;white-space:nowrap;} /* a second chip (Pending approval, Approved) drops under the status rather than running under the actions */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;margin-top:3px;overflow:hidden;white-space:normal;overflow-wrap:anywhere;font-size:var(--sf-fs-xs);line-height:16px;color:var(--muted);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-st2{min-width:128px;max-width:220px;} /* bkx 8: two lines, no longer one cut at 128px */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-el,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-el-late,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-held,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-by,
