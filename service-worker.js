@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-33ee9ec80d';
+const CACHE = 'mmcq-5d466a5b7b';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -22,7 +22,7 @@ const shellPage = (p) => p === '/' || p === '/index.html' || (APP_ROUTE.test(p) 
 // The staff half of the app rides in the shell on every host but the live customer one, so the
 // desk opens offline and after a deploy the new file is already on the device; its own hash is in
 // the name (the build stamps it), so a new build is a new entry and the old one just ages out.
-const STAFF_JS = './staff.js?v=4f9a6c3294';
+const STAFF_JS = './staff.js?v=46544a20c0';
 // The page's own script and stylesheet (2026-10-01: out of the page into files named by their hash).
 // The shell cannot open offline without them. styles.css is the whole stylesheet the staff loader
 // adds over app.css, so it rides with staff.js.
@@ -32,7 +32,7 @@ const STAFF_PARTS = ["./staff-parts/analytics.js?v=38b91f2afb","./staff-parts/co
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
 const RIDER_PARTS = ["./rider-parts/blood.js?v=e4ccd6c09e","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=fb506719c6","./rider-parts/ktri.css?v=2da9e827f1","./rider-parts/ktbus.js?v=e88b0925fa","./rider-parts/more.js?v=e704cef90a","./rider-parts/more.css?v=3715e43168","./rider-parts/snd.css?v=6e26415abd","./rider-parts/privacy.js?v=063fa260df"];
-const APP_JS = './app.js?v=6232b0eafa';
+const APP_JS = './app.js?v=d944e225f2';
 const APP_CSS = './app.css?v=a39717c1ee';
 const SHELL = [
   SHELL_KEY,

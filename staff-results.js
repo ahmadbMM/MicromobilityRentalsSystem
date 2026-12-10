@@ -296,6 +296,7 @@ function _rsxmHtml() {
   const sk = _rxD().skel;
   if (M.busy && !M.post) return sk ? sk() : '';
   if (M.err && !M.post) return `<div class="rxm-top"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_rxBack')}">${esc(_rxT('back'))}</button></div><p class="cu-acc-err" role="alert">${esc(M.err)}</p>`;
+  if (!M.post) return sk ? sk() : ''; // opened again after Back: the file is already here and the page draws before the race is read
   const tab = (k) => `<button type="button" role="tab" class="rxm-tab" aria-selected="${M.tab === k}" data-on-click="${_on('_rxTab', k)}">${esc(_rxT(k === 'links' ? 'links' : k === 'edit' ? 'results' : 'imp'))}</button>`;
   const nL = M.links.filter((l) => l.status === 'linked').length;
   return `<div class="rxm-top"><button type="button" class="btn-sm btn-secondary rxm-back" data-on-click="${_on('_rxBack')}">${esc(M.sure === 'leave' ? _rxT('leaveSure') : _rxT('back'))}</button>

@@ -998,6 +998,21 @@ test.describe('@staff:results results and links', () => {
     await expect(m.locator('.rxm-row[data-row="p1042"] .rxm-acc')).toHaveCount(0);
   });
 
+  test('a race opened, left with Back and opened again draws without an error', async ({ page }) => {
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(String(e)));
+    await staff(page, mgrDb([]));
+    const open = page.locator('#tab-results .rsx-row button', { hasText: 'Results and links' });
+    const m = page.locator('#rsxm');
+    for (let i = 0; i < 3; i++) {
+      await open.click();
+      await expect(m.locator('.rxm-title')).toBeVisible();
+      await m.locator('.rxm-back').click();
+      await expect(m).toHaveCount(0);
+      await expect(page.locator('#tab-results .rsx-row')).toHaveCount(1);
+    }
+    expect(errs).toEqual([]);
+  });
   test('all the sure proposals at once; a declined ask', async ({ page }) => {
     const db = mgrDb([{ id: 50, row: 'p1127', customer: 'c3', name: 'Someone Else', legs: ['run'], status: 'claimed', source: 'claim' }]);
     const m = await mgr(page, db);
