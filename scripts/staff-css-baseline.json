@@ -313,7 +313,7 @@
   {"sel":":is(#tab-queue,#tab-waitlist) .srm-n","prop":"border-radius","value":"999px"},
   {"sel":".satc-tag-img","prop":"background","value":"#fff"},
   {"sel":".rr-chip.rr-yes","prop":"color","value":"#0c6b3a"},
-  {"sel":"html[data-staff-theme=\"dark\"] body.view-staff .sess-summary-chip.th-yoga .sess-chip-event","prop":"color","value":"#E8916A"},
+  {"sel":"html[data-staff-theme=\"dark\"] body.view-staff .sess-summary-chip.th-yoga .sess-chip-event","prop":"color","value":"#C99BE0"},
   {"sel":"html[data-staff-theme=\"dark\"] body.view-staff .sess-summary-chip.th-farm .sess-chip-event","prop":"color","value":"#E8A383"},
   {"sel":".vl-dbl-chip","prop":"background","value":"#5b3fd6"},
   {"sel":".vl-dbl-chip","prop":"color","value":"#fff"},

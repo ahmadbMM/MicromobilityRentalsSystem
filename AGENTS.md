@@ -3631,6 +3631,25 @@ same way the event picker card is themed".
   <folder>` (375x98-point strips and logos inside 160x50, @1x/@2x/@3x). To redraw one, run it, replace the base64 in
   pass-images.js and `npm run build:wallet` (from a worktree add `--preserve-symlinks`, see above). tests/pages-functions.spec.ts checks each kind's colours and art.
 
+## A theme per session (2026-12-10)
+
+The owner picked a look per session on the session themes page ("i want each one to have a unique amazing theme that is
+related to the session itself"; the Friday Ride "a fast speedsters theme ... the same color as the tag").
+- **One set per kind** in the customer system (styles.css, beside `--k-sat`): `--k-<name>`, `-tint`, `-ink` (the build's
+  `checkKindContrast` holds both pairs to 4.5:1), a drawing `--art2-<name>` (a 360 x 72 band, the Details sheet's top) and a
+  motif `--motif2-<name>` (the 7px foot of a list row). Names: fri, sat, wed, pool, prep (the T100 prep workshop), yoga,
+  farm, paint, blood, bus (KAUST transport), pm, snd, run, vl, defe, ktri, jcc, race (the T100 race). `KIND_ART` lists the
+  kinds that draw one; Arena, Event and Test ride have none (kept / not picked).
+- **The drawings are built by `node scripts/session-themes-art.mjs app.src.html [preview.html]`**, which writes tok.css,
+  arts.css and maps.css to the folder it runs in; paste them over the three blocks. No drawing holds a word (Arabic turns
+  `.k-art` round) except the workshop's T100, which a rule keeps unturned. The circuit's is `JCC_TRACK` laid on its side.
+- **Colours that moved**: the Friday Ride is its tag's coral `#C2410C` (`--ev`, `--tk-band`), the Wednesday ride the night
+  blue `#1F5FA8`; neither wears the Saturday look now. The T100 prep workshop went from that coral to teal `#0F766E`, and
+  yoga from clay to plum `#7E3F98` (the `--yg-*` set, yoga-mark.svg). Victory Lap keeps Fitness Empire's black, white
+  chequers and purple; the T100 race its navy and aqua lines.
+- **Not done**: the Wallet passes (the Friday and Wednesday passes still wear the Saturday art, yoga's Google pass is
+  still clay `#B4532F`) and the bespoke Featured cards keep the art they had. `tests/session-themes.spec.ts`.
+
 ## A second emergency contact (2026-10-07)
 
 The owner: "add a second optional emergency contact field show it in the customer my account field and allow the

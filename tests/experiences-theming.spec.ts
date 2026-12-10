@@ -70,8 +70,8 @@ test.describe('@customer:experiences the Experiences card, its list and the Satu
     await expect(row(page, '2099-11-21').locator('.sess-ride-no')).toHaveText('Ride 5');
     await expect(row(page, '2099-11-19-sw').locator('.sess-ride-no')).toHaveCount(0);
     for (const id of ['2099-11-14', '2099-11-19-sw', '2099-11-18-pw']) await expect(row(page, id).locator('> .k-art.sess-motif')).toHaveCount(1);
-    expect(await row(page, '2099-11-14').locator('.sess-motif').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('linear-gradient');
-    expect(await row(page, '2099-11-19-sw').locator('.sess-motif').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('data:image/svg+xml');
+    expect(await row(page, '2099-11-14').locator('.sess-motif').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('radial-gradient'); // the bunch's dots on green (the owner's picks, 2026-12-10)
+    expect(await row(page, '2099-11-19-sw').locator('.sess-motif').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(23, 165, 189)'); // the lane ropes' floats on pool blue
     // sunrise on the Saturday ride's meta line only
     await expect(row(page, '2099-11-14').locator('.sess-card-meta')).toContainText(/Sunrise \d{1,2}:\d{2} AM/);
     await expect(row(page, '2099-11-19-sw').locator('.sess-card-meta')).not.toContainText('Sunrise');
