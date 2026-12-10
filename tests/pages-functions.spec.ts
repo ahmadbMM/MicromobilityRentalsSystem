@@ -189,8 +189,10 @@ test.describe('the Apple Wallet pass', () => {
     const cases: [string, Record<string, unknown>, string, string, string][] = [
       ['jcc', circuit, 'rgb(6,52,111)', 'rgb(255,255,255)', 'rgb(159,213,238)'],
       ['saturday', comm('saturday'), 'rgb(255,255,255)', 'rgb(26,25,25)', 'rgb(7,122,75)'],
-      ['swim', comm('swim'), 'rgb(255,255,255)', 'rgb(26,25,25)', 'rgb(13,125,143)'], // the pool's own accent (--k-pool, 2026-11-13)
-      ['workshop', comm('workshop'), 'rgb(255,255,255)', 'rgb(26,25,25)', 'rgb(7,122,75)'],
+      ['swim', comm('swim'), 'rgb(13,125,143)', 'rgb(255,255,255)', 'rgb(236,251,253)'], // pool blue with the lane ropes (the owner's picks, 2026-12-10)
+      ['workshop', comm('workshop'), 'rgb(19,78,74)', 'rgb(255,255,255)', 'rgb(94,234,212)'], // teal (2026-12-10)
+      ['fri', comm('fri'), 'rgb(194,65,12)', 'rgb(255,255,255)', 'rgb(255,238,229)'], // its tag's coral with the speed lines
+      ['wed', comm('wed'), 'rgb(11,31,63)', 'rgb(255,255,255)', 'rgb(255,209,102)'], // the night blue with the skyline
       ['runher', comm('runher', { location: 'JYC' }), 'rgb(255,255,255)', 'rgb(20,48,77)', 'rgb(194,65,110)'],
       ['event', comm('event', { location: 'JYC' }), 'rgb(255,255,255)', 'rgb(26,25,25)', 'rgb(109,40,217)'],
     ];
@@ -199,15 +201,16 @@ test.describe('the Apple Wallet pass', () => {
       const r = await pass(booking, sess);
       expect(r.status, kind).toBe(200);
       expect([r.json.backgroundColor, r.json.foregroundColor, r.json.labelColor], kind).toEqual([bg, fg, label]);
-      for (const f of ['strip@2x.png', 'logo@2x.png', 'strip@3x.png']) expect(b64(r.files![f]), `${kind} ${f}`).toBe(P.RIDE_IMAGES[kind][f]);
+      // a pass on a dark field keeps the pass's own white logo: its set holds the strip alone
+      for (const f of ['strip@2x.png', 'logo@2x.png', 'strip@3x.png']) expect(b64(r.files![f]), `${kind} ${f}`).toBe(P.RIDE_IMAGES[kind][f] ?? P.PASS_IMAGES[f]);
     }
     // the art differs where the cards do: the circuit's navy strip is not Experiences' white one
     expect(P.RIDE_IMAGES.jcc['strip@2x.png']).not.toBe(P.RIDE_IMAGES.saturday['strip@2x.png']);
     expect(P.RIDE_IMAGES.runher['logo@2x.png']).not.toBe(P.RIDE_IMAGES.saturday['logo@2x.png']);
     expect(P.RIDE_IMAGES.swim['strip@2x.png']).not.toBe(P.RIDE_IMAGES.saturday['strip@2x.png']); // the water, not the pattern
-    // the Saturday ride's own strip, the dawn (2026-11-13, the owner's pick C4); the T100 workshop keeps Experiences' pattern
-    expect(P.RIDE_IMAGES.saturday['strip@2x.png']).not.toBe(P.RIDE_IMAGES.workshop['strip@2x.png']);
-    expect(P.RIDE_IMAGES.saturday['logo@2x.png']).toBe(P.RIDE_IMAGES.workshop['logo@2x.png']);
+    // a strip of its own per themed kind (the owner's picks on the session themes page, 2026-12-10): no two alike
+    const themed = ['saturday', 'wed', 'fri', 'swim', 'workshop', 'yoga', 'farm', 'paint', 'snd96', 'runher', 'vlap', 'defe5k', 'ktri', 'jcc'];
+    expect(new Set(themed.map((k) => P.RIDE_IMAGES[k]['strip@2x.png'])).size).toBe(themed.length);
     // an event names the place staff gave it
     const ev = await pass(booking, comm('event', { location: 'JYC' }));
     expect(ev.json.eventTicket.backFields.find((f: { key: string }) => f.key === 'venue').value).toBe('Jeddah Yacht Club');
@@ -266,7 +269,7 @@ test.describe('the Apple Wallet pass', () => {
     const yg = { ...circuit, event_kind: 'community', ride_kind: 'yoga', location: 'SILKDEER', meet_url: 'https://maps.app.goo.gl/TfCSEPEPxA4C5f7d7', bike_slots: JSON.stringify({ _time: '16:00 - 17:30' }) };
     const r = await pass({ ...booking, name: 'Sara', price: 0 }, yg);
     expect(r.status).toBe(200);
-    expect([r.json.backgroundColor, r.json.foregroundColor, r.json.labelColor]).toEqual(['rgb(255,251,245)', 'rgb(59,42,32)', 'rgb(180,83,47)']);
+    expect([r.json.backgroundColor, r.json.foregroundColor, r.json.labelColor]).toEqual(['rgb(245,236,247)', 'rgb(64,32,79)', 'rgb(126,63,152)']); // lilac with plum since 2026-12-10
     const t = r.json.eventTicket, f = (list: { key: string }[], k: string) => list.find((x) => x.key === k) as { label: string; value: string } | undefined;
     expect(f(t.headerFields, 'time')).toMatchObject({ label: 'STARTS', value: '4:00 PM' });
     expect(f(t.secondaryFields, 'start')).toBeUndefined();

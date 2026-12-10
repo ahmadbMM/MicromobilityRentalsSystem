@@ -190,7 +190,7 @@ test.describe('@build Wednesday Community Ride outside the page', () => {
     expect(readFileSync('functions/api/ics.js', 'utf8')).toContain("const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri']);"); // the Friday Ride too (2026-12-06)
     expect(readFileSync('functions/api/google-wallet.js', 'utf8')).toContain('wed: "Wednesday Community Ride"');
     const pass = readFileSync('scripts/wallet/wallet-pass.src.js', 'utf8');
-    expect(pass).toContain('wed:      { ...EXP, venue: "Wednesday Community Ride" }');
+    expect(pass).toContain('wed:      { bg: "rgb(11,31,63)", fg: "rgb(255,255,255)", label: "rgb(255,209,102)", venue: "Wednesday Community Ride" }');
     expect(pass).toContain('paint: false, wed: true, fri: true };'); // the Friday Ride too (2026-12-06)
     expect(readFileSync('functions/api/wallet-pass.js', 'utf8')).toContain('"Wednesday Community Ride"');
     const m = readFileSync('supabase/migrations/20261125170000_wednesday_community_ride.sql', 'utf8');

@@ -223,7 +223,7 @@ test.describe('@wallet the Google pass, 2026-12-09', () => {
   test('an event ticket in its event’s colours and the rider’s language, on the 12-hour clock', async () => {
     const p = await google(booking, comm('yoga', { title: 'Hatha Yoga', location: 'JYC', bike_slots: JSON.stringify({ _time: '17:00 - 18:15' }) }), 'ar');
     const cls = p.eventTicketClasses[0], obj = p.eventTicketObjects[0];
-    expect(obj.hexBackgroundColor).toBe('#B4532F');
+    expect(obj.hexBackgroundColor).toBe('#7E3F98'); // yoga's plum since 2026-12-10
     expect(cls.dateTime.start).toBe('2026-12-12T17:00:00+03:00');
     expect(cls.venue.name.defaultValue).toEqual({ language: 'ar', value: 'نادي جدة لليخوت' });
     const when = obj.textModulesData.find((m: { id: string }) => m.id === 'when');

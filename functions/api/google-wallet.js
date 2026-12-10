@@ -24,7 +24,7 @@ const KIND_NAMES = { blood: "MicroMobility Blood Donation", yoga: "Hatha Yoga fo
 const NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true };
 // Each kind in its own colours (2026-12-09, the owner's rule that every pass wears its event's theme): Google draws one
 // colour, so a kind whose Apple pass is white takes its accent (the Apple pass's label colour), and a dark one its field.
-const KIND_COLOURS = { jcc: "#06346F", saturday: "#077A4B", saturday_member: "#045C38", wed: "#077A4B", fri: "#077A4B", petromin: "#A33B2E", swim: "#0D7D8F", workshop: "#077A4B", snd96: "#002628", runher: "#C2416E", event: "#6D28D9", vlap: "#5B3FD6", defe5k: "#A22B63", blood: "#0B1F16", blood_visitor: "#08683F", yoga: "#B4532F", farm: "#8A3F27", ktri: "#1565B4", paint: "#C7362B" };
+const KIND_COLOURS = { jcc: "#06346F", saturday: "#077A4B", saturday_member: "#045C38", wed: "#0B1F3F", fri: "#C2410C", petromin: "#A33B2E", swim: "#0D7D8F", workshop: "#134E4A", snd96: "#002628", runher: "#C2416E", event: "#6D28D9", vlap: "#5B3FD6", defe5k: "#A22B63", blood: "#0B1F16", blood_visitor: "#08683F", yoga: "#7E3F98", farm: "#1C1410", ktri: "#1565B4", paint: "#C7362B" };
 // The pass in the rider's language (2026-12-09): the eleven languages of the app. defaultValue is the rider's own; the
 // others ride along as translatedValues, so a phone set to one of them shows that one (English is left out when the rider
 // chose another, so an English phone keeps the rider's choice, as the Apple pass's en.lproj does).

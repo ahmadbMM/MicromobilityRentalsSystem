@@ -70,6 +70,17 @@ const LOGOS = { jcc: ['jcc-white.webp', 330, 166], comm: ['logo-dark.webp', 241,
   // Petromin's red mark on a white chip, so it reads on the pass's red (2026-12-09: the pass carried MicroMobility's alone)
   petromin: [`<div id="l" style="display:grid;place-items:center;width:120px;height:50px;background:#fff;border-radius:8px"><img src="${f('assets/petromin-logo.png')}" style="display:block;width:104px;height:auto"></div>`, 120, 50],
   dukan: ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><path d="M8 3h17a22 22 0 0 1 0 44H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z" fill="#fff"/><rect x="15" y="16" width="18" height="18" rx="4.5" transform="rotate(45 24 25)" fill="#EC2F04"/></svg>', 50, 50] };
+// A theme per session (the owner's picks on the session themes page, 2026-12-10, then "change them too" of the Wallet
+// passes): the strip is the kind's own drawing (styles.css --art2-<name>, built by scripts/session-themes-art.mjs) at the
+// strip's end, fading into the pass's own colour at the start, where the fields sit. These take the place of the strips
+// above for the same kinds. [ride key, the drawing's name, the pass's background]
+const THEMED = [['fri', 'fri', '194,65,12'], ['wed', 'wed', '11,31,63'], ['saturday', 'sat', '255,255,255'], ['swim', 'pool', '13,125,143'], ['workshop', 'prep', '19,78,74'],
+  ['yoga', 'yoga', '245,236,247'], ['farm', 'farm', '28,20,16'], ['paint', 'paint', '255,253,247'], ['snd96', 'snd', '0,38,40'], ['runher', 'run', '255,255,255'],
+  ['vlap', 'vl', '255,255,255'], ['defe5k', 'defe', '255,255,255'], ['ktri', 'ktri', '255,255,255'], ['jcc', 'jcc', '6,52,111']];
+for (const [k, n, c] of THEMED) {
+  const art = new RegExp(`--art2-${n}:(url\\("data:image/svg\\+xml,[^"]+"\\))`).exec(css)[1];
+  STRIPS[k] = `<style>.s{background:linear-gradient(to right,rgb(${c}) 0 30%,rgba(${c},.82) 46%,rgba(${c},0) 68%),${art} right center/auto 100% no-repeat rgb(${c})}</style><div class="s"></div>`;
+}
 const browser = await chromium.launch();
 for (const scale of [1, 2, 3]) {
   const ctx = await browser.newContext({ deviceScaleFactor: scale, viewport: { width: 375, height: 98 } });

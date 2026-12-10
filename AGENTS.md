@@ -3653,8 +3653,16 @@ related to the session itself"; the Friday Ride "a fast speedsters theme ... the
   far corner. The Friday Ride's and Victory Lap's names lean (`--k-lean`); no capitals, as everywhere in the rider app. A
   kind with a card of its own (yoga, farm, paint, DEFE, both KAUST cards) wears the band above that card without a name.
   The circuit's rows are time slots and keep the 7px strip (`.sess-motif`).
-- **Not done**: the Wallet passes (the Friday and Wednesday passes still wear the Saturday art, yoga's Google pass is
-  still clay `#B4532F`) and the bespoke Featured cards keep the art they had. `tests/session-themes.spec.ts`.
+- **The Wallet passes (the owner, 2026-12-10: "change them too")**: `render-art.mjs` `THEMED` draws each themed kind's strip
+  from its `--art2-*` drawing, at the strip's end, fading into the pass's own colour at the start. The strips are then cut
+  to a 64-colour palette (sharp `png({palette:true,colours:64})`) before their base64 goes into pass-images.js: as rendered
+  they would have added about 1.6 MB to a 2.6 MB function. New colours in `RIDES`: Friday coral, Wednesday night blue,
+  the pool its blue, the T100 prep workshop teal, yoga lilac with plum, the farm night dark with amber labels; a pass on a
+  dark field holds the strip alone and so keeps the pass's own white logo. The Saturday pass stays white (the member's
+  green pass must differ from it), as do Run for Her, Victory Lap, DEFE, the KAUST Triathlon and the tee painting; the
+  circuit and National Day keep their fields. Google's `KIND_COLOURS` follow (functions/api/google-wallet.js).
+- **Not done**: Petromin's pass (its red is the owner's, and Dukan shares the night), the blood drive's two passes (donor
+  and visitor must differ) and the bespoke Featured cards' own art. `tests/session-themes.spec.ts`.
 
 ## A second emergency contact (2026-10-07)
 
