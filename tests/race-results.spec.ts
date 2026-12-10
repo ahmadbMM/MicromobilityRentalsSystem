@@ -1743,6 +1743,10 @@ const stubs = `window.__c=[];openAccountHistory=(...a)=>{__c.push(['acc',...a]);
   _downloadCsv=(name,rows)=>{__c.push(['csv',name,rows]);};_vrbXlsx=(sh,name)=>{__c.push(['xlsx',name,sh]);};S._rxTap=(h)=>{__c.push(['pdf',h]);return true;};`;
 const got = (page: Page, k: string) => page.evaluate(`JSON.stringify(window.__c.filter(x=>x[0]===${JSON.stringify(k)}))`).then((x) => JSON.parse(x as string) as unknown[][]);
 
+// A phone folds a list's search into a button (listToolbar): open it before typing.
+async function srchOpen(box: import('@playwright/test').Locator) {
+  if (!(await box.isVisible())) await box.locator('xpath=ancestor::*[@data-srch][1]').locator('.srch-btn').click();
+}
 test.describe('@staff:results the rework: the posts, the search, the inbox', () => {
   const three = (): Row[] => [
     { ...post(11, { detailed: true }), event: 'KAUST Triathlon', title: KT, status: 'published', popup: true, seen: 0, date: '2026-11-28', sport: 'triathlon', organiser: 'KAUST', organiser_ar: 'كاوست',
@@ -1840,6 +1844,7 @@ test.describe('@staff:results the rework: the posts, the search, the inbox', () 
     db.calls.length = 0;
     await tab.locator('.rsx-row .rzt-dots').click();
     await page.locator('#confirm-modal .rzp-edit').click();
+    await expect(tab.locator('#rsx-ph')).toBeEnabled(); // the post is read: the editor's own draw is over
     await page.evaluate(`S._rsxEd.cur='data:image/jpeg;base64,AAAA';renderResults()`);
     await tab.locator('.rsx-ed button', { hasText: /remove/i }).click();
     await tab.locator('.rsx-draft').click();
@@ -1854,18 +1859,23 @@ test.describe('@staff:results the rework: the posts, the search, the inbox', () 
     await staff(page, db);
     await page.evaluate(stubs);
     const tab = page.locator('#tab-results'), q = tab.locator('#rzl-q'), st = (k: string) => tab.locator(`.rzs-tab[data-tab="${k}"]`);
+    await srchOpen(q);
     await q.fill('j'); // one letter: still the table
     await expect(tab.locator('.rzs-tabs')).toHaveCount(0);
     // races by city in Arabic and by sport, on the device
+    await srchOpen(q);
     await q.fill('جدة');
     await expect(st('races')).toContainText('2');
     await expect(tab.locator('.rsx-row')).toHaveCount(2);
+    await srchOpen(q);
     await q.fill('triath');
     await expect(tab.locator('.rsx-row')).toHaveCount(1);
     // typed fast: one question, for what stands in the box at the pause
     db.calls.length = 0;
     await q.pressSequentially('x');
+    await srchOpen(q);
     await q.fill('sp');
+    await srchOpen(q);
     await q.fill('spec');
     await expect(st('fin')).toContainText('2');
     await expect(st('acc')).toContainText('1');
@@ -1927,6 +1937,7 @@ test.describe('@staff:results the rework: the posts, the search, the inbox', () 
     // Back: the search stands; clearing the box returns to the table
     await m.locator('.rxm-back').click();
     await expect(tab.locator('#rzl-q')).toHaveValue('spec');
+    await srchOpen(tab.locator('#rzl-q'));
     await tab.locator('#rzl-q').fill('');
     await expect(tab.locator('.rzs-tabs')).toHaveCount(0);
     await expect(tab.locator('.rsx-row')).toHaveCount(3);
@@ -2011,9 +2022,11 @@ test.describe('@staff:results the rework: the posts, the search, the inbox', () 
     await page.evaluate(`S._myEdit=null;S._rsxl=null;renderResults()`);
     await expect(tab.locator('.rsx-row')).toHaveCount(3);
     await expect(tab.locator('.rzl-tabs')).toHaveCount(0);
+    await srchOpen(tab.locator('#rzl-q'));
     await tab.locator('#rzl-q').fill('pink');
     await expect(tab.locator('.rsx-row')).toHaveCount(1);
     await expect(tab.locator('.rzs-tabs')).toHaveCount(0);
+    await srchOpen(tab.locator('#rzl-q'));
     await tab.locator('#rzl-q').fill('');
     await tab.locator('.rsx-row[data-rid="11"]').click();
     await m.locator('.rxm-row[data-row="p1042"] .rzt-dots').click();
@@ -2026,6 +2039,7 @@ test.describe('@staff:results the rework: the posts, the search, the inbox', () 
     await page.evaluate(`S._rsxl=null;renderResults()`);
     await expect(tab.locator('.rsx-row')).toHaveCount(3);
     await expect(tab.locator('.rzl-tabs')).toHaveCount(0);
+    await srchOpen(tab.locator('#rzl-q'));
     await tab.locator('#rzl-q').fill('kaust');
     await expect(tab.locator('.rsx-row')).toHaveCount(1);
     await expect(page.locator('.toast.error:visible')).toHaveCount(0); // read-only staff may read the search, the inbox and an account's results (_READ_RPC)
@@ -2047,6 +2061,7 @@ test.describe('@staff:results the rework: the posts, the search, the inbox', () 
     const row = (await tab.locator('.rsx-row[data-rid="11"]').boundingBox())!, t = (await tab.locator('.rsx-row[data-rid="11"] .rsx-t').boundingBox())!, dots = (await tab.locator('.rsx-row[data-rid="11"] .rzt-dots').boundingBox())!;
     expect(t.x).toBeGreaterThan(dots.x); // the title starts at the right, the dots end at the left
     expect(row.width).toBeLessThanOrEqual((await tab.boundingBox())!.width + 1); // nothing spills
+    await srchOpen(tab.locator('#rzl-q'));
     await tab.locator('#rzl-q').fill('spec');
     await tab.locator('.rzs-tab[data-tab="fin"]').click();
     await expect(tab.locator('.rzs-fin .rzs-row')).toContainText('أولمبي فردي');
@@ -2105,13 +2120,17 @@ test.describe('@staff:results the rework: a race', () => {
     await m.locator('.rzt-s[data-sort="r"]').click();
     expect((await names()).slice(0, 2)).toEqual(['Feher Moussa', 'TKS Middle School Champions']);
     // search: a name, a bib, a team
+    await srchOpen(m.locator('#rxm-q'));
     await m.locator('#rxm-q').fill('strode');
     await expect(rows).toHaveCount(1);
     await expect(m.locator('#rxm-q')).toBeFocused();
+    await srchOpen(m.locator('#rxm-q'));
     await m.locator('#rxm-q').fill('51');
     expect(await names()).toEqual(['Giulia Bennici']);
+    await srchOpen(m.locator('#rxm-q'));
     await m.locator('#rxm-q').fill('middle school');
     expect(await names()).toEqual(['TKS Middle School Champions']);
+    await srchOpen(m.locator('#rxm-q'));
     await m.locator('#rxm-q').fill('');
     // Filters: contest, gender, age group, nationality, booked with us
     await m.locator('.f-show').click();
@@ -2295,10 +2314,12 @@ test.describe('@staff:results the rework: a race', () => {
     await expect.poll(() => asks().at(-1)).toMatchObject({ k: 'h', g: 'F' });
     await expect(rows).toHaveCount(25);
     // a search by name, after a pause
+    await srchOpen(m.locator('#rxm-q'));
     await m.locator('#rxm-q').fill('runner 77');
     await expect(rows).toHaveCount(1);
     expect(asks().at(-1)).toMatchObject({ q: 'runner 77', off: 0 });
     // the Linked chip reads the links, without another question
+    await srchOpen(m.locator('#rxm-q'));
     await m.locator('#rxm-q').fill('');
     await expect(rows).toHaveCount(25);
     const n = asks().length;
