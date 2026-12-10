@@ -6438,6 +6438,32 @@ the website.
   is me** (`result_claim`; a relay's row asks for the legs first; refusals taken / declined / limit / legs said in the
   row). Nothing of it shows until `mine` is an array (`_rsbCanAsk`). `results_popup`'s `linked` is the start-up chain's
   second pop-up (`_rslPopTurn`, `window._rsfLinked`, `result_link_seen`): staff linked a result, shown once.
+- **The Results rework, the staff's half (2026-12-10; migration `20261210220000_results_rework`).** `staff-results.js` is
+  now fetched when the section opens (`renderResults` -> `_rsxDeps`, `_rsxmLoad`) and draws everything but the post
+  editor; the core keeps the glue only (names `_rz*`, state `S._rsxl` for the list and `S._rzp` for a pop-up, classes
+  `.rzt-* .rzl-* .rzs-* .rzi-* .rzf-* .rzg-* .rzp-*`). **Posts:** a table (`_rsxlHtml`, `.rzt-races`; every header sorts
+  and turns round; a row folds to two lines under 860 px), sport chips, Filters (Year, Organiser, City, Status, Has
+  waiting: `listToolbar` key `rsxl`), New, and a three dots pop-up of tiles per post (`_rzRaceMenu`). **Master search**
+  (`_rzQ`): 2+ letters show Races (found on the device) / Finishers / Accounts with counts; the last two are
+  `staff_results_search`, asked 300 ms after the last key, an older answer dropped (`L.seq`). **Waiting** tab:
+  `staff_result_inbox` (asks: Approve / Decline; sure proposals: Link / Not them; ticks and "Approve the N ticked" in the
+  toolbar above). **A race:** four figures (`_rzFigs`), Export, and the first tab is **Finishers** (`_rzFinHtml`): one
+  table of every row with its Account cell (linked pill + three dots; Waiting + Approve / Decline; Suggested + Link / Not
+  them; or Link = the picker), chips with counts, search, Filters (`listToolbar` key `rsxf`), a sort on every column,
+  ticks with the bulk actions above the table (Link the N sure ones, Unlink on a second tap, the post's badge given or
+  taken back: `customer_badges` written as `_bdgGive` / `_bdgTake` do). A relay's row opened shows the per-leg slots
+  (`_rxSlotsHtml`). A big race pages `result_rows` a hundred at a time (`_rzBigLoad`; its sort, filters and search are
+  the database's; the Waiting / Suggested / Linked chips read the working copy). **A linked result's three dots**
+  (`_rzResOpen`, from the race, the search's Finishers and Accounts): the result and the account on top
+  (`staff_result_account` says when, by whom and how), then tiles: Open account, Bookings (`openAccountHistory`),
+  WhatsApp, Other results, Unlink, Move to another account, Legs (a relay), Edit row, As the rider sees it, Certificate,
+  Copy result, the badge, Tags (`_custJumpTags`). **Export** (`_rzExp`): the view as it is filtered, Excel
+  (`_vrbXlsx`), CSV (`_downloadCsv`) or PDF (a `_reportShell` report saved by the viewer, `S._rxAuto`). **The editor**
+  gains Sport, Organiser and City (`_rsxmEdMeta`) and sends what changed, with the photo's thumb (80 px, under 8,000
+  bytes), through `staff_result_meta` after the save (`_rsxmMeta`). A function the database lacks or refuses (a
+  first-names-only desk) hides its part. The three new reads are in `_READ_RPC` (read-only staff may ask them).
+  **Trap fixed here:** a lazy file's top-level functions are globals; this file's `_rxIn` and `_rxView` replaced the
+  report viewer's once it had loaded. They are `_rxInp` and `_rxSee`, and a test refuses any shared name.
 - **Results linked to accounts, the staff's half (2026-12-06).** People > Results: each post row says how many finished,
   are linked and wait, and **Results and links** opens the manager (`_rsxLinks`, `S._rsxm`, drawn in `#rsxm`). It is
   `staff-results.js`: a file of its own like rider-results.js (`RSXM_V` stamped by the build, in assemble-dist's list and

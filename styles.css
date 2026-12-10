@@ -18006,6 +18006,88 @@ body.rsl-on{overflow:hidden;}
 #tab-results .rxm-gl{margin:6px 0 10px;padding-inline-start:18px;}
 #tab-results .rxm-paste{margin-top:16px;}
 @media (min-width:700px){#tab-results .rxm-pair{grid-template-columns:1fr 1fr;gap:12px;}#tab-results .rxm-4{grid-template-columns:repeat(4,minmax(0,1fr));}}
+/* Staff: the Results rework (staff-results.js, 2026-12-10): the posts and a race's finishers as tables that fold on a
+   phone (.rzt), the master search's lists (.rzs), the Waiting inbox (.rzi), the four figures (.rzg), the ticked rows'
+   actions above the table (.rzf-bulk) and the three dots pop-ups of tiles (.rzp, centred in #confirm-modal). */
+#tab-results .rxm-top-r{display:flex;flex-wrap:wrap;gap:8px;}
+#tab-results .rzl-tabs,#tab-results .rzs-tabs{max-width:560px;}
+#tab-results .rzl-bar,#tab-results .rzf-bar{margin:0 0 12px;}
+#tab-results .rzl-chips,#tab-results .rzf-chips{display:inline-flex;flex-wrap:wrap;gap:6px;}
+#tab-results .rzf-cn{color:var(--muted);font-weight:500;}
+#tab-results .rzl-wait{min-height:44px;}
+#tab-results .rzl-none{padding:18px 0;}
+#tab-results .rzt{display:flex;flex-direction:column;border-top:1px solid var(--border);}
+#tab-results .rzt-h,#tab-results .rzt-r{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 4px;border-bottom:1px solid var(--border);}
+#tab-results .rzt-h{padding:6px 4px;font-size:var(--sf-fs-xs,.75rem);color:var(--muted);}
+#tab-results .rzt-r[data-on-click]{cursor:pointer;}
+#tab-results .rzt-r[data-on-click]:hover{background:var(--s2);}
+#tab-results .rzt-r.rzf-pin{background:var(--s2);box-shadow:inset 3px 0 0 var(--green);}
+[dir="rtl"] #tab-results .rzt-r.rzf-pin{box-shadow:inset -3px 0 0 var(--green);}
+#tab-results .rzt-c{min-width:0;}
+#tab-results .rzt-main{flex:1 1 60%;display:flex;flex-direction:column;gap:2px;}
+#tab-results .rzt-h .rzt-main{flex:0 1 auto;}
+#tab-results .rzt-open{padding:0;border:0;background:transparent none;color:var(--text);font:inherit;font-weight:600;text-align:start;cursor:pointer;min-height:24px;}
+#tab-results .rzt-open:focus-visible,#tab-results .rzt-s:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:var(--sf-r-xs,4px);}
+#tab-results .rzt-s{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 2px;border:0;background:transparent none;color:inherit;font:inherit;font-weight:600;cursor:pointer;}
+#tab-results .rzt-c[aria-sort="ascending"] .rzt-s,#tab-results .rzt-c[aria-sort="descending"] .rzt-s{color:var(--text);}
+#tab-results .rzt-n{display:inline-flex;align-items:baseline;gap:4px;font-size:var(--sf-fs-sm,.8125rem);}
+#tab-results .rzt-n b{font-weight:600;font-variant-numeric:tabular-nums;}
+#tab-results .rzt-warn b{color:var(--orange);}
+#tab-results .rzt-l{font-size:var(--sf-fs-xs,.75rem);color:var(--muted);}
+#tab-results .rzt-h .rzt-x,#tab-results .rzt-h .rzt-tk{min-width:24px;}
+#tab-results .rzt-sp,#tab-results .rzt-d,#tab-results .rzt-b,#tab-results .rzt-k,#tab-results .rzt-t,#tab-results .rzt-pl{font-size:var(--sf-fs-sm,.8125rem);}
+#tab-results .rzt-acc{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+#tab-results .rzt-acc .rxm-acc,#tab-results .rzs-acc .rxm-acc,#tab-results .rzf-wait,#tab-results .rzf-sg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0;border:0;}
+#tab-results .rzt-xp{flex:1 1 100%;order:99;padding:6px 0 2px;}
+#tab-results .rzt-dots{min-width:44px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;}
+#tab-results .rzf-tick,#tab-results .rzf-all,#tab-results .rzi-tick,#tab-results .rzi-all{margin:0;accent-color:var(--green);}
+#tab-results .rzf-bulk,#tab-results .rzi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:var(--sf-r-ctl,8px);background:var(--s2);}
+#tab-results .rzf-more{margin:12px 0 0;}
+#tab-results .rzf-facts{margin:0 0 6px;}
+#tab-results .rzg{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;}
+#tab-results .rzg-i{display:inline-flex;align-items:baseline;gap:5px;font-size:var(--sf-fs-sm,.8125rem);color:var(--muted);}
+#tab-results .rzg-i b{font-size:var(--sf-fs-lg,1.0625rem);font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;}
+#tab-results .rzs-list{display:flex;flex-direction:column;}
+#tab-results .rzs-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 4px;border-bottom:1px solid var(--border);cursor:pointer;}
+#tab-results .rzs-row:hover{background:var(--s2);}
+#tab-results .rzs-main{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px;}
+#tab-results .rzs-t{font-variant-numeric:tabular-nums;font-weight:600;}
+#tab-results .rzs-acc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+#tab-results .rzs-acct{margin:0 0 10px;}
+#tab-results .rzs-who{font-weight:600;margin:0 0 4px;}
+#tab-results .rzi-card{position:relative;padding-inline-start:38px;}
+#tab-results .rzi-card .rzi-tick{position:absolute;inset-inline-start:12px;top:14px;}
+@media (min-width:860px){
+  #tab-results .rzt-h,#tab-results .rzt-r{display:grid;align-items:center;gap:4px 12px;}
+  #tab-results .rzt-races .rzt-h,#tab-results .rzt-races .rzt-r{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,.9fr) repeat(4,minmax(0,.8fr)) minmax(0,.9fr) 48px;}
+  #tab-results .rzt-fin .rzt-h,#tab-results .rzt-fin .rzt-r{grid-template-columns:24px 56px minmax(0,1.6fr) 64px minmax(0,1fr) 84px minmax(0,2.2fr);}
+  #tab-results .rzt-races .rzt-st{order:8;}
+  #tab-results .rzt-races .rzt-x{order:9;justify-self:end;}
+  #tab-results .rzt-r .rzt-l{display:none;}
+  #tab-results .rzt-xp{grid-column:1 / -1;}
+}
+@media (max-width:859px){
+  #tab-results .rzt-fin .rzt-k,#tab-results .rzt-fin .rzt-t{color:var(--muted);}
+  #tab-results .rzt-fin .rzt-main{flex:1 1 50%;}
+  #tab-results .rzt-races .rzt-r .rzt-main{flex:1 1 calc(100% - 164px);}
+  #tab-results .rzt-races .rzt-r .rzt-st{flex:0 0 96px;text-align:end;}
+  #tab-results .rzt-races .rzt-r .rzt-x{flex:0 0 44px;}
+}
+body.view-staff #confirm-modal .rzp{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;text-align:start;}
+body.view-staff #confirm-modal .rzp-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 8px;}
+body.view-staff #confirm-modal .rzp-t{font-size:var(--sf-fs-lg,1.0625rem);font-weight:600;}
+body.view-staff #confirm-modal .rzp-res,body.view-staff #confirm-modal .rzp-acc{margin:0 0 10px;}
+body.view-staff #confirm-modal .rzp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+body.view-staff #confirm-modal .rzp-tile{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl,8px);background:var(--s2);color:var(--text);font:inherit;font-size:var(--sf-fs-sm,.8125rem);font-weight:600;text-align:start;text-decoration:none;cursor:pointer;}
+body.view-staff #confirm-modal .rzp-tile:hover{border-color:var(--green);}
+body.view-staff #confirm-modal .rzp-tile:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+body.view-staff #confirm-modal .rzp-tile.rzp-del,body.view-staff #confirm-modal .rzp-tile.rzp-un{color:var(--red);}
+body.view-staff #confirm-modal .rzp-tile.rzp-red{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);}
+body.view-staff #confirm-modal .rzp-sub{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;}
+body.view-staff #confirm-modal .rzp-or{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--sf-r-ctl,8px);background:transparent none;color:var(--text);font:inherit;text-align:start;cursor:pointer;}
+body.view-staff #confirm-modal .rzp-move .rxm-cand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;}
+body.view-staff #confirm-modal .rzp-wait{margin:10px 0 0;}
+@media (min-width:520px){body.view-staff #confirm-modal .rzp-tiles{grid-template-columns:repeat(3,minmax(0,1fr));}}
 /* Results linked to the account (2026-12-06): My results and personal bests above the posts, This is me on the board */
 .rsm{margin:0 0 20px;}
 .rsm-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:var(--fs-17,16px);font-weight:700;}

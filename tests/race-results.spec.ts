@@ -1287,16 +1287,26 @@ test.describe('@customer:account race results, the rework: inside a race', () =>
 });
 
 // ── Staff: People > Results ────────────────────────────────────────────────────────────────────────────────────────
-type StaffDb = { items: Row[]; calls: Call[]; detail?: Row; links?: Row[]; custs?: Row[]; dv?: string; dvNow?: string };
+type StaffDb = { items: Row[]; calls: Call[]; detail?: Row; links?: Row[]; custs?: Row[]; dv?: string; dvNow?: string;
+  // the rework's functions (migration 20261210220000), as the database answers them; `absent` names the ones it does not have yet
+  search?: (q: string) => Row; inbox?: Row; account?: (cust: string) => Row | null; bigRows?: (p: Row) => Row; absent?: string[]; refuse?: string[]; badge?: string };
 async function staffDb(page: Page, db: StaffDb) {
-  await page.route(/\/rest\/v1\/rpc\/staff_result/, async (route) => {
+  await page.route(/\/rest\/v1\/rpc\/(staff_result|result_rows\b)/, async (route) => {
     const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
     let body: Row = {};
     try { body = route.request().postDataJSON() as Row; } catch { /* none */ }
     db.calls.push({ fn, body });
     const ok = (v: unknown) => route.fulfill({ status: 200, headers: J, body: JSON.stringify(v) });
+    if ((db.absent || []).includes(fn)) return route.fulfill({ status: 404, headers: J, body: JSON.stringify({ code: 'PGRST202', message: `Could not find the function public.${fn} in the schema cache` }) });
+    if ((db.refuse || []).includes(fn)) return route.fulfill({ status: 403, headers: J, body: JSON.stringify({ code: '42501', message: 'FORBIDDEN' }) });
+    if (fn === 'staff_results_search') return ok(db.search ? db.search(String(body.p_q)) : { rows: [], more: false, accounts: [] });
+    if (fn === 'staff_result_inbox') return ok(db.inbox || { claims: [], sure: [] });
+    if (fn === 'staff_result_account') return ok(db.account ? db.account(String(body.p_cust)) : null);
+    if (fn === 'staff_result_meta') { const x = db.items.find((y) => y.id === body.p_rid); if (x) Object.assign(x, body.p as Row); return ok(null); }
+    if (fn === 'staff_result_suggest') return ok([]);
+    if (fn === 'result_rows') return ok(db.bigRows ? db.bigRows(body.p as Row) : { ok: false, error: 'gone' });
     if (fn === 'staff_results') return ok(db.items);
-    if (fn === 'staff_result_get') { const x = db.items.find((y) => y.id === body.p_rid); return ok(x ? { ...whole(Number(x.id)), ...x, ...(db.detail ? { detail: db.detail, badge: null } : {}), ...(db.dv ? { dv: db.dv } : {}) } : null); }
+    if (fn === 'staff_result_get') { const x = db.items.find((y) => y.id === body.p_rid); return ok(x ? { ...whole(Number(x.id)), ...x, ...(db.detail ? { detail: db.detail, badge: db.badge ?? null } : {}), ...(db.dv ? { dv: db.dv } : {}) } : null); }
     // the whole race and its links (migration 20261207003000), as the database answers
     const L = db.links || (db.links = []);
     const refuse = (code: string) => route.fulfill({ status: 400, headers: J, body: JSON.stringify({ code: 'P0001', message: code }) });
@@ -1336,8 +1346,13 @@ test.describe('@staff:results the section', () => {
     await staff(page, db);
     const tab = page.locator('#tab-results');
     await expect(tab.locator('.rsx-row')).toHaveCount(1);
-    await expect(tab.locator('.rsx-row .tsm-h')).toContainText('Draft');
+    await expect(tab.locator('.rsx-row .rsx-st')).toHaveText('Draft');
     await tab.locator('.rsx-new').click();
+    // sport, organiser and city (the rework, 2026-12-10): saved after the post, with staff_result_meta
+    await tab.locator('#rsx-sport').selectOption('cycling');
+    await tab.locator('#rsx-organiser').fill('Masafat');
+    await tab.locator('#rsx-city').fill('Jeddah');
+    await tab.locator('#rsx-city_ar').fill('جدة');
     await tab.locator('#rsx-event').fill('Masafat Ride');
     await tab.locator('#rsx-title').fill('Masafat 100 km results');
     await tab.locator('#rsx-link').fill('https://example.com/masafat');
@@ -1353,14 +1368,20 @@ test.describe('@staff:results the section', () => {
     expect(save.standings).toEqual([{ p: '1', n: 'Sara Ahmed', c: 'Women', t: '03:10:00' }, { p: '2', n: 'Omar Ali', c: 'Men', t: '03:20:00' },
       { p: '', n: 'Noura Saleh', c: 'Women', t: '' }]); // a row without a place keeps its name in the name (bug hunt 2026-12-09)
     expect('photo' in save).toBe(false);
-    await expect(tab.locator('.rsx-row').first().locator('.tsm-h')).toContainText('Published');
+    const meta = db.calls.find((c) => c.fn === 'staff_result_meta')!.body;
+    expect(meta).toMatchObject({ p_rid: 101, p: { sport: 'cycling', organiser: 'Masafat', city: 'Jeddah', city_ar: 'جدة' }, p_by: 'Spec Staff' });
+    expect('thumb' in (meta.p as Row)).toBe(false); // no photo was chosen
+    expect('organiser_ar' in (meta.p as Row)).toBe(false); // only what changed is sent
+    const first = tab.locator('.rsx-row').first();
+    await expect(first.locator('.rsx-st')).toHaveText('Published');
+    await expect(first.locator('.rzt-sp')).toHaveText('Cycling');
   });
 
   test('what is missing is said before saving; delete takes a second tap', async ({ page }) => {
     const db: StaffDb = { items: [{ ...post(3), status: 'published', popup: true, seen: 12, updated_at: '2099-01-01T09:00:00Z' }], calls: [] };
     await staff(page, db);
     const tab = page.locator('#tab-results');
-    await expect(tab.locator('.rsx-row')).toContainText('Seen by 12');
+    await expect(tab.locator('.rsx-row .rsx-st')).toHaveText('Published');
     await tab.locator('.rsx-new').click();
     await tab.locator('.rsx-pub').click();
     await expect(tab.locator('.cu-acc-err')).toHaveText('Write the event’s name.');
@@ -1371,10 +1392,14 @@ test.describe('@staff:results the section', () => {
     await expect(tab.locator('.cu-acc-err')).toHaveText('The link must start with https://');
     expect(db.calls.filter((c) => c.fn === 'staff_result_save')).toHaveLength(0);
     await tab.locator('.rsx-cancel').click();
-    const del = tab.locator('.rsx-row .tsm-acts button').last();
+    // Delete is a tile of the post's three dots pop-up, and takes a second tap
+    await tab.locator('.rsx-row .rzt-dots').click();
+    const del = page.locator('#confirm-modal .rzp .rzp-del');
     await del.click();
-    await expect(del).toHaveText('Delete for good?');
+    await expect(del).toHaveText('Tap again to delete');
+    expect(db.calls.filter((c) => c.fn === 'staff_result_delete')).toHaveLength(0);
     await del.click();
+    await expect(page.locator('#confirm-modal .rzp')).toHaveCount(0);
     await expect(tab.locator('.rsx-row')).toHaveCount(0);
     expect(db.calls.filter((c) => c.fn === 'staff_result_delete').map((c) => c.body.p_rid)).toEqual([3]);
   });
@@ -1398,7 +1423,7 @@ const mgrDb = (links: Row[] = []): StaffDb => ({ items: [{ ...post(11, { detaile
   calls: [], detail: JSON.parse(JSON.stringify(detail)) as Row, links, custs: CUSTS });
 async function mgr(page: Page, db: StaffDb) {
   await staff(page, db);
-  await page.locator('#tab-results .rsx-row button', { hasText: 'Results and links' }).click();
+  await page.locator('#tab-results .rsx-row .rzt-open').click();
   await expect(page.locator('#rsxm .rxm-title')).toHaveText('KAUST Triathlon 2026 results');
   return page.locator('#rsxm');
 }
@@ -1409,46 +1434,57 @@ test.describe('@staff:results results and links', () => {
     const db = mgrDb([{ id: 50, row: 'p1035', customer: 'c9', name: 'Gigi B', phone: '0555000000', legs: [], status: 'claimed', source: 'claim' }]);
     await staff(page, db);
     const row = page.locator('#tab-results .rsx-row');
-    await expect(row.locator('.tsm-h')).toContainText('6 finishers');
-    await expect(row.locator('.rsx-claims')).toHaveText('1 waiting for an answer');
-    await row.locator('button', { hasText: 'Results and links' }).click();
-    const m = page.locator('#rsxm');
-    // the ask
-    await expect(m.locator('.rxm-claims .rxm-card')).toHaveCount(1);
-    await expect(m.locator('.rxm-claims .rxm-card')).toContainText('Gigi B');
-    await expect(m.locator('.rxm-claims .rxm-card')).toContainText('Giulia Bennici');
-    // proposals: a finisher and the account of its name, with why
-    const sg = m.locator('.rxm-sugg .rxm-card');
-    await expect(sg).toHaveCount(2);
-    const spec = m.locator('.rxm-sugg .rxm-card[data-row="p1042"]');
-    await expect(spec).toContainText('Same name');
-    await expect(spec).toContainText('Gender fits');
-    await expect(spec).toContainText('Age fits');
-    await expect(m.locator('.rxm-all')).toHaveText('Link the 2 sure ones');
-    await spec.locator('.rxm-ok').click();
+    await expect(row.locator('.rzt-f b')).toHaveText('6');
+    await expect(row.locator('.rzt-w')).toHaveText('Waiting1');
+    await expect(row.locator('.rzt-w')).toHaveClass(/rzt-warn/);
+    await row.locator('.rzt-open').click();
+    const m = page.locator('#rsxm'), fig = (k: string) => m.locator(`.rzg-i[data-k="${k}"] b`), r = (id: string) => m.locator(`.rxm-row[data-row="${id}"]`);
+    await expect(m.locator('.rxm-tab').first()).toHaveText('Finishers');
+    await expect(fig('fin')).toHaveText('6');
+    await expect(fig('wait')).toHaveText('1');
+    // one table: the ask sits in its row's Account cell
+    await expect(m.locator('.rxm-row')).toHaveCount(6);
+    await expect(r('p1035').locator('.rzf-wait')).toContainText('Gigi B');
+    await expect(r('p1035')).toContainText('Giulia Bennici');
+    // a proposal: the account of the finisher's name, with why when the row is opened
+    await expect(m.locator('.rzf-sg')).toHaveCount(1); // the asked-for row offers no other account while the ask waits
+    const spec = r('p1042');
+    await expect(spec.locator('.rzf-sg')).toContainText('Spec Rider');
+    await spec.locator('.rzf-open').click();
+    await expect(spec.locator('.rxm-why')).toContainText('Same name');
+    await expect(spec.locator('.rxm-why')).toContainText('Gender fits');
+    await expect(spec.locator('.rxm-why')).toContainText('Age fits');
+    await expect(spec.locator('.rzf-facts')).toContainText('Swim 20:51');
+    // the chips count what the table holds
+    await expect(m.locator('.rzf-chip[data-f="wait"] .rzf-cn')).toHaveText('1');
+    await expect(m.locator('.rzf-chip[data-f="sugg"] .rzf-cn')).toHaveText('1');
+    await expect(m.locator('.rzf-chip[data-f="un"] .rzf-cn')).toHaveText('6');
+    await spec.locator('.rzf-sg .rxm-ok').click();
     await expect.poll(() => saves(db)[0]).toMatchObject({ rid: '11', row: 'p1042', customer: 'c1', status: 'linked', source: 'suggest', legs: [] });
-    await expect(sg).toHaveCount(1);
-    await expect(m.locator('.rxm-row[data-row="p1042"] .rxm-acc')).toContainText('Spec Rider');
-    // approve the ask: the row is that account's, and the other proposal for it goes
-    await m.locator('.rxm-claims .rxm-ok').click();
+    await expect(m.locator('.rzf-sg')).toHaveCount(0);
+    await expect(spec.locator('.rxm-acc')).toContainText('Spec Rider');
+    // approve the ask: the row is that account's
+    await r('p1035').locator('.rzf-wait .rxm-ok').click();
     await expect.poll(() => saves(db)[1]).toMatchObject({ row: 'p1035', customer: 'c9', status: 'linked' });
-    await expect(m.locator('.rxm-claims')).toHaveCount(0);
-    await expect(sg).toHaveCount(0);
-    await expect(m.locator('.rxm-meta')).toContainText('2 linked');
-    // unlink on a second tap
-    const un = m.locator('.rxm-row[data-row="p1042"] .rxm-un');
+    await expect(m.locator('.rzf-wait')).toHaveCount(0);
+    await expect(fig('ln')).toHaveText('2');
+    await expect(fig('wait')).toHaveText('0');
+    // unlink is a tile of the linked result's three dots pop-up, on a second tap
+    await spec.locator('.rxm-acc .rzt-dots').click();
+    const un = page.locator('#confirm-modal .rzp .rzp-un');
     await un.click();
     await expect(un).toHaveText('Tap again to unlink');
     await un.click();
     await expect.poll(() => db.calls.filter((c) => c.fn === 'staff_result_link_delete').length).toBe(1);
-    await expect(m.locator('.rxm-row[data-row="p1042"] .rxm-acc')).toHaveCount(0);
+    await expect(page.locator('#confirm-modal .rzp')).toHaveCount(0);
+    await expect(spec.locator('.rxm-acc')).toHaveCount(0);
   });
 
   test('a race opened, left with Back and opened again draws without an error', async ({ page }) => {
     const errs: string[] = [];
     page.on('pageerror', (e) => errs.push(String(e)));
     await staff(page, mgrDb([]));
-    const open = page.locator('#tab-results .rsx-row button', { hasText: 'Results and links' });
+    const open = page.locator('#tab-results .rsx-row .rzt-open');
     const m = page.locator('#rsxm');
     for (let i = 0; i < 3; i++) {
       await open.click();
@@ -1462,19 +1498,30 @@ test.describe('@staff:results results and links', () => {
   test('all the sure proposals at once; a declined ask', async ({ page }) => {
     const db = mgrDb([{ id: 50, row: 'p1127', customer: 'c3', name: 'Someone Else', legs: ['run'], status: 'claimed', source: 'claim' }]);
     const m = await mgr(page, db);
-    await expect(m.locator('.rxm-claims .rxm-card')).toContainText('Run');
-    await m.locator('.rxm-claims .rxm-no').click();
+    const team = m.locator('.rxm-row[data-row="p1127"]');
+    await expect(team.locator('.rzf-wait')).toContainText('Run');
+    await team.locator('.rzf-wait .rxm-no').click();
     await expect.poll(() => saves(db)[0]).toMatchObject({ row: 'p1127', customer: 'c3', status: 'declined' });
-    await m.locator('.rxm-all').click();
+    // the Suggested chip, Select all (the filtered rows), then Link the sure ones in the toolbar above the table
+    await m.locator('.rzf-chip[data-f="sugg"]').click();
+    await expect(m.locator('.rxm-row')).toHaveCount(2);
+    await expect(m.locator('.rzf-bulk')).toHaveCount(0);
+    await m.locator('.rzf-all').check();
+    await expect(m.locator('.rzf-bulk')).toContainText('2 ticked');
+    await expect(m.locator('.rzf-bsure')).toHaveText('Link the 2 sure ones');
+    await m.locator('.rzf-bsure').click();
     await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_links_bulk')?.body.p_items).toEqual([{ row: 'p1035', customer: 'c2', legs: [] }, { row: 'p1042', customer: 'c1', legs: [] }]);
-    await expect(m.locator('.rxm-sugg')).toHaveCount(0);
+    await expect(m.locator('.rzf-sg')).toHaveCount(0);
+    await expect(m.locator('.rzf-bulk')).toHaveCount(0);
   });
 
-  test('a relay\'s row is its legs: each leg takes an account, one account may hold two, a leg comes off alone; an individual\'s row that is taken asks before replacing', async ({ page }) => {
+  test('a relay\'s row is its legs: each leg takes an account, one account may hold two, a leg comes off alone; an individual\'s linked row moves to another account, a free one takes any', async ({ page }) => {
     const db = mgrDb([{ id: 60, row: 'p1042', customer: 'c1', name: 'Spec Rider', legs: [], status: 'linked', source: 'staff' }]);
     const m = await mgr(page, db);
     const team = m.locator('.rxm-row[data-row="p1127"]'), slot = (k: string) => team.locator(`.rxm-slot[data-leg="${k}"]`);
-    // the race's order, each leg with its time, none linked yet
+    // the team's row opened: the race's order, each leg with its time, none linked yet
+    await expect(team.locator('.rxm-slot')).toHaveCount(0);
+    await team.locator('.rzf-open').click();
     await expect(team.locator('.rxm-slot-k')).toHaveText([/^Swim\s+13:41$/, /^Bike\s+30:56$/, /^Run\s+26:27$/]);
     await expect(team.locator('.rxm-teamn')).toHaveText('0 of 3 parts linked');
     // the bike leg: any account, by name
@@ -1512,15 +1559,23 @@ test.describe('@staff:results results and links', () => {
     await slot('bike').locator('.rxm-un').click();
     await expect.poll(() => db.calls.filter((c) => c.fn === 'staff_result_link_delete').length).toBe(1);
     await expect(team.locator('.rxm-teamn')).toHaveText('1 of 3 parts linked');
-    // the individual's row is Spec Rider's: linking another account asks first
+    // the individual's row is Spec Rider's: Move to another account (its three dots) replaces the link
     const one = m.locator('.rxm-row[data-row="p1042"]');
-    await one.locator('.rxm-pick').click();
-    await one.locator('#rxm-pq').fill('0500000002'); // by mobile
-    await one.locator('.rxm-cand .rxm-ok').click();
-    await expect(one.locator('.rxm-taken')).toContainText('This result is linked to Spec Rider');
-    await one.locator('.rxm-rep').click();
-    await expect.poll(() => saves(db).at(-1)).toMatchObject({ row: 'p1042', customer: 'c2', replace: true });
+    await expect(one.locator('.rxm-pick')).toHaveCount(0);
+    await one.locator('.rxm-acc .rzt-dots').click();
+    const pop = page.locator('#confirm-modal .rzp');
+    await pop.locator('.rzp-mv').click();
+    await pop.locator('#rzp-q').fill('0500000002'); // by mobile
+    await expect(pop.locator('.rxm-cand')).toHaveCount(1);
+    await pop.locator('.rxm-cand .rxm-ok').click();
+    await expect.poll(() => saves(db).at(-1)).toMatchObject({ row: 'p1042', customer: 'c2', replace: true, status: 'linked' });
+    await expect(pop).toHaveCount(0);
     await expect(one.locator('.rxm-acc')).toContainText('Giulia Bennici');
+    // a row nobody holds and nobody is proposed for: Link opens the picker under it, any account by name
+    const free = m.locator('.rxm-row', { hasText: 'Feher Moussa' });
+    await free.locator('.rxm-pick').click();
+    await free.locator('#rxm-pq').fill('someone');
+    await expect(free.locator('.rxm-cand')).toHaveCount(1);
   });
 
   test('Results: a finisher edited, places worked out from the times, saved; a spreadsheet\'s copy read into a new contest', async ({ page }) => {
@@ -1672,6 +1727,607 @@ test.describe('@staff:results results and links', () => {
     expect(dd.rows.find((r) => r.id === 'p901')).toMatchObject({ g: 'F', nat: 'SA', ct: '23:02', an: 40, ar: 2, r: 2, gr: 1 }); // the place in an unnamed group is kept
     expect(dd.rows.some((r) => r.n === 'Left Out')).toBe(false);
     expect((dd.contests.find((c) => c.name === 'DEFE 5KM RUN') as Row).legs).toEqual([]);
+  });
+});
+
+// ── Staff: the Results rework (the user, 2026-12-10; migration 20261210220000) ───────────────────────────────────────
+// The posts as a table, the master search, the Waiting inbox, a race's Finishers table with its bulk actions, the three
+// dots pop-ups, the exports. Every new function is stubbed as the migration answers it (staffDb).
+const KT = 'KAUST Triathlon 2026 results';
+const hit = (row: string, n: string, pos: number, b: string, t: string, links: Row[] = []): Row => ({ rid: 11, title: KT, title_ar: 'نتائج ترايثلون كاوست', event: 'KAUST Triathlon',
+  event_ar: '', date: '2026-11-28', status: 'published', row, k: 'oly', kn: 'Individual Olympic', kn_ar: 'أولمبي فردي', pos, b, n, t, links });
+const L60: Row = { id: 60, row: 'p1042', customer: 'c1', name: 'Spec Rider', phone: '0500000001', legs: [], status: 'linked', source: 'staff' };
+const accRes = (link: number, rid: number, title: string, row: string, o: Row = {}): Row => ({ link, status: 'linked', legs: [], source: 'staff', at: '2026-12-01T10:00:00Z', by: 'Noura',
+  rid, title, title_ar: '', date: '2026-11-28', row, n: 'Spec Rider', t: '2:40:10', pos: 5, b: '42', k: 'oly', kn: 'Individual Olympic', kn_ar: '', ...o });
+const stubs = `window.__c=[];openAccountHistory=(...a)=>{__c.push(['acc',...a]);};_custJumpTags=(...a)=>{__c.push(['tags',...a]);};
+  _downloadCsv=(name,rows)=>{__c.push(['csv',name,rows]);};_vrbXlsx=(sh,name)=>{__c.push(['xlsx',name,sh]);};S._rxTap=(h)=>{__c.push(['pdf',h]);return true;};`;
+const got = (page: Page, k: string) => page.evaluate(`JSON.stringify(window.__c.filter(x=>x[0]===${JSON.stringify(k)}))`).then((x) => JSON.parse(x as string) as unknown[][]);
+
+test.describe('@staff:results the rework: the posts, the search, the inbox', () => {
+  const three = (): Row[] => [
+    { ...post(11, { detailed: true }), event: 'KAUST Triathlon', title: KT, status: 'published', popup: true, seen: 0, date: '2026-11-28', sport: 'triathlon', organiser: 'KAUST', organiser_ar: 'كاوست',
+      city: 'Thuwal', city_ar: 'ثول', finishers: 6, links: 1, claims: 2, unmatched: 4 },
+    { ...post(3), status: 'draft', popup: true, seen: 0, date: '2025-03-01', sport: 'cycling', organiser: 'Race Arabia', city: 'Jeddah', city_ar: 'جدة', finishers: 40, links: 0, claims: 0, unmatched: 0 },
+    { ...post(5), title: 'Pink Run', event: 'Masafat', event_ar: '', title_ar: '', status: 'published', popup: false, seen: 0, date: '2026-10-24', sport: 'running', organiser: 'Masafat', city: 'Jeddah', city_ar: 'جدة',
+      finishers: 1178, links: 9, claims: 0, unmatched: 2 },
+  ];
+  test('the posts are a table: every column sorts and turns round, sport chips, Filters behind one button, the three dots tiles', async ({ page }) => {
+    const db: StaffDb = { items: three(), calls: [], detail: JSON.parse(JSON.stringify(detail)) as Row };
+    await staff(page, db);
+    const tab = page.locator('#tab-results'), rows = tab.locator('.rsx-row'), titles = () => rows.locator('.rsx-t').allTextContents();
+    await expect(rows).toHaveCount(3);
+    await expect(tab.locator('.rzt-h .rzt-s')).toHaveText(['Race', 'Status', 'Sport', 'Date', 'Finishers', 'Linked', 'Waiting', 'Not matched']);
+    const kaust = tab.locator('.rsx-row[data-rid="11"]');
+    await expect(kaust.locator('.rzt-ev')).toHaveText('KAUST Triathlon');
+    await expect(kaust.locator('.rzt-sp')).toHaveText('Triathlon');
+    await expect(kaust.locator('.rzt-n b')).toHaveText(['6', '1', '2', '4']);
+    // a header sorts; a second tap turns it round
+    await tab.locator('.rzt-s[data-sort="fin"]').click();
+    expect(await titles()).toEqual(['Pink Run', 'Our riders on the podium', KT]);
+    await expect(tab.locator('.rzt-h [aria-sort="descending"] .rzt-s')).toHaveAttribute('data-sort', 'fin');
+    await tab.locator('.rzt-s[data-sort="fin"]').click();
+    expect(await titles()).toEqual([KT, 'Our riders on the podium', 'Pink Run']);
+    await tab.locator('.rzt-s[data-sort="title"]').click();
+    expect(await titles()).toEqual([KT, 'Our riders on the podium', 'Pink Run']);
+    await tab.locator('.rzt-s[data-sort="date"]').click();
+    expect(await titles()).toEqual([KT, 'Pink Run', 'Our riders on the podium']);
+    // the sports present, as chips
+    await expect(tab.locator('.rzl-chip')).toHaveText(['All', 'Triathlon', 'Running', 'Cycling']);
+    await tab.locator('.rzl-chip[data-sp="running"]').click();
+    await expect(rows).toHaveCount(1);
+    await tab.locator('.rzl-chip[data-sp=""]').click();
+    // Year, Organiser, City, Status and Has waiting behind the one Filters button
+    await expect(tab.locator('#fm-rsxl')).not.toHaveClass(/open/);
+    await tab.locator('.f-show').click();
+    await expect(tab.locator('#fm-rsxl')).toHaveClass(/open/);
+    await tab.locator('#rzl-f-city').selectOption('Jeddah');
+    await expect(rows).toHaveCount(2);
+    await tab.locator('#rzl-f-yr').selectOption('2026');
+    await expect(rows).toHaveCount(1);
+    await expect(tab.locator('.f-show')).toContainText('(2)');
+    await tab.locator('.f-clr').click();
+    await expect(rows).toHaveCount(3);
+    await tab.locator('#rzl-f-wait').check();
+    await expect(rows).toHaveCount(1);
+    await tab.locator('#rzl-f-wait').uncheck();
+    await tab.locator('#rzl-f-st').selectOption('draft');
+    await expect(rows).toHaveCount(1);
+    await tab.locator('#rzl-f-st').selectOption('');
+    // the three dots: a centred pop-up of tiles; it does not open the race
+    await kaust.locator('.rzt-dots').click();
+    const pop = page.locator('#confirm-modal .rzp');
+    await expect(pop.locator('.rzp-tile')).toHaveText(['Open', 'Edit post', 'Unpublish', 'See as riders do', 'Export', 'Delete']);
+    await expect(page.locator('#rsxm')).toHaveCount(0);
+    const box = (await pop.boundingBox())!, vp = page.viewportSize()!;
+    expect(Math.abs(box.x + box.width / 2 - vp.width / 2)).toBeLessThan(40); // centred, not hung from the row
+    expect(box.y + box.height).toBeLessThan(vp.height - 20); // nor a sheet at the foot
+    await pop.locator('.rzp-pub').click();
+    await expect.poll(() => (db.calls.filter((c) => c.fn === 'staff_result_save').at(-1)?.body.p as Row | undefined)?.status).toBe('draft');
+    // a draft's tile publishes; Edit post opens the editor on the post's sport, organiser and city
+    await tab.locator('.rsx-row[data-rid="3"] .rzt-dots').click();
+    await expect(pop.locator('.rzp-pub')).toHaveText('Publish');
+    await pop.locator('.rzp-edit').click();
+    await expect(tab.locator('#rsx-sport')).toHaveValue('cycling');
+    await expect(tab.locator('#rsx-organiser')).toHaveValue('Race Arabia');
+    await expect(tab.locator('#rsx-city_ar')).toHaveValue('جدة');
+    // clearing the city sends only that key, as '' (what clears it)
+    await tab.locator('#rsx-city').fill('');
+    await tab.locator('.rsx-draft').click();
+    await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_meta')?.body).toMatchObject({ p_rid: 3, p: { city: '' } });
+    expect(Object.keys(db.calls.find((c) => c.fn === 'staff_result_meta')!.body.p as Row)).toEqual(['city']);
+    // tapping the row opens the race; Open does too
+    await tab.locator('.rsx-row[data-rid="11"]').click();
+    await expect(page.locator('#rsxm .rxm-title')).toHaveText(KT);
+  });
+
+  test('a photo chosen in the editor sends a thumb under 8,000 bytes; removing it sends an empty one', async ({ page }) => {
+    const db: StaffDb = { items: [{ ...post(3), status: 'draft', popup: true, seen: 0 }], calls: [] };
+    await staff(page, db);
+    const tab = page.locator('#tab-results');
+    await tab.locator('.rsx-row .rzt-dots').click();
+    await page.locator('#confirm-modal .rzp-edit').click();
+    const png = await page.evaluate(`(()=>{const c=document.createElement('canvas');c.width=640;c.height=400;const x=c.getContext('2d');for(let i=0;i<40;i++){x.fillStyle='hsl('+i*9+',70%,50%)';x.fillRect(i*16,0,16,400);}return c.toDataURL('image/png').split(',')[1];})()`) as string;
+    await tab.locator('#rsx-ph').setInputFiles({ name: 'poster.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    await expect(tab.locator('.rsx-img')).toBeVisible();
+    await tab.locator('.rsx-draft').click();
+    await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_meta')?.body.p).toBeTruthy();
+    const th = String((db.calls.find((c) => c.fn === 'staff_result_meta')!.body.p as Row).thumb);
+    expect(th).toMatch(/^data:image\/jpeg;base64,/);
+    expect(th.length).toBeLessThan(8000);
+    const size = await page.evaluate(`new Promise(ok=>{const i=new Image();i.onload=()=>ok([i.naturalWidth,i.naturalHeight]);i.src=${JSON.stringify(th)};})`) as number[];
+    expect(size).toEqual([80, 50]);
+    // removed: '' clears the thumb
+    db.calls.length = 0;
+    await tab.locator('.rsx-row .rzt-dots').click();
+    await page.locator('#confirm-modal .rzp-edit').click();
+    await page.evaluate(`S._rsxEd.cur='data:image/jpeg;base64,AAAA';renderResults()`);
+    await tab.locator('.rsx-ed button', { hasText: /remove/i }).click();
+    await tab.locator('.rsx-draft').click();
+    await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_meta')?.body.p).toEqual({ thumb: '' });
+  });
+
+  test('the master search: three tabs with counts; races on the device, finishers and accounts from the database after a pause, an old answer dropped; a finisher opens its race on its row', async ({ page }) => {
+    const db: StaffDb = { items: three(), calls: [], detail: JSON.parse(JSON.stringify(detail)) as Row, links: [{ ...L60 }], custs: CUSTS,
+      search: (q) => (/^spec/i.test(q) ? { rows: [hit('p1042', 'Spec Rider', 5, '42', '2:40:10', [{ ...L60 }]), hit('p9', 'Specter Jones', 9, '90', '3:01:00')], more: false,
+        accounts: [{ id: 'c1', name: 'Spec Rider', phone: '0500000001', results: [accRes(60, 11, KT, 'p1042')] }] } : { rows: [hit('p1', 'Old Answer', 1, '1', '1:00:00')], more: true, accounts: [] }),
+      account: () => ({ id: 'c1', name: 'Spec Rider', phone: '0500000001', results: [accRes(60, 11, KT, 'p1042'), accRes(70, 5, 'Pink Run', 'r77', { t: '0:52:10', date: '2026-10-24' })] }) };
+    await staff(page, db);
+    await page.evaluate(stubs);
+    const tab = page.locator('#tab-results'), q = tab.locator('#rzl-q'), st = (k: string) => tab.locator(`.rzs-tab[data-tab="${k}"]`);
+    await q.fill('j'); // one letter: still the table
+    await expect(tab.locator('.rzs-tabs')).toHaveCount(0);
+    // races by city in Arabic and by sport, on the device
+    await q.fill('جدة');
+    await expect(st('races')).toContainText('2');
+    await expect(tab.locator('.rsx-row')).toHaveCount(2);
+    await q.fill('triath');
+    await expect(tab.locator('.rsx-row')).toHaveCount(1);
+    // typed fast: one question, for what stands in the box at the pause
+    db.calls.length = 0;
+    await q.pressSequentially('x');
+    await q.fill('sp');
+    await q.fill('spec');
+    await expect(st('fin')).toContainText('2');
+    await expect(st('acc')).toContainText('1');
+    await expect(st('races')).toContainText('0');
+    expect(db.calls.filter((c) => c.fn === 'staff_results_search').map((c) => c.body.p_q)).toEqual(['spec']);
+    await expect(q).toBeFocused();
+    // finishers: name, race, contest, bib, time, a pill per account or Not linked, three dots only when linked
+    await st('fin').click();
+    const rows = tab.locator('.rzs-fin .rzs-row');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText('Spec Rider');
+    await expect(rows.nth(0)).toContainText(KT);
+    await expect(rows.nth(0)).toContainText('Individual Olympic');
+    await expect(rows.nth(0)).toContainText('Bib 42');
+    await expect(rows.nth(0).locator('.rzs-t')).toHaveText('2:40:10');
+    await expect(rows.nth(0).locator('.rxm-acc .st-pill')).toHaveText('Spec Rider');
+    await expect(rows.nth(0).locator('.rzt-dots')).toHaveCount(1);
+    await expect(rows.nth(1).locator('.rzs-un')).toHaveText('Not linked');
+    await expect(rows.nth(1).locator('.rzt-dots')).toHaveCount(0);
+    // the three dots of a linked result: who and what on top, then the tiles
+    await rows.nth(0).locator('.rzt-dots').click();
+    const pop = page.locator('#confirm-modal .rzp');
+    await expect(page.locator('#rsxm')).toHaveCount(0); // the dots do not open the race
+    await expect(pop.locator('.rzp-t')).toHaveText('Spec Rider');
+    await expect(pop.locator('.rzp-res')).toContainText('Place 5');
+    await expect(pop.locator('.rzp-res')).toContainText('2:40:10');
+    await expect(pop.locator('.rzp-res')).toContainText(KT);
+    await expect(pop.locator('.rzp-res')).toContainText('Bib 42');
+    await expect(pop.locator('.rzp-acc')).toContainText('0500000001');
+    await expect(pop.locator('.rzp-by')).toContainText('by Noura');
+    await expect(pop.locator('.rzp-by')).toContainText('By staff');
+    await expect(pop.locator('.rzp-tile')).toHaveText(['Open account', 'Bookings', 'WhatsApp', 'Other results', 'Unlink', 'Move to another account', 'Edit row', 'As the rider sees it', 'Certificate', 'Copy result', 'Tags']);
+    await expect(pop.locator('.rzp-wa')).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+$/);
+    await expect(pop.locator('.rzp-ct')).toHaveAttribute('href', 'https://my.raceresult.com/437828/details0/certificate/1042/All%20Certificates');
+    // Other results: the account's other races, each opening its race
+    await pop.locator('.rzp-oth').click();
+    await expect(pop.locator('.rzp-or')).toHaveCount(1);
+    await expect(pop.locator('.rzp-or')).toContainText('Pink Run');
+    await pop.locator('.rzp-acct').click();
+    await expect(pop).toHaveCount(0);
+    expect(await got(page, 'acc')).toEqual([['acc', 'c1']]);
+    // Accounts: each account, its phone, its results under it
+    await st('acc').click();
+    const acct = tab.locator('.rzs-acct');
+    await expect(acct).toHaveCount(1);
+    await expect(acct.locator('.rzs-who')).toContainText('0500000001');
+    await expect(acct.locator('.rzs-row')).toContainText(KT);
+    await acct.locator('.rzt-dots').click();
+    await pop.locator('.rzp-tg').click();
+    expect(await got(page, 'tags')).toEqual([['tags', 'c1']]);
+    // a finisher opens its race with that row leading, opened
+    await st('fin').click();
+    await rows.nth(0).click();
+    const m = page.locator('#rsxm');
+    await expect(m.locator('.rxm-title')).toHaveText(KT);
+    await expect(m.locator('.rxm-row').first()).toHaveAttribute('data-row', 'p1042');
+    await expect(m.locator('.rxm-row').first()).toHaveClass(/rzf-pin/);
+    await expect(m.locator('.rxm-row').first().locator('.rzf-open')).toHaveAttribute('aria-expanded', 'true');
+    // Back: the search stands; clearing the box returns to the table
+    await m.locator('.rxm-back').click();
+    await expect(tab.locator('#rzl-q')).toHaveValue('spec');
+    await tab.locator('#rzl-q').fill('');
+    await expect(tab.locator('.rzs-tabs')).toHaveCount(0);
+    await expect(tab.locator('.rsx-row')).toHaveCount(3);
+  });
+
+  test('Waiting: the asks and the sure proposals of every post; Approve, Decline, Link, Not them; the ticked approved from the toolbar', async ({ page }) => {
+    const claim = (link: number, row: string, n: string, cust: string, name: string, o: Row = {}): Row => ({ link, rid: 11, title: KT, title_ar: '', date: '2026-11-28', row, n, b: '51', t: '2:28:09', pos: 4, k: 'oly',
+      kn: 'Individual Olympic', kn_ar: '', customer: cust, name, phone: '0555000000', legs: [], note: null, at: '2026-12-01T08:00:00Z', ...o });
+    const sure = (rid: number, row: string, n: string, cust: string): Row => ({ rid, title: rid === 11 ? KT : 'Pink Run', title_ar: '', date: '2026-11-28', row, n, b: '7', t: '0:50:00', pos: 7, k: 'oly', kn: 'Individual Olympic',
+      kn_ar: '', customer: cust, name: n, phone: '0500000009' });
+    const db: StaffDb = { items: three(), calls: [], custs: CUSTS };
+    db.inbox = { claims: [claim(50, 'p1035', 'Giulia Bennici', 'c9', 'Gigi B'), claim(51, 'p1127', 'TKS Middle School Champions', 'c3', 'Someone Else', { legs: ['run'], note: 'I ran the last leg' })],
+      sure: [sure(11, 'p1042', 'Spec Rider', 'c1'), sure(5, 'r1', 'Omar Khalid', 'c7'), sure(5, 'r2', 'Lama Saad', 'c8')] };
+    await staff(page, db);
+    const tab = page.locator('#tab-results'), w = tab.locator('.rzl-tab[data-tab="wait"]');
+    await expect(w).toHaveText(/Waiting\s*5/);
+    await w.click();
+    await expect(w).toHaveAttribute('aria-selected', 'true');
+    const cards = tab.locator('.rzi-card'), card = (k: string) => tab.locator(`.rzi-card[data-k="${k}"]`);
+    await expect(cards).toHaveCount(5);
+    await expect(card('c|50')).toContainText('Gigi B');
+    await expect(card('c|50')).toContainText('Giulia Bennici');
+    await expect(card('c|50')).toContainText(KT); // each names its race
+    await expect(card('c|51')).toContainText('Run');
+    await expect(card('c|51')).toContainText('I ran the last leg');
+    await expect(card('s|5|r1|c7')).toContainText('Pink Run');
+    // one by one
+    await card('c|51').locator('.rxm-no').click();
+    await expect.poll(() => saves(db).at(-1)).toMatchObject({ rid: '11', row: 'p1127', customer: 'c3', status: 'declined', legs: ['run'] });
+    await card('s|5|r2|c8').locator('.rxm-no').click(); // Not them: nothing is written, the proposal goes
+    await expect(card('s|5|r2|c8')).toHaveCount(0);
+    await expect(w).toHaveText(/Waiting\s*4/);
+    await card('s|11|p1042|c1').locator('.rxm-ok').click();
+    await expect.poll(() => saves(db).at(-1)).toMatchObject({ rid: '11', row: 'p1042', customer: 'c1', status: 'linked', source: 'suggest' });
+    // ticked, approved at once from the toolbar above the list
+    const go = tab.locator('.rzi-go');
+    await expect(go).toBeDisabled();
+    await card('c|50').locator('.rzi-tick').check();
+    await card('s|5|r1|c7').locator('.rzi-tick').check();
+    await expect(go).toHaveText('Approve the 2 ticked');
+    const n0 = saves(db).length;
+    await go.click();
+    await expect.poll(() => saves(db).length).toBe(n0 + 1);
+    expect(saves(db).at(-1)).toMatchObject({ rid: '11', row: 'p1035', customer: 'c9', status: 'linked' });
+    await expect.poll(() => db.calls.find((c) => c.fn === 'staff_result_links_bulk')?.body).toMatchObject({ p_rid: 5, p_items: [{ row: 'r1', customer: 'c7', legs: [] }] });
+    expect(await page.locator('.undo-bar:visible, .lt-foot:visible').count()).toBe(0); // no bar at the foot
+    // nothing left
+    db.inbox = { claims: [], sure: [] };
+    await page.evaluate(`S._rsxl.inAt=0;renderResults()`);
+    await expect(tab.locator('.rzi-none')).toHaveText('Nothing is waiting.');
+    await expect(w).toHaveText(/Waiting\s*0/);
+  });
+
+  test('read-only staff see the inbox and a race without the buttons; a database without the new functions, or one that refuses them, shows the table alone', async ({ page }) => {
+    const db: StaffDb = { items: three(), calls: [], detail: JSON.parse(JSON.stringify(detail)) as Row, custs: CUSTS,
+      links: [{ ...L60 }, { id: 50, row: 'p1035', customer: 'c9', name: 'Gigi B', legs: [], status: 'claimed', source: 'claim' }],
+      inbox: { claims: [{ link: 50, rid: 11, title: KT, row: 'p1035', n: 'Giulia Bennici', b: '51', t: '2:28:09', pos: 4, k: 'oly', kn: 'Individual Olympic', customer: 'c9', name: 'Gigi B', phone: '0555000000', legs: [] }], sure: [] } };
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(String(e)));
+    await staff(page, db);
+    await page.evaluate(`S._myEdit=[];renderResults()`);
+    const tab = page.locator('#tab-results');
+    await expect(tab.locator('.rsx-new')).toHaveCount(0);
+    await tab.locator('.rzl-tab[data-tab="wait"]').click();
+    await expect(tab.locator('.rzi-card')).toHaveCount(1);
+    await expect(tab.locator('.rzi-card button, .rzi-tick, .rzi-bar')).toHaveCount(0);
+    await tab.locator('.rzl-tab[data-tab="races"]').click();
+    await tab.locator('.rsx-row[data-rid="11"] .rzt-dots').click();
+    await expect(page.locator('#confirm-modal .rzp-tile')).toHaveText(['Open', 'See as riders do', 'Export']);
+    await page.locator('#confirm-modal .rzp-open').click();
+    const m = page.locator('#rsxm');
+    await expect(m.locator('.rxm-row')).toHaveCount(6);
+    await expect(m.locator('.rzf-wait')).toContainText('Gigi B');
+    await expect(m.locator('.rzf-tick, .rzf-all, .rxm-ok, .rxm-no, .rxm-pick')).toHaveCount(0);
+    await m.locator('.rxm-row[data-row="p1042"] .rzt-dots').click();
+    await expect(page.locator('#confirm-modal .rzp-un, #confirm-modal .rzp-mv, #confirm-modal .rzp-er')).toHaveCount(0);
+    await expect(page.locator('#confirm-modal .rzp-acct')).toHaveCount(1);
+    await page.locator('#confirm-modal .rzp-x').click();
+    // the database is behind: no Waiting tab, the search finds races only, the pop-up stands without the account's facts
+    await m.locator('.rxm-back').click();
+    db.absent = ['staff_result_inbox', 'staff_results_search', 'staff_result_account', 'staff_result_meta'];
+    await page.evaluate(`S._myEdit=null;S._rsxl=null;renderResults()`);
+    await expect(tab.locator('.rsx-row')).toHaveCount(3);
+    await expect(tab.locator('.rzl-tabs')).toHaveCount(0);
+    await tab.locator('#rzl-q').fill('pink');
+    await expect(tab.locator('.rsx-row')).toHaveCount(1);
+    await expect(tab.locator('.rzs-tabs')).toHaveCount(0);
+    await tab.locator('#rzl-q').fill('');
+    await tab.locator('.rsx-row[data-rid="11"]').click();
+    await m.locator('.rxm-row[data-row="p1042"] .rzt-dots').click();
+    await expect(page.locator('#confirm-modal .rzp-tile').first()).toHaveText('Open account');
+    await expect(page.locator('#confirm-modal .rzp-oth')).toHaveCount(0);
+    await page.locator('#confirm-modal .rzp-x').click();
+    await m.locator('.rxm-back').click();
+    // a first-names-only desk is refused them (42501): the same, nothing said
+    db.absent = []; db.refuse = ['staff_result_inbox', 'staff_results_search', 'staff_result_account'];
+    await page.evaluate(`S._rsxl=null;renderResults()`);
+    await expect(tab.locator('.rsx-row')).toHaveCount(3);
+    await expect(tab.locator('.rzl-tabs')).toHaveCount(0);
+    await tab.locator('#rzl-q').fill('kaust');
+    await expect(tab.locator('.rsx-row')).toHaveCount(1);
+    await expect(page.locator('.toast.error:visible')).toHaveCount(0); // read-only staff may read the search, the inbox and an account's results (_READ_RPC)
+    expect(errs).toEqual([]);
+  });
+
+  test('Arabic: the table, the search and the pop-up read right to left in Arabic words, without an error', async ({ page }) => {
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(String(e)));
+    const db: StaffDb = { items: three(), calls: [], detail: JSON.parse(JSON.stringify(detail)) as Row, links: [{ ...L60 }], custs: CUSTS,
+      search: () => ({ rows: [hit('p1042', 'Spec Rider', 5, '42', '2:40:10', [{ ...L60 }])], more: false, accounts: [] }) };
+    await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
+    await staff(page, db);
+    const tab = page.locator('#tab-results');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(tab.locator('.rzt-h .rzt-s').first()).toHaveText('السباق');
+    await expect(tab.locator('.rsx-row[data-rid="11"] .rsx-t')).toHaveText('دراجونا على منصة التتويج');
+    await expect(tab.locator('.rsx-row[data-rid="11"] .rzt-sp')).toHaveText('ترايثلون');
+    const row = (await tab.locator('.rsx-row[data-rid="11"]').boundingBox())!, t = (await tab.locator('.rsx-row[data-rid="11"] .rsx-t').boundingBox())!, dots = (await tab.locator('.rsx-row[data-rid="11"] .rzt-dots').boundingBox())!;
+    expect(t.x).toBeGreaterThan(dots.x); // the title starts at the right, the dots end at the left
+    expect(row.width).toBeLessThanOrEqual((await tab.boundingBox())!.width + 1); // nothing spills
+    await tab.locator('#rzl-q').fill('spec');
+    await tab.locator('.rzs-tab[data-tab="fin"]').click();
+    await expect(tab.locator('.rzs-fin .rzs-row')).toContainText('أولمبي فردي');
+    await tab.locator('.rzs-fin .rzs-row').click();
+    const m = page.locator('#rsxm');
+    await expect(m.locator('.rxm-tab').first()).toHaveText('المتسابقون');
+    await m.locator('.rxm-row[data-row="p1042"] .rzt-dots').click();
+    await expect(page.locator('#confirm-modal .rzp-tile').first()).toHaveText('فتح الحساب');
+    expect(await page.evaluate(`document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`)).toBe(true);
+    expect(errs).toEqual([]);
+  });
+
+  test('on a phone a post folds to two lines: the title, its status and the dots, then the sport, the date and the four figures with their labels', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await staff(page, { items: three(), calls: [] });
+    const r = page.locator('#tab-results .rsx-row[data-rid="11"]'), y = async (sel: string) => (await r.locator(sel).first().boundingBox())!.y;
+    await expect(r.locator('.rzt-f .rzt-l')).toBeVisible();
+    await expect(r.locator('.rzt-n .rzt-l')).toHaveText(['Finishers', 'Linked', 'Waiting', 'Not matched']);
+    const top = await y('.rzt-st');
+    expect(Math.abs((await y('.rzt-dots')) - top)).toBeLessThan(24);
+    expect(await y('.rzt-sp')).toBeGreaterThan(top + 10);
+    expect(Math.abs((await y('.rzt-f')) - (await y('.rzt-u')))).toBeLessThan(30);
+    expect(await page.evaluate(`document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`)).toBe(true);
+  });
+});
+
+test.describe('@staff:results the rework: a race', () => {
+  test('one table: chips with counts, search, Filters, a sort on every column; the ticked rows are unlinked or given the badge from the toolbar', async ({ page }) => {
+    const db = mgrDb([{ ...L60 }, { id: 61, row: 'p1035', customer: 'c2', name: 'Giulia Bennici', phone: '0500000002', legs: [], status: 'linked', source: 'staff' }]);
+    db.badge = 'b-fin';
+    const writes: { m: string; url: string; body: unknown }[] = [];
+    page.on('request', (q) => { if (/\/rest\/v1\/customer_badges/.test(q.url())) writes.push({ m: q.method(), url: decodeURIComponent(q.url()), body: q.postDataJSON() }); });
+    const m = await mgr(page, db);
+    const rows = m.locator('.rxm-row'), names = () => rows.locator('.rzf-open').allTextContents(), chip = (f: string) => m.locator(`.rzf-chip[data-f="${f}"]`);
+    await expect(m.locator('.rzt-h .rzt-s')).toHaveText(['Place', 'Name', 'Bib', 'Contest', 'Finish', 'Account']);
+    await expect(chip('').locator('.rzf-cn')).toHaveText('6');
+    await expect(chip('ln').locator('.rzf-cn')).toHaveText('2');
+    await expect(chip('un').locator('.rzf-cn')).toHaveText('4');
+    await expect(chip('wait').locator('.rzf-cn')).toHaveText('0');
+    await chip('ln').click();
+    expect(await names()).toEqual(['Giulia Bennici', 'Spec Rider']);
+    await chip('').click();
+    // sorts
+    await m.locator('.rzt-s[data-sort="n"]').click();
+    expect((await names())[0]).toBe('Bachir Nasr');
+    await m.locator('.rzt-s[data-sort="n"]').click();
+    expect((await names())[0]).toBe('TKS Middle School Champions');
+    await m.locator('.rzt-s[data-sort="b"]').click();
+    expect((await names())[0]).toBe('TKS Middle School Champions'); // bib 26
+    await m.locator('.rzt-s[data-sort="t"]').click();
+    expect((await names())[0]).toBe('TKS Middle School Champions'); // 1:11:04
+    await m.locator('.rzt-s[data-sort="acc"]').click();
+    expect((await names()).slice(0, 2)).toEqual(['Giulia Bennici', 'Spec Rider']);
+    await m.locator('.rzt-s[data-sort="k"]').click();
+    expect((await names()).at(-1)).toBe('TKS Middle School Champions');
+    await m.locator('.rzt-s[data-sort="r"]').click();
+    expect((await names()).slice(0, 2)).toEqual(['Feher Moussa', 'TKS Middle School Champions']);
+    // search: a name, a bib, a team
+    await m.locator('#rxm-q').fill('strode');
+    await expect(rows).toHaveCount(1);
+    await expect(m.locator('#rxm-q')).toBeFocused();
+    await m.locator('#rxm-q').fill('51');
+    expect(await names()).toEqual(['Giulia Bennici']);
+    await m.locator('#rxm-q').fill('middle school');
+    expect(await names()).toEqual(['TKS Middle School Champions']);
+    await m.locator('#rxm-q').fill('');
+    // Filters: contest, gender, age group, nationality, booked with us
+    await m.locator('.f-show').click();
+    await expect(m.locator('#fm-rsxf .filter-field-lbl')).toHaveText(['Contest', 'Gender', 'Age group', 'Nationality', 'Booked with us']);
+    await m.locator('#rzf-f-fk').selectOption('tspr');
+    await expect(rows).toHaveCount(1);
+    await m.locator('#rzf-f-fk').selectOption('');
+    await m.locator('#rzf-f-fg').selectOption('F');
+    expect(await names()).toEqual(['Giulia Bennici']);
+    await m.locator('#rzf-f-fg').selectOption('');
+    await m.locator('#rzf-f-fag').selectOption('M45-55');
+    expect(await names()).toEqual(['Bachir Nasr']);
+    await m.locator('.f-clr').click();
+    await expect(rows).toHaveCount(6);
+    await m.locator('#rzf-f-fbk').selectOption('y');
+    await expect(rows).toHaveCount(0);
+    await m.locator('#rzf-f-fbk').selectOption('');
+    // the badge of the post, given to the ticked rows' accounts and taken back
+    await m.locator('.rxm-row[data-row="p1042"] .rzf-tick').check();
+    await m.locator('.rxm-row[data-row="p1035"] .rzf-tick').check();
+    await expect(m.locator('.rzf-bulk')).toContainText('2 ticked');
+    await expect(m.locator('.rzf-bsure')).toHaveCount(0);
+    const bulkBox = (await m.locator('.rzf-bulk').boundingBox())!, tblBox = (await m.locator('.rzt-fin').boundingBox())!;
+    expect(bulkBox.y).toBeLessThan(tblBox.y); // above the table
+    expect(await m.locator('.rzf-bulk').evaluate((el) => getComputedStyle(el).position)).toBe('static'); // not pinned
+    await m.locator('.rzf-bgive').click();
+    await expect.poll(() => writes.find((x) => x.m === 'POST')?.body).toBeTruthy();
+    expect((writes.find((x) => x.m === 'POST')!.body as Row[]).map((x) => [x.customer_id, x.badge_id, x.awarded_by])).toEqual([['c1', 'b-fin', 'Spec Staff'], ['c2', 'b-fin', 'Spec Staff']]);
+    await expect(m.locator('.rzf-bulk')).toHaveCount(0);
+    await m.locator('.rxm-row[data-row="p1042"] .rzf-tick').check();
+    await m.locator('.rzf-btake').click();
+    await expect.poll(() => writes.find((x) => x.m === 'DELETE')?.url).toMatch(/badge_id=eq\.b-fin.*customer_id=in\.\("?c1"?\)/);
+    // Unlink the ticked, on a second tap
+    await m.locator('.rzf-all').check();
+    await expect(m.locator('.rzf-bulk')).toContainText('4 ticked'); // six rows: three of the fixture share no id
+    await m.locator('.rzf-bun').click();
+    await expect(m.locator('.rzf-bun')).toHaveText('Tap again to unlink');
+    expect(db.calls.filter((c) => c.fn === 'staff_result_link_delete')).toHaveLength(0);
+    await m.locator('.rzf-bun').click();
+    await expect.poll(() => db.calls.filter((c) => c.fn === 'staff_result_link_delete').map((c) => c.body.p_id).sort()).toEqual([60, 61]);
+    await expect(m.locator('.rxm-acc')).toHaveCount(0);
+    await expect(chip('ln').locator('.rzf-cn')).toHaveText('0');
+  });
+
+  test('the three dots of a linked result in the race: every tile; legs of a relay; Edit row; As the rider sees it; Copy; the badge', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const db = mgrDb([{ ...L60 }, { id: 62, row: 'p1127', customer: 'c3', name: 'Someone Else', phone: '0500000003', legs: ['bike'], status: 'linked', source: 'staff' }]);
+    db.badge = 'b-fin';
+    db.account = (c) => ({ id: c, name: c === 'c1' ? 'Spec Rider' : 'Someone Else', phone: '0500000001', results: [accRes(c === 'c1' ? 60 : 62, 11, KT, c === 'c1' ? 'p1042' : 'p1127', { source: 'claim', by: 'Spec Rider' })] });
+    const writes: string[] = [];
+    page.on('request', (q) => { if (/\/rest\/v1\/customer_badges/.test(q.url())) writes.push(q.method()); });
+    const m = await mgr(page, db);
+    await page.evaluate(stubs + `window._rsbGo=(...a)=>{__c.push(['board',a[0],a[2]]);};window._rslLoad=()=>Promise.resolve(true);`);
+    const pop = page.locator('#confirm-modal .rzp'), one = m.locator('.rxm-row[data-row="p1042"]'), team = m.locator('.rxm-row[data-row="p1127"]');
+    await one.locator('.rzt-dots').click();
+    await expect(pop.locator('.rzp-tile')).toHaveText(['Open account', 'Bookings', 'WhatsApp', 'Other results', 'Unlink', 'Move to another account', 'Edit row', 'As the rider sees it', 'Certificate', 'Copy result',
+      'Give finisher badge', 'Take badge back', 'Tags']);
+    await expect(pop.locator('.rzp-by')).toContainText('Rider asked');
+    await pop.locator('.rzp-oth').click();
+    await expect(pop.locator('.rzp-other')).toHaveText('No other results.');
+    await pop.locator('.rzp-cp').click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`Spec Rider · ${KT} · Individual Olympic · Place 5 · Bib 42 · 2:40:10`);
+    await pop.locator('.rzp-bg').click();
+    await expect.poll(() => writes).toEqual(['POST']);
+    await pop.locator('.rzp-bt').click();
+    await expect.poll(() => writes).toEqual(['POST', 'DELETE']);
+    await pop.locator('.rzp-bk').click();
+    expect(await got(page, 'acc')).toEqual([['acc', 'c1', false, 'tl']]);
+    await one.locator('.rzt-dots').click();
+    await pop.locator('.rzp-rd').click();
+    expect(await got(page, 'board')).toEqual([['board', '11', { only: true, row: 'p1042' }]]);
+    // Edit row: today's row form, on that row
+    await one.locator('.rzt-dots').click();
+    await pop.locator('.rzp-er').click();
+    await expect(m.locator('.rxm-form #rx-n')).toHaveValue('Spec Rider');
+    await m.locator('.rxm-form button', { hasText: 'Cancel' }).click();
+    await m.locator('.rxm-tab[data-tab="links"]').click();
+    // a relay's link: Legs says which legs are this account's
+    await expect(team.locator('.rxm-acc')).toContainText('Bike');
+    await team.locator('.rxm-acc .rzt-dots').click();
+    await expect(pop.locator('.rzp-lg')).toHaveText('Legs');
+    await expect(pop.locator('.rzp-ct')).toHaveCount(0); // the team's contest has no certificate
+    await pop.locator('.rzp-lg').click();
+    await expect(pop.locator('.rzp-legs input:checked')).toHaveCount(1);
+    await pop.locator('.rzp-legs input[data-leg="bike"]').uncheck();
+    await pop.locator('.rzp-legsok').click();
+    await expect(pop.locator('.cu-acc-err')).toHaveText('Pick their part of the race first.');
+    await pop.locator('.rzp-legs input[data-leg="run"]').check();
+    await pop.locator('.rzp-legs input[data-leg="swim"]').check();
+    await pop.locator('.rzp-legsok').click();
+    await expect.poll(() => saves(db).at(-1)).toMatchObject({ row: 'p1127', customer: 'c3', status: 'linked' });
+    expect((saves(db).at(-1)!.legs as string[]).sort()).toEqual(['run', 'swim']);
+    await expect(pop).toHaveCount(0);
+    await expect(team.locator('.rxm-teamn')).toHaveText('2 of 3 parts linked');
+    // a team's link moved to another account: the new account takes these legs, then the old link goes
+    await team.locator('.rxm-acc .rzt-dots').click();
+    await pop.locator('.rzp-mv').click();
+    await pop.locator('#rzp-q').fill('giulia');
+    await pop.locator('.rxm-cand .rxm-ok').click();
+    await expect.poll(() => saves(db).at(-1)).toMatchObject({ row: 'p1127', customer: 'c2', replace: false });
+    await expect.poll(() => db.calls.filter((c) => c.fn === 'staff_result_link_delete').map((c) => c.body.p_id)).toEqual([62]);
+  });
+
+  test('Export: the race as it is filtered, as Excel, CSV and PDF, with each leg, the linked account, its phone and the link status', async ({ page }) => {
+    const db = mgrDb([{ ...L60 }, { id: 50, row: 'p1035', customer: 'c9', name: 'Gigi B', phone: '0555000000', legs: [], status: 'claimed', source: 'claim' }]);
+    const m = await mgr(page, db);
+    await page.evaluate(stubs);
+    const pop = page.locator('#confirm-modal .rzp');
+    await m.locator('.rzf-exp').click();
+    await expect(pop.locator('.rzp-tile')).toHaveText(['Excel', 'CSV', 'PDF']);
+    await pop.locator('.rzp-csv').click();
+    const csv = (await got(page, 'csv'))[0];
+    expect(csv[1]).toMatch(/^KAUST Triathlon 2026 results_\d{4}-\d\d-\d\d\.csv$/);
+    const rows = csv[2] as string[][];
+    expect(rows[0]).toEqual(['Contest', 'Place', 'Bib', 'Name', 'Team', 'Gender', 'Age group', 'Nationality', 'Finish', 'Swim', 'Bike', 'Run', 'Account', 'Mobile', 'Status']);
+    expect(rows).toHaveLength(7);
+    expect(rows.find((r) => r[3] === 'Spec Rider')).toEqual(['Individual Olympic', 5, '42', 'Spec Rider', '', 'Men', 'M16-44', '', '2:40:10', '20:51', '1:12:09', '1:07:10', 'Spec Rider', '0500000001', 'Linked']);
+    expect(rows.find((r) => r[3] === 'Giulia Bennici')!.slice(-3)).toEqual(['Gigi B', '0555000000', 'Waiting']);
+    expect(rows.find((r) => r[3] === 'Feher Moussa')!.slice(-3)).toEqual(['', '', 'Not linked']);
+    expect(rows.find((r) => r[2] === '26')!.slice(3, 5)).toEqual(['TKS Middle School Champions', 'TKS Middle School Champions']);
+    // the filtered view: the Linked chip, then Excel
+    await m.locator('.rzf-chip[data-f="ln"]').click();
+    await m.locator('.rzf-exp').click();
+    await pop.locator('.rzp-xlsx').click();
+    const x = (await got(page, 'xlsx'))[0], sh = (x[2] as { head: string[]; rows: unknown[][] }[])[0];
+    expect(x[1]).toMatch(/\.xlsx$/);
+    expect(sh.head).toHaveLength(15);
+    expect(sh.rows.map((r) => r[3])).toEqual(['Spec Rider']);
+    // PDF: the page's report, saved by the report viewer's own maker
+    await m.locator('.rzf-exp').click();
+    await pop.locator('.rzp-pdf').click();
+    await expect.poll(async () => (await got(page, 'pdf')).length).toBe(1);
+    const html = String((await got(page, 'pdf'))[0][1]);
+    expect(html).toContain('data-rx="raceres"');
+    expect(html).toContain('Spec Rider');
+    expect(html).not.toContain('Feher Moussa');
+    // from the list: the post's Export tile opens the race and asks the format
+    await m.locator('.rxm-back').click();
+    await page.locator('#tab-results .rsx-row .rzt-dots').click();
+    await pop.locator('.rzp-exp').click();
+    await expect(page.locator('#rsxm .rxm-title')).toHaveText(KT);
+    await expect(pop.locator('.rzp-tile')).toHaveText(['Excel', 'CSV', 'PDF']);
+  });
+
+  test('a big race pages through the database a hundred at a time: its search, sort and filters are asked there, never the whole race', async ({ page }) => {
+    const mk = (i: number): Row => ({ id: 'r' + i, k: 'm', b: String(i), n: 'Runner ' + i, g: i % 2 ? 'M' : 'F', r: i, t: '3:00:00', legs: {} });
+    const db: StaffDb = { items: [{ ...post(25, { detailed: true }), title: 'Riyadh Marathon', event: 'Riyadh Marathon', status: 'published', finishers: 250, links: 1, claims: 0 }], calls: [], custs: CUSTS,
+      detail: { v: 1, big: 250, contests: [{ k: 'm', name: 'Marathon', legs: [] }, { k: 'h', name: 'Half', legs: [] }], rows: [mk(180)], stats: { m: { n: 200 }, h: { n: 50 } } } as unknown as Row,
+      links: [{ id: 90, row: 'r180', customer: 'c1', name: 'Spec Rider', phone: '0500000001', legs: [], status: 'linked', source: 'staff' }] };
+    db.bigRows = (p) => {
+      if (Array.isArray(p.ids)) return { ok: true, total: 1, off: 0, rows: (p.ids as string[]).map((id) => mk(Number(id.slice(1)))) };
+      if (p.q) return { ok: true, total: 1, off: 0, rows: [mk(77)] };
+      const off = Number(p.off) || 0, all = Array.from({ length: p.k === 'h' ? 50 : 200 }, (_, i) => mk(i + 1)).filter((r) => !p.g || r.g === p.g);
+      if (p.dir === 'desc') all.reverse();
+      return { ok: true, total: all.length, off, rows: all.slice(off, off + Number(p.lim)) };
+    };
+    await staff(page, db);
+    await page.evaluate(stubs);
+    await page.locator('#tab-results .rsx-row .rzt-open').click();
+    const m = page.locator('#rsxm'), rows = m.locator('.rxm-row'), asks = () => db.calls.filter((c) => c.fn === 'result_rows').map((c) => c.body.p as Row);
+    await expect(m.locator('.rzg-i[data-k="fin"] b')).toHaveText('250');
+    await expect(rows).toHaveCount(100);
+    expect(asks()[0]).toMatchObject({ k: 'm', sort: 'finish', dir: 'asc', off: 0, lim: 100 });
+    await expect(m.locator('.rxm-tab')).toHaveCount(1); // no edit table, no import
+    await expect(m.locator('.rzf-chip[data-f="un"]')).toHaveCount(0);
+    await m.locator('.rzf-more').click();
+    await expect(rows).toHaveCount(200);
+    expect(asks().at(-1)).toMatchObject({ off: 100, lim: 100 });
+    await expect(m.locator('.rzf-more')).toHaveCount(0);
+    // the linked row among them carries its account and its dots
+    await expect(m.locator('.rxm-row[data-row="r180"] .rxm-acc')).toContainText('Spec Rider');
+    // a sort, a filter and the contest are the database's
+    await m.locator('.rzt-s[data-sort="n"]').click();
+    await expect.poll(() => asks().at(-1)).toMatchObject({ sort: 'name', dir: 'asc', off: 0 });
+    await m.locator('.rzt-s[data-sort="n"]').click();
+    await expect.poll(() => asks().at(-1)).toMatchObject({ sort: 'name', dir: 'desc' });
+    await m.locator('#rzf-f-fk').selectOption('h');
+    await expect(rows).toHaveCount(50);
+    await m.locator('.f-show').click();
+    await m.locator('#rzf-f-fg').selectOption('F');
+    await expect.poll(() => asks().at(-1)).toMatchObject({ k: 'h', g: 'F' });
+    await expect(rows).toHaveCount(25);
+    // a search by name, after a pause
+    await m.locator('#rxm-q').fill('runner 77');
+    await expect(rows).toHaveCount(1);
+    expect(asks().at(-1)).toMatchObject({ q: 'runner 77', off: 0 });
+    // the Linked chip reads the links, without another question
+    await m.locator('#rxm-q').fill('');
+    await expect(rows).toHaveCount(25);
+    const n = asks().length;
+    await m.locator('.rzf-chip[data-f="ln"]').click();
+    await expect(rows).toHaveCount(1);
+    expect(asks()).toHaveLength(n);
+    // Export of a big race asks every page of the view, 200 at a time
+    await m.locator('.rzf-chip[data-f=""]').click();
+    await m.locator('#rzf-f-fg').selectOption('');
+    await m.locator('#rzf-f-fk').selectOption('m');
+    await expect(rows).toHaveCount(100);
+    await m.locator('.rzf-exp').click();
+    await page.locator('#confirm-modal .rzp-csv').click();
+    await expect.poll(async () => (await got(page, 'csv')).length).toBe(1);
+    expect(((await got(page, 'csv'))[0][2] as unknown[]).length).toBe(201);
+    expect(asks().at(-1)).toMatchObject({ k: 'm', off: 0, lim: 200 });
+  });
+
+  test('a race opened does not take the report viewer\'s functions: no top-level name of staff-results.js is one the page has', async ({ page }) => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'staff-results.js'), 'utf8'), app = fs.readFileSync(path.join(__dirname, '..', 'app.src.html'), 'utf8');
+    const names = [...src.matchAll(/^(?:async )?function (\w+)\(|^(?:const|let) (\w+) =/gm)].map((x) => x[1] || x[2]);
+    expect(names.length).toBeGreaterThan(150);
+    const own = new Set([...app.matchAll(/(?:^|[\s;{}])(?:async )?function ([\w$]+)\(/g)].map((x) => x[1]));
+    expect(names.filter((n) => own.has(n))).toEqual([]);
+    expect(new Set(names).size).toBe(names.length);
+    // and in the page: the viewer's _rxIn and _rxView are still the page's after the file has loaded
+    await mgr(page, mgrDb());
+    expect(await page.evaluate(`_rxIn({prev:false,sink:null},()=>42)`)).toBe(42);
+    expect(await page.evaluate(`typeof _rxView==='function'&&_rxView.length`)).toBe(2);
   });
 });
 

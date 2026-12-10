@@ -2,7 +2,7 @@
 // 2026-12-06: "add a way to link each account with he's/she's ranking and record from the list add me the ability as
 // staff to do that ... give me high customizability and ability to modify and link results, and for team results allow me
 // to link the whole team to the person but only his leg/part of the race"; migration 20261207003000). Three parts:
-//   - Links: riders' asks ("This is me") to approve or decline; proposals the page works out on the device (a finisher
+//   - Finishers (was Links until 2026-12-10): riders' asks ("This is me") to approve or decline; proposals the page works out on the device (a finisher
 //     and an account of the same name, with whether the account booked the race and whether its gender and age fit the
 //     row), confirmed one by one or all the sure ones at once (nothing links itself); then every finisher with the
 //     account(s) linked to it and Link / Unlink (an individual's row holds one account; a team's row any number, each
@@ -14,6 +14,12 @@
 // A file of its own, fetched when the manager first opens; the build stamps its address (RSXM_V). What it takes from
 // the page comes in window._rsxmDeps (app.src.html _rsxLinks). Its words are here, in eleven languages (RXM_LANGS).
 // No style="..." in the markup (the page's policy refuses it): a run-time value goes in data-cssv.
+// Since the Results rework (2026-12-10) the file is fetched when the section opens and also draws the list of posts as a
+// table (_rsxlHtml), the master search, the Waiting inbox, a race's Finishers table with its bulk actions, the three
+// dots pop-ups (tiles) and the exports: the names _rz*, the classes .rzt-* .rzl-* .rzs-* .rzi-* .rzf-* .rzg-* .rzp-*.
+// NAMES: every top-level name here is a global beside the page's own. _rxIn and _rxView were the report viewer's too and
+// replaced them once this file had loaded (reports then opened nothing): they are _rxInp and _rxSee, and a test checks
+// that no function here bears a name the page has.
 /* global S, sb, esc, _on, _EL, _P */
 const RXM_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const RXM_T = {
@@ -142,6 +148,83 @@ const RXM_T = {
   err: ['Something went wrong. Try again.', 'حدث خطأ. حاول مرة أخرى.', 'Une erreur s’est produite. Réessayez.', 'Algo salió mal. Inténtalo de nuevo.', 'Algo correu mal. Tente novamente.', 'کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔', 'कुछ गलत हो गया। फिर से कोशिश करें।', 'May nangyaring mali. Subukan muli.', 'केही गडबड भयो। फेरि प्रयास गर्नुहोस्।', 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।', 'Sesuatu tidak kena. Cuba lagi.'],
   n: ['{0} finishers', '{0} متسابق', '{0} classés', '{0} finalistas', '{0} concluíram', '{0} نے ریس مکمل کی', '{0} ने दौड़ पूरी की', '{0} ang nakatapos', '{0} जनाले दौड पूरा गरे', '{0} জন শেষ করেছেন', '{0} penamat'],
   nLinked: ['{0} linked', '{0} مربوط', '{0} liés', '{0} vinculados', '{0} ligados', '{0} منسلک', '{0} लिंक किए गए', '{0} naka-link', '{0} जोडिएको', '{0} যুক্ত', '{0} dipautkan'],
+  // the Results rework (2026-12-10): the table of posts, the master search, the Waiting inbox, the Finishers table, the pop-ups
+  fin: ['Finishers', 'المتسابقون', 'Classés', 'Finalistas', 'Classificados', 'مکمل کرنے والے', 'फिनिशर', 'Mga nakatapos', 'फिनिसर', 'ফিনিশার', 'Penamat'],
+  races: ['Races', 'السباقات', 'Courses', 'Carreras', 'Provas', 'ریسیں', 'दौड़ें', 'Mga karera', 'दौडहरू', 'রেস', 'Perlumbaan'],
+  race: ['Race', 'السباق', 'Course', 'Carrera', 'Prova', 'ریس', 'दौड़', 'Karera', 'दौड', 'রেস', 'Perlumbaan'],
+  sport: ['Sport', 'الرياضة', 'Sport', 'Deporte', 'Desporto', 'کھیل', 'खेल', 'Isport', 'खेल', 'খেলা', 'Sukan'],
+  date: ['Date', 'التاريخ', 'Date', 'Fecha', 'Data', 'تاریخ', 'तारीख', 'Petsa', 'मिति', 'তারিখ', 'Tarikh'],
+  unm: ['Not matched', 'غير مطابق', 'Sans résultat', 'Sin emparejar', 'Sem correspondência', 'غیر مماثل', 'मिलान नहीं', 'Walang katugma', 'नमिलेको', 'মেলেনি', 'Tiada padanan'],
+  status: ['Status', 'الحالة', 'Statut', 'Estado', 'Estado', 'حالت', 'स्थिति', 'Katayuan', 'स्थिति', 'অবস্থা', 'Status'],
+  draft: ['Draft', 'مسودة', 'Brouillon', 'Borrador', 'Rascunho', 'مسودہ', 'ड्राफ़्ट', 'Draft', 'मस्यौदा', 'খসড়া', 'Draf'],
+  pub: ['Published', 'منشور', 'Publié', 'Publicado', 'Publicado', 'شائع شدہ', 'प्रकाशित', 'Nailathala', 'प्रकाशित', 'প্রকাশিত', 'Diterbitkan'],
+  more: ['More actions', 'إجراءات أخرى', 'Autres actions', 'Más acciones', 'Mais ações', 'مزید اقدامات', 'और कार्रवाइयाँ', 'Iba pang aksyon', 'थप कार्यहरू', 'আরও কাজ', 'Tindakan lain'],
+  open: ['Open', 'فتح', 'Ouvrir', 'Abrir', 'Abrir', 'کھولیں', 'खोलें', 'Buksan', 'खोल्नुहोस्', 'খুলুন', 'Buka'],
+  editPost: ['Edit post', 'تعديل المنشور', 'Modifier la publication', 'Editar publicación', 'Editar publicação', 'پوسٹ میں ترمیم', 'पोस्ट संपादित करें', 'I-edit ang post', 'पोस्ट सम्पादन', 'পোস্ট সম্পাদনা', 'Edit siaran'],
+  publish: ['Publish', 'نشر', 'Publier', 'Publicar', 'Publicar', 'شائع کریں', 'प्रकाशित करें', 'Ilathala', 'प्रकाशित गर्नुहोस्', 'প্রকাশ করুন', 'Terbitkan'],
+  unpublish: ['Unpublish', 'إلغاء النشر', 'Dépublier', 'Retirar', 'Despublicar', 'اشاعت ختم کریں', 'अप्रकाशित करें', 'Bawiin ang paglathala', 'अप्रकाशित गर्नुहोस्', 'প্রকাশ বাতিল', 'Nyahterbit'],
+  exp: ['Export', 'تصدير', 'Exporter', 'Exportar', 'Exportar', 'ایکسپورٹ', 'निर्यात', 'I-export', 'निर्यात', 'এক্সপোর্ট', 'Eksport'],
+  newPost: ['New post', 'منشور جديد', 'Nouvelle publication', 'Nueva publicación', 'Nova publicação', 'نئی پوسٹ', 'नई पोस्ट', 'Bagong post', 'नयाँ पोस्ट', 'নতুন পোস্ট', 'Siaran baharu'],
+  allF: ['All', 'الكل', 'Tous', 'Todos', 'Todos', 'سب', 'सभी', 'Lahat', 'सबै', 'সব', 'Semua'],
+  year: ['Year', 'السنة', 'Année', 'Año', 'Ano', 'سال', 'वर्ष', 'Taon', 'वर्ष', 'বছর', 'Tahun'],
+  org: ['Organiser', 'المنظم', 'Organisateur', 'Organizador', 'Organizador', 'منتظم', 'आयोजक', 'Organizer', 'आयोजक', 'আয়োজক', 'Penganjur'],
+  orgAr: ['Organiser in Arabic', 'المنظم بالعربية', 'Organisateur en arabe', 'Organizador en árabe', 'Organizador em árabe', 'منتظم عربی میں', 'आयोजक अरबी में', 'Organizer sa Arabic', 'आयोजक अरबीमा', 'আয়োজক আরবিতে', 'Penganjur dalam bahasa Arab'],
+  city: ['City', 'المدينة', 'Ville', 'Ciudad', 'Cidade', 'شہر', 'शहर', 'Lungsod', 'सहर', 'শহর', 'Bandar'],
+  cityAr: ['City in Arabic', 'المدينة بالعربية', 'Ville en arabe', 'Ciudad en árabe', 'Cidade em árabe', 'شہر عربی میں', 'शहर अरबी में', 'Lungsod sa Arabic', 'सहर अरबीमा', 'শহর আরবিতে', 'Bandar dalam bahasa Arab'],
+  hasWait: ['Has waiting', 'فيه طلبات بانتظار', 'Avec demandes en attente', 'Con pendientes', 'Com pendentes', 'انتظار والے', 'प्रतीक्षा वाले', 'May naghihintay', 'प्रतीक्षामा भएका', 'অপেক্ষমাণ আছে', 'Ada yang menunggu'],
+  qAll: ['Search races, finishers, accounts', 'ابحث في السباقات والمتسابقين والحسابات', 'Rechercher courses, classés, comptes', 'Buscar carreras, finalistas, cuentas', 'Pesquisar provas, classificados, contas', 'ریسیں، شرکاء، اکاؤنٹس تلاش کریں', 'दौड़ें, फिनिशर, खाते खोजें', 'Maghanap ng karera, nakatapos, account', 'दौड, फिनिसर, खाता खोज्नुहोस्', 'রেস, ফিনিশার, অ্যাকাউন্ট খুঁজুন', 'Cari perlumbaan, penamat, akaun'],
+  accounts: ['Accounts', 'الحسابات', 'Comptes', 'Cuentas', 'Contas', 'اکاؤنٹس', 'खाते', 'Mga account', 'खाताहरू', 'অ্যাকাউন্ট', 'Akaun'],
+  account: ['Account', 'الحساب', 'Compte', 'Cuenta', 'Conta', 'اکاؤنٹ', 'खाता', 'Account', 'खाता', 'অ্যাকাউন্ট', 'Akaun'],
+  phone: ['Mobile', 'الجوال', 'Mobile', 'Móvil', 'Telemóvel', 'موبائل', 'मोबाइल', 'Mobile', 'मोबाइल', 'মোবাইল', 'Telefon bimbit'],
+  noRes: ['Nothing found.', 'لا توجد نتائج.', 'Rien trouvé.', 'No se encontró nada.', 'Nada encontrado.', 'کچھ نہیں ملا۔', 'कुछ नहीं मिला।', 'Walang nakita.', 'केही भेटिएन।', 'কিছু পাওয়া যায়নি।', 'Tiada yang dijumpai.'],
+  noPosts: ['No posts yet.', 'لا توجد منشورات بعد.', 'Aucune publication pour le moment.', 'Aún no hay publicaciones.', 'Ainda não há publicações.', 'ابھی کوئی پوسٹ نہیں۔', 'अभी कोई पोस्ट नहीं।', 'Wala pang post.', 'अझै कुनै पोस्ट छैन।', 'এখনও কোনো পোস্ট নেই।', 'Belum ada siaran.'],
+  typeMore: ['Type more to narrow', 'اكتب أكثر لتضييق النتائج', 'Tapez plus pour affiner', 'Escribe más para acotar', 'Escreva mais para refinar', 'مزید لکھ کر محدود کریں', 'सीमित करने के लिए और लिखें', 'Mag-type pa para paliitin', 'साँघुरो पार्न थप टाइप गर्नुहोस्', 'সংকুচিত করতে আরও লিখুন', 'Taip lagi untuk mengecilkan'],
+  sureH: ['Sure matches', 'مطابقات مؤكدة', 'Correspondances sûres', 'Coincidencias seguras', 'Correspondências certas', 'یقینی مماثلتیں', 'पक्के मिलान', 'Mga siguradong tugma', 'पक्का मिलानहरू', 'নিশ্চিত মিল', 'Padanan pasti'],
+  approveN: ['Approve the {0} ticked', 'الموافقة على الـ {0} المحددة', 'Approuver les {0} cochés', 'Aprobar los {0} marcados', 'Aprovar os {0} marcados', '{0} منتخب منظور کریں', '{0} चुने हुए स्वीकृत करें', 'Aprubahan ang {0} na naka-tsek', '{0} छानिएका स्वीकृत गर्नुहोस्', '{0}টি চিহ্নিত অনুমোদন করুন', 'Luluskan {0} yang ditanda'],
+  selAll: ['Select all', 'تحديد الكل', 'Tout sélectionner', 'Seleccionar todo', 'Selecionar tudo', 'سب منتخب کریں', 'सभी चुनें', 'Piliin lahat', 'सबै छान्नुहोस्', 'সব নির্বাচন করুন', 'Pilih semua'],
+  selRow: ['Select {0}', 'تحديد {0}', 'Sélectionner {0}', 'Seleccionar {0}', 'Selecionar {0}', '{0} منتخب کریں', '{0} चुनें', 'Piliin si {0}', '{0} छान्नुहोस्', '{0} নির্বাচন করুন', 'Pilih {0}'],
+  nothingW: ['Nothing is waiting.', 'لا يوجد شيء بالانتظار.', 'Rien en attente.', 'No hay nada pendiente.', 'Nada a aguardar.', 'کچھ انتظار میں نہیں۔', 'कुछ भी प्रतीक्षा में नहीं।', 'Walang naghihintay.', 'केही प्रतीक्षामा छैन।', 'কিছুই অপেক্ষায় নেই।', 'Tiada yang menunggu.'],
+  suggested: ['Suggested', 'مقترح', 'Suggéré', 'Sugerido', 'Sugerido', 'تجویز کردہ', 'सुझाए गए', 'Iminumungkahi', 'सुझाइएको', 'প্রস্তাবিত', 'Dicadangkan'],
+  booked: ['Booked with us', 'حجز معنا', 'A réservé chez nous', 'Reservó con nosotros', 'Reservou connosco', 'ہمارے ساتھ بکنگ', 'हमारे साथ बुक किया', 'Nag-book sa amin', 'हामीसँग बुक गरेको', 'আমাদের সাথে বুক করেছেন', 'Menempah dengan kami'],
+  yes: ['Yes', 'نعم', 'Oui', 'Sí', 'Sim', 'ہاں', 'हाँ', 'Oo', 'हो', 'হ্যাঁ', 'Ya'],
+  no: ['No', 'لا', 'Non', 'No', 'Não', 'نہیں', 'नहीं', 'Hindi', 'होइन', 'না', 'Tidak'],
+  nat: ['Nationality', 'الجنسية', 'Nationalité', 'Nacionalidad', 'Nacionalidade', 'قومیت', 'राष्ट्रीयता', 'Nasyonalidad', 'राष्ट्रियता', 'জাতীয়তা', 'Kewarganegaraan'],
+  showMore: ['Show more', 'عرض المزيد', 'Afficher plus', 'Mostrar más', 'Mostrar mais', 'مزید دکھائیں', 'और दिखाएँ', 'Magpakita pa', 'थप देखाउनुहोस्', 'আরও দেখান', 'Tunjuk lagi'],
+  ticked: ['{0} ticked', '{0} محددة', '{0} cochés', '{0} marcados', '{0} marcados', '{0} منتخب', '{0} चुने गए', '{0} naka-tsek', '{0} छानिएका', '{0}টি চিহ্নিত', '{0} ditanda'],
+  unlinkedN: ['{0} unlinked', 'تم إلغاء ربط {0}', '{0} déliés', '{0} desvinculados', '{0} ligações removidas', '{0} کے لنک ہٹا دیے گئے', '{0} के लिंक हटाए गए', '{0} ang inalisan ng link', '{0} को लिङ्क हटाइयो', '{0}টির লিংক সরানো হয়েছে', '{0} dinyahpaut'],
+  badgeGive: ['Give finisher badge', 'منح شارة الإنجاز', 'Donner le badge de finisher', 'Dar insignia de finalista', 'Dar emblema de finalista', 'فنشر بیج دیں', 'फिनिशर बैज दें', 'Ibigay ang finisher badge', 'फिनिसर ब्याज दिनुहोस्', 'ফিনিশার ব্যাজ দিন', 'Beri lencana penamat'],
+  badgeTake: ['Take badge back', 'سحب الشارة', 'Reprendre le badge', 'Retirar insignia', 'Retirar emblema', 'بیج واپس لیں', 'बैज वापस लें', 'Bawiin ang badge', 'ब्याज फिर्ता लिनुहोस्', 'ব্যাজ ফিরিয়ে নিন', 'Ambil semula lencana'],
+  badgeGiven: ['Badge given: {0}', 'تم منح الشارة: {0}', 'Badge donné : {0}', 'Insignia dada: {0}', 'Emblema dado: {0}', 'بیج دیا گیا: {0}', 'बैज दिया गया: {0}', 'Naibigay ang badge: {0}', 'ब्याज दिइयो: {0}', 'ব্যাজ দেওয়া হয়েছে: {0}', 'Lencana diberi: {0}'],
+  badgeTaken: ['Badge taken back: {0}', 'تم سحب الشارة: {0}', 'Badge repris : {0}', 'Insignia retirada: {0}', 'Emblema retirado: {0}', 'بیج واپس لیا گیا: {0}', 'बैज वापस लिया गया: {0}', 'Binawi ang badge: {0}', 'ब्याज फिर्ता लिइयो: {0}', 'ব্যাজ ফিরিয়ে নেওয়া হয়েছে: {0}', 'Lencana diambil semula: {0}'],
+  openAcc: ['Open account', 'فتح الحساب', 'Ouvrir le compte', 'Abrir cuenta', 'Abrir conta', 'اکاؤنٹ کھولیں', 'खाता खोलें', 'Buksan ang account', 'खाता खोल्नुहोस्', 'অ্যাকাউন্ট খুলুন', 'Buka akaun'],
+  bookings: ['Bookings', 'الحجوزات', 'Réservations', 'Reservas', 'Reservas', 'بکنگز', 'बुकिंग', 'Mga booking', 'बुकिङहरू', 'বুকিং', 'Tempahan'],
+  wa: ['WhatsApp', 'واتساب', 'WhatsApp', 'WhatsApp', 'WhatsApp', 'واٹس ایپ', 'व्हाट्सऐप', 'WhatsApp', 'ह्वाट्सएप', 'হোয়াটসঅ্যাপ', 'WhatsApp'],
+  other: ['Other results', 'نتائج أخرى', 'Autres résultats', 'Otros resultados', 'Outros resultados', 'دیگر نتائج', 'अन्य परिणाम', 'Iba pang resulta', 'अन्य नतिजा', 'অন্যান্য ফলাফল', 'Keputusan lain'],
+  otherNone: ['No other results.', 'لا توجد نتائج أخرى.', 'Aucun autre résultat.', 'No hay otros resultados.', 'Sem outros resultados.', 'کوئی دوسرا نتیجہ نہیں۔', 'कोई अन्य परिणाम नहीं।', 'Walang ibang resulta.', 'अरू नतिजा छैन।', 'অন্য কোনো ফলাফল নেই।', 'Tiada keputusan lain.'],
+  move: ['Move to another account', 'نقل إلى حساب آخر', 'Déplacer vers un autre compte', 'Mover a otra cuenta', 'Mover para outra conta', 'دوسرے اکاؤنٹ میں منتقل کریں', 'दूसरे खाते में ले जाएँ', 'Ilipat sa ibang account', 'अर्को खातामा सार्नुहोस्', 'অন্য অ্যাকাউন্টে সরান', 'Pindah ke akaun lain'],
+  moved: ['Moved {0} to {1}', 'تم نقل {0} إلى {1}', '{0} déplacé vers {1}', '{0} movido a {1}', '{0} movido para {1}', '{0} کو {1} میں منتقل کر دیا گیا', '{0} को {1} में ले जाया गया', 'Nailipat si {0} kay {1}', '{0} लाई {1} मा सारियो', '{0}-কে {1}-এ সরানো হয়েছে', '{0} dipindah ke {1}'],
+  legsS: ['Legs', 'المراحل', 'Épreuves', 'Segmentos', 'Segmentos', 'مراحل', 'चरण', 'Mga bahagi', 'चरणहरू', 'ধাপ', 'Segmen'],
+  saveS: ['Save', 'حفظ', 'Enregistrer', 'Guardar', 'Guardar', 'محفوظ کریں', 'सहेजें', 'I-save', 'सेभ गर्नुहोस्', 'সংরক্ষণ করুন', 'Simpan'],
+  savedS: ['Saved', 'تم الحفظ', 'Enregistré', 'Guardado', 'Guardado', 'محفوظ ہو گیا', 'सहेजा गया', 'Na-save', 'सेभ भयो', 'সংরক্ষিত', 'Disimpan'],
+  editRow: ['Edit row', 'تعديل الصف', 'Modifier la ligne', 'Editar fila', 'Editar linha', 'قطار میں ترمیم', 'पंक्ति संपादित करें', 'I-edit ang hilera', 'पङ्क्ति सम्पादन', 'সারি সম্পাদনা', 'Edit baris'],
+  asRider: ['As the rider sees it', 'كما يراه العميل', 'Comme le client le voit', 'Como lo ve el cliente', 'Como o cliente vê', 'جیسا گاہک دیکھتا ہے', 'जैसा ग्राहक देखता है', 'Gaya ng nakikita ng customer', 'ग्राहकले देखेजस्तै', 'গ্রাহক যেমন দেখেন', 'Seperti pelanggan lihat'],
+  cert: ['Certificate', 'الشهادة', 'Certificat', 'Certificado', 'Certificado', 'سرٹیفکیٹ', 'प्रमाणपत्र', 'Sertipiko', 'प्रमाणपत्र', 'সনদ', 'Sijil'],
+  copy: ['Copy result', 'نسخ النتيجة', 'Copier le résultat', 'Copiar resultado', 'Copiar resultado', 'نتیجہ کاپی کریں', 'परिणाम कॉपी करें', 'Kopyahin ang resulta', 'नतिजा कपी गर्नुहोस्', 'ফলাফল কপি করুন', 'Salin keputusan'],
+  copied: ['Copied', 'تم النسخ', 'Copié', 'Copiado', 'Copiado', 'کاپی ہو گیا', 'कॉपी हो गया', 'Nakopya', 'कपी भयो', 'কপি হয়েছে', 'Disalin'],
+  tags: ['Tags', 'الوسوم', 'Étiquettes', 'Etiquetas', 'Etiquetas', 'ٹیگز', 'टैग', 'Mga tag', 'ट्यागहरू', 'ট্যাগ', 'Tag'],
+  linkedBy: ['Linked {0} by {1}', 'رُبط {0} بواسطة {1}', 'Lié le {0} par {1}', 'Vinculado el {0} por {1}', 'Ligado em {0} por {1}', '{0} کو {1} نے منسلک کیا', '{0} को {1} ने लिंक किया', 'Na-link noong {0} ni {1}', '{0} मा {1} ले जोड्नुभयो', '{0}-এ {1} যুক্ত করেছেন', 'Dipautkan pada {0} oleh {1}'],
+  srcClaim: ['Rider asked', 'طلب العميل', 'Demande du client', 'Lo pidió el cliente', 'Pedido do cliente', 'گاہک کی درخواست', 'ग्राहक का अनुरोध', 'Hiniling ng customer', 'ग्राहकको अनुरोध', 'গ্রাহকের অনুরোধ', 'Permintaan pelanggan'],
+  srcStaff: ['By staff', 'من الموظفين', 'Par l’équipe', 'Por el personal', 'Pela equipa', 'عملے کی طرف سے', 'स्टाफ़ द्वारा', 'Ng staff', 'कर्मचारीद्वारा', 'কর্মীর দ্বারা', 'Oleh kakitangan'],
+  srcSugg: ['Suggestion', 'اقتراح', 'Suggestion', 'Sugerencia', 'Sugestão', 'تجویز', 'सुझाव', 'Mungkahi', 'सुझाव', 'প্রস্তাব', 'Cadangan'],
+  close: ['Close', 'إغلاق', 'Fermer', 'Cerrar', 'Fechar', 'بند کریں', 'बंद करें', 'Isara', 'बन्द गर्नुहोस्', 'বন্ধ করুন', 'Tutup'],
+  sp_triathlon: ['Triathlon', 'ترايثلون', 'Triathlon', 'Triatlón', 'Triatlo', 'ٹرائتھلون', 'ट्रायथलॉन', 'Triathlon', 'ट्रायथलन', 'ট্রায়াথলন', 'Triatlon'],
+  sp_duathlon: ['Duathlon', 'دواثلون', 'Duathlon', 'Duatlón', 'Duatlo', 'ڈوآتھلون', 'डुएथलॉन', 'Duathlon', 'डुएथलन', 'ডুয়াথলন', 'Duatlon'],
+  sp_aquathlon: ['Aquathlon', 'أكواثلون', 'Aquathlon', 'Acuatlón', 'Aquatlo', 'ایکواتھلون', 'एक्वाथलॉन', 'Aquathlon', 'एक्वाथलन', 'অ্যাকুয়াথলন', 'Akuatlon'],
+  sp_running: ['Running', 'الجري', 'Course à pied', 'Carrera a pie', 'Corrida', 'دوڑ', 'दौड़', 'Pagtakbo', 'दौड', 'দৌড়', 'Larian'],
+  sp_cycling: ['Cycling', 'الدراجات', 'Cyclisme', 'Ciclismo', 'Ciclismo', 'سائیکلنگ', 'साइक्लिंग', 'Pagbibisikleta', 'साइक्लिङ', 'সাইক্লিং', 'Berbasikal'],
+  sp_swimming: ['Swimming', 'السباحة', 'Natation', 'Natación', 'Natação', 'تیراکی', 'तैराकी', 'Paglangoy', 'पौडी', 'সাঁতার', 'Renang'],
+  sp_fitness: ['Fitness', 'اللياقة', 'Fitness', 'Fitness', 'Fitness', 'فٹنس', 'फिटनेस', 'Fitness', 'फिटनेस', 'ফিটনেস', 'Kecergasan'],
+  sp_other: ['Other', 'أخرى', 'Autre', 'Otro', 'Outro', 'دیگر', 'अन्य', 'Iba pa', 'अन्य', 'অন্যান্য', 'Lain-lain'],
 };
 function _rxT(k, a, b) { const row = RXM_T[k] || [k], i = RXM_LANGS.indexOf(S.lang); let w = row[i < 0 ? 0 : i] || row[0]; if (a != null) w = w.replace('{0}', a); if (b != null) w = w.replace('{1}', b); return w; }
 function _rxD() { return window._rsxmDeps || {}; }
@@ -196,15 +279,6 @@ async function _rxBigSugg() {
   if (_rxM() !== M || !a || a.error || !Array.isArray(a.data)) return;
   if (_rxBigAdd(M, a.data.map((x) => x && x.row))) _rxDraw();
 }
-function _rxBigFind(v) {
-  const M = _rxM(), q = String(v || '').trim().slice(0, 60);
-  clearTimeout(M.bigT); if (q.length < 2) return;
-  M.bigT = setTimeout(async () => {
-    const a = await _rxRpc('result_rows', { p_rid: M.id, p: { q, lim: 60 } });
-    if (_rxM() !== M || !a || a.error || !a.data || !a.data.ok) return;
-    if (_rxBigAdd(M, a.data.rows)) _rxDraw();
-  }, 350);
-}
 function _rxLegKeys(M, k) {
   const c = M.d.contests.find((x) => x.k === k), seen = new Set(c ? c.legs : []);
   for (const r of M.d.rows) if (r.k === k) for (const lk of Object.keys(r.legs)) seen.add(lk);
@@ -227,8 +301,18 @@ async function _rsxmOpen() {
   if (M.big) M.tab = 'links';
   M.linksOk = !!(l && !l.error && l.data); M.links = M.linksOk && Array.isArray(l.data.links) ? l.data.links : [];
   M.k = ''; M.q = ''; M.f = ''; M.sg = null; M.hide = new Set();
+  // the Finishers table (2026-12-10): its contest, gender, age group, nationality and booked filters, its sort, its ticks
+  M.fk = M.big && M.d.contests.length ? M.d.contests[0].k : ''; M.fg = ''; M.fag = ''; M.fnat = ''; M.fbk = ''; M.so = { k: M.big ? 'r' : '', dir: 'asc' }; M.lim = 100; M.tick = new Set(); M.open = M.pin || '';
+  if (M.pin && M.big && !M.d.rows.some((r) => r.id === M.pin)) { // a big race opened on a row a search found: that row is read
+    const a = await _rxRpc('result_rows', { p_rid: M.id, p: { ids: [M.pin] } });
+    if (_rxM() !== M) return;
+    if (a && !a.error && a.data && a.data.ok) _rxBigAdd(M, a.data.rows);
+  }
   if (!M.d.rows.length && M.tab === 'links' && !M.big) M.tab = 'import';
-  _rxDraw(); _rxBooked(); _rxBadges(); if (M.big) _rxBigSugg();
+  const then = M.then || ''; M.then = '';
+  if (/^edit:/.test(then) && !M.big) { const i = M.d.rows.findIndex((r) => r.id === then.slice(5)); if (i >= 0) { M.tab = 'edit'; _rxDraw(); _rxRowEdit(String(i)); } }
+  _rxDraw(); _rxBooked(); _rxBadges(); if (M.big) { _rxBigSugg(); _rzBigLoad(true); }
+  if (then === 'exp') _rzExpOpen();
 }
 async function _rxLinksLoad() {
   const M = _rxM(), l = await _rxRpc('staff_result_links', { p_rid: M.id });
@@ -297,15 +381,15 @@ function _rsxmHtml() {
   if (M.busy && !M.post) return sk ? sk() : '';
   if (M.err && !M.post) return `<div class="rxm-top"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_rxBack')}">${esc(_rxT('back'))}</button></div><p class="cu-acc-err" role="alert">${esc(M.err)}</p>`;
   if (!M.post) return sk ? sk() : ''; // opened again after Back: the file is already here and the page draws before the race is read
-  const tab = (k) => `<button type="button" role="tab" class="rxm-tab" aria-selected="${M.tab === k}" data-on-click="${_on('_rxTab', k)}">${esc(_rxT(k === 'links' ? 'links' : k === 'edit' ? 'results' : 'imp'))}</button>`;
-  const nL = M.links.filter((l) => l.status === 'linked').length;
+  const tab = (k) => `<button type="button" role="tab" class="rxm-tab" data-tab="${k}" aria-selected="${M.tab === k}" data-on-click="${_on('_rxTab', k)}">${esc(_rxT(k === 'links' ? 'fin' : k === 'edit' ? 'results' : 'imp'))}</button>`;
+  const has = M.big || M.d.rows.length > 0, exp = has && M.linksOk && typeof _can === 'function' && _can('export');
   return `<div class="rxm-top"><button type="button" class="btn-sm btn-secondary rxm-back" data-on-click="${_on('_rxBack')}">${esc(M.sure === 'leave' ? _rxT('leaveSure') : _rxT('back'))}</button>
-      ${M.d.rows.length ? `<button type="button" class="btn-sm btn-secondary rxm-view" data-on-click="${_on('_rxView')}">${esc(_rxT('view'))}</button>` : ''}</div>
+      <span class="rxm-top-r">${has ? `<button type="button" class="btn-sm btn-secondary rxm-view" data-on-click="${_on('_rxSee')}">${esc(_rxT('view'))}</button>` : ''}${exp ? `<button type="button" class="btn-sm btn-secondary rzf-exp" data-on-click="${_on('_rzExpOpen')}">${esc(_rxT('exp'))}</button>` : ''}</span></div>
     <h2 class="rxm-title"><bdi>${esc((S.lang === 'ar' && M.post.title_ar) || M.post.title || '')}</bdi></h2>
-    <div class="am-meta rxm-meta">${esc(_rxT('n', M.big ? M.bigN : M.d.rows.length))} · ${esc(_rxT('nLinked', nL))}${M.dirty ? ` · <strong class="rxm-dirty">${esc(_rxT('unsaved'))}</strong>` : ''}</div>
+    <div class="rzg rxm-meta">${_rzFigs(M)}${M.dirty ? `<strong class="rxm-dirty">${esc(_rxT('unsaved'))}</strong>` : ''}</div>
     <div class="rxm-tabs" role="tablist">${tab('links')}${M.big ? '' : tab('edit') + tab('import')}</div>
     ${M.err ? `<p class="cu-acc-err" role="alert">${esc(M.err)}</p>` : ''}
-    <div class="rxm-body">${M.tab === 'links' ? _rxLinksHtml(M) : M.tab === 'edit' ? _rxEditHtml(M) : _rxImpHtml(M)}</div>`;
+    <div class="rxm-body">${M.tab === 'links' ? _rzFinHtml(M) : M.tab === 'edit' ? _rxEditHtml(M) : _rxImpHtml(M)}</div>`;
 }
 function _rxDraw() {
   const h = document.getElementById('rsxm'); if (!h) return;
@@ -319,70 +403,28 @@ function _rxBack() {
   if (M.dirty && M.sure !== 'leave') { M.sure = 'leave'; _rxDraw(); return; }
   const f = _rxD().back; if (f) f();
 }
-function _rxView() { const M = _rxM(), f = _rxD().view; if (f) f(M.id, { ...M.post, detailed: true, detail: M.d, mine: null, photo_url: null }); }
+function _rxSee() { const M = _rxM(), f = _rxD().view; if (f) f(M.id, { ...M.post, detailed: true, detail: M.big ? M.post.detail : M.d, mine: null, photo_url: null }); }
 function _rxCan() { const d = _rxD(); if (d.canEdit && !d.canEdit()) { if (d.ro) d.ro(); return false; } return true; }
 function _rxSay(msg) { const d = _rxD(); try { if (d.log) d.log(msg, { k: 'results', e: 'results', id: String(_rxM().id) }); if (d.toast) d.toast(msg, 'success'); } catch (_) {} }
 function _rxRowLine(row, c) { return `<bdi>${esc(row.n)}</bdi> <span class="am-meta">${esc(_rxCName(c))}${row.b ? ' · ' + esc(_rxT('bib')) + ' <bdi dir="ltr">' + esc(row.b) + '</bdi>' : ''}${row.ag ? ' · <bdi dir="ltr">' + esc(row.ag) + '</bdi>' : ''}${row.t ? ' · <bdi dir="ltr">' + esc(row.t) + '</bdi>' : ''}${row.w ? ' · ' + esc(_rxT('withP')).replace('{0}', '<bdi>' + esc(row.w) + '</bdi>') : ''}</span>`; }
 function _rxAccLine(a) { const ph = String(a.phone || ''); return `<bdi>${esc(a.name || '')}</bdi>${ph ? ` <span class="am-meta" dir="ltr">${esc(ph)}</span>` : ''}`; }
 
 // ── Links ──────────────────────────────────────────────────────────────────────────────────────────
-function _rxLinksHtml(M) {
-  if (!M.linksOk) return `<p class="am-meta">${esc(_rxT('noDb'))}</p>`;
-  if (!M.d.rows.length && !M.big) return `<p class="am-meta">${esc(_rxT('noRace'))}</p>`;
-  const rowOf = (id) => M.d.rows.find((r) => r.id === id), conOf = (r) => M.d.contests.find((c) => c.k === r.k) || { k: r.k, name: r.k, legs: [] };
-  const claims = M.links.filter((l) => l.status === 'claimed').map((l) => ({ l, r: rowOf(l.row) })).filter((x) => x.r);
-  const sg = _rxSugg(M), sure = sg.filter((x) => x.sure);
-  const badge = `<div class="form-group rxm-badge"><label for="rxm-badge">${esc(_rxT('badge'))}</label><select id="rxm-badge" data-on-change="${_on('_rxBadge', _P('value'))}">
-      <option value="">${esc(_rxT('badgeNone'))}</option>${(M.badges || (M.badge ? [{ id: M.badge, name: M.badge }] : [])).map((b) => `<option value="${esc(b.id)}"${b.id === M.badge ? ' selected' : ''}>${esc((S.lang === 'ar' && b.name_ar) || b.name || b.slug || b.id)}</option>`).join('')}</select></div>`;
-  const claimHtml = claims.length ? `<section class="rxm-sec rxm-claims"><h3>${esc(_rxT('claims'))} <span class="tsm-chip tsm-c-pending">${claims.length}</span></h3>
-      ${claims.map(({ l, r }) => `<div class="rxm-card" data-link="${esc(String(l.id))}"><div class="rxm-pair"><div>${_rxAccLine(l)}</div><div>${_rxRowLine(r, conOf(r))}${l.legs && l.legs.length ? ` <span class="tsm-chip">${l.legs.map((k) => esc(_rxLegName(k))).join(' · ')}</span>` : ''}</div></div>
-        <div class="tsm-acts"><button type="button" class="btn-sm btn-primary rxm-ok" data-on-click="${_on('_rxDecide', String(l.id), 'linked')}">${esc(_rxT('approve'))}</button>
-          <button type="button" class="btn-sm btn-secondary rxm-no" data-on-click="${_on('_rxDecide', String(l.id), 'declined')}">${esc(_rxT('decline'))}</button></div></div>`).join('')}</section>` : '';
-  const chip = (on, k, a) => (on ? `<span class="tsm-chip${/No$|Two$/.test(k) ? ' rxm-warn' : ''}">${esc(_rxT(k, a))}</span>` : '');
-  const sgHtml = sg.length ? `<section class="rxm-sec rxm-sugg"><h3>${esc(_rxT('sugg'))} <span class="tsm-chip">${sg.length}</span></h3><p class="am-meta">${esc(_rxT('suggHelp'))}</p>
-      ${sure.length > 1 ? `<button type="button" class="btn-sm btn-primary rxm-all" data-on-click="${_on('_rxBulk')}">${esc(_rxT('linkAll', sure.length))}</button>` : ''}
-      ${sg.slice(0, 60).map((x) => `<div class="rxm-card${x.sure ? ' rxm-sure' : ''}" data-row="${esc(x.row.id)}" data-cust="${esc(String(x.a.id))}"><div class="rxm-pair"><div>${_rxRowLine(x.row, x.c)}</div><div>${_rxAccLine(x.a)}</div></div>
-        <div class="rxm-why">${chip(x.exact, 'rName')}${chip(!x.exact, 'rNear')}${chip(x.twins > 1, 'rTwo', x.twins)}${chip(x.bk, 'rBooked')}${chip(x.race, 'rRace')}${chip(x.gen > 0, 'rGen')}${chip(x.gen < 0, 'rGenNo')}${chip(x.age > 0, 'rAge')}${chip(x.age < 0, 'rAgeNo')}</div>
-        <div class="tsm-acts"><button type="button" class="btn-sm ${x.sure ? 'btn-primary' : 'btn-secondary'} rxm-ok" data-on-click="${_on('_rxLink', x.row.id, String(x.a.id), 'suggest')}">${esc(_rxT('link'))}</button>
-          <button type="button" class="btn-sm btn-secondary rxm-no" data-on-click="${_on('_rxSkip', x.row.id, String(x.a.id))}">${esc(_rxT('skip'))}</button></div></div>`).join('')}</section>` : '';
-  // every finisher
-  const q = _rxFold(M.q), byRow = new Map(); for (const l of M.links) if (l.status === 'linked') (byRow.get(l.row) || byRow.set(l.row, []).get(l.row)).push(l);
-  const rows = M.d.rows.filter((r) => (!M.k || r.k === M.k) && (M.f === 'un' ? !byRow.has(r.id) : M.f === 'ln' ? byRow.has(r.id) : true)
-    && (!q || _rxFold(r.n).includes(q) || (/^\d+$/.test(q) && r.b.startsWith(q)) || (byRow.get(r.id) || []).some((l) => _rxFold(l.name).includes(q)))).slice(0, 400);
-  const fb = (v, k) => `<button type="button" class="rxm-f" aria-pressed="${M.f === v}" data-on-click="${_on('_rxSet', 'f', v)}">${esc(_rxT(k))}</button>`;
-  const list = `<section class="rxm-sec rxm-rows"><h3>${esc(_rxT('all'))}</h3>
-      <div class="rxm-bar"><input id="rxm-q" type="search" placeholder="${esc(_rxT('search'))}" aria-label="${esc(_rxT('search'))}" value="${esc(M.q)}" data-on-input="${_on('_rxSet', 'q', _P('value'))}">
-        <select aria-label="${esc(_rxT('contest'))}" data-on-change="${_on('_rxSet', 'k', _P('value'))}"><option value="">${esc(_rxT('allC'))}</option>${M.d.contests.map((c) => `<option value="${esc(c.k)}"${M.k === c.k ? ' selected' : ''}>${esc(_rxCName(c))}</option>`).join('')}</select>
-        <span class="rxm-fs" role="group">${fb('', 'everyone')}${fb('un', 'onlyUn')}${fb('ln', 'onlyLn')}</span></div>
-      <div class="rxm-list">${rows.map((r) => _rxRowHtml(M, r, conOf(r), byRow.get(r.id) || [])).join('')}</div></section>`;
-  return badge + claimHtml + sgHtml + list;
-}
-function _rxRowHtml(M, r, c, ls) {
-  if (c.team) return _rxTeamHtml(M, r, c, ls);
-  const open = M.pick && M.pick.row === r.id;
-  return `<div class="rxm-row${ls.length ? ' rxm-on' : ''}" data-row="${esc(r.id)}"><div class="rxm-row-h"><span class="rxm-pl">${esc(String(r.r || '–'))}</span><div class="rxm-row-t">${_rxRowLine(r, c)}
-        ${ls.map((l) => `<div class="rxm-acc">${_rxIc('person', 14)} ${_rxAccLine(l)}${l.seen ? ` <span class="am-meta">${esc(_rxT('seen'))}</span>` : ''}
-          <button type="button" class="btn-sm ${M.sure === 'un|' + l.id ? 'btn-red' : 'btn-secondary'} rxm-un" data-on-click="${_on('_rxUnlink', String(l.id))}">${esc(_rxT(M.sure === 'un|' + l.id ? 'unlinkSure' : 'unlink'))}</button></div>`).join('')}</div>
-      <button type="button" class="btn-sm btn-secondary rxm-pick" aria-expanded="${!!open}" data-on-click="${_on('_rxPick', r.id, '')}">${esc(_rxT(ls.length ? 'edit' : 'linkAcc'))}</button></div>
-    ${open ? _rxPickHtml(M, r, c, ls) : ''}</div>`;
-}
 // A team's row (the user, 2026-12-07: "allow staff to associate a leg of the team race ... to an account and to
 // associate/link the team to the 2 or 3 accounts who participated"): a line per leg with its time and who did it. An
 // empty leg takes an account (Link an account: the team's other members and the relay's bookers first, then any account);
 // an account may hold more than one leg, so a team is two or three accounts. Unlink takes one leg off an account: with
 // no leg left, the account is off the team.
 function _rxTeamLegs(M, r) { const c = M.d.contests.find((x) => x.k === r.k), at = (k) => { const i = c ? c.legs.indexOf(k) : -1; if (i >= 0) return i; const j = RX_LEGS.indexOf(k); return 100 + (j < 0 ? RX_LEGS.length : j); }; return Object.keys(r.legs).sort((a, b) => at(a) - at(b)); }
-function _rxTeamHtml(M, r, c, ls) {
-  const legKs = _rxTeamLegs(M, r), done = legKs.filter((k) => ls.some((l) => (l.legs || []).includes(k))).length;
-  return `<div class="rxm-row rxm-team${ls.length ? ' rxm-on' : ''}" data-row="${esc(r.id)}"><div class="rxm-row-h"><span class="rxm-pl">${esc(String(r.r || '–'))}</span><div class="rxm-row-t">${_rxRowLine(r, c)}
-      <div class="am-meta rxm-teamn">${esc(_rxT('teamN', done, legKs.length))}</div></div></div>
-    <div class="rxm-slots">${legKs.map((k) => {
+function _rxSlotsHtml(M, r, c, ls) {
+  const legKs = _rxTeamLegs(M, r), ro = _rzRo();
+  return `<div class="rxm-slots">${legKs.map((k) => {
       const who = ls.filter((l) => (l.legs || []).includes(k)), open = M.pick && M.pick.row === r.id && M.pick.leg === k;
       return `<div class="rxm-slot${who.length ? ' rxm-on' : ''}" data-leg="${esc(k)}"><div class="rxm-slot-h"><span class="rxm-slot-k">${esc(_rxLegName(k))} <bdi dir="ltr" class="am-meta">${esc((r.legs[k] || [''])[0])}</bdi></span>
           <div class="rxm-slot-who">${who.map((l) => { const key = 'leg|' + l.id + '|' + k; return `<div class="rxm-acc">${_rxIc('person', 14)} ${_rxAccLine(l)}${l.seen ? ` <span class="am-meta">${esc(_rxT('seen'))}</span>` : ''}
-              <button type="button" class="btn-sm ${M.sure === key ? 'btn-red' : 'btn-secondary'} rxm-un" data-on-click="${_on('_rxLegOff', String(l.id), k)}">${esc(_rxT(M.sure === key ? 'unlinkSure' : 'unlink'))}</button></div>`; }).join('')}
-            ${who.length ? '' : `<button type="button" class="btn-sm btn-secondary rxm-pick" aria-expanded="${!!open}" data-on-click="${_on('_rxPick', r.id, k)}">${esc(_rxT('linkAcc'))}</button>`}</div></div>
-        ${open ? _rxPickHtml(M, r, c, ls) : ''}</div>`; }).join('')}</div></div>`;
+              ${ro ? '' : `<button type="button" class="btn-sm ${M.sure === key ? 'btn-red' : 'btn-secondary'} rxm-un" data-on-click="${_on('_rxLegOff', String(l.id), k)}">${esc(_rxT(M.sure === key ? 'unlinkSure' : 'unlink'))}</button>`}</div>`; }).join('')}
+            ${who.length || ro ? '' : `<button type="button" class="btn-sm btn-secondary rxm-pick" aria-expanded="${!!open}" data-on-click="${_on('_rxPick', r.id, k)}">${esc(_rxT('linkAcc'))}</button>`}</div></div>
+        ${open ? _rxPickHtml(M, r, c, ls) : ''}</div>`; }).join('')}</div>`;
 }
 // The account picker: under an individual's row (its proposals first), or under a team's leg (the team's other members and
 // the relay's bookers first); typing searches every account on the device by name or mobile.
@@ -405,7 +447,7 @@ function _rxPickHtml(M, r, c, ls) {
     <div class="rxm-cands">${cand.length ? cand.map((x) => `<div class="rxm-cand" data-cust="${esc(String(x.a.id))}"><div>${_rxAccLine(x.a)}${x.why ? ` <span class="tsm-chip">${esc(x.why)}</span>` : ''}</div>
       <button type="button" class="btn-sm btn-primary rxm-ok" data-on-click="${_on('_rxLink', r.id, String(x.a.id), 'staff')}">${esc(_rxT('link'))}</button></div>`).join('') : (q.length >= 2 || digits.length >= 4 ? `<p class="am-meta">${esc(_rxT('noAcc'))}</p>` : '')}</div></div>`;
 }
-function _rxSet(k, v) { const M = _rxM(); M[k] = v; M.sure = ''; _rxDraw(); if (k === 'q' && M.big) _rxBigFind(v); }
+function _rxSet(k, v) { const M = _rxM(); M[k] = v; M.sure = ''; _rxDraw(); }
 function _rxPick(rowId, leg) { const M = _rxM(), k = String(leg || ''); M.sure = ''; M.pick = M.pick && M.pick.row === rowId && M.pick.leg === k ? null : { row: rowId, leg: k, q: '', err: '', taken: null }; _rxDraw(); if (M.pick) { const i = document.getElementById('rxm-pq'); if (i) try { i.focus({ preventScroll: true }); } catch (_) {} } }
 function _rxPickQ(v) { const M = _rxM(); if (!M.pick) return; M.pick.q = String(v || '').slice(0, 60); M.pick.err = ''; M.pick.taken = null; _rxDraw(); }
 function _rxSkip(rowId, custId) { const M = _rxM(); M.hide.add(rowId + '|' + custId); M.sg = null; _rxDraw(); }
@@ -513,7 +555,7 @@ function _rxEditHtml(M) {
       <tbody>${rows.map(({ r, i }) => `<tr data-i="${i}"${linked.has(r.id) ? ' class="rxm-on"' : ''}><td>${esc(String(r.r || '–'))}</td><td dir="ltr">${esc(r.b)}</td><td><bdi>${esc(r.n)}</bdi></td>${c.team ? '' : `<td dir="ltr">${esc(r.ag)}</td>`}${legKs.map((k) => `<td dir="ltr">${esc((r.legs[k] || [''])[0])}</td>`).join('')}<td dir="ltr"><strong>${esc(r.t)}</strong></td>
         <td><button type="button" class="btn-sm btn-secondary rxm-ed" data-on-click="${_on('_rxRowEdit', String(i))}">${esc(_rxT('edit'))}</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="am-meta">${esc(_rxT('noRace'))}</p>`}`;
 }
-function _rxIn(id, label, val, attrs) { return `<div class="form-group"><label for="${id}">${esc(label)}</label><input id="${id}" ${attrs || 'type="text"'} value="${esc(val == null ? '' : String(val))}" data-on-input="${_on('_rxField', id, _P('value'))}"></div>`; }
+function _rxInp(id, label, val, attrs) { return `<div class="form-group"><label for="${id}">${esc(label)}</label><input id="${id}" ${attrs || 'type="text"'} value="${esc(val == null ? '' : String(val))}" data-on-input="${_on('_rxField', id, _P('value'))}"></div>`; }
 function _rxField(id, v) { const M = _rxM(), F = M.ed ? M.ed.f : M.edC ? M.edC.f : null; if (F) F[id] = v; }
 function _rxRowEdit(i) {
   const M = _rxM(), n = Number(i), r = n >= 0 ? M.d.rows[n] : null, c = M.d.contests.find((x) => x.k === (r ? r.k : M.k)); if (!c) return;
@@ -525,16 +567,16 @@ function _rxRowEdit(i) {
 }
 function _rxRowForm(M) {
   const E = M.ed, F = E.f, c = M.d.contests.find((x) => x.k === F['rx-k']) || M.d.contests[0];
-  return `<div class="rxm-form"><div class="rsx-2"><div class="form-group"><label for="rx-k">${esc(_rxT('contest'))}</label><select id="rx-k" data-on-change="${_on('_rxField', 'rx-k', _P('value'))}">${M.d.contests.map((x) => `<option value="${esc(x.k)}"${F['rx-k'] === x.k ? ' selected' : ''}>${esc(_rxCName(x))}</option>`).join('')}</select></div>${_rxIn('rx-b', _rxT('bib'), F['rx-b'], 'type="text" maxlength="12" dir="ltr"')}</div>
-    ${_rxIn('rx-n', _rxT(c.team ? 'team' : 'name'), F['rx-n'], 'type="text" maxlength="120"')}
-    <div class="rsx-2">${_rxIn('rx-ag', _rxT('ag'), F['rx-ag'], 'type="text" maxlength="30" dir="ltr"')}<div class="form-group"><label for="rx-g">${esc(_rxT('gender'))}</label><select id="rx-g" data-on-change="${_on('_rxField', 'rx-g', _P('value'))}"><option value="">–</option><option value="F"${F['rx-g'] === 'F' ? ' selected' : ''}>${esc(_rxT('f'))}</option><option value="M"${F['rx-g'] === 'M' ? ' selected' : ''}>${esc(_rxT('m'))}</option></select></div></div>
-    <div class="rsx-2">${_rxIn('rx-t', _rxT('time'), F['rx-t'], 'type="text" maxlength="20" dir="ltr" placeholder="1:23:45"')}${_rxIn('rx-r', _rxT('place'), F['rx-r'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div>
-    <div class="rsx-2">${_rxIn('rx-gr', _rxT('gr'), F['rx-gr'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}${_rxIn('rx-ar', _rxT('ar'), F['rx-ar'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div>
-    <div class="rsx-2">${_rxIn('rx-ct', _rxT('chip'), F['rx-ct'], 'type="text" maxlength="20" dir="ltr"')}${_rxIn('rx-p', _rxT('legP'), F['rx-p'], 'type="text" maxlength="30" dir="ltr"')}</div>
-    <div class="rsx-2">${_rxIn('rx-nat', _rxT('nat2'), F['rx-nat'], 'type="text" maxlength="2" dir="ltr" placeholder="SA"')}${_rxIn('rx-an', _rxT('agN'), F['rx-an'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div>
-    <div class="rsx-2">${_rxIn('rx-lc', _rxT('lapsR'), F['rx-lc'], 'type="text" inputmode="numeric" maxlength="3" dir="ltr"')}</div>
-    ${E.legKs.map((k) => `<fieldset class="form-group rsx-fs rxm-legfs"><legend>${esc(_rxLegName(k))}</legend><div class="rxm-4">${_rxIn('rx-l-' + k + '-0', _rxT('legT'), F['rx-l-' + k + '-0'], 'type="text" maxlength="20" dir="ltr"')}${_rxIn('rx-l-' + k + '-1', _rxT('legP'), F['rx-l-' + k + '-1'], 'type="text" maxlength="30" dir="ltr"')}${_rxIn('rx-l-' + k + '-2', _rxT('legR'), F['rx-l-' + k + '-2'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}${_rxIn('rx-l-' + k + '-3', _rxT('legA'), F['rx-l-' + k + '-3'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div></fieldset>`).join('')}
-    ${_rxIn('rx-x', _rxT('orgId'), F['rx-x'], 'type="text" maxlength="40" dir="ltr"')}
+  return `<div class="rxm-form"><div class="rsx-2"><div class="form-group"><label for="rx-k">${esc(_rxT('contest'))}</label><select id="rx-k" data-on-change="${_on('_rxField', 'rx-k', _P('value'))}">${M.d.contests.map((x) => `<option value="${esc(x.k)}"${F['rx-k'] === x.k ? ' selected' : ''}>${esc(_rxCName(x))}</option>`).join('')}</select></div>${_rxInp('rx-b', _rxT('bib'), F['rx-b'], 'type="text" maxlength="12" dir="ltr"')}</div>
+    ${_rxInp('rx-n', _rxT(c.team ? 'team' : 'name'), F['rx-n'], 'type="text" maxlength="120"')}
+    <div class="rsx-2">${_rxInp('rx-ag', _rxT('ag'), F['rx-ag'], 'type="text" maxlength="30" dir="ltr"')}<div class="form-group"><label for="rx-g">${esc(_rxT('gender'))}</label><select id="rx-g" data-on-change="${_on('_rxField', 'rx-g', _P('value'))}"><option value="">–</option><option value="F"${F['rx-g'] === 'F' ? ' selected' : ''}>${esc(_rxT('f'))}</option><option value="M"${F['rx-g'] === 'M' ? ' selected' : ''}>${esc(_rxT('m'))}</option></select></div></div>
+    <div class="rsx-2">${_rxInp('rx-t', _rxT('time'), F['rx-t'], 'type="text" maxlength="20" dir="ltr" placeholder="1:23:45"')}${_rxInp('rx-r', _rxT('place'), F['rx-r'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div>
+    <div class="rsx-2">${_rxInp('rx-gr', _rxT('gr'), F['rx-gr'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}${_rxInp('rx-ar', _rxT('ar'), F['rx-ar'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div>
+    <div class="rsx-2">${_rxInp('rx-ct', _rxT('chip'), F['rx-ct'], 'type="text" maxlength="20" dir="ltr"')}${_rxInp('rx-p', _rxT('legP'), F['rx-p'], 'type="text" maxlength="30" dir="ltr"')}</div>
+    <div class="rsx-2">${_rxInp('rx-nat', _rxT('nat2'), F['rx-nat'], 'type="text" maxlength="2" dir="ltr" placeholder="SA"')}${_rxInp('rx-an', _rxT('agN'), F['rx-an'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div>
+    <div class="rsx-2">${_rxInp('rx-lc', _rxT('lapsR'), F['rx-lc'], 'type="text" inputmode="numeric" maxlength="3" dir="ltr"')}</div>
+    ${E.legKs.map((k) => `<fieldset class="form-group rsx-fs rxm-legfs"><legend>${esc(_rxLegName(k))}</legend><div class="rxm-4">${_rxInp('rx-l-' + k + '-0', _rxT('legT'), F['rx-l-' + k + '-0'], 'type="text" maxlength="20" dir="ltr"')}${_rxInp('rx-l-' + k + '-1', _rxT('legP'), F['rx-l-' + k + '-1'], 'type="text" maxlength="30" dir="ltr"')}${_rxInp('rx-l-' + k + '-2', _rxT('legR'), F['rx-l-' + k + '-2'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}${_rxInp('rx-l-' + k + '-3', _rxT('legA'), F['rx-l-' + k + '-3'], 'type="text" inputmode="numeric" maxlength="5" dir="ltr"')}</div></fieldset>`).join('')}
+    ${_rxInp('rx-x', _rxT('orgId'), F['rx-x'], 'type="text" maxlength="40" dir="ltr"')}
     ${M.err ? `<p class="cu-acc-err" role="alert">${esc(M.err)}</p>` : ''}
     <div class="tsm-acts"><button type="button" class="btn-primary rxm-rowok" data-on-click="${_on('_rxRowOk')}">${esc(_rxT('ok'))}</button>
       <button type="button" class="btn-secondary" data-on-click="${_on('_rxRowCancel')}">${esc(_rxT('cancel'))}</button>
@@ -561,11 +603,11 @@ function _rxConEdit(k) {
 }
 function _rxConForm(M) {
   const E = M.edC, F = E.f, n = E.k ? M.d.rows.filter((r) => r.k === E.k).length : 0;
-  return `<div class="rxm-form"><div class="rsx-2">${_rxIn('rc-name', _rxT('cName'), F['rc-name'], 'type="text" maxlength="80"')}${_rxIn('rc-name_ar', _rxT('cNameAr'), F['rc-name_ar'], 'type="text" maxlength="80" dir="rtl"')}</div>
+  return `<div class="rxm-form"><div class="rsx-2">${_rxInp('rc-name', _rxT('cName'), F['rc-name'], 'type="text" maxlength="80"')}${_rxInp('rc-name_ar', _rxT('cNameAr'), F['rc-name_ar'], 'type="text" maxlength="80" dir="rtl"')}</div>
     <label class="rsx-chk"><input type="checkbox" id="rc-team"${F['rc-team'] ? ' checked' : ''} data-on-change="${_on('_rxField', 'rc-team', _P('checked'))}"> <span>${esc(_rxT('cTeam'))}</span></label>
-    ${_rxIn('rc-d', _rxT('cDist'), F['rc-d'], 'type="text" maxlength="60"')}${_rxIn('rc-legs', _rxT('cLegs'), F['rc-legs'], 'type="text" maxlength="160" dir="ltr"')}
-    ${_rxIn('rc-at', _rxT('cAt'), F['rc-at'], 'type="text" maxlength="8" dir="ltr" placeholder="19:15:00"')}${_rxIn('rc-lc', _rxT('lapsC'), F['rc-lc'], 'type="text" inputmode="numeric" maxlength="3" dir="ltr"')}
-    ${_rxIn('rc-link', _rxT('cLink'), F['rc-link'], 'type="url" maxlength="500" dir="ltr" placeholder="https://"')}${_rxIn('rc-cert', _rxT('cCert'), F['rc-cert'], 'type="url" maxlength="500" dir="ltr" placeholder="https://"')}
+    ${_rxInp('rc-d', _rxT('cDist'), F['rc-d'], 'type="text" maxlength="60"')}${_rxInp('rc-legs', _rxT('cLegs'), F['rc-legs'], 'type="text" maxlength="160" dir="ltr"')}
+    ${_rxInp('rc-at', _rxT('cAt'), F['rc-at'], 'type="text" maxlength="8" dir="ltr" placeholder="19:15:00"')}${_rxInp('rc-lc', _rxT('lapsC'), F['rc-lc'], 'type="text" inputmode="numeric" maxlength="3" dir="ltr"')}
+    ${_rxInp('rc-link', _rxT('cLink'), F['rc-link'], 'type="url" maxlength="500" dir="ltr" placeholder="https://"')}${_rxInp('rc-cert', _rxT('cCert'), F['rc-cert'], 'type="url" maxlength="500" dir="ltr" placeholder="https://"')}
     ${M.err ? `<p class="cu-acc-err" role="alert">${esc(M.err)}</p>` : ''}
     <div class="tsm-acts"><button type="button" class="btn-primary rxm-conok" data-on-click="${_on('_rxConOk')}">${esc(_rxT('ok'))}</button><button type="button" class="btn-secondary" data-on-click="${_on('_rxRowCancel')}">${esc(_rxT('cancel'))}</button>
       ${E.k ? `<button type="button" class="${E.sure ? 'btn-red' : 'btn-secondary'} rxm-condel" data-on-click="${_on('_rxConDel')}">${esc(E.sure ? _rxT('cDelSure', n) : _rxT('del'))}</button>` : ''}</div></div>`;
@@ -751,5 +793,568 @@ function _rxImpUse() {
   const d = _rxD(); if (d.toast) d.toast(_rxT('impUsed')); _rxDraw();
 }
 
+// ── The Results rework (the user, 2026-12-10: "a massive rework and enhacement on this page"; migration 20261210220000) ──
+// The posts as a table with a master search and the Waiting inbox (S._rsxl), a race's Finishers as one table with its
+// bulk actions, the three dots pop-ups (S._rzp, drawn centred in #confirm-modal) and the exports. A function the
+// database does not have yet, or refuses this account (a first-names-only desk), hides its part: nothing is said.
+/* global t, shortDate, listToolbar, _fField, _fS, _pill, _artIcon, _EV, _can, closeConfirm, openAccountHistory, _custJumpTags, _waDigits, _vrbXlsx, _downloadCsv, _reportShell, _openReport, _piiExport, _piiCols, _bdgMerge, _bdgDrop, _rsxEdit, _rsxStatus, _rsxDel */
+const RZ_SPORTS = ['triathlon', 'duathlon', 'aquathlon', 'running', 'cycling', 'swimming', 'fitness', 'other'];
+const _rzArr = (v) => (Array.isArray(v) ? v : []);
+function _rzL() { return S._rsxl || (S._rsxl = { tab: 'races', q: '', sp: '', yr: '', org: '', city: '', st: '', wait: false, so: '', dir: 'asc', stab: 'races', s: null, seq: 0, inb: null, tick: new Set(), skip: new Set() }); }
+function _rzLoc(x, k) { return String((x && ((S.lang === 'ar' && x[k + '_ar']) || x[k] || x[k + '_ar'])) || ''); }
+function _rzSport(k) { return RZ_SPORTS.includes(k) ? _rxT('sp_' + k) : ''; }
+function _rzDate(v) { const d = String(v || '').slice(0, 10); try { return d ? shortDate(d) : ''; } catch (_) { return d; } }
+function _rzRo() { const d = _rxD(); return !!(d.canEdit && !d.canEdit()); }
+function _rzOp() { return (_rxD().op && _rxD().op()) || null; }
+function _rzKn(x) { return String((S.lang === 'ar' && x.kn_ar) || x.kn || x.k || ''); }
+function _rzWords(hay, q) { const h = _rxFold(hay); return _rxFold(q).split(' ').every((w) => h.includes(w)); }
+function _rzTh(fn, k, label, so, dir, cls) {
+  const on = so === k;
+  return `<div role="columnheader" class="rzt-c ${cls}" aria-sort="${on ? (dir === 'desc' ? 'descending' : 'ascending') : 'none'}"><button type="button" class="rzt-s" data-sort="${k}" data-on-click="${_on(fn, k)}">${esc(label)}${on ? `<span class="rzt-ar" aria-hidden="true">${dir === 'desc' ? '↓' : '↑'}</span>` : ''}</button></div>`;
+}
+function _rzDots(handler, label) { return `<button type="button" class="btn-sm btn-muted rzt-dots" aria-haspopup="dialog" aria-label="${esc(_rxT('more') + (label ? ' · ' + label : ''))}" data-on-click="${handler}">${_artIcon('more', 18)}</button>`; }
+function _rzRedraw() {
+  if (S._rsxm || S._rsxEd) return;
+  const a = document.activeElement, on = !!a && a.id === 'rzl-q', pos = on ? a.selectionStart : null, f = _rxD().draw; if (f) f();
+  if (on) { const el = document.getElementById('rzl-q'); if (el) try { el.focus({ preventScroll: true }); el.setSelectionRange(pos, pos); } catch (_) {} }
+}
+
+// ── The posts: a table, sport chips, Filters, the master search ──────────────────────────────────────────────
+function _rsxlHtml() {
+  const L = _rzL(), all = _rzArr(_rxD().list && _rxD().list()), ro = _rzRo();
+  _rzInbLoad();
+  const nW = L.inb ? L.inb.claims.length + L.inb.sure.filter((x) => !L.skip.has(_rzSk(x))).length : all.reduce((a, x) => a + (Number(x.claims) || 0), 0);
+  if (L.inGone && L.tab === 'wait') L.tab = 'races';
+  const tab = (k, label, n) => `<button type="button" role="tab" class="rxm-tab rzl-tab" data-tab="${k}" aria-selected="${L.tab === k}" data-on-click="${_on('_rzSetL', 'tab', k)}">${esc(label)}${n != null ? ` <span class="tsm-chip${n ? ' tsm-c-pending' : ''}">${n}</span>` : ''}</button>`;
+  const tabs = L.inGone ? '' : `<div class="rxm-tabs rzl-tabs" role="tablist">${tab('races', _rxT('races'))}${tab('wait', _rxT('waiting'), nW)}</div>`;
+  if (L.tab === 'wait') return `${tabs}<div id="rzl-body">${_rzInbHtml(L, ro)}</div>`;
+  return `${tabs}<div class="filter-bar rzl-bar">${_rzBarHtml(L, all, ro)}</div><div id="rzl-body">${_rzBodyHtml(L, all)}</div>`;
+}
+function _rzBarHtml(L, all, ro) {
+  const chip = (v, label) => `<button type="button" class="filter-pill rzl-chip${L.sp === v ? ' active' : ''}" data-sp="${esc(v)}" aria-pressed="${L.sp === v}" data-on-click="${_on('_rzSetL', 'sp', v)}">${esc(label)}</button>`;
+  const sports = RZ_SPORTS.filter((k) => all.some((x) => x.sport === k));
+  const pills = sports.length ? `<span class="rzl-chips" role="group" aria-label="${esc(_rxT('sport'))}">${chip('', _rxT('allF'))}${sports.map((k) => chip(k, _rzSport(k))).join('')}</span>` : '';
+  const uniq = (f) => [...new Map(all.map(f).filter((p) => p[0]).map((p) => [p[0], p])).values()].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+  const sel = (k, label, opts) => _fField(esc(label), `<select id="rzl-f-${k}" aria-label="${esc(label)}" data-on-change="${_on('_rzSetL', k, _P('value'))}"><option value="">${esc(_rxT('allF'))}</option>${opts.map((p) => `<option value="${esc(p[0])}"${L[k] === p[0] ? ' selected' : ''}>${esc(p[1])}</option>`).join('')}</select>`);
+  const main = sel('yr', _rxT('year'), uniq((x) => [String(x.date || '').slice(0, 4), String(x.date || '').slice(0, 4)]).reverse())
+    + sel('org', _rxT('org'), uniq((x) => [String(x.organiser || x.organiser_ar || ''), _rzLoc(x, 'organiser')]))
+    + sel('city', _rxT('city'), uniq((x) => [String(x.city || x.city_ar || ''), _rzLoc(x, 'city')]))
+    + sel('st', _rxT('status'), [['draft', _rxT('draft')], ['published', _rxT('pub')]])
+    + `<label class="rsx-chk rzl-wait"><input type="checkbox" id="rzl-f-wait"${L.wait ? ' checked' : ''} data-on-change="${_on('_rzSetL', 'wait', _P('checked'))}"> <span>${esc(_rxT('hasWait'))}</span></label>`;
+  return listToolbar({ key: 'rsxl', q: { v: L.q, fn: _on('_rzQ', _P('value')), ph: _rxT('qAll'), id: 'rzl-q' }, pills, f: [main, '', _fS(() => S._rsxl, 'yr org city st wait'), _rzRedraw],
+    extra: ro ? '' : `<button type="button" class="btn-sm btn-primary rsx-new" data-on-click="${_on('_rsxEdit', '')}">${esc(_rxT('newPost'))}</button>` });
+}
+function _rzRaces(L, all) {
+  const q = L.q.trim().length >= 2 ? L.q : '';
+  const rows = all.filter((x) => (!L.sp || x.sport === L.sp) && (!L.yr || String(x.date || '').slice(0, 4) === L.yr) && (!L.org || String(x.organiser || x.organiser_ar || '') === L.org)
+    && (!L.city || String(x.city || x.city_ar || '') === L.city) && (!L.st || x.status === L.st) && (!L.wait || Number(x.claims) > 0)
+    && (!q || _rzWords([x.title, x.title_ar, x.event, x.event_ar, x.organiser, x.organiser_ar, x.city, x.city_ar, x.sport, _rzSport(x.sport)].join(' '), q)));
+  const num = { fin: 'finishers', links: 'links', claims: 'claims', unm: 'unmatched' }[L.so];
+  const key = num ? (x) => Number(x[num]) || 0 : { title: (x) => _rxFold(_rzLoc(x, 'title')), sport: (x) => _rzSport(x.sport) || '~', date: (x) => String(x.date || ''), st: (x) => String(x.status || '') }[L.so];
+  if (key) { const d = L.dir === 'desc' ? -1 : 1; rows.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * d; }); }
+  return rows;
+}
+function _rzRaceRow(x) {
+  const pub = x.status === 'published', ti = _rzLoc(x, 'title');
+  const fig = (k, lbl, cls) => `<div role="cell" class="rzt-c rzt-n rzt-${cls}${cls === 'w' && Number(x[k]) ? ' rzt-warn' : ''}"><span class="rzt-l">${esc(_rxT(lbl))}</span><b>${Number(x[k]) || 0}</b></div>`;
+  return `<div role="row" class="rzt-r rsx-row" data-rid="${esc(String(x.id))}" data-on-click="${_on('_rzOpen', String(x.id))}">
+    <div role="cell" class="rzt-c rzt-main"><button type="button" class="rzt-open rsx-t"><bdi>${esc(ti)}</bdi></button><span class="am-meta rzt-ev"><bdi>${esc(_rzLoc(x, 'event'))}</bdi></span></div>
+    <div role="cell" class="rzt-c rzt-st">${_pill(pub ? 'success' : 'warning', esc(_rxT(pub ? 'pub' : 'draft')), 'rsx-st')}</div>
+    <div role="cell" class="rzt-c rzt-x">${_rzDots(_on('_rzRaceMenu', _EV, String(x.id)), ti)}</div>
+    <div role="cell" class="rzt-c rzt-sp">${esc(_rzSport(x.sport))}</div><div role="cell" class="rzt-c rzt-d">${esc(_rzDate(x.date))}</div>
+    ${fig('finishers', 'fin', 'f')}${fig('links', 'onlyLn', 'k')}${fig('claims', 'waiting', 'w')}${fig('unmatched', 'unm', 'u')}</div>`;
+}
+function _rzRaceTable(L, races, nAll) {
+  if (!races.length) return `<div class="am-meta tsm-none rzl-none">${esc(_rxT(nAll ? 'noRes' : 'noPosts'))}</div>`;
+  const th = (k, label, cls) => _rzTh('_rzSortL', k, _rxT(label), L.so, L.dir, cls);
+  return `<div class="rzt rzt-races" role="table" id="rsx-list"><div class="rzt-h" role="row">${th('title', 'race', 'rzt-main')}${th('st', 'status', 'rzt-st')}<div role="columnheader" class="rzt-c rzt-x"></div>${th('sport', 'sport', 'rzt-sp')}${th('date', 'date', 'rzt-d')}${th('fin', 'fin', 'rzt-n')}${th('links', 'onlyLn', 'rzt-n')}${th('claims', 'waiting', 'rzt-n')}${th('unm', 'unm', 'rzt-n')}</div>
+    ${races.map(_rzRaceRow).join('')}</div>`;
+}
+// 2+ letters: three tabs with their counts. Races are found on the device; finishers and accounts by the database
+// (staff_results_search), asked 300 ms after the last key; an answer to an older question is dropped.
+function _rzBodyHtml(L, all) {
+  const races = _rzRaces(L, all), R = L.s;
+  if (L.q.trim().length < 2 || L.sGone) return _rzRaceTable(L, races, all.length);
+  const cnt = (v) => (L.sBusy ? '…' : v);
+  const tab = (k, label, c) => `<button type="button" role="tab" class="rxm-tab rzs-tab" data-tab="${k}" aria-selected="${L.stab === k}" data-on-click="${_on('_rzSetL', 'stab', k)}">${esc(label)} <span class="tsm-chip">${esc(String(c))}</span></button>`;
+  const tabs = `<div class="rxm-tabs rzs-tabs" role="tablist">${tab('races', _rxT('races'), races.length)}${tab('fin', _rxT('fin'), cnt(R ? R.rows.length + (R.more ? '+' : '') : 0))}${tab('acc', _rxT('accounts'), cnt(R ? R.accounts.length : 0))}</div>`;
+  const none = `<div class="am-meta tsm-none rzl-none">${esc(_rxT('noRes'))}</div>`, sk = _rxD().skel;
+  let body;
+  if (L.stab === 'races') body = _rzRaceTable(L, races, all.length);
+  else if (L.sBusy && !R) body = sk ? sk() : '';
+  else if (L.stab === 'fin') body = R && R.rows.length ? `<div class="rzs-list rzs-fin">${R.rows.map(_rzHit).join('')}</div>${R.more ? `<p class="am-meta rzs-more">${esc(_rxT('typeMore'))}</p>` : ''}` : none;
+  else body = R && R.accounts.length ? `<div class="rzs-list rzs-accs">${R.accounts.map(_rzAccHtml).join('')}</div>` : none;
+  return tabs + body;
+}
+function _rzResLine(x) { return `<span class="am-meta"><bdi>${esc(_rzLoc(x, 'title'))}</bdi>${_rzKn(x) ? ' · <bdi>' + esc(_rzKn(x)) + '</bdi>' : ''}${x.b ? ' · ' + esc(_rxT('bib')) + ' <bdi dir="ltr">' + esc(String(x.b)) + '</bdi>' : ''}</span>`; }
+function _rzHit(x, i) {
+  const links = _rzArr(x.links);
+  return `<div class="rzs-row" data-rid="${esc(String(x.rid))}" data-row="${esc(String(x.row))}" data-on-click="${_on('_rzOpen', String(x.rid), String(x.row))}">
+    <div class="rzs-main"><button type="button" class="rzt-open"><bdi>${esc(x.n || '')}</bdi></button>${_rzResLine(x)}</div>
+    <bdi dir="ltr" class="rzs-t">${esc(x.t || '')}</bdi>
+    <div class="rzs-acc">${links.length ? links.map((l) => `<span class="rxm-acc">${_pill(l.status === 'linked' ? 'success' : 'warning', '<bdi>' + esc(l.name || '') + '</bdi>')}${l.status === 'linked' ? _rzDots(_on('_rzResHit', _EV, i, String(l.id)), l.name) : ''}</span>`).join('') : _pill('muted', esc(_rxT('onlyUn')), 'rzs-un')}</div></div>`;
+}
+function _rzAccHtml(a, i) {
+  return `<div class="rxm-card rzs-acct" data-cust="${esc(String(a.id))}"><div class="rzs-who">${_rxIc('person', 14)} ${_rxAccLine(a)}</div>
+    ${_rzArr(a.results).map((x, j) => `<div class="rzs-row" data-rid="${esc(String(x.rid))}" data-row="${esc(String(x.row))}" data-on-click="${_on('_rzOpen', String(x.rid), String(x.row))}">
+      <div class="rzs-main"><button type="button" class="rzt-open"><bdi>${esc(x.n || '')}</bdi></button>${_rzResLine(x)}</div>
+      <bdi dir="ltr" class="rzs-t">${esc(x.t || '')}</bdi>
+      <div class="rzs-acc">${x.status === 'linked' ? _rzDots(_on('_rzResAcc', _EV, i, j), x.n) : _pill('warning', esc(_rxT('waiting')))}</div></div>`).join('')}</div>`;
+}
+function _rzBody() { const h = document.getElementById('rzl-body'), L = _rzL(); if (h && L.tab === 'races' && !S._rsxm && !S._rsxEd) h.innerHTML = _rzBodyHtml(L, _rzArr(_rxD().list && _rxD().list())); }
+function _rzSetL(k, v) { const L = _rzL(); L[k] = v; if (k === 'stab') _rzBody(); else _rzRedraw(); }
+function _rzSortL(k) { const L = _rzL(); if (L.so === k) L.dir = L.dir === 'desc' ? 'asc' : 'desc'; else { L.so = k; L.dir = /^(date|fin|links|claims|unm)$/.test(k) ? 'desc' : 'asc'; } _rzBody(); }
+function _rzQ(v) {
+  const L = _rzL(); L.q = String(v || '').slice(0, 60); clearTimeout(L.qT);
+  const q = L.q.trim(), seq = ++L.seq;
+  if (q.length < 2 || L.sGone) { L.s = null; L.sBusy = false; _rzBody(); return; }
+  L.sBusy = true; _rzBody();
+  L.qT = setTimeout(async () => {
+    const a = await _rxRpc('staff_results_search', { p_q: q });
+    if (seq !== L.seq) return; // an older question's answer
+    L.sBusy = false;
+    if (!a || a.error || !a.data) { L.s = null; L.sGone = true; } // not in the database yet, or refused: the races alone are searched
+    else L.s = { rows: _rzArr(a.data.rows), accounts: _rzArr(a.data.accounts), more: a.data.more === true };
+    _rzBody();
+  }, 300);
+}
+function _rzOpen(id, row, then) { const f = _rxD().open; if (f) f(String(id), row ? String(row) : '', then || ''); }
+function _rzReSearch() { const L = _rzL(), d = _rxD(); if (L.q.trim().length >= 2) _rzQ(L.q); L.inAt = 0; if (d.reload) d.reload(); }
+
+// ── Waiting: every ask and every sure proposal, of every post ───────────────────────────────────────────────
+function _rzSk(x) { return 's|' + x.rid + '|' + x.row + '|' + x.customer; }
+async function _rzInbLoad(force) {
+  const L = _rzL(); if (L.inGone || L.inBusy || (!force && L.inAt && Date.now() - L.inAt < 6e4)) return;
+  L.inBusy = true;
+  const a = await _rxRpc('staff_result_inbox');
+  L.inBusy = false; L.inAt = Date.now();
+  if (!a || a.error || !a.data) L.inGone = true; // not in the database yet, or refused: no Waiting tab
+  else L.inb = { claims: _rzArr(a.data.claims), sure: _rzArr(a.data.sure) };
+  _rzRedraw();
+}
+function _rzInbItems(L) { return L.inb ? L.inb.claims.map((x) => ({ k: 'c|' + x.link, x, claim: true })).concat(L.inb.sure.filter((x) => !L.skip.has(_rzSk(x))).map((x) => ({ k: _rzSk(x), x, claim: false }))) : []; }
+function _rzInbHtml(L, ro) {
+  const sk = _rxD().skel;
+  if (!L.inb) return sk ? sk() : '';
+  const items = _rzInbItems(L), nT = items.filter((i) => L.tick.has(i.k)).length;
+  if (!items.length) return `<div class="am-meta tsm-none rzi-none">${esc(_rxT('nothingW'))}</div>`;
+  const card = (i) => { const x = i.x, legs = _rzArr(x.legs);
+    return `<div class="rxm-card rzi-card${i.claim ? '' : ' rxm-sure'}" data-k="${esc(i.k)}">${ro ? '' : `<input type="checkbox" class="rzi-tick" aria-label="${esc(_rxT('selRow', x.name || ''))}"${L.tick.has(i.k) ? ' checked' : ''} data-on-change="${_on('_rzInbTick', i.k)}">`}
+      <div class="rxm-pair"><div>${_rxAccLine(x)}</div><div><bdi>${esc(x.n || '')}</bdi> ${_rzResLine(x)}${x.t ? ` <bdi dir="ltr" class="am-meta">${esc(x.t)}</bdi>` : ''}${legs.length ? ` <span class="tsm-chip">${legs.map((k) => esc(_rxLegName(k))).join(' · ')}</span>` : ''}${x.note ? `<div class="am-meta rzi-note"><bdi>${esc(x.note)}</bdi></div>` : ''}</div></div>
+      ${ro ? '' : `<div class="tsm-acts"><button type="button" class="btn-sm btn-primary rxm-ok" data-on-click="${_on('_rzInbDo', i.k, 'linked')}">${esc(_rxT(i.claim ? 'approve' : 'link'))}</button>
+        <button type="button" class="btn-sm btn-secondary rxm-no" data-on-click="${_on('_rzInbDo', i.k, 'no')}">${esc(_rxT(i.claim ? 'decline' : 'skip'))}</button></div>`}</div>`; };
+  const sec = (cls, title, list) => (list.length ? `<section class="rxm-sec ${cls}"><h3>${esc(title)} <span class="tsm-chip">${list.length}</span></h3>${list.map(card).join('')}</section>` : '');
+  return `${ro ? '' : `<div class="rzi-bar" role="toolbar"><label class="rsx-chk"><input type="checkbox" class="rzi-all"${nT === items.length ? ' checked' : ''} data-on-change="${_on('_rzInbAll', _P('checked'))}"> <span>${esc(_rxT('selAll'))}</span></label>
+      <button type="button" class="btn-sm btn-primary rzi-go"${nT ? '' : ' disabled'} data-on-click="${_on('_rzInbGo')}">${esc(_rxT('approveN', nT))}</button></div>`}
+    ${sec('rxm-claims', _rxT('claims'), items.filter((i) => i.claim))}${sec('rxm-sugg', _rxT('sureH'), items.filter((i) => !i.claim))}`;
+}
+function _rzInbTick(k) { const L = _rzL(); if (L.tick.has(k)) L.tick.delete(k); else L.tick.add(k); _rzRedraw(); }
+function _rzInbAll(on) { const L = _rzL(); L.tick = new Set(on ? _rzInbItems(L).map((i) => i.k) : []); _rzRedraw(); }
+async function _rzInbSave(i, status) {
+  const x = i.x;
+  return _rxRpc('staff_result_link_save', { p: { rid: String(x.rid), row: String(x.row), customer: String(x.customer), legs: _rzArr(x.legs), status, ...(i.claim ? {} : { source: 'suggest' }), by: _rzOp() } });
+}
+async function _rzInbDo(k, what) {
+  const L = _rzL(), i = _rzInbItems(L).find((y) => y.k === k); if (!i || !_rxCan() || L.working) return;
+  if (what === 'no' && !i.claim) { L.skip.add(k); L.tick.delete(k); _rzRedraw(); return; }
+  const status = what === 'linked' ? 'linked' : 'declined';
+  L.working = true; const a = await _rzInbSave(i, status); L.working = false;
+  if (a && a.error) { const d = _rxD(); if (_rxErrCode(a) === 'TAKEN') { if (d.toast) d.toast(_rxT('takenBy', ''), 'error'); } else if (d.werr) d.werr(a, 'result link'); return; }
+  _rzSayRid(i.x.rid, _rxT(status === 'linked' ? 'linked' : 'declined', i.x.n || '', i.x.name || ''));
+  L.tick.delete(k); L.inAt = 0; const d = _rxD(); if (d.reload) d.reload(); await _rzInbLoad(true);
+}
+// The ticked ones at once: the asks one by one (each its own answer), the sure proposals a post at a time.
+async function _rzInbGo() {
+  const L = _rzL(), its = _rzInbItems(L).filter((i) => L.tick.has(i.k)); if (!its.length || !_rxCan() || L.working) return;
+  L.working = true; let done = 0;
+  for (const i of its.filter((y) => y.claim)) { const a = await _rzInbSave(i, 'linked'); if (!a || !a.error) done++; }
+  const by = new Map(); for (const i of its.filter((y) => !y.claim)) (by.get(i.x.rid) || by.set(i.x.rid, []).get(i.x.rid)).push({ row: String(i.x.row), customer: String(i.x.customer), legs: [] });
+  for (const [rid, items] of by) { const a = await _rxRpc('staff_result_links_bulk', { p_rid: Number(rid), p_items: items, p_by: _rzOp() }); if (a && !a.error) done += (a.data && Number(a.data.done)) || 0; }
+  L.working = false; L.tick = new Set(); L.inAt = 0;
+  _rzSayRid('', _rxT('bulkDone', done));
+  const d = _rxD(); if (d.reload) d.reload(); await _rzInbLoad(true);
+}
+function _rzSayRid(rid, msg) { const d = _rxD(); try { if (d.log) d.log(msg, { k: 'results', e: 'results', id: String(rid || '') }); if (d.toast) d.toast(msg, 'success'); } catch (_) {} }
+
+// ── A race: the four figures, the Finishers table ───────────────────────────────────────────────────────────
+function _rzFigs(M) {
+  const ln = new Set(M.links.filter((l) => l.status === 'linked').map((l) => String(l.customer))), booked = M.booked || new Map();
+  const fig = (k, n, lbl) => `<span class="rzg-i" data-k="${k}"><b>${n}</b><span>${esc(_rxT(lbl))}</span></span>`;
+  return fig('fin', M.big ? M.bigN : M.d.rows.length, 'fin') + fig('ln', M.links.filter((l) => l.status === 'linked').length, 'onlyLn') + fig('wait', M.links.filter((l) => l.status === 'claimed').length, 'waiting')
+    + fig('unm', [...booked.keys()].filter((id) => !ln.has(id)).length, 'unm');
+}
+// Who holds each row, who asks for it, whom the page proposes for it, and what that makes the row.
+function _rzX(M) {
+  const by = new Map(), cl = new Map(), sg = new Map(), booked = M.booked || new Map();
+  for (const l of M.links) { const m = l.status === 'linked' ? by : l.status === 'claimed' ? cl : null; if (m) (m.get(l.row) || m.set(l.row, []).get(l.row)).push(l); }
+  for (const x of _rxSugg(M)) if (!sg.has(x.row.id) && !cl.has(x.row.id)) sg.set(x.row.id, x);
+  return { by, cl, sg, con: (r) => M.d.contests.find((c) => c.k === r.k) || { k: r.k, name: r.k, legs: [] },
+    st: (r) => [cl.has(r.id) ? 'wait' : '', by.has(r.id) ? 'ln' : 'un', sg.has(r.id) ? 'sugg' : ''],
+    bk: (r) => (by.get(r.id) || []).concat(cl.get(r.id) || []).some((l) => booked.has(String(l.customer))) || !!(sg.get(r.id) && sg.get(r.id).bk) };
+}
+function _rzFinList(M, X) {
+  let rows;
+  if (M.big && !M.f) { const at = new Map(M.d.rows.map((r) => [r.id, r])); rows = (M.bp ? M.bp.ids : []).map((id) => at.get(id)).filter(Boolean); } // a big race's page comes sorted and filtered by the database
+  else {
+    const raw = M.q.trim(), q = _rxFold(raw), dig = /^\d+$/.test(raw), loc = !M.big;
+    rows = M.d.rows.filter((r) => (!loc || ((!M.fk || r.k === M.fk) && (!M.fg || r.g === M.fg) && (!M.fag || r.ag === M.fag) && (!M.fnat || r.nat === M.fnat) && (!M.fbk || (X.bk(r) ? 'y' : 'n') === M.fbk)))
+      && (!M.f || X.st(r).includes(M.f))
+      && (!q || _rzWords(r.n + ' ' + (r.tm || '') + ' ' + (r.w || ''), raw) || (dig && r.b.startsWith(raw)) || (X.by.get(r.id) || []).concat(X.cl.get(r.id) || []).some((l) => _rxFold(l.name).includes(q))));
+    const so = M.so || { k: '' }, d = so.dir === 'desc' ? -1 : 1;
+    const key = { r: (r) => r.r || 1e9, n: (r) => _rxFold(r.n), b: (r) => { const n = parseInt(String(r.b).replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : 1e9; }, k: (r) => _rxFold(_rxCName(X.con(r))), t: (r) => _rxSec(r.t),
+      acc: (r) => { const l = (X.by.get(r.id) || X.cl.get(r.id) || [])[0], s = X.sg.get(r.id); return l ? '0' + _rxFold(l.name) : s ? '1' + _rxFold(s.a.name) : '2'; } }[so.k];
+    if (key) rows.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * d || (a.r || 1e9) - (b.r || 1e9); });
+  }
+  if (M.pin) { const p = M.d.rows.find((r) => r.id === M.pin); if (p) rows = [p, ...rows.filter((r) => r !== p)]; } // the row a search opened the race on leads
+  return rows;
+}
+function _rzFacts(M, r) {
+  const p = [r.ag, r.g ? _rxT(r.g === 'F' ? 'f' : 'm') : '', r.nat || '', r.ct ? _rxT('chip') + ' ' + r.ct : '', r.p || '', ..._rxLegKeys(M, r.k).filter((k) => r.legs[k] && r.legs[k][0]).map((k) => _rxLegName(k) + ' ' + r.legs[k][0])].filter(Boolean);
+  return p.length ? `<div class="am-meta rzf-facts">${p.map((x) => '<bdi>' + esc(x) + '</bdi>').join(' · ')}</div>` : '';
+}
+// Why the page proposes an account for a row (shown when the row is opened).
+function _rzWhy(x) {
+  const chip = (on, k, a) => (on ? `<span class="tsm-chip${/No$|Two$/.test(k) ? ' rxm-warn' : ''}">${esc(_rxT(k, a))}</span>` : '');
+  return `<div class="rxm-why">${chip(x.exact, 'rName')}${chip(!x.exact, 'rNear')}${chip(x.twins > 1, 'rTwo', x.twins)}${chip(x.bk, 'rBooked')}${chip(x.race, 'rRace')}${chip(x.gen > 0, 'rGen')}${chip(x.gen < 0, 'rGenNo')}${chip(x.age > 0, 'rAge')}${chip(x.age < 0, 'rAgeNo')}</div>`;
+}
+function _rzFinRow(M, r, X, ro) {
+  const c = X.con(r), ls = X.by.get(r.id) || [], cl = X.cl.get(r.id) || [], sg = ls.length ? null : X.sg.get(r.id), open = M.open === r.id || !!(M.pick && M.pick.row === r.id);
+  const legsOf = (l) => (l.legs && l.legs.length ? ` <span class="tsm-chip">${l.legs.map((k) => esc(_rxLegName(k))).join(' · ')}</span>` : '');
+  let acc = ls.map((l) => `<span class="rxm-acc" data-link="${esc(String(l.id))}">${_pill('success', '<bdi>' + esc(l.name || '') + '</bdi>')}${legsOf(l)}${_rzDots(_on('_rzResRow', String(l.id)), l.name)}</span>`).join('')
+    + cl.map((l) => `<span class="rzf-wait" data-link="${esc(String(l.id))}">${_pill('warning', esc(_rxT('waiting')))} <bdi>${esc(l.name || '')}</bdi>${legsOf(l)}${ro ? '' : ` <button type="button" class="btn-sm btn-primary rxm-ok" data-on-click="${_on('_rxDecide', String(l.id), 'linked')}">${esc(_rxT('approve'))}</button>
+        <button type="button" class="btn-sm btn-secondary rxm-no" data-on-click="${_on('_rxDecide', String(l.id), 'declined')}">${esc(_rxT('decline'))}</button>`}</span>`).join('');
+  if (sg) acc += `<span class="rzf-sg${sg.sure ? ' rxm-sure' : ''}" data-cust="${esc(String(sg.a.id))}">${_pill('muted', esc(_rxT('suggested')))} <bdi>${esc(sg.a.name || '')}</bdi>${ro ? '' : ` <button type="button" class="btn-sm ${sg.sure ? 'btn-primary' : 'btn-secondary'} rxm-ok" data-on-click="${_on('_rxLink', r.id, String(sg.a.id), 'suggest')}">${esc(_rxT('link'))}</button>
+        <button type="button" class="btn-sm btn-secondary rxm-no" data-on-click="${_on('_rxSkip', r.id, String(sg.a.id))}">${esc(_rxT('skip'))}</button>`}</span>`;
+  if (c.team) { const legKs = _rxTeamLegs(M, r); acc += `<span class="am-meta rxm-teamn">${esc(_rxT('teamN', legKs.filter((k) => ls.some((l) => (l.legs || []).includes(k))).length, legKs.length))}</span>`; }
+  else if (!ls.length && !cl.length && !sg && !ro) acc += `<button type="button" class="btn-sm btn-secondary rxm-pick" aria-expanded="${!!(M.pick && M.pick.row === r.id)}" data-on-click="${_on('_rxPick', r.id, '')}">${esc(_rxT('link'))}</button>`;
+  const under = [r.tm, r.w ? _rxT('withP', r.w) : ''].filter(Boolean).map((x) => '<bdi>' + esc(x) + '</bdi>').join(' · ');
+  return `<div role="row" class="rzt-r rxm-row${ls.length ? ' rxm-on' : ''}${c.team ? ' rxm-team' : ''}${M.pin === r.id ? ' rzf-pin' : ''}" data-row="${esc(r.id)}">
+    <div role="cell" class="rzt-c rzt-tk">${ro ? '' : `<input type="checkbox" class="rzf-tick" aria-label="${esc(_rxT('selRow', r.n))}"${M.tick.has(r.id) ? ' checked' : ''} data-on-change="${_on('_rzTick', r.id)}">`}</div>
+    <div role="cell" class="rzt-c rzt-pl"><span class="rzt-l">${esc(_rxT('place'))}</span><span class="rxm-pl">${esc(String(r.r || '–'))}</span></div>
+    <div role="cell" class="rzt-c rzt-main"><button type="button" class="rzt-open rzf-open" aria-expanded="${open}" data-on-click="${_on('_rzRowOpen', r.id)}"><bdi>${esc(r.n)}</bdi></button>${under ? `<span class="am-meta rzf-under">${under}</span>` : ''}</div>
+    <div role="cell" class="rzt-c rzt-b"><span class="rzt-l">${esc(_rxT('bib'))}</span><bdi dir="ltr">${esc(r.b)}</bdi></div>
+    <div role="cell" class="rzt-c rzt-k"><bdi>${esc(_rxCName(c))}</bdi></div>
+    <div role="cell" class="rzt-c rzt-t"><bdi dir="ltr">${esc(r.t)}</bdi></div>
+    <div role="cell" class="rzt-c rzt-acc">${acc}</div>
+    ${open ? `<div class="rzt-xp">${c.team ? _rxSlotsHtml(M, r, c, ls) : _rzFacts(M, r) + (sg ? _rzWhy(sg) : '') + (M.pick && M.pick.row === r.id ? _rxPickHtml(M, r, c, ls) : '')}</div>` : ''}</div>`;
+}
+function _rzFinHtml(M) {
+  if (!M.linksOk) return `<p class="am-meta">${esc(_rxT('noDb'))}</p>`;
+  if (!M.d.rows.length && !M.big) return `<p class="am-meta">${esc(_rxT('noRace'))}</p>`;
+  const ro = _rzRo(), X = _rzX(M), rows = _rzFinList(M, X), paged = M.big && !M.f, B = M.bp || { ids: [], total: 0 };
+  M.vis = rows.map((r) => r.id);
+  const shown = paged ? rows : rows.slice(0, M.lim || 100), more = paged ? B.ids.length < B.total : rows.length > shown.length;
+  const cnt = (f) => M.d.rows.filter((r) => X.st(r).includes(f)).length;
+  const chip = (v, k, n) => `<button type="button" class="filter-pill rzf-chip${M.f === v ? ' active' : ''}" data-f="${v}" aria-pressed="${M.f === v}" data-on-click="${_on('_rzSetM', 'f', v)}">${esc(_rxT(k))} <span class="rzf-cn">${n}</span></button>`;
+  const pills = `<span class="rzf-chips" role="group">${chip('', 'allF', M.big ? M.bigN : M.d.rows.length)}${chip('wait', 'waiting', cnt('wait'))}${chip('sugg', 'suggested', cnt('sugg'))}${chip('ln', 'onlyLn', cnt('ln'))}${M.big ? '' : chip('un', 'onlyUn', cnt('un'))}</span>`;
+  const sel = (k, label, opts) => _fField(esc(label), `<select id="rzf-f-${k}" aria-label="${esc(label)}" data-on-change="${_on('_rzSetM', k, _P('value'))}">${k === 'fk' && M.big ? '' : `<option value="">${esc(_rxT('allF'))}</option>`}${opts.map((p) => `<option value="${esc(p[0])}"${M[k] === p[0] ? ' selected' : ''}>${esc(p[1])}</option>`).join('')}</select>`);
+  const vals = (k) => [...new Set(M.d.rows.map((r) => r[k]).filter(Boolean))].sort().map((v) => [v, v]);
+  const conSel = sel('fk', _rxT('contest'), M.d.contests.map((c) => [c.k, _rxCName(c)]));
+  const main = (M.big ? '' : conSel) + sel('fg', _rxT('gender'), [['F', _rxT('f')], ['M', _rxT('m')]]) + sel('fag', _rxT('ag'), vals('ag')) + sel('fnat', _rxT('nat'), vals('nat'))
+    + (M.big ? '' : sel('fbk', _rxT('booked'), [['y', _rxT('yes')], ['n', _rxT('no')]]));
+  const bar = listToolbar({ key: 'rsxf', q: { v: M.q, fn: _on('_rzSetM', 'q', _P('value')), ph: _rxT('search'), id: 'rxm-q' }, pills, f: [main, '', _fS(() => S._rsxm, M.big ? 'fg fag fnat' : 'fk fg fag fnat fbk'), _rzFinRe], extra: M.big ? conSel : '' });
+  // the ticked rows' actions sit in the toolbar above the table, never in a bar at the foot
+  const tk = M.tick, tl = M.links.filter((l) => l.status === 'linked' && tk.has(l.row)), nS = [...tk].filter((id) => (X.sg.get(id) || {}).sure).length;
+  const bb = (cls, what, label) => `<button type="button" class="btn-sm ${cls}" data-on-click="${_on('_rzBulk', what)}">${esc(label)}</button>`;
+  const bulk = tk.size && !ro ? `<div class="rzf-bulk" role="toolbar"><span class="am-seln">${esc(_rxT('ticked', tk.size))}</span>${nS ? bb('btn-primary rzf-bsure', 'sure', _rxT('linkAll', nS)) : ''}
+      ${tl.length ? bb((M.sure === 'bun' ? 'btn-red' : 'btn-secondary') + ' rzf-bun', 'un', _rxT(M.sure === 'bun' ? 'unlinkSure' : 'unlink')) : ''}${tl.length && M.badge ? bb('btn-secondary rzf-bgive', 'give', _rxT('badgeGive')) + bb('btn-secondary rzf-btake', 'take', _rxT('badgeTake')) : ''}</div>` : '';
+  const so = M.so || { k: '' }, th = (k, label, cls, plain) => (plain ? `<div role="columnheader" class="rzt-c ${cls}">${esc(_rxT(label))}</div>` : _rzTh('_rzSortM', k, _rxT(label), so.k, so.dir, cls));
+  const badge = `<div class="form-group rxm-badge"><label for="rxm-badge">${esc(_rxT('badge'))}</label><select id="rxm-badge"${ro ? ' disabled' : ''} data-on-change="${_on('_rxBadge', _P('value'))}">
+      <option value="">${esc(_rxT('badgeNone'))}</option>${(M.badges || (M.badge ? [{ id: M.badge, name: M.badge }] : [])).map((b) => `<option value="${esc(b.id)}"${b.id === M.badge ? ' selected' : ''}>${esc((S.lang === 'ar' && b.name_ar) || b.name || b.slug || b.id)}</option>`).join('')}</select></div>`;
+  return `${badge}<div class="filter-bar rzf-bar">${bar}</div>${bulk}
+    <div class="rzt rzt-fin" role="table"><div class="rzt-h" role="row"><div role="columnheader" class="rzt-c rzt-tk">${ro ? '' : `<input type="checkbox" class="rzf-all" aria-label="${esc(_rxT('selAll'))}"${rows.length && rows.every((r) => tk.has(r.id)) ? ' checked' : ''} data-on-change="${_on('_rzTickAll', _P('checked'))}">`}</div>
+      ${th('r', 'place', 'rzt-pl')}${th('n', 'name', 'rzt-main')}${th('b', 'bib', 'rzt-b')}${th('k', 'contest', 'rzt-k', paged)}${th('t', 'time', 'rzt-t')}${th('acc', 'account', 'rzt-acc', paged)}</div>
+      ${shown.map((r) => _rzFinRow(M, r, X, ro)).join('')}</div>
+    ${!shown.length && !(paged && B.busy) ? `<div class="am-meta tsm-none rzl-none">${esc(_rxT('noRes'))}</div>` : ''}
+    ${more ? `<button type="button" class="btn-sm btn-secondary rzf-more" data-on-click="${_on('_rzMore')}">${esc(_rxT('showMore'))}</button>` : ''}`;
+}
+function _rzFinRe() { const M = _rxM(); if (!M) return; if (M.big) _rzBigLoad(true); _rxDraw(); }
+function _rzSetM(k, v) {
+  const M = _rxM(); M[k] = v; M.sure = ''; M.lim = 100; M.pin = '';
+  if (M.big && k === 'q') { clearTimeout(M.bigT); M.bigT = setTimeout(() => _rzBigLoad(true), 350); } else if (M.big && k !== 'f') _rzBigLoad(true);
+  _rxDraw();
+}
+function _rzSortM(k) { const M = _rxM(), so = M.so || (M.so = { k: '', dir: 'asc' }); if (so.k === k) so.dir = so.dir === 'desc' ? 'asc' : 'desc'; else { so.k = k; so.dir = 'asc'; } M.pin = ''; if (M.big && !M.f) _rzBigLoad(true); _rxDraw(); }
+function _rzMore() { const M = _rxM(); if (M.big && !M.f) _rzBigLoad(false); else { M.lim = (M.lim || 100) + 100; _rxDraw(); } }
+function _rzRowOpen(id) { const M = _rxM(); M.open = M.open === id ? '' : id; if (M.pick && M.pick.row !== M.open) M.pick = null; M.sure = ''; _rxDraw(); }
+function _rzTick(id) { const M = _rxM(); if (M.tick.has(id)) M.tick.delete(id); else M.tick.add(id); M.sure = ''; _rxDraw(); }
+function _rzTickAll(on) { const M = _rxM(); M.tick = new Set(on ? M.vis || [] : []); M.sure = ''; _rxDraw(); } // every row the search and the filters let through, not only those drawn
+// A big race (its rows are a table in the database): a page of a hundred, searched, sorted and filtered there.
+async function _rzBigLoad(reset) {
+  const M = _rxM(); if (!M || !M.big) return;
+  const B = M.bp || (M.bp = { ids: [], total: 0, seq: 0 }); if (reset) { B.ids = []; B.total = 0; }
+  const seq = ++B.seq, q = M.q.trim(), so = M.so || { k: 'r', dir: 'asc' };
+  const p = q.length >= 2 || /^\d+$/.test(q) ? { q, off: B.ids.length, lim: 100 }
+    : { k: M.fk, g: M.fg, ag: M.fag, nat: M.fnat, sort: { r: 'finish', n: 'name', b: 'bib', t: 't' }[so.k] || 'finish', dir: so.dir === 'desc' ? 'desc' : 'asc', off: B.ids.length, lim: 100 };
+  B.busy = true;
+  const a = await _rxRpc('result_rows', { p_rid: M.id, p });
+  if (_rxM() !== M || seq !== B.seq) return;
+  B.busy = false;
+  if (a && !a.error && a.data && a.data.ok) { const rows = _rzArr(a.data.rows); _rxBigAdd(M, rows); B.total = Number(a.data.total) || 0; for (const r of rows) if (r && r.id && !B.ids.includes(String(r.id))) B.ids.push(String(r.id)); }
+  _rxDraw();
+}
+// The ticked rows: the sure proposals linked at once, the links taken off (a second tap), the post's badge given or taken back.
+async function _rzBadgeSet(bid, custs, give) {
+  if (!bid || !custs.length) return false;
+  const by = String(_rzOp() || 'Staff').slice(0, 60), at = new Date().toISOString(), rows = custs.map((c) => ({ customer_id: c, badge_id: bid, note: null, awarded_by: by, awarded_at: at }));
+  let a; try { a = give ? await sb.from('customer_badges').upsert(rows, { onConflict: 'customer_id,badge_id', ignoreDuplicates: true }).select('customer_id,badge_id') : await sb.from('customer_badges').delete().eq('badge_id', bid).in('customer_id', custs); } catch (e) { a = { error: e }; }
+  if (a && a.error) { const w = _rxD().werr; if (w) w(a, give ? 'give badge' : 'take badge back'); return false; }
+  try { if (give && typeof _bdgMerge === 'function' && Array.isArray(S.custBadges)) _bdgMerge(rows); if (!give && typeof _bdgDrop === 'function' && Array.isArray(S.custBadges)) _bdgDrop(rows); } catch (_) {}
+  return true;
+}
+async function _rzBulk(what) {
+  const M = _rxM(); if (!_rxCan() || M.working || !M.tick.size) return;
+  const tk = M.tick, tl = M.links.filter((l) => l.status === 'linked' && tk.has(l.row));
+  if (what === 'un' && M.sure !== 'bun') { M.sure = 'bun'; _rxDraw(); return; }
+  M.sure = ''; M.working = true;
+  if (what === 'sure') {
+    const X = _rzX(M), items = [...tk].map((id) => X.sg.get(id)).filter((x) => x && x.sure).map((x) => ({ row: x.row.id, customer: String(x.a.id), legs: [] }));
+    const a = items.length ? await _rxRpc('staff_result_links_bulk', { p_rid: M.id, p_items: items, p_by: _rzOp() }) : null;
+    if (_rxM() !== M) return; M.working = false;
+    if (a && a.error) { const w = _rxD().werr; if (w) w(a, 'result links'); return; }
+    if (a) _rxSay(_rxT('bulkDone', (a.data && a.data.done) || 0));
+  } else if (what === 'un') {
+    let n = 0; for (const l of tl) { const a = await _rxRpc('staff_result_link_delete', { p_id: Number(l.id) }); if (_rxM() !== M) return; if (a && a.error) { const w = _rxD().werr; if (w) w(a, 'result unlink'); break; } n++; }
+    M.working = false; if (n) _rxSay(_rxT('unlinkedN', n));
+  } else {
+    const custs = [...new Set(tl.map((l) => String(l.customer)))], ok = await _rzBadgeSet(M.badge, custs, what === 'give');
+    if (_rxM() !== M) return; M.working = false;
+    if (ok) _rxSay(_rxT(what === 'give' ? 'badgeGiven' : 'badgeTaken', custs.length));
+  }
+  M.tick = new Set(); await _rxLinksLoad();
+}
+
+// ── The three dots: a centred pop-up of tiles ───────────────────────────────────────────────────────────────
+function _rzPopClose() { S._rzp = null; closeConfirm(); }
+function _rzPopBd(ev, el) { if (ev.target === el) _rzPopClose(); }
+function _rzTile(cls, icon, label, handler, href) {
+  const inner = `${_artIcon(icon, 18)}<span>${esc(label)}</span>`;
+  return href ? `<a class="rzp-tile ${cls}" href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>` : `<button type="button" class="rzp-tile ${cls}" data-on-click="${handler}">${inner}</button>`;
+}
+function _rzPopPaint() {
+  const P = S._rzp, m = document.getElementById('confirm-modal'); if (!P || !m) return;
+  const a = document.activeElement, keep = !!a && a.id === 'rzp-q', pos = keep ? a.selectionStart : null;
+  const title = P.kind === 'exp' ? _rxT('exp') : P.kind === 'race' ? _rzLoc(P.x, 'title') : P.R.n || '';
+  m.style.display = 'block';
+  m.innerHTML = `<div class="modal-backdrop" data-on-click="${_on('_rzPopBd', _EV, _EL)}"><div class="confirm-box rzp rzp-${P.kind}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="rzp-h"><strong class="rzp-t"><bdi>${esc(title)}</bdi></strong><button type="button" class="x-close rzp-x" aria-label="${esc(_rxT('close'))}" data-on-click="${_on('_rzPopClose')}">&times;</button></div>
+    ${P.kind === 'exp' ? _rzExpHtml(P) : P.kind === 'race' ? _rzRaceMenuHtml(P) : _rzResHtml(P)}</div></div>`;
+  if (keep) { const el = document.getElementById('rzp-q'); if (el) try { el.focus({ preventScroll: true }); el.setSelectionRange(pos, pos); } catch (_) {} }
+}
+// A post's own: Open, Edit post, Publish / Unpublish, View as riders, Export, Delete (a second tap).
+function _rzRaceMenu(ev, id) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  const x = _rzArr(_rxD().list && _rxD().list()).find((y) => String(y.id) === String(id)); if (!x) return;
+  S._rzp = { kind: 'race', x, sure: '' }; _rzPopPaint();
+}
+function _rzRaceMenuHtml(P) {
+  const x = P.x, ro = _rzRo(), pub = x.status === 'published', has = Number(x.finishers) > 0, go = (w) => _on('_rzRaceGo', w);
+  return `<div class="rzp-tiles">${_rzTile('rzp-open', 'rows', _rxT('open'), go('open'))}${ro ? '' : _rzTile('rzp-edit', 'pencil', _rxT('editPost'), go('edit')) + _rzTile('rzp-pub', pub ? 'undo' : 'promote', _rxT(pub ? 'unpublish' : 'publish'), go('pub'))}
+    ${has ? _rzTile('rzp-view', 'globe', _rxT('view'), go('view')) : ''}${has && typeof _can === 'function' && _can('export') ? _rzTile('rzp-exp', 'download', _rxT('exp'), go('exp')) : ''}
+    ${ro ? '' : _rzTile('rzp-del' + (P.sure === 'del' ? ' rzp-red' : ''), 'close', _rxT(P.sure === 'del' ? 'delSure' : 'del'), go('del'))}</div>`;
+}
+async function _rzRaceGo(what) {
+  const P = S._rzp; if (!P || P.kind !== 'race') return; const x = P.x, id = String(x.id);
+  if (what === 'del') { if (P.sure !== 'del') { P.sure = 'del'; _rzPopPaint(); return; } _rzPopClose(); S._rsxSure = 'del|' + id; return _rsxDel(id); }
+  _rzPopClose();
+  if (what === 'open') return _rzOpen(id);
+  if (what === 'exp') return _rzOpen(id, '', 'exp');
+  if (what === 'edit') return _rsxEdit(id);
+  if (what === 'pub') return _rsxStatus(id, x.status === 'published' ? 'draft' : 'published');
+  const g = await _rxRpc('staff_result_get', { p_rid: Number(id) }), f = _rxD().view;
+  if (!g || g.error || !g.data) { const d = _rxD(); if (d.toast) d.toast(_rxT('err'), 'error'); return; }
+  if (f) f(id, { ...g.data, detailed: true, mine: null, photo_url: null });
+}
+// A linked result's own. R: {rid, row, link, customer, name, phone, legs, n, pos, t, b, k, kn, kn_ar, title, title_ar}.
+function _rzResRow(linkId) {
+  const M = _rxM(), l = M.links.find((x) => String(x.id) === String(linkId)), r = l && M.d.rows.find((x) => x.id === l.row); if (!l || !r) return;
+  const c = M.d.contests.find((x) => x.k === r.k) || {};
+  _rzResOpen({ rid: M.id, row: r.id, link: l.id, customer: String(l.customer), name: l.name, phone: l.phone, legs: _rzArr(l.legs), source: l.source, n: r.n, pos: r.r, t: r.t, b: r.b, k: r.k, kn: c.name, kn_ar: c.name_ar, title: M.post.title, title_ar: M.post.title_ar });
+}
+function _rzResHit(ev, i, linkId) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  const L = _rzL(), x = L.s && L.s.rows[i], l = x && _rzArr(x.links).find((y) => String(y.id) === String(linkId)); if (!l) return;
+  _rzResOpen({ ...x, link: l.id, customer: String(l.customer), name: l.name, phone: l.phone, legs: _rzArr(l.legs) });
+}
+function _rzResAcc(ev, i, j) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  const L = _rzL(), a = L.s && L.s.accounts[i], x = a && _rzArr(a.results)[j]; if (!x) return;
+  _rzResOpen({ ...x, customer: String(a.id), name: a.name, phone: a.phone, legs: _rzArr(x.legs) });
+}
+async function _rzResOpen(R) {
+  const P = (S._rzp = { kind: 'res', R, view: '', sure: '', q: '', x: null, acc: null }), M = _rxM();
+  if (M && M.post && M.id === Number(R.rid)) P.x = { post: M.post, d: M.d, big: M.big, badge: M.badge };
+  _rzPopPaint();
+  if (!P.x) { // opened from a search: the race is read for what the tiles need (the row's legs, its contest, the badge)
+    const g = await _rxRpc('staff_result_get', { p_rid: Number(R.rid) }); if (S._rzp !== P) return;
+    if (g && !g.error && g.data) {
+      const big = !!(g.data.detail && typeof g.data.detail.big === 'number'), d = _rxRead(g.data.detail);
+      if (big && !d.rows.some((r) => r.id === R.row)) { const a = await _rxRpc('result_rows', { p_rid: Number(R.rid), p: { ids: [R.row] } }); if (S._rzp !== P) return; if (a && !a.error && a.data && a.data.ok) d.rows.push(..._rxRead({ contests: d.contests, rows: a.data.rows }).rows); }
+      P.x = { post: g.data, d, big, badge: g.data.badge || '' }; _rzPopPaint();
+    }
+  }
+  const a = await _rxRpc('staff_result_account', { p_cust: R.customer }); if (S._rzp !== P) return;
+  if (a && !a.error && a.data) { P.acc = a.data; const me = _rzArr(a.data.results).find((y) => String(y.link) === String(R.link)); if (me) { R.at = me.at; R.by = me.by; R.source = me.source || R.source; } }
+  _rzPopPaint();
+}
+function _rzResRowOf(P) { return P.x ? P.x.d.rows.find((r) => r.id === P.R.row) : null; }
+function _rzResHtml(P) {
+  const R = P.R, ro = _rzRo(), row = _rzResRowOf(P), c = row && P.x ? P.x.d.contests.find((y) => y.k === row.k) : null, go = (w) => _on('_rzPopGo', w);
+  const legs = _rzArr(R.legs), wa = R.phone && typeof _waDigits === 'function' ? _waDigits(R.phone) : '';
+  const cert = c && c.cert && row && row.x ? c.cert.replace('{x}', encodeURIComponent(row.x)) : '';
+  const src = { claim: 'srcClaim', staff: 'srcStaff', suggest: 'srcSugg' }[R.source];
+  const top = `<div class="rzp-res"><div class="am-meta">${[R.pos ? esc(_rxT('place')) + ' <bdi dir="ltr">' + esc(String(R.pos)) + '</bdi>' : '', R.t ? '<bdi dir="ltr">' + esc(R.t) + '</bdi>' : '', '<bdi>' + esc(_rzLoc(R, 'title')) + '</bdi>', _rzKn(R) ? '<bdi>' + esc(_rzKn(R)) + '</bdi>' : '',
+      R.b ? esc(_rxT('bib')) + ' <bdi dir="ltr">' + esc(String(R.b)) + '</bdi>' : '', legs.map((k) => esc(_rxLegName(k))).join(' · ')].filter(Boolean).join(' · ')}</div></div>
+    <div class="rzp-acc">${_rxIc('person', 14)} ${_rxAccLine(R)}${R.at || src ? `<div class="am-meta rzp-by">${[R.at ? esc(_rxT('linkedBy', _rzDate(R.at), R.by || '–')) : '', src ? esc(_rxT(src)) : ''].filter(Boolean).join(' · ')}</div>` : ''}</div>`;
+  let sub = '';
+  if (P.view === 'other') {
+    const o = P.acc ? _rzArr(P.acc.results).filter((y) => String(y.link) !== String(R.link)) : null;
+    sub = `<div class="rzp-sub rzp-other">${!o ? '' : o.length ? o.map((y) => `<button type="button" class="rzp-or" data-on-click="${_on('_rzPopOther', String(y.rid), String(y.row))}"><bdi>${esc(_rzLoc(y, 'title'))}</bdi><span class="am-meta">${[_rzDate(y.date), y.t ? '<bdi dir="ltr">' + esc(y.t) + '</bdi>' : ''].filter(Boolean).join(' · ')}</span></button>`).join('') : `<p class="am-meta">${esc(_rxT('otherNone'))}</p>`}</div>`;
+  } else if (P.view === 'move') {
+    const q = _rxFold(P.q), digits = String(P.q || '').replace(/\D/g, '');
+    const cand = q.length >= 2 || digits.length >= 4 ? (_rxD().custs ? _rxD().custs() : []).filter((a) => a && a.id && !a.merged_into && a.name && String(a.id) !== String(R.customer)
+      && ((q.length >= 2 && _rxFold(a.name).includes(q)) || (digits.length >= 4 && String(a.phone || '').replace(/\D/g, '').includes(digits)))).slice(0, 12) : [];
+    sub = `<div class="rzp-sub rzp-move"><input id="rzp-q" type="search" placeholder="${esc(_rxT('pickAcc'))}" aria-label="${esc(_rxT('pickAcc'))}" value="${esc(P.q || '')}" data-on-input="${_on('_rzPopQ', _P('value'))}">
+      <div class="rxm-cands">${cand.length ? cand.map((a) => `<div class="rxm-cand" data-cust="${esc(String(a.id))}"><div>${_rxAccLine(a)}</div><button type="button" class="btn-sm btn-primary rxm-ok" data-on-click="${_on('_rzPopMove', String(a.id))}">${esc(_rxT('replace'))}</button></div>`).join('') : (q.length >= 2 || digits.length >= 4 ? `<p class="am-meta">${esc(_rxT('noAcc'))}</p>` : '')}</div></div>`;
+  } else if (P.view === 'legs' && row) {
+    sub = `<div class="rzp-sub rzp-legs">${Object.keys(row.legs).map((k) => `<label class="rsx-chk"><input type="checkbox" data-leg="${esc(k)}"${P.legs.has(k) ? ' checked' : ''} data-on-change="${_on('_rzPopLeg', k)}"> <span>${esc(_rxLegName(k))} <bdi dir="ltr" class="am-meta">${esc((row.legs[k] || [''])[0])}</bdi></span></label>`).join('')}
+      <button type="button" class="btn-sm btn-primary rzp-legsok" data-on-click="${_on('_rzPopLegs')}">${esc(_rxT('saveS'))}</button></div>`;
+  }
+  const badge = P.x && P.x.badge && !ro;
+  return `${top}${P.err ? `<p class="cu-acc-err" role="alert">${esc(P.err)}</p>` : ''}<div class="rzp-tiles">${_rzTile('rzp-acct', 'person', _rxT('openAcc'), go('acc'))}${_rzTile('rzp-bk', 'ticket', _rxT('bookings'), go('bk'))}${wa ? _rzTile('rzp-wa', 'whatsapp', _rxT('wa'), '', 'https://wa.me/' + wa) : ''}
+    ${P.acc ? _rzTile('rzp-oth', 'medal', _rxT('other'), go('other')) : ''}${ro ? '' : _rzTile('rzp-un' + (P.sure === 'un' ? ' rzp-red' : ''), 'close', _rxT(P.sure === 'un' ? 'unlinkSure' : 'unlink'), _on('_rzPopUn')) + _rzTile('rzp-mv', 'cycle', _rxT('move'), go('move'))}
+    ${!ro && c && c.team && row ? _rzTile('rzp-lg', 'grid', _rxT('legsS'), go('legs')) : ''}${!ro && row && P.x && !P.x.big ? _rzTile('rzp-er', 'pencil', _rxT('editRow'), go('editrow')) : ''}
+    ${P.x ? _rzTile('rzp-rd', 'globe', _rxT('asRider'), go('rider')) : ''}${cert ? _rzTile('rzp-ct', 'star', _rxT('cert'), '', cert) : ''}${_rzTile('rzp-cp', 'copy', _rxT('copy'), go('copy'))}
+    ${badge ? _rzTile('rzp-bg', 'medal', _rxT('badgeGive'), _on('_rzPopBadge', true)) + _rzTile('rzp-bt', 'undo', _rxT('badgeTake'), _on('_rzPopBadge', false)) : ''}${_rzTile('rzp-tg', 'tag', _rxT('tags'), go('tags'))}</div>${sub}`;
+}
+function _rzPopQ(v) { const P = S._rzp; if (!P) return; P.q = String(v || '').slice(0, 60); _rzPopPaint(); }
+function _rzPopOther(rid, row) { _rzPopClose(); _rzOpen(rid, row); }
+function _rzPopLeg(k) { const P = S._rzp; if (!P || !P.legs) return; if (P.legs.has(k)) P.legs.delete(k); else P.legs.add(k); }
+function _rzPopGo(what) {
+  const P = S._rzp; if (!P || P.kind !== 'res') return; const R = P.R, M = _rxM(), here = !!(M && M.post && M.id === Number(R.rid));
+  if (what === 'other' || what === 'move' || what === 'legs') { P.view = P.view === what ? '' : what; P.sure = ''; P.err = ''; if (what === 'legs') P.legs = new Set(_rzArr(R.legs)); _rzPopPaint(); if (P.view === 'move') { const i = document.getElementById('rzp-q'); if (i) try { i.focus({ preventScroll: true }); } catch (_) {} } return; }
+  if (what === 'copy') {
+    const txt = [R.n, _rzLoc(R, 'title'), _rzKn(R), R.pos ? _rxT('place') + ' ' + R.pos : '', R.b ? _rxT('bib') + ' ' + R.b : '', R.t].filter(Boolean).join(' · '), d = _rxD();
+    try { navigator.clipboard.writeText(txt).then(() => { if (d.toast) d.toast(_rxT('copied'), 'success'); }, () => {}); } catch (_) {}
+    return;
+  }
+  const x = P.x; _rzPopClose();
+  if (what === 'acc') openAccountHistory(R.customer);
+  else if (what === 'bk') openAccountHistory(R.customer, false, 'tl');
+  else if (what === 'tags') _custJumpTags(R.customer);
+  else if (what === 'rider' && x) { const f = _rxD().view; if (f) f(R.rid, { ...x.post, detailed: true, detail: x.big ? x.post.detail : x.d, mine: null, photo_url: null }, R.row); }
+  else if (what === 'editrow') { if (here) { const i = M.d.rows.findIndex((r) => r.id === R.row); if (i >= 0) { M.tab = 'edit'; _rxRowEdit(String(i)); } } else _rzOpen(R.rid, R.row, 'edit:' + R.row); }
+}
+async function _rzPopAfter(R) { const M = _rxM(); if (M && M.post && M.id === Number(R.rid)) await _rxLinksLoad(); else _rzReSearch(); }
+async function _rzPopUn() {
+  const P = S._rzp; if (!P || !_rxCan() || P.busy) return; const R = P.R;
+  if (P.sure !== 'un') { P.sure = 'un'; _rzPopPaint(); return; }
+  P.busy = true; const a = await _rxRpc('staff_result_link_delete', { p_id: Number(R.link) }); P.busy = false;
+  if (a && a.error) { const w = _rxD().werr; if (w) w(a, 'result unlink'); return; }
+  if (S._rzp === P) _rzPopClose();
+  _rzSayRid(R.rid, _rxT('unlinked', R.n || '', R.name || '')); await _rzPopAfter(R);
+}
+// To another account: an individual's row is replaced in one call; a team's row gives the new account these legs, then the old link goes.
+async function _rzPopMove(custId) {
+  const P = S._rzp; if (!P || !_rxCan() || P.busy) return; const R = P.R, row = _rzResRowOf(P), c = row && P.x.d.contests.find((y) => y.k === row.k), team = !!(c && c.team);
+  P.busy = true;
+  let a = await _rxRpc('staff_result_link_save', { p: { rid: String(R.rid), row: String(R.row), customer: String(custId), legs: team ? _rzArr(R.legs) : [], status: 'linked', source: 'staff', replace: !team, by: _rzOp() } });
+  if (team && (!a || !a.error)) a = await _rxRpc('staff_result_link_delete', { p_id: Number(R.link) });
+  P.busy = false;
+  if (a && a.error) { const w = _rxD().werr; if (w) w(a, 'result link'); return; }
+  const acc = (_rxD().custs ? _rxD().custs() : []).find((y) => String(y.id) === String(custId));
+  if (S._rzp === P) _rzPopClose();
+  _rzSayRid(R.rid, _rxT('moved', R.n || '', (acc && acc.name) || '')); await _rzPopAfter(R);
+}
+async function _rzPopLegs() {
+  const P = S._rzp; if (!P || !_rxCan() || P.busy || !P.legs) return; const R = P.R, legs = [...P.legs];
+  if (!legs.length) { P.err = _rxT('legsNeed'); _rzPopPaint(); return; }
+  P.busy = true; const a = await _rxRpc('staff_result_link_save', { p: { rid: String(R.rid), row: String(R.row), customer: String(R.customer), legs, status: 'linked', by: _rzOp() } }); P.busy = false;
+  if (a && a.error) { const w = _rxD().werr; if (w) w(a, 'result link'); return; }
+  if (S._rzp === P) _rzPopClose();
+  _rzSayRid(R.rid, _rxT('savedS')); await _rzPopAfter(R);
+}
+async function _rzPopBadge(give) {
+  const P = S._rzp; if (!P || !P.x || !_rxCan() || P.busy) return; const R = P.R;
+  P.busy = true; const ok = await _rzBadgeSet(P.x.badge, [String(R.customer)], give === true); P.busy = false;
+  if (ok) _rzSayRid(R.rid, _rxT(give === true ? 'badgeGiven' : 'badgeTaken', R.name || ''));
+}
+
+// ── Export: the race as it is filtered now, as Excel, CSV or PDF (the page's own makers) ─────────────────────────
+function _rzExpOpen() { const M = _rxM(); if (!M || !M.post) return; S._rzp = { kind: 'exp', busy: false }; _rzPopPaint(); }
+function _rzExpHtml(P) {
+  return `<div class="rzp-tiles">${_rzTile('rzp-xlsx', 'download', 'Excel', _on('_rzExp', 'xlsx'))}${_rzTile('rzp-csv', 'download', 'CSV', _on('_rzExp', 'csv'))}${_rzTile('rzp-pdf', 'download', 'PDF', _on('_rzExp', 'pdf'))}</div>${P.busy ? '<div class="rzp-wait am-meta" aria-busy="true">…</div>' : ''}`;
+}
+async function _rzExpData(M) {
+  const X = _rzX(M); let rows;
+  if (M.big && !M.f) { // every page of what the database lets through, 200 at a time (30,000 rows at most)
+    rows = []; const q = M.q.trim(), so = M.so || {};
+    for (let off = 0; off < 30000; off += 200) {
+      const p = q.length >= 2 || /^\d+$/.test(q) ? { q, off, lim: 200 } : { k: M.fk, g: M.fg, ag: M.fag, nat: M.fnat, sort: { r: 'finish', n: 'name', b: 'bib', t: 't' }[so.k] || 'finish', dir: so.dir === 'desc' ? 'desc' : 'asc', off, lim: 200 };
+      const a = await _rxRpc('result_rows', { p_rid: M.id, p });
+      if (!a || a.error || !a.data || !a.data.ok) return null;
+      const got = _rxRead({ contests: M.d.contests, rows: a.data.rows }).rows; rows.push(...got);
+      if (got.length < 200 || rows.length >= (Number(a.data.total) || 0)) break;
+    }
+  } else rows = _rzFinList(M, X);
+  const at = (k) => { const j = RX_LEGS.indexOf(k); return j < 0 ? RX_LEGS.length : j; }, legKs = [...new Set(rows.flatMap((r) => Object.keys(r.legs)))].sort((a, b) => at(a) - at(b));
+  const head = ['contest', 'place', 'bib', 'name', 'team', 'gender', 'ag', 'nat', 'time'].map((k) => _rxT(k)).concat(legKs.map(_rxLegName), [_rxT('account'), _rxT('phone'), _rxT('status')]);
+  const lines = rows.map((r) => { const c = X.con(r), all = (X.by.get(r.id) || []).concat(X.cl.get(r.id) || []);
+    return [_rxCName(c), r.r || '', r.b, r.n, r.tm || (c.team ? r.n : ''), r.g ? _rxT(r.g === 'F' ? 'f' : 'm') : '', r.ag, r.nat || '', r.t, ...legKs.map((k) => (r.legs[k] || [''])[0] || ''),
+      all.map((l) => l.name || '').join(' / '), all.map((l) => l.phone || '').filter(Boolean).join(' / '), all.length ? [...new Set(all.map((l) => _rxT(l.status === 'linked' ? 'onlyLn' : 'waiting')))].join(' / ') : _rxT('onlyUn')]; });
+  return { head, lines };
+}
+async function _rzExp(fmt) {
+  const P = S._rzp, M = _rxM(), d = _rxD(); if (!P || P.busy || !M || !M.post) return;
+  P.busy = true; _rzPopPaint();
+  const D = await _rzExpData(M);
+  if (_rxM() !== M) return;
+  if (S._rzp === P) _rzPopClose();
+  if (!D || !D.lines.length) { if (d.toast) d.toast(_rxT(D ? 'noRes' : 'err'), D ? 'warning' : 'error'); return; }
+  const title = _rzLoc(M.post, 'title'), file = (String(M.post.title || 'results').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'results') + '_' + new Date().toISOString().slice(0, 10);
+  try { if (typeof _piiExport === 'function') _piiExport(title, D.lines.length, typeof _piiCols === 'function' ? _piiCols(D.head) : D.head, 'export'); } catch (_) {}
+  if (fmt === 'csv') return _downloadCsv(file + '.csv', [D.head, ...D.lines], title, D.lines.length);
+  if (fmt === 'xlsx') { _vrbXlsx([{ name: _rxT('results').slice(0, 28), head: D.head, widths: D.head.map((_, i) => (i === 3 || i === D.head.length - 3 ? 28 : 14)), rows: D.lines, st: D.lines.map(() => 0), filter: 1 }], file + '.xlsx'); if (d.log) d.log(_rxT('exp') + ': ' + title, { k: 'results', e: 'results', id: String(M.id) }); return; }
+  const cell = (v) => `<td><bdi>${esc(String(v == null ? '' : v))}</bdi></td>`;
+  const html = _reportShell({ rid: 'raceres', kind: esc(_rxT('results')), title: esc(title), subtitle: esc(_rzLoc(M.post, 'event')), maxWidth: '1500px',
+    body: `<table><thead><tr>${D.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${D.lines.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table>` });
+  S._rxAuto = { until: Date.now() + 300000, tab: '' }; // saved as a PDF, not shown (the report viewer's own maker)
+  if (_openReport(html, 1300, 760, null) === null && d.toast) d.toast(_rxT('err'), 'error');
+  if (d.log) d.log(_rxT('exp') + ': ' + title, { k: 'results', e: 'results', id: String(M.id) });
+}
+
+// ── The post editor's part: sport, organiser, city; the thumb of its photo (staff_result_meta) ─────────────────
+const RZ_META = ['sport', 'organiser', 'organiser_ar', 'city', 'city_ar'];
+function _rsxmEdMeta(F, dis) {
+  const inp = (k, lbl, attrs) => `<div class="form-group"><label for="rsx-${k}">${esc(_rxT(lbl))}</label><input id="rsx-${k}" type="text" maxlength="80"${attrs || ''} value="${esc(F[k] || '')}"${dis} data-on-input="${_on('_rsxIn', k, _EL)}"></div>`;
+  return `<div class="rsx-2"><div class="form-group"><label for="rsx-sport">${esc(_rxT('sport'))}</label><select id="rsx-sport"${dis} data-on-change="${_on('_rsxIn', 'sport', _EL)}"><option value="">–</option>${RZ_SPORTS.map((k) => `<option value="${k}"${F.sport === k ? ' selected' : ''}>${esc(_rzSport(k))}</option>`).join('')}</select></div><div></div></div>
+    <div class="rsx-2">${inp('organiser', 'org')}${inp('organiser_ar', 'orgAr', ' dir="rtl"')}</div><div class="rsx-2">${inp('city', 'city')}${inp('city_ar', 'cityAr', ' dir="rtl"')}</div>`;
+}
+// A picture for a list row: about 80 px on its long side, a JPEG data URL under 8,000 bytes (the database's limit); none when it cannot get there.
+async function _rzThumb(u) {
+  try {
+    const im = await new Promise((ok, no) => { const x = new Image(); x.onload = () => ok(x); x.onerror = () => no(new Error('img')); x.src = u; });
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+    for (let side = 80; side >= 40; side -= 20) {
+      const k = Math.min(1, side / Math.max(W, H, 1)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+      const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height);
+      for (let q = 0.8; q >= 0.3; q -= 0.1) { const o = c.toDataURL('image/jpeg', q); if (o.length < 8000 && /^data:image\/jpeg;base64,/.test(o)) return o; }
+    }
+  } catch (_) {}
+  return '';
+}
+// After staff_result_save: only what changed is sent; a database without the function yet is left alone.
+async function _rsxmMeta(rid, E) {
+  const F = E && E.f, was = (E && E.m0) || {}, p = {}; if (!F || !rid) return;
+  for (const k of RZ_META) { const v = String(F[k] || '').trim(); if (v !== String(was[k] || '')) p[k] = v; }
+  if (E.ph !== null && E.ph !== undefined) { if (!E.ph) p.thumb = ''; else { const th = await _rzThumb(E.ph); if (th) p.thumb = th; } }
+  if (!Object.keys(p).length) return;
+  const a = await _rxRpc('staff_result_meta', { p_rid: Number(rid), p, p_by: _rzOp() });
+  if (a && a.error && !(typeof _rpcAbsent === 'function' && _rpcAbsent(a.error))) { const w = _rxD().werr; if (w) w(a, 'results meta'); }
+}
+
+window._rsxlHtml = _rsxlHtml;
+window._rsxmEdMeta = _rsxmEdMeta;
+window._rsxmMeta = _rsxmMeta;
 window._rsxmOpen = _rsxmOpen;
 window._rsxmHtml = _rsxmHtml;
