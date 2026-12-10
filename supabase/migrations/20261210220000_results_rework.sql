@@ -38,7 +38,7 @@ alter table public.race_results add column if not exists organiser_ar text check
 alter table public.race_results add column if not exists city text check (city is null or char_length(city) <= 60);
 alter table public.race_results add column if not exists city_ar text check (city_ar is null or char_length(city_ar) <= 60);
 alter table public.race_results add column if not exists thumb text
-  check (thumb is null or (octet_length(thumb) <= 20000 and thumb ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+  check (thumb is null or (octet_length(thumb) <= 8000 and thumb ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
 
 create or replace function public._rr_card(r public.race_results)
  returns jsonb
@@ -67,7 +67,7 @@ begin
   if p is null or jsonb_typeof(p) <> 'object' then raise exception 'META'; end if;
   if v_sport is not null and v_sport not in ('triathlon', 'duathlon', 'aquathlon', 'running', 'cycling', 'swimming', 'fitness', 'other') then
     raise exception 'SPORT'; end if;
-  if v_thumb is not null and (octet_length(v_thumb) > 20000 or v_thumb !~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$') then
+  if v_thumb is not null and (octet_length(v_thumb) > 8000 or v_thumb !~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$') then
     raise exception 'THUMB'; end if;
   update race_results r set
          sport = case when p ? 'sport' then v_sport else r.sport end,
