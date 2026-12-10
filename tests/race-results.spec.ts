@@ -27,13 +27,13 @@ const whole = (id: number, o: Row = {}): Row => ({ ...post(id), body: 'Well done
   photo_url: null, ...o });
 
 async function riderDb(page: Page, answers: Record<string, unknown>, calls: Call[]) {
-  await page.route(/\/rest\/v1\/rpc\/(results_popup|result_seen|results_list|result_get|my_results|my_board_places|result_claim|result_claim_cancel|result_link_seen|result_rows)\b/, async (route) => {
+  await page.route(/\/rest\/v1\/rpc\/(results_popup|result_seen|results_list|result_get|my_results|my_board_places|result_claim|result_claim_cancel|result_link_seen|result_rows|results_search|result_fav)\b/, async (route) => {
     const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
     let body: Row = {};
     try { body = route.request().postDataJSON() as Row; } catch { /* none */ }
     calls.push({ fn, body });
     const a = answers[fn];
-    return route.fulfill({ status: 200, headers: J, body: JSON.stringify((typeof a === 'function' ? (a as (b: Row) => unknown)(body) : a) ?? { ok: true }) });
+    return route.fulfill({ status: 200, headers: J, body: JSON.stringify((typeof a === 'function' ? await (a as (b: Row) => unknown)(body) : a) ?? { ok: true }) });
   });
 }
 async function rider(page: Page, answers: Record<string, unknown>, calls: Call[], fx: Fixtures = {}, name = 'Spec Rider') {
@@ -89,8 +89,8 @@ test.describe('@customer:account race results, the rider', () => {
     await expect(host.locator('.rsl-item')).toHaveCount(2);
     await expect(host.locator('.rsl-item').nth(1)).toContainText('Victory Lap results');
     expect(calls.find((c) => c.fn === 'results_list')!.body).toMatchObject({ p_id: 'c1', p_token: 'tok-spec', p_limit: 100 });
-    // "Your result" on the post the account ran, and only there
-    await expect(host.locator('.rsl-item').first().locator('.rsr-tag')).toHaveText('Your result');
+    // "Yours" on the post the account ran, and only there (the compact rows of the rework, 2026-12-10)
+    await expect(host.locator('.rsl-item').first().locator('.rsr-tag')).toHaveText('Yours');
     await expect(host.locator('.rsl-item').nth(1).locator('.rsr-tag')).toHaveCount(0);
     // the search filters by title or event, keeping the field's focus
     const q = host.locator('#rsr-q');
@@ -451,7 +451,7 @@ test.describe('@customer:account race results, the board', () => {
     await expect(open.locator('.rsb-leg')).toHaveCount(0);
   });
 
-  test('Results › Races marks a searchable post; Arabic names the contests in Arabic', async ({ page }) => {
+  test('Results › Races in Arabic: a compact row says the event and the date; Arabic names the contests in Arabic', async ({ page }) => {
     const calls: Call[] = [];
     await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
     await rider(page, {
@@ -461,8 +461,9 @@ test.describe('@customer:account race results, the board', () => {
     }, calls);
     await page.evaluate(`setCustTab('rsec','races')`);
     const pg = page.locator('#rsl-page'), host = page.locator('#rsec-host');
-    await expect(host.locator('.rsl-item').first().locator('.rsl-item-s')).toHaveText('ابحث بالاسم أو رقم الصدرية');
-    await expect(host.locator('.rsl-item').nth(1).locator('.rsl-item-s')).toHaveCount(0);
+    // the compact rows of the rework (2026-12-10) carry one line under the title: the "Search by name or bib" mark is gone
+    await expect(host.locator('.rsl-item').first().locator('.rsl-item-m')).toContainText('ريس أرابيا 2026 · ');
+    await expect(host.locator('.rsl-item-s')).toHaveCount(0);
     await expect(host.locator('#rsr-q')).toHaveAttribute('placeholder', 'ابحث في السباقات');
     await host.locator('.rsl-item').first().click();
     await expect(pg.locator('.rsb-tab')).toHaveText(['أولمبي فردي', 'سبرنت فرق']);
@@ -837,6 +838,451 @@ test.describe('@customer:account race results, linked to the account', () => {
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     await page.evaluate(`_forceRatingPrompt()`);
     await expect(page.locator('#confirm-modal .rsl-linked')).toHaveCount(0);
+  });
+});
+
+// ── The Results rework, the rider's side (the user, 2026-12-10: "a massive rework and enhacement on this page and the
+// results page that shows to the customers too"; migration 20261210220000) ───────────────────────────────────────────
+// Races: compact rows under year headings, a Favourites group on top (result_fav), four menus (Sport, Year, Organiser,
+// City) and the master search with two tabs and no counts (results_search). Inside a race: the banner, the chips and the
+// star on top, the podium above the search, more filters behind Filters, and two finishers compared in a centred pop-up.
+const RW_TH = 'data:image/png;base64,iVBORw0KGgo=';
+const rw = (id: number, o: Row = {}): Row => post(id, { title_ar: null, event_ar: null, sport: null, organiser: null, organiser_ar: null, city: null, city_ar: null, thumb: null, fav: false, mine: false, ...o });
+const rwItems = (): Row[] => [
+  rw(11, { title: 'KAUST Triathlon 2026 results', event: 'KAUST Triathlon', date: '2026-12-04', sport: 'triathlon', organiser: 'KAUST', city: 'Thuwal', city_ar: 'ثول', thumb: RW_TH, mine: true, detailed: true }),
+  rw(22, { title: 'Riyadh Marathon 2026 results', event: 'Riyadh Marathon', date: '2026-01-31', sport: 'running', organiser: 'Masafat', organiser_ar: 'مسافات', city: 'Riyadh', city_ar: 'الرياض', fav: true }),
+  rw(23, { title: 'Corniche Open results', event: 'Open cycling race', date: '2025-11-07', sport: 'cycling', organiser: 'Masafat', organiser_ar: 'مسافات', city: 'Jeddah' }),
+  rw(24, { title: 'Club night results', event: 'Club night', date: null }),
+];
+const rwFin = (rid: number, row: string, n: string, b: string, t: string, title: string): Row => ({ rid, title, title_ar: null, event: title, event_ar: null, date: '2026-12-04', row, k: 'oly', kn: 'Individual Olympic', kn_ar: null, pos: 1, b, n, t });
+const rwRace = (o: Row = {}): Row => race({ sport: 'triathlon', organiser: 'KAUST', city: 'Thuwal', city_ar: 'ثول', thumb: RW_TH, photo_url: RW_TH, ...o });
+const races = async (page: Page) => { await page.evaluate(`setCustTab('rsec','races')`); return page.locator('#rsec-host'); };
+
+test.describe('@customer:account race results, the rework: the race list', () => {
+  test('compact rows under year headings, a Favourites group on top; the star is said at once and taken back when refused', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { results_list: { ok: true, items: rwItems(), signed_in: true },
+      result_fav: (b: Row) => (b.p_rid === 23 ? { ok: false, error: 'many' } : { ok: true, fav: b.p_on }) }, calls);
+    const host = await races(page);
+    // the starred race stands in Favourites and not again under its year; a post with no date is last
+    await expect(host.locator('.rsr-h')).toHaveText(['Favourites', '2026', '2025', 'Other']);
+    await expect(host.locator('.rsr-favs .rsl-item')).toHaveCount(1);
+    await expect(host.locator('.rsr-favs .rsl-item')).toContainText('Riyadh Marathon 2026 results');
+    await expect(host.locator('.rsr-grp').nth(1).locator('.rsl-item')).toHaveCount(1);
+    await expect(host.locator('.rsl-item')).toHaveCount(4);
+    // a row: the thumb, the title, "Sport · City · date", Yours, the star, the chevron
+    const kaust = host.locator('.rsr-li', { hasText: 'KAUST Triathlon 2026 results' });
+    await expect(kaust.locator('.rsr-th img')).toHaveAttribute('src', RW_TH);
+    await expect(kaust.locator('.rsl-item-m')).toContainText('Triathlon · Thuwal · ');
+    await expect(kaust.locator('.rsr-tag')).toHaveText('Yours');
+    await expect(kaust.locator('.rsr-star')).toHaveAttribute('aria-pressed', 'false');
+    await expect(kaust.locator('.rsr-star')).toHaveAttribute('aria-label', 'Add to favourites');
+    await expect(kaust.locator('.rsr-go svg')).toHaveCount(1);
+    // no thumb: the sport's own drawing (never an emoji); no sport and no city: the event
+    const corniche = host.locator('.rsr-li', { hasText: 'Corniche Open results' });
+    await expect(corniche.locator('.rsr-th-ic svg')).toHaveCount(1);
+    await expect(corniche.locator('.rsr-th img')).toHaveCount(0);
+    await expect(corniche.locator('.rsr-tag')).toHaveCount(0);
+    await expect(host.locator('.rsr-li', { hasText: 'Club night results' }).locator('.rsl-item-m')).toHaveText('Club night');
+    expect(await host.innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
+    // the star: on at once, the race moves to Favourites
+    await kaust.locator('.rsr-star').click();
+    await expect(host.locator('.rsr-favs .rsl-item')).toHaveCount(2);
+    await expect(host.locator('.rsr-favs .rsr-li', { hasText: 'KAUST' }).locator('.rsr-star')).toHaveAttribute('aria-pressed', 'true');
+    await expect(host.locator('.rsr-favs .rsr-li', { hasText: 'KAUST' }).locator('.rsr-star')).toBeFocused();
+    await expect.poll(() => calls.filter((c) => c.fn === 'result_fav').map((c) => c.body)).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_rid: 11, p_on: true }]);
+    // refused by the database: taken back
+    await corniche.locator('.rsr-star').click();
+    await expect.poll(() => calls.filter((c) => c.fn === 'result_fav').length).toBe(2);
+    await expect(host.locator('.rsr-favs .rsl-item')).toHaveCount(2);
+    await expect(corniche.locator('.rsr-star')).toHaveAttribute('aria-pressed', 'false');
+    // off again
+    await host.locator('.rsr-favs .rsr-li', { hasText: 'Riyadh' }).locator('.rsr-star').click();
+    await expect(host.locator('.rsr-favs .rsl-item')).toHaveCount(1);
+    await expect.poll(() => calls.filter((c) => c.fn === 'result_fav').pop()!.body).toMatchObject({ p_rid: 22, p_on: false });
+    await expect(host.locator('.rsr-h')).toHaveText(['Favourites', '2026', '2025', 'Other']);
+    // the row itself still opens the race
+    await host.locator('.rsr-li', { hasText: 'Riyadh' }).locator('.rsl-item').click();
+    await expect(page.locator('#rsl-pg')).toBeVisible();
+  });
+
+  test('four menus above the list, each with All, from the posts present; they combine', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { results_list: { ok: true, items: rwItems(), signed_in: true } }, calls);
+    const host = await races(page);
+    await expect(host.locator('.rsr-menus .rsr-sel > span')).toHaveText(['Sport', 'Year', 'Organiser', 'City']);
+    await expect(host.locator('#rsr-m-sport option')).toHaveText(['All', 'Triathlon', 'Running', 'Cycling']);
+    await expect(host.locator('#rsr-m-year option')).toHaveText(['All', '2026', '2025']);
+    await expect(host.locator('#rsr-m-org option')).toHaveText(['All', 'KAUST', 'Masafat']);
+    await expect(host.locator('#rsr-m-city option')).toHaveText(['All', 'Jeddah', 'Riyadh', 'Thuwal']);
+    await host.locator('#rsr-m-org').selectOption('Masafat');
+    await expect(host.locator('.rsl-item')).toHaveCount(2);
+    await host.locator('#rsr-m-year').selectOption('2025');
+    await expect(host.locator('.rsl-item')).toHaveCount(1);
+    await expect(host.locator('.rsl-item')).toContainText('Corniche Open results');
+    await host.locator('#rsr-m-sport').selectOption('running');
+    await expect(host.locator('.rsl-item')).toHaveCount(0);
+    await expect(host.locator('.rsl-note')).toHaveText('No race matches your search.');
+    await host.locator('#rsr-m-year').selectOption('');
+    await expect(host.locator('.rsl-item')).toHaveCount(1);
+    await expect(host.locator('.rsl-item')).toContainText('Riyadh Marathon 2026 results');
+    // the menus and the search together
+    await host.locator('#rsr-m-sport').selectOption('');
+    await host.locator('#rsr-q').fill('corniche');
+    await expect(host.locator('.rsl-item')).toHaveCount(1);
+    await expect(host.locator('#rsr-m-org')).toHaveValue('Masafat');
+    // two columns on a phone, one row when wide
+    await page.setViewportSize({ width: 375, height: 760 });
+    expect(await host.locator('.rsr-menus').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+    await page.setViewportSize({ width: 1100, height: 800 });
+    expect(await host.locator('.rsr-menus').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
+  });
+
+  test('the master search: two tabs with no counts; Races by title, organiser, city or sport in both languages; Finishers from the database, a stale answer dropped; a finisher opens the board on their row', async ({ page }) => {
+    const calls: Call[] = [];
+    const found = (q: string) => (q === 'giu' ? [rwFin(11, 'p1035', 'Giulia Bennici', '51', '2:28:09', 'KAUST Triathlon 2026 results'), rwFin(22, 'r9', 'Giuseppe Verdi', '1203', '3:42:10', 'Riyadh Marathon 2026 results')]
+      : q === 'gi' ? [rwFin(22, 'r1', 'Slow Answer', '1', '4:00:00', 'Riyadh Marathon 2026 results')] : []);
+    await rider(page, { results_list: { ok: true, items: rwItems(), signed_in: true }, result_get: { ok: true, item: rwRace() },
+      results_search: async (b: Row) => { if (b.p_q === 'gi') await new Promise((r) => setTimeout(r, 900)); return { ok: true, rows: found(String(b.p_q)), more: b.p_q === 'giu' }; } }, calls);
+    const host = await races(page), q = host.locator('#rsr-q');
+    await expect(q).toHaveAttribute('placeholder', 'Search races, names or bibs');
+    await expect(host.locator('.rsr-tabs')).toHaveCount(0);
+    await q.fill('j');
+    await expect(host.locator('.rsr-tabs')).toHaveCount(0); // one letter: the list alone
+    // two letters: the tabs, with no numbers on them
+    await q.fill('jeddah');
+    await expect(host.locator('.rsr-tab')).toHaveText(['Races', 'Finishers']);
+    await expect(host.locator('.rsr-tab[aria-selected="true"]')).toHaveText('Races');
+    await expect(host.locator('.rsl-item')).toHaveCount(1); // by city
+    await expect(q).toBeFocused();
+    await q.fill('masafat');
+    await expect(host.locator('.rsl-item')).toHaveCount(2); // by organiser
+    await q.fill('مسافات');
+    await expect(host.locator('.rsl-item')).toHaveCount(2); // the organiser's Arabic name
+    await q.fill('cycling');
+    await expect(host.locator('.rsl-item')).toHaveCount(1); // by sport
+    await q.fill('الدراجات');
+    await expect(host.locator('.rsl-item')).toHaveCount(1); // the sport in Arabic, on an English page
+    expect(calls.filter((c) => c.fn === 'results_search')).toHaveLength(0); // Races is the list's own search
+    // Finishers: asked once the typing rests; the slow answer for "gi" comes after "giu" was typed and is dropped
+    await q.fill('gi');
+    await host.locator('.rsr-tab', { hasText: 'Finishers' }).click();
+    await expect(host.locator('.rsl-note')).toHaveText('Loading…');
+    await expect.poll(() => calls.filter((c) => c.fn === 'results_search').length).toBe(1);
+    await q.fill('giu');
+    await expect(host.locator('.rsr-fin')).toHaveCount(2);
+    await page.waitForTimeout(1000);
+    await expect(host.locator('.rsr-fin')).toHaveCount(2);
+    await expect(host).not.toContainText('Slow Answer');
+    expect(calls.filter((c) => c.fn === 'results_search').map((c) => c.body)).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_q: 'gi', p_limit: 40 }, { p_id: 'c1', p_token: 'tok-spec', p_q: 'giu', p_limit: 40 }]);
+    // a finisher: the name, "race · bib", the time; there are more: a short note, never a number
+    await expect(host.locator('.rsr-fin').first()).toContainText('Giulia Bennici');
+    await expect(host.locator('.rsr-fin').first().locator('.rsl-item-m')).toHaveText('KAUST Triathlon 2026 results · Bib 51');
+    await expect(host.locator('.rsr-fin').first().locator('.rsb-time')).toHaveText('2:28:09');
+    await expect(host.locator('.rsr-more')).toHaveText('Type more to narrow');
+    await expect(host.locator('.rsr-tab')).toHaveText(['Races', 'Finishers']);
+    expect(await host.locator('.rsr-tabs').innerText() + await host.locator('.rsr-more').innerText()).not.toMatch(/\d/);
+    // a menu narrows the finishers to its races
+    await host.locator('#rsr-m-sport').selectOption('running');
+    await expect(host.locator('.rsr-fin')).toHaveCount(1);
+    await expect(host.locator('.rsr-fin')).toContainText('Giuseppe Verdi');
+    await host.locator('#rsr-m-sport').selectOption('');
+    // the finisher opens the board on their row
+    await host.locator('.rsr-fin').first().click();
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-row.rsb-open')).toContainText('Giulia Bennici');
+    expect(calls.find((c) => c.fn === 'result_get')!.body).toMatchObject({ p_rid: 11 });
+    // Back: the search is as it was left
+    await page.locator('.rsl-pg-x').click();
+    await expect(host.locator('.rsr-fin')).toHaveCount(2);
+    // nobody found
+    await q.fill('zz');
+    await expect(host.locator('#rsr-list .rsl-note').first()).toHaveText('No one matches your search.');
+  });
+
+  test('a database before the migration: no star, no Finishers tab, only the menus the posts can fill; a function that is not there hides its part', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { results_list: { ok: true, items: [post(7, { mine: true }), post(5, { event: 'Victory Lap', title: 'Victory Lap results', date: '2025-10-30' })], signed_in: true } }, calls);
+    const host = await races(page);
+    await expect(host.locator('.rsl-item')).toHaveCount(2);
+    await expect(host.locator('.rsr-h')).toHaveText(['2026', '2025']);
+    await expect(host.locator('.rsr-star')).toHaveCount(0);
+    await expect(host.locator('.rsr-menus select')).toHaveCount(1);
+    await expect(host.locator('#rsr-m-year option')).toHaveText(['All', '2026', '2025']);
+    await expect(host.locator('.rsl-item').first().locator('.rsl-item-m')).toContainText('Race Arabia 2026'); // no sport, no city: the event
+    await host.locator('#rsr-q').fill('victory');
+    await expect(host.locator('.rsl-item')).toHaveCount(1);
+    await expect(host.locator('.rsr-tabs')).toHaveCount(0);
+    expect(calls.filter((c) => c.fn === 'results_search' || c.fn === 'result_fav')).toHaveLength(0);
+    // the posts are the new ones but the functions are not there yet: the star is taken back and goes, the tabs go
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.route(/\/rest\/v1\/rpc\/(results_search|result_fav)\b/, (route) => route.fulfill({ status: 404, headers: J,
+      body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.' + /rpc\/(\w+)/.exec(route.request().url())![1] + ' in the schema cache' }) }));
+    await page.evaluate(`(S._rslL.items=${JSON.stringify(rwItems())},S._rsrQ='',renderRsec())`);
+    await expect(host.locator('.rsr-star')).toHaveCount(4);
+    await host.locator('.rsr-li', { hasText: 'Corniche' }).locator('.rsr-star').click();
+    await expect(host.locator('.rsr-star')).toHaveCount(0);
+    await expect(host.locator('.rsr-favs .rsl-item')).toHaveCount(0); // without the star, no Favourites group
+    await host.locator('#rsr-q').fill('giulia');
+    await host.locator('.rsr-tab', { hasText: 'Finishers' }).click();
+    await expect(host.locator('.rsr-tabs')).toHaveCount(0);
+    await expect(host.locator('#rsr-list .rsl-note')).toHaveText('No race matches your search.');
+    await host.locator('#rsr-q').fill('riyadh');
+    await expect(host.locator('.rsl-item')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('Arabic: the headings, the menus and the rows in Arabic, right to left, nothing wider than a phone', async ({ page }) => {
+    const calls: Call[] = [];
+    await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
+    await page.setViewportSize({ width: 375, height: 760 });
+    await rider(page, { results_list: { ok: true, items: rwItems(), signed_in: true }, results_search: { ok: true, rows: [rwFin(11, 'p1035', 'Giulia Bennici', '51', '2:28:09', 'KAUST Triathlon 2026 results')], more: true } }, calls);
+    const host = await races(page);
+    expect(await page.evaluate(`document.documentElement.dir`)).toBe('rtl');
+    await expect(host.locator('.rsr-h').first()).toHaveText('المفضلة');
+    await expect(host.locator('.rsr-menus .rsr-sel > span')).toHaveText(['الرياضة', 'السنة', 'المنظم', 'المدينة']);
+    await expect(host.locator('#rsr-m-org option')).toHaveText(['الكل', 'مسافات', 'KAUST']); // the Arabic name where staff wrote one
+    await expect(host.locator('.rsr-li', { hasText: 'KAUST' }).locator('.rsl-item-m')).toContainText('ترايثلون · ثول · ');
+    await expect(host.locator('.rsr-li', { hasText: 'KAUST' }).locator('.rsr-tag')).toHaveText('لك');
+    await host.locator('#rsr-q').fill('giu');
+    await expect(host.locator('.rsr-tab')).toHaveText(['السباقات', 'المتسابقون']);
+    await host.locator('.rsr-tab').nth(1).click();
+    await expect(host.locator('.rsr-fin .rsb-time')).toHaveAttribute('dir', 'ltr');
+    await expect(host.locator('.rsr-more')).toHaveText('اكتب أكثر لتضييق النتائج');
+    expect(await page.evaluate(`document.documentElement.scrollWidth<=document.documentElement.clientWidth`)).toBe(true);
+  });
+});
+
+test.describe('@customer:account race results, the rework: inside a race', () => {
+  test('the top: the banner, the chips, the star, the podium above the search; the filters a race has no data for are not offered', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { results_list: { ok: true, items: rwItems(), signed_in: true }, result_get: { ok: true, item: rwRace() }, result_fav: (b: Row) => ({ ok: true, fav: b.p_on }) }, calls);
+    const host = await races(page);
+    await host.locator('.rsr-li', { hasText: 'KAUST' }).locator('.rsl-item').click();
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('img.rsb-ban')).toHaveAttribute('src', RW_TH);
+    await expect(pg.locator('.rsb-title')).toHaveText('KAUST Triathlon 2026 results');
+    await expect(pg.locator('.rsb-meta .rsb-mchip')).toHaveCount(3);
+    await expect(pg.locator('.rsb-m-sport')).toHaveText('Triathlon');
+    await expect(pg.locator('.rsb-m-sport svg')).toHaveCount(1);
+    await expect(pg.locator('.rsb-m-city')).toHaveText('Thuwal');
+    await expect(pg.locator('.rsb-pod li')).toHaveCount(3);
+    // in this order: the title, the chips, the podium, the search, Filters, the rows
+    const order = await pg.evaluate((el) => ['.rsb-title', '.rsb-meta', '.rsb-pod', '#rsb-q', '.rsb-fbtn', '.rsb-row'].map((s) => el.querySelector(s)!)
+      .every((n, i, a) => !i || !!(a[i - 1].compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    expect(order).toBe(true);
+    // the star on top is the list's own
+    const star = pg.locator('#rsb-fav .rsr-star');
+    await expect(star).toHaveAttribute('aria-pressed', 'false');
+    await star.click();
+    await expect(star).toHaveAttribute('aria-pressed', 'true');
+    await expect(star).toHaveAttribute('aria-label', 'Remove from favourites');
+    await expect.poll(() => calls.filter((c) => c.fn === 'result_fav').map((c) => c.body)).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_rid: 11, p_on: true }]);
+    // this race: finish times, but no pace, no team or club, nobody who did not finish
+    await pg.locator('.rsb-fbtn').click();
+    await expect(pg.locator('#rsb-f-tmin')).toBeVisible();
+    await expect(pg.locator('#rsb-f-pmin')).toHaveCount(0);
+    await expect(pg.locator('#rsb-f-tm')).toHaveCount(0);
+    await expect(pg.locator('.rsb-f-st')).toHaveCount(0);
+    // searching hides the podium, as before
+    await pg.locator('#rsb-q').fill('giu');
+    await expect(pg.locator('.rsb-pod')).toHaveCount(0);
+    await page.locator('.rsl-pg-x').click();
+    await expect(host.locator('.rsr-favs .rsl-item')).toHaveCount(2);
+  });
+
+  test('a race opened from elsewhere: a star only when the database says whose favourite it is; a post with no whole race has the same top', async ({ page }) => {
+    const calls: Call[] = [];
+    let item: Row = rwRace();
+    await rider(page, { result_get: () => ({ ok: true, item }), result_fav: (b: Row) => ({ ok: true, fav: b.p_on }) }, calls);
+    await page.evaluate(`_rslOpen('11')`);
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-meta .rsb-mchip')).toHaveCount(3);
+    await expect(pg.locator('#rsb-fav .rsr-star')).toHaveCount(0);
+    await page.locator('.rsl-pg-x').click();
+    item = whole(5, { event: 'Victory Lap', title: 'Victory Lap results', sport: 'fitness', city: 'Jeddah', fav: true });
+    await page.evaluate(`_rslOpen('5')`);
+    await expect(pg.locator('.rsb-title')).toHaveText('Victory Lap results');
+    await expect(pg.locator('.rsb-m-sport')).toHaveText('Fitness');
+    await expect(pg.locator('.rsl-tab tbody tr')).toHaveCount(2);
+    await expect(pg.locator('#rsb-fav .rsr-star')).toHaveAttribute('aria-pressed', 'true');
+    await pg.locator('#rsb-fav .rsr-star').click();
+    await expect(pg.locator('#rsb-fav .rsr-star')).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(() => calls.filter((c) => c.fn === 'result_fav').map((c) => c.body.p_on)).toEqual([false]);
+  });
+
+  test('more filters behind Filters: finished or not, team or club, the finish time and the pace from and to', async ({ page }) => {
+    const calls: Call[] = [];
+    const run = { v: 1, source: 'staff', contests: [{ k: 'k10', name: '10 KM', team: false }], rows: [
+      { id: 'a1', k: 'k10', b: '1', n: 'Amal One', g: 'F', r: 1, t: '40:00', p: '4:00 min/km', cl: 'Jeddah Runners' },
+      { id: 'a2', k: 'k10', b: '2', n: 'Badr Two', g: 'M', r: 2, t: '50:00', p: '5:00 min/km', tm: 'Team Falcon' },
+      { id: 'a3', k: 'k10', b: '3', n: 'Dana Three', g: 'F', r: 3, t: '1:05:00', p: '6:30 min/km', cl: 'Jeddah Runners' },
+      { id: 'a4', k: 'k10', b: '4', n: 'Emad Four', g: 'M', t: 'DNF', cl: 'Falcon Club' }] };
+    await rider(page, { result_get: { ok: true, item: whole(40, { event: 'Ten', title: 'Ten results', standings: [], detailed: true, detail: run }) } }, calls);
+    await page.evaluate(`_rslOpen('40')`);
+    const pg = page.locator('#rsl-page'), names = () => pg.locator('.rsb-row strong').allInnerTexts();
+    await expect(pg.locator('.rsb-row')).toHaveCount(4);
+    await pg.locator('.rsb-fbtn').click();
+    // finished / did not finish
+    await expect(pg.locator('.rsb-f-st .rsb-pill')).toHaveText(['All', 'Finished', 'Did not finish']);
+    await pg.locator('.rsb-f-st .rsb-pill', { hasText: 'Did not finish' }).click();
+    await expect.poll(names).toEqual(['Emad Four']);
+    await expect(pg.locator('.rsb-fbtn .rsb-fn')).toHaveText('1');
+    await pg.locator('.rsb-f-st .rsb-pill', { hasText: 'Finished' }).click();
+    await expect(pg.locator('.rsb-row')).toHaveCount(3);
+    await pg.locator('.rsb-f-st .rsb-pill', { hasText: 'All' }).click();
+    // team or club: its words, capitals and marks aside
+    await pg.locator('#rsb-f-tm').fill('FALCON');
+    await pg.locator('#rsb-f-tm').press('Enter');
+    await expect.poll(names).toEqual(['Badr Two', 'Emad Four']);
+    await pg.locator('.rsb-clear').click();
+    await expect(pg.locator('.rsb-row')).toHaveCount(4);
+    // the finish time from and to: h:mm:ss, mm:ss or minutes alone; leaving the field keeps the place in the form
+    await pg.locator('#rsb-f-tmin').fill('45:00');
+    await pg.locator('#rsb-f-tmin').press('Tab');
+    await expect.poll(names).toEqual(['Badr Two', 'Dana Three']); // a row with no time is out
+    await expect(pg.locator('#rsb-f-tmax')).toBeFocused();
+    await pg.locator('#rsb-f-tmax').fill('55');
+    await pg.locator('#rsb-f-tmax').press('Enter');
+    await expect.poll(names).toEqual(['Badr Two']);
+    await expect(pg.locator('.rsb-fbtn .rsb-fn')).toHaveText('2');
+    await expect(pg.locator('#rsb-f-tmin')).toHaveValue('45:00');
+    await pg.locator('.rsb-clear').click();
+    await expect(pg.locator('#rsb-f-tmin')).toHaveValue('');
+    // the pace
+    await pg.locator('#rsb-f-pmax').fill('4:30');
+    await pg.locator('#rsb-f-pmax').press('Enter');
+    await expect.poll(names).toEqual(['Amal One']);
+    await pg.locator('#rsb-f-pmin').fill('soon');
+    await pg.locator('#rsb-f-pmin').press('Enter');
+    await expect.poll(names).toEqual(['Amal One']); // what is no time is not a filter
+    await expect(pg.locator('.rsb-fbtn .rsb-fn')).toHaveText('1');
+  });
+
+  test('a big race: the new filters are the database\'s work (st, tm, tmin, tmax, pmin, pmax)', async ({ page }) => {
+    const calls: Call[] = [];
+    const mk = (i: number) => ({ id: 'p' + i, k: 'k10', b: String(1000 + i), n: 'Runner ' + i, g: 'M', r: i, t: '40:' + String(i % 60).padStart(2, '0'), p: '4:00 min/km', cl: 'Riyadh Runners' });
+    const big = { v: 1, big: 30, contests: [{ k: 'k10', name: '10 KM', team: false }], rows: [],
+      stats: { k10: { n: 260, g: {}, nat: {}, ag: {}, p: true, b: true, legKs: [], legs: {}, win: { t: '30:00', n: 'Runner 1' }, avg: 2500 } } };
+    await rider(page, { result_rows: (b: Row) => ({ ok: true, total: 3, off: 0, rows: (b.p as Row).fs ? [] : [mk(1), mk(2), mk(3)] }),
+      result_get: { ok: true, item: whole(30, { event: 'Riyadh Marathon', title: 'Riyadh Marathon 2026 results', standings: [], detailed: true, detail: big }) } }, calls);
+    await page.evaluate(`_rslOpen('30')`);
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsb-row')).toHaveCount(3);
+    const asked = () => calls.filter((c) => c.fn === 'result_rows').map((c) => c.body.p as Row);
+    expect(asked().find((p) => p.k)).toEqual({ k: 'k10', g: '', ag: '', nat: '', sort: 'finish', dir: 'asc', off: 0, lim: 100 }); // nothing new is sent until asked for
+    await pg.locator('.rsb-fbtn').click();
+    await pg.locator('.rsb-f-st .rsb-pill', { hasText: 'Did not finish' }).click();
+    await pg.locator('#rsb-f-tm').fill('riyadh');
+    await pg.locator('#rsb-f-tm').press('Enter');
+    await pg.locator('#rsb-f-tmin').fill('35:00');
+    await pg.locator('#rsb-f-tmin').press('Enter');
+    await pg.locator('#rsb-f-tmax').fill('1:00:00');
+    await pg.locator('#rsb-f-tmax').press('Enter');
+    await pg.locator('#rsb-f-pmin').fill('3:30');
+    await pg.locator('#rsb-f-pmin').press('Enter');
+    await pg.locator('#rsb-f-pmax').fill('5');
+    await pg.locator('#rsb-f-pmax').press('Enter');
+    await expect.poll(() => asked().some((p) => p.st === 'dnf' && p.tm === 'riyadh' && p.tmin === 2100 && p.tmax === 3600 && p.pmin === 210 && p.pmax === 300 && p.k === 'k10')).toBe(true);
+    await expect(pg.locator('.rsb-fbtn .rsb-fn')).toHaveText('6');
+  });
+
+  test('compare two: Compare marks a row (a chip by the search, not a bar at the bottom); Compare on a second opens a centred pop-up with both times as bars and the gap', async ({ page }) => {
+    const calls: Call[] = [];
+    const d2 = { ...detail, rows: [...detail.rows, { id: 'x9', k: 'oly', b: '99', n: 'Nora Short', ag: 'F16-44', g: 'F', r: 6, gr: 2, ar: 2, t: '2:50:00', legs: { swim: leg('30:00', '', 7, 2) } }] };
+    await rider(page, { result_get: { ok: true, item: race({ detail: d2 }) } }, calls);
+    await page.evaluate(`_rslOpen('11')`);
+    const pg = page.locator('#rsl-page'), row = (n: string) => pg.locator('.rsb-row', { hasText: n });
+    await expect(pg.locator('#rsb-cmp .rsb-cmpc')).toHaveCount(0);
+    await row('Feher Moussa').locator('.rsb-row-b').click();
+    await row('Feher Moussa').locator('.rsb-cmp-b').click();
+    // marked: the chip under the search, in the page's flow
+    const chip = pg.locator('#rsb-cmp .rsb-cmpc');
+    await expect(chip).toContainText('Comparing with Feher Moussa');
+    expect(await chip.evaluate((el) => { for (let n: Element | null = el; n && n.id !== 'rsl-page'; n = n.parentElement) if (['fixed', 'sticky'].includes(getComputedStyle(n).position)) return false; return true; })).toBe(true);
+    await expect(row('Feher Moussa').locator('.rsb-cmp-b')).toHaveAttribute('aria-pressed', 'true');
+    await expect(pop(page)).toHaveCount(0);
+    // the chip stops it
+    await chip.getByRole('button', { name: 'Stop comparing' }).click();
+    await expect(pg.locator('#rsb-cmp .rsb-cmpc')).toHaveCount(0);
+    await row('Feher Moussa').locator('.rsb-cmp-b').click();
+    // the second row: found by the search, the mark kept
+    await pg.locator('#rsb-q').fill('spec');
+    await expect(chip).toContainText('Feher Moussa');
+    await row('Spec Rider').locator('.rsb-row-b').click();
+    await row('Spec Rider').locator('.rsb-cmp-b').click();
+    const box = pop(page);
+    await expect(box).toBeVisible();
+    await expect(box.locator('#rsl-pop-t')).toHaveText('Compare');
+    await expect(box.locator('.rsl-all')).toHaveCount(0);
+    await expect(box.locator('.rsb-cmp-who strong')).toHaveText(['Feher Moussa', 'Spec Rider']);
+    await expect(box.locator('.rsb-cmp-k')).toHaveText(['Finish', 'Swim', 'Bike', 'Run']);
+    const side = (leg: number, n: number) => box.locator('.rsb-cmp-leg').nth(leg).locator('.rsb-cmp-s').nth(n);
+    const w = (leg: number, n: number) => side(leg, n).locator('.rsb-cmp-bar i').evaluate((el) => (el as HTMLElement).style.getPropertyValue('--rsb-w'));
+    // the finish: Feher faster (the full bar, marked), the gap on Spec Rider's side, whose bar is shorter
+    await expect(side(0, 0)).toHaveClass(/rsb-cmp-f/);
+    await expect(side(0, 0).locator('.rsb-cmp-t')).toHaveText('1:58:16');
+    await expect(side(0, 0).locator('.rsb-cmp-g')).toHaveCount(0);
+    await expect(side(0, 0).locator('.sr-only')).toHaveText('Faster');
+    await expect(side(0, 1)).not.toHaveClass(/rsb-cmp-f/);
+    await expect(side(0, 1).locator('.rsb-cmp-t')).toHaveText('2:40:10');
+    await expect(side(0, 1).locator('.rsb-cmp-g')).toHaveText('+41:54');
+    await expect.poll(() => w(0, 0)).toBe('1');
+    await expect.poll(() => w(0, 1)).toBe('0.74');
+    // the swim: Spec Rider faster
+    await expect(side(1, 1)).toHaveClass(/rsb-cmp-f/);
+    await expect(side(1, 0).locator('.rsb-cmp-g')).toHaveText('+2:27');
+    await expect.poll(() => w(1, 0)).toBe('0.89');
+    expect(await side(1, 1).locator('.rsb-cmp-bar i').evaluate((el) => el.getBoundingClientRect().width > 0)).toBe(true);
+    expect(await side(1, 0).locator('.rsb-cmp-bar i').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(await side(1, 1).locator('.rsb-cmp-bar i').evaluate((el) => el.getBoundingClientRect().width));
+    // centred, over the page
+    const r = await box.boundingBox(), vp = page.viewportSize()!;
+    expect(Math.abs(r!.x + r!.width / 2 - vp.width / 2)).toBeLessThan(2);
+    expect(Math.abs(r!.y + r!.height / 2 - vp.height / 2)).toBeLessThan(vp.height * 0.12);
+    await box.locator('.rsl-ok').click();
+    await expect(pop(page)).toHaveCount(0);
+    await expect(page.locator('#rsl-pg')).toBeVisible(); // the board stays, the mark too
+    await expect(chip).toContainText('Feher Moussa');
+    // a leg only one of them has is shown for that one
+    await pg.locator('#rsb-q').fill('nora');
+    await row('Nora Short').locator('.rsb-row-b').click();
+    await row('Nora Short').locator('.rsb-cmp-b').click();
+    await expect(box.locator('.rsb-cmp-k')).toHaveText(['Finish', 'Swim', 'Bike', 'Run']);
+    await expect(side(2, 0).locator('.rsb-cmp-t')).toHaveText('1:01:36');
+    await expect(side(2, 1).locator('.rsb-cmp-t')).toHaveText('–');
+    await expect(side(2, 1).locator('.rsb-cmp-bar i')).toHaveCount(0);
+    await expect(side(2, 0).locator('.rsb-cmp-g')).toHaveCount(0);
+    await expect(side(2, 0)).not.toHaveClass(/rsb-cmp-f/);
+    await expect.poll(() => w(2, 0)).toBe('1');
+  });
+
+  test('compare in Arabic: the words, the times left to right, nothing wider than a phone', async ({ page }) => {
+    const calls: Call[] = [];
+    await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
+    await page.setViewportSize({ width: 375, height: 760 });
+    await rider(page, { result_get: { ok: true, item: rwRace() } }, calls);
+    await page.evaluate(`_rslOpen('11')`);
+    const pg = page.locator('#rsl-page'), row = (n: string) => pg.locator('.rsb-row', { hasText: n });
+    await expect(pg.locator('.rsb-m-sport')).toHaveText('ترايثلون');
+    await expect(pg.locator('.rsb-m-city')).toHaveText('ثول');
+    await row('Feher Moussa').locator('.rsb-row-b').click();
+    await expect(row('Feher Moussa').locator('.rsb-cmp-b')).toHaveText('قارن');
+    await row('Feher Moussa').locator('.rsb-cmp-b').click();
+    await expect(pg.locator('#rsb-cmp .rsb-cmpc')).toContainText('مقارنة مع Feher Moussa');
+    await row('Jack Strode').locator('.rsb-row-b').click();
+    await row('Jack Strode').locator('.rsb-cmp-b').click();
+    const box = pop(page);
+    await expect(box.locator('#rsl-pop-t')).toHaveText('قارن');
+    await expect(box.locator('.rsb-cmp-k')).toHaveText(['الوقت النهائي', 'السباحة', 'الدراجة', 'الجري']);
+    await expect(box.locator('.rsb-cmp-t').first()).toHaveAttribute('dir', 'ltr');
+    await expect(box.locator('.rsb-cmp-g').first()).toHaveText('+16:00');
+    expect(await box.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    expect(await page.evaluate(`document.documentElement.scrollWidth<=document.documentElement.clientWidth`)).toBe(true);
+    await box.locator('.rsl-ok').click();
+    await pg.locator('.rsb-fbtn').click();
+    await expect(pg.locator('.rsb-rng .rsb-pills-k').first()).toHaveText('زمن الإنهاء');
+    await expect(pg.locator('#rsb-f-tmin')).toHaveAttribute('dir', 'ltr');
   });
 });
 
