@@ -70,6 +70,8 @@ test.describe('@customer:fri Friday Ride', () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText('Friday Ride');
     await expect(card).not.toContainText(/left|places/i);
+    await expect(card).not.toContainText('Free'); // no Free chip (the user, 2026-12-10)
+    expect(await page.evaluate(`_sessFromPrice(allSessions().find(x=>x.id==='${FR}'))`)).toBe('');
     await expect(page.locator('#tab-register .sess-feat .ev-fri')).toHaveCount(0);
   });
 

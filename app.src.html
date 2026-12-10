@@ -5883,7 +5883,7 @@ function priceDisplay(ty){return _sarRange(priceForType(ty),priceForTypeMax(ty))
 // What a ride costs, said on its card before anything is picked: the cheapest bike it offers
 // ("from ⃁ 57.5"), an event's seat, or Free. A day with nothing to rent (the workshop) says nothing.
 function _sessFromPrice(s){
-  if(!s||_isBlood(s))return''; // the Blood Donation event never mentions a price (the owner, 2026-11-03)
+  if(!s||_isBlood(s)||_isFri(s))return''; // the Blood Donation event never mentions a price (the owner, 2026-11-03); nor the Friday Ride (the user, 2026-12-10: "hide the free chip on the friday ride")
   if(_isFreeRide(s))return t('freeLabel');
   if(_isKtbus(s))return t('priceFrom').replace('{0}',_sar(KTB_MIN)); // the KAUST transport: from the van's 50 (2026-12-02)
   const seat=_evSeatPrice(s);
