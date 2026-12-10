@@ -57244,13 +57244,14 @@ function _scbOk(r,o){
   return true;
 }
 // One row for each account under a code: its bookings there in ride order, counted.
+function _scbAt(r){const v=new Date((r&&r.e&&r.e.registeredAt)||0).getTime();return isFinite(v)?v:0;} // when the booking was made
 function _scbAccts(bks){
   const m=new Map();
   bks.forEach(r=>{const e=r.e,who=e.customerId||(r.c.phone||e.phone?'p:'+(r.c.phone||e.phone):'n:'+String(r.c.name||e.name||'').trim().toLowerCase()),k=r.code+'|'+who;
     if(!m.has(k))m.set(k,{...r,bks:[]});m.get(k).bks.push(r);});
-  return[...m.values()].map(a=>{a.bks.sort((x,y)=>x.day.localeCompare(y.day));const L=a.bks[a.bks.length-1];
+  return[...m.values()].map(a=>{a.bks.sort((x,y)=>x.day.localeCompare(y.day)||_scbAt(x)-_scbAt(y));const L=a.bks[a.bks.length-1];
     const n=f=>a.bks.filter(f).length;
-    return{...a,e:L.e,first:a.bks[0].day,last:L.day,rides:a.bks.length,came:n(x=>x.st==='in'||x.st==='done'),ns:n(x=>x.st==='noshow'),cxN:n(x=>x.st==='cx'),wlN:n(x=>x.st==='wl')};});
+    return{...a,e:L.e,first:a.bks[0].day,last:L.day,firstAt:_scbAt(a.bks[0]),lastAt:_scbAt(L),rides:a.bks.length,came:n(x=>x.st==='in'||x.st==='done'),ns:n(x=>x.st==='noshow'),cxN:n(x=>x.st==='cx'),wlN:n(x=>x.st==='wl')};});
 }
 // The other ride codes an account booked with, from every ride-code booking read (not only the ones the filters keep).
 function _scbOther(d,r){
@@ -57264,9 +57265,17 @@ function _scbBuild(d,o){
   const items=acct?_scbAccts(bks):bks.slice();
   const codes=_scbCodes(d),ci=c=>{const i=codes.indexOf(c);return i<0?999:i;};
   const coll=new Intl.Collator(S.lang||'en',{numeric:true,sensitivity:'base'}),nmOf=r=>String(r.c.name||r.e.name||'');
-  const dir=o.sort==='nameZ'||o.sort==='most'||o.sort==='last'?-1:1;
-  const key=r=>o.sort==='name'||o.sort==='nameZ'?nmOf(r):o.sort==='most'?(acct?r.rides:1):o.sort==='first'?(acct?r.first:r.day):o.sort==='last'?(acct?r.last:r.day):ci(r.code);
-  items.sort((a,b)=>{const x=key(a),y=key(b),c=typeof x==='string'?coll.compare(x,String(y)):x-y;return c*dir||coll.compare(nmOf(a),nmOf(b))||String(a.day).localeCompare(String(b.day));});
+  // Most riders share a Saturday and have one ride, so a sort on the day alone left nearly everyone tied and the name
+  // decided the order: every sort looked like A to Z (the user, 2026-12-10: "when i am changing the sort by its still stuck
+  // in alphabetical order"). Ties on the day go by when the booking was made, and the name only comes last.
+  const byName=(a,b)=>coll.compare(nmOf(a),nmOf(b)),fD=r=>String(acct?r.first:r.day),lD=r=>String(acct?r.last:r.day);
+  const fA=r=>acct?r.firstAt:_scbAt(r),lA=r=>acct?r.lastAt:_scbAt(r);
+  const cmp={name:byName,nameZ:(a,b)=>byName(b,a),
+    most:(a,b)=>(b.rides||1)-(a.rides||1)||(b.came||0)-(a.came||0)||lD(b).localeCompare(lD(a))||lA(b)-lA(a),
+    first:(a,b)=>fD(a).localeCompare(fD(b))||fA(a)-fA(b),
+    last:(a,b)=>lD(b).localeCompare(lD(a))||lA(b)-lA(a),
+    code:(a,b)=>ci(a.code)-ci(b.code)||fD(a).localeCompare(fD(b))||fA(a)-fA(b)}[o.sort]||byName;
+  items.sort((a,b)=>cmp(a,b)||byName(a,b)||String(a.day).localeCompare(String(b.day)));
   const gs=new Map();
   items.forEach(r=>{
     const[ord,lbl]=o.group==='code'?[ci(r.code),_scbCodeTxt(d,r.code)]:o.group==='ride'?[-Number(String(r.day).replace(/-/g,''))||0,_scbRideTxt(r)]:[0,''];

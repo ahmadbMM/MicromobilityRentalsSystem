@@ -36,8 +36,8 @@ const saturday_codes = [
   { code: 'CLUB', name: '', places: null, active: true, created_at: '2026-11-08T10:01:00Z' },
 ];
 
-async function staff(page: Page) {
-  await stubSupabase(page, { sessions: [satur(SAT1), satur(SAT2)], queue_entries, customers, bikes: [], saturday_codes, saturday_code_rides: [], saturday_settings: [{ link_only: false }], report_setups: [] });
+async function staff(page: Page, qe = queue_entries) {
+  await stubSupabase(page, { sessions: [satur(SAT1), satur(SAT2)], queue_entries: qe, customers, bikes: [], saturday_codes, saturday_code_rides: [], saturday_settings: [{ link_only: false }], report_setups: [] });
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
@@ -106,6 +106,32 @@ test.describe('@staff:reports accounts by ride code', () => {
     const dl = page.waitForEvent('download');
     await dlg(page).locator('.scb-xlsx').click();
     expect((await dl).suggestedFilename()).toMatch(/^ride-code-accounts_.*\.xlsx$/);
+  });
+
+  // The user, 2026-12-10: "when i am changing the sort by its still stuck in alphabetical order". Riders on the same
+  // Saturday with one ride each tied on every sort and fell back to the name; ties now go by when they booked.
+  test('every sort but the name ones orders a shared Saturday by booking time, not A to Z', async ({ page }) => {
+    const at = (h: string) => `2099-01-0${h}T10:00:00Z`;
+    await staff(page, [
+      row({ id: 's1', session_id: SAT2, session_date: SAT2, queue_num: 1, name: 'Amal Rider', customer_id: 'c1', ride_code: 'IMC', registered_at: at('5') }),
+      row({ id: 's2', session_id: SAT2, session_date: SAT2, queue_num: 2, name: 'Bader Rider', customer_id: 'c2', ride_code: 'IMC', registered_at: at('2') }),
+      row({ id: 's3', session_id: SAT2, session_date: SAT2, queue_num: 3, name: 'Club Rider', customer_id: 'c4', ride_code: 'IMC', registered_at: at('3') }),
+      row({ id: 's4', session_id: SAT1, session_date: SAT1, queue_num: 1, name: 'Club Rider', customer_id: 'c4', ride_code: 'IMC', status: 'done', registered_at: at('1') }),
+    ]);
+    await page.evaluate(`_scbOpen('','')`);
+    await expect(dlg(page).locator('#scb-count')).toContainText('Accounts: 3 · Bookings: 4');
+    const names = async (sort: string) => {
+      await dlg(page).locator('select[data-scb-f="sort"]').selectOption(sort);
+      await tapReports(page);
+      const r = await pdf(page);
+      return r.tables[r.tables.length - 1].rows.map((x) => x.split('|')[1]);
+    };
+    expect(await names('name')).toEqual(['Amal Rider', 'Bader Rider', 'Club Rider']);
+    expect(await names('nameZ')).toEqual(['Club Rider', 'Bader Rider', 'Amal Rider']);
+    expect(await names('most')).toEqual(['Club Rider', 'Amal Rider', 'Bader Rider']); // 2 rides; then the latest booking first
+    expect(await names('first')).toEqual(['Club Rider', 'Bader Rider', 'Amal Rider']); // 10 Jan; then booked 2nd before 5th
+    expect(await names('last')).toEqual(['Amal Rider', 'Club Rider', 'Bader Rider']); // all 17 Jan: the latest booked first
+    expect(await names('code')).toEqual(['Club Rider', 'Bader Rider', 'Amal Rider']); // one code: in the order they booked
   });
 
   test('the Ride codes panel has Accounts by code', async ({ page }) => {
