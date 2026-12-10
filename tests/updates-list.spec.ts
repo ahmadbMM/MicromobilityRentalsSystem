@@ -378,7 +378,8 @@ test.describe('@customer:account the Updates list: the database\'s rules', () =>
   test('a session with no bike is never called a ride: its reminder and its change notice have words of their own', () => {
     // the kinds the app gives no bike (KIND_TRAITS) are the kinds the database says "session" for
     const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8');
-    const noBike = [...src.match(/const KIND_TRAITS=\{(.*?)\};/)![1]!.matchAll(/(\w+):\{bike:false/g)].map((m) => m[1]).sort();
+    const noBike = [...src.match(/const KIND_TRAITS=\{(.*?)\};/)![1]!.matchAll(/(\w+):\{bike:false/g)].map((m) => m[1])
+      .filter((k) => k !== 'fri').sort(); // the Friday Ride books no bike (riders bring their own, 2026-12-10) yet is a ride, and is called one
     expect(noBike.length).toBeGreaterThan(5);
     const keyFn = sql.slice(sql.indexOf('create or replace function public._updates_key('), sql.indexOf('revoke all on function public._updates_key('));
     const kinds = (f: string) => [...f.match(/_session_kind\(p_session\) in \(([^)]*)\)/)![1]!.matchAll(/'(\w+)'/g)].map((m) => m[1]).sort();

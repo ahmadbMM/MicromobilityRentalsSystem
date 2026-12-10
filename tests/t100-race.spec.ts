@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows } from './helpers/supabase';
 
 // The Saudi Arabia T100 race registration (the user, 2026-12-09): a date inside MicroMobility Experiences that every rider
-// sees once staff turn its switch on, registered by community members and holders of the T100 tag. A timer and a card lead
+// sees once staff turn its switch on, registered by everyone signed in (2026-12-10; members and T100 tag holders until then). A timer and a card lead
 // the home page. The race step is the KAUST Triathlon's with T100's races; a bike is rented at the circuit's prices (or
 // staff's own for this race) or the rider's own; Road Carbon says "subject to availability"; after the booking a pop-up
 // shows the code MICROMOBILITY15 and the way to T100's registration.
@@ -172,25 +172,18 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await expect(page.locator('#race-gate .rr-box')).toHaveCount(0);
   });
 
-  test('not a member and no tag: the members pop-up; a T100 tag holder who is not a member gets in', async ({ page }) => {
+  // 2026-12-10, the user: "allow everyone to be able to register in the t100 race", and everyone sees the code (their pick)
+  test('anyone registers: a rider with no membership and no tag sees the code and gets in', async ({ page }) => {
     await custBoot(page, { 'rpc:t100_member': false }, false);
     await page.locator('#land-events .t1-hero').click();
-    // the discount code is members' and tag holders' alone: the pop-up and the date's Details leave it out
     await expect(page.locator('#confirm-modal .t1-info .t1-i-race')).toHaveCount(6);
-    await expect(page.locator('#confirm-modal .t1-code')).toHaveCount(0);
-    await expect(page.locator('#confirm-modal .t1-info')).not.toContainText('MICROMOBILITY15');
-    expect(await page.evaluate(`_infoFacts(allSessions().find(x=>x.id==='${T1}')).map(r=>r[1]).join(' ').includes('MICROMOBILITY15')`)).toBe(false);
-    await page.locator('#confirm-modal .t1-info-go').click();
-    await expect(page.locator('#confirm-modal #cm-title')).toBeVisible(); // the members pop-up
-    await expect(page.locator('#confirm-modal .t1-info')).toHaveCount(0);
-    expect(await page.evaluate('S.selSession')).toBeFalsy();
-    // staff give the tag
-    await page.evaluate(`closeConfirm()`);
-    await page.route('**/rest/v1/rpc/t100_member*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }));
-    await page.locator('#land-events .t1-hero').click();
+    await expect(page.locator('#confirm-modal .t1-info')).toContainText('MICROMOBILITY15');
+    expect(await page.evaluate(`_infoFacts(allSessions().find(x=>x.id==='${T1}')).map(r=>r[1]).join(' ').includes('MICROMOBILITY15')`)).toBe(true);
+    await expect(page.locator('#land-events .t1-hero')).toContainText('Open to everyone');
     await page.locator('#confirm-modal .t1-info-go').click();
     await expect.poll(() => page.evaluate('S.selSession')).toBe(T1);
-    // the holder sees that date alone inside Experiences
+    await expect(page.locator('#confirm-modal #cm-title')).toHaveCount(0); // no members pop-up
+    // a non-member sees that date alone inside Experiences
     await expect(page.locator('#tab-register .sess-card.t1-card')).toHaveCount(1);
     await expect(page.locator('#tab-register .sess-card')).toHaveCount(1);
   });
