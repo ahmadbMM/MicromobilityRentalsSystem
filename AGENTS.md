@@ -2710,7 +2710,7 @@ knows it). KIND_TRAITS: no bike, no breakfast, but it GATHERS: `_time` is "arriv
   wide cut (`font-stretch:125%`), upright, capitals, `-.03em` for every T100 name; plain width for text, labels and
   buttons; corners of `--r-sm`. The rider pages' sentence-case rule weighs as an id, so the T100 capitals are restated
   under `:is(#cu,*)`. Arabic and Urdu keep their own faces. The countdown's pop-up names the bikes with no price.
-- **Relay teams (2026-12-10, the user: "add a way to make relay teams group with each other in our website"):** the KAUST
+- **Relay teams (2026-12-10, the user: "add a way to make relay teams group with each other in our website"):** the KAUST **Staff on a race date** (2026-12-10): the walk-in form (`_wiKtHtml`, `S._wiKt`) asks the race, and on a relay the team (one there or a new one) and the legs; the bike is asked only of someone who rides (`_ktBikeFor`, `_wiBikeOn`: the kind is `bike:false`, yet a racer's Own or rented type is kept by `entryToDB`), from `_ktTypes()` and Own. A party gets the race on every rider, the team and legs on the first. The Race and team tool (`_ktStEdit`) also sets the bike type and height, and drops the bike (`None`) off the bike. `_noCarbon` lets Road Carbon through on `t100r`. The session report's Race column carries the team and legs.
   Triathlon's relay teams, opened to `t100_relay` and `sprint_relay` (`_ktIsTeam` reads `_t1Rel`): the race step's Start
   a team / Join with a code and the legs (`_ktTeamHtml`), the ticket's team box (`_ktTeamTkHtml` in `_t1KnowHtml`), staff's
   "Race and team". The bike is asked of the teammate who takes the bike leg, so the relay's "No bike needed" option is gone.

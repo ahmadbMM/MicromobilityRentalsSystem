@@ -6573,7 +6573,7 @@ const CUST_TYPES=['Any','Road','Hybrid','Mountain','Kids','Road Carbon','Own'];
 // has no carbon row, so an employee on carbon pays 250 too). The circuit keeps them as ever.
 // The database holds the same rule in _comm_no_carbon (20260921210000).
 function bikeTypeOpts(allowOwn,noCarbon){return CUST_TYPES.filter(ty=>(ty!=='Own'||allowOwn)&&(ty!=='Road Carbon'||!noCarbon));}
-function _noCarbon(s){return _isCommunity(s)&&!['petromin','ktri'].includes(_rideKind(s));} // the KAUST Triathlon rents Road Carbon too (the user, 2026-11-25: "in kaust triathlon bike rentals include road carbon option"; _comm_no_carbon 20261125120000)
+function _noCarbon(s){return _isCommunity(s)&&!['petromin','ktri','t100r'].includes(_rideKind(s));} // the KAUST Triathlon rents Road Carbon too (the user, 2026-11-25: "in kaust triathlon bike rentals include road carbon option"; _comm_no_carbon 20261125120000)
 // A bike type staff closed on this session (sessions.closed_types): the session stays open and riders book its other
 // types (the owner, 2026-11-03: "add an option to close a specific bike type for reservation instead of closing the
 // whole session"). The database holds the same rule in _type_closed_guard (20261103210000).
@@ -15517,23 +15517,63 @@ function _ktNewCode(sid){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',have=_ktTeam
 // checked here: three in a team at most, each leg once, one or two legs each.
 function _on_ktSt_bd(event,el){if(event.target===el)_ktStX()}
 function _ktStX(){S._ktSt=null;closeBookingEditModal();}
-function _ktStEdit(id){const e=_qGet(id);if(!e)return;S._ktSt={id,race:e.triRace||'',team:e.triTeam||'',legs:_ktLegsOf(e.triLegs)};_ktStPaint();}
-function _ktStRace(v){if(!S._ktSt)return;S._ktSt.race=String(v||'');_ktStPaint();}
-function _ktStTeam(v){if(!S._ktSt)return;S._ktSt.team=String(v||'');_ktStPaint();}
-function _ktStLeg(l){if(!S._ktSt)return;const a=_ktLegsToggle(S._ktSt.legs,l);if(!a)return;S._ktSt.legs=a;_ktStPaint();}
+// Does this race, and these legs in a relay team, put the rider on a bike? Staff's walk-in and the Race and team tool ask the
+// bike by it, as the rider's own race step does (_ktBikeAsk): no bike on a run, for a visitor or the championship, nor for a
+// relay teammate who is not on the bike leg.
+function _ktBikeFor(race,team,legs){return race!=='visitor'&&race!=='champs'&&!_t1Run(race)&&!(_ktIsTeam(race)&&team&&!_ktLegsOf(legs).includes('bike'));}
+// A team staff picked for a booking: null when it fits, else the message to say (full at three, each leg done once).
+function _ktTeamBad(sid,team,legs,id){
+  if(!team)return null;
+  if(!_ktLegsOf(legs).length)return'ktErrLegs';
+  if(team==='__new')return null;
+  const o=(_ktTeamsOf(sid).get(team)||[]).filter(x=>x.id!==id);
+  return o.length>=3?'ktErrFull':o.some(x=>_ktLegsOf(x.triLegs).some(l=>_ktLegsOf(legs).includes(l)))?'ktErrLeg':null;
+}
+function _ktTeamOpts(sid,cur,id){
+  const teams=_ktTeamsOf(sid),opt=(v,l,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(l)}</option>`;
+  if(cur&&cur!=='__new'&&!teams.has(cur))teams.set(cur,[]);
+  const tl=(code,rows)=>{const o=rows.filter(x=>x.id!==id);return code+(o.length?' · '+o.map(x=>(String(x.name||'').trim().split(/\s+/)[0]||'?')+(x.triLegs?' ('+_ktLegsTxt(x.triLegs)+')':'')).join(', '):'');};
+  return opt('',t('ktStNoTeam'),!cur)+[...teams.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,rows])=>opt(c,tl(c,rows),cur===c)).join('')+opt('__new',t('ktStNewTeam'),cur==='__new');
+}
+function _ktRaceOpts(sess,cur){const opt=(v,l,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(l)}</option>`;
+  return opt('',t('ktStNoRace'),!cur)+_ktRaces(sess).map(r=>opt(r[0],t(r[1]),cur===r[0])).join('')+(_isT1(sess)?'':opt('visitor',t('ktVis'),cur==='visitor'));}
+// The walk-in form on a race date (the user, 2026-12-10: "in the walkin option make sure to add all race categories and
+// everything available to do and when modifying too"): the race, and on a relay the team (one there, or a new one) and the
+// legs; the bike is asked only of someone who rides. Every rider of a party gets the race; the team and legs are the first
+// rider's, the others' are set from their own booking's Race and team.
+function _wiKt(){return S._wiKt||(S._wiKt={race:'',team:'',legs:[]});}
+function _wiKtRace(v){_wiSync();_wiKt().race=String(v||'');showWalkinModal();}
+function _wiKtTeam(v){_wiSync();_wiKt().team=String(v||'');showWalkinModal();}
+function _wiKtLeg(l){const a=_ktLegsToggle(_wiKt().legs,l);if(!a)return;_wiSync();_wiKt().legs=a;showWalkinModal();}
+// A race date is a kind without bikes (KIND_TRAITS), yet a racer rides their own or a rented one (entryToDB keeps it): the
+// form asks the bike once the race is picked, of someone who rides, from the types the race rents and Own.
+function _wiBikeOn(sess){if(!_isKtri(sess))return _needsBike(sess);const k=_wiKt();return !!k.race&&_ktBikeFor(k.race,_ktIsTeam(k.race)?k.team:'',k.legs);}
+function _wiTypes(sess){return _isKtri(sess)?[..._ktTypes(),'Own']:bikeTypeOpts(_ownOffered(sess),_noCarbon(sess));}
+function _wiKtHtml(sess){
+  if(!_isKtri(sess))return'';
+  const k=_wiKt(),rel=_ktIsTeam(k.race);
+  return`<div class="form-group dk-mb14" id="wi-kt-grp"><label for="wi-kt-race">${esc(t('ktRaceCol'))} *</label><select id="wi-kt-race" data-on-change="${_on("_wiKtRace",_P("value"))}">${_ktRaceOpts(sess,k.race)}</select></div>
+      ${rel?`<div class="form-group dk-mb14"><label for="wi-kt-team">${esc(t('ktTeamK'))}</label><select id="wi-kt-team" data-on-change="${_on("_wiKtTeam",_P("value"))}">${_ktTeamOpts(sess.id,k.team,null)}</select></div>
+      ${k.team?`<div class="form-group dk-mb14" id="wi-kt-legs"><span class="kt-st-l">${esc(t('ktLegsQ'))}</span>${_ktLegsPick(k.legs,'_wiKtLeg')}</div>`:''}`:''}`;
+}
+function _ktStEdit(id){const e=_qGet(id);if(!e)return;S._ktSt={id,race:e.triRace||'',team:e.triTeam||'',legs:_ktLegsOf(e.triLegs),type:e.typePreference||'',h:e.height||''};_ktStPaint();}
+function _ktStKeep(){const st=S._ktSt,ty=document.getElementById('kst-type'),h=document.getElementById('kst-h');if(st&&ty)st.type=ty.value;if(st&&h)st.h=h.value;}
+function _ktStRace(v){if(!S._ktSt)return;_ktStKeep();S._ktSt.race=String(v||'');_ktStPaint();}
+function _ktStTeam(v){if(!S._ktSt)return;_ktStKeep();S._ktSt.team=String(v||'');_ktStPaint();}
+function _ktStLeg(l){if(!S._ktSt)return;const a=_ktLegsToggle(S._ktSt.legs,l);if(!a)return;_ktStKeep();S._ktSt.legs=a;_ktStPaint();}
 function _ktStPaint(){
   const st=S._ktSt,e=st&&_qGet(st.id),m=document.getElementById('booking-edit-modal');if(!e||!m)return;
-  const teams=_ktTeamsOf(e.sessionId),opt=(v,l,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(l)}</option>`;
-  if(st.team&&st.team!=='__new'&&!teams.has(st.team))teams.set(st.team,[]);
-  const tl=(code,rows)=>{const o=rows.filter(x=>x.id!==e.id);return code+(o.length?' · '+o.map(x=>(String(x.name||'').trim().split(/\s+/)[0]||'?')+(x.triLegs?' ('+_ktLegsTxt(x.triLegs)+')':'')).join(', '):'');};
+  const _ty=['Own',..._ktTypes()],_bike=!!st.race&&_ktBikeFor(st.race,_ktIsTeam(st.race)?st.team:'',st.legs)&&!e.assignedBikeId; // the bike a racer rides: their own or a rental with the height (a bike already handed stays as it is)
   const rel=_ktIsTeam(st.race);
   m.style.display='flex';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_ktSt_bd",_EV,_EL)}">
     <div class="modal-box dk-mw420 kt-st" role="dialog" aria-modal="true" aria-labelledby="kst-title">
       <div class="modal-title" id="kst-title">${esc(t('ktStEdit'))} · #${esc(String(e.queueNum))} ${esc(e.name||'')}</div>
-      <div class="form-group"><label for="kst-race">${esc(t('ktRaceCol'))}</label><select id="kst-race" data-on-change="${_on("_ktStRace",_P("value"))}">${opt('',t('ktStNoRace'),!st.race)}${_ktRaces(_rowSess(e)).map(r=>opt(r[0],t(r[1]),st.race===r[0])).join('')}${_isT1(_rowSess(e))?'':opt('visitor',t('ktVis'),st.race==='visitor')}</select></div>
-      ${rel?`<div class="form-group"><label for="kst-team">${esc(t('ktTeamK'))}</label><select id="kst-team" data-on-change="${_on("_ktStTeam",_P("value"))}">${opt('',t('ktStNoTeam'),!st.team)}${[...teams.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,rows])=>opt(c,tl(c,rows),st.team===c)).join('')}${opt('__new',t('ktStNewTeam'),st.team==='__new')}</select></div>
+      <div class="form-group"><label for="kst-race">${esc(t('ktRaceCol'))}</label><select id="kst-race" data-on-change="${_on("_ktStRace",_P("value"))}">${_ktRaceOpts(_rowSess(e),st.race)}</select></div>
+      ${rel?`<div class="form-group"><label for="kst-team">${esc(t('ktTeamK'))}</label><select id="kst-team" data-on-change="${_on("_ktStTeam",_P("value"))}">${_ktTeamOpts(e.sessionId,st.team,e.id)}</select></div>
       ${st.team?`<div class="form-group"><span class="kt-st-l">${esc(t('ktLegsQ'))}</span>${_ktLegsPick(st.legs,'_ktStLeg')}</div>`:''}`:''}
+      ${_bike?`<div class="dk-flex10"><div class="form-group dk-fg-f1"><label for="kst-type">${t('bikeTypeLabel')}</label><select id="kst-type">${_xTypeOpts(_ty,_ty.includes(st.type)?st.type:'')}</select></div>
+        <div class="form-group dk-fg-w110"><label for="kst-h">${t('colHeight')} (${t('cmUnit')})</label><input id="kst-h" type="number" min="80" max="230" value="${esc(String(st.h||''))}"></div></div>`:''}
       <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on("_ktStX")}">${t('closeBtn')}</button><button type="button" class="btn-primary" id="kst-save" data-on-click="${_on("_ktStSave")}">${t('saveChangesBtn')}</button></div>
     </div></div>`;
 }
@@ -15541,18 +15581,21 @@ async function _ktStSave(){
   const st=S._ktSt,e=st&&_qGet(st.id);if(!e||S._ktStBusy)return;
   const race=st.race||null,rel=_ktIsTeam(race);
   let team=rel&&st.team?st.team:null,legs=team?_ktLegsOf(st.legs):[];
-  if(team&&!legs.length){toast(t('ktErrLegs'),'error');return;}
-  if(team&&team!=='__new'){
-    const o=(_ktTeamsOf(e.sessionId).get(team)||[]).filter(x=>x.id!==e.id);
-    if(o.length>=3){toast(t('ktErrFull'),'error');return;}
-    if(o.some(x=>_ktLegsOf(x.triLegs).some(l=>legs.includes(l)))){toast(t('ktErrLeg'),'error');return;}
-  }
+  {const bad=_ktTeamBad(e.sessionId,team,legs,e.id);if(bad){toast(t(bad),'error');return;}}
+  _ktStKeep();
   if(team==='__new')team=_ktNewCode(e.sessionId);
   const row={tri_race:race,tri_team:team,tri_legs:team?legs.join(','):null};
   if(race==='visitor'&&e.typePreference!=='Own')Object.assign(row,{type_preference:'Own',size:'',height:null}); // a visitor holds no bike
+  else if(race&&race!=='visitor'&&!e.assignedBikeId){ // the bike follows the race: none off the bike, else the one picked here
+    if(!_ktBikeFor(race,team,legs)){if(e.typePreference!=='None')Object.assign(row,{type_preference:'None',size:'',height:null});}
+    else{const ty=st.type,h=parseInt(st.h)||null;
+      if(!['Own',..._ktTypes()].includes(ty)){} // none picked: the bike stays as it is
+      else if(ty==='Own'){if(e.typePreference!=='Own')Object.assign(row,{type_preference:'Own',size:'',height:null});}
+      else if(ty!==e.typePreference||(h||null)!==(e.height||null))Object.assign(row,{type_preference:ty,height:h,size:h?heightToSize(h,ty)||'':''});}
+  }
   S._ktStBusy=true;const bad=await _wr(sb.from('queue_entries').update(row).eq('id',e.id),'save booking');S._ktStBusy=false;
   if(bad)return;
-  e.triRace=race;e.triTeam=team;e.triLegs=row.tri_legs;if(row.type_preference){e.typePreference='Own';e.size='';e.height=null;}
+  e.triRace=race;e.triTeam=team;e.triLegs=row.tri_legs;if(row.type_preference){e.typePreference=row.type_preference;e.size=row.size;e.height=row.height;}
   logAction(t('ktStLog').replace('{0}',(e.name||'')+' · '+[race?_ktRaceName(race):'—',team||''].filter(Boolean).join(' · ')));
   toast(t('ktStSaved'),'success');
   _ktStX();
@@ -52918,7 +52961,7 @@ function showWalkinModal(){
   // Road Carbon only where the ride has it (_noCarbon), as every other add path offers it.
   const _wiNoCarbon=_noCarbon(open.find(x=>x.id===_s));
   if(_wiNoCarbon){if(S._wiType==='Road Carbon')S._wiType='';S._wiRiders.forEach(r=>{if(r.type==='Road Carbon')r.type='';});}
-  const _wiBike=_needsBike(open.find(x=>x.id===_s)); // a ride without bikes asks no type: its riders book 'None' (entryToDB)
+  const _wiBike=_wiBikeOn(open.find(x=>x.id===_s)),_wiTys=_wiTypes(open.find(x=>x.id===_s)); // a race date asks the bike only of someone who rides; a ride without bikes asks no type: its riders book 'None' (entryToDB)
   // One rider (round s10, item 9): the payment and Check in sit in this form, one dialog in all. A party keeps Add & check in,
   // which opens the check-in on its first rider, each with their own payment; a free ride asks no payment.
   const _one=!S._wiRiders.length,_wiPayOn=_one&&!S._wiBnw&&!_isFreeRide(open.find(x=>x.id===_s)||{});
@@ -52935,17 +52978,18 @@ function showWalkinModal(){
         ${_wiBike?`<div class="form-group dk-fg-w110"><label for="wi-height">${t('colHeight')} (${t('cmUnit')})</label><input id="wi-height" type="number" min="80" max="230" data-on-input="${_on("_wiStockHint")}" value="${esc(_h)}"></div>`:''}
       </div>
       ${_wiBike?`<div class="form-group dk-mb10" id="wi-type-grp"><label id="wi-type-lbl">${t('bikeTypeLabel')} *</label>
-        <div class="dk-flex6" role="group" aria-labelledby="wi-type-lbl">${bikeTypeOpts(_wiOwn,_wiNoCarbon).map(tyBtn).join('')}</div>
+        <div class="dk-flex6" role="group" aria-labelledby="wi-type-lbl">${_wiTys.map(tyBtn).join('')}</div>
         <div id="wi-stock-hint" class="dk-wi-hint"></div></div>`:''}
       ${S._wiRiders.map((r,i)=>`<div class="dk-wi-rrow">
         <input aria-label="${esc(t('nameLabel'))} ${i+2}" id="wi-r-name-${i}" type="text" list="wi-cust-list" data-on-focus="${_on("_dlFill","wi-cust-list")}" placeholder="${t('nameLabel')} ${i+2}" value="${esc(r.name||'')}" maxlength="60" class="dk-f1-m0" data-on-input="${_on("_nameInput",_EL)}" data-on-change="${_on("_xNameType",_EL,'wi-r-type-'+i)}">
         ${_wiBike?`<input aria-label="${esc(t('heightLabel'))}" id="wi-r-h-${i}" type="number" min="80" max="230" placeholder="${t('cmUnit')}" value="${esc(r.height||'')}" class="dk-wi-rh">`:''}
-        ${_wiBike?`<select id="wi-r-type-${i}" aria-label="${t('bikeTypeLabel')}" class="dk-wi-rt">${_xTypeOpts(bikeTypeOpts(_wiOwn,_wiNoCarbon),r.type)}</select>`:''}
+        ${_wiBike?`<select id="wi-r-type-${i}" aria-label="${t('bikeTypeLabel')}" class="dk-wi-rt">${_xTypeOpts(_wiTys,r.type)}</select>`:''}
         <button type="button" class="btn-sm btn-muted dk-fs0" data-on-click="${_on("_wiRemoveRider",i)}" title="${t('removeBtn')}" aria-label="${esc(t('removeRiderAria').replace('{0}',r.name||('#'+(i+1))))}">${_artIcon('close',11)}</button>
       </div>`).join('')}
       <button type="button" class="btn-secondary dk-wi-add" data-on-click="${_on("_wiAddRider")}">+ ${t(_wiBike?'beAddRiderBtn':'beAddPersonBtn')}</button>
       <div class="form-group dk-mb14"><label for="wi-sess-spk">${t('colSession')}</label>
         ${_spk(`<select id="wi-sess" aria-label="${esc(t('colSession'))}" data-on-change="${_on("_on_showWalkinModal_3",_EV,_EL)}">${open.map(x=>`<option value="${esc(x.id)}"${_s===x.id?' selected':''}>${esc(_sessLabel(x))}${_sessFull(x)?` (${t('statusFull')})`:''}</option>`).join('')}</select>`)}</div>
+      ${_wiKtHtml(open.find(x=>x.id===_s))}
       ${_hasRideGroups(open.find(x=>x.id===_s))?_rgField(S._wiRg,'_wiRgSet',open.find(x=>x.id===_s)):''}
       ${_rideKind(open.find(x=>x.id===_s))==='runher'?_runKmField(S._wiKm,'_wiKmSet'):''}
       ${_wiPayOn?`<div class="form-group dk-mb14"><label id="wi-pay-lbl">${t('colPayment')}</label><div class="ci-opts" role="group" aria-labelledby="wi-pay-lbl">${payBtn('pending',t('pendingLabel'))}${payBtn('card',_tk()+' '+t('paidLabel'))}${payBtn('house',t('onTheHouseLabel'))}</div></div>`:''}
@@ -52960,7 +53004,7 @@ function showWalkinModal(){
 }
 // The bike type goes with the rider it was picked for: kept across walk-ins, the next walk-up
 // was booked (and priced) as the last one's Road unless someone noticed the highlighted pill.
-function closeWalkinModal(){_tmbDrop('wi');const m=document.getElementById('walkin-modal');if(m){m.style.display='none';m.innerHTML='';}S._wiRiders=[];S._wiCustId=null;S._wiAuto=null;S._wiType=null;S._wiRg=null;S._wiKm=null;S._wiTried=null;S._wiPay=null;S._wiBnw=null;}
+function closeWalkinModal(){_tmbDrop('wi');const m=document.getElementById('walkin-modal');if(m){m.style.display='none';m.innerHTML='';}S._wiRiders=[];S._wiCustId=null;S._wiAuto=null;S._wiType=null;S._wiRg=null;S._wiKm=null;S._wiTried=null;S._wiPay=null;S._wiBnw=null;S._wiKt=null;}
 function _wiSetPay(v){S._wiPay=v;document.querySelectorAll('#walkin-modal [data-wi-pay]').forEach(b=>{const on=b.getAttribute('data-wi-pay')===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});} // restyled in place, as the type pills are // a failed insert's rows are this form's to look up, never a later walk-in's (2026-10-05)
 function _wiRgSet(g){_wiSync();S._wiRg=g;showWalkinModal();}
 function _wiKmSet(k){_wiSync();S._wiKm=_runKmOk(k)?Number(k):null;showWalkinModal();}
@@ -53115,10 +53159,12 @@ async function _qIns(rows,c){
   if(r&&!r.error)_capLog(c,rows);
   return r;
 }
-async function _wiInsertRiders(sessId,riders,phone,custId,retry,rg){
+async function _wiInsertRiders(sessId,riders,phone,custId,retry,rg,kt){
   _wiAttempted=null; // a return before trying leaves nothing to look for (bug hunt 2026-11-11): the last insert's rows were taken as this one's
   const sess=_sessDisp(sessId);if(!sess)return null;
   const groupId=riders.length>1?uid():null;
+  const ktTeam=kt&&kt.team?(kt.team==='__new'?_ktNewCode(sessId):kt.team):null; // a race date's walk-in: the race on every rider, the team and legs on the first
+  const toDb=e=>({...entryToDB(e),...(e.triRace?{tri_race:e.triRace}:{}),...(e.triTeam?{tri_team:e.triTeam,tri_legs:e.triLegs||null}:{})});
   const mk=()=>{const base=nextQNum(sessId);return riders.map((r0,i)=>{
     const r={...r0,type:_noCarbon(sess)&&r0.type==='Road Carbon'?'Any':r0.type}; // no Road Carbon where the ride has none (size and fare follow)
     const _match=(i===0&&custId)?((S.customers||[]).find(c=>c.id===custId)||_linkCustomer(r.name,phone,null)):(r.custId&&_custById(r.custId))||_linkCustomer(r.name,i===0?phone:'',null); // r.custId: a family member's own account (people round)
@@ -53127,24 +53173,25 @@ async function _wiInsertRiders(sessId,riders,phone,custId,retry,rg){
       sessionDate:sess.session_date||sessId,queueNum:base+i,status:'waiting',
       registeredAt:new Date().toISOString(),walkIn:!_match,customerId:(_match&&_match.id)||null,price:_isFreeRide(sess)?0:(_evSeatPrice(sess)??priceForType(r.type)),
       approval:_isApprovalRide(sess)?'approved':null,groupId,rideGroup:(_hasRideGroups(sess)&&_rgOk(rg))?rg:null,
-      runKm:(_rideKind(sess)==='runher'&&_runKmOk(S._wiKm))?Number(S._wiKm):null},i===0);});}; // staff-added riders on a community event are pre-selected (and ride free)
+      runKm:(_rideKind(sess)==='runher'&&_runKmOk(S._wiKm))?Number(S._wiKm):null,
+      ...(kt&&kt.race?{triRace:kt.race,...(i===0&&ktTeam?{triTeam:ktTeam,triLegs:_ktLegsOf(kt.legs).join(',')}:{})}:{})},i===0);});}; // staff-added riders on a community event are pre-selected (and ride free)
   let entries=mk();
   // 18 and over on the day for every rider linked to an account, picked from the list or found by phone or name (bug hunt
   // 2026-12-09: only a picked account was asked; the database leaves staff adds to staff)
   if(_rideKind(sess)==='runher'){const young=entries.map(e=>e.customerId&&_custById(e.customerId)).find(c=>c&&_runUnder18(c,sess));
     if(young){toast(t('runAgeTitle')+': '+(young.name||''),'error');return null;}}
   _wiAttempted=entries;
-  const cap={};if(!await _capPre(entries.map(entryToDB),cap))return null; // a type full on this ride: Add anyway, or the form again (2026-11-11)
+  const cap={};if(!await _capPre(entries.map(toDb),cap))return null; // a type full on this ride: Add anyway, or the form again (2026-11-11)
   // Offline, or a call the network dropped: kept in the desk outbox (round s10, item 5). The ids are made here, so the insert
   // sent later lands once (a second send finds its rows there, _dqSend), and the riders are on the roster until then
   // (_dqOverlay); the server numbers them when it lands.
-  const keep=async()=>{const ok=await _dqEnqueue({kind:'walkin',bid:entries[0].id,ids:entries.map(e=>e.id),rows:entries.map(entryToDB),ents:entries,label:_dqLabel(entries[0])+(entries.length>1?` +${entries.length-1}`:''),sid:sessId,...(cap.ok?{cap:1}:{})});if(ok)_capLog(cap,entries);return ok;}; // cap: sent with Add anyway
+  const keep=async()=>{const ok=await _dqEnqueue({kind:'walkin',bid:entries[0].id,ids:entries.map(e=>e.id),rows:entries.map(toDb),ents:entries,label:_dqLabel(entries[0])+(entries.length>1?` +${entries.length-1}`:''),sid:sessId,...(cap.ok?{cap:1}:{})});if(ok)_capLog(cap,entries);return ok;}; // cap: sent with Add anyway
   if(_isOffline()){if(await keep())return entries;_writeErr({error:{message:t('errStorageFull')}},'walk-in');return null;}
-  let res=await _qIns(entries.map(entryToDB),cap);
+  let res=await _qIns(entries.map(toDb),cap);
   if(res&&res.error&&_errKind(res.error)==='net'&&await keep())return entries;
   if(res&&res.error&&(String(res.error.code||res.error.message).includes('23505')||/duplicate|unique/i.test(res.error.message||''))){
     await loadDataLight();entries=mk();_wiAttempted=entries; // another device grabbed the numbers: take fresh ones and retry once
-    res=await _qIns(entries.map(entryToDB),cap);
+    res=await _qIns(entries.map(toDb),cap);
   }
   if(_writeErr(res,'walk-in',retry))return null;
   return entries;
@@ -53178,14 +53225,18 @@ async function _saveWalkin(thenCi,one){
   if(_rideKind(sess)==='runher'&&S._wiCustId&&_runUnder18((S.customers||[]).find(c=>c.id===S._wiCustId),sess)){toast(t('runAgeTitle'),'error');return;}
   // Extra rider rows (2026-10-09, B8): an unnamed one is "Guest of Tamer" (names are letters and spaces:
   // "Tamer 2" broke that), and each one's bike type is picked, or the linked account's own, never Any unasked.
-  const _xOk=bikeTypeOpts(_ownOffered(sess),_noCarbon(sess)),_bk=_needsBike(sess);
+  const _kt=_isKtri(sess)?_wiKt():null,_ktTeam=_kt&&_ktIsTeam(_kt.race)?_kt.team:'';
+  if(_kt&&!_ktRaceOk(_kt.race)){toast(t('ktErrRace'),'error');const f=document.getElementById('wi-kt-grp');if(f)_groupErr(f,t('ktErrRace'));return;}
+  if(_kt){const bad=_ktTeamBad(sessId,_ktTeam,_kt.legs,null);if(bad){toast(t(bad),'error');return;}}
+  const _xOk=_wiTypes(sess),_bk=_wiBikeOn(sess),_ktNoBike=!!_kt&&!_bk,_ktTy=_kt&&_kt.race==='visitor'?'Own':'None'; // no bike off the bike: 'None', a visitor 'Own', as the rider's own booking stores them
   // The first rider by the same rule (the staff review, 2026-10-28, S03-core3-04): the type tapped, else the linked account's
   // own, else asked - it started on Any. A ride without bikes asks none: its riders book 'None' (entryToDB).
-  const ty0=_bk?_dkXWiType(name,phone,_xOk):(S._wiType||'Any');
+  const ty0=_bk?_dkXWiType(name,phone,_xOk):_ktNoBike?_ktTy:(S._wiType||'Any');
   if(!ty0){const f=document.getElementById('wi-type-grp');if(f){_groupErr(f,t('ridersWalkinErrType'));try{f.scrollIntoView({block:'nearest'});}catch(_){}}return;} // said in the group (role=alert); no pill focused, which would read as picked
-  const extras=(S._wiRiders||[]).map(r=>({name:_titleCaseName(_nameClean(r.name||''))||_guestOf(name),height:parseInt(r.height)||null,type:_bk?_xType(r,_xOk):(_xOk.includes(r.type)?r.type:'Any'),custId:r.custId||null}));
+  const extras=(S._wiRiders||[]).map(r=>({name:_titleCaseName(_nameClean(r.name||''))||_guestOf(name),height:parseInt(r.height)||null,type:_bk?_xType(r,_xOk):_ktNoBike?_ktTy:(_xOk.includes(r.type)?r.type:'Any'),custId:r.custId||null}));
   {const i=extras.findIndex(x=>!x.type);if(i>=0){const el=document.getElementById('wi-r-type-'+i);_fieldErr(el,t('ridersWalkinErrType'));if(el)el.focus();return;}}
-  const riders=[{name,height,type:ty0},...extras];
+  if(_ktNoBike)extras.forEach(x=>{x.height=null;});
+  const riders=[{name,height:_ktNoBike?null:height,type:ty0},...extras];
   // A save again after a failed insert (Retry, or the button once more) asks first whether that
   // insert landed (2026-10-05), as the Riders tab's walk-in does: it is one statement, so its rows
   // are all on the server or none are, and a reply lost on the way back looks just like a refusal -
@@ -53200,7 +53251,7 @@ async function _saveWalkin(thenCi,one){
   }
   S._wiTried=null;
   if(!entries){
-    entries=await _wiInsertRiders(sessId,riders,phone,S._wiCustId,()=>saveWalkin(),S._wiRg); // modal is still up, so a retry re-reads the same form
+    entries=await _wiInsertRiders(sessId,riders,phone,S._wiCustId,()=>saveWalkin(),S._wiRg,_kt&&{race:_kt.race,team:_ktTeam,legs:_kt.legs}); // modal is still up, so a retry re-reads the same form
     if(!entries){S._wiTried=_wiAttempted;return;}
   }
   const _pay=S._wiPay,_one=one===true&&entries.length===1,_bn=S._wiBnw;
@@ -66795,7 +66846,7 @@ function exportSessionExcel(km){
     brole:  {h:[t('bldColRole')],v:x=>[_bldWho(x.lead)]},
     bclub:  {h:[t('bldClubCol')],v:x=>[x.lead.bloodClub||(x.lead.bloodClub===''?t('bldClubNoneVal'):t('bldClubWait'))]},
     bld:    {h:[t('bldColDonated')],v:x=>[x.lead.donatedAt?t('repYes'):t('repNo')]},
-    kt:     {h:[t('ktRaceCol')],v:x=>[_ktRaceName(x.lead.triRace)||t('rshNotYet')]},
+    kt:     {h:[t('ktRaceCol'),t('ktTeamK')],v:x=>[_ktRaceName(x.lead.triRace)||t('rshNotYet'),x.lead.triTeam?x.lead.triTeam+(x.lead.triLegs?' · '+_ktLegsTxt(x.lead.triLegs):''):'']},
     rr:     {h:[t('defeRegCol')],v:x=>[x.lead.raceReg==='yes'?t('repYes'):x.lead.raceReg==='no'?t('repNo'):t('rshNotYet')]},
     height: {h:[t('heightLabel')+' ('+t('cmUnit')+')'],v:x=>[x.heights]},
     bike:   {h:[t('repColType'),t('colBike')],v:x=>[x.types,x.bikes]},
@@ -67039,7 +67090,7 @@ function printSessionReport(km){
     brole:  e=>`<td>${esc(_bldWho(e))}</td>`,
     bclub:  e=>`<td>${esc(e.bloodClub||(e.bloodClub===''?t('bldClubNoneVal'):t('bldClubWait')))}</td>`,
     bld:    e=>`<td>${e.donatedAt?t('repYes'):t('repNo')}</td>`,
-    kt:     e=>`<td>${_ktRaceOk(e.triRace)?esc(_ktRaceName(e.triRace)):`<span class="rp-amber">${t('rshNotYet')}</span>`}</td>`,
+    kt:     e=>`<td>${_ktRaceOk(e.triRace)?esc(_ktRaceName(e.triRace)):`<span class="rp-amber">${t('rshNotYet')}</span>`}${e.triTeam?` &middot; <bdi dir="ltr">${esc(e.triTeam)}</bdi>${e.triLegs?' '+esc(_ktLegsTxt(e.triLegs)):''}`:''}</td>`, // and a relay racer's team and legs
     rr:     e=>`<td>${e.raceReg==='yes'?t('repYes'):e.raceReg==='no'?`<span class="rp-amber">${t('repNo')}</span>`:`<span class="rp-amber">${t('rshNotYet')}</span>`}</td>`,
     height: e=>`<td>${e.height?esc(e.height)+' '+t('cmUnit'):'—'}</td>`,
     bike:   e=>{const bikes=getAssignedBikes(e).map(b=>b.name).join(', ');

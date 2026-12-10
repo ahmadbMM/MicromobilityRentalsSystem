@@ -261,4 +261,59 @@ test.describe('@staff:sessions Saudi Arabia T100', () => {
     expect(sent.find((x) => x.key === 't100.prices')!.value).toEqual({ Road: 120 });
     await expect.poll(() => page.evaluate(`[_t1On(),_t1Price('Road')]`)).toEqual([true, 120]);
   });
+  test('a walk-in on the T100 date asks the race, a relay team and legs, and the bike only of someone who rides; Race and team edits them', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const ins: Record<string, unknown>[] = [], upd: Record<string, unknown>[] = [];
+    page.on('request', (r) => {
+      if (!/\/rest\/v1\/queue_entries/.test(r.url())) return;
+      if (r.method() === 'POST') ins.push(...[JSON.parse(r.postData() || '{}')].flat());
+      if (r.method() === 'PATCH') upd.push(JSON.parse(r.postData() || '{}'));
+    });
+    await stubSupabase(page, { sessions: [t100, sat], bikes: [], queue_entries: [], site_content: [] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    expect(await page.evaluate(`_noCarbon(allSessions().find(x=>x.id==='${T1}'))`)).toBe(false); // Road Carbon is rented on the race
+    await page.evaluate(`S.sfSession='${T1}';showWalkinModal()`);
+    const wi = page.locator('#walkin-modal');
+    await expect(wi.locator('#wi-kt-race option')).toHaveText(['Not picked', '100km Triathlon', '100km Triathlon Relay', 'Sprint Triathlon', 'Sprint Triathlon Relay', '5 km Run', '1 km Run']);
+    await expect(wi.locator('#wi-kt-team')).toHaveCount(0);
+    await wi.locator('#wi-name').fill('Relay Racer');
+    // no race picked: refused
+    await page.evaluate(`saveWalkin()`);
+    await expect(wi.locator('#wi-kt-grp')).toContainText('Pick your race.');
+    // a run asks no bike
+    await wi.locator('#wi-kt-race').selectOption('run5k');
+    await expect(wi.locator('#wi-type-grp')).toHaveCount(0);
+    await expect(wi.locator('#wi-name')).toHaveValue('Relay Racer');
+    // a relay: the team, then the legs; off the bike leg no bike is asked
+    await wi.locator('#wi-kt-race').selectOption('t100_relay');
+    await expect(wi.locator('#wi-type-grp')).toHaveCount(1);
+    await wi.locator('#wi-kt-team').selectOption('__new');
+    await wi.locator('#wi-kt-legs [data-leg="swim"]').click();
+    await wi.locator('#wi-kt-legs [data-leg="run"]').click();
+    await expect(wi.locator('#wi-type-grp')).toHaveCount(0);
+    await page.evaluate(`saveWalkin()`);
+    await expect.poll(() => ins.length).toBe(1);
+    expect(ins[0].tri_race).toBe('t100_relay');
+    expect(String(ins[0].tri_team)).toMatch(/^KT-[A-Z2-9]{4}$/);
+    expect(ins[0].tri_legs).toBe('swim,run');
+    expect(ins[0].type_preference).toBe('None');
+    // the second teammate joins that team from Race and team, takes the bike leg and a rental
+    const team = String(ins[0].tri_team);
+    await page.evaluate(`S.queue=[{id:'m1',name:'Relay Racer',sessionId:'${T1}',status:'waiting',queueNum:1,triRace:'t100_relay',triTeam:'${team}',triLegs:'swim,run',typePreference:'None'},{id:'m2',name:'Bike Mate',sessionId:'${T1}',status:'waiting',queueNum:2,triRace:'t100_relay',typePreference:'None'}];_ktStEdit('m2')`);
+    const st = page.locator('#booking-edit-modal .kt-st');
+    await st.locator('#kst-team').selectOption(team);
+    await st.locator('.kt-leg[data-leg="swim"]').click();
+    await page.evaluate(`_ktStSave()`);
+    await expect(page.locator('.toast').last()).toContainText('A teammate already does that leg.'); // each leg is done once
+    await st.locator('.kt-leg[data-leg="swim"]').click();
+    await st.locator('.kt-leg[data-leg="bike"]').click();
+    expect(await st.locator('#kst-type option').evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value))).toEqual(expect.arrayContaining(['Own', 'Road', 'Road Carbon']));
+    await st.locator('#kst-type').selectOption('Road');
+    await st.locator('#kst-h').fill('175');
+    await page.evaluate(`_ktStSave()`);
+    await expect.poll(() => upd.length).toBe(1);
+    expect(upd[0]).toMatchObject({ tri_race: 't100_relay', tri_team: team, tri_legs: 'bike', type_preference: 'Road', height: 175 });
+  });
 });
