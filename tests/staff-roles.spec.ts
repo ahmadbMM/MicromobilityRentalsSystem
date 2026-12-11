@@ -28,7 +28,7 @@ test.describe('roles', () => {
       setStaffRole('admin');
       return out;})()`) as Record<string, { role: string; admin: boolean; tabs: string[] }>;
     expect(r.admin.admin).toBe(true);
-    expect(r.admin.tabs.length).toBe(28); // Surveys since 2026-12-08, Care since 2026-12-03, Merch since 2026-12-02, Custom bikes and Race results since 2026-12-01, Safety feedback since 2026-11-21, Chat since 2026-11-20, Testimonials since 2026-11-18, Ask since 2026-11-13, the Waitlist and Lockers since 2026-11-09, Vendors since 2026-10-03, Volunteers since 2026-11-05, Sessions since 2026-11-06, Badge requests since 2026-11-08; Customers 2026-10-07 to 2026-11-06 (now People's)
+    expect(r.admin.tabs.length).toBe(29); // the Saturday ride since 2026-12-12 (admins, and an account whose own list names it: no other role here has it), Surveys since 2026-12-08, Care since 2026-12-03, Merch since 2026-12-02, Custom bikes and Race results since 2026-12-01, Safety feedback since 2026-11-21, Chat since 2026-11-20, Testimonials since 2026-11-18, Ask since 2026-11-13, the Waitlist and Lockers since 2026-11-09, Vendors since 2026-10-03, Volunteers since 2026-11-05, Sessions since 2026-11-06, Badge requests since 2026-11-08; Customers 2026-10-07 to 2026-11-06 (now People's)
     expect(r.frontdesk).toEqual({ role: 'frontdesk', admin: false, tabs: ['queue', 'waitlist', 'lockers', 'cashier', 'custombikes', 'workshop'] }); // Custom bikes (2026-12-01): the website's requests, wherever Sales opens // the Waitlist: a section since 2026-11-09, wherever Bookings opens
     expect(r.leader).toEqual({ role: 'leader', admin: false, tabs: ['queue', 'waitlist', 'lockers'] });
     expect(r.mechanic).toEqual({ role: 'mechanic', admin: false, tabs: ['inventory', 'workshop'] });
@@ -72,7 +72,7 @@ test.describe('roles', () => {
     await expect(acct.locator('.tm-chip[data-sec="view:inventory"]')).toBeVisible();
     // owner: every section on view, none on edit
     await page.evaluate(`_tmRole('u-mech','owner')`);
-    await expect(acct.locator('.tm-chip[data-sec^="view:"]')).toHaveCount(24); // Surveys since 2026-12-08; Care since 2026-12-03; Merch since 2026-12-02; Race results since 2026-12-01; Safety feedback since 2026-11-21; Chat since 2026-11-20; Testimonials since 2026-11-18; Ask since 2026-11-13; the Waitlist and Lockers since 2026-11-09; Customers 2026-10-07 to 2026-11-06 (People's since); Messages, Vendors, website, Team since 2026-10-09; Volunteers since 2026-11-05; Badge requests since 2026-11-08
+    await expect(acct.locator('.tm-chip[data-sec^="view:"]')).toHaveCount(25); // the Saturday ride's chip since 2026-12-12 (off until ticked); Surveys since 2026-12-08; Care since 2026-12-03; Merch since 2026-12-02; Race results since 2026-12-01; Safety feedback since 2026-11-21; Chat since 2026-11-20; Testimonials since 2026-11-18; Ask since 2026-11-13; the Waitlist and Lockers since 2026-11-09; Customers 2026-10-07 to 2026-11-06 (People's since); Messages, Vendors, website, Team since 2026-10-09; Volunteers since 2026-11-05; Badge requests since 2026-11-08
     await expect(acct.locator('.tm-chip[data-sec^="edit:"].active')).toHaveCount(0);
     const draft = await page.evaluate(`_tm().edit['u-mech']`) as { role: string; edit: string[] | null };
     expect(draft.role).toBe('owner');

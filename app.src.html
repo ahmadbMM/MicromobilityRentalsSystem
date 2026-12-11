@@ -55225,7 +55225,7 @@ function _sr2PickHtml(rides,s,stage,rows){
   const pend=rows.filter(e=>_sr2Appr(e)&&e.status==='waiting'&&!e.checkedInAt).length;
   const act=!ed?'':stage==='requests'&&isAdmin()&&!_commPublished(s)?`<button type="button" class="btn-sm btn-green sr2-stage-act sr2-pub" data-on-click="${_on('publishCommResults')}">${esc(t('publishBtn'))}</button>`
     :stage==='morning'&&isAdmin()?`<button type="button" class="btn-sm btn-green sr2-stage-act sr2-walk" aria-haspopup="dialog" data-on-click="${_on('_sr2WalkOpen')}">${_artIcon('walk',13)} ${esc(t('sr2Walk'))}</button>`
-    :stage==='list'&&pend?`<button type="button" class="btn-sm btn-green sr2-stage-act sr2-silent" aria-haspopup="dialog" data-on-click="${_on('_sr2Silent')}">${_artIcon('whatsapp',13)} <span class="sr2-sa-l">${esc(t('sr2Silent'))}</span></button>`:'';
+    :stage==='list'&&pend?`<button type="button" class="btn-sm btn-green sr2-stage-act sr2-silent" aria-haspopup="dialog" aria-label="${esc(t('sr2Silent'))}" title="${esc(t('sr2Silent'))}" data-on-click="${_on('_sr2Silent')}">${_artIcon('whatsapp',13)} <span class="sr2-sa-l">${esc(t('sr2Silent'))}</span></button>`:'';
   return`<div class="sr2-pick">${nav(pv,'sr2Prev',true)}<select id="sr2-ride" class="filter-select sr2-ride" aria-label="${esc(t('sr2Ride'))}" data-on-change="${_on('_sr2SetRide',_P('value'))}">${rides.map(x=>`<option value="${esc(x.id)}"${x.id===s.id?' selected':''}>${esc(_sessLabel(x))}</option>`).join('')}</select>${nav(nx,'sr2Next',false)}${act}</div>`;
 }
 function _sr2SetRide(id){const st=_sr2S();if(!id||st.sid===id||!_sessGet(id))return;st.sid=id;st.sel='';st.open='';st.q='';st.cm='all';st.nh=false;st.ch={};S._sr2Sub='';_sr2Paint();}
@@ -60643,7 +60643,7 @@ function renderTeam(){
   const acct=a=>{
     const d=T.edit[a.user_id]||{role:a.role,view:_modIds(a.modules_view),edit:_modIds(a.modules_edit)};
     const secs=_roleTabs(d.role).filter(k=>k!=='custombikes'); // Custom bikes has no chip of its own: it is Sales' (_tmFollow)
-    const inV=k=>_tmSees(d.view,k),inE=k=>!Array.isArray(d.edit)||d.edit.includes(k);
+    const inV=k=>_tmSees(d.view,k,d.role),inE=k=>!Array.isArray(d.edit)||d.edit.includes(k);
     const dis=a.is_me?' disabled':'';
     const chip=(kind,k,on)=>`<button type="button" class="toggle-btn tm-chip${on?' active':''}" aria-pressed="${on}" data-sec="${kind}:${k}"${dis} data-on-click="${_on("_tmToggle",a.user_id,kind,k)}">${esc(_sectionName(k))}</button>`;
     return`<div class="tm-acct" data-acct="${esc(a.user_id)}">
@@ -60681,7 +60681,7 @@ function _tmBar(){
 // and what it may not do, from the role, the two lists and the caps as they stand (an unsaved draft included). Settings is
 // every account's own page and is left out. Read only: who may open what is still the toggles above.
 function _n6uCanHtml(a,d){
-  const secs=_roleTabs(d.role),inV=k=>_tmSees(d.view,k),inE=k=>!Array.isArray(d.edit)||d.edit.includes(k);
+  const secs=_roleTabs(d.role),inV=k=>_tmSees(d.view,k,d.role),inE=k=>!Array.isArray(d.edit)||d.edit.includes(k);
   const sees=secs.filter(inV),ch=sees.filter(inE),all=_staffSections().length,adm=d.role==='admin';
   const names=l=>!l.length?t('tmCanNone'):l.length>=all?t('tmCanEvery'):l.map(_sectionName).join(', ');
   let lim='';
@@ -61239,7 +61239,7 @@ function _ibgCard(d){
   }else if(w.no_account){
     rows=kv(t('ibgMobile'),tel(w.phone))+kv(t('ibgWa'),wa(w.phone))+kv(t('ibgSince'),esc(_ibgDay(w.since)));
   }else{
-    const secs=_roleTabs(w.role),mv=_modIds(w.modules_view),sees=secs.filter(k=>_tmSees(mv,k));
+    const secs=_roleTabs(w.role),mv=_modIds(w.modules_view),sees=secs.filter(k=>_tmSees(mv,k,w.role));
     const secTxt=w.role==='door'?t('tmDoorNote'):!sees.length?t('tmCanNone'):sees.length>=_staffSections().length?t('tmCanEvery'):sees.map(_sectionName).join(', ');
     rows=kv(t('tmInviteRole'),esc(_roleLabel(w.role))+(w.part_timer?` · ${esc(t('ibgPartTimer'))}`:''))+kv(t('ibgEmail'),mail(w.email))+kv(t('ibgMobile'),tel(w.phone))+kv(t('ibgWa'),wa(w.phone))
       +kv(t('ibgSince'),esc(_ibgDay(w.since)))+kv(t('tmLastSignIn'),esc(_ibgDay(w.last_sign_in)||t('tmNever')))+kv(t('ibgSections'),esc(secTxt));
@@ -61801,16 +61801,17 @@ function _tmDraft(uid){
 // A list that holds every section the role has is stored as null, "everything it allows".
 // The Saturday ride (2026-12-12) is no role's by itself: a null list ("every section") does not hold it, so a list that
 // names it is always written out.
-function _tmSees(view,k){return Array.isArray(view)?view.includes(k):k!=='satride';}
+// An admin has every section, this one too.
+function _tmSees(view,k,role){return Array.isArray(view)?view.includes(k):(k!=='satride'||role==='admin');}
 function _tmNorm(d){
-  const secs=_roleTabs(d.role);
-  if(Array.isArray(d.view)){d.view=d.view.filter(k=>secs.includes(k));if(!d.view.includes('satride')&&secs.every(k=>k==='satride'||d.view.includes(k)))d.view=null;}
-  if(Array.isArray(d.edit)){d.edit=d.edit.filter(k=>secs.includes(k)&&_tmSees(d.view,k));if(secs.every(k=>d.edit.includes(k)||(k==='satride'&&!_tmSees(d.view,k))))d.edit=null;}
+  const secs=_roleTabs(d.role),adm=d.role==='admin';
+  if(Array.isArray(d.view)){d.view=d.view.filter(k=>secs.includes(k));if(adm?secs.every(k=>d.view.includes(k)):(!d.view.includes('satride')&&secs.every(k=>k==='satride'||d.view.includes(k))))d.view=null;}
+  if(Array.isArray(d.edit)){d.edit=d.edit.filter(k=>secs.includes(k)&&_tmSees(d.view,k,d.role));if(secs.every(k=>d.edit.includes(k)||(k==='satride'&&!_tmSees(d.view,k,d.role))))d.edit=null;}
 }
 function _tmToggle(uid,kind,k){
   const d=_tmDraft(uid);if(!d)return;
   const secs=_roleTabs(d.role);
-  const list=Array.isArray(d[kind])?[...d[kind]]:(kind==='edit'&&Array.isArray(d.view)?[...d.view]:secs.filter(x=>x!=='satride'));
+  const list=Array.isArray(d[kind])?[...d[kind]]:(kind==='edit'&&Array.isArray(d.view)?[...d.view]:secs.filter(x=>x!=='satride'||d.role==='admin'));
   const i=list.indexOf(k);if(i>=0)list.splice(i,1);else list.push(k);
   d[kind]=_tmFollow(list,secs);if(kind==='view'&&Array.isArray(d.edit))d.edit=_tmFollow([...d.edit],secs);_tmNorm(d);renderTeam();
 }
@@ -61834,7 +61835,7 @@ function _tmLists(d){
 }
 // What a Save on an account card changes, for its confirm: the role, the sections it opens and changes, the rights.
 function _scYAccBody(a,d){
-  const secs=k=>Array.isArray(k)?k:_roleTabs(d.role).filter(x=>x!=='satride'),names=l=>l.length?l.map(_sectionName).join(', '):'—';
+  const secs=k=>Array.isArray(k)?k:_roleTabs(d.role).filter(x=>x!=='satride'||d.role==='admin'),names=l=>l.length?l.map(_sectionName).join(', '):'—';
   const lines=[];
   if(d.role!==a.role)lines.push(`${t('tmRoleFor').replace('{0}',a.email||'')}: ${_roleLabel(_roleNorm(a.role,'frontdesk'))} → ${_roleLabel(d.role)}`);
   if(d.role==='admin'&&a.role!=='admin')lines.push(t('scYAccAdmin'));

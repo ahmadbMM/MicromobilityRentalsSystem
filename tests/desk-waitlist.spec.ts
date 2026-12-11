@@ -60,7 +60,8 @@ test('the Waitlist is a section of its own on the rail, at /waitlist, and Bookin
   expect(await rail.evaluate((b) => (b as HTMLElement).style.display)).toBe('');
   await expect(rail).toHaveClass(/active/);
   await expect(rail).toHaveAttribute('aria-current', 'page');
-  await rail.evaluate((b) => b.previousElementSibling && (b.previousElementSibling as HTMLElement).dataset.stab).then((prev) => expect(prev).toBe('queue')); // under Bookings
+  // under Bookings, after the Saturday ride (a section of its own since 2026-12-12, directly under Bookings)
+  await rail.evaluate((b) => { const p = b.previousElementSibling as HTMLElement | null, pp = p && p.previousElementSibling as HTMLElement | null; return [p && p.dataset.stab, pp && pp.dataset.stab]; }).then((prev) => expect(prev).toEqual(['satride', 'queue']));
   await page.evaluate(`setStaffTab('queue')`);
   await expect(page.locator('#tab-waitlist')).toBeHidden();
   const pills = await page.evaluate(`Array.from(document.querySelectorAll('#tab-queue .filter-pill')).map(b=>b.textContent.trim())`) as string[];

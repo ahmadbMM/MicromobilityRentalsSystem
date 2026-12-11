@@ -146,7 +146,9 @@ test.describe('@staff:team s10 trust: section rights', () => {
       if (['admin', 'manager', 'owner'].includes(role)) dbIds.push('care'); // Care (2026-12-03): 20261203160000 patches _staff_role_mods to give it to these three
       if (['admin', 'manager', 'owner'].includes(role)) dbIds.push('surveys'); // Surveys (2026-12-08): 20261208100000 patches _staff_role_mods to give it to these three
       if (['admin', 'manager', 'owner'].includes(role)) dbIds.push('merch'); // Merch (2026-12-02): 20261202120000 patches _staff_role_mods to give it to these three
-      for (const tab of tabs) expect(dbIds, `${role} opens ${tab}`).toContain(parent[tab] || tab);
+      // the Saturday ride (2026-12-12) is in a role's list only so the Team page has its chip: no role has it by itself
+      // (_deskTabOk wants the account's own list), and the database's role lists leave it out on purpose (20261212010000)
+      for (const tab of tabs) if (tab !== 'satride') expect(dbIds, `${role} opens ${tab}`).toContain(parent[tab] || tab);
     }
   });
 });

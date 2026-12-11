@@ -19285,6 +19285,11 @@ body.view-staff #tab-satride .sr2-acts .rq-more{min-width:44px;min-height:44px;p
   #tab-satride .sr2-facts{display:block;line-height:1.45;}
   #tab-satride .sr2-facts>span,#tab-satride .sr2-meet{display:inline;white-space:normal;}
   #tab-satride .sr2-facts svg{vertical-align:-1px;}
+  /* List: the search and Filters on one line, the answer pills (which carry the figures) under them */
+  #tab-satride .sr2-st-list .sr2-figs.sr2-ph{display:none;}
+  #tab-satride .sr2-st-list .sr2-tools .lt-row>.sr2-cm{order:3;flex:1 1 100%;flex-wrap:nowrap;}
+  #tab-satride .sr2-st-list .sr2-tools .lt-row>.filter-more{order:4;}
+  #tab-satride .sr2-st-list .sr2-cm .filter-pill{flex:1 1 auto;padding-inline:8px;white-space:nowrap;}
   /* Morning: the search, the lane and Filters on one line */
   #tab-satride .sr2-st-morning .sr2-tools .lt-row{flex-wrap:nowrap;gap:6px;}
   #tab-satride .sr2-st-morning .sr2-lane-ph{flex:1 1 auto;min-width:0;}

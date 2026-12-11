@@ -104,6 +104,7 @@ test.describe('@staff:satride the Saturday ride, a section of its own', () => {
     // the section's own id: not the role alone, not Bookings' list
     expect(await page.evaluate(`(()=>{S.staffRole='manager';S._myView=null;const a=_deskTabOk('satride');S._myView=['queue','sessions'];const b=_deskTabOk('satride');S._myView=['satride'];const c=_deskTabOk('satride');S._myEdit=[];const d=_editOk('satride');return[a,b,c,d];})()`)).toEqual([false, false, true, false]);
     // the Team page: "every section the role allows" never holds it, a list that names it does, and a Save writes it out
+    expect(await page.evaluate(`_tmSees(null,'satride','admin')`)).toBe(true); // an admin has every section
     expect(await page.evaluate(`[_tmSees(null,'satride'),_tmSees(null,'queue'),_tmSees(['satride'],'satride'),_tmLists({role:'manager',view:null,edit:null}).view.includes('satride'),_roleTabs('manager').includes('satride'),_roleTabs('cashier').includes('satride')]`)).toEqual([false, true, true, false, true, false]);
     expect(await page.evaluate(`(()=>{const d={role:'manager',view:_roleTabs('manager').slice(),edit:null};_tmNorm(d);return Array.isArray(d.view)&&d.view.includes('satride');})()`)).toBe(true);
     // read-only: no action on the rows, no stage action
@@ -286,10 +287,19 @@ test.describe('@staff:satride the Saturday ride, a section of its own', () => {
     await expect.poll(() => w.find((x) => x.t === 'rpc:staff_checkin')?.body).toMatchObject({ p_booking_id: uuid(7), p_bike_id: null, p_type: 'Hybrid', p_ride_group: 'beg' });
     await expect(page.locator('#checkin-modal .modal-box')).toHaveCount(0);
     await expect(row(page, 7).locator('.sr2-acts .st-pill')).toContainText('Checked in');
+    // the same write as the drawer's own Confirm with the same two answers (another rider with the same booking)
+    await page.evaluate(`showCheckinModal('${uuid(10)}')`);
+    const dr = page.locator('#checkin-modal .ci-sat');
+    await dr.locator('.ci-opts .toggle-btn', { hasText: 'Hybrid' }).click();
+    await dr.locator('.rg-opts .toggle-btn').first().click();
+    await dr.locator('#ci-confirm').click();
+    await expect.poll(() => w.filter((x) => x.t === 'rpc:staff_checkin').length).toBe(2);
+    const strip = (b: Row) => Object.fromEntries(Object.entries(b).filter(([k]) => k !== 'p_booking_id' && k !== 'p_op_id'));
+    expect(strip(w.filter((x) => x.t === 'rpc:staff_checkin')[1].body)).toEqual(strip(w.filter((x) => x.t === 'rpc:staff_checkin')[0].body));
     // an own-bike rider goes in as Own with the group booked, with nothing picked
     await row(page, 9).locator('.sr2-ci').click();
-    await expect.poll(() => w.filter((x) => x.t === 'rpc:staff_checkin').length).toBe(2);
-    const second = w.filter((x) => x.t === 'rpc:staff_checkin')[1].body;
+    await expect.poll(() => w.filter((x) => x.t === 'rpc:staff_checkin').length).toBe(3);
+    const second = w.filter((x) => x.t === 'rpc:staff_checkin')[2].body;
     expect(second.p_booking_id).toBe(uuid(9));
     expect(second.p_type).toBeUndefined(); // Own already: nothing to change
     // no waiver on record: the drawer opens instead

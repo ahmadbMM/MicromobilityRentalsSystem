@@ -3581,7 +3581,11 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
 - **Who opens it**: admins, and an account whose own list names `satride`. It is in `ROLE_TABS` for manager, front desk,
   leader and owner only so the Team page has its chip; `_deskTabOk('satride')` also wants an explicit list for anyone
   but an admin, so no role has it by itself and it is NOT derived from `queue`. Read-only without `_editOk('satride')`
-  (no row actions, no stage action; the read-only guard is the section on screen, as everywhere).
+  (no row actions, no stage action; the read-only guard is the section on screen, as everywhere). The Team page reads a
+  null list ("every section the role allows") as everything BUT this section (`_tmSees`, except for an admin), never
+  folds a list that names it back to null (`_tmNorm`) and never writes it for a role's "everything" (`_tmLists`), so the
+  chip is off until an admin ticks it. The database's role lists (`_staff_role_mods`) leave it out on purpose; the
+  section's name is allowed in `staff_set_access` by the migration. The simple phone view keeps it (`SIMPLE_TABS`).
 - **It draws; the desk writes.** Every write is one Bookings already makes: `approveEntry`, `rejectEntry` (Not this week:
   `approval='rejected'`, `status='cancelled'`), `unapproveEntry`, `_execRestoreCancelled` (a Not this week request back to
   waiting), `bulkApprovePending`, `publishCommResults`, the check-in drawer's Confirm, `_saveCommAdd`, `_bfpToggle`,

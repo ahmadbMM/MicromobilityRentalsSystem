@@ -103,7 +103,8 @@ test('the Team page sets PINs and what another account can open and change, neve
   await expect(mine.getByRole('button', { name: 'Save' })).toHaveCount(0);
   // the front desk account: its role's sections only; take Sales off what it can open
   const desk = tab.locator(`.tm-acct[data-acct="${DESK}"]`);
-  await expect(desk.locator('.tm-chip[data-sec^="view:"]')).toHaveText(['Bookings', 'Waitlist', 'Lockers', 'Sales', 'Workshop']); // the Waitlist and Lockers since 2026-11-09
+  await expect(desk.locator('.tm-chip[data-sec^="view:"]')).toHaveText(['Bookings', 'Saturday ride', 'Waitlist', 'Lockers', 'Sales', 'Workshop']); // the Waitlist and Lockers since 2026-11-09; the Saturday ride's chip since 2026-12-12
+  await expect(desk.locator('.tm-chip[data-sec="view:satride"]')).toHaveAttribute('aria-pressed', 'false'); // no role has it by itself: off until ticked
   await desk.locator('.tm-chip[data-sec="view:cashier"]').click();
   await expect(desk.locator('.tm-chip[data-sec^="edit:"]')).toHaveText(['Bookings', 'Waitlist', 'Lockers', 'Workshop']);
   await desk.locator('.tm-chip[data-sec="edit:workshop"]').click();
