@@ -17980,7 +17980,7 @@ function renderLandingAvail(){
       // LAND_CAP event tiles with the rest behind one row, and only then the collection, survey, free-ride and featured
       // blocks, so the top of the screen holds still whatever is on offer.
       const shown=_landCap(tiles);
-      ev.innerHTML=`${_t1LandHtml()}${_lqGreetHtml(cust)}${S.dataLoaded?`${today}${_landNextHtml(cust)}
+      ev.innerHTML=`${_lqGreetHtml(cust)}${_t1LandHtml()}${S.dataLoaded?`${today}${_landNextHtml(cust)}
         <h2 class="landing-events-title">${t('landChooseEvent')}</h2>
         <div class="landing-events-grid">${shown.join('')}</div>${shown.length<tiles.length?`<button type="button" class="land-more" id="land-more" data-on-click="${_on("_landAll")}"><span>${t('mkSeeAll')}</span>${_cuIc('go',16,1)}</button>`:''}`:_skelHtml(3,'lq-skel-lec')}${_mchCardHtml()}${_svyCardHtml()}${S.dataLoaded?`${_frLandHtml(cust)}${_featLandHtml()}`:''}`;
     }

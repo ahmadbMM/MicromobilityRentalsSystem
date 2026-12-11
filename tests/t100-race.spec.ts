@@ -70,7 +70,22 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await custBoot(page);
     const hero = page.locator('#land-events .t1-hero');
     await expect(hero).toBeVisible();
-    expect(await page.evaluate(`document.getElementById('land-events').firstElementChild.classList.contains('t1-land')`)).toBe(true);
+    // the greeting leads the page again and the card comes right under it (the user, 2026-12-11)
+    expect(await page.evaluate(`(()=>{const k=[...document.getElementById('land-events').children];return [k[0].id,k[1].className];})()`)).toEqual(['lq-greet', 't1-land']);
+    // the whole card is in the logo's lettering, and no number or label runs past its cell: three-digit days included
+    for (const sel of ['.t1-hero-k', '.t1-cd-c span', '.t1-hero-who', '.t1-hero-cta', '.t1-cd-c b']) {
+      await expect(hero.locator(sel).first()).toHaveCSS('font-family', /^"?Archivo/);
+      await expect(hero.locator(sel).first()).toHaveCSS('font-stretch', '125%');
+    }
+    await page.evaluate(`document.fonts.ready`);
+    for (const days of ['126', '999']) {
+      // the room each number and label has left inside its cell, clear of the slant: it cuts the top left beside the number and the bottom right beside the label
+      const room = await page.evaluate(`(()=>{document.querySelector('.t1-cd-c b').textContent='${days}';
+        return [...document.querySelectorAll('.t1-cd-c')].flatMap(c=>{const o=c.getBoundingClientRect();
+          return [...c.children].map(el=>{const r=document.createRange();r.selectNodeContents(el);const t=r.getBoundingClientRect();
+            return Math.min(t.left-o.left-(el.tagName==='B'?8:1),o.right-t.right-(el.tagName==='B'?3:7));});});})()`);
+      for (const px of room as number[]) expect(px).toBeGreaterThanOrEqual(0);
+    }
     await expect(hero.locator('.t1-cd-c')).toHaveCount(4);
     await expect(hero).toContainText('16-17 April 2027');
     // T100's lettering: the wide open face standing in for Transducer Extended, upright capitals, tracked in

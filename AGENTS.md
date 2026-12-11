@@ -2745,8 +2745,11 @@ The user, 2026-12-09. The T100 Triathlon World Tour's Jeddah race, 16-17 April 2
   `t100.prices`, read with the public settings (`_bizPubBoot`, `_t1PubSet`, cached in `cq_biz_pub`). Off: no timer, no
   card, the date left out of Experiences (`_evMatch`), `_t1Gate` false, and the database refuses a rider's own booking
   (`T100_OFF`, `_ktri_entry_guard`). Staff always see the date.
-- **The home page.** `_t1LandHtml` leads `#land-events`: the timer (`_t1CdHtml`, ticked each second by `_t1Tick` while
-  it is on the page) and the card. A tap opens `_t1Info` (the races, the course, the bikes and prices, the code, T100's
+- **The home page.** `_t1LandHtml` comes right under the greeting in `#land-events` (the user, 2026-12-11: "return good
+  evening to be at the top of the page as it used to be"): the timer (`_t1CdHtml`, ticked each second by `_t1Tick` while
+  it is on the page) and the card. The whole card is in the logo's wide lettering (Archivo 125%), and the timer sizes
+  from its own width (`cqi`): the days cell is the widest (three digits), the number leans right and the label left
+  along the cell's slant, so nothing is cut. A tap opens `_t1Info` (the races, the course, the bikes and prices, the code, T100's
   refund rule); Register goes through `_featOpen`. The date has no Featured card of its own (`_featLand` skips it).
 - **Bikes.** Rented at the circuit's prices or staff's own for this race (`_t1Price`), or the rider's own. The booking's
   price stays 0; payment and collection are told later (the user's pick). Road Carbon says "subject to availability"

@@ -17470,6 +17470,20 @@ body:not(.view-staff) :is(.t1-info-go,.t1-reg-link,.t1-code .t1-code-copy){clip-
 .t1-hero::after{content:"";position:absolute;inset-block:0;inset-inline-end:-40px;width:150px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,255,202,.16),rgba(0,255,255,.04));clip-path:polygon(58% 0,100% 0,42% 100%,0 100%);}
 @media(max-width:400px){.t1-hero{padding:16px 14px 42px;}.t1-cd{gap:6px;}.t1-cd-c b{font-size:var(--fs-26,26px);}.t1-cd-c span{letter-spacing:.02em;}.t1-card-title{font-size:var(--fs-20,20px);}.t1-hero-cta{width:100%;justify-content:center;}}
 @media(forced-colors:active){.t1-hero,.t1-code,.sess-card.t1-card,.t1-flow-head{border:1px solid CanvasText;}.t1-lines{display:none;}}
+/* The home card, whole, in the logo's lettering (the user, 2026-12-11: "change all the font of the counter card to use the
+   same font as the t100 logo"): the place and dates, the timer's labels, who it is open to and the button take the wide
+   cut the name and the numbers already had. And the timer fits its cells: the days run to three digits, so their cell is
+   the widest, and the numbers and labels size from the timer's own width (cqi), never past the cell's slanted cut
+   (French, Spanish and Portuguese name the seconds in eight letters, so their labels are a size down). */
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero :is(.t1-hero-k,.t1-cd-c span,.t1-hero-who,.t1-hero-cta){font-family:var(--t1-ff);font-stretch:125%;font-weight:800;letter-spacing:0;}
+.t1-cd{container-type:inline-size;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));}
+.t1-cd.t1-cd-now{container-type:normal;}
+/* a cell's cut takes its top left and its bottom right corner, so the number leans right and the label left, along the slant */
+.t1-cd .t1-cd-c b{font-size:min(var(--fs-34,34px),9.2cqi);padding-left:6px;}
+.t1-cd .t1-cd-c span{font-size:min(var(--fs-12,12px),2.7cqi);white-space:nowrap;padding-right:8px;}
+:is(html[lang="fr"],html[lang="es"],html[lang="pt"]) .t1-cd .t1-cd-c span{font-size:min(var(--fs-12,12px),2.35cqi);}
+:is(html[lang="ar"],html[lang="ur"],html[lang="hi"],html[lang="bn"],html[lang="ne"]) .t1-cd .t1-cd-c span{font-size:min(var(--fs-12,12px),3.5cqi);}
+.t1-hero .t1-hero-cta{text-align:start;line-height:1.2;min-width:0;overflow-wrap:anywhere;}
 /* ════════════════════════════════════════════════════════════════════════
    TEE PAINTING WORKSHOP (the user, 2026-11-23) - drawing and colouring on MicroMobility T-shirts, a date inside
    MicroMobility Experiences for members. "Paint Splash": a canvas-white ground, the four paint pots (a red, a
