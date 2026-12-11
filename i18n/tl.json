@@ -13101,5 +13101,14 @@
   "t1SwCdHint": "Makikita ng bawat rider ang timer at ang card na may \"Malapit nang magbukas ang rehistrasyon\", habang naka-off pa ang karera mismo. Walang mabubuksan o mabu-book.",
   "t1TeamV": "Dito nagsasama ang mga magkakampi sa relay: ang isa ay gagawa ng team at ibabahagi ang code nito, sasali ang iba gamit ito, at pipiliin ng bawat isa ang kanilang leg.",
   "friWho": "Mga may tag na Ride tuwing Biyernes",
-  "friLockMsg": "Ang mga may tag na Ride tuwing Biyernes lang ang puwedeng magparehistro sa ride na ito."
+  "friLockMsg": "Ang mga may tag na Ride tuwing Biyernes lang ang puwedeng magparehistro sa ride na ito.",
+  "pwfTitle": "Nakalimutan ang password",
+  "pwfTb": "Password",
+  "pwfSearchPh": "Pangalan, telepono o email",
+  "pwfNew": "Bagong password",
+  "pwfNone": "Walang tumugmang account.",
+  "pwfMore": "{0} pa. Ituloy ang pag-type.",
+  "pwfAskT": "Bagong password para kay {0}?",
+  "pwfAskB": "Hindi na gagana ang lumang password at masa-sign out ang account sa lahat ng device. Ipadala lang ang bago sa numerong nasa account: {0}",
+  "pwfAskNoPh": "Hindi na gagana ang lumang password at masa-sign out ang account sa lahat ng device. Walang numero ng telepono ang account na ito."
 }

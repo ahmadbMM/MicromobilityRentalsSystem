@@ -67,9 +67,9 @@ test.describe('@staff:settings simple phone view', () => {
     await expect(page.locator('#tab-settings #set-simple')).toBeChecked();
     await expect(page.locator('#tab-settings .set-views')).toBeHidden(); // Business and Pricing are the office's
     // the bar and the menu keep the night's sections, and the menu ends with the way back
-    expect(await tabbar(page)).toEqual(['queue', 'sessions', 'community', 'cashier']);
+    expect(await tabbar(page)).toEqual(['queue', 'sessions', 'community', 'cashier', 'forgotpw']); // Forgot password stays on the bar (2026-12-11)
     await page.locator('#staff-tabbar .tb-more').click();
-    expect(await menu(page)).toEqual(['queue', 'waitlist', 'sessions', 'lockers', 'volunteers', 'workshop', 'cashier', 'community', 'settings']); // Lockers and the Waitlist since the UX round of 2026-12-08; the rail's groups since staff round s10 (D7): Today, Fleet, Money, People, Admin
+    expect(await menu(page)).toEqual(['queue', 'waitlist', 'sessions', 'lockers', 'volunteers', 'workshop', 'cashier', 'community', 'forgotpw', 'settings']); // Forgot password since 2026-12-11; Lockers and the Waitlist since the UX round of 2026-12-08; the rail's groups since staff round s10 (D7): Today, Fleet, Money, People, Admin
     await expect(page.locator('#snav-full')).toHaveText('Show the full view');
     await page.locator('#snav-full').click();
     expect(await page.evaluate(`localStorage.getItem('cq_phone_simple')`)).toBeNull();

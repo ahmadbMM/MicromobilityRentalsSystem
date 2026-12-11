@@ -103,9 +103,9 @@ test('the Team page sets PINs and what another account can open and change, neve
   await expect(mine.getByRole('button', { name: 'Save' })).toHaveCount(0);
   // the front desk account: its role's sections only; take Sales off what it can open
   const desk = tab.locator(`.tm-acct[data-acct="${DESK}"]`);
-  await expect(desk.locator('.tm-chip[data-sec^="view:"]')).toHaveText(['Bookings', 'Waitlist', 'Lockers', 'Sales', 'Workshop']); // the Waitlist and Lockers since 2026-11-09
+  await expect(desk.locator('.tm-chip[data-sec^="view:"]')).toHaveText(['Bookings', 'Waitlist', 'Lockers', 'Forgot password', 'Sales', 'Workshop']); // Forgot password since 2026-12-11; // the Waitlist and Lockers since 2026-11-09
   await desk.locator('.tm-chip[data-sec="view:cashier"]').click();
-  await expect(desk.locator('.tm-chip[data-sec^="edit:"]')).toHaveText(['Bookings', 'Waitlist', 'Lockers', 'Workshop']);
+  await expect(desk.locator('.tm-chip[data-sec^="edit:"]')).toHaveText(['Bookings', 'Waitlist', 'Lockers', 'Forgot password', 'Workshop']);
   await desk.locator('.tm-chip[data-sec="edit:workshop"]').click();
   await desk.getByRole('button', { name: 'Save' }).click();
   await page.locator('#confirm-modal').getByRole('button', { name: 'Save' }).click(); // the confirm that says what changes (2026-10-28)
@@ -152,7 +152,7 @@ test('an account sees only its sections, and a section it may not change is read
   await page.evaluate(`_accessSet({modules_view:['queue','cashier','community'],modules_edit:['cashier']},'u1')`);
   // the sections the rail offers (on a phone the rail sits behind the menu, so not "visible")
   const offered = () => page.evaluate(`[...document.querySelectorAll('#staff-tab-nav .tab-btn')].filter(b=>b.style.display!=='none').map(b=>b.querySelector('.snav-lbl').textContent.trim())`);
-  await expect.poll(offered).toEqual(['Bookings', 'Waitlist', 'Sessions', 'Lockers', 'Care', 'Sales', 'Store', 'People', 'Reports', 'Settings']); // since 2026-12-08 Care's button stands for Safety feedback, the Store's for Custom bikes, People's for Results (their views, by their own rights) // Custom bikes (2026-12-01): a list naming Sales names it // Badge requests, Ask, Testimonials and Chat are People's Community desk since 2026-11-30
+  await expect.poll(offered).toEqual(['Bookings', 'Waitlist', 'Sessions', 'Lockers', 'Care', 'Sales', 'Store', 'People', 'Forgot password', 'Reports', 'Settings']); // Forgot password (2026-12-11) comes with Bookings // since 2026-12-08 Care's button stands for Safety feedback, the Store's for Custom bikes, People's for Results (their views, by their own rights) // Custom bikes (2026-12-01): a list naming Sales names it // Badge requests, Ask, Testimonials and Chat are People's Community desk since 2026-11-30
   await expect.poll(() => page.evaluate(`_pplDeskTabs()`)).toEqual(['chat', 'ask', 'badgereq', 'testimonials', 'results']); // Reports: every account's (2026-11-13) // a list naming Bookings names Sessions (a view of it until 2026-11-06); Customers and Community are People (2026-11-06), and a list naming People names Badge requests (a part of it until 2026-11-08) and Ask (2026-11-13); Settings is every account's own page (2026-10-02)
   await page.evaluate(`setStaffTab('queue')`);
   await expect(page.locator('#ro-banner')).toHaveText('Read-only mode: no changes allowed');

@@ -19162,3 +19162,15 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp-nm{color:var(--night-ink,#fff);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-rl.rq-bfp{color:var(--green-d);margin-inline-end:6px;}
 .own-no-note{margin:8px 0 0;}
+/* Forgot password (2026-12-11): one large box, the accounts found under it, each with its New password button */
+#tab-forgotpw .fpw-box{max-width:640px;margin:0 0 14px;}
+#tab-forgotpw .fpw-q{width:100%;min-height:60px;padding:0 18px;font-size:var(--sf-fs-xl);border:2px solid var(--border);border-radius:var(--sf-r-card,12px);background:var(--sf-card);color:var(--text);}
+#tab-forgotpw .fpw-q:focus{border-color:var(--green-d);outline:none;}
+#tab-forgotpw .fpw-list{max-width:640px;display:grid;gap:8px;}
+#tab-forgotpw .fpw-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--sf-r-card,12px);background:var(--sf-card);}
+#tab-forgotpw .fpw-who{flex:1 1 0;min-width:0;}
+#tab-forgotpw .fpw-name{font-size:var(--sf-fs-lg);font-weight:600;color:var(--text);overflow-wrap:anywhere;}
+#tab-forgotpw .fpw-meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:var(--sf-fs-sm);color:var(--muted);overflow-wrap:anywhere;}
+#tab-forgotpw .fpw-go{flex:0 0 auto;min-height:var(--sf-ctl-size);white-space:nowrap;}
+#tab-forgotpw .fpw-more{font-size:var(--sf-fs-sm);color:var(--muted);padding:4px 2px;}
+@media (max-width:480px){#tab-forgotpw .fpw-row{flex-wrap:wrap;}#tab-forgotpw .fpw-go{flex:1 1 100%;}}

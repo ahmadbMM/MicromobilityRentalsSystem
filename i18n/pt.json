@@ -13101,5 +13101,14 @@
   "t1SwCdHint": "O cronômetro e o cartão aparecem para cada usuário com \"As inscrições abrem em breve\", enquanto a corrida em si continua desligada. Nada pode ser aberto ou reservado.",
   "t1TeamV": "Os colegas de revezamento se agrupam aqui: um cria a equipe e compartilha o código, os outros entram com ele e cada um escolhe os trechos que fará.",
   "friWho": "Quem tem a etiqueta Passeio de sexta-feira",
-  "friLockMsg": "Só quem tem a etiqueta Passeio de sexta-feira pode se inscrever neste passeio."
+  "friLockMsg": "Só quem tem a etiqueta Passeio de sexta-feira pode se inscrever neste passeio.",
+  "pwfTitle": "Esqueci a senha",
+  "pwfTb": "Senha",
+  "pwfSearchPh": "Nome, telefone ou e-mail",
+  "pwfNew": "Nova senha",
+  "pwfNone": "Nenhuma conta corresponde.",
+  "pwfMore": "Mais {0}. Continue digitando.",
+  "pwfAskT": "Nova senha para {0}?",
+  "pwfAskB": "A senha antiga deixa de funcionar e a conta é desconectada em todos os aparelhos. Envie a nova apenas para o número da conta: {0}",
+  "pwfAskNoPh": "A senha antiga deixa de funcionar e a conta é desconectada em todos os aparelhos. Esta conta não tem número de telefone."
 }

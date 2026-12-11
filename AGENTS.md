@@ -7165,3 +7165,32 @@ Waitlist, and Workshop; no refund, house, costs, export or undo).
   table reads mapped to the views (an upsert becomes an insert), a 30 s refresh (Realtime sends it nothing), the
   device's rider copy dropped when the kind of account changes, and tel:/sms:/mailto:/WhatsApp links hidden (CSS) and
   refused (`window.open` and a capturing click guard). `tests/desk-first-names.spec.ts`.
+
+## Forgot password: a staff section (2026-12-11, migration 20261211233000)
+
+The user, 2026-12-11: "create me a new section called forget password that immediately shows me a large search bar
+that i type whatever info i have on the account and it shows me the account and automatically show me a new password
+button ... immediately reset the number of tries ... generate a new password and give me the message to send him on
+whatsapp ... add it as a button on the bottom bar of the phone screen".
+
+- **The section** `forgotpw` (`/forgot-password`, its own staff part `staff-parts/forgotpw.js`, `renderForgotPw`), on the
+  rail under People. Derived from the Bookings right (`_modIds`, `_MOD_PARENT`; `staff_set_access` never hears of it), on
+  the manager's and the front desk's lists (`ROLE_TABS`, `DESK_TABS`), and only for who may set a rider's password:
+  `_deskTabOk('forgotpw')` also asks `_fpwOk()` (`_scYPwdOk()` and not a first-names-only account). Team > Access keeps
+  its own Reset customer password tool; the account editor's Password field is unchanged.
+- **The page**: one large box (`#fpw-q`, focused on opening). Every word typed must match the account (`_dkXAcctHit`:
+  name, email, mobile, WhatsApp number, Instagram); merged and archived accounts are left out; at most `FPW_MAX` (8) rows,
+  then "N more. Keep typing." Each row: the name, the number as riders know it, the email, and **New password**.
+- **New password** asks once in the centred pop-up, naming the number on the account (the person asking is checked
+  against it; the new password goes only to the number the account already holds). Then `_fpwDo`: a random temporary
+  password made on the device (`_genTempPwd`, never typed), `staff_set_customer_temp_password` (bcrypt, the token
+  rotates so the account is signed out everywhere, `must_change_pwd`, a `staff_actions` line), and the account editor's
+  password message (`_tpMsgOpen` by a built name) with Copy and WhatsApp to `_waNum(c)`.
+- **The tries start again** (migration 20261211233000): `staff_set_customer_temp_password` deletes the account's
+  `login_throttle` rows after saving (`acct:<id>`, an account merged into it, its email and Apple address, any typed
+  number with the same last nine digits). A network's count (`loginip:`) is left. So every temporary password staff
+  set, from any screen, also lifts the rider's 15-minute lock.
+- **The phone's bottom bar** (`_tbRender`): Forgot password is always on it for these accounts, after the four tabs and
+  before More, named "Password" there (`TB_KEY.forgotpw='pwfTb'`); also in the simple phone view (`SIMPLE_TABS`).
+- Not built, on purpose: a temporary password that expires by itself (it would change `customer_login`; ask the owner).
+- `tests/forgot-password.spec.ts`.

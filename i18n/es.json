@@ -13101,5 +13101,14 @@
   "t1SwCdHint": "El temporizador y la tarjeta se muestran a cada usuario con «La inscripción abre pronto», mientras la carrera siga desactivada. No se puede abrir ni reservar nada.",
   "t1TeamV": "Los compañeros de relevo se agrupan aquí: uno crea el equipo y comparte su código, los demás se unen con él y cada uno elige sus tramos.",
   "friWho": "Titulares de la etiqueta Recorrido del viernes",
-  "friLockMsg": "Solo los titulares de la etiqueta Recorrido del viernes pueden registrarse en este recorrido."
+  "friLockMsg": "Solo los titulares de la etiqueta Recorrido del viernes pueden registrarse en este recorrido.",
+  "pwfTitle": "Contraseña olvidada",
+  "pwfTb": "Contraseña",
+  "pwfSearchPh": "Nombre, teléfono o correo",
+  "pwfNew": "Nueva contraseña",
+  "pwfNone": "Ninguna cuenta coincide.",
+  "pwfMore": "{0} más. Sigue escribiendo.",
+  "pwfAskT": "¿Nueva contraseña para {0}?",
+  "pwfAskB": "La contraseña anterior dejará de funcionar y la cuenta se cerrará en todos los dispositivos. Envía la nueva solo al número de la cuenta: {0}",
+  "pwfAskNoPh": "La contraseña anterior dejará de funcionar y la cuenta se cerrará en todos los dispositivos. Esta cuenta no tiene número de teléfono."
 }

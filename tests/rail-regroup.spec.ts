@@ -24,9 +24,9 @@ test.describe('@staff:shell the rail regrouped (2026-11-30)', () => {
     await staff(page);
     const nav = page.locator('#staff-tab-nav');
     const order = await nav.locator('.tab-btn[data-stab]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.stab));
-    expect(order).toHaveLength(24); // 29 until 2026-12-08 (the owner: "Fold them"): Results and Surveys joined the Community desk, Custom bikes and Merch the Store, Safety feedback Care
+    expect(order).toHaveLength(25); // 25 since 2026-12-11: Forgot password, a section of its own at the user's asking; // 29 until 2026-12-08 (the owner: "Fold them"): Results and Surveys joined the Community desk, Custom bikes and Merch the Store, Safety feedback Care
     for (const k of ['chat', 'ask', 'badgereq', 'testimonials', 'results', 'surveys', 'custombikes', 'merch', 'safety']) expect(order).not.toContain(k);
-    expect(order.slice(order.indexOf('community'), order.indexOf('community') + 2)).toEqual(['community', 'market']);
+    expect(order.slice(order.indexOf('community'), order.indexOf('community') + 3)).toEqual(['community', 'forgotpw', 'market']);
   });
 
   for (const [old, tab, seg] of [['/chat', 'chat', 'chat'], ['/ask', 'ask', 'ask'], ['/badge-requests', 'badgereq', 'badge-requests'], ['/testimonials', 'testimonials', 'testimonials']]) {
