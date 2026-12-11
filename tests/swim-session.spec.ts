@@ -158,6 +158,8 @@ test('the rider card shows no breakfast for a pool session', async ({ page }) =>
   const html = await page.evaluate(
     `_commInfoHtml({...allSessions().find(s=>s.id==='${SWIM}'),breakfast_name:'Brew92',breakfast_url:'https://maps.example.test/cafe'})`) as string;
   expect(html).toBe('');                                    // even with a spot set on the row
+  // as a rider checked in on the ride: since 2026-12-11 the Saturday ride's breakfast stop is theirs alone (tests/breakfast-pass.spec.ts)
+  await page.evaluate(`window._bfMine=()=>true`);
   const ride = await page.evaluate(
     `_commInfoHtml({...allSessions().find(s=>s.id==='${RIDE}'),breakfast_name:'Brew92',breakfast_url:'https://maps.example.test/cafe'})`) as string;
   expect(ride).toContain('Brew92');                         // the social ride still does

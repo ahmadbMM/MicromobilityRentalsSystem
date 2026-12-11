@@ -19138,3 +19138,12 @@ body:not(.view-staff) .tk-kmark{display:inline-grid;place-items:center;vertical-
 /* 14: the home tab's today card in its ride's theme (the theme rules above name .land-today.tk-th too) */
 body:not(.view-staff) .land-today.tk-th .land-today-go{color:var(--night);}
 body:not(.view-staff) .land-today.tk-th.wl{border:1.5px dashed var(--amber-2);}
+/* The breakfast pass (2026-12-11): the Saturday ride's breakfast block on the ticket of a rider who rode, framed, with the
+   rider's name for the restaurant's door; staff's marks on the roster. */
+body:not(.view-staff) .bfp{border:2px solid var(--go,#077a4b);border-radius:var(--r-ctl);padding:10px 12px 12px;}
+body:not(.view-staff) .bfp-h{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:var(--fs-13);font-weight:800;color:var(--go,#077a4b);}
+body:not(.view-staff) .bfp-nm{color:var(--ink,inherit);overflow-wrap:anywhere;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp{border-color:var(--neon,#3fc28a);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp-h{color:var(--neon,#3fc28a);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp-nm{color:var(--night-ink,#fff);}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-rl.rq-bfp{color:var(--green-d);margin-inline-end:6px;}

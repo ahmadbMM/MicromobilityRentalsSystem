@@ -18,8 +18,12 @@ const sat = (extra: Record<string, unknown> = {}) => ({
 const sat2 = { ...sat({ breakfast_name: null, breakfast_name_ar: null }), id: '2099-10-31', session_date: '2099-10-31' };
 
 test.describe('@customer:bf the breakfast venue on the rider’s side', () => {
+  // Since 2026-12-11 the Saturday ride's breakfast stop is for the riders checked in on the ride (tests/breakfast-pass.spec.ts).
+  const rode = (sid: string, id: string) => ({ id, name: 'Sara Haddad', customer_id: 'c1', session_id: sid, session_day: 'Saturday', session_date: sid, queue_num: 1,
+    status: 'active', checked_in_at: sid + 'T03:05:00Z', paid: false, price: 0, registered_at: '2099-10-01T10:00:00Z', approval: 'approved', type_preference: 'Road' });
   async function member(page: Page, sessions: unknown[]) {
-    await stubSupabase(page, { sessions, queue_entries: [], 'rpc:community_member': true });
+    const mine = [rode(SAT, 'q1'), rode('2099-10-31', 'q2')];
+    await stubSupabase(page, { sessions, queue_entries: mine, 'rpc:my_bookings': mine, 'rpc:community_member': true });
     await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', birth_date: '1995-05-05' });
     await page.goto('/');
     await waitForSb(page);
@@ -51,7 +55,7 @@ test.describe('@customer:bf the breakfast venue on the rider’s side', () => {
 
   test('the rating form asks about breakfast at the venue', async ({ page }) => {
     const ride = { id: 'q1', name: 'Sara Haddad', customer_id: 'c1', session_id: 's-' + today, session_day: 'Saturday', session_date: today, queue_num: 1,
-      status: 'done', paid: true, price: 0, checked_out_at: today + 'T05:00:00Z', registered_at: today + 'T04:00:00Z', approval: 'approved' };
+      status: 'done', paid: true, price: 0, checked_in_at: today + 'T03:05:00Z', checked_out_at: today + 'T05:00:00Z', registered_at: today + 'T04:00:00Z', approval: 'approved' };
     const s = sat({ id: 's-' + today, session_date: today, status: 'closed' });
     await stubSupabase(page, { sessions: [s], queue_entries: [ride], 'rpc:my_bookings': [ride], 'rpc:customer_booking_update': true });
     await rateGateOn(page);

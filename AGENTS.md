@@ -3523,6 +3523,29 @@ The owner: "add a switch on the breakfast spot to choose to show it to all booki
 - The website mirrors it (mm-platform `bfMembersOf` in lib/rides.ts, `bfFor` in lib/tickets.ts: Experiences' card and
   Details, the account ticket and its calendar file, the rating pop-up's restaurant). `tests/breakfast-members.spec.ts`.
 
+
+## The breakfast pass: the Saturday breakfast is for the riders who rode (2026-12-11)
+
+The owner, after the Saturday ride study (33% of the places given never showed, and "people who booked but skipped the
+ride" came to the breakfast MicroMobility pays for; no guests; a rider refused at the door can be let in by staff; Saturday
+only). Migration 20261211210000.
+- **The database decides.** `list_sessions` hands a `saturday` ride's breakfast stop (name, link, Arabic name, offers) only
+  to an account with a booking on that ride that is checked in (`checked_in_at`, active or done) or that staff let in
+  (`queue_entries.bf_pass_at`, not cancelled or removed); the announce time (`reveal_at`) still holds for them. The
+  `sessions` read policy no longer shows riders a Saturday ride that names a breakfast stop at all (it showed the whole
+  row once `reveal_at` had passed), so riders have it only through `list_sessions`. A new rider-side read of sessions must
+  not return the breakfast columns.
+- **Riders**: `_bfIn(e)` is such a booking, `_bfMine(s)` the signed-in rider holding one on the ride; `_bfOff(s)` is also true
+  on a Saturday ride for everyone else, so `_bfName` / `_bfAt` / `_spotSaid` say nothing on the date card, Details, the
+  calendar file and the rating form. The ticket (`_commInfoHtml(sess,g)`): a published place not checked in yet reads
+  "Breakfast spot: shown here after you check in at the ride" (`.bfp-wait`, `bfAfterCi`); a rider who rode sees the stop
+  framed as the Breakfast pass with their name (`.bfp`, `bfPassLbl`) for the restaurant's door.
+- **Staff**: the booking's ⋯ menu gives or removes the pass on a Saturday ride's booking that was not checked in
+  (`_bfpItem`, `_bfpToggle`: `bf_pass_at` / `bf_pass_by`); the status cell says "Breakfast pass"
+  (`_bfpMark`). There is no scan at the restaurant (the owner, the same day: "no need for a breakfast scan step"): the
+  door reads the card. `bf_at` / `bf_by`, made for that scan, exist and are not written.
+  `my_bookings` gives the rider the time and never who. `tests/breakfast-pass.spec.ts`.
+
 ## The Waitlist is a section of its own (2026-11-09)
 
 The owner: "make the waitlist as a separate section not under the bookings page". The staff list that was Bookings'

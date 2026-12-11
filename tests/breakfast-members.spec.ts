@@ -17,7 +17,8 @@ const sat = (extra: Record<string, unknown> = {}) => ({
 });
 const MEM_SLOTS = '{"_time":"06:00 - 06:30","_bfm":1}';
 const bk = { id: 'q1', name: 'Sara Haddad', customer_id: 'c1', session_id: SAT, session_day: 'Saturday', session_date: SAT, queue_num: 1,
-  status: 'waiting', paid: false, price: 0, registered_at: '2099-10-01T10:00:00Z', approval: 'approved', type_preference: 'Road' };
+  status: 'active', checked_in_at: '2099-10-24T03:05:00Z', paid: false, price: 0, registered_at: '2099-10-01T10:00:00Z', approval: 'approved', type_preference: 'Road' };
+// Since 2026-12-11 the Saturday ride's breakfast stop is for the riders checked in on the ride (tests/breakfast-pass.spec.ts), so the rider here is one.
 const icsOf = (page: Page) => page.evaluate(`(()=>{let txt='';const B=window.Blob;window.Blob=function(p){txt=p.join('');return new B(p);};
   const U=URL.createObjectURL;URL.createObjectURL=()=>'blob:x';try{downloadBookingICS('${SAT}');}finally{window.Blob=B;URL.createObjectURL=U;}return txt;})()`) as Promise<string>;
 

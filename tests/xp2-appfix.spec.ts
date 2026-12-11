@@ -239,6 +239,8 @@ test.describe('@customer:reserve XG12 and XG13 the date list', () => {
   test('two sessions on one day keep their own heights', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await boot(page);
+    // as a rider checked in on the ride: since 2026-12-11 the Saturday ride's breakfast stop is theirs alone (tests/breakfast-pass.spec.ts)
+    await page.evaluate(`window._bfMine=()=>true`);
     await openList(page, 'community');
     const h = async (id: string) => (await rect(page, `#sc-${id}`)).height;
     const sat = await h(SAT.id), poolSat = await h(POOL_SAT.id), poolThu = await h(POOL_THU.id);

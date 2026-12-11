@@ -557,6 +557,8 @@ test.describe('@staff:vendors Vendors: tell the venue, late cancels, roles', () 
     await waitForSb(page);
     const ride = { id: '2099-05-09-s', session_date: '2099-05-09', event_kind: 'community', ride_kind: 'saturday', needs_approval: true, status: 'open',
       breakfast_name: 'Bean Box', breakfast_url: 'https://maps.example.test/bean', breakfast_name_ar: 'بين بوكس', breakfast_offer_en: '15% off breakfast', breakfast_offer_ar: 'خصم ١٥٪ على الفطور' };
+    // as a rider checked in on the ride: since 2026-12-11 the Saturday ride's breakfast stop is theirs alone (tests/breakfast-pass.spec.ts)
+    await page.evaluate(`window._bfMine=()=>true`);
     const html = (lang: string, s: Record<string, unknown> = ride) => page.evaluate(`S.lang=${JSON.stringify(lang)};_commInfoHtml(${JSON.stringify(s)})`) as Promise<string>;
     const en = await html('en');
     expect(en).toContain('Bean Box');

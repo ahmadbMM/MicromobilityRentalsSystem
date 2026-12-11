@@ -20,6 +20,8 @@ const held = sat({ reveal_at: AHEAD, meet_url: MEET, breakfast_name: null, break
 const told = sat({ reveal_at: PAST, meet_url: MEET, breakfast_name: 'Harbour Cafe' });
 const bk = { id: 'q1', name: 'Sara Haddad', customer_id: 'c1', session_id: SAT, session_day: 'Saturday', session_date: SAT, queue_num: 1,
   status: 'waiting', paid: false, price: 0, registered_at: '2099-10-01T10:00:00Z', approval: 'approved', type_preference: 'Road' };
+// Since 2026-12-11 the Saturday ride's breakfast stop is for the riders checked in on the ride (tests/breakfast-pass.spec.ts): `rode` is one.
+const rode = { ...bk, status: 'active', checked_in_at: '2099-10-24T03:05:00Z' };
 const icsOf = (page: Page) => page.evaluate(`(()=>{let txt='';const B=window.Blob;window.Blob=function(p){txt=p.join('');return new B(p);};
   const U=URL.createObjectURL;URL.createObjectURL=()=>'blob:x';try{downloadBookingICS('${SAT}');}finally{window.Blob=B;URL.createObjectURL=U;}return txt;})()`) as Promise<string>;
 
@@ -33,7 +35,7 @@ test.describe('@customer:reveal the breakfast spot told at staff’s time, the m
   }
 
   test('the date card says when the breakfast spot is told; Details give the meeting point now', async ({ page }) => {
-    await member(page, [held]);
+    await member(page, [held], [rode]);
     await page.evaluate(`selectEvent('community')`);
     const line = page.locator('#tab-register .sess-card .sess-card-reveal');
     await expect(line).toHaveCount(1);
@@ -53,7 +55,7 @@ test.describe('@customer:reveal the breakfast spot told at staff’s time, the m
   });
 
   test('the ticket opens the meeting point and says when the breakfast spot is told; the calendar has the place', async ({ page }) => {
-    await member(page, [held], [bk]);
+    await member(page, [held], [rode]);
     await page.evaluate(`S.view='customer';setCustTab('myrides')`);
     const tk = page.locator('#tab-myrides');
     await expect(tk.locator('.cu-reveal')).toContainText('Breakfast spot: announced');
