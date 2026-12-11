@@ -162,8 +162,8 @@ test.describe('@customer:account the code on the rider\'s ticket', () => {
     await page.goto('/');
     await waitForSb(page);
     const tk = (code: string) => `renderBookingTicket([{id:'t-${code}',queueNum:3,name:'Sara Haddad',sessionId:'2099-02-14',sessionDay:'Saturday',sessionDate:'2099-02-14',status:'waiting',price:0,paid:false,typePreference:'Hybrid',rideCode:'${code}',customerId:'c1',registeredAt:'2026-11-08T10:00:00Z'}])`;
-    const html = await page.evaluate(tk('INTERVAL') + "+" + tk('OTHER')) as string;
-    await page.evaluate((h) => { const d = document.createElement('div'); d.id = 'tk-probe'; d.innerHTML = h; document.body.appendChild(d); }, html);
+    // drawn and put on the page in one step: the answer is put on the chips already drawn, so a fast answer must find them
+    await page.evaluate(`(()=>{const d=document.createElement('div');d.id='tk-probe';d.innerHTML=${tk('INTERVAL')}+${tk('OTHER')};document.body.appendChild(d);})()`);
     await expect(page.locator('#tk-probe .code-k-sat[data-rc="INTERVAL"] img.code-logo')).toHaveAttribute('src', PNG);
     await expect(page.locator('#tk-probe .code-k-sat[data-rc="OTHER"] img.code-logo')).toHaveCount(0);
     await expect(page.locator('#tk-probe .code-k-sat[data-rc="INTERVAL"] .code-c')).toHaveText('INTERVAL');
