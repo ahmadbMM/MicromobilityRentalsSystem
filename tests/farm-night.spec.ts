@@ -42,15 +42,15 @@ test.describe('@customer:farm Farm House Night', () => {
 
   test('the Experiences card shows its mark to members alone', async ({ page }) => {
     await custBoot(page);
-    await expect.poll(() => page.evaluate(`_commMarks()`)).toContain('ev-farm');
+    await expect.poll(() => page.evaluate(`_hxRowsHtml(_hxRows())`)).toContain('ev-farm');
   });
 
   test('a rider who is not a member sees no farm mark', async ({ page }) => {
     await custBoot(page, { 'rpc:community_member': false });
     await page.evaluate(`_infoMember()`);
     await expect.poll(() => page.evaluate(`!!(S._infoMem&&!S._infoMem.busy)`)).toBe(true);
-    expect(await page.evaluate(`_commMarks()`)).toContain('ev-saturday');
-    expect(await page.evaluate(`_commMarks()`)).not.toContain('ev-farm');
+    expect(await page.evaluate(`_hxRowsHtml(_hxRows())`)).toContain('ev-saturday');
+    expect(await page.evaluate(`_hxRowsHtml(_hxRows())`)).not.toContain('ev-farm');
   });
 
   test('its date card sits inside Experiences in the venue\'s colours', async ({ page }) => {

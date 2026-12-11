@@ -62,7 +62,7 @@ test('Apply hands the signed-in rider to the application form with a one-time co
   await page.goto('/');
   await waitForSb(page);
   await page.evaluate('goLanding()');
-  await page.locator('#land-events .landing-event-card.community').click();
+  await page.evaluate(`selectEvent('community')`);
   await page.locator('#confirm-modal .cm-apply').click();
   await page.waitForURL(FORM + '**');
   expect(page.url()).toBe(`${FORM}?lang=en&code=${code}`);
@@ -77,7 +77,7 @@ test('without a code (a database from before it), Apply opens the form at its fi
   await page.goto('/');
   await waitForSb(page);
   await page.evaluate('goLanding()');
-  await page.locator('#land-events .landing-event-card.community').click();
+  await page.evaluate(`selectEvent('community')`);
   await page.locator('#confirm-modal .cm-apply').click();
   await page.waitForURL(FORM + '**');
   expect(page.url()).toBe(`${FORM}?lang=ar`);
@@ -113,7 +113,7 @@ test('non-member clicking the landing Saturday event card gets the dialog and st
   await waitForSb(page);
   await page.evaluate('goLanding()'); // a signed-in customer boots into Reserve; the event cards live on landing
 
-  await page.locator('#land-events .landing-event-card.community').click();
+  await page.evaluate(`selectEvent('community')`);
   await expect(page.locator('#confirm-modal')).toContainText('Community members only');
   expect(await page.evaluate('S.view')).toBe('landing');
 });
@@ -138,7 +138,7 @@ test('signed-in landing shows only the three event cards; Reserve lists only the
   await waitForSb(page);
   await page.evaluate('goLanding()');
 
-  await expect(page.locator('#land-events .landing-event-card:not(.ev-snd96)')).toHaveCount(2);
+  await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
   await expect(page.locator('.landing-hero-grid')).toBeHidden();     // hero removed for signed-in
   await expect(page.locator('#land-avail-strip')).toHaveCount(0);   // availability strip removed (2026-11-10)
 
@@ -151,7 +151,7 @@ test('signed-in landing shows only the three event cards; Reserve lists only the
   await expect(page.locator('#pin-modal .pin-box')).toBeHidden();
 
   // picking the JCC event lists ONLY the JCC session (no Saturday card mixed in)
-  await page.locator('#land-events .landing-event-card.ev-jcc').click();
+  await page.locator('#land-events .hx-x.ev-jcc').click();
   await page.waitForFunction(`S.view==='customer'`);
   await expect(page.locator('.sess-card')).toHaveCount(1);
   await expect(page.locator('.sess-card-comm')).toHaveCount(0);
@@ -164,7 +164,7 @@ test('member landing card click opens the community Reserve flow', async ({ page
   await waitForSb(page);
   await page.evaluate('goLanding()');
 
-  await page.locator('#land-events .landing-event-card.community').click();
+  await page.evaluate(`selectEvent('community')`);
   await page.waitForFunction(`S.view==='customer'`);
   expect(await page.evaluate('S.selEvent')).toBe('community');
   await expect(page.locator('#confirm-modal')).toBeHidden();

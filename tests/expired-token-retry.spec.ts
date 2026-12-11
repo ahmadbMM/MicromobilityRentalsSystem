@@ -55,7 +55,7 @@ test('a sign-in token the server refuses is renewed once and the sessions load',
   expect(seen).toContain('fresh-jwt'); // and the refused requests went again on a renewed token
   expect(await page.evaluate(`S.sessions.map(s=>s.id)`)).toEqual(['s1']);
 
-  await page.locator('#land-events .landing-event-card.ev-jcc').click();
+  await page.locator('#land-events .hx-x.ev-jcc').click();
   await page.waitForFunction(`S.view==='customer'`);
   await expect(page.locator('.sess-card')).toHaveCount(1);
   await expect(page.locator('.sess-load-err')).toHaveCount(0);

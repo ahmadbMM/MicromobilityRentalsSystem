@@ -32,7 +32,7 @@ test('an English visitor fetches no pack at all', async ({ page }) => {
   await waitForSb(page);
   await page.waitForTimeout(500);
   expect(packs).toEqual([]);
-  expect(await page.evaluate(`t('tabReserve')`)).toBe('Reserve');
+  expect(await page.evaluate(`t('navReserve')`)).toBe('Reserve');
 });
 
 test('choosing Arabic fetches its pack, once, and paints in Arabic', async ({ page }) => {
@@ -45,7 +45,7 @@ test('choosing Arabic fetches its pack, once, and paints in Arabic', async ({ pa
 
   expect(packs.filter((u) => u.includes('/ar.json')).length).toBe(1);
   expect(packs[0]).toMatch(/\?v=[a-f0-9]{10}$/);           // content-versioned, so a change busts it
-  expect(await page.evaluate(`t('tabReserve')`)).toBe(AR.tabReserve);
+  expect(await page.evaluate(`t('navReserve')`)).toBe(AR.navReserve);
   expect(await page.evaluate(`document.documentElement.dir`)).toBe('rtl');
 
   // switching away and back does not fetch again
@@ -61,7 +61,7 @@ test('a returning Arabic reader has the pack before the first paint', async ({ p
   await page.goto('/');
   await waitForSb(page);
   // no flash to correct: by the time the app is up, Arabic is what it renders
-  await expect.poll(() => page.evaluate(`t('tabReserve')`)).toBe(AR.tabReserve);
+  await expect.poll(() => page.evaluate(`t('navReserve')`)).toBe(AR.navReserve);
   expect(await page.evaluate(`S.lang`)).toBe('ar');
 });
 
@@ -72,7 +72,7 @@ test('a pack that never arrives leaves English, not blanks', async ({ page }) =>
   await waitForSb(page);
   await page.evaluate(`setLang('ar')`);
   await page.waitForTimeout(600);
-  expect(await page.evaluate(`t('tabReserve')`)).toBe('Reserve'); // the fallback, not '' or the key
+  expect(await page.evaluate(`t('navReserve')`)).toBe('Reserve'); // the fallback, not '' or the key
   expect(await page.evaluate(`document.documentElement.lang`)).toBe('ar'); // still their choice
 });
 

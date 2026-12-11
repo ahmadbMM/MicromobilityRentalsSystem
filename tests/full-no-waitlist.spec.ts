@@ -78,7 +78,7 @@ test.describe('@customer:full-no-waitlist a session closed as full stays on the 
     await expect(page.locator('#tab-register .mm-reg-foot')).toHaveCount(0);
     // the Experiences card keeps the Saturday mark
     await page.evaluate('goLanding()');
-    await expect(page.locator('#land-events .lec-marks .ev-saturday')).toHaveCount(1);
+    await expect(page.locator('#land-events .hx-x.ev-saturday')).toHaveCount(1);
   });
 
   test('another session says see you at the next session; Details says Fully booked', async ({ page }) => {

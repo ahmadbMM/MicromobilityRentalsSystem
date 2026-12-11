@@ -67,12 +67,12 @@ test.describe('@customer:rating the first five rides on the rating\'s last scree
     await expect(fin.locator('p, .rg-fin-k, .rg-fin-medal')).toHaveCount(0); // one thing, no text line
     await expect(page.locator('#toast-live')).toContainText('Thanks for rating your ride.');
     expect(sent(log, 'hub_pulse')).toBe(0); // a non-member is still never asked for the pulse
-    // Book: Reserve, with nothing chosen
+    // Book: Home, with nothing chosen
     await page.evaluate(`S.selSession='s-${AHEAD}';S.regStep=3;S.regQty=3`);
     await fin.locator('button', { hasText: 'Book your next ride' }).click();
-    await expect.poll(() => page.evaluate('[!!S._rg,S.view,S.custTab,S.selSession,S.regStep,S.regQty,(S.lastTickets||[]).length]')).toEqual([false, 'customer', 'register', null, 1, 1, 0]);
+    await expect.poll(() => page.evaluate('[!!S._rg,S.view,S.custTab,S.selSession,S.regStep,S.regQty,(S.lastTickets||[]).length]')).toEqual([false, 'landing', 'register', null, 1, 1, 0]);
     await expect(m).toBeHidden();
-    await expect(page.locator('#tab-register')).toBeVisible();
+    await expect(page.locator('#land-events .hx')).toBeVisible();
   });
 
   test('the first ride is already one mark; with a booking ahead there is no Book button', async ({ page }) => {

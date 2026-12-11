@@ -31,7 +31,7 @@ test.describe('@i18n fix5 ra1 language packs', () => {
     await page.waitForTimeout(2500);
     expect(staffAsks.length).toBeLessThanOrEqual(3); // was hundreds: every answer started the next ask
     expect(packAsks.length).toBe(1);
-    expect(await page.evaluate(`t('tabReserve')`)).toBe(AR.tabReserve); // the rider strings arrived and are drawn
+    expect(await page.evaluate(`t('navReserve')`)).toBe(AR.navReserve); // the rider strings arrived and are drawn
     // once the file answers again, a later ask brings the staff strings in
     await page.unroute(/\/lang\/staff-ar\.json/);
     await expect.poll(() => page.evaluate(`_langLoaded('ar')`), { timeout: 12000 }).toBe(true);

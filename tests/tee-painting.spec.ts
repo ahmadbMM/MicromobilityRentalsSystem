@@ -70,7 +70,7 @@ test.describe('@customer:paint Tee Painting Workshop', () => {
 
   test('a rider who is not a member does not see it', async ({ page }) => {
     await custBoot(page, {}, false);
-    await expect(page.locator('#land-events .landing-events-grid')).toBeVisible();
+    await expect(page.locator('#land-events .hx-xs')).toBeVisible();
     await expect(page.locator('#land-events .feat-card.feat-tp')).toHaveCount(0);
     expect(await page.evaluate(`_infoShowSess(allSessions().find(x=>x.id==='${TP}'))`)).toBe(false);
   });

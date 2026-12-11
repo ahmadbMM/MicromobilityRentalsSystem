@@ -316,7 +316,7 @@ test.describe('riders', () => {
     await page.evaluate(`setCustTab('rsec','races')`);
     await page.waitForFunction('S._infoMem&&S._infoMem.ok');
     await expect(page.locator('#cust-bnav-grid > .cust-bnav-btn:visible')).toHaveCount(5);
-    await expect(page.locator('#cust-bnav-grid > .cust-bnav-btn:visible > span')).toHaveText(['Reserve', 'Bookings', 'Community', 'Results', 'Account']);
+    await expect(page.locator('#cust-bnav-grid > .cust-bnav-btn:visible > span')).toHaveText(['Home', 'Bookings', 'Community', 'Results', 'Account']);
     for (const lang of ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']) {
       await page.evaluate(`setLang(${JSON.stringify(lang)})`);
       await page.waitForFunction(`document.getElementById('bnav-rsec-lbl').textContent===t('tabResults')&&(${JSON.stringify(lang)}==='en'||t('tabResults')!=='Results')`);

@@ -1,0 +1,110 @@
+import { test, expect, type Page } from '@playwright/test';
+import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
+
+// Home (the owner, 2026-12-11): the first tab is Home and always opens the home page; the page is the rider's next
+// booking, the next open ride, the dates coming up, then every experience as a row in its own theme.
+
+const NOW = Date.parse('2026-12-11T14:30:00Z'); // Friday 11 December 2026, 17:30 in Riyadh
+const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const base = (id: string, o: Record<string, unknown> = {}) => ({ id, session_date: id.slice(0, 10), day: DOW[new Date(id.slice(0, 10) + 'T12:00:00Z').getUTCDay()], status: 'open', capacity: 40, spots: 40, created_at: 1, ...o });
+const jcc = (d: string) => base(d, { location: 'JCC', bike_slots: JSON.stringify({ _time: '21:00 - 23:00', _total: 12 }) });
+const com = (id: string, k: string, tm: string) => base(id, { event_kind: 'community', ride_kind: k, needs_approval: false, bike_slots: JSON.stringify({ _time: tm }) });
+const SESS = [jcc('2026-12-13'), jcc('2026-12-17'), com('2026-12-12-sat', 'saturday', '06:00 - 06:30'), com('2026-12-16-wed', 'wed', '18:30 - 19:00'),
+  com('2026-12-18-fri', 'fri', '05:30 - 06:00'), com('2026-12-20-yg', 'yoga', '17:00 - 18:00')];
+const BOOKED = { id: 'q1', customer_id: 'c1', session_id: '2026-12-17', session_date: '2026-12-17', status: 'waiting', queue_num: 4, name: 'Spec Rider', bike_type: 'Road', created_at: 5 };
+
+async function rider(page: Page, extra: Record<string, unknown> = {}) {
+  await page.clock.setFixedTime(NOW);
+  await stubSupabase(page, { sessions: SESS, bikes: [], queue_entries: [], ...extra });
+  await loginCustomer(page, { id: 'c1', name: 'Spec Rider', session_token: 'tok' });
+  await page.goto('/');
+  await waitForSb(page);
+  await page.waitForFunction(`S.dataLoaded===true`);
+}
+const homeTab = (page: Page) => page.locator('#cust-bottom-nav .cust-bnav-btn:visible, #customer-tab-nav .tab-btn[data-ctab="register"]:visible').first();
+
+test.describe('@customer:home the Home tab', () => {
+  test('the first tab is named Home and opens the home page from anywhere, never a booking', async ({ page }) => {
+    await rider(page);
+    await expect(homeTab(page)).toHaveText('Home');
+    await page.evaluate(`setCustTab('myrides')`);
+    await expect(page.locator('#tab-myrides')).toBeVisible();
+    await homeTab(page).click();
+    await expect(page.locator('#land-events .lq-greet')).toBeVisible();
+    await expect(page.locator('#tab-register')).toBeHidden();
+    expect(await page.evaluate(`S.view`)).toBe('landing');
+    // from inside the booking steps too
+    await page.locator('.hx-x[data-hx="jcc"]').click();
+    await expect(page.locator('#tab-register .sess-card').first()).toBeVisible();
+    await page.evaluate(`custHome()`);
+    expect(await page.evaluate(`S.view`)).toBe('landing');
+  });
+  test('Home is its word in Arabic', async ({ page }) => {
+    await rider(page);
+    await page.evaluate(`setLang('ar')`);
+    await expect(homeTab(page)).toHaveText('الرئيسية');
+  });
+  test('My Bookings with nothing booked sends the rider home to book', async ({ page }) => {
+    await rider(page);
+    await page.evaluate(`setCustTab('myrides')`);
+    await page.locator('#tab-myrides .rides-zero .btn-primary').click();
+    expect(await page.evaluate(`S.view`)).toBe('landing');
+  });
+});
+
+test.describe('@customer:home the page', () => {
+  test('a member: the next community session leads, every experience is a themed row with its next date, soonest first', async ({ page }) => {
+    await rider(page, { 'rpc:community_member': true });
+    const rows = page.locator('#land-events .hx-xs .hx-x');
+    await expect(rows).toHaveCount(5);
+    await expect(rows.first()).toHaveClass(/ev-saturday/);
+    await expect(rows.first()).toHaveClass(/hx-lead/);
+    await expect(rows.first().locator('.mo-mark')).toHaveText('Community members');
+    expect(await rows.evaluateAll(els => els.map(e => (e as HTMLElement).dataset.hx))).toEqual(['saturday', 'jcc', 'wed', 'fri', 'yoga']);
+    await expect(rows.nth(1)).toContainText('Open Sports Day');
+    await expect(rows.nth(1)).toContainText('Sun 13 Dec');
+    await expect(rows.nth(3).locator('.k-art')).toHaveCount(1); // the Friday Ride's drawing
+    expect(await rows.nth(3).evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(194, 65, 12)'); // its coral
+    await expect(page.locator('#land-events :is(.ev-community.landing-event-card, .land-more)')).toHaveCount(0);
+    await expect(page.locator('#land-events')).not.toContainText(/\d+ (going|places|left)/);
+  });
+  test('a row opens Experiences on that kind', async ({ page }) => {
+    await rider(page, { 'rpc:community_member': true });
+    await page.locator('.hx-x[data-hx="wed"]').click();
+    await expect(page.locator('#tab-register .sess-card')).toHaveCount(1);
+    await expect(page.locator('#tab-register .sess-card')).toHaveClass(/ev-wed/);
+  });
+  test('not a member: members-only kinds wear the lock and no date; the Wednesday ride is not shown', async ({ page }) => {
+    await rider(page, { 'rpc:community_member': false });
+    const rows = page.locator('#land-events .hx-xs .hx-x');
+    await expect(rows.first()).toHaveAttribute('data-hx', 'jcc');
+    await expect(page.locator('.hx-x[data-hx="wed"]')).toHaveCount(0);
+    const sat = page.locator('.hx-x[data-hx="saturday"]');
+    await expect(sat).toHaveClass(/hx-lock/);
+    await expect(sat.locator('.mo-mark')).toBeVisible();
+    await expect(sat).not.toContainText('Dec');
+    await expect(page.locator('.hx-up .hx-d')).toHaveCount(1); // only what they can book: the circuit's second date
+    await expect(page.locator('.hx-up .hx-d')).toHaveAttribute('data-hx-d', '2026-12-17');
+  });
+  test('Coming up: three dates, not the Next open ride\'s; a tap opens that date', async ({ page }) => {
+    await rider(page, { 'rpc:community_member': true });
+    await expect(page.locator('#land-next')).toContainText('13 Dec');
+    const up = page.locator('.hx-up .hx-d');
+    expect(await up.evaluateAll(els => els.map(e => (e as HTMLElement).dataset.hxD))).toEqual(['2026-12-12-sat', '2026-12-16-wed', '2026-12-17']);
+    await up.nth(2).click();
+    await page.waitForFunction(`S.view==='customer'&&S.selSession==='2026-12-17'`);
+  });
+  test('the booking card is the next booking, whatever its day', async ({ page }) => {
+    await rider(page, { queue_entries: [BOOKED] });
+    const card = page.locator('#land-events .land-today');
+    await expect(card).toBeVisible();
+    await expect(card.locator('.land-today-k')).toContainText('Thu');
+    await expect(card.locator('.land-today-k')).toContainText('17 Dec');
+    await expect(card.locator('.land-today-n')).toHaveText('#4');
+    await expect(page.locator('.hx-up .hx-d[data-hx-d="2026-12-17"]')).toHaveCount(0); // a date they hold is not offered again
+  });
+  test('For you hides while it holds nothing', async ({ page }) => {
+    await rider(page);
+    await expect(page.locator('#land-events .hx-fy')).toBeHidden();
+  });
+});

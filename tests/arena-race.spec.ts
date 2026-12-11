@@ -121,7 +121,7 @@ test.describe('@customer:arena Arena Heros Hybrid Race', () => {
     expect(await skin()).toBe(false);
     await page.evaluate('goLanding()');
     expect(await skin()).toBe(false);
-    await page.locator('#land-events .landing-event-card.ev-jcc').click();
+    await page.locator('#land-events .hx-x.ev-jcc').click();
     await expect.poll(() => page.evaluate('S.custTab')).toBe('register');
     expect(await skin()).toBe(false);
     await expect(page.locator('#tab-register .ar-flow-head')).toHaveCount(0);

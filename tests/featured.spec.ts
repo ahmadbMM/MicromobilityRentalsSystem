@@ -92,8 +92,8 @@ test.describe('@customer:featured Featured dates', () => {
 
   test('the event picker shows it as a card: the day, the name, when and where', async ({ page }) => {
     await custBoot(page, [yoga, sat, petro, jcc]);
-    const sec = page.locator('#land-events .feat-land');
-    await expect(sec.locator('h2')).toHaveText('Featured');
+    const sec = page.locator('#land-events .hx-fy'); // the For you row holds the featured dates (Home, 2026-12-11)
+    await expect(sec.locator('h2')).toHaveText('For you');
     const card = sec.locator('.feat-card');
     await expect(card).toHaveCount(1);
     await expect(card).toHaveClass(/\bfeat-yg\b/);
@@ -106,10 +106,10 @@ test.describe('@customer:featured Featured dates', () => {
     await expect(card.locator('.feat-foot')).toContainText('SILKDEER');
     await expect(card.locator('.feat-foot')).toContainText('with Jassim Alsaady');
     await expect(card).not.toContainText(/ride|bike/i);
-    // under the event tiles (the home's fixed order, 2026-12-08), which are all still there
-    const [f, tiles] = await Promise.all([sec.boundingBox(), page.locator('#land-events .landing-events-grid').boundingBox()]);
+    // under the experience rows, which are all still there
+    const [f, tiles] = await Promise.all([sec.boundingBox(), page.locator('#land-events .hx-xs').boundingBox()]);
     expect(f && tiles && tiles.y + tiles.height <= f.y).toBeTruthy();
-    await expect(page.locator('#land-events .landing-events-grid .landing-event-card')).toHaveCount(2);
+    await expect(page.locator('#land-events .hx-xs .hx-x.ev-jcc')).toHaveCount(1);
   });
 
   test('a tap opens the date inside its event, picked, through the same gates as the event card', async ({ page }) => {
@@ -136,8 +136,8 @@ test.describe('@customer:featured Featured dates', () => {
     const [c, w] = await Promise.all([card.boundingBox(), page.locator('#land-events').boundingBox()]);
     expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
     await page.setViewportSize({ width: 1280, height: 900 });
-    // the circuit's own card is still among the tiles
-    await expect(page.locator('#land-events .landing-events-grid .landing-event-card')).toHaveCount(2);
+    // the circuit's own row is still among the experiences
+    await expect(page.locator('#land-events .hx-xs .hx-x.ev-jcc')).toHaveCount(1);
     await card.click();
     await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent,S.selSession,S.regStep]')).toEqual(['customer', 'register', 'jcc', JCC, 1]);
     await expect(page.locator(`[id="sc-${JCC}"]`)).toHaveAttribute('aria-checked', 'true');
@@ -164,13 +164,13 @@ test.describe('@customer:featured Featured dates', () => {
     const cards = page.locator('#land-events .feat-card');
     await expect(cards).toHaveCount(1);
     await expect(cards.locator('.feat-name')).toHaveText('حلبة كورنيش جدة');
-    await expect(page.locator('#land-events .feat-land h2')).toHaveText('مميّزة');
+    await expect(page.locator('#land-events .hx-fy h2')).toHaveText('لك');
   });
 
   test('a members date is a member’s to see; one open to everyone shows to all', async ({ page }) => {
     await custBoot(page, [yoga, sat], { 'rpc:community_member': false });
-    await expect(page.locator('#land-events .landing-events-grid')).toBeVisible();
-    await expect(page.locator('#land-events .feat-land')).toHaveCount(0);
+    await expect(page.locator('#land-events .hx-xs')).toBeVisible();
+    await expect(page.locator('#land-events .hx-fy')).toBeHidden();
     await page.evaluate(`S.sessions=S.sessions.map(s=>s.id==='${YG}'?{...s,open_to_all:true}:s);renderLandingAvail()`);
     await expect(page.locator('#land-events .feat-card')).toHaveCount(1);
   });
@@ -186,13 +186,13 @@ test.describe('@customer:featured Featured dates', () => {
     await expect(cards.nth(1).locator('.feat-name')).toHaveText('Triathlon Pool Session');
     await expect(cards.nth(1).locator('.feat-foot')).toContainText('Free');
     // several: one row that scrolls sideways on a phone, so the event tiles stay in view
-    await expect(page.locator('#land-events .feat-grid')).toHaveClass(/\bfeat-rail\b/);
+    expect(await page.locator('#land-events .hx-fy-row').evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto');
   });
 
   test('the card and the rail stay inside a narrow phone, in Arabic too', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await custBoot(page, [yoga, withSlot(sat, { _feat: 1 })], {}, 'ar');
-    await expect(page.locator('#land-events .feat-land h2')).toHaveText('مميّزة');
+    await expect(page.locator('#land-events .hx-fy h2')).toHaveText('لك');
     const cards = page.locator('#land-events .feat-card');
     await expect(cards).toHaveCount(2);
     // a Latin venue on an Arabic page keeps its whole name: each part of a line sits inside the card's text column
@@ -201,11 +201,10 @@ test.describe('@customer:featured Featured dates', () => {
     expect(cut).toBe(0);
     // the page itself never scrolls sideways; the rail does
     expect(await page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')).toBe(true);
-    const rail = page.locator('#land-events .feat-grid');
+    const rail = page.locator('#land-events .hx-fy-row');
     expect(await rail.evaluate((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX === 'auto')).toBe(true);
-    // one card alone fills the row and is not a rail
+    // one card alone stays inside the page
     await page.evaluate(`S.sessions=S.sessions.filter(s=>s.id==='${YG}');renderLandingAvail()`);
-    await expect(rail).not.toHaveClass(/\bfeat-rail\b/);
     const [c, w] = await Promise.all([cards.first().boundingBox(), page.locator('#land-events').boundingBox()]);
     expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
   });

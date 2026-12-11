@@ -63,7 +63,7 @@ test.describe('@customer:fri Friday Ride', () => {
       kind: 'fri', bike: false, approval: false, groups: false, gathers: true, party: true, max: 2, feat: false, exp: true,
       ev: 'community', km: 0, time: 'Gathering 6 AM · Start 6:30 AM', where: 'Meeting point', map: SAT_MAP, noCount: true, show: true,
     });
-    await expect(page.locator('#land-events .lec-marks .lec-mk.ev-fri')).toHaveCount(1);
+    await expect(page.locator('#land-events .hx-x.ev-fri')).toHaveCount(1);
     expect(await page.evaluate(`_featLand().some(s=>s.id==='${FR}')`)).toBe(false);
     await page.evaluate(`selectEvent('community')`);
     const card = page.locator('#tab-register .sess-card.ev-fri');
@@ -77,7 +77,7 @@ test.describe('@customer:fri Friday Ride', () => {
 
   test('a member without the tag sees it in Experiences, and is told only tag holders register', async ({ page }) => {
     await custBoot(page, true, false);
-    await expect(page.locator('#land-events .lec-mk.ev-fri')).toHaveCount(1);
+    await expect(page.locator('#land-events .hx-x.ev-fri')).toHaveCount(1);
     await page.evaluate(`selectEvent('community')`);
     const card = page.locator('#tab-register .sess-card.ev-fri');
     await expect(card).toBeVisible();
