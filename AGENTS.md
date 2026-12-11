@@ -3566,6 +3566,79 @@ preference". Migration 20261211230000.
   Any. The "our bikes are taken, own bike only" state (`_mbOnlyOwn`) keeps its own picker. A booking being changed
   (`isModifyMode`) keeps the old picker too. `tests/saturday-own-bike.spec.ts`.
 
+## The Saturday ride: a section of its own (2026-12-12)
+
+The owner: "do a full rework on the saturday social ride bookings page in the staff app, put it in a separate section
+instead of in the bookings page and do a full redesign ... make sure to perfect the phone screen design and layout as the
+phone is the device used mostly and the ipad". Migration 20261212010000 (the section's name in `staff_set_access`, and
+`staff_sat_records`). The ride stays on Bookings exactly as it was ("They stay in both places").
+- **Where.** `data-stab="satride"` on the rail under Bookings, `#tab-satride`, `/saturday-ride` with the stages as its
+  sub-views (`SUB_PATHS.satride`: `/requests`, `/list`, `/morning`, `/after`; `S._sr2Sub`, empty = the stage the ride is
+  in), G then Y, the `sunrise` icon, the part `staff-parts/satride.js` (`STAFF_PARTS.satride=['renderSatRide']`), and the
+  usual lists (`_staffSections`, `SECTION_KEY`, `STAFF_PATHS`, `GS_AKA`, `GS_SUBS`, `_bootStaffTab`, `SIMPLE_TABS`, the
+  three route lists, `tab-satride` in check-staff-css, `STAFF_TABS` in tests/a11y.spec.ts). Names `_sr2*`, keys `sr2*`,
+  classes `.sr2-*`, state `S._sr2` (`_sr2S()`).
+- **Who opens it**: admins, and an account whose own list names `satride`. It is in `ROLE_TABS` for manager, front desk,
+  leader and owner only so the Team page has its chip; `_deskTabOk('satride')` also wants an explicit list for anyone
+  but an admin, so no role has it by itself and it is NOT derived from `queue`. Read-only without `_editOk('satride')`
+  (no row actions, no stage action; the read-only guard is the section on screen, as everywhere).
+- **It draws; the desk writes.** Every write is one Bookings already makes: `approveEntry`, `rejectEntry` (Not this week:
+  `approval='rejected'`, `status='cancelled'`), `unapproveEntry`, `_execRestoreCancelled` (a Not this week request back to
+  waiting), `bulkApprovePending`, `publishCommResults`, the check-in drawer's Confirm, `_saveCommAdd`, `_bfpToggle`,
+  `_noShowMany`, `closeOutSession`, `toggleSession`. While the section is open `S.sfSession` is its ride, so those
+  "open session" helpers, the ride marks (`_srmOf`) and the reports act on it; leaving puts Bookings back on the current
+  session. `renderStaffQueue` draws the section while it is the one open (as the Waitlist), so every desk repaint
+  reaches it; `_satcRepaint` too. A new action here must call a desk function, never write `queue_entries` itself.
+- **Another part's function is called by a built name** (`_sr2Far(part, 'print'+'CommunityRoster', ...)`): the roster
+  and the breakfast report (sessreport), the three Saturday reports (reports), `toggleSession` (sessions). Named
+  outright they and all they reach moved into the desk core (+7 KB, over its budget). Part roots (`closeOutSession`,
+  `openRemindSheet`, `_annOpen`, `_satcRepOpen`, `_scbOpen`) are called as they are.
+- **The ride**: Saturday rides only (`_rideKind==='saturday'`), `_sr2Rides()` upcoming first then past; it opens on the
+  next ride not finished (`_sr2Default`; finished = the day has passed, or today's session is closed with nobody left
+  to settle, `_sr2Fin`). The header: date, gathering and start (`sessionTime`), places given of `spots`, the meeting
+  point, the breakfast stop. Tools (`_shTools('sh:sr2')`): Scan ticket, Ride messages, Session settings, Add rider
+  (admins), Approve all, Announcements, the reports, Refresh. No week strip, no Collection tab.
+- **Stages** (`_sr2Auto`): Requests while the list is not published, List once it is and before the day, Morning on the
+  day, After once finished or past. A tapped tab stays until the staffer leaves or changes the ride.
+- **A rider's row** (`_sr2RowHtml`, one design): membership is the colour of the row's leading edge (`.sr2-mem` green,
+  `.sr2-non` grey, named for a screen reader; no Membership column). A phone (up to 640px): two lines, one action and
+  the ⋯ menu (`_sr2Menu`: `_entryMenu` less the waitlist moves and the till), 44px targets, the row's second line on a
+  tap (`_sr2RowTap`: the two check-in choices, the second answer, the record in words, the breakfast pass, call and
+  WhatsApp); the tabs, the figures and the toolbar stick. From 641px the list sits beside a panel (`.sr2-side`) and the
+  row carries its chips; past 1180px a table whose heading sorts (`_sr2Sort`; 1181 to 1399px leaves the height out).
+  No prices, paid / owed, add-ons, Return bike, overdue timers or waitlist anywhere in it.
+- **Requests**: pending, then approved, then Not this week. The record in numbers (`staff_sat_records`, read once per
+  ride and on Refresh, `_sr2RecLoad`; without the function no numbers and no error): rides, missed of the last five
+  places, the last ride, First ride. Approve / Not this week / leave waiting; an approved request's button is the word
+  Approved and takes it back. A, N, J / K and the arrows on a computer (`_sr2Key`, a capture listener: the desk's own A
+  and N never fire from this stage). The bike meter (`_sr2Meter`: approved riders not on their own bike against
+  `_sr2Fleet`, the adult types' places on the session, else the fleet's adult bikes): past the fleet it turns to the
+  warning colour and says how many, and never blocks. Expected turnout (`_sr2Expected`): each approved rider's own rate
+  over their last five places (`_sr2Rate`: no record 0.53, a member 0.72, kept in 0.2 to 0.98). Publish closes the stage.
+- **List**: Coming (`comingAt`, as `_stcAt` reads it) / No answer / Cancelled pills; "Message the silent ones" opens the
+  reminders sheet for those riders alone (`openRemindSheet(sid, kind, only)`); late cancellations (no publish time is
+  stored: cancelled within 72 hours of the gathering) each with Give the place (`_sr2GiveOpen`: a centred list of the
+  waiting and Not this week requests with their record; the pick is approved); the bike prep sheet (`_sr2PrepData`: own
+  against ours, ours by fitted size through `bikeFit`, by group; printable, report id `satprep`); the briefing's names
+  (first-timers, and riders on a badge step from `_srmOf`, never an account tagged No call-out).
+- **Morning**: the figures (checked in, still expected, ours / own, beginners / intermediates, breakfast = checked in
+  plus passes, minutes to the start from `_stcTm`, ticking); the lane (All / Members / Non-members, `cq_sr2_lane` on the
+  device); Not here yet (the riders who said they are coming first, call and WhatsApp in sight). **Check in from the
+  row** (`_sr2CheckIn`): the bike (Own or an adult type) and the group picked on the row (`S._sr2.ch`), then the
+  drawer's own state set as `showCheckinModal` sets it and `confirmCheckinModal()` run with the drawer kept out of sight
+  (`body.sr2-quiet`), so the outbox, the logs and the Undo are the drawer's; a rider not approved, with no waiver on
+  record or with no group gets the drawer. Walk-up (`_sr2WalkGo`, admins): an account, the bike, the group, then
+  `_saveCommAdd` with the Add rider dialog's own choices (Final list) and the same check-in. The breakfast pass on the
+  row. After the start, "Mark everyone not checked in as no-show" (`_noShowMany`, after a confirm with the count).
+- **After**: checked in, no-shows, the show rate with its change in points against the previous Saturday ride, the
+  first-timers who rode, members / non-members; Finish the ride (`closeOutSession`, with its checklist and its confirm
+  that says how many, then the session closed by `toggleSession` once nobody is left, `_sr2FinWatch`; it needs the edit
+  right on Bookings too); the ratings (`_sr2RateData`: the ride's and the breakfast's average, `_rgAvgOk`, and what the
+  scores of `RG_LOW` or under said); the reports, each only for an account the Reports section would show it to.
+- **An account with `satride` and not `queue`**: the page opens and reads; the database still decides each write by
+  its own section rules (`_staff_mod`), which know `queue_entries` as Bookings'.
+- Spec: tests/satride-section.spec.ts (`@staff:satride`).
+
 ## The Waitlist is a section of its own (2026-11-09)
 
 The owner: "make the waitlist as a separate section not under the bookings page". The staff list that was Bookings'

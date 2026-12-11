@@ -30,7 +30,7 @@ const GROUP = /^@(?:media|supports|layer|container|document)\b/i;
 // The staff view's own markup ships inside the customer's index.html (hidden), so staffSelTest alone calls a rule like
 // `#tab-cashier .sl-lbl` shared. These hosts are only ever shown to staff: the section panels under #view-staff and the
 // staff dialogs' hosts (the customer's page never opens them), so a selector that needs one is a staff rule too.
-export const STAFF_HOSTS = new Set(['view-staff', 'tab-queue', 'tab-waitlist', 'tab-sessions', 'tab-lockers', 'tab-inventory', 'tab-cashier',
+export const STAFF_HOSTS = new Set(['view-staff', 'tab-queue', 'tab-satride', 'tab-waitlist', 'tab-sessions', 'tab-lockers', 'tab-inventory', 'tab-cashier',
   'tab-store', 'tab-payments', 'tab-custombikes', 'tab-merch', 'tab-community', 'tab-customers', 'tab-badgereq', 'tab-ask', 'tab-testimonials', 'tab-surveys', 'tab-chat', 'tab-market', 'tab-safety', 'tab-care', 'tab-analytics', 'tab-history', 'tab-website', 'tab-catalog',
   'tab-workshop', 'tab-messages', 'tab-ambassadors', 'tab-volunteers', 'tab-vendors', 'tab-team', 'tab-settings', 'tab-dashboard', 'tab-bikes',
   'pin-modal', 'bike-modal', 'checkin-modal', 'edit-price-modal', 'optlist-modal', 'return-pay-modal', 'return-modal', 'cust-modal',

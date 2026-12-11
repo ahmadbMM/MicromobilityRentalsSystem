@@ -377,6 +377,7 @@ window.mmLoading=(function(){
     <span class="snav-group" data-group="snavToday" role="heading" aria-level="2">Today</span>
     <button class="tab-btn"        data-stab="dashboard" data-on-click='["setStaffTab","dashboard"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Dashboard</span></button>
     <button class="tab-btn active" data-stab="queue"     data-on-click='["setStaffTab","queue"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Bookings</span></button>
+    <button class="tab-btn"        data-stab="satride"   data-on-click='["setStaffTab","satride"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Saturday ride</span></button>
     <button class="tab-btn"        data-stab="waitlist"  data-on-click='["setStaffTab","waitlist"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Waitlist</span></button>
     <button class="tab-btn"        data-stab="sessions"  data-on-click='["setStaffTab","sessions"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Sessions</span></button>
     <button class="tab-btn"        data-stab="lockers"   data-on-click='["setStaffTab","lockers"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Lockers</span></button>
@@ -429,6 +430,7 @@ window.mmLoading=(function(){
     <div id="tab-testimonials" class="tab-panel"></div>
     <div id="tab-results" class="tab-panel"></div>
     <div id="tab-surveys" class="tab-panel"></div>
+    <div id="tab-satride" class="tab-panel"></div>
     <div id="tab-chat"      class="tab-panel"></div>
     <div id="tab-market"    class="tab-panel"></div>
     <div id="tab-analytics"  class="tab-panel"></div>
@@ -1589,6 +1591,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   bprTitle:"Bike types and prices",bprLay:"A row is",bprLayT:"A bike type on a session",bprLayZ:"A size on a session",bprLayS:"A session",bprWhen:"Sessions",bprWUp:"Coming",bprWPast:"Past",bprLive:"Open and fully booked sessions only",bprKinds:"Kinds of session",bprTypes:"Bike types (none picked: all)",bprClosedT:"Include bike types closed on a session",bprOwn:"Include own bike",bprSecPrices:"Price list",bprSecFleet:"Fleet by type and size",bprSecList:"Sessions",bprCols:"Columns",bprGKind:"Kind of session",bprCDay:"Day",bprCTime:"Time",bprCSess:"Session",bprCVenue:"Venue",bprCType:"Bike type",bprCPrice:"Price (SAR)",bprCEmp:"Employee price (SAR)",bprCSizes:"Sizes",bprCHeights:"Sizes and heights",bprCSize:"Size",bprCHeight:"Height",bprCPlaces:"Places",bprCBooked:"Booked",bprCLeft:"Left",bprCFleet:"Fleet available",bprCClosed:"Closed",bprCTypes:"Bike types and prices",bprCNote:"Note",bprFree:"Free ride",bprSeat:"Event price",bprOwnNote:"Own bike",bprClosed:"Closed",bprNone:"No session matches these choices.",bprNSess:"{0} sessions",bprFleetTot:"All sizes",bprFleetKey:"Each cell: available now / in the fleet (retired and missing bikes not counted).",
   mrbBtn:"Report builder",mrbTitle:"Merch report",mrbLay:"A row is",mrbLayO:"An order",mrbLayL:"An item line",mrbLayP:"A person",mrbSetCollect:"Collection sheet",mrbSetPay:"Payments check",mrbSetStock:"Stock to hand out",mrbSetContacts:"Contacts",mrbSetAll:"Everything",mrbRef:"Reference",mrbCreated:"Ordered",mrbDecAt:"Decided at",mrbDecBy:"Decided by",mrbHandAt:"Handed over at",mrbHandBy:"Handed over by",mrbNLines:"Lines",mrbUnits:"Units",mrbItems:"Items",mrbLines:"What was ordered",mrbColor:"Colour",mrbSize:"Size",mrbQty:"Qty",mrbUnit:"Unit price",mrbLTotal:"Line total",mrbProofKind:"Proof type",mrbHasProof:"Payment proof",mrbProofYes:"With proof",mrbProofNo:"Without proof",mrbAcct:"Account",mrbOrders:"Orders",mrbRefs:"References",mrbFirst:"First order",mrbLast:"Last order",mrbSign:"Signature",mrbGot:"Collected",mrbSecMatrix:"Units by item, colour and size",mrbSecPlace:"By collection place",mrbSecDay:"By day",mrbSecTier:"By price",mrbSecList:"The list",mrbByStatus:"By status",mrbTPaid:"Reserved and handed over",mrbFMin:"Total from",mrbFMax:"Total up to",mrbSNew:"Newest first",mrbSOld:"Oldest first",mrbSHi:"Total, highest first",mrbSLo:"Total, lowest first",mrbSItem:"Item, colour and size",mrbGItemC:"Item and colour",mrbTitleL:"Title",mrbSubL:"Subtitle",mrbOrient:"Page",mrbOrAuto:"Fit the table",mrbOrP:"Portrait",mrbOrL:"Landscape",mrbSar:"Write SAR before amounts",mrbCopy:"Copy as text",mrbCopied:"Copied ({0} rows)",mrbColsPicked:"Columns on the report, in order",mrbColLbl:"Column name",mrbUp:"Move up",mrbDown:"Move down",mrbMore:"More columns",mrvBtn:"View",mrvTitle:"Orders view",mrvShow:"On each card",mrvCards:"Cards",mrvFull:"Full",mrvCompact:"Compact",mrvPage:"Per page",mrvSaved:"Saved views",mrvPick:"Choose a view",mrvSave:"Save this view",mrvName:"View name",mrvDel:"Delete view",mrvSavedT:"View saved: {0}",mrvReset:"Standard view",
   sfyTitle:"Safety feedback",rslSee:"See results",rslLatest:"Latest results",rslAll:"All results",tabResults:"Results",rsecRaces:"Races",rsecBoards:"Leaderboards",rslMine:"My results",bnavResv5:"Reserve",bnavBook5:"Bookings",rsxTitle:"Results",rsxNoDb:"Race results are not set up on the database yet.",rsxNew:"New post",rsxNone:"No results posted yet.",rsxDraft:"Draft",rsxPub:"Published",rsxPopChip:"Pops up",rsxMemChip:"Members only",rsxSeen:"Seen by {0}",rsxUpd:"Updated {0}",rsxEdit:"Edit",rsxMgr:"Results and links",rsxFinN:"{0} finishers",rsxLinkedN:"{0} linked",rsxClaimsN:"{0} waiting for an answer",rsxDel:"Delete",rsxDelSure:"Delete for good?",rsxPublish:"Publish",rsxUnpub:"Unpublish",rsxSave:"Save",rsxSaveDraft:"Save draft",rsxCancel:"Cancel",rsxEvent:"Event",rsxEventAr:"Event (Arabic)",rsxTitleL:"Title",rsxTitleAr:"Title (Arabic)",rsxDate:"Event date",rsxLink:"Link to full results",rsxBody:"Text",rsxBodyAr:"Text (Arabic)",rsxPhoto:"Photo or poster",rsxPhDrop:"Remove photo",rsxRows:"Places",rsxRowsHelp:"One per line: place, name, category, time (commas or tabs; paste from a spreadsheet)",rsxRowsN:"{0} places",rsxSess:"Sessions it belongs to",rsxNoSess:"No sessions in the last 120 days.",rsxPop:"Pop up for signed-in riders",rsxMem:"Community members only",rsxEEvent:"Write the event’s name.",rsxETitle:"Write a title.",rsxELink:"The link must start with https://",rsxEPhoto:"That picture could not be used.",rsxEDate:"The date is not valid.",rsxEGone:"This post was deleted.",rsxDoneSave:"Results saved: {0}",rsxDonePub:"Results published: {0}",rsxDoneDel:"Results deleted: {0}",sfyBtn:"Safety feedback",sfyCardSt:"Safety feedback: {0}",sfyStNew:"Received",sfyStFol:"Followed up",sfyStClo:"Closed",sfsFineN:"{0} answered Yes",msgNoText:"No message in {0} yet.",svDQ:"matching “{0}”",svDShows:"Shows: {0}.",svDAll:"Shows everything, with no filters.",caTagLbl:"Accounts with tag",caTagAny:"Any tag",bdgFind:"Find a badge",bdgFindNone:"No badge by that name.",sfsTitle:"Safety feedback",sfsNewN:"{0} new",sfsNoDb:"Safety feedback is not set up on the database yet.",sfsSearch:"Search name, phone, session or words",sfsFNew:"New",sfsFFol:"Followed up",sfsFClo:"Closed",sfsKind:"What happened",sfsKNone:"Nothing happened",sfsKNear:"Near miss",sfsKUnsafe:"Felt unsafe",sfsKFall:"Fall",sfsKCrash:"Crash",sfsKInjury:"Injury",sfsCause:"Cause",sfsCBike:"Bike condition",sfsCSize:"Bike size",sfsCRoute:"Route or road surface",sfsCPeople:"Other people or vehicles",sfsCSpeed:"Speed",sfsCWeather:"Weather",sfsCOther:"Something else",sfsSev:"How serious",sfsSMinor:"Minor",sfsSFa:"First aid",sfsSClinic:"Clinic or doctor",sfsSHosp:"Hospital",sfsParts:"Hurt",sfsPHead:"Head",sfsPFace:"Face",sfsPNeck:"Neck",sfsPShoulder:"Shoulder",sfsPArm:"Arm or elbow",sfsPHand:"Hand or wrist",sfsPChest:"Chest or ribs",sfsPBack:"Back",sfsPHip:"Hip",sfsPLeg:"Leg",sfsPKnee:"Knee",sfsPFoot:"Foot or ankle",sfsPOther:"Somewhere else",sfsBrief:"Briefing clear",sfsHelmet:"Helmet fit",sfsBikeFit:"Bike right and in good shape",sfsReady:"Felt ready",sfsAYes:"Yes",sfsAPartly:"Partly",sfsANo:"No",sfsANoBrief:"No briefing",sfsANoHelmet:"Wore none",sfsRSpeed:"Response speed",sfsRCare:"Care",sfsRFa:"First aid",sfsRNa:"not needed or not rated",sfsNoRate:"Not rated",sfsStarsOf:"{0} of 5 stars",sfsPrevent:"Would have prevented it",sfsComment:"About our response",sfsIdeas:"Ideas to make rides safer",sfsRider:"Rider",sfsAccount:"Account",sfsSession:"Session",sfsHandled:"Last change by {0}, {1}",sfsNote:"Note for the team",sfsReply:"Reply to the rider",sfsReplied:"Our reply",sfsReplyHint:"The rider sees this on their booking.",sfsNoteReply:"Note and reply",sfsSave:"Save",sfsMarkFol:"Mark followed up",sfsClose:"Close",sfsBackNew:"Back to new",sfsDoneFol:"Safety feedback followed up: {0}",sfsDoneClo:"Safety feedback closed: {0}",sfsDoneNew:"Safety feedback back to new: {0}",sfsDoneNote:"Safety feedback note saved: {0}",sfsDoneReply:"Safety feedback reply saved, shown to {0}",sfsNoChange:"Another device changed it first.",sfsNoneNew:"No new safety feedback.",sfsNoneHere:"None here.",sfsNoMatch:"Nothing matches the filter.",sfsNoneYet:"None yet",sfsShown:"Showing {0} of {1}",sfsTrends:"Trends",sfsTotal:"{0} sent",sfsTopCause:"Most common causes",sfsAvgT:"Average ratings",sfsAvgN:"from {0}",sfsRepeat:"Sessions and places reported twice or more",sfsRepN:"{0} reports",sfsFrom:"From",sfsTo:"To",ntkSfy:"Safety feedback: crashes and injuries",ntiSfy:"From {0}: {1}",ntSfy:"Crashes and injuries told in safety feedback: {0}",
+  sr2Title:"Saturday ride",sr2Requests:"Requests",sr2List:"List",sr2Morning:"Morning",sr2After:"After",sr2Places:"{0} of {1} places",sr2PlacesN:"{0} places given",sr2Ride:"Ride",sr2Prev:"Earlier ride",sr2Next:"Later ride",sr2None:"No Saturday rides yet.",sr2Member:"Community member",sr2NonMember:"Not a member",sr2Rides:"{0} rides",sr2Missed:"{0} of {1} missed",sr2Last:"Last ride {0}",sr2ColRides:"Rides",sr2ColMissed:"Missed",sr2Own:"Own bike",sr2Ours:"Our bike",sr2NotWeek:"Not this week",sr2Back:"Back to waiting",sr2Leave:"Leave waiting",sr2StWait:"Waiting",sr2StOpen:"Not settled",sr2Meter:"Our bikes",sr2MeterTxt:"{0} needed of {1}",sr2Over:"{0} more riders than bikes",sr2OwnN:"{0} own bike",sr2Expect:"{0} approved · about {1} expected",sr2ExpectTip:"Each rider counts as their own show rate over their last five places. A first-timer counts 0.53, a member with no record 0.72.",sr2Legend:"A approve · N not this week · J / K move",sr2FPend:"Waiting",sr2Decide:"Decision",sr2DecNone:"Pick a request from the list.",sr2Coming:"Coming",sr2NoAns:"No answer",sr2Silent:"Message the silent ones",sr2Late:"Late cancellations",sr2LateNone:"No late cancellations.",sr2Give:"Give the place",sr2GiveTitle:"Give the place to",sr2GiveNone:"No requests are waiting.",sr2Prep:"Bike prep",sr2PrepSize:"Size",sr2PrepNoH:"no height",sr2PrepNoG:"No group yet",sr2Brief:"First-timers and milestones",sr2BriefNone:"Nobody to call out.",sr2In:"Checked in",sr2Expected:"Still expected",sr2OursOwn:"Our bikes / Own bike",sr2OursOwnS:"Ours / Own",sr2BegInt:"Beginners / Intermediates",sr2Bf:"Breakfast",sr2ToStart:"{0} min to the start",sr2ToStartH:"{0} h to the start",sr2Started:"Started {0} min ago",sr2StartedH:"Started {0} h ago",sr2Lane:"Lane",sr2LaneMem:"Members",sr2LaneNon:"Non-members",sr2NotHere:"Not here yet",sr2Walk:"Walk-up",sr2WalkSearch:"Name or phone",sr2WalkGo:"Add and check in",sr2WalkPick:"Search for an account, then pick it.",sr2WalkOn:"On the list",sr2WalkErr:"The rider was not added. Try again.",sr2NoShowAll:"Mark everyone not checked in as no-show",sr2NoShowAsk:"{0} riders will be marked as no-show.",sr2ShowRate:"Show rate",sr2Pts:"Points against the previous Saturday ride",sr2FirstRode:"First-timers who rode",sr2MemRode:"Members / Non-members",sr2Finish:"Finish the ride",sr2FinishN:"{0} no-shows · {1} bookings closed · the session closed",sr2FinishClose:"Everyone is settled. The session will be closed.",sr2Ratings:"Ratings",sr2RateRide:"The ride",sr2Rated:"{0} rated",sr2RateNone:"No ratings yet.",sr2RateAll:"Full ratings report",sr2Reports:"Reports",sr2Side:"Ride panel",sr2FCode:"Has a ride code",sr2Empty:"Nobody here yet.",sr2NoMatch:"No riders match.",sr2More:"Show {0} more", // the Saturday ride section (2026-12-12)
   wamDone:'Messaged',srlOn:'Running late',srlOff:'Not running late',ownQ:'Do you own a bike?',ownYes:'Yes',ownNo:'No',ownNoMsg:'Come early to get the bike of your preference.',bfAfterCi:'Breakfast spot: shown here after you check in at the ride',bfPassLbl:'Breakfast pass',bfpGive:'Give breakfast pass',bfpTake:'Remove breakfast pass',retCondOut:'Out of service',retOutHeld:'Held for',
   rlBtn:'Running late',rlAsk:'How late will you be?',rlMin:'{0} min',rlChip:'Running late, about {0} min',rlOnTime:'I’m on time',rlNoMore:'Too late to change this now',rlNoPlace:'This booking no longer holds a place',rlSt:'Running late · ~{0} min',rlSaidOpt:'Said running late',
   ormBtn:'Remind me',ormSet:'Reminder set',ormOpens:'Booking opens {0}',ormCal:'Add to my calendar',ormUpd:'Tell me in Updates',ormRm:'Remove reminder',ormIcsT:'Booking opens: {0}',ormIsOpen:'Booking is open now',ormNo:'A reminder can’t be set for this date',
@@ -2325,6 +2328,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   bprTitle:"أنواع الدراجات والأسعار",bprLay:"كل صف هو",bprLayT:"نوع دراجة في جلسة",bprLayZ:"مقاس في جلسة",bprLayS:"جلسة",bprWhen:"الجلسات",bprWUp:"القادمة",bprWPast:"السابقة",bprLive:"الجلسات المفتوحة والمكتملة فقط",bprKinds:"أنواع الجلسات",bprTypes:"أنواع الدراجات (بدون اختيار: الكل)",bprClosedT:"تضمين أنواع الدراجات المغلقة في الجلسة",bprOwn:"تضمين الدراجة الخاصة",bprSecPrices:"قائمة الأسعار",bprSecFleet:"الأسطول حسب النوع والمقاس",bprSecList:"الجلسات",bprCols:"الأعمدة",bprGKind:"نوع الجلسة",bprCDay:"اليوم",bprCTime:"الوقت",bprCSess:"الجلسة",bprCVenue:"المكان",bprCType:"نوع الدراجة",bprCPrice:"السعر (ريال)",bprCEmp:"سعر الموظف (ريال)",bprCSizes:"المقاسات",bprCHeights:"المقاسات والأطوال",bprCSize:"المقاس",bprCHeight:"الطول",bprCPlaces:"الأماكن",bprCBooked:"المحجوز",bprCLeft:"المتبقي",bprCFleet:"المتاح في الأسطول",bprCClosed:"مغلق",bprCTypes:"أنواع الدراجات والأسعار",bprCNote:"ملاحظة",bprFree:"رحلة مجانية",bprSeat:"سعر الفعالية",bprOwnNote:"دراجة خاصة",bprClosed:"مغلق",bprNone:"لا توجد جلسة تطابق هذه الاختيارات.",bprNSess:"{0} جلسة",bprFleetTot:"كل المقاسات",bprFleetKey:"كل خانة: المتاح الآن / في الأسطول (لا تُحسب الدراجات المتقاعدة أو المفقودة).",
   mrbBtn:"منشئ التقارير",mrbTitle:"تقرير المنتجات",mrbLay:"كل صف هو",mrbLayO:"طلب",mrbLayL:"سطر قطعة",mrbLayP:"شخص",mrbSetCollect:"كشف الاستلام",mrbSetPay:"مراجعة المدفوعات",mrbSetStock:"المخزون المطلوب تسليمه",mrbSetContacts:"جهات الاتصال",mrbSetAll:"كل شيء",mrbRef:"المرجع",mrbCreated:"تاريخ الطلب",mrbDecAt:"وقت القرار",mrbDecBy:"صاحب القرار",mrbHandAt:"وقت التسليم",mrbHandBy:"سلّمها",mrbNLines:"الأسطر",mrbUnits:"القطع",mrbItems:"القطع المطلوبة",mrbLines:"ما طُلب",mrbColor:"اللون",mrbSize:"المقاس",mrbQty:"الكمية",mrbUnit:"سعر القطعة",mrbLTotal:"إجمالي السطر",mrbProofKind:"نوع الإثبات",mrbHasProof:"إثبات الدفع",mrbProofYes:"مع إثبات",mrbProofNo:"بدون إثبات",mrbAcct:"الحساب",mrbOrders:"الطلبات",mrbRefs:"المراجع",mrbFirst:"أول طلب",mrbLast:"آخر طلب",mrbSign:"التوقيع",mrbGot:"تم الاستلام",mrbSecMatrix:"القطع حسب النوع واللون والمقاس",mrbSecPlace:"حسب مكان الاستلام",mrbSecDay:"حسب اليوم",mrbSecTier:"حسب السعر",mrbSecList:"القائمة",mrbByStatus:"حسب الحالة",mrbTPaid:"محجوز ومُسلّم",mrbFMin:"الإجمالي من",mrbFMax:"الإجمالي حتى",mrbSNew:"الأحدث أولًا",mrbSOld:"الأقدم أولًا",mrbSHi:"الإجمالي، الأعلى أولًا",mrbSLo:"الإجمالي، الأقل أولًا",mrbSItem:"النوع واللون والمقاس",mrbGItemC:"النوع واللون",mrbTitleL:"العنوان",mrbSubL:"العنوان الفرعي",mrbOrient:"الصفحة",mrbOrAuto:"حسب الجدول",mrbOrP:"عمودي",mrbOrL:"أفقي",mrbSar:"كتابة ر.س قبل المبالغ",mrbCopy:"نسخ كنص",mrbCopied:"تم النسخ ({0} صف)",mrbColsPicked:"أعمدة التقرير بالترتيب",mrbColLbl:"اسم العمود",mrbUp:"تحريك لأعلى",mrbDown:"تحريك لأسفل",mrbMore:"أعمدة أخرى",mrvBtn:"العرض",mrvTitle:"عرض الطلبات",mrvShow:"في كل بطاقة",mrvCards:"البطاقات",mrvFull:"كاملة",mrvCompact:"مختصرة",mrvPage:"في كل صفحة",mrvSaved:"العروض المحفوظة",mrvPick:"اختر عرضًا",mrvSave:"حفظ هذا العرض",mrvName:"اسم العرض",mrvDel:"حذف العرض",mrvSavedT:"حُفظ العرض: {0}",mrvReset:"العرض الافتراضي",
   sfyTitle:"ملاحظات السلامة",rslSee:"عرض النتائج",rslLatest:"أحدث النتائج",rslAll:"كل النتائج",tabResults:"النتائج",rsecRaces:"السباقات",rsecBoards:"لوحات المتصدرين",rslMine:"نتائجي",bnavResv5:"حجز",bnavBook5:"الحجوزات",rsxTitle:"النتائج",rsxNoDb:"نتائج السباقات غير مهيأة في قاعدة البيانات بعد.",rsxNew:"منشور جديد",rsxNone:"لا توجد نتائج منشورة بعد.",rsxDraft:"مسودة",rsxPub:"منشور",rsxPopChip:"يظهر كنافذة",rsxMemChip:"للأعضاء فقط",rsxSeen:"شاهده {0}",rsxUpd:"حُدِّث {0}",rsxEdit:"تعديل",rsxMgr:"النتائج والربط",rsxFinN:"{0} متسابق",rsxLinkedN:"{0} مربوط",rsxClaimsN:"{0} بانتظار الرد",rsxDel:"حذف",rsxDelSure:"حذف نهائياً؟",rsxPublish:"نشر",rsxUnpub:"إلغاء النشر",rsxSave:"حفظ",rsxSaveDraft:"حفظ كمسودة",rsxCancel:"إلغاء",rsxEvent:"الفعالية",rsxEventAr:"الفعالية (بالعربية)",rsxTitleL:"العنوان",rsxTitleAr:"العنوان (بالعربية)",rsxDate:"تاريخ الفعالية",rsxLink:"رابط النتائج الكاملة",rsxBody:"النص",rsxBodyAr:"النص (بالعربية)",rsxPhoto:"صورة أو ملصق",rsxPhDrop:"إزالة الصورة",rsxRows:"المراكز",rsxRowsHelp:"واحد في كل سطر: المركز، الاسم، الفئة، الوقت (بفواصل أو مسافات جدولة؛ الصق من جدول بيانات)",rsxRowsN:"{0} مراكز",rsxSess:"الجلسات التابعة لها",rsxNoSess:"لا توجد جلسات في آخر 120 يوماً.",rsxPop:"إظهار نافذة للمسجلين",rsxMem:"لأعضاء المجتمع فقط",rsxEEvent:"اكتب اسم الفعالية.",rsxETitle:"اكتب عنواناً.",rsxELink:"يجب أن يبدأ الرابط بـ https://",rsxEPhoto:"تعذّر استخدام هذه الصورة.",rsxEDate:"التاريخ غير صالح.",rsxEGone:"تم حذف هذا المنشور.",rsxDoneSave:"حُفظت النتائج: {0}",rsxDonePub:"نُشرت النتائج: {0}",rsxDoneDel:"حُذفت النتائج: {0}",sfyBtn:"ملاحظات السلامة",sfyCardSt:"ملاحظات السلامة: {0}",sfyStNew:"تم الاستلام",sfyStFol:"تمت المتابعة",sfyStClo:"مغلقة",sfsFineN:"{0} إجابات بنعم",msgNoText:"لا توجد رسالة بلغة {0} بعد.",svDQ:"يطابق «{0}»",svDShows:"يعرض: {0}.",svDAll:"يعرض الكل دون أي تصفية.",caTagLbl:"الحسابات بالوسم",caTagAny:"أي وسم",bdgFind:"ابحث عن وسام",bdgFindNone:"لا يوجد وسام بهذا الاسم.",sfsTitle:"ملاحظات السلامة",sfsNewN:"{0} جديدة",sfsNoDb:"ملاحظات السلامة غير مُعدّة في قاعدة البيانات بعد.",sfsSearch:"ابحث بالاسم أو الجوال أو الجلسة أو الكلمات",sfsFNew:"جديدة",sfsFFol:"تمت متابعتها",sfsFClo:"مغلقة",sfsKind:"ما حدث",sfsKNone:"لم يحدث شيء",sfsKNear:"كاد يقع حادث",sfsKUnsafe:"شعر بعدم الأمان",sfsKFall:"سقوط",sfsKCrash:"اصطدام",sfsKInjury:"إصابة",sfsCause:"السبب",sfsCBike:"حالة الدراجة",sfsCSize:"مقاس الدراجة",sfsCRoute:"المسار أو سطح الطريق",sfsCPeople:"أشخاص آخرون أو مركبات",sfsCSpeed:"السرعة",sfsCWeather:"الطقس",sfsCOther:"شيء آخر",sfsSev:"مدى الخطورة",sfsSMinor:"بسيطة",sfsSFa:"إسعافات أولية",sfsSClinic:"عيادة أو طبيب",sfsSHosp:"مستشفى",sfsParts:"الإصابة في",sfsPHead:"الرأس",sfsPFace:"الوجه",sfsPNeck:"الرقبة",sfsPShoulder:"الكتف",sfsPArm:"الذراع أو المرفق",sfsPHand:"اليد أو المعصم",sfsPChest:"الصدر أو الأضلاع",sfsPBack:"الظهر",sfsPHip:"الورك",sfsPLeg:"الساق",sfsPKnee:"الركبة",sfsPFoot:"القدم أو الكاحل",sfsPOther:"مكان آخر",sfsBrief:"وضوح شرح السلامة",sfsHelmet:"مقاس الخوذة",sfsBikeFit:"الدراجة مناسبة وبحالة جيدة",sfsReady:"شعر بالاستعداد",sfsAYes:"نعم",sfsAPartly:"جزئياً",sfsANo:"لا",sfsANoBrief:"لم يكن هناك شرح",sfsANoHelmet:"لم يرتدِ خوذة",sfsRSpeed:"سرعة الاستجابة",sfsRCare:"العناية",sfsRFa:"الإسعافات الأولية",sfsRNa:"لم تكن مطلوبة أو لم تُقيَّم",sfsNoRate:"لم يُقيَّم",sfsStarsOf:"{0} من 5 نجوم",sfsPrevent:"ما كان سيمنعه",sfsComment:"عن استجابتنا",sfsIdeas:"أفكار لجولات أكثر أماناً",sfsRider:"الراكب",sfsAccount:"الحساب",sfsSession:"الجلسة",sfsHandled:"آخر تغيير بواسطة {0}، {1}",sfsNote:"ملاحظة للفريق",sfsReply:"الرد على الراكب",sfsReplied:"ردّنا",sfsReplyHint:"يرى الراكب هذا الرد في حجزه.",sfsNoteReply:"ملاحظة ورد",sfsSave:"حفظ",sfsMarkFol:"حدّدها كمتابَعة",sfsClose:"إغلاق",sfsBackNew:"أعدها إلى جديدة",sfsDoneFol:"تمت متابعة ملاحظات السلامة: {0}",sfsDoneClo:"أُغلقت ملاحظات السلامة: {0}",sfsDoneNew:"أُعيدت ملاحظات السلامة إلى جديدة: {0}",sfsDoneNote:"حُفظت ملاحظة على ملاحظات السلامة: {0}",sfsDoneReply:"حُفظ الرد على ملاحظات السلامة ويظهر لـ{0}",sfsNoChange:"غيّرها جهاز آخر قبلك.",sfsNoneNew:"لا توجد ملاحظات سلامة جديدة.",sfsNoneHere:"لا شيء هنا.",sfsNoMatch:"لا شيء يطابق الفلتر.",sfsNoneYet:"لا شيء بعد",sfsShown:"عرض {0} من {1}",sfsTrends:"الاتجاهات",sfsTotal:"{0} مُرسلة",sfsTopCause:"الأسباب الأكثر تكراراً",sfsAvgT:"متوسط التقييمات",sfsAvgN:"من {0}",sfsRepeat:"جلسات وأماكن ذُكرت مرتين أو أكثر",sfsRepN:"البلاغات: {0}",sfsFrom:"من",sfsTo:"إلى",ntkSfy:"ملاحظات السلامة: الاصطدامات والإصابات",ntiSfy:"من {0}: {1}",ntSfy:"اصطدامات وإصابات في ملاحظات السلامة: {0}",
+  sr2Title:"جولة السبت",sr2Requests:"الطلبات",sr2List:"القائمة",sr2Morning:"الصباح",sr2After:"بعد الجولة",sr2Places:"{0} من {1} مقعد",sr2PlacesN:"{0} مقعد مُنح",sr2Ride:"الجولة",sr2Prev:"الجولة السابقة",sr2Next:"الجولة التالية",sr2None:"لا توجد جولات سبت بعد.",sr2Member:"عضو في المجتمع",sr2NonMember:"ليس عضوًا",sr2Rides:"{0} جولات",sr2Missed:"غاب عن {0} من {1}",sr2Last:"آخر جولة {0}",sr2ColRides:"الجولات",sr2ColMissed:"الغياب",sr2Own:"دراجته الخاصة",sr2Ours:"دراجتنا",sr2NotWeek:"ليس هذا الأسبوع",sr2Back:"إعادة إلى الانتظار",sr2Leave:"اتركه في الانتظار",sr2StWait:"بالانتظار",sr2StOpen:"لم يُحسم",sr2Meter:"دراجاتنا",sr2MeterTxt:"المطلوب {0} من {1}",sr2Over:"الراكبون أكثر من الدراجات بـ {0}",sr2OwnN:"{0} بدراجاتهم",sr2Expect:"{0} مقبول · المتوقع نحو {1}",sr2ExpectTip:"يُحسب كل راكب بمعدل حضوره في آخر خمسة مقاعد له. القادم لأول مرة 0.53، والعضو بلا سجل 0.72.",sr2Legend:"A قبول · N ليس هذا الأسبوع · J / K تنقّل",sr2FPend:"بالانتظار",sr2Decide:"القرار",sr2DecNone:"اختر طلبًا من القائمة.",sr2Coming:"قادم",sr2NoAns:"لا رد",sr2Silent:"راسل من لم يرد",sr2Late:"إلغاءات متأخرة",sr2LateNone:"لا إلغاءات متأخرة.",sr2Give:"امنح المقعد",sr2GiveTitle:"امنح المقعد إلى",sr2GiveNone:"لا توجد طلبات بالانتظار.",sr2Prep:"تجهيز الدراجات",sr2PrepSize:"المقاس",sr2PrepNoH:"بلا طول",sr2PrepNoG:"بلا مجموعة بعد",sr2Brief:"القادمون لأول مرة والإنجازات",sr2BriefNone:"لا أحد للتنويه به.",sr2In:"سجّل حضوره",sr2Expected:"ما زال متوقعًا",sr2OursOwn:"دراجاتنا / دراجته",sr2OursOwnS:"دراجاتنا / خاصة",sr2BegInt:"مبتدئون / متوسطون",sr2Bf:"الإفطار",sr2ToStart:"{0} د على الانطلاق",sr2ToStartH:"{0} س على الانطلاق",sr2Started:"انطلقت قبل {0} د",sr2StartedH:"انطلقت قبل {0} س",sr2Lane:"المسار",sr2LaneMem:"الأعضاء",sr2LaneNon:"غير الأعضاء",sr2NotHere:"لم يصل بعد",sr2Walk:"حضور مباشر",sr2WalkSearch:"الاسم أو الجوال",sr2WalkGo:"أضف وسجّل الحضور",sr2WalkPick:"ابحث عن حساب ثم اختره.",sr2WalkOn:"على القائمة",sr2WalkErr:"لم يُضف الراكب. حاول مرة أخرى.",sr2NoShowAll:"سجّل غياب كل من لم يسجّل حضوره",sr2NoShowAsk:"سيُسجَّل غياب {0} راكبًا.",sr2ShowRate:"نسبة الحضور",sr2Pts:"نقاط مقارنةً بجولة السبت السابقة",sr2FirstRode:"القادمون لأول مرة الذين شاركوا",sr2MemRode:"أعضاء / غير أعضاء",sr2Finish:"إنهاء الجولة",sr2FinishN:"{0} غياب · إغلاق {1} حجزًا · إغلاق الجلسة",sr2FinishClose:"حُسم الجميع. ستُغلق الجلسة.",sr2Ratings:"التقييمات",sr2RateRide:"الجولة",sr2Rated:"{0} قيّموا",sr2RateNone:"لا تقييمات بعد.",sr2RateAll:"تقرير التقييمات الكامل",sr2Reports:"التقارير",sr2Side:"لوحة الجولة",sr2FCode:"لديه رمز جولة",sr2Empty:"لا أحد هنا بعد.",sr2NoMatch:"لا راكب مطابق.",sr2More:"عرض {0} آخرين", // the Saturday ride section (2026-12-12)
   wamDone:'تمت المراسلة',srlOn:'سيتأخر',srlOff:'لن يتأخر',ownQ:'هل لديك دراجة؟',ownYes:'نعم',ownNo:'لا',ownNoMsg:'احضر مبكرًا لتحصل على الدراجة التي تفضّلها.',bfAfterCi:'مكان الإفطار: يظهر هنا بعد تسجيل حضورك في الجولة',bfPassLbl:'تذكرة الإفطار',bfpGive:'منح تذكرة الإفطار',bfpTake:'إلغاء تذكرة الإفطار',retCondOut:'خارج الخدمة',retOutHeld:'محجوزة لـ',
   rlBtn:'سأتأخر',rlAsk:'كم ستتأخر؟',rlMin:'{0} دقيقة',rlChip:'سأتأخر نحو {0} دقيقة',rlOnTime:'سأصل في الموعد',rlNoMore:'فات وقت تغيير هذا الآن',rlNoPlace:'لم يعد لهذا الحجز مكان محجوز',rlSt:'سيتأخر · نحو {0} دقيقة',rlSaidOpt:'أبلغ أنه سيتأخر',
   ormBtn:'ذكّرني',ormSet:'تم ضبط التذكير',ormOpens:'يفتح الحجز {0}',ormCal:'أضف إلى تقويمي',ormUpd:'أخبرني في التحديثات',ormRm:'إزالة التذكير',ormIcsT:'يفتح الحجز: {0}',ormIsOpen:'الحجز مفتوح الآن',ormNo:'لا يمكن ضبط تذكير لهذا الموعد',
@@ -2556,6 +2560,7 @@ function setLang(lang,_fromUrl){
     const _l=b.querySelector('.snav-lbl')||b; // the button also holds an icon span
     if(b.dataset.stab==='queue')_l.textContent=t('tabQueue');
     if(b.dataset.stab==='waitlist')_l.textContent=t('wlTitle');
+    if(b.dataset.stab==='satride')_l.textContent=t('sr2Title'); // the Saturday ride, a section of its own (2026-12-12)
     if(b.dataset.stab==='sessions')_l.textContent=t('tabSessions');
     if(b.dataset.stab==='lockers')_l.textContent=t('tabLockers'); // stayed English in Arabic (staff round s10, item 46)
     if(b.dataset.stab==='volunteers')_l.textContent=t('tabVolunteers'); // the Store and Payments are named by _stoTabLabelSync, with their counts
@@ -2608,21 +2613,21 @@ function isAdmin(){return S.staffRole==='admin';}
 // Front Desk mode shows only the desk's own sections: Sales, Bookings and Riders (the partner
 // form's registrations, which the same desk checks in). Any other section bounces to Bookings.
 // Inside Riders the summary report stays admin-only (renderRiders).
-const DESK_TABS=['queue','waitlist','lockers','cashier','custombikes','workshop']; // Lockers (2026-11-09): the desk gives them // the Waitlist (2026-11-09): a section of its own, opened by whoever opens Bookings // the Petromin registrations are a page inside Queue; workshop bikes come in at the desk
-const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','custombikes','inventory'],owner:['dashboard','queue','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
+const DESK_TABS=['queue','satride','waitlist','lockers','cashier','custombikes','workshop']; // satride (2026-12-12): only with a list that names it (_deskTabOk) // Lockers (2026-11-09): the desk gives them // the Waitlist (2026-11-09): a section of its own, opened by whoever opens Bookings // the Petromin registrations are a page inside Queue; workshop bikes come in at the desk
+const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','satride','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','satride','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','custombikes','inventory'],owner:['dashboard','queue','satride','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
 function _roleTabs(role){return role==='admin'?_staffSections():(ROLE_TABS[role]||DESK_TABS).filter(_stoSecOk);}
 // The Store and Payments (2026-11-10) are sections only where the database has them (staff_store_ready, _stoProbe): not on
 // the rail, not among the Team page's sections, not in "every section" anywhere else. A catalogue-only database
 // (staff_store_mode() 'catalog', production since 2026-11-19) has the Store and no Payments.
 function _stoSecOk(k){if(k==='market'){try{return S._mkMode==='full';}catch(_){return false;}} // the Marketplace (2026-11-20): only where the database has it (staff_market_mode, _mkProbe)
   if(k!=='store'&&k!=='payments')return true;try{return S._storeReady===true||(k==='store'&&S._storeMode==='catalog');}catch(_){return false;}}
-function _deskTabOk(tab){return tab==='settings'||tab==='reports'&&S.staffRole!=='volunteer'&&S.staffRole!=='door'||(_roleTabs(S.staffRole).includes(tab)&&_viewOk(tab));} // Settings is every account's own page // the role's sections, then the account's own list (#8) // Settings is every account's own page // the role's sections, then the account's own list (#8)
+function _deskTabOk(tab){return tab==='settings'||tab==='reports'&&S.staffRole!=='volunteer'&&S.staffRole!=='door'||(_roleTabs(S.staffRole).includes(tab)&&_viewOk(tab)&&(tab!=='satride'||S.staffRole==='admin'||Array.isArray(S._myView)));} // the Saturday ride section (2026-12-12): admins, and an account whose own list names it (never by the role alone) // Settings is every account's own page // the role's sections, then the account's own list (#8) // Settings is every account's own page // the role's sections, then the account's own list (#8)
 // Which staff parts (scripts/split-staff.mjs, STAFF_PARTS) the desk fetches once it has painted
 // (2026-10-09): the ones whose sections this account can open, and the ones the desk's own actions
 // call into (a return's fleet check, a void's reason, the night summary). Every other part comes the first time something asks for it (its stand-in fetches it).
 // Before the role is known nothing is held back. People's rarely opened views (peopleapps, peoplemore: staff round s10,
 // item 47) come only when one is opened; a session's report (sessreport) with the desk's parts.
-const STAFF_PART_TABS={codeacc:[],surveys:['surveys'],care:['care'],bikeprice:[],merch:['merch'],custombike:['custombikes'],safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],results:['results'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
+const STAFF_PART_TABS={satride:['satride'],codeacc:[],surveys:['surveys'],care:['care'],bikeprice:[],merch:['merch'],custombike:['custombikes'],safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],results:['results'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
 function _staffPartWanted(n){const tabs=STAFF_PART_TABS[n];if(!tabs||!S.staffRole)return true;return tabs.some(_deskTabOk);}
 // A staff account's own preferences (2026-10-09): staff.prefs through staff_my_prefs, with this
 // device's copy (cq_prefs, kept per account) read at once so a reload starts as the person left it.
@@ -3497,7 +3502,7 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks']);
+const _READ_RPC=new Set(['staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks']);
 function _fetchT(input,init){
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const _rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(String((input&&input.url)||input));
@@ -8490,7 +8495,7 @@ let _navRestoring=false;
 // them its cached shell; both carry the same list, and tests/paths.spec.ts checks the three agree.
 // Bookings stays date-less (the 2026-09-22 rule: it opens on tonight's ride): a ride picked on the
 // page adds ?session=<id>, so that link can be shared, and a plain /bookings still lands on tonight.
-const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',care:'care',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',custombikes:'custom-bikes',merch:'merch-orders',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',surveys:'surveys',results:'race-results',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
+const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',satride:'saturday-ride',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',care:'care',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',custombikes:'custom-bikes',merch:'merch-orders',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',surveys:'surveys',results:'race-results',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
 // People's Community desk (2026-11-30, the owner: regroup the rail): Chat, Ask, Badge requests and Testimonials keep their
 // section ids (rights, G-chords, the palette and the bell open them as before) and are drawn as People's sub-views at
 // /people/<segment>; their old addresses (/chat, /ask, /badge-requests, /testimonials) still open them, and the first paint
@@ -8520,6 +8525,7 @@ const SURVEY_PATH='survey';
 // /bookings/waitlist until 2026-11-09 and is a section of its own at /waitlist now (_parsePath takes the old address there).
 const SUB_PATHS={
   waitlist:{all:'',Hybrid:'hybrid',Mountain:'mountain',Road:'road',other:'other'}, // the Waitlist by bike (2026-12-08)
+  satride:{auto:'',requests:'requests',list:'list',morning:'morning',after:'after'}, // the Saturday ride's stages (2026-12-12): /saturday-ride opens the stage the ride is in
   queue:{bookings:'',petromin:'riders',screen:'screen',collect:'collection'}, // /bookings/collection: the bike collection areas (2026-11-21) // /bookings/screen?s=<sid>: the calling screen (2026-11-18)
   // Sessions is a section of its own since 2026-11-06 (the owner: "separate the bookings and sessions pages"); its
   // three layouts are its sub-views: the cards at /sessions, the table at /sessions/table, the month at /sessions/calendar.
@@ -8558,6 +8564,7 @@ function _subOf(tab){
   if(!m){if(tab==='website'){const pg=S.web&&S.web.ed&&S.web.ed.page;return pg&&pg!=='home'&&_WEB_PAGE.test(pg)?'pages/'+pg:'';}return'';}
   if(tab==='community'&&S.communityTab==='accounts'&&S.amMember)return S.amMember==='yes'?'members':'non-members'; // the scope is in the address
   if(tab==='waitlist')return m[S._wlPage||'all']||'';
+  if(tab==='satride')return m[S._sr2Sub||'auto']||'';
   const v=tab==='volunteers'?(S.volView||'shift'):tab==='queue'?(S.queueView||'bookings'):tab==='sessions'?(S.sessView||'list'):tab==='history'?(S.histView||'rides'):tab==='inventory'?(S.invSection||'bikes'):tab==='community'?(S.communityTab||'overview'):tab==='vendors'?(S.vendorView||'calendar'):tab==='analytics'?(S.anView||'overview'):tab==='team'?(S.teamView||'access'):tab==='settings'?(S.setView||'account'):tab==='lockers'?(S.lkView||'board'):tab==='store'?(S.stoView||'orders'):tab==='payments'?(S.payView||'all'):tab==='market'?((S._mk&&S._mk.view)||'listings'):((S.cat&&S.cat.view)||'models');
   return m[v]||'';
 }
@@ -8591,6 +8598,7 @@ function _setSub(tab,seg){
   else if(tab==='volunteers')S.volView=key;
   else if(tab==='market')(S._mk=S._mk||{}).view=key;
   else if(tab==='waitlist')S._wlPage=key;
+  else if(tab==='satride')S._sr2Sub=key==='auto'?'':key;
 }
 function _pathFor(st){
   if(st.view==='staff'){const b=PPL_DESK_SEG[st.stab]?'people/'+PPL_DESK_SEG[st.stab]:_own(SEC_FOLD,st.stab)?STAFF_PATHS[SEC_FOLD[st.stab]]+'/'+SEC_FOLD_SEG[st.stab]:STAFF_PATHS[st.stab]||'bookings';return'/'+b+(st.sub?'/'+st.sub:'');}
@@ -18695,6 +18703,7 @@ function setStaffTab(tab,o){
   if(tab==='queue'&&S.staffTab!=='queue')_autoSelectSession(); // opening the queue: back to the current session
   if(tab==='queue'&&o&&o.sid&&o.sid!=='all'&&!String(o.sid).startsWith('pm:')){if(S.queueView==='petromin')S.queueView='bookings';_sfDayGuard(o.sid);S.sfSession=o.sid;S.sfLimit=150;S._sfPicked=true;} // setSfSession's state, without its paint
   if(S._rxAuto&&S._rxAuto.tab&&S._rxAuto.tab!==tab)S._rxAuto=null; // a Reports card's PDF button (_rp2Run) is for the next report of the section it went to, not of one opened after
+  if(tab!=='satride'&&S.staffTab==='satride'){S._sr2Sub='';if(tab!=='queue')_autoSelectSession();} // leaving the Saturday ride: its tapped stage goes, and Bookings is back on the current session
   S.staffTab=tab;
   closeStaffNav(); // a choice is the end of the menu
   if(tab!=='queue'&&S.queueView==='screen'){S.queueView='bookings';_qclOff();} // the calling screen goes with Bookings
@@ -18704,6 +18713,7 @@ function setStaffTab(tab,o){
   renderStaffTabs();
   if(tab==='queue')renderStaffQueue();
   else if(tab==='waitlist')renderWaitlist();
+  else if(tab==='satride')renderSatRide(); // the Saturday ride (2026-12-12): the part staff-parts/satride.js
   else if(tab==='sessions')renderSessions();
   else if(tab==='history')renderHistory();
   else if(tab==='analytics')renderAnalytics();
@@ -19127,7 +19137,7 @@ function _meetLL(s){
 }
 function _meetNm(s){return String((s&&((S.lang==='ar'&&s.meet_name_ar)||s.meet_name))||'').trim();}
 
-const _SNAV_ICON={reports:'print',store:'bag',custombikes:'frame',merch:'shirt',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',surveys:'clip',results:'flag',chat:'chat',safety:'shield',care:'heart',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
+const _SNAV_ICON={satride:'sunrise',reports:'print',store:'bag',custombikes:'frame',merch:'shirt',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',surveys:'clip',results:'flag',chat:'chat',safety:'shield',care:'heart',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
 // Icons make the collapsed hover-rail usable (64px shows art only, labels appear on hover).
 function _fillNavIcons(){
   if(!_ART.bag)_ART.bag='<path opacity=".35" d="M4 8h16l-1.1 12.2A2 2 0 0 1 16.9 22H7.1a2 2 0 0 1-2-1.8z"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9h-2V6.5a2 2 0 0 0-4 0V9z"/>'; // the Store's mark (2026-11-10), kept here for the same reason
@@ -19135,6 +19145,7 @@ function _fillNavIcons(){
   if(!_ART.ask)_ART.ask='<path opacity=".35" d="M4 3.5h16a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-9.2L5.6 21v-4H4a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M9.6 8.3a2.4 2.4 0 1 1 3.9 1.9c-.9.7-1.5 1.2-1.5 2.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="14.7" r="1.15"/>'; // Ask's mark (2026-11-13): a question in a speech bubble, kept here like the two above
   if(!_ART.shirt)_ART.shirt='<path opacity=".35" d="M8 9v11.5h8V9Z"/><path d="M8.5 3.5 4 6l1.8 4 2.2-1v11.5h8V9l2.2 1L20 6l-4.5-2.5c-.6 1.6-1.9 2.5-3.5 2.5s-2.9-.9-3.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>'; // Merch's mark (2026-12-02): a T-shirt
   if(!_ART.frame)_ART.frame='<path opacity=".35" d="M8.6 7.6h8.2l-5.5 9.2Z"/><path d="M4.2 16.8 8.6 7.6h8.2l-5.5 9.2H4.2ZM7.9 5.2l3.4 11.6M16.1 5.4l3.7 11.4M6.4 5.2h3M16.1 5.4h2.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'; // Custom bikes' mark (2026-12-01): a frame, its saddle and bar
+  if(!_ART.sunrise)_ART.sunrise='<path opacity=".35" d="M2 18.5h20v2.2H2z"/><path d="M6.2 16.5a5.8 5.8 0 0 1 11.6 0ZM11 3.5h2v4h-2zM3.6 8.4 5 7l2.6 2.6L6.2 11zM19 7l1.4 1.4-2.6 2.6-1.4-1.4z"/>'; // the Saturday ride: the sun coming up on the road
   if(!_ART.clip)_ART.clip='<path opacity=".35" d="M6 4.5h12a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V6A1.5 1.5 0 0 1 6 4.5Z"/><path d="M9 2.5h6a1 1 0 0 1 1 1V6H8V3.5a1 1 0 0 1 1-1Z"/><path d="M7.6 11.2l1.3 1.3 2.3-2.6M7.6 16.2l1.3 1.3 2.3-2.6M13.6 11.6h3M13.6 16.6h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'; // Surveys' mark (2026-12-08): a clipboard with ticks
   if(!_ART.quote)_ART.quote='<path opacity=".35" d="M4 3.5h16a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-9.2L5.6 21v-4H4a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M7 13.4c0-2.6 1-4.4 3.2-5.4l.6 1.1c-1.1.6-1.6 1.3-1.7 2.2H10.6V13.4Zm6 0c0-2.6 1-4.4 3.2-5.4l.6 1.1c-1.1.6-1.6 1.3-1.7 2.2H16.6V13.4Z"/>'; // Testimonials' mark (2026-11-18): quotation marks in a speech bubble
   document.querySelectorAll('#staff-tab-nav .tab-btn').forEach(b=>{
@@ -19225,6 +19236,7 @@ function renderStaffTabs(){
   try{_n6uKbTips();}catch(_){}
   document.getElementById('tab-queue')     .classList.toggle('active',S.staffTab==='queue');
   document.getElementById('tab-waitlist')  .classList.toggle('active',S.staffTab==='waitlist');
+  document.getElementById('tab-satride')   .classList.toggle('active',S.staffTab==='satride');
   document.getElementById('tab-sessions')  .classList.toggle('active',S.staffTab==='sessions');
   document.getElementById('tab-lockers')   .classList.toggle('active',S.staffTab==='lockers');
   document.getElementById('tab-inventory') .classList.toggle('active',S.staffTab==='inventory');
@@ -21430,13 +21442,13 @@ function _n6tOpenLink(){
 const _N6T_REC='cq_gs_recent',_N6T_KIND_TAB={booking:'queue',acct:'community',bike:'inventory',item:'inventory',ws:'workshop',vol:'volunteers',ca:'community',la:'community',bdr:'badgereq',ven:'vendors',amb:'ambassadors',tag:'community',ttl:'community',tm:'team',sm:'messages',cat:'catalog',ord:'store',pay:'payments',lk:'lockers'};
 // Every command says its keyboard shortcut (when this device has them on) and answers to its name in English and Arabic
 // whatever the language on screen (s10, item 29).
-const GS_AKA={dashboard:'لوحة القيادة',queue:'الحجوزات',waitlist:'قائمة الانتظار',sessions:'الجلسات',lockers:'الخزائن',cashier:'المبيعات till',store:'المتجر',payments:'المدفوعات',custombikes:'الدراجات المخصّصة',merch:'المنتجات',care:'رعاية العملاء',
+const GS_AKA={dashboard:'لوحة القيادة',queue:'الحجوزات',satride:'جولة السبت',waitlist:'قائمة الانتظار',sessions:'الجلسات',lockers:'الخزائن',cashier:'المبيعات till',store:'المتجر',payments:'المدفوعات',custombikes:'الدراجات المخصّصة',merch:'المنتجات',care:'رعاية العملاء',
   inventory:'المخزون',workshop:'الورشة',community:'الأشخاص accounts',badgereq:'طلبات الأوسمة',ask:'اسأل',testimonials:'الشهادات',surveys:'الاستبيانات',results:'النتائج',market:'السوق',ambassadors:'السفراء',volunteers:'المتطوعون',vendors:'الموردون',website:'الموقع',
   catalog:'كتالوج الدراجات',messages:'الرسائل',analytics:'التحليلات',history:'السجل',team:'الفريق',settings:'الإعدادات',reports:'التقارير',safety:'ملاحظات السلامة',chat:'الدردشة',next:'تسجيل دخول التالي',walkin:'زيارة مباشرة',scan:'مسح التذكرة',newsess:'جلسة جديدة',closeout:'إنهاء الليلة'};
 function _gsAka(k,lk){return(GS_AKA[k]||'')+' '+((LANG.en||{})[lk]||'');}
 // Ctrl K opens every sub-view too ("People › Applications", "Analytics › Ratings"): one per SUB_PATHS entry named here
 // (a section's own page is its Go to), each only where this account may open it.
-const GS_SUBS={queue:'petromin:ridersTitle collect:coTitle',waitlist:'Hybrid:typeHybrid Mountain:typeMountain Road:typeRoad other:wlPageOther',sessions:'table:ssLayTable cal:calViewCal sum:shSummary',lockers:'reservations:lkViewRes units:lkViewUnits items:lkItems report:lkViewReport history:lkViewHist',
+const GS_SUBS={queue:'petromin:ridersTitle collect:coTitle',satride:'requests:sr2Requests list:sr2List morning:sr2Morning after:sr2After',waitlist:'Hybrid:typeHybrid Mountain:typeMountain Road:typeRoad other:wlPageOther',sessions:'table:ssLayTable cal:calViewCal sum:shSummary',lockers:'reservations:lkViewRes units:lkViewUnits items:lkItems report:lkViewReport history:lkViewHist',
   store:'products:stoProducts stock:stoLowStock returns:stoReturns requests:stoRequests reviews:stoReviews codes:stoCodes cards:stoCards quotes:stoQuotes claims:stoClaims moves:stoVMoves suppliers:stoVSuppliers categories:spcVCats collections:spcVColls reports:spcVReports settings:spcVSettings',payments:'refunds:payOwed xp:payKXp settings:paySettings',history:'log:logsTitle audit:auTitle exceptions:exTitle till:tillTitle access:piiTitle incidents:incdTitle',
   inventory:'supplements:invSecSupplements equipment:invSecEquipment',
   community:'summary:shSummary accounts:commTabAccounts applications:commTabApplications learning:appsLearn flagged:commTabFlagged tags:amTagsTitle badges:mrBadgesTitle titles:ttTab activities:acTab birthdays:commTabBirthdays mentors:mtsTitle wallets:cwTabWallets referrals:commTabReferrals activity:custTabActivity followups:afuTab atrisk:arTab companies:cochsTab nationalities:nnTab tidy:ansTab sugtags:sgtTab duplicates:commTabDuplicates',
@@ -23882,7 +23894,7 @@ function _renderStaffTab(bg){ // bg: a repaint for data that arrived, not for so
   if(S.staffRole==='door'){_doorShow();return;}
   const tab=S.staffTab;
   if(bg&&['cashier','inventory','community','customers','bikes'].includes(tab)&&_deferWhileTyping(tab)){try{_ahRefresh();}catch(_){}try{_ntSync();}catch(_){}return;}
-  if(tab==='queue'||tab==='waitlist'){if(bg)_qPaintSoon();else renderStaffQueue();} // data that arrived: one paint a frame (s10); the Waitlist section is drawn by renderStaffQueue too
+  if(tab==='queue'||tab==='waitlist'||tab==='satride'){if(bg)_qPaintSoon();else renderStaffQueue();} // data that arrived: one paint a frame (s10); the Waitlist section is drawn by renderStaffQueue too
   else if(tab==='sessions'){if(!_nsFormBusy())renderSessions();} // never under a staffer typing in the session form
   else if(tab==='bikes')renderBikes();
   else if(tab==='history')renderHistory();
@@ -55057,6 +55069,658 @@ function _qvPillsHtml(tail){
     ${_dqChipHtml()}${tail||''}`;
   return h.trim()?`<div class="filter-row rq-mb12 q-views sec-tabs">${h}</div>`:''; // an empty row took 12px of a phone's first screen (s10)
 }
+// ── The Saturday ride: a section of its own (2026-12-12) ────────────────────────────────────────────────────────────
+// The owner: "do a full rework on the saturday social ride bookings page in the staff app, put it in a separate section
+// instead of in the bookings page and do a full redesign ... make sure to perfect the phone screen design". /saturday-ride,
+// on the rail under Bookings (the part staff-parts/satride.js; its own section id 'satride': admins, and an account whose
+// Team list names it). The ride stays on Bookings as it was. One ride at a time, in four stages: Requests (choosing the
+// riders), List (between publishing and the ride), Morning (check-in), After (results). Every write is one the desk
+// already makes (approveEntry, rejectEntry, unapproveEntry, the check-in drawer's Confirm, _saveCommAdd, _noShowMany,
+// closeOutSession, toggleSession, _bfpToggle): this section only draws and calls them. While it is open S.sfSession is its
+// ride, so the desk's "open session" helpers (the ride marks, the reports, Approve all, Publish) act on that ride.
+// No prices, no paid / owed, no add-ons, no Return bike, no waitlist figure or action, no week strip here.
+const SR2_STAGES=['requests','list','morning','after'];
+const SR2_STAGE_KEY={requests:'sr2Requests',list:'sr2List',morning:'sr2Morning',after:'sr2After'};
+const SR2_STC={requests:'sr2-st-requests',list:'sr2-st-list',morning:'sr2-st-morning',after:'sr2-st-after'};
+const SR2_ADULT=['Road','Road Carbon','Hybrid','Mountain'];
+function _sr2S(){return S._sr2||(S._sr2={sid:'',q:'',mem:'',bike:'',grp:'',first:false,code:false,cm:'all',nh:false,sel:'',open:'',sk:'',sd:1,ch:{},wk:null,gv:null});}
+function _sr2Day(s){return String((s&&(s.session_date||s.id))||'').slice(0,10);}
+function _sr2Rides(){
+  const td=todayStr(),L=allSessions().filter(s=>s&&s.status!=='deleted'&&_rideKind(s)==='saturday');
+  return L.filter(s=>_sr2Day(s)>=td).sort((a,b)=>_sr2Day(a).localeCompare(_sr2Day(b))).concat(L.filter(s=>_sr2Day(s)<td).sort((a,b)=>_sr2Day(b).localeCompare(_sr2Day(a))));
+}
+function _sr2Rows(sid){return(_qBySession().get(sid)||[]).filter(e=>e.status!=='removed');}
+// A place given: approved, and not cancelled (a waitlisted request holds none).
+function _sr2Appr(e){return !!e&&e.approval==='approved'&&!['cancelled','removed','waitlist'].includes(e.status);}
+function _sr2In(e){return !!e&&(e.status==='active'||e.status==='done')&&(!!e.checkedInAt||e.status==='active');}
+// Finished: the day has passed, or today's ride was closed with nobody left to settle (Finish the ride).
+function _sr2Fin(s){
+  const d=_sr2Day(s),td=todayStr();if(d<td)return true;if(d>td)return false;
+  return s.status==='closed'&&!_coCount(s.id)&&_sr2Rows(s.id).some(e=>_sr2In(e)||e.status==='noshow');
+}
+// The ride the section opens on: the next one not finished (today's until it is), else the latest.
+function _sr2Default(rides){
+  const td=todayStr();
+  return rides.find(s=>_sr2Day(s)>=td&&!_sr2Fin(s))||rides.slice().sort((a,b)=>_sr2Day(b).localeCompare(_sr2Day(a))).find(s=>_sr2Day(s)<=td)||rides[0]||null;
+}
+// The stage a ride is in; a tab the staffer tapped (S._sr2Sub, in the address) stays until they leave or change the ride.
+function _sr2Auto(s){const d=_sr2Day(s),td=todayStr();if(d<td||_sr2Fin(s))return'after';if(!_commPublished(s))return'requests';return d===td?'morning':'list';}
+function _sr2Stage(s){return SR2_STAGES.includes(S._sr2Sub)?S._sr2Sub:_sr2Auto(s);}
+function _sr2Sess(){const st=_sr2S();return st.sid?_sessGet(st.sid):null;}
+function _sr2Ed(){return _editOk('satride');}
+function _sr2Paint(){if(S.view==='staff'&&S.staffTab==='satride')renderStaffQueue();}
+// ── The riders' records (staff_sat_records, 20261212010000): read once per ride and on Refresh; a database without the
+// function shows no numbers and says nothing.
+function _sr2RecLoad(sid,force){
+  const c=S._sr2R&&S._sr2R.sid===sid?S._sr2R:null;
+  if(!sb||S._sr2ROff||(c&&(c.busy||(!force&&Date.now()-c.at<6e5))))return;
+  const cur=S._sr2R={sid,by:c?c.by:null,busy:true,at:Date.now()};
+  Promise.resolve(sb.rpc('staff_sat_records',{p_session:sid})).then(({data,error})=>{
+    if(S._sr2R!==cur)return;cur.busy=false;
+    if(error){if(_rpcAbsent(error))S._sr2ROff=true;else cur.at=Date.now()-54e4;return;}
+    cur.by=new Map((Array.isArray(data)?data:[]).map(r=>[String(r.c),{rides:Number(r.rides)||0,given5:Number(r.given5)||0,missed5:Number(r.missed5)||0,last:String(r.last||'').slice(0,10)}]));
+    _sr2Paint();
+  },()=>{if(S._sr2R===cur){cur.busy=false;cur.at=Date.now()-54e4;}});
+}
+function _sr2Rec(e){const c=S._sr2R;return c&&c.by&&e&&e.customerId&&c.sid===e.sessionId?c.by.get(String(e.customerId))||null:null;}
+function _sr2First(e){const c=S._sr2R;if(c&&c.by&&e&&c.sid===e.sessionId){const r=_sr2Rec(e);return !!r&&r.rides===0;}return _n6cIsFirst(e);}
+// A rider's own show rate: shown / given over their last five places; no record: 0.53, a member 0.72; kept in 0.2 .. 0.98.
+function _sr2Rate(e){const r=_sr2Rec(e),v=r&&r.given5>0?(r.given5-r.missed5)/r.given5:_isSatMember(e)?0.72:0.53;return Math.min(0.98,Math.max(0.2,v));}
+function _sr2Expected(rows){return Math.round(rows.filter(_sr2Appr).reduce((a,e)=>a+_sr2Rate(e),0));}
+// Our bikes for the ride: the adult types' places on the session, else the fleet's adult bikes that can go out.
+function _sr2Fleet(s){
+  let n=0,any=false;SR2_ADULT.forEach(ty=>{const v=_n6rTypePlaces(s,ty);if(v!=null){any=true;n+=v;}});
+  if(any)return n;
+  return getBikes().filter(b=>b&&(SR2_ADULT.includes(b.type)||b.type==='Gravel')&&!['retired','missing','sold','maintenance'].includes(b.status)).length;
+}
+function _sr2Meter(s,rows){const ap=rows.filter(_sr2Appr),own=ap.filter(_isOwnBike).length,need=ap.length-own,have=_sr2Fleet(s);return{own,need,have,over:Math.max(0,need-have),n:ap.length};}
+// The ride's two moments (the gathering and the start), as the rider's "I'm coming" reads them.
+function _sr2Coming(e,tm){return !!e&&!!e.comingAt&&!!_stcAt(e,tm);}
+function _sr2Req(e){return e.approval==='rejected'?'r':e.approval==='approved'?'a':'p';}
+function _sr2Hit(e,q){
+  const f=v=>String(v==null?'':v).toLowerCase();q=f(q).trim();if(!q)return true;
+  const dg=q.replace(/\D/g,'');
+  return f(e.name).includes(q)||('#'+f(e.queueNum)).includes(q)||f(e.queueNum)===q.replace(/^#/,'')||(dg.length>=3&&f(e.phone).replace(/\D/g,'').includes(dg));
+}
+function _sr2Lane(){try{const v=localStorage.getItem('cq_sr2_lane');return v==='yes'||v==='no'?v:'';}catch(_){return'';}}
+function _sr2LaneSet(v){try{if(v)localStorage.setItem('cq_sr2_lane',v);else localStorage.removeItem('cq_sr2_lane');}catch(_){}_sr2Paint();}
+// The stage's riders, filtered and in order.
+function _sr2List(s,stage){
+  const st=_sr2S(),tm=_stcTm(s),all=_sr2Rows(s.id);
+  let L;
+  if(stage==='requests')L=all.filter(e=>e.status!=='noshow'&&(e.status!=='cancelled'||e.approval==='rejected'));
+  else if(stage==='list')L=all.filter(e=>_sr2Appr(e)||(e.status==='cancelled'&&e.approval==='approved'));
+  else L=all.filter(_sr2Appr);
+  const mem=stage==='morning'?_sr2Lane():st.mem;
+  if(mem)L=L.filter(e=>_isSatMember(e)===(mem==='yes'));
+  if(st.bike)L=L.filter(e=>_isOwnBike(e)===(st.bike==='own'));
+  if(st.grp)L=L.filter(e=>e.rideGroup===st.grp);
+  if(st.first)L=L.filter(_sr2First);
+  if(st.code)L=L.filter(e=>!!e.rideCode);
+  if(st.q)L=L.filter(e=>_sr2Hit(e,st.q));
+  if(stage==='list'&&st.cm!=='all')L=L.filter(e=>st.cm==='cancelled'?e.status==='cancelled':st.cm==='coming'?e.status==='waiting'&&_sr2Coming(e,tm):e.status==='waiting'&&!_sr2Coming(e,tm));
+  if(stage==='morning'&&st.nh)L=L.filter(e=>e.status==='waiting'&&!e.checkedInAt);
+  const num=e=>Number(e.queueNum)||0,at=e=>String(e.registeredAt||'');
+  const rank=stage==='requests'?e=>({p:0,a:1,r:2})[_sr2Req(e)]
+    :stage==='list'?e=>e.status==='cancelled'?1:0
+    :stage==='morning'?e=>e.status==='waiting'?(st.nh&&_sr2Coming(e,tm)?0:1):e.status==='noshow'?3:2
+    :e=>_sr2In(e)?0:e.status==='noshow'?2:1;
+  const keys={name:e=>String(e.name||'').toLowerCase(),bike:e=>_isOwnBike(e)?0:1,height:e=>Number(e.height)||0,group:e=>String(e.rideGroup||'~'),
+    rides:e=>(_sr2Rec(e)||{rides:-1}).rides,missed:e=>(_sr2Rec(e)||{missed5:-1}).missed5,last:e=>(_sr2Rec(e)||{last:''}).last,
+    coming:e=>_sr2Coming(e,tm)?0:1,state:rank,inat:e=>String(e.checkedInAt||'~')};
+  const k=keys[st.sk];
+  return L.slice().sort((a,b)=>{
+    if(k){const x=k(a),y=k(b);if(x!==y)return(x<y?-1:1)*st.sd;}
+    return rank(a)-rank(b)||(stage==='requests'?at(a).localeCompare(at(b)):num(a)-num(b))||at(a).localeCompare(at(b));
+  });
+}
+// ── Drawing ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+function _sr2Num(v){return`<bdi dir="ltr" class="num">${esc(String(v))}</bdi>`;}
+function _sr2Chev(back){return`<svg aria-hidden="true" class="sr2-chev${back?' sr2-chev-b':''}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;}
+function _sr2Facts(s,rows){
+  const n=rows.filter(_sr2Appr).length,mu=_safeUrl(s.meet_url),mn=String((S.lang==='ar'&&s.meet_name_ar)||s.meet_name||'').trim(),bf=_bfName(s),cap=Number(s.spots)||0;
+  return[`<span><span class="sr2-dow">${dayLabel(s.day)} </span>${esc(shortDate(_sr2Day(s)))}</span>`,`<span>${esc(sessionTime(s))}</span>`,
+    `<span class="sr2-places">${cap?esc(t('sr2Places')).replace('{0}',_sr2Num(n)).replace('{1}',_sr2Num(cap)):esc(t('sr2PlacesN')).replace('{0}',_sr2Num(n))}</span>`,
+    mu?`<a class="sr2-meet" href="${esc(mu)}" target="_blank" rel="noopener">${_artIcon('pin',12)} ${esc(mn||t('meetPointLbl'))}</a>`:mn?`<span>${esc(mn)}</span>`:'',
+    bf?`<span>${_artIcon('cup',12)} ${esc(t('infoBreakfastAt').replace('{0}',bf))}</span>`:''].filter(Boolean).join('<span class="sr2-dot" aria-hidden="true">·</span>');
+}
+function _sr2Tools(s,stage,rows){
+  const sid=s.id,ed=_sr2Ed(),b=(fn,arg,ic,lbl,cls)=>`<button type="button" class="btn-sm btn-muted rq-nw${cls?' '+cls:''}" data-on-click="${arg==null?_on(fn):_on(fn,arg)}">${ic?_artIcon(ic,13)+' ':''}${lbl}</button>`;
+  const nPend=rows.filter(e=>_apprOf(e)==='pending'&&e.status==='waiting').length,pub=_commPublished(s);
+  const pri=ed?`<button type="button" class="btn-sm btn-muted rq-nw sr2-scan" aria-label="${esc(t('scanBtn'))}" data-on-click="${_on('openScanModal')}">${_artIcon('camera',15)} <span class="sr2-sa-l">${esc(t('scanBtn'))}</span></button>`:'';
+  const vis=_rmSessBtn(sid)+_n6tSessBtn(sid);
+  return _shTools('sh:sr2',{title:t('sr2Title'),fold:1,visH:'shGrpSession',pri,vis,grp:[
+    ['shGrpAdd',(ed&&isAdmin()&&_caSessList().some(x=>x.id===sid)?b('showCommAddModal',null,'person',esc(t('commAddRiderBtn')),'sr2-add'):'')
+      +(ed&&stage==='requests'&&nPend?`<button type="button" class="btn-sm btn-muted rq-nw sr2-appr-all" data-on-click="${_on('bulkApprovePending')}">${_artIcon('check',13)} ${esc(t('bulkApproveBtn').replace('{0}',String(nPend)))}</button>`:'')
+      +(ed&&stage==='requests'&&isAdmin()&&!pub?b('publishCommResults',null,'check',esc(t('publishBtn')),'sr2-pub-m'):'')],
+    ['shGrpPeople',(ed?b('_annOpen',_sr2Day(s),'whatsapp',esc(t('annBtn')),'sr2-ann'):'')],
+    ['shGrpReports',_sr2RepBtns(s,b)],
+    ['shGrpYou',b('_sr2Refresh',null,'cycle',esc(t('ridersRefresh')),'sr2-refresh')],
+  ]});
+}
+// The reports, each for the accounts that may open it today (as the Reports section decides: the roster's and the codes'
+// with Bookings, the three Saturday reports and the breakfast ratings with Analytics).
+function _sr2RepBtns(s,b){
+  const q=_deskTabOk('queue'),an=_deskTabOk('analytics');
+  return(q?b('_sr2Roster',null,'print',esc(t('rp2Roster')),'sr2-rep-roster')+b('_satcRepOpen',s.id,'print',esc(t('satcRep')),'sr2-rep-code')+b('_scbOpen',s.id,'rows',esc(t('scbTitle')),'sr2-rep-acc'):'')
+    +(an?b('_sr2Srr','checked_in','chart',esc(t('srrTitleCi')),'sr2-rep-ci')+b('_sr2Srr','mixed','chart',esc(t('srrTitleMx')),'sr2-rep-mx')+b('_sr2Srr','all','chart',esc(t('srrTitle')),'sr2-rep-all'):'')
+    +((q||an)&&_hasBreakfast(s)?b('_sr2BfRep',null,'cup',esc(t('bfRepKind')),'sr2-rep-bf'):'');
+}
+// Another part's own function (the roster and the breakfast report in sessreport, the three Saturday reports in reports,
+// the session's status in sessions), asked for by a built name after its part is in: named outright, the build would
+// carry it and everything it reaches in the desk core for every staff device.
+async function _sr2Far(part,n,...a){try{await _loadStaffPart(part);}catch(_){}const f=globalThis[n];return typeof f==='function'?f(...a):undefined;}
+function _sr2Roster(){const s=_sr2Sess();if(s){S.sfSession=s.id;_sr2Far('sessreport','print'+'CommunityRoster',s);}}
+function _sr2Srr(mode){_sr2Far('reports','_srr'+'Open',mode);}
+function _sr2BfRep(){const s=_sr2Sess();if(s){S.sfSession=s.id;_sr2Far('sessreport','print'+'BreakfastReport');}}
+function _sr2Refresh(){
+  const s=_sr2Sess();if(!s)return;
+  _sr2RecLoad(s.id,true);if(S._srm&&S._srm.sid===s.id)S._srm.at=0;
+  Promise.resolve(loadDataLight()).catch(()=>{}).then(_sr2Paint);
+}
+function _sr2PickHtml(rides,s,stage,rows){
+  const chrono=rides.slice().sort((a,b)=>_sr2Day(a).localeCompare(_sr2Day(b))),i=chrono.findIndex(x=>x.id===s.id),pv=chrono[i-1],nx=chrono[i+1],ed=_sr2Ed();
+  const nav=(x,lbl,back)=>`<button type="button" class="btn-sm btn-muted sr2-nav" aria-label="${esc(t(lbl))}" title="${esc(t(lbl))}"${x?` data-on-click="${_on('_sr2SetRide',x.id)}"`:' disabled'}>${_sr2Chev(back)}</button>`;
+  // the stage's own action, in sight on every screen
+  const pend=rows.filter(e=>_sr2Appr(e)&&e.status==='waiting'&&!e.checkedInAt).length;
+  const act=!ed?'':stage==='requests'&&isAdmin()&&!_commPublished(s)?`<button type="button" class="btn-sm btn-green sr2-stage-act sr2-pub" data-on-click="${_on('publishCommResults')}">${esc(t('publishBtn'))}</button>`
+    :stage==='morning'&&isAdmin()?`<button type="button" class="btn-sm btn-green sr2-stage-act sr2-walk" aria-haspopup="dialog" data-on-click="${_on('_sr2WalkOpen')}">${_artIcon('walk',13)} ${esc(t('sr2Walk'))}</button>`
+    :stage==='list'&&pend?`<button type="button" class="btn-sm btn-green sr2-stage-act sr2-silent" aria-haspopup="dialog" data-on-click="${_on('_sr2Silent')}">${_artIcon('whatsapp',13)} <span class="sr2-sa-l">${esc(t('sr2Silent'))}</span></button>`:'';
+  return`<div class="sr2-pick">${nav(pv,'sr2Prev',true)}<select id="sr2-ride" class="filter-select sr2-ride" aria-label="${esc(t('sr2Ride'))}" data-on-change="${_on('_sr2SetRide',_P('value'))}">${rides.map(x=>`<option value="${esc(x.id)}"${x.id===s.id?' selected':''}>${esc(_sessLabel(x))}</option>`).join('')}</select>${nav(nx,'sr2Next',false)}${act}</div>`;
+}
+function _sr2SetRide(id){const st=_sr2S();if(!id||st.sid===id||!_sessGet(id))return;st.sid=id;st.sel='';st.open='';st.q='';st.cm='all';st.nh=false;st.ch={};S._sr2Sub='';_sr2Paint();}
+function _sr2Go(stage){if(!SR2_STAGES.includes(stage))return;const st=_sr2S();S._sr2Sub=stage;st.open='';st.sk='';st.sd=1;_sr2Paint();const b=document.querySelector('#tab-satride .sr2-tab[aria-selected="true"]');if(b)try{b.focus({preventScroll:true});}catch(_){}}
+function _sr2TabsHtml(s,stage){
+  const auto=_sr2Auto(s);
+  return`<div class="sr2-tabs" role="tablist" aria-label="${esc(t('sr2Title'))}">${SR2_STAGES.map(k=>`<button type="button" role="tab" id="sr2-tab-${k}" class="sr2-tab${stage===k?' active':''}${auto===k?' sr2-now':''}" aria-selected="${stage===k}" aria-controls="sr2-panel" tabindex="${stage===k?0:-1}" data-on-click="${_on('_sr2Go',k)}" data-on-keydown="${_on('_sr2TabKey',_EV,k)}">${esc(t(SR2_STAGE_KEY[k]))}</button>`).join('')}</div>`;
+}
+function _sr2TabKey(ev,k){
+  const d=ev.key==='ArrowRight'||ev.key==='ArrowDown'?1:ev.key==='ArrowLeft'||ev.key==='ArrowUp'?-1:0;if(!d)return;
+  ev.preventDefault();const n=SR2_STAGES.length,i=SR2_STAGES.indexOf(k);_sr2Go(SR2_STAGES[(i+(_isRtl()&&/Left|Right/.test(ev.key)?-d:d)+n)%n]);
+}
+// The minutes to the start, counted down; after it, how long ago.
+function _sr2Clock(s){
+  const tm=_stcTm(s);if(!tm||!Number.isFinite(tm.st))return'';
+  const m=Math.round((tm.st-Date.now())/6e4);
+  if(m>=0)return m>180?t('sr2ToStartH').replace('{0}',String(Math.round(m/60))):t('sr2ToStart').replace('{0}',String(m));
+  return -m>180?t('sr2StartedH').replace('{0}',String(Math.round(-m/60))):t('sr2Started').replace('{0}',String(-m));
+}
+function _sr2Tick(){
+  if(S.view!=='staff'||S.staffTab!=='satride'){if(S._sr2Tm){clearInterval(S._sr2Tm);S._sr2Tm=0;}return;}
+  const s=_sr2Sess();if(!s)return;const w=_sr2Clock(s);
+  document.querySelectorAll('#tab-satride .sr2-clock').forEach(x=>{if(x.textContent!==w)x.textContent=w;});
+  // the stage moves by itself at midnight and at the start (the no-show button appears then)
+  const k=_sr2Auto(s)+'|'+(_sr2StartedNow(s)?1:0);if(S._sr2TickK&&S._sr2TickK!==k&&!_sr2Typing())_sr2Paint();S._sr2TickK=k;
+}
+function _sr2StartedNow(s){const tm=_stcTm(s);return !!tm&&Number.isFinite(tm.st)&&Date.now()>=tm.st;}
+function _sr2Typing(){const a=document.activeElement;return !!a&&(a.id==='sr2-q'||a.id==='sr2-wk-q');}
+// The figures: f = [[value, label, class, handler?]], drawn as a compact strip (a phone, sticky) and as tiles (the panel).
+function _sr2Figs(s,stage,rows){
+  const ap=rows.filter(_sr2Appr),tm=_stcTm(s),n=v=>String(v);
+  if(stage==='requests'){
+    const pend=rows.filter(e=>_sr2Req(e)==='p'&&e.status!=='cancelled').length,rej=rows.filter(e=>_sr2Req(e)==='r').length;
+    return[[n(pend),t('sr2FPend'),'sr2-f-pend'],[n(ap.length),t('apprApprovedChip'),'sr2-f-ok'],[n(rej),t('sr2NotWeek'),'sr2-f-no']];
+  }
+  if(stage==='list'){
+    const w=ap.filter(e=>e.status==='waiting'),c=w.filter(e=>_sr2Coming(e,tm)).length,x=rows.filter(e=>e.status==='cancelled'&&e.approval==='approved').length;
+    return[[n(c),t('sr2Coming'),'sr2-f-ok'],[n(w.length-c),t('sr2NoAns'),'sr2-f-pend'],[n(x),t('statusCancelled'),'sr2-f-no']];
+  }
+  const ins=ap.filter(_sr2In),ns=ap.filter(e=>e.status==='noshow'),exp=ap.filter(e=>e.status==='waiting'&&!e.checkedInAt);
+  const own=ins.filter(_isOwnBike).length,beg=ins.filter(e=>e.rideGroup==='beg').length,int=ins.filter(e=>e.rideGroup==='int').length;
+  if(stage==='morning'){
+    const bf=ins.length+ap.filter(e=>!_sr2In(e)&&e.bfPassAt).length;
+    return[[n(ins.length),t('sr2In'),'sr2-f-ok'],[n(exp.length),t('sr2Expected'),'sr2-f-pend sr2-f-exp'],[`${ins.length-own} / ${own}`,t('sr2OursOwn'),'',null,t('sr2OursOwnS')],[`${beg} / ${int}`,t('sr2BegInt'),'',null,_rgShort('beg')+' / '+_rgShort('int')],
+      ...(_hasBreakfast(s)?[[n(bf),t('sr2Bf'),'sr2-f-bf']]:[])];
+  }
+  // After (a1): the show rate against the previous Saturday ride, in points
+  const rate=ap.length?Math.round(ins.length/ap.length*100):0,pv=_sr2PrevRate(s),d=pv==null||!ap.length?null:rate-pv;
+  const mem=ins.filter(_isSatMember).length;
+  return[[n(ins.length),t('sr2In'),'sr2-f-ok'],[n(ns.length+exp.length),t('statusNoshow'),'sr2-f-no'],[rate+'%',t('sr2ShowRate'),'',d==null?'':(d>0?'+':'')+d],
+    [n(ins.filter(_sr2First).length),t('sr2FirstRode'),''],[`${mem} / ${ins.length-mem}`,t('sr2MemRode'),'']];
+}
+function _sr2PrevRate(s){
+  const d=_sr2Day(s),p=_sr2Rides().filter(x=>_sr2Day(x)<d).sort((a,b)=>_sr2Day(b).localeCompare(_sr2Day(a)))[0];if(!p)return null;
+  const ap=_sr2Rows(p.id).filter(_sr2Appr);return ap.length?Math.round(ap.filter(_sr2In).length/ap.length*100):null;
+}
+function _sr2FigsHtml(f,cls,s,stage){
+  const st=_sr2S();
+  return`<div class="sr2-figs ${cls}" role="group" aria-label="${esc(t(SR2_STAGE_KEY[stage]))}">${f.map(([v,l,c,dl,sh])=>{if(sh&&cls==='sr2-ph')l=sh;
+    const tog=stage==='morning'&&/sr2-f-exp/.test(c); // Still expected is the Not here yet switch too
+    const inner=`<b class="sr2-fv">${esc(v)}</b><span class="sr2-fl">${esc(tog&&cls==='sr2-ph'?t('sr2NotHere'):l)}</span>${dl?`<i class="sr2-fd${/^\+/.test(dl)?' up':/^-/.test(dl)?' down':''}" title="${esc(t('sr2Pts'))}">${esc(dl)}</i>`:''}`;
+    return tog?`<button type="button" class="sr2-fig sr2-fig-b ${c}${st.nh?' on':''}" aria-pressed="${!!st.nh}" aria-label="${esc(t('sr2NotHere')+' · '+v)}" data-on-click="${_on('_sr2Nh')}">${inner}</button>`:`<span class="sr2-fig ${c}">${inner}</span>`;
+  }).join('')}${stage==='morning'?`<span class="sr2-fig sr2-f-clock">${_artIcon('clock',12)}<span class="sr2-clock">${esc(_sr2Clock(s))}</span></span>`:''}</div>`;
+}
+function _sr2Nh(){const st=_sr2S();st.nh=!st.nh;_sr2Paint();}
+// Requests: the bike meter (one bar: our bikes needed / bikes we have; past the fleet it warns, never blocks) and the
+// expected turnout.
+function _sr2MeterHtml(s,rows,cls){
+  const m=_sr2Meter(s,rows),pct=m.have?Math.min(100,Math.round(m.need/m.have*100)):m.need?100:0,ex=_sr2Expected(rows);
+  return`<div class="sr2-meter ${cls}${m.over?' over':''}"><div class="sr2-m-top"><span class="sr2-m-l">${_artIcon('bike',13)} ${esc(t('sr2Meter'))}</span><span class="sr2-m-n">${esc(t('sr2MeterTxt')).replace('{0}',_sr2Num(m.need)).replace('{1}',_sr2Num(m.have))}</span><span class="sr2-m-own">${esc(t('sr2OwnN')).replace('{0}',_sr2Num(m.own))}</span></div>
+    <div class="sr2-m-track" role="img" aria-label="${esc(t('sr2MeterTxt').replace('{0}',m.need).replace('{1}',m.have))}"><i class="sr2-m-bar" data-cssv="${_cssv({'--w':pct+'%'})}"></i></div>
+    ${m.over?`<div class="sr2-m-warn" role="status">${_artIcon('warn',12)} ${esc(t('sr2Over').replace('{0}',String(m.over)))}</div>`:''}
+    <div class="sr2-exp" title="${esc(t('sr2ExpectTip'))}">${esc(t('sr2Expect')).replace('{0}',_sr2Num(m.n)).replace('{1}',_sr2Num(ex))}</div></div>`;
+}
+// ── A rider's row: one design, tuned per stage ──
+function _sr2RecHtml(e){
+  const r=_sr2Rec(e);if(!r)return'';
+  return`<span class="sr2-rec">${r.rides?`<span class="sr2-rc">${esc(t('sr2Rides').replace('{0}',String(r.rides)))}</span>`:''}${r.given5?`<span class="sr2-rc${r.missed5?' sr2-rc-miss':''}">${esc(t('sr2Missed').replace('{0}',String(r.missed5)).replace('{1}',String(r.given5)))}</span>`:''}${r.last?`<span class="sr2-rc sr2-rc-last">${esc(t('sr2Last').replace('{0}',shortDate(r.last)))}</span>`:''}</span>`;
+}
+function _sr2Marks(e,stage,tm){
+  const r=_sr2Rec(e),mk=(c,txt,tip)=>`<span class="sr2-mk ${c}"${tip?` title="${esc(tip)}"`:''}>${txt}</span>`;
+  return(_sr2First(e)?mk('sr2-mk-first',esc(t('n6cFirstChip'))):'')
+    +(r&&r.rides?mk('sr2-mk-n',_sr2Num(r.rides),t('sr2Rides').replace('{0}',String(r.rides))):'')
+    +(r&&r.missed5?mk('sr2-mk-miss',_sr2Num(r.missed5+'/'+r.given5),t('sr2Missed').replace('{0}',String(r.missed5)).replace('{1}',String(r.given5))):'')
+    +(e.status==='waiting'&&_sr2Coming(e,tm)?`<span class="sr2-mk sr2-mk-coming" role="img" aria-label="${esc(t('stillMark'))}" title="${esc(t('stillMark'))}">${_artIcon('check',11)}</span>`:'')
+    +(e.bfPassAt?`<span class="sr2-mk sr2-mk-bf" role="img" aria-label="${esc(t('bfPassLbl'))}" title="${esc(t('bfPassLbl'))}">${_artIcon('cup',11)}</span>`:'')
+    +(stage!=='requests'&&e.status==='cancelled'?mk('sr2-mk-x',esc(t(e.cancelReason==='cant_come'?'stillNo':'statusCancelled'))):'')
+    +(stage!=='list'&&e.status==='noshow'?mk('sr2-mk-x',esc(t('statusNoshow'))):'');
+}
+function _sr2BikeTxt(e){return _isOwnBike(e)?t('sr2Own'):e.typePreference&&e.typePreference!=='Any'?typeLabel(e.typePreference):t('sr2Ours');}
+function _sr2Size(e){return !_isOwnBike(e)&&e.height?heightToSize(e.height,e.typePreference&&e.typePreference!=='Any'?e.typePreference:'Road'):'';}
+// The Morning row's two choices: the bike (Own, or the adult types the check-in offers) and the group, as this device
+// has them picked (st.ch), else the booking's own.
+function _sr2Choice(e){
+  const c=_sr2S().ch[e.id]||{},ty=c.ty||(_isOwnBike(e)?'Own':SR2_ADULT.includes(e.typePreference)?e.typePreference:''),rg=c.rg||(_rgOk(e.rideGroup)?e.rideGroup:'');
+  return{ty,rg};
+}
+function _sr2Types(s){const l=bikeTypeOpts(_ownOffered(s),_noCarbonSessIds.has(s.id));return l.filter(ty=>ty==='Own').concat(l.filter(ty=>SR2_ADULT.includes(ty)));}
+function _sr2ChoiceHtml(e,s){
+  const c=_sr2Choice(e),who=_rowWho(e);
+  const btn=(k,v,on,lbl,full)=>`<button type="button" class="sr2-opt${on?' active':''}" aria-pressed="${on}"${full?` aria-label="${esc(full)}" title="${esc(full)}"`:''} data-on-click="${_on('_sr2Pick',e.id,k,v)}">${esc(lbl)}</button>`;
+  return[`<span class="sr2-seg" role="group" aria-label="${esc(t('bikeTypeLabel')+' · '+who)}">${_sr2Types(s).map(ty=>btn('ty',ty,c.ty===ty,ty==='Own'?t('sr2Own'):typeLabel(ty))).join('')}</span>`,
+    `<span class="sr2-seg" role="group" aria-label="${esc(t('colGroup')+' · '+who)}">${RIDE_GROUPS.map(g=>btn('rg',g,c.rg===g,_rgShort(g),_rgName(g))).join('')}</span>`];
+}
+function _sr2Pick(id,k,v){const st=_sr2S(),c=st.ch[id]||(st.ch[id]={});c[k]=c[k]===v&&k==='ty'?'':v;_sr2RowRedraw(id);}
+function _sr2StateHtml(e,stage,tm){
+  if(stage==='requests'){const q=_sr2Req(e);return q==='a'?_pill('success',esc(t('apprApprovedChip'))):q==='r'?_pill('muted',esc(t('sr2NotWeek'))):_pill('warning',esc(t('sr2StWait')));}
+  if(stage==='list')return e.status==='cancelled'?_pill('danger',esc(t(e.cancelReason==='cant_come'?'stillNo':'statusCancelled'))):_sr2Coming(e,tm)?_pill('success',esc(t('sr2Coming'))):_pill('muted',esc(t('sr2NoAns')));
+  // Morning: the tick and the time are enough beside the row's tint (the words stay for a screen reader)
+  if(_sr2In(e))return _pill('success',`${_artIcon('check',11)} <span${stage==='morning'&&e.checkedInAt?' class="sr-only"':''}>${esc(t('sr2In'))}</span>${e.checkedInAt?' '+_sr2Num(fmt12h(_ksaHm(e.checkedInAt))):''}`);
+  if(e.status==='noshow')return _pill('danger',esc(t('statusNoshow')));
+  return stage==='after'?_pill('muted',esc(t('sr2StOpen'))):_sr2Coming(e,tm)?_pill('info',esc(t('sr2Coming'))):'';
+}
+function _sr2ActBtn(e,fn,lbl,cls,ic){return`<button type="button" class="btn-sm ${cls} sr2-act" aria-label="${esc(_rsText(lbl)+' · '+_rowWho(e))}" data-on-click="${_on(fn,e.id)}">${ic?_artIcon(ic,13)+' ':''}${lbl}</button>`;}
+// The booking's own ⋯ menu, as Bookings builds it (_entryMenu), less what this section leaves out: the waitlist moves
+// and the till.
+const SR2_MENU_OUT=/^(staffToWaitlist|commToWaitlist|staffFromWaitlist|mwFromBooking|showCashierModal)\(/;
+function _sr2Menu(e){return _rowMenu(e.id,()=>_entryMenu(e,{noPark:true}).filter(x=>!SR2_MENU_OUT.test(String(x.run||''))),null,_rowWho(e));}
+function _sr2Acts(e,stage){
+  if(!_sr2Ed())return stage==='requests'||stage==='morning'?_sr2StateHtml(e,stage,_stcTm(_sessGet(e.sessionId))):'';
+  let a='';
+  if(stage==='requests'){
+    const q=_sr2Req(e);
+    if(q==='p'&&(e.status==='waiting'||e.status==='waitlist'))a=_sr2ActBtn(e,'approveEntry',esc(t('apprApproveBtn')),'btn-green sr2-ok','check')+_sr2ActBtn(e,'rejectEntry',esc(t('sr2NotWeek')),'btn-muted sr2-no sr2-wide');
+    // approved: the word is the button that takes it back, as the Approved chip on Bookings
+    else if(q==='a'&&['waiting','waitlist','active'].includes(e.status))a=`<button type="button" class="btn-sm btn-muted sr2-act sr2-back sr2-apok" title="${esc(t('sr2Back'))}" aria-label="${esc(t('apprApprovedChip')+' · '+t('sr2Back')+' · '+_rowWho(e))}" data-on-click="${_on('unapproveEntry',e.id)}">${_artIcon('check',12)} ${esc(t('apprApprovedChip'))}</button>`;
+    else if(q==='r')a=_sr2StateHtml(e,stage)+_sr2ActBtn(e,e.status==='cancelled'?'_sr2Again':'approveEntry',esc(t(e.status==='cancelled'?'sr2Back':'apprApproveBtn')),'btn-muted sr2-back sr2-wide');
+    else a=_sr2StateHtml(e,stage);
+  }else if(stage==='list'){
+    if(e.status==='cancelled')a=_sr2ActBtn(e,'_sr2GiveOpen',esc(t('sr2Give')),'btn-green sr2-give');
+  }else if(stage==='morning'){
+    a=e.status==='waiting'?_sr2ActBtn(e,'_sr2CheckIn',esc(t('checkInBtn')),'btn-green sr2-ci'):_sr2StateHtml(e,stage);
+  }
+  return a+_sr2Menu(e);
+}
+function _sr2Again(id){const e=_qGet(id);if(e&&e.status==='cancelled'&&e.approval==='rejected')return _execRestoreCancelled(id);}
+function _sr2RowHtml(e,s,stage,tm){
+  const st=_sr2S(),mem=_isSatMember(e),open=st.open===e.id,sel=stage==='requests'&&st.sel===e.id,sz=_sr2Size(e),ed=_sr2Ed();
+  const h=e.height?`${_sr2Num(e.height)} ${esc(t('cmUnit'))}`:'',grp=_rgOk(e.rideGroup)?esc(_rgShort(e.rideGroup)):'';
+  const sub=[esc(_sr2BikeTxt(e))+(sz?' '+esc(sz):''),h,grp].filter(Boolean).join('<span class="sr2-dot" aria-hidden="true">·</span>');
+  const cell=(c,lbl,html)=>`<span class="sr2-c ${c}${html?'':' sr2-c-nil'}" data-l="${esc(lbl)}">${html||'<span class="sr2-nil">—</span>'}</span>`;
+  const r=_sr2Rec(e),ci=stage==='morning'&&e.status==='waiting'&&ed,ch=ci?_sr2ChoiceHtml(e,s):null,q=stage==='requests'?_sr2Req(e):'';
+  // Morning, a rider still expected: the bike and the group are the check-in's two choices
+  const cells=(ch?cell('sr2-c-bike sr2-c-ch',t('bikeTypeLabel'),ch[0]):cell('sr2-c-bike',t('bikeTypeLabel'),esc(_sr2BikeTxt(e))+(sz?` <b class="sr2-sz">${esc(sz)}</b>`:'')))+cell('sr2-c-h',t('heightLabel'),h)+(ch?cell('sr2-c-grp sr2-c-ch',t('colGroup'),ch[1]):cell('sr2-c-grp',t('colGroup'),_rgChip(e)))
+    +(stage==='requests'?cell('sr2-c-num sr2-c-rides',t('sr2ColRides'),r?_sr2Num(r.rides):'')+cell('sr2-c-num sr2-c-miss',t('sr2ColMissed'),r&&r.given5?_sr2Num(r.missed5+' / '+r.given5):''):'')
+    +(stage==='list'||stage==='after'?cell('sr2-c-st',t('colStatus'),_sr2StateHtml(e,stage,tm)):'');
+  // the opened row's second line: the check-in's two choices (Morning), the record in words (Requests), the breakfast pass, call and WhatsApp
+  const bfp=ed&&stage==='morning'&&!_sr2In(e)&&_bfpItem(e)?`<button type="button" class="sr2-opt sr2-bfp${e.bfPassAt?' active':''}" aria-pressed="${!!e.bfPassAt}" aria-label="${esc(t('bfPassLbl')+' · '+_rowWho(e))}" title="${esc(t('bfPassLbl'))}" data-on-click="${_on('_bfpToggle',e.id)}">${_artIcon('cup',13)} <span class="sr2-bfp-l">${esc(t('bfPassLbl'))}</span></button>`:'';
+  const ph=e.phone||e.groupPhone||'',cc=ph?`<span class="sr2-cc">${_contactCell(ph,e)}</span>`:'';
+  // a phone keeps one action on the row: the second answer is in the opened row
+  const alt=!ed||stage!=='requests'?'':q==='p'&&(e.status==='waiting'||e.status==='waitlist')?_sr2ActBtn(e,'rejectEntry',esc(t('sr2NotWeek')),'btn-muted sr2-no sr2-ph')
+    :q==='r'&&e.status==='cancelled'?_sr2ActBtn(e,'_sr2Again',esc(t('sr2Back')),'btn-muted sr2-back sr2-ph'):'';
+  const x=`<div class="sr2-x">${alt}${stage==='requests'?_sr2RecHtml(e):''}${bfp}${cc}</div>`;
+  return`<div class="sr2-row ${mem?'sr2-mem':'sr2-non'}${open?' open':''}${sel?' sel':''}${_sr2In(e)&&stage==='morning'?' sr2-done':''}${e.status==='cancelled'||e.status==='noshow'?' sr2-off':''}${st.nh&&stage==='morning'?' sr2-nh':''}${q==='p'&&e.status!=='cancelled'?' sr2-pend':''}${ch?' sr2-has-ch':''}${_rowPendCls(e.id)}" role="listitem" data-id="${esc(e.id)}" data-on-click="${_on('_sr2RowTap',_EV,e.id)}">
+    <span class="sr2-edge" role="img" aria-label="${esc(t(mem?'sr2Member':'sr2NonMember'))}" title="${esc(t(mem?'sr2Member':'sr2NonMember'))}"></span>
+    <div class="sr2-who"><div class="sr2-l1"><span class="sr2-nm" title="${esc(e.name||'')}">${esc(e.name||'—')}</span>${_sr2Marks(e,stage,tm)}</div><div class="sr2-l2"><span class="sr2-l2-a">${sub}</span>${stage==='requests'&&r&&r.last?`<span class="sr2-l2-b">${esc(t('sr2Last').replace('{0}',shortDate(r.last)))}</span>`:''}</div></div>
+    ${cells}${x}<div class="sr2-acts">${_sr2Acts(e,stage)}</div>${_rowErrHtml(e.id)}</div>`;
+}
+function _sr2RowRedraw(id){
+  const s=_sr2Sess(),e=_qGet(id),el=document.querySelector(`#sr2-list .sr2-row[data-id="${CSS.escape(String(id))}"]`);if(!s||!e||!el)return;
+  const a=document.activeElement,k=a&&el.contains(a)?a.getAttribute('data-on-click'):'';
+  el.outerHTML=_sr2RowHtml(e,s,_sr2Stage(s),_stcTm(s));
+  if(k){const n=document.querySelector(`#sr2-list .sr2-row[data-id="${CSS.escape(String(id))}"]`),b=n&&[...n.querySelectorAll('[data-on-click]')].find(x=>x.getAttribute('data-on-click')===k);if(b)try{b.focus({preventScroll:true});}catch(_){}}
+}
+// A tap on the row (not on a control in it) opens its second line; on Requests it also selects the request for the panel.
+function _sr2RowTap(ev,id){
+  const tg=ev&&ev.target;if(tg&&tg.closest&&tg.closest('button,a,select,input,label,.pii-m,.rq-err'))return;
+  const st=_sr2S(),was=st.open,s=_sr2Sess();
+  st.open=was===id?'':id;
+  if(s&&_sr2Stage(s)==='requests'){const ws=st.sel;st.sel=id;if(ws&&ws!==id&&ws!==was)_sr2RowRedraw(ws);_sr2DecPaint();}
+  if(was&&was!==id)_sr2RowRedraw(was);
+  _sr2RowRedraw(id);
+}
+const SR2_HBC={height:' sr2-hb-h'}; // the column a narrower table leaves out
+const SR2_COLS={requests:[['name','colRider'],['bike','bikeTypeLabel'],['height','heightLabel'],['group','colGroup'],['rides','sr2ColRides'],['missed','sr2ColMissed']],
+  list:[['name','colRider'],['bike','bikeTypeLabel'],['height','heightLabel'],['group','colGroup'],['coming','colStatus']],
+  morning:[['name','colRider'],['bike','bikeTypeLabel'],['height','heightLabel'],['group','colGroup']],
+  after:[['name','colRider'],['bike','bikeTypeLabel'],['height','heightLabel'],['group','colGroup'],['state','colStatus']]};
+function _sr2HeadHtml(stage){
+  const st=_sr2S();
+  return`<div class="sr2-head" role="group" aria-label="${esc(t('qSortBy'))}"><span class="sr2-edge sr2-edge-h"></span>${SR2_COLS[stage].map(([k,l])=>`<button type="button" class="sr2-hb${SR2_HBC[k]||''}${st.sk===k?' on':''}" aria-pressed="${st.sk===k}" data-on-click="${_on('_sr2Sort',k)}">${esc(t(l))}${st.sk===k?`<span class="sr2-arr" aria-hidden="true">${st.sd>0?'↑':'↓'}</span>`:''}</button>`).join('')}<span class="sr2-hx"></span></div>`;
+}
+function _sr2Sort(k){const st=_sr2S();if(st.sk===k){if(st.sd>0)st.sd=-1;else{st.sk='';st.sd=1;}}else{st.sk=k;st.sd=1;}_sr2Paint();}
+function _sr2ListHtml(s,stage,L){
+  const tm=_stcTm(s),cap=_capN('sr2',120);
+  if(!L.length)return _emptyState(esc(t(_sr2S().q||_fOn((S._fSpec&&S._fSpec.sr2&&S._fSpec.sr2.l)||[])?'sr2NoMatch':'sr2Empty')),{icon:'people'});
+  return _sr2HeadHtml(stage)+`<div class="sr2-rows" role="list" aria-label="${esc(t(SR2_STAGE_KEY[stage]))}">${L.slice(0,cap).map(e=>_sr2RowHtml(e,s,stage,tm)).join('')}</div>`+(L.length>cap?`<button type="button" class="btn-sm btn-muted sr2-more" data-on-click="${_on('_sr2More')}">${esc(t('sr2More').replace('{0}',String(L.length-cap)))}</button>`:'');
+}
+function _sr2More(){_capMore('sr2',120);_sr2Paint();}
+// ── The side panel (beside the list from 641px, under it on a phone) ──
+function _sr2SideHtml(s,stage,rows,figs){
+  const ed=_sr2Ed(),st=_sr2S(),card=(c,title,body,extra)=>`<section class="sr2-card ${c}"${title?` aria-label="${esc(title)}"`:''}>${title?`<h2 class="sr2-h">${esc(title)}${extra||''}</h2>`:''}${body}</section>`;
+  let h=card('sr2-card-figs sr2-tb','',_sr2FigsHtml(figs,'sr2-tiles',s,stage));
+  if(stage==='requests'){
+    h+=card('sr2-card-meter sr2-tb','',_sr2MeterHtml(s,rows,''));
+    h+=`<section class="sr2-card sr2-card-dec sr2-tb" id="sr2-dec" aria-label="${esc(t('sr2Decide'))}">${_sr2DecHtml(s)}</section>`;
+  }else if(stage==='list'){
+    h+=_sr2LateHtml(s,rows,card)+_sr2PrepHtml(s,rows,card)+_sr2BriefHtml(s,rows,card);
+  }else if(stage==='morning'){
+    const lane=_sr2Lane(),exp=rows.filter(e=>_sr2Appr(e)&&e.status==='waiting'&&!e.checkedInAt);
+    h+=card('sr2-card-ctl sr2-tb','',`<div class="sr2-ctl">${_sr2LaneHtml(lane)}<button type="button" class="btn-sm ${st.nh?'btn-green':'btn-muted'} sr2-nh-b" aria-pressed="${!!st.nh}" data-on-click="${_on('_sr2Nh')}">${esc(t('sr2NotHere'))} ${_sr2Num(exp.length)}</button></div>`);
+    if(ed&&_sr2StartedNow(s)&&exp.length)h+=card('sr2-card-ns','',`<button type="button" class="btn-sm btn-muted sr2-ns-all" aria-haspopup="dialog" data-on-click="${_on('_sr2NoShowAll')}">${esc(t('sr2NoShowAll'))} (${_sr2Num(exp.length)})</button>`);
+  }else{
+    h+=_sr2FinishHtml(s,rows,card)+_sr2RatingsHtml(s,rows,card);
+    const rp=_sr2RepBtns(s,(fn,arg,ic,lbl,cls)=>`<button type="button" class="btn-sm btn-muted ${cls||''}" data-on-click="${arg==null?_on(fn):_on(fn,arg)}">${ic?_artIcon(ic,13)+' ':''}${lbl}</button>`);
+    if(rp)h+=card('sr2-card-rep',t('sr2Reports'),`<div class="sr2-reps">${rp}</div>`);
+  }
+  return h+`<div class="sr2-codes">${_satcPanelHtml(s.id)}</div>`;
+}
+function _sr2LaneHtml(lane){
+  return`<span class="sr2-seg sr2-lane" role="group" aria-label="${esc(t('sr2Lane'))}">${[['','filterAll'],['yes','sr2LaneMem'],['no','sr2LaneNon']].map(([v,l])=>`<button type="button" class="sr2-opt${lane===v?' active':''}" aria-pressed="${lane===v}" data-on-click="${_on('_sr2LaneSet',v)}">${esc(t(l))}</button>`).join('')}</span>`;
+}
+// Requests, the panel's decision card: the selected request's record and the three answers.
+function _sr2DecHtml(s){
+  const st=_sr2S(),e=st.sel?_qGet(st.sel):null,ed=_sr2Ed(),kb=!_kbOff()?`<div class="sr2-legend">${esc(t('sr2Legend'))}</div>`:'';
+  if(!e||e.sessionId!==s.id)return`<h2 class="sr2-h">${esc(t('sr2Decide'))}</h2><div class="sr2-dim">${esc(t('sr2DecNone'))}</div>${kb}`;
+  const q=_sr2Req(e),pend=q==='p'&&(e.status==='waiting'||e.status==='waitlist');
+  return`<h2 class="sr2-h">${esc(t('sr2Decide'))}</h2><div class="sr2-dec-who"><b>${esc(e.name||'—')}</b> ${_sr2StateHtml(e,'requests')}</div>
+    <div class="sr2-dec-rec">${_sr2First(e)?`<span class="sr2-mk sr2-mk-first">${esc(t('n6cFirstChip'))}</span>`:''}${_sr2RecHtml(e)}</div>
+    ${ed?`<div class="sr2-dec-acts">${pend?_sr2ActBtn(e,'approveEntry',esc(t('apprApproveBtn')),'btn-green sr2-ok','check')+_sr2ActBtn(e,'rejectEntry',esc(t('sr2NotWeek')),'btn-muted sr2-no')+`<button type="button" class="btn-sm btn-muted sr2-leave" data-on-click="${_on('_sr2Move',1)}">${esc(t('sr2Leave'))}</button>`
+      :q==='a'&&['waiting','waitlist','active'].includes(e.status)?_sr2ActBtn(e,'unapproveEntry',esc(t('sr2Back')),'btn-muted sr2-back'):q==='r'&&e.status==='cancelled'?_sr2ActBtn(e,'_sr2Again',esc(t('sr2Back')),'btn-muted sr2-back'):''}</div>`:''}${kb}`;
+}
+function _sr2DecPaint(){const s=_sr2Sess(),h=document.getElementById('sr2-dec');if(s&&h)h.innerHTML=_sr2DecHtml(s);}
+function _sr2Move(d){
+  const st=_sr2S(),ids=[...document.querySelectorAll('#sr2-list .sr2-row')].map(r=>r.dataset.id);if(!ids.length)return;
+  const i=ids.indexOf(st.sel),n=i<0?(d>0?0:ids.length-1):Math.max(0,Math.min(ids.length-1,i+d)),was=st.sel;
+  st.sel=ids[n];if(was&&was!==st.sel)_sr2RowRedraw(was);_sr2RowRedraw(st.sel);_sr2DecPaint();
+  const el=document.querySelector(`#sr2-list .sr2-row[data-id="${CSS.escape(String(st.sel))}"]`);if(el&&el.scrollIntoView)try{el.scrollIntoView({block:'nearest'});}catch(_){}
+}
+// A computer's keys on Requests: A approve, N not this week, J / K or the arrows move the selection. Off with the
+// device's keyboard shortcuts, in a field, and under any dialog.
+function _sr2Key(ev){
+  if(S.view!=='staff'||S.staffTab!=='satride'||_kbOff()||ev.defaultPrevented||ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  const s=_sr2Sess();if(!s||_sr2Stage(s)!=='requests')return;
+  const a=ev.target;if(a&&((a.tagName&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||a.isContentEditable))return;
+  if(document.querySelector('.modal-backdrop'))return;
+  const c=ev.code||'',st=_sr2S();
+  if(c==='KeyJ'||(c==='ArrowDown'&&st.sel)){ev.preventDefault();ev.stopPropagation();_sr2Move(1);return;}
+  if(c==='KeyK'||(c==='ArrowUp'&&st.sel)){ev.preventDefault();ev.stopPropagation();_sr2Move(-1);return;}
+  if(c==='KeyA'||c==='KeyN'){
+    ev.preventDefault();ev.stopPropagation(); // never the desk's A or N from this page
+    if(!_sr2Ed())return;
+    if(!st.sel){_sr2Move(1);return;}
+    const e=_qGet(st.sel);if(!e||_sr2Req(e)!=='p'||!['waiting','waitlist'].includes(e.status))return;
+    const ids=[...document.querySelectorAll('#sr2-list .sr2-row')].map(r=>r.dataset.id),i=ids.indexOf(st.sel),nx=ids[i+1]||ids[i-1]||'';
+    Promise.resolve(c==='KeyA'?approveEntry(e.id):rejectEntry(e.id)).then(()=>{const x=nx&&_qGet(nx);if(x&&_sr2Req(x)==='p'){st.sel=nx;_sr2Paint();}},()=>{});
+  }
+}
+// ── List: late cancellations, the bike prep sheet, the briefing's names ──
+function _sr2LateRows(s,rows){
+  const tm=_stcTm(s),from=tm&&Number.isFinite(tm.go)?tm.go-2592e5:Date.parse(_sr2Day(s)+'T00:00:00+03:00')-2592e5; // no publish time is stored: the 72 hours before the ride
+  return rows.filter(e=>e.status==='cancelled'&&e.approval==='approved'&&e.cancelledAt&&Date.parse(e.cancelledAt)>=from).sort((a,b)=>String(b.cancelledAt).localeCompare(String(a.cancelledAt)));
+}
+function _sr2LateHtml(s,rows,card){
+  const L=_sr2LateRows(s,rows),ed=_sr2Ed();
+  return card('sr2-card-late',t('sr2Late'),L.length?`<ul class="sr2-ul">${L.map(e=>`<li class="sr2-li"><span class="sr2-li-m"><b>${esc(e.name||'—')}</b><span class="sr2-dim">${esc(fmtStamp(e.cancelledAt))}</span></span>${ed?_sr2ActBtn(e,'_sr2GiveOpen',esc(t('sr2Give')),'btn-green sr2-give'):''}</li>`).join('')}</ul>`:`<div class="sr2-dim">${esc(t('sr2LateNone'))}</div>`,L.length?` ${_sr2Num(L.length)}`:'');
+}
+// The bike prep sheet's numbers: own bike vs ours, our-bike riders by fitted size (the height chart's own helper) and by group.
+function _sr2PrepData(rows){
+  const ap=rows.filter(e=>_sr2Appr(e)&&e.status!=='noshow'),ours=ap.filter(e=>!_isOwnBike(e)),sz={},order=['XS','S','M','L','XL','Kids',''];
+  ours.forEach(e=>{const z=e.height?bikeFit(e.height,e.typePreference&&e.typePreference!=='Any'?e.typePreference:'Road'):'';sz[z]=(sz[z]||0)+1;});
+  const g=l=>({beg:l.filter(e=>e.rideGroup==='beg').length,int:l.filter(e=>e.rideGroup==='int').length,none:l.filter(e=>!_rgOk(e.rideGroup)).length});
+  return{n:ap.length,own:ap.length-ours.length,ours:ours.length,sizes:order.filter(z=>sz[z]).map(z=>[z,sz[z]]),grp:g(ap),grpOurs:g(ours)};
+}
+function _sr2PrepTable(d){
+  const r=(l,v,c)=>`<tr${c?` class="${c}"`:''}><th scope="row">${l}</th><td>${_sr2Num(v)}</td></tr>`;
+  return`<table class="sr2-prep"><tbody>${r(esc(t('sr2Own')),d.own)}${r(esc(t('sr2Ours')),d.ours,'sr2-prep-b')}${d.sizes.map(([z,n])=>r(`<span class="sr2-prep-in">${esc(t('sr2PrepSize'))} ${esc(z==='Kids'?typeLabel('Kids'):z||t('sr2PrepNoH'))}</span>`,n)).join('')}
+    ${r(esc(_rgName('beg')),d.grp.beg,'sr2-prep-b')}${r(esc(_rgName('int')),d.grp.int)}${d.grp.none?r(esc(t('sr2PrepNoG')),d.grp.none):''}</tbody></table>`;
+}
+function _sr2PrepHtml(s,rows,card){
+  return card('sr2-card-prep',t('sr2Prep'),_sr2PrepTable(_sr2PrepData(rows)),`<button type="button" class="btn-sm btn-muted sr2-prep-print" data-on-click="${_on('_sr2PrepPrint')}">${_artIcon('print',13)} ${esc(t('repPrintNow'))}</button>`);
+}
+function _sr2PrepPrint(){
+  const s=_sr2Sess();if(!s)return;
+  const html=_reportShell({rid:'satprep',kind:t('sr2Prep'),title:esc(_evName(s)),subtitle:`${dayLabel(s.day)} &middot; ${shortDate(_sr2Day(s))}`,refNo:'MM-PRP-'+_sr2Day(s).slice(2).replace(/-/g,''),body:_sr2PrepTable(_sr2PrepData(_sr2Rows(s.id)))});
+  logAction(t('logPrintedReport'));_openReport(html,900,700);
+}
+// The briefing's names: riders on their first Saturday, and riders reaching a badge step on this ride (the ride marks,
+// staff_sat_marks; an account tagged "No call-out at the briefing" is never named).
+function _sr2BriefHtml(s,rows,card){
+  const ap=rows.filter(e=>_sr2Appr(e)&&e.status!=='noshow'),c=S._srm&&S._srm.sid===s.id?S._srm:null;
+  const need=c&&c.by?[...new Set(ap.filter(e=>e.customerId&&!c.by.has(String(e.customerId))).map(e=>String(e.customerId)))].sort().join(','):'';
+  _srmLoad(s.id,need);
+  const seen=new Set(),first=[],mile=[];
+  ap.forEach(e=>{
+    if(!e.customerId||seen.has(e.customerId)||_srmNoCall(e.customerId))return;
+    const m=_srmOf(e);
+    if(m&&m.mile){seen.add(e.customerId);mile.push({e,n:m.nth});}
+    else if(m?m.nth===1:_sr2First(e)){seen.add(e.customerId);first.push(e);}
+  });
+  mile.sort((a,b)=>b.n-a.n||String(a.e.name||'').localeCompare(String(b.e.name||'')));first.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+  const body=first.length||mile.length?`<ul class="sr2-ul">${mile.map(x=>`<li class="sr2-li"><b>${esc(x.e.name||'—')}</b><span class="sr2-mk sr2-mk-mile">${_artIcon('medal',11)} ${esc(t('srmMile').replace('{0}',String(x.n)))}</span></li>`).join('')}${first.map(e=>`<li class="sr2-li"><b>${esc(e.name||'—')}</b><span class="sr2-mk sr2-mk-first">${esc(t('n6cFirstChip'))}</span></li>`).join('')}</ul>`:`<div class="sr2-dim">${esc(t('sr2BriefNone'))}</div>`;
+  return card('sr2-card-brief',t('sr2Brief'),body,first.length+mile.length?` ${_sr2Num(first.length+mile.length)}`:'');
+}
+// "Message the silent ones": the desk's prepared WhatsApp run (the reminders sheet), for the riders with no answer.
+function _sr2Silent(){
+  const s=_sr2Sess();if(!s)return;const tm=_stcTm(s);
+  openRemindSheet(s.id,'',_sr2Rows(s.id).filter(e=>_sr2Appr(e)&&e.status==='waiting'&&!e.checkedInAt&&!_sr2Coming(e,tm)).map(e=>e.id));
+}
+// "Give the place": a short centred list of the requests still waiting and the Not this week ones, with their record;
+// the one picked is approved (a Not this week request is put back first, as its own Back to waiting does).
+function _sr2GiveOpen(id){const st=_sr2S();st.gv={from:id||''};_sr2GivePaint();}
+function _sr2GiveClose(){_sr2S().gv=null;closeConfirm();}
+function _sr2GiveList(s){
+  return _sr2Rows(s.id).filter(e=>(_sr2Req(e)==='p'&&(e.status==='waiting'||e.status==='waitlist'))||(_sr2Req(e)==='r'&&e.status==='cancelled'))
+    .sort((a,b)=>(_sr2Req(a)==='p'?0:1)-(_sr2Req(b)==='p'?0:1)||_sr2Rate(b)-_sr2Rate(a)||String(a.registeredAt||'').localeCompare(String(b.registeredAt||'')));
+}
+function _sr2GivePaint(){
+  const st=_sr2S(),s=_sr2Sess(),m=document.getElementById('confirm-modal');if(!st.gv||!s||!m)return;
+  const L=_sr2GiveList(s);
+  m.style.display='block';
+  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on_backdropOnly',_EV,_EL,'_sr2GiveClose')}"><div class="modal-box sr2-pop" role="dialog" aria-modal="true" aria-labelledby="sr2-gv-t">
+    <div class="modal-title" id="sr2-gv-t">${esc(t('sr2GiveTitle'))}</div>
+    <div class="sr2-pop-list" role="list">${L.map(e=>`<button type="button" role="listitem" class="sr2-pop-row ${_isSatMember(e)?'sr2-mem':'sr2-non'}"${st.gv.busy?' disabled':''} data-on-click="${_on('_sr2GiveTo',e.id)}"><span class="sr2-edge" role="img" aria-label="${esc(t(_isSatMember(e)?'sr2Member':'sr2NonMember'))}"></span><span class="sr2-pop-m"><b>${esc(e.name||'—')}</b>${_sr2First(e)?`<span class="sr2-mk sr2-mk-first">${esc(t('n6cFirstChip'))}</span>`:''}${_sr2Req(e)==='r'?`<span class="sr2-mk sr2-mk-x">${esc(t('sr2NotWeek'))}</span>`:''}<span class="sr2-pop-s">${esc(_sr2BikeTxt(e))}</span>${_sr2RecHtml(e)}</span></button>`).join('')||`<div class="sr2-dim">${esc(t('sr2GiveNone'))}</div>`}</div>
+    <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('_sr2GiveClose')}">${esc(t('closeBtn'))}</button></div></div></div>`;
+}
+async function _sr2GiveTo(id){
+  const st=_sr2S();if(!st.gv||st.gv.busy)return;st.gv.busy=true;
+  try{
+    let e=_qGet(id);
+    if(e&&e.status==='cancelled'&&e.approval==='rejected'){await _execRestoreCancelled(id);e=_qGet(id);}
+    if(e&&['waiting','waitlist'].includes(e.status)&&e.approval!=='approved')await approveEntry(id);
+  }finally{_sr2GiveClose();_sr2Paint();}
+}
+// ── Morning: the one-tap check-in, the walk-up, the no-shows ──
+// Check in from the row: the check-in drawer's own Confirm (confirmCheckinModal -> staff_checkin, with its outbox, its
+// logs and its Undo), run with the row's two choices and the drawer kept out of sight. A rider the drawer has to ask
+// about (not approved, no waiver on record, no group picked) gets the drawer.
+async function _sr2CheckIn(id){
+  const e=_qGet(id),st=_sr2S();if(!e||!_sr2Ed())return;
+  if(st.ciBusy)return;
+  const s=_sessGet(e.sessionId),c=_sr2Choice(e);
+  if(e.status!=='waiting'||_dkYUnappr(e)||_dkYNoWv(e)||!_rgOk(c.rg)||S._ciId){showCheckinModal(id);return;}
+  st.ciBusy=id;document.body.classList.add('sr2-quiet');
+  try{
+    showCheckinModal(id);
+    if(S._ciId!==id)return;
+    S._ciType=c.ty&&bikeTypeOpts(_ownOffered(s),_noCarbonSessIds.has(e.sessionId)).includes(c.ty)?c.ty:(resolvedType(e)||'Any');S._ciRg=c.rg;
+    if(_ciConfirmBlocked())return;
+    await confirmCheckinModal();
+    delete st.ch[id];
+  }finally{
+    st.ciBusy='';document.body.classList.remove('sr2-quiet');
+    if(S._ciId===id)renderCheckinModal(); // refused, or the drawer has something to say: it shows
+    _sr2Paint();
+  }
+}
+function _sr2NoShowAll(){
+  const s=_sr2Sess();if(!s||!_sr2Ed())return;
+  const ids=_sr2Rows(s.id).filter(e=>_sr2Appr(e)&&e.status==='waiting'&&!e.checkedInAt).map(e=>e.id);if(!ids.length)return;
+  confirmDialog({title:t('sr2NoShowAll'),body:esc(t('sr2NoShowAsk').replace('{0}',String(ids.length))),confirmLabel:esc(t('statusNoshow')),confirmClass:'btn-red',onConfirm:()=>_noShowMany(ids)});
+}
+// Walk-up in one step: an account found by name or phone (the Add rider dialog's search), the bike and the group, then
+// the Add rider dialog's own save (_saveCommAdd: Final list, approved, with its house and waiver rules) and the check-in.
+function _sr2WalkOpen(){if(!_sr2Ed()||!isAdmin())return;_sr2S().wk={q:'',cid:'',ty:'',rg:'',busy:false,err:''};_sr2WalkPaint(true);}
+function _sr2WalkClose(){_sr2S().wk=null;closeConfirm();}
+function _sr2WalkRows(){
+  const w=_sr2S().wk,s=_sr2Sess();if(!w||!s)return'';
+  const q=String(w.q||'').trim();if(q.length<2)return`<div class="sr2-dim">${esc(t('sr2WalkPick'))}</div>`;
+  const on=new Set(_sr2Rows(s.id).filter(e=>['waiting','active','waitlist','done'].includes(e.status)).map(e=>e.customerId));
+  return(S.customers||[]).filter(c=>_dkXAcctHit(c,q)).slice(0,12).map(c=>{
+    const mem=_ctRowsFor(c.id).some(ct=>ct.tag_id==='tag_saturday'&&_tagActive(ct)),has=on.has(c.id);
+    return`<button type="button" role="option" aria-selected="${w.cid===c.id}" class="sr2-pop-row ${mem?'sr2-mem':'sr2-non'}${w.cid===c.id?' on':''}"${_sgNo(s,c)?' disabled':''} data-on-click="${_on('_sr2WalkPick',c.id)}"><span class="sr2-edge" role="img" aria-label="${esc(t(mem?'sr2Member':'sr2NonMember'))}"></span><span class="sr2-pop-m"><b dir="auto">${esc(c.name||'—')}</b>${has?`<span class="sr2-mk sr2-mk-n">${esc(t('sr2WalkOn'))}</span>`:''}${c.phone?`<span class="sr2-pop-s"><bdi dir="ltr">${_piiTxt('phone',fmtPhone(c.phone),c.id,'')}</bdi></span>`:''}</span></button>`;
+  }).join('')||`<div class="sr2-dim">${esc(t('commAddNoMatch'))}</div>`;
+}
+function _sr2WalkPaint(first){
+  const st=_sr2S(),w=st.wk,s=_sr2Sess(),m=document.getElementById('confirm-modal');if(!w||!s||!m)return;
+  const btn=(k,v,lbl)=>`<button type="button" class="sr2-opt${w[k]===v?' active':''}" aria-pressed="${w[k]===v}" data-on-click="${_on('_sr2WalkSet',k,v)}">${esc(lbl)}</button>`;
+  const ok=w.cid&&w.ty&&_rgOk(w.rg)&&!w.busy;
+  m.style.display='block';
+  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on_backdropOnly',_EV,_EL,'_sr2WalkClose')}"><div class="modal-box sr2-pop" role="dialog" aria-modal="true" aria-labelledby="sr2-wk-t">
+    <div class="modal-title" id="sr2-wk-t">${esc(t('sr2Walk'))}</div>
+    <div class="form-group"><label for="sr2-wk-q">${esc(t('sr2WalkSearch'))}</label><input id="sr2-wk-q" type="search" autocomplete="off" value="${esc(w.q)}" data-on-input="${_on('_sr2WalkQ',_P('value'))}"></div>
+    <div class="sr2-pop-list" id="sr2-wk-rows" role="listbox" aria-label="${esc(t('sr2WalkPick'))}">${_sr2WalkRows()}</div>
+    <div class="sr2-pop-f"><span class="sr2-pop-l" id="sr2-wk-ty">${esc(t('bikeTypeLabel'))}</span><span class="sr2-seg" role="group" aria-labelledby="sr2-wk-ty">${_sr2Types(s).map(ty=>btn('ty',ty,ty==='Own'?t('sr2Own'):typeLabel(ty))).join('')}</span></div>
+    <div class="sr2-pop-f"><span class="sr2-pop-l" id="sr2-wk-rg">${esc(t('colGroup'))}</span><span class="sr2-seg" role="group" aria-labelledby="sr2-wk-rg">${RIDE_GROUPS.map(g=>btn('rg',g,_rgName(g))).join('')}</span></div>
+    <div id="sr2-wk-err" role="alert" class="sr2-pop-err">${esc(w.err||'')}</div>
+    <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('_sr2WalkClose')}">${esc(t('closeBtn'))}</button><button type="button" id="sr2-wk-go" class="btn-primary"${ok?'':' disabled'}${w.busy?' aria-busy="true"':''} data-on-click="${_on('_sr2WalkGo')}">${esc(t(w.busy?'ciSending':'sr2WalkGo'))}</button></div></div></div>`;
+  if(first)setTimeout(()=>{const i=document.getElementById('sr2-wk-q');if(i)try{i.focus();}catch(_){}},60);
+}
+function _sr2WalkQ(v){const w=_sr2S().wk;if(!w)return;w.q=v;_debRender('sr2wk',()=>{const h=document.getElementById('sr2-wk-rows');if(h&&_sr2S().wk)h.innerHTML=_sr2WalkRows();});}
+function _sr2WalkPick(id){const w=_sr2S().wk;if(!w||w.busy)return;w.cid=w.cid===id?'':id;w.err='';_sr2WalkPaint();}
+function _sr2WalkSet(k,v){const w=_sr2S().wk;if(!w||w.busy)return;w[k]=v;w.err='';_sr2WalkPaint();}
+async function _sr2WalkGo(){
+  const st=_sr2S(),w=st.wk,s=_sr2Sess();if(!w||w.busy||!s||!w.cid||!w.ty||!_rgOk(w.rg))return;
+  w.busy=true;w.err='';_sr2WalkPaint();
+  const cid=w.cid,ty=w.ty,rg=w.rg,live=()=>_sr2Rows(s.id).find(x=>x.customerId===cid&&x.status==='waiting'&&x.approval==='approved'),had=live();
+  document.body.classList.add('sr2-quiet');
+  try{
+    if(!had){
+      // the Add rider dialog's choices, set as that dialog sets them, and its save
+      S._caSess=s.id;S._caGroup=false;S._caSel=cid;S._caSelArr=[];S._caDest='list';S._caOwn=ty==='Own';S._caRg=rg;S._caKm=null;S._caTag='';
+      try{await _saveCommAdd();}finally{closeCommAddModal();}
+    }
+  }finally{document.body.classList.remove('sr2-quiet');}
+  const e=live();
+  if(!e){w.busy=false;w.err=t('sr2WalkErr');if(st.wk===w)_sr2WalkPaint();return;}
+  st.ch[e.id]={ty,rg};_sr2WalkClose();
+  await _sr2CheckIn(e.id);
+}
+// ── After: Finish the ride, the ratings ──
+// Finish the ride: the desk's own close-out (closeOutSession: everyone not checked in a no-show, every checked-in
+// booking closed, with its confirm that says how many), then the session closed (toggleSession) once nobody is left.
+function _sr2FinNeed(s){return _sr2Day(s)<=todayStr()&&(_coCount(s.id)>0||s.status!=='closed');}
+function _sr2FinishHtml(s,rows,card){
+  if(!_sr2Ed()||!_editOk('queue')||!_sr2FinNeed(s))return'';
+  const ap=rows.filter(_sr2Appr),ns=ap.filter(e=>e.status==='waiting'&&!e.checkedInAt).length,inn=ap.filter(e=>e.status==='active'||(e.status==='waiting'&&e.checkedInAt)).length;
+  return card('sr2-card-fin','',`<button type="button" class="btn-sm btn-green sr2-finish" aria-haspopup="dialog" data-on-click="${_on('_sr2Finish')}">${_artIcon('flag',13)} ${esc(t('sr2Finish'))}</button><div class="sr2-dim sr2-fin-n">${esc(t('sr2FinishN').replace('{0}',String(ns)).replace('{1}',String(inn)))}</div>`);
+}
+function _sr2Finish(){
+  const s=_sr2Sess();if(!s||!_sr2Ed()||!_editOk('queue'))return;
+  if(_coCount(s.id)>0){S._sr2FinSid=s.id;S._sr2FinAt=Date.now();closeOutSession(s.id);return;}
+  if(s.status!=='closed')confirmDialog({title:t('sr2Finish'),body:esc(t('sr2FinishClose')),confirmLabel:esc(t('sr2Finish')),confirmClass:'btn-primary',onConfirm:()=>_sr2CloseSess(s.id)});
+}
+async function _sr2CloseSess(sid){const s=_sessGet(sid);if(s&&s.status!=='closed')await _sr2Far('sessions','toggle'+'Session',sid,'closed');_sr2Paint();}
+// After the close-out this section asked for has settled everyone, the session is closed too (once; within ten minutes).
+function _sr2FinWatch(s){
+  if(S._sr2FinSid!==s.id)return;
+  if(Date.now()-(S._sr2FinAt||0)>6e5){S._sr2FinSid='';return;}
+  if(_coCount(s.id)>0)return;
+  S._sr2FinSid='';
+  if(s.status!=='closed'&&_sr2Rows(s.id).some(e=>e.status==='done'||e.status==='noshow'))_sr2CloseSess(s.id);
+}
+// The ratings: the ride's and the breakfast's average, how many rated, and what the low scores said.
+function _sr2RateData(rows){
+  const sc=v=>{const n=Number(v);return n>=1&&n<=10?n:null;},rated=rows.filter(e=>e.ratingDetail&&e.ratingDetail.form==='social'&&e.ratingDetail.s);
+  const list=rated.map(e=>e.ratingDetail.s),avg=k=>{const v=list.map(x=>sc(x[k])).filter(x=>x!=null);return v.length&&_rgAvgOk(list,k)?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null;};
+  const low=[];
+  rated.forEach(e=>{
+    const d=e.ratingDetail,r=sc(d.s.ride),b=d.skip_bf?null:sc(d.s.breakfast),m=Math.min(r==null?11:r,b==null?11:b);if(m>RG_LOW)return;
+    const said=[...Object.values(d.why&&typeof d.why==='object'?d.why:{}),d.note,e.feedback].map(x=>String(x||'').trim()).filter((x,i,a)=>x&&a.indexOf(x)===i);
+    if(said.length)low.push({e,m,said});
+  });
+  low.sort((a,b)=>a.m-b.m);
+  return{n:rated.length,ride:avg('ride'),bf:avg('breakfast'),nBf:rated.filter(e=>!e.ratingDetail.skip_bf&&sc(e.ratingDetail.s.breakfast)!=null).length,low};
+}
+function _sr2RatingsHtml(s,rows,card){
+  const d=_sr2RateData(rows),bf=_bfName(s),tile=(v,l,n)=>`<span class="sr2-fig"><b class="sr2-fv">${v==null?'—':_sr2Num(v.toFixed(1))}</b><span class="sr2-fl">${esc(l)}</span><span class="sr2-dim">${esc(t('sr2Rated').replace('{0}',String(n)))}</span></span>`;
+  const more=_deskTabOk('analytics')?`<button type="button" class="btn-sm btn-muted sr2-rate-all" data-on-click="${_on('_sr2RateAll')}">${esc(t('sr2RateAll'))}</button>`:'';
+  return card('sr2-card-rate',t('sr2Ratings'),d.n?`<div class="sr2-figs sr2-tiles">${tile(d.ride,t('sr2RateRide'),d.n)}${_hasBreakfast(s)?tile(d.bf,bf?t('infoBreakfastAt').replace('{0}',bf):t('sr2Bf'),d.nBf):''}</div>
+    ${d.low.length?`<ul class="sr2-ul sr2-low">${d.low.slice(0,8).map(x=>`<li class="sr2-li sr2-li-c"><span class="sr2-li-m"><b>${esc(x.e.name||'—')}</b> <span class="sr2-mk sr2-mk-x">${_sr2Num(x.m)}</span></span><span class="sr2-said">${x.said.map(esc).join(' · ')}</span></li>`).join('')}</ul>`:''}${more}`:`<div class="sr2-dim">${esc(t('sr2RateNone'))}</div>${more}`);
+}
+function _sr2RateAll(){S.anView='ratings';setStaffTab('analytics');}
+// ── The page ──
+function _sr2Q(v){const st=_sr2S();st.q=v;_debRender('sr2q',()=>_sr2ListPaint());}
+function _sr2Cm(v){_sr2S().cm=v;_sr2Paint();}
+function _sr2FSet(k,v){const st=_sr2S();st[k]=k==='first'||k==='code'?!!v:v;_sr2Paint();}
+function _sr2ToolbarHtml(s,stage,rows){
+  const st=_sr2S(),tm=_stcTm(s);
+  const sel=(k,lbl,opts)=>_fField(esc(t(lbl)),`<select class="filter-select" aria-label="${esc(t(lbl))}" data-on-change="${_on('_sr2FSet',k,_P('value'))}">${opts.map(([v,l])=>`<option value="${v}"${st[k]===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`);
+  const chk=(k,lbl)=>`<label class="filter-field sr2-chk"><input type="checkbox"${st[k]?' checked':''} data-on-change="${_on('_sr2FSet',k,_P('checked'))}"> <span>${esc(t(lbl))}</span></label>`;
+  const main=(stage==='morning'?'':sel('mem','colMember',[['',t('filterAll')],['yes',t('sr2LaneMem')],['no',t('sr2LaneNon')]]))
+    +sel('bike','bikeTypeLabel',[['',t('filterAll')],['own',t('sr2Own')],['ours',t('sr2Ours')]])
+    +sel('grp','colGroup',[['',t('filterAll')],['beg',_rgName('beg')],['int',_rgName('int')]])+chk('first','n6cFirstChip')+chk('code','sr2FCode');
+  let pills='';
+  if(stage==='list'){
+    const ap=rows.filter(e=>_sr2Appr(e)&&e.status==='waiting'),c=ap.filter(e=>_sr2Coming(e,tm)).length,x=rows.filter(e=>e.status==='cancelled'&&e.approval==='approved').length;
+    pills=`<div class="filter-pills sr2-cm" role="group" aria-label="${esc(t('sr2Coming'))}">${[['all','filterAll',''],['coming','sr2Coming',c],['none','sr2NoAns',ap.length-c],['cancelled','statusCancelled',x]].map(([v,l,n])=>`<button type="button" class="filter-pill${st.cm===v?' active':''}" aria-pressed="${st.cm===v}" data-on-click="${_on('_sr2Cm',v)}">${esc(t(l))}${n===''?'':_cnt(String(n))}</button>`).join('')}</div>`;
+  }else if(stage==='morning')pills=`<span class="sr2-ph sr2-lane-ph">${_sr2LaneHtml(_sr2Lane())}</span>`;
+  return`<div class="filter-bar sr2-tools">${listToolbar({key:'sr2',q:{v:st.q,fn:_on('_sr2Q',_P('value')),ph:t('searchPlaceholder'),id:'sr2-q'},pills,f:[main,'',_fS(_sr2S,(stage==='morning'?'':'mem ')+'bike grp first code'),_sr2Paint]})}</div>`;
+}
+function _sr2ListPaint(){
+  const s=_sr2Sess(),h=document.getElementById('sr2-list');if(!s||!h)return;
+  const stage=_sr2Stage(s);h.innerHTML=_sr2ListHtml(s,stage,_sr2List(s,stage));_cssvApply(h);
+}
+function renderSatRide(){
+  const el=document.getElementById('tab-satride');if(!el)return;
+  if(!S.dataLoaded){el.innerHTML=skeletonList(7);return;}
+  if(!_deskTabOk('satride')){setStaffTab(_firstTab());return;}
+  const st=_sr2S(),rides=_sr2Rides();
+  if(!S._sr2Kb){S._sr2Kb=true;document.addEventListener('keydown',_sr2Key,true);} // ahead of the desk's own letters (A is Analytics, N the next check-in): on Requests they are this page's
+  if(!S._sr2Tm)S._sr2Tm=setInterval(_sr2Tick,20000);
+  if(!rides.length){el.innerHTML=_secHead(esc(t('sr2Title')),'')+_emptyState(esc(t('sr2None')),{icon:'bike'});return;}
+  let s=st.sid&&rides.find(x=>x.id===st.sid);
+  if(!s){s=_sr2Default(rides);st.sid=s.id;st.sel='';st.open='';}
+  S.sfSession=s.id; // the desk's "open session" is this ride while the section is open
+  const stage=_sr2Stage(s),rows=_sr2Rows(s.id);
+  _sr2RecLoad(s.id);_sr2FinWatch(s);
+  if(stage==='requests'&&st.sel&&!rows.some(e=>e.id===st.sel))st.sel='';
+  // a search box being typed in is never rebuilt: the list and the figures under it are
+  if(_sr2Typing()&&document.getElementById('sr2-list')&&el.querySelector('.sr2')?.dataset.k===s.id+'|'+stage){_sr2ListPaint();return;}
+  const figs=_sr2Figs(s,stage,rows),L=_sr2List(s,stage);
+  const y=window.scrollY;
+  el.innerHTML=`<div class="sr2 ${SR2_STC[stage]}${_sr2Ed()?'':' sr2-ro'}" data-k="${esc(s.id+'|'+stage)}">
+    ${_secHead(esc(t('sr2Title')),`<span class="sr2-facts">${_sr2Facts(s,rows)}</span>`,`<div class="sf-head-actions rq-hacts sr2-hacts">${_sr2Tools(s,stage,rows)}</div>`,'sr2-sh')}
+    ${_sr2PickHtml(rides,s,stage,rows)}
+    <div class="sr2-bar">${_sr2TabsHtml(s,stage)}${stage==='requests'?_sr2MeterHtml(s,rows,'sr2-ph'):''}${_sr2FigsHtml(figs,'sr2-ph',s,stage)}${_sr2ToolbarHtml(s,stage,rows)}</div>
+    <div class="sr2-cols" id="sr2-panel" role="tabpanel" aria-labelledby="sr2-tab-${stage}">
+      <div class="sr2-main"><div id="sr2-list" class="sr2-list">${_sr2ListHtml(s,stage,L)}</div></div>
+      <div class="sr2-side" role="group" aria-label="${esc(t('sr2Side'))}">${_sr2SideHtml(s,stage,rows,figs)}</div>
+    </div></div>`;
+  _cssvApply(el);
+  if(Math.abs(window.scrollY-y)>2)try{window.scrollTo(0,y);}catch(_){}
+  S._sr2TickK=_sr2Auto(s)+'|'+(_sr2StartedNow(s)?1:0);
+}
 // The Waitlist, a section of its own (2026-11-09, the owner: "make the waitlist as a separate section not under the bookings
 // page"): /waitlist on the rail under Bookings, opened by whoever opens Bookings (DESK_TABS, ROLE_TABS, _modIds). It was
 // Bookings' 'managed' view, and its list still works on the desk's rows: the actions on it (check in, pay, move, the
@@ -55127,6 +55791,7 @@ function renderStaffQueue(_resultsOnly){
   if(!_resultsOnly&&document.activeElement&&document.activeElement.id==='sf-search-input'&&document.getElementById('q-results'))_resultsOnly=true;
   _keepScroll(); // keep scroll position across the in-place rebuild
   if(S.view==='staff'&&S.staffTab==='waitlist'){_wlSecPaint();return;} // the Waitlist section (below): every desk action's repaint reaches it
+  if(S.view==='staff'&&S.staffTab==='satride'){renderSatRide();return;} // the Saturday ride section (2026-12-12), the same way
   if(S.queueView==='screen'){_qclScreen();return;} // the calling screen (2026-11-18): the panel hidden, the desk part draws it
   _qclOff();
   if(!S.dataLoaded){const _el=document.getElementById('tab-queue');if(_el)_el.innerHTML=skeletonList(7);return;}
@@ -57151,7 +57816,7 @@ function _satcLoad(force){
   },failed);
 }
 function _satcRepaint(){
-  if(S.view==='staff'&&S.staffTab==='queue'&&S.sfSession&&S.sfSession!=='all')renderStaffQueue();
+  if(S.view==='staff'&&(S.staffTab==='queue'||S.staffTab==='satride')&&S.sfSession&&S.sfSession!=='all')renderStaffQueue(); // the Saturday ride section draws the codes and the ride marks too (2026-12-12)
 }
 // A code's setting on one ride: on or off, and its places there (null = no limit).
 function _satcOn(c,sid){
@@ -58701,8 +59366,8 @@ async function _pinApprove(what,opt){
 // only some of those (staff.modules_edit); null is everything its role allows. The role itself
 // (admin or front desk) is still what the database enforces; section rights are this page's.
 // a function, not a const: the first tab can be asked for during boot, before this line has run
-function _staffSections(){return['queue','waitlist','sessions','lockers','safety','care','dashboard','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
-const SECTION_KEY={reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',custombikes:'cbkTitle',merch:'mrcTitle',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',surveys:'svsTitle',results:'rsxTitle',chat:'chsRail',safety:'sfsTitle',care:'crTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
+function _staffSections(){return['queue','satride','waitlist','sessions','lockers','safety','care','dashboard','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
+const SECTION_KEY={satride:'sr2Title',reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',custombikes:'cbkTitle',merch:'mrcTitle',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',surveys:'svsTitle',results:'rsxTitle',chat:'chsRail',safety:'sfsTitle',care:'crTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
 function _sectionName(k){return k==='website'?'micromobility.sa':t(SECTION_KEY[k]||k);}
 // An account's section lists, with the Vendors section's id before 2026-10-03 ('fnb') read as today's.
 // Customers and Community are one section, People, since 2026-11-06 (id 'community'): a list naming either names it.
@@ -58838,7 +59503,7 @@ function _uiApply(){
 // It applies on a phone held upright (the roster's 767px): the menu and the bar keep the sections a night needs
 // (SIMPLE_TABS), People is its find box, Sessions its cards, and styles.css (SIMPLE PHONE VIEW) hides the office's tools.
 // A section left out still opens from its address; the menu's foot switches back to the full view (_simpleOff).
-const SIMPLE_TABS=['queue','sessions','community','cashier','workshop','volunteers','settings','lockers','waitlist']; // Lockers and the Waitlist too (UX round 2026-12-08): the full bar puts Lockers beside Bookings, and a night's waitlist is worked at the ride; last, so the bar's usual four stay
+const SIMPLE_TABS=['queue','sessions','community','cashier','workshop','volunteers','settings','lockers','waitlist','satride']; // Lockers and the Waitlist too (UX round 2026-12-08): the full bar puts Lockers beside Bookings, and a night's waitlist is worked at the ride; last, so the bar's usual four stay
 function _simplePref(){try{return localStorage.getItem('cq_phone_simple')==='1';}catch(_){return false;}}
 function _simpleOn(){return document.documentElement.hasAttribute('data-staff-simple')&&_qPhone();}
 function _simpleTabOk(k){return!_simpleOn()||SIMPLE_TABS.includes(k);}
@@ -59978,7 +60643,7 @@ function renderTeam(){
   const acct=a=>{
     const d=T.edit[a.user_id]||{role:a.role,view:_modIds(a.modules_view),edit:_modIds(a.modules_edit)};
     const secs=_roleTabs(d.role).filter(k=>k!=='custombikes'); // Custom bikes has no chip of its own: it is Sales' (_tmFollow)
-    const inV=k=>!Array.isArray(d.view)||d.view.includes(k),inE=k=>!Array.isArray(d.edit)||d.edit.includes(k);
+    const inV=k=>_tmSees(d.view,k),inE=k=>!Array.isArray(d.edit)||d.edit.includes(k);
     const dis=a.is_me?' disabled':'';
     const chip=(kind,k,on)=>`<button type="button" class="toggle-btn tm-chip${on?' active':''}" aria-pressed="${on}" data-sec="${kind}:${k}"${dis} data-on-click="${_on("_tmToggle",a.user_id,kind,k)}">${esc(_sectionName(k))}</button>`;
     return`<div class="tm-acct" data-acct="${esc(a.user_id)}">
@@ -60016,7 +60681,7 @@ function _tmBar(){
 // and what it may not do, from the role, the two lists and the caps as they stand (an unsaved draft included). Settings is
 // every account's own page and is left out. Read only: who may open what is still the toggles above.
 function _n6uCanHtml(a,d){
-  const secs=_roleTabs(d.role),inV=k=>!Array.isArray(d.view)||d.view.includes(k),inE=k=>!Array.isArray(d.edit)||d.edit.includes(k);
+  const secs=_roleTabs(d.role),inV=k=>_tmSees(d.view,k),inE=k=>!Array.isArray(d.edit)||d.edit.includes(k);
   const sees=secs.filter(inV),ch=sees.filter(inE),all=_staffSections().length,adm=d.role==='admin';
   const names=l=>!l.length?t('tmCanNone'):l.length>=all?t('tmCanEvery'):l.map(_sectionName).join(', ');
   let lim='';
@@ -60574,7 +61239,7 @@ function _ibgCard(d){
   }else if(w.no_account){
     rows=kv(t('ibgMobile'),tel(w.phone))+kv(t('ibgWa'),wa(w.phone))+kv(t('ibgSince'),esc(_ibgDay(w.since)));
   }else{
-    const secs=_roleTabs(w.role),mv=_modIds(w.modules_view),sees=secs.filter(k=>!Array.isArray(mv)||mv.includes(k));
+    const secs=_roleTabs(w.role),mv=_modIds(w.modules_view),sees=secs.filter(k=>_tmSees(mv,k));
     const secTxt=w.role==='door'?t('tmDoorNote'):!sees.length?t('tmCanNone'):sees.length>=_staffSections().length?t('tmCanEvery'):sees.map(_sectionName).join(', ');
     rows=kv(t('tmInviteRole'),esc(_roleLabel(w.role))+(w.part_timer?` · ${esc(t('ibgPartTimer'))}`:''))+kv(t('ibgEmail'),mail(w.email))+kv(t('ibgMobile'),tel(w.phone))+kv(t('ibgWa'),wa(w.phone))
       +kv(t('ibgSince'),esc(_ibgDay(w.since)))+kv(t('tmLastSignIn'),esc(_ibgDay(w.last_sign_in)||t('tmNever')))+kv(t('ibgSections'),esc(secTxt));
@@ -61134,15 +61799,18 @@ function _tmDraft(uid){
   return(T.edit[uid]={role:a.role,view:_modIds(a.modules_view),edit:_modIds(a.modules_edit),caps:c,caps0:c&&{...c}});
 }
 // A list that holds every section the role has is stored as null, "everything it allows".
+// The Saturday ride (2026-12-12) is no role's by itself: a null list ("every section") does not hold it, so a list that
+// names it is always written out.
+function _tmSees(view,k){return Array.isArray(view)?view.includes(k):k!=='satride';}
 function _tmNorm(d){
   const secs=_roleTabs(d.role);
-  if(Array.isArray(d.view)){d.view=d.view.filter(k=>secs.includes(k));if(secs.every(k=>d.view.includes(k)))d.view=null;}
-  if(Array.isArray(d.edit)){d.edit=d.edit.filter(k=>secs.includes(k)&&(!Array.isArray(d.view)||d.view.includes(k)));if(secs.every(k=>d.edit.includes(k)))d.edit=null;}
+  if(Array.isArray(d.view)){d.view=d.view.filter(k=>secs.includes(k));if(!d.view.includes('satride')&&secs.every(k=>k==='satride'||d.view.includes(k)))d.view=null;}
+  if(Array.isArray(d.edit)){d.edit=d.edit.filter(k=>secs.includes(k)&&_tmSees(d.view,k));if(secs.every(k=>d.edit.includes(k)||(k==='satride'&&!_tmSees(d.view,k))))d.edit=null;}
 }
 function _tmToggle(uid,kind,k){
   const d=_tmDraft(uid);if(!d)return;
   const secs=_roleTabs(d.role);
-  const list=Array.isArray(d[kind])?[...d[kind]]:(kind==='edit'&&Array.isArray(d.view)?[...d.view]:[...secs]);
+  const list=Array.isArray(d[kind])?[...d[kind]]:(kind==='edit'&&Array.isArray(d.view)?[...d.view]:secs.filter(x=>x!=='satride'));
   const i=list.indexOf(k);if(i>=0)list.splice(i,1);else list.push(k);
   d[kind]=_tmFollow(list,secs);if(kind==='view'&&Array.isArray(d.edit))d.edit=_tmFollow([...d.edit],secs);_tmNorm(d);renderTeam();
 }
@@ -61161,12 +61829,12 @@ function _tmRole(uid,v){const d=_tmDraft(uid);if(!d)return;const was=d.role;d.ro
 function _tmLists(d){
   if(d.role==='admin'||d.role==='volunteer')return{view:d.view,edit:d.edit};
   if(d.role==='door')return{view:null,edit:null}; // a Door account's lists are the database's own: Bookings to read, nothing to change (20261111180500)
-  const view=Array.isArray(d.view)?d.view:_roleTabs(d.role);
+  const view=Array.isArray(d.view)?d.view:_roleTabs(d.role).filter(k=>k!=='satride');
   return{view:[...view],edit:Array.isArray(d.edit)?[...d.edit]:d.role==='owner'?[]:[...view]}; // the Owner only looks (the database refuses its changes whatever the list)
 }
 // What a Save on an account card changes, for its confirm: the role, the sections it opens and changes, the rights.
 function _scYAccBody(a,d){
-  const secs=k=>Array.isArray(k)?k:_roleTabs(d.role),names=l=>l.length?l.map(_sectionName).join(', '):'—';
+  const secs=k=>Array.isArray(k)?k:_roleTabs(d.role).filter(x=>x!=='satride'),names=l=>l.length?l.map(_sectionName).join(', '):'—';
   const lines=[];
   if(d.role!==a.role)lines.push(`${t('tmRoleFor').replace('{0}',a.email||'')}: ${_roleLabel(_roleNorm(a.role,'frontdesk'))} → ${_roleLabel(d.role)}`);
   if(d.role==='admin'&&a.role!=='admin')lines.push(t('scYAccAdmin'));
@@ -63089,7 +63757,7 @@ function _remWhen(e){const l=S._remLocal&&S._remLocal[e.id];return l||(e.reminde
 // The rows carry reminded_at once the database has it (entryFromDB keeps undefined for a row read without it).
 function _remColOk(){return(S.queue||[]).some(e=>e.remindedAt!==undefined);}
 // ── The sheet ────────────────────────────────────────────────────────────────────────────────────
-function openRemindSheet(sid,kind){
+function openRemindSheet(sid,kind,only){ // only: the bookings to list (the Saturday ride section's "Message the silent ones", 2026-12-12)
   const sess=_sessGet(sid);if(!sess)return;
   if(!_editOk('queue')){toast(t('roMode'),'info');return;}
   if(!kind){const st=_hhmmToMin(String((parseSlots(sess.bike_slots)||{})._time||'').split('-')[0].trim());
@@ -63097,7 +63765,7 @@ function openRemindSheet(sid,kind){
     kind=String(sess.session_date||sid).slice(0,10)===todayStr()&&st!=null&&st-now<=6*60?'2h':'24h';
     if(kind==='2h'&&_n6cRemRows(sid,'late',1).length)kind='late';} // the ride has begun with riders not here: Running late? (BK13), even when every one of them already said so (the list then has nobody to send to)
   {const ae=document.activeElement;S._remRet=ae&&ae!==document.body?ae:null;}
-  S._rem={sid,kind,run:null,lang:{}};
+  S._rem={sid,kind,run:null,lang:{},only:Array.isArray(only)?new Set(only):null};
   _tplLoad().then(()=>{if(S._rem&&S._rem.sid===sid)_remPaint();});
   _remPaint();
 }
@@ -95710,7 +96378,7 @@ function _bootStaffTab(nav){
   let st='';try{st=(nav&&nav.stab)||sessionStorage.getItem('cq_nav_stab')||'';}catch(e){}
   if(st==='logs'){S.histView='log';st='history';}
   if(st==='fnb')st='vendors'; // the section's id until 2026-10-03
-  return['queue','waitlist','sessions','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','customers','community','badgereq','ask','testimonials','surveys','chat','market','results','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
+  return['queue','satride','waitlist','sessions','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','customers','community','badgereq','ask','testimonials','surveys','chat','market','results','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
 }
 // The tab iOS opens for a bike tag (2026-10-09, D15): when a staff tab is already open on this device, the
 // bike goes to it over the 'mm-staff' channel and this tab only says so - nothing is loaded. No answer
@@ -96996,7 +97664,7 @@ function _n6cCoHtml(list){
 // less those who already said on their ticket that they are running late (20261119600100); all: with them, which is how
 // the sheet decides that the ride has begun with riders not here.
 function _n6cRemRows(sid,kind,all){
-  const r=_remTargets(sid);if(kind!=='late')return r;
+  const o=S._rem&&S._rem.sid===sid&&S._rem.only,r=o?_remTargets(sid).filter(e=>o.has(e.id)):_remTargets(sid);if(kind!=='late')return r;
   const d=todayStr(),n=Date.now();return r.filter(e=>_notHere(e,d,n)&&!e.checkedInAt&&(all||!(_rlMin(e)||_srlOn(e))));
 }
 function _n6cLateColOk(){return(S.queue||[]).some(e=>e.lateMsgAt!==undefined);}
@@ -97634,7 +98302,7 @@ function _kbKey(e){
 // G then a letter opens a section (2026-11-06, ST16), on any layout (_kbKey reads an Arabic or Urdu key by its place).
 // The second key must come within a second and a half; a section this account cannot open says so (setStaffTab).
 // The rail's buttons carry the pair as aria-keyshortcuts and in their tooltip, and "?" lists them.
-const N6U_GO={d:'dashboard',b:'queue',q:'waitlist',s:'sessions',l:'lockers',c:'cashier',i:'inventory',w:'workshop',p:'community',r:'badgereq',o:'ambassadors',v:'volunteers',f:'vendors',e:'website',k:'catalog',m:'messages',a:'analytics',h:'history',t:'team',u:'settings'};
+const N6U_GO={d:'dashboard',b:'queue',y:'satride',q:'waitlist',s:'sessions',l:'lockers',c:'cashier',i:'inventory',w:'workshop',p:'community',r:'badgereq',o:'ambassadors',v:'volunteers',f:'vendors',e:'website',k:'catalog',m:'messages',a:'analytics',h:'history',t:'team',u:'settings'};
 let _n6uGAt=0;
 function _n6uChord(k,e){
   if(_n6uGAt&&Date.now()-_n6uGAt<1500){
