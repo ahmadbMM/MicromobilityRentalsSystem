@@ -121,7 +121,7 @@ test.describe('@customer:partner partner places', () => {
     await waitForSb(page);
     await page.evaluate(`S.selEvent='community';goCustomer('register');S.regStep=2;selectSessCard('${SAT}')`);
     await expect(page.locator('#tab-register .mb-full-note')).toHaveText('Our bikes are taken for this ride. Choose one to join the waitlist, or come with your own bike.');
-    await expect(page.locator('#reg-type-wrap-0 button[data-type="Hybrid"]')).toBeEnabled();
+    await expect(page.locator('#reg-type-wrap-0 button[data-type="Any"]')).toBeEnabled(); // "No": a bike of ours (the Saturday ride asks own bike or not, 2026-12-11)
     await expect(page.locator('#reg-type-wrap-0 button[data-type="Own"]')).toBeEnabled();
   });
 
@@ -141,7 +141,7 @@ test.describe('@customer:partner partner places', () => {
     await page.goto('/');
     await waitForSb(page);
     await page.evaluate(`S.selEvent='community';goCustomer('register');S.regStep=2;selectSessCard('${SAT}')`);
-    await expect(page.locator('#reg-type-wrap-0 button[data-type="Hybrid"]')).toBeEnabled();
+    await expect(page.locator('#reg-type-wrap-0 button[data-type="Any"]')).toBeEnabled(); // "No": a bike of ours (the Saturday ride asks own bike or not, 2026-12-11)
     await page.waitForTimeout(300);
     await expect(page.locator('#tab-register .mb-full-note')).toHaveCount(0);
   });
@@ -152,7 +152,7 @@ test.describe('@customer:partner partner places', () => {
     await page.goto('/');
     await waitForSb(page);
     await page.evaluate(`S.selEvent='community';goCustomer('register');S.regStep=2;selectSessCard('${SAT}')`);
-    await expect(page.locator('#reg-type-wrap-0 button[data-type="Hybrid"]')).toBeEnabled();
+    await expect(page.locator('#reg-type-wrap-0 button[data-type="Any"]')).toBeEnabled(); // "No": a bike of ours (the Saturday ride asks own bike or not, 2026-12-11)
     await page.evaluate(`S.regStep=3;_bookRefused({code:'P0001',message:'Our bikes are taken for this ride. You can still join with your own bike.',details:'MEMBER_BIKES_FULL'},_sessGet('${SAT}'))`);
     expect(await page.evaluate('S.regStep')).toBe(2);
     await expect(page.locator('#err-note').filter({ hasText: 'Our bikes are taken' })).toBeVisible();

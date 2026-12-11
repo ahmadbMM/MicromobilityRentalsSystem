@@ -3549,6 +3549,23 @@ only). Migration 20261211210000.
   door reads the card. `bf_at` / `bf_by`, made for that scan, exist and are not written.
   `my_bookings` gives the rider the time and never who. `tests/breakfast-pass.spec.ts`.
 
+
+## The Saturday ride asks "Do you own a bike?" (2026-12-11)
+
+The owner: "in the saturday social ride registration dont ask them for the bike type, change it to a question that asks
+do you own a bike? yes or no, if no just show them a message under it that says come early to get the bike to your
+preference". Migration 20261211230000.
+- `_ownQ(s)` = a ride of kind `saturday`. Its bike step (`renderRegister`, `_oq`) draws the label `ownQ` and two radios,
+  Yes (`data-type="Own"`) and No (`data-type="Any"`), in place of the type pills, and under a No the note `ownNoMsg`
+  (`.own-no-note`). Yes books `Own`; No books `Any`, and staff give the bike at the check-in, which already asks the type.
+- **Any stays staff's everywhere else.** The guards that clear or refuse a rider's `Any` (`setBikeType`, the step's seed,
+  both validations, `_tyOk`) let it through only on `_ownQ`, and only an Any the rider tapped on that ride (`S._ownNo` =
+  the session's id): one carried from the profile, an old booking or another ride is asked again, as is any real type
+  carried onto the Saturday ride. `customer_create_booking` raises PICK_TYPE for Any on every kind but `saturday`.
+- The review and the ticket show no type chip for a Saturday booking with Any (never the word to a rider); staff lists say
+  Any. The "our bikes are taken, own bike only" state (`_mbOnlyOwn`) keeps its own picker. A booking being changed
+  (`isModifyMode`) keeps the old picker too. `tests/saturday-own-bike.spec.ts`.
+
 ## The Waitlist is a section of its own (2026-11-09)
 
 The owner: "make the waitlist as a separate section not under the bookings page". The staff list that was Bookings'

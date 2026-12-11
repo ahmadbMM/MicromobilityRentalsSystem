@@ -19161,3 +19161,4 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp-h{color:var(--neon,#3fc28a);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp-nm{color:var(--night-ink,#fff);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-rl.rq-bfp{color:var(--green-d);margin-inline-end:6px;}
+.own-no-note{margin:8px 0 0;}

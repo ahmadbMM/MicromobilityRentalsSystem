@@ -23,7 +23,7 @@ test('the rider picks a group behind an "i", and the booking carries it', async 
   await page.goto('/');
   await waitForSb(page);
   const rows = await captureBookingRows(page);
-  await page.evaluate(`S.selEvent='community';S.selSession='${SAT}';S.regStep=2;S.regBikeHeights=['175'];S.regBikeTypes=['Road'];setCustTab('register')`);
+  await page.evaluate(`S.selEvent='community';S.selSession='${SAT}';S.regStep=2;S.regBikeHeights=['175'];S.regBikeTypes=['Own'];setCustTab('register')`); // the Saturday ride asks own bike or not (2026-12-11)
 
   const wrap = page.locator('#reg-group-wrap');
   await expect(wrap.locator('[data-rg]')).toHaveText([/Beginners’ group.*20 km/, /Intermediates’ group.*40 km/]);
@@ -226,7 +226,7 @@ test('a booking the server refuses for Any goes back to the bike type', async ({
   await loginCustomer(page, { id: 'c1', name: 'Spec Rider', height: 175 });
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`S.selEvent='community';S.selSession='${SAT}';S.regStep=3;S.regBikeHeights=['175'];S.regBikeTypes=['Road'];S.regRideGroup='beg';S.regRiderNames=['Spec Rider'];S.waiverOk=true;setCustTab('register');submitReg()`);
+  await page.evaluate(`S.selEvent='community';S.selSession='${SAT}';S.regStep=3;S.regBikeHeights=['175'];S.regBikeTypes=['Own'];S.regRideGroup='beg';S.regRiderNames=['Spec Rider'];S.waiverOk=true;setCustTab('register');submitReg()`);
   await expect.poll(() => page.evaluate('S.regStep')).toBe(2);
   await expect(page.locator('#reg-type-wrap-0')).toBeVisible(); // the riders step, where the type is chosen
 });
