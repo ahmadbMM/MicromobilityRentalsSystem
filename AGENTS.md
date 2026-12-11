@@ -4263,6 +4263,42 @@ asked again, and on 2026-10-27 at 20:05 Riyadh the database restarted. The rules
   Supabase's own realtime housekeeping causes. Hand migrations to the user for another time.
 - **Deploys go out after the evening's sessions** where possible: open pages reload for a new build.
 
+### Fewer requests from a rider's page (2026-12-11, migration 20261212090000)
+
+"On peak hours the system is crashing and lagging so much." The logs of 5, 6 and 8 December: 100 to 160 riders opened
+the app within the hour, each page sent about 30 requests in its first minute over 24 functions and tables, and the
+web layer ran out of connections (riders' 3 s statement limit on everything, `PGRST003`, desk check-ins at 4.6 s). The
+same load two days after a restart ran clean, so the server also slows with uptime; its size is the owner's to raise.
+What the page does now, all of it inside `_sbFetch`, so no caller changed:
+
+- **A rider's own reads go several in one request.** Reads named in `_BATCH_RPC`, sent with the public key within
+  `BATCH_WAIT_MS` (40 ms; 8 for a first-screen read) of each other, travel as one `rider_read_batch(p_calls)` of at
+  most `BATCH_MAX` (6: the batch runs under a rider's one 3 s statement limit), and each caller gets its own answer
+  as if it had asked alone (`_batchAdd`, `_batchFlush`). One call that raises is that caller's error (status 400 with
+  the code and message); the server's own refusal (a timeout, no connection) is every caller's. A database without
+  the function, or an answer that is not a batch's, turns it off for the page's life (`_batchOff`); a call the
+  function answers `PGRST202` for is asked alone. Left alone on purpose: a call with a query string
+  (`list_sessions` with its order), a caller's own abort signal, `.single()`, an argument that is an object, and any
+  request carrying a staff sign-in. The function is `security invoker` and granted to `anon` only.
+  **To add a read: its name goes in `_BATCH_RPC`, in `_READ_RPC`, and in `c_ok` in a new migration that replaces the
+  function** (header as in 20261212090000); `tests/rider-read-batch.spec.ts` fails when the lists differ. Only a
+  function that reads.
+- **What every rider gets the same answer to comes from Cloudflare's cache.** `_PUB_GET` (bikes, inventory,
+  queue_public, ride_prices, site_content) and the no-argument functions in `_PUB_RPC` are asked of
+  `/api/pub` (`functions/api/pub.js`), which reads with the public key and keeps the answer 8 s (the first three) or
+  30-60 s. Only on the live address (`PUB_SITE`; `localStorage.cq_edge` '1' / '0' forces it for a test), only for a
+  request sent with the public key, with no `Range` or `Prefer`. `_PUB_LIVE` reads skip it for `PUB_HOLD_MS` after
+  this page saved something (any save but `_PUB_QUIET`'s telemetry) or heard a realtime change (`_pubHold`), which is
+  why the function's time for them must never be longer than `PUB_HOLD_MS`. Anything but the function's own clean
+  answer (it carries `X-Pub`) and the database is asked as before; that query is not tried again on this page, and
+  three failures in a row stop the page trying for five minutes. A new shared read goes in the page's set AND the
+  function's list; nothing that differs by rider, ever (the function ignores who is asking).
+- **More reads are known as reads** (`_READ_RPC`): the wallet, lockers, updates, care, volunteer, learn ladder,
+  circuit and badge-request reads were sent as saves, past the lane, all at once. Each is `STABLE` in the database.
+- **The error log is not written while the server is strained** (`_errLogOk`: not under `_sbCooling()`, and at most
+  five lines a minute from one page). On 8 December 70 devices sent 309 lines in the stall, each holding a
+  connection the reads were waiting for. `cq_errors` on the device still gets every line.
+
 ## Bug hunt fixes (2026-10-28)
 
 The line-by-line hunt of d0e27984 (the owner: "fix them all"). Behaviour that changed on purpose:

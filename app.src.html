@@ -3500,7 +3500,9 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks']);
+const _READ_RPC=new Set(['merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks',
+  // 2026-12-11, each STABLE in the database (it cannot save): the rider's page reads that went out as saves, past the lane
+  'customer_wallet','customer_updates_unread','customer_lockers','customer_locker_offer','customer_care_mine','volunteer_me','learn_ladder','circuit_mine','customer_my_badge_requests','saturday_link_only','survey_public','xp_kind_ratings','public_rider_score','distance_board','rider_read_batch']);
 function _fetchT(input,init){
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const _rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(String((input&&input.url)||input));
@@ -3554,22 +3556,138 @@ function _sbLaneRun(pri,own,run){
     _sbLaneNext();
   });
 }
+// ── Fewer requests from a rider's page (2026-12-11) ─────────────────────────────────────────────
+// "On peak hours the system is crashing and lagging so much." On 5, 6 and 8 December 100 to 160 riders opened the
+// app within the hour, each page asked about 30 things of the database in its first minute, and the web layer ran
+// out of connections: every read timed out, the desk's check-ins with them. Two things here cut that, and no caller
+// changes for either.
+//
+// 1. What every rider gets the same answer to (the bikes, the prices, the site's texts, the stock, the places taken,
+//    the merch drop, the survey) is asked of this site's own /api/pub, which keeps the database's answer in
+//    Cloudflare's cache for a few seconds (functions/api/pub.js). Only on the live address (PUB_SITE; cq_edge '1' /
+//    '0' in localStorage turns it on or off for a test), only for a request sent with the public key, and never for
+//    the three that change by the minute (_PUB_LIVE) within PUB_HOLD_MS of this page saving something or hearing of
+//    a change: a rider never reads an answer older than their own booking. Anything but that function's own clean
+//    answer and the read goes to the database as before; three in a row and the page stops trying for five minutes.
+// 2. A rider's own reads (their rides, profile, wallet, lockers, badges and the rest: _BATCH_RPC) that are asked
+//    within a few hundredths of a second of each other go as ONE request, rider_read_batch (migration
+//    20261212090000), and each caller gets its own answer back as if it had asked alone. A database without the
+//    function, or an answer that is not a batch's, and every call goes alone for the life of the page. The two lists,
+//    here and in the function, are the same; tests/rider-read-batch.spec.ts holds them together. Only a function
+//    that reads goes in them (_READ_RPC).
+const _PUB_GET=new Set(['bikes','inventory','queue_public','ride_prices','site_content']);
+const _PUB_RPC=new Set(['merch_public','survey_public','saturday_link_only','xp_kind_ratings','public_rider_score','badge_weeks','badge_catalog']);
+const _PUB_LIVE=new Set(['bikes','inventory','queue_public']);
+// Saves that change nothing those three show (last-seen stamps, the funnel, the error log): they do not hold the cache off
+const _PUB_QUIET=new Set(['customer_seen','reserve_funnel_add','hub_pulse','error_log','customer_consents','customer_referral','customer_blood_rewards','result_seen']);
+const PUB_HOLD_MS=8000,PUB_MS=8000,PUB_OFF_MS=300000,PUB_SITE='__SITE_ORIGIN__';
+let _pubHoldUntil=0,_pubFails=0,_pubOffUntil=0;
+const _pubBad=new Set();
+function _pubHold(){_pubHoldUntil=Date.now()+PUB_HOLD_MS;}
+function _pubOn(){
+  try{const o=localStorage.getItem('cq_edge');if(o==='1')return true;if(o==='0')return false;}catch(e){}
+  return location.origin===PUB_SITE;
+}
+function _anonReq(h){return (h.get('Authorization')||'').replace(/^Bearer\s+/i,'')===SUPABASE_KEY;}
+// The query to send /api/pub for this read, or '' when the database is to be asked
+function _pubPath(name,m,rpc,url,init){
+  if(Date.now()<_pubOffUntil||!_pubOn())return '';
+  let path;
+  if(rpc){
+    if(!_PUB_RPC.has(name)||/[?#]/.test(url))return '';
+    const b=String((init&&init.body)||'{}').trim();
+    if(b!=='{}'&&b!=='')return '';
+    path='rpc/'+name;
+  }else{
+    if(m!=='GET'||!_PUB_GET.has(name)||url.indexOf('#')>=0)return '';
+    if(_PUB_LIVE.has(name)&&Date.now()<_pubHoldUntil)return '';
+    path=url.slice(url.indexOf('/rest/v1/')+9);
+  }
+  const h=new Headers((init&&init.headers)||undefined);
+  if(!_anonReq(h)||h.get('Range')||h.get('Prefer'))return '';
+  const acc=h.get('Accept')||'',one=acc.indexOf('vnd.pgrst.object')>=0;
+  if(!one&&acc&&acc.indexOf('application/json')<0&&acc.indexOf('*/*')<0)return '';
+  const q=(one?'o=1&':'')+'p='+encodeURIComponent(path);
+  return _pubBad.has(q)?'':q;
+}
+async function _pubTry(q){
+  let tm=0;
+  try{
+    const ac=typeof AbortController!=='undefined'?new AbortController():null;
+    if(ac)tm=setTimeout(()=>{try{ac.abort();}catch(e){}},PUB_MS);
+    const res=await fetch('/api/pub?'+q,{headers:{Accept:'application/json'},cache:'no-store',signal:ac?ac.signal:undefined});
+    if(res.status===200&&res.headers.get('X-Pub')){_pubFails=0;return res;}
+  }catch(e){}finally{clearTimeout(tm);}
+  _pubBad.add(q);
+  if(++_pubFails>=3){_pubFails=0;_pubOffUntil=Date.now()+PUB_OFF_MS;}
+  return null;
+}
+const _BATCH_RPC=new Set(['my_bookings','customer_profile','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','petromin_member','customer_my_badges','customer_my_titles','customer_emergency','customer_about','customer_blood_type','customer_whatsapp','customer_sport','customer_merch','my_results','safety_mine','testimonial_mine','ambassador_mine','results_popup','customer_wallet','customer_updates_unread','customer_lockers','customer_locker_offer','customer_care_mine','volunteer_me','learn_ladder','circuit_mine','customer_my_badge_requests']);
+// Six in one: the batch runs under a rider's one statement limit (3 s). A first-screen read waits 8 ms for company, the rest 40.
+const BATCH_MAX=6,BATCH_WAIT_MS=40,BATCH_FIRST_MS=8;
+let _batchQ=[],_batchT=0,_batchDue=0,_batchOff=false;
+// The call's arguments when it may travel with others, or null when it goes alone
+function _batchArgs(name,url,init){
+  if(_batchOff||!_BATCH_RPC.has(name)||/[?#]/.test(url)||(init&&init.signal))return null;
+  const h=new Headers((init&&init.headers)||undefined);
+  if(!_anonReq(h)||h.get('Prefer')||(h.get('Accept')||'').indexOf('vnd.pgrst')>=0)return null;
+  let a;try{a=JSON.parse(String((init&&init.body)||'{}'));}catch(e){return null;}
+  if(!a||typeof a!=='object'||Array.isArray(a))return null;
+  for(const k in a){const v=a[k];if(v!==null&&typeof v==='object')return null;}
+  return a;
+}
+function _batchAdd(name,a,pri,input,init){
+  return new Promise((res,rej)=>{
+    _batchQ.push({f:name,a,pri,input,init,res,rej});
+    if(_batchQ.length>=BATCH_MAX){_batchFlush();return;}
+    const due=Date.now()+(pri===0?BATCH_FIRST_MS:BATCH_WAIT_MS);
+    if(!_batchT||due<_batchDue){clearTimeout(_batchT);_batchDue=due;_batchT=setTimeout(_batchFlush,Math.max(0,due-Date.now()));}
+  });
+}
+function _batchAlone(e){_sbLaneRun(e.pri,false,()=>_sbFetchOnce(e.input,e.init)).then(e.res,e.rej);}
+function _batchFlush(){
+  clearTimeout(_batchT);_batchT=0;
+  const part=_batchQ;_batchQ=[];
+  if(!part.length)return;
+  if(part.length===1||_batchOff){part.forEach(_batchAlone);return;}
+  const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Accept:'application/json'};
+  const body=JSON.stringify({p_calls:part.map(e=>({f:e.f,a:e.a}))});
+  _sbLaneRun(part.some(e=>e.pri===0)?0:1,false,()=>_sbFetchOnce(SUPABASE_URL+'/rest/v1/rpc/rider_read_batch',{method:'POST',headers,body})).then(async res=>{
+    let out=null,txt='';
+    try{txt=await res.text();out=JSON.parse(txt);}catch(e){}
+    if(res.ok&&Array.isArray(out)&&out.length===part.length){
+      part.forEach((e,i)=>{
+        const o=out[i]||{};
+        if(o.e&&o.e.code==='PGRST202'){_batchAlone(e);return;} // the function does not know this one: it is asked the old way
+        e.res(new Response(JSON.stringify(o.e?o.e:(o.v===undefined?null:o.v)),{status:o.e?400:200,headers:{'Content-Type':'application/json; charset=utf-8'}}));
+      });
+      return;
+    }
+    // A database the migration has not reached (404, PGRST202), or an answer that is not a batch's: alone, for this page's life
+    if(res.ok||res.status===404||(out&&out.code==='PGRST202')){_batchOff=true;part.forEach(_batchAlone);return;}
+    // The server's own refusal (a timeout, no connection): each caller gets it, as each would have alone
+    part.forEach(e=>e.res(new Response(txt,{status:res.status,statusText:res.statusText,headers:{'Content-Type':res.headers.get('Content-Type')||'application/json'}})));
+  },err=>{part.forEach(e=>e.rej(err));});
+}
 function _sbFetch(input,init){
   const url=String((input&&input.url)||input);
   if(url.indexOf('/rest/v1/')<0)return _sbFetchOnce(input,init); // sign-in, files and functions go as before
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(url);
-  if(m!=='GET'&&m!=='HEAD'&&!(rpc&&_READ_RPC.has(rpc[1]))){_sbSame.clear();return _sbFetchOnce(input,init);} // a save goes at once; a read sent before it is not shared after it
   const name=rpc?rpc[1]:((/\/rest\/v1\/([^/?#]+)/.exec(url)||[])[1]||'');
+  if(m!=='GET'&&m!=='HEAD'&&!(rpc&&_READ_RPC.has(rpc[1]))){_sbSame.clear();if(!_PUB_QUIET.has(name))_pubHold();return _sbFetchOnce(input,init);} // a save goes at once; a read sent before it is not shared after it, nor answered from the cache
   let pri=_SB_FIRST.has(name)?0:1;
   if(name==='staff_sync')pri=/"p_table"\s*:\s*"queue_entries"/.test(String((init&&init.body)||''))?0:1; // the bookings first, the riders and their tags after
   const own=!!(init&&init.signal);
-  if(m==='POST'||own)return _sbLaneRun(pri,own,()=>_sbFetchOnce(input,init));
+  if(rpc){const a=_batchArgs(name,url,init);if(a)return _batchAdd(name,a,pri,input,init);}
+  const pub=own?'':_pubPath(name,m,rpc,url,init);
+  const go=pub?async()=>(await _pubTry(pub))||_sbFetchOnce(input,init):()=>_sbFetchOnce(input,init);
+  if(m==='POST'||own)return _sbLaneRun(pri,own,go);
   const h=new Headers((init&&init.headers)||undefined);
   const key=m+' '+url+'\n'+['authorization','accept','prefer','range','accept-profile'].map(k=>h.get(k)||'').join('\n');
   const was=_sbSame.get(key);
   if(was&&Date.now()-was.at<1000)return was.p.then(r=>r.clone());
-  const p=_sbLaneRun(pri,false,()=>_sbFetchOnce(input,init));
+  const p=_sbLaneRun(pri,false,go);
   const rec={p,at:Date.now()};_sbSame.set(key,rec);
   p.then(()=>{},()=>{}).then(()=>{if(_sbSame.get(key)===rec)_sbSame.delete(key);});
   return p.then(r=>r.clone());
@@ -96532,6 +96650,7 @@ function _rtCustWait(){
   return true;
 }
 function _rtApply(){
+  _pubHold();
   if(_rtDebounce)clearTimeout(_rtDebounce);
   _rtDebounce=setTimeout(async()=>{
     if(document.hidden)return; // visibilitychange catches us up — keep _rtWantFull for it
@@ -96644,6 +96763,7 @@ function _rtMergeRow(payload){
   return false;
 }
 function _onRt(payload){
+  _pubHold(); // something changed: the next reads of the bikes, the stock and the places come from the database
   if(!payload)return _rtApply();
   if(payload.table==='locker_rentals'||payload.table==='lockers'){if(S.view==='staff')_lkRt();return;} // the evenings shown are read again (2026-11-09)
   // A bike's status is drawn on a customer's device only in My Rides (their own bike at the
@@ -98136,11 +98256,22 @@ function _errSrc(src){
     return String(src||'')+' @'+tab+' b='+_buildTag()+' d='+(typeof _deviceId==='function'?String(_deviceId()).slice(0,10):'')+(op?' op='+String(op).slice(0,24):'');
   }catch(e){return String(src||'');}
 }
+// The error log is not written while the server is strained, and at most five lines a minute from one page
+// (2026-12-11). In the stall of 8 December 70 devices sent 309 lines, each waiting eight seconds and more for a
+// connection the riders' own reads were waiting for: the failures being logged were the overload itself. The
+// device's own list (cq_errors) still gets every line.
+let _errLogN=0,_errLogAt=0;
+function _errLogOk(){
+  if(_sbCooling())return false;
+  const now=Date.now();
+  if(now-_errLogAt>60000){_errLogAt=now;_errLogN=0;}
+  return ++_errLogN<=5;
+}
 function _logError(msg,src,silent){
   msg=String(msg||'error').slice(0,500);src=String(src||'');
   try{const a=JSON.parse(localStorage.getItem('cq_errors')||'[]');a.push({t:new Date().toISOString(),msg,src});while(a.length>50)a.shift();localStorage.setItem('cq_errors',JSON.stringify(a));}catch(e){}
   try{console.error(msg,src);}catch(e){}
-  try{if(typeof sb!=='undefined'&&sb)sb.from('error_log').insert({at:new Date().toISOString(),msg,src:_errSrc(src),ua:(navigator.userAgent||'').slice(0,200)}).then(()=>{},()=>{});}catch(e){}
+  try{if(typeof sb!=='undefined'&&sb&&_errLogOk())sb.from('error_log').insert({at:new Date().toISOString(),msg,src:_errSrc(src),ua:(navigator.userAgent||'').slice(0,200)}).then(()=>{},()=>{});}catch(e){}
   // Proactive alert ping (no-op unless the DISCORD_WEBHOOK env var is set on the Pages project). Heavily throttled.
   try{const now2=Date.now();if(navigator.onLine!==false&&now2-_errPingAt>120000){_errPingAt=now2;fetch('/api/log-error',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,src,ua:(navigator.userAgent||'').slice(0,160)})}).then(()=>{},()=>{});}}catch(e){}
   if(silent)return; // telemetry-only callers (auth failures) already show their own message
