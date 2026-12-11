@@ -19175,6 +19175,59 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-rl.rq-bfp{color:var(--
 #tab-forgotpw .fpw-more{font-size:var(--sf-fs-sm);color:var(--muted);padding:4px 2px;}
 @media (max-width:480px){#tab-forgotpw .fpw-row{flex-wrap:wrap;}#tab-forgotpw .fpw-go{flex:1 1 100%;}}
 
+
+/* ════ HOME (the owner's picks, 2026-12-11: the Agenda layout) ════════════════════════════════════════════════════════
+   The rider's next booking, the next open ride and the dates coming up; then every experience as a row in its kind's
+   theme (the drawing across the row, the band's colour under the name, as the list's cards wear it since 2026-12-10);
+   the one-off events' own cards; one sideways row for the collection, the survey, free rides and featured dates.
+   Two columns from 900px. */
+body:not(.view-staff) #land-events .hx{display:grid;grid-template-columns:minmax(0,1fr);column-gap:40px;}
+body:not(.view-staff) #land-events .hx>*{min-width:0;}
+body:not(.view-staff) #land-events .hx-a>.landing-events-title:first-child,body:not(.view-staff) #land-events .hx-1>.hx-b>.landing-events-title:first-child{margin-top:4px;}
+body:not(.view-staff) #land-events .hx-a:empty{display:none;}
+@media (min-width:900px){
+  body:not(.view-staff) #land-events .hx:not(.hx-1){grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;}
+  body:not(.view-staff) #land-events .hx:not(.hx-1)>.hx-b>.landing-events-title:first-child{margin-top:4px;}
+  body:not(.view-staff) #land-events .hx>.hx-fy,body:not(.view-staff) #land-events .hx>.lq-skel{grid-column:1/-1;}
+}
+/* Coming up: a date, what it is, when; the kind's mark on its tint at the row's end */
+body:not(.view-staff) .hx-up{display:flex;flex-direction:column;}
+body:not(.view-staff) .hx-d{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer;}
+body:not(.view-staff) .hx-up>div:last-child>.hx-d{border-bottom:0;}
+body:not(.view-staff) .hx-d-day{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;line-height:1.15;}
+body:not(.view-staff) .hx-d-day span{font-size:var(--fs-12);font-weight:600;color:var(--ink-2);}
+body:not(.view-staff) .hx-d-day b{font-size:var(--fs-20);font-weight:700;font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .hx-d-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+body:not(.view-staff) .hx-d-t{font-size:var(--fs-15);font-weight:600;overflow-wrap:anywhere;}
+body:not(.view-staff) .hx-d-s{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--fs-13);color:var(--ink-2);font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .hx-d-k{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r-chip);background:var(--k-tint,var(--card-2));color:var(--k-ink,var(--ink));}
+/* an experience: its theme across the row */
+body:not(.view-staff) .hx-xs{display:flex;flex-direction:column;gap:10px;}
+body:not(.view-staff) .hx-xw{position:relative;display:flex;min-width:0;}
+body:not(.view-staff) .hx-x{position:relative;isolation:isolate;overflow:hidden;flex:1;min-width:0;min-height:76px;display:flex;align-items:center;padding:12px 16px;padding-inline-end:58px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--kb,var(--card));color:var(--ko,var(--ink));font:inherit;text-align:start;cursor:pointer;box-shadow:var(--pl-1);}
+body:not(.view-staff) .hx-x>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
+body:not(.view-staff) .hx-x>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 80%,transparent) 46%,transparent 78%);}
+html[dir="rtl"] body:not(.view-staff) .hx-x.ev-workshop>.k-art::after{transform:scaleX(-1);}
+body:not(.view-staff) .hx-x-c{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:74%;}
+body:not(.view-staff) .hx-x-t{font-size:var(--fs-17);font-weight:700;line-height:1.2;overflow-wrap:anywhere;transform:skewX(var(--k-lean,0deg));transform-origin:0 100%;}
+:is(html[lang="ar"],html[lang="ur"]) body:not(.view-staff) .hx-x-t{transform:none;line-height:1.45;}
+body:not(.view-staff) .hx-x-s{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:var(--fs-13);font-weight:500;font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .hx-x-s .mo-mark{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-13);font-weight:600;color:inherit;}
+body:not(.view-staff) .hx-x.hx-lead{min-height:108px;align-items:flex-end;}
+body:not(.view-staff) .hx-x.hx-lead .hx-x-t{font-size:var(--fs-20);}
+body:not(.view-staff) .hx-i{position:absolute;z-index:1;top:50%;inset-inline-end:8px;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-pill);background:color-mix(in srgb,var(--kb,var(--card)) 70%,transparent);color:var(--ko,var(--ink));cursor:pointer;}
+body:not(.view-staff) .hx-x:focus-visible,body:not(.view-staff) .hx-i:focus-visible,body:not(.view-staff) .hx-d:focus-visible{outline:3px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) .hx-x:active{transform:scale(.99);}
+@media (prefers-reduced-motion:reduce){body:not(.view-staff) .hx-x:active{transform:none;}}
+body:not(.view-staff) #land-events .hx-evs{margin-top:14px;}
+/* For you: one row, swiped sideways; every card the same width and height. Gone while it holds nothing. */
+body:not(.view-staff) .hx-fy:not(:has(.hx-fy-row button,.hx-fy-row .fr-card)){display:none;}
+body:not(.view-staff) .hx-fy-row{display:flex;align-items:stretch;gap:12px;margin:-4px -16px -8px;padding:4px 16px 12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none;}
+body:not(.view-staff) .hx-fy-row::-webkit-scrollbar{display:none;}
+body:not(.view-staff) .hx-fy-row>#land-free-rides{display:contents;}
+body:not(.view-staff) .hx-fy-row>:not(#land-free-rides),body:not(.view-staff) .hx-fy-row>#land-free-rides>*{flex:0 0 min(86%,360px);width:auto;max-width:none;margin:0;scroll-snap-align:start;}
+body:not(.view-staff) .hx-fy-row:focus-visible{outline:3px solid var(--go);outline-offset:2px;}
+
 /* ── The Saturday ride: a section of its own (2026-12-12; the part staff-parts/satride.js) ──────────────────────────────
    One row design for a rider, tuned by stage and by screen: a phone (up to 640px) shows a two-line card with one action
    and the menu, and the row's second line when tapped; from 641px the list sits beside a panel and the row carries its

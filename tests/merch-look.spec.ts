@@ -71,7 +71,7 @@ const box = (page: Page) => page.locator('#mch-page .mch-box');
 test.describe('@customer:merch the merch page look', () => {
   test('a look: words, banner, accent, item words and pictures, colour label, hidden pickup, switches', async ({ page }) => {
     await rider(page, newDb({ pub: pub(LOOK, TEE_LOOK) }));
-    const card = page.locator('#land-events > .mch-card');
+    const card = page.locator('#land-events .mch-card');
     await expect(card).toHaveClass(/mch-acc-orange/);
     await expect(card.locator('.mch-card-title')).toHaveText('Spec Card');
     await expect(card.locator('.mch-card-meta')).toHaveText('Spec card words');
@@ -128,7 +128,7 @@ test.describe('@customer:merch the merch page look', () => {
 
   test('an empty look is the page as built; a banner off the allow-list is dropped', async ({ page }) => {
     await rider(page, newDb({ pub: pub({ hero: 'https://evil.example/banner.webp', accent: 'pink' }) }));
-    const card = page.locator('#land-events > .mch-card');
+    const card = page.locator('#land-events .mch-card');
     await expect(card.locator('.mch-card-title')).toHaveText('MMC x KAUST');
     await expect(card.locator('.mch-card-kick')).toHaveText('New collection');
     await expect(card).not.toHaveClass(/mch-acc/);

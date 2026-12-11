@@ -33,7 +33,7 @@ test.describe('Blood Donation free ride code', () => {
 
   test('no code, no card', async ({ page }) => {
     await boot(page, []);
-    await expect(page.locator('#land-events .landing-events-grid')).toBeVisible();
+    await expect(page.locator('#land-events .hx-xs')).toBeVisible();
     await expect(page.locator('.fr-card')).toHaveCount(0);
   });
 

@@ -40,7 +40,7 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
 
   test('switch off: no timer, no card, no date, no way in', async ({ page }) => {
     await custBoot(page, {}, true, false);
-    await expect(page.locator('#land-events .landing-events-grid')).toBeVisible();
+    await expect(page.locator('#land-events .hx-xs')).toBeVisible();
     await expect(page.locator('.t1-hero')).toHaveCount(0);
     await page.evaluate(`selectEvent('community')`);
     await expect(page.locator('#tab-register .sess-card').first()).toBeVisible();

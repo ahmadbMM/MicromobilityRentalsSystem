@@ -17,47 +17,20 @@ async function open(page: Page, fx: Record<string, unknown>) {
 }
 
 test.describe('@customer:landing the home in a fixed order', () => {
-  test('the next ride to book sits above the tiles, and the promo blocks never above it', async ({ page }) => {
+  test('the next ride to book sits above the experiences, and the promo row never above them', async ({ page }) => {
     await open(page, { sessions: [jcc] });
-    const order = await page.evaluate(`[...document.getElementById('land-events').children].map(e=>e.id||e.className.split(' ')[0])`) as string[];
-    expect(order.indexOf('land-next')).toBeGreaterThan(-1);
-    expect(order.indexOf('land-next')).toBeLessThan(order.indexOf('landing-events-title'));
-    expect(order.indexOf('landing-events-title')).toBeLessThan(order.indexOf('landing-events-grid'));
-    for (const promo of ['mch-card', 'svy-card', 'land-free-rides', 'feat-land']) {
-      const i = order.indexOf(promo);
-      if (i > -1) expect(i).toBeGreaterThan(order.indexOf('landing-events-grid'));
-    }
-    await expect(page.locator('#land-more')).toHaveCount(0); // few tiles: no row
+    // the home of 2026-12-11: the next ride in the first column, the experiences after it, the promo row last
+    const order = await page.evaluate(`[...document.querySelectorAll('#land-events :is(#land-next,.hx-xs,.hx-fy)')].map(e=>e.id||e.className.split(' ')[0])`) as string[];
+    expect(order).toEqual(['land-next', 'hx-xs', 'hx-fy']);
+    await expect(page.locator('#land-more')).toHaveCount(0); // the cap and its row went with the tiles (2026-12-11)
     await page.locator('#land-next').click();
     await page.waitForFunction(`S.view==='customer'&&S.custTab==='register'&&S.selEvent==='jcc'`);
   });
 
   test('a ride the rider already holds is not offered as the next one', async ({ page }) => {
     await open(page, { sessions: [jcc], queue_entries: [{ id: 'q1', name: 'Spec Rider', customer_id: 'c1', session_id: 's1', session_date: '2099-01-09', session_day: 'Friday', status: 'waiting', queue_num: 4, price: 75, type_preference: 'Hybrid', registered_at: '2098-12-01T10:00:00Z' }] });
-    await expect(page.locator('#land-events .landing-event-card.ev-jcc')).toHaveCount(1);
+    await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
     await expect(page.locator('#land-next')).toHaveCount(0);
-  });
-
-  test('past the cap the tiles wait behind one row, the circuit always shown; the row opens them all', async ({ page }) => {
-    await open(page, { sessions: [jcc] });
-    // the rule itself, on any number of tiles
-    expect(await page.evaluate(`_landCap(['a','b','c','d'])`)).toEqual(['a', 'b', 'c', 'd']);
-    expect(await page.evaluate(`_landCap(['a','b','c','d','e','f ev-jcc'])`)).toEqual(['a', 'b', 'c', 'f ev-jcc']);
-    expect(await page.evaluate(`_landCap(['a','b ev-jcc','c','d','e','f'])`)).toEqual(['a', 'b ev-jcc', 'c', 'd']);
-    // on the page: more events live than the cap
-    await page.evaluate(`(()=>{const live=()=>true;window._eventsLive=live;window._runHerLive=live;window._vlLive=live;window._showSnd96=live;renderLandingAvail();})()`);
-    const cards = page.locator('#land-events .landing-events-grid > *');
-    const row = page.locator('#land-more');
-    if (await row.count()) {
-      await expect(cards).toHaveCount(4);
-      await expect(page.locator('#land-events .landing-events-grid .ev-jcc')).toHaveCount(1);
-      await expect(row).toHaveCount(1);
-      await row.click();
-      await expect(row).toHaveCount(0);
-      expect(await cards.count()).toBeGreaterThan(4);
-    } else {
-      expect(await cards.count()).toBeLessThanOrEqual(4);
-    }
   });
 });
 

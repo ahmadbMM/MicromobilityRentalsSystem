@@ -37,22 +37,18 @@ const sheet = (page: Page) => page.locator('#bike-info-modal .ev-info');
 const row = (page: Page, id: string) => page.locator(`#sc-${id}`);
 
 test.describe('@customer:experiences the Experiences card, its list and the Saturday ride', () => {
-  test('the card leads, holds a mark per kind on its books and no lockup, and says About and See dates', async ({ page }) => {
+  // Home of 2026-12-11: the one Experiences card became a row per kind on its books, each in its theme.
+  test('home: a row per kind on the books, each with its drawing and its Details', async ({ page }) => {
     await boot(page);
-    const first = page.locator('#land-events .landing-events-grid > .lec-wrap').first();
-    await expect(first.locator('.landing-event-card')).toHaveClass(/\bev-community\b/);
-    await expect(first.locator('.lec2-logo')).toHaveCount(0);
-    const marks = first.locator('.lec-marks .lec-mk');
-    await expect(marks).toHaveCount(3);
-    expect(await marks.evaluateAll((els) => els.map((e) => (/\bev-(\w+)/.exec(e.className) || [])[1]))).toEqual(['saturday', 'swim', 'petromin']);
-    await expect(first.locator('.lec-marks')).toHaveAttribute('aria-label', 'Saturday Social Ride · Triathlon Pool Session · Petromin night');
     await expect.poll(() => page.evaluate('!!(S._infoMem&&!S._infoMem.busy)')).toBe(true);
     await page.evaluate('renderLandingAvail()');
-    await expect(page.locator('#land-events .lec-about.ab-community')).toHaveText('About');
-    await expect(page.locator('#land-events .lec-about.ab-jcc')).toHaveText('About this event'); // the other cards keep theirs
-    await page.locator('#land-events .lec-about.ab-community').click();
-    await expect(sheet(page).locator('.ev-info-kick')).toHaveText('About');
-    await expect(sheet(page).getByRole('button', { name: 'See dates' })).toBeVisible();
+    const rows = page.locator('#land-events .hx-xs .hx-x:not(.ev-jcc)');
+    expect((await rows.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.hx))).sort()).toEqual(['petromin', 'saturday', 'swim']);
+    await expect(page.locator('#land-events .hx-x .k-art')).toHaveCount(4); // the circuit's too
+    await expect(page.locator('#land-events .landing-event-card.ev-community')).toHaveCount(0);
+    await expect(page.locator('#land-events .hx-i.ev-jcc')).toHaveAttribute('aria-label', /Open Sports Day/);
+    await page.locator('#land-events .hx-i.ev-saturday').click();
+    await expect(sheet(page)).toBeVisible();
   });
 
   test('the list: the band, Date on a mixed list, the kind switch, each kind on its row', async ({ page }) => {

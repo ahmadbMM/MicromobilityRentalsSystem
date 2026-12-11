@@ -64,9 +64,9 @@ test.describe('@customer:members no head counts for customers', () => {
     };
     await clean('#hub-body');
     await page.evaluate(`goLanding()`);
-    await expect(page.locator('#land-events .landing-event-card.ev-community')).toHaveCount(1);
+    await expect(page.locator('#land-events .hx-xs .hx-x').first()).toBeVisible();
     await clean('#view-landing');
-    await page.locator('#land-events .landing-event-card.ev-community').click();
+    await page.evaluate(`selectEvent('community')`);
     await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent]')).toEqual(['customer', 'register', 'community']);
     await expect(page.locator('#tab-register .sess-card').first()).toBeVisible();
     await clean('#tab-register');

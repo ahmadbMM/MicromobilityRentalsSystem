@@ -41,9 +41,9 @@ test('once the ride is over the card is gone, and the other two stay', async ({ 
   await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
   await page.goto('/');
   await waitForSb(page);
-  await expect(page.locator('#land-events .landing-event-card.ev-jcc')).toBeVisible();
+  await expect(page.locator('#land-events .hx-x.ev-jcc')).toBeVisible();
   await expect(page.locator('#land-events .landing-event-card.ev-snd96')).toHaveCount(0);
-  await expect(page.locator('#land-events .landing-event-card')).toHaveCount(2);
+  await expect(page.locator('#land-events .hx-xs .hx-x')).toHaveCount(2);
 });
 
 test('the ride is open to everyone: no members gate between the card and the sessions', async ({ page }) => {

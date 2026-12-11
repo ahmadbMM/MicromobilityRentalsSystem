@@ -160,30 +160,25 @@ test.describe('@customer:reserve XL06-B no count of places on a customer screen'
 test.describe('@customer:landing XG10 the Open Sports Day card reads its line from the dates', () => {
   test('"Next: Tue 1 Dec · 9 PM", in the page\'s language; with no open date, no line; the Experiences card keeps its marks', async ({ page }) => {
     await boot(page);
-    const line = page.locator('#land-events .landing-event-card.ev-jcc .lec-meta');
-    await expect(line).toHaveText('Next: Tue 1 Dec · 9 PM');
+    const line = page.locator('#land-events .hx-x.ev-jcc .hx-x-s');
+    await expect(line).toHaveText('Today · 9 PM'); // the row says the day alone, in words when it is today (Home, 2026-12-11)
     await expect(page.locator('#land-events')).not.toContainText('Sun & Tue');
-    // the Experiences card: its kind marks, no date
-    const xp = page.locator('#land-events .landing-event-card.ev-community');
-    await expect(xp.locator('.lec-marks')).toHaveCount(1);
-    await expect(xp).not.toContainText(/Next:|\bDec\b/);
     // tonight's ride over and the next one closed: the following open night; none open: no line
     await page.evaluate(`S.sessions=S.sessions.filter(s=>s.id!=='${TUE.id}');renderLandingAvail()`);
-    await expect(line).toHaveText('Next: Sun 6 Dec · 9 PM');
+    await expect(line).toHaveText('Sun 6 Dec · 9 PM');
     await page.evaluate(`S.sessions=S.sessions.filter(s=>s.event_kind==='community');renderLandingAvail()`);
-    await expect(page.locator('#land-events .landing-event-card.ev-jcc')).toHaveCount(1);
+    await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
     await expect(line).toHaveCount(0);
   });
 
   test('Arabic and Spanish build it with their own words and Latin digits', async ({ page }) => {
     await boot(page, { lang: 'ar' });
-    const line = page.locator('#land-events .landing-event-card.ev-jcc .lec-meta');
-    await expect(line).toContainText('الثلاثاء');
-    await expect(line).toContainText('1 ديسمبر');
+    const line = page.locator('#land-events .hx-x.ev-jcc .hx-x-s');
+    await expect(line).toContainText('اليوم');
     await expect(line).toContainText('9 م');
     await expect(line).not.toContainText(/[٠-٩]/);
     await page.evaluate(`setLang('es')`);
-    await expect(line).toHaveText(/^Siguiente: mar\.? 1 dic\.? · 9 PM$/);
+    await expect(line).toHaveText('Hoy · 9 PM');
   });
 });
 
@@ -301,7 +296,7 @@ test.describe('@customer:shell XG15 the chat button never covers content', () =>
     // the picker: at the page's end no event card lies under the button
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const f = (await fab.boundingBox())!;
-    for (const c of await page.locator('#land-events .landing-event-card, #land-events .lec-about').all()) {
+    for (const c of await page.locator('#land-events .landing-event-card, #land-events .lec-about, #land-events .hx-x').all()) {
       const r = (await c.boundingBox())!;
       expect(r.y + r.height <= f.y || r.x + r.width <= f.x || r.y >= f.y + f.height, 'clear of the chat button').toBe(true);
     }
@@ -351,13 +346,13 @@ test.describe('@customer:a11y XG17 touch areas of 44px, type of 12px', () => {
   test('the About links, the "i" beside a bike type, the review\'s type', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await boot(page);
-    const abouts = page.locator('#land-events .lec-about');
-    await expect(abouts).toHaveText(['About', 'About this event']);
+    const abouts = page.locator('#land-events .hx-i'); // the round "i" on each row (Home, 2026-12-11)
+    expect(await abouts.count()).toBeGreaterThan(1);
     for (const a of await abouts.all()) {
       const r = (await a.boundingBox())!;
       expect(r.height).toBeGreaterThanOrEqual(44);
       expect(r.width).toBeGreaterThanOrEqual(44);
-      const card = (await a.locator('xpath=..').locator('.landing-event-card').boundingBox())!;
+      const card = (await a.locator('xpath=..').locator('.hx-x').boundingBox())!;
       expect(r.y + r.height, 'inside its card').toBeLessThanOrEqual(card.y + card.height);
     }
     // the riders step: the "i" beside each bike type
@@ -380,7 +375,7 @@ test.describe('@customer:a11y XG17 touch areas of 44px, type of 12px', () => {
   test('the members pop-up\'s close mark', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await boot(page, { member: false });
-    await page.locator('#land-events .landing-event-card.ev-community').click();
+    await page.evaluate(`selectEvent('community')`);
     const boxEl = page.locator('#confirm-modal .cm-box');
     await expect(boxEl.locator('#cm-title')).toHaveText('Community members only');
     const x = boxEl.locator('.x-close'), r = (await x.boundingBox())!, b = (await boxEl.boundingBox())!;
@@ -421,11 +416,11 @@ test.describe('@customer:reserve XG19 members only is said on the card', () => {
   const mark = (root: ReturnType<Page['locator']>) => root.locator('.mo-mark');
   test('a member: the Experiences card, a Featured card and each members-only date carry a lock and "Community members"', async ({ page }) => {
     await boot(page);
-    const xp = page.locator('#land-events .landing-event-card.ev-community');
+    const xp = page.locator('#land-events .hx-x.ev-saturday'); // a members-only row (Home, 2026-12-11)
     await expect(mark(xp)).toHaveText('Community members');
     await expect(mark(xp).locator('svg.cu-ic')).toHaveCount(1);
     expect(parseFloat(await mark(xp).evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
-    await expect(mark(page.locator('#land-events .landing-event-card.ev-jcc'))).toHaveCount(0);
+    await expect(mark(page.locator('#land-events .hx-x.ev-jcc'))).toHaveCount(0);
     await expect(mark(page.locator('#land-events .feat-card.feat-yg'))).toHaveText('Community members');
     expect(parseFloat(await mark(page.locator('#land-events .feat-card.feat-yg')).evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
     await expect(mark(page.locator('#land-events .feat-card.feat-kt'))).toHaveCount(0); // the race is everyone's
@@ -451,7 +446,7 @@ test.describe('@customer:reserve XG19 members only is said on the card', () => {
 
   test('someone who is not a member reads it on the Experiences card before the tap, in Arabic too', async ({ page }) => {
     await boot(page, { member: false });
-    const xp = page.locator('#land-events .landing-event-card.ev-community');
+    const xp = page.locator('#land-events .hx-x.ev-saturday'); // a members-only row (Home, 2026-12-11)
     await expect(mark(xp)).toHaveText('Community members');
     await expect(mark(xp).locator('svg.cu-ic')).toHaveCount(1);
     await page.evaluate(`setLang('ar')`);

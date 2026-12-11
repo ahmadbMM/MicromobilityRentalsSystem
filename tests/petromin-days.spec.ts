@@ -30,7 +30,7 @@ const card = (page: Page) => page.locator('#land-events .landing-event-card.ev-p
 test.describe('@customer:petromin Petromin Days', () => {
   test('a rider without the Petromin tag never sees the card', async ({ page }) => {
     await custBoot(page);
-    await expect(page.locator('#land-events .landing-event-card.ev-jcc')).toBeVisible();
+    await expect(page.locator('#land-events .hx-x.ev-jcc')).toBeVisible();
     await expect(card(page)).toHaveCount(0);
   });
 
@@ -90,7 +90,7 @@ test.describe('@customer:petromin Petromin Days', () => {
   test('a community member keeps the Petromin nights inside MicroMobility Experiences', async ({ page }) => {
     await custBoot(page, { 'rpc:community_member': true });
     await expect(card(page)).toHaveCount(0);
-    await page.locator('#land-events .landing-event-card.ev-community').click();
+    await page.evaluate(`selectEvent('community')`);
     await expect.poll(() => page.evaluate('S.selEvent')).toBe('community');
     await expect(page.locator(`#tab-register .sess-card[data-on-click*="${PW}"]`)).toHaveCount(1);
     expect(await page.evaluate(`_evOf(_sessDisp('${PW}'))`)).toBe('community');

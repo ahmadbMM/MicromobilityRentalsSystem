@@ -73,7 +73,7 @@ async function rider(page: Page, db: Db, o: { signedIn?: boolean; url?: string; 
   await page.goto(o.url ?? '/');
   await waitForSb(page);
 }
-const card = (page: Page) => page.locator('#land-events > .svy-card');
+const card = (page: Page) => page.locator('#land-events .svy-card');
 const popup = (page: Page) => page.locator('#svy-pop .svy-pop');
 const box = (page: Page) => page.locator('#svy-page .svy-box');
 const head = (page: Page) => box(page).locator('.svy-q .svy-q-l');
@@ -92,7 +92,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     const db = newDb();
     await rider(page, db);
     await expect(card(page)).toBeVisible();
-    await expect(page.locator('#land-events > .landing-events-grid ~ .svy-card')).toHaveCount(1); // under the event tiles (the home's fixed order, 2026-12-08)
+    await expect(page.locator('#land-events .hx-fy-row > .svy-card')).toHaveCount(1); // in the For you row (Home, 2026-12-11)
     await expect(card(page)).toContainText('Rider survey 2026');
     await expect(card(page)).toContainText('12 questions · about 5 min'); // the member version's numbers
     await expect(popup(page)).toBeVisible();
@@ -157,9 +157,9 @@ test.describe('@customer:survey the card and the pop-up', () => {
   test('the collection and the survey never pop together: the card sits under the collection\'s, and the second pop-up waits for the first', async ({ page }) => {
     const db = newDb();
     await rider(page, db, { merch: true });
-    await expect(page.locator('#land-events > .mch-card')).toBeVisible();
+    await expect(page.locator('#land-events .mch-card')).toBeVisible();
     await expect(card(page)).toBeVisible();
-    await expect(page.locator('#land-events > .landing-events-grid ~ .mch-card + .svy-card')).toHaveCount(1); // under the event tiles (2026-12-08), the collection first
+    await expect(page.locator('#land-events .hx-fy-row > .mch-card + .svy-card')).toHaveCount(1); // in the For you row, the collection first
     const up = () => page.evaluate(`[!!document.querySelector('#mch-pop .mch-pop'),!!document.querySelector('#svy-pop .svy-pop')]`) as Promise<boolean[]>;
     await expect.poll(async () => (await up()).filter(Boolean).length).toBe(1);
     for (let i = 0; i < 6; i++) { await page.evaluate(`renderLandingAvail()`); expect((await up()).filter(Boolean).length).toBe(1); } // repaints never add the other

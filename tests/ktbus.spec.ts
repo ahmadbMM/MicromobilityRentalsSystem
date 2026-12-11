@@ -97,7 +97,7 @@ test.describe('@customer:ktbus KAUST Triathlon Transport', () => {
       phone: '+966500000001', type_preference: 'None', size: '', status: 'waiting', paid: false, price: 0,
       registered_at: '2099-11-22T10:00:00Z', customer_id: 'c1', tri_race: 'oly', race_reg: 'yes' };
     await custBoot(page, { 'rpc:my_bookings': [tri], queue_entries: [tri] }, false);
-    await expect(page.locator('#land-events .landing-events-grid')).toBeVisible();
+    await expect(page.locator('#land-events .hx-xs')).toBeVisible();
     await expect(page.locator('#land-events .feat-card', { hasText: 'Transport' })).toHaveCount(0);
     expect(await page.evaluate(`_infoShowSess(allSessions().find(x=>x.id==='${KB}'))`)).toBe(false);
     await expect.poll(() => page.evaluate(`!!(S._infoMem&&!S._infoMem.busy)`)).toBe(true);

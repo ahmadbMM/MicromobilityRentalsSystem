@@ -19,17 +19,17 @@ test('fresh signed-in visit lands on the event picker; Back returns there from t
 
   // a remembered customer entering the link starts on PICK YOUR EVENT, not the JCC list
   expect(await page.evaluate('S.view')).toBe('landing');
-  await expect(page.locator('#land-events .landing-event-card:not(.ev-snd96)')).toHaveCount(2);
+  await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
 
   // entering an event shows the customer page with its Back button
-  await page.locator('#land-events .landing-event-card.ev-jcc').click();
+  await page.locator('#land-events .hx-x.ev-jcc').click();
   await page.waitForFunction(`S.view==='customer'`);
   // step one's Back is the page's own, at the top; its bar holds Continue alone (the user, 2026-11-11)
   await expect(page.locator('#cust-back-btn')).toBeVisible();
   await expect(page.locator('#tab-register .mm-reg-foot button')).toHaveCount(1);
   await page.locator('#cust-back-btn').click();
   await page.waitForFunction(`S.view==='landing'`);
-  await expect(page.locator('#land-events .landing-event-card:not(.ev-snd96)')).toHaveCount(2);
+  await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
 });
 
 test('a same-tab reload lands on the event picker too, not the last customer page', async ({ page }) => {
@@ -39,7 +39,7 @@ test('a same-tab reload lands on the event picker too, not the last customer pag
   await page.goto('/');
   await waitForSb(page);
   expect(await page.evaluate('S.view')).toBe('landing');
-  await expect(page.locator('#land-events .landing-event-card:not(.ev-snd96)')).toHaveCount(2);
+  await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
 });
 
 test('browser Back returns from the customer page to the landing', async ({ page }) => {
@@ -49,12 +49,12 @@ test('browser Back returns from the customer page to the landing', async ({ page
   await waitForSb(page);
   await page.evaluate('goLanding()');
 
-  await page.locator('#land-events .landing-event-card.ev-jcc').click();
+  await page.locator('#land-events .hx-x.ev-jcc').click();
   await page.waitForFunction(`S.view==='customer'`);
 
   await page.goBack();
   await page.waitForFunction(`S.view==='landing'`);
-  await expect(page.locator('#land-events .landing-event-card:not(.ev-snd96)')).toHaveCount(2);
+  await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
 });
 
 test('Back walks the Reserve wizard steps (button and browser alike)', async ({ page }) => {
@@ -98,7 +98,7 @@ test.describe('@customer:reserve an event card opens at the top of its list', ()
     await loginCustomer(page, { id: 'c1', name: 'Spec Rider', gender: 'female' });
     await page.goto('/');
     await waitForSb(page);
-    const card = page.locator('#land-events .landing-event-card.ev-community');
+    const card = page.locator('#land-events .hx-x.ev-saturday'); // Home's rows (2026-12-11): the row opens Experiences on its kind
     await card.scrollIntoViewIfNeeded();
     await page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)');
     await expect.poll(() => page.evaluate('window.scrollY')).toBeGreaterThan(100); // well down it, not on the way there
@@ -107,7 +107,8 @@ test.describe('@customer:reserve an event card opens at the top of its list', ()
     await expect.poll(() => page.evaluate('window.scrollY')).toBe(0);
     await expect(page.locator('#tab-register .page-title').first()).toBeInViewport();
     await expect(page.locator('#tab-register .sess-card').first()).toBeInViewport();
-    await expect(page.locator('#tab-register .sess-card')).toHaveCount(LIST.length); // every date is there
+    await expect(page.locator('#tab-register .sess-card')).toHaveCount(4); // every Saturday is there; the kind switch above holds the rest
+    await expect(page.locator('#tab-register .reg-kinds .reg-kind')).toHaveCount(3);
     expect(await page.evaluate('S.selSession')).toBeNull();
   });
 });

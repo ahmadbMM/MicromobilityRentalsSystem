@@ -49,8 +49,8 @@ test.describe('the language dropdown', () => {
     await waitForSb(page);
     for (const code of CODES) {
       await page.evaluate(`setLang('${code}')`);
-      await expect.poll(() => page.evaluate(`t('tabReserve')`)).toBe(pack(code).tabReserve);
-      expect(pack(code).tabReserve).not.toBe('Reserve');
+      await expect.poll(() => page.evaluate(`t('navReserve')`)).toBe(pack(code).navReserve);
+      expect(pack(code).navReserve).not.toBe('Reserve');
       // weekday names come from the browser in the visitor's language, never from a table
       expect(await page.evaluate(`dayLabel('Sunday')`)).not.toBe('Sunday');
     }

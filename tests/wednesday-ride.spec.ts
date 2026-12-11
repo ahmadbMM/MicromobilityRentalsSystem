@@ -47,7 +47,7 @@ test.describe('@customer:wed Wednesday Community Ride', () => {
   test('a member finds it inside Experiences, in the community ride look, never featured, never counted out', async ({ page }) => {
     await custBoot(page);
     // the Experiences card carries its mark for a member
-    await expect(page.locator('#land-events .lec-marks .lec-mk.ev-wed')).toHaveCount(1);
+    await expect(page.locator('#land-events .hx-x.ev-wed')).toHaveCount(1);
     // the event picker features nothing of it
     expect(await page.evaluate(`_featLand().some(s=>s.id==='${WC}')`)).toBe(false);
     await page.evaluate(`selectEvent('community')`);
@@ -63,8 +63,8 @@ test.describe('@customer:wed Wednesday Community Ride', () => {
 
   test('a rider who is not a member does not see it, nor its Details', async ({ page }) => {
     await custBoot(page, {}, false);
-    await expect(page.locator('#land-events .landing-events-grid')).toBeVisible();
-    await expect(page.locator('#land-events .lec-mk.ev-wed')).toHaveCount(0);
+    await expect(page.locator('#land-events .hx-xs')).toBeVisible();
+    await expect(page.locator('#land-events .hx-x.ev-wed')).toHaveCount(0);
     expect(await page.evaluate(`_infoShowSess(allSessions().find(x=>x.id==='${WC}'))`)).toBe(false);
     expect(await page.evaluate(`_infoDetailsBtn(allSessions().find(x=>x.id==='${WC}'),1)`)).toBe('');
   });

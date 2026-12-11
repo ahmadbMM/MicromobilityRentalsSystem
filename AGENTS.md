@@ -1855,6 +1855,7 @@ The owner's picks on the round-two page; the rules sit in the `ROUND TWO` part a
   want it to look like a card and remove this 7 rides · 3 weeks in a row"); don't bring them back. Today's card follows
   the greeting; its button is a neon fill with ink type (d_neon: neon fills on light are allowed, never neon text).
   "Pick your event" carries the tile count.
+  The page under the greeting was rebuilt 2026-12-11: see "Home (2026-12-11)".
 - **Placeholders wait 300ms.** Until `S.dataLoaded`, the landing's tiles and My Bookings draw `_skelHtml`, which is
   invisible for 300ms (a CSS animation delay, no timer), so a quick load never flashes grey.
 - **Choose a ride.** The stepper is a progress bar (`.reg-stepper.cu-prog`: the step's name, "Step 1 of 3" and a
@@ -7323,3 +7324,37 @@ whatsapp ... add it as a button on the bottom bar of the phone screen".
   before More, named "Password" there (`TB_KEY.forgotpw='pwfTb'`); also in the simple phone view (`SIMPLE_TABS`).
 - Not built, on purpose: a temporary password that expires by itself (it would change `customer_login`; ask the owner).
 - `tests/forgot-password.spec.ts`.
+
+
+## Home (2026-12-11)
+
+The owner: "change the reserve section to be named home and whenever home button is clicked show the home page not the
+open sports day page, do a full rework on the home page", then the picks on the Home rework page (HL a, HT a, HG a, HB b,
+HN a, HS a, HF b, HE b, HM a, HO b, HP b, HR a, HC b, HD b, HW a) and "theme each experience with that suits it and
+what we agreed on previously".
+- **The first tab is Home** (`homeBtn`, a house; `tabReserve` and `bnavResv5` are no longer said). The tab, the top bar's
+  logo, My Bookings' "Reserve" and "Book next" and the rating's Book again all call `custHome()`: the home page, at its
+  top. Nothing opens the booking steps on whatever `S.selEvent` holds any more (it starts as the circuit, which is why
+  Reserve opened Open Sports Day). `/reserve` and `setCustTab('register')` still work for code that set an event first.
+  The tab stays the current one through the booking steps.
+- **The page** (`renderLandingAvail`, `.hx`; the Agenda layout): the T100 hero, the greeting, then column a:
+  the rider's NEXT booking on whatever day (`_todayCardHtml`: the nearest day that holds one; its first line is Today,
+  Tomorrow or the weekday and date, `_hxDay`), the Next open ride card (`_hxNext`, `_landNextHtml(nx)`) and **Coming up**
+  (`_hxUpHtml`: the next three dates the rider can book now across the rows and the one-off events, not one they hold nor
+  the Next open ride's; a tap is `_featOpen`). Column b: **Experiences** (`_hxRows`, `_hxRowsHtml`) and under them the
+  one-off events' own cards as they were (Petromin Days, blood, Victory Lap, Arena, Run for Her, National Day, Events).
+  Last, **For you** (`.hx-fy-row`): the collection, the survey, free rides (`#land-free-rides`, `display:contents`) and the
+  featured dates' cards in one sideways row; the section hides itself while the row holds nothing. Two columns from 900px;
+  one when column a is empty (`.hx-1`).
+- **An experience row** is one kind on the Experiences list, or the circuit: `.hx-x.ev-<kind>` wears the kind's theme as
+  the list's cards do (the drawing `--k-art` across the row, `--kb` under the name, the name in `--ko`, the lean on the
+  Friday Ride). Name and next date only: never places or how many are going. Soonest date first; rows with no date to
+  show come last. A member's next community session leads, taller (`.hx-lead`); every members-only row says Community
+  members with the lock, to a member too (`_moMark`, XG19). To
+  anyone else a kind whose dates are all the members' shows the lock and no date; the Farm House Night, the tee painting
+  and the Wednesday ride are not shown to them at all (`HX_MEM`, as `_commMarks` had it). A Petromin tag holder's nights
+  stay on their own card, the T100 race on its hero. The MicroMobility Experiences card and the cap with See all
+  (`_landCap`, `.land-more`) are gone. A row's tap: the circuit `selectEvent('jcc')`; a kind `_hxGo(k)` (Experiences
+  through its gates, then the list narrowed to that kind, `S.regKind`); a date open to everyone, for a non-member,
+  `_featOpen`. The round "i" (`.hx-i`) opens the Details sheet the old About link did.
+- **Not on the website** (pick HW a). No shortcuts row, no results card (HS a, HR a). `tests/home.spec.ts`.

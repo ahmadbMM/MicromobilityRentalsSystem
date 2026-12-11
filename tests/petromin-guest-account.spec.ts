@@ -37,7 +37,7 @@ test.describe('@customer:petromin A guest booking made on the page', () => {
     await expect(page.locator('#tab-myrides .pminv-tk')).toHaveCount(1);
     // and the app still offers the account no Petromin night to book by itself
     await page.evaluate('goLanding()');
-    await expect(page.locator('#land-events .landing-event-card.ev-jcc')).toBeVisible();
+    await expect(page.locator('#land-events .hx-x.ev-jcc')).toBeVisible();
     await expect(page.locator('#land-events .landing-event-card.ev-petromin')).toHaveCount(0);
     expect(errs).toEqual([]);
   });

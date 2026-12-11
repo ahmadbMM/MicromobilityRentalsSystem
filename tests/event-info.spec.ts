@@ -38,13 +38,13 @@ const fact = (page: Page, label: string) => sheet(page).locator('.ev-info-facts 
 test.describe('@customer:info About this event and Details', () => {
   test('public events show About this event to everyone, members-only ones to members only', async ({ page }) => {
     await custBoot(page, false);
-    const about = page.locator('#land-events .lec-about');
-    await expect(page.locator('#land-events .lec-about.ab-jcc')).toHaveText('About this event');
+    const about = page.locator('#land-events :is(.lec-about, .hx-i)');
+    await expect(page.locator('#land-events .hx-i.ev-jcc')).toHaveAttribute('aria-label', /Open Sports Day/); // a round "i" on the row (Home, 2026-12-11)
     await expect(page.locator('#land-events .lec-about.ab-event')).toBeVisible();
     // the members check has answered no: still no link on the members' cards
     await expect.poll(() => page.evaluate('!!(S._infoMem&&!S._infoMem.busy)')).toBe(true);
     await page.evaluate('renderLandingAvail()');
-    await expect(page.locator('#land-events .lec-about.ab-community, #land-events .lec-about.ab-runher')).toHaveCount(0);
+    await expect(page.locator('#land-events .hx-i:not(.ev-jcc), #land-events .lec-about.ab-runher')).toHaveCount(0);
     expect(await about.count()).toBe(2);
     // the cards themselves still open, and the link is no button inside a button
     await expect(page.locator('#land-events .landing-event-card .lec-about')).toHaveCount(0);
@@ -52,7 +52,7 @@ test.describe('@customer:info About this event and Details', () => {
 
   test('the circuit sheet: its words, the live facts and Book this event', async ({ page }) => {
     await custBoot(page, false);
-    await page.locator('#land-events .lec-about.ab-jcc').click();
+    await page.locator('#land-events .hx-i.ev-jcc').click();
     await expect(sheet(page)).toBeVisible();
     await expect(sheet(page).locator('#ev-info-title')).toHaveText('Open Sports Day');
     await expect(sheet(page).locator('.ev-info-text')).toContainText('the Formula 1 track');
@@ -69,7 +69,7 @@ test.describe('@customer:info About this event and Details', () => {
   test('members get the links on the members-only cards, and Run for Her says its own facts', async ({ page }) => {
     await custBoot(page, true);
     await expect(page.locator('#land-events .lec-about.ab-runher')).toBeVisible();
-    await expect(page.locator('#land-events .lec-about.ab-community')).toBeVisible();
+    await expect(page.locator('#land-events .hx-i.ev-saturday')).toBeVisible(); // a member's row opens its next date's Details
     const link = page.locator('#land-events .lec-about.ab-runher');
     await link.click();
     await expect(sheet(page).locator('#ev-info-title')).toHaveText('Run for Her');
@@ -83,7 +83,7 @@ test.describe('@customer:info About this event and Details', () => {
     await expect(sheet(page)).toHaveCount(0);
     await expect(link).toBeFocused();
     // the umbrella card: who may book and its next date (any of its rides), never one ride's price
-    await page.locator('#land-events .lec-about.ab-community').click();
+    await page.evaluate(`showEventInfo('community')`);
     await expect(fact(page, 'Who')).toHaveText('Community members');
     await expect(fact(page, 'Next date')).toContainText('Saturday Social Ride');
     await expect(fact(page, 'Price')).toHaveCount(0);
@@ -130,7 +130,7 @@ test.describe('@customer:info About this event and Details', () => {
         { key: 'experiences.dates.aboutJcc', value: { en: 'Gates open at {collect}.', ar: 'تفتح البوابات {collect}.', fr: 'Ouverture des portes à {collect}.' } },
       ],
     });
-    await page.locator('#land-events .lec-about.ab-jcc').click();
+    await page.locator('#land-events .hx-i.ev-jcc').click();
     await expect(sheet(page).locator('.ev-info-text')).toHaveText('Staff words for the circuit.');
     await sheet(page).locator('.modal-footer').getByRole('button', { name: 'Close' }).click(); // the sheet's own button; the corner's close mark is named Close too (2026-12-01, XG11)
     await page.evaluate(`setLang('fr')`);

@@ -77,9 +77,9 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
   test('the card is pinned at the top of the home; the pop-up shows once per account and opens the page', async ({ page }) => {
     const db = newDb();
     await rider(page, db);
-    const card = page.locator('#land-events > .mch-card');
+    const card = page.locator('#land-events .mch-card');
     await expect(card).toBeVisible();
-    await expect(page.locator('#land-events > .landing-events-grid ~ .mch-card')).toHaveCount(1); // under the event tiles, never above the ticket or the next ride (the home's fixed order, 2026-12-08)
+    await expect(page.locator('#land-events .hx-fy-row > .mch-card')).toHaveCount(1); // in the For you row, under the experiences (Home, 2026-12-11)
     await expect(card).toContainText('MMC x KAUST');
     await expect(card).toContainText('KAUST Triathlon on Fri 4 Dec');
     const pop = page.locator('#mch-pop .mch-pop');
@@ -92,7 +92,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await expect(box(page)).toHaveCount(0);
     await page.reload();
     await waitForSb(page);
-    await expect(page.locator('#land-events > .mch-card')).toBeVisible();
+    await expect(page.locator('#land-events .mch-card')).toBeVisible();
     await page.waitForTimeout(400);
     await expect(page.locator('#mch-pop .mch-pop')).toHaveCount(0); // seen once on this account
   });

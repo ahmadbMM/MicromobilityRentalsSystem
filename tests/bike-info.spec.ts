@@ -14,7 +14,7 @@ async function toRiderStep(page: Page) {
   await loginCustomer(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.locator('#land-events .landing-event-card.ev-jcc').click();
+  await page.locator('#land-events .hx-x.ev-jcc').click();
   await page.locator('.sess-card').first().click();
   await page.locator('button', { hasText: 'Continue' }).first().click();
   await expect(page.locator('[data-type-slot="0"]').first()).toBeVisible();
