@@ -13102,6 +13102,15 @@
   "t1TeamV": "Los compañeros de relevo se agrupan aquí: uno crea el equipo y comparte su código, los demás se unen con él y cada uno elige sus tramos.",
   "friWho": "Titulares de la etiqueta Recorrido del viernes",
   "friLockMsg": "Solo los titulares de la etiqueta Recorrido del viernes pueden registrarse en este recorrido.",
+  "pwfTitle": "Contraseña olvidada",
+  "pwfTb": "Contraseña",
+  "pwfSearchPh": "Nombre, teléfono o correo",
+  "pwfNew": "Nueva contraseña",
+  "pwfNone": "Ninguna cuenta coincide.",
+  "pwfMore": "{0} más. Sigue escribiendo.",
+  "pwfAskT": "¿Nueva contraseña para {0}?",
+  "pwfAskB": "La contraseña anterior dejará de funcionar y la cuenta se cerrará en todos los dispositivos. Envía la nueva solo al número de la cuenta: {0}",
+  "pwfAskNoPh": "La contraseña anterior dejará de funcionar y la cuenta se cerrará en todos los dispositivos. Esta cuenta no tiene número de teléfono.",
   "sr2Title": "Salida del sábado",
   "sr2Requests": "Solicitudes",
   "sr2List": "Lista",
@@ -13154,6 +13163,7 @@
   "sr2In": "Registrados",
   "sr2Expected": "Aún esperados",
   "sr2OursOwn": "Nuestras bicis / Bici propia",
+  "sr2OursOwnS": "Nuestras / Propia",
   "sr2BegInt": "Principiantes / Intermedios",
   "sr2Bf": "Desayuno",
   "sr2ToStart": "{0} min para la salida",
@@ -13189,6 +13199,5 @@
   "sr2FCode": "Tiene código de salida",
   "sr2Empty": "Aún no hay nadie.",
   "sr2NoMatch": "Ningún ciclista coincide.",
-  "sr2More": "Mostrar {0} más",
-  "sr2OursOwnS": "Nuestras / Propia"
+  "sr2More": "Mostrar {0} más"
 }

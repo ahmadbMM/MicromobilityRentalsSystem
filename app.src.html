@@ -393,6 +393,7 @@ window.mmLoading=(function(){
     <button class="tab-btn"        data-stab="store"     data-on-click='["setStaffTab","store"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Store</span></button>
     <span class="snav-group" data-group="snavPeople" role="heading" aria-level="2">People</span>
     <button class="tab-btn"        data-stab="community" data-on-click='["setStaffTab","community"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">People</span></button>
+    <button class="tab-btn"        data-stab="forgotpw"  data-on-click='["setStaffTab","forgotpw"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Forgot password</span></button>
     <button class="tab-btn"        data-stab="market"    data-on-click='["setStaffTab","market"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Marketplace</span></button>
     <span class="snav-group" data-group="snavPartners" role="heading" aria-level="2">Partners &amp; web</span>
     <button class="tab-btn"        data-stab="vendors"       data-on-click='["setStaffTab","vendors"]'><span class="snav-ico" aria-hidden="true"></span><span class="snav-lbl">Vendors</span></button>
@@ -425,6 +426,7 @@ window.mmLoading=(function(){
     <div id="tab-custombikes" class="tab-panel"></div>
     <div id="tab-merch" class="tab-panel"></div>
     <div id="tab-community"  class="tab-panel"></div>
+    <div id="tab-forgotpw"  class="tab-panel"></div>
     <div id="tab-badgereq"  class="tab-panel"></div>
     <div id="tab-ask"       class="tab-panel"></div>
     <div id="tab-testimonials" class="tab-panel"></div>
@@ -1590,7 +1592,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   cbkTitle:"Custom bikes",mrcTitle:"Merch",mrcSub:"The MMC x KAUST collection: orders, stock and settings",mrcWaitN:"{0} waiting for a check",mrcOrders:"Orders",mrcStock:"Stock",mrcSettings:"Settings",mrcStPending:"Waiting for check",mrcStApproved:"Reserved",mrcStHanded:"Handed over",mrcStRejected:"Not accepted",mrcStCancelled:"Cancelled",mrcPkKtri:"KAUST Triathlon",mrcPkBranch:"Branch (Sharafeyah)",mrcPkJcc:"JCC",mrcPkSat:"Saturday Social Ride",mrcTierFull:"Full price",mrcTierMember:"Member (20% off)",mrcTierAttendee:"Event attendee (50% off)",mrcTierParticipant:"Event participant (50% off)",mrcTee:"T-shirt",mrcHoodie:"Hoodie",mrcBlack:"Black",mrcWhite:"White",mrcItem:"Item",mrcTotal:"Total",mrcTier:"Price",mrcPickup:"Collection",mrcSearch:"Search reference, name or mobile",mrcEmpty:"No merch orders yet.",mrcNoMatch:"No order matches.",mrcLoadErr:"Could not load the merch orders.",mrcProofBtn:"View payment proof",mrcProofT:"Payment proof",mrcProofGone:"Proof deleted (30 days after the decision)",mrcProofNone:"No proof",mrcOpenPdf:"Open the PDF",mrcSave:"Save",mrcCheckLine:"A screenshot is not proof: approve only when {0} with {1} is in our bank app.",mrcApprove:"Approve",mrcApproveSure:"Tap again: payment seen in the bank",mrcHanded:"Handed over",mrcHandedSure:"Tap again to mark handed over",mrcReject:"Reject",mrcRejectSure:"Tap again to reject (stock goes back)",mrcReplyL:"Note to the rider",mrcHandedBy:"Handed over by {0} · {1}",mrcDecidedBy:"By {0} · {1}",mrcByRider:"the rider",mrcStateErr:"This order changed meanwhile. The list is read again.",mrcPkDone:"{0}: collection moved from {1} to {2}.",mrcGone:"This order no longer exists.",mrcDoneApprove:"{0} approved: reserved",mrcDoneHanded:"{0} handed over",mrcDoneReject:"{0} not accepted: stock returned",mrcStockSub:"Units on hand per colour and size. Riders see only in stock or sold out. Sent orders take their units; a rejected or cancelled one gives them back.",mrcQtyBad:"Each count is a whole number from 0.",mrcNoChange:"Nothing changed.",mrcStockSaved:"Stock saved ({0} changed)",mrcStockMoved:"An order took units meanwhile: some counts were not saved. Check the counts read again.",mrcOpenL:"Orders open",mrcOpenHint:"Off: the home card and pop-up go, and nobody can send an order.",mrcBankName:"Bank (English)",mrcBankNameAr:"Bank (Arabic)",mrcBenef:"Beneficiary (English)",mrcBenefAr:"Beneficiary (Arabic)",mrcIban:"IBAN",mrcAcct:"Account number",mrcVat:"VAT number",mrcCr:"CR number",mrcKtriUntil:"KAUST Triathlon collection: last day",mrcVatHint:"The VAT and CR lines show to riders only once filled in.",mrcChartT:"Size chart",mrcChartHint:"What riders read per size, for example \"Chest 104 cm · Length 72 cm\". Empty: they read that the measurements come soon.",mrcDateBad:"Pick a date.",mrcIbanBad:"That IBAN does not look right (SA and 22 digits).",mrcAcctBad:"The account number is digits only.",mrcSetSaved:"Merch settings saved",cbkNewN:"{0} new",cbkLoadErr:"Could not load the custom bike requests.",cbkEmpty:"No custom bike requests yet.",cbkNoMatch:"No request matches.",cbkSearch:"Search reference, name or mobile",cbkStNew:"New",cbkStContacted:"Contacted",cbkStQuoted:"Quoted",cbkStOrdered:"Ordered",cbkStDelivered:"Delivered",cbkStCancelled:"Cancelled",cbkFactory:"Factory order",cbkShop:"MicroMobility order",cbkTotal:"Total",cbkNote:"Customer's note",cbkStaffNote:"Staff note",cbkPantone:"Pantone",cbkNoLines:"No accessories",cbkDetails:"Details",cbkHide:"Hide details",cbkOpenDesign:"Open design",cbkCopyF:"Copy factory order",cbkCopyS:"Copy MicroMobility order",cbkCopied:"Copied",cbkDoneSt:"{0} is now {1}",cbkDoneNote:"Note saved on {0}",cbkGone:"This request is no longer there.",
   bprTitle:"Bike types and prices",bprLay:"A row is",bprLayT:"A bike type on a session",bprLayZ:"A size on a session",bprLayS:"A session",bprWhen:"Sessions",bprWUp:"Coming",bprWPast:"Past",bprLive:"Open and fully booked sessions only",bprKinds:"Kinds of session",bprTypes:"Bike types (none picked: all)",bprClosedT:"Include bike types closed on a session",bprOwn:"Include own bike",bprSecPrices:"Price list",bprSecFleet:"Fleet by type and size",bprSecList:"Sessions",bprCols:"Columns",bprGKind:"Kind of session",bprCDay:"Day",bprCTime:"Time",bprCSess:"Session",bprCVenue:"Venue",bprCType:"Bike type",bprCPrice:"Price (SAR)",bprCEmp:"Employee price (SAR)",bprCSizes:"Sizes",bprCHeights:"Sizes and heights",bprCSize:"Size",bprCHeight:"Height",bprCPlaces:"Places",bprCBooked:"Booked",bprCLeft:"Left",bprCFleet:"Fleet available",bprCClosed:"Closed",bprCTypes:"Bike types and prices",bprCNote:"Note",bprFree:"Free ride",bprSeat:"Event price",bprOwnNote:"Own bike",bprClosed:"Closed",bprNone:"No session matches these choices.",bprNSess:"{0} sessions",bprFleetTot:"All sizes",bprFleetKey:"Each cell: available now / in the fleet (retired and missing bikes not counted).",
   mrbBtn:"Report builder",mrbTitle:"Merch report",mrbLay:"A row is",mrbLayO:"An order",mrbLayL:"An item line",mrbLayP:"A person",mrbSetCollect:"Collection sheet",mrbSetPay:"Payments check",mrbSetStock:"Stock to hand out",mrbSetContacts:"Contacts",mrbSetAll:"Everything",mrbRef:"Reference",mrbCreated:"Ordered",mrbDecAt:"Decided at",mrbDecBy:"Decided by",mrbHandAt:"Handed over at",mrbHandBy:"Handed over by",mrbNLines:"Lines",mrbUnits:"Units",mrbItems:"Items",mrbLines:"What was ordered",mrbColor:"Colour",mrbSize:"Size",mrbQty:"Qty",mrbUnit:"Unit price",mrbLTotal:"Line total",mrbProofKind:"Proof type",mrbHasProof:"Payment proof",mrbProofYes:"With proof",mrbProofNo:"Without proof",mrbAcct:"Account",mrbOrders:"Orders",mrbRefs:"References",mrbFirst:"First order",mrbLast:"Last order",mrbSign:"Signature",mrbGot:"Collected",mrbSecMatrix:"Units by item, colour and size",mrbSecPlace:"By collection place",mrbSecDay:"By day",mrbSecTier:"By price",mrbSecList:"The list",mrbByStatus:"By status",mrbTPaid:"Reserved and handed over",mrbFMin:"Total from",mrbFMax:"Total up to",mrbSNew:"Newest first",mrbSOld:"Oldest first",mrbSHi:"Total, highest first",mrbSLo:"Total, lowest first",mrbSItem:"Item, colour and size",mrbGItemC:"Item and colour",mrbTitleL:"Title",mrbSubL:"Subtitle",mrbOrient:"Page",mrbOrAuto:"Fit the table",mrbOrP:"Portrait",mrbOrL:"Landscape",mrbSar:"Write SAR before amounts",mrbCopy:"Copy as text",mrbCopied:"Copied ({0} rows)",mrbColsPicked:"Columns on the report, in order",mrbColLbl:"Column name",mrbUp:"Move up",mrbDown:"Move down",mrbMore:"More columns",mrvBtn:"View",mrvTitle:"Orders view",mrvShow:"On each card",mrvCards:"Cards",mrvFull:"Full",mrvCompact:"Compact",mrvPage:"Per page",mrvSaved:"Saved views",mrvPick:"Choose a view",mrvSave:"Save this view",mrvName:"View name",mrvDel:"Delete view",mrvSavedT:"View saved: {0}",mrvReset:"Standard view",
-  sfyTitle:"Safety feedback",rslSee:"See results",rslLatest:"Latest results",rslAll:"All results",tabResults:"Results",rsecRaces:"Races",rsecBoards:"Leaderboards",rslMine:"My results",bnavResv5:"Reserve",bnavBook5:"Bookings",rsxTitle:"Results",rsxNoDb:"Race results are not set up on the database yet.",rsxNew:"New post",rsxNone:"No results posted yet.",rsxDraft:"Draft",rsxPub:"Published",rsxPopChip:"Pops up",rsxMemChip:"Members only",rsxSeen:"Seen by {0}",rsxUpd:"Updated {0}",rsxEdit:"Edit",rsxMgr:"Results and links",rsxFinN:"{0} finishers",rsxLinkedN:"{0} linked",rsxClaimsN:"{0} waiting for an answer",rsxDel:"Delete",rsxDelSure:"Delete for good?",rsxPublish:"Publish",rsxUnpub:"Unpublish",rsxSave:"Save",rsxSaveDraft:"Save draft",rsxCancel:"Cancel",rsxEvent:"Event",rsxEventAr:"Event (Arabic)",rsxTitleL:"Title",rsxTitleAr:"Title (Arabic)",rsxDate:"Event date",rsxLink:"Link to full results",rsxBody:"Text",rsxBodyAr:"Text (Arabic)",rsxPhoto:"Photo or poster",rsxPhDrop:"Remove photo",rsxRows:"Places",rsxRowsHelp:"One per line: place, name, category, time (commas or tabs; paste from a spreadsheet)",rsxRowsN:"{0} places",rsxSess:"Sessions it belongs to",rsxNoSess:"No sessions in the last 120 days.",rsxPop:"Pop up for signed-in riders",rsxMem:"Community members only",rsxEEvent:"Write the event’s name.",rsxETitle:"Write a title.",rsxELink:"The link must start with https://",rsxEPhoto:"That picture could not be used.",rsxEDate:"The date is not valid.",rsxEGone:"This post was deleted.",rsxDoneSave:"Results saved: {0}",rsxDonePub:"Results published: {0}",rsxDoneDel:"Results deleted: {0}",sfyBtn:"Safety feedback",sfyCardSt:"Safety feedback: {0}",sfyStNew:"Received",sfyStFol:"Followed up",sfyStClo:"Closed",sfsFineN:"{0} answered Yes",msgNoText:"No message in {0} yet.",svDQ:"matching “{0}”",svDShows:"Shows: {0}.",svDAll:"Shows everything, with no filters.",caTagLbl:"Accounts with tag",caTagAny:"Any tag",bdgFind:"Find a badge",bdgFindNone:"No badge by that name.",sfsTitle:"Safety feedback",sfsNewN:"{0} new",sfsNoDb:"Safety feedback is not set up on the database yet.",sfsSearch:"Search name, phone, session or words",sfsFNew:"New",sfsFFol:"Followed up",sfsFClo:"Closed",sfsKind:"What happened",sfsKNone:"Nothing happened",sfsKNear:"Near miss",sfsKUnsafe:"Felt unsafe",sfsKFall:"Fall",sfsKCrash:"Crash",sfsKInjury:"Injury",sfsCause:"Cause",sfsCBike:"Bike condition",sfsCSize:"Bike size",sfsCRoute:"Route or road surface",sfsCPeople:"Other people or vehicles",sfsCSpeed:"Speed",sfsCWeather:"Weather",sfsCOther:"Something else",sfsSev:"How serious",sfsSMinor:"Minor",sfsSFa:"First aid",sfsSClinic:"Clinic or doctor",sfsSHosp:"Hospital",sfsParts:"Hurt",sfsPHead:"Head",sfsPFace:"Face",sfsPNeck:"Neck",sfsPShoulder:"Shoulder",sfsPArm:"Arm or elbow",sfsPHand:"Hand or wrist",sfsPChest:"Chest or ribs",sfsPBack:"Back",sfsPHip:"Hip",sfsPLeg:"Leg",sfsPKnee:"Knee",sfsPFoot:"Foot or ankle",sfsPOther:"Somewhere else",sfsBrief:"Briefing clear",sfsHelmet:"Helmet fit",sfsBikeFit:"Bike right and in good shape",sfsReady:"Felt ready",sfsAYes:"Yes",sfsAPartly:"Partly",sfsANo:"No",sfsANoBrief:"No briefing",sfsANoHelmet:"Wore none",sfsRSpeed:"Response speed",sfsRCare:"Care",sfsRFa:"First aid",sfsRNa:"not needed or not rated",sfsNoRate:"Not rated",sfsStarsOf:"{0} of 5 stars",sfsPrevent:"Would have prevented it",sfsComment:"About our response",sfsIdeas:"Ideas to make rides safer",sfsRider:"Rider",sfsAccount:"Account",sfsSession:"Session",sfsHandled:"Last change by {0}, {1}",sfsNote:"Note for the team",sfsReply:"Reply to the rider",sfsReplied:"Our reply",sfsReplyHint:"The rider sees this on their booking.",sfsNoteReply:"Note and reply",sfsSave:"Save",sfsMarkFol:"Mark followed up",sfsClose:"Close",sfsBackNew:"Back to new",sfsDoneFol:"Safety feedback followed up: {0}",sfsDoneClo:"Safety feedback closed: {0}",sfsDoneNew:"Safety feedback back to new: {0}",sfsDoneNote:"Safety feedback note saved: {0}",sfsDoneReply:"Safety feedback reply saved, shown to {0}",sfsNoChange:"Another device changed it first.",sfsNoneNew:"No new safety feedback.",sfsNoneHere:"None here.",sfsNoMatch:"Nothing matches the filter.",sfsNoneYet:"None yet",sfsShown:"Showing {0} of {1}",sfsTrends:"Trends",sfsTotal:"{0} sent",sfsTopCause:"Most common causes",sfsAvgT:"Average ratings",sfsAvgN:"from {0}",sfsRepeat:"Sessions and places reported twice or more",sfsRepN:"{0} reports",sfsFrom:"From",sfsTo:"To",ntkSfy:"Safety feedback: crashes and injuries",ntiSfy:"From {0}: {1}",ntSfy:"Crashes and injuries told in safety feedback: {0}",
+  sfyTitle:"Safety feedback",rslSee:"See results",rslLatest:"Latest results",rslAll:"All results",tabResults:"Results",rsecRaces:"Races",rsecBoards:"Leaderboards",rslMine:"My results",bnavResv5:"Reserve",bnavBook5:"Bookings",rsxTitle:"Results",rsxNoDb:"Race results are not set up on the database yet.",rsxNew:"New post",rsxNone:"No results posted yet.",rsxDraft:"Draft",rsxPub:"Published",rsxPopChip:"Pops up",rsxMemChip:"Members only",rsxSeen:"Seen by {0}",rsxUpd:"Updated {0}",rsxEdit:"Edit",rsxMgr:"Results and links",rsxFinN:"{0} finishers",rsxLinkedN:"{0} linked",rsxClaimsN:"{0} waiting for an answer",rsxDel:"Delete",rsxDelSure:"Delete for good?",rsxPublish:"Publish",rsxUnpub:"Unpublish",rsxSave:"Save",rsxSaveDraft:"Save draft",rsxCancel:"Cancel",rsxEvent:"Event",rsxEventAr:"Event (Arabic)",rsxTitleL:"Title",rsxTitleAr:"Title (Arabic)",rsxDate:"Event date",rsxLink:"Link to full results",rsxBody:"Text",rsxBodyAr:"Text (Arabic)",rsxPhoto:"Photo or poster",rsxPhDrop:"Remove photo",rsxRows:"Places",rsxRowsHelp:"One per line: place, name, category, time (commas or tabs; paste from a spreadsheet)",rsxRowsN:"{0} places",rsxSess:"Sessions it belongs to",rsxNoSess:"No sessions in the last 120 days.",rsxPop:"Pop up for signed-in riders",rsxMem:"Community members only",rsxEEvent:"Write the event’s name.",rsxETitle:"Write a title.",rsxELink:"The link must start with https://",rsxEPhoto:"That picture could not be used.",rsxEDate:"The date is not valid.",rsxEGone:"This post was deleted.",rsxDoneSave:"Results saved: {0}",rsxDonePub:"Results published: {0}",rsxDoneDel:"Results deleted: {0}",sfyBtn:"Safety feedback",sfyCardSt:"Safety feedback: {0}",sfyStNew:"Received",sfyStFol:"Followed up",sfyStClo:"Closed",sfsFineN:"{0} answered Yes",msgNoText:"No message in {0} yet.",svDQ:"matching “{0}”",svDShows:"Shows: {0}.",svDAll:"Shows everything, with no filters.",caTagLbl:"Accounts with tag",caTagAny:"Any tag",bdgFind:"Find a badge",bdgFindNone:"No badge by that name.",pwfTitle:"Forgot password",pwfTb:"Password",pwfSearchPh:"Name, phone or email",pwfNew:"New password",pwfNone:"No account matches.",pwfMore:"{0} more. Keep typing.",pwfAskT:"New password for {0}?",pwfAskB:"The old password stops working and the account is signed out everywhere. Send the new one only to the number on the account: {0}",pwfAskNoPh:"The old password stops working and the account is signed out everywhere. This account has no phone number.",sfsTitle:"Safety feedback",sfsNewN:"{0} new",sfsNoDb:"Safety feedback is not set up on the database yet.",sfsSearch:"Search name, phone, session or words",sfsFNew:"New",sfsFFol:"Followed up",sfsFClo:"Closed",sfsKind:"What happened",sfsKNone:"Nothing happened",sfsKNear:"Near miss",sfsKUnsafe:"Felt unsafe",sfsKFall:"Fall",sfsKCrash:"Crash",sfsKInjury:"Injury",sfsCause:"Cause",sfsCBike:"Bike condition",sfsCSize:"Bike size",sfsCRoute:"Route or road surface",sfsCPeople:"Other people or vehicles",sfsCSpeed:"Speed",sfsCWeather:"Weather",sfsCOther:"Something else",sfsSev:"How serious",sfsSMinor:"Minor",sfsSFa:"First aid",sfsSClinic:"Clinic or doctor",sfsSHosp:"Hospital",sfsParts:"Hurt",sfsPHead:"Head",sfsPFace:"Face",sfsPNeck:"Neck",sfsPShoulder:"Shoulder",sfsPArm:"Arm or elbow",sfsPHand:"Hand or wrist",sfsPChest:"Chest or ribs",sfsPBack:"Back",sfsPHip:"Hip",sfsPLeg:"Leg",sfsPKnee:"Knee",sfsPFoot:"Foot or ankle",sfsPOther:"Somewhere else",sfsBrief:"Briefing clear",sfsHelmet:"Helmet fit",sfsBikeFit:"Bike right and in good shape",sfsReady:"Felt ready",sfsAYes:"Yes",sfsAPartly:"Partly",sfsANo:"No",sfsANoBrief:"No briefing",sfsANoHelmet:"Wore none",sfsRSpeed:"Response speed",sfsRCare:"Care",sfsRFa:"First aid",sfsRNa:"not needed or not rated",sfsNoRate:"Not rated",sfsStarsOf:"{0} of 5 stars",sfsPrevent:"Would have prevented it",sfsComment:"About our response",sfsIdeas:"Ideas to make rides safer",sfsRider:"Rider",sfsAccount:"Account",sfsSession:"Session",sfsHandled:"Last change by {0}, {1}",sfsNote:"Note for the team",sfsReply:"Reply to the rider",sfsReplied:"Our reply",sfsReplyHint:"The rider sees this on their booking.",sfsNoteReply:"Note and reply",sfsSave:"Save",sfsMarkFol:"Mark followed up",sfsClose:"Close",sfsBackNew:"Back to new",sfsDoneFol:"Safety feedback followed up: {0}",sfsDoneClo:"Safety feedback closed: {0}",sfsDoneNew:"Safety feedback back to new: {0}",sfsDoneNote:"Safety feedback note saved: {0}",sfsDoneReply:"Safety feedback reply saved, shown to {0}",sfsNoChange:"Another device changed it first.",sfsNoneNew:"No new safety feedback.",sfsNoneHere:"None here.",sfsNoMatch:"Nothing matches the filter.",sfsNoneYet:"None yet",sfsShown:"Showing {0} of {1}",sfsTrends:"Trends",sfsTotal:"{0} sent",sfsTopCause:"Most common causes",sfsAvgT:"Average ratings",sfsAvgN:"from {0}",sfsRepeat:"Sessions and places reported twice or more",sfsRepN:"{0} reports",sfsFrom:"From",sfsTo:"To",ntkSfy:"Safety feedback: crashes and injuries",ntiSfy:"From {0}: {1}",ntSfy:"Crashes and injuries told in safety feedback: {0}",
   sr2Title:"Saturday ride",sr2Requests:"Requests",sr2List:"List",sr2Morning:"Morning",sr2After:"After",sr2Places:"{0} of {1} places",sr2PlacesN:"{0} places given",sr2Ride:"Ride",sr2Prev:"Earlier ride",sr2Next:"Later ride",sr2None:"No Saturday rides yet.",sr2Member:"Community member",sr2NonMember:"Not a member",sr2Rides:"{0} rides",sr2Missed:"{0} of {1} missed",sr2Last:"Last ride {0}",sr2ColRides:"Rides",sr2ColMissed:"Missed",sr2Own:"Own bike",sr2Ours:"Our bike",sr2NotWeek:"Not this week",sr2Back:"Back to waiting",sr2Leave:"Leave waiting",sr2StWait:"Waiting",sr2StOpen:"Not settled",sr2Meter:"Our bikes",sr2MeterTxt:"{0} needed of {1}",sr2Over:"{0} more riders than bikes",sr2OwnN:"{0} own bike",sr2Expect:"{0} approved · about {1} expected",sr2ExpectTip:"Each rider counts as their own show rate over their last five places. A first-timer counts 0.53, a member with no record 0.72.",sr2Legend:"A approve · N not this week · J / K move",sr2FPend:"Waiting",sr2Decide:"Decision",sr2DecNone:"Pick a request from the list.",sr2Coming:"Coming",sr2NoAns:"No answer",sr2Silent:"Message the silent ones",sr2Late:"Late cancellations",sr2LateNone:"No late cancellations.",sr2Give:"Give the place",sr2GiveTitle:"Give the place to",sr2GiveNone:"No requests are waiting.",sr2Prep:"Bike prep",sr2PrepSize:"Size",sr2PrepNoH:"no height",sr2PrepNoG:"No group yet",sr2Brief:"First-timers and milestones",sr2BriefNone:"Nobody to call out.",sr2In:"Checked in",sr2Expected:"Still expected",sr2OursOwn:"Our bikes / Own bike",sr2OursOwnS:"Ours / Own",sr2BegInt:"Beginners / Intermediates",sr2Bf:"Breakfast",sr2ToStart:"{0} min to the start",sr2ToStartH:"{0} h to the start",sr2Started:"Started {0} min ago",sr2StartedH:"Started {0} h ago",sr2Lane:"Lane",sr2LaneMem:"Members",sr2LaneNon:"Non-members",sr2NotHere:"Not here yet",sr2Walk:"Walk-up",sr2WalkSearch:"Name or phone",sr2WalkGo:"Add and check in",sr2WalkPick:"Search for an account, then pick it.",sr2WalkOn:"On the list",sr2WalkErr:"The rider was not added. Try again.",sr2NoShowAll:"Mark everyone not checked in as no-show",sr2NoShowAsk:"{0} riders will be marked as no-show.",sr2ShowRate:"Show rate",sr2Pts:"Points against the previous Saturday ride",sr2FirstRode:"First-timers who rode",sr2MemRode:"Members / Non-members",sr2Finish:"Finish the ride",sr2FinishN:"{0} no-shows · {1} bookings closed · the session closed",sr2FinishClose:"Everyone is settled. The session will be closed.",sr2Ratings:"Ratings",sr2RateRide:"The ride",sr2Rated:"{0} rated",sr2RateNone:"No ratings yet.",sr2RateAll:"Full ratings report",sr2Reports:"Reports",sr2Side:"Ride panel",sr2FCode:"Has a ride code",sr2Empty:"Nobody here yet.",sr2NoMatch:"No riders match.",sr2More:"Show {0} more", // the Saturday ride section (2026-12-12)
   wamDone:'Messaged',srlOn:'Running late',srlOff:'Not running late',ownQ:'Do you own a bike?',ownYes:'Yes',ownNo:'No',ownNoMsg:'Come early to get the bike of your preference.',bfAfterCi:'Breakfast spot: shown here after you check in at the ride',bfPassLbl:'Breakfast pass',bfpGive:'Give breakfast pass',bfpTake:'Remove breakfast pass',retCondOut:'Out of service',retOutHeld:'Held for',
   rlBtn:'Running late',rlAsk:'How late will you be?',rlMin:'{0} min',rlChip:'Running late, about {0} min',rlOnTime:'I’m on time',rlNoMore:'Too late to change this now',rlNoPlace:'This booking no longer holds a place',rlSt:'Running late · ~{0} min',rlSaidOpt:'Said running late',
@@ -2327,7 +2329,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   cbkTitle:"الدراجات المخصّصة",mrcTitle:"المنتجات",mrcSub:"مجموعة MMC x KAUST: الطلبات والمخزون والإعدادات",mrcWaitN:"{0} بانتظار التحقق",mrcOrders:"الطلبات",mrcStock:"المخزون",mrcSettings:"الإعدادات",mrcStPending:"بانتظار التحقق",mrcStApproved:"محجوز",mrcStHanded:"تم التسليم",mrcStRejected:"غير مقبول",mrcStCancelled:"ملغى",mrcPkKtri:"ترايثلون كاوست",mrcPkBranch:"الفرع (الشرفية)",mrcPkJcc:"حلبة كورنيش جدة",mrcPkSat:"جولة السبت الاجتماعية",mrcTierFull:"السعر الكامل",mrcTierMember:"عضو (خصم 20%)",mrcTierAttendee:"حضور فعالية (خصم 50%)",mrcTierParticipant:"مشارك في فعالية (خصم 50%)",mrcTee:"تيشيرت",mrcHoodie:"هودي",mrcBlack:"أسود",mrcWhite:"أبيض",mrcItem:"القطعة",mrcTotal:"الإجمالي",mrcTier:"السعر",mrcPickup:"الاستلام",mrcSearch:"ابحث بالمرجع أو الاسم أو الجوال",mrcEmpty:"لا توجد طلبات بعد.",mrcNoMatch:"لا يوجد طلب مطابق.",mrcLoadErr:"تعذّر تحميل الطلبات.",mrcProofBtn:"عرض إثبات الدفع",mrcProofT:"إثبات الدفع",mrcProofGone:"حُذف الإثبات (بعد 30 يومًا من القرار)",mrcProofNone:"لا يوجد إثبات",mrcOpenPdf:"افتح ملف PDF",mrcSave:"حفظ",mrcCheckLine:"لقطة الشاشة ليست إثباتًا: اقبل فقط عندما يظهر {0} مع {1} في تطبيق البنك.",mrcApprove:"قبول",mrcApproveSure:"اضغط مجددًا: رأيت الدفعة في البنك",mrcHanded:"تم التسليم",mrcHandedSure:"اضغط مجددًا لتأكيد التسليم",mrcReject:"رفض",mrcRejectSure:"اضغط مجددًا للرفض (يعود المخزون)",mrcReplyL:"ملاحظة للعميل",mrcHandedBy:"سلّمها {0} · {1}",mrcDecidedBy:"بواسطة {0} · {1}",mrcByRider:"العميل",mrcStateErr:"تغيّر هذا الطلب في الأثناء. أُعيدت قراءة القائمة.",mrcPkDone:"{0}: نُقل مكان الاستلام من {1} إلى {2}.",mrcGone:"لم يعد هذا الطلب موجودًا.",mrcDoneApprove:"قُبل {0}: محجوز",mrcDoneHanded:"سُلّم {0}",mrcDoneReject:"رُفض {0}: أُعيد المخزون",mrcStockSub:"الوحدات المتوفرة لكل لون ومقاس. يرى العملاء \"متوفر\" أو \"نفد\" فقط. الطلبات المرسلة تأخذ وحداتها، والمرفوضة أو الملغاة تعيدها.",mrcQtyBad:"كل عدد رقم صحيح من 0.",mrcNoChange:"لم يتغير شيء.",mrcStockSaved:"حُفظ المخزون ({0} تغيير)",mrcStockMoved:"أخذ طلب وحدات في الأثناء: لم تُحفظ بعض الأعداد. راجع الأعداد بعد إعادة قراءتها.",mrcOpenL:"الطلبات مفتوحة",mrcOpenHint:"عند الإيقاف: تختفي البطاقة والنافذة المنبثقة، ولا يمكن لأحد إرسال طلب.",mrcBankName:"البنك (بالإنجليزية)",mrcBankNameAr:"البنك (بالعربية)",mrcBenef:"المستفيد (بالإنجليزية)",mrcBenefAr:"المستفيد (بالعربية)",mrcIban:"الآيبان",mrcAcct:"رقم الحساب",mrcVat:"الرقم الضريبي",mrcCr:"رقم السجل التجاري",mrcKtriUntil:"آخر يوم للاستلام في ترايثلون كاوست",mrcVatHint:"يظهر سطرا الرقم الضريبي والسجل التجاري للعملاء بعد تعبئتهما فقط.",mrcChartT:"جدول المقاسات",mrcChartHint:"ما يقرؤه العملاء لكل مقاس، مثل \"الصدر 104 سم · الطول 72 سم\". إن تُرك فارغًا: يقرؤون أن القياسات ستُنشر قريبًا.",mrcDateBad:"اختر تاريخًا.",mrcIbanBad:"الآيبان غير صحيح (SA و22 رقمًا).",mrcAcctBad:"رقم الحساب أرقام فقط.",mrcSetSaved:"حُفظت إعدادات المنتجات",cbkNewN:"{0} جديدة",cbkLoadErr:"تعذّر تحميل طلبات الدراجات المخصّصة.",cbkEmpty:"لا توجد طلبات دراجات مخصّصة بعد.",cbkNoMatch:"لا يوجد طلب مطابق.",cbkSearch:"ابحث برقم الطلب أو الاسم أو الجوال",cbkStNew:"جديد",cbkStContacted:"تم التواصل",cbkStQuoted:"تم إرسال عرض السعر",cbkStOrdered:"تم الطلب",cbkStDelivered:"تم التسليم",cbkStCancelled:"ملغى",cbkFactory:"طلب المصنع",cbkShop:"طلب MicroMobility",cbkTotal:"الإجمالي",cbkNote:"ملاحظة العميل",cbkStaffNote:"ملاحظة الموظفين",cbkPantone:"بانتون",cbkNoLines:"لا توجد إكسسوارات",cbkDetails:"التفاصيل",cbkHide:"إخفاء التفاصيل",cbkOpenDesign:"فتح التصميم",cbkCopyF:"نسخ طلب المصنع",cbkCopyS:"نسخ طلب MicroMobility",cbkCopied:"تم النسخ",cbkDoneSt:"حالة {0} الآن: {1}",cbkDoneNote:"تم حفظ الملاحظة على {0}",cbkGone:"هذا الطلب لم يعد موجودًا.",
   bprTitle:"أنواع الدراجات والأسعار",bprLay:"كل صف هو",bprLayT:"نوع دراجة في جلسة",bprLayZ:"مقاس في جلسة",bprLayS:"جلسة",bprWhen:"الجلسات",bprWUp:"القادمة",bprWPast:"السابقة",bprLive:"الجلسات المفتوحة والمكتملة فقط",bprKinds:"أنواع الجلسات",bprTypes:"أنواع الدراجات (بدون اختيار: الكل)",bprClosedT:"تضمين أنواع الدراجات المغلقة في الجلسة",bprOwn:"تضمين الدراجة الخاصة",bprSecPrices:"قائمة الأسعار",bprSecFleet:"الأسطول حسب النوع والمقاس",bprSecList:"الجلسات",bprCols:"الأعمدة",bprGKind:"نوع الجلسة",bprCDay:"اليوم",bprCTime:"الوقت",bprCSess:"الجلسة",bprCVenue:"المكان",bprCType:"نوع الدراجة",bprCPrice:"السعر (ريال)",bprCEmp:"سعر الموظف (ريال)",bprCSizes:"المقاسات",bprCHeights:"المقاسات والأطوال",bprCSize:"المقاس",bprCHeight:"الطول",bprCPlaces:"الأماكن",bprCBooked:"المحجوز",bprCLeft:"المتبقي",bprCFleet:"المتاح في الأسطول",bprCClosed:"مغلق",bprCTypes:"أنواع الدراجات والأسعار",bprCNote:"ملاحظة",bprFree:"رحلة مجانية",bprSeat:"سعر الفعالية",bprOwnNote:"دراجة خاصة",bprClosed:"مغلق",bprNone:"لا توجد جلسة تطابق هذه الاختيارات.",bprNSess:"{0} جلسة",bprFleetTot:"كل المقاسات",bprFleetKey:"كل خانة: المتاح الآن / في الأسطول (لا تُحسب الدراجات المتقاعدة أو المفقودة).",
   mrbBtn:"منشئ التقارير",mrbTitle:"تقرير المنتجات",mrbLay:"كل صف هو",mrbLayO:"طلب",mrbLayL:"سطر قطعة",mrbLayP:"شخص",mrbSetCollect:"كشف الاستلام",mrbSetPay:"مراجعة المدفوعات",mrbSetStock:"المخزون المطلوب تسليمه",mrbSetContacts:"جهات الاتصال",mrbSetAll:"كل شيء",mrbRef:"المرجع",mrbCreated:"تاريخ الطلب",mrbDecAt:"وقت القرار",mrbDecBy:"صاحب القرار",mrbHandAt:"وقت التسليم",mrbHandBy:"سلّمها",mrbNLines:"الأسطر",mrbUnits:"القطع",mrbItems:"القطع المطلوبة",mrbLines:"ما طُلب",mrbColor:"اللون",mrbSize:"المقاس",mrbQty:"الكمية",mrbUnit:"سعر القطعة",mrbLTotal:"إجمالي السطر",mrbProofKind:"نوع الإثبات",mrbHasProof:"إثبات الدفع",mrbProofYes:"مع إثبات",mrbProofNo:"بدون إثبات",mrbAcct:"الحساب",mrbOrders:"الطلبات",mrbRefs:"المراجع",mrbFirst:"أول طلب",mrbLast:"آخر طلب",mrbSign:"التوقيع",mrbGot:"تم الاستلام",mrbSecMatrix:"القطع حسب النوع واللون والمقاس",mrbSecPlace:"حسب مكان الاستلام",mrbSecDay:"حسب اليوم",mrbSecTier:"حسب السعر",mrbSecList:"القائمة",mrbByStatus:"حسب الحالة",mrbTPaid:"محجوز ومُسلّم",mrbFMin:"الإجمالي من",mrbFMax:"الإجمالي حتى",mrbSNew:"الأحدث أولًا",mrbSOld:"الأقدم أولًا",mrbSHi:"الإجمالي، الأعلى أولًا",mrbSLo:"الإجمالي، الأقل أولًا",mrbSItem:"النوع واللون والمقاس",mrbGItemC:"النوع واللون",mrbTitleL:"العنوان",mrbSubL:"العنوان الفرعي",mrbOrient:"الصفحة",mrbOrAuto:"حسب الجدول",mrbOrP:"عمودي",mrbOrL:"أفقي",mrbSar:"كتابة ر.س قبل المبالغ",mrbCopy:"نسخ كنص",mrbCopied:"تم النسخ ({0} صف)",mrbColsPicked:"أعمدة التقرير بالترتيب",mrbColLbl:"اسم العمود",mrbUp:"تحريك لأعلى",mrbDown:"تحريك لأسفل",mrbMore:"أعمدة أخرى",mrvBtn:"العرض",mrvTitle:"عرض الطلبات",mrvShow:"في كل بطاقة",mrvCards:"البطاقات",mrvFull:"كاملة",mrvCompact:"مختصرة",mrvPage:"في كل صفحة",mrvSaved:"العروض المحفوظة",mrvPick:"اختر عرضًا",mrvSave:"حفظ هذا العرض",mrvName:"اسم العرض",mrvDel:"حذف العرض",mrvSavedT:"حُفظ العرض: {0}",mrvReset:"العرض الافتراضي",
-  sfyTitle:"ملاحظات السلامة",rslSee:"عرض النتائج",rslLatest:"أحدث النتائج",rslAll:"كل النتائج",tabResults:"النتائج",rsecRaces:"السباقات",rsecBoards:"لوحات المتصدرين",rslMine:"نتائجي",bnavResv5:"حجز",bnavBook5:"الحجوزات",rsxTitle:"النتائج",rsxNoDb:"نتائج السباقات غير مهيأة في قاعدة البيانات بعد.",rsxNew:"منشور جديد",rsxNone:"لا توجد نتائج منشورة بعد.",rsxDraft:"مسودة",rsxPub:"منشور",rsxPopChip:"يظهر كنافذة",rsxMemChip:"للأعضاء فقط",rsxSeen:"شاهده {0}",rsxUpd:"حُدِّث {0}",rsxEdit:"تعديل",rsxMgr:"النتائج والربط",rsxFinN:"{0} متسابق",rsxLinkedN:"{0} مربوط",rsxClaimsN:"{0} بانتظار الرد",rsxDel:"حذف",rsxDelSure:"حذف نهائياً؟",rsxPublish:"نشر",rsxUnpub:"إلغاء النشر",rsxSave:"حفظ",rsxSaveDraft:"حفظ كمسودة",rsxCancel:"إلغاء",rsxEvent:"الفعالية",rsxEventAr:"الفعالية (بالعربية)",rsxTitleL:"العنوان",rsxTitleAr:"العنوان (بالعربية)",rsxDate:"تاريخ الفعالية",rsxLink:"رابط النتائج الكاملة",rsxBody:"النص",rsxBodyAr:"النص (بالعربية)",rsxPhoto:"صورة أو ملصق",rsxPhDrop:"إزالة الصورة",rsxRows:"المراكز",rsxRowsHelp:"واحد في كل سطر: المركز، الاسم، الفئة، الوقت (بفواصل أو مسافات جدولة؛ الصق من جدول بيانات)",rsxRowsN:"{0} مراكز",rsxSess:"الجلسات التابعة لها",rsxNoSess:"لا توجد جلسات في آخر 120 يوماً.",rsxPop:"إظهار نافذة للمسجلين",rsxMem:"لأعضاء المجتمع فقط",rsxEEvent:"اكتب اسم الفعالية.",rsxETitle:"اكتب عنواناً.",rsxELink:"يجب أن يبدأ الرابط بـ https://",rsxEPhoto:"تعذّر استخدام هذه الصورة.",rsxEDate:"التاريخ غير صالح.",rsxEGone:"تم حذف هذا المنشور.",rsxDoneSave:"حُفظت النتائج: {0}",rsxDonePub:"نُشرت النتائج: {0}",rsxDoneDel:"حُذفت النتائج: {0}",sfyBtn:"ملاحظات السلامة",sfyCardSt:"ملاحظات السلامة: {0}",sfyStNew:"تم الاستلام",sfyStFol:"تمت المتابعة",sfyStClo:"مغلقة",sfsFineN:"{0} إجابات بنعم",msgNoText:"لا توجد رسالة بلغة {0} بعد.",svDQ:"يطابق «{0}»",svDShows:"يعرض: {0}.",svDAll:"يعرض الكل دون أي تصفية.",caTagLbl:"الحسابات بالوسم",caTagAny:"أي وسم",bdgFind:"ابحث عن وسام",bdgFindNone:"لا يوجد وسام بهذا الاسم.",sfsTitle:"ملاحظات السلامة",sfsNewN:"{0} جديدة",sfsNoDb:"ملاحظات السلامة غير مُعدّة في قاعدة البيانات بعد.",sfsSearch:"ابحث بالاسم أو الجوال أو الجلسة أو الكلمات",sfsFNew:"جديدة",sfsFFol:"تمت متابعتها",sfsFClo:"مغلقة",sfsKind:"ما حدث",sfsKNone:"لم يحدث شيء",sfsKNear:"كاد يقع حادث",sfsKUnsafe:"شعر بعدم الأمان",sfsKFall:"سقوط",sfsKCrash:"اصطدام",sfsKInjury:"إصابة",sfsCause:"السبب",sfsCBike:"حالة الدراجة",sfsCSize:"مقاس الدراجة",sfsCRoute:"المسار أو سطح الطريق",sfsCPeople:"أشخاص آخرون أو مركبات",sfsCSpeed:"السرعة",sfsCWeather:"الطقس",sfsCOther:"شيء آخر",sfsSev:"مدى الخطورة",sfsSMinor:"بسيطة",sfsSFa:"إسعافات أولية",sfsSClinic:"عيادة أو طبيب",sfsSHosp:"مستشفى",sfsParts:"الإصابة في",sfsPHead:"الرأس",sfsPFace:"الوجه",sfsPNeck:"الرقبة",sfsPShoulder:"الكتف",sfsPArm:"الذراع أو المرفق",sfsPHand:"اليد أو المعصم",sfsPChest:"الصدر أو الأضلاع",sfsPBack:"الظهر",sfsPHip:"الورك",sfsPLeg:"الساق",sfsPKnee:"الركبة",sfsPFoot:"القدم أو الكاحل",sfsPOther:"مكان آخر",sfsBrief:"وضوح شرح السلامة",sfsHelmet:"مقاس الخوذة",sfsBikeFit:"الدراجة مناسبة وبحالة جيدة",sfsReady:"شعر بالاستعداد",sfsAYes:"نعم",sfsAPartly:"جزئياً",sfsANo:"لا",sfsANoBrief:"لم يكن هناك شرح",sfsANoHelmet:"لم يرتدِ خوذة",sfsRSpeed:"سرعة الاستجابة",sfsRCare:"العناية",sfsRFa:"الإسعافات الأولية",sfsRNa:"لم تكن مطلوبة أو لم تُقيَّم",sfsNoRate:"لم يُقيَّم",sfsStarsOf:"{0} من 5 نجوم",sfsPrevent:"ما كان سيمنعه",sfsComment:"عن استجابتنا",sfsIdeas:"أفكار لجولات أكثر أماناً",sfsRider:"الراكب",sfsAccount:"الحساب",sfsSession:"الجلسة",sfsHandled:"آخر تغيير بواسطة {0}، {1}",sfsNote:"ملاحظة للفريق",sfsReply:"الرد على الراكب",sfsReplied:"ردّنا",sfsReplyHint:"يرى الراكب هذا الرد في حجزه.",sfsNoteReply:"ملاحظة ورد",sfsSave:"حفظ",sfsMarkFol:"حدّدها كمتابَعة",sfsClose:"إغلاق",sfsBackNew:"أعدها إلى جديدة",sfsDoneFol:"تمت متابعة ملاحظات السلامة: {0}",sfsDoneClo:"أُغلقت ملاحظات السلامة: {0}",sfsDoneNew:"أُعيدت ملاحظات السلامة إلى جديدة: {0}",sfsDoneNote:"حُفظت ملاحظة على ملاحظات السلامة: {0}",sfsDoneReply:"حُفظ الرد على ملاحظات السلامة ويظهر لـ{0}",sfsNoChange:"غيّرها جهاز آخر قبلك.",sfsNoneNew:"لا توجد ملاحظات سلامة جديدة.",sfsNoneHere:"لا شيء هنا.",sfsNoMatch:"لا شيء يطابق الفلتر.",sfsNoneYet:"لا شيء بعد",sfsShown:"عرض {0} من {1}",sfsTrends:"الاتجاهات",sfsTotal:"{0} مُرسلة",sfsTopCause:"الأسباب الأكثر تكراراً",sfsAvgT:"متوسط التقييمات",sfsAvgN:"من {0}",sfsRepeat:"جلسات وأماكن ذُكرت مرتين أو أكثر",sfsRepN:"البلاغات: {0}",sfsFrom:"من",sfsTo:"إلى",ntkSfy:"ملاحظات السلامة: الاصطدامات والإصابات",ntiSfy:"من {0}: {1}",ntSfy:"اصطدامات وإصابات في ملاحظات السلامة: {0}",
+  sfyTitle:"ملاحظات السلامة",rslSee:"عرض النتائج",rslLatest:"أحدث النتائج",rslAll:"كل النتائج",tabResults:"النتائج",rsecRaces:"السباقات",rsecBoards:"لوحات المتصدرين",rslMine:"نتائجي",bnavResv5:"حجز",bnavBook5:"الحجوزات",rsxTitle:"النتائج",rsxNoDb:"نتائج السباقات غير مهيأة في قاعدة البيانات بعد.",rsxNew:"منشور جديد",rsxNone:"لا توجد نتائج منشورة بعد.",rsxDraft:"مسودة",rsxPub:"منشور",rsxPopChip:"يظهر كنافذة",rsxMemChip:"للأعضاء فقط",rsxSeen:"شاهده {0}",rsxUpd:"حُدِّث {0}",rsxEdit:"تعديل",rsxMgr:"النتائج والربط",rsxFinN:"{0} متسابق",rsxLinkedN:"{0} مربوط",rsxClaimsN:"{0} بانتظار الرد",rsxDel:"حذف",rsxDelSure:"حذف نهائياً؟",rsxPublish:"نشر",rsxUnpub:"إلغاء النشر",rsxSave:"حفظ",rsxSaveDraft:"حفظ كمسودة",rsxCancel:"إلغاء",rsxEvent:"الفعالية",rsxEventAr:"الفعالية (بالعربية)",rsxTitleL:"العنوان",rsxTitleAr:"العنوان (بالعربية)",rsxDate:"تاريخ الفعالية",rsxLink:"رابط النتائج الكاملة",rsxBody:"النص",rsxBodyAr:"النص (بالعربية)",rsxPhoto:"صورة أو ملصق",rsxPhDrop:"إزالة الصورة",rsxRows:"المراكز",rsxRowsHelp:"واحد في كل سطر: المركز، الاسم، الفئة، الوقت (بفواصل أو مسافات جدولة؛ الصق من جدول بيانات)",rsxRowsN:"{0} مراكز",rsxSess:"الجلسات التابعة لها",rsxNoSess:"لا توجد جلسات في آخر 120 يوماً.",rsxPop:"إظهار نافذة للمسجلين",rsxMem:"لأعضاء المجتمع فقط",rsxEEvent:"اكتب اسم الفعالية.",rsxETitle:"اكتب عنواناً.",rsxELink:"يجب أن يبدأ الرابط بـ https://",rsxEPhoto:"تعذّر استخدام هذه الصورة.",rsxEDate:"التاريخ غير صالح.",rsxEGone:"تم حذف هذا المنشور.",rsxDoneSave:"حُفظت النتائج: {0}",rsxDonePub:"نُشرت النتائج: {0}",rsxDoneDel:"حُذفت النتائج: {0}",sfyBtn:"ملاحظات السلامة",sfyCardSt:"ملاحظات السلامة: {0}",sfyStNew:"تم الاستلام",sfyStFol:"تمت المتابعة",sfyStClo:"مغلقة",sfsFineN:"{0} إجابات بنعم",msgNoText:"لا توجد رسالة بلغة {0} بعد.",svDQ:"يطابق «{0}»",svDShows:"يعرض: {0}.",svDAll:"يعرض الكل دون أي تصفية.",caTagLbl:"الحسابات بالوسم",caTagAny:"أي وسم",bdgFind:"ابحث عن وسام",bdgFindNone:"لا يوجد وسام بهذا الاسم.",pwfTitle:"نسيت كلمة المرور",pwfTb:"كلمة المرور",pwfSearchPh:"الاسم أو الجوال أو البريد",pwfNew:"كلمة مرور جديدة",pwfNone:"لا يوجد حساب مطابق.",pwfMore:"{0} أخرى. واصل الكتابة.",pwfAskT:"كلمة مرور جديدة لـ {0}؟",pwfAskB:"ستتوقف كلمة المرور القديمة ويُسجَّل خروج الحساب من كل الأجهزة. أرسل الجديدة فقط إلى الرقم المسجّل في الحساب: {0}",pwfAskNoPh:"ستتوقف كلمة المرور القديمة ويُسجَّل خروج الحساب من كل الأجهزة. لا يوجد رقم جوال في هذا الحساب.",sfsTitle:"ملاحظات السلامة",sfsNewN:"{0} جديدة",sfsNoDb:"ملاحظات السلامة غير مُعدّة في قاعدة البيانات بعد.",sfsSearch:"ابحث بالاسم أو الجوال أو الجلسة أو الكلمات",sfsFNew:"جديدة",sfsFFol:"تمت متابعتها",sfsFClo:"مغلقة",sfsKind:"ما حدث",sfsKNone:"لم يحدث شيء",sfsKNear:"كاد يقع حادث",sfsKUnsafe:"شعر بعدم الأمان",sfsKFall:"سقوط",sfsKCrash:"اصطدام",sfsKInjury:"إصابة",sfsCause:"السبب",sfsCBike:"حالة الدراجة",sfsCSize:"مقاس الدراجة",sfsCRoute:"المسار أو سطح الطريق",sfsCPeople:"أشخاص آخرون أو مركبات",sfsCSpeed:"السرعة",sfsCWeather:"الطقس",sfsCOther:"شيء آخر",sfsSev:"مدى الخطورة",sfsSMinor:"بسيطة",sfsSFa:"إسعافات أولية",sfsSClinic:"عيادة أو طبيب",sfsSHosp:"مستشفى",sfsParts:"الإصابة في",sfsPHead:"الرأس",sfsPFace:"الوجه",sfsPNeck:"الرقبة",sfsPShoulder:"الكتف",sfsPArm:"الذراع أو المرفق",sfsPHand:"اليد أو المعصم",sfsPChest:"الصدر أو الأضلاع",sfsPBack:"الظهر",sfsPHip:"الورك",sfsPLeg:"الساق",sfsPKnee:"الركبة",sfsPFoot:"القدم أو الكاحل",sfsPOther:"مكان آخر",sfsBrief:"وضوح شرح السلامة",sfsHelmet:"مقاس الخوذة",sfsBikeFit:"الدراجة مناسبة وبحالة جيدة",sfsReady:"شعر بالاستعداد",sfsAYes:"نعم",sfsAPartly:"جزئياً",sfsANo:"لا",sfsANoBrief:"لم يكن هناك شرح",sfsANoHelmet:"لم يرتدِ خوذة",sfsRSpeed:"سرعة الاستجابة",sfsRCare:"العناية",sfsRFa:"الإسعافات الأولية",sfsRNa:"لم تكن مطلوبة أو لم تُقيَّم",sfsNoRate:"لم يُقيَّم",sfsStarsOf:"{0} من 5 نجوم",sfsPrevent:"ما كان سيمنعه",sfsComment:"عن استجابتنا",sfsIdeas:"أفكار لجولات أكثر أماناً",sfsRider:"الراكب",sfsAccount:"الحساب",sfsSession:"الجلسة",sfsHandled:"آخر تغيير بواسطة {0}، {1}",sfsNote:"ملاحظة للفريق",sfsReply:"الرد على الراكب",sfsReplied:"ردّنا",sfsReplyHint:"يرى الراكب هذا الرد في حجزه.",sfsNoteReply:"ملاحظة ورد",sfsSave:"حفظ",sfsMarkFol:"حدّدها كمتابَعة",sfsClose:"إغلاق",sfsBackNew:"أعدها إلى جديدة",sfsDoneFol:"تمت متابعة ملاحظات السلامة: {0}",sfsDoneClo:"أُغلقت ملاحظات السلامة: {0}",sfsDoneNew:"أُعيدت ملاحظات السلامة إلى جديدة: {0}",sfsDoneNote:"حُفظت ملاحظة على ملاحظات السلامة: {0}",sfsDoneReply:"حُفظ الرد على ملاحظات السلامة ويظهر لـ{0}",sfsNoChange:"غيّرها جهاز آخر قبلك.",sfsNoneNew:"لا توجد ملاحظات سلامة جديدة.",sfsNoneHere:"لا شيء هنا.",sfsNoMatch:"لا شيء يطابق الفلتر.",sfsNoneYet:"لا شيء بعد",sfsShown:"عرض {0} من {1}",sfsTrends:"الاتجاهات",sfsTotal:"{0} مُرسلة",sfsTopCause:"الأسباب الأكثر تكراراً",sfsAvgT:"متوسط التقييمات",sfsAvgN:"من {0}",sfsRepeat:"جلسات وأماكن ذُكرت مرتين أو أكثر",sfsRepN:"البلاغات: {0}",sfsFrom:"من",sfsTo:"إلى",ntkSfy:"ملاحظات السلامة: الاصطدامات والإصابات",ntiSfy:"من {0}: {1}",ntSfy:"اصطدامات وإصابات في ملاحظات السلامة: {0}",
   sr2Title:"جولة السبت",sr2Requests:"الطلبات",sr2List:"القائمة",sr2Morning:"الصباح",sr2After:"بعد الجولة",sr2Places:"{0} من {1} مقعد",sr2PlacesN:"{0} مقعد مُنح",sr2Ride:"الجولة",sr2Prev:"الجولة السابقة",sr2Next:"الجولة التالية",sr2None:"لا توجد جولات سبت بعد.",sr2Member:"عضو في المجتمع",sr2NonMember:"ليس عضوًا",sr2Rides:"{0} جولات",sr2Missed:"غاب عن {0} من {1}",sr2Last:"آخر جولة {0}",sr2ColRides:"الجولات",sr2ColMissed:"الغياب",sr2Own:"دراجته الخاصة",sr2Ours:"دراجتنا",sr2NotWeek:"ليس هذا الأسبوع",sr2Back:"إعادة إلى الانتظار",sr2Leave:"اتركه في الانتظار",sr2StWait:"بالانتظار",sr2StOpen:"لم يُحسم",sr2Meter:"دراجاتنا",sr2MeterTxt:"المطلوب {0} من {1}",sr2Over:"الراكبون أكثر من الدراجات بـ {0}",sr2OwnN:"{0} بدراجاتهم",sr2Expect:"{0} مقبول · المتوقع نحو {1}",sr2ExpectTip:"يُحسب كل راكب بمعدل حضوره في آخر خمسة مقاعد له. القادم لأول مرة 0.53، والعضو بلا سجل 0.72.",sr2Legend:"A قبول · N ليس هذا الأسبوع · J / K تنقّل",sr2FPend:"بالانتظار",sr2Decide:"القرار",sr2DecNone:"اختر طلبًا من القائمة.",sr2Coming:"قادم",sr2NoAns:"لا رد",sr2Silent:"راسل من لم يرد",sr2Late:"إلغاءات متأخرة",sr2LateNone:"لا إلغاءات متأخرة.",sr2Give:"امنح المقعد",sr2GiveTitle:"امنح المقعد إلى",sr2GiveNone:"لا توجد طلبات بالانتظار.",sr2Prep:"تجهيز الدراجات",sr2PrepSize:"المقاس",sr2PrepNoH:"بلا طول",sr2PrepNoG:"بلا مجموعة بعد",sr2Brief:"القادمون لأول مرة والإنجازات",sr2BriefNone:"لا أحد للتنويه به.",sr2In:"سجّل حضوره",sr2Expected:"ما زال متوقعًا",sr2OursOwn:"دراجاتنا / دراجته",sr2OursOwnS:"دراجاتنا / خاصة",sr2BegInt:"مبتدئون / متوسطون",sr2Bf:"الإفطار",sr2ToStart:"{0} د على الانطلاق",sr2ToStartH:"{0} س على الانطلاق",sr2Started:"انطلقت قبل {0} د",sr2StartedH:"انطلقت قبل {0} س",sr2Lane:"المسار",sr2LaneMem:"الأعضاء",sr2LaneNon:"غير الأعضاء",sr2NotHere:"لم يصل بعد",sr2Walk:"حضور مباشر",sr2WalkSearch:"الاسم أو الجوال",sr2WalkGo:"أضف وسجّل الحضور",sr2WalkPick:"ابحث عن حساب ثم اختره.",sr2WalkOn:"على القائمة",sr2WalkErr:"لم يُضف الراكب. حاول مرة أخرى.",sr2NoShowAll:"سجّل غياب كل من لم يسجّل حضوره",sr2NoShowAsk:"سيُسجَّل غياب {0} راكبًا.",sr2ShowRate:"نسبة الحضور",sr2Pts:"نقاط مقارنةً بجولة السبت السابقة",sr2FirstRode:"القادمون لأول مرة الذين شاركوا",sr2MemRode:"أعضاء / غير أعضاء",sr2Finish:"إنهاء الجولة",sr2FinishN:"{0} غياب · إغلاق {1} حجزًا · إغلاق الجلسة",sr2FinishClose:"حُسم الجميع. ستُغلق الجلسة.",sr2Ratings:"التقييمات",sr2RateRide:"الجولة",sr2Rated:"{0} قيّموا",sr2RateNone:"لا تقييمات بعد.",sr2RateAll:"تقرير التقييمات الكامل",sr2Reports:"التقارير",sr2Side:"لوحة الجولة",sr2FCode:"لديه رمز جولة",sr2Empty:"لا أحد هنا بعد.",sr2NoMatch:"لا راكب مطابق.",sr2More:"عرض {0} آخرين", // the Saturday ride section (2026-12-12)
   wamDone:'تمت المراسلة',srlOn:'سيتأخر',srlOff:'لن يتأخر',ownQ:'هل لديك دراجة؟',ownYes:'نعم',ownNo:'لا',ownNoMsg:'احضر مبكرًا لتحصل على الدراجة التي تفضّلها.',bfAfterCi:'مكان الإفطار: يظهر هنا بعد تسجيل حضورك في الجولة',bfPassLbl:'تذكرة الإفطار',bfpGive:'منح تذكرة الإفطار',bfpTake:'إلغاء تذكرة الإفطار',retCondOut:'خارج الخدمة',retOutHeld:'محجوزة لـ',
   rlBtn:'سأتأخر',rlAsk:'كم ستتأخر؟',rlMin:'{0} دقيقة',rlChip:'سأتأخر نحو {0} دقيقة',rlOnTime:'سأصل في الموعد',rlNoMore:'فات وقت تغيير هذا الآن',rlNoPlace:'لم يعد لهذا الحجز مكان محجوز',rlSt:'سيتأخر · نحو {0} دقيقة',rlSaidOpt:'أبلغ أنه سيتأخر',
@@ -2562,6 +2564,7 @@ function setLang(lang,_fromUrl){
     if(b.dataset.stab==='waitlist')_l.textContent=t('wlTitle');
     if(b.dataset.stab==='satride')_l.textContent=t('sr2Title'); // the Saturday ride, a section of its own (2026-12-12)
     if(b.dataset.stab==='sessions')_l.textContent=t('tabSessions');
+    if(b.dataset.stab==='forgotpw')_l.textContent=t('pwfTitle');
     if(b.dataset.stab==='lockers')_l.textContent=t('tabLockers'); // stayed English in Arabic (staff round s10, item 46)
     if(b.dataset.stab==='volunteers')_l.textContent=t('tabVolunteers'); // the Store and Payments are named by _stoTabLabelSync, with their counts
     if(b.dataset.stab==='bikes')_l.textContent=t('tabBikes');
@@ -2613,21 +2616,21 @@ function isAdmin(){return S.staffRole==='admin';}
 // Front Desk mode shows only the desk's own sections: Sales, Bookings and Riders (the partner
 // form's registrations, which the same desk checks in). Any other section bounces to Bookings.
 // Inside Riders the summary report stays admin-only (renderRiders).
-const DESK_TABS=['queue','satride','waitlist','lockers','cashier','custombikes','workshop']; // satride (2026-12-12): only with a list that names it (_deskTabOk) // Lockers (2026-11-09): the desk gives them // the Waitlist (2026-11-09): a section of its own, opened by whoever opens Bookings // the Petromin registrations are a page inside Queue; workshop bikes come in at the desk
-const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','satride','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','satride','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','custombikes','inventory'],owner:['dashboard','queue','satride','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
+const DESK_TABS=['queue','satride','waitlist','lockers','forgotpw','cashier','custombikes','workshop']; // satride (2026-12-12): only with a list that names it (_deskTabOk) // Forgot password (2026-12-11): the desk answers the riders who cannot sign in // Lockers (2026-11-09): the desk gives them // the Waitlist (2026-11-09): a section of its own, opened by whoever opens Bookings // the Petromin registrations are a page inside Queue; workshop bikes come in at the desk
+const ROLE_TABS={volunteer:[],door:[],manager:['dashboard','queue','satride','waitlist','lockers','forgotpw','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','messages','vendors','analytics','history'],frontdesk:DESK_TABS,leader:['queue','satride','waitlist','lockers'],mechanic:['inventory','workshop'],cashier:['cashier','store','custombikes','inventory'],owner:['dashboard','queue','satride','waitlist','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','analytics','history','messages','vendors','website','team']}; // the owner also reads Messages, Vendors, the website and Team (2026-10-09); an owner's edit list is empty
 function _roleTabs(role){return role==='admin'?_staffSections():(ROLE_TABS[role]||DESK_TABS).filter(_stoSecOk);}
 // The Store and Payments (2026-11-10) are sections only where the database has them (staff_store_ready, _stoProbe): not on
 // the rail, not among the Team page's sections, not in "every section" anywhere else. A catalogue-only database
 // (staff_store_mode() 'catalog', production since 2026-11-19) has the Store and no Payments.
 function _stoSecOk(k){if(k==='market'){try{return S._mkMode==='full';}catch(_){return false;}} // the Marketplace (2026-11-20): only where the database has it (staff_market_mode, _mkProbe)
   if(k!=='store'&&k!=='payments')return true;try{return S._storeReady===true||(k==='store'&&S._storeMode==='catalog');}catch(_){return false;}}
-function _deskTabOk(tab){return tab==='settings'||tab==='reports'&&S.staffRole!=='volunteer'&&S.staffRole!=='door'||(_roleTabs(S.staffRole).includes(tab)&&_viewOk(tab)&&(tab!=='satride'||S.staffRole==='admin'||Array.isArray(S._myView)));} // the Saturday ride section (2026-12-12): admins, and an account whose own list names it (never by the role alone) // Settings is every account's own page // the role's sections, then the account's own list (#8) // Settings is every account's own page // the role's sections, then the account's own list (#8)
+function _deskTabOk(tab){if(tab==='forgotpw'&&!_fpwOk())return false; /* Forgot password: only for who may set a rider's password */ return tab==='settings'||tab==='reports'&&S.staffRole!=='volunteer'&&S.staffRole!=='door'||(_roleTabs(S.staffRole).includes(tab)&&_viewOk(tab)&&(tab!=='satride'||S.staffRole==='admin'||Array.isArray(S._myView)));} // the Saturday ride section (2026-12-12): admins, and an account whose own list names it (never by the role alone) // Settings is every account's own page // the role's sections, then the account's own list (#8) // Settings is every account's own page // the role's sections, then the account's own list (#8)
 // Which staff parts (scripts/split-staff.mjs, STAFF_PARTS) the desk fetches once it has painted
 // (2026-10-09): the ones whose sections this account can open, and the ones the desk's own actions
 // call into (a return's fleet check, a void's reason, the night summary). Every other part comes the first time something asks for it (its stand-in fetches it).
 // Before the role is known nothing is held back. People's rarely opened views (peopleapps, peoplemore: staff round s10,
 // item 47) come only when one is opened; a session's report (sessreport) with the desk's parts.
-const STAFF_PART_TABS={satride:['satride'],codeacc:[],surveys:['surveys'],care:['care'],bikeprice:[],merch:['merch'],custombike:['custombikes'],safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],results:['results'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
+const STAFF_PART_TABS={satride:['satride'],forgotpw:['forgotpw'],codeacc:[],surveys:['surveys'],care:['care'],bikeprice:[],merch:['merch'],custombike:['custombikes'],safety:['safety'],reports:[],peopleapps:[],peoplemore:[],sessreport:['queue'],sessions:['sessions'],lockers:['lockers'],store:['store','payments'],volunteers:['volunteers'],analytics:['analytics'],community:['community','customers','badgereq'],ask:['ask'],testimonials:['testimonials'],results:['results'],chat:['chat'],market:['market'],bikes:['bikes','inventory','workshop'],cashier:['cashier','queue'],catalog:['catalog'],inventory:['inventory'],website:['website'],history:['history'],workshop:['workshop'],ambassadors:['ambassadors'],messages:['messages'],vendors:['vendors'],team:['team'],settings:['settings'],fleet:['queue','inventory','workshop'],money:['cashier','history','team'],sela:[],imports:[],desk:['queue'],deskq:['queue'],kiosk:[],deposits:['queue','cashier'],remind:['queue','waitlist'],announce:['queue','settings'],door:[]}; // door: fetched by its stand-in when a Door account signs in
 function _staffPartWanted(n){const tabs=STAFF_PART_TABS[n];if(!tabs||!S.staffRole)return true;return tabs.some(_deskTabOk);}
 // A staff account's own preferences (2026-10-09): staff.prefs through staff_my_prefs, with this
 // device's copy (cq_prefs, kept per account) read at once so a reload starts as the person left it.
@@ -3502,7 +3505,9 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks']);
+const _READ_RPC=new Set(['staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks',
+  // 2026-12-11, each STABLE in the database (it cannot save): the rider's page reads that went out as saves, past the lane
+  'customer_wallet','customer_updates_unread','customer_lockers','customer_locker_offer','customer_care_mine','volunteer_me','learn_ladder','circuit_mine','customer_my_badge_requests','saturday_link_only','survey_public','xp_kind_ratings','public_rider_score','distance_board','rider_read_batch']);
 function _fetchT(input,init){
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const _rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(String((input&&input.url)||input));
@@ -3556,22 +3561,138 @@ function _sbLaneRun(pri,own,run){
     _sbLaneNext();
   });
 }
+// ── Fewer requests from a rider's page (2026-12-11) ─────────────────────────────────────────────
+// "On peak hours the system is crashing and lagging so much." On 5, 6 and 8 December 100 to 160 riders opened the
+// app within the hour, each page asked about 30 things of the database in its first minute, and the web layer ran
+// out of connections: every read timed out, the desk's check-ins with them. Two things here cut that, and no caller
+// changes for either.
+//
+// 1. What every rider gets the same answer to (the bikes, the prices, the site's texts, the stock, the places taken,
+//    the merch drop, the survey) is asked of this site's own /api/pub, which keeps the database's answer in
+//    Cloudflare's cache for a few seconds (functions/api/pub.js). Only on the live address (PUB_SITE; cq_edge '1' /
+//    '0' in localStorage turns it on or off for a test), only for a request sent with the public key, and never for
+//    the three that change by the minute (_PUB_LIVE) within PUB_HOLD_MS of this page saving something or hearing of
+//    a change: a rider never reads an answer older than their own booking. Anything but that function's own clean
+//    answer and the read goes to the database as before; three in a row and the page stops trying for five minutes.
+// 2. A rider's own reads (their rides, profile, wallet, lockers, badges and the rest: _BATCH_RPC) that are asked
+//    within a few hundredths of a second of each other go as ONE request, rider_read_batch (migration
+//    20261212090000), and each caller gets its own answer back as if it had asked alone. A database without the
+//    function, or an answer that is not a batch's, and every call goes alone for the life of the page. The two lists,
+//    here and in the function, are the same; tests/rider-read-batch.spec.ts holds them together. Only a function
+//    that reads goes in them (_READ_RPC).
+const _PUB_GET=new Set(['bikes','inventory','queue_public','ride_prices','site_content']);
+const _PUB_RPC=new Set(['merch_public','survey_public','saturday_link_only','xp_kind_ratings','public_rider_score','badge_weeks','badge_catalog']);
+const _PUB_LIVE=new Set(['bikes','inventory','queue_public']);
+// Saves that change nothing those three show (last-seen stamps, the funnel, the error log): they do not hold the cache off
+const _PUB_QUIET=new Set(['customer_seen','reserve_funnel_add','hub_pulse','error_log','customer_consents','customer_referral','customer_blood_rewards','result_seen']);
+const PUB_HOLD_MS=8000,PUB_MS=8000,PUB_OFF_MS=300000,PUB_SITE='__SITE_ORIGIN__';
+let _pubHoldUntil=0,_pubFails=0,_pubOffUntil=0;
+const _pubBad=new Set();
+function _pubHold(){_pubHoldUntil=Date.now()+PUB_HOLD_MS;}
+function _pubOn(){
+  try{const o=localStorage.getItem('cq_edge');if(o==='1')return true;if(o==='0')return false;}catch(e){}
+  return location.origin===PUB_SITE;
+}
+function _anonReq(h){return (h.get('Authorization')||'').replace(/^Bearer\s+/i,'')===SUPABASE_KEY;}
+// The query to send /api/pub for this read, or '' when the database is to be asked
+function _pubPath(name,m,rpc,url,init){
+  if(Date.now()<_pubOffUntil||!_pubOn())return '';
+  let path;
+  if(rpc){
+    if(!_PUB_RPC.has(name)||/[?#]/.test(url))return '';
+    const b=String((init&&init.body)||'{}').trim();
+    if(b!=='{}'&&b!=='')return '';
+    path='rpc/'+name;
+  }else{
+    if(m!=='GET'||!_PUB_GET.has(name)||url.indexOf('#')>=0)return '';
+    if(_PUB_LIVE.has(name)&&Date.now()<_pubHoldUntil)return '';
+    path=url.slice(url.indexOf('/rest/v1/')+9);
+  }
+  const h=new Headers((init&&init.headers)||undefined);
+  if(!_anonReq(h)||h.get('Range')||h.get('Prefer'))return '';
+  const acc=h.get('Accept')||'',one=acc.indexOf('vnd.pgrst.object')>=0;
+  if(!one&&acc&&acc.indexOf('application/json')<0&&acc.indexOf('*/*')<0)return '';
+  const q=(one?'o=1&':'')+'p='+encodeURIComponent(path);
+  return _pubBad.has(q)?'':q;
+}
+async function _pubTry(q){
+  let tm=0;
+  try{
+    const ac=typeof AbortController!=='undefined'?new AbortController():null;
+    if(ac)tm=setTimeout(()=>{try{ac.abort();}catch(e){}},PUB_MS);
+    const res=await fetch('/api/pub?'+q,{headers:{Accept:'application/json'},cache:'no-store',signal:ac?ac.signal:undefined});
+    if(res.status===200&&res.headers.get('X-Pub')){_pubFails=0;return res;}
+  }catch(e){}finally{clearTimeout(tm);}
+  _pubBad.add(q);
+  if(++_pubFails>=3){_pubFails=0;_pubOffUntil=Date.now()+PUB_OFF_MS;}
+  return null;
+}
+const _BATCH_RPC=new Set(['my_bookings','customer_profile','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','petromin_member','customer_my_badges','customer_my_titles','customer_emergency','customer_about','customer_blood_type','customer_whatsapp','customer_sport','customer_merch','my_results','safety_mine','testimonial_mine','ambassador_mine','results_popup','customer_wallet','customer_updates_unread','customer_lockers','customer_locker_offer','customer_care_mine','volunteer_me','learn_ladder','circuit_mine','customer_my_badge_requests']);
+// Six in one: the batch runs under a rider's one statement limit (3 s). A first-screen read waits 8 ms for company, the rest 40.
+const BATCH_MAX=6,BATCH_WAIT_MS=40,BATCH_FIRST_MS=8;
+let _batchQ=[],_batchT=0,_batchDue=0,_batchOff=false;
+// The call's arguments when it may travel with others, or null when it goes alone
+function _batchArgs(name,url,init){
+  if(_batchOff||!_BATCH_RPC.has(name)||/[?#]/.test(url)||(init&&init.signal))return null;
+  const h=new Headers((init&&init.headers)||undefined);
+  if(!_anonReq(h)||h.get('Prefer')||(h.get('Accept')||'').indexOf('vnd.pgrst')>=0)return null;
+  let a;try{a=JSON.parse(String((init&&init.body)||'{}'));}catch(e){return null;}
+  if(!a||typeof a!=='object'||Array.isArray(a))return null;
+  for(const k in a){const v=a[k];if(v!==null&&typeof v==='object')return null;}
+  return a;
+}
+function _batchAdd(name,a,pri,input,init){
+  return new Promise((res,rej)=>{
+    _batchQ.push({f:name,a,pri,input,init,res,rej});
+    if(_batchQ.length>=BATCH_MAX){_batchFlush();return;}
+    const due=Date.now()+(pri===0?BATCH_FIRST_MS:BATCH_WAIT_MS);
+    if(!_batchT||due<_batchDue){clearTimeout(_batchT);_batchDue=due;_batchT=setTimeout(_batchFlush,Math.max(0,due-Date.now()));}
+  });
+}
+function _batchAlone(e){_sbLaneRun(e.pri,false,()=>_sbFetchOnce(e.input,e.init)).then(e.res,e.rej);}
+function _batchFlush(){
+  clearTimeout(_batchT);_batchT=0;
+  const part=_batchQ;_batchQ=[];
+  if(!part.length)return;
+  if(part.length===1||_batchOff){part.forEach(_batchAlone);return;}
+  const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Accept:'application/json'};
+  const body=JSON.stringify({p_calls:part.map(e=>({f:e.f,a:e.a}))});
+  _sbLaneRun(part.some(e=>e.pri===0)?0:1,false,()=>_sbFetchOnce(SUPABASE_URL+'/rest/v1/rpc/rider_read_batch',{method:'POST',headers,body})).then(async res=>{
+    let out=null,txt='';
+    try{txt=await res.text();out=JSON.parse(txt);}catch(e){}
+    if(res.ok&&Array.isArray(out)&&out.length===part.length){
+      part.forEach((e,i)=>{
+        const o=out[i]||{};
+        if(o.e&&o.e.code==='PGRST202'){_batchAlone(e);return;} // the function does not know this one: it is asked the old way
+        e.res(new Response(JSON.stringify(o.e?o.e:(o.v===undefined?null:o.v)),{status:o.e?400:200,headers:{'Content-Type':'application/json; charset=utf-8'}}));
+      });
+      return;
+    }
+    // A database the migration has not reached (404, PGRST202), or an answer that is not a batch's: alone, for this page's life
+    if(res.ok||res.status===404||(out&&out.code==='PGRST202')){_batchOff=true;part.forEach(_batchAlone);return;}
+    // The server's own refusal (a timeout, no connection): each caller gets it, as each would have alone
+    part.forEach(e=>e.res(new Response(txt,{status:res.status,statusText:res.statusText,headers:{'Content-Type':res.headers.get('Content-Type')||'application/json'}})));
+  },err=>{part.forEach(e=>e.rej(err));});
+}
 function _sbFetch(input,init){
   const url=String((input&&input.url)||input);
   if(url.indexOf('/rest/v1/')<0)return _sbFetchOnce(input,init); // sign-in, files and functions go as before
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(url);
-  if(m!=='GET'&&m!=='HEAD'&&!(rpc&&_READ_RPC.has(rpc[1]))){_sbSame.clear();return _sbFetchOnce(input,init);} // a save goes at once; a read sent before it is not shared after it
   const name=rpc?rpc[1]:((/\/rest\/v1\/([^/?#]+)/.exec(url)||[])[1]||'');
+  if(m!=='GET'&&m!=='HEAD'&&!(rpc&&_READ_RPC.has(rpc[1]))){_sbSame.clear();if(!_PUB_QUIET.has(name))_pubHold();return _sbFetchOnce(input,init);} // a save goes at once; a read sent before it is not shared after it, nor answered from the cache
   let pri=_SB_FIRST.has(name)?0:1;
   if(name==='staff_sync')pri=/"p_table"\s*:\s*"queue_entries"/.test(String((init&&init.body)||''))?0:1; // the bookings first, the riders and their tags after
   const own=!!(init&&init.signal);
-  if(m==='POST'||own)return _sbLaneRun(pri,own,()=>_sbFetchOnce(input,init));
+  if(rpc){const a=_batchArgs(name,url,init);if(a)return _batchAdd(name,a,pri,input,init);}
+  const pub=own?'':_pubPath(name,m,rpc,url,init);
+  const go=pub?async()=>(await _pubTry(pub))||_sbFetchOnce(input,init):()=>_sbFetchOnce(input,init);
+  if(m==='POST'||own)return _sbLaneRun(pri,own,go);
   const h=new Headers((init&&init.headers)||undefined);
   const key=m+' '+url+'\n'+['authorization','accept','prefer','range','accept-profile'].map(k=>h.get(k)||'').join('\n');
   const was=_sbSame.get(key);
   if(was&&Date.now()-was.at<1000)return was.p.then(r=>r.clone());
-  const p=_sbLaneRun(pri,false,()=>_sbFetchOnce(input,init));
+  const p=_sbLaneRun(pri,false,go);
   const rec={p,at:Date.now()};_sbSame.set(key,rec);
   p.then(()=>{},()=>{}).then(()=>{if(_sbSame.get(key)===rec)_sbSame.delete(key);});
   return p.then(r=>r.clone());
@@ -7024,14 +7145,114 @@ function _dkXF(v){
   }
   return f;
 }
+// ── One matcher for the staff search boxes (the user, 2026-12-11: "when i search for example for amer hayan tulimat and i
+// type amer tulimat show him consider the middle name the last name and the opposite and vice versa") ──
+// What is typed is cut into words, and EVERY word must be found, in any order and in any of the fields handed over: "amer
+// tulimat", "tulimat amer" and "hayan amer" all find Amer Hayan Tulimat, and "amer 0555" finds him by name and mobile. A
+// word is found, the nearest rule first:
+//   1. as it is written, anywhere in the value (the fold of _dkXF: case, accents, Arabic letter forms, digits);
+//   2. with the spaces and marks out: alghamdi finds Al-Ghamdi and Al Ghamdi, عبدالله finds عبد الله;
+//   3. as a name is spelt another way (_sxL): a word that starts the same once doubled letters, o/u, e/i/y, ph/f, q/k and
+//      a closing h are one: mohamed, muhammad and mohammed; amer, ameer and amir; yousef and yusuf;
+//   4. with a slip of the hand (_sxD: one letter wrong, missing, extra or swapped from 5 letters, two from 9, never the
+//      first letter), the sizes Meilisearch ships with;
+//   5. across the two scripts (_sxK): عامر finds Amer and tulimat finds تليمات, by their consonants.
+// Typed among other words, a number of one or two digits must open a number (_sxNum): "9 may" is not 19:00.
+// Rules 2-4 are for words of 4 letters and more, rule 5 from 2 (علي), and none for a word with a digit or an @ in it: a
+// number, an email or a code is never guessed.
+// Each value's words are worked out once and kept, so a keystroke over thousands of names costs a lookup.
+function _sxT(q){
+  const m=_sxT.m||(_sxT.m=new Map()),s=Array.isArray(q)?q.join(' '):String(q==null?'':q);let T=m.get(s);
+  if(!T){if(m.size>300)m.clear();m.set(s,T=_dkXF(s).split(/[\s,;،؛]+/).filter(Boolean));}
+  return T;
+}
+function _sxL(w){
+  if(!/^[a-z]+$/.test(w))return w;
+  const d=x=>x.replace(/(.)\1+/g,'$1');
+  return d(d(w).replace(/ph/g,'f').replace(/q|ck/g,'k').replace(/o/g,'u').replace(/[ey]/g,'i')).replace(/([aiu])h$/,'$1');
+}
+const _SX_AR=/[؀-ۿ]/,_SX_K={ب:'b',پ:'b',ت:'t',ط:'t',ث:'t',ج:'j',چ:'c',ح:'h',ه:'h',خ:'x',د:'d',ض:'d',ذ:'z',ز:'z',ظ:'z',ر:'r',س:'s',ص:'s',ش:'c',غ:'g',گ:'g',ف:'f',ڤ:'f',ق:'k',ك:'k',ک:'k',ل:'l',م:'m',ن:'n',A:'a',W:'w',Y:'y'};
+// A word's consonants in one alphabet, whichever script it is written in: محمد and mohammed are both mhmd. A vowel
+// that opens the word is kept as a, a closing i / y / ي as y (علي and ali: aly, never the al of every Al-).
+function _sxK1(w){
+  let s;
+  if(_SX_AR.test(w))s=w.replace(/^[اعء]/,'A').replace(/^و/,'W').replace(/^[يی]/,'Y').replace(/[يی]$/,'Y').replace(/./g,c=>_SX_K[c]||'');
+  else if(/^[a-z]+$/.test(w))s=w.replace(/(.)\1+/g,'$1').replace(/kh/g,'x').replace(/[sc]h/g,'C').replace(/gh/g,'g').replace(/th/g,'t').replace(/dh/g,'d').replace(/ph/g,'f')
+    .replace(/^[aeiou]+/,'A').replace(/^w/,'W').replace(/^y/,'Y').replace(/(ie|ee|ey|i|y)$/,'Y').replace(/[aeiouyw]/g,'').replace(/[qc]/g,'k').replace(/p/g,'b').replace(/v/g,'f').toLowerCase();
+  else return'';
+  s=s.replace(/(.)\1+/g,'$1');
+  return s.length>2?s.replace(/h$/,''):s;
+}
+function _sxK(w){const a=[_sxK1(w)],r=/^(ال|[ae]l)(.{3,})$/.exec(w);if(r)a.push(_sxK1(r[2]));return a.filter(Boolean);} // with and without its Al-
+function _sxD(a,b,max){ // the edits between two words (a swap of neighbours is one), given up once past max
+  const n=a.length,m=b.length;if(Math.abs(n-m)>max)return max+1;
+  let p2=null,p=[];for(let j=0;j<=m;j++)p[j]=j;
+  for(let i=1;i<=n;i++){
+    const c=[i];let lo=i;
+    for(let j=1;j<=m;j++){
+      let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);
+      c[j]=v;if(v<lo)lo=v;
+    }
+    if(lo>max)return max+1;
+    p2=p;p=c;
+  }
+  return p[m];
+}
+function _sxW(f){
+  const m=_sxW.m||(_sxW.m=new Map());let o=m.get(f);
+  if(!o){if(m.size>60000)m.clear();const w=f.split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0,24);m.set(f,o={c:w.join(''),w,l:w.map(_sxL),k:null});}
+  return o;
+}
+function _sx1(v,tk){
+  const f=_dkXF(v);if(!f)return false;
+  if(f.includes(tk))return true;
+  if(f.length>240||/[\d@]/.test(tk))return false;
+  const c=tk.replace(/[^\p{L}\p{N}]+/gu,''),ar=_SX_AR.test(c),big=c.length>=4;
+  if(c.length<2)return false; // a short word (علي, ali) is read as written, and in the other script
+  const o=_sxW(f);
+  if(big&&o.c.includes(c))return true;
+  const lt=_sxL(c),d=lt.length>=9?2:lt.length>=5?1:0;let kt=null;
+  for(let i=0;i<o.w.length;i++){
+    const w=o.w[i],lw=o.l[i];
+    if(big&&lt.length>=3&&lw.startsWith(lt))return true;
+    if(big&&d&&lw[0]===lt[0]&&_sxD(lt,lw,d)<=d)return true;
+    if(ar!==_SX_AR.test(w)&&!/\d/.test(w)){
+      kt=kt||_sxK(c);const kw=(o.k||(o.k=[]))[i]||(o.k[i]=_sxK(w));
+      if(kt.some(a=>a.length>=2&&kw.some(b=>a===b||(a.length>=3&&b.startsWith(a)))))return true;
+    }
+  }
+  return false;
+}
+/** True when every typed word is found in the value, or in one of the values of a list. Nothing typed finds everything. */
+function _sxHit(h,q){
+  const T=_sxT(q);if(!T.length)return true;
+  // Among other words a number of one or two digits is a number from its start: "9 may" is the 9th, not 19:00 or 2099
+  const one=T.length>1?(v,tk)=>/^\d\d?$/.test(tk)?_sxNum(_dkXF(v),tk):_sx1(v,tk):_sx1;
+  if(!Array.isArray(h))return h!=null&&h!==''&&T.every(tk=>one(h,tk));
+  return T.every(tk=>h.some(v=>v!=null&&v!==''&&one(v,tk)));
+}
+function _sxNum(f,tk){for(let i=f.indexOf(tk);i>=0;i=f.indexOf(tk,i+1))if(!/\d/.test(f[i-1]||'')||(f[i-1]==='0'&&!/\d/.test(f[i-2]||'')))return true;return false;} // 9 also opens 09
+// How well a name answers what was typed, for the short lists a box offers (a picker shows 6 or 8): the name itself, then
+// whole words, then words that start so, then the letters anywhere, then a guess; a first word that starts the name leads.
+function _sxScore(v,q){
+  const T=_sxT(q),f=_dkXF(v);if(!T.length||!f)return 0;
+  const w=_sxW(f).w;
+  return(f===T.join(' ')?8:T.every(x=>w.includes(x))?6:T.every(x=>w.some(y=>y.startsWith(x)))?4:T.every(x=>f.includes(x))?2:0)+(f.startsWith(T[0])?1:0);
+}
+/** The n best of rows for what was typed (their own order kept among equals). get: the row's name, when it is not .name. */
+function _sxTop(rows,q,n,get){
+  return rows.map((r,i)=>[r,_sxScore(get?get(r):r&&r.name,q),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,n).map(x=>x[0]);
+}
 // Every box that finds an account matches it alike (the staff review, 2026-10-28, S07-community2-02): the name, the
 // email and Apple's relay address, the mobile, the WhatsApp number and the Instagram handle (with or without its @).
 function _dkXAcctHit(c,q){
   {const P=_sqOf(q);if(P)return P.a(c)&&_dkXAcctHit(c,P.q);} // tag:vip, phone:, a booking's status: ... (s10b)
   const f=_dkXF(String(q||'').trim());if(!f)return true;if(!c)return false;
-  if([c.name,c.email,c.apple_email].some(v=>v&&_dkXF(v).includes(f))||_phoneHit(c.phone,q)||(c.whatsapp_same===false&&c.whatsapp&&_phoneHit(c.whatsapp,q)))return true; // the WhatsApp number as _waNum reads it
-  const h=_igHandle(c),fh=f.replace(/^@+/,'');
-  return !!(h&&fh&&h.toLowerCase().includes(fh));
+  const h=_igHandle(c).toLowerCase(),T=_sxT(f);
+  // one word, or all of what was typed: the name and the addresses (_sxHit), a number as it is written, the handle
+  const one=x=>{const fh=x.replace(/^@+/,'');return _sxHit([c.name,c.email,c.apple_email],x)||_phoneHit(c.phone,x)||(c.whatsapp_same===false&&!!c.whatsapp&&_phoneHit(c.whatsapp,x))||!!(h&&fh&&h.includes(fh));}; // the WhatsApp number as _waNum reads it
+  return one(f)||(T.length>1&&T.every(one)); // "amer 0555": each word by its own field
 }
 // ── One search rule for the queue and the waitlist ────────────────────────
 // A rider at the desk says a number — "I'm forty-two" — so the number is the fastest
@@ -7059,6 +7280,10 @@ function _searchHit(e,q){
   {const P=_sqOf(q);if(P)return P.b(e)&&_searchHit(e,P.q);}
   const s=_dkXF(String(q||'').trim()); // folded: ٤٢ is 42, احمد finds أحمد (the staff review, 2026-10-28)
   if(!s)return true;
+  const T=_sxT(s);
+  return _searchOne(e,s)||(T.length>1&&T.every(x=>_searchOne(e,x))); // "amer 42", "tulimat road": each word by its own field
+}
+function _searchOne(e,s){
   if(_searchIsNum(s)){
     const n=_searchNum(s);
     // A numeric query is a booking number (from the first digit), part of a phone, or —
@@ -7068,10 +7293,8 @@ function _searchHit(e,q){
     // 1-3 digits, and "42" matched one rider in ten by phone, with their parties.
     return _rowNum(e,s).startsWith(n)||(n.length>=4&&_phoneHit(e.phone,n))||_matchesRef(e,s)||_bikeHit(e,s);
   }
-  return _dkXF(e.name).includes(s)
+  return _sxHit([e.name,e.email,_isRelay(e.email)?_bookEmail(e):''],s) // the words in any order, a middle name left out, another spelling (_sxHit)
     ||_phoneHit(e.phone,s)
-    ||_dkXF(e.email).includes(s)
-    ||(_isRelay(e.email)&&_dkXF(_bookEmail(e)).includes(s))
     ||_matchesRef(e,s)
     ||_bikeHit(e,s);
 }
@@ -8495,7 +8718,7 @@ let _navRestoring=false;
 // them its cached shell; both carry the same list, and tests/paths.spec.ts checks the three agree.
 // Bookings stays date-less (the 2026-09-22 rule: it opens on tonight's ride): a ride picked on the
 // page adds ?session=<id>, so that link can be shared, and a plain /bookings still lands on tonight.
-const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',satride:'saturday-ride',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',safety:'safety',care:'care',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',custombikes:'custom-bikes',merch:'merch-orders',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',surveys:'surveys',results:'race-results',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
+const STAFF_PATHS={reports:'reports',volunteers:'volunteers',queue:'bookings',satride:'saturday-ride',waitlist:'waitlist',sessions:'sessions',lockers:'lockers',forgotpw:'forgot-password',safety:'safety',care:'care',dashboard:'dashboard',cashier:'sales',store:'store',payments:'payments',custombikes:'custom-bikes',merch:'merch-orders',inventory:'inventory',workshop:'workshop',community:'people',badgereq:'badge-requests',ask:'ask',testimonials:'testimonials',surveys:'surveys',results:'race-results',chat:'chat',market:'marketplace',ambassadors:'ambassadors',vendors:'vendors',website:'website',catalog:'website/bikes',messages:'messages',analytics:'analytics',history:'history',team:'team',settings:'settings'};
 // People's Community desk (2026-11-30, the owner: regroup the rail): Chat, Ask, Badge requests and Testimonials keep their
 // section ids (rights, G-chords, the palette and the bell open them as before) and are drawn as People's sub-views at
 // /people/<segment>; their old addresses (/chat, /ask, /badge-requests, /testimonials) still open them, and the first paint
@@ -11901,7 +12124,7 @@ function _vmRosterRowsData(){
     if(f.shirt&&(v.shirt||'')!==f.shirt)return false;
     if(!band(_vmHoursOf(v.customer_id)))return false;
     if(f.rated&&_vrtOn()){const a=_vrtAvg(v.customer_id).avg;if(f.rated==='none'?a!=null:a==null||(f.rated==='8'?a<8:a>=6))return false;} // staff's average out of 10: 8 and above, under 6, none yet
-    if(q){const c=_vmCust(v.customer_id);if(![c.name,c.email,c.phone,v.skills,...(v.tags||[])].some(x=>String(x||'').toLowerCase().includes(q)))return false;}
+    if(q){const c=_vmCust(v.customer_id);if(![c.name,c.email,c.phone,v.skills,...(v.tags||[])].some(x=>_sxHit(x,q)))return false;}
     return true;
   });
   const s=f.sort,by={hours:v=>-_vmHoursOf(v.customer_id),hoursLo:v=>_vmHoursOf(v.customer_id),sessions:v=>-_vmEventsN(v.customer_id),newest:v=>-(+new Date(v.created_at)||0),
@@ -12037,7 +12260,7 @@ function _vmFindCusts(q){
   q=String(q||'').trim().toLowerCase();if(q.length<2)return[];
   // A number as it is written (05..., Arabic-Indic digits) finds the account the way the main search does (_phoneHit; bug hunt 2026-11-18).
   const d=_asciiDigits(q).replace(/\D/g,'');
-  return(S.customers||[]).filter(c=>!c.merged_into&&(String(c.name||'').toLowerCase().includes(q)||String(c.email||'').toLowerCase().includes(q)||(d.length>=4&&_phoneHit(c.phone,q)))).slice(0,20);
+  return _sxTop((S.customers||[]).filter(c=>!c.merged_into&&(_sxHit([c.name,c.email],q)||(d.length>=4&&_phoneHit(c.phone,q)))),q,20);
 }
 function _vmAddSearch(q){
   const h=document.getElementById('vm-add-res');if(!h)return;const W=_vm(),rows=_vmFindCusts(q);
@@ -12650,7 +12873,7 @@ function _vdRows(sid){
     if(D.conf==='no'&&!(x.status==='accepted'&&!x.clock_in&&!x.coming_at))return false;
     if(D.conf==='yes'&&!(x.status==='accepted'&&x.coming_at))return false;
     if(D.wait==='48'&&!(st==='asked'&&_vxWaitMs(x.created_at)>VX_LATE))return false;
-    if(q){const c=_vmCust(x.customer_id);if(![c.name,c.phone,c.email,x.role,x.note,x.message].some(v=>String(v||'').toLowerCase().includes(q)))return false;}
+    if(q){const c=_vmCust(x.customer_id);if(!_sxHit([c.name,c.phone,c.email,x.role,x.note,x.message],q))return false;}
     return true;
   });
   const name=x=>_vmName(x.customer_id).toLowerCase(),ord={in:0,wait:1,out:2,asked:3,off:4};
@@ -13481,7 +13704,7 @@ function _vmHoursRows(){
     if(f.from&&String(h.worked_on)<f.from)return false;
     if(f.to&&String(h.worked_on)>f.to)return false;
     if(f.src&&h.source!==f.src)return false;
-    if(q&&!_vmName(h.customer_id).toLowerCase().includes(q)&&!_vmSessLabel(h.session_id).toLowerCase().includes(q)&&!String(h.note||'').toLowerCase().includes(q))return false;
+    if(q&&!_sxHit([_vmName(h.customer_id),_vmSessLabel(h.session_id),h.note],q))return false;
     return true;
   });
 }
@@ -13520,7 +13743,7 @@ function _vmRwRows(){
     if(f.kind&&r.k!==f.kind)return false;
     if(f.st&&r.st!==f.st)return false;
     const d=r.at?_ksaYmd(r.at):'';if(f.from&&d<f.from)return false;if(f.to&&d>f.to)return false; // the KSA day, as From/To and the row's date (a UTC stamp put 00:00-02:59 on the day before)
-    if(q&&![r.cid?_vmName(r.cid):r.c.name,r.c.code,r.c.serial,r.sid?_vmSessLabel(r.sid):r.c.initiative].some(x=>String(x||'').toLowerCase().includes(q)))return false;
+    if(q&&!_sxHit([r.cid?_vmName(r.cid):r.c.name,r.c.code,r.c.serial,r.sid?_vmSessLabel(r.sid):r.c.initiative],q))return false;
     return true;
   }).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
 }
@@ -13562,7 +13785,7 @@ function _n6vPeopleRows(){
   (W.shifts||[]).forEach(x=>{
     if(x.status!=='no_show'||x.clock_in)return;
     const d=String(_vmSess(x.session_id)?.session_date||'').slice(0,10);
-    if(!d||(f.from&&d<f.from)||(f.to&&d>f.to)||(q&&!_vmName(x.customer_id).toLowerCase().includes(q)))return;
+    if(!d||(f.from&&d<f.from)||(f.to&&d>f.to)||(q&&!_sxHit(_vmName(x.customer_id),q)))return;
     one(x.customer_id).ns++;
   });
   return[...by.values()].sort((a,b)=>b.h-a.h||_vmName(a.id).localeCompare(_vmName(b.id)));
@@ -13604,7 +13827,7 @@ function _vaRowsData(){
     if(af.day&&!(Array.isArray(v.days)&&v.days.map(Number).includes(Number(af.day))))return false;
     if(af.shirt&&(v.shirt||'')!==af.shirt)return false;
     if(af.wait==='48'&&!(_vxWaitMs(at(v))>VX_LATE))return false;
-    if(q){const c=_vmCust(v.customer_id);if(![c.name,c.phone,c.email,v.skills].some(x=>String(x||'').toLowerCase().includes(q)))return false;}
+    if(q){const c=_vmCust(v.customer_id);if(!_sxHit([c.name,c.phone,c.email,v.skills],q))return false;}
     return true;
   });
   return L.sort(af.sort==='new'?(a,b)=>at(b).localeCompare(at(a)):af.sort==='name'?(a,b)=>_vmName(a.customer_id).localeCompare(_vmName(b.customer_id)):(a,b)=>at(a).localeCompare(at(b)));
@@ -13688,7 +13911,7 @@ function _vmActWho2(l){
 }
 function _vmLogRows(){
   const W=_vm(),f=W.lf,q=f.q.trim().toLowerCase();
-  return(W.log||[]).filter(l=>_n6wLogKeep(l,f)&&(!f.act||l.action===f.act)&&(!f.sess||l.session_id===f.sess)&&(!f.by||f.by===(l.actor==='auto'?'auto':l.actor?'staff':'vol'))&&(!q||_vmName(l.customer_id).toLowerCase().includes(q)||String(l.actor||'').toLowerCase().includes(q)));
+  return(W.log||[]).filter(l=>_n6wLogKeep(l,f)&&(!f.act||l.action===f.act)&&(!f.sess||l.session_id===f.sess)&&(!f.by||f.by===(l.actor==='auto'?'auto':l.actor?'staff':'vol'))&&(!q||_sxHit(_vmName(l.customer_id),q)||_sxHit(l.actor,q)));
 }
 function _vmEntryName(id){if(!id)return'';try{const e=_qGet(id);return e?(e.name||''):'';}catch(_){return'';}}
 function _vmActivityHtml(){
@@ -18726,6 +18949,7 @@ function setStaffTab(tab,o){
   else if(tab==='surveys')renderSurveys(); // Surveys (2026-12-08, migration 20261208100000)
   else if(tab==='results')renderResults(); // race results (2026-12-01, migration 20261201130000)
   else if(tab==='safety')renderSafety(); // safety feedback (2026-11-21, migration 20261121400000)
+  else if(tab==='forgotpw')renderForgotPw(); // Forgot password (2026-12-11)
   else if(tab==='care')renderCare(); // Care: low ratings become cases (2026-12-03, migration 20261203160000)
   else if(tab==='merch')renderMerch(); // the MMC x KAUST collection's orders, stock and settings (2026-12-02, migration 20261202120000)
   else if(tab==='custombikes')renderCustomBikes(); // custom bike requests (2026-12-01, migration 20261201235500)
@@ -19137,7 +19361,7 @@ function _meetLL(s){
 }
 function _meetNm(s){return String((s&&((S.lang==='ar'&&s.meet_name_ar)||s.meet_name))||'').trim();}
 
-const _SNAV_ICON={satride:'sunrise',reports:'print',store:'bag',custombikes:'frame',merch:'shirt',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',surveys:'clip',results:'flag',chat:'chat',safety:'shield',care:'heart',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
+const _SNAV_ICON={satride:'sunrise',forgotpw:'key',reports:'print',store:'bag',custombikes:'frame',merch:'shirt',payments:'wallet',waitlist:'promote',lockers:'lock',badgereq:'medal',ask:'ask',testimonials:'quote',surveys:'clip',results:'flag',chat:'chat',safety:'shield',care:'heart',market:'grid',sessions:'calendar',dashboard:'sun',team:'person',settings:'cog',website:'globe',catalog:'rows',workshop:'wrench',messages:'contact',ambassadors:'star',volunteers:'hand',vendors:'cup',queue:'bike',cashier:'cart',inventory:'box',community:'people',customers:'person',riders:'person',analytics:'chart',history:'clock',notes:'note'};
 // Icons make the collapsed hover-rail usable (64px shows art only, labels appear on hover).
 function _fillNavIcons(){
   if(!_ART.bag)_ART.bag='<path opacity=".35" d="M4 8h16l-1.1 12.2A2 2 0 0 1 16.9 22H7.1a2 2 0 0 1-2-1.8z"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9h-2V6.5a2 2 0 0 0-4 0V9z"/>'; // the Store's mark (2026-11-10), kept here for the same reason
@@ -19256,6 +19480,7 @@ function renderStaffTabs(){
   _tsmRailSync();if(!S._tsmCAt&&S._staffAuthed&&_deskTabOk('testimonials'))_tsmCount(); // Testimonials' name, and those waiting for review (then _secPolls)
   document.getElementById('tab-chat')      .classList.toggle('active',S.staffTab==='chat');
   document.getElementById('tab-safety')    .classList.toggle('active',S.staffTab==='safety');
+  document.getElementById('tab-forgotpw')  .classList.toggle('active',S.staffTab==='forgotpw');
   _sfsRailSync();if(!S._sfsCAt&&S._staffAuthed&&_deskTabOk('safety'))_sfsCount(); // Safety feedback's name, and the new ones (then _secPolls)
   document.getElementById('tab-care').classList.toggle('active',S.staffTab==='care');
   _crRailSync();if(!S._crCAt&&S._staffAuthed&&(_deskTabOk('care')||_deskTabOk('queue')))_crCount(); // Care's name and its new cases, the roster's marks (then _secPolls)
@@ -19773,7 +19998,7 @@ function _mwAddableCustomers(q,skipNames){
     const nm=String(c.name||'').trim().toLowerCase();
     if(!nm||onList.has(nm)||skipNames.has(nm))return false;
     // A phone from 4 digits, as the bookings above (_searchHit): "42" offered every account whose mobile holds it (bug hunt 2026-11-11).
-    return !q||nm.includes(q)||(_searchIsNum(q)&&_searchNum(q).length<4?false:_phoneHit(c.phone,q));
+    return !q||_sxHit(nm,q)||(_searchIsNum(q)&&_searchNum(q).length<4?false:_phoneHit(c.phone,q));
   }).slice(0,6);
 }
 // What the picker offers for the box as it stands: the bookings, as parties, and the accounts (mwEnter reads the same).
@@ -21272,7 +21497,7 @@ function _gsHits(q){
   const cmds=P?[]:_n6tCmds().filter(c=>_dkXF(c.l+' '+(c.a||'')).includes(_dkXF(raw))).slice(0,8); // its name, or an alias (s10: the other language's name)
   if(raw.length<2)return cmds.length?cmds:null;
   const ql=_dkXF(raw),qn=ql.replace(/^#/,''),adm=isAdmin(),out=cmds.slice(),today=todayStr(); // folded both sides (the staff review, 2026-10-28)
-  const has=v=>v!=null&&_dkXF(v).includes(ql);
+  const has=v=>v!=null&&_sxHit(v,ql);
   const dayOf=e=>String(e.sessionDate||'').slice(0,10);
   // bookings: tonight's first, then the newest night. Front Desk never sees the Saturday side (the
   // roster's rule, 2026-10-05): those bookings are not found here either. Each kind is searched only
@@ -21281,11 +21506,11 @@ function _gsHits(q){
   // Accounts, bikes, items and sessions follow the sections the account has, not the admin role (2026-11-06, ST01): a manager
   // with People and Inventory found no account, bike or item.
   const okQ=_deskTabOk('queue'),okInv=_deskTabOk('inventory'),okPpl=_deskTabOk('community'),okSs=_deskTabOk('sessions');
-  if(okQ)getQueue().filter(e=>e.status!=='removed'&&!(!adm&&_apprSessIds.has(e.sessionId))&&(P?_searchHit(e,raw):(has(e.name)||has(e.email)||_phoneHit(e.phone,raw)||String(e.queueNum)===qn||_matchesRef(e,ql))))
+  if(okQ)getQueue().filter(e=>e.status!=='removed'&&!(!adm&&_apprSessIds.has(e.sessionId))&&(P?_searchHit(e,raw):(_sxHit([e.name,e.email],ql)||_phoneHit(e.phone,raw)||String(e.queueNum)===qn||_matchesRef(e,ql))))
     .sort((a,b)=>((dayOf(b)===today)-(dayOf(a)===today))||dayOf(b).localeCompare(dayOf(a))||(a.queueNum-b.queueNum))
     .slice(0,P?8:5).forEach(e=>out.push({k:'gsKindBooking',l:`#${e.queueNum} ${e.name||''}`,m:[shortDate(dayOf(e)),_own(STATUS_KEY,e.status)?t(_stKey(e)):''].filter(Boolean).join(' · '),go:['_gsGo','booking',e.id]}));
   {
-    if(okPpl)(S.customers||[]).filter(c=>(!P||!c.merged_into)&&_dkXAcctHit(c,raw)).slice(0,P?6:4)
+    if(okPpl)_sxTop((S.customers||[]).filter(c=>(!P||!c.merged_into)&&_dkXAcctHit(c,raw)),P?P.q:raw,P?6:4)
       .forEach(c=>out.push({k:'gsKindAccount',l:c.name||c.email||'',m:(_piiShown(c.id)?fmtPhone(c.phone)||c.email:_piiMask('phone',c.phone)||_piiMask('email',c.email))||'',go:['_gsGo','acct',c.id]}));
     if(P)return out;
     if(okInv)getBikes().filter(b=>b.status!=='retired'&&(has(b.name)||String(b.bike_number??'')===qn||has(b.brand)||has(b.model))).slice(0,4)
@@ -21444,7 +21669,7 @@ const _N6T_REC='cq_gs_recent',_N6T_KIND_TAB={booking:'queue',acct:'community',bi
 // whatever the language on screen (s10, item 29).
 const GS_AKA={dashboard:'لوحة القيادة',queue:'الحجوزات',satride:'جولة السبت',waitlist:'قائمة الانتظار',sessions:'الجلسات',lockers:'الخزائن',cashier:'المبيعات till',store:'المتجر',payments:'المدفوعات',custombikes:'الدراجات المخصّصة',merch:'المنتجات',care:'رعاية العملاء',
   inventory:'المخزون',workshop:'الورشة',community:'الأشخاص accounts',badgereq:'طلبات الأوسمة',ask:'اسأل',testimonials:'الشهادات',surveys:'الاستبيانات',results:'النتائج',market:'السوق',ambassadors:'السفراء',volunteers:'المتطوعون',vendors:'الموردون',website:'الموقع',
-  catalog:'كتالوج الدراجات',messages:'الرسائل',analytics:'التحليلات',history:'السجل',team:'الفريق',settings:'الإعدادات',reports:'التقارير',safety:'ملاحظات السلامة',chat:'الدردشة',next:'تسجيل دخول التالي',walkin:'زيارة مباشرة',scan:'مسح التذكرة',newsess:'جلسة جديدة',closeout:'إنهاء الليلة'};
+  catalog:'كتالوج الدراجات',messages:'الرسائل',analytics:'التحليلات',history:'السجل',team:'الفريق',settings:'الإعدادات',reports:'التقارير',safety:'ملاحظات السلامة',forgotpw:'نسيت كلمة المرور',chat:'الدردشة',next:'تسجيل دخول التالي',walkin:'زيارة مباشرة',scan:'مسح التذكرة',newsess:'جلسة جديدة',closeout:'إنهاء الليلة'};
 function _gsAka(k,lk){return(GS_AKA[k]||'')+' '+((LANG.en||{})[lk]||'');}
 // Ctrl K opens every sub-view too ("People › Applications", "Analytics › Ratings"): one per SUB_PATHS entry named here
 // (a section's own page is its Go to), each only where this account may open it.
@@ -21911,7 +22136,7 @@ function _syncPaint(){document.querySelectorAll('.sync-now').forEach(b=>{b.disab
 // beside Bookings in Workshop's place (the owner, 2026-10-02: "exchange workshop with community and
 // put community besides bookings"); Workshop stays only for a role without Community (Front Desk).
 const TB_TABS=['queue','lockers','community','cashier','inventory','workshop']; // Lockers beside Bookings for the desk (2026-11-09): Front Desk's four still fit without More
-const TB_KEY={queue:'tabQueue',lockers:'tabLockers',community:'tabPeople',cashier:'tabCashier',inventory:'tabInventory',workshop:'tabWorkshop'};
+const TB_KEY={forgotpw:'pwfTb',queue:'tabQueue',lockers:'tabLockers',community:'tabPeople',cashier:'tabCashier',inventory:'tabInventory',workshop:'tabWorkshop'};
 // The bar's usual four by role (2026-11-06, ST17): an admin's has Sessions beside Bookings, a manager's and an owner's
 // open on the Dashboard; every other role keeps TB_TABS. Whatever the account cannot open drops out, as before.
 const N6U_TB={admin:['queue','sessions','community','cashier'],manager:['dashboard','queue','community','cashier'],owner:['dashboard','queue','community','analytics']};
@@ -21925,6 +22150,7 @@ function _tbRender(){
   // The staffer's own pick (Settings > Personal, up to four), else the role's usual ones; More whenever a section is left out.
   const mine=_tbMine();let tabs=mine?mine.filter(_deskTabOk).slice(0,4):_n6uTbDef();
   if(_simpleOn())tabs=tabs.concat(SIMPLE_TABS).filter((k,i,a)=>k!=='settings'&&_deskTabOk(k)&&SIMPLE_TABS.includes(k)&&a.indexOf(k)===i).slice(0,4); // the simple phone view (Settings > This device)
+  if(!tabs.includes('forgotpw')&&_deskTabOk('forgotpw'))tabs=tabs.concat('forgotpw'); // Forgot password is always on the bar, after the four (the user, 2026-12-11: "add it as a button on the bottom bar of the phone screen")
   const more=_staffSections().some(k=>_deskTabOk(k)&&_simpleTabOk(k)&&!tabs.includes(k)) /* every role, pick or not: a manager or owner had no More (bug hunt 2026-10-28) */,open=document.body.classList.contains('snav-open');
   // While the sections menu is open, More is the one tab lit (L13): the section under it keeps aria-current, not the pill.
   bar.innerHTML=tabs.map(k=>{const on=S.staffTab===k;return`<button type="button" class="tb-btn${on&&!open?' active':''}" data-tb="${k}"${on?' aria-current="page"':''} data-on-click="${_on("setStaffTab",k)}">${_artIcon(_SNAV_ICON[k]||'grid',20)}<span>${esc(TB_KEY[k]?t(TB_KEY[k]):_sectionName(k))}</span></button>`;}).join('')
@@ -23906,6 +24132,7 @@ function _renderStaffTab(bg){ // bg: a repaint for data that arrived, not for so
   else if(tab==='surveys'){if(!bg)renderSurveys();} // its own loader (2026-12-08)
   else if(tab==='results'){if(!bg)renderResults();} // its own loader (race results, 2026-12-01)
   else if(tab==='safety'){if(!bg)renderSafety();} // its own loader (2026-11-21)
+  else if(tab==='forgotpw'){if(!bg)renderForgotPw();else{const f=globalThis['_fpw'+'Paint'];if(typeof f==='function')f();}} // the accounts that arrived redraw the results only, never the box being typed in
   else if(tab==='care'){if(!bg)renderCare();} // its own loader (2026-12-03)
   else if(tab==='custombikes'){if(!bg)renderCustomBikes();} // its own loader (2026-12-01)
   else if(tab==='merch'){if(!bg)renderMerch();} // its own loader (2026-12-02)
@@ -29137,7 +29364,7 @@ function _on__lkRentBg(event,el){if(event.target===el)_lkRentClose();}
 function _lkRentSugHtml(){
   const P=S._lkRent;if(!P||P.custId)return'';
   const q=P.q.trim().toLowerCase();if(q.length<2)return'';
-  const hits=(S.customers||[]).filter(c=>(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q)||(c.email||'').toLowerCase().includes(q)).slice(0,6);
+  const hits=_sxTop((S.customers||[]).filter(c=>_dkXAcctHit(c,q)),q,6);
   return hits.length?`<div class="sl-sug">${hits.map(c=>`<button type="button" class="sl-sug-b" data-on-click="${_on("_lkRentPick",c.id)}"><div class="sl-sug-nm">${esc(c.name||'')}</div><div class="sl-f11m">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`:'';
 }
 function _lkRentDraw(){
@@ -29310,7 +29537,7 @@ function _mksCityOpts(){return[['',t('mksPick')],...MKS_CITIES.map(c=>[c[0],_mks
 function _mksDay(at){const d=at?_ksaDayOf(at):'';return d?shortDate(d):'';}
 function _mksPill(k){const s=MKS_ST[k];return s?`<span class="mks-pill${s[1]?' '+s[1]:''}">${esc(t(s[0]))}</span>`:'';}
 // Every word of the search somewhere in the row's texts.
-function _mksHas(q,parts){const ws=String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return true;const h=parts.filter(Boolean).join(' ').toLowerCase();return ws.every(w=>h.includes(w));}
+function _mksHas(q,parts){const ws=String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return true;return _sxHit(parts,ws);}
 function _mksPills(k,opts,count){const V=_mks()[k];return opts.map(([f,l])=>`<button type="button" class="filter-pill${V.f===f?' active':''}" aria-pressed="${V.f===f}" data-on-click="${_on('_mksF',k,f)}">${esc(t(l))}${_cnt(count(f))}</button>`).join('');}
 function _mksF(k,f){const V=_mks()[k];V.f=f;V.n=40;_mksPaint();}
 function _mksQ(k,v){const V=_mks()[k];V.q=String(v||'');V.n=40;const h=document.getElementById(k==='sh'?'mks-sh-list':'mks-ou-list');if(h)h.innerHTML=k==='sh'?_mksShList():_mksOuList();else _mksPaint();}
@@ -30235,7 +30462,7 @@ function _stoShown(){
   const O=_sto(),f=O.f,ws=O.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const src=f==='pending'?(O.pend||[]):(O.orders||[]);
   const L=src.filter(o=>(f==='all'||f==='pending'||(f==='open'?STO_OPEN.includes(o.status):f==='cancelled'?(o.status==='cancelled'||o.status==='refunded'):o.status===f))
-    &&(!O.ff||o.fulfil===O.ff)&&(!ws.length||(h=>ws.every(w=>h.includes(w)))(_stoHay(o))));
+    &&(!O.ff||o.fulfil===O.ff)&&(!ws.length||(h=>_sxHit(h,ws))(_stoHay(o))));
   const rank=o=>{const i=STO_OPEN.indexOf(o.status);return i<0?9:i;};
   return L.slice().sort((x,y)=>rank(x)-rank(y)||String(y.created_at||'').localeCompare(String(x.created_at||'')));
 }
@@ -31214,7 +31441,7 @@ function _payAllHtml(){
 }
 function _payShown(){
   const W=_pay(),ws=W.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return(W.rows||[]).filter(p=>(!W.st||p.status===W.st)&&(!ws.length||(h=>ws.every(w=>h.includes(w)))([p.description,p.customer,p.receipt_no,p.last4,p.brand,p.ref,p.provider_id].filter(x=>x!=null&&x!=='').join(' ').toLowerCase())));
+  return(W.rows||[]).filter(p=>(!W.st||p.status===W.st)&&(!ws.length||(h=>_sxHit(h,ws))([p.description,p.customer,p.receipt_no,p.last4,p.brand,p.ref,p.provider_id].filter(x=>x!=null&&x!=='').join(' ').toLowerCase())));
 }
 function _payListHtml(){
   const L=_payShown(),r2=n=>Math.round(n*100)/100,W=_pay(),TOOK=['paid','partly_refunded','refunded'];
@@ -31643,7 +31870,7 @@ function _stoLSet(k,f,v){
 }
 function _stoLRows(k,hay){
   const L=_stoL(k),ws=L.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return(L.rows||[]).filter(r=>(L.f==='all'||(k==='codes'?(L.f==='on')===!!r.active:k==='cards'?_stoGcSt(r)===L.f:k==='quotes'?r.state===L.f:r.status===L.f))&&(!ws.length||(h=>ws.every(w=>h.includes(w)))(hay(r).toLowerCase())));
+  return(L.rows||[]).filter(r=>(L.f==='all'||(k==='codes'?(L.f==='on')===!!r.active:k==='cards'?_stoGcSt(r)===L.f:k==='quotes'?r.state===L.f:r.status===L.f))&&(!ws.length||(h=>_sxHit(h,ws))(hay(r).toLowerCase())));
 }
 function _stoLFrame(k,ph){
   const L=_stoL(k);
@@ -32618,7 +32845,7 @@ function _spsShown(){
     if(F.sup){const pr=X.priv&&X.priv.get(p.id),sid=pr&&pr.supplier_id!=null?String(pr.supplier_id):'none';if(sid!==F.sup)return false;}
     if(F.tag&&!(p.tags||[]).some(x=>String(x).toLowerCase()===F.tag))return false;
     if(F.badge&&(F.badge==='none'?!!p.badge:p.badge!==F.badge))return false;
-    return!ws.length||(h=>ws.every(w=>h.includes(w)))(_spsHay(p));
+    return!ws.length||(h=>_sxHit(h,ws))(_spsHay(p));
   }));
 }
 function _spsQ(v){_spsX().q=String(v||'');_spsSelFit();renderStore();}
@@ -33094,7 +33321,7 @@ function _stoReceiveOpen(){
 }
 function _spsVarFind(q){
   const ws=String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return[];
-  return(_sto().vars||[]).map(v=>({v,p:_stoProdById(v.product_id)})).filter(({v,p})=>p&&p.kind!=='gift_card'&&(h=>ws.every(w=>h.includes(w)))([p.name_en,p.name_ar,p.brand,v.sku,v.barcode,v.size,v.color_en,v.color_ar].filter(Boolean).join(' ').toLowerCase())).slice(0,8);
+  return(_sto().vars||[]).map(v=>({v,p:_stoProdById(v.product_id)})).filter(({v,p})=>p&&p.kind!=='gift_card'&&(h=>_sxHit(h,ws))([p.name_en,p.name_ar,p.brand,v.sku,v.barcode,v.size,v.color_en,v.color_ar].filter(Boolean).join(' ').toLowerCase())).slice(0,8);
 }
 function _spsRcvRes(D){
   const L=_spsVarFind(D.q);
@@ -33218,7 +33445,7 @@ function _stoSupHtml(inDlg){
   const head=`<div class="filter-bar"><div class="filter-row lt-row"><div class="search-wrap sto-search">${_artIcon('search',13)}<input id="sps-sup-q" class="search-input" type="search" autocomplete="off" aria-label="${esc(t('spsSupSearch'))}" placeholder="${esc(t('spsSupSearch'))}" value="${esc(X.supQ)}" data-on-input="${_on("_spsSupQ",_P("value"))}"></div>
     ${inDlg&&adm?`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_stoSupOpen",'')}">${esc(t('spsSupNew'))}</button>`:''}</div></div>`;
   if(!X.sup)return head+skeletonList();
-  const n=_spsSupCounts(),L=X.sup.filter(s=>!ws.length||(h=>ws.every(w=>h.includes(w)))([s.name,s.contact,s.phone,s.email,s.website].filter(Boolean).join(' ').toLowerCase()));
+  const n=_spsSupCounts(),L=X.sup.filter(s=>!ws.length||(h=>_sxHit(h,ws))([s.name,s.contact,s.phone,s.email,s.website].filter(Boolean).join(' ').toLowerCase()));
   if(!L.length)return head+_emptyState(esc(t(X.sup.length?'spsNoMatch':'spsSupNone')));
   return head+`<div class="sto-list sps-sups">${L.map(s=>`<button type="button" class="sto-row" data-on-click="${_on("_stoSupOpen",String(s.id))}">
     <span class="sto-r-who"><b><bdi>${esc(s.name)}</bdi></b><span class="sto-muted"><bdi>${esc([s.contact,s.phone,s.email].filter(Boolean).join(' · '))}</bdi></span></span>
@@ -33935,7 +34162,7 @@ function _spcCollBody(D){
 // Products to add: what the search names (name, address, brand), not already in, the first 20
 function _spcCollRes(D){
   const ws=String(D.q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return'';
-  const P=(_sto().prods||[]).filter(p=>!D.items.includes(p.id)&&(h=>ws.every(w=>h.includes(w)))([p.name_en,p.name_ar,p.slug,p.brand].filter(Boolean).join(' ').toLowerCase())).slice(0,20);
+  const P=(_sto().prods||[]).filter(p=>!D.items.includes(p.id)&&(h=>_sxHit(h,ws))([p.name_en,p.name_ar,p.slug,p.brand].filter(Boolean).join(' ').toLowerCase())).slice(0,20);
   if(!P.length)return`<div class="sto-muted">${esc(t('spcCollNoMatch'))}</div>`;
   return P.map(p=>`<button type="button" class="spc-add" data-on-click="${_on('_spcItAdd',p.id)}">${_spcThumb((p.images||[])[0])}<span class="spc-n"><b dir="auto">${esc(_stoProdName(p))}</b><span class="sto-muted">${esc(_stoCatLabel(p.category))}</span></span><span class="spc-plus">${esc(t('spcAdd'))}</span></button>`).join('');
 }
@@ -34438,7 +34665,7 @@ function _sfsHay(x){return[x.rider_name,x.customer_name,x.customer_phone,x.sessi
 function _sfsShown(){
   const W=_sfsV(),ws=W.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return _sfsInDates().filter(x=>(W.f==='all'||x.status===W.f)&&(!W.kind||x.kind===W.kind)&&(!W.cause||(x.causes||[]).includes(W.cause))
-    &&(!W.sev||x.injury_severity===W.sev)&&(!W.sess||String(x.session_id)===W.sess)&&(!ws.length||(h=>ws.every(w=>h.includes(w)))(_sfsHay(x))));
+    &&(!W.sev||x.injury_severity===W.sev)&&(!W.sess||String(x.session_id)===W.sess)&&(!ws.length||(h=>_sxHit(h,ws))(_sfsHay(x))));
 }
 // Stars, drawn (never a glyph): filled up to n of five.
 function _sfsStars(n){
@@ -34658,7 +34885,7 @@ function _crShown(){
   return(S._cr||[]).filter(x=>(W.f==='all'||x.status===W.f)&&(!W.cause||_crCausesOf(x).includes(W.cause))&&(!W.source||x.source===W.source)
     &&(!W.owner||(W.owner==='none'?!x.owner_id:String(x.owner_id)===W.owner))&&(!W.kind||x.ride_kind===W.kind)
     &&(!W.esc||x.escalated)&&(!W.unclear||x.unclear)&&(!W.from||_crDay(x)>=W.from)&&(!W.to||_crDay(x)<=W.to)
-    &&(!ws.length||(h=>ws.every(w=>h.includes(w)))([_crName(x),x.phone,x.rider_text,x.note,x.promise,x.reply].filter(Boolean).join(' ').toLowerCase())))
+    &&(!ws.length||(h=>_sxHit(h,ws))([_crName(x),x.phone,x.rider_text,x.note,x.promise,x.reply].filter(Boolean).join(' ').toLowerCase())))
     .sort((a,b)=>(_crLateOf(b)-_crLateOf(a))||String(b.created_at).localeCompare(String(a.created_at)));
 }
 function _crRow(x){
@@ -34951,7 +35178,7 @@ function _mrcMore(){_mrcV().n+=_mrvPs();renderMerch();}
 function _mrcShown(f){
   const W=_mrcV(),q=W.q.trim().toLowerCase();f=f==null?W.f:f;
   return(S._mrc||[]).filter(x=>(f==='all'||x.status===f)&&(!W.pk||x.pickup===W.pk)&&(!W.it||(x.lines||[]).some(l=>l&&l.item===W.it))
-    &&_mrvOk(x,W)&&(!q||[x.ref,x.name,x.email].some(v=>String(v||'').toLowerCase().includes(q))||String(x.ref||'').toLowerCase().replace(/-/g,'').includes(q.replace(/-/g,''))||_phoneHit(x.phone,W.q))); // MK-ABCD (before 2026-12-03) is found as MKABCD, and MKABCD as MK-ABCD
+    &&_mrvOk(x,W)&&(!q||_sxHit([x.ref,x.name,x.email],q)||String(x.ref||'').toLowerCase().replace(/-/g,'').includes(q.replace(/-/g,''))||_phoneHit(x.phone,W.q))); // MK-ABCD (before 2026-12-03) is found as MKABCD, and MKABCD as MK-ABCD
 }
 function _mrcItemName(id){return t(id==='hoodie'?'mrcHoodie':'mrcTee');}
 function _mrcLine(l){return`${l.qty} × ${esc(_mrcItemName(l.item))} · ${esc(t(l.color==='white'?'mrcWhite':'mrcBlack'))} · <bdi dir="ltr">${esc(l.size)}</bdi> <span class="am-meta">(${_money(l.unit)})</span>`;}
@@ -35074,7 +35301,7 @@ function _mrbOk(r,o,l){
   return(!o.fSt.length||o.fSt.includes(x.status))&&(!o.fPk.length||o.fPk.includes(x.pickup))&&(!o.fTier||x.tier===o.fTier)
     &&(o.fProof==='all'||(o.fProof==='yes')===!!x.has_proof)&&(!o.fBy||(x.decided_by||'')===o.fBy)&&(!o.fFrom||r.day>=o.fFrom)&&(!o.fTo||r.day<=o.fTo)
     &&(o.fMin===''||r.tot>=+o.fMin)&&(o.fMax===''||r.tot<=+o.fMax)&&(l?lm(l):!(o.fIt||o.fCo||o.fSz)||r.L.some(lm))
-    &&(!q||[x.ref,x.name,x.email,x.reply].some(v=>String(v||'').toLowerCase().includes(q))||_phoneHit(x.phone,o.fQ));
+    &&(!q||_sxHit([x.ref,x.name,x.email,x.reply],q)||_phoneHit(x.phone,o.fQ));
 }
 // [order, label] of a row's group: an order with several items, colours or sizes reads them all ("T-shirt + Hoodie").
 function _mrbGrp(r,g){
@@ -36017,7 +36244,7 @@ function _svsSpark(days){
 function _svsDates(x){const a=x.opens_at?fmtStamp(x.opens_at):'',b=x.closes_at?fmtStamp(x.closes_at):'';return a||b?`${a||t('svsNoStart')} – ${b||t('svsNoEnd')}`:'';}
 function _svsListHtml(){
   const A=_svs(),ro=_svsRo(),q=A.q.trim().toLowerCase();
-  const rows=(A.list||[]).filter(x=>(!A.f||_svsState(x)===A.f)&&(!q||(_svsTx((x.def||{}).title,'en')+' '+_svsTx((x.def||{}).title,'ar')).toLowerCase().includes(q)));
+  const rows=(A.list||[]).filter(x=>(!A.f||_svsState(x)===A.f)&&(!q||_sxHit([_svsTx((x.def||{}).title,'en'),_svsTx((x.def||{}).title,'ar')],q)));
   if(!rows.length)return _emptyState(esc(t((A.list||[]).length?'svsNoMatch':'svsEmpty')),{icon:'clip'});
   return rows.map(x=>{const st=_svsState(x),id=x.id,done=x.n_done|0,part=x.n_partial|0,seen=x.n_seen|0,del=A.sure==='del|'+id,dt=_svsDates(x);
     return`<div class="ca-row svs-row" data-sid="${esc(String(id))}"><div class="svs-row-top"><div class="svs-grow"><button type="button" class="svs-name" data-on-click="${_on('_svsOpen',id,done+part?'results':'questions')}"><bdi>${esc(_svsTitle(x))}</bdi></button>
@@ -36421,7 +36648,7 @@ function _svsTq(qid,el){const C=_svs().cur;if(!C)return;C.rv.tq[qid]=String(el.v
 function _svsTqWord(qid,w){const C=_svs().cur;if(!C)return;C.rv.tq[qid]=C.rv.tq[qid]===w?'':w;_svsPaint();}
 function _svsTextList(qid){
   const C=_svs().cur,it=_svsQList(C.row).find(x=>x.q.id===qid);if(!it)return'';
-  const st=_svsStat(it.q,_svsRows().q.filter(r=>it.vers.includes(r.version))),s=String(C.rv.tq[qid]||'').trim().toLowerCase(),L=st.list.filter(x=>!s||x.txt.toLowerCase().includes(s));
+  const st=_svsStat(it.q,_svsRows().q.filter(r=>it.vers.includes(r.version))),s=String(C.rv.tq[qid]||'').trim().toLowerCase(),L=st.list.filter(x=>!s||_sxHit(x.txt,s));
   if(!L.length)return`<p class="am-meta">${esc(t('svsNoMatch'))}</p>`;
   return`<ul class="svs-texts">${L.slice(0,50).map(x=>`<li><bdi>${esc(x.txt)}</bdi><span class="am-meta">${esc(x.at?fmtStamp(x.at):'')}${C.row.split?' · '+esc(t(x.r.version==='member'?'svsVerMember':'svsVerOther')):''}</span></li>`).join('')}</ul>${L.length>50?`<p class="am-meta">${esc(t('svsMoreInExport').replace('{0}',L.length-50))}</p>`:''}`;
 }
@@ -36630,7 +36857,7 @@ function _cbkMore(){_cbkV().n+=40;renderCustomBikes();}
 function _cbkOpen(id){const o=_cbkV().open;o[id]=!o[id];_cbkPaint();const b=document.querySelector(`#tab-custombikes .cbk-row[data-cbk="${CSS.escape(String(id))}"] .cbk-open`);if(b)try{b.focus({preventScroll:true});}catch(_){}}
 function _cbkShown(){
   const W=_cbkV(),q=W.q.trim().toLowerCase();
-  return(S._cbk||[]).filter(x=>(!W.st||x.status===W.st)&&(!q||[x.ref,x.name].some(v=>String(v||'').toLowerCase().includes(q))||_phoneHit(x.phone,W.q)));
+  return(S._cbk||[]).filter(x=>(!W.st||x.status===W.st)&&(!q||_sxHit([x.ref,x.name],q)||_phoneHit(x.phone,W.q)));
 }
 function _cbkSar(n){return _money(Number(n)||0);}
 // An order's lines: the label, the value with its Pantone code under it, the price.
@@ -36970,7 +37197,7 @@ function _tsmShown(){
   const L=(W.f==='published'?_tsmPubOrder():((S._tsm&&S._tsm.items)||[])).filter(x=>(W.f==='all'||_tsmPill(x)===W.f)
     &&(!W.about||x.about===W.about)&&(!W.src||x.source===W.src)&&(!W.stars||(W.stars==='none'?x.stars==null:String(x.stars)===W.stars))
     &&(!W.ph||(W.ph==='yes')===!!x.photo)&&(!W.feat||(W.feat==='yes')===!!x.featured)
-    &&(!ws.length||(h=>ws.every(w=>h.includes(w)))(_tsmHay(x))));
+    &&(!ws.length||(h=>_sxHit(h,ws))(_tsmHay(x))));
   return W.sort==='old'?L.slice().reverse():L; // they come newest first (Published: in the website's order)
 }
 // On top: the published average and how many, the old comments' answers, the switch and the public page.
@@ -37207,7 +37434,7 @@ function _tsmAddSet(k,el){
 function _tsmAddMode(k){const d=S._tsmAdd;if(!d||d.busy)return;d.mode=k;const s=document.getElementById('tsm-a-shows');if(s)s.innerHTML=`${esc(t('qtShowsAs'))}: <bdi>${esc(_tsmAddShows(d))}</bdi>`;}
 function _tsmAddHits(q){
   q=String(q||'').trim();if(q.length<2)return'';
-  const hits=_custLiveRows(S.customers||[]).filter(c=>_dkXAcctHit(c,q)).slice(0,8);
+  const hits=_sxTop(_custLiveRows(S.customers||[]).filter(c=>_dkXAcctHit(c,q)),q,8);
   return hits.map(c=>`<button type="button" class="tsm-a-hit" data-on-click="${_on('_tsmAddPick',c.id)}"><b><bdi>${esc(c.name||'')}</bdi></b><span class="am-meta" dir="ltr">${esc(c.phone||c.email||'')}</span></button>`).join('')||`<div class="am-meta">${esc(t('gsNone'))}</div>`;
 }
 function _tsmAddFind(el){const d=S._tsmAdd;if(!d||!el)return;d.q=String(el.value||'');const b=document.getElementById('tsm-a-res');if(b)b.innerHTML=_tsmAddHits(d.q);}
@@ -40251,7 +40478,7 @@ function _lkEdMsg(r){
 function _lkEdCustSug(){
   const P=S._lkEd;if(!P)return'';
   const q=P.q.trim().toLowerCase();if(q.length<2)return'';
-  const hits=(S.customers||[]).filter(c=>(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q)||(c.email||'').toLowerCase().includes(q)).slice(0,6);
+  const hits=_sxTop((S.customers||[]).filter(c=>_dkXAcctHit(c,q)),q,6);
   return hits.length?`<div class="sl-sug">${hits.map(c=>`<button type="button" class="sl-sug-b" data-on-click="${_on("_lkEdPick",c.id)}"><div class="sl-sug-nm">${esc(c.name||'')}</div><div class="sl-f11m">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`:`<div class="lk-muted">${esc(t('commAddNoMatch'))}</div>`;
 }
 function _lkEdDraw(){
@@ -40788,7 +41015,7 @@ function _lkHistSet(k,v){S['_lkH'+k]=v;renderLockers();}
 function _lkHistMore(){_capMore('lkh',300);const b=document.getElementById('lk-hist');if(b)b.innerHTML=_lkHistList();else renderLockers();}
 function _lkHistList(){
   const H=S._lkH,q=(S._lkHq||'').trim().toLowerCase(),st=S._lkHst||'',pd=S._lkHpd||'';
-  const list=((H&&H.rows)||[]).filter(r=>(!st||r.status===st)&&(!pd||r.period===pd)&&(!q||String(r.name||'').toLowerCase().includes(q)||_lkCodeOf(r).toLowerCase().includes(q)));
+  const list=((H&&H.rows)||[]).filter(r=>(!st||r.status===st)&&(!pd||r.period===pd)&&(!q||_sxHit(r.name,q)||_lkCodeOf(r).toLowerCase().includes(q)));
   if(!list.length)return _emptyState(t('lkHistEmpty'));
   const stTxt=r=>r.status==='cancelled'?_lkCxTxt(r):t(r.status==='returned'?'lkReturned':r.status==='in_use'?'lkInUse':'lkReservedS');
   return`<div class="lk-res">${list.slice(0,_capN('lkh',300)).map(r=>`<div class="lk-res-row">
@@ -43774,7 +44001,7 @@ function _ssFillOk(s,f){
 // The search reads the words a staffer would type: the name, the date as written and as stored, the day, the time,
 // the place, the breakfast spot and the description. Every word typed must be found.
 function _ssHay(s){return[_evName(s),s.title,_ssDay(s),shortDate(_ssDay(s)),s.id,dayLabel(s.day),sessionTime(s),s.location,_bfName(s),s.breakfast_name,s.description].map(v=>String(v||'')).join(' ').toLowerCase();}
-function _ssMatch(s,q){const w=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return true;const h=_ssHay(s);return w.every(x=>h.includes(x));}
+function _ssMatch(s,q){const w=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return true;return _sxHit(_ssHay(s),w);}
 function _ssGroupOf(s){
   const g=S.sessGroup,d=_ssDay(s);
   if(g==='day')return[d,_sessDayHead(s)];
@@ -47515,7 +47742,7 @@ function _bdFiltered(){
   const rows=B.rows.filter(r=>{
     if(rng!=='all'&&r.days>+rng)return false;
     if(mon&&r.bm!==mon)return false;
-    if(q&&!String(r.c.name||'').toLowerCase().includes(q)&&!_phoneHit(r.c.phone,q)&&!String(r.c.email||'').toLowerCase().includes(q))return false;
+    if(q&&!_sxHit(r.c.name,q)&&!_phoneHit(r.c.phone,q)&&!_sxHit(r.c.email,q))return false;
     if(S._bdSpent&&!_spIn(S._bdSpent,_spentOf(r.c.id)))return false;
     return true;
   });
@@ -48771,7 +48998,7 @@ function _commApplications(){
 function _appHit(a,q){
   q=String(q||'').trim();if(!q)return true;
   const ql=q.toLowerCase(),h=ql.replace(/^@/,'');
-  return[a.name,a.email,a.workplace,a.profession,a.learner_name,...(Array.isArray(a.learners)?a.learners.map(l=>l&&l.name):[])].some(v=>String(v||'').toLowerCase().includes(ql))
+  return[a.name,a.email,a.workplace,a.profession,a.learner_name,...(Array.isArray(a.learners)?a.learners.map(l=>l&&l.name):[])].some(v=>_sxHit(v,ql))
     ||[a.instagram,a.linkedin].some(v=>String(v||'').toLowerCase().includes(h))||_phoneHit(a.phone,q);
 }
 // ── Money spent, on every list of accounts (the owner, 2026-10-07: "i want a money spent filter and
@@ -50510,7 +50737,7 @@ function _qrVars(el){
   return v;
 }
 function _qrText(id,el){const lang=el.dataset.qrLang||'en',v=_qrVars(el),o=_tplUse(id,lang,v);return _bkFirst(o!=null?o:_tplFill(_tplDefault(id,lang),v));}
-function _qrList(q){const out=[];for(const[,list]of TPL)for(const[id,l]of list){if(/^(wk|ann|lm)_/.test(id))continue;const n=t(l);if(!q||_dkXF(n).includes(q)||id.includes(q))out.push([id,n]);}return out.slice(0,8);}
+function _qrList(q){const out=[];for(const[,list]of TPL)for(const[id,l]of list){if(/^(wk|ann|lm)_/.test(id))continue;const n=t(l);if(!q||_sxHit(n,q)||id.includes(q))out.push([id,n]);}return out.slice(0,8);}
 function _qrAt(el){const m=/(^|\s)\/([^\s/]{0,24})$/.exec(String(el.value||'').slice(0,el.selectionStart||0));return m?{q:_dkXF(m[2]),from:(el.selectionStart||0)-m[2].length-1}:null;}
 function _qrClose(){const p=document.getElementById('qr-pop');if(p){const b=document.getElementById(p.dataset.for);if(b)b.removeAttribute('aria-activedescendant');p.remove();}}
 function _qrIn(el){
@@ -52019,7 +52246,7 @@ function _ivtRow(m,s,ph){return(_qBySession().get(s.id)||[]).find(x=>IVT_LIVE.in
 function _ivtCanBook(m,s){return!!m.cid&&!!_custById(m.cid)&&!_noAddRider(s);}
 function _ivtListHtml(m){
   const ph=_ivtWho(m).ph,c=m.cid?_custById(m.cid):null,q=String(m.q||'').trim().toLowerCase(),all=_ivtSess().filter(s=>!_isFri(s)||(!!c&&_hasTagNow(c.id,TAG_FRIDAY))); // the Friday Ride only to a holder of its tag (2026-12-06)
-  const rows=q?all.filter(s=>[_annRowLbl(s),s.title_ar,s.location].join(' ').toLowerCase().includes(q)):all;
+  const rows=q?all.filter(s=>_sxHit([_annRowLbl(s),s.title_ar,s.location],q)):all;
   if(!rows.length)return`<div class="am-meta ivt-none">${esc(t(all.length?'wkNone':'ivtNone'))}</div>`;
   return rows.map(s=>{
     const bk=!!_ivtRow(m,s,ph),sg=!bk&&_sgNo(s,c);
@@ -53142,9 +53369,9 @@ function _custNewest(){
 function _custPool(q,n){
   const sq=String(q||'').trim().toLowerCase();
   const hits=sq
-    ?(S.customers||[]).filter(c=>String(c.name||'').toLowerCase().includes(sq)||_phoneHit(c.phone,sq)||String(c.email||'').toLowerCase().includes(sq))
+    ?(S.customers||[]).filter(c=>_dkXAcctHit(c,sq)) // as every box that finds an account
     :_custNewest();
-  return hits.slice(0,n||8);
+  return sq?_sxTop(hits,sq,n||8):hits.slice(0,n||8);
 }
 function _wiCustMatches(q){return _custPool(q,8);}
 // A retyped name, or the name used as typed, lets go of the picked account and what it filled in (bug hunt 2026-11-18): its phone
@@ -54559,7 +54786,7 @@ function _spkRowsHtml(sel,q){
   const loose=all.filter(r=>{if(r.s)return false;const m=/^pm:([^|]+)\|/.exec(r.o.value);if(!m||!hasS.has(m[1]))return true;
     let a=kids.get(m[1]);if(!a)kids.set(m[1],a=[]);a.push(r.o);return false;});
   const rows=loose.concat(all.filter(r=>r.s).sort((a,b)=>_sessOrder(a.s,b.s)));
-  const hit=h=>!w.length||w.every(x=>h.includes(x));
+  const hit=h=>!w.length||_sxHit(h,w);
   rows.forEach(({o,s})=>{
     const v=o.value;
     const hay=(s?[_sessLabel(s),_evName(s),sessionTime(s),_sessDayHead(s),dayLabel(s.day),_sgTxt(s),s.location||''].join(' '):o.textContent).toLowerCase();
@@ -58934,6 +59161,62 @@ async function staffResetPassword(){
   const _pwIn=document.getElementById('staff-reset-pw');if(_pwIn)_pwIn.value=''; // the tool may have been closed while the server answered
 }
 
+// ── Forgot password (the user, 2026-12-11) ───────────────────────────────────────────────────────────────────────────
+// A section of its own (/forgot-password, its own staff part), on the rail under People and always on a phone's bottom
+// bar: one large box that finds an account by whatever the staffer has of it (every word typed must match the name, the
+// email, the mobile, the WhatsApp number or the Instagram handle), each account found with a New password button. The
+// button asks once, naming the number on the account (the person asking is checked against it: a new password goes only
+// to the number the account already holds), then makes a random temporary password here (_genTempPwd), saves it through
+// staff_set_customer_temp_password - bcrypt on the server, the account signed out everywhere, must_change_pwd so the rider
+// picks their own at sign-in, a staff_actions line, and since 20261211233000 the rider's wrong-password tries start again
+// - and opens the message to send on WhatsApp (the account editor's, _tpMsgOpen, reached by a built name: it is the
+// community part's). For the roles that may set a rider's password (_scYPwdOk) and never a first-names-only account.
+const FPW_MAX=8;
+function _fpwOk(){return _scYPwdOk()&&!S._piiMin;}
+function _fpwPhone(p){const d=String(p||'').replace(/\D/g,'');return /^9665\d{8}$/.test(d)?'0'+d.slice(3):String(p||'');} // as riders know it (05...)
+function _fpwRows(q){
+  const ws=String(q||'').trim().split(/\s+/).filter(Boolean);if(!ws.length)return[];
+  const f=_dkXF(ws[0]);
+  return(S.customers||[]).filter(c=>c&&!c.merged_into&&!c.archived_at&&ws.every(w=>_dkXAcctHit(c,w)))
+    .sort((a,b)=>(_dkXF(b.name).startsWith(f)?1:0)-(_dkXF(a.name).startsWith(f)?1:0)||_cmpS(a.name||'',b.name||''));
+}
+function _fpwListHtml(){
+  const q=S._fpwQ||'';if(!q.trim())return'';
+  const all=_fpwRows(q),rows=all.slice(0,FPW_MAX);
+  if(!rows.length)return (S.customers||[]).length?_emptyState(esc(t('pwfNone')),{icon:'key'}):skeletonList(); // no accounts on the device yet: they are on their way
+  return rows.map(c=>{
+    const ph=_waNum(c)||c.phone||'',em=c.email&&!_isRelay(c.email)?c.email:'';
+    return`<div class="fpw-row" data-cust="${esc(c.id)}"><div class="fpw-who"><div class="fpw-name">${esc(c.name||'—')}</div><div class="fpw-meta">${ph?`<span dir="ltr">${esc(_fpwPhone(ph))}</span>`:''}${em?`<span dir="ltr">${esc(em)}</span>`:''}</div></div><button type="button" class="btn-primary fpw-go"${S._fpwBusy?' disabled':''} data-on-click="${_on('_fpwAsk',c.id)}">${esc(t('pwfNew'))}</button></div>`;
+  }).join('')+(all.length>rows.length?`<div class="fpw-more">${esc(t('pwfMore').replace('{0}',all.length-rows.length))}</div>`:'');
+}
+function _fpwPaint(){const h=document.getElementById('fpw-list');if(h&&S.staffTab==='forgotpw')h.innerHTML=_fpwListHtml();}
+function _fpwQIn(v){S._fpwQ=String(v||'');_debRender('fpw',_fpwPaint,120);}
+function renderForgotPw(){
+  const el=document.getElementById('tab-forgotpw');if(!el)return;
+  if(!_fpwOk()){el.innerHTML=_secHead(esc(t('pwfTitle')))+_emptyState(esc(t('scYRoleNo')),{icon:'key'});return;}
+  el.innerHTML=`${_secHead(esc(t('pwfTitle')))}
+    <div class="fpw-box"><input type="search" id="fpw-q" class="fpw-q" value="${esc(S._fpwQ||'')}" placeholder="${esc(t('pwfSearchPh'))}" aria-label="${esc(t('pwfSearchPh'))}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-on-input="${_on('_fpwQIn',_P('value'))}"></div>
+    <div id="fpw-list" class="fpw-list" aria-live="polite">${_fpwListHtml()}</div>`;
+  const i=document.getElementById('fpw-q');if(i){try{i.focus();i.select();}catch(_){}} // the section opens ready to type
+}
+function _fpwAsk(id){
+  if(!_fpwOk()||S._fpwBusy)return;
+  const c=(S.customers||[]).find(x=>String(x.id)===String(id));if(!c)return;
+  const ph=_waNum(c)||c.phone||'';
+  confirmDialog({title:t('pwfAskT').replace('{0}',c.name||''),body:esc(ph?t('pwfAskB').replace('{0}',_fpwPhone(ph)):t('pwfAskNoPh')),confirmLabel:esc(t('pwfNew')),confirmClass:'btn-primary',onConfirm:()=>{_fpwDo(c.id);}});
+}
+async function _fpwDo(id){
+  if(!_fpwOk()||S._fpwBusy)return;
+  const c=(S.customers||[]).find(x=>String(x.id)===String(id));if(!c)return;
+  S._fpwBusy=true;_fpwPaint();
+  const pwd=_genTempPwd();let r; // made here, never typed: nobody chooses or already knows it
+  try{r=await sb.rpc('staff_set_customer_temp_password',{p_customer_id:c.id,p_new_pwd:pwd});}catch(e){r={error:e};}
+  S._fpwBusy=false;_fpwPaint();
+  if(!r||r.error||r.data!==true){toast(r&&r.error?_scYSay(r.error):t(r&&r.data===false?'errAccountNotFound':'errConnection'),'error');return;}
+  logAction(t('logStaffResetPwd')+(c.name||''),{k:'pwd',e:'customer',id:c.id}); // never the password itself; the server writes its own line too
+  const open=globalThis['_tp'+'MsgOpen'];if(typeof open==='function')open(c.name||'',c.email||'',_waNum(c)||c.phone||'',pwd); // the message, to the WhatsApp number the account holds
+}
+
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_showPayMenu_1(event,el,a0){_onExec(a0,el,event);document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())}
 // A paid rental's method, when staff said one (the owner, 2026-12-08: "cash / card / transfer", optional). A transfer to
@@ -59366,17 +59649,17 @@ async function _pinApprove(what,opt){
 // only some of those (staff.modules_edit); null is everything its role allows. The role itself
 // (admin or front desk) is still what the database enforces; section rights are this page's.
 // a function, not a const: the first tab can be asked for during boot, before this line has run
-function _staffSections(){return['queue','satride','waitlist','sessions','lockers','safety','care','dashboard','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
-const SECTION_KEY={satride:'sr2Title',reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',custombikes:'cbkTitle',merch:'mrcTitle',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',surveys:'svsTitle',results:'rsxTitle',chat:'chsRail',safety:'sfsTitle',care:'crTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
+function _staffSections(){return['queue','satride','waitlist','sessions','lockers','forgotpw','safety','care','dashboard','cashier','store','payments','custombikes','merch','inventory','workshop','community','badgereq','ask','testimonials','surveys','chat','market','results','volunteers','ambassadors','vendors','website','catalog','messages','analytics','history','team'].filter(_stoSecOk);}
+const SECTION_KEY={satride:'sr2Title',forgotpw:'pwfTitle',reports:'tabReports',dashboard:'tabDashboard',queue:'tabQueue',waitlist:'wlTitle',sessions:'tabSessions',lockers:'tabLockers',cashier:'tabCashier',store:'tabStore',payments:'tabPayments',custombikes:'cbkTitle',merch:'mrcTitle',inventory:'tabInventory',workshop:'tabWorkshop',customers:'tabPeople',community:'tabPeople',badgereq:'bdrStTitle',ask:'tabAsk',testimonials:'qtTitle',surveys:'svsTitle',results:'rsxTitle',chat:'chsRail',safety:'sfsTitle',care:'crTitle',market:'mkTitle',ambassadors:'tabAmbassadors',volunteers:'tabVolunteers',vendors:'tabVendors',catalog:'tabCatalog',messages:'tabMessages',analytics:'tabAnalytics',history:'tabHistory',team:'tabTeam'};
 function _sectionName(k){return k==='website'?'micromobility.sa':t(SECTION_KEY[k]||k);}
 // An account's section lists, with the Vendors section's id before 2026-10-03 ('fnb') read as today's.
 // Customers and Community are one section, People, since 2026-11-06 (id 'community'): a list naming either names it.
-function _modIds(a){if(!Array.isArray(a))return null;const l=a.map(x=>x==='fnb'?'vendors':x==='customers'?'community':x);if(l.includes('queue')&&!l.includes('sessions'))l.push('sessions');if(l.includes('queue')&&!l.includes('lockers'))l.push('lockers');if(l.includes('queue')&&!l.includes('waitlist'))l.push('waitlist');if(l.includes('queue')&&!l.includes('safety'))l.push('safety');if(l.includes('community')&&!l.includes('badgereq'))l.push('badgereq');if(l.includes('community')&&!l.includes('ask'))l.push('ask');if(l.includes('community')&&!l.includes('testimonials'))l.push('testimonials');if(l.includes('community')&&!l.includes('chat'))l.push('chat');if(l.includes('community')&&!l.includes('market'))l.push('market');if(l.includes('community')&&!l.includes('results'))l.push('results');if(l.includes('cashier')){if(!l.includes('store'))l.push('store');if(!l.includes('payments'))l.push('payments');if(!l.includes('custombikes'))l.push('custombikes');}return l.filter((x,i)=>l.indexOf(x)===i);} // a list naming Bookings names Sessions (a view of it until 2026-11-06); one naming People names Badge requests (a part of it until 2026-11-08) and Ask (2026-11-13: it comes with People); one naming Bookings names the Waitlist (a view of it until 2026-11-09)
+function _modIds(a){if(!Array.isArray(a))return null;const l=a.map(x=>x==='fnb'?'vendors':x==='customers'?'community':x);if(l.includes('queue')&&!l.includes('sessions'))l.push('sessions');if(l.includes('queue')&&!l.includes('lockers'))l.push('lockers');if(l.includes('queue')&&!l.includes('waitlist'))l.push('waitlist');if(l.includes('queue')&&!l.includes('safety'))l.push('safety');if(l.includes('queue')&&!l.includes('forgotpw'))l.push('forgotpw');if(l.includes('community')&&!l.includes('badgereq'))l.push('badgereq');if(l.includes('community')&&!l.includes('ask'))l.push('ask');if(l.includes('community')&&!l.includes('testimonials'))l.push('testimonials');if(l.includes('community')&&!l.includes('chat'))l.push('chat');if(l.includes('community')&&!l.includes('market'))l.push('market');if(l.includes('community')&&!l.includes('results'))l.push('results');if(l.includes('cashier')){if(!l.includes('store'))l.push('store');if(!l.includes('payments'))l.push('payments');if(!l.includes('custombikes'))l.push('custombikes');}return l.filter((x,i)=>l.indexOf(x)===i);} // a list naming Bookings names Sessions (a view of it until 2026-11-06); one naming People names Badge requests (a part of it until 2026-11-08) and Ask (2026-11-13: it comes with People); one naming Bookings names the Waitlist (a view of it until 2026-11-09)
 // What _modIds adds back to a list that names the section's parent (Sessions, Lockers and the Waitlist with Bookings, Badge
 // requests with People). The database's staff_set_access knows only its own list of sections (none of these four on
 // 2026-11-09), so the Team page sends them only without their parent, where the database's refusal says so; with it they
 // would cost nothing to drop, since they come back on every read.
-const _MOD_PARENT={sessions:'queue',lockers:'queue',waitlist:'queue',safety:'queue',badgereq:'community',ask:'community',testimonials:'community',results:'community',chat:'community',market:'community',store:'cashier',payments:'cashier',custombikes:'cashier'}; // Chat (2026-11-20) comes with People too // the Store and Payments (2026-11-10) come with Sales
+const _MOD_PARENT={forgotpw:'queue',sessions:'queue',lockers:'queue',waitlist:'queue',safety:'queue',badgereq:'community',ask:'community',testimonials:'community',results:'community',chat:'community',market:'community',store:'cashier',payments:'cashier',custombikes:'cashier'}; // Chat (2026-11-20) comes with People too // the Store and Payments (2026-11-10) come with Sales
 function _modSend(a){return Array.isArray(a)?a.filter(x=>!(_own(_MOD_PARENT,x)&&a.includes(_MOD_PARENT[x]))):a;}
 function _viewOk(tab){return !Array.isArray(S._myView)||S._myView.includes(tab);}
 // Settings is every account's own page (_deskTabOk opens it to all) and is never one of the
@@ -59503,7 +59786,7 @@ function _uiApply(){
 // It applies on a phone held upright (the roster's 767px): the menu and the bar keep the sections a night needs
 // (SIMPLE_TABS), People is its find box, Sessions its cards, and styles.css (SIMPLE PHONE VIEW) hides the office's tools.
 // A section left out still opens from its address; the menu's foot switches back to the full view (_simpleOff).
-const SIMPLE_TABS=['queue','sessions','community','cashier','workshop','volunteers','settings','lockers','waitlist','satride']; // Lockers and the Waitlist too (UX round 2026-12-08): the full bar puts Lockers beside Bookings, and a night's waitlist is worked at the ride; last, so the bar's usual four stay
+const SIMPLE_TABS=['queue','sessions','community','cashier','workshop','volunteers','settings','lockers','waitlist','forgotpw','satride']; // Lockers and the Waitlist too (UX round 2026-12-08): the full bar puts Lockers beside Bookings, and a night's waitlist is worked at the ride; last, so the bar's usual four stay
 function _simplePref(){try{return localStorage.getItem('cq_phone_simple')==='1';}catch(_){return false;}}
 function _simpleOn(){return document.documentElement.hasAttribute('data-staff-simple')&&_qPhone();}
 function _simpleTabOk(k){return!_simpleOn()||SIMPLE_TABS.includes(k);}
@@ -60668,7 +60951,7 @@ function renderTeam(){
 function _tmName(a){return((_tm().more||{})[a.user_id]||{}).display_name||'';}
 function _tmShown(){
   const T=_tm(),P=_sqOf(T.q),q=String(P?P.q:T.q||'').trim().toLowerCase(); // email: and status: (the role) operators (s10b)
-  return(T.accts||[]).filter(a=>(!P||P.r({em:[a.email],st:a.role}))&&(!q||(_tmName(a)+' '+(a.email||'')).toLowerCase().includes(q))&&(!T.fr||a.role===T.fr)
+  return(T.accts||[]).filter(a=>(!P||P.r({em:[a.email],st:a.role}))&&(!q||_sxHit([_tmName(a),a.email],q))&&(!T.fr||a.role===T.fr)
     &&(!T.fs||(_roleTabs(a.role).includes(T.fs)&&(!Array.isArray(_modIds(a.modules_view))||_modIds(a.modules_view).includes(T.fs)))));
 }
 function _tmF(k,v){_tm()[k]=String(v||'');if(k==='q')_debRender('tm',renderTeam);else renderTeam();}
@@ -60911,7 +61194,7 @@ async function _ibgLoad(){
 function _ibgShown(){
   const B=_ibg(),q=String(B.q||'').trim().toLowerCase();
   return(B.rows||[]).filter(r=>(!B.fk||r.kind===B.fk)&&(!B.fc||(B.fc==='reprint'?!!r.reprint_at&&!r.revoked_at:(B.fc==='off')===!!r.revoked_at))
-    &&(!q||[_ibgName(r),r.name,r.name_ar,r.email,r.phone,r.title].join(' ').toLowerCase().includes(q)));
+    &&(!q||_sxHit([_ibgName(r),r.name,r.name_ar,r.email,r.phone,r.title],q)));
 }
 function _ibgF(k,v){_ibg()[k]=String(v||'');if(k==='q')_debRender('ibg',renderTeam);else renderTeam();}
 function _ibgHtml(){
@@ -62641,7 +62924,7 @@ function renderLogs(){
     const _dayOf=ts=>_ksaYmd(ts);
     list=list.filter(i=>{const d=_dayOf(i.ts||0);return(!rg.from||d>=rg.from)&&(!rg.to||d<=rg.to);});
   }}
-  if(q)list=list.filter(i=>(i.label||'').toLowerCase().includes(q)||(i.by||'').toLowerCase().includes(q)||_personName(i.uid).toLowerCase().includes(q));
+  if(q)list=list.filter(i=>_sxHit([i.label,i.by,_personName(i.uid)],q));
   S._logExport=list; // stash for CSV export (respects current filters)
   const catPill=(v,l)=>`<button type="button" class="filter-pill${(S._logCat||'all')===v?' active':''}" aria-pressed="${((S._logCat||'all')===v)?'true':'false'}" data-on-click="${_on("_on_renderLogs_1",_EV,_EL,v)}">${l}</button>`;
   const filterBar=`
@@ -62750,7 +63033,7 @@ function _cactFiltered(){const f=_cactQ();return !!(f.cat||f.from||f.to||f.cust)
 // The customer box: the accounts whose name, phone or email holds the text (the first 50), or the one account a
 // profile's "See all" picked.
 function _on_cact_cust(event,el){const v=String(el.value||'').trim();S._cactCustQ=v;S._cactCust=null;S._cactCustName='';
-  if(v){const q=v.toLowerCase();S._cactCust=(S.customers||[]).filter(c=>[c.name,c.email].some(x=>String(x||'').toLowerCase().includes(q))||_phoneHit(c.phone,q)).slice(0,50).map(c=>c.id);}
+  if(v){const q=v.toLowerCase();S._cactCust=(S.customers||[]).filter(c=>_sxHit([c.name,c.email],q)||_phoneHit(c.phone,q)).slice(0,50).map(c=>c.id);}
   renderCustActivity();}
 function _cactForCust(id){const c=_custById(id);S._cactCust=[id];S._cactCustQ=(c&&c.name)||'';closeCustomerProfile();setStaffTab('customers');setCustomersTab('activity');}
 async function _cactLoad(older){
@@ -62827,7 +63110,7 @@ function _cactLabel(r){const s=t('cactA_'+r.action);return s==='cactA_'+r.action
 function _cactList(){
   const c=_cact();const q=(S._cactSearch||'').trim().toLowerCase();
   let list=c.rows; // kind, dates and customer: the server's (_cactQ)
-  if(q)list=list.filter(r=>[r.who,_cactLabel(r),_cactDetail(r),r.origin].join(' ').toLowerCase().includes(q)||_phoneHit(r.detail&&r.detail.phone,q));
+  if(q)list=list.filter(r=>_sxHit([r.who,_cactLabel(r),_cactDetail(r),r.origin],q)||_phoneHit(r.detail&&r.detail.phone,q));
   return list;
 }
 // Handlers of the markup below.
@@ -66113,7 +66396,7 @@ function _rpLive(doc){
       segs.forEach(g=>{
         let n=0;
         g.data.forEach(r=>{const txt=(st.in<0?[...r.cells]:[r.cells[st.in]]).map(_rpCellTxt).join(' ').toLocaleLowerCase();
-          const ok=!q||txt.includes(q);r.classList.toggle('rp-hide',!ok);if(ok)n++;});
+          const ok=!q||_sxHit(txt,q);r.classList.toggle('rp-hide',!ok);if(ok)n++;});
         shown+=n;
         if(g.head)g.head.classList.toggle('rp-hide',!!q&&!n);
         if(g.head)body.appendChild(g.head);
@@ -68046,7 +68329,7 @@ function _vlStaffPaint(){
   const s=_sessGet(st.sid);if(!s){_vlClose();return;}
   const all=_vlLiveRows(st.sid),q=st.q.trim().toLowerCase(),K=_rk(s),ar=_isArena(s); // the Arena race: its two races and divisions, no T-shirt or 5 km time (2026-10-28)
   const rows=all.filter(e=>{const v=_vlOf(e)||{};return (st.race==='all'||v.race===st.race)&&(st.div==='all'||v.div===st.div)
-    &&(!q||[_vlName(e),e.phone,e.email,v.team,'#'+e.queueNum].some(x=>String(x||'').toLowerCase().includes(q)));})
+    &&(!q||_sxHit([_vlName(e),e.phone,e.email,v.team,'#'+e.queueNum],q));})
     .sort((a,b)=>(a.queueNum||0)-(b.queueNum||0));
   const rowsT=_vlTeamOrder(rows.map(e=>[e])).flat(); // a team's partners on neighbouring rows
   const live=all;
@@ -70853,7 +71136,7 @@ function _lnfWhoHtml(f){
 function _lnfSugHtml(f){
   const q=String(f.q||'').trim(),V=S._lnfV;if(!q||!V)return'';
   const bk=(_qBySession().get(f.sid||V.sid)||[]).filter(e=>e.status!=='cancelled'&&e.status!=='removed'&&_searchHit(e,q)).slice(0,6); // the item's night: the database takes no booking of another
-  const ac=q.length<2?[]:(S.customers||[]).filter(c=>c&&!c.merged_into&&!bk.some(e=>e.customerId===c.id)&&_dkXAcctHit(c,q)).slice(0,5);
+  const ac=q.length<2?[]:_sxTop((S.customers||[]).filter(c=>c&&!c.merged_into&&!bk.some(e=>e.customerId===c.id)&&_dkXAcctHit(c,q)),q,5);
   if(!bk.length&&!ac.length)return'';
   return`<div class="sl-sug">${bk.map(e=>`<button type="button" class="sl-sug-b lnf-sug-b" data-on-click="${_on('_lnfWho','b',e.id)}"><div class="sl-sug-nm">${esc(_bkNo(e)+' '+(e.name||''))}</div></button>`).join('')}${ac.map(c=>`<button type="button" class="sl-sug-b lnf-sug-c" data-on-click="${_on('_lnfWho','c',c.id)}"><div class="sl-sug-nm">${esc(c.name||'')}</div><div class="sl-f11m">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`;
 }
@@ -73080,7 +73363,7 @@ function renderModal(){
     return[...arr].sort((a,b)=>{const aFree=a.status==='available'?0:1,bFree=b.status==='available'?0:1;const aSz=_bikeFits(rider,a)?0:1,bSz=_bikeFits(rider,b)?0:1;const aFleet=inFleet(a)?0:1,bFleet=inFleet(b)?0:1;return aFree-bFree||aSz-bSz||aFleet-bFleet||a.name.localeCompare(b.name);});
   };
   const mq=(S.modalSearch||'').trim().toLowerCase();
-  const matchSearch=b=>!mq||[b.name,b.brand,b.model,b.type,b.size,b.groupset].some(v=>v&&String(v).toLowerCase().includes(mq));
+  const matchSearch=b=>!mq||_sxHit([b.name,b.brand,b.model,b.type,b.size,b.groupset],mq);
   const matchFilter=b=>(S.modalFilterSize==='all'||b.size===S.modalFilterSize)&&(S.modalFilterBrand==='all'||(b.brand||'')===S.modalFilterBrand)&&(S.modalFilterModel==='all'||(b.model||'')===S.modalFilterModel);
   const prefBikes=sortBikes((prefType==='Any'?allBikes:allBikes.filter(b=>_bkIs(b,prefType))).filter(b=>matchSearch(b)&&matchFilter(b)));
   const otherBikes=prefType==='Any'?[]:sortBikes(allBikes.filter(b=>!_bkIs(b,prefType)&&matchSearch(b)&&matchFilter(b)));
@@ -74076,7 +74359,7 @@ function renderBikes(_resultsOnly){
     if(_bkModel!=='all')   typeBikes=typeBikes.filter(b=>String(b.model||'').trim()===_bkModel);
     if(bkSearch){
       const q=bkSearch.toLowerCase();
-      typeBikes=typeBikes.filter(b=>[b.name,b.brand,b.model,b.groupset,b.size,b.type].some(v=>v&&String(v).toLowerCase().includes(q)));
+      typeBikes=typeBikes.filter(b=>_sxHit([b.name,b.brand,b.model,b.groupset,b.size,b.type],q));
     }
     const col=S.bkSortCol||'name';const dir=S.bkSortDir||1;
     typeBikes.sort((a,b)=>{
@@ -76545,7 +76828,7 @@ function _prdFamFind(q){
   const el=document.getElementById('prd-fres');if(!el)return;
   q=String(q||'').trim();const cid=S._prdCid;
   const mine=new Set(_prdFamOf(cid).map(x=>String(x.customer_id)));mine.add(String(cid));
-  const hits=q.length<2?[]:_custLiveRows(S.customers).filter(c=>!mine.has(String(c.id))&&_dkXAcctHit(c,q)).slice(0,8);
+  const hits=q.length<2?[]:_sxTop(_custLiveRows(S.customers).filter(c=>!mine.has(String(c.id))&&_dkXAcctHit(c,q)),q,8);
   el.innerHTML=hits.map(c=>{const inF=_prdO().fam.has(String(c.id)),age=_accAge(c);return`<li><button type="button" class="prd-fhit" data-on-click="${_on('_prdFamAddTo',String(c.id))}"><b>${esc(c.name||c.email||'—')}</b>${age!=null?` <span class="am-meta">${esc(t('n6pAge'))} ${age}</span>`:''}${c.phone?` <span class="am-meta"><bdi>${_pii('phone',c.phone,c.id)}</bdi></span>`:''}${inF?` <span class="am-meta">· ${esc(t('prdFamily'))} ${_prdFamOf(c.id).length}</span>`:''}</button></li>`;}).join('');
 }
 async function _prdFamAddTo(oid){
@@ -77055,7 +77338,7 @@ function _ridersFiltered(){
     return dir*cmp(key(la),key(lb))||cmp(_riderNoNum(la),_riderNoNum(lb))||(_riderPartyNo(a)-_riderPartyNo(b));
   });
   const q=(S.ridersSearch||'').trim().toLowerCase().replace(/^#/,'');
-  if(q)rows=rows.filter(r=>String(r.badge||'').toLowerCase().includes(q)||String(r.name||'').toLowerCase().includes(q)||_phoneHit(r.phone,q)||String(r.booking_no||'').toLowerCase().includes(q)||String(r.company||'').toLowerCase().includes(q)||String(r.inv_co||'').toLowerCase().includes(q)||(()=>{const e=_riderEntry(r);return !!e&&String(e.queueNum)===q;})());
+  if(q)rows=rows.filter(r=>_sxHit(r.badge,q)||_sxHit(r.name,q)||_phoneHit(r.phone,q)||_sxHit(r.booking_no,q)||_sxHit(r.company,q)||_sxHit(r.inv_co,q)||(()=>{const e=_riderEntry(r);return !!e&&String(e.queueNum)===q;})());
   return rows;
 }
 // Minutes between check-in and return, shown under the check-out time as "1 h 35 min".
@@ -78422,7 +78705,7 @@ function _histRows(){
   if(S.histPay==='pending')filtered=filtered.filter(_histOwes);
   if(S.histType!=='all')   filtered=filtered.filter(e=>resolvedType(e)===S.histType);
   if(S.histSize!=='all')   filtered=filtered.filter(e=>_entryFits(e).includes(S.histSize));
-  if((S.histSearch||'').trim()){const q=S.histSearch.trim().toLowerCase().replace(/^#/,'');filtered=filtered.filter(e=>String(e.name||'').toLowerCase().includes(q)||_phoneHit(e.phone,q)||(e.email||'').toLowerCase().includes(q)||String(e.queueNum)===q||_matchesRef(e,q));}
+  if((S.histSearch||'').trim()){const q=S.histSearch.trim().toLowerCase().replace(/^#/,'');filtered=filtered.filter(e=>_sxHit(e.name,q)||_phoneHit(e.phone,q)||_sxHit(e.email,q)||String(e.queueNum)===q||_matchesRef(e,q));}
   const _hd=S.histSortDir;
   filtered.sort((a,b)=>{
     if(S.histSort==='name')   return _hd*String(a.name||'').localeCompare(String(b.name||''));
@@ -78551,7 +78834,7 @@ function _wsHit(j,q){
   const s=String(q||'').trim().toLowerCase();if(!s)return true;
   const m=s.match(/^w?-?0*(\d{1,9})$/);
   if(m&&String(j.id)===m[1])return true;
-  if([j.name,j.bike,j.service_label].some(v=>String(v||'').toLowerCase().includes(s)))return true;
+  if(_sxHit([j.name,j.bike,j.service_label],s))return true;
   return _phoneHit(j.phone,q);
 }
 function _wsSorted(list,f){
@@ -78660,7 +78943,7 @@ function _brWho(r){const e=r.booking_id?_qGet(r.booking_id):null;if(e)return e.n
 function _brPill(){const W=_ws(),on=W.filter==='reports';return W.br?`<button type="button" class="filter-pill${on?' active':''}" aria-pressed="${on}" data-ws-filter="reports" data-on-click="${_on("_wsSetFilter",'reports')}">${t('brTitle')}${_cnt(_brCount())}</button>`:'';}
 function _brShown(){
   const W=_ws(),s=String(W.q||'').trim().toLowerCase();
-  return(W.br||[]).filter(r=>!s||[_brBike(r),_brWho(r),_brFault(r),r.note].some(v=>String(v||'').toLowerCase().includes(s)))
+  return(W.br||[]).filter(r=>!s||_sxHit([_brBike(r),_brWho(r),_brFault(r),r.note],s))
     .sort((a,b)=>(a.status==='open'?0:1)-(b.status==='open'?0:1)||(a.created_at<b.created_at?1:a.created_at>b.created_at?-1:b.id-a.id));
 }
 function _brListHtml(){const W=_ws();return _brShown().map(_brRow).join('')||_emptyState(t(W.q&&W.q.trim()?'wsNoMatch':'brEmpty'));}
@@ -79294,7 +79577,7 @@ function _smHit(m,q){
   const s=String(q||'').trim().toLowerCase();if(!s)return true;
   const r=s.match(/^m?-?0*(\d{1,9})$/);
   if(r&&String(m.id)===r[1])return true;
-  if([m.name,m.company,m.email,m.message].some(v=>String(v||'').toLowerCase().includes(s)))return true;
+  if(_sxHit([m.name,m.company,m.email,m.message],s))return true;
   return _phoneHit(m.phone,q);
 }
 function _smRow(m){
@@ -79578,7 +79861,7 @@ function _ambAcct(a){
 function _ambHit(a,q){
   {const P=_sqOf(q);if(P)return P.r({ph:[a.phone],em:[a.email],cid:a.customer_id,st:a.status})&&_ambHit(a,P.q);} // phone:, email:, status:, tag: (s10b)
   const s=String(q||'').trim().toLowerCase();if(!s)return true;
-  if([a.name,a.code,a.instagram,a.why].some(v=>String(v||'').toLowerCase().includes(s)))return true;
+  if(_sxHit([a.name,a.code,a.instagram,a.why],s))return true;
   return _phoneHit(a.phone,q);
 }
 // The code the database would suggest: the first name's Latin letters and 10.
@@ -80229,7 +80512,7 @@ async function _vendorDecide(id,act){
 function _vendorReqRows(f){
   const W=_vendor(),q=String(W.rq||'').trim().toLowerCase();
   let rows=W.bk.filter(b=>f==='all'||(f==='late'?b.status==='cancelled'&&b.late_cancel:b.status===f));
-  if(q)rows=rows.filter(b=>{const v=_vendorVen(b.venue_id);return v&&[v.name,v.name_ar].some(x=>String(x||'').toLowerCase().includes(q));});
+  if(q)rows=rows.filter(b=>{const v=_vendorVen(b.venue_id);return v&&_sxHit([v.name,v.name_ar],q);});
   return rows;
 }
 function _vendorBkCsv(){ // the vendor bookings shown (staff round s10, item 30)
@@ -80252,7 +80535,7 @@ function _vendorReqListHtml(){
 function _vendorVenRows(){
   const W=_vendor(),q=String(W.vq||'').trim().toLowerCase();
   let rows=W.venues.filter(v=>W.vf==='all'||v.status===W.vf);
-  if(q)rows=rows.filter(v=>[v.name,v.name_ar,v.area,v.contact_name,v.contact_email].some(x=>String(x||'').toLowerCase().includes(q))||_phoneHit(v.contact_phone,W.vq));
+  if(q)rows=rows.filter(v=>_sxHit([v.name,v.name_ar,v.area,v.contact_name,v.contact_email],q)||_phoneHit(v.contact_phone,W.vq));
   return rows.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
 }
 function _vendorVenRow(v){
@@ -80553,7 +80836,7 @@ function _vendorFbBand(r,k){r=Number(r);return k==='low'?r<=2:k==='mid'?r===3:k=
 function _vendorFbRows(){
   const W=_vendor(),q=String(W.fbq||'').trim().toLowerCase();
   let rows=(W.fb||[]).filter(f=>(W.fbv==='all'||String(f.venue_id)===String(W.fbv))&&_vendorFbBand(f.rating,W.fbr));
-  if(q)rows=rows.filter(f=>{const v=_vendorVen(f.venue_id)||{};return[v.name,v.name_ar,f.went_well,f.improve].some(x=>String(x||'').toLowerCase().includes(q));});
+  if(q)rows=rows.filter(f=>{const v=_vendorVen(f.venue_id)||{};return _sxHit([v.name,v.name_ar,f.went_well,f.improve],q);});
   return rows.sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
 }
 // Confirmed breakfasts with no feedback yet that the venue can still send it for (the day itself
@@ -81761,7 +82044,7 @@ function _on__catModelsHtml_1(event,el){_cat().q=el.value;const l=document.getEl
 function _catModelsListHtml(){
   const C=_cat();
   const q=String(C.q||'').trim().toLowerCase();
-  const rows=C.models.filter(m=>(!q||(m.brand+' '+m.name+' '+m.slug).toLowerCase().includes(q))&&(!C.fc||String(m.category_id)===C.fc||String(m.subtype_id)===C.fc)&&(!C.fp||(C.fp==='pub')===!!m.published));
+  const rows=C.models.filter(m=>(!q||_sxHit([m.brand,m.name,m.slug],q))&&(!C.fc||String(m.category_id)===C.fc||String(m.subtype_id)===C.fc)&&(!C.fp||(C.fp==='pub')===!!m.published));
   return rows.length?`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper"><table class="t-cards web-table cat-table"><thead><tr><th><span class="sr-only">${t('colPhoto')}</span></th><th>${t('catColModel')}</th><th>${t('catColCategory')}</th><th>${t('catColRide')}</th><th>${t('catColPhotos')}</th><th>${t('catColPublished')}</th><th>${t('catColUpdated')}</th><th><span class="sr-only">${t('colActions')}</span></th></tr></thead><tbody>
     ${rows.map(m=>{const c=_catById(m.category_id),s=m.subtype_id?_catById(m.subtype_id):null;const ph=C.photos.filter(p=>p.model_id===m.id);const cover=ph.find(p=>p.is_cover)||ph[0];
       return`<tr data-model="${esc(m.slug)}"><td>${cover?`<img class="cat-thumb" src="${_catImg(cover.url,640)}" alt="" loading="lazy">`:'<span class="cat-thumb-empty" aria-hidden="true"></span>'}</td>
@@ -83526,7 +83809,7 @@ function _ctCustSuggest(focus){
   // On focus with nothing typed: offer the most recent saved customers right away
   const hits=(q.length<2
     ?(S.customers||[]).slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))
-    :(S.customers||[]).filter(c=>(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q)||(c.email||'').toLowerCase().includes(q))).slice(0,6);
+    :(S.customers||[]).filter(c=>_dkXAcctHit(c,q))).slice(0,6);
   box.innerHTML=hits.length?`<div data-on-mousedown="${_on("_on__ctCustSuggest_1",_EV,_EL)}" class="sl-sug">${hits.map(c=>`<button type="button" data-on-click="${_on("_ctCustPick",c.id)}" class="sl-sug-b"><div class="sl-sug-nm">${esc(c.name||'')}</div><div class="sl-f11m">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`:'';
 }
 function _ctCustSugClose(){const b=document.getElementById('ct-cust-sug');if(!b||!b.innerHTML)return false;b.innerHTML='';return true;}
@@ -84742,7 +85025,7 @@ function _auS(){return S._auS||(S._auS={tbl:'',rid:'',actor:'',q:'',from:fmtDate
 // The free-text box (2026-10-09, migration 20261009206000): staff_audit_search looks inside the changed
 // values and the record id on the server. Before the function exists the rows of the other filters are
 // read as before and only those are searched here (A.qLocal says so on the screen).
-function _auHit(r,q){q=String(q||'').toLowerCase();return !q||String(r.row_id||'').toLowerCase().includes(q)||JSON.stringify(r.changed||{}).toLowerCase().includes(q);}
+function _auHit(r,q){q=String(q||'').toLowerCase();return !q||_sxHit(r.row_id,q)||JSON.stringify(r.changed||{}).toLowerCase().includes(q);}
 async function _auTextQuery(f,q,older){
   let r;try{r=await sb.rpc('staff_audit_search',{p_q:q,p_tbl:f.tbl||null,p_row:(f.ids&&f.ids[0])||null,p_actor:f.actor||null,
     p_from:f.from?_ksaStartIso(f.from):null,p_to:f.to?_ksaEndIso(f.to):null,p_before:older||null,p_limit:f.page||AU_SEARCH_PAGE});}catch(e){r={error:e};}
@@ -84815,7 +85098,7 @@ async function _paRun(reset,more){
   let q=sb.from('pii_reveals').select('id,at,user_id,who,customer_id,booking_id,fields,via,what,n_rows').gte('at',_ksaStartIso(A.from)).lt('at',_ksaEndIso(A.to)).order('id',{ascending:false}).limit(PA_PAGE);
   if(A.who)q=q.eq('user_id',A.who);
   if(A.via)q=q.eq('via',A.via);
-  if(A.cust){const ids=(S.customers||[]).filter(c=>String(c.name||'').toLowerCase().includes(A.cust.toLowerCase())).slice(0,100).map(c=>c.id);q=q.in('customer_id',[A.cust,...ids]);}
+  if(A.cust){const ids=(S.customers||[]).filter(c=>_sxHit(c.name,A.cust)).slice(0,100).map(c=>c.id);q=q.in('customer_id',[A.cust,...ids]);}
   if(more&&A.rows.length)q=q.lt('id',A.rows[A.rows.length-1].id);
   let r;try{r=await q;}catch(e){r={error:e};}
   if(A.key!==key)return;
@@ -85961,7 +86244,7 @@ function renderInventory(){
   if(S.invBrand&&S.invBrand!=='all'&&_secItems.length&&!_invBrands.includes(S.invBrand))S.invBrand='all';
   const _invStock=S.invStock||'all',_invBrand=S.invBrand||'all';
   const _invMatch=it=>(_invStock==='all'||_invStockOf(it)===_invStock)&&(_invBrand==='all'||String(it.brand||'').trim()===_invBrand)
-    &&(!_invQ||(it.name||'').toLowerCase().includes(_invQ)||(it.brand||'').toLowerCase().includes(_invQ)||((it.flavour&&!_badFlav(it.flavour))?String(it.flavour).toLowerCase().includes(_invQ):false));
+    &&(!_invQ||_sxHit([it.name,it.brand,it.flavour&&!_badFlav(it.flavour)?it.flavour:''],_invQ));
   const _invSorted=list=>{const m=S.invSort||'cat';const l=[...list];
     if(m==='name')l.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
     else if(m==='stock')l.sort((a,b)=>((Number(a.qty)||0)-(Number(b.qty)||0))||(a.name||'').localeCompare(b.name||''));
@@ -87647,7 +87930,7 @@ function _arcListHtml(a){
   if(!a.rows)return _ldg();
   if(!a.rows.length)return`<div class="mny-empty">${t('arcNone')}</div>`;
   const q=a.q.trim().toLowerCase(),dq=q.replace(/\D/g,'');
-  const hit=x=>!q||[x.name,x.email,x.phone].some(v=>String(v||'').toLowerCase().includes(q))||(dq.length>=3&&String(x.phone||'').replace(/\D/g,'').includes(dq));
+  const hit=x=>!q||_sxHit([x.name,x.email,x.phone],q)||(dq.length>=3&&String(x.phone||'').replace(/\D/g,'').includes(dq));
   const all=a.rows.filter(hit),list=all.slice(0,_capN('arc',300));
   if(!list.length)return`<div class="mny-empty">${t(q?'arcNoMatch':'arcNone')}</div>`;
   return`<div class="cw-rows">${list.map(x=>`<div class="cw-row"><div class="cw-row-m"><strong>${esc(x.name||'—')}</strong><span class="am-meta"><bdi>${esc(x.email||x.phone||'')}</bdi></span><span class="am-meta">${esc(_arcWhen(x))}</span><span class="am-meta">${esc(t('arcBookingsN').replace('{0}',x.bookings||0))}${Number(x.wallet)?' · '+_money(x.wallet):''}</span></div><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_arcShow",x.id)}">${t('arcOpenBtn')}</button></div>`).join('')}</div>${_nOfM(list.length,all.length,_on('_arcMore'),300)}`;
@@ -88239,7 +88522,7 @@ function _mgAcctHtml(c,extra){
 }
 function _mgMatches(q){
   q=String(q||'').trim();if(q.length<2)return[];
-  return (S.customers||[]).filter(c=>c&&!c.merged_into&&_dkXAcctHit(c,q)).slice(0,6);
+  return _sxTop((S.customers||[]).filter(c=>c&&!c.merged_into&&_dkXAcctHit(c,q)),q,6);
 }
 function _on__commDuplicates_1(event,el){S._mgQa=el.value;_debRender('mg',renderCommunity)}
 function _on__commDuplicates_2(event,el){S._mgQb=el.value;_debRender('mg',renderCommunity)}
@@ -88378,7 +88661,7 @@ function _commBoard(){
   // Search filter (keeps each rider's real rank); falls back to podium+rest when there is no query
   const _q=(S.lbSearch||'').trim().toLowerCase();
   const lb=_q
-    ?(()=>{const shown=list.map((m,i)=>({m,i})).filter(o=>(o.m.name||'').toLowerCase().includes(_q));return shown.length?shown.map(o=>`<div class="cmy-lb-row">${rowInner(o.m,o.i)}</div>`).join(''):_emptyState(t('commNoMatch'));})()
+    ?(()=>{const shown=list.map((m,i)=>({m,i})).filter(o=>_sxHit(o.m.name,_q));return shown.length?shown.map(o=>`<div class="cmy-lb-row">${rowInner(o.m,o.i)}</div>`).join(''):_emptyState(t('commNoMatch'));})()
     :(list.length?(podium+rest):_emptyState(t('commNoLeaders')));
   const searchBox=(list.length>=6||_q)?`<div class="cmy-mb12"><input aria-label="${esc(t('commSearchPh'))}" id="lb-search" type="text" value="${esc(S.lbSearch||'')}" placeholder="${esc(t('commSearchPh'))}" data-on-input="${_on("_on__commBoard_1",_EV,_EL)}" data-on-focus="${_on("_on__commBoard_2",_EV,_EL)}" data-on-blur="${_on("_on__commBoard_3",_EV,_EL)}" class="cmy-lb-search"></div>`:'';
   // Stash top-10 (first names only, no PII) for the Share button
@@ -88579,7 +88862,7 @@ function _bdgDlgClose(){S._bdgDlg=null;S._bdgSure=null;closeConfirm();}
 // and select them at the same time"): a tap adds a badge to the pick, a second tap takes it out.
 // A search over the badges to give (ui30): it hides the ones whose name does not match, the caret staying where it is.
 function _bdgFind(v){const d=S._bdgDlg;if(!d)return;d.q=String(v||'');const q=d.q.trim().toLowerCase();let n=0;
-  document.querySelectorAll('.bdg-dlg .bdg-pickw').forEach(w=>{const on=!q||String(w.dataset.n||'').includes(q);w.hidden=!on;if(on)n++;const i=w.nextElementSibling;if(i&&i.classList.contains('bdg-info'))i.hidden=!on;});
+  document.querySelectorAll('.bdg-dlg .bdg-pickw').forEach(w=>{const on=!q||_sxHit(w.dataset.n,q);w.hidden=!on;if(on)n++;const i=w.nextElementSibling;if(i&&i.classList.contains('bdg-info'))i.hidden=!on;});
   const e=document.getElementById('bdg-q-none');if(e)e.hidden=!!n;}
 function _bdgPick(id){const d=S._bdgDlg;if(!d)return;const p=d.pick||(d.pick=[]),i=p.indexOf(id);if(i<0)p.push(id);else p.splice(i,1);_bdgDlgPaint();}
 // Each badge's "i" (the owner, 2026-09-29), as beside a bike type: it opens, under the badge, what it
@@ -88618,7 +88901,7 @@ function _bdgDlgPaint(open){
     <div class="bdg-list">${rows||_emptyState(t('bdgNone'),{icon:'star'})}</div>
     <h2 class="form-title bdg-sec">${t('bdgGiveTitle')}</h2>
     ${give.length>1?`<input type="search" id="bdg-q" class="search-input bdg-q" autocomplete="off" value="${esc(d.q||'')}" placeholder="${esc(t('bdgFind'))}" aria-label="${esc(t('bdgFind'))}" data-on-input="${_on("_bdgFind",_P("value"))}"><div id="bdg-q-none" class="am-meta" hidden>${esc(t('bdgFindNone'))}</div>`:''}
-    ${give.length?`<div class="bdg-grid">${give.map(b=>`<div class="bdg-pickw" data-n="${esc(_bdgName(b).toLowerCase())}"${d.q&&!_bdgName(b).toLowerCase().includes(String(d.q).trim().toLowerCase())?' hidden':''}><button type="button" class="bdg-pick${pk.includes(b.id)?' on':''}" aria-pressed="${pk.includes(b.id)}" title="${esc(_bdgDesc(b))}" data-on-click="${_on("_bdgPick",b.id)}">${_bdgMedal(b.icon,_bdgCol(b))}<span>${esc(_bdgName(b))}</span></button>${_bdgInfoBtn(b)}</div>${_bdgInfoPanel(b)}`).join('')}</div>`:`<div class="am-meta">${t('bdgAllHeld')}</div>`}
+    ${give.length?`<div class="bdg-grid">${give.map(b=>`<div class="bdg-pickw" data-n="${esc(_bdgName(b).toLowerCase())}"${d.q&&!_sxHit(_bdgName(b),d.q)?' hidden':''}><button type="button" class="bdg-pick${pk.includes(b.id)?' on':''}" aria-pressed="${pk.includes(b.id)}" title="${esc(_bdgDesc(b))}" data-on-click="${_on("_bdgPick",b.id)}">${_bdgMedal(b.icon,_bdgCol(b))}<span>${esc(_bdgName(b))}</span></button>${_bdgInfoBtn(b)}</div>${_bdgInfoPanel(b)}`).join('')}</div>`:`<div class="am-meta">${t('bdgAllHeld')}</div>`}
     ${pk.length?`${one?`<div class="bdg-desc am-meta">${esc(_bdgDesc(one))}</div>`:''}<div class="form-group bdg-notef"><label for="bdg-note">${t('bdgNoteLabel')} <span class="label-hint">(${t('optionalLabel')})</span></label><input id="bdg-note" type="text" maxlength="140" value="${esc(d.note)}" placeholder="${esc(t('bdgNotePh'))}" data-on-input="${_on("_on__bdgDlg_2",_EV,_EL)}"></div>`:''}`}
     <div class="bdg-foot"><button type="button" class="btn-secondary" data-on-click="${_on("_bdgDlgClose")}">${t('closeBtn')}</button>${pk.length?`<button type="button" class="btn-primary" data-on-click="${_on("_bdgGive")}">${t(pk.length>1?'bdgGiveMany':'bdgGiveBtn')}</button>`:''}</div>
   </div></div>`;
@@ -88782,7 +89065,7 @@ function _bdrHay(r){const b=_bdgById(r.badge_id),c=_custById(r.customer_id);retu
 function _bdrShown(){
   const W=_bdrV(),P=_sqOf(W.q),ws=(P?P.q:W.q).trim().toLowerCase().split(/\s+/).filter(Boolean); // tag:, phone:, email: through the account (s10b)
   const L=(S._bdrRows||[]).filter(r=>(!P||P.r({cid:r.customer_id,st:r.status}))&&(W.f==='all'?!r.hidden_at:_bdrSt(r)===W.f)&&(!W.badge||String(r.badge_id)===W.badge)&&(!W.pf||(W.pf==='yes')===!!r.proof_kind)
-    &&(!ws.length||(h=>ws.every(w=>h.includes(w)))(_bdrHay(r))));
+    &&(!ws.length||(h=>_sxHit(h,ws))(_bdrHay(r))));
   return W.sort==='old'?L.reverse():L; // they come newest first
 }
 function _bdrListHtml(){
@@ -88996,7 +89279,7 @@ function _bdgRideHtml(b){
 // optional note. Typing repaints the results alone, so the box keeps its focus.
 function _bdgRiderHits(q){
   if(String(q||'').trim().length<2)return[];
-  return _custLiveRows(S.customers).filter(c=>_dkXAcctHit(c,q)).slice(0,8);
+  return _sxTop(_custLiveRows(S.customers).filter(c=>_dkXAcctHit(c,q)),q,8);
 }
 function _bdgRiderRes(b){
   const q=S._bdgRiderQ||'';if(String(q).trim().length<2)return'';
@@ -89545,7 +89828,7 @@ function _n6qTlItems(cid){
 }
 function _n6qTlPaint(){
   const T=S._n6qTl,h=document.getElementById('n6q-tl');if(!T||!h)return;
-  const qq=String(S._tlQ||'').trim().toLowerCase(),all=_n6qTlItems(T.cid).filter(x=>!qq||(x.txt+' '+x.sub+' '+x.full).toLowerCase().includes(qq)),list=all.slice(0,T.show);
+  const qq=String(S._tlQ||'').trim().toLowerCase(),all=_n6qTlItems(T.cid).filter(x=>!qq||_sxHit([x.txt,x.sub,x.full],qq)),list=all.slice(0,T.show);
   const fmt=ms=>_fmtD(new Date(ms),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false});
   let cur='',html='';
   list.forEach(x=>{const d=_ksaDayOf(x.ms);if(d!==cur){cur=d;html+=`<div class="lg-day">${esc(shortDate(d))}</div>`;}
@@ -90256,7 +90539,7 @@ function _cwSearch(v){S._cwQ=String(v||'');if(S.staffTab==='community')_debRende
 function _commWallets(){
   if(!_cwOk())return _ldg();
   const q=String(S._cwQ||'').trim().toLowerCase(),cs=_custLiveRows(S.customers);
-  const hit=c=>[c.name,c.phone,c.email].some(x=>String(x||'').toLowerCase().includes(q));
+  const hit=c=>_sxHit([c.name,c.phone,c.email],q);
   const held=[...S._cwB.values()].reduce((a,b)=>a+b,0);
   const list=(q?cs.filter(hit).sort((a,b)=>_cwBal(b.id)-_cwBal(a.id)):cs.filter(c=>_cwBal(c.id)>0).sort((a,b)=>_cwBal(b.id)-_cwBal(a.id))).slice(0,q?40:500);
   const row=c=>`<div class="cw-row"><div class="cw-row-m"><strong>${esc(c.name||'—')}</strong><span class="am-meta"><bdi>${_piiTxt('phone',c.phone,c.id)||_piiTxt('email',c.email,c.id)||''}</bdi></span></div><span class="cw-row-n">${_money(_cwBal(c.id))}</span><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_cwOpen",c.id)}">${t('cwTitle')}</button></div>`;
@@ -90498,7 +90781,7 @@ function _mtsFind(q,w){
   w=w||'';const box=document.getElementById(`mts-${w}res`),ed=w?S._mtsMEd:S._mtsEd,M=(w&&S._mts&&S._mts.m)||[];if(!box)return;
   q=String(q||'').trim();
   if(q.length<2){box.innerHTML='';return;}
-  const hits=_custLiveRows(S.customers||[]).filter(c=>_dkXAcctHit(c,q)).slice(0,8);
+  const hits=_sxTop(_custLiveRows(S.customers||[]).filter(c=>_dkXAcctHit(c,q)),q,8);
   box.innerHTML=hits.map(c=>{const x=M.find(r=>r.customer_id===c.id);
     return`<button type="button" class="mts-hit${ed&&ed.cid===c.id?' on':''}" data-on-click="${_on('_mtsChoose',c.id,w)}"><b>${esc(c.name||'')}</b><span class="am-meta" dir="ltr">${esc(c.phone||c.email||'')}</span>${x?`<span class="am-meta">${esc(t(x.status==='active'?'mtsIsMentor':'mtsMLeft'))}</span>`:''}${_mtsMember(c.id)?'':`<span class="mts-warn">${esc(t('mtsNotMemberShort'))}</span>`}</button>`;}).join('')||`<div class="am-meta">${esc(t('gsNone'))}</div>`;
 }
@@ -90857,7 +91140,7 @@ function _commTidy(){
       ${ed?`<div class="dc-acts">${r.why.includes('Abbr')?`<button type="button" class="btn-sm btn-primary" data-on-click="${_on('_dcCaps',r.v)}">${esc(t('ansMakeCaps').replace('{0}',r.v.toUpperCase()))}</button>`:''}<button type="button" class="btn-sm ${r.why.includes('Abbr')?'btn-secondary':'btn-primary'}" data-on-click="${_on('_dcFix',r.v)}">${esc(t('ansFix'))}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_dcAsk',r.v)}">${_artIcon('flag',13)} ${esc(t('ansAsk'))}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_dcOkGo','w',r.v)}">${esc(t('ansRight'))}</button></div>`:''}
     </div>`).join('')+(shown.length>d.cap?`<button type="button" class="btn-sm btn-secondary dc-more" data-on-click="${_on('_dcSet','cap',d.cap+30)}">${esc(t('ansMore').replace('{0}',String(shown.length-d.cap)))}</button>`:''):_emptyState(esc(t('ansNoWrong')),{icon:'people'});
   }else if(d.view==='all'){
-    const q=_dcKey(d.q),list=D.vals.filter(e=>!q||_dcKey(e.v).includes(q)||e.v.toLowerCase().includes(d.q.toLowerCase().trim()))
+    const q=_dcKey(d.q),list=D.vals.filter(e=>!q||_dcKey(e.v).includes(q)||_sxHit(e.v,d.q))
       .sort(d.sort==='az'?(a,b)=>a.v.localeCompare(b.v):(a,b)=>b.ids.length-a.ids.length||a.v.localeCompare(b.v));
     const sel=[...d.sel].filter(v=>D.vals.some(e=>e.v===v));
     body=`<div class="dc-tools"><input id="dc-q" type="search" class="search-input" autocomplete="off" value="${esc(d.q)}" placeholder="${esc(t('ansSearch'))}" aria-label="${esc(t('ansSearch'))}" data-on-input="${_on('_dcFind',_P('value'))}">
@@ -90883,7 +91166,7 @@ function _dcHash(s){let h=0;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.cha
 function _dcSet(k,v){const d=_dcSt();if(k==='field'&&d.field!==v){d.sel=new Set();d.q='';d.why='';}if(k!=='cap')d.cap=k==='view'&&d.view===v?d.cap:30;d[k]=k==='cap'?Number(v)||30:v;renderCommunity();}
 function _dcFind(v){const d=_dcSt();d.q=String(v||'');const D=_dcData(),q=_dcKey(d.q),w=document.getElementById('dc-all');
   if(!w){renderCommunity();return;}
-  const list=D.vals.filter(e=>!q||_dcKey(e.v).includes(q)||e.v.toLowerCase().includes(d.q.toLowerCase().trim())).sort(d.sort==='az'?(a,b)=>a.v.localeCompare(b.v):(a,b)=>b.ids.length-a.ids.length||a.v.localeCompare(b.v));
+  const list=D.vals.filter(e=>!q||_dcKey(e.v).includes(q)||_sxHit(e.v,d.q)).sort(d.sort==='az'?(a,b)=>a.v.localeCompare(b.v):(a,b)=>b.ids.length-a.ids.length||a.v.localeCompare(b.v));
   w.innerHTML=_dcAllRows(list,_editOk('community'));}
 function _dcPick(v,on){const d=_dcSt();if(on)d.sel.add(v);else d.sel.delete(v);const b=document.getElementById('dc-pick-go');if(b){const n=[...d.sel].length;b.disabled=!n;b.textContent=t('ansPickName').replace('{0}',String(n));}}
 function _dcVarTick(v,on,el){const d=_dcSt(),k=d.field+'|'+v;if(on)d.off.delete(k);else d.off.add(k);const w=el&&el.closest&&el.closest('.dc-var');if(w)w.classList.toggle('off',!on);}
@@ -91121,7 +91404,7 @@ function _sgtNoRows(){
 }
 function _sgtWhy(x){return x.f==='ig'?t('sgtWhyIg').replace('{0}',_igFmt(x.v,1)):t(x.f==='p'?'accProfession':'accWorkplace')+': '+x.v;}
 function _sgtName(cid){const c=_custById(cid);return(c&&c.name)||'—';}
-function _sgtHit(cid,q){if(!q)return true;const c=_custById(cid);return !!c&&[c.name,c.name_ar,c.phone,c.email,c.profession,c.workplace].some(v=>v&&String(v).toLowerCase().includes(q));}
+function _sgtHit(cid,q){if(!q)return true;const c=_custById(cid);return !!c&&_sxHit([c.name,c.name_ar,c.phone,c.email,c.profession,c.workplace],q);}
 function _commSugTags(){
   const d=_sgtSt(),ed=_editOk('community');
   if(!S.igRows&&!d.igAsked){d.igAsked=true;Promise.resolve(_igLoad()).then(()=>{if(_pplOn('sugtags'))renderCommunity();},()=>{});}
@@ -91391,7 +91674,7 @@ function _nnFiltered(rows){
     if(f.gender&&c.gender!==f.gender)return false;
     if(f.since&&at(c)<now-f.since*864e5)return false;
     if(f.inv&&(f.inv==='yes')!==!!_nnInvOf(c.id))return false;
-    return !q||[c.name,c.email,c.phone,nat,nationalityLabel(nat)].some(s=>String(s||'').toLowerCase().includes(q));
+    return !q||_sxHit([c.name,c.email,c.phone,nat,nationalityLabel(nat)],q);
   });
 }
 function _nnSorted(rows,sort){
@@ -91578,7 +91861,7 @@ async function _tgTakeBack(cid,tid){
 function _tgHoldersHtml(tg){
   const byId=new Map((S.customers||[]).map(c=>[String(c.id),c]));
   const q=(S._tgQ||'').trim().toLowerCase();
-  const hit=c=>!q||[c.name,c.email,c.apple_email].some(v=>String(v||'').toLowerCase().includes(q))||_phoneHit(c.phone,q);
+  const hit=c=>!q||_sxHit([c.name,c.email,c.apple_email],q)||_phoneHit(c.phone,q);
   const held=(S.customerTags||[]).filter(ct=>ct.tag_id===tg.id&&!_tagLapsed(ct)).map(ct=>({ct,c:byId.get(String(ct.customer_id))})).filter(x=>x.c);
   const heldIds=new Set(held.map(x=>String(x.c.id)));
   const rows=held.filter(x=>hit(x.c)).sort((a,b)=>(Number(b.ct.added_at)||0)-(Number(a.ct.added_at)||0));
@@ -91675,7 +91958,7 @@ function _hpStaffHtml(){
   if(_hpTitles().length<3)return'';
   const SM=_hpStepMap(),D=S._hpDays||null,can=_editOk(S.staffTab),q=(S._hpQ||'').trim().toLowerCase(),find=q.length>=2;
   const stepOf=c=>(SM.get(String(c.id))||{s:0}).s,daysOf=c=>(D&&D.get(String(c.id)))||0;
-  const hit=c=>String(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q);
+  const hit=c=>_sxHit(c.name,q)||_phoneHit(c.phone,q);
   // Members on the path or with helper days; a search reaches every member, so a rider can be given a first step.
   const list=(S.customers||[]).filter(c=>(find?hit(c):(stepOf(c)>0||daysOf(c)>0))&&_ttIsMember(c.id))
     .sort((a,b)=>stepOf(b)-stepOf(a)||daysOf(b)-daysOf(a)||String(a.name||'').localeCompare(String(b.name||'')));
@@ -91779,7 +92062,7 @@ function _ttHoldersHtml(x){
       ${rows.map(({r,c})=>`<div class="tg-row">${who(c,esc(t('ttNights').replace('{0}',r.nights)))}</div>`).join('')||_emptyState(t('tgNoHolders'))}</div>`;
   }
   const q=(S._ttQ||'').trim().toLowerCase();
-  const hit=c=>!q||String(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q);
+  const hit=c=>!q||_sxHit(c.name,q)||_phoneHit(c.phone,q);
   const held=(S.custTitles||[]).filter(ct=>ct.title_id===x.id&&_ttLive(ct)).map(ct=>({ct,c:byId.get(String(ct.customer_id))})).filter(o=>o.c);
   const ids=new Set(held.map(o=>String(o.c.id)));
   const give=q.length>=2&&!x.retired?(S.customers||[]).filter(c=>!ids.has(String(c.id))&&hit(c)&&_ttIsMember(c.id)).slice(0,8).map(c=>`<div class="tg-row tg-give">${who(c,c.phone?_pii('phone',c.phone,c.id):_pii('email',c.email,c.id))}
@@ -92066,7 +92349,7 @@ function _chsShownRows(){
   return R.filter(x=>(f==='all'||(f==='flag'?_chsFlag(x):f==='gone'?!!x.removed_at:!!x.edited_at))
     &&(C.who==='all'||(C.who==='team')===!x.customer_id)
     &&(C.shown==='all'||(C.shown==='yes')===_chsShownNow(x))
-    &&(!q||_chsNorm(x.body).includes(q)||_chsNorm(_chsWhoName(x)).includes(q)));
+    &&(!q||_sxHit([x.body,_chsWhoName(x)],q)));
 }
 function _chsPills(){
   const C=_chsState(),f=CHS_F[C.f]?C.f:'all',R=C.rows||[];
@@ -92221,7 +92504,7 @@ function _chsFilter(k){const C=_chsState();C.f=k;C.pick='';_chsPaint();_chsDown(
 async function _chsFind(){
   const C=_chsState(),q=String(C.q||'').trim();if(q.length<2||!sb||C.finding)return;
   C.finding=true;_chsPaint();
-  const nq=_chsNorm(q),ids=(S.customers||[]).filter(c=>_chsNorm(c.name).includes(nq)).slice(0,100).map(c=>String(c.id)),cols=C.old?CHS_COLS0:CHS_COLS;
+  const nq=_chsNorm(q),ids=(S.customers||[]).filter(c=>_sxHit(c.name,nq)).slice(0,100).map(c=>String(c.id)),cols=C.old?CHS_COLS0:CHS_COLS;
   let a,b;
   try{[a,b]=await Promise.all([sb.from('hub_chat').select(cols).ilike('body','%'+q.replace(/[\\%_]/g,m=>'\\'+m)+'%').order('id',{ascending:false}).limit(CHS_PAGE),
     ids.length?sb.from('hub_chat').select(cols).in('customer_id',ids).order('id',{ascending:false}).limit(CHS_PAGE):null]);}catch(e){a={error:e||{message:'failed'}};}
@@ -94144,7 +94427,7 @@ function renderReports(){
 function _rp2Paint(keepFocus){
   const h=document.getElementById('rp2-body');if(!h)return;
   const R=_rp2(),q=R.q.trim().toLocaleLowerCase(),fav=new Set(_pref('state.repfav',[])||[]);
-  const cat=_rp2Cat().filter(_rp2Ok).filter(c=>!q||c[2]().toLocaleLowerCase().includes(q)||t(SECTION_KEY[c[3]]||'').toLocaleLowerCase().includes(q));
+  const cat=_rp2Cat().filter(_rp2Ok).filter(c=>!q||_sxHit([c[2](),t(SECTION_KEY[c[3]]||'')],q));
   const grid=list=>`<div class="rp2-grid">${list.map(c=>_rp2Card(c,fav)).join('')}</div>`;
   let out='';
   if(R.area==='hist')out=`<h2 class="rp2-h">${t('rp2Hist')}</h2>${_rp2HistHtml()}`;
@@ -96379,7 +96662,7 @@ function _bootStaffTab(nav){
   let st='';try{st=(nav&&nav.stab)||sessionStorage.getItem('cq_nav_stab')||'';}catch(e){}
   if(st==='logs'){S.histView='log';st='history';}
   if(st==='fnb')st='vendors'; // the section's id until 2026-10-03
-  return['queue','satride','waitlist','sessions','lockers','safety','care','cashier','store','payments','custombikes','merch','inventory','customers','community','badgereq','ask','testimonials','surveys','chat','market','results','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
+  return['queue','satride','waitlist','sessions','lockers','forgotpw','safety','care','cashier','store','payments','custombikes','merch','inventory','customers','community','badgereq','ask','testimonials','surveys','chat','market','results','riders','analytics','history','bikes','website','catalog','workshop','messages','ambassadors','volunteers','vendors','dashboard','team','settings'].includes(st)?st:'';
 }
 // The tab iOS opens for a bike tag (2026-10-09, D15): when a staff tab is already open on this device, the
 // bike goes to it over the 'mm-staff' channel and this tab only says so - nothing is loaded. No answer
@@ -97036,6 +97319,7 @@ function _rtCustWait(){
   return true;
 }
 function _rtApply(){
+  _pubHold();
   if(_rtDebounce)clearTimeout(_rtDebounce);
   _rtDebounce=setTimeout(async()=>{
     if(document.hidden)return; // visibilitychange catches us up — keep _rtWantFull for it
@@ -97148,6 +97432,7 @@ function _rtMergeRow(payload){
   return false;
 }
 function _onRt(payload){
+  _pubHold(); // something changed: the next reads of the bikes, the stock and the places come from the database
   if(!payload)return _rtApply();
   if(payload.table==='locker_rentals'||payload.table==='lockers'){if(S.view==='staff')_lkRt();return;} // the evenings shown are read again (2026-11-09)
   // A bike's status is drawn on a customer's device only in My Rides (their own bike at the
@@ -98640,11 +98925,22 @@ function _errSrc(src){
     return String(src||'')+' @'+tab+' b='+_buildTag()+' d='+(typeof _deviceId==='function'?String(_deviceId()).slice(0,10):'')+(op?' op='+String(op).slice(0,24):'');
   }catch(e){return String(src||'');}
 }
+// The error log is not written while the server is strained, and at most five lines a minute from one page
+// (2026-12-11). In the stall of 8 December 70 devices sent 309 lines, each waiting eight seconds and more for a
+// connection the riders' own reads were waiting for: the failures being logged were the overload itself. The
+// device's own list (cq_errors) still gets every line.
+let _errLogN=0,_errLogAt=0;
+function _errLogOk(){
+  if(_sbCooling())return false;
+  const now=Date.now();
+  if(now-_errLogAt>60000){_errLogAt=now;_errLogN=0;}
+  return ++_errLogN<=5;
+}
 function _logError(msg,src,silent){
   msg=String(msg||'error').slice(0,500);src=String(src||'');
   try{const a=JSON.parse(localStorage.getItem('cq_errors')||'[]');a.push({t:new Date().toISOString(),msg,src});while(a.length>50)a.shift();localStorage.setItem('cq_errors',JSON.stringify(a));}catch(e){}
   try{console.error(msg,src);}catch(e){}
-  try{if(typeof sb!=='undefined'&&sb)sb.from('error_log').insert({at:new Date().toISOString(),msg,src:_errSrc(src),ua:(navigator.userAgent||'').slice(0,200)}).then(()=>{},()=>{});}catch(e){}
+  try{if(typeof sb!=='undefined'&&sb&&_errLogOk())sb.from('error_log').insert({at:new Date().toISOString(),msg,src:_errSrc(src),ua:(navigator.userAgent||'').slice(0,200)}).then(()=>{},()=>{});}catch(e){}
   // Proactive alert ping (no-op unless the DISCORD_WEBHOOK env var is set on the Pages project). Heavily throttled.
   try{const now2=Date.now();if(navigator.onLine!==false&&now2-_errPingAt>120000){_errPingAt=now2;fetch('/api/log-error',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,src,ua:(navigator.userAgent||'').slice(0,160)})}).then(()=>{},()=>{});}}catch(e){}
   if(silent)return; // telemetry-only callers (auth failures) already show their own message

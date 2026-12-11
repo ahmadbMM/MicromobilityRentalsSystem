@@ -4340,6 +4340,42 @@ asked again, and on 2026-10-27 at 20:05 Riyadh the database restarted. The rules
   Supabase's own realtime housekeeping causes. Hand migrations to the user for another time.
 - **Deploys go out after the evening's sessions** where possible: open pages reload for a new build.
 
+### Fewer requests from a rider's page (2026-12-11, migration 20261212090000)
+
+"On peak hours the system is crashing and lagging so much." The logs of 5, 6 and 8 December: 100 to 160 riders opened
+the app within the hour, each page sent about 30 requests in its first minute over 24 functions and tables, and the
+web layer ran out of connections (riders' 3 s statement limit on everything, `PGRST003`, desk check-ins at 4.6 s). The
+same load two days after a restart ran clean, so the server also slows with uptime; its size is the owner's to raise.
+What the page does now, all of it inside `_sbFetch`, so no caller changed:
+
+- **A rider's own reads go several in one request.** Reads named in `_BATCH_RPC`, sent with the public key within
+  `BATCH_WAIT_MS` (40 ms; 8 for a first-screen read) of each other, travel as one `rider_read_batch(p_calls)` of at
+  most `BATCH_MAX` (6: the batch runs under a rider's one 3 s statement limit), and each caller gets its own answer
+  as if it had asked alone (`_batchAdd`, `_batchFlush`). One call that raises is that caller's error (status 400 with
+  the code and message); the server's own refusal (a timeout, no connection) is every caller's. A database without
+  the function, or an answer that is not a batch's, turns it off for the page's life (`_batchOff`); a call the
+  function answers `PGRST202` for is asked alone. Left alone on purpose: a call with a query string
+  (`list_sessions` with its order), a caller's own abort signal, `.single()`, an argument that is an object, and any
+  request carrying a staff sign-in. The function is `security invoker` and granted to `anon` only.
+  **To add a read: its name goes in `_BATCH_RPC`, in `_READ_RPC`, and in `c_ok` in a new migration that replaces the
+  function** (header as in 20261212090000); `tests/rider-read-batch.spec.ts` fails when the lists differ. Only a
+  function that reads.
+- **What every rider gets the same answer to comes from Cloudflare's cache.** `_PUB_GET` (bikes, inventory,
+  queue_public, ride_prices, site_content) and the no-argument functions in `_PUB_RPC` are asked of
+  `/api/pub` (`functions/api/pub.js`), which reads with the public key and keeps the answer 8 s (the first three) or
+  30-60 s. Only on the live address (`PUB_SITE`; `localStorage.cq_edge` '1' / '0' forces it for a test), only for a
+  request sent with the public key, with no `Range` or `Prefer`. `_PUB_LIVE` reads skip it for `PUB_HOLD_MS` after
+  this page saved something (any save but `_PUB_QUIET`'s telemetry) or heard a realtime change (`_pubHold`), which is
+  why the function's time for them must never be longer than `PUB_HOLD_MS`. Anything but the function's own clean
+  answer (it carries `X-Pub`) and the database is asked as before; that query is not tried again on this page, and
+  three failures in a row stop the page trying for five minutes. A new shared read goes in the page's set AND the
+  function's list; nothing that differs by rider, ever (the function ignores who is asking).
+- **More reads are known as reads** (`_READ_RPC`): the wallet, lockers, updates, care, volunteer, learn ladder,
+  circuit and badge-request reads were sent as saves, past the lane, all at once. Each is `STABLE` in the database.
+- **The error log is not written while the server is strained** (`_errLogOk`: not under `_sbCooling()`, and at most
+  five lines a minute from one page). On 8 December 70 devices sent 309 lines in the stall, each holding a
+  connection the reads were waiting for. `cq_errors` on the device still gets every line.
+
 ## Bug hunt fixes (2026-10-28)
 
 The line-by-line hunt of d0e27984 (the owner: "fix them all"). Behaviour that changed on purpose:
@@ -5620,6 +5656,22 @@ Builder "extras" (the report's three lower-priority ideas; the owner: "do it all
   kind whatsapp on the account or its bookings (newest 30, again after two minutes) and adds this device's lines not in
   the table yet by client id. History > Log has a WhatsApp pill (`_logCatOf(label, m)` -> 'wa'). Nothing is sent: no
   email, no SMS, WhatsApp still by hand.
+- **How a staff search box reads what is typed (`_sxHit`, 2026-12-11).** The user: "when i search for example for amer
+  hayan tulimat and i type amer tulimat show him consider the middle name the last name and the opposite and vice
+  versa". One matcher answers every staff box (it sits beside `_dkXF` in the desk's core, never in the customer half:
+  no customer-half function may call it, the size budget has no room). `_sxHit(value or [values], typed)`: what is typed
+  is cut into words (`_sxT`) and EVERY word must be found, in any order, in any of the values, so a middle name may be
+  left out and "amer 0555" finds a rider by name and mobile. A word is found (`_sx1`) as written anywhere in the value
+  (the `_dkXF` fold); with spaces and marks out (alghamdi / Al-Ghamdi / Al Ghamdi, عبدالله / عبد الله); as another
+  spelling of the name (`_sxL`: doubled letters, o/u, e/i/y, ph/f, q/k, a closing h: mohamed / muhammad, amer / ameer,
+  yousef / yusuf); with a slip (`_sxD`: one edit from 5 letters, two from 9, never the first letter); and across the
+  two scripts by consonants (`_sxK`: عامر / Amer, تليمات / Tulimat, علي / Ali). The loose rules are for words of 4
+  letters and more (the two scripts from 2), and never for a word with a digit or an @: a number, an email or a code is
+  not guessed. `_searchHit` (Bookings, Waitlist) and `_dkXAcctHit` (every account box) try the whole text, then each
+  word by its own field (`_searchOne`). A box that offers a few rows ranks them with `_sxTop(rows, typed, n)` (the name
+  itself, whole words, word starts, letters anywhere, a guess). **A new search box calls `_sxHit`, never
+  `.toLowerCase().includes(q)`.** The race results search is the database's (`_rr_find`: every word, any order) and is
+  untouched. `tests/search-words.spec.ts`.
 - **Search operators** (`_sqParse` in Settings' part; the core asks through `_sqOf(q)`, a built name, so a query is
   plain text until the part is in, and null off the staff view): `tag:` (name or id, held now), `type:`,
   `status:waiting|onbike|done|noshow|waitlist|cancelled`, `paid:yes|no` (no = owes, `_brOwes`), `size:`,
@@ -7242,3 +7294,32 @@ Waitlist, and Workshop; no refund, house, costs, export or undo).
   table reads mapped to the views (an upsert becomes an insert), a 30 s refresh (Realtime sends it nothing), the
   device's rider copy dropped when the kind of account changes, and tel:/sms:/mailto:/WhatsApp links hidden (CSS) and
   refused (`window.open` and a capturing click guard). `tests/desk-first-names.spec.ts`.
+
+## Forgot password: a staff section (2026-12-11, migration 20261211233000)
+
+The user, 2026-12-11: "create me a new section called forget password that immediately shows me a large search bar
+that i type whatever info i have on the account and it shows me the account and automatically show me a new password
+button ... immediately reset the number of tries ... generate a new password and give me the message to send him on
+whatsapp ... add it as a button on the bottom bar of the phone screen".
+
+- **The section** `forgotpw` (`/forgot-password`, its own staff part `staff-parts/forgotpw.js`, `renderForgotPw`), on the
+  rail under People. Derived from the Bookings right (`_modIds`, `_MOD_PARENT`; `staff_set_access` never hears of it), on
+  the manager's and the front desk's lists (`ROLE_TABS`, `DESK_TABS`), and only for who may set a rider's password:
+  `_deskTabOk('forgotpw')` also asks `_fpwOk()` (`_scYPwdOk()` and not a first-names-only account). Team > Access keeps
+  its own Reset customer password tool; the account editor's Password field is unchanged.
+- **The page**: one large box (`#fpw-q`, focused on opening). Every word typed must match the account (`_dkXAcctHit`:
+  name, email, mobile, WhatsApp number, Instagram); merged and archived accounts are left out; at most `FPW_MAX` (8) rows,
+  then "N more. Keep typing." Each row: the name, the number as riders know it, the email, and **New password**.
+- **New password** asks once in the centred pop-up, naming the number on the account (the person asking is checked
+  against it; the new password goes only to the number the account already holds). Then `_fpwDo`: a random temporary
+  password made on the device (`_genTempPwd`, never typed), `staff_set_customer_temp_password` (bcrypt, the token
+  rotates so the account is signed out everywhere, `must_change_pwd`, a `staff_actions` line), and the account editor's
+  password message (`_tpMsgOpen` by a built name) with Copy and WhatsApp to `_waNum(c)`.
+- **The tries start again** (migration 20261211233000): `staff_set_customer_temp_password` deletes the account's
+  `login_throttle` rows after saving (`acct:<id>`, an account merged into it, its email and Apple address, any typed
+  number with the same last nine digits). A network's count (`loginip:`) is left. So every temporary password staff
+  set, from any screen, also lifts the rider's 15-minute lock.
+- **The phone's bottom bar** (`_tbRender`): Forgot password is always on it for these accounts, after the four tabs and
+  before More, named "Password" there (`TB_KEY.forgotpw='pwfTb'`); also in the simple phone view (`SIMPLE_TABS`).
+- Not built, on purpose: a temporary password that expires by itself (it would change `customer_login`; ask the owner).
+- `tests/forgot-password.spec.ts`.

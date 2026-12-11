@@ -13102,6 +13102,15 @@
   "t1TeamV": "Les coéquipiers de relais se regroupent ici : l'un crée l'équipe et partage son code, les autres la rejoignent avec ce code, et chacun choisit ses étapes.",
   "friWho": "Titulaires du tag Sortie du vendredi",
   "friLockMsg": "Seuls les titulaires du tag Sortie du vendredi peuvent s'inscrire à cette sortie.",
+  "pwfTitle": "Mot de passe oublié",
+  "pwfTb": "Mot de passe",
+  "pwfSearchPh": "Nom, téléphone ou e-mail",
+  "pwfNew": "Nouveau mot de passe",
+  "pwfNone": "Aucun compte ne correspond.",
+  "pwfMore": "{0} de plus. Continuez à écrire.",
+  "pwfAskT": "Nouveau mot de passe pour {0} ?",
+  "pwfAskB": "L’ancien mot de passe ne fonctionnera plus et le compte sera déconnecté partout. Envoyez le nouveau uniquement au numéro du compte : {0}",
+  "pwfAskNoPh": "L’ancien mot de passe ne fonctionnera plus et le compte sera déconnecté partout. Ce compte n’a pas de numéro de téléphone.",
   "sr2Title": "Sortie du samedi",
   "sr2Requests": "Demandes",
   "sr2List": "Liste",
@@ -13154,6 +13163,7 @@
   "sr2In": "Enregistrés",
   "sr2Expected": "Encore attendus",
   "sr2OursOwn": "Nos vélos / Son vélo",
+  "sr2OursOwnS": "Nôtres / Perso",
   "sr2BegInt": "Débutants / Intermédiaires",
   "sr2Bf": "Petit-déjeuner",
   "sr2ToStart": "Départ dans {0} min",
@@ -13189,6 +13199,5 @@
   "sr2FCode": "A un code de sortie",
   "sr2Empty": "Personne ici pour le moment.",
   "sr2NoMatch": "Aucun cycliste ne correspond.",
-  "sr2More": "Afficher {0} de plus",
-  "sr2OursOwnS": "Nôtres / Perso"
+  "sr2More": "Afficher {0} de plus"
 }

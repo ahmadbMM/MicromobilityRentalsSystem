@@ -78,7 +78,7 @@ test.describe('accessibility gate (any violation fails the build)', () => {
   // five), in English and again in Arabic, right to left, with the rules of WCAG 2.1 and 2.2 AA too.
   // The seven sections added since October (Waitlist, Sessions, Lockers, Badge requests, Volunteers, Store, Payments) too
   // (staff round s10, item 43), and every list holds about twenty rows (officeFixtures), so the gate reads real tables.
-  const STAFF_TABS = ['queue', 'dashboard', 'cashier', 'inventory', 'workshop', 'customers', 'community', 'ambassadors',
+  const STAFF_TABS = ['queue', 'forgotpw', 'dashboard', 'cashier', 'inventory', 'workshop', 'customers', 'community', 'ambassadors',
     'vendors', 'website', 'catalog', 'messages', 'analytics', 'history', 'team', 'settings',
     'waitlist', 'satride', 'sessions', 'lockers', 'badgereq', 'volunteers', 'store', 'payments', 'ask', 'testimonials', 'chat',
     // the sections and views added since, gated from the UX round of 2026-12-08 on (scripts/check-staff-sections.mjs fails lint on a section left out)

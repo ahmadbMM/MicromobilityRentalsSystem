@@ -13102,6 +13102,15 @@
   "t1TeamV": "Rakan pasukan relay berkumpul di sini: seorang memulakan pasukan dan berkongsi kodnya, yang lain menyertai dengan kod itu, dan setiap orang memilih peringkat masing-masing.",
   "friWho": "Pemegang tag Kayuhan Jumaat",
   "friLockMsg": "Hanya pemegang tag Kayuhan Jumaat boleh mendaftar untuk kayuhan ini.",
+  "pwfTitle": "Lupa kata laluan",
+  "pwfTb": "Kata laluan",
+  "pwfSearchPh": "Nama, telefon atau e-mel",
+  "pwfNew": "Kata laluan baharu",
+  "pwfNone": "Tiada akaun yang sepadan.",
+  "pwfMore": "{0} lagi. Teruskan menaip.",
+  "pwfAskT": "Kata laluan baharu untuk {0}?",
+  "pwfAskB": "Kata laluan lama tidak akan berfungsi lagi dan akaun dilog keluar di semua peranti. Hantar yang baharu hanya ke nombor pada akaun: {0}",
+  "pwfAskNoPh": "Kata laluan lama tidak akan berfungsi lagi dan akaun dilog keluar di semua peranti. Akaun ini tiada nombor telefon.",
   "sr2Title": "Tunggangan Sabtu",
   "sr2Requests": "Permohonan",
   "sr2List": "Senarai",
@@ -13154,6 +13163,7 @@
   "sr2In": "Daftar masuk",
   "sr2Expected": "Masih dijangka",
   "sr2OursOwn": "Basikal kami / Sendiri",
+  "sr2OursOwnS": "Kami / Sendiri",
   "sr2BegInt": "Pemula / Pertengahan",
   "sr2Bf": "Sarapan",
   "sr2ToStart": "{0} min sebelum mula",
@@ -13189,6 +13199,5 @@
   "sr2FCode": "Ada kod tunggangan",
   "sr2Empty": "Belum ada sesiapa di sini.",
   "sr2NoMatch": "Tiada penunggang sepadan.",
-  "sr2More": "Tunjuk {0} lagi",
-  "sr2OursOwnS": "Kami / Sendiri"
+  "sr2More": "Tunjuk {0} lagi"
 }

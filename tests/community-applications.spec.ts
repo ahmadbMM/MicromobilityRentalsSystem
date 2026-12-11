@@ -861,7 +861,7 @@ test('a redraw of Community while staff type keeps the search, its text and its 
   await expect(page.locator('#ca-q')).toBeFocused();
   await expect(page.locator('#ca-q')).toHaveValue('karim');
   await expect(page.locator('.ca-row')).toHaveCount(1);
-  await page.keyboard.type('x');
+  await page.keyboard.type('zq'); // one letter too many still finds Karim (a slip of the hand, _sxHit); two do not
   await expect(page.locator('.ca-list')).toContainText('Nothing found.');
 });
 

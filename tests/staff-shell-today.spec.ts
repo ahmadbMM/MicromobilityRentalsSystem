@@ -124,9 +124,9 @@ test.describe('@staff:shell the staff shell (2026-11-06)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await staff(page);
     const bar = page.locator('#staff-tabbar');
-    await expect(bar.locator('.tb-btn[data-tb]')).toHaveText(['Bookings', 'Sessions', 'People', 'Sales']);
+    await expect(bar.locator('.tb-btn[data-tb]')).toHaveText(['Bookings', 'Sessions', 'People', 'Sales', 'Password']); // Forgot password is always on the bar (2026-12-11)
     await page.evaluate(`setStaffRole('manager')`);
-    expect(await bar.locator('.tb-btn[data-tb]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.tb))).toEqual(['dashboard', 'queue', 'community', 'cashier']);
+    expect(await bar.locator('.tb-btn[data-tb]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.tb))).toEqual(['dashboard', 'queue', 'community', 'cashier', 'forgotpw']);
     await page.evaluate(`setStaffRole('admin');setStaffTab('sessions');S.sessView='table';renderSessions()`);
     await page.evaluate(`setLang('ar')`);
     await expect(page.locator('#tab-sessions .sess-admin-table th').first()).toBeVisible();

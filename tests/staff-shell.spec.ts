@@ -205,7 +205,7 @@ test('phones and tablets get a bottom bar with the most used sections and More',
   await staff(page);
   const bar = page.locator('#staff-tabbar');
   await expect(bar).toBeVisible();
-  await expect(bar.locator('.tb-btn')).toHaveText(['Bookings', 'Sessions', 'People', 'Sales', 'More']); // an admin's bar has Sessions beside Bookings (2026-11-06); People beside them, Inventory and Workshop under More
+  await expect(bar.locator('.tb-btn')).toHaveText(['Bookings', 'Sessions', 'People', 'Sales', 'Password', 'More']); // Forgot password, always on the bar (2026-12-11); // an admin's bar has Sessions beside Bookings (2026-11-06); People beside them, Inventory and Workshop under More
   await bar.locator('.tb-btn', { hasText: 'Sales' }).click();
   expect(await page.evaluate('S.staffTab')).toBe('cashier');
   await expect(bar.locator('.tb-btn.active')).toHaveText('Sales');
@@ -214,7 +214,7 @@ test('phones and tablets get a bottom bar with the most used sections and More',
   await bar.locator('.tb-more').click();
   await expect(page.locator('body')).toHaveClass(/snav-open/);
   await page.evaluate(`setStaffRole('frontdesk')`);
-  await expect(bar.locator('.tb-btn')).toHaveText(['Bookings', 'Lockers', 'Sales', 'Workshop', 'More']); // Lockers beside Bookings (2026-11-09); the Waitlist, a fifth section since then, is under More
+  await expect(bar.locator('.tb-btn')).toHaveText(['Bookings', 'Lockers', 'Sales', 'Workshop', 'Password', 'More']); // Lockers beside Bookings (2026-11-09); the Waitlist, a fifth section since then, is under More
 });
 
 test('the desktop keeps the rail and has no bottom bar', async ({ page }) => {

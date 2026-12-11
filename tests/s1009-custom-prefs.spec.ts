@@ -46,15 +46,15 @@ test.describe('@staff:settings personal customisation', () => {
     await expect(box('queue')).toBeChecked();
     await box('sessions').uncheck(); // an admin's usual four: Bookings, Sessions, People, Sales (2026-11-06)
     await box('history').check();
-    await expect(page.locator('#staff-tabbar .tb-btn[data-tb]')).toHaveCount(4);
+    await expect(page.locator('#staff-tabbar .tb-btn[data-tb]')).toHaveCount(5); // the four, and Forgot password, always on the bar (2026-12-11)
     expect(await page.locator('#staff-tabbar .tb-btn[data-tb]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.tb)))
-      .toEqual(['queue', 'community', 'cashier', 'history']);
+      .toEqual(['queue', 'community', 'cashier', 'history', 'forgotpw']);
     expect(await page.evaluate(`_pref('tabbar')`)).toEqual(['queue', 'community', 'cashier', 'history']);
     // four picked: the rest cannot be ticked until one goes
     await expect(box('team')).toBeDisabled();
     await page.click('#set-tb-reset');
     expect(await page.evaluate(`_pref('tabbar',null)`)).toBeNull();
-    await expect(page.locator('#staff-tabbar .tb-btn[data-tb]')).toHaveCount(4);
+    await expect(page.locator('#staff-tabbar .tb-btn[data-tb]')).toHaveCount(5); // the four, and Forgot password, always on the bar (2026-12-11)
     await expect(page.locator('#staff-tabbar .tb-btn[data-tb="sessions"]')).toBeAttached();
   });
 

@@ -13102,6 +13102,15 @@
   "t1TeamV": "Dito nagsasama ang mga magkakampi sa relay: ang isa ay gagawa ng team at ibabahagi ang code nito, sasali ang iba gamit ito, at pipiliin ng bawat isa ang kanilang leg.",
   "friWho": "Mga may tag na Ride tuwing Biyernes",
   "friLockMsg": "Ang mga may tag na Ride tuwing Biyernes lang ang puwedeng magparehistro sa ride na ito.",
+  "pwfTitle": "Nakalimutan ang password",
+  "pwfTb": "Password",
+  "pwfSearchPh": "Pangalan, telepono o email",
+  "pwfNew": "Bagong password",
+  "pwfNone": "Walang tumugmang account.",
+  "pwfMore": "{0} pa. Ituloy ang pag-type.",
+  "pwfAskT": "Bagong password para kay {0}?",
+  "pwfAskB": "Hindi na gagana ang lumang password at masa-sign out ang account sa lahat ng device. Ipadala lang ang bago sa numerong nasa account: {0}",
+  "pwfAskNoPh": "Hindi na gagana ang lumang password at masa-sign out ang account sa lahat ng device. Walang numero ng telepono ang account na ito.",
   "sr2Title": "Ride sa Sabado",
   "sr2Requests": "Mga hiling",
   "sr2List": "Listahan",
@@ -13154,6 +13163,7 @@
   "sr2In": "Naka-check in",
   "sr2Expected": "Inaasahan pa",
   "sr2OursOwn": "Bike namin / Sariling bike",
+  "sr2OursOwnS": "Amin / Sarili",
   "sr2BegInt": "Baguhan / Katamtaman",
   "sr2Bf": "Almusal",
   "sr2ToStart": "{0} min bago magsimula",
@@ -13189,6 +13199,5 @@
   "sr2FCode": "May ride code",
   "sr2Empty": "Wala pang tao rito.",
   "sr2NoMatch": "Walang tumugmang rider.",
-  "sr2More": "Ipakita ang {0} pa",
-  "sr2OursOwnS": "Amin / Sarili"
+  "sr2More": "Ipakita ang {0} pa"
 }

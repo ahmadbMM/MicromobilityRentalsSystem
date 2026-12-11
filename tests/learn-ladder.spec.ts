@@ -216,7 +216,7 @@ test.describe('@customer:account the learn-to-ride ladder', () => {
     await account(page, { 'rpc:learn_ladder': ladder([me(['bal_walk', 'bal_sit', 'ped_start'], 'Great balance today')]) });
     await expect(page.locator('#acc-r-learn .acc-row-t')).toHaveText('Learn to ride');
     expect(asked).toEqual([]);
-    expect(reads[0]).toEqual({ p_id: 'c1', p_token: 'tok-spec' });
+    await expect.poll(() => reads[0]).toEqual({ p_id: 'c1', p_token: 'tok-spec' }); // it may wait a moment for other reads to travel with (rider_read_batch, 2026-12-11)
     await openLadder(page);
     expect(asked).toHaveLength(1);
     expect(asked[0]).toMatch(/\/learn-ladder\.js\?v=[0-9a-f]{10}$/);
