@@ -5543,6 +5543,22 @@ Builder "extras" (the report's three lower-priority ideas; the owner: "do it all
   kind whatsapp on the account or its bookings (newest 30, again after two minutes) and adds this device's lines not in
   the table yet by client id. History > Log has a WhatsApp pill (`_logCatOf(label, m)` -> 'wa'). Nothing is sent: no
   email, no SMS, WhatsApp still by hand.
+- **How a staff search box reads what is typed (`_sxHit`, 2026-12-11).** The user: "when i search for example for amer
+  hayan tulimat and i type amer tulimat show him consider the middle name the last name and the opposite and vice
+  versa". One matcher answers every staff box (it sits beside `_dkXF` in the desk's core, never in the customer half:
+  no customer-half function may call it, the size budget has no room). `_sxHit(value or [values], typed)`: what is typed
+  is cut into words (`_sxT`) and EVERY word must be found, in any order, in any of the values, so a middle name may be
+  left out and "amer 0555" finds a rider by name and mobile. A word is found (`_sx1`) as written anywhere in the value
+  (the `_dkXF` fold); with spaces and marks out (alghamdi / Al-Ghamdi / Al Ghamdi, عبدالله / عبد الله); as another
+  spelling of the name (`_sxL`: doubled letters, o/u, e/i/y, ph/f, q/k, a closing h: mohamed / muhammad, amer / ameer,
+  yousef / yusuf); with a slip (`_sxD`: one edit from 5 letters, two from 9, never the first letter); and across the
+  two scripts by consonants (`_sxK`: عامر / Amer, تليمات / Tulimat, علي / Ali). The loose rules are for words of 4
+  letters and more (the two scripts from 2), and never for a word with a digit or an @: a number, an email or a code is
+  not guessed. `_searchHit` (Bookings, Waitlist) and `_dkXAcctHit` (every account box) try the whole text, then each
+  word by its own field (`_searchOne`). A box that offers a few rows ranks them with `_sxTop(rows, typed, n)` (the name
+  itself, whole words, word starts, letters anywhere, a guess). **A new search box calls `_sxHit`, never
+  `.toLowerCase().includes(q)`.** The race results search is the database's (`_rr_find`: every word, any order) and is
+  untouched. `tests/search-words.spec.ts`.
 - **Search operators** (`_sqParse` in Settings' part; the core asks through `_sqOf(q)`, a built name, so a query is
   plain text until the part is in, and null off the staff view): `tag:` (name or id, held now), `type:`,
   `status:waiting|onbike|done|noshow|waitlist|cancelled`, `paid:yes|no` (no = owes, `_brOwes`), `size:`,

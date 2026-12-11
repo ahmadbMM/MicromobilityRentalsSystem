@@ -7022,14 +7022,114 @@ function _dkXF(v){
   }
   return f;
 }
+// ── One matcher for the staff search boxes (the user, 2026-12-11: "when i search for example for amer hayan tulimat and i
+// type amer tulimat show him consider the middle name the last name and the opposite and vice versa") ──
+// What is typed is cut into words, and EVERY word must be found, in any order and in any of the fields handed over: "amer
+// tulimat", "tulimat amer" and "hayan amer" all find Amer Hayan Tulimat, and "amer 0555" finds him by name and mobile. A
+// word is found, the nearest rule first:
+//   1. as it is written, anywhere in the value (the fold of _dkXF: case, accents, Arabic letter forms, digits);
+//   2. with the spaces and marks out: alghamdi finds Al-Ghamdi and Al Ghamdi, عبدالله finds عبد الله;
+//   3. as a name is spelt another way (_sxL): a word that starts the same once doubled letters, o/u, e/i/y, ph/f, q/k and
+//      a closing h are one: mohamed, muhammad and mohammed; amer, ameer and amir; yousef and yusuf;
+//   4. with a slip of the hand (_sxD: one letter wrong, missing, extra or swapped from 5 letters, two from 9, never the
+//      first letter), the sizes Meilisearch ships with;
+//   5. across the two scripts (_sxK): عامر finds Amer and tulimat finds تليمات, by their consonants.
+// Typed among other words, a number of one or two digits must open a number (_sxNum): "9 may" is not 19:00.
+// Rules 2-4 are for words of 4 letters and more, rule 5 from 2 (علي), and none for a word with a digit or an @ in it: a
+// number, an email or a code is never guessed.
+// Each value's words are worked out once and kept, so a keystroke over thousands of names costs a lookup.
+function _sxT(q){
+  const m=_sxT.m||(_sxT.m=new Map()),s=Array.isArray(q)?q.join(' '):String(q==null?'':q);let T=m.get(s);
+  if(!T){if(m.size>300)m.clear();m.set(s,T=_dkXF(s).split(/[\s,;،؛]+/).filter(Boolean));}
+  return T;
+}
+function _sxL(w){
+  if(!/^[a-z]+$/.test(w))return w;
+  const d=x=>x.replace(/(.)\1+/g,'$1');
+  return d(d(w).replace(/ph/g,'f').replace(/q|ck/g,'k').replace(/o/g,'u').replace(/[ey]/g,'i')).replace(/([aiu])h$/,'$1');
+}
+const _SX_AR=/[؀-ۿ]/,_SX_K={ب:'b',پ:'b',ت:'t',ط:'t',ث:'t',ج:'j',چ:'c',ح:'h',ه:'h',خ:'x',د:'d',ض:'d',ذ:'z',ز:'z',ظ:'z',ر:'r',س:'s',ص:'s',ش:'c',غ:'g',گ:'g',ف:'f',ڤ:'f',ق:'k',ك:'k',ک:'k',ل:'l',م:'m',ن:'n',A:'a',W:'w',Y:'y'};
+// A word's consonants in one alphabet, whichever script it is written in: محمد and mohammed are both mhmd. A vowel
+// that opens the word is kept as a, a closing i / y / ي as y (علي and ali: aly, never the al of every Al-).
+function _sxK1(w){
+  let s;
+  if(_SX_AR.test(w))s=w.replace(/^[اعء]/,'A').replace(/^و/,'W').replace(/^[يی]/,'Y').replace(/[يی]$/,'Y').replace(/./g,c=>_SX_K[c]||'');
+  else if(/^[a-z]+$/.test(w))s=w.replace(/(.)\1+/g,'$1').replace(/kh/g,'x').replace(/[sc]h/g,'C').replace(/gh/g,'g').replace(/th/g,'t').replace(/dh/g,'d').replace(/ph/g,'f')
+    .replace(/^[aeiou]+/,'A').replace(/^w/,'W').replace(/^y/,'Y').replace(/(ie|ee|ey|i|y)$/,'Y').replace(/[aeiouyw]/g,'').replace(/[qc]/g,'k').replace(/p/g,'b').replace(/v/g,'f').toLowerCase();
+  else return'';
+  s=s.replace(/(.)\1+/g,'$1');
+  return s.length>2?s.replace(/h$/,''):s;
+}
+function _sxK(w){const a=[_sxK1(w)],r=/^(ال|[ae]l)(.{3,})$/.exec(w);if(r)a.push(_sxK1(r[2]));return a.filter(Boolean);} // with and without its Al-
+function _sxD(a,b,max){ // the edits between two words (a swap of neighbours is one), given up once past max
+  const n=a.length,m=b.length;if(Math.abs(n-m)>max)return max+1;
+  let p2=null,p=[];for(let j=0;j<=m;j++)p[j]=j;
+  for(let i=1;i<=n;i++){
+    const c=[i];let lo=i;
+    for(let j=1;j<=m;j++){
+      let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);
+      c[j]=v;if(v<lo)lo=v;
+    }
+    if(lo>max)return max+1;
+    p2=p;p=c;
+  }
+  return p[m];
+}
+function _sxW(f){
+  const m=_sxW.m||(_sxW.m=new Map());let o=m.get(f);
+  if(!o){if(m.size>60000)m.clear();const w=f.split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0,24);m.set(f,o={c:w.join(''),w,l:w.map(_sxL),k:null});}
+  return o;
+}
+function _sx1(v,tk){
+  const f=_dkXF(v);if(!f)return false;
+  if(f.includes(tk))return true;
+  if(f.length>240||/[\d@]/.test(tk))return false;
+  const c=tk.replace(/[^\p{L}\p{N}]+/gu,''),ar=_SX_AR.test(c),big=c.length>=4;
+  if(c.length<2)return false; // a short word (علي, ali) is read as written, and in the other script
+  const o=_sxW(f);
+  if(big&&o.c.includes(c))return true;
+  const lt=_sxL(c),d=lt.length>=9?2:lt.length>=5?1:0;let kt=null;
+  for(let i=0;i<o.w.length;i++){
+    const w=o.w[i],lw=o.l[i];
+    if(big&&lt.length>=3&&lw.startsWith(lt))return true;
+    if(big&&d&&lw[0]===lt[0]&&_sxD(lt,lw,d)<=d)return true;
+    if(ar!==_SX_AR.test(w)&&!/\d/.test(w)){
+      kt=kt||_sxK(c);const kw=(o.k||(o.k=[]))[i]||(o.k[i]=_sxK(w));
+      if(kt.some(a=>a.length>=2&&kw.some(b=>a===b||(a.length>=3&&b.startsWith(a)))))return true;
+    }
+  }
+  return false;
+}
+/** True when every typed word is found in the value, or in one of the values of a list. Nothing typed finds everything. */
+function _sxHit(h,q){
+  const T=_sxT(q);if(!T.length)return true;
+  // Among other words a number of one or two digits is a number from its start: "9 may" is the 9th, not 19:00 or 2099
+  const one=T.length>1?(v,tk)=>/^\d\d?$/.test(tk)?_sxNum(_dkXF(v),tk):_sx1(v,tk):_sx1;
+  if(!Array.isArray(h))return h!=null&&h!==''&&T.every(tk=>one(h,tk));
+  return T.every(tk=>h.some(v=>v!=null&&v!==''&&one(v,tk)));
+}
+function _sxNum(f,tk){for(let i=f.indexOf(tk);i>=0;i=f.indexOf(tk,i+1))if(!/\d/.test(f[i-1]||'')||(f[i-1]==='0'&&!/\d/.test(f[i-2]||'')))return true;return false;} // 9 also opens 09
+// How well a name answers what was typed, for the short lists a box offers (a picker shows 6 or 8): the name itself, then
+// whole words, then words that start so, then the letters anywhere, then a guess; a first word that starts the name leads.
+function _sxScore(v,q){
+  const T=_sxT(q),f=_dkXF(v);if(!T.length||!f)return 0;
+  const w=_sxW(f).w;
+  return(f===T.join(' ')?8:T.every(x=>w.includes(x))?6:T.every(x=>w.some(y=>y.startsWith(x)))?4:T.every(x=>f.includes(x))?2:0)+(f.startsWith(T[0])?1:0);
+}
+/** The n best of rows for what was typed (their own order kept among equals). get: the row's name, when it is not .name. */
+function _sxTop(rows,q,n,get){
+  return rows.map((r,i)=>[r,_sxScore(get?get(r):r&&r.name,q),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,n).map(x=>x[0]);
+}
 // Every box that finds an account matches it alike (the staff review, 2026-10-28, S07-community2-02): the name, the
 // email and Apple's relay address, the mobile, the WhatsApp number and the Instagram handle (with or without its @).
 function _dkXAcctHit(c,q){
   {const P=_sqOf(q);if(P)return P.a(c)&&_dkXAcctHit(c,P.q);} // tag:vip, phone:, a booking's status: ... (s10b)
   const f=_dkXF(String(q||'').trim());if(!f)return true;if(!c)return false;
-  if([c.name,c.email,c.apple_email].some(v=>v&&_dkXF(v).includes(f))||_phoneHit(c.phone,q)||(c.whatsapp_same===false&&c.whatsapp&&_phoneHit(c.whatsapp,q)))return true; // the WhatsApp number as _waNum reads it
-  const h=_igHandle(c),fh=f.replace(/^@+/,'');
-  return !!(h&&fh&&h.toLowerCase().includes(fh));
+  const h=_igHandle(c).toLowerCase(),T=_sxT(f);
+  // one word, or all of what was typed: the name and the addresses (_sxHit), a number as it is written, the handle
+  const one=x=>{const fh=x.replace(/^@+/,'');return _sxHit([c.name,c.email,c.apple_email],x)||_phoneHit(c.phone,x)||(c.whatsapp_same===false&&!!c.whatsapp&&_phoneHit(c.whatsapp,x))||!!(h&&fh&&h.includes(fh));}; // the WhatsApp number as _waNum reads it
+  return one(f)||(T.length>1&&T.every(one)); // "amer 0555": each word by its own field
 }
 // ── One search rule for the queue and the waitlist ────────────────────────
 // A rider at the desk says a number — "I'm forty-two" — so the number is the fastest
@@ -7057,6 +7157,10 @@ function _searchHit(e,q){
   {const P=_sqOf(q);if(P)return P.b(e)&&_searchHit(e,P.q);}
   const s=_dkXF(String(q||'').trim()); // folded: ٤٢ is 42, احمد finds أحمد (the staff review, 2026-10-28)
   if(!s)return true;
+  const T=_sxT(s);
+  return _searchOne(e,s)||(T.length>1&&T.every(x=>_searchOne(e,x))); // "amer 42", "tulimat road": each word by its own field
+}
+function _searchOne(e,s){
   if(_searchIsNum(s)){
     const n=_searchNum(s);
     // A numeric query is a booking number (from the first digit), part of a phone, or —
@@ -7066,10 +7170,8 @@ function _searchHit(e,q){
     // 1-3 digits, and "42" matched one rider in ten by phone, with their parties.
     return _rowNum(e,s).startsWith(n)||(n.length>=4&&_phoneHit(e.phone,n))||_matchesRef(e,s)||_bikeHit(e,s);
   }
-  return _dkXF(e.name).includes(s)
+  return _sxHit([e.name,e.email,_isRelay(e.email)?_bookEmail(e):''],s) // the words in any order, a middle name left out, another spelling (_sxHit)
     ||_phoneHit(e.phone,s)
-    ||_dkXF(e.email).includes(s)
-    ||(_isRelay(e.email)&&_dkXF(_bookEmail(e)).includes(s))
     ||_matchesRef(e,s)
     ||_bikeHit(e,s);
 }
@@ -11896,7 +11998,7 @@ function _vmRosterRowsData(){
     if(f.shirt&&(v.shirt||'')!==f.shirt)return false;
     if(!band(_vmHoursOf(v.customer_id)))return false;
     if(f.rated&&_vrtOn()){const a=_vrtAvg(v.customer_id).avg;if(f.rated==='none'?a!=null:a==null||(f.rated==='8'?a<8:a>=6))return false;} // staff's average out of 10: 8 and above, under 6, none yet
-    if(q){const c=_vmCust(v.customer_id);if(![c.name,c.email,c.phone,v.skills,...(v.tags||[])].some(x=>String(x||'').toLowerCase().includes(q)))return false;}
+    if(q){const c=_vmCust(v.customer_id);if(![c.name,c.email,c.phone,v.skills,...(v.tags||[])].some(x=>_sxHit(x,q)))return false;}
     return true;
   });
   const s=f.sort,by={hours:v=>-_vmHoursOf(v.customer_id),hoursLo:v=>_vmHoursOf(v.customer_id),sessions:v=>-_vmEventsN(v.customer_id),newest:v=>-(+new Date(v.created_at)||0),
@@ -12032,7 +12134,7 @@ function _vmFindCusts(q){
   q=String(q||'').trim().toLowerCase();if(q.length<2)return[];
   // A number as it is written (05..., Arabic-Indic digits) finds the account the way the main search does (_phoneHit; bug hunt 2026-11-18).
   const d=_asciiDigits(q).replace(/\D/g,'');
-  return(S.customers||[]).filter(c=>!c.merged_into&&(String(c.name||'').toLowerCase().includes(q)||String(c.email||'').toLowerCase().includes(q)||(d.length>=4&&_phoneHit(c.phone,q)))).slice(0,20);
+  return _sxTop((S.customers||[]).filter(c=>!c.merged_into&&(_sxHit([c.name,c.email],q)||(d.length>=4&&_phoneHit(c.phone,q)))),q,20);
 }
 function _vmAddSearch(q){
   const h=document.getElementById('vm-add-res');if(!h)return;const W=_vm(),rows=_vmFindCusts(q);
@@ -12645,7 +12747,7 @@ function _vdRows(sid){
     if(D.conf==='no'&&!(x.status==='accepted'&&!x.clock_in&&!x.coming_at))return false;
     if(D.conf==='yes'&&!(x.status==='accepted'&&x.coming_at))return false;
     if(D.wait==='48'&&!(st==='asked'&&_vxWaitMs(x.created_at)>VX_LATE))return false;
-    if(q){const c=_vmCust(x.customer_id);if(![c.name,c.phone,c.email,x.role,x.note,x.message].some(v=>String(v||'').toLowerCase().includes(q)))return false;}
+    if(q){const c=_vmCust(x.customer_id);if(!_sxHit([c.name,c.phone,c.email,x.role,x.note,x.message],q))return false;}
     return true;
   });
   const name=x=>_vmName(x.customer_id).toLowerCase(),ord={in:0,wait:1,out:2,asked:3,off:4};
@@ -13476,7 +13578,7 @@ function _vmHoursRows(){
     if(f.from&&String(h.worked_on)<f.from)return false;
     if(f.to&&String(h.worked_on)>f.to)return false;
     if(f.src&&h.source!==f.src)return false;
-    if(q&&!_vmName(h.customer_id).toLowerCase().includes(q)&&!_vmSessLabel(h.session_id).toLowerCase().includes(q)&&!String(h.note||'').toLowerCase().includes(q))return false;
+    if(q&&!_sxHit([_vmName(h.customer_id),_vmSessLabel(h.session_id),h.note],q))return false;
     return true;
   });
 }
@@ -13515,7 +13617,7 @@ function _vmRwRows(){
     if(f.kind&&r.k!==f.kind)return false;
     if(f.st&&r.st!==f.st)return false;
     const d=r.at?_ksaYmd(r.at):'';if(f.from&&d<f.from)return false;if(f.to&&d>f.to)return false; // the KSA day, as From/To and the row's date (a UTC stamp put 00:00-02:59 on the day before)
-    if(q&&![r.cid?_vmName(r.cid):r.c.name,r.c.code,r.c.serial,r.sid?_vmSessLabel(r.sid):r.c.initiative].some(x=>String(x||'').toLowerCase().includes(q)))return false;
+    if(q&&!_sxHit([r.cid?_vmName(r.cid):r.c.name,r.c.code,r.c.serial,r.sid?_vmSessLabel(r.sid):r.c.initiative],q))return false;
     return true;
   }).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
 }
@@ -13557,7 +13659,7 @@ function _n6vPeopleRows(){
   (W.shifts||[]).forEach(x=>{
     if(x.status!=='no_show'||x.clock_in)return;
     const d=String(_vmSess(x.session_id)?.session_date||'').slice(0,10);
-    if(!d||(f.from&&d<f.from)||(f.to&&d>f.to)||(q&&!_vmName(x.customer_id).toLowerCase().includes(q)))return;
+    if(!d||(f.from&&d<f.from)||(f.to&&d>f.to)||(q&&!_sxHit(_vmName(x.customer_id),q)))return;
     one(x.customer_id).ns++;
   });
   return[...by.values()].sort((a,b)=>b.h-a.h||_vmName(a.id).localeCompare(_vmName(b.id)));
@@ -13599,7 +13701,7 @@ function _vaRowsData(){
     if(af.day&&!(Array.isArray(v.days)&&v.days.map(Number).includes(Number(af.day))))return false;
     if(af.shirt&&(v.shirt||'')!==af.shirt)return false;
     if(af.wait==='48'&&!(_vxWaitMs(at(v))>VX_LATE))return false;
-    if(q){const c=_vmCust(v.customer_id);if(![c.name,c.phone,c.email,v.skills].some(x=>String(x||'').toLowerCase().includes(q)))return false;}
+    if(q){const c=_vmCust(v.customer_id);if(!_sxHit([c.name,c.phone,c.email,v.skills],q))return false;}
     return true;
   });
   return L.sort(af.sort==='new'?(a,b)=>at(b).localeCompare(at(a)):af.sort==='name'?(a,b)=>_vmName(a.customer_id).localeCompare(_vmName(b.customer_id)):(a,b)=>at(a).localeCompare(at(b)));
@@ -13683,7 +13785,7 @@ function _vmActWho2(l){
 }
 function _vmLogRows(){
   const W=_vm(),f=W.lf,q=f.q.trim().toLowerCase();
-  return(W.log||[]).filter(l=>_n6wLogKeep(l,f)&&(!f.act||l.action===f.act)&&(!f.sess||l.session_id===f.sess)&&(!f.by||f.by===(l.actor==='auto'?'auto':l.actor?'staff':'vol'))&&(!q||_vmName(l.customer_id).toLowerCase().includes(q)||String(l.actor||'').toLowerCase().includes(q)));
+  return(W.log||[]).filter(l=>_n6wLogKeep(l,f)&&(!f.act||l.action===f.act)&&(!f.sess||l.session_id===f.sess)&&(!f.by||f.by===(l.actor==='auto'?'auto':l.actor?'staff':'vol'))&&(!q||_sxHit(_vmName(l.customer_id),q)||_sxHit(l.actor,q)));
 }
 function _vmEntryName(id){if(!id)return'';try{const e=_qGet(id);return e?(e.name||''):'';}catch(_){return'';}}
 function _vmActivityHtml(){
@@ -19766,7 +19868,7 @@ function _mwAddableCustomers(q,skipNames){
     const nm=String(c.name||'').trim().toLowerCase();
     if(!nm||onList.has(nm)||skipNames.has(nm))return false;
     // A phone from 4 digits, as the bookings above (_searchHit): "42" offered every account whose mobile holds it (bug hunt 2026-11-11).
-    return !q||nm.includes(q)||(_searchIsNum(q)&&_searchNum(q).length<4?false:_phoneHit(c.phone,q));
+    return !q||_sxHit(nm,q)||(_searchIsNum(q)&&_searchNum(q).length<4?false:_phoneHit(c.phone,q));
   }).slice(0,6);
 }
 // What the picker offers for the box as it stands: the bookings, as parties, and the accounts (mwEnter reads the same).
@@ -21265,7 +21367,7 @@ function _gsHits(q){
   const cmds=P?[]:_n6tCmds().filter(c=>_dkXF(c.l+' '+(c.a||'')).includes(_dkXF(raw))).slice(0,8); // its name, or an alias (s10: the other language's name)
   if(raw.length<2)return cmds.length?cmds:null;
   const ql=_dkXF(raw),qn=ql.replace(/^#/,''),adm=isAdmin(),out=cmds.slice(),today=todayStr(); // folded both sides (the staff review, 2026-10-28)
-  const has=v=>v!=null&&_dkXF(v).includes(ql);
+  const has=v=>v!=null&&_sxHit(v,ql);
   const dayOf=e=>String(e.sessionDate||'').slice(0,10);
   // bookings: tonight's first, then the newest night. Front Desk never sees the Saturday side (the
   // roster's rule, 2026-10-05): those bookings are not found here either. Each kind is searched only
@@ -21274,11 +21376,11 @@ function _gsHits(q){
   // Accounts, bikes, items and sessions follow the sections the account has, not the admin role (2026-11-06, ST01): a manager
   // with People and Inventory found no account, bike or item.
   const okQ=_deskTabOk('queue'),okInv=_deskTabOk('inventory'),okPpl=_deskTabOk('community'),okSs=_deskTabOk('sessions');
-  if(okQ)getQueue().filter(e=>e.status!=='removed'&&!(!adm&&_apprSessIds.has(e.sessionId))&&(P?_searchHit(e,raw):(has(e.name)||has(e.email)||_phoneHit(e.phone,raw)||String(e.queueNum)===qn||_matchesRef(e,ql))))
+  if(okQ)getQueue().filter(e=>e.status!=='removed'&&!(!adm&&_apprSessIds.has(e.sessionId))&&(P?_searchHit(e,raw):(_sxHit([e.name,e.email],ql)||_phoneHit(e.phone,raw)||String(e.queueNum)===qn||_matchesRef(e,ql))))
     .sort((a,b)=>((dayOf(b)===today)-(dayOf(a)===today))||dayOf(b).localeCompare(dayOf(a))||(a.queueNum-b.queueNum))
     .slice(0,P?8:5).forEach(e=>out.push({k:'gsKindBooking',l:`#${e.queueNum} ${e.name||''}`,m:[shortDate(dayOf(e)),_own(STATUS_KEY,e.status)?t(_stKey(e)):''].filter(Boolean).join(' · '),go:['_gsGo','booking',e.id]}));
   {
-    if(okPpl)(S.customers||[]).filter(c=>(!P||!c.merged_into)&&_dkXAcctHit(c,raw)).slice(0,P?6:4)
+    if(okPpl)_sxTop((S.customers||[]).filter(c=>(!P||!c.merged_into)&&_dkXAcctHit(c,raw)),P?P.q:raw,P?6:4)
       .forEach(c=>out.push({k:'gsKindAccount',l:c.name||c.email||'',m:(_piiShown(c.id)?fmtPhone(c.phone)||c.email:_piiMask('phone',c.phone)||_piiMask('email',c.email))||'',go:['_gsGo','acct',c.id]}));
     if(P)return out;
     if(okInv)getBikes().filter(b=>b.status!=='retired'&&(has(b.name)||String(b.bike_number??'')===qn||has(b.brand)||has(b.model))).slice(0,4)
@@ -29132,7 +29234,7 @@ function _on__lkRentBg(event,el){if(event.target===el)_lkRentClose();}
 function _lkRentSugHtml(){
   const P=S._lkRent;if(!P||P.custId)return'';
   const q=P.q.trim().toLowerCase();if(q.length<2)return'';
-  const hits=(S.customers||[]).filter(c=>(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q)||(c.email||'').toLowerCase().includes(q)).slice(0,6);
+  const hits=_sxTop((S.customers||[]).filter(c=>_dkXAcctHit(c,q)),q,6);
   return hits.length?`<div class="sl-sug">${hits.map(c=>`<button type="button" class="sl-sug-b" data-on-click="${_on("_lkRentPick",c.id)}"><div class="sl-sug-nm">${esc(c.name||'')}</div><div class="sl-f11m">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`:'';
 }
 function _lkRentDraw(){
@@ -29305,7 +29407,7 @@ function _mksCityOpts(){return[['',t('mksPick')],...MKS_CITIES.map(c=>[c[0],_mks
 function _mksDay(at){const d=at?_ksaDayOf(at):'';return d?shortDate(d):'';}
 function _mksPill(k){const s=MKS_ST[k];return s?`<span class="mks-pill${s[1]?' '+s[1]:''}">${esc(t(s[0]))}</span>`:'';}
 // Every word of the search somewhere in the row's texts.
-function _mksHas(q,parts){const ws=String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return true;const h=parts.filter(Boolean).join(' ').toLowerCase();return ws.every(w=>h.includes(w));}
+function _mksHas(q,parts){const ws=String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return true;return _sxHit(parts,ws);}
 function _mksPills(k,opts,count){const V=_mks()[k];return opts.map(([f,l])=>`<button type="button" class="filter-pill${V.f===f?' active':''}" aria-pressed="${V.f===f}" data-on-click="${_on('_mksF',k,f)}">${esc(t(l))}${_cnt(count(f))}</button>`).join('');}
 function _mksF(k,f){const V=_mks()[k];V.f=f;V.n=40;_mksPaint();}
 function _mksQ(k,v){const V=_mks()[k];V.q=String(v||'');V.n=40;const h=document.getElementById(k==='sh'?'mks-sh-list':'mks-ou-list');if(h)h.innerHTML=k==='sh'?_mksShList():_mksOuList();else _mksPaint();}
@@ -30230,7 +30332,7 @@ function _stoShown(){
   const O=_sto(),f=O.f,ws=O.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const src=f==='pending'?(O.pend||[]):(O.orders||[]);
   const L=src.filter(o=>(f==='all'||f==='pending'||(f==='open'?STO_OPEN.includes(o.status):f==='cancelled'?(o.status==='cancelled'||o.status==='refunded'):o.status===f))
-    &&(!O.ff||o.fulfil===O.ff)&&(!ws.length||(h=>ws.every(w=>h.includes(w)))(_stoHay(o))));
+    &&(!O.ff||o.fulfil===O.ff)&&(!ws.length||(h=>_sxHit(h,ws))(_stoHay(o))));
   const rank=o=>{const i=STO_OPEN.indexOf(o.status);return i<0?9:i;};
   return L.slice().sort((x,y)=>rank(x)-rank(y)||String(y.created_at||'').localeCompare(String(x.created_at||'')));
 }
@@ -31209,7 +31311,7 @@ function _payAllHtml(){
 }
 function _payShown(){
   const W=_pay(),ws=W.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return(W.rows||[]).filter(p=>(!W.st||p.status===W.st)&&(!ws.length||(h=>ws.every(w=>h.includes(w)))([p.description,p.customer,p.receipt_no,p.last4,p.brand,p.ref,p.provider_id].filter(x=>x!=null&&x!=='').join(' ').toLowerCase())));
+  return(W.rows||[]).filter(p=>(!W.st||p.status===W.st)&&(!ws.length||(h=>_sxHit(h,ws))([p.description,p.customer,p.receipt_no,p.last4,p.brand,p.ref,p.provider_id].filter(x=>x!=null&&x!=='').join(' ').toLowerCase())));
 }
 function _payListHtml(){
   const L=_payShown(),r2=n=>Math.round(n*100)/100,W=_pay(),TOOK=['paid','partly_refunded','refunded'];
@@ -31638,7 +31740,7 @@ function _stoLSet(k,f,v){
 }
 function _stoLRows(k,hay){
   const L=_stoL(k),ws=L.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return(L.rows||[]).filter(r=>(L.f==='all'||(k==='codes'?(L.f==='on')===!!r.active:k==='cards'?_stoGcSt(r)===L.f:k==='quotes'?r.state===L.f:r.status===L.f))&&(!ws.length||(h=>ws.every(w=>h.includes(w)))(hay(r).toLowerCase())));
+  return(L.rows||[]).filter(r=>(L.f==='all'||(k==='codes'?(L.f==='on')===!!r.active:k==='cards'?_stoGcSt(r)===L.f:k==='quotes'?r.state===L.f:r.status===L.f))&&(!ws.length||(h=>_sxHit(h,ws))(hay(r).toLowerCase())));
 }
 function _stoLFrame(k,ph){
   const L=_stoL(k);
@@ -32613,7 +32715,7 @@ function _spsShown(){
     if(F.sup){const pr=X.priv&&X.priv.get(p.id),sid=pr&&pr.supplier_id!=null?String(pr.supplier_id):'none';if(sid!==F.sup)return false;}
     if(F.tag&&!(p.tags||[]).some(x=>String(x).toLowerCase()===F.tag))return false;
     if(F.badge&&(F.badge==='none'?!!p.badge:p.badge!==F.badge))return false;
-    return!ws.length||(h=>ws.every(w=>h.includes(w)))(_spsHay(p));
+    return!ws.length||(h=>_sxHit(h,ws))(_spsHay(p));
   }));
 }
 function _spsQ(v){_spsX().q=String(v||'');_spsSelFit();renderStore();}
@@ -33089,7 +33191,7 @@ function _stoReceiveOpen(){
 }
 function _spsVarFind(q){
   const ws=String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return[];
-  return(_sto().vars||[]).map(v=>({v,p:_stoProdById(v.product_id)})).filter(({v,p})=>p&&p.kind!=='gift_card'&&(h=>ws.every(w=>h.includes(w)))([p.name_en,p.name_ar,p.brand,v.sku,v.barcode,v.size,v.color_en,v.color_ar].filter(Boolean).join(' ').toLowerCase())).slice(0,8);
+  return(_sto().vars||[]).map(v=>({v,p:_stoProdById(v.product_id)})).filter(({v,p})=>p&&p.kind!=='gift_card'&&(h=>_sxHit(h,ws))([p.name_en,p.name_ar,p.brand,v.sku,v.barcode,v.size,v.color_en,v.color_ar].filter(Boolean).join(' ').toLowerCase())).slice(0,8);
 }
 function _spsRcvRes(D){
   const L=_spsVarFind(D.q);
@@ -33213,7 +33315,7 @@ function _stoSupHtml(inDlg){
   const head=`<div class="filter-bar"><div class="filter-row lt-row"><div class="search-wrap sto-search">${_artIcon('search',13)}<input id="sps-sup-q" class="search-input" type="search" autocomplete="off" aria-label="${esc(t('spsSupSearch'))}" placeholder="${esc(t('spsSupSearch'))}" value="${esc(X.supQ)}" data-on-input="${_on("_spsSupQ",_P("value"))}"></div>
     ${inDlg&&adm?`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_stoSupOpen",'')}">${esc(t('spsSupNew'))}</button>`:''}</div></div>`;
   if(!X.sup)return head+skeletonList();
-  const n=_spsSupCounts(),L=X.sup.filter(s=>!ws.length||(h=>ws.every(w=>h.includes(w)))([s.name,s.contact,s.phone,s.email,s.website].filter(Boolean).join(' ').toLowerCase()));
+  const n=_spsSupCounts(),L=X.sup.filter(s=>!ws.length||(h=>_sxHit(h,ws))([s.name,s.contact,s.phone,s.email,s.website].filter(Boolean).join(' ').toLowerCase()));
   if(!L.length)return head+_emptyState(esc(t(X.sup.length?'spsNoMatch':'spsSupNone')));
   return head+`<div class="sto-list sps-sups">${L.map(s=>`<button type="button" class="sto-row" data-on-click="${_on("_stoSupOpen",String(s.id))}">
     <span class="sto-r-who"><b><bdi>${esc(s.name)}</bdi></b><span class="sto-muted"><bdi>${esc([s.contact,s.phone,s.email].filter(Boolean).join(' · '))}</bdi></span></span>
@@ -33930,7 +34032,7 @@ function _spcCollBody(D){
 // Products to add: what the search names (name, address, brand), not already in, the first 20
 function _spcCollRes(D){
   const ws=String(D.q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return'';
-  const P=(_sto().prods||[]).filter(p=>!D.items.includes(p.id)&&(h=>ws.every(w=>h.includes(w)))([p.name_en,p.name_ar,p.slug,p.brand].filter(Boolean).join(' ').toLowerCase())).slice(0,20);
+  const P=(_sto().prods||[]).filter(p=>!D.items.includes(p.id)&&(h=>_sxHit(h,ws))([p.name_en,p.name_ar,p.slug,p.brand].filter(Boolean).join(' ').toLowerCase())).slice(0,20);
   if(!P.length)return`<div class="sto-muted">${esc(t('spcCollNoMatch'))}</div>`;
   return P.map(p=>`<button type="button" class="spc-add" data-on-click="${_on('_spcItAdd',p.id)}">${_spcThumb((p.images||[])[0])}<span class="spc-n"><b dir="auto">${esc(_stoProdName(p))}</b><span class="sto-muted">${esc(_stoCatLabel(p.category))}</span></span><span class="spc-plus">${esc(t('spcAdd'))}</span></button>`).join('');
 }
@@ -34433,7 +34535,7 @@ function _sfsHay(x){return[x.rider_name,x.customer_name,x.customer_phone,x.sessi
 function _sfsShown(){
   const W=_sfsV(),ws=W.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return _sfsInDates().filter(x=>(W.f==='all'||x.status===W.f)&&(!W.kind||x.kind===W.kind)&&(!W.cause||(x.causes||[]).includes(W.cause))
-    &&(!W.sev||x.injury_severity===W.sev)&&(!W.sess||String(x.session_id)===W.sess)&&(!ws.length||(h=>ws.every(w=>h.includes(w)))(_sfsHay(x))));
+    &&(!W.sev||x.injury_severity===W.sev)&&(!W.sess||String(x.session_id)===W.sess)&&(!ws.length||(h=>_sxHit(h,ws))(_sfsHay(x))));
 }
 // Stars, drawn (never a glyph): filled up to n of five.
 function _sfsStars(n){
@@ -34653,7 +34755,7 @@ function _crShown(){
   return(S._cr||[]).filter(x=>(W.f==='all'||x.status===W.f)&&(!W.cause||_crCausesOf(x).includes(W.cause))&&(!W.source||x.source===W.source)
     &&(!W.owner||(W.owner==='none'?!x.owner_id:String(x.owner_id)===W.owner))&&(!W.kind||x.ride_kind===W.kind)
     &&(!W.esc||x.escalated)&&(!W.unclear||x.unclear)&&(!W.from||_crDay(x)>=W.from)&&(!W.to||_crDay(x)<=W.to)
-    &&(!ws.length||(h=>ws.every(w=>h.includes(w)))([_crName(x),x.phone,x.rider_text,x.note,x.promise,x.reply].filter(Boolean).join(' ').toLowerCase())))
+    &&(!ws.length||(h=>_sxHit(h,ws))([_crName(x),x.phone,x.rider_text,x.note,x.promise,x.reply].filter(Boolean).join(' ').toLowerCase())))
     .sort((a,b)=>(_crLateOf(b)-_crLateOf(a))||String(b.created_at).localeCompare(String(a.created_at)));
 }
 function _crRow(x){
@@ -34946,7 +35048,7 @@ function _mrcMore(){_mrcV().n+=_mrvPs();renderMerch();}
 function _mrcShown(f){
   const W=_mrcV(),q=W.q.trim().toLowerCase();f=f==null?W.f:f;
   return(S._mrc||[]).filter(x=>(f==='all'||x.status===f)&&(!W.pk||x.pickup===W.pk)&&(!W.it||(x.lines||[]).some(l=>l&&l.item===W.it))
-    &&_mrvOk(x,W)&&(!q||[x.ref,x.name,x.email].some(v=>String(v||'').toLowerCase().includes(q))||String(x.ref||'').toLowerCase().replace(/-/g,'').includes(q.replace(/-/g,''))||_phoneHit(x.phone,W.q))); // MK-ABCD (before 2026-12-03) is found as MKABCD, and MKABCD as MK-ABCD
+    &&_mrvOk(x,W)&&(!q||_sxHit([x.ref,x.name,x.email],q)||String(x.ref||'').toLowerCase().replace(/-/g,'').includes(q.replace(/-/g,''))||_phoneHit(x.phone,W.q))); // MK-ABCD (before 2026-12-03) is found as MKABCD, and MKABCD as MK-ABCD
 }
 function _mrcItemName(id){return t(id==='hoodie'?'mrcHoodie':'mrcTee');}
 function _mrcLine(l){return`${l.qty} × ${esc(_mrcItemName(l.item))} · ${esc(t(l.color==='white'?'mrcWhite':'mrcBlack'))} · <bdi dir="ltr">${esc(l.size)}</bdi> <span class="am-meta">(${_money(l.unit)})</span>`;}
@@ -35069,7 +35171,7 @@ function _mrbOk(r,o,l){
   return(!o.fSt.length||o.fSt.includes(x.status))&&(!o.fPk.length||o.fPk.includes(x.pickup))&&(!o.fTier||x.tier===o.fTier)
     &&(o.fProof==='all'||(o.fProof==='yes')===!!x.has_proof)&&(!o.fBy||(x.decided_by||'')===o.fBy)&&(!o.fFrom||r.day>=o.fFrom)&&(!o.fTo||r.day<=o.fTo)
     &&(o.fMin===''||r.tot>=+o.fMin)&&(o.fMax===''||r.tot<=+o.fMax)&&(l?lm(l):!(o.fIt||o.fCo||o.fSz)||r.L.some(lm))
-    &&(!q||[x.ref,x.name,x.email,x.reply].some(v=>String(v||'').toLowerCase().includes(q))||_phoneHit(x.phone,o.fQ));
+    &&(!q||_sxHit([x.ref,x.name,x.email,x.reply],q)||_phoneHit(x.phone,o.fQ));
 }
 // [order, label] of a row's group: an order with several items, colours or sizes reads them all ("T-shirt + Hoodie").
 function _mrbGrp(r,g){
@@ -36012,7 +36114,7 @@ function _svsSpark(days){
 function _svsDates(x){const a=x.opens_at?fmtStamp(x.opens_at):'',b=x.closes_at?fmtStamp(x.closes_at):'';return a||b?`${a||t('svsNoStart')} – ${b||t('svsNoEnd')}`:'';}
 function _svsListHtml(){
   const A=_svs(),ro=_svsRo(),q=A.q.trim().toLowerCase();
-  const rows=(A.list||[]).filter(x=>(!A.f||_svsState(x)===A.f)&&(!q||(_svsTx((x.def||{}).title,'en')+' '+_svsTx((x.def||{}).title,'ar')).toLowerCase().includes(q)));
+  const rows=(A.list||[]).filter(x=>(!A.f||_svsState(x)===A.f)&&(!q||_sxHit([_svsTx((x.def||{}).title,'en'),_svsTx((x.def||{}).title,'ar')],q)));
   if(!rows.length)return _emptyState(esc(t((A.list||[]).length?'svsNoMatch':'svsEmpty')),{icon:'clip'});
   return rows.map(x=>{const st=_svsState(x),id=x.id,done=x.n_done|0,part=x.n_partial|0,seen=x.n_seen|0,del=A.sure==='del|'+id,dt=_svsDates(x);
     return`<div class="ca-row svs-row" data-sid="${esc(String(id))}"><div class="svs-row-top"><div class="svs-grow"><button type="button" class="svs-name" data-on-click="${_on('_svsOpen',id,done+part?'results':'questions')}"><bdi>${esc(_svsTitle(x))}</bdi></button>
@@ -36416,7 +36518,7 @@ function _svsTq(qid,el){const C=_svs().cur;if(!C)return;C.rv.tq[qid]=String(el.v
 function _svsTqWord(qid,w){const C=_svs().cur;if(!C)return;C.rv.tq[qid]=C.rv.tq[qid]===w?'':w;_svsPaint();}
 function _svsTextList(qid){
   const C=_svs().cur,it=_svsQList(C.row).find(x=>x.q.id===qid);if(!it)return'';
-  const st=_svsStat(it.q,_svsRows().q.filter(r=>it.vers.includes(r.version))),s=String(C.rv.tq[qid]||'').trim().toLowerCase(),L=st.list.filter(x=>!s||x.txt.toLowerCase().includes(s));
+  const st=_svsStat(it.q,_svsRows().q.filter(r=>it.vers.includes(r.version))),s=String(C.rv.tq[qid]||'').trim().toLowerCase(),L=st.list.filter(x=>!s||_sxHit(x.txt,s));
   if(!L.length)return`<p class="am-meta">${esc(t('svsNoMatch'))}</p>`;
   return`<ul class="svs-texts">${L.slice(0,50).map(x=>`<li><bdi>${esc(x.txt)}</bdi><span class="am-meta">${esc(x.at?fmtStamp(x.at):'')}${C.row.split?' · '+esc(t(x.r.version==='member'?'svsVerMember':'svsVerOther')):''}</span></li>`).join('')}</ul>${L.length>50?`<p class="am-meta">${esc(t('svsMoreInExport').replace('{0}',L.length-50))}</p>`:''}`;
 }
@@ -36625,7 +36727,7 @@ function _cbkMore(){_cbkV().n+=40;renderCustomBikes();}
 function _cbkOpen(id){const o=_cbkV().open;o[id]=!o[id];_cbkPaint();const b=document.querySelector(`#tab-custombikes .cbk-row[data-cbk="${CSS.escape(String(id))}"] .cbk-open`);if(b)try{b.focus({preventScroll:true});}catch(_){}}
 function _cbkShown(){
   const W=_cbkV(),q=W.q.trim().toLowerCase();
-  return(S._cbk||[]).filter(x=>(!W.st||x.status===W.st)&&(!q||[x.ref,x.name].some(v=>String(v||'').toLowerCase().includes(q))||_phoneHit(x.phone,W.q)));
+  return(S._cbk||[]).filter(x=>(!W.st||x.status===W.st)&&(!q||_sxHit([x.ref,x.name],q)||_phoneHit(x.phone,W.q)));
 }
 function _cbkSar(n){return _money(Number(n)||0);}
 // An order's lines: the label, the value with its Pantone code under it, the price.
@@ -36965,7 +37067,7 @@ function _tsmShown(){
   const L=(W.f==='published'?_tsmPubOrder():((S._tsm&&S._tsm.items)||[])).filter(x=>(W.f==='all'||_tsmPill(x)===W.f)
     &&(!W.about||x.about===W.about)&&(!W.src||x.source===W.src)&&(!W.stars||(W.stars==='none'?x.stars==null:String(x.stars)===W.stars))
     &&(!W.ph||(W.ph==='yes')===!!x.photo)&&(!W.feat||(W.feat==='yes')===!!x.featured)
-    &&(!ws.length||(h=>ws.every(w=>h.includes(w)))(_tsmHay(x))));
+    &&(!ws.length||(h=>_sxHit(h,ws))(_tsmHay(x))));
   return W.sort==='old'?L.slice().reverse():L; // they come newest first (Published: in the website's order)
 }
 // On top: the published average and how many, the old comments' answers, the switch and the public page.
@@ -37202,7 +37304,7 @@ function _tsmAddSet(k,el){
 function _tsmAddMode(k){const d=S._tsmAdd;if(!d||d.busy)return;d.mode=k;const s=document.getElementById('tsm-a-shows');if(s)s.innerHTML=`${esc(t('qtShowsAs'))}: <bdi>${esc(_tsmAddShows(d))}</bdi>`;}
 function _tsmAddHits(q){
   q=String(q||'').trim();if(q.length<2)return'';
-  const hits=_custLiveRows(S.customers||[]).filter(c=>_dkXAcctHit(c,q)).slice(0,8);
+  const hits=_sxTop(_custLiveRows(S.customers||[]).filter(c=>_dkXAcctHit(c,q)),q,8);
   return hits.map(c=>`<button type="button" class="tsm-a-hit" data-on-click="${_on('_tsmAddPick',c.id)}"><b><bdi>${esc(c.name||'')}</bdi></b><span class="am-meta" dir="ltr">${esc(c.phone||c.email||'')}</span></button>`).join('')||`<div class="am-meta">${esc(t('gsNone'))}</div>`;
 }
 function _tsmAddFind(el){const d=S._tsmAdd;if(!d||!el)return;d.q=String(el.value||'');const b=document.getElementById('tsm-a-res');if(b)b.innerHTML=_tsmAddHits(d.q);}
@@ -40246,7 +40348,7 @@ function _lkEdMsg(r){
 function _lkEdCustSug(){
   const P=S._lkEd;if(!P)return'';
   const q=P.q.trim().toLowerCase();if(q.length<2)return'';
-  const hits=(S.customers||[]).filter(c=>(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q)||(c.email||'').toLowerCase().includes(q)).slice(0,6);
+  const hits=_sxTop((S.customers||[]).filter(c=>_dkXAcctHit(c,q)),q,6);
   return hits.length?`<div class="sl-sug">${hits.map(c=>`<button type="button" class="sl-sug-b" data-on-click="${_on("_lkEdPick",c.id)}"><div class="sl-sug-nm">${esc(c.name||'')}</div><div class="sl-f11m">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`:`<div class="lk-muted">${esc(t('commAddNoMatch'))}</div>`;
 }
 function _lkEdDraw(){
@@ -40783,7 +40885,7 @@ function _lkHistSet(k,v){S['_lkH'+k]=v;renderLockers();}
 function _lkHistMore(){_capMore('lkh',300);const b=document.getElementById('lk-hist');if(b)b.innerHTML=_lkHistList();else renderLockers();}
 function _lkHistList(){
   const H=S._lkH,q=(S._lkHq||'').trim().toLowerCase(),st=S._lkHst||'',pd=S._lkHpd||'';
-  const list=((H&&H.rows)||[]).filter(r=>(!st||r.status===st)&&(!pd||r.period===pd)&&(!q||String(r.name||'').toLowerCase().includes(q)||_lkCodeOf(r).toLowerCase().includes(q)));
+  const list=((H&&H.rows)||[]).filter(r=>(!st||r.status===st)&&(!pd||r.period===pd)&&(!q||_sxHit(r.name,q)||_lkCodeOf(r).toLowerCase().includes(q)));
   if(!list.length)return _emptyState(t('lkHistEmpty'));
   const stTxt=r=>r.status==='cancelled'?_lkCxTxt(r):t(r.status==='returned'?'lkReturned':r.status==='in_use'?'lkInUse':'lkReservedS');
   return`<div class="lk-res">${list.slice(0,_capN('lkh',300)).map(r=>`<div class="lk-res-row">
@@ -43769,7 +43871,7 @@ function _ssFillOk(s,f){
 // The search reads the words a staffer would type: the name, the date as written and as stored, the day, the time,
 // the place, the breakfast spot and the description. Every word typed must be found.
 function _ssHay(s){return[_evName(s),s.title,_ssDay(s),shortDate(_ssDay(s)),s.id,dayLabel(s.day),sessionTime(s),s.location,_bfName(s),s.breakfast_name,s.description].map(v=>String(v||'')).join(' ').toLowerCase();}
-function _ssMatch(s,q){const w=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return true;const h=_ssHay(s);return w.every(x=>h.includes(x));}
+function _ssMatch(s,q){const w=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return true;return _sxHit(_ssHay(s),w);}
 function _ssGroupOf(s){
   const g=S.sessGroup,d=_ssDay(s);
   if(g==='day')return[d,_sessDayHead(s)];
@@ -47510,7 +47612,7 @@ function _bdFiltered(){
   const rows=B.rows.filter(r=>{
     if(rng!=='all'&&r.days>+rng)return false;
     if(mon&&r.bm!==mon)return false;
-    if(q&&!String(r.c.name||'').toLowerCase().includes(q)&&!_phoneHit(r.c.phone,q)&&!String(r.c.email||'').toLowerCase().includes(q))return false;
+    if(q&&!_sxHit(r.c.name,q)&&!_phoneHit(r.c.phone,q)&&!_sxHit(r.c.email,q))return false;
     if(S._bdSpent&&!_spIn(S._bdSpent,_spentOf(r.c.id)))return false;
     return true;
   });
@@ -48766,7 +48868,7 @@ function _commApplications(){
 function _appHit(a,q){
   q=String(q||'').trim();if(!q)return true;
   const ql=q.toLowerCase(),h=ql.replace(/^@/,'');
-  return[a.name,a.email,a.workplace,a.profession,a.learner_name,...(Array.isArray(a.learners)?a.learners.map(l=>l&&l.name):[])].some(v=>String(v||'').toLowerCase().includes(ql))
+  return[a.name,a.email,a.workplace,a.profession,a.learner_name,...(Array.isArray(a.learners)?a.learners.map(l=>l&&l.name):[])].some(v=>_sxHit(v,ql))
     ||[a.instagram,a.linkedin].some(v=>String(v||'').toLowerCase().includes(h))||_phoneHit(a.phone,q);
 }
 // ── Money spent, on every list of accounts (the owner, 2026-10-07: "i want a money spent filter and
@@ -50505,7 +50607,7 @@ function _qrVars(el){
   return v;
 }
 function _qrText(id,el){const lang=el.dataset.qrLang||'en',v=_qrVars(el),o=_tplUse(id,lang,v);return _bkFirst(o!=null?o:_tplFill(_tplDefault(id,lang),v));}
-function _qrList(q){const out=[];for(const[,list]of TPL)for(const[id,l]of list){if(/^(wk|ann|lm)_/.test(id))continue;const n=t(l);if(!q||_dkXF(n).includes(q)||id.includes(q))out.push([id,n]);}return out.slice(0,8);}
+function _qrList(q){const out=[];for(const[,list]of TPL)for(const[id,l]of list){if(/^(wk|ann|lm)_/.test(id))continue;const n=t(l);if(!q||_sxHit(n,q)||id.includes(q))out.push([id,n]);}return out.slice(0,8);}
 function _qrAt(el){const m=/(^|\s)\/([^\s/]{0,24})$/.exec(String(el.value||'').slice(0,el.selectionStart||0));return m?{q:_dkXF(m[2]),from:(el.selectionStart||0)-m[2].length-1}:null;}
 function _qrClose(){const p=document.getElementById('qr-pop');if(p){const b=document.getElementById(p.dataset.for);if(b)b.removeAttribute('aria-activedescendant');p.remove();}}
 function _qrIn(el){
@@ -52014,7 +52116,7 @@ function _ivtRow(m,s,ph){return(_qBySession().get(s.id)||[]).find(x=>IVT_LIVE.in
 function _ivtCanBook(m,s){return!!m.cid&&!!_custById(m.cid)&&!_noAddRider(s);}
 function _ivtListHtml(m){
   const ph=_ivtWho(m).ph,c=m.cid?_custById(m.cid):null,q=String(m.q||'').trim().toLowerCase(),all=_ivtSess().filter(s=>!_isFri(s)||(!!c&&_hasTagNow(c.id,TAG_FRIDAY))); // the Friday Ride only to a holder of its tag (2026-12-06)
-  const rows=q?all.filter(s=>[_annRowLbl(s),s.title_ar,s.location].join(' ').toLowerCase().includes(q)):all;
+  const rows=q?all.filter(s=>_sxHit([_annRowLbl(s),s.title_ar,s.location],q)):all;
   if(!rows.length)return`<div class="am-meta ivt-none">${esc(t(all.length?'wkNone':'ivtNone'))}</div>`;
   return rows.map(s=>{
     const bk=!!_ivtRow(m,s,ph),sg=!bk&&_sgNo(s,c);
@@ -53137,9 +53239,9 @@ function _custNewest(){
 function _custPool(q,n){
   const sq=String(q||'').trim().toLowerCase();
   const hits=sq
-    ?(S.customers||[]).filter(c=>String(c.name||'').toLowerCase().includes(sq)||_phoneHit(c.phone,sq)||String(c.email||'').toLowerCase().includes(sq))
+    ?(S.customers||[]).filter(c=>_dkXAcctHit(c,sq)) // as every box that finds an account
     :_custNewest();
-  return hits.slice(0,n||8);
+  return sq?_sxTop(hits,sq,n||8):hits.slice(0,n||8);
 }
 function _wiCustMatches(q){return _custPool(q,8);}
 // A retyped name, or the name used as typed, lets go of the picked account and what it filled in (bug hunt 2026-11-18): its phone
@@ -54554,7 +54656,7 @@ function _spkRowsHtml(sel,q){
   const loose=all.filter(r=>{if(r.s)return false;const m=/^pm:([^|]+)\|/.exec(r.o.value);if(!m||!hasS.has(m[1]))return true;
     let a=kids.get(m[1]);if(!a)kids.set(m[1],a=[]);a.push(r.o);return false;});
   const rows=loose.concat(all.filter(r=>r.s).sort((a,b)=>_sessOrder(a.s,b.s)));
-  const hit=h=>!w.length||w.every(x=>h.includes(x));
+  const hit=h=>!w.length||_sxHit(h,w);
   rows.forEach(({o,s})=>{
     const v=o.value;
     const hay=(s?[_sessLabel(s),_evName(s),sessionTime(s),_sessDayHead(s),dayLabel(s.day),_sgTxt(s),s.location||''].join(' '):o.textContent).toLowerCase();
@@ -60066,7 +60168,7 @@ function renderTeam(){
 function _tmName(a){return((_tm().more||{})[a.user_id]||{}).display_name||'';}
 function _tmShown(){
   const T=_tm(),P=_sqOf(T.q),q=String(P?P.q:T.q||'').trim().toLowerCase(); // email: and status: (the role) operators (s10b)
-  return(T.accts||[]).filter(a=>(!P||P.r({em:[a.email],st:a.role}))&&(!q||(_tmName(a)+' '+(a.email||'')).toLowerCase().includes(q))&&(!T.fr||a.role===T.fr)
+  return(T.accts||[]).filter(a=>(!P||P.r({em:[a.email],st:a.role}))&&(!q||_sxHit([_tmName(a),a.email],q))&&(!T.fr||a.role===T.fr)
     &&(!T.fs||(_roleTabs(a.role).includes(T.fs)&&(!Array.isArray(_modIds(a.modules_view))||_modIds(a.modules_view).includes(T.fs)))));
 }
 function _tmF(k,v){_tm()[k]=String(v||'');if(k==='q')_debRender('tm',renderTeam);else renderTeam();}
@@ -60309,7 +60411,7 @@ async function _ibgLoad(){
 function _ibgShown(){
   const B=_ibg(),q=String(B.q||'').trim().toLowerCase();
   return(B.rows||[]).filter(r=>(!B.fk||r.kind===B.fk)&&(!B.fc||(B.fc==='reprint'?!!r.reprint_at&&!r.revoked_at:(B.fc==='off')===!!r.revoked_at))
-    &&(!q||[_ibgName(r),r.name,r.name_ar,r.email,r.phone,r.title].join(' ').toLowerCase().includes(q)));
+    &&(!q||_sxHit([_ibgName(r),r.name,r.name_ar,r.email,r.phone,r.title],q)));
 }
 function _ibgF(k,v){_ibg()[k]=String(v||'');if(k==='q')_debRender('ibg',renderTeam);else renderTeam();}
 function _ibgHtml(){
@@ -62035,7 +62137,7 @@ function renderLogs(){
     const _dayOf=ts=>_ksaYmd(ts);
     list=list.filter(i=>{const d=_dayOf(i.ts||0);return(!rg.from||d>=rg.from)&&(!rg.to||d<=rg.to);});
   }}
-  if(q)list=list.filter(i=>(i.label||'').toLowerCase().includes(q)||(i.by||'').toLowerCase().includes(q)||_personName(i.uid).toLowerCase().includes(q));
+  if(q)list=list.filter(i=>_sxHit([i.label,i.by,_personName(i.uid)],q));
   S._logExport=list; // stash for CSV export (respects current filters)
   const catPill=(v,l)=>`<button type="button" class="filter-pill${(S._logCat||'all')===v?' active':''}" aria-pressed="${((S._logCat||'all')===v)?'true':'false'}" data-on-click="${_on("_on_renderLogs_1",_EV,_EL,v)}">${l}</button>`;
   const filterBar=`
@@ -62144,7 +62246,7 @@ function _cactFiltered(){const f=_cactQ();return !!(f.cat||f.from||f.to||f.cust)
 // The customer box: the accounts whose name, phone or email holds the text (the first 50), or the one account a
 // profile's "See all" picked.
 function _on_cact_cust(event,el){const v=String(el.value||'').trim();S._cactCustQ=v;S._cactCust=null;S._cactCustName='';
-  if(v){const q=v.toLowerCase();S._cactCust=(S.customers||[]).filter(c=>[c.name,c.email].some(x=>String(x||'').toLowerCase().includes(q))||_phoneHit(c.phone,q)).slice(0,50).map(c=>c.id);}
+  if(v){const q=v.toLowerCase();S._cactCust=(S.customers||[]).filter(c=>_sxHit([c.name,c.email],q)||_phoneHit(c.phone,q)).slice(0,50).map(c=>c.id);}
   renderCustActivity();}
 function _cactForCust(id){const c=_custById(id);S._cactCust=[id];S._cactCustQ=(c&&c.name)||'';closeCustomerProfile();setStaffTab('customers');setCustomersTab('activity');}
 async function _cactLoad(older){
@@ -62221,7 +62323,7 @@ function _cactLabel(r){const s=t('cactA_'+r.action);return s==='cactA_'+r.action
 function _cactList(){
   const c=_cact();const q=(S._cactSearch||'').trim().toLowerCase();
   let list=c.rows; // kind, dates and customer: the server's (_cactQ)
-  if(q)list=list.filter(r=>[r.who,_cactLabel(r),_cactDetail(r),r.origin].join(' ').toLowerCase().includes(q)||_phoneHit(r.detail&&r.detail.phone,q));
+  if(q)list=list.filter(r=>_sxHit([r.who,_cactLabel(r),_cactDetail(r),r.origin],q)||_phoneHit(r.detail&&r.detail.phone,q));
   return list;
 }
 // Handlers of the markup below.
@@ -65507,7 +65609,7 @@ function _rpLive(doc){
       segs.forEach(g=>{
         let n=0;
         g.data.forEach(r=>{const txt=(st.in<0?[...r.cells]:[r.cells[st.in]]).map(_rpCellTxt).join(' ').toLocaleLowerCase();
-          const ok=!q||txt.includes(q);r.classList.toggle('rp-hide',!ok);if(ok)n++;});
+          const ok=!q||_sxHit(txt,q);r.classList.toggle('rp-hide',!ok);if(ok)n++;});
         shown+=n;
         if(g.head)g.head.classList.toggle('rp-hide',!!q&&!n);
         if(g.head)body.appendChild(g.head);
@@ -67440,7 +67542,7 @@ function _vlStaffPaint(){
   const s=_sessGet(st.sid);if(!s){_vlClose();return;}
   const all=_vlLiveRows(st.sid),q=st.q.trim().toLowerCase(),K=_rk(s),ar=_isArena(s); // the Arena race: its two races and divisions, no T-shirt or 5 km time (2026-10-28)
   const rows=all.filter(e=>{const v=_vlOf(e)||{};return (st.race==='all'||v.race===st.race)&&(st.div==='all'||v.div===st.div)
-    &&(!q||[_vlName(e),e.phone,e.email,v.team,'#'+e.queueNum].some(x=>String(x||'').toLowerCase().includes(q)));})
+    &&(!q||_sxHit([_vlName(e),e.phone,e.email,v.team,'#'+e.queueNum],q));})
     .sort((a,b)=>(a.queueNum||0)-(b.queueNum||0));
   const rowsT=_vlTeamOrder(rows.map(e=>[e])).flat(); // a team's partners on neighbouring rows
   const live=all;
@@ -70247,7 +70349,7 @@ function _lnfWhoHtml(f){
 function _lnfSugHtml(f){
   const q=String(f.q||'').trim(),V=S._lnfV;if(!q||!V)return'';
   const bk=(_qBySession().get(f.sid||V.sid)||[]).filter(e=>e.status!=='cancelled'&&e.status!=='removed'&&_searchHit(e,q)).slice(0,6); // the item's night: the database takes no booking of another
-  const ac=q.length<2?[]:(S.customers||[]).filter(c=>c&&!c.merged_into&&!bk.some(e=>e.customerId===c.id)&&_dkXAcctHit(c,q)).slice(0,5);
+  const ac=q.length<2?[]:_sxTop((S.customers||[]).filter(c=>c&&!c.merged_into&&!bk.some(e=>e.customerId===c.id)&&_dkXAcctHit(c,q)),q,5);
   if(!bk.length&&!ac.length)return'';
   return`<div class="sl-sug">${bk.map(e=>`<button type="button" class="sl-sug-b lnf-sug-b" data-on-click="${_on('_lnfWho','b',e.id)}"><div class="sl-sug-nm">${esc(_bkNo(e)+' '+(e.name||''))}</div></button>`).join('')}${ac.map(c=>`<button type="button" class="sl-sug-b lnf-sug-c" data-on-click="${_on('_lnfWho','c',c.id)}"><div class="sl-sug-nm">${esc(c.name||'')}</div><div class="sl-f11m">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`;
 }
@@ -72474,7 +72576,7 @@ function renderModal(){
     return[...arr].sort((a,b)=>{const aFree=a.status==='available'?0:1,bFree=b.status==='available'?0:1;const aSz=_bikeFits(rider,a)?0:1,bSz=_bikeFits(rider,b)?0:1;const aFleet=inFleet(a)?0:1,bFleet=inFleet(b)?0:1;return aFree-bFree||aSz-bSz||aFleet-bFleet||a.name.localeCompare(b.name);});
   };
   const mq=(S.modalSearch||'').trim().toLowerCase();
-  const matchSearch=b=>!mq||[b.name,b.brand,b.model,b.type,b.size,b.groupset].some(v=>v&&String(v).toLowerCase().includes(mq));
+  const matchSearch=b=>!mq||_sxHit([b.name,b.brand,b.model,b.type,b.size,b.groupset],mq);
   const matchFilter=b=>(S.modalFilterSize==='all'||b.size===S.modalFilterSize)&&(S.modalFilterBrand==='all'||(b.brand||'')===S.modalFilterBrand)&&(S.modalFilterModel==='all'||(b.model||'')===S.modalFilterModel);
   const prefBikes=sortBikes((prefType==='Any'?allBikes:allBikes.filter(b=>_bkIs(b,prefType))).filter(b=>matchSearch(b)&&matchFilter(b)));
   const otherBikes=prefType==='Any'?[]:sortBikes(allBikes.filter(b=>!_bkIs(b,prefType)&&matchSearch(b)&&matchFilter(b)));
@@ -73470,7 +73572,7 @@ function renderBikes(_resultsOnly){
     if(_bkModel!=='all')   typeBikes=typeBikes.filter(b=>String(b.model||'').trim()===_bkModel);
     if(bkSearch){
       const q=bkSearch.toLowerCase();
-      typeBikes=typeBikes.filter(b=>[b.name,b.brand,b.model,b.groupset,b.size,b.type].some(v=>v&&String(v).toLowerCase().includes(q)));
+      typeBikes=typeBikes.filter(b=>_sxHit([b.name,b.brand,b.model,b.groupset,b.size,b.type],q));
     }
     const col=S.bkSortCol||'name';const dir=S.bkSortDir||1;
     typeBikes.sort((a,b)=>{
@@ -75939,7 +76041,7 @@ function _prdFamFind(q){
   const el=document.getElementById('prd-fres');if(!el)return;
   q=String(q||'').trim();const cid=S._prdCid;
   const mine=new Set(_prdFamOf(cid).map(x=>String(x.customer_id)));mine.add(String(cid));
-  const hits=q.length<2?[]:_custLiveRows(S.customers).filter(c=>!mine.has(String(c.id))&&_dkXAcctHit(c,q)).slice(0,8);
+  const hits=q.length<2?[]:_sxTop(_custLiveRows(S.customers).filter(c=>!mine.has(String(c.id))&&_dkXAcctHit(c,q)),q,8);
   el.innerHTML=hits.map(c=>{const inF=_prdO().fam.has(String(c.id)),age=_accAge(c);return`<li><button type="button" class="prd-fhit" data-on-click="${_on('_prdFamAddTo',String(c.id))}"><b>${esc(c.name||c.email||'—')}</b>${age!=null?` <span class="am-meta">${esc(t('n6pAge'))} ${age}</span>`:''}${c.phone?` <span class="am-meta"><bdi>${_pii('phone',c.phone,c.id)}</bdi></span>`:''}${inF?` <span class="am-meta">· ${esc(t('prdFamily'))} ${_prdFamOf(c.id).length}</span>`:''}</button></li>`;}).join('');
 }
 async function _prdFamAddTo(oid){
@@ -76449,7 +76551,7 @@ function _ridersFiltered(){
     return dir*cmp(key(la),key(lb))||cmp(_riderNoNum(la),_riderNoNum(lb))||(_riderPartyNo(a)-_riderPartyNo(b));
   });
   const q=(S.ridersSearch||'').trim().toLowerCase().replace(/^#/,'');
-  if(q)rows=rows.filter(r=>String(r.badge||'').toLowerCase().includes(q)||String(r.name||'').toLowerCase().includes(q)||_phoneHit(r.phone,q)||String(r.booking_no||'').toLowerCase().includes(q)||String(r.company||'').toLowerCase().includes(q)||String(r.inv_co||'').toLowerCase().includes(q)||(()=>{const e=_riderEntry(r);return !!e&&String(e.queueNum)===q;})());
+  if(q)rows=rows.filter(r=>_sxHit(r.badge,q)||_sxHit(r.name,q)||_phoneHit(r.phone,q)||_sxHit(r.booking_no,q)||_sxHit(r.company,q)||_sxHit(r.inv_co,q)||(()=>{const e=_riderEntry(r);return !!e&&String(e.queueNum)===q;})());
   return rows;
 }
 // Minutes between check-in and return, shown under the check-out time as "1 h 35 min".
@@ -77816,7 +77918,7 @@ function _histRows(){
   if(S.histPay==='pending')filtered=filtered.filter(_histOwes);
   if(S.histType!=='all')   filtered=filtered.filter(e=>resolvedType(e)===S.histType);
   if(S.histSize!=='all')   filtered=filtered.filter(e=>_entryFits(e).includes(S.histSize));
-  if((S.histSearch||'').trim()){const q=S.histSearch.trim().toLowerCase().replace(/^#/,'');filtered=filtered.filter(e=>String(e.name||'').toLowerCase().includes(q)||_phoneHit(e.phone,q)||(e.email||'').toLowerCase().includes(q)||String(e.queueNum)===q||_matchesRef(e,q));}
+  if((S.histSearch||'').trim()){const q=S.histSearch.trim().toLowerCase().replace(/^#/,'');filtered=filtered.filter(e=>_sxHit(e.name,q)||_phoneHit(e.phone,q)||_sxHit(e.email,q)||String(e.queueNum)===q||_matchesRef(e,q));}
   const _hd=S.histSortDir;
   filtered.sort((a,b)=>{
     if(S.histSort==='name')   return _hd*String(a.name||'').localeCompare(String(b.name||''));
@@ -77945,7 +78047,7 @@ function _wsHit(j,q){
   const s=String(q||'').trim().toLowerCase();if(!s)return true;
   const m=s.match(/^w?-?0*(\d{1,9})$/);
   if(m&&String(j.id)===m[1])return true;
-  if([j.name,j.bike,j.service_label].some(v=>String(v||'').toLowerCase().includes(s)))return true;
+  if(_sxHit([j.name,j.bike,j.service_label],s))return true;
   return _phoneHit(j.phone,q);
 }
 function _wsSorted(list,f){
@@ -78054,7 +78156,7 @@ function _brWho(r){const e=r.booking_id?_qGet(r.booking_id):null;if(e)return e.n
 function _brPill(){const W=_ws(),on=W.filter==='reports';return W.br?`<button type="button" class="filter-pill${on?' active':''}" aria-pressed="${on}" data-ws-filter="reports" data-on-click="${_on("_wsSetFilter",'reports')}">${t('brTitle')}${_cnt(_brCount())}</button>`:'';}
 function _brShown(){
   const W=_ws(),s=String(W.q||'').trim().toLowerCase();
-  return(W.br||[]).filter(r=>!s||[_brBike(r),_brWho(r),_brFault(r),r.note].some(v=>String(v||'').toLowerCase().includes(s)))
+  return(W.br||[]).filter(r=>!s||_sxHit([_brBike(r),_brWho(r),_brFault(r),r.note],s))
     .sort((a,b)=>(a.status==='open'?0:1)-(b.status==='open'?0:1)||(a.created_at<b.created_at?1:a.created_at>b.created_at?-1:b.id-a.id));
 }
 function _brListHtml(){const W=_ws();return _brShown().map(_brRow).join('')||_emptyState(t(W.q&&W.q.trim()?'wsNoMatch':'brEmpty'));}
@@ -78688,7 +78790,7 @@ function _smHit(m,q){
   const s=String(q||'').trim().toLowerCase();if(!s)return true;
   const r=s.match(/^m?-?0*(\d{1,9})$/);
   if(r&&String(m.id)===r[1])return true;
-  if([m.name,m.company,m.email,m.message].some(v=>String(v||'').toLowerCase().includes(s)))return true;
+  if(_sxHit([m.name,m.company,m.email,m.message],s))return true;
   return _phoneHit(m.phone,q);
 }
 function _smRow(m){
@@ -78972,7 +79074,7 @@ function _ambAcct(a){
 function _ambHit(a,q){
   {const P=_sqOf(q);if(P)return P.r({ph:[a.phone],em:[a.email],cid:a.customer_id,st:a.status})&&_ambHit(a,P.q);} // phone:, email:, status:, tag: (s10b)
   const s=String(q||'').trim().toLowerCase();if(!s)return true;
-  if([a.name,a.code,a.instagram,a.why].some(v=>String(v||'').toLowerCase().includes(s)))return true;
+  if(_sxHit([a.name,a.code,a.instagram,a.why],s))return true;
   return _phoneHit(a.phone,q);
 }
 // The code the database would suggest: the first name's Latin letters and 10.
@@ -79623,7 +79725,7 @@ async function _vendorDecide(id,act){
 function _vendorReqRows(f){
   const W=_vendor(),q=String(W.rq||'').trim().toLowerCase();
   let rows=W.bk.filter(b=>f==='all'||(f==='late'?b.status==='cancelled'&&b.late_cancel:b.status===f));
-  if(q)rows=rows.filter(b=>{const v=_vendorVen(b.venue_id);return v&&[v.name,v.name_ar].some(x=>String(x||'').toLowerCase().includes(q));});
+  if(q)rows=rows.filter(b=>{const v=_vendorVen(b.venue_id);return v&&_sxHit([v.name,v.name_ar],q);});
   return rows;
 }
 function _vendorBkCsv(){ // the vendor bookings shown (staff round s10, item 30)
@@ -79646,7 +79748,7 @@ function _vendorReqListHtml(){
 function _vendorVenRows(){
   const W=_vendor(),q=String(W.vq||'').trim().toLowerCase();
   let rows=W.venues.filter(v=>W.vf==='all'||v.status===W.vf);
-  if(q)rows=rows.filter(v=>[v.name,v.name_ar,v.area,v.contact_name,v.contact_email].some(x=>String(x||'').toLowerCase().includes(q))||_phoneHit(v.contact_phone,W.vq));
+  if(q)rows=rows.filter(v=>_sxHit([v.name,v.name_ar,v.area,v.contact_name,v.contact_email],q)||_phoneHit(v.contact_phone,W.vq));
   return rows.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
 }
 function _vendorVenRow(v){
@@ -79947,7 +80049,7 @@ function _vendorFbBand(r,k){r=Number(r);return k==='low'?r<=2:k==='mid'?r===3:k=
 function _vendorFbRows(){
   const W=_vendor(),q=String(W.fbq||'').trim().toLowerCase();
   let rows=(W.fb||[]).filter(f=>(W.fbv==='all'||String(f.venue_id)===String(W.fbv))&&_vendorFbBand(f.rating,W.fbr));
-  if(q)rows=rows.filter(f=>{const v=_vendorVen(f.venue_id)||{};return[v.name,v.name_ar,f.went_well,f.improve].some(x=>String(x||'').toLowerCase().includes(q));});
+  if(q)rows=rows.filter(f=>{const v=_vendorVen(f.venue_id)||{};return _sxHit([v.name,v.name_ar,f.went_well,f.improve],q);});
   return rows.sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
 }
 // Confirmed breakfasts with no feedback yet that the venue can still send it for (the day itself
@@ -81155,7 +81257,7 @@ function _on__catModelsHtml_1(event,el){_cat().q=el.value;const l=document.getEl
 function _catModelsListHtml(){
   const C=_cat();
   const q=String(C.q||'').trim().toLowerCase();
-  const rows=C.models.filter(m=>(!q||(m.brand+' '+m.name+' '+m.slug).toLowerCase().includes(q))&&(!C.fc||String(m.category_id)===C.fc||String(m.subtype_id)===C.fc)&&(!C.fp||(C.fp==='pub')===!!m.published));
+  const rows=C.models.filter(m=>(!q||_sxHit([m.brand,m.name,m.slug],q))&&(!C.fc||String(m.category_id)===C.fc||String(m.subtype_id)===C.fc)&&(!C.fp||(C.fp==='pub')===!!m.published));
   return rows.length?`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper"><table class="t-cards web-table cat-table"><thead><tr><th><span class="sr-only">${t('colPhoto')}</span></th><th>${t('catColModel')}</th><th>${t('catColCategory')}</th><th>${t('catColRide')}</th><th>${t('catColPhotos')}</th><th>${t('catColPublished')}</th><th>${t('catColUpdated')}</th><th><span class="sr-only">${t('colActions')}</span></th></tr></thead><tbody>
     ${rows.map(m=>{const c=_catById(m.category_id),s=m.subtype_id?_catById(m.subtype_id):null;const ph=C.photos.filter(p=>p.model_id===m.id);const cover=ph.find(p=>p.is_cover)||ph[0];
       return`<tr data-model="${esc(m.slug)}"><td>${cover?`<img class="cat-thumb" src="${_catImg(cover.url,640)}" alt="" loading="lazy">`:'<span class="cat-thumb-empty" aria-hidden="true"></span>'}</td>
@@ -82920,7 +83022,7 @@ function _ctCustSuggest(focus){
   // On focus with nothing typed: offer the most recent saved customers right away
   const hits=(q.length<2
     ?(S.customers||[]).slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))
-    :(S.customers||[]).filter(c=>(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q)||(c.email||'').toLowerCase().includes(q))).slice(0,6);
+    :(S.customers||[]).filter(c=>_dkXAcctHit(c,q))).slice(0,6);
   box.innerHTML=hits.length?`<div data-on-mousedown="${_on("_on__ctCustSuggest_1",_EV,_EL)}" class="sl-sug">${hits.map(c=>`<button type="button" data-on-click="${_on("_ctCustPick",c.id)}" class="sl-sug-b"><div class="sl-sug-nm">${esc(c.name||'')}</div><div class="sl-f11m">${esc([c.phone,c.email].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`:'';
 }
 function _ctCustSugClose(){const b=document.getElementById('ct-cust-sug');if(!b||!b.innerHTML)return false;b.innerHTML='';return true;}
@@ -84136,7 +84238,7 @@ function _auS(){return S._auS||(S._auS={tbl:'',rid:'',actor:'',q:'',from:fmtDate
 // The free-text box (2026-10-09, migration 20261009206000): staff_audit_search looks inside the changed
 // values and the record id on the server. Before the function exists the rows of the other filters are
 // read as before and only those are searched here (A.qLocal says so on the screen).
-function _auHit(r,q){q=String(q||'').toLowerCase();return !q||String(r.row_id||'').toLowerCase().includes(q)||JSON.stringify(r.changed||{}).toLowerCase().includes(q);}
+function _auHit(r,q){q=String(q||'').toLowerCase();return !q||_sxHit(r.row_id,q)||JSON.stringify(r.changed||{}).toLowerCase().includes(q);}
 async function _auTextQuery(f,q,older){
   let r;try{r=await sb.rpc('staff_audit_search',{p_q:q,p_tbl:f.tbl||null,p_row:(f.ids&&f.ids[0])||null,p_actor:f.actor||null,
     p_from:f.from?_ksaStartIso(f.from):null,p_to:f.to?_ksaEndIso(f.to):null,p_before:older||null,p_limit:f.page||AU_SEARCH_PAGE});}catch(e){r={error:e};}
@@ -84209,7 +84311,7 @@ async function _paRun(reset,more){
   let q=sb.from('pii_reveals').select('id,at,user_id,who,customer_id,booking_id,fields,via,what,n_rows').gte('at',_ksaStartIso(A.from)).lt('at',_ksaEndIso(A.to)).order('id',{ascending:false}).limit(PA_PAGE);
   if(A.who)q=q.eq('user_id',A.who);
   if(A.via)q=q.eq('via',A.via);
-  if(A.cust){const ids=(S.customers||[]).filter(c=>String(c.name||'').toLowerCase().includes(A.cust.toLowerCase())).slice(0,100).map(c=>c.id);q=q.in('customer_id',[A.cust,...ids]);}
+  if(A.cust){const ids=(S.customers||[]).filter(c=>_sxHit(c.name,A.cust)).slice(0,100).map(c=>c.id);q=q.in('customer_id',[A.cust,...ids]);}
   if(more&&A.rows.length)q=q.lt('id',A.rows[A.rows.length-1].id);
   let r;try{r=await q;}catch(e){r={error:e};}
   if(A.key!==key)return;
@@ -85355,7 +85457,7 @@ function renderInventory(){
   if(S.invBrand&&S.invBrand!=='all'&&_secItems.length&&!_invBrands.includes(S.invBrand))S.invBrand='all';
   const _invStock=S.invStock||'all',_invBrand=S.invBrand||'all';
   const _invMatch=it=>(_invStock==='all'||_invStockOf(it)===_invStock)&&(_invBrand==='all'||String(it.brand||'').trim()===_invBrand)
-    &&(!_invQ||(it.name||'').toLowerCase().includes(_invQ)||(it.brand||'').toLowerCase().includes(_invQ)||((it.flavour&&!_badFlav(it.flavour))?String(it.flavour).toLowerCase().includes(_invQ):false));
+    &&(!_invQ||_sxHit([it.name,it.brand,it.flavour&&!_badFlav(it.flavour)?it.flavour:''],_invQ));
   const _invSorted=list=>{const m=S.invSort||'cat';const l=[...list];
     if(m==='name')l.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
     else if(m==='stock')l.sort((a,b)=>((Number(a.qty)||0)-(Number(b.qty)||0))||(a.name||'').localeCompare(b.name||''));
@@ -87041,7 +87143,7 @@ function _arcListHtml(a){
   if(!a.rows)return _ldg();
   if(!a.rows.length)return`<div class="mny-empty">${t('arcNone')}</div>`;
   const q=a.q.trim().toLowerCase(),dq=q.replace(/\D/g,'');
-  const hit=x=>!q||[x.name,x.email,x.phone].some(v=>String(v||'').toLowerCase().includes(q))||(dq.length>=3&&String(x.phone||'').replace(/\D/g,'').includes(dq));
+  const hit=x=>!q||_sxHit([x.name,x.email,x.phone],q)||(dq.length>=3&&String(x.phone||'').replace(/\D/g,'').includes(dq));
   const all=a.rows.filter(hit),list=all.slice(0,_capN('arc',300));
   if(!list.length)return`<div class="mny-empty">${t(q?'arcNoMatch':'arcNone')}</div>`;
   return`<div class="cw-rows">${list.map(x=>`<div class="cw-row"><div class="cw-row-m"><strong>${esc(x.name||'—')}</strong><span class="am-meta"><bdi>${esc(x.email||x.phone||'')}</bdi></span><span class="am-meta">${esc(_arcWhen(x))}</span><span class="am-meta">${esc(t('arcBookingsN').replace('{0}',x.bookings||0))}${Number(x.wallet)?' · '+_money(x.wallet):''}</span></div><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_arcShow",x.id)}">${t('arcOpenBtn')}</button></div>`).join('')}</div>${_nOfM(list.length,all.length,_on('_arcMore'),300)}`;
@@ -87633,7 +87735,7 @@ function _mgAcctHtml(c,extra){
 }
 function _mgMatches(q){
   q=String(q||'').trim();if(q.length<2)return[];
-  return (S.customers||[]).filter(c=>c&&!c.merged_into&&_dkXAcctHit(c,q)).slice(0,6);
+  return _sxTop((S.customers||[]).filter(c=>c&&!c.merged_into&&_dkXAcctHit(c,q)),q,6);
 }
 function _on__commDuplicates_1(event,el){S._mgQa=el.value;_debRender('mg',renderCommunity)}
 function _on__commDuplicates_2(event,el){S._mgQb=el.value;_debRender('mg',renderCommunity)}
@@ -87772,7 +87874,7 @@ function _commBoard(){
   // Search filter (keeps each rider's real rank); falls back to podium+rest when there is no query
   const _q=(S.lbSearch||'').trim().toLowerCase();
   const lb=_q
-    ?(()=>{const shown=list.map((m,i)=>({m,i})).filter(o=>(o.m.name||'').toLowerCase().includes(_q));return shown.length?shown.map(o=>`<div class="cmy-lb-row">${rowInner(o.m,o.i)}</div>`).join(''):_emptyState(t('commNoMatch'));})()
+    ?(()=>{const shown=list.map((m,i)=>({m,i})).filter(o=>_sxHit(o.m.name,_q));return shown.length?shown.map(o=>`<div class="cmy-lb-row">${rowInner(o.m,o.i)}</div>`).join(''):_emptyState(t('commNoMatch'));})()
     :(list.length?(podium+rest):_emptyState(t('commNoLeaders')));
   const searchBox=(list.length>=6||_q)?`<div class="cmy-mb12"><input aria-label="${esc(t('commSearchPh'))}" id="lb-search" type="text" value="${esc(S.lbSearch||'')}" placeholder="${esc(t('commSearchPh'))}" data-on-input="${_on("_on__commBoard_1",_EV,_EL)}" data-on-focus="${_on("_on__commBoard_2",_EV,_EL)}" data-on-blur="${_on("_on__commBoard_3",_EV,_EL)}" class="cmy-lb-search"></div>`:'';
   // Stash top-10 (first names only, no PII) for the Share button
@@ -87973,7 +88075,7 @@ function _bdgDlgClose(){S._bdgDlg=null;S._bdgSure=null;closeConfirm();}
 // and select them at the same time"): a tap adds a badge to the pick, a second tap takes it out.
 // A search over the badges to give (ui30): it hides the ones whose name does not match, the caret staying where it is.
 function _bdgFind(v){const d=S._bdgDlg;if(!d)return;d.q=String(v||'');const q=d.q.trim().toLowerCase();let n=0;
-  document.querySelectorAll('.bdg-dlg .bdg-pickw').forEach(w=>{const on=!q||String(w.dataset.n||'').includes(q);w.hidden=!on;if(on)n++;const i=w.nextElementSibling;if(i&&i.classList.contains('bdg-info'))i.hidden=!on;});
+  document.querySelectorAll('.bdg-dlg .bdg-pickw').forEach(w=>{const on=!q||_sxHit(w.dataset.n,q);w.hidden=!on;if(on)n++;const i=w.nextElementSibling;if(i&&i.classList.contains('bdg-info'))i.hidden=!on;});
   const e=document.getElementById('bdg-q-none');if(e)e.hidden=!!n;}
 function _bdgPick(id){const d=S._bdgDlg;if(!d)return;const p=d.pick||(d.pick=[]),i=p.indexOf(id);if(i<0)p.push(id);else p.splice(i,1);_bdgDlgPaint();}
 // Each badge's "i" (the owner, 2026-09-29), as beside a bike type: it opens, under the badge, what it
@@ -88012,7 +88114,7 @@ function _bdgDlgPaint(open){
     <div class="bdg-list">${rows||_emptyState(t('bdgNone'),{icon:'star'})}</div>
     <h2 class="form-title bdg-sec">${t('bdgGiveTitle')}</h2>
     ${give.length>1?`<input type="search" id="bdg-q" class="search-input bdg-q" autocomplete="off" value="${esc(d.q||'')}" placeholder="${esc(t('bdgFind'))}" aria-label="${esc(t('bdgFind'))}" data-on-input="${_on("_bdgFind",_P("value"))}"><div id="bdg-q-none" class="am-meta" hidden>${esc(t('bdgFindNone'))}</div>`:''}
-    ${give.length?`<div class="bdg-grid">${give.map(b=>`<div class="bdg-pickw" data-n="${esc(_bdgName(b).toLowerCase())}"${d.q&&!_bdgName(b).toLowerCase().includes(String(d.q).trim().toLowerCase())?' hidden':''}><button type="button" class="bdg-pick${pk.includes(b.id)?' on':''}" aria-pressed="${pk.includes(b.id)}" title="${esc(_bdgDesc(b))}" data-on-click="${_on("_bdgPick",b.id)}">${_bdgMedal(b.icon,_bdgCol(b))}<span>${esc(_bdgName(b))}</span></button>${_bdgInfoBtn(b)}</div>${_bdgInfoPanel(b)}`).join('')}</div>`:`<div class="am-meta">${t('bdgAllHeld')}</div>`}
+    ${give.length?`<div class="bdg-grid">${give.map(b=>`<div class="bdg-pickw" data-n="${esc(_bdgName(b).toLowerCase())}"${d.q&&!_sxHit(_bdgName(b),d.q)?' hidden':''}><button type="button" class="bdg-pick${pk.includes(b.id)?' on':''}" aria-pressed="${pk.includes(b.id)}" title="${esc(_bdgDesc(b))}" data-on-click="${_on("_bdgPick",b.id)}">${_bdgMedal(b.icon,_bdgCol(b))}<span>${esc(_bdgName(b))}</span></button>${_bdgInfoBtn(b)}</div>${_bdgInfoPanel(b)}`).join('')}</div>`:`<div class="am-meta">${t('bdgAllHeld')}</div>`}
     ${pk.length?`${one?`<div class="bdg-desc am-meta">${esc(_bdgDesc(one))}</div>`:''}<div class="form-group bdg-notef"><label for="bdg-note">${t('bdgNoteLabel')} <span class="label-hint">(${t('optionalLabel')})</span></label><input id="bdg-note" type="text" maxlength="140" value="${esc(d.note)}" placeholder="${esc(t('bdgNotePh'))}" data-on-input="${_on("_on__bdgDlg_2",_EV,_EL)}"></div>`:''}`}
     <div class="bdg-foot"><button type="button" class="btn-secondary" data-on-click="${_on("_bdgDlgClose")}">${t('closeBtn')}</button>${pk.length?`<button type="button" class="btn-primary" data-on-click="${_on("_bdgGive")}">${t(pk.length>1?'bdgGiveMany':'bdgGiveBtn')}</button>`:''}</div>
   </div></div>`;
@@ -88176,7 +88278,7 @@ function _bdrHay(r){const b=_bdgById(r.badge_id),c=_custById(r.customer_id);retu
 function _bdrShown(){
   const W=_bdrV(),P=_sqOf(W.q),ws=(P?P.q:W.q).trim().toLowerCase().split(/\s+/).filter(Boolean); // tag:, phone:, email: through the account (s10b)
   const L=(S._bdrRows||[]).filter(r=>(!P||P.r({cid:r.customer_id,st:r.status}))&&(W.f==='all'?!r.hidden_at:_bdrSt(r)===W.f)&&(!W.badge||String(r.badge_id)===W.badge)&&(!W.pf||(W.pf==='yes')===!!r.proof_kind)
-    &&(!ws.length||(h=>ws.every(w=>h.includes(w)))(_bdrHay(r))));
+    &&(!ws.length||(h=>_sxHit(h,ws))(_bdrHay(r))));
   return W.sort==='old'?L.reverse():L; // they come newest first
 }
 function _bdrListHtml(){
@@ -88390,7 +88492,7 @@ function _bdgRideHtml(b){
 // optional note. Typing repaints the results alone, so the box keeps its focus.
 function _bdgRiderHits(q){
   if(String(q||'').trim().length<2)return[];
-  return _custLiveRows(S.customers).filter(c=>_dkXAcctHit(c,q)).slice(0,8);
+  return _sxTop(_custLiveRows(S.customers).filter(c=>_dkXAcctHit(c,q)),q,8);
 }
 function _bdgRiderRes(b){
   const q=S._bdgRiderQ||'';if(String(q).trim().length<2)return'';
@@ -88939,7 +89041,7 @@ function _n6qTlItems(cid){
 }
 function _n6qTlPaint(){
   const T=S._n6qTl,h=document.getElementById('n6q-tl');if(!T||!h)return;
-  const qq=String(S._tlQ||'').trim().toLowerCase(),all=_n6qTlItems(T.cid).filter(x=>!qq||(x.txt+' '+x.sub+' '+x.full).toLowerCase().includes(qq)),list=all.slice(0,T.show);
+  const qq=String(S._tlQ||'').trim().toLowerCase(),all=_n6qTlItems(T.cid).filter(x=>!qq||_sxHit([x.txt,x.sub,x.full],qq)),list=all.slice(0,T.show);
   const fmt=ms=>_fmtD(new Date(ms),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false});
   let cur='',html='';
   list.forEach(x=>{const d=_ksaDayOf(x.ms);if(d!==cur){cur=d;html+=`<div class="lg-day">${esc(shortDate(d))}</div>`;}
@@ -89650,7 +89752,7 @@ function _cwSearch(v){S._cwQ=String(v||'');if(S.staffTab==='community')_debRende
 function _commWallets(){
   if(!_cwOk())return _ldg();
   const q=String(S._cwQ||'').trim().toLowerCase(),cs=_custLiveRows(S.customers);
-  const hit=c=>[c.name,c.phone,c.email].some(x=>String(x||'').toLowerCase().includes(q));
+  const hit=c=>_sxHit([c.name,c.phone,c.email],q);
   const held=[...S._cwB.values()].reduce((a,b)=>a+b,0);
   const list=(q?cs.filter(hit).sort((a,b)=>_cwBal(b.id)-_cwBal(a.id)):cs.filter(c=>_cwBal(c.id)>0).sort((a,b)=>_cwBal(b.id)-_cwBal(a.id))).slice(0,q?40:500);
   const row=c=>`<div class="cw-row"><div class="cw-row-m"><strong>${esc(c.name||'—')}</strong><span class="am-meta"><bdi>${_piiTxt('phone',c.phone,c.id)||_piiTxt('email',c.email,c.id)||''}</bdi></span></div><span class="cw-row-n">${_money(_cwBal(c.id))}</span><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_cwOpen",c.id)}">${t('cwTitle')}</button></div>`;
@@ -89892,7 +89994,7 @@ function _mtsFind(q,w){
   w=w||'';const box=document.getElementById(`mts-${w}res`),ed=w?S._mtsMEd:S._mtsEd,M=(w&&S._mts&&S._mts.m)||[];if(!box)return;
   q=String(q||'').trim();
   if(q.length<2){box.innerHTML='';return;}
-  const hits=_custLiveRows(S.customers||[]).filter(c=>_dkXAcctHit(c,q)).slice(0,8);
+  const hits=_sxTop(_custLiveRows(S.customers||[]).filter(c=>_dkXAcctHit(c,q)),q,8);
   box.innerHTML=hits.map(c=>{const x=M.find(r=>r.customer_id===c.id);
     return`<button type="button" class="mts-hit${ed&&ed.cid===c.id?' on':''}" data-on-click="${_on('_mtsChoose',c.id,w)}"><b>${esc(c.name||'')}</b><span class="am-meta" dir="ltr">${esc(c.phone||c.email||'')}</span>${x?`<span class="am-meta">${esc(t(x.status==='active'?'mtsIsMentor':'mtsMLeft'))}</span>`:''}${_mtsMember(c.id)?'':`<span class="mts-warn">${esc(t('mtsNotMemberShort'))}</span>`}</button>`;}).join('')||`<div class="am-meta">${esc(t('gsNone'))}</div>`;
 }
@@ -90251,7 +90353,7 @@ function _commTidy(){
       ${ed?`<div class="dc-acts">${r.why.includes('Abbr')?`<button type="button" class="btn-sm btn-primary" data-on-click="${_on('_dcCaps',r.v)}">${esc(t('ansMakeCaps').replace('{0}',r.v.toUpperCase()))}</button>`:''}<button type="button" class="btn-sm ${r.why.includes('Abbr')?'btn-secondary':'btn-primary'}" data-on-click="${_on('_dcFix',r.v)}">${esc(t('ansFix'))}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_dcAsk',r.v)}">${_artIcon('flag',13)} ${esc(t('ansAsk'))}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_dcOkGo','w',r.v)}">${esc(t('ansRight'))}</button></div>`:''}
     </div>`).join('')+(shown.length>d.cap?`<button type="button" class="btn-sm btn-secondary dc-more" data-on-click="${_on('_dcSet','cap',d.cap+30)}">${esc(t('ansMore').replace('{0}',String(shown.length-d.cap)))}</button>`:''):_emptyState(esc(t('ansNoWrong')),{icon:'people'});
   }else if(d.view==='all'){
-    const q=_dcKey(d.q),list=D.vals.filter(e=>!q||_dcKey(e.v).includes(q)||e.v.toLowerCase().includes(d.q.toLowerCase().trim()))
+    const q=_dcKey(d.q),list=D.vals.filter(e=>!q||_dcKey(e.v).includes(q)||_sxHit(e.v,d.q))
       .sort(d.sort==='az'?(a,b)=>a.v.localeCompare(b.v):(a,b)=>b.ids.length-a.ids.length||a.v.localeCompare(b.v));
     const sel=[...d.sel].filter(v=>D.vals.some(e=>e.v===v));
     body=`<div class="dc-tools"><input id="dc-q" type="search" class="search-input" autocomplete="off" value="${esc(d.q)}" placeholder="${esc(t('ansSearch'))}" aria-label="${esc(t('ansSearch'))}" data-on-input="${_on('_dcFind',_P('value'))}">
@@ -90277,7 +90379,7 @@ function _dcHash(s){let h=0;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.cha
 function _dcSet(k,v){const d=_dcSt();if(k==='field'&&d.field!==v){d.sel=new Set();d.q='';d.why='';}if(k!=='cap')d.cap=k==='view'&&d.view===v?d.cap:30;d[k]=k==='cap'?Number(v)||30:v;renderCommunity();}
 function _dcFind(v){const d=_dcSt();d.q=String(v||'');const D=_dcData(),q=_dcKey(d.q),w=document.getElementById('dc-all');
   if(!w){renderCommunity();return;}
-  const list=D.vals.filter(e=>!q||_dcKey(e.v).includes(q)||e.v.toLowerCase().includes(d.q.toLowerCase().trim())).sort(d.sort==='az'?(a,b)=>a.v.localeCompare(b.v):(a,b)=>b.ids.length-a.ids.length||a.v.localeCompare(b.v));
+  const list=D.vals.filter(e=>!q||_dcKey(e.v).includes(q)||_sxHit(e.v,d.q)).sort(d.sort==='az'?(a,b)=>a.v.localeCompare(b.v):(a,b)=>b.ids.length-a.ids.length||a.v.localeCompare(b.v));
   w.innerHTML=_dcAllRows(list,_editOk('community'));}
 function _dcPick(v,on){const d=_dcSt();if(on)d.sel.add(v);else d.sel.delete(v);const b=document.getElementById('dc-pick-go');if(b){const n=[...d.sel].length;b.disabled=!n;b.textContent=t('ansPickName').replace('{0}',String(n));}}
 function _dcVarTick(v,on,el){const d=_dcSt(),k=d.field+'|'+v;if(on)d.off.delete(k);else d.off.add(k);const w=el&&el.closest&&el.closest('.dc-var');if(w)w.classList.toggle('off',!on);}
@@ -90515,7 +90617,7 @@ function _sgtNoRows(){
 }
 function _sgtWhy(x){return x.f==='ig'?t('sgtWhyIg').replace('{0}',_igFmt(x.v,1)):t(x.f==='p'?'accProfession':'accWorkplace')+': '+x.v;}
 function _sgtName(cid){const c=_custById(cid);return(c&&c.name)||'—';}
-function _sgtHit(cid,q){if(!q)return true;const c=_custById(cid);return !!c&&[c.name,c.name_ar,c.phone,c.email,c.profession,c.workplace].some(v=>v&&String(v).toLowerCase().includes(q));}
+function _sgtHit(cid,q){if(!q)return true;const c=_custById(cid);return !!c&&_sxHit([c.name,c.name_ar,c.phone,c.email,c.profession,c.workplace],q);}
 function _commSugTags(){
   const d=_sgtSt(),ed=_editOk('community');
   if(!S.igRows&&!d.igAsked){d.igAsked=true;Promise.resolve(_igLoad()).then(()=>{if(_pplOn('sugtags'))renderCommunity();},()=>{});}
@@ -90785,7 +90887,7 @@ function _nnFiltered(rows){
     if(f.gender&&c.gender!==f.gender)return false;
     if(f.since&&at(c)<now-f.since*864e5)return false;
     if(f.inv&&(f.inv==='yes')!==!!_nnInvOf(c.id))return false;
-    return !q||[c.name,c.email,c.phone,nat,nationalityLabel(nat)].some(s=>String(s||'').toLowerCase().includes(q));
+    return !q||_sxHit([c.name,c.email,c.phone,nat,nationalityLabel(nat)],q);
   });
 }
 function _nnSorted(rows,sort){
@@ -90972,7 +91074,7 @@ async function _tgTakeBack(cid,tid){
 function _tgHoldersHtml(tg){
   const byId=new Map((S.customers||[]).map(c=>[String(c.id),c]));
   const q=(S._tgQ||'').trim().toLowerCase();
-  const hit=c=>!q||[c.name,c.email,c.apple_email].some(v=>String(v||'').toLowerCase().includes(q))||_phoneHit(c.phone,q);
+  const hit=c=>!q||_sxHit([c.name,c.email,c.apple_email],q)||_phoneHit(c.phone,q);
   const held=(S.customerTags||[]).filter(ct=>ct.tag_id===tg.id&&!_tagLapsed(ct)).map(ct=>({ct,c:byId.get(String(ct.customer_id))})).filter(x=>x.c);
   const heldIds=new Set(held.map(x=>String(x.c.id)));
   const rows=held.filter(x=>hit(x.c)).sort((a,b)=>(Number(b.ct.added_at)||0)-(Number(a.ct.added_at)||0));
@@ -91069,7 +91171,7 @@ function _hpStaffHtml(){
   if(_hpTitles().length<3)return'';
   const SM=_hpStepMap(),D=S._hpDays||null,can=_editOk(S.staffTab),q=(S._hpQ||'').trim().toLowerCase(),find=q.length>=2;
   const stepOf=c=>(SM.get(String(c.id))||{s:0}).s,daysOf=c=>(D&&D.get(String(c.id)))||0;
-  const hit=c=>String(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q);
+  const hit=c=>_sxHit(c.name,q)||_phoneHit(c.phone,q);
   // Members on the path or with helper days; a search reaches every member, so a rider can be given a first step.
   const list=(S.customers||[]).filter(c=>(find?hit(c):(stepOf(c)>0||daysOf(c)>0))&&_ttIsMember(c.id))
     .sort((a,b)=>stepOf(b)-stepOf(a)||daysOf(b)-daysOf(a)||String(a.name||'').localeCompare(String(b.name||'')));
@@ -91173,7 +91275,7 @@ function _ttHoldersHtml(x){
       ${rows.map(({r,c})=>`<div class="tg-row">${who(c,esc(t('ttNights').replace('{0}',r.nights)))}</div>`).join('')||_emptyState(t('tgNoHolders'))}</div>`;
   }
   const q=(S._ttQ||'').trim().toLowerCase();
-  const hit=c=>!q||String(c.name||'').toLowerCase().includes(q)||_phoneHit(c.phone,q);
+  const hit=c=>!q||_sxHit(c.name,q)||_phoneHit(c.phone,q);
   const held=(S.custTitles||[]).filter(ct=>ct.title_id===x.id&&_ttLive(ct)).map(ct=>({ct,c:byId.get(String(ct.customer_id))})).filter(o=>o.c);
   const ids=new Set(held.map(o=>String(o.c.id)));
   const give=q.length>=2&&!x.retired?(S.customers||[]).filter(c=>!ids.has(String(c.id))&&hit(c)&&_ttIsMember(c.id)).slice(0,8).map(c=>`<div class="tg-row tg-give">${who(c,c.phone?_pii('phone',c.phone,c.id):_pii('email',c.email,c.id))}
@@ -91460,7 +91562,7 @@ function _chsShownRows(){
   return R.filter(x=>(f==='all'||(f==='flag'?_chsFlag(x):f==='gone'?!!x.removed_at:!!x.edited_at))
     &&(C.who==='all'||(C.who==='team')===!x.customer_id)
     &&(C.shown==='all'||(C.shown==='yes')===_chsShownNow(x))
-    &&(!q||_chsNorm(x.body).includes(q)||_chsNorm(_chsWhoName(x)).includes(q)));
+    &&(!q||_sxHit([x.body,_chsWhoName(x)],q)));
 }
 function _chsPills(){
   const C=_chsState(),f=CHS_F[C.f]?C.f:'all',R=C.rows||[];
@@ -91615,7 +91717,7 @@ function _chsFilter(k){const C=_chsState();C.f=k;C.pick='';_chsPaint();_chsDown(
 async function _chsFind(){
   const C=_chsState(),q=String(C.q||'').trim();if(q.length<2||!sb||C.finding)return;
   C.finding=true;_chsPaint();
-  const nq=_chsNorm(q),ids=(S.customers||[]).filter(c=>_chsNorm(c.name).includes(nq)).slice(0,100).map(c=>String(c.id)),cols=C.old?CHS_COLS0:CHS_COLS;
+  const nq=_chsNorm(q),ids=(S.customers||[]).filter(c=>_sxHit(c.name,nq)).slice(0,100).map(c=>String(c.id)),cols=C.old?CHS_COLS0:CHS_COLS;
   let a,b;
   try{[a,b]=await Promise.all([sb.from('hub_chat').select(cols).ilike('body','%'+q.replace(/[\\%_]/g,m=>'\\'+m)+'%').order('id',{ascending:false}).limit(CHS_PAGE),
     ids.length?sb.from('hub_chat').select(cols).in('customer_id',ids).order('id',{ascending:false}).limit(CHS_PAGE):null]);}catch(e){a={error:e||{message:'failed'}};}
@@ -93538,7 +93640,7 @@ function renderReports(){
 function _rp2Paint(keepFocus){
   const h=document.getElementById('rp2-body');if(!h)return;
   const R=_rp2(),q=R.q.trim().toLocaleLowerCase(),fav=new Set(_pref('state.repfav',[])||[]);
-  const cat=_rp2Cat().filter(_rp2Ok).filter(c=>!q||c[2]().toLocaleLowerCase().includes(q)||t(SECTION_KEY[c[3]]||'').toLocaleLowerCase().includes(q));
+  const cat=_rp2Cat().filter(_rp2Ok).filter(c=>!q||_sxHit([c[2](),t(SECTION_KEY[c[3]]||'')],q));
   const grid=list=>`<div class="rp2-grid">${list.map(c=>_rp2Card(c,fav)).join('')}</div>`;
   let out='';
   if(R.area==='hist')out=`<h2 class="rp2-h">${t('rp2Hist')}</h2>${_rp2HistHtml()}`;

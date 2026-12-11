@@ -148,9 +148,10 @@ test.describe('finding riders to put on the staff list', () => {
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Salma Nour');
     // a customer who is already on the queue is offered as the booking, not twice
+    // (the words are read one by one, _sxHit: "Rider 1" is also the rider at W1)
     await page.locator('#mw-name').fill('Rider 1');
-    await expect(page.locator('#mw-suggest .mw-sug')).toHaveCount(1);
-    await expect(page.locator('#mw-suggest .mw-sug')).toContainText('#1');
+    await expect(page.locator('#mw-suggest .mw-sug', { hasText: 'Rider 1' })).toHaveCount(1);
+    await expect(page.locator('#mw-suggest .mw-sug', { hasText: 'Rider 1' })).toContainText('#1');
   });
 
   test('adding a customer writes a walk-up style row, not a linked booking', async ({ page }) => {
