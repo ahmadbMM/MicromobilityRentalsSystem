@@ -48,9 +48,10 @@ test.describe('small screens', () => {
     await staffOn(page, 390, 780);
     await page.locator('#snav-burger').click();
     await expect(page.locator('#staff-tab-nav')).toBeVisible();
-    // Tap below the panel: the scrim covers the rest of the screen, the menu covers its own box.
-    const box = await page.locator('#staff-tab-nav').boundingBox();
-    await page.mouse.click(195, Math.min(770, Math.round((box?.y ?? 0) + (box?.height ?? 0) + 40)));
+    // The scrim's own click. The menu is as tall as a 780px phone lets it be and the bottom bar lies under it, so the old
+    // tap "below the panel" landed on the bar: it closed the menu only while a tab stood at x=195 (five buttons; six
+    // since Forgot password joined the bar, 2026-12-11, and the tap fell between two).
+    await page.locator('#snav-scrim').dispatchEvent('click');
     await expect(page.locator('#staff-tab-nav')).toBeHidden();
 
     await page.locator('#snav-burger').click();
