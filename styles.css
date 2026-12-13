@@ -10313,6 +10313,8 @@ body:not(.view-staff) #badge-pop .shr-sw{margin-top:14px;text-align:start;}
 /* the ride's own news on the ticket: start moved or shortened in amber, cancelled in red */
 body:not(.view-staff) .tk-rs{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:var(--r-chip);border:1px solid currentColor;font-size:var(--fs-12);font-weight:700;line-height:1.5;color:var(--amber);vertical-align:middle;}
 body:not(.view-staff) .tk-rs-cancelled{color:var(--red);}
+body:not(.view-staff) .sr3w-tk-rt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-size:var(--fs-13,13px);}
+body:not(.view-staff) .sr3w-tk-rt a{color:inherit;text-decoration:underline;font-weight:600;}
 body:not(.view-staff) .ticket-card.tk-live:not(.tk-th) .tk-rs,body:not(.view-staff) .ticket-card:is(.th-jcc,.th-arena) .tk-rs{color:var(--night-amber);}
 body:not(.view-staff) .ticket-card.tk-live:not(.tk-th) .tk-rs-cancelled,body:not(.view-staff) .ticket-card:is(.th-jcc,.th-arena) .tk-rs-cancelled{color:var(--night-red);}
 /* "Still coming?" (new features build F2): two buttons side by side on a ticket and on the Community card from 24 hours
@@ -19518,3 +19520,28 @@ body.view-staff #tab-satride .sr2-ns-all{height:auto;white-space:normal;text-ali
 .sr2-pop .sr2-pop-f{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;}
 .sr2-pop .sr2-pop-l{font-size:var(--sf-fs-sm);font-weight:600;}
 .sr2-pop .sr2-pop-err{min-height:0;font-size:var(--sf-fs-sm);color:var(--red);}
+/* The Saturday ride section, round two (sr3w, 2026-12-13): the weather, the route, cancel or move, the next draft */
+#tab-satride .sr3w-wx,#tab-satride .sr3w-rt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+#tab-satride a.sr3w-rt{color:var(--sf-green-ink);text-decoration:underline;}
+#tab-satride .sr3w-rt-n{color:var(--muted);}
+#tab-satride .sr3w-warn{color:var(--red);}
+#tab-satride .sr3w-band{margin:0 0 10px;padding:12px 14px;border:1px solid var(--sf-line);border-radius:var(--sf-r-card);background:var(--sf-card);}
+#tab-satride .sr3w-band.sr3w-warn{border-color:var(--red-line);color:inherit;}
+#tab-satride .sr3w-band-h{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:var(--sf-fs-md);font-weight:600;}
+#tab-satride .sr3w-band.sr3w-warn .sr3w-band-h,#tab-satride .sr3w-band-w,#tab-satride .sr3w-bad{color:var(--red);}
+#tab-satride .sr3w-figs{display:flex;flex-wrap:wrap;gap:6px 18px;}
+#tab-satride .sr3w-f{display:flex;flex-direction:column;min-width:64px;}
+#tab-satride .sr3w-f b{font-size:var(--sf-fs-xl);line-height:1.2;}
+#tab-satride .sr3w-f span{font-size:var(--sf-fs-sm);color:var(--muted);}
+#tab-satride .sr3w-band-w{margin:8px 0 0;font-weight:600;}
+#tab-satride .sr3w-band-cx{margin-top:10px;min-height:44px;}
+#tab-satride .sr3w-draft{align-self:center;padding:2px 8px;border:1px solid currentColor;border-radius:var(--sf-r-pill);font-size:var(--sf-fs-sm);font-weight:600;color:var(--amber);}
+#tab-satride .sr3w-rt-line,.sr3w-rt-line{margin:0 0 8px;overflow-wrap:anywhere;}
+.sr3w-pop .sr3w-ll{display:flex;gap:6px;align-items:stretch;}
+.sr3w-pop .sr3w-ll input{flex:1 1 auto;min-width:0;}
+.sr3w-pop .sr3w-lims{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;}
+.sr3w-pop .sr3w-sk{list-style:none;margin:0 0 8px;padding:0;}
+.sr3w-pop .sr3w-sk li{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--sf-line);}
+.sr3w-pop .sr3w-wa-row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:4px 10px;border-bottom:1px solid var(--sf-line);}
+.sr3w-pop .sr3w-wa-row .btn-sm,.sr3w-pop .sr3w-ll .btn-sm,.sr3w-pop .sr3w-sk .btn-sm{min-height:44px;}
+@media (max-width:640px){.sr3w-pop .sr3w-lims{grid-template-columns:1fr;}}
