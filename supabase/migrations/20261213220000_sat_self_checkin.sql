@@ -86,7 +86,10 @@ returns jsonb
 language sql stable security definer set search_path to 'public'
 as $$
   select coalesce((select jsonb_build_object('f', to_char(c.win_from, 'HH24:MI'), 't', to_char(c.win_to, 'HH24:MI'),
-                                             'on', c.lat is not null and c.lng is not null)
+                                             'on', (c.lat is not null and c.lng is not null)
+                                                   or exists (select 1 from sessions x where x.ride_kind = 'saturday'
+                                                     and x.status <> 'deleted' and x.meet_lat is not null
+                                                     and x.session_date::date >= (now() at time zone 'Asia/Riyadh')::date))
                      from sat_selfci c where c.id = 1), jsonb_build_object('on', false))
 $$;
 revoke all on function public.sat_selfci_window() from public;
@@ -141,6 +144,7 @@ language plpgsql volatile security definer set search_path to 'public'
 as $$
 declare c sat_selfci%rowtype; q queue_entries%rowtype; s sessions%rowtype;
         v_now timestamp := (now() at time zone 'Asia/Riyadh'); v_d double precision;
+        v_lat double precision; v_lng double precision;
 begin
   if p_id is null or p_token is null or not _cust_token_ok(p_id, p_token) then
     return jsonb_build_object('ok', false, 'error', 'denied');
@@ -163,13 +167,16 @@ begin
     return jsonb_build_object('ok', false, 'error', 'window', 'f', to_char(c.win_from, 'HH24:MI'), 't', to_char(c.win_to, 'HH24:MI'));
   end if;
   if p_code is null or upper(btrim(p_code)) <> upper(c.code) then return jsonb_build_object('ok', false, 'error', 'code'); end if;
-  if c.lat is null or c.lng is null then return jsonb_build_object('ok', false, 'error', 'point'); end if;
+  -- the ride's own meeting point (sessions.meet_lat / meet_lng, set in the section's Route dialog) comes first; the
+  -- self check-in setting's point is the fallback for a ride with none
+  v_lat := coalesce(s.meet_lat, c.lat); v_lng := case when s.meet_lat is not null then s.meet_lng else c.lng end;
+  if v_lat is null or v_lng is null then return jsonb_build_object('ok', false, 'error', 'point'); end if;
   if p_lat is null or p_lng is null or p_lat not between -90 and 90 or p_lng not between -180 and 180 then
     return jsonb_build_object('ok', false, 'error', 'location');
   end if;
   -- the distance on the earth's surface (haversine), in metres
-  v_d := 2 * 6371000 * asin(least(1, sqrt(power(sin(radians(p_lat - c.lat) / 2), 2)
-           + cos(radians(c.lat)) * cos(radians(p_lat)) * power(sin(radians(p_lng - c.lng) / 2), 2))));
+  v_d := 2 * 6371000 * asin(least(1, sqrt(power(sin(radians(p_lat - v_lat) / 2), 2)
+           + cos(radians(v_lat)) * cos(radians(p_lat)) * power(sin(radians(p_lng - v_lng) / 2), 2))));
   if v_d - least(greatest(coalesce(p_acc, 0), 0), 50) > c.radius_m then
     return jsonb_build_object('ok', false, 'error', 'far');
   end if;
