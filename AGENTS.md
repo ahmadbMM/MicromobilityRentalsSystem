@@ -7416,3 +7416,30 @@ what we agreed on previously".
   through its gates, then the list narrowed to that kind, `S.regKind`); a date open to everyone, for a non-member,
   `_featOpen`. The round "i" (`.hx-i`) opens the Details sheet the old About link did.
 - **Not on the website** (pick HW a). No shortcuts row, no results card (HS a, HR a). `tests/home.spec.ts`.
+
+## JCC Volunteers, places and a staff account's rider account (2026-12-13, migration 20261213240000)
+- Team > Part-timers holds part-timers AND volunteers: `part_timers.category` ('part_timer' | 'volunteer') and
+  `place_id` -> `part_timer_places` (admins' list, JCC first). Label `_jvLabel`: "JCC Part-timer", "JCC Volunteer".
+  Volunteers are never paid: the pay log, totals and slips use `_jvPaid()`.
+- `staff.customer_id` is the staff account's own rider account. Only `staff_link_rider(identifier, pwd)` sets it, by running
+  `customer_login` (its throttle and lock); a wrong sign-in RETURNS `{ok:false}` so the throttle rows stay. Settings >
+  My rider account (`_jvMy*`, beside `renderSettings`; hidden for pii_min). Admins unlink from Team (`staff_unlink_rider(uid)`).
+- The JCC/Petromin close-out (`_ptcOpen`, admins) lists every active part-timer (when a kind of work exists) and volunteer
+  with the night's hours to tick; tonight's crew comes ticked. Part-timers -> `part_timer_shifts`; volunteers ->
+  `staff_crew_volunteer_hours(session, rows)`: `volunteer_hours` with `session_id` NULL and `crew_session_id` = the night,
+  so no free ride / event certificate / event badge (the user: hours only); `_vol_badges(cust, null)` gives the hours levels.
+  `staff_crew_links(session)` gives each linked account's rider, total hours and that night's hours.
+
+## Access hours (2026-12-13, migration 20261213250000)
+- `staff.access_hours` jsonb, null = open all the time: `{all: W, sec: {section: W}, act: {action: W}}`,
+  W = `{"0".."6": [["HH:MM","HH:MM"], ...]}` in KSA time, 0 = Sunday, an end not after its start runs past midnight.
+  A section in `sec` uses its OWN hours instead of the account's; an action in `act` (checkin, house, refund, export, undo)
+  is limited by its own hours on top, else not at all. Admins are never limited.
+- Database: `is_staff()` needs the account's or any section's hours open (`_acc_any_open`); `_staff_mod` the section's
+  (`_acc_open(h,'sec',key)`); `_staff_cap` refund/export/undo; `staff_checkin` / `staff_set_house` raise
+  `OUT_OF_HOURS:<action>` (`_staff_act_ok`). Set by `staff_set_access_hours(user, hours)`, read by `staff_team_access_hours()`.
+- Client (`_axh*`, staff half): `_axhWinOpen` mirrors the SQL clock; shared code reaches it only through `_axhQ` /
+  `_axhCall` (run-time names, so the rider half does not carry it). `_deskTabOk`, `_can`, `_rpcOp('staff_checkin')` and
+  `_houseSet` follow it; `#axh-lock` is the locked page (checked on sign-in and every 30 s, `_axhTick`); `#axh-hello`
+  says the hours once per page load. Team card row `_axhRowHtml` -> editor `#axh-modal` (`_axhEd*`). The prefix `_acc`
+  is taken (account pages): never name these `_acc*`. `tests/access-hours.spec.ts`.

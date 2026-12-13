@@ -184,7 +184,7 @@ test.describe('@staff:team part-timers', () => {
     await page.locator('#pt-add-acct').selectOption(LEAD);
     await page.locator('#tab-team .pt-people .pt-add button').click();
     await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0]).toEqual({ user_id: LEAD, name: 'lead', active: true });
+    expect(sent[0]).toEqual({ user_id: LEAD, name: 'lead', active: true, category: 'part_timer', place_id: null }); // no places on this database yet
     const sentK = await answerWrites(page, 'part_timer_kinds', () => ({ id: 3 }));
     await page.locator('#pt-nk-name').fill('Payments');
     await page.locator('#pt-nk-rate').fill('28');
@@ -192,6 +192,59 @@ test.describe('@staff:team part-timers', () => {
     await expect.poll(() => sentK.length).toBe(1);
     expect(sentK[0]).toEqual({ name: 'Payments', rate: 28, active: true });
     await expect(page.locator('#tab-team .pt-kind[data-kind="3"]')).toContainText('SAR 28');
+  });
+
+  test('JCC Volunteers and places (2026-12-13): a label of place and category, a place list, a volunteer without a rider account says so', async ({ page }) => {
+    await boot(page, {
+      part_timer_places: [{ id: 1, name: 'JCC', active: true }, { id: 2, name: 'Petromin', active: true }],
+      part_timers: [{ user_id: DESK, name: 'Sara Desk', active: true, place_id: 1, category: 'part_timer' }, { user_id: LEAD, name: 'Lead Vol', active: true, place_id: 2, category: 'volunteer' }],
+      'rpc:staff_crew_links': [{ user_id: DESK, customer_id: 'c1', rider_name: 'Sara Rider', total_hours: 4, night_hours: null }],
+    });
+    const row = (u: string) => page.locator(`#tab-team .pt-person[data-pt="${u}"]`);
+    await expect(row(DESK)).toContainText('JCC Part-timer');
+    await expect(row(DESK)).toContainText('Rider account: Sara Rider');
+    await expect(row(LEAD)).toContainText('Petromin Volunteer');
+    await expect(row(LEAD)).toContainText('No rider account linked');
+    // a volunteer is never paid: not in the pay log's or the totals' person lists
+    await expect(page.locator('#tab-team .pt-who-f option')).toHaveText(['All part-timers', 'Sara Desk']);
+    // the place list: add one, a name taken is refused
+    const sentP = await answerWrites(page, 'part_timer_places', () => ({ id: 3 }));
+    await page.locator('#pt-np-name').fill('jcc');
+    await page.locator('#tab-team .jv-places .pt-add button').click();
+    await expect(page.locator('#tab-team')).toContainText('There is already a place called jcc.');
+    await page.locator('#pt-np-name').fill('Gym');
+    await page.locator('#tab-team .jv-places .pt-add button').click();
+    await expect.poll(() => sentP.length).toBe(1);
+    expect(sentP[0]).toEqual({ name: 'Gym', active: true });
+    // a part-timer becomes a volunteer at another place
+    const sent = await answerWrites(page, 'part_timers', () => ({}));
+    await row(DESK).getByRole('button', { name: 'Edit' }).click();
+    await page.locator('#pt-ed-cat').selectOption('volunteer');
+    await page.locator('#pt-ed-place').selectOption('2');
+    await page.locator('#tab-team .pt-person[data-pt="' + DESK + '"]').getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).toEqual({ name: 'Sara Desk', category: 'volunteer', place_id: 2 });
+  });
+
+  test('a database before 20261213240000: the old columns are read and saved, no places, everyone a part-timer', async ({ page }) => {
+    await stubSupabase(page, {
+      sessions, part_timers: people, part_timer_kinds: kinds, part_timer_shifts: shifts, part_timer_payouts: payouts,
+      'rpc:staff_part_timer_accounts': accts, 'rpc:staff_operator_list': [], 'rpc:staff_team_list': [],
+    });
+    // registered after the stub, so it answers first (Playwright: the last route wins)
+    await page.route(/\/rest\/v1\/part_timers\?.*place_id/, (route) => route.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42703', message: 'column part_timers.place_id does not exist' }) }));
+    await unlockStaff(page);
+    await page.goto('/team/part-timers');
+    await waitForSb(page);
+    await expect(page.locator('#tab-team .pt-owe')).toBeVisible();
+    await expect(page.locator('#tab-team .pt-person[data-pt="' + DESK + '"]')).toContainText('Part-timer');
+    await expect(page.locator('#tab-team .jv-places')).toHaveCount(0);
+    await expect(page.locator('#pt-add-cat')).toHaveCount(0);
+    const sent = await answerWrites(page, 'part_timers', () => ({ active: true }));
+    await page.locator('#pt-add-acct').selectOption(LEAD);
+    await page.locator('#tab-team .pt-people .pt-add button').click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).toEqual({ user_id: LEAD, name: 'lead', active: true });
   });
 
   test('before the database update the page says so', async ({ page }) => {

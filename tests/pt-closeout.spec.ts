@@ -1,14 +1,17 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
-// The part-timers' hours at a close-out (the owner, 2026-11-08: "when closing out a jcc or petromin session ask for
-// part timers to add them their hours, to choose from them and their task and the number of hours and allow to add
-// multiple part timers"). Close out on a JCC or Petromin session opens, over the night's summary, one line per
-// part-timer: who, the kind of work and the hours; the lines are saved as entries on that session and its day, at the
-// kind's rate. Other sessions, and accounts that are not admins, are not asked.
+// The part-timers' and volunteers' hours at a close-out (the owner, 2026-11-08: "when closing out a jcc or petromin
+// session ask for part timers to add them their hours"; 2026-12-13: JCC Volunteers beside them, "the recommended option
+// and apply it to the parttimers too"). Close out on a JCC or Petromin session opens, over the night's summary, one line
+// per active part-timer and volunteer: a tick for who worked, the kind of work (part-timers) and the hours, filled with
+// the night's hours. Part-timers' lines are saved as entries on the session at the kind's rate; volunteers' hours go to
+// the volunteering hours of the rider account their staff account links (staff_crew_volunteer_hours). Other sessions,
+// and accounts that are not admins, are not asked.
 
 const JCC = '2020-01-01', PM = '2020-01-08-pw', SAT = '2020-01-04';
 const JOUD = 'aaaaaaaa-0000-0000-0000-000000000001', ANMAR = 'aaaaaaaa-0000-0000-0000-000000000002', GONE = 'aaaaaaaa-0000-0000-0000-000000000003';
+const VOL = 'aaaaaaaa-0000-0000-0000-000000000004', VOLNR = 'aaaaaaaa-0000-0000-0000-000000000005';
 const slots = JSON.stringify({ _time: '19:00 - 22:00', _total: 10 });
 const sessions = [
   { id: JCC, session_date: JCC, day: 'Wednesday', status: 'closed', capacity: 10, created_at: 1, bike_slots: slots },
@@ -16,14 +19,18 @@ const sessions = [
   { id: SAT, session_date: SAT, day: 'Saturday', status: 'closed', capacity: 10, created_at: 3, bike_slots: slots, event_kind: 'community', ride_kind: 'saturday', needs_approval: false },
 ];
 const people = [
-  { user_id: JOUD, name: 'Joud Part', active: true },
-  { user_id: ANMAR, name: 'Anmar Part', active: true },
-  { user_id: GONE, name: 'Gone Part', active: false },
+  { user_id: JOUD, name: 'Joud Part', active: true, place_id: 1, category: 'part_timer' },
+  { user_id: ANMAR, name: 'Anmar Part', active: true, place_id: 1, category: 'part_timer' },
+  { user_id: GONE, name: 'Gone Part', active: false, place_id: 1, category: 'part_timer' },
+  { user_id: VOL, name: 'Vera Vol', active: true, place_id: 1, category: 'volunteer' },
+  { user_id: VOLNR, name: 'Nora Vol', active: true, place_id: 1, category: 'volunteer' },
 ];
 const kinds = [
   { id: 1, name: 'Customers check-in', rate: 30, active: true },
   { id: 2, name: 'Bikes handling', rate: 25, active: true },
 ];
+const places = [{ id: 1, name: 'JCC', active: true }];
+const links = [{ user_id: VOL, customer_id: 'c-vera', rider_name: 'Vera Rider', total_hours: 6, night_hours: 0 }];
 const e = (id: string, sid: string, date: string) => ({
   id, session_id: sid, session_day: 'Wednesday', session_date: date, queue_num: 1, name: 'R ' + id, phone: '0550000001',
   type_preference: 'Road', size: 'M', status: 'waiting', paid: true, price: 75, approval: 'approved',
@@ -31,7 +38,8 @@ const e = (id: string, sid: string, date: string) => ({
 
 async function boot(page: Page, x: Record<string, unknown> = {}) {
   await stubSupabase(page, {
-    sessions, bikes: [], part_timers: people, part_timer_kinds: kinds, part_timer_shifts: [],
+    sessions, bikes: [], part_timers: people, part_timer_kinds: kinds, part_timer_shifts: [], part_timer_places: places,
+    'rpc:staff_crew_links': links, 'rpc:staff_crew_volunteer_hours': { ok: true, n: 1, failed: [] },
     queue_entries: [e('j', JCC, JCC), e('p', PM, '2020-01-08'), e('s', SAT, SAT)], ...x,
   });
   await unlockStaff(page);
@@ -39,10 +47,10 @@ async function boot(page: Page, x: Record<string, unknown> = {}) {
   await waitForSb(page);
   await page.waitForFunction('getQueue().length>0');
 }
-function shiftPosts(page: Page) {
+function posts(page: Page, path: string) {
   const out: unknown[] = [];
   page.on('request', (r: Request) => {
-    if (r.method() === 'POST' && r.url().includes('/rest/v1/part_timer_shifts')) out.push(r.postDataJSON());
+    if (r.method() === 'POST' && r.url().includes(path)) out.push(r.postDataJSON());
   });
   return out;
 }
@@ -53,94 +61,115 @@ async function closeOut(page: Page, sid: string) {
   await expect(page.locator('#eon-modal .eon-box')).toBeVisible();
 }
 const dlg = (page: Page) => page.locator('#ptc-modal .ptc-box');
+const line = (page: Page, who: string) => dlg(page).locator(`.ptc-row[data-who="${who}"]`);
 
-test.describe('@staff:bookings part-timers at close-out', () => {
-  test('a JCC close-out asks for the part-timers and saves one entry per line at the kind\'s rate', async ({ page }) => {
+test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
+  test('a JCC close-out lists every active part-timer and volunteer with the night\'s hours; the ticked ones are saved', async ({ page }) => {
     await boot(page);
-    const sent = shiftPosts(page);
+    const shifts = posts(page, '/rest/v1/part_timer_shifts'), vols = posts(page, '/rpc/staff_crew_volunteer_hours');
     await closeOut(page, JCC);
     await expect(dlg(page)).toBeVisible();
-    await expect(dlg(page)).toContainText('Part-timers’ hours');
-    await expect(dlg(page)).toContainText('7 PM'); // the night's one-line label (2026-11-10): its start in the reader's clock
-    // the active part-timers only, and every active kind of work
-    await expect(page.locator('#ptc-who-0 option')).toHaveText(['Choose a part-timer', 'Joud Part', 'Anmar Part']);
-    await expect(page.locator('#ptc-kind-0 option')).toHaveText(['Choose the kind of work', 'Customers check-in', 'Bikes handling']);
-    await page.locator('#ptc-who-0').selectOption(JOUD);
-    await page.locator('#ptc-kind-0').selectOption('1');
-    await page.locator('#ptc-h-0').fill('3');
-    await dlg(page).getByRole('button', { name: /Add part-timer/ }).click();
-    await page.locator('#ptc-who-1').selectOption(ANMAR);
-    await page.locator('#ptc-kind-1').selectOption('2');
-    await page.locator('#ptc-h-1').fill('2.5');
-    await expect(page.locator('#ptc-total')).toHaveText('Total: 5.5 h · SAR 152.50');
-    // the first line is still as typed after the redraw that added the second
-    await expect(page.locator('#ptc-h-0')).toHaveValue('3');
+    await expect(dlg(page)).toContainText('Part-timers’ and volunteers’ hours');
+    await expect(dlg(page)).toContainText('7 PM'); // the night's one-line label: its start in the reader's clock
+    // part-timers first, then volunteers; the inactive one is not listed; labels name the place
+    await expect(dlg(page).locator('.ptc-row')).toHaveCount(4);
+    await expect(dlg(page).locator('.ptc-row bdi')).toHaveText(['Joud Part', 'Anmar Part', 'Vera Vol', 'Nora Vol']);
+    await expect(line(page, JOUD)).toContainText('JCC Part-timer');
+    await expect(line(page, VOL)).toContainText('JCC Volunteer');
+    // the night is 19:00 - 22:00: 3 hours on every line, nothing ticked
+    await expect(line(page, JOUD).locator('input[type=number]')).toHaveValue('3');
+    await expect(dlg(page).locator('input[type=checkbox]:checked')).toHaveCount(0);
+    // a volunteer without a rider account cannot be ticked
+    await expect(line(page, VOLNR)).toContainText('No rider account linked');
+    await expect(line(page, VOLNR).locator('input[type=checkbox]')).toBeDisabled();
+    // nothing ticked: refused
     await dlg(page).getByRole('button', { name: 'Save hours' }).click();
-    await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0]).toEqual([
+    await expect(dlg(page)).toContainText('Tick at least one person.');
+    // Joud: tick, kind; Anmar: picking a kind ticks the line, hours changed; Vera: tick
+    await line(page, JOUD).locator('input[type=checkbox]').check();
+    await line(page, JOUD).locator('select').selectOption('1');
+    await line(page, ANMAR).locator('select').selectOption('2');
+    await line(page, ANMAR).locator('input[type=number]').fill('2.5');
+    await expect(line(page, ANMAR).locator('input[type=checkbox]')).toBeChecked();
+    await line(page, VOL).locator('input[type=checkbox]').check();
+    await expect(page.locator('#ptc-total')).toHaveText('Total: 5.5 h · SAR 152.50 · Volunteering: 3 h');
+    await dlg(page).getByRole('button', { name: 'Save hours' }).click();
+    await expect.poll(() => shifts.length).toBe(1);
+    expect(shifts[0]).toEqual([
       { part_timer_id: JOUD, kind_id: 1, work_date: JCC, session_id: JCC, hours: 3, rate: 30, note: '' },
       { part_timer_id: ANMAR, kind_id: 2, work_date: JCC, session_id: JCC, hours: 2.5, rate: 25, note: '' },
     ]);
+    await expect.poll(() => vols.length).toBe(1);
+    expect(vols[0]).toEqual({ p_session: JCC, p_rows: [{ user_id: VOL, hours: 3 }] });
     await expect(dlg(page)).toHaveCount(0);
     await expect(page.locator('#eon-modal .eon-box')).toBeVisible(); // the night's summary is still there
   });
 
-  test('a line begun must be whole; empty lines are ignored; Skip sends nothing and the summary asks again', async ({ page }) => {
+  test('a ticked part-timer needs a kind and good hours; Skip sends nothing and the summary asks again', async ({ page }) => {
     await boot(page);
-    const sent = shiftPosts(page);
+    const shifts = posts(page, '/rest/v1/part_timer_shifts');
     await closeOut(page, JCC);
-    await dlg(page).getByRole('button', { name: /Add part-timer/ }).click();
-    await page.locator('#ptc-h-1').fill('4');
-    await dlg(page).getByRole('button', { name: 'Save hours' }).click();
-    await expect(dlg(page)).toContainText('Choose a part-timer.');
-    await page.locator('#ptc-who-1').selectOption(ANMAR);
+    await line(page, ANMAR).locator('input[type=checkbox]').check();
     await dlg(page).getByRole('button', { name: 'Save hours' }).click();
     await expect(dlg(page)).toContainText('Choose the kind of work.');
-    await page.locator('#ptc-kind-1').selectOption('1');
-    await page.locator('#ptc-h-1').fill('30');
+    await line(page, ANMAR).locator('select').selectOption('1');
+    await line(page, ANMAR).locator('input[type=number]').fill('30');
     await dlg(page).getByRole('button', { name: 'Save hours' }).click();
     await expect(dlg(page)).toContainText('Hours must be more than 0 and no more than 24.');
-    // the empty first line is removed; the backdrop does not close a dialog with hours typed in
-    await dlg(page).locator('.ptc-row').first().getByRole('button', { name: 'Remove' }).click();
-    await expect(dlg(page).locator('.ptc-row')).toHaveCount(1);
+    // the backdrop does not close a dialog with a line ticked
     await page.locator('#ptc-modal .modal-backdrop').click({ position: { x: 5, y: 5 } });
     await expect(dlg(page)).toBeVisible();
     await dlg(page).getByRole('button', { name: 'Skip' }).click();
     await expect(dlg(page)).toHaveCount(0);
-    expect(sent).toHaveLength(0);
-    await page.locator('#eon-modal').getByRole('button', { name: 'Part-timers’ hours' }).click();
+    expect(shifts).toHaveLength(0);
+    await page.locator('#eon-modal').getByRole('button', { name: 'Part-timers’ and volunteers’ hours' }).click();
     await expect(dlg(page)).toBeVisible();
-    await expect(page.locator('#ptc-h-0')).toHaveValue('');
+    await expect(dlg(page).locator('input[type=checkbox]:checked')).toHaveCount(0);
   });
 
-  test('hours already logged on the session are listed, and the same part-timer again is asked once', async ({ page }) => {
+  test('hours already logged on the session are listed, and the same person again is asked once', async ({ page }) => {
     await boot(page, {
       part_timer_shifts: [{ id: 7, part_timer_id: JOUD, work_date: JCC, session_id: JCC, kind_id: 2, hours: 4, rate: 25, amount: 100, note: '', payout_id: null }],
+      'rpc:staff_crew_links': [{ ...links[0], night_hours: 2 }],
     });
-    const sent = shiftPosts(page);
+    const shifts = posts(page, '/rest/v1/part_timer_shifts'), vols = posts(page, '/rpc/staff_crew_volunteer_hours');
     await closeOut(page, JCC);
     await expect(dlg(page).locator('.ptc-had')).toContainText('Joud Part · Bikes handling 4 h');
-    await page.locator('#ptc-who-0').selectOption(JOUD);
-    await page.locator('#ptc-kind-0').selectOption('1');
-    await page.locator('#ptc-h-0').fill('1');
+    await expect(dlg(page).locator('.ptc-had')).toContainText('Vera Vol · Volunteer 2 h');
+    await line(page, JOUD).locator('select').selectOption('1');
+    await line(page, JOUD).locator('input[type=number]').fill('1');
+    await line(page, VOL).locator('input[type=checkbox]').check();
     await dlg(page).getByRole('button', { name: 'Save hours' }).click();
-    await expect(dlg(page).locator('.ptc-dup')).toHaveText('Joud Part already has hours on this session. Log these hours as well?');
-    expect(sent).toHaveLength(0);
+    await expect(dlg(page).locator('.ptc-dup')).toHaveText('Joud Part, Vera Vol already has hours on this session. Log these hours as well?');
+    expect(shifts).toHaveLength(0);
     await dlg(page).getByRole('button', { name: 'Log as well' }).click();
-    await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0]).toEqual([{ part_timer_id: JOUD, kind_id: 1, work_date: JCC, session_id: JCC, hours: 1, rate: 30, note: '' }]);
+    await expect.poll(() => shifts.length).toBe(1);
+    expect(shifts[0]).toEqual([{ part_timer_id: JOUD, kind_id: 1, work_date: JCC, session_id: JCC, hours: 1, rate: 30, note: '' }]);
+    await expect.poll(() => vols.length).toBe(1);
   });
 
-  test('a Petromin night asks too, on its own day', async ({ page }) => {
+  test('tonight\'s crew comes ticked, and a Petromin night asks too, on its own day', async ({ page }) => {
     await boot(page);
-    const sent = shiftPosts(page);
+    const shifts = posts(page, '/rest/v1/part_timer_shifts');
     await closeOut(page, PM);
-    await page.locator('#ptc-who-0').selectOption(ANMAR);
-    await page.locator('#ptc-kind-0').selectOption('2');
-    await page.locator('#ptc-h-0').fill('5');
+    await page.evaluate(`_ptcClose();_ptcOpen('${PM}',['${ANMAR}','${VOL}'])`);
+    await expect(line(page, ANMAR).locator('input[type=checkbox]')).toBeChecked();
+    await expect(line(page, VOL).locator('input[type=checkbox]')).toBeChecked();
+    await expect(line(page, JOUD).locator('input[type=checkbox]')).not.toBeChecked();
+    await line(page, VOL).locator('input[type=checkbox]').uncheck();
+    await line(page, ANMAR).locator('select').selectOption('2');
+    await line(page, ANMAR).locator('input[type=number]').fill('5');
     await dlg(page).getByRole('button', { name: 'Save hours' }).click();
-    await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0]).toEqual([{ part_timer_id: ANMAR, kind_id: 2, work_date: '2020-01-08', session_id: PM, hours: 5, rate: 25, note: '' }]);
+    await expect.poll(() => shifts.length).toBe(1);
+    expect(shifts[0]).toEqual([{ part_timer_id: ANMAR, kind_id: 2, work_date: '2020-01-08', session_id: PM, hours: 5, rate: 25, note: '' }]);
+  });
+
+  test('a volunteer the server could not log is named', async ({ page }) => {
+    await boot(page, { 'rpc:staff_crew_volunteer_hours': { ok: true, n: 0, failed: [{ user_id: VOL, error: 'NOT_LINKED' }] } });
+    await closeOut(page, JCC);
+    await line(page, VOL).locator('input[type=checkbox]').check();
+    await dlg(page).getByRole('button', { name: 'Save hours' }).click();
+    await expect(page.locator('#toast-container')).toContainText('Hours could not be added for: Vera Vol');
   });
 
   test('a Saturday ride is not asked, nor is an account that is not an admin', async ({ page }) => {
@@ -148,7 +177,7 @@ test.describe('@staff:bookings part-timers at close-out', () => {
     await closeOut(page, SAT);
     await page.waitForTimeout(400);
     await expect(dlg(page)).toHaveCount(0);
-    await expect(page.locator('#eon-modal').getByRole('button', { name: 'Part-timers’ hours' })).toHaveCount(0);
+    await expect(page.locator('#eon-modal').getByRole('button', { name: 'Part-timers’ and volunteers’ hours' })).toHaveCount(0);
     await page.evaluate(`_eonClose();S.staffRole='frontdesk'`);
     await closeOut(page, JCC);
     await page.waitForTimeout(400);

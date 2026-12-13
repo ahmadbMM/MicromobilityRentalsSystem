@@ -19732,3 +19732,32 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
   .sr3a-bf{grid-column:span 3;}
   .sr3a-bf-clock{grid-column:1/-1;}
 }
+||||||| base
+
+/* Access hours (staff.access_hours, 2026-12-13): the locked page, the hours list, the Team editor */
+#axh-lock{position:fixed;inset:0;z-index:var(--z-gate-top);display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg,#f6f7f9)}
+.axh-lock-box{max-width:440px;width:100%;background:var(--card,#fff);border-radius:var(--sf-r-sheet);padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.12);text-align:center}
+.axh-lock-box h2{margin:0 0 8px;font-size:var(--sf-fs-xl)}
+.axh-lock-box p{margin:0 0 12px;color:var(--muted,#5b6472)}
+.axh-list{margin:0 0 16px;padding:0;text-align:start}
+.axh-list>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line,#e5e7eb)}
+.axh-list dt{font-weight:600}
+.axh-list dd{margin:0;text-align:end}
+.axh-row .axh-sum{flex:1;min-width:0}
+.axh-ed{max-width:640px;width:100%}
+.axh-body{max-height:70vh;overflow:auto}
+.axh-h{font-size:var(--sf-fs-lg);margin:16px 0 8px}
+.axh-week{display:grid;gap:6px;margin-bottom:8px}
+.axh-day{display:grid;grid-template-columns:minmax(90px,1fr) auto auto auto;align-items:center;gap:8px}
+.axh-day input[type=time]{min-width:0}
+.axh-day:not(.on) input[type=time]{opacity:.45}
+.axh-dn{display:flex;align-items:center;gap:8px}
+.axh-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:var(--sf-fs-sm);color:var(--muted,#5b6472)}
+.axh-own{border:1px solid var(--line,#e5e7eb);border-radius:var(--sf-r-card);padding:10px;margin-bottom:8px}
+.axh-own-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.axh-own.on .axh-own-h{margin-bottom:8px}
+/* JCC Volunteers at the close-out and on Team */
+.jv-row .jv-tick{display:flex;align-items:center;gap:8px}
+.jv-row .jv-sub{display:block;font-size:var(--sf-fs-xs);color:var(--muted,#5b6472)}
+.jv-row.jv-dis{opacity:.6}
+.jv-row .jv-volh{font-size:var(--sf-fs-sm);color:var(--muted,#5b6472)}

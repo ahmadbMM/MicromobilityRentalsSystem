@@ -236,7 +236,7 @@ const jccRow = {
 };
 
 test.describe('@staff:bookings Tonight\'s crew at the close-out', () => {
-  test('the crew\'s part-timers not logged yet come first with the night\'s hours, still editable', async ({ page }) => {
+  test('the crew\'s part-timers not logged yet come ticked with the night\'s hours, still editable', async ({ page }) => {
     await stubSupabase(page, {
       sessions: [jcc], bikes: [], queue_entries: [jccRow],
       part_timers: [{ user_id: JOUD, name: 'Joud Part', active: true }, { user_id: ANMAR, name: 'Anmar Part', active: true }],
@@ -260,8 +260,10 @@ test.describe('@staff:bookings Tonight\'s crew at the close-out', () => {
     await page.locator('#confirm-modal .confirm-box button').filter({ hasText: /close out/i }).click();
     const dlg = page.locator('#ptc-modal .ptc-box');
     await expect(dlg).toBeVisible();
-    await expect(dlg.locator('.ptc-row')).toHaveCount(1);
-    await expect(page.locator('#ptc-who-0')).toHaveValue(JOUD);
+    // every active part-timer is listed (2026-12-13); the crew's not logged yet comes ticked, Anmar (logged) does not
+    await expect(dlg.locator('.ptc-row')).toHaveCount(2);
+    await expect(dlg.locator(`.ptc-row[data-who="${JOUD}"] input[type=checkbox]`)).toBeChecked();
+    await expect(dlg.locator(`.ptc-row[data-who="${ANMAR}"] input[type=checkbox]`)).not.toBeChecked();
     await expect(page.locator('#ptc-h-0')).toHaveValue('3');                        // 19:00 - 22:00
     await page.locator('#ptc-h-0').fill('3.5');
     await page.locator('#ptc-kind-0').selectOption('2');
