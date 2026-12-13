@@ -19511,3 +19511,21 @@ body.view-staff #tab-satride .sr2-ns-all{height:auto;white-space:normal;text-ali
 .sr2-pop .sr2-pop-f{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;}
 .sr2-pop .sr2-pop-l{font-size:var(--sf-fs-sm);font-weight:600;}
 .sr2-pop .sr2-pop-err{min-height:0;font-size:var(--sf-fs-sm);color:var(--red);}
+/* The Saturday ride, round two (sr3p, 2026-12-13): ride leads, the group balance, bikes set aside */
+#tab-satride .sr3p-g{align-items:flex-start;padding:8px 0;}
+#tab-satride .sr3p-ld{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;}
+#tab-satride .sr3p-chip,.sr3p-pop .sr3p-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--sf-r-pill);background:var(--sf-chip);font-size:var(--sf-fs-xs);font-weight:600;}
+#tab-satride .sr3p-bal{font-size:var(--sf-fs-xs);color:var(--muted);}
+#tab-satride .sr3p-warn,.sr3p-warn{display:inline-flex;align-items:center;gap:5px;font-size:var(--sf-fs-xs);font-weight:600;color:var(--orange);}
+#tab-satride .sr3p-over{border-inline-start:3px solid var(--orange);padding-inline-start:8px;}
+#tab-satride .sr3p-none-h{margin:10px 0 2px;}
+#tab-satride .sr3p-go{width:100%;justify-content:center;margin:0 0 6px;}
+body.view-staff #tab-satride .sr3p-edit,body.view-staff #tab-satride .sr3p-chg,body.view-staff #tab-satride .sr3p-go,.sr3p-pop .sr3p-rm,.sr3p-pop .sr3p-add,.sr3p-pop .sr3p-ab-f .btn-sm{min-height:44px;}
+#tab-satride .sr3p-mine{flex:0 0 auto;}
+.sr3p-pop .sr3p-cur{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:4px;}
+.sr3p-pop .sr3p-cur-li{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.sr3p-pop .sr3p-nm{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;}
+.sr3p-pop .sr3p-nm label{flex:1 0 100%;}
+.sr3p-pop .sr3p-nm input{flex:1 1 160px;min-width:0;min-height:44px;}
+.sr3p-pop .sr3p-ab-f{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
+.sr3p-pop .sr3p-mk-lead{color:var(--green);}
