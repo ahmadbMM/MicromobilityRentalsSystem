@@ -77,6 +77,15 @@ async function rpcCalls(page: Page, name: string, answer: unknown) {
   return calls;
 }
 
+async function rpcSequenceSent(page: Page, name: string, answers: unknown[]) {
+  const calls: unknown[] = [];let i = 0;
+  await page.route(`**/rest/v1/rpc/${name}*`, async (route) => {
+    calls.push(route.request().postDataJSON());
+    await route.fulfill({ status: 200, headers: cors, body: JSON.stringify(answers[Math.min(i++, answers.length - 1)]) });
+  });
+  return calls;
+}
+
 test.describe('@staff:team part-timers', () => {
   test('the address opens the page; a date range adds hours, rides, what we owe and what was paid', async ({ page }) => {
     await boot(page);
@@ -224,6 +233,35 @@ test.describe('@staff:team part-timers', () => {
     await page.locator('#tab-team .pt-person[data-pt="' + DESK + '"]').getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0]).toEqual({ name: 'Sara Desk', category: 'volunteer', place_id: 2 });
+  });
+
+  test('an admin links a staff account to a rider account (2026-12-13): searched, picked, a taken one refused', async ({ page }) => {
+    await boot(page, {
+      part_timer_places: [{ id: 1, name: 'JCC', active: true }],
+      part_timers: [{ user_id: LEAD, name: 'Lead Vol', active: true, place_id: 1, category: 'volunteer' }],
+      customers: [{ id: 'c7', name: 'Lina Rider', phone: '0551234567', email: 'lina@example.com' }, { id: 'c8', name: 'Omar Other', phone: '0559999999', email: 'omar@example.com' }],
+      'rpc:staff_crew_links': [],
+    });
+    const row = page.locator(`#tab-team .pt-person[data-pt="${LEAD}"]`);
+    await expect(row).toContainText('No rider account linked');
+    const link = await rpcSequenceSent(page, 'staff_admin_link_rider', [{ ok: false, error: 'RIDER_TAKEN' }, { ok: true, id: 'c7', name: 'Lina Rider' }]);
+    await rpcCalls(page, 'staff_crew_links', [{ user_id: LEAD, customer_id: 'c7', rider_name: 'Lina Rider', total_hours: 6, night_hours: null }]);
+    await row.getByRole('button', { name: 'Edit' }).click();
+    await page.locator('#jv-alink').click();
+    const dlg = page.locator('#confirm-modal [role="dialog"]');
+    await expect(dlg).toContainText('Link a rider account to Lead Vol');
+    await page.locator('#jv-al-q').fill('zzz');
+    await expect(dlg).toContainText('No rider account found.');
+    await page.locator('#jv-al-q').fill('lina');
+    await expect(dlg.locator('.vm-res-row')).toHaveCount(1);
+    await dlg.getByRole('button', { name: 'Link', exact: true }).click();
+    await expect(page.locator('.toast').last()).toContainText('That rider account is already linked to another staff account.');
+    await dlg.getByRole('button', { name: 'Link', exact: true }).click();
+    await expect(dlg).toHaveCount(0);
+    await expect(row.getByRole('button', { name: 'Unlink rider account' })).toBeVisible();
+    await row.getByRole('button', { name: 'Cancel' }).click();
+    await expect(row).toContainText('Rider account: Lina Rider');
+    expect(link).toEqual([{ p_user: LEAD, p_customer: 'c7' }, { p_user: LEAD, p_customer: 'c7' }]);
   });
 
   test('a database before 20261213240000: the old columns are read and saved, no places, everyone a part-timer', async ({ page }) => {

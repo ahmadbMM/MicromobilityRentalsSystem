@@ -7424,6 +7424,9 @@ what we agreed on previously".
 - `staff.customer_id` is the staff account's own rider account. Only `staff_link_rider(identifier, pwd)` sets it, by running
   `customer_login` (its throttle and lock); a wrong sign-in RETURNS `{ok:false}` so the throttle rows stay. Settings >
   My rider account (`_jvMy*`, beside `renderSettings`; hidden for pii_min). Admins unlink from Team (`staff_unlink_rider(uid)`).
+  Admins also LINK from Team > Part-timers > Edit (`_jvAdminLink*`, rider search `_jvFind`, a local copy of the Volunteers
+  search so neither part lands in the core): `staff_admin_link_rider(uid, customer_id)` (20261213260000), admin only, follows a
+  merged account, refuses one linked to another staff account (RIDER_TAKEN).
 - The JCC/Petromin close-out (`_ptcOpen`, admins) lists every active part-timer (when a kind of work exists) and volunteer
   with the night's hours to tick; tonight's crew comes ticked. Part-timers -> `part_timer_shifts`; volunteers ->
   `staff_crew_volunteer_hours(session, rows)`: `volunteer_hours` with `session_id` NULL and `crew_session_id` = the night,
