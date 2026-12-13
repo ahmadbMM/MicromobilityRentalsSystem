@@ -57183,7 +57183,7 @@ function _sr3wCxPaint(){
     `<button type="button" class="btn-secondary" data-on-click="${_on('_sr3wCxClose')}">${esc(t('closeBtn'))}</button><button type="button" class="${c.k==='move'?'btn-primary':'btn-red'} sr3w-cx-go"${c.busy?' disabled aria-busy="true"':''} data-on-click="${_on('_sr3wCxGo')}">${esc(t(c.k==='move'?'sr3wMvGo':'sr3wCxGo'))}</button>`,'_sr3wCxClose');
 }
 // The riders' message in English and Arabic (the Updates list shows the one of the page's language; WhatsApp takes either).
-function _sr3wDate(d,ar){try{return new Intl.DateTimeFormat(ar?'ar-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));}catch(_){return d;}}
+function _sr3wDate(d,ar){try{return _fmtD(d+'T12:00:00Z',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'},ar?'ar-u-ca-gregory-nu-latn':'en-GB');}catch(_){return d;}}
 function _sr3wMsg(k,from,to,why){
   const w=String(why||'').trim(),tail=w?' '+w:'';
   return k==='move'?{en:`The Saturday ride on ${_sr3wDate(from)} is moved to ${_sr3wDate(to)}. Your place is kept.${tail}`,ar:`نُقلت جولة السبت من ${_sr3wDate(from,1)} إلى ${_sr3wDate(to,1)}. مكانك محفوظ.${tail}`}

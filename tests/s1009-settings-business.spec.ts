@@ -48,7 +48,7 @@ test.describe('@staff:settings business settings', () => {
     await card.locator('#biz-event_seat_max').fill('8');
     await card.locator('#biz-save-limits').click();
     await expect.poll(() => calls.filter((c) => c.name === 'staff_set_biz').length).toBe(1);
-    expect(calls.find((c) => c.name === 'staff_set_biz')!.body).toEqual({ p_patch: { group_ride_max: 3, event_seat_max: 8, jcc_account_cap: null } });
+    expect(calls.find((c) => c.name === 'staff_set_biz')!.body).toEqual({ p_patch: { sat_riders_per_lead: null, group_ride_max: 3, event_seat_max: 8, jcc_account_cap: null } }); // the Saturday ride's riders per lead (sr3p, 2026-12-13) sits first on the card
     await expect.poll(() => page.evaluate('[GROUP_RIDE_MAX,EVENT_SEAT_MAX,JCC_ACCOUNT_CAP]')).toEqual([3, 8, 3]);
   });
 
