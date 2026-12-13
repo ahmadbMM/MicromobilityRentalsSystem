@@ -77,6 +77,8 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
       await expect(hero.locator(sel).first()).toHaveCSS('font-family', /^"?Archivo/);
       await expect(hero.locator(sel).first()).toHaveCSS('font-stretch', '125%');
     }
+    // the numbers lean forward as the logo's do
+    await expect(hero.locator('.t1-cd-c b').first()).toHaveCSS('font-style', /italic|oblique/);
     await page.evaluate(`document.fonts.ready`);
     for (const days of ['126', '999']) {
       // the room each number and label has left inside its cell, clear of the slant: it cuts the top left beside the number and the bottom right beside the label
