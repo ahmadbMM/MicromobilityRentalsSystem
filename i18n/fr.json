@@ -59,6 +59,7 @@
   "logOut": "Se déconnecter",
   "roleAdmin": "Admin",
   "roleFrontDesk": "Accueil",
+  "roleFrontDeskPm": "Accueil (restreint)",
   "roleLeader": "Chef de sortie",
   "roleMechanic": "Mécanicien",
   "roleCashier": "Caissier",

@@ -59,6 +59,7 @@
   "logOut": "Cerrar sesión",
   "roleAdmin": "Admin",
   "roleFrontDesk": "Recepción",
+  "roleFrontDeskPm": "Recepción (restringida)",
   "roleLeader": "Líder de ruta",
   "roleMechanic": "Mecánico",
   "roleCashier": "Cajero",

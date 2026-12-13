@@ -59,6 +59,7 @@
   "logOut": "Sair",
   "roleAdmin": "Admin",
   "roleFrontDesk": "Recepção",
+  "roleFrontDeskPm": "Recepção (restrita)",
   "roleLeader": "Líder do passeio",
   "roleMechanic": "Mecânico",
   "roleCashier": "Caixa",
