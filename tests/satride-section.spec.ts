@@ -328,7 +328,7 @@ test.describe('@staff:satride the Saturday ride, a section of its own', () => {
     await shot(page, 'morning');
   });
 
-  test('Morning: a walk-up is added as the Add rider dialog adds, then checked in', async ({ page }) => {
+  test('Morning: a walk-in is added as the Add rider dialog adds, then checked in', async ({ page }) => {
     const q = rows(TODAY);
     await boot(page, [sess(TODAY)], q);
     await open(page);
@@ -340,17 +340,18 @@ test.describe('@staff:satride the Saturday ride, a section of its own', () => {
       return r.fulfill({ status: 201, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(l) });
     });
     const w = wire(page, q);
-    await sec(page).locator('.sr2-pick .sr2-walk').click();
+    await sec(page).locator('.sr2-pick .sr3k-walk').click(); // the Saturday walk-in (sr3k, 2026-12-13; tests/sr3k-walk.spec.ts)
     const pop = page.locator('#confirm-modal .sr2-pop');
-    await expect(pop.locator('#sr2-wk-go')).toBeDisabled();
+    await expect(pop.locator('#sr3k-go')).toBeDisabled();
     await pop.locator('#sr2-wk-q').fill('Walid');
     await pop.locator('.sr2-pop-row', { hasText: 'Walid Walkup' }).click();
+    await pop.locator('.sr2-seg .sr2-opt', { hasText: 'No' }).first().click();
     await pop.locator('.sr2-seg .sr2-opt', { hasText: 'Road' }).first().click();
     await pop.locator('.sr2-seg .sr2-opt', { hasText: /^Int/ }).click();
-    await pop.locator('#sr2-wk-go').click();
+    await pop.locator('#sr3k-go').click();
     await expect.poll(() => posts.length).toBe(1);
-    expect(posts[0]).toMatchObject({ customer_id: 'c20', session_id: TODAY, status: 'waiting', approval: 'approved', ride_group: 'int', walk_in: false });
-    await expect.poll(() => w.find((x) => x.t === 'rpc:staff_checkin')?.body).toMatchObject({ p_booking_id: posts[0].id, p_type: 'Road' });
+    expect(posts[0]).toMatchObject({ customer_id: 'c20', session_id: TODAY, status: 'waiting', approval: 'approved', ride_group: 'int', walk_in: false, type_preference: 'Road' });
+    await expect.poll(() => w.find((x) => x.t === 'rpc:staff_checkin')?.body).toMatchObject({ p_booking_id: posts[0].id });
     await expect(pop).toHaveCount(0);
     await expect(page.locator('#comm-add-modal .modal-box')).toHaveCount(0);
   });

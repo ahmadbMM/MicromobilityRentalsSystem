@@ -543,7 +543,7 @@ export const STAFF_PARTS = {
   chat: ['renderChat'], // 2026-11-20: Chat (/chat) - the Community chat's staff page: the room live, edit, delete, keep, mute, the team's box; the rail's number stays in the core
   codeacc: ['_scbOpen'], // 2026-12-09: Accounts by ride code - a report builder over every Saturday ride's ride-code bookings and their accounts (the Ride codes panel, Reports)
   bikeprice: ['_bprOpen'], // 2026-12-03: Bike types and prices - every session's bike types, sizes and prices (Reports card, Sessions head)
-  satride: ['renderSatRide'], // 2026-12-12: the Saturday ride (/saturday-ride) - the ride's own section: requests, the list, the morning's check-in, the results; every write is the desk's own
+  satride: ['renderSatRide', '_sr3kWalkOpen'], // 2026-12-13: the ride's own walk-in, from Bookings too; 2026-12-12: the Saturday ride (/saturday-ride) - the ride's own section: requests, the list, the morning's check-in, the results; every write is the desk's own
   surveys: ['renderSurveys'], // 2026-12-08: Surveys (/surveys) - the list, the editor (questions, texts, settings, the phone preview), the results and their exports
   merch: ['renderMerch', '_mrbOpen'], // 2026-12-03: the merch report builder, from a Reports card too; 2026-12-02: Merch (/merch-orders) - the MMC x KAUST collection's orders (proof, approve, reject, handed over), stock and settings; the rail's number stays in the core
   custombike: ['renderCustomBikes'], // 2026-12-01: Custom bikes (/custom-bikes) - the website's custom bike requests: the list, a request's two orders, its status and note, the copied sheets; the rail's number stays in the core

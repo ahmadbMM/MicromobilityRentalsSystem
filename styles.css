@@ -19449,10 +19449,10 @@ body.view-staff #tab-satride .sr2-ns-all{height:auto;white-space:normal;text-ali
 @media(min-width:1181px){
   #tab-satride .sr2-cols{grid-template-columns:minmax(0,1fr) 300px;gap:20px;}
   #tab-satride .sr2-head,#tab-satride .sr2-row{display:grid;grid-template-columns:var(--sr2-g);align-items:center;padding-inline:0 8px;}
-  #tab-satride .sr2-st-requests{--sr2-g:4px minmax(120px,1fr) 80px 56px 44px 44px 56px 0 252px;}
-  #tab-satride .sr2-st-list{--sr2-g:4px minmax(130px,1.5fr) minmax(84px,1fr) 60px 60px 124px 0 156px;}
-  #tab-satride .sr2-st-morning{--sr2-g:4px minmax(100px,1fr) 262px 56px 80px 36px 136px;}
-  #tab-satride .sr2-st-after{--sr2-g:4px minmax(130px,1.5fr) minmax(84px,1fr) 60px 60px 130px 0 40px;}
+  #tab-satride .sr2-st-requests{--sr2-g:4px 40px minmax(120px,1fr) 80px 56px 44px 44px 56px 0 252px;}
+  #tab-satride .sr2-st-list{--sr2-g:4px 40px minmax(130px,1.5fr) minmax(84px,1fr) 60px 60px 124px 0 156px;}
+  #tab-satride .sr2-st-morning{--sr2-g:4px 40px minmax(100px,1fr) 262px 56px 80px 36px 136px;}
+  #tab-satride .sr2-st-after{--sr2-g:4px 40px minmax(130px,1.5fr) minmax(84px,1fr) 60px 60px 130px 0 40px;}
   #tab-satride .sr2-st-requests .sr2-mk-n,#tab-satride .sr2-st-requests .sr2-mk-miss{display:none;}
   #tab-satride .sr2-bfp{min-width:36px;}
   #tab-satride .sr2-head,#tab-satride .sr2-row{column-gap:8px;}
@@ -19485,10 +19485,37 @@ body.view-staff #tab-satride .sr2-ns-all{height:auto;white-space:normal;text-ali
 @media(min-width:1181px) and (max-width:1399px){
   #tab-satride .sr2-cols{grid-template-columns:minmax(0,1fr) 280px;gap:16px;}
   #tab-satride .sr2-c-h,#tab-satride .sr2-hb-h{display:none;}
-  #tab-satride .sr2-st-requests{--sr2-g:4px minmax(110px,1fr) 80px 44px 44px 56px 0 252px;}
-  #tab-satride .sr2-st-list{--sr2-g:4px minmax(130px,1.5fr) minmax(84px,1fr) 60px 124px 0 156px;}
-  #tab-satride .sr2-st-morning{--sr2-g:4px minmax(90px,1fr) 262px 80px 36px 136px;}
-  #tab-satride .sr2-st-after{--sr2-g:4px minmax(130px,1.5fr) minmax(84px,1fr) 60px 130px 0 40px;}
+  #tab-satride .sr2-st-requests{--sr2-g:4px 40px minmax(110px,1fr) 80px 44px 44px 56px 0 252px;}
+  #tab-satride .sr2-st-list{--sr2-g:4px 40px minmax(130px,1.5fr) minmax(84px,1fr) 60px 124px 0 156px;}
+  #tab-satride .sr2-st-morning{--sr2-g:4px 40px minmax(90px,1fr) 262px 80px 36px 136px;}
+  #tab-satride .sr2-st-after{--sr2-g:4px 40px minmax(130px,1.5fr) minmax(84px,1fr) 60px 130px 0 40px;}
+}
+/* the booking's number (sr3k, 2026-12-13): beside the name on a phone and a tablet, its own first column on the table */
+#tab-satride .sr3k-no{flex:none;font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;}
+.sr2-pop .sr3k-no{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;}
+#tab-satride .sr3k-c-no{display:none;}
+@media(min-width:1181px){
+  #tab-satride .sr3k-c-no{display:flex;align-items:center;min-width:0;}
+  #tab-satride .sr3k-c-no .sr3k-no{font-size:var(--sf-fs-sm);}
+  #tab-satride .sr2-l1>.sr3k-no{display:none;}
+}
+/* the Saturday walk-in (sr3k): the toolbar's button on a computer and a tablet, the floating one on a phone */
+.sr3k-pop .sr3k-body{flex:1 1 auto;min-height:0;overflow-y:auto;}
+.sr3k-pop .modal-title{display:flex;align-items:baseline;gap:8px;}
+.sr3k-pop .sr3k-ride{font-size:var(--sf-fs-sm);font-weight:500;color:var(--muted);}
+.sr3k-pop .sr3k-mode{display:flex;margin:0 0 10px;}
+.sr3k-pop .sr3k-mode .sr2-opt{flex:1 1 0;}
+.sr3k-pop .sr3k-h input{max-width:120px;}
+.sr3k-pop .sr3k-dup:empty{display:none;}
+.sr3k-pop .sr3k-dup{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--orange);border-radius:var(--sf-r-ctl);font-size:var(--sf-fs-sm);}
+.sr3k-pop .sr3k-ci{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--sf-fs-sm);font-weight:600;cursor:pointer;}
+.sr3k-pop .sr3k-ci input{width:20px;height:20px;margin:0;}
+body.view-staff .sr3k-pop .sr3k-open{min-height:36px;}
+@media (pointer:coarse){body.view-staff .sr3k-pop .sr3k-open{min-height:44px;}}
+@media(max-width:767px){
+  #tab-satride .sr3k-walk{display:none;}
+  body.view-staff #tab-satride .sr2-st-morning:has(.sr3k-fab-row) .sr2-row{padding-inline-end:52px;}
+  body.view-staff #tab-satride .sr2-st-morning:has(.sr3k-fab-row) .sr2-main{padding-bottom:56px;}
 }
 /* the Ride codes panel, as on Bookings */
 #tab-satride .sr2-codes .ptn-panel{margin:0;padding:10px 12px;border:1px solid var(--sf-line);border-inline-start:3px solid var(--green);border-radius:var(--sf-r-card);background:var(--sf-card);}
