@@ -78,8 +78,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     # Shards take 6-12 minutes and a slow runner passes 15: on 2026-11-06 three runs in a row lost a shard to the
-    # limit while it was still finishing tests, so main did not deploy.
-    timeout-minutes: 25
+    # limit while it was still finishing tests, so main did not deploy. 2026-12-13: shards now take 17-24 minutes and chromium 1
+    # was cut off at 25 twice running (run 49131535706, still passing), so main did not deploy again: 35.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
