@@ -3651,6 +3651,20 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   scores of `RG_LOW` or under said); the reports, each only for an account the Reports section would show it to.
 - **An account with `satride` and not `queue`**: the page opens and reads; the database still decides each write by
   its own section rules (`_staff_mod`), which know `queue_entries` as Bookings'.
+- **Round two, leads and bikes (sr3p, 2026-12-13, migration 20261213210000)**: `sat_ride_leads` (RLS on, no policy, no
+  grant; riders never read it) through `staff_sr3p_leads` (the ride's leads, the staff accounts to pick from by Team name,
+  the caller's id) and `staff_sr3p_set_leads` (a group's whole list: `{u}` staff, `{c}` rider, `{n}` typed name). The card
+  "Ride leads" on Requests and List (`_sr3pCardHtml`): each group's leads and its balance, approved riders against leads,
+  warned (never blocked) past Settings > Business `sat_riders_per_lead` (default 15; a biz key, so no digits). The pick
+  (`_sr3pPickOpen`): Staff / Rider (riders this ride marked as ride lead, `ledAt`, first) / Name, saved at each tap. A staff
+  account that leads a group opens List and Morning on it (`_sr3pMine`, the "My group / All" pills, per ride on the
+  device). "Set aside bikes" on List (`_sr3pPlan`, `staff_sr3p_set_aside`): each approved waiting rider not on their own
+  bike and holding none gets the lowest-numbered free bike of their type (Any: an adult bike) and fitted size (`_bikeFits`;
+  free = available, no service that day, not held that day), hardest to fit first; held as Reserve bike holds one
+  (`assigned_bike_id`, the bike stays available) so the Morning row reads "Bike 23" (`_sr2BikeTxt` -> `_sr3pRowBike`) and
+  `staff_checkin` claims it with no bike sent. Those left are listed as "No bike set aside"; Change picks one by hand
+  (fitting sizes, then all sizes, or No bike). The prep sheet's print adds the leads and the bikes in number order.
+  Without `staff_sr3p_leads` none of it shows. Spec: tests/sr3p-satride.spec.ts.
 - Spec: tests/satride-section.spec.ts (`@staff:satride`).
 
 ## The Waitlist is a section of its own (2026-11-09)
