@@ -3680,7 +3680,27 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   `#12` (`queueNum`) beside the name on a phone and a tablet, the table's first column (sorts, `no`), the decision card,
   the late cancellations, Give the place and the walk-in's list; the search already finds `#12` or `12`; the Saturday
   roster's # column is the booking number. Staff-only: riders still see theirs after Publish (`_satNumOk`).
-- Spec: tests/satride-section.spec.ts (`@staff:satride`), tests/sr3k-walk.spec.ts.
+- **Round two, sr3a (the owner's picks of 2026-12-13; `_sr3a*`, `.sr3a-*`, keys `sr3a*`; one-line hooks in renderSatRide,
+  `_sr2SideHtml`, `_sr2RatingsHtml`, `_sr2ToolbarHtml` and the core's `_incPaint`; no migration).** The **Board** (Morning
+  toolbar, from 641px; a phone's Morning is its own board): `#sr3a-board` on `body` (z `--z-float`, under the dialogs), the
+  figures in large type and Not here yet, repainted by every section paint (`_sr3aSync`) and every 20 s; Close or Escape.
+  **On the ride** (`_sr3aRideHtml`, top of Morning and After, today between the start and `_sr2Fin`): started at, minutes
+  riding (ticking, stopped at Everyone back), each group's checked-in riders and leads (`_sr3aLeads(s)`: [] until the
+  ride-leads list is wired, then the per-booking ride-lead mark `ledAt`), Record incident (a centred list of the
+  checked-in riders, then the desk's own `_incOpen` by a built name), Everyone back (asked once; staff_options row
+  `sr3a_back` = [{sid, at, by}], the last 60). A phone draws it as one line (title, minutes, two icon buttons; the groups
+  open from the title, `S._sr3aRO`). **After**: the ride's incidents (`_incNeed('session_id')`, each opens `_incOpen`);
+  Send to Care on each low score (`staff_care_open(customer, entry, 'manual', what they said)`; Sent to Care from
+  `_crMkOf`, `S._crRows` or this device; hidden without `_editOk('care')` or the function); Last 12 Saturday rides (HTML
+  bars: checked in, show rate, first-timers, members; from the device's year of bookings, `_sr3aSeen`); First-timers to
+  invite and Regulars who are not members (3+ checked-in Saturday rides: `staff_sat_records` + this one, else the
+  device's count), each with WhatsApp's join-the-community message (`SR3A_JOIN`, a copy of People > New nationalities'
+  `NN_INV_MSG`, kept out of the desk core: change both) and the team's shared Invited mark (`natnew_inv`); last month's
+  first-timers who are members now; Share the day (`_sr3aDraw`: a 1080 PNG, no names; the share sheet with a file, else a
+  download). iPad (n25): from 641 to 1180px the panel is 256px, List and After leave the height out (the size is on the
+  bike chip) and After's tick-and-time pill drops its word, so a row's menu stays on its first line; a touch screen from
+  641px makes every control in the section 44px. Spec: tests/sr3a-after.spec.ts.
+- Spec: tests/satride-section.spec.ts (`@staff:satride`), tests/sr3k-walk.spec.ts, tests/sr3a-after.spec.ts, tests/sr3r-requests.spec.ts, tests/sr3p-satride.spec.ts, tests/sr3m-morning.spec.ts, tests/sr3w-satride-round2.spec.ts.
 
 ## The Waitlist is a section of its own (2026-11-09)
 
