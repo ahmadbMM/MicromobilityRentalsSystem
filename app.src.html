@@ -59697,13 +59697,19 @@ const SECTION_KEY={satride:'sr2Title',forgotpw:'pwfTitle',reports:'tabReports',d
 function _sectionName(k){return k==='website'?'micromobility.sa':t(SECTION_KEY[k]||k);}
 // An account's section lists, with the Vendors section's id before 2026-10-03 ('fnb') read as today's.
 // Customers and Community are one section, People, since 2026-11-06 (id 'community'): a list naming either names it.
-function _modIds(a){if(!Array.isArray(a))return null;const l=a.map(x=>x==='fnb'?'vendors':x==='customers'?'community':x);if(l.includes('queue')&&!l.includes('sessions'))l.push('sessions');if(l.includes('queue')&&!l.includes('lockers'))l.push('lockers');if(l.includes('queue')&&!l.includes('waitlist'))l.push('waitlist');if(l.includes('queue')&&!l.includes('safety'))l.push('safety');if(l.includes('queue')&&!l.includes('forgotpw'))l.push('forgotpw');if(l.includes('community')&&!l.includes('badgereq'))l.push('badgereq');if(l.includes('community')&&!l.includes('ask'))l.push('ask');if(l.includes('community')&&!l.includes('testimonials'))l.push('testimonials');if(l.includes('community')&&!l.includes('chat'))l.push('chat');if(l.includes('community')&&!l.includes('market'))l.push('market');if(l.includes('community')&&!l.includes('results'))l.push('results');if(l.includes('cashier')){if(!l.includes('store'))l.push('store');if(!l.includes('payments'))l.push('payments');if(!l.includes('custombikes'))l.push('custombikes');}return l.filter((x,i)=>l.indexOf(x)===i);} // a list naming Bookings names Sessions (a view of it until 2026-11-06); one naming People names Badge requests (a part of it until 2026-11-08) and Ask (2026-11-13: it comes with People); one naming Bookings names the Waitlist (a view of it until 2026-11-09)
+// '-forgotpw' / '-custombikes' (2026-12-13): a list naming Bookings or Sales with Forgot password or Custom bikes switched
+// off. The marker stays in what _modIds gives back, so a list read again (cq_access) keeps the section off.
+function _modIds(a){if(!Array.isArray(a))return null;const off=a.filter(x=>typeof x==='string'&&x[0]==='-').map(x=>x.slice(1)),l=a.map(x=>x==='fnb'?'vendors':x==='customers'?'community':x).filter(x=>!off.includes(x));if(l.includes('queue')&&!l.includes('sessions'))l.push('sessions');if(l.includes('queue')&&!l.includes('lockers'))l.push('lockers');if(l.includes('queue')&&!l.includes('waitlist'))l.push('waitlist');if(l.includes('queue')&&!l.includes('safety'))l.push('safety');if(l.includes('queue')&&!l.includes('forgotpw')&&!off.includes('forgotpw'))l.push('forgotpw');if(l.includes('community')&&!l.includes('badgereq'))l.push('badgereq');if(l.includes('community')&&!l.includes('ask'))l.push('ask');if(l.includes('community')&&!l.includes('testimonials'))l.push('testimonials');if(l.includes('community')&&!l.includes('chat'))l.push('chat');if(l.includes('community')&&!l.includes('market'))l.push('market');if(l.includes('community')&&!l.includes('results'))l.push('results');if(l.includes('cashier')){if(!l.includes('store'))l.push('store');if(!l.includes('payments'))l.push('payments');if(!l.includes('custombikes')&&!off.includes('custombikes'))l.push('custombikes');}return l.filter((x,i)=>l.indexOf(x)===i);} // a list naming Bookings names Sessions (a view of it until 2026-11-06); one naming People names Badge requests (a part of it until 2026-11-08) and Ask (2026-11-13: it comes with People); one naming Bookings names the Waitlist (a view of it until 2026-11-09)
 // What _modIds adds back to a list that names the section's parent (Sessions, Lockers and the Waitlist with Bookings, Badge
 // requests with People). The database's staff_set_access knows only its own list of sections (none of these four on
 // 2026-11-09), so the Team page sends them only without their parent, where the database's refusal says so; with it they
 // would cost nothing to drop, since they come back on every read.
 const _MOD_PARENT={forgotpw:'queue',sessions:'queue',lockers:'queue',waitlist:'queue',safety:'queue',badgereq:'community',ask:'community',testimonials:'community',results:'community',chat:'community',market:'community',store:'cashier',payments:'cashier',custombikes:'cashier'}; // Chat (2026-11-20) comes with People too // the Store and Payments (2026-11-10) come with Sales
-function _modSend(a){return Array.isArray(a)?a.filter(x=>!(_own(_MOD_PARENT,x)&&a.includes(_MOD_PARENT[x]))):a;}
+// Forgot password and Custom bikes can be switched off while their parent stays on: the list then carries '-forgotpw' /
+// '-custombikes' (staff_set_access takes them, _staff_mod refuses the section, migration 20261213170000).
+const _MOD_OPT=['forgotpw','custombikes'];
+// secs: the role's sections; a marker goes only for a section the role has (Team's Save passes them).
+function _modSend(a,secs){if(!Array.isArray(a))return a;const l=a.filter(x=>typeof x==='string'&&x[0]!=='-'),out=l.filter(x=>!(_own(_MOD_PARENT,x)&&l.includes(_MOD_PARENT[x])));if(Array.isArray(secs))_MOD_OPT.forEach(k=>{if(secs.includes(k)&&l.includes(_MOD_PARENT[k])&&!l.includes(k))out.push('-'+k);});return out;}
 function _viewOk(tab){return !Array.isArray(S._myView)||S._myView.includes(tab);}
 // Settings is every account's own page (_deskTabOk opens it to all) and is never one of the
 // sections an edit list names, so an account with a list (the Owner's is empty) could open its
@@ -60969,7 +60975,7 @@ function renderTeam(){
   </div>`;
   const acct=a=>{
     const d=T.edit[a.user_id]||{role:a.role,view:_modIds(a.modules_view),edit:_modIds(a.modules_edit)};
-    const secs=_roleTabs(d.role).filter(k=>k!=='custombikes'); // Custom bikes has no chip of its own: it is Sales' (_tmFollow)
+    const secs=_roleTabs(d.role); // Custom bikes has its own chip since 2026-12-13 (it comes on with Sales, and can be switched off)
     const inV=k=>_tmSees(d.view,k,d.role),inE=k=>!Array.isArray(d.edit)||d.edit.includes(k);
     const dis=a.is_me?' disabled':'';
     const chip=(kind,k,on)=>`<button type="button" class="toggle-btn tm-chip${on?' active':''}" aria-pressed="${on}" data-sec="${kind}:${k}"${dis} data-on-click="${_on("_tmToggle",a.user_id,kind,k)}">${esc(_sectionName(k))}</button>`;
@@ -62139,15 +62145,16 @@ function _tmToggle(uid,kind,k){
   const d=_tmDraft(uid);if(!d)return;
   const secs=_roleTabs(d.role);
   const list=Array.isArray(d[kind])?[...d[kind]]:(kind==='edit'&&Array.isArray(d.view)?[...d.view]:secs.filter(x=>x!=='satride'||d.role==='admin'));
-  const i=list.indexOf(k);if(i>=0)list.splice(i,1);else list.push(k);
+  const i=list.indexOf(k);if(i>=0)list.splice(i,1);else{list.push(k);_MOD_OPT.forEach(c=>{if(_MOD_PARENT[c]===k&&secs.includes(c)&&!list.includes(c))list.push(c);});}
   d[kind]=_tmFollow(list,secs);if(kind==='view'&&Array.isArray(d.edit))d.edit=_tmFollow([...d.edit],secs);_tmNorm(d);renderTeam();
 }
 // Custom bikes (2026-12-01) is opened and changed by whoever opens and changes Sales, as the database reads it
 // (_staff_mod('cashier')): it has no chip on the Team page, and a list holds it exactly when it holds Sales. So taking
 // Sales off an account never leaves a section behind that staff_set_access does not know and would refuse.
+// Since 2026-12-13 (the user: "let me switch those off separately") Custom bikes and Forgot password have chips of their own:
+// switching Sales or Bookings on brings them on (_tmToggle), switching it off takes them off, and each can then be taken off alone.
 function _tmFollow(list,secs){
-  const i=list.indexOf('custombikes'),want=list.includes('cashier')&&secs.includes('custombikes');
-  if(want&&i<0)list.push('custombikes');else if(!want&&i>=0)list.splice(i,1);
+  _MOD_OPT.forEach(k=>{const i=list.indexOf(k);if(i>=0&&!list.includes(_MOD_PARENT[k]))list.splice(i,1);});
   return list;
 }
 function _tmRole(uid,v){const d=_tmDraft(uid);if(!d)return;const was=d.role;d.role=_roleNorm(v,'frontdesk');if(d.role==='owner')d.edit=[];else if(was==='owner')d.edit=null;_tmNorm(d);renderTeam();} // leaving Owner: its empty change list goes, the new role changes everything it opens, as _tmPreset (bug hunt 2026-11-18) // an owner reads everything and changes nothing, until the admin ticks a section
@@ -62181,7 +62188,7 @@ async function _tmSave(uid){
   if(!await askConfirm({title:what,body:_scYAccBody(a,d),confirmLabel:t('saveBtn'),confirmClass:d.role==='admin'&&a.role!=='admin'?'btn-red':'btn-primary'}))return;
   if(!await _pinApprove(what))return;
   const lv=_tmLists(d);
-  const r=await sb.rpc('staff_set_access',{p_user:uid,p_role:d.role,p_view:_modSend(lv.view),p_edit:_modSend(lv.edit)}); // the sections _modIds derives stay off the wire
+  const r=await sb.rpc('staff_set_access',{p_user:uid,p_role:d.role,p_view:_modSend(lv.view,_roleTabs(d.role)),p_edit:_modSend(lv.edit,_roleTabs(d.role))}); // the sections _modIds derives stay off the wire
   if(_writeErr(r,'staff access'))return;
   const pc=_tmCapsOut(uid,d);
   if(pc){ // what the account may do besides its sections (2026-10-09)
@@ -85181,7 +85188,7 @@ function _paCapsTxt(x){
   return[['can_export','capExport',0],['can_see_costs','capCosts',1],['can_refund','capRefund',1],['can_undo','capUndo',0],['can_see_pii_unmasked','capPii',0]]
     .filter(([k,,d])=>typeof c[k]==='boolean'?c[k]:!!d).map(([,l])=>t(l)).join(', ')||'—';
 }
-function _paSecsTxt(x){const v=_modIds(x.modules_view);return v?v.map(k=>t(SECTION_KEY[k]||k)).join(', '):t('piiAllSections');}
+function _paSecsTxt(x){const v=_modIds(x.modules_view);return v?v.filter(k=>k[0]!=='-').map(k=>t(SECTION_KEY[k]||k)).join(', '):t('piiAllSections');}
 function _paReviewHtml(){
   const A=_paS(),rv=(S.staffOptions||{})['biz.access_review'],at=rv&&rv.at?Date.parse(rv.at):0,due=!at||Date.now()-at>91*864e5;
   if(A.team===null){A.team='busy';setTimeout(_paTeamLoad,0);}

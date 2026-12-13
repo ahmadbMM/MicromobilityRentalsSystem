@@ -247,13 +247,28 @@ test.describe('@staff:custombikes the section', () => {
 });
 
 test.describe('@build custom bikes', () => {
-  test('on the Team page it has no chip of its own: a list holds it exactly when it holds Sales', async ({ page }) => {
+  test('on the Team page it has a chip of its own (2026-12-13): on with Sales, and it can be switched off alone', async ({ page }) => {
     await staff(page, { items: [], calls: [] });
     const follow = (list: string[]) => page.evaluate(`_tmFollow(${JSON.stringify(list)},['queue','cashier','custombikes','workshop'])`);
-    expect(await follow(['queue', 'custombikes', 'workshop'])).toEqual(['queue', 'workshop']); // Sales taken off: nothing the database does not know is left
-    expect(await follow(['queue', 'cashier'])).toEqual(['queue', 'cashier', 'custombikes']);
+    expect(await follow(['queue', 'custombikes', 'workshop'])).toEqual(['queue', 'workshop']); // Sales taken off: Custom bikes goes with it
+    expect(await follow(['queue', 'cashier'])).toEqual(['queue', 'cashier']); // switched off alone, it stays off
     expect(await follow(['queue', 'cashier', 'custombikes'])).toEqual(['queue', 'cashier', 'custombikes']);
     expect(await page.evaluate(`_modSend(_tmFollow(['queue','workshop','custombikes'],['queue','cashier','custombikes','workshop']))`)).toEqual(['queue', 'workshop']);
+    // the wire: on with its parent says nothing, off says '-custombikes' / '-forgotpw'
+    expect(await page.evaluate(`_modSend(['queue','forgotpw','cashier','custombikes'])`)).toEqual(['queue', 'cashier']);
+    expect(await page.evaluate(`_modSend(['queue','cashier'],_roleTabs('frontdesk'))`)).toEqual(['queue', 'cashier', '-forgotpw', '-custombikes']);
+    expect(await page.evaluate(`_modSend(['queue','cashier'])`)).toEqual(['queue', 'cashier']); // no role named: no marker
+    expect(await page.evaluate(`_modSend(['queue'],_roleTabs('leader'))`)).toEqual(['queue']); // a role without the section: no marker
+    // read back, the marker keeps the section off, also on a second read (the cached cq_access)
+    const v = await page.evaluate(`_modIds(['queue','cashier','-forgotpw','-custombikes'])`) as string[];
+    expect(v).not.toContain('forgotpw');
+    expect(v).not.toContain('custombikes');
+    expect(v).toContain('waitlist');
+    expect(v).toContain('lockers');
+    expect(await page.evaluate(`JSON.stringify(_modIds(_modIds(['queue','cashier','-forgotpw','-custombikes'])))`)).toBe(JSON.stringify(v));
+    expect(await page.evaluate(`(()=>{setStaffRole('frontdesk');_accessSet({modules_view:['queue','cashier','-forgotpw','-custombikes'],modules_edit:['queue','cashier','-forgotpw','-custombikes']},'u1');const r=[_deskTabOk('custombikes'),_deskTabOk('waitlist'),_deskTabOk('lockers'),_deskTabOk('cashier')];setStaffRole('admin');return r;})()`)).toEqual([false, true, true, true]);
+    // the Team toggle: switching Sales on brings Custom bikes back on
+    expect(await page.evaluate(`(()=>{const T=_tm();T.accts=[{user_id:'x',email:'x@x.x',role:'frontdesk',modules_view:['queue'],modules_edit:['queue']}];T.more={x:{}};T.edit={};_tmDraft('x');_tmToggle('x','view','cashier');return _tm().edit.x.view.includes('custombikes');})()`)).toBe(true);
   });
 
   test('the migration: the table is closed, every callable function is definer with its search_path, and only the website’s is open to anon', () => {
