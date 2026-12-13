@@ -14710,15 +14710,15 @@ async function _friAsk(){
   return r.data===true;
 }
 // 2026-12-13, the user: "whenever a non communtiy members when he clicks a community session to register show the him the
-// community application button as we used to do": the Friday Ride is a members' ride again, so a rider who is not a member
-// gets the members pop-up (Apply for MicroMobility's Community Membership) first, and a member without the tag the lock.
+// community application button as we used to do", then "allow the friday tag even if no community tag to enter the friday
+// ride and book it" (20261213190000): a holder of the tag books it, member or not; anyone else who is not a member gets the
+// members pop-up (Apply for MicroMobility's Community Membership), and a member without the tag the tag's lock.
 async function _friGate(){
-  const m=await commAccess();
-  if(m===null){_errNote(t('errConnection'),1);return false;}
-  if(m===false){showCommMembersModal(true);return false;}
   const a=await _friAsk();
   if(a===true)return true;
-  if(a===null)_errNote(t('errConnection'),1);else _friLockModal();
+  if(a===null){_errNote(t('errConnection'),1);return false;}
+  const m=await commAccess();
+  if(m===null)_errNote(t('errConnection'),1);else if(m===false)showCommMembersModal(true);else _friLockModal();
   return false;
 }
 function _friLockModal(){
@@ -17202,7 +17202,9 @@ async function selectEvent(ev,after){ // after: what a parked link opens next (_
   // The ride itself is never named here: somebody who is not a member is told the rides are
   // invite-only and how to ask, not which ride is on. A check that failed says so (2026-10-05).
   let _pass=ev==='community'&&S._evPass==='community';S._evPass=null;S._evOpenOnly=false;
-  // A Friday Ride tag holder who is not a member no longer comes in: the ride is a members' one again (2026-12-13, _friGate).
+  // A Friday Ride tag holder who is not a member comes into Experiences too, to the dates open to them (the user, 2026-12-10,
+  // and again 2026-12-13: "allow the friday tag even if no community tag to enter the friday ride and book it")
+  if(!_pass&&ev==='community'&&allSessions().some(x=>_isFri(x)&&_sessShown(x)&&!_sessPastDay(x))&&(await commAccess())===false&&(await _friAsk())===true)_pass=true; // a date open to everyone inside Experiences (the KAUST Triathlon, 2026-11-22)
   if(!_pass&&(ev==='community'||ev==='runher'||(ev==='arena'&&!_openToAll(_vlSoon('arena'))))&&!(await _commGate(ev!=='community')))return;
   if(_pass)S._evOpenOnly=(await commAccess())!==true; // not a member: only the dates open to everyone are listed // Run for Her is members only, the same gate; the Arena Heros race as its session says (open to all since 2026-11-02)
   if(ev==='petromin'&&!(await _pmGate()))return; // Petromin Days: the Petromin tag (2026-10-12)
