@@ -195,6 +195,8 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       // the distance leaderboards (20261127180000): empty boards unless a spec gives an answer, and no 404 in the console
       // (Analytics > Leaderboard asks the staff board on every paint); tests/distance-leaderboards.spec.ts
       if (body === undefined && rpc[1] === 'staff_distance_board') body = [];
+      // the Saturday ride section's turnout target and last-ride notes (20261213200000): none unless a spec gives an answer, and no 404 in the console; tests/sr3r-requests.spec.ts
+      if (body === undefined && rpc[1] === 'staff_sat_req_extras') body = null;
       if (body === undefined && rpc[1] === 'distance_board') body = { ok: true, rows: [], near: [], hits: null, me: {} };
       // the Results section (20261208160000): no places on any board unless a spec gives an answer (My results asks it); tests/results-section.spec.ts
       if (body === undefined && rpc[1] === 'my_board_places') body = { ok: true, gender: null, member: false, places: [] };
