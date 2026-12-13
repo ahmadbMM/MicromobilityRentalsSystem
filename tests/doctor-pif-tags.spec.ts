@@ -73,8 +73,8 @@ test.describe('@staff:tags The Medical doctor and PIF & subsidiaries tags', () =
     await expect(pif).toHaveCSS('background-color', WHITE);
     await expect(pif).toHaveCSS('border-top-color', GOLD);
     await expect(pif).toHaveAttribute('title', 'PIF & subsidiaries · NEOM');
-    await expect(pif).toContainText('NEOM');
-    expect(await pif.locator('img').evaluate((im: HTMLImageElement) => im.complete && im.naturalWidth > 0)).toBe(true);
+    await expect(pif.locator('.colg-mk img')).toHaveAttribute('src', /\/assets\/co\/neom\.png$/); // NEOM's own logo in place of its name since 2026-12-13 (the user)
+    expect(await pif.locator('img.tag-img-pif').evaluate((im: HTMLImageElement) => im.complete && im.naturalWidth > 0)).toBe(true);
     // no company: the logo alone
     const none = nameRow(page, 'Omar Nocompany').locator('.am-chip.tag-brand', { has: page.locator('img.tag-img-pif') });
     await expect(none).toHaveAttribute('title', 'PIF & subsidiaries');

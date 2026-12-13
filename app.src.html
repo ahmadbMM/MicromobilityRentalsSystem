@@ -42953,6 +42953,15 @@ const _PRO_SVG={
 // banks for the Banker tag (the user picked "Staff pick the bank" on the pick page, 2026-11-26).
 const PIF_COS=['PIF','NEOM','ROSHN','Red Sea Global','Qiddiya','Diriyah Company','New Murabba','Riyadh Air','Sela','Elm','stc',"Ma'aden",'SAMI','Savvy Games Group','Saudi Electricity','Humain'];
 const BANK_COS=['Al Rajhi Bank','Saudi National Bank (SNB)','Riyad Bank','SAB','Banque Saudi Fransi','Arab National Bank','Alinma Bank','Bank Albilad','Bank Aljazira','Saudi Investment Bank','Gulf International Bank','Saudi Central Bank (SAMA)'];
+// Each listed company's and bank's own logo, beside the PIF or Banker tag wherever its holder's company shows (the user,
+// 2026-12-13: "in the pif tag when a company name is chosen make sure to extract all pif companies logos and save them to
+// add them besides the tag ... do the same thing to banker tag"): assets/co/<file>.png, each taken from the logo on the
+// company's Wikipedia page, trimmed and 48px high. PIF has none here (the tag's own mark is PIF's); a name typed under
+// Other has none either, and shows as words as before. The address is absolute: the printed sheets open their own window.
+const CO_LOGOS={'NEOM':'neom','ROSHN':'roshn','Red Sea Global':'red-sea-global','Qiddiya':'qiddiya','Diriyah Company':'diriyah','New Murabba':'new-murabba','Riyadh Air':'riyadh-air','Sela':'sela','Elm':'elm','stc':'stc',"Ma'aden":'maaden','SAMI':'sami','Savvy Games Group':'savvy','Saudi Electricity':'saudi-electricity','Humain':'humain','Al Rajhi Bank':'alrajhi','Saudi National Bank (SNB)':'snb','Riyad Bank':'riyad-bank','SAB':'sab','Banque Saudi Fransi':'bsf','Arab National Bank':'anb','Alinma Bank':'alinma','Bank Albilad':'albilad','Bank Aljazira':'aljazira','Saudi Investment Bank':'saib','Gulf International Bank':'gib','Saudi Central Bank (SAMA)':'sama'};
+function _coLogoSrc(co){const k=String(co||'').trim().toLowerCase(),n=k&&Object.keys(CO_LOGOS).find(x=>x.toLowerCase()===k);return n?location.origin+'/assets/co/'+CO_LOGOS[n]+'.png':'';}
+// The logo on a small white plate ('' for a company without one).
+function _coLogo(co){const src=_coLogoSrc(co),w=esc(String(co||'').trim());return src?`<span class="colg-mk" role="img" title="${w}" aria-label="${w}"><img src="${esc(src)}" alt="" height="12" decoding="async"></span>`:'';}
 const PRO_TAGS=[
   {k:'law',id:'tag_lawyer',key:'lawLabel',sf:'sfLaw',am:'amLaw',rk:'proLaw'},
   {k:'hrt',id:'tag_hr',key:'hrtLabel',sf:'sfHrt',am:'amHrt',rk:'proHrt'},
@@ -43014,7 +43023,7 @@ function _proAny(e){return PRO_TAGS.some(p=>_proOf(p,e));}
 function _proRow(x){const a=Array.isArray(x)?x:[x],p=PRO_TAGS.find(q=>a.some(e=>_proOf(q,e)));return p?' pro-row '+p.k+'-row'+(p.nt?' pro-nt':''):'';}
 function _proFace(p){return p.wd?(_PRO_SVG[p.k]||'')+`<span class="pro-wd">${p.wd}</span>`:p.k==='mkt'?`<span class="pro-wd">${esc(t(p.key))}</span>`:p.k==='pif'?`<img src="${esc(location.origin)}/assets/tag-pif.png" alt="" width="29" height="13" decoding="async">`:_PRO_SVG[p.k];}
 // pr: a printed sheet, which leaves out the tags that stay off paper (np). A PIF or Banker mark's title names the company too.
-function _proChip1(p,e,pr){if((pr&&p.np)||!_proOf(p,e))return'';const tg=(S.tags||[]).find(x=>x.id===p.id),co=p.cos?_proCo(p,e.customerId):'',w=esc(((tg&&tg.name)||t(p.key))+(co?' · '+co:''));return`<span class="pro-mk ${p.k}-mk" role="img" title="${w}" aria-label="${w}"${_tagTap(p.id,e.customerId)}>${_proFace(p)}</span>`;}
+function _proChip1(p,e,pr){if((pr&&p.np)||!_proOf(p,e))return'';const tg=(S.tags||[]).find(x=>x.id===p.id),co=p.cos?_proCo(p,e.customerId):'',w=esc(((tg&&tg.name)||t(p.key))+(co?' · '+co:''));return`<span class="pro-mk ${p.k}-mk" role="img" title="${w}" aria-label="${w}"${_tagTap(p.id,e.customerId)}>${_proFace(p)}</span>`+(co?_coLogo(co):'');} // and the company's logo beside it (2026-12-13)
 function _proChips(e,pr){return e?PRO_TAGS.map(p=>_proChip1(p,e,pr)).join(''):'';}
 // Beside the account's name (Accounts, Members, the account page): the tags that show there (acct).
 function _proAcct(cid){return cid?PRO_TAGS.filter(p=>p.acct).map(p=>_proChip1(p,{customerId:cid})).join(''):'';}
@@ -87189,7 +87198,7 @@ function _tagInfo(id,ev,cid){
       <div class="chrome-dh10"><div class="tag-info-h">${face}<div class="chrome-dt" id="dlgt-taginfo">${esc(tg.name)}</div></div>
         <button type="button" data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-xt x-close">&times;</button></div>
       <div class="chrome-dbody tag-info-d">${tg.description?`<p>${esc(tg.description)}</p>`:`<p class="tag-info-none">${esc(t('tagNoDesc'))}</p>`}</div>
-      ${pif?`<div class="tag-info-co"><span><b>${esc(t(cp.ck+'CoLabel'))}</b> <span class="tag-info-cov">${esc(co||t(cp.ck+'CoNone'))}</span></span><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_pifCoEdit',cid,id)}">${esc(t(cp.ck+'CoChange'))}</button></div>`:''}
+      ${pif?`<div class="tag-info-co"><span><b>${esc(t(cp.ck+'CoLabel'))}</b> <span class="tag-info-cov">${co?_coLogo(co):''}${esc(co||t(cp.ck+'CoNone'))}</span></span><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_pifCoEdit',cid,id)}">${esc(t(cp.ck+'CoChange'))}</button></div>`:''}
     </div></div>`;
   const x=m.querySelector('.x-close');if(x)try{x.focus({preventScroll:true});}catch(_){}
 }
@@ -87239,12 +87248,13 @@ function _tagChip(tg,ct,noTap){
     else if(ct.expires_at!=null)suffix=' · '+t('tagUntil').replace('{0}',_tagDateFmt(ct.expires_at));
   }
   const co=ct&&_proCoTag(tg.id)&&ct.note?String(ct.note).trim():''; // a PIF or Banker grant's company leads what the chip says
-  if(co)suffix=' · '+co+suffix;
+  const coImg=co?_coLogo(co):''; // a listed company shows as its logo beside the tag's mark; a typed one as its name
+  if(co&&!coImg)suffix=' · '+co+suffix;
   const b=_tagBrand(tg);
   // Its colours come from the tag (data-cssv, set through the CSSOM): the fill and the edge, and a
   // tag staff made also takes its colour as the ink.
   const tap=noTap||!tg.id?'':_tagTap(tg.id,ct&&ct.customer_id);
-  if(b)return `<span class="am-chip tag-chip tag-brand${b.ban?' tag-ban':''} cmy-tc${dim}" data-cssv="${_cssv({'--cmy-tbg':b.fill||b.color,'--cmy-tbd':b.color})}" title="${esc(tg.name+(co?' · '+co:''))}"${tap}>${_tagLogo(tg)}${suffix?`<span>${suffix.replace(/^ · /,'')}</span>`:''}</span>`;
+  if(b)return `<span class="am-chip tag-chip tag-brand${b.ban?' tag-ban':''} cmy-tc${dim}" data-cssv="${_cssv({'--cmy-tbg':b.fill||b.color,'--cmy-tbd':b.color})}" title="${esc(tg.name+(co?' · '+co:''))}"${tap}>${_tagLogo(tg)}${coImg}${suffix?`<span>${suffix.replace(/^ · /,'')}</span>`:''}</span>`;
   return `<span class="am-chip tag-chip cmy-tc cmy-tcf${dim}" data-cssv="${_cssv({'--cmy-tbg':col+'22','--cmy-tbd':col+'66','--cmy-tfg':col})}"${tap}>${esc(tg.name)}${suffix}</span>`;
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).

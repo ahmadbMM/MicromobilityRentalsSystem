@@ -12764,6 +12764,13 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(
 .doc-mk{background:#1971c2;}
 .pif-mk{width:auto;padding:0 3px;background:#fff;border:1px solid #8c6a2c;box-sizing:border-box;}
 .pif-mk img{display:block;height:13px;width:auto;}
+/* A PIF or Banker holder's company, as its own logo on a white plate beside the tag's mark (2026-12-13, _coLogo): after the
+   name, inside the tag's chip, and in the tag's pop-up. On --tag-plate, as the logos in the tag pickers. */
+.colg-mk{display:inline-flex;align-items:center;flex:none;margin-inline-start:4px;height:18px;padding:0 3px;box-sizing:border-box;background:var(--tag-plate,#fff);border:1px solid rgba(0,0,0,.18);border-radius:var(--sf-r-xs);vertical-align:middle;}
+.colg-mk img{display:block;height:12px;width:auto;max-width:64px;object-fit:contain;}
+.tag-chip .colg-mk{height:16px;margin-inline-start:2px;}
+.tag-chip .colg-mk img{height:11px;}
+.tag-info-cov .colg-mk{margin-inline:0 6px;}
 .doc-row{--pro-c:#1971c2;--pro-cn:#74c0fc;}
 .pif-row{--pro-c:#8c6a2c;--pro-cn:#e0c48f;}
 /* The Raw carbon bike and Customized bike tags (2026-11-25, the user's picks): the word RAW on a chip that looks like

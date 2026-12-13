@@ -690,6 +690,15 @@ prefix: `pifCoLabel`, `bnkCoLabel`, ...): `_proCoTag`, `_proCo`, `_proCoState`, 
 `#pif-co-other` for both tags. The `(pif|bnk)Co*` keys are built from `ck`, so they are listed in DYNAMIC_KEYS
 (scripts/split-staff.mjs); a new tag with a company list adds its prefix there. tests/banker-tag.spec.ts.
 
+**Company logos (2026-12-13, no migration).** The user: "in the pif tag when a company name is chosen make sure to
+extract all pif companies logos and save them to add them besides the tag ... do the same thing to banker tag and all
+applicable tags". `CO_LOGOS` maps each `PIF_COS` / `BANK_COS` name (PIF itself left out: the tag's mark is PIF's) to
+`assets/co/<file>.png`, the logo from the company's Wikipedia page, rendered in Chromium, trimmed and 48px high.
+`_coLogo(co)` draws it on a white plate (`.colg-mk`) and is '' for a name typed under Other, which keeps showing as words.
+It sits after the tag's mark beside a holder's name (`_proChip1`), inside the tag's chip in place of the company's words
+(`_tagChip`; the title still names the company), and before the company's name in the tag's pop-up (`_tagInfo`). A
+company added to a list gets its logo by a row in `CO_LOGOS` and its file in assets/co/. tests/company-logos.spec.ts.
+
 ## The Diplomat tag (2026-12-07, migration 20261207230000)
 
 `tags` row `tag_diplomat` (slug `diplomat`, name "Diplomat": a diplomat, or anyone on an embassy's or a consulate's
