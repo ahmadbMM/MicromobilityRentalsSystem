@@ -89,30 +89,42 @@ test.describe('@customer:fri Friday Ride', () => {
     expect(await page.evaluate(`_infoFacts(allSessions().find(x=>x.id==='${FR}')).map(r=>r[1]).join(' ')`)).toContain('Friday Ride tag holders');
   });
 
-  // 2026-12-13, the user: "whenever a non communtiy members when he clicks a community session to register show the him the
-  // community application button as we used to do": the Friday Ride is a members' ride again (20261213150000).
-  test('a holder who is not a member meets the members pop-up with the application, on the card and on the date', async ({ page }) => {
+  // 2026-12-13, the user: "allow the friday tag even if no community tag to enter the friday ride and book it" (20261213190000)
+  test('a holder who is not a member gets into Experiences to the Friday Ride and books on', async ({ page }) => {
     await custBoot(page, false, true);
+    await page.evaluate(`selectEvent('community')`);
+    await expect(page.locator('#tab-register .sess-card.ev-fri')).toBeVisible();
+    await expect(page.locator('#tab-register .sess-card')).toHaveCount(1); // the Saturday ride stays the members'
+    await page.locator('#tab-register .sess-card.ev-fri').click();
+    await expect.poll(() => page.evaluate('S.selSession')).toBe(FR);
+    await expect(page.locator('#confirm-modal .cm-box')).toHaveCount(0);
+  });
+
+  // 2026-12-13, the user: "whenever a non communtiy members when he clicks a community session to register show the him the
+  // community application button as we used to do"
+  test('anyone else who is not a member meets the members pop-up with the application, on the card and on the date', async ({ page }) => {
+    await custBoot(page, false, false);
     await page.evaluate(`selectEvent('community')`);
     const pop = page.locator('#confirm-modal .cm-box');
     await expect(pop.locator('#cm-title')).toHaveText('Community members only');
     await expect(pop.locator('.cm-apply')).toHaveText('Apply for MicroMobility’s Community Membership');
-    await expect(pop.locator('.cm-sat')).toHaveCount(0); // no Saturday ride code way in on the Friday Ride
     expect(await page.evaluate('S.selEvent')).not.toBe('community');
     await page.evaluate('closeConfirm()');
     // the date itself (Home's row, a link): the same pop-up, never the tag's lock, and no date picked
     expect(await page.evaluate(`_sessGate(allSessions().find(x=>x.id==='${FR}'))`)).toBe(false);
     await expect(pop.locator('.cm-apply')).toBeVisible();
+    await expect(pop.locator('.cm-sat')).toHaveCount(0); // no Saturday ride code way in on the Friday Ride
     await expect(page.locator('#confirm-modal .fri-lock')).toHaveCount(0);
     expect(await page.evaluate('S.selSession')).toBeFalsy();
   });
 
-  test('the database refusing a non-member opens the members pop-up too', async ({ page }) => {
+  test('the database refusing a non-member without the tag opens the members pop-up too', async ({ page }) => {
     await custBoot(page, true, true);
     expect(await page.evaluate(`_rideRuleRefusal({message:'This ride is for community members only.',details:'MEMBERS_ONLY'})`)).toBe('MEMBERS_ONLY');
-    const m = readFileSync('supabase/migrations/20261213150000_fri_members_again.sql', 'utf8');
+    const m = readFileSync('supabase/migrations/20261213190000_fri_tag_or_apply.sql', 'utf8');
+    expect(m).toContain("and (new.customer_id is null or not _fri_holder(new.customer_id)) then");
     expect(m).toContain("if new.customer_id is null or not _member_active(new.customer_id) then");
-    expect(m).toContain("values ('20261213150000', 'fri_members_again')");
+    expect(m).toContain("values ('20261213190000', 'fri_tag_or_apply')");
   });
 });
 
