@@ -3641,8 +3641,7 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   row** (`_sr2CheckIn`): the bike (Own or an adult type) and the group picked on the row (`S._sr2.ch`), then the
   drawer's own state set as `showCheckinModal` sets it and `confirmCheckinModal()` run with the drawer kept out of sight
   (`body.sr2-quiet`), so the outbox, the logs and the Undo are the drawer's; a rider not approved, with no waiver on
-  record or with no group gets the drawer. Walk-up (`_sr2WalkGo`, admins): an account, the bike, the group, then
-  `_saveCommAdd` with the Add rider dialog's own choices (Final list) and the same check-in. The breakfast pass on the
+  record or with no group gets the drawer. Walk-in (see below). The breakfast pass on the
   row. After the start, "Mark everyone not checked in as no-show" (`_noShowMany`, after a confirm with the count).
 - **After**: checked in, no-shows, the show rate with its change in points against the previous Saturday ride, the
   first-timers who rode, members / non-members; Finish the ride (`closeOutSession`, with its checklist and its confirm
@@ -3665,7 +3664,23 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   `staff_checkin` claims it with no bike sent. Those left are listed as "No bike set aside"; Change picks one by hand
   (fitting sizes, then all sizes, or No bike). The prep sheet's print adds the leads and the bikes in number order.
   Without `staff_sr3p_leads` none of it shows. Spec: tests/sr3p-satride.spec.ts.
-- Spec: tests/satride-section.spec.ts (`@staff:satride`).
+- **Walk-in** (2026-12-13, the owner: "return the walk in button in the saturday social ride bookings page and tailor it
+  to the saturday social ride add it in both saturday social ride page and bookings page"; `_sr3k*`, `.sr3k-*`): one
+  dialog (`_sr3kWalkOpen(sid)`, a root of the satride part) from Bookings on a Saturday ride (the head's Walk-in, the
+  empty state's, the phone's floating one, W and the command palette: `_sr3kWiFn(s)` picks the handler, `_sr3kWalk`) and
+  from the section's Morning (the stage button; on a phone the floating one, `_sr3kFab`). The ride keeps `walkin:false`,
+  so the general dialog never lists it. Admins only, decided in `_sr3kWho()` alone. An account found by name or phone
+  (`_commBook`, the Add rider dialog's insert, Final list, with the type and height said here) or a new person (full
+  name, no dashes, two words; a mobile of 8 digits; the general walk-in's insert `_wiInsertRiders`, approved), then "Do
+  you own a bike?" (`ownQ`: Yes = Own, No = Any or a type, with the height), the group, "Check in now" (on: the row's
+  check-in `_sr2CheckIn`, so no waiver on record opens the drawer). No price, payment, add-ons, party, km or waitlist.
+  Someone already on the ride (the account's live booking, or a booking with that mobile) is said so with their number,
+  and "Open their booking" opens the row (the section: its number in the search; Bookings: `_gsGo`).
+- **Booking numbers** (2026-12-13, the owner: "add the bookings' numbers in the saturday social ride page"; `_sr3kNo`):
+  `#12` (`queueNum`) beside the name on a phone and a tablet, the table's first column (sorts, `no`), the decision card,
+  the late cancellations, Give the place and the walk-in's list; the search already finds `#12` or `12`; the Saturday
+  roster's # column is the booking number. Staff-only: riders still see theirs after Publish (`_satNumOk`).
+- Spec: tests/satride-section.spec.ts (`@staff:satride`), tests/sr3k-walk.spec.ts.
 
 ## The Waitlist is a section of its own (2026-11-09)
 
