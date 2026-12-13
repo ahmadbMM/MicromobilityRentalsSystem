@@ -1,0 +1,185 @@
+import { test, expect, type Page } from '@playwright/test';
+import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
+
+// The Saturday ride section, round three: the Morning stage (sr3m, 2026-12-13; migration 20261213220000). Self check-in
+// for Community members (a button on the ride's ticket, the poster's code, the place and the window decided by
+// customer_sat_selfci), Give bike on a self-checked-in row (staff_sat_selfci_give, no second check-in), the group
+// suggestion (staff_sat_groups), arrivals by five minutes, the ride kept on the device and the changes waiting to send,
+// and the emergency card from the row. Invented riders only; every call is stubbed.
+
+const ksa = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).slice(0, 10);
+const TODAY = ksa(new Date());
+type Row = Record<string, unknown>;
+const sess = (id: string, x: Row = {}) => ({
+  id, session_date: id.slice(0, 10), day: 'Saturday', status: 'open', capacity: 200, spots: 12, created_at: 1, event_kind: 'community', ride_kind: 'saturday',
+  paid_ride: false, needs_approval: true, hide_queue: false, meet_name: 'Corniche gate 4', bike_slots: '{"_time":"06:00 - 06:30"}', ...x,
+});
+const PEOPLE: [string, string, boolean, string, string][] = [
+  ['c1', 'Sara Haddad', true, 'Own', 'int'], ['c2', 'Omar Aziz', false, 'Any', 'beg'], ['c3', 'Lina Farouk', true, 'Any', 'beg'],
+  ['c4', 'Yousef Nasser', false, 'Any', ''], ['c5', 'Maha Saleh', true, 'Any', 'beg'],
+];
+const uuid = (n: number) => `b${String(n).padStart(7, '0')}-0000-4000-8000-000000000001`;
+const rows = (sid: string, each: (i: number) => Row = () => ({})) => PEOPLE.map(([cid, name, , ty, g], i) => ({
+  id: uuid(i + 1), name, customer_id: cid, phone: '05500000' + String(i + 1).padStart(2, '0'), session_id: sid, session_day: 'Saturday', session_date: sid.slice(0, 10), queue_num: i + 1,
+  status: 'waiting', paid: false, price: 0, registered_at: `2099-01-01T10:0${i}:00Z`, approval: 'approved', type_preference: ty, height: 170, ride_group: g || null,
+  waiver_version: '2026-10-v3', coming_at: null, checked_in_at: null, checked_in_by: null, ...each(i),
+}));
+const tags = [{ id: 'tag_saturday', slug: 'saturday', name: 'Community', color: '#0c7a3d', locked: true, auto_grant: false }];
+const customers = PEOPLE.map(([id, name]) => ({ id, name, email: id + '@example.test', phone: '0550000000', created_at: '2026-01-01T00:00:00Z' }));
+const customer_tags = PEOPLE.filter((p) => p[2]).map(([cid]) => ({ customer_id: cid, tag_id: 'tag_saturday', added_by: 'staff', added_at: 1 }));
+
+async function staff(page: Page, queue: Row[], o: { w?: number; fx?: Fixtures } = {}) {
+  await page.setViewportSize({ width: o.w || 390, height: 844 });
+  await stubSupabase(page, { sessions: [sess(TODAY)], queue_entries: queue, bikes: [], tags, customers, customer_tags, staff_options: [], saturday_codes: [], saturday_code_rides: [], saturday_settings: [{ link_only: false }],
+    'rpc:staff_sat_marks': { ok: true, riders: [] }, 'rpc:staff_sat_records': [],
+    'rpc:staff_sat_groups': [{ c: 'c3', n: 6, g: 'beg' }, { c: 'c5', n: 1, g: 'int' }], ...(o.fx || {}) });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.waitForFunction('getQueue().length>0');
+  await page.evaluate(`S.staffRole='admin';S._sr2Sub='morning';setStaffTab('satride')`);
+  await expect(page.locator('#tab-satride .sr2')).toBeVisible();
+}
+const row = (page: Page, n: number) => page.locator(`#tab-satride .sr2-row[data-id="${uuid(n)}"]`);
+function rpcs(page: Page) {
+  const out: { t: string; body: Row }[] = [];
+  page.on('request', (r) => { const m = /\/rest\/v1\/rpc\/([a-z_]+)/.exec(r.url()); if (m && r.method() === 'POST') out.push({ t: m[1], body: (r.postDataJSON() || {}) as Row }); });
+  return out;
+}
+
+test.describe('@staff:satride the Morning stage, round three', () => {
+  test('a self-checked-in row reads "give bike", Give bike sends the row\'s two picks, never a second check-in', async ({ page }) => {
+    const q = rows(TODAY, (i) => (i === 2 ? { status: 'active', checked_in_at: new Date().toISOString(), checked_in_by: 'self' } : {}));
+    await staff(page, q, { fx: { 'rpc:staff_sat_selfci_give': { ok: true, by: 'self · Spec Staff' } } });
+    const w = rpcs(page);
+    const r3 = row(page, 3);
+    await expect(r3.locator('.sr3m-mk')).toHaveText('Checked in by self – give bike');
+    await expect(r3).toHaveClass(/sr3m-self/);
+    // Morning figures count them
+    await expect(page.locator('#tab-satride .sr2-side .sr2-tiles .sr2-f-ok .sr2-fv').first()).toHaveText('1');
+    // the picks first
+    await r3.locator('.sr3m-give').click();
+    await expect(r3).toHaveClass(/\bopen\b/); // the row opens on the two picks
+    expect(w.some((x) => x.t === 'staff_sat_selfci_give')).toBe(false);
+    await r3.locator('.sr2-c-bike .sr2-opt', { hasText: 'Hybrid' }).click();
+    await r3.locator('.sr2-c-grp .sr2-opt').nth(1).click();
+    await r3.locator('.sr3m-give').click();
+    await expect.poll(() => w.find((x) => x.t === 'staff_sat_selfci_give')?.body).toEqual({ p_booking_id: uuid(3), p_type: 'Hybrid', p_group: 'int' });
+    expect(w.some((x) => x.t === 'staff_checkin')).toBe(false);
+    await expect(r3.locator('.sr3m-mk')).toHaveCount(0);
+    await expect(r3.locator('.sr3m-give')).toHaveCount(0);
+  });
+
+  test('the group picker outlines the suggestion from past rides or the booking, and applies nothing', async ({ page }) => {
+    await staff(page, rows(TODAY));
+    // c5: last rode intermediate, booked beginners -> intermediate outlined, beginners still the pick
+    await expect(row(page, 5).locator('.sr2-c-grp .sr3m-sug')).toHaveCount(1);
+    await expect(row(page, 5).locator('.sr2-c-grp .sr2-opt').nth(1)).toHaveClass(/sr3m-sug/);
+    await expect(row(page, 5).locator('.sr2-c-grp .sr2-opt.active')).toHaveCount(1);
+    // c3: six rides, last beginners -> intermediate
+    await expect(row(page, 3).locator('.sr2-c-grp .sr2-opt').nth(1)).toHaveClass(/sr3m-sug/);
+    // c4: no record, no group booked -> beginners outlined, nothing picked
+    await expect(row(page, 4).locator('.sr2-c-grp .sr2-opt').first()).toHaveClass(/sr3m-sug/);
+    await expect(row(page, 4).locator('.sr2-c-grp .sr2-opt.active')).toHaveCount(0);
+    await expect(row(page, 4).locator('.sr2-c-grp .sr3m-sug')).toHaveAttribute('aria-label', /Suggested/);
+    // c2: booked beginners, no record -> the pick already, nothing outlined
+    await expect(row(page, 2).locator('.sr2-c-grp .sr3m-sug')).toHaveCount(0);
+  });
+
+  test('arrivals by five minutes, the ride kept on the device, the changes waiting to send', async ({ page }) => {
+    const q = rows(TODAY, (i) => (i < 2 ? { status: 'active', checked_in_at: `${TODAY}T03:0${i * 6}:00+00:00`.replace('+00:00', 'Z') } : {}));
+    await staff(page, q, { w: 1440 });
+    const arr = page.locator('#tab-satride .sr3m-card-arr .sr3m-arr');
+    await expect(arr).toBeVisible();
+    await expect(arr.locator('.sr3m-b')).toHaveCount(6); // 06:00 to 06:30
+    await expect(arr).toHaveAttribute('aria-label', /: 6 AM 1, 6:05 AM 1, 6:10 AM 0/);
+    // kept on the device
+    const kept = await page.evaluate(`JSON.parse(localStorage.getItem('cq_sr3m_copy')||'[]')`) as { sid: string; q: Row[] }[];
+    expect(kept[0].sid).toBe(TODAY);
+    expect(kept[0].q.length).toBe(5);
+    // no data on the device but the copy: the Morning stage draws from it
+    await page.evaluate(`S.queue=[];S.sessions=[];S.dataLoaded=false;S._netDown=true;renderSatRide()`);
+    await expect(page.locator('#tab-satride .sr2-row')).toHaveCount(5);
+    // a change waiting in the desk outbox is counted
+    await page.evaluate(`_DQ.push({bid:'${uuid(4)}',kind:'checkin'});renderSatRide()`);
+    await expect(page.locator('#tab-satride .sr3m-send')).toHaveText(/1 waiting to send/);
+    await page.evaluate(`_DQ.length=0;S._netDown=false`);
+  });
+
+  test('the emergency card is one tap from the opened row, and never for a first-names-only account', async ({ page }) => {
+    await staff(page, rows(TODAY));
+    await row(page, 2).locator('.sr2-nm').click();
+    await row(page, 2).locator('.sr3m-em').click();
+    await expect(page.locator('#confirm-modal #run-em-title')).toHaveText('Emergency contact');
+    await page.evaluate(`closeConfirm();S._piiMin=true;renderSatRide()`);
+    await row(page, 2).locator('.sr2-nm').click();
+    await expect(row(page, 2).locator('.sr3m-em')).toHaveCount(0);
+    const items = await page.evaluate(`(_sr2Menu(_qGet('${uuid(2)}')),(S._rowMenus['${uuid(2)}']||[]).map(x=>String(x.run||'')))`) as string[];
+    expect(items.some((r) => r.startsWith('_runEmShow('))).toBe(false);
+    await page.evaluate(`S._piiMin=false`);
+  });
+
+  test('admins set the window and the point, and print the poster', async ({ page }) => {
+    await staff(page, rows(TODAY), { w: 1440, fx: { 'rpc:staff_sat_selfci_cfg': { code: 'MM-SAT-AB12CD34', f: '05:30', t: '06:45', lat: null, lng: null, r: 300 }, 'rpc:staff_sat_selfci_set': { ok: true } } });
+    const w = rpcs(page);
+    await page.evaluate(`_sr3mCfgOpen()`);
+    const pop = page.locator('#confirm-modal .sr3m-pop');
+    await expect(pop.locator('#sr3m-f')).toHaveValue('05:30');
+    await pop.locator('#sr3m-lat').fill('21.5');
+    await pop.locator('.sr3m-save').click();
+    await expect(pop.locator('[role="alert"]')).toContainText('Check the times');
+    await pop.locator('#sr3m-lng').fill('39.17');
+    await pop.locator('.sr3m-save').click();
+    await expect.poll(() => w.find((x) => x.t === 'staff_sat_selfci_set')?.body).toEqual({ p_from: '05:30', p_to: '06:45', p_lat: 21.5, p_lng: 39.17, p_radius: 300 });
+    await expect(pop).toHaveCount(0);
+    // the poster's link
+    expect(await page.evaluate(`_sr3mPosterUrl('MM-SAT-AB12CD34')`)).toMatch(/\/my-bookings\?satci=MM-SAT-AB12CD34$/);
+    expect(await page.evaluate(`_sr3mCode('https://x.test/my-bookings?satci=MM-SAT-AB12CD34')`)).toBe('MM-SAT-AB12CD34');
+  });
+});
+
+test.describe('@customer:bookings self check-in on the Saturday ride ticket', () => {
+  const at = `${TODAY}T05:45:00+03:00`;
+  async function rider(page: Page, member: boolean, win: Row, mine: Row = {}) {
+    const r = [{ ...rows(TODAY)[0], customer_id: 'c1', ...mine }];
+    await page.clock.setFixedTime(new Date(at));
+    await stubSupabase(page, { sessions: [sess(TODAY)], customers: [], queue_entries: r, bikes: [], 'rpc:my_bookings': r, 'rpc:community_member': member, 'rpc:sat_selfci_window': win,
+      'rpc:customer_sat_selfci': { ok: false, error: 'far' } });
+    await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', gender: 'female' });
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setCustTab('myrides')`);
+    await expect(page.locator('#tab-myrides .ticket-card').first()).toBeVisible();
+  }
+  const btn = (page: Page) => page.locator('#tab-myrides .sr3m-ci');
+  test('a member in the window sees Check in; a non-member, or outside the window, does not', async ({ page }) => {
+    await rider(page, true, { f: '05:30', t: '06:45', on: true });
+    await expect(btn(page)).toHaveText('Check in');
+    await page.clock.setFixedTime(new Date(`${TODAY}T07:00:00+03:00`));
+    await page.evaluate(`renderMyRides()`);
+    await expect(btn(page)).toHaveCount(0);
+  });
+  test('no meeting point set: no button', async ({ page }) => {
+    await rider(page, true, { f: '05:30', t: '06:45', on: false });
+    await page.waitForTimeout(300);
+    await expect(btn(page)).toHaveCount(0);
+  });
+  test('a non-member never sees it', async ({ page }) => {
+    await rider(page, false, { f: '05:30', t: '06:45', on: true });
+    await page.waitForTimeout(300);
+    await expect(btn(page)).toHaveCount(0);
+  });
+  test('the scan, the position and a refusal that sends the rider to the table', async ({ page, context }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 21.5, longitude: 39.17, accuracy: 10 });
+    await rider(page, true, { f: '05:30', t: '06:45', on: true });
+    const w = rpcs(page);
+    // no camera in the test browser: the pop-up opens and says so; the code is then fed as a scan would
+    await page.evaluate(`navigator.mediaDevices&&(navigator.mediaDevices.getUserMedia=()=>new Promise(()=>{}))`);
+    await btn(page).click();
+    await expect(page.locator('#confirm-modal .sr3m-sc')).toBeVisible();
+    await page.evaluate(`_sr3mGo('MM-SAT-AB12CD34')`);
+    await expect.poll(() => w.find((x) => x.t === 'customer_sat_selfci')?.body).toMatchObject({ p_id: 'c1', p_booking: uuid(1), p_code: 'MM-SAT-AB12CD34', p_lat: 21.5, p_lng: 39.17 });
+    await expect(page.locator('#sr3m-msg')).toHaveText('You’re not at the meeting point yet. Please see the staff at the table.');
+  });
+});

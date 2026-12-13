@@ -814,6 +814,7 @@ export const RIDER_PARTS = {
   ktbus: { html: ['_ktbPanelHtml', '_ktbGateStepHtml', '_ktbTkHtml', '_ktbOfferHtml', '_ktbSessCard'], run: ['_ktbNext', '_ktbBook'], skin: [] }, // the KAUST transport
   more: { html: ['_fhHeadHtml', '_fhSessCard', '_tpHeadHtml', '_tpSessCard', '_tpKnowHtml', '_ygHeadHtml', '_ygSessCard', '_ygKnowHtml'], run: ['_fhDropOpen'], skin: ['farm-skin', 'paint-skin', 'yoga-skin'] }, // the farm night, the tee painting workshop, yoga
   snd: { html: [], run: [], skin: ['snd96'] }, // the National Day ride: its skin only
+  selfci: { html: [], run: ['_sr3mSelfOpen'], skin: [] }, // the Saturday ride's self check-in: the camera, the position and the answer (sr3, 2026-12-13)
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };
 /** The stand-ins and the loader the customer's core carries (splitSections' opts.loader). */
