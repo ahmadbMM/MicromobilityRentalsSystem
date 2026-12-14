@@ -13435,5 +13435,12 @@
   "sr3aShare": "Partager la journée",
   "sr3aImgRiders": "Cyclistes",
   "sr3aImgMem": "Membres de la communauté",
-  "sr3aImgKm": "Kilomètres parcourus ensemble"
+  "sr3aImgKm": "Kilomètres parcourus ensemble",
+  "evTyName": "Séance de triathlon jeunes",
+  "snTy": "Tri jeunes",
+  "tntLabel": "Équipe nationale de la Fédération saoudienne de triathlon",
+  "tyWho": "Athlètes de l’équipe nationale de la Fédération saoudienne de triathlon",
+  "tyFreeOff": "Gratuit · 100 % de réduction",
+  "infoDtTy": "Une séance d’entraînement pour les athlètes de l’équipe nationale de la Fédération saoudienne de triathlon. Début à {start} au point de rencontre, fin à {end}.",
+  "sessEventTyHint": "Séance de triathlon jeunes : masquée, vue et réservée uniquement par les titulaires du tag Équipe nationale de la Fédération saoudienne de triathlon (sans adhésion). Premier arrivé, premier servi, sans validation, une place par compte, vélos gratuits (100 % de réduction sur les tarifs du circuit), la décharge de sortie."
 }

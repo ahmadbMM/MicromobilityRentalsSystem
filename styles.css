@@ -5188,7 +5188,7 @@
        which re-tints the same elements green. Same specificity, later wins. */
     .ev-jcc{--ev:var(--blue);--ev-rgb:var(--blue-rgb);}
     .ev-saturday,.ev-wed,.ev-fri{--ev:var(--green);--ev-rgb:var(--green-rgb);} /* the Wednesday Community Ride wears the Saturday ride's look (2026-11-25) */
-    .ev-wed{--ev:#1F5FA8;--ev-rgb:31,95,168;} .ev-fri{--ev:#C2410C;--ev-rgb:194,65,12;} /* their own colours (the owner's picks, 2026-12-10): Wednesday the night blue, Friday its tag's coral */
+    .ev-wed{--ev:#1F5FA8;--ev-rgb:31,95,168;} .ev-fri{--ev:#C2410C;--ev-rgb:194,65,12;} .ev-tyouth{--ev:#006C35;--ev-rgb:0,108,53;} /* their own colours (the owner's picks, 2026-12-10): Wednesday the night blue, Friday its tag's coral */
     .ev-petromin{--ev:var(--red);--ev-rgb:var(--red-rgb);}
     /* The staff skin collapses --blue to ink (one accent colour for status), which turned the
        circuit's colour black on every staff screen. The ride keeps the house blue there. */
@@ -10817,6 +10817,7 @@ body:not(.view-staff){
   --k-pool:#0D7D8F; --k-pool-tint:#E3F2F4; --k-pool-ink:#0A6573;
   --k-pm:#A33B2E; --k-pm-tint:#F8E8E5; --k-pm-ink:#A33B2E;
   --k-fri:#C2410C; --k-fri-tint:#FCEBE3; --k-fri-ink:#BA3E0B;
+  --k-tyouth:#006C35; --k-tyouth-tint:#E3F2EA; --k-tyouth-ink:#005A2C;
   --k-wed:#1F5FA8; --k-wed-tint:#E6EEF8; --k-wed-ink:#1F5FA8;
   --k-prep:#0F766E; --k-prep-tint:#E1F3F1; --k-prep-ink:#0F766E;
   --k-yoga:#7E3F98; --k-yoga-tint:#F5ECF7; --k-yoga-ink:#7E3F98;
@@ -10880,6 +10881,7 @@ body:not(.view-staff) :is(.ev-saturday,.ev-wed,.ev-fri){--k:var(--k-sat);--k-tin
 body:not(.view-staff) .ev-swim{--k:var(--k-pool);--k-tint:var(--k-pool-tint);--k-ink:var(--k-pool-ink);--k-art:var(--art-pool);--k-motif:var(--motif-pool);}
 body:not(.view-staff) .ev-petromin{--k:var(--k-pm);--k-tint:var(--k-pm-tint);--k-ink:var(--k-pm-ink);--k-art:var(--art-pm);--k-motif:var(--motif-pm);}
 body:not(.view-staff) .ev-fri{--k:var(--k-fri);--k-tint:var(--k-fri-tint);--k-ink:var(--k-fri-ink);--k-art:var(--art2-fri);--k-motif:var(--motif2-fri);--kb:#C2410C;--ko:#FFFFFF;--k-lean:-9deg;}
+body:not(.view-staff) .ev-tyouth{--k:var(--k-tyouth);--k-tint:var(--k-tyouth-tint);--k-ink:var(--k-tyouth-ink);--kb:#006C35;--ko:#FFFFFF;} /* the Triathlon Youth Session: its tag's Saudi green (2026-12-14) */
 body:not(.view-staff) .ev-saturday{--k:var(--k-sat);--k-tint:var(--k-sat-tint);--k-ink:var(--k-sat-ink);--k-art:var(--art2-sat);--k-motif:var(--motif2-sat);--kb:#077A4B;--ko:#FFFFFF;}
 body:not(.view-staff) .ev-wed{--k:var(--k-wed);--k-tint:var(--k-wed-tint);--k-ink:var(--k-wed-ink);--k-art:var(--art2-wed);--k-motif:var(--motif2-wed);--kb:#0B1F3F;--ko:#FFFFFF;}
 body:not(.view-staff) .ev-swim{--k:var(--k-pool);--k-tint:var(--k-pool-tint);--k-ink:var(--k-pool-ink);--k-art:var(--art2-pool);--k-motif:var(--motif2-pool);--kb:#0D7D8F;--ko:#FFFFFF;}
@@ -12800,6 +12802,13 @@ html[data-staff-theme="dark"] .bnk-row{--pro-c:#40a066;}
 .am-pick .tag-svg-fri{background:#fff;color:#c2410c;box-shadow:inset 0 0 0 1px #c2410c;padding:2px 4px;border-radius:var(--sf-r-xs);}
 .fri-row{--pro-c:#c2410c;--pro-cn:#ff8a4c;}
 html[data-staff-theme="dark"] .fri-row{--pro-c:#f76707;}
+/* The Triathlon KSA Federation National Team tag (2026-12-14): a triangle and NT in Saudi green on white, outlined, as the Friday Ride's */
+.tnt-mk{width:auto;padding:0 4px;background:#fff;color:#006c35;box-shadow:inset 0 0 0 1px #006c35;}
+.tnt-ico,.tag-svg .tnt-ico{width:11px;height:11px;margin-inline-end:2px;}
+.am-chip.tag-brand:has(.tag-svg-tnt){--tnt-g:#006c35;color:var(--tnt-g);box-shadow:inset 0 0 0 1px var(--tnt-g);}
+.am-pick .tag-svg-tnt{--tnt-g:#006c35;--tnt-w:#fff;background:var(--tnt-w);color:var(--tnt-g);box-shadow:inset 0 0 0 1px var(--tnt-g);padding:2px 4px;border-radius:var(--sf-r-xs);}
+.tnt-row{--pro-c:#006c35;--pro-cn:#3fbf7f;}
+html[data-staff-theme="dark"] .tnt-row{--pro-c:#2e9e63;}
 /* The Diplomat tag (2026-12-07): a globe drawn in lines on diplomatic navy, shown as Doctor and PIF are. The navy is
    dark, so the dark theme gets a faint edge on the chip and a lighter band. */
 .dip-mk{background:#1e3a6e;}
@@ -19153,6 +19162,7 @@ body:not(.view-staff):has(#cht-fab:not([hidden])) #tab-myrides::after{content:""
 body:not(.view-staff) .ev-saturday{--tk-band:var(--k-sat);}
 body:not(.view-staff) .ev-wed{--tk-band:#1F5FA8;}
 body:not(.view-staff) .ev-fri{--tk-band:#C2410C;}
+body:not(.view-staff) .ev-tyouth{--tk-band:#006C35;}
 body:not(.view-staff) .ev-event{--tk-band:#8C3B6E;}
 body:not(.view-staff) .ev-workshop{--tk-band:#0F766E;}
 body:not(.view-staff) .ev-testride{--tk-band:#C2410C;}
@@ -19761,3 +19771,7 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .jv-row .jv-sub{display:block;font-size:var(--sf-fs-xs);color:var(--muted,#5b6472)}
 .jv-row.jv-dis{opacity:.6}
 .jv-row .jv-volh{font-size:var(--sf-fs-sm);color:var(--muted,#5b6472)}
+
+/* The Triathlon Youth Session's bike step (2026-12-14): each fare crossed out, then Free · 100% discount */
+.tp-price.ty-free s{opacity:.7;margin-inline-end:2px;}
+.tp-price.ty-free bdi{font-weight:700;color:var(--green-d);}

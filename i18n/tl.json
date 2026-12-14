@@ -13435,5 +13435,12 @@
   "sr3aShare": "Ibahagi ang araw",
   "sr3aImgRiders": "Mga rider",
   "sr3aImgMem": "Miyembro ng community",
-  "sr3aImgKm": "Kilometrong sabay na binisikleta"
+  "sr3aImgKm": "Kilometrong sabay na binisikleta",
+  "evTyName": "Triathlon Youth Session",
+  "snTy": "Tri Kabataan",
+  "tntLabel": "Pambansang Koponan ng Triathlon KSA Federation",
+  "tyWho": "Mga atleta ng Pambansang Koponan ng Triathlon KSA Federation",
+  "tyFreeOff": "Libre · 100% diskwento",
+  "infoDtTy": "Isang training session para sa mga atleta ng Pambansang Koponan ng Triathlon KSA Federation. Magsisimula tayo sa {start} sa meeting point at matatapos sa {end}.",
+  "sessEventTyHint": "Triathlon Youth Session: nakatago, ang mga may tag na Pambansang Koponan ng Triathlon KSA Federation lang ang makakakita at makakapag-book (hindi kailangan ng membership). Kung sino ang mauna, walang approval, isang puwesto bawat account, libre ang bisikleta (100% diskwento sa pamasahe ng circuit), ang waiver ng ride."
 }

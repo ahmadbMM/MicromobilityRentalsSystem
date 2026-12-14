@@ -17,14 +17,14 @@
 // Without them the function answers 501 and the app hides its button.
 const SUPA_DEFAULT = "https://qpffkzmsfyilicwcsszz.supabase.co";
 const SAVE_URL = "https://pay.google.com/gp/v/save/";
-const KIND_NAMES = { blood: "MicroMobility Blood Donation", yoga: "Hatha Yoga for Cyclists", farm: "Farm House Night", ktri: "KAUST Triathlon", paint: "Tee Painting Workshop", wed: "Wednesday Community Ride", fri: "Friday Ride", jcc: "Jeddah Corniche Circuit ride", saturday: "Saturday Social Ride", petromin: "Petromin ride", swim: "Swim session", workshop: "T100 Triathlon Prep", snd96: "Saudi National Day 96 Ride", runher: "Run for Her", event: "Event", vlap: "Victory Lap", defe5k: "DEFE 5KM Run" };
+const KIND_NAMES = { blood: "MicroMobility Blood Donation", yoga: "Hatha Yoga for Cyclists", farm: "Farm House Night", ktri: "KAUST Triathlon", paint: "Tee Painting Workshop", wed: "Wednesday Community Ride", fri: "Friday Ride", tyouth: "Triathlon Youth Session", jcc: "Jeddah Corniche Circuit ride", saturday: "Saturday Social Ride", petromin: "Petromin ride", swim: "Swim session", workshop: "T100 Triathlon Prep", snd96: "Saudi National Day 96 Ride", runher: "Run for Her", event: "Event", vlap: "Victory Lap", defe5k: "DEFE 5KM Run" };
 // The kinds that hand out no bike (the app's KIND_TRAITS bike:false): their pass names no bike and no
 // riders (the owner, 2026-10-18: "make sure all non-cycling related sessions dont include anything about
 // cycling anywhere").
 const NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true };
 // Each kind in its own colours (2026-12-09, the owner's rule that every pass wears its event's theme): Google draws one
 // colour, so a kind whose Apple pass is white takes its accent (the Apple pass's label colour), and a dark one its field.
-const KIND_COLOURS = { jcc: "#06346F", saturday: "#077A4B", saturday_member: "#045C38", wed: "#0B1F3F", fri: "#C2410C", petromin: "#A33B2E", swim: "#0D7D8F", workshop: "#134E4A", snd96: "#002628", runher: "#C2416E", event: "#6D28D9", vlap: "#5B3FD6", defe5k: "#A22B63", blood: "#0B1F16", blood_visitor: "#08683F", yoga: "#7E3F98", farm: "#1C1410", ktri: "#1565B4", paint: "#C7362B" };
+const KIND_COLOURS = { jcc: "#06346F", saturday: "#077A4B", saturday_member: "#045C38", wed: "#0B1F3F", fri: "#C2410C", tyouth: "#006C35", petromin: "#A33B2E", swim: "#0D7D8F", workshop: "#134E4A", snd96: "#002628", runher: "#C2416E", event: "#6D28D9", vlap: "#5B3FD6", defe5k: "#A22B63", blood: "#0B1F16", blood_visitor: "#08683F", yoga: "#7E3F98", farm: "#1C1410", ktri: "#1565B4", paint: "#C7362B" };
 // The pass in the rider's language (2026-12-09): the eleven languages of the app. defaultValue is the rider's own; the
 // others ride along as translatedValues, so a phone set to one of them shows that one (English is left out when the rider
 // chose another, so an English phone keeps the rider's choice, as the Apple pass's en.lproj does).
@@ -128,7 +128,7 @@ function rideKind(sess) {
   if (!sess || sess.event_kind !== "community") return "jcc";
   // runher as the app's _rideKind and the Apple pass read it: an untitled Run for Her was named
   // "Saturday Social Ride" here (2026-10-07).
-  return ["petromin", "swim", "workshop", "runher", "event", "vlap", "defe5k", "blood", "yoga", "farm", "ktri", "paint", "wed", "fri"].includes(k) ? k : "saturday";
+  return ["petromin", "swim", "workshop", "runher", "event", "vlap", "defe5k", "blood", "yoga", "farm", "ktri", "paint", "wed", "fri", "tyouth"].includes(k) ? k : "saturday";
 }
 // The app's own tests (_isCommunity, _isApprovalRide, _commPublished), as the Apple pass reads them:
 // the National Day ride left the community umbrella, and a ride staff approve is one whose

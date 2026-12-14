@@ -13435,5 +13435,12 @@
   "sr3aShare": "Kongsi hari ini",
   "sr3aImgRiders": "Penunggang",
   "sr3aImgMem": "Ahli komuniti",
-  "sr3aImgKm": "Kilometer ditunggang bersama"
+  "sr3aImgKm": "Kilometer ditunggang bersama",
+  "evTyName": "Sesi Triatlon Belia",
+  "snTy": "Tri Belia",
+  "tntLabel": "Pasukan Kebangsaan Persekutuan Triatlon KSA",
+  "tyWho": "Atlet Pasukan Kebangsaan Persekutuan Triatlon KSA",
+  "tyFreeOff": "Percuma · diskaun 100%",
+  "infoDtTy": "Sesi latihan untuk atlet Pasukan Kebangsaan Persekutuan Triatlon KSA. Kita bermula pada {start} di tempat pertemuan dan tamat pada {end}.",
+  "sessEventTyHint": "Sesi Triatlon Belia: tersembunyi, hanya dilihat dan ditempah oleh pemegang tag Pasukan Kebangsaan Persekutuan Triatlon KSA (tiada keahlian diperlukan). Siapa cepat dia dapat, tanpa kelulusan, satu tempat setiap akaun, basikal percuma (diskaun 100% daripada tambang litar), penepian kayuhan."
 }

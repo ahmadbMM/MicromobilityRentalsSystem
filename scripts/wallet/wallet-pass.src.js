@@ -333,7 +333,7 @@ function _bookingPass(b, cfg, lang) {
   const atCircuit = loc.toUpperCase() === "JCC";
   const meetName = coords && sess && String(sess.meet_name || "").replace(/\s+/g, " ").trim().slice(0, 80);
   // a ride that meets at a point (the Saturday, Wednesday and Friday rides, or a session with no place of its own) is "Meeting point"
-  const atPoint = !locRaw || approvalNoNum || ride === "wed" || ride === "fri";
+  const atPoint = !locRaw || approvalNoNum || ride === "wed" || ride === "fri" || ride === "tyouth";
   const venueEn = meetHeld ? "Meeting point" : meetName ? meetName : (coords || ownUrl) && atPoint ? "Meeting point" : VENUES[loc.toUpperCase()] || loc;
   const venue = venueEn ? T(venueEn) : "";
   const dirUrl = meetHeld ? "" : ownUrl || (coords ? `https://maps.apple.com/?ll=${coords.lat},${coords.lng}&q=${encodeURIComponent(meetName || "Meeting point")}` : "") || (atCircuit ? DIRECTIONS : "");
@@ -1081,6 +1081,8 @@ const RIDES = {
   // The Friday Ride (2026-12-06): the Wednesday ride's shape for now, its own name
   // its tag's coral, white type (5.2:1) and a pale peach on the labels (4.6:1) (the owner's picks, 2026-12-10)
   fri:      { bg: "rgb(194,65,12)", fg: "rgb(255,255,255)", label: "rgb(255,238,229)", venue: "Friday Ride" },
+  // The Triathlon Youth Session (2026-12-14): its tag's Saudi green, white type and pale mint labels
+  tyouth:   { bg: "rgb(0,108,53)", fg: "rgb(255,255,255)", label: "rgb(200,240,215)", venue: "Triathlon Youth Session" },
   // The one ride that does not take the near-black field the others use: a dark maroon read
   // as muddy brown rather than as a colour, and the salmon labels on it looked washed out.
   // Petromin commits to its red instead - the same rgb(163,59,46) the app tints this ride
@@ -1129,7 +1131,7 @@ function _rideOf(sess) {
   if (sess.ride_kind === "snd96") return "snd96";
   if (sess.event_kind !== "community") return "jcc";
   const k = sess.ride_kind;
-  return k === "petromin" || k === "swim" || k === "workshop" || k === "runher" || k === "event" || k === "vlap" || k === "defe5k" || k === "blood" || k === "yoga" || k === "farm" || k === "ktri" || k === "paint" || k === "wed" || k === "fri" ? k : "saturday";
+  return k === "petromin" || k === "swim" || k === "workshop" || k === "runher" || k === "event" || k === "vlap" || k === "defe5k" || k === "blood" || k === "yoga" || k === "farm" || k === "ktri" || k === "paint" || k === "wed" || k === "fri" || k === "tyouth" ? k : "saturday";
 }
 function _bikeLabel(t) {
   const k = String(t || "").trim().toLowerCase().replace(/[\s_-]+/g, "");

@@ -13435,5 +13435,12 @@
   "sr3aShare": "Compartir el día",
   "sr3aImgRiders": "Ciclistas",
   "sr3aImgMem": "Miembros de la comunidad",
-  "sr3aImgKm": "Kilómetros recorridos juntos"
+  "sr3aImgKm": "Kilómetros recorridos juntos",
+  "evTyName": "Sesión de triatlón juvenil",
+  "snTy": "Triatlón juvenil",
+  "tntLabel": "Selección nacional de la Federación Saudí de Triatlón",
+  "tyWho": "Atletas de la selección nacional de la Federación Saudí de Triatlón",
+  "tyFreeOff": "Gratis · 100 % de descuento",
+  "infoDtTy": "Una sesión de entrenamiento para los atletas de la selección nacional de la Federación Saudí de Triatlón. Empezamos a las {start} en el punto de encuentro y terminamos a las {end}.",
+  "sessEventTyHint": "Sesión de triatlón juvenil: oculta, solo la ven y la reservan los titulares de la etiqueta Selección nacional de la Federación Saudí de Triatlón (sin membresía). Por orden de llegada, sin aprobación, una plaza por cuenta, bicicletas gratis (100 % de descuento sobre las tarifas del circuito), la exención del recorrido."
 }
