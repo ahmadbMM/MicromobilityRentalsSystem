@@ -9224,7 +9224,7 @@ function _ownTakesPlace(s){return _rideKind(s)==='petromin';}
 // which is not a community event but welcomes owners too. Everywhere it is offered it is free
 // (RIDE_PRICES.Own is 0, and _enforce_booking_price has no fare for it), and outside Petromin
 // it takes none of the ride's places. The circuit rents bikes and only rents bikes.
-function _ownOffered(s){return _isCommunity(s)||_rideKind(s)==='snd96';}
+function _ownOffered(s){return _rideKind(s)!=='tyouth'&&(_isCommunity(s)||_rideKind(s)==='snd96');} // the Triathlon Youth Session: our bikes only, no own bike (the user, 2026-12-14)
 // The Saturday ride asks "Do you own a bike?" instead of a bike type (the owner, 2026-12-11: "dont ask them for the bike
 // type, change it to a question that asks do you own a bike? yes or no, if no just show them a message under it that says
 // come early to get the bike to your preference"). Yes is the type Own; No is Any, which the database takes from a rider

@@ -78,7 +78,8 @@ test.describe('@customer:tyouth Triathlon Youth Session', () => {
     await expect(road.locator('s')).toContainText(String(await page.evaluate(`priceForType('Road')`)));
     await expect(road).toContainText('Free · 100% discount');
     await expect(page.locator('#reg-type-wrap-0 [data-type="Any"]')).toHaveCount(0); // no Any for riders
-    await expect(page.locator('#reg-type-wrap-0 [data-type="Own"] .tp-price')).toHaveCount(0);
+    await expect(page.locator('#reg-type-wrap-0 [data-type="Own"]')).toHaveCount(0); // our bikes only: no own bike (2026-12-14)
+    expect(await page.evaluate(`_ownOffered(_sessDisp(S.selSession))`)).toBe(false);
     await page.evaluate(`setBikeType(0,'Road')`);
     expect(await page.evaluate(`[S.regQty,_regGrandStr(_sessDisp(S.selSession))]`)).toEqual([1, 'Free']);
   });
