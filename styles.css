@@ -12803,8 +12803,8 @@ html[data-staff-theme="dark"] .bnk-row{--pro-c:#40a066;}
 .fri-row{--pro-c:#c2410c;--pro-cn:#ff8a4c;}
 html[data-staff-theme="dark"] .fri-row{--pro-c:#f76707;}
 /* The Triathlon KSA Federation National Team tag (2026-12-14): a triangle and NT in Saudi green on white, outlined, as the Friday Ride's */
-.tnt-mk{width:auto;padding:0 4px;background:#fff;color:#006c35;box-shadow:inset 0 0 0 1px #006c35;}
-.tnt-ico,.tag-svg .tnt-ico{width:11px;height:11px;margin-inline-end:2px;}
+.tnt-mk{width:auto;padding:0 3px;background:#fff;color:#006c35;box-shadow:inset 0 0 0 1px #006c35;}
+.tnt-mk img,.tag-svg-tnt img{display:block;height:13px;width:13px;border-radius:50%;}
 .am-chip.tag-brand:has(.tag-svg-tnt){--tnt-g:#006c35;color:var(--tnt-g);box-shadow:inset 0 0 0 1px var(--tnt-g);}
 .am-pick .tag-svg-tnt{--tnt-g:#006c35;--tnt-w:#fff;background:var(--tnt-w);color:var(--tnt-g);box-shadow:inset 0 0 0 1px var(--tnt-g);padding:2px 4px;border-radius:var(--sf-r-xs);}
 .tnt-row{--pro-c:#006c35;--pro-cn:#3fbf7f;}

@@ -149,7 +149,7 @@ test.describe('@staff:sessions Triathlon Youth Session', () => {
 });
 
 test.describe('@staff:tags The National Team tag', () => {
-  test('its outlined chip and NT mark beside the holder\'s name', async ({ page }) => {
+  test('its outlined chip and the federation logo beside the holder\'s name', async ({ page }) => {
     await staffBoot(page);
     await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
     await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
@@ -157,7 +157,8 @@ test.describe('@staff:tags The National Team tag', () => {
     const chip = nameRow('Yousef Youth').locator('.am-chip.tag-brand', { has: page.locator('.tag-svg-tnt') });
     await expect(chip).toHaveCount(1);
     await expect(chip).toHaveCSS('color', 'rgb(0, 108, 53)');
-    await expect(chip.locator('.pro-wd')).toHaveText('NT');
+    await expect(chip.locator('img[src$="/assets/tag-stf.png"]')).toHaveCount(1); // the federation's logo, no NT (2026-12-14)
+    await expect(chip.locator('.pro-wd')).toHaveCount(0);
     const mk = nameRow('Yousef Youth').locator('.am-c-nm .tnt-mk');
     await expect(mk).toHaveCount(1);
     await expect(mk).toHaveCSS('background-color', 'rgb(255, 255, 255)');

@@ -43080,7 +43080,6 @@ const _PRO_SVG={
   doc:'<svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 21C6.2 16.9 2.4 13.3 2.4 8.9A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.6 2.3c0 4.4-3.8 8-9.6 12.1zM4.2 13.05L8.13 13.05L9.13 11.04L11.75 17.28L14.07 12.41L14.77 13.05L19.8 13.05L19.8 11.35L15.43 11.35L13.53 9.59L11.85 13.12L9.27 6.96L7.07 11.35L4.2 11.35z"/></svg>',
   t1t:'<svg class="pro-ico t1t-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M3 20V13M7 20V8M11 20V4M15 20V10M19 20V6"/></svg>',
   fri:'<svg class="pro-ico fri-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.7"/><circle cx="18.5" cy="16.5" r="3.7"/><path d="M5.5 16.5L9.3 8.6h6.4M18.5 16.5L14.6 6.2h-2.4M9.3 8.6l3.6 7.9h-7.4"/></g></svg>',
-  tnt:'<svg class="pro-ico tnt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2L21 19.4H3z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>',
   dip:'<svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4.2 5.6 4.2 9s-1.4 6.4-4.2 9c-2.8-2.6-4.2-5.6-4.2-9S9.2 5.6 12 3z"/></g></svg>',
   bnk:'<svg class="pro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8L3 7.6h18zM3 20.6h18M5.6 10.6v7M9.9 10.6v7M14.1 10.6v7M18.4 10.6v7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   cub:'<svg class="pro-ico cub-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.4-3.4a6 6 0 0 1-7.9 7.9l-6.6 6.6a2.1 2.1 0 0 1-3-3l6.6-6.6a6 6 0 0 1 7.9-7.9z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
@@ -43132,9 +43131,10 @@ const PRO_TAGS=[
   // holder registers for the T100 race without being a community member. Staff give it; a rider never sees it.
   {k:'t1t',id:'tag_t100',key:'t1Label',sf:'sfT1t',am:'amT1t',rk:'proT1t',acct:1,nt:1,np:1,wd:'T100'},
   // The Triathlon KSA Federation National Team tag (the user, 2026-12-14): who sees and books the Triathlon Youth Session
-  // (ride_kind tyouth, required_tag_id tag_tri_nt). Staff give it by hand; only staff see it. A triangle and NT in Saudi
-  // green #006c35 on a white chip with a 1px green edge, as the Friday Ride's.
-  {k:'tnt',id:'tag_tri_nt',key:'tntLabel',sf:'sfTnt',am:'amTnt',rk:'proTnt',acct:1,nt:1,np:1,wd:'NT'},
+  // (ride_kind tyouth, required_tag_id tag_tri_nt). Staff give it by hand; only staff see it. The Saudi Triathlon
+  // Federation's logo (assets/tag-stf.png, the user 2026-12-14: "include the logo instead") on a white chip with a 1px
+  // Saudi green #006c35 edge, as PIF's logo.
+  {k:'tnt',id:'tag_tri_nt',key:'tntLabel',sf:'sfTnt',am:'amTnt',rk:'proTnt',acct:1,nt:1,np:1},
   // The Diplomat tag (the user, 2026-12-07: "add a new diplomat tag"): a diplomat, or anyone on an embassy's or a
   // consulate's staff. No pick page was asked for, so the look is mine: a globe drawn in lines on diplomatic navy
   // #1e3a6e, shown where the Doctor and PIF tags show (acct, nt, np). Staff give it by hand; only staff see it.
@@ -43168,7 +43168,7 @@ function _proCid(p,cid){return !!cid&&_proOn(p)&&_ctRowsFor(cid).some(ct=>ct.tag
 function _proOf(p,e){return !!e&&_proCid(p,e.customerId);}
 function _proAny(e){return PRO_TAGS.some(p=>_proOf(p,e));}
 function _proRow(x){const a=Array.isArray(x)?x:[x],p=PRO_TAGS.find(q=>a.some(e=>_proOf(q,e)));return p?' pro-row '+p.k+'-row'+(p.nt?' pro-nt':''):'';}
-function _proFace(p){return p.wd?(_PRO_SVG[p.k]||'')+`<span class="pro-wd">${p.wd}</span>`:p.k==='mkt'?`<span class="pro-wd">${esc(t(p.key))}</span>`:p.k==='pif'?`<img src="${esc(location.origin)}/assets/tag-pif.png" alt="" width="29" height="13" decoding="async">`:_PRO_SVG[p.k];}
+function _proFace(p){return p.wd?(_PRO_SVG[p.k]||'')+`<span class="pro-wd">${p.wd}</span>`:p.k==='mkt'?`<span class="pro-wd">${esc(t(p.key))}</span>`:p.k==='pif'?`<img src="${esc(location.origin)}/assets/tag-pif.png" alt="" width="29" height="13" decoding="async">`:p.k==='tnt'?`<img src="${esc(location.origin)}/assets/tag-stf.png" alt="" width="13" height="13" decoding="async">`:_PRO_SVG[p.k];}
 // pr: a printed sheet, which leaves out the tags that stay off paper (np). A PIF or Banker mark's title names the company too.
 function _proChip1(p,e,pr){if((pr&&p.np)||!_proOf(p,e))return'';const tg=(S.tags||[]).find(x=>x.id===p.id),co=p.cos?_proCo(p,e.customerId):'',w=esc(((tg&&tg.name)||t(p.key))+(co?' · '+co:''));return`<span class="pro-mk ${p.k}-mk" role="img" title="${w}" aria-label="${w}"${_tagTap(p.id,e.customerId)}>${_proFace(p)}</span>`+(co?_coLogo(co):'');} // and the company's logo beside it (2026-12-13)
 function _proChips(e,pr){return e?PRO_TAGS.map(p=>_proChip1(p,e,pr)).join(''):'';}
