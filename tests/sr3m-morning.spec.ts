@@ -243,6 +243,55 @@ test.describe('@customer:bookings the Saturday posters\' links', () => {
     await expect(msg(page)).toHaveText('You’ve already rated this ride. Thank you.');
     await expect(box).toHaveCount(0);
   });
+  // The restaurant apart from the ride (2026-12-15): asked from 10:30 on, or the session's own time.
+  const RODE = { ride: 10, ride_bike: 9, overall: 10 };
+  const part = (page: Page) => page.evaluate(`S._rg&&(S._rg.part+'|'+_rgKeys(S._rg).join())`);
+  const at = (page: Page, hm: string) => page.clock.setFixedTime(new Date(`${TODAY}T${hm}:00+03:00`));
+  test('before 10:30 the rating asks about the ride alone; a rider who rated it is asked about the restaurant from 10:30', async ({ page }) => {
+    const w = await open(page, 'rate=saturday', { mine: { status: 'active' } });
+    await expect(page.locator('#rate-title')).toHaveText('How was your ride?');
+    expect(await part(page)).toBe('ride|ride,ride_bike,overall');
+    await expect(page.locator('#rgq-breakfast')).toHaveCount(0);
+    await page.evaluate(`S._rg=null;renderRateModal();_qGet('${uuid(3)}').ratingDetail={form:'social',s:${JSON.stringify(RODE)},why:{}}`);
+    await page.evaluate('window.__noRateGate=false');
+    await at(page, '10:29');
+    expect(await page.evaluate('_pendingRatingId()')).toBeNull();
+    await at(page, '10:30');
+    await page.evaluate('_forceRatingPrompt()');
+    await expect(page.locator('#rate-title')).toHaveText('How was the restaurant?');
+    expect(await part(page)).toBe('bf|breakfast');
+    await expect(page.locator('#rate-note')).toHaveCount(0);
+    if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/bf.png' });
+    await page.locator('#rgq-breakfast .rg-b[data-v="9"]').click();
+    await page.locator('#rate-modal button[type="submit"]').click();
+    // the ride's answers stay beside it, and the headline scores are not sent again
+    await expect.poll(() => w.filter((x) => x.t === 'customer_booking_update').map((x) => x.body.p_patch)).toEqual([{ rating_detail: { form: 'social', s: { ...RODE, breakfast: 9 }, why: {} } }]);
+    await expect(page.locator('#rate-modal .rg-box')).toHaveCount(0);
+    expect(await page.evaluate('_pendingRatingId()')).toBeNull();
+  });
+  test('a rider who has not rated the ride by then gets the whole rating, as before', async ({ page }) => {
+    await open(page, 'rate=saturday', { mine: { status: 'active' } });
+    await expect(page.locator('#rate-title')).toBeVisible();
+    await at(page, '10:31');
+    await page.evaluate(`openRateModal('${uuid(3)}')`);
+    expect(await part(page)).toBe('|ride,ride_bike,breakfast,overall');
+    await expect(page.locator('#rate-title')).toHaveText('How was your ride?');
+  });
+  test("the session's own time is the one that counts, and not staying for breakfast answers it", async ({ page }) => {
+    const w = await open(page, 'rate=saturday', { mine: { status: 'done' } });
+    await expect(page.locator('#rate-title')).toBeVisible();
+    await page.evaluate(`S._rg=null;renderRateModal();{const s=S.sessions.find(x=>x.id==='${TODAY}');s.bike_slots='{"_time":"06:00 - 06:30","_bfr":"11:15"}';}_qGet('${uuid(3)}').ratingDetail={form:'social',s:${JSON.stringify(RODE)},why:{}}`);
+    await page.evaluate('window.__noRateGate=false');
+    await at(page, '11:00');
+    expect(await page.evaluate('_pendingRatingId()')).toBeNull();
+    await at(page, '11:15');
+    expect(await page.evaluate('_pendingRatingId()')).toBe(uuid(3));
+    await page.evaluate(`openRateModal('${uuid(3)}')`);
+    await page.locator('#rate-modal .rg-skip').click();
+    await page.locator('#rate-modal button[type="submit"]').click();
+    await expect.poll(() => w.find((x) => x.t === 'customer_booking_update')?.body.p_patch).toMatchObject({ rating_detail: { skip_bf: true, s: RODE } });
+    await expect.poll(() => page.evaluate('_pendingRatingId()')).toBeNull();
+  });
   test('no Saturday ride on the account: the rating says so', async ({ page }) => {
     await open(page, 'rate=saturday', { none: true });
     await expect(msg(page)).toContainText('no Saturday ride to rate', { timeout: 15000 });

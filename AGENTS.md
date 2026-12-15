@@ -3700,6 +3700,11 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   download). iPad (n25): from 641 to 1180px the panel is 256px, List and After leave the height out (the size is on the
   bike chip) and After's tick-and-time pill drops its word, so a row's menu stays on its first line; a touch screen from
   641px makes every control in the section 44px. Spec: tests/sr3a-after.spec.ts.
+- The rating in two (2026-12-15): until the session's restaurant time (`bike_slots._bfr` 'HH:MM', `BFR_DEF` 10:30; the field
+  `_bfrFieldHtml` in both session forms) a Saturday rating asks about the ride alone (`g.part` 'ride'); from then on a rider
+  who rated the ride is asked about the restaurant alone ('bf', `_bfrDue`, closed by staff or not), and one who did not gets
+  the whole form (''). All one `rating_detail`: no breakfast score and no `skip_bf` means the restaurant is still to ask.
+  The website does the same (lib/rating.ts).
 - The posters' links (2026-12-15), read by the phone's own camera: `/my-bookings?satci=<poster code>` checks a member in as the
   ticket's Check in does (position, window and code decided by `customer_sat_selfci`), sends a non-member to the staff, and
   signed out says both with Sign in; `/my-bookings?rate=saturday` opens the rating of the account's latest Saturday ride of

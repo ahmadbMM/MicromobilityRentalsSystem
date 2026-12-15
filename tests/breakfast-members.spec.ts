@@ -128,6 +128,36 @@ test.describe('@staff:bfmem the switch under the breakfast picker', () => {
     expect(slotsOf(rows[0])).toMatchObject({ _bfm: 1 });
   });
 
+  // When riders are asked about the restaurant (2026-12-15): bike_slots._bfr, 10:30 when staff set none.
+  test('the restaurant rating time: 10:30 unless staff change it, in the editor and on a new ride, and a clone keeps it', async ({ page }) => {
+    await staff(page, [sat()]);
+    const patches = writes(page, 'PATCH');
+    await page.evaluate(`setStaffTab('sessions');startEditSession('${SAT}')`);
+    await expect(page.locator('#es-bfrate')).toHaveValue('10:30');
+    if (process.env.SHOT_DIR) await page.locator('#es-bfrate').scrollIntoViewIfNeeded().then(() => page.screenshot({ path: process.env.SHOT_DIR + '/bfrate.png' }));
+    await page.locator('#es-bfrate').fill('11:15');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect.poll(() => patches.filter((p) => 'bike_slots' in p).length).toBe(1);
+    expect(slotsOf(patches.find((p) => 'bike_slots' in p)!)).toMatchObject({ _time: '06:00 - 06:30', _bfr: '11:15' });
+    const own = `{..._sessGet('${SAT}'),bike_slots:'{"_time":"06:00 - 06:30","_bfr":"11:15"}'}`;
+    expect(await page.evaluate(`_nsCopy(${own},{}).newSessBfRate`)).toBe('11:15');
+    expect(await page.evaluate(`NS_TPL_KEYS.includes('newSessBfRate')`)).toBe(true);
+    expect(await page.evaluate(`[_bfrHm(${own}),_bfrHm({bike_slots:'{"_bfr":"25:99"}'}),_bfrHm(null)]`)).toEqual(['11:15', '10:30', '10:30']);
+  });
+  test('a new Saturday ride carries the restaurant rating time', async ({ page }) => {
+    await staff(page, []);
+    const rows = writes(page, 'POST');
+    await page.evaluate(`setStaffTab('sessions');S.showAddSession=true;S._nsTplId=null;S.newSessEvent='community';renderSessions()`);
+    await page.locator('#ns-date').fill('2099-10-24');
+    await page.locator('#ns-start').fill('06:00');
+    await page.locator('#ns-end').fill('06:30');
+    await expect(page.locator('#ns-bfrate')).toHaveValue('10:30');
+    await page.locator('#ns-bfrate').fill('09:45');
+    await page.getByRole('button', { name: 'Create session' }).click();
+    await expect.poll(() => rows.length).toBe(1);
+    expect(slotsOf(rows[0])).toMatchObject({ _bfr: '09:45' });
+  });
+
   test('a template remembers it, and a clone takes the original’s', async ({ page }) => {
     await staff(page, [sat({ bike_slots: MEM_SLOTS })]);
     expect(await page.evaluate(`NS_TPL_KEYS.includes('newSessBfMem')`)).toBe(true);
