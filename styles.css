@@ -11868,17 +11868,14 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc{
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc .ticket-num{font-family:'Chakra Petch','IBM Plex Sans Arabic',sans-serif;}
 /* The circuit's booking number as large as the room beside the QR allows (the user, 2026-11-15: "make the number of
    the booking in jcc booking cards bigger"). The header is the size container: --tk-qr is the QR's column and the gap
-   (132 + 12), and each size divides what is left by its number's width in ems, so "#7" or "#45" fills it, "#128" fits
-   it and a party's range or list wraps at its spaces. On the ride day the corner QR is gone (the large one sits under
-   the header) and the number has the whole width, up to the caps. Never smaller than before (the clamps' floors);
+   (132 + 12); the number's size comes from .cu-nw ("the number has the room beside its code"), up to these caps, and a
+   party's longer list wraps at its spaces. On the ride day the corner QR is gone (the large one sits under
+   the header) and the number has the whole width, up to the caps;
    the waitlist and past tickets keep their quieter sizes. A browser without container units keeps the old sizes. */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-header{container-type:inline-size;gap:12px;--tk-qr:144px;}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-header:not(:has(>.ticket-right>*)){--tk-qr:0px;}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-right{flex-shrink:0;}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-l{font-size:clamp(72px,calc((100cqw - var(--tk-qr)) / 2.4),120px);}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-l.cu-num-3{font-size:clamp(72px,calc((100cqw - var(--tk-qr)) / 1.95),120px);}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-m{font-size:clamp(34px,calc((100cqw - var(--tk-qr)) / 3.9),72px);}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-s{font-size:clamp(24px,calc((100cqw - var(--tk-qr)) / 4.9),48px);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-l{--tk-cap:120px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-m{--tk-cap:72px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-s{--tk-cap:48px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc:not(.tk-wl,.tk-past) .ticket-num.cu-num-s:not(.cu-nw){font-size:clamp(24px,calc((100cqw - var(--tk-qr)) / 4.9),48px);}
 /* the light cards: ink on white, the event's own accent where the night ticket has its neon */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim),body:not(.view-staff) .land-today.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim){
   --night:#fff;--night-ink:#1A1919;--night-ink-2:rgba(26,25,25,.62);--night-line:rgba(26,25,25,.12);
@@ -19108,6 +19105,22 @@ body.view-staff .staff-tabbar .tb-btn span{white-space:normal;text-overflow:clip
 /* 1: a party's range on one line */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-num.cu-num-m:not(.tk-title){white-space:nowrap;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-num-block{min-width:0;}
+/* the number has the room beside its code (the user, 2026-12-15: "on small screens the booking number overlaps"): a
+   party's "#128–130" ran over the QR and "#128" broke into "#12" and "8". One line, and no larger than that room over the
+   text's own width: --nw is it in ems (Rubik 800, the widest of the ticket's faces, with the digits in tabular figures), by
+   how many characters it has. --tk-qr is the code's column and the gap; a past ticket has its status there. */
+@supports (width:1cqw){
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:not(.tk-wl) .ticket-header{container-type:inline-size;gap:12px;--tk-qr:144px;}
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-past .ticket-header{--tk-qr:130px;}
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:not(.tk-wl) .ticket-header:not(:has(>.ticket-right>*)){--tk-qr:0px;}
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-num{--tk-cap:calc(72 * var(--fs-u));}
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-num.cu-num-m{--tk-cap:calc(40 * var(--fs-u));}
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-num.cu-num-s{--tk-cap:var(--fs-26);}
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-past .ticket-num.cu-num-l{--tk-cap:calc(40 * var(--fs-u));}
+  body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:not(.tk-wl) .ticket-num.cu-nw{white-space:nowrap;font-size:min(var(--tk-cap),calc((100cqw - var(--tk-qr)) / var(--nw)));}
+  .cu-nw3{--nw:2.1;}.cu-nw4{--nw:2.8;}.cu-nw5{--nw:3.45;}.cu-nw6{--nw:4.1;}.cu-nw7{--nw:4.75;}.cu-nw8{--nw:5.4;}.cu-nw9{--nw:6.1;}.cu-nw10{--nw:6.75;}
+}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .ticket-right{flex-shrink:0;} /* a code squeezed to 90px is hard to scan */
 /* 6: one numeral on every ticket: the same face and weight whatever the theme; colour, mark and art carry the event */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th[class*="th-"] .ticket-num,
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .ticket-num{font-family:inherit;font-weight:800;font-style:normal;letter-spacing:-1px;}
