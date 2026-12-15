@@ -415,3 +415,54 @@ test.describe('@customer:bookings the route page under the site\'s own policy', 
   });
 });
 
+// The Saturday poster's permanent code, /my-bookings?route=saturday (2026-12-15): one standing Google Maps link and GPX file.
+const SAT_KEY = 'route.track.saturday_2d_social_2d_ride', SAT_MAP = 'https://maps.app.goo.gl/satroute';
+async function satLink(page: Page, rows: Row[]) {
+  await stubSupabase(page, { sessions: [], bikes: [], queue_entries: [] });
+  await siteContent(page, rows);
+  await page.goto('/my-bookings?route=saturday');
+  await waitForSb(page);
+  await expect(box(page).locator('#rtp-title')).toHaveText('Saturday Social Ride');
+}
+test('@customer:bookings the poster route link, signed out: added soon, until admins set it', async ({ page }) => {
+  await satLink(page, []);
+  await expect(box(page).locator('.rtp-soon')).toHaveText('The route will be added soon.');
+  await expect(box(page).locator('#rtp-gpx')).toHaveCount(0);
+  expect(page.url()).not.toContain('route=');
+});
+test('@customer:bookings the poster route link, signed out: the Google Maps link and the Garmin file', async ({ page }) => {
+  await satLink(page, [{ key: SAT_KEY, value: { v: 1, pts: PTS, turns: [], map: SAT_MAP } }]);
+  await expect(box(page).locator('a.btn-secondary')).toHaveAttribute('href', SAT_MAP);
+  await expect(box(page).locator('.rtp-soon')).toHaveCount(0);
+  await expect(box(page).locator('#rtp-gpx')).toHaveText('Garmin file (GPX)');
+  if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/route.png' });
+  const [d] = await Promise.all([page.waitForEvent('download'), box(page).locator('#rtp-gpx').click()]);
+  expect(d.suggestedFilename()).toBe('saturday-social-ride.gpx');
+  expect((await readFile((await d.path())!, 'utf8')).match(/<trkpt /g)).toHaveLength(PTS.length);
+});
+test('@staff:satride admins set the poster route: the map link and a GPX file', async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await stubSupabase(page, { sessions: [sat({ route_slug: null })], queue_entries: [], bikes: [] });
+  await siteContent(page, [], writes);
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.waitForFunction('S.dataLoaded');
+  await page.evaluate("S.staffRole='admin';setStaffTab('satride')");
+  await expect(page.locator('#tab-satride .sr2')).toBeVisible();
+  expect(await page.evaluate('_sr3wTools(_sr2Sess())')).toContain('Poster route');
+  await page.evaluate('_satRtEdit()');
+  const ed = page.locator('#confirm-modal .rtp-ed');
+  await ed.locator('#rtp-map').fill('maps.google.com/x');
+  await ed.locator('#rtp-save').click();
+  expect(writes).toHaveLength(0);
+  await ed.locator('#rtp-map').fill(SAT_MAP);
+  await ed.locator('#rtp-file').setInputFiles({ name: 'r.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from('<gpx><trk><trkseg>' + PTS.map((x) => `<trkpt lat="${x[0]}" lon="${x[1]}"/>`).join('') + '</trkseg></trk></gpx>') });
+  await expect(ed.locator('#rtp-line-txt')).toContainText('6 points');
+  await expect(ed.locator('#rtp-map')).toHaveValue(SAT_MAP);
+  if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/routeed.png' });
+  await ed.locator('#rtp-save').click();
+  await expect(ed).toHaveCount(0);
+  expect(writes[0].body).toMatchObject({ key: SAT_KEY, value: { map: SAT_MAP, pts: PTS } });
+});

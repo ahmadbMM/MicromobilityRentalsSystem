@@ -34,8 +34,14 @@ const RTP_T = {
   edBadFile: ['This file has no route in it.', 'هذا الملف لا يحتوي على مسار.', 'Ce fichier ne contient aucun parcours.', 'Este archivo no contiene ninguna ruta.', 'Este ficheiro não contém nenhum percurso.', 'اس فائل میں کوئی راستہ نہیں ہے۔', 'इस फ़ाइल में कोई रूट नहीं है।', 'Walang ruta sa file na ito.', 'यो फाइलमा कुनै रुट छैन।', 'এই ফাইলে কোনো রুট নেই।', 'Fail ini tidak mengandungi laluan.'],
   edBadTurn: ['Each turn point needs a name and a distance within the route.', 'كل نقطة انعطاف تحتاج إلى اسم ومسافة ضمن المسار.', 'Chaque point de virage doit avoir un nom et une distance comprise dans le parcours.', 'Cada punto de giro necesita un nombre y una distancia dentro de la ruta.', 'Cada ponto de viragem precisa de um nome e de uma distância dentro do percurso.', 'ہر موڑ کے مقام کے لیے نام اور راستے کے اندر فاصلہ ضروری ہے۔', 'हर मोड़ के स्थान के लिए नाम और रूट के भीतर की दूरी ज़रूरी है।', 'Kailangan ng bawat likuan ng pangalan at distansyang nasa loob ng ruta.', 'हरेक मोडको ठाउँलाई नाम र रुटभित्रको दूरी चाहिन्छ।', 'প্রতিটি মোড়ের স্থানের জন্য একটি নাম এবং রুটের ভেতরের দূরত্ব প্রয়োজন।', 'Setiap titik belokan memerlukan nama dan jarak dalam lingkungan laluan.'],
   err: ['We could not do that. Please try again.', 'تعذّر ذلك. يرجى المحاولة مرة أخرى.', 'Action impossible. Veuillez réessayer.', 'No se pudo hacer. Inténtalo de nuevo.', 'Não foi possível. Tente novamente.', 'یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔', 'यह नहीं हो सका। फिर कोशिश करें।', 'Hindi ito nagawa. Pakisubukang muli.', 'यो हुन सकेन। फेरि प्रयास गर्नुहोस्।', 'এটি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat melakukannya. Sila cuba lagi.'],
+  satName: ['Saturday Social Ride', 'جولة السبت الاجتماعية', 'Sortie sociale du samedi', 'Paseo social del sábado', 'Pedal social de sábado', 'ہفتے کی سوشل رائیڈ', 'शनिवार सोशल राइड', 'Saturday Social Ride', 'शनिबार सोसल राइड', 'শনিবারের সোশ্যাল রাইড', 'Kayuhan Sosial Sabtu'],
+  soon: ['The route will be added soon.', 'سيُضاف المسار قريباً.', 'Le parcours sera bientôt ajouté.', 'La ruta se añadirá pronto.', 'O percurso será adicionado em breve.', 'راستہ جلد شامل کیا جائے گا۔', 'रूट जल्द जोड़ा जाएगा।', 'Idaragdag ang ruta sa lalong madaling panahon.', 'रुट चाँडै थपिनेछ।', 'রুট শীঘ্রই যোগ করা হবে।', 'Laluan akan ditambah tidak lama lagi.'],
+  garmin: ['Garmin file (GPX)', 'ملف Garmin (GPX)', 'Fichier Garmin (GPX)', 'Archivo Garmin (GPX)', 'Ficheiro Garmin (GPX)', 'Garmin فائل (GPX)', 'Garmin फ़ाइल (GPX)', 'Garmin file (GPX)', 'Garmin फाइल (GPX)', 'Garmin ফাইল (GPX)', 'Fail Garmin (GPX)'],
+  edMap: ['Google Maps link', 'رابط خرائط Google', 'Lien Google Maps', 'Enlace de Google Maps', 'Link do Google Maps', 'Google Maps لنک', 'Google Maps लिंक', 'Link ng Google Maps', 'Google Maps लिङ्क', 'Google Maps লিংক', 'Pautan Google Maps'],
+  edBadMap: ['The map link must start with https://', 'يجب أن يبدأ رابط الخريطة بـ https://', 'Le lien de la carte doit commencer par https://', 'El enlace del mapa debe empezar por https://', 'O link do mapa deve começar com https://', 'نقشے کا لنک https:// سے شروع ہونا چاہیے', 'मैप लिंक https:// से शुरू होना चाहिए', 'Dapat magsimula sa https:// ang link ng mapa', 'नक्साको लिङ्क https:// बाट सुरु हुनुपर्छ', 'ম্যাপের লিংক https:// দিয়ে শুরু হতে হবে', 'Pautan peta mesti bermula dengan https://'],
   edLog: ['Route line: {0}', 'خط المسار: {0}', 'Tracé du parcours : {0}', 'Trazado de la ruta: {0}', 'Traçado do percurso: {0}', 'راستے کی لکیر: {0}', 'रूट की रेखा: {0}', 'Linya ng ruta: {0}', 'रुटको रेखा: {0}', 'রুটের রেখা: {0}', 'Garisan laluan: {0}'],
 };
+const RTP_SAT = 'saturday-social-ride'; // the Saturday ride's standing route (_rtpRoute): not in the Routes list
 const RTP_KEY = 'route.track.', RTP_MAX_PTS = 600, RTP_MAX_TURNS = 30;
 // The key a route's line is stored under. A site_content key is letters, digits and _ between dots, 80 characters at
 // most (the table's site_content_key_shape), and a slug has dashes: every other character is written _<its code>_, so
@@ -105,12 +111,15 @@ function _rtpThin(pts) {
 }
 function _rtpName(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 60); }
 // What is stored, read as stored: anything that is not a point or a named distance is left out.
+// The Saturday route keeps its map link with the line (map): https only.
+function _rtpMap(v) { const u = String(v == null ? '' : v).trim(); return u.length <= 500 && /^https:\/\/[^\s"<>`]+$/i.test(u) ? u : ''; }
 function _rtpClean(v) {
   if (!v || typeof v !== 'object') return null;
   const pts = (Array.isArray(v.pts) ? v.pts : []).filter(_rtpOkPt).slice(0, 2000).map((p) => [Number(p[0]), Number(p[1])]);
   const turns = (Array.isArray(v.turns) ? v.turns : []).map((x) => ({ km: Number(x && x.km), en: _rtpName(x && x.en), ar: _rtpName(x && x.ar) }))
     .filter((x) => isFinite(x.km) && x.km >= 0 && (x.en || x.ar)).sort((a, b) => a.km - b.km).slice(0, RTP_MAX_TURNS);
-  return (pts.length > 1 || turns.length) ? { pts: pts.length > 1 ? pts : [], turns } : null;
+  const map = _rtpMap(v.map);
+  return (pts.length > 1 || turns.length || map) ? { pts: pts.length > 1 ? pts : [], turns, ...(map ? { map } : {}) } : null;
 }
 function _rtpTurnName(x) { return S.lang === 'ar' ? (x.ar || x.en) : (x.en || x.ar); }
 
@@ -134,6 +143,7 @@ async function _rtpTrack(slug) {
 }
 // The route as the Routes list names it: its name, distance, level, surface and map link in the reader's language.
 function _rtpRoute(slug) {
+  if (slug === RTP_SAT) return { slug, name: _rtpT('satName'), km: 0, level: '', surface: '', href: '' };
   const d = window._rtpDeps || {}, raw = (Array.isArray(S._routes) ? S._routes : []).find((x) => d.slugOf && d.slugOf(x) === slug) || null;
   if (!raw) return { slug, name: slug, km: 0, level: '', surface: '', href: '' };
   const L = (v) => String((v && typeof v === 'object') ? (v[S.lang] || v.en || '') : (v || '')).trim();
@@ -184,7 +194,7 @@ function _rtpSvg(tr) {
 }
 function _rtpPaint() {
   const P = S._rtp, m = document.getElementById('bike-info-modal'); if (!P || !m) return;
-  const r = _rtpRoute(P.slug), tr = P.tr || { pts: [], turns: [] }, w = _rtpW();
+  const r = _rtpRoute(P.slug), tr = P.tr || { pts: [], turns: [] }, w = _rtpW(), sat = P.slug === RTP_SAT, href = (sat && tr.map) || r.href;
   const km = r.km || _rtpLenKm(tr.pts), facts = [];
   if (km) facts.push([_rtpT('dist'), `<bdi>${esc(_rtpKmTxt(km))}</bdi>`]);
   if (r.surface) facts.push([_rtpT('surface'), esc(r.surface)]);
@@ -195,12 +205,13 @@ function _rtpPaint() {
         <div class="bike-info-kicker">${esc(w.title)}</div>
         <div class="modal-title" id="rtp-title">${esc(r.name)}</div>
         ${_rtpSvg(tr)}
+        ${sat && P.tr === null ? `<p class="rtp-soon" role="status">${esc(_rtpT(Object.prototype.hasOwnProperty.call(_rtpCache, P.slug) ? 'soon' : 'err'))}</p>` : ''}
         ${facts.length ? `<dl class="ev-info-facts rtp-facts">${facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}
         ${tr.turns.length ? `<h3 class="rtp-h" id="rtp-turns-h">${esc(_rtpT('turns'))}</h3><ol class="rtp-turns" aria-labelledby="rtp-turns-h">${tr.turns.map((x, i) => `<li><span class="rtp-n" aria-hidden="true">${i + 1}</span><span class="rtp-tn-name" dir="auto">${esc(_rtpTurnName(x))}</span><bdi class="rtp-km">${esc(_rtpKmTxt(x.km))}</bdi></li>`).join('')}</ol>` : ''}
         <div class="modal-footer">
           <button type="button" class="btn-secondary" data-on-click="${_on('_rtpClose')}">${esc(w.close)}</button>
-          ${r.href ? `<a class="btn-secondary" href="${esc(r.href)}" target="_blank" rel="noopener">${esc(w.map)}</a>` : ''}
-          ${tr.pts.length > 1 ? `<button type="button" class="btn-primary" id="rtp-gpx" data-on-click="${_on('_rtpSave')}">${esc(_rtpT('gpx'))}</button>` : ''}
+          ${href ? `<a class="btn-secondary" href="${esc(href)}" target="_blank" rel="noopener">${esc(sat ? 'Google Maps' : w.map)}</a>` : ''}
+          ${tr.pts.length > 1 ? `<button type="button" class="btn-primary" id="rtp-gpx" data-on-click="${_on('_rtpSave')}">${esc(_rtpT(sat ? 'garmin' : 'gpx'))}</button>` : ''}
         </div>
       </div>
     </div>
@@ -260,7 +271,7 @@ async function _rtpEdit(slug, dep) {
   if (!got.ok) { toast(_rtpT('err'), 'error'); return; }
   _rtpCache[slug] = got.v;
   const tr = got.v || { pts: [], turns: [] };
-  S._rtpEd = { slug, dep, pts: tr.pts.slice(), turns: tr.turns.map((x) => ({ km: String(x.km), en: x.en, ar: x.ar })), busy: false };
+  S._rtpEd = { slug, dep, pts: tr.pts.slice(), turns: tr.turns.map((x) => ({ km: String(x.km), en: x.en, ar: x.ar })), map: tr.map || '', busy: false };
   _rtpEdPaint();
 }
 function _rtpEdMax(E) { const r = _rtpRoute(E.slug); return E.pts.length > 1 ? _rtpLenKm(E.pts) : (r.km || 1000); }
@@ -272,7 +283,8 @@ function _rtpEdPaint() {
   m.innerHTML = `<div class="modal-backdrop" data-on-click="${_on('_on_backdropOnly', _RTP_EV, _RTP_EL, '_rtpEdClose')}">
     <div class="confirm-box rtp-ed" role="dialog" aria-modal="true" aria-labelledby="rtp-ed-title">
       <div class="chrome-dh18"><div class="chrome-dt" id="rtp-ed-title">${esc(_rtpT('edTitle'))} · ${esc(r.name)}</div><button type="button" data-on-click="${_on('_rtpEdClose')}" aria-label="${esc(_rtpW().close)}" class="chrome-xt x-close">&times;</button></div>
-      <div class="form-group"><label for="rtp-file">${esc(_rtpT('edFile'))}</label><input type="file" id="rtp-file" accept=".gpx,application/gpx+xml,application/xml,text/xml" data-on-change="${_on('_rtpEdFile', _RTP_EL)}"></div>
+      ${E.slug === RTP_SAT ? `<div class="form-group"><label for="rtp-map">${esc(_rtpT('edMap'))}</label><input id="rtp-map" type="url" inputmode="url" autocomplete="off" maxlength="500" dir="ltr" placeholder="https://" value="${esc(E.map)}" data-on-input="${_on('_rtpEdMap', _RTP_EL)}"></div>` : ''}
+      <div class="form-group"><label for="rtp-file">${esc(_rtpT(E.slug === RTP_SAT ? 'garmin' : 'edFile'))}</label><input type="file" id="rtp-file" accept=".gpx,application/gpx+xml,application/xml,text/xml" data-on-change="${_on('_rtpEdFile', _RTP_EL)}"></div>
       <div class="rtp-line"><span id="rtp-line-txt">${esc(has ? _rtpF('edLine', E.pts.length, Math.round(_rtpLenKm(E.pts) * 100) / 100) : _rtpT('edNoLine'))}</span>${has ? `<button type="button" class="btn-sm btn-secondary" id="rtp-line-rm" data-on-click="${_on('_rtpEdNoLine')}">${esc(_rtpT('edRemove'))}</button>` : ''}</div>
       <div class="modal-title" id="rtp-ed-turns">${esc(_rtpT('turns'))}</div>
       <div role="group" aria-labelledby="rtp-ed-turns">${E.turns.map((x, i) => `<div class="rtp-row">${fld(i, 'km', _rtpT('edKm'), x.km, 'type="text" inputmode="decimal" maxlength="7" dir="ltr"')}${fld(i, 'en', _rtpT('edEn'), x.en, 'type="text" maxlength="60" dir="ltr"')}${fld(i, 'ar', _rtpT('edAr'), x.ar, 'type="text" maxlength="60" dir="rtl" lang="ar"')}<button type="button" class="btn-sm btn-secondary rtp-del" aria-label="${esc(_rtpF('edDel', i + 1))}" data-on-click="${_on('_rtpEdDel', i)}">&times;</button></div>`).join('')}</div>
@@ -286,6 +298,7 @@ function _rtpEdPaint() {
 }
 // A keystroke is kept and nothing is repainted, so the caret stays where it is.
 function _rtpEdIn(i, k, el) { const E = S._rtpEd, x = E && E.turns[i]; if (x && (k === 'km' || k === 'en' || k === 'ar')) x[k] = String(el.value || ''); }
+function _rtpEdMap(el) { const E = S._rtpEd; if (E) E.map = String(el.value || ''); }
 function _rtpEdAdd() { const E = S._rtpEd; if (!E || E.turns.length >= RTP_MAX_TURNS) return; E.turns.push({ km: '', en: '', ar: '' }); _rtpEdPaint(); const f = document.getElementById('rtp-km-' + (E.turns.length - 1)); if (f) try { f.focus(); } catch (_) {} }
 function _rtpEdDel(i) { const E = S._rtpEd; if (!E) return; E.turns.splice(i, 1); _rtpEdPaint(); }
 function _rtpEdNoLine() { const E = S._rtpEd; if (!E) return; E.pts = []; _rtpEdPaint(); }
@@ -308,6 +321,8 @@ async function _rtpEdFile(el) {
 }
 async function _rtpEdSave() {
   const E = S._rtpEd; if (!E || E.busy) return;
+  const map = _rtpMap(E.map);
+  if (String(E.map || '').trim() && !map) { toast(_rtpT('edBadMap'), 'error'); return; }
   const max = _rtpEdMax(E), cap = Math.max(max * 1.03, Number(_rtpRoute(E.slug).km) || 0) + 0.05, turns = []; // a thinned line runs a little short of the route's distance
   for (const x of E.turns) {
     const en = _rtpName(x.en), ar = _rtpName(x.ar), raw = String(x.km == null ? '' : x.km).trim();
@@ -317,7 +332,7 @@ async function _rtpEdSave() {
     turns.push({ km: Math.round(Math.min(km, max) * 100) / 100, en, ar });
   }
   turns.sort((a, b) => a.km - b.km);
-  const key = _rtpKey(E.slug), value = { v: 1, pts: E.pts.length > 1 ? E.pts : [], turns }, none = !value.pts.length && !turns.length;
+  const key = _rtpKey(E.slug), value = { v: 1, pts: E.pts.length > 1 ? E.pts : [], turns, ...(map ? { map } : {}) }, none = !value.pts.length && !turns.length && !map;
   E.busy = true; _rtpEdPaint();
   // _wr says a refusal itself (the staff page's checked write) and answers true when the write did not land.
   const bad = await E.dep.wr(none ? sb.from('site_content').delete().eq('key', key) : sb.from('site_content').upsert({ key, value, updated_by: (E.dep.op && E.dep.op()) || null }), 'route line');
