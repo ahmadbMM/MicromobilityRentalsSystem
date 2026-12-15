@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
-// Every Saturday Social Ride booking has "Messages for this rider" in its ⋯ menu (2026-12-02: no longer an envelope on
-// the card, which read as a message the booking holds). It opens three messages - ride details, the photo and privacy reminder, road etiquette - each to
+// Every Saturday Social Ride booking carries an envelope beside call and WhatsApp (back on 2026-12-15) and "Messages
+// for this rider" in its ⋯ menu. It opens three messages - ride details, the photo and privacy reminder, road etiquette - each to
 // copy or send on WhatsApp. The ride details read the day, the gathering and start times and the
 // meeting point off the session. A JCC booking has no such item.
 
@@ -36,9 +36,9 @@ async function boot(page: import('@playwright/test').Page, sid: string, rows: Re
 
 test('a Saturday booking opens its three messages, ride details read off the session', async ({ page }) => {
   await boot(page, SAT, [e('a', SAT), e('p', SAT, { approval: 'pending' }), e('w', SAT, { status: 'waitlist', waitlist_num: 1 })]);
-  await expect(page.locator('#tab-queue .rq-msg')).toHaveCount(0); // no envelope on the card
-  await openMenu(page);
-  await rmItem(page).click();
+  // one envelope per booking, whatever its status
+  await expect(page.locator('#tab-queue .rq-msg').filter({ visible: true })).toHaveCount(3);
+  await page.locator('#tab-queue .rq-msg').filter({ visible: true }).first().click();
   const box = page.locator('#confirm-modal .ca-msg-box');
   await expect(box.locator('.rm-opt')).toHaveText([/Ride details/, /Photo & privacy reminder/, /Road etiquette/]);
 
@@ -75,7 +75,15 @@ test('a Saturday booking opens its three messages, ride details read off the ses
 
 test('a JCC booking has no ride messages in its menu', async ({ page }) => {
   await boot(page, JCC, [e('j', JCC, { session_day: 'Sunday', session_date: '2099-10-04', approval: null })]);
+  await expect(page.locator('#tab-queue .rq-msg')).toHaveCount(0); // no envelope either
   await openMenu(page);
   await expect(page.locator('.row-sheet .pay-menu-opt').first()).toBeVisible();
   await expect(rmItem(page)).toHaveCount(0);
+});
+
+test('the ⋯ menu opens the same messages as the envelope', async ({ page }) => {
+  await boot(page, SAT, [e('a', SAT)]);
+  await openMenu(page);
+  await rmItem(page).click();
+  await expect(page.locator('#confirm-modal .ca-msg-box .rm-opt')).toHaveCount(3);
 });
