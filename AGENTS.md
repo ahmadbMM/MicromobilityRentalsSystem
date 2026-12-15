@@ -5670,6 +5670,8 @@ The owner said yes ("do it all") to holding each bike type to its own places. Bu
     on a booking being changed, with several dates ticked, and on the Petromin night. The review marks the rider who waits.
   - The sessions list, the event cards and the info sheet say Waitlist only when Hybrid, Mountain and Road are ALL full, or
     the ride itself is (`_sessWl`; the user, same day). Kids or Road Carbon may still be free inside.
+  - A new circuit session opens with the standing places (`JCC_TYPE_CAPS`, total `JCC_TOTAL`, in `_nsFill`; the user, same
+    day), not the last night's; clones and templates keep their own. The fleet grows: change them there.
   - A rider who changes type frees the old type's place; a waitlisted one who changes to a type with room moves up.
 - **Staff inserts go through `_qIns(rows, c)`** (walk-in `_wiInsertRiders`, group `_saveJccGroup`, community add
   `_commBook`, riders added in the booking editor, the Staff List's `_giveDeskBike`). It asks first when this desk already

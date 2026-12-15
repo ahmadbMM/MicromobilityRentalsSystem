@@ -327,6 +327,19 @@ test.describe('@staff:sessions places per bike type', () => {
     await expect(page.locator('#tab-sessions .sess-detail-tcap')).toHaveText('Places per bike type: Road 2 · Hybrid 4');
   });
 
+  test('a new circuit session opens with the standing numbers and saves them, whatever the last night had (2026-12-15)', async ({ page }) => {
+    await sessionsDesk(page, [night(TOTAL, { _total: 20, Road: 2 })]);
+    await page.evaluate(`setStaffTab('sessions');_n6rNsOpen('2099-05-12')`);
+    await expect(page.locator('#ns-total')).toHaveValue('168');
+    for (const [ty, n] of [['Road', '50'], ['RoadCarbon', '8'], ['Hybrid', '70'], ['Mountain', '30'], ['Kids', '10']]) await expect(page.locator(`#ns-tcap-${ty}`)).toHaveValue(n);
+    await expect(page.locator('#ns-tcap-over')).toHaveText('');
+    expect(await page.evaluate(`_nsSlots('21:00 - 23:00','').slots`)).toMatchObject({ _total: 168, Road: 50, 'Road Carbon': 8, Hybrid: 70, Mountain: 30, Kids: 10 });
+    await page.evaluate(`S.newSessEvent='petromin';_nsFill();renderSessions()`);   // another kind does not take them
+    expect(await page.evaluate('S.newSessTypeCaps')).toEqual({});
+    await page.evaluate(`cloneSession('${TOTAL}')`);                               // a clone keeps its own
+    expect(await page.evaluate('[S.newSessTotal,S.newSessTypeCaps]')).toEqual([20, { Road: '2' }]);
+  });
+
   test('Road 2 with two Road bookings: Waitlist in the rider picker and "Road 0 left" on the desk', async ({ page }) => {
     const capped = night(TOTAL, { _total: 20, Road: 2 });
     const two = [booking('t1', TOTAL, 'Road', 'waiting', 1), booking('t2', TOTAL, 'Road', 'waiting', 2)];

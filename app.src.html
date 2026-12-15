@@ -44166,6 +44166,9 @@ async function _fcDo(id,date,st){
 const NS_FILL_BIKES=['newSessMode','newSessTotal','newSessTypeSizes','newSessAssignedIds','newSessTypeCaps'];
 function _nsFillBlank(){return{newSessLockers:true,newSessBfMem:false,newSessStartTime:'21:00',newSessEndTime:'23:00',newSessSpots:'',newSessMapUrl:'',newSessBfName:'',newSessBfUrl:'',newSessBfSel:'',newSessRoute:'',newSessGender:'',newSessCollect:'',newSessWlCollect:null,newSessWlMode:'count',newSessWlVal:'',newSessAddons:[],
   newSessMode:'counts',newSessTotal:S._nsTotal0,newSessTypeCaps:{},newSessTypeSizes:{Road:_emptySizes(),Hybrid:_emptySizes(),Mountain:_emptySizes(),Kids:_emptySizes()},newSessAssignedIds:[]};}
+// A new circuit night opens with the fleet's own numbers, whatever the last night was given (the user, 2026-12-15: "make these
+// numbers the default for new sessions"). A clone and a template keep theirs, and staff may type others.
+const JCC_TYPE_CAPS={Road:'50','Road Carbon':'8',Hybrid:'70',Mountain:'30',Kids:'10'},JCC_TOTAL=168;
 function _nsFill(){
   if(S._nsTplId)return;
   if(S._nsTotal0===undefined)S._nsTotal0=S.newSessTotal; // what the form opened with
@@ -44174,6 +44177,7 @@ function _nsFill(){
   const last=allSessions().filter(x=>x.status!=='deleted'&&_nsKindOf(x)===k).sort((a,b)=>day(b).localeCompare(day(a))||String(b.id).localeCompare(String(a.id)))[0];
   const from=last?_nsCopy(last,{newSessEvent:k}):k==='community'?{newSessStartTime:'06:00',newSessEndTime:'06:30'}:k==='paint'?{newSessStartTime:'15:00',newSessEndTime:'18:00'}:k==='wed'?{newSessStartTime:'18:30',newSessEndTime:'19:00',newSessMapUrl:_wcMeetUrl()}:k==='fri'?{newSessStartTime:'05:30',newSessEndTime:'06:00',newSessMapUrl:FRI_MEET_URL,newSessKm:{all:FRI_KM}}:k==='tyouth'?{newSessStartTime:'05:15',newSessEndTime:'06:30',newSessMapUrl:TY_MEET_URL}:{}; // the Friday Ride: gather 5:30, start 6:00, its own meeting place, 60 km (the user, 2026-12-07) // the tee painting: 3 to 6 PM (2026-11-23); the Wednesday Community Ride: meet 6:30, ride 7 PM (2026-11-25)
   const next={...blank};Object.keys(blank).forEach(f=>{if(f in from)next[f]=from[f];});
+  if(k==='jcc')Object.assign(next,{newSessMode:'total',newSessTotal:JCC_TOTAL,newSessTypeCaps:{...JCC_TYPE_CAPS},newSessAssignedIds:[],newSessTypeSizes:blank.newSessTypeSizes});
   const bikes=NS_FILL_BIKES.every(free);
   Object.keys(next).forEach(f=>{if(NS_FILL_BIKES.includes(f)?bikes:free(f))S[f]=next[f];});
   S._nsAuto=next;S._nsFilledFrom=last?day(last).slice(0,10):null;
