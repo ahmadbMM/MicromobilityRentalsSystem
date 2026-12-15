@@ -3705,7 +3705,7 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   signed out says both with Sign in; `/my-bookings?rate=saturday` opens the rating of the account's latest Saturday ride of
   the last 7 days from the check-in on, the ride closed or not, once per ride. `_readSatLink` (boot) -> `_satLink` (rider part
   selfci). `/my-bookings?route=saturday` opens the Saturday ride's standing route for anyone (route-page.js, slug `SAT_RT`:
-  the Google Maps link in the track's `map`, the GPX file for Garmin, "added soon" until admins set it under Poster route in
+  the Google Maps link in the track's `map`, the GPX file for Garmin, "added soon" until the section's editors set it (`staff_sat_poster_route_save`, 20261215120000) under Poster route in
   the section's menu; kept for every Saturday until changed). These addresses are PRINTED on A3 posters: never change or drop them.
 - Spec: tests/satride-section.spec.ts (`@staff:satride`), tests/sr3k-walk.spec.ts, tests/sr3a-after.spec.ts, tests/sr3r-requests.spec.ts, tests/sr3p-satride.spec.ts, tests/sr3m-morning.spec.ts, tests/sr3w-satride-round2.spec.ts.
 

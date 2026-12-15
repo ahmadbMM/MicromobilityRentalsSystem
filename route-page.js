@@ -335,7 +335,7 @@ async function _rtpEdSave() {
   const key = _rtpKey(E.slug), value = { v: 1, pts: E.pts.length > 1 ? E.pts : [], turns, ...(map ? { map } : {}) }, none = !value.pts.length && !turns.length && !map;
   E.busy = true; _rtpEdPaint();
   // _wr says a refusal itself (the staff page's checked write) and answers true when the write did not land.
-  const bad = await E.dep.wr(none ? sb.from('site_content').delete().eq('key', key) : sb.from('site_content').upsert({ key, value, updated_by: (E.dep.op && E.dep.op()) || null }), 'route line');
+  const bad = await E.dep.wr(E.dep.save ? E.dep.save(none ? null : value) : none ? sb.from('site_content').delete().eq('key', key) : sb.from('site_content').upsert({ key, value, updated_by: (E.dep.op && E.dep.op()) || null }), 'route line');
   E.busy = false;
   if (bad) { if (S._rtpEd === E) _rtpEdPaint(); return; }
   // the write landed: logged and kept even when the editor was closed meanwhile

@@ -57145,9 +57145,10 @@ function _sr3wTkRoute(s){
 // The admins' tools on the section's menu.
 function _sr3wCxOk(s){return !!s&&_sr3wSat(s)&&!s.cancelled_at&&s.status!=='deleted'&&_sr2Day(s)>=todayStr();}
 function _sr3wTools(s){
-  if(!_sr2Ed()||!isAdmin()||!_sr3wSat(s))return'';
+  if(!_sr2Ed()||!_sr3wSat(s))return'';
   const b=(fn,ic,lbl,cls)=>`<button type="button" class="btn-sm btn-muted rq-nw ${cls}" aria-haspopup="dialog" data-on-click="${_on(fn)}">${_artIcon(ic,13)} ${esc(t(lbl))}</button>`;
-  return(_sr3wCxOk(s)?b('_sr3wCxOpen','cal','sr3wCx','sr3w-cx'):'')+b('_sr3wRtOpen','flag','sr3wRouteEdit','sr3w-rt-ed')+b('_satRtEdit','flag','satRtPoster','sat-rt-ed')+(S._sr3wSetOff?'':b('_sr3wSetOpen','cog','sr3wSet','sr3w-set'));
+  const pr=b('_satRtEdit','flag','satRtPoster','sat-rt-ed');if(!isAdmin())return pr;
+  return(_sr3wCxOk(s)?b('_sr3wCxOpen','cal','sr3wCx','sr3w-cx'):'')+b('_sr3wRtOpen','flag','sr3wRouteEdit','sr3w-rt-ed')+pr+(S._sr3wSetOff?'':b('_sr3wSetOpen','cog','sr3wSet','sr3w-set'));
 }
 function _sr3wPop(id,title,body,foot,close){
   const m=document.getElementById('confirm-modal');if(!m)return;
@@ -57160,7 +57161,8 @@ function _sr3wErr(e){
   return /URL/.test(m)?t('sr3wUrlBad'):/KM/.test(m)?t('sr3wKmBad'):/COORD/.test(m)?t('sr3wCoordBad'):/ADMIN_ONLY|42501/.test(m)?t('roMode'):t('sr3wFail');
 }
 // The poster's route (2026-12-15): one standing Google Maps link and GPX file for every Saturday, kept until changed.
-function _satRtEdit(){if(isAdmin())_rtLoad(()=>window._rtpEdit(SAT_RT,{wr:_wr,op:_opName,log:logAction}));}
+// Anyone who may edit the section sets it (20261215120000), not admins alone as the website's other routes.
+function _satRtEdit(){if(_sr2Ed())_rtLoad(()=>window._rtpEdit(SAT_RT,{wr:_wr,op:_opName,log:logAction,save:v=>sb.rpc('staff_sat_poster_route_save',{p:v,p_by:_opName()||null})}));}
 // ── the route dialog (admins): the link, the km, the two notes and the meeting point's coordinates ──
 function _sr3wRtOpen(){
   const s=_sr2Sess();if(!s||!_sr2Ed()||!isAdmin())return;

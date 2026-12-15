@@ -440,11 +440,13 @@ test('@customer:bookings the poster route link, signed out: the Google Maps link
   expect(d.suggestedFilename()).toBe('saturday-social-ride.gpx');
   expect((await readFile((await d.path())!, 'utf8')).match(/<trkpt /g)).toHaveLength(PTS.length);
 });
-test('@staff:satride admins set the poster route: the map link and a GPX file', async ({ page }) => {
+test('@staff:satride staff who may edit the section set the poster route: the map link and a GPX file', async ({ page }) => {
   const writes: Write[] = [];
   await page.setViewportSize({ width: 1440, height: 900 });
-  await stubSupabase(page, { sessions: [sat({ route_slug: null })], queue_entries: [], bikes: [] });
+  await stubSupabase(page, { sessions: [sat({ route_slug: null })], queue_entries: [], bikes: [], 'rpc:staff_sat_poster_route_save': true });
   await siteContent(page, [], writes);
+  const sent: Record<string, unknown>[] = [];
+  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/rpc/staff_sat_poster_route_save')) sent.push(r.postDataJSON()); });
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
@@ -452,11 +454,16 @@ test('@staff:satride admins set the poster route: the map link and a GPX file', 
   await page.evaluate("S.staffRole='admin';setStaffTab('satride')");
   await expect(page.locator('#tab-satride .sr2')).toBeVisible();
   expect(await page.evaluate('_sr3wTools(_sr2Sess())')).toContain('Poster route');
+  // an editor who is not an admin has this one tool; an account that may only look has none
+  const other = await page.evaluate("(()=>{const a=isAdmin,e=_editOk;try{isAdmin=()=>false;_editOk=()=>true;const x=_sr3wTools(_sr2Sess());_editOk=()=>false;return[x,_sr3wTools(_sr2Sess())];}finally{isAdmin=a;_editOk=e;}})()") as string[];
+  expect(other[0]).toContain('Poster route');
+  expect(other[0].match(/<button/g)).toHaveLength(1);
+  expect(other[1]).toBe('');
   await page.evaluate('_satRtEdit()');
   const ed = page.locator('#confirm-modal .rtp-ed');
   await ed.locator('#rtp-map').fill('maps.google.com/x');
   await ed.locator('#rtp-save').click();
-  expect(writes).toHaveLength(0);
+  expect(sent).toHaveLength(0);
   await ed.locator('#rtp-map').fill(SAT_MAP);
   await ed.locator('#rtp-file').setInputFiles({ name: 'r.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from('<gpx><trk><trkseg>' + PTS.map((x) => `<trkpt lat="${x[0]}" lon="${x[1]}"/>`).join('') + '</trkseg></trk></gpx>') });
   await expect(ed.locator('#rtp-line-txt')).toContainText('6 points');
@@ -464,5 +471,7 @@ test('@staff:satride admins set the poster route: the map link and a GPX file', 
   if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/routeed.png' });
   await ed.locator('#rtp-save').click();
   await expect(ed).toHaveCount(0);
-  expect(writes[0].body).toMatchObject({ key: SAT_KEY, value: { map: SAT_MAP, pts: PTS } });
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({ p: { map: SAT_MAP, pts: PTS }, p_by: 'Spec Staff' });
+  expect(writes).toHaveLength(0);
 });
