@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-e7c98cc610';
+const CACHE = 'mmcq-9560d98ad0';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -31,8 +31,8 @@ const STAFF_PARTS = ["./staff-parts/analytics.js?v=0be1ff7f2e","./staff-parts/co
 // The rider parts (rider-parts/, 2026-12-08): each one-off event's booking step, ticket block and skin, out of
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
-const RIDER_PARTS = ["./rider-parts/blood.js?v=e4ccd6c09e","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=4917add6f0","./rider-parts/ktri.css?v=2da9e827f1","./rider-parts/ktbus.js?v=ea5a62d1e3","./rider-parts/more.js?v=4e524efbfb","./rider-parts/more.css?v=3715e43168","./rider-parts/snd.css?v=6e26415abd","./rider-parts/selfci.js?v=95ba468e46","./rider-parts/privacy.js?v=063fa260df"];
-const APP_JS = './app.js?v=2da850c23e';
+const RIDER_PARTS = ["./rider-parts/blood.js?v=e4ccd6c09e","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=4917add6f0","./rider-parts/ktri.css?v=2da9e827f1","./rider-parts/ktbus.js?v=ea5a62d1e3","./rider-parts/more.js?v=4e524efbfb","./rider-parts/more.css?v=3715e43168","./rider-parts/snd.css?v=6e26415abd","./rider-parts/selfci.js?v=9359fa1d2f","./rider-parts/privacy.js?v=063fa260df"];
+const APP_JS = './app.js?v=c67e5b9d68';
 const APP_CSS = './app.css?v=d2d9572397';
 const SHELL = [
   SHELL_KEY,
@@ -41,7 +41,7 @@ const SHELL = [
   ...RIDER_PARTS,
   // The Arabic words (2026-12-08): most riders read Arabic, and the page could not say a word of it offline
   // until the pack had been fetched once. Named by its hash, which the build stamps.
-  './lang/ar.json?v=26ba05d5b6',
+  './lang/ar.json?v=76af973a74',
   ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=6ba515016d']),
   './manifest.json',
   './logo.webp', // the page's logos are lossless WebP since 2026-10-01 (the PNGs still ship, for links from elsewhere)

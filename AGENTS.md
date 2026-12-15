@@ -3700,6 +3700,11 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   download). iPad (n25): from 641 to 1180px the panel is 256px, List and After leave the height out (the size is on the
   bike chip) and After's tick-and-time pill drops its word, so a row's menu stays on its first line; a touch screen from
   641px makes every control in the section 44px. Spec: tests/sr3a-after.spec.ts.
+- The posters' links (2026-12-15), read by the phone's own camera: `/my-bookings?satci=<poster code>` checks a member in as the
+  ticket's Check in does (position, window and code decided by `customer_sat_selfci`), sends a non-member to the staff, and
+  signed out says both with Sign in; `/my-bookings?rate=saturday` opens the rating of the account's latest Saturday ride of
+  the last 7 days from the check-in on, the ride closed or not, once per ride. `_readSatLink` (boot) -> `_satLink` (rider part
+  selfci). Both addresses are PRINTED on A3 posters: never change or drop them.
 - Spec: tests/satride-section.spec.ts (`@staff:satride`), tests/sr3k-walk.spec.ts, tests/sr3a-after.spec.ts, tests/sr3r-requests.spec.ts, tests/sr3p-satride.spec.ts, tests/sr3m-morning.spec.ts, tests/sr3w-satride-round2.spec.ts.
 
 ## The Waitlist is a section of its own (2026-11-09)

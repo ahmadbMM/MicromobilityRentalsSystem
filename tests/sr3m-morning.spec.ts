@@ -183,3 +183,67 @@ test.describe('@customer:bookings self check-in on the Saturday ride ticket', ()
     await expect(page.locator('#sr3m-msg')).toHaveText('You’re not at the meeting point yet. Please see the staff at the table.');
   });
 });
+
+// The posters' links, opened by the phone's own camera (2026-12-15): /my-bookings?satci=<code> and ?rate=saturday.
+test.describe('@customer:bookings the Saturday posters\' links', () => {
+  async function open(page: Page, q: string, o: { member?: boolean; mine?: Row; out?: boolean; none?: boolean } = {}) {
+    const r = o.none ? [] : [{ ...rows(TODAY)[2], customer_id: 'c1', name: 'Sara Haddad', ...o.mine }];
+    await page.clock.setFixedTime(new Date(`${TODAY}T05:45:00+03:00`));
+    await stubSupabase(page, { sessions: [sess(TODAY)], customers: [], queue_entries: r, bikes: [], 'rpc:my_bookings': r, 'rpc:community_member': o.member !== false,
+      'rpc:sat_selfci_window': { f: '05:30', t: '06:45', on: true }, 'rpc:customer_sat_selfci': { ok: true, at: new Date().toISOString() }, 'rpc:customer_booking_update': true });
+    if (!o.out) await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', gender: 'female' });
+    const w = rpcs(page);
+    await page.goto('/my-bookings?' + q);
+    await waitForSb(page);
+    return w;
+  }
+  const CI = 'satci=MM-SAT-AB12CD34';
+  const msg = (page: Page) => page.locator('#confirm-modal #sr3m-msg');
+  test('a member is checked in with no second scan, and the code leaves the address', async ({ page, context }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 21.5, longitude: 39.17, accuracy: 10 });
+    const w = await open(page, CI);
+    await expect(msg(page)).toHaveText('You’re checked in. Collect your bike at the table.');
+    expect(w.find((x) => x.t === 'customer_sat_selfci')?.body).toMatchObject({ p_id: 'c1', p_booking: uuid(3), p_code: 'MM-SAT-AB12CD34', p_lat: 21.5, p_lng: 39.17 });
+    expect(page.url()).not.toContain('satci');
+  });
+  test('a non-member is sent to the staff and nothing is checked in', async ({ page }) => {
+    const w = await open(page, CI, { member: false });
+    await expect(msg(page)).toHaveText('Please head to the staff at the table to get checked in.');
+    expect(w.some((x) => x.t === 'customer_sat_selfci')).toBe(false);
+  });
+  test('signed out: members sign in, everyone else goes to the staff', async ({ page }) => {
+    await open(page, CI, { out: true });
+    await expect(msg(page)).toContainText('Not a member? Please head to the staff');
+    await expect(page.locator('#sr3m-acts button')).toHaveText('Sign in');
+    if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/out.png' });
+    await page.locator('#sr3m-acts button').click();
+    await expect(page.locator('#auth-modal .auth-backdrop')).toBeVisible();
+  });
+  test('a member with no approved place is sent to the staff', async ({ page }) => {
+    const w = await open(page, CI, { mine: { approval: 'pending' } });
+    await expect(msg(page)).toHaveText('We couldn’t check you in here. Please see the staff at the table.', { timeout: 15000 });
+    expect(w.some((x) => x.t === 'customer_sat_selfci')).toBe(false);
+  });
+  test('the rating opens while the ride is still on, bike question included, and is asked once', async ({ page }) => {
+    const w = await open(page, 'rate=saturday', { mine: { status: 'active' } });
+    const box = page.locator('#rate-modal .rg-box');
+    await expect(box).toBeVisible();
+    await expect(page.locator('#rgq-ride_bike')).toBeVisible();
+    for (let i = 0; i < 12; i++) { // every question, the ones a score opens too
+      const k = await page.evaluate(`(_rgKeys(S._rg).find(k=>!S._rg.s[k])||'')`) as string;
+      if (!k) break;
+      await page.locator(`#rgq-${k} .rg-b[data-v="9"]`).click(); // 8 is low on the Saturday ride and asks why
+    }
+    await box.locator('button[type="submit"]').click();
+    await expect.poll(() => w.filter((x) => x.t === 'customer_booking_update').map((x) => (x.body.p_patch as Row).rating_detail).find(Boolean)).toMatchObject({ form: 'social' });
+    await page.waitForFunction(`!!_qGet('${uuid(3)}').ratingDetail`); // the save has come back
+    await page.evaluate(`S._rg=null;renderRateModal();_satLink('rate','')`);
+    await expect(msg(page)).toHaveText('You’ve already rated this ride. Thank you.');
+    await expect(box).toHaveCount(0);
+  });
+  test('no Saturday ride on the account: the rating says so', async ({ page }) => {
+    await open(page, 'rate=saturday', { none: true });
+    await expect(msg(page)).toContainText('no Saturday ride to rate', { timeout: 15000 });
+  });
+});
