@@ -5659,6 +5659,18 @@ The owner said yes ("do it all") to holding each bike type to its own places. Bu
     waitlisted rider into a full type (the next one of another type moves up). `_out_bikes_guard` keeps only the session's
     places less the bikes out; the per-type half is `_type_full_guard`'s. Claim mode may still offer two places of one
     type in a pass (the second claim is answered FULL), as it could with bikes out.
+- **Since 2026-12-15 a full type is its own waitlist** (the user: "show on the bike type that it is waitlist and whatever
+  is available make it available"; migration 20261215150000). It replaces what this section says of riders below and above:
+  - A rider's NEW booking of a full type joins the waitlist (`_type_full_guard`, INSERT only, never the Petromin night);
+    a move, a change of type and staff without Add anyway are still refused TYPE_FULL.
+  - Riders waiting for a full type take nothing from the session's total (`_wl_type_over`; the app's `_wlTyOver` in
+    `spotsLeft`): count places through these, or a Hybrid waitlist closes Road.
+  - `seat_only` is asked rider by rider: a party may hold one seated and one waiting rider (`_regPlan`: `tw`, `need`, `all`).
+  - The pill says **Waitlist** and can be picked (`_regPillWl`, `_regTyWaits`). It stays shut and Full for a rider already
+    on a booking being changed, with several dates ticked, and on the Petromin night. The review marks the rider who waits.
+  - The sessions list, the event cards and the info sheet say Waitlist only when Hybrid, Mountain and Road are ALL full, or
+    the ride itself is (`_sessWl`; the user, same day). Kids or Road Carbon may still be free inside.
+  - A rider who changes type frees the old type's place; a waitlisted one who changes to a type with room moves up.
 - **Staff inserts go through `_qIns(rows, c)`** (walk-in `_wiInsertRiders`, group `_saveJccGroup`, community add
   `_commBook`, riders added in the booking editor, the Staff List's `_giveDeskBike`). It asks first when this desk already
   counts the type full (`_capOver`, the riders being added counted too) and again when the server refuses one it did not

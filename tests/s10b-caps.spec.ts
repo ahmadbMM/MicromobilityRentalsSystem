@@ -3,7 +3,7 @@ import { stubSupabase, loginCustomer, unlockStaff, waitForSb, type Fixtures } fr
 
 // Each bike type capped on its own (the owner, 2026-11-11: "do it all"; staff round s10, second batch, "caps"; migration
 // 20261111180600, _type_full_guard). A ride that counts a type's places in bike_slots holds that type to them: the rider's
-// picker shows a full type as Full and it cannot be picked; with every type full the ride is its waitlist; a race the
+// picker shows a full type as Waitlist and picking it joins that type's waitlist (2026-12-15); with every type full the ride is its waitlist; a race the
 // server refuses (TYPE_FULL) is said on the review. A staff add of a full type asks "Road is full (2 of 2). Add anyway?",
 // Add anyway sends the request header the database lets staff past with and the Log keeps a line, Pick another type sends
 // nothing. A ride that counts no type is unchanged. All Supabase traffic is stubbed; invented riders only.
@@ -42,22 +42,24 @@ async function rider(page: Page, fx: Fixtures = {}) {
 }
 
 test.describe('@customer:reserve a bike type whose places are all taken', () => {
-  test('shows Full and cannot be picked; the other types stay bookable', async ({ page }) => {
+  test('says Waitlist and can be picked; the other types stay bookable (2026-12-15)', async ({ page }) => {
     await rider(page);
     await page.evaluate(atRiders(CAPPED));
-    await expect(pill(page, 'Road')).toBeDisabled();
-    await expect(pill(page, 'Road')).toContainText('Full');
+    await expect(pill(page, 'Road')).toBeEnabled();
+    await expect(pill(page, 'Road')).toContainText('Waitlist');
+    await expect(pill(page, 'Hybrid')).not.toContainText('Waitlist');
     await expect(pill(page, 'Road')).not.toContainText('75');
     await expect(pill(page, 'Hybrid')).toBeEnabled();         // 1 of 3 taken
     await expect(pill(page, 'Mountain')).toBeEnabled();       // not counted on this ride
     await page.evaluate(`setBikeType(0,'Road')`);
-    expect(await page.evaluate('S.regBikeTypes[0]||null')).toBe(null);
+    expect(await page.evaluate('S.regBikeTypes[0]')).toBe('Road');
+    expect(await page.evaluate(`_regWlNow(_sessDisp('${CAPPED}'),1)`)).toBe(true);
     await page.evaluate(`setBikeType(0,'Hybrid')`);
     expect(await page.evaluate('S.regBikeTypes[0]')).toBe('Hybrid');
     expect(await page.evaluate(`_regWlNow(_sessDisp('${CAPPED}'),1)`)).toBe(false); // the ride still has places: no waitlist
   });
 
-  test('a rider of the same booking who takes the last place makes it Full for the next', async ({ page }) => {
+  test('a rider of the same booking who takes the last place makes it Waitlist for the next', async ({ page }) => {
     await rider(page);
     await page.evaluate(atRiders(CAPPED, 2));
     await expect(pill(page, 'Hybrid', 0)).toBeEnabled();
@@ -65,8 +67,57 @@ test.describe('@customer:reserve a bike type whose places are all taken', () => 
     await expect(pill(page, 'Hybrid', 1)).toBeEnabled();
     expect(await page.evaluate('S.regBikeTypes.slice(0,2)')).toEqual(['Hybrid', 'Hybrid']);
     await page.evaluate(`S.regQty=3;renderRegister()`);
-    await expect(pill(page, 'Hybrid', 2)).toBeDisabled();
-    await expect(pill(page, 'Hybrid', 2)).toContainText('Full');
+    await expect(pill(page, 'Hybrid', 2)).toBeEnabled();
+    await expect(pill(page, 'Hybrid', 2)).toContainText('Waitlist');
+  });
+
+  test('a party with one rider on a full type: the review marks that rider, and only the other asks for a place', async ({ page }) => {
+    await rider(page);
+    const sent: { p_entries: Record<string, unknown>[] }[] = [];
+    page.on('request', (r: Request) => { if (/rpc\/customer_create_booking/.test(r.url()) && r.method() === 'POST') sent.push(r.postDataJSON() as { p_entries: Record<string, unknown>[] }); });
+    await page.evaluate(`S.selEvent='jcc';goCustomer('register');S.selSession='${CAPPED}';S.regQty=2;S.regBikeHeights=['175','170'];S.regBikeTypes=['Road','Hybrid'];S.regRiderNames=['Spec Rider','Second Rider'];S.waiverOk=true;S.regStep=3;renderRegister()`);
+    const rows = page.locator('#tab-register .cu-rv-rider');
+    await expect(rows.nth(0).locator('.cu-wl-chip')).toHaveText('Waitlist');
+    await expect(rows.nth(1).locator('.cu-wl-chip')).toHaveCount(0);
+    await expect(page.locator('#reg-book')).not.toHaveText('Join waitlist');
+    await page.evaluate('submitReg();0');
+    await expect.poll(() => sent.length).toBeGreaterThan(0);
+    expect(sent[0].p_entries.map((e) => [e.type_preference, e.status, e.seat_only === true])).toEqual([['Road', 'waitlist', false], ['Hybrid', 'waiting', true]]);
+  });
+
+  test('a type that filled meanwhile is said on the review, and that rider now reads Waitlist', async ({ page }) => {
+    const late = held.slice();
+    await rider(page, { queue_entries: late, 'rpc:customer_create_booking': { __rpcError: { status: 400, code: 'P0001', message: 'PLACE_GONE' } } });
+    await page.evaluate(`S.selEvent='jcc';goCustomer('register');S.selSession='${CAPPED}';S.regQty=1;S.regBikeHeights=['175'];S.regBikeTypes=['Hybrid'];S.regRiderNames=['Spec Rider'];S.waiverOk=true;S.regStep=3;renderRegister()`);
+    // the count moves only after the tap: the ride's reload brings the two riders who took the last Hybrids
+    await page.evaluate(`(()=>{const f=loadDataLight;loadDataLight=async()=>{await f();const b=S.queue.find(e=>e.id==='h1');S.queue=[...S.queue,{...b,id:'h2',queueNum:21},{...b,id:'h3',queueNum:22}];};})();submitReg();0`);
+    await expect(page.locator('#tab-register .cu-cap-err')).toBeVisible();
+    await expect(page.locator('.pg-dlg')).toHaveCount(0);
+    await expect(page.locator('#reg-book')).toHaveText('Join waitlist');
+  });
+
+  test('riders waiting for a full type take no place from the other types', async ({ page }) => {
+    const s = night('n-over', { _total: 4, Road: 2, Hybrid: 2 }, { capacity: 4, spots: 4 });
+    const q = [booking('o1', 'n-over', 'Hybrid', 'waiting', 1), booking('o2', 'n-over', 'Hybrid', 'waiting', 2),
+      ...[3, 4, 5].map((i) => booking(`o${i}`, 'n-over', 'Hybrid', 'waitlist', i))];
+    await rider(page, { sessions: [s], 'rpc:list_sessions': [s], queue_entries: q });
+    expect(await page.evaluate(`spotsLeft('n-over')`)).toBe(2);
+    await page.evaluate(atRiders('n-over'));
+    await expect(pill(page, 'Road')).not.toContainText('Waitlist');
+    await expect(pill(page, 'Hybrid')).toContainText('Waitlist');
+  });
+
+  test('the sessions list says Waitlist only when Hybrid, Mountain and Road are all full', async ({ page }) => {
+    const two = night('n-two', { Road: 1, Hybrid: 1, Mountain: 1, Kids: 5 }), three = night('n-three', { Road: 1, Hybrid: 1, Mountain: 1, Kids: 5 });
+    const q = [...['Road', 'Hybrid'].map((ty, i) => booking(`w${i}`, 'n-two', ty, 'waiting', i + 1)),
+      ...['Road', 'Hybrid', 'Mountain'].map((ty, i) => booking(`v${i}`, 'n-three', ty, 'waiting', i + 1))];
+    await rider(page, { sessions: [two, three], 'rpc:list_sessions': [two, three], queue_entries: q });
+    await page.evaluate(`S.lastTickets=[];S.selEvent='jcc';S.selSession=null;S.regStep=1;setCustTab('register')`);
+    await expect(page.locator('#sc-n-two')).toBeVisible();
+    await expect(page.locator('#sc-n-two')).not.toContainText('Waitlist');
+    await expect(page.locator('#sc-n-three')).toContainText('Waitlist');
+    await page.evaluate(atRiders('n-three'));
+    await expect(pill(page, 'Kids')).not.toContainText('Waitlist');   // what is left can still be booked
   });
 
   test('with every type full the ride is its waitlist: the types are preferences again and Confirm says Join waitlist', async ({ page }) => {
@@ -276,7 +327,7 @@ test.describe('@staff:sessions places per bike type', () => {
     await expect(page.locator('#tab-sessions .sess-detail-tcap')).toHaveText('Places per bike type: Road 2 · Hybrid 4');
   });
 
-  test('Road 2 with two Road bookings: Full in the rider picker and "Road 0 left" on the desk', async ({ page }) => {
+  test('Road 2 with two Road bookings: Waitlist in the rider picker and "Road 0 left" on the desk', async ({ page }) => {
     const capped = night(TOTAL, { _total: 20, Road: 2 });
     const two = [booking('t1', TOTAL, 'Road', 'waiting', 1), booking('t2', TOTAL, 'Road', 'waiting', 2)];
     await sessionsDesk(page, [capped], two);
@@ -290,8 +341,8 @@ test.describe('@staff:sessions places per bike type', () => {
     await rp.goto('/');
     await waitForSb(rp);
     await rp.evaluate(atRiders(TOTAL));
-    await expect(pill(rp, 'Road')).toBeDisabled();
-    await expect(pill(rp, 'Road')).toContainText('Full');
+    await expect(pill(rp, 'Road')).toBeEnabled();
+    await expect(pill(rp, 'Road')).toContainText('Waitlist');
     await expect(pill(rp, 'Hybrid')).toBeEnabled();
   });
 });

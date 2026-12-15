@@ -6325,7 +6325,14 @@ function spotsLeft(sid){
   const cap=Math.max(0,((sess&&sess.capacity)||12)-_n6rOutN(sess)); // bikes out of service take their places away (2026-11-06, OT01)
   // Own-bike riders hold no seat on a seat-based ride either - the count allocates
   // MicroMobility bikes - except on the Petromin ride, where they do (_ownTakesPlace).
-  return Math.max(0,cap-getQueue().filter(e=>e.sessionId===sid&&_holdsSpot(e,sess)).length);
+  return Math.max(0,cap-getQueue().filter(e=>e.sessionId===sid&&_holdsSpot(e,sess)).length+_wlTyOver(sess));
+}
+// Riders on the waitlist for a bike type whose own places are all taken wait for that type, not for a place on the ride:
+// they take nothing from the other types (the user, 2026-12-15; the server's _wl_type_over, 20261215150000).
+function _wlTyOver(s){
+  if(!s)return 0;
+  const by={};(_qBySession().get(s.id)||[]).forEach(e=>{const ty=e.typePreference;if(!ty||ty==='Any'||ty==='Own'||['cancelled','removed','noshow'].includes(e.status))return;const b=by[ty]=by[ty]||{n:0,w:0};b.n++;if(e.status==='waitlist')b.w++;});
+  return Object.keys(by).reduce((a,ty)=>{const b=by[ty];if(!b.w)return a;const p=_n6rTypePlaces(s,ty),o=_n6rOut(s)[ty]||0;return p==null||(p<=0&&o<=0)?a:a+Math.min(b.w,Math.max(0,b.n-Math.max(0,p-o)));},0);
 }
 function nextQNum(sid){const nums=getQueue().filter(e=>e.sessionId===sid&&e.status!=='cancelled'&&e.status!=='removed').map(e=>e.queueNum||0);return nums.length?nums.reduce((a,b)=>Math.max(a,b),0)+1:1;} // cancelled/removed numbers are recycled (the partial unique index exempts those rows); noshow numbers stay reserved because the rider can come back
 // Staff-only waitlist serial: per-session, monotonic over ALL rows (promoted rows keep
@@ -9190,7 +9197,7 @@ function _soleSessionFor(ev){
 // What a rider is booking, shown in place of a picker when there is only one of it: the
 // ride's own name and colour, the date, its times, and whether places are left.
 function _soleSessHtml(s){
-  const full=_sessFull(s);
+  const full=_sessWl(s);
   const row=(k,v,cls,a)=>`<div class="cu-sole-row">
     <span class="cu-sole-k">${esc(k)}</span>
     <span class="cu-sole-v${cls?' '+cls:''}"${a||''}>${esc(v)}</span></div>`,soon=!full&&_bwOpensText(s); // a shut window says when it opens here: no bar holds it (EM04-B)
@@ -9395,7 +9402,7 @@ function _featLand(){
 function _featCardHtml(s){
   const ds=String(s.session_date||s.id).slice(0,10),yg=_isYoga(s),fh=_isFarm(s),kt=_isKtri(s)||_isKtbus(s),kb=_isKtbus(s),tp=_isPaint(s);let wd='',dn=ds.slice(8),mo='';
   try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>_fmtD(d,{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'});mo=f({month:'short'});}catch(e){}
-  const soon=_bwOpensText(s),full=_sessFull(s),n=spotsLeft(s.id),low=!soon&&!full&&!_isApprovalRide(s)&&n>0&&n<=3,few=!soon&&!low&&_sessFew(s);
+  const soon=_bwOpensText(s),full=_sessWl(s),n=spotsLeft(s.id),low=!soon&&!full&&!_isApprovalRide(s)&&n>0&&n<=3,few=!soon&&!low&&_sessFew(s);
   const st=_heldHtml(s)||(_sessFb(s)?`<span class="sess-card-spots spots-red">${t('sessFbk')}</span>`:soon?`<span class="sess-card-spots spots-soon"><bdi>${esc(_bwOpensOn(s).mf?t('mfStatus'):soon)}</bdi></span>`:full?`<span class="sess-card-spots spots-red">${t('waitlistLabel')}</span>`:low||few?`<span class="sess-card-spots spots-low">${esc(t('fewSpots'))}</span>`:_mfMarkHtml(s,'sess-card-spots spots-mf')); // three or fewer left says the word too, never the number (XL06-B, 2026-12-01) // members book first: its status to anyone else, its mark to a member (20261118210800) // the rider's own place first (_heldSt)
   const row=l=>l.filter(Boolean).map(x=>`<span><bdi>${_sarA(esc(x))}</bdi></span>`).join(''); // the span takes the page's direction (its rule and room sit on its start side); the bdi keeps the words' own
   return`<button type="button" class="feat-card ${_evClass(s)}${yg?' feat-yg':''}${fh?' feat-fh':''}${kt?' feat-kt':''}${tp?' feat-tp':''}" data-feat="${esc(s.id)}" data-on-click="${_on("_featOpen",s.id)}">
@@ -16848,7 +16855,7 @@ function _infoFacts(s,next){
   if(_sessFb(s))rows.push([t('infoPlaces'),esc(t('sessFbk'))]); // closed as full: said so, approval ride or not
   // a word, never a count (the owner's pick XL06-B, 2026-12-01): the waitlist, Few spots left (three or fewer on a ride that
   // counts, as its card says, or where staff say so), and no row at all while the date is open
-  else if(!_isApprovalRide(s)&&(_sessFull(s)||spotsLeft(s.id)<=0))rows.push([t('infoPlaces'),esc(t('waitlistLabel'))]);
+  else if(!_isApprovalRide(s)&&(_sessWl(s)||spotsLeft(s.id)<=0))rows.push([t('infoPlaces'),esc(t('waitlistLabel'))]);
   else if(_sessFew(s)||(!_isApprovalRide(s)&&k!=='vlap'&&!_wcNoCount(s)&&spotsLeft(s.id)<=3))rows.push([t('infoPlaces'),esc(t('fewSpots'))]);
   if(_mfAt(s))rows.push([t('mfStatus'),esc(t('mfEveryone').replace('{0}',_mfWhen(s)))]); // members book first, and when everyone may (20261118210800)
   {const bf=_spotSaid(s)?_revealLine(s):_bfAt(s);if(bf)rows.push([t('infoAfter'),esc(bf)]);} // the breakfast spot, or when it is told
@@ -22433,7 +22440,7 @@ function _regTyBarred(ty,sess){
 // A booking being changed keeps the type a row already holds, though staff hid it from this rider since (bug hunt 2026-11-18).
 function _regTyKept(ty,i){if(!S.modifyEntryId||!ty)return false;const e=_modEntries(S.loggedIn||getSession(),S.selSession)[i];return !!e&&e.typePreference===ty;}
 function _regTypeShut(s,ty,i){
-  if(!_typeClosed(s,ty)&&!_regTyFull(s,ty,i))return false;
+  if(!_typeClosed(s,ty)&&(!_regTyFull(s,ty,i)||_regTyWaits(s,i)))return false;
   if(!S.modifyEntryId)return true;
   const e=_modEntries(S.loggedIn||getSession(),s.id)[i];
   return !e||e.typePreference!==ty;
@@ -22444,6 +22451,34 @@ function _regTypeShut(s,ty,i){
 function _capLeft(s,ty){const p=s&&!s.needs_approval&&_needsBike(s)&&_n6rTypePlaces(s,ty);return p?p-(_n6rOut(s)[ty]||0)-_n6rHeld(s,ty):null;}
 // Every type this rider is offered is full: the ride is its waitlist for them, as the server answers (_type_room_else).
 function _capAll(s){const o=bikeTypeOpts(_ownOffered(s),_noCarbon(s)).filter(x=>x!=='Any'&&!_typeClosed(s,x)&&!_regTypeHidden(x));return o.length>0&&o.every(x=>(_capLeft(s,x)??1)<=0);}
+// What the sessions list says: Waitlist only when Hybrid, Mountain and Road are all fully booked (the user, 2026-12-15), or
+// the ride itself is full. A type staff closed on the ride is not asked.
+function _sessWl(s){
+  if(_sessFull(s))return true;
+  const o=['Hybrid','Mountain','Road'].filter(x=>!_typeClosed(s,x));
+  return o.length>0&&o.every(x=>(_capLeft(s,x)??1)<=0);
+}
+// A full type can still be picked: the rider joins its waitlist while the other types book as usual (the user, 2026-12-15;
+// _type_full_guard, 20261215150000). Not a rider already on a booking being changed, several dates at once (each asks for a
+// place), or the Petromin night: there a full type stays shut.
+function _regTyWaits(s,i){return !!s&&_rideKind(s)!=='petromin'&&!_mdtMany()&&!(S.modifyEntryId&&i<_modEntries(S.loggedIn||getSession(),s.id).length);}
+// The riders of the form from `from` on: n need a place, tw says which of them wait for their full type, need is the rest.
+function _regPlan(s,qty,from){
+  const tw=[];let n=0,need=0;
+  for(let i=Math.max(0,from||0);i<qty;i++){
+    const ty=S.regBikeTypes[i];
+    if(_needsBike(s)&&ty==='Own'&&!_ownTakesPlace(s))continue;
+    n++;tw[i]=!!ty&&_needsBike(s)&&_regTyFull(s,ty,i)&&_regTyWaits(s,i);if(!tw[i])need++;
+  }
+  const all=need>0&&(_sessFull(s)||(!_isApprovalRide(s)&&spotsLeft(s.id)<need)||_capAll(s)); // every type full (_capAll): the waitlist too
+  return{n,need,tw,all,wl:n-need+(all?need:0)};
+}
+// Whether rider i's pill for this type says Waitlist: the type is full, or the whole ride is its waitlist.
+function _regPillWl(s,ty,i){
+  if(!s||ty==='Own'||ty==='Any'||_typeClosed(s,ty))return false;
+  if(S.modifyEntryId&&i<_modEntries(S.loggedIn||getSession(),s.id).length)return false;
+  return _regTyFull(s,ty,i)||_sessFull(s)||(!_isApprovalRide(s)&&spotsLeft(s.id)<1)||_capAll(s);
+}
 // A full type is shut to rider i (the riders before them who picked it count too) while the ride still has a place: on its
 // waitlist path every type is a preference again.
 function _regTyFull(s,ty,i){
@@ -22554,7 +22589,7 @@ function _regFootSum(s){
   if(_mdtMany())return`<span class="reg-foot-sum"><span>${esc(_tn('mdtDates',_mdtIds().length))}</span></span>`; // several dates: how many
   const d=String(s.session_date||s.id).slice(0,10);let dm='';
   try{dm=_fmtD(new Date(d+'T12:00:00+03:00'),{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}
-  return`<span class="reg-foot-sum"><span>${esc(_dayWord(d)||dayLabel(s.day))}${dm?' · '+esc(dm):''}${_regWlMark(s)?` <span class="cu-wl-chip">${t('waitlistLabel')}</span>`:''}</span>${_ltrH(sessionTime(s))}</span>`;
+  return`<span class="reg-foot-sum"><span>${esc(_dayWord(d)||dayLabel(s.day))}${dm?' · '+esc(dm):''}${(S.modifyEntryId?_regWlMark(s):_sessWl(s)||_regPlan(s,S.regQty||1).all)?` <span class="cu-wl-chip">${t('waitlistLabel')}</span>`:''}</span>${_ltrH(sessionTime(s))}</span>`;
 }
 // Whether this booking would land on the waitlist, as submitReg decides it: a night staff marked full, or (a seat-counted
 // one) fewer places than the riders who need one. The bar, the review's ride line and Confirm say so before the tap
@@ -22562,9 +22597,8 @@ function _regFootSum(s){
 // from: the riders an edited booking already has (they hold their places, or wait on the list), so only those added are asked about.
 function _regWlNow(s,qty,from){
   if(!s)return false;
-  const f=Math.max(0,from||0);
-  const need=_needsBike(s)?S.regBikeTypes.slice(f,qty).concat(Array(Math.max(0,qty-Math.max(f,S.regBikeTypes.length))).fill('')).filter(ty=>ty!=='Own'||_ownTakesPlace(s)).length:Math.max(0,qty-f);
-  return need>0&&(_sessFull(s)||(!_isApprovalRide(s)&&spotsLeft(s.id)<need)||_capAll(s)); // every type full (_capAll): the waitlist too
+  const p=_regPlan(s,qty,from);
+  return p.n>0&&p.wl===p.n; // a party with one rider waiting for a full type and one seated is a booking: the review marks the one who waits
 }
 // The Waitlist mark beside the ride: a booking being edited counted its own places twice (spotsLeft counts them already)
 // and said Waitlist for a type or height change on a nearly full ride (bug hunt 2026-11-11). It says so when the booking
@@ -22730,7 +22764,7 @@ function renderRegister(){
           <span class="sess-card-sub"><span class="sess-card-meta">${_heldHtml(s)}</span>${_mfw?`<span class="sess-card-spots spots-soon">${_cuIc('lock',13)}<bdi>${esc(t('mfStatus'))}</bdi></span>`:`<span class="sess-card-spots spots-soon">${_cuIc('clock',13)}<bdi data-bw="${esc(s.id)}">${esc(_soon)}</bdi></span>`}</span>
           ${_moMark(s)}${_mfw?`<span class="sess-card-bf sess-card-reveal sess-mf-l">${_cuIc('clock',13)}<bdi data-bw="${esc(s.id)}">${esc(_soon)}</bdi></span>`:''}${_kindArt(s,'sess-motif')}</div>${_dt}${_ob}</div>`;
         const sel=_md?S._mdt.includes(s.id):S.selSession===s.id,_mdX=_md&&!sel&&!(_mdtOk(s)&&S._mdt.length<MDT_MAX); // a date that cannot be ticked now, or past the eight
-        const isFull=_sessFull(s);
+        const isFull=_sessWl(s);
         const _n=spotsLeft(s.id),_held=_heldHtml(s); // the rider's own place on it, said where its places would be (_heldSt)
         if(_isDefe(s))return _defeSessCard(s,{sel,full:isFull,n:_n,low:!isFull&&_n>0&&_n<=3,few:_sessFew(s),rej:_wasRejectedFor(s.id),held:_held,dt:_dt}); // Defe's own card (2026-10-18)
         if(_isKtbus(s))return _ktbSessCard(s,{sel,rej:_wasRejectedFor(s.id),held:_held,dt:_dt,tab:sel||(!S.selSession&&_first===s.id)}); // the KAUST transport (2026-12-02)
@@ -22929,10 +22963,10 @@ function renderRegister(){
     // Every real bike carries an "i" beside its pill (_typePick): its picture and brief, with a Choose.
     // Each pill says what that bike costs, so Road Carbon's price is not a surprise at the total.
     // A type closed on this ride stays on the list, greyed and saying so, so a rider is not left wondering where it
-    // went; its "i" still describes the bike, without a Choose. A type whose places are all taken does the same, labelled
-    // Full (_regTyFull, 2026-11-11).
+    // went; its "i" still describes the bike, without a Choose. A type whose places are all taken says Waitlist and can be
+    // picked (_regTyWaits, 2026-12-15); where it cannot be waited for it is greyed too, labelled Full (2026-11-11).
     const _shut=ty=>_regTypeShut(_selSessObj,ty,i);
-    const _pp=ty=>_shut(ty)?` <span class="tp-price">${t(_typeClosed(_selSessObj,ty)?'typeClosedPill':'typeFullPill')}</span>`:(_isTy(_selSessObj)&&ty!=='Any'&&ty!=='Own')?` <span class="tp-price ty-free"><s>${_sarA(esc(_sar(priceForType(ty))))}</s> <bdi>${esc(t('tyFreeOff'))}</bdi></span>`:(_freeSel||_evSeatPrice(_selSessObj)!=null||ty==='Any'||ty==='Own')?'':` <span class="tp-price">${_sarA(esc(_sar(priceForType(ty))))}</span>`;
+    const _pp=ty=>_shut(ty)?` <span class="tp-price">${t(_typeClosed(_selSessObj,ty)?'typeClosedPill':'typeFullPill')}</span>`:_regPillWl(_selSessObj,ty,i)?` <span class="tp-price">${t('waitlistLabel')}</span>`:(_isTy(_selSessObj)&&ty!=='Any'&&ty!=='Own')?` <span class="tp-price ty-free"><s>${_sarA(esc(_sar(priceForType(ty))))}</s> <bdi>${esc(t('tyFreeOff'))}</bdi></span>`:(_freeSel||_evSeatPrice(_selSessObj)!=null||ty==='Any'||ty==='Own')?'':` <span class="tp-price">${_sarA(esc(_sar(priceForType(ty))))}</span>`;
     const _selTy=_mbOnlyOwn?'Own':selTy;
     // the Saturday ride: "Do you own a bike?" Yes (Own) or No (Any), and No says to come early (_ownQ, 2026-12-11)
     const _oq=_ownQ(_selSessObj)&&!isModifyMode&&!_mbOnlyOwn;
@@ -23177,6 +23211,7 @@ function renderRegister(){
     </div>`;
 
 
+  const _rvWl=_selSessObj&&!isModifyMode&&!_mdN&&!_regWlNow(_selSessObj,S.regQty)?_regPlan(_selSessObj,S.regQty).tw:[]; // of a party, the riders who wait for a full type
   const reviewRiders=Array.from({length:S.regQty},(_,i)=>{
     const nm=_titleCaseName((S.regRiderNames[i]!==undefined&&String(S.regRiderNames[i]).trim())?String(S.regRiderNames[i]):(i===0&&cust?cust.name:''));
     const ty=S.regBikeTypes[i]||'Any';
@@ -23190,7 +23225,7 @@ function renderRegister(){
         ${(_isKtbus(_selSessObj)&&i===0&&_ktbOpt(S.regKtbOpt))?`<div class="cu-rv-meta"><span class="kt-race-chip ktb-chip">${esc(_ktbName(S.regKtbOpt))}</span>${_ktbVanOpt(S.regKtbOpt)&&S.regKtbBike?`<span>${esc(_ktbBikeName(S.regKtbBike,true))}</span>`:''}<span>${esc(t('ktbRoundV'))}</span></div>`:''}
         ${(_isBlood(_selSessObj)&&i===0)?`<div class="cu-rv-meta"><span>${esc(t('bldClubCol'))}: ${esc(S.regBldClubNone?t('bldClubNoneVal'):String(S.regBldClub||'').trim())}</span></div>`:''}
         ${(_isRace(_selSessObj)&&i===0)?_vlReviewHtml():''}
-        ${_needsBike(_selSessObj)?`<div class="cu-rv-meta">${(_ownQ(_selSessObj)&&ty==='Any')?'':typeBadge(ty)}${h?`<span><bdi>${esc(String(h))} ${t('cmUnit')}</bdi></span>`:''}${(i===0&&_hasRideGroups(_selSessObj)&&_rgOk(S.regRideGroup))?`<span class="cu-rv-grp">${esc(_rgName(S.regRideGroup))} · <bdi>${esc(t('rtKm').replace('{0}',String(_rgKm(_selSessObj,S.regRideGroup))))}</bdi></span>`:''}</div>`:''}
+        ${_needsBike(_selSessObj)?`<div class="cu-rv-meta">${(_ownQ(_selSessObj)&&ty==='Any')?'':typeBadge(ty)}${h?`<span><bdi>${esc(String(h))} ${t('cmUnit')}</bdi></span>`:''}${(i===0&&_hasRideGroups(_selSessObj)&&_rgOk(S.regRideGroup))?`<span class="cu-rv-grp">${esc(_rgName(S.regRideGroup))} · <bdi>${esc(t('rtKm').replace('{0}',String(_rgKm(_selSessObj,S.regRideGroup))))}</bdi></span>`:''}${_rvWl[i]?`<span class="cu-wl-chip">${t('waitlistLabel')}</span>`:''}</div>`:''}
       </div>
       <div class="cu-rv-price">${_isBlood(_selSessObj)?'':(_freeSel||ty==='Own')?t('freeLabel'):_hFree(i)?t('onTheHouseLabel'):_evSeatPrice(_sessDisp(S.selSession))!=null?`<bdi>${_sarA(esc(_sar(_evSeatPrice(_sessDisp(S.selSession)))))}</bdi>`:`<bdi>${_sarA(esc(priceDisplay(ty)))}</bdi>`}</div>
     </div>`;
@@ -23976,7 +24011,7 @@ function onBikeHeightInput(idx,value){
   // A child's height (the owner's chart: KIDS_MAX_CM and under) picks the Kids bike when no bike is picked yet, and a grown
   // height takes back a Kids bike this picked (the owner, 2026-11-10, Q1: "yes"). A bike the rider chose stays theirs.
   const h=parseInt(v),s=_sessDisp(S.selSession);S._kidsAuto=S._kidsAuto||[];
-  if(h>=100&&h<=KIDS_MAX_CM&&!S.regBikeTypes[idx]&&s&&!_ownQ(s)&&_needsBike(s)&&bikeTypeOpts(_ownOffered(s),_noCarbon(s)).includes('Kids')&&!_regTypeShut(s,'Kids',idx)&&!_regTyBarred('Kids',s)){setBikeType(idx,'Kids');S._kidsAuto[idx]=true;}
+  if(h>=100&&h<=KIDS_MAX_CM&&!S.regBikeTypes[idx]&&s&&!_ownQ(s)&&_needsBike(s)&&bikeTypeOpts(_ownOffered(s),_noCarbon(s)).includes('Kids')&&!_regTypeShut(s,'Kids',idx)&&!_regTyFull(s,'Kids',idx)&&!_regTyBarred('Kids',s)){setBikeType(idx,'Kids');S._kidsAuto[idx]=true;}
   else if(S._kidsAuto[idx]&&S.regBikeTypes[idx]==='Kids'&&h>KIDS_MAX_CM){S._kidsAuto[idx]=false;setBikeType(idx,'');} // setBikeType sees the Kids pick it takes back, so the place it frees is drawn on the other riders' rows (bug hunt 2026-11-18, app13-4)
 }
 
@@ -24426,7 +24461,6 @@ async function _submitReg(){
   // Community bookings are never capacity-waitlisted: spots meter the rental bikes for
   // staff planning and stay invisible to customers. Only a staff-set 'full' status
   // waitlists them (an explicit close). JCC keeps the capacity-based waitlist.
-  const _commSel0=_isApprovalRide(sess0);
   // Seats are counted in MicroMobility bikes, so riders who brought their own are outside
   // the comparison: they neither need a seat nor take one from anybody - except on the
   // Petromin ride, where an owner needs a place like anyone else (_ownTakesPlace). (The
@@ -24435,10 +24469,11 @@ async function _submitReg(){
   // while an owner is seated there too (customer_create_booking, 20261005210000: "an own bike
   // takes no place"; bug hunt 2026-11-10: they were refused as "waitlist full" or told "waitlisted").
   // A session with no bike to ride seats nobody's own bike: every rider needs a place.
-  const _needSeats=_needsBike(sess0)?S.regBikeTypes.slice(0,qty).filter(ty=>ty!=='Own'||_ownTakesPlace(sess0)).length:qty;
-  let bookingStatus=_needSeats>0&&(_sessFull(sess0)||(!_commSel0&&spotsLeft(S.selSession)<_needSeats))?'waitlist':'waiting';
+  // A rider who picked a full type (the pill said Waitlist) waits for it; the others of the party are seated (2026-12-15).
+  let _plan=_regPlan(sess0,qty);const _told=_plan.tw;
+  let bookingStatus=_plan.all?'waitlist':'waiting';
   // A capped waitlist can fill up: refuse rather than quietly seating riders past the cap. Only those needing a place go on it.
-  if(bookingStatus==='waitlist'&&waitlistRoom(S.selSession)<_needSeats){
+  if(_plan.wl>0&&waitlistRoom(S.selSession)<_plan.wl){
     _errNote(t('errWaitlistFull'));return;
   }
 
@@ -24482,7 +24517,7 @@ async function _submitReg(){
   if(_rideKind(sess0)==='petromin'&&_pmInvImg(sess0)&&S._pmInvSeen!==S.selSession){showPmInvite();return;}
   if(_isKtbus(sess0)){await _ktbBook(sess0);return;} // the KAUST transport books in one call, one row or a linked pair (2026-12-02)
 
-  S.regSubmitting=true;
+  S.regSubmitting=true;S._capErr=0;
   _fnl('confirm');
   renderRegister();
   try{
@@ -24504,14 +24539,14 @@ async function _submitReg(){
     // possibly-stale local data, so a session that filled up in the meantime would otherwise
     // over-seat. (Closes the single-stale-client capacity window; the DB capacity trigger in the
     // SQL bundle closes the rarer two-devices-at-once race.)
-    {const _s=_sessDisp(S.selSession);if(_needSeats>0&&(_sessFull(_s)||(!_commSel0&&spotsLeft(S.selSession)<_needSeats)))bookingStatus='waitlist';}
-    if(bookingStatus==='waitlist'&&waitlistRoom(S.selSession)<_needSeats){_errNote(t('errWaitlistFull'));return;}
+    _plan=_regPlan(_sessDisp(S.selSession),qty);if(_plan.all)bookingStatus='waitlist';
+    if(_plan.wl>0&&waitlistRoom(S.selSession)<_plan.wl){_errNote(t('errWaitlistFull'));return;}
     const sess=_sessDisp(S.selSession)||{day:'',session_date:S.selSession};
     const baseQNum=nextQNum(S.selSession);
     
     const _isCommBooking=_isApprovalRide(sess),_isFreeBooking=_isFreeRide(sess);
-    const _wlBase=bookingStatus==='waitlist'?nextWlNum(S.selSession):0;
-    const _stOf=i=>bookingStatus==='waitlist'&&_needsBike(sess)&&S.regBikeTypes[i]==='Own'&&!_ownTakesPlace(sess)?'waiting':bookingStatus; // an owner is seated on a full ride, as the server does
+    const _wlBase=nextWlNum(S.selSession);
+    const _stOf=i=>_told[i]?'waitlist':bookingStatus==='waitlist'&&_needsBike(sess)&&S.regBikeTypes[i]==='Own'&&!_ownTakesPlace(sess)?'waiting':bookingStatus; // an owner is seated on a full ride, as the server does
     const entries=Array.from({length:qty},(_,i)=>_applyDefaultPay({
       waitlistNum:_stOf(i)==='waitlist'?_wlBase+i:null,
       id:uid(),name:riderNames[i],email,phone,
@@ -24529,7 +24564,7 @@ async function _submitReg(){
       shareOk:(_rideKind(sess)==='runher'||_isRace(sess)||_isBlood(sess))&&_shareAgreed(), // customer_create_booking stamps data_share_at (20261006180000, 20261017210000)
       // Booking a place, not knowingly joining the waitlist: a place another device took meanwhile is refused (PLACE_GONE,
       // 20261111050000) and the rider is asked, instead of being waitlisted unasked. Join waitlist from that question says yes.
-      seatOnly:bookingStatus==='waiting'&&S._wlJoin!==S.selSession
+      seatOnly:_stOf(i)==='waiting'&&bookingStatus==='waiting'&&S._wlJoin!==S.selSession
     },i===0));
     if(_isKtri(sess)){const b=_ktBikeOf();entries.forEach(e=>{e.typePreference=b.type;e.height=b.h;e.size=b.size;e.triRace=_ktRaceOk(S.regTriRace)?S.regTriRace:null;});} // and the race, stored with the booking (a visitor is one from the start, 20261201170000) // the KAUST Triathlon's bike: rented (its type, height, size), own, or none (2026-11-22)
     _applyPromoToEntries(entries);
@@ -24579,7 +24614,13 @@ async function _submitReg(){
             }
             if(await _fixRefused(err,()=>submitReg()))return;
             // The last place went between this page's count and the tap (PLACE_GONE, 20261111050000): asked, choices kept.
-            if(/PLACE_GONE/.test(_msg+' '+((err&&err.message)||''))){_placeGone(sess);return;}
+            if(/PLACE_GONE/.test(_msg+' '+((err&&err.message)||''))){
+              // The type filled, not the ride: said on the review, where that rider now reads Waitlist, and Confirm books it so.
+              await loadDataLight().catch(()=>{});
+              const _pn=_regPlan(_sessDisp(S.selSession),qty);
+              if(!_pn.all&&_pn.tw.some((w,i)=>w&&!_told[i])){S._capErr=1;S.regStep=3;return;}
+              _placeGone(sess);return;
+            }
             // Any is staff's to give (20261002160000): a type left as Any goes back to be chosen
             if(/PICK_TYPE/.test(_msg+' '+((err&&err.message)||''))){
               S.regBikeTypes=S.regBikeTypes.map(ty=>ty==='Any'?undefined:ty);S.regStep=2;renderRegister();
@@ -24743,9 +24784,8 @@ async function submitModifyBooking(){
   // full night they land on the waitlist, and a capped one without room for all of them refuses
   // rather than seating riders past the cap.
   if(newQty>existing.length){
-    const added=newQty-existing.length,seats=_bike?S.regBikeTypes.slice(existing.length,newQty).filter(ty=>ty!=='Own'||_ownTakesPlace(sess)).length:added;
-    const toWl=seats>0&&(_sessFull(sess)||(!_isApprovalRide(sess)&&spotsLeft(S.selSession)<seats)); // an added owner is seated on a full ride (customer_create_booking)
-    if(toWl&&waitlistRoom(S.selSession)<seats){_errNote(t('errWaitlistFull'));return;}
+    const _pl=_regPlan(sess,newQty,existing.length); // an added owner is seated on a full ride (customer_create_booking)
+    if(_pl.wl>0&&waitlistRoom(S.selSession)<_pl.wl){_errNote(t('errWaitlistFull'));return;}
   }
   // A paid booking keeps what was paid for: a dearer bike on it is the desk's to hand over, and
   // the server refuses the change. Checked before anything is sent, so nothing half-saves. Fare against the greater of the
