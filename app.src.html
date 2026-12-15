@@ -57064,7 +57064,7 @@ async function _sr3mCfgSave(){
   if(res&&!res.error&&res.data&&res.data.ok){_sr3mCfgClose();return;}
   c.err=res&&res.error?_errMessage(res.error):t('errConnection');_sr3mCfgPaint();
 }
-function _sr3mPosterUrl(code){return'__SITE_ORIGIN__/my-bookings?satci='+encodeURIComponent(code);}
+function _sr3mPosterUrl(code){return SITE_URL+'/ride/check-in?satci='+encodeURIComponent(code);}
 async function _sr3mPoster(){
   const c=S._sr3mC;if(!c||!c.v)return;
   try{await _loadQrcode();}catch(_){}

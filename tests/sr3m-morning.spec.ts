@@ -133,7 +133,8 @@ test.describe('@staff:satride the Morning stage, round three', () => {
     await expect.poll(() => w.find((x) => x.t === 'staff_sat_selfci_set')?.body).toEqual({ p_from: '05:30', p_to: '06:45', p_lat: 21.5, p_lng: 39.17, p_radius: 300 });
     await expect(pop).toHaveCount(0);
     // the poster's link
-    expect(await page.evaluate(`_sr3mPosterUrl('MM-SAT-AB12CD34')`)).toMatch(/\/my-bookings\?satci=MM-SAT-AB12CD34$/);
+    expect(await page.evaluate(`_sr3mPosterUrl('MM-SAT-AB12CD34')`)).toBe('https://micromobility.sa/ride/check-in?satci=MM-SAT-AB12CD34');
+    expect(await page.evaluate(`_sr3mCode(_sr3mPosterUrl('MM-SAT-AB12CD34'))`)).toBe('MM-SAT-AB12CD34'); // the ticket's scanner reads it
     expect(await page.evaluate(`_sr3mCode('https://x.test/my-bookings?satci=MM-SAT-AB12CD34')`)).toBe('MM-SAT-AB12CD34');
   });
 });
