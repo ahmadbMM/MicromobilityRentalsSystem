@@ -7058,6 +7058,18 @@ html[dir="rtl"] .dob-row select{background-position:left 8px center;}
 .ca-chk-ok{background:rgba(var(--green-rgb),.1);color:var(--green)}
 .ca-chk-info{color:var(--muted)}
 button.ca-chk{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.ca-chks .ap-merge-btn{width:auto;padding:3px 10px;min-height:0;font-size:var(--sf-fs-xs)}
+.ap-hist{list-style:none;margin:8px 0 0;padding:6px 0 0;padding-inline-start:10px;border-inline-start:2px solid var(--border);display:flex;flex-direction:column;gap:3px;font-size:var(--sf-fs-sm);line-height:1.45}
+.ap-hist li{display:flex;flex-wrap:wrap;gap:0 8px}
+.ap-hist-at{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ap-mg-list{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.ap-mg-row{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid var(--border);cursor:pointer}
+.ap-mg-row.on{border-color:var(--green);background:rgba(var(--green-rgb),.06)}
+.ap-mg-row input{margin-top:3px;flex-shrink:0}
+.ap-mg-who{display:flex;flex-direction:column;min-width:0}
+.ap-mg-meta{color:var(--muted);font-size:var(--sf-fs-sm)}
+.ap-mg-fill{font-size:var(--sf-fs-sm);line-height:1.5;margin-bottom:10px}
+.ap-mg-fill ul{margin:4px 0 0;padding-inline-start:18px}
 /* Several at once (2026-10-25): the run's progress, and the sheet with every applicant's message. */
 .ca-bk-prog{margin-top:10px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted)}
 .ca-bk-pv{min-height:140px}
@@ -17102,6 +17114,7 @@ body.view-staff .bka-item{margin:0 0 14px;}
 body.view-staff .bka-item>.ca-row{margin-bottom:6px;}
 body.view-staff .bka-item>.ca-row .ca-actions,body.view-staff .bka-item>.ca-row .ca-sel,body.view-staff .bka-item>.ca-row .la-skills{display:none;}
 body.view-staff .bka-item>.ca-row .la-prio{pointer-events:none;} /* shown, changed in the list */
+body.view-staff .bka-item>.ca-row .ap-merge-btn,body.view-staff .bka-item>.ca-row .ap-hist{display:none;} /* merged and read in the list, as the actions */
 body.view-staff .bka-acts{justify-content:flex-end;}
 body.view-staff .bka-acts .bka-go{width:auto;}
 body.view-staff .bka-none{padding:8px 0;}
