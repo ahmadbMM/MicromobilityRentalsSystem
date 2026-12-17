@@ -18239,9 +18239,13 @@ function renderLandingAvail(){
       // Home (the owner's picks, 2026-12-11; the Agenda layout): the rider's next booking, the next open ride, the dates
       // coming up, then every experience as a row in its own theme, soonest first, the one-off events' own cards after
       // them, and one sideways row for the collection, the survey, free rides and featured dates. Two columns on a wide screen.
-      const rows=S.dataLoaded?_hxRows():[],nx=S.dataLoaded?_hxNext(cust):null;
-      const colA=S.dataLoaded?`${_todayCardHtml(cust)}${_landNextHtml(nx)}${_hxUpHtml(cust,rows,nx)}`:'';
-      ev.innerHTML=`${_lqGreetHtml(cust)}${_t1LandHtml()}<div class="hx${colA.trim()?'':' hx-1'}">${S.dataLoaded?`<div class="hx-a">${colA}</div>
+      // A rider outside the community gets Open Sports Day as its own large card under the greeting (the user, 2026-12-17:
+      // "make the open sports day closer and reachable and distinguishable more because it's hard to find now"): its next
+      // open date and one tap to book it. Its row leaves the Experiences list, and the Next open ride card (the same date) goes.
+      const osd=S.dataLoaded&&!_infoMember();
+      const rows=S.dataLoaded?_hxRows().filter(r=>!(osd&&r.ev==='jcc')):[],nx=S.dataLoaded?_hxNext(cust):null;
+      const colA=S.dataLoaded?`${_todayCardHtml(cust)}${osd?'':_landNextHtml(nx)}${_hxUpHtml(cust,rows,nx)}`:'';
+      ev.innerHTML=`${_lqGreetHtml(cust)}${_t1LandHtml()}${osd?_osdHeroHtml(nx):''}<div class="hx${colA.trim()?'':' hx-1'}">${S.dataLoaded?`<div class="hx-a">${colA}</div>
         <div class="hx-b"><h2 class="landing-events-title" id="hx-xp-h">${t('landXp')}</h2>
         <div class="hx-xs" role="list" aria-labelledby="hx-xp-h">${_hxRowsHtml(rows)}</div>${tiles.length?`<div class="landing-events-grid hx-evs">${tiles.join('')}</div>`:''}</div>`:_skelHtml(3,'lq-skel-lec')}
         <section class="hx-fy" aria-labelledby="hx-fy-h"><h2 class="landing-events-title" id="hx-fy-h">${t('landFy')}</h2>
@@ -18270,6 +18274,18 @@ function _landNextHtml(nx){
     <span class="rz-t"><bdi>${esc(_dayWord(nx.session_date||nx.id)||dayLabel(nx.day))} &middot; ${esc(shortDate(nx.session_date||nx.id))}</bdi></span>
     <span class="rz-m"><bdi>${sessionTime(nx)}</bdi>${_sessFromPrice(nx)?` &middot; <bdi>${esc(_sessFromPrice(nx))}</bdi>`:''}</span>
   </button>`;
+}
+
+// Open Sports Day's own card on a non-member's home: the name and the next date that can be booked with its price from.
+// The card opens the circuit's list of dates, as its row did; its Book button opens that next date's booking at once.
+function _osdHeroHtml(nx){
+  const s=nx||allSessions().find(x=>_evMatch(x,'jcc')&&_sessShown(x)&&!_sessPastDay(x)&&!_sessEnded(x))||null,pr=nx&&_sessFromPrice(nx),nm=t('landJccCardTitle');
+  const inf=_infoShowEv('jcc')?`<button type="button" class="hx-i ev-jcc" aria-label="${esc(t('infoDetails')+' · '+nm)}" data-on-click="${_on('showEventInfo','jcc')}">${_cuIc('info',20)}</button>`:'';
+  return`<div class="osd-hero-w ev-jcc${nx?' osd-has-go':''}"><button type="button" class="osd-hero ev-jcc" id="osd-hero" data-on-click="${_on('selectEvent','jcc')}">
+    ${KIND_ART.includes('jcc')?'<span class="k-art" aria-hidden="true"></span>':''}
+    <span class="osd-hero-t">${esc(nm)}</span>
+    ${s?`<span class="osd-hero-s"><bdi>${esc(_hxWhen(s))}</bdi>${pr?` &middot; <bdi>${esc(pr)}</bdi>`:''}</span>`:''}
+  </button>${nx?`<button type="button" class="osd-hero-go" id="osd-hero-go" aria-label="${esc(t('regBookBtn')+' · '+nm+' · '+_hxWhen(nx))}" data-on-click="${_on('_bookNextOpen',nx.id)}">${esc(t('regBookBtn'))}</button>`:''}${inf}</div>`;
 }
 
 // ── Home's rows (the owner's picks, 2026-12-11) ─────────────────────────────────────────────────────────────────────
@@ -18374,7 +18390,7 @@ function _skelHtml(n,cls){return`<div class="lq-skel ${cls}" role="status" aria-
 let _lqNightIo=null;
 // The floating tab bar turns to night glass while a dark ticket, Wallet strip or event tile is under it (.lq-night):
 // the root is a band across the bar, observed again whenever a rider screen is drawn. A new dark theme joins _LQ_DARK.
-const _LQ_DARK='.ticket-card:is(.th-jcc,.th-arena,.ev-snd96),.ticket-card.tk-live:not(.tk-th),.landing-event-card:is(.ev-jcc,.ev-snd96)';
+const _LQ_DARK='.ticket-card:is(.th-jcc,.th-arena,.ev-snd96),.ticket-card.tk-live:not(.tk-th),.landing-event-card:is(.ev-jcc,.ev-snd96),.osd-hero';
 function _lqNightWatch(){
   if(_lqNightIo)_lqNightIo.disconnect();_lqNightIo=null;
   const nav=document.getElementById('cust-bottom-nav'),on=new Set(),els=document.querySelectorAll(_LQ_DARK);if(!nav)return;
@@ -26021,14 +26037,14 @@ function renderBookingTicket(entries,opts){
       ?`<span class="cu-pay-ok">${_cuIc('tick',14)}${_pr===0?t('custOnHouse'):t('paidLabel')}</span>`
       :(e.status==='waitlist'||_pr===0)?''
       :`<span class="cu-pay-due"><span class="cu-dot7-due"></span>${esc(_payWord)}</span>`;
-    const bikeLine=bike
+    const fitLine=_osdFitTxt(e,bike,sess),bikeLine=(fitLine?`<div class="cu-hint-mt3 cu-tr-fit">${fitLine}</div>`:'')+(bike
       ?`<div class="cu-hint-mt3">${esc(bike.name)}${bike.brand?' · '+esc(bike.brand):''}${bike.model?' '+esc(bike.model):''}${bike.groupset?' · '+esc(bike.groupset):''}${bike.speeds?' · '+bike.speeds+'sp':''}</div>`
-      :'';
+      :'');
     return`<div class="cu-tr-row">
       <div class="cu-tr-head">
         ${(_noNum||_allWl)?'':e.status==='waitlist'?`<span class="cu-tr-wl"><span class="cu-dot7-due"></span>${esc(t('waitlistLabel'))}</span>`:n>1?`<span class="cu-tr-num">#${e.queueNum}</span>`:''}
         <span class="cu-tr-name">${esc(e.name)}</span>
-        ${_needsBike(sess)&&!(_ownQ(sess)&&resolvedType(e)==='Any')?typeBadge(resolvedType(e)):''}
+        ${_needsBike(sess)&&!(_ownQ(sess)&&resolvedType(e)==='Any')&&!_osdFitTxt(e,null,sess)?typeBadge(resolvedType(e)):''}
         ${_runKmOk(e.runKm)?`<span class="run-km-chip">${esc(_runKmTxt(e.runKm))}</span>`:''}
         ${_vlChipHtml(e)}
       </div>
@@ -28411,6 +28427,14 @@ function _mrUpHtml(groups,cust){
   });
   return out;
 }
+// An Open Sports Day booking's bike as the rider booked it (the user, 2026-12-17): the type, the height and the size, the
+// handed-over bike's own size once there is one. '' on any other ride, and for their own bike or none.
+function _osdFitTxt(e,bike,sess){
+  if(!e||!sess||!_evMatch(sess,'jcc'))return'';
+  const ty=resolvedType(e);if(ty==='Own'||ty==='None')return'';
+  const h=Number(e.height)>0?`<bdi>${esc(String(e.height))} ${esc(t('cmUnit'))}</bdi>`:'',z=bike&&bike.size?bike.size:_entryFitText(e);
+  return[typeLabel(ty),h,z?`${esc(t('sizeWord'))} <bdi>${esc(z)}</bdi>`:''].filter(Boolean).join(' · ');
+}
 // A later booking's row: its mark in its event's colours, the name (a session's words on a bike-free one), then on one line
 // the date and time, the place, the rider's own party and the number where the ticket shows one, and the state's chip.
 function _mrUpRow(g){
@@ -28427,6 +28451,7 @@ function _mrUpRow(g){
       <span class="mr-up-tx">
         <span class="mr-up-l1"><span class="mr-up-n">${esc(name)}</span><span class="mr-up-chip mr-up-${chip}">${esc(t(sk))}</span></span>
         <span class="mr-up-l2"><bdi>${esc(dayLabel(p.sessionDay))} ${esc(shortDate(d))}</bdi><span aria-hidden="true"> · </span><bdi>${sessionTime(sess)}</bdi>${_venueName(sess)&&_venueName(sess)!==name?`<span aria-hidden="true"> · </span><span class="mr-up-v">${esc(_venueName(sess))}</span>`:''}${n>1?`<span aria-hidden="true"> · </span><bdi>${esc(nc?_nPeople(n):_nBikes(n))}</bdi>`:''}${num?`<span aria-hidden="true"> · </span><bdi dir="ltr" class="mr-up-num">${esc(num)}</bdi>`:''}</span>
+        ${(()=>{const f=g.map(e=>_osdFitTxt(e,getAssignedBikes(e)[0]||null,sess)).filter(Boolean);return f.length?`<span class="mr-up-l3 mr-up-fit">${f.join('<span aria-hidden="true">, </span>')}</span>`:'';})()}
       </span>
     </button>
   </div>`;

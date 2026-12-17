@@ -25,7 +25,7 @@ const homeTab = (page: Page) => page.locator('#cust-bottom-nav .cust-bnav-btn:vi
 
 test.describe('@customer:home the Home tab', () => {
   test('the first tab is named Home and opens the home page from anywhere, never a booking', async ({ page }) => {
-    await rider(page);
+    await rider(page, { 'rpc:community_member': true });
     await expect(homeTab(page)).toHaveText('Home');
     await page.evaluate(`setCustTab('myrides')`);
     await expect(page.locator('#tab-myrides')).toBeVisible();
@@ -76,8 +76,7 @@ test.describe('@customer:home the page', () => {
   });
   test('not a member: members-only kinds wear the lock and no date; the Wednesday ride is not shown', async ({ page }) => {
     await rider(page, { 'rpc:community_member': false });
-    const rows = page.locator('#land-events .hx-xs .hx-x');
-    await expect(rows.first()).toHaveAttribute('data-hx', 'jcc');
+    await expect(page.locator('.hx-x[data-hx="jcc"]')).toHaveCount(0); // Open Sports Day is its own card above (osd-hero)
     await expect(page.locator('.hx-x[data-hx="wed"]')).toHaveCount(0);
     const sat = page.locator('.hx-x[data-hx="saturday"]');
     await expect(sat).toHaveClass(/hx-lock/);
@@ -85,6 +84,30 @@ test.describe('@customer:home the page', () => {
     await expect(sat).not.toContainText('Dec');
     await expect(page.locator('.hx-up .hx-d')).toHaveCount(1); // only what they can book: the circuit's second date
     await expect(page.locator('.hx-up .hx-d')).toHaveAttribute('data-hx-d', '2026-12-17');
+  });
+  test('not a member: Open Sports Day is its own large card under the greeting; the card opens its dates, Book its next one', async ({ page }) => {
+    await rider(page, { 'rpc:community_member': false });
+    const hero = page.locator('#land-events #osd-hero');
+    await expect(hero).toBeVisible();
+    await expect(hero).toHaveClass(/ev-jcc/);
+    await expect(hero.locator('.osd-hero-t')).toHaveText('Open Sports Day');
+    await expect(hero).toContainText('Sun 13 Dec');
+    await expect(page.locator('#osd-hero-go')).toHaveText('Book');
+    await expect(page.locator('#land-next')).toHaveCount(0); // the same date, said once
+    const greet = await page.locator('#land-events .lq-greet').boundingBox(), box = await hero.boundingBox();
+    const xp = await page.locator('#land-events .hx-xs').boundingBox();
+    expect(box!.y).toBeGreaterThan(greet!.y);
+    expect(box!.y).toBeLessThan(xp!.y);
+    await hero.click(); // the card: the circuit's dates
+    await expect(page.locator('#tab-register .sess-card').first()).toBeVisible();
+    await page.evaluate(`custHome()`);
+    await page.locator('#osd-hero-go').click(); // Book: its next open date at once
+    await page.waitForFunction(`S.view==='customer'&&S.selEvent==='jcc'&&S.selSession==='2026-12-13'`);
+  });
+  test('a member: no Open Sports Day card, its row stays in the list', async ({ page }) => {
+    await rider(page, { 'rpc:community_member': true });
+    await expect(page.locator('#osd-hero')).toHaveCount(0);
+    await expect(page.locator('.hx-x[data-hx="jcc"]')).toHaveCount(1);
   });
   test('Coming up: three dates, not the Next open ride\'s; a tap opens that date', async ({ page }) => {
     await rider(page, { 'rpc:community_member': true });
@@ -106,5 +129,18 @@ test.describe('@customer:home the page', () => {
   test('For you hides while it holds nothing', async ({ page }) => {
     await rider(page);
     await expect(page.locator('#land-events .hx-fy')).toBeHidden();
+  });
+});
+
+test.describe('@customer:home Open Sports Day bookings', () => {
+  test('the ticket and the later booking\'s row show each rider\'s bike type, height and size', async ({ page }) => {
+    const a = { ...BOOKED, id: 'q0', session_id: '2026-12-13', session_date: '2026-12-13', height: 175, size: 'M', type_preference: 'Road' };
+    const b = { ...BOOKED, height: 162, type_preference: 'Hybrid', size: 'S' };
+    await rider(page, { queue_entries: [a, b] });
+    await page.evaluate(`setCustTab('myrides')`);
+    const fit = page.locator('#tab-myrides .ticket-card:not(.mr-up) .cu-tr-fit').first();
+    await expect(fit).toHaveText(/^Road · 175 cm · Size \w+$/);
+    await expect(page.locator('#tab-myrides .ticket-card:not(.mr-up) .cu-tr-row .type-badge, #tab-myrides .ticket-card:not(.mr-up) .cu-tr-head .tb')).toHaveCount(0);
+    await expect(page.locator('#tab-myrides .mr-up .mr-up-fit')).toHaveText(/^Hybrid · 162 cm · Size \w+$/);
   });
 });

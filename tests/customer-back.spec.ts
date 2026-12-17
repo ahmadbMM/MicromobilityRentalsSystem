@@ -19,17 +19,17 @@ test('fresh signed-in visit lands on the event picker; Back returns there from t
 
   // a remembered customer entering the link starts on PICK YOUR EVENT, not the JCC list
   expect(await page.evaluate('S.view')).toBe('landing');
-  await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
+  await expect(page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)')).toHaveCount(1);
 
   // entering an event shows the customer page with its Back button
-  await page.locator('#land-events .hx-x.ev-jcc').click();
+  await page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)').click();
   await page.waitForFunction(`S.view==='customer'`);
   // step one's Back is the page's own, at the top; its bar holds Continue alone (the user, 2026-11-11)
   await expect(page.locator('#cust-back-btn')).toBeVisible();
   await expect(page.locator('#tab-register .mm-reg-foot button')).toHaveCount(1);
   await page.locator('#cust-back-btn').click();
   await page.waitForFunction(`S.view==='landing'`);
-  await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
+  await expect(page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)')).toHaveCount(1);
 });
 
 test('a same-tab reload lands on the event picker too, not the last customer page', async ({ page }) => {
@@ -39,7 +39,7 @@ test('a same-tab reload lands on the event picker too, not the last customer pag
   await page.goto('/');
   await waitForSb(page);
   expect(await page.evaluate('S.view')).toBe('landing');
-  await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
+  await expect(page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)')).toHaveCount(1);
 });
 
 test('browser Back returns from the customer page to the landing', async ({ page }) => {
@@ -49,12 +49,12 @@ test('browser Back returns from the customer page to the landing', async ({ page
   await waitForSb(page);
   await page.evaluate('goLanding()');
 
-  await page.locator('#land-events .hx-x.ev-jcc').click();
+  await page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)').click();
   await page.waitForFunction(`S.view==='customer'`);
 
   await page.goBack();
   await page.waitForFunction(`S.view==='landing'`);
-  await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
+  await expect(page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)')).toHaveCount(1);
 });
 
 test('Back walks the Reserve wizard steps (button and browser alike)', async ({ page }) => {

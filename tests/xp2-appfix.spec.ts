@@ -167,7 +167,7 @@ test.describe('@customer:landing XG10 the Open Sports Day card reads its line fr
     await page.evaluate(`S.sessions=S.sessions.filter(s=>s.id!=='${TUE.id}');renderLandingAvail()`);
     await expect(line).toHaveText('Sun 6 Dec · 9 PM');
     await page.evaluate(`S.sessions=S.sessions.filter(s=>s.event_kind==='community');renderLandingAvail()`);
-    await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
+    await expect(page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)')).toHaveCount(1);
     await expect(line).toHaveCount(0);
   });
 
@@ -420,7 +420,7 @@ test.describe('@customer:reserve XG19 members only is said on the card', () => {
     await expect(mark(xp)).toHaveText('Community members');
     await expect(mark(xp).locator('svg.cu-ic')).toHaveCount(1);
     expect(parseFloat(await mark(xp).evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
-    await expect(mark(page.locator('#land-events .hx-x.ev-jcc'))).toHaveCount(0);
+    await expect(mark(page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)'))).toHaveCount(0);
     await expect(mark(page.locator('#land-events .feat-card.feat-yg'))).toHaveText('Community members');
     expect(parseFloat(await mark(page.locator('#land-events .feat-card.feat-yg')).evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
     await expect(mark(page.locator('#land-events .feat-card.feat-kt'))).toHaveCount(0); // the race is everyone's

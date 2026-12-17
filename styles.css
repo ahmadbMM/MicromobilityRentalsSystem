@@ -10775,7 +10775,7 @@ body:not(.view-staff) #tab-myrides .mr-up-strip .tk-logo img{height:28px;max-wid
 body:not(.view-staff) #tab-myrides .mr-up-tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;}
 body:not(.view-staff) #tab-myrides .mr-up-l1{display:flex;align-items:center;gap:8px;min-width:0;}
 body:not(.view-staff) #tab-myrides .mr-up-n{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-15);font-weight:700;}
-body:not(.view-staff) #tab-myrides .mr-up-l2{font-size:var(--fs-13);line-height:1.35;opacity:.86;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+body:not(.view-staff) #tab-myrides :is(.mr-up-l2,.mr-up-l3){font-size:var(--fs-13);line-height:1.35;opacity:.86;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 body:not(.view-staff) #tab-myrides .mr-up-num{font-weight:700;white-space:nowrap;}
 body:not(.view-staff) #tab-myrides .mr-up-chip{flex:none;padding:3px 10px;border-radius:var(--r-pill);font-size:var(--fs-12);font-weight:600;background:var(--card);color:var(--ink-2);border:1px solid var(--line-2);}
 body:not(.view-staff) #tab-myrides .mr-up-chip.mr-up-ok{color:var(--go-2);border-color:var(--go);}
@@ -19251,6 +19251,20 @@ body:not(.view-staff) .hx-x-t{font-size:var(--fs-17);font-weight:700;line-height
 body:not(.view-staff) .hx-x-s{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:var(--fs-13);font-weight:500;font-variant-numeric:tabular-nums;}
 body:not(.view-staff) .hx-x-s .mo-mark{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-13);font-weight:600;color:inherit;}
 body:not(.view-staff) .hx-x.hx-lead{min-height:108px;align-items:flex-end;}
+/* Open Sports Day's own card on a non-member's home (2026-12-17): large, in the circuit's night theme, under the greeting */
+body:not(.view-staff) .osd-hero-w{position:relative;display:flex;margin:4px 0 18px;}
+body:not(.view-staff) .osd-hero{position:relative;isolation:isolate;overflow:hidden;flex:1;min-width:0;min-height:148px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;padding:18px 20px;padding-inline-end:58px;border:0;border-radius:var(--r-ctl);background:var(--kb);color:var(--ko);font:inherit;text-align:start;cursor:pointer;box-shadow:var(--pl-2);}
+body:not(.view-staff) .osd-hero>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
+body:not(.view-staff) .osd-hero>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 78%,transparent) 50%,transparent 85%);}
+html[dir="rtl"] body:not(.view-staff) .osd-hero>.k-art::after{transform:scaleX(-1);}
+body:not(.view-staff) .osd-hero-t{font-size:var(--fs-26);font-weight:800;line-height:1.15;overflow-wrap:anywhere;}
+body:not(.view-staff) .osd-hero-s{font-size:var(--fs-15);font-weight:600;font-variant-numeric:tabular-nums;opacity:.92;}
+body:not(.view-staff) .osd-hero-w.osd-has-go>.osd-hero{padding-bottom:78px;}
+body:not(.view-staff) .osd-hero-go{position:absolute;z-index:1;inset-inline-start:20px;bottom:18px;display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border:0;border-radius:var(--r-pill);background:var(--ko);color:var(--kb);font:inherit;font-size:var(--fs-15);font-weight:800;cursor:pointer;}
+body:not(.view-staff) .osd-hero-go:focus-visible{outline:3px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) .osd-hero:focus-visible{outline:3px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) .osd-hero:active{transform:scale(.99);}
+@media (prefers-reduced-motion:reduce){body:not(.view-staff) .osd-hero:active{transform:none;}}
 body:not(.view-staff) .hx-x.hx-lead .hx-x-t{font-size:var(--fs-20);}
 body:not(.view-staff) .hx-i{position:absolute;z-index:1;top:50%;inset-inline-end:8px;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-pill);background:color-mix(in srgb,var(--kb,var(--card)) 70%,transparent);color:var(--ko,var(--ink));cursor:pointer;}
 body:not(.view-staff) .hx-x:focus-visible,body:not(.view-staff) .hx-i:focus-visible,body:not(.view-staff) .hx-d:focus-visible{outline:3px solid var(--go);outline-offset:2px;}

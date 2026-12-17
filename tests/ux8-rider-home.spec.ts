@@ -18,7 +18,7 @@ async function open(page: Page, fx: Record<string, unknown>) {
 
 test.describe('@customer:landing the home in a fixed order', () => {
   test('the next ride to book sits above the experiences, and the promo row never above them', async ({ page }) => {
-    await open(page, { sessions: [jcc] });
+    await open(page, { sessions: [jcc], 'rpc:community_member': true }); // a non-member's Open Sports Day card holds this date instead (home.spec)
     // the home of 2026-12-11: the next ride in the first column, the experiences after it, the promo row last
     const order = await page.evaluate(`[...document.querySelectorAll('#land-events :is(#land-next,.hx-xs,.hx-fy)')].map(e=>e.id||e.className.split(' ')[0])`) as string[];
     expect(order).toEqual(['land-next', 'hx-xs', 'hx-fy']);
@@ -29,7 +29,7 @@ test.describe('@customer:landing the home in a fixed order', () => {
 
   test('a ride the rider already holds is not offered as the next one', async ({ page }) => {
     await open(page, { sessions: [jcc], queue_entries: [{ id: 'q1', name: 'Spec Rider', customer_id: 'c1', session_id: 's1', session_date: '2099-01-09', session_day: 'Friday', status: 'waiting', queue_num: 4, price: 75, type_preference: 'Hybrid', registered_at: '2098-12-01T10:00:00Z' }] });
-    await expect(page.locator('#land-events .hx-x.ev-jcc')).toHaveCount(1);
+    await expect(page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)')).toHaveCount(1);
     await expect(page.locator('#land-next')).toHaveCount(0);
   });
 });

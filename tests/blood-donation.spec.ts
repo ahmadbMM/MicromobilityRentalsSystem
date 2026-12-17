@@ -199,7 +199,7 @@ test.describe('@customer:blood Blood Donation registration', () => {
 
   test('every card sits at its own height: the event card leaves its neighbours alone', async ({ page }) => {
     const jcc = { id: '2099-11-08', session_date: '2099-11-08', day: 'Sunday', status: 'open', capacity: 50, created_at: 2, event_kind: 'jcc', spots: 50, bike_slots: '{"_time":"21:00 - 23:00"}' };
-    const sizes = () => page.evaluate(() => [...document.querySelectorAll('.landing-events-grid > *, .hx-xs > *')].map((c) => { const b = c.getBoundingClientRect(); return { blood: c.classList.contains('bld-wrap'), w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top) }; }));
+    const sizes = () => page.evaluate(() => [...document.querySelectorAll('.osd-hero-w, .landing-events-grid > *, .hx-xs > *')].map((c) => { const b = c.getBoundingClientRect(); return { blood: c.classList.contains('bld-wrap'), w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top) }; }));
     await page.setViewportSize({ width: 390, height: 844 });
     await stubSupabase(page, custFx({ sessions: [blood, jcc] }));
     await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', email: 'sara@example.com', birth_date: '1995-05-05' });

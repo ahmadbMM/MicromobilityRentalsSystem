@@ -30,7 +30,7 @@ const card = (page: Page) => page.locator('#land-events .landing-event-card.ev-p
 test.describe('@customer:petromin Petromin Days', () => {
   test('a rider without the Petromin tag never sees the card', async ({ page }) => {
     await custBoot(page);
-    await expect(page.locator('#land-events .hx-x.ev-jcc')).toBeVisible();
+    await expect(page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)')).toBeVisible();
     await expect(card(page)).toHaveCount(0);
   });
 
