@@ -7459,6 +7459,10 @@ what we agreed on previously".
   `staff_crew_volunteer_hours(session, rows)`: `volunteer_hours` with `session_id` NULL and `crew_session_id` = the night,
   so no free ride / event certificate / event badge (the user: hours only); `_vol_badges(cust, null)` gives the hours levels.
   `staff_crew_links(session)` gives each linked account's rider, total hours and that night's hours.
+- Team > Part-timers > Log hours lists volunteers too (2026-12-17): no kind or rate; `_ptSaveVol` sends
+  `staff_volunteer_hours_add` to the linked rider account with no session (hours only), and one with no rider account gets
+  the admins' Link rider account button. The close-out's tick is 22px (`.jv-tick input[type=checkbox]`): the row's input
+  rule made it a full-width box that squeezed the names. `tests/jcc-volunteer-hours.spec.ts`.
 
 ## Access hours (2026-12-13, migration 20261213250000)
 - `staff.access_hours` jsonb, null = open all the time: `{all: W, sec: {section: W}, act: {action: W}}`,

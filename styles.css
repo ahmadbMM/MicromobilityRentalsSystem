@@ -6309,14 +6309,14 @@ body.view-staff .q-card.row-toreserve{background:rgba(109,40,217,.04);border-col
 #ptc-modal .ptc-had-h{font-size:var(--sf-fs-xs);color:var(--muted);margin-bottom:6px;}
 #ptc-modal .ptc-had ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
 #ptc-modal .ptc-rows{display:flex;flex-direction:column;gap:8px;}
-#ptc-modal .ptc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 80px 44px;gap:6px;align-items:start;}
+#ptc-modal .ptc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 80px;gap:6px;align-items:center;}
 #ptc-modal .ptc-f{min-width:0;}
 #ptc-modal .ptc-row select,#ptc-modal .ptc-row input{width:100%;min-height:44px;}
 #ptc-modal .ptc-del{min-width:44px;min-height:44px;background:transparent;border:1px solid var(--border);border-radius:var(--r-md,var(--sf-r-ctl));color:var(--muted);font-size:var(--sf-fs-xl);line-height:1;cursor:pointer;}
 #ptc-modal .ptc-total{font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);}
 #ptc-modal .ptc-total:empty{display:none;}
 #ptc-modal .ptc-dup{color:var(--orange);font-weight:600;font-size:var(--sf-fs-sm);}
-@media (max-width:520px){#ptc-modal .ptc-row{grid-template-columns:minmax(0,1fr) 80px 44px;padding:8px;background:var(--s3);border-radius:var(--r-md,var(--sf-r-ctl));}#ptc-modal .ptc-row .ptc-who{grid-column:1 / -1;}}
+@media (max-width:520px){#ptc-modal .ptc-row{grid-template-columns:minmax(0,1fr) 80px;padding:8px;background:var(--s3);border-radius:var(--r-md,var(--sf-r-ctl));}#ptc-modal .ptc-row .ptc-who{grid-column:1 / -1;}}
 /* Close out: each bike still out, ticked back, damaged or missing. */
 #confirm-modal .co-out{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
 #confirm-modal .co-out-h{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text);}
@@ -19796,7 +19796,11 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .axh-own-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .axh-own.on .axh-own-h{margin-bottom:8px}
 /* JCC Volunteers at the close-out and on Team */
-.jv-row .jv-tick{display:flex;align-items:center;gap:8px}
+.jv-row .jv-tick{display:flex;align-items:center;gap:10px;text-align:start}
+/* the tick keeps its size: the row's input rule (width:100%, 44px tall) made it a big box that squeezed the name (2026-12-17) */
+#ptc-modal .ptc-row .jv-tick input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0}
+.jv-row .jv-tick>span{min-width:0;overflow-wrap:anywhere}
+.pt-vol-nolink{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .jv-row .jv-sub{display:block;font-size:var(--sf-fs-xs);color:var(--muted,#5b6472)}
 .jv-row.jv-dis{opacity:.6}
 .jv-row .jv-volh{font-size:var(--sf-fs-sm);color:var(--muted,#5b6472)}
