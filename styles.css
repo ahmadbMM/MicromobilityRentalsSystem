@@ -19844,7 +19844,7 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .ah-who .ah-stage{margin:4px 0 2px;}
 .ah-who .ah-stage:empty{display:none;}
 /* item 11: a figure at zero is dimmed */
-body.view-staff #tab-community .dash-kpi.ppl-zero{opacity:.55;}
+body.view-staff #tab-community .dash-kpi.ppl-zero{background:transparent;box-shadow:none;border-style:dashed;} /* a zero is dimmed by its frame, not its text: the text keeps its contrast (a11y gate) */
 /* ── item 19: one shell for every People view - the card, its title with a count chip, its buttons at the head's end.
    The view's own first card sits flat inside it and its own first title gives way to the shell's. ── */
 body.view-staff #tab-community .ppl-view{margin-top:0;}

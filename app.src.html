@@ -20393,7 +20393,7 @@ function _rowMenu(id,items,title,who){
   }
   function _rsTile(it,close){
     const btn=document.createElement('button');btn.type='button';
-    btn.className='pay-menu-opt rmt-tile'+(it.danger?' danger':'');btn.setAttribute('role','menuitem');
+    btn.className='pay-menu-opt rmt-tile'+(it.danger?' danger':'')+(it.cls?' '+it.cls:'');btn.setAttribute('role','menuitem'); // cls: as in the list (showRowMenu)
     const svg=!it.ic&&/^\s*(<svg[\s\S]*?<\/svg>)/.exec(it.label); // a header button's own icon (_shItems)
     btn.innerHTML=it.danger?_rsText(it.label):`${it.ic?_artIcon(it.ic,20):svg?svg[1]:''}<span class="rmt-tl">${_rsText(it.label)}</span>`;
     if(it.off){btn.disabled=true;btn.title=it.tip||'';}
@@ -20649,7 +20649,7 @@ function _shOpen(event,id){
     // run string stays on the item as metadata (the registry is how tests see what a row offers).
     items.forEach(it=>{
       const btn=document.createElement('button');btn.type='button';
-      btn.className='pay-menu-opt'+(it.danger?' danger':'')+(it.cls?' '+it.cls:''); // cls: a name for the item (Applications' and Tags' ⋯, 2026-12-17)btn.setAttribute('role','menuitem');
+      btn.className='pay-menu-opt'+(it.danger?' danger':'')+(it.cls?' '+it.cls:'');btn.setAttribute('role','menuitem'); // cls: a name for the item (Applications' and Tags' ⋯, 2026-12-17)
       btn.innerHTML=it.label;
       btn.addEventListener('click',ev=>{ev.stopPropagation();bg.remove();it.act();});
       list.appendChild(btn);
@@ -69259,7 +69259,7 @@ function _accRows(){
   const tv=v=>String(v||'').trim();
   // Only 1 or 2 of their nationality: among every customer, or a community member among the
   // community's members. Counted over everyone (_accNatTally), not over what the other filters leave.
-  const few=o.fNatFew==='accounts'?_accNatTally().acc:o.fNatFew==='community'?_accNatTally().comm:null;
+  const few=o.fNatFew==='accounts'?_accNatTallyNow().acc:o.fNatFew==='community'?_accNatTallyNow().comm:null; // the report counts afresh: an edit made a moment ago shows
   // The list's filters (x_), built only when one is picked.
   const xOn=ACC_XKEYS.filter(k=>o['x_'+k]&&o['x_'+k]!=='all');
   const xt=xOn.length?(ad=>xOn.map(k=>{const d=ad.find(x=>x[0]===k);return d?[d[3],o['x_'+k]]:null;}).filter(Boolean))(_amDefs(true)):[];
@@ -69644,7 +69644,7 @@ function showAccountReportOptions(){
 // the accounts that have this nationality").
 function _accNatParts(o){
   if(!o.sections.natMissing&&!o.sections.natFew)return [];
-  const tally=_accNatTally();
+  const tally=_accNatTallyNow(); // afresh, as printed (the People paints keep the kept one)
   const among=k=>_ACC_NAT_IN.some(([x])=>x===o[k])?o[k]:'both';
   const note=t('acrNatNote').replace('{0}',tally.total)+(tally.blank?' '+t('acrNatBlank').replace('{0}',tally.blank):'');
   const out=[];
