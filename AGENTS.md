@@ -7501,3 +7501,29 @@ what we agreed on previously".
   `_houseSet` follow it; `#axh-lock` is the locked page (checked on sign-in and every 30 s, `_axhTick`); `#axh-hello`
   says the hours once per page load. Team card row `_axhRowHtml` -> editor `#axh-modal` (`_axhEd*`). The prefix `_acc`
   is taken (account pages): never name these `_acc*`. `tests/access-hours.spec.ts`.
+
+## Team round B (2026-12-18, migration 20261218150000): Rota, tonight's crew, hours follow the rota, close-out check, payroll
+- Team's views: Access · Rota · Part-timers · ID badges (`_rtaPills`), each with a count only from data already read
+  (accounts; crew rows in the next 7 days; active part-timers; cards needing reprint). `/team/rota` (SUB_PATHS, GS_SUBS).
+- **Rota** (`_rta*`, Team part): a week Sunday to Saturday (prev / this week / next), every non-cancelled dated session in
+  S.sessions with its crew (session_crew) by role, CRW_ROLES / CRW_K words. Add (staff_crew_people, same `S._crwPpl`), role
+  change (guarded `.eq('role', from)`), remove, 23505 = added already: the desk pop-up's writes and log lines. Reads go
+  through `_crwNeed` / `_crwLoad` (desk entry); a write of its own updates the core store (`_rtaPut`); another desk's change
+  reaches `_crwRt` -> `_crwPaint`, which repaints Team > Rota / Part-timers unless an input or select there has focus.
+  "Copy last week": last week's crew onto this week's sessions with the same weekday + start time, skipping anyone already
+  on the night, one insert each, confirm first. "Planned this week": shifts and hours a person (`_ptcNightH`).
+- **Tonight's crew** card (Rota only): today's sessions (KSA), each person signed in today (`staff_team_more`
+  last_sign_in_at, `_tmLoad` once) and hours logged for the night (part_timer_shifts; volunteers by
+  `staff_crew_links(session)` night_hours). Missing ones `.rta-miss` with warn marks. Nothing is logged by it.
+- **Hours follow the rota** (T12): `access_hours.rota = {b, a}` minutes (0..240). Core clock: `_axhRotaOn`, `_axhRotaIn`
+  over `S._myRota` = rows of `staff_my_rota_windows()` ({session_id, starts_at, ends_at, role}; Settings > My access reads
+  the same shape), read by `_axhRotaLoad` from `_axhTick` every 10 min while the account's hours have rota (reset on a
+  new account in `_axhEnter`). Not read / RPC absent = open (the page never shuts what the server lets in). With rota,
+  weekly hours still open it; no weekly days = shifts only (as `_acc_open` / `_acc_any_open`). Lock and hello say the
+  next shift (`_axhNext`). Editor: "Follow the rota" switch + before/after selects (0/15/30/60/90/120, default 60/60).
+- **Close-out check** (T14): `_ptcOpen` keeps `C.rota` (the night's crew when read): a ticked person off it "Not on the
+  rota", an unticked crew member "On the rota" (`_rtaPtcMk`, redrawn by `_ptcSet`). The hours log marks an entry whose
+  night's crew is read and lacks the person (`_rtaOffMk`; the log asks the crews of its latest 80 entries' nights).
+- **Payroll** (T15, `_tpy*`, Part-timers): a month (default this one), rows per place -> person: hours, amount, paid,
+  unpaid from part_timer_shifts; volunteers hours only from `volunteer_hours` of their linked rider accounts (one read a
+  month). Totals per place and overall; Download = CSV (`payroll-YYYY-MM.csv`). Spec `tests/team-round-b.spec.ts`.
