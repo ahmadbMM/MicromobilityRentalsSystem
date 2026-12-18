@@ -307,11 +307,11 @@ test.describe('Community > Birthdays', () => {
     await expect(page.locator('#bd-wk-sat')).toHaveCount(0);                               // the pop-up goes with the sheet
     await expect(pop.locator('.rx-k')).toHaveText('Community birthdays');
     await expect(pop.locator('.rx-title h1')).toContainText(/4 Oct.*10 Oct 2026/);
-    await expect(pop.locator('table thead th')).toHaveText(['Day', 'Name', 'Mobile number']);
+    await expect(pop.locator('table thead th')).toHaveText(['Day', 'Name', 'Mobile number', 'Birthday cake']); // and the cake (2026-12-18, tests/birthday-cake.spec.ts)
     const cells = await pop.locator('table tbody tr').evaluateAll(rs => rs.map(r => [...(r as HTMLTableRowElement).cells].map(c => (c.textContent || '').trim())));
     expect(cells).toHaveLength(2);                                                          // the expired tag and the other tag's member stay out
-    expect(cells[0]).toEqual([expect.stringMatching(/Sun.*4 Oct/), 'Amal Today', '0551112222']);
-    expect(cells[1]).toEqual([expect.stringMatching(/Mon.*5 Oct/), 'Badr Tomorrow', '0553334444']);
+    expect(cells[0]).toEqual([expect.stringMatching(/Sun.*4 Oct/), 'Amal Today', '0551112222', 'Not answered']);
+    expect(cells[1]).toEqual([expect.stringMatching(/Mon.*5 Oct/), 'Badr Tomorrow', '0553334444', 'Not answered']);
     // nothing else of theirs is on the sheet: no birth date, age, email or Instagram (the user, 2026-11-11)
     expect(await pop.locator('table').innerText()).not.toMatch(/1995|amal@example\.com|amal\.today/);
     // A week across New Year, and a leap-day birthday on 28 February when there is no 29th.
