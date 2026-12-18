@@ -156,7 +156,7 @@ test.describe('@staff:bookings round s10: notes, incidents, places left', () => 
     expect(Date.parse(String(sent[0].happened_at))).toBe(NOW.getTime());
     await expect.poll(labels).toContain('Record incident (1)');
     // the account window's Stats part
-    await page.evaluate(`openAccountHistory('cust-amal')`);
+    await page.evaluate(`openAccountHistory('cust-amal',false,'stats')`);
     const stats = page.locator('#cust-modal #ah-pane-stats');
     await expect(stats).toContainText('Incidents');
     await expect(stats).toContainText('First aid given');

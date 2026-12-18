@@ -186,7 +186,7 @@ test('at production size, the row counts come from one index built once', async 
   expect(await page.evaluate(seed)).toBe(true);
   expect(await page.evaluate(`(()=>{const a=_ahByCust();renderCommunity();S.customers.slice(0,300).forEach(c=>_ahUpcoming(c.id));return a===_ahByCust();})()`)).toBe(true);
   expect(await page.evaluate(`_ahUpcoming('k0')`)).toBe(1);        // two riders, one night: one booking
-  await page.evaluate(`openAccountHistory('k0')`);
+  await page.evaluate(`openAccountHistory('k0',false,'stats')`);
   await expect(modal(page).locator('.ah-sec').nth(1)).toHaveText('Future bookings 1');
 });
 
