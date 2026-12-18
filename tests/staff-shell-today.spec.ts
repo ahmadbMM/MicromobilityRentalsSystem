@@ -114,9 +114,11 @@ test.describe('@staff:shell the staff shell (2026-11-06)', () => {
       'rpc:staff_operator_list': [],
     });
     await page.evaluate(`setStaffTab('team')`);
+    await page.locator('.tm-acct[data-acct="u-mech"] .tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     const can = page.locator('.tm-can[data-can="u-mech"]');
     await expect(can).toContainText('Sees Inventory, Workshop');
     await expect(can).toContainText('Changes Workshop');
+    await page.locator('.tm-acct[data-acct="u-me"] .tmx-fold').click();
     await expect(page.locator('.tm-can[data-can="u-me"]')).toContainText('Sees Every section');
   });
 

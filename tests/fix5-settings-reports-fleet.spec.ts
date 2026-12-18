@@ -57,6 +57,7 @@ test.describe('@staff:settings Settings and Team', () => {
       ],
     });
     await page.evaluate(`setStaffTab('team')`);
+    await page.locator('#tab-team [data-acct="u2"] .tmx-fold').click(); // the row unfolds to its card (Team round A)
     await expect(page.locator('#tab-team [data-acct="u2"] .tm-role')).toHaveAttribute('aria-label', 'Role for desk@example.com');
   });
 

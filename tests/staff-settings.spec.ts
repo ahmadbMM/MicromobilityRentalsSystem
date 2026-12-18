@@ -31,7 +31,7 @@ test('Settings has its own address and every role can open it', async ({ page })
   await page.evaluate(`setStaffRole('frontdesk');setStaffTab('settings')`);
   expect(await page.evaluate('S.staffTab')).toBe('settings');
   await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="settings"]')).toBeAttached();
-  await expect(page.locator('#tab-settings .form-title')).toHaveText(['Profile', 'Sign-in', 'My rider account', 'Notifications', 'This device', 'Personal', 'Display']); // My rider account (2026-12-13)
+  await expect(page.locator('#tab-settings .form-title')).toHaveText(['Profile', 'Sign-in', 'My rider account', 'My access', 'Notifications', 'This device', 'Personal', 'Display']); // My rider account (2026-12-13)
 });
 
 test('the name is saved to the account and the bar shows it', async ({ page }) => {

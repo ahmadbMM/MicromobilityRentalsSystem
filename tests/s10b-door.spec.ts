@@ -170,6 +170,7 @@ test.describe('@staff:door Team', () => {
     await admin(page);
     const calls = rpcs(page);
     const acct = page.locator(`.tm-acct[data-acct="${DESK}"]`);
+    await acct.locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await acct.locator('.tm-role').selectOption('door');
     await expect(acct.locator('.tm-door')).toContainText('one locked screen');
     await expect(acct.locator('[data-sec]')).toHaveCount(0);

@@ -4007,6 +4007,30 @@ IndexedDB opener, and a second declaration of a name wins silently), tables `id_
   so the password and phone sign-in keep working. The rider profile (`customers`) is a separate login and is not
   touched. The server writes the staff_actions line. Your own name stays in Settings. `tests/team-edit-details.spec.ts`.
 
+## Team round A (2026-12-18): Access list, person window, leave the team, My access
+- State on `S._tmx` (`_tmx()`). Access accounts are folded rows (`_tmxRowHead`: name first via `_tmxWho` = display
+  name else the email's first part, email under it, role, last sign-in, flags `_tmxFlags`: You, Disabled, Inactive
+  `_tmxIdle` (never / 30+ days), part-timer `_ptTag`, Own hours, Custom). Tapping a row (`_tmxFold`) unfolds the old
+  card in place, one at a time; a card with a draft in `_tm().edit` stays open. Specs unfold with `.tmx-fold` first.
+- Custom (`_tmxDiff`): the role's sections opened / changed and caps a Save stored (raw `staff_team_more.caps`) against
+  `TM_PRESETS` / `CAP_DEF`; the chip's title and sr-only text list "+X, −Y, Z: open only".
+- `_tmBar` Filters add status / part-timer / own hours / custom (`select[data-fx]`, `_tmxF`, `_tmxPass`), a sort
+  (`.tmx-sort`: name, last sign-in, role; `_tmxSort`) and Grid (`_tmxGridHtml`: people x `_staffSections()`, change /
+  open only / none, `_tmxCan`; sticky name column; the scroller is `position:relative` so its sr-only cells stay inside).
+- Person window `_tmxWin` / `_tmxPaint` in its own host `#tmx-modal` (under `#confirm-modal`, so its confirms stack on
+  top; `renderTeam` repaints it): Profile (name, email, badge's Arabic name, Edit details; languages as codes shown with
+  Intl.DisplayNames, skills, shirt; `_tmxPSave` PIN then `staff_team_set_profile`, read by `staff_team_profiles` in
+  `_tmLoad`, 20261218150000), Access (`_n6uCanHtml`, hours via `_axhCall('Summary')`, Custom), Work (`_jvLabel`, rider
+  link, jump to Part-timers), Badge (`_tmxBadge`: the staff card whose holder is the account; `_ibgReplace` /
+  `_ibgRevoke`), Activity (`_tmxActLoad`: `staff_actions` by user_id, 50 a page, More), and the admin actions.
+- Leave the team `_tmxLeave`: askConfirm with the steps that apply ticked (`_tmxSteps`: disable, clear access hours,
+  end part-timer / volunteer, cancel the ID card, delete future `session_crew` rows), PIN, runs `_tmxStep` in order,
+  a result dialog per step, one `logAction`. Never deletes the account.
+- Operators (`_tmxOpsHtml`): "Account: name" by display name (case-insensitive) or No account + Invite
+  (`_tmxInviteOp` fills the Invite name, focuses the email); folded by default when every name has an account.
+- Settings > My access (`_tmxMyHtml`, Settings part): role, sections it opens and changes, caps off, its hours
+  (`_axhCall`), the next `S._myRota` shift; an admin gets one line. `tests/team-round-a.spec.ts`.
+
 ## On the house is approved on the server (2026-10-09)
 - `staff_set_house(booking, on, op, approval)` (20261009205000) is the desk's door for a hand-chosen ride on
   the house: `_pin_ok` + `_mgr_ok('house', fare, approval)`. `_houseSet` calls it from the pay menu, the booking
@@ -7477,3 +7501,29 @@ what we agreed on previously".
   `_houseSet` follow it; `#axh-lock` is the locked page (checked on sign-in and every 30 s, `_axhTick`); `#axh-hello`
   says the hours once per page load. Team card row `_axhRowHtml` -> editor `#axh-modal` (`_axhEd*`). The prefix `_acc`
   is taken (account pages): never name these `_acc*`. `tests/access-hours.spec.ts`.
+
+## Team round B (2026-12-18, migration 20261218150000): Rota, tonight's crew, hours follow the rota, close-out check, payroll
+- Team's views: Access · Rota · Part-timers · ID badges (`_rtaPills`), each with a count only from data already read
+  (accounts; crew rows in the next 7 days; active part-timers; cards needing reprint). `/team/rota` (SUB_PATHS, GS_SUBS).
+- **Rota** (`_rta*`, Team part): a week Sunday to Saturday (prev / this week / next), every non-cancelled dated session in
+  S.sessions with its crew (session_crew) by role, CRW_ROLES / CRW_K words. Add (staff_crew_people, same `S._crwPpl`), role
+  change (guarded `.eq('role', from)`), remove, 23505 = added already: the desk pop-up's writes and log lines. Reads go
+  through `_crwNeed` / `_crwLoad` (desk entry); a write of its own updates the core store (`_rtaPut`); another desk's change
+  reaches `_crwRt` -> `_crwPaint`, which repaints Team > Rota / Part-timers unless an input or select there has focus.
+  "Copy last week": last week's crew onto this week's sessions with the same weekday + start time, skipping anyone already
+  on the night, one insert each, confirm first. "Planned this week": shifts and hours a person (`_ptcNightH`).
+- **Tonight's crew** card (Rota only): today's sessions (KSA), each person signed in today (`staff_team_more`
+  last_sign_in_at, `_tmLoad` once) and hours logged for the night (part_timer_shifts; volunteers by
+  `staff_crew_links(session)` night_hours). Missing ones `.rta-miss` with warn marks. Nothing is logged by it.
+- **Hours follow the rota** (T12): `access_hours.rota = {b, a}` minutes (0..240). Core clock: `_axhRotaOn`, `_axhRotaIn`
+  over `S._myRota` = rows of `staff_my_rota_windows()` ({session_id, starts_at, ends_at, role}; Settings > My access reads
+  the same shape), read by `_axhRotaLoad` from `_axhTick` every 10 min while the account's hours have rota (reset on a
+  new account in `_axhEnter`). Not read / RPC absent = open (the page never shuts what the server lets in). With rota,
+  weekly hours still open it; no weekly days = shifts only (as `_acc_open` / `_acc_any_open`). Lock and hello say the
+  next shift (`_axhNext`). Editor: "Follow the rota" switch + before/after selects (0/15/30/60/90/120, default 60/60).
+- **Close-out check** (T14): `_ptcOpen` keeps `C.rota` (the night's crew when read): a ticked person off it "Not on the
+  rota", an unticked crew member "On the rota" (`_rtaPtcMk`, redrawn by `_ptcSet`). The hours log marks an entry whose
+  night's crew is read and lacks the person (`_rtaOffMk`; the log asks the crews of its latest 80 entries' nights).
+- **Payroll** (T15, `_tpy*`, Part-timers): a month (default this one), rows per place -> person: hours, amount, paid,
+  unpaid from part_timer_shifts; volunteers hours only from `volunteer_hours` of their linked rider accounts (one read a
+  month). Totals per place and overall; Download = CSV (`payroll-YYYY-MM.csv`). Spec `tests/team-round-b.spec.ts`.

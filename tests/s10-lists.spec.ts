@@ -148,7 +148,7 @@ test.describe('@staff:lists Team', () => {
     await expect(tab.locator('.tm-acct')).toHaveCount(2);
     await expect(tab.locator('.tm-acct[data-acct="u1"] .tm-acct-head strong')).toHaveText('Sara Ali');
     await expect(tab.locator('.tm-acct[data-acct="u1"] .tm-mail')).toHaveText('sara@example.test');
-    await expect(tab.locator('.tm-acct[data-acct="u2"] .tm-acct-head strong')).toHaveText('omar@example.test');
+    await expect(tab.locator('.tm-acct[data-acct="u2"] .tm-acct-head strong')).toHaveText('omar'); // no name: the email's first part (Team round A, 2026-12-18)
     await page.evaluate(`_tmF('fr','mechanic')`);
     await expect(tab.locator('.tm-acct')).toHaveCount(1);
     await expect(tab.locator('.f-show')).toContainText('(1)');

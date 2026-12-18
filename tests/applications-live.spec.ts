@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, stubRealtime, unlockStaff, waitForSb } from './helpers/supabase';
+import { menuPick } from './helpers/row-menu';
 
 // People > Applications, live (2026-12-17, 20261217120000): after the first whole read the lists read only the rows changed
 // since the newest changed_at seen; a change told on the staff-ref channel reads them at once; and a staff member opening one
@@ -53,7 +54,7 @@ test.describe('@staff:community applications live', () => {
     await expect.poll(() => asked.length).toBeGreaterThan(n);
     expect(asked[asked.length - 1]).toContain('changed_at=gte.2026-09-23T08:58:00.000Z'); // the newest (a2's 09:00) less two minutes
     // the Refresh pill reads whole
-    await page.locator('.ca-refresh').click();
+    await menuPick(page, page.locator('#tab-community .filter-row:has(.apps-srch)'), 'ca-refresh'); // Refresh is in the page's ⋯ (people round, 2026-12-17)
     await expect.poll(() => asked.length).toBeGreaterThan(n + 1);
     expect(asked[asked.length - 1]).not.toContain('changed_at=gte');
   });

@@ -89,6 +89,7 @@ test.describe('@staff:history s1010 data access', () => {
     const calls = rpcs(page);
     await page.evaluate(`setStaffTab('team')`);
     const desk = page.locator(`.tm-acct[data-acct="${DESK}"]`);
+    await desk.locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     const chip = desk.locator('[data-cap="pii"]');
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
     await chip.click();

@@ -152,7 +152,7 @@ test('@staff:people Applications: search and pills first, the rest in Filters an
   await page.evaluate(`setStaffTab('community');setCommTab('applications')`);
   await page.waitForFunction('Array.isArray(S._caApps)&&S._caApps.length===2');
   await expect(page.locator('#tab-community .ca-refresh, #tab-community .ca-funnel-btn, #ca-view-name')).toHaveCount(0);
-  expect(await page.evaluate(`(S._rowMenus['ca-page']||[]).map(x=>x.label)`)).toEqual(['Export CSV', 'Form drop-off', 'Refresh']);
+  expect(await page.evaluate(`(S._rowMenus['ca-page']||[]).map(x=>x.label)`)).toEqual(['Report', 'Export CSV', 'Form drop-off', 'Refresh']); // Report since the Applications round
   await page.locator('[aria-controls="fm-caap"]').click();
   await expect(page.locator('#fm-caap .ca-sort')).toBeVisible();
   await expect(page.locator('#fm-caap [data-ca-lay="table"]')).toBeVisible();

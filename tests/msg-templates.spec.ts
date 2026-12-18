@@ -123,7 +123,7 @@ test('an admin edits a message on Settings and it is saved for everyone', async 
 test('Front desk does not see the templates', async ({ page }) => {
   await boot(page);
   await page.evaluate(`setStaffRole('frontdesk');setStaffTab('settings')`);
-  await expect(page.locator('#tab-settings .form-title')).toHaveText(['Profile', 'Sign-in', 'My rider account', 'Notifications', 'This device', 'Personal', 'Display']);
+  await expect(page.locator('#tab-settings .form-title')).toHaveText(['Profile', 'Sign-in', 'My rider account', 'My access', 'Notifications', 'This device', 'Personal', 'Display']);
 });
 
 test('every message opens in the editor with Arabic text on its Arabic tab', async ({ page }) => {

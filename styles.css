@@ -5630,6 +5630,13 @@ body.fix-open{overflow:hidden;}
 @media (min-width:480px){.fx-row2{grid-template-columns:1fr 1fr;}}
 .fx-item select:disabled{background-color:var(--card-2);color:var(--ink-4);}
 .fx-seg{display:flex;gap:8px;}
+/* The T-shirt size (20261218160000): six sizes in a grid, on the booking step, the check-up and My Account */
+.tsz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.tsz-grid.tsz-none{grid-template-columns:repeat(4,minmax(0,1fr));}
+.tsz-grid .tsz-b{min-height:44px;padding-inline:6px;}
+.tsz-step{margin-bottom:12px;}
+.tsz-rv{font-weight:600;}
+.acc-tsz .tsz-grid{margin-top:6px;}
 .fx-opt{flex:1;height:46px;border-radius:var(--r-chip,8px);border:1px solid var(--line-2);background:var(--card);font-family:var(--font-body);font-weight:600;font-size:var(--fs-15,15px);color:var(--ink);cursor:pointer;}
 .fx-opt.on{border-color:var(--go);background:var(--go-wash);color:var(--go-2);box-shadow:inset 0 0 0 1px var(--go);}
 .fx-item.err .fx-opt{border-color:var(--red);}
@@ -7207,6 +7214,8 @@ body.view-staff .ca-link{padding-block:4px;margin-block:-4px;} /* 24x24 hit area
 .rq-msg{display:inline-flex;align-items:center;justify-content:center}
 /* The Saturday ride's groups (2026-10-02): Beg / Int in the Bookings table, the staff pickers */
 .rg-chip{display:inline-block;min-width:30px;text-align:center;padding:2px 7px;border-radius:var(--sf-r-pill,var(--sf-r-pill));font-size:var(--sf-fs-xs);font-weight:600;letter-spacing:0;text-transform:none;border:1px solid rgba(var(--green-rgb),.35);color:var(--green);background:rgba(var(--green-rgb),.08)}
+.tsz-chip{display:inline-block;margin-inline-start:4px;padding:2px 7px;border-radius:var(--sf-r-pill,var(--sf-r-pill));font-size:var(--sf-fs-xs);font-weight:600;border:1px solid var(--sf-line2,var(--border));color:var(--text);background:var(--sf-card,transparent);white-space:nowrap;}
+.tsz-chip.tsz-nil{border-color:rgba(var(--warn-rgb),.45);color:var(--orange);background:rgba(var(--warn-rgb),.08);}
 .rg-chip.rg-int{border-color:var(--border);color:var(--text);background:var(--s3)}
 .rg-field .rg-opts .toggle-btn{flex:1 1 0}
 .rg-field .rg-km{opacity:.7;font-weight:600;margin-inline-start:4px}
@@ -8303,6 +8312,94 @@ body.view-staff .tm-chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0
 body.view-staff .tm-chip{min-height:34px;font-size:var(--sf-fs-xs);}
 body.view-staff .tm-chip[disabled]{opacity:.55;cursor:default;}
 body.view-staff .tm-save{display:flex;justify-content:flex-end;}
+/* ── Team round A (2026-12-18): Access as folded rows, the Grid, the Operators fold, the person window, Settings > My access ── */
+body.view-staff .tmx-list{display:flex;flex-direction:column;}
+body.view-staff .tm-acct.is-open{gap:10px;}
+body.view-staff .tmx-head{display:flex;align-items:center;gap:6px 10px;flex-wrap:nowrap;}
+body.view-staff .tmx-fold{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr) 16px;align-items:center;gap:4px 12px;background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:start;cursor:pointer;}
+body.view-staff .tmx-fold .art-chev{color:var(--muted);transition:transform .15s;}
+body.view-staff .tmx-fold[aria-expanded="true"] .art-chev{transform:rotate(180deg);}
+body.view-staff .tmx-who{display:flex;flex-direction:column;min-width:0;}
+body.view-staff .tmx-who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body.view-staff .tmx-who .tm-mail{font-size:var(--sf-fs-xs);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body.view-staff .tmx-role,body.view-staff .tmx-last{font-size:var(--sf-fs-sm);color:var(--muted);min-width:0;}
+body.view-staff .tmx-k{display:none;}
+body.view-staff .tmx-flags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:40%;}
+body.view-staff .tmx-flags .tm-pin,body.view-staff .tmx-flags .tm-me{white-space:nowrap;padding:1px 6px;}
+body.view-staff .tmx-f-idle{color:var(--orange);border-color:rgba(var(--warn-rgb),.35);}
+body.view-staff .tmx-f-cu{cursor:help;}
+body.view-staff .tmx-open{flex:none;}
+body.view-staff .tmx-body{display:flex;flex-direction:column;gap:8px;}
+body.view-staff .tmx-role-row select{height:36px;}
+body.view-staff .tmx-sort{height:var(--sf-ctl-size);max-width:200px;}
+body.view-staff .tmx-legend{display:flex;gap:14px;font-size:var(--sf-fs-xs);color:var(--muted);margin:8px 0 6px;}
+body.view-staff .tmx-legend span{display:inline-flex;align-items:center;gap:4px;}
+body.view-staff .tmx-gwrap{position:relative;overflow-x:auto;width:100%;max-width:100%;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);}
+body.view-staff .tmx-grid{border-collapse:separate;border-spacing:0;font-size:var(--sf-fs-xs);min-width:100%;}
+body.view-staff .tmx-grid th,body.view-staff .tmx-grid td{padding:6px 8px;border-bottom:1px solid var(--sf-line2);text-align:center;white-space:nowrap;}
+body.view-staff .tmx-grid thead th{font-weight:600;color:var(--muted);vertical-align:bottom;}
+body.view-staff .tmx-grid thead th span{display:inline-block;max-width:88px;white-space:normal;line-height:1.2;}
+body.view-staff .tmx-grid .tmx-gn{position:sticky;inset-inline-start:0;z-index:var(--z-lift);background:var(--s1);text-align:start;border-inline-end:1px solid var(--sf-line2);min-width:120px;max-width:160px;}
+body.view-staff .tmx-gp{display:block;background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--text);cursor:pointer;text-align:start;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+body.view-staff .tmx-gr{display:block;color:var(--muted);font-weight:400;}
+body.view-staff .tmx-c{cursor:pointer;}
+body.view-staff .tmx-c-c{color:var(--green);}
+body.view-staff .tmx-c-o{color:var(--muted);}
+body.view-staff .tmx-none{color:var(--sf-line2);}
+body.view-staff .tmx-ops-fold{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;}
+body.view-staff .tmx-ops-fold .art-chev{color:var(--muted);transition:transform .15s;}
+body.view-staff .tmx-ops-fold[aria-expanded="true"] .art-chev{transform:rotate(180deg);}
+body.view-staff .tmx-ops.is-folded .form-title{margin-bottom:0;}
+body.view-staff .tmx-opacct{font-size:var(--sf-fs-sm);color:var(--muted);}
+#tmx-modal .tmx-win{max-width:640px;width:calc(100% - 24px);padding:20px 22px;max-height:88vh;}
+#tmx-modal .tmx-wh{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;}
+#tmx-modal .tmx-wt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+#tmx-modal .tmx-wt .modal-title{margin:0;overflow-wrap:anywhere;}
+#tmx-modal .tmx-flags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;max-width:none;}
+#tmx-modal .tmx-flags:empty{display:none;}
+#tmx-modal .tmx-acts+.tmx-f,#tmx-modal .tmx-dl+.tmx-acts{margin-top:10px;}
+#tmx-modal .tmx-sec{border-top:1px solid var(--sf-line2);padding:12px 0;}
+#tmx-modal .tmx-sec h3{font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);margin:0 0 8px;}
+#tmx-modal .tmx-dl{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:4px 12px;margin:0 0 8px;font-size:var(--sf-fs-sm);}
+#tmx-modal .tmx-dl div{display:contents;}
+#tmx-modal .tmx-dl dt{color:var(--muted);}
+#tmx-modal .tmx-dl dd{margin:0;overflow-wrap:anywhere;}
+#tmx-modal .tmx-f{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;flex:1;min-width:0;}
+#tmx-modal .tmx-f .tm-lbl{padding-top:0;}
+#tmx-modal .tmx-f2{display:flex;gap:10px;flex-wrap:wrap;}
+#tmx-modal .tmx-f2 textarea{width:100%;min-height:56px;}
+#tmx-modal .tmx-f-shirt{flex:0 0 120px;}
+#tmx-modal .tmx-acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+#tmx-modal .tmx-end{border-top:1px solid var(--sf-line2);padding-top:12px;justify-content:flex-end;}
+#tmx-modal .tmx-muted{color:var(--muted);font-size:var(--sf-fs-sm);margin:0;}
+#tmx-modal .tmx-act{list-style:none;margin:0 0 8px;padding:0;max-height:260px;overflow-y:auto;font-size:var(--sf-fs-sm);}
+#tmx-modal .tmx-act li{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid var(--sf-line2);}
+#tmx-modal .tmx-act time{color:var(--muted);font-variant-numeric:tabular-nums;}
+#confirm-modal .tmx-steps{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+#confirm-modal .tmx-step{display:flex;gap:8px;align-items:flex-start;cursor:pointer;}
+#confirm-modal .tmx-step.is-na{color:var(--muted);cursor:default;}
+#confirm-modal .tmx-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+#confirm-modal .tmx-res li{display:flex;gap:8px;align-items:flex-start;}
+#confirm-modal .tmx-res .is-ok svg{color:var(--green);}
+#confirm-modal .tmx-res .is-bad svg{color:var(--red);}
+#confirm-modal .tmx-res small{display:block;color:var(--muted);}
+body.view-staff .tmx-my .tmx-dl{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:6px 12px;margin:0;font-size:var(--sf-fs-sm);}
+body.view-staff .tmx-my .tmx-dl div{display:contents;}
+body.view-staff .tmx-my .tmx-dl dt{color:var(--muted);}
+body.view-staff .tmx-my .tmx-dl dd{margin:0;overflow-wrap:anywhere;}
+body.view-staff .tmx-my-adm{margin:0;font-size:var(--sf-fs-sm);}
+@media (max-width:640px){
+  body.view-staff .tmx-head{flex-wrap:wrap;}
+  body.view-staff .tmx-fold{grid-template-columns:minmax(0,1fr) auto 16px;}
+  body.view-staff .tmx-last{display:none;}
+  body.view-staff .tmx-flags{max-width:none;flex:1 0 100%;justify-content:flex-start;order:3;}
+  body.view-staff .tmx-flags:empty{display:none;}
+  body.view-staff .tmx-open{order:2;}
+  body.view-staff .tm-acct{padding:8px 0;}
+  #tmx-modal .tmx-win{padding:16px;max-height:92vh;}
+  #tmx-modal .tmx-dl{grid-template-columns:minmax(84px,max-content) 1fr;}
+  #tmx-modal .tmx-act li{grid-template-columns:1fr;gap:0;}
+}
 /* Team, the team roster, the staff sign-in and password change, and the operator gate without
    inline styles (2026-09-28, pass 2 of moving style="..." into classes for the policy). Each rule is
    scoped by the id of the section or dialog host the markup is drawn into, so it outranks every
@@ -19388,6 +19485,11 @@ body.view-staff #tab-satride .sr2-stage-act{flex:none;min-height:44px;margin-inl
 /* the choices: small segmented buttons */
 .sr2-seg{display:inline-flex;flex-wrap:wrap;gap:4px;}
 .sr2-opt{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 10px;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);background:var(--sf-card);color:var(--text);font:500 var(--sf-fs-sm)/1.2 var(--sf-font);cursor:pointer;white-space:nowrap;}
+#tab-satride .tsz-counts{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px;font-size:var(--sf-fs-sm);}
+#tab-satride .tsz-nil-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;}
+#tab-satride .tsz-nil-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--sf-fs-sm);}
+#tab-satride .tsz-rowb.tsz-nil,.tsz-pop .tsz-nil{color:var(--orange);}
+.tsz-pop .tsz-grid{margin:12px 0;}
 .sr2-opt.active{border-color:var(--green);background:var(--sf-select,var(--sf-chip));color:var(--sf-green-ink);font-weight:600;}
 @media (pointer:coarse){.sr2-opt{min-height:44px;}}
 /* the rows */
@@ -19839,6 +19941,37 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .axh-own{border:1px solid var(--line,#e5e7eb);border-radius:var(--sf-r-card);padding:10px;margin-bottom:8px}
 .axh-own-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .axh-own.on .axh-own-h{margin-bottom:8px}
+/* Team round B (2026-12-18): access hours that follow the rota, the Rota view, tonight's crew, payroll */
+.axh-rota{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line,#e5e7eb);border-radius:var(--sf-r-card);padding:10px;margin:8px 0}
+.axh-rota-m{display:flex;align-items:center;gap:6px;font-size:var(--sf-fs-sm)}
+.axh-next{font-weight:600;margin-top:8px}
+.tm-views .rta-n{display:inline-block;min-width:18px;margin-inline-start:6px;padding:0 6px;border-radius:var(--sf-r-pill);background:rgba(var(--tint-rgb),.08);font-size:.8em;line-height:18px;text-align:center}
+.rta-nav,.tpy-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.rta-nav .rta-copy{margin-inline-start:auto}
+.rta-list{display:flex;flex-direction:column;gap:10px}
+.rta-s,.rta-tn-s{border:1px solid var(--line,#e5e7eb);border-radius:var(--sf-r-card);padding:10px}
+.rta-tn-s+.rta-tn-s{margin-top:8px}
+.rta-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:6px}
+.rta-when{color:var(--muted,#5b6472);font-size:var(--sf-fs-sm)}
+.rta-role{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+.rta-rl{min-width:72px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted,#5b6472)}
+.rta-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:var(--sf-r-pill);background:rgba(var(--green-rgb),.1)}
+.rta-chip bdi{white-space:nowrap}
+.rta-chip .rta-rs{width:auto;min-height:32px;font-size:var(--sf-fs-sm)}
+.rta-x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:var(--sf-r-pill);background:transparent;color:inherit;cursor:pointer}
+.rta-x:hover{background:rgba(var(--tint-rgb),.1)}
+.rta-add{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.rta-err:empty{display:none}
+.rta-sum ul,.rta-tn-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rta-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rta-p.rta-miss{font-weight:600}
+.rta-mk{display:inline-flex;align-items:center;gap:3px;font-size:var(--sf-fs-sm);padding:1px 8px;border-radius:var(--sf-r-xs);border:1px solid var(--sf-line2,#d0d5dd);color:var(--muted,#5b6472)}
+.rta-mk.ok{color:var(--green-d);border-color:rgba(var(--green-rgb),.4)}
+.rta-mk.off{color:rgb(var(--warn-rgb));border-color:rgba(var(--warn-rgb),.45);background:rgba(var(--warn-rgb),.08)}
+.ptc-row .rta-mkw .rta-mk{margin-inline-start:6px}
+.tpy-table .tpy-place th,.tpy-table .tpy-place td{background:rgba(var(--tint-rgb),.05);font-weight:600}
+.tpy-table .tpy-who{padding-inline-start:20px}
+.tpy-table tfoot th,.tpy-table tfoot td{font-weight:600;border-top:2px solid var(--line,#e5e7eb)}
 /* JCC Volunteers at the close-out and on Team */
 .jv-row .jv-tick{display:flex;align-items:center;gap:10px;text-align:start}
 /* the tick keeps its size: the row's input rule (width:100%, 44px tall) made it a big box that squeezed the name (2026-12-17) */

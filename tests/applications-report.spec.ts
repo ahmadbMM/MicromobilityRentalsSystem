@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { stubSupabase, stubRealtime, unlockStaff, waitForSb } from './helpers/supabase';
+import { menuPick } from './helpers/row-menu';
 
 // People > Applications (the user, 2026-12-17): the volunteer applications as a third list (in place, drawn by the
 // volunteers part), the applications report (a centred dialog over a period: figures, by source, by staff, PDF and CSV)
@@ -116,7 +117,7 @@ test.describe('@staff:community Applications: volunteers, report and CSV', () =>
   test('the community report counts the period from what the device holds, with its tables, PDF and CSV', async ({ page }) => {
     await boot(page);
     await expect(page.locator('#ca-list .ca-row')).toHaveCount(2); // the pending ones
-    await page.locator('.apr-btn').first().click();
+    await menuPick(page, page.locator('#tab-community .filter-row:has(.apps-srch)'), 'apr-btn'); // Community's Report is in the page's ⋯ (people round, 2026-12-17)
     await expect(dlg(page)).toBeVisible();
     await expect(dlg(page)).toHaveAttribute('aria-labelledby', 'apr-title');
     await expect(dlg(page).locator('[data-apr-days="90"]')).toHaveAttribute('aria-pressed', 'true');
@@ -166,7 +167,7 @@ test.describe('@staff:community Applications: volunteers, report and CSV', () =>
     await expect(page.locator('#ca-list .ca-row')).toHaveCount(0); // both approved ones are invited
     await page.evaluate(`S._caFilter='invited';S._caInvSub='completed';renderCommunity()`);
     await expect(page.locator('#ca-list .ca-row')).toHaveCount(1);
-    let c = await csvOf(page, () => page.locator('.ap-csv').first().click());
+    let c = await csvOf(page, () => menuPick(page, page.locator('#tab-community .filter-row:has(.apps-srch)'), 'ca-csv')); // Community's CSV is in the page's ⋯
     expect(c.name).toBe('applications-community-2099-06-30.csv');
     let lines = c.text.split('\n');
     expect(lines).toHaveLength(2);
@@ -180,7 +181,7 @@ test.describe('@staff:community Applications: volunteers, report and CSV', () =>
     // pending, searched and filtered by gender: Dana only
     await page.evaluate(`S._caFilter='pending';S._caQ='wait';(S._apF=S._apF||{}).ca={gender:'male'};renderCommunity()`);
     await expect(page.locator('#ca-list .ca-row')).toHaveCount(1);
-    c = await csvOf(page, () => page.locator('.ap-csv').first().click());
+    c = await csvOf(page, () => menuPick(page, page.locator('#tab-community .filter-row:has(.apps-srch)'), 'ca-csv')); // Community's CSV is in the page's ⋯
     lines = c.text.split('\n');
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain('Dana Wait');

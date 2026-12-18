@@ -383,6 +383,7 @@ test.describe('@staff:team b2-d a change of access asks a confirm, then the PIN 
     const calls = watch(page);
     await page.evaluate(`setStaffTab('team')`);
     const desk = page.locator(`.tm-acct[data-acct="${DESK}"]`);
+    await desk.locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await desk.locator('.tm-role').selectOption('admin');
     await desk.getByRole('button', { name: 'Save' }).click();
     const dlg = page.locator('#confirm-modal');
@@ -405,6 +406,7 @@ test.describe('@staff:team b2-d a change of access asks a confirm, then the PIN 
     const calls = watch(page);
     await page.evaluate(`setStaffTab('team')`);
     const desk = page.locator(`.tm-acct[data-acct="${DESK}"]`);
+    await desk.locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await desk.locator('.tm-chip[data-sec="view:cashier"]').click();
     await desk.getByRole('button', { name: 'Save' }).click();
     await expect(page.locator('#confirm-modal')).toContainText('Can open: Bookings, Waitlist, Lockers, Forgot password, Workshop'); // Forgot password comes with Bookings (2026-12-11) // the Waitlist and Lockers since 2026-11-09

@@ -84,6 +84,7 @@ test.describe('@staff:team access hours', () => {
     });
     await page.evaluate(`setStaffTab('team')`);
     const card = page.locator(`#tab-team .tm-acct[data-acct="${DESK}"]`);
+    await card.locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await expect(card.locator('.axh-row')).toContainText('Open all the time');
     await expect(page.locator(`#tab-team .tm-acct[data-acct="${ME}"] .axh-row`)).toHaveCount(0); // admins are never limited
     await card.getByRole('button', { name: 'Set hours' }).click();
