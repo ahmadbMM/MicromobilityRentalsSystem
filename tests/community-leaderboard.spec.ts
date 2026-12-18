@@ -35,14 +35,11 @@ test('People (the old Customers address too) opens on its overview, every tab of
   const pills = tab.locator('.filter-row').first().locator('.filter-pill');
   // five groups since staff round s10 (item 35): each group's own views in a second row once it is open; the Overview
   // group's second row is Overview and Summary (item 16)
-  await expect(pills).toHaveText(['Overview', /^Accounts/, 'Membership', 'Recognition', 'Activity', 'More', 'Community desk']); // New nationalities is in Membership and the Community desk is last since 2026-11-30
-  await expect(tab.locator('.ppl-sub .filter-pill')).toHaveText(['Overview', 'Summary']);
+  await expect(pills).toHaveText(['Insights', /^Accounts/, 'Community', 'Engagement', 'Tags', 'Community desk']); // by task since the people round (2026-12-17); the Community desk last
+  await expect(tab.locator('.ppl-sub .filter-pill')).toHaveText(['Overview', /^New nationalities/, /^Birthdays/]);
   await expect(pills.first()).toHaveClass(/active/);
-  await expect(tab.locator('.dash-row', { hasText: 'Badr Next' })).toHaveCount(1); // the newest accounts
-  await expect(tab.locator('.dash-kpi')).toHaveCount(0); // the figures are the Summary's (staff round s10)
-  await tab.locator('.ppl-sub .filter-pill', { hasText: 'Summary' }).click();
-  expect(await page.evaluate('location.pathname')).toBe('/people/summary');
-  await expect(pills.first()).toHaveClass(/active/); // still the Overview group
+  await expect(tab.locator('.dash-card', { hasText: 'Newest accounts' }).locator('.dash-row', { hasText: 'Badr Next' })).toHaveCount(1); // the newest accounts
+  // the figures are on the overview again: Overview and Summary are one page since the people round
   await expect(tab.locator('.dash-kpi', { hasText: /^\S*Accounts$/ }).locator('strong')).toHaveText('2');
   // a figure opens its list
   await tab.locator('.dash-kpi', { hasText: /^\S*Accounts$/ }).click();
@@ -62,7 +59,7 @@ test('Members is a switch on Accounts, not a page; no leaderboard', async ({ pag
   await expect(tab.locator('.dash-kpi', { hasText: 'Community members' })).toHaveCount(1);
   // Members lists the community's members only: neither fixture account holds the tag
   await tab.locator('.dash-kpi', { hasText: 'Community members' }).click();
-  await expect(tab.locator('.ppl-scope .toggle-btn.active')).toHaveText('Members');
+  await expect.poll(() => page.evaluate('S.amMember')).toBe('yes'); // the Member filter (people round: in Filters, no switch)
   await expect(tab.locator('#am-cust-rows')).not.toContainText('Amal Top');
   expect(await page.evaluate('location.pathname')).toBe('/people/members');
 });

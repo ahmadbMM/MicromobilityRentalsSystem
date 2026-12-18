@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 // Sub-views the palette leaves out on purpose.
 export const SUB_EXEMPT = {
   'queue.screen': 'The calling screen is opened for one session from Bookings (it needs the session), not from a list of views.',
+  'community.summary': 'An old address only: People\'s Summary is one page with its overview since the people round (2026-12-17), and /people/summary opens it.',
 };
 
 const listOf = (src, re, what) => { const m = re.exec(src); if (!m) throw new Error(`check-staff-sections: app.src.html has no ${what}`); return m[1]; };

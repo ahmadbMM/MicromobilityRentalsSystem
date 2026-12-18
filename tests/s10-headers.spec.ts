@@ -214,10 +214,10 @@ test.describe('@staff:people s10 account window', () => {
 });
 
 test.describe('@staff s10 summary sub-views and fold budgets', () => {
-  test('People: the figures are the Summary view at /people/summary; the overview opens on the find box and people (390x844)', async ({ page }) => {
+  test('People: /people/summary is the overview since the people round; a person who needs staff today is within the fold (390x844)', async ({ page }) => {
     await open(page, 390, 844, { community_applications: [{ id: 'a1', created_at: '2026-09-21T10:00:00Z', status: 'pending', name: 'Amal Top', phone: '+966551876217' }] });
     await page.evaluate(`setStaffTab('community');setCommTab('overview')`);
-    await expect(page.locator('#tab-community .dash-kpi')).toHaveCount(0);
+    await expect(page.locator('#tab-community .ppl-kpis .dash-kpi')).toHaveCount(5); // one row of key figures (people round, 2026-12-17)
     const row = page.locator('#tab-community .dash-row', { hasText: 'Amal Top' }).first(); // a person who needs staff today
     await expect(row).toBeVisible();
     await page.waitForTimeout(300); // the applications' repaint
@@ -226,7 +226,7 @@ test.describe('@staff s10 summary sub-views and fold budgets', () => {
     expect(r).toBeGreaterThan(0);
     expect(r).toBeLessThanOrEqual(PEOPLE_FOLD);
     await page.evaluate(`setCommTab('summary')`);
-    expect(await page.evaluate('location.pathname')).toBe('/people/summary');
+    expect(await page.evaluate('location.pathname')).toBe('/people'); // one page with the overview since the people round
     await expect(page.locator('#tab-community .dash-kpi').first()).toBeVisible();
   });
 

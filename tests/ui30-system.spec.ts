@@ -83,11 +83,11 @@ test.describe('@staff:ui30 one tab style, one count style, one pill', () => {
     await expect(page.locator('#tab-lockers .sec-tabs')).toBeVisible();
   });
 
-  test("People's Everyone / Members / Not members is a segmented switch", async ({ page }) => {
+  test("Accounts has no Everyone / Members / Not members switch: Member is one of its filters (people round, 2026-12-17)", async ({ page }) => {
     await staff(page);
     await page.evaluate(`setStaffTab('community');setCommTab('accounts')`);
-    await expect(page.locator('.ppl-scope.seg-switch')).toBeVisible();
-    await expect(page.locator('.ppl-scope.seg-switch > .toggle-btn')).toHaveCount(3);
+    await expect(page.locator('#am-cust-rows')).toBeAttached();
+    await expect(page.locator('#tab-community .ppl-scope')).toHaveCount(0);
   });
 
   test('one status pill: six tones, and the old status classes map onto them', async ({ page }) => {

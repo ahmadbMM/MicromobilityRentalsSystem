@@ -126,13 +126,13 @@ test.describe('@staff:lists People in five groups', () => {
     await boot(page, { customers: [{ id: 'c1', name: 'Lina Haddad', email: 'l@example.test', phone: '0551112222', created_at: iso(864e5) }] }, 'community');
     const tab = page.locator('#tab-community');
     const groups = tab.locator('.cmy-nav').first().locator('.filter-pill');
-    await expect(groups).toHaveText(['Overview', /^Accounts/, 'Membership', 'Recognition', 'Activity', 'More', 'Community desk']); // 2026-11-30: New nationalities in Membership, the Community desk last
-    await groups.filter({ hasText: 'Recognition' }).click();
-    expect(await page.evaluate('S.communityTab')).toBe('badges');
-    await expect(tab.locator('.ppl-sub .filter-pill')).toHaveText(['Badges', 'Titles', 'Members’ page', 'Company challenges']); // Company challenges since F26 (2026-11-13)
+    await expect(groups).toHaveText(['Insights', /^Accounts/, 'Community', 'Engagement', 'Tags', 'Community desk']); // by task since the people round (2026-12-17), the Community desk last
+    await groups.filter({ hasText: /^Community$/ }).click();
+    expect(await page.evaluate('S.communityTab')).toBe('applications');
+    await expect(tab.locator('.ppl-sub .filter-pill')).toHaveText(['Applications', 'Mentorship', 'Badges', 'Titles', 'Members’ page', 'Company challenges']);
     await page.evaluate(`setCommTab('referrals')`);
     await expect(tab.locator('[data-ppl-grp="activity"]')).toHaveClass(/active/);
-    await expect(tab.locator('.ppl-sub .filter-pill')).toHaveText(['Activity', /^Referrals/, /^Follow-ups/, 'At risk']); // At risk since ui30; // Follow-ups since s10b (extras)
+    await expect(tab.locator('.ppl-sub .filter-pill')).toHaveText(['Activity log', /^Referrals/, /^Follow-ups/, 'At risk']); // At risk since ui30; // Follow-ups since s10b (extras)
     await expect(tab.locator('.ppl-sub .filter-pill.active')).toHaveText(/^Referrals/);
   });
 });

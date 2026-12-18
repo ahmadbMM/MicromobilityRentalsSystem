@@ -381,7 +381,7 @@ test.describe('@staff:people company challenges', () => {
     await staff(page);
     expect(at(page)).toBe('/people/companies');
     await expect(view(page).locator('.ppl-sub .filter-pill.active')).toHaveText('Company challenges');
-    await expect(view(page).locator('.filter-pill[data-ppl-grp="recognition"]')).toHaveClass(/active/);
+    await expect(view(page).locator('.filter-pill[data-ppl-grp="membership"]')).toHaveClass(/active/);
     await expect(view(page).locator('[data-cochs]')).toHaveCount(2);
     await expect(crow(page, 7)).toContainText('Petromin');
     await expect(crow(page, 7)).toContainText('Running');

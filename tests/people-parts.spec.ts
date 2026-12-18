@@ -86,7 +86,7 @@ test.describe('@staff People in parts (item 47)', () => {
     fail = false;
     await page.locator('#ppl-part-wait button', { hasText: 'Try again' }).click();
     await expect(page.locator('#ppl-part-wait')).toHaveCount(0);
-    await expect(page.locator('#tab-community .ppl-sub .filter-pill.active')).toContainText('Tags');
+    await expect(page.locator('#tab-community .ppl-sub .filter-pill.active')).toContainText('All tags');
     expect(n(asked, 'peoplemore')).toBe(2);
     // the parent came first and once; the child after it
     expect(n(asked, 'community')).toBe(1);

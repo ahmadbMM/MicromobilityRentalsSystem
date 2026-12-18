@@ -103,9 +103,10 @@ test.describe('@staff:people People review', () => {
 
   test('stages filter Accounts, and the new-account tiles open it (PP05, PP08)', async ({ page }) => {
     await boot(page);
-    await page.evaluate(`setStaffTab('community');S.communityTab='summary';renderCommunity()`); // the figures are People's Summary (staff round s10)
-    await page.locator('#tab-community .dash-kpi', { hasText: 'New this week' }).click();
-    expect(await page.evaluate('[S.communityTab,S.amJoined]')).toEqual(['accounts', '7']);
+    await page.evaluate(`setStaffTab('community');S.communityTab='summary';renderCommunity()`); // the figures are People's overview since the people round (2026-12-17)
+    await page.locator('#tab-community .dash-kpi', { hasText: 'New in 30 days' }).click();
+    expect(await page.evaluate('[S.communityTab,S.amJoined]')).toEqual(['accounts', '30']);
+    await page.evaluate(`_n6pAmGo('amJoined','7')`);
     await expect(page.locator('#am-cust-rows .am-row')).toHaveCount(1);
     await page.evaluate(`_n6pStageGo('never')`);
     await expect(page.locator('#am-cust-rows .am-row')).toHaveCount(3); // c2, c3, c4: old accounts, no ride

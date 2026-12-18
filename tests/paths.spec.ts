@@ -228,9 +228,9 @@ test.describe('staff', () => {
     await page.locator('.sess-view-toggle .view-toggle-btn').nth(0).click(); // Cards
     expect(at(page)).toBe('/sessions');
     await expect(page.locator('#tab-sessions .ss-figs')).toHaveCount(0);
-    await staff(page, '/people/summary');
-    await page.waitForFunction(`S.staffTab==='community'&&S.communityTab==='summary'`);
-    expect(at(page)).toBe('/people/summary');
+    await staff(page, '/people/summary'); // one page with the overview since the people round (2026-12-17): the old address opens it
+    await page.waitForFunction(`S.staffTab==='community'&&S.communityTab==='overview'`);
+    await expect.poll(() => at(page)).toBe('/people');
     await expect(page.locator('#tab-community .dash-kpi').first()).toBeVisible();
     // History > Incidents (staff round s10) has its own address too
     await staff(page, '/history/incidents');

@@ -19808,3 +19808,68 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 /* The Triathlon Youth Session's bike step (2026-12-14): each fare crossed out, then Free · 100% discount */
 .tp-price.ty-free s{opacity:.7;margin-inline-end:2px;}
 .tp-price.ty-free bdi{font-weight:700;color:var(--green-d);}
+
+/* ── People round (2026-12-17, item 12): on a phone People's groups and the group's views are one row each that scrolls
+   sideways (the lit one is scrolled in by _pplNavScroll), not a grid three rows deep. Tap targets stay 44 px. ── */
+@media (max-width:640px){
+  body.view-staff :is(#tab-community,.ppl-desk) :is(#ppl-grp,.ppl-sub){display:flex!important;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:6px;-webkit-overflow-scrolling:touch;}
+  body.view-staff :is(#tab-community,.ppl-desk) :is(#ppl-grp,.ppl-sub)::-webkit-scrollbar{display:none;}
+  body.view-staff :is(#tab-community,.ppl-desk) :is(#ppl-grp,.ppl-sub)>.filter-pill{flex:0 0 auto;width:auto;min-width:0;height:44px;min-height:44px;padding:0 14px;white-space:nowrap;}
+}
+/* item 23: the stage chip under the account window's name */
+.ah-who .ah-stage{margin:4px 0 2px;}
+.ah-who .ah-stage:empty{display:none;}
+/* item 11: a figure at zero is dimmed */
+body.view-staff #tab-community .dash-kpi.ppl-zero{opacity:.55;}
+/* ── item 19: one shell for every People view - the card, its title with a count chip, its buttons at the head's end.
+   The view's own first card sits flat inside it and its own first title gives way to the shell's. ── */
+body.view-staff #tab-community .ppl-view{margin-top:0;}
+body.view-staff #tab-community .ppl-vh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px;}
+body.view-staff #tab-community .ppl-vh>.form-title{display:flex;align-items:center;gap:8px;margin:0;flex:1 1 auto;min-width:0;}
+body.view-staff #tab-community .ppl-vn{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 8px;box-sizing:border-box;border-radius:var(--sf-r-pill);background:var(--s2,rgba(127,127,127,.1));border:1px solid var(--border);font-size:var(--sf-fs-xs);font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;}
+body.view-staff #tab-community .ppl-vh>.ppl-va{margin-inline-start:auto;}
+body.view-staff #tab-community .ppl-vb>.form-section:first-child{border:0;background:none;box-shadow:none;padding:0;margin:0;}
+body.view-staff #tab-community .ppl-vb>.form-section:first-child>.form-title:first-child,
+body.view-staff #tab-community .ppl-vb>.form-section:first-child>.bd-head .form-title{display:none;}
+/* item 13: Accounts' Rides and Last ride columns; a tap on the row opens the account */
+body.view-staff #am-cust-rows .am-cust.am-tap{cursor:pointer;}
+body.view-staff .am-list :is(.am-c-rn,.am-c-lr){font-size:var(--sf-fs-sm);font-variant-numeric:tabular-nums;white-space:nowrap;}
+body.view-staff .am-list :is(.am-rn-l,.am-lr-l){display:none;}
+@media (min-width:768px){
+  body.view-staff .am-list :is(.am-cust,.am-head) .am-cust-main{grid-template-columns:minmax(150px,1.25fr) minmax(0,1.1fr) 124px minmax(0,1.1fr) minmax(0,1fr) 52px 92px;}
+  body.view-staff .am-list .am-cust-actions{width:auto;min-width:var(--sf-ctl-size);}
+}
+@media (min-width:768px) and (max-width:1279px){
+  body.view-staff .am-list :is(.am-cust,.am-head) .am-cust-main{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 92px;grid-template-areas:"n p r" "e s l" "t t t";}
+  body.view-staff .am-list .am-c-rn,body.view-staff .am-list .am-head .am-cust-main>:nth-child(5){grid-area:r;}
+  body.view-staff .am-list .am-c-lr,body.view-staff .am-list .am-head .am-cust-main>:nth-child(6){grid-area:l;}
+  body.view-staff .am-list .am-c-rn .am-rn-l{display:inline;}
+}
+@media (min-width:1280px){
+  body.view-staff.ah-side .am-list :is(.am-cust,.am-head) .am-cust-main{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 92px;grid-template-areas:"n p r" "e s l" "t t t";}
+  body.view-staff.ah-side .am-list .am-c-rn,body.view-staff.ah-side .am-list .am-head .am-cust-main>:nth-child(5){grid-area:r;}
+  body.view-staff.ah-side .am-list .am-c-lr,body.view-staff.ah-side .am-list .am-head .am-cust-main>:nth-child(6){grid-area:l;}
+  body.view-staff.ah-side .am-list .am-c-rn .am-rn-l{display:inline;}
+}
+/* item 14: on a phone an account is one compact row - picture or initials, the name, its stage and last ride, the ⋯ -
+   and a tap opens the account, where the email and phone are */
+@media (max-width:767px){
+  body.view-staff #am-cust-rows .am-cust{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:72px;padding:10px 12px;margin-bottom:8px;}
+  body.view-staff #am-cust-rows .am-cust-main{flex:1 1 0;min-width:0;}
+  body.view-staff #am-cust-rows :is(.am-cust-contact,.am-c-soc,.am-c-tags,.am-c-rn){display:none;}
+  body.view-staff #am-cust-rows .am-c-name{align-items:center;}
+  body.view-staff #am-cust-rows .am-cust-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%;min-height:0;}
+  body.view-staff #am-cust-rows .am-c-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;}
+  body.view-staff #am-cust-rows .am-c-sub>*{margin:0;}
+  body.view-staff #am-cust-rows .am-c-sub>:not(:first-child){display:none;}
+  body.view-staff #am-cust-rows .am-c-lr{font-size:var(--sf-fs-xs);color:var(--muted);margin-inline-start:54px;margin-top:-2px;}
+  body.view-staff #am-cust-rows .am-c-lr.am-lr-none{display:none;}
+  body.view-staff #am-cust-rows .am-c-lr .am-lr-l{display:inline;}
+  body.view-staff #am-cust-rows .am-cust-actions{display:flex;flex:none;margin:0;gap:6px;}
+  body.view-staff #am-cust-rows .am-cust-actions .btn-sm{width:auto;}
+  body.view-staff #am-cust-rows .am-cust-actions .rq-more{width:44px;height:44px;min-height:44px;}
+  body.view-staff #am-cust-rows .am-extras{flex:1 0 100%;}
+  body.view-staff #am-cust-rows .am-cust.am-selmode{padding-inline-start:52px;position:relative;}
+}
+/* item 21: Needs you today, the one to-do list, right under the key figures and the full width */
+body.view-staff #tab-community .ppl-needs-grid{grid-template-columns:minmax(0,1fr);margin:12px 0 4px;}

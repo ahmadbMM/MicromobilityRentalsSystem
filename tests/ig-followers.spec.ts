@@ -49,15 +49,16 @@ test.describe('@staff:community instagram followers', () => {
   test('rows show the count for the current handle only, and a typed number is saved', async ({ page }) => {
     const calls = await staff(page, () => ({ ok: false, skipped: 'not configured' }));
     await expect(row(page, 'c1').locator('.ig-chip')).toHaveText('12.4k followers');
-    await expect(row(page, 'c2').locator('.ig-chip.ig-none')).toHaveText('Followers');
+    await expect(row(page, 'c2').locator('.ig-chip')).toHaveCount(0); // a count or nothing on the row (people round, 2026-12-17): the ⋯ takes one
     await expect(row(page, 'c3').locator('.ig-chip')).toHaveCount(0); // no Instagram, no chip
-    await expect(row(page, 'c4').locator('.ig-chip.ig-none')).toHaveText('Followers'); // counted for hadi.old
+    await expect(row(page, 'c4').locator('.ig-chip')).toHaveCount(0); // counted for hadi.old
     // Opening Accounts asked once for the accounts that are due.
     await expect.poll(() => calls.filter((c) => c.stale === true).length).toBe(1);
     expect(calls[0].staffToken).toBe('spec-token');
 
     const sent = writes(page);
-    await row(page, 'c2').locator('.ig-chip').click();
+    await row(page, 'c2').locator('.rq-more').click();
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Instagram followers' }).click();
     await expect(modal(page)).toContainText('Instagram followers · Omar Saleh');
     await expect(modal(page)).toContainText('Not counted yet.');
     await modal(page).locator('#ig-typed').fill('nope');
@@ -81,7 +82,7 @@ test.describe('@staff:community instagram followers', () => {
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1].method()).toBe('DELETE');
     expect(sent[1].url()).toContain('customer_id=eq.c2');
-    await expect(row(page, 'c2').locator('.ig-chip')).toHaveText('Followers');
+    await expect(row(page, 'c2').locator('.ig-chip')).toHaveCount(0);
   });
 
   test('Check now shows what Instagram counted, and says when it cannot count an account', async ({ page }) => {
@@ -93,17 +94,17 @@ test.describe('@staff:community instagram followers', () => {
         ? { ok: true, checked: 1, results: [{ customer_id: 'c4', handle: 'hadi.new', followers: null, source: null, counted_at: null, status: 'unavailable', tried_at: at, updated_by: null }] }
         : { ok: true, checked: 1, results: [{ customer_id: id, handle: 'omar_s', followers: 51234, source: 'auto', counted_at: at, status: 'ok', tried_at: at, updated_by: 'Instagram' }] };
     });
-    await row(page, 'c2').locator('.ig-chip').click();
+    await page.evaluate(`_igOpen('c2')`); // the row's ⋯ > Instagram followers
     await modal(page).getByRole('button', { name: 'Check now' }).click();
     await expect(modal(page)).toContainText('51,234 followers');
     await expect(modal(page)).toContainText('Counted by Instagram');
     await expect(row(page, 'c2').locator('.ig-chip')).toHaveText('51.2k followers');
     await modal(page).getByRole('button', { name: 'Close' }).first().click();
 
-    await row(page, 'c4').locator('.ig-chip').click();
+    await page.evaluate(`_igOpen('c4')`);
     await modal(page).getByRole('button', { name: 'Check now' }).click();
     await expect(modal(page)).toContainText("Instagram can't count this account");
-    await expect(row(page, 'c4').locator('.ig-chip')).toHaveText('Followers');
+    await expect(row(page, 'c4').locator('.ig-chip')).toHaveCount(0);
   });
 
   test('a database without the table draws no chips', async ({ page }) => {

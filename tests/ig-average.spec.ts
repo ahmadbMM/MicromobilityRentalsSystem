@@ -57,8 +57,7 @@ test.describe('@staff:community instagram followers against the community averag
     await expect(chip(page, 'm1')).toHaveAttribute('title', '60% below the community average (2,500)');
     await expect(chip(page, 'm2')).toHaveAttribute('title', '60% above the community average (2,500)');
     expect(Number(await hue(page, 'c4'))).toBe(135);
-    await expect(chip(page, 'm3')).not.toHaveClass(/ig-tone/);
-    await expect(chip(page, 'm3')).toHaveClass(/ig-none/);
+    await expect(chip(page, 'm3')).toHaveCount(0); // not counted: no chip on the row (people round, 2026-12-17)
   });
 
   test('Community members: the same colours; a typed count moves the average and repaints every chip', async ({ page }) => {
@@ -66,7 +65,7 @@ test.describe('@staff:community instagram followers against the community averag
     await page.evaluate(`setStaffTab('community');S.communityTab='accounts';S.amMember='yes';renderCommunity()`);
     await expect(chip(page, 'm2')).toHaveClass(/ig-tone/);
     expect(Number(await hue(page, 'm2'))).toBeGreaterThan(50);
-    await chip(page, 'm3').click();
+    await page.evaluate(`_igOpen('m3')`); // the row's ⋯ > Instagram followers (no chip without a count since the people round)
     await page.fill('#ig-typed', '1000');
     await page.locator('#confirm-modal .ig-dlg .btn-primary').click();
     await page.evaluate('_igClose()');

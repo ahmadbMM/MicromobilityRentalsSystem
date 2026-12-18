@@ -40,8 +40,8 @@ test.describe('@staff:customers ui30 Accounts', () => {
     await page.keyboard.press('Escape');
     await page.evaluate(`document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())`);
     const row = page.locator('.am-row[data-cust="c1"] .am-cust-actions');
-    await expect(row.locator('.btn-sm')).toHaveCount(2);
-    await expect(row.locator('.am-one')).toHaveText('Edit');
+    await expect(row.locator('.btn-sm')).toHaveCount(1); // the ⋯ alone: Edit is in it and a tap on the row opens the account (people round, item 13)
+    await expect(row.locator('.am-one')).toHaveCount(0);
     await expect(row.locator('.rq-more')).toHaveAttribute('aria-label', /More actions · Jana/);
   });
 

@@ -68,13 +68,14 @@ test.describe('@staff:accounts and members filters and sorts', () => {
       expect(await rows(page), `${lbl} = ${v}`).toEqual(want);
       await panel.locator(`select[aria-label="${lbl}"]`).selectOption('');
     }
-    // Community member is People's Everyone / Members / Not members switch, not a select in the panel (2026-11-06)
-    const scope = page.locator('#tab-community .ppl-scope');
-    await scope.getByRole('button', { name: 'Members', exact: true }).click();
+    // Community member is one of the panel's main filters since the people round (2026-12-17, item 13): no switch above the list
+    await expect(page.locator('#tab-community .ppl-scope')).toHaveCount(0);
+    const mem = panel.locator('select[aria-label="Community member"]');
+    await mem.selectOption('yes');
     expect(await rows(page)).toEqual(['c1']);
-    await scope.getByRole('button', { name: 'Not members', exact: true }).click();
+    await mem.selectOption('no');
     expect(await rows(page)).toEqual(['c3', 'c2']);
-    await scope.getByRole('button', { name: 'Everyone', exact: true }).click();
+    await mem.selectOption('');
     expect(await rows(page)).toEqual(['c3', 'c2', 'c1']);
     // two at once: Advanced counts the detailed one, Reset takes both off
     await panel.locator(`select[aria-label="Gender"]`).selectOption('male');
@@ -121,10 +122,10 @@ test.describe('@staff:accounts and members filters and sorts', () => {
     await expect(page.locator('.am-row[data-cust="c1"] .am-sortline')).toHaveCount(0);
   });
 
-  test('members: the same panel, scoped to the members by the People switch, without a Community member filter of its own', async ({ page }) => {
+  test('members: the same panel, scoped to the members by its Community member filter (people round, 2026-12-17)', async ({ page }) => {
     await open(page, 'community');
     expect(await rows(page)).toEqual(['c1']);
-    await expect(page.locator('#fm-am').getByLabel('Community member', { exact: true })).toHaveCount(0);
+    await expect(page.locator('#fm-am').getByLabel('Community member', { exact: true })).toHaveValue('yes');
     await page.locator('#fm-am').getByLabel('Rides', { exact: true }).selectOption('1');
     expect(await rows(page)).toEqual(['c1']);
     await page.locator('#fm-am').getByLabel('Rides', { exact: true }).selectOption('0');

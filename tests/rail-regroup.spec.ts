@@ -59,9 +59,9 @@ test.describe('@staff:shell the rail regrouped (2026-11-30)', () => {
     await expect(people(page)).toHaveAttribute('aria-current', 'page');
     // People's own group row: the Community desk last, and no group of one for New nationalities
     const grps = await page.locator('#tab-community #ppl-grp [data-ppl-grp]').evaluateAll((b) => b.map((x) => (x as HTMLElement).dataset.pplGrp));
-    expect(grps).toEqual(['overview', 'accounts', 'membership', 'recognition', 'activity', 'more', 'desk']);
+    expect(grps).toEqual(['overview', 'accounts', 'membership', 'activity', 'tags', 'desk']); // by task since the people round (2026-12-17)
     await page.locator('#tab-community #ppl-grp [data-ppl-grp="membership"]').click();
-    await expect(page.locator('#tab-community .ppl-sub .filter-pill')).toHaveText(['Applications', 'Birthdays', 'Mentorship', 'New nationalities']);
+    await expect(page.locator('#tab-community .ppl-sub .filter-pill')).toHaveText(['Applications', 'Mentorship', 'Badges', 'Titles', 'Members’ page', 'Company challenges']);
     await page.locator('#tab-community #ppl-grp [data-ppl-grp="desk"]').click();
     await expect.poll(() => at(page)).toBe('/people/chat');
   });
