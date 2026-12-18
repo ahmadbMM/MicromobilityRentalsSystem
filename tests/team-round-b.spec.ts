@@ -176,7 +176,6 @@ test.describe('@staff:team team round B', () => {
     await tab.getByRole('button', { name: 'Previous week' }).click();
     await expect(tab.locator('.rta-week .rta-s[data-sid="p2"]')).toBeVisible();
     await expect(tab.getByRole('button', { name: 'This week' })).toBeEnabled();
-    await page.screenshot({ path: '/private/tmp/claude-501/s/727520396156/scratchpad/rota.png', fullPage: true });
   });
 
   test('Access hours: Follow the rota with minutes before and after is saved and shown', async ({ page }) => {
