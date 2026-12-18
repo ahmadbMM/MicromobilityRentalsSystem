@@ -59,8 +59,10 @@ test.describe('@staff:people People round: the account window', () => {
     const vis = page.locator('#cust-modal .n6p-bar .sh-vis > *');
     await expect(vis).toHaveCount(3);
     await expect(page.locator('#cust-modal .n6p-bar .sh-more')).toBeVisible();
-    const tops = await page.locator('#cust-modal .n6p-bar .sh-vis > *, #cust-modal .n6p-bar .sh-more').evaluateAll(els => els.map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.top + r.height / 2));
-    expect(tops).toHaveLength(4);
+    const bar = page.locator('#cust-modal .n6p-bar .sh-vis > *, #cust-modal .n6p-bar .sh-more');
+    const measure = () => bar.evaluateAll(els => els.map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.top + r.height / 2));
+    await expect.poll(async () => (await measure()).length).toBe(4); // the window may repaint once as the People part arrives
+    const tops = await measure();
     expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(8); // one row
     await page.locator('#cust-modal .n6p-bar .sh-more').click();
     await expect(page.getByRole('menuitem', { name: /Invite/ }).first()).toBeVisible();

@@ -130,6 +130,8 @@ const modal = (page: Page) => page.locator('#confirm-modal');
 
 test.describe('@staff:tags The Petromin tag', () => {
   test('the chip is Petromin\'s logo on white, edged in Petromin red', async ({ page }) => {
+    // the rows' tag chips: a phone's compact Accounts rows leave tags to the account window (People round 2026-12-17, item 14)
+    await page.setViewportSize({ width: 1180, height: 820 });
     await staffBoot(page);
     const chip = page.locator('#am-cust-rows .am-chip.tag-brand', { has: page.locator('.tag-img-pm') }).first();
     await expect(chip).toBeVisible();

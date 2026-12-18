@@ -48,6 +48,7 @@ function patches(page: Page) {
 
 test('the VIP chip is gold and wears the drawn letters, not its name as text', async ({ page }) => {
   await boot(page);
+  await page.setViewportSize({ width: 1180, height: 820 }); // the rows' chips: a phone's compact Accounts rows leave tags to the account window (2026-12-17, item 14)
   await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
   const chip = page.locator('#am-cust-rows .am-chip.tag-brand', { has: page.locator('.tag-logo-vip') }).first();
   await expect(chip).toBeVisible();
@@ -90,6 +91,7 @@ test('VIP pays on a session without a bike; VVIP rides free there and everywhere
 
 test('the VVIP chip is black, edged and lettered in champagne', async ({ page }) => {
   await boot(page);
+  await page.setViewportSize({ width: 1180, height: 820 }); // the rows' chips: a phone's compact Accounts rows leave tags to the account window (2026-12-17, item 14)
   await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
   const chip = page.locator('#am-cust-rows .am-chip.tag-brand', { has: page.locator('.tag-logo-vvip') }).first();
   await expect(chip).toBeVisible();

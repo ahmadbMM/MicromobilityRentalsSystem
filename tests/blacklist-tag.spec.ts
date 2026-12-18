@@ -39,6 +39,8 @@ const applications = (page: Page) => page.evaluate(`setStaffTab('community');S.c
 const modal = (page: Page) => page.locator('#confirm-modal');
 
 test('the chip is black and wears the white mark struck through in a red ring, and nothing else', async ({ page }) => {
+  // the rows' tag chips: a phone's compact Accounts rows leave tags to the account window (People round 2026-12-17, item 14)
+  await page.setViewportSize({ width: 1180, height: 820 });
   await boot(page);
   await accounts(page);
   const chip = page.locator('#am-cust-rows .am-chip.tag-ban').first();
