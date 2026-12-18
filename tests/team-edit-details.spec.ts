@@ -28,6 +28,7 @@ const card = (page: Page, uid: string) => page.locator(`.tm-acct[data-acct="${ui
 test.describe('@staff:team edit details', () => {
   test('an admin renames another account; the email it did not change stays off the call', async ({ page }) => {
     await openTeam(page);
+    await card(page, OTHER).locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await card(page, OTHER).getByRole('button', { name: 'Edit details' }).click();
     const dlg = page.getByRole('dialog', { name: 'Edit details' });
     await expect(dlg).toBeVisible();
@@ -42,6 +43,7 @@ test.describe('@staff:team edit details', () => {
 
   test('a new email is sent lower-cased; a bad one is refused on the page', async ({ page }) => {
     await openTeam(page);
+    await card(page, OTHER).locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await card(page, OTHER).getByRole('button', { name: 'Edit details' }).click();
     const dlg = page.getByRole('dialog', { name: 'Edit details' });
     let called = false;
@@ -58,6 +60,7 @@ test.describe('@staff:team edit details', () => {
 
   test('an email another sign-in holds keeps the dialog open', async ({ page }) => {
     await openTeam(page, { 'rpc:staff_team_set_info': { __rpcError: { status: 409, code: '23505', message: 'EMAIL_TAKEN' } } });
+    await card(page, OTHER).locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await card(page, OTHER).getByRole('button', { name: 'Edit details' }).click();
     const dlg = page.getByRole('dialog', { name: 'Edit details' });
     await dlg.locator('#tm-info-email').fill('owner@example.com');
@@ -69,7 +72,10 @@ test.describe('@staff:team edit details', () => {
 
   test('your own card has no Edit details (your name is in Settings)', async ({ page }) => {
     await openTeam(page);
+    await card(page, OTHER).locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await expect(card(page, OTHER).getByRole('button', { name: 'Edit details' })).toBeVisible();
+    await card(page, ME).locator('.tmx-fold').click();
+    await expect(card(page, ME).locator('.tm-role')).toBeVisible();
     await expect(card(page, ME).getByRole('button', { name: 'Edit details' })).toHaveCount(0);
   });
 });

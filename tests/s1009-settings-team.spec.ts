@@ -34,9 +34,12 @@ test.describe('@staff:team accounts', () => {
     await boot(page, { 'rpc:staff_set_access': true, 'rpc:staff_set_caps': true });
     const calls = rpcs(page);
     await page.evaluate(`setStaffTab('team')`);
-    const desk = page.locator(`.tm-acct[data-acct="${DESK}"]`);
-    await expect(desk.locator('.tm-meta')).toContainText('Never');
+    await page.locator(`.tm-acct[data-acct="${ME}"] .tmx-fold`).click(); // rows unfold to their cards (Team round A, 2026-12-18)
+    await expect(page.locator(`.tm-acct[data-acct="${ME}"] .tm-role`)).toBeVisible();
     await expect(page.locator(`.tm-acct[data-acct="${ME}"] .tm-preset`)).toHaveCount(0); // not on your own account
+    const desk = page.locator(`.tm-acct[data-acct="${DESK}"]`);
+    await desk.locator('.tmx-fold').click();
+    await expect(desk.locator('.tm-meta')).toContainText('Never');
     await desk.locator('.tm-preset').selectOption('manager');
     await expect(desk.locator('.tm-role')).toHaveValue('manager');
     await expect(desk.locator('[data-cap="export"]')).toHaveAttribute('aria-pressed', 'true');
@@ -74,8 +77,11 @@ test.describe('@staff:team accounts', () => {
     await boot(page, { 'rpc:staff_set_disabled': true, 'rpc:staff_reset_password': true });
     const calls = rpcs(page);
     await page.evaluate(`setStaffTab('team')`);
+    await page.locator(`.tm-acct[data-acct="${ME}"] .tmx-fold`).click(); // rows unfold to their cards (Team round A, 2026-12-18)
+    await expect(page.locator(`.tm-acct[data-acct="${ME}"] .tm-role`)).toBeVisible();
     await expect(page.locator(`.tm-acct[data-acct="${ME}"]`).getByRole('button', { name: 'Disable' })).toHaveCount(0);
     const desk = page.locator(`.tm-acct[data-acct="${DESK}"]`);
+    await desk.locator('.tmx-fold').click();
     await desk.getByRole('button', { name: 'Disable' }).click();
     await expect.poll(() => calls.filter((c) => c.name === 'staff_set_disabled').length).toBe(1);
     expect(calls.find((c) => c.name === 'staff_set_disabled')!.body).toEqual({ p_user: DESK, p_disabled: true });

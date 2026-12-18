@@ -8312,6 +8312,94 @@ body.view-staff .tm-chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0
 body.view-staff .tm-chip{min-height:34px;font-size:var(--sf-fs-xs);}
 body.view-staff .tm-chip[disabled]{opacity:.55;cursor:default;}
 body.view-staff .tm-save{display:flex;justify-content:flex-end;}
+/* ── Team round A (2026-12-18): Access as folded rows, the Grid, the Operators fold, the person window, Settings > My access ── */
+body.view-staff .tmx-list{display:flex;flex-direction:column;}
+body.view-staff .tm-acct.is-open{gap:10px;}
+body.view-staff .tmx-head{display:flex;align-items:center;gap:6px 10px;flex-wrap:nowrap;}
+body.view-staff .tmx-fold{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr) 16px;align-items:center;gap:4px 12px;background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:start;cursor:pointer;}
+body.view-staff .tmx-fold .art-chev{color:var(--muted);transition:transform .15s;}
+body.view-staff .tmx-fold[aria-expanded="true"] .art-chev{transform:rotate(180deg);}
+body.view-staff .tmx-who{display:flex;flex-direction:column;min-width:0;}
+body.view-staff .tmx-who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body.view-staff .tmx-who .tm-mail{font-size:var(--sf-fs-xs);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body.view-staff .tmx-role,body.view-staff .tmx-last{font-size:var(--sf-fs-sm);color:var(--muted);min-width:0;}
+body.view-staff .tmx-k{display:none;}
+body.view-staff .tmx-flags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:40%;}
+body.view-staff .tmx-flags .tm-pin,body.view-staff .tmx-flags .tm-me{white-space:nowrap;padding:1px 6px;}
+body.view-staff .tmx-f-idle{color:var(--orange);border-color:rgba(var(--warn-rgb),.35);}
+body.view-staff .tmx-f-cu{cursor:help;}
+body.view-staff .tmx-open{flex:none;}
+body.view-staff .tmx-body{display:flex;flex-direction:column;gap:8px;}
+body.view-staff .tmx-role-row select{height:36px;}
+body.view-staff .tmx-sort{height:var(--sf-ctl-size);max-width:200px;}
+body.view-staff .tmx-legend{display:flex;gap:14px;font-size:var(--sf-fs-xs);color:var(--muted);margin:8px 0 6px;}
+body.view-staff .tmx-legend span{display:inline-flex;align-items:center;gap:4px;}
+body.view-staff .tmx-gwrap{position:relative;overflow-x:auto;width:100%;max-width:100%;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);}
+body.view-staff .tmx-grid{border-collapse:separate;border-spacing:0;font-size:var(--sf-fs-xs);min-width:100%;}
+body.view-staff .tmx-grid th,body.view-staff .tmx-grid td{padding:6px 8px;border-bottom:1px solid var(--sf-line2);text-align:center;white-space:nowrap;}
+body.view-staff .tmx-grid thead th{font-weight:600;color:var(--muted);vertical-align:bottom;}
+body.view-staff .tmx-grid thead th span{display:inline-block;max-width:88px;white-space:normal;line-height:1.2;}
+body.view-staff .tmx-grid .tmx-gn{position:sticky;inset-inline-start:0;z-index:var(--z-lift);background:var(--s1);text-align:start;border-inline-end:1px solid var(--sf-line2);min-width:120px;max-width:160px;}
+body.view-staff .tmx-gp{display:block;background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--text);cursor:pointer;text-align:start;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+body.view-staff .tmx-gr{display:block;color:var(--muted);font-weight:400;}
+body.view-staff .tmx-c{cursor:pointer;}
+body.view-staff .tmx-c-c{color:var(--green);}
+body.view-staff .tmx-c-o{color:var(--muted);}
+body.view-staff .tmx-none{color:var(--sf-line2);}
+body.view-staff .tmx-ops-fold{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;}
+body.view-staff .tmx-ops-fold .art-chev{color:var(--muted);transition:transform .15s;}
+body.view-staff .tmx-ops-fold[aria-expanded="true"] .art-chev{transform:rotate(180deg);}
+body.view-staff .tmx-ops.is-folded .form-title{margin-bottom:0;}
+body.view-staff .tmx-opacct{font-size:var(--sf-fs-sm);color:var(--muted);}
+#tmx-modal .tmx-win{max-width:640px;width:calc(100% - 24px);padding:20px 22px;max-height:88vh;}
+#tmx-modal .tmx-wh{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;}
+#tmx-modal .tmx-wt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+#tmx-modal .tmx-wt .modal-title{margin:0;overflow-wrap:anywhere;}
+#tmx-modal .tmx-flags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;max-width:none;}
+#tmx-modal .tmx-flags:empty{display:none;}
+#tmx-modal .tmx-acts+.tmx-f,#tmx-modal .tmx-dl+.tmx-acts{margin-top:10px;}
+#tmx-modal .tmx-sec{border-top:1px solid var(--sf-line2);padding:12px 0;}
+#tmx-modal .tmx-sec h3{font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);margin:0 0 8px;}
+#tmx-modal .tmx-dl{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:4px 12px;margin:0 0 8px;font-size:var(--sf-fs-sm);}
+#tmx-modal .tmx-dl div{display:contents;}
+#tmx-modal .tmx-dl dt{color:var(--muted);}
+#tmx-modal .tmx-dl dd{margin:0;overflow-wrap:anywhere;}
+#tmx-modal .tmx-f{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;flex:1;min-width:0;}
+#tmx-modal .tmx-f .tm-lbl{padding-top:0;}
+#tmx-modal .tmx-f2{display:flex;gap:10px;flex-wrap:wrap;}
+#tmx-modal .tmx-f2 textarea{width:100%;min-height:56px;}
+#tmx-modal .tmx-f-shirt{flex:0 0 120px;}
+#tmx-modal .tmx-acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+#tmx-modal .tmx-end{border-top:1px solid var(--sf-line2);padding-top:12px;justify-content:flex-end;}
+#tmx-modal .tmx-muted{color:var(--muted);font-size:var(--sf-fs-sm);margin:0;}
+#tmx-modal .tmx-act{list-style:none;margin:0 0 8px;padding:0;max-height:260px;overflow-y:auto;font-size:var(--sf-fs-sm);}
+#tmx-modal .tmx-act li{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid var(--sf-line2);}
+#tmx-modal .tmx-act time{color:var(--muted);font-variant-numeric:tabular-nums;}
+#confirm-modal .tmx-steps{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+#confirm-modal .tmx-step{display:flex;gap:8px;align-items:flex-start;cursor:pointer;}
+#confirm-modal .tmx-step.is-na{color:var(--muted);cursor:default;}
+#confirm-modal .tmx-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+#confirm-modal .tmx-res li{display:flex;gap:8px;align-items:flex-start;}
+#confirm-modal .tmx-res .is-ok svg{color:var(--green);}
+#confirm-modal .tmx-res .is-bad svg{color:var(--red);}
+#confirm-modal .tmx-res small{display:block;color:var(--muted);}
+body.view-staff .tmx-my .tmx-dl{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:6px 12px;margin:0;font-size:var(--sf-fs-sm);}
+body.view-staff .tmx-my .tmx-dl div{display:contents;}
+body.view-staff .tmx-my .tmx-dl dt{color:var(--muted);}
+body.view-staff .tmx-my .tmx-dl dd{margin:0;overflow-wrap:anywhere;}
+body.view-staff .tmx-my-adm{margin:0;font-size:var(--sf-fs-sm);}
+@media (max-width:640px){
+  body.view-staff .tmx-head{flex-wrap:wrap;}
+  body.view-staff .tmx-fold{grid-template-columns:minmax(0,1fr) auto 16px;}
+  body.view-staff .tmx-last{display:none;}
+  body.view-staff .tmx-flags{max-width:none;flex:1 0 100%;justify-content:flex-start;order:3;}
+  body.view-staff .tmx-flags:empty{display:none;}
+  body.view-staff .tmx-open{order:2;}
+  body.view-staff .tm-acct{padding:8px 0;}
+  #tmx-modal .tmx-win{padding:16px;max-height:92vh;}
+  #tmx-modal .tmx-dl{grid-template-columns:minmax(84px,max-content) 1fr;}
+  #tmx-modal .tmx-act li{grid-template-columns:1fr;gap:0;}
+}
 /* Team, the team roster, the staff sign-in and password change, and the operator gate without
    inline styles (2026-09-28, pass 2 of moving style="..." into classes for the policy). Each rule is
    scoped by the id of the section or dialog host the markup is drawn into, so it outranks every

@@ -4007,6 +4007,30 @@ IndexedDB opener, and a second declaration of a name wins silently), tables `id_
   so the password and phone sign-in keep working. The rider profile (`customers`) is a separate login and is not
   touched. The server writes the staff_actions line. Your own name stays in Settings. `tests/team-edit-details.spec.ts`.
 
+## Team round A (2026-12-18): Access list, person window, leave the team, My access
+- State on `S._tmx` (`_tmx()`). Access accounts are folded rows (`_tmxRowHead`: name first via `_tmxWho` = display
+  name else the email's first part, email under it, role, last sign-in, flags `_tmxFlags`: You, Disabled, Inactive
+  `_tmxIdle` (never / 30+ days), part-timer `_ptTag`, Own hours, Custom). Tapping a row (`_tmxFold`) unfolds the old
+  card in place, one at a time; a card with a draft in `_tm().edit` stays open. Specs unfold with `.tmx-fold` first.
+- Custom (`_tmxDiff`): the role's sections opened / changed and caps a Save stored (raw `staff_team_more.caps`) against
+  `TM_PRESETS` / `CAP_DEF`; the chip's title and sr-only text list "+X, −Y, Z: open only".
+- `_tmBar` Filters add status / part-timer / own hours / custom (`select[data-fx]`, `_tmxF`, `_tmxPass`), a sort
+  (`.tmx-sort`: name, last sign-in, role; `_tmxSort`) and Grid (`_tmxGridHtml`: people x `_staffSections()`, change /
+  open only / none, `_tmxCan`; sticky name column; the scroller is `position:relative` so its sr-only cells stay inside).
+- Person window `_tmxWin` / `_tmxPaint` in its own host `#tmx-modal` (under `#confirm-modal`, so its confirms stack on
+  top; `renderTeam` repaints it): Profile (name, email, badge's Arabic name, Edit details; languages as codes shown with
+  Intl.DisplayNames, skills, shirt; `_tmxPSave` PIN then `staff_team_set_profile`, read by `staff_team_profiles` in
+  `_tmLoad`, 20261218150000), Access (`_n6uCanHtml`, hours via `_axhCall('Summary')`, Custom), Work (`_jvLabel`, rider
+  link, jump to Part-timers), Badge (`_tmxBadge`: the staff card whose holder is the account; `_ibgReplace` /
+  `_ibgRevoke`), Activity (`_tmxActLoad`: `staff_actions` by user_id, 50 a page, More), and the admin actions.
+- Leave the team `_tmxLeave`: askConfirm with the steps that apply ticked (`_tmxSteps`: disable, clear access hours,
+  end part-timer / volunteer, cancel the ID card, delete future `session_crew` rows), PIN, runs `_tmxStep` in order,
+  a result dialog per step, one `logAction`. Never deletes the account.
+- Operators (`_tmxOpsHtml`): "Account: name" by display name (case-insensitive) or No account + Invite
+  (`_tmxInviteOp` fills the Invite name, focuses the email); folded by default when every name has an account.
+- Settings > My access (`_tmxMyHtml`, Settings part): role, sections it opens and changes, caps off, its hours
+  (`_axhCall`), the next `S._myRota` shift; an admin gets one line. `tests/team-round-a.spec.ts`.
+
 ## On the house is approved on the server (2026-10-09)
 - `staff_set_house(booking, on, op, approval)` (20261009205000) is the desk's door for a hand-chosen ride on
   the house: `_pin_ok` + `_mgr_ok('house', fare, approval)`. `_houseSet` calls it from the pay menu, the booking

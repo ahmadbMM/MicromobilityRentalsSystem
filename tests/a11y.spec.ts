@@ -131,7 +131,7 @@ test.describe('accessibility gate (any violation fails the build)', () => {
     ['bike', `openBikeProfile('b1')`, '#bike-profile-modal [role="dialog"], #bike-profile-modal .modal-backdrop'],
     ['sale', `showCashierModal('q1')`, '#cashier-modal [role="dialog"], #cashier-modal .modal-backdrop'],
     ['account window', `openAccountHistory('c1')`, '#cust-modal [role="dialog"]'],
-    ['team access card', `setStaffTab('team')`, '#tab-team .tm-acct[data-acct="22222222-2222-2222-2222-222222222222"] .tm-chip'],
+    ['team access card', `S._tmx={open:'22222222-2222-2222-2222-222222222222'};setStaffTab('team')`, '#tab-team .tm-acct[data-acct="22222222-2222-2222-2222-222222222222"] .tm-chip'],
     ['palette', `_gsOpen()`, '#gs-panel [role="dialog"]', 'Lina'],
     ['bell', `_ntOpen()`, '#nt-panel .nt-box[role="dialog"]'],
   ];
