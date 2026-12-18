@@ -19932,7 +19932,8 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .rta-role{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
 .rta-rl{min-width:72px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted,#5b6472)}
 .rta-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:var(--sf-r-pill);background:rgba(var(--green-rgb),.1)}
-.rta-chip .rta-rs{font-size:var(--sf-fs-sm);padding:1px 4px;min-height:0;border:0;background:transparent}
+.rta-chip bdi{white-space:nowrap}
+.rta-chip .rta-rs{width:auto;min-height:32px;font-size:var(--sf-fs-sm)}
 .rta-x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:var(--sf-r-pill);background:transparent;color:inherit;cursor:pointer}
 .rta-x:hover{background:rgba(var(--tint-rgb),.1)}
 .rta-add{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
