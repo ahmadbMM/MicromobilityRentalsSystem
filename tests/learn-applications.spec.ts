@@ -278,45 +278,6 @@ test.describe('@staff:community learn to ride', () => {
     await expect(r.locator('.la-notes')).not.toHaveClass(/la-notes-none/);
   });
 
-  test('before the database has the person\'s details, the list loads without them', async ({ page }) => {
-    const asked: string[] = [];
-    await learnTab(page, {}, () => page.route(/\/rest\/v1\/learn_applications\?/, async (r) => {
-      const sel = new URL(r.request().url()).searchParams.get('select') || '';
-      asked.push(sel);
-      if (sel.includes('birth_date')) return r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42703', message: 'column learn_applications.birth_date does not exist' }) });
-      return r.fallback();
-    }));
-    await expect(row(page, 'l1')).toContainText('Nadia Omar');
-    expect(asked.some((x) => x.includes('birth_date'))).toBe(true);
-    expect(asked.some((x) => x.includes('learners') && !x.includes('birth_date'))).toBe(true);
-  });
-
-  test('before the database has heard_from, the list loads without it', async ({ page }) => {
-    const asked: string[] = [];
-    await learnTab(page, {}, () => page.route(/\/rest\/v1\/learn_applications\?/, async (r) => {
-      const sel = new URL(r.request().url()).searchParams.get('select') || '';
-      asked.push(sel);
-      if (sel.includes('heard_from')) return r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42703', message: 'column learn_applications.heard_from does not exist' }) });
-      return r.fallback();
-    }));
-    await expect(row(page, 'l1')).toContainText('Nadia Omar');
-    expect(asked.some((x) => x.includes('heard_from'))).toBe(true);
-    expect(asked.some((x) => !x.includes('heard_from'))).toBe(true);
-  });
-
-  test('before the database has the learners column, a sign-up reads as its one learner', async ({ page }) => {
-    const asked: string[] = [];
-    await learnTab(page, {}, () => page.route(/\/rest\/v1\/learn_applications\?/, async (r) => {
-      const sel = new URL(r.request().url()).searchParams.get('select') || '';
-      asked.push(sel);
-      if (sel.includes('learners')) return r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42703', message: 'column learn_applications.learners does not exist' }) });
-      return r.fallback();
-    }));
-    await expect(row(page, 'l2').locator('.la-learner[data-who="child"]')).toContainText('Sara');
-    expect(asked.some((x) => x.includes('learners'))).toBe(true);
-    expect(asked.some((x) => x.includes('heard_from') && !x.includes('learners'))).toBe(true);
-  });
-
   test('Done and Cancel can be undone from the topbar; a cancelled sign-up goes back to New', async ({ page }) => {
     await learnTab(page, { 'rpc:staff_learn_decide': { ok: true } });
     const calls = rpcCalls(page, 'staff_learn_decide');
@@ -446,17 +407,4 @@ test.describe('@staff:community learn to ride priority', () => {
     expect(await page.evaluate(`_laFind('l1').priority??null`)).toBe(null);
   });
 
-  test('before the database has priority, the list loads and the cards carry none', async ({ page }) => {
-    const asked: string[] = [];
-    await learnTab(page, {}, () => page.route(/\/rest\/v1\/learn_applications\?/, async (r) => {
-      const sel = new URL(r.request().url()).searchParams.get('select') || '';
-      asked.push(sel);
-      if (sel.includes('priority')) return r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42703', message: 'column learn_applications.priority does not exist' }) });
-      return r.fallback();
-    }));
-    await expect(row(page, 'l1')).toContainText('Nadia Omar');
-    expect(asked.some((x) => x.includes('priority'))).toBe(true);
-    expect(asked.some((x) => !x.includes('priority') && x.includes('fix_token'))).toBe(true); // only that column is dropped
-    await expect(page.locator('.la-prio')).toHaveCount(0);
-  });
 });

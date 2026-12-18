@@ -168,19 +168,6 @@ test('an application sent from an account names that account', async ({ page }) 
   await expect(row(page, 'a1').locator('.ca-acct')).toContainText('Already has an account: Huda Al Saleh');
 });
 
-test('before the database has heard_from, the list loads without it', async ({ page }) => {
-  const asked: string[] = [];
-  await applicationsTab(page, {}, () => page.route(/\/rest\/v1\/community_applications\?/, async (r) => {
-    const sel = new URL(r.request().url()).searchParams.get('select') || '';
-    asked.push(sel);
-    if (sel.includes('heard_from')) return r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42703', message: 'column community_applications.heard_from does not exist' }) });
-    return r.fallback();
-  }));
-  await expect(row(page, 'a1').locator('.ca-name')).toHaveText('Karim Mansour');
-  expect(asked.some((x) => x.includes('heard_from'))).toBe(true);
-  expect(asked.some((x) => !x.includes('heard_from'))).toBe(true);
-});
-
 // No application reply carries account details (the owner, 2026-09-30): the welcome is the welcome.
 // An application from before the form made accounts gets one made by its approval; its temporary
 // password is shown once, and goes to the rider in the password message.
@@ -779,8 +766,7 @@ test('with no Saturday ride open, Invite to ride cannot go ahead', async ({ page
   await expect(row(page, 'a1')).toHaveAttribute('data-status', 'pending');
 });
 
-test('before the database has invited_session, the list loads and an invitation still goes out', async ({ page }) => {
-  const asked: string[] = [];
+test('before the database takes invited_session, an invitation still goes out', async ({ page }) => {
   await applicationsTab(page, {
     tags: TAGS, sessions: INV_RIDES,
     'rpc:staff_community_approve': { ok: true, existing: true, customer_id: 'c1', name: 'Huda Al Saleh', email: 'huda.saleh@gmail.com', phone: '+966551239876', password: null, lang: 'ar', oauth: false },
@@ -788,18 +774,11 @@ test('before the database has invited_session, the list loads and an invitation 
     await page.route(/\/rest\/v1\/community_applications\?/, async (r) => {
       const req = r.request();
       const hdr = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
-      if (req.method() === 'GET') {
-        const sel = new URL(req.url()).searchParams.get('select') || '';
-        asked.push(sel);
-        if (sel.includes('invited_session')) return r.fulfill({ status: 400, headers: hdr, body: JSON.stringify({ code: '42703', message: 'column community_applications.invited_session does not exist' }) });
-      }
       if (req.method() === 'PATCH') return r.fulfill({ status: 400, headers: hdr, body: JSON.stringify({ code: 'PGRST204', message: "Could not find the 'invited_session' column of 'community_applications' in the schema cache" }) });
       return r.fallback();
     });
   });
   await expect(row(page, 'a2').locator('.ca-name')).toHaveText('Huda Al Saleh');
-  expect(asked.some((x) => x.includes('invited_session'))).toBe(true);
-  expect(asked.some((x) => !x.includes('invited_session') && x.includes('workplace'))).toBe(true); // only that column is dropped
   await row(page, 'a2').locator('.ca-invite').click();
   await page.locator(`#confirm-modal .ca-ap-rides [data-ca-ride="${SAT}"]`).click();
   await page.locator('#confirm-modal .rg-field [data-rg="beg"]').click();

@@ -7058,6 +7058,18 @@ html[dir="rtl"] .dob-row select{background-position:left 8px center;}
 .ca-chk-ok{background:rgba(var(--green-rgb),.1);color:var(--green)}
 .ca-chk-info{color:var(--muted)}
 button.ca-chk{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.ca-chks .ap-merge-btn{width:auto;padding:3px 10px;min-height:0;font-size:var(--sf-fs-xs)}
+.ap-hist{list-style:none;margin:8px 0 0;padding:6px 0 0;padding-inline-start:10px;border-inline-start:2px solid var(--border);display:flex;flex-direction:column;gap:3px;font-size:var(--sf-fs-sm);line-height:1.45}
+.ap-hist li{display:flex;flex-wrap:wrap;gap:0 8px}
+.ap-hist-at{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ap-mg-list{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.ap-mg-row{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid var(--border);cursor:pointer}
+.ap-mg-row.on{border-color:var(--green);background:rgba(var(--green-rgb),.06)}
+.ap-mg-row input{margin-top:3px;flex-shrink:0}
+.ap-mg-who{display:flex;flex-direction:column;min-width:0}
+.ap-mg-meta{color:var(--muted);font-size:var(--sf-fs-sm)}
+.ap-mg-fill{font-size:var(--sf-fs-sm);line-height:1.5;margin-bottom:10px}
+.ap-mg-fill ul{margin:4px 0 0;padding-inline-start:18px}
 /* Several at once (2026-10-25): the run's progress, and the sheet with every applicant's message. */
 .ca-bk-prog{margin-top:10px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted)}
 .ca-bk-pv{min-height:140px}
@@ -7178,6 +7190,13 @@ body.view-staff .ca-link{padding-block:4px;margin-block:-4px;} /* 24x24 hit area
 .cfn-note{margin:10px 0;color:var(--muted);font-size:var(--sf-fs-sm)}
 .cfn-t th,.cfn-t td{padding:8px 10px}
 .cfn-t .cfn-num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The applications report (2026-12-17): the cfn dialog's tiles and tables, a plain bar per source under the first table */
+.apr-bars{display:grid;gap:4px;margin:8px 0 4px}
+.apr-bar{display:grid;grid-template-columns:minmax(0,10em) 1fr auto;align-items:center;gap:8px;font-size:var(--sf-fs-xs)}
+.apr-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.apr-bar i{display:block;height:8px;width:var(--apr-w,0);min-width:2px;border-radius:var(--sf-r-ctl,4px);background:var(--green)}
+.apr-bar b{font-weight:600;font-variant-numeric:tabular-nums}
+.apr-x{margin-top:12px}
 .ca-msg-sub{font-size:var(--sf-fs-sm);color:var(--muted);line-height:1.5;margin:8px 0 12px}
 /* A Saturday ride booking's messages (_rmRender): the three to pick from */
 .rm-list{display:flex;flex-direction:column;gap:8px}
@@ -12613,8 +12632,8 @@ body.view-staff #am-cust-rows .am-av-none{display:flex;align-items:center;justif
 @media (max-width:640px){
   #tab-community .cmy-nav,#tab-customers .cmy-nav,.ppl-desk .cmy-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
   #tab-community .cmy-nav>*,#tab-customers .cmy-nav>*,.ppl-desk .cmy-nav>*{width:100%;min-width:0;min-height:40px;height:40px;margin:0;padding:0 6px;justify-content:center;text-align:center;}
-  #tab-community .apps-kinds,#tab-customers .apps-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;}
-  #tab-community .apps-kinds>.apps-kind,#tab-customers .apps-kinds>.apps-kind{width:100%;justify-content:center;}
+  #tab-community .apps-kinds,#tab-customers .apps-kinds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;}
+  #tab-community .apps-kinds>.apps-kind,#tab-customers .apps-kinds>.apps-kind{width:100%;justify-content:center;padding:8px 6px;gap:4px;text-align:center;}
   #tab-community .form-section .filter-row,#tab-customers .form-section .filter-row,#tab-community .cmy-am-acts,#tab-customers .cmy-am-acts,#tab-community .cmy-am-pills,#tab-customers .cmy-am-pills,#tab-community .sv-bar,#tab-customers .sv-bar,#tab-community .ca-tb-row,#tab-customers .ca-tb-row,#tab-community .ca-views,#tab-customers .ca-views{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;}
   #tab-community .form-section .filter-row>:is(button,.search-wrap,select,input,label),#tab-customers .form-section .filter-row>:is(button,.search-wrap,select,input,label),#tab-community .cmy-am-acts>:is(button,.search-wrap,select,input,label),#tab-customers .cmy-am-acts>:is(button,.search-wrap,select,input,label),#tab-community .sv-bar>:is(button,.search-wrap,select,input,label),#tab-customers .sv-bar>:is(button,.search-wrap,select,input,label),#tab-community .ca-tb-row>:is(button,.search-wrap,select,input,label),#tab-customers .ca-tb-row>:is(button,.search-wrap,select,input,label),#tab-community .ca-views>:is(button,.search-wrap,select,input,label),#tab-customers .ca-views>:is(button,.search-wrap,select,input,label){width:100%;max-width:none;min-width:0;height:44px;min-height:44px;margin:0;justify-content:center;flex:none!important;}
   #tab-community .cmy-am-pills>*,#tab-customers .cmy-am-pills>*{width:100%;min-width:0;height:36px;margin:0;text-align:center;}
@@ -17123,6 +17142,7 @@ body.view-staff .bka-item{margin:0 0 14px;}
 body.view-staff .bka-item>.ca-row{margin-bottom:6px;}
 body.view-staff .bka-item>.ca-row .ca-actions,body.view-staff .bka-item>.ca-row .ca-sel,body.view-staff .bka-item>.ca-row .la-skills{display:none;}
 body.view-staff .bka-item>.ca-row .la-prio{pointer-events:none;} /* shown, changed in the list */
+body.view-staff .bka-item>.ca-row .ap-merge-btn,body.view-staff .bka-item>.ca-row .ap-hist{display:none;} /* merged and read in the list, as the actions */
 body.view-staff .bka-acts{justify-content:flex-end;}
 body.view-staff .bka-acts .bka-go{width:auto;}
 body.view-staff .bka-none{padding:8px 0;}
@@ -19880,7 +19900,10 @@ body.view-staff .am-list :is(.am-rn-l,.am-lr-l){display:none;}
 @media (max-width:767px){
   body.view-staff #am-cust-rows .am-cust{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:72px;padding:10px 12px;margin-bottom:8px;}
   body.view-staff #am-cust-rows .am-cust-main{flex:1 1 0;min-width:0;}
-  body.view-staff #am-cust-rows :is(.am-cust-contact,.am-c-soc,.am-c-tags,.am-c-rn){display:none;}
+  body.view-staff #am-cust-rows :is(.am-cust-contact,.am-c-soc,.am-c-rn){display:none;}
+  /* the tags stay off the compact row, but a blacklisted account keeps its ban chip: a safety signal (lead, 2026-12-18) */
+  body.view-staff #am-cust-rows .am-c-tags>:not(.tag-ban){display:none;}
+  body.view-staff #am-cust-rows .am-c-tags:not(:has(.tag-ban)){display:none;}
   body.view-staff #am-cust-rows .am-c-name{align-items:center;}
   body.view-staff #am-cust-rows .am-cust-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%;min-height:0;}
   body.view-staff #am-cust-rows .am-c-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;}
