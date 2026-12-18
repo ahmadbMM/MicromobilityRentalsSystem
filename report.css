@@ -275,3 +275,7 @@ th[aria-sort="descending"] .rp-sbtn::after{content:"\25BC"}
 /* The volunteer certificate was a sheet here (.vc-*) until 2026-11-08. It is its own
    design now: certificate/ in this repo, served as certificate.css + assets/certificate.html,
    and the volunteer portal prints the same file. */
+/* Birthdays' Print a week: each member's birthday cake picture, or the name that goes on the cake (2026-12-18) */
+.bd-ck-img{display:block;width:110px;height:110px;object-fit:cover;border-radius:6px;border:1px solid #d9dcd5}
+.bd-ck-name{font-weight:700}
+.bd-ck-none{color:#a33b2e;font-weight:600}

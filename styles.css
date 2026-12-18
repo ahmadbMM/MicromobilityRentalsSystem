@@ -5663,6 +5663,15 @@ body.fix-open{overflow:hidden;}
 .sp-add{width:100%;}
 .fx-sp-box .sp-feds{margin-top:16px;}
 .cf-sp-lbl{font-weight:600;font-size:var(--sf-fs-sm);margin-bottom:4px;}
+/* The birthday cake (2026-12-18): a picture or just the name, in the check-up, its own pop-up and My Account */
+.ck-seg .fx-opt{display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.ck-pic{display:flex;align-items:center;gap:14px;margin-top:14px;}
+.ck-pic-img{width:96px;height:96px;border-radius:var(--r-chip,8px);object-fit:cover;flex-shrink:0;border:1px solid var(--line-2);box-sizing:border-box;background:var(--card-2);}
+.ck-pic-none{display:inline-flex;align-items:center;justify-content:center;color:var(--ink-3);}
+.ck-name-prev{margin-top:14px;padding:16px;border:1px dashed var(--line-2);border-radius:var(--r-chip,8px);text-align:center;font-weight:700;font-size:var(--fs-20,19px);color:var(--ink);overflow-wrap:anywhere;}
+.ck-acc-img{width:56px;height:56px;border-radius:var(--r-chip,8px);object-fit:cover;flex-shrink:0;}
+.fx-ck-box .pg-sub{margin-top:6px;}
+.fx-ck-box .fx-hint{margin-top:8px;}
 .cf-sp .fx-q{font-weight:500;margin-bottom:6px;}
 /* Analytics > Sports we have (2026-11-10) */
 .sp-an-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
@@ -8740,6 +8749,17 @@ body.view-staff .n6r-rota-line b{color:var(--text);}
 body.view-staff .bd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
 body.view-staff .bd-head-btns{display:flex;gap:8px;flex-wrap:wrap;}
 body.view-staff .bd-wk-info{font-size:var(--sf-fs-sm);color:var(--muted);margin:-4px 0 14px;line-height:1.5;}
+/* The birthday cake (2026-12-18): the list's Cake cell and the week's people with their files in Print a week */
+body.view-staff .bd-ck-th{display:inline-flex;flex:none;width:40px;height:40px;border-radius:var(--sf-r-xs);overflow:hidden;border:1px solid var(--line);background:var(--card-2);align-items:center;justify-content:center;color:var(--muted);}
+body.view-staff .bd-ck-th img,body.view-staff img.bd-ck-th{width:40px;height:40px;object-fit:cover;display:block;}
+body.view-staff .bd-ck-chip{display:inline-flex;align-items:center;gap:4px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--ink);white-space:nowrap;}
+body.view-staff .bd-ck-no{white-space:nowrap;}
+body.view-staff .bd-ck-wk{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;color:var(--ink);}
+body.view-staff .bd-ck-li{display:flex;align-items:center;gap:10px;}
+body.view-staff .bd-ck-li .bd-who-txt{flex:1;min-width:0;}
+body.view-staff .bd-ck-btns,body.view-staff .bd-ck-all{display:inline-flex;gap:6px;flex:none;align-items:center;}
+body.view-staff .bd-ck-all{display:flex;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);}
+body.view-staff .bd-ck-all .bd-sub{flex:1;min-width:0;}
 body.view-staff .bd-missing{font-size:var(--sf-fs-sm);color:var(--muted);background:var(--s1);border:1px dashed var(--border);border-radius:var(--sf-r-ctl);padding:9px 12px;margin:0 0 12px;line-height:1.5;}
 body.view-staff .bd-hero{position:relative;overflow:hidden;border-radius:var(--sf-r-card);padding:16px 16px 12px;margin:0 0 14px;
   background:linear-gradient(135deg,rgba(var(--green-rgb),.14),rgba(245,179,1,.12) 60%,rgba(255,107,139,.12));border:1px solid rgba(var(--green-rgb),.3);}
