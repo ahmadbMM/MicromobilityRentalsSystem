@@ -38,8 +38,8 @@ alter table public.customer_contacts drop constraint if exists customer_contacts
 alter table public.customer_contacts add constraint customer_contacts_channel_check
   check (channel in ('whatsapp', 'call', 'email', 'in_person'));
 
-comment on column public.customer_contacts.by_hand is 'staff-only: a Contacted written from People > At risk (20261217120000); false for an opened WhatsApp link';
-comment on column public.customer_contacts.note is 'staff-only: a short line staff wrote with a Contacted (20261217120000)';
+comment on column public.customer_contacts.by_hand is 'staff-only: a Contacted written from People > At risk (20261217130000); false for an opened WhatsApp link';
+comment on column public.customer_contacts.note is 'staff-only: a short line staff wrote with a Contacted (20261217130000)';
 
 -- ── Checks ───────────────────────────────────────────────────────────────────────────────────────
 do $chk$
@@ -58,7 +58,7 @@ begin
 end $chk$;
 
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261217120000', 'ppl17_flow')
+values ('20261217130000', 'ppl17_flow')
 on conflict (version) do nothing;
 
 commit;

@@ -92211,7 +92211,7 @@ async function _ieSave(){
 // the middle gap between the ride days this device holds when it holds three or more, else the record's average gap.
 // A to-do list grouped by how many days overdue (AR_GROUPS). Contacted (a call, in person, a WhatsApp written by hand)
 // clears the rider for AR_CLEAR_DAYS, or until they ride again: a customer_contacts row with by_hand (migration
-// 20261217120000), which the account's timeline reads (_n6qTlItems). Without that column the button is not offered.
+// 20261217130000), which the account's timeline reads (_n6qTlItems). Without that column the button is not offered.
 const AR_CLEAR_DAYS=30,AR_GROUPS=[[14,'arG1'],[60,'arG2'],[Infinity,'arG3']];
 const AR_HOW={call:'arHowCall',in_person:'arHowPerson',whatsapp:'arHowWa'};
 let _arMemo=null;
@@ -92383,7 +92383,7 @@ async function _n6qCtLoad(force){
   if(!force&&Date.now()-(S._n6qCtAt||0)<N6Q_CT_TTL)return;
   S._n6qCtBusy=true;S._n6qCtAt=Date.now();
   const since=new Date(Date.now()-120*864e5).toISOString();
-  // by_hand / note (a Contacted from At risk, 20261217120000): asked for once; a database without them is read as before
+  // by_hand / note (a Contacted from At risk, 20261217130000): asked for once; a database without them is read as before
   const cols=S._arHandOff?'id,customer_id,channel,at,by_name':'id,customer_id,channel,at,by_name,by_hand,note';
   let r;try{r=await _pagedAll(()=>sb.from('customer_contacts').select(cols).gte('at',since).order('id'));}catch(e){r={error:e};}
   S._n6qCtBusy=false;
