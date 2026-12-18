@@ -75,13 +75,14 @@ test('the account window: labels, timeline, last messaged, completeness, strikes
   });
   await page.evaluate(`setStaffTab('community');S.communityTab='accounts';renderCommunity();openAccountHistory('c1')`);
   const m = page.locator('#cust-modal');
-  await expect(m.locator('.ah-facts')).toContainText('Account since');
-  await expect(m.locator('.ah-facts')).toContainText('No-shows: 1 of last 3');
-  await expect(m.locator('.ah-facts')).toContainText('Own rides: 1, for others: 1');
   await expect(m.locator('.n6q-ct')).toContainText('Messaged 3 days ago by Huda');
   await expect(m.locator('.n6q-pct')).toContainText('Profile 100% complete');
   await expect(m.locator('.n6q-strk')).toContainText('No-shows: 1 of 1 in the last 90 days');
   await expect(m.locator('.n6q-strk')).toContainText('Limit reached');
+  await m.locator('[data-ah-tab="stats"]').click(); // only the part on show is built (people round 2026-12-17, item 9)
+  await expect(m.locator('.ah-facts')).toContainText('Account since');
+  await expect(m.locator('.ah-facts')).toContainText('No-shows: 1 of last 3');
+  await expect(m.locator('.ah-facts')).toContainText('Own rides: 1, for others: 1');
   await m.locator('.ah-tabs button', { hasText: 'Timeline' }).click(); // its own tab since ui30 (2026-11-30)
   await expect(m.locator('#n6q-tl .n6q-tl-row').first()).toBeVisible();
   await expect(m.locator('#n6q-tl')).toContainText('Booked');

@@ -390,7 +390,8 @@ test.describe('staff', () => {
     const calls: Call[] = [];
     await staff(page, calls);
     await page.evaluate(`openAccountHistory('c1')`);
-    await page.getByRole('button', { name: 'Add distance', exact: true }).click();
+    await page.locator('#cust-modal .n6p-bar .sh-more').click(); // under More since the people round (2026-12-17, item 16)
+    await page.getByRole('menuitem', { name: 'Add distance' }).click();
     const d = page.locator('#confirm-modal .dbd-c');
     await expect(d.locator('#dbd-a-q')).toHaveValue('Sara Ahmed');
     await d.locator('#dbd-a-km').fill('212.4');

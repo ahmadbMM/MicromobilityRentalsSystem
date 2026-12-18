@@ -55,7 +55,7 @@ test.describe('@staff:people People review', () => {
     expect(await page.evaluate(`(()=>{const s=_amStOf(_custById('c2'));return[s.rides,s.lastRide,s.noshows,s.bookings]})()`)).toEqual([5, '2025-06-01', 2, 7]);
     // the device's own count still wins where it knows more (c1 rode once here, the server says nothing of her)
     expect(await page.evaluate(`_amStOf(_custById('c1')).rides`)).toBe(1);
-    await page.evaluate(`openAccountHistory('c2')`);
+    await page.evaluate(`openAccountHistory('c2',false,'stats')`);
     await expect(page.locator('#cust-modal .ah-kpi-v').first()).toHaveText('5');
     // and it is not asked again within ten minutes
     const asked = await page.evaluate('_n6pCsAt');
@@ -77,6 +77,7 @@ test.describe('@staff:people People review', () => {
     await m.locator('.n6p-bar .sh-more').click();
     await expect(page.locator('.row-sheet')).toContainText('New booking');
     await page.locator('.row-sheet-close').click();
+    await m.locator('[data-ah-tab="stats"]').click(); // only the part on show is built (people round 2026-12-17, item 9)
     await expect(m.locator('.n6p-stage')).toHaveText('First rides');
     await expect(m.locator('.am-chips')).toHaveCount(0);
     await page.evaluate(`S.customerTags=[{customer_id:'c1',tag_id:'t9',added_at:Date.now()}];renderCommunity()`);

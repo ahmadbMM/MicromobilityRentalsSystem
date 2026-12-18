@@ -66,7 +66,7 @@ test('staff read the reason in their own language: the roster, Bookings & histor
   const cell = await page.evaluate(`statusCellHtml(getQueue().find(x=>x.id==='x3'))`) as string;
   expect(cell).toContain('Other: “Flat tyre on my car”');
   // Bookings & history
-  await page.evaluate(`openAccountHistory('c1')`);
+  await page.evaluate(`openAccountHistory('c1',false,'stats')`);
   await expect(page.locator('#cust-modal .cx-why').first()).toHaveText('The weather (heat, wind or dust)');
   await page.evaluate(`closeCustomerProfile()`);
   // Analytics: the bookings with a reason, the party once; x4 (no reason) and x5 (staff, none) are not in it

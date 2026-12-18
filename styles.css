@@ -14722,15 +14722,35 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .lr-mk::after{content:"";p
 .n6p-bar .n6p-act{display:inline-flex;align-items:center;gap:6px;border-radius:0;text-decoration:none;}
 .n6p-bar .n6p-act.on{border-color:var(--green);color:var(--green);}
 .n6p-tags{margin-top:6px;}
-.n6p-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 16px;margin:0;}
-.n6p-dr{display:flex;gap:8px;min-width:0;font-size:var(--staff-fs-sm,13px);}
-.n6p-dr dt{color:var(--muted);flex:0 0 auto;}
+/* item 15 (2026-12-17): a value has room and wraps between words, never letter by letter; a phone number never breaks;
+   on a phone the label sits above its value, two to a row, and the long values take the whole row */
+.n6p-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 16px;margin:0;}
+.n6p-dr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(9em,1fr);gap:8px;align-items:baseline;min-width:0;font-size:var(--staff-fs-sm,13px);}
+.n6p-dr dt{color:var(--muted);min-width:0;overflow-wrap:break-word;}
 .n6p-dr dt::after{content:':';}
+.n6p-wide{grid-column:1/-1;}
+.n6p-nw{white-space:nowrap;}
+.n6p-err{display:inline-flex;align-items:center;min-height:32px;padding:0;border:0;background:none;color:var(--muted);font:inherit;text-align:start;cursor:pointer;}
+.n6p-err u{color:var(--text);}
+@media (max-width:600px){
+  .n6p-dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;}
+  .n6p-dr{grid-template-columns:minmax(0,1fr);gap:1px;}
+  .n6p-dr dt{font-size:var(--staff-fs-xs,12px);}
+  .n6p-dr dt::after{content:none;}
+  .n6p-err{min-height:44px;}
+}
 .n6p-ints{display:flex;flex-wrap:wrap;gap:4px;}
 .n6p-int{padding:1px 8px;border-radius:999px;border:1px solid var(--border);font-size:var(--staff-fs-xs,12px);}
-.n6p-dr dd{margin:0;min-width:0;overflow-wrap:anywhere;}
-.n6p-notes .sc-card-last{margin-bottom:6px;}
-.n6p-note-btn{border-radius:0;}
+.n6p-dr dd{margin:0;min-width:0;overflow-wrap:break-word;word-break:normal;}
+.n6p-note-list{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:8px;}
+.n6p-note{border-inline-start:3px solid var(--border);padding-inline-start:8px;}
+.n6p-note .sc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.n6p-note .sc-del{margin-inline-start:auto;}
+.n6p-note .sc-body{white-space:pre-wrap;overflow-wrap:break-word;}
+.n6p-note-more{margin-bottom:8px;}
+/* item 16: one row in sight, Call, WhatsApp, Edit and More */
+#cust-modal .n6p-bar{flex-wrap:nowrap;}
+@media (max-width:600px){#cust-modal .n6p-bar .n6p-act,#cust-modal .n6p-bar .sh-more{min-height:44px;}#cust-modal .n6p-bar{gap:4px;}}
 .n6p-stage-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;}
 .n6p-stage{display:inline-block;padding:1px 7px;border:1px solid currentColor;font-size:var(--staff-fs-sm,12px);font-weight:600;line-height:1.5;color:var(--muted);}
 .n6p-st-new{color:var(--blue,#2f6fde);}
@@ -17738,6 +17758,8 @@ body.view-staff #tab-community .ar-who:hover{text-decoration:underline;}
 body.view-staff #tab-community .ar-hot{color:var(--red);}
 #cust-modal .tl-pane{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
 #cust-modal .tl-new textarea{width:100%;resize:vertical;font:inherit;font-size:var(--sf-fs-sm);padding:8px 10px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--in-bg,var(--s2));color:var(--text);}
+#cust-modal .tl-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+@media (max-width:600px){#cust-modal .tl-kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}#cust-modal .tl-kinds>.filter-pill{flex:none;min-height:44px;}}
 #cust-modal .tl-new-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:6px;}
 #cust-modal .tl-err,#cust-modal .ie-err,#cust-modal .sg-err{color:var(--red);font-size:var(--sf-fs-xs);margin-inline-end:auto;}
 #cust-modal .tl-men{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
@@ -17753,6 +17775,7 @@ body.view-staff #tab-community .ar-hot{color:var(--red);}
 #cust-modal .sg-acts,#cust-modal .sg-dis{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
 #cust-modal .sg-dis input{min-width:0;flex:1 1 160px;}
 #cust-modal .ie-val{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:transparent none;border:1px dashed transparent;border-radius:var(--sf-r-xs);padding:0 4px;margin:0 -4px;color:inherit;font:inherit;text-align:start;cursor:text;}
+#cust-modal .n6p-dr .ie-val{min-height:24px;} /* item 15: stacked rows keep a 24px target */
 #cust-modal .ie-val:hover,#cust-modal .ie-val:focus-visible{border-color:var(--border);}
 #cust-modal .ie-val svg{flex:0 0 auto;opacity:.6;}
 #cust-modal .ie-box{display:flex;flex-direction:column;gap:6px;width:100%;}

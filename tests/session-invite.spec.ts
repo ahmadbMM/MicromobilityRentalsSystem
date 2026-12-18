@@ -192,8 +192,8 @@ test.describe('@staff:bookings Invite to a session', () => {
     await page.locator('.am-row[data-cust="cust-badr"] .rq-more').click(); // in the row's ⋯ since ui30
     await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' }).click();
     const bar = page.locator('#cust-modal .n6p-bar');
-    await expect(bar.locator('button', { hasText: 'Invite' })).toBeVisible();
-    await bar.locator('button', { hasText: 'Invite' }).click();
+    await bar.locator('.sh-more').click(); // under More since the people round (2026-12-17, item 16): Call, WhatsApp and Edit in sight
+    await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Invite' }).first().click();
     await expect(dlg(page)).toBeVisible();
     await expect(dlg(page).locator('#ivt-title')).toHaveText('Invite Badr Top');
     await expect(opt(page, DAY)).toContainText('Booked'); // Badr rode tonight

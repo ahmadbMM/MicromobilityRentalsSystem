@@ -100,7 +100,7 @@ test.describe('@staff:community account history', () => {
     await page.waitForFunction('(S.customers||[]).length===1');
     const [shown, want, since] = await page.evaluate(`(()=>{
       S.cashSales=[{id:'s1',customer_id:'c1',name:'Water',qty:1,price:5,pay:'card',category:'drinks',created_at:'2099-02-08T22:30:00Z'}];
-      openAccountHistory('c1');
+      openAccountHistory('c1',false,'stats');
       return [document.querySelector('#cust-modal .ah-purch-row > span.ah-muted')?.textContent||'',shortDate('2099-02-09'),shortDate('2099-02-01')];
     })()`) as string[];
     expect(shown).toBe(want);
