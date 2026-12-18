@@ -6317,6 +6317,7 @@
   "amfSortCountry": "Bansa, A hanggang Z",
   "scanTwinUsed": "Para sa {0} ang tiket na iyan. Binuksan sa halip ang booking nila para ngayong araw.",
   "amfSeen": "Huling pagbukas ng app o website",
+  "amfMau30": "Nagbukas ng app, nag-sign in, nag-book o sumakay sa loob ng 30 araw",
   "amfSignedIn": "Huling pag-sign in",
   "amfOver90": "Higit 90 araw na ang nakalipas",
   "amfNotSeen": "Walang tala",

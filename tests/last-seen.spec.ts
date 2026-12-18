@@ -91,11 +91,12 @@ test('@staff:community Summary counts monthly active accounts and members', asyn
   await page.evaluate(`setStaffTab('community');setCommTab('summary')`);
   const all = page.locator('.dash-kpi', { hasText: 'Monthly active accounts' });
   const mem = page.locator('.dash-kpi', { hasText: 'Monthly active members' });
-  await expect(all.locator('strong')).toHaveText('2'); // a1 (2 days) and a3 (20 days); a2 200 days, a4 40 days
-  await expect(mem.locator('strong')).toHaveText('1'); // a1: a3 is not a member
+  // since the people round (2026-12-17, item 7) a sign-in counts too: a4 signed in yesterday though it last opened 40 days ago
+  await expect(all.locator('strong')).toHaveText('3'); // a1 (2 days), a3 (20 days) and a4 (signed in); a2 200 days
+  await expect(mem.locator('strong')).toHaveText('2'); // a1 and a4: a3 is not a member
   await mem.click();
-  await expect.poll(() => page.evaluate(`[S.communityTab,S.amSeen,S.amMember].join()`)).toBe('accounts,30,yes');
-  await expect.poll(() => page.locator('#am-cust-rows .am-row').evaluateAll((els) => els.map((e) => e.getAttribute('data-cust')))).toEqual(['a1']);
+  await expect.poll(() => page.evaluate(`[S.communityTab,S.amActive,S.amMember].join()`)).toBe('accounts,mau,yes');
+  await expect.poll(() => page.locator('#am-cust-rows .am-row').evaluateAll((els) => els.map((e) => e.getAttribute('data-cust')).sort())).toEqual(['a1', 'a4']);
 });
 
 test('@customer the app stamps the rider as seen when it opens on a remembered session', async ({ page }) => {

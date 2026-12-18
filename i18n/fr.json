@@ -6317,6 +6317,7 @@
   "amfSortCountry": "Pays, A à Z",
   "scanTwinUsed": "Ce billet est pour {0}. Sa réservation d'aujourd'hui a été ouverte à la place.",
   "amfSeen": "Dernière ouverture de l'appli ou du site",
+  "amfMau30": "A ouvert l'appli, s'est connecté, a réservé ou roulé en 30 jours",
   "amfSignedIn": "Dernière connexion",
   "amfOver90": "Il y a plus de 90 jours",
   "amfNotSeen": "Non enregistré",

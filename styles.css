@@ -14570,6 +14570,7 @@ body.vol-mode #scan-modal .bkm-srow,body.vol-mode #scan-modal .bkm-srow6,body.vo
 #tab-community .ppl-hit{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;border-bottom:1px solid var(--border);background:none;text-align:start;cursor:pointer;color:var(--text);border-radius:0;}
 #tab-community .ppl-hit:hover,#tab-community .ppl-hit:focus-visible{background:var(--s2,rgba(127,127,127,.08));}
 #tab-community .ppl-hit .am-meta{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#tab-community .ppl-hl{background:none;color:inherit;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;}
 #tab-community .ppl-mem{font-size:var(--sf-fs-xs);padding:2px 6px;border:1px solid var(--border);}
 #tab-community .ppl-none{padding:10px 12px;}
 /* People, second review (2026-11-06): the find box's keys and richer hits, Needs you today, member facts on Members;
