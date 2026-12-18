@@ -78,6 +78,19 @@ test.describe('@staff:people People round: the account window', () => {
     await expect(sec.locator('.ie-note')).toHaveCount(0);
     await sec.locator('.n6p-note-more').click();
     await expect(page.locator('#cust-modal .n6p-notes .n6p-note')).toHaveCount(7);
+    // the stub echoes a write but keeps no row, so a later re-read of the notes (the People part arriving) would drop the
+    // new note: keep it, as the database does (CI 50396591208, mobile)
+    const kept = [...notes];
+    await page.route('**/rest/v1/staff_comments*', async (route) => {
+      const r = route.request();
+      if (r.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(kept) });
+      if (r.method() === 'POST') {
+        const b = JSON.parse(r.postData() || '{}'), row = { ...(Array.isArray(b) ? b[0] : b), id: 99, created_at: new Date().toISOString() };
+        kept.push(row as (typeof notes)[number]);
+        return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify([row]) });
+      }
+      return route.fallback();
+    });
     await page.locator('#cust-modal #tl-new').fill('Prefers the evening rides');
     await page.locator('#cust-modal .n6p-notes .tl-new-foot .btn-primary').click();
     await expect(page.locator('#cust-modal .n6p-notes .n6p-note').first()).toContainText('Prefers the evening rides');
