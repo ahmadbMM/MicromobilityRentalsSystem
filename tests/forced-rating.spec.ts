@@ -8,6 +8,9 @@ import { stubSupabase, loginCustomer, waitForSb, rateGateOn } from './helpers/su
 // bike, the breakfast and overall, and a ride or breakfast of 8 or under opens its parts (2026-11-18).
 // Every score is required, and one of 8 or under needs a reason.
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+// The Saturday rides below are dated the day before: on a Saturday ride's own day the restaurant is asked apart, later, so
+// its form had no breakfast question and these failed whenever the suite ran on a Saturday in Riyadh (2026-12-19).
+const dayBefore = new Date(Date.parse(today + 'T12:00:00Z') - 86_400_000).toISOString().slice(0, 10);
 const open = (page: Page) => page.evaluate(`!!S._rg&&document.getElementById('rate-modal').style.display==='block'`);
 const qs = (page: Page) => page.locator('#rate-modal .rg-q').evaluateAll((els) => els.map((e) => e.id.replace('rgq-', '')));
 const row = (id: string, date: string, extra: Record<string, unknown> = {}) => ({
@@ -68,8 +71,8 @@ test('a circuit ride: an unskippable page asks service and bike, and why for 6 o
 });
 
 test('a Saturday social ride asks four questions, and a low ride or breakfast opens its parts', async ({ page }) => {
-  const s = sess(today, { day: 'Saturday', event_kind: 'community', ride_kind: 'saturday' });
-  const calls = await boot(page, [s], [row('q1', today, { session_day: 'Saturday', type_preference: 'Own', paid: false, price: 0 })]);
+  const s = sess(dayBefore, { day: 'Saturday', event_kind: 'community', ride_kind: 'saturday' });
+  const calls = await boot(page, [s], [row('q1', dayBefore, { session_day: 'Saturday', type_preference: 'Own', paid: false, price: 0 })]);
   expect(await open(page)).toBe(true);
   // an own bike: no bike question; the parts wait for a low score (the owner, 2026-11-18: the page was too long)
   expect(await qs(page)).toEqual(['ride', 'breakfast', 'overall']);
@@ -108,8 +111,8 @@ test('a Saturday social ride asks four questions, and a low ride or breakfast op
 });
 
 test('a happy Saturday rider on one of our bikes answers four questions and nothing else is sent', async ({ page }) => {
-  const s = sess(today, { day: 'Saturday', event_kind: 'community', ride_kind: 'saturday' });
-  const calls = await boot(page, [s], [row('q1', today, { session_day: 'Saturday', paid: false, price: 0 })]);
+  const s = sess(dayBefore, { day: 'Saturday', event_kind: 'community', ride_kind: 'saturday' });
+  const calls = await boot(page, [s], [row('q1', dayBefore, { session_day: 'Saturday', paid: false, price: 0 })]);
   expect(await open(page)).toBe(true);
   expect(await qs(page)).toEqual(['ride', 'ride_bike', 'breakfast', 'overall']);
   const m = page.locator('#rate-modal');
