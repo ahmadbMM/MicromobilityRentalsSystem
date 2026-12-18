@@ -51,7 +51,9 @@ test.describe('@staff:customers customer activity', () => {
     await staff(page);
     await serverFilters(page);
     await page.evaluate(`setStaffTab('customers')`);
-    await page.locator('#tab-community .filter-pill', { hasText: 'Activity' }).click();
+    // the Engagement group, then its Activity log (People regrouped by task, 2026-12-17)
+    await page.locator('#tab-community #ppl-grp [data-ppl-grp="activity"]').click();
+    await page.locator('#tab-community .ppl-sub .filter-pill', { hasText: 'Activity log' }).click();
     expect(at(page)).toBe('/people/activity');
     await expect(rows(page)).toHaveCount(5);
     // Newest first, read as sentences with what they touched.

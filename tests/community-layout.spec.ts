@@ -31,29 +31,28 @@ test.describe('on a laptop or iPad', () => {
     const main = await row(page).locator('.am-cust-main').boundingBox();
     expect(box!.height).toBeLessThan(140);                    // a line, not a card
     expect(actions!.x).toBeGreaterThan(main!.x + main!.width - 1); // buttons sit after the details
-    await expect(row(page).locator('.am-cust-actions .btn-sm')).toHaveCount(2); // one action and its ⋯
+    await expect(row(page).locator('.am-cust-actions .btn-sm')).toHaveCount(1); // its ⋯ alone: Edit moved into it and a tap on the row opens the account (People round 2026-12-17, item 13)
   });
 });
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test('each rider is a card with the whole contact and every button', async ({ page }) => {
+  // People round 2026-12-17, item 14: a compact row (name, stage, last ride, ⋯); the email and phone live in the account window.
+  test('each rider is a compact row with its ⋯ beside it and every action in the menu', async ({ page }) => {
     await accounts(page);
+    const box = await row(page).boundingBox();
     const main = await row(page).locator('.am-cust-main').boundingBox();
     const actions = await row(page).locator('.am-cust-actions').boundingBox();
-    expect(actions!.y).toBeGreaterThan(main!.y + main!.height - 1);   // buttons under the details
-    // the email and phone read in full — no clipping
-    const contact = row(page).locator('.am-cust-contact');
-    await expect(contact).toContainText('sara.ali@gmail.com');
-    expect(await contact.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
-    // one action (Edit) and its ⋯, each with its name on it (ui30: one action per row, the rest in the menu)
-    const btns = row(page).locator('.am-cust-actions .btn-sm');
-    await expect(btns).toHaveCount(2);
-    await expect(row(page).locator('.am-cust-actions').getByText('Edit', { exact: true })).toBeVisible();
-    await row(page).locator('.am-cust-actions .rq-more').click();
-    for (const name of ['Tags', 'Bookings & history', 'Ask to correct', 'Save contact']) {
-      await expect(page.locator('.row-sheet .pay-menu-opt', { hasText: name })).toBeVisible();
+    expect(box!.height).toBeLessThan(120);                             // compact, not a 200 px card
+    expect(actions!.y).toBeLessThan(main!.y + main!.height);           // the ⋯ sits beside the details
+    await expect(row(page).locator('.am-cust-contact')).toBeHidden();   // contact is in the window
+    const more = row(page).locator('.am-cust-actions .rq-more');
+    const mb = await more.boundingBox();
+    expect(mb!.height).toBeGreaterThanOrEqual(44);                      // a phone-size tap target
+    await more.click();
+    for (const name of ['Edit', 'Tags', 'Bookings & history', 'Ask to correct', 'Save contact']) {
+      await expect(page.locator('.row-sheet .pay-menu-opt', { hasText: name }).first()).toBeVisible();
     }
   });
 });

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { menuPick } from './helpers/row-menu';
 
 // The owner, 2026-10-07, asked "Deleting a tag (which removes it from everyone) and resetting or deactivating a venue
 // login happen in one tap - should they ask first?": "yes". Each now asks in the app's confirm dialog, with the red
@@ -37,7 +38,7 @@ test.describe('@staff:community deleting a tag asks first', () => {
     const row = page.locator('.am-tag-row', { hasText: 'Night Owls' });
     await expect(row).toContainText('2 holders');
 
-    await row.getByRole('button', { name: 'Delete' }).click();
+    await menuPick(page, row, 'tg-del'); // Delete sits in the row's ⋯ since the People round (2026-12-17)
     await expect(question(page)).toBeVisible();
     await expect(modal(page).locator('#dlgt-confirm')).toHaveText('Delete Night Owls?');
     await expect(modal(page).locator('.chrome-dbody')).toContainText('2 holders'); // the count the row shows
@@ -51,7 +52,7 @@ test.describe('@staff:community deleting a tag asks first', () => {
     expect(await page.evaluate(`S.customerTags.filter(ct=>ct.tag_id==='tag_night').length`)).toBe(3);
     await expect(row).toContainText('2 holders');
 
-    await row.getByRole('button', { name: 'Delete' }).click();
+    await menuPick(page, row, 'tg-del');
     await question(page).locator('button.btn-red').click();
     await expect.poll(() => writes.length).toBe(1);
     expect(writes[0]).toMatch(/^DELETE .*\/rest\/v1\/tags\?id=eq\.tag_night/); // the database takes the holders' rows with it

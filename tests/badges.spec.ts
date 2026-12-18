@@ -223,9 +223,10 @@ test.describe('@staff:community badges', () => {
     await staff(page, { badges: [...badges, ...race], customer_badges: [...customer_badges, { customer_id: 'c1', badge_id: 'bd_t100', note: null, session_id: null, awarded_by: 'Malik', awarded_at: '2026-10-08T18:00:00Z' }] });
     await community(page, 'accounts');
     await page.evaluate(`openAccountHistory('c1')`);
+    // The window builds only the part on show (People round 2026-12-17): the badges are drawn when their tab is picked.
+    await page.locator('#cust-modal .ah-tabs button', { hasText: 'Badges' }).click();
     // The strip shows the ladder once, at its top level; First Lap is a ladder of four.
     await expect(page.locator('#cust-modal .bdg-strip .bdg-chip')).toHaveText([/T100 Finisher · Level 3 of 3$/, 'First Lap · Level 1 of 4']); // the medal's own T100 text comes first
-    await page.locator('#cust-modal .ah-tabs button', { hasText: 'Badges' }).click();
     await page.locator('#cust-modal .bdg-strip .bdg-chip').first().click();
     const list = modal(page).locator('.bdg-list');
     await expect(list.locator('.bdg-item', { hasText: 'T50 Finisher' })).toContainText('Comes with a higher level');
@@ -1155,6 +1156,7 @@ test('Carbon Owner brings Road Bike Owner and Bike Owner; the staff ladders clim
   expect(await holders('bd_marshal')).toEqual(['c3']);
   expect(await holders('bd_senior_marshal')).toEqual(['c3']);
   await page.evaluate(`openAccountHistory('c1')`);
+  await page.locator('#cust-modal .ah-tabs button', { hasText: 'Badges' }).click(); // drawn when its tab is picked (2026-12-17)
   await expect(page.locator('#cust-modal .bdg-strip .bdg-chip').first()).toHaveText('Carbon Owner · Level 3 of 3');
 });
 

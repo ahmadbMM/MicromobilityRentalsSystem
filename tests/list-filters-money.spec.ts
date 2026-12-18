@@ -71,7 +71,7 @@ test.describe('@staff:community list filters and money spent', () => {
     await expect(page.locator('#fa-caap')).toHaveClass(/open/);
 
     // a filter: gender. The list and the Pending pill's count both follow.
-    await panel.getByLabel('Gender', { exact: true }).selectOption('female');
+    await panel.getByRole('combobox', { name: 'Gender', exact: true }).selectOption('female'); // the card details' Gender tick shares the panel
     await expect(page.locator('.ca-row')).toHaveCount(1);
     await expect(page.locator('.filter-pill[data-ca-filter="pending"]')).toHaveText('Pending 1');
     await expect(page.locator('[aria-controls="fm-caap"]')).toContainText('(1)'); // the Filter button counts it
@@ -80,15 +80,15 @@ test.describe('@staff:community list filters and money spent', () => {
 
     // more filters: sent twice, height band, age band, an account on file
     for (const [lbl, v, want] of [['Sent more than once', 'yes', ['a2']], ['Height', 'u150', []], ['Height', '180', ['a3']], ['Age', 'u18', ['a3']], ['Account', 'no', ['a3']], ['Instagram', 'yes', ['a1']]] as const) {
-      await page.locator('#fm-caap').getByLabel(lbl, { exact: true }).selectOption(v);
+      await page.locator('#fm-caap').getByRole('combobox', { name: lbl, exact: true }).selectOption(v); // the panel's card-detail ticks share some names
       expect(await ids(page, '.ca-row', 'data-app-id')).toEqual(want);
       await page.locator('#fm-caap .ap-reset').click();
     }
 
-    // the community list's Sort is its toolbar's (with the saved views): it gains money spent (the applicant's
+    // the community list's Sort (in the Filters panel since 2026-12-17, once): it gains money spent (the applicant's
     // account: Karim 600, Huda 75, Ali none = last), height and times sent
-    const sort = page.locator('.ca-tb select[aria-label="Sort"]');
-    await expect(page.locator('#fm-caap').getByLabel('Sort by')).toHaveCount(0);
+    const sort = page.locator('#fm-caap .ca-sort'); // Sort sits in the Filters panel since the People round (2026-12-17)
+    await expect(page.locator('#fm-caap select[aria-label="Sort"]')).toHaveCount(1);
     await sort.selectOption('spentHi');
     expect(await ids(page, '.ca-row', 'data-app-id')).toEqual(['a1', 'a2', 'a3']);
     await expect(page.locator('.ca-row[data-app-id="a1"] .sp-line')).toContainText('SAR 600');
@@ -101,14 +101,18 @@ test.describe('@staff:community list filters and money spent', () => {
     await sort.selectOption('new');
 
     // the money filter: 500 to 999 leaves Karim
-    await page.locator('#fm-caap').getByLabel('Money spent').selectOption('500');
+    await page.locator('#fm-caap').getByRole('combobox', { name: 'Money spent' }).selectOption('500');
     expect(await ids(page, '.ca-row', 'data-app-id')).toEqual(['a1']);
 
     // a saved view keeps the Filter panel's picks with its status, search and sort
-    await page.evaluate(`(()=>{const v=_caViews();v.push({name:'Big spenders',f:'pending',q:'',sort:'new',ap:{spent:'500'}});_caViewsPut(v);})()`);
+    // (saved through the Choose a view bar Accounts uses, since the People round 2026-12-17)
+    await page.locator('.sv-bar[data-sv="applications"] .sv-save').click();
+    await page.locator('#sv-name').fill('Big spenders');
+    await page.locator('#sv-ok').click();
     await page.locator('#fm-caap .ap-reset').click();
     await expect(page.locator('.ca-row')).toHaveCount(3);
-    await page.evaluate(`_caViewUse(_caViews().findIndex(x=>x.name==='Big spenders'))`);
+    const pick = page.locator('.sv-bar[data-sv="applications"] .sv-pick');
+    await pick.selectOption((await pick.locator('option', { hasText: 'Big spenders' }).getAttribute('value')) || '');
     expect(await ids(page, '.ca-row', 'data-app-id')).toEqual(['a1']);
   });
 
@@ -171,7 +175,7 @@ test.describe('@staff:community list filters and money spent', () => {
     expect(out).toEqual({ decided: ['d2', 'd1', 'd4', 'd3'], updated: ['u3', 'u2', 'u4', 'u1'], updatedLa: ['u3', 'u2', 'u4', 'u1'] });
 
     // the toolbar offers Suggested (the default) and Updated most recently
-    const sort = page.locator('.ca-tb select[aria-label="Sort"]');
+    const sort = page.locator('#fm-caap .ca-sort'); // Sort sits in the Filters panel since the People round (2026-12-17)
     await expect(sort).toHaveValue('');
     await expect(sort.locator('option[value="updated"]')).toHaveText('Updated most recently');
     // a device that saved the old default ('new') before v2 reads as Suggested
@@ -197,7 +201,8 @@ test.describe('@staff:community list filters and money spent', () => {
     await page.evaluate(`(()=>{S._caApps.find(a=>a.id==='a2').fix_done_at='2026-10-16T10:00:00Z';renderCommunity();})()`);
     expect((await ids(page, '.ca-row', 'data-app-id'))[0]).toBe('a2');
     // Tallest first is strict: Ali 185, Karim 178, Huda 160 last
-    const sort = page.locator('.ca-tb select[aria-label="Sort"]');
+    await page.locator('[aria-controls="fm-caap"]').click();
+    const sort = page.locator('#fm-caap .ca-sort'); // Sort sits in the Filters panel since the People round (2026-12-17)
     await sort.selectOption('tall');
     expect(await ids(page, '.ca-row', 'data-app-id')).toEqual(['a3', 'a1', 'a2']);
     await sort.selectOption('');

@@ -86,7 +86,7 @@ test('the card shows what the applicant changed and what it was', async ({ page 
   await expect(done).toContainText('Updated by the applicant');
   await expect(done).toContainText('was +966552468013');
   await expect(done).toContainText('was @karim.rides');
-  expect(await menuHas(page, 'a1', 'ca-fix-msg')).toBe(false); // Ask for changes and its message are in the card's ⋯ (2026-12-17)
+  expect(await menuHas(page, 'ca:a1', 'ca-fix-msg')).toBe(false); // Ask for changes and its message are in the card's ⋯ (2026-12-17)
   await expect(card(page)).toContainText('+966551112222');
 });
 
@@ -202,10 +202,10 @@ test('changes can be asked of an application whatever its status', async ({ page
   await expect(page.locator('#confirm-modal .ca-msg-box')).toBeVisible();
   await page.evaluate('closeConfirm()');
   await expect(rej.locator('.ca-fix-wait')).toBeVisible(); // the card says it is waiting
-  await expect.poll(() => menuHas(page, 'a2', 'ca-fix-msg')).toBe(true);
+  await expect.poll(() => menuHas(page, 'ca:a2', 'ca-fix-msg')).toBe(true);
 
   await page.locator('.filter-pill[data-ca-filter="approved"]').click();
-  await expect.poll(() => menuHas(page, 'a1', 'ca-fix-btn')).toBe(true);
+  await expect.poll(() => menuHas(page, 'ca:a1', 'ca-fix-btn')).toBe(true);
 
   await page.evaluate(`setCommTab('learning');S._laFilter='done';renderCommunity()`);
   const done = page.locator('.la-row[data-learn-id="l9"]');

@@ -36,6 +36,8 @@ test.describe('@bh14 s08', () => {
     await boot(page);
     // the account editor kept its state in S._cf too: closing it left null there, and the questions read all-default
     await page.evaluate(`showNewAcctModal();closeCustFormModal()`);
+    await page.locator('[aria-controls="fm-caap"]').click(); // Customize is in the Filters panel's More (2026-12-17)
+    await page.locator('[aria-controls="fa-caap"]').click();
     await page.getByRole('button', { name: 'Customize' }).click();
     const set = page.locator('.ap-set');
     await set.getByRole('button', { name: 'Form questions' }).click();

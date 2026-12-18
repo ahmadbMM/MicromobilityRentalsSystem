@@ -140,6 +140,7 @@ test.describe('@staff People round: the data slice', () => {
     await ev(page, () => (window as unknown as { _n6pCsEnsure: (f: boolean) => Promise<void> })._n6pCsEnsure(true));
     await ev(page, () => (window as unknown as { openAccountHistory: (id: string) => void }).openAccountHistory('c1'));
     const box = page.locator('#cust-modal');
+    await box.locator('.ah-tabs [data-ah-tab="stats"]').click(); // the window builds the part on show only (item 9)
     await expect(box).toContainText('8.5/10');
     await expect(box).toContainText(/Mountain/);
   });
