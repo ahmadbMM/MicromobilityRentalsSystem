@@ -9,6 +9,9 @@ import { stubSupabase, loginCustomer, unlockStaff, waitForSb, rateGateOn } from 
 // Arabic name when a venue booked on the vendor portal brought one.
 
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+// A Saturday ride in the rating test is dated the day before: on a Saturday ride's own day the restaurant is asked apart,
+// later, so the form has no breakfast question and the test failed whenever the suite ran on a Saturday in Riyadh (2026-12-19).
+const dayBefore = new Date(Date.parse(today + 'T12:00:00Z') - 86_400_000).toISOString().slice(0, 10);
 const SAT = '2099-10-24';
 const sat = (extra: Record<string, unknown> = {}) => ({
   id: SAT, session_date: SAT, day: 'Saturday', status: 'open', capacity: 20, spots: 20, created_at: 1, event_kind: 'community',
@@ -54,9 +57,9 @@ test.describe('@customer:bf the breakfast venue on the rider’s side', () => {
   });
 
   test('the rating form asks about breakfast at the venue', async ({ page }) => {
-    const ride = { id: 'q1', name: 'Sara Haddad', customer_id: 'c1', session_id: 's-' + today, session_day: 'Saturday', session_date: today, queue_num: 1,
-      status: 'done', paid: true, price: 0, checked_in_at: today + 'T03:05:00Z', checked_out_at: today + 'T05:00:00Z', registered_at: today + 'T04:00:00Z', approval: 'approved' };
-    const s = sat({ id: 's-' + today, session_date: today, status: 'closed' });
+    const ride = { id: 'q1', name: 'Sara Haddad', customer_id: 'c1', session_id: 's-' + dayBefore, session_day: 'Saturday', session_date: dayBefore, queue_num: 1,
+      status: 'done', paid: true, price: 0, checked_in_at: dayBefore + 'T03:05:00Z', checked_out_at: dayBefore + 'T05:00:00Z', registered_at: dayBefore + 'T04:00:00Z', approval: 'approved' };
+    const s = sat({ id: 's-' + dayBefore, session_date: dayBefore, status: 'closed' });
     await stubSupabase(page, { sessions: [s], queue_entries: [ride], 'rpc:my_bookings': [ride], 'rpc:customer_booking_update': true });
     await rateGateOn(page);
     await loginCustomer(page, { id: 'c1' });

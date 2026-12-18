@@ -11,6 +11,9 @@ import { stubSupabase, loginCustomer, waitForSb, rateGateOn, unlockStaff, type F
 // Supabase call is stubbed (the care migration, 20261203160000, is builder A's).
 
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+// A Saturday ride in the rating test is dated the day before: on a Saturday ride's own day the restaurant is asked apart,
+// later, so the form has no breakfast question and the test failed whenever the suite ran on a Saturday in Riyadh (2026-12-19).
+const dayBefore = new Date(Date.parse(today + 'T12:00:00Z') - 86_400_000).toISOString().slice(0, 10);
 const AHEAD = '2099-01-03';
 const GURL = 'https://g.page/r/spec-review/review';
 const circuit = (date: string, o: Record<string, unknown> = {}) => ({ id: 's-' + date, day: 'Friday', session_date: date, capacity: 12, status: 'open', created_at: 1, location: 'JCC', bike_slots: '{"_time":"00:00 - 23:59","_total":12}', ...o });
@@ -71,8 +74,8 @@ test.describe('@customer:rating Care on the rating page', () => {
   });
 
   test('a Saturday ride on an own bike: no bike question, so no "did you get it" and no bike causes; nothing low sends no causes', async ({ page }) => {
-    const s = circuit(today, { day: 'Saturday', event_kind: 'community', ride_kind: 'saturday' });
-    const calls = await boot(page, [s], [ride('q1', today, { session_day: 'Saturday', type_preference: 'Own', paid: false, price: 0 })]);
+    const s = circuit(dayBefore, { day: 'Saturday', event_kind: 'community', ride_kind: 'saturday' });
+    const calls = await boot(page, [s], [ride('q1', dayBefore, { session_day: 'Saturday', type_preference: 'Own', paid: false, price: 0 })]);
     await expect.poll(() => open(page)).toBe(true);
     const m = page.locator('#rate-modal');
     await expect(m.locator('.rcx-gb')).toHaveCount(0);
