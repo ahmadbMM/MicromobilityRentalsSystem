@@ -45,26 +45,33 @@ const names = (page: Page) => page.locator('.ca-row .ca-name').allInnerTexts();
 test('sort and card details are this device\'s; a saved view brings back the list, its search and its order', async ({ page }) => {
   await boot(page);
   expect(await names(page)).toEqual(['Amal Young', 'Badr Middle', 'Zaid Older']); // newest first
-  await page.locator('.ca-tb select').selectOption('young');
+  // Sort, Cards or Table and the card details sit in the Filters panel (people round 2026-12-17)
+  await page.locator('[aria-controls="fm-caap"]').click();
+  await page.locator('#fm-caap .ca-sort').selectOption('young');
   expect(await names(page)).toEqual(['Amal Young', 'Badr Middle', 'Zaid Older']);
-  await page.locator('.ca-tb select').selectOption('name');
+  await page.locator('#fm-caap .ca-sort').selectOption('name');
   expect(await names(page)).toEqual(['Amal Young', 'Badr Middle', 'Zaid Older']);
-  await page.locator('.ca-tb select').selectOption('old');
+  await page.locator('#fm-caap .ca-sort').selectOption('old');
   expect(await names(page)).toEqual(['Zaid Older', 'Badr Middle', 'Amal Young']);
   // Card details: the profession off
   await expect(page.locator('.ca-row').first()).toContainText('Architect');
-  await page.getByRole('button', { name: 'Card details' }).click();
-  await page.locator('.ca-fields .ca-fld', { hasText: 'Profession' }).locator('input').uncheck();
+  await page.locator('[aria-controls="fa-caap"]').click();
+  await page.locator('#fa-caap .ca-fields .ca-fld', { hasText: 'Profession' }).locator('input').uncheck();
   await expect(page.locator('.ca-row').first()).not.toContainText('Architect');
   expect(await page.evaluate(`JSON.parse(localStorage.getItem('cq_ca_view')).hide`)).toContain('prof');
-  // a saved view
-  await page.locator('#ca-view-name').fill('Oldest');
-  await page.getByRole('button', { name: 'Save view' }).click();
-  await page.locator('.ca-tb select').selectOption('new');
-  await page.locator('.ca-view .filter-pill', { hasText: 'Oldest' }).click();
+  // a saved view: the Choose a view pattern Accounts uses
+  await page.locator('.sv-bar[data-sv="applications"] .sv-save').click();
+  await page.locator('#sv-name').fill('Oldest');
+  await page.locator('#sv-ok').click();
+  await page.locator('#fm-caap .ca-sort').selectOption('new');
+  expect(await names(page)).toEqual(['Amal Young', 'Badr Middle', 'Zaid Older']);
+  const pick = page.locator('.sv-bar[data-sv="applications"] .sv-pick');
+  const id = await pick.locator('option', { hasText: 'Oldest' }).getAttribute('value');
+  await pick.selectOption(id || '');
   expect(await names(page)).toEqual(['Zaid Older', 'Badr Middle', 'Amal Young']);
-  await page.locator('.ca-view-x').click();
-  await expect(page.locator('.ca-view')).toHaveCount(0);
+  await page.locator('.sv-bar[data-sv="applications"] .sv-del').click();
+  await page.locator('#confirm-modal .btn-red').click();
+  await expect(pick.locator('option', { hasText: 'Oldest' })).toHaveCount(0);
 });
 
 test('rules mark the cards; Apply rules rejects only the marked; a tag rule ticks its tag on approval', async ({ page }) => {
@@ -113,6 +120,8 @@ test('admins customize: default tags and rules, the messages in every language, 
   await boot(page, { site_content: [{ key: 'community.form', value: { q: { profession: { on: true, req: false } } }, updated_at: '2026-12-01T10:00:00.000Z' }] });
   const writes: { url: string; body: unknown }[] = [];
   page.on('request', (r) => { if (['POST', 'PATCH'].includes(r.method()) && /staff_options|site_content/.test(r.url())) writes.push({ url: r.url(), body: r.postDataJSON() }); });
+  await page.locator('[aria-controls="fm-caap"]').click(); // Customize is in the Filters panel's More (2026-12-17)
+  await page.locator('[aria-controls="fa-caap"]').click();
   await page.getByRole('button', { name: 'Customize' }).click();
   const set = page.locator('.ap-set');
   await expect(set.locator('.ap-rule')).toHaveCount(2);

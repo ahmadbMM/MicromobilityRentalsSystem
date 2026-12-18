@@ -74,6 +74,7 @@ test('@staff:people applications as a table: every answer a column, shift-click 
   await staff(page, { community_applications: [app('a0001', 'Ali One'), app('a0002', 'Badr Two'), app('a0003', 'Carl Three'), app('a0004', 'Dana Four')] });
   await page.evaluate(`setStaffTab('community');setCommTab('applications')`);
   await page.waitForFunction('Array.isArray(S._caApps)&&S._caApps.length===4');
+  await page.locator('[aria-controls="fm-caap"]').click(); // Cards or Table is in the Filters panel (people round 2026-12-17)
   await page.locator('[data-ca-lay="table"]').click();
   const tbl = page.locator('#ca-list .ca-tbl');
   await expect(tbl).toBeVisible();

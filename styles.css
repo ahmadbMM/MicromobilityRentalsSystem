@@ -19808,3 +19808,32 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 /* The Triathlon Youth Session's bike step (2026-12-14): each fare crossed out, then Free · 100% discount */
 .tp-price.ty-free s{opacity:.7;margin-inline-end:2px;}
 .tp-price.ty-free bdi{font-weight:700;color:var(--green-d);}
+/* People round 2026-12-17 (flow): At risk as a to-do list, Select + CSV on lists, follow-up clock, Ask to complete progress, Tags rows */
+body.view-staff #tab-community .ar-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+body.view-staff #tab-community .ar-gh{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font-size:var(--sf-fs-sm,.8125rem);font-weight:600;color:var(--muted);}
+body.view-staff #tab-community .ar-gn{font-variant-numeric:tabular-nums;color:var(--text);}
+body.view-staff #tab-community .ar-over{font-weight:600;font-variant-numeric:tabular-nums;}
+body.view-staff #tab-community .ar-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+body.view-staff #tab-community .ar-acts .btn-sm{min-height:44px;}
+body.view-staff #tab-community .ar-done{display:inline-flex;align-items:center;gap:4px;color:var(--green);}
+body.view-staff #confirm-modal .ar-how{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;}
+body.view-staff #confirm-modal .ar-how-o{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl,8px);cursor:pointer;}
+body.view-staff #confirm-modal .ar-how-o:has(input:checked){border-color:var(--green);background:rgba(var(--green-rgb),.10);}
+body.view-staff #confirm-modal .fup-form .ar-how-o input{width:auto;padding:0;margin:0;}
+body.view-staff :is(.pb-bar){display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;}
+body.view-staff .pb-bar .btn-sm{min-height:44px;}
+body.view-staff .pb-box{flex:0 0 auto;margin-inline-end:6px;vertical-align:middle;}
+body.view-staff #tab-community .fup-pb,body.view-staff #tab-community .cw-pb{margin:8px 0;}
+body.view-staff #tab-community .cw-row{align-items:center;}
+body.view-staff .fup-clock{display:inline-flex;align-items:center;margin-inline-start:6px;color:var(--orange);vertical-align:middle;}
+body.view-staff .fup-clock-late{color:var(--red);}
+body.view-staff #confirm-modal .fup-nx-row{flex-wrap:wrap;}
+body.view-staff #confirm-modal .fup-nx{min-height:44px;}
+body.view-staff #confirm-modal .n6q-ask-line{font-variant-numeric:tabular-nums;margin-bottom:10px;}
+body.view-staff #confirm-modal .n6q-ask-bar{height:8px;border-radius:var(--sf-r-ctl);background:var(--border);overflow:hidden;}
+body.view-staff #confirm-modal .n6q-ask-bar>span{display:block;height:100%;width:var(--w,0%);background:var(--green);transition:width .2s;}
+body.view-staff #tab-community .tg-rowbtn{flex-wrap:nowrap;}
+body.view-staff #tab-community .tg-main{flex:1 1 auto;min-width:0;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:transparent none;border:0;padding:0;color:inherit;font:inherit;text-align:start;cursor:pointer;}
+body.view-staff #tab-community .tg-main:hover .am-meta{text-decoration:underline;}
+body.view-staff #tab-community .tg-open{background:rgba(var(--green-rgb),.06);}
+@media (prefers-reduced-motion:reduce){body.view-staff #confirm-modal .n6q-ask-bar>span{transition:none;}}
