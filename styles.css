@@ -19917,6 +19917,36 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .axh-own{border:1px solid var(--line,#e5e7eb);border-radius:var(--sf-r-card);padding:10px;margin-bottom:8px}
 .axh-own-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .axh-own.on .axh-own-h{margin-bottom:8px}
+/* Team round B (2026-12-18): access hours that follow the rota, the Rota view, tonight's crew, payroll */
+.axh-rota{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line,#e5e7eb);border-radius:var(--sf-r-card);padding:10px;margin:8px 0}
+.axh-rota-m{display:flex;align-items:center;gap:6px;font-size:var(--sf-fs-sm)}
+.axh-next{font-weight:600;margin-top:8px}
+.tm-views .rta-n{display:inline-block;min-width:18px;margin-inline-start:6px;padding:0 6px;border-radius:var(--sf-r-pill);background:rgba(var(--tint-rgb),.08);font-size:.8em;line-height:18px;text-align:center}
+.rta-nav,.tpy-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.rta-nav .rta-copy{margin-inline-start:auto}
+.rta-list{display:flex;flex-direction:column;gap:10px}
+.rta-s,.rta-tn-s{border:1px solid var(--line,#e5e7eb);border-radius:var(--sf-r-card);padding:10px}
+.rta-tn-s+.rta-tn-s{margin-top:8px}
+.rta-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:6px}
+.rta-when{color:var(--muted,#5b6472);font-size:var(--sf-fs-sm)}
+.rta-role{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+.rta-rl{min-width:72px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted,#5b6472)}
+.rta-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:var(--sf-r-pill);background:rgba(var(--green-rgb),.1)}
+.rta-chip .rta-rs{font-size:var(--sf-fs-sm);padding:1px 4px;min-height:0;border:0;background:transparent}
+.rta-x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:var(--sf-r-pill);background:transparent;color:inherit;cursor:pointer}
+.rta-x:hover{background:rgba(var(--tint-rgb),.1)}
+.rta-add{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.rta-err:empty{display:none}
+.rta-sum ul,.rta-tn-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rta-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rta-p.rta-miss{font-weight:600}
+.rta-mk{display:inline-flex;align-items:center;gap:3px;font-size:var(--sf-fs-sm);padding:1px 8px;border-radius:var(--sf-r-xs);border:1px solid var(--sf-line2,#d0d5dd);color:var(--muted,#5b6472)}
+.rta-mk.ok{color:var(--green-d);border-color:rgba(var(--green-rgb),.4)}
+.rta-mk.off{color:rgb(var(--warn-rgb));border-color:rgba(var(--warn-rgb),.45);background:rgba(var(--warn-rgb),.08)}
+.ptc-row .rta-mkw .rta-mk{margin-inline-start:6px}
+.tpy-table .tpy-place th,.tpy-table .tpy-place td{background:rgba(var(--tint-rgb),.05);font-weight:600}
+.tpy-table .tpy-who{padding-inline-start:20px}
+.tpy-table tfoot th,.tpy-table tfoot td{font-weight:600;border-top:2px solid var(--line,#e5e7eb)}
 /* JCC Volunteers at the close-out and on Team */
 .jv-row .jv-tick{display:flex;align-items:center;gap:10px;text-align:start}
 /* the tick keeps its size: the row's input rule (width:100%, 44px tall) made it a big box that squeezed the name (2026-12-17) */
