@@ -276,8 +276,9 @@ test.describe('@customer:testimonials after a rating', () => {
     const db: RiderDb = { mine: mine(), calls: [] };
     await rated(page, db, true, sess({ event_kind: 'community', ride_kind: 'saturday', day: 'Saturday' }));
     const m = page.locator('#rate-modal');
-    // a Saturday ride's form: every score 10, no breakfast
-    await m.locator('.rg-skip').click();
+    // a Saturday ride's form: every score 10, no breakfast (on the ride's own day the restaurant is asked apart, later, so there is no breakfast question to skip)
+    await expect(m.locator('.rg-b').first()).toBeVisible();
+    if (await m.locator('.rg-skip').count()) await m.locator('.rg-skip').click();
     for (const k of ['ride_checkin', 'ride_staff', 'ride_route', 'ride', 'overall']) { const b = m.locator(`#rgq-${k} .rg-b[data-v="10"]`); if (await b.count()) await b.click(); }
     const bike = m.locator('#rgq-ride_bike .rg-b[data-v="10"]'); if (await bike.count()) await bike.click();
     await m.locator('.pg-btn').click();
