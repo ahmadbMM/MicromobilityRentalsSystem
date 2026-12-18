@@ -187,6 +187,7 @@ test.describe('@staff:team team round B', () => {
       await route.fulfill({ status: 200, headers: head, body: 'true' });
     });
     const card = page.locator(`#tab-team .tm-acct[data-acct="${SARA}"]`);
+    await card.locator('.tmx-fold').click(); // the row unfolds to its card (Team round A)
     await card.getByRole('button', { name: 'Set hours' }).click();
     await page.locator('#axh-rota-on').check();
     await expect(page.locator('#axh-rota-b')).toHaveValue('60');
