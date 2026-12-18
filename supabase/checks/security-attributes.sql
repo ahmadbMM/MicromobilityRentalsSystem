@@ -778,7 +778,10 @@ with expected(fname, want_definer, note) as (values
   ('_chat_changed', false, 'the Community chat: stamps hub_chat.changed_at on an update; reads only NEW (20261120233000)'),
   ('_chat_keep', false, 'the Community chat: how long members see a message, 6 hours; reads no table (20261120213000)'),
   ('_chat_clean', false, 'the Community chat: cleans a message''s text; reads no table (20261120203000)'),
-  ('staff_team_set_info', true, 'Team: an admin renames an account or changes its sign-in email in auth.users / auth.identities / staff_phones (20261208235000)')
+  ('staff_team_set_info', true, 'Team: an admin renames an account or changes its sign-in email in auth.users / auth.identities / staff_phones (20261208235000)'),
+  ('customer_cake', true, 'the birthday cake: the caller''s own answer and whether it is owed, reads customer_tags; token-checked (20261218190000)'),
+  ('customer_set_cake', true, 'the birthday cake: writes the caller''s own answer (a photos/p/ picture or the name); token-checked (20261218190000)'),
+  ('_customer_cake_anon', true, 'the birthday cake: trigger on customers, clears an anonymised account''s answer; no client execute (20261218190000)')
 )
 select e.fname,
        case when p.oid is null then 'MISSING FROM DATABASE'
