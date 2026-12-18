@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { menuPick, menuHas } from './helpers/row-menu';
 
 // Asking an applicant for changes (the owner, 2026-09-29): staff pick the fields of a pending
 // community application that need changing or adding, get a link that asks for those only and a
@@ -30,7 +31,7 @@ const card = (page: Page) => page.locator('.ca-row[data-app-id="a1"]');
 // height are the account's, so the link asks only for the rest.
 test('an application sent from an account asks only for its own answers, not the account’s', async ({ page }) => {
   await staff(page, { community_applications: [{ ...karim, customer_id: 'c1' }] });
-  await card(page).locator('.ca-fix-btn').click();
+  await menuPick(page, card(page), 'ca-fix-btn');
   const dlg = page.locator('#confirm-modal .ca-fx-box');
   expect(await dlg.locator('[data-ca-fix]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.caFix))).toEqual(['whatsapp', 'birth_date', 'nationality', 'bike_type', 'profession', 'workplace', 'instagram', 'linkedin']);
 });
@@ -40,7 +41,7 @@ test('staff pick the fields, get the link and a message in the applicant’s lan
   const calls: Record<string, unknown>[] = [];
   page.on('request', (r) => { if (r.method() === 'POST' && /rpc\/staff_community_ask_changes/.test(r.url())) calls.push(JSON.parse(r.postData() || '{}')); });
 
-  await card(page).locator('.ca-fix-btn').click();
+  await menuPick(page, card(page), 'ca-fix-btn');
   const dlg = page.locator('#confirm-modal .ca-fx-box');
   await expect(dlg).toContainText('Ask Karim Mansour for changes');
   await expect(dlg.locator('.ca-fx-go')).toBeDisabled(); // nothing picked yet
@@ -73,7 +74,7 @@ test('staff pick the fields, get the link and a message in the applicant’s lan
   await expect(card(page).locator('.ca-fix-wait')).toContainText('Waiting for the applicant');
   await expect(card(page).locator('.ca-fix-q')).toContainText('We could not find this Instagram account');
   // The message can be opened again while the applicant has not answered
-  await card(page).locator('.ca-fix-msg').click();
+  await menuPick(page, card(page), 'ca-fix-msg');
   await expect(page.locator('#confirm-modal #ca-msg-text')).toHaveValue(new RegExp(`appfix=${TOKEN}`));
 });
 
@@ -85,7 +86,7 @@ test('the card shows what the applicant changed and what it was', async ({ page 
   await expect(done).toContainText('Updated by the applicant');
   await expect(done).toContainText('was +966552468013');
   await expect(done).toContainText('was @karim.rides');
-  await expect(card(page).locator('.ca-fix-msg')).toHaveCount(0);
+  expect(await menuHas(page, 'a1', 'ca-fix-msg')).toBe(false); // Ask for changes and its message are in the card's ⋯ (2026-12-17)
   await expect(card(page)).toContainText('+966551112222');
 });
 
@@ -146,7 +147,7 @@ test('a replaced or missing request opens on "This link no longer works"', async
 // The company (20260930200000): staff can ask for it, the message names it, the page asks it.
 test('the company can be asked for: the message names it and the page sends it', async ({ page }) => {
   await staff(page, { 'rpc:staff_community_ask_changes': { ok: true, token: TOKEN, fields: ['workplace'], note: null } });
-  await card(page).locator('.ca-fix-btn').click();
+  await menuPick(page, card(page), 'ca-fix-btn');
   await page.locator('#confirm-modal .ca-fx-box [data-ca-fix="workplace"]').click();
   await page.locator('#confirm-modal .ca-fx-go').click();
   const msg = page.locator('#confirm-modal .ca-msg-box');
@@ -195,16 +196,16 @@ test('changes can be asked of an application whatever its status', async ({ page
 
   await page.locator('.filter-pill[data-ca-filter="rejected"]').click();
   const rej = page.locator('.ca-row[data-app-id="a2"]');
-  await rej.locator('.ca-fix-btn').click();
+  await menuPick(page, rej, 'ca-fix-btn');
   await page.locator('#confirm-modal .ca-fx-box [data-ca-fix="instagram"]').click();
   await page.locator('#confirm-modal .ca-fx-go').click();
   await expect(page.locator('#confirm-modal .ca-msg-box')).toBeVisible();
   await page.evaluate('closeConfirm()');
   await expect(rej.locator('.ca-fix-wait')).toBeVisible(); // the card says it is waiting
-  await expect(rej.locator('.ca-fix-msg')).toHaveCount(1);
+  await expect.poll(() => menuHas(page, 'a2', 'ca-fix-msg')).toBe(true);
 
   await page.locator('.filter-pill[data-ca-filter="approved"]').click();
-  await expect(card(page).locator('.ca-fix-btn')).toHaveCount(1);
+  await expect.poll(() => menuHas(page, 'a1', 'ca-fix-btn')).toBe(true);
 
   await page.evaluate(`setCommTab('learning');S._laFilter='done';renderCommunity()`);
   const done = page.locator('.la-row[data-learn-id="l9"]');

@@ -117,6 +117,8 @@ test.describe('@staff round s10b extras: follow-ups, the WhatsApp log, search op
     await expect(list).toContainText('Amal Road');
     await expect(page.locator('#tab-community [data-ppl-grp="activity"]')).toHaveAttribute('aria-pressed', 'true');
     await list.getByRole('button', { name: 'Mark done' }).click();
+    // Next follow-up? (people round 2026-12-17): None sets no other
+    await page.locator('#confirm-modal [role="dialog"]').getByRole('button', { name: 'None' }).click();
     await expect(page.locator('#tab-community .fup-page')).toHaveCount(0);
     await expect(page.locator('#tab-community')).toContainText('No follow-ups open.');
     expect(sent[1].m).toBe('PATCH');

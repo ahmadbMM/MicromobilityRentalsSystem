@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { menuPick } from './helpers/row-menu';
 
 // Hide on both Applications lists (the owner, 2026-11-06): the card leaves its list for Hidden, keeps its status,
 // and Unhide puts it back. The Applications pill carries no count.
@@ -35,7 +36,7 @@ test('community: Hide moves the card to Hidden, Unhide brings it back; the Appli
   await expect(page.locator('#tab-community .filter-pill', { hasText: /^Applications$/ })).toHaveCount(1);
   await expect(page.locator('[data-ca-filter="pending"]')).toHaveText('Pending 1');
   await expect(page.locator('[data-ca-filter="hidden"]')).toHaveText('Hidden 1');
-  await page.locator('.ca-row[data-app-id="a1"] .ap-hide').click();
+  await menuPick(page, page.locator('.ca-row[data-app-id="a1"]'), 'ap-hide'); // in the card's ⋯ (2026-12-17)
   await expect(page.locator('.ca-row')).toHaveCount(0);
   await expect(page.locator('[data-ca-filter="hidden"]')).toHaveText('Hidden 2');
   await expect.poll(() => writes.length).toBe(1);
@@ -45,7 +46,7 @@ test('community: Hide moves the card to Hidden, Unhide brings it back; the Appli
   await expect(page.locator('.ca-row')).toHaveCount(2);
   await expect(page.locator('.ca-row[data-app-id="a2"] .ca-when')).toContainText('Desk A');
   await expect(page.locator('.ca-row[data-app-id="a2"] .ca-sel')).toHaveCount(0); // not picked for bulk actions
-  await page.locator('.ca-row[data-app-id="a1"] .ap-hide').filter({ hasText: 'Unhide' }).click();
+  await menuPick(page, page.locator('.ca-row[data-app-id="a1"]'), 'ap-hide'); // Unhide, in the card's ⋯
   await expect(page.locator('.ca-row')).toHaveCount(1);
   await expect.poll(() => writes.length).toBe(2);
   expect(writes[1].body).toEqual({ hidden_at: null, hidden_by: null });
@@ -55,7 +56,7 @@ test('community: Hide moves the card to Hidden, Unhide brings it back; the Appli
 test('Undo of a Hide run after the list reloaded unhides the card on show (bug hunt 2026-11-18)', async ({ page }) => {
   const writes: { url: string; body: Record<string, unknown> }[] = [];
   await open(page, 'applications', writes);
-  await page.locator('.ca-row[data-app-id="a1"] .ap-hide').click();
+  await menuPick(page, page.locator('.ca-row[data-app-id="a1"]'), 'ap-hide'); // in the card's ⋯ (2026-12-17)
   await expect(page.locator('[data-ca-filter="hidden"]')).toHaveText('Hidden 2');
   await expect.poll(() => writes.length).toBe(1);
   // the minute's reload: the same rows as new objects, the one kept by the Hide no longer on the list

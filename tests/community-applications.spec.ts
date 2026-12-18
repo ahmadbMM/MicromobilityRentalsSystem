@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/supabase';
+import { menuPick } from './helpers/row-menu';
 
 // Community > Applications: what riders sent from micromobility.sa/community/registration.
 // Approve makes the account through staff_community_approve (or tags the one they already
@@ -92,7 +93,7 @@ test('Form drop-off shows the form counts for 7, 30 or 90 days', async ({ page }
   const days: unknown[] = [];
   await applicationsTab(page, { 'rpc:staff_community_form_funnel': funnel });
   page.on('request', (r) => { if (r.method() === 'POST' && /rpc\/staff_community_form_funnel/.test(r.url())) days.push(JSON.parse(r.postData() || '{}').p_days); });
-  await page.locator('#ca-tb .ca-funnel-btn').click();
+  await menuPick(page, page.locator('#tab-community .filter-row:has(.apps-srch)'), 'ca-funnel-btn'); // in the page's ⋯ (2026-12-17)
   const dlg = page.locator('#confirm-modal .cfn-box');
   await expect(dlg).toBeVisible();
   await expect(dlg.locator('#cfn-title')).toHaveText('Where people leave the community form');
@@ -121,26 +122,26 @@ test('Form drop-off shows the form counts for 7, 30 or 90 days', async ({ page }
 
 test('Form drop-off says when the database does not count the form yet', async ({ page }) => {
   await applicationsTab(page, { 'rpc:staff_community_form_funnel': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.staff_community_form_funnel(p_days) in the schema cache' } } });
-  await page.locator('#ca-tb .ca-funnel-btn').click();
+  await menuPick(page, page.locator('#tab-community .filter-row:has(.apps-srch)'), 'ca-funnel-btn'); // in the page's ⋯ (2026-12-17)
   await expect(page.locator('#confirm-modal .cfn-box')).toContainText('Not set up yet');
 });
 
 // How they heard of us: the community form asks it since 2026-09-28 (the booking app's sign-up no
 // longer does), and the card shows the answer in the staff member's language.
-test('the card shows how the applicant heard of us, and Not answered when it is empty', async ({ page }) => {
+test('the card shows how the applicant heard of us, and no line when it is empty', async ({ page }) => {
   await applicationsTab(page, { community_applications: apps.map((a) => (a.id === 'a1' ? { ...a, heard_from: 'invited' } : a)) });
   await expect(row(page, 'a1').locator('.ca-grid')).toContainText('How did you hear about us?');
   await expect(row(page, 'a1').locator('.ca-grid')).toContainText('Invited by MicroMobility');
-  await expect(row(page, 'a2').locator('.ca-kv', { hasText: 'How did you hear about us?' })).toContainText('Not answered');
+  await expect(row(page, 'a2').locator('.ca-kv', { hasText: 'How did you hear about us?' })).toHaveCount(0); // unanswered: not drawn (people round 2026-12-17)
 });
 
-// Every question the form asks keeps its line on the card, answered or not (the owner,
-// 2026-09-29: "show the unanswered/filled fields, don't hide them").
-test('every question has its line, an empty answer reading Not answered', async ({ page }) => {
+// Every question answered has its line on the card; one left unanswered is not drawn (people round 2026-12-17, item 17,
+// approved by the owner; it was "show the unanswered/filled fields, don't hide them", 2026-09-29).
+test('every answered question has its line, an unanswered one none', async ({ page }) => {
   const blank = { instagram: '', linkedin: '', workplace: null, heard_from: null, profession: '', own_bike: null };
   await applicationsTab(page, { community_applications: apps.map((a) => (a.id === 'a2' ? { ...a, ...blank } : a.id === 'a1' ? { ...a, workplace: 'Aramco', heard_from: 'friend', own_bike: true, whatsapp_same: true } : a)) });
   const labels = ['Mobile', 'WhatsApp number', 'Email', 'Born', 'Gender', 'Nationality', 'Height', 'Own bike', 'Bike', 'Profession', 'Company', 'How did you hear about us?', 'Instagram', 'LinkedIn', 'Ride news', 'Form language'];
-  for (const id of ['a1', 'a2']) expect(await row(page, id).locator('.ca-kv > span').allTextContents()).toEqual(labels);
+  expect(await row(page, 'a1').locator('.ca-kv > span').allTextContents()).toEqual(labels);
   const k = row(page, 'a1');
   await expect(k.locator('.ca-kv-none')).toHaveCount(0);
   await expect(k.locator('.ca-kv', { hasText: 'Company' })).toContainText('Aramco');
@@ -150,14 +151,14 @@ test('every question has its line, an empty answer reading Not answered', async 
   await expect(k.locator('.ca-kv', { hasText: 'Instagram' }).locator('.soc-link span')).toHaveCSS('text-transform', 'none');
   const h = row(page, 'a2');
   const empty = ['WhatsApp number', 'Own bike', 'Profession', 'Company', 'How did you hear about us?', 'Instagram', 'LinkedIn'];
-  await expect(h.locator('.ca-kv-none')).toHaveCount(empty.length);
-  for (const k2 of empty) await expect(h.locator('.ca-kv', { hasText: k2 }).locator('b')).toHaveText('Not answered');
+  expect(await h.locator('.ca-kv > span').allTextContents()).toEqual(labels.filter((l) => !empty.includes(l)));
+  await expect(h.locator('.ca-kv-none')).toHaveCount(0);
   await expect(h.locator('.soc-link')).toHaveCount(0);
   await expect(h.locator('.ca-kv', { hasText: 'Ride news' })).toContainText('Yes');
 
   // in Arabic too
   await page.evaluate(`setLang('ar')`);
-  await expect(row(page, 'a2').locator('.ca-kv-none b').first()).toHaveText('لم تتم الإجابة');
+  await expect(row(page, 'a2').locator('.ca-kv-none')).toHaveCount(0);
 });
 
 // Since 2026-09-30 the form makes the applicant's account first and the application carries it
@@ -467,7 +468,7 @@ test('Reject can tag an applicant’s existing account, the blacklist included; 
   });
 
   // No account: the dialog says so and offers no tags
-  await row(page, 'a1').locator('.ca-reject').click();
+  await menuPick(page, row(page, 'a1'), 'ca-reject'); // in the card's ⋯ (2026-12-17)
   const dlg = page.locator('#confirm-modal .ca-ap-box');
   await expect(dlg).toContainText('Reject Karim Mansour’s application?');
   await expect(dlg).toContainText('There is no account with this email or phone');
@@ -476,7 +477,7 @@ test('Reject can tag an applicant’s existing account, the blacklist included; 
   await dlg.locator('button', { hasText: 'Cancel' }).click();
 
   // Huda has an account, and it holds Community
-  await row(page, 'a2').locator('.ca-reject').click();
+  await menuPick(page, row(page, 'a2'), 'ca-reject');
   await expect(chip(page, 'tag_saturday')).toHaveCount(0);
   await expect(dlg.locator('.tag-ban-opt')).toHaveCount(0);
   await chip(page, 'tag_blacklist').click();
@@ -497,7 +498,7 @@ test('Reject asks first, then offers the polite reply; a rejected application ca
   await applicationsTab(page, { 'rpc:staff_community_decide': { ok: true, status: 'rejected' } });
   const calls: Record<string, unknown>[] = [];
   page.on('request', r => { if (r.method() === 'POST' && /rpc\/staff_community_decide/.test(r.url())) calls.push(JSON.parse(r.postData() || '{}')); });
-  await row(page, 'a1').locator('.ca-reject').click();
+  await menuPick(page, row(page, 'a1'), 'ca-reject'); // in the card's ⋯ (2026-12-17)
   await page.locator('#confirm-modal button', { hasText: 'Reject' }).last().click();
   await expect.poll(() => calls.length).toBe(1);
   expect(calls[0]).toEqual({ p_id: 'a1', p_status: 'rejected', p_by: 'Spec Staff' });

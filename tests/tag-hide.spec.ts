@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { menuPick, menuHas } from './helpers/row-menu';
 
 // Hide a tag (the owner, 2026-11-08: "the victory lap session has ended and we longer need the tag so i want to hide
 // it not delete it"): Hide on the Tags page moves it under Hidden with every holder kept; Unhide brings it back. A
@@ -28,29 +29,32 @@ async function boot(page: Page, tags: Record<string, unknown>[], writes: { url: 
   await page.waitForFunction('(S.customerTags||[]).length===2');
 }
 
-test('Hide moves a tag under Hidden with its holders; Unhide brings it back', async ({ page }) => {
+// Hide reads Archive since the people round (2026-12-17, item 18), and sits in the row's ⋯ with Edit and Delete; the row
+// itself opens Holders.
+test('Archive moves a tag under Archived with its holders; Restore brings it back', async ({ page }) => {
   const writes: { url: string; body: Record<string, unknown> }[] = [];
   await boot(page, [tag('tag_old', 'Coffee club', '#7c3aed'), tag('tag_book', 'Book club', '#0d9488')], writes);
   await page.evaluate(`setStaffTab('community');setCommTab('tags')`);
   const old = page.locator('.am-tag-row', { hasText: 'Coffee club' });
-  await expect(page.getByRole('button', { name: /^Hidden/ })).toHaveCount(0); // nothing hidden yet
-  await old.getByRole('button', { name: 'Hide' }).click();
+  await expect(page.getByRole('button', { name: /^Archived/ })).toHaveCount(0); // nothing archived yet
+  await menuPick(page, old, 'tg-hide');
   await expect(old).toHaveCount(0);
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].url).toContain('tags?id=eq.tag_old');
   expect(writes[0].body.hidden_at).toBeTruthy();
-  const hidBtn = page.getByRole('button', { name: 'Hidden (1)' });
+  const hidBtn = page.getByRole('button', { name: 'Archived (1)' });
   await expect(hidBtn).toHaveAttribute('aria-expanded', 'false');
   await hidBtn.click();
   await expect(old).toContainText('1 holders'); // every holder kept
   await expect(old).toContainText('Hidden');
-  await expect(old.getByRole('button', { name: 'Edit' })).toHaveCount(0);
+  expect(await menuHas(page, 'tag:tag_old', 'tg-edit')).toBe(false);
   expect(await page.evaluate(`S.customerTags.filter(ct=>ct.tag_id==='tag_old').length`)).toBe(1);
-  await old.getByRole('button', { name: 'Unhide' }).click();
+  await menuPick(page, old, 'tg-hide'); // Restore
   await expect.poll(() => writes.length).toBe(2);
   expect(writes[1].body).toEqual({ hidden_at: null, hidden_by: null });
-  await expect(page.getByRole('button', { name: /^Hidden/ })).toHaveCount(0);
-  await expect(page.locator('.am-tag-row', { hasText: 'Coffee club' }).getByRole('button', { name: 'Hide' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Archived/ })).toHaveCount(0);
+  await expect(page.locator('.am-tag-row', { hasText: 'Coffee club' })).toBeVisible();
+  expect(await menuHas(page, 'tag:tag_old', 'tg-edit')).toBe(true);
 });
 
 test('a hidden tag is off the chips and filter pills; only its holder\'s picker offers it, to take it off', async ({ page }) => {
@@ -69,17 +73,17 @@ test('a hidden tag is off the chips and filter pills; only its holder\'s picker 
   await expect(page.locator('.am-picker .am-pick[title="Coffee club"]')).toHaveCount(0);
   // the Tags page names who hid it and when
   await page.evaluate(`setCommTab('tags')`);
-  await page.getByRole('button', { name: 'Hidden (1)' }).click();
+  await page.getByRole('button', { name: 'Archived (1)' }).click();
   await expect(page.locator('.am-tag-row', { hasText: 'Coffee club' })).toContainText('by Desk A');
 });
 
-test('before the database has the column, Hide says so and writes nothing', async ({ page }) => {
+test('before the database has the column, Archive says so and writes nothing', async ({ page }) => {
   const writes: { url: string; body: Record<string, unknown> }[] = [];
   const bare = [{ id: 'tag_old', slug: 'old', name: 'Coffee club', color: '#7c3aed', locked: false, auto_grant: false }];
   await boot(page, bare, writes);
   await page.evaluate(`setStaffTab('community');setCommTab('tags')`);
-  await page.locator('.am-tag-row', { hasText: 'Coffee club' }).getByRole('button', { name: 'Hide' }).click();
-  await expect(page.locator('.act-err', { hasText: 'Waiting for the database update' })).toBeVisible();
+  await menuPick(page, page.locator('.am-tag-row', { hasText: 'Coffee club' }), 'tg-hide');
+  await expect(page.locator('#toast-container')).toContainText('Waiting for the database update'); // the ⋯ is gone: the toast stays
   await expect(page.locator('.am-tag-row', { hasText: 'Coffee club' })).toBeVisible();
   expect(writes).toHaveLength(0);
 });
