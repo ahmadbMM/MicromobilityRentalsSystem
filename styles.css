@@ -5630,6 +5630,13 @@ body.fix-open{overflow:hidden;}
 @media (min-width:480px){.fx-row2{grid-template-columns:1fr 1fr;}}
 .fx-item select:disabled{background-color:var(--card-2);color:var(--ink-4);}
 .fx-seg{display:flex;gap:8px;}
+/* The T-shirt size (20261218160000): six sizes in a grid, on the booking step, the check-up and My Account */
+.tsz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.tsz-grid.tsz-none{grid-template-columns:repeat(4,minmax(0,1fr));}
+.tsz-grid .tsz-b{min-height:44px;padding-inline:6px;}
+.tsz-step{margin-bottom:12px;}
+.tsz-rv{font-weight:600;}
+.acc-tsz .tsz-grid{margin-top:6px;}
 .fx-opt{flex:1;height:46px;border-radius:var(--r-chip,8px);border:1px solid var(--line-2);background:var(--card);font-family:var(--font-body);font-weight:600;font-size:var(--fs-15,15px);color:var(--ink);cursor:pointer;}
 .fx-opt.on{border-color:var(--go);background:var(--go-wash);color:var(--go-2);box-shadow:inset 0 0 0 1px var(--go);}
 .fx-item.err .fx-opt{border-color:var(--red);}
@@ -7207,6 +7214,8 @@ body.view-staff .ca-link{padding-block:4px;margin-block:-4px;} /* 24x24 hit area
 .rq-msg{display:inline-flex;align-items:center;justify-content:center}
 /* The Saturday ride's groups (2026-10-02): Beg / Int in the Bookings table, the staff pickers */
 .rg-chip{display:inline-block;min-width:30px;text-align:center;padding:2px 7px;border-radius:var(--sf-r-pill,var(--sf-r-pill));font-size:var(--sf-fs-xs);font-weight:600;letter-spacing:0;text-transform:none;border:1px solid rgba(var(--green-rgb),.35);color:var(--green);background:rgba(var(--green-rgb),.08)}
+.tsz-chip{display:inline-block;margin-inline-start:4px;padding:2px 7px;border-radius:var(--sf-r-pill,var(--sf-r-pill));font-size:var(--sf-fs-xs);font-weight:600;border:1px solid var(--sf-line2,var(--border));color:var(--text);background:var(--sf-card,transparent);white-space:nowrap;}
+.tsz-chip.tsz-nil{border-color:rgba(var(--warn-rgb),.45);color:var(--orange);background:rgba(var(--warn-rgb),.08);}
 .rg-chip.rg-int{border-color:var(--border);color:var(--text);background:var(--s3)}
 .rg-field .rg-opts .toggle-btn{flex:1 1 0}
 .rg-field .rg-km{opacity:.7;font-weight:600;margin-inline-start:4px}
@@ -19364,6 +19373,11 @@ body.view-staff #tab-satride .sr2-stage-act{flex:none;min-height:44px;margin-inl
 /* the choices: small segmented buttons */
 .sr2-seg{display:inline-flex;flex-wrap:wrap;gap:4px;}
 .sr2-opt{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 10px;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);background:var(--sf-card);color:var(--text);font:500 var(--sf-fs-sm)/1.2 var(--sf-font);cursor:pointer;white-space:nowrap;}
+#tab-satride .tsz-counts{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px;font-size:var(--sf-fs-sm);}
+#tab-satride .tsz-nil-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;}
+#tab-satride .tsz-nil-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--sf-fs-sm);}
+#tab-satride .tsz-rowb.tsz-nil,.tsz-pop .tsz-nil{color:var(--orange);}
+.tsz-pop .tsz-grid{margin:12px 0;}
 .sr2-opt.active{border-color:var(--green);background:var(--sf-select,var(--sf-chip));color:var(--sf-green-ink);font-weight:600;}
 @media (pointer:coarse){.sr2-opt{min-height:44px;}}
 /* the rows */

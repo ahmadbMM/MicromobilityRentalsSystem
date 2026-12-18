@@ -13509,5 +13509,17 @@
   "aprColAcct": "ID akaun",
   "aprColLearners": "Pelajar",
   "aprColLesson": "Kelas",
-  "aprVolApps": "Permohonan sukarelawan"
+  "aprVolApps": "Permohonan sukarelawan",
+  "tszTitle": "Saiz baju-T",
+  "tszStepMsg": "Pilih saiz baju-T anda untuk tunggangan ini. Ia diperlukan untuk menempah.",
+  "tszReq": "Pilih saiz baju-T anda.",
+  "tszAskTitle": "Baju-T anda untuk Saturday Social Ride",
+  "tszAskSub": "Pilih saiz baju-T anda untuk mengekalkan tempat anda dalam tunggangan yang anda tempah.",
+  "tszNone": "Belum ditetapkan",
+  "tszErrOwed": "Tunggangan yang anda tempah memerlukan saiz baju-T anda, jadi ia tidak boleh dikosongkan. Anda boleh menukarnya.",
+  "tszChip": "Baju-T {0}",
+  "tszSizes": "Saiz baju-T",
+  "tszNoSize": "Belum ada saiz: {0}",
+  "tszSet": "Tetapkan saiz",
+  "tszClear": "Kosongkan saiz"
 }

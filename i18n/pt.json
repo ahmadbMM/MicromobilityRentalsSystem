@@ -13509,5 +13509,17 @@
   "aprColAcct": "ID da conta",
   "aprColLearners": "Aprendizes",
   "aprColLesson": "Aula",
-  "aprVolApps": "Candidaturas de voluntariado"
+  "aprVolApps": "Candidaturas de voluntariado",
+  "tszTitle": "Tamanho da camiseta",
+  "tszStepMsg": "Escolha o tamanho da sua camiseta para este passeio. Ele é necessário para reservar.",
+  "tszReq": "Escolha o tamanho da sua camiseta.",
+  "tszAskTitle": "Sua camiseta para o Saturday Social Ride",
+  "tszAskSub": "Escolha o tamanho da sua camiseta para manter sua vaga no passeio que reservou.",
+  "tszNone": "Não definido",
+  "tszErrOwed": "Um passeio que você reservou precisa do tamanho da sua camiseta, por isso não pode ser apagado. Você pode alterá-lo.",
+  "tszChip": "Camiseta {0}",
+  "tszSizes": "Tamanhos de camiseta",
+  "tszNoSize": "Ainda sem tamanho: {0}",
+  "tszSet": "Definir tamanho",
+  "tszClear": "Apagar tamanho"
 }

@@ -13509,5 +13509,17 @@
   "aprColAcct": "ID du compte",
   "aprColLearners": "Apprenants",
   "aprColLesson": "Cours",
-  "aprVolApps": "Candidatures de bénévoles"
+  "aprVolApps": "Candidatures de bénévoles",
+  "tszTitle": "Taille de T-shirt",
+  "tszStepMsg": "Choisissez votre taille de T-shirt pour cette sortie. Elle est nécessaire pour réserver.",
+  "tszReq": "Choisissez votre taille de T-shirt.",
+  "tszAskTitle": "Votre T-shirt pour la Saturday Social Ride",
+  "tszAskSub": "Choisissez votre taille de T-shirt pour garder votre place sur la sortie réservée.",
+  "tszNone": "Non renseignée",
+  "tszErrOwed": "Une sortie que vous avez réservée a besoin de votre taille de T-shirt : elle ne peut pas être effacée. Vous pouvez la changer.",
+  "tszChip": "T-shirt {0}",
+  "tszSizes": "Tailles de T-shirt",
+  "tszNoSize": "Sans taille : {0}",
+  "tszSet": "Choisir la taille",
+  "tszClear": "Effacer la taille"
 }

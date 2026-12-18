@@ -13509,5 +13509,17 @@
   "aprColAcct": "ID ng account",
   "aprColLearners": "Mga mag-aaral",
   "aprColLesson": "Aralin",
-  "aprVolApps": "Mga aplikasyon ng boluntaryo"
+  "aprVolApps": "Mga aplikasyon ng boluntaryo",
+  "tszTitle": "Laki ng T-shirt",
+  "tszStepMsg": "Piliin ang laki ng iyong T-shirt para sa ride na ito. Kailangan ito para makapag-book.",
+  "tszReq": "Piliin ang laki ng iyong T-shirt.",
+  "tszAskTitle": "Ang iyong T-shirt para sa Saturday Social Ride",
+  "tszAskSub": "Piliin ang laki ng iyong T-shirt para mapanatili ang iyong puwesto sa ride na na-book mo.",
+  "tszNone": "Hindi nakatakda",
+  "tszErrOwed": "Kailangan ng ride na na-book mo ang laki ng iyong T-shirt, kaya hindi ito maaaring burahin. Maaari mo itong palitan.",
+  "tszChip": "T-shirt {0}",
+  "tszSizes": "Mga laki ng T-shirt",
+  "tszNoSize": "Wala pang laki: {0}",
+  "tszSet": "Itakda ang laki",
+  "tszClear": "Burahin ang laki"
 }

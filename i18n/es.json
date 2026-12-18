@@ -13509,5 +13509,17 @@
   "aprColAcct": "ID de cuenta",
   "aprColLearners": "Aprendices",
   "aprColLesson": "Clase",
-  "aprVolApps": "Solicitudes de voluntariado"
+  "aprVolApps": "Solicitudes de voluntariado",
+  "tszTitle": "Talla de camiseta",
+  "tszStepMsg": "Elige tu talla de camiseta para esta salida. La necesitas para reservar.",
+  "tszReq": "Elige tu talla de camiseta.",
+  "tszAskTitle": "Tu camiseta para la Saturday Social Ride",
+  "tszAskSub": "Elige tu talla de camiseta para mantener tu plaza en la salida que reservaste.",
+  "tszNone": "Sin indicar",
+  "tszErrOwed": "Una salida que reservaste necesita tu talla de camiseta, así que no se puede borrar. Puedes cambiarla.",
+  "tszChip": "Camiseta {0}",
+  "tszSizes": "Tallas de camiseta",
+  "tszNoSize": "Sin talla aún: {0}",
+  "tszSet": "Elegir talla",
+  "tszClear": "Borrar talla"
 }
