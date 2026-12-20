@@ -13724,5 +13724,8 @@
   "tgcFreeAdminOnly": "Solo un administrador puede cambiar las salidas gratis.",
   "tgcFreeGive": "Una etiqueta con salidas gratis solo la dan los administradores.",
   "tgcFreeAllRow": "Gratis: todas las reservas",
-  "tgcFreeBikesRow": "Gratis: alquiler de bici"
+  "tgcFreeBikesRow": "Gratis: alquiler de bici",
+  "cpkSearchNat": "Buscar un país",
+  "cpkSearchCc": "Buscar un país o un prefijo",
+  "cpkNoMatch": "Ningún país coincide"
 }

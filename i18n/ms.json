@@ -13724,5 +13724,8 @@
   "tgcFreeAdminOnly": "Hanya pentadbir boleh menukar tunggangan percuma.",
   "tgcFreeGive": "Tag dengan tunggangan percuma hanya diberi oleh pentadbir.",
   "tgcFreeAllRow": "Percuma: setiap tempahan",
-  "tgcFreeBikesRow": "Percuma: sewa basikal"
+  "tgcFreeBikesRow": "Percuma: sewa basikal",
+  "cpkSearchNat": "Cari negara",
+  "cpkSearchCc": "Cari negara atau kod",
+  "cpkNoMatch": "Tiada negara yang sepadan"
 }

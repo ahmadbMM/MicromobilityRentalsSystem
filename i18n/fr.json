@@ -13724,5 +13724,8 @@
   "tgcFreeAdminOnly": "Seul un admin peut changer les sorties gratuites.",
   "tgcFreeGive": "Un tag avec sorties gratuites n'est attribué que par les admins.",
   "tgcFreeAllRow": "Gratuit : toutes les réservations",
-  "tgcFreeBikesRow": "Gratuit : location de vélo"
+  "tgcFreeBikesRow": "Gratuit : location de vélo",
+  "cpkSearchNat": "Rechercher un pays",
+  "cpkSearchCc": "Rechercher un pays ou un indicatif",
+  "cpkNoMatch": "Aucun pays correspondant"
 }

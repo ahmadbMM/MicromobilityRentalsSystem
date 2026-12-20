@@ -20124,3 +20124,19 @@ body.view-staff #tab-community .tg-main{flex:1 1 auto;min-width:0;min-height:44p
 body.view-staff #tab-community .tg-main:hover .am-meta{text-decoration:underline;}
 body.view-staff #tab-community .tg-open{background:rgba(var(--green-rgb),.06);}
 @media (prefers-reduced-motion:reduce){body.view-staff #confirm-modal .n6q-ask-bar>span{transition:none;}}
+/* Search pop-up of the country, nationality and dial-code pickers (_cpkOpen, 2026-12-20). Centred in what the
+   screen shows, so a phone's keyboard does not cover it (the top and height follow visualViewport). */
+.cpk-back{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:10050;background:rgba(16,19,18,.5);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;animation:modalFadeIn .18s ease both;}
+.cpk{background:var(--s2);color:var(--text);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--r-tag,6px);width:min(92vw,400px);height:min(540px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35);}
+.cpk-head{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid rgba(var(--tint-rgb),.08);}
+.cpk-field{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--s3);border:1px solid rgba(var(--tint-rgb),.12);border-radius:var(--r-mark,3px);padding:0 10px;color:var(--muted);cursor:text;}
+.cpk-field:focus-within{border-color:var(--green);}
+.cpk-q{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-17,17px);padding:10px 0;outline:none;box-shadow:none;}
+.cpk-x{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--muted);font-size:var(--fs-26,26px);line-height:1;cursor:pointer;}
+.cpk-x:hover{color:var(--text);}
+.cpk-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 0;}
+.cpk-opt{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:none;border:0;border-radius:0;color:var(--text);font:inherit;font-size:var(--fs-15,15px);text-align:start;cursor:pointer;}
+.cpk-opt:hover,.cpk-opt.on{background:rgba(var(--tint-rgb),.07);}
+.cpk-opt[aria-selected="true"]{color:var(--green);font-weight:700;}
+.cpk-c{flex:none;color:var(--muted);font-variant-numeric:tabular-nums;}
+.cpk-none{padding:28px 16px;color:var(--muted);text-align:center;}

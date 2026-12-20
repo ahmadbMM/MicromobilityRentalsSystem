@@ -13724,5 +13724,8 @@
   "tgcFreeAdminOnly": "Admin lang ang makakapagpalit ng libreng sakay.",
   "tgcFreeGive": "Admin lang ang nagbibigay ng tag na may libreng sakay.",
   "tgcFreeAllRow": "Libre: bawat booking",
-  "tgcFreeBikesRow": "Libre: upa ng bisikleta"
+  "tgcFreeBikesRow": "Libre: upa ng bisikleta",
+  "cpkSearchNat": "Maghanap ng bansa",
+  "cpkSearchCc": "Maghanap ng bansa o code",
+  "cpkNoMatch": "Walang tumugmang bansa"
 }

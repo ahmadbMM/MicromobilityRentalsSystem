@@ -13724,5 +13724,8 @@
   "tgcFreeAdminOnly": "सिर्फ़ एडमिन मुफ़्त सवारी बदल सकता है।",
   "tgcFreeGive": "मुफ़्त सवारी वाला टैग सिर्फ़ एडमिन देते हैं।",
   "tgcFreeAllRow": "मुफ़्त: हर बुकिंग",
-  "tgcFreeBikesRow": "मुफ़्त: साइकिल किराया"
+  "tgcFreeBikesRow": "मुफ़्त: साइकिल किराया",
+  "cpkSearchNat": "देश खोजें",
+  "cpkSearchCc": "देश या कोड खोजें",
+  "cpkNoMatch": "कोई देश मेल नहीं खाता"
 }

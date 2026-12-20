@@ -13724,5 +13724,8 @@
   "tgcFreeAdminOnly": "Só um administrador pode mudar os passeios grátis.",
   "tgcFreeGive": "Uma etiqueta com passeios grátis só é dada por administradores.",
   "tgcFreeAllRow": "Grátis: todas as reservas",
-  "tgcFreeBikesRow": "Grátis: aluguer de bicicleta"
+  "tgcFreeBikesRow": "Grátis: aluguer de bicicleta",
+  "cpkSearchNat": "Pesquisar um país",
+  "cpkSearchCc": "Pesquisar um país ou indicativo",
+  "cpkNoMatch": "Nenhum país corresponde"
 }

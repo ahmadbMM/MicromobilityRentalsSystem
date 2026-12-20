@@ -13724,5 +13724,8 @@
   "tgcFreeAdminOnly": "صرف ایڈمن مفت سواریاں بدل سکتا ہے۔",
   "tgcFreeGive": "مفت سواریوں والا ٹیگ صرف ایڈمن دیتے ہیں۔",
   "tgcFreeAllRow": "مفت: ہر بکنگ",
-  "tgcFreeBikesRow": "مفت: سائیکل کرایہ"
+  "tgcFreeBikesRow": "مفت: سائیکل کرایہ",
+  "cpkSearchNat": "ملک تلاش کریں",
+  "cpkSearchCc": "ملک یا کوڈ تلاش کریں",
+  "cpkNoMatch": "کوئی ملک نہیں ملا"
 }
