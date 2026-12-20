@@ -137,4 +137,62 @@ test.describe('@staff:bookings A booking rider\'s applications', () => {
     await expect(dlg(page)).toBeVisible();
     expect(calls).toEqual(['staff_community_ask_changes:ca-amal', 'staff_learn_ask_changes:la-amal']);
   });
+
+  // The user, 2026-12-20: "add an approve and reject button there". A pending card is decided in the pop-up through the
+  // list's own dialogs; a decided one keeps only Ask for changes and Open in Applications.
+  test('a pending card has Approve and Reject (a sign-up: Set lesson time and Cancel sign-up); a decided one has neither', async ({ page }) => {
+    await boot(page);
+    await open(page, A); // Amal: community approved, learn to ride pending
+    await expect(dlg(page).locator('.bka-item[data-bka="ca"] :is(.bka-approve,.bka-reject)')).toHaveCount(0);
+    await expect(dlg(page).locator('.bka-item[data-bka="la"] .bka-sched')).toHaveText('Set lesson time');
+    await expect(dlg(page).locator('.bka-item[data-bka="la"] .bka-cancel')).toHaveText('Cancel sign-up');
+    await page.evaluate(`_bkaClose()`);
+    await open(page, B); // Badr: community pending
+    await expect(dlg(page).locator('.bka-item[data-bka="ca"] .bka-approve')).toHaveText('Approve');
+    await expect(dlg(page).locator('.bka-item[data-bka="ca"] .bka-reject')).toHaveText('Reject');
+  });
+
+  test('Approve: cancelled, the pop-up is back; approved, its message, then the pop-up with the card approved', async ({ page }) => {
+    await boot(page, { 'rpc:staff_community_approve': { ok: true, customer_id: 'cust-badr', existing: true } });
+    const calls: string[] = [];
+    page.on('request', (r) => { const m = /rpc\/(staff_community_\w+)/.exec(r.url()); if (r.method() === 'POST' && m) calls.push(m[1] + ':' + JSON.parse(r.postData() || '{}').p_id); });
+    await open(page, B);
+    const go = page.locator('#confirm-modal .ca-ap-go');
+    await dlg(page).locator('.bka-approve').click();
+    await expect(go).toBeVisible();
+    await expect(dlg(page)).toHaveCount(0);
+    await page.evaluate(`_caApClose()`);
+    await expect(dlg(page)).toBeVisible();
+    await dlg(page).locator('.bka-approve').click();
+    await go.click();
+    const msg = page.locator('#confirm-modal .ca-msg-box').filter({ has: page.locator('textarea') });
+    await expect(msg).toBeVisible();
+    await msg.locator('.ca-x').click();
+    await expect(dlg(page)).toBeVisible();
+    await expect(dlg(page).locator('.bka-item[data-bka="ca"] :is(.bka-approve,.bka-reject)')).toHaveCount(0);
+    expect(await page.evaluate(`S._caApps.find(a=>a.id==='ca-badr').status`)).toBe('approved');
+    expect(calls.filter((c) => c.startsWith('staff_community_approve'))).toEqual(['staff_community_approve:ca-badr']);
+  });
+
+  test('Reject a community application and cancel a learn-to-ride sign-up from the pop-up', async ({ page }) => {
+    await boot(page, { 'rpc:staff_community_decide': { ok: true }, 'rpc:staff_learn_decide': { ok: true } });
+    const calls: string[] = [];
+    page.on('request', (r) => { const m = /rpc\/(staff_(?:community|learn)_decide)/.exec(r.url()); if (r.method() === 'POST' && m) { const b = JSON.parse(r.postData() || '{}'); calls.push(`${m[1]}:${b.p_id}:${b.p_status}`); } });
+    await open(page, B);
+    await dlg(page).locator('.bka-reject').click();
+    await page.locator('#confirm-modal .ca-ap-go').click();
+    const msg = page.locator('#confirm-modal .ca-msg-box').filter({ has: page.locator('textarea') });
+    await expect(msg).toBeVisible();
+    await msg.locator('.ca-x').click();
+    await expect(dlg(page)).toBeVisible();
+    await expect(dlg(page).locator('.bka-reject')).toHaveCount(0);
+    await page.evaluate(`_bkaClose()`);
+    await open(page, A);
+    await dlg(page).locator('.bka-cancel').click();
+    await expect(dlg(page)).toHaveCount(0);
+    await page.locator('#confirm-modal .confirm-box .btn-red').click();
+    await expect(dlg(page)).toBeVisible();
+    await expect(dlg(page).locator('.bka-item[data-bka="la"] :is(.bka-sched,.bka-cancel)')).toHaveCount(0);
+    expect(calls).toEqual(['staff_community_decide:ca-badr:rejected', 'staff_learn_decide:la-amal:cancelled']);
+  });
 });
