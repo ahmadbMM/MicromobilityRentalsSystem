@@ -11,6 +11,9 @@ import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/s
 // 2026-12-10, the user: "for the friday ride i want it to under the micromobility experiences card and only people with the
 // tag to be able to register for it", then "don't add the bike step": everyone in Experiences sees it, its tag's holders
 // book it (fri_holder; the database's FRI_TAG, 20261210180000), member or not, own bikes, no charge, no required_tag_id.
+// 2026-12-20, the user: "let the friday ride be based on approval the same way the saturday social ride is ... and add 2
+// options 60km avg of 28km/h and 80km avg of 32km/h": needs_approval on every new date, and ride_group f60 | f80
+// (20261220120000), asked on a step of its own.
 
 const FR = '2099-12-04-fr';
 const SAT_MAP = 'https://maps.app.goo.gl/pdcMn1mGcCdabia7A?g_st=ic';
@@ -18,7 +21,7 @@ const FRI_MAP = 'https://maps.app.goo.gl/C9xTPm2dJPRsnoXk8?g_st=ic';
 const CORAL = 'rgb(194, 65, 12)';
 const fri = {
   id: FR, session_date: '2099-12-04', day: 'Friday', status: 'open', capacity: 500, created_at: 1,
-  event_kind: 'community', ride_kind: 'fri', needs_approval: false, hide_queue: true, spots: 500, open_to_all: false,
+  event_kind: 'community', ride_kind: 'fri', needs_approval: true, hide_queue: true, spots: 500, open_to_all: false,
   required_tag_id: null, paid_ride: false, price: null, title: null, meet_url: SAT_MAP,
   bike_slots: '{"_time":"06:00 - 06:30"}',
 };
@@ -60,8 +63,8 @@ test.describe('@customer:fri Friday Ride', () => {
         party:_isGroupRide(s),max:_maxRiders(s),feat:_featured(s),exp:_evMatch(s,'community'),ev:_evOf(s),km:_rideKm(s),
         time:sessionTime(s),where:_venueName(s),map:_ownMapUrl(s),noCount:_wcNoCount(s),show:_infoShowSess(s)};})()`);
     expect(k).toEqual({
-      kind: 'fri', bike: false, approval: false, groups: false, gathers: true, party: true, max: 2, feat: false, exp: true,
-      ev: 'community', km: 0, time: 'Gathering 6 AM · Start 6:30 AM', where: 'Meeting point', map: SAT_MAP, noCount: true, show: true,
+      kind: 'fri', bike: false, approval: true, groups: true, gathers: true, party: true, max: 2, feat: false, exp: true,
+      ev: 'community', km: 60, time: 'Gathering 6 AM · Start 6:30 AM', where: 'Meeting point', map: SAT_MAP, noCount: true, show: true,
     });
     await expect(page.locator('#land-events .hx-x.ev-fri')).toHaveCount(1);
     expect(await page.evaluate(`_featLand().some(s=>s.id==='${FR}')`)).toBe(false);
@@ -128,6 +131,33 @@ test.describe('@customer:fri Friday Ride', () => {
   });
 });
 
+test.describe('@customer:fri Friday Ride options', () => {
+  test('a holder picks 60 or 80 km on its own step, and the review says which', async ({ page }) => {
+    await custBoot(page, true, true);
+    await page.evaluate(`selectEvent('community')`);
+    await page.locator('#tab-register .sess-card.ev-fri').click();
+    await expect.poll(() => page.evaluate('S.selSession')).toBe(FR);
+    expect(await page.evaluate(`(()=>{const s=allSessions().find(x=>x.id==='${FR}');return [_regSteps(s).includes(2),_rgList(s),_rgFor(s,'beg'),_rgFor(s,'f60'),_rideKm(s,'f80')];})()`))
+      .toEqual([true, ['f60', 'f80'], false, true, 80]);
+    await page.evaluate(`S.regStep=2;renderRegister()`);
+    const pills = page.locator('#reg-group-wrap [data-rg]');
+    await expect(pills).toHaveCount(2);
+    await expect(pills.nth(0)).toContainText('Avg 28 km/h');
+    await expect(pills.nth(0)).toContainText('60 km');
+    await expect(pills.nth(1)).toContainText('Avg 32 km/h');
+    await expect(pills.nth(1)).toContainText('80 km');
+    await expect(page.locator('#reg-group-wrap .type-info-btn')).toHaveCount(0); // no picture sheet
+    await expect(page.locator('#tab-register .sr-route')).toHaveCount(0); // the Saturday route is not drawn
+    await page.locator('#fr-next').click();
+    await expect(page.locator('#reg-group-wrap [data-group-err]')).toHaveText(/group/i);
+    expect(await page.evaluate('S.regStep')).toBe(2);
+    await pills.nth(1).click();
+    await page.locator('#fr-next').click();
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(3);
+    await expect(page.locator('#tab-register .cu-rv-grp')).toHaveText('Avg 32 km/h · 80 km');
+  });
+});
+
 test.describe('@staff:sessions Friday Ride', () => {
   test('the new session form saves it for everyone to see, free, no required_tag_id', async ({ page }) => {
     await staffBoot(page, { sessions: [sat] });
@@ -137,7 +167,9 @@ test.describe('@staff:sessions Friday Ride', () => {
     await expect(page.locator('#tab-sessions .ss-hint', { hasText: 'Friday ride' })).toContainText('Friday Ride tag');
     await expect(page.locator('#ns-spots')).toHaveValue('500');
     await expect(page.locator('#ns-map')).toHaveValue(FRI_MAP);
-    await expect(page.locator('#newSessKm-all')).toHaveValue('60');
+    await expect(page.locator('#newSessKm-all')).toHaveCount(0);
+    await expect(page.locator('#newSessKm-f60')).toHaveValue('60');
+    await expect(page.locator('#newSessKm-f80')).toHaveValue('80');
     await expect(page.locator('#ns-route')).toHaveCount(0);
     expect(await page.evaluate(`[S.newSessStartTime,S.newSessEndTime,_nsComm(),_nsSeats(),_nsKind(),_sessIdSuffix('fri')]`)).toEqual(['05:30', '06:00', true, true, 'fri', '-fr']);
     const posts: Record<string, unknown>[] = [];
@@ -146,8 +178,8 @@ test.describe('@staff:sessions Friday Ride', () => {
     await page.evaluate(`addSession()`);
     await expect.poll(() => posts.length).toBe(1);
     expect(posts[0]).toMatchObject({ id: '2099-12-11-fr', capacity: 500, spots: 500, event_kind: 'community', ride_kind: 'fri',
-      required_tag_id: null, open_to_all: false, paid_ride: false, needs_approval: false, hide_queue: true, title: null,
-      meet_url: FRI_MAP, bike_slots: '{"_time":"05:30 - 06:00","_km":{"all":60}}' });
+      required_tag_id: null, open_to_all: false, paid_ride: false, needs_approval: true, hide_queue: true, title: null,
+      meet_url: FRI_MAP, bike_slots: '{"_time":"05:30 - 06:00","_km":{"f60":60,"f80":80}}' });
     expect(posts[0].price ?? null).toBeNull();
   });
 
@@ -160,7 +192,7 @@ test.describe('@staff:sessions Friday Ride', () => {
       S.editSessTitle='';S.editSessMapUrl='${SAT_MAP}';S.editSessTotal=500;saveSessionEdit()`);
     await expect.poll(() => writes.some((w) => w.includes('required_tag_id')), { timeout: 6000 }).toBe(true);
     const ce = writes.map((w) => JSON.parse(w)).find((w) => 'required_tag_id' in w);
-    expect(ce).toMatchObject({ required_tag_id: null, open_to_all: false, needs_approval: false });
+    expect(ce).toMatchObject({ required_tag_id: null, open_to_all: false, needs_approval: true });
     const kind = writes.map((w) => JSON.parse(w)).find((w) => 'ride_kind' in w);
     expect(kind).toMatchObject({ ride_kind: 'fri', paid_ride: false });
   });
