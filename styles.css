@@ -413,10 +413,12 @@
        Sign in" - a sentence with a link, as other sites do it, not a box (the owner, 2026-09-28); all
        of it green and 16px, the link bold, centred over the Google and Apple buttons (the owner, 2026-09-28). */
     .auth-sub.has-switch{margin-bottom:8px;}
-    .auth-switch{margin:0 0 18px;font-size:var(--fs-17,16px);font-weight:600;line-height:1.5;color:var(--green-d);text-align:center;}
-    .auth-switch-link{background:none;border:none;padding:0;color:var(--green-d);font:inherit;font-weight:700;cursor:pointer;text-underline-offset:2px;}
-    .auth-switch-link:hover{text-decoration:underline;}
-    .auth-switch-link:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:var(--r-mark,2px);}
+    .auth-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:8px;row-gap:2px;width:100%;min-height:56px;margin:0 0 18px;padding:10px 16px;border:1.5px solid var(--green-d);border-radius:var(--r-ctl,12px);background:color-mix(in srgb,var(--green-d) 8%,transparent);color:var(--green-d);font:inherit;font-size:var(--fs-17,16px);font-weight:600;line-height:1.4;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s;}
+    .auth-switch:hover{background:color-mix(in srgb,var(--green-d) 14%,transparent);}
+    .auth-switch:active{background:color-mix(in srgb,var(--green-d) 20%,transparent);}
+    .auth-switch:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+    .auth-switch-head{color:var(--ink-2,inherit);font-weight:600;}
+    .auth-switch-link{display:inline-flex;align-items:center;gap:4px;color:var(--green-d);font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;}
     .auth-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
     /* First name + last name side by side; stack them on very narrow phones. */
     .auth-namerow{display:flex;gap:10px;}
@@ -9636,7 +9638,7 @@ body:not(.view-staff) .rg-ends{display:flex;justify-content:space-between;margin
    --ink-4 (2.4:1 on paper) is for dots and lines only; text takes --ink-3 (about 5:1). */
 body:not(.view-staff) .addon-qty button{width:44px;height:44px;border-radius:var(--r-ctl);font-size:var(--fs-17);}
 body:not(.view-staff) .sess-about{display:inline-flex;align-items:center;min-height:44px;padding-block:0;bottom:0;}
-body:not(.view-staff) .auth-switch-link{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px;}
+body:not(.view-staff) .auth-switch{font-size:var(--fs-17,16px);} /* the generic button rule above sets inherit */
 body:not(.view-staff) .gate-out{min-height:44px;}
 body:not(.view-staff) .cr-err{margin:10px 0 0;}
 body:not(.view-staff) .cr-err:empty{display:none;}

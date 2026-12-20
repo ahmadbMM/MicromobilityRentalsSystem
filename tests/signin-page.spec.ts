@@ -4,7 +4,7 @@ import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 // A signed-out visitor's two pages (the owner, 2026-09-28): Sign in at / and Create account at
 // /signup, each named by its title, with a plain line right above the Google and Apple buttons for
 // the visitor on the wrong one - "New to MicroMobility? Create account", "Already have an account?
-// Sign in" - a sentence with a link, not a box. The old Log In / Sign Up tabs are gone. All Supabase
+// Sign in" - since 2026-12-20 one outlined button, the whole line clickable. The old Log In / Sign Up tabs are gone. All Supabase
 // traffic is stubbed.
 
 const at = (page: Page) => { const u = new URL(page.url()); return u.pathname + u.search; };
@@ -22,26 +22,27 @@ test('Sign in is the first page: its title, and the line above the form that lea
   await expect(page.locator('.auth-title')).toHaveText('Sign in');
   await expect(page.locator('.auth-sub')).toHaveCount(0); // no line under the title (the user, 2026-11-09)
   await expect(page.locator('.auth-tab')).toHaveCount(0);
-  await expect(bar(page)).toHaveText('New to MicroMobility? Create account');
-  await expect(bar(page).locator('button')).toHaveText('Create account');
+  await expect(bar(page)).toHaveText('New to MicroMobility?Create account');
+  await expect(bar(page).locator('.auth-switch-link')).toHaveText('Create account');
   await expect(page.locator('.auth-submit')).toHaveText('Sign in');
-  // the line sits right on top of the form (Google and Apple are gone, 2026-11-09), plain text: no border, no background
+  // the line sits right on top of the form (Google and Apple are gone, 2026-11-09). Since 2026-12-20 the
+  // whole line is ONE button in an outlined, tinted box (the user: "more distinguishable and clear and
+  // for it all to be clickable"), 17px, centred, at least 44px tall
   expect(await page.evaluate(`!!document.querySelector('#auth-modal .auth-switch').nextElementSibling.querySelector('#a-identifier')`)).toBe(true);
-  expect(await bar(page).evaluate((el) => { const c = getComputedStyle(el); return [c.borderTopWidth, c.backgroundColor]; })).toEqual(['0px', 'rgba(0, 0, 0, 0)']);
-  // the whole sentence is green (the link's own ink), 17px (the scale's step since the token sweep, 2026-12-08; it was 16px) and centred
-  expect(await bar(page).evaluate((el) => { const c = getComputedStyle(el); return [c.color === getComputedStyle(el.querySelector('button')!).color, c.fontSize, c.textAlign]; })).toEqual([true, '17px', 'center']);
+  expect(await bar(page).evaluate((el) => el.tagName)).toBe('BUTTON');
+  expect(await bar(page).evaluate((el) => { const c = getComputedStyle(el); return [c.borderTopWidth !== '0px', c.backgroundColor !== 'rgba(0, 0, 0, 0)', c.fontSize, c.textAlign, el.getBoundingClientRect().height >= 44]; })).toEqual([true, true, '17px', 'center', true]);
   // arriving does not ring the link as if it were picked
   expect(await page.evaluate('document.activeElement === document.body')).toBe(true);
 });
 
 test('Create account has its own address; Back returns to Sign in, and the line there leads back', async ({ page }) => {
   await open(page);
-  await bar(page).locator('button').click();
+  await bar(page).click();
   await expect(page.locator('.auth-title')).toHaveText('Create account');
   await expect(page.locator('.auth-sub')).toHaveCount(0);
   expect(at(page)).toBe('/signup');
-  await expect(bar(page)).toHaveText('Already have an account? Sign in');
-  await expect(bar(page).locator('button')).toHaveText('Sign in');
+  await expect(bar(page)).toHaveText('Already have an account?Sign in');
+  await expect(bar(page).locator('.auth-switch-link')).toHaveText('Sign in');
   await expect(page.locator('.auth-submit')).toHaveText('Create account');
   await expect(page.locator('#a-first')).toBeVisible();
 
@@ -51,7 +52,7 @@ test('Create account has its own address; Back returns to Sign in, and the line 
   await page.goForward();
   await expect(page.locator('.auth-title')).toHaveText('Create account');
 
-  await bar(page).locator('button').click();
+  await bar(page).click();
   await expect(page.locator('.auth-title')).toHaveText('Sign in');
   expect(at(page)).toBe('/');
 });
@@ -60,13 +61,13 @@ test('/signup opens Create account straight away, and a language kept in the add
   await open(page, '/signup?lang=ar');
   await expect(page.locator('.auth-title')).toHaveText('إنشاء حساب');
   await expect(bar(page)).toContainText('لديك حساب بالفعل؟');
-  await expect(bar(page).locator('button')).toHaveText('تسجيل الدخول');
+  await expect(bar(page).locator('.auth-switch-link')).toHaveText('تسجيل الدخول');
   expect(at(page)).toBe('/signup?lang=ar');
 });
 
 test('Forgot password is reached from Sign in and leaves the address at /', async ({ page }) => {
   await open(page, '/signup');
-  await bar(page).locator('button').click();
+  await bar(page).click();
   await page.evaluate(`switchAuthMode('forgot')`);
   await expect(bar(page)).toHaveCount(0);
   expect(at(page)).toBe('/');

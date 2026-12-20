@@ -7740,7 +7740,9 @@ function renderAuthModal(){
   // Sign in and Create account are two pages (the owner, 2026-09-28), each named by its title, with a
   // plain line, centred right above the form, for the visitor on the wrong one (no box, 2026-09-28):
   // "New to MicroMobility? Create account" (its own address, /signup), "Already have an account? Sign in".
-  const _switchBar=(head,to,label)=>`<p class="auth-switch">${head} <button type="button" class="auth-switch-link" data-auth-to="${to}" data-on-click="${_on("switchAuthMode",to)}">${label}</button></p>`;
+  // The whole line is one button in an outlined box with an arrow, not a sentence with only its last
+  // words a link (the user, 2026-12-20: "more distinguishable and clear and for it all to be clickable").
+  const _switchBar=(head,to,label)=>`<button type="button" class="auth-switch" data-auth-to="${to}" data-on-click="${_on("switchAuthMode",to)}"><span class="auth-switch-head">${head}</span><span class="auth-switch-link">${label}${_cuIc('go',18,1)}</span></button>`;
 
   if(isForgot){
     // No self-service reset (the owner, 2026-10-07): an email and a phone number were all it took to
