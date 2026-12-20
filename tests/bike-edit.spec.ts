@@ -170,7 +170,7 @@ test('an empty fleet still starts at one', async ({ page }) => {
 // day it entered service.
 const SPEC = {
   id: 'src', name: 'R--9001-M', size: 'M', type: 'Road', status: 'in-use',
-  colors: ['#03ff89', '#111111'], color_names: ['Green', 'Black'], frame_type: 'Carbon',
+  colors: ['#03ff89', '#111111'], color_names: ['Green', 'Black'], frame_type: 'Aluminum',
   bike_number: 9001, brand: 'TREK', model: 'Domane', groupset: 'SHIMANO 105', speeds: 22,
   rental_price: 75, wheel_size: '700c', brake_type: 'Disc', weight_kg: 9.4,
   in_service_date: '2023-01-05',
@@ -201,7 +201,7 @@ test('cloning a bike carries its specs and takes the next free number', async ({
   expect(f.size).toBe('M');
   expect(f.colors).toEqual(['#03ff89', '#111111']);
   expect(f.colorNames).toEqual(['Green', 'Black']);
-  expect(f.frame).toBe('Carbon');
+  expect(f.frame).toBe('Aluminum');
   expect(f.brand).toBe('TREK');
   expect(f.model).toBe('Domane');
   expect(f.groupset).toBe('SHIMANO 105');
@@ -213,7 +213,7 @@ test('cloning a bike carries its specs and takes the next free number', async ({
 
   // ...and the three things that identify one bike did not
   expect(f.num).toBe('9002');                     // 9001 is taken, so the next one along
-  expect(f.name).toBe('R-C-9002-M');              // the name follows the number
+  expect(f.name).toBe('R-AL-9002-M');              // the name follows the number
   expect(f.custom).toBe(false);                   // so it keeps following it while the form is open
   expect(f.start).toBe(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }));
 
@@ -241,11 +241,11 @@ test('the clone form saves as a new bike and leaves the original alone', async (
   const w = writes[0];
   expect(w.id).not.toBe('src');          // a new row, not an edit of the one cloned
   expect(w.bike_number).toBe(9002);
-  expect(w.name).toBe('R-C-9002-M');
+  expect(w.name).toBe('R-AL-9002-M');
   expect(w.status).toBe('available');    // however the original was sitting
   expect(w.brand).toBe('TREK');
   expect(w.groupset).toBe('SHIMANO 105');
-  expect(w.frame_type).toBe('Carbon');
+  expect(w.frame_type).toBe('Aluminum');
 });
 
 // A dropdown that cannot show the value it holds writes null over it. The bike's groupset is
