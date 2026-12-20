@@ -171,7 +171,7 @@ test.describe('@staff:sessions Friday Ride', () => {
     await expect(page.locator('#newSessKm-f60')).toHaveValue('60');
     await expect(page.locator('#newSessKm-f80')).toHaveValue('80');
     await expect(page.locator('#ns-route')).toHaveCount(0);
-    expect(await page.evaluate(`[S.newSessStartTime,S.newSessEndTime,_nsComm(),_nsSeats(),_nsKind(),_sessIdSuffix('fri')]`)).toEqual(['05:30', '06:00', true, true, 'fri', '-fr']);
+    expect(await page.evaluate(`[S.newSessStartTime,S.newSessEndTime,_nsComm(),_nsSeats(),_nsKind(),_sessIdSuffix('fri')]`)).toEqual(['06:30', '07:00', true, true, 'fri', '-fr']);
     const posts: Record<string, unknown>[] = [];
     page.on('request', (r) => { if (r.url().includes('/rest/v1/sessions') && r.method() === 'POST') { try { posts.push(r.postDataJSON()); } catch { /* */ } } });
     await page.locator('#ns-date').fill('2099-12-11');
@@ -179,7 +179,7 @@ test.describe('@staff:sessions Friday Ride', () => {
     await expect.poll(() => posts.length).toBe(1);
     expect(posts[0]).toMatchObject({ id: '2099-12-11-fr', capacity: 500, spots: 500, event_kind: 'community', ride_kind: 'fri',
       required_tag_id: null, open_to_all: false, paid_ride: false, needs_approval: true, hide_queue: true, title: null,
-      meet_url: FRI_MAP, bike_slots: '{"_time":"05:30 - 06:00","_km":{"f60":60,"f80":80}}' });
+      meet_url: FRI_MAP, bike_slots: '{"_time":"06:30 - 07:00","_km":{"f60":60,"f80":80}}' });
     expect(posts[0].price ?? null).toBeNull();
   });
 
