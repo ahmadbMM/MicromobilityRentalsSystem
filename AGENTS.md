@@ -7219,10 +7219,10 @@ the Sessions section's head (`.ss-bpr`, beside Customize). Names `_bpr*`, keys `
   and stamps `bikes.check_due_at/_why/_case`; the bike's last two rated rides both low on the bike set `bikes.off_floor_at/_why`
   and status `maintenance` (only from available or check). `staff_bike_check_clear(p_bike)` (Workshop change) clears both and
   puts a bike Care took off the floor back to available. The new bikes columns are granted like every bikes column.
-- **Holds** (trigger `_care_on_insert`, before insert): S12, a case with `hold_armed` (cause not_booked or size, or remedy
-  'hold') from the last 60 days holds a bike on the customer's next waiting booking (`to_reserve`, `queue_entries.care_hold_case`,
-  the case's promise "Hold a <type> <size>", `hold_entry`). A05: a rider whose only done ride was in the last 120 days gets
-  `to_reserve` + `queue_entries.xp_second_hold` on the second booking (once). The booking's own type is held, never changed.
+- **Holds: removed 2026-12-20** (migration 20261220150000; the user: "remove the system that automatically holds and reserves
+  bikes without the staff doing so"). The trigger `_care_on_insert` (S12 armed case, A05 first-timer's second ride) is dropped,
+  live marks were cleared and `care_cases.hold_armed` is all false. No bike is held unless staff hold it (Reserve bike, To be
+  reserved, Set aside). Do not bring back any automatic `to_reserve`. `care_hold_case` / `xp_second_hold` stay as history only.
 - **A01**: a booking turning done with no rating writes one Updates row (push_outbox tag `care-rate-<session>`, key `carerate`
   or `carerate_s`, url `/my-bookings?rate=<entry>`). **A04**: a reply saved by staff writes a `carereply` row (body = reply).
   `customer_care_mine(p_id, p_token)` answers a plain array: reply, an unkept promise, an unused code (`remedy_code`).
