@@ -64,8 +64,8 @@ test.describe('@bh14 s16 money, outbox and tags', () => {
     await bootStaff(page);
     const inserts = await page.evaluate(`(async()=>{
       await Promise.resolve(renderCommunity&&renderCommunity());
-      const i=document.createElement('input');i.id='tag-name';i.value='Night Owls';document.body.appendChild(i);
-      S.tagEdit={};let n=0;const realFrom=sb.from.bind(sb);
+      S.tagEdit={};S._tgd=null;_tgDraft(S.tagEdit).name='Night Owls'; // the editor's draft holds the name (tag settings, 2026-12-20)
+let n=0;const realFrom=sb.from.bind(sb);
       sb.from=t=>{const q=realFrom(t);if(t==='tags'){const ri=q.insert.bind(q);q.insert=r=>{n++;return ri(r);};}return q;};
       await Promise.all([saveTag(),saveTag()]);
       sb.from=realFrom;

@@ -574,6 +574,8 @@ with expected(fname, want_definer, note) as (values
   ('staff_set_vip',             true,  'gives or takes the VIP tag past the guard on customer_tags; is_staff()-checked, PIN and the manager rule'),
   ('staff_set_default_pay',     true,  'writes customers.default_pay past customers_admin_cols; admins and managers, PIN and the manager rule'),
   ('_vip_tag_guard',            true,  'trigger: refuses a desk account''s own write of the VIP tag (is_staff/is_admin read staff)'),
+  ('_tags_admin_guard',         false, 'trigger: invoker on purpose, current_user must be the caller''s role; admins only change id/slug/locked/auto_grant and settings.give (20261220170000)'),
+  ('_tag_give_guard',           false, 'trigger: invoker on purpose, as _tags_admin_guard; only an admin gives or takes a tag whose settings.give is admin (20261220170000)'),
   ('_tag_audit_row',            true,  'trigger: writes audit_log for every customer_tags change; audit_log has no write policy for anyone'),
   ('_default_pay_insert_guard', true,  'trigger: refuses a desk account''s insert of an account already on the house'),
   ('_house_insert_guard',       true,  'trigger: refuses a desk account''s insert of a ride on the house over the limit; calls _promo_valid and _fare_now, revoked'),

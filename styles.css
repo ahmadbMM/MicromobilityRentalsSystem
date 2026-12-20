@@ -12951,6 +12951,25 @@ html[data-staff-theme="dark"] .dip-mk{box-shadow:inset 0 0 0 1px rgba(255,255,25
 html[data-staff-theme="dark"] .dip-row{--pro-c:#6f9bf0;}
 body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).pro-row:not(.pro-nt):not(.inf-row):not(.food-row):not(.fwk-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:var(--pro-c);}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).pro-row:not(.pro-nt):not(.inf-row):not(.food-row):not(.fwk-row):not(.cm-row-mark):not(.bdf-row) .rider-name{color:var(--pro-cn);}
+/* Tags staff made (tags.settings, 2026-12-20): each one's colours come from a stylesheet the page builds (_proSync, .cx…-mk
+   and .cx…-row); these are the shared parts. The editor: the mark grid, the switches, and a preview drawn from the draft. */
+.cx-mk .pro-wd{letter-spacing:.02em;}
+.am-chip .cx-mk{display:inline-flex;vertical-align:-3px;}
+.tgx-ed .tgx-h{margin:18px 0 6px;font-weight:600;}
+.tgx-lbl{display:block;margin-bottom:6px;color:var(--text-muted,inherit);}
+.tgx-marks{display:flex;flex-wrap:wrap;gap:6px;}
+.tgx-mark{display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;padding:0;border:1px solid var(--border,#d0d5dd);border-radius:var(--sf-r-xs);background:var(--surface,#fff);color:var(--text);cursor:pointer;}
+.tgx-mark .pro-ico{width:18px;height:18px;}
+.tgx-mark.active{border-color:var(--accent,#0c7a3d);box-shadow:inset 0 0 0 1px var(--accent,#0c7a3d);}
+.tgx-sw .am-meta{display:block;margin-top:2px;}
+.tgx-list{margin-top:14px;}
+.tgx-shows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 16px;}
+.tgx-pv{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:6px 0 4px;padding:10px 12px;border:1px dashed var(--border,#d0d5dd);border-radius:var(--sf-r-xs);}
+.tgx-pv-row{display:inline-flex;align-items:center;}
+.tgx-pv-nm{font-weight:600;}
+.tgx-pv-tint{color:var(--tgx-nm);}
+.pro-mk.tgx-pv-mk{width:auto;min-width:20px;padding:0 4px;box-sizing:border-box;background:var(--pv-bg);color:var(--pv-fg);box-shadow:var(--pv-sh);}
+.am-chip .tgx-pv-mk{margin-inline:0 4px;height:16px;min-width:16px;padding:0 3px;}
 /* Tapping a tag's mark or chip opens its name and description (_tagInfo, 2026-11-18), above any dialog it sits in. */
 [data-tag-tap]{cursor:pointer;}
 .tag-info-bd{z-index:var(--z-tag-info);}

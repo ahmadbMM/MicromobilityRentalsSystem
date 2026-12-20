@@ -708,6 +708,38 @@ edge and a lighter band `#6f9bf0` on the dark theme). A `PRO_TAGS` row (`k` dip,
 `proDip`) shown as Doctor and PIF are (`acct`, `nt`, `np`); it carries no company (no `cos`).
 tests/diplomat-tag.spec.ts.
 
+## Tag settings (2026-12-20, migration 20261220170000)
+
+The user: "in the tags page i want you to make as customizable as possible, for example add a show it in reports button and
+other things you ask me when you create tags for me". `tags.settings` (jsonb object, `{}` by default) is what the Tags page's
+editor (`_tagEditForm`, draft `S._tgd`, saved by `saveTag`) writes; a key left out keeps what the tag did before.
+- `show` {book, acct, tint, filt, rep, print}: the mark after the name on bookings / check-in / scanner, beside the account's
+  name, the holder's name in the tag's colour on Bookings, a Bookings and People filter, the reports (account report column,
+  section, tags chart and tags column, the session report's tiles), the printed sheets. `_tgShow(tg,k)`; defaults
+  `_tgShowDef` (a work tag's PRO_TAGS flags acct / nt / np, else all on but tint). The rest of a built-in tag's places
+  (Community, VIP, Influencer ...) are built in: the editor offers them `rep` only.
+- A tag staff made (`_tgCustom`: not locked, not auto-granted, not built in, no TAG_BRANDS row) also gets `ar` (Arabic name,
+  `_tgName`), `mark` (`TGX_ICONS` key, `letters` with `wd`, or `none`), `fin` (solid / outline / dark), `cos` + `cosLabel`
+  (a list its holders pick from, PIF's way: `customer_tags.note`). Once its settings were saved (`_tgCustomSet`), `_proSync`
+  gives it a PRO_TAGS row of its own (`k`/`rk` `cx<id>`, `sf` `sfCx<id>`, `am` `amCx<id>`, words through `_TGW`, which `t()`
+  asks last) after the built-in rows (`PRO_BASE`), and its colours a constructed stylesheet (`.cx<id>-mk`, `.cx<id>-row`; CSSOM,
+  the CSP allows no `<style>`). `_proSync` runs when `S.tags` is a new array: every PRO_TAGS reader calls it first. On paper
+  (report.css) a made tag's mark is outlined in black.
+- `dur` (a TG_DAYS key): the grant dialog opens on Temporary with it. `give` 'admin': `_tagsPickable` leaves it out for
+  everyone else; in the database `_tag_give_guard` (customer_tags, invoker) refuses a non-admin's give or take and
+  `_tags_admin_guard` a non-admin's change of `settings.give` or a new tag made admin-only. SECURITY DEFINER functions pass.
+- `free` ('bikes' | 'all', migration 20261220180000; the user: "add free rides as a tag setting too"): a holder's bookings
+  on the house on VIP's terms (bike rentals only: a bike session, never Own) or VVIP's (every booking). One rule, both sides:
+  `_tag_free(customer)` feeds `_tag_house` (so `_apply_default_pay`, `customer_create_booking`, `customer_booking_update`,
+  `_house_earned` follow) and `customer_profile.default_pay` ('house' / 'vip', so the rider's app and the website price it
+  free); client `_tgFree(tid)`, `_houseTier(c)` (VIP tier or a free tag's) in `_custHouseFor` and the grant/take paths
+  (`_houseTid`, `_vipChanged`). Not offered on VIP/VVIP themselves. An archived tag gives nothing. Money is an admin's:
+  only an admin sets `free` (`_tags_admin_guard`), and a tag with free rides is admins-only to give or take
+  (`_tag_give_guard`, `_tgAdminOnly`). Changing it on the Tags page re-prices the holders' live bookings (`saveTag`).
+  Road Carbon stays hidden for the VIP tags only.
+- The report builder's lists are `_accColsAll()` / `_accSectsAll(o)` / `_accXKeys()` (the static lists less what `rep` or
+  `filt` turned off, plus the made tags' rows). tests/tag-settings.spec.ts.
+
 ## Tapping a tag shows its name and description (2026-11-18)
 
 The user: "make clicking on a tag from staff shows the name and description of it". `_tagTap(id)` adds
