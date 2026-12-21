@@ -65582,9 +65582,9 @@ function _rtaHtml(){
   const P=_pt();if(P.people===null&&!P.busy&&!P.loadErr)_ptLoad();
   const T=_tm();if(!T.more&&!T.busy&&!R.tmAsked){R.tmAsked=1;_tmLoad();}
   const w=_editOk('queue');
-  const nav=`<div class="rta-nav"><button type="button" class="btn-sm btn-muted" aria-label="${esc(t('rtaPrev'))}" data-on-click="${_on('_rtaWk',-1)}"><span aria-hidden="true">‹</span></button>
+  const nav=`<div class="rta-nav"><span class="rta-wkg"><button type="button" class="btn-sm btn-muted" aria-label="${esc(t('rtaPrev'))}" data-on-click="${_on('_rtaWk',-1)}"><span aria-hidden="true">‹</span></button>
     <strong class="rta-wk">${esc(shortDate(a))} – ${esc(shortDate(b))}</strong>
-    <button type="button" class="btn-sm btn-muted" aria-label="${esc(t('rtaNext'))}" data-on-click="${_on('_rtaWk',1)}"><span aria-hidden="true">›</span></button>
+    <button type="button" class="btn-sm btn-muted" aria-label="${esc(t('rtaNext'))}" data-on-click="${_on('_rtaWk',1)}"><span aria-hidden="true">›</span></button></span>
     <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_rtaWk',0)}"${R.wk?'':' disabled'}>${t('rtaThisWeek')}</button>
     ${w?`<button type="button" class="btn-sm btn-secondary rta-copy" data-on-click="${_on('_rtaCopy')}">${t('rtaCopy')}</button>`:''}</div>`;
   const list=wk.length?wk.map(s=>_rtaCard(s,w)).join(''):_emptyState(t('rtaNone'));

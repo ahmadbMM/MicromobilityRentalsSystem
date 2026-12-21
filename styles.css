@@ -8352,8 +8352,10 @@ body.view-staff .tmx-fold{flex:1;min-width:0;display:grid;grid-template-columns:
 body.view-staff .tmx-fold .art-chev{color:var(--muted);transition:transform .15s;}
 body.view-staff .tmx-fold[aria-expanded="true"] .art-chev{transform:rotate(180deg);}
 body.view-staff .tmx-who{display:flex;flex-direction:column;min-width:0;}
-body.view-staff .tmx-who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-body.view-staff .tmx-who .tm-mail{font-size:var(--sf-fs-xs);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* plaintext: a Latin name or email in Arabic is cut at its end, not its start */
+body.view-staff .tmx-who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;}
+body.view-staff .tmx-who .tm-mail{unicode-bidi:plaintext;font-size:var(--sf-fs-xs);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+:is(html[dir="rtl"]) body.view-staff .tmx-who :is(strong,.tm-mail){text-align:right;}
 body.view-staff .tmx-role,body.view-staff .tmx-last{font-size:var(--sf-fs-sm);color:var(--muted);min-width:0;}
 body.view-staff .tmx-k{display:none;}
 body.view-staff .tmx-flags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:40%;}
@@ -12381,6 +12383,8 @@ body:not(.view-staff) .mch-x:is(#_x,*){margin:-10px;}
   body.view-staff table.t-cards:is(#_x,*) td[data-label]:not([data-label=""])::before{content:attr(data-label);flex:0 1 auto;max-width:45%;
     font-size:var(--staff-fs-sm);font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);}
   :is(html[lang="ar"],html[lang="ur"]) body.view-staff table.t-cards:is(#_x,*) td[data-label]::before{letter-spacing:0;text-transform:none;}
+  /* a cell carrying the "Not on the rota" chip keeps its short label whole (no "Ri" / "de") */
+  body.view-staff table.t-cards:is(#_x,*) td[data-label]:has(> .rta-mk)::before{flex-shrink:0;overflow-wrap:normal;}
   body.view-staff :is(.table-wrapper,.an-scroll-x,.an-scroll-x-touch,.vendor-tbl):has(> table.t-cards){overflow-x:visible;border:none;background:none;border-radius:0;}
 }
 /* UX round 2026-12-08 (staff lists). The phone card rule above (table.t-cards) now also carries the money, report,
@@ -20039,6 +20043,9 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .tm-views .rta-n{display:inline-block;min-width:18px;margin-inline-start:6px;padding:0 6px;border-radius:var(--sf-r-pill);background:rgba(var(--tint-rgb),.08);font-size:.8em;line-height:18px;text-align:center}
 .rta-nav,.tpy-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
 .rta-nav .rta-copy{margin-inline-start:auto}
+/* the two week arrows stay either side of the dates when the row wraps (a long Arabic date) */
+.rta-wkg{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.rta-wkg .rta-wk{min-width:0}
 .rta-list{display:flex;flex-direction:column;gap:10px}
 .rta-s,.rta-tn-s{border:1px solid var(--line,#e5e7eb);border-radius:var(--sf-r-card);padding:10px}
 .rta-tn-s+.rta-tn-s{margin-top:8px}
@@ -20046,12 +20053,14 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .rta-when{color:var(--muted,#5b6472);font-size:var(--sf-fs-sm)}
 .rta-role{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
 .rta-rl{min-width:72px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted,#5b6472)}
-.rta-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:var(--sf-r-pill);background:rgba(var(--green-rgb),.1)}
-.rta-chip bdi{white-space:nowrap}
-.rta-chip .rta-rs{width:auto;min-height:32px;font-size:var(--sf-fs-sm)}
-.rta-x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:var(--sf-r-pill);background:transparent;color:inherit;cursor:pointer}
+.rta-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0;box-sizing:border-box;padding:2px 4px 2px 10px;border-radius:var(--sf-r-pill);background:rgba(var(--green-rgb),.1)}
+/* a long name ends in an ellipsis inside the chip, so the role select and the remove button stay on the card (UX sweep 2026-12-20) */
+.rta-chip bdi{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rta-chip .rta-rs{width:auto;min-width:0;max-width:100%;min-height:32px;font-size:var(--sf-fs-sm)}
+.rta-x{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:var(--sf-r-pill);background:transparent;color:inherit;cursor:pointer}
 .rta-x:hover{background:rgba(var(--tint-rgb),.1)}
 .rta-add{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.rta-add select{min-width:0;max-width:100%}
 .rta-err:empty{display:none}
 .rta-sum ul,.rta-tn-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .rta-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
