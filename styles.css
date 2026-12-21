@@ -9761,6 +9761,7 @@ body:not(.view-staff) .hub-bar span{display:block;height:100%;width:var(--w,0);b
 body:not(.view-staff) .hub-lbl{display:block;font-weight:600;margin:10px 0 4px;}
 body:not(.view-staff) #tab-members input.search-input{display:block;width:100%!important;max-width:none;min-height:44px;padding:8px 14px;font-size:var(--fs-17);background:var(--card);border:1px solid var(--line-3);border-radius:var(--r-ctl);color:var(--ink);box-sizing:border-box;}
 body:not(.view-staff) .hub-wide{width:100%;margin-top:10px;min-height:44px;}
+body:not(.view-staff) .hub-card > .hub-wide:first-child{margin-top:0;}
 body:not(.view-staff) .hub-photo{margin:0 0 14px;background:var(--card);border:1px solid transparent;border-radius:var(--r-card);box-shadow:var(--pl-1);overflow:hidden;color:var(--ink);}
 body:not(.view-staff) .hub-photo img{display:block;width:100%;min-height:120px;height:auto;background:var(--line);}
 body:not(.view-staff) .hub-photo figcaption{padding:10px 12px;}
@@ -18563,6 +18564,11 @@ body.svy-open{overflow:hidden;}
 .svy-box{display:flex;flex-direction:column;width:min(96vw,560px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden;
   background:var(--s2);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--r-ctl,14px);animation:modalSlideUp .18s ease;}
 .svy-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);}
+/* The survey's close mark is a 44px target with no browser button frame on the rider side (UX sweep 2026-12-20) */
+body:not(.view-staff) .svy-head .svy-x{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;margin:-10px;margin-inline-start:0;padding:0;
+  border:0;border-radius:var(--r-ctl,8px);background:transparent none;color:var(--muted);font-size:var(--fs-22,22px);line-height:1;cursor:pointer;}
+body:not(.view-staff) .svy-head .svy-x:hover{color:var(--ink);background:rgba(var(--tint-rgb),.06);}
+body:not(.view-staff) .svy-head .svy-x:focus-visible{outline:2px solid var(--accent,#16a34a);outline-offset:-2px;}
 .svy-title{margin:0;font-size:var(--fs-20,19px);font-weight:800;line-height:1.25;}
 .svy-prog{padding:10px 16px 0;}
 .svy-count{font-size:var(--fs-13,13px);font-weight:700;color:var(--ink-2);}
