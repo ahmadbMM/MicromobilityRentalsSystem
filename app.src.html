@@ -7891,7 +7891,7 @@ function renderAuthModal(){
               <div class="cu-fg-sub">${t('forgotWaSub')}</div>
         </div>
         <a class="btn-primary auth-submit" href="https://wa.me/${FORGOT_PW_WA}?text=${encodeURIComponent(t('forgotWaText'))}" target="_blank" rel="noopener noreferrer">${t('forgotWaBtn')}</a>
-        <div class="cu-fg-sub" dir="ltr">+${FORGOT_PW_WA.slice(0,3)} ${FORGOT_PW_WA.slice(3,5)} ${FORGOT_PW_WA.slice(5,8)} ${FORGOT_PW_WA.slice(8)}</div>
+        <div class="cu-fg-sub cu-fg-num" dir="ltr">+${FORGOT_PW_WA.slice(0,3)} ${FORGOT_PW_WA.slice(3,5)} ${FORGOT_PW_WA.slice(5,8)} ${FORGOT_PW_WA.slice(8)}</div>
         <div class="cu-back-row">
           <button class="cu-back-btn" data-on-click="${_on("switchAuthMode","login")}">${_cuIc('back',16,1)} ${t('backToLogin')}</button>
         </div>`;
@@ -7924,8 +7924,8 @@ function renderAuthModal(){
       <form id="auth-form" class="auth-form" novalidate data-on-submit="${_on("_authSubmit",_EV,"signup")}">
       ${_refParked()?`<div class="auth-note" role="status">${esc(t('refSignupNote'))}</div>`:''}
       <div class="auth-namerow">
-        <div class="auth-field"><label for="a-first">${t('firstName')}</label><input id="a-first" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="given-name" placeholder="${t('phFirstName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
-        <div class="auth-field"><label for="a-last">${t('lastName')}</label><input id="a-last" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="family-name" placeholder="${t('phLastName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
+        <div class="auth-field"><label for="a-first">${t('firstName')} &nbsp;<span class="cu-req">*</span></label><input id="a-first" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="given-name" placeholder="${t('phFirstName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
+        <div class="auth-field"><label for="a-last">${t('lastName')} &nbsp;<span class="cu-req">*</span></label><input id="a-last" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="family-name" placeholder="${t('phLastName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
       </div>
       <div class="auth-field"><label id="sgn-lbl">${t('genderLabel')} &nbsp;<span class="cu-req">*</span></label>
         <div class="cu-gender-row" id="sgn-row" role="group" aria-labelledby="sgn-lbl">

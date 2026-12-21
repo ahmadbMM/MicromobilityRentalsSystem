@@ -452,8 +452,8 @@
     #rn-ask .cu-ask-news-title{font-size:var(--fs-15,15px);font-weight:800;margin:14px 0 4px;}
     #rn-ask .cu-ask-notice{font-size:var(--fs-13,13px);color:var(--muted);line-height:1.55;margin-bottom:4px;}
     #rn-ask .cu-ask-title{margin:0 0 8px;}
-    #auth-modal .cu-back-btn{background:transparent none;border:none;color:var(--muted);font-size:var(--fs-12,12px);font-weight:700;cursor:pointer;font-family:var(--font-body);}
-    #auth-modal .cu-back-row{text-align:center;margin-top:12px;}
+    #auth-modal .cu-back-btn{background:transparent none;border:none;color:var(--muted);font-size:var(--fs-12,12px);font-weight:700;cursor:pointer;font-family:var(--font-body);display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;}
+    #auth-modal .cu-back-row{text-align:center;margin-top:4px;}
     #auth-modal .cu-c-mutedl,#rn-ask .cu-c-mutedl{color:var(--muted-l);}
     #auth-modal .cu-c-text,#rn-ask .cu-c-text{color:var(--text);}
     #rn-ask .cu-err-mt6{color:var(--red);font-size:var(--fs-13,12.5px);font-weight:700;margin-top:6px;}
@@ -463,6 +463,8 @@
     #auth-modal .cu-fg-ok{background:rgba(var(--green-rgb),.06);border:1px solid rgba(var(--green-rgb),.2);border-radius:var(--r-mark,4px);padding:12px 16px;font-size:var(--fs-13,13px);font-weight:600;margin-bottom:16px;}
     #auth-modal .cu-fg-pending{background:var(--s1);border:1px solid var(--border);border-radius:var(--r-mark,4px);padding:12px 16px;font-size:var(--fs-13,13px);font-weight:600;margin-bottom:16px;color:var(--muted-l);}
     #auth-modal .cu-fg-sub{font-size:var(--fs-13,13px);color:var(--muted-l);line-height:1.7;}
+    #auth-modal .cu-fg-num{text-align:center;margin-top:8px;}
+    #auth-modal a.auth-submit{text-decoration:none;display:flex;align-items:center;justify-content:center;}
     #auth-modal .cu-forgot-link{background:transparent none;border:none;color:var(--green);font-size:var(--fs-12,11px);font-weight:700;cursor:pointer;font-family:var(--font-body);padding:0;}
     #auth-modal .cu-g-female{background:rgba(255,126,182,.18);border-color:#ff7eb6;color:#ff7eb6;}
     #auth-modal .cu-g-male{background:rgba(var(--blue-rgb),.18);border-color:#4aa8f8;color:#4aa8f8;}
@@ -476,6 +478,8 @@
     #auth-modal .cu-tick-box,#rn-ask .cu-tick-box{width:20px;height:20px;flex:none;border-radius:var(--r-mark,5px);border:2px solid rgba(var(--tint-rgb),.2);background:transparent none;display:flex;align-items:center;justify-content:center;margin-top:1px;}
     #auth-modal .cu-tick-lbl,#rn-ask .cu-tick-lbl{font-size:var(--fs-13,13px);font-weight:600;line-height:1.45;}
     #auth-modal .cu-tick-row,#rn-ask .cu-tick-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:6px 0 10px;user-select:none;}
+    #auth-modal .cu-tick-row,#rn-ask .cu-tick-row{min-height:44px;align-items:center;}
+    #auth-modal .cu-tick-row .cu-tick-box,#rn-ask .cu-tick-row .cu-tick-box{margin-top:0;}
     #rn-ask .cu-w100{width:100%;}
     #auth-modal .cu-w100-mt10{width:100%;margin-top:10px;}
     #auth-modal .cu-w100-mt14{width:100%;margin-top:14px;}
@@ -9208,7 +9212,7 @@ html[dir="rtl"] body:not(.view-staff) :is(.phone-cc,input[type="tel"],input[type
 body:not(.view-staff) .qty-btn{width:44px;height:44px;border-radius:var(--r-ctl);border:1px solid var(--line-2);background:var(--card);color:var(--ink);}
 body:not(.view-staff) .qty-btn:disabled{color:var(--ink-4);border-color:var(--line);cursor:default;} /* + at the account's limit (XG14) */
 body:not(.view-staff) .qty-val{min-width:32px;text-align:center;font-size:var(--fs-17);font-weight:700;}
-body:not(.view-staff) #auth-modal .cu-forgot-link{min-height:44px;padding:0 4px;font-size:var(--fs-13);font-weight:600;color:var(--go);}
+body:not(.view-staff) #auth-modal .cu-forgot-link{min-height:44px;padding:0 4px;margin-block:-14px;margin-inline-end:-4px;font-size:var(--fs-13);font-weight:600;color:var(--go);}
 
 /* ── Wizard: stepper, footer hint, price box ────────────────────────────────────────────────────── */
 /* the steps as a progress bar (round two): the step's name and "Step 1 of 3" over a bar that fills a share per step */
