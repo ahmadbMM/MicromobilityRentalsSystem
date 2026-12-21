@@ -20140,3 +20140,26 @@ body.view-staff #tab-community .tg-open{background:rgba(var(--green-rgb),.06);}
 .cpk-opt[aria-selected="true"]{color:var(--green);font-weight:700;}
 .cpk-c{flex:none;color:var(--muted);font-variant-numeric:tabular-nums;}
 .cpk-none{padding:28px 16px;color:var(--muted);text-align:center;}
+
+/* ── Who a ride suits (2026-12-21): the level line on a ride's cards, its meter, and the session forms' Level block ── */
+.lvl-line{display:flex;align-items:center;gap:6px;min-width:0;font-size:var(--fs-13);font-weight:600;line-height:1.3;}
+.lvl-line bdi{min-width:0;overflow-wrap:anywhere;}
+.lvl-meter{display:inline-flex;align-items:flex-end;gap:2px;flex:none;height:12px;vertical-align:-1px;}
+.lvl-meter i{display:block;width:3px;background:currentColor;opacity:.25;}
+.lvl-meter i:nth-child(1){height:4px}.lvl-meter i:nth-child(2){height:6px}.lvl-meter i:nth-child(3){height:8px}.lvl-meter i:nth-child(4){height:10px}.lvl-meter i:nth-child(5){height:12px}
+.lvl-meter i.on{opacity:1;}
+.ev-info-facts dd .lvl-meter,.lvl-chips .lvl-meter{margin-inline-end:6px;}
+body:not(.view-staff) .sess-card-lvl{margin-top:4px;color:var(--ink-2);}
+.feat-lvl{margin-top:2px;color:var(--ink-2);}
+.feat-yg .feat-lvl{color:var(--yg-ink-2);}.feat-fh .feat-lvl{color:var(--fh-milk);}.feat-kt .feat-lvl{color:var(--kt-ink-2);}.feat-tp .feat-lvl{color:var(--tp-ink-2);}
+body:not(.view-staff) .hx-x-l{margin-top:2px;font-weight:500;opacity:.92;}
+body:not(.view-staff) .osd-hero-l{margin-top:4px;font-size:var(--fs-14);opacity:.92;}
+.lvl-fld{border:1px solid var(--line,#e5e5e5);border-radius:var(--sf-r-card);padding:10px 14px;}
+.lvl-fld>summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;}
+.lvl-fld[open]>summary{margin-bottom:6px;}
+.lvl-grp{border:0;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line,#e5e5e5);min-width:0;}
+.lvl-grp-h{font-weight:600;padding:0;margin-bottom:4px;}
+.lvl-copy{margin:2px 0 8px;}
+.lvl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;}
+.lvl-chips .toggle-btn{display:inline-flex;align-items:center;}
+.lvl-cards{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;}
