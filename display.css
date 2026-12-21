@@ -13,10 +13,10 @@ body.tv-road{--area:var(--road);}
 
 /* header (the board, the user's pick 2026-11-28; sizes in vw of a 1920 screen: 1vw = 19.2 px) */
 .tv-top{display:flex;align-items:stretch;justify-content:space-between;gap:1.7vw;}
-.tv-area{display:flex;align-items:center;gap:1.35vw;padding:.95vw 1.7vw;border-radius:1.15vw;background:var(--area);color:#04140c;flex:0 0 auto;}
-.tv-area-en{font-size:2.9vw;font-weight:800;line-height:1;}
-.tv-area-ar{font-size:2.3vw;font-weight:700;line-height:1.1;padding-left:1.35vw;border-left:.16vw solid rgba(4,20,12,.35);}
-.tv-mid{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.2vw;}
+.tv-area{display:flex;align-items:center;gap:1.35vw;padding:.95vw 1.7vw;border-radius:1.15vw;background:var(--area);color:#04140c;flex:0 1 auto;min-width:0;}
+.tv-area-en{font-size:2.4vw;font-weight:800;line-height:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tv-area-ar{font-size:1.9vw;font-weight:700;line-height:1.1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:1.35vw;border-left:.16vw solid rgba(4,20,12,.35);}
+.tv-mid{flex:1 1 auto;min-width:12vw;display:flex;flex-direction:column;justify-content:center;gap:.2vw;}
 .tv-sess{font-size:1.55vw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tv-sub{font-size:1.35vw;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tv-side{display:flex;align-items:center;gap:1.55vw;flex:0 0 auto;}
