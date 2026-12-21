@@ -232,14 +232,14 @@ function _dbdArrow(r) {
 function _dbdRowHtml(r, unit) {
   return `<li class="dbd-row${r.mine ? ' mine' : ''}"><span class="dbd-r">${esc(String(r.r))}</span>
       <bdi class="dbd-nm">${r.medal ? _dbdMedal(r.medal, 'dbd-medal') : ''}<span class="dbd-nmt">${esc(r.name || _dT('member'))}</span>${r.mine ? ` <span class="dbd-you">${esc(_dT('you'))}</span>` : ''}</bdi>
-      <span class="dbd-km" dir="ltr">${esc(_dbdFig(unit, r.v, r.km))}</span><span class="dbd-mvc">${_dbdArrow(r)}</span></li>`;
+      <span class="dbd-km" dir="auto">${esc(_dbdFig(unit, r.v, r.km))}</span><span class="dbd-mvc">${_dbdArrow(r)}</span></li>`;
 }
 // The podium: places 1 to 3 (shared places keep their number), gold, silver and bronze with the number on the medal.
 function _dbdPodHtml(P, unit) {
   return `<ol class="dbd-pod" aria-label="${esc(_dT('podium'))}">${P.map((r, i) => `<li class="dbd-pod-${i + 1}${r.mine ? ' mine' : ''}">
       <span class="dbd-pmd dbd-pmd-${Math.min(3, Math.max(1, Number(r.r) || 1))}" aria-hidden="true">${esc(String(r.r))}</span><span class="sr-only">#${esc(String(r.r))}</span>
       <bdi class="dbd-pnm">${esc(r.name || _dT('member'))}</bdi>${r.mine ? `<span class="dbd-you">${esc(_dT('you'))}</span>` : ''}
-      <span class="dbd-pfig" dir="ltr">${esc(_dbdFig(unit, r.v, r.km))}</span>${_dbdArrow(r)}</li>`).join('')}</ol>`;
+      <span class="dbd-pfig" dir="auto">${esc(_dbdFig(unit, r.v, r.km))}</span>${_dbdArrow(r)}</li>`).join('')}</ol>`;
 }
 function _dbdBoardHtml(hit) {
   if (!hit) return `<div class="dbd-wait" role="status"></div>`;
@@ -269,7 +269,7 @@ function _dbdMeHtml(c, hit) {
   const off = me.member === false ? _dT('onlyMembers') : _dT(unit === 'km' ? 'offKm' : unit === 'sat' ? 'offSat' : 'offRides');
   return `<section class="dbd-me${ranked ? ' on' : ''}" aria-labelledby="dbd-me-h"><h3 id="dbd-me-h" class="dbd-me-h">${esc(_dT('yourPlace'))}</h3>
       ${ranked ? `<div class="dbd-me-top"><div class="dbd-me-place"><span class="dbd-me-r">#${esc(String(me.r))}</span>${_dbdArrow(me)}${D.b === 'longest' && M && M.medal ? _dbdMedal(M.medal, 'dbd-medal') : ''}</div>
-        <div class="dbd-me-km" dir="ltr">${esc(_dbdFig(unit, me.v, me.km))}</div></div>${next ? `<p class="dbd-next">${esc(next)}</p>` : ''}` : `<p class="dbd-note">${esc(off)}</p>`}
+        <div class="dbd-me-km" dir="auto">${esc(_dbdFig(unit, me.v, me.km))}</div></div>${next ? `<p class="dbd-next">${esc(next)}</p>` : ''}` : `<p class="dbd-note">${esc(off)}</p>`}
       ${ranked || kmB ? `<div class="dbd-acts">
         ${ranked ? `<button type="button" class="btn-primary" data-on-click="${_on('_dbdShare')}">${_cuIc('share', 16)}<span>${esc(_dbdW('share', 'Share'))}</span></button>` : ''}
         ${kmB ? `<button type="button" class="btn-secondary" data-on-click="${_on('_dbdClaimOpen')}">${_cuIc('plus', 16)}<span>${esc(_dT('add'))}</span></button>` : ''}
@@ -280,7 +280,7 @@ function _dbdClaimsHtml(c) {
   if (!L.length) return '';
   const st = (x) => x.source === 'staff' ? _dT('stStaff') : x.status === 'approved' ? _dT('stOk') : x.status === 'declined' ? _dT('stNo') : _dT('stWait');
   return `<div class="dbd-mine"><h3 class="dbd-h">${esc(_dT('mine'))}</h3><ul class="dbd-cl">${L.map((x) => `<li class="dbd-ci st-${esc(x.source === 'staff' ? 'staff' : x.status)}">
-      <div class="dbd-ci-t"><b dir="ltr">${esc(_dbdKm(x.km))}</b> <span>${esc(x.kind === 'total' ? _dT('kTotal') : _dT('kRide'))}</span></div>
+      <div class="dbd-ci-t"><b dir="auto">${esc(_dbdKm(x.km))}</b> <span>${esc(x.kind === 'total' ? _dT('kTotal') : _dT('kRide'))}</span></div>
       <div class="dbd-ci-d">${esc(!x.d ? _dT('noDate') : x.kind === 'total' && x.from ? _bdgDay(x.from + 'T12:00:00Z') + ' – ' + _bdgDay(x.d + 'T12:00:00Z') : _bdgDay(x.d + 'T12:00:00Z'))}</div>
       <div class="dbd-ci-s"><span class="dbd-pill">${esc(st(x))}</span>${x.reply ? ` <bdi class="dbd-reply">${esc(x.reply)}</bdi>` : ''}${x.status === 'pending' && x.source === 'claim' ? ` <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_dbdWithdraw', x.id)}">${esc(_dT('withdraw'))}</button>` : ''}</div>
     </li>`).join('')}</ul></div>`;
