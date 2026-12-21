@@ -29235,7 +29235,7 @@ function _lkReviewHtml(sess){
   }
   const row=q=>{
     const left=Math.max(0,Number(o.left&&o.left[q])||0),on=p===q,full=!on&&left<1;
-    return`<div class="addon-row lk-rv-row${on?' sel':''}${full?' lk-full':''}">
+    return`<div class="addon-row lk-rv-row${on?' sel':''}${full?' lk-full':''}${full?'':' cu-ad-tap'}"${full?'':` data-on-click="${_on('_lkRowTap',_EV,_EL,on?'':q)}"`}>
       <button type="button" id="reg-lk-${q}" class="addon-check${on?' on':''}" role="radio" aria-checked="${on}"${full?' disabled':''} data-on-click="${_on("_lkRegPick",on?'':q)}" aria-label="${esc(_lkPeriodTxt(q))}">${on?_cuIc('tick',14):''}</button>
       <div class="cu-f1-min0"><div class="cu-ad-name"><bdi>${esc(_lkPeriodTxt(q))}</bdi>${full?` <span class="lk-rv-full">${t('lkFull')}</span>`:''}</div></div>
       <bdi class="cu-ad-price">${esc(_sar(q==='both'?o.both:o.one))}</bdi>
@@ -29277,6 +29277,8 @@ function _lkTermsOpen(){
 }
 function _lkTermsClose(){const m=document.getElementById('lk-terms');if(m){m.style.display='none';m.innerHTML='';}const r=S._lkTermsRet;S._lkTermsRet=null;if(r&&r.focus)try{r.focus();}catch(_){}}
 function _on__lkTermsBg(event,el){if(event.target===el)_lkTermsClose();}
+// a tap anywhere on a locker time row picks it, as the add-on rows above it do (the tick box alone is 22px)
+function _lkRowTap(ev,el,p){const b=ev.target.closest('button,a,input,[role="button"]');if(b&&b!==el)return;_lkRegPick(p);}
 function _lkRegPick(p){S.regLocker=p||'';S.regLockerCodes=[];renderRegister();try{const b=document.getElementById('reg-lk-'+(p||'early'))||document.getElementById('reg-lk-pm');if(b)b.focus({preventScroll:true});}catch(_){}}
 function _lkRegDoor(c){
   const a=_lkRegPicks().slice(),i=a.indexOf(c);if(i>=0)a.splice(i,1);else a.push(c);S.regLockerCodes=a;renderRegister();try{const d=document.getElementById('lk-d-'+c);if(d)d.focus({preventScroll:true});}catch(_){}
