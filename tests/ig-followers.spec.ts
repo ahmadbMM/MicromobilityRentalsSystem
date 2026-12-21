@@ -49,9 +49,9 @@ test.describe('@staff:community instagram followers', () => {
   test('rows show the count for the current handle only, and a typed number is saved', async ({ page }) => {
     const calls = await staff(page, () => ({ ok: false, skipped: 'not configured' }));
     await expect(row(page, 'c1').locator('.ig-chip')).toHaveText('12.4k followers');
-    await expect(row(page, 'c2').locator('.ig-chip')).toHaveCount(0); // a count or nothing on the row (people round, 2026-12-17): the ⋯ takes one
+    await expect(row(page, 'c2').locator('.ig-chip')).toHaveText('Followers'); // no count yet: the button under the handle takes one (2026-12-22)
     await expect(row(page, 'c3').locator('.ig-chip')).toHaveCount(0); // no Instagram, no chip
-    await expect(row(page, 'c4').locator('.ig-chip')).toHaveCount(0); // counted for hadi.old
+    await expect(row(page, 'c4').locator('.ig-chip')).toHaveText('Followers'); // counted for hadi.old, not the handle on file
     // Opening Accounts asked once for the accounts that are due.
     await expect.poll(() => calls.filter((c) => c.stale === true).length).toBe(1);
     expect(calls[0].staffToken).toBe('spec-token');
@@ -82,7 +82,7 @@ test.describe('@staff:community instagram followers', () => {
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1].method()).toBe('DELETE');
     expect(sent[1].url()).toContain('customer_id=eq.c2');
-    await expect(row(page, 'c2').locator('.ig-chip')).toHaveCount(0);
+    await expect(row(page, 'c2').locator('.ig-chip')).toHaveText('Followers');
   });
 
   test('Check now shows what Instagram counted, and says when it cannot count an account', async ({ page }) => {
@@ -104,7 +104,7 @@ test.describe('@staff:community instagram followers', () => {
     await page.evaluate(`_igOpen('c4')`);
     await modal(page).getByRole('button', { name: 'Check now' }).click();
     await expect(modal(page)).toContainText("Instagram can't count this account");
-    await expect(row(page, 'c4').locator('.ig-chip')).toHaveCount(0);
+    await expect(row(page, 'c4').locator('.ig-chip')).toHaveText('Followers');
   });
 
   test('a database without the table draws no chips', async ({ page }) => {

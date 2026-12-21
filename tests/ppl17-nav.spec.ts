@@ -85,8 +85,6 @@ test.describe('@staff:people people round: nav', () => {
     await expect(lina.locator('.am-c-rn')).toContainText('1');
     await expect(lina.locator('.am-c-lr')).not.toContainText('—');
     await expect(lina.locator('.n6p-stage')).toHaveText('First rides');
-    // no "Followers" without a number
-    await expect(lina.locator('.ig-chip')).toHaveCount(0);
     // Member is a filter: the members only
     await page.evaluate(`_amFilter('amMember','yes')`);
     await expect(view.locator('#am-cust-rows .am-row')).toHaveCount(1);

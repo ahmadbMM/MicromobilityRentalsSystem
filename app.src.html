@@ -92303,7 +92303,7 @@ function _amSocCell(c){
   if(!nets.length)return'<span class="am-none">—</span>';
   const [[n0,l0],...rest]=nets;
   const icons=rest.map(([net,lbl])=>`<a class="am-soc-ic" href="${_socUrl(net,v[net])}" target="_blank" rel="noopener noreferrer" title="${esc(t(lbl))}: ${net==='linkedin'?'':'@'}${esc(v[net])}" aria-label="${esc(t(lbl))} ${esc(v[net])}${t('opensNewTab')}">${_SOC_SVG[net]}</a>`).join('');
-  const ig=_igRow(c)&&_igRow(c).followers!=null?_igChipHtml(c):''; // a count or nothing (people round, item 13); the ⋯ takes one
+  const ig=_igChipHtml(c); // the count, or Followers to take one (the user, 2026-12-22: "return the instagram followers button that was under the usernames in people page")
   return`<div class="am-soc-top">${_socLinkHtml(n0,l0,v[n0])}${icons}</div>${ig?`<div class="am-soc-ig">${ig}</div>`:''}`;
 }
 // The rider's profile photo beside the name on Accounts and Members (the owner, 2026-10-23: "add the customers' profile
