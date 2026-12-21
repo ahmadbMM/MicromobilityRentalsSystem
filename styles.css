@@ -5640,6 +5640,9 @@ body.fix-open{overflow:hidden;}
 .tsz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .tsz-grid.tsz-none{grid-template-columns:repeat(4,minmax(0,1fr));}
 .tsz-grid .tsz-b{min-height:44px;padding-inline:6px;}
+/* "Not set" wraps inside its quarter cell instead of pushing the picked dot out of the chip */
+.tsz-grid .tsz-b{white-space:normal;overflow-wrap:anywhere;line-height:1.15;}
+.tsz-grid .toggle-btn.tsz-b.active::before{margin-inline-end:4px;}
 .tsz-step{margin-bottom:12px;}
 .tsz-rv{font-weight:600;}
 .acc-tsz .tsz-grid{margin-top:6px;}
@@ -9191,7 +9194,8 @@ body:not(.view-staff) .type-badge{border-radius:var(--r-tag);font-weight:600;}
 /* 44px touch areas and no type under 12px (XG17, 2026-12-01): the "i" beside a bike type (it was 36 wide), the members
    pop-up's close mark (20 x 22), the review's type badge (11px) */
 body:not(.view-staff) .type-pick>.type-info-btn{flex:0 0 44px;width:44px;}
-body:not(.view-staff) #confirm-modal .cm-box .chrome-xt{flex:none;min-width:44px;min-height:44px;margin:-10px;margin-inline-start:0;}
+/* and the same 44px close mark on every confirmDialog() pop-up (its box has no .cm-box: it was 20 x 22) */
+body:not(.view-staff) #confirm-modal :is(.cm-box,.confirm-box) .chrome-xt{flex:none;min-width:44px;min-height:44px;margin:-10px;margin-inline-start:0;}
 body:not(.view-staff) #confirm-modal .tk-acts-dlg .chrome-xt{flex:none;min-width:44px;min-height:44px;margin:-10px;margin-inline-start:0;display:inline-flex;align-items:center;justify-content:center;}
 body:not(.view-staff) #tab-register .type-badge{font-size:var(--fs-12);}
 /* Ride kinds wear the brand's colours, not a framework's defaults (violet-600, orange-700) */
@@ -9685,7 +9689,7 @@ body:not(.view-staff) .ref-code span{font-size:var(--fs-13);color:var(--ink-2);}
 body:not(.view-staff) .ref-code strong{font-size:var(--fs-26);font-weight:800;letter-spacing:.08em;color:var(--ink);font-variant-numeric:tabular-nums;}
 body:not(.view-staff) .ref-btns{display:flex;gap:10px;margin:12px 0 0;}
 body:not(.view-staff) .ref-btns button{flex:1 1 0;min-height:48px;}
-body:not(.view-staff) .ref-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0;}
+body:not(.view-staff) .ref-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0;}
 body:not(.view-staff) .ref-stats div{display:flex;flex-direction:column-reverse;gap:2px;padding:10px;border-radius:var(--r-ctl);background:var(--go-wash);}
 body:not(.view-staff) .ref-stats dt{font-size:var(--fs-12);color:var(--ink-2);overflow-wrap:anywhere;}
 body:not(.view-staff) .ref-stats dd{margin:0;font-size:var(--fs-20);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
