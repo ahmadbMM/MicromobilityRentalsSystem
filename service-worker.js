@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-a6ea9be01a';
+const CACHE = 'mmcq-ebe1dd93a0';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -22,17 +22,17 @@ const shellPage = (p) => p === '/' || p === '/index.html' || (APP_ROUTE.test(p) 
 // The staff half of the app rides in the shell on every host but the live customer one, so the
 // desk opens offline and after a deploy the new file is already on the device; its own hash is in
 // the name (the build stamps it), so a new build is a new entry and the old one just ages out.
-const STAFF_JS = './staff.js?v=3ed99f23c7';
+const STAFF_JS = './staff.js?v=13ef648d3c';
 // The page's own script and stylesheet (2026-10-01: out of the page into files named by their hash).
 // The shell cannot open offline without them. styles.css is the whole stylesheet the staff loader
 // adds over app.css, so it rides with staff.js.
 // The staff half's parts (staff-parts/, 2026-10-01): the build stamps the list, each by its hash.
-const STAFF_PARTS = ["./staff-parts/analytics.js?v=fa6c722195","./staff-parts/community.js?v=f7b272545c","./staff-parts/bikes.js?v=ded50fb442","./staff-parts/cashier.js?v=ed01d808b8","./staff-parts/catalog.js?v=84e45f5b96","./staff-parts/inventory.js?v=8e78799549","./staff-parts/website.js?v=188398a975","./staff-parts/history.js?v=0afed93664","./staff-parts/wallet.js?v=4ec1848058","./staff-parts/workshop.js?v=9bc3276e5f","./staff-parts/ambassadors.js?v=d5ccb09342","./staff-parts/messages.js?v=4f6f538123","./staff-parts/volunteers.js?v=27506cbf26","./staff-parts/vendors.js?v=e296a61d53","./staff-parts/sessions.js?v=aa75c21eb5","./staff-parts/lockers.js?v=9211891da9","./staff-parts/ask.js?v=cbf42c7c9a","./staff-parts/chat.js?v=f9ed109b21","./staff-parts/codeacc.js?v=dbfa129f35","./staff-parts/bikeprice.js?v=c963ea798a","./staff-parts/satride.js?v=4f8d76f024","./staff-parts/surveys.js?v=0968639d36","./staff-parts/merch.js?v=219aad555c","./staff-parts/custombike.js?v=0524bb9f96","./staff-parts/care.js?v=09ddfd3854","./staff-parts/cx.js?v=e7d03c9992","./staff-parts/forgotpw.js?v=c3a2c89714","./staff-parts/safety.js?v=ba5fba2d06","./staff-parts/testimonials.js?v=5808c2679a","./staff-parts/market.js?v=8c1e725f10","./staff-parts/store.js?v=f7a8355fa4","./staff-parts/sela.js?v=a476ff7fcd","./staff-parts/vlap.js?v=af30b938ff","./staff-parts/imports.js?v=db96f3cce4","./staff-parts/team.js?v=d12180abd8","./staff-parts/settings.js?v=b2609de575","./staff-parts/fleet.js?v=8054f31556","./staff-parts/money.js?v=638205c66e","./staff-parts/desk.js?v=c58220f4a1","./staff-parts/deskq.js?v=506d3ad638","./staff-parts/kiosk.js?v=10ebf7ce45","./staff-parts/deposits.js?v=30978c8cca","./staff-parts/remind.js?v=612b907d27","./staff-parts/announce.js?v=bdda0adc75","./staff-parts/peopleapps.js?v=db6e567639","./staff-parts/peoplemore.js?v=db757526c7","./staff-parts/sessreport.js?v=da60c1e5a2","./staff-parts/reports.js?v=8d66470904","./staff-parts/door.js?v=c113294042"];
+const STAFF_PARTS = ["./staff-parts/analytics.js?v=fa6c722195","./staff-parts/community.js?v=f7b272545c","./staff-parts/bikes.js?v=ded50fb442","./staff-parts/cashier.js?v=ed01d808b8","./staff-parts/catalog.js?v=84e45f5b96","./staff-parts/inventory.js?v=8e78799549","./staff-parts/website.js?v=188398a975","./staff-parts/history.js?v=0afed93664","./staff-parts/wallet.js?v=4ec1848058","./staff-parts/workshop.js?v=9bc3276e5f","./staff-parts/ambassadors.js?v=d5ccb09342","./staff-parts/messages.js?v=4f6f538123","./staff-parts/volunteers.js?v=27506cbf26","./staff-parts/vendors.js?v=e296a61d53","./staff-parts/sessions.js?v=5f1ee61db9","./staff-parts/lockers.js?v=9211891da9","./staff-parts/ask.js?v=cbf42c7c9a","./staff-parts/chat.js?v=f9ed109b21","./staff-parts/codeacc.js?v=dbfa129f35","./staff-parts/bikeprice.js?v=c963ea798a","./staff-parts/satride.js?v=4f8d76f024","./staff-parts/surveys.js?v=0968639d36","./staff-parts/merch.js?v=219aad555c","./staff-parts/custombike.js?v=0524bb9f96","./staff-parts/care.js?v=09ddfd3854","./staff-parts/cx.js?v=e7d03c9992","./staff-parts/forgotpw.js?v=c3a2c89714","./staff-parts/safety.js?v=ba5fba2d06","./staff-parts/testimonials.js?v=5808c2679a","./staff-parts/market.js?v=8c1e725f10","./staff-parts/store.js?v=f7a8355fa4","./staff-parts/sela.js?v=a476ff7fcd","./staff-parts/vlap.js?v=af30b938ff","./staff-parts/imports.js?v=db96f3cce4","./staff-parts/team.js?v=d12180abd8","./staff-parts/settings.js?v=b2609de575","./staff-parts/fleet.js?v=8054f31556","./staff-parts/money.js?v=638205c66e","./staff-parts/desk.js?v=c58220f4a1","./staff-parts/deskq.js?v=506d3ad638","./staff-parts/kiosk.js?v=10ebf7ce45","./staff-parts/deposits.js?v=30978c8cca","./staff-parts/remind.js?v=612b907d27","./staff-parts/announce.js?v=8952999405","./staff-parts/peopleapps.js?v=db6e567639","./staff-parts/peoplemore.js?v=db757526c7","./staff-parts/sessreport.js?v=da60c1e5a2","./staff-parts/reports.js?v=8d66470904","./staff-parts/door.js?v=c113294042"];
 // The rider parts (rider-parts/, 2026-12-08): each one-off event's booking step, ticket block and skin, out of
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
 const RIDER_PARTS = ["./rider-parts/blood.js?v=e4ccd6c09e","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=62606f3707","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=4917add6f0","./rider-parts/ktri.css?v=2da9e827f1","./rider-parts/ktbus.js?v=ea5a62d1e3","./rider-parts/more.js?v=4e524efbfb","./rider-parts/more.css?v=3715e43168","./rider-parts/snd.css?v=6e26415abd","./rider-parts/selfci.js?v=ae33f7315d","./rider-parts/privacy.js?v=063fa260df"];
-const APP_JS = './app.js?v=ba164c5ff1';
+const APP_JS = './app.js?v=13748cf4b3';
 const APP_CSS = './app.css?v=3a436ac128';
 const SHELL = [
   SHELL_KEY,
@@ -41,7 +41,7 @@ const SHELL = [
   ...RIDER_PARTS,
   // The Arabic words (2026-12-08): most riders read Arabic, and the page could not say a word of it offline
   // until the pack had been fetched once. Named by its hash, which the build stamps.
-  './lang/ar.json?v=5108b1b468',
+  './lang/ar.json?v=f6571ebcc2',
   ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=47032e2925']),
   './manifest.json',
   './logo.webp', // the page's logos are lossless WebP since 2026-10-01 (the PNGs still ship, for links from elsewhere)
