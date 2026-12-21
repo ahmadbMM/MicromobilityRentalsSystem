@@ -2649,7 +2649,7 @@
     #tab-waitlist .wl-ch-n{display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:50%;font-size:var(--wl-n-fs,10px);background:var(--wl-ac,var(--muted));color:#fff;}
     #tab-waitlist .wl-ch-sz{color:var(--muted);font-weight:600;}
     #tab-waitlist .wl-h{font-size:var(--sf-fs-sm);font-weight:600;white-space:nowrap;}
-    #tab-waitlist button.wl-h-none{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);background:transparent none;border:1px dashed rgba(var(--warn-rgb),.6);border-radius:var(--sf-r-xs);padding:2px 8px;cursor:pointer;font-family:inherit;}
+    #tab-waitlist button.wl-h-none{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);background:transparent none;border:1px dashed rgba(var(--warn-rgb),.6);border-radius:var(--sf-r-xs);padding:2px 8px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;min-height:28px;}
     #tab-waitlist .rq-avail.wl-none{color:var(--red);border-color:rgba(var(--red-rgb),.35);}
     #tab-waitlist .wl-chg{min-height:28px;padding:2px 10px;}
     #wl-ask-modal .wla-box{max-width:480px;width:100%;}
@@ -5855,6 +5855,8 @@ body.view-staff .q-card.row-reserved{background:rgba(29,78,216,.04);border-color
   body.view-staff :is(#tab-queue,#tab-waitlist,#tab-sessions) .page-title{font-size:var(--sf-fs-lg);margin-bottom:0;letter-spacing:-.5px;}
   body.view-staff :is(#tab-queue,#tab-waitlist,#tab-sessions) .section-header{margin-bottom:12px;}
   body.view-staff :is(#tab-queue,#tab-waitlist,#tab-sessions) .section-header>div:first-child{display:flex;align-items:baseline;gap:10px;}
+  /* the Waitlist's subtitle is a long line: beside the title it wrapped and pushed the title across to the far edge */
+  body.view-staff #tab-waitlist .section-header>div:first-child{display:block;}
   body.view-staff :is(#tab-queue,#tab-waitlist) .refresh-indicator{margin-top:0 !important;}
   /* Every queue action stays on the phone. They do not fit side by side on a 390px screen and
      wrapping them stacked four rows of buttons above the roster, so the row scrolls sideways
@@ -13953,7 +13955,9 @@ body.view-staff #tab-history .hist-stime bdi{white-space:nowrap;}
    wrap, the record's two buttons stack, the cells are a little tighter (it was 1247px in a 969px box) */
 body.view-staff #tab-history .queue-table th,body.view-staff #tab-history .queue-table td{padding-inline:8px;}
 body.view-staff #tab-history .queue-table thead th{white-space:normal;}
-body.view-staff #tab-history .queue-table thead th .q-sort-btn{white-space:nowrap;}
+body.view-staff #tab-history .queue-table thead th .q-sort-btn{white-space:nowrap;min-width:24px;min-height:24px;text-align:start;}
+/* the ride's date under its number stays on one line (it broke at the hyphen: '2026-' / '12-21') */
+body.view-staff #tab-history .queue-table tbody td>.queue-num-cell+.hist-sub3{white-space:nowrap;}
 body.view-staff #tab-history .hist-dur :is(.hist-sub,.hist-sub3){white-space:normal;}
 body.view-staff #tab-history .hist-act .hist-acts{display:flex;flex-direction:column;align-items:stretch;gap:6px;}
 body.view-staff #tab-history .hist-act .actions-cell{min-width:0;}
@@ -16517,6 +16521,10 @@ body.view-staff #tab-queue .rq-hacts .live-share select{display:none;}
   body.view-staff #tab-queue .filter-bar .filter-row>.sv-bar{flex:1 1 0;min-width:0;}
   body.view-staff #tab-queue .filter-bar .filter-row>.sv-bar .sv-lbl{flex:1 1 0;min-width:0;}
   body.view-staff #tab-queue .filter-bar .filter-row>.sv-bar .sv-pick{max-width:none;width:100%;min-width:0;}
+  /* Sessions: the saved views fill the row under the search from its start, in the weight of the buttons beside them */
+  body.view-staff #tab-sessions .filter-row>.sv-bar{flex:1 1 0;min-width:0;margin-inline-start:0;}
+  body.view-staff #tab-sessions .filter-row>.sv-bar .sv-lbl{flex:1 1 0;min-width:0;}
+  body.view-staff #tab-sessions .filter-row>.sv-bar .sv-pick{max-width:none;width:100%;min-width:0;font-weight:500;}
   /* the night's figures: Owing beside Not arrived (it sat off the screen's edge), the rest a swipe away, the edge faded */
   body.view-staff #tab-queue .q-lc-nums .q-lc-sep{display:none;}
   body.view-staff #tab-queue .q-lc-nums .q-lc-waiting{order:-2;}
