@@ -1393,6 +1393,7 @@
   "typePrefHint": "Lo preseleccionaremos cada vez que reserves.",
   "pricePerBike": "Precio por bici",
   "bikesWord": "bicis",
+  "bikeWordOne": "bici",
   "myRidesTitle": "Reservas",
   "completedLabel": "Completados",
   "colQueueNum": "N.º",

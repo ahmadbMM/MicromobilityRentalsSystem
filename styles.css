@@ -1981,10 +1981,10 @@
     #tab-bikes .flt-tpname{font-size:var(--sf-fs-md);font-weight:600;}
     #tab-bikes .flt-s12mu,#bike-profile-modal .flt-s12mu{font-size:var(--sf-fs-xs);color:var(--muted);}
     #tab-bikes .flt-addty{font-size:var(--sf-fs-xs);padding:6px 12px;}
-    #tab-bikes .flt-selth{width:34px;text-align:center;}
+    :is(#tab-bikes,#tab-inventory) .flt-selth{width:34px;text-align:center;}
     #tab-bikes .flt-tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;}
     #tab-bikes .flt-tmin{min-width:560px;}
-    #tab-bikes .flt-tnone{padding:16px 0;}
+    :is(#tab-bikes,#tab-inventory) .flt-tnone{padding:16px 0;}
     #tab-bikes .flt-sec{margin-bottom:28px;}
     #tab-bikes .flt-sechead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
     #tab-bikes .flt-secname{font-size:var(--sf-fs-lg);font-weight:600;}
@@ -4757,8 +4757,12 @@
         padding:0 0 8px;margin-bottom:4px;border-bottom:1px solid var(--sf-sep);font-size:var(--sf-fs-md);font-weight:600;
       }
       body.view-staff .bk-table td.bk-cell-sel{
-        position:absolute;top:10px;inset-inline-end:12px;width:auto;padding:0;
+        position:absolute;top:10px;inset-inline-end:12px;inset-inline-start:auto;width:auto;padding:0;box-shadow:none;background:none;
       }
+      body.view-staff .bk-table td.bk-cell-name{padding-inline-end:36px;}
+      body.view-staff .bk-table td.bk-cell-sel:first-child{box-shadow:none;} /* outranks the RTL pinned-column edge too */
+      /* the wide table pins its first column with a 1px edge; a card has nothing to pin */
+      body.view-staff .bk-table td:first-child:not(.bk-cell-sel){position:static;box-shadow:none;}
       /* actions get their own full-width row of comfortable buttons */
       body.view-staff .bk-table td:last-child .actions-cell{gap:6px;margin-top:6px;}
       body.view-staff .bk-table td:last-child .actions-cell .btn-sm{flex:1 1 calc(50% - 3px);min-height:var(--sf-ctl-size);}

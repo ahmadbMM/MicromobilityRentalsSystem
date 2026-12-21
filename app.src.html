@@ -1037,7 +1037,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   bikeInfoHybrid:'A light alloy frame, a flat handlebar and an upright position, wide tyres, easy gears and disc brakes. Easy, stable and comfortable.',bikeInfoHybridFor:'First-timers, relaxed laps and anyone who prefers comfort over speed.',bikeInfoHybridLevel:'Beginner friendly · the easiest choice',
   bikeInfoMountain:'An alloy frame, a suspension fork, wide 2.1-inch tyres on 27.5 or 29-inch wheels, one-lever gears and disc brakes. Slower on tarmac, but the most stable and forgiving to handle.',bikeInfoMountainFor:'Riders who want a sturdy, confidence-giving bike, or who are used to mountain bikes.',bikeInfoMountainLevel:'Easy to ride',
   bikeInfoKids:'A light alloy frame, easy gears, disc brakes and kids-sized grips and saddle, in sizes to match your child. Our team fits the right size at the stand.',bikeInfoKidsFor:'Young riders from 5 years old, riding with their family.',bikeInfoKidsLevel:'For young riders',
-  pricePerBike:'Price per bike',bikesWord:'bikes',
+  pricePerBike:'Price per bike',bikesWord:'bikes',bikeWordOne:'bike',
   myRidesTitle:'Bookings',
   completedLabel:'Completed',
   colQueueNum:'#',repColSeq:'No.',colSession:'Session',colBike:'Bike',colColor:'Bike color',colPayment:'Payment',colStatus:'Status',
@@ -1789,7 +1789,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   bikeInfoHybrid:'هيكل ألمنيوم خفيف، مقود مستقيم ووضعية جلوس منتصبة، إطارات عريضة، تروس سهلة ومكابح قرصية. سهلة وثابتة ومريحة.',bikeInfoHybridFor:'المبتدئون، اللفات الهادئة، وكل من يفضّل الراحة على السرعة.',bikeInfoHybridLevel:'مناسبة للمبتدئين · الخيار الأسهل',
   bikeInfoMountain:'هيكل ألمنيوم، شوكة بنوابض، إطارات عريضة 2.1 بوصة على عجلات 27.5 أو 29 بوصة، تروس بذراع واحدة ومكابح قرصية. أبطأ على الأسفلت، لكنها الأكثر ثباتاً وسهولة في التحكم.',bikeInfoMountainFor:'من يريد دراجة متينة تمنح الثقة، أو من اعتاد الدراجات الجبلية.',bikeInfoMountainLevel:'سهلة القيادة',
   bikeInfoKids:'هيكل ألمنيوم خفيف، تروس سهلة، مكابح قرصية، ومقابض وسرج بمقاس الأطفال، بمقاسات تناسب طفلك. فريقنا يختار المقاس المناسب عند المنصة.',bikeInfoKidsFor:'الصغار من عمر 5 سنوات، للركوب مع العائلة.',bikeInfoKidsLevel:'للراكبين الصغار',
-  pricePerBike:'السعر للدراجة',bikesWord:'دراجات',
+  pricePerBike:'السعر للدراجة',bikesWord:'دراجات',bikeWordOne:'دراجة',
   myRidesTitle:'الحجوزات',
   completedLabel:'مكتملة',
   colQueueNum:'#',repColSeq:'م',colSession:'الجلسة',colBike:'الدراجة',colColor:'لون الدراجة',colPayment:'الدفع',colStatus:'الحالة',
@@ -78211,7 +78211,7 @@ function renderBikes(_resultsOnly){
           <div>
             <div class="flt-secname">${typeLabel(ty)}</div>
             <div class="flt-secsub">
-              <bdi>${all.length} ${t('bikesWord')}</bdi> &nbsp;·&nbsp;
+              <bdi>${all.length} ${all.length===1?t('bikeWordOne'):t('bikesWord')}</bdi> &nbsp;·&nbsp;
               <bdi class="flt-gr">${tyAvail} ${t('availLabel').toLowerCase()}</bdi>
               ${tyUse>0?` &nbsp;·&nbsp; <bdi class="flt-ml">${tyUse} ${t('inUseLabel').toLowerCase()}</bdi>`:''}
               ${tyGravel?` &nbsp;·&nbsp; <bdi>${esc(t('bkInclGravel').replace('{0}',String(tyGravel)))}</bdi>`:''}
@@ -90173,7 +90173,7 @@ function renderInventory(){
         <button class="btn-sm btn-muted iv-ro-share" data-on-click="${_on("_shareReorderList",sec)}">${_artIcon('share',12)} ${t('reorderShareBtn')}</button>
       </div>
       ${ro.map(({i,q,s,need})=>`<div class="iv-ro-row">
-        ${_itemThumb(i.id,32)}
+        ${_itemThumb(i.id,32)||`<span class="sl-thi" aria-hidden="true" data-cssv="${_cssv({'--sl-th':'32px'})}"></span>`}
         <div class="iv-ro-main"><div class="iv-ro-name">${esc(i.name)}</div>
           <div class="iv-ro-sub"><span class="iv-ro-st iv-${q<=0?'out':'low'}">${q<=0?t('invOutStock'):t('invLowStock')}</span> · ${t('invQty')}: ${q}${s>0?` · ${s} ${t('reorderSold')}`:''}</div></div>
         <div class="iv-ro-end"><div class="iv-ro-sug">${t('reorderSuggest')}</div><div class="iv-ro-need">+${need}</div></div>
@@ -90386,7 +90386,7 @@ function _invExpiryCard(list){
   const ex=(list||[]).map(i=>({i,e:_invXOf(i).expires_on})).filter(x=>x.e&&x.e<=soon&&(Number(x.i.qty)||0)>0).sort((a,b)=>String(a.e).localeCompare(String(b.e)));
   if(!ex.length)return'';
   return`<div class="card iv-ro flx-exp"><div class="iv-ro-head"><div class="iv-ro-title">${t('expSoonTitle')}</div></div>
-    ${ex.map(({i,e})=>`<div class="iv-ro-row">${_itemThumb(i.id,32)}<div class="iv-ro-main"><div class="iv-ro-name">${esc(i.name)}</div>
+    ${ex.map(({i,e})=>`<div class="iv-ro-row">${_itemThumb(i.id,32)||`<span class="sl-thi" aria-hidden="true" data-cssv="${_cssv({'--sl-th':'32px'})}"></span>`}<div class="iv-ro-main"><div class="iv-ro-name">${esc(i.name)}</div>
       <div class="iv-ro-sub"><span class="iv-ro-st iv-${e<lim?'out':'low'}">${esc(e<lim?t('expPast'):t('invExpires').replace('{0}',shortDate(e)))}</span> · ${t('invQty')}: ${esc(Number(i.qty)||0)}</div></div>
       ${_editOk('inventory')?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_invExpOut",i.id)}">${t('expRemove')}</button>`:''}</div>`).join('')}</div>`;
 }
