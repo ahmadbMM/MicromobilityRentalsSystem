@@ -13947,6 +13947,10 @@ body.view-staff #tab-bikes .flt-svc-row .bk-svc-every input{height:32px;min-heig
   body.view-staff #tab-workshop .filter-bar>.filter-row>.sv-bar .sv-pick,
   body.view-staff #tab-ambassadors .filter-bar>.filter-row>.sv-bar .sv-pick,
   body.view-staff #tab-messages .filter-bar>.filter-row>.sv-bar .sv-pick{max-width:none;width:100%;}
+  /* a third of a phone is ~95px: with the usual 12-16px sides "في الورشة 1" and "تصدير CSV" broke onto two lines
+     beside one-line neighbours; slimmer sides keep them on one line (UX sweep s6) */
+  body.view-staff :is(#tab-workshop,#tab-messages) .filter-bar>.filter-row>:is(.filter-pill,.btn-sm){padding-inline:6px;}
+  body.view-staff :is(#tab-workshop,#tab-messages) .filter-bar>.filter-row>.lt-csv{gap:4px;}
 }
 
 /* ── Wide tables keep their buttons in view (staff tidy, phase 3). Ride History: the call / WhatsApp pair
@@ -15660,7 +15664,7 @@ body:not(.view-staff) .bdr-doc{color:var(--go);}
 .lk-sh-list{display:flex;flex-direction:column;gap:6px;}
 .lk-sh-pick{display:block;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl,var(--sf-r-ctl));background:var(--card);color:var(--text);font:inherit;cursor:pointer;}
 .lk-sh-rent{align-self:flex-start;}
-.lk-rent-ps{flex-wrap:wrap;}
+.lk-rent-ps{display:flex;flex-wrap:wrap;gap:8px;} /* the time chips stood border to border and the wrapped row sat flush under the first (UX sweep s6) */
 .lk-rent-picked{display:flex;align-items:center;gap:10px;}
 #tab-lockers .lk-day input{min-height:var(--sf-ctl-size);}
 #tab-lockers .lk-rent-btn{margin-inline-start:auto;}
@@ -16419,6 +16423,7 @@ html[dir="rtl"] :is(#lk-as,#lk-modal,#lk-rent,#lk-hand,#lk-ed,#lk-item,#lk-out) 
 :is(#lk-as,#lk-modal,#lk-rent,#lk-hand,#lk-ed,#lk-item,#lk-out) .chrome-dact>button{min-height:var(--sf-ctl-size,40px);}
 /* a time and its price as two words, not "8 PM· SAR 10" (the button's flex dropped the space before the dot) */
 :is(#lk-rent,#lk-ed) .lk-rent-ps .toggle-btn{gap:.3em;}
+#lk-rent .chrome-dact>#lk-rent-go{white-space:normal;line-height:1.2;padding-inline:10px;} /* the long Arabic label ran edge to edge at 360px; it now wraps inside its padding (UX sweep s6) */
 /* the sheet's and the hand-keys dialog's rows: the last one has no rule under it */
 :is(#lk-modal,#lk-hand) .lk-sh-row:last-child{border-bottom:0;}
 

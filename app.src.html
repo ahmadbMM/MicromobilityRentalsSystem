@@ -41398,8 +41398,8 @@ function _lkBoardHtml(day){
   const tile=l=>{
     const hs=live.filter(r=>r.locker_id===l.id),od=hs.some(_lkOverdue),out=l.status!=='available';
     const cls=out?'lk-t-out':od?'lk-t-over':hs.some(r=>r.status==='in_use')?'lk-t-use':hs.length?'lk-t-res':'lk-t-free';
-    const sub=out?t('lkOutSvc'):hs.length?hs.map(r=>`${r.name||''} · ${_lkPeriodTxt(r.period)}${_lkKeyDue(r)?' · '+t('lkKeyNot'):''}`).join(' / '):t('lkFree');
-    return`<button type="button" class="lk-tile ${cls}" dir="auto" data-on-click="${_on("_lkSheetOpen",l.code,day)}"><span class="lk-t-code">${esc(l.code)}</span><span class="lk-t-sub" dir="auto">${esc(sub)}</span>${od?`<span class="lk-t-flag">${esc(t('lkOverdue'))}</span>`:''}</button>`;};
+    const sub=out?esc(t('lkOutSvc')):hs.length?hs.map(r=>`<bdi>${esc(r.name||'')}</bdi> · <bdi>${esc(_lkPeriodTxt(r.period))}</bdi>${_lkKeyDue(r)?' · <bdi>'+esc(t('lkKeyNot'))+'</bdi>':''}`).join(' / '):esc(t('lkFree')); // each part isolated: an English name made the line LTR and reordered the Arabic time
+    return`<button type="button" class="lk-tile ${cls}" dir="auto" data-on-click="${_on("_lkSheetOpen",l.code,day)}"><span class="lk-t-code">${esc(l.code)}</span><span class="lk-t-sub" dir="${_isRtl()?'rtl':'ltr'}">${sub}</span>${od?`<span class="lk-t-flag">${esc(t('lkOverdue'))}</span>`:''}</button>`;};
   const sweep=day<=todayStr()&&!_lkSweepCounts(day).ahead&&(rows.some(r=>r.status==='reserved'&&!r.booking_id)||inUse)?`<div class="lk-sweep"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkSweepAsk",day)}">${t('lkSweep')}</button></div>`:'';
   return`<div class="lk-stats">${stat(free,'lkFree')}${stat(waiting.length,'lkReservedS',waiting.length?'lk-st-warn':'')}${stat(inUse,'lkInUse')}${stat(over,'lkOverdue',over?'lk-st-bad':'')}</div>
     ${sweep}${_lkArrivalsHtml(day)}
