@@ -6142,6 +6142,9 @@ body.view-staff .q-card.row-toreserve{background:rgba(109,40,217,.04);border-col
 #walkin-modal .dk-mb14,#booking-edit-modal .dk-mb14{margin-bottom:14px;}
 #walkin-modal .dk-flex6,#booking-edit-modal .dk-flex6{display:flex;gap:6px;}
 /* bkx 24c: on a phone the bike types wrap to a second row instead of running off the dialog (Road Carbon was cut) */
+/* Payment's three pills share the dialog's whole width as the bike-type row above does (they stopped part way across) */
+#walkin-modal .ci-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+#walkin-modal .ci-opts .toggle-btn{width:100%;min-width:0;padding-inline:6px;white-space:normal;text-align:center;flex:none;}
 @media (max-width:640px){#walkin-modal #wi-type-grp .dk-flex6{flex-wrap:wrap;}#walkin-modal #wi-type-grp .dk-flex6>button{flex:1 1 auto;}}
 #walkin-modal .dk-f1-m0,#booking-edit-modal .dk-f1-m0{flex:1;min-width:0;}
 #walkin-modal .dk-fs0,#booking-edit-modal .dk-fs0{flex-shrink:0;}
@@ -7945,6 +7948,8 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 #bike-modal .bkm-fsz{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0;flex-shrink:0;}
 #bike-modal .bkm-fpoff{padding:3px 9px;border-radius:var(--sf-r-xs);border:1.5px solid rgba(var(--tint-rgb),.1);background:transparent none;color:var(--muted-l);font-family:var(--font-body);font-size:var(--staff-fs-sm,12px);font-weight:600;cursor:pointer;}
 #bike-modal .bkm-fpon{padding:3px 9px;border-radius:var(--sf-r-xs);border:1.5px solid rgba(var(--green-rgb),.6);background:rgba(var(--green-rgb),.12);color:var(--green);font-family:var(--font-body);font-size:var(--staff-fs-sm,12px);font-weight:600;cursor:pointer;}
+/* The size chips were 23px tall, under every other control in the picker and hard to hit on a desk phone */
+#bike-modal :is(.bkm-fpoff,.bkm-fpon){display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding-inline:12px;}
 #bike-modal .bkm-freset{margin-inline-start:auto;padding:3px 10px;border-radius:var(--sf-r-xs);border:1px solid rgba(255,100,100,.3);background:rgba(255,100,100,.06);color:var(--red);font-family:var(--font-body);font-size:var(--staff-fs-sm,12px);font-weight:600;cursor:pointer;}
 #bike-modal .bkm-sel{background:var(--s3);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--sf-r-xs);color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-xs);font-weight:600;padding:4px 8px;cursor:pointer;outline:none medium;height:30px;}
 #bike-modal .bkm-nores{text-align:center;padding:28px 16px;color:var(--muted);font-size:var(--sf-fs-sm);font-weight:600;}
@@ -16558,6 +16563,8 @@ body.view-staff .dash-week{display:grid;grid-template-columns:repeat(auto-fill,m
 body.view-staff .dash-night{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:8px 10px;border:1px solid var(--sf-line,var(--border));border-radius:var(--sf-r-ctl,var(--sf-r-ctl));background:var(--sf-card,var(--card));font:inherit;color:var(--text);text-align:start;cursor:pointer;}
 body.view-staff .dash-night>span{font-size:var(--staff-fs-sm,12px);color:var(--muted);}
 body.view-staff .dash-night>strong{font-size:var(--sf-fs-lg);font-variant-numeric:tabular-nums;}
+/* A date that wraps to two lines no longer drops its count and bar below the other nights' in the row */
+body.view-staff .dash-night>strong{margin-top:auto;}
 body.view-staff .dash-night>strong small{font-size:var(--sf-fs-xs);font-weight:500;color:var(--muted);}
 body.view-staff .dash-fill{display:block;height:6px;border-radius:var(--sf-r-pill,var(--sf-r-pill));background:var(--sf-sunken,var(--s2));box-shadow:inset 0 0 0 1px var(--sf-line,var(--border));overflow:hidden;position:relative;}
 body.view-staff .dash-fill::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--w,0);background:var(--green);}
