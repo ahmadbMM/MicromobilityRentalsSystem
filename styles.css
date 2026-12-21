@@ -5044,7 +5044,7 @@
        shrinks and the right-hand group is allowed to compress so Lock always fits. */
     @media(max-width:520px){
       body.view-staff #topbar#topbar{gap:4px;padding:var(--staff-safe-top) 8px 0;}
-      body.view-staff #topbar .topbar-logo{flex-shrink:1;min-width:0;}
+      body.view-staff #topbar .topbar-logo{flex-shrink:0;min-width:32px;justify-content:center;}
       body.view-staff #topbar-logo-img{max-width:38px;}
       body.view-staff #topbar > div{min-width:0;gap:4px;}
       body.view-staff #topbar .topbar-right{gap:3px;min-width:0;flex-wrap:nowrap;}
@@ -8567,6 +8567,7 @@ html[dir="rtl"] #tab-team .pt-tile span{letter-spacing:0;}
 :is(#pin-modal,#staff-pwd-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
 :is(#pin-modal,#staff-pwd-modal) .pin-in8{width:100%;margin-bottom:8px;}
 :is(#pin-modal,#staff-pwd-modal) .pin-in10{width:100%;margin-bottom:10px;}
+#pin-box .pw-wrap #staff-auth-pwd{width:100%;margin:0;}
 :is(#pin-modal,#staff-pwd-modal) .pin-err{color:var(--red);font-size:var(--fs-12,12px);font-weight:700;min-height:16px;margin-bottom:6px;}
 :is(#pin-modal,#staff-pwd-modal) .pin-w100{width:100%;}
 #op-gate-modal .opg-z290{z-index:var(--z-gate);}

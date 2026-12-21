@@ -22808,7 +22808,7 @@ function renderPinModal(){
       <div class="pin-title">${t('staffAuthTitle')}</div>
       <div class="pin-hint">${t('staffAuthHint')}</div>
       <input aria-label="${esc(t('staffAuthEmailPh'))}" id="staff-auth-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${t('staffAuthEmailPh')}" class="pin-in8">
-      <input aria-label="${esc(t('staffAuthPwdPh'))}" id="staff-auth-pwd" type="password" autocomplete="current-password" placeholder="${t('staffAuthPwdPh')}" class="pin-in10" data-on-keydown="${_on("_on_renderPinModal_2",_EV,_EL)}">
+      <div class="pw-wrap pin-in10"><input aria-label="${esc(t('staffAuthPwdPh'))}" id="staff-auth-pwd" type="password" autocomplete="current-password" placeholder="${t('staffAuthPwdPh')}" data-on-keydown="${_on("_on_renderPinModal_2",_EV,_EL)}">${_pwEyeBtn()}</div>
       <div id="staff-auth-err" class="pin-err"></div>
       <button class="btn-primary pin-w100" data-on-click="${_on("_staffAuthSubmit")}">${t('staffAuthBtn')}</button>
       <button class="pin-cancel" data-on-click="${_on("closePinModal")}">${t('cancelBtn')}</button>
