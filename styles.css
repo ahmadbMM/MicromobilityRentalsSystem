@@ -2314,7 +2314,7 @@
     /* the cart */
     #tab-cashier .sl-cart{border-top:1px solid var(--border);margin-top:4px;padding-top:8px;}
     #tab-cashier .sl-cl{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:var(--sf-fs-xs);}
-    #tab-cashier .sl-x16{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-lg);line-height:1;padding:0 2px;}
+    #tab-cashier .sl-x16{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-lg);line-height:1;padding:0;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:var(--sf-r-ctl);}
     #tab-cashier .sl-disc{display:flex;align-items:center;gap:8px;margin-top:8px;}
     #tab-cashier .sl-card7{display:flex;align-items:center;gap:8px;margin-top:7px;}
     #tab-cashier .sl-tgl{padding:8px 10px;border-radius:var(--sf-r-xs);border:1px solid var(--border);background:var(--s2);color:var(--text);font-weight:600;font-size:var(--sf-fs-xs);cursor:pointer;font-family:inherit;flex-shrink:0;min-width:46px;}
@@ -16263,7 +16263,7 @@ body.view-staff.view-staff #mks-pop .confirm-box{width:min(var(--sf-dlg-l),calc(
 #tab-store .sto-orow>.sto-row{flex:1 1 auto;min-width:0;border-top:none;}
 #tab-store .sto-orow>.sto-acct{flex:0 0 auto;}
 :is(#tab-store,#tab-payments) .sto-count{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 4px;}
-:is(#tab-store,#tab-payments,#sto-modal) .sto-who{padding:0;border:0;background:transparent none;color:var(--text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;text-align:start;cursor:pointer;}
+:is(#tab-store,#tab-payments,#sto-modal) .sto-who{align-self:flex-start;max-width:100%;min-height:32px;padding:0;border:0;background:transparent none;color:var(--text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;text-align:start;cursor:pointer;}
 #sto-modal .sto-contact{gap:6px;}
 #sto-modal .sto-c-acts{display:flex;flex-wrap:wrap;gap:8px;}
 #sto-modal .sto-c-acts>a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--text);}
@@ -16295,7 +16295,7 @@ body.view-staff.view-staff #mks-pop .confirm-box{width:min(var(--sf-dlg-l),calc(
   body.view-staff :is(#tab-store,#tab-market) .filter-bar>.lt-row>:is(.sto-pills,.mk-pills){order:-1;flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
   body.view-staff :is(#tab-store,#tab-market) .filter-bar>.lt-row>:is(.sto-pills,.mk-pills)>.filter-pill{width:100%;min-width:0;min-height:44px;justify-content:center;}
   body.view-staff :is(#tab-store,#tab-payments,#tab-market) .filter-bar>.lt-row>:is(.search-wrap.open,.filter-more.open){flex:1 1 100%;}
-  body.view-staff :is(#tab-store,#tab-payments,#tab-market) .filter-bar>.lt-row>.sv-bar .sv-pick{max-width:130px;}
+  body.view-staff :is(#tab-store,#tab-payments,#tab-market) .filter-bar>.lt-row>.sv-bar .sv-pick{max-width:170px;text-overflow:ellipsis;}
 }
 #tab-market .mks-tog{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin-inline-start:-8px;padding:0;border:0;background:transparent none;color:var(--muted);cursor:pointer;}
 #tab-market .mks-sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--sf-r-card);}
