@@ -241,6 +241,24 @@ test.describe('@staff:store the product editor\'s new fields (SPM-S2)', () => {
     await expect.poll(() => vw.length).toBe(1);
     expect((vw[0].body as Record<string, unknown>[])[0]).not.toHaveProperty('barcode');
   });
+  // full review 2026-12-22 (app26-4): Cancel or a backdrop tap dropped a changed product with no question
+  test('closing the editor with a change asks first: Keep editing stays, Leave without saving closes', async ({ page }) => {
+    await staff(page, { store_products: [prod('pa', { name_en: 'Bottle' })], store_variants: [vari('va1', 'pa')] });
+    await page.evaluate(S1);
+    await view(page, 'products');
+    await page.locator('#tab-store .sto-prod', { hasText: 'Bottle' }).click();
+    const p = pe(page);
+    await expect(p.locator('#sto-pe-name_en')).toHaveValue('Bottle');
+    await p.locator('#sto-pe-price').fill('125');
+    await p.getByRole('button', { name: 'Cancel', exact: true }).click();
+    const cm = page.locator('#confirm-modal');
+    await expect(cm).toContainText('Leave without saving?');
+    await cm.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(p.locator('#sto-pe-price')).toHaveValue('125');
+    await p.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await cm.getByRole('button', { name: 'Leave without saving' }).click();
+    await expect(p).toHaveCount(0);
+  });
 });
 
 test.describe('@staff:store the products list: search, a scanner gun, filters, row menu (SPM-S2)', () => {

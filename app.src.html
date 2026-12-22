@@ -29978,7 +29978,9 @@ async function _lkLoad(force,day){
   return(L.p[day]=(async()=>{try{do{L.again[day]=false;await _lkRead(L,day);}while(L.again[day]);}finally{L.busy[day]=false;}})());
 }
 async function _lkRead(L,day){
-  let a,b;try{[a,b]=await Promise.all([sb.from('lockers').select('id,code,status,note,created_at'),sb.from('locker_rentals').select(LK_COLS+(L.noX?'':LK_COLS_X)).eq('day',day).order('created_at')]);}catch(e){a={error:e};}
+  // the lockers themselves are read once for the evenings read together (full review 2026-12-22: once per evening held, per event)
+  const lq=L.lkQ||(L.lkQ=Promise.resolve(sb.from('lockers').select('id,code,status,note,created_at')).then(x=>{L.lkQ=null;return x;},e=>{L.lkQ=null;throw e;}));
+  let a,b;try{[a,b]=await Promise.all([lq,sb.from('locker_rentals').select(LK_COLS+(L.noX?'':LK_COLS_X)).eq('day',day).order('created_at')]);}catch(e){a={error:e};}
   L.at[day]=Date.now();
   if(b&&b.error&&!L.noX&&(String(b.error.code)==='42703'||/house|refunded|till_lines/.test(String(b.error.message||'')))){L.noX=true;L.again[day]=true;return;} // before the staff-edit columns: read again without them
   const er=(a&&a.error)||(b&&b.error);
@@ -29997,7 +29999,16 @@ function _lkRepaint(){
   if(S._addonPickerEntry&&document.getElementById('addon-picker-backdrop'))renderAddonPicker(); // the booking's Locker card (_lkAdHtml)
 }
 let _lkRtT=null;
-function _lkRt(){if(_lkRtT)return;_lkRtT=setTimeout(()=>{_lkRtT=null;const L=_lkState();Object.keys(L.days).forEach(d=>_lkLoad(true,d));if(!Object.keys(L.days).length&&S.staffTab==='lockers')_lkLoad(true);},400);}
+// A change read again for today and the evenings on screen only; any other evening this device opened is dropped, and read
+// when next opened (full review 2026-12-22: every evening ever opened in the shift was read again on each event).
+function _lkRtDays(){
+  const k={},add=d=>{d=String(d||'').slice(0,10);if(d)k[d]=1;},ofId=id=>{const e=id&&_qGet(id);if(e)add(_lkDayOf(e));};
+  add(todayStr());if(S.staffTab==='lockers')add(S.lkDay);
+  [S._lkAs,S._lkSheet,S._lkHand,S._lkRent,S._lkEd].forEach(P=>{if(P){add(P.day);add(P.day0);}});
+  ofId(S._ciId);ofId(S._addonPickerEntry);add(S._ckLk);
+  return k;
+}
+function _lkRt(){if(_lkRtT)return;_lkRtT=setTimeout(()=>{_lkRtT=null;const L=_lkState(),keep=_lkRtDays();Object.keys(L.days).forEach(d=>{if(keep[d])_lkLoad(true,d);else if(!L.busy[d]){delete L.days[d];delete L.at[d];}});if(!Object.keys(L.days).length&&S.staffTab==='lockers')_lkLoad(true);},400);}
 function _lkRows(day){return _lkState().days[day||todayStr()]||[];}
 function _lkById(id){return(_lkState().lockers||[]).find(l=>l.id===id)||null;}
 function _lkByCode(c){return(_lkState().lockers||[]).find(l=>l.code===c&&l.status!=='retired')||null;}
@@ -30030,8 +30041,10 @@ async function _lkCall(fn,args,day){
 // not yet keyed, not on the house, and not rung up already - a sale stored names it (till_lines, staff_locker_paid) and
 // one still in the cart carries it (lk). Before 2026-11-10 a staff walk-up rung up at once (which makes it 'desk') had
 // its fee put in the cart a second time when its key was given later. A fee waiting as another customer's held sale (_lkTill,
-// S._ctHeld) counts too (bug hunt 2026-11-11: given, unassigned and given again, it was queued twice).
-function _lkTillDue(r){return!!r&&!r.booking_id&&r.pay==='desk'&&r.status==='reserved'&&!r.house&&!(Array.isArray(r.till_lines)&&r.till_lines.length)&&!(S._ctCart||[]).some(l=>l&&l.lk===r.id)&&!(S._ctHeld||[]).some(h=>(h.lines||[]).some(l=>l&&l.lk===r.id));}
+// S._ctHeld) counts too (bug hunt 2026-11-11: given, unassigned and given again, it was queued twice). A staff walk-up not rung
+// up yet (pay still empty) is due as well (full review 2026-12-22: its fee lived only in the cart; once that line was lost -
+// a reload, another phone - the key was handed with nothing asked).
+function _lkTillDue(r){return!!r&&!r.booking_id&&(r.pay==='desk'||(r.pay==null&&!r.on_bill))&&r.status==='reserved'&&!r.house&&!(Array.isArray(r.till_lines)&&r.till_lines.length)&&!(S._ctCart||[]).some(l=>l&&l.lk===r.id)&&!(S._ctHeld||[]).some(h=>(h.lines||[]).some(l=>l&&l.lk===r.id));}
 // quiet: the caller says it in one toast of its own (Assign a locker: added and given at once). taken: the caller takes the
 // desk fee itself (the Hand the keys sheet, s10), so it does not go into the Sales cart.
 async function _lkGive(rentalId,code,day,quiet,taken){
@@ -30120,7 +30133,7 @@ function _lkAdFill(){const s=document.getElementById('lk-ad-slot'),e=s&&_qGet(S.
 // account, on the house, refund, WhatsApp), Unassign while it has a number, Cancel locker until it is handed back; a booking
 // with none on a night that offers lockers gets Add a locker (Assign a locker picks the time and the door).
 function _lkAdHtml(e){
-  const L=_lkState(),fee=_lkFeeOf(e),k=_lkKind(_sessDisp(e.sessionId)),canAdd=!!k&&['waiting','waitlist','active'].includes(e.status);
+  const L=_lkState(),fee=_lkFeeOf(e),k=_lkKind(_sessDisp(e.sessionId)),canAdd=!!k&&['waiting','waitlist','active'].includes(e.status)&&_editOk('lockers'); // adding one needs the Lockers edit right (the server's rule)
   if(!(fee>0)&&(L.gone||!k))return''; // no locker on its bill and none to be had on this ride: nothing to read
   const day=_lkDayOf(e),ready=!L.gone&&!!L.days[day]&&!!L.lockers;
   if(!ready&&!L.gone)setTimeout(()=>_lkLoad(false,day),0);
@@ -30219,7 +30232,7 @@ function _lkCiHtml(e){
 }
 function _lkCiInner(e,r,k){
   if(!r){
-    if(!k||!_lkState().days[_lkDayOf(e)])return'';
+    if(!k||!_lkState().days[_lkDayOf(e)]||!_editOk('lockers'))return''; // adding one needs the Lockers edit right (the server's rule)
     return`<div class="lk-ci-lbl" id="lk-ci-add-l">${t('lkAddOne')}</div>
       <div class="ci-opts lk-ci-add" role="group" aria-labelledby="lk-ci-add-l">${_lkPeriodsOf(k).map(p=>`<button type="button" class="toggle-btn" data-on-click="${_on("_lkCiAdd",e.id,p)}"><bdi>${esc(_lkPeriodTxt(p))}</bdi></button>`).join('')}</div>`;
   }
@@ -30261,8 +30274,18 @@ function _lkAsRideP(e,ps){
 // The booking's locker: its own rental, else one rented that evening to the same account with no booking behind it, else the
 // one this dialog has just made (a walk-up for a booking with no account); a live one before one handed back.
 function _lkAsRental(e,day,rid){
-  const mine=_lkRows(day).filter(r=>r.status!=='cancelled'&&(r.booking_id===e.id||(!r.booking_id&&!!e.customerId&&r.customer_id===e.customerId)||(!!rid&&r.id===rid)));
+  const mine=_lkRows(day).filter(r=>r.status!=='cancelled'&&(r.booking_id===e.id||(!r.booking_id&&!!e.customerId&&r.customer_id===e.customerId&&_lkAsOwner(e,r,day))||(!!rid&&r.id===rid)));
   return mine.find(_lkLive)||mine[mine.length-1]||null;
+}
+// One account often books several riders: its locker with no booking behind it goes with ONE of that evening's bookings - the
+// one in the rental's name, else the first by number - not with each (full review 2026-12-22: it showed as every rider's
+// locker, so the others could not be given one of their own, and a tag tapped in their check-in moved it).
+function _lkAsOwner(e,r,day){
+  const all=getQueue().filter(q=>q.id!==e.id&&q.customerId===e.customerId&&_lkDayOf(q)===day&&(_LK_BK_OPEN.includes(q.status)||q.status==='done'));
+  if(!all.length)return true;
+  all.push(e);
+  const nm=x=>String(x||'').trim().toLowerCase(),same=all.filter(q=>nm(q.name)&&nm(q.name)===nm(r.name)),pool=same.length?same:all;
+  return pool.reduce((a,q)=>(Number(q.queueNum)||0)<(Number(a.queueNum)||0)?q:a).id===e.id;
 }
 function _lkAssignClose(){const P=S._lkAs;S._lkAs=null;_lkAssignDraw();if(P&&P.ret&&P.ret.focus&&document.body.contains(P.ret))try{P.ret.focus({preventScroll:true});}catch(_){}_lkAdBackGo();} // opened from a booking's Add-ons: back to it
 function _on__lkAssignBg(event,el){if(event.target===el)_lkAssignClose();}
@@ -30291,7 +30314,7 @@ function _lkAsNow(){
     else if(_lkKeyDue(r)){act='key';lbl=t('lkGiveKey');can=true;}
     else if(!cur){act='give';lbl=t('lkGive');}
     else if(!sel&&r.status==='in_use'){act='back';lbl=t('lkHandBack');can=true;}
-  }else if(ready){act='assign';lbl=sel&&!err?t('lkAsAssignN').replace('{0}',sel):t('lkAssignGo');can=!!p&&!err&&_lkAsLeft(day,p)>0;}
+  }else if(ready){act='assign';lbl=sel&&!err?t('lkAsAssignN').replace('{0}',sel):t('lkAssignGo');can=!!p&&!err&&_lkAsLeft(day,p)>0&&_editOk('lockers');}
   return{P,e,day,ready,r,live,cur,k,onBk,ps,p,sel,err,act,lbl,can};
 }
 function _lkAsSig(x){return[x.ready,x.r&&x.r.id,x.r&&x.r.status,x.cur,!!x.act,x.p].join('|');}
@@ -30473,7 +30496,7 @@ async function _lockerArrived(code){
   // Assign a locker open (2026-11-10): the tag picks its door there, and gives it at once to a locker waiting for one
   if(S._lkAs){await _lkAsTag(c);return;}
   const e=S._ciId&&_qGet(S._ciId),r=e&&_lkAsRental(e,_lkDayOf(e));
-  if(r&&_lkLive(r)&&(_lkCodeOf(r)!==c||_lkKeyDue(r))){if(await _lkGive(r.id,c,_lkDayOf(e)))_lkCiPaint();return;}
+  if(r&&_lkLive(r)&&(_lkCodeOf(r)!==c||_lkKeyDue(r))&&(r.booking_id===e.id||!_lkCodeOf(r)||_lkCodeOf(r)===c)){if(await _lkGive(r.id,c,_lkDayOf(e)))_lkCiPaint();return;}
   _lkSheetOpen(c);
 }
 
@@ -30572,11 +30595,11 @@ function _lkHandAfter(took){
 // ahead: those whose time is not over yet (_lk_ended: the evening gone, or tonight past the period's end in Riyadh).
 function _lkEnded(day,p){const d=String(day||''),now=todayStr();return !!d&&(d<now||(d===now&&_ksaHm(Date.now())>=(LK_ENDS[p]||'23:00')));}
 function _lkSweepCounts(day){const rows=_lkRows(day),res=rows.filter(r=>r.status==='reserved'&&!r.booking_id);return{n:res.length,ahead:res.filter(r=>!_lkEnded(r.day||day,r.period)).length,out:rows.filter(r=>r.status==='in_use').map(_lkCodeOf).filter(Boolean)};}
-function _lkSweepAsk(day){
+function _lkSweepAsk(day,sid){
   day=day||todayStr();const c=_lkSweepCounts(day);
   if(c.ahead)return; // staff_locker_sweep frees every unbooked reservation of the day: not while one has not ended yet (as _lkCoHtml)
   confirmDialog({title:t('lkSweepQ'),body:esc(t('lkSweepBody').replace('{0}',String(c.n)))+(c.out.length?'<br>'+esc(t('lkStillOut').replace('{0}',c.out.join(', '))):''),
-    confirmLabel:t('lkSweep'),confirmClass:'btn-primary',onConfirm:()=>_lkSweepGo(day)});
+    confirmLabel:t('lkSweep'),confirmClass:'btn-primary',onConfirm:()=>_lkSweepGo(day,sid)});
 }
 async function _lkSweepGo(day,sid){
   const d=await _lkCall('staff_locker_sweep',{p_day:day},day);if(!d)return;
@@ -30593,7 +30616,7 @@ function _lkCoHtml(sid){
   // The end of the night frees every reservation of the evening (staff_locker_sweep): offered here only once none is still
   // ahead, so closing out the 6 PM run does not free the 9 PM ride's lockers before they are used (bug hunt 2026-11-10).
   const c=_lkSweepCounts(day),sw=c.n>0&&!c.ahead;if(!sw&&!c.out.length)return'';
-  return`<div class="co-out lk-co" id="lk-co"><div class="co-out-h"><b>${esc(t('tabLockers'))}</b>${sw?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkSweepGo",day,sid)}">${esc(t('lkSweep'))}</button>`:''}</div>
+  return`<div class="co-out lk-co" id="lk-co"><div class="co-out-h"><b>${esc(t('tabLockers'))}</b>${sw?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkSweepAsk",day,sid)}">${esc(t('lkSweep'))}</button>`:''}</div>
     <div class="co-out-help">${sw?esc(t('lkSweepBody').replace('{0}',String(c.n))):''}${c.out.length?(sw?' ':'')+esc(t('lkStillOut').replace('{0}',c.out.join(', '))):''}</div></div>`;
 }
 
@@ -30631,7 +30654,7 @@ function _lkSheetDraw(){
     ${live.length?live.map(holder).join(''):`<div class="lk-sh-free">${esc(t('lkFree'))}</div>`}
     ${l.status==='available'?`<div class="lk-sh-h">${esc(t('lkGiveTo'))}</div>
       ${waiting.length?`<div class="lk-sh-list">${waiting.map(r=>`<button type="button" class="lk-sh-pick" data-on-click="${_on("_lkSheetGive",r.id)}"><b>${who(r)}</b> <span class="lk-muted"><bdi>${esc(_lkPeriodTxt(r.period))}</bdi></span></button>`).join('')}</div>`:`<div class="lk-muted">${esc(t('lkNobodyWaiting'))}</div>`}
-      <button type="button" class="btn-secondary lk-sh-rent" data-on-click="${_on("_lkRentOpen",l.code,day)}">${esc(t('lkRent'))}</button>`:''}`;
+      ${_editOk('lockers')?`<button type="button" class="btn-secondary lk-sh-rent" data-on-click="${_on("_lkRentOpen",l.code,day)}">${esc(t('lkRent'))}</button>`:''}`:''}`;
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on__lkSheetBg',_EV,_EL)}"><div class="confirm-box lk-box" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
     <div class="chrome-dh10"><div class="chrome-dt" id="lk-sh-t">${esc(t('lkSheetTitle').replace('{0}',P.code))}${day!==todayStr()?` · ${esc(shortDate(day))}`:''}</div>
@@ -30715,7 +30738,7 @@ async function _lkRentGo(){
   // made: logged and its fee rung up from what was asked, whatever the dialog shows now
   logAction(`${t('lkRent')}: ${name} · ${_lkPeriodTxt(P.p)}`,{k:'locker',e:'locker_rental',id:d.id||null});
   let given='';
-  if(code&&d.id&&await _lkGive(d.id,code,P.day))given=code;
+  if(code&&d.id&&await _lkGive(d.id,code,P.day,false,true))given=code; // taken: its fee goes into the cart just below, once
   if(!given)toast(t('lkRented').replace('{0}',name));
   const cust=P.custId,per=P.p;if(S._lkRent===P){S._lkRent=null;_lkRentDraw();}
   if(S._lkSheet)_lkSheetClose();
@@ -30880,7 +30903,7 @@ function _mksPopClose(sure){
   if(P.ret&&P.ret.focus&&document.contains(P.ret))try{P.ret.focus();}catch(_){}
 }
 function _on__mksPopBg(event,el){if(event.target===el)_mksPopClose();}
-function _mksSnap(P){return JSON.stringify([P.f,P.photos||0]);}
+function _mksSnap(P){return JSON.stringify([P.f,P.photos||0,P.rows||0]);} // the check's list too: its lines and ticks are asked about like any field
 function _mksPopErr(msg,focus){
   const P=_mks().pop;if(!P)return;
   P.err=msg;_mksPopDraw();
@@ -30892,12 +30915,26 @@ function _mksPopDraw(){
   const P=M.pop,x=P?(P.k==='shop'?_mksShBody:P.k==='cat'?_mksCaBody:P.k==='check'?_mksCkBody:_mksOuBody)(P):null;
   if(!x){M.pop=null;m.style.display='none';m.innerHTML='';return;}
   m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on__mksPopBg',_EV,_EL)}"><div class="confirm-box mks-box" role="dialog" aria-modal="true" aria-labelledby="mks-pop-t">
+  _dlgKeepDraw(m,'.chrome-dbody',P,`<div class="modal-backdrop" data-on-click="${_on('_on__mksPopBg',_EV,_EL)}"><div class="confirm-box mks-box" role="dialog" aria-modal="true" aria-labelledby="mks-pop-t">
     <div class="chrome-dh10"><div class="chrome-dt" id="mks-pop-t" dir="auto">${esc(x.t)}</div>
       <button type="button" data-on-click="${_on('_mksPopClose')}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close"${P.busy||P.up?' disabled':''}>&times;</button></div>
     <div class="chrome-dbody">${P.err?`<div class="mks-err" role="alert">${esc(P.err)}</div>`:''}${x.body}</div>
     <div class="chrome-dact">${x.acts}</div>
-  </div></div>`;
+  </div></div>`);
+}
+// A dialog drawn again while it is open (a row added, a read that landed) keeps where its body was scrolled to and the field
+// being typed in, with its caret (full review 2026-12-22: the product editor, the order sheet and the Marketplace pop-up went
+// back to the top and dropped the field on every redraw). who: the dialog's own state; another one opened starts at the top.
+function _dlgKeepDraw(m,bodySel,who,html){
+  const same=m._kw===who;m._kw=who;
+  const b=same?m.querySelector(bodySel):null,top=b?b.scrollTop:0,a=document.activeElement,on=same&&!!a&&m.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  const F='input,textarea,select',was=on?[...m.querySelectorAll(F)]:[],ix=was.indexOf(a),id=on?a.id:'';let pos=null;
+  try{pos=on&&typeof a.selectionStart==='number'?a.selectionStart:null;}catch(_){}
+  m.innerHTML=html;
+  const nb=top?m.querySelector(bodySel):null;if(nb)nb.scrollTop=top;
+  if(!on)return;
+  const now=id?null:[...m.querySelectorAll(F)],k=id?document.getElementById(id):(now.length===was.length?now[ix]:null);
+  if(k&&m.contains(k)&&document.activeElement!==k){try{k.focus({preventScroll:true});if(pos!=null&&k.setSelectionRange)k.setSelectionRange(pos,pos);}catch(_){}}
 }
 // A field of the pop-up, P.f[k], under its label. o: max (the longest text), dir, area (a longer text of so many
 // rows), num ([least, most]) or opts ([[value, word]]).
@@ -31536,7 +31573,15 @@ async function _mksSetSave(sure){
 const MKS_CKF=[['open','mksCkOpen'],['requested','mksCkReq'],['booked','mksCkBooked'],['done','mksCkDone'],['cancelled','mksCkCancelled'],['all','filterAll']];
 const MKS_CK_ITEMS=['mksCkI1','mksCkI2','mksCkI3','mksCkI4','mksCkI5','mksCkI6','mksCkI7','mksCkI8'];
 const MKS_CKDONE={booked:'mksCkDoneBooked',done:'mksCkDoneDone',cancelled:'mksCkDoneCancel'};
-function _mkChecksLoad(force){return _mksRead(_mks().ck,force,()=>sb.rpc('staff_market_checks',{p_status:null}),d=>d&&Array.isArray(d.items)?d:null);}
+// The 500 newest, and - once there are more than that - every request still open however old beside them (full review
+// 2026-12-22: an open request older than the 500 newest left the Open list and its number, and was never booked; as _stoLoad).
+function _mkChecksLoad(force){return _mksRead(_mks().ck,force,async()=>{
+  const r=await sb.rpc('staff_market_checks',{p_status:null}),d=r&&!r.error?r.data:null;
+  if(!d||!Array.isArray(d.items)||d.items.length>=(Number(d.total)||0))return r;
+  let ro;try{ro=await sb.rpc('staff_market_checks',{p_status:'open'});}catch(e){ro={error:e};}
+  const have=new Set(d.items.map(x=>String(x.id))),old=ro&&!ro.error&&ro.data&&Array.isArray(ro.data.items)?ro.data.items.filter(x=>x&&!have.has(String(x.id))):[];
+  return{data:{...d,items:d.items.concat(old)}};
+},d=>d&&Array.isArray(d.items)?d:null);}
 function _mksCkIn(x,f){return f==='all'||(f==='open'?x.status==='requested'||x.status==='booked':x.status===f);}
 // What waits first: the requests by the day the seller asked for, then the booked ones by their day; the rest newest first.
 function _mksCkShown(){
@@ -31562,7 +31607,7 @@ function _mkChecksHtml(){
   const V=_mks().ck,w=_mksWait(V,'checks');if(w)return w;
   const L=_mksCkShown(),all=V.L.items;
   return`<div class="filter-bar">${listToolbar({key:'mksck',pills:_mksPills('ck',MKS_CKF,f=>all.filter(x=>_mksCkIn(x,f)).length)})}</div>
-    ${L.length?`<div class="mks-list">${L.slice(0,V.n).map(_mksCkRow).join('')}</div>${_mksMore('ck',L.length)}`:`<div class="mks-meta mks-none">${esc(t('mksCkNone'))}</div>`}`;
+    ${L.length?`<div class="mks-list">${L.slice(0,V.n).map(_mksCkRow).join('')}</div>${_mksMore('ck',L.length)}`:`<div class="mks-meta mks-none">${esc(t('mksCkNone'))}</div>`}${all.length<(Number(V.L.total)||0)?`<div class="mks-meta">${esc(t('lsNofM').replace('{0}',all.length).replace('{1}',Number(V.L.total)))}</div>`:''}`;
 }
 // One pop-up for the three steps: Book (a day), Done (the checklist: each line an item and whether it passed), Cancel.
 function _mksCkOpen(id,act){
@@ -31684,7 +31729,8 @@ async function _stoLoad(force){
   O.busy=true;O.at=Date.now();
   // the 500 newest, and beside them every order still open however old (paid, preparing, ready, shipped): an open order older
   // than the 500 newest left the Open list and the number to prepare, and was never sent (bug hunt 2026-11-18, app16-2)
-  let r,ro;try{[r,ro]=await Promise.all([sb.rpc('staff_store_orders',{p_status:null,p_limit:500}),sb.rpc('staff_store_orders',{p_status:'open',p_limit:500})]);}catch(e){r={error:e};}
+  // the second read only once the first is full (full review 2026-12-22: under 500 orders it fetched every open one twice, each 30 s)
+  let r,ro;try{r=await sb.rpc('staff_store_orders',{p_status:null,p_limit:500});if(!r.error&&Array.isArray(r.data)&&r.data.length>=500)ro=await sb.rpc('staff_store_orders',{p_status:'open',p_limit:500});}catch(e){if(r&&!r.error)ro={error:e};else r={error:e};}
   O.busy=false;
   if(r.error){O.err=true;O.gone=_stoMissing(r.error);}
   else{
@@ -31720,7 +31766,9 @@ function renderStore(){
   if(full)_stoAqTick(); // "I'm here" and the warranty claims (2026-11-18)
   if(v==='orders'){_stoLoad();if(O.f==='pending')_stoPendLoad();}else if(!['products','stock','returns','requests'].includes(v))_stoLLoad(v);
   if(v==='returns')_stoLoad(); // a request's refund is worked out from its order (_stoRtAmt: its discount, what it cost)
-  if(adm||v==='products'||v==='stock')_stoProdLoad(); // the low-stock pill's number and the names the lists show
+  // the low-stock pill's number and the names the lists show: on the other views an admin's copy is good for five minutes
+  // (full review 2026-12-22: the whole catalogue, every column, was read again each minute on Orders for one number)
+  if(v==='products'||v==='stock'||(adm&&(!O.prods||Date.now()-(O.prAt||0)>=3e5)))_stoProdLoad();
   if(v==='products'||v==='stock')_stoRateLoad(); // days of stock left (ui30)
   const a=document.activeElement,fid=a&&a.id&&el.contains(a)?a.id:'',sel=fid&&typeof a.selectionStart==='number'?a.selectionStart:null;
   const low=adm&&O.prods?_stoLow().length:0,openN=k=>{const L=_stoL(k);return(L.rows||[]).filter(r=>r.status==='open').length;};
@@ -31905,12 +31953,12 @@ function _stoSheetDraw(){
       <textarea id="sto-note" rows="2" maxlength="500"${ed?'':' disabled'} data-on-input="${_on("_stoIn","note",_P("value"))}">${esc(note)}</textarea>
       ${ed?`<button type="button" class="btn-secondary btn-sm sto-note-save" data-on-click="${_on("_stoNoteSave")}">${esc(t('stoNoteSave'))}</button>`:''}</div>`;
   m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on__stoBg',_EV,_EL)}"><div class="confirm-box sto-box" role="dialog" aria-modal="true" aria-labelledby="sto-sh-t">
+  _dlgKeepDraw(m,'.sto-sh-body',P,`<div class="modal-backdrop" data-on-click="${_on('_on__stoBg',_EV,_EL)}"><div class="confirm-box sto-box" role="dialog" aria-modal="true" aria-labelledby="sto-sh-t">
     <div class="chrome-dh10"><div class="chrome-dt" id="sto-sh-t">${esc(t('stoOrderNo').replace('{0}',_stoNo(o)))}</div>
       <button type="button" data-on-click="${_on('_stoClose')}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close">&times;</button></div>
     <div class="chrome-dbody sto-sh-body">${body}</div>
     <div class="chrome-dact sto-acts">${acts}</div>
-  </div></div>`;
+  </div></div>`); // a read landing while the courier or a note is typed keeps the field and the place (_dlgKeepDraw)
 }
 function _stoIn(k,v){const P=S._stoSheet;if(P)P[k]=String(v??'');}
 function _stoMode(k){
@@ -32151,8 +32199,14 @@ async function _stoCatsLoad(){
   O.catBusy=false;O.cats=r.error?[]:(r.data||[]);
   if(S._stoPe)_stoPeDraw();
 }
-function _stoPeClose(){
+function _stoPeClose(sure){
   const P=S._stoPe;if(P&&P.busy)return; // not while saving: the photos it removes are the ones the save is writing into the product
+  // What was typed and not saved is asked about first, as the Marketplace pop-up does (_mksPopClose; full review 2026-12-22:
+  // a tap on the backdrop dropped the whole product and removed its uploaded photos with no question).
+  if(P&&sure!==true&&((P.snap!=null&&P.snap!==_stoPeSnap(P))||(P.added&&P.added.length))){
+    confirmDialog({title:t('lvTitle'),body:esc(t('lvBody')),confirmLabel:t('leaveNoSaveBtn'),confirmClass:'btn-red',cancelLabel:t('accKeepEditing'),onConfirm:()=>_stoPeClose(true)});
+    return;
+  }
   S._stoPe=null;_stoPeDraw();
   if(P&&P.added.length)_catStorageRemove(P.added); // photos uploaded for an edit that was not saved
   if(P&&P.ret&&P.ret.focus)try{P.ret.focus();}catch(_){}
@@ -32224,7 +32278,7 @@ function _stoPeDraw(){
   if(f.catalog_model&&!cm.some(c=>c.id===f.catalog_model))cmOpts.push([f.catalog_model,f.catalog_model]);
   const fitN=[P.fit.fe,P.fit.se,P.fit.be].filter(x=>String(x).trim()).length,relN=P.goes.length+P.cmp.length+P.bun.items.length;
   m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on__stoPeBg',_EV,_EL)}"><div class="confirm-box sto-pe-box" role="dialog" aria-modal="true" aria-labelledby="sto-pe-t">
+  _dlgKeepDraw(m,'.sto-pe-body',P,`<div class="modal-backdrop" data-on-click="${_on('_on__stoPeBg',_EV,_EL)}"><div class="confirm-box sto-pe-box" role="dialog" aria-modal="true" aria-labelledby="sto-pe-t">
     <div class="chrome-dh10"><div class="chrome-dt" id="sto-pe-t">${esc(P.name0?t('stoEditProduct').replace('{0}',P.name0):t('stoNewProduct'))}</div>
       <button type="button" data-on-click="${_on('_stoPeClose')}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close"${P.busy?' disabled':''}>&times;</button></div>
     <div class="chrome-dbody sto-pe-body">
@@ -32264,7 +32318,7 @@ function _stoPeDraw(){
     <div class="chrome-dact">${P.isNew?'':`<button type="button" class="btn-red sto-pe-del" data-on-click="${_on("_stoPeDelete")}">${esc(t('stoDeleteProduct'))}</button><button type="button" class="btn-secondary" data-on-click="${_on("_stoPeDup")}"${P.busy||P.up?' disabled':''}>${esc(t('stoDuplicate'))}</button>`}
       <button type="button" class="btn-secondary" data-on-click="${_on('_stoPeClose')}"${P.busy?' disabled':''}>${esc(t('cancelBtn'))}</button>
       <button type="button" class="btn-primary" data-on-click="${_on('_stoPeSave')}"${P.busy||P.up?' disabled aria-busy="true"':''}>${esc(t('saveBtn'))}</button></div>
-  </div></div>`;
+  </div></div>`); // drawn again (a variant added, a read landing): the place and the field stay (_dlgKeepDraw)
 }
 function _stoPeIn(k,v){
   const P=S._stoPe;if(!P)return;
@@ -32868,7 +32922,15 @@ function _paySetVals2(v,ob,str){
     scOn:sc.on!==false,scH:int(sc.hours,24),scMax:int(sc.max,2),push:v('store.push.on')===true,
     obEn:str(oc.en),obAr:str(oc.ar),obDay:str(oc.day),obPu:str(by.pickup),obJ:str(by.jeddah),obK:str(by.ksa)};
 }
-function _paySetD(){const W=_pay();return W.set||(W.set=_paySetVals());}
+// A settings draft, with what it was made from beside it (k+'0'): one nobody has typed in follows the rows as they are read
+// again, and a save writes only what was changed here (full review 2026-12-22: a draft made on the first paint was compared
+// with the rows read since, so saving one field put every other field back to its old value over another admin's change).
+function _setDraft(W,k,vals){
+  if(W[k]&&W[k+'0']&&_stoJs(W[k])===_stoJs(W[k+'0'])&&_stoJs(vals())!==_stoJs(W[k+'0']))W[k]=null; // untouched, and the rows have moved since
+  if(!W[k]){W[k]=vals();W[k+'0']=JSON.parse(JSON.stringify(W[k]));}
+  return W[k];
+}
+function _paySetD(){return _setDraft(_pay(),'set',_paySetVals);}
 function _paySetHtml(){
   const Wb=_web();
   if(!Wb.loaded||Wb.busy&&!Object.keys(Wb.rows||{}).length)return Wb.err?_loadErr(esc(t('errConnection')),_on("_paySetReload")):skeletonList();
@@ -32879,7 +32941,8 @@ function _paySetHtml(){
   const num=(id,k,l,min,max,unit)=>`<div class="form-group pay-set-n"><label for="${id}">${esc(t(l))}${unit?` <span class="sto-muted">(${esc(t(unit))})</span>`:''}</label><input id="${id}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" value="${esc(D[k])}"${dis} data-on-input="${_on("_paySetIn",k,_P("value"))}"></div>`;
   const txt=(id,k,l,max,ph,dir)=>`<div class="form-group pay-set-n"><label for="${id}">${esc(t(l))}</label><input id="${id}" type="text" maxlength="${max}" autocomplete="off"${dir?` dir="${dir}"`:''} value="${esc(D[k])}"${ph?` placeholder="${esc(ph)}"`:''}${dis} data-on-input="${_on("_paySetIn",k,_P("value"))}"></div>`;
   const bk=[['required','paySetBkReq'],['optional','paySetBkOpt'],['off','paySetBkOff']].map(([k,l])=>`<option value="${k}"${D.bk===k?' selected':''}>${esc(t(l))}</option>`).join('');
-  const hist=(Wb.hist||[]).filter(h=>/^(pay|site\.legal)\./.test(String(h.key||''))).slice(0,12);
+  _paySetHistLoad();
+  const hist=_pay().hist||(Wb.hist||[]).filter(h=>/^(pay|site\.legal)\./.test(String(h.key||''))).slice(0,12);
   return`<div class="pay-set">
     <section class="pay-set-sec" aria-labelledby="ps-h1"><h2 id="ps-h1">${esc(t('paySetPay'))}</h2>
       ${chk('ps-en','en','paySetEnabled')}
@@ -32899,6 +32962,19 @@ function _paySetHtml(){
     ${ro?'':`<div class="pay-set-acts"><button type="button" class="btn-secondary" data-on-click="${_on("_paySetDiscard")}">${esc(t('paySetDiscard'))}</button><button type="button" class="btn-primary" id="ps-save" data-on-click="${_on("_paySetSave")}">${esc(t('saveBtn'))}</button></div>`}
     ${hist.length?`<section class="pay-set-sec" aria-labelledby="ps-h4"><h2 id="ps-h4">${esc(t('paySetHist'))}</h2><ul class="sto-tl">${hist.map(h=>`<li><span class="sto-muted">${esc(_stoWhen(h.changed_at))}</span> <b><bdi dir="ltr">${esc(h.key)}</bdi></b> <bdi dir="ltr">${esc(JSON.stringify(h.new_value===undefined?null:h.new_value).slice(0,140))}</bdi></li>`).join('')}</ul></section>`:''}
   </div>`;
+}
+// The History is read for these keys themselves (full review 2026-12-22: it was cut from the newest 40 changes of the whole
+// site, so forty website edits later it was empty). Until it lands, what the Website editor's read holds.
+async function _paySetHistLoad(force){
+  const W=_pay();if(!sb||W.hBusy||(!force&&W.hAt&&Date.now()-W.hAt<6e4))return;
+  W.hBusy=true;W.hAt=Date.now();
+  const q=p=>sb.from('site_content_history').select('id,key,old_value,new_value,changed_at,changed_by').like('key',p).order('id',{ascending:false}).limit(12);
+  let a,b;try{[a,b]=await Promise.all([q('pay.%'),q('site.legal.%')]);}catch(e){a={error:e};}
+  W.hBusy=false;
+  if(!a||a.error||!b||b.error)return; // the list the page has stays
+  const first=!W.hist,was=_stoJs((W.hist||[]).map(h=>h.id));
+  W.hist=(a.data||[]).concat(b.data||[]).sort((x,y)=>Number(y.id)-Number(x.id)).slice(0,12);
+  if(first||_stoJs(W.hist.map(h=>h.id))!==was)_payRepaint();
 }
 function _paySetIn(k,v){const D=_paySetD();D[k]=typeof v==='boolean'?v:String(v??'');}
 function _paySetDiscard(){_pay().set=null;renderPayments();}
@@ -32937,12 +33013,13 @@ function _paySetDists(D){
 async function _paySetSave(){
   if(_roNow()){_roRefusal();return;}
   if(!isAdmin()){toast(t('adminOnlyMsg'),'error');return;}
-  const D=_paySetD(),V0=_paySetVals(),moved=(...ks)=>ks.some(k=>_stoJs(D[k])!==_stoJs(V0[k]));let next;
+  const D=_paySetD(),V0=_pay().set0||_paySetVals(),moved=(...ks)=>ks.some(k=>_stoJs(D[k])!==_stoJs(V0[k]));let next; // V0: what the draft was made from
   try{
     const tmin=_paySetInt(D.tmin,1,5000,'paySetTopupMin'),tmax=_paySetInt(D.tmax,1,10000,'paySetTopupMax');
     if(tmin>tmax)throw new Error(t('paySetTopupOrder'));
     next={'pay.enabled':!!D.en,'pay.bookings':['required','optional','off'].includes(D.bk)?D.bk:'required','pay.holdMinutes':_paySetInt(D.hold,5,60,'paySetHold'),
       'pay.refundDays':_paySetInt(D.rdays,0,30,'paySetRefundDays'),'pay.topup':!!D.top,'pay.topupMin':tmin,'pay.topupMax':tmax};
+    Object.entries({'pay.enabled':'en','pay.bookings':'bk','pay.holdMinutes':'hold','pay.refundDays':'rdays','pay.topup':'top','pay.topupMin':'tmin','pay.topupMax':'tmax'}).forEach(([k,f])=>{if(!moved(f))delete next[k];}); // a field left as it was is not written
     // L01: the legal line (the footer, the invoice); a CR left empty hides it, an e-store CR, a VAT number or an SBC link
     // left empty go back to what the site falls back on
     const s=k=>String(D[k]||'').trim();
@@ -32960,8 +33037,8 @@ async function _paySetSave(){
   const b=document.getElementById('ps-save');if(b)b.disabled=true;
   const ok=await _webRestore(ch.map(k=>({key:k,value:next[k]})));
   if(!ok){if(b)b.disabled=false;return;}
-  _pay().set=null;
-  pushUndo(t('paySetSavedLog').replace('{0}',ch.join(', ')),async()=>{const r=await _webRestore(prev);_pay().set=null;_payRepaint();return r;});
+  _pay().set=null;_pay().hAt=0; // the History is read again with the change in it
+  pushUndo(t('paySetSavedLog').replace('{0}',ch.join(', ')),async()=>{const r=await _webRestore(prev);_pay().set=null;_pay().hAt=0;_payRepaint();return r;});
   logAction(`${t('paySettings')}: ${ch.join(', ')}`,{k:'settings',e:'site_content',id:'pay'});
   toast(t('paySetSaved'));
   _payRepaint();
@@ -32978,7 +33055,7 @@ const XP_KINDS=['jcc','saturday','swim','workshop','snd96','event','yoga'];
 async function _xpLoad(force){
   const X=_pay().xp||(_pay().xp={});if(!sb||X.busy||(!force&&X.at&&Date.now()-X.at<3e4))return;
   X.busy=1;X.at=Date.now();
-  let a,b;try{[a,b]=await Promise.all([sb.rpc('staff_xp_packs'),sb.rpc('staff_xp_purchases',{p_limit:300})]);}catch(e){a={error:e};}
+  let a,b;try{[a,b]=await Promise.all([sb.rpc('staff_xp_packs'),sb.rpc('staff_xp_purchases',{p_limit:1000})]);}catch(e){a={error:e};}
   X.busy=0;const er=a.error||(b&&b.error);
   if(er){X.gone=_stoMissing(er);X.err=!X.gone;}else{X.err=X.gone=false;X.packs=Array.isArray(a.data)?a.data:[];X.sold=Array.isArray(b.data)?b.data:[];}
   _payRepaint();
@@ -33064,7 +33141,7 @@ function _xpSetVals(){
     ebKinds:Array.isArray(eb.kinds)?eb.kinds.filter(k=>XP_KINDS.includes(k)):['jcc'],bc:bc.on===true,bcDays:n(bc.days,30),bcMax:n(bc.max,300),kitN:sl(kit.night),kitS:sl(kit.saturday),
     priv:v('xp.general.privateOn')!==false,cal:v('xp.general.calendars')!==false,wx:n(v('xp.general.weatherDays'),5),rate:n(v('xp.general.ratingMin'),20),test:v('xp.general.testRides')===true};
 }
-function _xpSetD(){const W=_pay();return W.xset||(W.xset=_xpSetVals());}
+function _xpSetD(){return _setDraft(_pay(),'xset',_xpSetVals);}
 function _xpSetIn(k,v){_xpSetD()[k]=typeof v==='boolean'?v:String(v??'');}
 function _xpSetKind(k,on){const D=_xpSetD();D.ebKinds=XP_KINDS.filter(x=>x===k?on:D.ebKinds.includes(x));}
 function _xpSetHtml(){
@@ -33092,7 +33169,7 @@ function _xpSetDiscard(){_pay().xset=null;renderPayments();}
 async function _xpSetSave(){
   if(_roNow()){_roRefusal();return;}
   if(!isAdmin()){toast(t('adminOnlyMsg'),'error');return;}
-  const D=_xpSetD(),V0=_xpSetVals(),mv=(...ks)=>ks.some(k=>_stoJs(D[k])!==_stoJs(V0[k])),R=_web().rows,next={},I=(x,lo,hi,l)=>_paySetInt(_asciiDigits(x),lo,hi,l);
+  const D=_xpSetD(),V0=_pay().xset0||_xpSetVals(),mv=(...ks)=>ks.some(k=>_stoJs(D[k])!==_stoJs(V0[k])),R=_web().rows,next={},I=(x,lo,hi,l)=>_paySetInt(_asciiDigits(x),lo,hi,l);
   try{
     if(mv('gift'))next['xp.gifts']={on:!!D.gift};
     if(mv('guard'))next['xp.guardianTick']={on:!!D.guard};
@@ -33156,9 +33233,11 @@ const STO_LF={quotes:[['open','stoQtOpen'],['used','stoQtUsed'],['expired','stoQ
 const STO_ST2={returns:{open:'stoRtOpenF',approved:'stoRtApproved',refused:'stoRtRefused'},requests:{open:'stoRqOpen',done:'stoRqDone',dropped:'stoRqDropped'},reviews:{pending:'stoRvPending',shown:'stoRvShown',hidden:'stoRvHidden'}};
 // Every row whatever the status (at most 500, newest first): the pills count the open ones from it.
 const STO_LQ={quotes:()=>sb.rpc('staff_store_quotes',{p_limit:500}),returns:()=>sb.rpc('staff_store_returns',{p_status:null}),requests:()=>sb.rpc('staff_store_stock_requests',{p_status:null}),
-  reviews:()=>sb.from('store_reviews').select('*').order('created_at',{ascending:false}).limit(500),
-  codes:()=>sb.from('store_promo_codes').select('*').order('created_at',{ascending:false}).limit(500),
-  cards:()=>sb.from('store_gift_cards').select('*').order('created_at',{ascending:false}).limit(500)};
+  // the three read from their tables are read whole, a page at a time (full review 2026-12-22: they stopped at the newest 500,
+  // so an older gift card's code found nothing and could not be voided or extended)
+  reviews:()=>_pagedAll(()=>sb.from('store_reviews').select('*').order('created_at',{ascending:false}).order('id')),
+  codes:()=>_pagedAll(()=>sb.from('store_promo_codes').select('*').order('created_at',{ascending:false}).order('code')),
+  cards:()=>_pagedAll(()=>sb.from('store_gift_cards').select('*').order('created_at',{ascending:false}).order('id'))};
 function _stoL(k){const O=_sto();return O.L[k]||(O.L[k]={rows:null,err:false,gone:false,busy:false,at:0,f:STO_LDEF[k]||'all',q:''});}
 async function _stoLLoad(k,force){
   const L=_stoL(k);if(!sb||!STO_LQ[k]||L.busy||(!force&&L.at&&Date.now()-L.at<3e4))return;
@@ -33618,7 +33697,7 @@ async function _stoAqLoad(force){
   fresh.forEach(a=>{haptic();toast(t('stoArrT').replace('{0}','MM-'+a.no).replace('{1}',a.car||a.name||''),'info');});
   if(key!==A.key){A.key=key;_stoAqPaint();}
 }
-function _stoAqPaint(){if(S.view==='staff'&&S.staffTab==='store'&&!document.querySelector('#tab-store :is(input,textarea,select):focus'))renderStore();}
+function _stoAqPaint(){if(S.view==='staff'&&S.staffTab==='store'&&!document.querySelector(':is(#tab-store,#sto-modal,#sto-pe) :is(input,textarea,select):focus'))renderStore();}
 // Called by the core's rail counts (by name) and by the Store: the timer starts with the first call
 function _stoAqTick(){
   if(!S._stoAqT)S._stoAqT=setInterval(_stoAqTick,2e4);
@@ -35558,7 +35637,7 @@ function _spcSetVals(){
     // round 2 (20261201235000): the Tabby line under bike prices (the Store's free delivery lines read freeOver above)
     tline:v('store.tabby_line')===true};
 }
-function _spcSetD(){const Q=_spc();return Q.set||(Q.set=_spcSetVals());}
+function _spcSetD(){return _setDraft(_spc(),'set',_spcSetVals);}
 function _spcSetHtml(){
   _spcSetLoad();
   _draftReg('stoset','store',()=>{const Q=_spc();return !!Q.set&&_stoJs(Q.set)!==_stoJs(_spcSetVals());},()=>{_spc().set=null;}); // typed and not saved (s10, item 40)
@@ -35723,7 +35802,7 @@ function _spcSetNext(D,V0,full){
 async function _spcSetSave(){
   if(_roNow()){_roRefusal();return;}
   if(!isAdmin()){toast(t('adminOnlyMsg'),'error');return;}
-  let next;try{next=_spcSetNext(_spcSetD(),_spcSetVals(),S._storeMode!=='catalog');}catch(e){toast(String((e&&e.message)||e),'error');return;}
+  let next;try{const D=_spcSetD();next=_spcSetNext(D,_spc().set0||_spcSetVals(),S._storeMode!=='catalog');}catch(e){toast(String((e&&e.message)||e),'error');return;}
   const R=_web().rows,cur=k=>R[k]&&R[k].value!==undefined?R[k].value:null;
   const ch=Object.keys(next).filter(k=>_stoJs(next[k])!==_stoJs(cur(k)));
   if(!ch.length){toast(t('paySetNothing'),'info');return;}
@@ -41733,7 +41812,7 @@ function renderLockers(){
   const dayPick=v==='units'||v==='history'||v==='items'||v==='report'?'':`<label class="filter-field lk-day"><span class="filter-field-lbl">${t('lkDay')}</span><input type="date" id="lk-day" value="${esc(day)}" data-on-change="${_on("_lkSetDay",_P("value"))}"></label>`;
   el.innerHTML=`${_secHead(t('tabLockers'),t('lkSub'))}
     <div class="filter-bar"><div class="filter-row sec-tabs">${tab('board','lkViewBoard')}${tab('reservations','lkViewRes')}${tab('units','lkViewUnits')}${tab('items','lkItems')}${tab('report','lkViewReport')}${tab('history','lkViewHist')}${dayPick}
-      ${v==='units'||v==='items'||v==='report'||L.gone?'':`<button type="button" class="btn-primary btn-sm lk-rent-btn" data-on-click="${_on("_lkRentOpen",'',day)}">${t('lkRent')}</button>`}</div></div>
+      ${v==='units'||v==='items'||v==='report'||L.gone||!_editOk('lockers')?'':`<button type="button" class="btn-primary btn-sm lk-rent-btn" data-on-click="${_on("_lkRentOpen",'',day)}">${t('lkRent')}</button>`}</div></div>
     <div class="form-section ws-mt0">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
 }
@@ -41948,7 +42027,7 @@ function _lkResHtml(day){
   const pill=(k,l)=>`<button type="button" class="filter-pill${W===k?' active':''}" aria-pressed="${W===k}" data-on-click="${_on("_lkResSet",k)}">${t(l)}${_cnt(rows.filter(r=>_lkResIn(r,k)).length)}</button>`;
   const list=rows.filter(r=>_lkResIn(r,W)).sort((a,b)=>(a.locker_id?1:0)-(b.locker_id?1:0)||String(a.created_at).localeCompare(String(b.created_at)));
   return`<div class="filter-row lk-res-f">${pill('open','lkOpenF')}${pill('waiting','lkReservedS')}${pill('in_use','lkInUse')}${pill('returned','lkReturned')}${pill('cancelled','lkCancelled')}</div>
-    ${list.length?`<div class="lk-res">${list.map(r=>_lkResRow(r,day)).join('')}</div>`:_emptyState(t('lkNoneHere'),{icon:'key',act:`<button type="button" class="btn-secondary btn-sm" data-on-click="${_on("_lkRentOpen",'',day)}">${t('lkRent')}</button>`})}`;
+    ${list.length?`<div class="lk-res">${list.map(r=>_lkResRow(r,day)).join('')}</div>`:_emptyState(t('lkNoneHere'),{icon:'key',act:_editOk('lockers')?`<button type="button" class="btn-secondary btn-sm" data-on-click="${_on("_lkRentOpen",'',day)}">${t('lkRent')}</button>`:''})}`;
 }
 function _lkResRow(r,day){
   const code=_lkCodeOf(r),od=_lkOverdue(r),giving=S._lkGiveRow===r.id;
