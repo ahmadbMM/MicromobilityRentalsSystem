@@ -36,6 +36,18 @@ const at = (page: Page) => new URL(page.url()).pathname;
 const row = (page: Page, k: string) => page.locator(`#acc-r-${k}`);
 
 test.describe('@customer:account the account menu and its pages', () => {
+  test('the wallet is read once for the tab, not again on each repaint of it (full review 2026-12-22)', async ({ page }) => {
+    const wallet = sent(page, 'customer_wallet');
+    await open(page);
+    await expect(page.locator('#acc-tv-wallet')).toContainText('70');
+    await page.evaluate(`renderAccount();renderAccount()`);
+    await expect(page.locator('#acc-tv-wallet')).toContainText('70');
+    await page.waitForTimeout(300);
+    expect(wallet.length).toBe(1);
+    // the bike type pills name what they choose, as the gender pills do
+    await expect(page.locator('#tab-account [role="group"][aria-labelledby="acc-type-k"] #atp-Hybrid')).toHaveCount(1);
+    await expect(page.locator('#tab-account .cu-type-hint')).toHaveCount(0);
+  });
   test('the menu: the profile card above the switch, the two tiles, rows with their values, Log out and Delete last', async ({ page }) => {
     await open(page);
     await expect(page.locator('#acc-id')).toContainText('Sara Khalid');

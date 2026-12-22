@@ -8606,6 +8606,7 @@
   "lkRehomeLeft": "Réservations restées sur ce casier : {0}",
   "lkLinkCopied": "Lien copié",
   "lkHistEmpty": "Aucune location de casier ces 60 derniers jours",
+  "lkRpEmpty": "Aucune location de casier sur cette période",
   "lkSearch": "Chercher un nom ou un casier",
   "lkSessOffer": "Casiers proposés",
   "lkBizCard": "Casiers",

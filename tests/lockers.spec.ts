@@ -539,9 +539,27 @@ test.describe('@staff:lockers round two', () => {
     expect(w[0].body).toEqual({ rental_id: 'R1', note: 'Blue backpack', state: 'collected' }); // no photo sent when none was taken
   });
 
+  test('Items left saved with nothing noted writes no empty item; a search that hides every history row says nothing matches; an empty report names no 60 days (full review 2026-12-22)', async ({ page }) => {
+    const w = writes(page, 'locker_items');
+    await staff(page, { locker_items: [] });
+    await page.evaluate(`setStaffTab('lockers');_lkView('reservations')`);
+    await page.locator('#tab-lockers .lk-res-row', { hasText: 'Rana Rider' }).getByRole('button', { name: 'Items left' }).click();
+    const dlg = page.getByRole('dialog', { name: /Items left · Locker 1/ });
+    await expect(dlg).toContainText('Kept until');
+    await dlg.getByRole('button', { name: 'Save' }).click();
+    await expect(dlg).toBeHidden();
+    await page.evaluate(`_lkView('history')`);
+    await expect(page.locator('#lk-hist .lk-res-row').first()).toBeVisible();
+    await page.evaluate(`_lkHistQ('zzzz no such name')`);
+    await expect(page.locator('#lk-hist')).toHaveText('Nothing matches.');
+    expect(w.length).toBe(0);
+    await page.evaluate(`_lkHistQ('');S._lkRp={days:7,rows:[],at:Date.now(),busy:false,err:false,for:7};_lkView('report')`);
+    await expect(page.locator('#tab-lockers .empty-state')).toHaveText('No locker rentals in this period');
+  });
+
   test('taking a locker out of service asks why; its history lists the log', async ({ page }) => {
     const w = writes(page, 'lockers');
-    await staff(page, { locker_events: [{ at: '2026-11-09T18:00:00Z', by_name: 'Spec Staff', kind: 'out', reason: 'Broken lock' }] });
+    await staff(page, { locker_events: [{ at: '2026-11-09T18:00:00Z', by_name: 'Spec Staff', kind: 'out', reason: 'lkOutBroken' }] });
     await page.evaluate(`setStaffTab('lockers');_lkView('units')`);
     const row = page.locator('#tab-lockers .lk-res-row').filter({ has: page.locator('.lk-res-code', { hasText: /^2$/ }) });
     await row.getByRole('button', { name: 'Take out of service' }).click();
@@ -551,7 +569,7 @@ test.describe('@staff:lockers round two', () => {
     await dlg.getByRole('button', { name: 'Broken lock' }).click();
     await dlg.getByRole('button', { name: 'Take out of service' }).click();
     await expect.poll(() => w.length).toBe(1);
-    expect(w[0].body).toEqual({ status: 'out', note: 'Broken lock' });
+    expect(w[0].body).toEqual({ status: 'out', note: 'lkOutBroken' }); // the listed reason as its key, worded for whoever reads it (full review 2026-12-22)
     await row.getByRole('button', { name: 'History' }).click();
     await expect(page.locator('#tab-lockers .lk-ev')).toContainText('Broken lock');
   });
