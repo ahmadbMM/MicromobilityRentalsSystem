@@ -88,7 +88,7 @@ test.describe('@customer:account race results, the rider', () => {
     const host = page.locator('#rsec-host');
     await expect(host.locator('.rsl-item')).toHaveCount(2);
     await expect(host.locator('.rsl-item').nth(1)).toContainText('Victory Lap results');
-    expect(calls.find((c) => c.fn === 'results_list')!.body).toMatchObject({ p_id: 'c1', p_token: 'tok-spec', p_limit: 100 });
+    expect(calls.find((c) => c.fn === 'results_list')!.body).toMatchObject({ p_id: 'c1', p_token: 'tok-spec', p_limit: 300 });
     // "Yours" on the post the account ran, and only there (the compact rows of the rework, 2026-12-10)
     await expect(host.locator('.rsl-item').first().locator('.rsr-tag')).toHaveText('Yours');
     await expect(host.locator('.rsl-item').nth(1).locator('.rsr-tag')).toHaveCount(0);
@@ -408,6 +408,27 @@ test.describe('@customer:account race results, the board', () => {
   // A run (the user, 2026-12-07, on the Def'e 5K: "extract all possible results and details and info you can"; migration
   // 20261207210000): the gun time it is ranked by and the chip time, the pace, the nationality, an age-group place out of
   // how many with no group name, and the clock worked out from the contest's start.
+  test('a descending time sort counts down from the finishers; a bib in Arabic digits; Filters keep the focus; a post that failed is asked again', async ({ page }) => {
+    const calls: Call[] = [];
+    let n = 0;
+    const dnf = { ...detail, rows: [...detail.rows, { id: 'p9', k: 'oly', b: '9', n: 'Dana Fawzi', g: 'F', t: 'DNF', legs: {} }] };
+    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(11) },
+      result_get: () => (++n === 1 ? { ok: false, error: 'busy' } : { ok: true, item: race({ detail: dnf }) }) }, calls);
+    await page.evaluate(`_rslOpen('11')`);
+    const pg = page.locator('#rsl-page');
+    await expect(pg.locator('.rsl-note')).toContainText('The results could not be loaded.');
+    await pg.locator('.rsl-retry').click();
+    await expect(pg.locator('.rsb-row')).toHaveCount(6);
+    await pg.locator('.rsb-fbtn').click();
+    await pg.locator('.rsb-sortsel').selectOption('t');
+    await pg.locator('#rsb-p-dir-desc').click();
+    await expect(pg.locator('#rsb-p-dir-desc')).toBeFocused();
+    await expect(pg.locator('.rsb-row .rsb-place')).toHaveText(['5', '4', '3', '2', '1', '–']);
+    await pg.locator('#rsb-q').fill('٥٧');
+    await expect(pg.locator('.rsb-row')).toHaveCount(1);
+    await expect(pg.locator('.rsb-row')).toContainText('Feher Moussa');
+  });
+
   test('a run: chip time and pace, a sort by chip time, the nationality filter, and an opened row\'s facts', async ({ page }) => {
     const calls: Call[] = [];
     const run = { v: 1, source: 'raceresult',
@@ -814,7 +835,21 @@ test.describe('@customer:account race results, linked to the account', () => {
     const pg = page.locator('#rsl-page');
     await pg.locator('.rsb-ask .rsb-claim').click();
     await expect(pg.locator('.rsb-open .rsb-note.rsb-bad')).toHaveText('This result is already linked to another account. Contact us if it is yours.');
-    await expect(pg.locator('.rsb-ask')).toHaveCount(1);
+    await expect(pg.locator('.rsb-ask')).toHaveCount(0); // a row another account holds leaves Is this you?
+  });
+
+  test('a refused ask from Is this you? opens its row in its own contest, where the reason is said', async ({ page }) => {
+    const calls: Call[] = [];
+    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race({ mine: [] }) },
+      result_claim: { ok: false, error: 'limit' } }, calls);
+    await page.evaluate(`_rslOpen('11')`);
+    const pg = page.locator('#rsl-page');
+    await pg.locator('.rsb-tab', { hasText: 'Team Sprint' }).click();
+    await pg.locator('.rsb-ask .rsb-claim').click();
+    await expect(pg.locator('.rsb-tab', { hasText: 'Individual Olympic' })).toHaveAttribute('aria-selected', 'true');
+    await expect(pg.locator('.rsb-open')).toContainText('Spec Rider');
+    await expect(pg.locator('.rsb-open .rsb-note.rsb-bad')).toHaveText('You have several requests waiting. Please wait for our team to answer them.');
+    await expect(pg.locator('.rsb-ask')).toHaveCount(1); // waiting asks: it may be asked again later
   });
 
   test('staff linked a result: the pop-up once, and See my result opens the board on it', async ({ page }) => {
@@ -967,7 +1002,7 @@ test.describe('@customer:account race results, the rework: the race list', () =>
     // Finishers: asked once the typing rests; the slow answer for "gi" comes after "giu" was typed and is dropped
     await q.fill('gi');
     await host.locator('.rsr-tab', { hasText: 'Finishers' }).click();
-    await expect(host.locator('.rsl-note')).toHaveText('Loading…');
+    await expect(host.locator('.mm-loading')).toHaveCount(1); // the app's loading placeholder, as the races list (not a word)
     await expect.poll(() => calls.filter((c) => c.fn === 'results_search').length).toBe(1);
     await q.fill('giu');
     await expect(host.locator('.rsr-fin')).toHaveCount(2);

@@ -74,6 +74,7 @@ const RSF_T = {
   eTaken: ['This result is already linked to another account. Contact us if it is yours.', 'هذه النتيجة مرتبطة بحساب آخر. تواصل معنا إن كانت لك.', 'Ce résultat est déjà lié à un autre compte. Contactez-nous s’il est à vous.', 'Este resultado ya está vinculado a otra cuenta. Contáctanos si es tuyo.', 'Este resultado já está ligado a outra conta. Contacte-nos se for seu.', 'یہ نتیجہ پہلے ہی کسی اور اکاؤنٹ سے منسلک ہے۔ اگر یہ آپ کا ہے تو ہم سے رابطہ کریں۔', 'यह परिणाम पहले से किसी और खाते से जुड़ा है। अगर यह आपका है तो हमसे संपर्क करें।', 'Naka-link na ang resultang ito sa ibang account. Makipag-ugnayan sa amin kung sa iyo ito.', 'यो नतिजा पहिले नै अर्को खातासँग जोडिएको छ। यो तपाईंको हो भने हामीलाई सम्पर्क गर्नुहोस्।', 'এই ফলাফল ইতিমধ্যে অন্য অ্যাকাউন্টের সাথে যুক্ত। এটি আপনার হলে আমাদের সাথে যোগাযোগ করুন।', 'Keputusan ini sudah dipautkan ke akaun lain. Hubungi kami jika ia milik anda.'],
   eDeclined: ['Our team could not confirm this result as yours. Contact us if that is a mistake.', 'لم يتمكن فريقنا من تأكيد أن هذه النتيجة لك. تواصل معنا إن كان ذلك خطأ.', 'Notre équipe n’a pas pu confirmer que ce résultat est le vôtre. Contactez-nous en cas d’erreur.', 'Nuestro equipo no pudo confirmar que este resultado es tuyo. Contáctanos si es un error.', 'A nossa equipa não conseguiu confirmar que este resultado é seu. Contacte-nos se for um engano.', 'ہماری ٹیم اس نتیجے کی آپ کے نام تصدیق نہیں کر سکی۔ اگر یہ غلطی ہے تو ہم سے رابطہ کریں۔', 'हमारी टीम इस परिणाम की आपके नाम पुष्टि नहीं कर सकी। अगर यह गलती है तो हमसे संपर्क करें।', 'Hindi nakumpirma ng aming team na sa iyo ang resultang ito. Makipag-ugnayan sa amin kung mali ito.', 'हाम्रो टोलीले यो नतिजा तपाईंको हो भनी पुष्टि गर्न सकेन। यो गल्ती हो भने हामीलाई सम्पर्क गर्नुहोस्।', 'আমাদের দল এই ফলাফল আপনার বলে নিশ্চিত করতে পারেনি। এটি ভুল হলে আমাদের সাথে যোগাযোগ করুন।', 'Pasukan kami tidak dapat mengesahkan keputusan ini milik anda. Hubungi kami jika ini satu kesilapan.'],
   eLimit: ['You have several requests waiting. Please wait for our team to answer them.', 'لديك عدة طلبات بانتظار الرد. يرجى انتظار رد فريقنا.', 'Vous avez plusieurs demandes en attente. Merci d’attendre la réponse de notre équipe.', 'Tienes varias solicitudes pendientes. Espera la respuesta de nuestro equipo.', 'Tem vários pedidos pendentes. Aguarde a resposta da nossa equipa.', 'آپ کی کئی درخواستیں زیر التوا ہیں۔ براہ کرم ہماری ٹیم کے جواب کا انتظار کریں۔', 'आपके कई अनुरोध लंबित हैं। कृपया हमारी टीम के उत्तर की प्रतीक्षा करें।', 'Marami kang hiling na naghihintay. Pakihintay ang sagot ng aming team.', 'तपाईंका धेरै अनुरोध पर्खाइमा छन्। कृपया हाम्रो टोलीको जवाफ पर्खनुहोस्।', 'আপনার বেশ কয়েকটি অনুরোধ অপেক্ষায় আছে। অনুগ্রহ করে আমাদের দলের উত্তরের অপেক্ষা করুন।', 'Anda mempunyai beberapa permintaan yang menunggu. Sila tunggu jawapan pasukan kami.'],
+  eOne: ['You already have a result in this race.', 'لديك نتيجة في هذا السباق بالفعل.', 'Vous avez déjà un résultat dans cette course.', 'Ya tienes un resultado en esta carrera.', 'Já tem um resultado nesta prova.', 'اس ریس میں آپ کا ایک نتیجہ پہلے سے موجود ہے۔', 'इस दौड़ में आपका एक परिणाम पहले से है।', 'May resulta ka na sa karerang ito.', 'यस दौडमा तपाईंको नतिजा पहिले नै छ।', 'এই রেসে আপনার একটি ফলাফল আগে থেকেই আছে।', 'Anda sudah mempunyai keputusan dalam perlumbaan ini.'],
   eLegs: ['Choose your part of the race first.', 'اختر مرحلتك في السباق أولاً.', 'Choisissez d’abord votre partie de la course.', 'Elige primero tu parte de la carrera.', 'Escolha primeiro a sua parte da prova.', 'پہلے ریس میں اپنا حصہ منتخب کریں۔', 'पहले दौड़ में अपना हिस्सा चुनें।', 'Piliin muna ang bahagi mo sa karera.', 'पहिले दौडमा आफ्नो भाग छान्नुहोस्।', 'প্রথমে রেসে আপনার অংশ বেছে নিন।', 'Pilih bahagian perlumbaan anda dahulu.'],
   yourLegs: ['Your part of the race', 'مرحلتك في السباق', 'Votre partie de la course', 'Tu parte de la carrera', 'A sua parte da prova', 'ریس میں آپ کا حصہ', 'दौड़ में आपका हिस्सा', 'Ang bahagi mo sa karera', 'दौडमा तपाईंको भाग', 'রেসে আপনার অংশ', 'Bahagian perlumbaan anda'],
   linkedT: ['Your result is on your account', 'نتيجتك أُضيفت إلى حسابك', 'Votre résultat est sur votre compte', 'Tu resultado está en tu cuenta', 'O seu resultado está na sua conta', 'آپ کا نتیجہ آپ کے اکاؤنٹ میں ہے', 'आपका परिणाम आपके खाते में है', 'Nasa account mo na ang resulta mo', 'तपाईंको नतिजा तपाईंको खातामा छ', 'আপনার ফলাফল আপনার অ্যাকাউন্টে আছে', 'Keputusan anda ada dalam akaun anda'],
@@ -118,6 +119,8 @@ const RSF_T = {
   clear: ['Clear filters', 'مسح التصفية', 'Effacer les filtres', 'Borrar filtros', 'Limpar filtros', 'فلٹرز صاف کریں', 'फ़िल्टर हटाएँ', 'Alisin ang mga filter', 'फिल्टर हटाउनुहोस्', 'ফিল্টার মুছুন', 'Kosongkan penapis'],
   more: ['Show more', 'عرض المزيد', 'Afficher plus', 'Mostrar más', 'Mostrar mais', 'مزید دکھائیں', 'और दिखाएँ', 'Magpakita pa', 'थप देखाउनुहोस्', 'আরও দেখান', 'Tunjuk lagi'],
   kmAt: ['{n} km', '{n} كم', '{n} km', '{n} km', '{n} km', '{n} کلومیٹر', '{n} किमी', '{n} km', '{n} किमी', '{n} কিমি', '{n} km'],
+  mAt: ['{n} m', '{n} م', '{n} m', '{n} m', '{n} m', '{n} میٹر', '{n} मी', '{n} m', '{n} मि', '{n} মি', '{n} m'],
+  paceKm: ['{t} min/km', '{t} د/كم', '{t} min/km', '{t} min/km', '{t} min/km', '{t} منٹ/کلومیٹر', '{t} मिनट/किमी', '{t} min/km', '{t} मिनेट/किमी', '{t} মিনিট/কিমি', '{t} min/km'],
   h1: ['First half', 'النصف الأول', 'Première moitié', 'Primera mitad', 'Primeira metade', 'پہلا نصف', 'पहला आधा', 'Unang kalahati', 'पहिलो आधा', 'প্রথম অর্ধেক', 'Separuh pertama'],
   h2: ['Second half', 'النصف الثاني', 'Seconde moitié', 'Segunda mitad', 'Segunda metade', 'دوسرا نصف', 'दूसरा आधा', 'Ikalawang kalahati', 'दोस्रो आधा', 'দ্বিতীয় অর্ধেক', 'Separuh kedua'],
   speed: ['Speed', 'السرعة', 'Vitesse', 'Velocidad', 'Velocidade', 'رفتار', 'गति', 'Bilis', 'गति', 'গতি', 'Kelajuan'],
@@ -255,14 +258,20 @@ function _rsfSignHtml() { return `<div class="rsl-note rsr-sign" role="status"><
 function _rsfRaces(host) {
   S._rsrHost = host || null; S._rsrErr = false;
   const c = _rsfCust(), L = c && S._rslL && S._rslL.id === c.id ? S._rslL : null;
+  // the search (words, tab, finishers found, menus) belongs to the account that typed it: another account starts clean
+  const who = c ? c.id : null;
+  if (S._rsrWho !== who) { if (S._rsrS) clearTimeout(S._rsrS.timer); S._rsrWho = who; S._rsrQ = ''; S._rsrTab = null; S._rsrS = null; S._rsrF = null; }
   _rsrPaint();
-  if (c && !(L && L.items && Date.now() - L.at < 6e4)) _rsrLoad();
+  if (c && !(L && L.items && Date.now() - L.at < RSR_FRESH)) _rsrLoad();
 }
+// The list is read again after five minutes (posts change rarely; each read carries every post's thumbnail).
+const RSR_FRESH = 5 * 6e4;
 async function _rsrLoad() {
   const c = _rsfCust(); if (!c || S._rslLBusy) return;
   S._rslLBusy = true;
-  let r; try { r = await sb.rpc('results_list', { ..._rsfTok(), p_limit: 100 }); } catch (e) { r = { error: e }; }
+  let r; try { r = await sb.rpc('results_list', { ..._rsfTok(), p_limit: 300 }); } catch (e) { r = { error: e }; }
   S._rslLBusy = false;
+  const now = _rsfCust(); if (!now || now.id !== c.id) { if (now) _rsrLoad(); else _rsrPaint(); return; } // another account signed in meanwhile: read its own
   const d = r && !r.error ? r.data : null;
   if (d && d.ok) S._rslL = { id: c.id, at: Date.now(), items: Array.isArray(d.items) ? d.items.filter((x) => x && x.id != null) : [] };
   else if (d && d.error === 'signin') S._rslL = { id: c.id, at: Date.now(), signin: true };
@@ -399,13 +408,13 @@ async function _rsfFav(id) {
 }
 // The finishers the master search found (results_search), asked once the typing rests; `only`: the races the menus leave.
 function _rsrFinHtml(only) {
-  const q = String(S._rsrQ || '').trim(), st = S._rsrS || (S._rsrS = { seq: 0 });
+  const q = _rsfDigits(S._rsrQ).trim(), st = S._rsrS || (S._rsrS = { seq: 0 });
   if (st.q !== q) _rsrFind(q);
   if (st.signin) return _rsfSignHtml();
   if (st.bad) return `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsrFindAgain')}">${esc(_rsfT('retry'))}</button></div>`;
-  if (!st.rows) return `<p class="rsl-note" role="status">${esc(_rsfT('loading'))}</p>`;
+  if (!st.rows) { const sk = _rsfDep().skel; return sk ? sk() : ''; }
   const rows = only ? st.rows.filter((r) => only.has(r.rid)) : st.rows, more = st.more ? `<p class="rsl-note rsr-more" role="status">${esc(_rsfT('typeMore'))}</p>` : '';
-  if (!rows.length) return `<p class="rsl-note" role="status">${esc(_rsfT('none'))}</p>${more}`;
+  if (!rows.length) return only && st.more ? more : `<p class="rsl-note" role="status">${esc(_rsfT('none'))}</p>${more}`; // the menus cut the first answers away: more may be there
   return `<ul class="rsl-list rsr-fins">${rows.map((r) => `<li><button type="button" class="rsr-fin" data-on-click="${_on('_rsrFinGo', String(r.rid), r.row)}">
       <span class="rsl-item-tx"><strong><bdi>${esc(r.n)}</bdi></strong><span class="rsl-item-m"><bdi>${esc(r.title)}</bdi>${r.b ? ` · ${esc(_rsfT('bib'))} <bdi dir="ltr">${esc(r.b)}</bdi>` : ''}</span></span>
       <span class="rsb-time" dir="ltr">${esc(r.t)}</span>${_rsfIc('go', 16, 1)}</button></li>`).join('')}</ul>${more}`;
@@ -561,24 +570,26 @@ function _rsbLapsHtml(r, c, k) {
   const st = S._rsb.d.stats[r.k], F = (st.laps && st.laps[k]) || [], m = c.lpm[k] || 0;
   const secs = L.map(_rsbSec), ok = secs.filter(Number.isFinite), min = ok.length ? Math.min(...ok) : 0;
   const fast = ok.length > 1 && secs.filter((s) => s === min).length === 1 ? secs.indexOf(min) : -1;
-  const dist = m ? (m >= 1000 ? `${+(m / 1000).toFixed(2)} km` : `${m} m`) : '';
+  const num = (n) => `<bdi dir="ltr">${esc(String(n))}</bdi>`, dist = m ? esc(_rsfT(m >= 1000 ? 'kmAt' : 'mAt')).replace('{n}', num(m >= 1000 ? +(m / 1000).toFixed(2) : m)) : '';
   const li = (t, j) => {
     const s = secs[j]; if (!Number.isFinite(s)) return '';
-    const pace = m ? _rsbHms(Math.round((s * 1000) / m)) + ' min/km' : '';
+    const pace = m ? esc(_rsfT('paceKm')).replace('{t}', num(_rsbHms(Math.round((s * 1000) / m)))) : '';
     const pl = F[j] && F[j].length > 1 ? 1 + F[j].filter((x) => x < s).length : 0;
     return `<li class="rsb-lap"><span class="rsb-lap-n">${esc(_rsfT('lapN').replace('{n}', String(j + 1)))}${j === fast ? `<em class="rsb-best">${esc(_rsfT('fastLap'))}</em>` : ''}</span>
       <span class="rsb-lap-b" aria-hidden="true"><i class="${esc(_rsbLegCls(k, c))}" data-cssv="${_cssv({ '--rsb-w': String(min && s ? Math.round((min / s) * 100) / 100 : 0) })}"></i></span>
-      <span class="rsb-leg-p" dir="ltr">${esc(pace)}</span><span class="rsb-leg-t" dir="ltr">${esc(t)}</span>${pl ? `<span class="rsb-leg-r">${esc(_rsfT('overall'))} <bdi dir="ltr">${pl}</bdi></span>` : ''}</li>`;
+      <span class="rsb-leg-p">${pace}</span><span class="rsb-leg-t" dir="ltr">${esc(t)}</span>${pl ? `<span class="rsb-leg-r">${esc(_rsfT('overall'))} <bdi dir="ltr">${pl}</bdi></span>` : ''}</li>`;
   };
-  return `<div class="rsb-laps-w"><p class="rsb-laps-h">${esc(_rsfT('laps'))}${dist ? ` · <bdi dir="ltr">${L.length} × ${esc(dist)}</bdi>` : ''}</p><ol class="rsb-laps">${L.map(li).join('')}</ol></div>`;
+  return `<div class="rsb-laps-w"><p class="rsb-laps-h">${esc(_rsfT('laps'))}${dist ? ` · <bdi dir="ltr">${L.length}</bdi> × ${dist}` : ''}</p><ol class="rsb-laps">${L.map(li).join('')}</ol></div>`;
 }
 // Seconds from h:mm:ss / mm:ss (Infinity when there is no time, so it sorts last).
 function _rsbSec(t) { const p = String(t || '').split(':'); if (!p[0] || p.some((x, i) => !(i === p.length - 1 ? /^\d{1,3}(\.\d{1,3})?$/ : /^\d{1,3}$/).test(x))) return Infinity; return p.reduce((a, x) => a * 60 + Number(x), 0); }
 // h:mm:ss or m:ss, with hundredths when the time has them (a cycling race's 59:07.55)
 function _rsbHms(s) { const c = Math.round(s * 100), w = Math.floor(c / 100), f = c % 100, h = Math.floor(w / 3600), m = Math.floor((w % 3600) / 60), z = (n) => String(n).padStart(2, '0'), x = z(w % 60) + (f ? '.' + z(f) : ''); return h ? `${h}:${z(m)}:${x}` : `${m}:${x}`; }
 function _rsbGap(a, b) { return Number.isFinite(a) && Number.isFinite(b) ? (a > b ? '+' + _rsbHms(a - b) : '–') : ''; }
+// Arabic-Indic, Persian, Devanagari and Bengali digits as 0-9 (a bib typed on such a keyboard; the bibs are kept in 0-9).
+function _rsfDigits(s) { return String(s || '').replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF]/g, (ch) => { const c = ch.charCodeAt(0); return String(c - (c >= 0x09E6 ? 0x09E6 : c >= 0x0966 ? 0x0966 : c >= 0x06F0 ? 0x06F0 : 0x0660)); }); }
 // Lower case, marks off, letters and digits only, one space between words.
-function _rsbFold(s) { return String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+function _rsbFold(s) { return _rsfDigits(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
 // A row is the rider's own when its words are the account name's words (any order).
 function _rsbMine(B) {
   const c = S.loggedIn, nm = _rsbFold(c && c.name); if (!nm) return [];
@@ -586,9 +597,8 @@ function _rsbMine(B) {
   return B.rows.filter((r) => r.f.split(' ').sort().join(' ') === want);
 }
 function _rsbHit(r, q) {
-  if (/^\d+$/.test(q) && r.b.startsWith(q)) return true;
-  const words = q.split(' ');
-  return words.every((w) => r.f.split(' ').some((x) => x.startsWith(w)));
+  if (/^\d+$/.test(q) && r.b === q) return true; // as the database searches (the master search, a big race): the bib whole, a word anywhere in the name
+  return q.split(' ').every((w) => r.f.includes(w));
 }
 function _rsbCName(c) { return (S.lang === 'ar' && c.name_ar) || c.name; }
 // In groups, a tab says the contest's short name (its division) and the pill above says its group (the race).
@@ -618,7 +628,7 @@ function _rsbNat(code) {
   return n || code;
 }
 // The time a row is sorted by, when the sort is not the finish: a leg's, or the chip time.
-function _rsbSortT(r, k) { return k === 'ct' ? r.ct : (r.legs.find((L) => L.k === k) || {}).t || ''; }
+function _rsbSortT(r, k) { return k === 'ct' ? r.ct : k === 'gt' ? r.gt : (r.legs.find((L) => L.k === k) || {}).t || ''; }
 // A clock time (the contest's `at`) moved on by so many seconds.
 function _rsbClock(at, add) { const b = _rsbSec(at.split(':').length === 2 ? at + ':00' : at); if (!Number.isFinite(b) || !Number.isFinite(add) || add < 0) return ''; const s = Math.floor(b + add) % 86400, z = (n) => String(n).padStart(2, '0'); return `${Math.floor(s / 3600)}:${z(Math.floor((s % 3600) / 60))}:${z(s % 60)}`; }
 
@@ -638,8 +648,10 @@ async function _rsbPage(host) {
   if (S._rsb !== B) return;
   const d = r && !r.error ? r.data : null, h = document.getElementById('rsl-page');
   if (d && d.ok && d.item) { B.item = d.item; if (h) _rsbDraw(h); return; }
-  if (h) h.innerHTML = d && d.error === 'signin' ? _rsfSignHtml() : `<p class="rsl-note" role="alert">${esc(d && (d.error === 'gone' || d.error === 'members') ? _rsfT('gone') : _rsfT('errLoad'))}</p>`;
+  if (h) h.innerHTML = d && d.error === 'signin' ? _rsfSignHtml() : d && (d.error === 'gone' || d.error === 'members') ? `<p class="rsl-note" role="alert">${esc(_rsfT('gone'))}</p>`
+    : `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsbPostAgain')}">${esc(_rsfT('retry'))}</button></div>`;
 }
+function _rsbPostAgain() { const h = document.getElementById('rsl-page'); if (S._rsb && h) _rsbPage(h); }
 function _rsbDraw(host) {
   const B = S._rsb, it = B.item;
   if (!_rsbOk(it.detail)) { host.innerHTML = `<article class="rsl-post">${_rsfPostHtml(it, true)}</article>`; return; } // no whole race: its text and places
@@ -653,7 +665,7 @@ function _rsbDraw(host) {
   const mine = Array.isArray(it.mine) ? ML.map((m) => ({ r: B.d.rows.find((r) => r.id === m.row), m })).filter((x) => x.r)
     : _rsbMine(B.d).map((r) => ({ r, m: { row: r.id, legs: [], status: 'linked' } })); // the database before links: the rows of the account's name, as before
   if (B.d.big && _rsbCanAsk() && !B.asked) _rsbAskLoad(); // a big race: the rows of the account's name come from the database
-  const ask = _rsbCanAsk() ? _rsbMine(B.d).filter((r) => r.id && !has.has(r.id) && !_rsbHasIn(r.k)) : [];
+  const ask = _rsbCanAsk() ? _rsbMine(B.d).filter((r) => r.id && !has.has(r.id) && !_rsbHasIn(r.k) && !(B.noAsk && B.noAsk.includes(r.id))) : [];
   const typing = document.activeElement && document.activeElement.id === 'rsb-q';
   host.innerHTML = `<header class="rsb-head">${_rsbTopHtml(it)}${body ? `<p class="rsl-body" dir="auto">${esc(body)}</p>` : ''}
       ${links.length || _rsfLink(it.link) ? `<div class="rsb-orig"><span class="rsb-orig-k">${_rsfIc('chain', 14)} ${esc(_rsfT('orig'))}</span>
@@ -696,7 +708,7 @@ function _rsbYouRow(r, m) {
 async function _rsbClaim(i) {
   const B = S._rsb, r = B && B.d.rows[Number(i)]; if (!r || !r.id || B.claiming) return;
   const c = B.d.contests.find((x) => x.k === r.k), legs = c.team ? (B.pick && B.pick.i === r.i ? B.pick.legs : []) : [];
-  if (c.team && !legs.length) { B.note = { i: r.i, bad: true, msg: _rsfT('eLegs') }; B.open = String(r.i); _rsbList(); return; }
+  if (c.team && !legs.length) { B.note = { i: r.i, bad: true, msg: _rsfT('eLegs') }; _rsbBring(B, r); const h0 = document.getElementById('rsl-page'); if (h0) _rsbDraw(h0); return; }
   B.claiming = true;
   let a; try { a = await sb.rpc('result_claim', { ..._rsfTok(), p_rid: B.id, p_row: r.id, p_legs: legs }); } catch (e) { a = { error: e }; }
   if (S._rsb !== B) return; B.claiming = false;
@@ -706,10 +718,17 @@ async function _rsbClaim(i) {
     if (!B.item.mine.some((m) => m.row === r.id)) B.item.mine.push({ link: d.link, row: r.id, legs, status: d.status || 'claimed' });
     S._rsm = null; B.pick = null; B.note = { i: r.i, bad: false, msg: _rsfT(d.status === 'linked' ? 'onAcc' : 'claimSent') };
   } else {
-    const k = { taken: 'eTaken', declined: 'eDeclined', limit: 'eLimit', legs: 'eLegs', gone: 'gone', members: 'gone' }[d && d.error];
+    const k = { taken: 'eTaken', declined: 'eDeclined', limit: 'eLimit', legs: 'eLegs', one: 'eOne', gone: 'gone', members: 'gone' }[d && d.error];
     B.note = { i: r.i, bad: true, msg: _rsfT(k || 'errLoad') };
+    if (d && (d.error === 'taken' || d.error === 'declined' || d.error === 'one')) (B.noAsk || (B.noAsk = [])).push(r.id); // not theirs to ask for: off Is this you?
   }
-  B.open = String(r.i); const h = document.getElementById('rsl-page'); if (h) _rsbDraw(h);
+  _rsbBring(B, r); const h = document.getElementById('rsl-page'); if (h) _rsbDraw(h);
+}
+// The row a claim answered, opened and in view (its note is said there): its contest with no search or filter when the
+// list on screen does not hold it (the ask came from Is this you?, which lists rows of every contest).
+function _rsbBring(B, r) {
+  if (!document.querySelector(`#rsb-list .rsb-row[data-i="${r.i}"]`)) { B.k = r.k; B.q = ''; _rsbReset(B); B.pin = r.i; B.show = r.i; }
+  B.open = String(r.i);
 }
 function _rsbPick(i, k) {
   const B = S._rsb; if (!B.pick || B.pick.i !== Number(i)) B.pick = { i: Number(i), legs: [] };
@@ -768,7 +787,7 @@ function _rsbSetX(k, v) {
   setTimeout(() => { if (S._rsb === B) _rsbList(); }, 0);
 }
 function _rsbXHtml(B, c, st) {
-  const chip = (v, label) => `<button type="button" class="rsb-pill" data-st="${v}" aria-pressed="${B.st === v}" data-on-click="${_on('_rsbSet', 'st', v)}">${esc(label)}</button>`;
+  const chip = (v, label) => `<button type="button" id="rsb-p-st-${v || 'all'}" class="rsb-pill" data-st="${v}" aria-pressed="${B.st === v}" data-on-click="${_on('_rsbSet', 'st', v)}">${esc(label)}</button>`;
   const inp = (k, w, name, ph) => `<label class="rsb-rng-l"><span>${esc(_rsfT(w))}</span><input id="rsb-f-${k}" type="text" autocomplete="off" maxlength="9" dir="ltr" placeholder="${ph}" aria-label="${esc(name + ': ' + _rsfT(w))}" value="${esc(B[k])}" data-on-change="${_on('_rsbSetX', k, _P('value'))}"></label>`;
   const rng = (name, a, b, ph) => `<div class="rsb-sel rsb-rng" role="group" aria-label="${esc(name)}"><span class="rsb-pills-k">${esc(name)}</span>${inp(a, 'from', name, ph)}${inp(b, 'to', name, ph)}</div>`;
   return `${st.dnf ? `<div class="rsb-pills rsb-f-st" role="group" aria-label="${esc(_rsfT('stK'))}"><span class="rsb-pills-k">${esc(_rsfT('stK'))}</span>${chip('', _rsfT('everyone'))}${chip('fin', _rsfT('fin'))}${chip('dnf', _rsfT('dnf'))}</div>` : ''}
@@ -827,6 +846,8 @@ function _rsbShowRow(i) {
   const h = document.getElementById('rsl-page'); if (h) _rsbDraw(h);
   const el = document.querySelector(`.rsb-row[data-i="${r.i}"]`); if (el) try { el.scrollIntoView({ block: 'center' }); } catch (_) {}
 }
+// The name of the time a contest ranks by (`t`): one name in the Sort menu, the column and the opened row.
+function _rsbTLab(st) { return _rsfT(st.ct ? 'gun' : st.gt ? 'chip' : 'time'); }
 // What a contest's rows can be sorted by: every column it has. [key, label]
 function _rsbSorts(c, st) {
   const out = [['finish', _rsfT('place')], ['name', _rsfT(c.team ? 'team' : 'name')]];
@@ -834,7 +855,7 @@ function _rsbSorts(c, st) {
   if (!c.team && st.g.F && st.g.M) out.push(['g', _rsfT('gender')]);
   if (!c.team && Object.keys(st.ag).length > 1) out.push(['ag', _rsfT('ag')]);
   if (!c.team && Object.keys(st.nat).length > 1) out.push(['nat', _rsfT('nat')]);
-  out.push(['t', _rsfT(st.ct ? 'gun' : st.gt ? 'chip' : 'time')]);
+  out.push(['t', _rsbTLab(st)]);
   if (st.ct) out.push(['ct', _rsfT('chip')]);
   if (st.gt) out.push(['gt', _rsfT('gun')]);
   if (st.p) out.push(['p', _rsfT('pace')]);
@@ -858,11 +879,14 @@ function _rsbSortV(r, k) {
   return sec((r.legs.find((L) => L.k === k) || {}).t);
 }
 // The place a row shows at index n of a view of `total` rows.
-function _rsbPlace(B, r, n, total) {
+// nv: how many rows of the view have a value for the sort (rows without one stand last either way, so a descending view
+// counts down from nv); null when it is not known (a big race's page): a descending view then says the row's own place.
+function _rsbPlace(B, r, n, total, nv) {
   if (!r.r && !Number.isFinite(_rsbSec(r.t))) return null; // DNF, DSQ: no place in any view (bug hunt 2026-12-09 mod9-3)
-  const filt = B.g || B.ag || B.nat || _rsbXOn(B), asc = B.dir !== 'desc', at = asc ? n + 1 : total - n;
+  const filt = B.g || B.ag || B.nat || _rsbXOn(B), asc = B.dir !== 'desc', at = asc ? n + 1 : B.sort === 'finish' ? total - n : nv == null ? null : nv - n > 0 ? nv - n : null;
   if (B.sort === 'finish') return B.nat ? at : B.ag ? r.ar || at : B.g ? r.gr || at : r.r;
   const L = r.legs.find((x) => x.k === B.sort);
+  if (at === null) return L && !/^km/.test(L.k) ? L.r || null : L ? null : ['t', 'ct', 'gt', 'p'].includes(B.sort) ? r.r || null : r.r;
   if (L && !/^km/.test(L.k)) return filt || !asc ? at : L.r || at; // a leg's own place (a mat's place is the race's place there)
   return ['t', 'ct', 'gt', 'p'].includes(B.sort) || L ? at : r.r; // a time: the place by it; a name, a bib, a country: the runner's place
 }
@@ -872,11 +896,12 @@ function _rsbView() {
   if (B.d.big) return _rsbBigView(q);
   if (q) { const all = B.d.rows.filter((r) => _rsbHit(r, q)).sort((a, b) => _rsbSec(a.t) - _rsbSec(b.t)); return { q: true, total: all.length, more: all.length > B.lim, rows: all.slice(0, B.lim).map((r) => ({ r, p: r.r })) }; }
   const X = _rsbX(B);
-  let rows = B.d.rows.filter((r) => r.k === B.k && (!B.g || r.g === B.g) && (!B.ag || r.ag === B.ag) && (!B.nat || r.nat === B.nat) && _rsbXHit(r, X));
+  let nv = null, rows = B.d.rows.filter((r) => r.k === B.k && (!B.g || r.g === B.g) && (!B.ag || r.ag === B.ag) && (!B.nat || r.nat === B.nat) && _rsbXHit(r, X));
   const fin = (a, b) => (a.r || 1e9) - (b.r || 1e9) || (b.lc || 0) - (a.lc || 0) || _rsbSec(a.t) - _rsbSec(b.t), desc = B.dir === 'desc';
   if (B.sort === 'finish') { rows = rows.sort(fin); if (desc) rows.reverse(); }
   else {
     const V = new Map(rows.map((r) => [r, _rsbSortV(r, B.sort)]));
+    nv = rows.filter((r) => V.get(r) !== null).length;
     rows = rows.sort((a, b) => {
       const x = V.get(a), y = V.get(b);
       if (x === null || y === null) return x === y ? fin(a, b) : x === null ? 1 : -1;
@@ -885,16 +910,16 @@ function _rsbView() {
     });
   }
   const total = rows.length;
-  return { q: false, total, more: total > B.lim, rows: rows.slice(0, B.lim).map((r, n) => ({ r, p: _rsbPlace(B, r, n, total) })) };
+  return { q: false, total, more: total > B.lim, rows: rows.slice(0, B.lim).map((r, n) => ({ r, p: _rsbPlace(B, r, n, total, nv) })) };
 }
 // A big race: the page the database sorted and filtered (result_rows), kept until the view changes.
 function _rsbBigView(q) {
-  const B = S._rsb, key = JSON.stringify(q ? { q: B.q.trim() } : { k: B.k, g: B.g, ag: B.ag, nat: B.nat, sort: B.sort, dir: B.dir, ..._rsbX(B) });
+  const B = S._rsb, key = JSON.stringify(q ? { q: _rsfDigits(B.q).trim() } : { k: B.k, g: B.g, ag: B.ag, nat: B.nat, sort: B.sort, dir: B.dir, ..._rsbX(B) });
   if (!B.pg || B.pg.key !== key) { B.pg = { key, rows: [], total: 0, busy: false, done: false, bad: false }; _rsbFetch(key, 0); }
-  const P = B.pg; let rows = P.rows.map((r, n) => ({ r, p: q ? r.r : _rsbPlace(B, r, n, P.total) }));
+  const P = B.pg; let rows = P.rows.map((r, n) => ({ r, p: q ? r.r : _rsbPlace(B, r, n, P.total, P.nn) }));
   const pin = !q && B.pin != null ? B.d.rows[B.pin] : null; // the row asked for (Your result) leads when its page is not here yet
   if (pin && pin.k === B.k && !P.rows.includes(pin)) rows = [{ r: pin, p: pin.r, pin: true }, ...rows];
-  return { q: !!q, total: P.total, more: P.rows.length < P.total, rows, busy: !P.done, bad: P.bad, big: true };
+  return { q: !!q, total: P.total, more: P.rows.length < P.total, rows, busy: P.busy || !P.done, bad: P.bad, big: true };
 }
 // The database's rows join the board's own (one object a row, so an open row stays open).
 function _rsbAdd(list) {
@@ -915,9 +940,15 @@ async function _rsbFetch(key, off) {
   if (S._rsb !== B || B.pg !== P) return;
   P.busy = false; P.done = true;
   const d = r && !r.error ? r.data : null;
-  if (d && d.ok) { P.bad = false; P.total = _rsbN(d.total) || 0; if (off === P.rows.length) P.rows.push(..._rsbAdd(d.rows).filter((x) => !P.rows.includes(x))); }
+  if (d && d.ok) { P.bad = false; P.total = _rsbN(d.total) || 0; P.nn = typeof d.nn === 'number' ? d.nn : null; if (off === P.rows.length) P.rows.push(..._rsbAdd(d.rows).filter((x) => !P.rows.includes(x))); }
   else P.bad = true;
   _rsbList();
+}
+// A page of a big race that failed: asked again (the first page: the view starts over).
+function _rsbRowsAgain() {
+  const B = S._rsb, P = B && B.pg; if (!P || P.busy) return;
+  if (!P.rows.length) { B.pg = null; _rsbList(); return; }
+  P.bad = false; _rsbFetch(P.key, P.rows.length);
 }
 // "Is this you?" on a big race: the rows of the account's name (its words in any order), asked once.
 async function _rsbAskLoad() {
@@ -946,32 +977,33 @@ function _rsbList() {
   if (ctl) {
     const ags = Object.keys(st.ag).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
     const nats = c.team ? [] : Object.keys(st.nat).map((k) => ({ k, n: _rsbNat(k) })).sort((a, b) => a.n.localeCompare(b.n, S.lang || 'en'));
-    const chip = (key, v, label) => `<button type="button" class="rsb-pill" aria-pressed="${B[key] === v}" data-on-click="${_on('_rsbSet', key, v)}">${esc(label)}</button>`;
+    const chip = (key, v, label) => `<button type="button" id="rsb-p-${key}-${v || 'all'}" class="rsb-pill" aria-pressed="${B[key] === v}" data-on-click="${_on('_rsbSet', key, v)}">${esc(label)}</button>`;
     const sorts = _rsbSorts(c, st), onN = [B.g, B.ag, B.nat].filter(Boolean).length + _rsbXOn(B);
-    const fa = document.activeElement, fid = fa && fa.id && ctl.contains(fa) ? fa.id : '';
+    const fa = document.activeElement, fid = fa && fa.id && ctl.contains(fa) ? fa.id : ''; // every control has an id: the focus stays on it
     if (!sorts.some((x) => x[0] === B.sort)) { B.sort = 'finish'; B.dir = 'asc'; }
     // everything that narrows or orders the list sits behind one button (the count: the filters that are on)
-    ctl.innerHTML = V.q ? '' : `<button type="button" class="rsb-fbtn" aria-expanded="${B.fOpen}" aria-controls="rsb-fm" data-on-click="${_on('_rsbFilt')}">${_rsbIcF(16)} ${esc(_rsfT('filters'))}${onN ? ` <span class="rsb-fn">${onN}</span>` : ''}</button>
+    ctl.innerHTML = V.q ? '' : `<button type="button" id="rsb-fbtn" class="rsb-fbtn" aria-expanded="${B.fOpen}" aria-controls="rsb-fm" data-on-click="${_on('_rsbFilt')}">${_rsbIcF(16)} ${esc(_rsfT('filters'))}${onN ? ` <span class="rsb-fn">${onN}</span>` : ''}</button>
       <div id="rsb-fm" class="rsb-fm"${B.fOpen ? '' : ' hidden'}>
       ${!c.team && st.g.F && st.g.M ? `<div class="rsb-pills" role="group" aria-label="${esc(_rsfT('gender'))}"><span class="rsb-pills-k">${esc(_rsfT('gender'))}</span>${chip('g', '', _rsfT('everyone'))}${chip('g', 'F', _rsfT('women'))}${chip('g', 'M', _rsfT('men'))}</div>` : ''}
-      ${!c.team && ags.length > 1 ? `<label class="rsb-sel"><span class="rsb-pills-k">${esc(_rsfT('ag'))}</span><select aria-label="${esc(_rsfT('ag'))}" data-on-change="${_on('_rsbSet', 'ag', _P('value'))}">
+      ${!c.team && ags.length > 1 ? `<label class="rsb-sel"><span class="rsb-pills-k">${esc(_rsfT('ag'))}</span><select id="rsb-ag" aria-label="${esc(_rsfT('ag'))}" data-on-change="${_on('_rsbSet', 'ag', _P('value'))}">
         <option value="">${esc(_rsfT('allAg'))}</option>${ags.map((a) => `<option value="${esc(a)}"${B.ag === a ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>` : ''}
-      ${nats.length > 1 ? `<label class="rsb-sel"><span class="rsb-pills-k">${esc(_rsfT('nat'))}</span><select class="rsb-nat" aria-label="${esc(_rsfT('nat'))}" data-on-change="${_on('_rsbSet', 'nat', _P('value'))}">
+      ${nats.length > 1 ? `<label class="rsb-sel"><span class="rsb-pills-k">${esc(_rsfT('nat'))}</span><select id="rsb-nat" class="rsb-nat" aria-label="${esc(_rsfT('nat'))}" data-on-change="${_on('_rsbSet', 'nat', _P('value'))}">
         <option value="">${esc(_rsfT('allNat'))}</option>${nats.map((a) => `<option value="${esc(a.k)}"${B.nat === a.k ? ' selected' : ''}>${esc(a.n)}</option>`).join('')}</select></label>` : ''}
       ${_rsbXHtml(B, c, st)}
-      <label class="rsb-sel"><span class="rsb-pills-k">${esc(_rsfT('sort'))}</span><select class="rsb-sortsel" aria-label="${esc(_rsfT('sort'))}" data-on-change="${_on('_rsbSet', 'sort', _P('value'))}">
+      <label class="rsb-sel"><span class="rsb-pills-k">${esc(_rsfT('sort'))}</span><select id="rsb-sortsel" class="rsb-sortsel" aria-label="${esc(_rsfT('sort'))}" data-on-change="${_on('_rsbSet', 'sort', _P('value'))}">
         ${sorts.map((x) => `<option value="${esc(x[0])}"${B.sort === x[0] ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select></label>
       <div class="rsb-pills" role="group" aria-label="${esc(_rsfT('order'))}"><span class="rsb-pills-k">${esc(_rsfT('order'))}</span>${chip('dir', 'asc', _rsfT('asc'))}${chip('dir', 'desc', _rsfT('desc'))}</div>
-      ${onN ? `<button type="button" class="rsb-clear" data-on-click="${_on('_rsbClear')}">${esc(_rsfT('clear'))}</button>` : ''}</div>`;
-    if (fid) { const f = document.getElementById(fid); if (f) try { f.focus({ preventScroll: true }); } catch (_) {} }
+      ${onN ? `<button type="button" id="rsb-clear" class="rsb-clear" data-on-click="${_on('_rsbClear')}">${esc(_rsfT('clear'))}</button>` : ''}</div>`;
+    if (fid) { const f = document.getElementById(fid) || document.getElementById('rsb-fbtn'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {} } // Clear goes once used: the Filters button
   }
   const podh = document.getElementById('rsb-podh'), cmpH = document.getElementById('rsb-cmp'); if (podh) podh.innerHTML = '';
   if (cmpH) cmpH.innerHTML = _rsbCmpChip(B);
   // a doubles race stands a team on each step (partners share a place); no count of finishers or teams (no head counts)
   const lead = B.dir === 'asc' && !V.q && (B.sort === 'finish' || B.sort === 't' || B.sort === 'ct' || B.sort === 'gt' || st.legKs.includes(B.sort)); // the fastest lead: a podium
   const asTeams = c.pair && !V.q && B.sort === 'finish' && B.dir === 'asc';
-  if (V.busy && !V.rows.length) { host.innerHTML = `<p class="rsl-note" role="status">${esc(_rsfT('loading'))}</p>`; return; }
-  if (V.bad && !V.rows.length) { host.innerHTML = `<p class="rsl-note" role="alert">${esc(_rsfT('errLoad'))}</p>`; return; }
+  const again = `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsbRowsAgain')}">${esc(_rsfT('retry'))}</button></div>`;
+  if (V.busy && !V.rows.length) { const sk = _rsfDep().skel; host.innerHTML = sk ? sk() : ''; return; }
+  if (V.bad && !V.rows.length) { host.innerHTML = again; return; }
   if (!V.rows.length) { host.innerHTML = `<p class="rsl-note">${esc(_rsfT('none'))}</p>`; return; }
   const legT = (r) => (B.sort === 't' ? r.t : _rsbSortT(r, B.sort));
   const top = V.rows.filter((x) => !x.pin && (x.r.r || Number.isFinite(_rsbSec(x.r.t)))); // a big race's own row put in front (x.pin) is never on the podium
@@ -981,11 +1013,11 @@ function _rsbList() {
   // the columns' names, drawn on a wide screen only (the rows carry every leg's time there): each one sorts
   const colKs = _rsbColKs(st);
   const hk = (k, label, cls) => `<button type="button" class="rsb-hb${cls ? ' ' + cls : ' rsb-c'}${B.sort === k ? ' rsb-c-on' : ''}"${B.sort === k ? ` aria-sort="${B.dir === 'desc' ? 'descending' : 'ascending'}"` : ''} data-on-click="${_on('_rsbSort', k)}">${esc(label)}${B.sort === k ? `<i class="rsb-ar" aria-hidden="true">${B.dir === 'desc' ? '↓' : '↑'}</i>` : ''}</button>`;
-  const head = V.q ? '' : `<div class="rsb-hrow">${hk('finish', _rsfT('place'), 'rsb-hb-s')}${hk('name', _rsfT(c.team ? 'team' : 'name'), 'rsb-hb-s')}${colKs.map((k) => hk(k, _rsbLegName(k))).join('')}${st.ct ? hk('ct', _rsfT('chip')) : ''}${st.p ? hk('p', _rsfT('pace')) : ''}${st.lc ? hk('lc', _rsfT('lapsC')) : ''}${hk('t', _rsfT(st.ct ? 'gun' : 'finish'))}<span class="rsb-c">${esc(_rsfT('behind'))}</span><span></span></div>`;
-  const more = V.more ? `<button type="button" class="btn-secondary rsb-more"${V.busy ? ' disabled' : ''} data-on-click="${_on('_rsbMore')}">${esc(_rsfT(V.busy ? 'loading' : 'more'))}</button>` : '';
+  const head = V.q ? '' : `<div class="rsb-hrow">${hk('finish', _rsfT('place'), 'rsb-hb-s')}${hk('name', _rsfT(c.team ? 'team' : 'name'), 'rsb-hb-s')}${colKs.map((k) => hk(k, _rsbLegName(k))).join('')}${st.ct ? hk('ct', _rsfT('chip')) : ''}${st.gt ? hk('gt', _rsfT('gun')) : ''}${st.p ? hk('p', _rsfT('pace')) : ''}${st.lc ? hk('lc', _rsfT('lapsC')) : ''}${hk('t', _rsbTLab(st))}<span class="rsb-c">${esc(_rsfT('behind'))}</span><span></span></div>`;
+  const more = V.bad && !V.busy ? again : V.more ? `<button type="button" class="btn-secondary rsb-more"${V.busy ? ' disabled' : ''} data-on-click="${_on('_rsbMore')}">${esc(_rsfT(V.busy ? 'loading' : 'more'))}</button>` : '';
   const legSort = st.legKs.includes(B.sort) || B.sort === 'ct' || B.sort === 'gt';
   if (podh) podh.innerHTML = pod; // the podium stands above the search (the rework's top of a race)
-  host.innerHTML = `<div class="rsb-table${V.q ? ' rsb-q' : ''}${legSort && !V.q ? ' rsb-legsort' : ''}" data-cssv="${_cssv({ '--rsb-cols': V.q ? '44px minmax(0,1fr) 92px 16px' : `44px minmax(0,1fr) ${colKs.map(() => '84px').join(' ')}${st.ct ? ' 84px' : ''}${st.p ? ' 104px' : ''}${st.lc ? ' 56px' : ''} 92px 84px 16px` })}">${head}<ul class="rsb-list">${V.rows.map((x) => _rsbRowHtml(x, V)).join('')}</ul></div>${more}`;
+  host.innerHTML = `<div class="rsb-table${V.q ? ' rsb-q' : ''}${legSort && !V.q ? ' rsb-legsort' : ''}" data-cssv="${_cssv({ '--rsb-cols': V.q ? '44px minmax(0,1fr) 92px 16px' : `44px minmax(0,1fr) ${colKs.map(() => '84px').join(' ')}${st.ct ? ' 84px' : ''}${st.gt ? ' 84px' : ''}${st.p ? ' 104px' : ''}${st.lc ? ' 56px' : ''} 92px 84px 16px` })}">${head}<ul class="rsb-list">${V.rows.map((x) => _rsbRowHtml(x, V)).join('')}</ul></div>${more}`;
 }
 // The legs a wide screen gives a column each: every one, unless the race has too many (a marathon's mats stay in the opened row).
 function _rsbColKs(st) { return st.legKs.length > 5 ? [] : st.legKs; }
@@ -994,7 +1026,7 @@ function _rsbRowHtml(x, V) {
   const legSort = !V.q && (st.legKs.includes(B.sort) || B.sort === 'ct' || B.sort === 'gt');
   const sub = [V.q ? `<bdi>${esc(_rsbCName(c))}</bdi>` : '', r.b ? `${esc(_rsfT('bib'))} <bdi dir="ltr">${esc(r.b)}</bdi>` : '', r.ag ? `<bdi dir="ltr">${esc(r.ag)}</bdi>` : (c.team ? esc(_rsfT('team')) : ''), r.nat ? `<bdi>${esc(_rsbNat(r.nat))}</bdi>` : '', _rsbWith(r)].filter(Boolean).join(' · ');
   const cols = V.q ? '' : _rsbColKs(st).map((k) => { const L = r.legs.find((y) => y.k === k); return `<span class="rsb-c${B.sort === k ? ' rsb-c-on' : ''}" dir="ltr">${esc(L ? L.t : '')}</span>`; }).join('')
-    + (st.ct ? `<span class="rsb-c${B.sort === 'ct' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.ct)}</span>` : '') + (st.p ? `<span class="rsb-c${B.sort === 'p' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.p)}</span>` : '') + (st.lc ? `<span class="rsb-c${B.sort === 'lc' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.lc ? String(r.lc) : '')}</span>` : '');
+    + (st.ct ? `<span class="rsb-c${B.sort === 'ct' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.ct)}</span>` : '') + (st.gt ? `<span class="rsb-c${B.sort === 'gt' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.gt)}</span>` : '') + (st.p ? `<span class="rsb-c${B.sort === 'p' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.p)}</span>` : '') + (st.lc ? `<span class="rsb-c${B.sort === 'lc' ? ' rsb-c-on' : ''}" dir="ltr">${esc(r.lc ? String(r.lc) : '')}</span>` : '');
   const gap = V.q ? '' : `<span class="rsb-c rsb-c-gap" dir="ltr">${esc(_rsbGap(_rsbSec(r.t), st.win ? _rsbSec(st.win.t) : Infinity))}</span>`;
   return `<li class="rsb-row${open ? ' rsb-open' : ''}" data-i="${r.i}"><button type="button" class="rsb-row-b" aria-expanded="${open}" data-on-click="${_on('_rsbToggle', String(r.i))}">
       <span class="rsb-place${x.p && x.p <= 3 ? ' rsb-top' : ''}">${esc(String(x.p || '–'))}</span>
@@ -1074,7 +1106,7 @@ async function _rsmLoad(force) {
   const d = r && !r.error ? r.data : null;
   if (d && d.ok) S._rsm = { id: c.id, at: Date.now(), items: Array.isArray(d.items) ? d.items.filter((x) => x && x.row && x.result && x.contest) : [] };
   else if (d && d.error === 'signin') S._rsm = { id: c.id, at: Date.now(), items: [], signin: true };
-  else if (!M) S._rsm = { id: c.id, at: 0, items: [] }; // not there or a failed read: nothing of theirs to show
+  else if (!M) S._rsm = { id: c.id, at: 0, items: [], fail: true }; // a failed read with no copy: said, with Try again (not "no results")
   _rsmPaint();
 }
 async function _rsmPlaces(force) {
@@ -1087,7 +1119,7 @@ async function _rsmPlaces(force) {
   const d = r && !r.error ? r.data : null;
   if (d && d.ok) S._rsmP = { id: c.id, at: Date.now(), member: d.member !== false, places: Array.isArray(d.places) ? d.places.filter((p) => p && p.board && p.r != null) : [] };
   else if (d && d.error === 'signin') S._rsmP = { id: c.id, at: Date.now(), places: [], signin: true };
-  else if (!P) S._rsmP = { id: c.id, at: 0, places: [] };
+  else if (!P) S._rsmP = { id: c.id, at: 0, places: [], fail: true };
   _rsmPaint();
 }
 function _rsmPaint() {
@@ -1095,6 +1127,7 @@ function _rsmPaint() {
   const c = _rsfCust(), M = c && S._rsm && S._rsm.id === c.id ? S._rsm : null, P = c && S._rsmP && S._rsmP.id === c.id ? S._rsmP : null;
   if (!c || (M && M.signin) || (P && P.signin)) { host.innerHTML = _rsfSignHtml(); return; }
   if (!M || !P) { const sk = _rsfDep().skel; host.innerHTML = sk ? sk() : ''; return; }
+  if (M.fail || P.fail) { host.innerHTML = `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsmAgain')}">${esc(_rsfT('retry'))}</button></div>`; return; }
   const day = (x) => String((x.result && x.result.date) || ''), items = M.items.slice().sort((a, b) => day(b).localeCompare(day(a))), linked = items.filter((x) => x.status === 'linked');
   host.innerHTML = `<div class="rsm rsm-acc">
     ${_rsmYearHtml(linked, P)}
@@ -1122,6 +1155,7 @@ function _rsmPlacesHtml(P) {
   return `<section class="rsm-sec" aria-labelledby="rsm-pl-h"><h3 class="rsm-h3" id="rsm-pl-h">${esc(_rsfT('placesH'))}</h3><ul class="rsm-pll">${L.map((p) => `<li><button type="button" class="rsm-plb" data-on-click="${_on('_rsmBoard', String(p.board))}">
       <span class="rsm-plr" dir="ltr">#${esc(String(p.r))}</span><span class="rsm-pln">${esc(W.name(p.board))}</span><span class="rsm-plv" dir="ltr">${esc(W.fig(p.unit || W.unit(p.board), p.v, null))}</span>${_rsfIc('go', 14, 1)}</button></li>`).join('')}</ul></section>`;
 }
+function _rsmAgain() { if (S._rsm && S._rsm.fail) S._rsm = null; if (S._rsmP && S._rsmP.fail) S._rsmP = null; _rsmPaint(); _rsmLoad(true); _rsmPlaces(true); }
 function _rsmBoard(b) { const f = _rsfDep().board; if (f) f(String(b)); }
 function _rsmFind() { const f = _rsfDep().races; if (f) f(); }
 function _rsmClass(C) { return (S.lang === 'ar' && _rsbS(C.d_ar, 60)) || _rsbS(C.d, 60) || (S.lang === 'ar' && _rsbS(C.name_ar)) || _rsbS(C.name); }
