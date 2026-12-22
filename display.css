@@ -23,9 +23,11 @@ body.tv-road{--area:var(--road);}
 .tv-count{text-align:right;font-size:1.45vw;color:var(--muted);line-height:1.25;}
 .tv-count b{font-size:2.3vw;color:var(--text);}
 .tv-clock{font-size:4.4vw;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
-.tv-off{display:none;position:fixed;left:5vw;right:5vw;bottom:5vh;z-index:2;justify-content:space-between;align-items:center;gap:1.25vw;padding:.95vw 1.45vw;border-radius:.75vw;background:var(--warn);color:#1a1000;font-size:1.75vw;font-weight:800;box-shadow:0 0 0 .6vw var(--bg);}
-.tv-off [lang="ar"]{font-size:1.55vw;font-weight:700;}
+/* offline: the banner takes the session line's place in the header, so it never covers a rider's row */
+.tv-off{display:none;flex:1 1 auto;min-width:0;flex-direction:column;justify-content:center;gap:.2vw;padding:.6vw 1.2vw;border-radius:.75vw;background:var(--warn);color:#1a1000;font-size:1.3vw;font-weight:800;line-height:1.2;}
+.tv-off [lang="ar"]{font-size:1.2vw;font-weight:700;}
 body.tv-offline .tv-off{display:flex;}
+body.tv-offline .tv-mid{display:none;}
 body.tv-offline .tv-board{opacity:.4;}
 
 /* the board: Booking | Rider | Height | Bike | Size | Waiting */
@@ -47,8 +49,10 @@ body.tv-offline .tv-board{opacity:.4;}
 @media (prefers-reduced-motion:no-preference){.tv-row.tv-new{animation:tv-in 1.2s ease-in-out 3;}}
 @keyframes tv-in{0%,100%{background:var(--newbg);}50%{background:#4a4210;}}
 .tv-num{font-size:3.2vw;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
-.tv-who{display:flex;align-items:center;gap:.85vw;min-width:0;white-space:nowrap;}
-.tv-name{font-size:2.2vw;font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.tv-who{display:flex;align-items:center;gap:.85vw;min-width:0;white-space:nowrap;overflow:hidden;}
+.tv-name{font-size:2.2vw;font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:6vw;}
+/* the session's title (two sessions at once) gives way before the name does */
+.tv-of.tv-sess-of{flex:0 100 auto;min-width:0;max-width:45%;overflow:hidden;text-overflow:ellipsis;}
 .tv-of{font-size:1.45vw;font-weight:600;color:var(--muted);flex:0 0 auto;}
 .tv-newtag{flex:0 0 auto;padding:.1vw .62vw;border-radius:.42vw;background:var(--new);color:#1a1400;font-size:1.15vw;font-weight:800;}
 .tv-tag{flex:0 0 auto;padding:0 .52vw;border:.16vw solid var(--warn);border-radius:.42vw;color:var(--warn);font-size:1.05vw;font-weight:800;}
@@ -86,7 +90,7 @@ body.tv-d3 .tv-heads .tv-h,body.tv-d3 .tv-heads .tv-type,body.tv-d3 .tv-row .tv-
 body.tv-d3 .tv-heads,body.tv-d3 .tv-row{gap:.6vw;padding:0 .75vw;}
 body.tv-d3 .tv-heads,body.tv-d3 .tv-heads .tv-h,body.tv-d3 .tv-heads .tv-type{font-size:1vw;letter-spacing:.03em;}body.tv-d3 .tv-heads [lang="ar"]{display:none;}
 body.tv-d3 .tv-row{height:2.55vw;}
-body.tv-d3 .tv-num{font-size:2vw;}body.tv-d3 .tv-name{font-size:1.4vw;}body.tv-d3 .tv-of{font-size:1vw;}
+body.tv-d3 .tv-num{font-size:2vw;}body.tv-d3 .tv-name{font-size:1.4vw;min-width:4vw;}body.tv-d3 .tv-sess-of{display:none;}body.tv-d3 .tv-of{font-size:1vw;}
 body.tv-d3 .tv-size{min-width:3.8vw;height:2.05vw;font-size:1.7vw;padding:0 .4vw;}
 body.tv-d3 .tv-size.tv-kids{font-size:1vw;}body.tv-d3 .tv-size.tv-kids [lang="ar"]{display:none;}
 body.tv-d3 .tv-size.tv-two{font-size:1vw;}

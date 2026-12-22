@@ -168,7 +168,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     var r = x.r, ty = TYPE[r.type] || [r.type || 'Any', ''], isNew = !!newAt[r.id], m = waitMins(r);
     var of = Number(r.of) > 1 ? '<span class="tv-of">' + Number(r.pos) + ' of ' + Number(r.of) + '</span>' : '';
     var sess = '';
-    if (multi) { var s = (d.sessions || []).filter(function (y) { return y.id === r.sid; })[0]; if (s) sess = '<span class="tv-of">' + esc(s.title || '') + '</span>'; }
+    if (multi) { var s = (d.sessions || []).filter(function (y) { return y.id === r.sid; })[0]; if (s) sess = '<span class="tv-of tv-sess-of">' + esc(s.title || '') + '</span>'; }
     var tags = (isNew ? '<span class="tv-newtag">NEW · <span lang="ar">جديد</span></span>' : '') +
       (!r.area ? '<span class="tv-tag">Either area · <span lang="ar" dir="rtl">أي منطقة</span></span>' : '');
     var wait = isNew || m === 0 ? 'Just now' : m == null ? '' : m + ' min';
@@ -209,12 +209,12 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
     var head = '<header class="tv-top"><div class="tv-area"><span class="tv-area-en">' + esc(A.en) + '</span>' +
       '<span class="tv-area-ar" lang="ar" dir="rtl">' + esc(A.ar) + '</span></div>' +
+      '<div class="tv-off" role="status"><span>Reconnecting · this list is from <b id="tv-off-at">' + clock(paintedAt) + '</b> and may be out of date</span>' +
+      '<span lang="ar" dir="rtl">جارٍ إعادة الاتصال · القائمة قد لا تكون محدّثة</span></div>' +
       '<div class="tv-mid"><div class="tv-sess">' + sessLine(d) + (d.label ? ' · ' + esc(d.label) : '') + '</div>' +
       '<div class="tv-sub">' + (sessLineAr(d) ? '<span lang="ar" dir="rtl">' + sessLineAr(d) + '</span> · ' : '') + 'Oldest first</div></div>' +
       '<div class="tv-side"><div class="tv-count"><b>' + rows.length + '</b> waiting<br><span lang="ar" dir="rtl">بالانتظار</span></div>' +
-      '<div class="tv-clock" id="tv-clock">' + clock() + '</div></div></header>' +
-      '<div class="tv-off" role="status"><span>Reconnecting · this list is from <b id="tv-off-at">' + clock(paintedAt) + '</b> and may be out of date</span>' +
-      '<span lang="ar" dir="rtl">جارٍ إعادة الاتصال · القائمة قد لا تكون محدّثة</span></div>';
+      '<div class="tv-clock" id="tv-clock">' + clock() + '</div></div></header>';
 
     var body;
     if (!rows.length) {

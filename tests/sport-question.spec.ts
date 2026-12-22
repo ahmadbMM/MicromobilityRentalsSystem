@@ -192,6 +192,12 @@ test.describe('@staff:accounts the sport answer', () => {
     await page.evaluate(`showEditCustomerModal('c1')`); // the save closed it
     await host.locator('.fx-opt', { hasText: 'Yes' }).click();
     await expect(page.locator('#cf-sp-add')).toBeVisible();
+    // the desk maps the rider tokens these use: the picked answer is filled and framed, the other is not
+    const look = (txt: string) => host.locator('.fx-opt', { hasText: txt }).evaluate((el) => { const c = getComputedStyle(el); return [c.backgroundColor, c.borderTopWidth]; });
+    const [yesBg] = await look('Yes');
+    const [noBg, noEdge] = await look('No');
+    expect(yesBg).not.toBe(noBg);
+    expect(noEdge).toBe('1px');
     await page.evaluate(`saveCustForm()`);
     await expect(page.locator('.act-err', { hasText: 'Choose at least one federation.' }).first()).toBeVisible(); // written beside the control that caused it, no bar (UX round 2026-12-08)
   });
