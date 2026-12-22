@@ -3292,6 +3292,7 @@
   "tmxStepCrew": "Retirar das equipas dos próximos passeios",
   "tmxStepHours": "Limpar o horário de acesso",
   "tmxStepOff": "Desativar o início de sessão",
+  "tmxStepOp": "Remover o nome de operador e o seu PIN",
   "tmxStepPt": "Terminar o estatuto de part-time ou voluntário",
   "tmxWork": "Trabalho",
   "acctView": "Pode abrir",

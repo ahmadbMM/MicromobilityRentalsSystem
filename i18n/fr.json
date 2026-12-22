@@ -3292,6 +3292,7 @@
   "tmxStepCrew": "Retirer des équipes des prochaines sorties",
   "tmxStepHours": "Effacer les horaires d'accès",
   "tmxStepOff": "Désactiver la connexion",
+  "tmxStepOp": "Retirer le nom d'opérateur et son PIN",
   "tmxStepPt": "Mettre fin au statut temps partiel ou bénévole",
   "tmxWork": "Travail",
   "acctView": "Peut ouvrir",

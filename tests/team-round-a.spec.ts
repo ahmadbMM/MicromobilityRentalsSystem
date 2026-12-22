@@ -122,7 +122,8 @@ test.describe('@staff:team round A', () => {
     await expect(w.locator('.tmx-act li')).toHaveCount(50);
     const nx = page.waitForRequest(r => r.url().includes('/staff_actions') && r.method() === 'GET');
     await w.locator('.tmx-more').click();
-    expect(String((await nx).headers()['range'] || (await nx).url())).toMatch(/50-99|offset=50/);
+    // More goes on from the last row shown (its time, then its id), not from a row count (full review 2026-12-22, app49-8)
+    expect(decodeURIComponent((await nx).url())).toMatch(/or=\(at\.lt\."[^"]+",and\(at\.eq\."[^"]+",id\.lt\.\d+\)\).*order=at\.desc,id\.desc/);
     await w.locator('#tmx-lg-en').click();
     await w.locator('#tmx-shirt').selectOption('XL');
     const req = page.waitForRequest(r => r.url().includes('/rpc/staff_team_set_profile'));
