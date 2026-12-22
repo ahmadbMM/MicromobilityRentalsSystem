@@ -148,17 +148,16 @@ test.describe('@staff:bookings undo check-in, back to the waitlist', () => {
     expect(qPatch(hits, 'A', 'active')!.url).toContain('status=eq.waiting');
   });
 
-  test('the Undo of a bulk check-in: the waitlisted rider back onto the waitlist, the waiting one back to waiting', async ({ page }) => {
+  test('the Undo of a bulk check-in: a waitlisted rider is held back by the bulk (sc F09), the waiting one goes back to waiting', async ({ page }) => {
     const t = tables([row('A', 1, 'waiting'), row('W1', 2, 'waitlist', { waitlist_num: 1, addons: gel(2) })]);
     const hits = await boot(page, t);
     await page.evaluate(`(async()=>{S.sfSelected=['A','W1'];await bulkSfCheckin();})()`);
-    await expect.poll(() => t.queue_entries.map((r) => r.status)).toEqual(['active', 'active']);
-    await expect.poll(() => stock(hits)).toEqual([3]);
+    await expect.poll(() => t.queue_entries.map((r) => r.status)).toEqual(['active', 'waitlist']); // W1 opens one by one
+    expect(qPatch(hits, 'W1', 'active')).toBeFalsy();
     await page.evaluate('S.undoStack[S.undoStack.length-1].fn()');
     expect(qPatch(hits, 'A', 'waiting')!.body).toEqual({ status: 'waiting', assigned_bike_id: null });
-    expect(qPatch(hits, 'W1', 'waitlist')!.body).toEqual({ status: 'waitlist', assigned_bike_id: null, waitlist_num: 1 });
     expect(t.queue_entries.map((r) => r.status)).toEqual(['waiting', 'waitlist']);
-    expect(stock(hits)).toEqual([3, 5]);
+    expect(stock(hits)).toEqual([]);                                    // nothing was taken off the shelf for W1
   });
 
   test('the party menu asks the database who came off the waitlist (checked in on another desk)', async ({ page }) => {

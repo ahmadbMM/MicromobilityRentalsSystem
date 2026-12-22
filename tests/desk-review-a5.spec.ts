@@ -91,7 +91,7 @@ test('a wedge scan of another night\'s ticket asks before opening check-in', asy
   const confirm = page.locator('#confirm-modal');
   await expect(confirm).toContainText('not today');
   expect(await page.evaluate('S._ciId||null')).toBeNull();      // nothing opened on its own
-  await confirm.getByRole('button', { name: 'Make an exception' }).click();
+  await confirm.getByRole('button', { name: 'Check in anyway' }).click();
   await expect.poll(() => page.evaluate('S._ciId')).toBe('T');
 });
 

@@ -69207,7 +69207,7 @@ function renderReturnModal(){
   m.style.display='flex';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_renderReturnModal_1",_EV,_EL)}">
     <div class="modal-box dk-mw420" role="dialog" aria-modal="true" aria-labelledby="ret-title">
-      <div class="modal-title" id="ret-title">${t('retTitle')} · <bdi class="rsc-who">#${e.queueNum} ${esc(e.name)}</bdi></div>
+      <div class="modal-title" id="ret-title">${t('retTitle')} · <bdi class="rsc-who"><bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</bdi></div>
       ${bikes?`<div class="modal-sub">${esc(bikes)}</div>`:''}
       ${S._retAsk?`<div class="form-group dk-rt-fgpay"><label id="ret-pay-lbl">${t('returnPayTitle')} · ${_money(_bookingDue(_retFare(e)))}</label>
         <div role="group" aria-labelledby="ret-pay-lbl" class="dk-rt-grp">
@@ -77683,7 +77683,7 @@ function renderCheckinModal(){
     m.style.display='flex';
     _ciPaint(m,`<div class="modal-backdrop ci-drawer-bg" data-on-click="${_on("_on_renderCheckinModal_1",_EV,_EL)}">
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
-      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who">#${e.queueNum} ${esc(e.name)}</bdi>${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${noShowFlag(e)}${lateFlag(e)}${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}</div>
+      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who"><bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</bdi>${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${noShowFlag(e)}${lateFlag(e)}${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}</div>
       ${_hBadge}
       ${_stepsHtml}
       <div role="status" class="bkm-nsnote">${t('ciNoShowNote').replace('{0}',String(e.queueNum)).replace('{1}',esc(e.name))}</div>
@@ -77708,7 +77708,7 @@ function renderCheckinModal(){
   m.style.display='flex';
   _ciPaint(m,`<div class="modal-backdrop ci-drawer-bg" data-on-click="${_on("_on_renderCheckinModal_4",_EV,_EL)}">
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
-      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who">#${e.queueNum} ${esc(e.name)}</bdi>${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}${_ciTitleTag(e)}${_ciChipsHtml(e)}</div>
+      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who"><bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</bdi>${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}${_ciTitleTag(e)}${_ciChipsHtml(e)}</div>
       ${_hBadge}
       ${_bikeless?'':_ciNfcReceiptHtml(e)}
       ${_bikeless?'':_ciBikeFieldHtml(e)}
@@ -77999,7 +77999,7 @@ function _n6bCiElsewhere(e,m,_hBadge){
   m.style.display='flex';
   _ciPaint(m,`<div class="modal-backdrop ci-drawer-bg" data-on-click="${_on("_on_renderCheckinModal_1",_EV,_EL)}">
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
-      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who">#${e.queueNum} ${esc(e.name)}</bdi></div>
+      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who"><bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</bdi></div>
       ${_hBadge}
       <div role="status" class="bkm-nsnote n6b-else">${esc(line)}${pay?` · <b>${esc(pay)}</b>`:''}</div>
       <div class="modal-footer">
@@ -103516,7 +103516,7 @@ function _n6cHeadBtns(){
 // BK12: a check-in confirmed from a search puts the cursor back in the search box, its text selected, so the next
 // name or number is typed straight away. It never opens the next rider (the owner, 2026-10-11).
 function _n6cSearchBack(){
-  if(!String(S.sfSearch||'').trim()||_scanCont||S.staffTab!=='queue')return;
+  if(!String(S.sfSearch||'').trim()||_scanResume||S.staffTab!=='queue')return; // the camera coming back keeps the desk's eyes (Keep scanning is on by default since the sc round)
   const go=()=>{if(S._ciId||_visibleModals().length)return;const el=document.getElementById('sf-search-input');if(!el)return;
     try{if(document.activeElement!==el)el.focus({preventScroll:true});el.select();}catch(_){}};
   setTimeout(go,120);setTimeout(go,360); // again after the dialog focus manager hands focus back to the opener
