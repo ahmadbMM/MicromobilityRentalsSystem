@@ -18,6 +18,8 @@ export type FailWrite = {
 
 /** RPCs a spec must opt into: see the stub's answer for them below. */
 const NOT_YET_IN_DB = new Set(['customer_set_height', 'customer_set_birth_nat',
+  // a waitlist reorder in one call (full review 2026-12-22): the page writes row by row without these
+  'staff_desk_wl_reorder', 'staff_wl_reorder',
   // The learn-to-ride ladder (20261114082100): without it the staff can tick nothing; tests/learn-ladder.spec.ts stubs
   // it by name (learn_ladder, read on every Account open, is answered null below instead: no 404 in the console).
   'staff_learn_progress_set',

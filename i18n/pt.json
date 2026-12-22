@@ -13251,6 +13251,8 @@
   "wlAskSub": "Toque num ou mais, a primeira escolha primeiro.",
   "wlSameForAll": "Igual para todos",
   "wlPickType": "Escolha pelo menos um tipo de bicicleta.",
+  "wlPosLabel": "Posição",
+  "wlFareDiffQ": "Pagou {0} por {1}. {2} custa {3}.",
   "wlEmptyPage": "Ninguém está à espera de {0}.",
   "bkImportErrCounts": "Conta como: Road ou Hybrid, só numa bicicleta Gravel",
   "scbTitle": "Contas por código do passeio",
