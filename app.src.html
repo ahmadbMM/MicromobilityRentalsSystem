@@ -5336,7 +5336,9 @@ async function makePwdHash(pwd){if(!_cryptoOK())return hashPwd(pwd);const salt=g
 // Fire-and-forget booking-confirmation email via the /api/booking-confirm Pages
 // Function (no-op until Brevo keys are set server-side). Only in secure mode, where
 // the customer holds a session token to prove ownership.
+const RIDER_EMAIL_ON=false; // no email to riders (the owner, 2026-11-08): the function answers "skipped", so the request and the token in it are not sent at all
 function _sendBookingEmail(entry){
+  if(!RIDER_EMAIL_ON)return;
   try{
     const c=S.loggedIn||getSession();
     if(!c||!c.session_token||!entry||!entry.email)return;
@@ -8831,7 +8833,8 @@ function _vBlur(el,kind){
   const v=(el.value||'').trim();
   if(!v)return true; // and a message already under an empty box (a required one, from the submit) stays until something is typed
   let msg='';
-  if(kind==='name'&&v.split(/\s+/).length<2)msg=t('errEnterName');
+  if((kind==='name'||kind==='rname')&&v.split(/\s+/).length<2)msg=t('errEnterName');
+  else if(kind==='rname')msg=_regNameErr(v,parseInt(String(el.id).replace(/\D+/g,''))||0,S.loggedIn||getSession()); // a booking's rider: letters and spaces, as the server takes it
   else if(kind==='part'&&!_nameCharsOk(v))msg=t('errNameChars');
   else if(kind==='part'&&!_namePartsOk(v))msg=t('errNameShort');
   else if(kind==='emphone'&&_asciiDigits(v).replace(/\D/g,'').length<7)msg=t('errEmPhone'); // seven: a whole mobile in the Maldives, Iceland, Brunei, Seychelles, as the WhatsApp number boxes take
@@ -9225,7 +9228,7 @@ function doLogout(silent){
   // A browser this account turned push on in stops getting its notifications (2026-11-13): the next person on it must not.
   {const pc=S.loggedIn||getSession();if(pc&&pushEnabled())pushUnsubscribe(pc).catch(()=>{});S._pp=null;S._pcFor=null;S._rmDone=null;S._ppErr='';}
   const _outId=((S.loggedIn||getSession())||{}).id; // the account leaving: its Community copies go below
-  S.loggedIn=null;clearSession();S._commAccess=null;
+  S.loggedIn=null;clearSession();S._commAccess=null;S._sr3mAsk=0;
   if(!silent)_cochPark(''); // a company's join code still kept from a link (F26) was for whoever just signed out, not the next person on this phone; a sign-in that only ended (silent) keeps it for their way back in
   S._pwdCheckedFor=null;_pwdMustClose();
   // The once-per-account reads start over (2026-10-07): the same account signing in again on this page
@@ -12077,7 +12080,7 @@ function _refWOpen(){const w=_refWOf();return w&&!w.used&&String(w.expires_at||'
 function _refWAuto(){
   const w=_refWOpen(),p=S.promoApplied,ty=S.regBikeTypes[0]||'',s=_sessDisp(S.selSession);
   const fit=!!w&&(S.regStep===2||S.regStep===3)&&!(S.lastTickets&&S.lastTickets.length)&&!S.modifyEntryId&&S._rwOff!==S.selSession&&_refCodeSessOk(s)&&!!ty&&ty!=='Any'&&ty!=='Own'
-    &&!/carbon/i.test(ty)&&!(_regHouseSelf()&&_regHouseFor(ty));
+    &&!/carbon/i.test(ty)&&!(_regHouseSelf()&&_regHouseFor(ty))&&!_mdtMany(); // several dates carry no code
   if(fit&&!p){S.promoApplied={code:w.code,kind:'percent',value:Number(w.pct)||50,applies_to:null,one:true,auto:true};S._promoMsg='';return true;}
   if(!fit&&p&&p.auto){S.promoApplied=null;return true;}
   return false;
@@ -22510,23 +22513,26 @@ async function _giveDeskBike(id){
   // (_wlGivePrice), and staff are told the two before the booking is made, so the difference is theirs to settle.
   if(entry.paid&&!_house&&ty!==(w.bike_type||'Any')&&Number(entry.price)===priceForType(w.bike_type||'Any')&&priceForType(ty)!==Number(entry.price)
     &&!(await askConfirm({title:t('wlFareDiffQ').replace('{0}',_money(entry.price,{isolate:false})).replace('{1}',typeLabel(w.bike_type||'Any')).replace('{2}',typeLabel(ty)).replace('{3}',_money(priceForType(ty),{isolate:false})),confirmLabel:t('checkInBtn'),confirmClass:'btn-primary'})))return;
-  const cap={}; // a type full on the ride asks first (2026-11-11)
-  let res=await _qIns(entryToDB(entry),cap);
-  if(res&&res.error&&(String(res.error.code||res.error.message).includes('23505')||/duplicate|unique/i.test(res.error.message||''))){
-    await loadDataLight();entry.queueNum=nextQNum(sess.id); // another device grabbed the number: take a fresh one and retry once
+  // The list row is claimed first, and only while the database still has it waiting: two desks tapping Bike given on
+  // the same rider both booked them, as the close below asked nothing of the row (full review 2026-12-22, app20-1).
+  // The desk that gets no row back made no booking: another one served the rider, and the list is read again.
+  const cap={}; // a type full on the ride asks first (2026-11-11), before the row is claimed, so the pop-up holds no claim
+  if(!await _capPre([entryToDB(entry)],cap))return;
+  const _clm=await sb.from('desk_waitlist').update({status:'done',resolved_at:new Date().toISOString()}).eq('id',id).eq('status','waiting').select('id');
+  if(_writeErr(_clm,'waitlist'))return;
+  if(!(_clm.data&&_clm.data.length)){await loadDataLight();renderStaffQueue();return;}
+  const _unclm=()=>_wr(sb.from('desk_waitlist').update({status:'waiting',resolved_at:null}).eq('id',id),'waitlist'); // no booking made: the rider is waiting again
+  let res;
+  try{
     res=await _qIns(entryToDB(entry),cap);
-  }
-  if(_writeErr(res,'walk-in'))return;
+    if(res&&res.error&&(String(res.error.code||res.error.message).includes('23505')||/duplicate|unique/i.test(res.error.message||''))){
+      await loadDataLight();entry.queueNum=nextQNum(sess.id); // another device grabbed the number: take a fresh one and retry once
+      res=await _qIns(entryToDB(entry),cap);
+    }
+  }catch(e){await _unclm();throw e;}
+  if(_writeErr(res,'walk-in')){await _unclm();return;}
   if(w.pay_method)await _wr(sb.from('queue_entries').update({pay_method:w.pay_method,card_amount:w.card_amount??null}).eq('id',entry.id),'payment method'); // said when refused; the booking itself is already made
-  // Checked, and the local row only follows if it succeeded. Marking it done regardless meant a
-  // refused write (a lapsed staff Auth session is the usual one) showed the rider as served
-  // while the database still had them waiting — so the next refresh put them back on the list
-  // and the booth handed the same person a second bike, with a second booking to match.
-  if(_writeErr(await sb.from('desk_waitlist').update({status:'done',resolved_at:new Date().toISOString()}).eq('id',id),'waitlist')){
-    // The booking just made goes too: the row still reads waiting, and a second Check In booked them twice (bug hunt 2026-10-28).
-    await _wr(sb.from('queue_entries').delete().eq('id',entry.id),'walk-in');
-    await loadDataLight();renderStaffQueue();return;
-  }
+  // The local row follows the claim above, which the database took before the booking was made.
   w.status='done';
   // on the house as marked on the waitlist, now that the booking is made (a refusal or a cancelled PIN is said, and the
   // booking stays Pending at its fare)
@@ -22801,7 +22807,7 @@ function _gsOpen(){
   p.innerHTML=`<div class="gs-scrim" data-on-click="${_on("_gsClose")}"></div>
     <div class="gs-box" role="dialog" aria-modal="true" aria-label="${esc(t('gsOpenBtn'))}">
       <div class="gs-field">${_artIcon('search',15)}<input id="gs-input" type="search" autocomplete="off" enterkeyhint="go" placeholder="${esc(t('gsPh'))}" aria-label="${esc(t('gsPh'))}" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="gs-results" value="${esc(S._gsQ||'')}" data-on-input="${_on("_on__gsOpen_1",_EV,_EL)}" data-on-keydown="${_on("_gsKey",_EV)}">
-        <button type="button" class="gs-x" data-on-click="${_on("_gsX")}">&times;</button></div>
+        <button type="button" class="gs-x" aria-label="${esc(t(S._gsQ?'clearWord':'closeBtn'))}" data-on-click="${_on("_gsX")}">&times;</button></div>
       <div id="gs-results" class="gs-results" role="listbox" aria-label="${esc(t('gsOpenBtn'))}"></div>
       <div id="gs-tips" class="gs-note gs-tips">${esc(t('sqTips'))}</div>
     </div>`;
@@ -23090,7 +23096,7 @@ function _ntLoaded(){
 let _ntkRefs=null,_ntkKey=null,_ntkOut=null;
 function _ntKinds(){
   const W=S._ws,M=S._sm,V=S.vm,refs=[S.queue,S.inventory,S.bikes,S.customers,S.customerTags,S.staffOptions,W&&W.jobs,M&&M.rows,S._caApps,S._laApps,S._vendorLate,S._rpiSnaps,S.sessions,V&&V.rows,V&&V.shifts,V&&V.sess,S._wlOff,S._bdrRows,S._flags,S._stoPaid,S._payDue,S._caWaitN,S._laWaitN,
-    S._chsRep,S._mkCounts,S._tsmWait,S._dbdWait,S._sto&&S._sto.A&&S._sto.A.cl,S._sto&&S._sto.A&&S._sto.A.arr,S._sto&&S._sto.L&&S._sto.L.quotes&&S._sto.L.quotes.rows,S._crRows]; // ui30's kinds; S._crRows: Care's cases (2026-12-03)
+    S._chsRep,S._mkCounts,S._tsmWait,S._dbdWait,S._sto&&S._sto.A&&S._sto.A.cl,S._sto&&S._sto.A&&S._sto.A.arr,S._sto&&S._sto.L&&S._sto.L.quotes&&S._sto.L.quotes.rows,S._crRows,S._sfsUrg,S._refHeld]; // ui30's kinds; S._crRows: Care's cases (2026-12-03); the urgent safety answers and the held referrals, each a new list per poll (full review 2026-12-22)
   const c=(o,f)=>o?o.length+':'+o.filter(f).length:'-',q=S.queue||[];
   const key=[q.length,q.filter(e=>e.status==='active'||e.ratingExp).length,q.filter(e=>!e.paid).length,q.filter(e=>e.waiverVersion===null).length,S._stoArrN|0,c(S.inventory,it=>{const n=Number(it.qty)||0,lo=Number(it.low_threshold)||0;return n<=0||(lo>0&&n<=lo);}),
     (S.bikes||[]).map(b=>b&&b.status).join(),c(W&&W.jobs,j=>j.status==='new'),c(M&&M.rows,m=>m.status==='new'),c(S._caApps,a=>a.status==='pending'),c(S._laApps,a=>a.status==='pending'),
@@ -23521,12 +23527,12 @@ function openStaffPwdModal(mandatory){
   let m=document.getElementById('staff-pwd-modal');
   if(!m){m=document.createElement('div');m.id='staff-pwd-modal';document.body.appendChild(m);}
   m.style.cssText='position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6)';
-  m.innerHTML=`<div class="pin-box" data-on-click="${_on("_on_openStaffPwdModal_1",_EV,_EL)}">
-      <div class="pin-title">${t('staffPwdTitle')}</div>
+  m.innerHTML=`<div class="pin-box" role="dialog" aria-modal="true" aria-labelledby="staff-pwd-ttl" data-on-click="${_on("_on_openStaffPwdModal_1",_EV,_EL)}">
+      <div class="pin-title" id="staff-pwd-ttl">${t('staffPwdTitle')}</div>
       <div class="pin-hint">${mandatory?t('staffPwdMustHint'):t('errPasswordOld')}</div>
       <input id="staff-newpwd" aria-label="${esc(t('authPassword'))}" type="password" autocomplete="new-password" placeholder="${t('authPassword')}" class="pin-in8">
       <input id="staff-newpwd2" aria-label="${esc(t('authConfirmPassword'))}" type="password" autocomplete="new-password" placeholder="${t('authConfirmPassword')}" class="pin-in10" data-on-keydown="${_on("_on_openStaffPwdModal_2",_EV,_EL)}">
-      <div id="staff-pwd-err" class="pin-err"></div>
+      <div id="staff-pwd-err" class="pin-err" role="alert"></div>
       <button class="btn-primary pin-w100" data-on-click="${_on("_staffPwdSubmit")}">${t('saveBtn')}</button>
       ${mandatory?'':`<button class="pin-cancel" data-on-click="${_on("_on_openStaffPwdModal_3",_EV,_EL)}">${t('cancelBtn')}</button>`}
     </div>`;
@@ -23572,12 +23578,12 @@ function renderPinModal(){
   const modal=document.getElementById('pin-modal');
   modal.style.display='flex';
   modal.innerHTML=`<div class="pin-backdrop" data-on-click="${_on("_on_renderPinModal_1",_EV,_EL)}">
-    <div class="pin-box" id="pin-box">
-      <div class="pin-title">${t('staffAuthTitle')}</div>
+    <div class="pin-box" id="pin-box" role="dialog" aria-modal="true" aria-labelledby="staff-auth-ttl">
+      <div class="pin-title" id="staff-auth-ttl">${t('staffAuthTitle')}</div>
       <div class="pin-hint">${t('staffAuthHint')}</div>
       <input aria-label="${esc(t('staffAuthEmailPh'))}" id="staff-auth-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${t('staffAuthEmailPh')}" class="pin-in8">
       <div class="pw-wrap pin-in10"><input aria-label="${esc(t('staffAuthPwdPh'))}" id="staff-auth-pwd" type="password" autocomplete="current-password" placeholder="${t('staffAuthPwdPh')}" data-on-keydown="${_on("_on_renderPinModal_2",_EV,_EL)}">${_pwEyeBtn()}</div>
-      <div id="staff-auth-err" class="pin-err"></div>
+      <div id="staff-auth-err" class="pin-err" role="alert"></div>
       <button class="btn-primary pin-w100" data-on-click="${_on("_staffAuthSubmit")}">${t('staffAuthBtn')}</button>
       <button class="pin-cancel" data-on-click="${_on("closePinModal")}">${t('cancelBtn')}</button>
     </div>
@@ -23807,7 +23813,7 @@ function _regFootTot(s){
 // empty My Bookings offers. The circuit is the ride anyone can join; the member rides have their cards.
 function _nextOpenRide(){
   // As Home's Next open ride (_hxNext): never a ride that has ended, and the day's first by its start time.
-  return allSessions().filter(x=>_evMatch(x,'jcc')&&x.status==='open'&&!_sessPastDay(x)&&!_sessEnded(x)&&_bwOpen(x)&&!_sessFull(x))
+  return allSessions().filter(x=>_evMatch(x,'jcc')&&x.status==='open'&&_sessShown(x)&&!_sessPastDay(x)&&!_sessEnded(x)&&_bwOpen(x)&&!_sessFull(x)) // the rides the Reserve list shows: not one that ended earlier today
     .sort(_sessOrder)[0]||null;
 }
 // Through the event and the date as a tap on Reserve does (_hubBook): setting the date straight kept the add-ons,
@@ -24124,7 +24130,7 @@ function renderRegister(){
       <input type="text" id="reg-rider-name-${i}" placeholder="${t('partNamePh')}"
         autocapitalize="words" autocomplete="${i?'off':'name'}"${i?' dir="auto"':''} enterkeyhint="done"
         value="${esc(S.regRiderNames[i]!==undefined?S.regRiderNames[i]:(i===0&&cust?cust.name:''))}"
-        data-on-input="${_on("_on_renderRegister_1",_EV,_EL,i)}" data-on-blur="${_on("_vBlur",_EL,"name")}"${_modNameLocked(i)?' readonly aria-readonly="true" class="cu-locked"':''}>
+        data-on-input="${_on("_on_renderRegister_1",_EV,_EL,i)}" data-on-blur="${_on("_vBlur",_EL,"rname")}"${_modNameLocked(i)?' readonly aria-readonly="true" class="cu-locked"':''}>
     </div>`).join('');
   // Members' bikes all taken on this ride (member_cap, 20261017120000): asked once per ride (_mbAsk).
   if(_selSessObj&&_isCommunity(_selSessObj)&&_needsBike(_selSessObj)&&_selSessObj.member_cap!=null&&!isModifyMode)_mbAsk(_selSessObj.id);
@@ -24177,7 +24183,7 @@ function renderRegister(){
       <input type="text" id="reg-rider-name-${i}" placeholder="${t('riderNamePlaceholder')||'Enter rider\'s full name'}"
         autocapitalize="words" autocomplete="${i?'off':'name'}"${i?' dir="auto"':''} enterkeyhint="done"
         value="${esc(S.regRiderNames[i]!==undefined?S.regRiderNames[i]:riderDefaultName)}"
-        data-on-input="${_on("_on_renderRegister_1",_EV,_EL,i)}" data-on-blur="${_on("_vBlur",_EL,"name")}"${_modNameLocked(i)?' readonly aria-readonly="true" class="cu-locked"':''}>
+        data-on-input="${_on("_on_renderRegister_1",_EV,_EL,i)}" data-on-blur="${_on("_vBlur",_EL,"rname")}"${_modNameLocked(i)?' readonly aria-readonly="true" class="cu-locked"':''}>
     </div>`:'';
 
     return`${S.regQty>1?`<div class="cu-rider-head">
@@ -24599,7 +24605,7 @@ function renderRegister(){
   {const ci=Math.max(0,_steps.indexOf(Number(curStep)||1));S._regTitle=hasTickets?'':_stepLbl(_steps[ci])+(_noCnt?'':' · '+t('regStepOf').replace('{0}',ci+1).replace('{1}',_steps.length));}
   if(S.view==='customer'&&S.custTab==='register'){
     document.title=_pageTitle();
-    if(!hasTickets){if(curStep===1){if(available.length)_fnl('list');if(S.selSession)_fnl('pick');}else _fnl(curStep===2?'step2':'step3');}
+    if(!hasTickets){if(curStep===1){if(available.length)_fnl('list');if(S.selSession)_fnl('pick');}else if(curStep!==TSZ_STEP)_fnl(curStep===2?'step2':'step3');} // the T-shirt size step is not the review (full review 2026-12-22)
   }
   if(S._regErr){if(S.selSession&&S.selSession!==S._regErr.s)_errNoteOff();else _enDraw(S._regErr.m);} // the step's problem stays on it through a repaint (_errNote)
   if(keep)_regRefocus(keep);
@@ -25135,6 +25141,26 @@ function _applyPromoToEntries(entries){
   if(p.code)entries.forEach((e,i)=>{if((e.price||0)<before[i])e.promoCode=String(p.code);});
 }
 
+// A booking's rider name as the server takes it (customer_create_booking, customer_booking_update): letters and spaces
+// only, each part two letters or more. The account's own name passes as it stands, and so does a name the booking being
+// changed already holds. The riders step only asked for a name, so the refusal came at Confirm, two steps on (full
+// review 2026-12-22, app21-2). Answers the words to say, or ''.
+function _regNameErr(v,i,cust){
+  const lo=x=>String(x||'').replace(/\s+/g,' ').trim().toLowerCase(),n=lo(v);
+  if(!n||n===lo(cust&&cust.name))return'';
+  if(S.modifyEntryId&&S._modKey&&i<S._modKey.split(',').length){const e=_modEntries(cust,S.selSession)[i];if(e&&lo(e.name)===n)return'';}
+  return!_nameCharsOk(v)?t('errNameChars'):!_namePartsOk(v)?t('errNameShort'):'';
+}
+// The step's check of rider i's name box: said under the box, on the riders step (and as the step's note where the
+// step is drawn again after the check, as the edit's save does).
+function _regNameBad(i,cust,note){
+  const m=_regNameErr(S.regRiderNames[i]!==undefined?S.regRiderNames[i]:i===0?cust.name:'',i,cust);if(!m)return false;
+  if(S.regStep!==2){S.regStep=2;renderRegister();}
+  const nInp=document.getElementById(`reg-rider-name-${i}`);
+  if(nInp){_fieldErr(nInp,m);nInp.scrollIntoView({behavior:_sb(),block:'center'});nInp.focus({preventScroll:true});}
+  if(!nInp||note)_errNote(m);
+  return true;
+}
 function validateRegInputs(){
   const cust=S.loggedIn||getSession();
   if(!cust){_errNote(t('errLoginFirst'));return false;}
@@ -25171,7 +25197,7 @@ function validateRegInputs(){
   // A bike-free session asks for no height and no type: only an event's extra seats carry names.
   if(!_needsBike(_sessDisp(S.selSession))){
     for(let i=0;qty>1&&i<qty;i++){
-      if((S.regRiderNames[i]!==undefined?S.regRiderNames[i]:i===0?cust.name:'').trim())continue;
+      if((S.regRiderNames[i]!==undefined?S.regRiderNames[i]:i===0?cust.name:'').trim()){if(_regNameBad(i,cust))return false;continue;}
       const nInp=document.getElementById(`reg-rider-name-${i}`);
       if(nInp){_fieldErr(nInp,t('errEnterName'));nInp.scrollIntoView({behavior:_sb(),block:'center'});nInp.focus({preventScroll:true});}
       else _errNote(`${t('partName')} (${i+1})`);
@@ -25217,6 +25243,7 @@ function validateRegInputs(){
       else _errNote(`${t('riderName')||"Rider's Full Name"} (${t('bike')} ${i+1})`);
       return false;
     }
+    if(qty>1&&_regNameBad(i,cust))return false;
   }
   return true;
 }
@@ -25337,7 +25364,7 @@ function _regGrandStr(sess){
   const hf=i=>i===0&&_regHouseSelf()&&_regHouseFor(ty(i));
   let lo=0,hi=0;for(let i=0;i<q;i++){if(hf(i))continue;const[a,b]=_regRange(sess,ty(i));lo+=seat!=null?seat:a;hi+=seat!=null?seat:b;}
   const n=_mdtMany()?_mdtIds().length:1;lo*=n;hi*=n; // several dates: each date's fares
-  const ad=addonsCost(S.regAddons)+_lkRegFee(sess),d=_regPromoDisc(); // the locker picked on the review too, as the review's total (2026-11-09)
+  const ad=addonsCost(S.regAddons)+(S.modifyEntryId||_mdtMany()?0:_lkRegFee(sess)),d=_regPromoDisc(); // the locker picked on the review too, as the review's total (2026-11-09): none on a change or several dates, as there
   return d>0?_sar(Math.max(0,lo-d)+ad):_sarRange(lo+ad,hi+ad);
 }
 function _regSideHtml(sess){
@@ -25350,7 +25377,7 @@ function _regSideHtml(sess){
     <div class="reg-side-where">${esc(_venueName(sess))}</div>
     ${(()=>{const r=_rideRoute(sess);return r&&r.km?`<div class="reg-side-row"><span>${t('rtTitle')}</span><span>${esc(t(r.lap?'rtLap':'rtKm').replace('{0}',_kmTxt(r.km)))}</span></div>`:'';})()}
     ${_needsBike(sess)?`<div class="reg-side-row"><span>${t('numBikes')}</span><span>${S.regQty}</span></div>`:''}
-    ${_lkRegFee(sess)>0?`<div class="reg-side-row"><span>${t('lkTitle')}</span><span><bdi>${esc(_lkPeriodTxt(S.regLocker))}</bdi>${_lkRegPicks().length?` · <bdi>${esc(_lkRegPicks().join(', '))}</bdi>`:''}</span></div>`:''}
+    ${!(S.modifyEntryId||_mdtMany())&&_lkRegFee(sess)>0?`<div class="reg-side-row"><span>${t('lkTitle')}</span><span><bdi>${esc(_lkPeriodTxt(S.regLocker))}</bdi>${_lkRegPicks().length?` · <bdi>${esc(_lkRegPicks().join(', '))}</bdi>`:''}</span></div>`:''}
     ${(_isRun(sess)&&_runKmOk(S.regRunKm))?`<div class="reg-side-row"><span>${t('runKmLabel')}</span><span>${esc(_runKmTxt(S.regRunKm))}</span></div>`:''}
     ${(_isKtri(sess)&&_ktRaceOk(S.regTriRace))?`<div class="reg-side-row"><span>${t('ktRaceK')}</span><span>${esc(_ktRaceName(S.regTriRace))}</span></div>`:''}
     ${_isRace(sess)?_vlSideRows():''}
@@ -25531,6 +25558,8 @@ function _bookRefused(err,sess){
   const m=((err&&err.code)||'')+' '+((err&&err.message)||'');
   // Staff switched micromobility.sa/saturday on while this rider was on the form (SATURDAY_LINK, 20261108120000).
   if(/SATURDAY_LINK/.test(m+' '+String((err&&(err.details||err.detail))||''))){S._satLink=true;S._satLinkAt=Date.now();_satLinkModal();return;}
+  // A rider's name the server does not take (BAD_INPUT, detail 'name': letters and spaces only): said on the riders step.
+  if(/BAD_INPUT/.test(m)&&String((err&&(err.details||err.detail))||'')==='name'){S.regStep=2;renderRegister();_pushNav();_errNote(t('errNameChars'));return;}
   // The ride asks a T-shirt size and the account has none (SHIRT_SIZE, 20261218160000): back to the size step.
   if(/SHIRT_SIZE/.test(m+' '+String((err&&(err.details||err.detail))||''))){S._tsz=null;S.regStep=TSZ_STEP;renderRegister();_pushNav();_errNote(t('tszReq'));return;}
   if(/STALE_SESSION/.test(m)){doLogout(true);toast(t('errSessionStale'),'warning');return;}
@@ -25946,12 +25975,12 @@ function _modEntries(cust,sid){
   return getQueue().filter(e=>e.customerId===cust.id&&e.sessionId===sid&&(e.status==='waiting'||e.status==='waitlist'))
     .sort((a,b)=>((a.queueNum||0)-(b.queueNum||0))||String(a.id).localeCompare(String(b.id)));
 }
-// While editing, a rider row that already exists shows its name read-only where the save could
-// not write it: rider 1 is the account holder and never renamed here, and a customer's own
-// update (customer_booking_update) has no name column at all. Riders being added stay editable.
+// While editing, rider 1 shows its name read-only: the account holder, never renamed here. A co-rider's name can be put
+// right by the rider too: customer_booking_update takes a name, letters and spaces only (full review 2026-12-22,
+// app22-6; it once had no name column, and every existing name was locked for a customer). Riders being added stay editable.
 function _modNameLocked(i){
   if(!S.modifyEntryId||!S._modKey)return false;
-  return i<S._modKey.split(',').length&&(i===0||_asCustomer());
+  return i===0;
 }
 async function submitModifyBooking(){
   S._capErr=0;
@@ -25987,6 +26016,7 @@ async function submitModifyBooking(){
       _errNote(newQty>1?`${t('errSelectTypeGeneric')} (${t('bike')} ${i+1})`:t('errSelectTypeGeneric'));return;
     }
   }
+  for(let i=1;i<newQty;i++)if(_regNameBad(i,cust,1))return; // a co-rider's name, as the server takes it: said here, not kept unsaid there
 
   const sess=_sessDisp(S.selSession)||{day:'',session_date:S.selSession};
   if(sess.status&&!_sessLive(sess)){_errNote(t('errSelectSession'));return;} // session closed under them mid-edit
@@ -26025,13 +26055,12 @@ async function submitModifyBooking(){
     const newType=_bike?S.regBikeTypes[i]:entry.typePreference; // a seat keeps its 'None'
     const patch={};
     // The form invites size/height edits — persist them, don't just toast success. A co-rider's
-    // name is offered only where it can be written: customer_booking_update has no name column,
-    // so a customer's rename was dropped while the toast said "updated" (the form now shows
-    // those names read-only - _modNameLocked).
+    // new name goes too, checked first as the server checks it (_regNameErr below): the server
+    // keeps the old name without saying so when it is not letters and spaces.
     const modH=parseInt(S.regBikeHeights[i])||null;
     if(modH&&modH!==entry.height)patch.height=modH;
     if(modH&&(modH!==entry.height||newType!==entry.typePreference)&&heightToSize(modH,newType)!==(entry.size||''))patch.size=heightToSize(modH,newType);
-    if(i>0&&!_modNameLocked(i)){const nm=_titleCaseName((S.regRiderNames[i]||'').trim());if(nm&&nm!==entry.name)patch.name=nm;}
+    if(i>0&&!_modNameLocked(i)){const nm=_titleCaseName((S.regRiderNames[i]||'').trim());if(nm&&nm!==entry.name&&!_regNameErr(nm,i,cust))patch.name=nm;}
     if(entry.typePreference!==newType){
       // Reprice only a plain unpaid row. A PAID row keeps its recorded amount (money is in the
       // drawer); a promo row keeps its discounted price (repricing would silently strip the
@@ -26508,22 +26537,34 @@ _READ_RPC.add('sat_selfci_window').add('staff_sat_groups').add('staff_sat_selfci
 function _sr3mWin(s){
   const w=S._sr3mW;
   if(w===undefined){S._sr3mW=null;_sr3mWinLoad();return null;}
+  _sr3mWinAgain();
   if(!w||!w.on)return null;
   const d=String(s.session_date||s.id||'').slice(0,10),a=_ksaAt(d,w.f),b=_ksaAt(d,w.t);
   return Number.isFinite(a)&&Number.isFinite(b)?[a,b]:null;
 }
 async function _sr3mWinLoad(){
+  const had=S._sr3mW;S._sr3mWBusy=1;
   let r;try{r=await sb.rpc('sat_selfci_window');}catch(e){r={error:e};}
-  if(r&&!r.error&&r.data&&typeof r.data==='object'){S._sr3mW=r.data;_stcPaint();}
+  S._sr3mWBusy=0;
+  if(r&&!r.error&&r.data&&typeof r.data==='object'){
+    const same=!!had&&JSON.stringify(had)===JSON.stringify(r.data);S._sr3mW=r.data;S._sr3mWAt=Date.now();
+    if(!same){clearTimeout(S._sr3mTm);S._sr3mTm=0;_stcPaint();} // the wake-up set for the old times goes with them
+  }
   else if(r&&r.error&&_rpcAbsent(r.error))S._sr3mW=false;
+  else if(had)S._sr3mWAt=Date.now()-24e4; // a failed second read: the answer held stays, and is asked again in a minute
   else setTimeout(()=>{if(S._sr3mW===null)S._sr3mW=undefined;},6e4);
 }
+// The window staff switch on or move after the app was opened reaches it (full review 2026-12-22, app22-3): an answer
+// older than five minutes is read again as the ticket is drawn and as the app comes back into view; it was read once
+// for the page's life. Only where the ticket has asked for it before.
+function _sr3mWinAgain(){const w=S._sr3mW;if(w&&typeof w==='object'&&!S._sr3mWBusy&&Date.now()-(S._sr3mWAt||0)>3e5)_sr3mWinLoad();}
+try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&S.view==='customer')_sr3mWinAgain();});}catch(_){}
 function _sr3mTkHtml(s,g){
   if(!s||_rideKind(s)!=='saturday')return'';
   const c=S.loggedIn||getSession();if(!c||!c.id)return'';
   const e=g.find(x=>x.customerId===c.id&&x.status==='waiting'&&x.approval==='approved');if(!e)return'';
   const ca=S._commAccess;
-  if(!(ca&&ca.custId===c.id&&ca.ok)){if(!S._sr3mAsk){S._sr3mAsk=1;Promise.resolve(commAccess()).then(ok=>{if(ok)_stcPaint();},()=>{});}return'';}
+  if(!(ca&&ca.custId===c.id&&ca.ok)){if(!S._sr3mAsk){S._sr3mAsk=1;const again=()=>setTimeout(()=>{S._sr3mAsk=0;},3e4);Promise.resolve(commAccess()).then(ok=>{if(ok)_stcPaint();else again();},again);}return'';} // an ask that failed or said no is made again on a later paint, half a minute on
   const w=_sr3mWin(s),now=Date.now();if(!w)return'';
   if(now<w[0]){if(w[0]-now<432e5&&!S._sr3mTm)S._sr3mTm=setTimeout(()=>{S._sr3mTm=0;_stcPaint();},w[0]-now+500);return'';}
   if(now>w[1])return'';
@@ -26612,13 +26653,18 @@ async function _sr3mCam(){
   let det=null;try{if('BarcodeDetector' in window)det=new window.BarcodeDetector({formats:['qr_code']});}catch(_){det=null;}
   let jq=null;if(!det)try{jq=await _sr3mJsqr();}catch(_){_sr3mSay('sr3mNoCam',1);return;}
   const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  let bad=0;
   const tick=async()=>{
     if(S._sr3mSc!==sc||sc.done||sc.busy)return;
     let txt='';
     try{
-      if(det){const r=await det.detect(v);txt=r&&r[0]?r[0].rawValue:'';}
+      if(det){const r=await det.detect(v);txt=r&&r[0]?r[0].rawValue:'';bad=0;}
       else if(v.videoWidth){const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const r=jq(cx.getImageData(0,0,w,h).data,w,h);txt=r?r.data:'';}
-    }catch(_){}
+    }catch(_){
+      // A browser that has BarcodeDetector but cannot read with it failed every frame without a word: after five, jsQR
+      // takes over, as on the staff scanner (full review 2026-12-22, app22-2).
+      if(det&&++bad>=5){det=null;try{jq=await _sr3mJsqr();}catch(_e){if(S._sr3mSc===sc&&!sc.done)_sr3mSay('sr3mNoCam',1);return;}}
+    }
     if(txt){const code=_sr3mCode(txt);if(code){_sr3mGo(code);return;}_sr3mSay('sr3mBadQr');}
     if(S._sr3mSc===sc&&!sc.done)sc.tm=setTimeout(tick,200);
   };

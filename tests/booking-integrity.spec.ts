@@ -105,12 +105,26 @@ test.describe('editing a booking', () => {
     expect(updates.length).toBe(0); // it used to give the holder Sara's Hybrid and height
   });
 
-  test("an existing rider's name is shown read-only: the save cannot write it", async ({ page }) => {
+  // Full review 2026-12-22 (app22-6): customer_booking_update takes a name, so a co-rider's can be put right; the
+  // account holder's own row stays read-only. This test asserted the co-rider's name locked.
+  test("the holder's name is read-only; a co-rider's name can be corrected, letters and spaces only", async ({ page }) => {
     await boot(page, { queue_entries, 'rpc:customer_booking_update': true });
+    const updates = rpcCalls(page, 'customer_booking_update');
     await page.evaluate(`S.lastTickets=[];S.selEvent='jcc';S.selSession='${S1}';S.regStep=2;setCustTab('register')`);
-    await expect(page.locator('#reg-rider-name-1')).toHaveAttribute('readonly', '');
+    await expect(page.locator('#reg-rider-name-0')).toHaveAttribute('readonly', '');
+    await expect(page.locator('#reg-rider-name-1')).not.toHaveAttribute('readonly', '');
     await page.evaluate(`changeRegQty(1)`); // a rider being added is new, so their name is theirs to type
     await expect(page.locator('#reg-rider-name-2')).not.toHaveAttribute('readonly', '');
+    await page.evaluate(`changeRegQty(-1)`);
+    // a name the server would keep unsaid (a digit) is said under the box, and nothing is sent
+    await page.locator('#reg-rider-name-1').fill('Sara 2');
+    await page.evaluate(`submitModifyBooking()`);
+    await expect(page.locator('#err-note')).toContainText('Names can only contain letters');
+    expect(updates.length).toBe(0);
+    await page.locator('#reg-rider-name-1').fill('Sara Friendly');
+    await page.evaluate(`submitModifyBooking()`);
+    await expect.poll(() => updates.length).toBe(1);
+    expect(updates[0]).toMatchObject({ p_entry_id: 'co', p_patch: { name: 'Sara Friendly' } });
   });
 
   test('a booking that changed under the edit is filled in again, not saved over', async ({ page }) => {
