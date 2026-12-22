@@ -47,7 +47,8 @@ test.describe('@staff:checkin s1009 desk: the Bike field', () => {
     await expect(modal.locator('#ci-confirm')).toBeEnabled({ timeout: 1500 });
     // then the server says the bike is out with someone: the field follows it
     await expect(modal.locator('#ci-bike-spec')).toContainText('Someone Else', { timeout: 6000 });
-    await expect(modal.locator('#ci-confirm')).toBeDisabled();
+    await modal.locator('#ci-confirm').click(); // never greyed out (sc round F11): the tap says why
+    await expect(modal.locator('#ci-error')).toContainText('Someone Else');
   });
 
   test('D1: a network failure falls back on the fleet the device holds', async ({ page }) => {

@@ -189,5 +189,5 @@ test("changing the bike type in the modal moves the rider's amount and the party
   await expect.poll(line).toBe('SAR 57.50 · party SAR 132.50 SAR 132.50 due');
   await expect(modal.locator('label', { hasText: /^Payment/ })).toHaveText('Payment'); // the amount is said once, on #ci-money (2026-12-08)
   await modal.getByRole('button', { name: /On the house/ }).click();
-  await expect.poll(line).toBe('SAR 0 ✓ Paid · party SAR 75 SAR 75 due');
+  await expect.poll(line).toBe('SAR 0 Paid · party SAR 75 SAR 75 due') // the tick is the app's icon, not a glyph (sc round C09);
 });

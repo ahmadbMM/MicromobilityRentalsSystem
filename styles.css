@@ -8147,6 +8147,31 @@ body.view-staff.ci-top #checkin-modal .modal-backdrop{z-index:var(--z-side-dialo
 #checkin-modal .ci-more-btn .art-ic{flex:none;color:var(--muted);}
 #checkin-modal .ci-more-body>.ci-chain{margin-top:0;}
 #checkin-modal .ci-payg>.bkm-money{margin:2px 0 8px;}
+/* The check-in drawer, scanning and check-in round (2026-12-22). The rider's marks on one wrapped line in the title with a
+   "+N" for the rest (C02); the four rider widgets folded into "About this rider" when more than two (C02); the amber "not yet
+   collected" line under the money while Paid is the untouched default for an unpaid rider (C01); "Other actions" over To staff
+   list and Add a booking (C09); the deposit's refusal after the check-in (F12); Cancel booking's Confirm in red. While a phone's
+   keyboard is up the backdrop is fitted to what is visible (.ci-kb, _ciVvFit) so the sticky footer stays above it. */
+#checkin-modal .ci-chips{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;vertical-align:middle;max-width:100%;}
+#checkin-modal .ci-chips:focus{outline:none;}
+#checkin-modal .ci-chips-more{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:28px;padding:0 8px;border-radius:var(--sf-r-pill);border:1px solid var(--sf-line2,var(--border));background:var(--sf-card,var(--s1));color:var(--text);font:inherit;font-size:var(--sf-fs-xs);font-weight:600;cursor:pointer;}
+#checkin-modal .ci-chips-more:focus-visible,#checkin-modal .ci-about:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+#checkin-modal .ci-about{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:8px 0 0;padding:8px 10px;border-radius:var(--r-md,var(--sf-r-ctl));border:1px solid var(--sf-line2,var(--border));background:transparent none;color:var(--text);font:inherit;font-size:var(--sf-fs-sm);font-weight:600;text-align:start;cursor:pointer;}
+#checkin-modal .ci-about>span{flex:1;min-width:0;}
+#checkin-modal .ci-about .art-ic{flex:none;color:var(--muted);}
+#checkin-modal .ci-about-w:focus{outline:none;}
+#checkin-modal .ci-notcol{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 10px;border-radius:var(--r-md,var(--sf-r-ctl));background:rgba(var(--warn-rgb),.16);border-inline-start:3px solid var(--orange);color:var(--text);font-size:var(--sf-fs-sm);font-weight:600;}
+#checkin-modal .ci-notcol span{flex:1;min-width:0;}
+#checkin-modal .ci-oth-h{margin:12px 0 0;font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);text-transform:none;}
+#checkin-modal .ci-oth-h+.bkm-cix{margin-top:4px;}
+#checkin-modal .ci-depfail{display:flex;align-items:flex-start;gap:8px;color:var(--text);padding:8px 10px;border-radius:var(--r-md,var(--sf-r-ctl));background:rgba(var(--warn-rgb),.16);}
+#checkin-modal .ci-depfail span{flex:1;min-width:0;overflow-wrap:anywhere;}
+#checkin-modal .ci-sat-more .ci-more-body{padding-bottom:4px;}
+#checkin-modal .ci-sat-cx{color:var(--red);}
+#checkin-modal .modal-footer>.btn-primary.ci-confirm-cx{background:rgba(var(--red-rgb),.12);border:2px solid var(--red);color:var(--red);}
+#checkin-modal .ci-drawer-bg.ci-kb{bottom:auto;}
+#checkin-modal .ci-drawer-bg.ci-kb .bkm-cbox{max-height:calc(100% - 16px);}
+#return-modal .ret-till{margin-top:8px;}
 /* Paid with (optional): Cash / Card / Bank transfer under a Paid choice - the check-in, the return sheets, the pay menu. */
 .pm-how{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;}
 .pm-how-l{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);margin-inline-end:2px;}

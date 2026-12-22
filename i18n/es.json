@@ -13788,5 +13788,16 @@
   "tszGot": "Recogida",
   "tszNotGot": "Aún no recogida",
   "tszGotL": "Camiseta recogida",
-  "tszGotN": "Camisetas recogidas: {0} de {1}"
+  "tszGotN": "Camisetas recogidas: {0} de {1}",
+  "ciSaveLater": "Guardar para después",
+  "ciMarkNoShow": "Marcar como no presentado",
+  "ciNotCollected": "Aún no cobrado: elige cómo pagó",
+  "ciCloseQ": "¿Cerrar este registro?",
+  "ciCloseQBody": "Lo que elegiste para {0} se guarda y vuelve al abrirlo de nuevo.",
+  "ciKeepOpen": "Mantener abierto",
+  "ciMoreMarks": "{0} marcas más",
+  "ciAbout": "Sobre este ciclista ({0})",
+  "ciOtherActions": "Otras acciones",
+  "ciAllGroup": "Registrar a todos con grupo ({0})",
+  "ciDepNotSaved": "Registrado, pero el depósito ({0}) no se anotó: {1}"
 }

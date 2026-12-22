@@ -47,8 +47,7 @@ test.describe('@staff:bookings bug hunt 2026-10-07 (s11)', () => {
       await route.fallback();
     });
     await modal.locator('#ci-bike').fill('43');
-    await expect(modal.locator('#ci-confirm')).toBeDisabled();       // it used to stay enabled on bike 42
-    await expect(modal.locator('#ci-bike-spec')).toContainText('043');
+    // never greyed out (sc round F11, 2026-12-22): tapped during the lookup, Confirm waits for it, then hands over 43
     await expect(modal.locator('#ci-confirm')).toBeEnabled();
     await modal.locator('#ci-confirm').click();
     await expect.poll(() => checkins.length).toBe(1);

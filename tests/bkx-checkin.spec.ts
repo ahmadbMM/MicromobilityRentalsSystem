@@ -40,7 +40,7 @@ test.describe('@staff:bookings bkx check-in pop-up (15)', () => {
     await desk(page);
     await page.evaluate(`showCheckinModal('e6')`);
     const m = page.locator('#checkin-modal');
-    await expect(m.locator('#ci-confirm')).toHaveText('Confirm · Paid');
+    await expect(m.locator('#ci-confirm')).toHaveText('Check in · Paid');
     await expect(m.locator('#ci-money')).toContainText('SAR 30');
     expect(await m.locator('.modal-box').innerText()).not.toMatch(/SAR 30[\s\S]*SAR 30/); // once
     const more = m.locator('#ci-more-btn');

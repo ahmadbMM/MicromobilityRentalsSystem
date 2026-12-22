@@ -13788,5 +13788,16 @@
   "tszGot": "Nakuha na",
   "tszNotGot": "Hindi pa nakukuha",
   "tszGotL": "Nakuha na ang T-shirt",
-  "tszGotN": "Mga T-shirt na nakuha: {0} sa {1}"
+  "tszGotN": "Mga T-shirt na nakuha: {0} sa {1}",
+  "ciSaveLater": "I-save para mamaya",
+  "ciMarkNoShow": "Markahang hindi dumating",
+  "ciNotCollected": "Hindi pa nasisingil: piliin kung paano nagbayad",
+  "ciCloseQ": "Isara ang check-in na ito?",
+  "ciCloseQBody": "Naka-save ang pinili mo para kay {0} at babalik ito kapag binuksan mo ulit.",
+  "ciKeepOpen": "Panatilihing bukas",
+  "ciMoreMarks": "{0} pang marka",
+  "ciAbout": "Tungkol sa rider na ito ({0})",
+  "ciOtherActions": "Iba pang aksyon",
+  "ciAllGroup": "I-check in lahat ng may grupo ({0})",
+  "ciDepNotSaved": "Naka-check in na, pero hindi naitala ang deposito ({0}): {1}"
 }

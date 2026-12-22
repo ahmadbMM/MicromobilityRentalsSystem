@@ -13788,5 +13788,16 @@
   "tszGot": "Sudah diambil",
   "tszNotGot": "Belum diambil",
   "tszGotL": "Baju-T sudah diambil",
-  "tszGotN": "Baju-T diambil: {0} daripada {1}"
+  "tszGotN": "Baju-T diambil: {0} daripada {1}",
+  "ciSaveLater": "Simpan untuk nanti",
+  "ciMarkNoShow": "Tandakan tidak hadir",
+  "ciNotCollected": "Belum dikutip: pilih cara bayaran",
+  "ciCloseQ": "Tutup daftar masuk ini?",
+  "ciCloseQBody": "Pilihan anda untuk {0} disimpan dan kembali apabila anda membukanya semula.",
+  "ciKeepOpen": "Biarkan terbuka",
+  "ciMoreMarks": "{0} tanda lagi",
+  "ciAbout": "Tentang penunggang ini ({0})",
+  "ciOtherActions": "Tindakan lain",
+  "ciAllGroup": "Daftar masuk semua yang ada kumpulan ({0})",
+  "ciDepNotSaved": "Sudah daftar masuk, tetapi deposit ({0}) tidak direkodkan: {1}"
 }
