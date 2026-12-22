@@ -6464,6 +6464,7 @@
   "piiSub": "Sino ang tumingin sa personal na datos ng mga customer, kailan, at paano: ipinakita, tinawagan, minensahe, inedit, na-export o na-print.",
   "piiRowsN": "{0} row",
   "piiNone": "Walang tumingin sa personal na datos sa mga petsang ito.",
+  "piiNarrow": "Masyadong maraming customer ang tumutugma. I-type ang mas mahabang bahagi ng pangalan.",
   "piiColWho": "Staff",
   "piiColRider": "Customer",
   "piiColFields": "Mga field",

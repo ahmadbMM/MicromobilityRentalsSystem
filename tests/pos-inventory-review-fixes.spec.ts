@@ -310,4 +310,20 @@ test.describe('MM Team roster', () => {
     expect(del).toContain('Rakan');
     expect(del).not.toContain('Huda');
   });
+
+  // full review 2026-12-22, app65-6: a refused add stopped the removal saved with it, and the manager closed as saved anyway
+  test('a refused add keeps the manager open, and the removal saved with it still goes', async ({ page }) => {
+    await boot(page, { team_members: [{ name: 'Rakan' }] });
+    const writes: string[] = [];
+    page.on('request', (r) => { if (/rest\/v1\/team_members/.test(r.url()) && r.method() !== 'GET') writes.push(r.method() + ' ' + decodeURIComponent(r.url())); });
+    await page.route(/\/rest\/v1\/team_members/, (r) => (r.request().method() === 'POST'
+      ? r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: '42501', message: 'permission denied for table team_members' }) })
+      : r.fallback()));
+    await page.evaluate(`S.teamMembers = ['Rakan']; showTeamManager(); S._teamDraft = ['Omar']; S._teamOrig = ['']; void saveTeamManager();`); // Omar added, Rakan removed
+    await expect.poll(() => writes.some((w) => w.startsWith('DELETE'))).toBe(true);
+    expect(writes.find((w) => w.startsWith('DELETE'))).toContain('Rakan');
+    await expect.poll(() => page.evaluate('!!S._teamSaving')).toBe(false);
+    await expect(page.locator('#team-mgr-modal .modal-box')).toBeVisible(); // not closed as saved
+    expect(await page.evaluate('S.teamMembers.includes("Omar")')).toBe(false); // the server's list, not this device's
+  });
 });

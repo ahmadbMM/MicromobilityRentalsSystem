@@ -185,6 +185,20 @@ test.describe('@staff:sales voids, refunds and stock', () => {
     await page.evaluate('_outboxDiscard()');
     expect(await page.evaluate(`[_outboxCount(),_voidedIds().includes('v1'),_voidedIds().includes('v2')]`)).toEqual([0, false, false]);
   });
+
+  // full review 2026-12-22, app66-3: discarding left the sale's items off the shelf and dropped a waiting shelf movement
+  test('a discarded sale puts its items back on the shelf, and a waiting shelf movement is applied, not dropped', async ({ page }) => {
+    await boot(page);
+    const inv = writes(page, 'inventory');
+    await page.evaluate(`localStorage.setItem('cq_sales_outbox',JSON.stringify([
+      {oid:'o1',kind:'upsert',id:'s1',data:{id:'s1',receipt_id:'r1',item_id:'gel',name:'Gel',category:'EnergyGels',qty:3,price:12,pay:'paid'}},
+      {oid:'o2',kind:'stock',id:'k1',data:{item:'bar',delta:-1}}]))`);
+    await page.evaluate('_outboxDiscard()');
+    await expect.poll(() => inv.filter((w) => w.m === 'PATCH').length).toBeGreaterThanOrEqual(2);
+    expect(inv.find((w) => w.url.includes('id=eq.gel'))!.body).toMatchObject({ qty: 13 });
+    expect(inv.find((w) => w.url.includes('id=eq.bar'))!.body).toMatchObject({ qty: 3 });
+    expect(await page.evaluate('_outboxCount()')).toBe(0);
+  });
 });
 
 test.describe('@staff:sales money given away asks the PIN', () => {

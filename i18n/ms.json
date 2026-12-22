@@ -6464,6 +6464,7 @@
   "piiSub": "Siapa yang melihat data peribadi pelanggan, bila dan bagaimana: dipaparkan, ditelefon, dihantar mesej, diubah, dieksport atau dicetak.",
   "piiRowsN": "{0} baris",
   "piiNone": "Tiada sesiapa melihat data peribadi pada tarikh-tarikh ini.",
+  "piiNarrow": "Terlalu ramai pelanggan sepadan. Taip lebih banyak daripada nama itu.",
   "piiColWho": "Kakitangan",
   "piiColRider": "Pelanggan",
   "piiColFields": "Medan",

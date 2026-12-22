@@ -6464,6 +6464,7 @@
   "piiSub": "Qui a consulté les données personnelles des clients, quand et comment : affichées, appel, message, modification, export ou impression.",
   "piiRowsN": "{0} lignes",
   "piiNone": "Personne n’a consulté de données personnelles sur ces dates.",
+  "piiNarrow": "Trop de clients correspondent. Saisissez une plus grande partie du nom.",
   "piiColWho": "Personnel",
   "piiColRider": "Client",
   "piiColFields": "Champs",

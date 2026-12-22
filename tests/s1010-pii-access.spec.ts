@@ -98,4 +98,22 @@ test.describe('@staff:history s1010 data access', () => {
     await expect.poll(() => calls.filter((c) => c.name === 'staff_set_caps').length).toBe(1);
     expect((calls.find((c) => c.name === 'staff_set_caps')!.body.p_caps as Record<string, unknown>).can_see_pii_unmasked).toBeUndefined();
   });
+
+  // full review 2026-12-22, app67-1 / app67-2 / design-staff-2: copies can be picked, a common name asks for every matching
+  // rider (it kept the first 100), and the filters sit behind the Filters button
+  test('the filters sit behind Filters, How offers Copied, and a common name asks for every matching rider', async ({ page }) => {
+    await boot(page);
+    const urls: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/rest/v1/pii_reveals') && r.method() === 'GET') urls.push(decodeURIComponent(r.url())); });
+    await page.evaluate(`setStaffTab('history');S.histView='access';renderHistory()`);
+    const host = page.locator('#mny-host');
+    await expect(host.locator('select[aria-label="How"]')).toBeHidden();
+    await host.locator('.f-show').first().click();
+    await expect(host.locator('select[aria-label="How"]')).toBeVisible();
+    await expect(host.locator('select[aria-label="How"] option[value="copy"]')).toHaveCount(1);
+    urls.length = 0;
+    await page.evaluate(`S.customers=Array.from({length:150},(_,i)=>({id:'m'+i,name:'Spec Rider '+i}));_paS().cust='Spec Rider';_paRun(true)`);
+    await expect.poll(() => urls.filter((u) => u.includes('customer_id=in.')).length).toBe(2);
+    expect(urls.some((u) => u.includes('m149'))).toBe(true);
+  });
 });
