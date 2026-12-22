@@ -402,6 +402,26 @@ test.describe('@staff:store bulk edit through staff_store_bulk (SPM-S2)', () => 
     expect(seen.find((c) => c.name === 'staff_store_bulk')!.body).toMatchObject({ p_action: 'schedule', p_value: { publish_at: '2026-12-01T05:00:00.000Z', unpublish_at: null } });
     await expect(page.locator('#toast-container')).toContainText('discount licence');
   });
+
+  test('bulk Schedule: a time with no date is refused as the editor refuses it; with no date at all it asks before it clears (full review 2026-12-22, app28-8)', async ({ page }) => {
+    const seen = rpcCalls(page);
+    await staff(page, { store_products: [prod('pa', { name_en: 'Bottle', publish_at: '2026-12-30T05:00:00Z' })], store_variants: [], 'rpc:staff_store_bulk': 1 });
+    await view(page, 'products');
+    await bulkOn(page);
+    await page.locator('#tab-store .sto-prod-pick', { hasText: 'Bottle' }).locator('input').check();
+    await page.locator('#sto-bulk-m').selectOption('schedule');
+    await page.locator('#sps-bk-pdt').fill('08:00');
+    await page.locator('#sto-bulk-go').click();
+    await expect(page.locator('#toast-container')).toContainText('Give a date with the time');
+    expect(seen.filter((c) => c.name === 'staff_store_bulk')).toHaveLength(0);
+    await page.locator('#sps-bk-pdt').fill('');
+    await page.locator('#sto-bulk-go').click();
+    await expect(page.locator('#confirm-modal')).toContainText('Clear the schedule of 1 products?');
+    expect(seen.filter((c) => c.name === 'staff_store_bulk')).toHaveLength(0);
+    await page.locator('#confirm-modal button', { hasText: 'Remove' }).click();
+    await expect.poll(() => seen.filter((c) => c.name === 'staff_store_bulk').length).toBe(1);
+    expect(seen.find((c) => c.name === 'staff_store_bulk')!.body).toMatchObject({ p_action: 'schedule', p_value: { publish_at: null, unpublish_at: null } });
+  });
 });
 
 test.describe('@staff:store CSV export and import (SPM-S2)', () => {
@@ -587,6 +607,29 @@ test.describe('@staff:store stock: adjust, count, receive, history; suppliers (S
     expect(supW[1].method).toBe('PATCH');
     expect(supW[1].url).toContain('id=eq.7');
     expect(supW[1].body).toMatchObject({ name: 'Acme Cycles', active: false });
+  });
+
+  test('stock history: a filter changed while a read runs is read again; the list never keeps the old filter\'s rows (full review 2026-12-22, app28-2)', async ({ page }) => {
+    const seen = rpcCalls(page);
+    await staff(page, { store_products: [prod('pa', { name_en: 'Bottle' })], store_variants: [vari('va1', 'pa')] });
+    const mv = (id: number, reason: string) => ({ id, at: NOW, variant_id: 'va1', product_id: 'pa', label: 'Bottle', delta: -1, stock_after: 9, reason, note: null, supplier: null, unit_cost: null, ref: null, by_name: null });
+    let n = 0;
+    await page.route(/\/rest\/v1\/rpc\/staff_store_stock_moves/, async (route) => {
+      const b = (route.request().postDataJSON() || {}) as { p_reason?: string | null };
+      if (b.p_reason === 'order' || b.p_reason === 'cancel') return json(route, []); // the days-of-stock reads, not the history's
+      if (n++ === 0) await new Promise((r) => setTimeout(r, 900)); // the history's first read is slow
+      return json(route, b.p_reason === 'damaged' ? [mv(1, 'damaged')] : [mv(2, 'receive'), mv(3, 'order')]);
+    });
+    await view(page, 'products');
+    const hist = () => seen.filter((c) => c.name === 'staff_store_stock_moves' && c.body.p_reason !== 'order' && c.body.p_reason !== 'cancel');
+    await page.evaluate(`_spsGo('moves')`);
+    await expect.poll(() => hist().length).toBe(1);
+    await page.evaluate(`_spsMvSet('','reason','damaged')`); // the reason filter, changed while the first read is still out
+    const d = (await s1In(page)) ? page.locator('#tab-store') : dlg(page);
+    await expect.poll(() => hist().length).toBe(2);
+    expect(hist().pop()!.body.p_reason).toBe('damaged');
+    await expect(d.locator('.sps-mvr')).toHaveCount(1);
+    await expect(d.locator('.sps-mvr')).toContainText('Damaged');
   });
 
   test('a new supplier from the editor\'s picker is chosen for the product', async ({ page }) => {

@@ -892,6 +892,21 @@ test.describe('@staff:store review fixes', () => {
     await expect(page.locator('#sto-rt-amt')).toHaveValue('180'); // not the 200 the line costs at full price
   });
 
+  test('a return opened from the Returns list shows the photos sent with it once the order\'s read lands; the amount field keeps the focus (full review 2026-12-22, app27-1, app27-2)', async ({ page }) => {
+    const photo = 'o1004/' + 'a'.repeat(32) + '.jpg';
+    const rt = { id: 'rt1', order_id: 'o4', order_no: 1004, name: 'Huda Buyer', phone: '966501112233', kind: 'return', items: [{ item_id: 11, name: 'Trail helmet', variant: 'M', qty: 1, unit_price: 200 }],
+      reason: 'damaged', note: null, status: 'open', amount: null, staff_note: null, created_at: NOW, decided_at: null, decided_by: null };
+    await staff(page, { 'rpc:staff_store_orders': [], 'rpc:staff_store_returns': [rt], store_orders: [{ total: 200, discount: 0 }],
+      store_order_items: [{ qty: 1, unit_price: 200, gift_card: false }],
+      'rpc:staff_store_after_order': { build: null, arrival: null, claims: [], push: false, changes: 0, return_photos: [{ id: 'rt1', photos: [photo] }], slot_changes: [], push_to: null } });
+    await page.route('**/storage/v1/object/sign/store-claims', (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+      body: JSON.stringify([{ path: photo, signedURL: `/object/sign/store-claims/${photo}?token=t1`, error: null }]) }));
+    await view(page, 'returns');
+    await page.locator('#tab-store .sto-row', { hasText: 'MM-1004' }).click();
+    await expect(page.locator('#sto-dlg .sto-pics img[src*="token=t1"]')).toHaveCount(1);
+    await expect(page.locator('#sto-rt-amt')).toBeFocused();
+  });
+
   test('bulk prices leave gift cards alone; a free-delivery threshold of 0 reads as none', async ({ page }) => {
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle', price: 45 }), prod('pg', { name_en: 'Gift card', kind: 'gift_card', category: 'gift', slug: 'gift-card', price: 100 })], store_variants: [],
       site_content: [{ key: 'store.delivery', value: { pickup: { on: true, fee: 0 }, jeddah: { on: true, fee: 20 }, ksa: { on: false }, freeOver: 0 }, updated_at: NOW }] });

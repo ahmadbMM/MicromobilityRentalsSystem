@@ -493,6 +493,16 @@ test.describe('@staff:store Reports', () => {
     expect(Math.round((Date.parse(r1.p_to) - Date.parse(r1.p_from)) / 864e5)).toBe(6);
   });
 
+  test('a view-only Store account (Owner) reads the report: it is a read, never refused as a change (full review 2026-12-22, app29-2)', async ({ page }) => {
+    const seen = rpcCalls(page);
+    await staff(page, { ...CATALOG, 'rpc:staff_store_report': report() }, '/?staff', 'owner');
+    await page.evaluate('S._myEdit=[]'); // the Store open, nothing in it this account may change
+    await view(page, 'reports');
+    expect(await page.evaluate('_roNow()')).toBe(true);
+    await expect(page.locator('#tab-store .stat-card', { hasText: 'Live' })).toContainText('5');
+    expect(calls(seen, 'staff_store_report')).toHaveLength(1);
+  });
+
   test('full: the sales by product, category and day', async ({ page }) => {
     await staff(page, { ...FULL, 'rpc:staff_store_report': report(SALES) });
     await view(page, 'reports');
