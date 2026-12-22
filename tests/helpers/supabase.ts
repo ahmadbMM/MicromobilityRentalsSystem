@@ -27,6 +27,9 @@ const NOT_YET_IN_DB = new Set(['customer_set_height', 'customer_set_birth_nat',
   // the desk's bulk writes in one call (20261111180000): the page sends them two or three at a time without these;
   // tests/s10-writes.spec.ts stubs them by name
   'staff_bulk_checkin', 'staff_bulk_return', 'staff_close_out',
+  // Undo check-in as one server step (20261222230000): without it the page writes the row and the bikes itself, which the
+  // older undo specs cover; tests/sc-undo.spec.ts stubs it by name.
+  'staff_undo_checkin',
   // The staff guardrails of 20260928200000: the page takes the plain writes when these are absent,
   // which is what most specs exercise; tests/staff-guardrails.spec.ts stubs them by name.
   'staff_pin_approve', 'staff_void_receipt', 'staff_refund_receipt', 'staff_set_price', 'staff_delete_session', 'staff_delete_bike',

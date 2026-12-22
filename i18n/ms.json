@@ -8345,6 +8345,8 @@
   "n6bOpenBooking": "Buka tempahan",
   "n6bRecordPay": "Rekod bayaran",
   "n6bHouseNot": "{0} sudah daftar masuk. Percuma daripada kami tidak diberikan: mereka masih berhutang.",
+  "scuPayKept": "Bayaran dibiarkan seperti asal: ia berubah selepas daftar masuk",
+  "scuDepBack": "Deposit {0} ({1}) ditanda sebagai dipulangkan: serahkan kepada penunggang",
   "n6bCoUnsent": "{0} perubahan untuk sesi ini belum dihantar dari peranti ini.",
   "n6bCoAttn": "{0} daripadanya perlu perhatian.",
   "n6bCoSee": "Lihat perubahan",

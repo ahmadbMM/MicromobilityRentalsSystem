@@ -8345,6 +8345,8 @@
   "n6bOpenBooking": "Buksan ang booking",
   "n6bRecordPay": "Itala ang bayad",
   "n6bHouseNot": "Naka-check in na si {0}. Hindi naibigay ang libre: may utang pa siya.",
+  "scuPayKept": "Iniwan ang bayad gaya ng dati: nagbago ito pagkatapos ng check-in",
+  "scuDepBack": "Ang deposito {0} ({1}) ay minarkahang naibalik: ibigay ito sa rider",
   "n6bCoUnsent": "{0} pagbabago sa session na ito ang hindi pa naipapadala mula sa device na ito.",
   "n6bCoAttn": "{0} sa mga ito ang kailangang tingnan.",
   "n6bCoSee": "Tingnan ang mga pagbabago",

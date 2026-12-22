@@ -8345,6 +8345,8 @@
   "n6bOpenBooking": "Abrir reserva",
   "n6bRecordPay": "Registrar pago",
   "n6bHouseNot": "{0} está registrado. No se aplicó la invitación: todavía debe pagar.",
+  "scuPayKept": "El pago queda como está: cambió después del registro",
+  "scuDepBack": "Depósito {0} ({1}) marcado como devuelto: entrégalo al ciclista",
   "n6bCoUnsent": "{0} cambios de esta sesión aún no se han enviado desde este dispositivo.",
   "n6bCoAttn": "{0} necesitan atención.",
   "n6bCoSee": "Ver cambios",

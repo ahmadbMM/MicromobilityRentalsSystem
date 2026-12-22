@@ -4795,6 +4795,24 @@ within 14 days, gets 14 more days.
   45 checks. `tests/cancel-night.spec.ts`.
 
 
+## Undo check-in on the server and the outbox's new kinds (scanning and check-in round, 2026-12-22, migration 20261222230000)
+
+- **Undo check-in is one server step** (F08): `staff_undo_checkin(p_booking_id, p_op_id, p_bike, p_to)` puts back the status
+  (waiting, or the waitlist with its W number), closes the assignments as `undo` and frees the bikes, clears the arrival and
+  who, re-holds a bike the rider had held before, puts back the type / Saturday group and the payment the check-in recorded
+  (read from the check-in's `audit_log` line plus the same staffer's changes within 3 minutes; a payment changed since by
+  anyone else, or refused (paid online), stays: `pay_kept`), and hands back a deposit taken with it. `_undoCheckinWrite`
+  calls it (`_scuUndoRpc`) whenever the caller names where the rider was, so the topbar Undo, the row's / party's Undo
+  check-in, History > Log, Express, the bike picker and a Petromin registration all use it; the booking editor's move
+  (no `from`) keeps its own writes. `p_bike` is the bike link the device saw: another one now answers `lost`. The redo
+  puts back `pay_was`. A database without it (`_rpcAbsent`, `S._scuOff`): the three writes as before. Spec
+  `tests/sc-undo.spec.ts`.
+- **Outbox parity** (F10): Save, check in later (kind `later`, guarded on waiting/waitlist), the collection area (`area`,
+  `staff_collect_set`), the waiver agreed at the desk (`waiver`, `staff_record_waiver`, the party's riders painted from
+  `op.wids`) and On the house at a check-in kept offline (`house`, `_scuHouseQ`: queued after its check-in, so it is sent
+  once that lands, through `staff_set_house`; a refused PIN / manager approval needs attention and its Retry asks for it
+  with `_gatedRpc`; discarding the check-in discards it too) go through `_dqTry` and count in the header's chip.
+
 ## Bookings from the 2026-11-06 staff review (BK01-BK09, migration 20261107100000)
 
 - **The desk's own time** (BK01): the outbox sends a check-in or a return with `p_at` = the time the change was made
@@ -5450,7 +5468,7 @@ owner's D1). Spec: `tests/s10-lists.spec.ts`.
   `active` (through `_undoCheckinWrite`, guarded on the bike) and else says why ("Already returned", "Already undone", "No
   longer checked in"). The undo is its own line, client id `u:<the line's key>` (its client id, or `id:<id>`), which marks
   the line "Already undone" on every device; the unique index on `client_id` takes one such line. The payment the check-in
-  took is left as it is (only the desk that checked in knows what it was).
+  recorded and its deposit go back through `staff_undo_checkin` (below); on a database without it the payment stays.
 - **Workshop, Messages and Ambassadors** no longer read their whole list on a repaint a minute on: they ask the head-count
   probe (`_wsPoll` / `_smPoll` / `_ambPoll`, at most once a minute, `W.pAt`), which reads the list only when something changed.
 - Migration 20261111180100: `staff_actions.client_id` (text, at most 60), a unique partial index on it. No new table, policy
@@ -6471,7 +6489,8 @@ after 30 minutes on the TV); a bike on the booking also clears it, for when the 
   lists by this device's area (`cq_co_area`), Handed / Undo (Handed recently), and To Road / To Hybrid/Mountain for a Kids,
   Any or unsorted rider. **TV screens** (`_tvOpen`, desk part, `_dkSheet`): the paired TVs (online within 3 min), Edit,
   Unpair, and Pair a TV (code, area, session or "All of today's", name). The check-in window asks **Collection area** for a
-  Kids or Any rider, or one whose height fits a Kids bike (`_ciAreaHtml`, `_ciAreaPick`, core), written at the tap.
+  Kids or Any rider, or one whose height fits a Kids bike (`_ciAreaHtml`, `_ciAreaPick`, core), written at the tap (through
+  the desk outbox, kind `area`, so it is kept offline).
 - **The app** is `android-tv/` (Kotlin, one full-screen WebView of `https://staff.micromobility.sa/display`; staging flavor
   the staging copy), built by `.github/workflows/android-tv.yml` into a GitHub release `tv-v1.0.<run>`. Signing needs the
   four `TV_*` secrets, else each build is debug-signed and will not install over the last. `android-tv/README.md` has the
