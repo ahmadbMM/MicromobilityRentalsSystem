@@ -36,7 +36,7 @@ const host = (page: Page, fn: string) => page.evaluate(`(()=>{let h=document.get
 
 test.describe('@staff:care Care lists and numbers', () => {
   test('S06 silent first-timers: first ride 3 to 10 days ago, no rating, nothing booked, not seen since; ask on WhatsApp, save the answer', async ({ page }) => {
-    const sessions = [sess('a', day(5)), sess('b', day(15)), sess('c', day(2)), sess('d', day(30))];
+    const sessions = [sess('a', day(5)), sess('b', day(15)), sess('c', day(2)), sess('d', day(30)), sess('e', day(5), { event_kind: 'community', ride_kind: 'blood' })];
     const queue_entries = [
       row('a', day(5), 'Amal Silent', 'cust-a01', 'done'),
       row('a', day(5), 'Badr Rated', 'cust-a02', 'done', { rating_exp: 9, rated_at: `${day(5)}T20:00:00Z` }),
@@ -44,8 +44,9 @@ test.describe('@staff:care Care lists and numbers', () => {
       row('b', day(15), 'Dina Older', 'cust-a04', 'done'),
       row('a', day(5), 'Ehab Booked', 'cust-a05', 'done'), row('c', day(2), 'Ehab Booked', 'cust-a05', 'waiting'),
       row('d', day(30), 'Fadi Regular', 'cust-a06', 'done'), row('a', day(5), 'Fadi Regular', 'cust-a06', 'done'),
+      row('e', day(5), 'Gala Yoga', 'cust-a07', 'done', { type_preference: 'None' }), // a non-bike first session: no "first ride" message (review 2026-12-22, app76-1)
     ];
-    const customers = [cust('cust-a01', 'Amal Silent', { nationality: 'SA' }), cust('cust-a02', 'Badr Rated'), cust('cust-a03', 'Cara Seen'), cust('cust-a04', 'Dina Older'), cust('cust-a05', 'Ehab Booked'), cust('cust-a06', 'Fadi Regular')];
+    const customers = [cust('cust-a01', 'Amal Silent', { nationality: 'SA' }), cust('cust-a02', 'Badr Rated'), cust('cust-a03', 'Cara Seen'), cust('cust-a04', 'Dina Older'), cust('cust-a05', 'Ehab Booked'), cust('cust-a06', 'Fadi Regular'), cust('cust-a07', 'Gala Yoga')];
     const rpcs = await boot(page, { sessions, queue_entries, customers, staff_comments: [], 'rpc:staff_last_seen': [{ id: 'cust-a03', seen_at: `${day(1)}T10:00:00Z`, via: 'app', signin_at: null }], 'rpc:staff_care_open': 41 });
     await host(page, '_sftRender');
     const rows = page.locator('#spec-care .sft-row');

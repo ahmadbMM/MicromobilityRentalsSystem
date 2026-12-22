@@ -103515,7 +103515,8 @@ async function _reloadRows(ids,dw){
   if(!sb||(SECURE_AUTH&&!S._staffAuthed))return loadDataLight(); // no direct read on this device: the window
   const _t0=Date.now();
   let r,b,w;
-  try{[r,b,w]=await Promise.all([sb.from('queue_entries').select('*').in('id',ids),sb.from('bikes').select('id,status'),dw?sb.from('desk_waitlist').select('*').in('booking_id',ids):null]);}catch(e){return loadDataLight();}
+  try{[r,b,w]=await Promise.all([sb.from('queue_entries').select('*').in('id',ids),_rtLive()?null:sb.from('bikes').select('id,status'), // the bikes' states come row by row on a live channel: the whole fleet only while it is down (review 2026-12-22)
+    dw?sb.from('desk_waitlist').select('*').in('booking_id',ids):null]);}catch(e){return loadDataLight();}
   if(!r||r.error)return loadDataLight();
   if(w&&!w.error&&w.data.length){const m=new Map(w.data.map(x=>[x.id,x]));S.deskWaitlist=(S.deskWaitlist||[]).filter(x=>!m.has(x.id)).concat(w.data);}
   _qColsLearn(r.data);
@@ -103570,10 +103571,13 @@ async function _loadDataLightInner(){
   // Once the window is held (2026-10-09), a staff device's light reload asks for the nights from two days
   // ago only, laid over the older ones it holds (the desk list: _wlLightFetch).
   const _recent=(_cut&&_rtStaffDevice()&&(S.sessions||[]).length)?_qWindowCut(QUEUE_LIVE_DAYS):null;
+  // The till lines too (review 2026-12-22): with the channel live each sale, void and refund is merged as it happens, so the
+  // light reload reads the live nights' lines only, laid over the two months held; the full load still reads the whole window.
+  const _sCut=(_recent&&_rtLive()&&(S.cashSales||[]).length)?_recent:_cut;
   try{[q,ses,cs,bk,wl]=await Promise.all([
     _queueFetch(true,_qs?_qs.days:_lightDays),
     _sessionsFetch(_recent),
-    _custOnly()?null:_salesFetch(_cut), // paged like loadData; the same two-month window once the year is in
+    _custOnly()?null:_salesFetch(_sCut), // paged like loadData; the same two-month window once the year is in
     sb.from('bikes').select('id,status'), // status-only (no photos) so availability stays fresh on the poll without a heavy payload
     _custOnly()?null:_wlLightFetch(), // the live rows only, paged (2026-10-09, B9); error-tolerant below
   ]);}catch(e){S._netDown=true;_updateConnUI();return false;} // unreachable: keep current state, flag the connection
@@ -103601,7 +103605,7 @@ async function _loadDataLightInner(){
   if(wl&&!wl.error)S.deskWaitlist=_wlLightMerge(S.deskWaitlist,wl.data||[],wl.cut); // before the replay: a desk-list event merged mid-flight is newer than this answer (2026-10-07: it was laid under it and lost)
   if(cs&&!cs.error){
     const _live=(cs.data||[]).filter(_saleLive);
-    if(_cut){const ids=new Set((cs.data||[]).map(r=>r.id));S.cashSales=(S.cashSales||[]).filter(r=>String(r.created_at||'')<_cut&&!ids.has(r.id)).concat(_live);}
+    if(_sCut){const ids=new Set((cs.data||[]).map(r=>r.id));S.cashSales=(S.cashSales||[]).filter(r=>String(r.created_at||'')<_sCut&&!ids.has(r.id)).concat(_live);}
     else S.cashSales=_live;
     try{_outboxReplay();}catch(_){}
     try{const _v=_voidedIds();if(_v.length)S.cashSales=(S.cashSales||[]).filter(r=>_v.indexOf(r.id)<0);}catch(_){}}
@@ -103831,12 +103835,15 @@ try{document.addEventListener('visibilitychange',()=>{
   // Customers had no poll/visibility catch-up and My Rides could sit stale. The light set is what
   // it draws from (the rider's own rides, the nights, the bikes' states), and not more often than
   // a live event would bring it: switching to WhatsApp and back used to reload everything.
-  else if(S.view==='customer'&&S.custTab==='myrides'&&(Date.now()-_lastRefresh)>RT_CUST_GAP_MS){loadDataLight().then(ok=>{try{if(ok!==false)_lastRefresh=Date.now();renderMyRides();renderLandingAvail();}catch(e){}}).catch(()=>{});}
+  else if(S.view==='customer'&&S.custTab==='myrides'&&(Date.now()-_lastRefresh)>RT_CUST_GAP_MS){_rtMissed=false;loadDataLight().then(ok=>{try{if(ok!==false)_lastRefresh=Date.now();renderMyRides();renderLandingAvail();}catch(e){}}).catch(()=>{});}
+  // A live event dropped while hidden on any other rider screen (the picker, the steps' first page): the reload it asked for
+  // runs now (review 2026-12-22: a ride that filled while the rider was in WhatsApp still showed places).
+  else if(S.view!=='staff'&&_rtMissed)_rtApply();
 });}catch(e){}
 // ── Supabase Realtime: ONE channel pushes DB changes to the screen (debounced); the 30s poll is the fallback. ──
 // Routes by table: bikes/inventory changes trigger a full reload (new rows + photos); everything else uses the slim
 // path. Auto-reconnects with capped backoff so a dropped socket recovers instead of going silently stale.
-let _rtChannel=null,_rtDebounce=null,_rtRetry=0,_rtWantFull=false,_rtRetryT=null,_rtWasLive=false;
+let _rtChannel=null,_rtDebounce=null,_rtRetry=0,_rtWantFull=false,_rtRetryT=null,_rtWasLive=false,_rtMissed=false;
 // Realtime rows merged in the last two minutes. A reload's answer is the database as its request
 // found it; an event that lands after the request left can be newer than that, and laying the
 // answer over the list put the older row back (a rider checked in at another desk went back to
@@ -103878,7 +103885,8 @@ function _rtApply(){
   _pubHold();
   if(_rtDebounce)clearTimeout(_rtDebounce);
   _rtDebounce=setTimeout(async()=>{
-    if(document.hidden)return; // visibilitychange catches us up — keep _rtWantFull for it
+    if(document.hidden){_rtMissed=true;return;} // visibilitychange catches us up — keep _rtWantFull for it
+    _rtMissed=false;
     if(typeof window!=='undefined'&&window.__noWiden)return; // tests pin state; realtime must not reload over it
     // A rider's page waits out a strained server too (the staff side waits in _autoRefresh), each a little apart
     if(S.view!=='staff'&&_sbCooling()){_rtDebounce=setTimeout(_rtApply,_sbCoolUntil-Date.now()+Math.random()*5000);return;}
@@ -103935,7 +103943,7 @@ function _rtMergeRow(payload){
   }
   if(tb==='sessions'){
     if((ev==='INSERT'||ev==='UPDATE')&&row&&row.id){if(_rtIncomplete(payload,row))return false; // the reload reads it whole
-      const ss=(S.sessions||[]).slice();const i=ss.findIndex(x=>x.id===row.id);if(i>=0)ss[i]=row;else ss.push(row);S.sessions=ss;return true;}
+      const ss=(S.sessions||[]).slice();const i=ss.findIndex(x=>x.id===row.id);if(i>=0)ss[i]={...ss[i],...row};else ss.push(row);S.sessions=ss;return true;} // laid over the held row: a large value the update left untouched can be missing from the event (review 2026-12-22)
     if(ev==='DELETE'&&old&&old.id){S.sessions=(S.sessions||[]).filter(x=>x.id!==old.id);return true;}
     return false;
   }
@@ -104080,7 +104088,7 @@ function _rtJoin(uid){
           _rtRetry=0;S._netDown=false; // the socket is up, so the server is reachable
           // A rejoin: whatever changed while the channel was down never arrives as an event, and a
           // drop shorter than the 30s poll left it missing until the five-minute reload. Catch up once.
-          if(_rtWasLive)_rtApply();
+          if(_rtWasLive){if(_rtStaffMode)_rtWantFull=true;_rtApply();} // a staff device's catch-up is the full read: stock and prices (inventory) come only with it (review 2026-12-22)
           _rtWasLive=true;
         }
         else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')_rtScheduleRetry();
@@ -104229,8 +104237,19 @@ function _qclPill(e){const c=e&&e.status==='waiting'&&S._qcl&&S._qcl.get(e.id);r
 function _qclOff(){const b=document.body.classList;if(!b.contains('qcl-mode'))return;b.remove('qcl-mode');const h=document.getElementById('qcl-page');if(h)h.remove();_wakeSync();}
 // The number as the rider knows it: an invitee's I-001, a Petromin registration's PM-001 / PL-001 / D-001, else #23.
 function _qclNum(e){const r=(S.riders||[]).find(x=>x&&x.matched_entry_id===e.id&&x.booking_no);return String(e.inviteNo||(r&&r.booking_no)||'#'+(e.queueNum??'')).slice(0,16);}
-// A call, this desk's own (own) or another's from the channel: kept, then whatever shows it is drawn again.
+// The night's calls kept on the device for the Saudi day (review 2026-12-22): a desk tab or the screen that reloaded started
+// empty, and its Call next called again a number another desk had just called. Booking numbers only, as the broadcast.
+function _qclKey(){return'cq_qcl_'+_ksaDayOf(Date.now());}
+function _qclSave(){try{const k=_qclKey();localStorage.setItem(k,JSON.stringify(S._qclL||[]));Object.keys(localStorage).forEach(x=>{if(/^cq_qcl_\d{4}-/.test(x)&&x!==k)localStorage.removeItem(x);});}catch(_){}}
+function _qclRestore(){
+  if(S._qclLd)return;S._qclLd=1;
+  let a=null;try{a=JSON.parse(localStorage.getItem(_qclKey())||'null');}catch(_){}
+  if(Array.isArray(a))a.forEach(p=>_qclRx(p,2));
+}
+// A call, this desk's own (own) or another's from the channel (own 2: one kept from before a reload): kept, then whatever
+// shows it is drawn again.
 function _qclRx(p,own){
+  if(own!==2)_qclRestore();
   if(!p||typeof p!=='object')return;
   const c={sid:String(p.sid||'').slice(0,40),id:String(p.id||'').slice(0,64),num:String(p.num||'').slice(0,16),desk:Math.trunc(Number(p.desk)),at:String(p.at||'')};
   if(!c.sid||!c.id||!c.num||!(c.desk>=1&&c.desk<=9)||isNaN(Date.parse(c.at)))return;
@@ -104238,6 +104257,8 @@ function _qclRx(p,own){
   if(L.some(x=>x.id===c.id&&x.at===c.at&&x.desk===c.desk))return; // the same call heard twice
   L.push(c);if(L.length>400)L.splice(0,L.length-400);
   const was=M.get(c.id);if(!was||was.at<=c.at)M.set(c.id,c);
+  if(own===2)return;
+  _qclSave();
   // Another desk took the booking this desk just took through Call next: the later call (the higher desk on a tie) calls
   // the next number, so each desk has its own rider. Both desks compare the same two calls, so only one moves on.
   const nx=S._qclNx;
@@ -104258,6 +104279,7 @@ function _qclCall(id){
   return _qclSend(c);
 }
 function _qclNext(sid){
+  _qclRestore();
   const M=S._qcl||new Map();
   const e=(_qBySession().get(sid)||[]).filter(x=>_qclOk(x)&&!M.has(x.id)).sort((a,b)=>(a.queueNum||1e9)-(b.queueNum||1e9))[0];
   if(!e){toast(t('qclNone'),'info');return;}
@@ -104278,6 +104300,7 @@ function _qclOpen(sid){
 function _qclBi(k,n){return({now:['Now calling','النداء الحالي'],prev:['Called','الأرقام السابقة'],desk:['Desk {0}','المكتب {0}']})[k].map((x,i)=>`<span lang="${i?'ar':'en'}" dir="${i?'rtl':'ltr'}">${esc(n==null?x:x.replace('{0}',String(n)))}</span>`).join('');}
 function _qclSndOn(){try{return localStorage.getItem('cq_qcl_snd')!=='0';}catch(_){return true;}}
 function _qclScreen(){
+  _qclRestore();
   let q='';try{q=new URLSearchParams(location.search).get('s')||'';}catch(_){}
   if(q&&_SESSION_ID.test(q))S._qclSid=q;
   if(!S._qclSid)S._qclSid=S.sfSession&&S.sfSession!=='all'?S.sfSession:_currentSessId();
@@ -104388,7 +104411,7 @@ _sbReady.then(()=>{try{_probeSchema();}catch(e){}});
 function _n6cChipLeft(q,cap,fillN){
   if(!(cap>=0))return''; // 0 = every bike out of service, so it reads 0 left
   const left=Math.max(0,cap-fillN),w=q.filter(e=>e.status==='waitlist').length;
-  return`<span class="n6c-left${left?'':' n6c-full'}">${esc(t('n6cLeft').replace('{0}',String(left)))}${w?` &middot; <span title="${esc(t('waitlistLabel'))}">W ${w}</span>`:''}</span>`;
+  return`<span class="n6c-left${left?'':' n6c-full'}">${esc(t('n6cLeft').replace('{0}',String(left)))}${w?` &middot; <span>${esc(t('ssxWl').replace('{0}',String(w)))}</span>`:''}</span>`;
 }
 // One decimal, Latin digits as every figure on the desk (0, 0.4, 1.2)
 function _rscNum(x){return String(Math.round(x*10)/10);}
@@ -104600,7 +104623,8 @@ function _n6cPrepData(sid){
   fleet.forEach(b=>{const ty=_bkSlotType(b),z=b.type==='Kids'?'Kids':(b.size||''),k=ty+'|'+z;have[k]=(have[k]||0)+1; // a Gravel bike counts as the Road or Hybrid it stands for (counts_as; app71-1)
     // Road Carbon has no fleet type of its own (PREMIUM_TIERS): it is ridden on a Road bike, a carbon frame first
     // (_bestFreeBike), so its cell counts the carbon Road bikes of that size.
-    if(ty===PREMIUM_TIERS['Road Carbon']&&/carbon/i.test(b.frame_type||'')){const kc='Road Carbon|'+z;have[kc]=(have[kc]||0)+1;}});
+    if(ty===PREMIUM_TIERS['Road Carbon']&&/carbon/i.test(b.frame_type||'')){const kc='Road Carbon|'+z;have[kc]=(have[kc]||0)+1;}
+    if(b.type==='Gravel'&&ty!=='Gravel'){const kg='Gravel|'+z;have[kg]=(have[kg]||0)+1;}}); // and the Gravel row its gravel bikes, counted as Road or Hybrid above (review 2026-12-22)
   const order=[...types].sort((a,b)=>((N6C_PREP_TYPES.indexOf(a)+1)||99)-((N6C_PREP_TYPES.indexOf(b)+1)||99)||a.localeCompare(b));
   return{n:rows.length,wl,need,noH,have,fleet:fleet.length>0,types:order};
 }
@@ -104649,7 +104673,7 @@ function _rcxFtMsg(x){
 function _n6cFtOpen(){
   const m=document.getElementById('confirm-modal');if(!m)return;
   const rows=_n6cFtRows(),ft=_bnwFts(S.sfSession&&S.sfSession!=='all'?[S.sfSession]:_sntToday(),['waiting','active','done']); // tonight's first riders first (2026-11-18)
-  const li=x=>{const ph=(x.c&&x.c.phone)||x.e.phone||'',wa=_waDigits(ph),s=_sessGet(x.e.sessionId);
+  const li=x=>{const ph=(x.c&&_waNum(x.c))||x.e.phone||'',wa=_waDigits(ph),s=_sessGet(x.e.sessionId); // the WhatsApp number, as Care's first-timers (review 2026-12-22)
     return`<li class="n6c-ft-row"><div class="n6c-ft-who"><b><bdi>${esc((x.c&&x.c.name)||x.e.name||'')}</bdi></b>
       <div class="am-meta">${esc((s?_evName(s)+' · ':'')+shortDate(x.d)+' · '+t('n6cFtDays').replace('{0}',String(x.days)))}</div>
       ${ph?`<div class="am-meta"><bdi dir="ltr">${_pii('phone',fmtPhone(ph),x.cid,x.e.id)}</bdi></div>`:''}</div>
@@ -104675,7 +104699,10 @@ function _cxList(d,fn){const a=Array.isArray(d)?d:d&&typeof d==='object'&&Array.
 // A care RPC read once at a time into S[k]: {rows, err, at}; paint runs when it lands. A database without it is an error too.
 async function _cxRead(k,fn,args,paint){
   const o=S[k]||(S[k]={});if(o.busy||!sb)return;o.busy=true;
-  let r;try{r=await sb.rpc(fn,args);}catch(e){r={error:e};}
+  let r;
+  if(fn==='staff_care_cases'){ // a set of rows, up to 3,000: read in pages of 1,000, the server's cap on one answer (review 2026-12-22)
+    const all=[];for(let i=0;i<3000;i+=1000){let p;try{p=await sb.rpc(fn,args).range(i,i+999);}catch(e){p={error:e};}if(p.error){r=p;break;}const d=Array.isArray(p.data)?p.data:[];all.push(...d);r={data:all};if(d.length<1000)break;}
+  }else{try{r=await sb.rpc(fn,args);}catch(e){r={error:e};}}
   o.busy=false;o.at=Date.now();o.err=!!(r&&r.error);o.rows=o.err?null:_cxList(r.data,fn);paint();
 }
 // Cases since a day (staff_care_cases), the week's Monday a case opened on, and the causes it counts under: the rider's
@@ -104693,7 +104720,7 @@ function _cxWkLabel(d){return shortDate(d)+' – '+shortDate(_cxAdd(d,6));}
 function _sftRows(){
   const now=Date.now(),L=S._lsMap,out=[];
   _ahByCust().forEach((list,cid)=>{
-    const rides=list.filter(e=>e.status==='done').sort((a,b)=>_n6cRideKey(a).localeCompare(_n6cRideKey(b))),r=rides[0];if(!r)return;
+    const rides=list.filter(e=>e.status==='done'&&!_ncEntry(e)).sort((a,b)=>_n6cRideKey(a).localeCompare(_n6cRideKey(b))),r=rides[0];if(!r)return; // bike rides only, as _n6cFtRows: the message asks about a first ride
     const k=_n6cRideKey(r),d=k.slice(0,10),days=Math.floor((now-Date.parse(d+'T12:00:00+03:00'))/864e5);if(days<3||days>10)return;
     if(list.some(e=>e.ratedAt||Number(e.ratingExp)>0)||list.some(e=>e.sessionId!==r.sessionId&&!['cancelled','removed'].includes(e.status)&&_n6cRideKey(e)>k))return;
     const sn=L&&L[cid]&&L[cid].seen;if(sn&&Date.parse(sn)>_rodeAt(r))return;
@@ -104751,6 +104778,7 @@ function _sftPaint(){
 }
 function _sftAnsOpen(cid,bid){
   const m=document.getElementById('confirm-modal'),c=_custById(cid);if(!m)return;
+  S._sftNoteDone=null;
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_confirmDialog_1",_EV,_EL)}"><div class="confirm-box sft-dlg" role="dialog" aria-modal="true" aria-labelledby="sft-a-t">
     <div class="chrome-dh10"><div class="chrome-dt" id="sft-a-t">${esc(t('sftSave'))} · <bdi>${esc((c&&c.name)||'')}</bdi></div>
@@ -104765,9 +104793,9 @@ async function _sftAnsSave(cid,bid){
   const a=document.getElementById('sft-a'),body=String(a?a.value:'').trim().slice(0,2000),cmp=!!(document.getElementById('sft-c')||{}).checked;
   if(!body||S._sftBusy){if(a)a.focus();return;}
   S._sftBusy=true;const go=document.getElementById('sft-go');if(go)go.disabled=true;
-  const res=await _scWrite('customer',cid,body,null);
-  let bad=_writeErr(res,'first-timer answer');
-  if(!bad)_scTake('customer',cid,body,res);
+  // The note is written once: a retry after the care case failed to open tries the case only (review 2026-12-22).
+  const nk=cid+'|'+body;let bad=false;
+  if(S._sftNoteDone!==nk){const res=await _scWrite('customer',cid,body,null);bad=_writeErr(res,'first-timer answer');if(!bad){_scTake('customer',cid,body,res);S._sftNoteDone=nk;}}
   if(!bad&&cmp){let r;try{r=await sb.rpc('staff_care_open',{p_customer:String(cid),p_entry:String(bid||''),p_source:'first_timer',p_note:body});}catch(e){r={error:e};}bad=_writeErr(r,'care open');}
   S._sftBusy=false;
   if(bad){if(go)go.disabled=false;return;}
@@ -104789,7 +104817,9 @@ function _nrcOf(s){
   const mins=held.filter(e=>e.handedAt&&e.checkedInAt).map(e=>(Date.parse(e.handedAt)-Date.parse(e.checkedInAt))/6e4).filter(x=>x>=0&&x<600);
   const out=new Set(_typesClosed(s)),fl={},ev=[];
   (S.bikes||[]).forEach(b=>{if(b&&b.type&&!_bkOut(b)){const k=_bkSlotType(b);fl[k]=(fl[k]||0)+1;}});
-  held.forEach(e=>{const ty=resolvedType(e),a=Date.parse(e.checkedInAt||'');if(!fl[ty]||_isOwnBike(e)||!isFinite(a))return;ev.push([a,1,ty],[Date.parse(e.checkedOutAt||'')||a+864e5,-1,ty]);});
+  // A rider counts under the fleet type their bike holds a place of: the assigned bike's (a Gravel one under its counts_as), else
+  // the booked type, Road Carbon as the Road bike it is ridden on (review 2026-12-22).
+  held.forEach(e=>{const ab=getAssignedBikes(e)[0],rt0=resolvedType(e),ty=ab&&ab.type&&ab.type!=='Any'?_bkSlotType(ab):(PREMIUM_TIERS[rt0]||rt0),a=Date.parse(e.checkedInAt||'');if(!fl[ty]||_isOwnBike(e)||!isFinite(a))return;ev.push([a,1,ty],[Date.parse(e.checkedOutAt||'')||a+864e5,-1,ty]);});
   const on={};ev.sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(([,d,ty])=>{on[ty]=(on[ty]||0)+d;if(on[ty]>=fl[ty])out.add(ty);});
   const c=_cxMed(mins);
   return{n:held.length,rated:rt.length,top:rt.length?Math.round(rt.filter(e=>Number(e.ratingExp)>=9).length/rt.length*100):null,low:low.length,lowSh:rt.length?low.length/rt.length:0,ns,nsSh:held.length?ns/held.length:0,cz,coll:c==null?null:Math.round(c),out:[...out]};
@@ -104800,7 +104830,8 @@ function _nrcFar(s,me){
   const k=_rideKind(s),d=_nrcDay(s);
   const prev=allSessions().filter(x=>x&&x.id!==s.id&&x.status!=='deleted'&&_rideKind(x)===k&&_nrcDay(x)<d).sort((a,b)=>_nrcDay(b).localeCompare(_nrcDay(a))).slice(0,12).map(_nrcOf).filter(x=>x.n).slice(0,8);
   if(prev.length<3)return{low:false,ns:false};
-  return{low:me.low>=2&&me.lowSh>2*_cxMed(prev.map(x=>x.lowSh)),ns:me.ns>=2&&me.nsSh>2*_cxMed(prev.map(x=>x.nsSh))};
+  // A floor under twice the median (review 2026-12-22): most nights have no low score, and a median of 0 flagged any night with two.
+  return{low:me.low>=2&&me.lowSh>Math.max(2*_cxMed(prev.map(x=>x.lowSh)),0.10),ns:me.ns>=2&&me.nsSh>Math.max(2*_cxMed(prev.map(x=>x.nsSh)),0.15)};
 }
 function _nrcShown(s){const r=_qBySession().get(s.id)||[];return _nrcDay(s)<=todayStr()&&r.some(e=>e.status==='done'||e.status==='noshow');}
 function _nrcCard(s){
@@ -104885,14 +104916,17 @@ function _cxvPaint(){
   if(N.err){host.innerHTML=_loadErr(esc(t('cxErr')),_on('_cxvRetry'));return;}
   const wk=N.rows.map(o=>({w:String(o.week||'').slice(0,10),o})).filter(x=>x.w).sort((a,b)=>a.w.localeCompare(b.w)),last=wk[wk.length-1],pre=wk[wk.length-2];
   const lbl=([,k])=>t(k).replace('{0}',String(_cxLow()));
-  const tile=d=>{const v=last?_cxvVal(last.o,d[2]):null,p=pre?_cxvVal(pre.o,d[2]):null,vs=wk.map(x=>_cxvVal(x.o,d[2])||0),mx=Math.max(1,...vs);
+  // First-timers back counts a ride in the 30 days after the first: a week whose 30 days have not passed is no figure yet, so
+  // its tile shows the newest closed week and the open ones read — (review 2026-12-22).
+  const td=todayStr(),open=(d,w)=>d[0]==='ftb'&&_cxAdd(w,36)>td;
+  const tile=d=>{const ws=wk.filter(x=>!open(d,x.w)),L=ws[ws.length-1],P=ws[ws.length-2];const v=L?_cxvVal(L.o,d[2]):null,p=P?_cxvVal(P.o,d[2]):null,vs=wk.map(x=>open(d,x.w)?0:(_cxvVal(x.o,d[2])||0)),mx=Math.max(1,...vs);
     return`<div class="analytics-kpi-card cxv-t"><div class="analytics-kpi-value">${v==null?'—':esc(v+(d[3]?'%':''))}</div><div class="analytics-kpi-label">${esc(lbl(d))}</div>
       ${v!=null&&p!=null&&v!==p?`<div class="an-c-muted">${esc((v>p?'+':'')+Math.round((v-p)*10)/10)}</div>`:''}<div class="cxv-bars" aria-hidden="true">${vs.map(x=>`<i data-cssv="${_cssv({'--cxv-h':Math.round(x/mx*100)+'%'})}"></i>`).join('')}</div></div>`;};
   const cz=last?_cxvCz(last.o).slice(0,3):[];
   const czT=`<div class="analytics-kpi-card cxv-t"><div class="analytics-kpi-label">${esc(t('cxvCauses'))}</div>${cz.length?cz.map(([k,n])=>`<div>${esc(_cxCauseL(k))} <b class="num">${n}</b></div>`).join(''):'<div class="an-c-muted">—</div>'}</div>`;
-  const cell=(o,d)=>{const v=_cxvVal(o,d[2]);return`<td class="num">${v==null?'—':esc(v+(d[3]?'%':''))}</td>`;};
+  const cell=(o,d,w)=>{const v=open(d,w)?null:_cxvVal(o,d[2]);return`<td class="num">${v==null?'—':esc(v+(d[3]?'%':''))}</td>`;};
   const tbl=`<div class="chart-card"><div class="an-tbl-wrap"><table class="t-cards an-tbl cxv-tbl"><thead><tr><th scope="col">${esc(t('cxvWeek'))}</th>${CXV_N.map(d=>`<th scope="col" class="num">${esc(lbl(d))}</th>`).join('')}<th scope="col">${esc(t('cxvCauses'))}</th></tr></thead>
-    <tbody>${wk.slice().reverse().map(x=>`<tr><th scope="row">${esc(_cxWkLabel(x.w))}</th>${CXV_N.map(d=>cell(x.o,d)).join('')}<td>${esc(_cxvCz(x.o).slice(0,3).map(([k,n])=>_cxCauseL(k)+' '+n).join(' · '))}</td></tr>`).join('')}</tbody></table></div></div>`;
+    <tbody>${wk.slice().reverse().map(x=>`<tr><th scope="row">${esc(_cxWkLabel(x.w))}</th>${CXV_N.map(d=>cell(x.o,d,x.w)).join('')}<td>${esc(_cxvCz(x.o).slice(0,3).map(([k,n])=>_cxCauseL(k)+' '+n).join(' · '))}</td></tr>`).join('')}</tbody></table></div></div>`;
   const rem=C&&C.rows?C.rows.filter(c=>c.remedy).sort((a,b)=>String(b.remedy_at||b.created_at).localeCompare(String(a.remedy_at||a.created_at))):null;
   const rk={hold:'cxvRemHold',half:'cxvRemHalf',free:'cxvRemFree'};
   const remH=`<div class="chart-card"><div class="chart-card-title">${esc(t('cxvRemedies'))}${rem?` <span class="num">${rem.length}</span>`:''}</div>${!C||C.err?_loadErr(esc(t('cxErr')),_on('_cxvRetry')):!rem?skeletonList():rem.length?`<div class="an-tbl-wrap"><table class="t-cards an-tbl cxv-rem"><thead><tr><th scope="col">${esc(t('colDate'))}</th><th scope="col">${esc(t('colRider'))}</th><th scope="col">${esc(t('cxvRemKind'))}</th><th scope="col">${esc(t('cxvRemBy'))}</th></tr></thead><tbody>

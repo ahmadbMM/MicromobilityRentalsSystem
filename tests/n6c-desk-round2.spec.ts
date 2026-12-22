@@ -46,7 +46,7 @@ test.describe('@staff:bookings The desk, second round', () => {
     ]);
     const chip = page.locator('#sess-strip .sess-summary-chip').first();
     await expect(chip.locator('.n6c-left')).toContainText('37 left');
-    await expect(chip.locator('.n6c-left')).toContainText('W 1');
+    await expect(chip.locator('.n6c-left')).toContainText('1 on waitlist'); // the word, not a Latin W (review 2026-12-22, app76-10)
     const pace = page.locator('#tab-queue .n6c-pace');
     await expect(pace).toContainText('Last 15 min: 1 in, 0 back');
     await expect(pace).toContainText('2 not arrived');

@@ -118,6 +118,25 @@ test.describe('@staff:perf realtime merges and lighter reloads (2026-10-09)', ()
     expect(await page.evaluate(`S.cashSales.map(r=>r.id).sort().join()`)).toBe('ancient,s1');
   });
 
+  test('with the channel live, the light reload reads the live nights\' sales and a booking re-read leaves the fleet alone; a session event keeps the columns it did not carry (review 2026-12-22)', async ({ page }) => {
+    await boot(page);
+    const cs = reads(page, 'cashier_sales'), bk = reads(page, 'bikes');
+    await page.evaluate(`S._fullWindow=true;window._rtLive=()=>true`);
+    await page.evaluate(`loadDataLight()`);
+    expect(cs.length).toBe(1);
+    const live = await page.evaluate(`_qWindowCut(QUEUE_LIVE_DAYS)`);
+    expect(cs[0]).toContain(`created_at=gte.${live}`);
+    bk.length = 0;
+    await page.evaluate(`_reloadRows(['q1'])`);
+    expect(bk.length).toBe(0);
+    const kept = await page.evaluate(`(()=>{
+      S.sessions=S.sessions.map(s=>s.id===${JSON.stringify(DAY)}?{...s,bike_slots:'{"_total":20}'}:s);
+      _rtMergeRow({table:'sessions',eventType:'UPDATE',new:{id:${JSON.stringify(DAY)},session_date:${JSON.stringify(DAY)},status:'closed'},old:{},errors:null});
+      const s=_sessGet(${JSON.stringify(DAY)});return {status:s.status,slots:s.bike_slots};
+    })()`);
+    expect(kept).toEqual({ status: 'closed', slots: '{"_total":20}' });
+  });
+
   test('the section lists are checked only for the sections this account opens', async ({ page }) => {
     await boot(page, { cq_role: 'frontdesk' });
     const sm = reads(page, 'site_messages'), amb = reads(page, 'ambassadors'), vb = reads(page, 'vendor_bookings');
