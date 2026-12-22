@@ -80863,6 +80863,22 @@ function renderBikes(_resultsOnly){
 
   // Edit (and Found for a missing bike) stay on the row; the rest are in its ⋯ menu (2026-10-03): up to
   // six buttons stacked in the cell made every row 100-180px tall and ran off the right of a laptop.
+  // One ⋯ menu for a bike, on its table row and on its grid card (full review 2026-12-22): the card had a shorter set of
+  // its own, so a bike waiting for its check could not be cleared, or sent to maintenance, from the grid. The two check
+  // actions only for staff who may use them, as on the bike's profile: _bkCheckClear turns the others away in silence.
+  function bikeMenu(b,orphaned){
+    const isRetired=_bkOut(b),isMaint=b.status==='maintenance',can=_bpFleetCan();
+    return _rowMenu('bike:'+b.id,[
+      {label:t('cloneBtn'),act:()=>startClone(b.id)},
+      b.status==='check'&&can?{label:t('chkOkBtn'),act:()=>_bkCheckClear(b.id,'available')}:null,
+      b.status==='check'&&can?{label:t('chkMaintBtn'),act:()=>_bkCheckClear(b.id,'maintenance')}:null,
+      b.status==='available'?{label:t('maintBtn'),act:()=>setMaintenance(b.id)}:null,
+      b.status==='available'?{label:t('missingBtn'),act:()=>setMissing(b.id)}:null,
+      !isRetired&&_bsvCan()?{label:t('bsvBtn'),act:()=>_bsvOpen(b.id)}:null,
+      !isRetired&&_bsvCan()&&_bkSvcNext(b.id)?{label:t('bsvCancel'),act:()=>_bsvCancel(b.id)}:null,
+      orphaned?{label:t('releaseBikeBtn'),act:()=>releaseBike(b.id)}:{label:isRetired?t('restoreBtn'):t('retireBtn'),act:()=>isMaint?setMaintenance(b.id):toggleRetire(b.id)},
+      (b.status!=='in-use'&&!isRetired)?{label:t('deleteBtn'),danger:true,act:()=>delBike(b.id)}:null],b.name);
+  }
   function renderBikeRow(b){
     const isRetired=_bkOut(b);
     const isMaint=b.status==='maintenance',amber=isMaint||b.status==='check';
@@ -80907,16 +80923,7 @@ function renderBikes(_resultsOnly){
       <td><div class="actions-cell flt-acts">
         <button class="btn-sm btn-green" data-on-click="${_on("startEdit",b.id)}">${t('editBtn')}</button>
         ${b.status==='missing'?`<button class="btn-sm btn-green" data-on-click="${_on("setMissing",b.id)}">${t('foundBtn')}</button>`:''}
-        ${_rowMenu('bike:'+b.id,[
-          {label:t('cloneBtn'),act:()=>startClone(b.id)},
-          b.status==='check'?{label:t('chkOkBtn'),act:()=>_bkCheckClear(b.id,'available')}:null,
-          b.status==='check'?{label:t('chkMaintBtn'),act:()=>_bkCheckClear(b.id,'maintenance')}:null,
-          b.status==='available'?{label:t('maintBtn'),act:()=>setMaintenance(b.id)}:null,
-          b.status==='available'?{label:t('missingBtn'),act:()=>setMissing(b.id)}:null,
-          !isRetired&&_bsvCan()?{label:t('bsvBtn'),act:()=>_bsvOpen(b.id)}:null,
-          !isRetired&&_bsvCan()&&_bkSvcNext(b.id)?{label:t('bsvCancel'),act:()=>_bsvCancel(b.id)}:null,
-          orphaned?{label:t('releaseBikeBtn'),act:()=>releaseBike(b.id)}:{label:isRetired?t('restoreBtn'):t('retireBtn'),act:()=>isMaint?setMaintenance(b.id):toggleRetire(b.id)},
-          (b.status!=='in-use'&&!isRetired)?{label:t('deleteBtn'),danger:true,act:()=>delBike(b.id)}:null],b.name)}
+        ${bikeMenu(b,orphaned)}
       </div></td>
     </tr>`;
   }
@@ -80967,16 +80974,26 @@ function renderBikes(_resultsOnly){
         <div class="flt-gacts">
           <div class="flt-g4">
             <button class="btn-sm btn-green flt-f1" data-on-click="${_on("startEdit",b.id)}">${t('editBtn')}</button>
-            <button class="btn-sm btn-muted flt-f1" data-on-click="${_on("startClone",b.id)}">${t('cloneBtn')}</button>
-            <button class="btn-sm btn-red flt-f1" ${b.status!=='in-use'&&!isRetiredG?`data-on-click="${_on("delBike",b.id)}"`:' disabled'}>${t('deleteBtn')}</button>
+            ${b.status==='missing'?`<button class="btn-sm btn-green flt-f1" data-on-click="${_on("setMissing",b.id)}">${t('foundBtn')}</button>`:''}
+            ${bikeMenu(b,orphaned)}
           </div>
-          ${orphaned?`<button class="btn-sm btn-muted flt-wbtn" data-on-click="${_on("releaseBike",b.id)}">${t('releaseBikeBtn')}</button>`:`<button class="btn-sm btn-${isRetiredG?'green':'muted'} flt-wbtn" data-on-click="${_on("toggleRetire",b.id)}">${isRetiredG?t('restoreBtn'):t('retireBtn')}</button>`}
-          ${b.status==='available'||b.status==='missing'?`<button class="btn-sm btn-${b.status==='missing'?'green':'muted'} flt-wbtn" data-on-click="${_on("setMissing",b.id)}">${b.status==='missing'?t('foundBtn'):t('missingBtn')}</button>`:''}
         </div>
       </div>`;
     }).join('')}</div>`;
   }
 
+  // The size, brand, model and search cuts, for the type sections and for the out-of-service section below them
+  // (full review 2026-12-22): that one listed every such bike whatever was searched or picked.
+  function bkCut(l){
+    if(S.bkSize!=='all')   l=l.filter(b=>b.size===S.bkSize);
+    if(_bkBrand!=='all')   l=l.filter(b=>String(b.brand||'').trim()===_bkBrand);
+    if(_bkModel!=='all')   l=l.filter(b=>String(b.model||'').trim()===_bkModel);
+    if(bkSearch){
+      const q=bkSearch.toLowerCase();
+      l=l.filter(b=>_sxHit([b.name,b.brand,b.model,b.groupset,b.size,b.type],q));
+    }
+    return l;
+  }
   function renderTypeSection(ty,color){
     if(S.bkTypeFilter!=='all'&&S.bkTypeFilter!==ty) return '';
     // A type with zero bikes ever added gets a compact one-line prompt instead of a full
@@ -80998,13 +81015,7 @@ function renderBikes(_resultsOnly){
     // Status-aware: 'all' hides retired+maintenance; a specific status (incl. maintenance/retired) shows only that
     if(S.bkStatus==='all') typeBikes=typeBikes.filter(b=>!_bkOut(b));
     else                   typeBikes=typeBikes.filter(b=>b.status===S.bkStatus);
-    if(S.bkSize!=='all')   typeBikes=typeBikes.filter(b=>b.size===S.bkSize);
-    if(_bkBrand!=='all')   typeBikes=typeBikes.filter(b=>String(b.brand||'').trim()===_bkBrand);
-    if(_bkModel!=='all')   typeBikes=typeBikes.filter(b=>String(b.model||'').trim()===_bkModel);
-    if(bkSearch){
-      const q=bkSearch.toLowerCase();
-      typeBikes=typeBikes.filter(b=>_sxHit([b.name,b.brand,b.model,b.groupset,b.size,b.type],q));
-    }
+    typeBikes=bkCut(typeBikes);
     const col=S.bkSortCol||'name';const dir=S.bkSortDir||1;
     typeBikes.sort((a,b)=>{
       let v=0;
@@ -81072,7 +81083,8 @@ function renderBikes(_resultsOnly){
 
   const typeColorMap={Road:'#0c7a3d',Hybrid:'#0c7a3d',Mountain:'#0c7a3d',Kids:'#0c7a3d',Gravel:'#0c7a3d'}; // one accent: section markers are all brand green
   const typeSections=['Road','Hybrid','Mountain','Kids','Gravel'].map(ty=>renderTypeSection(ty,typeColorMap[ty])).join('');
-  const retiredBikes=bikes.filter(b=>_bkOut(b));
+  const retiredBikes=bkCut(bikes.filter(b=>_bkOut(b)&&(S.bkTypeFilter==='all'||b.type===S.bkTypeFilter)));
+  const outOpen=S.bkShowRetired||(!!bkSearch&&retiredBikes.length>0); // a search that finds one there opens it
   // The section holds both; each bike says which it is - a bike in for a repair is coming back,
   // and every one of them read "Retired".
   const _bkOutLabel=_bkStatusLabel;
@@ -81084,9 +81096,9 @@ function renderBikes(_resultsOnly){
         <div class="flt-outname">${t('retiredLabel')} &amp; ${t('maintLabel')} &amp; ${t('missingLabel')}</div>
         <div class="flt-outn">${retiredBikes.length}</div>
       </div>
-      <span class="flt-outarr">${S.bkShowRetired?'▲':'▼'}</span>
+      <span class="flt-outarr">${outOpen?'▲':'▼'}</span>
     </button>
-    ${S.bkShowRetired?`<div class="flt-mt10">
+    ${outOpen?`<div class="flt-mt10">
       ${S.bkView==='grid'
         ?`<div class="bike-grid flt-op75">${retiredBikes.map(b=>{
           const colors=b.colors&&b.colors.length?b.colors:['#03ff89'];
@@ -81471,8 +81483,8 @@ function _bkCsvRows(text){
   // every bike's number, a retired bike's too (2026-10-05): it still wears its number, and the form
   // and the database refuse it, so the preview passed a row the import then lost
   const fleetNums=new Set(getBikes().filter(b=>b.bike_number!=null).map(b=>Number(b.bike_number)));
-  const seen=new Set(),seenTags=new Set(),frames=_bkFrameList();
-  const numOr=(v,int)=>{v=String(v||'').trim().replace(',','.');if(!v)return null;const n=int?parseInt(v,10):parseFloat(v);return isNaN(n)?null:n;};
+  const seen=new Set(),seenTags=new Set(),seenNames=new Set(),frames=_bkFrameList();
+  const numOr=(v,int)=>{v=_asciiDigits(String(v||'').trim()).replace(',','.');if(!v)return null;const n=int?parseInt(v,10):parseFloat(v);return isNaN(n)?null:n;};
   const out=rows.slice(1).map((r,i)=>{
     const g=k=>map[k]==null?'':String(r[map[k]]??'').trim();
     const errs=[];
@@ -81495,11 +81507,17 @@ function _bkCsvRows(text){
     if(tag){if(seenTags.has(tag))errs.push('bkTagTaken');seenTags.add(tag);}
     const dRaw=g('in_service'),inSvc=!dRaw?_todayISO():(_ymdReal(dRaw)?dRaw:null);
     if(!inSvc)errs.push('bkImportErrDate');
+    // The model year as the form reads it (1990-2100): one out of range is said, not saved (full review 2026-12-22)
+    const yRaw=g('model_year'),year=_bkPrivVal('year',yRaw);
+    if(yRaw&&year==null)errs.push('bkYearRange');
     const hex=g('color'),colors=/^#?[0-9a-f]{6}$/i.test(hex)?[hex.startsWith('#')?hex:'#'+hex]:['#03ff89'];
     const bike={id:uid(),bike_number:num>=1?num:null,type:type||g('type'),counts_as:type==='Gravel'?countsAs:null,size:size||g('size'),frame_type:frame,brand:g('brand')||null,model:g('model')||null,groupset:g('groupset')||null,speeds:numOr(g('speeds'),true),
-      serial_number:g('serial')||null,tag_uid:tag,colors,color_names:[g('color_name')||''],in_service_date:inSvc||null,model_year:numOr(g('model_year'),true),wheel_size:g('wheel')||null,brake_type:g('brake')||null,
+      serial_number:g('serial')||null,tag_uid:tag,colors,color_names:[g('color_name')||''],in_service_date:inSvc||null,model_year:year,wheel_size:g('wheel')||null,brake_type:g('brake')||null,
       pedal_type:g('pedal')||null,weight_kg:numOr(g('weight_kg')),rental_price:numOr(g('price')),status:status||'available',notes:g('notes')||null,retired_date:(status&&status!=='available')?_todayISO():null};
     bike.name=g('name')||genBikeName(bike.type,bike.frame_type,num>=1?num:0,bike.size);
+    // A name typed in the file (a bike named after a person): one name on one bike still in the fleet, and once in the file,
+    // as the form asks (full review 2026-12-22, app59-6; any bike may carry a person's name since the bike name choice)
+    {const pn=String(g('name')||'').trim().toLowerCase();if(pn){if(_bkPersonTaken(g('name'))||seenNames.has(pn))errs.push('bkPersonTaken');seenNames.add(pn);}}
     return{line:r.line||i+2,bike,errs};
   });
   return{rows:out,err:null};
@@ -81516,7 +81534,7 @@ function _bkCsvPreview(text){
   if(err||!rows.length){toast(err==='head'?t('bkImportHead'):t('bkImportNone'),'error');return;}
   const ok=rows.filter(r=>!r.errs.length),bad=rows.filter(r=>r.errs.length);
   _bkCsvPending=ok.map(r=>r.bike);
-  const li=r=>`<tr${r.errs.length?' class="flt-rd"':''}><td>${r.line}</td><td>${esc(r.bike.bike_number??'')}</td><td>${esc(r.bike.name)}</td><td>${esc(r.bike.type)} · ${esc(r.bike.size)}</td><td>${esc([r.bike.brand,r.bike.model].filter(Boolean).join(' '))}</td><td>${r.errs.length?r.errs.map(k=>esc(t(k))).join(', '):esc(t('bkImportOk'))}</td></tr>`;
+  const li=r=>`<tr${r.errs.length?' class="flt-rd"':''}><td>${r.line}</td><td>${esc(r.bike.bike_number??'')}</td><td>${esc(r.bike.name)}</td><td>${esc(r.bike.type)} · ${esc(r.bike.size)}</td><td>${esc([r.bike.brand,r.bike.model].filter(Boolean).join(' '))}</td><td>${r.errs.length?r.errs.map(k=>esc(t(k).replace('{0}',r.bike.name||''))).join(', '):esc(t('bkImportOk'))}</td></tr>`;
   confirmDialog({title:t('bkImportTitle'),
     body:`<div id="bk-import-sum">${esc(t('bkImportReady').replace('{0}',ok.length).replace('{1}',bad.length))}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper flt-csvwrap"><table class="queue-table bk-import-table flt-fs12"><thead><tr><th>#</th><th>${t('bikeNumberLabel')}</th><th>${t('bikeNameLabel')}</th><th>${t('bikeTypeLabel')}</th><th>${t('bikeBrand')}</th><th><span class="sr-only">${t('colActions')}</span></th></tr></thead><tbody>${rows.map(li).join('')}</tbody></table></div>`,
     confirmLabel:t('bkImportGo').replace('{0}',ok.length),confirmClass:'btn-green',onConfirm:()=>_bkCsvImport()});
@@ -81777,12 +81795,16 @@ function _bsvNeed(){const o=_bsv();if(o.miss||o.busy||(o.at&&Date.now()-o.at<600
 async function _bsvLoad(){
   const o=_bsv();o.busy=true;
   let r;try{r=await sb.from('bike_service_bookings').select('id,bike_id,from_date,to_date,reason,created_by_name,created_at').is('cancelled_at',null).gte('to_date',todayStr()).order('from_date').limit(1000);}catch(e){r={error:e};}
-  o.busy=false;o.at=Date.now();
-  if(!r||r.error){if(_s10Miss(r&&r.error)||/PGRST20[45]|404/.test(String(r&&r.error&&(r.error.code||r.error.status)||'')))o.miss=true;return;}
+  o.busy=false;
+  // A read that failed is not a read (full review 2026-12-22): it used to count as one for ten minutes, with no rows, so
+  // a bike booked out for service was offered at check-in. The rows it had stay, it is asked again in 30 seconds, and
+  // until one read has landed Book service is not offered (_bsvOk).
+  if(!r||r.error){if(_s10Miss(r&&r.error)||/PGRST20[45]|404/.test(String(r&&r.error&&(r.error.code||r.error.status)||''))){o.miss=true;o.at=Date.now();}else{o.err=true;o.at=Date.now()-570000;}return;}
+  o.at=Date.now();o.err=false;o.ok=true;
   o.rows=(r.data||[]).filter(x=>x&&x.bike_id&&x.from_date&&x.to_date);
   if(S.view==='staff'&&document.getElementById('bk-results'))renderBikes(true);
 }
-function _bsvOk(){const o=_bsv();return !o.miss&&!!o.at;}
+function _bsvOk(){const o=_bsv();return !o.miss&&!!o.at&&!(o.err&&!o.ok);}
 // The booking that holds bike id on day ymd (YYYY-MM-DD), else null.
 function _bkSvcOn(id,ymd){_bsvNeed();const d=String(ymd||todayStr()).slice(0,10);return _bsv().rows.find(x=>String(x.bike_id)===String(id)&&x.from_date<=d&&x.to_date>=d)||null;}
 // The bike's next or current booking (ending today or later), for its fleet row.
@@ -81809,10 +81831,14 @@ async function _bsvSave(){
   if(to<from){err(t('bsvErrOrder'));return;}
   if(from<todayStr()){err(t('bsvErrPast'));return;}
   if((Date.parse(to)-Date.parse(from))/864e5>366){err(t('bsvErrLong'));return;}
-  if(_bsv().rows.some(x=>String(x.bike_id)===String(id)&&x.from_date<=to&&x.to_date>=from)){err(t('bsvErrOverlap'));return;}
-  const btn=document.getElementById('bsv-save');if(btn)btn.disabled=true;
+  const btn=document.getElementById('bsv-save');if(btn){if(btn.disabled)return;btn.disabled=true;}
+  // Checked against the bookings as they stand now, not this device's copy of up to ten minutes ago (full review
+  // 2026-12-22): another desk's booking of the same bike made since was not seen, and both were saved.
+  await _bsvLoad();
+  if(_bsv().rows.some(x=>String(x.bike_id)===String(id)&&x.from_date<=to&&x.to_date>=from)){if(btn)btn.disabled=false;err(t('bsvErrOverlap'));return;}
   let r;try{r=await sb.from('bike_service_bookings').insert({bike_id:String(id),from_date:from,to_date:to,reason:why}).select();}catch(e){r={error:e};}
-  S._wrRow=m=>{if(btn)btn.disabled=false;err(r&&r.error&&_s10Miss(r.error)?t('dbPending'):m);}; // said in the dialog, never on a bar
+  // said in the dialog, never on a bar; 23P01 is the database refusing an overlap (once it has that rule)
+  S._wrRow=m=>{if(btn)btn.disabled=false;err(r&&r.error&&_s10Miss(r.error)?t('dbPending'):r&&r.error&&String(r.error.code||'')==='23P01'?t('bsvErrOverlap'):m);};
   if(_writeErr(r,'book bike service'))return;
   closeConfirm();
   logAction(t('bsvLog').replace('{0}',b.name).replace('{1}',shortDate(from)).replace('{2}',shortDate(to))+(why?' · '+why:''),{k:'bike',e:'bike',id:String(id)});
@@ -81886,7 +81912,7 @@ function _bkBulkUndo(label,prev,from){
 }
 async function bkBulkRetire(){
   const picked=_bkSelectedBikes();
-  const eligible=picked.filter(b=>b.status!=='in-use'&&b.status!=='retired');
+  const eligible=picked.filter(b=>b.status==='available'||b.status==='check'); // what the row's Retire takes: a bike already out keeps its status and its date
   if(!eligible.length){toast(t('bkBulkNoneEligible'),'error');return;}
   confirmDialog({title:t('bkBulkRetire'),body:esc(t('bkBulkRetireConfirm').replace('{0}',eligible.length)),confirmLabel:t('bkBulkRetire'),confirmClass:'btn-muted',onConfirm:async()=>{
     const ok=await _bkBulkWrite(eligible,{status:'retired',retired_date:_todayISO()},'bulk retire');
@@ -81900,7 +81926,7 @@ async function bkBulkRetire(){
 }
 async function bkBulkMaintenance(){
   const picked=_bkSelectedBikes();
-  const eligible=picked.filter(b=>b.status!=='in-use'&&b.status!=='maintenance');
+  const eligible=picked.filter(b=>b.status==='available'||b.status==='check'); // as the row's Maintenance and Send to maintenance: a retired or missing bike stays as it is, with its date
   if(!eligible.length){toast(t('bkBulkNoneEligible'),'error');return;}
   confirmDialog({title:t('bkBulkMaint'),body:esc(t('bkBulkMaintConfirm').replace('{0}',eligible.length)),confirmLabel:t('bkBulkMaint'),confirmClass:'btn-muted',onConfirm:async()=>{
     const ok=await _bkBulkWrite(eligible,{status:'maintenance',retired_date:_todayISO()},'bulk maintenance');
@@ -81972,6 +81998,7 @@ function _bkAttnHtml(bikes){
       b.last_serviced_at?{at:b.last_serviced_at,b,k:'svcKindService'}:null,
       b.status==='maintenance'&&b.retired_date?{at:b.retired_date,b,k:'svcKindWorkshop'}:null])
     .filter(Boolean).sort((x,y)=>String(y.at).localeCompare(String(x.at))).slice(0,6);
+  const can=_bpFleetCan(); // the actions only for staff who may use them, as on the bike's profile
   const body=rows.map(({b,flags,red})=>`<div class="bk-attn-row" data-bike="${esc(b.id)}">
       <div class="bk-attn-main">
         <div class="bk-attn-name"><span class="bk-attn-dot${red?' red':''}" aria-hidden="true"></span>
@@ -81979,11 +82006,11 @@ function _bkAttnHtml(bikes){
           <span class="bk-attn-meta">${typeLabel(b.type)}${b.size?' · '+esc(b.size):''}</span></div>
         <div class="bk-attn-flags">${flags.map(([c,l])=>`<span class="bk-attn-flag ${c}">${esc(l)}</span>`).join('')}</div>
       </div>
-      <div class="bk-attn-acts">
+      ${can?`<div class="bk-attn-acts">
         ${b.status==='check'?`<button type="button" class="btn-sm btn-green" data-on-click="${_on("_bkCheckClear",b.id,"available")}">${t('chkOkBtn')}</button>
         <button type="button" class="btn-sm btn-muted" data-on-click="${_on("_bkCheckClear",b.id,"maintenance")}">${t('chkMaintBtn')}</button>`:`<button type="button" class="btn-sm btn-green" data-on-click="${_on("markBikeServiced",b.id,"attn")}">${t('bpMarkServiced')}</button>`}
         ${b.status==='available'?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("setMaintenance",b.id)}">${t('sendWorkshop')}</button>`:''}
-      </div>
+      </div>`:''}
     </div>`).join('')+(log.length?`<div class="bk-attn-log"><div class="bk-attn-log-h">${t('svcRecent')}</div>
       ${log.map(x=>`<div class="bk-attn-log-row"><strong>${shortDate(x.at)} · ${esc(x.b.name)}</strong> — ${t(x.k)}</div>`).join('')}</div>`:'');
   return `<div class="bk-attn">
@@ -82315,20 +82342,33 @@ function delBike(id){
       // the service record, and the status it had (a bike in maintenance comes back in
       // maintenance, not straight into the pool). Only the columns this device reads can be
       // put back; the tag id is not among them, so a deleted bike's NFC tag is re-linked by hand.
-      const saved={id:bike.id,name:bike.name,size:bike.size,type:bike.type,colors:[...(bike.colors||[])],color_names:[...(bike.color_names||[])],brand:bike.brand||null,model:bike.model||null,groupset:bike.groupset||null,speeds:bike.speeds||null,status:bike.status||'available',retired_date:bike.retired_date||null,location:bike.location||null,frame_type:bike.frame_type||null,bike_number:bike.bike_number??null,rental_price:bike.rental_price??null,in_service_date:bike.in_service_date||null,photo:bike.photo||null,wheel_size:bike.wheel_size||null,brake_type:bike.brake_type||null,weight_kg:bike.weight_kg??null,last_serviced_at:bike.last_serviced_at||null};
+      const saved={id:bike.id,name:bike.name,size:bike.size,type:bike.type,colors:[...(bike.colors||[])],color_names:[...(bike.color_names||[])],brand:bike.brand||null,model:bike.model||null,groupset:bike.groupset||null,speeds:bike.speeds||null,status:bike.status||'available',retired_date:bike.retired_date||null,location:bike.location||null,frame_type:bike.frame_type||null,bike_number:bike.bike_number??null,rental_price:bike.rental_price??null,in_service_date:bike.in_service_date||null,photo:bike.photo||null,wheel_size:bike.wheel_size||null,brake_type:bike.brake_type||null,weight_kg:bike.weight_kg??null,last_serviced_at:bike.last_serviced_at||null,counts_as:bike.counts_as||null};
       // bike_assignments references bikes(id) with no ON DELETE, so any bike that has been
       // handed out since the assignments table shipped cannot be deleted. Unchecked, the toast
       // claimed it was removed and the fleet list quietly showed it still there.
       // staff_delete_bike says, by name, why a bike cannot go (in use, handed out, or ever handed
       // out - retire that one instead); a database before it takes the plain delete.
+      // Its service bookings go with the bike (the database deletes them): read first, so Undo can book them again.
+      let svc=[];
+      try{const q=await sb.from('bike_service_bookings').select('from_date,to_date,reason').eq('bike_id',String(id)).is('cancelled_at',null).gte('to_date',todayStr());
+        svc=q&&!q.error?(q.data||[]):_bsv().rows.filter(x=>String(x.bike_id)===String(id));}catch(_){svc=_bsv().rows.filter(x=>String(x.bike_id)===String(id));}
       let _db=await _gatedRpc(t('deleteBtn'),a=>sb.rpc('staff_delete_bike',{p_id:id,...a}));
       if(_db===null)return;
       if(_db.error&&_rpcAbsent(_db.error))_db=await sb.from('bikes').delete().eq('id',id);
       if(_writeErr(_db,'delete bike',()=>delBike(id))){await loadData();renderBikes();return;}
       await loadData();toast(`${bike.name} ${t('toastBikeRemoved')}`);
+      // The whole row as the database held it, when staff_delete_bike answered with it (full review 2026-12-22): the
+      // hand-built copy above has no serial number, tag or notes, and had no counts_as, so a Gravel bike counted as
+      // Road came back counting as neither. A database that refuses the whole row takes the copy.
+      const full=_db&&!_db.error&&_db.data&&_db.data.bike&&typeof _db.data.bike==='object'&&_db.data.bike.id===id?_db.data.bike:null;
       pushUndo(`${t('undoDeleteBike')} ${bike.name}`,async()=>{
-        const r=await sb.from('bikes').insert(saved);
+        let r=full?await sb.from('bikes').insert(full):null;
+        if(!r||r.error)r=await sb.from('bikes').insert(saved);
         if(_writeErr(r,'undo delete bike'))return false;
+        if(svc.length){
+          const rs=await sb.from('bike_service_bookings').insert(svc.map(x=>({bike_id:String(id),from_date:x.from_date,to_date:x.to_date,reason:x.reason||''})));
+          if(!_writeErr(rs,'undo delete bike'))await _bsvLoad();
+        }
         await loadData();renderBikes();
       });
       renderBikes();
@@ -82737,9 +82777,10 @@ async function _srmNoCallTog(cid){
   }finally{S._srmBusy=false;_ahRender(true);}
 }
 async function _n6pAhTag(cid,tid){await toggleCustTag(cid,tid);_ahRender(true);}
-function _n6pCopyLink(cid){
+async function _n6pCopyLink(cid){
   const u=location.origin+'/people?acct='+encodeURIComponent(String(cid)); // the address the open window writes (s10); /people/a/<id> still opens it
-  Promise.resolve(navigator.clipboard&&navigator.clipboard.writeText(u)).then(()=>toast(t('n6pLinkCopied'),'success'),()=>toast(u,'info'));
+  // As _cochsCopy (full review 2026-12-22): with no clipboard (a webview) this said "copied" over whatever the clipboard held
+  try{await navigator.clipboard.writeText(u);toast(t('n6pLinkCopied'),'success');}catch(e){toast(u,'info');}
 }
 function _n6pNewBooking(cid){
   const c=_custById(cid);if(!c)return;
@@ -82837,7 +82878,7 @@ const REF_AH_ERR={invalid:'refAhErrInvalid',self:'refAhErrSelf',already:'refAhEr
 function _refAhSec(cid){
   if(S._refAhOff)return'';
   cid=String(cid);const R=S._refAh;
-  if(!R||R.cid!==cid||Date.now()-R.at>6e4)_refAhLoad(cid);
+  if((!R||R.cid!==cid||Date.now()-R.at>6e4)&&String(S._refAhErr||'')!==cid)_refAhLoad(cid); // a failed read waits for its Try again
   return`<div class="bdg-strip-sec ref-ah"><div class="bdg-strip-h">${t('refAhTitle')}</div><div id="ref-ah">${_refAhInner(cid)}</div></div>`;
 }
 async function _refAhLoad(cid){
@@ -82850,8 +82891,11 @@ async function _refAhLoad(cid){
   if(S._refAhBusy===cid)S._refAhBusy=null; // a late answer for another account leaves this one's load marked
   if(!a||a.error){
     if(a&&/relation|does not exist|schema cache|PGRST2/i.test(String(a.error.message||a.error.code||''))){S._refAhOff=true;const x=document.querySelector('#cust-modal .ref-ah');if(x)x.remove();}
+    // Said on the window, with Try again, as the emergency contact's row (full review 2026-12-22): it stayed on "Loading"
+    else if(S._ah&&String(S._ah.custId)===String(cid)){S._refAhErr=String(cid);const h=document.getElementById('ref-ah');if(h)h.innerHTML=_refAhInner(cid);}
     return;
   }
+  if(String(S._refAhErr||'')===String(cid))S._refAhErr=null;
   // Only into the window still open on this account (the bug hunt, 2026-11-10): an answer that came back after another
   // account's window opened painted this account's referrer and friends there, with its Remove and Link bound to this one.
   if(!S._ah||String(S._ah.custId)!==String(cid))return;
@@ -82860,8 +82904,10 @@ async function _refAhLoad(cid){
     w:(c&&!c.error&&Array.isArray(c.data)&&c.data.find(x=>x.referral_welcome_of===cid))||null}; // the friend's own referral discount (20261108200000)
   const h=document.getElementById('ref-ah');if(h)h.innerHTML=_refAhInner(cid);
 }
+function _refAhRetry(cid){S._refAhErr=null;const h=document.getElementById('ref-ah');if(h)h.innerHTML=_refAhInner(cid);_refAhLoad(cid);}
 function _refAhInner(cid){
-  const R=S._refAh;if(!R||R.cid!==cid)return`<span class="am-meta">${t('loadingLabel')}</span>`;
+  const R=S._refAh;
+  if(!R||R.cid!==cid)return String(S._refAhErr||'')===String(cid)?`<button type="button" class="n6p-err" data-on-click="${_on('_refAhRetry',cid)}">${esc(t('n6pNotLoaded'))} · <u>${esc(t('retryBtn'))}</u></button>`:`<span class="am-meta">${t('loadingLabel')}</span>`;
   const nm=id=>`<bdi>${esc((_custById(id)||{}).name||id)}</bdi>`,day=x=>esc(shortDate(_ksaYmd(x))),by=R.by,ed=_editOk('community');
   const br=R.brought,rode=br.filter(r=>r.rode_at).length;
   let out='';
@@ -83107,10 +83153,14 @@ async function _fupLoad(sc,k){
   if(!all)q=sc==='done'?q.not('done_at','is',null).order('done_at',{ascending:false}).limit(50):q.eq('customer_id',sc.slice(2)).is('done_at',null).order('due_on').limit(100);
   let r;try{r=all?await _pagedAll(()=>{const x=sb.from('account_followups').select().is('done_at',null);return(sc==='due'?x.lte('due_on',todayStr()):x).order('due_on').order('id');}):await q;}catch(e){r={error:e};}
   if(!r||r.error){if(/PGRST205|42P01/.test(String((r&&r.error&&r.error.code)||'')))o.miss=true;else o.bad[k]=1;_fupPaint();return;} // asked again after its wait, or from the list's Try again
+  // A read that brought nothing new repaints nothing (full review 2026-12-22): each one rebuilt the open account window,
+  // the page behind it and the bell. The lists and the bell wait on a scope's first answer; an account's window does not.
+  const key=()=>[...o.rows.values()].filter(x=>_fupIn(sc,x)).map(x=>JSON.stringify(x)).sort().join(),was=key(),quiet=!o.bad[k]&&(!!o.got[k]||sc.startsWith('c:'));
   delete o.bad[k];
   for(const[id,x]of o.rows)if(_fupIn(sc,x))o.rows.delete(id);
   (r.data||[]).forEach(x=>{if(x&&_fupIn(sc,x))o.rows.set(String(x.id),x);});
-  o.got[k]=1;_fupPaint();
+  o.got[k]=1;if(quiet&&key()===was)return;
+  _fupPaint();
 }
 // Everything that shows follow-ups follows a change: the account window, the list, the Dashboard, the bell.
 function _fupPaint(){
@@ -83236,7 +83286,9 @@ async function _fupNextGo(k){
   const r0=S._fupNext;if(!r0||S._fupBusy)return;
   if(!k){S._fupNext=null;closeConfirm();return;}
   const d=new Date(Date.parse(todayStr()+'T12:00:00Z'));
-  if(k==='w')d.setUTCDate(d.getUTCDate()+7);else d.setUTCMonth(d.getUTCMonth()+1);
+  if(k==='w')d.setUTCDate(d.getUTCDate()+7);
+  // the same day next month, or that month's last day (full review 2026-12-22): 31 January gave 3 March
+  else{const day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(Math.min(day,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()));}
   const due=d.toISOString().slice(0,10),cid=String(r0.customer_id),note=String(r0.note||'').slice(0,500)||t('afuTab');
   S._fupBusy=true;let r;
   try{r=await sb.from('account_followups').insert(r0.assignee?{customer_id:cid,due_on:due,note,assignee:r0.assignee}:{customer_id:cid,due_on:due,note}).select();}catch(e){r={error:e};}
@@ -83289,7 +83341,9 @@ async function _walLoad(cid){
   const run=cols=>sb.from('staff_actions').select(cols).eq('kind','whatsapp').or(`and(entity.eq.account,entity_id.eq.${qv(cid)})${bids.length?`,and(entity.eq.booking,entity_id.in.(${bids.map(qv).join(',')}))`:''}`).order('at',{ascending:false}).limit(30);
   let r;try{r=await run('at,action,who,kind,entity,entity_id,client_id');}catch(e){r={error:e};} // client_id since 20261111180100
   if(!r||r.error)return; // asked again with the window after two minutes
-  const b=new Set(bids);W.rows.set(cid,(r.data||[]).filter(x=>_walMine(cid,x,b)));W.v++;
+  const b=new Set(bids),nw=(r.data||[]).filter(x=>_walMine(cid,x,b)),same=JSON.stringify(W.rows.get(cid)||[])===JSON.stringify(nw);
+  W.rows.set(cid,nw);if(same)return; // nothing new: the window stays as it is
+  W.v++;
   if(S._ah&&String(S._ah.custId)===cid){S._ah.sig=null;try{_ahRender();}catch(_){}}
 }
 // ── Passkeys (N06, the user's "do all" of the Store and Experiences report, 2026-11-18; B7, migration 20261119300100, staging) ──
@@ -83321,8 +83375,8 @@ async function _pkLoad(cid){
     if(S._ah){S._ah.sig=null;if(!o.gone&&String(S._ah.custId)===cid)try{_ahRender();}catch(_){}}
     return;
   }
-  if(o.err)o.err.delete(cid);
-  o.m.set(cid,Array.isArray(r.data&&r.data.items)?r.data.items:[]);
+  const hadErr=!!(o.err&&o.err.delete(cid)),nw=Array.isArray(r.data&&r.data.items)?r.data.items:[],same=!hadErr&&JSON.stringify(o.m.get(cid)||[])===JSON.stringify(nw);
+  o.m.set(cid,nw);if(same)return; // nothing new: the window stays as it is
   if(S._ah&&String(S._ah.custId)===cid){S._ah.sig=null;try{_ahRender();}catch(_){}}
 }
 function _pkRetry(cid){cid=String(cid);const o=_pkO();if(o.err)o.err.delete(cid);o.at.set(cid,Date.now());_pkLoad(cid);}
@@ -83363,10 +83417,12 @@ async function _prdLoad(force){
   // owner and no family. A page that fails leaves the copy as it was (_pagedAll answers no rows then).
   try{[a,b]=await Promise.all([_pagedAll(()=>sb.from('account_owners').select('customer_id,owner_id,owner_name,set_by_name,set_at').order('customer_id'),'customer_id'),
     _pagedAll(()=>sb.from('account_family').select('customer_id,family_id,role,added_by_name,added_at').order('customer_id'),'customer_id')]);}catch(e){a=b={error:e};}
+  const key=()=>JSON.stringify([[...o.own],[...o.fam],o.got,o.miss.own,o.miss.fam]),was=key();
   o.busy=false;o.miss.own=_prdMissing(a);o.miss.fam=_prdMissing(b);
   if(a&&!a.error){o.own=new Map((a.data||[]).map(x=>[String(x.customer_id),x]));o.got=true;}
   if(b&&!b.error){o.fam=new Map((b.data||[]).map(x=>[String(x.customer_id),x]));o.got=true;}
   if((a&&a.error&&!o.miss.own)||(b&&b.error&&!o.miss.fam))o.at=Date.now()-24e4; // a read that failed is asked again in a minute
+  if(key()===was)return; // nothing new: the window and the lists stay as they are (full review 2026-12-22)
   _prdPaint(true);
 }
 // The window, the Accounts list when it is cut by owner or family, and the Follow-ups list follow a change.
@@ -83435,6 +83491,10 @@ async function _prdOwnerOpen(cid){
   if(_prdO().miss.own){toast(t('dbPending'),'error');return;}
   const ch=await _prdChoices();
   if(!ch){toast(t(_prdO().miss.ch?'dbPending':'errConnection'),'error');return;}
+  // The account's owner as it stands now (full review 2026-12-22): this device's copy is up to five minutes old, so the
+  // pop-up opened on an owner another desk had changed or removed, and Save then wrote nothing or read as refused.
+  {const o=_prdO(),k=String(cid);let q;try{q=await sb.from('account_owners').select('customer_id,owner_id,owner_name,set_by_name,set_at').eq('customer_id',k).limit(1);}catch(e){q={error:e};}
+    if(q&&!q.error&&Array.isArray(q.data)){const row=q.data[0]||null,was=o.own.get(k);if(row)o.own.set(k,row);else o.own.delete(k);if((was?String(was.owner_id):'')!==(row?String(row.owner_id):''))_prdPaint();}}
   S._prdCid=String(cid);
   const cur=_prdOwnerOf(cid),v0=cur?String(cur.owner_id):'';
   const opts=[['',t('prdOwnerNone')],...ch.map(p=>[p.id,p.name])];
@@ -83462,7 +83522,12 @@ async function _prdOwnerSave(){
   if(_prdMissing(r)){o.miss.own=true;closeConfirm();toast(t('dbPending'),'error');return;}
   if(_writeErr(r,'account owner'))return;
   const row=r&&Array.isArray(r.data)&&r.data[0];
-  if(!row){_writeErr({error:{code:'42501',message:'refused'}},'account owner');return;} // RLS answers an update or delete it turned away with no row
+  if(!row){
+    // None, with no row answered: refused, or another desk removed the owner first. Gone already is done.
+    if(!v){S._prdBusy=true;let q;try{q=await sb.from('account_owners').select('customer_id').eq('customer_id',cid).limit(1);}catch(e){q={error:e};}S._prdBusy=false;
+      if(q&&!q.error&&Array.isArray(q.data)&&!q.data.length){o.own.delete(cid);closeConfirm();_prdPaint();return;}}
+    _writeErr({error:{code:'42501',message:'refused'}},'account owner');return; // RLS answers an update or delete it turned away with no row
+  }
   if(v)o.own.set(cid,row);else o.own.delete(cid);
   closeConfirm();
   logAction(`${t('prdOwner')}: ${_fupWho({customer_id:cid})} · ${v?(row.owner_name||_prdName(v)||'—'):t('prdOwnerNone')}`,{k:'owner',e:'customer',id:cid});
@@ -83910,9 +83975,15 @@ function _ahRender(force){
 // stored on the row (matched_entry_id / matched_customer_id / match_kind); the tab only
 // joins that against S.queue so it can show the booking number and flag a size/type
 // disagreement between what the rider booked and what they just typed.
+// loadRiders(nights): after a desk action on a list already read, only those nights' rows are read and put over the
+// copy's (full review 2026-12-22). Every walk-in, link and edit used to read the whole table again, every night ever, and
+// the desk waited on it. With no nights, a night unknown, or a list not read yet, it is the whole table as before.
 let _ridersLoading=null;
-async function loadRiders(){
-  if(_ridersLoading)return _ridersLoading;
+async function loadRiders(nights){
+  const part=Array.isArray(nights)&&nights.length&&nights.every(Boolean)&&S.ridersLoaded?[...new Set(nights.map(String))]:null;
+  // a read already on its way may have left before this action's write: the nights are read after it
+  if(_ridersLoading)return part?_ridersLoading.then(()=>loadRiders(nights)):_ridersLoading;
+  let whole=false;
   _ridersLoading=(async()=>{
     try{
       await _sbReady;if(!sb)return;
@@ -83922,9 +83993,14 @@ async function loadRiders(){
       // Paged by id, the order sorted here (bug hunt 2026-11-18): paged by offset on updated_at, a row another desk changed between
       // two pages jumped to the top, already read, and was on neither page. The events heard while it read are put back on it.
       _ridersRtPend=[];
-      const r=await _pagedAll(()=>sb.from('rider_registrations').select('*').order('id'),'id');
+      const r=await _pagedAll(()=>{const q=sb.from('rider_registrations').select('*');return(part?q.in('session_id',part):q).order('id');},'id');
       if(r.error)throw r.error;
       let rows=r.data||[];
+      if(part){
+        if(!S.ridersLoaded){whole=true;return;} // the copy was dropped meanwhile (a hidden tab): read whole below
+        const got=new Set(rows.map(x=>x.id));
+        rows=(S.riders||[]).filter(x=>!part.includes(String(x.session_id||''))&&!got.has(x.id)).concat(rows);
+      }
       for(const p of _ridersRtPend||[]){
         const ev=p&&p.eventType,n=p&&p.new,o=p&&p.old;if(p&&p.errors&&p.errors.length)continue;
         if((ev==='INSERT'||ev==='UPDATE')&&n&&n.id){const i=rows.findIndex(x=>x.id===n.id);if(i>=0)rows[i]=n;else rows.push(n);}
@@ -83936,7 +84012,7 @@ async function loadRiders(){
     }catch(e){S._ridersErrAt=Date.now();console.warn('riders load failed',e);if(!S.ridersLoaded)toast(t('ridersLoadErr'),'error');}
     finally{_ridersLoading=null;_ridersRtPend=null;}
   })();
-  return _ridersLoading;
+  return _ridersLoading.then(()=>whole?loadRiders():undefined);
 }
 // One party's rows, read by its night and number (and by id, for rows without a number or just deleted), laid over the
 // list by id as an event is (_onRidersRt): a walk-in or an edit read every registration of every night, all columns,
@@ -83995,7 +84071,7 @@ function confirmRiderRemove(id){
   const r=(S.riders||[]).find(x=>String(x.id)===String(id));if(!r)return;
   confirmDialog({title:t('ridersRemoveConfirm'),body:`${_riderBadge(r)?esc(_riderBadge(r))+' - ':''}${esc(r.name)}`,confirmLabel:t('ridersRemove'),confirmClass:'btn-red',onConfirm:async()=>{
     S.riders=S.riders.filter(x=>x.id!==r.id);renderRiders(); // paint first, reconcile after
-    if(await _wr(sb.from('rider_registrations').delete().eq('id',r.id),'remove registration')){await loadRiders();renderRiders();}
+    if(await _wr(sb.from('rider_registrations').delete().eq('id',r.id),'remove registration')){await loadRiders([r.session_id]);renderRiders();}
   }});
 }
 const _RIDER_SORT={no:r=>_riderNoNum(r),badge:r=>String(r.badge||''),name:r=>String(r.name||''),height:r=>Number(r.height)||0,
@@ -84638,6 +84714,11 @@ function showRiderWalkin(){
   setTimeout(()=>{const el=document.getElementById('rw-badge');if(el)el.focus();},0);
 }
 function closeRiderWalkin(){const m=document.getElementById('rider-walkin-modal');if(m){m.style.display='none';m.innerHTML='';}S._rw=null;}
+// Close and a tap outside wait for a save in flight (full review 2026-12-22): closed mid-save, the form was gone when the
+// booking half failed or asked "same person?", so the desk saw nothing and the rider had a registration with no booking.
+function _rwCloseTap(){if(S._rw&&S._rw.saving)return;closeRiderWalkin();}
+// A save's error or question, on its form: put back if the form went meanwhile; said on a bar if another form is open.
+function _rwShow(d){if(S._rw!==d){if(S._rw){if(d.err)toast(d.err,'error');return;}S._rw=d;}renderRiderWalkin();}
 // Edit a registration: the walk-in form, pre-filled. What changes here flows to the rider's
 // booking in the queue as well (name, phone, height, bike type, and the session while they
 // are not yet checked in), so the desk's list and the roster keep describing one rider.
@@ -84673,8 +84754,8 @@ function _rwAddRider(){const d=S._rw;if(!d)return;d.riders=d.riders||[];if(d.rid
 function _rwRemoveRider(i){const d=S._rw;if(!d||!d.riders)return;const c=d.riders[i];if(c&&c.locked)return;if(c&&c.id){d.removed=d.removed||[];d.removed.push(c.id);}d.riders.splice(i,1);renderRiderWalkin();}
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_renderRiderWalkin_1(event,el,a0){_rwInput('type',a0);renderRiderWalkin()}
-function _on_renderRiderWalkin_2(event,el,a0,a1){_rwInput('company',S._rw.company===a0?'':a1);renderRiderWalkin()}
-function _on_renderRiderWalkin_3(event,el){if(event.target===el)closeRiderWalkin()}
+function _on_renderRiderWalkin_2(event,el,a0,a1){if(!S._rw||S._rw.badgeLocked)return;_rwInput('company',S._rw.company===a0?'':a1);renderRiderWalkin()}
+function _on_renderRiderWalkin_3(event,el){if(event.target===el)_rwCloseTap()}
 function _on_renderRiderWalkin_4(event,el){_nameInput(el);_rwInput('name',el.value)}
 function _on_renderRiderWalkin_5(event,el,a0){_nameInput(el);_rwRider(a0,'name',el.value)}
 function renderRiderWalkin(){
@@ -84691,7 +84772,7 @@ function renderRiderWalkin(){
   const sessOpts=(noSess?'<option value="" selected>—</option>':'')+sess.map(s=>`<option value="${esc(s.id)}"${d.session===s.id?' selected':''}>${esc(_sessLabel(s))}</option>`).join('');
   const ccOpts=_ccOpts(d.cc);
   const typeBtns=['Road','Hybrid','Mountain'].map(ty=>`<button type="button" class="toggle-btn${d.type===ty?' active':''}" aria-pressed="${(d.type===ty)?'true':'false'}" data-on-click="${_on("_on_renderRiderWalkin_1",_EV,_EL,ty)}"${d._pending?' disabled':''}>${typeLabel(ty)}</button>`).join('');
-  const coBtns=RIDER_COMPANIES.map(c=>`<button type="button" class="toggle-btn${d.company===c?' active':''}" aria-pressed="${(d.company===c)?'true':'false'}" data-on-click="${_on("_on_renderRiderWalkin_2",_EV,_EL,c,c)}">${c}</button>`).join('');
+  const coBtns=RIDER_COMPANIES.map(c=>`<button type="button" class="toggle-btn${d.company===c?' active':''}" aria-pressed="${(d.company===c)?'true':'false'}" data-on-click="${_on("_on_renderRiderWalkin_2",_EV,_EL,c,c)}"${d.badgeLocked?' disabled':''}>${c}</button>`).join('');
   m.style.display='flex';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_renderRiderWalkin_3",_EV,_EL)}"><div class="modal-box iv-mw460" role="dialog" aria-modal="true" aria-labelledby="rw-title">
     <div class="modal-title" id="rw-title">${edit?`${t('ridersEditTitle')}${d.bookingNo?` · <span class="iv-tnum">${esc(d.bookingNo)}</span>`:''}`:t('ridersWalkinTitle')}</div>
@@ -84717,7 +84798,7 @@ function renderRiderWalkin(){
       <div>${esc(t('ridersWalkinDup').replace('{0}',d.dup.queueNum).replace('{1}',d.dup.name))}</div>
       <div class="rw-dup-btns"><button type="button" class="btn-sm btn-green" data-on-click="${_on("_rwDupChoose",true)}">${t('ridersWalkinDupSame')}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on("_rwDupChoose",false)}">${t('ridersWalkinDupNew')}</button></div>
     </div>`:''}
-    <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on("closeRiderWalkin")}">${t('closeBtn')}</button>${d.retry
+    <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on("_rwCloseTap")}"${d.saving?' disabled':''}>${t('closeBtn')}</button>${d.retry
       ?`<button type="button" id="rw-submit" class="btn-primary" data-on-click="${_on("_rwRetry")}"${d.saving?' disabled':''}>${d.saving?t('pgSaving'):t('retryBtn')}</button>`
       :`<button type="button" id="rw-submit" class="btn-primary" data-on-click="${_on(edit?'saveRiderEdit':'submitRiderWalkin')}"${d.saving||d.dup||(!sess.length&&!edit)?' disabled':''}>${d.saving?t('pgSaving'):edit?t('saveBtn'):t('ridersWalkinAdd')}</button>`}</div>
   </div></div>`;
@@ -84798,13 +84879,14 @@ const RW_MOVE_ERR={checked_in:'ridersEditOnBike',on_bike:'ridersEditOnBike',dupl
 async function saveRiderEdit(){
   const d=S._rw;if(!d||!d.editId||d.saving)return;
   const r=(S.riders||[]).find(x=>String(x.id)===d.editId);if(!r){closeRiderWalkin();return;}
+  const nights=[r.session_id,d.session||r.session_id]; // the night it is on and the one it may move to: the rows read again after a write
   const v=_rwValidate(d);if(!v){renderRiderWalkin();return;}
   const {badge,name,h,phone}=v;
   // Only what changed goes over the wire: the row's guard trigger and the queue's own rules
   // then see exactly the edit, nothing else.
   const patch={};
   if(badge!==r.badge)patch.badge=badge;
-  if((d.company||null)!==(r.company||null))patch.company=d.company||null;
+  if(!d.badgeLocked&&(d.company||null)!==(r.company||null))patch.company=d.company||null; // a companion's is the party's, set on the employee's row
   if(name!==r.name)patch.name=name;
   if((phone||null)!==(r.phone||null))patch.phone=phone;
   if(h!=null&&h!==Number(r.height))patch.height=h; // a companion's blank height stays unknown
@@ -84902,9 +84984,9 @@ async function saveRiderEdit(){
     if(!md||md.ok!==true){
       d.saving=false;
       if(mv&&mv.error&&_rpcAbsent(mv.error))d.err=t('ridersMoveNeedsDb');
-      else if(mv&&mv.error){renderRiderWalkin();_writeErr(mv,'move party',()=>saveRiderEdit());return;}
+      else if(mv&&mv.error){_rwShow(d);_writeErr(mv,'move party',()=>saveRiderEdit());return;}
       else d.err=t(RW_MOVE_ERR[md&&md.error]||'ridersWalkinErr');
-      renderRiderWalkin();return;
+      _rwShow(d);return;
     }
     const from=r.session_id||'',bno=r.booking_no;
     // A row with no number (made before numbering) is a party of one: every other unnumbered row on its night is not its party
@@ -84919,7 +85001,7 @@ async function saveRiderEdit(){
     const res=await sb.from('rider_registrations').update(patch).eq('id',r.id);
     if(res.error){
       const dup=res.error.code==='23505'||/duplicate|unique/i.test(res.error.message||'');
-      d.saving=false;d.err=dup?t('ridersEditDup'):t('ridersWalkinErr');renderRiderWalkin();return;
+      d.saving=false;d.err=dup?t('ridersEditDup'):t('ridersWalkinErr');_rwShow(d);return;
     }
     await _party();
   }
@@ -84938,7 +85020,7 @@ async function saveRiderEdit(){
     }
     if(!Object.keys(p).length)continue;
     const res=await sb.from('queue_entries').update(p).eq('id',j.id);
-    if(_writeErr(res,'edit booking',()=>saveRiderEdit())){d.saving=false;renderRiderWalkin();return;}
+    if(_writeErr(res,'edit booking',()=>saveRiderEdit())){d.saving=false;_rwShow(d);return;}
     _rwBookingLanded(j.id,p);touched=true;
   }
   // The night the employee's booking is on now: the new one after a move. Settled here, from
@@ -84950,7 +85032,7 @@ async function saveRiderEdit(){
     const x=_qGet(c.id);
     if(live(x)&&x.status!=='active'){await _staffCancelNow(c.id);touched=true;} // the desk's own cancel: the place is handed on, add-ons go back, and it can be undone
     const after=_qGet(c.id);
-    if(live(after)&&after.status!=='active'){d.saving=false;d.err=t('ridersWalkinErr');renderRiderWalkin();return;} // refused: the error bar says why, Save tries again
+    if(live(after)&&after.status!=='active'){d.saving=false;d.err=t('ridersWalkinErr');_rwShow(d);return;} // refused: the error bar says why, Save tries again
     bk.cancel=bk.cancel.filter(y=>y.id!==c.id);
   }
   if(compNew.length&&!compErr){
@@ -84978,7 +85060,7 @@ async function saveRiderEdit(){
       if(tried.length){
         let got=null;
         try{const q=await sb.from('queue_entries').select('id').eq('session_id',night).in('id',tried.map(a=>a.en.id)).in('status',['waiting','waitlist','active']);if(!q.error)got=new Set((q.data||[]).map(x=>String(x.id)));}catch(_){}
-        if(!got){d.saving=false;d.err=t('ridersWalkinHalfDone');renderRiderWalkin();return;} // cannot tell yet: Save asks again
+        if(!got){d.saving=false;d.err=t('ridersWalkinHalfDone');_rwShow(d);return;} // cannot tell yet: Save asks again
         tried.forEach(a=>{if(!got.has(String(a.en.id)))delete a.en;}); // never landed: booked below
       }
       const need=bk.add.filter(a=>!a.en);
@@ -84987,7 +85069,7 @@ async function saveRiderEdit(){
         // it as the companion's own and file their booking under the employee's account.
         _wiAttempted=null; // set again by this insert only (one that returns before trying leaves nothing to look for)
         const made=await _wiInsertRiders(night,need.map(c=>({name:c.name,height:c.height,type:c.type})),'',null);
-        if(!made){const at=_wiAttempted||[];need.forEach((a,i)=>{if(at[i])a.en=at[i];});closeErrorBar();d.saving=false;d.err=t('ridersWalkinHalfDone');renderRiderWalkin();return;} // one error, in the form, and Save finishes it
+        if(!made){const at=_wiAttempted||[];need.forEach((a,i)=>{if(at[i])a.en=at[i];});closeErrorBar();d.saving=false;d.err=t('ridersWalkinHalfDone');_rwShow(d);return;} // one error, in the form, and Save finishes it
         need.forEach((a,i)=>{a.en=made[i];});
       }
       touched=true;
@@ -84999,7 +85081,7 @@ async function saveRiderEdit(){
   if(compErr){
     console.warn('companions save failed',compErr);
     const map={riders:'ridersWalkinErrRiders',rider_name:'ridersWalkinErrName',rider_name_chars:'errNameChars',rider_height:'ridersWalkinErrHeight',rider_type:'ridersWalkinErrType'};
-    d.saving=false;d.err=t(map[compErr.error]||'ridersWalkinErr');await _party((d.riders||[]).filter(c=>c.id).map(c=>c.id));renderRiderWalkin();return;
+    d.saving=false;d.err=t(map[compErr.error]||'ridersWalkinErr');await _party((d.riders||[]).filter(c=>c.id).map(c=>c.id));_rwShow(d);return;
   }
   closeRiderWalkin();
   logAction(`${t('ridersEditTitle')}: ${r.booking_no||''} ${name}`);
@@ -85138,7 +85220,7 @@ async function _rwFinish(d,res,r){
     // carry the employee's mobile, and the pick took one for the employee's and linked their registration to it.
     const pick=_rwPick(rows.filter(x=>!C.held.includes(String(x.id))&&!C.gone.includes(String(x.id))),r.name,r.phone);
     if(pick.weak&&!d.dupChoice){ // the desk decides, and this half resumes on their answer
-      d.saving=false;d.dup={queueNum:pick.entry.queueNum,name:pick.entry.name||''};renderRiderWalkin();return;
+      d.saving=false;d.dup={queueNum:pick.entry.queueNum,name:pick.entry.name||''};_rwShow(d);return;
     }
     entry=(pick.weak&&d.dupChoice==='new')?null:pick.entry;
     d._heldId=entry?entry.id:null;
@@ -85153,7 +85235,7 @@ async function _rwFinish(d,res,r){
         // error bar _wiInsertRiders raised carries a second Retry and sits over this modal's
         // footer, so it goes: one error, in the form it belongs to, with one button.
         closeErrorBar();
-        d._tried=_wiAttempted;d.saving=false;d.retry=true;d.err=t('ridersWalkinHalfDone');renderRiderWalkin();return;
+        d._tried=_wiAttempted;d.saving=false;d.retry=true;d.err=t('ridersWalkinHalfDone');_rwShow(d);return;
       }
       if(!entry)entry=created[0];
     }
@@ -85184,7 +85266,7 @@ async function _rwFinish(d,res,r){
   }
   const _link=async()=>{
     let rs;try{rs=await Promise.all(writes.map(f=>f()));}catch(e){rs=[{error:e}];}
-    if(_writeErr(rs,'link registration',_link)){await loadRiders();renderRiders();return;}
+    if(_writeErr(rs,'link registration',_link)){await loadRiders([sid]);renderRiders();return;}
     toast((res.resubmitted?t('ridersWalkinResub'):t('ridersWalkinAdded')).replace('{0}',r.name).replace('{1}',res.booking_no||''));
     await Promise.all([_ridersReadParty(sid,res.booking_no,[res.id]),created.length?loadDataLight():Promise.resolve()]);
     // The companions this registration left off (rider_register deleted their rows): their places go

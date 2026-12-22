@@ -1001,6 +1001,30 @@ test.describe('a party under one booking number', () => {
     await expect(page.locator('#rw-badge')).toBeDisabled();
     await expect(page.locator('#rw-badge')).toHaveValue('E-90');
     await expect(page.locator('#rw-name')).toHaveValue('Dana Kid');
+    // nor the company, which is the party's (full review 2026-12-22): its buttons are locked with the badge
+    const co = page.locator('#rider-walkin-modal .toggle-btn', { hasText: /^(Petromin|Petrolube|Dukan)$/ });
+    expect(await co.count()).toBeGreaterThan(1);
+    for (const b of await co.all()) await expect(b).toBeDisabled();
+    const was = await page.evaluate(`S._rw.company`);
+    await page.evaluate(`_on_renderRiderWalkin_2(null,null,'Petrolube','Petrolube')`);
+    expect(await page.evaluate(`S._rw.company`)).toBe(was);
+  });
+
+  // Full review 2026-12-22: closed while it saved, the form was gone when the booking half failed or asked a question.
+  test('the walk-in form does not close while it is saving, and a late error comes back on it', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(`showRiderWalkin()`);
+    await page.evaluate(`S._rw.saving=true;renderRiderWalkin()`);
+    const box = page.locator('#rider-walkin-modal .modal-box');
+    await expect(box.getByRole('button', { name: 'Close' })).toBeDisabled();
+    await page.evaluate(`_rwCloseTap()`);
+    await expect(box).toHaveCount(1);
+    // the form taken away under a save: its error puts it back
+    await page.evaluate(`(()=>{const d=S._rw;closeRiderWalkin();d.saving=false;d.err='Half done';_rwShow(d);})()`);
+    await expect(box).toContainText('Half done');
+    await expect(box.getByRole('button', { name: 'Close' })).toBeEnabled();
+    await box.getByRole('button', { name: 'Close' }).click();
+    await expect(box).toHaveCount(0);
   });
 });
 

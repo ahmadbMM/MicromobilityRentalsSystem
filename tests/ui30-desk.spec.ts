@@ -120,6 +120,27 @@ test.describe('@staff:bookings ui30 desk', () => {
     await expect(dlg).toHaveCount(0);
   });
 
+  // Full review 2026-12-22: a failed read counted as a read for ten minutes, with no rows, so a bike booked out for
+  // service was offered at check-in and Book service ran its overlap check on an empty list.
+  test('a failed read of the service bookings is not a read: asked again soon, and Book service waits', async ({ page }) => {
+    await boot(page, { bike_service_bookings: undefined });
+    let fail = true;
+    await page.route('**/rest/v1/bike_service_bookings*', (r) => fail
+      ? r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: 'XX000', message: 'boom' }) })
+      : r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+        body: JSON.stringify([{ id: 'sv1', bike_id: 'bk2', from_date: TODAY, to_date: IN3, reason: 'Brakes', created_by_name: 'Desk', created_at: `${TODAY}T08:00:00Z` }]) }));
+    await page.evaluate(`S._bsv=null;setStaffTab('inventory');S.invSection='bikes';S.bkStatus='all';renderInventory();renderBikes()`);
+    await expect.poll(() => page.evaluate(`!!_bsv().err`)).toBe(true);
+    expect(await page.evaluate(`_bsvOk()`)).toBe(false);
+    expect(await page.evaluate(`_bsv().miss`)).toBe(false);
+    // due again within the minute, not in ten
+    expect(await page.evaluate(`Date.now()-_bsv().at`)).toBeGreaterThan(500000);
+    fail = false;
+    await page.evaluate(`_bsvLoad()`);
+    await expect.poll(() => page.evaluate(`_bsvOk()`)).toBe(true);
+    expect(await page.evaluate(`!!_bkSvcOn('bk2')`)).toBe(true);
+  });
+
   test('without the table, Book service is not offered', async ({ page }) => {
     await boot(page, { bike_service_bookings: undefined });
     await page.route('**/rest/v1/bike_service_bookings*', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
