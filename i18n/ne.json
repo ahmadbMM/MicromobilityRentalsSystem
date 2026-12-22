@@ -783,7 +783,7 @@
   "anTargetSet": "लक्ष्य सेट गर्नुहोस्",
   "anTargetNone": "आफ्नो गति ट्र्याक गर्न मासिक राइड भाडा लक्ष्य सेट गर्नुहोस्।",
   "anTargetPrompt": "मासिक राइड भाडा लक्ष्य (SAR)?",
-  "anTargetProjEnd": "महिनाको अन्त्यसम्मको अनुमान: SAR {0}",
+  "anTargetProjEnd": "महिनाको अन्त्यसम्मको अनुमान: {0}",
   "anTargetOnPace": "गतिमा ✓",
   "anTargetBehind": "गतिभन्दा पछाडि",
   "anTrendsTitle": "प्रवृत्तिहरू",

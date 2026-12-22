@@ -783,7 +783,7 @@
   "anTargetSet": "Definir meta",
   "anTargetNone": "Defina uma meta mensal das tarifas dos passeios para acompanhar seu ritmo.",
   "anTargetPrompt": "Meta mensal das tarifas dos passeios (SAR)?",
-  "anTargetProjEnd": "Projeção para o fim do mês: SAR {0}",
+  "anTargetProjEnd": "Projeção para o fim do mês: {0}",
   "anTargetOnPace": "No ritmo ✓",
   "anTargetBehind": "Abaixo do ritmo",
   "anTrendsTitle": "Tendências",

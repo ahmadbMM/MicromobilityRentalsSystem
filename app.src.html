@@ -926,7 +926,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   anBasketTitle:'Bought together',anBasketSub:'Products that share a receipt — good bundle candidates',anBasketNone:'Not enough multi-item receipts yet.',
   anRetCurveTitle:'Retention curve',anRetCurveSub:'Share of first-time riders who came back within…',anRetWindow:'{0} days',anRetElig:'{0} of {1} riders',
   anLtvTitle:'Lifetime value by cohort',anLtvSub:'Average total spend per rider, grouped by their first-ride month',anLtvCohort:'Cohort',anLtvRiders:'Riders',anLtvAvg:'Avg LTV',
-  anTargetTitle:'Monthly ride fares target',anTargetSet:'Set target',anTargetNone:'Set a monthly ride fares target to track your pace.',anTargetPrompt:'Monthly ride fares target (SAR)?',anTargetProjEnd:'Projected month-end: SAR {0}',anTargetOnPace:'On pace ✓',anTargetBehind:'Behind pace',
+  anTargetTitle:'Monthly ride fares target',anTargetSet:'Set target',anTargetNone:'Set a monthly ride fares target to track your pace.',anTargetPrompt:'Monthly ride fares target (SAR)?',anTargetProjEnd:'Projected month-end: {0}',anTargetOnPace:'On pace ✓',anTargetBehind:'Behind pace',
   anTrendsTitle:'Trends',anTrendsSub:'Recent sessions, oldest → newest',
   anLiveTitle:'Today',anLiveSub:"Live — today's sessions",anLiveRides:'Rides today',anLiveRev:'Revenue today',anLiveActive:'On bikes now',anLiveFill:'Booked / capacity',
   anMarginTitle:'Gross margin',anMarginSub:'Product revenue minus cost of goods, for items that have a cost set',anMargin:'Margin',anGrossProfit:'Gross profit',anCogs:'Cost of goods',
@@ -1683,7 +1683,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   anBasketTitle:'تُشترى معاً',anBasketSub:'منتجات تشترك في نفس الفاتورة — مرشّحة للعروض المجمّعة',anBasketNone:'لا توجد فواتير متعددة العناصر بعد.',
   anRetCurveTitle:'منحنى الاحتفاظ',anRetCurveSub:'نسبة الركاب الجدد الذين عادوا خلال…',anRetWindow:'{0} يوم',anRetElig:'{0} من {1} راكب',
   anLtvTitle:'القيمة الدائمة حسب المجموعة',anLtvSub:'متوسط إجمالي الإنفاق لكل راكب، مجمّعاً حسب شهر أول جولة',anLtvCohort:'المجموعة',anLtvRiders:'الركاب',anLtvAvg:'متوسط القيمة',
-  anTargetTitle:'هدف أجور الجولات الشهري',anTargetSet:'تعيين الهدف',anTargetNone:'عيّن هدفًا شهريًا لأجور الجولات لتتبّع وتيرتك.',anTargetPrompt:'هدف أجور الجولات الشهري (SAR)؟',anTargetProjEnd:'المتوقع نهاية الشهر: SAR {0}',anTargetOnPace:'ضمن الوتيرة ✓',anTargetBehind:'دون الوتيرة',
+  anTargetTitle:'هدف أجور الجولات الشهري',anTargetSet:'تعيين الهدف',anTargetNone:'عيّن هدفًا شهريًا لأجور الجولات لتتبّع وتيرتك.',anTargetPrompt:'هدف أجور الجولات الشهري (SAR)؟',anTargetProjEnd:'المتوقع نهاية الشهر: {0}',anTargetOnPace:'ضمن الوتيرة ✓',anTargetBehind:'دون الوتيرة',
   anTrendsTitle:'الاتجاهات',anTrendsSub:'الجلسات الأخيرة، من الأقدم إلى الأحدث',
   anLiveTitle:'اليوم',anLiveSub:'مباشر — جلسات اليوم',anLiveRides:'جولات اليوم',anLiveRev:'إيراد اليوم',anLiveActive:'على الدراجات الآن',anLiveFill:'المحجوز / السعة',
   anMarginTitle:'هامش الربح',anMarginSub:'إيراد المنتجات ناقص تكلفة البضاعة، للعناصر التي لها تكلفة محددة',anMargin:'الهامش',anGrossProfit:'إجمالي الربح',anCogs:'تكلفة البضاعة',
@@ -9147,7 +9147,7 @@ function doLogout(silent){
 // A parked link (_openEventLink) waits for this answer: opened on the remembered session before it,
 // it was spent on a rider signed out a moment later, who then signed in to the event picker.
 let _custDoubt=true;
-async function _custSessionCheck(){
+async function _custSessionCheck(again){
   try{
     const cust=S.loggedIn||getSession();
     if(!cust||!cust.id||!cust.session_token||!sb)return;
@@ -9160,9 +9160,22 @@ async function _custSessionCheck(){
     }catch(_){}
   }finally{
     _custDoubt=false;
-    if(S.view==='landing')_openEventLink();
+    if(!again&&S.view==='landing')_openEventLink();
   }
 }
+// The check ran once, at load, and an installed app comes back from the background for days without a load: a rider
+// whose password was reset meanwhile met empty My Rides and an empty wallet with no word (full review 2026-12-22,
+// resilience-2). It runs again when the page shows or the network returns, not more often than every five minutes.
+let _custChkAt=Date.now();
+function _custRecheck(){
+  try{
+    if(document.hidden||S.view==='staff'||Date.now()-_custChkAt<300000)return;
+    try{if(localStorage.getItem('cq_staff')==='1')return;}catch(_){}
+    if(!(S.loggedIn||getSession()))return;
+    _custChkAt=Date.now();_custSessionCheck(true);
+  }catch(_){}
+}
+try{document.addEventListener('visibilitychange',_custRecheck);window.addEventListener('online',_custRecheck);}catch(_){}
 
 function prefillFromAccount(){
   if(!S.loggedIn)return;
@@ -38049,7 +38062,7 @@ function _svsQCard(it,rows,i){
   if(q.type==='text'||q.type==='long'){
     const cur=C.rv.tq[q.id]||'';
     body=`${st.words.length?`<div class="svs-words" role="group" aria-label="${esc(t('svsWordsL'))}">${st.words.map(w=>`<button type="button" class="filter-pill${cur===w.w?' active':''}" aria-pressed="${cur===w.w}" data-on-click="${_on('_svsTqWord',q.id,w.w)}"><bdi>${esc(w.w)}</bdi>${_cnt(w.n)}</button>`).join('')}</div>`:''}
-      ${st.n?`<input type="search" class="search-input svs-tq" id="svs-tq-${esc(q.id)}" aria-label="${esc(t('svsSearchAns'))}" placeholder="${esc(t('svsSearchAns'))}" value="${esc(cur)}" data-on-input="${_on('_svsTq',q.id,_EL)}">`:''}<div id="svs-tl-${esc(q.id)}">${st.n?_svsTextList(q.id):`<p class="am-meta svs-none">${esc(t('svsNoAns'))}</p>`}</div>`;
+      ${st.n?`<div class="search-wrap svs-tqw">${_artIcon('search',13)}<input type="search" class="search-input svs-tq" id="svs-tq-${esc(q.id)}" aria-label="${esc(t('svsSearchAns'))}" placeholder="${esc(t('svsSearchAns'))}" value="${esc(cur)}" data-on-input="${_on('_svsTq',q.id,_EL)}"></div>`:''}<div id="svs-tl-${esc(q.id)}">${st.n?_svsTextList(q.id):`<p class="am-meta svs-none">${esc(t('svsNoAns'))}</p>`}</div>`;
   }else{
     body=_svsChart(q,st,l);
     if(by!=='none'&&st.n){
@@ -88651,7 +88664,7 @@ function _ckLegend(items){
 // the numbers under a chart, as a table (closed until opened): one row per x, one column per series
 function _ckTable(labels,series,unit,suf){
   return`<details class="ck-tv"><summary>${esc(t('ckTable'))}</summary><div class="ck-tvw"><table data-noalign><thead><tr><th></th>${series.map(s=>`<th class="ck-num">${esc(s.n)}</th>`).join('')}</tr></thead><tbody>${
-    labels.map((l,i)=>`<tr><td>${esc(l)}</td>${series.map(s=>`<td class="ck-num">${esc(_ckFull(s.v[i],unit,suf))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+    labels.map((l,i)=>`<tr><td>${esc(l)}</td>${series.map(s=>`<td class="ck-num">${i<s.v.length?esc(_ckFull(s.v[i],unit,suf)):'&mdash;'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
 }
 // A line chart over time. series: [{vals,label,fill,dashed}] - a dashed series is a comparison and is drawn grey; the
 // others take the series colours in order. labels: one per point. opts.unitPfx ('SAR '), opts.suf ('%'), opts.h (px).
@@ -88667,11 +88680,13 @@ function _areaChart(series,labels,opts={}){
   const px=i=>(X(i)*CK_W/100).toFixed(1),py=v=>(yp(v)*CK_H/100).toFixed(1);
   const mains=sv.filter(s=>!s.cmp),wash=mains.length===1&&mains[0].fill?mains[0]:null;
   let svg=_ckGrid(nice);
-  if(wash)svg+=`<path class="ck-area ${wash.k}" d="M${px(0)},${CK_H} ${wash.v.map((v,i)=>`L${px(i)},${py(v)}`).join(' ')} L${px(n-1)},${CK_H}Z"/>`;
+  // A series may be shorter than the labels (this year's months so far): it ends at its own last point.
+  const end=s=>Math.min(n,s.v.length)-1;
+  if(wash&&wash.v.length)svg+=`<path class="ck-area ${wash.k}" d="M${px(0)},${CK_H} ${wash.v.map((v,i)=>`L${px(i)},${py(v)}`).join(' ')} L${px(end(wash))},${CK_H}Z"/>`;
   // comparisons first, so the main line runs over them
   [...sv.filter(s=>s.cmp),...mains].forEach(s=>{svg+=`<path class="ck-line ${s.k}" d="${s.v.map((v,i)=>(i?'L':'M')+px(i)+','+py(v)).join(' ')}" vector-effect="non-scaling-stroke"/>`;});
-  const last=n-1,dots=mains.map(s=>`<i class="ck-dot ${s.k}" data-cssv="${_ckPos(X(last),yp(s.v[last]))}"></i>`).join('');
-  const endLbl=mains.length?`<span class="ck-end" data-cssv="${_ckPos(X(last),yp(mains[0].v[last]))}">${esc(_ckFull(mains[0].v[last],unit,suf))}</span>`:'';
+  const dots=mains.filter(s=>s.v.length).map(s=>`<i class="ck-dot ${s.k}" data-cssv="${_ckPos(X(end(s)),yp(s.v[end(s)]))}"></i>`).join('');
+  const m0=mains.find(s=>s.v.length),endLbl=m0?`<span class="ck-end" data-cssv="${_ckPos(X(end(m0)),yp(m0.v[end(m0)]))}">${esc(_ckFull(m0.v[end(m0)],unit,suf))}</span>`:'';
   const name=sv.map(s=>s.n).filter(Boolean).join(', ');
   const data=_cssv({k:'line',l:labels.map(String),s:sv.map(s=>({n:s.n,v:s.v,k:s.k})),u:unit,f:suf});
   return`<figure class="ck ck-line" data-ck="${data}" data-cssv="${_cssv({'--ck-g':ya.gutter,'--ck-h':(opts.h||160)+'px'})}">${_ckLegend(sv)}
@@ -88780,9 +88795,9 @@ function _ckInit(){
     const top=Math.max(1,...d.s.flatMap(s=>s.v)),nice=_ckNice(top,4);
     if(d.k==='line'){
       const x=n===1?50:i/(n-1)*100,c=p.querySelector('.ck-cross');if(c){c.hidden=false;c.style.setProperty('--x',x+'%');}
-      d.s.forEach(s=>{const e=document.createElement('i');e.className='ck-hd '+s.k;e.style.setProperty('--x',x+'%');e.style.setProperty('--y',(100-(Number(s.v[i])||0)/nice.top*100)+'%');p.appendChild(e);});
+      d.s.forEach(s=>{if(i>=s.v.length)return;const e=document.createElement('i');e.className='ck-hd '+s.k;e.style.setProperty('--x',x+'%');e.style.setProperty('--y',(100-(Number(s.v[i])||0)/nice.top*100)+'%');p.appendChild(e);});
     }else{const cb=p.querySelectorAll('.ck-slot')[i];if(cb)cb.classList.add('ck-on');}
-    tip.innerHTML=`<b class="ck-tl">${esc(d.l[i])}</b>${d.s.map(s=>`<span class="ck-tr"><i class="ck-sw ${esc(s.k)}"></i><span>${esc(s.n)}</span><b>${esc(_ckFull(s.v[i],d.u,d.f))}</b></span>`).join('')}`;
+    tip.innerHTML=`<b class="ck-tl">${esc(d.l[i])}</b>${d.s.filter(s=>d.k!=='line'||i<s.v.length).map(s=>`<span class="ck-tr"><i class="ck-sw ${esc(s.k)}"></i><span>${esc(s.n)}</span><b>${esc(_ckFull(s.v[i],d.u,d.f))}</b></span>`).join('')}`;
     tip.hidden=false;
     const r=p.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
     const ax=cx!=null?cx:r.left+(d.k==='line'?(n===1?.5:i/(n-1)):(i+.5)/n)*r.width,ay=cy!=null?cy:r.top;
@@ -95085,7 +95100,7 @@ function _bdgDlgPaint(open){
     ${!_bdgOk()?_bdgStateHtml():`
     <div class="bdg-list">${rows||_emptyState(t('bdgNone'),{icon:'star'})}</div>
     <h2 class="form-title bdg-sec">${t('bdgGiveTitle')}</h2>
-    ${give.length>1?`<input type="search" id="bdg-q" class="search-input bdg-q" autocomplete="off" value="${esc(d.q||'')}" placeholder="${esc(t('bdgFind'))}" aria-label="${esc(t('bdgFind'))}" data-on-input="${_on("_bdgFind",_P("value"))}"><div id="bdg-q-none" class="am-meta" hidden>${esc(t('bdgFindNone'))}</div>`:''}
+    ${give.length>1?`<div class="search-wrap bdg-qw">${_artIcon('search',13)}<input type="search" id="bdg-q" class="search-input bdg-q" autocomplete="off" value="${esc(d.q||'')}" placeholder="${esc(t('bdgFind'))}" aria-label="${esc(t('bdgFind'))}" data-on-input="${_on("_bdgFind",_P("value"))}"></div><div id="bdg-q-none" class="am-meta" hidden>${esc(t('bdgFindNone'))}</div>`:''}
     ${give.length?`<div class="bdg-grid">${give.map(b=>`<div class="bdg-pickw" data-n="${esc(_bdgName(b).toLowerCase())}"${d.q&&!_sxHit(_bdgName(b),d.q)?' hidden':''}><button type="button" class="bdg-pick${pk.includes(b.id)?' on':''}" aria-pressed="${pk.includes(b.id)}" title="${esc(_bdgDesc(b))}" data-on-click="${_on("_bdgPick",b.id)}">${_bdgMedal(b.icon,_bdgCol(b))}<span>${esc(_bdgName(b))}</span></button>${_bdgInfoBtn(b)}</div>${_bdgInfoPanel(b)}`).join('')}</div>`:`<div class="am-meta">${t('bdgAllHeld')}</div>`}
     ${pk.length?`${one?`<div class="bdg-desc am-meta">${esc(_bdgDesc(one))}</div>`:''}<div class="form-group bdg-notef"><label for="bdg-note">${t('bdgNoteLabel')} <span class="label-hint">(${t('optionalLabel')})</span></label><input id="bdg-note" type="text" maxlength="140" value="${esc(d.note)}" placeholder="${esc(t('bdgNotePh'))}" data-on-input="${_on("_on__bdgDlg_2",_EV,_EL)}"></div>`:''}`}
     <div class="bdg-foot"><button type="button" class="btn-secondary" data-on-click="${_on("_bdgDlgClose")}">${t('closeBtn')}</button>${pk.length?`<button type="button" class="btn-primary" data-on-click="${_on("_bdgGive")}">${t(pk.length>1?'bdgGiveMany':'bdgGiveBtn')}</button>`:''}</div>
@@ -97583,7 +97598,7 @@ function _commTidy(){
     const q=_dcKey(d.q),list=D.vals.filter(e=>!q||_dcKey(e.v).includes(q)||_sxHit(e.v,d.q))
       .sort(d.sort==='az'?(a,b)=>a.v.localeCompare(b.v):(a,b)=>b.ids.length-a.ids.length||a.v.localeCompare(b.v));
     const sel=[...d.sel].filter(v=>D.vals.some(e=>e.v===v));
-    body=`<div class="dc-tools"><input id="dc-q" type="search" class="search-input" autocomplete="off" value="${esc(d.q)}" placeholder="${esc(t('ansSearch'))}" aria-label="${esc(t('ansSearch'))}" data-on-input="${_on('_dcFind',_P('value'))}">
+    body=`<div class="dc-tools"><div class="search-wrap">${_artIcon('search',13)}<input id="dc-q" type="search" class="search-input" autocomplete="off" value="${esc(d.q)}" placeholder="${esc(t('ansSearch'))}" aria-label="${esc(t('ansSearch'))}" data-on-input="${_on('_dcFind',_P('value'))}"></div>
       <select id="dc-sort" aria-label="${esc(t('sortBy'))}" data-on-change="${_on('_dcSet','sort',_P('value'))}"><option value="n"${d.sort==='n'?' selected':''}>${esc(t('ansSortMost'))}</option><option value="az"${d.sort==='az'?' selected':''}>${esc(t('ansSortAz'))}</option></select>
       ${ed?`<button type="button" id="dc-pick-go" class="btn-sm btn-primary" data-on-click="${_on('_dcPickGo')}"${sel.length?'':' disabled'}>${esc(t('ansPickName').replace('{0}',String(sel.length)))}</button>`:''}</div>
       <div id="dc-all">${_dcAllRows(list,ed)}</div>`;
@@ -97994,7 +98009,7 @@ function _renderPeople(){
   const view=simple||sub==='overview'?body:_pplView(sub,body);
   el.innerHTML=`
     <h1 class="page-title">${t('tabPeople')}</h1>
-    ${sub==='accounts'?'':`<div class="ppl-find"><input id="ppl-q" type="search" class="search-input" autocomplete="off" aria-label="${esc(t('pplFind'))}" aria-controls="ppl-res" placeholder="${esc(t('pplFind'))}" value="${esc(S._pplQ||'')}" data-on-input="${_on("_pplFind",_P("value"))}" data-on-keydown="${_on("_n6qFindKey",_EV)}"><div id="ppl-res" class="ppl-res">${_pplFindRes()}</div></div>`}
+    ${sub==='accounts'?'':`<div class="ppl-find"><div class="search-wrap">${_artIcon('search',13)}<input id="ppl-q" type="search" class="search-input" autocomplete="off" aria-label="${esc(t('pplFind'))}" aria-controls="ppl-res" placeholder="${esc(t('pplFind'))}" value="${esc(S._pplQ||'')}" data-on-input="${_on("_pplFind",_P("value"))}" data-on-keydown="${_on("_n6qFindKey",_EV)}"></div><div id="ppl-res" class="ppl-res">${_pplFindRes()}</div></div>`}
     ${simple?'':`${nav}${subNav}
     ${sub==='overview'?_natNewBox():''}
     <div class="cmy-mt14">${view}</div>`}`;
@@ -98468,7 +98483,7 @@ function _hpStaffHtml(){
       ${can?`<select class="hp-sel" aria-label="${esc(t('hpStepFor').replace('{0}',nm))}" data-on-change="${_on('_hpSet',c.id,_P('value'))}">${HP_STEP_KEYS.map((k,i)=>`<option value="${i}"${i===s?' selected':''}>${esc(t(k))}</option>`).join('')}</select>`
         :`<span class="am-meta hp-step-ro">${esc(t(HP_STEP_KEYS[s]))}</span>`}</div>`;}).join('');
   return`<div class="form-section" id="hp-staff"><h2 class="form-title">${t('hpTitle')}</h2><div class="cmy-am-sub">${t('hpSub')}</div>
-    <div class="form-group"><label for="hp-q">${t('ttSearch')}</label><input id="hp-q" type="text" class="search-input" value="${esc(S._hpQ||'')}" data-on-input="${_on('_hpQInput',_P('value'))}"></div>
+    <div class="form-group"><label for="hp-q">${t('ttSearch')}</label><div class="search-wrap">${_artIcon('search',13)}<input id="hp-q" type="text" class="search-input" autocomplete="off" placeholder="${esc(t('ttSearch'))}" value="${esc(S._hpQ||'')}" data-on-input="${_on('_hpQInput',_P('value'))}"></div></div>
     <div class="tg-holders">${rows||_emptyState(t(find?'commAddNoMatch':'hpNone'))}
     ${list.length>cap?`<div class="cmy-more"><button type="button" class="btn-secondary" data-on-click="${_on('_hpMore')}">${t('amShowMore').replace('{0}',String(Math.min(list.length-cap,100)))}</button></div>`:''}</div></div>`;
 }
@@ -98568,7 +98583,7 @@ function _ttHoldersHtml(x){
   const give=q.length>=2&&!x.retired?(S.customers||[]).filter(c=>!ids.has(String(c.id))&&hit(c)&&_ttIsMember(c.id)).slice(0,8).map(c=>`<div class="tg-row tg-give">${who(c,c.phone?_pii('phone',c.phone,c.id):_pii('email',c.email,c.id))}
       <button type="button" class="btn-sm btn-primary" data-on-click="${_on('_ttGive',c.id,x.id)}">${t('ttGive')}</button></div>`).join(''):'';
   return`<div class="tg-holders">
-    ${x.retired?'':`<div class="form-row"><div class="form-group"><label for="tt-q">${t('ttSearch')}</label><input id="tt-q" type="text" class="search-input" value="${esc(S._ttQ||'')}" data-on-input="${_on('_ttQInput',_P('value'))}"></div>
+    ${x.retired?'':`<div class="form-row"><div class="form-group"><label for="tt-q">${t('ttSearch')}</label><div class="search-wrap">${_artIcon('search',13)}<input id="tt-q" type="text" class="search-input" autocomplete="off" placeholder="${esc(t('ttSearch'))}" value="${esc(S._ttQ||'')}" data-on-input="${_on('_ttQInput',_P('value'))}"></div></div>
     <div class="form-group"><label for="tt-until">${t('ttLastDay')}</label><input id="tt-until" type="date" value="${esc(S._ttUntil||'')}" data-on-input="${_on('_ttUntilInput',_P('value'))}"></div></div>`}
     ${give?`<div class="tg-sub">${t('tgGiveTo')}</div>${give}`:''}
     <div class="tg-sub">${t('amHolders').replace('{0}',String(held.length))}</div>
@@ -99569,7 +99584,7 @@ async function _acSquadDel(id){
 }
 // ── photos
 function _acPhotosHtml(){
-  const card=p=>`<div class="tg-row ac-photo" data-photo="${esc(p.id)}"><img class="ac-img" data-acph="${esc(p.id)}" alt="${esc(p.caption||'')}">
+  const card=p=>`<div class="tg-row ac-photo" data-photo="${esc(p.id)}"><img class="ac-img" data-acph="${esc(p.id)}"${p.status==='pending'?' data-acnow':''} alt="${esc(p.caption||'')}">
       <span class="tg-who"><strong>${esc(_acName(p.customer_id))}</strong><small>${esc(p.caption||'')}</small>${p.reported_at?`<small class="ac-rep">${t('acReported')}</small>`:''}</span>
       ${p.status==='pending'?`<button type="button" class="btn-sm btn-primary" data-on-click="${_on('_acPhotoOk',p.id)}">${t('acApprove')}</button>`:''}
       ${_acSureBtn('ph'+p.id,t('acReject'),'_acPhotoNo',p.id)}</div>`;
@@ -99577,20 +99592,31 @@ function _acPhotosHtml(){
   setTimeout(_acImgs,0);
   return`<div class="tg-sub">${t('acWaiting')} (${wait.length})</div>${wait.map(card).join('')||_emptyState(t('acNone'))}<div class="tg-sub">${t('acOnWall')} (${live.length})</div>${live.map(card).join('')||_emptyState(t('acNone'))}`;
 }
-async function _acImgs(){
+// A picture is up to 390 KB (full review 2026-12-22, perf-egress-5: every tile was read on every open, one request
+// each, the whole wall included). The Waiting ones are read at once, a few per request; a picture on the wall is read
+// when its tile comes into view. A repaint draws the tiles again with no picture: the ones already read go back on at once.
+let _acImgIo=null;const _acImgGo=new Set();
+function _acImgPut(){const M=S._acImg||{};for(const el of document.querySelectorAll('img[data-acph]')){const v=M[el.getAttribute('data-acph')];if(v&&/^data:image\/jpeg;/.test(v)&&!el.getAttribute('src'))el.src=v;}}
+async function _acImgRead(ids){
+  const M=S._acImg=S._acImg||{};
+  ids=[...new Set(ids)].filter(id=>id&&!(id in M)&&!_acImgGo.has(id));
+  for(let i=0;i<ids.length;i+=6){
+    const part=ids.slice(i,i+6);part.forEach(id=>_acImgGo.add(id));
+    let r;try{r=await sb.from('hub_photos').select('id,img').in('id',part);}catch(e){r=null;}
+    part.forEach(id=>_acImgGo.delete(id));
+    if(r&&!r.error){const got=new Map((r.data||[]).map(x=>[String(x.id),x.img||'']));part.forEach(id=>{M[id]=got.get(String(id))||'';});_acImgPut();} // a failed read is not kept: the next pass asks again
+  }
+}
+function _acImgs(){
   S._acImg=S._acImg||{};
-  // A repaint draws the tiles again with no picture: the ones already read go back on at once, and a pass still
-  // reading runs once more when it ends, for the tiles it did not see (they stayed blank until the next repaint).
-  for(const el of document.querySelectorAll('img[data-acph]')){const v=S._acImg[el.getAttribute('data-acph')];if(v&&/^data:image\/jpeg;/.test(v)&&!el.getAttribute('src'))el.src=v;}
-  if(S._acImgBusy){S._acImgAgain=true;return;}S._acImgBusy=true;
-  try{
-    for(const el of [...document.querySelectorAll('img[data-acph]')]){
-      const id=el.getAttribute('data-acph');
-      if(!(id in S._acImg)){let r;try{r=await sb.from('hub_photos').select('img').eq('id',id).maybeSingle();}catch(e){r=null;}if(r&&!r.error)S._acImg[id]=(r.data&&r.data.img)||'';} // a failed read is not kept: the next pass asks again
-      const now=document.querySelector(`img[data-acph="${CSS.escape(id)}"]`);
-      if(now&&S._acImg[id]&&/^data:image\/jpeg;/.test(S._acImg[id]))now.src=S._acImg[id];
-    }
-  }finally{S._acImgBusy=false;if(S._acImgAgain){S._acImgAgain=false;setTimeout(_acImgs,0);}}
+  _acImgPut();
+  if(_acImgIo){try{_acImgIo.disconnect();}catch(e){}_acImgIo=null;}
+  const els=[...document.querySelectorAll('img[data-acph]')].filter(el=>!(el.getAttribute('data-acph') in S._acImg));
+  const lazy=window.IntersectionObserver?els.filter(el=>!el.hasAttribute('data-acnow')):[];
+  _acImgRead(els.filter(el=>!lazy.includes(el)).map(el=>el.getAttribute('data-acph')));
+  if(!lazy.length)return;
+  const io=_acImgIo=new IntersectionObserver(es=>{const ids=[];es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);ids.push(e.target.getAttribute('data-acph'));}});if(ids.length)_acImgRead(ids);},{rootMargin:'200px'});
+  lazy.forEach(el=>io.observe(el));
 }
 async function _acPhotoOk(id){
   const r=await sb.from('hub_photos').update({status:'approved',reported_at:null,report_reason:null,decided_by:(_opName()||'Staff').slice(0,60),decided_at:new Date().toISOString()}).eq('id',id);
@@ -99609,11 +99635,20 @@ function _acWelcomeHtml(){
   const byId=new Map((S.customers||[]).map(c=>[c.id,c]));
   const fresh=(S.customerTags||[]).filter(ct=>ct.tag_id==='tag_saturday'&&_tagActive(ct)&&Number(ct.added_at)>from).map(ct=>byId.get(ct.customer_id)).filter(Boolean);
   const buddy=cid=>(S._ac.welcome.find(w=>w.customer_id===cid)||{}).buddy_id||'';
-  // Each member's <option> is built once and reused in every new member's list (was one full tag scan per member).
-  const opts=members.map(m=>`<option value="${esc(m.id)}">${esc(m.name||'—')}</option>`);
-  const list=c=>{const b=buddy(c.id);return members.map((m,i)=>m.id===c.id?'':m.id===b?`<option value="${esc(m.id)}" selected>${esc(m.name||'—')}</option>`:opts[i]).join('');};
+  // A closed list holds its own buddy alone; every member is written into it when it is first touched (_acBudFill).
+  // Each new member's list held every member, so a big intake drew new members x members options on every repaint
+  // (full review 2026-12-22, app72-8).
+  _acBudList=members;const isM=new Set(members.map(m=>m.id));
+  const list=c=>{const b=buddy(c.id),m=b&&b!==c.id&&isM.has(b)?byId.get(b):null;return m?`<option value="${esc(m.id)}" selected>${esc(m.name||'—')}</option>`:'';};
   return`<div class="tg-sub">${t('acNewMembers')}</div>`+(fresh.map(c=>`<div class="tg-row" data-new="${esc(c.id)}"><span class="tg-who"><strong>${esc(c.name||'—')}</strong></span>
-    <select aria-label="${esc(t('acBuddy'))}" data-on-change="${_on('_acBuddySet',c.id,_P('value'))}"><option value="">${t('acNoBuddy')}</option>${list(c)}</select></div>`).join('')||_emptyState(t('acNone')));
+    <select aria-label="${esc(t('acBuddy'))}" data-acbud="${esc(c.id)}" data-on-focus="${_on('_acBudFill',_EL)}" data-on-mousedown="${_on('_acBudFill',_EL)}" data-on-change="${_on('_acBuddySet',c.id,_P('value'))}"><option value="">${t('acNoBuddy')}</option>${list(c)}</select></div>`).join('')||_emptyState(t('acNone')));
+}
+let _acBudList=[];
+function _acBudFill(sel){
+  if(!sel||sel.tagName!=='SELECT'||sel._acOn)return;sel._acOn=1;
+  const me=sel.getAttribute('data-acbud'),cur=sel.value;
+  sel.innerHTML=`<option value="">${t('acNoBuddy')}</option>`+_acBudList.map(m=>m.id===me?'':`<option value="${esc(m.id)}">${esc(m.name||'—')}</option>`).join('');
+  sel.value=cur;
 }
 async function _acBuddySet(cid,bid){
   if(!bid){const r=await sb.from('member_welcome').delete().eq('customer_id',cid);if(_writeErr(r,'clear buddy'))return;S._ac.welcome=S._ac.welcome.filter(w=>w.customer_id!==cid);return;}
@@ -100052,7 +100087,7 @@ function bikeHealthSection(rows){
       <div class="analytics-bar-value">${tagN[k]}</div></div>`).join('')}</div>`:'';
   const bySess=new Map();
   done.forEach(e=>{const k=String(e.sessionDate||e.sessionId||'').slice(0,10);if(!k)return;let r=bySess.get(k);if(!r)bySess.set(k,r={k,n:0,rated:0,exp:0,expN:0,bike:0,bikeN:0,low:0});r.n++;
-    if(e.ratingExp||e.ratingBike)r.rated++;if(e.ratingExp){r.exp+=e.ratingExp;r.expN++;if(_rgLowest(e)<=4)r.low++;}if(e.ratingBike){r.bike+=e.ratingBike;r.bikeN++;}});
+    if(e.ratingExp||e.ratingBike)r.rated++;if(e.ratingExp){r.exp+=e.ratingExp;r.expN++;if(_rgLowest(e)<=RG_LOW)r.low++;}if(e.ratingBike){r.bike+=e.ratingBike;r.bikeN++;}});
   const sessRows=[...bySess.values()].filter(r=>r.rated).sort((a,b)=>b.k.localeCompare(a.k)).slice(0,40);
   const bySessCard=sessRows.length?`<div class="chart-card an-bysess-card an-mt14">
     <div class="chart-card-title">${t('anBySessionTitle')}</div><div class="chart-card-sub">${t('anBySessionSub')}</div>
@@ -100639,6 +100674,8 @@ function _anMonthForecast(allSess,allQ,now){
   const mq=(allQ||[]).filter(e=>ids.has(e.sessionId));
   const md=mq.filter(_isRide);
   const rides=md.length,rev=_revenueOf(md);
+  // Collected so far, as the Collected tile and its target pill count it: every paid row of the month's sessions to today.
+  const soFar=new Set(ms.filter(s=>ds(s)<=td).map(s=>s.id)),coll=_revenueOf(mq.filter(e=>soFar.has(e.sessionId)));
   const booked=mq.filter(e=>upIds.has(e.sessionId)&&(e.status==='waiting'||e.status==='active')&&!_isRide(e));
   const bookedRev=_amountOf(booked.filter(_anYOurs));
   const held=new Set(md.filter(e=>!upIds.has(e.sessionId)).map(e=>e.sessionId)).size;
@@ -100648,7 +100685,7 @@ function _anMonthForecast(allSess,allQ,now){
   const byS=new Map();mq.forEach(e=>{if(upIds.has(e.sessionId)){let a=byS.get(e.sessionId);if(!a)byS.set(e.sessionId,a=[]);a.push(e);}});
   const upCap=up.reduce((a,s)=>a+_placesCap(s),0),upTaken=up.reduce((a,s)=>a+_placesTaken(s,byS.get(s.id)||[]),0);
   const upBooked=booked.length;
-  return{rides,rev:Math.round(rev),projRides:rides+upBooked+walkins,projRev:Math.round(rev+bookedRev+walkRev),elapsed,days,
+  return{rides,rev:Math.round(rev),coll:Math.round(coll),projRides:rides+upBooked+walkins,projRev:Math.round(rev+bookedRev+walkRev),elapsed,days,
     booked:upBooked,bookedRev:Math.round(bookedRev),walkins,walkRev,upSess:up.length,upCap,
     upFill:upCap?Math.round(Math.min(upTaken,upCap)/upCap*100):0,upFillProj:upCap?Math.round(Math.min(upTaken+walkins,upCap)/upCap*100):0};
 }
@@ -100771,7 +100808,8 @@ function _anMonthsView(){
     return`<tr><td class="an-td-date">${esc(_anMonthLbl(r.month))}</td><td>${r.rides} ${ly?yo(r.rides,ly.rides):''}</td><td>${r.riders}</td><td>${_money(r.rev_rides)} ${ly?yo(r.rev_rides,ly.rev_rides):''}</td><td>${_money(r.rev_sales)}</td><td>${r.noshows}</td><td>${r.cancellations}</td><td>${occ}%</td></tr>`;}).join('');
   const ty=todayStr().slice(0,4),mo=Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0'));
   const val=(y,m)=>{const r=by.get(y+'-'+m);return r?Math.round(r.rev_rides+r.rev_sales):0;};
-  const chart=_areaChart([{vals:mo.map(m=>val(ty,m)),color:_thc('--green','#03ff89'),label:ty,fill:true},{vals:mo.map(m=>val(String(ty-1),m)),color:'rgba(var(--tint-rgb),.35)',label:String(ty-1),fill:false,dashed:true}],
+  const tm=todayStr().slice(0,7); // this year's line stops at the running month: the months to come were drawn as 0 SAR
+  const chart=_areaChart([{vals:mo.filter(m=>ty+'-'+m<=tm).map(m=>val(ty,m)),color:_thc('--green','#03ff89'),label:ty,fill:true},{vals:mo.map(m=>val(String(ty-1),m)),color:'rgba(var(--tint-rgb),.35)',label:String(ty-1),fill:false,dashed:true}],
     mo.map(m=>{try{return _fmtD(new Date(ty+'-'+m+'-15T12:00:00Z'),{month:'short',timeZone:'UTC'});}catch(_){return m;}}),{unitPfx:'SAR '}); // the month alone: cutting the year off left "out. de" in Portuguese
   return`<div class="analytics-section-title">${t('anNavMonths')}</div><div class="page-sub">${t('anMoSub')}</div>${_anYKindOn()?`<div class="an-fc-note an-kind-note">${t('anKindSrvNote')}</div>`:''}
     <div class="chart-card"><div class="chart-card-title">${t('anMoChart').replace('{0}',ty).replace('{1}',String(ty-1))}</div>${chart}</div>
@@ -100796,7 +100834,7 @@ const RP2_AREAS=[['rides','rp2Rides'],['money','rp2Money'],['people','rp2People'
 // [id, area, its name now, its section, the session it needs ('' none; any / sat / run / race / ptn), open(sid), 1 when open
 // draws the report at once (no builder or section to make it in first: its PDF button saves it straight away, _rp2Run)]
 function _rp2Cat(){
-  const sess=(sid,then)=>{if(!_deskTabOk('queue')){toast(t('adminOnlyMsg'),'error');return;}S.sfSession=sid;if(S.staffTab!=='queue')setStaffTab('queue');return then();}; // an account without Bookings: setStaffTab bounces it, and the report must not open after
+  const sess=(sid,then)=>{if(!_deskTabOk('queue')){toast(t('adminOnlyMsg'),'error');return;}S.sfSession=sid;if(S.staffTab!=='queue')setStaffTab('queue',{sid});return then();}; // {sid}: opening Bookings goes back to the current session, and the report printed that one, not the one picked // an account without Bookings: setStaffTab bounces it, and the report must not open after
   return[
     ['session','rides',()=>t('printReportTitle'),'queue','any',sid=>sess(sid,()=>showPrintReportOptions())],
     ['roster','rides',()=>t('rp2Roster'),'queue','sat',sid=>sess(sid,()=>showPrintReportOptions())],
@@ -100848,7 +100886,9 @@ function _rp2Run(id,pdf,btn){
   const c=_rp2Cat().find(x=>x[0]===id);if(!c)return;
   if(!_rp2Ok(c)){toast(t('adminOnlyMsg'),'error');return;}
   let sid='';
-  if(c[4]){const sel=document.getElementById('rp2-s-'+id);sid=sel&&sel.value||'';if(!sid){toast(t('rp2Pick'),'info');return;}}
+  // The tapped card's own list: a favourite is drawn twice on All (Favourites, then its area), and the first card's
+  // list answered for both (full review 2026-12-22, app73-1).
+  if(c[4]){const card=btn&&btn.closest?btn.closest('.rp2-card'):null,sel=(card&&card.querySelector('.rp2-pick select'))||document.getElementById('rp2-s-'+id);sid=sel?sel.value||'':(_rp2().pick||{})[id]||'';if(!sid){toast(t('rp2Pick'),'info');return;}}
   S._rxAuto=null; // Open shows its report, whatever an earlier PDF button was waiting for
   if(!pdf){c[5](sid);return;}
   // PDF (the user, 2026-11-20: "in reports page add a download pdf button besides each open button", then "call it pdf
@@ -100894,16 +100934,19 @@ async function _rp2Reprint(id){
 }
 function _rp2Me(){try{return localStorage.getItem('cq_role_uid')||'';}catch(_){return'';}}
 // The session picked in a card, kept: the body is drawn again when the history or the automatic ones come in.
-function _rp2Pick(id,v){const R=_rp2();(R.pick||(R.pick={}))[id]=String(v||'');}
+function _rp2Pick(id,v){
+  const R=_rp2();v=String(v||'');(R.pick||(R.pick={}))[id]=v;
+  document.querySelectorAll('#rp2-body .rp2-card .rp2-pick select').forEach(s=>{if(s.closest('.rp2-card').getAttribute('data-rp2')===id&&s.value!==v){s.value=v;_spkSync(s);}}); // the same report's other card (Favourites and its area)
+}
 function _rp2Name(id){const c=_rp2Cat().find(k=>k[0]===id);return c?c[2]():id;}
-function _rp2Card(c,fav){
+function _rp2Card(c,fav,top){
   const on=fav.has(c[0]),list=c[4]?_rp2Sessions(c[4]):null,pk=(_rp2().pick||{})[c[0]]||'',off=list&&!list.length?' disabled':'';
-  const pick=list?(list.length?_spk(`<select id="rp2-s-${c[0]}" class="filter-select" aria-label="${esc(t('rp2Pick'))}" data-on-change="${_on('_rp2Pick',c[0],_P('value'))}"><option value="">${esc(t('rp2Pick'))}</option>${list.map(s=>`<option value="${esc(s.id)}"${pk&&String(s.id)===pk?' selected':''}>${esc(_sessLabel(s))}</option>`).join('')}</select>`):`<span class="rp2-none">${esc(t('rp2NoSess'))}</span>`):'';
+  const pick=list?(list.length?_spk(`<select id="rp2-s${top?'f':''}-${c[0]}" class="filter-select" aria-label="${esc(t('rp2Pick'))}" data-on-change="${_on('_rp2Pick',c[0],_P('value'))}"><option value="">${esc(t('rp2Pick'))}</option>${list.map(s=>`<option value="${esc(s.id)}"${pk&&String(s.id)===pk?' selected':''}>${esc(_sessLabel(s))}</option>`).join('')}</select>`):`<span class="rp2-none">${esc(t('rp2NoSess'))}</span>`):'';
   return`<div class="rp2-card" data-rp2="${c[0]}">
     <div class="rp2-ch"><b class="rp2-nm">${esc(c[2]())}</b>${REPORT_MONEY[c[0]]?`<span class="rp2-tag">${esc(t('rp2AdminTag'))}</span>`:''}<button type="button" class="rp2-fav" aria-pressed="${on}" aria-label="${esc(t(on?'rp2FavOff':'rp2FavOn'))}" data-on-click="${_on('_rp2Fav',c[0])}">${_artIcon('star',15)}</button></div>
     <span class="rp2-where">${esc(t(SECTION_KEY[c[3]]||'tabReports'))}</span>
     ${pick?`<div class="rp2-pick">${pick}</div>`:''}
-    <div class="rp2-acts"><button type="button" class="btn-sm btn-secondary rp2-go"${off} aria-label="${esc(t('rp2OpenA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0])}">${esc(t('rp2Open'))}</button><button type="button" class="btn-sm btn-secondary rp2-pdf"${off} aria-label="${esc(t('rp2PdfA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],1,_EL)}">${_artIcon('download',12)} PDF</button></div></div>`;
+    <div class="rp2-acts"><button type="button" class="btn-sm btn-secondary rp2-go"${off} aria-label="${esc(t('rp2OpenA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],0,_EL)}">${esc(t('rp2Open'))}</button><button type="button" class="btn-sm btn-secondary rp2-pdf"${off} aria-label="${esc(t('rp2PdfA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],1,_EL)}">${_artIcon('download',12)} PDF</button></div></div>`;
 }
 function _rp2HistHtml(n){
   const R=_rp2();
@@ -100919,7 +100962,7 @@ function renderReports(){
   const el=document.getElementById('tab-reports');if(!el)return;
   const R=_rp2();if(S._rp2Want){R.area=S._rp2Want;R.q='';S._rp2Want='';}_rp2LogLoad(false);if(isAdmin())_rpiLoad(false); // the bell's close-out opens the automatic ones
   el.innerHTML=`${_secHead(t('tabReports'),t('rp2Sub'),'','rp2-head')}
-    <div class="rp2-bar"><label class="rp2-q"><span class="sr-only">${t('rp2Search')}</span><input type="search" id="rp2-q" class="search-input" placeholder="${esc(t('rp2Search'))}" value="${esc(R.q)}" data-on-input="${_on('_rp2Search',_P('value'))}"></label>
+    <div class="rp2-bar"><label class="rp2-q search-wrap"><span class="sr-only">${t('rp2Search')}</span>${_artIcon('search',13)}<input type="search" id="rp2-q" class="search-input" placeholder="${esc(t('rp2Search'))}" value="${esc(R.q)}" data-on-input="${_on('_rp2Search',_P('value'))}"></label>
       <div class="filter-row rp2-areas sec-tabs" role="group" aria-label="${esc(t('rp2Areas'))}">${[['all','filterAll'],...RP2_AREAS,...(isAdmin()?[['auto','rp2Auto']]:[]),['hist','rp2Hist']].map(([k,l])=>`<button type="button" class="filter-pill${R.area===k?' active':''}" aria-pressed="${R.area===k}" data-on-click="${_on('_rp2Set','area',k)}">${t(l)}</button>`).join('')}</div></div>
     <div id="rp2-body"></div>`;
   _rp2Paint();
@@ -100928,13 +100971,13 @@ function _rp2Paint(keepFocus){
   const h=document.getElementById('rp2-body');if(!h)return;
   const R=_rp2(),q=R.q.trim().toLocaleLowerCase(),fav=new Set(_pref('state.repfav',[])||[]);
   const cat=_rp2Cat().filter(_rp2Ok).filter(c=>!q||_sxHit([c[2](),t(SECTION_KEY[c[3]]||'')],q));
-  const grid=list=>`<div class="rp2-grid">${list.map(c=>_rp2Card(c,fav)).join('')}</div>`;
+  const grid=(list,top)=>`<div class="rp2-grid">${list.map(c=>_rp2Card(c,fav,top)).join('')}</div>`;
   let out='';
   if(R.area==='hist')out=`<h2 class="rp2-h">${t('rp2Hist')}</h2>${_rp2HistHtml()}`;
   else if(R.area==='auto')out=_rpiInboxHtml();
   else{
     if(R.area==='all'&&!q){
-      const f=cat.filter(c=>fav.has(c[0]));if(f.length)out+=`<h2 class="rp2-h">${t('rp2Fav')}</h2>${grid(f)}`;
+      const f=cat.filter(c=>fav.has(c[0]));if(f.length)out+=`<h2 class="rp2-h">${t('rp2Fav')}</h2>${grid(f,1)}`;
       const me=_rp2Me(),mine=(R.log||[]).filter(x=>me&&x.by_user===me).slice(0,5);
       if(mine.length)out+=`<h2 class="rp2-h">${t('rp2Recent')}</h2><ul class="rp2-recent">${mine.map(x=>`<li><button type="button" class="rp2-rc" data-on-click="${_on('_rp2Reprint',x.id)}"><b>${esc(_rp2Name(x.report))}</b><span>${esc(x.title||'')}</span><bdi>${esc(x.no)}</bdi></button></li>`).join('')}</ul>`;
     }
@@ -100996,12 +101039,13 @@ function _bprPrice(s,ty){
 // The places a session keeps for one size of a type, when it counts sizes (the size grid, or the bikes picked); else null.
 function _bprSizePlaces(s,ty,z){
   const sl=parseSlots(s.bike_slots)||{},base=PREMIUM_TIERS[ty]||ty;
-  if(Array.isArray(sl._bikes))return sl._bikes.map(id=>bikeById(id)).filter(b=>b&&_bkSlotType(b)===ty&&(z==='Kids'||b.size===z)).length;
+  // A carbon bike is a Road bike with a carbon frame, not a type of its own (full review 2026-12-22, app73-3).
+  if(Array.isArray(sl._bikes))return sl._bikes.map(id=>bikeById(id)).filter(b=>b&&(ty!==base?_bkSlotType(b)===base&&b.frame_type==='Carbon':_bkSlotType(b)===ty)&&(z==='Kids'||b.size===z)).length;
   const v=sl[ty]||(ty!==base?null:sl[base]);return v&&typeof v==='object'?Number(v[z])||0:null;
 }
 // The fleet's bikes of a type and size: [in the fleet (not retired or missing), available now].
 function _bprFleet(ty,z){
-  const base=PREMIUM_TIERS[ty]||ty,L=(S.bikes||[]).filter(b=>b&&(_bkIs(b,ty)||_bkIs(b,base))&&(!z||z==='Kids'&&ty==='Kids'||b.size===z)&&b.status!=='retired'&&b.status!=='missing');
+  const base=PREMIUM_TIERS[ty]||ty,L=(S.bikes||[]).filter(b=>b&&(ty!==base?_bkIs(b,base)&&b.frame_type==='Carbon':_bkIs(b,ty))&&(!z||z==='Kids'&&ty==='Kids'||b.size===z)&&b.status!=='retired'&&b.status!=='missing');
   return[L.length,L.filter(b=>b.status==='available').length];
 }
 function _bprStatus(s){return t(s.status==='open'?'statusOpen':s.status==='full'?'statusFull':'statusClosed');}
@@ -101115,7 +101159,10 @@ function _bprCsv(){
 function _bprOpen(){S._bprOn=1;_bprPaint();}
 function _bprClose(){S._bprOn=0;_closePrintOpts();}
 function _bprBd(ev,el){if(ev.target===el)_bprClose();}
-function _bprSet(k,v){const o=_bprOpts();if(['live','closed','own'].includes(k))o[k]=o[k]?0:1;else o[k]=String(v==null?'':v);_bprSave();_bprPaint();}
+function _bprSet(k,v){const o=_bprOpts();if(['live','closed','own'].includes(k))o[k]=o[k]?0:1;else o[k]=String(v==null?'':v);
+  // Dates and Upcoming / Past are one choice: both were applied while the heading printed the dates alone (app73-2).
+  if((k==='from'||k==='to')&&o[k])o.when='all';else if(k==='when'&&o.when!=='all')o.from=o.to='';
+  _bprSave();_bprPaint();}
 function _bprTog(kind,k){const A=_bprOpts()[kind],i=A.indexOf(k);if(i<0)A.push(k);else A.splice(i,1);_bprSave();_bprPaint();}
 function _bprReset(){S._bprO=_bprDefaults();_bprSave();_bprPaint();}
 function _bprPaint(){
@@ -101281,6 +101328,9 @@ function _rpiN(o,k){return Number(o&&o[k])||0;}
 // review, 2026-10-28, S08-analytics-03.
 function _mnyUnk(o,f,c,h){return Math.max(0,Math.round((_rpiN(o,f)-_rpiN(o,c)-_rpiN(o,h))*100)/100);}
 // The report's lines, [label, value, warn] - the one source for the screen, the paper and the WhatsApp text.
+// A session's time reads the same on all three: its start, on the 12-hour clock (the paper and WhatsApp printed the
+// stored "18:00 - 20:00"; full review 2026-12-22, app74-7).
+function _rpiTime(r){return r&&r.time?fmt12h(String(r.time).split(' - ')[0]):'';}
 function _rpiLines(x){
   const d=x.data||{},T=d.totals||{},n=k=>_rpiN(T,k),m=v=>_money(v,_NOISO),unk=_mnyUnk(T,'rev_rides','rev_card','rev_cash');
   if(x.kind==='month_bill'){ // one line per company: its rides and what to bill; then the rides that carry none
@@ -101310,7 +101360,7 @@ function _rpiDayName(iso){try{return _fmtD(new Date(iso+'T12:00:00Z'),{timeZone:
 // The days name the fares with no method as the totals line does: with the wallet on, wallet money is in them too.
 function _rpiText(x){
   const L=[`MicroMobility - ${_rpiTitle(x)}`,..._rpiLines(x).map(([l,v])=>`• ${l}: ${v}`)];
-  _rpiSessLines(x).forEach(r=>L.push(`- ${r.title||''}${r.time?' '+r.time:''}: ${_rpiN(r,'rides')}/${_rpiN(r,'capacity')} · ${t('statusNoshow')} ${_rpiN(r,'noshows')}`));
+  _rpiSessLines(x).forEach(r=>L.push(`- ${r.title||''}${r.time?' '+_rpiTime(r):''}: ${_rpiN(r,'rides')}/${_rpiN(r,'capacity')} · ${t('statusNoshow')} ${_rpiN(r,'noshows')}`));
   const dd=_rpiDays(x),dm=_rpiDayMoney(dd);
   dd.forEach(d=>{const u=_mnyUnk(d,'fares','fares_card','fares_cash');L.push(`- ${_rpiDayName(d.date)}: ${t('anTotalRides')} ${_rpiN(d,'rides')}${dm?` · ${_money(_rpiDayTot(d),_NOISO)} (${t('repCard')} ${_money(_rpiN(d,'fares_card')+_rpiN(d,'sales_card'),_NOISO)}, ${t('repCash')} ${_money(_rpiN(d,'fares_cash')+_rpiN(d,'sales_cash'),_NOISO)}${u>0?`, ${t(_cwOk()?'cwMnyUnknown':'mnyUnknown')} ${_money(u,_NOISO)}`:''})`:''}`);});
   return L.join('\n');
@@ -101325,7 +101375,7 @@ function _rpiDaysHtml(x){
 function _rpiDetailHtml(x){
   const lines=_rpiLines(x).map(([l,v,w])=>`<div class="rpi-line${w?' rpi-warn':''}"><span>${esc(l)}</span><b><bdi>${esc(v)}</bdi></b></div>`).join('');
   const ss=_rpiSessLines(x);
-  const tbl=ss.length?`<table class="t-cards analytics-trend-table an-w100" data-nosort><thead><tr><th>${t('colSession')}</th><th>${t('anTotalRides')}</th><th>${t('statusNoshow')}</th><th>${t('statusCancelled')}</th><th>${t('repFares')}</th><th>${t('anMoTill')}</th></tr></thead><tbody>${ss.map(r=>`<tr><td>${esc(r.title||'')}${r.time?` <span class="an-c-muted"><bdi>${esc(fmt12h(String(r.time).split(' - ')[0]))}</bdi></span>`:''}</td><td>${_rpiN(r,'rides')} / ${_rpiN(r,'capacity')}</td><td>${_rpiN(r,'noshows')}</td><td>${_rpiN(r,'cancelled')}</td><td>${_money(_rpiN(r,'fares'))}</td><td>${_money(_rpiN(r,'sales'))}</td></tr>`).join('')}</tbody></table>`:'';
+  const tbl=ss.length?`<table class="t-cards analytics-trend-table an-w100" data-nosort><thead><tr><th>${t('colSession')}</th><th>${t('anTotalRides')}</th><th>${t('statusNoshow')}</th><th>${t('statusCancelled')}</th><th>${t('repFares')}</th><th>${t('anMoTill')}</th></tr></thead><tbody>${ss.map(r=>`<tr><td>${esc(r.title||'')}${r.time?` <span class="an-c-muted"><bdi>${esc(_rpiTime(r))}</bdi></span>`:''}</td><td>${_rpiN(r,'rides')} / ${_rpiN(r,'capacity')}</td><td>${_rpiN(r,'noshows')}</td><td>${_rpiN(r,'cancelled')}</td><td>${_money(_rpiN(r,'fares'))}</td><td>${_money(_rpiN(r,'sales'))}</td></tr>`).join('')}</tbody></table>`:'';
   return`<div class="rpi-lines">${lines}</div>${tbl}${_rpiDaysHtml(x)}`;
 }
 // The printed automatic report (2026-11-13): the figures first (the collected money is look C's headline), how it compares
@@ -101371,7 +101421,7 @@ function _rpiReportBody(x){
   const skip=[t('repVsPrevWeek'),t('repVsPrevMonth'),t('anVsLy')];
   h+=`<h2>${t('rxSummary')}</h2><table><thead><tr><th>${t('rxItem')}</th><th class="ck-num">${t('ckValue')}</th></tr></thead><tbody>${_rpiLines(x).filter(([l])=>!skip.includes(l)).map(([l,v])=>`<tr><td>${esc(l)}</td><td class="ck-num">${esc(v)}</td></tr>`).join('')}</tbody></table>`;
   const ss=_rpiSessLines(x);
-  if(ss.length)h+=`<h2>${t('colSession')}</h2><table><thead><tr><th>${t('colSession')}</th><th class="ck-num">${t('anTotalRides')}</th><th class="ck-num">${t('statusNoshow')}</th><th class="ck-num">${t('statusCancelled')}</th><th class="ck-num">${t('repFares')}</th><th class="ck-num">${t('anMoTill')}</th></tr></thead><tbody>${ss.map(r=>`<tr><td>${esc(r.title||'')}${r.time?` <bdi>${esc(r.time)}</bdi>`:''}</td><td class="ck-num">${_rpiN(r,'rides')} / ${_rpiN(r,'capacity')}</td><td class="ck-num">${_rpiN(r,'noshows')}</td><td class="ck-num">${_rpiN(r,'cancelled')}</td><td class="ck-num">${_rpSar(_rpiN(r,'fares'))}</td><td class="ck-num">${_rpSar(_rpiN(r,'sales'))}</td></tr>`).join('')}</tbody></table>`;
+  if(ss.length)h+=`<h2>${t('colSession')}</h2><table><thead><tr><th>${t('colSession')}</th><th class="ck-num">${t('anTotalRides')}</th><th class="ck-num">${t('statusNoshow')}</th><th class="ck-num">${t('statusCancelled')}</th><th class="ck-num">${t('repFares')}</th><th class="ck-num">${t('anMoTill')}</th></tr></thead><tbody>${ss.map(r=>`<tr><td>${esc(r.title||'')}${r.time?` <bdi>${esc(_rpiTime(r))}</bdi>`:''}</td><td class="ck-num">${_rpiN(r,'rides')} / ${_rpiN(r,'capacity')}</td><td class="ck-num">${_rpiN(r,'noshows')}</td><td class="ck-num">${_rpiN(r,'cancelled')}</td><td class="ck-num">${_rpSar(_rpiN(r,'fares'))}</td><td class="ck-num">${_rpSar(_rpiN(r,'sales'))}</td></tr>`).join('')}</tbody></table>`;
   const dd=_rpiDays(x);
   if(dd.length)h+=`<h2>${t('repByDay')}</h2>${_rxBarsSvg(dd.map(v=>_rpiDayName(v.date)),dd.map(v=>_rpiN(v,'rides')))}${_rpiDaysHtml(x).replace(/<div class="rpi-days-h">[^<]*<\/div>/,'')}`;
   return h;
@@ -101566,7 +101616,7 @@ function _anRangeSessions(all,anyKind){
   const R=S.analyticsRange,ds=s=>String(s.session_date||s.id||'');
   if(R==='month'){const mo=todayStr().slice(0,7);ss=ss.filter(s=>ds(s).slice(0,7)===mo);}
   else if(R==='year'){const yr=todayStr().slice(0,4);ss=ss.filter(s=>ds(s).slice(0,4)===yr);}
-  else if(R==='daterange'){if(S.analyticsDateFrom)ss=ss.filter(s=>(s.session_date||'')>=S.analyticsDateFrom);if(S.analyticsDateTo)ss=ss.filter(s=>(s.session_date||'')<=S.analyticsDateTo);}
+  else if(R==='daterange'){if(S.analyticsDateFrom)ss=ss.filter(s=>ds(s).slice(0,10)>=S.analyticsDateFrom);if(S.analyticsDateTo)ss=ss.filter(s=>ds(s).slice(0,10)<=S.analyticsDateTo);} // a session dated by its id alone stays in, as in the month and the year
   if(!anyKind&&_anYKindOn())ss=ss.filter(s=>_anYKind(s)===S.anKind);
   return ss;
 }
@@ -101860,7 +101910,7 @@ function _renderAnalyticsNow(){
   // Product sales for the in-range sessions (cashier sales + rental add-ons)
   const anSalesLines=_cashLinesOf(sessIds);
   const anSales=_salesTotals(anSalesLines);
-  const anTopItems=(()=>{const c={};anSalesLines.filter(l=>l.cat!=='__discount__'&&l.cat!=='__cardmeta__'&&l.pay!=='refunded'&&(Number(l.qty)||0)>0).forEach(l=>{const k=l.name||'—';if(!c[k])c[k]={name:k,qty:0,value:0};c[k].qty+=(Number(l.qty)||0);c[k].value+=l.pay==='house'?0:(Number(l.qty)||0)*(Number(l.price)||0);});return Object.values(c).sort((a,b)=>b.qty-a.qty||b.value-a.value).slice(0,8);})();
+  const anTopItems=(()=>{const c={};anSalesLines.filter(l=>l.cat!=='__discount__'&&l.cat!=='__cardmeta__'&&l.pay!=='refunded'&&(Number(l.qty)||0)>0).forEach(l=>{const k=l.name||'—';if(!c[k])c[k]={name:k,qty:0,value:0};c[k].qty+=(Number(l.qty)||0);c[k].value+=l.pay==='house'||l.pay==='team'?0:(Number(l.qty)||0)*(Number(l.price)||0);});return Object.values(c).sort((a,b)=>b.qty-a.qty||b.value-a.value).slice(0,8);})();
   // ── Approved onto the social ride ──────────────────────────────────────────
   // On an approval ride, staff pick who comes, so "approved" IS the attendance decision —
   // the number worth watching is how many DIFFERENT people that reached. A rider approved on
@@ -102004,9 +102054,11 @@ function _renderAnalyticsNow(){
   const revByDay={};
   const countByDay={};
   const paidOurs=done.filter(e=>e.paid&&_anYOurs(e)); // paid to us, not to a race's organiser (S08-analytics-02)
+  // The weekday bars are the same money as Revenue by type and the Collected tile: fare and add-ons of every paid row
+  // (they were the fares of rides ridden alone, and never added up to the card beside them; full review 2026-12-22, app74-4).
+  _paidRows(queue).forEach(e=>{if(_isDay(e.sessionDay))revByDay[e.sessionDay]=(revByDay[e.sessionDay]||0)+_bookingRevenue(e);});
   paidOurs.forEach(e=>{
     if(!_isDay(e.sessionDay))return;
-    revByDay[e.sessionDay]=(revByDay[e.sessionDay]||0)+(e.price??DEFAULT_PRICE);
     countByDay[e.sessionDay]=(countByDay[e.sessionDay]||0)+1;
   });
 
@@ -102101,11 +102153,12 @@ function _renderAnalyticsNow(){
   
   const modelRevenue={};
   paidOurs.forEach(e=>{
-    getAssignedBikeIds(e).forEach(bId=>{
+    const ids=getAssignedBikeIds(e); // one fare, shared by the booking's bikes (each bike was given the whole fare)
+    ids.forEach(bId=>{
       const bk=bikeById(bId);
       if(!bk||!bk.brand||!bk.model)return;
       const mk=`${bk.brand} - ${bk.model}`;
-      modelRevenue[mk]=(modelRevenue[mk]||0)+(e.price??DEFAULT_PRICE);
+      modelRevenue[mk]=(modelRevenue[mk]||0)+(e.price??DEFAULT_PRICE)/ids.length;
     });
   });
   
@@ -102323,7 +102376,7 @@ function _renderAnalyticsNow(){
   const demandRows=sessions.filter(s=>s.status!=='cancelled'&&!s.cancelled_at).map(s=>{
     const cap=_placesCap(s),r=_qs(s.id),held=heldIds.has(s.id),own=_ownTakesPlace(s);
     const booked=held?Math.min(cap,r.filter(e=>['waiting','active','done','noshow'].includes(e.status)&&(own||!_isOwnBike(e))).length):_placesTaken(s,r);
-    return{s,cap,booked,held,fill:cap?Math.round(booked/cap*100):0,soldOut:booked>=cap};
+    return{s,cap,booked,held,fill:cap?Math.round(booked/cap*100):0,soldOut:cap>0&&booked>=cap};
   }).sort((a,b)=>b.fill-a.fill);
   const demandSoldOut=demandRows.filter(r=>r.soldOut).length;
   const demandHeld=demandRows.filter(r=>ranIds.has(r.s.id)),demandCap=demandHeld.reduce((x,r)=>x+r.cap,0);
@@ -102452,7 +102505,7 @@ function _renderAnalyticsNow(){
     // Monthly ride fares target & pace: the team's (kpi_targets.revenue) or this device's (S08-analytics-01); the whole
     // business's, so not drawn with a product picked
     const tgt=_anYFaresTgt();
-    const targetCard=_anYKindOn()?'':`<div class="chart-card"><div class="an-target-head"><div class="an-minw0"><div class="chart-card-title">${t('anTargetTitle')}</div><div class="chart-card-sub">${tgt?`${t('anTargetProjEnd').replace('{0}',fc.projRev)} · ${fc.projRev>=tgt?`<b class="an-c-green">${t('anTargetOnPace')}</b>`:`<b class="an-c-orange">${t('anTargetBehind')}</b>`}`:t('anTargetNone')}</div></div>${_anCanSetTgt()?`<button class="btn-secondary an-btn-sm-fixed" data-on-click="${_on("_anSetTarget")}">${t('anTargetSet')}</button>`:''}</div>${tgt?`<div class="an-mt10"><div class="an-target-nums"><span>${_money(fc.rev)}</span><span class="an-c-muted">${_money(tgt)}</span></div><div class="an-target-track"><div class="an-pfill" data-cssv="${_cssv({'--an-w':Math.min(100,Math.round(fc.rev/tgt*100))+'%','--an-bg':fc.rev>=tgt?'var(--green)':'var(--blue)'})}"></div></div></div>`:''}</div>`;
+    const targetCard=_anYKindOn()?'':`<div class="chart-card"><div class="an-target-head"><div class="an-minw0"><div class="chart-card-title">${t('anTargetTitle')}</div><div class="chart-card-sub">${tgt?`${t('anTargetProjEnd').replace('{0}',()=>_money(fc.projRev))} · ${fc.projRev>=tgt?`<b class="an-c-green">${t('anTargetOnPace')}</b>`:`<b class="an-c-orange">${t('anTargetBehind')}</b>`}`:t('anTargetNone')}</div></div>${_anCanSetTgt()?`<button class="btn-secondary an-btn-sm-fixed" data-on-click="${_on("_anSetTarget")}">${t('anTargetSet')}</button>`:''}</div>${tgt?`<div class="an-mt10"><div class="an-target-nums"><span>${_money(fc.coll)}</span><span class="an-c-muted">${_money(tgt)}</span></div><div class="an-target-track"><div class="an-pfill" data-cssv="${_cssv({'--an-w':Math.min(100,Math.round(fc.coll/tgt*100))+'%','--an-bg':fc.coll>=tgt?'var(--green)':'var(--blue)'})}"></div></div></div>`:''}</div>`;
     // RFM segments (all-time recency/frequency/money)
     const cust={};
     // rides by the one definition (S08-analytics-18)
@@ -102715,7 +102768,7 @@ function _renderAnalyticsNow(){
 
     
     <div class="an-anchor" data-anview="revenue"></div>
-    ${_anYKindOn()?'':_anWorkshopCard()}
+    ${_anYKindOn()||(S.anSession&&S.anSession!=='all')?'':_anWorkshopCard()}
     <div class="analytics-section-title">${t('anByRevType')}</div>
     <div class="chart-grid-wide">
       <div class="chart-card">

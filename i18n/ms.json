@@ -783,7 +783,7 @@
   "anTargetSet": "Tetapkan sasaran",
   "anTargetNone": "Tetapkan sasaran tambang kayuhan bulanan untuk menjejak kemajuan anda.",
   "anTargetPrompt": "Sasaran tambang kayuhan bulanan (SAR)?",
-  "anTargetProjEnd": "Unjuran hujung bulan: SAR {0}",
+  "anTargetProjEnd": "Unjuran hujung bulan: {0}",
   "anTargetOnPace": "Di landasan ✓",
   "anTargetBehind": "Ketinggalan",
   "anTrendsTitle": "Trend",

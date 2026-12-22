@@ -783,7 +783,7 @@
   "anTargetSet": "Fijar objetivo",
   "anTargetNone": "Fija un objetivo mensual de tarifas de salidas para seguir tu ritmo.",
   "anTargetPrompt": "¿Objetivo mensual de tarifas de salidas (SAR)?",
-  "anTargetProjEnd": "Proyección a fin de mes: SAR {0}",
+  "anTargetProjEnd": "Proyección a fin de mes: {0}",
   "anTargetOnPace": "En ritmo ✓",
   "anTargetBehind": "Por debajo del ritmo",
   "anTrendsTitle": "Tendencias",

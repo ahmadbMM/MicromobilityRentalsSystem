@@ -908,7 +908,7 @@
   "anTargetSet": "লক্ষ্য ঠিক করুন",
   "anTargetNone": "নিজের গতি দেখতে মাসিক রাইডের ভাড়ার একটি লক্ষ্য ঠিক করুন।",
   "anTargetPrompt": "মাসিক রাইডের ভাড়ার লক্ষ্য (SAR)?",
-  "anTargetProjEnd": "মাস শেষের প্রক্ষেপণ: SAR {0}",
+  "anTargetProjEnd": "মাস শেষের প্রক্ষেপণ: {0}",
   "anTargetOnPace": "লক্ষ্যমতো চলছে ✓",
   "anTargetBehind": "লক্ষ্যের চেয়ে পিছিয়ে",
   "anTrendsTitle": "প্রবণতা",

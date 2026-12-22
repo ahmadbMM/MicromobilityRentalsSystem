@@ -15455,8 +15455,8 @@ body.view-staff .mw-sug-tag{border-radius:var(--sf-r-pill);}
   body.view-staff #tab-sessions .ss-range{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);padding-inline-end:24px;}
   html[dir="rtl"] body.view-staff #tab-sessions .ss-range{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 32px),transparent);}
 }
-/* L15: People's find box draws no magnifier, so it keeps no room for one */
-body.view-staff #tab-community .ppl-find .search-input{padding-inline-start:12px;}
+/* People's find box draws the magnifier every other staff search has (full review 2026-12-22, design-staff-9), so it
+   keeps the shared room for one (the L15 rule that took it away is gone). */
 
 /* ══ SIMPLE PHONE VIEW (the user, 2026-11-08: "add a new view of the staff page on phone screens that simplifies the
    page so much for it to be used on the phone ... remove a lot of buttons and simplify and minimize as much as you
@@ -18020,7 +18020,8 @@ html[dir="rtl"] body.view-staff :is(.am-cust-name,.am-c-email,.am-c-phone,.n6p-n
 /* ui30: a saved view's sentence under the views' row; the Badges dialog's search; Add rider's Tag filter while one is picked */
 body.view-staff .sv-bar .sv-desc{flex:1 0 100%;grid-column:1/-1;margin:2px 0 0;font-size:var(--sf-fs-xs);}
 body.view-staff .sv-box .sv-desc{margin:0 0 10px;font-size:var(--sf-fs-sm);}
-body.view-staff .bdg-dlg .bdg-q{width:100%;margin:0 0 10px;box-sizing:border-box;}
+body.view-staff .bdg-dlg .bdg-qw{margin:0 0 10px;}
+body.view-staff .bdg-dlg .bdg-q{width:100%!important;margin:0;box-sizing:border-box;}
 body.view-staff .ca-tagf .filter-field{display:flex;flex-direction:column;gap:4px;}
 body.view-staff .ca-tagf select.ca-tag-on{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);}
 body.view-staff .filter-row>.sv-bar:has(>.sv-desc){flex-wrap:wrap;max-width:100%;}
@@ -18954,7 +18955,8 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .cr-held{display:inline-flex;align
 #tab-surveys .svs-sm .svs-bars{grid-template-columns:minmax(60px,40%) minmax(40px,1fr) max-content;}
 #tab-surveys .svs-sm .svs-facts dd{font-size:var(--sf-fs-md);}
 #tab-surveys .svs-words{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
-#tab-surveys .svs-tq{width:min(100%,320px);margin-bottom:8px;}
+#tab-surveys .svs-tqw{width:min(100%,320px);margin-bottom:8px;}
+#tab-surveys .svs-tq{width:100%!important;box-sizing:border-box;}
 #tab-surveys .svs-texts,#tab-surveys .svs-rl{margin:0;padding:0;list-style:none;}
 #tab-surveys .svs-texts li{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--sf-line,var(--border));}
 #tab-surveys .svs-others ul{margin:4px 0 0;padding-inline-start:18px;font-size:var(--sf-fs-sm);}
@@ -19075,7 +19077,8 @@ body.view-staff .dc-x{min-width:28px;min-height:28px;border:0;background:none;fo
 body.view-staff .dc-x:hover{color:var(--red,#c0392b);}
 body.view-staff .dc-name-row,body.view-staff .dc-acts,body.view-staff .dc-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
 body.view-staff .dc-name-row input{flex:1 1 220px;min-width:0;}
-body.view-staff .dc-tools .search-input{flex:1 1 220px;min-width:0;}
+body.view-staff .dc-tools .search-wrap{flex:1 1 220px;min-width:0;}
+body.view-staff .dc-tools .search-input{width:100%!important;box-sizing:border-box;}
 body.view-staff .dc-w-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;}
 body.view-staff .dc-w-head strong{overflow-wrap:anywhere;}
 body.view-staff .dc-why{padding:2px 8px;border-radius:var(--sf-r-pill);background:var(--amber-wash);color:var(--amber);font-size:var(--sf-fs-sm);}

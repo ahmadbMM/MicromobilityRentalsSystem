@@ -783,7 +783,7 @@
   "anTargetSet": "Itakda ang target",
   "anTargetNone": "Magtakda ng buwanang target ng pamasahe sa ride para masubaybayan ang iyong bilis.",
   "anTargetPrompt": "Buwanang target ng pamasahe sa ride (SAR)?",
-  "anTargetProjEnd": "Inaasahan sa katapusan ng buwan: SAR {0}",
+  "anTargetProjEnd": "Inaasahan sa katapusan ng buwan: {0}",
   "anTargetOnPace": "Nasa tamang bilis ✓",
   "anTargetBehind": "Nahuhuli",
   "anTrendsTitle": "Mga Trend",

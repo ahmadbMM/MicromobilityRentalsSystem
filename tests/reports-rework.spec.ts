@@ -93,6 +93,27 @@ test.describe('@staff:reports the reports rework', () => {
     await expect(page.locator('#tab-reports .rp2-card[data-rp2="day"]')).toBeVisible();
   });
 
+  test('a favourite is drawn twice on All and each card answers with its own session (full review 2026-12-22, app73-1)', async ({ page }) => {
+    const two = [...sessions, { ...sessions[0], id: 's1', day: 'Monday', session_date: '2099-02-09' }];
+    await stubSupabase(page, { sessions: two, queue_entries, report_log: [], report_copies: [] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setStaffTab('reports')`);
+    await page.waitForFunction('_rp2().logAt>0&&!_rp2().busy');
+    await page.evaluate(`_rp2Fav('session')`);
+    const cards = page.locator('#tab-reports .rp2-card[data-rp2="session"]');
+    await expect(cards).toHaveCount(2); // under Favourites, and under its own area
+    expect(await cards.locator('select').evaluateAll((els) => els.map((e) => e.id))).toEqual(['rp2-sf-session', 'rp2-s-session']); // one id each
+    const pick = (i: number, v: string) => cards.nth(i).locator('select').evaluate((s, val) => { (s as HTMLSelectElement).value = val; s.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+    await pick(0, 's0'); // picked in the top card first ...
+    await pick(1, 's1'); // ... then another in the lower one: the top card follows it
+    await expect(cards.nth(0).locator('select')).toHaveValue('s1');
+    await page.evaluate(`window.__sid='';showPrintReportOptions=()=>{window.__sid=S.sfSession;}`);
+    await cards.nth(1).locator('.rp2-go').click();
+    await expect.poll(() => page.evaluate('window.__sid')).toBe('s1'); // the lower card opened the session picked in it, not the top card's
+  });
+
   test('Reprint follows Open, a money line with no copy says so once, a picked session survives the history coming in (bug hunt 2026-11-18)', async ({ page }) => {
     await stubSupabase(page, { sessions, queue_entries, report_log: [], report_copies: [] });
     await unlockStaff(page);

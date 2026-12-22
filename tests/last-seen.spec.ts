@@ -99,6 +99,22 @@ test('@staff:community Summary counts monthly active accounts and members', asyn
   await expect.poll(() => page.locator('#am-cust-rows .am-row').evaluateAll((els) => els.map((e) => e.getAttribute('data-cust')).sort())).toEqual(['a1', 'a4']);
 });
 
+test('@customer a sign-in that ended while the app sat in the background is said when the app comes back (full review 2026-12-22, resilience-2)', async ({ page }) => {
+  await stubSupabase(page, { sessions: [], queue_entries: [], bikes: [], customers: [], 'rpc:customer_token_ok': true });
+  await page.route(/\/rest\/v1\/rpc\/customer_seen/, (r) => r.fulfill({ status: 204, body: '' }));
+  await page.addInitScript(() => { if (!sessionStorage.getItem('spec_once')) { sessionStorage.setItem('spec_once', '1'); localStorage.setItem('cq_session', JSON.stringify({ id: 'c9', name: 'Hadi Karam', email: 'hadi.karam@gmail.com', session_token: 'tok9' })); } });
+  await page.goto('/');
+  await expect.poll(() => page.evaluate('!!(S.loggedIn&&!_custDoubt)'), { timeout: 15000 }).toBe(true);
+  // the password is reset elsewhere: the token is dead from here on
+  await page.route(/\/rest\/v1\/rpc\/customer_token_ok/, (r) => r.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: 'false' }));
+  await page.evaluate(`document.dispatchEvent(new Event('visibilitychange'))`); // back within five minutes of the last check: not asked again
+  await page.waitForTimeout(300);
+  expect(await page.evaluate('!!S.loggedIn')).toBe(true);
+  await page.evaluate(`_custChkAt=Date.now()-6*60*1000;document.dispatchEvent(new Event('visibilitychange'))`);
+  await expect.poll(() => page.evaluate('!!S.loggedIn'), { timeout: 15000 }).toBe(false);
+  expect(await page.evaluate(`localStorage.getItem('cq_session')`)).toBeNull();
+});
+
 test('@customer the app stamps the rider as seen when it opens on a remembered session', async ({ page }) => {
   const calls: Record<string, unknown>[] = [];
   await stubSupabase(page, { sessions: [], queue_entries: [], bikes: [], customers: [], 'rpc:customer_token_ok': true });

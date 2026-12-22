@@ -783,7 +783,7 @@
   "anTargetSet": "ہدف سیٹ کریں",
   "anTargetNone": "اپنی رفتار ٹریک کرنے کے لیے رائیڈ کے کرایوں کا ماہانہ ہدف سیٹ کریں۔",
   "anTargetPrompt": "رائیڈ کے کرایوں کا ماہانہ ہدف (SAR)؟",
-  "anTargetProjEnd": "مہینے کے آخر تک متوقع: SAR {0}",
+  "anTargetProjEnd": "مہینے کے آخر تک متوقع: {0}",
   "anTargetOnPace": "رفتار پر ✓",
   "anTargetBehind": "رفتار سے پیچھے",
   "anTrendsTitle": "رجحانات",

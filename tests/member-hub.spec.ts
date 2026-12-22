@@ -424,6 +424,8 @@ test.describe('@staff:community activities', () => {
     const w = writes(page, 'member_welcome');
     await sub(page, /^Welcome/);
     await expect(page.locator('[data-new="c1"]')).toHaveCount(0);
+    await expect(page.locator('[data-new="c2"] select option')).toHaveCount(1); // closed, the list holds no member yet
+    await page.locator('[data-new="c2"] select').focus(); // every member is written in when the list is first touched
     await page.locator('[data-new="c2"] select').selectOption('c1');
     await expect.poll(() => w.length).toBe(1);
     expect(w[0].body).toMatchObject({ customer_id: 'c2', buddy_id: 'c1' });
