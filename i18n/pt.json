@@ -13906,5 +13906,7 @@
   "ciAbout": "Sobre este ciclista ({0})",
   "ciOtherActions": "Outras ações",
   "ciAllGroup": "Fazer check-in de todos com grupo ({0})",
-  "ciDepNotSaved": "Check-in feito, mas a caução ({0}) não foi registada: {1}"
+  "ciDepNotSaved": "Check-in feito, mas a caução ({0}) não foi registada: {1}",
+  "scanRidersWait": "A carregar as inscrições…",
+  "scanExErr": "Não foi possível fazer o check-in. Tente novamente."
 }

@@ -7884,6 +7884,7 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 #scan-modal .scan-bn-ok .scan-bn-in{background:var(--ac-fill);border-color:var(--ac-fill);color:#ffffff;}
 #scan-modal .scan-bn-warn .scan-bn-in{background:#ffc53d;border-color:#7a4a00;color:#221400;} /* a solid amber Check, readable at a metre (S08): 10:1 */
 #scan-modal .scan-bn-err .scan-bn-in{background:var(--red-fill);border-color:var(--red-fill);color:#ffffff;}
+#scan-modal .scan-bn-wait .scan-bn-in{background:var(--s1);border-color:var(--muted);color:var(--text);} /* a scan waiting on a load: said, no tone (F04) */
 #scan-modal .bkm-smsg{min-height:18px;font-size:var(--sf-fs-xs);color:var(--muted);padding-top:4px;text-align:center;font-weight:600;}
 #scan-modal .scan-exc{display:flex;gap:6px;}
 #scan-modal .bkm-sexc{flex:1 1 0;min-width:0;margin-top:6px;}
