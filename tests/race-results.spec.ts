@@ -1341,7 +1341,9 @@ async function staffDb(page: Page, db: StaffDb) {
     if (fn === 'staff_result_suggest') return ok([]);
     if (fn === 'result_rows') return ok(db.bigRows ? db.bigRows(body.p as Row) : { ok: false, error: 'gone' });
     if (fn === 'staff_results') return ok(db.items);
-    if (fn === 'staff_result_get') { const x = db.items.find((y) => y.id === body.p_rid); return ok(x ? { ...whole(Number(x.id)), ...x, ...(db.detail ? { detail: db.detail, badge: db.badge ?? null } : {}), ...(db.dv ? { dv: db.dv } : {}) } : null); }
+    // a saved race's every row has an id (the database's _rr_detail gives one); only a row pasted or added and not saved yet has none
+    const withIds = (d: Row) => (Array.isArray(d.rows) ? { ...d, rows: (d.rows as Row[]).map((r, i) => (r.id ? r : { ...r, id: 'rs' + String(r.b || i) })) } : d);
+    if (fn === 'staff_result_get') { const x = db.items.find((y) => y.id === body.p_rid); return ok(x ? { ...whole(Number(x.id)), ...x, ...(db.detail ? { detail: withIds(db.detail), badge: db.badge ?? null } : {}), ...(db.dv ? { dv: db.dv } : {}) } : null); }
     // the whole race and its links (migration 20261207003000), as the database answers
     const L = db.links || (db.links = []);
     const refuse = (code: string) => route.fulfill({ status: 400, headers: J, body: JSON.stringify({ code: 'P0001', message: code }) });
@@ -1701,6 +1703,29 @@ test.describe('@staff:results results and links', () => {
     await expect(page.locator('#rsxm')).toHaveCount(0);
   });
 
+  test('a pasted sheet of many categories alike gets a key for each (no endless loop), stops past 20 contests, and its unsaved rows cannot be ticked, opened or linked', async ({ page }) => {
+    const db = mgrDb();
+    const m = await mgr(page, db);
+    await m.locator('.rxm-tab', { hasText: 'Import' }).click();
+    const sheet = (n: number) => 'Category\tName\tTime\n' + Array.from({ length: n }, (_, i) => `Age Group Male ${20 + i}-${24 + i}\tPaste Person ${String.fromCharCode(97 + (i % 26))}\t30:${String(10 + i).padStart(2, '0')}`).join('\n');
+    await m.locator('#rxm-paste').fill(sheet(12));
+    await m.locator('.rxm-pread').click();
+    await expect(m.locator('.rxm-got')).toContainText('12 finishers in 12 contests');
+    const keys = await page.evaluate(`S._rsxm.imp.got.contests.map((c) => c.k)`) as string[];
+    expect(new Set(keys).size).toBe(12);
+    expect(keys.every((k) => k.length <= 20)).toBe(true);
+    await m.locator('#rxm-paste').fill(sheet(22));
+    await m.locator('.rxm-pread').click();
+    await expect(m.locator('.cu-acc-err').first()).toContainText('Too many for one race');
+    await m.locator('#rxm-paste').fill(sheet(2));
+    await m.locator('.rxm-pread').click();
+    await m.locator('.rxm-use').click();
+    await m.locator('.rxm-tab', { hasText: 'Finishers' }).click();
+    const fresh = m.locator('.rxm-row[data-row=""]');
+    await expect(fresh).toHaveCount(2);
+    await expect(fresh.first()).toContainText('Unsaved changes');
+    await expect(fresh.locator('.rzf-tick, .rzf-open, .rxm-pick')).toHaveCount(0);
+  });
   test('a doubles race edited by staff keeps its groups and partners; places are worked out per team', async ({ page }) => {
     const db = mgrDb(); db.detail = JSON.parse(JSON.stringify(vlDetail)) as Row;
     const m = await mgr(page, db);
@@ -2241,7 +2266,7 @@ test.describe('@staff:results the rework: a race', () => {
     await expect.poll(() => writes.find((x) => x.m === 'DELETE')?.url).toMatch(/badge_id=eq\.b-fin.*customer_id=in\.\("?c1"?\)/);
     // Unlink the ticked, on a second tap
     await m.locator('.rzf-all').check();
-    await expect(m.locator('.rzf-bulk')).toContainText('4 ticked'); // six rows: three of the fixture share no id
+    await expect(m.locator('.rzf-bulk')).toContainText('6 ticked'); // six rows, each with its own id as the database gives them
     await m.locator('.rzf-bun').click();
     await expect(m.locator('.rzf-bun')).toHaveText('Tap again to unlink');
     expect(db.calls.filter((c) => c.fn === 'staff_result_link_delete')).toHaveLength(0);
