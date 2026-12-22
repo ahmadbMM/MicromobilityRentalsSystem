@@ -200,6 +200,10 @@ test.describe('@staff:satride the T-shirt sizes', () => {
     await expect(tr('q2')).toHaveClass(/tsz-nil/);
     await expect(tr('q3')).toHaveText('Shirt XL Collected');
     await expect(tr('q3')).toHaveClass(/tsz-got/);
+    // the cards (a phone, a small tablet) draw the chip once a rider; it was there twice (full review 2026-12-22, app46-4)
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(`renderStaffQueue()`);
+    await expect(page.locator('#tab-queue .q-card[data-id="q1"] .tsz-chip')).toHaveCount(1);
   });
 
   test('Bookings: a tap on the chip marks the T-shirt collected, and again unmarks it', async ({ page }) => {

@@ -335,9 +335,18 @@ test.describe('@staff:bookings partner places', () => {
     await expect(page.locator('.toast').last()).toContainText('The code pink10 is there twice.');
     expect(writes).toEqual([]);
     await panel.locator('.ptn-code-new .ptn-code-in').fill('NEW20');
+    // an empty Places box is asked for, never saved as 0 (full review 2026-12-22, app47-4)
+    await panel.locator('.ptn-card[data-partner="defe"] .ptn-form .ptn-save').click();
+    await expect(page.locator('.toast').last()).toContainText('Type the places.');
+    expect(writes).toEqual([]);
     await panel.locator('.ptn-code-new .ptn-code-places').fill('20');
     await pink.locator('.ptn-code-places').fill('3');
     await rose.locator('.ptn-code-del').click();
+    await expect(rose).toBeHidden();
+    // a roster repaint keeps the row added and the one marked Remove until Save (app47-2)
+    await page.evaluate(`renderStaffQueue()`);
+    await expect(panel.locator('.ptn-code-new .ptn-code-in')).toHaveValue('NEW20');
+    await expect(panel.locator('.ptn-code-new .ptn-code-places')).toHaveValue('20');
     await expect(rose).toBeHidden();
     await panel.locator('.ptn-card[data-partner="defe"] .ptn-form .ptn-save').click();
     await expect.poll(() => writes.length).toBe(3);

@@ -186,6 +186,42 @@ test.describe('@staff:satride round two (sr3w)', () => {
     expect(await page.evaluate(`_sr2S().sid`)).toBe(to);
   });
 
+  // Full review 2026-12-22 (app46-1, app46-3): the date already holds a Saturday ride, so the server gives the moved one
+  // "-2"; the notice went to the first Saturday ride found on the date, and a notice that failed was not said.
+  test('n8 move onto a date with a Saturday ride: said first, the notice goes to the moved ride, and a failed notice is said and sent again', async ({ page }) => {
+    const to = ksa(new Date(NOW + 10 * 864e5)), moved = to + '-2';
+    const sessions = [sess(IN3), sess(to, { status: 'closed', draft: true })];
+    const queue = rows(IN3);
+    await boot(page, sessions, queue, { fx: { 'rpc:staff_move_session': { ok: true, id: moved }, 'rpc:staff_sat_notice': { ok: true, sent: 3 } } });
+    page.on('request', (r) => { if (r.url().includes('/rpc/staff_move_session')) { Object.assign(sessions[0], { id: moved, session_date: to }); queue.forEach((q) => Object.assign(q, { session_id: moved, session_date: to })); } });
+    let fail = true;
+    await page.route('**/rest/v1/rpc/staff_sat_notice', (r) => (fail ? r.fulfill({ status: 500, json: { code: 'XX000', message: 'boom' } }) : r.fallback()));
+    const sent = rpcs(page);
+    await open(page);
+    await page.evaluate(`_sr2S().sid=${JSON.stringify(IN3)};_sr2Paint();_sr3wCxOpen()`);
+    const m = page.locator('.sr3w-pop');
+    await m.locator('.sr3w-cx-k .sr2-opt').nth(1).click();
+    await m.locator('#sr3w-cx-d').fill(to);
+    await m.locator('#sr3w-cx-d').dispatchEvent('change');
+    await m.locator('.sr3w-cx-go').click();
+    await expect(m.locator('#sr3w-cx-err')).toContainText('is the same kind on that date');
+    await expect(m.locator('.sr3w-cx-go')).toHaveText('Go ahead anyway');
+    expect(sent.filter((x) => x.n === 'staff_move_session')).toHaveLength(0);
+    await m.locator('.sr3w-cx-go').click();
+    await expect.poll(() => sent.filter((x) => x.n === 'staff_sat_notice').length).toBe(1);
+    expect(sent.find((x) => x.n === 'staff_sat_notice')!.body).toMatchObject({ p_id: moved, p_kind: 'move', p_from: IN3 });
+    expect(await page.evaluate(`_sr2S().sid`)).toBe(moved);
+    // the notice was refused: the sheet says so and sends it again
+    const nt = page.locator('.sr3w-pop .sr3w-nt');
+    await expect(nt.locator('[role="alert"]')).toHaveText("The riders' note in Updates did not save.");
+    await expect(page.locator('.sr3w-pop .sr3w-wa-row')).toHaveCount(3);
+    fail = false;
+    await nt.locator('.sr3w-nt-go').click();
+    await expect(nt).toHaveCount(0);
+    expect(sent.filter((x) => x.n === 'staff_sat_notice')).toHaveLength(2);
+    expect(sent.filter((x) => x.n === 'staff_sat_notice')[1].body).toMatchObject({ p_id: moved, p_kind: 'move', p_from: IN3 });
+  });
+
   test('n24 no Saturday ride ahead: next Saturday is made as a draft, marked Draft, opened by hand; the settings save', async ({ page }) => {
     const sessions: Row[] = [sess(WEEK_AGO, { status: 'closed' })];
     const nx = ksa(new Date(NOW + 5 * 864e5));

@@ -20038,6 +20038,8 @@ body:not(.view-staff) .stc-row>.sr3m-ci{grid-column:1/-1;}
 #tab-satride .sr3w-rt-line,.sr3w-rt-line{margin:0 0 8px;overflow-wrap:anywhere;}
 .sr3w-pop .sr3w-ll{display:flex;gap:6px;align-items:stretch;}
 .sr3w-pop .sr3w-ll input{flex:1 1 auto;min-width:0;}
+.sr3w-pop .sr3w-nt{align-items:center;justify-content:space-between;margin-bottom:8px;}
+.sr3w-pop .sr3w-nt .sr2-pop-err{flex:1 1 auto;min-width:0;}
 .sr3w-pop .sr3w-lims{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;}
 .sr3w-pop .sr3w-sk{list-style:none;margin:0 0 8px;padding:0;}
 .sr3w-pop .sr3w-sk li{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--sf-line);}
