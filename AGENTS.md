@@ -1621,6 +1621,21 @@ Check-in and bike handling at the booth (the owner's first pain). Client only; `
   (`scanReaderErr`) apart from the camera (`scanCamDenied`/`scanCamError`), each with Try again (`_scanRetry`). A track that
   ends (iOS in the background) or a page back in front restarts the camera (`_scanWake`); one that wants a tap shows
   `#scan-paused` "Camera paused. Tap to resume." Spec: tests/sc-scan-engine.spec.ts.
+- **Where a scan goes** (scanning round 2026-12-22, scan-route). `_scanSayer()` returns `say(msg, kind)`: kind `'ok'|'warn'|'err'|
+  'wait'` (the CSS colours older callers pass still map to those); `'wait'` is a toneless banner that stays (a Petromin scan
+  while `loadRiders` runs, `scanRidersWait`; a load that fails says `ridersLoadErr`); with the scanner closed a warn/err is a
+  toast. No silent scans: a duplicate on Scan several is amber, an Express run that throws says `scanExErr`. **Scanner gun on
+  every staff screen** (S05): `_gunKey`, a window capture keydown listener added by `goStaff`, holds each printable key typed
+  outside a text field for 60 ms; a burst under 35 ms apart ending in Enter or Tab (4+ characters) goes to `_onScanPayload`,
+  anything else is re-sent as typed (so lone letters stay shortcuts; held keys, `e.repeat`, are never a gun). `_gunCh` reads
+  the key's place (`e.code`) when the key is no Latin letter or digit (an Arabic or AZERTY layout), and maps Arabic letters
+  back (`_GUN_AR`/`_GUN_LA`) when there is no place. A gun's code with no scanner open never runs Express, Scan several or
+  Check only. The Bookings search's Enter (`sfSearchEnter`) also hands locker, badge and `MMO-` codes to `_onScanPayload`.
+  **Sheets over the camera** (S06): a bike, locker, badge or store code goes through `_scanAway(go)`: with Keep scanning on
+  the camera parks (`closeScanModal(true)`, `_scanResume`), the sheet opens, and once no dialog is on screen
+  (`_visibleModals()`) the scanner comes back with its tally; from inside a check-in, or Keep scanning off, it closes as
+  before. The volunteers' box (`#vol-q`, maxlength 40) takes a live ticket code (`_tcdBase` in `_volSearch`), and
+  `_tcdSplit` reads any case. Spec: tests/sc-scan-route.spec.ts.
 - **The next rider (the owner, 2026-10-11 and 2026-12-08):** after a Confirm the next rider opens by itself ONLY inside
   a party or a scanned list (`_ciNextOrDone`, `_ciPartyRest`); a single rider's Confirm opens nobody. The "Open the next
   rider" toggle (`cq_ci_next`) is gone. Spec: tests/bkx-checkin.spec.ts.
