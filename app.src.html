@@ -5812,7 +5812,7 @@ const BLD_WAIVER_VERSION='blood-2026-11-v1',BLD_VIS_WAIVER_VERSION='blood-2026-1
 // A session the trait table marks waiver:false (none today) stamps nothing: the booking RPC
 // keeps waiver_at null when no version comes in, exactly as it does for a walk-in.
 // _rideKind answers 'swim' for a community pool session; a bike kind gets the ride waiver.
-function _waiverKind(s){return _isBlood(s)?'blood':_needsBike(s)?'ride':_rideKind(s)==='swim'?'swim':_rideKind(s)==='farm'?'farm':'activity';}
+function _waiverKind(s){return _isBlood(s)?'blood':(_needsBike(s)||_rideKind(s)==='fri')?'ride':_rideKind(s)==='swim'?'swim':_rideKind(s)==='farm'?'farm':'activity';}
 function _waiverVersionFor(s,e){if(!_needsWaiver(s))return null;const k=_waiverKind(s);return k==='blood'?(_bldVis(e)?BLD_VIS_WAIVER_VERSION:BLD_WAIVER_VERSION):k==='ride'?WAIVER_VERSION:k==='swim'?SWIM_WAIVER_VERSION:k==='farm'?FARM_WAIVER_VERSION:ACTIVITY_WAIVER_VERSION;}
 // The waiver names its own activity. A swimmer agreeing to a 'Ride waiver' on behalf of
 // every 'rider' is a record of consent to the wrong thing, which is worse than none.
@@ -77137,7 +77137,7 @@ async function _sntLoad(ids,force){
   const o=_snt();ids=ids.map(String).filter(i=>i&&(force||!o.ask.has(i)));if(!ids.length||o.miss)return[_sntBell,_sntDash,_incAhSec,_lfbBox,_bnwItem,_sxhBox,_dntCi,_lrOpen,_crCiBox].length; // these ride in this part (_s10W); 2026-11-18: the check-in drawer's Last ride and Store order to hand over, the ⋯ menu's Book next week
   ids.forEach(i=>o.ask.add(i));
   let r;try{r=await sb.from('session_notes').select().in('session_id',ids).order('created_at').limit(1000);}catch(e){r={error:e};}
-  if(!r||r.error){if(_s10Miss(r&&r.error)){o.miss=true;_sntPaint('');}return;}
+  if(!r||r.error){if(_s10Miss(r&&r.error)){o.miss=true;_sntPaint('');}else ids.forEach(i=>o.ask.delete(i));return;} // a failed read is asked again by the next paint, as _ckLoad and _crwLoad do (full review 2026-12-22, app57-3)
   ids.forEach(i=>{o.m.set(i,[]);o.got.add(i);});
   (r.data||[]).forEach(x=>{const l=o.m.get(String(x.session_id));if(l)l.push(x);});
   _sntPaint(ids.length===1?ids[0]:'');
@@ -77341,7 +77341,7 @@ async function _bmvRun(b,s,es){
     if(q&&!await askConfirm({title:q,confirmLabel:t('bmvAnyway'),confirmClass:'btn-primary',cancelLabel:t('bmvPickOther')}))return; // Pick another session: the dialog stays
   }
   // a rider another desk moved on while this one asked is left out, as one who could not move
-  const live=go.filter(x=>{const c=_qGet(x.e.id);if(!c||c.status!==x.e.status||c.sessionId!==x.e.sessionId)return false;x.e=c;return true;});
+  const live=go.filter(x=>{const c=_qGet(x.e.id);if(!c||c.status!==x.e.status||c.sessionId!==x.e.sessionId){fail.push([x.e,t('errChangedElsewhere')]);return false;}x.e=c;return true;}); // named with the ones that could not move (full review 2026-12-22, app57-6)
   live.forEach(x=>{x.prev={...x.e};x.back={};Object.keys(x.p).forEach(k=>{const f=BMV_F[k];if(f){x.back[k]=x.e[f]??null;x.e[f]=x.p[k];}});});
   const ids=new Set(live.map(x=>x.e.id));
   S.sfSelected=S.sfSelected.filter(id=>!ids.has(id));S.queue=getQueue().slice();renderStaffQueue(); // paint first
@@ -77436,7 +77436,9 @@ async function _lnfLoad(sid,fid){
   (r.data||[]).filter(x=>x.state==='kept'||String(x.session_id)===String(sid)).forEach(x=>o.all.set(String(x.id),x));
   o.lk=(l&&!l.error&&Array.isArray(l.data))?l.data.filter(x=>x.state==='kept'):[];
   const V=S._lnfV;if(!V||V.sid!==String(sid))return;V.err=false;
-  if(fid&&V.f&&V.f.id===String(fid)&&!V.f.loaded){if(!o.all.has(V.f.id)){if(document.getElementById('lnf-body'))_lnfClose();toast(t('lnfGone'),'warning');return;}_lnfFill(V.f);}
+  let filled=false;
+  if(fid&&V.f&&V.f.id===String(fid)&&!V.f.loaded){if(!o.all.has(V.f.id)){if(document.getElementById('lnf-body'))_lnfClose();toast(t('lnfGone'),'warning');return;}_lnfFill(V.f);filled=true;}
+  if(!filled&&V.view==='form'&&V.f&&document.getElementById('lnf-what'))return; // the form staff are typing in shows nothing of this read: it is not built again under them (full review 2026-12-22, app57-2)
   _lnfDraw();
 }
 // Another desk's change on staff-ref (the table's broadcast), or this desk's own answer.
@@ -77480,9 +77482,11 @@ function _lnfDraw(open){
   const title=t(f&&!f.id?'lnfAdd':'lnfTitle')+(s?' · '+_evName(s)+' '+shortDate(_lnfDay(sid)):'');
   const keep=document.getElementById('lnf-body');
   if(keep&&!f&&document.getElementById('lnf-add')){keep.innerHTML=_lnfListHtml();return;} // the list again: the sheet and its focus stay
+  const ae=document.activeElement,fi=f&&keep&&ae&&keep.contains(ae)&&ae.id?ae.id:'';let ss=null,se=null;if(fi)try{ss=ae.selectionStart;se=ae.selectionEnd;}catch(_){} // the form built again: the field staff are in keeps the focus and the caret
   _dkSheet(title,`<div id="lnf-body" class="lnf-body">${f?_lnfFormHtml(f):_lnfListHtml()}</div>`,
     f?`<button type="button" class="btn-secondary" data-on-click="${_on('_lnfBack')}">${t('closeBtn')}</button><button type="button" class="btn-primary" id="lnf-save" data-on-click="${_on('_lnfSave')}"${V.busy?' disabled aria-busy="true"':''}>${esc(t(f.id?'saveBtn':'lnfAdd'))}</button>`
      :`<button type="button" class="btn-secondary" data-on-click="${_on('_lnfClose')}">${t('closeBtn')}</button>${w?`<button type="button" class="btn-primary" id="lnf-add" data-on-click="${_on('_lnfForm','','')}">${_artIcon('box',14)} ${esc(t('lnfAdd'))}</button>`:''}`);
+  if(fi){const n=document.getElementById(fi);if(n)try{n.focus();if(ss!=null)n.setSelectionRange(ss,se);}catch(_){}}
 }
 function _lnfClose(){S._lnfV=null;_dkClose();}
 function _lnfBack(){const V=S._lnfV;if(!V)return;if(V.solo){_lnfClose();return;}V.view='list';V.f=null;_lnfDraw(1);}
@@ -77501,7 +77505,7 @@ function _lnfFill(f,r){r=r||_lnf().all.get(f.id);if(!r)return;Object.assign(f,{s
 async function _lnfPhotoRead(f){
   let r;try{r=await sb.from('found_items').select('id,photo').eq('id',f.id).limit(1);}catch(e){r={error:e};}
   const V=S._lnfV;if(!V||V.f!==f||!r||r.error||!Array.isArray(r.data))return;
-  const x=r.data.find(y=>String(y.id)===f.id);if(x&&x.photo){f.photo=x.photo;_lnfDraw();}
+  const x=r.data.find(y=>String(y.id)===f.id);if(x&&x.photo){f.photo=x.photo;const n=document.getElementById('lnf-ph');if(n&&!f.newPhoto)n.innerHTML=`<img class="lk-it-img" src="${esc(x.photo)}" alt="${esc(t('lnfPhoto'))}">`;else if(!n)_lnfDraw();} // the picture alone: the form and its focus stay
 }
 function _lnfWhoHtml(f){
   if(f.bid||f.cid){const e=f.bid&&_qGet(f.bid),c=!e&&f.cid&&_custById(f.cid);const nm=e?[e.name,_bkNo(e)].filter(Boolean).join(' · '):c?(c.name||c.email||''):'';
@@ -77532,7 +77536,7 @@ function _lnfFormHtml(f){
     <label class="snt-lbl" for="lnf-what">${esc(t('lnfWhat'))}</label><input id="lnf-what" type="text" maxlength="200" autocomplete="off" value="${esc(f.what)}" data-on-input="${_on('_lnfIn','what',_P('value'))}">
     <label class="snt-lbl" for="lnf-place">${esc(t('lnfPlace'))}</label><input id="lnf-place" type="text" maxlength="120" autocomplete="off" value="${esc(f.place)}" data-on-input="${_on('_lnfIn','place',_P('value'))}">
     <label class="snt-lbl" for="lnf-note">${esc(t('lnfNote'))}</label><textarea id="lnf-note" rows="2" maxlength="500" data-on-input="${_on('_lnfIn','note',_P('value'))}">${esc(f.note)}</textarea>
-    <div class="snt-lbl">${esc(t('lnfPhoto'))}</div><div>${img?`<img class="lk-it-img" src="${esc(img)}" alt="${esc(t('lnfPhoto'))}">`:''}<label class="btn-sm btn-secondary lk-it-pick">${esc(t(img?'lnfPhotoNew':'lnfPhotoAdd'))}<input id="lnf-file" type="file" accept="image/*" capture="environment" class="sr-only" data-on-change="${_on('_lnfPhoto',_EL)}"></label></div>
+    <div class="snt-lbl">${esc(t('lnfPhoto'))}</div><div><span id="lnf-ph">${img?`<img class="lk-it-img" src="${esc(img)}" alt="${esc(t('lnfPhoto'))}">`:''}</span><label class="btn-sm btn-secondary lk-it-pick">${esc(t(img?'lnfPhotoNew':'lnfPhotoAdd'))}<input id="lnf-file" type="file" accept="image/*" capture="environment" class="sr-only" data-on-change="${_on('_lnfPhoto',_EL)}"></label></div>
     ${_lnfWhoHtml(f)}
     <label class="snt-lbl" for="lnf-until">${esc(t('lnfUntil'))}</label><input id="lnf-until" type="date" value="${esc(f.until)}" data-on-change="${_on('_lnfIn','until',_P('value'))}">
     ${f.id?`<div class="snt-lbl" id="lnf-st-l">${esc(t('colStatus'))}</div><div class="ci-opts lnf-sts" role="group" aria-labelledby="lnf-st-l">${st('kept')}${st('collected')}${st('disposed')}</div>`:''}
@@ -77654,13 +77658,16 @@ function _ckAuto(sid){
 // the day has none. Every till, not any (bug hunt 2026-11-18, app37-3): one closed in the morning passed a second one opened
 // in the evening and never counted.
 async function _ckDrawer(day){
-  let v=0;
+  let v=null;
   try{const a=await sb.from('till_sessions').select('id,closed_at').eq('day',day).not('session_id','is',null).limit(10);if(!a||a.error)throw 0;
     const l=a.data||[],open=l.filter(x=>!x.closed_at);
     if(!l.length)v=2;
     else if(!open.length)v=1;
     else{const c=await sb.from('till_counts').select('till_id').in('till_id',open.map(x=>x.id)).limit(1000);if(!c||c.error)throw 0;
-      const k=new Set((c.data||[]).map(x=>String(x.till_id)));v=open.every(x=>k.has(String(x.id)))?1:0;}}catch(_){}
+      const k=new Set((c.data||[]).map(x=>String(x.till_id)));v=open.every(x=>k.has(String(x.id)))?1:0;}}catch(_){v=null;}
+  // A read that failed is not "not counted" (full review 2026-12-22, app57-5): the line stays on Loading and the read is
+  // tried again while the close list of that day is open.
+  if(v==null){setTimeout(()=>{const P=S._ckP,s=P&&P.L==='close'&&_sessGet(P.sid);if(s&&document.getElementById('ck-body')&&String(s.session_date||P.sid).slice(0,10)===day&&(S._ckDrw||{})[day]==null)_ckDrawer(day);},4000);return;}
   (S._ckDrw||(S._ckDrw={}))[day]=v;_ckPaint();
 }
 // No cash on the day for a drawer to hold, by the parts the till expects (_tillTake, in another part): the riders' cash
@@ -77881,8 +77888,8 @@ async function _crwAdd(){
 }
 // A new role is an update guarded on the role it had: nothing matched is another desk's change (or a refusal; the read says which).
 async function _crwRole(id,v){
-  const sid=S._crwSid,x=_crwOf(sid).find(y=>String(y.id)===String(id));if(!x||!_editOk('queue')||S._crwBusy)return;
-  if(!_own(CRW_K,v)||v===x.role){_crwDraw();return;}
+  const sid=S._crwSid,x=_crwOf(sid).find(y=>String(y.id)===String(id));if(!x||!_editOk('queue'))return;
+  if(S._crwBusy||!_own(CRW_K,v)||v===x.role){_crwDraw();return;} // another crew write still on its way: the select goes back to the saved role (full review 2026-12-22, app57-8)
   const from=x.role;S._crwBusy=1;let r;
   try{r=await sb.from('session_crew').update({role:v}).eq('id',x.id).eq('role',from).select();}catch(e){r={error:e};}
   S._crwBusy=0;
@@ -78027,7 +78034,7 @@ async function _myShiftOpen(){
   const op=_opName(),since=new Date(todayStr()+'T00:00:00+03:00').toISOString(); // staff_actions.at is text in UTC 'Z': compare a UTC bound, or 00:00-02:59 KSA drops out
   const today=todayStr(),onShow=e=>S.sfSession==='all'?String(e.sessionDate||e.sessionId||'').slice(0,10)===today:e.sessionId===S.sfSession;
   const q=getQueue().filter(onShow);
-  const owes=q.filter(e=>(e.status==='active'||e.status==='done')&&!e.paid&&!_freeSessIds.has(e.sessionId)&&_brAmt(e)>0);
+  const owes=q.filter(e=>(e.status==='active'||e.status==='done'||(e.status==='waiting'&&e.checkedInAt))&&!e.paid&&!_freeSessIds.has(e.sessionId)&&_brAmt(e)>0); // the close list's Owed rule (_ckAuto): checked in and not back owes too (full review 2026-12-22, app57-7)
   const late=q.filter(e=>e.status==='active'&&!_ncEntry(e)&&(_activeMinutes(e)||0)>=OVERDUE_RIDE_MIN);
   const who=e=>`<bdi>#${esc(String(e.queueNum??''))} ${esc(e.name||'')}</bdi>`;
   const list=(k,items)=>`<div class="eon-sec"><div class="eon-h">${esc(t(k))} · ${items.length}</div>${items.length?`<ul class="eon-list">${items.join('')}</ul>`:''}</div>`;
@@ -78892,8 +78899,9 @@ function _dqFlush(){
 // change backing off waits for it (it re-armed every second, redrawing the roster and the open list each time).
 function _dqArm(){
   clearTimeout(_dqTm);_dqTm=null;
-  const first=new Map();_DQ.forEach(o=>{if(!first.has(o.bid))first.set(o.bid,o);});
-  const held=_unsentHeld(),w=[...first.values()].filter(o=>o.st!=='attention'&&!(held&&held.dq.indexOf(String(o.oid))>=0));if(!w.length)return; // a held change arms nothing
+  // blocked as _dqRun blocks: a walk-in holds back every rider of its party (o.ids), not only its first (full review 2026-12-22, app58-4)
+  const held=new Set(),_uh=_unsentHeld(),w=[];_DQ.forEach(o=>{if(held.has(o.bid))return;if(o.st!=='attention'&&!(_uh&&_uh.dq.indexOf(String(o.oid))>=0))w.push(o);(o.ids||[o.bid]).forEach(i=>held.add(i));});
+  if(!w.length)return; // a held change (_unsentHeld) arms nothing
   const due=Math.max(1000,Math.min(...w.map(o=>o.next||0))-Date.now());
   _dqTm=setTimeout(()=>{if(!document.hidden)_dqFlush();},Math.min(due,300000));
 }
@@ -78909,6 +78917,13 @@ async function _dqRun(){
     if(op.st==='attention'||(op.next&&op.next>Date.now())){blk(op);continue;}
     let res;try{res=await _dqSend(op);}catch(e){res={net:true};}
     if(res.net){
+      // Refused for want of a right while the sign-in is good, five times over: it will not pass by waiting, so it needs
+      // attention in the server's words and the other riders' changes go on (full review 2026-12-22, app58-8).
+      let stuck=false;
+      if(res.perm){let live=false;try{const g=await sb.auth.getSession(),ss=g&&g.data&&g.data.session;live=!!(ss&&(!ss.expires_at||ss.expires_at*1000>Date.now()));}catch(_){}
+        stuck=live&&(op.perm||0)+1>=5;
+        if(live)await _dqEdit(l=>{const o=l.find(x=>x.oid===op.oid);if(o){o.perm=(o.perm||0)+1;if(stuck){o.st='attention';o.why=String(res.perm||t('errSomethingWrong')).slice(0,200);}}},true);}
+      if(stuck){attn++;blk(op);continue;}
       await _dqEdit(l=>{const o=l.find(x=>x.oid===op.oid);if(o){o.tries=(o.tries||0)+1;o.next=Date.now()+Math.min(300000,5000*2**Math.min(o.tries,6));}},true);
       break; // the network again: the rest waits for the next try
     }
@@ -78936,7 +78951,7 @@ async function _dqSend(op){
   // in the server's words (bug hunt 2026-11-18). It was sent again every few minutes for ever. Row-level security, a lapsed
   // sign-in and the who-are-you codes a signed-out request also gets are still waited out.
   const rule=r=>{const e=r&&r.error;if(String((e&&e.code)||'')!=='42501')return null;const c=(/^[A-Z][A-Z_]{3,}/.exec(String((e&&e.message)||''))||[])[0];return c&&!/^(STAFF_ONLY|NOT_STAFF|NOT_AUTHORIZED|FORBIDDEN)$/.test(c)?c:null;};
-  const fail=r=>{const k=_errKind(r.error),c=k==='perm'?rule(r):null;return c?{why:ERR_RULE_42501[c]?t(ERR_RULE_42501[c]):_rpcMessage(r.error)}:(k==='net'||k==='perm')?{net:true}:{why:_rpcMessage(r.error)};}; // a lapsed session is waited out like the network
+  const fail=r=>{const k=_errKind(r.error),c=k==='perm'?rule(r):null;return c?{why:ERR_RULE_42501[c]?t(ERR_RULE_42501[c]):_rpcMessage(r.error)}:k==='perm'?{net:true,perm:_rpcMessage(r.error)}:k==='net'?{net:true}:{why:_rpcMessage(r.error)};}; // a lapsed session is waited out like the network
   if(op.kind==='checkin'||op.kind==='return'){
     // A check-in or a return is saved at the time it was made on this desk, not when it is sent (BK01; the server clamps it).
     const _a=op.at?{...a,p_at:new Date(op.at).toISOString()}:a;
@@ -79144,7 +79159,7 @@ const _CI_LINK_WINDOW_MS=2*60*1000;
 // Before the migration lands the fleet is still fully loaded: number or id, from memory.
 function _ciResolveLocal(code){
   const b=/^\d{1,4}$/.test(code)
-    ?getBikes().find(x=>Number(x.bike_number)===Number(code)&&x.status!=='retired')
+    ?getBikes().find(x=>Number(code)>0&&x.bike_number!=null&&Number(x.bike_number)===Number(code)&&x.status!=='retired') // 0 is no number: Number(null) is 0 and matched a bike without one (full review 2026-12-22, app58-3)
     :getBikes().find(x=>x.id===code);
   if(!b)return{found:false};
   const h=b.status==='in-use'?getQueue().find(q=>q.status==='active'&&getAssignedBikeIds(q).includes(b.id)):null;
@@ -79715,7 +79730,10 @@ async function _confirmCheckinRun(_bikeId,_applyOnly){
   // stamp), exactly as Reserve bike does, so the rider can still be checked in later.
   if(_applyOnly){
     if(_bikeId){patch.assigned_bike_id=_bikeId;if(e.reserved){patch.reserved=false;patch.reserved_bike_no=null;}if(e.toReserve)patch.to_reserve=false;} // a fleet bike replaces a typed number and answers the mark, as in reserveBike
-    if(!Object.keys(patch).length){await _ciAreaCommit(e);_ciDropDraft(e.id);closeCheckinModal();return;} // only the collection area, if anything
+    if(!Object.keys(patch).length){
+      await _ciAreaCommit(e); // only the collection area, if anything
+      if(S._ciHsOk===e.id){_ciDropDraft(e.id);closeCheckinModal();await _reloadRows([e.id]);renderStaffQueue();return;} // only the house was given (staff_set_house): the row is drawn again and the draft goes (full review 2026-12-22, app58-7)
+      _ciDropDraft(e.id);closeCheckinModal();return;}
     // Through the desk outbox (F10): offline, or behind a change for this rider still waiting there, it is kept and sent
     // later, guarded the same way (kind 'later', _dqSend); the row reads saved meanwhile.
     const _lc=_scuLaterLocal(patch);
@@ -79967,7 +79985,7 @@ function renderModal(){
   
   const prefType=PREMIUM_TIERS[rider.typePreference]||rider.typePreference; // premium tiers are fulfilled by their base fleet type
   const sizeOrd={XS:0,S:1,M:2,L:3,XL:4};
-  const statusOrd={'available':0,'in-use':1,'maintenance':2,'missing':3,'retired':4};
+  const statusOrd={'available':0,'in-use':1,'check':2,'maintenance':3,'missing':4,'retired':5};
   const sortBikes=arr=>{
     const d=S.modalSortDir;
     if(S.modalSort==='name')return[...arr].sort((a,b)=>d*a.name.localeCompare(b.name));
@@ -80000,9 +80018,10 @@ function renderModal(){
     const selIdx=S.modalBikes.indexOf(b.id);
     const sel=selIdx>=0;
     const unavail=!free&&!sel;
-    const dotCls=free?'dot-green':b.status==='in-use'?'dot-orange':'dot-red';
-    const statusCls=free?'bkm-cgreen':b.status==='in-use'?'bkm-corange':'bkm-cred';
-    const slbl=free?t('availLabel'):svc?t('bsvChip'):b.status==='in-use'?t('inUseLabel'):t('maintLabel');
+    const _chk=b.status==='check'; // returned, waiting for its check: the fleet's own word and amber, not Maintenance (full review 2026-12-22, app58-6)
+    const dotCls=free?'dot-green':(b.status==='in-use'||_chk)?'dot-orange':'dot-red';
+    const statusCls=free?'bkm-cgreen':(b.status==='in-use'||_chk)?'bkm-corange':'bkm-cred';
+    const slbl=free?t('availLabel'):svc?t('bsvChip'):b.status==='in-use'?t('inUseLabel'):_chk?t('checkLabel'):t('maintLabel');
     const bikeColors=b.colors&&b.colors.length?b.colors:['#03ff89'];
     const colorDots=bikeColors.map((c,ci)=>{
       const cn=b.color_names&&b.color_names[ci]?b.color_names[ci]:'';
@@ -80285,9 +80304,9 @@ async function _modalQuickAddBikeNow(){
   const _byPerson=S.modalAddBikeNameMode==='person';
   if(_byPerson&&!_bkPersonNameOk(_typedNm,null,'modal-bike-name'))return;
   const name=_byPerson?_typedNm:genBikeName(S.modalAddBikeType,S.modalAddBikeFrame,bikeNum,size);
-  const bike={id:uid(),name,size,type:S.modalAddBikeType,counts_as:S.modalAddBikeType==='Gravel'&&(S.modalAddBikeCounts==='Road'||S.modalAddBikeCounts==='Hybrid')?S.modalAddBikeCounts:null,colors:['#6ee89a'],color_names:[''],status:'available',brand:null,model:null,groupset:null,speeds:null,location:null,frame_type:S.modalAddBikeFrame,bike_number:bikeNum};
+  const bike={id:uid(),name,size,type:S.modalAddBikeType,counts_as:S.modalAddBikeType==='Gravel'&&(S.modalAddBikeCounts==='Road'||S.modalAddBikeCounts==='Hybrid')?S.modalAddBikeCounts:null,colors:['#6ee89a'],color_names:[''],status:'available',brand:null,model:null,groupset:null,speeds:null,location:null,frame_type:S.modalAddBikeFrame,bike_number:bikeNum,in_service_date:todayStr(),retired_date:null}; // in service from today, as the fleet form and the import (full review 2026-12-22, app59-8)
   const ins=await sb.from('bikes').insert(bike);
-  if(ins.error&&_errKind(ins.error)==='dup'){toast(t('errBikeNumberDup'),'error');return;} // taken on another device since the check above
+  if(ins.error&&_errKind(ins.error)==='dup'){await loadData();S.modalAddBikeNumber='';renderModal();toast(t('errBikeNumberDup'),'error');return;} // taken on another device since the check above: the fleet is read again and the next free number offered (app59-1)
   if(_writeErr(ins,'add bike'))return;
   await loadData();
   
@@ -80432,7 +80451,7 @@ async function _confirmAssignRun(){
   const toFree=alreadyAssigned.filter(id=>!S.modalBikes.includes(id));
   // An Undo puts the fare back only while the row is still unpaid at the fare the change set (bug hunt 2026-11-11): a payment
   // taken since stands at what was paid.
-  const _undoPrice=()=>(priceUpdate.price!=null&&prevPrice!=null&&prevPrice!==priceUpdate.price)?_wr(sb.from('queue_entries').update({price:prevPrice}).eq('id',riderId).eq('paid',false).eq('price',priceUpdate.price),'undo'):null;
+  const _undoPrice=()=>(priceUpdate.price!=null&&(prevPrice??null)!==priceUpdate.price)?_wr(sb.from('queue_entries').update({price:prevPrice??null}).eq('id',riderId).eq('paid',false).eq('price',priceUpdate.price),'undo'):null; // a booking that had no price goes back to none (full review 2026-12-22, app59-5)
   // A bike change goes through staff_swap_bike, as the Hand-over does: the old bike's open
   // assignment closes as 'swapped', the old bike is freed and the new one claimed and assigned in
   // one transaction. Written straight to the rows, the old assignment stayed open: staff_checkin
@@ -80806,7 +80825,7 @@ function renderBikes(_resultsOnly){
             `<option value="custom"${sel==='custom'?' selected':''}>${t('priceCustomOpt')}</option>`,
           ].join('');
           return`<select aria-label="${esc(t('bikeRentalPrice'))}" id="bk-rental-price" data-on-change="${_on("setBkRentalPrice",_P("value"))}">${opts}</select>`
-            +(isCustom?`<div class="flt-pricecus">${t('customWord')}: ${_money(S._bkRentalPrice)}</div>`:'');
+            +(isCustom?`<button type="button" class="btn-sm btn-secondary flt-pricecus" data-on-click="${_on('_showCustomPriceModal',1)}">${t('customWord')}: ${_money(S._bkRentalPrice)}</button>`:''); // a tap opens the amount again: re-picking Custom fires no change (full review 2026-12-22, app59-3)
         })()}
       </div>
     </div>
@@ -81337,7 +81356,7 @@ function _on__showCustomPriceModal_5(event,el){el.style.borderColor='var(--green
 function _on__showCustomPriceModal_6(event,el){el.style.borderColor='rgba(var(--tint-rgb),.12)'}
 function _on__showCustomPriceModal_7(event,el){if(event.key==='Enter')_submitCustomPrice()}
 function _on__showCustomPriceModal_8(event,el){document.getElementById('confirm-modal').style.display='none';document.getElementById('confirm-modal').innerHTML='';renderBikes()}
-function _showCustomPriceModal(){
+function _showCustomPriceModal(cur){
   const m=document.getElementById('confirm-modal');
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on__showCustomPriceModal_1",_EV,_EL)}">
@@ -81359,7 +81378,7 @@ function _showCustomPriceModal(){
       </div>
     </div>
   </div>`;
-  setTimeout(()=>{const inp=document.getElementById('custom-price-inp');if(inp)inp.focus();},60);
+  setTimeout(()=>{const inp=document.getElementById('custom-price-inp');if(inp){if(cur===1&&S._bkRentalPrice&&!inp.value)inp.value=S._bkRentalPrice;inp.focus();}},60);
 }
 function _submitCustomPrice(){
   const inp=document.getElementById('custom-price-inp');

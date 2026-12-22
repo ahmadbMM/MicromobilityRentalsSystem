@@ -168,6 +168,23 @@ test.describe('@staff:bookings Lost and found', () => {
     expect(sent[2].body).toEqual({ state: 'disposed' });
   });
 
+  test('Record found item: the night\'s list landing while staff type does not take the focus off What was found', async ({ page }) => {
+    await boot(page);
+    await serveFound(page, [item('f9', { what: 'Water bottle' })]);
+    let release: () => void = () => {};
+    const gate = new Promise<void>((res) => { release = res; });
+    await page.route(/\/rest\/v1\/found_items/, async (r: Route) => { if (r.request().method() === 'GET') await gate; return r.fallback(); });
+    await toRoster(page);
+    await page.evaluate(`S._rowMenus['${A}'].find(i=>/Record found item/.test(i.label)).act()`);
+    const what = sheetOf(page).getByLabel('What was found');
+    await expect(what).toBeFocused();
+    await what.pressSequentially('Black');
+    release();
+    await expect.poll(() => page.evaluate(`_lnf().all.has('f9')`)).toBe(true);
+    await what.pressSequentially(' helmet');
+    await expect(what).toBeFocused();
+    await expect(what).toHaveValue('Black helmet');
+  });
   test('Still kept: other nights\' items and the lockers\' items; a locker\'s opens its Lockers record; another desk\'s item arrives on staff-ref', async ({ page }) => {
     const rt = await boot(page);
     const held: Row[] = [
