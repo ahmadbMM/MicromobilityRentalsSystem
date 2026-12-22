@@ -19523,6 +19523,7 @@ function setStaffTab(tab,o){
   if(S._rxAuto&&S._rxAuto.tab&&S._rxAuto.tab!==tab)S._rxAuto=null; // a Reports card's PDF button (_rp2Run) is for the next report of the section it went to, not of one opened after
   if(tab!=='satride'&&S.staffTab==='satride'){S._sr2Sub='';if(tab!=='queue')_autoSelectSession();} // leaving the Saturday ride: its tapped stage goes, and Bookings is back on the current session
   S.staffTab=tab;
+  _tgSideOff();
   closeStaffNav(); // a choice is the end of the menu
   if(tab!=='queue'&&S.queueView==='screen'){S.queueView='bookings';_qclOff();} // the calling screen goes with Bookings
   if(tab!=='queue'&&S._nwxCur)_nwxW('_nwx'+'Leave'); // the night left: this device has seen it now (New since you last looked)
@@ -90816,6 +90817,8 @@ function _tgAdminOnly(tg){const c=_tgCfg(tg);return c.give==='admin'||c.free==='
 function _tagsPickable(cid){const held=new Set(_ctRowsFor(cid).filter(ct=>!_tagLapsed(ct)).map(ct=>ct.tag_id)),adm=typeof isAdmin==='function'&&isAdmin();return (S.tags||[]).filter(tg=>(!_tagHidden(tg)||held.has(tg.id))&&(adm||!_tgAdminOnly(tg)||held.has(tg.id)));}
 function setCustomersTab(k){setCommTab(k);} // Customers' pages are People's (2026-11-06)
 function setCommTab(k){if(k==='members'){k='accounts';S.amMember='yes';}S.communityTab=k;if(k==='duplicates')S._mgErr=false;if(k==='applications'||k==='learning'||k==='volapps')S._appsKind=k;S.tagEdit=null;S.tagCustId=null;if(S.staffTab!=='community'&&S.view==='staff')setStaffTab('community');else renderCommunity();}
+// The tag editor's side sheet goes when the Tags page does (another People view or section).
+function _tgSideOff(){const h=document.getElementById('tgx-side-host');if(h&&!(S.staffTab==='community'&&S.communityTab==='tags')){S.tagEdit=null;S._tgd=null;h.remove();}}
 function openTagEdit(id){S.tagEdit=id?((S.tags||[]).find(x=>x.id===id)||{}):{};S._tgd=null;renderCommunity();}
 async function saveTag(){
   if(S._tagBusy)return; // a second tap while the first write was out made the tag twice
@@ -91250,7 +91253,24 @@ function _tagChip(tg,ct,noTap){
   return `<span class="am-chip tag-chip cmy-tc cmy-tcf${dim}" data-cssv="${_cssv({'--cmy-tbg':col+'22','--cmy-tbd':col+'66','--cmy-tfg':col})}"${tap}>${cxm?`<span class="pro-mk ${cxk}-mk cx-mk" aria-hidden="true">${cxm}</span>`:''}${esc(_tgName(tg))}${suffix}</span>`;
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
-function _on__tagEditForm_1(event,el){S.tagEdit=null;S._tgd=null;renderCommunity()}
+function _on__tagEditForm_1(event,el){_tgSideClose();}
+// The tag editor opens as a side sheet over the Tags list (the user, 2026-12-22: "i want the tags page when i click on
+// edit to open a side page not a page below all the tags"). It is drawn in a host of its own on <body>, so the list
+// behind it is not moved, and a redraw of the page draws the sheet again with its scroll and focus kept (_popStill).
+// From the end edge on a desk; on a phone the row sheet's own rule makes it a centred card.
+function _tgSidePaint(){
+  let h=document.getElementById('tgx-side-host');
+  if(S.tagEdit===null||S.tagEdit===undefined){if(h)h.remove();return;}
+  const fresh=!h;if(fresh){h=document.createElement('div');h.id='tgx-side-host';}
+  const tg=S.tagEdit||{};
+  h.innerHTML=`<div class="modal-backdrop row-sheet-bg tgx-side-bg" data-on-click="${_on('_on_tgSideBd',_EV,_EL)}"><div class="row-sheet tgx-side" role="dialog" aria-modal="true" aria-labelledby="tgx-side-t" tabindex="-1">
+    <div class="row-sheet-head"><div class="row-sheet-title" id="tgx-side-t">${esc(tg.id?t('amEditTag'):t('amNewTag'))}</div><button type="button" class="row-sheet-close" aria-label="${esc(t('closeBtn'))}" data-on-click="${_on('_tgSideClose')}">&times;</button></div>
+    ${_tagEditForm()}</div></div>`;
+  if(fresh){document.body.appendChild(h);try{h.querySelector('.tgx-side').focus({preventScroll:true});}catch(_){}}
+  if(!document._tgsEsc){document._tgsEsc=1;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('tgx-side-host'))_tgSideClose();});}
+}
+function _on_tgSideBd(event,el){if(event.target===el)_tgSideClose();}
+function _tgSideClose(){S.tagEdit=null;S._tgd=null;const h=document.getElementById('tgx-side-host');if(h)h.remove();}
 // ── The tag editor (the user, 2026-12-20: "make as customizable as possible ... a show it in reports button and other
 // things you ask me when you create tags for me") ──────────────────────────────────────────────────────────────────
 // Three kinds of tag get three sets of settings: one staff made gets everything (Arabic name, mark, finish, where it
@@ -91310,8 +91330,7 @@ function _tagEditForm(){
   const marks=['none','letters',...Object.keys(TGX_ICONS)].map(m=>`<button type="button" class="tgx-mark${d.mark===m?' active':''}" aria-pressed="${d.mark===m?'true':'false'}" aria-label="${esc(m==='none'?t('tgcMarkNone'):m==='letters'?t('tgcMarkLetters'):m)}" title="${esc(m==='none'?t('tgcMarkNone'):m==='letters'?t('tgcMarkLetters'):m)}" data-on-click="${_on('_tgdSet','mark',m,1)}">${m==='none'?'&ndash;':m==='letters'?'<span class="pro-wd">ABC</span>':TGX_ICONS[m]}</button>`).join('');
   const shows=kind==='fixed'?_tgSw('show.rep',t('tgcShowRep'),d.show.rep,t('tgcFixedNote'))
     :TG_SHOW.map(k=>_tgSw('show.'+k,t('tgcShow'+k[0].toUpperCase()+k.slice(1)),d.show[k])).join('');
-  return `<div class="inline-form cmy-mt12 tgx-ed" id="tg-ed">
-    <h2 class="form-title">${tg.id?t('amEditTag'):t('amNewTag')}</h2>
+  return `<div class="inline-form tgx-ed" id="tg-ed">
     <div class="form-row">
       <div class="form-group"><label for="tag-name">${t('amTagName')}</label><input id="tag-name" type="text" maxlength="40" value="${esc(d.name)}" placeholder="${esc(t('amTagNamePh'))}" data-on-input="${_on('_tgdType','name',_P('value'))}"></div>
       ${kind==='cx'?`<div class="form-group"><label for="tag-ar">${t('tgcArName')} &nbsp;<span class="label-hint">(${t('optionalLabel')})</span></label><input id="tag-ar" type="text" dir="rtl" maxlength="40" value="${esc(d.ar)}" placeholder="${esc(t('tgcArPh'))}" data-on-input="${_on('_tgdType','ar',_P('value'))}"></div>`:''}
@@ -93751,6 +93770,7 @@ function _pplOn(k){return _pplOpen()&&_pplSub()===k;}
 function _amScope(){return S.amMember==='yes'?'members':S.amMember==='no'?'non':'all';} // Accounts and Flagged: everyone, members or the rest
 function renderCommunity(){
   _ahRefresh(); // an open account window follows every People write (wallet, tags, badges, community: PP03)
+  _tgSideOff();
   if(S.staffTab==='analytics'){if(S.anView==='leaderboard'||S.anView==='community')renderAnalytics();return;} // its view repaints there (_anBoardPaint)
   _renderPeople();
 }
@@ -97567,8 +97587,9 @@ function _commTags(){
     <h2 class="form-title">${t('amTagsTitle')}</h2>
     ${tagRows}
     ${hidRows}
-    ${S.tagEdit!==null?_tagEditForm():`<button class="btn-secondary cmy-mt12" data-on-click="${_on("openTagEdit","")}">+ ${t('amNewTag')}</button>`}
+    <button class="btn-secondary cmy-mt12" data-on-click="${_on("openTagEdit","")}">+ ${t('amNewTag')}</button>
   </div>`;
+  _tgSidePaint();
   return tagPanel;
 }
 function shareLeaderboard(){

@@ -249,7 +249,7 @@
   {"sel":"html[data-staff-theme=\"dark\"] body.view-staff :is(#tab-queue,#tab-waitlist) .stat-chip:is(.sc-waiting,.sc-nothere)::before","prop":"box-shadow","value":"inset 0 0 0 1px #7f8890"},
   {"sel":"html[data-staff-theme=\"dark\"] body.view-staff .scan-fab","prop":"background","value":"#0c7a3d"},
   {"sel":"html[data-staff-theme=\"dark\"] body.view-staff .sess-summary-chip.th-runher .sess-chip-event, html[data-staff-theme=\"dark\"] body.view-staff #tab-sessions .sess-lc.th-runher .ev-chip","prop":"color","value":"#f49ac1"},
-  {"sel":"html[data-staff-theme=\"dark\"] body.view-staff :is(#tab-community,#tab-customers,#tab-analytics,#new-acct-modal,#confirm-modal,#cust-modal) .cmy-tcf","prop":"color","value":"color-mix(in srgb,var(--cmy-tfg,currentColor) 55%,#fff)"},
+  {"sel":"html[data-staff-theme=\"dark\"] body.view-staff :is(#tab-community,#tab-customers,#tab-analytics,#new-acct-modal,#confirm-modal,#cust-modal,#tgx-side-host) .cmy-tcf","prop":"color","value":"color-mix(in srgb,var(--cmy-tfg,currentColor) 55%,#fff)"},
   {"sel":".ptn-chip","prop":"border","value":"1px solid #D782A0"},
   {"sel":".ptn-chip","prop":"background","value":"#FBE4EE"},
   {"sel":".ptn-chip","prop":"color","value":"#A22B63"},
