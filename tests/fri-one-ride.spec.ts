@@ -34,6 +34,8 @@ test.describe('@customer:fri-one more ride details', () => {
     expect(await page.evaluate(`[1,2,3,1.5].map(_moreDurTxt)`)).toEqual(['About 1 hour', 'About 2 hours', 'About 3 hours', 'About 1.5 hours']);
     expect(await page.evaluate(`_moreClean({el:'99999',hr:'0.2',be:'  a  '})`)).toEqual({ el: 0, hr: 0, be: 'a', ba: '', me: '', ma: '', ie: '', ia: '' });
     expect(await page.evaluate(`_moreClean({el:''})`)).toBeNull();
+    // booking: a one-ride date asks no 60/80 step and books with no group picked (the user, 2026-12-22: "it still shows 2 options")
+    expect(await page.evaluate(`[_regSteps(_sessGet('${ONE}')).includes(2),_regSteps(_sessGet('${TWO}')).includes(2)]`)).toEqual([false, true]);
   });
 });
 

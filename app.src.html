@@ -9293,7 +9293,7 @@ function _needsWaiver(s){return _kindHas(_rideKind(s),'waiver');}
 // seats and the name on each one.
 // Run for Her stops on it too: the distance, and what the account still lacks for race day (_runPanelHtml).
 // The waiver is ticked on the review step since 2026-10-10 (it was a step of its own, 2.5, between the riders and the review).
-function _regSteps(s){const st=[1];if(_needsBike(s)||_isFri(s)||_rideKind(s)==='event'||_rideKind(s)==='farm'||_isKtri(s)||_rideKind(s)==='ktbus'||_isRun(s)||_isRace(s)||_isBlood(s))st.push(2);if(_tszAsk(s)&&!S.modifyEntryId)st.push(TSZ_STEP);st.push(3);return st;} // a ride that asks the T-shirt size has its step (20261218160000)
+function _regSteps(s){const st=[1];if(_needsBike(s)||(_isFri(s)&&!_friOne(s))||_rideKind(s)==='event'||_rideKind(s)==='farm'||_isKtri(s)||_rideKind(s)==='ktbus'||_isRun(s)||_isRace(s)||_isBlood(s))st.push(2);if(_tszAsk(s)&&!S.modifyEntryId)st.push(TSZ_STEP);st.push(3);return st;} // a ride that asks the T-shirt size has its step (20261218160000)
 function _regNextStep(s,cur){const st=_regSteps(s),i=st.indexOf(cur);return (i>=0&&i<st.length-1)?st[i+1]:3;}
 function _regPrevStep(s,cur){const st=_regSteps(s),i=st.indexOf(cur);return i>0?st[i-1]:1;}
 function _kindHasBf(k){return _kindHas(k,'breakfast');}
@@ -23712,7 +23712,7 @@ function renderRegister(){
     <div class="mm-reg-foot cu-foot">
       <button class="btn-secondary" data-on-click="${_on("regGoStep",1)}">${t('regBackBtn')}</button>
       <button class="btn-primary cu-f1" id="kt-next" data-on-click="${_on("regNextToReview")}">${t('regContinueBtn')}</button>
-    </div>`:(_isFri(_selSessObj)&&curStep===2)?`
+    </div>`:(_isFri(_selSessObj)&&!_friOne(_selSessObj)&&curStep===2)?`
     ${stepHeader(t('rgLabel'))}
     <div class="form-section">
       <div id="reg-group-wrap" class="form-group cu-mb8">
@@ -24282,7 +24282,7 @@ function regNextToReview(){
   if(_isRun(_rs)){_go(_runNext);return;}
   if(_isKtri(_rs)){_ktNext();return;}
   if(_isKtbus(_rs)){_ktbNext();return;} // the KAUST transport: which option (2026-12-02)
-  if(_isFri(_rs)&&!_rgFor(_rs,S.regRideGroup)){const w=document.getElementById('reg-group-wrap');_groupErr(w,t('errPickGroup'));if(!w)_errNote(t('errPickGroup'));return;} // the Friday Ride's 60 or 80 km (2026-12-20)
+  if(_isFri(_rs)&&!_friOne(_rs)&&!_rgFor(_rs,S.regRideGroup)){const w=document.getElementById('reg-group-wrap');_groupErr(w,t('errPickGroup'));if(!w)_errNote(t('errPickGroup'));return;} // the Friday Ride's 60 or 80 km (2026-12-20)
   if(_isRace(_rs)){_go(_isArena(_rs)?_arStepNext:_vlStepNext);return;}
   if(validateRegInputs()){S.regReturn=null;S.regStep=_regNextStep(_sessDisp(S.selSession),2);_regVT(false,renderRegister);_pushNav();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}_regFocus();}
 }
@@ -24497,7 +24497,7 @@ function validateRegInputs(){
     if(!_shareAgreed()){_shareAsk(_rs);return false;}
   }}
   // The Friday Ride asks which of its two rides (2026-12-20): a page that came round another way is sent back to its step.
-  if(_isFri(_sessDisp(S.selSession))&&!_rgFor(_sessDisp(S.selSession),S.regRideGroup)){_errNote(t('errPickGroup'));if(S.regStep!==2){S.regStep=2;renderRegister();}return false;}
+  if(_isFri(_sessDisp(S.selSession))&&!_friOne(_sessDisp(S.selSession))&&!_rgFor(_sessDisp(S.selSession),S.regRideGroup)){_errNote(t('errPickGroup'));if(S.regStep!==2){S.regStep=2;renderRegister();}return false;}
   // A bike-free session asks for no height and no type: only an event's extra seats carry names.
   if(!_needsBike(_sessDisp(S.selSession))){
     for(let i=0;qty>1&&i<qty;i++){
