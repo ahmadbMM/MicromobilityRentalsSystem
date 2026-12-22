@@ -249,6 +249,36 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     expect(await page.evaluate(`[!S._mch||(!S._mch.d&&!S._mch.cart.length&&!S._mch.proof),localStorage.getItem('mm_merch_ref')===null].join(',')`)).toBe('true,true');
   });
 
+  // full review 2026-12-22 mod8-1, mod8-4, mod8-2
+  test('a tap keeps the page where it was and the focus on its control; a retry of an order already saved shows it sent', async ({ page }) => {
+    const db = newDb();
+    await rider(page, db);
+    await page.locator('#mch-pop .mch-pop-go').click();
+    const b = box(page), hd = b.locator('.mch-item[data-item="hoodie"]');
+    await expect(hd.locator('.mch-size').first()).toBeEnabled();
+    await hd.locator('.mch-size').nth(2).focus(); // the focus scrolls it into view: the place is read after
+    const y0 = await page.evaluate(`document.querySelector('#mch-page .mch-body').scrollTop`);
+    expect(y0).toBeGreaterThan(0);
+    await page.keyboard.press('Enter');
+    await expect(hd.locator('.mch-size').nth(2)).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(`document.querySelector('#mch-page .mch-body').scrollTop`)).toBe(y0);
+    await expect(hd.locator('.mch-size').nth(2)).toBeFocused();
+    await hd.locator('.mch-add').click();
+    await b.locator('.mch-pickup input[value="branch"]').check();
+    await b.locator('#mch-file').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: PNG });
+    await expect(b.locator('.mch-proof p')).toHaveCount(0); // no hint line (mod8-9)
+    // the first answer was lost after the order was saved: the retry is refused as the same receipt, and the order is found
+    const ref = await page.evaluate(`localStorage.getItem('mm_merch_ref')`) as string;
+    db.orders = [{ ref, lines: [{ item: 'hoodie', color: 'black', size: 'L', qty: 1 }], total: 220, pickup: 'branch', status: 'pending', created_at: '2026-12-02T10:00:00Z', reply: null }];
+    db.order = { ok: false, error: 'reused' };
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-sent')).toContainText(ref);
+    await expect(b.locator('.mch-err')).toHaveCount(0);
+    expect(calls(db, 'customer_merch_order')).toHaveLength(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mch-page .mch-box')).toHaveCount(0);
+  });
+
   test('signed out: the sign-in page carries the card, the pop-up once per device, full and member prices, and Sign in to order', async ({ page }) => {
     const db = newDb();
     await rider(page, db, false);

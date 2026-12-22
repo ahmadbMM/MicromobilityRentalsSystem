@@ -295,6 +295,34 @@ test.describe('riders', () => {
     await expect(p.locator('.dbd-note')).toHaveText('Only community members are ranked.');
   });
 
+  // full review 2026-12-22 mod1-4, mod1-8, mod1-11
+  test('no gender on the account: told to add it, no Add; the gender switch is named; a date over five years back is refused here', async ({ page }) => {
+    const calls: Call[] = [];
+    let g: string | null = null;
+    await stubSupabase(page, { sessions: [sat('2099-01-03')], customers: [], queue_entries: [], bikes: [] });
+    await boards(page, { distance_board: () => board({ rows: [], me: { public: false, member: true, gender: g } }), customer_distances: () => mine({ claims: [] }) }, calls);
+    await loginCustomer(page, { id: 'c1', name: 'Sam Noor' });
+    await page.goto('/leaderboard');
+    await waitForSb(page);
+    const p = page$(page);
+    await expect(p.locator('.dbd-note')).toHaveText('Add your gender to your account to get on the boards.');
+    await expect(p.getByRole('button', { name: 'Add a distance' })).toHaveCount(0);
+    await expect(p.getByRole('group', { name: 'Gender' })).toBeVisible();
+    g = 'male';
+    await p.getByRole('button', { name: 'Women', exact: true }).click();
+    await expect(p.getByRole('button', { name: 'Add a distance' })).toBeVisible();
+    await p.getByRole('button', { name: 'Add a distance' }).click();
+    const d = page.locator('#confirm-modal .dbd-c');
+    await d.getByRole('button', { name: 'A total over dates' }).click();
+    await expect(d.locator('#dbd-c-from')).toHaveAttribute('min', /^\d{4}-\d\d-\d\d$/);
+    await d.locator('#dbd-c-km').fill('5000');
+    await d.locator('#dbd-c-from').fill('2015-01-01');
+    await d.getByRole('button', { name: 'Send for approval' }).click();
+    await expect(d.getByRole('alert')).toHaveText('Check the dates: none can be more than 5 years ago.');
+    await expect(d.locator('#dbd-c-from')).toHaveAttribute('aria-invalid', 'true');
+    expect(calls.some((c) => c.name === 'customer_distance_claim')).toBe(false);
+  });
+
   test('an account the database no longer knows: the boards say Sign in', async ({ page }) => {
     const calls: Call[] = [];
     await stubSupabase(page, { sessions: [sat('2099-01-03')], customers: [], queue_entries: [], bikes: [] });
@@ -434,6 +462,25 @@ test.describe('staff', () => {
     // the podium moves by itself: staff cannot give Gold, Silver or Bronze by hand
     expect(await page.evaluate(`[_bdgCanGive({slug:'lr_gold'}),_bdgCanGive({slug:'lr_bronze'}),_bdgCanGive({slug:'km100'})].join(',')`)).toBe('false,false,true');
   });
+  // full review 2026-12-22 mod1-1, mod1-10: a pill asks the board only; the entries page on and are found by account
+  test('a pill asks the board alone; the entries show 40 with Show more, and one account\'s entries are found', async ({ page }) => {
+    const calls: Call[] = [], urls: string[] = [];
+    const many = Array.from({ length: 45 }, (_, i) => ({ ...rows[1], id: 100 + i, created_at: `2026-11-${String(28 - Math.floor(i / 2)).padStart(2, '0')}T08:00:00Z` }));
+    page.on('request', (r) => { if (/\/rest\/v1\/ride_distances\b/.test(r.url())) urls.push(decodeURIComponent(r.url())); });
+    await staff(page, calls, { ride_distances: [rows[0], ...many] });
+    const h = page.locator('#an-dist-host');
+    await expect(h.locator('.dbd-st-t').last().locator('tr')).toHaveCount(40);
+    const n0 = urls.length;
+    await h.getByRole('button', { name: 'Men', exact: true }).click();
+    await expect.poll(() => calls.some((x) => x.name === 'staff_distance_board' && x.body.p_gender === 'male')).toBe(true);
+    expect(urls.length).toBe(n0); // the claims and the entries are not read again
+    await h.getByRole('button', { name: 'Show more' }).click();
+    await expect.poll(() => urls.some((u) => u.includes('status=neq.pending') && u.includes('limit=81'))).toBe(true);
+    await h.locator('#dbd-st-who').fill('Sara');
+    await h.locator('#dbd-st-whoh .dbd-hit', { hasText: 'Sara Ahmed' }).click();
+    await expect.poll(() => urls.some((u) => u.includes('status=neq.pending') && u.includes('customer_id=eq.c1'))).toBe(true);
+    await expect(h.locator('#dbd-st-who')).toHaveValue('Sara Ahmed');
+  });
   // bug hunt 2026-12-09 mod1-1: the claims waiting are read on their own (every one, a page at a time), not out of the newest 200
   test('the claims waiting have their own read; the entries list the decided ones; a late proof is not shown under another claim', async ({ page }) => {
     const calls: Call[] = [], urls: string[] = [];
@@ -442,7 +489,7 @@ test.describe('staff', () => {
     const h = page.locator('#an-dist-host');
     await expect(h.locator('.dbd-st-c')).toHaveCount(1); // the stub answers every read with both rows: each read keeps its own
     expect(urls.some((u) => u.includes('status=eq.pending') && u.includes('offset=0') && u.includes('limit=1000'))).toBe(true);
-    expect(urls.some((u) => u.includes('status=neq.pending') && u.includes('limit=200'))).toBe(true);
+    expect(urls.some((u) => u.includes('status=neq.pending') && u.includes('offset=0') && u.includes('limit=41'))).toBe(true); // 40 drawn, one more says Show more (2026-12-22 mod1-1)
     // mod1-2: a proof asked for a claim the viewer no longer shows is dropped
     expect(await page.evaluate(`(async()=>{const m=document.getElementById('confirm-modal');const p=_dbdStProof(11);_dbdStProofClose();m.innerHTML='<div class="dbd-pf" id="other"></div>';await p;return !!document.getElementById('other');})()`)).toBe(true);
   });

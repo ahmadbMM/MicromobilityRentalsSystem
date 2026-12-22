@@ -10060,7 +10060,7 @@ function _mchPopClose(){S._mchPopUp=false;const m=document.getElementById('mch-p
 function _mchPopGo(){_mchPopClose();_mchOpen();}
 function _mchLoad(){
   window._mchDeps={ic:_cuIc,sar:_sar,sarA:_sarA,toast,absent:_rpcAbsent,session:()=>S.loggedIn||getSession(),wa:'966566668818',
-    signIn:_mchSignIn,locale:_locale,home:()=>{if(S.view==='landing'){try{renderLandingAvail();}catch(_){}}}};
+    signIn:_mchSignIn,locale:_locale,sessionCheck:_custSessionCheck,home:()=>{if(S.view==='landing'){try{renderLandingAvail();}catch(_){}}}};
   if(window._mchPage)return Promise.resolve(true);
   if(S._mchLoading)return S._mchLoading;
   return(S._mchLoading=new Promise(res=>{
@@ -26061,7 +26061,7 @@ function _rtOpen(slug){_rtLoad(()=>window._rtpOpen(slug));}
 const DBD_V=''; // build stamps a hash of distance-board.js
 function _dbdLoad(run,fail){
   // What distance-board.js takes from the page's words, named here so the build keeps them on the riders' side.
-  window._dbdDeps={words:()=>({share:t('tcShare'),close:t('closeWord')}),signin:_rsecSignIn};
+  window._dbdDeps={words:()=>({share:t('tcShare'),close:t('closeWord')}),signin:_rsecSignIn,account:()=>setCustTab('account')};
   if(window._dbdMount){run();return;}
   (S._dbdRun=S._dbdRun||[]).push([run,fail]); // every ask waits for the file (the Results tab and My results may both ask)
   if(S._dbdLoading)return;S._dbdLoading=true;

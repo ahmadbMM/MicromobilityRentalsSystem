@@ -66,14 +66,12 @@ const MCH_T = {
   refNote: ['Write {0} in the transfer note so we can match your payment.', 'اكتب {0} في ملاحظة التحويل حتى نطابق دفعتك.', 'Indiquez {0} dans le libellé du virement pour que nous retrouvions votre paiement.', 'Escribe {0} en el concepto de la transferencia para que identifiquemos tu pago.', 'Escreva {0} na descrição da transferência para identificarmos o pagamento.', 'ٹرانسفر نوٹ میں {0} لکھیں تاکہ ہم آپ کی ادائیگی پہچان سکیں۔', 'ट्रांसफ़र नोट में {0} लिखें ताकि हम आपका भुगतान पहचान सकें।', 'Isulat ang {0} sa transfer note para matukoy namin ang bayad mo.', 'ट्रान्सफर नोटमा {0} लेख्नुहोस् ताकि हामी तपाईंको भुक्तानी चिनौं।', 'ট্রান্সফার নোটে {0} লিখুন যাতে আমরা আপনার পেমেন্ট মেলাতে পারি।', 'Tulis {0} dalam nota pindahan supaya kami dapat memadankan bayaran anda.'],
   copy: ['Copy', 'نسخ', 'Copier', 'Copiar', 'Copiar', 'کاپی', 'कॉपी', 'Kopyahin', 'कपी', 'কপি', 'Salin'],
   copied: ['Copied', 'تم النسخ', 'Copié', 'Copiado', 'Copiado', 'کاپی ہو گیا', 'कॉपी हो गया', 'Nakopya', 'कपी भयो', 'কপি হয়েছে', 'Disalin'],
-  proofT: ['Payment proof', 'إثبات الدفع', 'Preuve de paiement', 'Comprobante de pago', 'Comprovativo de pagamento', 'ادائیگی کا ثبوت', 'भुगतान का प्रमाण', 'Patunay ng bayad', 'भुक्तानीको प्रमाण', 'পেমেন্টের প্রমাণ', 'Bukti bayaran'],
-  proofHint: ['A screenshot or a PDF of the transfer receipt. Required.', 'لقطة شاشة أو ملف PDF لإيصال التحويل. مطلوب.', 'Une capture d’écran ou un PDF du reçu de virement. Obligatoire.', 'Una captura de pantalla o un PDF del comprobante. Obligatorio.', 'Uma captura de ecrã ou um PDF do comprovativo. Obrigatório.', 'ٹرانسفر رسید کا اسکرین شاٹ یا PDF۔ لازمی۔', 'ट्रांसफ़र रसीद का स्क्रीनशॉट या PDF। ज़रूरी।', 'Screenshot o PDF ng resibo ng transfer. Kailangan.', 'ट्रान्सफर रसिदको स्क्रिनसट वा PDF। अनिवार्य।', 'ট্রান্সফার রসিদের স্ক্রিনশট বা PDF। আবশ্যক।', 'Tangkapan skrin atau PDF resit pindahan. Wajib.'],
+  proofT: ['Payment receipt (screenshot or PDF)', 'إيصال الدفع (لقطة شاشة أو PDF)', 'Reçu de paiement (capture d’écran ou PDF)', 'Recibo de pago (captura de pantalla o PDF)', 'Recibo de pagamento (captura de ecrã ou PDF)', 'ادائیگی کی رسید (اسکرین شاٹ یا PDF)', 'भुगतान की रसीद (स्क्रीनशॉट या PDF)', 'Resibo ng bayad (screenshot o PDF)', 'भुक्तानीको रसिद (स्क्रिनसट वा PDF)', 'পেমেন্টের রসিদ (স্ক্রিনশট বা PDF)', 'Resit bayaran (tangkapan skrin atau PDF)'],
   proofPick: ['Attach the receipt', 'أرفق الإيصال', 'Joindre le reçu', 'Adjuntar el comprobante', 'Anexar o comprovativo', 'رسید منسلک کریں', 'रसीद जोड़ें', 'Ilakip ang resibo', 'रसिद जोड्नुहोस्', 'রসিদ যুক্ত করুন', 'Lampirkan resit'],
   proofChange: ['Change file', 'تغيير الملف', 'Changer de fichier', 'Cambiar archivo', 'Alterar ficheiro', 'فائل بدلیں', 'फ़ाइल बदलें', 'Palitan ang file', 'फाइल बदल्नुहोस्', 'ফাইল বদলান', 'Tukar fail'],
   proofBad: ['Attach a picture, or a PDF of 2 MB at most.', 'أرفق صورة، أو ملف PDF لا يتجاوز 2 ميغابايت.', 'Joignez une image, ou un PDF de 2 Mo au plus.', 'Adjunta una imagen o un PDF de 2 MB como máximo.', 'Anexe uma imagem ou um PDF com 2 MB no máximo.', 'تصویر یا زیادہ سے زیادہ 2 MB کی PDF منسلک کریں۔', 'तस्वीर या अधिकतम 2 MB की PDF जोड़ें।', 'Maglakip ng larawan, o PDF na hindi lalampas sa 2 MB.', 'तस्बिर वा बढीमा 2 MB को PDF जोड्नुहोस्।', 'ছবি বা সর্বোচ্চ 2 MB-এর PDF যুক্ত করুন।', 'Lampirkan gambar, atau PDF tidak melebihi 2 MB.'],
   send: ['Send order', 'إرسال الطلب', 'Envoyer la commande', 'Enviar pedido', 'Enviar encomenda', 'آرڈر بھیجیں', 'ऑर्डर भेजें', 'Ipadala ang order', 'अर्डर पठाउनुहोस्', 'অর্ডার পাঠান', 'Hantar pesanan'],
   sending: ['Sending…', 'جارٍ الإرسال…', 'Envoi…', 'Enviando…', 'A enviar…', 'بھیجا جا رہا ہے…', 'भेजा जा रहा है…', 'Ipinapadala…', 'पठाउँदै…', 'পাঠানো হচ্ছে…', 'Menghantar…'],
-  needAll: ['Add an item, pick where to collect it and attach the receipt to send.', 'أضف قطعة، واختر مكان الاستلام، وأرفق الإيصال لترسل الطلب.', 'Ajoutez un article, choisissez le lieu de retrait et joignez le reçu pour envoyer.', 'Añade un artículo, elige dónde recogerlo y adjunta el comprobante para enviar.', 'Adicione um artigo, escolha onde levantar e anexe o comprovativo para enviar.', 'بھیجنے کے لیے کوئی چیز شامل کریں، وصولی کی جگہ منتخب کریں اور رسید منسلک کریں۔', 'भेजने के लिए सामान जोड़ें, लेने की जगह चुनें और रसीद जोड़ें।', 'Magdagdag ng item, pumili kung saan kukunin at ilakip ang resibo para maipadala.', 'पठाउन सामान थप्नुहोस्, लिने ठाउँ छान्नुहोस् र रसिद जोड्नुहोस्।', 'পাঠাতে একটি জিনিস যোগ করুন, সংগ্রহের জায়গা বেছে নিন এবং রসিদ যুক্ত করুন।', 'Tambah barang, pilih tempat pengambilan dan lampirkan resit untuk menghantar.'],
   signInT: ['Sign in to order', 'سجّل الدخول للطلب', 'Connectez-vous pour commander', 'Inicia sesión para pedir', 'Inicie sessão para encomendar', 'آرڈر کے لیے سائن ان کریں', 'ऑर्डर के लिए साइन इन करें', 'Mag-sign in para mag-order', 'अर्डर गर्न साइन इन गर्नुहोस्', 'অর্ডার করতে সাইন ইন করুন', 'Log masuk untuk memesan'],
   signInP: ['You need a MicroMobility account to order. Member and event prices show once you sign in.', 'تحتاج إلى حساب في مايكروموبيليتي للطلب. تظهر أسعار الأعضاء والفعاليات بعد تسجيل الدخول.', 'Il faut un compte MicroMobility pour commander. Les prix membre et événement s’affichent une fois connecté.', 'Necesitas una cuenta de MicroMobility para pedir. Los precios de miembro y de evento aparecen al iniciar sesión.', 'Precisa de uma conta MicroMobility para encomendar. Os preços de membro e de evento aparecem depois de iniciar sessão.', 'آرڈر کے لیے مائیکرو موبیلیٹی اکاؤنٹ چاہیے۔ سائن ان کے بعد ممبر اور ایونٹ قیمتیں نظر آتی ہیں۔', 'ऑर्डर के लिए MicroMobility खाता चाहिए। साइन इन करने पर सदस्य और इवेंट मूल्य दिखते हैं।', 'Kailangan mo ng MicroMobility account para mag-order. Lalabas ang presyo para sa miyembro at event kapag naka-sign in ka.', 'अर्डर गर्न MicroMobility खाता चाहिन्छ। साइन इन गरेपछि सदस्य र कार्यक्रम मूल्य देखिन्छ।', 'অর্ডার করতে MicroMobility অ্যাকাউন্ট লাগবে। সাইন ইন করলে সদস্য ও ইভেন্ট মূল্য দেখা যাবে।', 'Anda perlu akaun MicroMobility untuk memesan. Harga ahli dan acara dipaparkan selepas log masuk.'],
   closed: ['Orders are closed for now.', 'الطلبات مغلقة حاليًا.', 'Les commandes sont fermées pour le moment.', 'Los pedidos están cerrados por ahora.', 'As encomendas estão fechadas de momento.', 'فی الحال آرڈرز بند ہیں۔', 'अभी ऑर्डर बंद हैं।', 'Sarado muna ang pag-order.', 'अहिले अर्डर बन्द छ।', 'এখন অর্ডার বন্ধ।', 'Pesanan ditutup buat masa ini.'],
@@ -189,7 +187,7 @@ async function _mchFetch() {
   const M = _mchState(); if (M.load) return; M.load = true; M.err = false;
   const c = _mchSession();
   let r; try { r = c ? await sb.rpc('customer_merch', { p_id: c.id, p_token: c.session_token }) : await sb.rpc('merch_public'); } catch (e) { r = { error: e }; }
-  if (c && r && !r.error && r.data == null) { try { r = await sb.rpc('merch_public'); } catch (e) { r = { error: e }; } } // a token the server no longer knows: the page without the account
+  if (c && r && !r.error && r.data == null) { _mchDead(); try { r = await sb.rpc('merch_public'); } catch (e) { r = { error: e }; } } // a token the server no longer knows: the page without the account
   M.load = false;
   if (S._mch !== M) { _mchPaint(); return; } // signed out (or another account in) meanwhile: not this page's to show
   if (r && !r.error && r.data && typeof r.data === 'object') {
@@ -207,6 +205,24 @@ function _mchClose() {
 }
 function _on_mchBd(event, el) { if (event.target === el) _mchClose(); }
 function _on_mchKey(event) { if (event.key === 'Escape') _mchClose(); }
+// Escape with the focus outside the pop-up (on the page behind) closes it too, as the app's other pop-ups do (mod8-4).
+if (!window._mchEscOn) { window._mchEscOn = true; document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const m = document.getElementById('mch-page'); if (m && m.firstChild && !m.contains(e.target)) _mchClose(); }); }
+// The session the page holds was refused by the server: the app's own check signs it out and says so, so that Sign in to
+// order opens the sign-in form instead of the home again (full review 2026-12-22 mod8-8).
+function _mchDead() { const d = _mchDep(); if (!d.sessionCheck || S._mchDead) return; S._mchDead = true; Promise.resolve().then(() => d.sessionCheck()).catch(() => {}).then(() => { S._mchDead = false; _mchPaint(); }); }
+// The control that had the focus, found again after a repaint (its handler and its place among the same ones).
+function _mchFocusKey(m) {
+  const a = document.activeElement; if (!a || a === document.body || !m.contains(a)) return null;
+  if (a.id) return { id: a.id };
+  for (const k of ['data-on-click', 'data-on-change']) { const v = a.getAttribute(k); if (v) return { k, v, n: [...m.querySelectorAll(`[${k}]`)].filter((x) => x.getAttribute(k) === v).indexOf(a) }; }
+  return {};
+}
+function _mchFocusBack(m, f) {
+  if (!f || m.contains(document.activeElement)) return;
+  let el = f.id ? document.getElementById(f.id) : f.k ? [...m.querySelectorAll(`[${f.k}]`)].filter((x) => x.getAttribute(f.k) === f.v)[f.n] : null;
+  if (!el || el.disabled) el = m.querySelector('.mch-x');
+  if (el) try { el.focus({ preventScroll: true }); } catch (_) {}
+}
 
 // ── the page ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 function _mchPaint(open) {
@@ -225,6 +241,18 @@ function _mchPaint(open) {
     ${M.d.open ? _mchOrderHtml() : ''}
     ${_mchMineHtml()}
     ${_mchInfoHtml()}`;
+  // a repaint keeps the pop-up's shell and its scroller: the page stays where the rider was and the focus on the control
+  // they used, so Escape still closes it (full review 2026-12-22 mod8-1, mod8-4)
+  const box = !open && m.querySelector('.mch-box'), bd = box && box.querySelector('.mch-body');
+  if (bd) {
+    const fk = _mchFocusKey(m), y = bd.scrollTop;
+    box.className = 'mch-box' + (M.d ? _mchAccCls() : '');
+    const tt = box.querySelector('#mch-t'); if (tt) tt.textContent = M.d ? _mchTx('title', _mchT('title')) : _mchT('title');
+    const x = box.querySelector('.mch-x'); if (x) x.disabled = !!M.busy;
+    bd.innerHTML = body; bd.scrollTop = y;
+    _mchFocusBack(m, fk);
+    return;
+  }
   m.innerHTML = `<div class="modal-backdrop mch-bd" data-on-click="${_on('_on_mchBd', _EV, _EL)}" data-on-keydown="${_on('_on_mchKey', _EV)}">
     <div class="mch-box${M.d ? _mchAccCls() : ''}" role="dialog" aria-modal="true" aria-labelledby="mch-t">
       <div class="mch-head"><h2 id="mch-t" class="mch-title">${esc(M.d ? _mchTx('title', _mchT('title')) : _mchT('title'))}</h2>
@@ -316,13 +344,11 @@ function _mchOrderHtml() {
       <p class="mch-refnote">${esc(_mchT('refNote')).replace('{0}', `<b dir="ltr">${esc(ref)}</b>`)}</p>
     </section>
     <section class="mch-sec mch-proof" aria-labelledby="mch-proof-t"><h3 id="mch-proof-t" class="mch-h">${esc(_mchT('proofT'))}</h3>
-      <p class="mch-muted">${esc(_mchT('proofHint'))}</p>
-      ${pf ? `<div class="mch-file">${pf.kind === 'image' ? `<img class="mch-thumb" src="${esc(pf.url)}" alt="">` : `<span class="mch-doc">PDF</span>`}<bdi class="mch-fname">${esc(pf.name)}</bdi></div>` : ''}
+      ${pf ? `<div class="mch-file">${pf.kind === 'image' ? `<img class="mch-thumb" src="${esc(pf.thumb || pf.url)}" alt="">` : `<span class="mch-doc">PDF</span>`}<bdi class="mch-fname">${esc(pf.name)}</bdi></div>` : ''}
       <label class="btn-secondary mch-pick"><input type="file" id="mch-file" accept="image/*,application/pdf,.pdf" class="sr-only"${off} data-on-change="${_on('_mchFile', _EL)}"><span>${esc(_mchT(pf ? 'proofChange' : 'proofPick'))}</span></label>
     </section>
     ${M.sendErr ? `<div class="pg-net mch-err" role="alert">${esc(M.sendErr)}</div>` : ''}
-    <div class="mch-send-row"><button type="button" class="btn-primary mch-send"${ready && !M.busy ? '' : ' disabled'} data-on-click="${_on('_mchSend')}">${esc(M.busy ? _mchT('sending') : _mchT('send'))}${ready ? ` · <span dir="ltr">${_mchSar(tot)}</span>` : ''}</button>
-      ${ready ? '' : `<p class="mch-muted mch-need">${esc(_mchT('needAll'))}</p>`}</div>`;
+    <div class="mch-send-row"><button type="button" class="btn-primary mch-send"${ready && !M.busy ? '' : ' disabled'} data-on-click="${_on('_mchSend')}">${esc(M.busy ? _mchT('sending') : _mchT('send'))}${ready ? ` · <span dir="ltr">${_mchSar(tot)}</span>` : ''}</button></div>`;
 }
 function _mchSentHtml() {
   const M = _mchState(), s = M.sent;
@@ -397,7 +423,9 @@ function _mchFile(el) {
       let w = im.naturalWidth, h = im.naturalHeight; const k = Math.min(1, 1600 / Math.max(w, h, 1)); w = Math.round(w * k); h = Math.round(h * k);
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h);
       let q = 0.82, u = cv.toDataURL('image/jpeg', q); while (u.length > 2500000 && q > 0.4) { q -= 0.12; u = cv.toDataURL('image/jpeg', q); }
-      put({ url: u, kind: 'image', name: name || 'receipt.jpg' });
+      // the page draws a 160 px copy: the full receipt (up to 2.5 MB) is not parsed again on every tap (full review 2026-12-22 mod8-5)
+      let th = ''; try { const k2 = Math.min(1, 160 / Math.max(w, h, 1)), tv = document.createElement('canvas'); tv.width = Math.max(1, Math.round(w * k2)); tv.height = Math.max(1, Math.round(h * k2)); tv.getContext('2d').drawImage(cv, 0, 0, tv.width, tv.height); th = tv.toDataURL('image/jpeg', 0.7); } catch (_) {}
+      put({ url: u, thumb: th, kind: 'image', name: name || 'receipt.jpg' });
     };
     im.src = rd.result;
   };
@@ -412,8 +440,21 @@ async function _mchSend() {
   M.busy = true; M.sendErr = ''; M.short = []; _mchPaint();
   const ref = _mchRef();
   let r; try { r = await sb.rpc('customer_merch_order', { p_id: c.id, p_token: c.session_token, p_lines: M.cart.map((l) => ({ item: l.item, color: l.color, size: l.size, qty: l.qty })), p_pickup: M.pickup, p_proof: M.proof.url, p_proof_name: M.proof.name, p_ref: ref }); } catch (e) { r = { error: e }; }
-  M.busy = false;
   const a = r && !r.error ? r.data : null;
+  // no answer, or a retry refused as this receipt's or this reference's: the order may have been saved and its answer lost.
+  // My orders is read again; an order with this reference is the rider's own, shown as sent (full review 2026-12-22 mod8-2).
+  if (!(a && a.ok === true) && (!a || a.error === 'reused' || a.error === 'ref')) {
+    await _mchFetch();
+    const o = S._mch === M ? ((M.d && M.d.orders) || []).find((x) => x && x.ref === ref) : null;
+    if (o) {
+      M.busy = false; M.sent = { ref: o.ref, total: o.total != null ? o.total : _mchTotal() };
+      M.cart = []; M.proof = null; M.pickup = ''; M.sendErr = ''; _mchRefDone();
+      _mchPaint();
+      const b = document.querySelector('#mch-page .mch-body'); if (b) b.scrollTop = 0;
+      return;
+    }
+  }
+  M.busy = false;
   if (a && a.ok === true) {
     M.sent = { ref: a.ref || ref, total: a.total != null ? a.total : _mchTotal() };
     M.cart = []; M.proof = null; M.pickup = ''; _mchRefDone();
@@ -426,6 +467,7 @@ async function _mchSend() {
   if (e === 'stock') { M.short = Array.isArray(a.lines) ? a.lines : []; _mchFetch(); }
   if (e === 'closed') _mchFetch();
   if (e === 'ref') _mchRefDone(); // the reference is another order's: a new one is made and shown (bug hunt 2026-12-09 mod8-5)
+  if (e === 'token') _mchDead();
   M.sendErr = e === 'pickup' ? (M.pickup === 'ktri' ? _mchT('errKtri') : _mchT('errPickup')) : _mchT(MCH_ERR[e] || 'errNet');
   if (e === 'pickup') { M.pickup = ''; _mchFetch(); }
   _mchPaint();
@@ -439,7 +481,12 @@ async function _mchCancel(ref) {
   M.cancelBusy = ''; M.cancelAsk = '';
   const a = r && !r.error ? r.data : null;
   if (a && a.ok === true) { const o = ((M.d && M.d.orders) || []).find((x) => x.ref === ref); if (o) o.status = 'cancelled'; _mchToast(_mchT('cancelled'), 'success'); _mchFetch(); }
-  else _mchToast(a && a.error === 'state' ? _mchT('cancelNo') : _mchT('errNet'), 'error');
+  else {
+    // the server's reason, not always the connection (full review 2026-12-22 mod8-7): the list is read again when the order moved on
+    const e = a && a.ok === false ? a.error : '';
+    _mchToast(e === 'token' ? _mchT('errToken') : e === 'state' || e === 'gone' ? _mchT('cancelNo') : _mchT('errNet'), 'error');
+    if (e === 'state' || e === 'gone') _mchFetch(); else if (e === 'token') _mchDead();
+  }
   _mchPaint();
 }
 window._mchPage = _mchPage;

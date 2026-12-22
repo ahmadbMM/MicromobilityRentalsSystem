@@ -18625,7 +18625,6 @@ body.mch-open{overflow:hidden;}
 .mch-err{margin-top:14px;}
 .mch-send-row{margin-top:16px;}
 .mch-send{width:100%;min-height:48px;font-size:var(--fs-17,16px);}
-.mch-need{margin-top:8px;text-align:center;}
 .mch-sent{padding:14px;border-radius:var(--r-tile,12px);background:rgba(var(--green-rgb),.12);}
 .mch-sent p{margin:0;font-size:var(--fs-15,15px);line-height:1.45;}
 .mch-o{padding:10px 0;}
