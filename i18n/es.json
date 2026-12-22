@@ -3128,6 +3128,8 @@
   "receiptDear": "Estimado/a",
   "receiptThankYou": "¡Gracias por pedalear con nosotros en el Circuito de la Corniche de Yeda!",
   "receiptSeeYou": "¡Esperamos verte pronto de nuevo en el Circuito de la Corniche!",
+  "receiptSeeYouSess": "¡Esperamos verte pronto de nuevo!",
+  "receiptPlace": "Circuito de la Corniche, Yeda",
   "typeRoad": "Carretera",
   "typeHybrid": "Híbrida",
   "typeMountain": "Montaña",

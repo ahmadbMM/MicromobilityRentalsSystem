@@ -3128,6 +3128,8 @@
   "receiptDear": "प्रिय",
   "receiptThankYou": "जेद्दा कोर्निश सर्किटमा हामीसँग राइड गर्नुभएकोमा धन्यवाद!",
   "receiptSeeYou": "चाँडै कोर्निश सर्किटमा फेरि भेट्ने आशा छ!",
+  "receiptSeeYouSess": "चाँडै फेरि भेट्ने आशा छ!",
+  "receiptPlace": "कोर्निश सर्किट, जेद्दा",
   "typeRoad": "रोड",
   "typeHybrid": "हाइब्रिड",
   "typeMountain": "माउन्टेन",

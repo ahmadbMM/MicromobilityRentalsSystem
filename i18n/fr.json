@@ -3128,6 +3128,8 @@
   "receiptDear": "Cher/Chère",
   "receiptThankYou": "Merci d'avoir roulé avec nous au Circuit de la Corniche de Djeddah !",
   "receiptSeeYou": "Nous espérons vous revoir bientôt au Circuit de la Corniche !",
+  "receiptSeeYouSess": "Nous espérons vous revoir bientôt !",
+  "receiptPlace": "Circuit de la Corniche, Djeddah",
   "typeRoad": "Route",
   "typeHybrid": "Hybride",
   "typeMountain": "VTT",
