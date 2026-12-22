@@ -131,7 +131,7 @@ test.describe('@staff:bookings s10 roster paint and selection', () => {
     await expect.poll(() => page.evaluate('S.sfSelected')).toEqual([]);
   });
 
-  test('a waitlisted rider can be ticked: Check in counts them, No-show does not; one Log line per rider', async ({ page }) => {
+  test('a waitlisted rider can be ticked: Check in counts them and opens their drawer, No-show does not; one Log line per rider', async ({ page }) => {
     await open(page);
     const sent = logRows(page);
     await expect(box(page, 'l1')).toHaveCount(1);
@@ -143,9 +143,11 @@ test.describe('@staff:bookings s10 roster paint and selection', () => {
     if (await mb.isVisible() && (await mb.getAttribute('aria-expanded')) !== 'true') await mb.click();
     await expect(bulk.getByRole('button', { name: 'No-show 1', exact: true })).toBeVisible();
     await bulk.getByRole('button', { name: 'Check in 2', exact: true }).click();
-    await expect.poll(() => sent.filter((x) => x.kind === 'checkin').map((x) => x.entity_id).sort()).toEqual(['l1', 'w3']);
+    // the waitlisted rider is held for their own drawer, which opens (the sc round, F09: a check-in off the waitlist takes a place)
+    await expect.poll(() => sent.filter((x) => x.kind === 'checkin').map((x) => x.entity_id).sort()).toEqual(['w3']);
+    await expect(page.locator('#checkin-modal .rsc-wlnote')).toBeVisible();
     for (const x of sent.filter((r) => r.kind === 'checkin')) expect(x).toMatchObject({ entity: 'booking', action: expect.stringMatching(/^Check in: #(3|6) Rider (3|6)$/) });
-    expect(await page.evaluate(`S.fullLog.filter(l=>l.m&&l.m.kind==='checkin').map(l=>l.m.entity_id).sort()`)).toEqual(['l1', 'w3']);
+    expect(await page.evaluate(`S.fullLog.filter(l=>l.m&&l.m.kind==='checkin').map(l=>l.m.entity_id).sort()`)).toEqual(['w3']);
     expect(await page.evaluate(`S.fullLog.some(l=>/in bulk|checked in \\d/i.test(l.label))`)).toBe(false); // the count line went
   });
 
