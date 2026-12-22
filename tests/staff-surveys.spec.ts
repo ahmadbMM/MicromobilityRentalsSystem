@@ -363,6 +363,22 @@ test.describe('@staff:surveys the Surveys section', () => {
     await expect(tab(page).locator('#svs-dirty')).toBeVisible(); // the draft is still here
   });
 
+  test('a condition the save would drop is said: the advice names it, the mark follows it, and a move above its question asks first (full review 2026-12-22)', async ({ page }) => {
+    const db = newDb();
+    await staff(page, db);
+    const q = (id: string, type: string, x = '') => `{id:'${id}',type:'${type}',label:{en:'L ${id}',ar:'س'},required:false${x}}`;
+    const L = (qs: string[]) => `[${qs.join(',')}]`;
+    const ok = (qs: string[], i: number) => page.evaluate(`(()=>{const L=${L(qs)};return _svsIfOk(L[${i}],L);})()`);
+    expect(await ok([q('a', 'yesno'), q('b', 'long', `,show_if:{q:'a',any:['yes']}`)], 1)).toBe(true);
+    expect(await ok([q('a', 'yesno'), q('b', 'long', `,show_if:{q:'a',any:[]}`)], 1)).toBe(false);     // no answer ticked
+    expect(await ok([q('a', 'nps'), q('b', 'long', `,show_if:{q:'a'}`)], 1)).toBe(false);              // no number typed
+    expect(await ok([q('a', 'nps'), q('b', 'long', `,show_if:{q:'a',lte:6}`)], 1)).toBe(true);
+    expect(await ok([q('b', 'long', `,show_if:{q:'a',any:['yes']}`), q('a', 'yesno')], 0)).toBe(false); // its question is below it
+    expect(await page.evaluate(`JSON.stringify(_svsChecks({split:false,settings:{},def:{versions:{member:{questions:[]},other:{questions:${L([q('a', 'nps'), q('b', 'long', `,show_if:{q:'a'}`)])}}}}}).map(c=>c.k+':'+c.i))`)).toContain('cond:2');
+    expect(await page.evaluate(`_svsPct(12,Math.max(8,0,12+1))<=100`)).toBe(true);
+    expect(await page.evaluate(`[_jsonbLen({a:'x',b:[1,2]}),_jsonbLen({a:'س'})]`)).toEqual(['{"a": "x", "b": [1, 2]}'.length, 11]); // as jsonb::text, in bytes (the Arabic letter is two)
+  });
+
   test('the editor’s advice names the question; a type change on a survey with answers warns first', async ({ page }) => {
     const db = newDb();
     await staff(page, db);

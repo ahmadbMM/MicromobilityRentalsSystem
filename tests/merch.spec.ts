@@ -415,6 +415,37 @@ test.describe('@staff:merch the Merch section', () => {
     expect(w.size_chart).toEqual({ tee: { M: 'Chest 104 cm' } });
   });
 
+  test('typed and not saved stays through a tab tap, and leaving the section would ask; a reject that fails keeps its note (full review 2026-12-22)', async ({ page }) => {
+    const db = newDb({ staff: [O(1)] });
+    await staff(page, db);
+    await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Stock' }).click();
+    const qty = tab(page).locator('.mrc-qty');
+    await expect(qty).toHaveCount(18);
+    expect(await page.evaluate(`_draftsOn('merch').length`)).toBe(0);
+    await qty.nth(2).fill('12');
+    await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Settings' }).click();
+    await tab(page).locator('#mrc-s-vat_no').fill('300000000000003');
+    await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Stock' }).click();
+    await expect(qty.nth(2)).toHaveValue('12');
+    await page.evaluate(`_mrcCfgLoad(true)`);                               // a fresh read under the draft keeps it
+    await expect.poll(() => page.evaluate(`!S._mrcCfgBusy`)).toBe(true);
+    await expect(qty.nth(2)).toHaveValue('12');
+    await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Settings' }).click();
+    await expect(tab(page).locator('#mrc-s-vat_no')).toHaveValue('300000000000003');
+    expect(await page.evaluate(`_draftsOn('merch').length`)).toBe(1);
+    // a Save that reached no row is a refusal: nothing is said to be saved and the draft stays
+    await page.route(/\/rest\/v1\/merch_settings\b/, async (route) => (route.request().method() === 'PATCH' ? route.fulfill({ status: 200, headers: J, body: '[]' }) : route.fallback()));
+    await tab(page).locator('.mrc-set-save').click();
+    await expect(page.locator('#toast-container .toast', { hasText: 'Read-only' })).not.toHaveCount(0);
+    expect(await page.evaluate(`S._mrcSetD&&S._mrcSetD.vat_no`)).toBe('300000000000003');
+    await expect(tab(page).locator('#mrc-s-vat_no')).toHaveValue('300000000000003');
+    // the reject note survives a call that fails
+    await page.evaluate(`_mrcDrop();_mrcTab('orders')`);
+    await page.route(/\/rest\/v1\/rpc\/staff_merch_decide\b/, (route) => route.fulfill({ status: 500, headers: J, body: JSON.stringify({ message: 'boom' }) }));
+    await page.evaluate(`(async()=>{await _mrcDecide(1,'reject');document.getElementById('mrc-reply-1').value='No transfer found';_mrcReplyIn(1,document.getElementById('mrc-reply-1'));await _mrcDecide(1,'reject');})()`);
+    await expect(tab(page).locator('#mrc-reply-1')).toHaveValue('No transfer found');
+  });
+
   test('the section is its own: admin, manager and owner open it, the front desk does not; the Team page may send it', async ({ page }) => {
     const db = newDb();
     await staff(page, db);

@@ -165,6 +165,38 @@ async function bootRoster(page: Page, opts: { marks?: unknown[]; kind?: string; 
 }
 const mark = (page: Page) => page.evaluate(`(h=>h?{v:h.v,la:h.la}:null)(_lrOf(_qGet('${A}')))`) as Promise<{ v: number; la: boolean } | null>;
 
+test.describe('@staff:care Care, the full review of 2026-12-22', () => {
+  test('a view-only account reads the cases: Care\'s reads pass the read-only guard', async ({ page }) => {
+    await bootCare(page);
+    expect(await page.evaluate(`['staff_care_cases','staff_care_marks','staff_store_report','staff_ask_pending'].every(_roOkRpc)`)).toBe(true);
+    await page.evaluate(`(async()=>{setStaffRole('owner');S._cr=null;S._crRows=null;await _crLoad(true);})()`);
+    expect(await page.evaluate(`!!S._crErr`)).toBe(false);
+    await expect(page.locator('#tab-care .cr-row')).toHaveCount(2);
+  });
+
+  test('Settings saved before the owners list came keeps the default owner, and the list then offers it picked', async ({ page }) => {
+    await bootCare(page);
+    const sent: Array<Record<string, unknown>> = [];
+    await page.route(/\/rest\/v1\/rpc\/staff_set_biz\b/, async (route) => {
+      const p = route.request().postDataJSON().p_patch; sent.push(p);
+      await route.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify({ care_owner: 'aaaaaaaa-1111-4111-8111-111111111111', care_owner_name: 'Dana Default', ...p }) });
+    });
+    await page.evaluate(`S.staffOptions={...(S.staffOptions||{}),biz:{...((S.staffOptions||{}).biz||{}),care_owner:'aaaaaaaa-1111-4111-8111-111111111111',care_owner_name:'Dana Default'}};_BIZ=S.staffOptions.biz;_BIZ_FULL=true;S._crOwners=null;S._crOwnB=true;_crTabGo('set')`);
+    const sel = page.locator('#cr-s-owner');
+    await expect(sel).toHaveValue('aaaaaaaa-1111-4111-8111-111111111111');   // the saved owner, before the list is here
+    await page.locator('#cr-s-low').fill('5');
+    await page.locator('#tab-care .cr-set .btn-primary').click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).toEqual({ care_low: 5, google_review_url: '', score_public: true }); // no care_owner: it was not touched
+    await page.evaluate(`(async()=>{S._crOwnB=false;await _crOwnersLoad();})()`);
+    await expect(sel.locator('option')).toHaveText(['No owner', 'Dana Default', 'Spec Staff']);
+    await expect(sel).toHaveValue('aaaaaaaa-1111-4111-8111-111111111111');
+    await sel.selectOption({ label: 'Spec Staff' });
+    await page.locator('#tab-care .cr-set .btn-primary').click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1]).toMatchObject({ care_owner: '11111111-1111-4111-8111-111111111111', care_owner_name: 'Spec Staff' });
+  });
+});
 test.describe('@staff:bookings Care on the roster', () => {
   test('a Petromin ride marks the low rater too, and the held booking says what is held', async ({ page }) => {
     await bootRoster(page, { kind: 'petromin' });

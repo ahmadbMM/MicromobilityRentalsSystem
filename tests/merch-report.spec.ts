@@ -165,7 +165,8 @@ test.describe('@staff:merch the merch report builder and the Orders view', () =>
     const [x] = await Promise.all([page.waitForEvent('download'), dlg(page).locator('.mrb-xlsx').click()]);
     expect(x.suggestedFilename()).toMatch(/^merch-contacts_\d{4}-\d\d-\d\d\.xlsx$/);
     const buf = readFileSync((await x.path())!).toString('utf8');
-    for (const n of ['The list', 'Summary tiles', 'Units by item, colour and size']) expect(buf).toContain(`name="${n}"`);
+    expect(buf).toContain('name="The list"');
+    for (const n of ['Summary tiles', 'Units by item, colour and size']) expect(buf).not.toContain(`name="${n}"`); // a sheet a ticked section, as the PDF: Contacts ticks the list alone (full review 2026-12-22)
     const s1 = buf.slice(buf.indexOf('<worksheet'), buf.indexOf('</worksheet>'));
     expect(s1.indexOf('Lina Haddad')).toBeLessThan(s1.indexOf('Omar Saleh'));
     expect(s1).toContain('<v>484</v>'); // the money a number in Excel
