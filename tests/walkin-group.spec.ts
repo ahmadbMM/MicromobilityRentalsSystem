@@ -21,8 +21,13 @@ test('walk-in modal books multiple riders as one group', async ({ page }) => {
   const modal = page.locator('#walkin-modal');
   await expect(modal.locator('#wi-name')).toBeVisible();
   await modal.locator('#wi-name').fill('Tamer');
-  await modal.locator('#wi-height').fill('180');
   await modal.locator('[data-wi-type="Mountain"]').click(); // no type starts pressed (2026-10-28)
+  // a height out of range is refused in its field, as the kiosk and the account editor refuse it (full review 2026-12-22, app43-5)
+  await modal.locator('#wi-height').fill('1700');
+  await page.evaluate(`_saveWalkin()`);
+  await expect(modal.locator('#wi-height-err')).toContainText('between 100 and 250');
+  await expect(modal.locator('#wi-name')).toBeVisible(); // still open
+  await modal.locator('#wi-height').fill('180');
   await modal.getByRole('button', { name: /\+ Add rider/ }).click();
   await expect(modal.locator('#wi-r-name-0')).toBeVisible(); // second rider row, left unnamed
   await modal.locator('#wi-r-type-0').selectOption('Road');

@@ -122,6 +122,8 @@ test.describe('@staff ui30 the bell, Priority and snooze, "/" quick replies', ()
     await expect(pop).toHaveAttribute('role', 'listbox');
     await expect(pop.locator('.qr-opt').first()).toContainText('Reminder the day before');
     await expect(pop.locator('.qr-opt').first()).toContainText('Amal'); // filled: the first name
+    // a message with a fill-in this box cannot give is not offered: its {word} went out as written (full review 2026-12-22, app41-2)
+    expect(await page.evaluate(`(()=>{const el=document.getElementById('sm-reply-text');return[_qrList('ws_').length>0,_qrList('ws_',el).length,_qrList('ca_temp',el).length,_qrList('',el).every(([id])=>!/\\{[a-z_]+\\}/.test(_qrText(id,el)))];})()`)).toEqual([true, 0, 0, true]);
     await expect(box).toHaveAttribute('aria-activedescendant', 'qr-o0');
     await box.press('Enter');
     await expect(pop).toHaveCount(0);

@@ -127,9 +127,9 @@ test('admins customize: default tags and rules, the messages in every language, 
   await expect(set.locator('.ap-rule')).toHaveCount(2);
   // a new rule
   await set.locator('.ap-rule-new select').first().selectOption('nationality');
-  await set.locator('#ca-rd-val').fill('Egypt');
-  await set.locator('.ap-rule-new select').nth(2).selectOption('tag');
-  await set.locator('.ap-rule-new select').nth(3).selectOption('tag_sela');
+  await set.locator('#ca-rd-val').selectOption('Egypt'); // "is" picks the stored country name (full review 2026-12-22, app40-3)
+  await set.locator('.ap-rule-new select').nth(3).selectOption('tag'); // the value is a select now, third
+  await set.locator('.ap-rule-new select').nth(4).selectOption('tag_sela');
   await set.getByRole('button', { name: 'Add rule' }).click();
   await expect.poll(() => writes.filter((w) => /staff_options/.test(w.url)).length).toBe(1);
   // written over the row as it was read (bug hunt 2026-11-18): an update on its key and its updated_at, not a blind upsert

@@ -99,4 +99,17 @@ test.describe('@staff:community sign-in wait', () => {
     await page.waitForTimeout(200);
     expect(calls.map((c) => c.fn)).toEqual(['staff_sign_in_lock']);
   });
+
+  // Full review 2026-12-22 (app43-1): the reset is offered to those who may set a password (admin, manager, front desk).
+  test('a mechanic sees the standing with no Reset button', async ({ page }) => {
+    await editor(page, { 'rpc:staff_sign_in_lock': [{ fails: 8, locked_until: inTwelve() }], 'rpc:staff_clear_sign_in_lock': 3 });
+    const calls = rpcs(page);
+    await page.evaluate(`S.staffRole='mechanic'`);
+    await openEditor(page);
+    await expect(page.locator('#cf-sl .cf-sl-on')).toBeVisible();
+    await expect(page.locator('#cf-sl .cf-sl-btn')).toHaveCount(0);
+    await page.evaluate(`_cfSlReset()`);
+    await page.waitForTimeout(200);
+    expect(calls.map((c) => c.fn)).toEqual(['staff_sign_in_lock']);
+  });
 });

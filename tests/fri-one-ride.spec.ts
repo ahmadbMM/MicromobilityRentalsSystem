@@ -52,6 +52,9 @@ test.describe('@staff:sessions fri-one', () => {
     const ann2 = await page.evaluate(`_annOne(_sessGet('${TWO}'),'en').txt`) as string;
     expect(ann2).toContain('Choose your ride when you book:\n*60 km* · average 28 km/h\n*80 km* · average 32 km/h');
     expect(ann2).toContain('Meeting point:\n');
+    // each group's pace is its ride level's, as the cards show it (full review 2026-12-22, app42-3)
+    const ann3 = await page.evaluate(`(()=>{const s=_sessGet('${TWO}'),o=JSON.parse(s.bike_slots);o._lvl={f60:{p:26},f80:{p:30}};return _annOne({...s,bike_slots:JSON.stringify(o)},'en').txt;})()`) as string;
+    expect(ann3).toContain('Choose your ride when you book:\n*60 km* · average 26 km/h\n*80 km* · average 30 km/h');
     // the new-session form: One ride writes _one and _km.all; More writes _more
     await page.evaluate(`setStaffTab('sessions');S.showAddSession=true;S.newSessEvent='fri';S.newSessOne=true;S.newSessKm={all:'75'};S.newSessLvl={};S.newSessMore={el:'475',hr:'3',me:'1 hr out'};S._moreOpen='newSessMore';renderSessions()`);
     await expect(page.locator('#newSessOne-one')).toBeChecked();

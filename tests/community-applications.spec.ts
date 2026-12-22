@@ -318,7 +318,7 @@ test('Approve can give more tags and put the rider on a Saturday ride’s final 
   expect(welcome).toContain('Before the ride:\n• Your booking and its QR code are waiting in “Bookings”.');
   expect(welcome).toContain('please cancel from “Bookings” so someone else can take your place.\n\nFollow us on Instagram for ride photos and news:\nhttps://www.instagram.com/MicroMobilitySA/\n\nSee you on the road!');
   await expect.poll(() => tagRows.length).toBe(1);
-  expect(tagRows[0]).toMatchObject({ customer_id: 'ca01', tag_id: 'tag_vip', added_by: 'staff' });
+  expect(tagRows[0]).toMatchObject({ customer_id: 'ca01', tag_id: 'tag_vip', added_by: 'Spec Staff' }); // the operator (full review 2026-12-22, app40-2)
   expect(tagRows[0].expires_at ?? null).toBeNull(); // permanent
   await expect.poll(() => bookings.length).toBe(1);
   expect(bookings[0]).toMatchObject({ session_id: SAT2, customer_id: 'ca01', name: 'Karim Mansour', status: 'waiting', approval: 'approved', type_preference: 'Road', height: 178, price: 0, ride_group: 'int' });
@@ -892,7 +892,7 @@ test('Invited: Add to Community gives the Community tag; Blacklist gives the bla
   await expect(page.locator('#confirm-modal')).toContainText('Add Huda Al Saleh to the community?');
   await page.locator('#confirm-modal .btn-primary').click();
   await expect.poll(() => tagRows.length).toBe(1);
-  expect(tagRows[0]).toMatchObject({ customer_id: 'c1', tag_id: 'tag_saturday', added_by: 'staff' });
+  expect(tagRows[0]).toMatchObject({ customer_id: 'c1', tag_id: 'tag_saturday', added_by: 'Spec Staff' });
   await expect(row(page, 'i1').locator('.ca-inv-out[data-out="comm"]')).toContainText('In the community');
   await expect(row(page, 'i1').locator('.ca-inv-comm')).toHaveCount(0);
   expect(await page.evaluate(`_hasTagNow('c1','tag_saturday')`)).toBe(true);
@@ -901,7 +901,7 @@ test('Invited: Add to Community gives the Community tag; Blacklist gives the bla
   await expect(page.locator('#confirm-modal')).toContainText('Blacklist Omar Hadi?');
   await page.locator('#confirm-modal .btn-red').click();
   await expect.poll(() => tagRows.length).toBe(2);
-  expect(tagRows[1]).toMatchObject({ customer_id: 'c2', tag_id: 'tag_blacklist', added_by: 'staff' });
+  expect(tagRows[1]).toMatchObject({ customer_id: 'c2', tag_id: 'tag_blacklist', added_by: 'Spec Staff' });
   await expect.poll(() => dels.some((u) => /customer_id=eq\.c2/.test(u) && /tag_id=eq\.tag_saturday/.test(u))).toBe(true);
   await expect(row(page, 'i2').locator('.ca-inv-out[data-out="ban"]')).toContainText('Blacklisted');
   await expect(row(page, 'i2').locator('.ca-inv-ban, .ca-inv-comm')).toHaveCount(0);
