@@ -136,6 +136,7 @@ function _sfrSt(st) { return `<span class="tst-st sfy-st sfy-st-${esc(st || 'new
 // S._sfyM (the page's, _sfyMineGet): {id: the account, d: safety_mine's answer, at, busy, err ('' | 'net' | 'gone')}.
 // S._sfyEntry: the booking entry the page was opened for ('' none). S._sfyF: the form, kept through repaints.
 function _sfrM(c) { return c && S._sfyM && S._sfyM.id === c.id ? S._sfyM : null; }
+function _sfrEarly(eid) { const dep = _sfrDep(); try { return !!(dep.early && dep.early(eid)); } catch (_) { return false; } }
 function _sfrForm(c, eid) {
   let F = S._sfyF;
   if (F && F.id === c.id && F.eid !== eid && !F.sent) F.eid = eid; // another rider of the same booking picked: the answers stay
@@ -167,11 +168,15 @@ function _sfrPaint(fk) {
   const d = M.d, eid = String(S._sfyEntry || ''), items = d.items || [], entries = d.entries || [];
   const due = entries.find((x) => String(x.entry_id) === eid), sent = items.find((x) => String(x.entry_id) === eid);
   const F = S._sfyF && S._sfyF.id === c.id && S._sfyF.sent && S._sfyF.eid === eid ? S._sfyF : null;
+  // a refusal from the form that the list then replaced stays said, above what took its place (mod11-2)
+  const N = S._sfyNote && S._sfyNote.eid === eid && !due ? S._sfyNote : null;
+  if (due) S._sfyNote = null;
+  const note = N ? `<p class="tst-note sfy-late" role="alert">${esc(N.err)}</p>` : '';
   let body;
   if (F) body = _sfrSentHtml(F, d);
   else if (due) body = _sfrFormHtml(_sfrForm(c, eid), d, due);
-  else if (sent) body = _sfrItemHtml(sent, true) + _sfrAnotherHtml(d, sent.session_id);
-  else body = (eid ? `<p class="tst-note sfy-late">${esc(_sfrT('late'))}</p>` : '') + _sfrHomeHtml(d);
+  else if (sent) body = note + _sfrItemHtml(sent, true) + _sfrAnotherHtml(d, sent.session_id);
+  else body = (N ? note : eid ? `<p class="tst-note sfy-late">${esc(_sfrT(_sfrEarly(eid) ? 'errEarly' : 'late'))}</p>` : '') + _sfrHomeHtml(d);
   h.innerHTML = body;
   if (fk) { const el = h.querySelector(`[data-fk="${fk}"]`); if (el) try { el.focus({ preventScroll: true }); } catch (_) {} }
 }
@@ -271,14 +276,28 @@ async function _sfrSend() {
     F.sent = true;
     const dep = _sfrDep();
     if (dep.mine) await dep.mine(c, true);
+    _sfrMoveSent(c, F); // the re-read failed or came from before the send: the list still moves the entry (mod11-1)
     if (dep.cards) dep.cards();
     _sfrPaint();
     const s = document.getElementById('sfy-sent'); if (s) try { s.focus({ preventScroll: true }); } catch (_) {}
     return;
   }
   F.err = d && d.error ? _sfrErr(d.error) : r && r.error && _sfrDep().absent && _sfrDep().absent(r.error) ? _sfrT('noDb') : _sfrT('errNet');
-  if (d && (d.error === 'dup' || d.error === 'late' || d.error === 'entry') && _sfrDep().mine) _sfrDep().mine(c, true); // the page's list follows
+  if (d && (d.error === 'dup' || d.error === 'late' || d.error === 'entry') && _sfrDep().mine) {
+    // the page's list follows once read again: the form goes (mod11-2), its refusal kept as the note above what replaces it
+    S._sfyNote = { eid: F.eid, err: F.err };
+    _sfrDep().mine(c, true).then(() => _sfrPaint());
+  }
   _sfrPaint('send');
+}
+// After a good send: the entry moves from the ones due to the ones sent in the copy the page holds, unless a read already did.
+function _sfrMoveSent(c, F) {
+  const M = _sfrM(c), d = M && M.d;
+  if (!d || (d.items || []).some((x) => String(x.entry_id) === F.eid)) return;
+  const e = (d.entries || []).find((x) => String(x.entry_id) === F.eid);
+  if (!e) return;
+  M.d = { ...d, entries: (d.entries || []).filter((x) => x !== e),
+    items: [{ ...e, entry_id: e.entry_id, session_id: e.session_id, kind: F.kind, status: 'new', rider_name: e.name, created_at: new Date().toISOString() }, ...(d.items || [])] };
 }
 // ── Sent, one item, the page's home ─────────────────────────────────────────────────────────────────────────────
 function _sfrSentHtml(F, d) {
@@ -313,7 +332,7 @@ function _sfrHomeHtml(d) {
     ${items.length ? `<div class="tst-mine sfy-mine"><h3 class="tst-h">${esc(_sfrT('mineH'))}</h3><ul class="tst-list">${items.map((x) => `<li class="tst-item">${_sfrItemHtml(x, false)}</li>`).join('')}</ul></div>` : ''}`;
 }
 function _sfrOpen(eid) {
-  S._sfyEntry = String(eid || ''); S._sfyF = null; _sfrPaint();
+  S._sfyEntry = String(eid || ''); S._sfyF = null; S._sfyNote = null; _sfrPaint();
   const h = document.getElementById('sfy-page'); if (h) try { h.scrollIntoView({ block: 'start' }); } catch (_) {}
 }
 window._sfrPage = _sfrPage;

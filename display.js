@@ -29,6 +29,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   var KIDS_MAX = 144;
 
   var token = read(TOKEN_KEY);
+  var changedAt = Date.now(), busy = false;
   var etag = null, last = null, lastOk = Date.now(), clockSkew = 0, seen = null, newAt = {}, timer = 0, audio = null, paintedAt = 0, paintedMin = -1;
 
   function read(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -36,18 +37,21 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   function esc(s) { return s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function $(id) { return document.getElementById(id); }
 
+  // The 10 s limit rejects the answer itself (mod0-5): a WebView with no AbortController, or a body that stalls after the
+  // headers, still ends in a refusal, so tick() shows the offline strip and polls again.
   function rpc(fn, body) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
-    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
-      method: 'POST', cache: 'no-store', signal: ctl ? ctl.signal : undefined,
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body || {})
-    }).then(function (r) {
-      clearTimeout(to);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }, function (e) { clearTimeout(to); throw e; });
+    return new Promise(function (resolve, reject) {
+      var to = setTimeout(function () { if (ctl) ctl.abort(); reject(new Error('timeout')); }, 10000);
+      fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+        method: 'POST', cache: 'no-store', signal: ctl ? ctl.signal : undefined,
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) { clearTimeout(to); resolve(d); }, function (e) { clearTimeout(to); reject(e); });
+    });
   }
 
   function later(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
@@ -77,17 +81,29 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   }
 
   // ── the feed ─────────────────────────────────────────────────────────────────────────────────
+  // How long until the next read (mod0-4 / disp0-4): every 3 s while the board moves; when nothing has changed for 10
+  // minutes, 15 s with no rider on it and 60 s with no session today; 30 s while the page is hidden. The first change
+  // brings it back to 3 s.
+  function pollMs() {
+    if (document.hidden) return 30000;
+    if (!last || Date.now() - changedAt < 600000) return POLL_MS;
+    if (!(last.sessions || []).length) return 60000;
+    return (last.rows || []).length ? POLL_MS : 15000;
+  }
   function tick() {
     if (!token) { startPairing(); return; }
+    if (busy) return;
+    busy = true;
     rpc('screen_feed', { p_token: token, p_etag: etag }).then(function (d) {
+      busy = false;
       lastOk = Date.now(); document.body.classList.remove('tv-offline');
       if (!d || d.state === 'unknown') { token = ''; write(TOKEN_KEY, ''); last = null; seen = null; startPairing(); return; }
       if (d.now) clockSkew = Date.parse(d.now) - Date.now();
       if (d.state === 'pairing') { paintPair(d.code); later(tick, PAIR_POLL_MS); return; }
-      if (d.state === 'paired') { etag = d.etag; last = d; applyChart(d); paint(d); }
+      if (d.state === 'paired') { etag = d.etag; last = d; changedAt = Date.now(); applyChart(d); paint(d); }
       else if (last) paintClock();
-      later(tick, POLL_MS);
-    }, function () { offline(); later(tick, POLL_MS * 2); });
+      later(tick, pollMs());
+    }, function () { busy = false; offline(); later(tick, POLL_MS * 2); });
   }
   function offline() {
     if (Date.now() - lastOk > OFFLINE_AFTER_MS) {
@@ -281,12 +297,23 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     } catch (e) { wakeAsking = false; }
   }
   document.addEventListener('visibilitychange', wakeSync);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && token && last) later(tick, 500); }); // shown again: read now
   setInterval(wakeSync, 60000); // a request refused before the page was ready is asked again
 
-  // a page left open for days: read again whole once a night (04:00 Riyadh), so a deploy reaches the TV
+  // a page left open for days: read again whole once a night (04:00 Riyadh), so a deploy reaches the TV. Only while the
+  // feed answers and the page's own script answers too (disp0-2): a reload with the network or the site down would leave
+  // the browser's error page, which never retries. Missed at 04:00, it is tried again each minute until 05:00.
+  var reloadDue = false, reloading = false;
   setInterval(function () {
-    var t = new Date(Date.now() + clockSkew + 3 * 3600000);
-    if (t.getUTCHours() === 4 && t.getUTCMinutes() < 1 && performance.now() > 3600000) location.reload();
+    var t = new Date(Date.now() + clockSkew + 3 * 3600000), h = t.getUTCHours();
+    if (h === 4 && performance.now() > 3600000) reloadDue = true;
+    if (h !== 4) reloadDue = false;
+    if (!reloadDue || reloading || document.body.classList.contains('tv-offline')) return;
+    reloading = true;
+    fetch('/display.js', { cache: 'no-store' }).then(function (r) {
+      reloading = false;
+      if (r.ok && !document.body.classList.contains('tv-offline')) { reloadDue = false; location.reload(); }
+    }, function () { reloading = false; });
   }, 50000);
 
   wakeSync();

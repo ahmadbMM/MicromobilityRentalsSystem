@@ -67,14 +67,15 @@ function _rhQa() {
   if (!list) return RH_QA.map((x) => ({ q: _rhL(x.q), a: _rhL(x.a) }));
   return list.map((it) => {
     const q = (it && it.q) || {}, a = (it && it.a) || {};
-    if (L === 'en' || L === 'ar') return { q: s(q[L]) || s(q.en), a: s(a[L]) || s(a.en) };
+    // a staff pair in the reader's language only when both halves are there; otherwise the English pair (or the
+    // built-in one), so a question never sits over an answer in another language (mod7-5)
     if (s(q[L]) && s(a[L])) return { q: s(q[L]), a: s(a[L]) };
     const k = RH_QA.find((d) => d.q[0] === s(q.en) && d.a[0] === s(a.en));
     return k ? { q: _rhL(k.q), a: _rhL(k.a) } : { q: s(q.en), a: s(a.en) };
   }).filter((x) => x.q && x.a);
 }
 function _rhQaHtml() {
-  return _rhQa().map((x) => `<details class="rh-q"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('');
+  return _rhQa().map((x) => `<details class="rh-q"><summary><span dir="auto">${esc(x.q)}</span></summary><p dir="auto">${esc(x.a)}</p></details>`).join('');
 }
 function _rhQaPaint() {
   const h = document.getElementById('rh-qs');
@@ -82,8 +83,15 @@ function _rhQaPaint() {
   // the ones open stay open, by their place in the list
   const open = [...h.querySelectorAll('details')].map((d) => d.open);
   h.innerHTML = _rhQaHtml();
-  h.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
+  _rhOpenSet(h, open);
 }
+// The answers open, kept in S._rhOpen as the rider opens and closes them, so a repaint of the whole account page opens
+// them again (mod7-6). 'toggle' does not bubble: listened for once, in the capture phase.
+function _rhOpenSet(h, open) { h.querySelectorAll('details').forEach((d, i) => { if (open && open[i]) d.open = true; }); }
+document.addEventListener('toggle', (e) => {
+  const h = e.target && e.target.closest ? e.target.closest('#rh-qs') : null;
+  if (h) S._rhOpen = [...h.querySelectorAll('details')].map((d) => d.open);
+}, true);
 // ── The page ─────────────────────────────────────────────────────────────────────────────────────────────────────
 // S._rhM: {id: the account, text: what is typed (kept through the account page's repaints), ref: the reference of the
 // message sent, err, busy}.
@@ -93,6 +101,7 @@ function _rhPage() {
   _rhQaLoad();
   const M = S._rhM && S._rhM.id === c.id ? S._rhM : (S._rhM = { id: c.id, text: '', ref: '', err: '', busy: false });
   const ic = (k, px) => (dep.ic ? dep.ic(k, px) : ''), w = (k) => (dep.words ? dep.words(k) : k), biz = dep.biz || '966566668818';
+  const qs0 = document.getElementById('rh-qs'), open = qs0 ? [...qs0.querySelectorAll('details')].map((d) => d.open) : S._rhOpen;
   h.innerHTML = `<div class="rh-qs" id="rh-qs">${_rhQaHtml()}</div>
     <section class="form-section acc-pg-card rh-ask" aria-labelledby="rh-ask-h">
       <h3 class="rh-ask-h" id="rh-ask-h">${_rhT('askH')}</h3>
@@ -102,6 +111,7 @@ function _rhPage() {
       <a class="btn-secondary rh-talk-wa" href="https://wa.me/${esc(biz)}" target="_blank" rel="noopener noreferrer">${ic('chat', 18)}<span>${esc(w('rhWa'))}</span></a>
       <a class="btn-secondary rh-talk-call" href="tel:+${esc(biz)}">${ic('phone', 18)}<span>${esc(w('rhCall'))}</span></a>
     </div>`;
+  const qs = document.getElementById('rh-qs'); if (qs) _rhOpenSet(qs, open);
 }
 function _rhAskHtml(M, ic) {
   if (M.ref) {

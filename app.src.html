@@ -8606,7 +8606,7 @@ async function _consentCheck(cust){
     const needAck=!r.privacy_version||String(r.privacy_version)<PRIVACY_ASK_FROM,needNews=!r.ride_news_at;
     if((needAck||needNews)&&S.view!=='staff')_consentAsk(needAck,needNews);
   }
-  if(S.view==='customer'&&S.custTab==='account'){if(_accDirty()||_accPgDirty(_accCurPg()))_accRowsPaint();else renderAccount();} // a form being typed in keeps its boxes (bug hunt 2026-11-18)
+  if(S.view==='customer'&&S.custTab==='account'){if(_accDirty()||_accPgDirty(_accCurPg())||_accHelpBusy())_accRowsPaint();else renderAccount();} // a form being typed in keeps its boxes (bug hunt 2026-11-18)
 }
 function _consentAsk(needAck,needNews){
   if(document.getElementById('rn-ask'))return;
@@ -8681,7 +8681,7 @@ async function _delCheck(cust){
   const cur=S.loggedIn;if(!cur||cur.id!==cust.id)return;
   if(!r){S._delUnavailable=cust.id;return;}
   S.loggedIn={...cur,deletion_requested_at:r.requested_at||null};setSession(S.loggedIn);
-  if(S.view==='customer'&&S.custTab==='account'){if(_accDirty()||_accPgDirty(_accCurPg()))_accRowsPaint();else renderAccount();} // a form being typed in keeps its boxes (bug hunt 2026-11-18)
+  if(S.view==='customer'&&S.custTab==='account'){if(_accDirty()||_accPgDirty(_accCurPg())||_accHelpBusy())_accRowsPaint();else renderAccount();} // a form being typed in keeps its boxes (bug hunt 2026-11-18)
 }
 async function _delSet(on){
   const cust=S.loggedIn;if(!cust||!cust.session_token)return false;
@@ -9243,7 +9243,7 @@ function doLogout(silent){
   // kept one set per account for good. Not on a staff device, as the snapshot below.
   try{if(_outId&&localStorage.getItem('cq_staff')!=='1')['cq_hub_','cq_hub_ssn_','cq_hubm_'].forEach(k=>localStorage.removeItem(k+_outId));}catch(e){}
   S._dbd=null;S._mch=null;try{localStorage.removeItem('mm_merch_ref');}catch(e){} // their leaderboard places, merch orders, cart, receipt and transfer reference too (bug hunt 2026-12-09 mod1-3, mod8-1)
-  {const lq=(S._lapQ||[]).filter(x=>!x.u);S._lapQ=lq;try{if(lq.length)sessionStorage.setItem(LAP_KEY,JSON.stringify(lq));else sessionStorage.removeItem(LAP_KEY);}catch(e){}} // a lap kept while they were signed in is theirs, not the next person's (mod2-1)
+  if(!silent){const lq=(S._lapQ||[]).filter(x=>!x.u);S._lapQ=lq;try{if(lq.length)sessionStorage.setItem(LAP_KEY,JSON.stringify(lq));else sessionStorage.removeItem(LAP_KEY);}catch(e){}} // a lap kept while they were signed in is theirs, not the next person's (mod2-1); a sign-in that only ended (silent) keeps it for the same rider's way back in: another account's sign-in drops it (lap-page.js _lpPump, mod2-1 of 2026-12-22)
   S._inb=null;S._inbList=null;_inbBadge(); // their Updates too, and the app icon's badge with them: a shared phone kept the last account's count (F3)
   if(sb&&sb.auth)try{sb.auth.signOut({scope:'local'});}catch(e){} // this device only (2026-10-05): the default, 'global', ended the rider's Google or Apple session on their other devices too
   S._rName='';S._rEmail='';S._rPhone='';S._rHeight='';
@@ -27025,13 +27025,13 @@ const SFY_DAYS=7;
 function _sfyMineGet(c,force){
   if(!c||!c.session_token||!sb||S._sfyGone)return Promise.resolve(null);
   const M=S._sfyM&&S._sfyM.id===c.id?S._sfyM:(S._sfyM={id:c.id,d:null,at:0,busy:false,err:'',p:null});
-  if(M.p)return M.p;
+  if(M.p)return force?M.p.then(()=>_sfyMineGet(c,true)):M.p; // forced: a read already out may have left before the change, so another one after it (mod11-1)
   if(!force&&M.d&&Date.now()-M.at<6e4)return Promise.resolve(M.d);
   M.busy=true;M.err='';
   return(M.p=Promise.resolve(sb.rpc('safety_mine',{p_id:c.id,p_token:c.session_token})).then(r=>{
-    M.busy=false;M.p=null;M.at=Date.now();
+    M.busy=false;M.p=null;
     const d=r&&!r.error?r.data:null;
-    if(d&&d.ok===true)M.d=d;
+    if(d&&d.ok===true){M.d=d;M.at=Date.now();} // only a good answer counts as fresh (mod11-1)
     else if(r&&r.error&&_rpcAbsent(r.error)){M.err='gone';S._sfyGone=true;}
     else if(d&&d.error==='signin')M.err='signin'; // a dead session token: the page asks to sign in again, not Try again
     else M.err='net';
@@ -27039,7 +27039,7 @@ function _sfyMineGet(c,force){
   },()=>{M.busy=false;M.p=null;M.at=Date.now();M.err='net';return M.d;}));
 }
 function _sfyLoad(){
-  window._sfyDeps={ic:_cuIc,tick:_tickHtml,tickSet:_tickSet,date:_tstDay,skel:skeletonList,offline:_offlineStop,absent:_rpcAbsent,mine:_sfyMineGet,cards:_sfyCards};
+  window._sfyDeps={ic:_cuIc,tick:_tickHtml,tickSet:_tickSet,date:_tstDay,skel:skeletonList,offline:_offlineStop,absent:_rpcAbsent,mine:_sfyMineGet,cards:_sfyCards,early:_sfyEarly};
   if(window._sfrPage)return Promise.resolve(true);
   if(S._sfyLoading)return S._sfyLoading;
   return(S._sfyLoading=new Promise(res=>{
@@ -27059,6 +27059,8 @@ function _readSfyEntry(pn){
     if(pn&&pn.view==='customer'&&pn.ctab==='account'&&pn.sub==='safety'){S._sfyEntry=b.slice(0,80);u.searchParams.delete('b');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}
   }catch(_){}
 }
+// A booking of this rider's whose session has not ended yet (the page says to come back after the ride, mod11-3).
+function _sfyEarly(eid){const e=getQueue().find(x=>String(x.id)===String(eid)),s=e&&['waiting','active','done'].includes(e.status)&&_sessDisp(e.sessionId);return!!s&&!_sessEnded(s);}
 // The past booking's button: its state once sent, Safety feedback while it can be sent, else nothing.
 function _sfyBtn(g){
   const c=S.loggedIn;if(!c||!c.session_token||S._sfyGone||!g||!g.length)return'';
@@ -43131,7 +43133,7 @@ function renderAccount(){
       const dirty=_accDirty()||_accPgDirty(_accCurPg()); // a page's own unsaved field counts too (the blood type pick), as the other repaints
       S._profFresh={id:r.id,at:Date.now()};
       S.loggedIn=_withProfile(cur,r);setSession(S.loggedIn);
-      if(!dirty)renderAccount();else _accRowsPaint();
+      if(!dirty&&!_accHelpBusy())renderAccount();else _accRowsPaint();
       renderTopbarRight();
     }).catch(_done);
   }
@@ -43417,6 +43419,9 @@ function _accPgDirty(pg){
   if(pg==='riding')d=d||_accBtDirty()||_accTszDirty();
   return d;
 }
+// Account > Help while the rider is typing a message or in it by keyboard: a background repaint would rebuild it under
+// them (the keyboard closes, the caret is lost), so it waits (mod7-6). Not a reason to ask before leaving: the text is kept.
+function _accHelpBusy(){if(_accCurPg()!=='help')return false;const a=document.activeElement,h=document.getElementById('rh-help');return !!(a&&h&&h.contains(a));}
 // A page's Save: the profile columns it holds, then the WhatsApp number (Contact) and the blood type (Riding), each
 // only when changed; one "Saved." and one repaint at the end. A refusal stays on the page with its words.
 function _accPgSave(pg){return _busyRun('accSave',async()=>{
@@ -104242,7 +104247,7 @@ function _refreshView(){
     // not rebuild it under them (the same rule the realtime path follows).
     if(S.custTab!=='register'||(S.regStep===1&&!S.modifyEntryId))renderRegister();
     // My Account holds what the rider is typing too: repaint it only while nothing is unsaved.
-    renderMyRides();if(S.custTab==='account'){if(_accDirty()||_accPgDirty(_accCurPg()))_accRowsPaint();else renderAccount();}}
+    renderMyRides();if(S.custTab==='account'){if(_accDirty()||_accPgDirty(_accCurPg())||_accHelpBusy())_accRowsPaint();else renderAccount();}}
   else if(S.view==='landing')renderLandingAvail();
   // Re-render the add-on picker if it's open, so photos/stock appear once fresh data lands.
   try{if(S._addonPickerEntry&&typeof renderAddonPicker==='function')renderAddonPicker();}catch(e){}

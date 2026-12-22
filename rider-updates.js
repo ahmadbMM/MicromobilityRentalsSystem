@@ -8,11 +8,12 @@
 // languages; the words it shares with the page (the tabs' names, Try again) are the page's own, which rider code names
 // already. Hand-written, not generated; the build stamps its address (INB_V).
 /* global S, sb, esc, t, _on, getSession, shortDate, _cuIc, _dayWord, _ksaYmd, _skelHtml, _rpcAbsent, setCustTab, _parsePath,
-   _wlcOk, _wlcOpen, _commNavOn, _hubGo, VOL_PORTAL, _inbMark, _featOpen */
+   _wlcOk, _wlcOpen, _commNavOn, _hubGo, VOL_PORTAL, _inbMark, _featOpen, _stcSeek */
 const INB_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const INB_T = {
   empty: ['No updates yet', 'لا توجد تحديثات بعد', 'Aucune nouveauté pour le moment', 'Aún no hay novedades', 'Ainda não há novidades', 'ابھی کوئی اپ ڈیٹ نہیں', 'अभी कोई अपडेट नहीं', 'Wala pang update', 'अहिलेसम्म कुनै अपडेट छैन', 'এখনও কোনো আপডেট নেই', 'Belum ada kemas kini'],
   isNew: ['New', 'جديد', 'Nouveau', 'Nuevo', 'Novo', 'نیا', 'नया', 'Bago', 'नयाँ', 'নতুন', 'Baharu'],
+  signin: ['Please sign in again.', 'يرجى تسجيل الدخول مرة أخرى.', 'Veuillez vous reconnecter.', 'Vuelve a iniciar sesión.', 'Inicie sessão novamente.', 'براہ کرم دوبارہ سائن ان کریں۔', 'कृपया फिर से साइन इन करें।', 'Pakimag-sign in muli.', 'कृपया फेरि साइन इन गर्नुहोस्।', 'অনুগ্রহ করে আবার সাইন ইন করুন।', 'Sila log masuk semula.'],
   claim: ['Take your place', 'أكّد مكانك', 'Prendre votre place', 'Toma tu plaza', 'Garantir a sua vaga', 'اپنی جگہ لیں', 'अपनी जगह लें', 'Kunin ang puwesto mo', 'आफ्नो ठाउँ लिनुहोस्', 'আপনার জায়গা নিন', 'Ambil tempat anda'],
 };
 // Each kind of message wears a drawn glyph (the app's own icons).
@@ -25,9 +26,9 @@ function _inbCust() { return S.loggedIn || getSession(); }
 function _inbMine() { const c = _inbCust(), h = S._inbList; return c && h && h.id === c.id ? h : null; }
 
 // ── Where a row leads ─────────────────────────────────────────────────────────────────────────────
-// One of the app's own pages ('register', 'myrides', 'account', and 'members' for a member), a freed waitlist place's
+// One of the app's own pages ('register', 'myrides', 'account', 'rsec' (Results) and 'members' for a member), a freed waitlist place's
 // claim ('claim', the pop-up /?claim= opens), the volunteer portal ('vol', a new tab), or nowhere ('').
-const INB_TO = { register: 'tabReserve', myrides: 'tabMyRides', account: 'tabAccount', members: 'mbTitle', vol: 'accVolTitle' };
+const INB_TO = { register: 'tabReserve', myrides: 'tabMyRides', account: 'tabAccount', members: 'mbTitle', vol: 'accVolTitle', rsec: 'tabResults' };
 function _inbWhere(url) {
   try {
     const s = String(url || ''); if (!s) return '';
@@ -46,6 +47,8 @@ function _inbNav(url) {
   if (w === 'claim') _wlcOpen(u.searchParams.get('claim').toLowerCase());
   else if (w === 'members') { if (u.searchParams.get('hv') === 'suggest') S._hubView = 'suggest'; _hubGo('link'); } // a suggestion's news opens the member's suggestions (20261118210500)
   else if (w === 'register' && /^\d{4}-\d{2}-\d{2}/.test(u.searchParams.get('session') || '')) _featOpen(u.searchParams.get('session')); // "Booking is open" opens that date on Reserve (20261119600200)
+  else if (w === 'rsec') setCustTab('rsec', (_parsePath(u.pathname) || {}).sub === 'leaderboards' ? 'board' : 'races'); // a leaderboard message (mod13-1)
+  else if (w === 'myrides' && u.searchParams.get('tk')) { setCustTab('myrides'); _stcSeek(u.searchParams.get('tk').slice(0, 80), 40, u.searchParams.get('no') === '1'); } // a reminder opens its ticket, as the push does (mod13-3)
   else setCustTab(w, w === 'account' ? (_parsePath(u.pathname) || {}).sub : undefined);
 }
 // The read marked every row read: the count the page holds (S._inb) goes to none, and with it the dot and the icon's badge.
@@ -60,7 +63,9 @@ function _inbSeen(c) {
 // S._inbList: {id, lang, at, rows, fail}. Asked when the page opens, again when its language changes or the copy is a
 // minute old. A database before the list answers "no such function": the page is empty, never an error.
 async function _inbFetch() {
-  const c = _inbCust(); if (!c || !c.session_token || !sb || S._inbBusy) return;
+  const c = _inbCust(); if (!c || S._inbBusy) return;
+  if (!c.session_token) { S._inbList = { id: c.id, lang: S.lang || 'en', at: Date.now(), rows: null, signin: true }; _inbDraw(); return; } // no session: say so, not an endless skeleton (mod13-6)
+  if (!sb) return;
   const lang = S.lang || 'en';
   S._inbBusy = true;
   let r; try { r = await sb.rpc('customer_updates', { p_id: c.id, p_token: c.session_token, p_lang: lang }); } catch (e) { r = { error: e }; }
@@ -70,12 +75,15 @@ async function _inbFetch() {
   if (d && d.ok === true && Array.isArray(d.rows)) {
     S._inbList = { id: c.id, lang, at: Date.now(), rows: d.rows };
     _inbSeen(c);
+  } else if (d && d.ok === false && d.error === 'denied') {
+    S._inbList = { id: c.id, lang, at: Date.now(), rows: null, signin: true }; // a token the database refused: Try again cannot help (mod13-6)
   } else if (r && r.error && _rpcAbsent(r.error)) {
     S._inbList = { id: c.id, lang, at: Date.now(), rows: [] };
   } else {
     S._inbList = { id: c.id, lang: had ? had.lang : lang, at: Date.now(), rows: had ? had.rows : null, fail: true };
   }
   _inbDraw();
+  if ((S.lang || 'en') !== lang && document.getElementById('inb-body')) _inbFetch(); // the language changed while this read was out (mod13-5)
 }
 function _inbRetry() { const h = _inbMine(); if (h) h.fail = false; _inbDraw(); _inbFetch(); }
 
@@ -91,7 +99,9 @@ function _inbDraw() {
   const body = document.getElementById('inb-body'); if (!body) return;
   const h = _inbMine();
   if (!h || !h.rows) {
-    body.innerHTML = h && h.fail
+    body.innerHTML = h && h.signin
+      ? `<div class="inb-card" role="status"><strong>${esc(_iT('signin'))}</strong></div>`
+      : h && h.fail
       ? `<div class="inb-card" role="status"><strong>${esc(t('mbErr'))}</strong><button type="button" class="btn-primary" data-on-click="${_on('_inbRetry')}">${esc(t('mbRetry'))}</button></div>`
       : _skelHtml(3, 'inb-skel');
     return;

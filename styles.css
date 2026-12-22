@@ -9610,7 +9610,8 @@ body:not(.view-staff) .lap-n-v{font-family:var(--font-display);font-weight:800;f
 body:not(.view-staff) .lap-n-of{font-size:var(--fs-17);font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums;}
 body:not(.view-staff) .lap-pop .lap-bar{height:10px;margin:0;}
 body:not(.view-staff) .lap-state{margin:14px 0 0;font-size:var(--fs-15);font-weight:600;line-height:1.45;color:var(--go);}
-body:not(.view-staff) .lap-state:empty{display:none;}
+body:not(.view-staff) .lap-state:empty{margin:0;} /* kept in the page, empty, so the status it later says is read out */
+body:not(.view-staff) .lap-pop .lap-head,body:not(.view-staff) .lap-pop .lap-acts{display:contents;}
 body:not(.view-staff) .lap-badge{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line);}
 body:not(.view-staff) .lap-badge .bdg-m{flex:none;width:52px;height:52px;}
 body:not(.view-staff) .lap-badge span{display:grid;gap:2px;min-width:0;}

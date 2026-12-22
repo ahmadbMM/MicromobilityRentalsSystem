@@ -225,6 +225,21 @@ test.describe('@customer:account the Updates list', () => {
     expect(errors).toEqual([]);
   });
 
+  test('a leaderboard message leads to Results > Leaderboards (full review 2026-12-22 mod13-1)', async ({ page }) => {
+    const lb = [{ id: 9, kind: 'info', title: 'You are on top', body: 'First on the board this month', at: '2026-11-12T18:00:00Z', url: '/leaderboard?src=push', unread: false }];
+    await boot(page, { 'rpc:customer_updates': list(lb), 'rpc:distance_boards': { ok: true, boards: [] } }, { path: '/account/updates' });
+    await expect(item(page, 0).locator('.inb-m')).toContainText('Results');
+    await item(page, 0).locator('button.inb-row').click();
+    await expect.poll(() => page.evaluate('S.custTab')).toBe('rsec');
+  });
+
+  test('a token the database refuses asks to sign in again, with no Try again (full review 2026-12-22 mod13-6)', async ({ page }) => {
+    await boot(page, { 'rpc:customer_updates': { ok: false, error: 'denied' } }, { path: '/account/updates' });
+    const card = page.locator('#inb-body .inb-card');
+    await expect(card).toContainText('Please sign in again.');
+    await expect(card.getByRole('button')).toHaveCount(0);
+  });
+
   test('a read that fails says so with Try again, and the second try draws the list', async ({ page }) => {
     await boot(page, { 'rpc:customer_updates': { __rpcError: { status: 500, code: 'XX000', message: 'boom' } } }, { path: '/account/updates' });
     const card = page.locator('#inb-body .inb-card');

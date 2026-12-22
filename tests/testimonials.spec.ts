@@ -251,7 +251,9 @@ test.describe('@customer:testimonials after a rating', () => {
     const step = page.locator('#rate-modal .tst-rate');
     await expect(step).toBeVisible();
     await expect(step.locator('#tst-rate-t')).toHaveText('Share it as a testimonial?');
-    await expect(step.locator('.tst-pill[aria-pressed="true"]')).toHaveText('Session or rental'); // the booking's kind, as _tm_about reads it
+    // no 'What is it about?' pills: the server files it under the booking's kind whatever is picked (full review 2026-12-22 mod13-4)
+    await expect(step.locator('.tst-pill')).toHaveCount(0);
+    expect(await page.evaluate('S._rg.tm.about')).toBe('session'); // the booking's kind, as _tm_about reads it
     await expect(step.locator('.tst-sb[aria-checked="true"]')).toHaveAttribute('data-n', '5'); // 9 halved, rounded
     await expect(step.locator('#tst-w-r')).toHaveValue(note);
     await expect(step.locator('.tst-ph')).toHaveCount(0); // no photo here
@@ -284,7 +286,8 @@ test.describe('@customer:testimonials after a rating', () => {
     await m.locator('.pg-btn').click();
     const step = m.locator('.tst-rate');
     await expect(step).toBeVisible();
-    await expect(step.locator('.tst-pill[aria-pressed="true"]')).toHaveText('Saturday community ride');
+    await expect(step.locator('.tst-pill')).toHaveCount(0);
+    expect(await page.evaluate('S._rg.tm.about')).toBe('saturday');
     await expect(step.locator('#tst-w-r')).toHaveValue('');
     await page.keyboard.press('Escape');
     await expect(m.locator('.tst-rate')).toHaveCount(0);

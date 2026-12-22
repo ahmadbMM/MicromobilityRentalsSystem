@@ -11,7 +11,7 @@
 // second send is never a second lap. Signed out, the page offers Sign in and counts the scan once the rider is in.
 // The pop-up sits under the forced pages (the rating, a waiver), which cover it; the lap is sent whatever is on screen.
 // Hand-written, not generated; the build stamps its address (LAP_V). Its words are here, in all ten languages.
-/* global S, sb, esc, _on, getSession, _cssv, _cuIc, _bdgMedal, _sbReady, openAuthModal, _lapName, _lapStatsPaint, LAP_KEY */
+/* global S, sb, esc, _on, getSession, _cssv, _cuIc, _bdgMedal, _sbReady, openAuthModal, doLogout, _lapName, _lapStatsPaint, LAP_KEY */
 const LAP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const LAP_T = {
   title: ['Circuit challenge', 'تحدي الحلبة', 'Défi du circuit', 'Reto del circuito', 'Desafio do circuito', 'سرکٹ چیلنج', 'सर्किट चुनौती', 'Hamon sa circuit', 'सर्किट चुनौती', 'সার্কিট চ্যালেঞ্জ', 'Cabaran litar'],
@@ -126,22 +126,42 @@ function _lpRender() {
       ${d.badge ? `<div class="lap-badge" id="lap-badge">${_bdgMedal('lapring', 'gold')}<span><b>${esc(_lpT('done'))}</b><small>${esc(_lpT('badge'))}</small></span></div>` : ''}`
     : `<h2 id="lap-title" class="pg-title">${esc(_lpT('title'))}</h2>`;
   const state = kept ? _lpT('kept') : d && L.addedN > 0 ? _lpT('counted') : '';
-  m.innerHTML = `<div class="auth-backdrop"><div class="pg-box fx-box lap-box" role="dialog" aria-modal="true" aria-labelledby="lap-title" tabindex="-1">
-      ${head}
-      <p class="lap-state" id="lap-state" role="status">${esc(state)}</p>
-      ${sign ? `<button type="button" class="pg-btn" id="lap-signin" data-on-click="${_on('_lapSignIn')}">${esc(_lpT('signIn'))}</button>` : ''}
-      <button type="button" class="${sign ? 'afx-link' : 'pg-btn'}" id="lap-close" data-on-click="${_on('_lapClose')}">${esc(_lpT('close'))}</button>
+  // The dialog and its status line are built once; a later answer writes only what is inside them (mod2-3): rewriting
+  // the whole pop-up threw the focus out of it and the new status was not read out.
+  if (!m.querySelector('.lap-box')) {
+    m.innerHTML = `<div class="auth-backdrop"><div class="pg-box fx-box lap-box" role="dialog" aria-modal="true" aria-labelledby="lap-title" tabindex="-1">
+      <div class="lap-head" id="lap-head"></div><p class="lap-state" id="lap-state" role="status"></p><div class="lap-acts" id="lap-acts"></div>
     </div></div>`;
-  if (!L.shown) { L.shown = 1; try { m.querySelector('.lap-box').focus({ preventScroll: true }); } catch (_) {} }
+  }
+  const box = m.querySelector('.lap-box'), a = document.activeElement, fid = a && box.contains(a) ? a.id : null;
+  m.querySelector('#lap-head').innerHTML = head;
+  const st = m.querySelector('#lap-state'); if (st.textContent !== state) st.textContent = state;
+  m.querySelector('#lap-acts').innerHTML = `${sign ? `<button type="button" class="pg-btn" id="lap-signin" data-on-click="${_on('_lapSignIn')}">${esc(_lpT('signIn'))}</button>` : ''}
+      <button type="button" class="${sign ? 'afx-link' : 'pg-btn'}" id="lap-close" data-on-click="${_on('_lapClose')}">${esc(_lpT('close'))}</button>`;
+  if (!L.shown) { L.shown = 1; try { box.focus({ preventScroll: true }); } catch (_) {} }
+  else if (fid !== null && !box.contains(document.activeElement)) { const el = (fid && document.getElementById(fid)) || box; try { el.focus({ preventScroll: true }); } catch (_) {} }
 }
 // Closed, a kept scan is still sent when the connection returns; it changes Stats and opens nothing.
 function _lapClose() { const L = _lpS(); L.open = false; L.shown = 0; _lpRender(); }
 // The sign-in takes the screen; the scan is counted, and this page opens again, once the rider is in.
 function _lapSignIn() {
   const L = _lpS(); L.open = false; L.shown = 0; L.reopen = true; _lpRender(); _lpWatch(true);
+  // a session the database refused still looks signed in, and the sign-in page would not open for it: it ends first
+  // (silently, so the kept scan stays for this rider's way back in)
+  const c = getSession();
+  if (c && L.deniedTok && c.session_token === L.deniedTok) try { doLogout(true); } catch (_) {}
   try { openAuthModal(); } catch (_) {}
 }
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _lpS().open) _lapClose(); });
+document.addEventListener('keydown', (e) => {
+  if (!_lpS().open) return;
+  if (e.key === 'Escape') { _lapClose(); return; }
+  if (e.key !== 'Tab') return;
+  // Tab stays inside the pop-up (it is aria-modal): from the last button to the first and back
+  const box = document.querySelector('#lap-pop .lap-box'); if (!box) return;
+  const f = [...box.querySelectorAll('button:not([disabled]),a[href]')]; if (!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  if (e.shiftKey ? i <= 0 : i === f.length - 1 || i < 0) { e.preventDefault(); try { f[e.shiftKey ? f.length - 1 : 0].focus(); } catch (_) {} }
+});
 
 // What the app calls when a scan arrives, and once this file has landed.
 function _lapOpen() {

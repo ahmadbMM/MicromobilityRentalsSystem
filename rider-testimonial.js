@@ -245,7 +245,7 @@ function _tstFormHtml(F) {
       ${ph ? `<div class="tst-ph"><img class="tst-thumb" src="${esc(ph)}" alt=""><button type="button" class="btn-secondary tst-ph-drop"${off} data-on-click="${_on('_tstPhotoDrop')}">${_tstT('photoDrop')}</button></div>` : ''}
       <label class="btn-secondary tst-pick"><input type="file" id="tst-file" accept="image/*" class="sr-only"${off} data-on-change="${_on('_tstPhoto', _EL)}">${_tstIc('plus', 16)}<span>${_tstT(ph ? 'photoChange' : 'photoAdd')}</span></label></div>
     ${_tstNameHtml('f', F)}${_tstConsentHtml('f', F)}${_tstErrHtml(F)}
-    <button type="button" class="btn-primary tst-send"${off} data-on-click="${_on('_tstSend')}">${F.busy ? _tstT('sending') : _tstT('send')}</button>`;
+    <button type="button" class="btn-primary tst-send"${off || (F.fitting ? ' disabled' : '')} data-on-click="${_on('_tstSend')}">${F.busy ? _tstT('sending') : _tstT('send')}</button>`;
 }
 function _tstSentHtml() {
   return `<p class="tst-sent" id="tst-sent" role="status" tabindex="-1">${_tstIc('tick', 18)}<span>${_tstT('sent')}</span></p>
@@ -289,25 +289,30 @@ async function _tstFitImg(f) {
 }
 async function _tstPhoto(el) {
   const F = S._tstF, f = el && el.files && el.files[0], d = _tstDep();
-  if (!F || !f || F.busy) return;
-  const u = /^image\//.test(f.type || '') ? await _tstFitImg(f) : '';
+  if (!F || !f || F.busy || F.fitting) return;
+  // Send waits while the photo is made small (mod13-2): a send in that time went without it, and said nothing
+  F.fitting = true; _tstPaint();
+  let u = '';
+  try { u = /^image\//.test(f.type || '') ? await _tstFitImg(f) : ''; } finally { F.fitting = false; }
   if (S._tstF !== F) return;
+  if (F.busy) { _tstPaint(); return; }
   if (!u || u.length > (d.max || 600000)) { F.err = _tstT('errPhoto'); _tstPaint(); return; }
   F.photo = u; F.err = ''; _tstPaint();
 }
 function _tstPhotoDrop() { const F = S._tstF; if (!F || F.busy) return; F.photo = ''; _tstPaint(); }
 async function _tstSend() {
   const c = S.loggedIn || getSession(), F = S._tstF, M = S._tstMine, d = _tstDep();
-  if (!c || !F || F.busy || !c.session_token) return;
+  if (!c || !F || F.busy || F.fitting || !c.session_token) return;
   const miss = _tstCheck(F);
   if (miss) { F.err = miss; _tstPaint(); const e = document.querySelector('#tst-page .tst-err'); if (e) try { e.scrollIntoView({ block: 'center' }); } catch (_) {} return; }
   if (d.offline && d.offline(() => _tstSend())) return;
   F.busy = true; F.err = ''; _tstPaint();
+  const hadPhoto = !!F.photo; // what went, not what the form holds when the answer lands
   const a = await _tstSendRpc(c, F, 'app', null);
   if (S._tstF !== F) return;
   F.busy = false;
   if (!a || a.ok !== true) { F.err = _tstErr(a && a.error); _tstPaint(); return; }
-  if (M && M.d) M.d = { ...M.d, items: [{ id: a.id, about: F.about, stars: F.stars, body: a.body || String(F.body).trim(), name_mode: F.name, display_name: a.display_name || null, status: 'pending', photo: !!F.photo, source: 'app', created_at: new Date().toISOString() }, ...(M.d.items || [])] };
+  if (M && M.d) M.d = { ...M.d, items: [{ id: a.id, about: F.about, stars: F.stars, body: a.body || String(F.body).trim(), name_mode: F.name, display_name: a.display_name || null, status: 'pending', photo: hadPhoto, source: 'app', created_at: new Date().toISOString() }, ...(M.d.items || [])] };
   S._tstF = { id: c.id, about: '', stars: 0, body: '', photo: '', name: F.name, consent: false, busy: false, err: '', sent: true };
   _tstPaint();
   const s = document.getElementById('tst-sent'); if (s) try { s.focus({ preventScroll: true }); } catch (_) {}
@@ -346,7 +351,7 @@ function _tstRateHtml(R) {
   const off = R.busy ? ' disabled' : '';
   return `<div class="auth-backdrop"><div class="pg-box fx-box rg-box tst-rate" role="dialog" aria-modal="true" aria-labelledby="tst-rate-t" tabindex="-1">
     <h2 id="tst-rate-t" class="pg-title">${_tstT('rateT')}</h2>
-    ${_tstAboutHtml('r', R)}${_tstStarsHtml('r', R)}${_tstWordsHtml('r', R)}${_tstNameHtml('r', R)}${_tstConsentHtml('r', R)}${_tstErrHtml(R)}
+    ${_tstStarsHtml('r', R)}${_tstWordsHtml('r', R)}${_tstNameHtml('r', R)}${_tstConsentHtml('r', R)}${_tstErrHtml(R)}
     <button type="button" class="pg-btn tst-rate-send"${off} data-on-click="${_on('_tstRateSend')}">${R.busy ? _tstT('sending') : _tstT('send')}</button>
     <button type="button" class="gate-out tst-rate-skip"${off} data-on-click="${_on('_tstRateSkip')}">${_tstT('notNow')}</button>
   </div></div>`;
