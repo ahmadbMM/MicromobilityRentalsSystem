@@ -342,6 +342,32 @@ test.describe('@staff:satride the T-shirt sizes', () => {
     await expect(page.locator('#print-opts-modal .rpt-tsz')).toHaveCount(0);
   });
 
+  // Full review 2026-12-22 (app11-2): the booking row carries the mark between devices; one that disagrees with the
+  // read asks for the sizes again, once.
+  test('a booking row marked on another device reads the sizes again, once', async ({ page }) => {
+    const asked = rpcBodies(page, 'staff_shirt_sizes');
+    await boot(page);
+    await page.evaluate(`S.staffRole='admin';S.queueView='bookings';S.sfSession='${SAT}';S._sfPicked=true;S.sfStatus='all';S.sfShowFinished=true;setStaffTab('queue');renderStaffQueue()`);
+    const chip = page.locator('#tab-queue .queue-table tbody tr[data-id="q1"] .tsz-chip');
+    await expect(chip).toHaveText('Shirt M');
+    const n0 = asked.length;
+    // the other phone's tap arrives on the row; the server now answers collected
+    await page.route(/\/rpc\/staff_shirt_sizes/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ c: 'c1', s: 'M', g: true }, { c: 'c2', s: null }, { c: 'c3', s: 'XL', g: true }]) }));
+    await page.evaluate(`_qGet('q1').shirtGot=true;renderStaffQueue()`);
+    await expect(chip).toHaveText('Shirt M Collected');
+    await page.evaluate(`renderStaffQueue();renderStaffQueue()`);
+    await page.waitForTimeout(300);
+    expect(asked.length - n0).toBeLessThanOrEqual(1);
+    // a tap made while a read is on its way is not undone by its older answer
+    await page.unroute(/\/rpc\/staff_shirt_sizes/);
+    await page.route(/\/rpc\/staff_shirt_sizes/, async (r) => { await new Promise((ok) => setTimeout(ok, 400)); await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ c: 'c1', s: 'M', g: true }, { c: 'c2', s: null }, { c: 'c3', s: 'XL', g: true }]) }); });
+    await page.evaluate(`_tszSOf('${SAT}',true)`);
+    await chip.click();
+    await expect(chip).not.toHaveClass(/tsz-got/);
+    await page.waitForTimeout(700);
+    await expect(chip).not.toHaveClass(/tsz-got/);
+  });
+
   test('a ride that does not ask has no card and no chips, and reads no sizes', async ({ page }) => {
     const asked = rpcBodies(page, 'staff_shirt_sizes');
     await boot(page, false);

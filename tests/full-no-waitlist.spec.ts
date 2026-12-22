@@ -65,6 +65,15 @@ test.describe('@customer:full-no-waitlist a session closed as full stays on the 
     expect(await c.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   });
 
+  // Full review 2026-12-22 (app11-1): an event whose only date is closed as full keeps its card on the home.
+  test('an event with its only date Fully booked keeps its home card', async ({ page }) => {
+    const ev = { ...comm, id: '2099-11-18-ev', session_date: '2099-11-18', day: 'Wednesday', capacity: 50, ride_kind: 'event', open_to_all: true, status: 'closed', bike_slots: '{"_time":"19:00 - 21:00","_fbk":1}' };
+    await custBoot(page, [ev]);
+    expect(await page.evaluate('_eventsLive()')).toBe(true);
+    await expect(page.locator('#land-events .ev-event')).toHaveCount(1);
+    expect(await page.evaluate(`_soleSessionFor('event')`)).toBe(null);
+  });
+
   test('a plain close, a night called off, a draft and a past date are not shown', async ({ page }) => {
     const plain = { ...sat2, id: '2099-11-28-2', session_date: '2099-11-28', status: 'closed' };
     const off = { ...sat, id: '2099-12-05-2', session_date: '2099-12-05', cancelled_at: '2099-11-09T10:00:00Z' };

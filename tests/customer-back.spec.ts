@@ -57,6 +57,26 @@ test('browser Back returns from the customer page to the landing', async ({ page
   await expect(page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)')).toHaveCount(1);
 });
 
+// Full review 2026-12-22 (design-rider-3): the phone's Back with a pop-up open closes the pop-up; the page stays.
+test('browser Back with a pop-up open closes the pop-up and keeps the page', async ({ page }) => {
+  await stubSupabase(page, fixtures);
+  await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
+  await page.goto('/');
+  await waitForSb(page);
+  await page.evaluate('goLanding()');
+  await page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)').click();
+  await page.waitForFunction(`S.view==='customer'`);
+  await page.evaluate(`confirmDialog({title:'Leave?',body:'x',confirmLabel:'Yes',onConfirm:()=>{window._said=1;}})`);
+  await expect(page.locator('#confirm-modal .confirm-box')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#confirm-modal .confirm-box')).toHaveCount(0);
+  expect(await page.evaluate('S.view')).toBe('customer');
+  expect(await page.evaluate('window._said')).toBeUndefined();
+  // with nothing open, Back leaves the page as before
+  await page.goBack();
+  await page.waitForFunction(`S.view==='landing'`);
+});
+
 test('Back walks the Reserve wizard steps (button and browser alike)', async ({ page }) => {
   await stubSupabase(page, fixtures);
   await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });

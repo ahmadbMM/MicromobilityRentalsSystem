@@ -498,7 +498,13 @@ test.describe('@customer:reserve the friend\'s referral discount', () => {
     await step2(page, 's3', ['Hybrid']);
     expect(await page.evaluate('S.promoApplied')).toBeNull();
     await page.evaluate('S.regStep=3;S._promoOpen=true;renderRegister()'); // the field opens from its link (row 10), on the review step since 2026-11-30 (item 3)
+    // six letters that are not the friend's code are another code mistyped: not valid, and no word about referrals
+    // (full review 2026-12-22, app12-5: any six letters used to be answered as the friend's code)
     await page.locator('#reg-promo-review').fill('SUMMER');
+    await page.locator('#reg-promo-btn-review').click();
+    await expect(page.locator('.cu-promo-err')).toContainText('Invalid or inactive code');
+    expect(await page.evaluate('S.promoApplied')).toBeNull();
+    await page.locator('#reg-promo-review').fill('k7mq2x');
     await page.locator('#reg-promo-btn-review').click();
     await expect(page.locator('.cu-promo-err')).toContainText(await page.evaluate(`t('errRefCodeSession')`) as string);
     expect(await page.evaluate('S.promoApplied')).toBeNull();

@@ -87,3 +87,33 @@ test('Tab stays inside the search pop-up, over the sign-up form', async ({ page 
   await expect(page.locator('#a-cc')).toBeFocused();
   await expect(page.locator('.auth-backdrop')).toBeVisible(); // Escape closed the pop-up only
 });
+
+// Full review 2026-12-22 (app12-1, app12-2, app12-3).
+test('digits from an Arabic keyboard find the dial code; Back closes the pop-up; the blank choice can be put back', async ({ page }) => {
+  await signupForm(page);
+  await page.locator('#a-cc').click();
+  await page.fill('.cpk-q', '\u0669\u0667\u0661');
+  await expect(page.locator('.cpk-opt')).toHaveCount(1);
+  await expect(page.locator('.cpk-opt')).toContainText('+971');
+  // Back closes the pop-up and nothing behind it moves
+  const before = await page.evaluate('[S.view,S.authMode]');
+  await page.evaluate('history.back()');
+  await expect(page.locator('.cpk')).toHaveCount(0);
+  expect(await page.evaluate('[S.view,S.authMode]')).toEqual(before);
+  // a nationality select with a blank first choice: the pop-up leads with it, and a search leaves it out
+  await page.evaluate(`(()=>{const d=document.createElement('div');d.id='t-host';d.innerHTML='<label for="t-nat">Nationality</label><select id="t-nat"><option value="">Select country</option>'+nationalityOpts('Jordan')+'</select>';document.body.prepend(d);})()`);
+  expect(await page.inputValue('#t-nat')).toBe('Jordan');
+  await page.locator('#t-nat').click();
+  await expect(page.locator('.cpk-opt').first()).toHaveText('Select country');
+  await page.fill('.cpk-q', 'select');
+  await expect(page.locator('.cpk-opt', { hasText: 'Select country' })).toHaveCount(0);
+  await page.fill('.cpk-q', '');
+  await page.locator('.cpk-opt').first().click();
+  expect(await page.inputValue('#t-nat')).toBe('');
+  // the form drawn again while the pop-up is open: the pick lands on the select now in its place
+  await page.locator('#t-nat').click();
+  await page.evaluate(`document.getElementById('t-host').innerHTML='<label for="t-nat">Nationality</label><select id="t-nat"><option value="">Select country</option>'+nationalityOpts('')+'</select>'`);
+  await page.fill('.cpk-q', 'jord');
+  await page.locator('.cpk-opt').first().click();
+  expect(await page.inputValue('#t-nat')).toBe('Jordan');
+});
