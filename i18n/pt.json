@@ -13786,5 +13786,16 @@
   "tszGot": "Retirada",
   "tszNotGot": "Ainda não retirada",
   "tszGotL": "Camiseta retirada",
-  "tszGotN": "Camisetas retiradas: {0} de {1}"
+  "tszGotN": "Camisetas retiradas: {0} de {1}",
+  "ciSaveLater": "Guardar para depois",
+  "ciMarkNoShow": "Marcar como não compareceu",
+  "ciNotCollected": "Ainda não recebido: escolha como pagou",
+  "ciCloseQ": "Fechar este check-in?",
+  "ciCloseQBody": "O que escolheu para {0} fica guardado e volta quando o abrir de novo.",
+  "ciKeepOpen": "Manter aberto",
+  "ciMoreMarks": "mais {0} marcas",
+  "ciAbout": "Sobre este ciclista ({0})",
+  "ciOtherActions": "Outras ações",
+  "ciAllGroup": "Fazer check-in de todos com grupo ({0})",
+  "ciDepNotSaved": "Check-in feito, mas a caução ({0}) não foi registada: {1}"
 }

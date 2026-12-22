@@ -5331,14 +5331,27 @@ Builder "flows" of the s10 round (items 6, 10, D2, D4 of `reports/Staff website 
   unchanged).
 - **The check-in is one centred pop-up (bkx 15, the owner, 2026-12-08; this replaces the docked panel described below):**
   no side panel at 1024px, no dock at 1280px, `_ciDock()` is gone and the page under it never moves; `body.ci-dock` only
-  says a check-in is open (`_wakeSync`). Essentials first: title, height/type, the notes and marks, the waiver line, party
-  steps, the Bike field, Payment (the amount is said ONCE, on `#ci-money`; Confirm reads "Confirm · Paid"), a deposit to
+  says a check-in is open (`_wakeSync`). Essentials first: title (marks on one line, `_ciChipsHtml`), height/type, the Bike
+  field, "About this rider" (`_ciAboutHtml`), the notes, the waiver line, party steps, Payment (the amount is said ONCE, on
+  `#ci-money`; the primary button follows the outcome, see the sc round below), a deposit to
   take, the bike type, the collection area, a locker booked for the rider. `_ciMoreHtml` folds the rest under **More
-  details** (`#ci-more-btn`, `S._ciMore`): the Previous/Next chain, Assign bike…, the add-a-locker offer, the Status
-  radios, To staff list / Add a booking / Emergency contact. The fold is closed for every rider opened, stands open
+  details** (`#ci-more-btn`, `S._ciMore`): the Previous/Next chain, Change bike…, the add-a-locker offer, the Status
+  radios, Emergency contact, then "Other actions": To staff list / Add a booking. The fold is closed for every rider opened, stands open
   while Status is not Check in, and closing it takes Status back to Check in. A spec that uses a folded block opens it
   first (`S._ciMore=true;renderCheckinModal()`). The desk keys `[` `]` `X` (`_kbDesk`) open the fold when what they press is
   in it. The Saturday ride keeps its three buttons (`_ciSatRender`).
+- **The check-in drawer, sc round (2026-12-22, `tests/sc-panel.spec.ts`):** `_ciConfirmLabel` follows the outcome: "Check
+  in · Paid" / "Check in · Pending SAR 50" / "Check in · On the house" / "Check in" (free), "Save for later", "Mark no-show",
+  "Cancel booking…". An unpaid rider still opens on Paid; while that Paid is untouched an amber `.ci-notcol` line says "Not
+  yet collected" (C01). Close / backdrop / Escape go through `_ciUserClose`: with changes against `S._ciSnap0` (`_ciDirty`)
+  the draft is kept (type, payment, bike, group, deposit, area); a finger on the backdrop asks first (`ciCloseQ`). Confirm
+  is never greyed out for the bike: `_ciLookWait` cuts the debounce, waits for `_ciLookP`, and says a bike that is out or a
+  number no bike answers to in `#ci-error`. The deposit is awaited before the drawer closes; refused, `_ciDepFailPaint`
+  keeps it (rider in) with Try again (`_ciDepRetry`). Saturday drawer: #number, `#ci-close`, a More with Mark no-show /
+  Cancel booking…, and "Check in all with a group (N)" (`_ciRgReady`, `_ciAllPaid('rg')`). Status radios rove with the
+  arrows (`_ciOutKey`); payment and type groups are `role=group` with a label. While a phone keyboard is up `_ciVvFit` fits
+  the backdrop to the visual viewport. The no-fleet return sheet (`showReturnPayModal`) puts Paid with first and focuses
+  Mark paid & return.
 - **How a rental was paid is optional (bkx 17, 2026-12-08):** `_PAY_HOW` = cash / card / bank, offered as one tap in the
   pay menu (`showPayMenu` → `_payMenuOpen`, a centred pop-up, no inline position), the check-in (`S._ciHow`,
   `_payHowChips`), both return sheets (`S._retHow`) and beside the bulk Mark paid (`_bulkPayHow`). Plain Paid is still one
@@ -6471,7 +6484,8 @@ after 30 minutes on the TV); a bike on the booking also clears it, for when the 
   lists by this device's area (`cq_co_area`), Handed / Undo (Handed recently), and To Road / To Hybrid/Mountain for a Kids,
   Any or unsorted rider. **TV screens** (`_tvOpen`, desk part, `_dkSheet`): the paired TVs (online within 3 min), Edit,
   Unpair, and Pair a TV (code, area, session or "All of today's", name). The check-in window asks **Collection area** for a
-  Kids or Any rider, or one whose height fits a Kids bike (`_ciAreaHtml`, `_ciAreaPick`, core), written at the tap.
+  Kids or Any rider, or one whose height fits a Kids bike (`_ciAreaHtml`, `_ciAreaPick`, core), held in `S._ciArea` (and the
+  draft) and written by `_ciAreaCommit` only after the check-in or Save for later landed (sc round F07).
 - **The app** is `android-tv/` (Kotlin, one full-screen WebView of `https://staff.micromobility.sa/display`; staging flavor
   the staging copy), built by `.github/workflows/android-tv.yml` into a GitHub release `tv-v1.0.<run>`. Signing needs the
   four `TV_*` secrets, else each build is debug-signed and will not install over the last. `android-tv/README.md` has the
