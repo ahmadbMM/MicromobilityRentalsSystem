@@ -217,6 +217,9 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       // several of a rider's reads in one request (20261212090000): a database without the function unless a spec gives
       // it an answer, so every other spec's page asks each read alone as before; tests/rider-read-batch.spec.ts
       if (body === undefined && rpc[1] === 'rider_read_batch') body = null;
+      // the live ticket code's secrets (20261222232000): none unless a spec gives an answer, and no 404 in the console (the
+      // scanner asks it when it opens); tests/sc-ticket.spec.ts
+      if (body === undefined && rpc[1] === 'staff_ticket_keys') body = {};
       if (body === undefined && rpc[1] === 'list_sessions') body = fixtures['sessions'] || [];
       // The desk's one-call functions (production since 2026-09; the page no longer carries the
       // multi-write fallbacks, 2026-10-04): answered as the server would, from the fixtures.

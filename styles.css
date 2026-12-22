@@ -9954,6 +9954,9 @@ body:not(.view-staff) .cht-fab-n{position:absolute;top:-3px;inset-inline-end:-3p
 body:not(.view-staff).gate-page #cht-fab,
 body:not(.view-staff).view-customer:has(#tab-register.active) #cht-fab,
 html.kb-open body:not(.view-staff) #cht-fab{display:none!important;}
+/* The ride day's ticket (L07/C12, 2026-12-22): the chat's button sat over the ticket's date line and its clock. While My
+   bookings shows today's large code, the button steps aside; the chat stays one tap away on Community. */
+body:not(.view-staff).view-customer:has(#tab-myrides.active .tk-qr-big) #cht-fab{display:none!important;}
 @media(max-width:767px){
   body:not(.view-staff):is(.view-customer,.view-picker) #cht-fab:not([hidden]){inset-inline-end:max(14px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 82px);}
   html[dir="rtl"] body:not(.view-staff):is(.view-customer,.view-picker) #cht-fab:not([hidden]){inset-inline-end:max(14px,env(safe-area-inset-left));}
@@ -14448,7 +14451,7 @@ body.qcl-mode #view-staff,body.qcl-mode #topbar{display:none!important;}
 @keyframes qcl-in{0%,100%{transform:scale(1);}45%{transform:scale(1.04);}}
 :is(#tab-queue,#tab-waitlist) .qcl-pill{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;padding:1px 6px;border:1px solid var(--blue);color:var(--blue);font-size:var(--sf-fs-xs);font-weight:600;white-space:nowrap;vertical-align:middle;}
 .set-desk-no select{max-width:8em;}
-body.door-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-batch,#scan-express-hint,#scan-tally,#scan-details,#scan-except){display:none;}
+body.door-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-batch,#scan-express-hint,#scan-tally,#scan-details){display:none;} /* #scan-except stays: an old screenshot's Check in anyway (L07) */
 #door-page .zg-wrap{box-sizing:border-box;max-width:560px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:12px;}
 #door-page .zg-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
 #door-page .zg-title{margin:0;font-size:var(--fs-lg);font-weight:600;line-height:1.25;}
