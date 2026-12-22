@@ -1791,6 +1791,19 @@ shows no More button and no clock. Spec: tests/bk9-ticket.spec.ts.
   ticketQrHold and ticketGatherAt were left unused and pruned from every language.
 - **Reference (12):** `_tkRefHtml` prints `bookingRef` (the QR payload, which the desk's find box takes) under the corner
   and the large code, LTR-isolated; a waitlist prints the number-free `MMC-<id>` (the find box reads it the same way).
+  The QR itself is the live code since 2026-12-22 (below); the printed ref stays plain.
+- **Live ticket code (sc round L07, 2026-12-22; owner Q7, riders share screenshots):** a booking with
+  `queue_entries.ticket_key` (20261222232000; the owner reads it in my_bookings, staff in their rows and
+  `staff_ticket_keys()`, today's bookings, on the pii_min allow-list) shows `<ref>.<window base36>.<mac>`, window =
+  30 s step, mac = first 8 hex of HMAC-SHA256(key, `<booking id>.<window>`) (`_tcdCode`, sync `_sha256`/`_hmac256Hex`;
+  mm-platform `lib/ticket-code.ts` + `LiveQr.tsx` the same, vector `MMC-12-ab12cd.z203k.f2714d9d`). `_tcdQR` draws it,
+  `_tcdTick` redraws svg + canvas in the same box each window (the `.qr-live` line keeps running). Every reader takes the
+  tail off (`_tcdBase`: scanner, Check only, door, volunteer, `_bookingRefId`, add-a-booking search). The scanner checks
+  it on the phone (`_tcdCheck`, keys from the row or `cq_tcd_keys`, fetched by `_tcdSync` when the scanner opens):
+  within 6 windows either way it reads as a plain ticket; older = amber `tcdOld`, a wrong mac = `tcdBad`, both with
+  Check in anyway (`tcdAnyway`, `_tcdStale`; the door screen shows `#scan-except` for it). No key known = read as
+  before. Wallet passes, print, older apps and guns typing the printed ref keep the plain code. On the ride day the
+  chat button hides while My bookings shows the large code (styles.css, `.tk-qr-big`). Spec `tests/sc-ticket.spec.ts`.
 - **Clock (13):** `_tkClockHtml` under the ride day's large code: hh:mm:ss Riyadh (`_fmtD` en-GB h23), `role="timer"`
   with `aria-live="off"`, one 1s interval for all clocks, stopped while hidden or when none is left; the dot's blink stops
   under reduced motion.
