@@ -121,7 +121,10 @@ test.describe('@staff:checkin sc undo', () => {
     const area = rpcBodies(page, 'staff_collect_set');
     const wv = rpcBodies(page, 'staff_record_waiver');
     await context.setOffline(true);
+    // the pick is held until the check-in or the save lands (F07), then goes through the outbox (F10)
     await page.evaluate(`_ciAreaPick('e1','road')`);
+    expect(await page.evaluate(`_qGet('e1').collectArea||null`)).toBeNull();
+    await page.evaluate(`_ciAreaCommit(_qGet('e1'))`);
     expect(await page.evaluate(`_qGet('e1').collectArea`)).toBe('road');
     await page.evaluate(`_waiverVersionFor=()=> 'v9';S._dkYWv={id:'e1',ids:['e1'],lang:'en',ok:true,busy:false,err:''};_dkYWvGo()`);
     await expect(chip(page)).toContainText('2 unsynced');
