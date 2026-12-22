@@ -83062,6 +83062,26 @@ async function loadRiders(){
   })();
   return _ridersLoading;
 }
+// One party's rows, read by its night and number (and by id, for rows without a number or just deleted), laid over the
+// list by id as an event is (_onRidersRt): a walk-in or an edit read every registration of every night, all columns,
+// three or four times while Save waited (full review 2026-12-22, app62-6). A row of the party the read does not bring
+// is gone. The whole list is read only when this device does not hold it yet, or when the party cannot be named.
+async function _ridersReadParty(sid,no,ids){
+  if(_ridersLoading){try{await _ridersLoading;}catch(_){}}
+  ids=(ids||[]).filter(x=>x!=null&&x!=='');
+  const party=!!(sid&&no);
+  if(!S.ridersLoaded||!sb||(!party&&!ids.length))return loadRiders();
+  try{
+    const got=new Map();
+    if(party){const a=await sb.from('rider_registrations').select('*').eq('session_id',sid).eq('booking_no',no);if(a.error)throw a.error;(a.data||[]).forEach(x=>got.set(String(x.id),x));}
+    const rest=ids.filter(id=>!got.has(String(id)));
+    if(rest.length){const b=await sb.from('rider_registrations').select('*').in('id',rest);if(b.error)throw b.error;(b.data||[]).forEach(x=>got.set(String(x.id),x));}
+    const asked=new Set(ids.map(String)),mine=x=>asked.has(String(x.id))||(party&&x.booking_no===no&&(x.session_id||'')===sid);
+    const rs=[];(S.riders||[]).forEach(x=>{const k=String(x.id),g=got.get(k);if(g){rs.push(g);got.delete(k);}else if(!mine(x))rs.push(x);});
+    S.riders=[...got.values(),...rs];
+    if(S._ridersRepOpen)_renderRidersReport();
+  }catch(e){console.warn('party read failed',e);return loadRiders();}
+}
 let _ridersRtT=null,_ridersRtReload=false,_ridersRtPend=null;
 // A registration's event carries its row (2026-10-09): it is merged by id. Every event used to re-read the
 // whole table on every staff device. A device that never loaded the list has nothing to keep current (it
@@ -83919,6 +83939,7 @@ async function saveRiderEdit(){
   // Companions: what changed on the saved ones, which were dropped, which are new. The party
   // shares one night: the move takes every companion's row with it.
   const compUpd=[];
+  if(patch.phone!==undefined)d._cph={v:phone};else if(d._cph&&(d._cph.v||null)!==(phone||null))d._cph=null; // the mobile this form changed, kept for a retry
   for(const c of v.riders.filter(c=>c.id)){
     const ex=(S.riders||[]).find(x=>String(x.id)===String(c.id));if(!ex)continue;
     const cp={};
@@ -83927,9 +83948,16 @@ async function saveRiderEdit(){
     if(c.typed&&c.name!==ex.name)cp.name=c.name;
     if((c.height??null)!==(ex.height??null))cp.height=c.height;
     if(c.type!==ex.type_preference)cp.type_preference=c.type;
-    if(patch.badge!==undefined)cp.badge=badge;
-    if(patch.company!==undefined)cp.company=d.company||null;
-    if(patch.phone!==undefined)cp.phone=phone;
+    // Measured against the companion's own row (full review 2026-12-22, app62-2): taken from this save's patch, a retry
+    // after a companion's write failed found the employee's row already saved, nothing to copy, and closed as saved
+    // with the companions still on the old badge, company or mobile. The badge and company are the party's (every
+    // row holds them); the mobile goes on only when this form changed it (a registered companion's row has none).
+    if(_riderPartyNo(r)<=1){
+      const tb=patch.badge!==undefined?badge:r.badge,tc=patch.company!==undefined?(d.company||null):(r.company||null);
+      if(tb&&tb!==ex.badge)cp.badge=tb;
+      if(tc!==(ex.company||null))cp.company=tc;
+      if(d._cph&&(d._cph.v||null)!==(ex.phone||null))cp.phone=d._cph.v;
+    }
     if(Object.keys(cp).length)compUpd.push([ex.id,cp]);
   }
   const compDel=(d.removed||[]).slice(),compNew=v.riders.filter(c=>!c.id);
@@ -83943,7 +83971,7 @@ async function saveRiderEdit(){
   // registration stayed put. A wish kept after its registration saved still matches the form, so a retry keeps it.
   const _drop=(w,k,val)=>{if(w&&w[k]!==undefined&&(w[k]??null)!==(val??null))delete w[k];};
   _drop(bk.emp,'name',name);_drop(bk.emp,'phone',phone);_drop(bk.emp,'height',h);_drop(bk.emp,'type',d.type);
-  for(const c of v.riders.filter(c=>c.id)){const w=bk.comp[c.id];if(!w)continue;_drop(w,'name',c.typed?c.name:undefined);_drop(w,'height',c.height);_drop(w,'type',c.type);}
+  for(const c of v.riders.filter(c=>c.id)){const w=bk.comp[c.id];if(!w)continue;_drop(w,'name',c.typed?c.name:undefined);_drop(w,'height',c.height);_drop(w,'type',c.type);_drop(w,'phone',phone||'');}
   if(patch.name!==undefined)bk.emp.name=name;
   if(patch.phone!==undefined)bk.emp.phone=phone;
   if(patch.height!==undefined)bk.emp.height=h;
@@ -83964,6 +83992,13 @@ async function saveRiderEdit(){
   const ns=bk.to?_sessDisp(bk.to):null;
   if(bk.to&&!ns){d.err=t('ridersWalkinErrSession');renderRiderWalkin();return;}
   const keep=new Set(v.riders.filter(c=>c.id).map(c=>String(c.id)));
+  // The companions' bookings carry the employee's mobile too (the walk-in writes it on each one): a corrected number
+  // goes onto every one still holding the old number, as it goes onto their registrations; a companion's own number
+  // stays (full review 2026-12-22, app62-10). Kept as a wish, so a retry still sends it.
+  if(patch.phone!==undefined&&_riderPartyNo(r)<=1){
+    const was=_phoneKey(r.phone);
+    if(was)_riderParty(r).forEach(c=>{if(String(c.id)===String(r.id)||!keep.has(String(c.id)))return;const x=bkOf(c);if(x&&_phoneKey(x.phone)===was)(bk.comp[c.id]=bk.comp[c.id]||{}).phone=phone||'';});
+  }
   const jobs=[];
   const plan=(x,want)=>{if(!x)return;const p=_rwBookingPatch(x,want||{});const mv=!!ns&&x.sessionId!==ns.id;if(mv||Object.keys(p).length)jobs.push({id:x.id,p,mv,x});};
   plan(e,bk.emp);
@@ -83975,6 +84010,8 @@ async function saveRiderEdit(){
   // letting it skip the check put a full night over its capacity.
   if(movers.length&&spotsLeft(ns.id)<movers.length){d.err=t('rescheduleFull');renderRiderWalkin();return;}
   const compWork=compUpd.length||compDel.length||compNew.length;
+  // the party's rows only, read back after each write (r follows a move: its night and number are the new ones)
+  const _party=more=>_ridersReadParty(r.session_id||'',r.booking_no,[r.id,...compUpd.map(x=>x[0]),...compDel,...(more||[])]);
   if(!moving&&!Object.keys(patch).length&&!jobs.length&&!compWork&&!bk.cancel.length&&!bk.add.length){closeRiderWalkin();return;}
   d.saving=true;d.err='';renderRiderWalkin();
   // The move goes first, through staff_rider_party_move (2026-10-05): the database moves every
@@ -84008,7 +84045,7 @@ async function saveRiderEdit(){
       const dup=res.error.code==='23505'||/duplicate|unique/i.test(res.error.message||'');
       d.saving=false;d.err=dup?t('ridersEditDup'):t('ridersWalkinErr');renderRiderWalkin();return;
     }
-    await loadRiders();
+    await _party();
   }
   let compErr=null;
   for(const [id,cp] of compUpd){const res=await sb.from('rider_registrations').update(cp).eq('id',id);if(res.error)compErr=res.error;}
@@ -84049,7 +84086,7 @@ async function saveRiderEdit(){
       // a retry edits these rows instead of adding the same people a second time. A blank one is
       // named by the database, on its own count of the party: its booking takes that name.
       const ids=Array.isArray(data.ids)?data.ids:[];
-      if(ids.length)await loadRiders();
+      if(ids.length)await _party(ids);
       const nm=(id,i)=>{const x=(S.riders||[]).find(y=>String(y.id)===String(id));return (x&&x.name)||compNew[i].name;};
       (d.riders||[]).filter(c=>!c.id).forEach((c,i)=>{if(ids[i]!=null){c.id=ids[i];c.name=nm(ids[i],i);}});
       if(e)ids.forEach((id,i)=>{if(compNew[i])bk.add.push({id,name:nm(id,i),height:compNew[i].height,type:compNew[i].type});});
@@ -84086,12 +84123,12 @@ async function saveRiderEdit(){
   if(compErr){
     console.warn('companions save failed',compErr);
     const map={riders:'ridersWalkinErrRiders',rider_name:'ridersWalkinErrName',rider_name_chars:'errNameChars',rider_height:'ridersWalkinErrHeight',rider_type:'ridersWalkinErrType'};
-    d.saving=false;d.err=t(map[compErr.error]||'ridersWalkinErr');await loadRiders();renderRiderWalkin();return;
+    d.saving=false;d.err=t(map[compErr.error]||'ridersWalkinErr');await _party((d.riders||[]).filter(c=>c.id).map(c=>c.id));renderRiderWalkin();return;
   }
   closeRiderWalkin();
   logAction(`${t('ridersEditTitle')}: ${r.booking_no||''} ${name}`);
   toast(t('ridersEditSaved').replace('{0}',name));
-  await Promise.all([loadRiders(),touched?loadDataLight():Promise.resolve()]);
+  await Promise.all([_party((d.riders||[]).filter(c=>c.id).map(c=>c.id)),touched?loadDataLight():Promise.resolve()]);
   renderRiders();
   openRiderModal(r.id); // the pop-up the Edit was opened from comes back, showing the saved row
 }
@@ -84198,7 +84235,7 @@ async function _rwFinish(d,res,r){
   // in (_link). Worked out once and kept on the form, so a retry books exactly the same riders.
   if(!d._comp){
     const prev=r.prevComp||[];
-    if(companions.length||prev.length)await loadRiders();
+    if(companions.length||prev.length)await _ridersReadParty(sid,res.booking_no,[res.id,...prev.map(p=>p.id)]); // the party only (app62-6)
     const live=new Set(rows.map(x=>String(x.id)));
     const reg=(S.riders||[]).filter(x=>x.booking_no&&x.booking_no===res.booking_no&&(x.session_id||'')===sid&&_riderPartyNo(x)>=2);
     const regOf=i=>reg.find(y=>_riderPartyNo(y)===i+2)||null;
@@ -84260,7 +84297,7 @@ async function _rwFinish(d,res,r){
   const regIns=[]; // the registrations stamped as checked in, each with its booking, which goes Active with it
   if(res.id){regIns.push({...((S.riders||[]).find(x=>x.id===res.id)||{}),id:res.id,name:r.name,height:r.h,type_preference:ty,matched_entry_id:entry?entry.id:null});writes.push(()=>sb.from('rider_registrations').update({...link(entry),...stamp}).eq('id',res.id));}
   if(companions.length){
-    await loadRiders();
+    await _ridersReadParty(sid,res.booking_no,[res.id]);
     // Always on the night registered (bug hunt 2026-11-11): numbers restart each night, and with the employee's row
     // missing from a failed reload the number alone took other nights' companions, linked and stamped as tonight's.
     (S.riders||[]).filter(x=>x.booking_no&&x.booking_no===res.booking_no&&(x.session_id||'')===sid&&_riderPartyNo(x)>=2).forEach(x=>{
@@ -84273,7 +84310,7 @@ async function _rwFinish(d,res,r){
     let rs;try{rs=await Promise.all(writes.map(f=>f()));}catch(e){rs=[{error:e}];}
     if(_writeErr(rs,'link registration',_link)){await loadRiders();renderRiders();return;}
     toast((res.resubmitted?t('ridersWalkinResub'):t('ridersWalkinAdded')).replace('{0}',r.name).replace('{1}',res.booking_no||''));
-    await Promise.all([loadRiders(),created.length?loadDataLight():Promise.resolve()]);
+    await Promise.all([_ridersReadParty(sid,res.booking_no,[res.id]),created.length?loadDataLight():Promise.resolve()]);
     // The companions this registration left off (rider_register deleted their rows): their places go
     // too, through the desk's own cancel (the place is handed on, add-ons go back). Once only.
     for(const id of C.gone.splice(0)){const x=getQueue().find(q=>String(q.id)===id);if(x&&(x.status==='waiting'||x.status==='waitlist'))await _staffCancelNow(x.id);}
@@ -84305,7 +84342,7 @@ function _rosterBadge(co,id){const k=String(id||'').toUpperCase().replace(/[^A-Z
 async function _rosterLoad(force){
   if(!sb||S._rosterBusy||(S._roster!==undefined&&!force))return;S._rosterBusy=true;
   try{const r=await _pagedAll(()=>sb.from('corporate_roster').select('company,employee_id,name,active').order('id'));
-    if(r.error){const c=String(r.error.code||'');S._roster=c==='PGRST205'||c==='42P01'?false:null;} // a refusal: no chips, and no read-repaint loop
+    if(r.error){const c=String(r.error.code||'');S._roster=c==='PGRST205'||c==='42P01'?false:null;if(S._roster===null)S._rosterErrAt=Date.now();} // a refusal: no chips, and no read-repaint loop (asked again after 15 s, renderRiders)
     else{const m=new Map(),b=new Map(),cos=new Set();(r.data||[]).forEach(x=>{m.set(_rosterKey(x.company,x.employee_id),x);const bk=_rosterBadge(x.company,x.employee_id),was=bk&&b.get(bk);if(bk&&(!was||(!was.active&&x.active)))b.set(bk,x);cos.add(String(x.company||'').trim().toLowerCase());});S._roster={m,b,cos,rows:r.data||[]};}
   }catch(_){}
   S._rosterBusy=false;if(_pmOpen())renderRiders(true);
@@ -84314,7 +84351,7 @@ async function _rosterLoad(force){
 }
 function _rosterChip(r){
   const R=S._roster,co=String((r&&r.company)||'').trim().toLowerCase();
-  if(!R||!r.badge||!R.cos.has(co))return'';
+  if(!R||!r.badge||!_riderBadge(r)||!R.cos.has(co))return''; // a Dukan row's own key (DK + mobile) is no employee id: no chip, never 'Not on list' (app62-5)
   const x=R.m.get(_rosterKey(r.company,r.badge))||(R.b&&R.b.get(_rosterBadge(r.company,r.badge)))||null,k=!x?'rosterNot':x.active?'rosterOn':'rosterLeft';
   return`<span class="iv-roster ${!x?'no':x.active?'ok':'left'}" title="${esc(x?x.name:'')}">${t(k)}</span>`;
 }
@@ -84330,7 +84367,7 @@ const RIM_HEAD={name:['name','full_name','employee_name','الاسم','اسم_ا
 function openRosterImport(){
   if(!isAdmin()){toast(t('adminOnlyMsg'),'error');return;}
   S._rim={company:_riderCo({company:S.ridersCompany})||RIDER_COMPANIES[0],rows:null,file:'',replace:false,busy:false,err:''};
-  _rosterLoad();_rimPaint();
+  _rosterLoad(S._roster===null);_rimPaint(); // a read that failed is tried again for the dialog
 }
 function _rimClose(){S._rim=null;closeConfirm();}
 function _on_rim_bd(event,el){if(event.target===el&&!(S._rim&&S._rim.busy))_rimClose();}
@@ -84425,7 +84462,8 @@ function renderRiders(_resultsOnly){
   const host=document.getElementById('pm-host');if(!host)return;
   // A failed read waits 15 s before the page asks again: it repainted, asked again and toasted at once, without end (bug hunt 2026-10-28)
   if(!S.ridersLoaded&&!_ridersLoading&&!(S._ridersErrAt&&Date.now()-S._ridersErrAt<15000)){loadRiders().then(()=>{if(S.ridersLoaded&&_pmOpen())renderRiders();});}
-  if(S._roster===undefined)_rosterLoad();
+  // one failed read left the chips off until the page was reloaded: asked again after 15 s, as the list is (full review 2026-12-22, app62-4)
+  if(S._roster===undefined||(S._roster===null&&Date.now()-(S._rosterErrAt||0)>=15000))_rosterLoad(true);
   _renderRidersReport(); // the billing report follows the list (it does nothing while closed)
   if(!_resultsOnly&&document.activeElement&&document.activeElement.id==='riders-search-input'&&document.getElementById('riders-results'))_resultsOnly=true;
   const all=_pmAllRows(),rows=_ridersFiltered();
@@ -84653,20 +84691,47 @@ async function _wsPoll(full){
   if(full||!W.jobs){await _wsLoad();return;}
   if(W.filter==='reports')_brLoad(); // staff are looking at the bike reports: read again (F15)
   try{
-    let q=sb.from('workshop_jobs').select('id',{count:'exact',head:true});
-    if(W.maxAt)q=q.gt('updated_at',W.maxAt);
-    const{count,error}=await q;
-    if(!error&&count>0)await _wsLoad();
+    if(!W.maxAt){const{count,error}=await sb.from('workshop_jobs').select('id',{count:'exact',head:true});if(!error&&count>0)await _wsLoad();return;}
+    // The rows changed since the last read, themselves, laid over the list by id (full review 2026-12-22, app62-8): the
+    // probe only counted them and then read every job ever made again, after each save of this device's own too. The
+    // five-minute full refresh still reads it whole, which is what catches a deletion.
+    const{data,error}=await sb.from('workshop_jobs').select(_wsCols()).gt('updated_at',W.maxAt).order('updated_at',{ascending:true}).order('id').limit(200);
+    if(error||!Array.isArray(data)||!data.length)return;
+    if(data.length>=200||!W.jobs||W.busy){await _wsLoad();return;}
+    let ch=false;
+    data.forEach(row=>{
+      const j=W.jobs.find(x=>x.id===row.id);
+      if(j&&j.updated_at===row.updated_at)return; // this device's own save, already held
+      if(j)Object.assign(j,row);else W.jobs.unshift(row);
+      ch=true;delete W.events[row.id];if(W.hist[row.id])_wsHistLoad(row.id);
+      if(row.updated_at>W.maxAt)W.maxAt=row.updated_at;
+    });
+    if(!ch)return;
+    _wsTabLabelSync();
+    if(S.view!=='staff'||S.staffTab!=='workshop')return;
+    const a=document.activeElement;
+    renderWorkshop(!!(a&&a.id==='ws-search-input'));
   }catch(e){}
 }
 setInterval(()=>{if(document.hidden||(typeof window!=='undefined'&&window.__noWiden)||S.staffTab!=='workshop'||_sbCooling())return;_wsPoll(false);},30000); // every 30 s on the section itself; the five-minute tick of the main poll elsewhere (three head requests a device every 30 s, all night, were the smallest and most numerous rows in the edge logs)
+// The accounts by id, by mobile and by email, worked out once for a repaint (it lasts the turn it was made in): the
+// Workshop, Messages and Ambassadors rows each went through every account, normalising every mobile, for every row
+// drawn (full review 2026-12-22, app62-7, app63-3).
+let _acctIxC=null;
+function _acctIx(){
+  if(_acctIxC)return _acctIxC;
+  const id=new Map(),ph=new Map(),em=new Map(),put=(m,k,c)=>{const a=m.get(k);if(a)a.push(c);else m.set(k,[c]);};
+  (S.customers||[]).forEach(c=>{if(!c)return;if(!id.has(c.id))id.set(c.id,c);const k=_phoneKey(c.phone);if(k)put(ph,k,c);const e=String(c.email||'').trim().toLowerCase();if(e)put(em,e,c);});
+  _acctIxC={id,ph,em};setTimeout(()=>{_acctIxC=null;},0);
+  return _acctIxC;
+}
 // The account the request belongs to: the one the website linked, else the only account on
 // file with the same mobile.
 function _wsAcct(j){
-  const cs=S.customers||[];
-  if(j.customer_id){const c=cs.find(x=>x.id===j.customer_id);if(c)return c;}
+  const X=_acctIx();
+  if(j.customer_id){const c=X.id.get(j.customer_id);if(c)return c;}
   const k=_phoneKey(j.phone);if(!k)return null;
-  const hits=cs.filter(c=>_phoneKey(c.phone)===k);
+  const hits=X.ph.get(k)||[];
   return hits.length===1?hits[0]:null;
 }
 function _wsHit(j,q){
@@ -84739,7 +84804,7 @@ function _wsRow(j){
     ${j.lane==='pickup'?line(t('wsLblAddress'),esc(j.pickup_address||'')):''}
     ${line(t('wsLblNotes'),esc(j.notes||''))}
     ${line(t('wsLblStaffNotes'),esc(j.staff_notes||''),'ws-staff-note')}
-    <div class="ca-actions">${flow}${more}${B('ws-msg','wsMsgBtn',['_wsMsgOpen',id])}${B('ws-edit','wsEditBtn',['_wsEdit',id])}<button type="button" class="btn-secondary btn-sm ws-hist-btn" aria-expanded="${open}" data-on-click="${_on("_wsHist",id)}">${t(open?'wsHideHistoryBtn':'wsHistoryBtn')}</button></div>
+    <div class="ca-actions">${can?flow:''}${more}${B('ws-msg','wsMsgBtn',['_wsMsgOpen',id])}${can?B('ws-edit','wsEditBtn',['_wsEdit',id]):''}<button type="button" class="btn-secondary btn-sm ws-hist-btn" aria-expanded="${open}" data-on-click="${_on("_wsHist",id)}">${t(open?'wsHideHistoryBtn':'wsHistoryBtn')}</button></div>
     ${open?_wsHistHtml(j):''}
   </div>`;
 }
@@ -85116,13 +85181,28 @@ async function _wsPaySave(id){
     const x=(q.data||[])[0];
     if(x&&x.paid_receipt&&x.paid_receipt!==j.paid_receipt){j.paid_at=x.paid_at;j.paid_receipt=x.paid_receipt;closeConfirm();toast(t('lnfGone'),'warning');_wsLoad();renderWorkshop();return;}
   }
-  if(!_salesApply(rows,[]))return; // said already (read-only, or the device could not store it)
-  closeConfirm();
   // A payment of what was still due is a receipt of its own: the job keeps its first payment and its price (the amount
   // paid becomes the price only on the first payment), and the till's lines say what was paid in all.
   const patch=p0?{}:{...(_ws().noX?{}:{paid_at:at,paid_receipt:rid}),...(j.price_final==null||Number(j.price_final)!==amt?{price_final:amt}:{})};
   const msg=t('wsPaidToast').replace('{0}',_wsRef(j)).replace('{1}',_money(amt,_NOISO));
   const done=()=>{logAction(msg);toast(msg);renderWorkshop();};
+  // A first payment names its receipt on the job before the till takes the money (full review 2026-12-22, app63-5): the
+  // till's lines went first, and when another desk's payment landed between the check above and the job's save, the
+  // database refused the job (PAID_ALREADY) with this desk's receipt already in the till, paid twice and never taken
+  // back. Refused now, nothing reaches the till. A till that cannot store the lines after it gives the job back.
+  if(patch.paid_receipt){
+    if(_roNow()){_roRefusal();return;}
+    closeConfirm();
+    const first=async()=>{
+      const jj=_wsFind(id),pj=jj&&_wsPaidOf(jj);if(!jj||(pj&&pj.rid!==rid)){renderWorkshop();return;}
+      if(await _wsSave(jj,patch,null,null,first)!==true)return;
+      if(!_salesApply(rows,[])){await _wsUnpay(rid);return;} // said already (the device could not store it)
+      done();
+    };
+    await first();return;
+  }
+  if(!_salesApply(rows,[]))return; // said already (read-only, or the device could not store it)
+  closeConfirm();
   if(!Object.keys(patch).length)return done();
   // The job is said paid only once its patch is saved (bug hunt 2026-11-11, app39-2): a failed save showed its error and
   // "paid" together, and the job kept its old price, owing the difference with Take payment offered again. The error's
@@ -85173,7 +85253,7 @@ async function _wsPartSave(id){
     let ok=false;
     for(let k=0;k<3;k++){
       if(k&&!await _wsFresh(j))break;
-      const used=[...(Array.isArray(j.parts_used)?j.parts_used:[]),line].slice(-30);
+      const used=[...(Array.isArray(j.parts_used)?j.parts_used:[]),line]; // every line kept (app63-4): only the last 30 were, and a 31st dropped the oldest part from the job while its stock and price stayed taken
       // On top of the job's price so far: the estimate while no final price is set (it counted from 0,
       // and Ready then offered the parts alone as the price).
       const patch={parts_used:used,...(addPrice&&pr>0?{price_final:Math.round(((Number(j.price_final??j.price_quoted)||0)+pr*q)*100)/100}:{})};
@@ -85237,8 +85317,9 @@ async function _wsHistLoad(id){
   const W=_ws(),seq=W.evSeq||(W.evSeq={}),n=seq[id]=(seq[id]||0)+1;
   let ev;
   try{
-    const{data,error}=await sb.from('workshop_job_events').select('at,status,note,by').eq('job_id',id).order('at',{ascending:true}).limit(200);
-    ev=error?'err':(data||[]);
+    // the latest 200, shown oldest first (app63-7): read oldest first, a long history lost its newest lines
+    const{data,error}=await sb.from('workshop_job_events').select('at,status,note,by').eq('job_id',id).order('at',{ascending:false}).limit(200);
+    ev=error?'err':(data||[]).slice().reverse();
   }catch(e){ev='err';}
   if(seq[id]!==n)return;
   W.events[id]=ev;
@@ -85387,22 +85468,36 @@ async function _smPoll(full){
   if(W.missing&&!full)return;
   if(full||!W.rows){await _smLoad();return;}
   try{
-    let q=sb.from('site_messages').select('id',{count:'exact',head:true});
-    if(W.maxAt)q=q.gt('updated_at',W.maxAt);
-    const{count,error}=await q;
-    if(!error&&count>0)await _smLoad();
+    if(!W.maxAt){const{count,error}=await sb.from('site_messages').select('id',{count:'exact',head:true});if(!error&&count>0)await _smLoad();return;}
+    // The messages changed since the last read, themselves, laid over the list by id (full review 2026-12-22, app63-9):
+    // the probe counted them and then read every message again, bodies and all, after each save of this device's own.
+    const{data,error}=await sb.from('site_messages').select(_smCols()).gt('updated_at',W.maxAt).order('updated_at',{ascending:true}).order('id').limit(200);
+    if(error||!Array.isArray(data)||!data.length)return;
+    if(data.length>=200||!W.rows||W.busy){await _smLoad();return;}
+    let ch=false;
+    data.forEach(row=>{
+      const m=W.rows.find(x=>x.id===row.id);
+      if(m&&m.updated_at===row.updated_at)return; // this device's own save, already held
+      if(m)Object.assign(m,row);else W.rows.unshift(row);
+      ch=true;if(row.updated_at>W.maxAt)W.maxAt=row.updated_at;
+    });
+    if(!ch)return;
+    _smTabLabelSync();
+    if(S.view!=='staff'||S.staffTab!=='messages')return;
+    const a=document.activeElement;
+    renderMessages(!!(a&&a.id==='sm-search-input'));
   }catch(e){}
 }
 setInterval(()=>{if(document.hidden||(typeof window!=='undefined'&&window.__noWiden)||S.staffTab!=='messages'||_sbCooling())return;_smPoll(false);},30000); // on the section only; the main poll's five-minute tick elsewhere
 // The account the message belongs to: the one the website linked, else the only account with
 // that mobile, else with that email.
 function _smAcct(m){
-  const cs=S.customers||[];
-  if(m.customer_id){const c=cs.find(x=>x.id===m.customer_id);if(c)return c;}
+  const X=_acctIx();
+  if(m.customer_id){const c=X.id.get(m.customer_id);if(c)return c;}
   const k=_phoneKey(m.phone);
-  if(k){const h=cs.filter(c=>_phoneKey(c.phone)===k);if(h.length===1)return h[0];}
+  if(k){const h=X.ph.get(k)||[];if(h.length===1)return h[0];}
   const em=String(m.email||'').trim().toLowerCase();
-  if(em){const h=cs.filter(c=>String(c.email||'').trim().toLowerCase()===em);if(h.length===1)return h[0];}
+  if(em){const h=X.em.get(em)||[];if(h.length===1)return h[0];}
   return null;
 }
 // A business topic is the service's id, made from its English name ("fleet-programmes").
@@ -85465,9 +85560,10 @@ function _smListHtml(){const W=_sm();return _smShown().map(_smRow).join('')||_em
 async function _smBulkClose(ids){
   const ms=ids.map(_smFind).filter(m=>m&&m.status!=='closed'),l=t('smBulkClose').replace('{0}',ms.length);
   if(!ms.length||!await askConfirm({title:l,body:esc(ms.map(_smRef).join(', ')),confirmLabel:l,confirmClass:'btn-primary'}))return;
-  let bad=0;for(const m of ms)if(!await _smSave(m,{status:'closed'},t('wsMovedToast').replace('{0}',_smRef(m)).replace('{1}',t(SM_STAGE_KEY.closed))))bad++;
+  // each message keeps its log line; the section is drawn once at the end, not after every message (full review 2026-12-22, app63-10)
+  let bad=0;for(const m of ms)if(!await _smSave(m,{status:'closed'},t('wsMovedToast').replace('{0}',_smRef(m)).replace('{1}',t(SM_STAGE_KEY.closed)),true))bad++;
   if(bad)toast(t('caBulkFailed').replace('{0}',bad),'error');
-  const s=_lsSel('sm');if(s)s.clear();renderMessages();
+  const s=_lsSel('sm');if(s)s.clear();_smTabLabelSync();renderMessages();
 }
 function _smCsv(){
   const L=_smShown();if(!L.length){toast(t('smEmpty'),'warning');return;}
@@ -85505,7 +85601,7 @@ function renderMessages(listOnly){
     <div class="ca-list" id="sm-list">${_smListHtml()}</div>
   </div>`;
 }
-async function _smSave(m,patch,okMsg){
+async function _smSave(m,patch,okMsg,quiet){ // quiet: one of several (_smBulkClose), logged here and drawn by the caller
   const W=_sm();while(W.working){try{await W._wp;}catch(_){}} // waits for the save in flight instead of dropping this one (bug hunt 2026-10-28)
   W.working=true;
   let res;
@@ -85520,8 +85616,8 @@ async function _smSave(m,patch,okMsg){
     _smLoad();return false;
   }
   Object.assign(m,row);
-  if(okMsg){logAction(okMsg);toast(okMsg,'success');}
-  _smTabLabelSync();renderMessages();
+  if(okMsg){logAction(okMsg);if(!quiet)toast(okMsg,'success');}
+  if(!quiet){_smTabLabelSync();renderMessages();}
   return true;
 }
 async function _smMove(id,status){
@@ -85664,8 +85760,12 @@ async function _ambLoad(){
     if(ra.error){W.err=true;W.missing=_ambIsMissing(ra.error);}
     else{
       W.rows=ra.data||[];W.err=false;W.missing=false;
-      W.reds=rr&&!rr.error&&Array.isArray(rr.data)?rr.data:[];
-      const st={};(rs&&!rs.error&&Array.isArray(rs.data)?rs.data:[]).forEach(x=>{if(x&&x.id!=null)st[x.id]=x;});W.stats=st;
+      // A rewards or points read that failed keeps what this device held and is asked again by the next poll (full
+      // review 2026-12-22, app63-6): it read as no rewards asked and no points, the badge at 0, with nothing said.
+      const okR=!!rr&&!rr.error&&Array.isArray(rr.data),okS=!!rs&&!rs.error&&Array.isArray(rs.data);
+      if(okR)W.reds=rr.data;
+      if(okS){const st={};rs.data.forEach(x=>{if(x&&x.id!=null)st[x.id]=x;});W.stats=st;}
+      W.part=!(okR&&okS);
       W.maxAt=W.rows.reduce((m,a)=>a.updated_at&&(!m||a.updated_at>m)?a.updated_at:m,null);
       W.redAt=W.reds.reduce((m,r)=>r.updated_at&&(!m||r.updated_at>m)?r.updated_at:m,null);
     }
@@ -85683,7 +85783,7 @@ async function _ambPoll(full){
   const W=_amb();
   if(!sb||W.busy||S.view!=='staff'||!S._staffAuthed||!isAdmin())return;
   if(W.missing&&!full)return;
-  if(full||!W.rows){await _ambLoad();return;}
+  if(full||!W.rows||W.part){await _ambLoad();return;}
   try{
     let qa=sb.from('ambassadors').select('id',{count:'exact',head:true});if(W.maxAt)qa=qa.gt('updated_at',W.maxAt);
     let qr=sb.from('ambassador_redemptions').select('id',{count:'exact',head:true});if(W.redAt)qr=qr.gt('updated_at',W.redAt);
@@ -85693,10 +85793,10 @@ async function _ambPoll(full){
 }
 setInterval(()=>{if(document.hidden||(typeof window!=='undefined'&&window.__noWiden)||S.staffTab!=='ambassadors'||_sbCooling())return;_ambPoll(false);},30000); // on the section only; the main poll's five-minute tick elsewhere
 function _ambAcct(a){
-  const cs=S.customers||[];
-  if(a.customer_id){const c=cs.find(x=>x.id===a.customer_id);if(c)return c;}
+  const X=_acctIx();
+  if(a.customer_id){const c=X.id.get(a.customer_id);if(c)return c;}
   const k=_phoneKey(a.phone);if(!k)return null;
-  const h=cs.filter(c=>_phoneKey(c.phone)===k);return h.length===1?h[0]:null;
+  const h=X.ph.get(k)||[];return h.length===1?h[0]:null;
 }
 function _ambHit(a,q){
   {const P=_sqOf(q);if(P)return P.r({ph:[a.phone],em:[a.email],cid:a.customer_id,st:a.status})&&_ambHit(a,P.q);} // phone:, email:, status:, tag: (s10b)
@@ -85704,10 +85804,16 @@ function _ambHit(a,q){
   if(_sxHit([a.name,a.code,a.instagram,a.why],s))return true;
   return _phoneHit(a.phone,q);
 }
-// The code the database would suggest: the first name's Latin letters and 10.
+// The code the database would suggest: the first name's Latin letters and 10, then 20, 30... past the codes taken
+// (full review 2026-12-22, app63-8): it always offered NAME10, and a second applicant of the same first name was
+// answered 'code taken' with the code left to invent by hand.
 function _ambSuggest(a){
-  const b=String(a.name||'').trim().split(/\s+/)[0].replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,14);
-  return (b.length>=3?b:'RIDER')+'10';
+  const b=String(a.name||'').trim().split(/\s+/)[0].replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,14),base=b.length>=3?b:'RIDER';
+  const taken=new Set();
+  (_amb().rows||[]).forEach(x=>{if(x&&x.code&&x.id!==a.id)taken.add(String(x.code).toUpperCase());});
+  (S.promoCodes||[]).forEach(c=>{if(c&&c.code&&c.id!=='amb_'+a.id)taken.add(String(c.code).toUpperCase());});
+  let n=1;while(n<999&&taken.has(base+10*n))n++;
+  return base+10*n;
 }
 function _ambDiscount(a){const pc=(S.promoCodes||[]).find(c=>c.id==='amb_'+a.id);return pc?Number(pc.value):10;}
 function _ambRow(a){

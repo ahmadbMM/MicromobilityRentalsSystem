@@ -1068,6 +1068,9 @@ test('staff edit a party: companions come filled in, one is changed, one removed
   await expect(page.locator('#pm-host tbody tr')).toHaveCount(3); // P-001's party folds to one row; its Edit covers the party
   const reqs: { method: string; url: string; body: Record<string, unknown> | null }[] = [];
   page.on('request', (r) => { if (/rest\/v1\/(rider_registrations|rpc\/rider_party_add)/.test(r.url()) && r.method() !== 'GET') reqs.push({ method: r.method(), url: r.url(), body: r.postData() ? r.postDataJSON() : null }); });
+  // Every read of the registrations from here on (full review 2026-12-22, app62-6): the party's own rows, never the whole table.
+  const reads: string[] = [];
+  page.on('request', (r) => { if (/rest\/v1\/rider_registrations/.test(r.url()) && r.method() === 'GET') reads.push(decodeURIComponent(r.url())); });
 
   await rows(page).nth(0).getByRole('button', { name: 'Edit' }).click();
   const modal = page.locator('#rider-walkin-modal .modal-box');
@@ -1096,6 +1099,9 @@ test('staff edit a party: companions come filled in, one is changed, one removed
   // the party), with the employee's bike type and no height.
   expect(add[0].body).toEqual({ p_id: 1, p_riders: [{ name: 'Amal Niece', height: 140, type: 'Hybrid' }, { name: '', height: null, type: 'Hybrid' }] });
   expect(reqs.filter((q) => q.method === 'PATCH' && /id=eq\.1(&|$)/.test(q.url))).toHaveLength(0); // the employee's own row was untouched
+  // The save read the party back by its number (and the rows it named by id), not every registration of every night.
+  await expect.poll(() => reads.length).toBeGreaterThan(0);
+  expect(reads.filter((u) => !/[?&]booking_no=eq\.P-001|[?&]id=in\./.test(u))).toEqual([]);
   expect(errs).toEqual([]);
 });
 
