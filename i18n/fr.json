@@ -13804,5 +13804,7 @@
   "ciAbout": "À propos de ce cycliste ({0})",
   "ciOtherActions": "Autres actions",
   "ciAllGroup": "Enregistrer tous ceux qui ont un groupe ({0})",
-  "ciDepNotSaved": "Enregistré, mais la caution ({0}) n’a pas été notée : {1}"
+  "ciDepNotSaved": "Enregistré, mais la caution ({0}) n’a pas été notée : {1}",
+  "scanRidersWait": "Chargement des inscriptions…",
+  "scanExErr": "Enregistrement impossible. Réessayez."
 }

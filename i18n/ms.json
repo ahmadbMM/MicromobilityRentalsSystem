@@ -13804,5 +13804,7 @@
   "ciAbout": "Tentang penunggang ini ({0})",
   "ciOtherActions": "Tindakan lain",
   "ciAllGroup": "Daftar masuk semua yang ada kumpulan ({0})",
-  "ciDepNotSaved": "Sudah daftar masuk, tetapi deposit ({0}) tidak direkodkan: {1}"
+  "ciDepNotSaved": "Sudah daftar masuk, tetapi deposit ({0}) tidak direkodkan: {1}",
+  "scanRidersWait": "Memuatkan pendaftaran…",
+  "scanExErr": "Tidak dapat daftar masuk. Cuba lagi."
 }

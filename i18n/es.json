@@ -13804,5 +13804,7 @@
   "ciAbout": "Sobre este ciclista ({0})",
   "ciOtherActions": "Otras acciones",
   "ciAllGroup": "Registrar a todos con grupo ({0})",
-  "ciDepNotSaved": "Registrado, pero el depósito ({0}) no se anotó: {1}"
+  "ciDepNotSaved": "Registrado, pero el depósito ({0}) no se anotó: {1}",
+  "scanRidersWait": "Cargando las inscripciones…",
+  "scanExErr": "No se pudo registrar la llegada. Inténtalo de nuevo."
 }

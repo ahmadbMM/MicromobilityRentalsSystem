@@ -13804,5 +13804,7 @@
   "ciAbout": "Tungkol sa rider na ito ({0})",
   "ciOtherActions": "Iba pang aksyon",
   "ciAllGroup": "I-check in lahat ng may grupo ({0})",
-  "ciDepNotSaved": "Naka-check in na, pero hindi naitala ang deposito ({0}): {1}"
+  "ciDepNotSaved": "Naka-check in na, pero hindi naitala ang deposito ({0}): {1}",
+  "scanRidersWait": "Kinukuha ang mga rehistro…",
+  "scanExErr": "Hindi ma-check in. Subukan ulit."
 }

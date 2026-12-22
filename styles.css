@@ -7877,6 +7877,7 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 #scan-modal .scan-bn-ok .scan-bn-in{background:var(--ac-fill);border-color:var(--ac-fill);color:#ffffff;}
 #scan-modal .scan-bn-warn .scan-bn-in{background:#fff3d6;border-color:#8a5c14;color:#3d2700;}
 #scan-modal .scan-bn-err .scan-bn-in{background:var(--red-fill);border-color:var(--red-fill);color:#ffffff;}
+#scan-modal .scan-bn-wait .scan-bn-in{background:var(--s1);border-color:var(--muted);color:var(--text);} /* a scan waiting on a load: said, no tone (F04) */
 #scan-modal .bkm-smsg{min-height:18px;font-size:var(--sf-fs-xs);color:var(--muted);margin-top:10px;text-align:center;font-weight:600;}
 #scan-modal .bkm-sexc{width:100%;margin-top:6px;}
 #scan-modal .bkm-chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:6px 0 8px;}
