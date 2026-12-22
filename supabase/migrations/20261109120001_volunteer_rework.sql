@@ -831,8 +831,10 @@ begin
   end if;
 end $chk$;
 
+-- Its own number since 20261222210900 (bh22 enh-platform-3): 20261109120000 is also the lockers file, and the ledger keeps one
+-- name per version. Both databases ran this file as 20261109120000; 20261222210900 adds the 20261109120001 row there.
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261109120000', 'volunteer_rework')
+values ('20261109120001', 'volunteer_rework')
 on conflict (version) do nothing;
 
 commit;
