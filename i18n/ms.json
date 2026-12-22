@@ -9760,6 +9760,7 @@
   "askSaudi": "Waktu Saudi",
   "askWhenBad": "Pilih tarikh dan masa.",
   "askCloseBad": "Ia mesti ditutup selepas dibuka.",
+  "askClosePast": "Masa tutup telah berlalu. Tetapkan masa yang lebih lewat atau matikannya.",
   "askAfter": "Selepas ditutup",
   "askAfterShow": "Papar keputusan",
   "askAfterHide": "Sembunyi",

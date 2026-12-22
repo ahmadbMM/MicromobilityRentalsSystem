@@ -9760,6 +9760,7 @@
   "askSaudi": "Hora de Arabia Saudita",
   "askWhenBad": "Elige una fecha y una hora.",
   "askCloseBad": "Debe cerrar después de abrir.",
+  "askClosePast": "La hora de cierre ya pasó. Elige una posterior o desactívala.",
   "askAfter": "Después de cerrar",
   "askAfterShow": "Mostrar resultados",
   "askAfterHide": "Ocultar",

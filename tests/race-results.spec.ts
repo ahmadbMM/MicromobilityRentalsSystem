@@ -1404,6 +1404,47 @@ test.describe('@staff:results the section', () => {
     expect(db.calls.filter((c) => c.fn === 'staff_result_delete').map((c) => c.body.p_rid)).toEqual([3]);
   });
 
+  // Full review 2026-12-22, app31-1: a read that failed painted, and the paint asked again, for as long as the section was open.
+  test('a list that could not be read says so with Try again, and is asked again only by it', async ({ page }) => {
+    const db: StaffDb = { items: [{ ...post(3), status: 'draft', popup: true, seen: 0, updated_at: '2099-01-01T09:00:00Z' }], calls: [], refuse: ['staff_results'] };
+    await staff(page, db);
+    const tab = page.locator('#tab-results'), asked = () => db.calls.filter((c) => c.fn === 'staff_results').length;
+    await expect(tab.locator('.es-err')).toContainText('Connection error. Check your network.');
+    const n = asked();
+    expect(n).toBeLessThanOrEqual(2);
+    await page.evaluate(`renderResults();renderResults()`);
+    await page.waitForTimeout(600);
+    expect(asked()).toBe(n);
+    db.refuse = [];
+    await tab.locator('.es-err button', { hasText: 'Try again' }).click();
+    await expect(tab.locator('.rsx-row')).toHaveCount(1);
+    expect(asked()).toBe(n + 1);
+  });
+
+  // Full review 2026-12-22, app31-2: only the newest 60 sessions were offered, so a race of three weeks ago could not be linked.
+  test('the sessions offered are the week around the post\'s date, with the ones already ticked first', async ({ page }) => {
+    const db: StaffDb = { items: [], calls: [] };
+    const many = Array.from({ length: 70 }, (_, i) => sess(d(-(i % 10)), { id: `sx${i}`, title: `Morning ${i}` }));
+    await stubSupabase(page, { sessions: [...many, sess(d(-30), { title: 'Victory Lap' })], queue_entries: [], bikes: [], customers: [], site_content: [] });
+    await staffDb(page, db);
+    await unlockStaff(page);
+    await page.goto('/race-results');
+    await waitForSb(page);
+    await page.waitForFunction(`S.view==='staff'&&S.staffTab==='results'`);
+    const tab = page.locator('#tab-results'), boxes = tab.locator('.rsx-sess input[type="checkbox"]'), old = d(-30);
+    await tab.locator('.rsx-new').click();
+    await expect(boxes.first()).toBeVisible();
+    expect(await page.evaluate(`_rsxSessOpts({f:{sessions:[],date:''}}).split('type="checkbox"').length-1`)).toBe(60); // no date: the newest 60, and the old race is not among them
+    expect(await page.evaluate(`_rsxSessOpts({f:{sessions:[],date:''}}).includes(${JSON.stringify(old)})`)).toBe(false);
+    await tab.locator('#rsx-date').fill(old);
+    await expect(boxes).toHaveCount(1); // the week around the race: its session
+    await boxes.first().check();
+    await tab.locator('#rsx-date').fill(d(-2));
+    await expect(boxes).toHaveCount(71); // the one ticked stays, and leads
+    await expect(boxes.first()).toBeChecked();
+    await expect(boxes.nth(1)).not.toBeChecked();
+  });
+
   test('derived from People, like Testimonials', async ({ page }) => {
     await staff(page, { items: [], calls: [] });
     expect(await page.evaluate(`JSON.stringify(_modIds(['community']))`)).toContain('"results"');

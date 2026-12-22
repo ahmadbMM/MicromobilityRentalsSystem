@@ -809,6 +809,50 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     expect(ids[2]).toMatch(/^a[a-z0-9]{1,11}$/); // what the database takes
   });
 
+  // Full review 2026-12-22 (app32-7, app33-3, app32-5, app32-6).
+  test('Start with a closing time already gone is refused on the field; a delete that removed no row is a refusal; a field made a choice again takes new option ids; a number\'s step stays inside what the database takes', async ({ page }) => {
+    const gone = { ...detail(), page: { ...(detail().page as Row), id: 3, status: 'ended', closes_at: ago(9000), open: false } };
+    await staff(page, { 'rpc:staff_ask_page': gone });
+    const sent = writes(page, /\/rest\/v1\/(ask_pages|ask_questions|ask_answers|rpc\/staff_ask_control)$/);
+    await openPage(page, 3, 'setup');
+    await sec(page).locator('.ask-start').click();
+    await expect(page.locator('#ask-closes-e')).toHaveText('The closing time has passed. Set a later one or switch it off.');
+    await expect(page.locator('#ask-closes')).toHaveAttribute('aria-invalid', 'true');
+    expect(sent).toHaveLength(0);
+    // the settings, as Done hands them on
+    expect(await page.evaluate(`JSON.stringify(_askCfgNorm('number',{min:-5e9,max:5e9,step:0.0005}).cfg)`)).toContain('"min":-1000000000,"max":1000000000,"step":0.001');
+    expect(await page.evaluate(`JSON.stringify(_askCfgNorm('quiz_text',{accept:['!!!','Riyadh',' ... ']}))`)).toContain('"accept":["Riyadh"]');
+    expect(await page.evaluate(`_askCfgNorm('quiz_text',{accept:['?!']}).err`)).toBe('askNeedAccept');
+    // a delete the database let through for no row
+    await page.route(/\/rest\/v1\/ask_answers(\?|$)/, (r) => (r.request().method() === 'DELETE' ? r.fulfill(json([])) : r.fallback()));
+    await page.evaluate(`_askBackGo()`);
+    await openPage(page, 3, 'answers');
+    await sec(page).locator('.filter-pill[data-ask-at="all"]').click();
+    await answer(page, 108).getByRole('button', { name: 'Delete' }).click();
+    await confirmBox(page).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.locator('.toast.error').last()).toHaveText('This account can look at Ask but not change it.');
+    await expect(answer(page, 108)).toBeVisible();
+    expect(sent.at(-1)!.q).toContain('select=id');
+  });
+
+  // Full review 2026-12-22, app32-2: the ten-second read asks staff_ask_live first and reads the answers only on a change.
+  test('the ten-second read of the answers asks first whether anything changed, where the database can say', async ({ page }) => {
+    test.slow();
+    const db = answers();
+    let live: Row = { n: 15, max: 120 }, lives = 0, reads = 0;
+    await staff(page);
+    await page.route(/\/rest\/v1\/rpc\/staff_ask_answers$/, (r) => { reads++; return r.fulfill(json(db)); });
+    await page.route(/\/rest\/v1\/rpc\/staff_ask_live$/, (r) => { lives++; return r.fulfill(json(live)); });
+    await openPage(page, 1, 'answers');
+    await expect.poll(() => lives, { timeout: 45_000, intervals: [1000] }).toBeGreaterThanOrEqual(3);
+    const n = reads;
+    expect(n).toBeLessThanOrEqual(3); // on opening, and the first tick's (nothing to compare with yet)
+    db.unshift(ans(121, 11, 'Huda Qasim', '+966550001111', { t: 'a tractor ride' }, { status: 'pending', created_at: new Date().toISOString() }));
+    live = { n: 16, max: 121 };
+    await expect(answer(page, 121)).toBeVisible({ timeout: 25_000 });
+    expect(reads).toBe(n + 1);
+  });
+
   test('the window is entered in Saudi time and must close after it opens; Delete page asks first', async ({ page }) => {
     await staff(page);
     const sent = writes(page, /\/rest\/v1\/(ask_pages|ask_questions)$/);

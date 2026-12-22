@@ -754,6 +754,60 @@ test.describe('@staff:market Reports', () => {
 });
 
 test.describe('@staff:market Sellers', () => {
+  // Full review 2026-12-22 (app31-8, app32-1, app32-3): a Hide chosen on a report and its report are one decision with one
+  // Undo; Needs action keeps no report another view decided, and never says all clear over a part it could not read.
+  test('one Undo takes a Hide made from a report back with its report; Needs action drops a report decided elsewhere and says a part it could not read', async ({ page }) => {
+    const db = fresh({ reports: [R(1, { listing_id: 11, reported_id: 'c1' })] });
+    await staff(page, db, '/marketplace/reports');
+    const set = () => calls(db, 'staff_market_report_set');
+    const n0 = Number(await page.evaluate(`S.undoStack.length`));
+    await pick(page, rep(page, 1), 'Hide listing');
+    await pop(page).locator('.mk-form button', { hasText: 'Hide listing' }).click();
+    await expect.poll(() => set().at(-1)).toMatchObject({ p_report: 1, p_action: 'actioned' });
+    await expect(pop(page).locator('.mk-sec', { hasText: 'Reports' }).locator('li')).toContainText(['Actioned']);
+    expect(await page.evaluate(`S.undoStack.length`)).toBe(n0 + 1);
+    await pop(page).locator('.mk-x').click();
+    await page.evaluate(`doUndo()`);
+    await expect.poll(() => last(db, 'staff_market_listing_set')).toEqual({ p_listing: 11, p_action: 'restore', p_note: null });
+    await expect.poll(() => set().at(-1)).toEqual({ p_report: 1, p_action: 'open', p_note: null });
+    await expect(rep(page, 1).locator('.mk-rep-h .mk-pill')).toHaveText('Open');
+    // Needs action read, then the report dismissed in Reports: back in Needs action within the minute it is gone
+    await openView(page, 'needs');
+    await expect(sec(page).locator('.mk-need', { hasText: 'Reports' }).locator('.mk-rep')).toHaveCount(1);
+    await openView(page, 'reports');
+    await pick(page, rep(page, 1), 'Dismiss');
+    await expect.poll(() => set().at(-1)).toMatchObject({ p_report: 1, p_action: 'dismissed' });
+    await openView(page, 'needs');
+    await expect(sec(page).locator('.mk-need', { hasText: 'Held' }).locator('.mk-row')).toHaveCount(2);
+    await expect(sec(page).locator('.mk-need', { hasText: 'Reports' })).toHaveCount(0);
+    // nothing held, and the reports could not be read: an error with Try again, not "Nothing is waiting for the team"
+    db.listings.forEach((x) => { if (x.status === 'held') x.status = 'live'; });
+    db.fail = { staff_market_reports: { code: 'XX000', message: 'spec: no answer' } };
+    await page.evaluate(`(()=>{const M=_mkM();M.N.rows=null;M.H.rows=null;_mkNeedsLoad(true);})()`);
+    await expect(sec(page).locator('.es-err')).toContainText('Connection error. Check your network.');
+    await expect(sec(page)).not.toContainText('Nothing is waiting for the team');
+    db.fail = undefined;
+    await sec(page).locator('.es-err button', { hasText: 'Try again' }).click();
+    await expect(sec(page)).toContainText('Nothing is waiting for the team');
+    await expect(sec(page).locator('.es-err')).toHaveCount(0);
+  });
+
+  // Full review 2026-12-22 (app31-3, app31-5, app32-8): the file and the Held list hold every row the number above names.
+  test('Held reads past the function\'s page; the listings and sellers files hold the rows not on screen yet', async ({ page }) => {
+    const db = fresh({ cap: 1 });
+    await staff(page, db);
+    await expect(sec(page).locator('.mk-row')).toHaveCount(1);
+    await expect(sec(page).locator('.mk-count')).toHaveText('Listings: 6');
+    await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
+    const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    for (const title of ['Trek Domane SL 5', 'Running shoes', 'Giant Talon', 'Old helmet', 'Fleet road bike', 'Swim fins']) expect(csv).toContain(title);
+    await expect(sec(page).locator('.mk-row')).toHaveCount(1); // the screen keeps its page
+    await openView(page, 'held');
+    await expect(sec(page).locator('.mk-row')).toHaveCount(2);
+    await expect(sec(page).locator('.mk-more')).toHaveCount(0);
+  });
+
   test('the accounts that list: strikes, the staff note, met by our team, suspend and restore', async ({ page }) => {
     const db = fresh();
     await staff(page, db, '/marketplace/sellers');
