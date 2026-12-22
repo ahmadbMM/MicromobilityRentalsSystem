@@ -50,6 +50,8 @@ test.describe('@staff:team access hours', () => {
     await expect(lock).toContainText('Outside your access hours');
     await expect(lock).toContainText('10:00–11:00');
     await expect(lock.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    // the lock covers the whole screen (a stray line in styles.css once dropped its rule and left it below the app)
+    expect(await lock.evaluate((el) => getComputedStyle(el).position)).toBe('fixed');
     // the same account with hours open now: no lock, the hours said in a pop-up
     await page.evaluate(`S._axhHi=null;_accessSet({role:'frontdesk',access_hours:{all:{0:[['00:00','00:00']].slice(1)},sec:{cashier:${SHUT}.all}}},'u-desk2')`);
     await expect(lock).toBeHidden();

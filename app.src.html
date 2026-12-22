@@ -38012,7 +38012,7 @@ function _svsPv(p,n){return`${Math.round(p)}% · ${n}`;}
 // neutral share straddles the centre line; every width is halved so both sides fit), else a 100% bar.
 function _svsStack(segs,div){
   const neg=segs.filter(s=>s.k==='neg').reduce((a,s)=>a+s.pct,0),neu=segs.filter(s=>s.k==='neu').reduce((a,s)=>a+s.pct,0),f=div?.5:1,pad=div?Math.max(0,50-(neg+neu/2)*f):0;
-  return`<div class="svs-stack${div?' svs-div':''}">${pad?`<span class="svs-stack-pad" data-cssv="${_cssv({'--w':_svsR(pad,2)+'%'})}"></span>`:''}${segs.filter(s=>s.pct>0).map(s=>`<span class="${SVS_SEGC[s.k]}" title="${esc(s.l+': '+_svsPv(s.pct,s.n))}" data-cssv="${_cssv({'--w':_svsR(s.pct*f,2)+'%','--o':s.o==null?1:s.o})}">${s.pct*f>=6?`<b class="num">${Math.round(s.pct)}%</b>`:''}</span>`).join('')}</div>`;
+  return`<div class="svs-stack${div?' svs-div':''}">${pad?`<span class="svs-stack-pad" data-cssv="${_cssv({'--w':_svsR(pad,2)+'%'})}"></span>`:''}${segs.filter(s=>s.pct>0).map(s=>`<span class="${SVS_SEGC[s.k]}${s.o!=null&&s.o<.8?' svs-pale':''}" title="${esc(s.l+': '+_svsPv(s.pct,s.n))}" data-cssv="${_cssv({'--w':_svsR(s.pct*f,2)+'%','--o':s.o==null?1:s.o})}">${s.pct*f>=6?`<b class="num">${Math.round(s.pct)}%</b>`:''}</span>`).join('')}</div>`;
 }
 const SVS_SEGC={neg:'svs-seg-neg',neu:'svs-seg-neu',pos:'svs-seg-pos'};
 function _svsLegend(segs){return`<ul class="svs-legend">${segs.map(s=>`<li><i class="${SVS_SEGC[s.k]}" data-cssv="${_cssv({'--o':s.o==null?1:s.o})}"></i><bdi>${esc(s.l)}</bdi> <span class="num">${esc(_svsPv(s.pct,s.n))}</span></li>`).join('')}</ul>`;}

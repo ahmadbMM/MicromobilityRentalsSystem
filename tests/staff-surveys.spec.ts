@@ -442,7 +442,11 @@ test.describe('@staff:surveys the Surveys section', () => {
     // scale: the distribution with the mean, median, top and bottom two; a diverging bar centred on the midpoint
     expect(await stat(page, 'q3')).toMatchObject({ n: 5, lo: 1, hi: 5, mean: 3, median: 3, top2: 40, bot2: 40, neg: 40, neu: 20, pos: 40, dist: [{ v: 1, n: 1, pct: 20 }, { v: 2, n: 1, pct: 20 }, { v: 3, n: 1, pct: 20 }, { v: 4, n: 1, pct: 20 }, { v: 5, n: 1, pct: 20 }] });
     await expect(qc(page, 'q3').locator('.svs-stack.svs-div')).toHaveCount(1);
-    expect(await qc(page, 'q3').locator('.svs-stack > span').evaluateAll((s) => s.map((x) => [x.className, (x as HTMLElement).style.getPropertyValue('--w')]))).toEqual([['svs-stack-pad', '25%'], ['svs-seg-neg', '10%'], ['svs-seg-neg', '10%'], ['svs-seg-neu', '10%'], ['svs-seg-pos', '10%'], ['svs-seg-pos', '10%']]);
+    expect(await qc(page, 'q3').locator('.svs-stack > span').evaluateAll((s) => s.map((x) => [x.className, (x as HTMLElement).style.getPropertyValue('--w')]))).toEqual([['svs-stack-pad', '25%'], ['svs-seg-neg', '10%'], ['svs-seg-neg svs-pale', '10%'], ['svs-seg-neu', '10%'], ['svs-seg-pos svs-pale', '10%'], ['svs-seg-pos', '10%']]);
+    // a pale segment (the answers next to the middle) takes dark figures in the light theme, a strong one keeps white
+    const ink = (sel: string) => qc(page, 'q3').locator(`.svs-stack > ${sel} b`).evaluate((b) => getComputedStyle(b).color);
+    expect(await ink('.svs-pale.svs-seg-pos')).not.toBe('rgb(255, 255, 255)');
+    expect(await ink('.svs-seg-pos:not(.svs-pale)')).toBe('rgb(255, 255, 255)');
     await expect(qc(page, 'q3').locator('.svs-legend li').first()).toContainText('1 Disagree');
     await expect(qc(page, 'q3').locator('.svs-facts')).toContainText('Top two');
     // nps: promoters, passives, detractors and the score

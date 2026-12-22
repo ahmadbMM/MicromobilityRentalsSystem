@@ -12162,8 +12162,9 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-swim
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='26' viewBox='0 0 80 26'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0 6c10 0 10-5 20-5s10 5 20 5 10-5 20-5 10 5 20 5' stroke='%2338B6E6' stroke-width='2' opacity='.55'/%3E%3Cpath d='M-10 18c10 0 10-5 20-5s10 5 20 5 10-5 20-5 10 5 20 5 10-5 20-5' stroke='%230B6FA4' stroke-width='2' opacity='.35'/%3E%3C/g%3E%3C/svg%3E") left 0 bottom 6px/80px 26px repeat-x,
     linear-gradient(to bottom,#fff 0 52%,rgba(56,182,230,.10) 100%) #fff;
   border:1px solid rgba(11,111,164,.3);padding-bottom:34px;}
-/* the states the night ticket left on paper keep their own signs under the theme */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.tk-wl{border:1.5px dashed var(--amber-2);}
+/* the states the night ticket left on paper keep their own signs under the theme (the doubled .tk-wl outranks every
+   theme's own card border, including the themes written further down: Defe 5K, Yoga, Farm House, Blood, KAUST tri, T100, Paint) */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.tk-wl.tk-wl{border:1.5px dashed var(--amber-2);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th:is(.tk-wl,.tk-past) .ticket-num{color:var(--night-ink-2);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.tk-wl .wl-note{color:var(--night-amber);}
 /* A circuit night's waitlist says so in a solid band, its own collection time under it (the owner, 2026-11-03). */
@@ -13090,9 +13091,9 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(
 .tgx-ed .tgx-h{margin:18px 0 6px;font-weight:600;}
 .tgx-lbl{display:block;margin-bottom:6px;color:var(--text-muted,inherit);}
 .tgx-marks{display:flex;flex-wrap:wrap;gap:6px;}
-.tgx-mark{display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;padding:0;border:1px solid var(--border,#d0d5dd);border-radius:var(--sf-r-xs);background:var(--surface,#fff);color:var(--text);cursor:pointer;}
+.tgx-mark{display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;padding:0;border:1px solid var(--border,#d0d5dd);border-radius:var(--sf-r-xs);background:var(--sf-card,var(--s1));color:var(--text);cursor:pointer;}
 .tgx-mark .pro-ico{width:18px;height:18px;}
-.tgx-mark.active{border-color:var(--accent,#0c7a3d);box-shadow:inset 0 0 0 1px var(--accent,#0c7a3d);}
+.tgx-mark.active{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);}
 .tgx-sw .am-meta{display:block;margin-top:2px;}
 .tgx-list{margin-top:14px;}
 .tgx-shows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 16px;}
@@ -14883,6 +14884,7 @@ body.vol-mode #scan-modal .bkm-srow,body.vol-mode #scan-modal .bkm-srow6,body.vo
    the account window's timeline, last messaged, completeness, strikes and fees; the duplicate line while making an account. */
 #tab-community .ppl-hit{flex-wrap:wrap;}
 #tab-community .ppl-hit.n6q-on{background:var(--s2,rgba(127,127,127,.12));box-shadow:inset 3px 0 0 var(--green,#00e585);}
+html[dir="rtl"] #tab-community .ppl-hit.n6q-on{box-shadow:inset -3px 0 0 var(--green,#00e585);}
 #tab-community .ppl-hit .n6q-tag{font-size:var(--sf-fs-xs);padding:1px 6px;border:1px solid var(--tc,var(--border));color:var(--text);white-space:nowrap;}
 #tab-community .ppl-hit .n6q-bk{flex-basis:100%;font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);}
 #tab-community .n6q-mem{display:flex;flex-direction:column;gap:2px;min-width:0;}
@@ -15440,6 +15442,8 @@ body.view-staff .dash-go{flex:none;color:var(--muted);font-size:var(--sf-fs-lg);
 
 /* ── Dialogs (s_dialog_speed): three widths, centred at every size (the owner's rule); the money reason's message ── */
 body.view-staff.view-staff .confirm-box{width:min(var(--sf-dlg-m),calc(100vw - 32px));max-width:none;}
+/* the wide volunteer forms and the desk's prep / first-ride / check-out dialogs take the large width */
+body.view-staff.view-staff .confirm-box:is(.vm-dlg-w,.n6c-dlg){width:min(var(--sf-dlg-l),calc(100vw - 32px));}
 body.view-staff.view-staff .modal-box{max-width:min(var(--sf-dlg-l),calc(100vw - 32px));}
 body.view-staff.view-staff .modal-box.bike-info-box,
 body.view-staff #walkin-modal .dk-mw420,body.view-staff #booking-edit-modal .dk-mw420,body.view-staff #return-modal .dk-mw420,
@@ -15480,7 +15484,9 @@ body.view-staff .mw-sug-tag{border-radius:var(--sf-r-pill);}
 #snav-full{display:none;}
 @media(max-width:767px){
   /* the bar: the menu is More at the thumb; the language and the password are on Settings */
-  html[data-staff-simple] body.view-staff :is(#snav-burger,#topbar .lang-wrap,#topbar .tb-pwd){display:none!important;}
+  html[data-staff-simple] body.view-staff :is(#snav-burger,#topbar .tb-pwd){display:none!important;}
+  /* Door and Volunteer have no Settings page: the topbar's language is their only one, so it stays */
+  html[data-staff-simple] body.view-staff:not(.door-mode,.vol-mode) #topbar .lang-wrap{display:none!important;}
   html[data-staff-simple] body.view-staff #topbar#topbar{padding-inline-start:14px;} /* the logo takes the burger's slot */
   /* every section: no description, saved views, Filters button or filter panel (one left open in the full view too), and
      no figure wall (the Dashboard and Analytics, opened from their address, are their figures) */
@@ -15563,6 +15569,7 @@ body:not(.view-staff) .bdr-doc{color:var(--go);}
 #tab-safety .sfs-list-in{display:flex;flex-direction:column;}
 #tab-safety .sfs-row{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--border);}
 #tab-safety .sfs-row.sfs-hot.sfs-new{box-shadow:inset 3px 0 0 var(--red);padding-inline-start:10px;}
+html[dir="rtl"] #tab-safety .sfs-row.sfs-hot.sfs-new{box-shadow:inset -3px 0 0 var(--red);}
 #tab-safety .sfs-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;}
 #tab-safety .sfs-chip{display:inline-flex;align-items:center;}
 #tab-safety .sfs-meta{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:var(--sf-fs-sm);color:var(--muted);}
@@ -15973,6 +15980,7 @@ body.view-staff.view-staff :is(#pay-rf,#sto-dlg) .confirm-box{width:min(var(--sf
 #tab-store .sto-r-amt,#tab-store .sto-p-price{flex:0 0 110px;font-weight:600;text-align:end;}
 #tab-store .sto-row .sto-pill,#tab-store .sto-prod .sto-pill{flex:0 0 auto;display:inline-block;}
 #tab-store .sto-row.sto-st-paid{box-shadow:inset 3px 0 0 var(--orange);}
+html[dir="rtl"] #tab-store .sto-row.sto-st-paid{box-shadow:inset -3px 0 0 var(--orange);}
 #tab-store .sto-thumb{flex:0 0 56px;width:56px;height:56px;border-radius:var(--sf-r-ctl);overflow:hidden;background:var(--s1);align-items:center;justify-content:center;color:var(--muted);}
 #tab-store .sto-thumb img{width:100%;height:100%;object-fit:cover;}
 #tab-store .sto-p-n{flex:1 1 200px;}
@@ -17380,6 +17388,8 @@ html[data-staff-theme="booth"] body.view-staff{
 /* Merch > Look is drawn with the rider page's tokens, which the staff page never sets: its boxes had no edge and the
    picked colour no ring, in every theme. They read the desk's tokens here. */
 body.view-staff #tab-merch{--ink:var(--text);--ink-2:var(--muted);--ink-3:var(--muted);--line:var(--sf-line);--line-2:var(--sf-ctl);--card:var(--sf-card);}
+/* the staff distance board and its add pop-up are drawn with the rider page's tokens too */
+body.view-staff :is(.dbd-st,.dbd-c){--ink:var(--text);--ink-2:var(--muted);--line:var(--sf-line);--card:var(--sf-card);--card-2:var(--sf-chip);--card-3:var(--sf-chip);--fs-12:var(--sf-fs-xs);--fs-13:var(--sf-fs-sm);--fs-15:var(--sf-fs-md);--r-card:var(--sf-r-card);--r-md:var(--sf-r-ctl);}
 body.view-staff :is(#sess-strip,.wk-pop) .wk-ann{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;}
 body.view-staff #sess-strip .wk-grid{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px;}
 body.view-staff #sess-strip .wk-day{display:flex;flex-direction:column;gap:6px;min-width:0;padding:6px;border-radius:var(--sf-r-ctl);background:var(--sf-sunken);}
@@ -17620,7 +17630,7 @@ html[data-staff-theme="dark"] body.view-staff .ev-ktbus{--ev:#6FB2F0;--ev-rgb:11
 .ktb-offer-s{font-size:var(--fs-13,13px);line-height:1.45;}
 .ktb-offer-p{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--fs-13,13px);font-weight:600;}
 .ktb-offer-go{justify-self:start;min-height:44px;}
-.ktb-ref{font-size:var(--sf-fs-xs);color:var(--text-2,#555);}
+.ktb-ref{font-size:var(--sf-fs-xs);color:var(--muted);}
 .ktb-opt.ktb-off{opacity:.55;cursor:not-allowed;}
 .ktb-full{margin-inline-start:8px;font-weight:700;color:#B42318;}
 .ktb-full-note{margin:0 0 10px;padding:8px 12px;border-radius:var(--r-tile,10px);background:#FEF3F2;color:#912018;font-size:var(--fs-13,13px);font-weight:600;}
@@ -17649,7 +17659,7 @@ html[data-staff-theme="dark"] .ktb-sum{color:#6FB2F0;}
 .kt-must{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:12px 14px;background:#fff;border:1.5px solid var(--kt-blue);border-radius:var(--r-md,12px);font-size:var(--fs-13,13.5px);font-weight:600;line-height:1.45;color:var(--kt-navy);cursor:pointer;}
 .kt-must input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--kt-blue);}
 #race-gate .kt-must-note{margin-top:12px;font-weight:700;color:var(--kt-navy);}
-.kt-bike-cell{margin-top:3px;font-size:var(--sf-fs-xs);color:var(--text-2,#555);}
+.kt-bike-cell{margin-top:3px;font-size:var(--sf-fs-xs);color:var(--muted);}
 /* ════════════════════════════════════════════════════════════════════════
    SAUDI ARABIA T100 (the user, 2026-12-09) - T100's own look, read from t100triathlon.com: the navy #02162d, the aqua
    #00ffca and cyan #00ffff, white; a heavy slanted name; and the identity's graphic, a row of fine lines after an
@@ -17781,7 +17791,7 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .rq-ev-t100r{--rq-ev:#02162d;}
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-ev-t100r{--rq-ev:#00ffca;}
 .t1-sw-btn .t1-sw-live{display:inline-block;margin-inline-start:4px;padding:0 7px;border-radius:var(--r-pill,999px);font-size:var(--sf-fs-xs,11px);font-weight:600;color:var(--t1-navy);background:var(--t1-aqua);}
 .t1-sw .t1-sw-row{display:flex;align-items:center;gap:10px;margin:4px 0 6px;min-height:44px;cursor:pointer;}
-.t1-sw .t1-sw-hint{font-size:var(--sf-fs-sm,12.5px);color:var(--text-2,#555);margin:0 0 12px;line-height:1.45;}
+.t1-sw .t1-sw-hint{font-size:var(--sf-fs-sm,12.5px);color:var(--muted);margin:0 0 12px;line-height:1.45;}
 .t1-sw .t1-sw-l{font-weight:600;margin:6px 0;}
 .t1-sw .t1-sw-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 10px;}
 .t1t-mk{width:auto;padding:0 5px;background:#02162d;color:#00ffca;}
@@ -17967,9 +17977,9 @@ body:not(.view-staff) #tab-members .hub-secs .hub-sec:first-child:nth-last-child
 .dbd-kinds{margin:4px 0 12px;}
 .dbd-hits{display:grid;gap:4px;margin-top:6px;}
 .dbd-hit{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer;}
-.dbd-st .dbd-st-hint{margin:0 0 10px;color:var(--ink-2);font-size:var(--sf-fs-13,13px);}
+.dbd-st .dbd-st-hint{margin:0 0 10px;color:var(--ink-2);font-size:var(--sf-fs-sm);}
 .dbd-st .dbd-st-wait{display:grid;gap:10px;margin-bottom:14px;}
-.dbd-st .dbd-st-c{padding:10px 12px;border:1px solid var(--line);border-radius:var(--sf-r-md,8px);}
+.dbd-st .dbd-st-c{padding:10px 12px;border:1px solid var(--line);border-radius:var(--sf-r-ctl);}
 .dbd-st .dbd-st-cf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;}
 .dbd-st .dbd-st-l{display:inline-flex;align-items:center;gap:6px;}
 .dbd-st .dbd-st-l input{width:90px;}
@@ -17979,7 +17989,7 @@ body:not(.view-staff) #tab-members .hub-secs .hub-sec:first-child:nth-last-child
 .dbd-st .dbd-st-t td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle;}
 .dbd-st .dbd-st-r{width:40px;color:var(--ink-2);}
 .dbd-st .link-btn{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;}
-.dbd-st .dbd-st-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:var(--sf-fs-17,17px);font-weight:600;}
+.dbd-st .dbd-st-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:var(--sf-fs-lg);font-weight:600;}
 @media (max-width:360px){
   body:not(.view-staff) #tab-members .hub-secs .hub-sec:first-child:nth-last-child(4),
   body:not(.view-staff) #tab-members .hub-secs .hub-sec:first-child:nth-last-child(4) ~ .hub-sec{padding:0 4px;font-size:var(--fs-12);}
@@ -18229,9 +18239,9 @@ html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
 .rsb-ctl:empty{display:none;}
 .rsb-pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
 .rsb-pills-k{font-size:var(--fs-12,12px);color:var(--muted);margin-inline-end:2px;}
-.rsb-pill{min-height:32px;padding:4px 12px;border:1px solid var(--border);border-radius:var(--r-pill,999px);background:var(--s1);color:var(--text);font:inherit;font-size:var(--fs-13,13px);cursor:pointer;}
+.rsb-pill{min-height:40px;padding:4px 12px;border:1px solid var(--border);border-radius:var(--r-pill,999px);background:var(--s1);color:var(--text);font:inherit;font-size:var(--fs-13,13px);cursor:pointer;}
 .rsb-pill[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--s1);}
-#rsl-page .rsb-sel select{width:auto;max-width:100%;min-height:36px;height:auto;padding:4px 32px 4px 12px;border:1px solid var(--border);border-radius:var(--r-pill,999px);background-color:var(--s1);color:var(--text);font:inherit;font-size:var(--fs-13,13px);font-weight:400;}
+#rsl-page .rsb-sel select{width:auto;max-width:100%;min-height:40px;height:auto;padding:4px 32px 4px 12px;border:1px solid var(--border);border-radius:var(--r-pill,999px);background-color:var(--s1);color:var(--text);font:inherit;font-size:var(--fs-13,13px);font-weight:400;}
 [dir="rtl"] #rsl-page .rsb-sel select{padding:4px 12px 4px 32px;}
 /* every column sorts, the filters behind one button, Show more (2026-12-08) */
 .rsb-fbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--border);border-radius:var(--r-pill,999px);background:var(--s1);color:var(--text);font:inherit;font-size:var(--fs-15,14px);font-weight:600;cursor:pointer;}
@@ -18240,7 +18250,7 @@ html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
 .rsb-fm{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--border);border-radius:var(--r-tile,12px);background:var(--s1);}
 .rsb-fm[hidden]{display:none;}
 .rsb-fm .rsb-sel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
-.rsb-clear{align-self:flex-start;min-height:36px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:var(--fs-13,13px);text-decoration:underline;cursor:pointer;}
+.rsb-clear{align-self:flex-start;min-height:40px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:var(--fs-13,13px);text-decoration:underline;cursor:pointer;}
 .rsb-more{display:block;margin:12px auto 0;}
 .rsb-hb{appearance:none;-webkit-appearance:none;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;}
 .rsb-hb-s{text-align:start;}
@@ -18413,6 +18423,7 @@ body.rsl-on{overflow:hidden;}
 #tab-results .rzt-acc .rxm-acc,#tab-results .rzs-acc .rxm-acc,#tab-results .rzf-wait,#tab-results .rzf-sg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0;border:0;}
 #tab-results .rzt-xp{flex:1 1 100%;order:99;padding:6px 0 2px;}
 #tab-results .rzt-dots{min-width:44px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;}
+@media (pointer:coarse){#tab-results .rzt-dots{min-height:44px;}}
 #tab-results .rzf-tick,#tab-results .rzf-all,#tab-results .rzi-tick,#tab-results .rzi-all{margin:0;accent-color:var(--green);}
 #tab-results .rzf-bulk,#tab-results .rzi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:var(--sf-r-ctl,8px);background:var(--s2);}
 #tab-results .rzf-more{margin:12px 0 0;}
@@ -18873,6 +18884,7 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .cr-held{display:inline-flex;align
 #tab-surveys .svs-q-lbl{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #tab-surveys .svs-q-acts{display:flex;flex:none;flex-wrap:wrap;justify-content:flex-end;gap:2px;}
 #tab-surveys .svs-ib{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 8px;border:1px solid transparent;border-radius:8px;background:transparent none;color:var(--muted);font:500 var(--sf-fs-xs)/1 var(--sf-font);cursor:pointer;}
+@media (pointer:coarse){#tab-surveys .svs-ib{min-width:44px;height:44px;}#tab-surveys .svs-q-acts{gap:4px;}}
 #tab-surveys .svs-ib:hover:not(:disabled){color:var(--text);background:var(--sf-chip,var(--s2));}
 #tab-surveys .svs-ib:disabled{opacity:.35;cursor:default;}
 #tab-surveys .svs-ib-sure{color:#fff;background:var(--red);}
@@ -18939,6 +18951,9 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .cr-held{display:inline-flex;align
 #tab-surveys .svs-seg-neg{background:color-mix(in srgb,var(--ck-3) calc(var(--o,1)*100%),var(--ck-surface));}
 #tab-surveys .svs-seg-pos{background:color-mix(in srgb,var(--ck-2) calc(var(--o,1)*100%),var(--ck-surface));}
 #tab-surveys .svs-seg-neu{background:var(--ck-cmp);}
+/* a pale segment (an answer near the middle, the neutral grey, the light theme's orange) takes dark figures; the dark theme keeps white */
+html:not([data-staff-theme="dark"]) #tab-surveys .svs-stack>.svs-pale b,
+html:not([data-staff-theme="dark"],[data-staff-theme="booth"]) #tab-surveys .svs-stack>:is(.svs-seg-neu,.svs-seg-neg) b{color:var(--text);}
 #tab-surveys .svs-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 4px;padding:0;list-style:none;font-size:var(--sf-fs-xs);color:var(--muted);}
 #tab-surveys .svs-legend i{display:inline-block;width:10px;height:10px;margin-inline-end:5px;border-radius:4px;vertical-align:-1px;}
 #tab-surveys .svs-facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 6px;}
@@ -19226,7 +19241,7 @@ body:not(.view-staff) #tab-rsec .rsec-b.active{background:var(--card);color:var(
 .dbd-bg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
 .dbd-bgl{flex:0 0 100%;font-size:var(--fs-12);font-weight:600;color:var(--ink-2);}
 .dbd-pills{display:flex;flex-wrap:wrap;gap:6px;}
-.dbd-pl{min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:var(--r-pill,999px);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-13);cursor:pointer;}
+.dbd-pl{min-height:40px;padding:4px 14px;border:1px solid var(--line);border-radius:var(--r-pill,999px);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-13);cursor:pointer;}
 .dbd-pl.active{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600;}
 .dbd-ages{margin:8px 0 0;}
 .dbd-me{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card-2);}
@@ -20120,7 +20135,6 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
   .sr3a-bf{grid-column:span 3;}
   .sr3a-bf-clock{grid-column:1/-1;}
 }
-||||||| base
 
 /* Access hours (staff.access_hours, 2026-12-13): the locked page, the hours list, the Team editor */
 #axh-lock{position:fixed;inset:0;z-index:var(--z-gate-top);display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg,#f6f7f9)}
