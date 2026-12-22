@@ -107,6 +107,25 @@ test.describe('@customer:load a rider\'s reads in one request', () => {
     expect(page.filter((n) => !reads.has(n))).toEqual([]);
     expect(reads.has('rider_read_batch')).toBe(true);
   });
+
+  // Full review 2026-12-22 (app07-2): the hand-kept list had drifted, and 86 reads went out as saves (no lane, the 90 s
+  // timeout, the shared cache held off). A function the app calls whose latest definition is STABLE cannot save.
+  test('every function the app calls that the database declares STABLE travels as a read', () => {
+    const root = join(__dirname, '..');
+    const files = ['app.src.html', ...readdirSync(root).filter((f) => /\.js$/.test(f) && !['app.js', 'staff.js', 'service-worker.js'].includes(f))];
+    const called = new Set<string>();
+    for (const f of files) for (const m of readFileSync(join(root, f), 'utf8').matchAll(/\.rpc\(\s*['"]([a-z_0-9]+)['"]/g)) called.add(m[1]);
+    const src = readFileSync(join(root, 'app.src.html'), 'utf8');
+    const reads = new Set([...(/const _READ_RPC=new Set\(\[([\s\S]+?)\]\);/.exec(src) as RegExpExecArray)[1].matchAll(/'([a-z_0-9]+)'/g)].map((m) => m[1]));
+    const dir = join(root, 'supabase', 'migrations');
+    const stable = new Map<string, boolean>(); // the latest definition of each function wins
+    const def = /create\s+(?:or\s+replace\s+)?function\s+(?:public\.)?([a-z_0-9]+)\s*\(([\s\S]*?)\bas\s+(\$[a-z_]*\$)[\s\S]*?\3([^;]*);/gi;
+    for (const f of readdirSync(dir).filter((x) => /\.sql$/.test(x)).sort()) {
+      for (const m of readFileSync(join(dir, f), 'utf8').matchAll(def)) stable.set(m[1], /\b(stable|immutable)\b/i.test((m[2] + ' ' + m[4]).replace(/--.*/g, '')));
+    }
+    expect(called.size).toBeGreaterThan(300);
+    expect([...called].filter((n) => stable.get(n) && !reads.has(n)).sort()).toEqual([]);
+  });
 });
 
 test.describe('@customer:load what every rider reads comes from the cache', () => {
@@ -158,6 +177,17 @@ test.describe('@customer:load what every rider reads comes from the cache', () =
     expect(got).toEqual([null, null, []]);
     expect(asked).toBe(1);
     expect(direct).toEqual(['ride_prices', 'ride_prices']);
+    // A failed answer keeps the read off the cache for five minutes, not for the life of the page (full review
+    // 2026-12-22, app07-4); a read the function refuses outright (a 4xx) is never asked again.
+    expect(await page.evaluate('[..._pubBad.values()].every(v=>v>Date.now()&&v<Date.now()+300001)')).toBe(true);
+    await page.evaluate('_pubBad.forEach((v,k)=>_pubBad.set(k,Date.now()-1));_pubFails=0;_pubOffUntil=0');
+    await page.evaluate(`sb.from('ride_prices').select('*')`);
+    expect(asked).toBe(2);
+    await page.unroute(/\/api\/pub\?/);
+    await page.route(/\/api\/pub\?/, (route) => { asked++; return route.fulfill({ status: 400, headers: { 'content-type': 'application/json' }, body: '{"ok":false}' }); });
+    await page.evaluate('_pubBad.clear();_pubFails=0;_pubOffUntil=0');
+    await page.evaluate(`sb.from('ride_prices').select('*')`);
+    expect(await page.evaluate('[..._pubBad.values()]')).toEqual([Infinity]); // for good
   });
 
   test('off the live address nothing is asked of /api/pub', async ({ page }) => {

@@ -65,7 +65,10 @@ export async function onRequestPost(context) {
   const SUPA = env.SUPABASE_URL || SUPA_DEFAULT;
   const ANON = env.SUPABASE_ANON_KEY;
   if (!ANON) return json({ ok: false, error: "no anon key" }, 500);
-  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings`, {
+  // This booking and its party only, not the rider's whole history (full review 2026-12-22, perf-egress-9)
+  const want = [bookingId, ...groupIds];
+  const only = want.every((x) => /^[A-Za-z0-9._-]{1,64}$/.test(String(x))) ? `?id=in.(${want.map(encodeURIComponent).join(",")})` : "";
+  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings${only}`, {
     method: "POST",
     headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
     body: JSON.stringify({ p_id: customerId, p_token: token })

@@ -35,7 +35,7 @@ export async function onRequestPost(context) {
   if (!ANON) return text('Not configured', 501);
   let rows;
   try {
-    const r = await fetch(`${SUPA}/rest/v1/rpc/my_bookings`, {
+    const r = await fetch(`${SUPA}/rest/v1/rpc/my_bookings?id=eq.${encodeURIComponent(b)}`, { // this booking only, not the rider's whole history
       method: 'POST',
       headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_id: c, p_token: k }),

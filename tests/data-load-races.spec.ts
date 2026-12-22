@@ -149,3 +149,53 @@ test('a database without list_sessions still falls back to the plain select', as
   await waitForSb(page);
   await expect.poll(() => page.evaluate(`S.sessions.map(s=>s.id)`)).toEqual(['s1']);
 });
+
+// Full review 2026-12-22 (app08-1): only all three core reads failing used to count as a failed load, so a load whose
+// bookings never arrived was still marked whole and fresh.
+test('a load whose bookings read failed is not a fresh load, and the next good one is', async ({ page }) => {
+  await stubSupabase(page, { sessions: [openSession], queue_public: [], 'rpc:my_bookings': [mine] });
+  await secureOn(page);
+  await loginCustomer(page, { id: 'c9', name: 'Secure Rider', email: 'secure@example.com', session_token: 'tok123' });
+  await page.goto('/');
+  await waitForSb(page);
+  await expect.poll(() => page.evaluate(`S.queue.some(e=>e.id==='q-mine')&&_lastLoadOk`)).toBe(true);
+  await page.route(/\/rest\/v1\/rpc\/my_bookings/, (r) => r.fulfill(errJson(503, 'XX000', 'upstream timed out')));
+  const bad = await page.evaluate(`loadData().then(ok=>({ok,fresh:_lastLoadOk,kept:S.queue.some(e=>e.id==='q-mine')}))`);
+  expect(bad).toEqual({ ok: false, fresh: false, kept: true }); // (the retry in a minute is off under test, like every background reload)
+  await expect(page.locator('#toast-container .toast')).toHaveCount(1); // said in words, once
+  await page.unroute(/\/rest\/v1\/rpc\/my_bookings/);
+  const good = await page.evaluate(`loadData().then(ok=>({ok:ok!==false,fresh:_lastLoadOk}))`);
+  expect(good).toEqual({ ok: true, fresh: true });
+});
+
+// Full review 2026-12-22 (app07-1): the riders' read alone used to mark the reference lists fresh, so a tags read
+// lost to the rush left every rider untagged for up to half an hour.
+test('riders that arrive without their tags leave the lists due, and they are asked again', async ({ page }) => {
+  await bootStaff(page, { customer_tags: [{ customer_id: 'c1', tag_id: 't1' }] });
+  await page.evaluate(`S._staffAuthed=true`);
+  await page.route(/\/rest\/v1\/customer_tags/, (r) => r.fulfill(errJson(403, '42501', 'permission denied for table customer_tags')));
+  const bad = await page.evaluate(`(async()=>{refDirty();await _refFetch();return {riders:S.customers.length,due:_refNeeded(),bad:_refTagsBad,again:!!_refRetryT};})()`);
+  expect(bad).toEqual({ riders: 1, due: true, bad: true, again: true });
+  await page.unroute(/\/rest\/v1\/customer_tags/);
+  const good = await page.evaluate(`(async()=>{await _refFetch();return {due:_refNeeded(),bad:_refTagsBad,tags:S.customerTags.length};})()`);
+  expect(good).toEqual({ due: false, bad: false, tags: 1 });
+});
+
+// Full review 2026-12-22 (perf-rider-start-2): a rider's page read every session ever made on every boot and refresh.
+test('a rider reads yesterday\'s nights on and the nights of their own older bookings, not every session', async ({ page }) => {
+  const old = { ...mine, id: 'q-old', session_id: '2024-03-01', session_date: '2024-03-01', status: 'done' };
+  await stubSupabase(page, { sessions: [openSession], queue_public: [], 'rpc:my_bookings': [mine, old] });
+  await secureOn(page);
+  await loginCustomer(page, { id: 'c9', name: 'Secure Rider', email: 'secure@example.com', session_token: 'tok123' });
+  const asked: string[] = [];
+  page.on('request', (r) => { if (/\/rest\/v1\/rpc\/list_sessions/.test(r.url()) && r.method() === 'POST') asked.push(decodeURIComponent(new URL(r.url()).search)); });
+  await page.goto('/');
+  await waitForSb(page);
+  await expect.poll(() => page.evaluate(`S.queue.some(e=>e.id==='q-old')`)).toBe(true);
+  expect(asked[0]).toMatch(/or=\(session_date\.gte\.\d{4}-\d{2}-\d{2},session_date\.is\.null/);
+  asked.length = 0;
+  await page.evaluate(`loadDataLight()`);
+  expect(asked.length).toBe(1);
+  expect(asked[0]).toMatch(/session_date\.is\.null,id\.in\.\(2024-03-01\)\)/); // the old ride's night, by id
+  expect(await page.evaluate(`_bikeCols().indexOf('photo')<0&&BIKE_COLS.indexOf('photo')>0`)).toBe(true); // and no fleet photos
+});

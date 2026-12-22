@@ -313,7 +313,10 @@ export async function onRequestPost(context) {
   const SUPA = env.SUPABASE_URL || SUPA_DEFAULT, ANON = env.SUPABASE_ANON_KEY;
   if (!ANON) return json({ ok: false, error: "no anon key" }, 500);
   const hdr = { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" };
-  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) });
+  // This booking and its party only, not the rider's whole history (full review 2026-12-22, perf-egress-9)
+  const want = [bookingId, ...groupIds];
+  const only = want.every(idOk) ? `?id=in.(${want.map(encodeURIComponent).join(",")})` : "";
+  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings${only}`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) });
   if (!rpc.ok) return json({ ok: false, error: "lookup failed" }, 502);
   const rows = await rpc.json();
   let b = Array.isArray(rows) ? rows.find((r) => r.id === bookingId) : null;

@@ -24,7 +24,7 @@ export async function onRequestPost(context) {
   if (!ANON) return json({ ok: false, error: 'no anon key' }, 500);
 
   // Verify ownership + fetch the real booking via the token-checked RPC.
-  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings`, {
+  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings?id=eq.${encodeURIComponent(String(bookingId))}`, { // this booking only, not the rider's whole history
     method: 'POST',
     headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_id: customerId, p_token: token }),
