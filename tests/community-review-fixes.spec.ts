@@ -81,7 +81,7 @@ test.describe('tag grants', () => {
     await expect(page.locator('#confirm-modal')).toContainText('Add tag');
     expect(writes).toEqual([]); // nothing deleted by the tap
     await page.locator('#confirm-modal .btn-primary').click(); // permanent
-    await expect.poll(() => writes).toEqual(['DELETE', 'POST']); // the lapsed row gives way to the new grant
+    await expect.poll(() => writes).toEqual(['POST']); // the lapsed row gives way to the new grant in one upsert (full review 2026-12-22, app68-7)
     const rows = await page.evaluate(`S.customerTags.filter(ct=>ct.customer_id==='c2')`) as { expires_at?: number }[];
     expect(rows).toHaveLength(1);
     expect(rows[0].expires_at == null).toBe(true);
@@ -109,6 +109,23 @@ test.describe('tag grants', () => {
     expect(await page.evaluate(`S.customerTags.filter(ct => ct.tag_id === 'tag_vip').length`)).toBe(3);
   });
 
+  test('deleting a free-rides tag reprices its holders, and undoing it reprices them back', async ({ page }) => {
+    // Full review 2026-12-22, app68-2: turning Free rides off repriced the holders' bookings, deleting the tag did not.
+    await boot(page, { tags: [{ id: 'tag_free', name: 'Friends', slug: 'friends', color: '#00e585', settings: { free: 'all' } }], customers,
+      customer_tags: [{ customer_id: 'c1', tag_id: 'tag_free', added_at: now }] });
+    await page.waitForFunction('(S.customerTags||[]).length===1');
+    await page.evaluate(`window.__vc=[];window._vipChanged=async(cid,was)=>{window.__vc.push([cid,was]);}`);
+    await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
+    await page.evaluate(`void deleteTag('tag_free')`);
+    await page.locator('#confirm-modal .btn-red').click();
+    await expect.poll(() => page.evaluate('window.__vc')).toEqual([['c1', 'vvip']]);
+    const res = await page.evaluate(`S.undoStack[S.undoStack.length - 1].fn()`);
+    expect(res).not.toBe(false);
+    await expect.poll(() => page.evaluate('window.__vc.length')).toBe(2);
+    expect(await page.evaluate('window.__vc[1][0]')).toBe('c1');
+    expect(await page.evaluate('window.__vc[1][1]')).not.toBe('vvip');
+  });
+
   test('an undo the server refuses says so instead of showing the tag restored', async ({ page }) => {
     await open(page, { table: 'tags', methods: ['POST'] });
     await page.evaluate(`void deleteTag('tag_vip')`);
@@ -133,12 +150,12 @@ test.describe('dated tag grants on a desk set to another timezone', () => {
     page.on('request', (r) => { if (/rest\/v1\/customer_tags/.test(r.url()) && r.method() === 'POST') { const b = r.postDataJSON(); sent.push(Array.isArray(b) ? b[0] : b); } });
     await page.evaluate(`(async () => {
       showTagGrantModal('c1', 'tag_vip');
-      Object.assign(S._tg, { kind: 'temp', mode: 'dates', today: false, start: '2026-10-01', end: '2026-10-05' });
+      Object.assign(S._tg, { kind: 'temp', mode: 'dates', today: false, start: '2099-10-01', end: '2099-10-05' }); // ahead: a grant already over is refused (full review 2026-12-22, app68-6)
       await saveTagGrant();
     })()`);
     await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0].starts_at).toBe(Date.parse('2026-10-01T00:00:00+03:00'));
-    expect(sent[0].expires_at).toBe(Date.parse('2026-10-05T23:59:59.999+03:00')); // was 21:59:59 Riyadh on the 5th
+    expect(sent[0].starts_at).toBe(Date.parse('2099-10-01T00:00:00+03:00'));
+    expect(sent[0].expires_at).toBe(Date.parse('2099-10-05T23:59:59.999+03:00')); // was 21:59:59 Riyadh on the 5th
   });
 });
 
