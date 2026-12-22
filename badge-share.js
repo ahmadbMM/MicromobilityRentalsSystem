@@ -11,7 +11,7 @@
 // A file of its own, fetched on the first tap (_shrLoad in app.src.html), with its own words in all ten languages.
 // Hand-written, not generated; the build stamps its address (SHR_V).
 /* global S, esc, _on, _P, getSession, getQueue, _cuIc, _locale, _dtf, _mrBadgeList, _bdgName, _bdgCol, _bdgMedal, _bdgDay,
-   _bdgPopClose, _bdgRode, _ncEntry, _rideKind, _ttName, _hubBdg, BDG_COLORS, toast, _monSub */
+   _bdgPopClose, _bdgRode, _ncEntry, _rideKind, _ttName, _hubBdg, BDG_COLORS, _monSub */
 const SHR_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const SHR_T = {
   kBadge: ['Badge earned', 'وسام مكتسب', 'Badge obtenu', 'Insignia conseguida', 'Conquista obtida','بیج حاصل کیا', 'बैज अर्जित', 'Nakuhang badge', 'ब्याज कमाइयो', 'ব্যাজ অর্জিত', 'Lencana diperoleh'],
@@ -23,7 +23,6 @@ const SHR_T = {
   mLevel: ['{0} sessions in a month', '{0} جلسات في شهر', '{0} séances en un mois', '{0} sesiones en un mes', '{0} sessões num mês', 'ایک مہینے میں {0} سیشن', 'एक महीने में {0} सत्र', '{0} session sa isang buwan', 'एक महिनामा {0} सत्र', 'এক মাসে {0}টি সেশন', '{0} sesi dalam sebulan'],
   nameSw: ['Include my first name', 'إضافة اسمي الأول', 'Ajouter mon prénom', 'Incluir mi nombre', 'Incluir o meu primeiro nome', 'میرا پہلا نام شامل کریں', 'मेरा पहला नाम जोड़ें', 'Isama ang unang pangalan ko', 'मेरो पहिलो नाम राख्नुहोस्', 'আমার প্রথম নাম যোগ করুন', 'Sertakan nama pertama saya'],
   save: ['Save image', 'حفظ الصورة', 'Enregistrer l’image', 'Guardar imagen', 'Guardar imagem', 'تصویر محفوظ کریں', 'चित्र सहेजें', 'I-save ang larawan', 'तस्बिर सेभ गर्नुहोस्', 'ছবি সেভ করুন', 'Simpan imej'],
-  saved: ['Image saved', 'تم حفظ الصورة', 'Image enregistrée', 'Imagen guardada', 'Imagem guardada', 'تصویر محفوظ ہو گئی', 'चित्र सहेजा गया', 'Na-save ang larawan', 'तस्बिर सेभ भयो', 'ছবি সেভ হয়েছে', 'Imej disimpan'],
   making: ['Making the image', 'جارٍ تجهيز الصورة', 'Création de l’image', 'Creando la imagen', 'A criar a imagem', 'تصویر تیار ہو رہی ہے', 'चित्र बन रहा है', 'Ginagawa ang larawan', 'तस्बिर बन्दैछ', 'ছবি তৈরি হচ্ছে', 'Menghasilkan imej'],
   err: ['We could not make the image. Please try again.', 'تعذّر تجهيز الصورة. يرجى المحاولة مرة أخرى.', 'Impossible de créer l’image. Veuillez réessayer.', 'No se pudo crear la imagen. Inténtalo de nuevo.', 'Não foi possível criar a imagem. Tente novamente.', 'تصویر نہیں بن سکی۔ دوبارہ کوشش کریں۔', 'चित्र नहीं बन सका। फिर कोशिश करें।', 'Hindi nagawa ang larawan. Pakisubukang muli.', 'तस्बिर बन्न सकेन। फेरि प्रयास गर्नुहोस्।', 'ছবি তৈরি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat menghasilkan imej. Sila cuba lagi.'],
   retry: ['Try again', 'حاول مرة أخرى', 'Réessayer', 'Reintentar', 'Tentar novamente', 'دوبارہ کوشش کریں', 'फिर कोशिश करें', 'Subukang muli', 'फेरि प्रयास गर्नुहोस्', 'আবার চেষ্টা করুন', 'Cuba lagi'],
@@ -316,14 +315,16 @@ function _shrSend() {
   const job = S._shr, f = job && job.files[job.name ? 1 : 0];
   if (!f) return;
   if (_shrCan(f.file)) {
-    try { navigator.share({ files: [f.file] }).catch((e) => { if (e && e.name === 'AbortError') return; _shrSave(f); }); return; } catch (_) {} // they closed the sheet: nothing; a share that failed: saved instead
+    try { navigator.share({ files: [f.file] }).catch((e) => { if (e && e.name === 'AbortError') return; _shrSave(f); }); return; } catch (_) {} // they closed the sheet: nothing; a share that failed: a save is tried instead
   }
   _shrSave(f);
 }
 function _shrSave(f) {
   const a = document.createElement('a'); a.href = f.url; a.download = f.file.name; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
-  if (typeof toast === 'function') toast(_sT('saved'));
+  // Nothing is said after it (owner rule: no confirmation after an action), and a browser that ignores the download
+  // (an in-app browser, some iPhones) could not be told apart: the picture stays in the pop-up to press and hold
+  // (full review 2026-12-22 mod0-4).
 }
 function _shrClose() { S._shr = null; _shrDrop(); _bdgPopClose(); }
 window._shrRender = _shrRender;

@@ -60,6 +60,12 @@ async function open(page: Page, d: Db | null, path = '/') {
 const row = (page: Page) => page.locator('#acc-cal-btn');
 const box = (page: Page) => page.locator('#acc-pwd-modal .calf-box');
 const host = (page: Page) => new URL(page.url()).host;
+// What Add to my calendar links to: the webcal address, or on Android (the mobile project is a Pixel) Google Calendar's
+// add-by-address page with it, since Android has no webcal handler (full review 2026-12-22 mod0-1).
+async function addHref(page: Page, key: string) {
+  const w = `webcal://${host(page)}/api/ics?k=${key}`;
+  return /Android/i.test(await page.evaluate(() => navigator.userAgent)) ? 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(w) : w;
+}
 async function openPop(page: Page) {
   await expect(row(page)).toBeVisible();
   await row(page).click();
@@ -111,7 +117,7 @@ test.describe('@customer:account the calendar address', () => {
     await expect(box(page).locator('.pg-kicker')).toHaveText('Calendar');
     await expect(box(page).locator('#calf-title')).toHaveText('Your bookings in your calendar');
     await expect(box(page).locator('#calf-add')).toHaveText('Add to my calendar');
-    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', `webcal://${host(page)}/api/ics?k=${KEYS[0]}`);
+    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', await addHref(page, KEYS[0]!));
     await expect(box(page).getByRole('button', { name: 'Copy the address' })).toBeVisible();
     await expect(box(page).getByRole('button', { name: 'Replace the address' })).toBeVisible();
     expect(d.calls[1]).toEqual({ p_id: 'c1', p_token: 'tok-spec', p_lang: 'en', p_op: 'get' });
@@ -131,10 +137,21 @@ test.describe('@customer:account the calendar address', () => {
     await expect(row(page)).toBeFocused();
     // opened again, the same address is read back (nothing new is made)
     await openPop(page);
-    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', `webcal://${host(page)}/api/ics?k=${KEYS[0]}`);
+    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', await addHref(page, KEYS[0]!));
     expect(d.made).toBe(1);
     await box(page).getByRole('button', { name: 'Close' }).click();
     await expect(box(page)).toHaveCount(0);
+  });
+
+  test('on Android, which has no webcal handler, Add to my calendar opens Google Calendar with the address (mod0-1)', async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' }); });
+    const d = db();
+    await open(page, d);
+    await openPop(page);
+    const add = box(page).locator('#calf-add');
+    await expect(add).toHaveAttribute('href', 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(`webcal://${host(page)}/api/ics?k=${KEYS[0]}`));
+    await expect(add).toHaveAttribute('target', '_blank');
+    await expect(add).toHaveAttribute('rel', 'noopener');
   });
 
   test('Copy the address puts the https address on the clipboard and says nothing; a clipboard that refuses shows it instead', async ({ page }) => {
@@ -171,12 +188,12 @@ test.describe('@customer:account the calendar address', () => {
     await expect(ask).toContainText('The old address stops working. A calendar that uses it will no longer update.');
     await ask.getByRole('button', { name: 'Cancel' }).click();
     await expect(ask).toHaveCount(0);
-    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', `webcal://${host(page)}/api/ics?k=${KEYS[0]}`);
+    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', await addHref(page, KEYS[0]!));
     expect(d.calls.filter((c) => c.p_op === 'new')).toHaveLength(0);
 
     await box(page).getByRole('button', { name: 'Replace the address' }).click();
     await ask.getByRole('button', { name: 'Replace the address' }).click();
-    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', `webcal://${host(page)}/api/ics?k=${KEYS[1]}`);
+    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', await addHref(page, KEYS[1]!));
     await expect(box(page).locator('#calf-note')).toBeHidden(); // no confirmation after an action: the new link is the change
     await expect(box(page).locator('#calf-err')).toBeEmpty();
     expect(d.calls.filter((c) => c.p_op === 'new')).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_lang: 'en', p_op: 'new' }]);
@@ -188,7 +205,7 @@ test.describe('@customer:account the calendar address', () => {
     await box(page).getByRole('button', { name: 'Replace the address' }).click();
     await ask.getByRole('button', { name: 'Replace the address' }).click();
     await expect(box(page).locator('#calf-err')).toHaveText('We could not do that. Please try again.');
-    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', `webcal://${host(page)}/api/ics?k=${KEYS[1]}`);
+    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', await addHref(page, KEYS[1]!));
     await expect(box(page).getByRole('button', { name: 'Replace the address' })).toBeEnabled();
   });
 
@@ -201,7 +218,7 @@ test.describe('@customer:account the calendar address', () => {
     await expect(box(page).locator('#calf-add')).toHaveCount(0);
     d.down = false;
     await box(page).getByRole('button', { name: 'Try again' }).click();
-    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', `webcal://${host(page)}/api/ics?k=${KEYS[0]}`);
+    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', await addHref(page, KEYS[0]!));
   });
 
   test('in Arabic: the row, the pop-up, the question and the language the events will be written in', async ({ page }) => {
@@ -215,7 +232,7 @@ test.describe('@customer:account the calendar address', () => {
     await box(page).getByRole('button', { name: 'استبدال العنوان' }).click();
     await expect(page.locator('#confirm-modal #dlgt-confirm')).toHaveText('استبدال العنوان؟');
     await page.locator('#confirm-modal').getByRole('button', { name: 'استبدال العنوان' }).click();
-    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', `webcal://${host(page)}/api/ics?k=${KEYS[1]}`);
+    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', await addHref(page, KEYS[1]!));
     expect(d.calls.find((c) => c.p_op === 'new')!.p_lang).toBe('ar');
     await expect(box(page).locator('#calf-note')).toBeHidden();
   });
@@ -264,7 +281,7 @@ test.describe('@customer:account the calendar address under the site\'s own poli
     expect(look).toEqual(['none', 'grid', true]);
     await box(page).getByRole('button', { name: 'Replace the address' }).click();
     await page.locator('#confirm-modal').getByRole('button', { name: 'Replace the address' }).click();
-    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', `webcal://${host(page)}/api/ics?k=${KEYS[1]}`);
+    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', await addHref(page, KEYS[1]!));
     await page.keyboard.press('Escape');
     await expect(box(page)).toHaveCount(0);
     expect(await page.evaluate(() => (window as unknown as CspWin).__cspv.slice())).toEqual([]);

@@ -39,6 +39,13 @@ function _calfIc(k, px) { const d = _calfDep(); return d.ic ? d.ic(k, px) : ''; 
 function _calfHost() { return document.getElementById('acc-pwd-modal'); }
 // The address without its scheme: this site's /api/ics with the rider's key.
 function _calfAddr(key) { return location.host + '/api/ics?k=' + encodeURIComponent(key); }
+// What Add to my calendar opens: the webcal address, which iPhones and computers hand to their calendar. Android has no
+// handler for webcal, so there it opens Google Calendar's add-by-address page in a new tab (full review 2026-12-22 mod0-1).
+function _calfAndroid() { try { return /Android/i.test(navigator.userAgent || ''); } catch (_) { return false; } }
+function _calfHref(key) {
+  const w = 'webcal://' + _calfAddr(key);
+  return _calfAndroid() ? 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(w) : w;
+}
 // The rider's key from the database: 'get' answers it (made on the first ask), 'new' replaces it. key '' when it did not
 // come; club true/false where the switch stands, null from a database without it.
 function _calfAsk(op) {
@@ -54,7 +61,7 @@ function _calfPaint() {
   const P = S._calfP, m = _calfHost(); if (!P || !m) return;
   const w = _calfW();
   const body = P.key
-    ? `<a class="pg-btn" id="calf-add" href="${esc('webcal://' + _calfAddr(P.key))}">${_calfIc('cal', 18)}<span>${esc(_calfT('add'))}</span></a>
+    ? `<a class="pg-btn" id="calf-add" href="${esc(_calfHref(P.key))}"${_calfAndroid() ? ' target="_blank" rel="noopener"' : ''}>${_calfIc('cal', 18)}<span>${esc(_calfT('add'))}</span></a>
       ${P.club === null ? '' : `<label class="cw-sw calf-club"><input type="checkbox" role="switch" id="calf-club"${P.club ? ' checked' : ''}${P.clubBusy ? ' disabled' : ''} data-on-change="${_on('_calfClub', _CALF_ON)}"><span class="cw-sw-box" aria-hidden="true"></span><span class="cw-sw-txt"><b>${esc(_calfT('club'))}</b></span></label>`}
       <div class="calf-acts">
         <button type="button" class="btn-secondary" id="calf-copy" data-on-click="${_on('_calfCopy')}">${esc(_calfT('copy'))}</button>
@@ -122,7 +129,7 @@ async function _calfNew() {
   lock(false);
   if (!key) { _calfErr(_calfT('err')); return; }
   P.key = key;
-  const a = document.getElementById('calf-add'); if (a) a.setAttribute('href', 'webcal://' + _calfAddr(key));
+  const a = document.getElementById('calf-add'); if (a) a.setAttribute('href', _calfHref(key));
   try { const b = document.getElementById('calf-new'); if (b) b.focus({ preventScroll: true }); } catch (_) {}
 }
 // The switch: written at once, the box already showing the rider's choice; a refusal puts it back and says so. Nothing

@@ -290,6 +290,9 @@ self.addEventListener('fetch', (e) => {
   // translation packs and city lists are asked for by their own content hash.
   // The Pages Functions are never cached: an answer from /api is about now, not about this version.
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
+  // The collection-area TVs' page (display.html) asks for its script and its look with no version mark: never kept here,
+  // so a browser that also opened the app runs the deploy's display.js and display.css at once (full review 2026-12-22 disp0-5).
+  if (url.origin === self.location.origin && (url.pathname === '/display.js' || url.pathname === '/display.css')) return;
   if (url.origin === self.location.origin) {
     // Anything else is asked of the server again (a 304 when it has not changed), for the same
     // reason as at install: this copy is kept for the life of the cache.

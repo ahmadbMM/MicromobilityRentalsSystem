@@ -158,8 +158,10 @@ test.describe('@customer:account share a badge, a title or a finished challenge'
     const dl = page.waitForEvent('download');
     await go.click();
     expect((await dl).suggestedFilename()).toBe('micromobility-first_lap.png');
-    await expect(page.locator('#toast-container')).toContainText('Image saved');
+    // no toast after it (owner rule: no confirmation after an action); the picture stays to press and hold (mod0-4)
+    await expect(page.locator('#toast-container .toast:not(.quiet)')).toHaveCount(0);
     await expect(pop(page)).toBeVisible();
+    await expect(pic(page)).toBeVisible();
     // a browser that shares words but not files saves too
     await page.evaluate(`navigator.share=()=>{window._textShared=true;return Promise.resolve();};navigator.canShare=()=>false`);
     const dl2 = page.waitForEvent('download');
@@ -207,7 +209,7 @@ test.describe('@customer:account share a badge, a title or a finished challenge'
     await page.evaluate(`navigator.share=()=>{window._asked++;return Promise.reject(Object.assign(new Error('no'),{name:'NotAllowedError'}));}`);
     await pop(page).locator('#shr-go').click();
     await expect.poll(() => saved.length).toBe(1);
-    await expect(page.locator('#toast-container')).toContainText('Image saved');
+    await expect(page.locator('#toast-container .toast:not(.quiet)')).toHaveCount(0); // a save that may not have happened is never called done (mod0-4)
     expect(saved).toEqual(['micromobility-marshal.png']); // one save, for the share that failed; none for the sheet they closed
     expect(await page.evaluate('window._asked')).toBe(2);
   });
