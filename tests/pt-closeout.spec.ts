@@ -172,6 +172,26 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     await expect(page.locator('#toast-container')).toContainText('Hours could not be added for: Vera Vol');
   });
 
+  // Full review 2026-12-22 (app50-1): the part-timers' entries went in, the volunteers' call failed, and a second Save
+  // sent the same entries again (money owed twice for the night). They come off the lines and join "already logged".
+  test('a failed volunteer save after the part-timers went in does not send the part-timers again', async ({ page }) => {
+    await boot(page, { 'rpc:staff_crew_volunteer_hours': { __rpcError: { status: 500, code: 'XX000', message: 'boom' } } });
+    const shifts = posts(page, '/rest/v1/part_timer_shifts'), vols = posts(page, '/rpc/staff_crew_volunteer_hours');
+    await closeOut(page, JCC);
+    await line(page, JOUD).locator('input[type=checkbox]').check();
+    await line(page, JOUD).locator('select').selectOption('1');
+    await line(page, VOL).locator('input[type=checkbox]').check();
+    await dlg(page).getByRole('button', { name: 'Save hours' }).click();
+    await expect.poll(() => vols.length).toBe(1);
+    await expect(dlg(page)).toBeVisible(); // still open: the volunteer's hours are not in
+    await expect(line(page, JOUD).locator('input[type=checkbox]')).not.toBeChecked();
+    await expect(line(page, VOL).locator('input[type=checkbox]')).toBeChecked();
+    await expect(dlg(page).locator('.ptc-had')).toContainText('Joud Part');
+    await dlg(page).getByRole('button', { name: 'Save hours' }).click();
+    await expect.poll(() => vols.length).toBe(2);
+    expect(shifts).toHaveLength(1); // the part-timer's entry went in once
+  });
+
   test('a Saturday ride is not asked, nor is an account that is not an admin', async ({ page }) => {
     await boot(page);
     await closeOut(page, SAT);

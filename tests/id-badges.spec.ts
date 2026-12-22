@@ -83,7 +83,7 @@ test.describe('@staff:team ID badges', () => {
     await expect(rows).toHaveCount(4);
 
     const [req] = await Promise.all([sent(page, 'staff_id_badge_lookup'), rows.nth(0).locator('.ibg-view').click()]);
-    expect(req.postDataJSON()).toEqual({ p_code: A });
+    expect(req.postDataJSON()).toEqual({ p_code: A, p_peek: true }); // the list's View is a look, not a scan (full review 2026-12-22, app50-8)
     await expect(card(page)).toBeVisible();
     await expect(card(page).locator('#ibg-h')).toHaveText('Sara Desk');
     await expect(card(page).locator('.ibg-flag.is-on')).toContainText('Valid badge');
@@ -95,7 +95,7 @@ test.describe('@staff:team ID badges', () => {
     await expect(card(page).locator('a[href="tel:+966500000001"]')).toBeVisible();
     await page.locator('#ibg-close').click();
     await expect(card(page)).toHaveCount(0);
-    await expect(rows.nth(0)).toContainText('Scans: 3'); // the look just made is counted on the row
+    await expect(rows.nth(0)).toContainText('Scans: 2'); // a look from the list is not counted as a scan
   });
 
   test('a scanned volunteer card shows who carries it today, with Return and the account one tap away', async ({ page }) => {

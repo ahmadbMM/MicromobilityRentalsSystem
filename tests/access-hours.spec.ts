@@ -102,6 +102,9 @@ test.describe('@staff:team access hours', () => {
     await page.locator('#axh-sec-cashier-5-on').check();
     await page.locator('#axh-sec-cashier-5-f').fill('16:00');
     await page.locator('#axh-sec-cashier-5-t').fill('20:00');
+    // Bookings set to its own hours with no day ticked is not sent (full review 2026-12-22, app51-1): the database
+    // reads an empty own week as open at all hours, past the account's own
+    await ed.locator('[data-own="sec:queue"] select').selectOption('own');
     // a range with the same start and end is refused
     await ed.locator('[data-own="act:refund"] select').selectOption('own');
     await page.locator('#axh-act-refund-1-on').check();

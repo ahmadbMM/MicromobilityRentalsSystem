@@ -32,4 +32,14 @@ test('volunteers get hours from Log hours; the close-out tick stays small', asyn
   await page.locator('#tab-team .pt-log .btn-primary').click();
   await expect.poll(()=>sent).not.toBeNull();
   expect(sent).toMatchObject({p_customer:'c1',p_hours:3,p_on:'2026-12-16',p_session:null});
+  // with a ride picked the hours are that night's (full review 2026-12-22, app50-2): the close-out's call, which ties
+  // them to the session, so the rota and the close-out see them
+  let night:Record<string,unknown>|null=null; await page.route('**/rest/v1/rpc/staff_crew_volunteer_hours', async r=>{night=r.request().postDataJSON();await r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:JSON.stringify({ok:true,n:1,failed:[]})});});
+  sent=null;
+  await page.evaluate(()=>(window as unknown as Record<string,(...a:unknown[])=>void>)._ptPickRide('ra'));
+  await page.fill('#pt-hours','2');
+  await page.locator('#tab-team .pt-log .btn-primary').click();
+  await expect.poll(()=>night).not.toBeNull();
+  expect(night).toEqual({p_session:'ra',p_rows:[{user_id:C,hours:2}]});
+  expect(sent).toBeNull();
 });

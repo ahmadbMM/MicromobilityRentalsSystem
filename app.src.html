@@ -65645,7 +65645,7 @@ function _ibgHtml(){
       ${mid}
       ${st}
       <span class="ibg-scans">${esc(t('ibgScans').replace('{0}',r.scans||0))}${r.last_scan_at?`<span>${esc(t('ibgLastScan').replace('{0}',_ibgDay(r.last_scan_at)))}</span>`:''}</span>
-      <span class="ibg-acts">${adm&&!vol?`<button type="button" class="btn-sm btn-secondary ibg-edit" aria-label="${esc(t('ibgEditFor').replace('{0}',nm))}" data-on-click="${_on('_ibgEdit',r.code)}">${esc(t('ibgEdit'))}</button>`:''}<button type="button" class="btn-sm btn-green ibg-view" aria-label="${esc(t('ibgViewFor').replace('{0}',nm))}" data-on-click="${_on('_ibgOpen',r.code)}">${esc(t('ibgView'))}</button><button type="button" class="btn-sm btn-muted ibg-qr" aria-label="${esc(t('ibgQrFor').replace('{0}',nm))}" data-on-click="${_on('_ibgQr',r.code)}">${_artIcon('download',13)} ${esc(t('ibgQr'))}</button>${menu}</span>
+      <span class="ibg-acts">${adm&&!vol?`<button type="button" class="btn-sm btn-secondary ibg-edit" aria-label="${esc(t('ibgEditFor').replace('{0}',nm))}" data-on-click="${_on('_ibgEdit',r.code)}">${esc(t('ibgEdit'))}</button>`:''}<button type="button" class="btn-sm btn-green ibg-view" aria-label="${esc(t('ibgViewFor').replace('{0}',nm))}" data-on-click="${_on('_ibgOpen',r.code,true)}">${esc(t('ibgView'))}</button><button type="button" class="btn-sm btn-muted ibg-qr" aria-label="${esc(t('ibgQrFor').replace('{0}',nm))}" data-on-click="${_on('_ibgQr',r.code)}">${_artIcon('download',13)} ${esc(t('ibgQr'))}</button>${menu}</span>
     </div>`;
   };
   return`<div class="form-section tm-sec tm-mt0 ibg-sec">${B.err?`<div class="tm-note" role="alert">${t('errConnection')} <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_ibgLoad')}">${t('retryBtn')}</button></div>`:''}${bar}
@@ -65892,17 +65892,21 @@ async function _ibgBack(code,no){
   if(_ibg().rows)_ibgLoad();
 }
 // ── The card a scan opens: who this is, whether the badge still stands, and everything the account holds ──
-async function _ibgOpen(code){
-  code=String(code||'').toLowerCase();
+// peek (the list's View, full review 2026-12-22, app50-8): the card without counting a scan, once the database takes
+// p_peek; one before it knows only the counting call, and then the scan is counted and logged as it was.
+async function _ibgOpen(code,peek){
+  peek=peek===true;code=String(code||'').toLowerCase();
   if(S.view!=='staff'||!/^[a-hjkmnp-z2-9]{12}$/.test(code))return;
   // At boot the address arrives the instant the panel opens, before the client and the first load are up (as a bike's tag does).
   if(!S.dataLoaded||!sb){try{await(_loadInFlight||loadData());}catch(e){}}
   if(S.view!=='staff'||!sb)return;
-  let r;try{r=await sb.rpc('staff_id_badge_lookup',{p_code:code});}catch(e){r={error:e};}
+  let r;try{r=await sb.rpc('staff_id_badge_lookup',peek&&S._ibgPeek!==false?{p_code:code,p_peek:true}:{p_code:code});}catch(e){r={error:e};}
+  if(peek&&S._ibgPeek!==false&&r&&r.error&&_rpcAbsent(r.error)){S._ibgPeek=false;try{r=await sb.rpc('staff_id_badge_lookup',{p_code:code});}catch(e){r={error:e};}}
+  if(peek&&S._ibgPeek===false)peek=false; // it was counted by the database
   if(r&&r.error){_ibgSay(r.error);return;}
   const d=(r&&r.data)||{};
   _ibgCard(d);
-  if(!d.found)return;
+  if(!d.found||peek)return;
   try{if(navigator.vibrate)navigator.vibrate(60);}catch(_){}
   logAction(t('ibgLogScan').replace('{0}',(d.who&&d.who.name)||_ibgName(d)));
   const row=_ibgRow(d.code);if(row){row.scans=(row.scans||0)+1;row.last_scan_at=new Date().toISOString();if(S.staffTab==='team'&&S.teamView==='idbadges')renderTeam();}
@@ -65987,7 +65991,7 @@ function _jvVol(p){return!!p&&p.category==='volunteer';}
 function _jvPlace(id){return id==null?null:(_pt().places||[]).find(x=>x.id===id)||null;}
 function _jvLabel(p){if(!p)return'';const pl=_jvPlace(p.place_id),v=_jvVol(p);return pl?t(v?'jvLblVol':'jvLblPt').replace('{0}',pl.name):t(v?'jvCatVol':'ptOne');}
 function _jvLink(uid){const L=_pt().links;return L&&L.get?L.get(uid)||null:null;}
-function _jvPaid(){return(_pt().people||[]).filter(p=>!_jvVol(p));} // the pay log, totals and slips: part-timers only
+function _jvPaid(){const P=_pt();return(P.people||[]).filter(p=>!_jvVol(p)||(P.shifts||[]).some(x=>x.part_timer_id===p.user_id));} // a volunteer with paid entries from before stays // the pay log, totals and slips: part-timers only
 async function _ptLoad(){
   const P=_pt();if(P.busy||!sb)return;P.busy=true;
   try{
@@ -66114,7 +66118,7 @@ async function _jvAdminUnlink(uid){
   const p=_ptPerson(uid);if(!p)return;
   if(!await askConfirm({title:t('jvUnlinkFor'),body:esc(p.name),confirmLabel:t('jvUnlink'),confirmClass:'btn-red'}))return;
   const r=await sb.rpc('staff_unlink_rider',{p_user:uid});if(_writeErr(r,'rider unlink'))return;
-  _pt().links.delete(uid);logAction(`${t('jvUnlinkFor')}: ${p.name}`);toast(t('jvUnlinked'));renderTeam();
+  _pt().links.delete(uid);if(S._tpy){S._tpy.vh={};S._tpy.ask.clear();}logAction(`${t('jvUnlinkFor')}: ${p.name}`);toast(t('jvUnlinked'));renderTeam();
 }
 // An admin links the account to a rider account picked from the riders list (the user, 2026-12-13: "allow admins to link
 // too"); staff_admin_link_rider (20261213260000) checks admin, follows a merged account and refuses one linked elsewhere.
@@ -66146,6 +66150,7 @@ async function _jvAdminLink(cid){
   closeConfirm();
   const ln=await sb.rpc('staff_crew_links').then(x=>x,e=>({error:e}));
   const P=_pt();if(ln&&!ln.error)P.links=new Map((ln.data||[]).map(x=>[x.user_id,x]));else P.links.set(uid,{user_id:uid,customer_id:d.id,rider_name:d.name,total_hours:0});
+  if(S._tpy){S._tpy.vh={};S._tpy.ask.clear();} // Payroll's month reads the linked rider's hours
   const m=t('jvLinkedFor').replace('{0}',p.name||'').replace('{1}',d.name||'');logAction(m);toast(m);renderTeam();
 }
 
@@ -66341,12 +66346,19 @@ async function _ptSaveVol(p){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){const i=document.getElementById('pt-date');if(i){_fieldErr(i,t('errFieldRequired'));i.focus();}return;}
   const note=[_jvLabel(p),s?_ptSessLabel(s):'',String(f.note||'').trim()].filter(Boolean).join(' · ').slice(0,300);
   if(P._wBusy)return;P._wBusy=true;
-  let r;try{r=await sb.rpc('staff_volunteer_hours_add',{p_customer:ln.customer_id,p_hours:Math.round(hours*100)/100,p_on:date,p_session:null,p_note:note});}catch(e){r={error:e};}finally{P._wBusy=false;}
+  // A ride picked: the hours are that night's (staff_crew_volunteer_hours, crew_session_id), as the close-out writes them,
+  // so the rota's mark and the close-out's "already logged" question see them (full review 2026-12-22, app50-2).
+  const h2=Math.round(hours*100)/100,typed=String(f.note||'').trim().slice(0,200);
+  let r;try{r=s?await sb.rpc('staff_crew_volunteer_hours',{p_session:s.id,p_rows:[{user_id:p.user_id,hours:h2}]})
+    :await sb.rpc('staff_volunteer_hours_add',{p_customer:ln.customer_id,p_hours:h2,p_on:date,p_session:null,p_note:note});}catch(e){r={error:e};}finally{P._wBusy=false;}
   if(_writeErr(r,'volunteer hours'))return;
-  const tot=r.data&&r.data.total!=null?Number(r.data.total):null;if(tot!=null)ln.total_hours=tot;
+  if(s&&r.data&&Array.isArray(r.data.failed)&&r.data.failed.length){toast(t('jvVolFailed').replace('{0}',p.name),'error');return;}
+  const tot=r.data&&r.data.total!=null?Number(r.data.total):null;if(tot!=null)ln.total_hours=tot;else if(s)ln.total_hours=Math.round(((Number(ln.total_hours)||0)+h2)*100)/100;
+  if(s&&S._rta){S._rta.vhAsk.delete(String(s.id));delete S._rta.vh[String(s.id)];} // the rota reads the night again
+  if(S._tpy){S._tpy.vh={};S._tpy.ask.clear();} // and Payroll its month
   P.f={...f,sid:'',hours:'',note:''};
-  const msg=t('ptLogged').replace('{0}',String(Math.round(hours*100)/100)).replace('{1}',p.name);
-  logAction(`${msg} · ${t('jvToVolHours')} · ${ln.rider_name||''} · ${date}${s?' · '+_ptSessLabel(s):''}`);toast(msg);renderTeam();
+  const msg=t('ptLogged').replace('{0}',String(h2)).replace('{1}',p.name);
+  logAction(`${msg} · ${t('jvToVolHours')} · ${ln.rider_name||''} · ${date}${s?' · '+_ptSessLabel(s)+(typed?' · '+typed:''):''}`);toast(msg);renderTeam();
 }
 function _ptDelShift(id){
   const P=_pt(),x=(P.shifts||[]).find(s=>s.id===id);if(!x||x.payout_id!=null)return;
@@ -66470,13 +66482,24 @@ async function _ptcSave(){
     if(!(r&&r.error)&&vols.length)v=await sb.rpc('staff_crew_volunteer_hours',{p_session:s.id,p_rows:vols});
   }finally{C.busy=false;}
   if(r&&_writeErr(r,'part-timer hours at close-out'))return;
-  if(v&&_writeErr(v,'volunteer hours at close-out'))return;
   // Team > Part-timers, when it has been read, shows them without a reload.
   const P=S._pt;if(r&&P&&Array.isArray(P.shifts)&&Array.isArray(r.data))P.shifts=[...r.data,...P.shifts].sort((a,b)=>String(b.work_date).localeCompare(String(a.work_date)));
+  const ptL=pts.map(x=>`${C.names.get(x.part_timer_id)||''} ${(_ptcKind(C,x.kind_id)||{}).name||''} ${_ptH(x.hours)}`);
+  if(v&&v.error){
+    // The part-timers' entries are in although the volunteers' are not (full review 2026-12-22, app50-1): they come off
+    // the lines and join "already logged", so a second Save sends the volunteers only and never the same entries twice.
+    if(r&&Array.isArray(r.data)){C.had.push(...r.data);C.rows.forEach(x=>{if(!x.vol)x.on=false;});
+      logAction(`${t('ptcTitle')} · ${_ptSessLabel(s)} · ${ptL.join(', ')} · ${_money(pts.reduce((n,x)=>n+x.hours*x.rate,0),_NOISO)}`);}
+    _writeErr(v,'volunteer hours at close-out');
+    if(S._ptc===C){C.dup=false;_ptcDraw();}
+    if(r&&S.staffTab==='team')renderTeam();
+    return;
+  }
+  if(vols.length){if(S._rta){S._rta.vhAsk.delete(String(s.id));delete S._rta.vh[String(s.id)];}if(S._tpy){S._tpy.vh={};S._tpy.ask.clear();}} // the rota's mark and Payroll's month read again
   if(P&&vols.length)_ptLoad(); // the rider accounts' hours on the Team page
   const bad=new Set(v&&v.data&&Array.isArray(v.data.failed)?v.data.failed.map(x=>String(x.user_id)):[]),failed=[...bad].map(u=>C.names.get(u)||'');
   const saved=[...pts.map(x=>x.part_timer_id),...vols.map(x=>x.user_id).filter(u=>!bad.has(String(u)))];
-  logAction(`${t('ptcTitle')} · ${_ptSessLabel(s)} · ${[...pts.map(x=>`${C.names.get(x.part_timer_id)||''} ${(_ptcKind(C,x.kind_id)||{}).name||''} ${_ptH(x.hours)}`),...vols.map(x=>`${C.names.get(x.user_id)||''} ${t('jvCatVol')} ${_ptH(x.hours)}`)].join(', ')}${pts.length?' · '+_money(pts.reduce((n,x)=>n+x.hours*x.rate,0),_NOISO):''}`);
+  logAction(`${t('ptcTitle')} · ${_ptSessLabel(s)} · ${[...ptL,...vols.map(x=>`${C.names.get(x.user_id)||''} ${t('jvCatVol')} ${_ptH(x.hours)}`)].join(', ')}${pts.length?' · '+_money(pts.reduce((n,x)=>n+x.hours*x.rate,0),_NOISO):''}`);
   _ptcClose();
   if(failed.length)toast(t('jvVolFailed').replace('{0}',failed.join(', ')),'error');
   if(saved.length)toast(t('ptcSaved').replace('{0}',[...new Set(saved.map(u=>C.names.get(u)||''))].join(', ')));
@@ -66659,7 +66682,7 @@ function _ptHtml(){
   if(P.missing)return`<div class="tm-note">${t('dbPending')}</div>`;
   return _ptLogHtml()+_ptTotalsHtml()+_tpyHtml()+_ptPaymentsHtml()+_ptPeopleHtml()+_jvPlacesHtml()+_ptKindsHtml();
 }
-function setTeamView(v){S.teamView=['parttimers','idbadges','rota'].includes(v)?v:'access';if(v==='rota')_rta().fresh=1;renderTeam();}
+function setTeamView(v){S.teamView=['parttimers','idbadges','rota'].includes(v)?v:'access';if(v==='rota'){_rta().fresh=1;_rta().tmAsked=0;}renderTeam();}
 // ── Team > Rota (Team round B, 2026-12-18; the user: "how can we enhance the team in the staff page in all aspects") ──
 // The rota is session_crew planned ahead: a week at a time, every session of it with its crew by role (the desk's roles
 // and words), written exactly as the desk's crew pop-up writes (insert, a role update guarded on the role it had, delete;
@@ -66692,7 +66715,8 @@ async function _rtaPeople(){
 async function _rtaVh(sid){
   const R=_rta();if(R.vhAsk.has(sid))return;R.vhAsk.add(sid);
   let r;try{r=await sb.rpc('staff_crew_links',{p_session:sid});}catch(e){r={error:e};}
-  R.vh[sid]=new Map(r&&!r.error?(r.data||[]).map(x=>[String(x.user_id),Number(x.night_hours)||0]):[]);
+  if(!r||r.error)return; // not read: no mark (unknown), asked again when the Rota next opens; a redraw here would ask at once, for ever
+  R.vh[sid]=new Map((r.data||[]).map(x=>[String(x.user_id),Number(x.night_hours)||0]));
   if(S.staffTab==='team'&&S.teamView==='rota')renderTeam();
 }
 function _rtaHtml(){
@@ -66700,10 +66724,10 @@ function _rtaHtml(){
   if(!S.dataLoaded){if(!R.wait){R.wait=1;Promise.resolve(_loadInFlight||loadData()).catch(()=>{}).then(()=>{R.wait=0;if(S.staffTab==='team'&&S.teamView==='rota')renderTeam();});}return skeletonList();}
   if(o.miss)return`<div class="tm-note">${t('dbPending')}</div>`;
   const[a,b]=_rtaWeek(R.wk),wk=_rtaSess(a,b),td=todayStr(),now=_rtaSess(td,td),ids=[...new Set([...wk,...now].map(s=>String(s.id)))];
-  if(R.fresh){R.fresh=0;ids.forEach(i=>o.ask.delete(i));}
+  if(R.fresh){R.fresh=0;ids.forEach(i=>{o.ask.delete(i);R.vhAsk.delete(i);});}
   _crwNeed(ids);_rtaPeople();
   const P=_pt();if(P.people===null&&!P.busy&&!P.loadErr)_ptLoad();
-  const T=_tm();if(!T.more&&!T.busy&&!R.tmAsked){R.tmAsked=1;_tmLoad();}
+  const T=_tm();if(!T.busy&&!R.tmAsked&&(!T.more||Date.now()-(R.tmAt||0)>60000)){R.tmAsked=1;R.tmAt=Date.now();_tmLoad();}
   const w=_editOk('queue');
   const nav=`<div class="rta-nav"><span class="rta-wkg"><button type="button" class="btn-sm btn-muted" aria-label="${esc(t('rtaPrev'))}" data-on-click="${_on('_rtaWk',-1)}"><span aria-hidden="true">‹</span></button>
     <strong class="rta-wk">${esc(shortDate(a))} – ${esc(shortDate(b))}</strong>
@@ -66797,9 +66821,12 @@ async function _rtaCopy(){
   const R=_rta();if(R.busy||!_editOk('queue'))return;
   const[a,b]=_rtaWeek(R.wk),[pa,pb]=_rtaWeek(R.wk-1),cur=_rtaSess(a,b),prev=_rtaSess(pa,pb);
   await _crwLoad([...cur,...prev].map(s=>String(s.id)),true);
-  const key=s=>new Date(s.session_date+'T12:00:00Z').getUTCDay()+'|'+_sessStart(s),rows=[];
+  // the kind of ride is in the match, and several sessions still alike are paired one to one in their order (full
+  // review 2026-12-22, app50-5): two rides at the same hour each took both crews, one person planned at two places
+  const key=s=>new Date(s.session_date+'T12:00:00Z').getUTCDay()+'|'+_sessStart(s)+'|'+_rideKind(s),rows=[];
   cur.forEach(s=>{const has=new Set(_crwOf(s.id).map(x=>String(x.staff_user_id))),roles=_rtaRoles(s);
-    prev.filter(p=>key(p)===key(s)).forEach(p=>_crwOf(p.id).forEach(x=>{const u=String(x.staff_user_id);if(has.has(u))return;has.add(u);rows.push({session_id:s.id,staff_user_id:u,role:roles.includes(x.role)?x.role:roles[0]});}));});
+    const pv=prev.filter(p=>key(p)===key(s)),at=cur.filter(c=>key(c)===key(s)).indexOf(s);
+    (pv.length>1?pv.slice(at,at+1):pv).forEach(p=>_crwOf(p.id).forEach(x=>{const u=String(x.staff_user_id);if(has.has(u))return;has.add(u);rows.push({session_id:s.id,staff_user_id:u,role:roles.includes(x.role)?x.role:roles[0]});}));});
   if(!rows.length){toast(t('rtaCopyNone'));renderTeam();return;}
   if(!await askConfirm({title:t('rtaCopy'),body:esc(t('rtaCopyAsk').replace('{0}',rows.length)),confirmLabel:t('rtaCopy'),confirmClass:'btn-primary'}))return;
   R.busy=1;let n=0,bad=0;
@@ -66822,10 +66849,12 @@ function _tpyMove(n){const Y=_tpy(),[y,m]=Y.ym.split('-').map(Number);Y.ym=n?new
 // the volunteers' hours of the month, from their linked rider accounts (volunteer_hours)
 async function _tpyVol(ym){
   const Y=_tpy(),cids=[...new Set((_pt().people||[]).filter(_jvVol).map(p=>(_jvLink(p.user_id)||{}).customer_id).filter(Boolean))];
-  if(Y.ask.has(ym))return;Y.ask.add(ym);if(!cids.length){Y.vh[ym]=new Map();return;}
+  if(Y.ask.has(ym)||Date.now()-(Y.failAt||0)<30000)return;
+  if(!cids.length){if(_pt().people)Y.vh[ym]=new Map();return;} // nobody linked (yet): not kept as asked, a link or the people's read asks again
+  Y.ask.add(ym);
   const[y,m]=ym.split('-').map(Number),to=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);
   let r;try{r=await sb.from('volunteer_hours').select('customer_id,hours,worked_on').in('customer_id',cids).gte('worked_on',ym+'-01').lte('worked_on',to).is('voided_at',null).limit(5000);}catch(e){r={error:e};}
-  if(!r||r.error){Y.ask.delete(ym);Y.vh[ym]=null;return;}
+  if(!r||r.error){Y.ask.delete(ym);delete Y.vh[ym];Y.failAt=Date.now();return;} // asked again with the next draw, half a minute on
   const mp=new Map();(r.data||[]).forEach(x=>mp.set(String(x.customer_id),(mp.get(String(x.customer_id))||0)+(Number(x.hours)||0)));Y.vh[ym]=mp;
   if(S.staffTab==='team'&&S.teamView==='parttimers')renderTeam();
 }
@@ -66834,9 +66863,12 @@ function _tpyRows(){
   const Y=_tpy(),P=_pt(),L=(P.shifts||[]).filter(x=>String(x.work_date||'').slice(0,7)===Y.ym),vh=Y.vh[Y.ym];
   const by=new Map(),r2=v=>Math.round(v*100)/100;
   (P.people||[]).forEach(p=>{
-    let e;if(_jvVol(p)){const c=(_jvLink(p.user_id)||{}).customer_id,h=vh&&c?vh.get(String(c))||0:0;if(!h)return;e={p,vol:true,h:r2(h),m:0,paid:0,owe:0};}
-    else{const s=_ptSum(L.filter(x=>x.part_timer_id===p.user_id));if(!s.n)return;e={p,vol:false,h:s.h,m:s.m,paid:s.paid,owe:s.owe};}
-    const pl=_jvPlace(p.place_id),k=pl?pl.name:t('tpyNoPlace');(by.get(k)||by.set(k,[]).get(k)).push(e);});
+    // the entries a person has count whatever their category is now (full review 2026-12-22, app50-7): a part-timer made
+    // a volunteer kept entries What we owe counted and this table dropped; a volunteer's hours are a line of their own
+    const es=[],s=_ptSum(L.filter(x=>x.part_timer_id===p.user_id));if(s.n)es.push({p,vol:false,h:s.h,m:s.m,paid:s.paid,owe:s.owe});
+    if(_jvVol(p)){const c=(_jvLink(p.user_id)||{}).customer_id,h=vh&&c?vh.get(String(c))||0:0;if(h)es.push({p,vol:true,h:r2(h),m:0,paid:0,owe:0});}
+    if(!es.length)return;
+    const pl=_jvPlace(p.place_id),k=pl?pl.name:t('tpyNoPlace');(by.get(k)||by.set(k,[]).get(k)).push(...es);});
   const sum=rs=>rs.reduce((o,e)=>({h:r2(o.h+e.h),m:r2(o.m+e.m),paid:r2(o.paid+e.paid),owe:r2(o.owe+e.owe)}),{h:0,m:0,paid:0,owe:0});
   return[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([place,rs])=>({place,rows:rs.sort((a,b)=>a.vol-b.vol||String(a.p.name).localeCompare(String(b.p.name))),tot:sum(rs)}));
 }
@@ -66961,7 +66993,7 @@ function _axhOut(){
     for(const r of a){if(_axhMin(r[0])==null||_axhMin(r[1])==null||r[0]===r[1]){bad.push(label+' · '+_axhDay(d));}}o[d]=a.map(r=>[r[0],r[1]]);}return o;};
   const out={},all=clean(E.h.all,t('axhWhole'));if(Object.keys(all).length)out.all=all;
   if(E.h.rota)out.rota={b:Math.max(0,Math.min(240,E.h.rota.b|0)),a:Math.max(0,Math.min(240,E.h.rota.a|0))};
-  ['sec','act'].forEach(g=>{const o={};Object.keys(E.h[g]).forEach(k=>{o[k]=clean(E.h[g][k],g==='sec'?_sectionName(k):_axhActName(k));});if(Object.keys(o).length)out[g]=o;});
+  ['sec','act'].forEach(g=>{const o={};Object.keys(E.h[g]).forEach(k=>{const c=clean(E.h[g][k],g==='sec'?_sectionName(k):_axhActName(k));if(Object.keys(c).length)o[k]=c;});if(Object.keys(o).length)out[g]=o;});
   return{out:Object.keys(out).length?out:null,bad};
 }
 async function _axhSave(){
@@ -67020,7 +67052,8 @@ async function _tmSave(uid){
   if(pc){ // what the account may do besides its sections (2026-10-09)
     if(!pc.can_see_pii_unmasked)delete pc.can_see_pii_unmasked; // off is the default; a database before 20261009220000 refuses the name
     const rc=await sb.rpc('staff_set_caps',{p_user:uid,p_caps:pc});
-    if(_writeErr(rc,'staff caps'))return;
+    if(_writeErr(rc,'staff caps')){ // the role and sections are saved: logged and read again; the draft stays for the rights
+      logAction(`${t('acctSaved').replace('{0}',a.email||'')} · ${d.role}${lv.view?' · '+lv.view.join(','):''}${lv.edit?' / '+lv.edit.join(','):''}`);_tmLoad();return;}
     logAction(t('tmCapsLog').replace('{0}',a.email||'').replace('{1}',TM_CAPS.filter(c=>pc[_tmCapKey(c[0])]).map(c=>t(c[1])).join(', ')||'-'));
   }
   delete T.edit[uid];
@@ -67079,12 +67112,18 @@ function _saOutSet(l){try{if(l.length)localStorage.setItem('cq_sa_out',JSON.stri
 function _saKeep(err,rows){
   const k=err?_errKind(err):'net';if(k!=='net'&&k!=='unknown')return;
   const l=_saOutGet(),have=new Set(l.map(x=>x.r.client_id));
-  (rows||[]).forEach(r=>{if(r&&r.client_id&&!have.has(r.client_id)){have.add(r.client_id);l.push({r,n:0});}});_saOutSet(l);
+  const u=_saMe();
+  (rows||[]).forEach(r=>{if(r&&r.client_id&&!have.has(r.client_id)){have.add(r.client_id);l.push({r,n:0,u});}});_saOutSet(l);
 }
+// The signed-in staff account, and the kept lines that are its own (full review 2026-12-22, app51-2): the table stamps
+// user_id when a line lands, so a line kept under one account and sent after another signed in went under the wrong one.
+// Another account's lines wait for it; a line kept before the mark has no account and goes as it did.
+function _saMe(){try{return localStorage.getItem('cq_role_uid')||'';}catch(_){return'';}}
+function _saMine(){const u=_saMe();return _saOutGet().filter(x=>!x.u||!u||x.u===u);}
 async function _saFlush(){
-  if(S._saBusy||!sb||_isOffline()||!_saOutGet().length)return;S._saBusy=true;
+  if(S._saBusy||!sb||_isOffline()||!_saMine().length)return;S._saBusy=true;
   try{
-    for(const w of _saOutGet().slice(0,20)){
+    for(const w of _saMine().slice(0,20)){
       let r;try{r=await sb.from('staff_actions').insert(w.r);}catch(e){r={error:e};}
       const k=r&&r.error?_errKind(r.error):'';if(k==='net')break; // still no way through: kept for the next time
       // in, already there, refused for good, or a fifth failure: off the list
@@ -67983,7 +68022,7 @@ function renderLogs(){
   // Each Load more draws its page too (bug hunt 2026-12-09): the fixed 500 left every line past it undrawn while the count rose.
   list.slice(0,500+Math.max(0,(S._dbLog||[]).length-LOG_PAGE)).forEach(i=>{
     const dk=dayKey(i.ts||0);
-    if(dk!==curDay){curDay=dk;out+=`<div class="lg-day">${dk===todayK?t('logToday'):dk===yestK?t('logYesterday'):dk}</div>`;}
+    if(dk!==curDay){curDay=dk;out+=`<div class="lg-day">${dk===todayK?t('logToday'):dk===yestK?t('logYesterday'):esc(shortDate(dk))}</div>`;}
     const _u=_undoableFor(i),_k=i.cid||(i.id!=null?'id:'+i.id:''),_ci=!_u&&_k&&i.m&&i.m.kind==='checkin'&&i.m.entity==='booking'&&i.m.entity_id;
     const _acct=_personName(i.uid),_opn=i.by==='Staff'?t('byStaff'):i.by==='Guest'?t('byGuest'):(i.by||''),_mm=i.m;
     const _lbl=_mm&&_mm.entity&&_mm.entity_id?`<button type="button" class="lg-label lg-open" data-on-click="${_on("_logOpen",_mm.entity,_mm.entity_id)}">${_bdiRuns(i.label)}</button>`:`<span class="lg-label">${_bdiRuns(i.label)}</span>`;
@@ -68018,6 +68057,7 @@ function renderLogs(){
 const EXPORT_MAX_LINES=5000;
 async function exportLogsCSV(){
   if(S._logCsvBusy)return;S._logCsvBusy=true;
+  const n0=(S._dbLog||[]).length;
   try{
     for(let i=0;i<400&&S._dbLog&&S._dbLog.length&&!S._dbLogEnd&&S._dbLog.length<EXPORT_MAX_LINES;i++){
       if(_dbLogBusy){await new Promise(r=>setTimeout(r,250));continue;} // a first-page read is out: after it
@@ -68032,6 +68072,9 @@ async function exportLogsCSV(){
   const rows=[[t('logsColTime'),t('logsColBy'),t('logAccount'),t('logsColAction'),t('logColRecord'),t('logColRecordId'),t('logColAmount')],...list.map(i=>[fmt(i.ts||0),i.by||'',_personName(i.uid),i.label||'',(i.m&&i.m.entity)||'',(i.m&&i.m.entity_id)||'',i.m&&i.m.amount!=null?i.m.amount:''])];
   _downloadCsv('action_log.csv',rows,t('logsTitle'));
   if(S._dbLog&&S._dbLog.length&&!S._dbLogEnd)toast(t('csvNewestOnly').replace('{0}',String(S._dbLog.length)),'warning');
+  // The pages read for the file are let go (full review 2026-12-22, app51-6): kept, the Log drew some 5,000 lines again
+  // on every search pause and every action logged. Load more reads on from the last line still held.
+  if(n0&&S._dbLog&&S._dbLog.length>n0){S._dbLog=S._dbLog.slice(0,n0);S._dbLogEnd=false;if(S.view==='staff'&&S.staffTab==='history'&&S.histView==='log')renderLogs();}
 }
 
 // ── Customer activity (the owner, 2026-10-04: "a log for all actions done in the website by customers") ──
@@ -68252,6 +68295,8 @@ async function exportCustActivityCSV(){
   const rows=[[t('logsColTime'),t('logsColBy'),t('logsColAction'),t('cactColDetail'),t('cactColSite')],...list.map(r=>[fmt(r.at),r.who||'',_cactLabel(r),_cactDetail(r),r.origin||''])];
   _downloadCsv('customer_activity.csv',rows,t('cactTitle'),list.length);
   if(c.rows.length&&!c.end)toast(t('csvNewestOnly').replace('{0}',String(c.rows.length)),'warning');
+  // the pages read for the file are let go, as the Action Log's (app51-6); Load more reads on from the last line still held
+  if(n0&&c.rows.length>n0){c.rows=c.rows.slice(0,n0);c.end=false;S._cactExport=_cactList();if(document.getElementById('cact-host'))renderCustActivity();}
 }
 
 async function confirmLogUndo(logId){
@@ -68269,7 +68314,8 @@ async function confirmLogUndo(logId){
     // Claimed above so two buttons cannot run one reversal; hand it back if it was refused.
     const v=await item.fn();
     if(v===false||v==='declined'){_back();if(v===false)toast(t('undoFailed'),'error');renderTopbarRight();if(S.staffTab==='history'&&S.histView==='log')renderLogs();return;} // 'declined': staff said no to its question
-    toast(t('toastActionUndone')+item.label);
+    try{_tmbDay(true);}catch(_){} // counted as a reversal, as the topbar's Undo (app51-4)
+    toast(t('undoneMsg'));
   }catch(e){
     _back(); // reversal failed — allow a retry
     toast(t('toastUndoFailedData'),'error');
@@ -68297,7 +68343,7 @@ async function _logUndoCi(key,id,label){
     if(lost)toast(t('errChangedElsewhere'),'warning'); // another desk moved them first; a refusal was said by the write
     if(!done.length){await loadData();return;}
     logAction(`${t('undoUndoCheckin')}: ${label}`,{k:'uncheckin',e:'booking',id:done.join(','),cid:'u:'+key});
-    L[key]=1;toast(t('undoneMsg'));
+    L[key]=1;try{_tmbDay(true);}catch(_){}toast(t('undoneMsg'));
     await loadData();
   }finally{S._luBusy=false;if(S.view==='staff'&&S.staffTab==='history'&&S.histView==='log')renderLogs();}
 }

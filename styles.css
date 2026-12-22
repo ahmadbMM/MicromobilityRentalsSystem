@@ -20154,6 +20154,7 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .rta-chip .rta-rs{width:auto;min-width:0;max-width:100%;min-height:32px;font-size:var(--sf-fs-sm)}
 .rta-x{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:var(--sf-r-pill);background:transparent;color:inherit;cursor:pointer}
 .rta-x:hover{background:rgba(var(--tint-rgb),.1)}
+@media (pointer:coarse){.rta-x{width:40px;height:40px}.rta-chip .rta-rs{min-height:40px}}
 .rta-add{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .rta-add select{min-width:0;max-width:100%}
 .rta-err:empty{display:none}
