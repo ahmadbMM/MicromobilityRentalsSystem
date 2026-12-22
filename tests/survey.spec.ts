@@ -224,41 +224,36 @@ test.describe('@customer:survey the card and the pop-up', () => {
     await expect(popup(page)).toHaveCount(0);
   });
 
-  test('signed out: the sign-in page carries the card and the pop-up; Start leads to sign-in and the survey comes back after', async ({ page }) => {
+  test('signed out: the sign-in page shows no survey card and no pop-up (2026-12-22), whatever the survey says', async ({ context }) => {
+    for (const o of [{}, { audience: 'members' }, { signed_out: false }, { closed: true, outcome: L('A note.') }]) {
+      const page = await context.newPage();
+      const db = newDb({ pub: pub(o) });
+      await rider(page, db, { signedIn: false });
+      await expect.poll(() => calls(db, 'survey_public').length).toBeGreaterThan(0);
+      await page.waitForTimeout(300);
+      await expect(page.locator('.svy-card')).toHaveCount(0);
+      await expect(page.locator('#svy-auth')).toHaveCount(0);
+      await expect(popup(page)).toHaveCount(0);
+      expect(await page.evaluate(`localStorage.getItem('mm_survey_pop:7:device')`)).toBeNull();
+      await page.close();
+    }
+  });
+
+  test('signed out: a survey opened by its link leads to sign-in, and comes back after, without the pop-up on top', async ({ page }) => {
     const db = newDb();
     await rider(page, db, { signedIn: false });
-    await expect(page.locator('#svy-auth .svy-card')).toBeVisible();
-    await expect(page.locator('#svy-auth .svy-card')).toContainText('2 questions · about 1 min'); // not known as a member yet
-    await expect(popup(page)).toBeVisible();
-    expect(JSON.parse(await page.evaluate(`localStorage.getItem('mm_survey_pop:7:device')`)).n).toBe(1);
-    expect(marks(db)).toHaveLength(0); // nobody to mark it for
-    await popup(page).locator('.svy-pop-go').click();
+    await page.evaluate(`_svyOpen()`);
     await expect(box(page).locator('.svy-signin')).toHaveText('Sign in to start');
     expect(calls(db, 'customer_survey')).toHaveLength(0);
     await box(page).locator('.svy-signin').click();
     await expect(box(page)).toHaveCount(0);
     expect(await page.evaluate(`S._svyAfter`)).toBe(true);
-    // signed in: the home paints, and the survey opens by itself, without the pop-up on top
     await page.evaluate(`(()=>{const c={id:'c1',name:'Spec Rider',email:'spec@example.com',phone:'0500000001',session_token:'tok-spec'};localStorage.setItem('cq_session',JSON.stringify(c));S.loggedIn=c;renderLandingAvail();})()`);
     await expect(box(page).locator('.svy-start')).toBeVisible();
     expect(await page.evaluate(`S._svyAfter`)).toBeNull();
     await box(page).locator('.svy-x').click();
     await page.waitForTimeout(300);
     await expect(popup(page)).toHaveCount(0);
-  });
-
-  test('signed out: a survey for members only, or one that says not before sign-in, shows nothing', async ({ page }) => {
-    const db = newDb({ pub: pub({ audience: 'members' }) });
-    await rider(page, db, { signedIn: false });
-    await expect.poll(() => calls(db, 'survey_public').length).toBeGreaterThan(0);
-    await page.waitForTimeout(300);
-    await expect(page.locator('.svy-card')).toHaveCount(0);
-    await expect(popup(page)).toHaveCount(0);
-    db.pub = pub({ signed_out: false });
-    await page.reload();
-    await waitForSb(page);
-    await page.waitForTimeout(300);
-    await expect(page.locator('.svy-card')).toHaveCount(0);
   });
 
   test('a closed survey with its result note: the card says You said, we did and opens the note only', async ({ page }) => {

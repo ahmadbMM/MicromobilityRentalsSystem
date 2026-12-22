@@ -174,13 +174,13 @@ test.describe('@customer:account the T-shirt size field', () => {
 
 test.describe('@staff:satride the T-shirt sizes', () => {
   const people: [string, string][] = [['c1', 'Sara Haddad'], ['c2', 'Omar Aziz'], ['c3', 'Lina Farouk']];
-  const row = (sid: string, n: number, cid: string, name: string) => ({ id: `q${n}`, name, customer_id: cid, phone: '05500000' + n, session_id: sid, session_day: 'Saturday',
-    session_date: sid.slice(0, 10), queue_num: n, status: 'waiting', paid: false, price: 0, registered_at: '2099-01-01T10:00:00Z', approval: 'approved',
+  const row = (sid: string, n: number, cid: string, name: string, st = 'waiting') => ({ id: `q${n}`, name, customer_id: cid, phone: '05500000' + n, session_id: sid, session_day: 'Saturday',
+    session_date: sid.slice(0, 10), queue_num: n, status: st, checked_in_at: st === 'waiting' ? null : '2099-12-26T03:05:00Z', paid: false, price: 0, registered_at: '2099-01-01T10:00:00Z', approval: 'approved',
     type_preference: 'Own', height: 170, ride_group: 'beg', waiver_version: '2026-10-v3' });
   const customers = people.map(([id, name], i) => ({ id, name, email: id + '@example.test', phone: '05500000' + (i + 1), height: 170, created_at: '2026-01-01T00:00:00Z' }));
-  async function boot(page: Page, ask = true) {
+  async function boot(page: Page, ask = true, st: Record<string, string> = {}) {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await stubSupabase(page, { sessions: [sat(SAT, { ask_shirt: ask })], queue_entries: people.map(([c, n], i) => row(SAT, i + 1, c, n)), bikes: [], customers,
+    await stubSupabase(page, { sessions: [sat(SAT, { ask_shirt: ask })], queue_entries: people.map(([c, n], i) => row(SAT, i + 1, c, n, st[c])), bikes: [], customers,
       tags: [], customer_tags: [], staff_options: [], saturday_codes: [], saturday_code_rides: [], saturday_settings: [{ link_only: false }],
       'rpc:staff_sat_marks': { ok: true, riders: [] }, 'rpc:staff_sat_records': [],
       'rpc:staff_shirt_sizes': [{ c: 'c1', s: 'M' }, { c: 'c2', s: null }, { c: 'c3', s: 'XL', g: true }], 'rpc:staff_set_shirt': 'L',
@@ -282,6 +282,64 @@ test.describe('@staff:satride the T-shirt sizes', () => {
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0]).toEqual({ p_customer: 'c2', p_size: 'L' });
     await expect(pop).toHaveCount(0);
+  });
+
+  test('Bookings: the pencil beside the chip opens the size pop-up, and staff change the size there', async ({ page }) => {
+    await boot(page);
+    const sent = rpcBodies(page, 'staff_set_shirt'), got = rpcBodies(page, 'staff_set_shirt_got');
+    await page.evaluate(`S.staffRole='admin';S.queueView='bookings';S.sfSession='${SAT}';S._sfPicked=true;S.sfStatus='all';S.sfShowFinished=true;setStaffTab('queue');renderStaffQueue()`);
+    const ed = page.locator('#tab-queue .queue-table tbody tr[data-id="q1"] .tsz-edb');
+    await expect(ed).toHaveAttribute('aria-label', 'Change T-shirt size · #1 Sara Haddad');
+    await ed.click();
+    const pop = page.locator('#confirm-modal .tsz-pop');
+    await expect(pop).toBeVisible();
+    await expect(pop.locator('.tsz-b.active')).toHaveText('M');
+    // the read after the save answers what the server now holds
+    await page.route(/\/rpc\/staff_shirt_sizes/, (r) => r.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify([{ c: 'c1', s: 'L' }, { c: 'c2', s: null }, { c: 'c3', s: 'XL', g: true }]) }));
+    await pop.locator('.tsz-b', { hasText: /^L$/ }).click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).toEqual({ p_customer: 'c1', p_size: 'L' });
+    await expect(pop).toHaveCount(0);
+    await expect(page.locator('#tab-queue .queue-table tbody tr[data-id="q1"] .tsz-chip')).toHaveText('Shirt L');
+    expect(got).toHaveLength(0); // the pencil does not mark the shirt collected
+  });
+
+  test('the Saturday ride section\'s row has the pencil too', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(`S.staffRole='admin';S._sr2Sub='list';setStaffTab('satride')`);
+    await page.locator('#tab-satride .sr2-row[data-id="q3"] .sr2-l2 .tsz-edb').click();
+    await expect(page.locator('#confirm-modal .tsz-pop .tsz-b.active')).toHaveText('XL');
+  });
+
+  test('the T-shirt report: given by size, and who checked in with no T-shirt yet', async ({ page }) => {
+    await boot(page, true, { c1: 'active', c3: 'done' });
+    await page.evaluate(`S.staffRole='admin';S.sfSession='${SAT}';showPrintReportOptions()`);
+    await page.evaluate(`(() => { window.__tsr = ''; S._rxTap=(h)=>{window.__tsr = h;return true;}; })()`);
+    await page.locator('#print-opts-modal .rpt-tsz').click();
+    await page.waitForFunction(`!!window.__tsr`);
+    await page.setContent(await page.evaluate('window.__tsr') as string);
+    await expect(page.locator('.total-item')).toHaveText([/^1\s*Given$/, /^2\s*Checked in$/, /^1\s*Checked in, no T-shirt yet$/, /^3\s*Booked$/]);
+    const bySize = page.locator('table').nth(0).locator('tbody tr');
+    await expect(bySize).toHaveCount(8); // six sizes, Not set, Total
+    await expect(bySize.nth(2)).toHaveText(/M\s*1\s*0\s*1/);
+    await expect(bySize.nth(4)).toHaveText(/XL\s*1\s*1\s*0/);
+    await expect(bySize.nth(6)).toHaveText(/Not set\s*1\s*0\s*1/);
+    const miss = page.locator('table').nth(1).locator('tbody tr');
+    await expect(miss).toHaveCount(1);
+    await expect(miss).toContainText('Sara Haddad');
+    await expect(miss).toContainText('M');
+    const given = page.locator('table').nth(2).locator('tbody tr');
+    await expect(given).toHaveCount(1);
+    await expect(given).toContainText('Lina Farouk');
+    await expect(given).toContainText('XL');
+  });
+
+  test('no T-shirt report on a ride that does not ask', async ({ page }) => {
+    await boot(page, false);
+    await page.evaluate(`S.staffRole='admin';S.sfSession='${SAT}';showPrintReportOptions()`);
+    await expect(page.locator('#print-opts-modal .rpt-bf')).toBeVisible();
+    await expect(page.locator('#print-opts-modal .rpt-tsz')).toHaveCount(0);
   });
 
   test('a ride that does not ask has no card and no chips, and reads no sizes', async ({ page }) => {

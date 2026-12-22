@@ -127,6 +127,35 @@ test.describe('@staff:tags Tag settings', () => {
     expect(await page.evaluate(`t(_proCoTag('tag_runclub').ck+'CoLabel')`)).toBe('Club');
   });
 
+  // The user, 2026-12-22: "i want the tags page when i click on edit to open a side page not a page below all the tags".
+  test('Edit opens the editor as a side sheet over the list, and Close, Cancel, Escape or another view takes it away', async ({ page }) => {
+    await boot(page, [made('tag_runclub', 'Run club', '#c0392b'), made('tag_book', 'Book club', '#0d9488')], []);
+    await page.evaluate(`S.staffRole='admin';setStaffTab('community');setCommTab('tags')`);
+    const r = page.locator('.am-tag-row', { hasText: 'Run club' });
+    const sheet = page.getByRole('dialog', { name: 'Edit tag' });
+    await menuPick(page, r, 'tg-edit');
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator('#tg-ed #tag-name')).toHaveValue('Run club');
+    await expect(page.locator('#tab-community #tg-ed')).toHaveCount(0); // not under the list any more
+    await sheet.locator('#tag-name').fill('Run club 2');
+    await page.evaluate(`renderCommunity()`); // a redraw of the page keeps what was typed
+    await expect(sheet.locator('#tag-name')).toHaveValue('Run club 2');
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('#tgx-side-host')).toHaveCount(0);
+    await menuPick(page, r, 'tg-edit');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#tgx-side-host')).toHaveCount(0);
+    await page.getByRole('button', { name: /New tag/ }).click();
+    await expect(page.getByRole('dialog', { name: 'New tag' })).toBeVisible();
+    await page.getByRole('dialog', { name: 'New tag' }).getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('#tgx-side-host')).toHaveCount(0);
+    await page.evaluate(`openTagEdit('tag_book')`);
+    await expect(page.getByRole('dialog', { name: 'Edit tag' })).toBeVisible();
+    await page.evaluate(`setCommTab('accounts')`);
+    await expect(page.locator('#tgx-side-host')).toHaveCount(0);
+    expect(await page.evaluate(`S.tagEdit`)).toBeNull();
+  });
+
   test('admins only: front desk is not offered the tag, and cannot change who gives it', async ({ page }) => {
     await boot(page, [made('tag_runclub', 'Run club', '#c0392b', { give: 'admin' }), made('tag_book', 'Book club', '#0d9488')], []);
     await page.evaluate(`S.staffRole='frontdesk'`);
