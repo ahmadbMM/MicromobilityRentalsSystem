@@ -59,3 +59,41 @@ test('the custom amount and discount act on the TOTAL (rental + add-ons)', async
   expect(html).toMatch(/_on_showEditPriceModal_\d+&quot;,\{&quot;@&quot;:&quot;event&quot;\},\{&quot;@&quot;:&quot;this&quot;\},&quot;q1&quot;,8\]/); // the custom save is handed the add-on total to subtract
   expect(html).toMatch(/&quot;q1&quot;,66\.7\]/);   // -10% discount computed off the total (the id handed over JSON-encoded)
 });
+
+// Full review 2026-12-22 (app35-1, app35-3): a cancelled booking gave its add-ons back to stock when it was cancelled, so its
+// Edit payment amount shows them with no steppers and a step moves nothing; and a live booking's step is written only on
+// the list this device read, so a second desk cannot write its older list over the first desk's line.
+test('a cancelled booking\'s add-ons cannot be stepped, and a live step is written on the list the device read', async ({ page }) => {
+  const held = JSON.stringify([{ id: 'g1', qty: 2 }]);
+  await stubSupabase(page, {
+    sessions: [{ id: 's1', day: 'Friday', session_date: '2099-01-09', capacity: 12, status: 'open', created_at: 1, addons: JSON.stringify(['g1']) }],
+    inventory: [{ id: 'g1', name: 'Energy Gel', category: 'EnergyGels', qty: 10, price: 10, low_threshold: 1 }],
+    queue_entries: [
+      { id: 'q1', name: 'Sara', session_id: 's1', session_day: 'Friday', session_date: '2099-01-09', queue_num: 1, status: 'cancelled', paid: false, price: 30, registered_at: '2099-01-09T10:00:00Z', addons: held },
+      { id: 'q2', name: 'Huda', session_id: 's1', session_day: 'Friday', session_date: '2099-01-09', queue_num: 2, status: 'waiting', paid: false, price: 30, registered_at: '2099-01-09T10:01:00Z', addons: held },
+    ],
+  });
+  const patches: string[] = [];
+  page.on('request', (r) => { if (r.method() === 'PATCH' && r.url().includes('/rest/v1/queue_entries')) patches.push(decodeURIComponent(r.url())); });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.waitForFunction('(S.queue||[]).length===2');
+
+  await page.evaluate('showEditPriceModal("q1")');
+  const gone = await page.evaluate('document.getElementById("edit-price-modal").innerHTML') as string;
+  expect(gone).toContain('Energy Gel');
+  expect(gone).not.toContain('_epAddonStep');
+  expect(gone).not.toContain('_epOpenAddons');
+  expect(await page.evaluate('_entryAddonMutate("q1","g1",-1)')).toBe(false);
+  expect(await page.evaluate('_entryAddonMutate("q1","g1",1)')).toBe(false);
+  expect(await page.evaluate('(S.inventory.find(i=>i.id==="g1")||{}).qty')).toBe(10); // no stock moved either way
+  expect(patches).toHaveLength(0);
+
+  expect(await page.evaluate('_entryAddonMutate("q2","g1",1)')).toBe(true);
+  expect(patches).toHaveLength(1);
+  expect(patches[0]).toContain('id=eq.q2');
+  expect(patches[0]).toContain('addons=eq.' + held); // only on the list this device read
+  expect(await page.evaluate('entryAddons(_qGet("q2"))[0].qty')).toBe(3);
+  expect(await page.evaluate('(S.inventory.find(i=>i.id==="g1")||{}).qty')).toBe(9);
+});

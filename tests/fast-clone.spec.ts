@@ -103,4 +103,18 @@ test.describe('@staff:fast-clone Fast clone asks only for a date and a status', 
     expect(r).toMatchObject({ id: '2099-03-11-pw', session_date: '2099-03-11', ride_kind: 'petromin', paid_ride: true, status: 'open' });
     expect(slotsOf(r)).toEqual({ _time: '19:00 - 21:00', _total: 30, _collect: '18:45' });
   });
+
+  // Full review 2026-12-22 (app36-5, app36-2): Copy a week takes the same rule, and neither copy carries a Friday Ride's
+  // "one ride" mark, which is one date's (a clone drops it too).
+  test('Copy a week gives a Petromin night tonight\'s collection time, and no copy keeps a Friday one-ride mark', async ({ page }) => {
+    const FRI = { id: '2099-03-06-fr', day: 'Friday', session_date: '2099-03-06', capacity: 30, status: 'open', created_at: 1, draft: false,
+      event_kind: 'community', ride_kind: 'fri', needs_approval: true,
+      bike_slots: '{"_time":"06:00 - 09:00","_total":30,"_one":1,"_km":{"all":75},"_lvl":{"all":{"t":["int"]}}}' };
+    await staff(page, [PM, FRI]);
+    const w = (await page.evaluate(`_n6sCopyRow(_sessGet('${PM.id}'),7)`)) as Record<string, unknown>;
+    expect(slotsOf(w)).toEqual({ _time: '19:00 - 21:00', _total: 30, _collect: '18:45' });
+    const [c, f] = (await page.evaluate(`[_n6sCopyRow(_sessGet('${FRI.id}'),7),_fcRow(_sessGet('${FRI.id}'),'2099-03-13','open')]`)) as Record<string, unknown>[];
+    expect(slotsOf(c)).toEqual({ _time: '06:00 - 09:00', _total: 30 });
+    expect(slotsOf(f)).toEqual({ _time: '06:00 - 09:00', _total: 30 });
+  });
 });

@@ -56,6 +56,28 @@ test('@staff:dashboard Needs action counts what waits and opens the filtered lis
   await expect(page.locator('#tab-community .ar-tbl tbody tr')).toHaveCount(1);
 });
 
+// Full review 2026-12-22 (app36-1): with two sessions on one day a tile counts one session and opens that session's list.
+test('@staff:dashboard Needs action gives each of today\'s sessions its own tile and opens that session', async ({ page }) => {
+  const S2 = TD + '-b';
+  await stubSupabase(page, { bikes: [], customers, tags, customer_tags: [], staff_options: [], account_followups: [],
+    sessions: [...sessions, { id: S2, day: 'Tuesday', session_date: TD, capacity: 40, status: 'open', created_at: 9, bike_slots: slots('18:00 - 20:00') }],
+    queue_entries: [...queue_entries, { ...row('u1', S2, 1, 'Sara Ali', 'c3', 'waiting'), session_date: TD }, { ...row('u2', S2, 2, 'Omar Saleh', 'c4', 'waiting'), session_date: TD }],
+  });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.waitForFunction(`(S.queue||[]).length===${queue_entries.length + 2}`);
+  await page.evaluate(`setStaffTab('dashboard')`);
+  const tiles = page.locator('#tab-dashboard .dash-needs [data-dna="dnaUnpaid"]');
+  await expect(tiles).toHaveCount(2);
+  await expect(tiles.nth(0)).toContainText('18:00');
+  await expect(tiles.nth(0).locator('strong')).toHaveText('2');
+  await expect(tiles.nth(1)).toContainText('21:00');
+  await expect(tiles.nth(1).locator('strong')).toHaveText('1');
+  await tiles.nth(0).click();
+  await expect.poll(() => page.evaluate('[S.staffTab,S.sfSession,S.sfStatus,S.sfPay].join()')).toBe(`queue,${S2},waiting,pending`);
+});
+
 test('@staff:people At risk lists the regular past their usual gap and adds a follow-up', async ({ page }) => {
   await staff(page);
   await page.evaluate(`setStaffTab('community');setCommTab('atrisk')`);

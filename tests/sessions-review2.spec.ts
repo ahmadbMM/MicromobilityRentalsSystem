@@ -18,6 +18,9 @@ const entry = (id: string, sid: string, n: number, status = 'waiting', extra: Re
   id, session_id: sid, session_date: sid.slice(0, 10), session_day: 'Thursday', queue_num: n, name: `Rider ${n}`,
   phone: '0500000000', type_preference: 'Road', status, price: 100, paid: false, created_at: '2099-01-01T10:00:00Z', ...extra,
 });
+// Owed counts what Bookings' Owing chip counts: riders out or back and still to pay (full review 2026-12-22), so the Owed
+// tests have their unpaid rider back from the ride.
+const OWED = { queue_entries: [entry('e1', '2099-03-03', 1, 'done'), entry('e2', '2099-03-03', 2, 'waiting', { paid: true }), entry('e3', '2099-03-05', 1)] };
 async function open(page: Page, path = '/sessions', fx: Record<string, unknown> = {}) {
   await stubSupabase(page, {
     sessions: SESS,
@@ -37,7 +40,7 @@ const writes = (page: Page, re: RegExp) => {
 
 test.describe('@staff:sessions the Sessions section, second round', () => {
   test('the table takes the attendance and money columns; a free ride shows no money', async ({ page }) => {
-    await open(page, '/sessions/table');
+    await open(page, '/sessions/table', OWED);
     await page.evaluate(`S.sessCols='date,owed,show,money,exp';renderSessions()`);
     const head = page.locator('#tab-sessions .ss-tbl thead');
     await expect(head).toContainText('Owed');
@@ -51,7 +54,7 @@ test.describe('@staff:sessions the Sessions section, second round', () => {
   });
 
   test('the detail\'s Owed figure reads the amount, not its markup', async ({ page }) => {
-    await open(page);
+    await open(page, '/sessions', OWED);
     await page.evaluate(`selectSessionDetail('2099-03-03')`);
     const stats = page.locator('#tab-sessions .n6r-stats');
     await expect(stats).toBeVisible();
