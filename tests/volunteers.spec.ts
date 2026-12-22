@@ -287,6 +287,47 @@ test.describe('@staff:volunteers The Volunteers section', () => {
     await expect(page.locator('#tab-volunteers .vd-sel')).toHaveValue(SID);
   });
 
+  // ── the full review of 2026-12-22 ──
+  test('"Accept all" takes the offers on screen, not every offer of the session', async ({ page }) => {
+    const sent = rpcs(page, 'staff_volunteer_decide');
+    await staff(page, {
+      customers: [...customers, { id: 'c4', name: 'Lina Saleh', phone: '+966500000004', email: 'lina@example.com', created_at: '2026-01-04' }],
+      volunteers: [...volunteers, { customer_id: 'c4', status: 'applied', tags: [], auto_accept: false, created_at: '2026-11-04T10:00:00Z' }],
+      volunteer_shifts: [...shifts, { id: 4, session_id: SID, customer_id: 'c4', status: 'interested', created_at: '2026-11-04T10:00:00Z' }],
+    });
+    await expect(page.locator('#vd-list .vx-pend').getByRole('button', { name: 'Accept all (3)' })).toBeVisible();
+    if (!(await page.locator('#vd-q').isVisible())) await page.locator('[data-srch="vd"] .srch-btn').click(); // folded on a phone
+    await page.locator('#vd-q').fill('saleh');
+    await page.locator('#vd-list .vx-pend').getByRole('button', { name: 'Accept all (2)' }).click();
+    await expect.poll(() => sent.flatMap((x) => x.p_customers as string[]).sort()).toEqual(['c2', 'c4']); // Nora Ali, not shown, is not accepted
+  });
+
+  test('a deleted session is not offered under Opportunities or in the hours form', async ({ page }) => {
+    const gone = { ...session, id: '2099-11-06-xx', session_date: '2099-11-06', day: 'Friday', status: 'deleted' };
+    const old = { ...session, id: '2020-01-03-xx', session_date: '2020-01-03', day: 'Friday', status: 'deleted' };
+    await staff(page, { sessions: [session, gone, old] });
+    await tile(page).getByRole('button', { name: 'Opportunities' }).click();
+    await expect(page.locator(`.vm-row-s[data-sess="${SID}"]`)).toBeVisible();
+    await expect(page.locator('.vm-row-s')).toHaveCount(1);
+    expect(await page.evaluate(`(()=>{const d=document.createElement('div');d.innerHTML=_vmHoursForm('_vmHoursSave',['c1']);return[...d.querySelectorAll('#vm-h-s option')].map(o=>o.value);})()`)).toEqual(['']);
+  });
+
+  test('the exports need the export right, as the applications file does', async ({ page }) => {
+    await staff(page);
+    await roster(page);
+    await page.evaluate(`isAdmin=()=>false;S._myCaps={can_export:false};renderVolunteers()`); // an account that is not an admin, its export right off
+    await page.locator('#tab-volunteers .vx-hacts .rq-more').first().click();
+    await expect(page.getByRole('menuitem', { name: 'Copy numbers' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Export' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.evaluate(`_vmExport();_vbOpen('${SID}')`);
+    await expect(page.locator('.toast, #toast-container').first()).toContainText('cannot export');
+    await expect(page.locator('#vb-count')).toHaveCount(0);
+    await page.evaluate(`S._myCaps={can_export:true};renderVolunteers()`);
+    await page.locator('#tab-volunteers .vx-hacts .rq-more').first().click();
+    await expect(page.getByRole('menuitem', { name: 'Export' })).toBeVisible();
+  });
+
   // ── the 2026-11-06 staff review (migration 20261107130000) ──
   test('"Accept every active volunteer" asks first: how many, a tag, a role; those whose access ended are left out', async ({ page }) => {
     const decide = rpcs(page, 'staff_volunteer_decide');
