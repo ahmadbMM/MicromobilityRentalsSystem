@@ -93,7 +93,7 @@ test('the Saturday check-in asks the type and the group, with Cancel, Waiting an
   const box = page.locator('#checkin-modal .ci-sat');
   await expect(box).toBeVisible();
   await expect(box.locator('.ci-outcomes, #ci-bike, #ci-money')).toHaveCount(0); // no outcomes, no bike field, no money
-  await expect(box.locator('.modal-footer button')).toHaveText(['Close', 'Save, check in later', 'Check in']);
+  await expect(box.locator('.modal-footer button')).toHaveText(['Close', 'Save for later', 'Check in']);
   // Never greyed out in advance (staff round s10, item 6): tapped without a group, the dialog says so and nothing is written
   await expect(box.locator('#ci-confirm')).toBeEnabled();
   await expect(box.locator('#ci-waiting')).toBeEnabled();
@@ -105,15 +105,15 @@ test('the Saturday check-in asks the type and the group, with Cancel, Waiting an
   await box.locator('[data-rg="int"]').click();
   await expect(box.locator('#ci-error')).toHaveText(''); // a group picked clears it
 
-  // Cancel: picks are dropped, nothing written
+  // Close: nothing written; the picks stay on this device as the rider's draft (sc round F06, 2026-12-22)
   await box.locator('[data-rg="beg"]').click();
-  await box.locator('#ci-cancel').click();
+  await box.locator('#ci-close').click();
   await expect(page.locator('#checkin-modal .ci-sat')).toHaveCount(0);
   expect(sent.length).toBe(0);
 
   // Waiting: the type and the group are kept, the rider still waits
   await page.evaluate(`showCheckinModal('a')`);
-  await expect(box.locator('[data-rg="beg"]')).toHaveAttribute('aria-pressed', 'false'); // Cancel kept nothing
+  await expect(box.locator('[data-rg="beg"]')).toHaveAttribute('aria-pressed', 'true'); // the draft came back; still nothing on the server
   await box.locator('[data-rg="int"]').click();
   await box.locator('.ci-opts .toggle-btn', { hasText: /^Hybrid$/ }).click();
   await box.locator('#ci-waiting').click();

@@ -99,7 +99,7 @@ test('staff session with an open check-in: the modal reopens with the bike fille
   await expect.poll(() => page.evaluate(() => localStorage.getItem('mm_active_checkin'))).toBeNull();
 });
 
-test('a bike that is out disables Confirm and names who has it', async ({ page }) => {
+test('a bike that is out names who has it, and Confirm says so on the tap (never greyed out, sc round F11)', async ({ page }) => {
   await stubSupabase(page, fixtures({
     'rpc:staff_resolve_bike': { found: true, bike: { ...BIKE, status: 'in-use' }, rented_to: { name: 'Someone Else', since: '2099-02-10T09:00:00Z' } },
   }));
@@ -113,7 +113,10 @@ test('a bike that is out disables Confirm and names who has it', async ({ page }
   const modal = page.locator('#checkin-modal');
   await expect(modal).toHaveCSS('display', 'flex');
   await expect(modal.locator('#ci-bike-spec')).toContainText('Someone Else');
-  await expect(modal.locator('#ci-confirm')).toBeDisabled();
+  await expect(modal.locator('#ci-confirm')).toBeEnabled();
+  await modal.locator('#ci-confirm').click();
+  await expect(modal.locator('#ci-error')).toContainText('Someone Else');
+  await expect(modal).toHaveCSS('display', 'flex');
 });
 
 test('a database without the RPC: the check-in is refused and said, nothing is written around it (2026-10-04)', async ({ page }) => {

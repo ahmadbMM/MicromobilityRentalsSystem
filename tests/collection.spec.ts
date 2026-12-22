@@ -115,18 +115,21 @@ test.describe('@staff:bookings collection areas', () => {
     expect(await page.evaluate(`_qGet('r1aaaa11').handedAt`)).toBeNull();
   });
 
-  test('the check-in asks a Kids or Any rider\'s collection area and writes it at once; a Hybrid adult is not asked', async ({ page }) => {
+  test('the check-in asks a Kids or Any rider\'s collection area and writes it with the check-in; a Hybrid adult is not asked', async ({ page }) => {
     const calls = await boot(page);
     await page.evaluate(`showCheckinModal('w5eeee55')`);
     const field = page.getByRole('radiogroup', { name: 'Collection area' });
     await expect(field).toBeVisible();
     await expect(page.locator('#checkin-modal')).toContainText('Not chosen yet: the rider shows on both TVs.');
     await field.getByRole('radio', { name: 'Road area' }).click();
-    await expect.poll(() => calls.length).toBe(1);
-    expect(calls[0]).toMatchObject({ p_id: 'w5eeee55', p_area: 'road' });
     await expect(field.getByRole('radio', { name: 'Road area' })).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#checkin-modal')).toContainText("The rider shows on this area's TV.");
-    await page.evaluate(`closeCheckinModal()`);
+    // the pick waits for Confirm like every other choice in the drawer (sc round F07, 2026-12-22)
+    await page.waitForTimeout(200);
+    expect(calls.length).toBe(0);
+    await page.locator('#checkin-modal #ci-confirm').click();
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]).toMatchObject({ p_id: 'w5eeee55', p_area: 'road' });
     // a Hybrid booking at 176 cm collects in its own area: nothing to ask
     await page.evaluate(`_qGet('h2bbbb22').status='waiting';showCheckinModal('h2bbbb22')`);
     await expect(page.locator('#checkin-modal .modal-box')).toBeVisible();
