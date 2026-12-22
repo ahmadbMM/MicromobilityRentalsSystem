@@ -328,7 +328,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     await tab(page).locator('#svs-audience').selectOption('members');
     await tab(page).locator('#svs-closes-at').fill('2026-12-20T21:00');
     await tab(page).locator('#svs-settings-popup').uncheck();
-    await tab(page).locator('#svs-settings-signed-out').uncheck();
+    await expect(tab(page).locator('#svs-settings-signed-out')).toHaveCount(0); // never before sign-in (2026-12-22): no switch
     await tab(page).locator('#svs-settings-card-after').check();
     await tab(page).locator('#svs-settings-outcome-card').check();
     await tab(page).locator('#svs-settings-pop-when').selectOption('after_booking');
@@ -351,7 +351,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     expect(w.url).toContain('id=eq.7');
     expect(w.url).toContain('updated_at=eq.2026-12-01T05:00:00.123456+00:00'); // over the stamp it was read with
     expect(w.body).toMatchObject({ status: 'open', featured: true, audience: 'members', split: true, closes_at: '2026-12-20T18:00:00.000Z',
-      settings: { popup: false, signed_out: false, card_after: true, outcome_card: true, pop_when: 'after_booking', pop_again_days: 7, accent: 'blue', layout: 'page', progress: 'bar', est_min: 3, back: false, autosave: false, allow_edit: true, anonymous: true, goal: 200, min_n: 8, warn_n: 25 } });
+      settings: { popup: false, card_after: true, outcome_card: true, pop_when: 'after_booking', pop_again_days: 7, accent: 'blue', layout: 'page', progress: 'bar', est_min: 3, back: false, autosave: false, allow_edit: true, anonymous: true, goal: 200, min_n: 8, warn_n: 25 } });
     await expect(page.locator('.toast').last()).toContainText('Survey saved: Rider pulse');
     // the next save goes over the NEW stamp; a peer's save meanwhile writes nothing and is said
     db.peer = true;

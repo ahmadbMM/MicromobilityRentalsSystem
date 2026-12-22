@@ -8025,7 +8025,7 @@ function renderAuthModal(){
   document.getElementById('auth-modal').innerHTML=`
   <div class="auth-backdrop">
     <div class="auth-box">
-      ${isLogin?`<div id="mch-auth" class="mch-auth">${_mchCardHtml()}</div><div id="svy-auth" class="svy-auth">${_svyCardHtml()}</div>`:''}
+      ${isLogin?`<div id="mch-auth" class="mch-auth">${_mchCardHtml()}</div>`:''}
       <img class="auth-logo" src="${logoSrc}" alt="MicroMobility">
       <div class="auth-title">${title}</div>
       ${subtitle?`<div class="auth-sub${sw?' has-switch':''}">${subtitle}</div>`:''}
@@ -9800,8 +9800,9 @@ function _mchSignIn(){S._mchAfter=true;if(S.view!=='landing'||S.loggedIn||getSes
 // time it shows for the customers, the survey i am gonna give you is going to include 2 different versions one for community
 // members and the other for the rest"; migration 20261208100000) ─────────────────────────────────────────────────────
 // The landing reads survey_public once a load and, signed in, customer_survey_mine (_svyPubLoad). While a featured survey is
-// open, its card is pinned at the top of the home directly UNDER the collection's (_svyCardHtml) and, when the survey says
-// so, on the sign-in page (#svy-auth; only a survey for everyone). An account outside the audience sees nothing; one that
+// open (status open and past its opening time: survey_public names nothing before), its card is pinned at the top of the
+// home directly UNDER the collection's (_svyCardHtml), for signed-in accounts only: never on the sign-in page, and no
+// pop-up before sign-in (2026-12-22). An account outside the audience sees nothing; one that
 // has answered sees nothing either, or a quiet Thank you (settings.card_after); a kept answer makes the card say Continue.
 // A centred pop-up shows it ONCE per person and survey (_svyPopMaybe: localStorage SVY_POP_KEY:<survey>:<account|device>,
 // with the server's count so another phone does not ask again): on the home, or on "You're booked" (pop_when). It never
@@ -9836,7 +9837,7 @@ function _svyTx(o,def){o=o&&typeof o==='object'?o:{};for(const k of[S.lang==='ar
 function _svyShow(){
   const p=S._svyP;if(!p||_isStaffHost())return'';
   const c=_svySess(),m=S._svyM;
-  if(!c)return p.signed_out!==false&&p.audience==='all'?(p.closed?'note':'new'):'';
+  if(!c)return''; // never before sign-in: no card or pop-up on the sign-in page (the user, 2026-12-22: "hide the survey from the sign in page")
   if(!m||S._svyFor!==String(c.id)||!m.eligible)return'';
   if(p.closed)return'note';
   if(m.state==='done')return p.card_after?'done':'';
@@ -9868,7 +9869,6 @@ function _svyMark(what,id){
 }
 function _svyCardPaint(){
   if(S.view==='landing'){try{renderLandingAvail();}catch(_){}}
-  const a=document.getElementById('svy-auth');if(a)a.innerHTML=_svyCardHtml();
 }
 function _svyHomePaint(){
   _svyCardPaint();_svyPopMaybe();
@@ -9890,7 +9890,7 @@ function _svyAfterMaybe(){
   if(S._svyP&&(id===true||String(id)===String(S._svyP.id))&&!_svyPopGet().n)_svyPopMarkLocal(); // they have met it: no pop-up on top
   _svyOpen(id===true?null:id);return true;
 }
-// Once per person and survey, on the home (or the sign-in page before sign-in) or on "You're booked" (where='booked'), and
+// Once per person and survey, on the home (signed in only) or on "You're booked" (where='booked'), and
 // only when nothing else is up: a gate, a rating, the collection's pop-up. Tried again at the next paint when something was.
 function _svyPopMaybe(where){
   if(_isStaffHost()||_svyAfterMaybe())return;
@@ -37344,7 +37344,7 @@ function _svsSettingsHtml(){
     ${_svsSw('featured',t('svsFeatL'),d.featured,d.featured&&other?t('svsFeatReplace').replace('{0}',_svsTitle(other)):t('svsFeatHint'))}
     <div class="svs-f2">${dt('opens_at','svsOpens')}${dt('closes_at','svsCloses')}</div><p class="am-meta">${esc(t('svsRiyadh'))}</p>
     <div class="svs-f2">${_svsSel('audience',t('svsAudience'),d.audience,Object.keys(SVS_AUD).map(k=>[k,t(SVS_AUD[k])]))}</div>
-    <h3 class="svs-h3">${esc(t('svsSetReach'))}</h3><div class="svs-sws">${_svsSw('settings.popup',t('svsSPopup'),s.popup)}${_svsSw('settings.signed_out',t('svsSSignedOut'),s.signed_out)}${_svsSw('settings.card_after',t('svsSCardAfter'),s.card_after)}${_svsSw('settings.outcome_card',t('svsSOutcome'),s.outcome_card)}</div>
+    <h3 class="svs-h3">${esc(t('svsSetReach'))}</h3><div class="svs-sws">${_svsSw('settings.popup',t('svsSPopup'),s.popup)}${_svsSw('settings.card_after',t('svsSCardAfter'),s.card_after)}${_svsSw('settings.outcome_card',t('svsSOutcome'),s.outcome_card)}</div>
     <div class="svs-f2">${_svsSel('settings.pop_when',t('svsSPopWhen'),s.pop_when,[['home',t('svsPopHome')],['after_booking',t('svsPopBooked')]])}${_svsNumF('settings.pop_again_days',t('svsSPopAgain'),s.pop_again_days,{min:0,max:999})}
       ${_svsSel('settings.accent',t('svsSAccent'),s.accent||'',[['',t('svsAccDefault')],...SVS_ACCENTS.map(k=>[k,t(SVS_ACC[k])])])}</div>
     <h3 class="svs-h3">${esc(t('svsSetPage'))}</h3><div class="svs-f2">${_svsSel('settings.layout',t('svsSLayout'),s.layout,[['steps',t('svsLaySteps')],['page',t('svsLayPage')]])}${_svsSel('settings.progress',t('svsSProgress'),s.progress,[['count',t('svsProgCount')],['bar',t('svsProgBar')],['off',t('svsProgOff')]])}
