@@ -20230,3 +20230,14 @@ body:not(.view-staff) .osd-hero-l{margin-top:4px;font-size:var(--fs-14);opacity:
 .lvl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;}
 .lvl-chips .toggle-btn{display:inline-flex;align-items:center;}
 .lvl-cards{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;}
+/* Release no-shows (sc L03, 2026-12-22): the riders not here, ticked to mark them no-show */
+#confirm-modal .nsr-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow-y:auto;}
+#confirm-modal .nsr-list label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);cursor:pointer;}
+#confirm-modal .nsr-list input{width:20px;height:20px;margin:0;}
+#confirm-modal .nsr-paid{font-weight:600;color:var(--green);font-size:var(--sf-fs-xs);}
+#confirm-modal .nsr-late{color:var(--muted);font-size:var(--sf-fs-xs);}
+#confirm-modal .nsr-head{display:flex;justify-content:flex-end;margin-top:8px;}
+#confirm-modal .nsr-min{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--sf-fs-sm);}
+#confirm-modal .nsr-min input{width:72px;}
+#confirm-modal .nsr-dlg .set-err{font-size:var(--sf-fs-sm);color:var(--red);}
+#confirm-modal .nsr-free{margin:8px 0 0;}

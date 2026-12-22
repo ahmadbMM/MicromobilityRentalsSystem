@@ -13786,5 +13786,18 @@
   "tszGot": "Récupéré",
   "tszNotGot": "Pas encore récupéré",
   "tszGotL": "T-shirt récupéré",
-  "tszGotN": "T-shirts récupérés : {0} sur {1}"
+  "tszGotN": "T-shirts récupérés : {0} sur {1}",
+  "nsrBtn": "Libérer les absents",
+  "nsrTitle": "Libérer les absents · {0}",
+  "nsrWhen": "Commencé à {0} · libération dès {1}",
+  "nsrMinLbl": "Délai de libération pour {0} (minutes après le début)",
+  "nsrEarly": "Avant l’heure de libération : cochez seulement les cyclistes dont vous savez qu’ils ne viendront pas.",
+  "nsrAll": "Tout cocher",
+  "nsrNone": "Tous les inscrits sont là.",
+  "nsrPick": "Cochez les cyclistes qui ne sont pas venus.",
+  "nsrMark": "Marquer {0} absent(s)",
+  "nsrDone": "{0} marqué(s) absent(s).",
+  "nsrFree": "{0} places libres : proposez-les d’abord aux clients sans réservation au comptoir",
+  "nsrFree1": "1 place libre : proposez-la d’abord aux clients sans réservation au comptoir",
+  "nsrWl": "Puis la liste d’attente ({0})"
 }
