@@ -110,6 +110,23 @@ test.describe('@staff:bookings scanner feedback', () => {
     await expect(page.locator('#scan-modal [role="dialog"]')).toBeVisible();
   });
 
+  // Full review 2026-12-22 (app56-1): the camera reads a held ticket every 150 ms and the repeat window counted from the
+  // first read only, so after 2.5 s the same ticket was taken again and the OK turned into "already checked in" with Return.
+  test('an Express ticket still held to the camera is not read a second time', async ({ page }) => {
+    await boot(page, {}, () => localStorage.setItem('cq_scan_express', '1'));
+    await openScanner(page);
+    await page.evaluate(`window.__t0=Date.now();_onScanPayload('MMC-1-aaaa1111')`);
+    await expect.poll(() => page.evaluate(`(_qGet('${A}')||{}).status`)).toBe('active');
+    await expect(banner(page)).toBeEmpty({ timeout: 5000 });
+    // the same frame 2 s and 4 s after the first read (the clock is set, so a slow machine reads the same): each within 2.5 s of the one before it
+    await page.evaluate(`(()=>{const n=Date.now,t0=window.__t0;try{Date.now=()=>t0+2000;_onScanPayload('MMC-1-aaaa1111');Date.now=()=>t0+4000;_onScanPayload('MMC-1-aaaa1111');}finally{Date.now=n;}})()`);
+    await expect(banner(page)).toBeEmpty();
+    await expect(page.locator('#scan-msg')).not.toContainText('already checked in');
+    // out of the frame for 2.5 s, then shown again: read as any ticket of a rider already in
+    await page.evaluate(`(()=>{const n=Date.now,t0=window.__t0;try{Date.now=()=>t0+7000;_onScanPayload('MMC-1-aaaa1111');}finally{Date.now=n;}})()`);
+    await expect(banner(page)).toContainText('already checked in');
+  });
+
   test('a ticket nobody holds is Stop and stays until tapped; the banner never moves the controls', async ({ page }) => {
     await boot(page);
     await openScanner(page);

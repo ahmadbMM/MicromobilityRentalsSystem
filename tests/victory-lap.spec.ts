@@ -490,6 +490,25 @@ test.describe('@staff:bookings Victory Lap', () => {
     expect(pii[0].p_fields).toEqual(expect.arrayContaining(['phone', 'email']));
     expect(pii[0].p_via).toBe('export');
   });
+  // Full review 2026-12-22 (app55-1): the athletes' Excel file skipped the export gate every other file of contacts has.
+  test('an account with Export off gets no athletes file in Excel', async ({ page }) => {
+    const q = [row('r1', { race: 'xd', div: 'op', shirt: 'M', team: 'VL-AAAA' })];
+    const cust = q.map((r) => ({ id: r.customer_id, name: r.name, email: r.id + '@example.com', phone: r.phone }));
+    await stubSupabase(page, { sessions: [vl, jcc], bikes: [], queue_entries: q, customers: cust });
+    const pii: Record<string, unknown>[] = [];
+    await page.route(/\/rest\/v1\/rpc\/staff_pii_reveal/, (r) => { pii.push(r.request().postDataJSON()); return r.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: 'null' }); });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction('getQueue().length>0');
+    let downloads = 0;
+    page.on('download', () => { downloads++; });
+    await page.evaluate(`(async()=>{setStaffTab('queue');S.sfSession='${VL}';await _loadStaffPart('vlap');setStaffRole('frontdesk');S._myCaps={can_export:false};await exportVlXlsx('${VL}',_vrbDefaults('start'));await exportKaminXlsx('${VL}');})()`);
+    await expect(page.locator('.toast').filter({ hasText: /export/i }).first()).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(pii).toHaveLength(0);
+    expect(downloads).toBe(0);
+  });
   // Doubles read as one everywhere (the owner, 2026-10-25): on the roster and in Athletes and teams the partners
   // sit together under one frame whatever their numbers; staff upload a receipt; the receipts PDF carries it.
   test('Doubles partners sit together with a Doubles team mark; staff upload a receipt; the receipts PDF prints it', async ({ page }) => {

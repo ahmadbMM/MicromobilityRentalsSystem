@@ -4035,6 +4035,7 @@ function entryFromDB(e){
     rideDuration:e.ride_duration||null,
     cancelledBy:e.cancelled_by||null, // 'staff' | 'customer' | null when it predates the column
     cancelReason:e.cancel_reason||null,cancelNote:e.cancel_note||null, // why the rider cancelled (a CANCEL_REASONS code; Other's words)
+    removedBike:e.removed_bike||null, // the bike staff had reserved for a waiting rider when the booking was removed (queue_entries.removed_bike, once the database has it)
     removedFrom:e.removed_from||null, // what a removed row was before removal, so Restore can bring it back as that
     walletPaid:Number(e.wallet_paid)||0, // how much of this booking the wallet holds (20261103140000)
     toReserve:!!e.to_reserve, // staff mark: hold a bike for this booking, before one is chosen
@@ -72686,7 +72687,7 @@ function showPrintReportOptions(){
   // re-read each time the builder opens (a runner may have changed theirs), but not again while one for this ride reads
   if(_run&&o.cols.em&&!(S._repEm&&S._repEm.sess===S.sfSession&&!S._repEm.ok&&!S._repEm.err))_repEmLoad(S.sfSession);
 }
-function _closePrintOpts(){S._accDefEdit=null;if(S._rxAuto)S._rxAuto.until=Math.min(S._rxAuto.until,Date.now()+30000);const m=document.getElementById('print-opts-modal');m.style.display='none';m.innerHTML='';} // a builder opened by a Reports card's PDF button (_rp2Run) and closed: by its own button, whose report comes within the 30 seconds, or by Cancel, after which no later report is saved by surprise
+function _closePrintOpts(){S._accDefEdit=null;S._accSeedTag=null;if(S._rxAuto)S._rxAuto.until=Math.min(S._rxAuto.until,Date.now()+30000);const m=document.getElementById('print-opts-modal');m.style.display='none';m.innerHTML='';} // a builder opened by a Reports card's PDF button (_rp2Run) and closed: by its own button, whose report comes within the 30 seconds, or by Cancel, after which no later report is saved by surprise
 
 // ── Account report builder ─────────────────────────────────────────────────
 // The Bookings page's builder, pointed at accounts: pick the columns, filter on every field
@@ -72833,7 +72834,7 @@ function _accSetChart(k,v){_accOpts().charts[k]=v;_accSave();_rbAgain();}
 function _accSetNatTop(v){_accOpts().natTop=Number(v)||0;_accSave();_rbAgain();}
 function _accSetNatIn(k,v){if(_ACC_NAT_IN.some(([x])=>x===v)){_accOpts()[k]=v;_accSave();_rbAgain();}}
 // The one thing a filter pick changes on the dialog: how many accounts are on the list.
-function _accPaintCount(){const el=document.getElementById('acr-count');if(!el)return;const rows=_accRows();el.innerHTML=`${t('acrOnList')}: <span class="rpt-c-text">${rows.length}</span> / ${getCustomers().length}${_acrSpBad(_accOpts())?` <span role="alert">· ${esc(t('spAnErr'))}</span>`:''}`;_accIgPaint(rows);try{_rbPreview('acc');}catch(_){}}
+function _accPaintCount(){const el=document.getElementById('acr-count');if(!el)return;const rows=_accRows();el.innerHTML=`${t('acrOnList')}: <span class="rpt-c-text">${rows.length}</span> / ${getCustomers().length}${_acrSpBad(_accOpts())?` <span role="alert">· ${esc(t('spAnErr'))}</span>`:''}`;_accIgPaint(rows);const sg=document.getElementById('acr-seg');if(sg){sg.textContent=t('segActBtn').replace('{0}',String(rows.length));sg.disabled=!rows.length;}try{_rbPreview('acc');}catch(_){}}
 // The listed accounts' Instagram followers, added up, under the count.
 function _accIgPaint(rows){const el=document.getElementById('acr-ig');if(el)el.innerHTML=_igLineHtml(_igTotal((rows||_accRows()).map(r=>r.c.id)));}
 function _accReset(){if(S._accDefEdit){S._accDefEdit=_accDefaults();S._accDefEdit.fTag=TAG_COMMUNITY;}else{S._accOpts=_accDefaults();_accSave();}showAccountReportOptions();}
@@ -72847,6 +72848,14 @@ function _ksaDayOf(v){const ms=typeof v==='number'?v:Date.parse(v||'');return is
 function _ksaDaysAgo(n){return _ksaDayOf(Date.now()-n*86400000);}
 // Riding history per account, aggregated once from the queue. A "ride" is a booking that
 // reached 'done'; bookings count everything the customer ever made except rows staff removed.
+// The same count asked for again within three seconds, over the same bookings and server figures (one filter pick in the
+// builder asked three times: the count line, the preview's rows and its all-rides share), is answered from the last one.
+let _accStM=null;
+function _accStatsM(){
+  const q=getQueue(),v=S._n6pCsV||0,d=_ksaDaysAgo(0),m=_accStM;
+  if(m&&m.q===q&&m.n===q.length&&m.v===v&&m.d===d&&Date.now()-m.at<3000)return m.st;
+  const st=_accStats();_accStM={q,n:q.length,v,d,at:Date.now(),st};return st;
+}
 function _accStats(){
   const m={};
   const live=['waiting','waitlist','active'];
@@ -73196,7 +73205,7 @@ function _accCells(c,st,o){
 // The rows the report carries, after every filter, in the chosen order.
 function _accRows(){
   const o=_accOpts();
-  const stats=_accStats();
+  const stats=_accStatsM();
   const sinceIso=_ksaDaysAgo; // KSA days, like the session dates they are compared with
   // The pickers list trimmed values (see distinct() in the builder), so the match is on the
   // trimmed value too: "Jeddah " picked as "Jeddah" used to match nobody.
@@ -73469,7 +73478,7 @@ function _accFigure(k,items,type,of){
   return `<section class="rp-fig"><h2>${esc(_accBdTitle(k))}</h2><div class="rp-figrow">${svg?`<div class="rp-figsvg">${svg}</div>`:''}<div class="rp-figtbl">${table}</div></div></section>`;
 }
 function _accBdOn(o){return _ACC_BREAKDOWNS.filter(k=>o.chartsOn[k]&&(!_ACC_SP_BD.includes(k)||_acrSpOk()));}
-function _accBdOf(k,rows){return k==='sports'?_acrSpAthletes(rows):0;}
+function _accBdOf(k,rows){return k==='sports'?_acrSpAthletes(rows):k==='tags'?rows.length:0;} // tags: an account is counted once per tag it holds, so its share is of the listed accounts, as a sport's is of the athletes (full review 2026-12-22, app54-5)
 function _accSelCols(){const o=_accOpts(),all=_accColsAll();const sel=all.filter(c=>o.cols[c.k]);return sel.length?sel:all.filter(c=>c.k==='name');}
 // Every filter the builder offers, in the order the dialog shows them: the option it sets, its
 // label and its choices as [value,label]. One list feeds the dialog, the printed filter line
@@ -73589,7 +73598,7 @@ function showAccountReportOptions(){
       </div>`:`<div class="rpt-acts">
         <button class="btn-primary rpt-w100" data-on-click="${_on("_on_showAccountReportOptions_2",_EV,_EL)}">${ICON_PRINT} ${t('expPdf')}</button>
         <button class="btn-secondary rpt-w100" data-on-click="${_on("_on_showAccountReportOptions_3",_EV,_EL)}">${ICON_EXPORT} ${t('expExcel')}</button>
-        <button class="btn-secondary rpt-w100" data-on-click="${_on("_segFromReport")}"${rows.length?'':' disabled'}>${esc(t('segActBtn').replace('{0}',String(rows.length)))}</button>
+        <button class="btn-secondary rpt-w100" id="acr-seg" data-on-click="${_on("_segFromReport")}"${rows.length?'':' disabled'}>${esc(t('segActBtn').replace('{0}',String(rows.length)))}</button>
         <div class="rpt-pair">
           <button class="btn-secondary rpt-flex1" data-on-click="${_on("_accReset")}">${t('repOptReset')}</button>
           <button class="btn-secondary rpt-flex1" data-on-click="${_on("_closePrintOpts")}">${t('cancelBtn')}</button>
@@ -73660,15 +73669,17 @@ function _accReportHtml(title){
   const nActive=rows.filter(r=>r.st.lastRide&&r.st.lastRide>=yearAgo).length;
   const nActive14=rows.filter(r=>r.st.active14).length;
   const nActive30=rows.filter(r=>r.st.active30).length;
-  const head=cols.map(c=>`<th>${t(c.key)}</th>`).join('');
+  const head=cols.map(c=>`<th>${esc(t(c.key))}</th>`).join(''); // a tag staff made brings its own name as the heading
   const _socCol=k=>SOCIAL_NETS.some(n=>n[0]===k);
   const body=rows.map(r=>`<tr>${cols.map(c=>`<td${c.k==='name'?' class="rp-name"':''}>${_socCol(c.k)&&r.cells[c.k]?`<a href="${_socUrl(c.k,r.cells[c.k])}" target="_blank" rel="noopener noreferrer">${esc(r.cells[c.k])}</a>`:(esc(r.cells[c.k])||'—')}</td>`).join('')}</tr>`).join('')
     ||`<tr><td colspan="${cols.length}" class="rp-empty">—</td></tr>`;
   // Tag breakdown: holders overall, and how many of them are on this list.
   const onList=new Set(rows.map(r=>r.c.id));
+  const _lv=new Map(); // tag id -> [holders, holders on this list], in one pass over the tags given
+  (S.customerTags||[]).forEach(ct=>{if(!_tagActive(ct))return;const a=_lv.get(ct.tag_id)||[0,0];a[0]++;if(onList.has(ct.customer_id))a[1]++;_lv.set(ct.tag_id,a);});
   const tagRows=_tagsShown().filter(tg=>_tgShow(tg,'rep')).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(tg=>{
-    const live=(S.customerTags||[]).filter(ct=>ct.tag_id===tg.id&&_tagActive(ct));
-    return `<tr><td class="rp-name">${esc(_tgName(tg))}</td><td>${live.length}</td><td>${live.filter(ct=>onList.has(ct.customer_id)).length}</td></tr>`;
+    const a=_lv.get(tg.id)||[0,0];
+    return `<tr><td class="rp-name">${esc(_tgName(tg))}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`;
   }).join('');
   void tm;
   // Each active filter as "Label: the choice's label" - the same words the dialog shows.
@@ -73683,7 +73694,7 @@ function _accReportHtml(title){
   // is) against every community member, on any other against every customer.
   const comm=o.fTag===TAG_COMMUNITY;
   const base=comm?getCustomers().filter(c=>_hasTagNow(c.id,TAG_COMMUNITY)):getCustomers();
-  const bst=_accStats(),bs=c=>bst[c.id]||_ACC_EMPTY;
+  const bst=_accStatsM(),bs=c=>bst[c.id]||_ACC_EMPTY;
   const pctTxt=(n,of)=>{const p=n/of*100;return(p>0&&p<1?'<1':String(Math.round(p)))+'%';};
   const pct=(n,of)=>of?t(comm?'acrPctComm':'acrPctAll').replace('{0}',pctTxt(n,of)).replace('{1}',String(of)):'';
   // The list's completed rides as a share of every ride the whole customer database completed, whatever the
@@ -73821,7 +73832,7 @@ function exportSessionExcel(km){
     const rosterRows=riders.map((e,i)=>{
       const phone=e.phone||(e.customerId?((getCustomers().find(x=>x.id===e.customerId)||{}).phone||''):'')||'';
       const n=_ig?_igNum(e.customerId):null;
-      return[i+1,e.name||'',...(_showMem?[t(_isSatMember(e)?'memberYes':'memberNo')]:[]),...(_ptn?[e.partner?[_ptnLabel(e.partner),_ptnCodeName(e),_ptnShirt(e)].filter(Boolean).join(' · '):'']:[]),...(_rc?[_rcSat?(e.rideCode?_satcLabel(e.rideCode):''):_codeTxt(e)]:[]),phone,...(_bike?[e.height||'',typeLabel(resolvedType(e))]:[]),statusOf(e),...(_ig?[n==null?'':n]:[])];
+      return[_rideKind(sess)==='saturday'&&e.queueNum!=null?'#'+e.queueNum:i+1,e.name||'',...(_showMem?[t(_isSatMember(e)?'memberYes':'memberNo')]:[]),...(_ptn?[e.partner?[_ptnLabel(e.partner),_ptnCodeName(e),_ptnShirt(e)].filter(Boolean).join(' · '):'']:[]),...(_rc?[_rcSat?(e.rideCode?_satcLabel(e.rideCode):''):_codeTxt(e)]:[]),phone,...(_bike?[e.height||'',typeLabel(resolvedType(e))]:[]),statusOf(e),...(_ig?[n==null?'':n]:[])];
     });
     const igRows=_igCsvRows(_igTotal(riders.map(e=>e.customerId)),_repOpts().sections);
     _downloadCsv(`roster_${dayLabel(sess.day)}_${sess.session_date||sess.id}.csv`,[headers,...rosterRows,...igRows],'roster '+(sess.session_date||sess.id));
@@ -73838,16 +73849,10 @@ function exportSessionExcel(km){
   const entries=_repKmRows(_repRows(sessId),_km);
   if(!entries.length){toast(t('toastNoExport'),'warning');return;}
   const _emw=_repEmWait(sess);if(_emw){_emw.then(ok=>{if(ok)exportSessionExcel(km);});return;} // the runners' contacts first, then the file
-  const groups=[];
-  const usedIds=new Set();
-  for(const e of entries){
-    if(usedIds.has(e.id))continue;
-    if(e.customerId){
-      const group=entries.filter(x=>x.customerId===e.customerId&&!usedIds.has(x.id));
-      group.forEach(x=>usedIds.add(x.id));
-      groups.push(group);
-    }else{usedIds.add(e.id);groups.push([e]);}
-  }
+  // One row per booking, as the PDF prints them (full review 2026-12-22, app55-2): an account's bookings used to fold
+  // into one row under the first rider's name, contacts and the "top" status, so a parent's two children and their
+  // no-shows were missing from the file.
+  const groups=entries.map(e=>[e]);
   const statusPriority={active:0,waiting:1,done:2,noshow:3,cancelled:4};
   const addonSales=addonSalesFromGroups(groups);
   // Each builder column and the sheet columns it stands for: phone brings the email beside it,
@@ -74818,7 +74823,7 @@ function _vrbPii(o,b,xl){
   return f;
 }
 async function exportVlXlsx(sid,opts){
-  if(!_can('export')){toast(t('capNoExport'),'error');return;}
+  if(!_can('export')){toast(t('capNoExport'),'error');return;} // a file of athletes' contacts: export's gate and its access hours, as every other file (full review 2026-12-22, app55-1)
   if(!opts)_vrbDropStale(sid||S.sfSession);
   const o=opts||_vrbOpts(),d=await _vrbLoad(sid);if(!d)return;
   const b=_vrbBuild(d,o),what=_vrbLabel(o,d.sess),grp=o.group!=='none',sheets=[];
@@ -74864,12 +74869,20 @@ async function printVlReceipts(sid){
   _vrbDropStale(sid||S.sfSession); // the Bookings bar prints without opening the builder: a pick saved for the other race kind goes too
   const o=_vrbOpts(),d=await _vrbLoad(sid);
   if(!d){try{win&&win.close();}catch(_){}return;}
-  const b=_vrbBuild(d,o),s=d.sess,ids=b.rows.filter(r=>r.e.vlReceiptAt).map(r=>r.e.id),img=new Map();
+  const b=_vrbBuild(d,o),s=d.sess,have=b.rows.filter(r=>r.e.vlReceiptAt),img=new Map();
+  // The pictures already read for this session stay in memory (full review 2026-12-22, app55-4): a print after a change of
+  // sort or grouping read every picture from the database again. Only a receipt not held yet, or uploaded again since
+  // (vlReceiptAt), is read; another session, or another staff account on this device, starts empty.
+  let _ck=String(s.id)+'|';try{_ck+=localStorage.getItem('cq_role_uid')||'';}catch(_){}
+  if(!S._vlRc||S._vlRc.k!==_ck)S._vlRc={k:_ck,m:new Map()};
+  const _rc=S._vlRc.m,_at=new Map(have.map(r=>[String(r.e.id),String(r.e.vlReceiptAt)]));
+  const ids=have.filter(r=>{const c=_rc.get(String(r.e.id));return !c||c.at!==String(r.e.vlReceiptAt);}).map(r=>r.e.id);
   for(let i=0;i<ids.length;i+=20){
     let r;try{r=await sb.from('vl_receipts').select('entry_id,img').in('entry_id',ids.slice(i,i+20));}catch(x){r={error:x};}
     if(!r||r.error){toast(t('errConnection'),'error');try{win&&win.close();}catch(_){}return;}
-    (r.data||[]).forEach(x=>{if(/^data:image\/(jpeg|png|webp);base64,/.test(x.img||''))img.set(x.entry_id,x.img);});
+    (r.data||[]).forEach(x=>{if(/^data:image\/(jpeg|png|webp);base64,/.test(x.img||'')&&_at.has(String(x.entry_id)))_rc.set(String(x.entry_id),{at:_at.get(String(x.entry_id)),img:x.img});});
   }
+  have.forEach(r=>{const c=_rc.get(String(r.e.id));if(c&&c.at===String(r.e.vlReceiptAt))img.set(r.e.id,c.img);});
   const cols=b.cols.filter(c=>!['seq','pay','ticket'].includes(c.k));
   const card=(r,u)=>{const e=r.e,pic=img.get(e.id);
     return`<div class="vrc-card"><div class="vrc-name"><bdi>${r.seq}. #${esc(String(e.queueNum||''))} ${esc(r.c.name||e.name||'')}</bdi></div>
@@ -75217,7 +75230,7 @@ async function printPtnReport(sid){
   });
 }
 async function exportPtnXlsx(sid){
-  if(!_can('export')){toast(t('capNoExport'),'error');return;}
+  if(!_can('export')){toast(t('capNoExport'),'error');return;} // as every other file of riders' contacts (full review 2026-12-22, app55-1)
   const o=_prbOpts(),d=await _prbLoad(sid);if(!d)return;
   const b=_prbBuild(d,o),what=_prbTitle(d.sess.id),grp=o.group!=='none',T=_prbTally(b),sheets=[];
   if(o.secs.list||!(o.secs.codes||o.secs.shirts)){
@@ -75526,7 +75539,7 @@ async function doRemove(id){
   // available (only if it is still in-use, so a bike already given back or sent to maintenance
   // stays as it is), otherwise it reads as 'in-use' forever with nothing pointing at it.
   if(bikeIds.length)await _releaseBikes(bikeIds,'remove booking',true);
-  await _noteRemovedFrom(id,prevStatus);
+  await _noteRemovedFrom(id,prevStatus,prevStatus==='waiting'?savedAssigned??null:null);
   // A removal of a row that held a place frees it exactly as a cancellation does, so it hands
   // that place on. Without this the waitlist simply did not move: the place sat empty until
   // somebody else cancelled, and the session ran one short for every removal.
@@ -75543,12 +75556,20 @@ async function doRemove(id){
 // booking, taking a place and its add-on stock again. Written apart from the removal itself
 // and tolerated if refused, so a database without the column still removes; after the first
 // "no such column" answer this device stops asking.
-async function _noteRemovedFrom(id,prev){
+// bike: the bike staff had reserved for a waiting rider (the removal clears the link), kept in removed_bike so History's
+// Restore can give it back as Remove's Undo does (full review 2026-12-22, app56-6). A database without that column yet
+// is written without it, once a page.
+async function _noteRemovedFrom(id,prev,bike){
   if(S._noRemovedFrom)return;
   try{
-    const{error}=await sb.from('queue_entries').update({removed_from:prev}).eq('id',id); // fire-and-forget: tolerated by design (see above) - the removal stands either way
+    let error=null,kept=false;
+    if(!S._noRemovedBike){
+      ({error}=await sb.from('queue_entries').update({removed_from:prev,removed_bike:bike==null?null:String(bike)}).eq('id',id)); // fire-and-forget: tolerated by design (see above) - the removal stands either way
+      if(error&&/removed_bike/i.test(String(error.message||''))){S._noRemovedBike=true;error=null;}else kept=!error;
+    }
+    if(S._noRemovedBike)({error}=await sb.from('queue_entries').update({removed_from:prev}).eq('id',id)); // fire-and-forget: tolerated by design (see above) - the removal stands either way
     if(error&&/removed_from|PGRST204|42703/i.test(((error.code||'')+' '+(error.message||''))))S._noRemovedFrom=true;
-    else if(!error){const e=_qGet(id);if(e)e.removedFrom=prev;}
+    else if(!error){const e=_qGet(id);if(e){e.removedFrom=prev;if(kept)e.removedBike=bike==null?null:String(bike);}}
   }catch(_){}
 }
 // The status Restore brings a removed row back as: what it was (removed_from), or - for a row
@@ -75588,7 +75609,11 @@ async function _doRestoreEntry(id){
     !await askConfirm({title:t('restoreFullTitle'),body:t('restoreFullBody'),confirmLabel:t('restoreBookingBtn'),confirmClass:'btn-muted'}))return;
   // A done, no-show or cancelled row comes back with the bike it had, a record as Remove's Undo keeps it: the removal
   // cleared the link, and a Restore that wrote none lost the ride from every per-bike report for good.
-  const _bk=['done','noshow','cancelled'].includes(restoreStatus)&&!entry.assignedBikeId?await _restoreBikeOf(id):null;
+  // A waiting rider comes back with the bike staff had reserved for them when it is still free, as Remove's Undo gives
+  // it back; taken since, the desk is told (full review 2026-12-22, app56-6).
+  const _rsv=restoreStatus==='waiting'&&entry.removedFrom==='waiting'&&!entry.assignedBikeId&&entry.removedBike?entry.removedBike:null;
+  const _rsvOk=!!_rsv&&_reserveStillFree(_rsv,id);
+  const _bk=_rsvOk?_rsv:['done','noshow','cancelled'].includes(restoreStatus)&&!entry.assignedBikeId?await _restoreBikeOf(id):null;
   // The write first, guarded on the row still being removed, and the log line once it has landed (2026-10-05).
   const _rr=await sb.from('queue_entries').update({status:restoreStatus,queue_num:_restoreNum(entry.sessionId,entry.queueNum,id),...(_bk?{assigned_bike_id:_bk}:{})}).eq('id',id).eq('status','removed').select('id');
   if(_writeErr(_rr,'restore')){await loadData();renderHistory();return;}
@@ -75609,6 +75634,7 @@ async function _doRestoreEntry(id){
   await loadData();
   if(consumes)await _consumeAddonsOnEnter(entry);
   toast(t('toastBookingRestored')); // the button's label read 'Restore' (bug hunt 2026-10-28)
+  if(_rsv&&!_rsvOk)toast(t('errBikeUnavailable'),'warning');
   renderStaffQueue();renderHistory();
 }
 
@@ -76302,7 +76328,7 @@ function _scanTodayTwin(e){
   if(day(e)===today)return null;
   const mine=getQueue().filter(o=>o.id!==e.id&&o.customerId===e.customerId&&day(o)===today&&o.status!=='cancelled'&&o.status!=='removed');
   const pick=rows=>rows.find(o=>o.name===e.name)||rows.slice().sort((a,b)=>(a.queueNum||0)-(b.queueNum||0))[0]||null;
-  return pick(mine.filter(_ciExpected))||pick(mine.filter(o=>o.status==='active'))||pick(mine);
+  return pick(mine.filter(_ciExpected))||pick(mine.filter(o=>o.status==='active')); // not a finished or no-show row: that ticket goes on to its own day's answer and Make an exception (full review 2026-12-22, app56-3)
 }
 function _scanTwinNote(e){return t('scanTwinUsed').replace('{0}',_scanSessLabel(_sessDisp(e.sessionId),e.sessionDate,e.sessionDay));}
 // What a scanned code is, read the same way by the camera and by a scanner gun typing into the roster's
@@ -76378,7 +76404,7 @@ function _onScanPayload(raw){
   const now=Date.now();
   // The same code again within 2.5 s of its last read, or of the camera coming back after a Confirm (_scanBackAt: the
   // memory now outlives a Keep-scanning reopen), or the ticket this device checked in during the last 10 s: let go.
-  if(txt===_scanLastTxt&&(now-_scanLastAt<2500||now-_scanBackAt<2500))return;
+  if(txt===_scanLastTxt&&(now-_scanLastAt<2500||now-_scanBackAt<2500)){_scanLastAt=now;return;} // the window slides: a ticket held to the camera is read once, and again only after 2.5 s out of the frame (Express read it a second time as "already checked in")
   if(_scanOk&&_scanOk.at&&_scanOk.txt&&txt===_scanOk.txt&&now-_scanOk.at<10000)return;
   _scanLastTxt=txt;_scanLastAt=now;_scanCurTxt=txt;
   if(_scmSeen(txt))return; // the way in, a failed scan's clock, the test ticket (sc M01/M02/L02)
@@ -76498,7 +76524,7 @@ function _scanTicket(entry,say){
   if(entry.status==='active'){ // already in: when, what they still owe, and whether they still need a bike
     const at=entry.checkedInAt?_fmtD(new Date(entry.checkedInAt),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}):'';
     // what is owed is the rental and the add-ons, as the roster counts an unpaid rider (2026-10-05);
-    const owe=!entry.paid?Math.max(0,Math.round(((_freeSessIds.has(entry.sessionId)?0:(entry.price??DEFAULT_PRICE))+addonsCost(entryAddons(entry))-_walPaid(entry))*100)/100):0;
+    const owe=_scnOwe(entry);
     _scnHd=owe?t('scnHOwes').replace('{0}',owe):at?t('scnHIn').replace('{0}','\u2068'+at+'\u2069'):'';
     say([t('scanAlreadyIn').replace('{0}',entry.queueNum).replace('{1}',nm),at&&(t('scanInAt').replace('{0}','\u2068'+at+'\u2069')+(entry.checkedInBy?', '+entry.checkedInBy:'')),owe&&t('scanOwes').replace('{0}',owe)].filter(Boolean).join(' · ')+_noteTail(entry),'#ffb347');_scanDetailsPaint(_scanDetailsOf(entry));
     // Return from the scan (the staff review, 2026-11-06, BK06): the return rush at the end of the night; one who owes is
@@ -76553,11 +76579,11 @@ async function _expressRun(entry,say){
   // approved yet, a rider on the waitlist (checking in takes a place: the screen's title says so), a premium bike's deposit to
   // take (none on a ride-group ride, as _confirmCheckinRun takes none there). The scanned rider among them opens the screen.
   const held=m=>_dkYUnappr(m)||m.status==='waitlist'||(_needsBike(s0)&&!_hasRideGroups(s0)&&_ciDepNeed(m,resolvedType(m)||'Any')>0);
-  const ready=party.filter(m=>!held(m)&&(free||m.paid)),owed=party.filter(m=>!held(m)&&!(free||m.paid)),back=party.filter(held);
+  const ready=party.filter(m=>!held(m)&&(free||m.paid||_ownFree(m))),owed=party.filter(m=>!held(m)&&!(free||m.paid||_ownFree(m))),back=party.filter(held); // own bike with no add-ons owes nothing, as Check only and the roster read it
   // The Saturday ride asks each rider's group at check-in (_ciSatRender): when anyone in the party
   // has none yet, the check-in opens and walks the party, rather than letting them in without one.
   const noGroup=_hasRideGroups(s0)&&party.some(m=>!_rgFor(s0,m.rideGroup));
-  if(!ready.length||!(free||entry.paid)||held(entry)||noGroup){
+  if(!ready.length||!(free||entry.paid||_ownFree(entry))||held(entry)||noGroup){
     // The Express lane (L01) checks in only who is ready: the rest go to the Help desk, the reason on the banner.
     if(_scnHelp()&&_scanIsOpen()){
       const why=noGroup?t('scnWhyGroup'):_dkYUnappr(entry)?t('scnHAppr'):entry.status==='waitlist'?t('scnWhyWl'):held(entry)?t('scnWhyDep'):t('scanOwes').replace('{0}',_scnOwe(entry));
@@ -76762,7 +76788,10 @@ async function _deskNoteEdit(id){
   if(v===null||v===undefined)return;
   const nv=String(v).replace(/\s+/g,' ').trim().slice(0,200)||null,prev=e.deskNote||null;
   if(nv===prev)return;
-  if(_writeErr(await sb.from('queue_entries').update({desk_note:nv}).eq('id',id),'desk note'))return;
+  const _dr=await sb.from('queue_entries').update({desk_note:nv}).eq('id',id).select('id');
+  if(_writeErr(_dr,'desk note'))return;
+  // no row back: nothing was written (the booking is gone, or the database turned it away), so nothing is logged or shown as saved, as the visitor switch below
+  if(!Array.isArray(_dr.data)||!_dr.data.length){_writeErr({error:{code:'42501',message:'refused'}},'desk note');_reloadRows([id]).catch(()=>{});return;}
   e.deskNote=nv;S.queue=getQueue().slice();
   logAction(`${t('deskNoteTitle')}: #${e.queueNum??''} ${e.name||''}${nv?' · '+nv:''}`,{k:'note',e:'booking',id});
   toast(t('catSaved'));
@@ -76780,7 +76809,9 @@ async function _leadToggle(id){
     :{title:t('leadUndoQ').replace('{0}',()=>e.name||''),confirmLabel:t('leadMenuOff'),confirmClass:'btn-red'});
   if(!ok)return;
   const v=on?new Date().toISOString().replace(/\.\d+Z$/,'Z'):null;
-  if(_writeErr(await sb.from('queue_entries').update({led_at:v}).eq('id',id),'ride lead'))return;
+  const _lr=await sb.from('queue_entries').update({led_at:v}).eq('id',id).select('id');
+  if(_writeErr(_lr,'ride lead'))return;
+  if(!Array.isArray(_lr.data)||!_lr.data.length){_writeErr({error:{code:'42501',message:'refused'}},'ride lead');_reloadRows([id]).catch(()=>{});return;} // no row back: nothing was written
   e.ledAt=v;S.queue=getQueue().slice();
   logAction(`${t(on?'leadToastOn':'leadToastOff')}: #${e.queueNum??''} ${e.name||''}`,{k:'lead',e:'booking',id});
   toast(t(on?'leadToastOn':'leadToastOff'),'success');
@@ -76827,7 +76858,8 @@ async function _pmVisToggle(id){
 // A thread per booking, community application or learn-to-ride sign-up: who wrote what and when. The rows live
 // in staff_comments (migration 20261023230000), a staff-only table of their own, so nothing a customer reads can
 // carry them. The database stamps the author. Every staffer reads all; a staffer deletes their own, an admin any.
-// The whole table is read when Bookings or Applications paints, at most once a minute, and after each write.
+// Read when Bookings or Applications paints, at most once a minute, and after each write: the whole table every ten
+// minutes, only the new comments in between (_scLoad).
 const SC_COLS='id,created_at,kind,target_id,body,author_id,author_name';
 // @mentions (ui30, item 31; migration 20261201160000): staff_comments.mentions, the staff accounts a comment names. A
 // database without the column is read and written without it, and nobody is offered to mention.
@@ -76863,12 +76895,31 @@ async function _scLoad(){
   S._scBusy=true;S._scAgain=false;
   const gen=S._scGen||0;let changed=false;
   try{
-    let{data,error}=await _pagedAll(()=>sb.from('staff_comments').select(_scCols()).order('created_at').order('id'));
-    if(error&&!S._scNoMen&&_scMenMissing(error)){S._scNoMen=true;({data,error}=await _pagedAll(()=>sb.from('staff_comments').select(SC_COLS).order('created_at').order('id')));} // before 20261201160000
+    // The whole table once, then only what is new (full review 2026-12-22, app56-2): every minute, every thread opened
+    // and every note added read every comment ever written. Between whole reads (ten minutes apart) a read asks for
+    // the rows from the newest one held, and a count of the table (no rows sent) tells a comment deleted on another
+    // desk, or one that landed out of order: then, and only then, the whole table is read again.
+    const have=[];(S._scMap||new Map()).forEach(l=>have.push(...l));
+    const last=have.reduce((m,r)=>String(r.created_at)>m?String(r.created_at):m,'');
+    const delta=!!S._scMap&&!!last&&Date.now()-(S._scFullAt||0)<600000&&!have.some(r=>/^tmp/.test(String(r.id)));
+    const q=(cols,d)=>()=>{const b=sb.from('staff_comments').select(cols);return(d?b.gte('created_at',last):b).order('created_at').order('id');};
+    const read=async d=>{
+      let r=await _pagedAll(q(_scCols(),d));
+      if(r.error&&!S._scNoMen&&_scMenMissing(r.error)){S._scNoMen=true;r=await _pagedAll(q(SC_COLS,d));} // before 20261201160000
+      return r;
+    };
+    let{data,error}=await read(delta),whole=!delta;
+    if(!error&&delta){
+      const by=new Map(have.map(r=>[String(r.id),r]));(data||[]).forEach(r=>by.set(String(r.id),r));
+      let c;try{c=await sb.from('staff_comments').select('id',{count:'exact',head:true});}catch(e){c=null;}
+      if(c&&!c.error&&typeof c.count==='number'&&c.count===by.size)data=[...by.values()];
+      else{({data,error}=await read(false));whole=true;}
+    }
+    if(!error&&whole)S._scFullAt=Date.now();
     if(error){if(_scMissingErr(error))S._scMissing=true;}
     else if((S._scGen||0)!==gen)S._scAgain=true;
     else{
-      const rows=data||[],sig=rows.length+':'+rows.map(r=>r.id).join(',');
+      const rows=(data||[]).slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||(Number(a.id)||0)-(Number(b.id)||0)),sig=rows.length+':'+rows.map(r=>r.id).join(',');
       S._scMissing=false;changed=sig!==S._scSig;S._scSig=sig;_scIndex(rows);
     }
   }catch(e){}
@@ -76980,8 +77031,7 @@ async function _scAdd(){
   if(_writeErr(res,'staff comment')){_scPaint();return;}
   _scTake(o.kind,o.id,body,res);S._scDraft='';
   toast(t('scAdded'),'success');
-  _scRepaint();
-  S._scAt=0;_scLoad();
+  _scRepaint(); // _scTake has asked for the read already: a second one here read the table twice
 }
 async function _scDelete(cid,kind,tid){
   const o=kind?{kind,id:String(tid)}:S._scOpen;if(!o)return; // the account window's notes name their thread; the pop-up's is the one open
@@ -77145,7 +77195,7 @@ async function _sntDel(id){
 async function _incLoad(col,v){
   const o=_inc();let r;
   try{r=await sb.from('booking_incidents').select().eq(col,v).order('happened_at',{ascending:false}).limit(200);}catch(e){r={error:e};}
-  if(!r||r.error){if(_s10Miss(r&&r.error))o.miss=true;return;}
+  if(!r||r.error){if(_s10Miss(r&&r.error))o.miss=true;else o.at.delete(col+'='+v);return;} // a read that failed is asked again at the next paint, not stamped as read for the page's life
   let ch=false;
   for(const[k,x]of o.all)if(String(x[col])===String(v)){o.all.delete(k);ch=true;}
   (r.data||[]).forEach(x=>{o.all.set(String(x.id),x);ch=true;});
