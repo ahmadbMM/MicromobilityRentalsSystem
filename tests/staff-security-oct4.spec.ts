@@ -166,6 +166,52 @@ test.describe('@staff:security sign-out', () => {
   });
 });
 
+// Full review 2026-12-22: what an automatic lock kept was sent by whoever signed in next on the device, under their
+// session: a sale was recorded as theirs. It waits for its own account now, and another account is asked first.
+test.describe('@staff:security work kept by an automatic lock', () => {
+  test('it is not sent under another account until that account says so; the account\'s own new work still goes', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(`setStaffTab('queue');localStorage.setItem('cq_role_uid','u-a');
+      localStorage.setItem('cq_sales_outbox',JSON.stringify([{oid:'o1',kind:'upsert',id:'s1',data:{id:'s1'}}]));`);
+    await page.context().setOffline(true); // nothing can be sent
+    expect(await page.evaluate(`_staffOutboxSettle(false)`)).toBe('keep');
+    expect(JSON.parse(await page.evaluate(`localStorage.getItem('cq_unsent_by')`) as string)).toMatchObject({ uid: 'u-a', sales: ['o1'] });
+    // another account signs in on the device (before the signal is back: coming online flushes at once) and makes a sale of its own
+    const sent = calls(page, /\/rest\/v1\/cashier_sales/);
+    await page.evaluate(`localStorage.setItem('cq_role_uid','u-b')`);
+    await page.context().setOffline(false);
+    await page.evaluate(`(async()=>{
+      const o=JSON.parse(localStorage.getItem('cq_sales_outbox'));o.push({oid:'o2',kind:'upsert',id:'s2',data:{id:'s2'}});localStorage.setItem('cq_sales_outbox',JSON.stringify(o));
+      await _outboxFlush();})()`);
+    expect(sent.map((c) => c.body.id)).toEqual(['s2']);
+    expect(await page.evaluate(`_outbox().map(o=>o.oid)`)).toEqual(['o1']);
+    // asked: Later leaves it, Send now sends it under this account
+    await page.evaluate(`window.__ans=undefined;_unsentAsk().then(v=>{window.__ans=v;});0`);
+    const dlg = page.locator('#confirm-modal');
+    await expect(dlg).toContainText('1 changes not sent yet');
+    await dlg.getByRole('button', { name: 'Later' }).click();
+    await expect.poll(() => page.evaluate(`window.__ans`)).toBe(false);
+    expect(sent.length).toBe(1);
+    await page.evaluate(`window.__ans=undefined;_unsentAsk().then(v=>{window.__ans=v;});0`);
+    await dlg.getByRole('button', { name: 'Send now' }).click();
+    await expect.poll(() => page.evaluate(`window.__ans`)).toBe(true);
+    expect(sent.map((c) => c.body.id)).toEqual(['s2', 's1']);
+    expect(await page.evaluate(`[_outbox().length,localStorage.getItem('cq_unsent_by')]`)).toEqual([0, null]);
+  });
+
+  test('its own account signing in again sends it as before, unasked', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(`setStaffTab('queue');localStorage.setItem('cq_role_uid','u-a');
+      localStorage.setItem('cq_unsent_by',JSON.stringify({uid:'u-a',name:'Spec Staff',sales:['o1'],books:[],dq:[]}));
+      localStorage.setItem('cq_sales_outbox',JSON.stringify([{oid:'o1',kind:'upsert',id:'s1',data:{id:'s1'}}]));`);
+    const sent = calls(page, /\/rest\/v1\/cashier_sales/);
+    await page.evaluate(`_outboxFlush()`);
+    expect(sent.map((c) => c.body.id)).toEqual(['s1']);
+    await page.evaluate(`_staffRoleConfirmed('u-a','admin')`);
+    expect(await page.evaluate(`localStorage.getItem('cq_unsent_by')`)).toBeNull();
+  });
+});
+
 test.describe('@staff:security exports', () => {
   test('a CSV goes through one helper: the link is in the page while clicked, and the export is on record', async ({ page }) => {
     await boot(page);

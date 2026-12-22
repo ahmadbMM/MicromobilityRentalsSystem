@@ -303,7 +303,14 @@ test.describe('@customer:move the hand-over in a browser', () => {
 // hand-over brings back what that browser keeps there (the user, 2026-11-11: "why is the website
 // auto signing out accounts, return them to the same way they were"). Automation never makes the
 // trip, so these tests say they are a person's browser.
-const asPerson = (page: Page) => page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+// The trip by the old address ends on 2027-02-07, ninety days after the move (the page's own date): these specs keep
+// the page's clock before it, so they go on describing the trip after that day.
+const TRIP_END = 1801958400000;
+const asPerson = (page: Page) => page.addInitScript((end) => {
+  Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+  const now = Date.now.bind(Date);
+  Date.now = () => Math.min(now(), end - 1);
+}, TRIP_END);
 const tripsToOld = (page: Page) => {
   const trips: string[] = [];
   page.on('request', (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame() && r.url().startsWith(OLD)) trips.push(r.url()); });
@@ -413,6 +420,21 @@ test.describe('@customer:move a rider who comes to the new address straight', ()
     await waitForSb(page);
     expect(trips).toEqual([]);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cq_session') || '{}').id)).toBe('c2');
+    await page.unrouteAll({ behavior: 'ignoreErrors' }); // the signed-in app still fetching as the page closes
+  });
+
+  test('no trip once the ninety days are over, though it is marked done', async ({ page, baseURL }) => {
+    const onRequest = await middleware();
+    await stubSupabase(page, fixtures);
+    await serveOld(page, onRequest);
+    await serveNew(page, baseURL!);
+    await asPerson(page);
+    await page.addInitScript((end) => { const now = Date.now.bind(Date), by = end + 60000 - now(); Date.now = () => now() + by; }, TRIP_END);
+    const trips = tripsToOld(page);
+    await page.goto(`${NEW}/reserve?lang=ar`);
+    await waitForSb(page);
+    expect(trips).toEqual([]);
+    expect(await page.evaluate(() => [localStorage.getItem('cq_session'), localStorage.getItem('cq_moved_in')])).toEqual([null, '1']);
     await page.unrouteAll({ behavior: 'ignoreErrors' }); // the signed-in app still fetching as the page closes
   });
 

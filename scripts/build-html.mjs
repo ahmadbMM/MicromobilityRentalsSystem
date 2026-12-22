@@ -333,8 +333,8 @@ if (!custHtml.includes('const LANG_PACKS={}')) throw new Error('build: LANG_PACK
 custHtml = custHtml.replace('const LANG_PACKS={}', `const LANG_PACKS=${packMap}`);
 // Without the stamp the prefetch asks for lang/<code>.json with no version, which the service
 // worker then serves cache-first for as long as its cache lives: a stale pack, silently.
-if (!custHtml.includes('<script>try{var _ql=')) throw new Error('build: the <head> language prefetch (__LANG_V) was not found');
-custHtml = custHtml.replace('<script>try{var _ql=', `<script>window.__LANG_V=${packMap};try{var _ql=`);
+if (!custHtml.includes('<script>try{var _ldL;')) throw new Error('build: the <head> language prefetch (__LANG_V) was not found');
+custHtml = custHtml.replace('<script>try{var _ldL;', `<script>window.__LANG_V=${packMap};try{var _ldL;`); // the language itself is read in the <head>, by the stylesheet chooser
 if (!custHtml.includes('var STAFF_LANG_V={};')) throw new Error('build: the staff loader\'s STAFF_LANG_V placeholder is missing (scripts/split-staff.mjs)');
 custHtml = custHtml.replace('var STAFF_LANG_V={};', `var STAFF_LANG_V=${JSON.stringify(staffPackHash)};`);
 split.html = custHtml;
@@ -501,6 +501,17 @@ if (out === beforeCss) throw new Error('build: the page links no app.css?v= to t
 // A staff device's <head> writes the whole styles.css instead of app.css (2026-10-09): the same tag the
 // staff loader asks for, so the loader finds that link and waits on it instead of adding a second one.
 if (!/\/styles\.css\?v=[a-z0-9]+" data-staff-css/.test(out)) throw new Error('build: the <head> staff stylesheet (styles.css?v= data-staff-css) was not found');
+// That <head> test names the staff sections' paths by hand, before any script of the app exists: the list is held to
+// STAFF_PATHS here (full review 2026-12-22: 17 sections added since were missing, so a deep link to one of them on a
+// device with no staff mark blocked on app.css and then loaded all of styles.css on top).
+{
+  const sp = raw.match(/const STAFF_PATHS=\{([^}]+)\}/);
+  const hd = raw.match(/\|\|\/\^\\\/\(\?:([a-z|-]+)\)\(\?:\\\/\|\$\)\/\.test\(location\.pathname\)/);
+  if (!sp || !hd) throw new Error('build: STAFF_PATHS or the <head> staff-path test (_stw) was not found');
+  const want = [...new Set([...[...sp[1].matchAll(/:'([a-z/-]+)'/g)].map((m) => m[1].split('/')[0]), 'community', 'customers'])].sort();
+  const have = [...new Set(hd[1].split('|'))].sort();
+  if (want.join('|') !== have.join('|')) throw new Error(`build: the <head> staff-path test (_stw) and STAFF_PATHS differ: missing ${want.filter((x) => !have.includes(x)).join(', ') || 'none'}; extra ${have.filter((x) => !want.includes(x)).join(', ') || 'none'}`);
+}
 out = out.replace(/\/styles\.css\?v=[a-z0-9]+/g, `/styles.css?v=${cssHash}`);
 // fonts.css the same way. Its ?v= was bumped by hand, and the print windows (receipt, day sheet,
 // billing report) asked for it with none: /fonts/ is cached as immutable for a year, so those

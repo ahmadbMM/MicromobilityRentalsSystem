@@ -103,14 +103,14 @@ test.describe('@customer:rating Care on the rating page', () => {
     await m.locator('.rcx-yn', { hasText: 'Yes' }).click();
     await m.locator('.pg-btn').click();
     const fin = m.locator('.rg-fin');
-    await expect(fin.locator('.rcx-offer')).toHaveText('Book your next ride, we’ll hold a Road for you');
+    await expect(fin.locator('.rcx-offer')).toHaveText('Book your next ride on a Road');
     await expect(fin.locator('.rcx-g')).toHaveAttribute('href', GURL);
     await fin.locator('.rcx-offer').click();
     await expect.poll(() => open(page)).toBe(false);
     expect(await page.evaluate(`[S.custTab,S.regBikeTypes[0],S.regQty]`)).toEqual(['register', 'Road', 1]);
     // the Reserve tab's first step says the same, while nothing is booked ahead and within 14 days of that ride
     await page.evaluate(`S.regStep=1;S.selSession=null;renderRegister()`);
-    await expect(page.locator('#tab-register .rcx-home')).toHaveText('Book your next ride, we’ll hold a Road for you');
+    await expect(page.locator('#tab-register .rcx-home')).toHaveText('Book your next ride on a Road');
   });
 
   test('a regular rated well: no last screen of its own unless the Google link is set, then one line and Done', async ({ page }) => {

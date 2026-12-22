@@ -75,6 +75,22 @@ test('a refusal is written in the row that caused it, survives a repaint, and dr
   await expect(page.locator('.act-err')).toHaveCount(1);
 });
 
+// Full review 2026-12-22: after a tap's own run nothing ties a message to its action, and the control tapped last was
+// taken first: rider A's refusal was written beside rider B's button, tapped meanwhile, and the bar stayed quiet.
+test('a refusal that lands while two actions are at work goes on the bar, not beside the other control', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const w = window as unknown as Record<string, unknown>;
+    const toast = w.toast as (m: string, t?: string) => void;
+    // the refusal lands only once the other action is at work (a fixed wait was outrun by a slow machine's second click)
+    w._tBad = async () => { while (!w._tRuns) await new Promise((r) => setTimeout(r, 50)); await new Promise((r) => setTimeout(r, 100)); toast('The server said no', 'error'); };
+  });
+  await page.locator('#t-bad').click();
+  await page.locator('#t-ok').click(); // tapped meanwhile, and still at work when the refusal lands
+  await expect(page.locator('#toast-container .toast.error:not(.quiet)')).toContainText('The server said no');
+  await expect(page.locator('.act-err')).toHaveCount(0);
+});
+
 test('a refusal in a pop-up is written above its buttons, inside the pop-up', async ({ page }) => {
   await open(page);
   await page.evaluate(() => {

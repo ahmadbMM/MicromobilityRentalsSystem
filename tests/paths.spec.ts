@@ -43,6 +43,8 @@ test.describe('the three lists of addresses agree', () => {
     expect(sw).toEqual(router);
     expect(names(read('scripts/serve.mjs'), /const APP_ROUTE = \/\^\\\/\(\?:([a-z|-]+)\)/)).toEqual(router);
     const staffOnly = [...new Set([...staffPaths, ...legacy])].sort();
+    // the <head> script that picks the stylesheet before the app exists (_stw) names the same staff paths
+    expect(names(app, /\|\|\/\^\\\/\(\?:([a-z|-]+)\)\(\?:\\\/\|\$\)\/\.test\(location\.pathname\)/)).toEqual(staffOnly);
     expect(names(read('functions/_middleware.js'), /const STAFF_ROUTE = \/\^\\\/\(\?:([a-z|-]+)\)/)).toEqual(staffOnly);
     expect(names(read('service-worker.js'), /const STAFF_ROUTE = \/\^\\\/\(\?:([a-z|-]+)\)/)).toEqual(staffOnly);
   });
