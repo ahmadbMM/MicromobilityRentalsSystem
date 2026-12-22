@@ -20263,3 +20263,37 @@ body:not(.view-staff) .osd-hero-l{margin-top:4px;font-size:var(--fs-14);opacity:
 .lvl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;}
 .lvl-chips .toggle-btn{display:inline-flex;align-items:center;}
 .lvl-cards{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;}
+
+/* ── The sc round, roster (2026-12-22): bulk holds, waitlist line, owing, row weight, presence, per minute ── */
+body.view-staff{--rsc-amber-bg:#fff4dc;--rsc-amber-line:#e9b949;--rsc-amber-ink:#6b4709;--rsc-pres-ink:#1e4fa8;}
+html[data-staff-theme="dark"] body.view-staff{--rsc-amber-bg:#33270c;--rsc-amber-line:#8a6a12;--rsc-amber-ink:#fcd34d;--rsc-pres-ink:#93b8ff;}
+/* F09 / C07: the bulk bar's line, on a line of its own under the actions */
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow .rsc-bknote{flex:1 0 100%;order:9;min-width:0;font-size:var(--sf-fs-sm);font-weight:500;color:var(--text);overflow-wrap:anywhere;}
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow .rsc-bknote.rsc-bkheld{color:var(--rsc-amber-ink);}
+@media(min-width:900px){body.view-staff :is(#tab-queue,#tab-waitlist) .rq-bulkrow .rsc-bknote{flex:0 1 auto;margin-inline-start:4px;}}
+/* C07: a waitlisted rider's check-in says so under the title */
+body.view-staff .rsc-wlnote{display:flex;align-items:flex-start;gap:6px;margin:6px 0 2px;padding:6px 10px;border:1px solid var(--rsc-amber-line);border-radius:var(--sf-r-ctl);background:var(--rsc-amber-bg);color:var(--rsc-amber-ink);font-size:var(--sf-fs-sm);font-weight:600;line-height:1.35;}
+body.view-staff .rsc-wlnote .art-ic{flex:none;margin-top:1px;}
+/* C05: the row's one action is the strongest thing on the row (solid, as a primary), above the payment pill's tint */
+html:not([data-staff-theme="booth"]) body.view-staff :is(#tab-queue,#tab-waitlist) .rq-act.btn-green{background:var(--ac-fill);color:var(--acink);border:1px solid var(--ac-fill);font-weight:600;}
+html:not([data-staff-theme="booth"]) body.view-staff :is(#tab-queue,#tab-waitlist) .rq-act.btn-green:hover{background:var(--ac-fill);color:var(--acink);filter:brightness(.92);}
+html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-act.btn-green{background:var(--ac-fill);color:var(--acink);border-color:var(--ac-fill);}
+html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-act.btn-green:hover{background:var(--ac-fill);color:var(--acink);}
+/* C05: on a bike and on the waitlist no longer share one cream: a clear yellow for checked in, a clear orange for the waitlist */
+body.view-staff :is(tr,.q-card).row-waitlist{--rs-bg:#ffecd9;--rs-line:#f9b27a;}
+body.view-staff :is(tr,.q-card).row-active{--rs-bg:#fdf5c4;--rs-line:#e6cf6a;}
+html[data-staff-theme="dark"] body.view-staff :is(tr,.q-card).row-waitlist{--rs-bg:#2e1a0b;--rs-line:#9a4a18;}
+html[data-staff-theme="dark"] body.view-staff :is(tr,.q-card).row-active{--rs-bg:#29250c;--rs-line:#7a6414;}
+body.view-staff :is(tr,.q-card).row-active.row-overdue{--rs-bg:#fde9b0;--rs-line:#e9c46a;} /* an overdue ride stays the deeper amber */
+html[data-staff-theme="dark"] body.view-staff :is(tr,.q-card).row-active.row-overdue{--rs-bg:#3d3010;--rs-line:#8a6a14;}
+/* C10: who has the rider open, a small mark */
+body.view-staff :is(#tab-queue,#tab-waitlist) .n6b-pres.rsc-pres{border:0;padding:0;margin-inline-start:6px;color:var(--rsc-pres-ink);font-weight:500;}
+/* C12: a party's "#3 - #5" keeps its order in Arabic */
+body.view-staff :is(#tab-queue,#tab-waitlist) .queue-num-cell{unicode-bidi:isolate;direction:ltr;}
+/* C06: the header's Undo keeps its word on a phone; only under 360px it is the arrow alone (its name stays for a screen reader) */
+@media(max-width:430px){
+  body.view-staff #topbar .topbar-btn.undo-btn{font-size:var(--staff-fs-sm,var(--sf-fs-sm));padding:0 7px;gap:4px;}
+}
+@media(max-width:359px){
+  body.view-staff #topbar .topbar-btn.undo-btn .rsc-undo-l{display:none;}
+}

@@ -4857,13 +4857,32 @@ within 14 days, gets 14 more days.
   a queued check-in refused because the rider was made a no-show offers "Bring back and check in" in the list (`_n6bDqBack`).
 - **Return from the scan and from Enter** (BK06): a scanned rider on a bike gets Return in the scanner's exception slot; Enter in
   the roster search on a rider on a bike (ticket, number, or a name leaving one) returns them (`_n6bEnterReturn`).
-- **Owing** (BK07): the live bar's last chip, riders on a bike or back tonight still owing and the SAR (`_n6bOwing`); its filter
-  is `S.sfStatus='owing'`.
+- **Owing** (BK07; the sc round C04, 2026-12-22): the live bar's chip, every rider of the night still to pay and the SAR
+  (`_rscOwed`: on a bike or back, `_n6bOwing`, plus riders still expected on a ride dated today; not the waitlist or a request
+  not approved); its tip splits the two. Its filter is `S.sfStatus='owing'`. Notices and the dashboard still count `_n6bOwing`.
 - **Who has a rider open** (BK08): presence on the private topic `staff-desk` (policies on realtime.messages, is_staff() only),
   joined beside staff-ref (`_n6bPresStart` from `setupRefRealtime`, stopped with `_refLiveStop`). Each tab tracks the booking
-  its check-in / edit form / return sheet has open (`_n6bPresSet`); others show `.n6b-pres` on the row and in the drawer
-  (`_ciPaint`). No table, no reads. Before the migration the join is refused and retried slowly. Specs set `S._n6bPres`.
+  its check-in / edit form / return sheet has open (`_n6bPresSet`); others show `.n6b-pres` in the drawer (`_ciPaint`) and,
+  since the sc round (C10), a small mark on the row, "Open on Sara's phone" (`.rsc-pres`, `_rscPresTxt`; a folded party for
+  any of its riders, `_rscPresGrp`). No table, no reads. Before the migration the join is refused and retried slowly. Specs set `S._n6bPres`.
 - `tests/n6-bookings-review.spec.ts`.
+
+## Scanning and check-in round: the roster (2026-12-22)
+- **Bulk Check in holds what Express holds** (F09): `_checkinMany` leaves out a waitlisted rider, a ride-group ride's rider
+  with no group and a premium bike's deposit still to take (`_rscHeldWhy`: 'wl' / 'grp' / 'dep'), returns them as `.held`;
+  `bulkSfCheckin` keeps them ticked, says "3 in · 2 held (deposit, group) · 1 still to pay" on the bar (`S._rscSaid`,
+  `_rscBulkNote`, which says the forecast before the tap too) and opens the first held rider's drawer as a batch walk
+  (`_rscHeldGo`, `S._ciBatch`); the Staff List party's Check in does the same.
+- **A waitlisted rider's drawer** says it gives them a place (and on a full ride that it goes over) under the title
+  (`_rscWlNote`, `.rsc-wlnote`, C07). The drawer and return titles keep "#3 Name" in one `<bdi class="rsc-who">` (C12).
+- **Rows** (C05): the action button is solid (the primary's fill), louder than the payment pill; on a bike (yellow) and waitlist (orange) tints are
+  apart; the place under the status reads "1 of 6 to come" (`rscPos`, with a tip): the place among riders not here yet.
+- **The row's 10 s Undo** stays removed (the owner's D1); the header's Undo keeps its word on a phone down to 360px and its
+  name says what it undoes (C06).
+- **Week grid** (C08): on a ride dated today it is folded even when the device keeps it open for other nights
+  (`_rscTonight`, `_wkGridOn`), until staff open Week on a night (kept as `cq_wk_night`; folding it there forgets both keys).
+  The spec helper's `unlockStaff` sets both keys, as the specs read the grid's cards. **Pace line** (M03): "0.4 a minute now", check-ins in the last 10 min / 10.
+- `tests/sc-roster.spec.ts`.
 
 ## The calling screen (2026-11-18, migration 20261118220500)
 The user's pick of the staff Bookings features: "Now-calling screen. A big-screen mode on a staff device, like Ask's big

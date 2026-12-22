@@ -140,18 +140,21 @@ test.describe('@staff:bookings n6 bookings review', () => {
   test('BK07: the live bar says who owes and how much; a tap lists them', async ({ page }) => {
     await boot(page, { queue_entries: [E1(), row('e2bbbb22', 8, 'Rider Eight', { status: 'done' }), E3(), row('e4dddd44', 10, 'Rider Ten', { status: 'done', paid: true, price: 0 })] });
     const chip = page.locator('#tab-queue .q-lc-owing');
-    await expect(chip).toContainText('2'); // on a bike and back, unpaid; the paid and the free left out
+    // on a bike and back, unpaid, and (the sc round C04, 2026-12-22) the rider still expected tonight who has not paid;
+    // the paid and the free left out
+    await expect(chip).toContainText('3');
     await expect(chip).toContainText('Owing');
-    await expect(chip).toContainText('115');
+    await expect(chip).toContainText('172.5');
+    await expect(chip).toHaveAttribute('title', '2 on a bike or back, 1 not here yet');
     await chip.click();
     expect(await page.evaluate('S.sfStatus')).toBe('owing');
-    await expect(page.locator('#tab-queue').locator('.queue-table tbody tr, .q-card')).toHaveCount(2);
+    await expect(page.locator('#tab-queue').locator('.queue-table tbody tr, .q-card')).toHaveCount(3);
   });
 
   test('BK08: a rider another staff member has open says so on the row and in the drawer', async ({ page }) => {
     await boot(page);
     await page.evaluate(`S._n6bPres=new Map([['e1aaaa11',['Sara']]]);renderStaffQueue();showCheckinModal('e1aaaa11')`);
-    await expect(page.locator('#tab-queue .n6b-pres').first()).toContainText('Sara has this rider open');
+    await expect(page.locator('#tab-queue .n6b-pres').first()).toContainText('Open on Sara’s phone'); // a small mark on the row (the sc round, C10)
     await expect(page.locator('#checkin-modal .n6b-pres-dlg')).toContainText('Sara has this rider open');
   });
 });

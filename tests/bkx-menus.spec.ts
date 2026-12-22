@@ -161,7 +161,7 @@ test.describe('@staff:bookings bkx the header menu, labels and the Bike column',
     await expect(bar.locator('#bulk-return')).toHaveText('Return bikes 1');
     await expect(bar.locator('#bulk-noshow')).toHaveText('No-show 1');
     await expect(bar.locator('#bulk-move')).toHaveText(/^Move \d$/);
-    await expect(bar).not.toContainText('(');
+    expect((await bar.locator('button').allTextContents()).join(' ')).not.toContain('('); // the buttons; the held line under them may say "(waitlist)" (the sc round)
   });
 
   test('the Bike column shows only when a rider on show holds a bike; no hidden placeholder column', async ({ page, isMobile }) => {

@@ -125,8 +125,8 @@ test.describe('@staff:bookings Bookings in colour', () => {
       // reset every state but a no-show to the card's white, so checked-in and completed rows read white with a 3px edge.
       ['Bike Held', 'row-reserved', 'rgb(251, 245, 249)', 'st-reserved'],
       ['To Hold', 'row-toreserve', 'rgb(252, 244, 255)', 'st-toreserve'],
-      ['Waitlisted Rider', 'row-waitlist', 'rgb(255, 246, 235)', 'st-waitlist'],
-      ['On The Bike', 'row-active', 'rgb(255, 250, 235)', 'st-active'],
+      ['Waitlisted Rider', 'row-waitlist', 'rgb(255, 236, 217)', 'st-waitlist'], // the sc round (C05): a clear orange, apart from on a bike
+      ['On The Bike', 'row-active', 'rgb(253, 245, 196)', 'st-active'], // a clear yellow
       ['Done Paid', 'row-done-paid', 'rgb(238, 252, 243)', 'st-done'],
       ['Done Unpaid', 'row-done', 'rgb(238, 252, 243)', 'st-done'],
       ['No Show Rider', 'row-noshow-cancel', 'rgb(254, 242, 242)', 'st-noshow'],
@@ -177,7 +177,7 @@ test.describe('@staff:bookings Bookings in colour', () => {
   test('on a phone the whole card takes its state’s colour, with no state edge', async ({ page }) => {
     await bookings(page, 390);
     const card = (name: string) => `#tab-queue .queue-mobile-view .q-card:has-text("${name}")`;
-    for (const [name, colour] of [['Waiting Rider', 'rgb(255, 255, 255)'], ['On The Bike', 'rgb(255, 250, 235)'], ['Done Paid', 'rgb(238, 252, 243)'], ['No Show Rider', 'rgb(254, 242, 242)']]) {
+    for (const [name, colour] of [['Waiting Rider', 'rgb(255, 255, 255)'], ['On The Bike', 'rgb(253, 245, 196)'], ['Done Paid', 'rgb(238, 252, 243)'], ['No Show Rider', 'rgb(254, 242, 242)']]) {
       expect(await bg(page, card(name)), name).toBe(colour);
       expect(await page.locator(card(name)).first().evaluate((el) => getComputedStyle(el).boxShadow), name).not.toContain('inset');
     }

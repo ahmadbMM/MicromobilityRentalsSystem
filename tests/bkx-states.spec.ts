@@ -83,7 +83,8 @@ test.describe('@staff:bookings bkx states', () => {
     await tick(page, 'w3');
     const bar = page.locator('#tab-queue > #q-bulk');
     await expect(bar).toBeVisible();
-    expect((await bar.boundingBox())!.height).toBeLessThan(64);
+    const note = await bar.locator('.rsc-bknote').boundingBox(); // the line under the actions (the sc round: who is held, who still owes)
+    expect((await bar.boundingBox())!.height - (note ? note.height + 6 : 0)).toBeLessThan(64);
     await expect(page.locator('#sf-search-input')).toBeVisible();
     await expect(bar.getByRole('button', { name: 'Check in' })).toBeVisible();
     await expect(bar.locator('#bulk-noshow')).toBeHidden();

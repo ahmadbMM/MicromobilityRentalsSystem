@@ -65,7 +65,7 @@ test.describe('@staff:bookings the look pass on Bookings', () => {
     await bookings(page);
     const bg = (name: string) => css(page, `${tr(name)} td:nth-child(3)`, 'background-color');
     expect(await bg('Waiting Rider')).toBe('rgb(255, 255, 255)');
-    expect(await bg('Fresh Ride')).toBe('rgb(255, 250, 235)');
+    expect(await bg('Fresh Ride')).toBe('rgb(253, 245, 196)'); // the sc round (C05): a clear yellow
     expect(await bg('Done Rider')).toBe('rgb(238, 252, 243)');
     await expect(page.locator(tr('Long Ride'))).toHaveClass(/\brow-overdue\b/);
     await expect(page.locator(tr('Fresh Ride'))).not.toHaveClass(/\brow-overdue\b/);
@@ -74,12 +74,13 @@ test.describe('@staff:bookings the look pass on Bookings', () => {
     expect(await css(page, `${tr('Fresh Ride')} td:first-child`, 'box-shadow')).not.toContain('inset');
   });
 
-  test('green is for actions: the row action is tonal, heights and sort headers are ink; pills are round', async ({ page }) => {
+  test('green is for actions: the row action is solid, heights and sort headers are ink; pills are round', async ({ page }) => {
     await bookings(page);
     const act = `${tr('Waiting Rider')} .rq-act`;
     await expect(page.locator(act)).toHaveText('Check in');
-    expect(await css(page, act, 'background-color')).not.toBe('rgb(12, 122, 61)');
-    expect(await css(page, act, 'color')).toBe('rgb(12, 122, 61)');
+    // the sc round (C05, 2026-12-22): the row's one action is the loudest thing on the row, solid as a primary
+    expect(await css(page, act, 'background-color')).not.toBe('rgba(0, 0, 0, 0)');
+    expect(await css(page, act, 'color')).not.toBe('rgb(12, 122, 61)');
     expect(await css(page, '#tab-queue .q-height', 'color')).toBe('rgb(17, 21, 18)');
     expect(parseFloat(await css(page, '#tab-queue .queue-table .pay-toggle.pending', 'border-top-left-radius'))).toBeGreaterThan(100);
     await expect(page.locator('#tab-queue .queue-table-desktop-wrap thead')).toContainText('Bike type');
