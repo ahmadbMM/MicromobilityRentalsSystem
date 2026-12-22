@@ -184,7 +184,7 @@ test.describe('@staff:bookings round s10b: night checklists', () => {
     await expect(dlg.locator('.ck-tick')).toHaveCount(6);                      // with Crew set (Tonight's crew, 2026-11-18)
     await expect(dlg.locator('.ck-prog')).toHaveText('0 of 6 done');
     await expect(dlg.locator('.ck-li').filter({ hasText: 'Bike prep done' }).getByRole('button', { name: 'Bike prep' })).toBeVisible();
-    await expect(dlg.locator('.ck-li').filter({ hasText: 'Scanner phone' }).getByRole('button', { name: 'Test the scanner' })).toBeVisible();
+    await expect(dlg.locator('.ck-li').filter({ hasText: 'Scanner phone' }).getByRole('button', { name: 'Check this phone' })).toBeVisible();
     await dlg.getByRole('checkbox', { name: 'Helmets out' }).click();
     await expect(dlg.locator('.ck-prog')).toHaveText('1 of 6 done');
     expect(sent[0].body).toEqual({ session_id: 's0', list: 'open', item_key: 'helmets_out' });

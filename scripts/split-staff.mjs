@@ -602,6 +602,9 @@ export const STAFF_PARTS = {
   reports: ['_rxView', 'renderReports'],
   // 2026-11-11 (staff round s10, D11): the Door role's locked scan screen (a Door account signs in to it; nobody else fetches it)
   door: ['_doorEnter', '_doorPaint', '_doorScanned'],
+  // 2026-12-22 (scanning and check-in round, L02/M04): Check this phone (Settings > This device, the opening checklist) and a
+  // ride's desk report (Reports); the way-in marks and the failed-scan log they read stay in the core with the scanner
+  measure: ['_scmChkOpen', '_scmRepOpen'],
 };
 // ── Parts inside a part (2026-11-11, staff round s10 item 47) ─────────────────────────────────────
 // People's code was a quarter of every part (community: 474 KB raw, 135 KB gzipped), all of it fetched to

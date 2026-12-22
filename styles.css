@@ -12528,6 +12528,21 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-community,#tab-customers,
 #desk-sheet .chrome-dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
 #desk-sheet .chrome-dact button{min-height:44px;}
 #desk-sheet .dk-sheet-body{overflow-y:auto;margin-bottom:16px;display:flex;flex-direction:column;gap:12px;}
+/* Check this phone (sc L02, 2026-12-22): one line per check, a mark, its words and its button; the test code under it */
+#desk-sheet .scm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+#desk-sheet .scm-li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);}
+#desk-sheet .scm-li .art-ic{flex:0 0 auto;}
+#desk-sheet .scm-ok .art-ic{color:var(--green);}
+#desk-sheet .scm-no{border-color:var(--red);}
+#desk-sheet .scm-no .art-ic{color:var(--red);}
+#desk-sheet .scm-w .art-ic{color:var(--muted);}
+#desk-sheet .scm-l{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+#desk-sheet .scm-l b{font-size:var(--sf-fs-md);font-weight:600;}
+#desk-sheet .scm-l small{font-size:var(--sf-fs-sm);color:var(--muted);}
+#desk-sheet .scm-li .btn-sm{flex:0 0 auto;min-height:44px;}
+#desk-sheet .scm-qr{display:flex;align-items:center;gap:12px;}
+#desk-sheet .scm-qr small{font-size:var(--sf-fs-sm);color:var(--muted);}
+#tab-settings .set-scm{display:inline-flex;align-items:center;gap:6px;margin:4px 0 12px;min-height:44px;}
 #desk-sheet .dk-sheet-muted{font-size:var(--sf-fs-sm);color:var(--muted);font-weight:600;}
 #desk-sheet .eon-sec{padding:10px 14px;background:var(--s3);border-radius:var(--r-md,var(--sf-r-ctl));}
 #desk-sheet .eon-h{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;margin-bottom:6px;}
