@@ -13782,5 +13782,9 @@
   "tgcFreeBikesRow": "Gratis: alquiler de bici",
   "cpkSearchNat": "Buscar un país",
   "cpkSearchCc": "Buscar un país o un prefijo",
-  "cpkNoMatch": "Ningún país coincide"
+  "cpkNoMatch": "Ningún país coincide",
+  "tszGot": "Recogida",
+  "tszNotGot": "Aún no recogida",
+  "tszGotL": "Camiseta recogida",
+  "tszGotN": "Camisetas recogidas: {0} de {1}"
 }

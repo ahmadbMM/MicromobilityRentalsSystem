@@ -183,7 +183,8 @@ test.describe('@staff:satride the T-shirt sizes', () => {
     await stubSupabase(page, { sessions: [sat(SAT, { ask_shirt: ask })], queue_entries: people.map(([c, n], i) => row(SAT, i + 1, c, n)), bikes: [], customers,
       tags: [], customer_tags: [], staff_options: [], saturday_codes: [], saturday_code_rides: [], saturday_settings: [{ link_only: false }],
       'rpc:staff_sat_marks': { ok: true, riders: [] }, 'rpc:staff_sat_records': [],
-      'rpc:staff_shirt_sizes': [{ c: 'c1', s: 'M' }, { c: 'c2', s: null }, { c: 'c3', s: 'XL' }], 'rpc:staff_set_shirt': 'L' });
+      'rpc:staff_shirt_sizes': [{ c: 'c1', s: 'M' }, { c: 'c2', s: null }, { c: 'c3', s: 'XL', g: true }], 'rpc:staff_set_shirt': 'L',
+      'rpc:staff_set_shirt_got': true });
     await unlockStaff(page);
     await page.goto('/');
     await waitForSb(page);
@@ -197,7 +198,68 @@ test.describe('@staff:satride the T-shirt sizes', () => {
     await expect(tr('q1')).toHaveText('Shirt M');
     await expect(tr('q2')).toHaveText('Shirt ?');
     await expect(tr('q2')).toHaveClass(/tsz-nil/);
-    await expect(tr('q3')).toHaveText('Shirt XL');
+    await expect(tr('q3')).toHaveText('Shirt XL Collected');
+    await expect(tr('q3')).toHaveClass(/tsz-got/);
+  });
+
+  test('Bookings: a tap on the chip marks the T-shirt collected, and again unmarks it', async ({ page }) => {
+    await boot(page);
+    const sent = rpcBodies(page, 'staff_set_shirt_got');
+    await page.evaluate(`S.staffRole='admin';S.queueView='bookings';S.sfSession='${SAT}';S._sfPicked=true;S.sfStatus='all';S.sfShowFinished=true;setStaffTab('queue');renderStaffQueue()`);
+    const chip = () => page.locator('#tab-queue .queue-table tbody tr[data-id="q1"] .tsz-chip');
+    await expect(chip()).toHaveAttribute('aria-pressed', 'false');
+    await chip().click();
+    await expect(chip()).toHaveClass(/tsz-got/);
+    await expect(chip()).toHaveText('Shirt M Collected');
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).toEqual({ p_session: SAT, p_customer: 'c1', p_got: true });
+    await chip().click();
+    await expect(chip()).not.toHaveClass(/tsz-got/);
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1]).toEqual({ p_session: SAT, p_customer: 'c1', p_got: false });
+  });
+
+  test('a failed save puts the chip back', async ({ page }) => {
+    await boot(page);
+    await page.route(/\/rpc\/staff_set_shirt_got/, (r) => r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ message: 'nope' }) }));
+    await page.evaluate(`S.staffRole='admin';S.queueView='bookings';S.sfSession='${SAT}';S._sfPicked=true;S.sfStatus='all';S.sfShowFinished=true;setStaffTab('queue');renderStaffQueue()`);
+    const chip = page.locator('#tab-queue .queue-table tbody tr[data-id="q1"] .tsz-chip');
+    await chip.click();
+    await expect(chip).not.toHaveClass(/tsz-got/);
+  });
+
+  test('the Saturday ride section counts the collected shirts, and the opened row and the size pop-up mark one', async ({ page }) => {
+    await boot(page);
+    const sent = rpcBodies(page, 'staff_set_shirt_got');
+    await page.evaluate(`S.staffRole='admin';S._sr2Sub='list';setStaffTab('satride')`);
+    const card = page.locator('#tab-satride .sr2-card-tsz');
+    await expect(card.locator('.tsz-got-n')).toHaveText('T-shirts collected: 1 of 3');
+    // a wide screen: the chip on the row's second line is the switch
+    const chip = () => page.locator('#tab-satride .sr2-row[data-id="q2"] .sr2-l2 .tsz-chip');
+    await chip().click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).toEqual({ p_session: SAT, p_customer: 'c2', p_got: true });
+    await expect(card.locator('.tsz-got-n')).toHaveText('T-shirts collected: 2 of 3');
+    await expect(chip()).toHaveClass(/tsz-got/);
+    // a phone: the opened row has a T-shirt collected button beside the size
+    await page.setViewportSize({ width: 390, height: 844 });
+    const row = page.locator('#tab-satride .sr2-row[data-id="q2"]');
+    await row.locator('.sr2-nm').click();
+    const btn = row.locator('.tsz-gotb');
+    await expect(btn).toHaveText('T-shirt collected');
+    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    await btn.click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1]).toEqual({ p_session: SAT, p_customer: 'c2', p_got: false });
+    await expect(page.locator('#tab-satride .sr2-row[data-id="q2"] .tsz-gotb')).toHaveAttribute('aria-pressed', 'false');
+    // the size pop-up carries the same switch
+    await page.locator('#tab-satride .sr2-row[data-id="q2"] .tsz-rowb').click();
+    const pop = page.locator('#confirm-modal .tsz-pop');
+    await expect(pop.locator('.tsz-pop-got')).toHaveAttribute('aria-pressed', 'false');
+    await pop.locator('.tsz-pop-got').click();
+    await expect.poll(() => sent.length).toBe(3);
+    expect(sent[2]).toEqual({ p_session: SAT, p_customer: 'c2', p_got: true });
+    await expect(pop.locator('.tsz-pop-got')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('the Saturday ride section counts the sizes, lists who has none by first name, and staff set one', async ({ page }) => {

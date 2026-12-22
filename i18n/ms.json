@@ -13782,5 +13782,9 @@
   "tgcFreeBikesRow": "Percuma: sewa basikal",
   "cpkSearchNat": "Cari negara",
   "cpkSearchCc": "Cari negara atau kod",
-  "cpkNoMatch": "Tiada negara yang sepadan"
+  "cpkNoMatch": "Tiada negara yang sepadan",
+  "tszGot": "Sudah diambil",
+  "tszNotGot": "Belum diambil",
+  "tszGotL": "Baju-T sudah diambil",
+  "tszGotN": "Baju-T diambil: {0} daripada {1}"
 }

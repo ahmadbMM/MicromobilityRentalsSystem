@@ -13782,5 +13782,9 @@
   "tgcFreeBikesRow": "Gratuit : location de vélo",
   "cpkSearchNat": "Rechercher un pays",
   "cpkSearchCc": "Rechercher un pays ou un indicatif",
-  "cpkNoMatch": "Aucun pays correspondant"
+  "cpkNoMatch": "Aucun pays correspondant",
+  "tszGot": "Récupéré",
+  "tszNotGot": "Pas encore récupéré",
+  "tszGotL": "T-shirt récupéré",
+  "tszGotN": "T-shirts récupérés : {0} sur {1}"
 }

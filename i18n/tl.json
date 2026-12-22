@@ -13782,5 +13782,9 @@
   "tgcFreeBikesRow": "Libre: upa ng bisikleta",
   "cpkSearchNat": "Maghanap ng bansa",
   "cpkSearchCc": "Maghanap ng bansa o code",
-  "cpkNoMatch": "Walang tumugmang bansa"
+  "cpkNoMatch": "Walang tumugmang bansa",
+  "tszGot": "Nakuha na",
+  "tszNotGot": "Hindi pa nakukuha",
+  "tszGotL": "Nakuha na ang T-shirt",
+  "tszGotN": "Mga T-shirt na nakuha: {0} sa {1}"
 }

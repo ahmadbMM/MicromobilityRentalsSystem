@@ -13782,5 +13782,9 @@
   "tgcFreeBikesRow": "मुफ़्त: साइकिल किराया",
   "cpkSearchNat": "देश खोजें",
   "cpkSearchCc": "देश या कोड खोजें",
-  "cpkNoMatch": "कोई देश मेल नहीं खाता"
+  "cpkNoMatch": "कोई देश मेल नहीं खाता",
+  "tszGot": "ले ली",
+  "tszNotGot": "अभी नहीं ली",
+  "tszGotL": "टी-शर्ट ले ली",
+  "tszGotN": "ली गई टी-शर्ट: {1} में से {0}"
 }

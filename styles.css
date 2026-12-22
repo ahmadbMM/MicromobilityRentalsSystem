@@ -7246,6 +7246,14 @@ body.view-staff .ca-link{padding-block:4px;margin-block:-4px;} /* 24x24 hit area
 .rg-chip{display:inline-block;min-width:30px;text-align:center;padding:2px 7px;border-radius:var(--sf-r-pill,var(--sf-r-pill));font-size:var(--sf-fs-xs);font-weight:600;letter-spacing:0;text-transform:none;border:1px solid rgba(var(--green-rgb),.35);color:var(--green);background:rgba(var(--green-rgb),.08)}
 .tsz-chip{display:inline-block;margin-inline-start:4px;padding:2px 7px;border-radius:var(--sf-r-pill,var(--sf-r-pill));font-size:var(--sf-fs-xs);font-weight:600;border:1px solid var(--sf-line2,var(--border));color:var(--text);background:var(--sf-card,transparent);white-space:nowrap;}
 .tsz-chip.tsz-nil{border-color:rgba(var(--warn-rgb),.45);color:var(--orange);background:rgba(var(--warn-rgb),.08);}
+/* T-shirt collected (2026-12-22): green chip with a tick; a tap target for staff who edit */
+.tsz-chip.tsz-got{border-color:rgba(var(--ok-rgb,22,163,74),.5);color:var(--green,#16a34a);background:rgba(var(--ok-rgb,22,163,74),.1);}
+.tsz-got-w{display:inline-flex;align-items:center;gap:2px;}
+button.tsz-chipb{font:inherit;font-size:var(--sf-fs-xs);font-weight:600;cursor:pointer;min-height:28px;}
+button.tsz-chipb:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
+.tsz-gotb.active{border-color:rgba(var(--ok-rgb,22,163,74),.6);color:var(--green,#16a34a);background:rgba(var(--ok-rgb,22,163,74),.12);}
+.tsz-pop-got{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;min-height:44px;}
+.tsz-got-n{display:flex;align-items:center;gap:4px;margin:6px 0;font-size:var(--sf-fs-sm,13px);color:var(--green,#16a34a);font-weight:600;}
 .rg-chip.rg-int{border-color:var(--border);color:var(--text);background:var(--s3)}
 .rg-field .rg-opts .toggle-btn{flex:1 1 0}
 .rg-field .rg-km{opacity:.7;font-weight:600;margin-inline-start:4px}
