@@ -39,3 +39,39 @@ test('promo sync reprices unpaid live bookings from the code’s current state',
   expect(patches.e2).toEqual({ price: 175 }); // 250 - 75 for the matching Road Carbon row
   expect(patches.e3).toBeUndefined(); // paid row untouched
 });
+
+// Full review 2026-12-22 (app37-2): a price staff set by hand (a manager's approval) on a booking that carries the
+// code is neither the full fare nor what the code gave, before or now, and a change to the code leaves it alone.
+test('promo sync leaves a price set by hand when the code changes', async ({ page }) => {
+  const sessions = [{ id: 's0', day: 'Friday', session_date: '2099-02-10', capacity: 12, status: 'open', created_at: 1 }];
+  const promo_codes = [{ id: 'p1', code: 'SUMMER10', kind: 'percent', value: 10, applies_to: null, active: true, created_at: '2099-01-01' }];
+  const qe = (id: string, qn: number, name: string, price: number): Record<string, unknown> => ({
+    id, session_id: 's0', session_day: 'Friday', session_date: '2099-02-10', queue_num: qn, name,
+    phone: '', customer_id: null, type_preference: 'Road', status: 'waiting', paid: false, price,
+    promo_code: 'SUMMER10', registered_at: '2099-01-01T10:00:00Z',
+  });
+  const queue_entries = [
+    qe('e1', 1, 'Code Price', 0), // what the code gave before the edit (it was 100% off) -> the new discount
+    qe('e2', 2, 'Hand Price', 20), // set by hand -> untouched
+  ];
+  await stubSupabase(page, { sessions, promo_codes, queue_entries });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+
+  const patches: Record<string, Record<string, unknown>> = {};
+  page.on('request', (r) => {
+    if (r.method() === 'PATCH' && r.url().includes('/rest/v1/queue_entries')) {
+      const id = (r.url().match(/id=eq\.([^&]+)/) || [])[1];
+      if (id) patches[id] = r.postDataJSON();
+    }
+  });
+  const count = await page.evaluate(() => {
+    // @ts-expect-error app globals
+    return _syncPromoBookings('SUMMER10', { code: 'SUMMER10', kind: 'percent', value: 100, applies_to: null, active: true });
+  });
+  expect(count).toBe(1);
+  await expect.poll(() => Object.keys(patches)).toEqual(['e1']);
+  expect(Number(patches.e1.price)).toBeGreaterThan(20);
+  expect(patches.e2).toBeUndefined();
+});

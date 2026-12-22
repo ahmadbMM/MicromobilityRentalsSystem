@@ -937,7 +937,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   anCancellationRate:'Cancellation rate',
   anCollRateLabel:'collection rate',anUnpaidRides:'unpaid rides',
   anRidersCapacity:'Riders ÷ capacity',
-  anOf:'of',anAttempts:'attempts',anCancellations:'cancellations',
+  anOf:'of',anAttempts:'attempts',anOfAttempts:'{0} of {1} attempts',anOfReturned:'{0} of {1} returned',anCancellations:'cancellations',
   anAvgSpend:'avg spend',
   anRidesLabel:'rides',anReturned:'returned',anPerRide:'per ride',
   anChartRevPerSession:'Revenue per session',anChartRevSub:'Green = collected · dashed = total billed',
@@ -1094,6 +1094,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   
   searchPlaceholder:'Number, name or phone',
   resultOf:'of',resultSessions:'sessions',
+  resultOfSessions:'{0} of {1} sessions',resultOfRiders:'{0} of {1} riders',resultOfRecords:'{0} of {1} records',
   resultRiders:'riders',resultRecords:'records',
   spotsLeft:'left',
   sendReceipt:'Receipt',noHistory:'No riders match the current filters.',qNoneYet:'No riders yet',qEmptyClrSearch:'Clear search',
@@ -1693,7 +1694,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   anCancellationRate:'معدل الإلغاء',
   anCollRateLabel:'معدل التحصيل',anUnpaidRides:'جولة غير مدفوعة',
   anRidersCapacity:'الراكبون ÷ الطاقة',
-  anOf:'من',anAttempts:'محاولة',anCancellations:'إلغاء',
+  anOf:'من',anAttempts:'محاولة',anOfAttempts:'المحاولات: {0} من {1}',anOfReturned:'عاد {0} من {1}',anCancellations:'إلغاء',
   anAvgSpend:'متوسط الإنفاق',
   anRidesLabel:'جولة',anReturned:'عاد',anPerRide:'لكل جولة',
   anChartRevPerSession:'الإيرادات لكل جلسة',anChartRevSub:'أخضر = محصّل · منقط = إجمالي الفاتورة',
@@ -1851,6 +1852,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   
   searchPlaceholder:'الرقم أو الاسم أو الهاتف',
   resultOf:'من',resultSessions:'جلسات',
+  resultOfSessions:'الجلسات: {0} من {1}',resultOfRiders:'الركاب: {0} من {1}',resultOfRecords:'السجلات: {0} من {1}',
   resultRiders:'راكباً',resultRecords:'سجل',
   spotsLeft:'متبقٍ',
   sendReceipt:'إيصال',noHistory:'لا يوجد راكبون يطابقون الفلتر الحالي.',qNoneYet:'لا يوجد راكبون بعد',qEmptyClrSearch:'مسح البحث',
@@ -39306,7 +39308,7 @@ function _mkSheetHtml(P){
       <div class="form-group"><label for="mk-why">${esc(t('mkWhy'))}</label><select id="mk-why"${off} data-on-change="${_on('_mkIn','why',_P('value'))}">${opt('',t('mkWhyPick'))}${MK_WHY.map(w=>opt(w[0],t(w[1]))).join('')}</select></div>
       <div class="form-group"><label for="mk-note">${esc(t('mkNote'))}</label><textarea id="mk-note" rows="2" maxlength="160" dir="auto"${off} data-on-input="${_on('_mkIn','note',_P('value'))}">${esc(P.note)}</textarea></div>
       ${P.bad?`<div class="mk-bad" role="alert">${esc(t(P.bad))}</div>`:''}
-      <div class="mk-acts"><button type="button" class="btn-sm btn-red" data-on-click="${_on('_mkHideGo')}"${off}>${esc(t('mkHideGo'))}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_mkMode','')}"${off}>${esc(t('cancelBtn'))}</button></div></div>`;
+      <div class="mk-acts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_mkMode','')}"${off}>${esc(t('cancelBtn'))}</button><button type="button" class="btn-sm btn-red" data-on-click="${_on('_mkHideGo')}"${off}>${esc(t('mkHideGo'))}</button></div></div>`;
   }else if(ed){
     if(st==='held')acts+=_mkBtn('btn-primary',t('mkRelease'),'_mkAct',id,'release');
     if(st==='hidden')acts+=_mkBtn('btn-primary',t('mkRestore'),'_mkAct',id,'restore');
@@ -43920,7 +43922,7 @@ function slotsLabel(raw){
 
 function startEditSession(id){
   const sess=_sessDisp(id);if(!sess)return;
-  S.editSessionId=id;S.editSessFollow=false;
+  S.editSessionId=id;S.editSessFollow=false;S._sessDraft=null;
   S.editSessDate=sess.session_date||sess.id;
   S.editSessStatus=_sessFb(sess)?'fbk':sess.status||'closed'; // Full, no waitlist is a status of its own on the form
   // Only a collection time staff typed is the form's (2026-10-05): one worked out from the start when
@@ -46731,7 +46733,8 @@ function _n6rRotaAdd(sid){return _busyRun('n6rRota',async()=>{
   logAction(t('n6rRotaLog').replace('{0}',t(N6R_ROLE_KEY[role])).replace('{1}',name).replace('{2}',shortDate(String(sid).slice(0,10))));
   renderSessions();
 });}
-async function _n6rRotaDel(id){
+function _n6rRotaDel(id){return _busyRun('n6rRotaDel:'+id,()=>_n6rRotaDelGo(id));} // one removal a name: a double tap logged it twice
+async function _n6rRotaDelGo(id){
   let sid=null,row=null;if(S._n6rRota)S._n6rRota.forEach((l,k)=>{const x=l.find(y=>y.id===id);if(x){sid=k;row=x;}});
   if(!row)return;
   if(await _wr(sb.from('session_rota').delete().eq('id',id),'staff rota'))return;
@@ -46821,7 +46824,7 @@ function _on_renderSessions_18(event,el){S.newSessMode='counts';renderSessions()
 function _on_renderSessions_19(event,el){S.newSessMode='fleet';renderSessions()}
 function _on_renderSessions_20(event,el,a0,a1){S.newSessTypeSizes[a0][a1]=Math.max(0,parseInt(el.value)||0);_debRender('sess',renderSessions)}
 function _on_renderSessions_21(event,el){S.newSessTotal=el.value;_tcapSync('ns')}
-function _on_renderSessions_22(event,el){_n6sFormReset();S._vsf=null;S.showAddSession=false;S._nsTplId=null;S.newSessAssignedIds=[];S.newSessTypeSizes={Road:_emptySizes(),Hybrid:_emptySizes(),Mountain:_emptySizes(),Kids:_emptySizes()};renderSessions()}
+function _on_renderSessions_22(event,el){if(_sessDraftOn()&&_draftAsk('sessions',()=>{}))return;S._sessDraft=null;_n6sFormReset();S._vsf=null;S.showAddSession=false;S._nsTplId=null;S.newSessAssignedIds=[];S.newSessTypeSizes={Road:_emptySizes(),Hybrid:_emptySizes(),Mountain:_emptySizes(),Kids:_emptySizes()};renderSessions()}
 function _on_renderSessions_23(event,el){const was=S.editSessDate;S.editSessDate=el.value;_esRevealFollow(was);_ssVsfWhen()}
 function _on_renderSessions_24(event,el,a0){S.editSessStatus=a0;renderSessions()}
 function _on_renderSessions_25(event,el){S.editSessStartTime=el.value;_ssVsfWhen()}
@@ -46840,7 +46843,22 @@ function _on_renderSessions_34(event,el){S.editSessMode='counts';renderSessions(
 function _on_renderSessions_35(event,el){S.editSessMode='fleet';renderSessions()}
 function _on_renderSessions_36(event,el,a0,a1){S.editSessTypeSizes[a0][a1]=Math.max(0,parseInt(el.value)||0);_debRender('sess',renderSessions)}
 function _on_renderSessions_37(event,el){S.editSessTotal=el.value;_tcapSync('es')}
-function _on_renderSessions_38(event,el){S.editSessFollow=false;S._vsf=null;S.editSessionId=null;S.editSessGender=null;S.editSessTypeSizes={Road:_emptySizes(),Hybrid:_emptySizes(),Mountain:_emptySizes(),Kids:_emptySizes()};renderSessions()}
+// The new-session and edit-session forms, typed in and not saved (full review 2026-12-22, enh-staff-2): Cancel, the
+// button that closes the form, leaving the section and a reload ask first, as the other editors do (_draftReg).
+// S._sessDraft names the form typed in ('new' or the session's id); it goes with the form.
+function _sessDraftOn(){const d=S._sessDraft;return !!d&&(d==='new'?!!S.showAddSession:S.editSessionId!=null&&String(S.editSessionId)===d);}
+function _sessDraftTouch(e){
+  const el=e&&e.target,f=el&&el.closest&&el.closest('#sess-add-form,#sess-edit-form');if(!f)return;
+  if(e.type==='click'&&!el.closest('.bike-assign-card'))return;
+  S._sessDraft=f.id==='sess-add-form'?'new':String(S.editSessionId);
+}
+function _sessDraftDrop(){const a=!!S.showAddSession,e=S.editSessionId!=null;S._sessDraft=null;if(a)_on_renderSessions_22();if(e)_on_renderSessions_38();}
+function _sessDraftInit(){
+  if(_sessDraftInit.on)return;_sessDraftInit.on=1;
+  _draftReg('sess','sessions',_sessDraftOn,_sessDraftDrop);
+  ['input','change','click'].forEach(k=>document.addEventListener(k,_sessDraftTouch,true));
+}
+function _on_renderSessions_38(event,el){if(_sessDraftOn()&&_draftAsk('sessions',()=>{}))return;S._sessDraft=null;S.editSessFollow=false;S._vsf=null;S.editSessionId=null;S.editSessGender=null;S.editSessTypeSizes={Road:_emptySizes(),Hybrid:_emptySizes(),Mountain:_emptySizes(),Kids:_emptySizes()};renderSessions()}
 function _on_renderSessions_40(event,el,a0){event.stopPropagation();closeOutSession(a0)}
 function _on_renderSessions_41(event,el,a0){event.stopPropagation();showCancelNight(a0)}
 function _on_renderSessions_42(event,el,a0){event.stopPropagation();toggleSession(a0,'full')}
@@ -46850,12 +46868,13 @@ function _on_renderSessions_45(event,el,a0){event.stopPropagation();toggleSessio
 function _on_ssFbk(event,el,a0){event.stopPropagation();toggleSession(a0,'fbk')}
 function _on_renderSessions_46(event,el,a0){event.stopPropagation();toggleSession(a0,'open')}
 function _on_renderSessions_47(event,el){_n6rNsOpen('')}
-function _on_renderSessions_50(event,el){if(!S.showAddSession){_n6rNsOpen('');return;}S.showAddSession=false;S.editSessionId=null;S._nsTplId=null;renderSessions()} // opens clean every time (SS16)
+function _on_renderSessions_50(event,el){if(!S.showAddSession){_n6rNsOpen('');return;}if(_sessDraftOn()&&_draftAsk('sessions',()=>{}))return;S._sessDraft=null;S.showAddSession=false;S.editSessionId=null;S._nsTplId=null;renderSessions()} // opens clean every time (SS16)
 function _on_renderSessions_51(event,el){S.sessLocFilter=el.value;renderSessions()}
 function _on_renderSessions_52(event,el){S.showDeletedSess=!S.showDeletedSess;renderSessions()}
 function renderSessions(){
   if(S.staffTab!=='sessions'||!document.getElementById('tab-sessions'))return; // the section is closed: goStaff and every repaint path call this whatever is open
   _stLoad('sessions'); // this staffer's filters, sorts and Customize choices, once a load
+  _sessDraftInit();if(S._sessDraft&&!_sessDraftOn())S._sessDraft=null; // the form it was typed in is closed (saved, or another opened)
   _ssC=null;_n6rC=null;_n6rLC=null; // each session's numbers, worked out again for this paint
   if(!S.dataLoaded){const _el=document.getElementById('tab-sessions');if(_el)_el.innerHTML=skeletonList(5,true);return;}
   const sessions=allSessions();
@@ -46872,7 +46891,7 @@ function renderSessions(){
         .flatMap(e=>getAssignedBikeIds(e))
     );
     // a bike booked for service on the new night's day is not offered (20261201155000)
-    const nsDay=String(S.newSessDate||'').slice(0,10);if(nsDay)allBikes.forEach(b=>{if(_bkSvcOn(b.id,nsDay))busyIds.add(b.id);});
+    const nsDay=String(S.newSessDate||'').slice(0,10),nsSvc=new Set();if(nsDay)allBikes.forEach(b=>{if(_bkSvcOn(b.id,nsDay)){busyIds.add(b.id);nsSvc.add(b.id);}});
     const allSelectable=allBikes.filter(b=>!_bkOut(b)&&(!busyIds.has(b.id)||nsAssigned.includes(b.id)));
     const allSelAll=allSelectable.length&&allSelectable.every(b=>nsAssigned.includes(b.id));
     const topBtn=allSelectable.length?`<div class="ss-mb14"><button type="button" class="btn-secondary ss-fs12" data-on-click="${_on("selectAllNewSessAll")}">${allSelAll?t('nsClear'):t('nsSelectAllBikes')}</button></div>`:'';
@@ -46896,11 +46915,12 @@ function renderSessions(){
             // nothing to press. Its parts are spans either way (a button holds phrasing content only).
             const tag=busy?'div':'button';
             return`<${tag}${busy?'':' type="button"'} class="bike-assign-card${sel?' selected':''}${busy?' busy':''}"
-              ${!busy?`aria-pressed="${sel?'true':'false'}" data-on-click="${_on("toggleNewSessBike",b.id)}"`:`title="${t('inUseLabel')}"`}>
+              ${!busy?`aria-pressed="${sel?'true':'false'}" data-on-click="${_on("toggleNewSessBike",b.id)}"`:`title="${t('inUseElse')}"`}>
               <span class="ss-dots">${colorDots}</span>
               <span class="bike-assign-name">${esc(b.name)}</span>
-              <span class="ss-meta"><span class="avail-dot ${dot} ss-adot" aria-hidden="true"></span><span class="sr-only">${b.status==='available'?t('availLabel'):b.status==='in-use'?t('inUseLabel'):t('maintLabel')}</span> ${esc(b.size)}</span>
+              <span class="ss-meta"><span class="avail-dot ${dot} ss-adot" aria-hidden="true"></span> ${esc(b.size)} &middot; ${b.status==='available'?t('availLabel'):b.status==='in-use'?t('inUseLabel'):t('maintLabel')}</span>
               ${sel?`<span class="bike-assign-check">&#x2713; ${t('assignBikeTitle')}</span>`:''}
+              ${busy?`<span class="ss-busy">${t(nsSvc.has(b.id)?'bsvChip':'inUseLabel')}</span>`:''}
             </${tag}>`;
           }).join('')}
         </div>
@@ -47057,8 +47077,8 @@ function renderSessions(){
       ${_hostSessField('new')}
       <div class="form-group ss-mt18" id="vsf-host"></div>
       <div class="ss-form-acts">
-        <button class="btn-primary" data-on-click="${_on("addSession")}">${t('createSession')}</button>
         <button class="btn-secondary" data-on-click="${_on("_on_renderSessions_22",_EV,_EL)}">${t('cancelBtn')}</button>
+        <button class="btn-primary" data-on-click="${_on("addSession")}">${t('createSession')}</button>
       </div>
     </div>`:'';
 
@@ -47246,8 +47266,8 @@ function renderSessions(){
       <div class="form-group ss-mt18" id="vsf-host"></div>
       ${_n6sFollowHtml(editSess)}
       <div class="ss-form-acts">
-        <button class="btn-primary" data-on-click="${_on("saveSessionEdit")}">${t('saveSessionBtn')}</button>
         <button class="btn-secondary" data-on-click="${_on("_on_renderSessions_38",_EV,_EL)}">${t('cancelBtn')}</button>
+        <button class="btn-primary" data-on-click="${_on("saveSessionEdit")}">${t('saveSessionBtn')}</button>
       </div>
     </div>`:'';
 
@@ -47442,7 +47462,7 @@ function renderSessions(){
         +_sel('sessFlag','ssFlag',SS_FLAG,S.sessFlag),[..._fS(S,'sessStatusFilter=all sessKind=all'),..._fS(S,'sessFill=all sessLocFilter=all sessDow=all sessGen=all sessFlag=all',1)])}
     </div>
     <div class="filter-bar">
-      <div class="result-count">${sessList.length!==_live.length?`${sessList.length} ${t('resultOf')} ${_live.length} ${t('resultSessions')}`:''}</div>
+      <div class="result-count">${sessList.length!==_live.length?t('resultOfSessions').replace('{0}',sessList.length).replace('{1}',_live.length):''}</div>
       <div class="ss-bar-acts">${_filtersOn?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssClear')}">${t('ssClear')}</button>`:''}<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_ssCsv',false)}"${sessList.length?'':' disabled'}>${t('ssCsv')}</button></div>
     </div>
     ${_lay==='table'?_ssBulkHtml()+(sessList.length?_ssTableHtml(displaySessions):_ssEmpty):_lay==='cal'?_sessCalHtml(sessList):sessTwoPane}`}
@@ -47582,7 +47602,11 @@ function renderPromoManager(){
 // its discount. Unrestricted FLAT codes are only ever restored to full price, never
 // re-applied per-row (their original discount was spread across the whole booking, which
 // can't be reconstructed row-by-row).
-async function _syncPromoBookings(code){
+// was: the code as it stood before this change (edit, on/off, delete). A row whose price is neither its full fare nor
+// what the code gave it, before or now, was priced by hand (staff_set_price, a manager's approval) and is left alone
+// (full review 2026-12-22, app37-2). An unrestricted flat code spread its discount over the booking, so its rows
+// cannot be told apart and are treated as before, as is a code made again (no was).
+async function _syncPromoBookings(code,was){
   const lc=String(code||'').toLowerCase();if(!lc)return 0;
   // Every row below already carries the code, and its use was counted when it was applied: the
   // server re-prices such a row from the code without checking again an expiry or a use limit
@@ -47612,7 +47636,17 @@ async function _syncPromoBookings(code){
       const d=match.kind==='flat'?Math.min(Number(match.value),base):base*(Number(match.value)/100);
       price=Math.max(0,Math.round((base-d)*100)/100);
     }
-    if((e.price??DEFAULT_PRICE)!==price){
+    const _cur=e.price??DEFAULT_PRICE,_near=(a,b)=>Math.abs(Number(a)-Number(b))<0.005;
+    if(was&&!(was.active&&!was.applies_to&&was.kind==='flat')){
+      const known=[base,price];
+      if(was&&was.active&&(!was.customer_id||String(was.customer_id)===String(e.customerId||''))&&(!was.session_id||was.session_id===e.sessionId)
+        &&(!was.ride_kind||_rideKind(_sessGet(e.sessionId))===was.ride_kind)&&(!was.applies_to||was.applies_to===ty)){
+        const d0=was.kind==='flat'?Math.min(Number(was.value),base):base*(Number(was.value)/100);
+        known.push(Math.max(0,Math.round((base-d0)*100)/100));
+      }
+      if(!known.some(k=>_near(k,_cur)))return; // set by hand: not this code's price to change
+    }
+    if(_cur!==price){
       _old.push([e,e.price]);
       e.price=price;
       calls.push(sb.from('queue_entries').update({price}).eq('id',e.id));
@@ -47677,7 +47711,7 @@ async function _savePromoEdit(){
   if(await _wr(sb.from('promo_codes').update(upd).eq('id',c.id),'edit promo code'))return;
   _pcClear();
   await _promoReload();toast(t('promoSavedToast'));renderSessions();
-  await _syncPromoBookings(c.code); // unpaid live bookings on this code take the new discount
+  await _syncPromoBookings(c.code,c); // unpaid live bookings on this code take the new discount
 }
 async function _addPromo(){
   if(S._pcEditId)return _savePromoEdit();
@@ -47726,7 +47760,7 @@ async function togglePromoActive(id){
   const c=(S.promoCodes||[]).find(x=>x.id===id);if(!c)return;
   if(await _wr(sb.from('promo_codes').update({active:!c.active}).eq('id',id),'promo code on/off'))return;
   await _promoReload();renderSessions();
-  await _syncPromoBookings(c.code); // activation state reflects immediately on live bookings
+  await _syncPromoBookings(c.code,c); // activation state reflects immediately on live bookings
 }
 function delPromo(id){
   if(!isAdmin()){toast(t('adminOnlyMsg'),'error');return;}
@@ -47735,7 +47769,7 @@ function delPromo(id){
     if(await _wr(sb.from('promo_codes').delete().eq('id',id),'delete promo code'))return;
     if(S._pcEditId===id)_pcClear();
     await _promoReload();renderSessions();
-    await _syncPromoBookings(c.code); // deleted code: live bookings return to full price
+    await _syncPromoBookings(c.code,c); // deleted code: live bookings return to full price
   }});
 }
 
@@ -47790,6 +47824,9 @@ function _esMoveAsk(sess,newDate){
       ${n?`<div class="chrome-dbody">${esc(t('n6rMoveRiders').replace('{0}',String(n)))}</div>`:''}
       <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('_esMoveDone',null)}">${t('cancelBtn')}</button><button type="button" id="es-mv-copy" class="btn-secondary" data-on-click="${_on('_esMoveDone','copy')}">${t('cloneSessBtn')}</button><button type="button" id="es-mv-move" class="btn-primary" data-on-click="${_on('_esMoveDone','move')}">${t('n6rMoveGo')}</button></div>
     </div></div>`;
+    // Closed or drawn over by another dialog without an answer: answered Cancel, as askConfirm does, so Save session is not left held
+    const ob=new MutationObserver(()=>{if(document.getElementById('es-mv-t'))return;ob.disconnect();if(_esMvRes===res){_esMvRes=null;res(null);}});
+    ob.observe(m,{childList:true});
   });
 }
 // The editor's fields that the new-session form has under the same name (newSess<X> for editSess<X>), carried into the copy.
@@ -48411,7 +48448,7 @@ async function toggleSession(id,newStatus){
     // 'fbk' is Full, no waitlist (_sessFb): the status closed with bike_slots._fbk. Every other status takes the mark off,
     // so a session opened again and closed later is not shown as full by a mark left behind.
     const fb=newStatus==='fbk',st=fb?'closed':newStatus,hadFb=!!(prev&&(parseSlots(prev.bike_slots)||{})._fbk);
-    const prevStatus=prev?prev.status:'closed',prevCancel=st!=='closed'&&prev&&prev.cancelled_at||null,prevSlots=prev?prev.bike_slots:null;
+    const prevStatus=prev?prev.status:'closed',prevCancel=st!=='closed'&&prev&&prev.cancelled_at||null;
     const prevOpen=prev&&prevStatus==='closed'?{...('draft' in prev?{draft:!!prev.draft}:{}),...('opens_at' in prev?{opens_at:prev.opens_at||null}:{})}:{}; // a draft or a timed opening, cleared by open or full (bug hunt 2026-11-18)
     const slotsPatch=fb!==hadFb&&prev?{bike_slots:JSON.stringify(_fbkSlots(prev,fb))}:{};
     // PostgREST resolves with {error} on a denial rather than throwing, so the catch below
@@ -48425,7 +48462,11 @@ async function toggleSession(id,newStatus){
     const lbl={open:t('sessOpened'),closed:t('sessClosed'),full:t('statusFull')+'.',fbk:t('ssFbkDone')}[newStatus]||newStatus;
     toast(lbl);
     pushUndo(`${t('undoSessionStatus')} ${shortDate(prev?.session_date||id)} → ${fb?t('ssFbkLbl'):_own(SESS_STATUS_KEY,newStatus)?t(SESS_STATUS_KEY[newStatus]):newStatus}`,async()=>{ // the status in words, not its code (2026-10-05)
-      if(_writeErr(await sb.from('sessions').update({status:prevStatus,...(slotsPatch.bike_slots?{bike_slots:prevSlots}:{}),...(prevCancel?{cancelled_at:prevCancel}:{}),...prevOpen}).eq('id',id),'undo session status'))return false; // a night called off is called off again
+      // Only the Full, no waitlist mark goes back, on the session as it is now: the whole earlier bike_slots took a time,
+      // places or levels edited since back with it (full review 2026-12-22, app38-3)
+      let _sl={};
+      if(slotsPatch.bike_slots){const r=await sb.from('sessions').select('bike_slots').eq('id',id).maybeSingle();if(r.error||!r.data){toast(t('errConnection'),'error');return false;}_sl={bike_slots:JSON.stringify(_fbkSlots(r.data,hadFb))};}
+      if(_writeErr(await sb.from('sessions').update({status:prevStatus,..._sl,...(prevCancel?{cancelled_at:prevCancel}:{}),...prevOpen}).eq('id',id),'undo session status'))return false; // a night called off is called off again
       await _sessReload([id]);renderSessions();renderStaffQueue();
     });
     renderSessions();renderStaffQueue();
@@ -48753,6 +48794,7 @@ function renderCommAddModal(){
   // for another ride goes back to one rider when the session is switched to one of them.
   const _grpOk=!_noGroupAdd(cur);if(!_grpOk&&S._caGroup){S._caGroup=false;S._caSel=null;}
   const keep=document.getElementById('ca-search');const _q=keep?keep.value:(S._caSearch||'');S._caSearch=_q;
+  const _top=(document.getElementById('ca-rows')||{}).scrollTop||0; // the list stays where it was scrolled: a tick in a long tag list sent it back to the first row
   m.style.display='flex';
   m.innerHTML='<div class="modal-backdrop" data-on-click="'+_on('_on_backdropOnly',_EV,_EL,'closeCommAddModal')+'">'
     +'<div class="modal-box cmy-mw460" role="dialog" aria-modal="true" aria-labelledby="dlgt-commAddTitle">'
@@ -48787,6 +48829,7 @@ function renderCommAddModal(){
     +(()=>{const nSel=(S._caSelArr||[]).length;const ok=(S._caGroup?nSel>=2:!!S._caSel)&&!(cur&&_hasRideGroups(cur)&&!_rgFor(cur,S._caRg))&&!(cur&&_rideKind(cur)==='runher'&&!_runKmOk(S._caKm));
       return '<button class="btn-primary'+(ok?'':' cmy-o50')+'" data-on-click="'+_on('saveCommAdd')+'"'+(ok?'':' disabled')+'>+ '+(S._caGroup?t('commAddGroupBtn')+(nSel?' ('+nSel+')':''):t('commAddBtn'))+'</button>';})()
     +'</div></div></div>';
+  if(_top){const w=document.getElementById('ca-rows');if(w)w.scrollTop=_top;}
   if(document.activeElement&&document.activeElement.id!=='ca-search'){const i=document.getElementById('ca-search');if(i&&S._caSearch)i.focus();}
 }
 function closeCommAddModal(){const m=document.getElementById('comm-add-modal');if(m){m.style.display='none';m.innerHTML='';}S._caSel=null;S._caSelArr=[];S._caGroup=false;S._caSearch='';S._caTag='';}
@@ -49024,7 +49067,7 @@ function showGroupEditModal(entryId){
         <span class="cmy-ge-num">#${r.queueNum||''}</span>
         <input aria-label="${esc(t('nameLabel'))} ${i+1}" id="ge-r-name-${i}" type="text" value="${esc(r.name||'')}" maxlength="60" class="cmy-f1m0">
         <input aria-label="${esc(t('authPhone'))}" id="ge-r-ph-${i}" type="tel" placeholder="05…" value="${esc((r.phone||'').trim()===mainPhone?'':(r.phone||''))}" class="cmy-w104">
-        <input aria-label="${esc(t('heightLabel'))}" id="ge-r-h-${i}" type="number" min="80" max="230" placeholder="${t('cmUnit')}" value="${esc(r.height||'')}" class="cmy-w66">
+        ${bikes?`<input aria-label="${esc(t('heightLabel'))}" id="ge-r-h-${i}" type="number" min="80" max="230" placeholder="${t('cmUnit')}" value="${esc(r.height||'')}" class="cmy-w66">`:''}
         ${bikes?`<select id="ge-r-type-${i}" aria-label="${t('bikeTypeLabel')}" class="cmy-w104">${bikeTypeOpts(own,noCarbon).map(ty=>`<option value="${ty}"${(r.typePreference||'Any')===ty?' selected':''}>${typeLabel(ty)}</option>`).join('')}</select>`:''}
       </div>`).join('')}
       <div class="modal-footer">
@@ -49088,7 +49131,8 @@ async function _saveGroupEdit(){
     const ty=document.getElementById('ge-r-type-'+i)?.value||m.typePreference;
     const patch={name,height,size:height?heightToSize(height,ty):(m.size||''),group_name:gname||null,group_contact:cname||null,group_phone:mainPhone||null};
     // Own phone wins; members who were on the (old) main phone follow the new main phone.
-    patch.phone=ownPhone||((m.phone||'').trim()===oldMain?mainPhone:m.phone||'');
+    // A box emptied means the main phone, as a box drawn empty does: a member's own number cleared here stayed on the booking.
+    patch.phone=ownPhone||(document.getElementById('ge-r-ph-'+i)||(m.phone||'').trim()===oldMain?mainPhone:m.phone||'');
     if(CUST_TYPES.includes(ty)&&ty!==m.typePreference){
       patch.type_preference=ty;
       // Reprice like the single-booking editor: only unpaid rows still on the old type's default.
@@ -49103,6 +49147,7 @@ async function _saveGroupEdit(){
       if(!m.paid&&!m.promoCode&&(m.price??DEFAULT_PRICE)===fare(_sessGet(m.sessionId),m,m.typePreference||'Any'))patch.price=fare(sessT,{...m,sessionId:toSessionId},ty2);
       if(toRun){patch.run_km=Number(S._geKm);prev[k].run_km=m.runKm||null;} // the distance asked, and Undo (or a refused member's rollback) takes it back
     }
+    if(!_needsBike(moving?sessT:_sessGet(m.sessionId))){patch.height=null;patch.size='';} // a ride without bikes carries no bike answers, as every add (entryToDB)
     let res=await sb.from('queue_entries').update(patch).eq('id',m.id);
     // The numbers came from this device's copy: another desk adding to that night meanwhile takes one
     // (23505). Fresh numbers and one more try, as the single-booking move does.
@@ -49376,7 +49421,7 @@ const FLG_COLS='id,customer_id,fields,status,flagged_by,flagged_at,answered_at,c
 function _flagsMarkOf(rows){let m=0;rows.forEach(r=>{const a=Math.max(Date.parse(r&&r.flagged_at||'')||0,Date.parse(r&&r.answered_at||'')||0);if(a>m)m=a;});return m;}
 async function _loadFlags(){
   if(S._flagsBusy)return;S._flagsBusy=true;
-  const sig=_flagsSig(),have=Array.isArray(S._flags)?S._flags:null,part=!!have&&!!S._flagsMark&&Date.now()-(S._flagsFullAt||0)<9e5;
+  const sig=_flagsSig(),have=Array.isArray(S._flags)?S._flags:null,part=!!have&&!!S._flagsMark&&sig===S._flagsSig&&Date.now()-(S._flagsFullAt||0)<9e5; // an account's asked fields moved (a part answer, a field added to a pending request): neither date moves, so the whole list is read
   let moved=false;
   try{
     const since=part?new Date(S._flagsMark-12e4).toISOString():'';
@@ -49487,7 +49532,7 @@ const BD_MILESTONES=[18,21,25];
 // staff pick). Not UI: the rider reads it.
 const BD_MSG={
   en:'Happy birthday, {name}! Everyone at MicroMobility wishes you a wonderful year ahead, full of great rides. See you on the road!',
-  ar:'كل عام وأنت بخير يا {name}! يتمنى لك فريق MicroMobility كله سنة رائعة مليئة بالجولات الجميلة. نشوفك على الطريق!',
+  ar:'كل عام وأنت بخير يا {name}! يتمنى لك فريق MicroMobility كله سنة رائعة مليئة بالجولات الجميلة. نراك على الطريق!',
   fr:'Joyeux anniversaire, {name} ! Toute l’équipe MicroMobility vous souhaite une belle année, pleine de superbes sorties. À bientôt sur la route !',
   es:'¡Feliz cumpleaños, {name}! Todo el equipo de MicroMobility te desea un año maravilloso, lleno de grandes rutas. ¡Nos vemos en la carretera!',
   pt:'Feliz aniversário, {name}! Toda a equipe da MicroMobility deseja a você um ano maravilhoso, cheio de ótimos pedais. Até a próxima na estrada!',
@@ -49736,8 +49781,12 @@ function _commBirthdays(){
 }
 // Every member's birthday as a yearly all-day event with a 9 am reminder, for any calendar app.
 // Day and month only: the file carries no year and no age.
-function _bdIcs(){
+// A file of names and birthdays: the export right, the manager's approval and the personal-data log, as the CSV beside it
+// (_pbCsvGo; full review 2026-12-22, app39-2).
+async function _bdIcs(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const B=_bdRows();if(!B.rows.length)return;
+  if(!await _pinApprove(t('bdCalendar')))return;
   const esc2=s=>String(s).replace(/[\\,;]/g,x=>'\\'+x).replace(/\n/g,'\\n');
   const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MicroMobility//Community birthdays//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:'+esc2(t('commTabBirthdays'))];
@@ -49754,6 +49803,7 @@ function _bdIcs(){
   const a=document.createElement('a');a.href=url;a.download='community-birthdays.ics';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),1500);
+  _piiExport(t('commTabBirthdays')+' (.ics)',B.rows.length,['birth_date'],'export');
   toast(t('bdCalendarDone').replace('{0}',B.rows.length),'success');
 }
 // ── A week of birthdays on paper (the user, 2026-11-11: "add a print button in birthdays section that makes me choose a
@@ -49796,6 +49846,7 @@ function _bdWkPick(v){
 function _bdWkPrint(){
   const W=_bdWkRows(S._bdWk||_bdWkSat());
   if(!W.rows.length){toast(t('bdWkNone'),'info');return;}
+  if(_bdCkWait())return;
   const range=_bdWkRange(W.sun,W.sat);
   const body=`<div class="totals"><div class="total-item"><span class="total-num">${W.rows.length}</span><span class="total-lbl">${esc(t('commTabBirthdays'))}</span></div></div>
     <table><thead><tr><th>${t('colDay')}</th><th>${t('nameLabel')}</th><th>${t('vlShPhone')}</th><th>${t('ckTitle')}</th></tr></thead>
@@ -49814,16 +49865,27 @@ function _bdCkLoad(force){
   const cur={at:Date.now(),busy:true,err:false,m:(K&&K.m)||new Map()};S._bdCk=cur;
   _pagedAll(()=>sb.from('customers').select('id,cake_choice,cake_pic,cake_at').not('cake_choice','is',null).order('id')).then(r=>{
     cur.busy=false;cur.at=Date.now();
-    if(r.error){cur.err=true;return;}
+    if(r.error){_bdCkFail(cur);return;}
     const m=new Map();(r.data||[]).forEach(x=>{if(x&&x.id!=null)m.set(String(x.id),x);});cur.m=m;
     if(_pplOpen())_bdPaintList();
     const i=document.getElementById('bd-wk-info');if(i&&S._bdWk)i.innerHTML=_bdWkInfo(S._bdWk);
-  },()=>{cur.busy=false;cur.err=true;});
+  },()=>_bdCkFail(cur));
 }
+// A read that failed says so and is tried again on the next open after a quarter of a minute (full review 2026-12-22,
+// app39-3): with nothing read yet every member showed as not answered, and the week's cake files drew names for pictures.
+function _bdCkFail(cur){
+  cur.busy=false;cur.err=true;cur.at=Date.now()-3e5+15e3;
+  if(_pplOpen()&&document.getElementById('bd-list'))_bdPaintList();
+  const i=document.getElementById('bd-wk-info');if(i&&S._bdWk)i.innerHTML=_bdWkInfo(S._bdWk);
+}
+function _bdCkBad(){const K=S._bdCk;return !K||(!K.m.size&&(K.busy||K.err));} // nothing read yet: still loading, or the read failed
+function _bdCkRetry(){_bdCkLoad(true);if(document.getElementById('bd-list'))_bdPaintList();}
+function _bdCkWait(){if(!_bdCkBad())return false;const K=S._bdCk;toast(t(K&&K.busy?'loadingLabel':'errConnection'),K&&K.busy?'info':'error');if(!K||!K.busy)_bdCkLoad(true);return true;}
 function _bdCkOf(id){const K=S._bdCk,r=K&&K.m.get(String(id));return r&&(r.cake_choice==='pic'&&r.cake_pic||r.cake_choice==='name')?r:null;}
 // The list's Cake cell: the picture (opens full size), "Name", or not answered yet.
 function _bdCkCell(c){
   const r=_bdCkOf(c.id);
+  if(!r&&S._bdCk&&S._bdCk.err&&!S._bdCk.busy&&!S._bdCk.m.size)return`<button type="button" class="btn-sm btn-muted bd-ck-retry" data-on-click="${_on('_bdCkRetry')}">${esc(t('retryBtn'))}</button>`;
   if(!r)return`<span class="bd-sub bd-ck-no">${esc(t(S._bdCk&&!S._bdCk.busy?'bdCkNone':'loadingLabel'))}</span>`;
   if(r.cake_choice==='name')return`<span class="bd-ck-chip">${_artIcon('cake',12)} ${esc(t('bdCkName'))}</span>`;
   return`<a class="bd-ck-th" href="${esc(r.cake_pic)}" target="_blank" rel="noopener" title="${esc(t('bdCkOpen'))}" aria-label="${esc(t('bdCkOpen'))}: ${esc(c.name||'')}"><img src="${esc(r.cake_pic)}" alt="" loading="lazy" decoding="async" crossorigin="anonymous" width="40" height="40"></a>`;
@@ -49903,6 +49965,7 @@ function _bdCkFile(sat,who,ext){const w=String(who||'').normalize('NFKD').replac
 async function _bdCkGet(what,kind){
   const W=_bdWkRows(S._bdWk||_bdWkSat()),rows=what==='all'?W.rows:W.rows.filter(r=>String(r.c.id)===String(what));
   if(!rows.length){toast(t('bdWkNone'),'info');return;}
+  if(_bdCkWait())return;
   if(S._bdCkBusy)return;S._bdCkBusy=true;toast(t('bdCkMaking'),'info');
   try{
     const c=what==='all'?await _bdCkSheet(rows):await _bdCkOne(rows[0]);
@@ -50112,12 +50175,15 @@ function _caAcctIdx(){
   const cs=S.customers||[];
   if(_caAi&&_caAiSrc===cs&&_caAiLen===cs.length&&Date.now()-_caAiAt<1000)return _caAi;
   const em=new Map(),ap=new Map(),ph=new Map(),put=(m,k,c)=>{if(k&&!m.has(k))m.set(k,c);};
-  cs.forEach(c=>{put(em,String(c.email||'').trim().toLowerCase(),c);if(c.apple_email)put(ap,String(c.apple_email).trim().toLowerCase(),c);put(ph,String(c.phone||'').replace(/\D/g,''),c);});
+  // An account merged into another is not one to land on (as _caIndex, and as approval tags the one that is left).
+  cs.forEach(c=>{if(c.merged_into)return;put(em,String(c.email||'').trim().toLowerCase(),c);if(c.apple_email)put(ap,String(c.apple_email).trim().toLowerCase(),c);put(ph,String(c.phone||'').replace(/\D/g,''),c);});
   _caAiSrc=cs;_caAiLen=cs.length;_caAiAt=Date.now();_caAi={em,ap,ph};return _caAi;
 }
 function _caAcct(a){
   const em=String(a.email||'').trim().toLowerCase(),d=String(a.phone||'').replace(/\D/g,'');
-  const own=a.customer_id&&_custById(a.customer_id);if(own)return own;
+  let own=a.customer_id&&_custById(a.customer_id);
+  for(let i=0;own&&own.merged_into&&i<5;i++){const n=_custById(own.merged_into);if(!n)break;own=n;} // the account left after a merge, the one approval tags
+  if(own)return own;
   const ix=_caAcctIdx(); // an application without an email no longer lands on the first account without one
   return(em&&(ix.em.get(em)||ix.ap.get(em)))||(d&&ix.ph.get(d))||null;
 }
@@ -59911,7 +59977,7 @@ function renderStaffQueue(_resultsOnly){
       approved:t('apprApprovedChip'),pending:t('apprPendingChip'),waitlist:t('waitlistLabel'),rejected:t('filterRejected')}[s];
     return`<option value="${s}"${S.sfStatus===s?' selected':''}>${l}</option>`;}).join('');
   // The result line; on New since you last looked it carries Seen, which takes this moment as the night's last look.
-  function _qCntHtml(){return(filtered.length!==base.length?`${filtered.length} ${t('resultOf')} ${base.length} ${t('resultRiders')}`:'')+(S.sfStatus==='nwx'?`<button type="button" class="btn-sm btn-secondary nwx-seen" data-on-click="${_on('_nwxW','_nwx'+'Seen')}">${esc(t('nwxSeen'))}</button>`:'');}
+  function _qCntHtml(){return(filtered.length!==base.length?t('resultOfRiders').replace('{0}',filtered.length).replace('{1}',base.length):'')+(S.sfStatus==='nwx'?`<button type="button" class="btn-sm btn-secondary nwx-seen" data-on-click="${_on('_nwxW','_nwx'+'Seen')}">${esc(t('nwxSeen'))}</button>`:'');}
   const qPayOpts=['all','paid','pending'].map(p=>{
     const l={all:t('filterAll'),paid:t('paidLabel'),pending:t('pendingLabel')}[p];
     return`<option value="${p}"${S.sfPay===p?' selected':''}>${l}</option>`;}).join('');
@@ -65940,7 +66006,7 @@ function _ptPeopleHtml(){
       <input id="pt-ed-name" type="text" maxlength="80" value="${esc(_ptDr('ed-name',p.name))}" aria-label="${esc(t('nameLabel'))}" data-on-input="${_on('_ptSetDr','ed-name',_P('value'))}">
       ${_jvCatSel('pt-ed-cat',_ptDr('ed-cat',p.category||'part_timer'),'ed-cat')}${_jvPlaceSel('pt-ed-place',_ptDr('ed-place',p.place_id==null?'':String(p.place_id)),'ed-place')}
       ${_jvLink(p.user_id)?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_jvAdminUnlink',p.user_id)}">${t('jvUnlinkFor')}</button>`:S._jvDb!==false&&isAdmin()&&(P.accts||[]).some(x=>x.user_id===p.user_id)?`<button type="button" class="btn-sm btn-muted" id="jv-alink" data-on-click="${_on('_jvAdminLinkOpen',p.user_id)}">${t('jvLinkFor')}</button>`:''}
-      <span class="tm-op-acts"><button type="button" class="btn-sm btn-green" data-on-click="${_on('_ptSavePerson',p.user_id)}">${t('saveBtn')}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ptEditPerson',null)}">${t('cancelBtn')}</button></span></div>`;
+      <span class="tm-op-acts"><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ptEditPerson',null)}">${t('cancelBtn')}</button><button type="button" class="btn-sm btn-green" data-on-click="${_on('_ptSavePerson',p.user_id)}">${t('saveBtn')}</button></span></div>`;
     const a=(P.accts||[]).find(x=>x.user_id===p.user_id);
     return`<div class="tm-op pt-person${p.active?'':' pt-off'}" data-pt="${esc(p.user_id)}">
       <strong>${esc(p.name)}</strong><span class="tm-pin on jv-lbl">${esc(_jvLabel(p))}</span>
@@ -66047,7 +66113,7 @@ function _jvPlacesHtml(){
   const rows=ps.map(x=>{
     if(P.editPlace===x.id)return`<div class="tm-op pt-kind jv-place-row" data-place="${x.id}">
       <input id="pt-ep-name" type="text" maxlength="60" value="${esc(_ptDr('ep-name',x.name))}" aria-label="${esc(t('jvPlace'))}" data-on-input="${_on('_ptSetDr','ep-name',_P('value'))}">
-      <span class="tm-op-acts"><button type="button" class="btn-sm btn-green" data-on-click="${_on('_jvSavePlace',x.id)}">${t('saveBtn')}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_jvEditPlace',null)}">${t('cancelBtn')}</button></span></div>`;
+      <span class="tm-op-acts"><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_jvEditPlace',null)}">${t('cancelBtn')}</button><button type="button" class="btn-sm btn-green" data-on-click="${_on('_jvSavePlace',x.id)}">${t('saveBtn')}</button></span></div>`;
     return`<div class="tm-op pt-kind jv-place-row${x.active?'':' pt-off'}" data-place="${x.id}">
       <strong>${esc(x.name)}</strong>${x.active?'':`<span class="tm-pin">${t('promoInactiveLabel')}</span>`}
       <span class="tm-op-acts">
@@ -66098,7 +66164,7 @@ function _ptKindsHtml(){
     if(P.editKind===k.id)return`<div class="tm-op pt-kind" data-kind="${k.id}">
       <input id="pt-ek-name" type="text" maxlength="60" value="${esc(_ptDr('ek-name',k.name))}" aria-label="${esc(t('ptKind'))}" data-on-input="${_on('_ptSetDr','ek-name',_P('value'))}">
       <input id="pt-ek-rate" type="number" inputmode="decimal" min="0" max="10000" step="0.5" value="${esc(_ptDr('ek-rate',String(Number(k.rate))))}" aria-label="${esc(t('ptRate'))}" data-on-input="${_on('_ptSetDr','ek-rate',_P('value'))}">
-      <span class="tm-op-acts"><button type="button" class="btn-sm btn-green" data-on-click="${_on('_ptSaveKind',k.id)}">${t('saveBtn')}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ptEditKind',null)}">${t('cancelBtn')}</button></span></div>`;
+      <span class="tm-op-acts"><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ptEditKind',null)}">${t('cancelBtn')}</button><button type="button" class="btn-sm btn-green" data-on-click="${_on('_ptSaveKind',k.id)}">${t('saveBtn')}</button></span></div>`;
     return`<div class="tm-op pt-kind${k.active?'':' pt-off'}" data-kind="${k.id}">
       <strong>${esc(k.name)}</strong><span class="tm-pin on">${_money(k.rate)} ${esc(t('ptPerHour'))}</span>
       ${k.active?'':`<span class="tm-pin">${t('promoInactiveLabel')}</span>`}
@@ -69688,8 +69754,8 @@ function showEditQNumModal(entryId){
           data-on-keydown="${_on("_on_showEditQNumModal_4",_EV,_EL,entryId)}">
       </div>
       <div class="dk-flex8">
-        <button class="btn-primary dk-f1" data-on-click="${_on("saveEditedQNum",entryId)}">${t('saveBtn')}</button>
         <button class="btn-secondary dk-f1" data-on-click="${_on("closeEditQNumModal")}">${t('closeBtn')}</button>
+        <button class="btn-primary dk-f1" data-on-click="${_on("saveEditedQNum",entryId)}">${t('saveBtn')}</button>
       </div>
     </div>
   </div>`;
@@ -79816,8 +79882,8 @@ function renderBikes(_resultsOnly){
     ${_bkPrivHtml(isEdit)}
     ${isEdit&&editBike?_bkPageHtml(editBike):''}
     <div class="flt-g8">
-      <button class="btn-primary" data-on-click="${_on(isEdit?'saveBikeEdit':'addBike')}"> ${isEdit?t('saveBikeBtn'):t('addBikeBtn')}</button>
       <button class="btn-secondary" data-on-click="${_on("cancelBikeForm")}">${t('cancelBtn')}</button>
+      <button class="btn-primary" data-on-click="${_on(isEdit?'saveBikeEdit':'addBike')}"> ${isEdit?t('saveBikeBtn'):t('addBikeBtn')}</button>
     </div>
   </div>`:'';
   
@@ -87965,7 +88031,7 @@ function renderHistory(_resultsOnly){
   // The bulk button and the "X of Y" line are kept apart so the redraw that spares the focused search box
   // brings them up to date as well (bug hunt 2026-10-28).
   const _hBulk=(S.histSelected||[]).length?`<button id="hist-bulk-paid" class="btn-sm btn-green hist-nowrap" data-on-click="${_on("bulkHistMarkPaid")}">${t('histMarkSelPaid').replace('{0}',S.histSelected.length)}</button>`:'';
-  const _hRc=filtered.length!==hist.length?`${filtered.length} ${t('resultOf')} ${hist.length} ${t('resultRecords')}`:'';
+  const _hRc=filtered.length!==hist.length?t('resultOfRecords').replace('{0}',filtered.length).replace('{1}',hist.length):'';
   if(!_resultsOnly)document.getElementById('tab-history').innerHTML=`
     <div class="section-header hist-mb8">
       <div>
@@ -91831,8 +91897,8 @@ function renderInventory(){
       </div>`:''}
     </div>`:''}
     <div class="iv-row8">
-      <button class="btn-primary" data-on-click="${_on(isEdit?'saveInvEdit':'addInvItem')}">${isEdit?t('saveBtn'):t('invAddBtn')}</button>
       <button class="btn-secondary" data-on-click="${_on("cancelInvForm")}">${t('cancelBtn')}</button>
+      <button class="btn-primary" data-on-click="${_on(isEdit?'saveInvEdit':'addInvItem')}">${isEdit?t('saveBtn'):t('invAddBtn')}</button>
     </div>
   </div>`:'';
   const stInput=(it,qty)=>{const v=(S.invCounts||{})[it.id];const diff=v!==undefined&&v!==''&&Math.max(0,parseInt(v)||0)!==qty;return`<input aria-label="${esc(it.name)}" type="number" min="0" inputmode="numeric" value="${v!=null?esc(String(v)):''}" placeholder="${qty}" data-on-input="${_on("_on_renderInventory_14",_EV,_EL,it.id)}" data-on-change="${_on("renderInventory")}" class="${diff?'iv-st-diff':'iv-st'}">`;};
@@ -93024,8 +93090,8 @@ function _tagEditForm(){
       <div class="form-group"><span class="tgx-lbl">${t('tgcGive')}</span><div class="cmy-tg-toggles${adm?'':' cmy-o55'}" role="group" aria-label="${esc(t('tgcGive'))}">${adm&&!d.free?seg('give','staff',t('tgcGiveStaff'),d.give)+seg('give','admin',t('tgcGiveAdmin'),d.give):d.free?`<button type="button" class="toggle-btn active" disabled>${esc(t('tgcGiveAdmin'))}</button>`:`<button type="button" class="toggle-btn active" disabled>${esc(t(d.give==='admin'?'tgcGiveAdmin':'tgcGiveStaff'))}</button>`}</div>${d.free?`<span class="am-meta">${esc(t('tgcFreeGive'))}</span>`:adm?'':`<span class="am-meta">${esc(t('tgcGiveAdminOnly'))}</span>`}</div>
     </div>
     <div class="cmy-tag-acts">
-      <button class="btn-primary" data-on-click="${_on("saveTag")}">${t('saveBtn')}</button>
       <button class="btn-secondary" data-on-click="${_on("_on__tagEditForm_1",_EV,_EL)}">${t('cancelBtn')}</button>
+      <button class="btn-primary" data-on-click="${_on("saveTag")}">${t('saveBtn')}</button>
     </div>
   </div>`;
 }
@@ -102222,7 +102288,7 @@ function _renderAnalyticsNow(){
       <div class="analytics-kpi-card">
         <div class="analytics-kpi-value ${completionRate>=70?'an-c-green':'an-c-red'}">${completionRate}%</div>
         <div class="analytics-kpi-label">${t('anCompletionRate')} ${deltaBadge('comp')}</div>
-        <div class="analytics-kpi-sub">${doneHeld.length} ${t('anOf')} ${totalAttempted} ${t('anAttempts')}</div>
+        <div class="analytics-kpi-sub">${t('anOfAttempts').replace('{0}',doneHeld.length).replace('{1}',totalAttempted)}</div>
       </div>
       <div class="analytics-kpi-card">
         <div class="analytics-kpi-value an-c-green">${uniqueCustIds.length}</div>
@@ -102232,7 +102298,7 @@ function _renderAnalyticsNow(){
       <div class="analytics-kpi-card">
         <div class="analytics-kpi-value an-c-green">${uniqueCustIds.length>0?Math.round(repeatCustomers/uniqueCustIds.length*100):0}%</div>
         <div class="analytics-kpi-label">${t('anCustRetention')}</div>
-        <div class="analytics-kpi-sub">${repeatCustomers} ${t('anOf')} ${uniqueCustIds.length} ${t('anReturned')}</div>
+        <div class="analytics-kpi-sub">${t('anOfReturned').replace('{0}',repeatCustomers).replace('{1}',uniqueCustIds.length)}</div>
       </div>
     </div>
     <div class="chart-grid-wide">
@@ -102267,7 +102333,7 @@ function _renderAnalyticsNow(){
       <div class="analytics-kpi-card">
         <div class="analytics-kpi-value ${noShowRate>15?'an-c-red':'an-c-green'}">${noShowRate}%</div>
         <div class="analytics-kpi-label">${t('anNoShowRate')} ${deltaBadge('nsr',true)}</div>
-        <div class="analytics-kpi-sub">${noshow.length} ${t('anOf')} ${totalAttempted} ${t('anAttempts')} · ~${_money(noShowLost)} ${t('anNoShowLost')}</div>
+        <div class="analytics-kpi-sub">${t('anOfAttempts').replace('{0}',noshow.length).replace('{1}',totalAttempted)} · ~${_money(noShowLost)} ${t('anNoShowLost')}</div>
       </div>
       <div class="analytics-kpi-card">
         <div class="analytics-kpi-value ${cancelRate>10?'an-c-red':'an-c-mutedl'}">${cancelRate}%</div>
