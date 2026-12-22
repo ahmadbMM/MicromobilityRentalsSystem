@@ -7865,6 +7865,11 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 #scan-modal .scan-torch{position:absolute;top:8px;inset-inline-end:8px;z-index:var(--z-lift-2);display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:var(--sf-r-pill);background:rgba(0,0,0,.55);color:#ffffff;box-shadow:none;cursor:pointer;}
 #scan-modal .scan-torch.active{background:#ffffff;color:#111111;}
 #scan-modal .scan-torch[hidden]{display:none;}
+/* The camera paused by the phone (back from the background) and wanting a tap to come back (scanning round 2026-12-22, F03) */
+#scan-modal .scan-paused{position:absolute;inset:0;z-index:var(--z-lift-3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;margin:0;padding:16px;border:0;border-radius:0;background:rgba(0,0,0,.78);color:rgb(255 255 255);font:inherit;font-size:var(--sf-fs-input);font-weight:600;cursor:pointer;}
+#scan-modal .scan-paused[hidden]{display:none;}
+#scan-modal .bkm-sretry{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:var(--z-lift-2);}
+#scan-modal .bkm-sretry:empty{display:none;}
 #scan-modal .scan-bn:empty{display:none;}
 #scan-modal .scan-bn-in{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:12px 14px;border:0;border-top:3px solid;border-radius:0;font:inherit;font-size:var(--sf-fs-input);font-weight:600;line-height:1.3;text-align:start;cursor:pointer;}
 #scan-modal .scan-bn-in b{flex:none;font-size:var(--sf-fs-xl);font-weight:600;text-transform:uppercase;letter-spacing:0;}

@@ -1663,6 +1663,8 @@
   "scanNoshow": "Minarkahang hindi dumating ang booking na ito.",
   "scanCamDenied": "Tinanggihan ang access sa camera. Payagan ang camera at subukan ulit.",
   "scanCamError": "Hindi ma-start ang camera sa device na ito.",
+  "scanReaderErr": "Hindi ma-load ang scanner. Tingnan ang koneksyon, pagkatapos ay i-tap ang Subukan ulit.",
+  "scanPaused": "Naka-pause ang camera. I-tap para ituloy.",
   "paidLabel": "Bayad",
   "pendingLabel": "Nakabinbin",
   "sessionsTitle": "Mga Sesyon",

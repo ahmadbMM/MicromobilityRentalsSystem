@@ -1663,6 +1663,8 @@
   "scanNoshow": "Tempahan ini telah ditanda sebagai tidak hadir.",
   "scanCamDenied": "Akses kamera ditolak. Benarkan akses kamera dan cuba lagi.",
   "scanCamError": "Tidak dapat memulakan kamera pada peranti ini.",
+  "scanReaderErr": "Pengimbas tidak dapat dimuatkan. Semak sambungan, kemudian ketik Cuba lagi.",
+  "scanPaused": "Kamera dijeda. Ketik untuk sambung semula.",
   "paidLabel": "Dibayar",
   "pendingLabel": "Belum dibayar",
   "sessionsTitle": "Sesi",

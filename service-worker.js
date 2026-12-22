@@ -43,6 +43,9 @@ const SHELL = [
   // until the pack had been fetched once. Named by its hash, which the build stamps.
   './lang/ar.json?v=f6571ebcc2',
   ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=3aa7e6f36e']),
+  // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
+  // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
+  ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js']),
   './manifest.json',
   './logo.webp', // the page's logos are lossless WebP since 2026-10-01 (the PNGs still ship, for links from elsewhere)
   './logo-dark.webp',
