@@ -176,7 +176,7 @@ begin
   update public.deposits d
      set returned_at = now(), returned_by_name = v_by, kept_amount = 0, kept_reason = ''
    where d.booking_id = q.id and d.returned_at is null
-     and d.taken_at >= coalesce(a.at, q.checked_in_at, now()) - interval '2 minutes'
+     and d.taken_at >= coalesce(a.at, nullif(q.checked_in_at, '')::timestamptz, now()) - interval '2 minutes'
   returning d.id, d.amount, d.method into v_dep;
 
   v_res := jsonb_build_object('ok', true, 'noop', false, 'to', v_to,
