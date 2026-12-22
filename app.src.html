@@ -21970,7 +21970,7 @@ function renderTopbarRight(){
     // No Admin / Front Desk switch: the role is the signed-in account's own (set on the Team page)
     el.innerHTML=`
       ${_gsBtnHtml()}${_ntBtnHtml()}${_opChipHtml()}
-      ${last&&_can('undo')?`<button class="topbar-btn undo-btn chrome-pulse" data-on-click="${_on("doUndo")}" title="${esc(last.label)}">${_artIcon('undo',13)} ${t('undoBtn')}</button>`:''}
+      ${last&&_can('undo')?`<button class="topbar-btn undo-btn chrome-pulse" data-on-click="${_on("doUndo")}" title="${esc(last.label)}" aria-label="${esc(t('undoBtn')+': '+last.label)}">${_artIcon('undo',13)} <span class="rsc-undo-l">${t('undoBtn')}</span></button>`:''}
       ${S._staffAuthed?`<button class="topbar-btn icon tb-pwd" data-on-click="${_on("openStaffPwdModal")}" title="${t('staffPwdTitle')}" aria-label="${t('staffPwdTitle')}">${_artIcon('key',14)}</button>`:''}
       <button class="topbar-btn danger icon" data-on-click="${_on("lockStaff")}" title="${t('lockBtn')}" aria-label="${t('lockBtn')}">${_artIcon('lock',15)}</button>`;
   } else {
@@ -56807,10 +56807,16 @@ function _sessStripHtml(){
       ${_go?'':`<button type="button" class="btn-sm btn-secondary wk-ann wk-ann-bar" aria-haspopup="dialog" data-on-click="${_on("_annOpen",w.sun)}">${_artIcon('whatsapp',14)}<span>${esc(t('annBtn'))}</span></button>`}
     </div></div>${_go?_wkHeadHtml(w)+grid():''}</div>`;
 }
-function _wkGridOn(){try{return localStorage.getItem('cq_wk_open')==='1';}catch(e){return false;}}
+// On the night (the sc round, C08, 2026-12-22): a ride dated today keeps the grid folded, so the first rider is on the desk's
+// first screen (at 1440x900 the open grid put the first row at y 690), even on a device that keeps it open for other nights,
+// until staff open Week on a night themselves: that is kept too (cq_wk_night), and folding it on a night forgets both.
+function _rscTonight(){const s=S.sfSession&&S.sfSession!=='all'?_sessGet(S.sfSession):null;return!!s&&String(s.session_date||s.id||'').slice(0,10)===todayStr();}
+function _wkLs(k){try{return localStorage.getItem(k)==='1';}catch(e){return false;}}
+function _wkGridOn(){return _wkLs('cq_wk_open')&&(!_rscTonight()||_wkLs('cq_wk_night'));}
 function _wkFoldTog(){
   if(_qPhone()){_wkPopOpen();return;}
-  try{if(_wkGridOn())localStorage.removeItem('cq_wk_open');else localStorage.setItem('cq_wk_open','1');}catch(e){}
+  if(_rscTonight())try{if(_wkGridOn()){localStorage.removeItem('cq_wk_open');localStorage.removeItem('cq_wk_night');}else{localStorage.setItem('cq_wk_open','1');localStorage.setItem('cq_wk_night','1');}}catch(e){}
+  else try{if(_wkGridOn())localStorage.removeItem('cq_wk_open');else localStorage.setItem('cq_wk_open','1');}catch(e){}
   const el=document.getElementById('sess-strip');if(el)el.outerHTML=_sessStripHtml();
   const b=document.querySelector('#sess-strip .wk-open');if(b)b.focus();
 }
@@ -68790,7 +68796,7 @@ function renderReturnModal(){
   m.style.display='flex';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_renderReturnModal_1",_EV,_EL)}">
     <div class="modal-box dk-mw420" role="dialog" aria-modal="true" aria-labelledby="ret-title">
-      <div class="modal-title" id="ret-title">${t('retTitle')} · <bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</div>
+      <div class="modal-title" id="ret-title">${t('retTitle')} · <bdi class="rsc-who">#${e.queueNum} ${esc(e.name)}</bdi></div>
       ${bikes?`<div class="modal-sub">${esc(bikes)}</div>`:''}
       ${S._retAsk?`<div class="form-group dk-rt-fgpay"><label id="ret-pay-lbl">${t('returnPayTitle')} · ${_money(_bookingDue(_retFare(e)))}</label>
         <div role="group" aria-labelledby="ret-pay-lbl" class="dk-rt-grp">
@@ -76740,7 +76746,7 @@ function renderCheckinModal(){
     m.style.display='flex';
     _ciPaint(m,`<div class="modal-backdrop ci-drawer-bg" data-on-click="${_on("_on_renderCheckinModal_1",_EV,_EL)}">
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
-      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${noShowFlag(e)}${lateFlag(e)}${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}</div>
+      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who">#${e.queueNum} ${esc(e.name)}</bdi>${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${noShowFlag(e)}${lateFlag(e)}${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}</div>
       ${_hBadge}
       ${_stepsHtml}
       <div role="status" class="bkm-nsnote">${t('ciNoShowNote').replace('{0}',String(e.queueNum)).replace('{1}',esc(e.name))}</div>
@@ -76764,7 +76770,7 @@ function renderCheckinModal(){
   m.style.display='flex';
   _ciPaint(m,`<div class="modal-backdrop ci-drawer-bg" data-on-click="${_on("_on_renderCheckinModal_4",_EV,_EL)}">
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
-      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${noShowFlag(e)}${lateFlag(e)}${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}${_ciTitleTag(e)}</div>
+      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who">#${e.queueNum} ${esc(e.name)}</bdi>${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${noShowFlag(e)}${lateFlag(e)}${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}${_ciTitleTag(e)}</div>
       ${_hBadge}
       ${_s10W('_lfb'+'Box',e)}${_s10W('_cr'+'CiBox',e)}${_s10W('_dnt'+'Ci',e)}${_s10W('_sxh'+'Box',e)}
       ${_ciNoteHtml(e)}${_vtCiHtml(e)}${_dkYWvLine(e)}
@@ -77011,7 +77017,7 @@ function _n6bCiElsewhere(e,m,_hBadge){
   m.style.display='flex';
   _ciPaint(m,`<div class="modal-backdrop ci-drawer-bg" data-on-click="${_on("_on_renderCheckinModal_1",_EV,_EL)}">
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
-      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</div>
+      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who">#${e.queueNum} ${esc(e.name)}</bdi></div>
       ${_hBadge}
       <div role="status" class="bkm-nsnote n6b-else">${esc(line)}${pay?` · <b>${esc(pay)}</b>`:''}</div>
       <div class="modal-footer">
