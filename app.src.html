@@ -63753,8 +63753,10 @@ function _axhTick(){
   let el=document.getElementById('axh-lock');
   if(lock){
     if(!el){el=document.createElement('div');el.id='axh-lock';document.body.appendChild(el);}
+    const had=el.contains(document.activeElement); // drawn again twice a minute: focus stays on its button
     el.innerHTML=`<div class="axh-lock-box" role="alertdialog" aria-modal="true" aria-labelledby="axh-lock-h"><h2 id="axh-lock-h">${esc(t('axhLockTitle'))}</h2><p>${esc(t('axhLockSub'))}</p>${_axhListHtml(h)}${_axhNextHtml(h)}<button type="button" class="btn-secondary" data-on-click="${_on('lockStaff')}">${esc(t('axhSignOut'))}</button></div>`;
     el.style.display='flex';_axhHelloClose();
+    if(had)try{el.querySelector('button').focus({preventScroll:true});}catch(_){}
   }else if(el){el.style.display='none';el.innerHTML='';}
   const sig=lock?'L':h?_staffSections().filter(k=>_axhOpen('sec',k)).join(','):'';
   if(S._axhSig!==sig){const was=S._axhSig;S._axhSig=sig;if(was!==undefined&&S.view==='staff'&&!lock)try{if(!_deskTabOk(S.staffTab))setStaffTab(_firstTab());else renderStaffTabs();}catch(_){}}
@@ -105334,7 +105336,9 @@ document.addEventListener('keydown',e=>{
 // Topmost last: by z-index, then page order. The flag dialog and confirms (#confirm-modal, 300)
 // sit over every other dialog but come early in the page, so page order alone sent Escape to
 // the window underneath them. A rider's badge popup (.badge-pop) is one too (2026-10-05).
-const _MODAL_SEL='.modal-backdrop,.pin-backdrop,.auth-backdrop,.scan-backdrop,.badge-pop,#gs-panel,#nt-panel';
+// The country search pop-up, the access-hours lock, the photo lightbox and the rider Results page say aria-modal too
+// (full review 2026-12-22): Tab stays inside them. Each keeps its own Escape (the Escape branch below passes them by).
+const _MODAL_SEL='.modal-backdrop,.pin-backdrop,.auth-backdrop,.scan-backdrop,.badge-pop,#gs-panel,#nt-panel,.cpk-back,#axh-lock,.photo-lightbox,#rsl-pg';
 function _mfHas(n){return !!n&&n.nodeType===1&&(n.matches(_MODAL_SEL)||!!n.querySelector(_MODAL_SEL));}
 function _mfRel(r){
   if(r.type==='attributes')return _mfHas(r.target);
@@ -105347,7 +105351,7 @@ function _visibleModals(){
     .map((m,i)=>({m,i,z:parseInt(getComputedStyle(m).zIndex,10)||0})).sort((a,b)=>a.z-b.z||a.i-b.i).map(x=>x.m);
 }
 function _modalFocusables(modal){
-  return[...modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+  return[...modal.querySelectorAll('a[href],button:not([disabled]):not(.cpk-opt),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
     .filter(el=>el.getClientRects().length>0);
 }
 // Modals are built with innerHTML, so opening one leaves focus on the trigger (or dumps it on
@@ -105545,8 +105549,12 @@ function _logError(msg,src,silent){
   if(silent)return; // telemetry-only callers (auth failures) already show their own message
   const now=Date.now();if(now-_errToastAt>15000){_errToastAt=now;try{toast(t('errSomethingWrong'),'error');}catch(e){}}
 }
-try{window.addEventListener('error',e=>{_logError((e&&e.message)||(e&&e.error&&e.error.message)||'error',((e&&e.filename)||'')+':'+((e&&e.lineno)||''));});}catch(e){}
-try{window.addEventListener('unhandledrejection',e=>{const r=e&&e.reason;let m=r&&(r.message||r);if(m&&typeof m==='object'){try{m=JSON.stringify(m);}catch(_){m=String(m);}}_logError(m||'unhandledrejection','promise');});}catch(e){} // an error object with no message (a {code, details} answer) used to log as [object Object]
+// Harmless noise is not an error on the rider's screen (full review 2026-12-22): the browser's own "ResizeObserver loop"
+// notice and the bare "Script error." of a script the app did not load (an in-app browser's, an extension's: no file
+// name) are dropped; a cancelled request or share (AbortError) is logged with no red message.
+function _errNoise(msg,file){msg=String(msg||'');return /ResizeObserver loop/i.test(msg)||(!file&&/^Script error\.?$/i.test(msg.trim()));}
+try{window.addEventListener('error',e=>{const m=(e&&e.message)||(e&&e.error&&e.error.message)||'error';if(_errNoise(m,e&&e.filename))return;_logError(m,((e&&e.filename)||'')+':'+((e&&e.lineno)||''));});}catch(e){}
+try{window.addEventListener('unhandledrejection',e=>{const r=e&&e.reason;let m=r&&(r.message||r);if(m&&typeof m==='object'){try{m=JSON.stringify(m);}catch(_){m=String(m);}}if(_errNoise(m,''))return;_logError(m||'unhandledrejection','promise',!!(r&&r.name==='AbortError'));});}catch(e){} // an error object with no message (a {code, details} answer) used to log as [object Object]
 // A Content-Security-Policy violation on a rider's or staff member's own screen goes into error_log
 // with the element it came from (tag#id.class inside #nearest-id), so a style or handler the policy
 // refuses on some path no test walks is found from the log, not from a complaint. Silent (no toast),

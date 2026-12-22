@@ -67,3 +67,23 @@ test('nationality: the search finds the English name in Arabic too, and the form
     await page.keyboard.press('Escape');
   }
 });
+
+// Full review 2026-12-22 (a11y-2): the pop-up is a dialog of its own for the shared focus trap, so Tab stays in it
+// (the search box and Close) where it used to land on the form behind it.
+test('Tab stays inside the search pop-up, over the sign-up form', async ({ page }) => {
+  await signupForm(page);
+  await page.locator('#a-cc').click();
+  await expect(page.locator('.cpk-q')).toBeFocused();
+  await page.waitForTimeout(120); // the shared focus pass has seen the pop-up
+  await expect(page.locator('.cpk-q')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.cpk-x')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.cpk-q')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.cpk-x')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cpk')).toHaveCount(0);
+  await expect(page.locator('#a-cc')).toBeFocused();
+  await expect(page.locator('.auth-backdrop')).toBeVisible(); // Escape closed the pop-up only
+});

@@ -290,3 +290,24 @@ test.describe('@build /api/pub answers the shared reads from the cache', () => {
     });
   });
 });
+
+// Full review 2026-12-22 (resilience-3): the browser's own notices are not the app's errors.
+test.describe('@customer:load harmless browser noise', () => {
+  test('a ResizeObserver notice or a foreign "Script error." is not logged; a real error still is; a cancelled request has no red message', async ({ page }) => {
+    await boot(page);
+    await page.route(/\/rest\/v1\/error_log/, (route) => route.fulfill({ status: 201, headers: json, body: '[]' }));
+    await page.route(/\/api\/log-error/, (route) => route.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: '{"ok":true}' }));
+    const kept = () => page.evaluate(`JSON.parse(localStorage.getItem('cq_errors')||'[]').map(x=>x.msg)`) as Promise<string[]>;
+    await page.evaluate(`localStorage.removeItem('cq_errors');_errToastAt=0;
+      window.dispatchEvent(new ErrorEvent('error',{message:'ResizeObserver loop completed with undelivered notifications.'}));
+      window.dispatchEvent(new ErrorEvent('error',{message:'Script error.'}));`);
+    expect(await kept()).toEqual([]);
+    expect(await page.evaluate('_errToastAt')).toBe(0);
+    await page.evaluate(`window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection',{promise:Promise.resolve(),reason:new DOMException('The user aborted a request.','AbortError')}))`);
+    expect(await kept()).toEqual(['The user aborted a request.']);
+    expect(await page.evaluate('_errToastAt')).toBe(0);
+    await page.evaluate(`window.dispatchEvent(new ErrorEvent('error',{message:'Script error.',filename:location.origin+'/app.js',lineno:3}))`);
+    expect((await kept()).length).toBe(2);
+    expect(await page.evaluate('_errToastAt')).toBeGreaterThan(0);
+  });
+});
