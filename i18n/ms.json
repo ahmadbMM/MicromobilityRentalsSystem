@@ -1750,6 +1750,7 @@
   "bikeModel": "Model",
   "bikeGroupset": "Groupset",
   "bikeSpeeds": "Bilangan gear",
+  "bikeSpeedsN": "{0} gear",
   "riderLabel": "Penunggang",
   "riderName": "Nama penuh penunggang",
   "riderNamePlaceholder": "Masukkan nama penuh penunggang",

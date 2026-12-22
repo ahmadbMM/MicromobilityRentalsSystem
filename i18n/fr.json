@@ -1750,6 +1750,7 @@
   "bikeModel": "Modèle",
   "bikeGroupset": "Groupe",
   "bikeSpeeds": "Vitesses",
+  "bikeSpeedsN": "{0} vitesses",
   "riderLabel": "Cycliste",
   "riderName": "Nom complet du cycliste",
   "riderNamePlaceholder": "Saisissez le nom complet du cycliste",

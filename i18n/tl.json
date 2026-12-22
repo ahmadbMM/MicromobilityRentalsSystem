@@ -1750,6 +1750,7 @@
   "bikeModel": "Modelo",
   "bikeGroupset": "Groupset",
   "bikeSpeeds": "Mga speed",
+  "bikeSpeedsN": "{0}-speed",
   "riderLabel": "Rider",
   "riderName": "Buong Pangalan ng Rider",
   "riderNamePlaceholder": "Ilagay ang buong pangalan ng rider",

@@ -1878,6 +1878,7 @@
   "bikeModel": "মডেল",
   "bikeGroupset": "গ্রুপসেট",
   "bikeSpeeds": "স্পিড",
+  "bikeSpeedsN": "{0} স্পিড",
   "riderLabel": "রাইডার",
   "riderName": "রাইডারের পুরো নাম",
   "riderNamePlaceholder": "রাইডারের পুরো নাম লিখুন",

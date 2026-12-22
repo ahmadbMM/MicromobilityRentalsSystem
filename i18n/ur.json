@@ -1750,6 +1750,7 @@
   "bikeModel": "ماڈل",
   "bikeGroupset": "گروپ سیٹ",
   "bikeSpeeds": "اسپیڈز",
+  "bikeSpeedsN": "{0} اسپیڈ",
   "riderLabel": "رائیڈر",
   "riderName": "رائیڈر کا پورا نام",
   "riderNamePlaceholder": "رائیڈر کا پورا نام درج کریں",

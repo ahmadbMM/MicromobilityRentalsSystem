@@ -387,6 +387,22 @@ test.describe('@customer:reserve lockers', () => {
     expect(seen.find((c) => c.name === 'customer_locker_drop')!.body).toEqual({ p_id: 'c1', p_token: 'tok', p_rental: 'r1' });
   });
 
+  // Full review 2026-12-22 (resilience-1): a sign-in the server no longer knows was called a connection problem here.
+  test('a locker removal refused because the sign-in has ended signs the rider out and says so, not a connection error', async ({ page }) => {
+    const mine = [{ id: 'r1', booking_id: null, day: TODAY, period: 'early', status: 'reserved', price: 10, on_bill: false, pay: 'desk', paid: false, code: '7' }];
+    await rider(page, { queue_entries: [], 'rpc:customer_lockers': mine });
+    await page.evaluate(`_lkMineLoad(null,true)`);
+    await page.waitForFunction(`_lkMine().length===1`);
+    await page.evaluate(`setCustTab('myrides')`);
+    await page.route('**/rest/v1/rpc/customer_locker_drop*', (r) => r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: '42501', message: 'NOT_AUTHORIZED' }) }));
+    await page.route('**/rest/v1/rpc/customer_token_ok*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'false' }));
+    await page.locator('#tab-myrides .lk-own .lk-own-row').first().getByRole('button', { name: 'Remove' }).click();
+    await page.getByRole('dialog', { name: 'Remove this locker?' }).getByRole('button', { name: 'Remove' }).click();
+    await expect(page.locator('.toast').filter({ hasText: 'You’ve been signed out. Sign in again.' })).toBeVisible();
+    await expect(page.getByText('Connection error')).toHaveCount(0);
+    expect(await page.evaluate(`!!S.loggedIn`)).toBe(false);
+  });
+
   test('?handoff=lockers sends a signed-in rider back to micromobility.sa/lockers, signed in there (its Forgot password)', async ({ page }) => {
     const code = 'ab12'.repeat(12);
     await stubSupabase(page, { sessions, bikes: [], queue_entries: [], 'rpc:customer_handoff_create': code });
