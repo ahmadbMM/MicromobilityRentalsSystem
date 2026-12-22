@@ -1626,6 +1626,12 @@ Check-in and bike handling at the booth (the owner's first pain). Client only; `
   rider" toggle (`cq_ci_next`) is gone. Spec: tests/bkx-checkin.spec.ts.
 - **Not here yet**: `_notHere(e)` (waiting, today's ride, past `_sessStart`) is the `nothere` status filter
   and a stat chip; the rows keep their call / WhatsApp pair.
+- **Release no-shows** (sc L03, 2026-12-22): staff-run only, never automatic, never opens a rider. Bookings' header
+  shows it from the release time (`_nsrBtn(sid,1)`; before it, in the Session tools: `_nsrBtn(sid,0)`); the release
+  time is the start + `ns_release_min[kind]` (Business setting, `_nsrMin`, default 15, an admin sets it in the dialog).
+  `_nsrOpen` (desk part) lists the riders not here, ticked from the release time unless running late or in a state that
+  counts as in; Mark N no-show runs `_noShowMany(ids,true)`, which promotes nobody, then says the places free and offers
+  + Walk-in first (owner Q6) and the waitlist (`openWlOffers`). Spec: tests/sc-noshow.spec.ts.
 - **This device** (Settings): Keep screen on at the desk (`cq_wake`, default on; `_wakeSync` holds a screen
   wake lock while Bookings or the scanner is open, `_wakeRelease` on leaving the staff view), Booth mode
   (`cq_booth` → `html[data-staff-theme="booth"]`, set by the head script; the high-contrast block beside the

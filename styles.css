@@ -20297,3 +20297,14 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .queue-num-cell{unicode-bidi:isola
 @media(max-width:359px){
   body.view-staff #topbar .topbar-btn.undo-btn .rsc-undo-l{display:none;}
 }
+/* Release no-shows (sc L03, 2026-12-22): the riders not here, ticked to mark them no-show */
+#confirm-modal .nsr-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow-y:auto;}
+#confirm-modal .nsr-list label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);cursor:pointer;}
+#confirm-modal .nsr-list input{appearance:checkbox;-webkit-appearance:checkbox;width:20px;height:20px;margin:0;}
+#confirm-modal .nsr-paid{font-weight:600;color:var(--green);font-size:var(--sf-fs-xs);}
+#confirm-modal .nsr-late{color:var(--muted);font-size:var(--sf-fs-xs);}
+#confirm-modal .nsr-head{display:flex;justify-content:flex-end;margin-top:8px;}
+#confirm-modal .nsr-min{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--sf-fs-sm);}
+#confirm-modal .nsr-min input{width:72px;}
+#confirm-modal .nsr-dlg .set-err{font-size:var(--sf-fs-sm);color:var(--red);}
+#confirm-modal .nsr-free{margin:8px 0 0;}
