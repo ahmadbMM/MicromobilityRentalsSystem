@@ -188,12 +188,12 @@ test('cloning a bike carries its specs and takes the next free number', async ({
     type: string; size: string; colors: string[]; colorNames: string[]; frame: string;
     brand: string; model: string; groupset: string; speeds: string; price: string;
     wheel: string; brake: string; weight: string; num: string; name: string;
-    custom: boolean; start: string; editing: string | null; adding: boolean;
+    nameMode: string; start: string; editing: string | null; adding: boolean;
   }>(`({
     type:S.addBikeType, size:S.addBikeSize, colors:S.addBikeColors, colorNames:S.addBikeColorNames,
     frame:S._bkFrame, brand:S._bkBrand, model:S._bkModel, groupset:S._bkGroupset, speeds:S._bkSpeeds,
     price:S._bkRentalPrice, wheel:S._bkWheel, brake:S._bkBrake, weight:S._bkWeight,
-    num:S._bkNumber, name:S._bkName, custom:S._bkNameCustom, start:S._bkStartDate,
+    num:S._bkNumber, name:S._bkName, nameMode:S._bkNameMode, start:S._bkStartDate,
     editing:S.editBikeId, adding:S.showAddBike })`);
 
   // everything that describes the bike came across
@@ -214,7 +214,7 @@ test('cloning a bike carries its specs and takes the next free number', async ({
   // ...and the three things that identify one bike did not
   expect(f.num).toBe('9002');                     // 9001 is taken, so the next one along
   expect(f.name).toBe('R-AL-9002-M');              // the name follows the number
-  expect(f.custom).toBe(false);                   // so it keeps following it while the form is open
+  expect(f.nameMode).toBe('auto');                // so it keeps following it while the form is open
   expect(f.start).toBe(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }));
 
   // the form is ADDING, not editing the bike it was taken from

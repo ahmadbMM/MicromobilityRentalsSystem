@@ -1930,7 +1930,7 @@
     #tab-bikes .flt-mb16{margin-bottom:16px;}
     #tab-bikes .flt-namerow{display:flex;gap:8px;align-items:stretch;}
     #tab-bikes .flt-name{flex:1;min-width:0;font-size:var(--sf-fs-xl);font-weight:600;letter-spacing:-.4px;color:var(--green);padding:10px 14px;background:rgba(var(--green-rgb),.06);border:1px solid rgba(var(--green-rgb),.2);border-radius:var(--sf-r-xs);}
-    #tab-bikes .flt-nameauto{flex-shrink:0;padding:8px 14px;font-size:var(--sf-fs-xs);white-space:nowrap;}
+    #tab-bikes .flt-namemode{margin-bottom:8px;}
     #tab-bikes .flt-fgtype{flex:2 1 260px;}
     #tab-bikes .flt-fgsize{flex:0 1 120px;}
     #tab-bikes .flt-ro{background:var(--s2);color:var(--muted);cursor:not-allowed;}
