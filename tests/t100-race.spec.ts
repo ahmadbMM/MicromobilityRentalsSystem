@@ -271,6 +271,38 @@ test.describe('@staff:sessions Saudi Arabia T100', () => {
     expect(sent.find((x) => x.key === 't100.prices')!.value).toEqual({ Road: 120 });
     await expect.poll(() => page.evaluate(`[_t1On(),_t1Price('Road')]`)).toEqual([true, 120]);
   });
+  // Full review 2026-12-22: a save of a price while the switch is on reopened every closed T100 date, one staff closed by hand too.
+  test('saving a price while the switch is on leaves a date staff closed by hand closed; turning it on opens only its own drafts', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const patched: { url: string; body: Record<string, unknown> }[] = [];
+    page.on('request', (r) => { if (r.method() === 'PATCH' && /\/rest\/v1\/sessions/.test(r.url())) patched.push({ url: r.url(), body: JSON.parse(r.postData() || '{}') }); });
+    const hand = { ...t100, status: 'closed', draft: false };
+    const drafted = { ...t100, id: '2099-04-17-t1', session_date: '2099-04-17', day: 'Friday', status: 'closed', draft: true };
+    await stubSupabase(page, { sessions: [hand, drafted, sat], bikes: [], queue_entries: [], site_content: ON });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`_t1PubSet({on:true,at:'2099-04-16T00:00:00+03:00'});setStaffTab('sessions')`);
+    await page.locator('#tab-sessions .t1-sw-btn').click();
+    const box = page.locator('#booking-edit-modal .t1-sw');
+    await expect(box.locator('#t1sw-on')).toBeChecked();
+    await box.locator('#t1sw-p0').fill('130');
+    await box.locator('#t1sw-save').click();
+    await expect.poll(() => page.evaluate(`_t1Price('Road')`)).toBe(130);
+    await expect(box).toHaveCount(0);
+    expect(patched).toEqual([]);
+    // turned on: only the draft the switch made is opened
+    await page.locator('#tab-sessions .t1-sw-btn').click();
+    await expect(box.locator('#t1sw-save')).toBeEnabled();
+    await expect(box.locator('#t1sw-on')).toBeChecked();
+    await page.evaluate(`_t1PubSet({on:false,at:'2099-04-16T00:00:00+03:00'})`); // the pop-up holds on, the page off: this save turns it on
+    await box.locator('#t1sw-save').click();
+    await page.locator('.btn-primary', { hasText: 'Show it' }).click();
+    await expect.poll(() => patched.length).toBe(1);
+    expect(patched[0].body).toMatchObject({ status: 'open', draft: false });
+    expect(decodeURIComponent(patched[0].url)).toContain('2099-04-17-t1');
+    expect(decodeURIComponent(patched[0].url)).not.toContain('"' + T1 + '"');
+  });
   test('a walk-in on the T100 date asks the race, a relay team and legs, and the bike only of someone who rides; Race and team edits them', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const ins: Record<string, unknown>[] = [], upd: Record<string, unknown>[] = [];

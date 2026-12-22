@@ -103,6 +103,20 @@ test.describe('@customer:fri Friday Ride', () => {
     await expect(page.locator('#confirm-modal .cm-box')).toHaveCount(0);
   });
 
+  // Full review 2026-12-22: the holder who is not a member reads the ride's Details too, the row names its tag (not
+  // "Community members"), and a Friday booking is a ride for the counts and the words though it has no bike of ours.
+  test('a holder who is not a member gets the Details button, and a Friday booking counts as a ride', async ({ page }) => {
+    await custBoot(page, false, true);
+    await page.evaluate(`selectEvent('community')`);
+    const card = page.locator('#tab-register .sess-card.ev-fri');
+    await expect(card).toBeVisible();
+    await expect.poll(() => page.evaluate(`_infoShowSess(allSessions().find(x=>x.id==='${FR}'))`)).toBe(true);
+    await expect(page.locator('#tab-register .sess-wrap:has(.sess-card.ev-fri) [aria-label^="Details"]')).toHaveCount(1);
+    await expect(card.locator('.mo-mark')).toHaveText('Friday Ride tag holders');
+    expect(await page.evaluate(`(()=>{const e={sessionId:'${FR}',status:'done'};return [_ncEntry(e),_ncRide(e),_ncRide({sessionId:'2099-12-11-fr'}),_ncRide({sessionId:'2099-12-11-yg'})];})()`))
+      .toEqual([true, false, false, true]);
+  });
+
   // 2026-12-13, the user: "whenever a non communtiy members when he clicks a community session to register show the him the
   // community application button as we used to do"
   test('anyone else who is not a member meets the members pop-up with the application, on the card and on the date', async ({ page }) => {

@@ -7606,7 +7606,7 @@ const typeBadge=ty=>{const k=_own(TYPE_CLS,ty)?ty:'Any';return`<span class="type
 const STATUS_CLS={waiting:'badge-waiting',waitlist:'badge-waitlist',active:'badge-active',done:'badge-done',noshow:'badge-noshow',cancelled:'badge-noshow',removed:'badge-noshow'};
 const STATUS_KEY={waiting:'statusWaiting',waitlist:'statusWaitlist',active:'statusActive',done:'statusDone',noshow:'statusNoshow',cancelled:'statusCancelled',removed:'removedLabel'};
 // A booking's status word: checked in on a session without bikes is Checked in, never On bike (the owner, 2026-11-27).
-function _stKey(e,st){st=st||(e&&e.status);return st==='active'&&_ncEntry(e)?'tkStIn':_own(STATUS_KEY,st)?STATUS_KEY[st]:'colStatus';}
+function _stKey(e,st){st=st||(e&&e.status);return st==='active'&&_ncRide(e)?'tkStIn':_own(STATUS_KEY,st)?STATUS_KEY[st]:'colStatus';}
 // A session's status says the same word everywhere it shows: the Sessions list, its filter and
 // editor, the Dashboard, the Bookings strip and roster, the Sales ride picker and the Community
 // board. Each used to spell out its own copy of this map. A deleted session has no word.
@@ -7706,7 +7706,7 @@ async function _releaseReserved(id){
 function statusBadgeFor(e){
   if(_isReserved(e))return`<span class="status-badge st-reserved badge-reserved">${t('statusReserved')}</span>`;
   if(_isToReserve(e))return`<span class="status-badge st-toreserve badge-toreserve">${t('statusToReserve')}</span>`;
-  if(!e||e.status!=='cancelled')return statusBadge(e?e.status:'done',!!e&&_ncEntry(e));
+  if(!e||e.status!=='cancelled')return statusBadge(e?e.status:'done',!!e&&_ncRide(e));
   const k=e.cancelledBy==='staff'?'statusCancelledByStaff'
     :e.cancelledBy==='customer'?'statusCancelledByCustomer':'statusCancelled';
   return`<span class="status-badge st-cancelled ${STATUS_CLS.cancelled||'badge-done'}">${t(k)}</span>`;
@@ -15650,6 +15650,9 @@ function _isRun(s){const k=s&&_rideKind(s);return k==='runher'||k==='defe5k';}
 const NC_ID=/^\d{4}-\d\d-\d\d-(rh|df|tw|ev|vl|ah|bd|yg|fh|kt|tp|kb|kv)(-|$)/;
 function _noCycle(s){return !!s&&!_needsBike(s);}
 function _ncEntry(e){if(!e)return false;const s=_sessGet(e.sessionId);return s?!_needsBike(s):NC_ID.test(String(e.sessionId||''));}
+// Not a ride, for the counts and the words: the Friday Ride has no bike of ours (KIND_TRAITS bike:false, so no bike step,
+// no bike at check-in) yet it is a 60 / 80 km ride, counted and worded as one, its row loaded or not (NC_ID has no -fr).
+function _ncRide(e){if(!e)return false;const s=_sessGet(e.sessionId);return s?!(_needsBike(s)||_isFri(s)):NC_ID.test(String(e.sessionId||''));}
 // The landing cards whose every date is bike-free (the umbrella card holds rides too).
 const NC_EVENTS=['workshop','event','runher','vlap','arena','blood'];
 // A rider-facing word for the session in front of the rider: the one picked in the wizard, else the event card's.
@@ -15681,8 +15684,8 @@ function _defeKitHtml(){
 // away) as on every card.
 function _defeSessCard(s,o){
   const st=o.rej?`<span class="sess-card-spots spots-rej">${t('rejCardNote')}</span>`:o.held||(o.full?`<span class="sess-card-spots spots-red">${t('waitlistLabel')}</span>`:o.low||o.few?`<span class="sess-card-spots spots-low">${esc(t('fewSpots'))}</span>`:'');
-  return`<div class="sess-wrap${o.dt?' has-about':''}"><button type="button" class="sess-card ${_evClass(s)} defe-card sess-card-comm${o.sel?' sess-selected':''}${o.rej?' sess-card-rej':''}" aria-pressed="${o.sel?'true':'false'}" data-on-click="${_on("selectSessCard",s.id)}">${_kindArt(s,'sess-motif')}
-    <span class="defe-card-top"><span class="sess-card-dot${o.sel?' on':''}"></span>${_defeLogoImg('defe-card-logo')}</span>
+  return`<div class="sess-wrap${o.dt?' has-about':''}"><button type="button" id="sc-${esc(s.id)}" role="radio" class="sess-card ${_evClass(s)} defe-card sess-card-comm${o.sel?' sess-selected':''}${o.rej?' sess-card-rej':''}${S._tickFor===s.id?' sess-just':''}" aria-checked="${o.sel?'true':'false'}" tabindex="${o.tab?'0':'-1'}" data-on-click="${_on("selectSessCard",s.id)}">${_kindArt(s,'sess-motif')}
+    <span class="defe-card-top">${_defeLogoImg('defe-card-logo')}<span class="sess-tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span></span>
     <span class="defe-card-title">${esc(_evName(s))}</span>
     <span class="defe-card-meta">${[sessionTime(s),_runKmTxt(5),_venueName(s)].filter(Boolean).map(x=>`<bdi>${esc(x)}</bdi>`).join('<i aria-hidden="true"></i>')}</span>
     ${_moMark(s)}
@@ -15786,10 +15789,23 @@ const TAG_FRIDAY='tag_friday';
 // crossed out with "Free · 100% discount" (_pp); nothing is charged (paid_ride false, price 0); the ride waiver.
 function _isTy(s){return !!s&&_rideKind(s)==='tyouth';}
 const TAG_TRI_NT='tag_tri_nt',TY_MEET_URL='https://maps.app.goo.gl/2wA81n7CxXCaJaP38';
+// Does this account hold the Friday tag? Asked while a Friday date is on the list (ten minutes a yes or a no, a minute a
+// failed read), so a holder who is not a member gets the ride's Details too (_infoShowSess), as _vlMember for Victory Lap.
+function _friHeld(){
+  const c=S.loggedIn||getSession();if(!c||!c.id||!sb)return false;
+  const m=S._friMem;if(m&&m.id===c.id&&(m.busy||Date.now()-m.at<(m.err?6e4:6e5)))return !!m.ok;
+  const was=!!(m&&m.id===c.id&&m.ok),cur={id:c.id,ok:was,busy:true,err:false,at:Date.now()};S._friMem=cur;
+  Promise.resolve(sb.rpc('fri_holder',{p_id:c.id,p_token:c.session_token||null})).then(r=>{
+    cur.busy=false;cur.at=Date.now();if(S._friMem!==cur)return;
+    cur.err=!!(r&&r.error);if(!cur.err)cur.ok=r.data===true;if(cur.ok!==was)_infoRepaint();
+  },()=>{cur.busy=false;cur.err=true;cur.at=Date.now();});
+  return was;
+}
 async function _friAsk(){
   const c=S.loggedIn||getSession();if(!c||!c.id||!sb)return false;
   let r;try{r=await sb.rpc('fri_holder',{p_id:c.id,p_token:c.session_token||null});}catch(e){r={error:e};}
   if(!r||r.error)return null;
+  {const had=!!(S._friMem&&S._friMem.id===c.id&&S._friMem.ok);S._friMem={id:c.id,ok:r.data===true,busy:false,err:false,at:Date.now()};if(had!==(r.data===true))_infoRepaint();}
   return r.data===true;
 }
 // 2026-12-13, the user: "whenever a non communtiy members when he clicks a community session to register show the him the
@@ -15989,7 +16005,13 @@ function _ktTeamErrKey(err){const m=String((err&&(err.message||err.details||err.
 async function _ktTeamCall(id,op,code,legs){
   const c=S.loggedIn||getSession();if(!c||!c.id||!c.session_token)return{err:'errConnection'};
   let r;try{r=await sb.rpc('customer_tri_team',{p_id:c.id,p_token:c.session_token,p_entry_id:id,p_op:op,p_code:code||null,p_legs:(legs||[]).join(',')||null});}catch(e){r={error:e};}
-  if(!r||r.error||!r.data)return{err:_ktTeamErrKey(r&&r.error)};
+  if(!r||r.error||!r.data){
+    // An ended sign-in, or a place cancelled or changed meanwhile, is said as what it is (as _defeRegSet and _vtSave), never as the connection.
+    const m=String((r&&r.error&&[r.error.message,r.error.details,r.error.hint].join(' '))||'');
+    if(/STALE_SESSION/.test(m)){S._ktTk=null;_gateSignedOut();return{err:'errSessionStale',said:true};}
+    if(/NOT_FOUND|NOT_RELAY/.test(m)){S._ktTk=null;toast(t('errChangedElsewhere'),'warning');loadData().then(()=>{try{_refreshView();}catch(_){}},()=>{});return{err:'errChangedElsewhere',said:true};}
+    return{err:_ktTeamErrKey(r&&r.error)};
+  }
   const d=r.data,q=_qGet(id);
   if(q){q.triTeam=d.team||null;q.triLegs=d.legs||null;if(d.race)q.triRace=d.race;}
   (S.lastTickets||[]).forEach(x=>{if(x&&x.id===id){x.triTeam=d.team||null;x.triLegs=d.legs||null;if(d.race)x.triRace=d.race;}});
@@ -16167,7 +16189,9 @@ async function _ktbBook(s){
     const m=String((r&&r.error&&[r.error.message,r.error.details,r.error.hint].join(' '))||'');
     if(/BUS_FULL|VAN_FULL/.test(m)){const M=S._ktbFullM||(S._ktbFullM={}),f={...(_ktbFull(s.id)),...(/BUS_FULL/.test(m)?{bus:true}:{van:true})};M[s.id]={v:f,at:Date.now(),busy:false};
       S.regKtbOpt=null;S.regStep=2;_errNote(t(/BUS_FULL/.test(m)?'ktbErrBusFull':'ktbErrVanFull'));}
-    else _errNote(t(/ONE_PER_SESSION/.test(m)?'ktbErrOne':/NOT_MEMBER/.test(m)?'ktbErrMember':/BIKE_REQUIRED/.test(m)?'ktbBikeErr':/WAIVER/.test(m)?'errSomethingWrong':/SESSION_CLOSED/.test(m)?'ktbErrClosed':'errConnection'),1);
+    else if(/ONE_PER_SESSION|NOT_MEMBER|BIKE_REQUIRED|WAIVER|SESSION_CLOSED/.test(m)||!r||!r.error)_errNote(t(/ONE_PER_SESSION/.test(m)?'ktbErrOne':/NOT_MEMBER/.test(m)?'ktbErrMember':/BIKE_REQUIRED/.test(m)?'ktbBikeErr':/WAIVER/.test(m)?'errSomethingWrong':/SESSION_CLOSED/.test(m)?'ktbErrClosed':'errConnection'),1);
+    // Any other refusal (an ended sign-in, what the booking itself refuses) is said as the ordinary booking says it.
+    else{_fnl('failed');renderRegister();_bookRefused(r.error,s);return;}
     _fnl('failed');renderRegister();return;
   }
   const now=new Date().toISOString(),rows=r.data.entries.map(x=>{const xs=_sessDisp(x.session_id)||s;return{id:x.id,sessionId:x.session_id,sessionDay:xs.day,sessionDate:xs.session_date||x.session_id,
@@ -16222,7 +16246,7 @@ function _ktbDocLabel(l){return l==='reg'?t('ktbDocRegL'):l==='driver'?t('ktbDoc
 function _ktbBusSeat(e){const s=e&&_sessGet(e.sessionId);return !!s&&_isKtbus(s)&&_ktbVeh(s)==='bus'&&(e.ktTrans==='bus'||e.ktTrans==='both')&&!['cancelled','removed','noshow'].includes(e.status);}
 function _ktbDocsLoad(force){
   const c=S.loggedIn||getSession();if(!c||!c.id||!c.session_token||!sb)return;
-  const m=S._ktbDocs;if(!force&&m&&m.id===c.id&&(m.busy||Date.now()-m.at<6e4))return;
+  const m=S._ktbDocs;if(!force&&m&&m.id===c.id&&(m.busy||Date.now()-m.at<(m.v&&m.v.length?18e5:6e4)))return; // pictures held are megabytes: read again after half an hour, not every minute
   const cur={id:c.id,busy:true,at:Date.now(),v:(m&&m.id===c.id&&m.v)||null};S._ktbDocs=cur;
   Promise.resolve(sb.rpc('customer_kt_bus_docs',{p_id:c.id,p_token:c.session_token})).then(({data,error})=>{
     cur.busy=false;cur.at=Date.now();if(S._ktbDocs!==cur||error)return;
@@ -16595,7 +16619,9 @@ async function _t1SwPut(){
   _t1PubSet({on:!!st.on,cd:!!st.cd,at,pr});
   // The date itself follows the switch: open while it is on, a closed draft while it is off, so no list outside this
   // page (the website, a calendar, the Community tab) shows it before its time.
-  {const ids=allSessions().filter(s=>_isT1(s)&&!_sessPastDay(s)&&!s.cancelled_at&&(st.on?s.status==='closed':_sessLive(s))).map(s=>s.id);
+  // Only when the switch itself moved, and turning on opens only the drafts the switch closed: a date staff closed by hand
+  // or marked full stays as it is through a save of a price or the timer.
+  {const ids=!!st.on===was?[]:allSessions().filter(s=>_isT1(s)&&!_sessPastDay(s)&&!s.cancelled_at&&(st.on?s.status==='closed'&&s.draft===true&&!(parseSlots(s.bike_slots)||{})._fbk:_sessLive(s))).map(s=>s.id);
     if(ids.length&&!(await _wr(sb.from('sessions').update(st.on?{status:'open',draft:false,opens_at:null}:{status:'closed',draft:true,opens_at:null}).in('id',ids),'T100 race date'))){try{await _sessReload(ids);renderSessions();}catch(_){}}}
   if(S.web&&!S.web.busy)S.web.loaded=false;
   logAction(t(st.on?(was?'t1SwLogSaved':'t1SwLogOn'):(was?'t1SwLogOff':'t1SwLogSaved')));
@@ -16674,7 +16700,8 @@ function _ktBikeSet(v){S.regKtBike=v==='rent'?'rent':'own';renderRegister();}
 function _ktTypeSet(ty){const was=S.regKtType;S.regKtType=ty;renderRegister();if(ty==='Road Carbon'&&was!==ty)_ktCbModal(_isT1(_sessDisp(S.selSession)));}
 function _ktHSet(v){S.regKtH=String(v||'').replace(/[^0-9]/g,'').slice(0,3);}
 function _ktMustSet(v){S.regKtMust=!!v;}
-function _ktHOk(){const h=Number(S.regKtH);return h>=100&&h<=250;}
+function _ktHIn(h){h=Number(h);return h>=100&&h<=250;} // the one range, the rider's step and staff's tool
+function _ktHOk(){return _ktHIn(S.regKtH);}
 function _ktTypes(){return bikeTypeOpts(false,false).filter(ty=>ty!=='Any'&&ty!=='Own');}
 // What the booking's row carries: the type picked, Own, or None (no bike leg), with the height and its size when renting.
 function _ktBikeOf(){
@@ -16728,7 +16755,10 @@ async function _ktNext(){
     const p=r&&!r.error&&Array.isArray(r.data)?r.data[0]:null,w=document.getElementById('kt-team-wrap');
     const bad=k=>{_groupErr(w,t(k));_errNote(t(k));if(w)w.scrollIntoView({behavior:_sb(),block:'center'});};
     if(!r||r.error)return bad(_ktTeamErrKey(r&&r.error));
-    if(!p)return bad('ktErrNoTeam');
+    if(!p){ // no row is also what an ended sign-in gets: the sign-in's own check tells which
+      let tok=null;try{const q=await sb.rpc('customer_token_ok',{p_id:c&&c.id,p_token:c&&c.session_token});if(!q.error)tok=q.data;}catch(_){}
+      if(tok===false){_gateSignedOut();return;}
+      return bad('ktErrNoTeam');}
     if(p.is_full)return bad('ktErrFull');
     if(_ktLegsOf(S.regKtLegs||[]).some(l=>_ktLegsOf(p.taken).includes(l)))return bad('ktErrLeg');
     S.regKtCode=p.team;
@@ -16750,7 +16780,7 @@ async function _ktSaveRace(ids,k){
 async function _ktTeamAfter(id,race,mode,code,legs){
   if(!_ktIsTeam(race)||(mode!=='new'&&mode!=='join'))return;
   const r=await _ktTeamCall(id,mode,mode==='join'?code:null,legs);
-  if(r.err)_errNote(t(r.err));
+  if(r.err){if(!r.said)_errNote(t(r.err));}
   else if(mode==='new')toast(t('ktTeamMade').replace('{0}',r.data.team));
   else toast(t('ktTeamJoined').replace('{0}',r.data.team));
 }
@@ -16768,12 +16798,12 @@ async function _ktTkSave(id){
   if(op==='join'&&!/^(KT-?)?[A-Z0-9]{2,12}$/.test(f.code||'')){_errNote(t('ktErrCode'));return;}
   if(!_ktLegsOf(f.legs).length){_errNote(t('ktErrLegs'));return;}
   S._ktBusy=true;const r=await _ktTeamCall(id,op,f.code,f.legs);S._ktBusy=false;
-  if(r.err){_errNote(t(r.err));return;}
+  if(r.err){if(!r.said)_errNote(t(r.err));return;}
   S._ktTk=null;toast(t(op==='new'?'ktTeamMade':op==='join'?'ktTeamJoined':'ktTeamSaved').replace('{0}',r.data.team||''));_defeRegPaint();
 }
 async function _ktTkLeave(id){
   if(S._ktBusy)return;S._ktBusy=true;const r=await _ktTeamCall(id,'leave');S._ktBusy=false;
-  if(r.err){_errNote(t(r.err));return;}
+  if(r.err){if(!r.said)_errNote(t(r.err));return;}
   S._ktTk=null;toast(t('ktTeamLeft'));_defeRegPaint();
 }
 async function _ktTkCopy(code){try{await navigator.clipboard.writeText(String(code||''));toast(t('ktTeamCopied'));}catch(_){toast(String(code||''),'info');}}
@@ -16826,6 +16856,8 @@ async function _ktRaceSet(id,k){
   const was=(_qGet(id)||{}).triRace;const q=_qGet(id);if(q)q.triRace=k;S._ktEd=null;_defeRegPaint();
   const res=await _ktSaveRace([id],k);S._ktBusy=false;
   if(res==='ok'){if(was!==k){if(q){q.triTeam=null;q.triLegs=null;} // the server clears the relay team when the race changes
+    (S.lastTickets||[]).forEach(x=>{if(x&&x.id===id){x.triTeam=null;x.triLegs=null;}});if(S._ktTk&&S._ktTk.id===id)S._ktTk=null;
+    if(S._ktTm&&S._ktTm.v)delete S._ktTm.v[id];_ktTeamsLoad(true); // and the teams answer held for the ticket, else the old team showed for a minute
     toast(t('ktRaceSaved'));try{_cacheSave();}catch(_){}}}
   else{if(q)q.triRace=was;_errNote(t(res==='no'?'ieRefused':'errConnection'),1);}
   _defeRegPaint();
@@ -16867,11 +16899,13 @@ function _ktTeamBad(sid,team,legs,id){
   const o=(_ktTeamsOf(sid).get(team)||[]).filter(x=>x.id!==id);
   return o.length>=3?'ktErrFull':o.some(x=>_ktLegsOf(x.triLegs).some(l=>_ktLegsOf(legs).includes(l)))?'ktErrLeg':null;
 }
-function _ktTeamOpts(sid,cur,id){
+// race: only that race's teams are offered (a team is one race's, as the rider's own join keeps it).
+function _ktTeamFits(sid,team,race,id){return !team||team==='__new'||(_ktTeamsOf(sid).get(team)||[]).filter(x=>x.id!==id).every(x=>x.triRace===race);}
+function _ktTeamOpts(sid,cur,id,race){
   const teams=_ktTeamsOf(sid),opt=(v,l,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(l)}</option>`;
   if(cur&&cur!=='__new'&&!teams.has(cur))teams.set(cur,[]);
   const tl=(code,rows)=>{const o=rows.filter(x=>x.id!==id);return code+(o.length?' · '+o.map(x=>(String(x.name||'').trim().split(/\s+/)[0]||'?')+(x.triLegs?' ('+_ktLegsTxt(x.triLegs)+')':'')).join(', '):'');};
-  return opt('',t('ktStNoTeam'),!cur)+[...teams.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,rows])=>opt(c,tl(c,rows),cur===c)).join('')+opt('__new',t('ktStNewTeam'),cur==='__new');
+  return opt('',t('ktStNoTeam'),!cur)+[...teams.entries()].filter(([c,rows])=>!race||c===cur||rows.filter(x=>x.id!==id).every(x=>x.triRace===race)).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,rows])=>opt(c,tl(c,rows),cur===c)).join('')+opt('__new',t('ktStNewTeam'),cur==='__new');
 }
 function _ktRaceOpts(sess,cur){const opt=(v,l,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(l)}</option>`;
   return opt('',t('ktStNoRace'),!cur)+_ktRaces(sess).map(r=>opt(r[0],t(r[1]),cur===r[0])).join('')+(_isT1(sess)?'':opt('visitor',t('ktVis'),cur==='visitor'));}
@@ -16880,7 +16914,7 @@ function _ktRaceOpts(sess,cur){const opt=(v,l,on)=>`<option value="${esc(v)}"${o
 // legs; the bike is asked only of someone who rides. Every rider of a party gets the race; the team and legs are the first
 // rider's, the others' are set from their own booking's Race and team.
 function _wiKt(){return S._wiKt||(S._wiKt={race:'',team:'',legs:[]});}
-function _wiKtRace(v){_wiSync();_wiKt().race=String(v||'');showWalkinModal();}
+function _wiKtRace(v){_wiSync();const k=_wiKt();k.race=String(v||'');if(!_ktTeamFits(S.sfSession,k.team,k.race,null)){k.team='';k.legs=[];}showWalkinModal();}
 function _wiKtTeam(v){_wiSync();_wiKt().team=String(v||'');showWalkinModal();}
 function _wiKtLeg(l){const a=_ktLegsToggle(_wiKt().legs,l);if(!a)return;_wiSync();_wiKt().legs=a;showWalkinModal();}
 // A race date is a kind without bikes (KIND_TRAITS), yet a racer rides their own or a rented one (entryToDB keeps it): the
@@ -16891,12 +16925,12 @@ function _wiKtHtml(sess){
   if(!_isKtri(sess))return'';
   const k=_wiKt(),rel=_ktIsTeam(k.race);
   return`<div class="form-group dk-mb14" id="wi-kt-grp"><label for="wi-kt-race">${esc(t('ktRaceCol'))} *</label><select id="wi-kt-race" data-on-change="${_on("_wiKtRace",_P("value"))}">${_ktRaceOpts(sess,k.race)}</select></div>
-      ${rel?`<div class="form-group dk-mb14"><label for="wi-kt-team">${esc(t('ktTeamK'))}</label><select id="wi-kt-team" data-on-change="${_on("_wiKtTeam",_P("value"))}">${_ktTeamOpts(sess.id,k.team,null)}</select></div>
+      ${rel?`<div class="form-group dk-mb14"><label for="wi-kt-team">${esc(t('ktTeamK'))}</label><select id="wi-kt-team" data-on-change="${_on("_wiKtTeam",_P("value"))}">${_ktTeamOpts(sess.id,k.team,null,k.race)}</select></div>
       ${k.team?`<div class="form-group dk-mb14" id="wi-kt-legs"><span class="kt-st-l">${esc(t('ktLegsQ'))}</span>${_ktLegsPick(k.legs,'_wiKtLeg')}</div>`:''}`:''}`;
 }
 function _ktStEdit(id){const e=_qGet(id);if(!e)return;S._ktSt={id,race:e.triRace||'',team:e.triTeam||'',legs:_ktLegsOf(e.triLegs),type:e.typePreference||'',h:e.height||''};_ktStPaint();}
 function _ktStKeep(){const st=S._ktSt,ty=document.getElementById('kst-type'),h=document.getElementById('kst-h');if(st&&ty)st.type=ty.value;if(st&&h)st.h=h.value;}
-function _ktStRace(v){if(!S._ktSt)return;_ktStKeep();S._ktSt.race=String(v||'');_ktStPaint();}
+function _ktStRace(v){const st=S._ktSt;if(!st)return;_ktStKeep();st.race=String(v||'');if(!_ktTeamFits((_qGet(st.id)||{}).sessionId,st.team,st.race,st.id)){st.team='';st.legs=[];}_ktStPaint();} // another race's team does not follow
 function _ktStTeam(v){if(!S._ktSt)return;_ktStKeep();S._ktSt.team=String(v||'');_ktStPaint();}
 function _ktStLeg(l){if(!S._ktSt)return;const a=_ktLegsToggle(S._ktSt.legs,l);if(!a)return;_ktStKeep();S._ktSt.legs=a;_ktStPaint();}
 function _ktStPaint(){
@@ -16908,10 +16942,10 @@ function _ktStPaint(){
     <div class="modal-box dk-mw420 kt-st" role="dialog" aria-modal="true" aria-labelledby="kst-title">
       <div class="modal-title" id="kst-title">${esc(t('ktStEdit'))} · #${esc(String(e.queueNum))} ${esc(e.name||'')}</div>
       <div class="form-group"><label for="kst-race">${esc(t('ktRaceCol'))}</label><select id="kst-race" data-on-change="${_on("_ktStRace",_P("value"))}">${_ktRaceOpts(_rowSess(e),st.race)}</select></div>
-      ${rel?`<div class="form-group"><label for="kst-team">${esc(t('ktTeamK'))}</label><select id="kst-team" data-on-change="${_on("_ktStTeam",_P("value"))}">${_ktTeamOpts(e.sessionId,st.team,e.id)}</select></div>
+      ${rel?`<div class="form-group"><label for="kst-team">${esc(t('ktTeamK'))}</label><select id="kst-team" data-on-change="${_on("_ktStTeam",_P("value"))}">${_ktTeamOpts(e.sessionId,st.team,e.id,st.race)}</select></div>
       ${st.team?`<div class="form-group"><span class="kt-st-l">${esc(t('ktLegsQ'))}</span>${_ktLegsPick(st.legs,'_ktStLeg')}</div>`:''}`:''}
       ${_bike?`<div class="dk-flex10"><div class="form-group dk-fg-f1"><label for="kst-type">${t('bikeTypeLabel')}</label><select id="kst-type">${_xTypeOpts(_ty,_ty.includes(st.type)?st.type:'')}</select></div>
-        <div class="form-group dk-fg-w110"><label for="kst-h">${t('colHeight')} (${t('cmUnit')})</label><input id="kst-h" type="number" min="80" max="230" value="${esc(String(st.h||''))}"></div></div>`:''}
+        <div class="form-group dk-fg-w110"><label for="kst-h">${t('colHeight')} (${t('cmUnit')})</label><input id="kst-h" type="number" min="100" max="250" value="${esc(String(st.h||''))}"></div></div>`:''}
       <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on("_ktStX")}">${t('closeBtn')}</button><button type="button" class="btn-primary" id="kst-save" data-on-click="${_on("_ktStSave")}">${t('saveChangesBtn')}</button></div>
     </div></div>`;
 }
@@ -16929,7 +16963,9 @@ async function _ktStSave(){
     else{const ty=st.type,h=parseInt(st.h)||null;
       if(!['Own',..._ktTypes()].includes(ty)){} // none picked: the bike stays as it is
       else if(ty==='Own'){if(e.typePreference!=='Own')Object.assign(row,{type_preference:'Own',size:'',height:null});}
-      else if(ty!==e.typePreference||(h||null)!==(e.height||null))Object.assign(row,{type_preference:ty,height:h,size:h?heightToSize(h,ty)||'':''});}
+      else if(ty!==e.typePreference||(h||null)!==(e.height||null)){
+        if(!_ktHIn(h)){toast(t('errValidHeightCm'),'error');const el=document.getElementById('kst-h');if(el)try{el.focus();}catch(_){}return;} // a rental is sized by the height, as the rider's step asks it
+        Object.assign(row,{type_preference:ty,height:h,size:heightToSize(h,ty)||''});}}
   }
   S._ktStBusy=true;const bad=await _wr(sb.from('queue_entries').update(row).eq('id',e.id),'save booking');S._ktStBusy=false;
   if(bad)return;
@@ -17142,23 +17178,22 @@ function _vlMine(sid){const c=S.loggedIn||getSession();return c&&c.id?getQueue()
 function _vlHeld(){const c=S.loggedIn||getSession(),m=S._vlMem;return !!(c&&c.id&&m&&m.id===c.id&&m.ok);}
 function _vlMember(){
   const c=S.loggedIn||getSession();if(!c||!c.id||!sb)return false;
-  const m=S._vlMem;if(m&&m.id===c.id&&(m.busy||m.ok||Date.now()-m.at<(m.err?6e4:6e5)))return !!m.ok;
-  const cur={id:c.id,ok:false,busy:true,err:false,at:Date.now()};S._vlMem=cur;
+  const m=S._vlMem;if(m&&m.id===c.id&&(m.busy||Date.now()-m.at<(m.err?6e4:6e5)))return !!m.ok; // a yes is asked again after ten minutes too: staff may have taken the tag away
+  const was=!!(m&&m.id===c.id&&m.ok),cur={id:c.id,ok:was,busy:true,err:false,at:Date.now()};S._vlMem=cur;
   Promise.resolve(sb.rpc('vlap_member',{p_id:c.id,p_token:c.session_token||null})).then(r=>{
     cur.busy=false;cur.at=Date.now();if(S._vlMem!==cur)return;
-    cur.err=!!(r&&r.error);cur.ok=!!r&&!r.error&&r.data===true;if(cur.ok)_infoRepaint();
+    cur.err=!!(r&&r.error);if(!cur.err)cur.ok=r.data===true;if(cur.ok!==was)_infoRepaint();
   },()=>{cur.busy=false;cur.err=true;cur.at=Date.now();});
-  return false;
+  return was;
 }
 async function _vlGate(){
   const c=S.loggedIn||getSession();if(!c||!c.id)return false;
-  if(_vlHeld())return true;
   let r;try{r=await sb.rpc('vlap_member',{p_id:c.id,p_token:c.session_token||null});}catch(e){r={error:e};}
   if(r&&r.error&&_rpcAbsent(r.error)){const a=await commAccess();if(a===true)return true;if(a===null)_errNote(t('errConnection'),1);else showVlNoModal();return false;}
   if(!r||r.error){_errNote(t('errConnection'),1);return false;}
-  S._vlMem={id:c.id,ok:r.data===true,busy:false,err:false,at:Date.now()};
-  if(r.data===true){_infoRepaint();return true;}
-  showVlNoModal();return false;
+  const had=_vlHeld();S._vlMem={id:c.id,ok:r.data===true,busy:false,err:false,at:Date.now()};
+  if(r.data===true){if(!had)_infoRepaint();return true;}
+  if(had)_infoRepaint();showVlNoModal();return false;
 }
 function _on_showVlNoModal_1(event,el){if(event.target===el)closeConfirm()}
 // Who the race is for, and the way in: the community application (as the members popup's one button).
@@ -17823,7 +17858,7 @@ function _infoMembersOnlySess(s){return _isCommunity(s)&&!_openToAll(s);}
 // and the Details sheet's own words for who may book (a Petromin night's name its team too). No date given: the
 // Experiences card. Not on a date whose card is everyone's (Victory Lap, the KAUST Triathlon); the farm night's own line
 // carries the lock.
-function _moMark(s){const k=s&&_rideKind(s);return !s||(_infoMembersOnlySess(s)&&k!=='vlap'&&k!=='ktri'&&k!=='t100r'&&k!=='farm')?`<span class="mo-mark">${_cuIc('lock',13)}<bdi>${esc(t(k==='petromin'?'infoWhoPetromin':'infoWhoMembers'))}</bdi></span>`:'';}
+function _moMark(s){const k=s&&_rideKind(s);return !s||(_infoMembersOnlySess(s)&&k!=='vlap'&&k!=='ktri'&&k!=='t100r'&&k!=='farm')?`<span class="mo-mark">${_cuIc('lock',13)}<bdi>${esc(t(k==='petromin'?'infoWhoPetromin':k==='fri'?'friWho':'infoWhoMembers'))}</bdi></span>`:'';}
 // Is the signed-in rider a community member? The members gate's own answer (community_member),
 // asked once per account (again a minute after a check that failed); until it answers, the
 // members-only links stay hidden.
@@ -17837,7 +17872,7 @@ function _infoMember(){
 }
 function _infoRepaint(){_commNavPaint();if(S.view==='landing')renderLandingAvail();else if(S.view==='customer'&&S.custTab==='register')renderRegister();else if(S.view==='customer'&&S.custTab==='myrides')renderMyRides();} // and My Bookings: a members-only breakfast spot shows once the answer comes (_bfOff)
 function _infoShowEv(ev){return _own(INFO_EV,ev)&&(!_infoMembersOnlyEv(ev)||(ev==='petromin'?_pmHeld():_infoMember()));} // Petromin Days: its holders (2026-10-12)
-function _infoShowSess(s){return !!s&&(!_infoMembersOnlySess(s)||_rideKind(s)==='vlap'||_isKtri(s)||_infoMember()||(_rideKind(s)==='petromin'&&_pmHeld()));} // Victory Lap's card is everyone's, and so is its Details
+function _infoShowSess(s){return !!s&&(!_infoMembersOnlySess(s)||_rideKind(s)==='vlap'||_isKtri(s)||_infoMember()||(_rideKind(s)==='petromin'&&_pmHeld())||(_rideKind(s)==='fri'&&_friHeld()));} // Victory Lap's card is everyone's, and so is its Details; a Friday tag holder books the Friday Ride member or not, so reads its Details
 // The Experiences card holds several kinds of session, so its link says About and its sheet See dates (A4, 2026-11-13).
 function _infoAboutBtn(ev){return _infoShowEv(ev)?`<button type="button" class="lec-about ab-${ev}" data-on-click="${_on('showEventInfo',ev)}">${t(ev==='community'?'infoAboutShort':'infoAbout')}</button>`:'';}
 // ic: a list row's 44px "i" (the Reserve research, 2026-11-10, row 17), named for the date it opens; else the word.
@@ -17853,8 +17888,9 @@ function _infoLoad(){
   const keys=[...new Set([...Object.values(INFO_EV),...Object.values(INFO_DT)].map(x=>x[1]))];
   Promise.resolve(sb.from('site_content').select('key,value').in('key',keys)).then(({data,error})=>{
     const map={};if(!error&&Array.isArray(data))data.forEach(r=>{if(r&&r.key)map[r.key]=r.value;});
+    if(error){S._infoTx=null;return;} // a failed read is not kept for the visit: the next sheet opened reads again
     S._infoTx={busy:false,map};if(S._info)_infoPaint();
-  },()=>{S._infoTx={busy:false,map:{}};});
+  },()=>{S._infoTx=null;});
 }
 // Words this page shipped before, which a saved copy of the website's text may still hold: read as not
 // changed by staff, so the page's own text shows. The swim's date said "No bike needed" until 2026-10-18.
@@ -18303,8 +18339,8 @@ async function selectEvent(ev,after){ // after: what a parked link opens next (_
   // Judged on the race's own date only: with several dates, _runDay(null) fell back to Run for Her or
   // today; the date step judges each Victory Lap date (bug hunt 2026-10-28).
   {const vs=ev==='vlap'?_soleSessionFor('vlap'):null;if(vs&&_vlUnder16(S.loggedIn||getSession(),vs)){_vlAgeModal();return;}}
-  if(ev==='runher'&&_runUnder18(S.loggedIn||getSession(),_soleSessionFor('runher'))){_runAgeModal();return;}
-  if(ev==='blood'&&_runUnder18(S.loggedIn||getSession(),_soleSessionFor('blood'))){_bldAgeModal();return;}
+  {const rs=ev==='runher'?_soleSessionFor('runher'):null;if(rs&&_runUnder18(S.loggedIn||getSession(),rs)){_runAgeModal();return;}} // several dates: each judged on its own day at the date step, as Victory Lap above
+  {const bs=ev==='blood'?_soleSessionFor('blood'):null;if(bs&&_runUnder18(S.loggedIn||getSession(),bs)){_bldAgeModal();return;}}
   S.selEvent=ev;S.selSession=null;
   S.promoApplied=null;S._promoMsg=''; // a code applied on another event's ride does not follow the rider here (see selectSessCard)
   // A new event starts at its first step. The tickets of the ride just booked kept the page on
@@ -18339,6 +18375,7 @@ function _perksHydrate(){
   S._perksAsked=cust.id;
   sb.rpc('customer_profile',{p_id:cust.id,p_token:cust.session_token}).then(({data,error})=>{
     const r=!error&&data&&data[0],cur=S.loggedIn||getSession();
+    if(error){S._perksAsked=null;return;} // a failed request resolves, it does not reject: the next event picked asks again
     if(!r||!cur||cur.id!==r.id||!('default_pay' in r))return; // an older database answers without them
     S.loggedIn=_withProfile(cur,r);setSession(S.loggedIn);
     if(S.view==='customer'&&S.custTab==='register')renderRegister();
@@ -20487,12 +20524,12 @@ function _hpBar(n,tg,plus){
 // it was; the Community tab on screen is drawn again when the read lands. A member who has not ridden but comes to
 // the pool, yoga or the runs keeps the month's challenge too: it counts those sessions, the path never would.
 const P5=5;
-function _p5N(c){return new Set(getQueue().filter(e=>e.customerId===c.id&&_rideCompleted(e)&&!_ncEntry(e)).map(e=>e.sessionId)).size;}
+function _p5N(c){return new Set(getQueue().filter(e=>e.customerId===c.id&&_rideCompleted(e)&&!_ncRide(e)).map(e=>e.sessionId)).size;}
 function _p5Read(id){if(S._qMine===id)return;S._qMine=id;if(id)setTimeout(()=>{try{if(S.view==='customer'&&S.custTab==='members'&&window._hubRender)window._hubRender();}catch(e){}},0);}
-function _p5Fin(c,e){const n=_ncEntry(e)||S._qMine!==c.id?0:_p5N(c);return n>0&&n<P5?{k:'p5',nm:t('p5Title'),n,tg:P5,book:!getQueue().some(x=>x.customerId===c.id&&_bookingAhead(x))}:null;}
+function _p5Fin(c,e){const n=_ncRide(e)||S._qMine!==c.id?0:_p5N(c);return n>0&&n<P5?{k:'p5',nm:t('p5Title'),n,tg:P5,book:!getQueue().some(x=>x.customerId===c.id&&_bookingAhead(x))}:null;}
 function _p5Tab(){
   const c=S.loggedIn||getSession(),n=c&&S._qMine===c.id?_p5N(c):P5;
-  if(n>=P5||(!n&&getQueue().some(e=>e.customerId===c.id&&e.status==='done'&&_ncEntry(e))))return null;
+  if(n>=P5||(!n&&getQueue().some(e=>e.customerId===c.id&&e.status==='done'&&_ncRide(e))))return null;
   return{n,tg:P5,nm:t('p5Title'),of:t('p5Of').replace('{0}',n).replace('{1}',P5)};
 }
 function _rgFinBook(){S._rg=null;renderRateModal();regBookAnother();custHome();}
@@ -21704,7 +21741,7 @@ function _shOpen(event,id){
       it(`${_artIcon('rows',12)} ${t('commTabApplications')}`,'_bkaOpen',()=>_bkaOpen(id)), // its rider's applications, community and learn to ride, in a pop-up (the user, 2026-12-05)
       {label:`${_artIcon('invite',12)} ${t('ivtBtn')}`,run:`_ivtOpen('','${id}')`,act:()=>_ivtOpen('',id)}, // invite its rider to a session, a ready message (2026-11-19)
       // Ride lead (2026-11-06): on a bike session's booking with an account, so it counts on that account.
-      (e.customerId&&!_ncEntry(e))?it(`${_artIcon('flag',12)} ${t(e.ledAt?'leadMenuOff':'leadMenuOn')}`,'_leadToggle',()=>_leadToggle(id)):null,
+      (e.customerId&&!_ncRide(e))?it(`${_artIcon('flag',12)} ${t(e.ledAt?'leadMenuOff':'leadMenuOn')}`,'_leadToggle',()=>_leadToggle(id)):null,
       // Party: joining or leaving one (D14)
       (_vlr&&['pair','noteam','wait'].includes(_vlStateOf(e)))?it(`${_artIcon('people',12)} ${t('vlPairBtn')}`,'_vlPairOpen',()=>_vlPairOpen(id)):null,
       it(`${_artIcon('people',12)} ${t('partyJoinBtn')}`,'_partyJoin',()=>_partyJoin(id)),
@@ -23919,7 +23956,7 @@ function renderRegister(){
         const sel=_md?S._mdt.includes(s.id):S.selSession===s.id,_mdX=_md&&!sel&&!(_mdtOk(s)&&S._mdt.length<MDT_MAX); // a date that cannot be ticked now, or past the eight
         const isFull=_sessWl(s);
         const _n=spotsLeft(s.id),_held=_heldHtml(s); // the rider's own place on it, said where its places would be (_heldSt)
-        if(_isDefe(s))return _defeSessCard(s,{sel,full:isFull,n:_n,low:!isFull&&_n>0&&_n<=3,few:_sessFew(s),rej:_wasRejectedFor(s.id),held:_held,dt:_dt}); // Defe's own card (2026-10-18)
+        if(_isDefe(s))return _defeSessCard(s,{sel,full:isFull,n:_n,low:!isFull&&_n>0&&_n<=3,few:_sessFew(s),rej:_wasRejectedFor(s.id),held:_held,dt:_dt,tab:sel||(!S.selSession&&_first===s.id)}); // Defe's own card (2026-10-18)
         if(_isKtbus(s))return _ktbSessCard(s,{sel,rej:_wasRejectedFor(s.id),held:_held,dt:_dt,tab:sel||(!S.selSession&&_first===s.id)}); // the KAUST transport (2026-12-02)
         if(_isKtri(s))return _ktSessCard(s,{sel,full:isFull,n:_n,low:!isFull&&_n>0&&_n<=3,few:_sessFew(s),rej:_wasRejectedFor(s.id),held:_held,dt:_dt,tab:sel||(!S.selSession&&_first===s.id)}); // the KAUST Triathlon's own card (2026-11-22)
         if(_isYoga(s))return _ygSessCard(s,{sel,full:isFull,n:_n,low:!isFull&&_n>0&&_n<=3,few:_sessFew(s),rej:_wasRejectedFor(s.id),held:_held,dt:_dt,tab:sel||(!S.selSession&&_first===s.id)}); // yoga's own card (2026-11-12)
@@ -26674,7 +26711,7 @@ function _stcNo(id){
   if(_offlineStop(()=>_stcNo(id)))return;
   const n=getQueue().filter(x=>x.customerId===e.customerId&&x.sessionId===e.sessionId&&(x.status==='waiting'||x.status==='waitlist')).length;
   // A party's box says it takes every rider (the cancel dialog's own sentence), so the button stays two short words on a phone.
-  confirmDialog({title:t('stcNoAsk'),body:esc(t('stcNoBody')+(n>1?' '+t(_ncEntry(e)?'cancelPartyNoteSess':'cancelPartyNote').replace('{0}',n):'')),confirmLabel:esc(t('cancelConfirmBtn')),confirmClass:'btn-red',cancelLabel:t('keepBookingBtn'),
+  confirmDialog({title:t('stcNoAsk'),body:esc(t('stcNoBody')+(n>1?' '+t(_ncRide(e)?'cancelPartyNoteSess':'cancelPartyNote').replace('{0}',n):'')),confirmLabel:esc(t('cancelConfirmBtn')),confirmClass:'btn-red',cancelLabel:t('keepBookingBtn'),
     onConfirm:async()=>{await cancelBooking(id,t('stillNo'),{code:'cant_come'});_stcPaint();}});
 }
 // The evening-before reminder's link, /my-bookings?tk=<booking>: Bookings, scrolled to that booking's ticket (the one
@@ -27086,7 +27123,7 @@ function renderBookingTicket(entries,opts){
   const primary=g[0];
   const n=g.length;
   const sess=_sessDisp(primary.sessionId);
-  const _nc=_ncEntry(primary); // no bike: session words, never ride or bike (2026-10-18)
+  const _nc=_ncRide(primary); // no bike: session words, never ride or bike (2026-10-18)
   const sessTime=sessionTime(sess);
   const nums=g.map(e=>e.queueNum);
   const isConsec=nums.every((q,i)=>i===0||q===nums[i-1]+1);
@@ -27215,7 +27252,7 @@ function renderBookingTicket(entries,opts){
   // Rated as _pendingRatingId reads it: the rating lands on the party's lowest-numbered DONE row,
   // paid or not, which need not be this card's primary (bug hunt 2026-10-28).
   const rated=_rgRated(primary)||getQueue().some(x=>x.customerId===primary.customerId&&x.sessionId===primary.sessionId&&x.status==='done'&&_rgRated(x));
-  const rateBtn=(opts.bookAgain&&!rated)?`<button class="btn-sm btn-green cu-f1" data-on-click="${_on("openRateModal",primary.id)}">${_cuIc('star')} ${t(_rgRun(primary)?'rateRunBtn':_ncEntry(primary)?'rateSessBtn':'rateRideBtn')}</button>`:'';
+  const rateBtn=(opts.bookAgain&&!rated)?`<button class="btn-sm btn-green cu-f1" data-on-click="${_on("openRateModal",primary.id)}">${_cuIc('star')} ${t(_rgRun(primary)?'rateRunBtn':_ncRide(primary)?'rateSessBtn':'rateRideBtn')}</button>`:'';
   // Community rides: a fixed solo reservation - nothing to edit or reschedule, only cancel.
   // bk9 #4 (2026-12-09): the face keeps Add to Apple Wallet, Directions (and Live map on the ride day) and More; More opens a
   // centred pop-up with Calendar, Share and what the rider may change: Edit, Reschedule, Cancel (Leave the waitlist).
@@ -27712,7 +27749,7 @@ function _rideCompleted(e){return !!e&&e.status==='done'&&(!!e.paid||_freeSessId
 // their check-in alone counts ("bike owners dont pay because they own a bike checking them in
 // alone is enough").
 // Rides led (2026-11-06): nights staff marked the rider as the ride's lead (led_at) and the rider was checked in, bike sessions only.
-function _ledN(L){return new Set(L.filter(e=>e.ledAt&&(e.status==='done'||e.status==='active')&&!_ncEntry(e)).map(e=>e.sessionId)).size;}
+function _ledN(L){return new Set(L.filter(e=>e.ledAt&&(e.status==='done'||e.status==='active')&&!_ncRide(e)).map(e=>e.sessionId)).size;}
 function _bdgRode(e){return _rideCompleted(e)||(_isOwnBike(e)&&(e.status==='done'||e.status==='active'));}
 // ── Post-ride rating: an unskippable page, like a correction request (the owner, 2026-10-03) ──
 // Once a ride is checked out or its bike returned (status 'done'), the next time the rider opens the
@@ -27912,7 +27949,7 @@ function renderRateModal(){
   m.style.display='block';
   m.innerHTML=`<div class="auth-backdrop"><form class="pg-box fx-box rg-box" role="dialog" aria-modal="true" aria-labelledby="rate-title" novalidate data-on-submit="${_on("_rgSubmit",_EV)}">
     ${g.form==='social'?`<div class="fx-kicker rg-kicker"><span class="fx-flag" aria-hidden="true">${_cuIc('star',12)}</span>${t(g.part==='bf'?'bfrKicker':'rateRideBtn')}</div>`:''}
-    <h2 id="rate-title" class="pg-title">${t(g.part==='bf'?'bfrTitle':_rgRun(e)?'rateRunTitle':_ncEntry(e)?'rateSessTitle':'rateTitle')}</h2>
+    <h2 id="rate-title" class="pg-title">${t(g.part==='bf'?'bfrTitle':_rgRun(e)?'rateRunTitle':_ncRide(e)?'rateSessTitle':'rateTitle')}</h2>
     <div class="rg-meta">${meta}</div>
     <div class="rg-list">${_rgGroups(g).flatMap(([k,sub])=>[k,...(sub||[]).filter(x=>!RG_IF_LOW.has(x))]).map(k=>{
       // The breakfast's own "did not stay" sits in its box; ticked, the box keeps only its name and that.
@@ -27959,7 +27996,7 @@ async function submitRating(){
   if(S._rg!==g)return; // signed out meanwhile
   if(error){g.saving=false;g.net=true;renderRateModal();return;}
   const e=_qGet(g.id);if(e){e.ratingBike=bike;e.ratingExp=exp;e.feedback=note;e.ratingDetail=detail;e.ratedAt=new Date().toISOString();}
-  const thx=t(_rgRun(e)?'rateRunThanks':_ncEntry(e)?'rateSessThanks':'rateThanks');
+  const thx=t(_rgRun(e)?'rateRunThanks':_ncRide(e)?'rateSessThanks':'rateThanks');
   // A low score (Care, A04): one screen saying the team will message them, in place of the last screen; no testimonial step.
   const lw=_rgLowest({ratingBike:bike,ratingExp:exp,ratingDetail:detail});
   if(lw>=1&&lw<=RCX_LOW){g.saving=false;g.fin={k:'care'};renderRateModal();renderMyRides();return;}
@@ -28043,7 +28080,7 @@ function _rcxFin(fin,e,thx){
 // bikes since 2026-12-20 (20261220150000 dropped the database's hold), and the words promised one until the full review
 // of 2026-12-22. The button opens the booking with that type chosen. On the rating's last screen in place of its Book, and on the Reserve tab's first step.
 function _rcxSecond(e){
-  const c=S.loggedIn;if(!c||!e||e.customerId!==c.id||S._qMine!==c.id||!_rideCompleted(e)||_ncEntry(e)||_p5N(c)!==1)return null;
+  const c=S.loggedIn;if(!c||!e||e.customerId!==c.id||S._qMine!==c.id||!_rideCompleted(e)||_ncRide(e)||_p5N(c)!==1)return null;
   if(getQueue().some(x=>x.customerId===c.id&&_bookingAhead(x)))return null;
   const d=String(e.sessionDate||e.sessionId||'').slice(0,10),days=(Date.parse(todayStr()+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/864e5;
   if(!(days>=0&&days<=14))return null;
@@ -28052,7 +28089,7 @@ function _rcxSecond(e){
 }
 function _rcxSecondHome(c){
   if(!c||S._qMine!==c.id)return null;
-  const rows=getQueue().filter(x=>x.customerId===c.id&&_rideCompleted(x)&&!_ncEntry(x));if(!rows.length)return null;
+  const rows=getQueue().filter(x=>x.customerId===c.id&&_rideCompleted(x)&&!_ncRide(x));if(!rows.length)return null;
   const nm=String(c.name||'').trim().toLowerCase(),r=rows.find(x=>String(x.name||'').trim().toLowerCase()===nm)||rows.slice().sort((a,b)=>(a.queueNum||0)-(b.queueNum||0))[0];
   return _rcxSecond(r);
 }
@@ -28586,7 +28623,7 @@ function _mrBadges(allK,completedK,seasons,cust){
   // The ride badges count bike sessions only (the owner, 2026-10-18: a swim, a workshop, an event, a run or
   // Victory Lap is not a ride): first lap to the century, the streaks, Front Row, Squad, Triple Crown, the
   // dated badges. Each bike-free kind's own badge reads every row (allK), and Perfect Week reads every session.
-  const cy=e=>!_ncEntry(e),all=allK.filter(cy),completed=completedK.filter(cy);
+  const cy=e=>!_ncRide(e),all=allK.filter(cy),completed=completedK.filter(cy);
   const rides=new Set(completed.map(e=>e.sessionId)).size; // nights, as the comment above says and hub_overview counts: a party's rows counted each (bug hunt 2026-11-11)
   // Not on a ride staff approve: its numbers are never shown to riders, and a badge for being
   // #1 there would tell them their place in an order the card is careful to keep to itself.
@@ -29304,7 +29341,7 @@ function _bookingAhead(e){
 }
 function _seasonDashboard(cust){
   const allEntries=getQueue().filter(e=>e.customerId===cust.id);
-  const completed=allEntries.filter(e=>_rideCompleted(e)&&!_ncEntry(e)); // rides: a bike-free session is not one (2026-10-18)
+  const completed=allEntries.filter(e=>_rideCompleted(e)&&!_ncRide(e)); // rides: a bike-free session is not one (2026-10-18)
   const map={};allEntries.forEach(e=>{const k=e.sessionId+(_vlOf(e)?'|'+_vlCat(e):'');(map[k]=map[k]||[]).push(e);});
   const currentGroups=[];
   Object.values(map).forEach(g=>{const up=g.filter(_bookingAhead);if(up.length)currentGroups.push(up);});
@@ -29329,10 +29366,10 @@ function _seasonDashboard(cust){
       ${streak>=2?`<div class="mr-season-line">${_cuIc('chain',18)}<span>${esc(_tn('mrStreak',streak))}</span></div>`:''}
       ${led?`<div class="mr-season-line">${_cuIc('flag',18)}<span>${esc(t('mrLed').replace('{0}',led))}</span></div>`:''}
       ${nextGroup
-        ?`<button type="button" class="mr-season-next" data-on-click="${_on("setCustTab","myrides")}">${_cuIc('ticket',18)}<span>${esc(t(_ncEntry(nextGroup[0])?'mrNextSess':'mrNextLine').replace('{0}',nd).replace('{1}',nextTxt))}</span>${_cuIc('go',16,1)}</button>`
+        ?`<button type="button" class="mr-season-next" data-on-click="${_on("setCustTab","myrides")}">${_cuIc('ticket',18)}<span>${esc(t(_ncRide(nextGroup[0])?'mrNextSess':'mrNextLine').replace('{0}',nd).replace('{1}',nextTxt))}</span>${_cuIc('go',16,1)}</button>`
         :`<button type="button" class="btn-primary cu-book-next" data-on-click="${_on("custHome")}">${t('mrBookNext')}</button>`}
     </div>
-    ${_myrStats(allEntries.filter(e=>!_ncEntry(e)))}
+    ${_myrStats(allEntries.filter(e=>!_ncRide(e)))}
     ${_recHtml(allEntries)}
     ${_myrMore(allEntries,cust)}`;
 }
@@ -29537,7 +29574,7 @@ function _tkStWord(g,sess,st){
   st=st||(g.some(e=>e.status==='active')?'active':g.every(e=>e.status==='done')?'done':g[0].status);
   if(st==='active')return t('tkStIn');
   if(st==='done')return t('tkStDone');
-  if(st==='cancelled'||st==='noshow')return String(st==='cancelled'?statusBadgeFor(g[0]):statusBadge(st,_ncEntry(g[0]))).replace(/<[^>]*>/g,'');
+  if(st==='cancelled'||st==='noshow')return String(st==='cancelled'?statusBadgeFor(g[0]):statusBadge(st,_ncRide(g[0]))).replace(/<[^>]*>/g,'');
   const k=_mrStKey(g,sess);
   return t(k==='payDueLabel'?'tkStBooked':k); // the ticket says how it is paid beside its Total
 }
@@ -42732,7 +42769,7 @@ function _lkSessSet(which,v){S[which==='edit'?'editSessLockers':'newSessLockers'
 // rides by bike type, sessions by event (bike-free ones too: a pool session counts there, never as a ride) and the
 // badges earned, which opens Badges. Counted in nights, as Your rides is. Each list shows only what was ridden.
 function _myrMore(all,cust){
-  const N=_myrNights(all.filter(e=>!_ncEntry(e))),day=e=>String(e.sessionDate||e.sessionId||'').slice(0,10);
+  const N=_myrNights(all.filter(e=>!_ncRide(e))),day=e=>String(e.sessionDate||e.sessionId||'').slice(0,10);
   let out='';
   // Twelve columns, this month last, one value on the cap of the highest (the latest of a tie); every third
   // month is named under the axis and each says its month and count to a screen reader and as a tooltip.
@@ -42764,7 +42801,7 @@ function renderMyRides(){
   if(allEntries.some(e=>_vlOf(e)&&_vlIsDbl(_vlOf(e).race)&&_bookingAhead(e)))_vlTeamsLoad(); // the partners' names
   const {current:currentGroups,past:pastGroups,cancelled:cxGroups}=_myRideGroups(cust);
   // The page's own words say booking, not ride, once the account holds a bike-free session (2026-10-18).
-  const _anyNc=allEntries.some(_ncEntry);
+  const _anyNc=allEntries.some(_ncRide);
   // bk9 #15/#16: the next booking (and all of today's) whole, later ones as rows that open in place, under day headings.
   const currentCards=(currentGroups.length
     ?_mrUpHtml(currentGroups,cust)
@@ -43165,7 +43202,7 @@ function _accPgSave(pg){return _busyRun('accSave',async()=>{
 });}
 // The profile card above the switch: photo, name, and the tier with the rides (the email or mobile before a first ride).
 function _accIdHtml(c){
-  const rides=new Set(getQueue().filter(e=>e.customerId===c.id&&_rideCompleted(e)&&!_ncEntry(e)).map(e=>e.sessionId)).size; // nights, as _seasonDashboard
+  const rides=new Set(getQueue().filter(e=>e.customerId===c.id&&_rideCompleted(e)&&!_ncRide(e)).map(e=>e.sessionId)).size; // nights, as _seasonDashboard
   const sub=rides?`${esc(_mrTier(rides).name)} · <bdi>${rides}</bdi> ${esc(_tn('mrRidesU',rides))}`:`<bdi dir="ltr">${esc(c.email||c.phone||'')}</bdi>`;
   const ph=c.photo?`<img src="${esc(c.photo)}" alt="" class="acc-id-ph" decoding="async">`
     :`<span class="acc-id-ph acc-id-in" aria-hidden="true">${esc(String(c.name||'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`;
@@ -47562,7 +47599,7 @@ function renderSessions(){
     const d=_sessD(_selSess);
     const riders=(_bySession.get(_selSess.id)||[]).filter(e=>e.status!=='removed').sort((a,b)=>(a.queueNum||0)-(b.queueNum||0));
     const rr=riders.length?riders.map(e=>{const bk=getAssignedBikes(e).map(b=>esc(b.name)).join(', ');
-      return`<div class="sess-rider"><span class="sess-rider-q">#${e.queueNum}</span><div class="sess-rider-info"><div class="sess-rider-name">${esc(e.name)}</div>${bk?`<div class="sess-rider-bike">${bk}</div>`:''}</div>${statusBadge(e.status,_ncEntry(e))}</div>`;
+      return`<div class="sess-rider"><span class="sess-rider-q">#${e.queueNum}</span><div class="sess-rider-info"><div class="sess-rider-name">${esc(e.name)}</div>${bk?`<div class="sess-rider-bike">${bk}</div>`:''}</div>${statusBadge(e.status,_ncRide(e))}</div>`;
     }).join(''):_emptyState(t('sessNoRiders'),{cls:'ss-noriders'});
     return`<button class="sess-back-btn" data-on-click="${_on("selectSessionDetail",null)}">‹ ${t('sessBackList')}</button>
       <div class="sess-detail-head"><div class="ss-minw0"><div class="sess-detail-nm">${_sessMk(_selSess,16)}<span>${esc(_evName(_selSess))}</span></div><div class="sess-detail-date">${shortDate(_selSess.session_date||_selSess.id)}</div><div class="sess-detail-day">${dayLabel(_selSess.day)||''} · <bdi>${sessionTime(_selSess)}</bdi></div>${_sgChip(_selSess)?`<div class="sess-detail-sg">${_sgChip(_selSess)}</div>`:''}${_bfAt(_selSess)?`<div class="sess-detail-bf">${_artIcon('cup',13)}<bdi>${esc(_bfAt(_selSess)+(_bfMem(_selSess)?' · '+t('bfMemOnly'):''))}</bdi></div>`:''}${_revealStaffHtml(_selSess,'sess-detail-rv')}${_typesClosedLine(_selSess,'sess-detail-tc')}${_tcapLine(_selSess)}</div>${d.badge}</div>
@@ -48853,7 +48890,7 @@ function _contactCell(phone,entry){
   let _wa='';const _wm=_wamTxt(entry); // messaged already: by whom and when (bkx 22)
   if(entry){
     if(entry.status==='waiting'||entry.status==='waitlist')_wa='?text='+encodeURIComponent(_waRiderMsg('wa_turn','waYourTurnMsg')); // one-tap bilingual "your turn" nudge for waiting riders
-    else if(entry.status==='done'&&!_rgRated(entry))_wa='?text='+encodeURIComponent(_waRiderMsg(null,_rgRun(entry)?'waRateRunMsg':_ncEntry(entry)?'waRateSessMsg':'waRateMsg')+' '+CA_SITE); // "rate your ride" link for finished, unrated riders: the customer site (this page is the staff one)
+    else if(entry.status==='done'&&!_rgRated(entry))_wa='?text='+encodeURIComponent(_waRiderMsg(null,_rgRun(entry)?'waRateRunMsg':_ncRide(entry)?'waRateSessMsg':'waRateMsg')+' '+CA_SITE); // "rate your ride" link for finished, unrated riders: the customer site (this page is the staff one)
   }
   return`<div class="rq-cc">
     <a href="tel:${esc(phone)}" title="${esc(t('callLabel'))}" aria-label="${esc(t('callLabel'))}" class="rq-ccl"${_piiAttrs('call',entry&&entry.customerId,entry&&entry.id)} data-on-mouseover="${_on("_on__contactCell_1",_EV,_EL)}" data-on-mouseout="${_on("_on__contactCell_2",_EV,_EL)}">
@@ -60438,7 +60475,7 @@ function renderQRow(e){
         ${_qc.asg?`<td class="rq-vm">${bikesHeld.length?bikesHeld.map(b=>`<span class="rq-bkname">${esc(b)}</span>`).join('<br>'):'<span class="rq-mut">—</span>'}</td>`:''}
         ${_qc.money?`<td class="rq-vm rq-price rq-num">${priceSpan}</td>`:''}
         ${_qc.money?`<td class="rq-vm rq-pcnt">${_freeSessIds.has(primary.sessionId)?'<span class="rq-mut">—</span>':`${paidCount}/${activeGroup.length} ${t('paidLabel')}`}</td>`:''}
-        <td class="rq-vm rq-st rq-stc"><div class="rq-st1">${group.some(e=>e.status==='active')?statusBadge('active',_ncEntry(group[0])):group.some(_isReserved)?`<span class="status-badge st-reserved badge-reserved">${t('statusReserved')}</span>`:group.some(e=>e.status==='waiting'||e.status==='waitlist')?statusBadge(group.some(e=>e.status==='waiting')?'waiting':'waitlist'):statusBadgeFor(primary)}${_dntGrp(group)}</div>${(pg=>primary.status==='waiting'&&lp?`<div class="rq-st2">${pg}${pg?'<span class="rq-dot" aria-hidden="true">·</span>':''}${posCell}</div>`:primary.status==='cancelled'&&_cxAtTxt(group)?`<div class="rq-st2">${_cxAtHtml(group)}</div>`:pg?`<div class="rq-st2">${pg}</div>`:'')(_partyProg(group))}</td>
+        <td class="rq-vm rq-st rq-stc"><div class="rq-st1">${group.some(e=>e.status==='active')?statusBadge('active',_ncRide(group[0])):group.some(_isReserved)?`<span class="status-badge st-reserved badge-reserved">${t('statusReserved')}</span>`:group.some(e=>e.status==='waiting'||e.status==='waitlist')?statusBadge(group.some(e=>e.status==='waiting')?'waiting':'waitlist'):statusBadgeFor(primary)}${_dntGrp(group)}</div>${(pg=>primary.status==='waiting'&&lp?`<div class="rq-st2">${pg}${pg?'<span class="rq-dot" aria-hidden="true">·</span>':''}${posCell}</div>`:primary.status==='cancelled'&&_cxAtTxt(group)?`<div class="rq-st2">${_cxAtHtml(group)}</div>`:pg?`<div class="rq-st2">${pg}</div>`:'')(_partyProg(group))}</td>
         <td class="rq-vm rq-mng"><div class="actions-cell rq-acts">${_pBtn}${partyMenu}</div>${_pErr}</td>
       </tr>`;
     }
@@ -67642,7 +67679,7 @@ function showCancelReasonModal(id){
         ${_cWho.length?`<div class="cr-bk-r">${_cWho.map(x=>`<bdi>${esc(x)}</bdi>`).join(', ')}</div>`:''}
       </div>`:''}
       <div class="modal-title cr-q" id="cr-title">${t('cancelReasonTitle')}</div>
-      ${_n>1?`<div class="modal-sub">${esc(t(_ncEntry(_e)?'cancelPartyNoteSess':'cancelPartyNote').replace('{0}',_n))}</div>`:''}
+      ${_n>1?`<div class="modal-sub">${esc(t(_ncRide(_e)?'cancelPartyNoteSess':'cancelPartyNote').replace('{0}',_n))}</div>`:''}
       <div class="cr-opts" role="radiogroup" aria-labelledby="cr-title">
         ${reasons.map((r,i)=>`<label class="cancel-reason-opt cr-opt"><input type="radio" name="cr-reason" value="${i}" data-on-change="${_on("_crPick",i)}"><span class="cr-dot" aria-hidden="true"></span><span class="cr-txt">${esc(r)}</span></label>`).join('')}
       </div>
@@ -75899,8 +75936,8 @@ function _scanTicket(entry,say){
   const open=_editOk('queue')?{lbl:'scnOpenBk',go:()=>{closeScanModal(false);_entryActions(entry);showRowMenu(entry.id);}}:null;
   if(entry.status==='done')_scnHd=t('scnHDone');
   if(entry.status==='done'&&entry.checkedOutBy){const at=entry.checkedOutAt?_fmtD(new Date(entry.checkedOutAt),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ}):'';
-    say(t(_ncEntry(entry)?'scanDoneNc':'scanDone').replace('{0}',entry.queueNum).replace('{1}',nm)+' · '+t('n6bOutBy').replace('{0}',at).replace('{1}',entry.checkedOutBy),'var(--muted-l)');_scanDetailsPaint(_scanDetailsOf(entry));_scanExcept=open;_scanExceptRender();return;}
-  if(entry.status==='done'){say(t(_ncEntry(entry)?'scanDoneNc':'scanDone').replace('{0}',entry.queueNum).replace('{1}',nm),'var(--muted-l)');_scanDetailsPaint(_scanDetailsOf(entry));_scanExcept=open;_scanExceptRender();return;}
+    say(t(_ncRide(entry)?'scanDoneNc':'scanDone').replace('{0}',entry.queueNum).replace('{1}',nm)+' · '+t('n6bOutBy').replace('{0}',at).replace('{1}',entry.checkedOutBy),'var(--muted-l)');_scanDetailsPaint(_scanDetailsOf(entry));_scanExcept=open;_scanExceptRender();return;}
+  if(entry.status==='done'){say(t(_ncRide(entry)?'scanDoneNc':'scanDone').replace('{0}',entry.queueNum).replace('{1}',nm),'var(--muted-l)');_scanDetailsPaint(_scanDetailsOf(entry));_scanExcept=open;_scanExceptRender();return;}
   // Stop with the next step (S07): a cancelled booking opens its menu; a no-show who came is brought back and checked in.
   if(entry.status==='cancelled'){_scnHd=t('scnHCx');say(`#${entry.queueNum} ${nm} · ${t('scanCancelled')}`,'var(--red)');_scanExcept=open;_scanExceptRender();return;}
   if(entry.status==='noshow'){_scnHd=t('scnHNs');say(`#${entry.queueNum} ${nm} · ${t('scanNoshow')}`,'var(--red)');
@@ -78608,7 +78645,7 @@ function renderCheckinModal(){
     m.style.display='flex';
     _ciPaint(m,`<div class="modal-backdrop ci-drawer-bg" data-on-click="${_on("_on_renderCheckinModal_1",_EV,_EL)}">
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
-      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who"><bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</bdi>${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${noShowFlag(e)}${lateFlag(e)}${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}</div>
+      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who"><bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</bdi>${_ptnChip(e)}${_cmChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}${noShowFlag(e)}${lateFlag(e)}${_party.length>1?` <span class="bkm-stepof">· ${t(_ncRide(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}</div>
       ${_hBadge}
       ${_stepsHtml}
       <div role="status" class="bkm-nsnote">${t('ciNoShowNote').replace('{0}',String(e.queueNum)).replace('{1}',esc(e.name))}</div>
@@ -78633,7 +78670,7 @@ function renderCheckinModal(){
   m.style.display='flex';
   _ciPaint(m,`<div class="modal-backdrop ci-drawer-bg" data-on-click="${_on("_on_renderCheckinModal_4",_EV,_EL)}">
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
-      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who"><bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</bdi>${_party.length>1?` <span class="bkm-stepof">· ${t(_ncEntry(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}${_ciTitleTag(e)}${_ciChipsHtml(e)}</div>
+      <div class="modal-title" id="dlgt-checkin">${t('checkInBtn')} · <bdi class="rsc-who"><bdi dir="ltr">#${e.queueNum}</bdi> ${esc(e.name)}</bdi>${_party.length>1?` <span class="bkm-stepof">· ${t(_ncRide(e)?'ciStepOfNc':'ciStepOf').replace('{0}',String(_idx+1)).replace('{1}',String(_party.length))}</span>`:''}${_ciTitleTag(e)}${_ciChipsHtml(e)}</div>
       ${_hBadge}
       ${_bikeless?'':_ciNfcReceiptHtml(e)}
       ${_bikeless?'':_ciBikeFieldHtml(e)}
@@ -104738,11 +104775,11 @@ function _n6cRideKey(e){return String(e.sessionDate||e.sessionId||'').slice(0,10
 function _n6cFirstIdx(){
   const q=S.queue;if(_n6cFr&&_n6cFrSrc===q)return _n6cFr;
   const m=new Map();
-  (q||[]).forEach(e=>{if(!e.customerId||(e.status!=='done'&&e.status!=='active')||_ncEntry(e))return;const k=_n6cRideKey(e),c=String(e.customerId),p=m.get(c);if(!p||k<p)m.set(c,k);});
+  (q||[]).forEach(e=>{if(!e.customerId||(e.status!=='done'&&e.status!=='active')||_ncRide(e))return;const k=_n6cRideKey(e),c=String(e.customerId),p=m.get(c);if(!p||k<p)m.set(c,k);});
   _n6cFrSrc=q;_n6cFr=m;return m;
 }
 function _n6cIsFirst(e){
-  if(!e||!e.customerId||!['waiting','waitlist','active','done'].includes(e.status)||_ncEntry(e))return false;
+  if(!e||!e.customerId||!['waiting','waitlist','active','done'].includes(e.status)||_ncRide(e))return false;
   const k=_n6cFirstIdx().get(String(e.customerId));return !k||k>=_n6cRideKey(e);
 }
 function _n6cFirstChip(e){return _n6cIsFirst(e)?`<span class="n6c-first" title="${esc(t('n6cFirstTip'))}">${esc(t('n6cFirstChip'))}</span>`:'';}
@@ -104831,7 +104868,7 @@ function _n6cPrepOpen(sid){
 function _n6cFtRows(){
   const now=Date.now(),out=[];
   _ahByCust().forEach((list,cid)=>{
-    const rides=list.filter(e=>e.status==='done'&&!_ncEntry(e));
+    const rides=list.filter(e=>e.status==='done'&&!_ncRide(e));
     if(!rides.length||new Set(rides.map(e=>e.sessionId)).size!==1)return;
     const r=rides[0],k=_n6cRideKey(r),d=k.slice(0,10);
     const days=Math.floor((now-Date.parse(d+'T12:00:00+03:00'))/864e5);if(!(days>=14&&days<=120))return;
