@@ -1639,6 +1639,18 @@ Check-in and bike handling at the booth (the owner's first pain). Client only; `
 - **Sync**: the roster's live label adds "N unsent" from `_outboxCount()+_bookOutboxCount()`; both outbox
   flushes run under the `mm-outbox` Web Lock (`_mmLock`), so two tabs never send the same change twice;
   `navigator.storage.persist()` is asked once on entering staff.
+- **Measured** (scanning and check-in round, 2026-12-22, migration 20261222231000): every check-in line in `staff_actions`
+  carries `via` (cam, gun, search, row, bulk, express, door, walkin) and `secs` (drawer open to Confirm, the `_tmb` clock).
+  `_onScanPayload` -> `_scmSeen` marks a read as cam (a live `_scanStream`) or gun; `sfSearchEnter` / `_scanFindPick` mark
+  search (a typed MMx- code or URL counts as gun); `showCheckinModal` -> `_scmOpen` takes a mark made within 5 s, else row;
+  `_scmWay(id,v)` for Express and walk-ins, `_ciLogEach(es,'bulk'|'express')`, the door passes `via:'door'`; `logAction`
+  -> `_scmLine` fills meta. A DB without the columns: `_scmColsGone` drops via/secs only. Failed scans: `_scanSayer`'s
+  `say` -> `_scmSaid` maps the message to a reason (`_SCM_WHY`; `_SCM_GO` are not failures; Look only is skipped), the
+  camera's catch queues camera_error / reader_error; queue `cq_scl` (no rider data) -> `_scmSend` ->
+  `staff_scan_log_add` in batches (let go on a DB without it). Reports > Rides "Desk report" (`_scmRepOpen`,
+  `staff_desk_report`; this phone's own lines on a DB without it) and **Check this phone** (`_scmChkOpen`, Settings >
+  This device and the opening checklist's scanner line: camera, reader, sound, online, outbox, then a test ticket
+  `MMT-<device>` read by the real scanner) are the `measure` staff part. tests/sc-measure.spec.ts.
 - **Ride time** on a return is `_rideStartMs(e)`: the server's `checked_in_at`, else the device's `cq_ct_<id>`.
 - **Recently cancelled** is read off the synced rows (`_cxRecent`: cancelled in the last five minutes by
   `cancelled_at`, else `updated_at`); a device keeps only the ids it closed (`cq_cx_hide`). The old
