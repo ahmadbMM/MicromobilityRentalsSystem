@@ -1,4 +1,12 @@
 [
+  { "sel": "#scan-modal .scan-bn-warn .scan-bn-in", "prop": "background", "value": "#ffc53d",
+    "why": "The scanner's Check banner is a solid amber read at a metre (scanning round 2026-12-22, S08): dark ink on amber, 10:1." },
+  { "sel": "#scan-modal .scan-bn-warn .scan-bn-in", "prop": "border-color", "value": "#7a4a00",
+    "why": "The scanner's Check banner is a solid amber read at a metre (scanning round 2026-12-22, S08): dark ink on amber, 10:1." },
+  { "sel": "#scan-modal .scan-bn-warn .scan-bn-in", "prop": "color", "value": "#221400",
+    "why": "The scanner's Check banner is a solid amber read at a metre (scanning round 2026-12-22, S08): dark ink on amber, 10:1." },
+  { "sel": "#scan-modal .scan-seg.active", "prop": "color", "value": "#ffffff",
+    "why": "White on the accent fill, as the scanner's OK banner (scan-ui S04)." },
   { "sel": "html[data-staff-theme=\"booth\"] body.view-staff .status-badge", "prop": "font-weight", "value": "700",
     "why": "The owner's exception: the booth theme's status words are read from a step back in full sun, so they stay bold." },
   { "sel": "body.view-staff .status-badge.badge-waitlist", "prop": "font-weight", "value": "700",

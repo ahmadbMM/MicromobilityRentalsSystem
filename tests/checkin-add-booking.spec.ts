@@ -97,7 +97,7 @@ test('Add a booking opens the scanner on this check-in: each ticket joins the ru
   await expect(scanner).toBeVisible();
   await expect(scanner).toContainText('Scan the ticket of each rider checking in with #1 Solo Amal.');
   // Not the scanner's own modes: the list is this check-in's run, and Done is the way back.
-  await expect(scanner.getByRole('button', { name: 'Scan several' })).toHaveCount(0);
+  await expect(scanner.getByRole('button', { name: 'Group list' })).toHaveCount(0);
   await expect(scanner.getByRole('button', { name: 'Keep scanning' })).toHaveCount(0);
   await expect(scanner.getByRole('button', { name: 'Express' })).toHaveCount(0);
   await cameraSettled(page);

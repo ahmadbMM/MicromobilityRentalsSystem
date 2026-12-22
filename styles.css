@@ -7857,28 +7857,36 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 #checkin-modal .bkm-cgreen,#bike-modal .bkm-cgreen{color:var(--green);}
 #bike-modal .bkm-cred{color:var(--red);}
 #scan-modal .scan-backdrop{overflow-y:auto;align-items:flex-start;}
-#scan-modal .bkm-sbox{max-width:380px;width:92vw;margin:auto;flex:none;}
+#scan-modal .bkm-sbox{max-width:380px;width:92vw;margin:12px auto auto;flex:none;} /* top-aligned: a result growing the sheet never slides it under a thumb */
 #scan-modal .bkm-svw{position:relative;width:100%;border-radius:var(--sf-r-ctl,var(--sf-r-ctl));overflow:hidden;background:#000;aspect-ratio:1/1;}
 #scan-modal .bkm-svid{width:100%;height:100%;object-fit:cover;}
 #scan-modal .bkm-sframe{position:absolute;inset:14%;border:2px solid rgba(var(--green-rgb),.65);border-radius:var(--sf-r-ctl,var(--sf-r-ctl));pointer-events:none;}
-#scan-modal .scan-bn{position:absolute;left:0;right:0;bottom:0;z-index:var(--z-lift);}
+/* The banner sits in its own slot under the camera (S08), never over the guide square. The slot keeps its height, so a
+   banner of two lines coming and going moves nothing under a thumb; a longer one pushes down, never covers its own next step.
+   (_scanBanner sets the slot's height to a taller banner's.) The line (#scan-msg) under it keeps a camera error's words and
+   is covered while a banner says them. */
+#scan-modal .scan-bslot{position:relative;min-height:3.9rem;margin-top:8px;}
+#scan-modal .scan-bn{position:absolute;left:0;right:0;top:0;z-index:var(--z-lift);border-radius:var(--sf-r-ctl);overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+#scan-modal .bkm-smsg.scan-said{visibility:hidden;}
+#scan-modal .scan-bn-h{display:block;font-size:var(--sf-fs-xl);font-weight:600;line-height:1.2;}
 #scan-modal .scan-torch{position:absolute;top:8px;inset-inline-end:8px;z-index:var(--z-lift-2);display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:var(--sf-r-pill);background:rgba(0,0,0,.55);color:#ffffff;box-shadow:none;cursor:pointer;}
 #scan-modal .scan-torch.active{background:#ffffff;color:#111111;}
 #scan-modal .scan-torch[hidden]{display:none;}
 /* The camera paused by the phone (back from the background) and wanting a tap to come back (scanning round 2026-12-22, F03) */
 #scan-modal .scan-paused{position:absolute;inset:0;z-index:var(--z-lift-3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;margin:0;padding:16px;border:0;border-radius:0;background:rgba(0,0,0,.78);color:rgb(255 255 255);font:inherit;font-size:var(--sf-fs-input);font-weight:600;cursor:pointer;}
 #scan-modal .scan-paused[hidden]{display:none;}
-#scan-modal .bkm-sretry{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:var(--z-lift-2);}
+#scan-modal .bkm-sretry{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:var(--z-lift-2);display:flex;flex-direction:column;gap:8px;}
 #scan-modal .bkm-sretry:empty{display:none;}
 #scan-modal .scan-bn:empty{display:none;}
-#scan-modal .scan-bn-in{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:12px 14px;border:0;border-top:3px solid;border-radius:0;font:inherit;font-size:var(--sf-fs-input);font-weight:600;line-height:1.3;text-align:start;cursor:pointer;}
+#scan-modal .scan-bn-in{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:12px 14px;border:0;border-inline-start:6px solid;border-radius:0;font:inherit;font-size:var(--sf-fs-input);font-weight:600;line-height:1.3;text-align:start;cursor:pointer;}
 #scan-modal .scan-bn-in b{flex:none;font-size:var(--sf-fs-xl);font-weight:600;text-transform:uppercase;letter-spacing:0;}
 #scan-modal .scan-bn-in span{min-width:0;overflow-wrap:anywhere;}
 #scan-modal .scan-bn-ok .scan-bn-in{background:var(--ac-fill);border-color:var(--ac-fill);color:#ffffff;}
-#scan-modal .scan-bn-warn .scan-bn-in{background:#fff3d6;border-color:#8a5c14;color:#3d2700;}
+#scan-modal .scan-bn-warn .scan-bn-in{background:#ffc53d;border-color:#7a4a00;color:#221400;} /* a solid amber Check, readable at a metre (S08): 10:1 */
 #scan-modal .scan-bn-err .scan-bn-in{background:var(--red-fill);border-color:var(--red-fill);color:#ffffff;}
-#scan-modal .bkm-smsg{min-height:18px;font-size:var(--sf-fs-xs);color:var(--muted);margin-top:10px;text-align:center;font-weight:600;}
-#scan-modal .bkm-sexc{width:100%;margin-top:6px;}
+#scan-modal .bkm-smsg{min-height:18px;font-size:var(--sf-fs-xs);color:var(--muted);padding-top:4px;text-align:center;font-weight:600;}
+#scan-modal .scan-exc{display:flex;gap:6px;}
+#scan-modal .bkm-sexc{flex:1 1 0;min-width:0;margin-top:6px;}
 #scan-modal .bkm-chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:6px 0 8px;}
 #scan-modal .bkm-chip{display:inline-flex;align-items:center;gap:4px;background:var(--s3);border:1px solid var(--border);border-radius:var(--sf-r-ctl);padding:3px;padding-inline-start:9px;font-size:var(--sf-fs-xs);font-weight:600;}
 #scan-modal .bkm-chipr{display:inline-flex;align-items:center;gap:4px;background:var(--s3);border:1px solid var(--border);border-radius:var(--sf-r-ctl);padding:3px 9px;font-size:var(--sf-fs-xs);font-weight:600;}
@@ -7886,12 +7894,31 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 #scan-modal .bkm-chipx{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-md);line-height:1;padding:2px 6px;}
 #scan-modal .bkm-sgo{width:100%;margin-bottom:8px;}
 #scan-modal .bkm-sfind{margin-top:8px;}
-#scan-modal .bkm-sfind input{width:100%;}
+#scan-modal .bkm-sfind input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s3);color:var(--text);font:inherit;font-size:var(--sf-fs-input);}
 #scan-modal .bkm-sfind .mw-suggest{max-width:none;max-height:220px;}
 #scan-modal .bkm-sfind .mw-suggest:empty{display:none;}
 #scan-modal .bkm-srow{display:flex;gap:6px;margin-top:4px;}
-#scan-modal .bkm-srow6{display:flex;gap:6px;margin-top:6px;}
-#scan-modal .bkm-stog{flex:1;min-width:0;white-space:normal;}
+/* The mode bar (S04): one of four, a segmented control; Keep scanning and Sound small icon toggles; Close a real button.
+   On a phone the foot (modes, toggles, Close) stays pinned at the bottom of the sheet (S13). */
+#scan-modal .scan-modes{display:flex;gap:0;margin-top:8px;padding:3px;border-radius:var(--sf-r-ctl);background:var(--s3);border:1px solid var(--border);}
+#scan-modal .scan-seg{flex:1 1 0;min-width:0;min-height:40px;margin:0;padding:6px 4px;border:0;border-radius:var(--sf-r-ctl);background:transparent;color:var(--text);font:inherit;font-size:var(--sf-fs-xs);font-weight:600;line-height:1.15;white-space:normal;cursor:pointer;}
+#scan-modal .scan-seg.active{background:var(--ac-fill);color:#ffffff;}
+#scan-modal .scan-ft{position:sticky;bottom:0;z-index:var(--z-lift-2);background:inherit;padding-bottom:4px;}
+#scan-modal .scan-ftr{display:flex;align-items:center;gap:6px;margin-top:8px;}
+#scan-modal .scan-tgs{flex:1 1 auto;min-width:0;margin:0;}
+#scan-modal .scan-tg{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:6px 10px;font-size:var(--sf-fs-xs);}
+#scan-modal .scan-close{flex:none;min-height:40px;margin:0;padding:8px 16px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s3);color:var(--text);}
+#scan-modal .scan-rc{list-style:none;margin:8px 0 0;padding:0;}
+#scan-modal .scan-rc:empty{display:none;}
+#scan-modal .scan-rc li{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 0;border-top:1px solid rgba(var(--tint-rgb),.06);font-size:var(--sf-fs-xs);font-weight:600;}
+#scan-modal .scan-rc li>bdi{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#scan-modal .scan-rc-t{color:var(--muted);}
+/* A desk or tablet (S13): camera on the left, the result and the controls on the right. */
+@media (min-width:900px){
+  #scan-modal .bkm-sbox{max-width:860px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"hd hd" "cam side" "cam ft";grid-template-rows:auto auto 1fr;column-gap:20px;align-items:start;}
+  #scan-modal .scan-hd{grid-area:hd;}#scan-modal .scan-cam{grid-area:cam;}#scan-modal .scan-side{grid-area:side;}
+  #scan-modal .scan-ft{grid-area:ft;position:static;}
+}
 #scan-modal .scan-dts:empty{display:none;}
 #scan-modal .scan-dts{margin-top:8px;max-height:34vh;overflow-y:auto;}
 #scan-modal .scan-dt{border:1px solid var(--border);border-radius:var(--sf-r-ctl);padding:8px 10px;margin-bottom:6px;background:var(--s3);}
@@ -14496,7 +14523,7 @@ body.qcl-mode #view-staff,body.qcl-mode #topbar{display:none!important;}
 @keyframes qcl-in{0%,100%{transform:scale(1);}45%{transform:scale(1.04);}}
 :is(#tab-queue,#tab-waitlist) .qcl-pill{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;padding:1px 6px;border:1px solid var(--blue);color:var(--blue);font-size:var(--sf-fs-xs);font-weight:600;white-space:nowrap;vertical-align:middle;}
 .set-desk-no select{max-width:8em;}
-body.door-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-batch,#scan-express-hint,#scan-tally,#scan-details){display:none;} /* #scan-except stays: an old screenshot's Check in anyway (L07) */
+body.door-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-rc,#scan-batch,#scan-express-hint,#scan-tally,#scan-details){display:none;} /* #scan-except stays: an old screenshot's Check in anyway (L07) */
 #door-page .zg-wrap{box-sizing:border-box;max-width:560px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:12px;}
 #door-page .zg-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
 #door-page .zg-title{margin:0;font-size:var(--fs-lg);font-weight:600;line-height:1.25;}
@@ -14813,7 +14840,7 @@ html[data-staff-theme="dark"] body.view-staff .vrt-sc>svg{color:#fcd34d;}
   #tab-volunteers .vx-app-acts .btn-sm{flex:1 1 0;}
   .vm-form{grid-template-columns:minmax(0,1fr);}
 }
-body.vol-mode #scan-modal .bkm-srow,body.vol-mode #scan-modal .bkm-srow6,body.vol-mode #scan-modal #scan-batch,body.vol-mode #scan-modal #scan-express-hint,body.vol-mode #scan-modal #scan-tally{display:none;}
+body.vol-mode #scan-modal .bkm-srow,body.vol-mode #scan-modal .bkm-srow6,body.vol-mode #scan-modal #scan-rc,body.vol-mode #scan-modal #scan-batch,body.vol-mode #scan-modal #scan-express-hint,body.vol-mode #scan-modal #scan-tally{display:none;}
 
 /* ── People (2026-11-06): Customers and Community in one section. The find box over every view, and the
    Everyone / Members / Not members switch above Accounts and Flagged. Square, as every button (rectangular-buttons). */

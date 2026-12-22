@@ -52,7 +52,7 @@ test('a later ride\'s ticket of a rider with nothing today is still refused', as
   await openScanner(page);
   await scan(page, 'MMC-45-cccc33');
   await expect(page.locator('#scan-msg')).toContainText('not today');
-  await expect(page.locator('#scan-exception-btn')).toHaveText('Make an exception');
+  await expect(page.locator('#scan-exception-btn')).toHaveText('Check in anyway');
   expect(await page.evaluate('S._ciId')).toBeFalsy();
 });
 

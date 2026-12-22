@@ -1591,8 +1591,8 @@ Check-in and bike handling at the booth (the owner's first pain). Client only; `
   its word and a drawn mark so it reads without colour, a WebAudio tone (`_scanTone`; the scanner's Sound
   switch and Settings, `cq_scan_mute`) and a buzz. OK clears itself after 1.2 s; Check and Stop stay until
   tapped or the next scan. It lies over the foot of the camera view (absolute in `.bkm-svw`), never in the
-  flow: in the flow its exit moved the buttons under a tap. Another night is Stop (Make an exception unchanged); a blacklisted rider is Stop
-  with Make an exception (`_scanTicket(entry, say, true)` carries on); a rider already in says since when,
+  flow: in the flow its exit moved the buttons under a tap. Another night is Stop (Check in anyway); a blacklisted rider is never stopped
+  or slowed: the scan goes on and the banner only carries the blacklist mark (owner rule 2026-11-09); a rider already in says since when,
   what they owe and whether they need a bike. In Keep scanning, the check-in confirmed from a scan shows as OK
   when the camera comes back (`_scanFlash`). Specs: OK can be gone before a slow machine looks, so record
   the banner with a MutationObserver (see the spec) rather than asserting it once.
@@ -1621,6 +1621,21 @@ Check-in and bike handling at the booth (the owner's first pain). Client only; `
   (`scanReaderErr`) apart from the camera (`scanCamDenied`/`scanCamError`), each with Try again (`_scanRetry`). A track that
   ends (iOS in the background) or a page back in front restarts the camera (`_scanWake`); one that wants a tap shows
   `#scan-paused` "Camera paused. Tap to resume." Spec: tests/sc-scan-engine.spec.ts.
+- **Scanner sheet** (scanning round 2026-12-22, scan-ui; spec tests/sc-scan-ui.spec.ts). One mode at a time: a segmented bar
+  Check in | Express | Group list | Look only (`_scnModeSet`, `_scnMode`; kept in `cq_scan_check` / `cq_scan_multi` /
+  `cq_scan_express`, the old ids `#scan-express-btn` etc. on the segments), Keep scanning and Sound as small icon toggles, Close a
+  real button; on a phone the foot is sticky, from 900 px the camera is left and the result right. The banner lies in its own
+  slot under the camera (`.scan-bslot`), never over the guide square; `_scnHd` set just before a `say` gives it a 2-4 word
+  headline ("Not today · Tomorrow", "Owes SAR 50", "Already in · 18:42"), and `#scan-msg` keeps the words but is hidden
+  (`.scan-said`) while a banner says them. Check is a solid amber. OK stays 2.5 s for a party or a long line (`_scanBanner`).
+  Next steps (`_scanExcept` and its second button `.b`): owes -> Take payment beside Return bike, no-show -> Bring back and check
+  in, cancelled / done -> Open booking (the row's sheet), no booking -> Refresh + Search the name (`_scnNf`), camera blocked ->
+  how to allow it on iPhone / Android + Search the name. "Not a MicroMobility ticket" is said apart from "No booking for this
+  ticket on this phone". A twin ticket's note rides on the banner (`_scnTw`), a toast only when the drawer opened. Express says
+  it once (no toast). Recent (`_scnRc`, filled by `_scanOkMark`): this phone's last five check-ins with Undo, which runs the
+  topbar's own item (`doUndo(item)`). The Log names every check-in "Check in: #12 Name" whatever the language. This desk
+  (Settings > This device, `cq_scan_lane`, `_scnLaneSet`): Express lane opens the scanner in Express and sends a ticket that is not
+  ready (owes, waitlist, deposit, no group, not approved, another day) to the Help desk with the reason (`_scnHelp`).
 - **The next rider (the owner, 2026-10-11 and 2026-12-08):** after a Confirm the next rider opens by itself ONLY inside
   a party or a scanned list (`_ciNextOrDone`, `_ciPartyRest`); a single rider's Confirm opens nobody. The "Open the next
   rider" toggle (`cq_ci_next`) is gone. Spec: tests/bkx-checkin.spec.ts.
