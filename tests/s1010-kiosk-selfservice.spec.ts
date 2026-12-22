@@ -230,6 +230,29 @@ test.describe('@staff:bookings s1010 kiosk: self-service walk-ins', () => {
     expect(await page.evaluate(`localStorage.getItem('cq_kiosk')`)).toBeNull();
   });
 
+  test('a women-only session is not offered to a man\'s account, and is refused if reached (full review 2026-12-22)', async ({ page }) => {
+    const women = { id: 'jccw', day: 'Friday', session_date: TODAY, capacity: 20, status: 'open', created_at: 4, ride_kind: 'jcc', gender_only: 'female', bike_slots: slots };
+    const { sent } = await boot(page, { sessions: [...sessions, women], customers: [{ ...customers[0], gender: 'male' }] });
+    await enterKiosk(page);
+    await kiosk(page).getByRole('button', { name: 'I have an account' }).click();
+    await kiosk(page).locator('#ko-phone').fill('500000123');
+    await kiosk(page).getByRole('button', { name: 'Find', exact: true }).click();
+    await kiosk(page).locator('.ko-hit').click();
+    await kiosk(page).locator('#ko-last4').fill('1111');
+    await kiosk(page).getByRole('button', { name: 'Confirm', exact: true }).click();
+    await expect(kiosk(page).getByRole('heading', { name: "Tonight's rides" })).toBeVisible();
+    await expect(kiosk(page).locator('.ko-ride')).toHaveCount(1); // the circuit; the women-only night is not on his list
+    // reached anyway (the list drawn before the account's gender was known): said, and nothing is booked
+    await page.evaluate(`_koRide('jccw')`);
+    await expect(kiosk(page).locator('.ko-err')).toContainText('women only');
+    await page.evaluate(`(()=>{const K=S._kiosk;K.sid='jccw';K.ok=true;K.D.type='Hybrid';K.D.height='168';return _koSubmit();})()`);
+    await expect(kiosk(page).locator('.ko-err')).toContainText('women only');
+    expect(sent.filter((x) => x.table === 'queue_entries')).toHaveLength(0);
+    // a woman's account is offered both
+    await page.evaluate(`S.customers.find(c=>c.id==='cu1').gender='female';_koRender()`);
+    await expect(kiosk(page).locator('.ko-ride')).toHaveCount(2);
+  });
+
   test('the done screen goes back to the start on its own after 20 seconds', async ({ page }) => {
     test.setTimeout(60000);
     await boot(page);

@@ -215,6 +215,12 @@ test.describe('@staff:satride the Saturday ride walk-in and booking numbers', ()
     await pop(page).locator('#sr3k-nm').fill('Someone Else');
     await pop(page).locator('#sr3k-ph').fill('0550000004');
     await expect(pop(page).locator('.sr3k-dup')).toContainText('Yousef Nasser');
+    // ...said, but a family member sharing the number can still be added; the same name cannot (full review 2026-12-22)
+    await opt(page, 'Yes').click();
+    await opt(page, /^Beginner/).click();
+    await expect(pop(page).locator('#sr3k-go')).toBeEnabled();
+    await pop(page).locator('#sr3k-nm').fill('Yousef Nasser');
+    await expect(pop(page).locator('#sr3k-go')).toBeDisabled();
     // an account, No, Road, the height, not checked in now: added, the type and height on the booking, no check-in
     await opt(page, 'Find an account').click();
     await pop(page).locator('#sr2-wk-q').fill('0550000020');

@@ -56212,7 +56212,14 @@ async function _depSettle(id,kept,why){
   if(_writeErr(r,'deposit return',()=>_depSettle(id,kept,why)))return false;
   // No row came back: another device settled it first. What it recorded stands (read again), and
   // this device logs nothing: its own patch was put on the row here and logged as its settle.
-  if(Array.isArray(r.data)&&!r.data.length){await _depLoad(true);return true;}
+  // 'taken' (full review 2026-12-22): the caller does not say its own outcome, and when the other device recorded another one
+  // (returned in full where this one kept a part, or the reverse) what stands is said.
+  if(Array.isArray(r.data)&&!r.data.length){
+    await _depLoad(true);
+    const n=(S._deps||[]).find(x=>x.id===id),nk=n&&n.returned_at?Number(n.kept_amount)||0:null;
+    if(nk!=null&&Math.abs(nk-(kept>0?kept:0))>0.004)toast(`${t('depWord')}${n.customer_name?' · '+n.customer_name:''}: ${t('qYPayElsewhere').replace('{0}',nk>0?t('depStateKept').replace('{0}',_money(nk,_NOISO)):t('depStateBack'))}`,'error');
+    return'taken';
+  }
   if(d)Object.assign(d,(r.data||[])[0]||patch);
   S._deps=(S._deps||[]).slice();
   const who=d?` · ${d.customer_name||''}`:'';
@@ -56264,7 +56271,7 @@ async function _depSettleGo(){
   if(S._depS!==P)return;
   P.busy=false;
   if(!ok){_depSettleDraw();return;}
-  toast(t(kept>0?'depKeptToast':'depReturnedToast'));
+  if(ok!=='taken')toast(t(kept>0?'depKeptToast':'depReturnedToast'));
   const after=P.after;_depSettleClose();
   if(after&&typeof window[after]==='function')try{window[after]();}catch(_){}
 }
@@ -56355,7 +56362,10 @@ function _koSessOk(s){
   return !!s&&s.status!=='deleted'&&_sessLive(s)&&String(s.session_date||s.id).slice(0,10)===todayStr()&&!_sessEnded(s)
     &&!_noWalkin(s)&&!_isApprovalRide(s)&&!(_isCommunity(s)&&!_openToAll(s));
 }
-function _koRides(){return allSessions().filter(_koSessOk).sort(_sessOrder);}
+function _koRides(){return allSessions().filter(s=>_koSessOk(s)&&!_koSgNo(s)).sort(_sessOrder);}
+// A men-only or women-only session and an account of the other gender (full review 2026-12-22): the kiosk's device is signed
+// in as staff, whom the server's gender guard lets through, so the kiosk refuses it itself, as every staff add does (_sgNo).
+function _koSgNo(s){const K=S._kiosk,c=K&&K.acct&&K.acct.id?(S.customers||[]).find(x=>x.id===K.acct.id)||K.acct:null;return !!c&&_sgNo(s,c);}
 // A new account has no id until the booking makes it: nothing is its own yet (bug hunt 2026-11-10: null matched every
 // booking without an account, said "already booked" and showed a stranger's name).
 function _koMine(sid){const K=S._kiosk;return K&&K.acct&&K.acct.id?getQueue().find(e=>e.customerId===K.acct.id&&e.sessionId===sid&&['waiting','waitlist','active'].includes(e.status)):null;}
@@ -56411,7 +56421,7 @@ function _koConfirm(){
   }
   _koHit(c.id);
   K.isNew=false;K.dup=false; // an account found and confirmed leaves New account behind (bug hunt 2026-11-18): its details step drew the new account's boxes again and every Continue said the number was taken
-  K.acct={id:c.id,name:c.name||'',email:c.email||'',phone:c.phone||'',height:c.height||null,type:c.type_preference||'',nationality:c.nationality||'',birth:c.birth_date||''};
+  K.acct={id:c.id,name:c.name||'',email:c.email||'',phone:c.phone||'',gender:c.gender||null,height:c.height||null,type:c.type_preference||'',nationality:c.nationality||'',birth:c.birth_date||''};
   K.D.height=K.acct.height?String(K.acct.height):'';K.D.type=K.acct.type;
   K.busy=true;K.err='';_koRender();
   _koNeeds(c).then(need=>{if(S._kiosk!==K)return;K.busy=false;K.need=need;_koGo(Object.values(need).some(Boolean)?'details':'ride');},
@@ -56459,6 +56469,7 @@ function _koDetailsNext(){
 }
 function _koRide(sid){
   const K=S._kiosk,s=_sessGet(sid);if(!K||!_koSessOk(s))return;
+  if(_koSgNo(s)){K.err=_sgErr(s);_koRender();return;}
   if(_sessFull(s))return;
   if(K.sid!==sid)K.ok=false; // a tick given on another session's waiver is not consent to this one's
   K.sid=sid;
@@ -56470,7 +56481,7 @@ function _koTypes(s){return bikeTypeOpts(_ownOffered(s),_noCarbon(s)).filter(x=>
 function _koType(ty){const K=S._kiosk;_koKeep();K.D.type=ty;_koRender();}
 function _koBikeNext(){
   const K=S._kiosk;_koKeep();const s=_sessGet(K.sid),h=parseInt(_koDigits(K.D.height),10);
-  if(!(h>=80&&h<=230)){K.err=t('errValidHeightCm');K.errAt='height';_koRender();return;}
+  if(!(h>=80&&h<=230)){K.err=t('sr3kHeightErr');K.errAt='height';_koRender();return;} // the range it checks (80-230), said as the Saturday walk-in says it: errValidHeightCm says the account's 100-250 (full review 2026-12-22)
   if(!_koTypes(s).includes(K.D.type)){K.err=t('kioskTypeErr');K.errAt='type';_koRender();return;}
   _koGo('waiver');
 }
@@ -56479,6 +56490,7 @@ function _koAgree(on){const K=S._kiosk;K.ok=!!on;_koRender();}
 async function _koSubmit(){
   const K=S._kiosk;if(!K||K.busy)return;
   const s=_sessGet(K.sid);if(!_koSessOk(s)){_koGo('ride');K.err=t('kioskRideGone');_koRender();return;} // _koGo clears the message: said after it
+  if(_koSgNo(s)){_koGo('ride');K.err=_sgErr(s);_koRender();return;}
   const ver=_waiverVersionFor(s);if(ver&&!K.ok)return;
   // Filled while the walk-in read the waiver: the staff insert passes _capacity_guard, so it is refused here (bug hunt 2026-10-28).
   if(_sessFull(s)||(spotsLeft(s.id)<1&&_holdsSpot({status:'waiting',typePreference:_needsBike(s)?K.D.type:'None'},s))){_koGo('ride');K.err=t('bh28KioskRideFull');_koRender();return;}
@@ -56496,7 +56508,7 @@ async function _koSubmit(){
     let r;try{r=await sb.rpc('customer_signup',{p_id:id,p_name:K.acct.name,p_email:'',p_phone:K.acct.phone,p_pwd:pwd,p_height:(h&&h>=100&&h<=250)?h:null,p_type_preference:(ty&&ty!=='None'&&ty!=='Own')?ty:'Any',p_gender:null,p_heard_from:'desk'});}catch(e){r={error:e};}
     if(r&&r.error){_writeLog(r.error,'kiosk signup','rpc');return fail(_isNameCharsErr(r.error)?t('errNameChars'):_isNameShortErr(r.error)?t('errNameShort'):'');}
     K.acct.id=id;delete patch.height;delete patch.type_preference;
-    S.customers=[...(S.customers||[]),{id,name:K.acct.name,email:'',phone:K.acct.phone,height:(h&&h>=100)?h:null,type_preference:ty&&ty!=='None'?ty:'Any',nationality:patch.nationality||null,created_at:new Date().toISOString()}];
+    S.customers=[...(S.customers||[]),{id,name:K.acct.name,email:'',phone:K.acct.phone,height:(h&&h>=100&&h<=250)?h:null,type_preference:ty&&ty!=='None'?ty:'Any',nationality:patch.nationality||null,created_at:new Date().toISOString()}];
     logAction(t('logAcctCreated')+K.acct.name+' · '+t('kioskBadge'));
   }
   if(Object.keys(patch).length){
@@ -56810,6 +56822,9 @@ async function _saveBookingEdit(){
   // A session without bikes asks no type or height (bug hunt 2026-11-11): an Own bike tapped on a pool booking freed its place.
   const _beToBike=_needsBike(_sessDisp(toSessionId)),_hEl=document.getElementById('be-height');
   const height=_hEl?(parseInt(_hEl.value)||null):(e.height||null);
+  // A changed height is checked as the kiosk checks it (80-230; full review 2026-12-22): the field's min/max are never enforced
+  // (no form submit), so 17 or 1750 for 175 was saved and sized the bike. A height stored before is left as it is.
+  if(_hEl&&String(_hEl.value).trim()&&height!==(e.height||null)&&!(height>=80&&height<=230)){_fieldErr(_hEl,t('sr3kHeightErr'));_hEl.focus();return;}
   const ty=_beToBike?(S._beType||e.typePreference||'Any'):(e.typePreference||'Any');
   // Riders added here pick their type, or take their account's own (_xType), as the walk-in's do (the staff review,
   // 2026-10-28, S03-core3-04): they were saved as Any. Asked before anything is written; a ride without bikes asks none.
@@ -56817,6 +56832,7 @@ async function _saveBookingEdit(){
   const _nrS=_sessDisp(toSessionId),_nrBike=_needsBike(_nrS),_nrOk=bikeTypeOpts(_ownOffered(_nrS),_noCarbon(_nrS));
   // A row with a height and no name is "Guest of <parent>", as every other add names one (bug hunt 2026-11-10: saved nameless).
   const _nr=(S._beNewRiders||[]).map((r,i)=>({i,name:_titleCaseName(_nameClean(r.name||'')),height:parseInt(r.height)||null,type:_nrBike?_xType(r,_nrOk):(CUST_TYPES.includes(r.type)?r.type:'Any'),wl:!!r.wl})).filter(r=>r.name||r.height).map(r=>r.name?r:{...r,name:_guestOf(name)});
+  {const x=_nr.find(r=>r.height&&!(r.height>=80&&r.height<=230));if(x){const el=document.getElementById('be-nr-height-'+x.i);if(el){_fieldErr(el,t('sr3kHeightErr'));el.focus();}else toast(t('sr3kHeightErr'),'error');return;}}
   if(!_isApprovalRide(_nrS)&&!_isApprovalRide(_sessDisp(e.sessionId))&&!_beNoGroup(_nrS)){const x=_nr.find(r=>!r.type);if(x){const el=document.getElementById('be-nr-type-'+x.i);_fieldErr(el,t('ridersWalkinErrType'));if(el)el.focus();return;}}
   const prev={name:e.name,phone:e.phone||'',height:e.height||null,size:e.size||'',type_preference:e.typePreference,price:e.price??DEFAULT_PRICE,
     session_id:e.sessionId,session_day:e.sessionDay,session_date:e.sessionDate,queue_num:e.queueNum,status:e.status};
@@ -56844,7 +56860,7 @@ async function _saveBookingEdit(){
   // in were gone. The answer rides with the inserts below (cap): asked once, not again per rider.
   const _soloAppr=x=>_isApprovalRide(x)&&!_isFarm(x),cap={};
   if(_nr.length&&_nrS&&!_soloAppr(_nrS)&&!_soloAppr(_sessDisp(e.sessionId))&&!_beNoGroup(_nrS)){
-    const _aw=_sessFull(_nrS)||spotsLeft(toSessionId)<_nr.filter(r=>!r.wl).length+(toSessionId!==e.sessionId?1:0);
+    const _aw=_sessFull(_nrS)||spotsLeft(toSessionId)<_nr.filter(r=>!r.wl).length+(toSessionId!==e.sessionId&&_holdsSpot({status:'waiting',typePreference:ty},_nrS)?1:0); // the moved booking's own place: none for an own-bike rider (but on Petromin), as the move itself checks (full review 2026-12-22)
     if(!await _capPre(_nr.map(r=>({session_id:toSessionId,type_preference:_noCarbon(_nrS)&&r.type==='Road Carbon'?'Any':r.type,status:(r.wl||_aw)?'waitlist':'waiting'})),cap))return;
   }
   const moving=toSessionId!==e.sessionId;let offBike=null,offAt=null,offBy=null;
@@ -56916,7 +56932,7 @@ async function _saveBookingEdit(){
     // A rider staff tick Waitlist goes on the waitlist whatever room the ride has (2026-10-07);
     // the rest are waitlisted only when the ride cannot fit them, as before.
     const _seated=newRiders.filter(r=>!r.wl).length;
-    const autoWl=_sessFull(sessT)||spotsLeft(toSessionId)<_seated+(moving?1:0);
+    const autoWl=_sessFull(sessT)||spotsLeft(toSessionId)<_seated+(moving&&_holdsSpot({status:'waiting',typePreference:patch.type_preference||ty},sessT)?1:0);
     let qn=nextQNum(toSessionId)+(moving?1:0); // when moving, the edited entry already took the next number
     let _wln=nextWlNum(toSessionId); // a type full on the ride: asked once for the riders added (2026-11-11), before the edit was written (cap, above)
     for(const r of newRiders){
@@ -57535,7 +57551,7 @@ function _coWaits(e){if(!e||e.status!=='active'||!e.checkedInAt||e.handedAt||get
 // 'road' | 'hm' | '' (a Kids or Any booking nobody sent anywhere: on both TVs). As the database's _screen_area.
 function _coAreaOf(e){const ty=e&&e.typePreference;return(e&&e.collectArea)||(['Road','Road Carbon','Gravel'].includes(ty)?'road':['Hybrid','Mountain'].includes(ty)?'hm':'');}
 // The session picked in the strip, or every one of today's.
-function _coSids(){if(S.sfSession&&S.sfSession!=='all')return new Set([S.sfSession]);const td=todayStr();return new Set(allSessions().filter(s=>String(s.session_date||'')===td).map(s=>s.id));}
+function _coSids(){if(S.sfSession&&S.sfSession!=='all')return new Set([S.sfSession]);const td=todayStr();return new Set(allSessions().filter(s=>String(s.session_date||s.id||'').slice(0,10)===td).map(s=>s.id));}
 function _coWaitRows(){const ids=_coSids();return getQueue().filter(e=>ids.has(e.sessionId)&&_coWaits(e));}
 // The check-in asks where a Kids or Any rider collects (the user: staff decide, per booking): a Kids bike by type or by
 // height (bikeFit), or Any. The pick waits for Confirm like every other choice in the drawer (sc round F07): held in
@@ -57984,7 +58000,9 @@ function _sr2PickHtml(rides,s,stage,rows){
   const chrono=rides.slice().sort((a,b)=>_sr2Day(a).localeCompare(_sr2Day(b))),i=chrono.findIndex(x=>x.id===s.id),pv=chrono[i-1],nx=chrono[i+1],ed=_sr2Ed();
   const nav=(x,lbl,back)=>`<button type="button" class="btn-sm btn-muted sr2-nav" aria-label="${esc(t(lbl))}" title="${esc(t(lbl))}"${x?` data-on-click="${_on('_sr2SetRide',x.id)}"`:' disabled'}>${_sr2Chev(back)}</button>`;
   // the stage's own action, in sight on every screen
-  const pend=rows.filter(e=>_sr2Appr(e)&&e.status==='waiting'&&!e.checkedInAt).length;
+  // the riders with no answer, as _sr2Silent sends and the List figures count them (full review 2026-12-22: it counted the ones
+  // who had said they are coming too, and opened an empty sheet); the sheet itself needs the Bookings edit right (openRemindSheet)
+  const tm=_stcTm(s),pend=stage==='list'&&_editOk('queue')?rows.filter(e=>_sr2Appr(e)&&e.status==='waiting'&&!e.checkedInAt&&!_sr2Coming(e,tm)).length:0;
   const act=!ed?'':stage==='requests'&&isAdmin()&&!_commPublished(s)?`<button type="button" class="btn-sm btn-green sr2-stage-act sr2-pub" data-on-click="${_on('publishCommResults')}">${esc(t('publishBtn'))}</button>`
     :stage==='morning'&&_sr3kWho()?`<button type="button" class="btn-sm btn-green sr2-stage-act sr3k-walk" aria-haspopup="dialog" data-on-click="${_on('_sr3kWalkOpen',s.id)}">${_artIcon('walk',13)} ${esc(t('sr3kWalk'))}</button>`
     :stage==='list'&&pend?`<button type="button" class="btn-sm btn-green sr2-stage-act sr2-silent" aria-haspopup="dialog" aria-label="${esc(t('sr2Silent'))}" title="${esc(t('sr2Silent'))}" data-on-click="${_on('_sr2Silent')}">${_artIcon('whatsapp',13)} <span class="sr2-sa-l">${esc(t('sr2Silent'))}</span></button>`:'';
@@ -58120,7 +58138,7 @@ function _sr2Acts(e,stage){
   }else if(stage==='list'){
     if(e.status==='cancelled')a=_sr2ActBtn(e,'_sr2GiveOpen',esc(t('sr2Give')),'btn-green sr2-give');
   }else if(stage==='morning'){
-    a=e.status==='waiting'?_sr2ActBtn(e,'_sr2CheckIn',esc(t('checkInBtn')),'btn-green sr2-ci'):_sr3mSelf(e)?_sr3mGiveBtn(e):_sr2StateHtml(e,stage);
+    a=e.status==='waiting'?_sr2ActBtn(e,'_sr2CheckIn',esc(t('checkInBtn')),'btn-green sr2-ci'):_sr3mSelf(e)&&_editOk('queue')?_sr3mGiveBtn(e):_sr2StateHtml(e,stage); // Give bike needs the Bookings edit right on the server (staff_sat_selfci_give)
   }
   return a+_sr2Menu(e);
 }
@@ -58391,11 +58409,16 @@ function _sr3kClose(){S._sr3k=null;closeConfirm();}
 // a live booking of this person on the ride: the picked account's, or (a new person) the account the name and mobile link
 // to, or a booking on the ride with the same mobile
 function _sr3kLive(e){return !!e&&['waiting','active','waitlist','done'].includes(e.status);}
-function _sr3kDup(w){
+// soft: a booking with the same mobile under another name too (a family sharing one number): the notice names it, and only
+// the same person (the account, or the same mobile and name) stops the add (full review 2026-12-22)
+function _sr3kDup(w,soft){
   const L=_sr2Rows(w.sid).filter(_sr3kLive);
   if(w.mode==='acct')return w.cid?L.find(e=>e.customerId===w.cid)||null:null;
+  const nk=v=>_nameClean(String(v||'')).replace(/\s+/g,' ').trim().toLowerCase(),nm=nk(w.nm);
   const dg=_asciiDigits(w.ph||'').replace(/\D/g,'').slice(-9),c=(w.nm.trim()||dg.length>=8)?_linkCustomer(_nameClean(w.nm),_asciiDigits(w.ph||'').trim(),null):null;
-  return(c&&L.find(e=>e.customerId===c.id))||(dg.length>=8&&L.find(e=>String(e.phone||'').replace(/\D/g,'').slice(-9)===dg))||null;
+  // the account a mobile links to is the family's too (_linkCustomer: one account on the number takes any name): the name decides
+  const hit=e=>(c&&e.customerId===c.id)||(dg.length>=8&&String(e.phone||'').replace(/\D/g,'').slice(-9)===dg);
+  return L.find(e=>hit(e)&&(!nm||nk(e.name)===nm))||(soft&&L.find(hit))||null;
 }
 function _sr3kRows(){
   const w=_sr3kW(),s=w&&_sessGet(w.sid);if(!w||!s)return'';
@@ -58408,7 +58431,7 @@ function _sr3kRows(){
 }
 function _sr3kOk(w){return !w.busy&&!_sr3kDup(w)&&(w.mode==='acct'?!!w.cid:!!(w.nm.trim()&&w.ph.trim()))&&(w.own==='yes'||w.own==='no')&&_rgOk(w.rg);}
 function _sr3kDupHtml(w){
-  const e=_sr3kDup(w);if(!e)return'';
+  const e=_sr3kDup(w,true);if(!e)return'';
   return`<div class="sr3k-dup" role="status"><span>${esc(t('sr3kBooked').replace('{0}',e.name||'')).replace('{1}',_sr3kNo(e)||'')}</span><button type="button" class="btn-sm btn-muted sr3k-open" data-on-click="${_on('_sr3kOpenRow',e.id)}">${esc(t('sr3kOpen'))}</button></div>`;
 }
 function _sr3kPaint(first){
@@ -58451,15 +58474,18 @@ function _sr3kPick(id){
   const c=w.cid&&_custById(w.cid);w.h=c&&c.height?String(c.height):''; // the account's height, for the size
   _sr3kPaint();
 }
-function _sr3kSet(k,v){const w=_sr3kW();if(!w||w.busy)return;if(k==='mode'&&w.mode!==v)w.cid='';w[k]=v;w.err='';_sr3kPaint(k==='mode');}
-// "Open their booking": the row in the section (its number in the search, the filters that would hide it off), else on Bookings.
+function _sr3kSet(k,v){const w=_sr3kW();if(!w||w.busy)return;if(k==='mode'&&w.mode!==v){w.cid='';w.h='';}w[k]=v;w.err='';_sr3kPaint(k==='mode');} // the height was the picked account's: a new person starts without it (full review 2026-12-22)
+// "Open their booking": the row in the section (its number in the search, the filters that would hide it off: the Requests
+// ones kept on the device and a ride lead's My group too, full review 2026-12-22), else on Bookings.
 function _sr3kOpenRow(id){
   const e=_qGet(id);_sr3kClose();if(!e)return;
   if(S.staffTab!=='satride'){_gsGo('booking',id);return;}
   const st=_sr2S(),s=_sessGet(e.sessionId);if(!s)return;
   if(st.sid!==s.id){st.sid=s.id;S._sr2Sub='';st.ch={};}
-  Object.assign(st,{q:e.queueNum!=null?String(e.queueNum):String(e.name||''),open:e.id,mem:'',bike:'',grp:'',first:false,code:false,cm:'all',nh:false});
-  if(!_sr2List(s,_sr2Stage(s)).some(x=>x.id===e.id))S._sr2Sub='requests';
+  Object.assign(st,{q:e.queueNum!=null?String(e.queueNum):String(e.name||''),open:e.id,mem:'',bike:'',grp:'',first:false,code:false,sr3rTy:'',sr3rSz:'',sr3rLast:false,sr3rMiss:false,cm:'all',nh:false});
+  const inL=()=>_sr2List(s,_sr2Stage(s)).some(x=>x.id===e.id),pm=_sr3pS().mine;
+  if(!inL()&&_sr3pMineOn(s.id)){const was=pm[s.id];pm[s.id]=false;if(!inL())pm[s.id]=was;} // in the lead's other group: All, on the same stage
+  if(!inL())S._sr2Sub='requests';
   _sr2Paint();
   setTimeout(()=>{const r=document.querySelector(`#sr2-list .sr2-row[data-id="${CSS.escape(String(id))}"]`);if(r)try{r.scrollIntoView({block:'center'});}catch(_){}},60);
 }
@@ -58473,7 +58499,7 @@ async function _sr3kGo(){
     if(name.split(/\s+/).filter(Boolean).length<2)return say('errEnterName');
     if(phone.replace(/\D/g,'').length<8)return say('errValidPhone');
   }
-  const own=w.own==='yes'&&_ownOffered(s),ty=own?'Own':(w.ty||'Any'),h=parseInt(w.h)||null,rg=w.rg;
+  const own=w.own==='yes'&&_ownOffered(s),ty=own?'Own':(w.ty||'Any'),h=own&&w.mode==='new'?null:(parseInt(w.h)||null),rg=w.rg; // own bike hides the height box: a new person sends none
   if(h&&(h<80||h>230))return say('sr3kHeightErr');
   w.busy=true;w.err='';_sr3kPaint();
   let id='';
@@ -58517,7 +58543,7 @@ function _sr2FinishHtml(s,rows,card){
 }
 function _sr2Finish(){
   const s=_sr2Sess();if(!s||!_sr2Ed()||!_editOk('queue'))return;
-  if(_coCount(s.id)>0){S._sr2FinSid=s.id;S._sr2FinAt=Date.now();closeOutSession(s.id);return;}
+  if(_coCount(s.id)>0){S._sr2FinSid=s.id;S._sr2FinAt=Date.now();S._sr2FinGo=false;closeOutSession(s.id);return;} // armed only once the close-out is confirmed (_sr2FinGo)
   if(s.status!=='closed')confirmDialog({title:t('sr2Finish'),body:esc(t('sr2FinishClose')),confirmLabel:esc(t('sr2Finish')),confirmClass:'btn-primary',onConfirm:()=>_sr2CloseSess(s.id)});
 }
 async function _sr2CloseSess(sid){const s=_sessGet(sid);if(s&&s.status!=='closed')await _sr2Far('sessions','toggle'+'Session',sid,'closed');_sr2Paint();_sr3wNext(true);}
@@ -58525,6 +58551,9 @@ async function _sr2CloseSess(sid){const s=_sessGet(sid);if(s&&s.status!=='closed
 function _sr2FinWatch(s){
   if(S._sr2FinSid!==s.id)return;
   if(Date.now()-(S._sr2FinAt||0)>6e5){S._sr2FinSid='';return;}
+  // A close-out backed out of (its checklist or its confirm cancelled, changes still on this device) closes nothing: the
+  // session was closed unasked once the riders were settled by hand within ten minutes (full review 2026-12-22).
+  if(!S._sr2FinGo)return;
   if(_coCount(s.id)>0)return;
   S._sr2FinSid='';
   if(s.status!=='closed'&&_sr2Rows(s.id).some(e=>e.status==='done'||e.status==='noshow'))_sr2CloseSess(s.id);
@@ -59000,10 +59029,10 @@ function _sr3rNoteHtml(e,stage){
 function _sr3pS(){return S._sr3p||(S._sr3p={sid:'',busy:false,at:0,tk:0,d:null,off:false,mine:{},pk:null,ab:null});}
 function _sr3pLoad(sid,force){
   const c=_sr3pS();if(!sb||c.off||!sid)return;
-  if(c.sid===sid&&(c.busy||(!force&&Date.now()-c.at<3e5)))return;
+  if(c.sid===sid&&(c.busy||(!force&&Date.now()-c.at<3e5)))return c.busy?c.pr:undefined;
   if(c.sid!==sid){c.sid=sid;c.d=null;}
   c.busy=true;const tk=++c.tk;
-  Promise.resolve(sb.rpc('staff_sr3p_leads',{p_session:sid})).then(({data,error})=>{
+  return c.pr=Promise.resolve(sb.rpc('staff_sr3p_leads',{p_session:sid})).then(({data,error})=>{
     if(c.tk!==tk)return;c.busy=false;c.at=Date.now();
     if(error){if(_rpcAbsent(error))c.off=true;else c.at-=27e4;return;}
     const d=data&&typeof data==='object'?data:{};
@@ -59049,18 +59078,21 @@ function _sr3pCardHtml(s,stage,rows,card){
 // The pick: a staff account, any rider's account (the riders this ride marked as ride lead first), or a typed name.
 // Every add and remove is saved at once (staff_sr3p_set_leads, the group's whole list).
 function _sr3pPickOpen(g){if(!_sr2Ed()||!_rgOk(g))return;const s=_sr2Sess();if(!s||!_sr3pD(s.id))return;
-  _sr3pS().pk={g,tab:'staff',q:'',nm:'',busy:false,err:'',list:_sr3pLeads(s.id,g).map(x=>({...x}))};_sr3pPickPaint(true);}
+  // The group's leads are read again before the first add or remove (full review 2026-12-22): every save sends the whole
+  // list, and one built on a copy up to five minutes old dropped the lead another staff member had just added.
+  const c=_sr3pS(),p=c.pk={g,tab:'staff',q:'',nm:'',busy:true,err:'',list:_sr3pLeads(s.id,g).map(x=>({...x}))};_sr3pPickPaint(true);
+  Promise.resolve(_sr3pLoad(s.id,true)).catch(()=>{}).then(()=>{if(c.pk!==p)return;p.busy=false;p.list=_sr3pLeads(s.id,g).map(x=>({...x}));_sr3pPickPaint();});}
 function _sr3pPickClose(){_sr3pS().pk=null;closeConfirm();}
 function _sr3pPickRows(){
   const c=_sr3pS(),p=c.pk,s=_sr2Sess(),d=s&&_sr3pD(s.id);if(!p||!d)return'';
   const has=x=>p.list.some(y=>(x.u&&y.u===x.u)||(x.c&&y.c===x.c));
-  const row=(x,sub,mark)=>`<button type="button" class="sr2-pop-row sr3p-pick"${p.busy||has(x)?' disabled':''} data-on-click="${_on('_sr3pAdd',x.u||'',x.c||'',x.n)}"><span class="sr2-pop-m"><b dir="auto">${esc(x.n||'—')}</b>${mark?`<span class="sr2-mk sr3p-mk-lead">${_artIcon('flag',11)} ${esc(t('leadChip'))}</span>`:''}${sub?`<span class="sr2-pop-s">${esc(sub)}</span>`:''}</span></button>`;
+  const row=(x,sub,mark)=>`<button type="button" class="sr2-pop-row sr3p-pick"${p.busy||has(x)?' disabled':''} data-on-click="${_on('_sr3pAdd',x.u||'',x.c||'',x.n)}"><span class="sr2-pop-m"><b dir="auto">${esc(x.n||'—')}</b>${mark?`<span class="sr2-mk sr3p-mk-lead">${_artIcon('flag',11)} ${esc(t('leadChip'))}</span>`:''}${sub?`<span class="sr2-pop-s">${sub}</span>`:''}</span></button>`; // sub: ready markup (the phone, as the walk-in's list draws it)
   if(p.tab==='staff')return d.staff.map(x=>row({u:x.u,n:x.n},'',false)).join('')||`<div class="sr2-dim">${esc(t('commAddNoMatch'))}</div>`;
   if(p.tab==='rider'){
     const q=String(p.q||'').trim(),led=_sr2Rows(s.id).filter(e=>e.ledAt&&e.customerId&&e.status!=='cancelled');
     const ledIds=new Set(led.map(e=>String(e.customerId)));
     if(q.length<2)return led.map(e=>row({c:String(e.customerId),n:e.name||''},'',true)).join('')||`<div class="sr2-dim">${esc(t('sr2WalkPick'))}</div>`;
-    return(S.customers||[]).filter(x=>_dkXAcctHit(x,q)).slice(0,12).map(x=>row({c:String(x.id),n:x.name||''},x.phone?String(x.phone):'',ledIds.has(String(x.id)))).join('')||`<div class="sr2-dim">${esc(t('commAddNoMatch'))}</div>`;
+    return(S.customers||[]).filter(x=>_dkXAcctHit(x,q)).slice(0,12).map(x=>row({c:String(x.id),n:x.name||''},x.phone?`<bdi dir="ltr">${_piiTxt('phone',fmtPhone(x.phone),x.id,'')}</bdi>`:'',ledIds.has(String(x.id)))).join('')||`<div class="sr2-dim">${esc(t('commAddNoMatch'))}</div>`;
   }
   return'';
 }
@@ -59134,8 +59166,13 @@ async function _sr3pSend(s,pairs){
   const set=new Set((r&&r.data&&Array.isArray(r.data.set)?r.data.set:[]).map(String));
   pairs.forEach(p=>{if(!set.has(String(p.b)))return;getQueue().forEach(x=>{if(p.k&&x.id!==p.b&&x.sessionId===s.id&&(x.status==='waiting'||x.status==='waitlist')&&String(x.assignedBikeId||'')===String(p.k))x.assignedBikeId=null;});
     const e=_qGet(p.b);if(e){e.assignedBikeId=p.k||null;e.reserved=false;e.reservedBikeNo=null;if(p.k)e.toReserve=false;}});
-  logAction(`${t('sr3pAside')}: ${set.size}`);
+  if(set.size)logAction(`${t('sr3pAside')}: ${set.size}`);
   if(set.size)Promise.resolve(_reloadRows([...set])).catch(()=>{}).then(_sr2Paint);
+  // A pair the server set nothing for (the booking no longer waiting, the bike gone) is said, and the copy read again
+  // (full review 2026-12-22: the pop-up closed as if saved and the log said "0").
+  // (a pair that asks for what the booking already has is no refusal: the server leaves it as it is)
+  set.miss=pairs.filter(p=>{if(set.has(String(p.b)))return false;const e=_qGet(p.b);return !(e&&e.status==='waiting'&&!e.reserved&&String(e.assignedBikeId||'')===String(p.k||''));}).length;
+  if(set.miss){toast(t('s13BikeChanged'),'warning');await Promise.resolve(loadDataLight()).catch(()=>{});}
   return set;
 }
 function _sr3pAside(){
@@ -59164,7 +59201,9 @@ function _sr3pBikePaint(){
 }
 async function _sr3pBikeSet(k){
   const c=_sr3pS(),a=c.ab,s=_sr2Sess();if(!a||a.busy||!s)return;a.busy=true;_sr3pBikePaint();
-  try{await _sr3pSend(s,[{b:a.id,k:k||null}]);}finally{_sr3pBikeClose();_sr2Paint();}
+  let set=null;
+  try{set=await _sr3pSend(s,[{b:a.id,k:k||null}]);}
+  finally{if(c.ab===a){if(set&&!set.miss)_sr3pBikeClose();else{a.busy=false;if(_qGet(a.id)&&_qGet(a.id).status==='waiting')_sr3pBikePaint();else _sr3pBikeClose();}}_sr2Paint();} // nothing set: the pop-up stays, on the bikes free now
 }
 function _sr3pAsideHtml(s,card){
   if(!_sr3pD(s.id))return'';
@@ -59200,13 +59239,16 @@ function _sr3pPrint(s){
 const SR3M_UP=5,SR3M_KEY='cq_sr3m_copy';
 function _sr3mSelf(e){return !!e&&e.status==='active'&&e.checkedInBy==='self';}
 function _sr3mHLoad(sid,force){
-  const h=S._sr3mH;if(S._sr3mHOff||(!force&&h&&h.sid===sid))return;
-  const me=S._sr3mH={sid,by:null};
+  // As its twins (_sr3rLoad, _sr3pLoad): read again every ten minutes, and 30 s after a failed read (full review 2026-12-22:
+  // one failed read left the suggestions off until Refresh); the last answer stays while it is read again.
+  const h=S._sr3mH&&S._sr3mH.sid===sid?S._sr3mH:null;
+  if(!sb||S._sr3mHOff||(h&&(h.busy||(!force&&Date.now()-h.at<6e5))))return;
+  const me=S._sr3mH={sid,by:h?h.by:null,busy:true,at:Date.now()};
   Promise.resolve(sb.rpc('staff_sat_groups',{p_session:sid})).then(r=>{
-    if(S._sr3mH!==me)return;
-    if(r&&r.error){if(_rpcAbsent(r.error))S._sr3mHOff=true;return;}
+    if(S._sr3mH!==me)return;me.busy=false;
+    if(r&&r.error){if(_rpcAbsent(r.error))S._sr3mHOff=true;else me.at=Date.now()-57e4;return;}
     me.by=new Map((Array.isArray(r&&r.data)?r.data:[]).map(x=>[String(x.c),{g:x.g,n:Number(x.n)||0}]));_sr2Paint();
-  },()=>{});
+  },()=>{if(S._sr3mH===me){me.busy=false;me.at=Date.now()-57e4;}});
 }
 function _sr3mSug(e){
   const h=S._sr3mH,x=h&&h.by&&e&&e.customerId?h.by.get(String(e.customerId)):null;
@@ -59223,7 +59265,7 @@ function _sr3mSugMark(html,e,g,cur){
 function _sr3mMark(e){return _sr3mSelf(e)?`<span class="sr2-mk sr3m-mk">${esc(t('sr3mSelfGive'))}</span>`:'';}
 function _sr3mGiveBtn(e){return _sr2ActBtn(e,'_sr3mGive',esc(t('sr3mGive')),'btn-green sr2-ci sr3m-give','bike');}
 async function _sr3mGive(id){
-  const e=_qGet(id),st=_sr2S();if(!e||!_sr2Ed()||!_sr3mSelf(e)||st.sr3mBusy)return;
+  const e=_qGet(id),st=_sr2S();if(!e||!_sr2Ed()||!_editOk('queue')||!_sr3mSelf(e)||st.sr3mBusy)return;
   const c=_sr2Choice(e);
   if(!c.ty||!_rgOk(c.rg)){ // the two picks first: the row opens on them (a phone shows them in the opened row)
     st.open=id;_sr2RowRedraw(id);const b=document.querySelector(`#sr2-list .sr2-row[data-id="${CSS.escape(String(id))}"] ${c.ty?'.sr2-c-grp':'.sr2-c-bike'} .sr2-opt`);if(b)try{b.focus();}catch(_){}return;}
@@ -61351,6 +61393,7 @@ async function closeOutSession(sid){
       +`<div class="uc-note co-x-undo">${esc(undoTxt)}</div></div>`,
     confirmLabel:t(early?'coXEarlyBtn':'closeOutBtn'),
     onConfirm:async()=>{
+      if(S._sr2FinSid===sid){S._sr2FinGo=true;S._sr2FinAt=Date.now();} // the Saturday ride's Finish the ride: confirmed, so its session closes once everyone is settled
       const marks=S._coMarks||{},rode=S._coXRode||{};S._coOut=null;S._coMarks=null;S._coXRode=null;
       // They rode: completed with the checked-in riders, in the same guarded write (status done while still waiting; no
       // bike to free). The rest of the never-arrived are the No-shows, as before.
