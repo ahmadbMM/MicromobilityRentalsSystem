@@ -81,6 +81,31 @@ test.describe('@staff:customers wallet', () => {
     expect(sent.p_op_id).toBeTruthy();
   });
 
+  // Full review 2026-12-22, app70-2: "1 failed" named nobody and kept the whole selection, so a second run credited the
+  // accounts already credited once more.
+  test('a credit for many that fails for one account leaves that account alone in the list, named, and sends it again under the same id', async ({ page }) => {
+    const seen = calls(page);
+    await staff(page, { 'rpc:staff_wallet_change': { ok: true, customer_id: 'c1', balance: 140 } });
+    let fail = true;
+    await page.route('**/rest/v1/rpc/staff_wallet_change', async (route) => {
+      const b = (route.request().postDataJSON() || {}) as Record<string, unknown>;
+      if (b.p_customer === 'c2' && fail) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'WALLET_NO_ACCOUNT' }) });
+      return route.fallback();
+    });
+    const sent = () => seen.filter((c) => c.name === 'staff_wallet_change');
+    await page.evaluate(`setStaffTab('customers');openSegmentActions(['c1','c2']);_segSet('tab','n6qWal');S._seg.n6qAmt='20';S._seg.n6qWhy='Sorry for the wait';_n6qSegWallet()`);
+    await page.evaluate(`_n6qSegWallet()`); // the second tap
+    await expect.poll(() => page.evaluate(`S._seg.busy===false&&S._seg.ids.join()`)).toBe('c2');
+    expect(sent().map((c) => c.body.p_customer)).toEqual(['c1', 'c2']);
+    await expect(page.locator('#confirm-modal .fup-err')).toContainText('Omar Other');
+    fail = false;
+    await page.evaluate(`_n6qSegWallet()`);
+    await page.evaluate(`_n6qSegWallet()`);
+    await expect.poll(() => sent().length).toBe(3);
+    expect(sent()[2].body.p_customer).toBe('c2');
+    expect(sent()[2].body.p_op_id).toBe(sent()[1].body.p_op_id);
+  });
+
   test('taking money out sends a minus', async ({ page }) => {
     const seen = calls(page);
     await staff(page, { 'rpc:staff_wallet_change': { ok: true, customer_id: 'c1', balance: 100 } });

@@ -111,7 +111,26 @@ test('Undo on a recent merge calls the function; a database without it says so',
   expect(calls.length).toBe(0);
   await page.locator('.chrome-dact button.chrome-mw100').last().click();
   await expect.poll(() => calls.length).toBe(1);
-  expect(calls[0]).toEqual({ p_id: 7 });
+  // the approval travels with it, as the merge's (full review 2026-12-22, app69-1)
+  expect(calls[0]).toMatchObject({ p_id: 7, p_approval: null });
+  expect(calls[0]).toHaveProperty('p_op');
+});
+
+// Full review 2026-12-22, app69-1: the topbar Undo pushed by the merge split the accounts in one tap, while Recent
+// merges' Undo asked first and took the PIN.
+test('the Undo a merge leaves on the topbar asks first, as Recent merges does', async ({ page }) => {
+  await boot(page, { 'rpc:staff_merge_customers': { ok: true, id: 9 }, 'rpc:staff_unmerge_customers': { ok: true, id: 9, keep_name: 'Amal Saleh', drop_name: 'Amal Saleh' } });
+  const calls = rpcs(page, 'staff_unmerge_customers');
+  await page.evaluate(`setStaffTab('customers');setCustomersTab('duplicates')`);
+  await page.evaluate(`_mgRun('c-amal-2','c-amal-1')`);
+  await page.waitForFunction('S.undoStack.length===1');
+  await page.evaluate(`void S.undoStack[0].fn()`); // not awaited: it waits on the question below
+  const dlg = page.locator('#confirm-modal [role="dialog"]');
+  await expect(dlg).toContainText('Undo merge');
+  expect(calls.length).toBe(0);
+  await page.locator('.chrome-dact button.chrome-mw100').last().click();
+  await expect.poll(() => calls.length).toBe(1);
+  expect(calls[0]).toMatchObject({ p_id: 9 });
 });
 
 test('before the database update the merge says so instead of failing', async ({ page }) => {

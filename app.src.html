@@ -94206,6 +94206,9 @@ function _segPaint(){
       :`<div class="seg-prog" aria-live="polite"><b>${esc(t('segMsgFinished'))}</b><div class="am-meta">${esc(t('segMsgDone').replace('{0}',R.sent).replace('{1}',R.skipped))}</div></div>`;
   }else if(g.tab==='tags'){
     body=`<label class="rpt-fld">${t('segTagLbl')}<select class="filter-select rpt-w100" aria-label="${esc(t('segTagLbl'))}" data-on-change="${_on("_segSet","tag",_P("value"))}">${_tagsShown().map(tg=>`<option value="${esc(tg.id)}"${g.tag===tg.id?' selected':''}>${esc(tg.name)}</option>`).join('')}</select></label>
+      ${(_segTgSync(g),_proCoTag(g.tag))?_proCoPick(_proCoTag(g.tag),g,'_segSet','_segCoType'):''}
+      <div class="cmy-tg-toggles" role="group" aria-label="${esc(t('tagDurationLabel'))}"><button type="button" class="toggle-btn${g.tk!=='temp'?' active':''} cmy-f1" aria-pressed="${g.tk!=='temp'}" data-on-click="${_on("_segSet","tk","perm")}"${g.busy?' disabled':''}>${t('tagPermLabel')}</button><button type="button" class="toggle-btn${g.tk==='temp'?' active':''} cmy-f1" aria-pressed="${g.tk==='temp'}" data-on-click="${_on("_segSet","tk","temp")}"${g.busy?' disabled':''}>${t('tagTempLabel')}</button></div>
+      ${g.tk==='temp'?`<label class="rpt-fld">${t('tagDurationLabel')}<select id="seg-td" class="filter-select rpt-w100" aria-label="${esc(t('tagDurationLabel'))}" data-on-change="${_on("_segSet","td",_P("value"))}">${Object.keys(TG_DAYS).map(d=>`<option value="${d}"${g.td===d?' selected':''}>${t('tagDur'+d)}</option>`).join('')}</select></label>`:''}
       <div class="seg-acts"><button type="button" class="btn-primary" data-on-click="${_on("_segTag",true)}"${g.busy||!g.tag?' disabled':''}>${esc(t('segTagAdd').replace('{0}',n))}</button><button type="button" class="btn-secondary" data-on-click="${_on("_segTag",false)}"${g.busy||!g.tag?' disabled':''}>${esc(t('segTagTake').replace('{0}',n))}</button></div>`;
   }else if(g.tab==='badge'){
     const give=_bdgOk()?_bdgSorted().filter(_bdgCanGive):[];
@@ -94239,17 +94242,25 @@ function _segPaint(){
     ${g.sure&&!g.run?`<div class="seg-sure" role="status">${esc(g.sureTxt||'')} ${esc(t('segTapAgain'))}</div>`:''}
   </div></div>`;
 }
+// Add follows the one-account dialog (full review 2026-12-22, app69-2): a tag with a default length opens on Temporary
+// with that length, and PIF / Banker ask for the company. Every row used to go in permanent, with no company.
+function _segTgSync(g){if(g.tgFor===g.tag)return;const dd=_tgCfg(_tgById(g.tag)).dur,dk=dd&&TG_DAYS[dd]?dd:'';g.tgFor=g.tag;g.tk=dk?'temp':'perm';g.td=dk||'1w';g.co='';g.coOther='';}
+function _segCoType(v){if(S._seg)S._seg.coOther=v;}
 async function _segTag(add){
   const g=S._seg;if(!g||g.busy||!g.tag)return;
   const tid=g.tag,tg=(S.tags||[]).find(x=>x.id===tid);if(!tg)return;
   const ids=g.ids,now=Date.now();
+  _segTgSync(g);
+  const win=add&&g.tk==='temp'?{starts_at:now,expires_at:now+(TG_DAYS[g.td]||7)*864e5}:{starts_at:null,expires_at:null};
+  const cp=add?_proCoTag(tid):null,co=cp?_pifCoVal(g):'';
+  if(cp&&co===null){toast(t(cp.ck+'CoNeed'),'error');return;}
   const holds=cid=>(S.customerTags||[]).some(ct=>ct.customer_id===cid&&ct.tag_id===tid&&!_tagLapsed(ct));
   const todo=add?ids.filter(cid=>!holds(cid)):ids.filter(cid=>(S.customerTags||[]).some(ct=>ct.customer_id===cid&&ct.tag_id===tid));
   if(!todo.length){toast(t('segNothing'),'info');return;}
   // Community or Petromin, never both (2026-10-12): an account holding the other one stops the whole grant.
   const rivals=add?todo.filter(cid=>_tagRivalHeld(cid,tid)):[];
   if(rivals.length){const ot=(S.tags||[]).find(x=>x.id===_tagRivalHeld(rivals[0],tid));toast(t(ot&&ot.id===TAG_VLAP||tid===TAG_VLAP?'tagOneOfTwoVlN':'tagOneOfTwoN').replace('{0}',rivals.length).replace('{1}',ot?ot.name:''),'error');return;}
-  const k=(add?'t+':'t-')+tid+':'+todo.length;if(g.sure!==k){g.sure=k;g.sureTxt=t(add?'segTagAddQ':'segTagTakeQ').replace('{0}',tg.name).replace('{1}',todo.length);_segPaint();return;} // a second tap, on the line that says what it does
+  const k=(add?'t+'+(win.expires_at?g.td:'')+'|'+(co||'')+'|':'t-')+tid+':'+todo.length;if(g.sure!==k){g.sure=k;g.sureTxt=t(add?'segTagAddQ':'segTagTakeQ').replace('{0}',tg.name).replace('{1}',todo.length);_segPaint();return;} // a second tap, on the line that says what it does
   g.sure=null;
   g.busy=true;_segPaint();
   const vipWas=_houseTid(tid)?new Map(todo.map(cid=>[cid,_houseTier({id:cid})])):null;
@@ -94257,7 +94268,7 @@ async function _segTag(add){
   // VIP for many at once goes through the on-the-house approval too (the staff review, 2026-10-28, S07-community2-01):
   // one PIN, one call; the server writes every row (or takes every one back).
   if(_isVipTid(tid)){
-    const got=await _scYVipSet(todo,add,null,tid);
+    const got=await _scYVipSet(todo,add,win.expires_at?win:null,tid);
     if(got===null){g.busy=false;_segPaint();return;}
     if(got!=='absent'){
       viaDb=true;
@@ -94272,7 +94283,7 @@ async function _segTag(add){
       if(lapsed.length&&await _wr(sb.from('customer_tags').delete().eq('tag_id',tid).in('customer_id',lapsed),'bulk tag')){failed=true;break;}
       // On the table's key (2026-11-10): one account given the tag elsewhere a moment ago, which this device has not
       // heard of, made a plain insert refuse the whole 200 as a duplicate, and every retry the same way.
-      const rows=part.map(cid=>({customer_id:cid,tag_id:tid,added_by:(_opName()||'staff').slice(0,60),added_at:now,starts_at:null,expires_at:null}));
+      const rows=part.map(cid=>({customer_id:cid,tag_id:tid,added_by:(_opName()||'staff').slice(0,60),added_at:now,...win,...(cp?{note:co||null}:{})}));
       if(await _wr(sb.from('customer_tags').upsert(rows,{onConflict:'customer_id,tag_id'}),'bulk tag')){failed=true;break;}
       _ctMerge(rows);
       if(tid===TAG_BLACKLIST){const comm=part.filter(cid=>_hasTagNow(cid,TAG_COMMUNITY));
@@ -94731,7 +94742,11 @@ async function _mgRun(keepId,dropId){
   if(r&&r.error){if(_rpcAbsent(r.error)){toast(t('dbPending'),'error');return;}const m=String(r.error.message||'');toast(/ALREADY_MERGED/.test(m)?t('mgAlready'):_rpcMessage(r.error),'error');return;}
   const label=t('mgDone').replace('{0}',drop.name||'').replace('{1}',keep.name||'');
   const mid=r&&r.data&&r.data.id;
-  pushUndo(`${t('mgTitle')}: ${label}`,async()=>{if(!mid)return false;return _mgUndoWrite(mid);});
+  // asked first and with the PIN, as Recent merges' Undo (_mgUndo): it was one tap on the topbar (full review 2026-12-22, app69-1)
+  pushUndo(`${t('mgTitle')}: ${label}`,async()=>{if(!mid)return false;
+    if(!await askConfirm({title:t('mgUndoBtn'),body:esc(t('n6pUnmergeQ').replace('{0}',drop.name||'').replace('{1}',keep.name||'')),confirmLabel:t('mgUndoBtn'),confirmClass:'btn-red'}))return false;
+    if(!await _pinApprove(t('mgUndoBtn')))return false;
+    return _mgUndoWrite(mid);});
   // The pair leaves the Duplicates list at once: the other account is marked here as the server
   // marked it, and the customer list is read again - loadData alone keeps it for its TTL, so the
   // merged account used to stay in the list until the next read.
@@ -94756,7 +94771,10 @@ async function _mgLoad(){
   if(_pplOn('duplicates'))renderCommunity();
 }
 async function _mgUndoWrite(id){
-  let r;try{r=await sb.rpc('staff_unmerge_customers',{p_id:id});}catch(e){r={error:e};}
+  // The approval goes with it (p_op / p_approval, as the merge's); a database whose function does not take them yet is
+  // called as before (full review 2026-12-22, app69-1).
+  let r;try{r=await sb.rpc('staff_unmerge_customers',{p_id:id,..._pinArgs()});}catch(e){r={error:e};}
+  if(r&&r.error&&_rpcAbsent(r.error)){try{r=await sb.rpc('staff_unmerge_customers',{p_id:id});}catch(e){r={error:e};}}
   if(r&&r.error){const m=String(r.error.message||'');toast(/TOO_LATE/.test(m)?t('mgTooLate'):_rpcAbsent(r.error)?t('dbPending'):_rpcMessage(r.error),'error');return false;}
   const nm=r&&r.data&&r.data.drop_name;
   toast(t('mgUndone').replace('{0}',nm||''));
@@ -94779,7 +94797,11 @@ async function _mgUndo(id){
 // Design has them (#15). They sat in Analytics from 2026-09-22 to 2026-09-25. Every control
 // on them repaints Community.
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
-function _on__commBoard_1(event,el){S.lbSearch=el.value;_debRender('lb',renderCommunity)}
+// Typing repaints the board's rows alone, as Accounts' search does (full review 2026-12-22, app69-6): the whole tab was
+// built again on each pause, every booking counted up to three times for figures a search term does not change.
+let _lbRowsFn=null;
+function _lbRowsPaint(){const el=document.getElementById('lb-rows');if(el&&_lbRowsFn&&el.isConnected)el.innerHTML=_lbRowsFn();else renderCommunity();}
+function _on__commBoard_1(event,el){S.lbSearch=el.value;_debRender('lb',_lbRowsPaint)}
 function _on__commBoard_2(event,el){S._lbSearchFocused=true}
 function _on__commBoard_3(event,el){S._lbSearchFocused=false}
 function _commBoard(){
@@ -94820,10 +94842,12 @@ function _commBoard(){
   const podium=list.slice(0,3).map((m,i)=>`<div class="${i===0?'cmy-lb-pod1':'cmy-lb-pod'}">${rowInner(m,i)}</div>`).join('');
   const rest=list.slice(3).map((m,i)=>`<div class="cmy-lb-row">${rowInner(m,i+3)}</div>`).join('');
   // Search filter (keeps each rider's real rank); falls back to podium+rest when there is no query
-  const _q=(S.lbSearch||'').trim().toLowerCase();
-  const lb=_q
+  const _lbRows=()=>{const _q=(S.lbSearch||'').trim().toLowerCase();
+    return _q
     ?(()=>{const shown=list.map((m,i)=>({m,i})).filter(o=>_sxHit(o.m.name,_q));return shown.length?shown.map(o=>`<div class="cmy-lb-row">${rowInner(o.m,o.i)}</div>`).join(''):_emptyState(t('commNoMatch'));})()
-    :(list.length?(podium+rest):_emptyState(t('commNoLeaders')));
+    :(list.length?(podium+rest):_emptyState(t('commNoLeaders')));};
+  _lbRowsFn=_lbRows;
+  const _q=(S.lbSearch||'').trim().toLowerCase(),lb=_lbRows();
   const searchBox=(list.length>=6||_q)?`<div class="cmy-mb12"><input aria-label="${esc(t('commSearchPh'))}" id="lb-search" type="text" value="${esc(S.lbSearch||'')}" placeholder="${esc(t('commSearchPh'))}" data-on-input="${_on("_on__commBoard_1",_EV,_EL)}" data-on-focus="${_on("_on__commBoard_2",_EV,_EL)}" data-on-blur="${_on("_on__commBoard_3",_EV,_EL)}" class="cmy-lb-search"></div>`:'';
   // Stash top-10 (first names only, no PII) for the Share button
   S._lbShareTxt=list.length?`${t('commLeaderboard')} · ${({week:t('lbWindowWeek'),month:t('lbWindowMonth'),all:t('lbWindowAll')}[win]||'')}\n`+list.slice(0,10).map((m,i)=>`${i+1}. ${(m.name||'?').split(/\s+/)[0]} - ${fmtVal(m)}`).join('\n'):'';
@@ -94905,7 +94929,7 @@ function _commBoard(){
       <div class="filter-row cmy-mb6">${pill('lbWindow','week',t('lbWindowWeek'))}${pill('lbWindow','month',t('lbWindowMonth'))}${pill('lbWindow','all',t('lbWindowAll'))}</div>
       <div class="filter-row cmy-lb-rankrow"><span class="cmy-lb-rankby">${t('lbRankByLabel')}</span>${metricPills.map(([v,l])=>pill('lbMetric',v,l)).join('')}</div>
       ${searchBox}
-      ${lb}
+      <div id="lb-rows">${lb}</div>
     </div>`;
   const statsView=`
     ${commKpis}
@@ -95187,6 +95211,19 @@ const BDR_OPEN={status:'pending',decided_at:null,decided_by:null,reply:null};
 // Until the database has them the requests are read without them and Hide says so (S._bdrNoHide).
 const BDR_HID=',hidden_at,hidden_by';
 // Every request, newest first, at most every two minutes: the rail's count reads them, on any section (_secPolls).
+// The five-minute tick (full review 2026-12-22, app69-4): two head counts, as the section pollers beside it; the list
+// is read whole only when a number moved, on the section itself, and on the hourly whole refresh.
+async function _bdrPoll(whole){
+  if(!sb||S._bdrBusy||S._bdrGone)return;
+  if(whole||!Array.isArray(S._bdrRows)||S._bdrErr||(S.view==='staff'&&S.staffTab==='badgereq')){_bdrLoad();return;}
+  try{
+    let w=sb.from('badge_requests').select('id',{count:'exact',head:true}).eq('status','pending');if(!S._bdrNoHide)w=w.is('hidden_at',null);
+    const[a,b]=await Promise.all([sb.from('badge_requests').select('id',{count:'exact',head:true}),w]);
+    if(!a||!b||a.error||b.error||typeof a.count!=='number'||typeof b.count!=='number')return;
+    const tot=S._bdrTot;S._bdrTot=a.count;
+    if(b.count!==_bdrWaitN()||(tot!=null&&tot!==a.count))_bdrLoad(true);
+  }catch(e){}
+}
 async function _bdrLoad(force){
   if(!sb||S._bdrBusy||S._bdrGone||(!force&&S._bdrAt&&Date.now()-S._bdrAt<(S._bdrErr?BDG_RETRY_MS:12e4)))return;
   S._bdrBusy=true;S._bdrAt=Date.now();
@@ -95268,9 +95305,17 @@ function renderBadgeRequests(){
 // What the badge asked for is (the user, 2026-11-13: "on badge requests show me the description of every badge requested"):
 // its how-to line, and for an app badge the line on what it means, as the rider's pop-up has them.
 function _bdrDescHtml(b){return[_bdgDesc(b),_bdgAbout(b)].filter(Boolean).map(s=>`<span class="am-meta bdr-desc"><bdi>${esc(s)}</bdi></span>`).join('');}
+// Whether the rider holds the badge asked for. Race Ready counts the profile photo, which the staff copy does not hold
+// (_bdgStaffRow counts it as there): for that one only a row given counts, or a request from a rider with no photo was
+// closed as given with no badge written (full review 2026-12-22, app69-3).
+function _bdrHeld(b,c){
+  if(!b||!c)return false;
+  if(b.slug==='complete_profile'&&c.photo===undefined)return(S.custBadges||[]).some(x=>x.badge_id===b.id&&x.customer_id===c.id);
+  return _bdgAllHolders(b).has(c.id);
+}
 function _bdrStRow(r){
   const b=_bdgById(r.badge_id),c=_custById(r.customer_id),p=r.status==='pending',hd=!!r.hidden_at;if(!b)return'';
-  const held=p&&!!c&&_bdgAllHolders(b).has(c.id),sure=S._bdgSure==='bdr|'+r.id;
+  const held=p&&_bdrHeld(b,c),sure=S._bdgSure==='bdr|'+r.id;
   const when=p?t('bdrStAsked').replace('{0}',_bdgDay(r.created_at)):t(r.status==='given'?'bdgGivenLine':'bdrStDeclinedLine').replace('{0}',_bdgDay(r.decided_at)).replace('{1}',r.decided_by||'—');
   const pf=!r.proof_kind?`<span class="am-meta bdr-nopf">${t('bdrStNoProof')}</span>`
     :p?`<button type="button" class="btn-sm btn-secondary bdr-pfb" data-on-click="${_on("_bdrProof",r.id)}">${_cuIc(r.proof_kind==='pdf'?'doc':'eye',14)}<span>${t(r.proof_kind==='pdf'?'bdrStPdf':'bdrStPic')}</span></button>`
@@ -95341,7 +95386,7 @@ async function _bdrGive(id){
   if(!r||r.status!=='pending'||!_bdgCanGive(b)||S._bdrWr)return;
   S._bdgSure=null;S._bdrWr=true;
   try{
-    const note=_bdrNoteOf(id),held=!!c&&_bdgAllHolders(b).has(c.id);
+    const note=_bdrNoteOf(id),held=_bdrHeld(b,c);
     // The badge goes in before the request is claimed (2026-11-10). Claimed first, a badge write the connection then
     // lost left the request given, its proof deleted, with no badge, whenever putting it back to waiting was lost too.
     // A request another desk has answered is left alone (read first); answered while this tap's badge went in, the
@@ -95892,7 +95937,7 @@ function _n6qNeedsHtml(){
   if(_deskTabOk('community')){_fupNeed('due',3e5);const me=_prdMe(),d=todayStr();
     _fupDueRows().filter(r=>!r.assignee||String(r.assignee)===me).slice(0,4)
       .forEach(r=>rows.push(_pplRow(_fupWho(r),String(r.note||'').slice(0,60)||t('afuTab'),String(r.due_on)<d?t('afuLate').replace('{0}',shortDate(String(r.due_on))):t('afuDueToday'),['openAccountHistory',String(r.customer_id)])));
-    const ar=_arRows().length;if(ar)rows.push(_pplRow(t('arTab'),t('pplNeedRisk'),String(ar),['_pplGo','community','atrisk']));}
+    const ar=_arRows().filter(x=>!x.hand).length;if(ar)rows.push(_pplRow(t('arTab'),t('pplNeedRisk'),String(ar),['_pplGo','community','atrisk']));}
   const off=cs.filter(c=>_sxOf(c)).length;
   if(off)rows.push(_pplRow(t('sxFilterBtn'),t('n6qNeedOff'),String(off),['_amGo','amSuspect']));
   return`<div class="form-section dash-card n6q-needs"><h2 class="form-title">${t('n6qNeeds')}${rows.length?` <span class="ah-n">${rows.length}</span>`:''}</h2>${rows.join('')||_emptyState(t('n6qNeedsNone'))}</div>`;
@@ -95970,12 +96015,17 @@ async function _n6qTlShow(cid,repaint){
   if(!T||T.cid!==cid){T=S._n6qTl={cid,show:N6Q_TL_PAGE,wal:null,busy:false};repaint=false;}
   _n6qTlPaint();
   _n6qCtLoad();_scEnsure();
-  if(repaint||T.busy||T.wal||!sb||!_cwOk())return;
-  T.busy=true;
+  // The wallet's lines are read again when the timeline is opened again half a minute on, at once after a wallet write
+  // (_cwLoad(true) clears walAt), and a failed read is tried again: they were read once per account and never again
+  // (full review 2026-12-22, app70-7).
+  if(T.busy||!sb||!_cwOk()||(T.walAt&&Date.now()-T.walAt<(T.wal?3e4:8e3)))return;
+  T.busy=true;T.walAt=Date.now();
   let r;try{r=await sb.rpc('staff_wallet',{p_customer:cid});}catch(e){r={error:e};}
-  T.busy=false;T.wal=r&&!r.error&&r.data&&Array.isArray(r.data.rows)?r.data.rows:[];
+  T.busy=false;if(r&&!r.error&&r.data&&Array.isArray(r.data.rows))T.wal=r.data.rows;
   if(S._n6qTl===T)_n6qTlPaint();
 }
+// How a booking was paid, in words as the report has it (full review 2026-12-22, app70-10: the stored code was printed).
+function _n6qTlHow(e){const k={cash:'cashCash',card:'cashCard',bank:'cwTransfer',transfer:'vtColPaid',wallet:'cwTitle',online:'payOnline',split:'splitWord'}[e.pay_method];return k?t(k):'';}
 function _n6qTlMore(){const T=S._n6qTl;if(!T)return;T.show+=N6Q_TL_PAGE;_n6qTlPaint();}
 function _n6qTlItems(cid){
   const c=_custById(cid)||{},out=[],add=(at,kind,txt,sub,full,g)=>{const ms=typeof at==='number'?at:Date.parse(at||'');if(!isNaN(ms)&&ms>0)out.push({ms,kind,txt,sub:sub||'',full:full||'',g:g||TL_G[kind]||''});};
@@ -95988,7 +96038,7 @@ function _n6qTlItems(cid){
     if(e.checkedOutAt)add(e.checkedOutAt,'in',t('n6qTlOut'),what);
     if(e.noshowAt)add(e.noshowAt,'bad',t('statusNoshow'),what);
     if(e.cancelledAt)add(e.cancelledAt,'bad',t('statusCancelled'),what+(e.cancelledBy?' · '+t(e.cancelledBy==='customer'?'n6qByRider':'n6qByStaff'):''));
-    if(e.paidAt&&e.paid)add(e.paidAt,'pay',t('paidLabel'),`${what} · ${_money(_bookingAmount(e),{isolate:false})}${e.pay_method?' · '+e.pay_method:''}`);
+    if(e.paidAt&&e.paid)add(e.paidAt,'pay',t('paidLabel'),`${what} · ${_money(_bookingAmount(e),{isolate:false})}${_n6qTlHow(e)?' · '+_n6qTlHow(e):''}`);
     if(e.ratedAt)add(e.ratedAt,'in',t('n6qTlRated'),`${what} · ${e.ratingExp||e.ratingBike||''}/10`);
   });
   (S._n6qTl&&S._n6qTl.cid===cid&&S._n6qTl.wal||[]).forEach(x=>{const a=Number(x.amount)||0;add(x.created_at,'pay',t(CW_KIND[x.kind]||'cwKAdjust'),`${a>0?'+':'−'}${_money(Math.abs(a),{isolate:false})}${x.by_name?' · '+x.by_name:''}`,'','wal');});
@@ -96187,7 +96237,18 @@ async function _sgDismiss(cid,kind,key){
   S._sgAsk=null;S._sgErr=null;S._sgV=(S._sgV||0)+1;_ahRender(true);
 }
 function _sgDupGo(cid,oid){closeCustomerProfile();S._mgA=String(cid);S._mgB=String(oid);S._mgQa='';_pplGo('community','duplicates');}
-async function _sgHeightGo(cid,h){const ok=await _ieWrite(String(cid),'height',Number(h));if(!ok&&S._ie)S._sgErr={k:_sgKey(cid,'height',h),m:S._ie.err};S._ie=null;S._sgV=(S._sgV||0)+1;_ahRender(true);}
+// A field open in place on the same account stays open with what was typed (full review 2026-12-22, app70-8): the
+// write borrows its state (_ieWrite), and clearing it closed the box and dropped the text.
+async function _sgHeightGo(cid,h){
+  cid=String(cid);const had=S._ie&&S._ie.cid===cid?S._ie:null,was=had?had.err:'';
+  if(had)had.err='';
+  const ok=await _ieWrite(cid,'height',Number(h));
+  if(!ok&&S._ie)S._sgErr={k:_sgKey(cid,'height',h),m:S._ie.err};
+  const keep=had&&S._ie===had,inp=keep?document.getElementById('ie-in'):null,txt=inp?inp.value:null,foc=!!inp&&document.activeElement===inp;
+  if(keep)had.err=was;else S._ie=null;
+  S._sgV=(S._sgV||0)+1;_ahRender(true);
+  if(txt!=null){const i=document.getElementById('ie-in');if(i){i.value=txt;if(foc)try{i.focus();}catch(_){}}}
+}
 async function _sgTagGo(cid,tid){await toggleCustTag(String(cid),tid);S._sgV=(S._sgV||0)+1;_ahRender(true);}
 
 // ── One field edited in place in the account window (ui30): the name, mobile and nationality, and a note ──
@@ -96281,7 +96342,8 @@ function _arHandOf(cid,last){
 }
 function _arRows(){
   const q=S.queue,n=q?q.length:0,d=todayStr(),cs=S.customers,cn=cs?cs.length:0,v=S._n6pCsV||0,ct=S._n6qCtSig||'';
-  if(_arMemo&&_arMemo.q===q&&_arMemo.n===n&&_arMemo.d===d&&_arMemo.cn===cn&&_arMemo.v===v&&_arMemo.ct===ct)return _arMemo.rows;
+  // a minute at most: a booking's status changes in place, which none of these keys sees (full review 2026-12-22, app70-6)
+  if(_arMemo&&_arMemo.q===q&&_arMemo.n===n&&_arMemo.d===d&&_arMemo.cn===cn&&_arMemo.v===v&&_arMemo.ct===ct&&Date.now()-_arMemo.at<6e4)return _arMemo.rows;
   const today=Date.parse(d+'T12:00:00Z'),day=s=>Date.parse(String(s).slice(0,10)+'T12:00:00Z'),by=_ahByCust(),rows=[];
   (cs||[]).forEach(c=>{
     if(!c||c.merged_into||c.archived_at)return;
@@ -96303,7 +96365,7 @@ function _arRows(){
     rows.push({c,cid,rides:st.rides,usual,since,last,over,g:AR_GROUPS.findIndex(x=>over<=x[0]),why:since>=60?'quiet':'gap',score:since/Math.max(usual,1),member:_hasTagNow(cid,TAG_COMMUNITY),hand:_arHandOf(cid,last)});
   });
   rows.sort((a,b)=>a.g-b.g||b.score-a.score||b.since-a.since);
-  _arMemo={q,n,d,cn,v,ct,rows};return rows;
+  _arMemo={q,n,d,cn,v,ct,rows,at:Date.now()};return rows;
 }
 function _arCount(){return _deskTabOk('community')?_arRows().filter(x=>!x.hand).length:0;}
 function _arMore(){_capMore('ar',300);renderCommunity();}
@@ -96438,17 +96500,32 @@ function _n6qCtOf(cid){return(S._n6qCt&&S._n6qCt.get(String(cid)))||null;}
 async function _n6qCtLoad(force){
   if(!sb||S._n6qCtOff||S._n6qCtBusy)return;
   if(!force&&Date.now()-(S._n6qCtAt||0)<N6Q_CT_TTL)return;
-  S._n6qCtBusy=true;S._n6qCtAt=Date.now();
+  const t0=Date.now();
+  S._n6qCtBusy=true;S._n6qCtAt=t0;
   const since=new Date(Date.now()-120*864e5).toISOString();
+  // Only the rows after the last one read; whole once an hour, which drops the ones past 120 days and those deleted
+  // (full review 2026-12-22, app70-11: all 120 days were read again every five minutes on every staff device).
+  const inc=!force&&!!S._n6qCtAll&&S._n6qCtMax!=null&&t0-(S._n6qCtFull||0)<36e5;
   // by_hand / note (a Contacted from At risk, 20261217130000): asked for once; a database without them is read as before
   const cols=S._arHandOff?'id,customer_id,channel,at,by_name':'id,customer_id,channel,at,by_name,by_hand,note';
-  let r;try{r=await _pagedAll(()=>sb.from('customer_contacts').select(cols).gte('at',since).order('id'));}catch(e){r={error:e};}
+  let r;try{r=await _pagedAll(()=>{let q=sb.from('customer_contacts').select(cols).gte('at',since);if(inc)q=q.gt('id',S._n6qCtMax);return q.order('id');});}catch(e){r={error:e};}
   S._n6qCtBusy=false;
   if(r&&r.error&&!S._arHandOff&&/42703|PGRST204/.test(String(r.error.code||''))){S._arHandOff=true;return _n6qCtLoad(true);}
   if(!r||r.error){if(r&&_n6qMissing(r.error))S._n6qCtOff=true;return;}
+  // The rows this device holds stay beside the answer: all of them on a read of the new rows, and on a whole read the
+  // ones added here while it was on its way (a Contacted saved then was dropped, and the rider was back under To do).
+  const got=r.data||[],ids=new Set(got.map(x=>String(x.id))),top=got.reduce((m,x)=>Math.max(m,Number(x.id)||0),0),old=[];
+  (S._n6qCtAll||new Map()).forEach(l=>l.forEach(x=>old.push(x)));
+  const twin=x=>got.some(y=>String(y.customer_id)===String(x.customer_id)&&y.channel===x.channel&&!y.by_hand&&Math.abs(Date.parse(y.at)-Date.parse(x.at))<12e4);
+  const fresh=x=>inc||Date.parse(x.at)>=t0-5000;
+  const kept=old.filter(x=>fresh(x)&&(x.id==null?!twin(x):!ids.has(String(x.id))&&(inc||Number(x.id)>top)));
+  const rows=kept.concat(got);
   const last=new Map(),all=new Map();
-  (r.data||[]).forEach(x=>{const k=String(x.customer_id),p=last.get(k);if(!x.by_hand&&(!p||String(x.at)>String(p.at)))last.set(k,x);if(!all.has(k))all.set(k,[]);all.get(k).push(x);});
-  const sig=(r.data||[]).length+':'+((r.data||[]).slice(-1)[0]||{}).id,changed=sig!==S._n6qCtSig;
+  rows.forEach(x=>{const k=String(x.customer_id),p=last.get(k);if(!x.by_hand&&(!p||String(x.at)>String(p.at)))last.set(k,x);if(!all.has(k))all.set(k,[]);all.get(k).push(x);});
+  const max=rows.reduce((m,x)=>Math.max(m,Number(x.id)||0),0);
+  if(!inc)S._n6qCtFull=t0;
+  S._n6qCtMax=Math.max(top,inc?S._n6qCtMax||0:0); // from the answer alone: a row saved here may sit above one another desk saved meanwhile
+  const sig=rows.length+':'+max,changed=sig!==S._n6qCtSig;
   S._n6qCt=last;S._n6qCtAll=all;S._n6qCtSig=sig;
   if(!changed||S.view!=='staff')return;
   if(_pplOpen())renderCommunity();
@@ -96557,6 +96634,7 @@ function _n6qSegBody(g){
   if(g.tab==='n6qWal')return`<div class="form-group"><label for="n6q-seg-amt">${t('cwAmount')}</label><input id="n6q-seg-amt" type="number" inputmode="decimal" min="1" max="10000" step="0.5" dir="ltr" value="${esc(g.n6qAmt||'')}" data-on-input="${_on("_n6qSegType",'n6qAmt',_P("value"))}"></div>
     <div class="form-group"><label for="n6q-seg-why">${t('cwNoteReq')}</label><input id="n6q-seg-why" type="text" maxlength="280" value="${esc(g.n6qWhy||'')}" data-on-input="${_on("_n6qSegType",'n6qWhy',_P("value"))}"></div>
     <div class="am-meta">${t('n6qSegWalHint')}</div>
+    ${g.n6qLeft?`<div class="fup-err" role="alert">${esc(t('n6qSegWalFail').replace('{0}',n))} <bdi>${esc(g.ids.map(id=>(_custById(id)||{}).name||String(id)).join(', '))}</bdi></div>`:''}
     <div class="seg-acts"><button type="button" class="btn-primary" data-on-click="${_on("_n6qSegWallet")}"${g.busy?' disabled':''}>${esc(t('n6qSegWalGo').replace('{0}',n))}</button></div>`;
   const ss=_n6qInvSessions();
   return ss.length?`<label class="rpt-fld">${t('n6qSegInvL')}${_spk(`<select id="n6q-sess-sel" class="filter-select rpt-w100" aria-label="${esc(t('n6qSegInvL'))}" data-on-change="${_on("_n6qSegType",'n6qSess',_P("value"))}">${ss.map(s=>`<option value="${esc(s.id)}"${g.n6qSess===s.id?' selected':''}>${esc(_sessLabel(s))}</option>`).join('')}</select>`)}</label>
@@ -96594,22 +96672,28 @@ async function _n6qSegWallet(){
   const k='w:'+amt+':'+g.ids.length;if(g.sure!==k){g.sure=k;g.sureTxt=t('n6qSegWalQ').replace('{0}',_money(amt,{isolate:false})).replace('{1}',g.ids.length);_segPaint();return;}
   g.sure=null;g.busy=true;_segPaint();
   let done=0,failed=0,stop=false;
+  // Each account's call keeps its own id for this amount and reason, so one sent again is answered as the first was;
+  // the accounts credited leave the list, and the ones left are named (full review 2026-12-22, app70-2: a second
+  // run after "3 failed" credited the other 47 twice).
+  const ok=new Set(),ops=g.n6qOps&&g.n6qOps.k===amt+'|'+why?g.n6qOps:(g.n6qOps={k:amt+'|'+why,m:{}});
   // One approval for the whole credit (bug hunt 2026-11-11, app46-3): asked per account, a manager's limit never met the total.
   // Its answer goes with every call; one the server no longer takes (a long list) is asked again through _gatedRpc.
   const what=t('n6qSegWal'),opt={kind:'refund',amount:Math.round(amt*g.ids.length*100)/100};
   let held=null;
   for(const id of g.ids){
     if(stop)break;
-    const fn=a=>{held=a;return _rpcOp('staff_wallet_change',{p_customer:id,p_amount:amt,p_method:'none',p_note:why,p_session:null,...a,p_op_id:_opId()},true);};
+    const fn=a=>{held=a;return _rpcOp('staff_wallet_change',{p_customer:id,p_amount:amt,p_method:'none',p_note:why,p_session:null,...a,p_op_id:ops.m[id]||(ops.m[id]=_opId())},true);};
     let r=null;
     if(held){try{r=await fn(held);}catch(e){r={error:e};}if(r&&r.error&&/PIN_REQUIRED|MANAGER_REQUIRED/.test(String(r.error.message||''))){held=null;r=null;}}
     if(!r)r=await _gatedRpc(what,fn,opt);
     if(r===null){stop=true;break;}
     if(r.error){failed++;if(_rpcAbsent(r.error)||/ADMIN_ONLY|CAP_REFUND/.test(String(r.error.message||''))){toast(_cwSay(r.error),'error');stop=true;}continue;}
-    done++;
+    done++;ok.add(id);
   }
   g.busy=false;
-  if(done){const msg=t('n6qSegWalDone').replace('{0}',_money(amt,{isolate:false})).replace('{1}',done);logAction(`${msg} · ${why}`,{k:'wallet',e:'customer',amt:amt*done});toast(msg,'success');g.n6qAmt='';g.n6qWhy='';}
+  const left=g.ids.filter(id=>!ok.has(id));
+  if(done&&left.length){g.ids=left;g.n6qLeft=true;}else if(!left.length){g.n6qOps=null;g.n6qLeft=false;}
+  if(done){const msg=t('n6qSegWalDone').replace('{0}',_money(amt,{isolate:false})).replace('{1}',done);logAction(`${msg} · ${why}`,{k:'wallet',e:'customer',amt:amt*done});toast(msg,'success');if(!left.length){g.n6qAmt='';g.n6qWhy='';}}
   if(failed)toast(t('n6qSegWalFail').replace('{0}',failed),'error');
   _cwLoad(true).catch(()=>{});_segPaint();
 }
@@ -96677,12 +96761,13 @@ function _n6qFeeKind(e){
   if(e.status==='cancelled'&&e.cancelledBy==='customer'&&e.cancelledAt){const st=_n6qStartMs(e);if(st&&Date.parse(e.cancelledAt)>=st-_n6qFeeHours()*36e5)return'late_cancel';}
   return'';
 }
-async function _n6qFeeLoad(cid){
-  const F=S._n6qFee;if(!sb||(F&&F.cid===cid&&(F.busy||Date.now()-F.at<6e4)))return;
+function _n6qFeeRetry(cid){_n6qFeeLoad(String(cid),true);if(S._ah)_ahRender(true);}
+async function _n6qFeeLoad(cid,force){
+  const F=S._n6qFee;if(!sb||(F&&F.cid===cid&&(F.busy||(!force&&Date.now()-F.at<6e4))))return;
   const cur=S._n6qFee={cid,at:Date.now(),busy:true,map:(F&&F.cid===cid&&F.map)||null,off:!!(F&&F.off)};
   let r;try{r=await sb.rpc('staff_wallet_fees',{p_customer:cid});}catch(e){r={error:e};}
   cur.busy=false;
-  if(r&&r.error){if(_n6qMissing(r.error))cur.off=true;}
+  if(r&&r.error){if(_n6qMissing(r.error))cur.off=true;else cur.err=true;} // said on the row with Try again: it stayed on Loading (full review 2026-12-22, app70-9)
   else cur.map=new Map((Array.isArray(r.data)?r.data:[]).map(x=>[String(x.booking_id),Number(x.held)||0]));
   // Read for every account window now (a fee taken shows whatever became of its booking): drawn again only when there
   // is a fee to show, or the fees' lines are up waiting for it.
@@ -96702,7 +96787,7 @@ function _n6qFeeHtml(cid){
   if(!list.length)return'';
   const line=({e,k})=>{const held=F&&F.map?F.map.get(String(e.id))||0:0,amt=_n6qFeeAmt(k);
     return`<div class="cw-sec-row n6q-fee"><span>#${esc(String(e.queueNum??''))} · ${esc(shortDate(String(e.sessionDate||'')))}${k?` · ${esc(t(k==='noshow'?'statusNoshow':'n6qLateCancel'))}`:''}${held>0?` · <strong>${esc(t('n6qFeeTaken').replace('{0}',_money(held,{isolate:false})))}</strong>`:''}</span>
-      ${!adm?'':F&&F.off?`<span class="am-meta">${t('dbPending')}</span>`:!F||!F.map?`<span class="am-meta">${t('loadingLabel')}</span>`
+      ${!adm?'':F&&F.off?`<span class="am-meta">${t('dbPending')}</span>`:F&&F.err&&!F.map&&!F.busy?`<span class="am-meta" role="alert">${t('errConnection')}</span> <button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_n6qFeeRetry",cid)}">${t('retryBtn')}</button>`:!F||!F.map?`<span class="am-meta">${t('loadingLabel')}</span>`
         :held>0?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_n6qFeeGo",e.id,true)}">${t('n6qFeeWaive')}</button>`
         :!k?'':`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_n6qFeeGo",e.id,false)}">${esc(t('n6qFeeCharge').replace('{0}',_money(amt,{isolate:false})))}</button>`}</div>`;};
   return`<div class="bdg-strip-sec n6q-fees"><div class="bdg-strip-h">${t('n6qFees')}</div>${list.map(line).join('')}</div>`;
@@ -96748,12 +96833,13 @@ function _cwBal(cid){return Number(S._cwB&&S._cwB.get(String(cid)))||0;}
 // it read once more when it is back, so whoever awaits gets figures read after they asked.
 async function _cwLoad(force){
   if(!sb||S._cwOff)return;
+  if(force&&S._n6qTl)S._n6qTl.walAt=0; // a wallet write: the open timeline's wallet lines are read again
   if(_cwP){if(force)_cwAgain=true;return _cwP;}
   if(!force&&Date.now()-_cwAt<3e5)return;
   return(_cwP=(async()=>{await null;try{do{_cwAgain=false; // (never done before _cwP is set, so its finally always clears it)
   _cwAt=Date.now();
   let r;try{r=await sb.rpc('staff_wallet_balances');}catch(e){r={error:e};}
-  if(r&&r.error){if(_rpcAbsent(r.error))S._cwOff=true;return;}
+  if(r&&r.error){if(_rpcAbsent(r.error))S._cwOff=true;else _cwAt=Date.now()-3e5+15000;return;} // a failed read is tried again 15 s on, not five minutes (full review 2026-12-22, app70-4)
   if(!Array.isArray(r.data)){S._cwOff=true;return;} // it only ever answers a list
   const first=!S._cwB,was=S._cwB;
   S._cwB=new Map((Array.isArray(r.data)?r.data:[]).map(x=>[String(x.customer_id),Number(x.balance)||0]));
@@ -96772,6 +96858,7 @@ function _cwSay(e){const m=String((e&&e.message)||'');
   return (e&&e.said)||t('errConnection');}
 // The pay menu's lines. A party pays rider by rider here; the rider's own card pays the party in one.
 function _cwPayOpts(e){
+  if(!S._cwB&&!S._cwOff)_cwLoad().catch(()=>{}); // the balances never arrived: asked for again when the pay menu opens
   if(!_cwOk()||!e.customerId||_isRace(_sessGet(e.sessionId)))return[];
   const w=_walPaid(e),due=_bookingDue(e);
   if(!(_bookingAmount(e)>0))return[];
@@ -96780,7 +96867,9 @@ function _cwPayOpts(e){
   const take=Math.min(_cwBal(e.customerId),due); // what it can: the rest stays to pay (2026-11-03)
   return [...(take>0?[{label:`${t('cwFromWallet')} · ${_money(take,{isolate:false})}`,mode:'wpay',active:false}]:[]),...back];
 }
-async function _cwDeskPay(id){
+// One at a time per booking (full review 2026-12-22, resilience-4): a second tap was refused as "wallet short" right
+// after the first one paid.
+async function _cwDeskPay(id){return _busyRun('cw'+id,async()=>{
   const e=_qGet(id);if(!e)return;
   if(_roNow()){_roRefusal();return;}
   if(_isOffline()){toast(t('cwErrOffline'),'error');return;}
@@ -96795,8 +96884,8 @@ async function _cwDeskPay(id){
     if(_writeErr(u,'undo payment'))return false;
     await _reloadRows([id]);renderStaffQueue();_cwLoad(true).catch(()=>{});
   },{k:'pay',e:'booking',id,amt:_took});
-}
-async function _cwDeskRefund(id){
+});}
+async function _cwDeskRefund(id){return _busyRun('cw'+id,async()=>{
   const e=_qGet(id);if(!e)return;
   if(_roNow()){_roRefusal();return;}
   if(!isAdmin()){toast(t('adminOnlyMsg'),'error');return;} // the owner, 2026-11-03; the server holds the same line
@@ -96810,7 +96899,7 @@ async function _cwDeskRefund(id){
   haptic();toast(t('cwRefundTo'));
   logAction(`${t('cwRefundTo')}: #${e.queueNum} ${e.name} · ${why.txt}`,{k:'refund',e:'booking',id,amt});
   await _reloadRows([id]);renderStaffQueue();renderHistory();_cwLoad(true).catch(()=>{});
-}
+});}
 // One account's wallet: the balance, add or take out, and every movement.
 function _cwOpen(cid){S._cw={cid,mode:'add',how:'',amt:'',note:'',err:'',busy:false,data:null,opId:_opId()};_cwDraw();_cwRead();}
 async function _cwRead(){
@@ -103569,7 +103658,7 @@ let _secFullN=0;
 function _secPolls(full){
   const whole=!!full&&(++_secFullN%4===0);
   if(_deskTabOk('community'))_refHeldPoll(); // referrals one phone made in a day, waiting for a check (2026-11-08)
-  if(_deskTabOk('badgereq'))_bdrLoad(); // the badge requests waiting, counted on the rail (2026-11-08)
+  if(_deskTabOk('badgereq'))_bdrPoll(whole); // the badge requests waiting, counted on the rail (2026-11-08)
   if(_deskTabOk('workshop'))_wsPoll(whole);
   if(_deskTabOk('messages'))_smPoll(whole);
   if(_deskTabOk('ambassadors'))_ambPoll(whole);

@@ -112,6 +112,27 @@ test.describe('@staff:community b2-d the VIP tag through the on-the-house approv
     await expect.poll(() => page.evaluate(`[_isVip({id:'v1'}),_isVip({id:'p1'})]`)).toEqual([true, true]);
   });
 
+  // Full review 2026-12-22, app69-2: a tag for many was always written permanent, whatever its default length.
+  test('a tag with a default length given to many from Act on selection is temporary by default, as from one row', async ({ page }) => {
+    await boot(page, { tags: [...tags, { id: 'tag_trial', slug: 'trial', name: 'Trial', color: '#557788', locked: false, auto_grant: false, settings: { dur: '1m' } }] });
+    const calls = watch(page);
+    await page.evaluate(`openSegmentActions(['v1','p1']);_segSet('tag','tag_trial')`);
+    await expect(page.locator('#confirm-modal .cmy-tg-toggles .toggle-btn.active')).toHaveText('Temporary');
+    await expect(page.locator('#confirm-modal #seg-td')).toHaveValue('1m');
+    await page.evaluate(`_segTag(true)`);
+    await expect(page.locator('#confirm-modal .seg-sure')).toBeVisible();
+    await page.evaluate(`_segTag(true)`);
+    await expect.poll(() => named(calls, 'customer_tags', 'POST').length).toBe(1);
+    const sent = named(calls, 'customer_tags', 'POST')[0].body as Record<string, number>[];
+    expect(sent).toHaveLength(2);
+    expect(sent[0].expires_at - sent[0].starts_at).toBe(30 * 864e5);
+    // Permanent stays a choice
+    await page.evaluate(`S.customerTags=[];_segSet('tk','perm');_segTag(true);`);
+    await page.evaluate(`_segTag(true)`);
+    await expect.poll(() => named(calls, 'customer_tags', 'POST').length).toBe(2);
+    expect(row0(named(calls, 'customer_tags', 'POST')[1])).toMatchObject({ starts_at: null, expires_at: null });
+  });
+
   test('over the manager limit in Settings, giving VIP asks a manager before anything is sent', async ({ page }) => {
     const biz = { key: 'biz', items: { mgr_over: 100, mgr_for: { house: true }, approvers: ['Boss'] } };
     await boot(page, { staff_options: [biz], 'rpc:staff_set_vip': { ok: true, rows: [VIP_ROW] } },
