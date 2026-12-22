@@ -133,7 +133,8 @@ self.addEventListener('activate', (e) => {
     // note at the end of the fetch handler), once what is named by its version has been carried over.
     carryOver().then(() => caches.keys()).then((keys) => {
       updated = keys.some((k) => k !== CACHE && k !== 'mmcq-img' && k.startsWith('mmcq-'));
-      return Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+      // The Community tab's report photo (member-hub.js _hubImgDisk) is the app's own, one picture: it stays.
+      return Promise.all(keys.filter((k) => k !== CACHE && k !== 'cq-hub-img').map((k) => caches.delete(k)));
     })
       // Evict the poisoned shell entry left by earlier versions. The cache NAME is a hash of
       // the files the site ships (scripts/build-html.mjs), so a worker-only fix does not

@@ -98,8 +98,10 @@ test.describe('@customer:members mentorship', () => {
     await dlg.getByLabel('University', { exact: true }).fill('University of Reading');
     await dlg.getByLabel('Field of study').fill('Architectural Engineering');
     await dlg.getByLabel('City').fill('Reading');
-    await dlg.getByLabel('Country').selectOption('GB');
-    await expect(dlg.getByLabel('Country').locator('option[value="IL"]')).toHaveCount(0);
+    // English names as values, as every country select (bug hunt 2026-12-22 mod5-1: the country search pop-up opens on them); the code is sent
+    await expect(dlg.getByLabel('Country').locator('option[value="Saudi Arabia"]').first()).toHaveCount(1);
+    await dlg.getByLabel('Country').selectOption('United Kingdom');
+    await expect(dlg.getByLabel('Country').locator('option[value="Israel"]')).toHaveCount(0);
     await dlg.getByRole('button', { name: 'Summer internships' }).click();
     await dlg.getByLabel('Mentor you prefer').selectOption('female');
     await dlg.getByRole('checkbox').check();

@@ -8601,7 +8601,7 @@ function authErr(msg){const el=document.getElementById('auth-err');if(el){el.tex
 // plain line (S.view is never 'staff' there).
 const _TS_FLOOR=1577836800000; // 1 Jan 2020: a stamp before it (a zero, a test's 1) is no real date, never "1 Jan 1970"
 function _emptyState(msg,{cls='',icon='',act=''}={}){const st=S.view==='staff';return`<div class="empty-state${st?' es-staff':''}${cls?' '+cls:''}">${st?`<span class="es-ic">${_artIcon(icon||'box',18)}</span><span class="es-msg">${msg}</span>`:msg}${act?`<div class="es-act">${act}</div>`:''}</div>`;}
-function _loadErr(msg,retry,{cls='',btnCls=''}={}){return`<div class="empty-state es-err${cls?' '+cls:''}">${msg}${retry?`<div class="es-act"><button type="button" class="btn-sm btn-secondary${btnCls?' '+btnCls:''}" data-on-click="${retry}">${t('retryBtn')}</button></div>`:''}</div>`;}
+function _loadErr(msg,retry,{cls='',btnCls=''}={}){return`<div class="empty-state es-err${cls?' '+cls:''}" role="alert">${msg}${retry?`<div class="es-act"><button type="button" class="btn-sm btn-secondary${btnCls?' '+btnCls:''}" data-on-click="${retry}">${t('retryBtn')}</button></div>`:''}</div>`;}
 // The staff look's shared pieces (ui30, 2026-11-30, the user: "do them all"). _secHead: a section's one header - its title,
 // the one-line .page-sub under it, the section's buttons (already wrapped) at the row's end; the title sits at the top of
 // the row, so a view with buttons and one without put it in the same place. _cnt: the one count style, a spaced badge
@@ -9104,6 +9104,7 @@ function doLogout(silent){
   // No device log entry (2026-10-05): it kept the rider's name on a shared tablet, where the next person's History > Log showed it.
   // A browser this account turned push on in stops getting its notifications (2026-11-13): the next person on it must not.
   {const pc=S.loggedIn||getSession();if(pc&&pushEnabled())pushUnsubscribe(pc).catch(()=>{});S._pp=null;S._pcFor=null;S._rmDone=null;S._ppErr='';}
+  const _outId=((S.loggedIn||getSession())||{}).id; // the account leaving: its Community copies go below
   S.loggedIn=null;clearSession();S._commAccess=null;
   if(!silent)_cochPark(''); // a company's join code still kept from a link (F26) was for whoever just signed out, not the next person on this phone; a sign-in that only ended (silent) keeps it for their way back in
   S._pwdCheckedFor=null;_pwdMustClose();
@@ -9113,6 +9114,9 @@ function doLogout(silent){
   // sign-in check-up (_commAskCheck) was not asked again.
   S._rnFetchedFor=null;S._rnUnavailable=null;S._delFetchedFor=null;S._delUnavailable=null;S._commAskedFor=null;S._perksAsked=null;
   S._hub=null;S._mb=null; // the Community page's challenges and year were the member's own (member-hub.js)
+  // and so were its copies on this device (name, birthday, year, month; bug hunt 2026-12-22 resilience-6): a shared phone
+  // kept one set per account for good. Not on a staff device, as the snapshot below.
+  try{if(_outId&&localStorage.getItem('cq_staff')!=='1')['cq_hub_','cq_hub_ssn_','cq_hubm_'].forEach(k=>localStorage.removeItem(k+_outId));}catch(e){}
   S._dbd=null;S._mch=null;try{localStorage.removeItem('mm_merch_ref');}catch(e){} // their leaderboard places, merch orders, cart, receipt and transfer reference too (bug hunt 2026-12-09 mod1-3, mod8-1)
   {const lq=(S._lapQ||[]).filter(x=>!x.u);S._lapQ=lq;try{if(lq.length)sessionStorage.setItem(LAP_KEY,JSON.stringify(lq));else sessionStorage.removeItem(LAP_KEY);}catch(e){}} // a lap kept while they were signed in is theirs, not the next person's (mod2-1)
   S._inb=null;S._inbList=null;_inbBadge(); // their Updates too, and the app icon's badge with them: a shared phone kept the last account's count (F3)
@@ -26194,8 +26198,7 @@ function _dirPick(ll){
 // ── Share a booking (2026-11-10) ──────────────────────────────────────────────────────────────────────────
 // The rider's own booking as words and a link: what, when and where, and the address that opens the same ride to book.
 // Never a picture of the code (a code in someone else's hand is a ticket) and nobody else's name. A members-only ride
-// links to the app's front page. Without a share sheet the words are copied and the button wears a tick for two seconds.
-const _TK_SHARE_IC='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 7.5L12 3.5l4 4"/><path d="M7 11H5.6A1.6 1.6 0 0 0 4 12.6v6.8A1.6 1.6 0 0 0 5.6 21h12.8a1.6 1.6 0 0 0 1.6-1.6v-6.8a1.6 1.6 0 0 0-1.6-1.6H17"/></svg>';
+// links to the app's front page. The ticket's More pop-up (_tkActsOpen) shares them.
 const _TK_LIVE_IC='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="2.4"/><path d="M7.2 14.8a6.8 6.8 0 1 1 9.6 0"/><path d="M4.4 17.6a10.8 10.8 0 1 1 15.2 0"/></svg>';
 function _tkShareText(e){
   const sess=_sessDisp(e.sessionId);
@@ -26205,15 +26208,6 @@ function _tkShareUrl(e){
   const sess=_sessDisp(e.sessionId),ev=sess?_evOf(sess):'',base=location.origin+'/';
   if(!sess||ev==='community'||ev==='petromin'||ev==='blood')return base;
   return base+'reserve?ev='+encodeURIComponent(ev)+'&session='+encodeURIComponent(e.sessionId);
-}
-async function _tkShare(id,el){
-  const e=_qGet(id);if(!e)return;
-  const text=_tkShareText(e),url=_tkShareUrl(e);
-  if(navigator.share){try{await navigator.share({text,url});}catch(_){}return;}
-  try{await navigator.clipboard.writeText(text+'\n'+url);}catch(_){return;}
-  if(!el)return;
-  el.innerHTML=_cuIc('tick');el.setAttribute('aria-label',t('vtCopied'));el.title=t('vtCopied');
-  setTimeout(()=>{el.innerHTML=_TK_SHARE_IC;el.setAttribute('aria-label',t('tcShare'));el.title=t('tcShare');},2000);
 }
 // ── A ticket's More (bk9 #4, 2026-12-09) ──────────────────────────────────────────────────────────────────
 // A centred pop-up named after the booking (its event and date), with what used to be three rows of buttons on the ticket.
@@ -43295,7 +43289,7 @@ function _accEmHtml(cust){
   if(!em||em.id!==cust.id||em.gone)return'';
   const head=`<div class="cu-card-sub6">${t('emSubAcc')}</div>`; // the Emergency contacts page carries the title (2026-11-10)
   if(em.busy)return`<div class="form-section cu-card640" id="acc-em">${head}<div class="cu-card-sub6" role="status">${t('loadingLabel')}…</div></div>`;
-  if(em.err||!em.v)return`<div class="form-section cu-card640" id="acc-em">${head}<div class="cu-card-sub6">${t('errConnection')} <button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_accEmRetry")}">${t('retryBtn')}</button></div></div>`;
+  if(em.err||!em.v)return`<div class="form-section cu-card640" id="acc-em">${head}${_loadErr(t('errConnection'),_on("_accEmRetry"))}</div>`;
   const ev=em.v,D=(S._accEmD&&S._accEmD.id===cust.id)?S._accEmD:(S._accEmD={id:cust.id}),has=!!(ev.name&&ev.phone&&ev.rel);
   return`<div class="form-section cu-card640" id="acc-em">${head}
     ${(!has||D.edit)?`${_emFieldsHtml('acc-em-',ev,{name:D.emname,cc:D.emcc,phone:D.emphone,rel:D.emrel},'_accEmIn')}

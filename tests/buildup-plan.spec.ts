@@ -131,10 +131,11 @@ test.describe('@customer:members Build-up plan', () => {
     await expect(card(page).locator('.hub-bup-r.none')).toHaveCount(0);
   });
 
-  test('today\'s Saturday counts as one to go, and a finished one today is Done', async ({ page }) => {
+  test('today\'s Saturday ridden is Done and no longer one to go', async ({ page }) => {
     const rows = [...ROWS.filter((r) => r.id !== 'b4'), bk('b4', '2099-11-28', '2099-11-28', 'done')];
     await member(page, { at: '2099-11-28T09:00:00+03:00', rows });
-    await expect(card(page).locator('.hub-bup-n')).toHaveText('3 Saturdays to go');
+    // bug hunt 2026-12-22 mod4-3: a Saturday already ridden today was still counted as one to go
+    await expect(card(page).locator('.hub-bup-n')).toHaveText('2 Saturdays to go');
     await expect(card(page).locator('.hub-bup-r').filter({ hasText: '28 Nov' })).toHaveText(/28 Nov\s*Done/);
   });
 

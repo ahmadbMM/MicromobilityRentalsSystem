@@ -25,7 +25,8 @@
    _isCommunity, _sessPastDay, _sessEnded, _bwOpen, _sessFull, _sgOk, _sgChip, _myRideGroups, _sessGet, getQueue, setCustTab, _locale, _dtf,
    _mrBadgeList, _mrBadgeInfo, _rideKind, _skelHtml, _bdgMedal, toast, selectEvent, selectSessCard, _bookingAhead, _ptnAll,
    _arHold, _isApprovalRide, _commPublished, _needsBike, _typeClosed, _mfMarkHtml, todayStr,
-   NATIONALITIES, nationalityLabel, _natFor, _selOnce, askConfirm, closeConfirm, _EL, _EV, _sbCooling, _chtFabPaint, goLanding */
+   NATIONALITIES, nationalityLabel, _natFor, _selOnce, askConfirm, closeConfirm, _EL, _EV, _sbCooling, _chtFabPaint, goLanding,
+   _gateSignedOut, _loadErr, _qGet, _wlKey */
 const HUB_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const HUB_T = {
   err: ['We could not do that. Please try again.', 'تعذّر ذلك. يرجى المحاولة مرة أخرى.', 'Action impossible. Veuillez réessayer.', 'No se pudo hacer. Inténtalo de nuevo.', 'Não foi possível. Tente novamente.', 'یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔', 'यह नहीं हो सका। फिर कोशिश करें।', 'Hindi ito nagawa. Pakisubukang muli.', 'यो हुन सकेन। फेरि प्रयास गर्नुहोस्।', 'এটি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat melakukannya. Sila cuba lagi.'],
@@ -137,6 +138,23 @@ function _hMonth(ym, withYear) { // "2026-10" -> "October" (or "October 2026") i
 // follows when the copy is older than two minutes. A failed read keeps the copy and says so in one card.
 const _HUB_KEY = 'cq_hub_';
 function _hubDisk(c) { try { const x = JSON.parse(localStorage.getItem(_HUB_KEY + c.id) || 'null'); return x && x.d && x.d.ok ? x : null; } catch (_) { return null; } }
+// A copy saved on another day (bug hunt 2026-12-22 mod4-4) paints without what belongs to that day (the birthday, the staff
+// card, the volunteer call), and one from another month without the month's own (the challenges, the club goal, the year).
+function _hubAged(d) {
+  const t0 = todayStr(), was = String((d && d.today) || '').slice(0, 10);
+  if (!d || was === t0) return d;
+  const x = { ...d, birthday: false, post: null, volunteer: null, awarded: [] };
+  if (was.slice(0, 7) !== t0.slice(0, 7)) { x.me = null; x.goals = null; x.club = null; x.year = null; }
+  return x;
+}
+// A refused sign-in (the reads' 'denied': the token is no longer good) ends it, as the app's other rider reads do
+// (bug hunt 2026-12-22 mod4-5): a Retry could never work with it.
+function _hubDenied(c, d) {
+  if (!d || d.ok !== false || d.error !== 'denied') return false;
+  S._hub = null; try { localStorage.removeItem(_HUB_KEY + c.id); } catch (_) {}
+  const now = _hCust(); if (now && now.id === c.id && typeof _gateSignedOut === 'function') _gateSignedOut();
+  return true;
+}
 function _hubSave(c, d) { try { localStorage.setItem(_HUB_KEY + c.id, JSON.stringify({ at: Date.now(), d: { ...d, awarded: [] } })); } catch (_) {} }
 // Each open of the tab (R3, 2026-11-13): the tab coming on screen, from the tab bar ('tab') or from a prompt or a link
 // elsewhere that names itself in S._hubSrc first (dot, rating, booked, badge, wa, push, link). The open's first read
@@ -173,6 +191,7 @@ async function _hubFetch(force) {
   const now = _hCust();
   if (!now || now.id !== c.id) { if (S.custTab === 'members') _hubRender(); return; }
   const d = r && !r.error && r.data;
+  if (_hubDenied(c, d)) return;
   if (d && d.ok === false && d.error === 'member') { S._hub = null; try { localStorage.removeItem(_HUB_KEY + c.id); } catch (_) {} if (S.custTab === 'members') setCustTab('register'); return; }
   if (d && d.ok === true) {
     if (o) o.due = false;
@@ -241,6 +260,7 @@ async function _ssnFetch(c) {
   S._ssnBusy = false;
   const now = _hCust(); if (!now || now.id !== c.id) return; // signed out, or another account, meanwhile
   const was = S._ssn && S._ssn.id === c.id ? S._ssn : null, before = _ssnKind(was), d = r && !r.error && r.data;
+  if (_hubDenied(c, d)) return;
   if (d && (d.ok === true || d.error === 'member')) {
     S._ssn = { id: c.id, at: Date.now(), ram: d.ok === true ? _ssnRam(d.ramadan) : null };
     try { localStorage.setItem(_SSN_KEY + c.id, JSON.stringify({ at: S._ssn.at, ram: S._ssn.ram })); } catch (_) {}
@@ -273,7 +293,7 @@ function _hubRender() {
   if (!body) return;
   const c = _hCust();
   if (S._hub && (!c || S._hub.forId !== c.id)) S._hub = null;
-  if (!S._hub && c) { const disk = _hubDisk(c); if (disk) S._hub = { forId: c.id, at: disk.at, d: disk.d }; }
+  if (!S._hub && c) { const disk = _hubDisk(c); if (disk) S._hub = { forId: c.id, at: disk.at, d: _hubAged(disk.d) }; }
   const h = S._hub, d = h && h.d;
   _hubVisitNow();
   if (HUB_VIEW_SEC[S._hubView]) S._hubSec = HUB_VIEW_SEC[S._hubView]; // a page of its own goes back to the part its card is in
@@ -303,7 +323,7 @@ function _hubRender() {
   if (S._hubView === 'chat' && S._chtOff) S._hubView = null;
   if (S._hubView === 'chat' && c) { _chtPaint(body, c); return; }
   if (!d) {
-    body.innerHTML = h ? `<div class="hub-card hub-load-err" role="status"><strong class="hub-name">${typeof t === 'function' ? t('mbErr') : _hT('err')}</strong><button type="button" class="btn-primary hub-wide" data-on-click="${_on('_hubRetry')}">${_hT('retry')}</button></div>` : _skelHtml(2, 'hub-skel');
+    body.innerHTML = h ? _loadErr(esc(t('mbErr')), _on('_hubRetry'), { cls: 'hub-load-err' }) : _skelHtml(2, 'hub-skel');
     return;
   }
   if (S._hubView === 'mentor' && S._mt && S._mt.off) S._hubView = null;
@@ -404,7 +424,12 @@ function _feedHtml(c, d, stale) {
 function _hubOpen(c, n, skip) {
   const me = S.loggedIn || c, mine = new Set(getQueue().filter((e) => e.customerId === c.id && e.status !== 'cancelled').map((e) => e.sessionId));
   return allSessions().filter((s) => s && _isCommunity(s) && s.status === 'open' && !s.cancelled_at && s.ride_status !== 'cancelled' && !_sessPastDay(s) && !_sessEnded(s) && _bwOpen(s, 1) && !_sessFull(s) && _sgOk(s, me) && !mine.has(s.id) && s.id !== skip)
-    .sort((a, b) => String(a.session_date || a.id).localeCompare(String(b.session_date || b.id))).slice(0, n);
+    .map((s) => [s, _hubAt(s)]).sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : String(a[0].id).localeCompare(String(b[0].id)))).map((x) => x[0]).slice(0, n);
+}
+// The order Bookings lists them in (app.src.html _myRideGroups): the date, then the start the session's times give.
+function _hubAt(s) {
+  const dep = window._hubDeps || {}, m = String((s && dep.slots && (dep.slots(s.bike_slots) || {})._time) || '').match(/(\d{1,2}):(\d{2})/);
+  return String(s.session_date || s.id).slice(0, 10) + ' ' + (m ? m[1].padStart(2, '0') + ':' + m[2] : '00:00');
 }
 // Members book first (20261118210800): a member books as usual, and the session wears the app's own mark while it runs.
 function _hubMf(s) { return typeof _mfMarkHtml === 'function' ? _mfMarkHtml(s, 'hub-chip hub-mf') : ''; }
@@ -543,12 +568,14 @@ function _heroHtml(c, d) {
   return { recap, html: `<div class="hub-hero"><strong class="hub-hero-t">${_hT('noneOpen')}</strong>
     <button type="button" class="btn-primary hub-hero-b" data-on-click="${_on('setCustTab', 'register')}">${_hT('seeAll')}</button></div>` };
 }
-// Show ticket on the day (R10): Bookings, scrolled to that booking's ticket (the one whose Share button names it), its
+// Show ticket on the day (R10): Bookings, scrolled to that booking's ticket (the one whose More button names it or a rider of it), its
 // code drawn large there. Bookings has no page of one ticket; before the day the button opens Bookings as before.
 function _hubTicket(id) {
   setCustTab('myrides');
+  // A booking of several riders is named on its ticket by the first of them (as app.src.html _stcSeek finds it).
+  const e = _qGet(id), mine = (x) => { const y = e && _qGet(x); return !!(y && y.customerId === e.customerId && _wlKey(y) === _wlKey(e)); };
   const card = [...document.querySelectorAll('#tab-myrides .ticket-card')].find((x) => [...x.querySelectorAll('[data-on-click]')].some((b) => {
-    try { const v = JSON.parse(b.getAttribute('data-on-click')); return Array.isArray(v) && v[0] === '_tkShare' && v[1] === id; } catch (_) { return false; }
+    try { const v = JSON.parse(b.getAttribute('data-on-click')); return Array.isArray(v) && v[0] === '_tkActsOpen' && (v[1] === id || mine(v[1])); } catch (_) { return false; }
   }));
   if (!card) return;
   const bar = document.getElementById('topbar');
@@ -640,6 +667,7 @@ async function _planFetch() {
   S._planBusy = false;
   const now = _hCust(); if (!now || now.id !== c.id) return; // signed out, or another account, meanwhile: not theirs
   const d = r && !r.error && r.data, had = _planMine(), pend = (had && had.pend) || {};
+  if (_hubDenied(c, d)) return;
   if (d && d.ok === true && Array.isArray(d.days)) {
     // A tick still on its way to the database keeps what the member chose, not what this read saw before it.
     const days = d.days.filter((x) => x && /^\d{4}-\d\d-\d\d$/.test(String(x.date || ''))).map((x) => {
@@ -681,6 +709,7 @@ async function _planTick(date) {
   // Onto the copy on screen now: a read that was in flight may have replaced S._plan (it carries the same pend).
   const cur = _planMine();
   if (p.pend) delete p.pend[date];
+  if (_hubDenied(c, r && !r.error && r.data)) return;
   if (!cur || !Array.isArray(cur.days)) return;
   if (cur.pend) delete cur.pend[date];
   const x = cur.days.find((y) => y.date === date);
@@ -724,15 +753,19 @@ function _bupHtml(c) {
   // From the booking's day (the member's first row on that date's session), or eight weeks before, whichever is later.
   const made = Q.filter((e) => e.sessionId === ev.s.id).map((e) => _ksaYmd(e.registeredAt)).filter(_bupOk).sort()[0] || '';
   const last = _bupDay(ev.d, -1), from = made > _bupDay(ev.d, -56) ? made : _bupDay(ev.d, -56);
-  const togo = _bupSats(today, last).length, rows = _bupSats(from, last).slice(-8);
-  if (!togo) return ''; // no Saturday left before the event (fixed 2026-11-18: the card stays until then, not a week before)
   const mine = {}, sats = {};
   for (const e of Q) { const s = _sessGet(e.sessionId); if (s && _rideKind(s) === 'saturday') { const k = _bupYmd(s.session_date || s.id); (mine[k] = mine[k] || []).push(e); }; }
   for (const s of S.sessions || []) { if (s && _rideKind(s) === 'saturday' && s.status !== 'deleted' && !s.draft) { const k = _bupYmd(s.session_date || s.id); (sats[k] = sats[k] || []).push(s); }; }
+  // Today's Saturday is gone once every ride of it has ended, or the member has ridden it (bug hunt 2026-12-22 mod4-3).
+  const live = (d) => (sats[d] || []).filter((s) => !s.cancelled_at && s.ride_status !== 'cancelled');
+  const over = (d) => d === today && live(d).length > 0 && live(d).every((s) => _sessEnded(s));
+  const todayGone = over(today) || (mine[today] || []).some((e) => e.status === 'done');
+  const togo = _bupSats(todayGone ? _bupDay(today, 1) : today, last).length, rows = _bupSats(from, last).slice(-8);
+  if (!togo) return ''; // no Saturday left before the event (fixed 2026-11-18: the card stays until then, not a week before)
   const w = _hubW();
   let fmt = null; try { fmt = _dtf(_locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (_) {}
   const row = (d) => {
-    const E = mine[d] || [], L = (sats[d] || []).filter((s) => !s.cancelled_at && s.ride_status !== 'cancelled'), past = d < today;
+    const E = mine[d] || [], L = live(d), past = d < today || over(d);
     let cls = '', end = '';
     if (E.some((e) => e.status === 'done' || (past && e.status === 'active'))) { cls = 'done'; end = `<span class="hub-bup-s">${_cuIc('tick', 14)}${_hT('goalDone')}</span>`; }
     else if (past) cls = 'past';
@@ -790,14 +823,34 @@ function _staffHtml(d) {
   const wk = Math.floor((Date.parse(String(d.today || '') + 'T00:00:00Z') || Date.now()) / 6048e5) % HUB_TIPS;
   return `<div class="hub-card hub-flat"><span class="hub-k">${_cuIc('info', 16)} ${_hT('tip')}</span><p class="hub-line">${esc(_hT('tip' + wk))}</p></div>`;
 }
+// The photo is kept on the device (the Cache API, one post at a time; bug hunt 2026-12-22 mod5-3), so each member downloads
+// a report's photo once, not on every app open. Only an answer saying the post has no photo is kept as none: a failed
+// read is asked again on the next paint, the photo's place left as it is (mod5-2).
+const _HUB_IMG_CACHE = 'cq-hub-img';
+async function _hubImgDisk(id, v) {
+  try {
+    if (typeof caches === 'undefined') return '';
+    const k = location.origin + '/__hub-img/' + encodeURIComponent(id), cs = await caches.open(_HUB_IMG_CACHE);
+    if (v === undefined) { const m = await cs.match(k); const s = m ? await m.text() : ''; return s.startsWith('data:image/jpeg;base64,') ? s : ''; }
+    for (const q of await cs.keys()) if (q.url !== k) await cs.delete(q);
+    await cs.put(k, new Response(v, { headers: { 'content-type': 'text/plain' } }));
+  } catch (_) {}
+  return '';
+}
 async function _hubPostImg(id) {
   const el = document.querySelector(`#hub-body img[data-hubimg="${CSS.escape(id)}"]`); if (!el || el.src) return;
   S._hubImg = S._hubImg || {};
   if (!(id in S._hubImg)) {
     const c = _hCust(); if (!c) return;
     S._hubImg[id] = null;
-    let r; try { r = await sb.rpc('hub_post_img', { ..._hTok(c), p_post: id }); } catch (e) { r = { error: e }; }
-    S._hubImg[id] = r && !r.error && typeof r.data === 'string' && r.data.startsWith('data:image/jpeg;base64,') ? r.data : '';
+    const kept = await _hubImgDisk(id);
+    if (kept) S._hubImg[id] = kept;
+    else {
+      let r; try { r = await sb.rpc('hub_post_img', { ..._hTok(c), p_post: id }); } catch (e) { r = { error: e }; }
+      if (!r || r.error) { delete S._hubImg[id]; return; }
+      S._hubImg[id] = typeof r.data === 'string' && r.data.startsWith('data:image/jpeg;base64,') ? r.data : '';
+      if (S._hubImg[id]) _hubImgDisk(id, S._hubImg[id]);
+    }
   }
   const src = S._hubImg[id], now = document.querySelector(`#hub-body img[data-hubimg="${CSS.escape(id)}"]`);
   if (now && src) now.src = src; else if (now && src === '') now.remove();
@@ -930,7 +983,7 @@ function _yrHtml(d) {
     <div class="hub-dots hub-dots-sm" aria-hidden="true">${sl.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>
     <div class="hub-slide-nav">${i > 0 ? `<button type="button" class="btn-secondary" data-on-click="${_on('_yrGo', i - 1)}">${_hT('prev')}</button>` : `<button type="button" class="btn-secondary" data-on-click="${_on('_yrClose')}">${_hT('close')}</button>`}
       ${last ? `<button type="button" class="btn-primary" data-on-click="${_on('_yrShare')}">${_hT('yrShare')}</button>` : `<button type="button" class="btn-primary" data-on-click="${_on('_yrGo', i + 1)}">${_hT('nextB')}</button>`}</div>
-    ${last ? `<button type="button" class="btn-secondary hub-wide" data-on-click="${_on('_yrClose')}">${_hT('close')}</button>` : ''}</div>`;
+    ${last && i > 0 ? `<button type="button" class="btn-secondary hub-wide" data-on-click="${_on('_yrClose')}">${_hT('close')}</button>` : ''}</div>`;
 }
 function _yrOpen() { S._hubView = 'year'; S._yrSlide = 0; _hubRender(); }
 function _yrClose() { S._hubView = null; _hubRender(); }
@@ -1093,13 +1146,20 @@ function _mtChips(list, K) {
 function _mtWhere(p) { return `<bdi>${esc(p.city || '')}</bdi>, ${esc(_mtCountry(p.country))} · ${esc(_hF('mtClass', p.class_year))}`; }
 
 // The read: when the tab paints, and again after two minutes or a write. A database without the programme hides it.
-async function _mtFetch(force) {
-  const c = _hCust(); if (!c || !sb || S._mtBusy) return;
+// A forced read asked while one is out (after a write) is not dropped: the read out is from before the write, so its answer
+// is set aside and the page read again; a caller awaiting it waits for that second read (bug hunt 2026-12-22 mod5-5).
+function _mtFetch(force) {
+  const c = _hCust(); if (!c || !sb) return Promise.resolve();
+  if (S._mtBusy) { if (force) S._mtAgain = true; return S._mtWait || Promise.resolve(); }
   const m = S._mt;
-  if (!force && m && m.forId === c.id && Date.now() - m.at < 12e4) return;
-  S._mtBusy = true;
+  if (!force && m && m.forId === c.id && Date.now() - m.at < 12e4) return Promise.resolve();
+  S._mtBusy = true; S._mtAgain = false;
+  return (S._mtWait = _mtRead(c, m));
+}
+async function _mtRead(c, m) {
   let r; try { r = await sb.rpc('mentor_feed', _hTok(c)); } catch (e) { r = { error: e }; }
   S._mtBusy = false;
+  if (S._mtAgain) { S._mtAgain = false; return _mtFetch(true); }
   const now = _hCust(); if (!now || now.id !== c.id) return;
   const e = r && r.error;
   if (e && (e.code === 'PGRST202' || e.code === '42883')) S._mt = { forId: c.id, at: Date.now(), off: true };
@@ -1126,7 +1186,7 @@ function _mtCardHtml() {
     <button type="button" class="${d.mentor ? 'btn-primary' : 'btn-secondary'} hub-wide" data-on-click="${_on('_mtOpen')}">${_hT('mtSee')}</button>
     ${a ? '' : `<button type="button" class="btn-secondary hub-wide" data-on-click="${_on('_mtAskOpen')}">${_hT('mtAsk')}</button>`}</div>`;
 }
-function _mtOpen() { S._hubView = 'mentor'; _hubRender(); _mtFetch(true); try { window.scrollTo(0, 0); } catch (_) {} }
+function _mtOpen() { S._hubView = 'mentor'; _mtFetch(true); _hubRender(); try { window.scrollTo(0, 0); } catch (_) {} }
 function _mtClose() { S._hubView = null; _hubRender(); }
 
 // The page.
@@ -1213,8 +1273,22 @@ function _mtModal(id, title, body, go) {
     <div class="chrome-dbody mt-form" id="${id}">${body}</div>
     <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${esc(t('cancelBtn'))}</button><button type="button" class="btn-primary chrome-mw100" id="${id}-go" data-on-click="${_on(go)}">${_hT('mtSend')}</button></div></div></div>`;
   const f = m.querySelector('.mt-form input, .mt-form .mt-chip'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {}
+  // A tap beside the box closes it only while nothing has been changed, and only when the press began beside it too (a
+  // text selection dragged out of the box is not a tap beside it); X and Cancel always close (bug hunt 2026-12-22 mod5-8).
+  S._mtSnap = _mtSnap(id); S._mtDown = null;
+  const bd = m.querySelector('.modal-backdrop');
+  if (bd) bd.addEventListener('pointerdown', (e) => { S._mtDown = e.target === bd; });
 }
-function _mtBack(ev, el) { if (ev && ev.target === el) closeConfirm(); }
+function _mtSnap(id) {
+  const box = document.getElementById(id); if (!box) return '';
+  return [...box.querySelectorAll('input, select, textarea, .mt-chip')].map((x) => (x.classList.contains('mt-chip') ? x.getAttribute('aria-pressed') : x.type === 'checkbox' ? String(x.checked) : x.value)).join('\u0001');
+}
+function _mtBack(ev, el) {
+  if (!ev || ev.target !== el || S._mtDown === false) return;
+  const box = el.querySelector('.mt-form');
+  if (box && _mtSnap(box.id) !== S._mtSnap) return;
+  closeConfirm();
+}
 function _mtChipGroup(key, keys, K, on, lbl) {
   return `<div class="pg-field" data-mt="${key}"><span class="mt-lbl" id="mt-${key}-l">${esc(lbl)}</span><div class="mt-picks" role="group" aria-labelledby="mt-${key}-l">${keys.map((k) => `<button type="button" class="mt-chip${on.includes(k) ? ' on' : ''}" aria-pressed="${on.includes(k)}" data-k="${k}" data-on-click="${_on('_mtChip', _EL)}">${esc(_hT(K[k]))}</button>`).join('')}</div></div>`;
 }
@@ -1314,10 +1388,12 @@ async function _mtQuit() {
 // A member starting university asks for a mentor (or changes a request staff have not published yet).
 function _mtCountryOpts(code) {
   const r = NATIONALITIES.find((x) => x[0] === code), once = _selOnce(r ? r[1] : '');
-  const codeOf = Object.fromEntries(NATIONALITIES.map(([k, n]) => [n, k]));
   const m = _natFor(S.lang || 'en');
-  return `<option value=""></option>${m.list.map((n) => `<option value="${esc(codeOf[n] || '')}"${once(n) ? ' selected' : ''}>${esc(m.lab[n] || n)}</option>`).join('')}`;
+  // English names as values, as every other country select (the app's country search pop-up opens on them; bug hunt
+  // 2026-12-22 mod5-1); _mtCountryCode gives the form its code back.
+  return `<option value="">${esc(_hT('mtCountry'))}</option>${m.list.map((n) => `<option value="${esc(n)}"${once(n) ? ' selected' : ''}>${esc(m.lab[n] || n)}</option>`).join('')}`;
 }
+function _mtCountryCode(n) { const r = NATIONALITIES.find((x) => x[1] === n); return r ? r[0] : ''; }
 function _mtAskOpen() {
   const d = _mtData(), a = (d && d.ask && d.ask.status === 'pending' && d.ask) || {};
   const y = new Date().getFullYear(), yr = Number(a.class_year) || y;
@@ -1343,7 +1419,7 @@ function _mtAskOpen() {
 }
 function _mtAskSend() {
   const box = document.getElementById('mt-ak'); if (!box) return;
-  const v = { uni: _mtVal('mt-uni'), field: _mtVal('mt-field'), city: _mtVal('mt-city'), country: _mtVal('mt-country') };
+  const v = { uni: _mtVal('mt-uni'), field: _mtVal('mt-field'), city: _mtVal('mt-city'), country: _mtCountryCode(_mtVal('mt-country')) };
   const want = _mtPicked('want'), ok = !!(document.getElementById('mt-ok') || {}).checked;
   if (!_mtCheckForm(box, [['uni', v.uni.length >= 2, 'mtFill'], ['field', v.field.length >= 2, 'mtFill'], ['city', v.city, 'mtFill'], ['country', v.country, 'mtFill'], ['want', want.length, 'mtPickOne'], ['ok', ok, 'mtTick']])) return;
   _mtSend('mt-ak', 'mentor_ask', {
@@ -1388,12 +1464,14 @@ Object.assign(HUB_T, {
   akUntil: ['Open until {0}', 'مفتوح حتى {0}', 'Ouvert jusqu’au {0}', 'Abierta hasta {0}', 'Aberta até {0}', '{0} تک کھلا ہے', '{0} तक खुला है', 'Bukas hanggang {0}', '{0} सम्म खुला', '{0} পর্যন্ত খোলা', 'Dibuka hingga {0}'],
 });
 async function _akListFetch(force) {
-  const c = _hCust(); if (!c || !sb || S._akListBusy) return;
+  const c = _hCust(); if (!c || !sb) return;
+  if (S._akListBusy) { if (force) S._akListAgain = true; return; } // after an answer: asked again once the read out lands (mod5-5)
   const l = S._akList;
   if (l && l.forId === c.id && (l.off || (!force && S._akListAt && Date.now() - S._akListAt < 12e4))) return;
   S._akListBusy = true; S._akListAt = Date.now();
   let r; try { r = await sb.rpc('ask_list', _hTok(c)); } catch (e) { r = { error: e }; }
   S._akListBusy = false;
+  if (S._akListAgain) { S._akListAgain = false; _akListFetch(true); return; }
   const now = _hCust(); if (!now || now.id !== c.id) return;
   const e = r && r.error;
   if (e && (e.code === 'PGRST202' || e.code === '42883')) S._akList = { forId: c.id, off: true, pages: [] };
@@ -1407,7 +1485,10 @@ function _akCardHtml() {
   const c = _hCust(), l = S._akList;
   if (!c || !l || l.forId !== c.id || l.off || !l.pages.length) return '';
   const when = (iso) => { const t = Date.parse(iso || ''); if (Number.isNaN(t)) return ''; try { return _dtf(_locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Riyadh' }).format(t); } catch (_) { return ''; } };
-  const rows = l.pages.slice(0, 6).map((p) => {
+  // Every open page, the ones still waiting for the member's answers first (bug hunt 2026-12-22 mod5-7: a cap of six hid
+  // unanswered pages behind finished ones).
+  const fin = (p) => { const all = Number(p.questions) || 0; return all > 0 && Math.min(all, Number(p.answered) || 0) >= all; };
+  const rows = [...l.pages.filter((p) => !fin(p)), ...l.pages.filter(fin)].map((p) => {
     const all = Number(p.questions) || 0, done = Math.min(all, Number(p.answered) || 0), finished = all > 0 && done >= all;
     const meta = done > 0 ? _hF('akProg', done, all) : p.closes_at && when(p.closes_at) ? _hF('akUntil', when(p.closes_at)) : '';
     return `<div class="ak-row"><div class="ak-row-t"><strong dir="auto">${esc(_hPick(p, 'title_en', 'title_ar'))}</strong>${meta ? `<span class="hub-meta">${esc(meta)}</span>` : ''}</div>
@@ -1442,7 +1523,7 @@ function _akLoad() {
 function _akLoadRetry() { S._akLoadErr = false; _akLoad(); _hubRender(); }
 function _akShellHtml() {
   return `<div class="hub-card ak-head"><div class="mt-head"><h2 class="mt-h1"></h2><button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_akClose')}">${_hT('close')}</button></div>
-    ${S._akLoadErr ? `<p class="ak-line" role="status">${_hT('err')}</p><button type="button" class="btn-primary hub-wide" data-on-click="${_on('_akLoadRetry')}">${_hT('retry')}</button>` : _skelHtml(2, 'hub-skel')}</div>`;
+    ${S._akLoadErr ? _loadErr(esc(_hT('err')), _on('_akLoadRetry')) : _skelHtml(2, 'hub-skel')}</div>`;
 }
 
 // ── My interests (the user, 2026-11-18: "the member picks what they want ... Coming up and Updates then show those first";
@@ -1480,9 +1561,11 @@ async function _intFetch(force) {
   const x = S._int;
   if (x && x.forId === c.id && (x.off || (!force && Date.now() - x.at < 12e4))) return;
   S._intBusy = true;
+  const gen = S._intGen || 0;
   let r; try { r = await sb.rpc('member_interests_get', _hTok(c)); } catch (e) { r = { error: e }; }
   S._intBusy = false;
   const now = _hCust(); if (!now || now.id !== c.id) return;
+  if ((S._intGen || 0) !== gen || S._intSending) return; // a save started or landed meanwhile: this answer may be from before it (mod6-2)
   const e = r && r.error, d = r && !e && r.data;
   if (e && (e.code === 'PGRST202' || e.code === '42883')) S._int = { forId: c.id, at: Date.now(), off: true };
   else if (d && d.ok === true) {
@@ -1544,9 +1627,9 @@ async function _intSave() {
   const c = _hCust(), d = _intData(); if (!c || !d || S._intSending) return;
   const ed = _intDraft(d); if (!ed) return;
   const go = document.getElementById('int-save');
-  S._intSending = true; if (go) go.disabled = true;
+  S._intSending = true; if (go) go.disabled = true; S._intGen = (S._intGen || 0) + 1;
   let r; try { r = await sb.rpc('member_interests_set', { ..._hTok(c), p_keys: ed.keys.slice() }); } catch (e) { r = { error: e }; }
-  S._intSending = false; if (go) go.disabled = false;
+  S._intSending = false; if (go) go.disabled = false; S._intGen += 1;
   const res = r && !r.error && r.data;
   if (!res || res.ok !== true) {
     if (typeof toast === 'function') toast(_hT(res && res.error === 'limit' ? 'intLimit' : 'err'), 'error');
@@ -1554,7 +1637,9 @@ async function _intSave() {
     return;
   }
   const now = _hCust(); if (!now || now.id !== c.id) return;
-  d.saved = true; d.keys = (Array.isArray(res.keys) ? res.keys : ed.keys).filter((k) => INT_KEYS.includes(k)); d.suggested = [];
+  // Onto the copy on screen now: a read that landed meanwhile may have replaced S._int (bug hunt 2026-12-22 mod6-2).
+  const x = S._int && S._int.forId === c.id && S._int.d ? S._int.d : d;
+  x.saved = true; x.keys = (Array.isArray(res.keys) ? res.keys : ed.keys).filter((k) => INT_KEYS.includes(k)); x.suggested = [];
   S._intEd = null; if (S._int) S._int.at = Date.now();
   _hubRender();
   const b = document.getElementById('int-change'); if (b) try { b.focus({ preventScroll: true }); } catch (_) {}
@@ -1606,9 +1691,11 @@ function _rsgClose() { S._hubView = null; _hubRender(); try { window.scrollTo(0,
 async function _rsgFetch() {
   const c = _hCust(), g = _rsgState(c); if (!g || !sb || g.loading) return;
   g.loading = true; g.fail = false;
+  const gen = g.gen || 0;
   let r; try { r = await sb.rpc('ride_suggestions_mine', _hTok(c)); } catch (e) { r = { error: e }; }
   g.loading = false;
   const now = _hCust(); if (!now || now.id !== c.id) return;
+  if ((g.gen || 0) !== gen) { _rsgFetch(); return; } // a suggestion was sent meanwhile: this answer is from before it (mod6-1)
   const e = r && r.error, d = r && !e && r.data;
   if (e && (e.code === 'PGRST202' || e.code === '42883')) S._rsgOff = true;
   else if (d && d.ok === true && Array.isArray(d.rows)) g.rows = d.rows;
@@ -1639,10 +1726,12 @@ function _rsgPageHtml(key) {
     <div id="rsg-list"></div></div>`;
 }
 function _rsgListHtml(g) {
-  if (g.rows === null) return g.fail ? `<div class="hub-card" role="status"><strong class="hub-name">${_hT('err')}</strong><button type="button" class="btn-primary hub-wide" data-on-click="${_on('_rsgFetch')}">${_hT('retry')}</button></div>` : _skelHtml(1, 'hub-skel');
+  if (g.rows === null) return g.fail ? _loadErr(esc(_hT('err')), _on('_rsgRetry')) : _skelHtml(1, 'hub-skel');
   if (!g.rows.length) return '';
   return `<h3 class="mt-h2">${_hT('rsgMine')}</h3><ul class="hub-card rsg-list">${g.rows.map(_rsgRowHtml).join('')}</ul>`;
 }
+// Retry shows the loading look at once, as the chat's does (bug hunt 2026-12-22 mod6-6); the paint starts the read.
+function _rsgRetry() { const g = S._rsg; if (g) { g.fail = false; g.html = null; } _hubRender(); }
 function _rsgRowHtml(x) {
   const k = RSG_KINDS.find((y) => y[0] === x.kind) || RSG_KINDS[3], st = x.status === 'planned' || x.status === 'done' ? x.status : 'sent';
   return `<li class="rsg-row"><div class="rsg-row-h"><span class="hub-k">${_cuIc(k[2], 16)} ${_hT(k[1])}</span><span class="rsg-st rsg-st-${st}">${_hT(st === 'planned' ? 'rsgPlanned' : st === 'done' ? 'rsgDone' : 'rsgSent')}</span></div>
@@ -1680,7 +1769,10 @@ async function _rsgSend() {
   const res = r && !r.error && r.data;
   if (!res || res.ok !== true || !res.row) { g.err = (res && RSG_ERR[res.error]) || 'err'; _rsgSync(g); return; }
   g.kind = ''; g.draft = ''; g.err = ''; if (ta) ta.value = '';
-  g.rows = [res.row, ...(g.rows || []).filter((x) => x.id !== res.row.id)];
+  g.gen = (g.gen || 0) + 1;
+  // The list never read (its read failed or is still out): read whole, not made of the one just sent (bug hunt 2026-12-22 mod6-1).
+  if (g.rows === null) g.fail = false;
+  else g.rows = [res.row, ...g.rows.filter((x) => x.id !== res.row.id)];
   _hubRender();
 }
 
@@ -1791,8 +1883,9 @@ function _chtWatch() {
 // A tick: read soon, one read for a burst. A tick whose read brought nothing doubles the wait before the next tick is
 // answered (1.5 s up to 30 s); one that brought something sets it back.
 function _chtTick() {
-  const g = S._cht; if (!g || g.tickT || !_chtOn()) return;
-  g.tickT = setTimeout(() => { g.tickT = null; if (_chtOn() && !_chtCool()) _chtFetch('new', true); }, Math.max(350, g.tickNext - Date.now()));
+  // Never while the page is hidden (bug hunt 2026-12-22 mod6-4): coming back reads what came meanwhile in one call (_chtWatch).
+  const g = S._cht; if (!g || g.tickT || !_chtOn() || document.visibilityState !== 'visible') return;
+  g.tickT = setTimeout(() => { g.tickT = null; if (_chtOn() && !_chtCool() && document.visibilityState === 'visible') _chtFetch('new', true); }, Math.max(350, g.tickNext - Date.now()));
 }
 
 async function _chtFetch(mode, viaTick) {
@@ -1903,7 +1996,7 @@ function _chtTime(at) {
   } catch (_) { return ''; }
 }
 function _chtLogHtml(g) {
-  if (g.rows === null) return g.fail ? `<div class="hub-card" role="status"><strong class="hub-name">${_hT('err')}</strong><button type="button" class="btn-primary hub-wide" data-on-click="${_on('_chtRetry')}">${_hT('retry')}</button></div>` : _skelHtml(2, 'hub-skel');
+  if (g.rows === null) return g.fail ? _loadErr(esc(_hT('err')), _on('_chtRetry')) : _skelHtml(2, 'hub-skel');
   if (!g.rows.length) return `<p class="cht-empty">${_hT('chtEmpty')}</p>`;
   let h = g.more ? `<button type="button" class="btn-secondary btn-sm cht-older" data-on-click="${_on('_chtOlder')}">${_hT('chtOlder')}</button>` : '', prev = null;
   for (const x of g.rows) {
