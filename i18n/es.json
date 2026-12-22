@@ -1663,6 +1663,8 @@
   "scanNoshow": "Esta reserva se marcó como no presentado.",
   "scanCamDenied": "Se denegó el acceso a la cámara. Permite el uso de la cámara e inténtalo de nuevo.",
   "scanCamError": "No se pudo iniciar la cámara en este dispositivo.",
+  "scanReaderErr": "No se pudo cargar el escáner. Revisa la conexión y toca Reintentar.",
+  "scanPaused": "Cámara en pausa. Toca para continuar.",
   "paidLabel": "Pagado",
   "pendingLabel": "Pendiente",
   "sessionsTitle": "Sesiones",

@@ -1663,6 +1663,8 @@
   "scanNoshow": "Cette réservation a été marquée comme absence.",
   "scanCamDenied": "L'accès à la caméra a été refusé. Autorisez la caméra et réessayez.",
   "scanCamError": "Impossible de démarrer la caméra sur cet appareil.",
+  "scanReaderErr": "Le scanner n’a pas pu se charger. Vérifiez la connexion, puis touchez Réessayer.",
+  "scanPaused": "Caméra en pause. Touchez pour reprendre.",
   "paidLabel": "Payé",
   "pendingLabel": "En attente",
   "sessionsTitle": "Sessions",

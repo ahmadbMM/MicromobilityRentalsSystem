@@ -1606,6 +1606,21 @@ Check-in and bike handling at the booth (the owner's first pain). Client only; `
   let a page use the torch gets no button. `toggleScanTorch` sets it with `applyConstraints({advanced:[{torch}]})`;
   `_scanTorch` lasts the page's life (not stored), so Keep scanning and a later open come back lit. The torch goes out
   with the track. Spec: tests/scan-torch.spec.ts (a canvas stream with a stubbed torch).
+- **Camera life and reading** (scanning round 2026-12-22). Keep scanning is ON for a device that never chose (`cq_scan_cont`
+  unset; `'0'` keeps it off); Express stays off. A scan that opens the check-in drawer parks the camera (`closeScanModal(keep,
+  park)` -> `_stopScanStream(true)` -> `_scanParkPut`): the track keeps running with no picture, and the scanner coming back
+  takes it (`_scanParkTake` in `_startScanner`), so no restart per rider. `_scanParkStop` ends it on a real close, a drawer
+  closed with no scanner to come back, the app in the background, the staff view left, or after 3 min. The ticket this device
+  just checked in is never read as "already in": `_scanOk` (its code let go for 10 s), `_scanMine` (another code of that
+  booking says OK again, `_scanMineNow`), and `_scanLastTxt` outlives a Keep-scanning reopen (`_scanBackAt`). Reading:
+  `getUserMedia` asks for 1280 wide, `_scanFocus` sets continuous focus and zoom 1.5 where `getCapabilities()` lists them,
+  only the guide square is read (`_scanRoi`; BarcodeDetector's hits outside it are ignored), BarcodeDetector first; without
+  it jsQR runs in `vendor/jsqr-worker-1.js` (`_scanWk`, an ImageBitmap where OffscreenCanvas exists), normal and inverted
+  in turn, on the next video frame (`_scanNext`, requestVideoFrameCallback). jsQR and the worker are in the service worker's
+  shell on staff hosts and warmed when Bookings paints (`_scanWarm`). Errors: `_scanErrShow` says the reader
+  (`scanReaderErr`) apart from the camera (`scanCamDenied`/`scanCamError`), each with Try again (`_scanRetry`). A track that
+  ends (iOS in the background) or a page back in front restarts the camera (`_scanWake`); one that wants a tap shows
+  `#scan-paused` "Camera paused. Tap to resume." Spec: tests/sc-scan-engine.spec.ts.
 - **The next rider (the owner, 2026-10-11 and 2026-12-08):** after a Confirm the next rider opens by itself ONLY inside
   a party or a scanned list (`_ciNextOrDone`, `_ciPartyRest`); a single rider's Confirm opens nobody. The "Open the next
   rider" toggle (`cq_ci_next`) is gone. Spec: tests/bkx-checkin.spec.ts.
@@ -5837,7 +5852,9 @@ The owner's D11 ("do it all"): a staff role `door` for people whose only job is 
   `_onScanPayload` hands a Door account's codes to `_doorScanned`), a search (code, booking number, mobile, name, today
   only), the card (the rider and the rest of the party: number, name, marks, staff note, height and size, bike type)
   with Check in or the line that sends them to the desk, and who has arrived. Keys start with `zg` (not `zd`, the
-  volunteers'; no core code builds a `'z'+` key). Check-in never opens the next rider: focus goes back to Scan.
+  volunteers'; no core code builds a `'z'+` key). Check-in never opens the next rider: focus goes back to Scan. A card
+  opened by the camera keeps it parked and gives it back (`_doorCamBack`) once every ready rider on it is in or the card is
+  closed (2026-12-22, S12).
 - **Locked.** No rail, menu, sections, ⋯ menu, G-chords or Ctrl K (both key listeners return for a Door account).
   `setStaffTab`, `renderStaffQueue` and `_renderStaffTab` paint the Door screen instead (`_doorShow`); `_navUrl` gives
   `/`; the popstate listener calls `goStaff` (never a staff-half name: the popstate listener is customer-half code, and
