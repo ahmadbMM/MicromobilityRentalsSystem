@@ -54,7 +54,8 @@ test.describe('promotion tells the rider', () => {
     // those two push only when the site sends pushes (VAPID_PUBLIC_KEY set). Since 2026-10-16 also the row
     // menu's Move to main list, on the same terms.
     expect(calls.length).toBe(4);
-    expect(src.match(/if\(VAPID_PUBLIC_KEY\)pushNotify\(e\.customerId/g) || []).toHaveLength(3);
+    // Since 2026-12-22 the automatic promotion too (full review app52-6): it posted to /api/push-send while pushes are off.
+    expect(src.match(/if\(VAPID_PUBLIC_KEY\)pushNotify\(e\.customerId/g) || []).toHaveLength(4);
   });
 
   test('a push failure can never block the booth', async () => {

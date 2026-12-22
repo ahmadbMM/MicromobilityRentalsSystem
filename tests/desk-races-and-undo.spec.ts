@@ -385,3 +385,47 @@ test('a return whose payment write fails is not reported as paid, and the retry 
   expect(patches[1].status).toBeUndefined();
   await expect(page.locator('#toast-container')).toContainText('marked as paid');
 });
+
+// Full review 2026-12-22 (app52-1, app52-4): a booking cancelled while on the waitlist came back with a confirmed place,
+// and the undo of a restore stored a rider's own cancellation as staff's.
+test('restoring a booking cancelled off the waitlist puts it back on the waitlist, and its undo keeps who cancelled', async ({ page }) => {
+  const q = [row('A', 'waiting'), row('B', 'waiting'), row('W', 'cancelled', { waitlist_num: 3, cancelled_by: 'customer', addons: JSON.stringify([{ id: 'gel', qty: 1 }]) })];
+  await stubSupabase(page, { staff_options: WL_AUTO, sessions, inventory, audit_log: [{ row_id: 'W', status: { old: 'waitlist', new: 'cancelled' } }] });
+  await statefulTables(page, { queue_entries: q, bikes: [] });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.waitForFunction('getQueue().length>0');
+  const inv = inventoryWrites(page);
+  await page.evaluate(`doRestoreCancelled('W')`);
+  await expect.poll(() => q[2].status).toBe('waitlist');         // not 'waiting': the night is full and they only waited
+  await expect(page.locator('#confirm-modal')).toBeHidden();      // no "restore anyway" question for a rider who takes no place
+  await undoTop(page);
+  expect(q[2].status).toBe('cancelled');
+  expect(q[2].cancelled_by).toBe('customer');                    // still the rider's own cancellation
+  expect(inv).toHaveLength(0);                                   // a waitlisted booking held no add-on stock either way
+});
+
+// Full review 2026-12-22 (app52-3, the app's half): the undo of a price edit wrote the old price over whatever was there.
+test('undoing a price edit leaves a later correction alone', async ({ page }) => {
+  const q = [row('A', 'waiting', { price: 75 })];
+  await boot(page, q);
+  await page.evaluate(`saveEditedPrice('A',50)`);
+  await page.waitForFunction('S.undoStack.length>0');
+  q[0].price = 60;                                               // another desk corrected it, with its approval
+  expect(await undoTop(page)).toBe(false);
+  expect(q[0].price).toBe(60);
+});
+
+// Full review 2026-12-22 (app53-3): Return all stored every payment as card; the sheet now asks, as the single return does.
+test('Return all records how the party paid', async ({ page }) => {
+  const q = [row('A', 'active'), row('B', 'active')];
+  await boot(page, q);
+  await page.evaluate(`showBulkReturn(['A','B'])`);
+  const box = page.locator('#return-modal');
+  await box.getByRole('button', { name: 'Mark them paid' }).click();
+  await box.locator('.pm-how [data-how="cash"]').click();
+  await box.locator('#br-go').click();
+  await expect.poll(() => q.map((r) => r.pay_method)).toEqual(['cash', 'cash']);
+  expect(q.every((r) => r.paid === true)).toBe(true);
+});

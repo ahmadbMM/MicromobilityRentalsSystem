@@ -6265,6 +6265,7 @@ body:not(.view-staff) #reschedule-modal .dk-rs-head .dk-x{flex:none;min-width:44
 #edit-price-modal .dk-ep-lbln{font-weight:600;text-transform:none;letter-spacing:0;}
 #edit-price-modal .dk-ep-disc{display:flex;gap:6px;flex-wrap:wrap;}
 #edit-price-modal .dk-ep-dbtn{flex:1;min-width:50px;padding:9px 4px;border-radius:var(--sf-r-xs);border:1.5px solid rgba(var(--tint-rgb),.12);background:rgba(var(--tint-rgb),.03);color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-sm);font-weight:600;cursor:pointer;}
+#edit-price-modal .dk-ep-dbtn:disabled{opacity:.4;cursor:default;}
 #edit-price-modal .dk-ep-in{flex:1;background:var(--s3);border:1px solid rgba(var(--tint-rgb),.12);border-radius:var(--sf-r-xs);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-md);font-weight:600;outline:medium none;}
 #edit-price-modal .dk-ep-ok{padding:10px 16px;}
 #edit-price-modal .dk-link-w{background:transparent none;border:none;color:var(--muted);font-size:var(--sf-fs-sm);cursor:pointer;font-family:var(--font-body);width:100%;}
