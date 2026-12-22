@@ -82,7 +82,7 @@ test('scanned tickets collect on a list and check in as one group, without becom
   await openScanner(page);
 
   const scanner = page.locator('#scan-modal [role="dialog"]'); // the wrapper itself has no box: its backdrop is fixed
-  const multi = scanner.getByRole('button', { name: 'Scan several' });
+  const multi = scanner.getByRole('button', { name: 'Group list' });
   await multi.click();
   await expect(multi).toHaveAttribute('aria-pressed', 'true');
 
@@ -99,7 +99,7 @@ test('scanned tickets collect on a list and check in as one group, without becom
   await scan(page, 'MMC-4-d4d4d4');
   await expect(page.locator('#scan-msg')).toHaveText('#4 Party Dina is already on the list.');
   await scan(page, 'https://micromobilityrentals.pages.dev/?bike=42');
-  await expect(page.locator('#scan-msg')).toContainText('Only tickets go on the list');
+  await expect(page.locator('#scan-msg')).toContainText('Finish or clear the list');
   await expect(scanner).toBeVisible();
   // A ticket taken off the list is gone from the count.
   await scan(page, 'MMC-5-e5e5e5');

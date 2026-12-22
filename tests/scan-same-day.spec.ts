@@ -43,7 +43,7 @@ test('a ticket for tomorrow is named and waits; the exception opens its check-in
   await expect(msg).toContainText('Tomorrow');
   await expect(msg).toContainText('9 PM - 11 PM'); // which ride it is for
   const except = page.locator('#scan-exception-btn');
-  await expect(except).toHaveText('Make an exception');
+  await expect(except).toHaveText('Check in anyway');
   await expect(checkin).toHaveCount(0); // nothing happened yet
   await expect(scanner).toBeVisible();
   await except.click();

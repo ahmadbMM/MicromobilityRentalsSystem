@@ -120,7 +120,7 @@ test.describe('@staff:bookings scanner feedback', () => {
     expect(await y()).toBe(y0); // it lies over the camera view, so nothing under a thumb slides when it comes or goes
     await expect(banner(page)).toContainText('Stop');
     await page.waitForTimeout(1600);
-    await expect(banner(page)).toContainText('No booking matches');
+    await expect(banner(page)).toContainText('No booking for this ticket');
     await banner(page).locator('button').click();
     await expect(banner(page)).toBeEmpty();
     expect(await y()).toBe(y0);
