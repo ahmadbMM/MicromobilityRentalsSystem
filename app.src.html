@@ -59135,7 +59135,7 @@ function renderStaffQueue(_resultsOnly){
   }else if(S.sfStatus==='nothere'){
     filtered=filtered.filter(e=>_notHere(e,_liveDay,_nowMs)); // expected tonight, the ride has started, not checked in
   }else if(S.sfStatus==='owing'){
-    filtered=filtered.filter(e=>_n6bOwing(e,_isLive)); // the live bar's Owing chip (BK07): on a bike or back, still to pay
+    filtered=filtered.filter(e=>_rscOwed(e,_isLive)); // the live bar's Owing chip (BK07; the sc round C04): everyone tonight still to pay
   }else if(S.sfStatus==='donepaid'){
     filtered=filtered.filter(_doneSettled); // the Completed chip opens what it counts: done and settled (bug hunt 2026-10-28)
   }else if(S.sfStatus==='late'){
@@ -59370,7 +59370,10 @@ function renderStaffQueue(_resultsOnly){
       :`<span class="rq-adchip" title="${esc(list)}">${lbl}</span>`;
   };
   // The Status cell's second line for the place in line ("3 / 11", filled after the pieces are placed, _qPosApply) or the W number.
-  const _qPosBit=(e,lp,totalW)=>e.status==='waiting'&&lp?`<span class="pos-badge rq-pos" dir="ltr" data-pos="${esc(e.id)}">${_qPos(e.id,`${lp} / ${totalW}`)}</span>`:e.status==='waitlist'&&e.waitlistNum?`<span class="rq-wnum">W${e.waitlistNum}</span>`:'';
+  // The sc round (C05, 2026-12-22): the bare "1 / 6" said nothing; it is the rider's place among those not here yet, by booking
+  // number, and now says so ("1 of 6 to come", the tip in full). It still moves as riders arrive: that is what it counts.
+  const _qPosTxt=(lp,totalW)=>t('rscPos').replace('{0}',lp).replace('{1}',totalW),_qPosTip=` title="${esc(t('rscPosTip'))}"`;
+  const _qPosBit=(e,lp,totalW)=>e.status==='waiting'&&lp?`<span class="pos-badge rq-pos"${_qPosTip} data-pos="${esc(e.id)}">${_qPos(e.id,_qPosTxt(lp,totalW))}</span>`:e.status==='waitlist'&&e.waitlistNum?`<span class="rq-wnum">W${e.waitlistNum}</span>`:'';
   function _commQueueView(){return _cqv;}
 function _memberCell(e,extra){
   if(!_memv)return '';
@@ -59446,7 +59449,7 @@ function renderQRow(e){
     const lp=livePosMap[primary.id];
     const totalW=sessWaitCount[primary.sessionId]||0;
     const posCell=primary.status==='waiting'&&lp
-      ?`<span class="pos-badge rq-pos" dir="ltr" data-pos="${esc(primary.id)}">${_qPos(primary.id,`${lp} / ${totalW}`)}</span>`
+      ?`<span class="pos-badge rq-pos"${_qPosTip} data-pos="${esc(primary.id)}">${_qPos(primary.id,_qPosTxt(lp,totalW))}</span>`
       :`<span class="rq-mut12">—</span>`;
     const activeGroup=group.filter(e=>!['cancelled','noshow'].includes(e.status));
     const _r2g=n=>Math.round(n*100)/100;
@@ -59495,7 +59498,7 @@ function renderQRow(e){
           ${primary.groupName?`<div class="rq-gname" title="${esc(primary.groupName)}">${esc(primary.groupName)}</div>`:''}
         </td>
         <td class="rq-vm${group.some(_isSatMember)?' cm-cell':''}">
-          <div class="rider-name"><span class="rq-nm" title="${esc(primary.name)}">${esc(primary.name)}</span>${_ptnChip(primary,1)}${_rowMarks(primary,group)}${noShowFlag(primary)}${lateFlag(primary)}${group.map(x=>_ptChip(x)).join('')}${_dqMark(group)}</div>
+          <div class="rider-name"><span class="rq-nm" title="${esc(primary.name)}">${esc(primary.name)}</span>${_ptnChip(primary,1)}${_rowMarks(primary,group)}${noShowFlag(primary)}${lateFlag(primary)}${group.map(x=>_ptChip(x)).join('')}${_dqMark(group)}${_rscPresGrp(group)}</div>
           <div class="rider-sub">${_partyCountsLine(group)}</div>
           ${_qCc(primary.groupPhone||primary.phone,primary)}
           <button type="button" class="party-toggle" aria-expanded="false" data-on-click="${_on("_togglePartyOpen",_pk)}">${t('partyShowRiders')} ${_artIcon('chev',12)}</button>
@@ -59607,7 +59610,7 @@ function renderQRow(e){
     const qNumDisplay=allSameQ?`#${primary.queueNum}`:isConsec?`#${primary.queueNum}&ndash;#${group[n-1].queueNum}`:group.map(e=>`#${e.queueNum}`).join(', ');
     const groupCls=(group.some(e=>e.status==='active')?'row-active':group.every(e=>['noshow','cancelled'].includes(e.status))?'row-noshow-cancel':group.every(e=>['done','noshow','cancelled'].includes(e.status))&&group.some(e=>e.status==='done')&&group.filter(e=>e.status==='done').every(e=>e.paid)?'row-done-paid':group.every(e=>['done','noshow','cancelled'].includes(e.status))?'row-done':(n===1&&_isReserved(primary))?'row-reserved':(n===1&&_isToReserve(primary))?'row-toreserve':group.every(e=>e.status==='waitlist')?'row-waitlist':group.some(e=>e.status==='waiting')?'row-waiting':'')+(group.some(_rowOverdue)?' row-overdue':'');
     const lp=livePosMap[primary.id];const totalW=sessWaitCount[primary.sessionId]||0;
-    const posTag=primary.status==='waiting'&&lp?`<span class="pos-badge rq-pos11" data-pos="${esc(primary.id)}">${_qPos(primary.id,`${lp}/${totalW}`)}</span>`:'';
+    const posTag=primary.status==='waiting'&&lp?`<span class="pos-badge rq-pos11"${_qPosTip} data-pos="${esc(primary.id)}">${_qPos(primary.id,_qPosTxt(lp,totalW))}</span>`:'';
     const sessLabel=S.sfSession==='all'?`<div class="rq-slbl">${esc(dayLabel(primary.sessionDay)||'')} &middot; ${esc(shortDate(primary.sessionDate))}</div>`:'';
     const riderRows=group.map((e,i)=>{
       const assignedBikes=getAssignedBikes(e);
@@ -59660,7 +59663,7 @@ function renderQRow(e){
         </div>
         ${sessLabel}
         <div class="rq-sb8">
-          <div class="rq-mw0"><div class="rider-name rq-cname2">${esc(primary.name)}${_ptnChip(primary)}${_rowMarks(primary,group)}${noShowFlag(primary)}${lateFlag(primary)}${group.map(x=>_ptChip(x)).join('')}${_dqMark(group)}${_dntGrp(group)}</div>
+          <div class="rq-mw0"><div class="rider-name rq-cname2">${esc(primary.name)}${_ptnChip(primary)}${_rowMarks(primary,group)}${noShowFlag(primary)}${lateFlag(primary)}${group.map(x=>_ptChip(x)).join('')}${_dqMark(group)}${_rscPresGrp(group)}${_dntGrp(group)}</div>
             <div class="rq-csub">${(pg=>pg?pg+'<span class="rq-dot" aria-hidden="true">·</span>':'')(_partyProg(group))}${_partyCountsLine(group)}</div>
             <button type="button" class="party-toggle" aria-expanded="false" data-on-click="${_on("_togglePartyOpen",_pk)}">${t('partyShowRiders')} ${_artIcon('chev',12)}</button></div>
           <div class="rq-cr">${_contactCell(primary.groupPhone||primary.phone,primary)}</div>
@@ -61952,10 +61955,15 @@ function _notHere(e,today,now){
 // Owing, live (the staff review, 2026-11-06, BK07): riders on a bike or back tonight who have not paid, and the SAR they owe,
 // worked out from the rows in hand. Free rides owe nothing (_brOwes). Tap: the roster lists them; again: everyone.
 function _n6bOwing(e,live){return(e.status==='active'||(e.status==='done'&&(!live||live(e))))&&_brOwes(e);}
+// The figure counts every rider of the night who still has to pay (the sc round, C04, 2026-12-22): on a bike or back, as
+// before, and the riders still expected on a ride dated today, who counted nowhere ("Owing 1" while three more owed at the
+// desk). Its tip splits the two. The waitlist and a request not approved yet are not counted: they may not ride.
+function _rscOwed(e,live){return _n6bOwing(e,live)||(e.status==='waiting'&&!_dkYUnappr(e)&&_brOwes(e)&&(()=>{const s=_sessGet(e.sessionId);return!!s&&String(s.session_date||s.id||'').slice(0,10)===todayStr();})());}
 function _n6bOwingChip(base,live){
-  const o=base.filter(e=>_n6bOwing(e,live));if(!o.length&&S.sfStatus!=='owing')return'';
-  const sar=Math.round(o.reduce((s,e)=>s+_brAmt(e),0)*100)/100,on=S.sfStatus==='owing';
-  return`<span class="q-lc-sep" aria-hidden="true">·</span><button type="button" class="q-lc-btn q-lc-owing${on?' active':''}" aria-pressed="${on}" data-on-click="${_on("setSfStatus",on?'all':'owing')}"><b class="num">${o.length}</b> ${esc(t('n6bOwing'))} <span class="num">${_money(sar)}</span></button>`;
+  const o=base.filter(e=>_rscOwed(e,live));if(!o.length&&S.sfStatus!=='owing')return'';
+  const sar=Math.round(o.reduce((s,e)=>s+_brAmt(e),0)*100)/100,on=S.sfStatus==='owing',nOut=o.filter(e=>_n6bOwing(e,live)).length;
+  const tip=t('rscOwingTip').replace('{0}',nOut).replace('{1}',o.length-nOut);
+  return`<span class="q-lc-sep" aria-hidden="true">·</span><button type="button" class="q-lc-btn q-lc-owing${on?' active':''}" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(o.length+' '+t('n6bOwing')+' '+_money(sar)+' · '+tip)}" data-on-click="${_on("setSfStatus",on?'all':'owing')}"><b class="num">${o.length}</b> ${esc(t('n6bOwing'))} <span class="num">${_money(sar)}</span></button>`;
 }
 // New since you last looked (the user's item 7, 2026-11-18: "A figure such as 'New 5' for bookings, cancellations and type
 // changes since this device last opened the night. Tapping it filters to them. This is for the second shift arriving.").
@@ -102094,7 +102102,11 @@ function _n6bPresPaint(){
 }
 function _n6bPresWho(id){const l=id&&S._n6bPres&&S._n6bPres.get(id);return l&&l.length?l:null;}
 function _n6bPresTxt(l){return(l.length===1?t('n6bHasOpen'):t('n6bHaveOpen')).replace('{0}',l.join(', '));}
-function _n6bPresChip(id){const l=_n6bPresWho(id);return l?`<span class="n6b-pres" role="note">${_artIcon('warn',11)} ${esc(_n6bPresTxt(l))}</span>`:'';}
+// On the row (the sc round, C10, 2026-12-22): a small mark, not a button, "Open on Sara's phone", so a second desk sees it before
+// opening the same rider; the drawer keeps the fuller "Sara has this rider open". A folded party says it for any of its riders.
+function _rscPresTxt(l){return l.length===1?t('rscPresOne').replace('{0}',l[0]):t('rscPresMany').replace('{0}',l.length).replace('{1}',l.join(', '));}
+function _n6bPresChip(id){const l=_n6bPresWho(id);return l?`<span class="n6b-pres rsc-pres" role="note" title="${esc(_n6bPresTxt(l))}">${_artIcon('person',11)} <bdi>${esc(_rscPresTxt(l))}</bdi></span>`:'';}
+function _rscPresGrp(g){const l=[...new Set((g||[]).flatMap(x=>_n6bPresWho(x&&x.id)||[]))];return l.length?`<span class="n6b-pres rsc-pres" role="note" title="${esc(_n6bPresTxt(l))}">${_artIcon('person',11)} <bdi>${esc(_rscPresTxt(l))}</bdi></span>`:'';}
 // ── The calling screen (2026-11-18) ─────────────────────────────────────────────────────────────────────────────────────
 // The user picked item 6 of the Bookings features list: "Now-calling screen. A big-screen mode on a staff device, like Ask's
 // big screen. It shows booking numbers only ('Desk 1: #23'), so the crowd waits without asking."
@@ -102276,6 +102288,8 @@ function _n6cChipLeft(q,cap,fillN){
   const left=Math.max(0,cap-fillN),w=q.filter(e=>e.status==='waitlist').length;
   return`<span class="n6c-left${left?'':' n6c-full'}">${esc(t('n6cLeft').replace('{0}',String(left)))}${w?` &middot; <span title="${esc(t('waitlistLabel'))}">W ${w}</span>`:''}</span>`;
 }
+// One decimal, Latin digits as every figure on the desk (0, 0.4, 1.2)
+function _rscNum(x){return String(Math.round(x*10)/10);}
 // A span of minutes as "40 min" or "1 h 20 min".
 function _n6cDur(m){m=Math.max(0,Math.round(m));if(m<60)return t('smMinN').replace('{0}',String(m));const h=Math.floor(m/60),r=m%60;return t('smHrN').replace('{0}',String(h))+(r?' '+t('smMinN').replace('{0}',String(r)):'');}
 // BK10: the pace line for the desk lead, from the rows already held: who came in and who came back in the last 15
@@ -102289,12 +102303,14 @@ function _n6cPace(base){
   const nIn=base.filter(e=>ms(e.checkedInAt)>=cut).length,nBack=base.filter(e=>ms(e.checkedOutAt)>=cut).length;
   const wait=base.filter(e=>e.status==='waiting'&&!e.checkedInAt&&!_n6cStIn(e)).length;
   const parts=[t('n6cPace15').replace('{0}',String(nIn)).replace('{1}',String(nBack))];
+  // The sc round (M03, 2026-12-22): the desk's speed now, check-ins in the last 10 minutes per minute ("1.2 a minute now")
+  const pm=base.filter(e=>ms(e.checkedInAt)>=now-10*6e4).length/10;
   const at=_ksaAt(d,_sessStart(s)||'09:00');
   if(Number.isFinite(at)){const m=(now-at)/6e4;
     parts.push(m>=0?t(_noCycle(s)?'n6cPaceStartedNc':'n6cPaceStarted').replace('{0}',_n6cDur(m)).replace('{1}',String(wait))
       :t('n6cPaceStarts').replace('{0}',_n6cDur(-m)).replace('{1}',String(wait)));}
   const st=_n6cStates().map(x=>({x,n:base.filter(e=>e.staffState===x.id&&!['cancelled','removed'].includes(e.status)).length})).filter(y=>y.n);
-  return`<div class="n6c-pace" role="status">${parts.map(p=>`<span>${esc(p)}</span>`).join('<span aria-hidden="true"> · </span>')}${st.map(y=>` <span class="n6c-st n6c-st-${y.x.color}" title="${esc(t(y.x.counts==='in'?'n6cStCountsIn':'n6cStCountsNs'))}">${esc(_n6cStLabel(y.x))} ${y.n}</span>`).join('')}</div>`;
+  return`<div class="n6c-pace" role="status">${parts.map(p=>`<span>${esc(p)}</span>`).join('<span aria-hidden="true"> · </span>')}<span aria-hidden="true"> · </span><span class="rsc-pm" title="${esc(t('rscPerMinTip'))}">${esc(t('rscPerMin').replace('{0}',_rscNum(pm)))}</span>${st.map(y=>` <span class="n6c-st n6c-st-${y.x.color}" title="${esc(t(y.x.counts==='in'?'n6cStCountsIn':'n6cStCountsNs'))}">${esc(_n6cStLabel(y.x))} ${y.n}</span>`).join('')}</div>`;
 }
 // OT08: check-in states staff make (Settings > Business > Check-in states, staff_options biz.checkin_states): a label
 // with a colour on top of the booking's status, each counting as in or as a no-show. queue_entries.staff_state
