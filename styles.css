@@ -3052,6 +3052,11 @@
       .rtp-ed .rtp-row>:nth-child(4){grid-column:3;grid-row:1;}
     }
     #tab-sessions .ss-time{background:var(--s3);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--sf-r-xs);color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-sm);font-weight:600;padding:6px 10px;cursor:pointer;}
+    /* The self check-in window's two times (2026-12-25): one row of the editor's grid, whose gap is the space below it; in
+       the add form, where these fields stand one under the other with no grid, each starts 16px under the one before. */
+    #tab-sessions .ss-ciw-row{grid-column:1/-1}
+    #tab-sessions #sess-edit-form .ss-ciw-row{margin-bottom:0}
+    #tab-sessions #sess-add-form .ss-bfmem,#tab-sessions #sess-add-form .ss-bfrate,#tab-sessions #sess-add-form .ss-ciw-row{margin-top:16px}
     #tab-sessions .ss-time2{margin-top:4px;background:var(--s3);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--sf-r-xs);color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-sm);font-weight:600;padding:6px 10px;cursor:pointer;max-width:140px;display:block;}
     #tab-sessions .ss-collect{margin-top:4px;background:var(--s3);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--sf-r-xs);color:var(--text);padding:8px 10px;font-family:var(--font-body);font-size:var(--sf-fs-sm);}
     #tab-sessions .ss-kinds{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;}
@@ -20127,7 +20132,8 @@ body.view-staff #tab-satride .sr3p-edit,body.view-staff #tab-satride .sr3p-chg,b
 #tab-satride .sr3m-now .sr3m-bi{opacity:1;}
 #tab-satride .sr3m-bl{min-height:16px;font-size:var(--sf-fs-xs);color:var(--muted);white-space:nowrap;}
 .sr3m-pop .sr3m-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.sr3m-pop .sr3m-here{min-height:44px;margin:0 0 10px;align-self:flex-start;}
+.sr3m-pop .sr3m-own{margin:8px 0 12px;}
+.sr3m-pop .sr3m-here{min-height:44px;margin:8px 0 10px;align-self:flex-start;}
 .sr3m-pop .modal-footer{flex-wrap:wrap;}
 .sr3m-sc{width:min(420px,calc(100vw - 24px));}
 .sr3m-sc .sr3m-cam{position:relative;aspect-ratio:1;overflow:hidden;border-radius:var(--r-md);background:#000;margin:8px 0;}
