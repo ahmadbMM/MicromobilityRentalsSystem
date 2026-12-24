@@ -9925,7 +9925,7 @@ function _mchSignIn(){S._mchAfter=true;if(S.view!=='landing'||S.loggedIn||getSes
 // members and the other for the rest"; migration 20261208100000) ─────────────────────────────────────────────────────
 // The landing reads survey_public once a load and, signed in, customer_survey_mine (_svyPubLoad). While a featured survey is
 // open (status open and past its opening time: survey_public names nothing before), its card is pinned at the top of the
-// home directly UNDER the collection's (_svyCardHtml), for signed-in accounts only: never on the sign-in page, and no
+// home, for signed-in accounts only: never on the sign-in page, and no
 // pop-up before sign-in (2026-12-22). An account outside the audience sees nothing; one that
 // has answered sees nothing either, or a quiet Thank you (settings.card_after); a kept answer makes the card say Continue.
 // A centred pop-up shows it ONCE per person and survey (_svyPopMaybe: localStorage SVY_POP_KEY:<survey>:<account|device>,
@@ -9974,12 +9974,23 @@ function _svyLen(){
 function _svyMetaTxt(){const l=_svyLen();return t('svyMeta').replace('{0}',l.n).replace('{1}',l.min);}
 function _svyAcc(){const a=S._svyP&&S._svyP.accent;return['green','black','orange','blue','red','purple'].includes(a)?' svy-acc svy-acc-'+a:'';}
 function _svyMarkSvg(px){return`<svg aria-hidden="true" class="svy-mark" width="${px}" height="${px}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h30a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H23l-9 7v-7H9a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z"/><path d="m13 17 2.5 2.5L20 15"/><path d="M25 17.5h10"/><path d="m13 26 2.5 2.5L20 24"/><path d="M25 26.500h7"/></svg>`;}
-function _svyCardHtml(){
-  const st=_svyShow();if(!st)return'';
+// A survey still to answer (new, or begun) is the FIRST thing on the home, above the T100 countdown, as a large card in the
+// survey's colour with its own Start / Continue button (the user, 2026-12-24: "put the survey on top of the t100 countdown
+// make it so featured"). Once answered (Thank you) or closed with a result note it is the quiet card in the For you row.
+function _svyFeat(){return['new','partial'].includes(_svyShow());}
+function _svyLandHtml(){return _svyFeat()?`<section class="svy-land" aria-label="${esc(t('svyKick'))}">${_svyCardHtml(true)}</section>`:'';}
+function _svyCardHtml(feat){
+  const st=_svyShow();if(!st||(!feat&&_svyFeat()))return'';
   const p=S._svyP,cd=p.card&&typeof p.card==='object'?p.card:{},name=_svyTx(cd.title,'')||_svyTx(p.title,t('svyCardTitle'));
   const kick=st==='note'?t('svyOutKick'):st==='done'?name:_svyTx(cd.kick,t('svyKick'));
   const title=st==='done'?t('svyThanks'):name;
   const meta=st==='done'?t('svyDoneMeta'):st==='note'?_svyTx(p.outcome,''):_svyTx(cd.meta,'')||_svyMetaTxt();
+  if(feat)return`<button type="button" class="svy-card svy-feat svy-card-${st}${_svyAcc()}" data-on-click="${_on('_svyCardGo')}">
+    <span class="svy-card-pic">${_svyMarkSvg(40)}</span>
+    <span class="svy-card-copy"><span class="svy-card-kick" dir="auto">${esc(kick)}</span><span class="svy-card-title" dir="auto">${esc(title)}</span>
+      <span class="svy-card-meta" dir="auto">${esc(meta)}</span></span>
+    <span class="svy-card-go"><span class="svy-card-cta">${esc(t(st==='partial'?'svyContinue':'svyStart'))}${_cuIc('go',16,true)}</span></span>
+  </button>`;
   return`<button type="button" class="svy-card svy-card-${st}${_svyAcc()}" data-on-click="${_on('_svyCardGo')}">
     <span class="svy-card-pic">${_svyMarkSvg(34)}</span>
     <span class="svy-card-copy"><span class="svy-card-kick" dir="auto">${esc(kick)}</span><span class="svy-card-title" dir="auto">${esc(title)}</span>
@@ -19007,7 +19018,7 @@ function renderLandingAvail(){
       const osd=S.dataLoaded&&!_infoMember();
       const rows=S.dataLoaded?_hxRows().filter(r=>!(osd&&r.ev==='jcc')):[],nx=S.dataLoaded?_hxNext(cust):null;
       const colA=S.dataLoaded?`${_todayCardHtml(cust)}${osd?'':_landNextHtml(nx)}${_hxUpHtml(cust,rows,nx)}`:'';
-      ev.innerHTML=`${_lqGreetHtml(cust)}${_t1LandHtml()}${osd?_osdHeroHtml(nx):''}<div class="hx${colA.trim()?'':' hx-1'}">${S.dataLoaded?`<div class="hx-a">${colA}</div>
+      ev.innerHTML=`${_lqGreetHtml(cust)}${_svyLandHtml()}${_t1LandHtml()}${osd?_osdHeroHtml(nx):''}<div class="hx${colA.trim()?'':' hx-1'}">${S.dataLoaded?`<div class="hx-a">${colA}</div>
         <div class="hx-b"><h2 class="landing-events-title" id="hx-xp-h">${t('landXp')}</h2>
         <div class="hx-xs" role="list" aria-labelledby="hx-xp-h">${_hxRowsHtml(rows)}</div>${tiles.length?`<div class="landing-events-grid hx-evs">${tiles.join('')}</div>`:''}</div>`:_skelHtml(3,'lq-skel-lec')}
         <section class="hx-fy" aria-labelledby="hx-fy-h"><h2 class="landing-events-title" id="hx-fy-h">${t('landFy')}</h2>
@@ -19016,7 +19027,7 @@ function renderLandingAvail(){
     _lqNightWatch();_t1Watch();
   }
   _mchPubLoad();_mchPopMaybe(); // the MMC x KAUST collection: its card above, and its pop-up once per person (2026-12-02)
-  _svyPubLoad();_svyPopMaybe(); // a featured survey: its card under the collection's, and its pop-up once per person (2026-12-08)
+  _svyPubLoad();_svyPopMaybe(); // a featured survey: its card first on the home (above the T100 countdown), and its pop-up once per person (2026-12-08)
   if(S._fbpDue)setTimeout(_fbpMaybe,0); // the first booking's pop-up, when another was in its way
   if(cust)_openEventLink(); // a parked event link opens now (the signed-out availability strip went, 2026-11-10: the auth page always hid it)
 }

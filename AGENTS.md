@@ -7398,9 +7398,11 @@ control the survey and its settings as much as possible". A general survey engin
   (`required` with `q`); `done` once sent unless `allow_edit` (then only another send changes it); 60 saves an hour
   (`rate`). The three reads, and staff's two, are in `_READ_RPC`.
 - **The card and the pop-up** (app.src.html `_svy*`, keys `svy*`, styles `.svy-*` after the collection's): the landing reads
-  `survey_public` once a load and `customer_survey_mine` per account (`_svyPubLoad`). `_svyCardHtml` is pinned on the home
-  directly UNDER the collection's card and, for a survey for everyone with `signed_out`, on the sign-in page
-  (`#svy-auth`). Nothing for an account outside the audience or one that has answered (`card_after`: a quiet Thank you);
+  `survey_public` once a load and `customer_survey_mine` per account (`_svyPubLoad`). A survey still to answer (new or begun) is the
+  FIRST thing on the home, above the T100 countdown: `_svyLandHtml`, a large card filled with the survey's colour with its
+  own Start / Continue button (`.svy-land > .svy-card.svy-feat`; the user, 2026-12-24: "put the survey on top of the t100
+  countdown make it so featured"). Answered or closed, it is the quiet `_svyCardHtml` in the For you row. Signed-in
+  accounts only, never on the sign-in page (2026-12-22). Nothing for an account outside the audience or one that has answered (`card_after`: a quiet Thank you);
   Continue on a kept answer; "You said, we did" with the note for a closed one. `_svyPopMaybe` shows the centred pop-up
   once per person and survey (localStorage `mm_survey_pop:<survey>:<account|device>` = `{n, at}`, read with the server's
   `pop_n`/`pop_at`; `pop_again_days` once more, twice in all), on the home or, with `pop_when` after_booking, on "You're

@@ -18737,6 +18737,17 @@ body:not(.view-staff) .svy-card:focus-visible{outline:2px solid var(--go);outlin
 .svy-card-go{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);}
 .svy-card-cta{padding:4px 10px;border-radius:var(--r-pill,999px);background:var(--svy-acc,#16a34a);color:#fff;font-size:var(--fs-13,13px);font-weight:700;}
 .svy-card-done .svy-card-pic{background:var(--card-2);color:var(--ink-2);}
+/* The survey still to answer, first on the home above the T100 countdown (2026-12-24): a large card filled with the survey's colour */
+body:not(.view-staff) .svy-land{margin:0 0 16px;}
+body:not(.view-staff) .svy-card.svy-feat{margin:0;padding:18px;gap:16px;border:0;color:#fff;background:#15803d;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--svy-acc,#16a34a) 80%,#000),color-mix(in srgb,var(--svy-acc,#16a34a) 56%,#000));box-shadow:var(--pl-2);}
+.svy-feat .svy-card-pic{width:68px;height:68px;background:rgba(255,255,255,.16);color:#fff;}
+.svy-feat .svy-card-copy{gap:4px;}
+.svy-feat .svy-card-kick,.svy-feat .svy-card-meta{color:#fff;}
+.svy-feat .svy-card-title{font-size:var(--fs-22,22px);line-height:1.2;}
+.svy-feat .svy-card-meta{font-size:var(--fs-15,14px);}
+.svy-feat .svy-card-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 20px;background:#fff;color:#111827;font-size:var(--fs-15,15px);font-weight:800;}
+@media(max-width:560px){body:not(.view-staff) .svy-card.svy-feat{flex-wrap:wrap;padding:16px;}.svy-feat .svy-card-pic{width:56px;height:56px;}.svy-feat .svy-card-go{flex:1 0 100%;}.svy-feat .svy-card-cta{width:100%;}}
 .svy-acc-green{--svy-acc:#16a34a;}
 .svy-acc-black{--svy-acc:#111827;}
 .svy-acc-orange{--svy-acc:#ea580c;}
