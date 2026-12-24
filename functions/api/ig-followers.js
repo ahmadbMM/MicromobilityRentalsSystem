@@ -35,6 +35,9 @@ const MISS_DAYS = 30;           // a personal/unknown one is tried again after a
 const ERROR_HOURS = 6;          // a lookup that failed (network, an outage, an error we do not know) soon
 const HANDLE = /^[A-Za-z0-9._]{1,30}$/;
 
+// Every upstream ask has a time limit (full review 2026-12-22): a slow service ends as an error answer, not a hang.
+const fetchT = (url, init) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(8000) });
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const TOKEN = env.IG_GRAPH_TOKEN, IGID = env.IG_USER_ID;
@@ -50,7 +53,7 @@ export async function onRequestPost(context) {
   if (!ANON) return json({ ok: false, error: 'no anon key' }, 500);
   const H = { apikey: ANON, Authorization: `Bearer ${staffToken}`, 'Content-Type': 'application/json' };
   let sub = 0; // the subrequests this call has made (see SUBREQ_MAX)
-  const call = (url, init) => { sub++; return fetch(url, init); };
+  const call = (url, init) => { sub++; return fetchT(url, init); };
 
   const who = await call(`${SUPA}/rest/v1/rpc/is_staff`, { method: 'POST', headers: H, body: '{}' });
   if (!who.ok || (await who.json()) !== true) return json({ ok: false, error: 'not staff' }, 403);

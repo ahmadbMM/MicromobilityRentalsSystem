@@ -4,18 +4,26 @@
 // /<event>/results/list (the rows). This function asks the same two and hands the lists back as they are; the staff
 // app turns them into contests and finishers (staff-results.js _rxFromLists), staff check them and save.
 //
-// Staff-only: the call carries a staff Supabase access token, checked with is_staff(). Nothing is written here.
+// Staff who may change results only: the call carries a staff Supabase access token, checked with
+// _staff_mod('community', true), the gate staff_result_save holds the save to (is_staff() also let in the view-only
+// Owner and scan-only Door roles; full review 2026-12-22). Where the service key is set, each import is put on record
+// in staff_actions and an account may import IMPORT_LIMIT races per IMPORT_WINDOW_MIN minutes, as push-send meters
+// its sends. Nothing else is written here.
 // Only raceresult.com is ever fetched: the event is digits, and the server name the config gives is used only when it
 // is a raceresult.com host.
 //
 // Body: { staffToken, event: "437828" }
 // Answer: { ok, name, truncated, lists: [{ contest, contestName, url, fields, labels, groups: [{ name, parent, rows }] }] }
-// truncated: a cap below left rows, lists or contests out; staff are told and are not offered the cut copy (bug hunt
-// 2026-12-09: a race saved without its later finishers placed everyone else wrong).
+// truncated: a cap below left rows, lists or contests out, or a list or contest could not be read (an error answer, a
+// timeout); staff are told and are not offered the cut copy (bug hunt 2026-12-09: a race saved without its later
+// finishers placed everyone else wrong; full review 2026-12-22: a failed list was dropped without a word).
+// Every upstream ask has a time limit (TIMEOUT_MS), so a slow raceresult.com or database ends as an answer, not a hang.
 //
-// Cloudflare's free plan allows 50 subrequests per call: one staff check, the config, and a list each (12 at most),
-// plus one per contest when a list shows its contests behind a dropdown (24 list asks in all).
+// Cloudflare's free plan allows 50 subrequests per call: one staff check, three for the meter, the config, and a list
+// each (12 at most), plus one per contest when a list shows its contests behind a dropdown (24 list asks in all).
 const MAX_LISTS = 12, MAX_ROWS = 4000, MAX_COLS = 40;
+const TIMEOUT_MS = 10000, IMPORT_LIMIT = 20, IMPORT_WINDOW_MIN = 10;
+const fetchT = (url, init) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(TIMEOUT_MS) });
 const HOST = /^my[\w-]*\.raceresult\.com$/;
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; results-import)', Accept: 'application/json' };
 
@@ -29,12 +37,21 @@ export async function onRequestPost(context) {
   const SUPA = env.SUPABASE_URL || 'https://qpffkzmsfyilicwcsszz.supabase.co';
   const ANON = env.SUPABASE_ANON_KEY;
   if (!ANON) return json({ ok: false, error: 'no anon key' }, 500);
-  const who = await fetch(`${SUPA}/rest/v1/rpc/is_staff`, { method: 'POST', headers: { apikey: ANON, Authorization: `Bearer ${staffToken}`, 'Content-Type': 'application/json' }, body: '{}' });
-  if (!who.ok || (await who.json()) !== true) return json({ ok: false, error: 'not staff' }, 403);
+  let ok;
+  try {
+    const who = await fetchT(`${SUPA}/rest/v1/rpc/_staff_mod`, { method: 'POST', headers: { apikey: ANON, Authorization: `Bearer ${staffToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_mod: 'community', p_edit: true }) });
+    ok = who.ok && (await who.json().catch(() => null)) === true;
+  } catch { return json({ ok: false, error: 'unreachable' }, 503); }
+  if (!ok) return json({ ok: false, error: 'not staff' }, 403);
+  const SERVICE = env.SUPABASE_SERVICE_KEY;
+  if (SERVICE) {
+    const meter = await meterImport(SUPA, ANON, SERVICE, staffToken, event);
+    if (meter) return meter;
+  }
 
   let cfg;
   try {
-    const r = await fetch(`https://my.raceresult.com/${event}/results/config?lang=en`, { headers: UA });
+    const r = await fetchT(`https://my.raceresult.com/${event}/results/config?lang=en`, { headers: UA });
     if (!r.ok) return json({ ok: false, error: 'no event' });
     cfg = await r.json();
   } catch { return json({ ok: false, error: 'unreachable' }); }
@@ -50,9 +67,11 @@ export async function onRequestPost(context) {
     if (++asks > MAX_LISTS + 12) { cut = true; return null; }
     try {
       const u = `https://${server}/${event}/results/list?key=${key}&listname=${encodeURIComponent(L.Name)}&page=results&contest=${encodeURIComponent(String(L.Contest || 0))}&r=all&l=0${f ? '&f=' + encodeURIComponent(f + '\f<Ignore>') : ''}`;
-      const r = await fetch(u, { headers: UA });
-      return r.ok ? await r.json() : null;
-    } catch { return null; }
+      const r = await fetchT(u, { headers: UA });
+      const j = r.ok ? await r.json() : null;
+      if (!j) cut = true; // an error answer: that list's rows are missing, so the copy is not whole
+      return j;
+    } catch { cut = true; return null; } // unreachable or timed out: the same
   };
   const cName = (id) => String((cfg.contests && cfg.contests[id]) || '').slice(0, 80);
   const fold = (v) => String(v).toLowerCase().replace(/\s+/g, '');
@@ -99,6 +118,33 @@ function walk(d, name, into, parent = '') {
   } else if (d && typeof d === 'object') {
     for (const k of Object.keys(d)) walk(d[k], String(k).replace(/^#\d+_/, '').slice(0, 60), into, name);
   }
+}
+
+// The per-account meter (push-send's pattern): the import is put on record first and then counted with its own row
+// in, so parallel calls cannot all pass under the limit. An answer here refuses the import; null lets it go on.
+async function meterImport(SUPA, ANON, SERVICE, staffToken, event) {
+  const H = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` };
+  try {
+    const meRes = await fetchT(`${SUPA}/auth/v1/user`, { headers: { apikey: ANON, Authorization: `Bearer ${staffToken}` } });
+    const me = meRes.ok ? await meRes.json().catch(() => null) : null;
+    const uid = me && typeof me.id === 'string' ? me.id : '';
+    if (!/^[0-9a-f-]{36}$/i.test(uid)) return json({ ok: false, error: 'not staff' }, 403);
+    const logRes = await fetchT(`${SUPA}/rest/v1/staff_actions?select=id`, {
+      method: 'POST',
+      headers: { ...H, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify({ at: new Date().toISOString(), user_id: uid, view: 'results', action: `results-import: ${event}` }),
+    });
+    if (!logRes.ok) return json({ ok: false, error: 'audit failed' }, 502);
+    const since = new Date(Date.now() - IMPORT_WINDOW_MIN * 60000).toISOString();
+    const countRes = await fetchT(
+      `${SUPA}/rest/v1/staff_actions?user_id=eq.${uid}&action=like.${encodeURIComponent('results-import:*')}&at_server=gte.${encodeURIComponent(since)}&select=id`,
+      { method: 'HEAD', headers: { ...H, Prefer: 'count=exact' } },
+    );
+    const used = Number(((countRes.ok ? countRes.headers.get('content-range') || '' : '').split('/')[1]) || 'NaN');
+    if (!Number.isFinite(used)) return json({ ok: false, error: 'rate check failed' }, 503); // refused rather than unmetered
+    if (used > IMPORT_LIMIT) return json({ ok: false, error: 'rate limited', limit: IMPORT_LIMIT, minutes: IMPORT_WINDOW_MIN }, 429);
+    return null;
+  } catch { return json({ ok: false, error: 'rate check failed' }, 503); }
 }
 
 function json(obj, status = 200) {

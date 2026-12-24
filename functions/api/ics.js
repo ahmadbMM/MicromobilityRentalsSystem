@@ -20,6 +20,9 @@
 const LIVE = new Set(['waiting', 'waitlist', 'active']);
 const STAMP = /^\d{8}T\d{6}Z$/;
 
+// Every upstream ask has a time limit (full review 2026-12-22): a slow service ends as an error answer, not a hang.
+const fetchT = (url, init) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(8000) });
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   let form;
@@ -35,7 +38,7 @@ export async function onRequestPost(context) {
   if (!ANON) return text('Not configured', 501);
   let rows;
   try {
-    const r = await fetch(`${SUPA}/rest/v1/rpc/my_bookings?id=eq.${encodeURIComponent(b)}`, { // this booking only, not the rider's whole history
+    const r = await fetchT(`${SUPA}/rest/v1/rpc/my_bookings?id=eq.${encodeURIComponent(b)}`, { // this booking only, not the rider's whole history
       method: 'POST',
       headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_id: c, p_token: k }),
@@ -140,7 +143,7 @@ export async function onRequestGet(context) {
   let data;
   try {
     // The key travels in the body, as the rider's token does above: never in an address the database logs.
-    const r = await fetch(`${SUPA}/rest/v1/rpc/calendar_feed`, {
+    const r = await fetchT(`${SUPA}/rest/v1/rpc/calendar_feed`, {
       method: 'POST',
       headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_key: k }),
@@ -342,7 +345,7 @@ async function openingIcs(request, env, form) {
   if (!ANON) return back(null);
   let d;
   try {
-    const r = await fetch(`${SUPA}/rest/v1/rpc/session_opening`, {
+    const r = await fetchT(`${SUPA}/rest/v1/rpc/session_opening`, {
       method: 'POST',
       headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_session: id, p_member: form.get('w') === 'm' }),

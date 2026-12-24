@@ -29,6 +29,18 @@ import { checkRiderCss, loadRiderAllow } from './check-rider-css.mjs';
 // never reach a browser. (resolveIncludes lives in split-staff.mjs, shared with the checks.)
 
 const raw = await readFile(new URL('../app.src.html', import.meta.url), 'utf8');
+// Nothing is written until every check has passed (full review 2026-12-22): a check that threw late left new app.js,
+// staff.js, parts, service worker and _headers beside the old index.html. put() holds a file's new bytes, readOut()
+// reads a file as this build will leave it, later() holds a removal; flushOut() at the very end does them all, in
+// order, and index.html is written after it.
+const pending = new Map(), removals = [];
+const put = async (url, data) => { pending.delete(url.href); pending.set(url.href, { url, data }); };
+const readOut = async (url, enc) => { const p = pending.get(url.href); if (!p) return readFile(url, enc); return enc ? String(p.data) : Buffer.from(p.data); };
+const later = (fn) => { removals.push(fn); };
+async function flushOut() {
+  for (const fn of removals) await fn();
+  for (const { url, data } of pending.values()) { await mkdir(new URL('./', url), { recursive: true }); await writeFile(url, data); }
+}
 let src = await resolveIncludes(raw);
 
 // ── Fail loudly on a JavaScript syntax error ────────────────────────────────
@@ -146,6 +158,7 @@ src = src.replace("const ASK_HUB_V=''", `const ASK_HUB_V='${createHash('sha256')
 if (!src.includes("const RT_V=''")) throw new Error('build: RT_V placeholder missing');
 src = src.replace("const RT_V=''", `const RT_V='${createHash('sha256').update(await readFile(new URL('../route-page.js', import.meta.url))).digest('hex').slice(0, 10)}'`);
 // The distance leaderboards' page (distance-board.js, 2026-11-27): the same, for the file fetched when a board is opened.
+if (!src.includes("const DBD_V=''")) throw new Error('build: DBD_V placeholder missing');
 src = src.replace("const DBD_V=''", `const DBD_V='${createHash('sha256').update(await readFile(new URL('../distance-board.js', import.meta.url))).digest('hex').slice(0, 10)}'`);
 // The rider's calendar address (calendar-feed.js, F27): the same, for the file a rider fetches when the Account row is opened.
 if (!src.includes("const CALF_V=''")) throw new Error('build: CALF_V placeholder missing');
@@ -251,8 +264,13 @@ const split = splitStaff(src, '/staff.js?v=__STAFF_V__', `/styles.css?v=${cssHas
 // RIDER_PARTS in scripts/split-staff.mjs names the ways in. What the staff half, the page's own markup or a
 // hand-written side file names stays in app.js (they call it without waiting for a part), as does whatever
 // the core itself reaches.
-const sideText = (await Promise.all(DIST_FILES.filter((f) => /\.js$/.test(f) && !['app.js', 'staff.js', 'service-worker.js'].includes(f))
-  .map((f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8')))).join('\n');
+const sideNames = DIST_FILES.filter((f) => /\.js$/.test(f) && !['app.js', 'staff.js', 'service-worker.js'].includes(f));
+const sideTexts = await Promise.all(sideNames.map((f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8')));
+const sideText = sideTexts.join('\n');
+// The hand-written modules a rider's page loads (every side file but the staff screen's staff-results.js): their words
+// and classes are the customer's, as app.js's are (full review 2026-12-22: only rider-survey.js was read for the CSS,
+// and none for the staff-only words, so a key or class staff code and only a side module named left the rider's page).
+const riderSideJs = sideNames.map((f, i) => (f === 'staff-results.js' ? '' : sideTexts[i])).join('\n');
 const riderSplit = (() => {
   const m = mainScript(split.html);
   const outside = new Set((split.html.slice(0, m.open) + split.html.slice(m.close) + '\n' + split.staff + '\n' + sideText).match(/[A-Za-z_$][\w$]*/g) || []);
@@ -284,7 +302,11 @@ let custHtml = split.html;
 const custLangSpan = langObjectText(custHtml);
 const allKeys = [...new Set(Object.values(LANG_ALL).flatMap((o) => Object.keys(o)))];
 const custNoLang = custHtml.slice(0, custLangSpan.start) + custHtml.slice(custLangSpan.end);
-const staffKeys = staffOnlyLangKeys(allKeys, custNoLang + '\n' + riderPartsText, split.staff); // a rider part's words are the customer's
+// The side modules' own words: only the quoted names that are keys (t('mbTitle'), a map read through t(map[k])), not
+// their whole text, whose prose and word tables would hold back ~17 KB of staff words for the customer's page.
+const allKeySet = new Set(allKeys);
+const riderSideKeys = [...new Set([...riderSideJs.matchAll(/['"`]([A-Za-z_]\w*)['"`]/g)].map((m) => m[1]).filter((k) => allKeySet.has(k)))].map((k) => `'${k}'`).join('\n');
+const staffKeys = staffOnlyLangKeys(allKeys, custNoLang + '\n' + riderPartsText + '\n' + riderSideKeys, split.staff); // a rider part's words are the customer's
 // A rider part's English rides in its own file when nothing else can ask for the key (riderPartLangKeys); the other
 // languages keep it in lang/<code>.json, so a part never waits on a second file.
 const riderKeyHome = riderPartLangKeys(allKeys.filter((k) => !staffKeys.has(k)), custNoLang + '\n' + split.staff + '\n' + sideText, riderSplit.parts);
@@ -309,11 +331,15 @@ for (const n of Object.keys(sections.parts)) if (keyHome.parts[n].size) sections
 for (const n of Object.keys(riderSplit.parts)) if (riderKeyHome[n].size) riderSplit.parts[n] = withEn(riderSplit.parts[n], riderKeyHome[n], `rider part ${n}`);
 const langDir = new URL('../lang/', import.meta.url);
 await mkdir(langDir, { recursive: true });
-for (const f of await readdir(langDir)) if (/^staff-[a-z]+-[a-z]{2,3}\.json$/.test(f)) await rm(new URL(f, langDir)); // the parts' packs of the last build
+const oldPartPacks = (await readdir(langDir)).filter((f) => /^staff-[a-z]+-[a-z]{2,3}\.json$/.test(f));
+later(async () => { for (const f of oldPartPacks) await rm(new URL(f, langDir)); }); // the parts' packs of the last build
 const packHash = {}, staffPackHash = {}, partPackHash = {};
 const writePack = async (name, obj) => {
+  // functions/_middleware.js lets only /lang/[a-z-]{2,24}.json through: a pack named otherwise would be refused in
+  // production and its section shown in English (full review 2026-12-22).
+  if (!/^[a-z-]{2,24}$/.test(name)) throw new Error(`build: lang/${name}.json would be refused by functions/_middleware.js (only /lang/[a-z-]{2,24}.json passes): name the staff part with at most ${24 - 'staff--xx'.length} lowercase letters`);
   const json = JSON.stringify(obj);
-  await writeFile(new URL(`${name}.json`, langDir), json);
+  await put(new URL(`${name}.json`, langDir), json);
   return createHash('sha256').update(json).digest('hex').slice(0, 10);
 };
 for (const code of packCodes) {
@@ -356,8 +382,7 @@ staffMin.code = staffMin.code.replace(/fonts\/fonts\.css(?:\?v=[a-z0-9]+)?(?=["'
 staffMin.code = stampSite(staffMin.code); // the staff half names the site too (CA_SITE and the like): never the placeholder
 if (/fonts\/fonts\.css(?!\?v=[a-f0-9]{10}["'])/.test(staffMin.code)) throw new Error('build: a fonts.css reference in staff.js was left without its hash');
 const partsDir = new URL('../staff-parts/', import.meta.url);
-await rm(partsDir, { recursive: true, force: true });
-await mkdir(partsDir, { recursive: true });
+later(async () => { await rm(partsDir, { recursive: true, force: true }); await mkdir(partsDir, { recursive: true }); });
 const staffParts = {}, staffPartsV = {};
 for (const [name, code] of Object.entries(sections.parts)) {
   const min = await terserMinify(code, TERSER_OPTS);
@@ -366,7 +391,7 @@ for (const [name, code] of Object.entries(sections.parts)) {
   if (/fonts\/fonts\.css(?!\?v=[a-f0-9]{10}["'])/.test(c)) throw new Error(`build: a fonts.css reference in staff-parts/${name}.js was left without its hash`);
   staffParts[name] = c;
   staffPartsV[name] = createHash('sha256').update(c).digest('hex').slice(0, 10);
-  await writeFile(new URL(`${name}.js`, partsDir), c);
+  await put(new URL(`${name}.js`, partsDir), c);
 }
 if (!staffMin.code.includes('var STAFF_PARTS_V={};')) throw new Error('build: the staff parts loader placeholder (STAFF_PARTS_V) is missing');
 staffMin.code = staffMin.code.replace('var STAFF_PARTS_V={};', `var STAFF_PARTS_V=${JSON.stringify(staffPartsV)};`);
@@ -376,7 +401,7 @@ staffMin.code = staffMin.code.replace('var STAFF_PART_LANG_V={};', `var STAFF_PA
 const staffAll = staffMin.code + '\n' + Object.values(staffParts).join('\n');
 const staffHash = createHash('sha256').update(staffMin.code).digest('hex').slice(0, 10);
 src = split.html.replace('/staff.js?v=__STAFF_V__', `/staff.js?v=${staffHash}`);
-await writeFile(new URL('../staff.js', import.meta.url), staffMin.code);
+await put(new URL('../staff.js', import.meta.url), staffMin.code);
 console.log(`build: staff parts -> ${Object.entries(staffParts).map(([n, c]) => `${n} ${Math.round(gzipBytes(c) / 1000)}`).join(', ')} KB gzipped; staff.js (the desk's core) ${Math.round(gzipBytes(staffMin.code) / 1000)} KB`);
 console.log(`build: staff half -> staff.js ${split.report.staffBytes} -> ${staffMin.code.length} bytes (${split.report.staffStmts} statements, ${split.report.stubs.length} entry points); customer half ${split.report.customerBytes} bytes (${split.report.customerStmts} statements)`);
 
@@ -390,8 +415,7 @@ console.log(`build: staff half -> staff.js ${split.report.staffBytes} -> ${staff
 // The rider parts, minified and named by their own hash like the staff parts; app.js is stamped with the
 // names before its own hash is taken. A part with no code (a skin alone) has no .js, one with no skin no .css.
 const riderDir = new URL('../rider-parts/', import.meta.url);
-await rm(riderDir, { recursive: true, force: true });
-await mkdir(riderDir, { recursive: true });
+later(async () => { await rm(riderDir, { recursive: true, force: true }); await mkdir(riderDir, { recursive: true }); });
 const riderParts = {}, riderCss = {}, riderPartsV = {};
 for (const name of Object.keys(RIDER_PARTS)) {
   riderPartsV[name] = ['', ''];
@@ -399,16 +423,17 @@ for (const name of Object.keys(RIDER_PARTS)) {
     const min = await terserMinify(riderSplit.parts[name], TERSER_OPTS);
     if (!min.code) throw new Error(`build: rider-parts/${name}.js did not minify`);
     const c = stampSite(min.code.replace(/fonts\/fonts\.css(?:\?v=[a-z0-9]+)?(?=["'])/g, `fonts/fonts.css?v=${fontsHash}`));
+    if (/fonts\/fonts\.css(?!\?v=[a-f0-9]{10}["'])/.test(c)) throw new Error(`build: a fonts.css reference in rider-parts/${name}.js was left without its hash`);
     riderParts[name] = c;
     riderPartsV[name][0] = createHash('sha256').update(c).digest('hex').slice(0, 10);
-    await writeFile(new URL(`${name}.js`, riderDir), c);
+    await put(new URL(`${name}.js`, riderDir), c);
   }
   if (riderSkins.parts[name].trim()) {
     const c = new CleanCSS({ level: 1 }).minify(gateHover(riderSkins.parts[name]).css);
     if (c.errors.length) throw new Error(`build: rider-parts/${name}.css did not minify: ${c.errors.join('; ')}`);
     riderCss[name] = c.styles;
     riderPartsV[name][1] = createHash('sha256').update(c.styles).digest('hex').slice(0, 10);
-    await writeFile(new URL(`${name}.css`, riderDir), c.styles);
+    await put(new URL(`${name}.css`, riderDir), c.styles);
   }
 }
 console.log(`build: rider parts -> ${Object.keys(RIDER_PARTS).map((n) => `${n} ${riderParts[n] ? (gzipBytes(riderParts[n]) / 1000).toFixed(1) : 0}${riderCss[n] ? ' + css ' + (gzipBytes(riderCss[n]) / 1000).toFixed(1) : ''}`).join(', ')} KB gzipped (${riderKeys.size} English strings and ${riderSkins.moved} skin rules with them)`);
@@ -424,7 +449,7 @@ let appCode = stampSite(appMin.code
   .replace(/fonts\/fonts\.css(?:\?v=[a-z0-9]+)?(?=["'])/g, `fonts/fonts.css?v=${fontsHash}`));
 if (/fonts\/fonts\.css(?!\?v=[a-f0-9]{10}["'])/.test(appCode)) throw new Error('build: a fonts.css reference in app.js was left without its hash');
 const appHash = createHash('sha256').update(appCode).digest('hex').slice(0, 10);
-await writeFile(new URL('../app.js', import.meta.url), appCode); // written here, as staff.js is: the service worker's precache list is checked against the tree below
+await put(new URL('../app.js', import.meta.url), appCode); // written here, as staff.js is: the service worker's precache list is checked against the tree below
 const tagAt = main.open - '<script>'.length;
 if (src.slice(tagAt, main.open) !== '<script>') throw new Error('build: the main script does not open with a bare <script>');
 // defer (2026-12-08): the page's last tag, so nothing is parsed after it, but a plain script still holds the parser
@@ -472,7 +497,7 @@ let out = await minify(src, {
 // The survey page's classes (.svy-*) are also written by the staff Surveys editor's preview, so staff.js names them;
 // rider-survey.js is read as part of the customer's page here, or every .svy-* rule would be taken for a staff rule
 // and left out of app.css (2026-12-08).
-const riderSideText = await readFile(new URL('../rider-survey.js', import.meta.url), 'utf8') + '\n' + Object.values(riderParts).join('\n'); // and the rider parts: their classes are the customer's
+const riderSideText = riderSideJs + '\n' + Object.values(riderParts).join('\n'); // and the rider parts: their classes are the customer's
 const appCssRes = customerCss(riderSkins.css, out + '\n' + appCode + '\n' + riderSideText, staffAll);
 // ── Staff rules stay on the type scale, weights <= 600 and the radius ladder (staff round s10, item 27) ──
 // scripts/check-staff-css.mjs; the intentional exceptions, each with its reason, are in scripts/staff-css-allow.json.
@@ -493,7 +518,7 @@ const appHover = gateHover(appCssRes.css);
 const appCss = new CleanCSS({ level: 1 }).minify(appHover.css);
 if (appCss.errors.length) throw new Error(`build: app.css did not minify: ${appCss.errors.join('; ')}`);
 const appCssHash = createHash('sha256').update(appCss.styles).digest('hex').slice(0, 10);
-await writeFile(new URL('../app.css', import.meta.url), appCss.styles);
+await put(new URL('../app.css', import.meta.url), appCss.styles);
 console.log(`build: app.css ${appCss.styles.length} bytes (${appCssRes.dropped} staff-only rules, ${appCssRes.droppedBytes} bytes of styles.css, left to the staff loader; ${appHover.gated} hover rules gated to a pointer)`);
 const beforeCss = out;
 out = out.replace(/app\.css\?v=[a-z0-9]+/g, `app.css?v=${appCssHash}`);
@@ -568,7 +593,7 @@ const shellList = [...sw.matchAll(/['"]\.\/([^'"]+?)(?:\?v=[A-Za-z0-9_]+)?['"]/g
 for (const rel of new Set(shellList)) {
   if (rel === '') continue;
   if (!shipped(rel)) throw new Error(`build: service-worker.js precaches ${rel}, which scripts/assemble-dist.mjs does not ship`);
-  try { await readFile(new URL(`../${rel}`, import.meta.url)); }
+  try { await readOut(new URL(`../${rel}`, import.meta.url)); }
   catch { throw new Error(`build: service-worker.js precaches ${rel}, which is not in the repo`); }
 }
 const rootDir = fileURLToPath(new URL('../', import.meta.url));
@@ -599,7 +624,7 @@ const shellHasher = createHash('sha256').update(cssHash).update(appHash).update(
   .update(out).update(origin).update(JSON.stringify(formerOrigins));
 for (const rel of cacheFirst) {
   let bytes;
-  try { bytes = await readFile(new URL(`../${rel}`, import.meta.url)); }
+  try { bytes = await readOut(new URL(`../${rel}`, import.meta.url)); }
   catch { throw new Error(`build: scripts/assemble-dist.mjs ships ${rel}, which is not in the repo`); }
   shellHasher.update(rel).update(bytes);
 }
@@ -610,7 +635,7 @@ sw = sw
   .replace(/^const LIVE_CUSTOMER_HOST = self\.location\.hostname === '[^']*';$/m, `const LIVE_CUSTOMER_HOST = self.location.hostname === '${new URL(origin).hostname}';`);
 if (!/const CACHE = 'mmcq-/.test(sw)) throw new Error('build: could not rewrite the SW cache name');
 if (!sw.includes(`const LIVE_CUSTOMER_HOST = self.location.hostname === '${new URL(origin).hostname}';`)) throw new Error('build: could not stamp the live host into service-worker.js');
-if (sw !== swBefore) await writeFile(swUrl, sw);
+if (sw !== swBefore) await put(swUrl, sw);
 
 // ── Public origin, from one place ────────────────────────────────────────────
 // The pages.dev host used to be typed into the canonical link, the OG/Twitter images, the
@@ -639,14 +664,14 @@ ${langs.map(alt).join('\n')}
   </url>`).join('\n')}
 </urlset>
 `;
-await writeFile(new URL('../sitemap.xml', import.meta.url), sitemap);
+await put(new URL('../sitemap.xml', import.meta.url), sitemap);
 
 const robotsUrl = new URL('../robots.txt', import.meta.url);
 let robots = await readFile(robotsUrl, 'utf8');
 const robotsBefore = robots;
 robots = robots.replace(/^Sitemap: .*$/m, `Sitemap: ${origin}/sitemap.xml`);
 if (!/^Sitemap: /m.test(robots)) throw new Error('build: robots.txt has no Sitemap line to rewrite');
-if (robots !== robotsBefore) await writeFile(robotsUrl, robots);
+if (robots !== robotsBefore) await put(robotsUrl, robots);
 
 // The middleware answers by host: the site's own (no way into staff from it) and the ones it has had
 // (a hand-over page, a 301, a worker that retires the old one). It is deployed as it is written, so
@@ -658,14 +683,14 @@ const mw = mwBefore
   .replace(/^const SITE_ORIGIN = '[^']*';$/m, `const SITE_ORIGIN = '${origin}';`)
   .replace(/^const FORMER_HOSTS = \[[^\]\n]*\];$/m, `const FORMER_HOSTS = ${JSON.stringify(formerHosts).replace(/"/g, "'").replace(/,/g, ', ')};`);
 if (!mw.includes(`const SITE_ORIGIN = '${origin}';`) || !/^const FORMER_HOSTS = \[/m.test(mw)) throw new Error('build: could not stamp the site origin into functions/_middleware.js');
-if (mw !== mwBefore) await writeFile(mwUrl, mw);
+if (mw !== mwBefore) await put(mwUrl, mw);
 // The push sender leads every tap to the rider app's address, whichever host called it (bug hunt 2026-11-18): the same
 // stamp, so a staging copy (scripts/staging-build.mjs) leads to its own.
 const psUrl = new URL('../functions/api/push-send.js', import.meta.url);
 const psBefore = await readFile(psUrl, 'utf8');
 const ps = psBefore.replace(/^const SITE_ORIGIN = '[^']*';$/m, `const SITE_ORIGIN = '${origin}';`);
 if (!ps.includes(`const SITE_ORIGIN = '${origin}';`)) throw new Error('build: could not stamp the site origin into functions/api/push-send.js');
-if (ps !== psBefore) await writeFile(psUrl, ps);
+if (ps !== psBefore) await put(psUrl, ps);
 // The collection-area TVs' page (display.html, 2026-11-21) talks to the database with fetch alone: the build stamps the
 // app's own address and anon key into display.js, so a staging copy (scripts/staging-build.mjs rewrites app.src.html)
 // names the staging database there too.
@@ -679,7 +704,7 @@ if (ps !== psBefore) await writeFile(psUrl, ps);
     .replace(/^const SUPABASE_URL = '[^']*';$/m, `const SUPABASE_URL = '${sbUrl}';`)
     .replace(/^const SUPABASE_KEY = '[^']*';$/m, `const SUPABASE_KEY = '${sbKey}';`);
   if (!dp.includes(`const SUPABASE_URL = '${sbUrl}';`) || !dp.includes(`const SUPABASE_KEY = '${sbKey}';`)) throw new Error('build: could not stamp the database into display.js');
-  if (dp !== dpBefore) await writeFile(dpUrl, dp);
+  if (dp !== dpBefore) await put(dpUrl, dp);
 }
 
 // No build/tooling banner in the shipped file — index.html is public (View Source),
@@ -707,7 +732,7 @@ for (const [name, text] of [['index.html', out], ['app.js', appCode], ['staff.js
 // refuses an inline style the way it refuses an inline handler. The move there went area by area
 // under a ceiling that only came down (1834 on 2026-09-28).
 const STYLE_ATTRS_MAX = 0;
-const styleAttrs = [out, appCode, staffAll].reduce((n, text) => n + (text.match(/[\s`'"(+]style=/g) || []).length + (text.match(/setAttribute\(\s*['"]style['"]/g) || []).length, 0);
+const styleAttrs = [out, appCode, staffAll, ...Object.values(riderParts)].reduce((n, text) => n + (text.match(/[\s`'"(+]style=/g) || []).length + (text.match(/setAttribute\(\s*['"]style['"]/g) || []).length, 0);
 if (styleAttrs > STYLE_ATTRS_MAX) throw new Error(`build: the page writes ${styleAttrs} inline style(s), which the policy (style-src without 'unsafe-inline') would refuse - write a class, or data-cssv for a run-time value, instead of style="..." or setAttribute('style')`);
 const inlineHashes = (html) => [...html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)]
   // Hash every block the browser runs: no type, or type text/javascript or module (quoted or not); a data block
@@ -779,7 +804,7 @@ const reEsc = (x) => x.replace(/[.*+?^$(){}|[\]\\/]/g, '\\$&');
 const LAZY_RE = new RegExp(reEsc(LAZY_START) + '[\\s\\S]*?' + reEsc(LAZY_END));
 headers = LAZY_RE.test(headers) ? headers.replace(LAZY_RE, lazyBlock) : headers.replace(/^(\/rider-parts\/\*\n(  [^\n]*\n)+)/m, (m) => `${m}${lazyBlock}`);
 if (!headers.includes(lazyBlock)) throw new Error('build: could not write the hash-named lazy modules\' cache rules into _headers');
-if (headers !== headersBefore) await writeFile(headersUrl, headers);
+if (headers !== headersBefore) await put(headersUrl, headers);
 
 // ── The customer system keeps its colours in its tokens (scripts/split-staff.mjs) ─────────────
 {
@@ -829,5 +854,6 @@ if (budget.over.length) {
   throw new Error(`build: over the size budget - ${budget.over.map((r) => `${r.half} half ${r.kb.toFixed(1)} KB gzipped > ${r.limitKb} KB`).join(', ')}. Trim what grew, or raise the budget deliberately (SIZE_BUDGET_*_KB, or the defaults in scripts/split-staff.mjs) and say why in the commit.`);
 }
 
+await flushOut();
 await writeFile(new URL('../index.html', import.meta.url), out);
 console.log(`built index.html: ${out.length} bytes + app.js ${appCode.length} bytes (${(shrink * 100).toFixed(1)}% smaller than the source, app.js v=${appHash}, app.css v=${appCssHash}, ${hashes.length} inline scripts in the policy)`);

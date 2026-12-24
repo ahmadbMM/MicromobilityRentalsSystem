@@ -76,6 +76,57 @@ const LEGACY_AR = {
   // GeoNames names the emirate or a newer district, not the city.
   'Sharjah': 'الشارقة', 'Seeb': 'السيب', 'Umm Salal': 'أم صلال',
 };
+// Arabic for towns GeoNames gives none (full review 2026-12-22: 48 of 154 Saudi towns showed in Latin letters in the
+// Arabic city list). By country, then the English name the list shows. Left out on purpose: At Tubi and King Abdullah
+// City (no sure name) and Turabah (Turubah is already تربة, and two rows reading تربة could not be told apart).
+const EXTRA_AR = {
+  SA: {
+    "Ad Dawadimi": 'الدوادمي',
+    Afif: 'عفيف',
+    "Al 'Aqiq": 'العقيق',
+    "Al Battaliyah": 'البطالية',
+    "Al Haql": 'حقل',
+    "Al Hulwah": 'الحلوة',
+    "Al Jaradiyah": 'الجرادية',
+    "Al Ju'aymah": 'الجعيمة',
+    "Al Khafji": 'الخفجي',
+    "Al Khurmah": 'الخرمة',
+    "Al Lith": 'الليث',
+    "Al Majaridah": 'المجاردة',
+    "Al Markaz": 'المركز',
+    "Al Mindak": 'المندق',
+    "Al Munayzilah": 'المنيزلة',
+    "Al Muwayh": 'المويه',
+    "Al Qarah": 'القارة',
+    "Al Qurayn": 'القرين',
+    "Ar Rayn": 'الرين',
+    "As Saffaniyah": 'السفانية',
+    "As Sulayyil": 'السليل',
+    "Ash Shamli": 'الشملي',
+    "Badr Hunayn": 'بدر',
+    Bariq: 'بارق',
+    Farasan: 'فرسان',
+    "Hawtah Bani Tamim": 'حوطة بني تميم',
+    Julayjilah: 'الجليجلة',
+    Khulays: 'خليص',
+    "King Faisal Military City": 'مدينة الملك فيصل العسكرية',
+    Layla: 'ليلى',
+    "Mahd adh Dhahab": 'مهد الذهب',
+    Mulayjah: 'مليجة',
+    Qaisumah: 'القيصومة',
+    Rabigh: 'رابغ',
+    Rahimah: 'رحيمة',
+    Samitah: 'صامطة',
+    Sultanah: 'سلطانة',
+    Suwayr: 'صوير',
+    Tabalah: 'تبالة',
+    Tanumah: 'تنومة',
+    "Tayma'": 'تيماء',
+    Thuwal: 'ثول',
+    Turayf: 'طريف',
+    "Umm as Sahik": 'أم الساهك',
+  },
+};
 // Legacy names GeoNames does not list under any spelling: the place each one meant.
 const LEGACY_ALIAS = { 'Farwaniya': 'Al Farwaniyah', 'Umm Salal': 'Umm Salal Muhammad', 'Hodeidah': 'Al Hudaydah' };
 // The home market gets every town of 1,000 people or more; everywhere else, every city of
@@ -149,8 +200,9 @@ function englishName(p) {
 }
 const arabicName = (id) => tidyAr(best(id, 'ar', isArabic));
 const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180)) * 111;
-// Consonants only, so Turaif and Turayf, Unaizah and Unayzah come out the same.
-const skeleton = (s) => fold(s).replace(/y/g, 'i').replace(/[aeiou]/g, '');
+// Consonants only, so Turaif and Turayf, Unaizah and Unayzah come out the same; without a leading article, so Jubail and
+// Al Jubayl do too (full review 2026-12-22: both were listed).
+const skeleton = (s) => fold(String(s).replace(/^(?:al|el|ad|ar|as|ash|at|an|az|adh|ath)[ -]+/i, '')).replace(/y/g, 'i').replace(/[aeiou]/g, '');
 
 // ── One country ───────────────────────────────────────────────────────────────
 function build(cc, country) {
@@ -159,7 +211,8 @@ function build(cc, country) {
   const byId = new Map();
   for (const p of rows) {
     if (SKIP_FEATURES.has(p.feature) || SKIP_IDS.has(p.id)) continue;
-    byId.set(p.id, { ...p, en: englishName(p), ar: arabicName(p.id), legacy: false });
+    const en = englishName(p);
+    byId.set(p.id, { ...p, en, ar: arabicName(p.id) || (EXTRA_AR[cc] || {})[en] || '', legacy: false });
   }
   // A legacy name claims the largest place that answers to it, from the wider file if need
   // be (Lusail and Byblos are under 15,000). No match at all still keeps the name.
@@ -203,7 +256,7 @@ function build(cc, country) {
       const region = admin1.get(`${cc}.${p.admin1}`);
       if (!region) { out.push(p); continue; }   // nothing to tell it apart by; the dedupe below keeps the bigger
       const regionAr = arabicName(region.id);
-      out.push({ ...p, en: `${p.en}, ${tidy(region.name)}`, ar: p.ar && regionAr ? `${p.ar}، ${regionAr}` : '' });
+      out.push({ ...p, en: `${p.en}, ${tidy(region.name)}`, ar: p.ar ? (regionAr ? `${p.ar}، ${regionAr}` : p.ar) : '' }); // a town's own Arabic stays when its region has none
     }
   }
   // Still possible after the suffix: two unregioned namesakes. First one wins.
@@ -223,6 +276,8 @@ for (const [cc, country] of COUNTRIES) {
   if (!list.length) thin.push(country);
   total += list.length;
   withAr += list.filter((x) => x[1]).length;
+  const noAr = list.filter((x) => !x[1]);
+  if (noAr.length) console.log(`build-cities: ${cc} ${noAr.length} of ${list.length} without Arabic${FINE_GRAINED.has(cc) ? ` - WARNING, the home market (add them to EXTRA_AR): ${noAr.map((x) => x[0]).join(', ')}` : ''}`);
   await writeFile(new URL(`${cc.toLowerCase()}.json`, outDir), JSON.stringify(list));
 }
 console.log(`build-cities: ${COUNTRIES.length} countries, ${total} cities (${withAr} with Arabic) -> cities/`);

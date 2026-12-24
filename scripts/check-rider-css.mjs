@@ -19,7 +19,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cssTokens, splitSelectors } from './split-staff.mjs';
-import { staffRuleTest, declarations } from './check-staff-css.mjs';
+import { staffRuleTest, declarations, forgive, baselineRows, atChain } from './check-staff-css.mjs';
 
 const GROUP = /^@(?:media|supports|layer|container|document)\b/i;
 const noVars = (v) => { let s = v; for (let k = 0; k < 10 && /var\(/.test(s); k++) s = s.replace(/var\((?:[^()]|\([^()]*\))*\)/g, 'TOKEN'); return s; };
@@ -28,6 +28,17 @@ const FS_CALC = /calc\(\s*(\d*\.?\d+)\s*\*\s*var\(--fs-u(?:,[^()]*)?\)\s*\)/g;
 // The last compound of a selector names a control a rider taps (a pseudo-element is drawn, not tapped).
 const CONTROL = /(?:^|[^\w-])button\b|\.btn(?:-[\w-]+)?\b|[\w-]-btn\b|\[role="?button|[\w-]-tab\b|\.tab\b|[\w-]-chip\b|[\w-]-step\b|[\w-]-tick\b/;
 const lastCompound = (sel) => sel.replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '()').split(/\s+|>|\+|~/).filter(Boolean).pop() || '';
+
+// A length as px at the default text size (16px to the rem and the em), or NaN when it cannot be told (auto, a %, a
+// var() with no fallback). Not only a literal px (full review 2026-12-22: 2rem, calc(34 * var(--fs-u)) and
+// var(--h, 36px) passed unjudged): calc(N * var(--fs-u)) is N px, a var() is read as its fallback.
+export function pxOf(raw) {
+  let v = String(raw).trim().replace(FS_CALC, (_, n) => `${n}px`);
+  for (let k = 0; k < 10 && /var\(/.test(v); k++) v = v.replace(/var\(\s*--[\w-]+\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g, (_, fb) => (fb ? fb.trim() : 'X'));
+  for (let k = 0; k < 5; k++) v = v.replace(/^calc\(\s*(.*?)\s*\)$/, '$1');
+  const m = /^(\d*\.?\d+)(px|rem|em)$/.exec(v);
+  return m ? Number(m[1]) * (m[2] === 'px' ? 1 : 16) : NaN;
+}
 
 /** What is wrong with one declaration of a rider rule `sel`, or '' when nothing is. */
 export function badRiderDecl(prop, value, sel = '') {
@@ -41,9 +52,9 @@ export function badRiderDecl(prop, value, sel = '') {
     for (const m of noVars(raw).matchAll(/(-?\d*\.?\d+)(px|rem|em)\b/g)) if (Number(m[1]) !== 0) return 'raw radius';
     return '';
   }
-  if ((prop === 'height' || prop === 'min-height') && sel && !/::/.test(lastCompound(sel)) && CONTROL.test(lastCompound(sel))) {
-    const m = /^(\d*\.?\d+)px$/.exec(raw);
-    if (m && Number(m[1]) > 0 && Number(m[1]) < 44) return 'tap target under 44px';
+  if (/^(?:min-|max-)?(?:height|block-size)$/.test(prop) && sel && !/::/.test(lastCompound(sel)) && CONTROL.test(lastCompound(sel))) {
+    const px = pxOf(raw);
+    if (px > 0 && px < 44) return 'tap target under 44px';
   }
   return '';
 }
@@ -51,7 +62,7 @@ export function badRiderDecl(prop, value, sel = '') {
 /** Walk the rules the rider's page can match: [{sel, prop, value, why}] for each declaration badRiderDecl refuses. */
 export function riderCssOffenders(css, isStaffSel) {
   const out = [];
-  (function walk(text) {
+  (function walk(text, at) {
     for (const t of cssTokens(text)) {
       if (t.kind === 'rule') {
         const sels = splitSelectors(t.prelude);
@@ -59,11 +70,11 @@ export function riderCssOffenders(css, isStaffSel) {
         const sel = t.prelude.replace(/\s+/g, ' ').trim();
         for (const { prop, value } of declarations(t.body)) {
           const why = sels.map((s) => isStaffSel(s) ? '' : badRiderDecl(prop, value, s)).find(Boolean) || '';
-          if (why) out.push({ sel, prop, value: val(value), why });
+          if (why) out.push({ sel, prop, value: val(value), why, at });
         }
-      } else if (t.kind === 'at' && t.body !== null && GROUP.test(t.prelude)) walk(t.body);
+      } else if (t.kind === 'at' && t.body !== null && GROUP.test(t.prelude)) walk(t.body, atChain(at, t.prelude));
     }
-  })(css);
+  })(css, '');
   return out;
 }
 
@@ -75,15 +86,7 @@ export function selCovers(sel, entry) {
   return sel === entry || sel.split(',').map((x) => x.trim()).includes(entry.trim());
 }
 export function checkRiderCss(css, customerText, staffText, allow) {
-  const all = riderCssOffenders(css, staffRuleTest(customerText, staffText));
-  const used = new Set();
-  const offenders = all.filter((o) => {
-    let i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && o.sel === a.sel);
-    if (i < 0) i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && selCovers(o.sel, a.sel));
-    if (i >= 0) { used.add(i); return false; }
-    return true;
-  });
-  return { offenders, stale: allow.filter((_, i) => !used.has(i)), allowed: used.size };
+  return forgive(riderCssOffenders(css, staffRuleTest(customerText, staffText)), allow); // a baseline entry pins one rule (check-staff-css.mjs)
 }
 
 export const ALLOW_URL = new URL('./rider-css-allow.json', import.meta.url);
@@ -91,7 +94,7 @@ export const BASELINE_URL = new URL('./rider-css-baseline.json', import.meta.url
 export function loadRiderAllow(baseline = BASELINE_URL) {
   const list = JSON.parse(readFileSync(ALLOW_URL, 'utf8'));
   for (const a of list) if (!a.sel || !a.prop || !a.value || !a.why) throw new Error(`rider-css-allow.json: every entry names sel, prop, value and why: ${JSON.stringify(a)}`);
-  if (baseline) list.push(...JSON.parse(readFileSync(baseline, 'utf8')).map((b) => ({ ...b, why: 'Written before the token sweep of 2026-12-08, which left it as it was.' })));
+  if (baseline) list.push(...JSON.parse(readFileSync(baseline, 'utf8')).map((b) => ({ ...b, why: 'Written before the token sweep of 2026-12-08, which left it as it was.', base: true })));
   return list;
 }
 
@@ -99,12 +102,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = new URL('../', import.meta.url);
   const rd = (p) => readFileSync(new URL(p, root), 'utf8');
   const dir = (d) => { try { return readdirSync(new URL(d, root)).filter((f) => f.endsWith('.js')).map((f) => rd(d + f)).join('\n'); } catch { return ''; } };
-  const css = rd('styles.css'), cust = rd('index.html') + '\n' + rd('app.js') + '\n' + rd('rider-survey.js') + '\n' + dir('rider-parts/'), staff = rd('staff.js') + '\n' + dir('staff-parts/');
+  const css = rd('styles.css'), cust = rd('index.html') + '\n' + rd('app.js') + '\n' + (await import('./assemble-dist.mjs')).FILES.filter((f) => f.endsWith('.js') && !['app.js', 'staff.js', 'service-worker.js', 'staff-results.js'].includes(f)).map(rd).join('\n') + '\n' + dir('rider-parts/'), staff = rd('staff.js') + '\n' + dir('staff-parts/');
   if (process.argv.includes('--write-baseline')) {
-    const own = loadRiderAllow(null);
-    const rest = riderCssOffenders(css, staffRuleTest(cust, staff)).filter((o) => !own.some((a) => a.prop === o.prop && a.value === o.value && selCovers(o.sel, a.sel)));
-    const seen = new Set(), rows = [];
-    for (const o of rest) { const k = JSON.stringify([o.sel, o.prop, o.value]); if (!seen.has(k)) { seen.add(k); rows.push({ sel: o.sel, prop: o.prop, value: o.value }); } }
+    const rows = baselineRows(riderCssOffenders(css, staffRuleTest(cust, staff)), loadRiderAllow(null));
     writeFileSync(BASELINE_URL, '[\n' + rows.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n]\n');
     console.log(`check-rider-css: wrote ${rows.length} baseline entr(ies)`);
   }

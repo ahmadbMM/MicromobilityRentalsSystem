@@ -27,6 +27,9 @@ const RPCS = {
 };
 const QUERY_OK = /^[A-Za-z0-9_.,:*()=&%!"'+\- ]{0,1500}$/;
 
+// Every upstream ask has a time limit (full review 2026-12-22): a slow service ends as an error answer, not a hang.
+const fetchT = (url, init) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(8000) });
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const u = new URL(request.url);
@@ -59,8 +62,8 @@ export async function onRequestGet(context) {
       Accept: one ? 'application/vnd.pgrst.object+json' : 'application/json',
     };
     r = isRpc
-      ? await fetch(`${SUPA}/rest/v1/rpc/${name}`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}' })
-      : await fetch(`${SUPA}/rest/v1/${name}${query ? '?' + query : ''}`, { headers });
+      ? await fetchT(`${SUPA}/rest/v1/rpc/${name}`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}' })
+      : await fetchT(`${SUPA}/rest/v1/${name}${query ? '?' + query : ''}`, { headers });
   } catch { return no(502); }
   if (r.status !== 200) return no(502);
   const body = await r.arrayBuffer();

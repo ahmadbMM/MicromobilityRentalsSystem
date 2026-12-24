@@ -746,7 +746,7 @@ async function _rxImpGo() {
   if (!m) { I.err = _rxT('impBad'); _rxDraw(); return; }
   I.busy = true; I.err = ''; I.got = null; _rxDraw();
   let data = null;
-  try { const tok = _rxD().token ? await _rxD().token() : null; const res = await fetch('/api/results-import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ staffToken: tok, event: m[1] }) }); data = await res.json(); } catch (_) { data = null; }
+  try { const tok = _rxD().token ? await _rxD().token() : null; const res = await fetch('/api/results-import', { method: 'POST', signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ staffToken: tok, event: m[1] }) }); data = await res.json(); } catch (_) { data = null; }
   if (_rxM() !== M) return; I.busy = false;
   // a race cut short by the reader's caps is not offered: saved, its missing finishers would have no result and move every place
   if (data && data.ok && data.truncated) { I.err = _rxT('impCut'); _rxDraw(); return; }

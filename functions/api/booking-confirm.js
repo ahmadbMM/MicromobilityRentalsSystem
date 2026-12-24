@@ -5,6 +5,9 @@
 // Abuse-safe: it does NOT trust a client-supplied email. It re-reads the booking
 // through the my_bookings RPC using the caller's own customer id + session token, so
 // it only ever emails the address stored on a booking the caller actually owns.
+// Every upstream ask has a time limit (full review 2026-12-22): a slow service ends as an error answer, not a hang.
+const fetchT = (url, init) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(8000) });
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   // No email to riders for now (owner rule, 2026-11-08), even when Brevo keys are set.
@@ -24,7 +27,7 @@ export async function onRequestPost(context) {
   if (!ANON) return json({ ok: false, error: 'no anon key' }, 500);
 
   // Verify ownership + fetch the real booking via the token-checked RPC.
-  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings?id=eq.${encodeURIComponent(String(bookingId))}`, { // this booking only, not the rider's whole history
+  const rpc = await fetchT(`${SUPA}/rest/v1/rpc/my_bookings?id=eq.${encodeURIComponent(String(bookingId))}`, { // this booking only, not the rider's whole history
     method: 'POST',
     headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_id: customerId, p_token: token }),
@@ -37,7 +40,7 @@ export async function onRequestPost(context) {
   if (/-ah(-|$)/.test(String(b.session_id || '')) && !b.paid) return json({ ok: true, skipped: true });
 
   const when = `${b.session_day || ''} ${b.session_date || ''}`.trim();
-  const send = await fetch('https://api.brevo.com/v3/smtp/email', {
+  const send = await fetchT('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({

@@ -35,6 +35,26 @@ test.describe('the build checks', () => {
       expect(got, f).toEqual([true, true, false, false, false]);
     }
   });
+  // Full review 2026-12-22: a control sized in rem, by calc() on --fs-u or by a var() with a px fallback, or capped by
+  // max-height, was never judged; one baseline entry forgave any number of rules, in any @media or comma-joined.
+  test('a control\'s height is read in any unit; a baseline entry pins its one rule, the allow-list stays loose', () => {
+    const cases: [string, string, string, boolean][] = [
+      ['height', '2rem', '.xp-chip', true], ['min-height', 'calc(34 * var(--fs-u))', '.rs-tab', true], ['height', 'var(--h,36px)', '.bk-step', true],
+      ['max-height', '36px', '.cal-btn', true], ['min-height', '2.75rem', '.rs-tab', false], ['height', 'var(--h)', '.bk-step', false], ['height', 'auto', '.bk-step', false],
+    ];
+    const got = JSON.parse(run('check-rider-css.mjs', `console.log(JSON.stringify(${JSON.stringify(cases)}.map(([p, v, s]) => m.badRiderDecl(p, v, s) !== '')))`));
+    expect(got).toEqual(cases.map((c) => c[3]));
+    const o = (sel: string, at = '') => ({ sel, prop: 'border-radius', value: '10px', at });
+    const base = { sel: '.sto-card', prop: 'border-radius', value: '10px', why: 'x', base: true };
+    const allow = { sel: '.sto-card', prop: 'border-radius', value: '10px', why: 'x' };
+    const left = (all: object[], list: object[]) => JSON.parse(run('check-staff-css.mjs', `const r = m.forgive(${JSON.stringify(all)}, ${JSON.stringify(list)}); console.log(JSON.stringify([r.offenders.length, r.stale.length]))`));
+    expect(left([o('.sto-card')], [base])).toEqual([0, 0]);
+    expect(left([o('.sto-card'), o('.sto-card')], [base])).toEqual([1, 0]); // a second rule repeating it
+    expect(left([o('.sto-card', '@media (max-width:600px)')], [base])).toEqual([1, 1]); // the same rule in an @media
+    expect(left([o('.x, .sto-card')], [base])).toEqual([1, 1]); // a new selector comma-joined to it
+    expect(left([o('.sto-card'), o('.sto-card')], [{ ...base, n: 2 }])).toEqual([0, 0]);
+    expect(left([o('.sto-card'), o('.x, .sto-card', '@media (x)')], [allow])).toEqual([0, 0]);
+  });
   test('styles.css as it stands: no rider offender, no stale entry, and every exception gives its reason', () => {
     const out = execFileSync(process.execPath, ['scripts/check-rider-css.mjs'], { encoding: 'utf8' });
     expect(out).toMatch(/check-rider-css: 0 offender\(s\), 0 stale allow-list entr\(ies\), \d+ allowed/);

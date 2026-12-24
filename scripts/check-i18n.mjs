@@ -266,6 +266,51 @@ function readKeyArg(node) {
   }
 }
 
+// The hand-written lazy modules shipped beside app.js (member-hub.js, rider-updates.js, ...) call the same global t()
+// (full review 2026-12-22: rider-updates.js asked for 'tabReserve', which exists nowhere, and the Updates page printed
+// it). Their literal t('key') calls, and the values of a key map read through t(map[k]) (INB_TO), must name an `en`
+// key too. They do not count towards the unused-key report. A module that binds its own `t` anywhere is not read.
+{
+  const { FILES } = await import('./assemble-dist.mjs');
+  const GEN = new Set(['app.js', 'staff.js', 'service-worker.js']);
+  const sideMissing = [];
+  for (const f of FILES.filter((x) => x.endsWith('.js') && !GEN.has(x))) {
+    const file = new URL(`../${f}`, import.meta.url);
+    if (!existsSync(file)) continue;
+    let tree;
+    try { tree = acorn.parse(readFileSync(file, 'utf8'), { ecmaVersion: 'latest', sourceType: 'script' }); } catch (e) {
+      failed = true; console.error(`check-i18n: ${f} does not parse: ${e.message}`); continue;
+    }
+    let ownT = false;
+    const calls = [], maps = new Map(), mapUses = new Set();
+    (function walk(node) {
+      if ((node.type === 'VariableDeclarator' || node.type === 'FunctionDeclaration') && node.id && node.id.type === 'Identifier' && node.id.name === 't') ownT = true;
+      if (/Function/.test(node.type) && (node.params || []).some((q) => q.type === 'Identifier' && q.name === 't')) ownT = true;
+      if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier' && node.init && node.init.type === 'ObjectExpression') {
+        maps.set(node.id.name, node.init.properties.filter((q) => q.type === 'Property' && q.value.type === 'Literal' && typeof q.value.value === 'string').map((q) => q.value.value));
+      }
+      if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 't' && node.arguments.length) {
+        const a = node.arguments[0];
+        if (a.type === 'Literal' && typeof a.value === 'string' && a.value) calls.push(a.value);
+        else if (a.type === 'MemberExpression' && a.computed && a.object.type === 'Identifier') mapUses.add(a.object.name);
+      }
+      for (const k of Object.keys(node)) {
+        if (k === 'type' || k === 'start' || k === 'end') continue;
+        const v = node[k];
+        if (Array.isArray(v)) { for (const c of v) if (c && typeof c.type === 'string') walk(c); }
+        else if (v && typeof v.type === 'string') walk(v);
+      }
+    })(tree);
+    if (ownT) continue;
+    for (const m of mapUses) for (const k of maps.get(m) || []) calls.push(k);
+    for (const k of calls) if (!(k in en)) sideMissing.push(`${k} (${f})`);
+  }
+  if (sideMissing.length) {
+    failed = true;
+    console.error(`check-i18n: ${sideMissing.length} key(s) the hand-written modules ask t() for are not defined in en (t() would print the key itself): ${[...new Set(sideMissing)].sort().join(', ')}`);
+  }
+}
+
 const undefinedKeys = [...used.keys()].filter((k) => !(k in en)).sort();
 if (undefinedKeys.length) {
   failed = true;

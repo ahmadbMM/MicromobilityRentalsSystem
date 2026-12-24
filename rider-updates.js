@@ -28,7 +28,7 @@ function _inbMine() { const c = _inbCust(), h = S._inbList; return c && h && h.i
 // ── Where a row leads ─────────────────────────────────────────────────────────────────────────────
 // One of the app's own pages ('register', 'myrides', 'account', 'rsec' (Results) and 'members' for a member), a freed waitlist place's
 // claim ('claim', the pop-up /?claim= opens), the volunteer portal ('vol', a new tab), or nowhere ('').
-const INB_TO = { register: 'tabReserve', myrides: 'tabMyRides', account: 'tabAccount', members: 'mbTitle', vol: 'accVolTitle', rsec: 'tabResults' };
+const INB_TO = { register: 'homeBtn', myrides: 'tabMyRides', account: 'tabAccount', members: 'mbTitle', vol: 'accVolTitle', rsec: 'tabResults' };
 function _inbWhere(url) {
   try {
     const s = String(url || ''); if (!s) return '';

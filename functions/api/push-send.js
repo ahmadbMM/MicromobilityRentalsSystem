@@ -32,6 +32,9 @@ const PUSH_WINDOW_MIN = 10;
 const STORE_URL = /^\/store\/order\/(\d{1,9})\?k=([0-9a-f]{32})$/;
 const webOrigin = (supa) => (/jkfhiszcnuvoftvkzaye/.test(String(supa || '')) ? 'https://staging.micromobility.sa' : 'https://micromobility.sa');
 
+// Every upstream ask has a time limit (full review 2026-12-22): a slow service ends as an error answer, not a hang.
+const fetchT = (url, init) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(8000) });
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const PUB = env.VAPID_PUBLIC_KEY, PRIV = env.VAPID_PRIVATE_KEY;
@@ -62,7 +65,7 @@ export async function onRequestPost(context) {
   // also lets in the view-only Owner role and the scan-only Door role, and a push is a write to a rider (bug hunt
   // 2026-11-18). The staff pushes are the Bookings ones (a place moved up, a freed place offered), so the test is
   // _staff_mod('queue', true), the one the database holds those writes to.
-  const who = await fetch(`${SUPA}/rest/v1/rpc/_staff_mod`, {
+  const who = await fetchT(`${SUPA}/rest/v1/rpc/_staff_mod`, {
     method: 'POST',
     headers: { apikey: ANON, Authorization: `Bearer ${staffToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_mod: store ? 'store' : 'queue', p_edit: true }), // a store order's status: the staff who may work the Store
@@ -74,13 +77,13 @@ export async function onRequestPost(context) {
   // the rate limit: a staff account may send PUSH_LIMIT notifications per PUSH_WINDOW_MIN
   // minutes. A counter in this isolate would not do: Workers run many isolates and drop them at
   // will, so the count lives in the database the sends are recorded in.
-  const meRes = await fetch(`${SUPA}/auth/v1/user`, { headers: { apikey: ANON, Authorization: `Bearer ${staffToken}` } });
+  const meRes = await fetchT(`${SUPA}/auth/v1/user`, { headers: { apikey: ANON, Authorization: `Bearer ${staffToken}` } });
   const me = meRes.ok ? await meRes.json().catch(() => null) : null;
   const uid = me && typeof me.id === 'string' ? me.id : '';
   if (!/^[0-9a-f-]{36}$/i.test(uid)) return json({ ok: false, error: 'not staff' }, 403);
   const countUsed = async () => {
     const since = new Date(Date.now() - PUSH_WINDOW_MIN * 60000).toISOString();
-    const countRes = await fetch(
+    const countRes = await fetchT(
       `${SUPA}/rest/v1/staff_actions?user_id=eq.${uid}&action=like.${encodeURIComponent('push:*')}&at_server=gte.${encodeURIComponent(since)}&select=id`,
       { method: 'HEAD', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, Prefer: 'count=exact' } },
     );
@@ -102,7 +105,7 @@ export async function onRequestPost(context) {
   // Community on, so the browser stays subscribed) is not sent one - the hold _push_outbox_gate puts on the database's
   // own 'rides' pushes (20261114000200_push_consent). Service-role reads: neither table is readable with the anon key.
   // A store order's notification is not about rides: the order's own switch above decides it.
-  const prefsRes = await fetch(
+  const prefsRes = await fetchT(
     `${SUPA}/rest/v1/push_prefs?customer_id=eq.${encodeURIComponent(customerId)}&select=rides`,
     { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } },
   );
@@ -111,7 +114,7 @@ export async function onRequestPost(context) {
   if (!Array.isArray(prefs)) return json({ ok: false, error: 'lookup failed' }, 502);
   if (!store && prefs[0] && prefs[0].rides === false) return json({ ok: true, sent: 0, reason: 'rides off' });
   // A browser that failed three times is skipped, as the gate skips it.
-  const subsRes = await fetch(
+  const subsRes = await fetchT(
     `${SUPA}/rest/v1/push_subscriptions?customer_id=eq.${encodeURIComponent(customerId)}&fail_count=lt.3&select=*`,
     { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } },
   );
@@ -121,7 +124,7 @@ export async function onRequestPost(context) {
 
   const origin = store ? webOrigin(SUPA) : SITE_ORIGIN;
   // The record first: a send that is not on record is not sent.
-  const logRes = await fetch(`${SUPA}/rest/v1/staff_actions?select=id`, {
+  const logRes = await fetchT(`${SUPA}/rest/v1/staff_actions?select=id`, {
     method: 'POST',
     headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
     body: JSON.stringify({
@@ -137,7 +140,7 @@ export async function onRequestPost(context) {
   if (!Number.isFinite(usedNow) || usedNow > PUSH_LIMIT) {
     const mine = await logRes.json().catch(() => null);
     const id = Array.isArray(mine) && mine[0] && mine[0].id != null ? mine[0].id : null;
-    if (id != null) await fetch(`${SUPA}/rest/v1/staff_actions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } }).catch(() => {}); // fire-and-forget: a row left behind only counts against this account
+    if (id != null) await fetchT(`${SUPA}/rest/v1/staff_actions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } }).catch(() => {}); // fire-and-forget: a row left behind only counts against this account
     return Number.isFinite(usedNow) ? json({ ok: false, error: 'rate limited', limit: PUSH_LIMIT, minutes: PUSH_WINDOW_MIN }, 429) : json({ ok: false, error: 'rate check failed' }, 503);
   }
   const payload = payloadFor({ title, body: message, url, tag, lang }, origin);
@@ -149,7 +152,7 @@ export async function onRequestPost(context) {
   // future send does pointless work and the failure count is meaningless.
   const dead = results.filter((r) => r.gone).map((r) => r.endpoint);
   if (dead.length) {
-    await Promise.all(dead.map((ep) => fetch(
+    await Promise.all(dead.map((ep) => fetchT(
       `${SUPA}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(ep)}`,
       { method: 'DELETE', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } },
     ).catch(() => {})));
@@ -177,7 +180,7 @@ async function drain(request, env, PUB, PRIV, SERVICE) {
   const SUPA = env.SUPABASE_URL || 'https://qpffkzmsfyilicwcsszz.supabase.co';
   const H = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` };
   let sub = 0; // the subrequests this call has made (DRAIN_SUBREQ_MAX)
-  const call = (url, init) => { sub++; return fetch(url, init); };
+  const call = (url, init) => { sub++; return fetchT(url, init); };
   const listRes = await call(`${SUPA}/rest/v1/push_outbox?sent_at=is.null&order=id.asc&limit=${DRAIN_MAX}&select=*`, { headers: H });
   if (!listRes.ok) return json({ ok: false, error: 'lookup failed' }, 502);
   const rows = await listRes.json().catch(() => []);
@@ -269,12 +272,12 @@ function sameText(a, b) {
 async function storeAsked(supa, service, customerId, no, key) {
   const h = { headers: { apikey: service, Authorization: `Bearer ${service}` } };
   try {
-    const o = await fetch(`${supa}/rest/v1/store_orders?no=eq.${encodeURIComponent(no)}&track_key=eq.${encodeURIComponent(key)}&select=id`, h);
+    const o = await fetchT(`${supa}/rest/v1/store_orders?no=eq.${encodeURIComponent(no)}&track_key=eq.${encodeURIComponent(key)}&select=id`, h);
     if (!o.ok) return null;
     const rows = await o.json().catch(() => null);
     if (!Array.isArray(rows)) return null;
     if (!rows[0] || !rows[0].id) return false;
-    const a = await fetch(`${supa}/rest/v1/store_after_push?order_id=eq.${encodeURIComponent(rows[0].id)}&customer_id=eq.${encodeURIComponent(customerId)}&select=order_id`, h);
+    const a = await fetchT(`${supa}/rest/v1/store_after_push?order_id=eq.${encodeURIComponent(rows[0].id)}&customer_id=eq.${encodeURIComponent(customerId)}&select=order_id`, h);
     if (!a.ok) return null;
     const got = await a.json().catch(() => null);
     return Array.isArray(got) ? got.length > 0 : null;
@@ -354,7 +357,7 @@ async function sendOne(sub, payload, vapidPub, vapidPriv, env) {
     const jwt = await vapidJwt(audience, vapidPriv, env.VAPID_SUBJECT || 'mailto:info@micromobility.sa');
     const encrypted = await encryptPayload(payload, sub.p256dh, sub.auth);
 
-    const res = await fetch(endpoint, {
+    const res = await fetchT(endpoint, {
       method: 'POST',
       headers: {
         TTL: '86400', // a day: a waitlist promotion is worth delivering to a phone that was off

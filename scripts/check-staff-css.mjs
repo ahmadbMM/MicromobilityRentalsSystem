@@ -19,6 +19,10 @@
 // scripts/staff-css-baseline.json, in the same form: a list that only shrinks (an entry whose rule changes no longer
 // matches and fails as stale; take it out, and the changed rule then has to use a token). Write it again with
 // `node scripts/check-staff-css.mjs --write-baseline` only when a merge renamed selectors, never to let a new rule in.
+// A baseline entry pins one rule (full review 2026-12-22: one entry forgave any number of rules, in any @media, and any
+// rule a new selector was comma-joined to): its whole selector, its group ("at", the @media / @supports preludes around
+// it, absent at the top level) and how many such declarations there are ("n", absent for one). The hand-written
+// allow-list keeps its looser match (one comma part, any group, any count).
 //
 // Usage: node scripts/check-staff-css.mjs [--stats]   (reads the built index.html, app.js, staff.js and staff-parts/;
 // exit 1 on any offender). The build runs it on the texts it has just built (build-html.mjs).
@@ -96,19 +100,21 @@ export function badDecl(prop, value) {
 /** Walk the staff-only rules of `css`: [{sel, prop, value, why}] for each declaration badDecl refuses. */
 export function staffCssOffenders(css, isStaffSel) {
   const out = [];
-  (function walk(text) {
+  (function walk(text, at) {
     for (const t of cssTokens(text)) {
       if (t.kind === 'rule') {
         if (!splitSelectors(t.prelude).every(isStaffSel)) continue;
         for (const { prop, value } of declarations(t.body)) {
           const why = badDecl(prop, value);
-          if (why) out.push({ sel: t.prelude.replace(/\s+/g, ' ').trim(), prop, value: val(value), why });
+          if (why) out.push({ sel: t.prelude.replace(/\s+/g, ' ').trim(), prop, value: val(value), why, at });
         }
-      } else if (t.kind === 'at' && t.body !== null && GROUP.test(t.prelude)) walk(t.body);
+      } else if (t.kind === 'at' && t.body !== null && GROUP.test(t.prelude)) walk(t.body, atChain(at, t.prelude));
     }
-  })(css);
+  })(css, '');
   return out;
 }
+/** The groups a rule sits in, outermost first: "@media (max-width:600px)", "@supports (x) | @media (y)". */
+export const atChain = (at, prelude) => (at ? at + ' | ' : '') + prelude.replace(/\s+/g, ' ').trim();
 
 /** The offenders the allow-list does not name, and the allow-list entries that name nothing. */
 // An entry names an offending rule when it is the rule's whole selector or one of its comma-separated selectors. A
@@ -118,24 +124,43 @@ export function selCovers(sel, entry) {
   return sel === entry || sel.split(',').map((x) => x.trim()).includes(entry.trim());
 }
 export function checkStaffCss(css, customerText, staffText, allow) {
-  const all = staffCssOffenders(css, staffRuleTest(customerText, staffText));
-  const used = new Set();
+  return forgive(staffCssOffenders(css, staffRuleTest(customerText, staffText)), allow);
+}
+/**
+ * The offenders no entry forgives, and the entries that forgave less than they name. A baseline entry (base: true)
+ * forgives only its own rule: the same whole selector, group and declaration, at most n times (1 when absent). An
+ * allow-list entry forgives the rule it names whole or by one comma part, in any group, any number of times.
+ */
+export function forgive(all, allow) {
+  const used = new Map();
+  const same = (a, o) => a.prop === o.prop && a.value === o.value;
   const offenders = all.filter((o) => {
+    let i = allow.findIndex((a, k) => a.base && same(a, o) && a.sel === o.sel && (a.at || '') === (o.at || '') && (used.get(k) || 0) < (a.n || 1));
     // the entry naming the whole selector first, so a shorter entry that is a piece of it does not take its place
-    let i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && o.sel === a.sel);
-    if (i < 0) i = allow.findIndex((a) => a.prop === o.prop && a.value === o.value && selCovers(o.sel, a.sel));
-    if (i >= 0) { used.add(i); return false; }
+    if (i < 0) i = allow.findIndex((a) => !a.base && same(a, o) && o.sel === a.sel);
+    if (i < 0) i = allow.findIndex((a) => !a.base && same(a, o) && selCovers(o.sel, a.sel));
+    if (i >= 0) { used.set(i, (used.get(i) || 0) + 1); return false; }
     return true;
   });
-  const stale = allow.filter((_, i) => !used.has(i));
+  const stale = allow.filter((a, i) => (used.get(i) || 0) < (a.base ? a.n || 1 : 1));
   return { offenders, stale, allowed: used.size };
+}
+/** The baseline rows for the offenders the hand-written list does not forgive: one per rule and group, with its count. */
+export function baselineRows(all, own) {
+  const rest = forgive(all, own).offenders, rows = new Map();
+  for (const o of rest) {
+    const k = JSON.stringify([o.sel, o.prop, o.value, o.at || '']);
+    const r = rows.get(k);
+    if (r) r.n = (r.n || 1) + 1; else rows.set(k, { sel: o.sel, prop: o.prop, value: o.value, ...(o.at ? { at: o.at } : {}) });
+  }
+  return [...rows.values()];
 }
 
 export const BASELINE_URL = new URL('./staff-css-baseline.json', import.meta.url);
 export const BASELINE_WHY = 'Written before the token sweep of 2026-12-08, which left it as it was: move it onto a token when the rule is next touched.';
 export function loadAllow(url = new URL('./staff-css-allow.json', import.meta.url), baseline = BASELINE_URL) {
   const list = JSON.parse(readFileSync(url, 'utf8'));
-  if (baseline) list.push(...JSON.parse(readFileSync(baseline, 'utf8')).map((b) => ({ ...b, why: b.why || BASELINE_WHY })));
+  if (baseline) list.push(...JSON.parse(readFileSync(baseline, 'utf8')).map((b) => ({ ...b, why: b.why || BASELINE_WHY, base: true })));
   for (const a of list) if (!a.sel || !a.prop || !a.value || !a.why) throw new Error(`staff-css-allow.json: every entry names sel, prop, value and why: ${JSON.stringify(a)}`);
   return list;
 }
@@ -146,7 +171,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const parts = readdirSync(new URL('staff-parts/', root)).filter((f) => f.endsWith('.js')).map((f) => rd('staff-parts/' + f));
   // the rider parts' classes are the customer's, as in the build (build-html.mjs, riderSideText)
   let riderParts = ''; try { riderParts = readdirSync(new URL('rider-parts/', root)).filter((f) => f.endsWith('.js')).map((f) => rd('rider-parts/' + f)).join('\n'); } catch { /* not built yet */ }
-  const css = rd('styles.css'), cust = rd('index.html') + '\n' + rd('app.js') + '\n' + rd('rider-survey.js') + '\n' + riderParts, staff = rd('staff.js') + '\n' + parts.join('\n');
+  const css = rd('styles.css'), cust = rd('index.html') + '\n' + rd('app.js') + '\n' + (await import('./assemble-dist.mjs')).FILES.filter((f) => f.endsWith('.js') && !['app.js', 'staff.js', 'service-worker.js', 'staff-results.js'].includes(f)).map(rd).join('\n') + '\n' + riderParts, staff = rd('staff.js') + '\n' + parts.join('\n');
   if (process.argv.includes('--stats')) {
     const isStaff = staffRuleTest(cust, staff); const n = { size: new Map(), weight: new Map(), radius: new Map() };
     (function walk(text) {
@@ -161,10 +186,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   if (process.argv.includes('--write-baseline')) {
     // the offenders the hand-written allow-list does not name, written as the baseline (see the head of this file)
-    const all = staffCssOffenders(css, staffRuleTest(cust, staff)), own = loadAllow(undefined, null);
-    const rest = all.filter((o) => !own.some((a) => a.prop === o.prop && a.value === o.value && selCovers(o.sel, a.sel)));
-    const seen = new Set(), rows = [];
-    for (const o of rest) { const k = JSON.stringify([o.sel, o.prop, o.value]); if (!seen.has(k)) { seen.add(k); rows.push({ sel: o.sel, prop: o.prop, value: o.value }); } }
+    const rows = baselineRows(staffCssOffenders(css, staffRuleTest(cust, staff)), loadAllow(undefined, null));
     writeFileSync(BASELINE_URL, '[\n' + rows.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n]\n');
     console.log(`check-staff-css: wrote ${rows.length} baseline entr(ies)`);
   }

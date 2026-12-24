@@ -2478,9 +2478,11 @@ test.describe('@build race results', () => {
   test('the import function: staff only, an event of digits only, and nothing but raceresult.com is asked', async () => {
     const real = globalThis.fetch, asked: string[] = [];
     let staffAnswers = ['false', 'true'];
-    globalThis.fetch = (async (u: RequestInfo | URL) => {
+    const gates: string[] = [];
+    globalThis.fetch = (async (u: RequestInfo | URL, init?: RequestInit) => {
       const url = String(u); asked.push(url);
-      if (url.includes('/rpc/is_staff')) return new Response(staffAnswers.shift() || 'true');
+      if (url.includes('/rpc/is_staff')) throw new Error('is_staff lets in the view-only roles');
+      if (url.includes('/rpc/_staff_mod')) { gates.push(String(init?.body)); return new Response(staffAnswers.shift() || 'true'); }
       if (url.endsWith('/results/config?lang=en')) return new Response(JSON.stringify({ key: 'abcdef123456', server: 'my-in-1.raceresult.com', contests: { 1: 'Sprint' }, eventname: 'Race',
         TabConfig: { Lists: [{ Name: 'Result Lists|Age Group', Contest: '1', ID: 'AB12', Mode: '' }, { Name: 'Kids', Contest: '5', ID: 'ZZ', Mode: 'hidden' }] } }));
       if (url.includes('/results/list?')) return new Response(JSON.stringify({ DataFields: ['BIB', 'ID', 'DisplayName', 'TIME'], list: { Fields: [{ Expression: 'DisplayName', Label: 'Name' }] },
@@ -2503,6 +2505,7 @@ test.describe('@build race results', () => {
       const out = asked.filter((x) => !x.startsWith('https://db.test/'));
       expect(out.length).toBe(2);
       expect(out.every((x) => /^https:\/\/my[\w-]*\.raceresult\.com\/437828\/results\//.test(x))).toBe(true);
+      expect(gates.every((g) => g === JSON.stringify({ p_mod: 'community', p_edit: true }))).toBe(true); // the gate the save holds to
       staffAnswers = ['true'];
     } finally { globalThis.fetch = real; }
   });
@@ -2564,7 +2567,7 @@ test.describe('@customer:account race results, the import of a list of every con
     let cfg: Row = {};
     globalThis.fetch = (async (u: RequestInfo | URL) => {
       const url = String(u); asked.push(url);
-      if (url.includes('/rpc/is_staff')) return new Response('true');
+      if (url.includes('/rpc/_staff_mod')) return new Response('true');
       if (url.endsWith('/results/config?lang=en')) return new Response(JSON.stringify(cfg));
       if (url.includes('/results/list?')) {
         const f = new URL(url).searchParams.get('f') || '';
@@ -2594,11 +2597,12 @@ test.describe('@customer:account race results, the import of a list of every con
 test.describe('@customer:account race results, the import\'s limits', () => {
   test('the reader says when it cut the race; a parent group and a loose contest name are handed back; columns stop where rows stop', async () => {
     const real = globalThis.fetch;
-    let cfg: Row = {}, list: Row = {};
+    let cfg: Row = {}, list: Row = {}, failF = '';
     globalThis.fetch = (async (u: RequestInfo | URL) => {
       const url = String(u);
-      if (url.includes('/rpc/is_staff')) return new Response('true');
+      if (url.includes('/rpc/_staff_mod')) return new Response('true');
       if (url.endsWith('/results/config?lang=en')) return new Response(JSON.stringify(cfg));
+      if (failF && (new URL(url).searchParams.get('f') || '').startsWith(failF)) return new Response('busy', { status: 429 });
       if (url.includes('/results/list?')) return new Response(JSON.stringify(list));
       return new Response('{}', { status: 404 });
     }) as typeof fetch;
@@ -2621,6 +2625,13 @@ test.describe('@customer:account race results, the import\'s limits', () => {
       list = { DataFields: ['BIB', 'ID', 'DisplayName', 'TIME'], groupFilters: [{ Type: 1, Value: '5 k', Values: ['5 k', '10K'] }], data: { '#1_x': [['1', '9', 'Jane Spec', '40:00']] } };
       j = await call();
       expect(j.lists.map((l) => l.contest)).toEqual(['1', '2']); // '5 k' is the config's '5K'
+      expect(j.truncated).toBe(false);
+      // full review 2026-12-22: a contest whose list fails (an error answer, a timeout) is a cut race, never offered as whole
+      failF = '10K';
+      j = await call();
+      expect(j.lists.map((l) => l.contest)).toEqual(['1']);
+      expect(j.truncated).toBe(true);
+      failF = '';
     } finally { globalThis.fetch = real; }
   });
 

@@ -7,6 +7,8 @@
 // NOT copied, so the deployed artifact can't leak them even without the middleware.
 import { rm, mkdir, copyFile, cp, access, readFile, writeFile } from 'node:fs/promises';
 import CleanCSS from 'clean-css';
+import { minify as terserMinify } from 'terser';
+import { gzipSync } from 'node:zlib';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,6 +40,10 @@ export const FILES = [
 // lang/ holds the build-generated translation packs the app fetches at runtime.
 // assets/ holds the brand mark the loading state masks. cities/ holds one city list per
 // country for the city-of-residence picker (scripts/build-cities.mjs).
+// The .js files of FILES that build-html writes minified already; every other .js there is hand-written and minified here.
+const BUILT_JS = new Set(['app.js', 'staff.js', 'service-worker.js']);
+// The hand-written modules' summed gzip size, minified (2026-12-22: 316.5 KB locally, so 322).
+const SIDE_BUDGET_KB = 322;
 export const DIRS = ['functions', 'staff', 'staff-parts', 'rider-parts', 'vendor', 'splash', 'fonts', 'lang', 'assets', 'cities']; // staff-parts: the staff half's sections, written by build-html; rider-parts: the one-off events' steps and skins, the same way (2026-12-08)
 
 // Which requests run functions/_middleware.js (2026-10-05). With no _routes.json every request did:
@@ -84,13 +90,32 @@ async function main() {
   if (css.errors.length) throw new Error(`assemble-dist: styles.css did not minify: ${css.errors.join('; ')}`);
   await writeFile(join(dist, 'styles.css'), css.styles);
   console.log(`assemble-dist: styles.css ${css.stats.originalSize} -> ${css.stats.minifiedSize} bytes`);
+  // The hand-written lazy modules (member-hub.js, rider-results.js, ...) ship minified too (full review 2026-12-22: they
+  // went out as written, comments and all, 1.2 MB, with no size gate). The options build-html gives app.js and staff.js:
+  // no compress, no top-level renames (they are classic scripts sharing the page's globals and its _on('fn') names).
+  // Their ?v= hashes are of the sources, as styles.css's is. Their summed gzip size has its own budget,
+  // SIDE_BUDGET_KB (SIZE_BUDGET_SIDE_KB in the environment moves it): raise it deliberately and say why in the commit.
+  let sideIn = 0, sideOut = 0, sideGz = 0;
+  for (const f of FILES.filter((x) => x.endsWith('.js') && !BUILT_JS.has(x))) {
+    const code = await readFile(join(root, f), 'utf8');
+    const min = await terserMinify(code, { compress: false, mangle: { toplevel: false }, format: { comments: false } });
+    if (!min.code) throw new Error(`assemble-dist: ${f} did not minify`);
+    await writeFile(join(dist, f), min.code);
+    sideIn += Buffer.byteLength(code); sideOut += Buffer.byteLength(min.code); sideGz += gzipSync(min.code).length;
+  }
+  const sideKb = sideGz / 1024, sideLimit = Number(process.env.SIZE_BUDGET_SIDE_KB || SIDE_BUDGET_KB);
+  console.log(`assemble-dist: hand-written modules ${sideIn} -> ${sideOut} bytes, ${sideKb.toFixed(1)} KB gzipped (budget ${sideLimit} KB)`);
+  if (sideKb > sideLimit) throw new Error(`assemble-dist: the hand-written modules are ${sideKb.toFixed(1)} KB gzipped > ${sideLimit} KB. Trim what grew, or raise SIDE_BUDGET_KB deliberately and say why in the commit.`);
   for (const d of DIRS) {
     const src = join(root, d);
-    if (!(await exists(src))) { console.warn(`assemble-dist: skipping missing dir ${d}/`); continue; }
+    // A missing directory fails as a missing file does (full review 2026-12-22): it was a warning, and the gated deploy
+    // then shipped a site without its Functions, parts or packs.
+    if (!(await exists(src))) throw new Error(`assemble-dist: required dir missing: ${d}/`);
     // No dotfile (.DS_Store, an editor's swap file): these directories skip the middleware now
     // (_routes.json below), and it was the middleware that refused hidden files (2026-10-05).
     await cp(src, join(dist, d), { recursive: true, filter: (p) => !basename(p).startsWith('.') });
   }
+  if (!(await exists(join(dist, 'functions', '_middleware.js')))) throw new Error('assemble-dist: functions/_middleware.js missing from dist/');
   // dist/ only: a root served as it is keeps the middleware on every request.
   const routes = routesJson();
   await writeFile(join(dist, '_routes.json'), JSON.stringify(routes, null, 2) + '\n');
