@@ -13316,7 +13316,7 @@ html[dir="rtl"] body .sess-card.defe-card{
   background-image:radial-gradient(120% 140% at 0% 100%,rgba(var(--df-wash),.30) 0%,rgba(var(--df-wash),.12) 40%,rgba(255,255,255,0) 68%);}
 body .sess-card.defe-card:hover:not(.sess-full){background-color:#FFF7FA;}
 body .sess-card.defe-card.sess-selected{background-color:#FCEAF1;border-color:rgba(162,43,99,.6);border-inline-start-color:var(--df-berry);}
-body:not(.view-staff) .sess-card.defe-card .sess-tick{box-shadow:inset 0 0 0 1.5px rgba(162,43,99,.45);}
+body:not(.view-staff) .sess-card.defe-card .sess-tick{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--df-berry) 45%,transparent);}
 body:not(.view-staff) .sess-card.defe-card.sess-selected .sess-tick{background:var(--df-berry);box-shadow:none;}
 .defe-card-top{display:flex;align-items:center;gap:10px;min-width:0;}
 .defe-card-logo{height:38px;width:auto;max-width:100%;object-fit:contain;display:block;}
