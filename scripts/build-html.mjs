@@ -710,6 +710,20 @@ if (ps !== psBefore) await put(psUrl, ps);
   if (!dp.includes(`const SUPABASE_URL = '${sbUrl}';`) || !dp.includes(`const SUPABASE_KEY = '${sbKey}';`)) throw new Error('build: could not stamp the database into display.js');
   if (dp !== dpBefore) await put(dpUrl, dp);
 }
+// The TV page and the 404 page name their files by hash (full review 2026-12-22): unversioned, the service worker of a
+// browser that had opened the app answered the new page with the last deploy's display.js / display.css from its cache.
+for (const [page, files] of [['display.html', ['display.css', 'display.js']], ['404.html', ['404.css']]]) {
+  const pUrl = new URL('../' + page, import.meta.url);
+  const before = await readFile(pUrl, 'utf8');
+  let html = before;
+  for (const f of files) {
+    const v = createHash('sha256').update(await readFile(new URL('../' + f, import.meta.url))).digest('hex').slice(0, 10);
+    const re = new RegExp(`"/${f.replace(/\./g, '\\.')}(?:\\?v=[a-f0-9]{10})?"`, 'g');
+    if (!(html.match(re) || []).length) throw new Error(`build: could not stamp ${f}'s hash into ${page}`);
+    html = html.replace(re, `"/${f}?v=${v}"`);
+  }
+  if (html !== before) await writeFile(pUrl, html);
+}
 
 // No build/tooling banner in the shipped file — index.html is public (View Source),
 // so the "edit app.src.html, not index.html" rule lives in AGENTS.md / CLAUDE.md instead.

@@ -56,17 +56,19 @@ async function run(token: string, igId: string) {
   const lr = last.ok ? await last.json() : [];
   if (Array.isArray(lr) && lr.length > 10) return { checked: 0, reason: 'recent' };
 
+  // Only the handle and what the due rule reads (full review 2026-12-22: the whole socials object and every column came
+  // down every hour to pick 25).
   const [custs, rows] = await Promise.all([
-    pagedAll('customers?select=id,socials&socials->>instagram=not.is.null&order=id'),
-    pagedAll('customer_ig_followers?select=*&order=customer_id'),
+    pagedAll('customers?select=id,instagram:socials->>instagram&socials->>instagram=not.is.null&order=id'),
+    pagedAll('customer_ig_followers?select=customer_id,handle,status,tried_at&order=customer_id'),
   ]);
   if (!custs || !rows) return { checked: 0, error: 'lookup failed' };
   const byId = new Map((rows as Row[]).map((r) => [r.customer_id, r]));
   const now = Date.now();
   const wait = (r: Row) => (r.status === 'ok' ? OK_DAYS * 864e5 : r.status === 'unavailable' ? MISS_DAYS * 864e5 : ERROR_HOURS * 36e5);
   const when = (r?: Row) => (r && r.tried_at ? Date.parse(r.tried_at) : 0);
-  const due = (custs as { id: string; socials: unknown }[])
-    .map((c) => ({ id: c.id, handle: handleOf(c.socials), row: byId.get(c.id) }))
+  const due = (custs as { id: string; instagram?: unknown; socials?: unknown }[])
+    .map((c) => ({ id: c.id, handle: handleOf(c.instagram !== undefined ? { instagram: c.instagram } : c.socials), row: byId.get(c.id) }))
     .filter((x) => x.handle && (!x.row || x.row.handle !== x.handle || !x.row.tried_at || now - Date.parse(x.row.tried_at) > wait(x.row)))
     .sort((a, b) => when(a.row) - when(b.row))
     .slice(0, BATCH);
@@ -77,14 +79,18 @@ async function run(token: string, igId: string) {
     if ('stop' in got) { stopped = got.stop; break; }
     const at = new Date().toISOString();
     const same = x.row && x.row.handle === x.handle;
-    const row: Row = got.ok
-      ? { customer_id: x.id, handle: x.handle, followers: got.followers, source: 'auto', counted_at: at, status: 'ok', tried_at: at, updated_by: 'Instagram' }
-      : same
-        ? { ...x.row!, status: got.status, tried_at: at }
-        : { customer_id: x.id, handle: x.handle, followers: null, source: null, counted_at: null, status: got.status, tried_at: at, updated_by: null };
-    const w = await rest('customer_ig_followers?on_conflict=customer_id', {
-      method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row),
-    });
+    // A miss writes only what it changes (full review 2026-12-22): the whole row read at the start of the pass, written
+    // back, undid a count a staffer typed meanwhile. A miss for a rider with no row yet keeps a row made meanwhile.
+    const w = !got.ok && same
+      ? await rest(`customer_ig_followers?customer_id=eq.${encodeURIComponent(x.id)}&handle=eq.${encodeURIComponent(x.handle)}`, {
+        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: got.status, tried_at: at }),
+      })
+      : await rest('customer_ig_followers?on_conflict=customer_id', {
+        method: 'POST', headers: { Prefer: `resolution=${!got.ok && !x.row ? 'ignore' : 'merge'}-duplicates,return=minimal` },
+        body: JSON.stringify(got.ok
+          ? { customer_id: x.id, handle: x.handle, followers: got.followers, source: 'auto', counted_at: at, status: 'ok', tried_at: at, updated_by: 'Instagram' }
+          : { customer_id: x.id, handle: x.handle, followers: null, source: null, counted_at: null, status: got.status, tried_at: at, updated_by: null } as Row),
+      });
     if (w.ok) checked++;
   }
   return { checked, due: due.length, ...(stopped ? { stopped } : {}) };

@@ -719,6 +719,46 @@ test.describe('the Apple Wallet pass', () => {
     expect(heads.at(-1)!.get('x-mm-visitor-ip')).toBeNull();
   });
 
+  // Full review 2026-12-22: the kinds the pass did not know, the Friday Ride's riders' own bikes, the serial, the visitor.
+  test('a test ride is its own pass, the Friday Ride hands out no bike, the race registration gets none, the serial is the first booking made', async () => {
+    const comm = (k: string, x: Record<string, unknown> = {}) => ({ ...circuit, event_kind: 'community', ride_kind: k, needs_approval: false, ...x });
+    const road = { ...booking, type_preference: 'Road' } as typeof booking;
+    // a test ride is not drawn as the Saturday ride: no gathering, its own name, its end kept
+    const tr = await pass(road, comm('testride', { bike_slots: JSON.stringify({ _time: '17:00 - 18:00' }) }));
+    expect(tr.status).toBe(200);
+    expect(tr.json.semantics.eventName).toBe('Test ride');
+    expect(tr.json.eventTicket.headerFields.find((f: { key: string }) => f.key === 'time').label).toBe('STARTS');
+    // the Friday Ride: riders, a ride, but no bike field and no bike wording
+    const mate = { ...road, id: 'mate01', queue_num: 8, name: 'Mate' };
+    const fr = await pass(road, comm('fri', { bike_slots: JSON.stringify({ _time: '05:30 - 06:00' }) }), PW, { rows: [mate], groupIds: [road.id, mate.id] });
+    expect(fr.status).toBe(200);
+    expect(fr.json.eventTicket.auxiliaryFields.find((f: { key: string }) => f.key === 'bike')).toBeUndefined();
+    expect(fr.json.eventTicket.secondaryFields.find((f: { key: string }) => f.key === 'start').label).toBe('RIDE STARTS');
+    expect(fr.json.eventTicket.backFields.find((f: { key: string }) => f.key === 'riders_list')).toMatchObject({ label: 'Riders', value: '#7 Rider\n#8 Mate' });
+    expect(fr.json.eventTicket.backFields.find((f: { key: string }) => f.key === 'help').value).not.toMatch(/bike/i);
+    // the kinds the app gives no pass
+    for (const k of ['t100r', 'ktbus', 'arena']) expect((await pass(road, comm(k))).status, k).toBe(409);
+    // the serial is the booking made first, not the lowest id
+    const first = { ...road, id: 'zzz111', registered_at: '2099-01-01T08:00:00Z' }, later = { ...road, id: 'aaa222', registered_at: '2099-01-01T09:00:00Z' };
+    expect((await pass(later as typeof booking, circuit, PW, { rows: [first as typeof booking] })).json.serialNumber).toBe('zzz111');
+    // the art is stored in the zip as it is, and the pass still opens
+    expect(tr.files!['icon.png'].length).toBeGreaterThan(0);
+  });
+
+  test('a Petromin pass names the visitor to the database', async () => {
+    const env = { APPLE_PASS_P12_BASE64: p12b64, APPLE_PASS_P12_PASSWORD: PW, APPLE_PASS_TYPE_ID: 'pass.test', APPLE_TEAM_ID: 'TEAM', SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' };
+    const heads: Headers[] = [];
+    globalThis.fetch = (async (u: string | URL | Request, init?: RequestInit) => {
+      if (String(u) === 'https://db.test/rest/v1/rpc/rider_lookup') { heads.push(new Headers(init?.headers)); return new Response(JSON.stringify({ ok: false, error: 'notfound' })); }
+      return new Response('', { status: 404 });
+    }) as typeof fetch;
+    const post = await load('functions/api/wallet-pass.js', 'onRequestPost');
+    const res = await post({ request: new Request('https://site.test/api/wallet-pass', { method: 'POST', headers: { 'cf-connecting-ip': '203.0.113.7' },
+      body: JSON.stringify({ petromin: { bookingNo: 'P-1', phone: '0500000001' } }) }), env });
+    expect(res.status).toBe(404);
+    expect(heads[0].get('x-mm-visitor-ip')).toBe('203.0.113.7');
+  });
+
   test('a signing failure tells the rider nothing about the certificate', async () => {
     const res = await pass(booking, circuit, 'wrong password');
     expect(res.status).toBe(500);
@@ -1290,8 +1330,8 @@ test.describe('the Instagram follower counts', () => {
       const url = decodeURIComponent(String(u));
       if (url.includes('/rpc/is_staff')) return new Response('true');
       if (url.includes('customer_ig_followers?select=tried_at')) return new Response('[]'); // no pass ran lately
-      if (url.includes('/rest/v1/customers?')) return new Response(JSON.stringify(rows.map((r) => ({ id: r.customer_id, socials: { instagram: r.handle } }))));
-      if (url.includes('customer_ig_followers?select=*')) return new Response(JSON.stringify(rows));
+      if (url.includes('/rest/v1/customers?')) return new Response(JSON.stringify(rows.map((r) => ({ id: r.customer_id, instagram: r.handle }))));
+      if (url.includes('customer_ig_followers?select=customer_id')) return new Response(JSON.stringify(rows));
       const m = url.match(/business_discovery\.username\(([^)]+)\)/);
       if (m) { looked.push(m[1]); return new Response(JSON.stringify({ business_discovery: { followers_count: 10 } })); }
       return new Response('[{}]');

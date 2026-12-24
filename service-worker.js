@@ -131,10 +131,20 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     // Everything but this version's cache goes, including the old 'mmcq-img' photo cache (see the
     // note at the end of the fetch handler), once what is named by its version has been carried over.
+    // An update is only one whose shell names other files than this version's (full review 2026-12-22): after a deploy
+    // the old worker's refresh has already stored the new shell and the page has reloaded into it, so the new worker's
+    // activation found an older cache and announced the same build again.
     carryOver().then(() => caches.keys()).then((keys) => {
-      updated = keys.some((k) => k !== CACHE && k !== 'mmcq-img' && k.startsWith('mmcq-'));
-      // The Community tab's report photo (member-hub.js _hubImgDisk) is the app's own, one picture: it stays.
-      return Promise.all(keys.filter((k) => k !== CACHE && k !== 'cq-hub-img').map((k) => caches.delete(k)));
+      const olds = keys.filter((k) => k !== CACHE && k !== 'mmcq-img' && k.startsWith('mmcq-'));
+      const names = (r) => (r ? r.text().then((h) => [...new Set(h.match(/\/[\w./-]+\?v=[a-f0-9]{10}/g) || [])].sort().join(' ')) : Promise.resolve(null));
+      return caches.open(CACHE).then((c) => c.match(SHELL_KEY)).then(names).then((mine) => Promise.all(olds.map((k) =>
+        caches.open(k).then((o) => o.match(SHELL_KEY)).then(names).then((theirs) => !mine || !theirs || theirs !== mine, () => true))))
+        .catch(() => olds.map(() => true))
+        .then((diff) => {
+          updated = diff.some(Boolean);
+          // The Community tab's report photo (member-hub.js _hubImgDisk) is the app's own, one picture: it stays.
+          return Promise.all(keys.filter((k) => k !== CACHE && k !== 'cq-hub-img').map((k) => caches.delete(k)));
+        });
     })
       // Evict the poisoned shell entry left by earlier versions. The cache NAME is a hash of
       // the files the site ships (scripts/build-html.mjs), so a worker-only fix does not
@@ -168,10 +178,14 @@ function navSafe(res) {
 // the parts staff.js names (STAFF_PARTS_V). Only app.js/app.css were kept, so a later deploy handed the stored
 // app.js NEWER staff code, and offline the staff half did not load (bug hunt 2026-10-28). A rider's phone,
 // which never loaded staff.js, is not made to download it.
+// It answers whether every file was kept (full review 2026-12-22): a new shell is stored only then, so a phone that lost
+// signal halfway keeps the old shell, whose files it holds, and the next navigation tries again.
 function pageFiles(cache, res) {
+  let whole = true;
   const keep = (u) => {
     const req = new Request('.' + u);
-    return cache.match(req).then((hit) => hit || fetch(req).then((r) => (r.ok ? cache.put(req, r.clone()).then(() => r) : null)));
+    return cache.match(req).then((hit) => hit || fetch(req).then((r) => (r.ok ? cache.put(req, r.clone()).then(() => r) : null)))
+      .then((r) => { if (!r) whole = false; return r; }, () => { whole = false; return null; });
   };
   const parts = (r) => r.clone().text().then((sj) => {
     const m = sj.match(/STAFF_PARTS_V=(\{[^}]*\})/);
@@ -180,23 +194,24 @@ function pageFiles(cache, res) {
     return Promise.all(Object.keys(v).filter((n) => /^[a-z-]+$/.test(n) && /^[a-f0-9]{10}$/.test(String(v[n]))).map((n) => keep(`/staff-parts/${n}.js?v=${v[n]}`)));
   });
   // The rider parts the stored app.js names (RIDER_PARTS_V: {name:[hash of the .js, hash of the .css]}), kept on every device.
-  const riderParts = (r) => r.clone().text().then((js) => {
+  // app.js is read as text once and handed to both (full review 2026-12-22)
+  const riderParts = (js) => {
     const m = js.match(/RIDER_PARTS_V=(\{[^}]*\})/);
     let v = {};
     try { v = m ? JSON.parse(m[1]) : {}; } catch (_) { v = {}; }
     const ok = (h) => /^[a-f0-9]{10}$/.test(String(h));
     return Promise.all(Object.keys(v).filter((n) => /^[a-z-]+$/.test(n) && Array.isArray(v[n])).flatMap((n) => [ok(v[n][0]) ? keep(`/rider-parts/${n}.js?v=${v[n][0]}`) : null, ok(v[n][1]) ? keep(`/rider-parts/${n}.css?v=${v[n][1]}`) : null]));
-  });
-  const staffJs = (r) => r.clone().text().then((js) => {
+  };
+  const staffJs = (js) => {
     const m = js.match(/\/staff\.js\?v=[a-f0-9]{10}/);
     return m ? keep(m[0]).then((sr) => (sr ? parts(sr) : null)) : null;
-  });
+  };
   const staffDevice = /^staff\./i.test(self.location.hostname) ? Promise.resolve(true)
     : cache.keys().then((ks) => ks.some((k) => /\/staff\.js\?v=/.test(k.url)), () => false);
   return Promise.all([res.text(), staffDevice]).then(([html, staff]) => Promise.all(
     [...new Set(html.match(staff ? /\/(?:app\.js|app\.css|styles\.css)\?v=[a-f0-9]{10}/g : /\/(?:app\.js|app\.css)\?v=[a-f0-9]{10}/g) || [])].map((u) =>
-      keep(u).then((r) => (r && /^\/app\.js\?/.test(u) ? Promise.all([riderParts(r), staff ? staffJs(r) : null]) : null)))
-  )).catch(() => {});
+      keep(u).then((r) => (r && /^\/app\.js\?/.test(u) ? r.clone().text().then((js) => Promise.all([riderParts(js), staff ? staffJs(js) : null])) : null)))
+  )).then(() => whole, () => false);
 }
 
 self.addEventListener('fetch', (e) => {
@@ -253,9 +268,14 @@ self.addEventListener('fetch', (e) => {
             const oldTag = cached && cached.headers.get('etag');
             const changed = !!cached && (!newTag || !oldTag || newTag !== oldTag);
             const page = safe.clone();
-            stored = caches.open(CACHE).then((c) => c.put(SHELL_KEY, copy).then(() => pageFiles(c, page))).then(() => {
-              if (changed) self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'shell-updated' })));
-            });
+            // The files a page names are fetched only for a new shell (full review 2026-12-22: every navigation read
+            // app.js and staff.js through as text). A changed shell is stored, and announced, only once all its files
+            // are kept; a first one is stored whatever happens, as there is no older one to keep.
+            stored = caches.open(CACHE).then((c) => (!cached ? c.put(SHELL_KEY, copy).then(() => pageFiles(c, page))
+              : !changed ? c.put(SHELL_KEY, copy)
+              : pageFiles(c, page).then((whole) => whole && c.put(SHELL_KEY, copy).then(() => {
+                self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((w) => w.postMessage({ type: 'shell-updated' })));
+              }))));
           }
           return safe;
         });

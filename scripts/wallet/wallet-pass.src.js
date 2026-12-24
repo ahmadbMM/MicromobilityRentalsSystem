@@ -33,6 +33,7 @@
 
 import { zipSync } from 'fflate';
 import { PASS_IMAGES, RIDE_IMAGES } from './pass-images.js';
+import { WWDR_G4_B64 } from './wwdr-g4.js';
 import { fmtDayLong, fmtDayShort, fmtSar, fmtTime, lprojFiles, passLang, tr } from './pass-i18n.js';
 import { b64ToBytes, certPemToDer, importSigner, keyPemToPkcs8, openP12, sha1hex, signDetached } from './sign.js';
 
@@ -119,12 +120,15 @@ export async function onRequestPost(context) {
     } catch (e) { /* refused below */ }
     if (!sessRead) return json({ ok: false, error: "session unavailable" }, 503);
   }
-  // Kinds the app's _walletOk gives no pass and the pass has no ticket for (full review 2026-12-22): the Arena Heros race,
-  // the T100 race registration ("its registration is not a pass to the race") and the KAUST transport.
-  if (sess && sess.event_kind === "community" && ["arena", "t100r", "ktbus"].includes(sess.ride_kind)) return json({ ok: false, error: "no pass" }, 409);
+  // The kinds the app gives no pass (its _walletOk): the T100 race registration is not a pass to the race, and the
+  // Arena race and the KAUST bus have no pass of their own (they were drawn as a Saturday ride). Asked for directly,
+  // they are refused here too (full review 2026-12-22).
+  if (sess && sess.event_kind === "community" && NO_PASS[sess.ride_kind]) return json({ ok: false, error: "no pass" }, 409);
   // A donor's pass names their blood type, as their booking card does; a visitor's names none (blood_role, 20261105140000).
-  let bloodType = "";
-  if (_rideOf(sess) === "blood" && b.blood_role !== "visitor") {
+  // These reads do not depend on each other: they run together, after the approval check below (full review 2026-12-22).
+  const readBlood = async () => {
+    let bloodType = "";
+    if (!(_rideOf(sess) === "blood" && b.blood_role !== "visitor")) return bloodType;
     try {
       const tr = await fetch(`${SUPA}/rest/v1/rpc/customer_blood_type`, {
         method: "POST",
@@ -133,12 +137,14 @@ export async function onRequestPost(context) {
       });
       if (tr.ok) { const v = await tr.json(); if (typeof v === "string") bloodType = v; }
     } catch (e) { /* the pass is still worth issuing without it */ }
-  }
+    return bloodType;
+  };
   // A Saturday Social Ride's pass is green for a community member (the user, 2026-11-29: "even make it green on apple pass
   // booking cards"), as the app's code is (_qrTone). Asked of the members gate itself (community_member, token-checked, a
   // bare boolean); no answer is not a member, and the pass keeps the ride's usual white.
-  let member = false;
-  if (_rideOf(sess) === "saturday") {
+  const readMember = async () => {
+    let member = false;
+    if (_rideOf(sess) !== "saturday") return member;
     try {
       const mr = await fetch(`${SUPA}/rest/v1/rpc/community_member`, {
         method: "POST",
@@ -147,7 +153,8 @@ export async function onRequestPost(context) {
       });
       if (mr.ok) member = (await mr.json()) === true;
     } catch (e) { /* the usual pass */ }
-  }
+    return member;
+  };
   // A ride staff approve: the app offers the pass only once the rider is approved AND the list
   // is published (_walletOk), and its QR carries no queue number (bookingRef). The server has to
   // hold the same line, or a rider asking here directly gets a signed ticket - queue number and
@@ -165,13 +172,16 @@ export async function onRequestPost(context) {
   // device sends (body.addons) is ignored, or a rider could print any add-on and any TOTAL on a
   // signed pass. When they cannot be read, the pass names none and shows no TOTAL rather than a
   // wrong one.
-  const { addons, known: addonsKnown } = await _serverAddons(SUPA, ANON, group);
-  const lockers = await _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10));
+  const [bloodType, member, { addons, known: addonsKnown }, lockers] = await Promise.all([readBlood(), readMember(), _serverAddons(SUPA, ANON, group),
+    _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10))]);
   try {
-    // The serial is the rider's first booking on this session, whatever its status (ids sorted): it stays the same when
-    // a party's first rider is cancelled or a seat is added, so a fresh download replaces the pass already in Wallet
-    // instead of adding a second one beside it (2026-12-09).
-    const serial = b.session_id != null ? rows.filter((r) => r && r.session_id === b.session_id && r.id).map((r) => String(r.id)).sort()[0] || b.id : b.id;
+    // The serial is the rider's first booking on this session, whatever its status: it stays the same when a party's
+    // first rider is cancelled or a seat is added, so a fresh download replaces the pass already in Wallet instead of
+    // adding a second one beside it (2026-12-09). First by when it was made (registered_at), the id only breaking a tie:
+    // ids begin with random characters, so the lowest id was often a seat added later (full review 2026-12-22).
+    const _made = (r) => { const t = Date.parse(r.registered_at || ""); return Number.isFinite(t) ? t : Infinity; };
+    const serial = b.session_id != null ? String((rows.filter((r) => r && r.session_id === b.session_id && r.id)
+      .sort((x, y) => (_made(x) - _made(y)) || (String(x.id) < String(y.id) ? -1 : String(x.id) > String(y.id) ? 1 : 0))[0] || b).id) : b.id;
     const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member, lang, serial });
     return new Response(pkpass, {
       headers: {
@@ -261,6 +271,8 @@ function _bookingPass(b, cfg, lang) {
   const isRun = ride === "runher" || ride === "defe5k";
   const isRace = ride === "vlap" || ride === "ktri";
   const bikeRide = _needsBike(ride);
+  // a ride where no bike is handed out (the Friday Ride: the riders bring their own) is still a ride
+  const isRide = _isRide(ride);
   const who = _people(ride);
   const ridersValue = single ? b.name || "" : T(`{0} ${who.many.toLowerCase()}`, group.length);
   // A ride with no bike (the pool, T100, an event) books its seats as type 'None', and 'Any' is a
@@ -302,7 +314,7 @@ function _bookingPass(b, cfg, lang) {
     label: T(ride === "ktri" ? "REPORT BY" : bikeRide ? "BIKE COLLECTION" : "ARRIVE BY"),
     value: collectStr,
   });
-  if (gathers && startStr) secondary.push({ key: "start", label: T(ride === "farm" ? "DINNER" : isRun ? "RUN STARTS" : isRace ? "RACE STARTS" : bikeRide ? "RIDE STARTS" : "STARTS"), value: startStr });
+  if (gathers && startStr) secondary.push({ key: "start", label: T(ride === "farm" ? "DINNER" : isRun ? "RUN STARTS" : isRace ? "RACE STARTS" : isRide ? "RIDE STARTS" : "STARTS"), value: startStr });
   // the end, where the session has one of its own (not a bike night: its end is on the back)
   if (!bikeRide && !gathers && ride !== "ktri" && clock && clock.endMin != null && secondary.length < 4) secondary.push({ key: "end", label: T("ENDS"), value: hm(clock.endMin) });
   const auxiliary = [];
@@ -331,9 +343,11 @@ function _bookingPass(b, cfg, lang) {
   // placed on the map (meet_lat / meet_lng, named by meet_name) or a link of its own is the place; else the place staff
   // named (sessions.location), else the kind's own (DEFAULT_LOC). Directions open the session's own link, a map at its
   // point, or the circuit's link at the circuit; a place the pass cannot find has none (it gave the circuit's before).
-  const meetHeld = !!_revealAhead(sess) && !/^https:\/\//.test(String((sess && sess.meet_url) || ""));
+  // A point staff placed on the map is not held back before the reveal (list_sessions shows it at once): it keeps its
+  // directions and its name (full review 2026-12-22).
+  const coords = _meetCoords(sess, isRide);
+  const meetHeld = !!_revealAhead(sess) && !/^https:\/\//.test(String((sess && sess.meet_url) || "")) && !coords;
   const ownUrl = !meetHeld && /^https:\/\//.test(String((sess && sess.meet_url) || "")) ? String(sess.meet_url) : "";
-  const coords = _meetCoords(sess, bikeRide);
   const locRaw = String((sess && sess.location) || "").trim();
   const loc = locRaw || DEFAULT_LOC[ride] || "";
   const atCircuit = loc.toUpperCase() === "JCC";
@@ -343,11 +357,11 @@ function _bookingPass(b, cfg, lang) {
   const venueEn = meetHeld ? "Meeting point" : meetName ? meetName : (coords || ownUrl) && atPoint ? "Meeting point" : VENUES[loc.toUpperCase()] || loc;
   const venue = venueEn ? T(venueEn) : "";
   const dirUrl = meetHeld ? "" : ownUrl || (coords ? `https://maps.apple.com/?ll=${coords.lat},${coords.lng}&q=${encodeURIComponent(meetName || "Meeting point")}` : "") || (atCircuit ? DIRECTIONS : "");
-  const place = coords || (meetHeld ? null : _meetPlace(sess, bikeRide, !atCircuit));
+  const place = coords || (meetHeld ? null : _meetPlace(sess, isRide, !atCircuit));
   const sessTime = clock ? (clock.endMin != null ? `${startStr} - ${hm(clock.endMin)}` : startStr) : String(b.session_time || "");
   // the header's time: the gathering for a ride that gathers (when to turn up), else the start (the KAUST race's own)
   const headTime = gathers ? { label: ride === "farm" ? "ARRIVAL" : "GATHERING", value: collectStr } : { label: "STARTS", value: ride === "ktri" ? triStart : startStr };
-  const leaves = isRun ? "the run starts at {0}" : isRace ? "the race starts at {0}" : bikeRide ? "the ride leaves at {0}" : "it starts at {0}";
+  const leaves = isRun ? "the run starts at {0}" : isRace ? "the race starts at {0}" : isRide ? "the ride leaves at {0}" : "it starts at {0}";
   const pass = {
     formatVersion: 1,
     passTypeIdentifier: cfg.passTypeId,
@@ -429,14 +443,26 @@ function _bookingPass(b, cfg, lang) {
 async function _seal(pass, art, signer) {
   const files = {};
   files["pass.json"] = strBytes(JSON.stringify(pass));
-  // the art as base64; the lproj strings files as bytes already
-  for (const [name, v] of Object.entries(art)) files[name] = typeof v === "string" ? b64Bytes(v) : v;
+  // the art as base64, decoded and hashed once per isolate (it never changes); the lproj strings files as bytes already
   const manifest = {};
-  for (const [name, bytes] of Object.entries(files)) manifest[name] = await sha1hex(bytes);
+  for (const [name, v] of Object.entries(art)) {
+    if (typeof v === "string") { const a = await _artBytes(v); files[name] = a.bytes; manifest[name] = a.sha; }
+    else files[name] = v;
+  }
+  for (const [name, bytes] of Object.entries(files)) if (!manifest[name]) manifest[name] = await sha1hex(bytes);
   const manifestStr = JSON.stringify(manifest);
   files["manifest.json"] = strBytes(manifestStr);
   files["signature"] = await signDetached(signer, strBytes(manifestStr), [await getWWDR()]);
-  return zipSync(files, { level: 6 });
+  // PNGs are compressed already: stored as they are (deflating them cost about 4 ms of CPU a pass for 1.6% smaller)
+  const zipped = {};
+  for (const [name, bytes] of Object.entries(files)) zipped[name] = /\.png$/.test(name) ? [bytes, { level: 0 }] : bytes;
+  return zipSync(zipped, { level: 6 });
+}
+const _art = new Map();
+async function _artBytes(b64) {
+  let a = _art.get(b64);
+  if (!a) { const bytes = b64Bytes(b64); a = { bytes, sha: await sha1hex(bytes) }; _art.set(b64, a); }
+  return a;
 }
 // ── A Petromin registration's pass (2026-11-11) ──────────────────────────────────────────────────────────────
 // The rider registered on the form at micromobility.sa/petromin and holds no account, so there is no token to read
@@ -474,13 +500,17 @@ async function petrominPass(request, q, env, passTypeId, teamId) {
   if (!ANON) return json({ ok: false, error: "no anon key" }, 500);
   const ip = request.headers.get("cf-connecting-ip") || "?";
   if (_pmMissCount(ip) >= PM_MISS_MAX) return json({ ok: false, error: "rate limited" }, 429);
+  // The caller's own address, named as storeOrderPass names it (x-mm-visitor-ip), so the database can meter each visitor
+  // instead of this function's one shared address (full review 2026-12-22).
+  const head = { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" };
+  if (/^[0-9A-Fa-f:.]{2,45}$/.test(ip)) head["x-mm-visitor-ip"] = ip;
   let r;
   try {
     // A Petromin invitee's I- number (micromobility.sa/petromin-invite, 2026-11-12) is a booking, read by petromin_invite_lookup.
     const inv = /^I-\d{3,6}$/i.test(no);
     const rpc = await fetch(`${SUPA}/rest/v1/rpc/${inv ? "petromin_invite_lookup" : "rider_lookup"}`, {
       method: "POST",
-      headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+      headers: head,
       body: JSON.stringify(inv ? { p_invite_no: no, p_phone: phone, p_session_id: sid } : { p_booking_no: no, p_phone: phone, p_session_id: sid })
     });
     if (!rpc.ok) return json({ ok: false, error: "lookup failed" }, 502);
@@ -1044,18 +1074,24 @@ function _sessClock(sess) {
 // The KAUST Triathlon's races (the app's KTRI_RACES): name and start.
 const KTRI_RACES = { oly: ["Olympic", "06:30"], spr: ["Sprint", "07:30"], oly_team: ["Olympic relay team", "06:30"], spr_team: ["Sprint relay team", "07:30"], champs: ["Future Champs run", "09:00"] };
 const KTRI_REG_URL = "https://rec.coastline-fm.com/events/kaust-triathlon-2026/register";
-const GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromin: false, swim: false, workshop: false, jcc: false, defe5k: false, yoga: false, farm: true, ktri: false, paint: false, wed: true, fri: true };
+const GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromin: false, swim: false, workshop: false, jcc: false, defe5k: false, yoga: false, farm: true, ktri: false, testride: false, paint: false, wed: true, fri: true };
 // The kinds that hand out no bike (the app's KIND_TRAITS bike:false).
-const NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true };
-// Who a booking is for, by kind: riders only where there is a bike.
+const NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true, fri: true };
+// The kinds the app offers no pass for (its _walletOk), refused by onRequestPost.
+const NO_PASS = { t100r: true, ktbus: true, arena: true };
+// A ride: a bike is handed out, or the riders bring their own (the Friday Ride).
+function _isRide(ride) {
+  return _needsBike(ride) || ride === "fri";
+}
+// Who a booking is for, by kind: riders only on a ride.
 function _people(ride) {
   if (ride === "runher" || ride === "defe5k") return { one: "Runner", many: "Runners" };
   if (ride === "vlap") return { one: "Athlete", many: "Athletes" };
-  return _needsBike(ride) ? { one: "Rider", many: "Riders" } : { one: "Participant", many: "Participants" };
+  return _isRide(ride) ? { one: "Rider", many: "Riders" } : { one: "Participant", many: "Participants" };
 }
 // What the booking is for, where a ride staff approve shows no number.
 function _whatLabel(ride) {
-  if (_needsBike(ride)) return "RIDE";
+  if (_isRide(ride)) return "RIDE";
   if (ride === "runher" || ride === "defe5k") return "RUN";
   if (ride === "vlap") return "RACE";
   return ride === "event" ? "EVENT" : "SESSION";
@@ -1156,14 +1192,11 @@ function _bikeLabel(t) {
   const s = String(t || "").trim();
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
 }
-// Apple's WWDR intermediate (G4), the second certificate in every pass signature. Fetched once per
-// isolate, as DER, from Apple.
+// Apple's WWDR intermediate (G4), the second certificate in every pass signature: shipped in the bundle (wwdr-g4.js),
+// so no pass waits on, or fails with, a download from apple.com (full review 2026-12-22).
 let _wwdr = null;
 async function getWWDR() {
-  if (_wwdr) return _wwdr;
-  const res = await fetch("https://www.apple.com/certificateauthority/AppleWWDRCAG4.cer");
-  if (!res.ok) throw new Error("WWDR fetch failed");
-  _wwdr = new Uint8Array(await res.arrayBuffer());
+  if (!_wwdr) _wwdr = b64Bytes(WWDR_G4_B64);
   return _wwdr;
 }
 const configured = (env) => !!((env.APPLE_PASS_CERT_PEM && env.APPLE_PASS_KEY_PEM) || env.APPLE_PASS_P12_BASE64);

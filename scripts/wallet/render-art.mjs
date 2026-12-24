@@ -96,9 +96,14 @@ for (const scale of [1, 2, 3]) {
     if (ONLY && !ONLY.has(k)) continue;
     const s = Math.min(160 / w, 50 / h), W = Math.round(w * s), H = Math.round(h * s);
     await page.setViewportSize({ width: W, height: H });
-    // a logo drawn as HTML (Petromin's chip) is its own #l; any other is an image
-    await page.setContent(`<html><body style="margin:0;background:transparent">${src.startsWith('<div') ? src : `<img id="l" src="${src.startsWith('<svg') ? 'data:image/svg+xml,' + encodeURIComponent(src) : f(src)}" style="display:block;width:${W}px;height:${H}px">`}</body></html>`);
+    // a logo drawn as HTML (Petromin's chip) is its own #l; any other is an image. Written to a file and opened from it:
+    // a page set with setContent stays at about:blank, where Chromium refuses file:// images (a logo asked for alone, with
+    // no strip drawn first, came out blank).
+    fs.writeFileSync(`${OUT}/_logo.html`, `<html><body style="margin:0;background:transparent">${src.startsWith('<div') ? src : `<img id="l" src="${src.startsWith('<svg') ? 'data:image/svg+xml,' + encodeURIComponent(src) : f(src)}" style="display:block;width:${W}px;height:${H}px">`}</body></html>`);
+    await page.goto(`file://${OUT}/_logo.html`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+    // a complete image may still be a failed one: stop rather than write a blank logo
+    if (!(await page.evaluate(() => [...document.images].every((i) => i.naturalWidth > 0)))) throw new Error(`render-art: the ${k} logo's image did not load`);
     await page.locator('#l').screenshot({ path: `${OUT}/${k}-logo${scale > 1 ? '@' + scale + 'x' : ''}.png`, omitBackground: true });
     await page.setViewportSize({ width: 375, height: 98 });
   }
@@ -106,4 +111,5 @@ for (const scale of [1, 2, 3]) {
 }
 await browser.close();
 for (const k of Object.keys(STRIPS)) fs.rmSync(`${OUT}/_${k}.html`, { force: true });
+fs.rmSync(`${OUT}/_logo.html`, { force: true });
 console.log('done: ' + OUT);

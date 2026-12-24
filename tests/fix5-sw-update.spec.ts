@@ -39,6 +39,9 @@ async function startSite(state: State): Promise<{ url: string; close: () => Prom
           if (state.quiet) sw = sw.replace(/\n\s*\.then\(\(\) => updated && [^\n]*/, '');
           out = sw;
         }
+        // a deploy names new files in the shell: the worker says 'shell-updated' only when the shell it precached names
+        // other files than the one the older cache holds (full review 2026-12-22)
+        if (path === '/' && state.deploy) out = body.toString('utf8').replace(/\/app\.js\?v=[a-f0-9]{10}/, '/app.js?v=0000000000');
         res.writeHead(200, {
           'content-type': TYPES[extname(file)] || 'application/octet-stream',
           'cache-control': 'no-cache',

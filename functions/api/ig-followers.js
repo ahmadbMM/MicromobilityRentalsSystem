@@ -70,9 +70,10 @@ export async function onRequestPost(context) {
     const last = await rest(`customer_ig_followers?select=tried_at&tried_at=gte.${since}&limit=11`);
     const lr = last.ok ? await last.json() : [];
     if (Array.isArray(lr) && lr.length > 10) return json({ ok: true, checked: 0, reason: 'recent' });
+    // Only the handle and what the due rule reads (full review 2026-12-22)
     const [custs, rows] = await Promise.all([
-      pagedAll(rest, 'customers?select=id,socials&socials->>instagram=not.is.null&order=id'),
-      pagedAll(rest, 'customer_ig_followers?select=*&order=customer_id'),
+      pagedAll(rest, 'customers?select=id,instagram:socials->>instagram&socials->>instagram=not.is.null&order=id'),
+      pagedAll(rest, 'customer_ig_followers?select=customer_id,handle,status,tried_at&order=customer_id'),
     ]);
     if (!custs || !rows) return json({ ok: false, error: 'lookup failed' }, 502);
     const byId = new Map(rows.map((r) => [r.customer_id, r]));
@@ -153,7 +154,7 @@ export async function onRequestPost(context) {
 }
 
 function handleOf(c) {
-  let s = c && c.socials;
+  let s = c && c.instagram !== undefined ? { instagram: c.instagram } : c && c.socials;
   if (typeof s === 'string') { try { s = JSON.parse(s); } catch { s = null; } }
   const h = String((s && s.instagram) || '').trim().replace(/^@+/, '');
   return HANDLE.test(h) ? h : '';
