@@ -246,7 +246,7 @@ test.describe('@staff:tags The Friday Ride tag', () => {
 
 test.describe('@build Friday Ride outside the page', () => {
   test('the passes, the calendar feed and the migration know the kind and keep it from non-holders', async () => {
-    expect(readFileSync('functions/api/ics.js', 'utf8')).toContain("const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri']);");
+    expect(readFileSync('functions/api/ics.js', 'utf8')).toContain("const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri', 'rm10k']);");
     expect(readFileSync('functions/api/google-wallet.js', 'utf8')).toContain('fri: "Friday Ride"');
     expect(readFileSync('scripts/wallet/wallet-pass.src.js', 'utf8')).toContain('fri:      { bg: "rgb(194,65,12)", fg: "rgb(255,255,255)", label: "rgb(255,238,229)", venue: "Friday Ride" }');
     expect(readFileSync('functions/api/wallet-pass.js', 'utf8')).toContain('"Friday Ride"');

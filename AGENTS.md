@@ -2506,6 +2506,51 @@ location JCC. It is a date INSIDE MicroMobility Experiences (`_evMatch` communit
   ONE_PER_SESSION, badge row). Session: `supabase/checks/defe-run-session-2026-10-22.sql`, run after the app is live.
   Tests: `tests/defe-run.spec.ts`.
 
+## Riyadh Marathon Build Up Race - Jeddah (2026-12-24)
+The user: "create a new session based and themed on this [the race's registration page] make sure as one of the steps to ask
+the registrants if they signed through the link above or not and if not let them sign through it, open it only for community
+members"; then "add a restaurant after the race feature the same one as in saturday social ride and make it eataly but don't
+show it directly let staff show it manually", "add the location for race kit collection and time on friday 25 dec from 2 pm
+until 10 pm", "create a badge for this run". Their picks: No on the step still books (asked again on every visit until Yes),
+200 places, meet 5:30 AM.
+The race (read from the organiser's page and Instagram, 2026-12-24): the Saudi Sports for All Federation's 10 km build-up race
+ahead of the Riyadh Marathon 2027, Sat 26 Dec 2026 at Jeddah Promenade, waves 6:00 to 6:40 AM, cut-off 2 hours after the last
+wave, 17 and over, free; the race pack at the Race Village there, Fri 25 Dec, 2 to 10 PM.
+`ride_kind 'rm10k'` (event_kind community, open_to_all false, free, no approval, hide_queue), session id suffix `-rm`, location
+'Jeddah Promenade' (`VENUE_KEY` -> `venueProm`; `_sessLoc` answers it while the row comes without its location). A date INSIDE
+MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_KINDS), no landing card of its own.
+- On the runs' machinery through `_isRun(s)` (runher | defe5k | rm10k) and, with the Defe run, `_runAll(s)`: the runner step
+  shows every detail filled in, one distance (`_runFixedKm`: 10, `BU_KM`; `_runKmOk` takes 10; the database sets run_km 10).
+  Its own through `_isBu(s)`: 17 and over on race day (`BU_MIN_AGE`, `_buUnderAge`: the card, the runner step, the submit,
+  `_runAgeModal(sess)` in its words; staff adds are staff's), a breakfast (KIND_TRAITS: it gathers and has one, as Run for
+  Her), no share gate, no Wallet pass (`_walletOk`).
+- **The race registration step** (`BU_STEP` 2.4, between the runner step and the T-shirt step or the review; `_regSteps`):
+  `_buRegPanelHtml` asks "Have you registered for the race on its official page?", Yes / No (`S.regRaceReg`, `_buRegPick`);
+  No shows `BU_RACE_URL` (the organiser's njuko page, without the tracking the link was shared with) and Continue goes on
+  either way (`_buRegNext`; an answer is required, and `_buRegOk` sends a page that skipped the step back to it). Right after
+  the booking `_buRegSave` writes the answer with `customer_set_race_reg` (queue_entries.race_reg; the booking call is the
+  same for every kind) and lets a No through this visit's pop-up (`S._rrLater`); from the next visit the Defe run's pop-up
+  asks until Yes (`_isRaceRegSess` takes the kind; `renderRaceGate` and `_defeRegHtml` say it in the race's words,
+  `_buRegNoHtml`). Staff: the Bookings "Registered for the race" column and report column `rr`, as the Defe run's.
+- **The race pack** (`_buKitHtml`: `buKitTxt` with a Map link to `BU_MAP_URL`, and `buRaceTxt`): on the runner step, the
+  ticket, and Details (`_infoFacts`: Distance, Kit collection, Race, Race registration). The date and the hours are the
+  kind's words, as the Defe run's: a later race needs them changed.
+- **Look** (the race's own: its orange and charcoal, the heat of its poster): tokens `--k-rmb*`, the drawing `--art2-rmb`
+  (red into orange into yellow, the runners' blur, the route as a white line; `scripts/session-themes-art.mjs` `rmb`),
+  `.ev-rm10k`, the band on its list row, `body.bu-skin` from the runner step on and on the booked page (`_syncBuTheme`,
+  `_buHeadHtml`), ticket `th-rm10k` with MicroMobility's mark (the organiser's logos are not used: none were given), the
+  pop-up `bu-gate`. styles.css "RIYADH MARATHON BUILD UP RACE". Staff: mark `run`, short name `snBu`, the new-session
+  picker (meet 05:30, start 06:00, 200 places, the race's map link), `wk_rm10k` / `ann_rm10k` (EN, AR).
+- **Badge** `rm_buildup`: the race medal `BDG_RACE.rm10k` (10K struck on the race's orange, a charcoal ribbon), earned by a
+  `done` row on the race (the session's kind, else the id's `-rm`), hidden until earned, popped once (`BDG_CHEER`).
+- The rider part is `ktri` (the race registration's home): `_buHeadHtml`, `_buKitHtml`, `_buRegPanelHtml`, `_buRegNoHtml`,
+  `_buRegNext`, `_buRegSave`, skin `bu-skin`. The calendar feed (`functions/api/ics.js`) and member-hub (`INT_KIND` runs)
+  know the kind; the Wallet functions do not (no pass is offered).
+- Migration `20261224200000_riyadh_buildup_race` (run_km takes 10, the kind after 'defe5k' in twelve functions' lists,
+  `booking_late`'s gathering list, `club_rides` leaves it out, `_rm10k_run_guard` RUN_AGE / RUN_DETAILS / ONE_PER_SESSION,
+  badge row, push words). Session: `supabase/checks/riyadh-buildup-session-2026-12-26.sql`, run after the app is live.
+  Tests: `tests/riyadh-buildup.spec.ts`.
+
 ## Yoga (2026-11-12)
 Hatha Yoga for Cyclists with Jassim Alsaady (a collaboration), Sat 21 Nov 2026 16:00-17:30 at SILKDEER, 15 places.
 `ride_kind 'yoga'` (event_kind community, open_to_all false, free, no approval, hide_queue), session id suffix `-yg`
@@ -3630,6 +3675,16 @@ staff chooses", then, the same day, "show the meeting point immediately only hid
   `spotHeld` / `revealWhen` in lib/tickets.ts: Experiences' card and Details, the My Account ticket and its calendar
   file) and reads signed-out visitors' rides through `list_sessions(null, null)` too, since the table hides the held
   row. `tests/spot-reveal.spec.ts`.
+- **Held until staff show it (2026-12-24)**, the user on the Riyadh Marathon Build Up Race: "don't show it directly let
+  staff show it manually". `reveal_at` 'infinity' (timestamptz): a time that never comes, so `list_sessions` and the read
+  policy keep the stop back exactly as for any time ahead and no migration was needed. `_revealManual(s)` is that; it is
+  no moment, so `_revealMs` stays 0 (riders read no "announced at" line) and `_bfOff` hides the stop on the rider's page,
+  a staff device's too. Staff: the toggle "Hide until I show it" under the announce box (`_revealManSet`,
+  `S.newSessRevealMan` / `S.editSessRevealMan`; it empties and locks the box), the Sessions detail's Show now
+  (`_revealShowNow`, asked once, writes `reveal_at` null), the editor's own Show now, and the card's line (`revealManualNote`).
+  An edit that leaves it alone writes nothing (an older staff page too: 'infinity' reads as no time there and compares
+  equal); Clone and Copy a week carry the hold. The website must read it the same way (a time that does not parse is no
+  time). `tests/riyadh-buildup.spec.ts`.
 
 ## The breakfast spot for members only (2026-11-13)
 
@@ -3945,7 +4000,8 @@ related to the session itself"; the Friday Ride "a fast speedsters theme ... the
 - **One set per kind** in the customer system (styles.css, beside `--k-sat`): `--k-<name>`, `-tint`, `-ink` (the build's
   `checkKindContrast` holds both pairs to 4.5:1), a drawing `--art2-<name>` (a 360 x 72 band, the Details sheet's top) and a
   motif `--motif2-<name>` (the 7px foot of a list row). Names: fri, sat, wed, pool, prep (the T100 prep workshop), yoga,
-  farm, paint, blood, bus (KAUST transport), pm, snd, run, vl, defe, ktri, jcc, race (the T100 race). `KIND_ART` lists the
+  farm, paint, blood, bus (KAUST transport), pm, snd, run, vl, defe, ktri, jcc, race (the T100 race), rmb (the Riyadh
+  Marathon Build Up Race, 2026-12-24). `KIND_ART` lists the
   kinds that draw one; Arena, Event and Test ride have none (kept / not picked).
 - **The drawings are built by `node scripts/session-themes-art.mjs app.src.html [preview.html]`**, which writes tok.css,
   arts.css and maps.css to the folder it runs in; paste them over the three blocks. No drawing holds a word (Arabic turns

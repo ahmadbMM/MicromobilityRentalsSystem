@@ -558,6 +558,7 @@ with expected(fname, want_definer, note) as (values
   ('customer_set_emergency',    true,  'writes the caller''s own emergency contact; token-checked'),
   ('customer_set_emergency2',   true,  'writes the caller''s own second emergency contact (20261007150000); token-checked'),
   ('_run_entry_guard',          true,  'trigger: reads the session and the customer (RLS) to hold a runner''s row to the run''s rules'),
+  ('_rm10k_run_guard',          true,  'trigger: reads the session and the customer (RLS) to hold a runner''s row on the Riyadh Marathon Build Up Race to its rules; no client execute (20261224200000)'),
   ('_farm_waiver_guard',        true,  'trigger: reads the session (RLS) to hold a farm night''s place to the farm waiver (20261114160000)'),
   -- Men only, women only or mixed (20261027150000)
   ('_gender_entry_guard',       true,  'trigger: reads the session and the customer (RLS) to hold a booking to a men-only or women-only session'),

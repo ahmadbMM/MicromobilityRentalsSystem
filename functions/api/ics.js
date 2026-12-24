@@ -194,6 +194,7 @@ export const FEED_WORDS = {
   vlap: ['Victory Lap', 'فيكتوري لاب', 'Victory Lap', 'Victory Lap', 'Victory Lap', 'Victory Lap', 'Victory Lap', 'Victory Lap', 'Victory Lap', 'Victory Lap', 'Victory Lap'],
   arena: ['Arena Heros Hybrid Race', 'سباق أرينا هيروز الهجين', 'Arena Heros Hybrid Race', 'Arena Heros Hybrid Race', 'Arena Heros Hybrid Race', 'Arena Heros Hybrid Race', 'Arena Heros Hybrid Race', 'Arena Heros Hybrid Race', 'Arena Heros Hybrid Race', 'Arena Heros Hybrid Race', 'Arena Heros Hybrid Race'],
   defe5k: ['DEFE 5KM Run', 'سباق دفء 5 كم', 'DEFE 5KM Run', 'DEFE 5KM Run', 'DEFE 5KM Run', 'DEFE 5KM Run', 'DEFE 5KM Run', 'DEFE 5KM Run', 'DEFE 5KM Run', 'DEFE 5KM Run', 'DEFE 5KM Run'],
+  rm10k: ['Riyadh Marathon Build Up Race', 'السباق التحضيري لماراثون الرياض', 'Riyadh Marathon Build Up Race', 'Riyadh Marathon Build Up Race', 'Riyadh Marathon Build Up Race', 'Riyadh Marathon Build Up Race', 'Riyadh Marathon Build Up Race', 'Riyadh Marathon Build Up Race', 'Riyadh Marathon Build Up Race', 'Riyadh Marathon Build Up Race', 'Riyadh Marathon Build Up Race'], // the Riyadh Marathon Build Up Race in Jeddah (2026-12-24)
   blood: ['MicroMobility Blood Donation', 'مايكروموبيليتي التبرع بالدم', 'MicroMobility Don de sang', 'MicroMobility Donación de sangre', 'MicroMobility Doação de sangue', 'MicroMobility خون کا عطیہ', 'MicroMobility रक्तदान', 'MicroMobility Pagbibigay ng Dugo', 'MicroMobility रक्तदान', 'MicroMobility রক্তদান', 'Derma Darah MicroMobility'],
   yoga: ['Hatha Yoga for Cyclists', 'هاثا يوغا لراكبي الدراجات', 'Hatha yoga pour cyclistes', 'Hatha yoga para ciclistas', 'Hatha ioga para ciclistas', 'سائیکل سواروں کے لیے ہٹھ یوگا', 'साइकिल चालकों के लिए हठ योग', 'Hatha Yoga para sa mga Siklista', 'साइकल चालकहरूका लागि हठ योग', 'সাইক্লিস্টদের জন্য হঠ যোগ', 'Hatha Yoga untuk Penunggang Basikal'],
   ktri: ['KAUST Triathlon', 'ترايثلون كاوست', 'KAUST Triathlon', 'KAUST Triathlon', 'KAUST Triathlon', 'KAUST ٹرائیتھلون', 'KAUST ट्रायथलॉन', 'KAUST Triathlon', 'KAUST ट्राइथलन', 'KAUST ট্রায়াথলন', 'KAUST Triathlon'],
@@ -222,9 +223,9 @@ export const FEED_WORDS = {
   dVisit: ['Your MicroMobility booking. Arrive 10 minutes early and show your ticket when you arrive.', 'حجزك مع MicroMobility. احضر قبل الموعد بـ 10 دقائق واعرض تذكرتك عند وصولك.', 'Votre réservation MicroMobility. Arrivez 10 minutes en avance et présentez votre billet à votre arrivée.', 'Tu reserva de MicroMobility. Llega 10 minutos antes y muestra tu entrada al llegar.', 'A sua reserva MicroMobility. Chegue 10 minutos antes e mostre o seu bilhete ao chegar.', 'آپ کی MicroMobility بکنگ۔ 10 منٹ پہلے پہنچیں اور پہنچنے پر اپنا ٹکٹ دکھائیں۔', 'आपकी MicroMobility बुकिंग। 10 मिनट पहले पहुँचें और पहुँचने पर अपना टिकट दिखाएँ।', 'Ang iyong booking sa MicroMobility. Dumating nang 10 minuto nang maaga at ipakita ang iyong ticket pagdating mo.', 'तपाईंको MicroMobility बुकिङ। 10 मिनेट अगाडि आइपुग्नुहोस् र आइपुग्दा आफ्नो टिकट देखाउनुहोस्।', 'আপনার MicroMobility বুকিং। 10 মিনিট আগে পৌঁছান এবং পৌঁছে আপনার টিকিট দেখান।', 'Tempahan MicroMobility anda. Tiba 10 minit lebih awal dan tunjukkan tiket anda apabila tiba.'],
   alarm: ['Reminder: {0}', 'تذكير: {0}', 'Rappel : {0}', 'Recordatorio: {0}', 'Lembrete: {0}', 'یاد دہانی: {0}', 'रिमाइंडर: {0}', 'Paalala: {0}', 'सम्झना: {0}', 'অনুস্মারক: {0}', 'Peringatan: {0}'],
 };
-const FEED_KINDS = ['petromin', 'swim', 'workshop', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'wed', 'fri', 'tyouth', 'ktbus', 'testride'];
-const FEED_NO_BIKE = new Set(['swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'ktbus']);
-const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri']); // their times are "gathering, then start" (the Farm House Night: arrival, then dinner)
+const FEED_KINDS = ['petromin', 'swim', 'workshop', 'runher', 'vlap', 'arena', 'defe5k', 'rm10k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'wed', 'fri', 'tyouth', 'ktbus', 'testride'];
+const FEED_NO_BIKE = new Set(['swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'rm10k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'ktbus']);
+const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri', 'rm10k']); // their times are "gathering, then start" (the Farm House Night: arrival, then dinner)
 const FEED_VENUE = { JCC: 'jcc', JYC: 'jyc', 'Gymnation, Tahlia Street': 'gym' };
 
 // The calendar: one event per row the database answered with, less what has already ended.
@@ -284,11 +285,11 @@ function feedEvent(r, w, lang, origin) {
   // Where: the meeting point's own link where the session has one (_ownMapUrl), else the venue by name (_venueName).
   // A ride whose spot is not told yet comes without its location (calendar_feed blanks it): it names none.
   const comm = r.ek === 'community' && r.rk !== 'snd96';
-  const meetsAt = (comm && r.appr !== false) || kind === 'runher' || kind === 'defe5k' || kind === 'arena' || kind === 'wed' || kind === 'fri' || kind === 'tyouth'; // the Wednesday Community Ride meets where the Saturday ride starts (2026-11-25)
+  const meetsAt = (comm && r.appr !== false) || kind === 'runher' || kind === 'defe5k' || kind === 'rm10k' || kind === 'arena' || kind === 'wed' || kind === 'fri' || kind === 'tyouth'; // the Wednesday Community Ride meets where the Saturday ride starts (2026-11-25)
   const link = club && r.held ? '' : feedUrl(r.meet), meet = (meetsAt || kind === 'yoga' || kind === 'farm' || kind === 'ktri' || kind === 'paint') && link ? link : '';
   let lo = meet;
   if (!lo && !r.held) {
-    const loc = feedText(r.loc) || (kind === 'runher' ? 'JYC' : kind === 'vlap' || kind === 'defe5k' || kind === 'blood' ? 'JCC' : '');
+    const loc = feedText(r.loc) || (kind === 'runher' ? 'JYC' : kind === 'rm10k' ? 'Jeddah Promenade' : kind === 'vlap' || kind === 'defe5k' || kind === 'blood' ? 'JCC' : '');
     lo = Object.prototype.hasOwnProperty.call(FEED_VENUE, loc) ? w(FEED_VENUE[loc]) : loc || w('jcc');
   }
   const de = club ? [page] : [];
