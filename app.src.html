@@ -10092,7 +10092,7 @@ function _featured(s){if(!_featOk(s))return false;const f=(parseSlots(s.bike_slo
 // member's to see, as its Details are (_infoShowSess: the members gate's own answer, asked once per account).
 const FEAT_LAND_MAX=4;
 function _featLand(){
-  return allSessions().filter(s=>_featured(s)&&!_ktbVan(s)&&!_isT1(s)&&_sessShown(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&_infoShowSess(s))
+  return allSessions().filter(s=>_featured(s)&&!_ktbVan(s)&&!_isT1(s)&&!_isBu(s)&&_sessShown(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&_infoShowSess(s))
     .sort((a,b)=>new Date(a.session_date||a.id)-new Date(b.session_date||b.id)).slice(0,FEAT_LAND_MAX);
 }
 // A card: the day as a tile (weekday, date, month), the name, when (Today or Tomorrow in words), where, and what is news
@@ -16644,6 +16644,22 @@ function _t1Tick(){
   if(_t1At()<=Date.now()){clearInterval(S._t1Iv);S._t1Iv=null;try{_infoRepaint();}catch(_){}}
 }
 function _t1Watch(){if(!S._t1Iv&&document.querySelector('[data-t1cd]'))S._t1Iv=setInterval(_t1Tick,1000);}
+// ── The Riyadh Marathon Build Up Race on the home: its own large card under the survey, above the T100 countdown (the user,
+// 2026-12-24: "feature the build up race under the survey"). Shown to whoever may see the date (the members) while the date
+// is featured (the Featured switch on its form), shown and not over; a tap opens the date as any featured card's does. With
+// this card up the date leaves the For you row, so it is said once.
+function _buLandSess(){return allSessions().filter(s=>_isBu(s)&&_featured(s)&&_sessShown(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&_infoShowSess(s)).sort((a,b)=>String(a.session_date||a.id).localeCompare(String(b.session_date||b.id)))[0]||null;}
+function _buLandHtml(){
+  const s=S.dataLoaded?_buLandSess():null;if(!s)return'';
+  const held=_heldHtml(s),full=!held&&_sessWl(s),vn=_venueName(s);
+  return`<section class="bu-land ev-rm10k" aria-labelledby="bu-land-h"><button type="button" class="bu-hero ev-rm10k" id="bu-hero" data-feat="${esc(s.id)}" data-on-click="${_on("_featOpen",s.id)}">
+    <span class="k-art" aria-hidden="true"></span>
+    <span class="bu-hero-k">${_cuIc('lock',13)}<bdi>${esc(t('infoWhoMembers17'))}</bdi></span>
+    <span class="bu-hero-h" id="bu-land-h">${esc(_evName(s))}</span>
+    <span class="bu-hero-s">${[_hxWhen(s),vn!==_evName(s)?vn:'',_runKmTxt(BU_KM)].filter(Boolean).map(x=>`<bdi>${esc(x)}</bdi>`).join('<i aria-hidden="true"></i>')}</span>
+    <span class="bu-hero-foot">${held||`<span class="bu-hero-cta">${esc(t(full?'waitlistLabel':'regBookBtn'))}${_cuIc('go',16,true)}</span>`}</span>
+  </button></section>`;
+}
 function _t1LandHtml(){
   if(!_t1LandOn())return'';
   return`<section class="t1-land" aria-labelledby="t1-land-h"><button type="button" class="t1-hero" id="t1-hero" aria-haspopup="dialog" data-on-click="${_on("_t1Info")}">
@@ -19509,7 +19525,7 @@ function renderLandingAvail(){
       const osd=S.dataLoaded&&!_infoMember();
       const rows=S.dataLoaded?_hxRows().filter(r=>!(osd&&r.ev==='jcc')):[],nx=S.dataLoaded?_hxNext(cust):null;
       const colA=S.dataLoaded?`${_todayCardHtml(cust)}${osd?'':_landNextHtml(nx)}${_hxUpHtml(cust,rows,nx)}`:'';
-      ev.innerHTML=`${_lqGreetHtml(cust)}${_svyLandHtml()}${_t1LandHtml()}${osd?_osdHeroHtml(nx):''}<div class="hx${colA.trim()?'':' hx-1'}">${S.dataLoaded?`<div class="hx-a">${colA}</div>
+      ev.innerHTML=`${_lqGreetHtml(cust)}${_svyLandHtml()}${_buLandHtml()}${_t1LandHtml()}${osd?_osdHeroHtml(nx):''}<div class="hx${colA.trim()?'':' hx-1'}">${S.dataLoaded?`<div class="hx-a">${colA}</div>
         <div class="hx-b"><h2 class="landing-events-title" id="hx-xp-h">${t('landXp')}</h2>
         <div class="hx-xs" role="list" aria-labelledby="hx-xp-h">${_hxRowsHtml(rows)}</div>${tiles.length?`<div class="landing-events-grid hx-evs">${tiles.join('')}</div>`:''}</div>`:_skelHtml(3,'lq-skel-lec')}
         <section class="hx-fy" aria-labelledby="hx-fy-h"><h2 class="landing-events-title" id="hx-fy-h">${t('landFy')}</h2>

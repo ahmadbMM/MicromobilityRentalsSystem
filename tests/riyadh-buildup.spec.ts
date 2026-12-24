@@ -79,6 +79,40 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     expect(b && w && b.x >= w.x - 0.5 && b.x + b.width <= w.x + w.width + 0.5).toBeTruthy();
   });
 
+  test('the home: the race has its own large card under the survey and above the T100 countdown; a tap opens its date', async ({ page }) => {
+    await custBoot(page, {
+      'rpc:survey_public': { id: 7, title: { en: 'Rider survey 2026', ar: '' }, card: null, pop: null, est_min: null, est_member: 5, est_other: 1, n_member: 12, n_other: 2, closes_at: null, audience: 'all', split: true, popup: false, pop_again_days: 0, pop_when: 'home', card_after: false, accent: null },
+      'rpc:customer_survey_mine': { ok: true, id: 7, state: 'new', eligible: true, version: 'member', allow_edit: false, closed: false, pop_n: 0, pop_at: null },
+    });
+    await expect(page.locator('#land-events > .svy-land > .svy-card.svy-feat')).toHaveCount(1);
+    const hero = page.locator('#land-events > .bu-land > #bu-hero');
+    await expect(hero).toBeVisible();
+    await expect(hero).toContainText('Riyadh Marathon Build Up Race');
+    await expect(hero).toContainText('Community members, 17 and over');
+    await expect(hero).toContainText('10 km');
+    await expect(hero.locator('.bu-hero-cta')).toHaveText('Book');
+    // said once: the date is not also a card in the For you row
+    await expect(page.locator('#hx-fy-row .feat-card.ev-rm10k')).toHaveCount(0);
+    // the order: the survey (when one is to answer), the race, the T100 countdown
+    expect(await page.evaluate(`(()=>{S._t1Cd=true;renderLandingAvail();const k=[...document.getElementById('land-events').children].map(e=>e.className.split(' ')[0]);const b=k.indexOf('bu-land'),v=k.indexOf('svy-land'),t1=k.indexOf('t1-land');return v>0&&b===v+1&&t1===b+1;})()`)).toBe(true);
+    // inside the page at a phone's width
+    await page.setViewportSize({ width: 320, height: 700 });
+    const [b, w] = await Promise.all([hero.boundingBox(), page.locator('#land-events').boundingBox()]);
+    expect(b && w && b.x >= w.x - 0.5 && b.x + b.width <= w.x + w.width + 0.5).toBeTruthy();
+    await hero.click();
+    await expect.poll(() => page.evaluate('S.selSession')).toBe(RM);
+  });
+  test('the home card: Booked once the runner holds a place, gone with the Featured switch off, and never a non-member’s', async ({ page }) => {
+    await custBoot(page, { queue_entries: [booked()] });
+    await expect(page.locator('#bu-hero [data-held="ok"]')).toHaveText('Booked');
+    await expect(page.locator('#bu-hero .bu-hero-cta')).toHaveCount(0);
+    await custBoot(page, { sessions: [race({ bike_slots: '{"_time":"05:30 - 06:00","_feat":0}' }), sat] });
+    await expect(page.locator('#land-events .hx')).toBeVisible();
+    await expect(page.locator('#bu-hero')).toHaveCount(0);
+    await custBoot(page, { 'rpc:community_member': false });
+    await expect(page.locator('#land-events .hx')).toBeVisible();
+    await expect(page.locator('#bu-hero')).toHaveCount(0);
+  });
   test('the runner step: 10 km, where the race pack is collected, every detail filled in', async ({ page }) => {
     await custBoot(page);
     await openRace(page);
