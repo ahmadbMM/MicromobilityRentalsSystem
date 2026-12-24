@@ -193,7 +193,7 @@ test.describe('@staff:team part-timers', () => {
     await page.locator('#pt-add-acct').selectOption(LEAD);
     await page.locator('#tab-team .pt-people .pt-add button').click();
     await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0]).toEqual({ user_id: LEAD, name: 'lead', active: true, category: 'part_timer', place_id: null }); // no places on this database yet
+    expect(sent[0]).toEqual({ user_id: LEAD, name: 'lead', active: true, category: 'part_timer', place_id: null, kind_id: null }); // kind_id: the usual work (20261224230000), none picked // no places on this database yet
     const sentK = await answerWrites(page, 'part_timer_kinds', () => ({ id: 3 }));
     await page.locator('#pt-nk-name').fill('Payments');
     await page.locator('#pt-nk-rate').fill('28');
@@ -232,7 +232,7 @@ test.describe('@staff:team part-timers', () => {
     await page.locator('#pt-ed-place').selectOption('2');
     await page.locator('#tab-team .pt-person[data-pt="' + DESK + '"]').getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0]).toEqual({ name: 'Sara Desk', category: 'volunteer', place_id: 2 });
+    expect(sent[0]).toEqual({ name: 'Sara Desk', category: 'volunteer', place_id: 2, kind_id: null }); // a volunteer has no usual work
   });
 
   test('an admin links a staff account to a rider account (2026-12-13): searched, picked, a taken one refused', async ({ page }) => {

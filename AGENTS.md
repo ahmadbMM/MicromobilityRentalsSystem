@@ -7817,3 +7817,49 @@ them, i want imc code to close every thursday on 11:59 p.m."
   ("This code has closed for {closed}. You are booking {ride}.", "Booking with this code closes {when}."),
   `CODE_CLOSED` at the last step, in its sixteen languages (its README).
 
+
+## Work check-in by location (2026-12-24, migration 20261224230000)
+- The user: "add a way for staff to parttimers and volunteers to check themselves in by location ... hours start counting
+  automatically ... always round it to the next hour ... and allow them to check themselves out ... by location also".
+  Their answers: ONLY the people on Team > Part-timers (part-timers and JCC volunteers; the rest of the staff do not check
+  in, portal volunteers are another thing); the hours count AT ONCE at check-out; an admin sets each part-timer's USUAL kind
+  of work once; a check-out nobody made stays open until an ADMIN enters the time the person left, nothing counted until
+  then. This reverses the 2026-10-07 answer "only admins log hours".
+- **Rules (all on the server).** Times are whole minutes. Hours = every started hour a full one, from `count_from`
+  (`_pt_clock_hours`: 4 h 15 -> 5, 4 h 00 -> 4, 1 minute -> 1). `count_from` is the check-in, or the end of an hour an
+  earlier stretch already counted: nobody is paid twice for the same clock time (a check-in straight after a check-out
+  counts nothing until that hour ends). Distance = haversine to the place's point, less the position's own accuracy up
+  to 50 m, against `part_timer_places.radius_m` (300 by default, 50..2000), as `customer_sat_selfci`. Only the distance
+  and accuracy are stored, never the position. Undo: the person's own, first 10 minutes. Self check-out: refused after
+  12 hours (`stale`); a check-in then leaves the old stretch `left_open` for the admins and starts a new one.
+- **Database.** `part_timer_places.lat / lng / radius_m`; `part_timers.kind_id` (usual work, prefilled once from the kind
+  logged most); `part_timer_clock` (one row a stretch; admins select, nobody writes it but the functions).
+  `staff_clock_me()` / `staff_clock_in(lat,lng,acc)` / `staff_clock_out(lat,lng,acc)` / `staff_clock_undo()` are the
+  account's own and check `staff` + `part_timers.active` themselves, NOT `is_staff()`, so they answer outside the
+  account's access hours too; they are on `_pii_min_rpcs()` and `_bikecrew_rpcs()`. They answer `{ok:false,error}` with
+  a word (not_listed, no_place, no_point, location, far + d and r, none, stale, late) and write nothing. Admins:
+  `staff_clock_close(id, out)` (BAD_TIME outside check-in .. now, 24 h), `staff_clock_void(id)` (an open stretch),
+  `staff_clock_settle(id)` (a volunteer's counted hours once a rider account is linked).
+- **Where the hours land** (`_pt_clock_close`): a part-timer -> `part_timer_shifts` on the check-in's Riyadh day at the
+  usual kind's rate (the only active kind when none is set; no kind and rate 0 when there are several, flagged), note =
+  the two times; a volunteer -> `volunteer_hours` as the close-out writes (session_id null, crew_session_id, "<place>
+  Volunteer, check-in HH:MM - HH:MM", `_vol_badges`). The ride is `_pt_clock_session`: the one whose time (3 h before
+  to 2 h after) the stretch overlaps, the one circuit night when several do. So the close-out's "already logged" list
+  names these hours; a failed hand-over never blocks the check-out (`pending`, shown as "Hours not added").
+- **Client.** Prefix `_pck`. Core (staff.js): `_pckBoot(uid, force)` reads `staff_clock_me` into `S._pck` when the
+  account's row answers (`_accessSet` -> `_pckQ('Boot', uid)`, a built name as `_axhCall`, so a rider's page carries
+  none of it) and when a listed account's page is shown again; `_pckBtn()` is the bar's button (`#pck-btn`, short words
+  `pckPillIn` / `pckPillOut`, '' unless `S._pck.listed`), drawn by `renderTopbarRight` through `_pckQ('Btn')` and on the
+  locked page `#axh-lock`. Settings part: `_pckOpen` (a root in `STAFF_PARTS.settings`) and the pop-up `#pck-modal`
+  (z-index above the lock): one position read (`_pckPos`), the server's word said in `#pck-err`, the minutes on the
+  server's clock (`S._pck._off`) counted as the server counts (`_pckCount`), `_pckTick` updates the line without a
+  redraw. Hours only, never money. Team part: `_pckAdmHtml` (Check-ins: in now, not checked out, latest 12; first on
+  Team > Part-timers), `_pckAdmCloseOpen` (the time they left, in `#confirm-modal`), `_pckAdmVoid`, `_pckAdmSettle`,
+  `_pckAdmMk` (the pay log's "Check-in" pin), `_pckKindSel` / `_pckKindIn` (usual work on the add and edit rows),
+  `_pckPlRowHtml` / `_pckPlIn` / `_pckLl` / `_pckPlHere` (a place's point: "lat, lng", a full maps link, or this
+  device; short maps.app.goo.gl links carry no point). `S._pckDb` false = a database before the migration: none of it
+  shows. The close-out says who is checked in now and leaves them unticked. Warn pins are `.pck-warn` (not
+  `.jv-norider`, which specs count). Two parts never share a `_pck` function: Settings has `_pckH` / `_pckDur`, Team its
+  own `_pckAdmDur`. `tests/work-checkin.spec.ts`.
+- A spoofed position is not caught: the check is as strong as the phone's own location. `styles.css` had carried a
+  merge marker (`||||||| base`) since 2026-12-13 that cost `#axh-lock` its whole rule; removed with this change.

@@ -20169,7 +20169,6 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
   .sr3a-bf{grid-column:span 3;}
   .sr3a-bf-clock{grid-column:1/-1;}
 }
-||||||| base
 
 /* Access hours (staff.access_hours, 2026-12-13): the locked page, the hours list, the Team editor */
 #axh-lock{position:fixed;inset:0;z-index:var(--z-gate-top);display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg,#f6f7f9)}
@@ -20238,6 +20237,54 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .jv-row .jv-sub{display:block;font-size:var(--sf-fs-xs);color:var(--muted,#5b6472)}
 .jv-row.jv-dis{opacity:.6}
 .jv-row .jv-volh{font-size:var(--sf-fs-sm);color:var(--muted,#5b6472)}
+
+/* ── Work check-in (2026-12-24): a part-timer or a volunteer checks in and out where they work. The bar's button (and
+   the same button on the locked page), its pop-up (#pck-modal, over the locked page too), and on Team > Part-timers the
+   Check-ins panel, a place's point and radius, a part-timer's usual work and the admin's "time they left" dialog. ── */
+body.view-staff #topbar .pck-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;font-weight:600;color:var(--green-d,var(--green));border-color:rgba(var(--green-rgb),.45);background:rgba(var(--green-rgb),.08);}
+body.view-staff #topbar .pck-btn.on{color:var(--acink);border-color:var(--ac-fill,var(--green));background:var(--ac-fill,var(--green));}
+body.view-staff #topbar .pck-btn svg{flex:none;}
+#axh-lock .pck-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;margin:0 0 12px;width:100%;border-radius:var(--sf-r-ctl);border:1px solid var(--ac-fill,var(--green));background:var(--ac-fill,var(--green));color:var(--acink);font:inherit;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer;}
+#axh-lock .pck-btn.on{background:transparent;color:var(--green-d,var(--green));}
+#pck-modal .modal-backdrop{z-index:calc(var(--z-gate-top) + 1);}
+#pck-modal .pck-box{width:min(92vw,420px);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;}
+#pck-modal .chrome-dh10{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+#pck-modal .chrome-xt{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-xl);line-height:1;padding:0 4px;min-width:44px;min-height:44px;}
+#pck-modal .pck-body{overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
+#pck-modal .pck-state{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:var(--sf-r-ctl);background:var(--s3);}
+#pck-modal .pck-state.on{background:rgba(var(--green-rgb),.1);}
+#pck-modal .pck-state strong{font-size:var(--sf-fs-lg);}
+#pck-modal .pck-state span{font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);}
+#pck-modal .pck-count{margin:0;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;}
+#pck-modal .pck-go{width:100%;min-height:52px;font-size:var(--sf-fs-md);}
+#pck-modal .pck-undo{width:100%;min-height:44px;}
+#pck-modal .pck-note{margin:0;padding:10px 12px;border-radius:var(--sf-r-ctl);background:rgba(var(--warn-rgb),.1);color:var(--orange);font-size:var(--sf-fs-sm);font-weight:600;}
+#pck-modal .pck-err{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
+#pck-modal .pck-err:empty{display:none;}
+#pck-modal .pck-hint{font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);}
+#pck-modal .pck-msg{color:var(--green-d,var(--green));font-size:var(--sf-fs-sm);font-weight:600;}
+#pck-modal .pck-h{margin-top:6px;font-weight:600;}
+#pck-modal .pck-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+#pck-modal .pck-rows li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--sf-line2);font-size:var(--sf-fs-sm);}
+#pck-modal .pck-rows b{font-variant-numeric:tabular-nums;white-space:nowrap;}
+#pck-modal .pck-rows em{font-style:normal;font-weight:600;color:var(--orange);}
+#tab-team .pck-adm .tm-ops{margin-bottom:12px;}
+#tab-team .pck-row .pt-mail{font-variant-numeric:tabular-nums;}
+#tab-team .pck-left .pt-mail{color:var(--orange);font-weight:600;}
+#tab-team .pck-table td{font-variant-numeric:tabular-nums;}
+#tab-team .pck-table .pt-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+#tab-team .pck-mk,#tab-team .pck-nokind{margin-inline-start:6px;white-space:nowrap;}
+body.view-staff .tm-pin.pck-warn{color:var(--orange);border-color:rgba(var(--warn-rgb),.45);background:rgba(var(--warn-rgb),.08);}
+#tab-team .pck-kind-sel{flex:0 1 220px;min-width:0;height:36px;}
+#tab-team .pt-add .pck-kind-sel{height:38px;}
+#tab-team .jv-place-row #pt-ep-name{flex:1 1 160px;}
+#tab-team .jv-place-row #pt-ep-ll{flex:1 1 220px;}
+#tab-team .jv-place-row .btn-sm{min-height:var(--sf-ctl-size);}
+#tab-team .pck-r{display:inline-flex;align-items:center;gap:6px;font-size:var(--staff-fs-sm);font-weight:600;color:var(--muted);}
+#tab-team .pck-r input{width:92px;flex:none;}
+#confirm-modal .pck-cdlg .vm-dlg-b{display:flex;flex-direction:column;gap:10px;}
+#confirm-modal .pck-c-h{min-height:1.4em;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);}
+#confirm-modal .pck-cdlg #pck-c-go{min-height:44px;}
 
 /* The Triathlon Youth Session's bike step (2026-12-14): each fare crossed out, then Free · 100% discount */
 .tp-price.ty-free s{opacity:.7;margin-inline-end:2px;}
