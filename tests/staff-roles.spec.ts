@@ -55,7 +55,7 @@ test.describe('roles', () => {
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="ambassadors"]')).toBeHidden();
   });
 
-  test('the Team page offers the nine roles, shows a role its own sections, and an owner starts read-only', async ({ page }) => {
+  test('the Team page offers the ten roles, shows a role its own sections, and an owner starts read-only', async ({ page }) => {
     await boot(page, {
       'rpc:staff_team_list': [
         { user_id: 'u-me', email: 'me@x.sa', role: 'admin', modules_view: null, modules_edit: null, is_me: true },
@@ -67,7 +67,7 @@ test.describe('roles', () => {
     const acct = page.locator('.tm-acct[data-acct="u-mech"]');
     await acct.locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await expect(acct).toBeVisible();
-    await expect(acct.locator('select.tm-role option')).toHaveCount(9); // Manager since 2026-10-09, Volunteer since 2026-11-05, Door since 2026-11-11 (s10, D11)
+    await expect(acct.locator('select.tm-role option')).toHaveCount(10); // Manager since 2026-10-09, Volunteer since 2026-11-05, Door since 2026-11-11 (s10, D11), Bike crew since 2026-12-24
     await expect(acct.locator('select.tm-role option').nth(6)).toHaveText('Owner (read-only)');
     await expect(acct.locator('.tm-chip[data-sec^="view:"]')).toHaveCount(2); // inventory, workshop
     await expect(acct.locator('.tm-chip[data-sec="view:inventory"]')).toBeVisible();

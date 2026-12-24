@@ -14671,6 +14671,47 @@ body.door-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-rc,#scan-batch,#scan-e
 #door-page .zg-warn{color:var(--orange);}
 #door-page :is(.zg-err,.zg-why.zg-err){color:var(--red);}
 #door-page .zg-mute{color:var(--muted);}
+/* The Bike crew role (2026-12-24, migration 20261224150000): one locked bike screen (#bcw-page, drawn by the bikecrew part),
+   the panel hidden under it and the topbar's account buttons hidden, as the Door screen. Phone first: one column, 44px+
+   targets; amber says "the desk", red a refusal, green a bike ready. */
+#bcw-page{display:none;}
+body.bikecrew-mode.view-staff #bcw-page{display:block;}
+body.bikecrew-mode #view-staff{display:none!important;}
+body.bikecrew-mode #topbar-right{visibility:hidden;}
+body.bikecrew-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-rc,#scan-batch,#scan-express-hint,#scan-tally,#scan-details,#scan-except){display:none;}
+#bcw-page .zk-wrap{box-sizing:border-box;max-width:640px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:12px;}
+#bcw-page .zk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+#bcw-page .zk-title{margin:0;font-size:var(--sf-fs-lg);font-weight:600;line-height:1.25;}
+#bcw-page :is(.zk-me,.zk-none,.zk-num){color:var(--muted);font-weight:500;}
+#bcw-page .zk-none{margin:0;}
+#bcw-page .zk-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;}
+#bcw-page .zk-tools .btn-sm{display:inline-flex;align-items:center;gap:6px;min-height:44px;}
+#bcw-page :is(.zk-pick,.zk-spec,.zk-acts){display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+#bcw-page :is(.zk-pick,.zk-acts) :is(.toggle-btn,.btn-sm){min-height:44px;}
+#bcw-page .zk-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+#bcw-page .zk-tabs .toggle-btn{min-height:48px;font-weight:600;}
+#bcw-page .zk-scan{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:var(--fs-md);border-radius:var(--sf-r-card);}
+#bcw-page .zk-h2{margin:8px 0 0;font-size:var(--fs-md);font-weight:600;}
+#bcw-page .zk-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;}
+#bcw-page .zk-row{display:grid;gap:6px;padding:10px 12px;background:var(--sf-card);border:1px solid var(--sf-line);border-radius:var(--sf-r-ctl);}
+#bcw-page .zk-rn{font-weight:600;font-size:var(--fs-md);overflow-wrap:anywhere;}
+#bcw-page .zk-spec b{font-weight:600;}
+#bcw-page .zk-act{width:100%;min-height:48px;}
+#bcw-page :is(.zk-note,.zk-held){font-size:var(--fs-sm);}
+#bcw-page .zk-held{color:var(--blue);font-weight:600;}
+#bcw-page .zk-q{width:100%;min-height:48px;font-size:var(--sf-fs-input);}
+#bcw-page .zk-tbl{width:100%;border-collapse:collapse;}
+#bcw-page .zk-tbl :is(th,td){padding:8px;border-bottom:1px solid var(--sf-sep);text-align:start;}
+#bcw-page .zk-tbl .zk-short td{color:var(--red);}
+#bcw-page :is(.zk-st-available){color:var(--sf-green-ink);font-weight:600;}
+#bcw-page :is(.zk-st-maintenance,.zk-st-missing){color:var(--red);font-weight:600;}
+:is(#bcw-page,#bcw-modal) .zk-msg{margin:0;font-weight:500;}
+:is(#bcw-page,#bcw-modal) .zk-warn{color:var(--orange);font-weight:600;}
+:is(#bcw-page,#bcw-modal) .zk-bad{color:var(--red);font-weight:600;}
+#bcw-modal .zk-pick{display:flex;flex-wrap:wrap;gap:8px;}
+#bcw-modal .zk-pick .toggle-btn{min-height:44px;}
+#bcw-modal .zk-lbl{display:block;margin-bottom:6px;font-weight:600;}
+#bcw-modal input[type=text],#bcw-modal textarea{width:100%;font-size:var(--sf-fs-input);}
 /* ══ VOLUNTEERS, REBUILT (2026-11-09, the owner: "redesign the whole staff Volunteers section") ══════════════════════
    Soft Solid and the Bookings page's patterns: the pages as one segmented row, one figures bar whose numbers filter, a
    toolbar row (search, Select, saved views, the Filters button), and a table card whose rows carry a 3px status edge, a
