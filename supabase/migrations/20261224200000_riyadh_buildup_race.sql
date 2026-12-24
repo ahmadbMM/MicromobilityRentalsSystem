@@ -115,6 +115,17 @@ begin
   execute v;
 end $do$;
 
+-- _updates_key stated whole, as the patch above leaves it (the same text the two databases hold: the list a session
+-- with no bike is told by, which tests/updates-list.spec.ts reads from the newest file that states the function)
+create or replace function public._updates_key(p_key text, p_session text)
+returns text
+language sql stable security definer set search_path to 'public'
+as $$
+  select case when _session_kind(p_session) in ('swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'rm10k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'ktbus')
+              then p_key || '_s' else p_key end;
+$$;
+revoke all on function public._updates_key(text, text) from public, anon, authenticated;
+
 insert into public.push_words (key, lang, title, body) values
   ('kind:rm10k', 'en', 'Riyadh Marathon Build Up Race', ''),
   ('kind:rm10k', 'ar', 'السباق التحضيري لماراثون الرياض', ''),
