@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-51d0ed481c';
+const CACHE = 'mmcq-0b8e3392b4';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -32,8 +32,8 @@ const STAFF_PARTS = ["./staff-parts/analytics.js?v=2eb059a9ff","./staff-parts/co
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
 const RIDER_PARTS = ["./rider-parts/blood.js?v=e4ccd6c09e","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=b76e086460","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=d2226ad6bb","./rider-parts/ktri.css?v=17cd4fa826","./rider-parts/ktbus.js?v=ea5a62d1e3","./rider-parts/more.js?v=4e524efbfb","./rider-parts/more.css?v=3715e43168","./rider-parts/snd.css?v=6e26415abd","./rider-parts/selfci.js?v=c8f58dcf36","./rider-parts/privacy.js?v=063fa260df"];
-const APP_JS = './app.js?v=ce8221c6a0';
-const APP_CSS = './app.css?v=a9106182b6';
+const APP_JS = './app.js?v=9649d03c0e';
+const APP_CSS = './app.css?v=4add240c76';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
@@ -42,7 +42,7 @@ const SHELL = [
   // The Arabic words (2026-12-08): most riders read Arabic, and the page could not say a word of it offline
   // until the pack had been fetched once. Named by its hash, which the build stamps.
   './lang/ar.json?v=53d7412345',
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=27d82afc46']),
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=6cedddf0a5']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
   ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js']),
