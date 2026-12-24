@@ -1,1 +1,1 @@
-{"cwOut":"Retirar dinheiro","cwHow":"Como","cwNoTaken":"Sem receber dinheiro","cwNoGiven":"Sem devolver dinheiro","cwNote":"Nota","cwRefundBody":"Volta para a carteira de {0}. A reserva fica por pagar.","cwErrHow":"Escolha como."}
+{"cwOut":"Retirar dinheiro","cwHow":"Como","cwNoTaken":"Sem receber dinheiro","cwNoGiven":"Sem devolver dinheiro","cwNote":"Nota","cwRefundBody":"Volta para a carteira de {0}. A reserva fica por pagar.","cwErrHow":"Escolha como.","cwReplayed":"Já foi guardado na primeira tentativa: {0}. O que escreveu depois não foi guardado."}

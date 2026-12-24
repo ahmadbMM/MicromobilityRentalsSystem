@@ -851,6 +851,9 @@ var WORKSHOP_IMAGES = {
 };
 var RIDE_IMAGES = { blood: BLOOD_IMAGES, blood_visitor: { ...EXPERIENCES_IMAGES, ...BLOOD_VISITOR_IMAGES }, snd96: SND96_IMAGES, petromin: PETROMIN_IMAGES, dukan: DUKAN_IMAGES, jcc: JCC_IMAGES, saturday: { ...EXPERIENCES_IMAGES, ...SATURDAY_IMAGES }, wed: WED_IMAGES, fri: FRI_IMAGES, swim: SWIM_IMAGES, workshop: WORKSHOP_IMAGES, farm: FARM_IMAGES, runher: RUNHER_IMAGES, event: EVENT_IMAGES, vlap: VLAP_IMAGES, defe5k: DEFE5K_IMAGES, yoga: { ...EXPERIENCES_IMAGES, ...YOGA_IMAGES }, ktri: { ...EXPERIENCES_IMAGES, ...KTRI_IMAGES }, paint: { ...EXPERIENCES_IMAGES, ...PAINT_IMAGES } };
 
+// scripts/wallet/wwdr-g4.js
+var WWDR_G4_B64 = "MIIEVTCCAz2gAwIBAgIUE9x3lVJx5T3GMujM/+Uh88zFztIwDQYJKoZIhvcNAQELBQAwYjELMAkGA1UEBhMCVVMxEzARBgNVBAoTCkFwcGxlIEluYy4xJjAkBgNVBAsTHUFwcGxlIENlcnRpZmljYXRpb24gQXV0aG9yaXR5MRYwFAYDVQQDEw1BcHBsZSBSb290IENBMB4XDTIwMTIxNjE5MzYwNFoXDTMwMTIxMDAwMDAwMFowdTFEMEIGA1UEAww7QXBwbGUgV29ybGR3aWRlIERldmVsb3BlciBSZWxhdGlvbnMgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkxCzAJBgNVBAsMAkc0MRMwEQYDVQQKDApBcHBsZSBJbmMuMQswCQYDVQQGEwJVUzCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBANAfeKp6JzKwRl/nF3bYoJ0OKY6tPTKlxGs3yeRBkWq3eXFdDDQEYHX3rkOPR8SGHgjov9Y5Ui8eZ/xx8YJtPH4GUnadLLzVQ+mxtLxAOnhRXVGhJeG+bJGdayFZGEHVD41tQSo5SiHgkJ9OE0/QjJoyuNdqkh4laqQyziIZhQVg3AJK8lrrd3kCfcCXVGySjnYB5kaP5eYq+6KwrRitbTOFOCOL6oqW7Z+uZk+jDEAnbZXQYojZQykn/e2kv1MukBVlPNkuYmQzHWxq3Y4hqqRfFcYw7V/mjDaSlLfcOQIA+2SM1AyB8j/VNJeHdSbCb64DYyEMe9QbsWLFApy9/a8CAwEAAaOB7zCB7DASBgNVHRMBAf8ECDAGAQH/AgEAMB8GA1UdIwQYMBaAFCvQaUeUdgn+9GuNLkCm90dNfwheMEQGCCsGAQUFBwEBBDgwNjA0BggrBgEFBQcwAYYoaHR0cDovL29jc3AuYXBwbGUuY29tL29jc3AwMy1hcHBsZXJvb3RjYTAuBgNVHR8EJzAlMCOgIaAfhh1odHRwOi8vY3JsLmFwcGxlLmNvbS9yb290LmNybDAdBgNVHQ4EFgQUW9n6HeeaGgujmXYiUIY+kchbd6gwDgYDVR0PAQH/BAQDAgEGMBAGCiqGSIb3Y2QGAgEEAgUAMA0GCSqGSIb3DQEBCwUAA4IBAQA/Vj2e5bbDeeZFIGi9v3OLLBKeAuOugCKMBB7DUshwgKj7zqew1UJEggOCTwb8O0kU+9h0UoWvp50h5wESA5/NQFjQAde/MoMrU1goPO6cn1R2PWQnxn6NHThNLa6B5rmluJyJlPefx4elUWY0GzlxOSTjh2fvpbFoe4zuPfeutnvi0v/fYcZqdUmVIkSoBPyUuAsuORFJEtHlgepZAE9bPFo22noicwkJac3AfOriJP6YRLj477JxPxpd1F1+M02cHSS+APCQA1iZQT0xWmJArzmoUUOSqwSonMJNsUvSq3xKX+udO7xPiEAGE/+QF4oIRynoYpgppU8RBWk6z/Kf";
+
 // scripts/wallet/pass-i18n.js
 var PASS_LANGS = ["en", "ar", "ur", "hi", "bn", "ne", "tl", "fr", "es", "pt", "ms"];
 var COLS = ["ar", "ur", "hi", "bn", "ne", "tl", "fr", "es", "pt", "ms"];
@@ -1077,11 +1080,12 @@ function fmtDayLong(lang, iso) {
 }
 function fmtSar(lang, n) {
   const v = Math.round((Number(n) || 0) * 100) / 100;
-  if (lang === "en") return `SAR ${v}`;
+  const en = `SAR ${Number.isInteger(v) ? v : v.toFixed(2)}`;
+  if (lang === "en") return en;
   try {
     return new Intl.NumberFormat(_loc(lang), { style: "currency", currency: "SAR", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v).replace(/[‎‏]/g, "");
   } catch {
-    return `SAR ${v}`;
+    return en;
   }
 }
 var _FIELD_SETS = ["headerFields", "primaryFields", "secondaryFields", "auxiliaryFields", "backFields"];
@@ -1696,7 +1700,9 @@ async function onRequestPost(context) {
   const SUPA = env.SUPABASE_URL || SUPA_DEFAULT;
   const ANON = env.SUPABASE_ANON_KEY;
   if (!ANON) return json({ ok: false, error: "no anon key" }, 500);
-  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings`, {
+  const want = [bookingId, ...groupIds];
+  const only = want.every((x) => /^[A-Za-z0-9._-]{1,64}$/.test(String(x))) ? `?id=in.(${want.map(encodeURIComponent).join(",")})` : "";
+  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings${only}`, {
     method: "POST",
     headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
     body: JSON.stringify({ p_id: customerId, p_token: token })
@@ -1735,8 +1741,10 @@ async function onRequestPost(context) {
     }
     if (!sessRead) return json({ ok: false, error: "session unavailable" }, 503);
   }
-  let bloodType = "";
-  if (_rideOf(sess) === "blood" && b.blood_role !== "visitor") {
+  if (sess && sess.event_kind === "community" && NO_PASS[sess.ride_kind]) return json({ ok: false, error: "no pass" }, 409);
+  const readBlood = async () => {
+    let bloodType2 = "";
+    if (!(_rideOf(sess) === "blood" && b.blood_role !== "visitor")) return bloodType2;
     try {
       const tr2 = await fetch(`${SUPA}/rest/v1/rpc/customer_blood_type`, {
         method: "POST",
@@ -1745,33 +1753,44 @@ async function onRequestPost(context) {
       });
       if (tr2.ok) {
         const v = await tr2.json();
-        if (typeof v === "string") bloodType = v;
+        if (typeof v === "string") bloodType2 = v;
       }
     } catch (e) {
     }
-  }
-  let member = false;
-  if (_rideOf(sess) === "saturday") {
+    return bloodType2;
+  };
+  const readMember = async () => {
+    let member2 = false;
+    if (_rideOf(sess) !== "saturday") return member2;
     try {
       const mr = await fetch(`${SUPA}/rest/v1/rpc/community_member`, {
         method: "POST",
         headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
         body: JSON.stringify({ p_id: customerId, p_token: token })
       });
-      if (mr.ok) member = await mr.json() === true;
+      if (mr.ok) member2 = await mr.json() === true;
     } catch (e) {
     }
-  }
+    return member2;
+  };
   const approvalRide = sess ? _isApprovalRide(sess) : b.approval != null;
   if (approvalRide) {
     if (!sess) return json({ ok: false, error: "session unavailable" }, 503);
     if (b.approval !== "approved" || !(_commPublished(sess) || b.partner)) return json({ ok: false, error: "not confirmed" }, 409);
     group = group.filter((r) => r.approval === "approved");
   }
-  const { addons, known: addonsKnown } = await _serverAddons(SUPA, ANON, group);
-  const lockers = await _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10));
+  const [bloodType, member, { addons, known: addonsKnown }, lockers] = await Promise.all([
+    readBlood(),
+    readMember(),
+    _serverAddons(SUPA, ANON, group),
+    _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10))
+  ]);
   try {
-    const serial = b.session_id != null ? rows.filter((r) => r && r.session_id === b.session_id && r.id).map((r) => String(r.id)).sort()[0] || b.id : b.id;
+    const _made = (r) => {
+      const t = Date.parse(r.registered_at || "");
+      return Number.isFinite(t) ? t : Infinity;
+    };
+    const serial = b.session_id != null ? String((rows.filter((r) => r && r.session_id === b.session_id && r.id).sort((x, y) => _made(x) - _made(y) || (String(x.id) < String(y.id) ? -1 : String(x.id) > String(y.id) ? 1 : 0))[0] || b).id) : b.id;
     const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member, lang, serial });
     return new Response(pkpass, {
       headers: {
@@ -1829,6 +1848,7 @@ function _bookingPass(b, cfg, lang) {
   const isRun = ride === "runher" || ride === "defe5k";
   const isRace = ride === "vlap" || ride === "ktri";
   const bikeRide = _needsBike(ride);
+  const isRide = _isRide(ride);
   const who = _people(ride);
   const ridersValue = single ? b.name || "" : T(`{0} ${who.many.toLowerCase()}`, group.length);
   const types = !bikeRide ? [] : [...new Set(group.map((r) => _bikeLabel(r.type_preference)).filter((x) => x && x !== "None" && x !== "Any"))];
@@ -1855,7 +1875,7 @@ function _bookingPass(b, cfg, lang) {
     label: T(ride === "ktri" ? "REPORT BY" : bikeRide ? "BIKE COLLECTION" : "ARRIVE BY"),
     value: collectStr
   });
-  if (gathers && startStr) secondary.push({ key: "start", label: T(ride === "farm" ? "DINNER" : isRun ? "RUN STARTS" : isRace ? "RACE STARTS" : bikeRide ? "RIDE STARTS" : "STARTS"), value: startStr });
+  if (gathers && startStr) secondary.push({ key: "start", label: T(ride === "farm" ? "DINNER" : isRun ? "RUN STARTS" : isRace ? "RACE STARTS" : isRide ? "RIDE STARTS" : "STARTS"), value: startStr });
   if (!bikeRide && !gathers && ride !== "ktri" && clock && clock.endMin != null && secondary.length < 4) secondary.push({ key: "end", label: T("ENDS"), value: hm(clock.endMin) });
   const auxiliary = [];
   if (ride === "yoga") auxiliary.push({ key: "bring", label: T("BRING"), value: T("Yoga mat") });
@@ -1877,9 +1897,9 @@ function _bookingPass(b, cfg, lang) {
   if (lockerCodes.length && auxiliary.length < 4) auxiliary.push({ key: "locker", label: T(lockerCodes.length > 1 ? "LOCKERS" : "LOCKER"), value: lockerCodes.join(", ") });
   const lockersBack = lockers.length ? [{ key: "lockers", label: T(lockers.length > 1 ? "Lockers" : "Locker"), value: lockers.map((l) => _lockerLine(l, lang)).join("\n") }] : [];
   const addonsBack = addons.length ? [{ key: "addons", label: T("Add-ons"), value: addons.map((a) => `${a.n}${a.q > 1 ? " x" + a.q : ""} - ${fmtSar(lang, a.p)}`).join("\n") }] : [];
-  const meetHeld = !!_revealAhead(sess) && !/^https:\/\//.test(String(sess && sess.meet_url || ""));
+  const coords = _meetCoords(sess, isRide);
+  const meetHeld = !!_revealAhead(sess) && !/^https:\/\//.test(String(sess && sess.meet_url || "")) && !coords;
   const ownUrl = !meetHeld && /^https:\/\//.test(String(sess && sess.meet_url || "")) ? String(sess.meet_url) : "";
-  const coords = _meetCoords(sess, bikeRide);
   const locRaw = String(sess && sess.location || "").trim();
   const loc = locRaw || DEFAULT_LOC[ride] || "";
   const atCircuit = loc.toUpperCase() === "JCC";
@@ -1888,10 +1908,10 @@ function _bookingPass(b, cfg, lang) {
   const venueEn = meetHeld ? "Meeting point" : meetName ? meetName : (coords || ownUrl) && atPoint ? "Meeting point" : VENUES[loc.toUpperCase()] || loc;
   const venue = venueEn ? T(venueEn) : "";
   const dirUrl = meetHeld ? "" : ownUrl || (coords ? `https://maps.apple.com/?ll=${coords.lat},${coords.lng}&q=${encodeURIComponent(meetName || "Meeting point")}` : "") || (atCircuit ? DIRECTIONS : "");
-  const place = coords || (meetHeld ? null : _meetPlace(sess, bikeRide, !atCircuit));
+  const place = coords || (meetHeld ? null : _meetPlace(sess, isRide, !atCircuit));
   const sessTime = clock ? clock.endMin != null ? `${startStr} - ${hm(clock.endMin)}` : startStr : String(b.session_time || "");
   const headTime = gathers ? { label: ride === "farm" ? "ARRIVAL" : "GATHERING", value: collectStr } : { label: "STARTS", value: ride === "ktri" ? triStart : startStr };
-  const leaves = isRun ? "the run starts at {0}" : isRace ? "the race starts at {0}" : bikeRide ? "the ride leaves at {0}" : "it starts at {0}";
+  const leaves = isRun ? "the run starts at {0}" : isRace ? "the race starts at {0}" : isRide ? "the ride leaves at {0}" : "it starts at {0}";
   const pass = {
     formatVersion: 1,
     passTypeIdentifier: cfg.passTypeId,
@@ -1973,13 +1993,31 @@ function _bookingPass(b, cfg, lang) {
 async function _seal(pass, art, signer) {
   const files = {};
   files["pass.json"] = strBytes(JSON.stringify(pass));
-  for (const [name, v] of Object.entries(art)) files[name] = typeof v === "string" ? b64Bytes(v) : v;
   const manifest = {};
-  for (const [name, bytes] of Object.entries(files)) manifest[name] = await sha1hex(bytes);
+  for (const [name, v] of Object.entries(art)) {
+    if (typeof v === "string") {
+      const a = await _artBytes(v);
+      files[name] = a.bytes;
+      manifest[name] = a.sha;
+    } else files[name] = v;
+  }
+  for (const [name, bytes] of Object.entries(files)) if (!manifest[name]) manifest[name] = await sha1hex(bytes);
   const manifestStr = JSON.stringify(manifest);
   files["manifest.json"] = strBytes(manifestStr);
   files["signature"] = await signDetached(signer, strBytes(manifestStr), [await getWWDR()]);
-  return zipSync(files, { level: 6 });
+  const zipped = {};
+  for (const [name, bytes] of Object.entries(files)) zipped[name] = /\.png$/.test(name) ? [bytes, { level: 0 }] : bytes;
+  return zipSync(zipped, { level: 6 });
+}
+var _art = /* @__PURE__ */ new Map();
+async function _artBytes(b64) {
+  let a = _art.get(b64);
+  if (!a) {
+    const bytes = b64Bytes(b64);
+    a = { bytes, sha: await sha1hex(bytes) };
+    _art.set(b64, a);
+  }
+  return a;
 }
 var PM_MISS_MAX = 10;
 var PM_MISS_WINDOW_MS = 10 * 6e4;
@@ -2008,12 +2046,14 @@ async function petrominPass(request, q, env, passTypeId, teamId) {
   if (!ANON) return json({ ok: false, error: "no anon key" }, 500);
   const ip = request.headers.get("cf-connecting-ip") || "?";
   if (_pmMissCount(ip) >= PM_MISS_MAX) return json({ ok: false, error: "rate limited" }, 429);
+  const head = { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" };
+  if (/^[0-9A-Fa-f:.]{2,45}$/.test(ip)) head["x-mm-visitor-ip"] = ip;
   let r;
   try {
     const inv = /^I-\d{3,6}$/i.test(no);
     const rpc = await fetch(`${SUPA}/rest/v1/rpc/${inv ? "petromin_invite_lookup" : "rider_lookup"}`, {
       method: "POST",
-      headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+      headers: head,
       body: JSON.stringify(inv ? { p_invite_no: no, p_phone: phone, p_session_id: sid } : { p_booking_no: no, p_phone: phone, p_session_id: sid })
     });
     if (!rpc.ok) return json({ ok: false, error: "lookup failed" }, 502);
@@ -2527,15 +2567,19 @@ function _sessClock(sess) {
 }
 var KTRI_RACES = { oly: ["Olympic", "06:30"], spr: ["Sprint", "07:30"], oly_team: ["Olympic relay team", "06:30"], spr_team: ["Sprint relay team", "07:30"], champs: ["Future Champs run", "09:00"] };
 var KTRI_REG_URL = "https://rec.coastline-fm.com/events/kaust-triathlon-2026/register";
-var GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromin: false, swim: false, workshop: false, jcc: false, defe5k: false, yoga: false, farm: true, ktri: false, paint: false, wed: true, fri: true };
-var NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true };
+var GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromin: false, swim: false, workshop: false, jcc: false, defe5k: false, yoga: false, farm: true, ktri: false, testride: false, paint: false, wed: true, fri: true };
+var NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true, fri: true };
+var NO_PASS = { t100r: true, ktbus: true, arena: true };
+function _isRide(ride) {
+  return _needsBike(ride) || ride === "fri";
+}
 function _people(ride) {
   if (ride === "runher" || ride === "defe5k") return { one: "Runner", many: "Runners" };
   if (ride === "vlap") return { one: "Athlete", many: "Athletes" };
-  return _needsBike(ride) ? { one: "Rider", many: "Riders" } : { one: "Participant", many: "Participants" };
+  return _isRide(ride) ? { one: "Rider", many: "Riders" } : { one: "Participant", many: "Participants" };
 }
 function _whatLabel(ride) {
-  if (_needsBike(ride)) return "RIDE";
+  if (_isRide(ride)) return "RIDE";
   if (ride === "runher" || ride === "defe5k") return "RUN";
   if (ride === "vlap") return "RACE";
   return ride === "event" ? "EVENT" : "SESSION";
@@ -2557,6 +2601,9 @@ var RIDES = {
   // The Friday Ride (2026-12-06): the Wednesday ride's shape for now, its own name
   // its tag's coral, white type (5.2:1) and a pale peach on the labels (4.6:1) (the owner's picks, 2026-12-10)
   fri: { bg: "rgb(194,65,12)", fg: "rgb(255,255,255)", label: "rgb(255,238,229)", venue: "Friday Ride" },
+  // A test ride of shop bikes (2026-11-18): its ticket band's coral (styles.css .ev-testride), as the Friday Ride's look;
+  // it was drawn as the Saturday Social Ride (full review 2026-12-22)
+  testride: { bg: "rgb(194,65,12)", fg: "rgb(255,255,255)", label: "rgb(255,238,229)", venue: "Test ride" },
   // The Triathlon Youth Session (2026-12-14): its tag's Saudi green, white type and pale mint labels
   tyouth: { bg: "rgb(0,108,53)", fg: "rgb(255,255,255)", label: "rgb(200,240,215)", venue: "Triathlon Youth Session" },
   // The one ride that does not take the near-black field the others use: a dark maroon read
@@ -2605,7 +2652,7 @@ function _rideOf(sess) {
   if (sess.ride_kind === "snd96") return "snd96";
   if (sess.event_kind !== "community") return "jcc";
   const k = sess.ride_kind;
-  return k === "petromin" || k === "swim" || k === "workshop" || k === "runher" || k === "event" || k === "vlap" || k === "defe5k" || k === "blood" || k === "yoga" || k === "farm" || k === "ktri" || k === "paint" || k === "wed" || k === "fri" || k === "tyouth" ? k : "saturday";
+  return k === "petromin" || k === "swim" || k === "workshop" || k === "runher" || k === "event" || k === "vlap" || k === "defe5k" || k === "blood" || k === "yoga" || k === "farm" || k === "ktri" || k === "paint" || k === "wed" || k === "fri" || k === "tyouth" || k === "testride" ? k : "saturday";
 }
 function _bikeLabel(t) {
   const k = String(t || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
@@ -2623,10 +2670,7 @@ function _bikeLabel(t) {
 }
 var _wwdr = null;
 async function getWWDR() {
-  if (_wwdr) return _wwdr;
-  const res = await fetch("https://www.apple.com/certificateauthority/AppleWWDRCAG4.cer");
-  if (!res.ok) throw new Error("WWDR fetch failed");
-  _wwdr = new Uint8Array(await res.arrayBuffer());
+  if (!_wwdr) _wwdr = b64Bytes(WWDR_G4_B64);
   return _wwdr;
 }
 var configured = (env) => !!(env.APPLE_PASS_CERT_PEM && env.APPLE_PASS_KEY_PEM || env.APPLE_PASS_P12_BASE64);
