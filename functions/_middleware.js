@@ -20,6 +20,18 @@ const isNavigation = (req) => {
   const mode = req.headers.get('sec-fetch-mode');
   return mode ? mode === 'navigate' : /text\/html/.test(req.headers.get('accept') || '');
 };
+// Who gets the app shell on an app address Pages has no file for: a navigation, or a client that says nothing
+// about itself. Link-preview fetchers (WhatsApp, Facebook) send Accept: */* and no Sec-Fetch-* headers, and got
+// the 404 with no link card (full review 2026-12-22). A browser always sends Sec-Fetch-Mode, so a script's or a
+// fetch()'s request (cors, no-cors) and one that asks for JSON still get their 404.
+const wantsShell = (req) => {
+  const mode = req.headers.get('sec-fetch-mode');
+  if (mode) return mode === 'navigate';
+  const dest = req.headers.get('sec-fetch-dest');
+  if (dest && dest !== 'document') return false;
+  const accept = req.headers.get('accept') || '';
+  return !accept || /text\/html|\*\/\*/.test(accept);
+};
 
 export async function onRequest(context) {
   const raw = new URL(context.request.url).pathname;
@@ -125,9 +137,11 @@ export async function onRequest(context) {
     return new Response('User-agent: *\nDisallow: /\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
   let res = await context.next();
-  if (res.status === 404 && context.request.method === 'GET' && APP_ROUTE.test(path) && isNavigation(context.request) && context.env && context.env.ASSETS) {
-    // The app shell, asked for as / (never /index.html, which Pages answers with a 308).
+  const getOrHead = context.request.method === 'GET' || context.request.method === 'HEAD';
+  if (res.status === 404 && getOrHead && APP_ROUTE.test(path) && wantsShell(context.request) && context.env && context.env.ASSETS) {
+    // The app shell, asked for as / (never /index.html, which Pages answers with a 308). A HEAD gets its headers only.
     res = await context.env.ASSETS.fetch(new URL('/', context.request.url));
+    if (context.request.method === 'HEAD') res = new Response(null, res);
   }
   if (!staffHost) return res;
   const out = new Response(res.body, res);

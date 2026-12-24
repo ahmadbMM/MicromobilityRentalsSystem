@@ -108,19 +108,37 @@ export async function onRequestPost(context) {
       const at = new Date().toISOString();
       const same = x.row && x.row.handle === x.handle;
       // A count replaces whatever was there. A miss keeps a number staff typed for the same handle,
-      // and clears a number that belonged to the rider's old handle.
-      const row = got.ok
-        ? { customer_id: x.id, handle: x.handle, followers: got.followers, source: 'auto', counted_at: at, status: 'ok', tried_at: at, updated_by: 'Instagram' }
-        : same
-          ? { customer_id: x.id, handle: x.handle, followers: x.row.followers, source: x.row.source, counted_at: x.row.counted_at, status: got.status, tried_at: at, updated_by: x.row.updated_by }
-          : { customer_id: x.id, handle: x.handle, followers: null, source: null, counted_at: null, status: got.status, tried_at: at, updated_by: null };
-      const w = await rest('customer_ig_followers?on_conflict=customer_id', {
-        method: 'POST',
-        headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
-        body: JSON.stringify(row),
-      });
+      // and clears a number that belonged to the rider's old handle. A miss never writes the row as it was read at the
+      // start of the pass (full review 2026-12-22: a number staff typed on this screen meanwhile was saved over with
+      // the old one): it changes the row only while it still carries the handle that was read, and only its try and
+      // status when that handle is the rider's; with no row, a row staff made meanwhile wins.
+      let row, w;
+      if (got.ok) {
+        row = { customer_id: x.id, handle: x.handle, followers: got.followers, source: 'auto', counted_at: at, status: 'ok', tried_at: at, updated_by: 'Instagram' };
+        w = await rest('customer_ig_followers?on_conflict=customer_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+          body: JSON.stringify(row),
+        });
+      } else if (x.row) {
+        const patch = same ? { status: got.status, tried_at: at } : { handle: x.handle, followers: null, source: null, counted_at: null, status: got.status, tried_at: at, updated_by: null };
+        row = { ...x.row, ...patch };
+        w = await rest(`customer_ig_followers?customer_id=eq.${encodeURIComponent(x.id)}&handle=eq.${encodeURIComponent(x.row.handle)}`, {
+          method: 'PATCH',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify(patch),
+        });
+      } else {
+        row = { customer_id: x.id, handle: x.handle, followers: null, source: null, counted_at: null, status: got.status, tried_at: at, updated_by: null };
+        w = await rest('customer_ig_followers?on_conflict=customer_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+          body: JSON.stringify(row),
+        });
+      }
       const saved = w.ok ? (await w.json())[0] : null;
-      results.push(saved || { ...row, error: 'save failed' });
+      // w.ok with no row: staff changed it meanwhile, and theirs stands
+      results.push(saved || (w.ok ? { ...row, kept: true } : { ...row, error: 'save failed' }));
     } catch (e) {
       console.warn('ig-followers: pass cut short', String((e && e.message) || e));
       stop = 'error';

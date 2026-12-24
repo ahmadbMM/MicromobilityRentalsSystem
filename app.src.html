@@ -3821,7 +3821,7 @@ function _sbFetch(input,init){
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(url);
   const name=rpc?rpc[1]:((/\/rest\/v1\/([^/?#]+)/.exec(url)||[])[1]||'');
-  if(m!=='GET'&&m!=='HEAD'&&!(rpc&&_READ_RPC.has(rpc[1]))){_sbSame.clear();if(!_PUB_QUIET.has(name))_pubHold();return _sbFetchOnce(input,init);} // a save goes at once; a read sent before it is not shared after it, nor answered from the cache
+  if(m!=='GET'&&m!=='HEAD'&&!(rpc&&_READ_RPC.has(rpc[1]))){_sbSame.clear();if(_PUB_QUIET.has(name))return _sbFetchOnce(input,init);_pubHold();const w=_sbFetchOnce(input,init);w.then(_pubHold,_pubHold);return w;} // a save goes at once; a read sent before it is not shared after it, nor answered from the cache; the hold starts again when the save is answered, so it outlasts a cache filled while the save was on its way (full review 2026-12-22)
   let pri=_SB_FIRST.has(name)?0:1;
   if(name==='staff_sync')pri=/"p_table"\s*:\s*"queue_entries"/.test(String((init&&init.body)||''))?0:1; // the bookings first, the riders and their tags after
   const own=!!(init&&init.signal);
@@ -27481,7 +27481,7 @@ function downloadBookingICS(sessionId,bookingId){
   // The words are the rider's language and the ride's kind (2026-10-05): every calendar entry said
   // "bike rental" in English, the swim and the workshop included. A ride that gathers is met at its
   // meeting point; one with no bike is a booking, not a rental.
-  const _title=(_evNamed(sess)?_evName(sess):t('icsRideTitle'))+' - '+(dayLabel(sess.day)||''); // every named ride by its own name (every bike-free kind is named)
+  const _title=_evNamed(sess)?_evName(sess):t('icsRideTitle'); // every named ride by its own name (every bike-free kind is named); no " - <day>": the calendar shows the day, and the subscribed calendar (functions/api/ics.js feedEvent) names the same booking this way (full review 2026-12-22)
   const _desc=_gathersTime(sess)?(_needsBike(sess)?'icsDescRide':'icsDescMeet'):_needsBike(sess)?'icsDescBike':'icsDescVisit'; // a run or Victory Lap gathers too, and is no ride (2026-10-18)
   const cust=S.loggedIn;
   const bid=bookingId||((cust&&getQueue().find(e=>e.customerId===cust.id&&e.sessionId===sessionId&&e.status!=='cancelled'))||{}).id||'';

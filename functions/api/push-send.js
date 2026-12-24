@@ -41,8 +41,14 @@ export async function onRequestPost(context) {
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad body' }, 400); }
   // The database's own notifications (push_outbox, rentals 20261108180000: a referral's free ride and its last week),
-  // asked for by its pg_cron job. No token: a caller can only make what is already queued go out sooner.
-  if (body && body.drain === true) return drain(request, env, PUB, PRIV, SERVICE);
+  // asked for by its pg_cron job. No token: a caller can only make what is already queued go out sooner. With
+  // PUSH_DRAIN_KEY among the Pages variables, a drain must carry it in x-drain-key (the database's _push_drain_call sends
+  // it), so a stranger cannot spend this function's requests and the database's reads by asking in a loop (full review
+  // 2026-12-22); without the variable it is as before.
+  if (body && body.drain === true) {
+    if (env.PUSH_DRAIN_KEY && !sameText(request.headers.get('x-drain-key') || '', String(env.PUSH_DRAIN_KEY))) return json({ ok: false, error: 'forbidden' }, 403);
+    return drain(request, env, PUB, PRIV, SERVICE);
+  }
   const { staffToken, customerId, title, message, url, tag, lang } = body || {};
   if (!staffToken || !customerId || !title) return json({ ok: false, error: 'missing fields' }, 400);
   const store = body.store === true, so = store ? STORE_URL.exec(String(url || '')) : null;
@@ -148,6 +154,9 @@ export async function onRequestPost(context) {
       { method: 'DELETE', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } },
     ).catch(() => {})));
   }
+  // Each browser's outcome, within what is left of the 50 subrequests (the calls above, a send and at most a removal each).
+  const room = 48 - (store ? 9 : 7) - subs.length - dead.length;
+  await Promise.all(subResultWrites(SUPA, SERVICE, customerId, subs, results).slice(0, Math.max(0, room)).map((w) => fetch(w.url, w.init).catch(() => {})));
 
   return json({ ok: true, sent, total: subs.length, removed: dead.length });
 }
@@ -188,11 +197,14 @@ async function drain(request, env, PUB, PRIV, SERVICE) {
       // A read that fails or throws (the network, or Cloudflare refusing one more) ends the pass: the row goes back.
       let subs = null;
       try {
-        const subsRes = await call(`${SUPA}/rest/v1/push_subscriptions?customer_id=eq.${encodeURIComponent(m.customer_id)}&select=*`, { headers: H });
+        // A browser that failed three times is skipped, as the staff send and the database's gate skip it.
+        const subsRes = await call(`${SUPA}/rest/v1/push_subscriptions?customer_id=eq.${encodeURIComponent(m.customer_id)}&fail_count=lt.3&select=*`, { headers: H });
         if (subsRes.ok) subs = await subsRes.json().catch(() => null);
       } catch { subs = null; }
       if (!Array.isArray(subs)) { await release(m.id); break; }
-      const room = DRAIN_SUBREQ_MAX - sub - 1; // what is left once the outcome is written
+      // What is left once the outcome is written, two each: a browser's send, then its removal or its outcome
+      // (fail_count, last_ok_at).
+      const room = Math.floor((DRAIN_SUBREQ_MAX - sub - 1) / 2);
       if (subs.length > room && done) { await release(m.id); break; } // the next drain starts with it, with the whole budget
       if (!subs.length) result = 'no subscriptions';
       else {
@@ -206,12 +218,51 @@ async function drain(request, env, PUB, PRIV, SERVICE) {
         // Gone endpoints beyond what is left are dropped by a later send.
         const dead = results.filter((r) => r.gone).map((r) => r.endpoint).slice(0, Math.max(0, DRAIN_SUBREQ_MAX - sub - 1));
         await Promise.all(dead.map((ep) => call(`${SUPA}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(ep)}`, { method: 'DELETE', headers: H }).catch(() => {})));
+        const writes = subResultWrites(SUPA, SERVICE, m.customer_id, to, results).slice(0, Math.max(0, DRAIN_SUBREQ_MAX - sub - 1));
+        await Promise.all(writes.map((w) => call(w.url, w.init).catch(() => {})));
+        // Not one browser took it and a push service was busy or out of reach (429, 5xx, the network): the row goes back
+        // for the next drain, not stamped 'sent 0/N' for good (full review 2026-12-22); the three-day stale rule ends the
+        // retries. 'sent 0/N' stays for browsers that are gone or refused it outright.
+        if (!ok && results.some(transientFail)) { await release(m.id); continue; }
       }
     }
     await mark(m.id, { result }).catch(() => {});
     done++;
   }
   return json({ ok: true, drained: done, sent });
+}
+
+// A push service that was busy or out of reach: the same send later may well go through.
+function transientFail(r) { return !r.ok && !r.gone && (r.status === 429 || r.status >= 500 || r.thrown === true); }
+// The writes that keep push_subscriptions' three strikes true (full review 2026-12-22: fail_count was read by the staff
+// send, the drain and the database's gate, and raised by nothing): a browser that took the push is back to 0 and its
+// last_ok_at is now (written only when that changes something, at most once a day); one that refused it outright (a 4xx
+// other than gone, a bad endpoint) counts one more, written only over the count that was read, so two sends at once
+// count once. A busy push service counts nothing; a gone browser is removed instead. The service key, as every write here.
+function subResultWrites(supa, service, customerId, subs, results) {
+  const H = { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+  const out = [];
+  results.forEach((r, i) => {
+    const s = subs[i];
+    if (!s || !s.endpoint || r.gone || transientFail(r) || r.error === 'payload too large') return; // the payload's fault, not the browser's
+    const n = Number(s.fail_count) || 0;
+    const base = `${supa}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(s.endpoint)}&customer_id=eq.${encodeURIComponent(customerId)}`;
+    if (r.ok) {
+      const last = Date.parse(s.last_ok_at || '');
+      if (n === 0 && Number.isFinite(last) && Date.now() - last < 864e5) return;
+      out.push({ url: base, init: { method: 'PATCH', headers: H, body: JSON.stringify({ fail_count: 0, last_ok_at: new Date().toISOString() }) } });
+    } else {
+      out.push({ url: `${base}&fail_count=eq.${n}`, init: { method: 'PATCH', headers: H, body: JSON.stringify({ fail_count: n + 1 }) } });
+    }
+  });
+  return out;
+}
+// Equal texts, compared in a time that does not depend on where they first differ.
+function sameText(a, b) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] || 0) ^ (y[i] || 0);
+  return d === 0;
 }
 
 // Did this customer ask for this order's status (the order named by its number and its track key)? null: not known.
@@ -318,7 +369,7 @@ async function sendOne(sub, payload, vapidPub, vapidPriv, env) {
     if (res.status === 404 || res.status === 410) return { ok: false, gone: true, endpoint };
     return { ok: res.ok, endpoint, status: res.status };
   } catch (e) {
-    return { ok: false, endpoint: sub.endpoint, error: String(e && e.message) };
+    return { ok: false, endpoint: sub.endpoint, error: String(e && e.message), thrown: true };
   }
 }
 

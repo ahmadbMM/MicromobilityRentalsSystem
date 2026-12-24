@@ -561,6 +561,24 @@ test.describe('@customer:account the calendar\'s events', () => {
     expect(blocks[0]).toContain('DESCRIPTION:Your MicroMobility booking. Arrive 10 minutes early and show your ticket when you arrive.');
   });
 
+  test('the feed\'s kind tables follow the page: no-bike kinds are KIND_TRAITS\' bike:false, the KAUST transport meets at its point, the Friday Ride is no bike ride', async () => {
+    const m = await freshModule('functions/api/ics.js');
+    const src = readFileSync('app.src.html', 'utf8');
+    const traits = new Function(`return ${/const KIND_TRAITS=(\{[^\n]*?\}\});/.exec(src)![1]}`)() as Record<string, { bike?: boolean }>;
+    const noBike = Object.entries(traits).filter(([, v]) => v.bike === false).map(([k]) => k).sort();
+    expect([...(m.FEED_NO_BIKE as Set<string>)].sort()).toEqual(noBike);
+    const feedBody = m.feedBody as Body;
+    const ics = feedBody([
+      { id: 'kb2', date: '2099-02-10', time: '17:00 - 18:00', ek: 'community', rk: 'ktbus', appr: false, title: null, meet: 'https://maps.app.goo.gl/bus1', loc: null },
+      { id: 'fr1', date: '2099-02-13', time: '06:00 - 06:30', ek: 'community', rk: 'fri', appr: false, title: null, meet: null, loc: null },
+    ], 'en', 'https://site.test', NOW);
+    expect(field(ics, 'LOCATION')[0]).toBe('https://maps.app.goo.gl/bus1');
+    const blocks = ics.split('BEGIN:VEVENT').slice(1);
+    expect(blocks[0]).toContain('Meeting point: https://maps.app.goo.gl/bus1');
+    expect(blocks[1]).toContain('Your MicroMobility booking. Be at the meeting point by the gathering time');
+    expect(blocks[1]).not.toContain('Your MicroMobility ride.');
+  });
+
   test('what has ended is left out, what is under way stays; a spot not told yet names no place; a link that is not a web address is not served', async () => {
     const feedBody = await load();
     const now = Date.parse('2099-01-10T23:30:00+03:00');

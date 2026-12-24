@@ -225,7 +225,8 @@ test.describe('@wallet the Google pass, 2026-12-09', () => {
     const cls = p.eventTicketClasses[0], obj = p.eventTicketObjects[0];
     expect(obj.hexBackgroundColor).toBe('#7E3F98'); // yoga's plum since 2026-12-10
     expect(cls.dateTime.start).toBe('2026-12-12T17:00:00+03:00');
-    expect(cls.venue.name.defaultValue).toEqual({ language: 'ar', value: 'نادي جدة لليخوت' });
+    expect(cls.venue.name.defaultValue).toEqual({ language: 'en', value: 'Jeddah Yacht Club' }); // the class is every rider's: English first (full review 2026-12-22)
+    expect(cls.venue.name.translatedValues).toContainEqual({ language: 'ar', value: 'نادي جدة لليخوت' });
     const when = obj.textModulesData.find((m: { id: string }) => m.id === 'when');
     expect(when.localizedBody.defaultValue.language).toBe('ar');
     expect(when.body).not.toMatch(NON_WESTERN_DIGITS);
@@ -243,4 +244,25 @@ test('@wallet the app sends the rider’s language with both wallet requests', (
   const src = readFileSync(resolve(__dirname, '..', 'app.src.html'), 'utf8');
   expect(src).toContain("body:JSON.stringify({customerId:c.id,token:c.session_token,bookingId,groupIds,addons,lang:(S&&S.lang)||'en'})");
   expect(src).toContain("body:JSON.stringify({customerId:c.id,token:c.session_token,bookingId,groupIds,lang:(S&&S.lang)||'en'})");
+});
+
+test.describe('@wallet the kinds the app gives no pass, and the test ride (full review 2026-12-22)', () => {
+  test.beforeEach(() => { post = null; });
+
+  test('the T100 registration, the Arena Heros race and the KAUST transport get no pass; a test ride is drawn as itself', async () => {
+    for (const k of ['t100r', 'arena', 'ktbus']) {
+      globalThis.fetch = (async (u: string | URL | Request) => {
+        const url = String(u);
+        if (url.includes('/rpc/my_bookings')) return new Response(JSON.stringify([booking]));
+        if (url.includes('/rpc/list_sessions')) return new Response(JSON.stringify([comm(k)]));
+        return new Response('', { status: 404 });
+      }) as typeof fetch;
+      post ??= (await freshModule('functions/api/wallet-pass.js')).onRequestPost as Fn;
+      const res = await post({ request: new Request('https://site.test/api/wallet-pass', { method: 'POST', body: JSON.stringify({ customerId: 'c1', token: 't', bookingId: booking.id }) }), env: ENV });
+      expect(res.status, k).toBe(409);
+    }
+    const tr = await apple(booking, comm('testride', { bike_slots: JSON.stringify({ _time: '16:00 - 17:00' }) }));
+    expect(tr.json.backgroundColor).toBe('rgb(194,65,12)');
+    expect(JSON.stringify(tr.json)).not.toContain('Saturday Social Ride');
+  });
 });

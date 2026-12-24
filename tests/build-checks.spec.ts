@@ -252,6 +252,14 @@ test.describe('@build build checks', () => {
     expect(includedFiles('a<!--include:src/js/a.js-->b<!-- include: src/b.js -->')).toEqual(['src/js/a.js', 'src/b.js']);
   });
 
+  test('no emoji in the hand-written modules the site ships (member-hub.js, rider-results.js ...)', async () => {
+    const { checkNoEmoji } = await load();
+    const { FILES } = await import('../scripts/assemble-dist.mjs' as string) as { FILES: string[] };
+    const files = FILES.filter((f) => /\.(js|html)$/.test(f) && !['index.html', 'app.js', 'staff.js'].includes(f));
+    expect(files, 'the shipped list was read').toContain('member-hub.js');
+    for (const f of files) expect(checkNoEmoji(read(f)), f).toEqual([]);
+  });
+
   test('the phone-number rules are asked for by the version the file carries', async () => {
     const { checkPhoneRulesVersion } = await load();
     expect(checkPhoneRulesVersion(read('app.src.html'), read('assets/phone-rules.json'))).toBeNull();

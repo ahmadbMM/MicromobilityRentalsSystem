@@ -889,7 +889,7 @@ test.describe('the Google Wallet pass', () => {
     });
     const body = await res.json();
     const pl = body.url ? verified(body.url.split('/save/')[1]).payload.payload : null;
-    return { status: res.status, obj: pl ? pl.eventTicketObjects[0] : null, cls: pl ? pl.eventTicketClasses[0] : null };
+    return { status: res.status, obj: pl ? pl.eventTicketObjects[0] : null, cls: pl && pl.eventTicketClasses ? pl.eventTicketClasses[0] : null }; // no class in the link once Google holds both (the link carries the object's id alone)
   }
 
   test('a ride staff approve: approved AND published, as the Apple pass and the app hold it', async () => {
@@ -944,12 +944,79 @@ test.describe('the Google Wallet pass', () => {
     expect(calls.some((c) => c.method === 'PUT' && c.url.includes('/eventTicketClass/3388000000000000001.mm_s_'))).toBe(true);
     expect(put?.auth).toBe('Bearer tok');
     expect(JSON.parse(put!.body!).state).toBe('INACTIVE');
+    expect(r.obj).toEqual({ id: '3388000000000000001.mm_abcdef123456' }); // Google holds both: the link names the object only
     const grant = new URLSearchParams(calls[0].body);
     expect(grant.get('grant_type')).toBe('urn:ietf:params:oauth:grant-type:jwt-bearer');
     expect(verified(grant.get('assertion')!).payload).toMatchObject({ iss: EMAIL, aud: 'https://oauth2.googleapis.com/token', scope: 'https://www.googleapis.com/auth/wallet_object.issuer' });
     // Google refusing the update still hands the rider the save link
     const down = await gpass(booking, circuit, (url) => (url.includes('googleapis.com') ? new Response('', { status: 500 }) : null));
     expect(down.status).toBe(200);
+    expect(down.cls.id).toContain('.mm_s_'); // and carries the class and the object whole, as before
+  });
+
+  test('a class Google has not got is created, and then the link carries the object\'s id alone', async () => {
+    const calls: { url: string; method?: string }[] = [];
+    const made = new Set<string>();
+    const google = (url: string, init?: RequestInit) => {
+      if (url.startsWith('https://oauth2.googleapis.com/token')) return new Response(JSON.stringify({ access_token: 'tok', expires_in: 3600 }));
+      if (url.startsWith('https://walletobjects.googleapis.com/')) {
+        calls.push({ url, method: init?.method });
+        if (init?.method === 'POST') { made.add(url); return new Response('{}'); }
+        return new Response('', { status: 404 }); // never saved
+      }
+      return null;
+    };
+    globalThis.fetch = (async (u: string | URL | Request, init?: RequestInit) => {
+      const url = String(u);
+      if (url.includes('/rpc/my_bookings')) return new Response(JSON.stringify([booking]));
+      if (url.includes('/rpc/list_sessions')) return new Response(JSON.stringify([circuit]));
+      return google(url, init) || new Response('', { status: 404 });
+    }) as typeof fetch;
+    const post = await load('functions/api/google-wallet.js', 'onRequestPost');
+    const res = await post({
+      request: new Request('https://site.test/api/google-wallet', { method: 'POST', body: JSON.stringify({ customerId: 'c1', token: 't', bookingId: booking.id }) }),
+      env: { GOOGLE_WALLET_ISSUER_ID: '3388000000000000001', GOOGLE_WALLET_SA_JSON: keyFile, SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' },
+    });
+    const { url } = await res.json();
+    expect([...made].sort()).toEqual(['https://walletobjects.googleapis.com/walletobjects/v1/eventTicketClass', 'https://walletobjects.googleapis.com/walletobjects/v1/eventTicketObject']);
+    const pl = verified(url.split('/save/')[1]).payload.payload;
+    expect(pl).toEqual({ eventTicketObjects: [{ id: '3388000000000000001.mm_abcdef123456' }] });
+    expect(url.length).toBeLessThan(1800);
+  });
+
+  test('the session\'s class is the same whoever taps: English first with every language beside it', async () => {
+    const sat = { ...circuit, event_kind: 'community', ride_kind: 'saturday', needs_approval: false, location: 'JCC', route_slug: 'north-loop' };
+    const gp = async (lang: string) => {
+      globalThis.fetch = (async (u: string | URL | Request) => {
+        const url = String(u);
+        if (url.includes('/rpc/my_bookings')) return new Response(JSON.stringify([booking]));
+        if (url.includes('/rpc/list_sessions')) return new Response(JSON.stringify([sat]));
+        return new Response('', { status: 404 });
+      }) as typeof fetch;
+      const post = await load('functions/api/google-wallet.js', 'onRequestPost');
+      const res = await post({
+        request: new Request('https://site.test/api/google-wallet', { method: 'POST', body: JSON.stringify({ customerId: 'c1', token: 't', bookingId: booking.id, lang }) }),
+        env: { GOOGLE_WALLET_ISSUER_ID: '3388000000000000001', GOOGLE_WALLET_SA_JSON: keyFile, SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' },
+      });
+      return verified((await res.json()).url.split('/save/')[1]).payload.payload;
+    };
+    const en = await gp('en'), ar = await gp('ar');
+    expect(ar.eventTicketClasses[0]).toEqual(en.eventTicketClasses[0]);
+    expect(ar.eventTicketClasses[0].venue.name.defaultValue).toEqual({ language: 'en', value: 'Jeddah Corniche Circuit' });
+    expect(ar.eventTicketClasses[0].venue.name.translatedValues).toContainEqual({ language: 'ar', value: 'حلبة كورنيش جدة' });
+    // the rider's own object stays in their language; the route's slug is not printed (the Apple pass has no route either)
+    expect(ar.eventTicketObjects[0].textModulesData.find((m: { id: string }) => m.id === 'when').localizedHeader.defaultValue.language).toBe('ar');
+    expect(ar.eventTicketObjects[0].textModulesData.find((m: { id: string }) => m.id === 'route')).toBeUndefined();
+  });
+
+  test('no pass for the kinds the app gives none; a test ride is itself, not the Saturday ride', async () => {
+    for (const kind of ['t100r', 'arena', 'ktbus']) {
+      expect((await gpass(booking, { ...circuit, event_kind: 'community', ride_kind: kind, needs_approval: false })).status, kind).toBe(409);
+    }
+    const tr = await gpass(booking, { ...circuit, event_kind: 'community', ride_kind: 'testride', needs_approval: false });
+    expect(tr.status).toBe(200);
+    expect(tr.cls.eventName.defaultValue.value).toBe('Test ride');
+    expect(tr.obj.hexBackgroundColor).toBe('#C2410C');
   });
 });
 
@@ -1050,7 +1117,7 @@ test.describe('@staff:security the push sender', () => {
       if (url.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: '0f8fad5b-d9cb-469f-a165-70867728950e' }));
       if (url.includes('/rest/v1/staff_actions') && init?.method === 'HEAD') return new Response(null, { status: 200, headers: { 'content-range': `*/${used}` } });
       if (url.includes('/rest/v1/staff_actions')) { audit.push(String(init?.body || '')); used++; return new Response(null, { status: 201 }); }
-      if (url.includes('/rest/v1/push_subscriptions')) { subsUrls.push(url); return new Response(JSON.stringify(endpoints.map((endpoint) => ({ endpoint, p256dh, auth })))); }
+      if (url.includes('/rest/v1/push_subscriptions')) { if (!init?.method || init.method === 'GET') subsUrls.push(url); return new Response(JSON.stringify(endpoints.map((endpoint) => ({ endpoint, p256dh, auth })))); } // a PATCH is a browser's outcome (fail_count)
       hits.push(url);
       return new Response('', { status: 201 });
     }) as typeof fetch;
@@ -1136,6 +1203,54 @@ test.describe('@staff:security the push sender', () => {
     expect(await off.json()).toMatchObject({ ok: false, skipped: 'not configured' });
   });
 
+  test('{drain: true} gives a row back when a push service is busy, counts a browser that refuses, and asks for the key when one is set', async () => {
+    const vapid = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+    const priv = Buffer.from(await crypto.subtle.exportKey('pkcs8', vapid.privateKey)).toString('base64url');
+    const pub = Buffer.from(await crypto.subtle.exportKey('raw', vapid.publicKey)).toString('base64url');
+    const sub = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    const p256dh = Buffer.from(await crypto.subtle.exportKey('raw', sub.publicKey)).toString('base64url');
+    const auth = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64url');
+    const outbox = [
+      { id: 1, customer_id: 'c1', tag: 't1', title: 'MicroMobility', body: 'Busy', url: '/', created_at: new Date().toISOString() },
+      { id: 2, customer_id: 'c2', tag: 't2', title: 'MicroMobility', body: 'Refused', url: '/', created_at: new Date().toISOString() },
+    ];
+    const patches: { url: string; body: Record<string, unknown> }[] = [];
+    const subReads: string[] = [];
+    globalThis.fetch = (async (u: string | URL | Request, init?: RequestInit) => {
+      const url = decodeURIComponent(String(u));
+      if (url.includes('/rest/v1/push_outbox') && (!init || !init.method || init.method === 'GET')) return new Response(JSON.stringify(outbox));
+      if (init?.method === 'PATCH') { patches.push({ url, body: JSON.parse(String(init.body)) }); return new Response(JSON.stringify([{ id: 1 }]), { status: 200 }); }
+      if (url.includes('/rest/v1/push_subscriptions')) {
+        subReads.push(url);
+        return new Response(JSON.stringify([{ endpoint: url.includes('c1') ? 'https://fcm.googleapis.com/fcm/send/busy' : 'https://fcm.googleapis.com/fcm/send/refuses', p256dh, auth, fail_count: 1 }]));
+      }
+      if (url.endsWith('/busy')) return new Response('', { status: 503 });
+      if (url.endsWith('/refuses')) return new Response('', { status: 403 });
+      return new Response('', { status: 201 });
+    }) as typeof fetch;
+    const post = await load('functions/api/push-send.js', 'onRequestPost');
+    const env = { VAPID_PUBLIC_KEY: pub, VAPID_PRIVATE_KEY: priv, SUPABASE_SERVICE_KEY: 'svc', SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' };
+    const res = await post({ request: new Request('https://site.test/api/push-send', { method: 'POST', body: JSON.stringify({ drain: true }) }), env });
+    expect(await res.json()).toMatchObject({ ok: true, drained: 1, sent: 0 });
+    expect(subReads.every((x) => x.includes('fail_count=lt.3'))).toBe(true);
+    const outboxPatches = patches.filter((p) => p.url.includes('push_outbox') && p.body.result !== 'sending');
+    expect(outboxPatches.find((p) => p.url.includes('id=eq.1'))!.body).toEqual({ sent_at: null, result: null }); // given back
+    expect(outboxPatches.find((p) => p.url.includes('id=eq.2'))!.body).toEqual({ result: 'sent 0/1' });
+    const strikes = patches.filter((p) => p.url.includes('push_subscriptions'));
+    expect(strikes).toHaveLength(1); // the busy service counts nothing against its browser
+    expect(strikes[0].url).toContain('endpoint=eq.https://fcm.googleapis.com/fcm/send/refuses');
+    expect(strikes[0].url).toContain('fail_count=eq.1');
+    expect(strikes[0].body).toEqual({ fail_count: 2 });
+    // with PUSH_DRAIN_KEY set, a drain without it is refused before anything is read
+    patches.length = 0;
+    const keyed = { ...env, PUSH_DRAIN_KEY: 'k-123' };
+    const no = await post({ request: new Request('https://site.test/api/push-send', { method: 'POST', body: JSON.stringify({ drain: true }) }), env: keyed });
+    expect(no.status).toBe(403);
+    expect(patches).toEqual([]);
+    const yes = await post({ request: new Request('https://site.test/api/push-send', { method: 'POST', headers: { 'x-drain-key': 'k-123' }, body: JSON.stringify({ drain: true }) }), env: keyed });
+    expect(yes.status).toBe(200);
+  });
+
   test('a notification leads only to a page on this site, sent as its path', async () => {
     const src = readFileSync(resolve(__dirname, '../functions/api/push-send.js'), 'utf8');
     const body = src.slice(src.indexOf('function safeUrl('), src.indexOf('// The push services browsers subscribe with.'));
@@ -1188,5 +1303,32 @@ test.describe('the Instagram follower counts', () => {
     });
     expect(res.status).toBe(200);
     expect(looked).toEqual(['err7h']);
+  });
+
+  test('a miss never writes back the row the pass read: a number staff typed meanwhile stands', async () => {
+    const rows = [{ customer_id: 'same1', handle: 'same1', status: 'error', followers: 120, source: 'staff', tried_at: new Date(Date.now() - 7 * 36e5).toISOString() }];
+    const writes: { url: string; method?: string; prefer?: string; body: Record<string, unknown> }[] = [];
+    globalThis.fetch = (async (u: string | URL | Request, init?: RequestInit) => {
+      const url = decodeURIComponent(String(u));
+      if (url.includes('/rpc/is_staff')) return new Response('true');
+      if (url.includes('customer_ig_followers?select=tried_at')) return new Response('[]');
+      if (url.includes('/rest/v1/customers?')) return new Response(JSON.stringify([{ id: 'same1', socials: { instagram: 'same1' } }, { id: 'new1', socials: { instagram: 'new1' } }]));
+      if (url.includes('customer_ig_followers?select=*')) return new Response(JSON.stringify(rows));
+      if (url.includes('business_discovery')) return new Response(JSON.stringify({ error: { code: 110 } }), { status: 400 });
+      writes.push({ url, method: init?.method, prefer: (init?.headers as Record<string, string>).Prefer, body: JSON.parse(String(init?.body)) });
+      return new Response('[]');
+    }) as typeof fetch;
+    const post = await load('functions/api/ig-followers.js', 'onRequestPost');
+    const res = await post({
+      request: new Request('https://site.test/api/ig-followers', { method: 'POST', body: JSON.stringify({ staffToken: 'st', stale: true }) }),
+      env: { IG_GRAPH_TOKEN: 'tok', IG_USER_ID: '1', SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' },
+    });
+    expect(res.status).toBe(200);
+    const byNew = writes.find((w) => w.body.customer_id === 'new1')!;
+    expect(byNew.method).toBe('POST');
+    expect(byNew.prefer).toContain('resolution=ignore-duplicates'); // a row staff made meanwhile wins
+    const bySame = writes.find((w) => w.method === 'PATCH')!;
+    expect(bySame.url).toContain('customer_ig_followers?customer_id=eq.same1&handle=eq.same1');
+    expect(bySame.body).toEqual({ status: 'unavailable', tried_at: expect.any(String) }); // the count is not written
   });
 });

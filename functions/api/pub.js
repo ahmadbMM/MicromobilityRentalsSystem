@@ -17,8 +17,9 @@
 // x-pub header, and the page then asks the database itself, so a refusal or an error reaches the rider as before.
 //
 // Seconds each answer is kept. The page does not come here for the first three for a few seconds after it saved
-// something or heard of a change (PUB_HOLD_MS there is the longest of them), so a rider never reads an answer older
-// than their own booking.
+// something or heard of a change (PUB_HOLD_MS there is the longest of them), counted again from the moment the save is
+// answered, so an answer cached while the save was on its way has run out before the hold does, and a rider never reads
+// an answer older than their own booking.
 const TABLES = { bikes: 8, inventory: 8, queue_public: 8, ride_prices: 60, site_content: 60 };
 const RPCS = {
   merch_public: 60, survey_public: 60, saturday_link_only: 30, xp_kind_ratings: 60, public_rider_score: 60,

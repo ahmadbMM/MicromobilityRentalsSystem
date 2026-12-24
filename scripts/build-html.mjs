@@ -763,6 +763,22 @@ if (!headers.includes(early)) throw new Error('build: could not write the Early 
 // The rider parts are named by their hash like the staff parts, and kept as long.
 if (!headers.includes('/rider-parts/*\n')) headers = headers.replace(/^(\/staff-parts\/\*\n(  [^\n]*\n)+)/m, (m, a, l) => `${a}/rider-parts/*\n${l}`);
 if (!/^\/rider-parts\/\*\n  Cache-Control: public, max-age=31536000, immutable$/m.test(headers)) throw new Error('build: could not write the /rider-parts/* cache rule into _headers');
+// The hand-written lazy modules at the root and the city lists are asked for by their hash too (s.src='/<file>?v='+X_V,
+// stamped above; /cities/<cc>.json?v=CITIES_V), so they are kept as long (full review 2026-12-22). Only files the page
+// asks for with a hash: member-ask.js may be asked for bare and display.js always is (the TV page), so they stay out.
+const HASHED_ROOT_MODULES = ['member-hub.js', 'route-page.js', 'distance-board.js', 'calendar-feed.js', 'learn-ladder.js', 'lap-page.js', 'bike-report.js', 'rider-help.js', 'rider-testimonial.js', 'rider-safety.js', 'rider-results.js', 'staff-results.js', 'rider-merch.js', 'rider-survey.js', 'rider-updates.js', 'badge-share.js', 'helper-path.js', 'company-challenge.js'];
+for (const f of HASHED_ROOT_MODULES) {
+  if (!new RegExp(`src='/${f.replace(/[.]/g, '\\.')}\\?v='\\+[A-Z_]+_V;`).test(raw)) throw new Error(`build: app.src.html no longer asks for /${f} by its hash - take it out of HASHED_ROOT_MODULES (it would be kept a year)`);
+  if (!DIST_FILES.includes(f)) throw new Error(`build: ${f} is in HASHED_ROOT_MODULES but scripts/assemble-dist.mjs does not ship it`);
+}
+if (!/fetch\('\/cities\/'\+code\.toLowerCase\(\)\+'\.json'\+\(CITIES_V\?'\?v='\+CITIES_V:''\)\)/.test(raw)) throw new Error('build: app.src.html no longer asks for /cities/ by its hash - take /cities/* out of the long cache rules');
+const LAZY_START = '# Hash-named lazy modules at the root and the city lists, written by scripts/build-html.mjs: asked for only by ?v=<hash>.\n';
+const LAZY_END = '# End of the hash-named lazy modules.\n';
+const lazyBlock = LAZY_START + [...HASHED_ROOT_MODULES.map((f) => `/${f}`), '/cities/*'].map((r) => `${r}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('') + LAZY_END;
+const reEsc = (x) => x.replace(/[.*+?^$(){}|[\]\\/]/g, '\\$&');
+const LAZY_RE = new RegExp(reEsc(LAZY_START) + '[\\s\\S]*?' + reEsc(LAZY_END));
+headers = LAZY_RE.test(headers) ? headers.replace(LAZY_RE, lazyBlock) : headers.replace(/^(\/rider-parts\/\*\n(  [^\n]*\n)+)/m, (m) => `${m}${lazyBlock}`);
+if (!headers.includes(lazyBlock)) throw new Error('build: could not write the hash-named lazy modules\' cache rules into _headers');
 if (headers !== headersBefore) await writeFile(headersUrl, headers);
 
 // ── The customer system keeps its colours in its tokens (scripts/split-staff.mjs) ─────────────
@@ -787,6 +803,12 @@ if (headers !== headersBefore) await writeFile(headersUrl, headers);
   for (const [file, text] of [['app.src.html', raw], ...await Promise.all(includedFiles(raw).map(async (f) => [f, await readFile(new URL(`../${f}`, import.meta.url), 'utf8')]))]) {
     const em = checkNoEmoji(text);
     if (em.length) throw new Error(`build: an emoji in ${file} - draw the icon instead (_cuIc for rider screens, _artIcon for staff) and keep message text plain:\n${em.slice(0, 20).map((e) => `  line ${e.line}: ${e.ch}  ${e.text}`).join('\n')}`);
+  }
+  // The hand-written modules the site ships beside it (member-hub.js, rider-results.js, display.html ...): they draw rider
+  // screens too. The generated halves (index.html, app.js, staff.js) come from app.src.html, checked above.
+  for (const file of DIST_FILES.filter((f) => /\.(js|html)$/.test(f) && !['index.html', 'app.js', 'staff.js'].includes(f))) {
+    const em = checkNoEmoji(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'));
+    if (em.length) throw new Error(`build: an emoji in ${file} - draw the icon instead and keep message text plain:\n${em.slice(0, 20).map((e) => `  line ${e.line}: ${e.ch}  ${e.text}`).join('\n')}`);
   }
 }
 

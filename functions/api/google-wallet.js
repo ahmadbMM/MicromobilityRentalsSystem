@@ -4,8 +4,8 @@
 // pass in wallet-pass.js: the booking is read through the token-checked my_bookings RPC with the
 // caller's own id and session token, so a rider can only ever hold a pass for their own booking,
 // and the pass is a signed "save to wallet" JWT (RS256, the issuer's service account key) that
-// carries the class and the object inline - Google creates both on save, so no REST call and no
-// pre-made class are needed. The QR carries the same MMC- reference the desk scanner reads.
+// carries the object's id once the REST API holds the class and object (created or updated on each tap), else the class
+// and the object inline, which Google creates on save. The QR carries the same MMC- reference the desk scanner reads.
 // GET /api/google-wallet?ready answers { ok } (200) or 501, signing nothing: the app asks it once per page
 // before it offers Add to Google Wallet (2026-10-24).
 // GET /api/google-wallet?selftest signs a fixed payload and answers { ok }, so a deploy is checked
@@ -17,14 +17,16 @@
 // Without them the function answers 501 and the app hides its button.
 const SUPA_DEFAULT = "https://qpffkzmsfyilicwcsszz.supabase.co";
 const SAVE_URL = "https://pay.google.com/gp/v/save/";
-const KIND_NAMES = { blood: "MicroMobility Blood Donation", yoga: "Hatha Yoga for Cyclists", farm: "Farm House Night", ktri: "KAUST Triathlon", paint: "Tee Painting Workshop", wed: "Wednesday Community Ride", fri: "Friday Ride", tyouth: "Triathlon Youth Session", jcc: "Jeddah Corniche Circuit ride", saturday: "Saturday Social Ride", petromin: "Petromin ride", swim: "Swim session", workshop: "T100 Triathlon Prep", snd96: "Saudi National Day 96 Ride", runher: "Run for Her", event: "Event", vlap: "Victory Lap", defe5k: "DEFE 5KM Run" };
+// Each database read gives up after this long, so a slow database answers 503 instead of holding the rider's button.
+const SUPA_TIMEOUT_MS = 6000;
+const KIND_NAMES = { blood: "MicroMobility Blood Donation", yoga: "Hatha Yoga for Cyclists", farm: "Farm House Night", ktri: "KAUST Triathlon", paint: "Tee Painting Workshop", wed: "Wednesday Community Ride", fri: "Friday Ride", tyouth: "Triathlon Youth Session", jcc: "Jeddah Corniche Circuit ride", saturday: "Saturday Social Ride", petromin: "Petromin ride", swim: "Swim session", workshop: "T100 Triathlon Prep", snd96: "Saudi National Day 96 Ride", runher: "Run for Her", event: "Event", vlap: "Victory Lap", defe5k: "DEFE 5KM Run", testride: "Test ride" };
 // The kinds that hand out no bike (the app's KIND_TRAITS bike:false): their pass names no bike and no
 // riders (the owner, 2026-10-18: "make sure all non-cycling related sessions dont include anything about
 // cycling anywhere").
 const NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true };
 // Each kind in its own colours (2026-12-09, the owner's rule that every pass wears its event's theme): Google draws one
 // colour, so a kind whose Apple pass is white takes its accent (the Apple pass's label colour), and a dark one its field.
-const KIND_COLOURS = { jcc: "#06346F", saturday: "#077A4B", saturday_member: "#045C38", wed: "#0B1F3F", fri: "#C2410C", tyouth: "#006C35", petromin: "#A33B2E", swim: "#0D7D8F", workshop: "#134E4A", snd96: "#002628", runher: "#C2416E", event: "#6D28D9", vlap: "#5B3FD6", defe5k: "#A22B63", blood: "#0B1F16", blood_visitor: "#08683F", yoga: "#7E3F98", farm: "#1C1410", ktri: "#1565B4", paint: "#C7362B" };
+const KIND_COLOURS = { jcc: "#06346F", saturday: "#077A4B", saturday_member: "#045C38", wed: "#0B1F3F", fri: "#C2410C", tyouth: "#006C35", petromin: "#A33B2E", swim: "#0D7D8F", workshop: "#134E4A", snd96: "#002628", runher: "#C2416E", event: "#6D28D9", vlap: "#5B3FD6", defe5k: "#A22B63", blood: "#0B1F16", blood_visitor: "#08683F", yoga: "#7E3F98", farm: "#1C1410", ktri: "#1565B4", paint: "#C7362B", testride: "#C2410C" }; // testride: its ticket band (styles.css .ev-testride)
 // The pass in the rider's language (2026-12-09): the eleven languages of the app. defaultValue is the rider's own; the
 // others ride along as translatedValues, so a phone set to one of them shows that one (English is left out when the rider
 // chose another, so an English phone keeps the rider's choice, as the Apple pass's en.lproj does).
@@ -67,6 +69,14 @@ function localized(lang, make) {
   const others = LANGS.filter((l) => l !== lang && !(l === "en" && lang !== "en"))
     .map((l) => ({ language: gTag(l), value: make(l) })).filter((x) => x.value && x.value !== def);
   return { defaultValue: { language: gTag(lang), value: def }, ...others.length ? { translatedValues: others } : {} };
+}
+// The same words for something every rider of a session shares (the class, mm_s_<session>): English by default and every
+// other language beside it, so the class does not take the language of whoever tapped last (full review 2026-12-22: an
+// Arabic rider's tap turned an English rider's saved venue Arabic).
+function localizedAll(make) {
+  const def = make("en");
+  const others = LANGS.filter((l) => l !== "en").map((l) => ({ language: gTag(l), value: make(l) })).filter((x) => x.value && x.value !== def);
+  return { defaultValue: { language: "en", value: def }, ...others.length ? { translatedValues: others } : {} };
 }
 // Dates and times on the 12-hour clock, Gregorian, Western digits in every language (the app's _dtf rule)
 const _loc = (lang) => `${lang === "tl" ? "fil" : lang === "en" ? "en-GB" : lang}-u-nu-latn-ca-gregory`;
@@ -128,8 +138,12 @@ function rideKind(sess) {
   if (!sess || sess.event_kind !== "community") return "jcc";
   // runher as the app's _rideKind and the Apple pass read it: an untitled Run for Her was named
   // "Saturday Social Ride" here (2026-10-07).
-  return ["petromin", "swim", "workshop", "runher", "event", "vlap", "defe5k", "blood", "yoga", "farm", "ktri", "paint", "wed", "fri", "tyouth"].includes(k) ? k : "saturday";
+  // arena, t100r, ktbus and testride as the app's _rideKind has them: they fell to "saturday" (full review 2026-12-22)
+  return ["petromin", "swim", "workshop", "runher", "event", "vlap", "arena", "defe5k", "blood", "yoga", "farm", "ktri", "t100r", "paint", "wed", "fri", "tyouth", "ktbus", "testride"].includes(k) ? k : "saturday";
 }
+// Kinds the app's _walletOk gives no pass and this function has no ticket for: the Arena Heros race, the T100 race
+// registration ("its registration is not a pass to the race") and the KAUST transport.
+const NO_PASS = { arena: true, t100r: true, ktbus: true };
 // The app's own tests (_isCommunity, _isApprovalRide, _commPublished), as the Apple pass reads them:
 // the National Day ride left the community umbrella, and a ride staff approve is one whose
 // needs_approval is anything but false.
@@ -183,7 +197,7 @@ const LOCKER_SPANS = { early: [1080, 1200], late: [1260, 1380], both: [1080, 138
 const _lockerLine = (l, lang = "en") => { const s = LOCKER_SPANS[l.period]; return [`${word(lang, "Locker")}${l.code ? " " + l.code : ""}`, s ? `${fmtTime(lang, s[0])} - ${fmtTime(lang, s[1])}` : ""].filter(Boolean).join(" · "); };
 async function _serverLockers(SUPA, hdr, customerId, token, group, day) {
   try {
-    const r = await fetch(`${SUPA}/rest/v1/rpc/customer_lockers`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) });
+    const r = await fetch(`${SUPA}/rest/v1/rpc/customer_lockers`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }), signal: globalThis.AbortSignal.timeout(SUPA_TIMEOUT_MS) });
     if (!r.ok) return [];
     const rows = await r.json();
     if (!Array.isArray(rows)) return [];
@@ -232,7 +246,6 @@ function passPayload(env, b, group, sess, approvalRide, origin, lockers = [], la
   if (riders) modules.push(text("riders", group.length > 1 ? many : one, riders));
   if (kind === "blood") modules.push(text("role", "role", (l) => word(l, b.blood_role === "visitor" ? "Visitor" : "Donor"))); // donor or visitor (20261105140000)
   if (bikes) modules.push(text("bikes", "bike", bikes));
-  if (sess && sess.route_slug) modules.push(text("route", "route", clean(sess.route_slug, 60)));
   if (lockers.length) modules.push(text("lockers", lockers.length > 1 ? "Lockers" : "Locker", (l) => lockers.map((x) => _lockerLine(x, l)).join("\n")));
   // the place: a point or link staff gave, the place staff named, else the kind's own; directions only where they are known
   const locRaw = clean(sess && sess.location, 80);
@@ -246,9 +259,9 @@ function passPayload(env, b, group, sess, approvalRide, origin, lockers = [], la
   return {
     eventTicketClasses: [{
       id: classId, issuerName: "MicroMobility", reviewStatus: "UNDER_REVIEW",
-      eventName: { defaultValue: { language: gTag(lang), value: name } },
+      eventName: { defaultValue: { language: "en", value: name } },
       logo, hexBackgroundColor: colour,
-      ...venueKey ? { venue: { name: L((l) => word(l, venueKey)), address: L((l) => word(l, venueKey)) } } : {},
+      ...venueKey ? { venue: { name: localizedAll((l) => word(l, venueKey)), address: localizedAll((l) => word(l, venueKey)) } } : {},
       ...startAt ? { dateTime: { start: startAt, ...doorsAt ? { doorsOpen: doorsAt } : {}, ...until ? { end: until } : {} } } : {},
     }],
     eventTicketObjects: [{
@@ -287,19 +300,41 @@ async function accessToken(env) {
   _token = { value: j.access_token, exp: now + (Number(j.expires_in) || 3600), email: account(env).email };
   return _token.value;
 }
-// what: "eventTicketObject" or "eventTicketClass" (a moved or retimed session updates its class: its start and place)
+// what: "eventTicketObject" or "eventTicketClass" (a moved or retimed session updates its class: its start and place).
+// Answers true when Google now holds it as sent, "missing" on a 404 (never saved), false otherwise.
 async function updateObject(env, obj, what = "eventTicketObject") {
   try {
     const token = await accessToken(env);
-    if (!token) return;
+    if (!token) return false;
     const res = await fetch(WALLET_API + what + "/" + encodeURIComponent(obj.id), {
       method: "PUT", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify(obj), signal: globalThis.AbortSignal.timeout(4000),
     });
-    if (!res.ok && res.status !== 404) console.warn("google-wallet: object update answered", res.status);
+    if (res.ok) return true;
+    if (res.status === 404) return "missing";
+    console.warn("google-wallet: object update answered", res.status);
   } catch (e) {
     console.warn("google-wallet: object update failed", String((e && e.message) || e));
   }
+  return false;
+}
+// A class or object Google does not have yet is created through the API (full review 2026-12-22), so the save link can
+// carry its id alone: with the whole class and object inline in eleven languages the link ran to many kilobytes, past the
+// length Google gives as safe for a save link. true when it exists afterwards (409: it already did).
+async function insertObject(env, obj, what) {
+  try {
+    const token = await accessToken(env);
+    if (!token) return false;
+    const res = await fetch(WALLET_API + what, {
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(obj), signal: globalThis.AbortSignal.timeout(4000),
+    });
+    if (res.ok || res.status === 409) return true;
+    console.warn("google-wallet: insert answered", res.status);
+  } catch (e) {
+    console.warn("google-wallet: insert failed", String((e && e.message) || e));
+  }
+  return false;
 }
 
 export async function onRequestPost(context) {
@@ -316,9 +351,14 @@ export async function onRequestPost(context) {
   // This booking and its party only, not the rider's whole history (full review 2026-12-22, perf-egress-9)
   const want = [bookingId, ...groupIds];
   const only = want.every(idOk) ? `?id=in.(${want.map(encodeURIComponent).join(",")})` : "";
-  const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings${only}`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) });
-  if (!rpc.ok) return json({ ok: false, error: "lookup failed" }, 502);
-  const rows = await rpc.json();
+  let rows;
+  try {
+    const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings${only}`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }), signal: globalThis.AbortSignal.timeout(SUPA_TIMEOUT_MS) });
+    if (!rpc.ok) return json({ ok: false, error: "lookup failed" }, 502);
+    rows = await rpc.json();
+  } catch {
+    return json({ ok: false, error: "lookup failed" }, 503);
+  }
   let b = Array.isArray(rows) ? rows.find((r) => r.id === bookingId) : null;
   if (!b) return json({ ok: false, error: "not found" }, 404);
   const off = (r) => ["cancelled", "noshow", "removed"].includes(String(r.status || ""));
@@ -337,13 +377,14 @@ export async function onRequestPost(context) {
   let sessRead = false;
   if (b.session_id != null) {
     try {
-      const sr = await fetch(`${SUPA}/rest/v1/rpc/list_sessions?id=eq.${encodeURIComponent(b.session_id)}`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) });
+      const sr = await fetch(`${SUPA}/rest/v1/rpc/list_sessions?id=eq.${encodeURIComponent(b.session_id)}`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }), signal: globalThis.AbortSignal.timeout(SUPA_TIMEOUT_MS) });
       if (sr.ok) { const all = await sr.json(); if (Array.isArray(all)) { sessRead = true; sess = all.find((x) => x && x.id === b.session_id) || null; } }
     } catch { /* refused below */ }
     // As the Apple pass: a failed read would draw any session as a circuit bike ride with no time
     // (and overwrite a right pass saved before), so it is refused instead.
     if (!sessRead) return json({ ok: false, error: "session unavailable" }, 503);
   }
+  if (sess && NO_PASS[rideKind(sess)]) return json({ ok: false, error: "no pass" }, 409);
   // A ride staff approve: the pass is issued only to an approved rider, and without a number, as
   // the Apple pass and the app's own card hold that line.
   const approvalRide = sess ? isApproval(sess) : b.approval != null;
@@ -358,20 +399,26 @@ export async function onRequestPost(context) {
   const origin = new URL(request.url).origin;
   try {
     const now = Math.floor(Date.now() / 1000);
-    const lockers = await _serverLockers(SUPA, hdr, customerId, token, group, String(b.session_date || "").slice(0, 10));
-    // a member's Saturday ride is green, as on Apple (community_member, token-checked; no answer is not a member)
-    let member = false;
-    if (rideKind(sess) === "saturday") {
-      try { const mr = await fetch(`${SUPA}/rest/v1/rpc/community_member`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }) }); if (mr.ok) member = (await mr.json()) === true; } catch { /* the usual colour */ }
-    }
+    // The lockers and, on a Saturday ride, the membership are read together (a member's Saturday ride is green, as on
+    // Apple: community_member, token-checked; no answer is not a member).
+    const [lockers, member] = await Promise.all([
+      _serverLockers(SUPA, hdr, customerId, token, group, String(b.session_date || "").slice(0, 10)),
+      rideKind(sess) !== "saturday" ? false : (async () => {
+        try { const mr = await fetch(`${SUPA}/rest/v1/rpc/community_member`, { method: "POST", headers: hdr, body: JSON.stringify({ p_id: customerId, p_token: token }), signal: globalThis.AbortSignal.timeout(SUPA_TIMEOUT_MS) }); return mr.ok && (await mr.json()) === true; } catch { return false; /* the usual colour */ }
+      })(),
+    ]);
     const payload = passPayload(env, b, group, sess, approvalRide, origin, lockers, passLang(body && body.lang), member);
-    const jwt = await signJwt(env, { iss: account(env).email, aud: "google", typ: "savetowallet", iat: now, origins: [origin], payload });
     // A save link creates the object only when it does not exist yet: a pass saved before, then
     // saved again after the time, the party or the booking's state moved, kept its first content.
-    // So the object already in Google is brought up to date as well (best effort: a failure here
-    // still hands the rider the link).
-    await updateObject(env, payload.eventTicketClasses[0], "eventTicketClass");
-    await updateObject(env, payload.eventTicketObjects[0]);
+    // So the class and object already in Google are brought up to date as well, both at once, and ones Google does not
+    // have yet are created. When both are there the link carries the object's id alone; otherwise (Google slow or
+    // refusing: best effort) it carries them whole, as before, and the save creates them.
+    const cls = payload.eventTicketClasses[0], obj = payload.eventTicketObjects[0];
+    await accessToken(env).catch(() => null);
+    const [clsPut, objPut] = await Promise.all([updateObject(env, cls, "eventTicketClass"), updateObject(env, obj)]);
+    const clsOk = clsPut === true || (clsPut === "missing" && await insertObject(env, cls, "eventTicketClass"));
+    const objOk = objPut === true || (objPut === "missing" && clsOk && await insertObject(env, obj, "eventTicketObject"));
+    const jwt = await signJwt(env, { iss: account(env).email, aud: "google", typ: "savetowallet", iat: now, origins: [origin], payload: clsOk && objOk ? { eventTicketObjects: [{ id: obj.id }] } : payload });
     return json({ ok: true, url: SAVE_URL + jwt });
   } catch (e) {
     console.error("google-wallet: sign failed", (e && e.stack) || e);

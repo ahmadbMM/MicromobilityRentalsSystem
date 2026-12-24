@@ -83,6 +83,22 @@ test.describe('the server', () => {
     expect((await mw('https://staff.micromobility.sa/bookings/a/b/c', { status: 404 })).status).toBe(404);
     expect((await mw('https://staff.micromobility.sa/bookings', { status: 404, headers: { 'sec-fetch-mode': 'cors', accept: '*/*' } })).status).toBe(404);
     expect((await mw('https://staff.micromobility.sa/bookings', { status: 404, headers: { accept: 'application/json' } })).status).toBe(404);
+    expect((await mw('https://staff.micromobility.sa/bookings', { status: 404, headers: { 'sec-fetch-dest': 'script', accept: '*/*' } })).status).toBe(404);
+  });
+  test('answers a link-preview fetcher (Accept: */*, no Sec-Fetch headers) and a HEAD with the app, not the 404', async () => {
+    for (const headers of [{ accept: '*/*' }, {}, { 'user-agent': 'facebookexternalhit/1.1', accept: '*/*' }] as Record<string, string>[]) {
+      const r = await mw('https://experiences.micromobility.sa/results', { status: 404, headers });
+      expect(r.status, JSON.stringify(headers)).toBe(200);
+      expect(await r.text()).toBe('shell /');
+    }
+    const mod = await import(pathToFileURL(resolve(__dirname, '..', 'functions/_middleware.js')).href + '?p=' + Math.random());
+    const head = await mod.onRequest({
+      request: new Request('https://experiences.micromobility.sa/leaderboard', { method: 'HEAD', headers: { accept: '*/*' } }),
+      next: () => new Response(null, { status: 404 }),
+      env: { ASSETS: { fetch: async () => new Response('shell', { headers: { 'content-type': 'text/html' } }) } },
+    }) as Response;
+    expect(head.status).toBe(200);
+    expect(head.headers.get('content-type')).toBe('text/html');
   });
   test('sends a staff address on the live customer host to the staff address, path and query kept', async () => {
     const live = 'https://experiences.micromobility.sa';

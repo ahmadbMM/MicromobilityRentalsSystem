@@ -5,8 +5,8 @@
 # before a wrangler upload that sometimes sat for ten minutes. Typical push-to-live
 # was 12–20 minutes, worst cases 25 with a manual re-run. Now:
 #
-#   · the two Playwright projects run as PARALLEL jobs, three shards each, so the test
-#     wall time is a third of one project's;
+#   · the two Playwright projects run as PARALLEL jobs, six shards each, so the test
+#     wall time is a sixth of one project's (the repo is public: runner minutes are free);
 #   · dist/ is built ONCE, in its own job running alongside the tests, and handed
 #     to deploy as an artifact — the deploy job never installs npm or rebuilds, and
 #     what ships is byte-for-byte what was assembled while the tests ran;
@@ -14,11 +14,13 @@
 #     pinned, instead of one open-ended call that hangs against the job timeout
 #     (observed repeatedly on Cloudflare's side — the retry has cleared it every
 #     time);
-#   · a newer push CANCELS an in-flight run for the same ref: the old commit's
-#     tests and upload were about to be superseded anyway.
+#   · a newer push WAITS for an in-flight run for the same ref (see concurrency below),
+#     so a push made during a run goes live only after that run and its own.
 #
-# Typical push-to-live target: ~5–6 minutes. Worst case (both upload attempts time
-# out) fails loudly in ~12 rather than hanging silently.
+# Push-to-live is about the longest shard plus the upload: with three shards per project
+# shards took 17-24 minutes (2026-12-13), so the matrix is six shards per project now,
+# for roughly 10-14 minutes. Worst case (both upload attempts time out) fails loudly
+# rather than hanging silently. scripts/deploy-now.sh remains the manual fast lane.
 #
 # Deploy gating history: Cloudflare Pages' Git integration used to auto-deploy
 # main; it is disabled now, and this workflow's deploy job — armed by the two
@@ -85,7 +87,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [chromium, mobile]
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -104,9 +106,9 @@ jobs:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
-      # Each project runs as three shards, so the suite's wall time is a third of one project's
-      # (about 9.5 minutes on two workers before, 2026-09-27); playwright.config.ts sets the workers.
-      - run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3
+      # Each project runs as six shards, so the suite's wall time is a sixth of one project's
+      # (three shards took 17-24 minutes by 2026-12-13); playwright.config.ts sets the workers.
+      - run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/6
       # A test that failed and passed on a retry is green above and invisible. playwright.config.ts
       # also writes a JSON record of the run; list its "flaky" tests here (and in the job summary),
       # and keep the file as an artifact so a pattern across runs can be read later.
@@ -273,9 +275,29 @@ jobs:
             echo "wrangler upload attempt $attempt"
             if timeout 300 npx --yes wrangler@4.128.0 pages deploy . \
                  --project-name=micromobility-staff-staging --branch=main 2>&1 | tee "$RUNNER_TEMP/wrangler-staging.log"; then
+              url=$(grep -Eo 'https://[0-9a-f]{8}\.micromobility-staff-staging\.pages\.dev' "$RUNNER_TEMP/wrangler-staging.log" | tail -1 || true)
+              if [ -n "$url" ]; then echo "STAGING_DEPLOY_URL=$url" >> "$GITHUB_ENV"; else echo "::warning::no deployment address in wrangler's output; the probe asks the staging alias"; fi
               exit 0
             fi
             echo "::warning::attempt $attempt failed or timed out after 5 minutes"
           done
           echo "::error::both staging upload attempts failed — Cloudflare side; re-run this job"
+          exit 1
+      - if: steps.secrets.outputs.present == 'true'
+        name: The staging site answers on a Pages Function
+        run: |
+          # The same guard as the production deploy's probe: an upload that drops functions/ must not go green
+          # (staff testing wallet passes or calendar links on staging would meet 405s that look like an app bug).
+          base="${STAGING_DEPLOY_URL:-https://micromobility-staff-staging.pages.dev}"
+          probe="$RUNNER_TEMP/probe-staging.json"
+          for attempt in 1 2 3 4 5 6 7 8; do
+            code=$(curl -s -o "$probe" -w '%{http_code}' --max-time 20 -X POST \
+              -H 'Content-Type: application/json' -d '{}' \
+              "$base/api/log-error") || true
+            body=$(head -c 200 "$probe" 2>/dev/null || true)
+            echo "attempt $attempt: $base/api/log-error -> $code $body"
+            if printf '%s' "$body" | grep -q '"ok":'; then echo "Pages Functions are live on staging."; exit 0; fi
+            [ "$attempt" = 8 ] || sleep 15
+          done
+          echo "::error::no Pages Function answered on staging after 8 attempts (last status: $code)"
           exit 1

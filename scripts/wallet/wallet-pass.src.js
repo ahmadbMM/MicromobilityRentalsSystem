@@ -119,6 +119,9 @@ export async function onRequestPost(context) {
     } catch (e) { /* refused below */ }
     if (!sessRead) return json({ ok: false, error: "session unavailable" }, 503);
   }
+  // Kinds the app's _walletOk gives no pass and the pass has no ticket for (full review 2026-12-22): the Arena Heros race,
+  // the T100 race registration ("its registration is not a pass to the race") and the KAUST transport.
+  if (sess && sess.event_kind === "community" && ["arena", "t100r", "ktbus"].includes(sess.ride_kind)) return json({ ok: false, error: "no pass" }, 409);
   // A donor's pass names their blood type, as their booking card does; a visitor's names none (blood_role, 20261105140000).
   let bloodType = "";
   if (_rideOf(sess) === "blood" && b.blood_role !== "visitor") {
@@ -1084,6 +1087,9 @@ const RIDES = {
   // The Friday Ride (2026-12-06): the Wednesday ride's shape for now, its own name
   // its tag's coral, white type (5.2:1) and a pale peach on the labels (4.6:1) (the owner's picks, 2026-12-10)
   fri:      { bg: "rgb(194,65,12)", fg: "rgb(255,255,255)", label: "rgb(255,238,229)", venue: "Friday Ride" },
+  // A test ride of shop bikes (2026-11-18): its ticket band's coral (styles.css .ev-testride), as the Friday Ride's look;
+  // it was drawn as the Saturday Social Ride (full review 2026-12-22)
+  testride: { bg: "rgb(194,65,12)", fg: "rgb(255,255,255)", label: "rgb(255,238,229)", venue: "Test ride" },
   // The Triathlon Youth Session (2026-12-14): its tag's Saudi green, white type and pale mint labels
   tyouth:   { bg: "rgb(0,108,53)", fg: "rgb(255,255,255)", label: "rgb(200,240,215)", venue: "Triathlon Youth Session" },
   // The one ride that does not take the near-black field the others use: a dark maroon read
@@ -1134,7 +1140,7 @@ function _rideOf(sess) {
   if (sess.ride_kind === "snd96") return "snd96";
   if (sess.event_kind !== "community") return "jcc";
   const k = sess.ride_kind;
-  return k === "petromin" || k === "swim" || k === "workshop" || k === "runher" || k === "event" || k === "vlap" || k === "defe5k" || k === "blood" || k === "yoga" || k === "farm" || k === "ktri" || k === "paint" || k === "wed" || k === "fri" || k === "tyouth" ? k : "saturday";
+  return k === "petromin" || k === "swim" || k === "workshop" || k === "runher" || k === "event" || k === "vlap" || k === "defe5k" || k === "blood" || k === "yoga" || k === "farm" || k === "ktri" || k === "paint" || k === "wed" || k === "fri" || k === "tyouth" || k === "testride" ? k : "saturday";
 }
 function _bikeLabel(t) {
   const k = String(t || "").trim().toLowerCase().replace(/[\s_-]+/g, "");

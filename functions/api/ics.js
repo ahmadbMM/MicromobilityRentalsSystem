@@ -223,7 +223,9 @@ export const FEED_WORDS = {
   alarm: ['Reminder: {0}', 'تذكير: {0}', 'Rappel : {0}', 'Recordatorio: {0}', 'Lembrete: {0}', 'یاد دہانی: {0}', 'रिमाइंडर: {0}', 'Paalala: {0}', 'सम्झना: {0}', 'অনুস্মারক: {0}', 'Peringatan: {0}'],
 };
 const FEED_KINDS = ['petromin', 'swim', 'workshop', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'wed', 'fri', 'tyouth', 'ktbus', 'testride'];
-const FEED_NO_BIKE = new Set(['swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'ktbus']);
+// The kinds with bike:false in the app's KIND_TRAITS (tests/calendar-feed.spec.ts holds them equal); the Friday Ride too
+// (full review 2026-12-22: it got the bike-ride words the booking's own file does not write).
+export const FEED_NO_BIKE = new Set(['swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'ktbus', 'fri']);
 const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri']); // their times are "gathering, then start" (the Farm House Night: arrival, then dinner)
 const FEED_VENUE = { JCC: 'jcc', JYC: 'jyc', 'Gymnation, Tahlia Street': 'gym' };
 
@@ -284,7 +286,7 @@ function feedEvent(r, w, lang, origin) {
   // Where: the meeting point's own link where the session has one (_ownMapUrl), else the venue by name (_venueName).
   // A ride whose spot is not told yet comes without its location (calendar_feed blanks it): it names none.
   const comm = r.ek === 'community' && r.rk !== 'snd96';
-  const meetsAt = (comm && r.appr !== false) || kind === 'runher' || kind === 'defe5k' || kind === 'arena' || kind === 'wed' || kind === 'fri' || kind === 'tyouth'; // the Wednesday Community Ride meets where the Saturday ride starts (2026-11-25)
+  const meetsAt = (comm && r.appr !== false) || kind === 'runher' || kind === 'defe5k' || kind === 'arena' || kind === 'wed' || kind === 'fri' || kind === 'tyouth' || kind === 'ktbus'; // the KAUST transport gathers at the Saturday ride's point too (the app's _meetsAt, 2026-12-02) // the Wednesday Community Ride meets where the Saturday ride starts (2026-11-25)
   const link = club && r.held ? '' : feedUrl(r.meet), meet = (meetsAt || kind === 'yoga' || kind === 'farm' || kind === 'ktri' || kind === 'paint') && link ? link : '';
   let lo = meet;
   if (!lo && !r.held) {
