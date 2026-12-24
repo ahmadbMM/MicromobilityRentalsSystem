@@ -12663,7 +12663,7 @@ function _bcwPaint(){
   const put=(id,x)=>{const el=document.getElementById(id);if(el)el.innerHTML=x;};
   ['hand','prep','fleet'].forEach(k=>{const b=document.getElementById('zk-t-'+k);if(b){b.classList.toggle('active',B.tab===k);b.setAttribute('aria-selected',B.tab===k);}});
   const fresh=B.last&&Date.now()-B.lastAt<5*60*1000;
-  put('zk-undo',fresh?`<button type="button" class="btn-sm btn-secondary zk-undo" data-on-click="${_on('_bcwUndo')}">${esc(t('zkUndo').replace('{0}',B.last))}</button>`:'');
+  put('zk-undo',_pckBtn(1)+(fresh?`<button type="button" class="btn-sm btn-secondary zk-undo" data-on-click="${_on('_bcwUndo')}">${esc(t('zkUndo').replace('{0}',B.last))}</button>`:'')); // a part-timer's work check-in first: the topbar holding it is hidden here
   put('zk-err',B.err?`<p class="zk-msg zk-bad">${esc(B.err)}</p>`:'');
   put('zk-sess',!B.loaded?'':!B.sess.length?(B.tab==='fleet'?'':_emptyState(T('zkNoSess'),{icon:'ticket'})):B.sess.length<2?`<p class="zk-none">${esc(_bcwSessLbl(B.sess[0]))}</p>`
     :`<div class="zk-pick" role="group" aria-label="${T('colSession')}">${B.sess.map(s=>`<button type="button" class="toggle-btn${s.id===B.sid?' active':''}" aria-pressed="${s.id===B.sid}" data-on-click="${_on('_bcwSess',s.id)}"><bdi>${esc(_bcwSessLbl(s))}</bdi></button>`).join('')}</div>`);
