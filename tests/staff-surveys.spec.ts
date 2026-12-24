@@ -103,6 +103,8 @@ const card = (page: Page, id: number) => tab(page).locator(`.svs-row[data-sid="$
 const qc = (page: Page, id: string) => tab(page).locator(`.svs-qc[data-q="${id}"]`);
 const bars = (l: ReturnType<typeof qc>) => l.locator('> .svs-bars .svs-bar').evaluateAll((b) => b.map((x) => [x.querySelector('.svs-bar-l')!.textContent, x.querySelector('.svs-bar-v')!.textContent]));
 const openResults = async (page: Page, id = 7) => { await card(page, id).locator('.svs-res').click(); await expect(tab(page).locator('.svs-tiles')).toBeVisible(); };
+// the results' four views: sum (Summary), q (Questions), txt (Written answers), ppl (Answer sheets)
+const view = async (page: Page, k: string) => { await tab(page).locator(`.svs-views [data-view="${k}"]`).click(); await expect(tab(page).locator(`.svs-view[data-view="${k}"]`)).toBeVisible(); };
 // the numbers of one question as the page works them out, from the sheets on screen
 const stat = (page: Page, id: string, ver = '') => page.evaluate(`(()=>{const C=_svs().cur,it=_svsQList(C.row).find(x=>x.q.id===${JSON.stringify(id)}),rows=_svsRows().q.filter(r=>it.vers.includes(r.version)&&(!${JSON.stringify(ver)}||r.version===${JSON.stringify(ver)}));const s=_svsStat(it.q,rows,it.q2);if(s.opts)s.opts=s.opts.map(o=>({id:o.id,n:o.n,pct:o.pct,avg:o.avg}));if(s.list)s.list=s.list.map(x=>x.txt);return JSON.parse(JSON.stringify(s));})()`) as Promise<Row>;
 
@@ -427,11 +429,15 @@ test.describe('@staff:surveys the Surveys section', () => {
     expect(await page.evaluate(`JSON.stringify(_svsDays(_svsRows().all,_svs().cur.row).map(d=>[d.d,d.n,d.open]))`)).toBe(JSON.stringify([['2026-12-01', 2, true], ['2026-12-02', 1, false], ['2026-12-03', 0, false], ['2026-12-04', 3, false]]));
     await expect(tab(page).locator('.svs-days .svs-col')).toHaveCount(4);
     await expect(tab(page).locator('.svs-days .svs-col-mark .svs-col-m')).toHaveText('Opened');
+    // drop-off: who reached and who answered each question, unfinished sheets counted
+    expect(await page.evaluate(`JSON.stringify(['q1','q4','q5','qo'].map(k=>[_svs().cur._drop[k].reached,_svs().cur._drop[k].answered]))`)).toBe(JSON.stringify([[8, 8], [8, 6], [6, 4], [2, 2]]));
+    await expect(tab(page).locator('.svs-drop .svs-bar-v').nth(3)).toHaveText('6 answered of 8 who reached it');
+    await view(page, 'q');
     // one choice: sorted by count, Prefer not to say out of the percentages, Other's words listed
     expect(await stat(page, 'q1')).toMatchObject({ n: 8, base: 7, pnts: 1, other: ['Night rides'], opts: [{ id: 'oa', n: 4, pct: 57.1 }, { id: 'ob', n: 2, pct: 28.6 }, { id: 'other', n: 1, pct: 14.3 }, { id: 'oc', n: 0, pct: 0 }] });
     expect(await bars(qc(page, 'q1'))).toEqual([['Option A', '57% · 4'], ['Option B', '29% · 2'], ['Other', '14% · 1'], ['Option C', '0% · 0']]);
     await expect(qc(page, 'q1').locator('> .svs-pnts')).toHaveText('Prefer not to say: 1 (not in the percentages)');
-    await expect(qc(page, 'q1').locator('.svs-others li')).toHaveText(['Night rides']);
+    await expect(qc(page, 'q1').locator('.svs-others li')).toHaveText([/^Night rides\s*Rider 4/]); // with who wrote it
     // bars start at zero: the widest is its own share of the track
     expect(await qc(page, 'q1').locator('> .svs-bars .svs-bar-t i').first().evaluate((i) => (i as HTMLElement).style.getPropertyValue('--w'))).toBe('57.1%');
     // the table alternative
@@ -471,9 +477,6 @@ test.describe('@staff:surveys the Surveys section', () => {
     expect(await stat(page, 'qy')).toMatchObject({ n: 3, base: 2, pnts: 1, opts: [{ id: 'yes', n: 1, pct: 50 }, { id: 'no', n: 1, pct: 50 }] });
     await expect(qc(page, 'qo').locator('.svs-qc-m')).toContainText('Everyone else'); // asked in one version only
     await expect(tab(page).locator('.svs-qc[data-q="n1"]')).toHaveCount(0); // a note takes no answer
-    // drop-off: who reached and who answered each question, unfinished sheets counted
-    expect(await page.evaluate(`JSON.stringify(['q1','q4','q5','qo'].map(k=>[_svs().cur._drop[k].reached,_svs().cur._drop[k].answered]))`)).toBe(JSON.stringify([[8, 8], [8, 6], [6, 4], [2, 2]]));
-    await expect(tab(page).locator('.svs-drop .svs-bar-v').nth(3)).toHaveText('6 answered of 8 who reached it');
     // every mean and percentage from fewer than 30 answers is marked
     await expect(qc(page, 'q4').locator('.svs-qc-m .svs-small')).toHaveText('small sample');
   });
@@ -482,6 +485,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     const db = newDb();
     await staff(page, db);
     await openResults(page);
+    await view(page, 'q');
     // a question asked in both versions: members beside everyone else, the same option order as the whole
     const cmp = qc(page, 'q1').locator('.svs-cmp');
     await expect(cmp).toHaveAttribute('data-by', 'version');
@@ -522,8 +526,10 @@ test.describe('@staff:surveys the Surveys section', () => {
     await fbtn.click();
     await tab(page).locator('#fm-svsr select[aria-label="Gender"]').selectOption('female');
     await expect(tab(page).locator('.svs-rbar .f-show')).toContainText('(1)');
-    await expect(tab(page).locator('.svs-resp .svs-r')).toHaveCount(3);
+    await view(page, 'sum');
     await expect(tab(page).locator('.svs-tile[data-tile="done"] b')).toHaveText('2');
+    await view(page, 'ppl');
+    await expect(tab(page).locator('.svs-resp .svs-r')).toHaveCount(3);
     await tab(page).locator('#fm-svsr select[aria-label="Status"]').selectOption('done');
     await expect(tab(page).locator('.svs-resp .svs-r')).toHaveCount(2);
     await tab(page).locator('.svs-rbar .f-clr').click();
@@ -535,6 +541,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     const db = newDb();
     await staff(page, db);
     await openResults(page);
+    await view(page, 'ppl');
     const rows = tab(page).locator('.svs-resp .svs-r');
     await expect(rows).toHaveCount(8);
     await expect(rows.first().locator('.svs-who')).toContainText('Rider 1');
@@ -587,6 +594,117 @@ test.describe('@staff:surveys the Surveys section', () => {
     await expect(tab(page).locator('.svs-clear')).toHaveCount(0);
   });
 
+  // The user, 2026-12-24: "i want to be able to know each long answer's owner, and more features and try organize them and
+  // filter them and sort them in the best way possible".
+  test('written answers carry their owner; search, sort and group them; an answer on a chart filters everything; the sheet steps to the next', async ({ page }) => {
+    const db = newDb();
+    await staff(page, db);
+    await openResults(page);
+    // the four views with their counts
+    await expect(tab(page).locator('.svs-views .filter-pill')).toHaveText([/^Summary$/, /Questions\s*11/, /Written answers\s*7/, /Answer sheets\s*8/]);
+    // every written answer: the texts and what "Other" said, each with who wrote it
+    expect(await page.evaluate(`JSON.stringify(_svsTxItems(_svs().cur.row,_svsRes().responses).map(x=>[x.qid,x.o,x.txt,x.r.name]))`)).toBe(JSON.stringify([['q1', true, 'Night rides', 'Rider 4'], ['q5', false, 'Great bikes and great routes', 'Rider 1'], ['q5', false, 'Great routes', 'Rider 2'], ['q5', false, 'Bikes need service', 'Rider 5'], ['q5', false, 'Love the routes', 'Rider 6'], ['qo', false, 'Jeddah', 'Rider 6'], ['qo', false, 'Riyadh', 'Rider 7']]));
+    // the question's own card names the owner too
+    await view(page, 'q');
+    await expect(qc(page, 'q5').locator('.svs-texts li').first()).toContainText('Rider 6');
+    await expect(qc(page, 'q5').locator('.svs-texts li').first().locator('.svs-by-who')).toContainText('0500000006');
+    // kinds of question, and by how many answered
+    await tab(page).locator('.svs-qks [data-qk="txt"]').click();
+    await expect(tab(page).locator('.svs-qc')).toHaveCount(2);
+    await tab(page).locator('.svs-qks [data-qk=""]').click();
+    await tab(page).locator('#svs-rv-qs').selectOption('most');
+    await expect(tab(page).locator('.svs-qc').first()).toHaveAttribute('data-q', 'q1');
+    await tab(page).locator('#svs-rv-qs').selectOption('');
+    // Written answers: grouped by question, newest first, the owner opens the whole sheet
+    await view(page, 'txt');
+    const tx = tab(page).locator('.svs-txv');
+    await expect(tx.locator('.svs-txg')).toHaveCount(3);
+    await expect(tx.locator('.svs-txg').nth(1).locator('.svs-txg-h')).toHaveText(/5\.\s*Why\?\s*4/);
+    await expect(tx.locator('.svs-txg').nth(1).locator('.svs-tx .svs-tx-t')).toHaveText(['Love the routes', 'Bikes need service', 'Great routes', 'Great bikes and great routes']);
+    await expect(tx.locator('.svs-txg').nth(1).locator('.svs-tx .svs-by-who')).toHaveText([/Rider 6/, /Rider 5/, /Rider 2/, /Rider 1/]);
+    await expect(tx.locator('.svs-txg').first().locator('.svs-tx')).toContainText('Other');
+    // one question, longest first
+    await tx.locator('#svs-tx-q').selectOption('q5');
+    await tx.locator('#svs-tx-sort').selectOption('long');
+    await expect(tx.locator('.svs-tx .svs-tx-t')).toHaveText(['Great bikes and great routes', 'Bikes need service', 'Love the routes', 'Great routes']);
+    await tx.locator('#svs-tx-sort').selectOption('name');
+    await expect(tx.locator('.svs-tx .svs-by-who')).toHaveText([/Rider 1/, /Rider 2/, /Rider 5/, /Rider 6/]);
+    // the search reads the answer and the name; the box keeps the focus while the list is drawn again
+    await tx.locator('#svs-tx-q').selectOption('');
+    await tx.locator('#svs-tx-s').pressSequentially('rider 6');
+    await expect(tx.locator('.svs-tx')).toHaveCount(2);
+    await expect(tx.locator('#svs-tx-s')).toBeFocused();
+    await tx.locator('#svs-tx-s').fill('');
+    await tx.locator('.svs-words .filter-pill', { hasText: 'routes' }).click();
+    await expect(tx.locator('.svs-tx')).toHaveCount(3);
+    await tx.locator('.svs-words .filter-pill', { hasText: 'routes' }).click();
+    // by person: one block each, the question named on every answer
+    await tx.locator('#svs-tx-grp').selectOption('p');
+    await expect(tx.locator('.svs-txg')).toHaveCount(6);
+    const r6 = tx.locator('.svs-txg[data-g="6"]');
+    await expect(r6.locator('.svs-txg-h')).toContainText('Rider 6');
+    await expect(r6.locator('.svs-tx-q')).toHaveText([/5\. Why\?/, /Your city/]);
+    // the written answers as a file, a row each with its owner
+    await tx.locator('.svs-tx-csv').click();
+    const csv = String(await page.evaluate(`S._svsCsvLast`)).split('\n');
+    expect(csv).toHaveLength(8);
+    expect(csv[0]).toMatch(/^Question,Answer,Name,Mobile,Version,Status,Sent,Response$/);
+    expect(csv.some((l) => /^5\. Why\?,Love the routes,Rider 6,/.test(l))).toBe(true);
+    expect(csv.some((l) => /^1\. What do you ride most\? \(Other\),Night rides,Rider 4,/.test(l))).toBe(true);
+    // the owner opens the sheet: who it is, the account, the one before and the one after
+    await r6.locator('.svs-txg-h .svs-by-who').click();
+    const sheet = page.locator('#confirm-modal .svs-pop');
+    await expect(sheet.locator('#svs-pop-t')).toHaveText('Rider 6');
+    await expect(sheet.locator('.svs-sheet-who')).toContainText('0500000006');
+    await expect(sheet.locator('.svs-sheet-m')).toContainText('Female · India · 25-34');
+    expect(await sheet.locator('.svs-sheet-acct').getAttribute('data-on-click')).toBe('["_svsAcct","c6"]');
+    await expect(sheet.locator('.svs-sheet-nav')).toContainText('6 of 8');
+    await sheet.locator('.svs-sheet-next').click();
+    await expect(sheet.locator('#svs-pop-t')).toHaveText('Rider 7');
+    await sheet.locator('.svs-sheet-prev').click();
+    await sheet.locator('.svs-sheet-prev').click();
+    await expect(sheet.locator('#svs-pop-t')).toHaveText('Rider 5');
+    await sheet.locator('.x-close').click();
+    // an answer on a chart: only the people who gave it, everywhere; its chip takes it off
+    await view(page, 'q');
+    await qc(page, 'q1').locator('> .svs-bars .svs-pick', { hasText: 'Option A' }).click();
+    await expect(tab(page).locator('.svs-ansf-x')).toHaveText(/1\. Option A/);
+    await expect(qc(page, 'q1').locator('> .svs-bars .svs-pick.active')).toHaveText('Option A');
+    expect(await page.evaluate(`_svsRows().all.map(r=>r.id).join()`)).toBe('1,2,6,8');
+    await expect(tab(page).locator('.svs-views [data-view="ppl"]')).toHaveText(/Answer sheets\s*4/);
+    await view(page, 'txt');
+    await expect(tab(page).locator('.svs-txv .svs-tx')).toHaveCount(4); // Riders 1, 2 and 6 (twice)
+    await tab(page).locator('.svs-ansf-x').click();
+    await expect(tab(page).locator('.svs-ansf')).toHaveCount(0);
+    expect(await page.evaluate(`[_svsFilter(_svsRes().responses,{ans:{q2:'ob'}}).length,_svsFilter(_svsRes().responses,{ans:{q4:'10'}}).length,_svsFilter(_svsRes().responses,{ans:{q1:'oa',q4:'10'},ver:'other'}).length]`)).toEqual([2, 2, 1]);
+    // Summary: who answered; a group's name filters to it
+    await view(page, 'sum');
+    const who = tab(page).locator('.svs-whoc');
+    expect(await who.locator('.svs-sm[data-by="g"] .svs-bar').evaluateAll((b) => b.map((x) => [x.querySelector('.svs-bar-l')!.textContent, x.querySelector('.svs-bar-v')!.textContent]))).toEqual([['Male', '63% · 5'], ['Female', '38% · 3']]);
+    await who.locator('.svs-sm[data-by="nat"] .svs-pick', { hasText: 'Egypt' }).click();
+    expect(await page.evaluate(`_svsRows().all.map(r=>r.id).join()`)).toBe('3,4');
+    await tab(page).locator('.svs-rbar .f-clr').click();
+    // Answer sheets: how much each answered; search, Wrote an answer, the order
+    await view(page, 'ppl');
+    const rows = tab(page).locator('.svs-resp .svs-r');
+    await expect(rows.first()).toContainText('10 of 10 answered');
+    await expect(tab(page).locator('.svs-r[data-rid="8"]')).toContainText('1 of 4 answered');
+    await tab(page).locator('#svs-pp-w').check();
+    await expect(rows).toHaveCount(6);
+    await tab(page).locator('#svs-pp-w').uncheck();
+    await tab(page).locator('#svs-pp-s').pressSequentially('service');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first().locator('.svs-who')).toContainText('Rider 5');
+    await tab(page).locator('#svs-pp-s').fill('0500000003');
+    await expect(rows).toHaveCount(1);
+    await tab(page).locator('#svs-pp-s').fill('');
+    await tab(page).locator('#svs-pp-sort').selectOption('few');
+    await expect(rows.first()).toHaveAttribute('data-rid', '8');
+    await tab(page).locator('#svs-pp-sort').selectOption('slow');
+    await expect(rows.first()).toHaveAttribute('data-rid', '2');
+    expect(await page.evaluate(`JSON.stringify([_svsAnsCount(_svs().cur.row,_svsRes().responses[3]),_svsAnsCount(_svs().cur.row,_svsRes().responses[6])])`)).toBe(JSON.stringify([{ n: 3, of: 10 }, { n: 3, of: 4 }]));
+  });
+
   test('an anonymous survey: no names on screen, in a sheet or in the export', async ({ page }) => {
     const db = newDb({ anon: true });
     db.list[0].settings = { ...(db.list[0].settings as Row), anonymous: true };
@@ -598,6 +716,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     await expect(tab(page).locator('#svs-settings-anonymous')).toBeDisabled();
     await expect(tab(page).locator('label[for="svs-settings-anonymous"]')).toContainText('Cannot be turned off once someone has answered.');
     await tab(page).locator('.svs-tabs [data-tab="results"]').click();
+    await view(page, 'ppl');
     await expect(tab(page).locator('.svs-anon')).toContainText('anonymous');
     await expect(tab(page).locator('.svs-resp .svs-who')).toHaveCount(0);
     await expect(tab(page).locator('.svs-resp .svs-who-n').first()).toHaveText('Response #1');
@@ -618,6 +737,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     await expect(tab(page).locator('.svs-tiles')).toBeVisible(); // the address named the survey and its tab
     expect(new URL(page.url()).search).toBe('?survey=7.results');
     await page.evaluate(`setStaffRole('owner');S._myEdit=[];_svsPaint()`);
+    await view(page, 'ppl');
     await expect(tab(page).locator('.svs-save')).toHaveCount(0);
     await expect(tab(page).locator('.svs-r-del')).toHaveCount(0);
     await expect(tab(page).locator('.svs-clear')).toHaveCount(0);

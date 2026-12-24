@@ -19035,6 +19035,25 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .cr-held{display:inline-flex;align
 #tab-surveys .svs-who:hover{text-decoration:underline;}
 #tab-surveys .svs-who-n{font-weight:600;}
 #tab-surveys .svs-more{margin-top:10px;}
+/* results: the four views, an answer picked on a chart, the written answers with their owners (2026-12-24) */
+#tab-surveys .svs-views{margin:0 0 10px;}
+#tab-surveys .svs-pick{padding:4px 0;border:0;background:transparent none;color:var(--text);font:inherit;font-size:var(--sf-fs-sm);text-align:start;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;}
+#tab-surveys .svs-pick:hover{text-decoration-style:solid;}
+#tab-surveys .svs-pick.active{font-weight:600;text-decoration-style:solid;}
+#tab-surveys .svs-pick:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+#tab-surveys .svs-ansf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;}
+#tab-surveys .svs-by-who{font-size:var(--sf-fs-sm);}
+#tab-surveys .svs-tx-t{white-space:pre-wrap;overflow-wrap:anywhere;}
+#tab-surveys .svs-tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 8px;}
+#tab-surveys .svs-tbar .search-input{flex:1 1 220px;max-width:340px;min-width:0;}
+#tab-surveys .svs-tbar select{max-width:240px;}
+#tab-surveys .svs-tbar .svs-seg{margin:0;}
+#tab-surveys .svs-txg{min-width:0;margin-top:12px;padding:14px 16px;border:1px solid var(--sf-line,var(--border));border-radius:var(--sf-r-card);background:var(--sf-card,var(--s1));}
+#tab-surveys .svs-txg-h{margin:0 0 2px;font-size:var(--sf-fs-md);font-weight:600;line-height:1.35;}
+#tab-surveys .svs-txg .svs-texts li:last-child{border-bottom:0;padding-bottom:0;}
+#tab-surveys .svs-whoc{margin-top:12px;}
+#confirm-modal .svs-sheet-who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px;}
+#confirm-modal .svs-sheet-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;}
 /* the section's pop-ups (in #confirm-modal): New, the type picker, an answer sheet, Clear all, the list's preview */
 #confirm-modal .svs-pop{width:min(94vw,560px);}
 #confirm-modal .svs-pop-prev{width:min(94vw,420px);}

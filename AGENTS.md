@@ -7603,6 +7603,26 @@ staff half.
   Exports (`_can('export')`): CSV and Excel (`_vrbXlsx`: a row per sheet, a column per question, several picks "a; b",
   a Summary sheet), PDF (`_reportShell` rid `surveys`: the numbers only); names and mobiles only while the survey is
   not anonymous, on the personal-data line (`_piiExport`).
+- **Results, four views (2026-12-24).** The user: "i want to be able to know each long answer's owner, and more features
+  and try organize them and filter them and sort them in the best way possible". No database change: the sheets already
+  carry `name` / `phone` unless the survey is anonymous. `rv.view` (`_svsView`, `.svs-views`): **Summary** (tiles, funnel,
+  per day, Who answered = `_svsWhoCard`, drop-off), **Questions** (the cards; All / Choices / Scores / Written pills
+  `rv.qk`, order `rv.qs`; Split by and Stacked to 100% show only here), **Written answers** (`_svsTxHtml`) and **Answer
+  sheets**. The Filters button, Include unfinished, the exports and Refresh are on all four.
+  - *The owner.* `_svsWhoB(r)`: the name and mobile (or "Response #n") as a button that opens that sheet; on every row
+    of a text question's card, of "What Other said" (`st.otherR` beside `st.other`) and of Written answers.
+  - *Written answers*: `_svsTxItems(row, rows)` = every text / long answer and every Other text, `{qid, qi, q, o, txt, r,
+    at}`; `rv.tx` = the question picked, the search (answer, name, mobile), the order (`_svsTxSort`: newest, oldest,
+    longest, shortest, name), the grouping (question / person / none), the words said most, 60 at a time; CSV of what
+    is listed (`_svsTxCsv`), and a third Excel sheet.
+  - *An answer on a chart filters everything*: an option's or a score's name on a question's own chart is a button
+    (`_svsPick`, `rv.ans[question id]`, read by `_svsFilter`'s `f.ans`); the chips (`_svsAnsChips`) take it off. Who
+    answered's group names set the Filters' own fields.
+  - *Answer sheets*: `_svsPplList` (`rv.pp`: search over name, mobile and anything written, "Wrote an answer", the
+    order; '' keeps the server's newest first), "n of m answered" (`_svsAnsCount`, questions a `show_if` hides not
+    asked). The sheet pop-up: mobile, Open account (`_svsAcct`), gender / nationality / age / member since, Previous
+    and Next over the list it was opened from.
+  - Do not write `'x'+id` for a map key in this part (the language split reads it as a key prefix): the groups are Maps.
 - **Traps met.** A top-level `const X=new Set(...)` (any call in an initialiser) stays in the CUSTOMER half: the stop
   words are a function (`_svsStop`). A class built from a variable (`svs-pop-${kind}`) keeps its CSS rule in app.css:
   the classes are spelled out in `SVS_POPC` / `SVS_SEGC` / `SVS_SC` / `SVS_ACCC`. `'n'+i` in a part is a key PREFIX to
