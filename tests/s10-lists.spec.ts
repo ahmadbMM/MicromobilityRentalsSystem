@@ -57,15 +57,19 @@ test.describe('@staff:lists one toolbar for the office lists', () => {
     for (const r of w) expect(r.postDataJSON()).toMatchObject({ status: 'completed' });
   });
 
-  test('Workshop: a repaint a minute on asks the head-count probe, never the whole list', async ({ page }) => {
+  // Full review 2026-12-22 (app62-8): the probe was a head count followed by the whole list; it reads the rows changed
+  // since the last read, themselves.
+  test('Workshop: a repaint a minute on asks for the rows changed since the last read, never the whole list', async ({ page }) => {
     await boot(page, { workshop_jobs: [job()], workshop_job_events: [] }, 'workshop');
     await page.evaluate(`_wsSetFilter('all')`);
     await expect(page.locator('#tab-workshop .ws-row')).toHaveCount(1);
     const reads: string[] = [];
-    page.on('request', (r) => { if (/\/rest\/v1\/workshop_jobs/.test(r.url())) reads.push(r.method()); });
+    page.on('request', (r) => { if (/\/rest\/v1\/workshop_jobs/.test(r.url())) reads.push(r.method() + ' ' + decodeURIComponent(r.url())); });
     await page.evaluate(`S._staffAuthed=true;_ws().at=Date.now()-120000;_ws().pAt=0;renderWorkshop();renderWorkshop();renderWorkshop()`); // the probe asks only for a signed-in account
-    await expect.poll(() => reads.filter((m) => m === 'HEAD').length).toBe(1);
-    expect(reads.filter((m) => m === 'GET')).toHaveLength(0);
+    await expect.poll(() => reads.length).toBe(1);
+    expect(reads[0]).toMatch(/^GET .*[?&]updated_at=gt\./);
+    await page.waitForTimeout(300);
+    expect(reads).toHaveLength(1);
   });
 
   test('Workshop, Messages, Ambassadors, Vendors and Badge requests export what they show', async ({ page }) => {

@@ -71,6 +71,7 @@ test.describe('@staff:bookings sc measure: how a check-in was made', () => {
     expect(Number(checkinLine(sent, A)!.secs)).toBeLessThan(15);
     expect(String(checkinLine(sent, A)!.action)).toContain('Paid Amal'); // the words stay as they were
 
+    await expect(page.locator('#scan-modal [role="dialog"]')).toBeVisible(); // Keep scanning brings the camera back 80 ms after the Confirm: closed before that, it came back over the next drawer
     await page.evaluate(`_scanStream=null;closeScanModal(false);showCheckinModal('${B}')`);
     await page.locator('#ci-confirm').click();
     await expect.poll(() => checkinLine(sent, B)).toBeTruthy();

@@ -133,6 +133,6 @@ test.describe('staff', () => {
     const low = await page.evaluate(`getQueue().filter(e=>_rgLowest(e)>0&&_rgLowest(e)<=4).map(e=>[e.id,_rgLowest(e)])`) as Array<[string, number]>;
     expect(low.sort()).toEqual([['lowbike', 3], ['lowsvc', 3]]);
     await page.evaluate(`setStaffTab('analytics');setAnView('ratings')`);
-    await expect(page.locator(`#tab-analytics .an-bysess-card tbody tr[data-day="${day(1)}"]`)).toContainText('▼2');
+    await expect(page.locator(`#tab-analytics .an-bysess-card tbody tr[data-day="${day(1)}"]`)).toContainText('▼3'); // lowbike, lowsvc and fine (8): low is the Settings mark, 8 unless changed (full review 2026-12-22, app73-5)
   });
 });

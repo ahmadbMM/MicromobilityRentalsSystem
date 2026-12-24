@@ -295,6 +295,7 @@ test.describe('@staff:volunteers Volunteers, review part 2', () => {
     await tab(page, 'People').click();
     // From the roster itself, for somebody who has no account here at all.
     await page.getByRole('button', { name: 'Write a certificate' }).click();
+    await expect(page.locator('#n6w-xn')).toBeFocused(); // the form takes the focus to the name 40 ms after it opens: typed into before that, the next field's text landed in the name
     await page.locator('#n6w-xn').fill('Fahad Al-Harbi');
     await page.locator('#n6w-xa').fill('فهد الحربي');
     await page.locator('#n6w-xi').fill('Ride marshal training');

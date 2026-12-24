@@ -28,7 +28,7 @@ async function toRiders(page: import('@playwright/test').Page) {
 
 /** Fill n riders so the step can be left. */
 async function withRiders(page: import('@playwright/test').Page, n: number) {
-  const names = JSON.stringify(Array.from({ length: n }, (_, i) => 'Rider ' + (i + 1)));
+  const names = JSON.stringify(Array.from({ length: n }, (_, i) => 'Rider ' + ['One', 'Two', 'Three', 'Four', 'Five', 'Six'][i]));
   const hs = JSON.stringify(Array.from({ length: n }, () => '175'));
   const ty = JSON.stringify(Array.from({ length: n }, () => 'Road'));
   await page.evaluate(`S.regQty=${n};S.regRiderNames=${names};S.regBikeHeights=${hs};S.regBikeTypes=${ty};ensureBikeSizes();renderRegister()`);

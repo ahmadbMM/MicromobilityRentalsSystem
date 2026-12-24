@@ -122,8 +122,11 @@ test.describe('@staff:bookings scanner feedback', () => {
     await page.evaluate(`(()=>{const n=Date.now,t0=window.__t0;try{Date.now=()=>t0+2000;_onScanPayload('MMC-1-aaaa1111');Date.now=()=>t0+4000;_onScanPayload('MMC-1-aaaa1111');}finally{Date.now=n;}})()`);
     await expect(banner(page)).toBeEmpty();
     await expect(page.locator('#scan-msg')).not.toContainText('already checked in');
-    // out of the frame for 2.5 s, then shown again: read as any ticket of a rider already in
+    // out of the frame for 2.5 s, then shown again: let go while it is the ticket this device checked in within 10 s
+    // (scanning round 2026-12-22, F01), and after that read as any ticket of a rider already in
     await page.evaluate(`(()=>{const n=Date.now,t0=window.__t0;try{Date.now=()=>t0+7000;_onScanPayload('MMC-1-aaaa1111');}finally{Date.now=n;}})()`);
+    await expect(banner(page)).toBeEmpty();
+    await page.evaluate(`(()=>{const n=Date.now,t0=window.__t0;try{Date.now=()=>t0+20000;_onScanPayload('MMC-1-aaaa1111');}finally{Date.now=n;}})()`);
     await expect(banner(page)).toContainText('already checked in');
   });
 

@@ -35,6 +35,7 @@ test('volunteers get hours from Log hours; the close-out tick stays small', asyn
   // with a ride picked the hours are that night's (full review 2026-12-22, app50-2): the close-out's call, which ties
   // them to the session, so the rota and the close-out see them
   let night:Record<string,unknown>|null=null; await page.route('**/rest/v1/rpc/staff_crew_volunteer_hours', async r=>{night=r.request().postDataJSON();await r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:JSON.stringify({ok:true,n:1,failed:[]})});});
+  await expect(page.locator('#pt-hours')).toHaveValue(''); // the first save is back and has emptied the form: a ride picked before that was emptied with it
   sent=null;
   await page.evaluate(()=>(window as unknown as Record<string,(...a:unknown[])=>void>)._ptPickRide('ra'));
   await page.fill('#pt-hours','2');

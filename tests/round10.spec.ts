@@ -28,7 +28,7 @@ test.describe('overbooking guard', () => {
     await page.goto('/');
     await waitForSb(page);
     const inserts = await captureBookingRows(page);
-    await page.evaluate(`S.selSession='s1';S.regQty=2;S.regBikeHeights=[175,170];S.regBikeTypes=['Hybrid','Road'];S.regRiderNames=['A B','C D'];`);
+    await page.evaluate(`S.selSession='s1';S.regQty=2;S.regBikeHeights=[175,170];S.regBikeTypes=['Hybrid','Road'];S.regRiderNames=['Amal Badr','Sara Dana'];`);
     await page.evaluate('S.waiverOk=true;submitReg()');
     await expect.poll(() => inserts.length).toBe(2);
     expect(inserts.every((r) => r.status === 'waitlist')).toBe(true);

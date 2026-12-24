@@ -257,7 +257,8 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     const b = box(page), hd = b.locator('.mch-item[data-item="hoodie"]');
     await expect(hd.locator('.mch-size').first()).toBeEnabled();
     await hd.locator('.mch-size').nth(2).focus(); // the focus scrolls it into view: the place is read after
-    const y0 = await page.evaluate(`document.querySelector('#mch-page .mch-body').scrollTop`);
+    // on a screen tall enough to show the hoodie's sizes without a scroll, the page is moved by hand: the tap must keep that place too
+    const y0 = await page.evaluate(`(()=>{const b=document.querySelector('#mch-page .mch-body');if(!b.scrollTop)b.scrollTop=Math.min(60,b.scrollHeight-b.clientHeight);return b.scrollTop;})()`);
     expect(y0).toBeGreaterThan(0);
     await page.keyboard.press('Enter');
     await expect(hd.locator('.mch-size').nth(2)).toHaveAttribute('aria-pressed', 'true');

@@ -219,7 +219,7 @@ test.describe('@customer:reserve Remind me when booking opens', () => {
     await page.goto('/account/updates');
     await waitForSb(page);
     const item = page.locator('#inb-body .inb-list > li').first();
-    await expect(item.locator('.inb-m')).toContainText('Reserve');
+    await expect(item.locator('.inb-m')).toContainText('Home'); // it printed the key "tabReserve" (full review 2026-12-22, build1-1)
     await item.locator('button.inb-row').click();
     await expect.poll(() => page.evaluate('[S.custTab,S.selEvent,S.selSession]')).toEqual(['register', 'jcc', NEAR]);
   });

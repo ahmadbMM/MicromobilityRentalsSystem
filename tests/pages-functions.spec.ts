@@ -1353,7 +1353,7 @@ test.describe('the Instagram follower counts', () => {
       if (url.includes('/rpc/is_staff')) return new Response('true');
       if (url.includes('customer_ig_followers?select=tried_at')) return new Response('[]');
       if (url.includes('/rest/v1/customers?')) return new Response(JSON.stringify([{ id: 'same1', socials: { instagram: 'same1' } }, { id: 'new1', socials: { instagram: 'new1' } }]));
-      if (url.includes('customer_ig_followers?select=*')) return new Response(JSON.stringify(rows));
+      if (url.includes('customer_ig_followers?select=')) return new Response(JSON.stringify(rows)); // the due-rule columns (fn2-4), then the rows whole
       if (url.includes('business_discovery')) return new Response(JSON.stringify({ error: { code: 110 } }), { status: 400 });
       writes.push({ url, method: init?.method, prefer: (init?.headers as Record<string, string>).Prefer, body: JSON.parse(String(init?.body)) });
       return new Response('[]');

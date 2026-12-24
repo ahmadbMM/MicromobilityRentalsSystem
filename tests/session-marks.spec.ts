@@ -215,7 +215,7 @@ test.describe('@staff:sessions sessions in order and in colour', () => {
     await expect(card(TODAY).locator('.sess-chip-top .sess-chip-badge .badge-open')).toHaveCount(1);
     await expect(card(TODAY).locator('.sess-chip-date .ssx-place')).toHaveText('JCC');
     await expect(card(TODAY).locator('.sess-chip-date .ssx-ser')).toHaveText('1 of 2');
-    await expect(card('2099-03-05-pw').locator('.sess-chip-foot .n6c-left')).toHaveText(/W 1/);
+    await expect(card('2099-03-05-pw').locator('.sess-chip-foot .n6c-left')).toHaveText(/1 on waitlist/); // in words, in the staff member's language (full review 2026-12-22, app76-10)
     await expect(card('2099-03-05-pw').locator('.ssx-wl')).toHaveCount(0);
     await expect(page.locator('#sess-strip .ssx-code')).toHaveCount(0);
     // a day's column of the week is about 150px wide at 1440 (2026-11-16), so the name and the status take a line each:

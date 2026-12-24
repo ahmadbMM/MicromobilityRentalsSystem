@@ -180,8 +180,12 @@ test.describe('@staff:satride the Saturday ride, round two: leads, balance, bike
     for (const b of await sec(page).locator('.sr3p-edit,.sr3p-go').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(`document.documentElement.scrollWidth<=window.innerWidth+1`)).toBe(true);
     await card.locator('.sr3p-edit').first().click();
-    const box = await page.locator('#confirm-modal .sr3p-pop').boundingBox();
-    expect(box!.x).toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(391);
+    // the pop-up is drawn again once the leads are read afresh (full review 2026-12-22, app45-3), and a box asked of
+    // the node just replaced is null: asked until there is one
+    const boxes: { x: number; width: number }[] = [];
+    await expect.poll(async () => { const b = await page.locator('#confirm-modal .sr3p-pop').boundingBox(); if (b) boxes.push(b); return boxes.length; }).toBeGreaterThan(0);
+    const box = boxes[boxes.length - 1];
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(391);
   });
 });

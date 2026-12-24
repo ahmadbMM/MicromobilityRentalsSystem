@@ -233,7 +233,7 @@ test.describe('@staff:team team round B', () => {
     await expect(py.locator('.tpy-tot')).toContainText('9 h');
     await expect(py.locator('.tpy-tot')).toContainText('SAR 125');
     const dl = page.waitForEvent('download');
-    await py.getByRole('button', { name: 'Download' }).click();
+    await py.getByRole('button', { name: 'Export CSV' }).click(); // named as every other export (full review 2026-12-22, design-staff-6)
     const d = await dl;
     expect(d.suggestedFilename()).toBe('payroll-2099-05.csv');
     const csv = readFileSync(await d.path(), 'utf8');

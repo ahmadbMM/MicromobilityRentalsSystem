@@ -129,6 +129,7 @@ test.describe('@staff:team round A', () => {
     const req = page.waitForRequest(r => r.url().includes('/rpc/staff_team_set_profile'));
     await w.locator('#tmx-p-save').click();
     expect((await req).postDataJSON()).toEqual({ p_user: DESK, p_profile: { languages: ['ar', 'en'], skills: 'Bike fitting', shirt: 'XL' } });
+    await expect(w.locator('#tmx-p-save')).toBeDisabled(); // saved: Escape on a profile still unsaved asks first (full review 2026-12-22, app49-10)
     await page.keyboard.press('Escape');
     await expect(w).toHaveCount(0);
   });

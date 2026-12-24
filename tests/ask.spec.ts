@@ -1059,7 +1059,10 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
       expect(core.includes(word), `desk core: ${word}`).toBe(false);
       expect(part.includes(word), `ask part: ${word}`).toBe(true);
     }
-    expect(customer).not.toContain('staff_ask_pending');
+    // the name alone is in the riders' half since the full review of 2026-12-22 (app07-2): _READ_RPC, the one list of
+    // functions that only read, names the staff screens' reads too. Outside that list, nothing of it.
+    expect(customer).toMatch(/new Set\(\["staff_team_pii_min"[^\]]*\]\)/);
+    expect(customer.replace(/new Set\(\["staff_team_pii_min"[^\]]*\]\)/, '')).not.toContain('staff_ask_pending');
     expect(core).toContain('staff_ask_pending');
     expect(customer).not.toContain('_askAddr'); // the open page in the address: the desk core writes it, the riders' half never hears of it
     expect(core).toContain('function _askAddr');

@@ -136,7 +136,7 @@ test.describe('@staff:bookings the Bookings round: rows', () => {
     // Arabic: its own words, Western digits
     await page.evaluate(`setLang('ar')`);
     const ar = page.locator('#q-results .queue-mobile-view .party-card[data-id="p1"] .rq-pprog');
-    await expect(ar).toContainText('سجّلوا الدخول');
+    await expect(ar).toContainText('سجّلوا الحضور'); // a check-in, not a sign-in (full review 2026-12-22, app04-2)
     expect(await ar.innerText()).toMatch(/1[\s\S]*2/);
   });
 

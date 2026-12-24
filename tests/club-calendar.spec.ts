@@ -69,7 +69,7 @@ test.describe('@customer:account the club sessions switch in the Calendar pop-up
     await expect(box(page).locator('#calf-note')).toBeHidden();
     await expect(page.locator('.toast:not(.quiet)')).toHaveCount(0);
     // the same address: the link is unchanged, nothing new was made
-    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', new RegExp(`/api/ics\\?k=${KEY}$`));
+    await expect(box(page).locator('#calf-add')).toHaveAttribute('href', new RegExp(`(/api/ics\\?k=|%2Fapi%2Fics%3Fk%3D)${KEY}$`)); // on Android inside Google Calendar's add-by-address link (full review 2026-12-22, mod0-1)
     // opened again, it reads where the switch stands
     await page.keyboard.press('Escape');
     await page.locator('#acc-cal-btn').click();

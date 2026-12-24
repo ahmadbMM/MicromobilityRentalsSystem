@@ -39,7 +39,7 @@ test.describe('@staff:history saved views and dates', () => {
     await page.evaluate(`setHistRange('all')`);
     const id = await page.evaluate(`_savedViews('history')[0].id`);
     await page.evaluate(`_svPick('history',${JSON.stringify(id)})`);
-    expect(await page.evaluate('[S.histRange,S.histFrom,S.histTo]')).toEqual(['custom', '2026-01-31', '2026-01-01']);
+    expect(await page.evaluate('[S.histRange,S.histFrom,S.histTo]')).toEqual(['custom', '2026-01-01', '2026-01-31']); // typed the wrong way round, kept the right way (full review 2026-12-22, design-staff-7)
     expect(await page.evaluate(`_pref('views.history',[]).length`)).toBe(1); // the account's prefs since staff round s10, not cq_views
   });
 

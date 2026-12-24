@@ -397,6 +397,9 @@ test.describe('@staff:bookings Marks on the Saturday roster', () => {
 
   test('nothing of it reaches a rider\'s page', async () => {
     const rider = readFileSync('app.js', 'utf8') + readFileSync('index.html', 'utf8');
-    expect(rider).not.toMatch(/staff_sat_marks|_srm[A-Z]|srm-mk|srmFirst|tag_no_callout/);
+    // _READ_RPC, the one list of functions that only read, names staff_sat_marks since the full review of 2026-12-22
+    // (app07-2); outside that list of names, nothing
+    expect(rider).toMatch(/new Set\(\["staff_team_pii_min"[^\]]*\]\)/);
+    expect(rider.replace(/new Set\(\["staff_team_pii_min"[^\]]*\]\)/, '')).not.toMatch(/staff_sat_marks|_srm[A-Z]|srm-mk|srmFirst|tag_no_callout/);
   });
 });
