@@ -2519,6 +2519,9 @@ wave, 17 and over, free; the race pack at the Race Village there, Fri 25 Dec, 2 
 `ride_kind 'rm10k'` (event_kind community, open_to_all false, free, no approval, hide_queue), session id suffix `-rm`, location
 'Jeddah Promenade' (`VENUE_KEY` -> `venueProm`; `_sessLoc` answers it while the row comes without its location). A date INSIDE
 MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_KINDS), no landing card of its own.
+- On the home it has its own large card, under the survey's and above the T100 countdown (`_buLandHtml`, `.bu-hero`; the user,
+  2026-12-24: "feature the build up race under the survey"): shown to members while the date is featured (the Featured switch),
+  shown and not over; with it up the date leaves the For you row (`_featLand`). The website's Experiences home has the same card.
 - On the runs' machinery through `_isRun(s)` (runher | defe5k | rm10k) and, with the Defe run, `_runAll(s)`: the runner step
   shows every detail filled in, one distance (`_runFixedKm`: 10, `BU_KM`; `_runKmOk` takes 10; the database sets run_km 10).
   Its own through `_isBu(s)`: 17 and over on race day (`BU_MIN_AGE`, `_buUnderAge`: the card, the runner step, the submit,
