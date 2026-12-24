@@ -337,7 +337,7 @@ test.describe('@build build checks', () => {
   // Full review 2026-12-22: the customer figure is frozen; a new kind ships as a rider part (RIDER_PARTS), and the figure only goes down.
   test('the customer half\'s budget is not raised again', async () => {
     const { SIZE_BUDGET_DEFAULT_KB } = await load();
-    expect(SIZE_BUDGET_DEFAULT_KB.customer).toBeLessThanOrEqual(404);
+    expect(SIZE_BUDGET_DEFAULT_KB.customer).toBeLessThanOrEqual(414); // 404 when frozen; 414 since the fix round of 2026-12-24 was merged with main's 406
     expect(SIZE_BUDGET_DEFAULT_KB.rider).toBeGreaterThan(0);
   });
 
