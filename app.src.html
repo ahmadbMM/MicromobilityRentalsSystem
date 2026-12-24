@@ -26805,7 +26805,7 @@ function _readSatLink(pn){
     const u=new URL(location.href),c=u.searchParams.get('satci'),r=u.searchParams.get('rate'),rt=u.searchParams.get('route')==='saturday';
     if(c===null&&r!=='saturday'&&!rt)return;
     ['satci','rate','route'].forEach(k=>u.searchParams.delete(k));history.replaceState(history.state,'',u.pathname+u.search+u.hash);
-    if(rt)setTimeout(()=>_rtOpen(SAT_RT),400); // anyone, signed in or not
+    if(rt)setTimeout(()=>{if(!document.body.classList.contains('view-staff'))_rtOpen(SAT_RT);},400); // anyone, signed in or not, in the rider view (the route page's looks are the rider's; review 2026-12-22 mod14-5)
     else if(pn&&pn.view==='customer'&&pn.ctab==='myrides')setTimeout(()=>_satLink(c===null?'rate':'ci',(c||'').slice(0,40)),400);
   }catch(e){}
 }

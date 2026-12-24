@@ -31,6 +31,7 @@ const RTP_T = {
   edDel: ['Remove turn point {0}', 'إزالة نقطة الانعطاف {0}', 'Retirer le point de virage {0}', 'Quitar el punto de giro {0}', 'Remover o ponto de viragem {0}', 'موڑ کا مقام {0} ہٹائیں', 'मोड़ का स्थान {0} हटाएँ', 'Alisin ang likuan {0}', 'मोडको ठाउँ {0} हटाउनुहोस्', 'মোড়ের স্থান {0} সরান', 'Buang titik belokan {0}'],
   save: ['Save', 'حفظ', 'Enregistrer', 'Guardar', 'Guardar', 'محفوظ کریں', 'सहेजें', 'I-save', 'बचत गर्नुहोस्', 'সংরক্ষণ করুন', 'Simpan'],
   cancel: ['Cancel', 'إلغاء', 'Annuler', 'Cancelar', 'Cancelar', 'منسوخ کریں', 'रद्द करें', 'Kanselahin', 'रद्द गर्नुहोस्', 'বাতিল করুন', 'Batalkan'],
+  edTooBig: ['This file is too large (20 MB at most).', 'هذا الملف كبير جدًا (20 ميغابايت على الأكثر).', 'Ce fichier est trop volumineux (20 Mo au maximum).', 'Este archivo es demasiado grande (20 MB como máximo).', 'Este ficheiro é demasiado grande (20 MB no máximo).', 'یہ فائل بہت بڑی ہے (زیادہ سے زیادہ 20 MB)۔', 'यह फ़ाइल बहुत बड़ी है (अधिकतम 20 MB)।', 'Masyadong malaki ang file na ito (20 MB ang pinakamalaki).', 'यो फाइल धेरै ठूलो छ (बढीमा 20 MB)।', 'এই ফাইলটি খুব বড় (সর্বোচ্চ 20 MB)।', 'Fail ini terlalu besar (20 MB paling banyak).'],
   edBadFile: ['This file has no route in it.', 'هذا الملف لا يحتوي على مسار.', 'Ce fichier ne contient aucun parcours.', 'Este archivo no contiene ninguna ruta.', 'Este ficheiro não contém nenhum percurso.', 'اس فائل میں کوئی راستہ نہیں ہے۔', 'इस फ़ाइल में कोई रूट नहीं है।', 'Walang ruta sa file na ito.', 'यो फाइलमा कुनै रुट छैन।', 'এই ফাইলে কোনো রুট নেই।', 'Fail ini tidak mengandungi laluan.'],
   edBadTurn: ['Each turn point needs a name and a distance within the route.', 'كل نقطة انعطاف تحتاج إلى اسم ومسافة ضمن المسار.', 'Chaque point de virage doit avoir un nom et une distance comprise dans le parcours.', 'Cada punto de giro necesita un nombre y una distancia dentro de la ruta.', 'Cada ponto de viragem precisa de um nome e de uma distância dentro do percurso.', 'ہر موڑ کے مقام کے لیے نام اور راستے کے اندر فاصلہ ضروری ہے۔', 'हर मोड़ के स्थान के लिए नाम और रूट के भीतर की दूरी ज़रूरी है।', 'Kailangan ng bawat likuan ng pangalan at distansyang nasa loob ng ruta.', 'हरेक मोडको ठाउँलाई नाम र रुटभित्रको दूरी चाहिन्छ।', 'প্রতিটি মোড়ের স্থানের জন্য একটি নাম এবং রুটের ভেতরের দূরত্ব প্রয়োজন।', 'Setiap titik belokan memerlukan nama dan jarak dalam lingkungan laluan.'],
   err: ['We could not do that. Please try again.', 'تعذّر ذلك. يرجى المحاولة مرة أخرى.', 'Action impossible. Veuillez réessayer.', 'No se pudo hacer. Inténtalo de nuevo.', 'Não foi possível. Tente novamente.', 'یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔', 'यह नहीं हो सका। फिर कोशिश करें।', 'Hindi ito nagawa. Pakisubukang muli.', 'यो हुन सकेन। फेरि प्रयास गर्नुहोस्।', 'এটি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat melakukannya. Sila cuba lagi.'],
@@ -123,8 +124,9 @@ function _rtpClean(v) {
 }
 function _rtpTurnName(x) { return S.lang === 'ar' ? (x.ar || x.en) : (x.en || x.ar); }
 
-// ── The stored route, read once per slug while the app is open ───────────────────────────────────────────────
-const _rtpCache = {};
+// ── The stored route, read again when an open finds it over five minutes old (review 2026-12-22 mod14-1) ─────
+const _rtpCache = {}, _rtpCacheT = {}, RTP_TTL = 300000;
+function _rtpFresh(slug) { return Object.prototype.hasOwnProperty.call(_rtpCache, slug) && Date.now() - (_rtpCacheT[slug] || 0) < RTP_TTL; }
 // ok false: the read did not come back (said to staff, who must not edit from a blank; never said to a rider).
 async function _rtpRead(slug) {
   try {
@@ -135,20 +137,20 @@ async function _rtpRead(slug) {
   } catch (_) { return { ok: false, v: null }; }
 }
 async function _rtpTrack(slug) {
-  if (Object.prototype.hasOwnProperty.call(_rtpCache, slug)) return _rtpCache[slug];
+  if (_rtpFresh(slug)) return _rtpCache[slug];
   const r = await _rtpRead(slug);
-  if (!r.ok) return null; // asked again at the next open
-  _rtpCache[slug] = r.v;
+  if (!r.ok) return Object.prototype.hasOwnProperty.call(_rtpCache, slug) ? _rtpCache[slug] : null; // asked again at the next open
+  _rtpCache[slug] = r.v; _rtpCacheT[slug] = Date.now();
   return r.v;
 }
 // The route as the Routes list names it: its name, distance, level, surface and map link in the reader's language.
 function _rtpRoute(slug) {
   if (slug === RTP_SAT) return { slug, name: _rtpT('satName'), km: 0, level: '', surface: '', href: '' };
   const d = window._rtpDeps || {}, raw = (Array.isArray(S._routes) ? S._routes : []).find((x) => d.slugOf && d.slugOf(x) === slug) || null;
-  if (!raw) return { slug, name: slug, km: 0, level: '', surface: '', href: '' };
+  if (!raw) return { slug, name: _rtpW().title, km: 0, level: '', surface: '', href: '' }; // not in the list (or it did not load): never the bare slug
   const L = (v) => String((v && typeof v === 'object') ? (v[S.lang] || v.en || '') : (v || '')).trim();
   const h = raw.href && typeof raw.href === 'object' ? raw.href.href : raw.href;
-  return { slug, name: L(raw.name) || slug, km: Math.max(0, Number(raw.km) || 0), level: L(raw.level), surface: L(raw.surface), href: /^https?:\/\/[^\s"<>`]+$/i.test(String(h || '').trim()) ? String(h).trim() : '' };
+  return { slug, name: L(raw.name) || _rtpW().title, km: Math.max(0, Number(raw.km) || 0), level: L(raw.level), surface: L(raw.surface), href: /^https?:\/\/[^\s"<>`]+$/i.test(String(h || '').trim()) ? String(h).trim() : '' };
 }
 
 // ── The GPX file (GPX 1.1): the line as one track, the turn points as waypoints set on the line ─────────────
@@ -229,14 +231,17 @@ async function _rtpOpen(slug) {
   // draws last, and the sheet would open at its foot. A repaint gives the focus back to the same place (_popStill).
   try { const b = document.querySelector('#bike-info-modal .rtp-box'); if (b) b.focus({ preventScroll: true }); } catch (_) {}
   const d = window._rtpDeps || {};
-  if (S._routes === undefined && d.load) { // the Routes list names the route: asked for here when no ticket has yet
-    try { await d.load(); } catch (_) {}
-    for (let i = 0; i < 40 && S._routes === undefined; i++) await new Promise((ok) => setTimeout(ok, 150));
-    if (S._rtp && S._rtp.slug === slug) _rtpPaint();
+  // the line is asked for at once (a cached one is shown meanwhile and read again when old), beside the Routes list
+  if (S._rtp.tr === undefined || !_rtpFresh(slug)) {
+    _rtpTrack(slug).then((tr) => {
+      if (!S._rtp || S._rtp.slug !== slug || (S._rtp.tr !== undefined && JSON.stringify(tr) === JSON.stringify(S._rtp.tr))) return;
+      S._rtp.tr = tr; _rtpPaint();
+    });
   }
-  if (S._rtp && S._rtp.slug === slug && S._rtp.tr === undefined) {
-    const tr = await _rtpTrack(slug);
-    if (S._rtp && S._rtp.slug === slug) { S._rtp.tr = tr; _rtpPaint(); }
+  if (slug !== RTP_SAT && S._routes === undefined && d.load) { // the Routes list names the route: asked for here when no ticket has yet (the Saturday route is named here)
+    try { await d.load(); } catch (_) {}
+    for (let i = 0; i < 40 && S._routes === undefined && S._routesBusy; i++) await new Promise((ok) => setTimeout(ok, 150));
+    if (S._rtp && S._rtp.slug === slug) _rtpPaint();
   }
 }
 function _rtpClose() {
@@ -259,7 +264,9 @@ function _rtpParse(text) {
   try { doc = new DOMParser().parseFromString(String(text || ''), 'application/xml'); } catch (_) { return null; }
   if (!doc || doc.getElementsByTagName('parsererror').length) return null;
   const all = (n) => Array.from(doc.getElementsByTagNameNS('*', n)), ll = (el) => [parseFloat(el.getAttribute('lat')), parseFloat(el.getAttribute('lon'))];
-  let pts = all('trkpt').map(ll).filter(_rtpOkPt);
+  // the first track only (its segments joined): a second track is another route, not the rest of this one (review 2026-12-22 mod14-4)
+  const trk = all('trk')[0], pt0 = trk ? Array.from(trk.getElementsByTagNameNS('*', 'trkpt')) : all('trkpt');
+  let pts = pt0.map(ll).filter(_rtpOkPt);
   if (pts.length < 2) pts = all('rtept').map(ll).filter(_rtpOkPt);
   if (pts.length < 2) return null;
   const wpts = all('wpt').map((el) => ({ p: ll(el), name: _rtpName((el.getElementsByTagNameNS('*', 'name')[0] || {}).textContent) })).filter((x) => _rtpOkPt(x.p) && x.name);
@@ -269,7 +276,7 @@ async function _rtpEdit(slug, dep) {
   slug = String(slug || '').trim(); if (!slug || !dep || !dep.wr) return;
   const got = await _rtpRead(slug); // read fresh: what is saved replaces the whole stored route
   if (!got.ok) { toast(_rtpT('err'), 'error'); return; }
-  _rtpCache[slug] = got.v;
+  _rtpCache[slug] = got.v; _rtpCacheT[slug] = Date.now();
   const tr = got.v || { pts: [], turns: [] };
   S._rtpEd = { slug, dep, pts: tr.pts.slice(), turns: tr.turns.map((x) => ({ km: String(x.km), en: x.en, ar: x.ar })), map: tr.map || '', busy: false };
   _rtpEdPaint();
@@ -304,8 +311,9 @@ function _rtpEdDel(i) { const E = S._rtpEd; if (!E) return; E.turns.splice(i, 1)
 function _rtpEdNoLine() { const E = S._rtpEd; if (!E) return; E.pts = []; _rtpEdPaint(); }
 async function _rtpEdFile(el) {
   const E = S._rtpEd, f = el && el.files && el.files[0]; if (!E || !f) return;
+  if (f.size > 20e6) { toast(_rtpT('edTooBig'), 'error'); el.value = ''; return; } // not 'no route in it': too large (review 2026-12-22 mod14-6)
   let got = null;
-  try { got = f.size > 20e6 ? null : _rtpParse(await f.text()); } catch (_) { got = null; }
+  try { got = _rtpParse(await f.text()); } catch (_) { got = null; }
   if (S._rtpEd !== E) return;
   if (!got) { toast(_rtpT('edBadFile'), 'error'); el.value = ''; return; }
   E.pts = _rtpThin(got.pts);
@@ -339,7 +347,7 @@ async function _rtpEdSave() {
   E.busy = false;
   if (bad) { if (S._rtpEd === E) _rtpEdPaint(); return; }
   // the write landed: logged and kept even when the editor was closed meanwhile
-  _rtpCache[E.slug] = none ? null : _rtpClean(value);
+  _rtpCache[E.slug] = none ? null : _rtpClean(value); _rtpCacheT[E.slug] = Date.now();
   try { if (E.dep.log) E.dep.log(_rtpF('edLog', _rtpRoute(E.slug).name), { k: 'settings', e: 'site_content', id: key }); } catch (_) {}
   try { if (E.dep.done) E.dep.done(); } catch (_) {}
   if (S._rtpEd === E) _rtpEdClose();

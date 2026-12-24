@@ -472,6 +472,37 @@ test.describe('@customer:survey the page', () => {
     expect(calls(db, 'customer_survey_save')).toHaveLength(1);
   });
 
+  test('a close never drops answers without a word: unsent answers ask first, a failed keep says so and lets the rider stay', async ({ page }) => {
+    const db = newDb({ pub: quiet(), settings: { ...SET, autosave: false }, version: 'other' });
+    await rider(page, db);
+    await start(page);
+    await opt(page, 'No').click();
+    await expect(head(page)).toContainText('Anything else?');
+    await page.keyboard.press('Escape');
+    await expect(box(page).locator('.svy-send-err')).toHaveText('Leave without sending your answers?');
+    await box(page).locator('.svy-stay').click();
+    await expect(box(page).locator('.svy-send-err')).toHaveCount(0);
+    await expect(head(page)).toContainText('Anything else?');
+    await box(page).locator('.svy-x').click();
+    await box(page).locator('.svy-leave').click();
+    await expect(box(page)).toHaveCount(0);
+    expect(calls(db, 'customer_survey_save')).toHaveLength(0);
+
+    db.settings.autosave = true; db.saveErr = { ok: false, error: 'rate' };
+    await card(page).click();
+    await box(page).locator('.svy-start').click();
+    await opt(page, 'Yes').click();
+    await expect(head(page)).toContainText('Anything else?');
+    await expect.poll(() => calls(db, 'customer_survey_save').length).toBeGreaterThan(0);
+    await box(page).locator('.svy-x').click();
+    await expect(box(page).locator('.svy-send-err')).toHaveText('Your latest answers could not be kept. Check your connection and try again.');
+    delete db.saveErr;
+    await box(page).locator('.svy-stay').click();
+    await box(page).locator('.svy-x').click();
+    await expect(box(page)).toHaveCount(0);
+    expect(calls(db, 'customer_survey_save').at(-1)!.body.p_answers).toEqual({ q4: 'yes' });
+  });
+
   test('a sent survey reopened: the answers read only; Change my answers when the survey allows it, sent again whole', async ({ page }) => {
     const db = newDb({ pub: quiet({ card_after: true }), state: 'done', version: 'other', answers: { q4: 'yes', q11: 'Thanks' } });
     await rider(page, db);

@@ -336,6 +336,10 @@ test.describe('@staff:sessions the Route step', () => {
     expect(n).toBeLessThanOrEqual(600);
     const lens = await page.evaluate(`[_rtpLenKm(S._rtpEd.pts), _rtpLenKm(Array.from({length:3000},(_,i)=>[21.5+i*0.00004,39.1+Math.sin(i/35)*0.002]))]`) as number[];
     expect(Math.abs(lens[0]! - lens[1]!) / lens[1]!).toBeLessThan(0.01);
+    // a file of two tracks keeps the first one only: no straight jump to the second (review 2026-12-22 mod14-4)
+    const pt = (i: number) => `<trkpt lat="${(21.5 + i * 0.01).toFixed(4)}" lon="39.1000"/>`;
+    await ed.locator('#rtp-file').setInputFiles({ name: 'two.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(`<gpx><trk><trkseg>${[0, 1, 2].map(pt).join('')}</trkseg></trk><trk><trkseg>${[20, 21, 22, 23].map(pt).join('')}</trkseg></trk></gpx>`) });
+    await expect(ed.locator('#rtp-line-txt')).toHaveText(/^3 points, /);
     await page.keyboard.press('Escape');
     await expect(ed).toHaveCount(0);
     expect(writes).toEqual([]);

@@ -387,7 +387,7 @@ function _akMeLine(full) {
   let shown = 0, hidden = 0, any = false;
   for (const q of full.questions) {
     if (!_akQuiz(q.kind)) continue;
-    for (const m of _akMine(full, q)) { if (q.reveal) { shown += m.score || 0; any = true; } else hidden++; }
+    for (const m of _akMine(full, q)) { if (q.reveal && m.score != null) { shown += m.score || 0; any = true; } else hidden++; } // revealed but its points not read yet: not counted as 0
   }
   if (!any) return null;
   const whole = !hidden && full.me && full.me.score === shown;
@@ -422,25 +422,33 @@ function _akFullNow() { const a = S._ak; return a && a.view && a.view.full; }
 function _akQById(id) { const f = _akFullNow(); return f ? f.questions.find((q) => q.id === id) : null; }
 
 // The page read again: at most once every 30 seconds, unless it must be now (and even then not twice in 1.5 s).
+// A must-read that cannot go now is kept for later, and a failed one is asked again a few times (review 2026-12-22 mod3-2).
+function _akAgain(a, ms) { if (a.againT) return; a.againT = setTimeout(() => { a.againT = null; if (S._ak === a) _akRead(true); }, Math.max(0, ms)); }
 async function _akRead(must) {
-  const a = S._ak; if (!a || a.reading) return;
+  const a = S._ak; if (!a) return;
+  if (a.reading) { if (must) a.again = true; return; }
   const now = Date.now();
   if (a.readAt && now - a.readAt < (must ? 1500 : 30000)) {
-    if (!must && !a.later) a.later = setTimeout(() => { a.later = null; if (S._ak === a) _akRead(false); }, 30000 - (now - a.readAt));
+    if (must) _akAgain(a, 1500 - (now - a.readAt));
+    else if (!a.later) a.later = setTimeout(() => { a.later = null; if (S._ak === a) _akRead(false); }, 30000 - (now - a.readAt));
     return;
   }
   const c = _hCust(); if (!c || !sb) return;
-  a.reading = true; a.readAt = now;
+  a.reading = true; a.readAt = now; a.again = false;
+  const seq = a.seq || 0; // an answer, vote or reaction taken while this read is out makes its answer older than the screen
   let r; const sent = Date.now();
   try { r = await sb.rpc('ask_page', { p_slug: a.slug, ..._hTok(c) }); } catch (e) { r = { error: e }; }
   const got = Date.now();
   a.reading = false;
   const who = _hCust();
   if (S._ak !== a || !who || who.id !== a.forId) return;
+  if ((a.seq || 0) !== seq) { a.readAt = 0; _akRead(true); return; } // review 2026-12-22 mod3-4: read again rather than undo it
   if (r && !r.error && r.data) {
-    a.view = _akView(r.data); a.failed = false; a.refused = 0; a.quiet = false;
+    a.view = _akView(r.data); a.failed = false; a.refused = 0; a.quiet = false; a.mustFails = 0;
     a.offset = _akBetter(a.offset, _akOffset(sent, got, r.data.now));
   } else if (!a.view) a.failed = true;
+  else if (must && (a.mustFails = (a.mustFails || 0) + 1) <= 4) _akAgain(a, 2000 * a.mustFails);
+  if (a.again) _akAgain(a, 1500);
   _akRepaint();
   _akArm();
 }
@@ -491,16 +499,16 @@ async function _akPoll() {
     if (live) {
       // the version moved while an answer of theirs waits (and not by their own answer): staff may have reviewed it
       const reviewed = !mine && _akPending(full) && full.live && live.ver > full.live.ver;
-      const wasPaced = _akPaced(full);
+      const wasPaced = _akPaced(full), revealed = full.questions.some((q) => !q.reveal && live.q[String(q.id)] && live.q[String(q.id)].reveal);
       const reload = _akApplyLive(full, live);
-      if (reload || reviewed) _akRead(reload && (wasPaced || live.pace === 'live'));
+      if (reload || reviewed) _akRead(reload && (wasPaced || live.pace === 'live' || revealed));
     }
   }
   _akRepaint();
   _akArm();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S._ak && _akOnView()) { _akPollNow(); _akArm(); } });
-function _akStop() { const a = S._ak; if (!a) return; clearTimeout(a.timer); a.timer = null; clearTimeout(a.later); a.later = null; clearInterval(a.tick); a.tick = null; }
+function _akStop() { const a = S._ak; if (!a) return; clearTimeout(a.timer); a.timer = null; clearTimeout(a.later); a.later = null; clearTimeout(a.againT); a.againT = null; clearInterval(a.tick); a.tick = null; }
 
 // ── Drawing: the page in blocks of parts, each part written again only when its markup changed ─────
 // A poll every few seconds must not take away what the member is typing: a text box's value is never in the markup (it
@@ -764,9 +772,11 @@ function _akForm(a, full, q, st, late) {
     }
     case 'quiz': {
       const c = _akCfgQ(q.config), picked = _akSentIds(sent && sent.value, 'o')[0] || '', off = locked || late || busy || !!picked || !!d.going;
+      // the right answers come with the page read after a reveal; until then nothing is marked wrong (review 2026-12-22 mod3-1)
+      const ids = c.correct.length ? c.correct : _akL((_akO(full.live && full.live.results[String(q.id)]) || {}).correct);
       return `<div class="ak-quiz" role="group" aria-labelledby="ak-qt-${k}">${c.options.map((o) => {
-        const me = picked === o.id || d.going === o.id, right = q.reveal && c.correct.includes(o.id);
-        return `<button type="button" class="ak-qopt${me ? ' on' : ''}${right ? ' right' : q.reveal && me ? ' wrong' : ''}" id="ak-qo-${k}-${o.id}" aria-pressed="${me}"${off ? ' disabled' : ''} data-on-click="${_on('_akQuizPick', k, o.id)}"><span class="ak-qopt-t" dir="auto">${esc(_akOt(o))}</span>${right ? `<span class="ak-right">${_akIc('check', 14)}<span class="sr-only">${_aT('correct')}</span></span>` : ''}${me ? `<span class="ak-chip">${_aT('yourAnswer')}</span>` : ''}</button>`;
+        const me = picked === o.id || d.going === o.id, right = q.reveal && ids.includes(o.id);
+        return `<button type="button" class="ak-qopt${me ? ' on' : ''}${right ? ' right' : q.reveal && me && ids.length ? ' wrong' : ''}" id="ak-qo-${k}-${o.id}" aria-pressed="${me}"${off ? ' disabled' : ''} data-on-click="${_on('_akQuizPick', k, o.id)}"><span class="ak-qopt-t" dir="auto">${esc(_akOt(o))}</span>${right ? `<span class="ak-right">${_akIc('check', 14)}<span class="sr-only">${_aT('correct')}</span></span>` : ''}${me ? `<span class="ak-chip">${_aT('yourAnswer')}</span>` : ''}</button>`;
       }).join('')}</div>${_akOwnQuiz(q, sent, late)}`;
     }
     case 'quiz_text': {
@@ -947,6 +957,7 @@ async function _akSend(q, value) {
   if (S._ak !== a) return false;
   const o = r && !r.error ? _akO(r.data) : null;
   if (o && o.ok === true) {
+    a.seq = (a.seq || 0) + 1;
     a.thanked = k;
     if (Array.isArray(o.mine)) { const f = _akFullNow(); if (f) f.mine[String(k)] = _akMineList(o.mine); } else _akRead(true);
     a.own = true;
@@ -969,7 +980,7 @@ async function _akUnsend(qid, aid) {
   a.removing = null;
   if (S._ak !== a) return;
   const ok = r && !r.error && r.data && r.data.ok === true, f = _akFullNow();
-  if (ok && f) { f.mine[String(qid)] = (f.mine[String(qid)] || []).filter((m) => m.id !== aid); S._akListAt = 0; _akPollNow(); }
+  if (ok && f) { a.seq = (a.seq || 0) + 1; f.mine[String(qid)] = (f.mine[String(qid)] || []).filter((m) => m.id !== aid); S._akListAt = 0; _akPollNow(); }
   else { a.errs[qid] = _aT('tryLater'); if (r && !r.error) _akRead(false); } // not taken back: staff may have reviewed it meanwhile
   _akRepaint();
 }
@@ -981,6 +992,7 @@ async function _akVote(qid, aid, on) {
   if (S._ak !== a) return;
   const f = _akFullNow(), o = r && !r.error && _akO(r.data);
   if (o && o.ok === true && f) {
+    a.seq = (a.seq || 0) + 1;
     const was = f.voted.includes(aid);
     f.voted = on ? [...new Set([...f.voted, aid])] : f.voted.filter((x) => x !== aid);
     const res = f.live && _akO(f.live.results[String(qid)]);
@@ -991,6 +1003,8 @@ async function _akVote(qid, aid, on) {
 // A reaction shows at once and is put back as it was if the database did not take it.
 function _akReact(qid, kind, on) {
   const a = S._ak, c = _hCust(), f = _akFullNow(); if (!a || !c || !f) return;
+  const rk = qid + ':' + kind; a.reacting = a.reacting || {}; if (a.reacting[rk]) return; // one at a time per button, as votes (review 2026-12-22 mod3-5)
+  a.reacting[rk] = true;
   const set = (to) => {
     const id = String(qid), had = (f.reacted[id] || []).includes(kind); if (had === to) return;
     f.reacted[id] = to ? [...(f.reacted[id] || []), kind] : (f.reacted[id] || []).filter((x) => x !== kind);
@@ -998,13 +1012,14 @@ function _akReact(qid, kind, on) {
   };
   set(!!on); _akRepaint();
   sb.rpc('ask_react', { p_question: qid, ..._hTok(c), p_kind: kind, p_on: !!on })
-    .then((r) => { if (r && !r.error && r.data && r.data.ok === true) { a.own = true; _akPollNow(); } else { set(!on); _akRepaint(); } }, () => { set(!on); _akRepaint(); });
+    .then((r) => { if (r && !r.error && r.data && r.data.ok === true) { a.seq = (a.seq || 0) + 1; a.own = true; _akPollNow(); } else set(!on); }, () => { set(!on); })
+    .finally(() => { delete a.reacting[rk]; if (S._ak === a) _akRepaint(); });
 }
 function _akReactHtml(full, q) {
-  const id = String(q.id), counts = (full.live && full.live.reactions[id]) || {}, mine = full.reacted[id] || [], open = _akPageOpen(full);
+  const busy = (S._ak && S._ak.reacting) || {}, id = String(q.id), counts = (full.live && full.live.reactions[id]) || {}, mine = full.reacted[id] || [], open = _akPageOpen(full);
   const rows = AK_REACT.map((k) => ({ k, n: Math.max(0, counts[k] || 0), on: mine.includes(k) }));
   if (!open && rows.every((r) => !r.n)) return '';
-  return `<div class="ak-reacts">${rows.map((r) => `<button type="button" class="ak-react${r.on ? ' on' : ''}" id="ak-re-${q.id}-${r.k}" aria-pressed="${r.on}" aria-label="${esc(r.n ? _aT(r.k) + ' (' + r.n + ')' : _aT(r.k))}"${!open || !full.canAnswer ? ' disabled' : ''} data-on-click="${_on('_akReact', q.id, r.k, !r.on)}">${_akIc(r.k, 20)}${r.n ? `<span aria-hidden="true">${r.n}</span>` : ''}</button>`).join('')}</div>`;
+  return `<div class="ak-reacts">${rows.map((r) => `<button type="button" class="ak-react${r.on ? ' on' : ''}" id="ak-re-${q.id}-${r.k}" aria-pressed="${r.on}" aria-label="${esc(r.n ? _aT(r.k) + ' (' + r.n + ')' : _aT(r.k))}"${!open || !full.canAnswer || busy[q.id + ':' + r.k] ? ' disabled' : ''} data-on-click="${_on('_akReact', q.id, r.k, !r.on)}">${_akIc(r.k, 20)}${r.n ? `<span aria-hidden="true">${r.n}</span>` : ''}</button>`).join('')}</div>`;
 }
 
 // ── The quiz clock: five times a second while one runs on screen ───────────────────────────────────
@@ -1044,7 +1059,7 @@ function _akRes(a, full, q, raw) {
       const words = [...seen.values()].sort((x, y) => y.n - x.n).slice(0, 60), top = words.length ? words[0].n : 1;
       // the most given in the middle, the rest on either side
       const laid = []; words.forEach((w, i) => { if (i % 2) laid.push(w); else laid.unshift(w); });
-      body = laid.length ? `<ul class="ak-cloud">${laid.map((w) => { const s = w.n / top; return `<li class="ak-w ak-w${s >= 0.8 ? 5 : s >= 0.6 ? 4 : s >= 0.4 ? 3 : s >= 0.2 ? 2 : 1}" dir="auto">${esc(w.w)}${w.n > 1 ? `<span class="sr-only"> (${w.n})</span>` : ''}</li>`; }).join('')}</ul>` : '';
+      body = laid.length ? `<ul class="ak-cloud">${laid.map((w) => { const s = w.n / top; return `<li class="ak-w ak-w${s >= 0.8 ? 5 : s >= 0.6 ? 4 : s >= 0.4 ? 3 : s >= 0.2 ? 2 : 1}" dir="auto">${esc(w.w)}</li>`; }).join('')}</ul>` : '';
       break;
     }
     case 'open': case 'qa': {

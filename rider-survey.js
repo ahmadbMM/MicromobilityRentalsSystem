@@ -66,6 +66,9 @@ const SVY_T = {
   eDone: ['You have already answered this survey.', 'لقد أجبت عن هذا الاستبيان من قبل.', 'Vous avez déjà répondu à cette enquête.', 'Ya has respondido a esta encuesta.', 'Já respondeu a este inquérito.', 'آپ اس سروے کا جواب پہلے ہی دے چکے ہیں۔', 'आप इस सर्वे का जवाब पहले ही दे चुके हैं।', 'Nasagutan mo na ang survey na ito.', 'तपाईंले यो सर्वेक्षणको उत्तर दिइसक्नुभएको छ।', 'আপনি এই জরিপের উত্তর আগেই দিয়েছেন।', 'Anda sudah menjawab tinjauan ini.'],
   eRate: ['Too many saves. Please try again in a while.', 'محاولات حفظ كثيرة. يرجى المحاولة بعد قليل.', "Trop d'enregistrements. Réessayez dans un moment.", 'Demasiados guardados. Inténtalo de nuevo en un rato.', 'Demasiadas gravações. Tente novamente daqui a pouco.', 'بہت زیادہ بار محفوظ کیا گیا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔', 'बहुत बार सहेजा गया। थोड़ी देर बाद फिर कोशिश करें।', 'Masyadong maraming pag-save. Subukan muli maya-maya.', 'धेरै पटक बचत गरियो। केही बेरपछि फेरि प्रयास गर्नुहोस्।', 'অনেকবার সেভ করা হয়েছে। একটু পরে আবার চেষ্টা করুন।', 'Terlalu banyak simpanan. Cuba lagi sebentar lagi.'],
   eSignin: ['Please sign in again.', 'يرجى تسجيل الدخول مرة أخرى.', 'Veuillez vous reconnecter.', 'Vuelve a iniciar sesión, por favor.', 'Inicie sessão novamente, por favor.', 'براہ کرم دوبارہ سائن اِن کریں۔', 'कृपया फिर से साइन इन करें।', 'Mag-sign in muli.', 'कृपया फेरि साइन इन गर्नुहोस्।', 'অনুগ্রহ করে আবার সাইন ইন করুন।', 'Sila log masuk semula.'],
+  leaveQ: ['Leave without sending your answers?', 'هل تريد المغادرة دون إرسال إجاباتك؟', 'Partir sans envoyer vos réponses ?', '¿Salir sin enviar tus respuestas?', 'Sair sem enviar as suas respostas?', 'کیا اپنے جوابات بھیجے بغیر چھوڑنا چاہتے ہیں؟', 'क्या अपने जवाब भेजे बिना छोड़ना है?', 'Umalis nang hindi ipinapadala ang mga sagot mo?', 'उत्तरहरू नपठाई छोड्ने हो?', 'উত্তর না পাঠিয়ে চলে যাবেন?', 'Keluar tanpa menghantar jawapan anda?'],
+  eKeep: ['Your latest answers could not be kept. Check your connection and try again.', 'تعذّر حفظ آخر إجاباتك. تحقق من اتصالك وحاول مرة أخرى.', "Vos dernières réponses n'ont pas pu être enregistrées. Vérifiez votre connexion et réessayez.", 'No se pudieron guardar tus últimas respuestas. Revisa tu conexión e inténtalo de nuevo.', 'Não foi possível guardar as suas últimas respostas. Verifique a ligação e tente novamente.', 'آپ کے تازہ جوابات محفوظ نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔', 'आपके नए जवाब सहेजे नहीं जा सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।', 'Hindi na-save ang mga huling sagot mo. Tingnan ang koneksyon at subukan muli.', 'तपाईंका पछिल्ला उत्तरहरू बचत हुन सकेनन्। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।', 'আপনার শেষ উত্তরগুলো রাখা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।', 'Jawapan terkini anda tidak dapat disimpan. Semak sambungan anda dan cuba lagi.'],
+  stay: ['Keep answering', 'متابعة الإجابة', 'Continuer', 'Seguir respondiendo', 'Continuar a responder', 'جواب دیتے رہیں', 'जवाब देते रहें', 'Magpatuloy sa pagsagot', 'उत्तर दिँदै जानुहोस्', 'উত্তর দিতে থাকুন', 'Teruskan menjawab'],
   eSend: ['Could not send. Check your connection and try again.', 'تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.', "Envoi impossible. Vérifiez votre connexion et réessayez.", 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.', 'Não foi possível enviar. Verifique a ligação e tente novamente.', 'بھیجا نہیں جا سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔', 'भेजा नहीं जा सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।', 'Hindi maipadala. Tingnan ang koneksyon at subukan muli.', 'पठाउन सकिएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।', 'পাঠানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।', 'Tidak dapat dihantar. Semak sambungan anda dan cuba lagi.'],
 };
 const SVY_ERR = { closed: 'eClosed', audience: 'eAudience', none: 'eNone', done: 'eDone', rate: 'eRate', signin: 'eSignin', invalid: 'errInvalid', required: 'errReq' };
@@ -84,7 +87,7 @@ function _svpObj(o) { return o && typeof o === 'object' && !Array.isArray(o) ? o
 function _svpTx(o, def) { o = _svpObj(o); for (const k of [S.lang === 'ar' ? 'ar' : 'en', 'en']) { const v = o[k]; if (typeof v === 'string' && v.trim()) return v.trim(); } return def || ''; }
 function _svpSession() { const d = _svpDep(); const c = d.session ? d.session() : null; return c && c.id && c.session_token ? c : null; }
 function _svpState() { return S._svp || (S._svp = _svpFresh(null)); }
-function _svpFresh(id) { return { id: id == null ? null : id, d: null, ver: '', st: 'new', ans: {}, mode: 'load', err: '', step: 0, qerr: {}, sendErr: '', busy: false, load: false, edit: false, note: null, t0: Date.now(), saveT: 0, dirty: false, focus: '' }; }
+function _svpFresh(id) { return { id: id == null ? null : id, d: null, ver: '', st: 'new', ans: {}, mode: 'load', err: '', step: 0, qerr: {}, sendErr: '', busy: false, load: false, edit: false, note: null, t0: Date.now(), saveT: 0, dirty: false, focus: '', changed: false, leave: '', tries: 0, closing: false }; }
 function _svpQs() { const M = _svpState(); return M.d && Array.isArray(M.d.questions) ? M.d.questions.filter((q) => q && typeof q === 'object' && q.type && (q.id || q.type === 'note')) : []; }
 function _svpSet() { const M = _svpState(); return _svpObj(M.d && M.d.settings); }
 function _svpAsk(q) { return q.type !== 'note' && !!q.id; }
@@ -147,24 +150,47 @@ async function _svpFetch() {
     _svpPaint(); return;
   }
   M.d = _svpObj(v.survey); M.ver = v.version || ''; M.st = v.state || 'new'; M.ans = { ..._svpObj(v.answers) }; M.t0 = Date.now();
+  M.canEdit = v.can_edit !== false; // a sheet sent from an account merged into this one cannot be changed here (review 2026-12-22 mod12-5)
   if (d.mark) d.mark('open', M.d.id);
-  if (M.st === 'done') M.mode = 'view';
+  const back = _svpStashTake(c.id); // what was answered before a sign-in asked for in the middle (review 2026-12-22 mod12-4)
+  if (back && M.st === 'done' && back.e && _svpSet().allow_edit === true && M.canEdit) { M.ans = back.a; M.edit = true; M.changed = true; M.mode = 'q'; M.step = 0; }
+  else if (back && M.st !== 'done') { M.ans = { ...M.ans, ...back.a }; M.mode = 'q'; M.step = 0; _svpTouch(); _svpKeepSoon(); M.step = _svpFirstOpen(); }
+  else if (M.st === 'done') M.mode = 'view';
   else if (M.st === 'partial') { M.mode = 'q'; M.step = _svpFirstOpen(); }
   else M.mode = 'intro';
   _svpPaint(); _svpFocusQ();
 }
 // Where a kept answer sheet picks up: the first question on show without an answer (the last one when all have one).
 function _svpFirstOpen() { const L = _svpList(); const i = L.findIndex((q) => _svpAsk(q) && !_svpHas(q)); return i < 0 ? Math.max(0, L.length - 1) : i; }
-function _svpClose() {
-  const M = _svpState(); if (M.busy) return;
-  _svpFlush();
+// A close never drops answers without a word: unsent changes that nothing keeps ask first, and a keep that fails says so
+// and lets the rider stay (review 2026-12-22 mod12-1, mod12-3). A second Close, or Close on that question, leaves.
+async function _svpClose(force) {
+  const M = _svpState(); if (M.busy || M.closing) return;
+  if (force !== true && M.mode === 'q' && !M.leave) {
+    if (M.changed && !_svpCanKeep()) { M.leave = 'q'; _svpPaint(); _svpLeaveFocus(); return; }
+    const p = _svpFlush() || M.saving;
+    if (p) {
+      M.closing = true; let r; try { r = await p; } catch (_) { r = { error: 'net' }; } M.closing = false;
+      if (S._svp !== M) return;
+      if (r && r.error) { M.leave = r.error === 'signin' ? 'signin' : 'net'; _svpPaint(); _svpLeaveFocus(); return; }
+    }
+  }
+  if (S._svp === M) clearTimeout(M.saveT);
   const m = document.getElementById('svy-page'); if (m) m.innerHTML = '';
   document.body.classList.remove('svy-open'); S._svp = null;
   const d = _svpDep(); if (d.home) d.home();
 }
+function _svpLeave() { _svpClose(true); }
+function _svpStay() { const M = _svpState(); M.leave = ''; _svpPaint(); _svpFocusQ(); }
+function _svpLeaveFocus() { const b = document.querySelector('#svy-page .svy-stay'); if (b) try { b.focus({ preventScroll: true }); } catch (_) {} }
 function _on_svpBd(event, el) { if (event.target === el) _svpClose(); }
-function _on_svpKey(event) { if (event.key === 'Escape') _svpClose(); }
-function _svpGoSignIn() { const M = _svpState(), id = M.id, d = _svpDep(); const m = document.getElementById('svy-page'); if (m) m.innerHTML = ''; document.body.classList.remove('svy-open'); S._svp = null; if (d.signIn) d.signIn(id); }
+function _on_svpKey(event) { if (event.key === 'Escape') { event.preventDefault(); _svpClose(); } } // handled here: the page's own Escape must not click the backdrop as a second close
+// Answers on screen when a sign-in is asked for are kept in this tab for the same account and put back after it.
+function _svpStashKey(cid) { const M = _svpState(); return 'mm_survey_ans:' + (M.d ? M.d.id : M.id) + ':' + (cid || ''); }
+function _svpStashTake(cid) { let v = null; try { const k = _svpStashKey(cid); v = JSON.parse(sessionStorage.getItem(k) || 'null'); sessionStorage.removeItem(k); } catch (_) { v = null; } return v && typeof v === 'object' && v.a && typeof v.a === 'object' ? v : null; }
+function _svpGoSignIn() {
+  { const M = _svpState(), c = window._svyDeps && window._svyDeps.session ? window._svyDeps.session() : null; if (M.mode === 'q' && M.d && M.changed && c && c.id) try { sessionStorage.setItem(_svpStashKey(c.id), JSON.stringify({ a: _svpSheet(), e: !!M.edit })); } catch (_) {} }
+  const M = _svpState(), id = M.id, d = _svpDep(); const m = document.getElementById('svy-page'); if (m) m.innerHTML = ''; document.body.classList.remove('svy-open'); S._svp = null; if (d.signIn) d.signIn(id); }
 function _svpPrivacy() { const d = _svpDep(); if (d.privacy) d.privacy(); }
 
 // ── keep and send ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -177,17 +203,33 @@ async function _svpSave(done) {
 }
 // Answers are kept a moment after the rider moves on; a sent sheet is only changed by another Send.
 function _svpCanKeep() { const M = _svpState(); return !!M.d && !M.edit && M.st !== 'done' && _svpSet().autosave !== false; }
-function _svpTouch() { if (_svpCanKeep()) { _svpState().dirty = true; if (_svpSet().layout === 'page') _svpKeepSoon(); } }
+function _svpTouch() { const M = _svpState(); M.changed = true; M.leave = ''; if (_svpCanKeep()) { M.dirty = true; if (_svpSet().layout === 'page') _svpKeepSoon(); } }
 function _svpKeepSoon() {
   const M = _svpState(); if (!_svpCanKeep() || !M.dirty) return;
   clearTimeout(M.saveT); M.saveT = setTimeout(_svpFlush, 900);
 }
+// Answers that were not kept stay to be kept: asked again a little later (three times at most), and a close says so.
 function _svpFlush() {
-  const M = S._svp; if (!M || !M.dirty || !M.d || M.busy) return;
+  const M = S._svp; if (!M || !M.dirty || !M.d || M.busy) return null;
   clearTimeout(M.saveT); M.dirty = false; _svpSecsKeep(false);
-  const p = _svpSave(false).then((r) => { if (r && r.state === 'partial' && M.st === 'new') { M.st = 'partial'; const d = _svpDep(); if (d.state) d.state(M.d.id, 'partial'); } });
+  const p = _svpSave(false).then((r) => {
+    if (r && r.error) {
+      if (S._svp === M && !M.dirty && !['closed', 'audience', 'none', 'done'].includes(r.error)) {
+        M.dirty = true;
+        if (r.error !== 'signin' && ++M.tries <= 3) { clearTimeout(M.saveT); M.saveT = setTimeout(_svpFlush, 2000 * M.tries); }
+      }
+      return r;
+    }
+    M.tries = 0;
+    if (r && r.state === 'partial' && M.st === 'new') { M.st = 'partial'; const d = _svpDep(); if (d.state) d.state(M.d.id, 'partial'); }
+    return r;
+  });
   M.saving = p; p.finally(() => { if (M.saving === p) M.saving = null; }).catch(() => {}); // Send waits for it, so a late keep never lands after the Send
+  return p;
 }
+// A phone that puts the page away keeps what is answered now, not 900 ms later.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S._svp) _svpFlush(); });
+window.addEventListener('pagehide', () => { if (S._svp) _svpFlush(); });
 // One question's answer, checked as the server will: '' when fine, else the words.
 function _svpCheck(q, need) {
   const M = _svpState(), v = M.ans[q.id];
@@ -215,10 +257,11 @@ async function _svpSend() {
     const q = r.q ? L.findIndex((x) => x.id === r.q) : -1;
     if (q >= 0) { M.qerr[r.q] = _svpT(SVY_ERR[r.error] || 'errInvalid'); M.step = q; _svpPaint(); _svpFocusQ(L[q]); return; }
     if (r.error === 'closed' || r.error === 'audience' || r.error === 'none') { M.mode = 'refuse'; M.err = _svpT(SVY_ERR[r.error]); _svpPaint(); return; }
+    if (r.error === 'signin') { M.leave = 'signin'; _svpPaint(); _svpLeaveFocus(); return; } // a way forward, as on opening (review 2026-12-22 mod12-4)
     M.sendErr = _svpT(SVY_ERR[r.error] || 'eSend'); _svpPaint(); return;
   }
   _svpSecsKeep(true);
-  M.st = 'done'; M.edit = false; M.mode = 'thanks';
+  M.st = 'done'; M.edit = false; M.changed = false; M.leave = ''; M.mode = 'thanks';
   const d = _svpDep(); if (d.state) d.state(M.d.id, 'done');
   _svpPaint(); const b = document.querySelector('#svy-page .svy-done'); if (b) try { b.focus({ preventScroll: true }); } catch (_) {}
 }
@@ -229,7 +272,7 @@ function _svpEdit() { const M = _svpState(); M.edit = true; M.mode = 'q'; M.step
 function _svpNext(skip) {
   const M = _svpState(); if (M.busy) return; const L = _svpList(), q = L[M.step]; if (!q) return;
   clearTimeout(M.advT);
-  if (skip === true && q.id) { delete M.ans[q.id]; delete M.ans[q.id + ':o']; delete M.qerr[q.id]; }
+  if (skip === true && q.id) { const had = q.id in M.ans || (q.id + ':o') in M.ans; delete M.ans[q.id]; delete M.ans[q.id + ':o']; delete M.qerr[q.id]; if (had) _svpTouch(); } // a kept answer skipped is taken off the server too (review 2026-12-22 mod12-2)
   else { const e = _svpCheck(q, true); if (e) { M.qerr[q.id] = e; _svpPaint(); _svpFocusQ(q, true); return; } delete M.qerr[q.id]; }
   const L2 = _svpList(), at = L2.indexOf(q);
   if (at >= L2.length - 1) { _svpSend(); return; }
@@ -282,6 +325,17 @@ function _svpType(id, el) {
   else { v = v.trim(); if (v) M.ans[id] = v; else delete M.ans[id]; }
   if (M.qerr[id]) { delete M.qerr[id]; const e = document.getElementById('svy-e-' + id); if (e) e.textContent = ''; }
   _svpTouch();
+  // on one page, a typed number another question hangs on shows or hides it, a moment after typing stops (review 2026-12-22 mod12-6)
+  if (q.type === 'number' && _svpSet().layout === 'page') { clearTimeout(M.numT); M.numT = setTimeout(() => _svpNumShown(id), 500); }
+}
+function _svpNumShown(id) {
+  const M = S._svp; if (!M || M.mode !== 'q' || M.busy) return;
+  const on = [...document.querySelectorAll('#svy-page .svy-q[data-q]')].map((e) => e.getAttribute('data-q')).join('|');
+  if (_svpList().filter(_svpAsk).map((q) => q.id).join('|') === on) return;
+  const el = document.getElementById('svy-i-' + id), raw = el ? el.value : '', had = el && document.activeElement === el;
+  if (had) M.focus = 'i:' + id;
+  _svpPaint();
+  const nl = document.getElementById('svy-i-' + id); if (nl && raw && nl.value !== raw) nl.value = raw;
 }
 function _on_svpEnter(event) { if (event.key === 'Enter' && _svpSet().layout !== 'page') { event.preventDefault(); _svpNext(); } }
 function _svpOther(id, el) { const M = _svpState(); const v = String(el.value || '').trim(); if (v) M.ans[id + ':o'] = v; else delete M.ans[id + ':o']; _svpTouch(); }
@@ -335,7 +389,7 @@ function _svpCtlHtml(q, hid) {
   }
   if (q.type === 'text') { const mx = Math.max(1, Math.min(200, Number(q.maxlen) || 200)); return `<input type="text" class="svy-in" id="svy-i-${id}" maxlength="${mx}" autocomplete="off" ${lbl} value="${esc(typeof v === 'string' ? v : '')}" data-on-input="${_on('_svpType', q.id, _EL)}" data-on-keydown="${_on('_on_svpEnter', _EV)}">`; }
   if (q.type === 'long') { const mx = Math.max(1, Math.min(2000, Number(q.maxlen) || 2000)); return `<textarea class="svy-ta" id="svy-i-${id}" rows="5" maxlength="${mx}" ${lbl} data-on-input="${_on('_svpType', q.id, _EL)}">${esc(typeof v === 'string' ? v : '')}</textarea>`; }
-  if (q.type === 'number') { return `<input type="number" class="svy-in svy-num" id="svy-i-${id}" inputmode="decimal" step="any"${typeof q.min === 'number' ? ` min="${q.min}"` : ''}${typeof q.max === 'number' ? ` max="${q.max}"` : ''} ${lbl} value="${typeof v === 'number' ? v : ''}" data-on-input="${_on('_svpType', q.id, _EL)}" data-on-keydown="${_on('_on_svpEnter', _EV)}">`; }
+  if (q.type === 'number') { return `<input type="number" class="svy-in svy-num" id="svy-i-${id}" data-fk="i:${id}" inputmode="decimal" step="any"${typeof q.min === 'number' ? ` min="${q.min}"` : ''}${typeof q.max === 'number' ? ` max="${q.max}"` : ''} ${lbl} value="${typeof v === 'number' ? v : ''}" data-on-input="${_on('_svpType', q.id, _EL)}" data-on-keydown="${_on('_on_svpEnter', _EV)}">`; }
   if (q.type === 'rank') {
     const os = _svpOpts(q), a = (Array.isArray(v) ? v : []).filter((x) => os.some((o) => o.id === x)), name = (x) => _svpTx((os.find((o) => o.id === x) || {}).label, x);
     const rb = (x, how, off) => `<button type="button" class="svy-rank-b" aria-label="${esc(_svpT(how === 'x' ? 'remove' : how) + ' · ' + name(x))}"${off ? ' disabled' : ''} data-fk="r:${id}:${esc(x)}:${how}" data-on-click="${_on('_svpRank', q.id, x, how)}">${_svpSvg(how)}</button>`;
@@ -386,7 +440,7 @@ function _svpBodyHtml() {
   if (M.mode === 'thanks') return `<div class="svy-thanks">${SVY_TICK}<h3 class="svy-thanks-t">${esc(_svpT('thanks'))}</h3><p class="svy-thanks-p" dir="auto">${esc(_svpTx(M.d.thanks, _svpT('thanksText')))}</p><button type="button" class="btn-primary svy-done" data-on-click="${_on('_svpClose')}">${esc(_svpT('done'))}</button></div>`;
   if (M.mode === 'view') {
     return `<div class="svy-view"><p class="svy-view-h">${esc(_svpT('yours'))}</p>${_svpList().filter(_svpAsk).map((q) => { const a = _svpAnsTxt(q); return `<div class="svy-view-q"><h3 class="svy-view-l" dir="auto">${esc(_svpTx(q.label, ''))}</h3><p class="svy-view-a${a ? '' : ' svy-view-none'}" dir="auto">${esc(a || _svpT('noAnswer'))}</p></div>`; }).join('')}
-      <div class="svy-view-act">${st.allow_edit === true ? `<button type="button" class="btn-secondary svy-edit" data-on-click="${_on('_svpEdit')}">${esc(_svpT('edit'))}</button>` : ''}<button type="button" class="btn-primary svy-done" data-on-click="${_on('_svpClose')}">${esc(_svpT('done'))}</button></div></div>`;
+      <div class="svy-view-act">${st.allow_edit === true && M.canEdit !== false ? `<button type="button" class="btn-secondary svy-edit" data-on-click="${_on('_svpEdit')}">${esc(_svpT('edit'))}</button>` : ''}<button type="button" class="btn-primary svy-done" data-on-click="${_on('_svpClose')}">${esc(_svpT('done'))}</button></div></div>`;
   }
   const L = _svpList();
   if (st.layout === 'page') return `<div class="svy-qs svy-qs-page">${L.map(_svpQHtml).join('')}</div>`;
@@ -403,6 +457,12 @@ function _svpProgHtml() {
 function _svpFootHtml() {
   const M = _svpState(), st = _svpSet(); if (M.mode !== 'q') return '';
   const L = _svpList(), q = L[M.step], page = st.layout === 'page', last = page || M.step >= L.length - 1, off = M.busy ? ' disabled' : '';
+  if (M.leave) {
+    const msg = _svpT(M.leave === 'q' ? 'leaveQ' : M.leave === 'signin' ? 'eSignin' : 'eKeep');
+    return `<div class="svy-foot"><p class="svy-err svy-send-err" role="alert">${esc(msg)}</p><div class="svy-foot-row">
+      <button type="button" class="btn-secondary svy-stay" data-on-click="${_on('_svpStay')}">${esc(_svpT('stay'))}</button><span class="svy-foot-sp"></span>
+      ${M.leave === 'signin' ? `<button type="button" class="btn-primary svy-signin" data-on-click="${_on('_svpGoSignIn')}">${esc(_svpT('signIn'))}</button>` : `<button type="button" class="btn-primary svy-leave" data-on-click="${_on('_svpLeave')}">${esc(_svpT('close'))}</button>`}</div></div>`;
+  }
   const err = M.sendErr ? `<p class="svy-err svy-send-err" role="alert">${esc(M.sendErr)}</p>` : '';
   if (page) return `<div class="svy-foot">${err}<div class="svy-foot-row"><span class="svy-foot-sp"></span><button type="button" class="btn-primary svy-send"${off} data-on-click="${_on('_svpSend')}">${esc(_svpT(M.busy ? 'sending' : 'send'))}</button></div></div>`;
   return `<div class="svy-foot">${err}<div class="svy-foot-row">

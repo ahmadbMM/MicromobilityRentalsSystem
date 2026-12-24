@@ -84,7 +84,7 @@ test.describe('@customer:members Ask in the Community tab', () => {
     await expect(page.locator('#ak-view')).toContainText('Your name is never shown with an answer');
     const res = page.locator('#ak-q-7 .ak-res');
     await expect(res).not.toContainText('answers'); // no answer totals on a rider's screen (mod3-3)
-    await expect(res.locator('.ak-w5')).toHaveText('BBQ (3)');
+    await expect(res.locator('.ak-w5')).toHaveText('BBQ'); // no per-word count, not even for a screen reader (review 2026-12-22 mod3-3)
     const box = page.locator('#ak-in-7');
     // any length (the user, 2026-11-14): the question's old max_len (25) is not read, the box takes up to the
     // database's ceiling, and nothing counts what is left
