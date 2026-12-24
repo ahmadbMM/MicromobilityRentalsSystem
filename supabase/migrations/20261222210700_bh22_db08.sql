@@ -226,6 +226,12 @@ begin
   if position('bh22 db08 (sql17-1)' in v) = 0 then
     a := $a$  -- One row per session the rider still holds a place on.$a$;
     c := (length(v) - length(replace(v, a, ''))) / length(a);
+    if c = 0 then
+      -- the live text of both databases carries no comments here (an earlier in-place patch rebuilt it without them):
+      -- the bookings query's first line, once in the function (the club part reads into vc), is the place instead
+      a := $a$  select coalesce(jsonb_agg(t.x order by t.x->>'date', t.x->>'time', t.x->>'id'), '[]'::jsonb) into v from ($a$;
+      c := (length(v) - length(replace(v, a, ''))) / length(a);
+    end if;
     if c <> 1 then raise exception 'bh22_db08: calendar_feed is not as expected (found % of [%])', c, a; end if;
     v := replace(v, a, $b$  /* bh22 db08 (sql17-1): an account merged away keeps its calendar address; the feed is the kept account's from
      here on (the meter above stays on the address's own row) */
