@@ -13665,6 +13665,8 @@
   "sr3pPick": "Pilih basikal",
   "sr3pBizPerLead": "Tunggangan Sabtu: penunggang bagi setiap ketua sebelum amaran",
   "sr3mCheckIn": "Daftar masuk",
+  "sr3mByLoc": "Guna lokasi saya",
+  "sr3mByCam": "Imbas kod QR",
   "sr3mScanT": "Imbas kod daftar masuk",
   "sr3mNoCam": "Kamera tidak dapat dibuka. Sila jumpa kakitangan di meja.",
   "sr3mBadQr": "Ini bukan kod daftar masuk.",

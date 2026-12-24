@@ -13665,6 +13665,8 @@
   "sr3pPick": "Escolher uma bicicleta",
   "sr3pBizPerLead": "Passeio de sábado: ciclistas por líder antes do aviso",
   "sr3mCheckIn": "Fazer check-in",
+  "sr3mByLoc": "Usar a minha localização",
+  "sr3mByCam": "Ler o código QR",
   "sr3mScanT": "Leia o código de check-in",
   "sr3mNoCam": "Não foi possível abrir a câmera. Procure a equipe na mesa.",
   "sr3mBadQr": "Este não é o código de check-in.",

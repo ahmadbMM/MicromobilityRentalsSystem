@@ -3876,13 +3876,21 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   the whole form (''). All one `rating_detail`: no breakfast score and no `skip_bf` means the restaurant is still to ask.
   The website does the same (lib/rating.ts).
 - The posters' links (2026-12-15), read by the phone's own camera: `/my-bookings?satci=<poster code>` checks a member in as the
-  ticket's Check in does (position, window and code decided by `customer_sat_selfci`), sends a non-member to the staff, and
+  ticket's Check in does (window and code decided by `customer_sat_selfci`; the code alone is enough, no position asked), sends a non-member to the staff, and
   signed out says both with Sign in; `/my-bookings?rate=saturday` opens the rating of the account's latest Saturday ride of
   the last 7 days from the check-in on, the ride closed or not, once per ride. `_readSatLink` (boot) -> `_satLink` (rider part
   selfci). `/my-bookings?route=saturday` opens the Saturday ride's standing route for anyone (route-page.js, slug `SAT_RT`:
   the Google Maps link in the track's `map`, the GPX file for Garmin, "added soon" until the section's editors set it (`staff_sat_poster_route_save`, 20261215120000) under Poster route in
   the section's menu; kept for every Saturday until changed). The posters print the website's short addresses, which
   pass on to these (mm-platform proxy.ts `rideTarget`): micromobility.sa/ride/check-in?satci=, /ride/route, /ride/feedback. All are PRINTED on A3 posters: never change or drop them.
+- Self check-in by the place OR the code (2026-12-24, the owner: "check themselves in using the location ... within 500
+  meters", "a button on their booking card that checks them in based on location or by using camera and scanning the qr
+  code"; migration 20261224235000): the ticket's Check in (members, approved place, inside the window) opens a pop-up
+  with two ways, `_sr3mWays`: Use my location (`_sr3mByLoc`: the position alone, `p_code` null) and Scan the QR code
+  (`_sr3mByCam`: the poster's code alone, no position). `customer_sat_selfci` accepts either; the radius is 500 m by
+  default (admins: 50 to 2,000 in the section's Self check-in tool). `sat_selfci_window().pt` false (no meeting point)
+  hides the location way. A way that fails (far, no position, no camera, a wrong code) offers both again. The website
+  does the same.
 - Spec: tests/satride-section.spec.ts (`@staff:satride`), tests/sr3k-walk.spec.ts, tests/sr3a-after.spec.ts, tests/sr3r-requests.spec.ts, tests/sr3p-satride.spec.ts, tests/sr3m-morning.spec.ts, tests/sr3w-satride-round2.spec.ts.
 
 ## The Waitlist is a section of its own (2026-11-09)

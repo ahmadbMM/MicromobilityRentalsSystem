@@ -13665,6 +13665,8 @@
   "sr3pPick": "Elegir una bici",
   "sr3pBizPerLead": "Salida del sábado: ciclistas por líder antes del aviso",
   "sr3mCheckIn": "Registrarme",
+  "sr3mByLoc": "Usar mi ubicación",
+  "sr3mByCam": "Escanear el código QR",
   "sr3mScanT": "Escanea el código de registro",
   "sr3mNoCam": "No se pudo abrir la cámara. Acude al equipo en la mesa.",
   "sr3mBadQr": "Este no es el código de registro.",

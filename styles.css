@@ -20077,7 +20077,7 @@ body.view-staff #tab-satride .sr3p-edit,body.view-staff #tab-satride .sr3p-chg,b
 .sr3m-sc .sr3m-msg{min-height:20px;margin:6px 0;font-weight:500;}
 .sr3m-sc .sr3m-ok{color:var(--green);}
 .sr3m-sc .sr3m-bad{color:var(--red);}
-.sr3m-sc .sr3m-acts{display:flex;justify-content:flex-end;}
+.sr3m-sc .sr3m-acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
 .sr3m-sc .sr3m-acts>button{min-height:44px;}
 body:not(.view-staff) .stc-row>.sr3m-ci{grid-column:1/-1;}
 /* The Saturday ride section, round two (sr3w, 2026-12-13): the weather, the route, cancel or move, the next draft */

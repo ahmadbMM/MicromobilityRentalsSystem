@@ -13665,6 +13665,8 @@
   "sr3pPick": "Choisir un vélo",
   "sr3pBizPerLead": "Sortie du samedi : cyclistes par responsable avant alerte",
   "sr3mCheckIn": "S’enregistrer",
+  "sr3mByLoc": "Utiliser ma position",
+  "sr3mByCam": "Scanner le code QR",
   "sr3mScanT": "Scannez le code d’enregistrement",
   "sr3mNoCam": "La caméra n’a pas pu s’ouvrir. Adressez-vous à l’équipe à la table.",
   "sr3mBadQr": "Ce n’est pas le code d’enregistrement.",

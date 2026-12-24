@@ -13665,6 +13665,8 @@
   "sr3pPick": "Pumili ng bisikleta",
   "sr3pBizPerLead": "Saturday ride: rider bawat lead bago magbabala",
   "sr3mCheckIn": "Mag-check in",
+  "sr3mByLoc": "Gamitin ang lokasyon ko",
+  "sr3mByCam": "I-scan ang QR code",
   "sr3mScanT": "I-scan ang check-in code",
   "sr3mNoCam": "Hindi mabuksan ang camera. Lumapit sa staff sa mesa.",
   "sr3mBadQr": "Hindi ito ang check-in code.",
