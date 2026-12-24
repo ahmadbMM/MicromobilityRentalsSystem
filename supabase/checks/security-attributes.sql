@@ -209,6 +209,8 @@ with expected(fname, want_definer, note) as (values
   ('_satcode_on', true, 'Saturday ride codes: reads the codes, staff-only; no client execute (20261108120000)'),
   ('_satcode_live', true, 'Saturday ride codes: counts bookings the caller cannot see; no client execute (20261108120000)'),
   ('_satcode_locked', true, 'Saturday ride codes: reads login_throttle, which no client can read (20261108120000)'),
+  ('_satcode_closes', true, 'Saturday ride codes: when a code closes on one ride, reads the codes and sessions, staff-only; no client execute (20261224190000)'),
+  ('_satcode_close_at', false, 'Saturday ride codes: the closing rule''s arithmetic; reads no table; no client execute (20261224190000)'),
   ('_ride_code_fill', false, 'Saturday ride codes: a trigger that only reads its own transaction setting (20261108120000)'),
   ('farm_night', true, 'micromobility.sa/farmhouse: anon, reads farm_codes and sessions no client can read; meters wrong codes (20261115210000)'),
   ('farm_book', true, 'micromobility.sa/farmhouse: anon with the account''s token, books through customer_create_booking onto a closed, members-only farm night under the code (20261115210000)'),

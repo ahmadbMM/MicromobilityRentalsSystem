@@ -18,6 +18,10 @@ const row = (over: Record<string, unknown> = {}) => ({
   customer_id: 'c1', approval: 'pending', registered_at: '2099-01-01T10:00:00Z', ride_group: 'beg', ...over,
 });
 const HANDOFF = 'cd34'.repeat(12);
+// A code that never closes and a ride with no closing time of its own, as every write of a code now carries them
+// (2026-12-24, migration 20261224190000).
+const NOCUT = { close_mode: null, close_dow: null, close_time: null, close_mins: null, close_at: null, close_show: true, close_note: null, close_note_ar: null };
+const NORC = { own_close: false, close_at: null };
 // How many bookings name the codes being removed (the dialog's count before a delete); the preflight goes to the stub.
 const countRoute = (page: import('@playwright/test').Page, n: number) => page.route(/\/rest\/v1\/queue_entries\?.*ride_code=in/, (r) => (r.request().method() === 'OPTIONS' ? r.fallback()
   : r.fulfill({ status: 200, headers: { 'content-range': `*/${n}`, 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-expose-headers': 'content-range' }, body: '' })));
@@ -273,9 +277,9 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     expect(writes[1].m).toBe('POST');
     expect(writes[1].url).toContain('on_conflict=code');
     expect(writes[1].body).toEqual([
-      { code: 'IMC', name: 'IMC team', places: 25, active: true, fee: null, logo: null },
-      { code: 'CLUB', name: '', places: null, active: false, fee: null, logo: null },
-      { code: 'NEW26', name: 'Run club', places: null, active: true, fee: null, logo: null },
+      { code: 'IMC', name: 'IMC team', places: 25, active: true, fee: null, logo: null, ...NOCUT },
+      { code: 'CLUB', name: '', places: null, active: false, fee: null, logo: null, ...NOCUT },
+      { code: 'NEW26', name: 'Run club', places: null, active: true, fee: null, logo: null, ...NOCUT },
     ]);
     await expect(page.locator('#confirm-modal .satc-dlg')).toHaveCount(0);
   });
@@ -309,10 +313,10 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     expect(writes[2].m).toBe('POST');
     expect(writes[2].url).toContain('on_conflict=session_id,code');
     expect(writes[2].body).toEqual([
-      { session_id: SAT, code: 'IMC', active: false, own_places: false, places: null, own_fee: false, fee: null },
-      { session_id: SAT, code: 'CLUB', active: null, own_places: true, places: 7, own_fee: false, fee: null },
-      { session_id: SAT, code: 'SPARE', active: false, own_places: true, places: null, own_fee: false, fee: null },
-      { session_id: SAT, code: 'VIPS1', active: true, own_places: true, places: 4, own_fee: false, fee: null },
+      { session_id: SAT, code: 'IMC', active: false, own_places: false, places: null, own_fee: false, fee: null, ...NORC },
+      { session_id: SAT, code: 'CLUB', active: null, own_places: true, places: 7, own_fee: false, fee: null, ...NORC },
+      { session_id: SAT, code: 'SPARE', active: false, own_places: true, places: null, own_fee: false, fee: null, ...NORC },
+      { session_id: SAT, code: 'VIPS1', active: true, own_places: true, places: 4, own_fee: false, fee: null, ...NORC },
     ]);
   });
 
@@ -354,12 +358,12 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await dlg.locator('.satc-save').click();
     await expect.poll(() => writes.length).toBe(2);
     expect(writes[0].body).toEqual([
-      { code: 'IMC', name: 'IMC staff', places: 20, active: true, fee: null, logo: null },
-      { code: 'SPARE', name: 'Spare', places: 5, active: true, fee: 75.5, logo: null },
+      { code: 'IMC', name: 'IMC staff', places: 20, active: true, fee: null, logo: null, ...NOCUT },
+      { code: 'SPARE', name: 'Spare', places: 5, active: true, fee: 75.5, logo: null, ...NOCUT },
     ]);
     expect(writes[1].body).toEqual([
-      { session_id: SAT, code: 'IMC', active: null, own_places: false, places: null, own_fee: true, fee: null },
-      { session_id: SAT, code: 'CLUB', active: null, own_places: false, places: null, own_fee: true, fee: 30 },
+      { session_id: SAT, code: 'IMC', active: null, own_places: false, places: null, own_fee: true, fee: null, ...NORC },
+      { session_id: SAT, code: 'CLUB', active: null, own_places: false, places: null, own_fee: true, fee: 30, ...NORC },
     ]);
   });
 
@@ -495,3 +499,233 @@ test.describe('@staff:reports Saturday ride codes: riders by code', () => {
     await expect.poll(() => last(page)).toContain('Club Rider');
   });
 });
+
+// When a code closes (the user, 2026-12-24: "for saturday social ride codes add a date and time to close certain codes
+// add a lot of customizability for them, i want imc code to close every thursday on 11:59 p.m."; migration
+// 20261224190000). The database decides (_satcode_closes) and micromobility.sa/saturday says it; staff set the rule in
+// Edit codes and read "Closes ..." / "Closed ..." on the code's line. The ride here is Saturday 10 Jan 2099, 06:30.
+test.describe('@staff:bookings Saturday ride codes: when a code closes', () => {
+  const entries = [row({ id: 'r1', name: 'Imc Rider', customer_id: 'c2', ride_code: 'IMC', queue_num: 11 })];
+  const codes = [
+    { code: 'IMC', name: 'IMC staff', places: 20, active: true, created_at: '2026-11-08T10:00:00Z', ...NOCUT, close_mode: 'weekly', close_dow: 4, close_time: '23:59:00' },
+    { code: 'CLUB', name: 'Club', places: null, active: true, created_at: '2026-11-08T10:01:00Z', ...NOCUT },
+    { code: 'EARLY', name: 'Early', places: null, active: true, created_at: '2026-11-08T10:02:00Z', ...NOCUT, close_mode: 'before', close_mins: 2160 },
+    { code: 'ENDS', name: 'Campaign', places: null, active: true, created_at: '2026-11-08T10:03:00Z', ...NOCUT, close_mode: 'at', close_at: '2099-01-09T15:00:00+00:00', close_show: false, close_note: 'See you next week', close_note_ar: null },
+  ];
+  type W = { m: string; url: string; body: unknown };
+  async function boot(page: import('@playwright/test').Page, now: string, extra: Record<string, unknown> = {}) {
+    await page.clock.setFixedTime(new Date(now));
+    await stubSupabase(page, { sessions: [satur()], queue_entries: entries, bikes: [], saturday_codes: codes, saturday_code_rides: [], saturday_settings: [{ link_only: false }], ...extra });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction(`getQueue().length>0`);
+    await page.evaluate(`S.staffRole='admin';setStaffTab('queue');S.queueView='bookings';S.sfSession='${SAT}';renderStaffQueue()`);
+    await expect(page.locator('#tab-queue .satc-panel .satc-li')).toHaveCount(4);
+  }
+  const watch = (page: import('@playwright/test').Page) => {
+    const writes: W[] = [];
+    page.on('request', (r) => { if (r.method() !== 'GET' && r.method() !== 'HEAD' && /saturday_code/.test(r.url())) writes.push({ m: r.method(), url: decodeURIComponent(r.url()), body: r.postDataJSON() }); });
+    return writes;
+  };
+  const open = async (page: import('@playwright/test').Page, all: boolean) => {
+    await page.locator('#tab-queue .satc-edit').click();
+    const dlg = page.locator('#confirm-modal .satc-dlg');
+    await expect(dlg.locator('#satc-title')).toContainText('Ride codes');
+    if (all) await dlg.locator('.satc-tab').filter({ hasText: 'All rides' }).click();
+    return dlg;
+  };
+
+  test('the rule gives the same moment as the database for every kind', async ({ page }) => {
+    await boot(page, '2099-01-07T12:00:00+03:00');
+    // the cases the migration's own function (_satcode_close_at) was run on: [kind, weekday, hour, minutes, date, ride start, closes]
+    const cases: [string | null, number | null, string | null, number | null, string | null, string | null, string | null][] = [
+      ['weekly', 4, '23:59', null, null, '2026-12-26T06:00:00+03:00', '2026-12-24T23:59:00+03:00'],
+      ['weekly', 4, '23:59:00', null, null, '2027-01-09T06:00:00+03:00', '2027-01-07T23:59:00+03:00'],
+      ['weekly', 5, '23:59', null, null, '2026-12-26T06:00:00+03:00', '2026-12-25T23:59:00+03:00'],
+      ['weekly', 6, '05:00', null, null, '2026-12-26T06:00:00+03:00', '2026-12-26T05:00:00+03:00'],
+      ['weekly', 6, '06:00', null, null, '2026-12-26T06:00:00+03:00', '2026-12-26T06:00:00+03:00'],
+      ['weekly', 6, '08:00', null, null, '2026-12-26T06:00:00+03:00', '2026-12-19T08:00:00+03:00'],
+      ['weekly', 0, '00:00', null, null, '2026-12-26T06:00:00+03:00', '2026-12-20T00:00:00+03:00'],
+      ['weekly', 4, '23:59', null, null, '2026-12-26T00:30:00+03:00', '2026-12-24T23:59:00+03:00'], // a ride just after midnight in Riyadh is still Friday in UTC
+      ['weekly', 4, '23:59', null, null, '2026-12-26T23:30:00+03:00', '2026-12-24T23:59:00+03:00'],
+      ['weekly', 4, '23:59', null, null, '2026-12-24T20:00:00+03:00', '2026-12-17T23:59:00+03:00'],
+      ['weekly', 4, '23:59', null, null, '2027-01-02T06:00:00+03:00', '2026-12-31T23:59:00+03:00'],
+      ['before', null, null, 2160, null, '2026-12-26T06:00:00+03:00', '2026-12-24T18:00:00+03:00'],
+      ['before', null, null, 1, null, '2026-12-26T06:00:00+03:00', '2026-12-26T05:59:00+03:00'],
+      ['before', null, null, 43200, null, '2026-12-26T06:00:00+03:00', '2026-11-26T06:00:00+03:00'],
+      ['at', null, null, null, '2027-01-31T23:59:00+03:00', '2026-12-26T06:00:00+03:00', '2027-01-31T23:59:00+03:00'],
+      ['at', null, null, null, '2027-01-31T23:59:00+03:00', null, '2027-01-31T23:59:00+03:00'],
+      [null, 4, '23:59', 60, '2027-01-31T23:59:00+03:00', '2026-12-26T06:00:00+03:00', null],
+      ['weekly', 4, '23:59', null, null, null, null],
+      ['weekly', null, '23:59', null, null, '2026-12-26T06:00:00+03:00', null],
+      ['monthly', 4, '23:59', 60, '2027-01-31T23:59:00+03:00', '2026-12-26T06:00:00+03:00', null],
+    ];
+    const got = await page.evaluate((cs) => cs.map(([m, d, tm, n, at, st]) => {
+      const v = (window as unknown as { _satcCutRule: (...a: unknown[]) => number | null })._satcCutRule(m, d, tm, n, at, st ? Date.parse(st) : NaN);
+      return v == null ? null : new Date(v).toISOString();
+    }), cases);
+    expect(got).toEqual(cases.map((c) => (c[6] ? new Date(c[6]).toISOString() : null)));
+    // this ride (Saturday 10 Jan 2099, 06:30): its start as the database reads it, and each code's closing on it
+    expect(await page.evaluate(`new Date(_satcStart('${SAT}')).toISOString()`)).toBe('2099-01-10T03:30:00.000Z');
+    expect(await page.evaluate(`S._satc.codes.map(c=>{const v=_satcCutAt(c,'${SAT}');return v==null?null:new Date(v).toISOString();})`)).toEqual(
+      ['2099-01-08T20:59:00.000Z', null, '2099-01-08T15:30:00.000Z', '2099-01-09T15:00:00.000Z']);
+  });
+
+  test('the panel says when each code closes on this ride, and marks one that has closed', async ({ page }) => {
+    await boot(page, '2099-01-07T12:00:00+03:00'); // Wednesday noon: nothing has closed yet
+    const items = page.locator('#tab-queue .satc-panel .satc-li');
+    await expect(items.nth(0).locator('.satc-cut')).toHaveText('Closes Thu 8 Jan, 23:59'); // every Thursday at 23:59, Saudi time
+    await expect(items.nth(0).locator('.satc-cut')).not.toHaveClass(/is-shut/);
+    await expect(items.nth(1).locator('.satc-cut')).toHaveCount(0); // a code that never closes says nothing
+    await expect(items.nth(2).locator('.satc-cut')).toHaveText('Closes Thu 8 Jan, 18:30'); // 36 hours before 06:30
+    await expect(items.nth(3).locator('.satc-cut')).toHaveText('Closes Fri 9 Jan, 18:00');
+    await page.clock.setFixedTime(new Date('2099-01-09T08:00:00+03:00')); // Friday morning
+    await page.evaluate(`renderStaffQueue()`);
+    await expect(items.nth(0).locator('.satc-cut')).toHaveText('Closed Thu 8 Jan, 23:59');
+    await expect(items.nth(0).locator('.satc-cut')).toHaveClass(/is-shut/);
+    await expect(items.nth(2).locator('.satc-cut')).toHaveText('Closed Thu 8 Jan, 18:30');
+    await expect(items.nth(3).locator('.satc-cut')).toHaveText('Closes Fri 9 Jan, 18:00');
+    await expect(items.nth(3).locator('.satc-cut')).not.toHaveClass(/is-shut/);
+  });
+
+  test('a ride\'s own closing time comes before the list\'s rule on the panel', async ({ page }) => {
+    await boot(page, '2099-01-09T08:00:00+03:00', { saturday_code_rides: [
+      { session_id: SAT, code: 'IMC', active: null, own_places: false, places: null, own_fee: false, fee: null, own_close: true, close_at: null }, // never closes here
+      { session_id: SAT, code: 'CLUB', active: null, own_places: false, places: null, own_fee: false, fee: null, own_close: true, close_at: '2099-01-09T04:00:00+00:00' }, // closed here at 07:00
+    ] });
+    const items = page.locator('#tab-queue .satc-panel .satc-li');
+    await expect(items.nth(0).locator('.satc-cut')).toHaveCount(0);
+    await expect(items.nth(1).locator('.satc-cut')).toHaveText('Closed Fri 9 Jan, 07:00');
+    await expect(items.nth(1).locator('.satc-cut')).toHaveClass(/is-shut/);
+  });
+
+  test('Edit codes, All rides: every week, before each ride, on a date, the switch and the notes', async ({ page }) => {
+    await boot(page, '2099-01-07T12:00:00+03:00');
+    const writes = watch(page);
+    const dlg = await open(page, true);
+    // IMC is on "Every week, Thursday 23:59" already, and the line under it says what that gives on this ride
+    const imc = dlg.locator('.satc-row[data-code="IMC"]');
+    await expect(imc.locator('.satc-cut-kind')).toHaveValue('weekly');
+    await expect(imc.locator('select[id$="-cd"]')).toHaveValue('4');
+    await expect(imc.locator('select[id$="-cd"] option:checked')).toHaveText('Thursday');
+    await expect(imc.locator('input[type=time]')).toHaveValue('23:59');
+    await expect(imc.locator('.satc-cut-say')).toHaveText('This ride: Closes Thu 8 Jan, 23:59');
+    // a typed hour renews that line without a redraw (the field keeps its focus), a weekday redraws
+    await imc.locator('input[type=time]').fill('20:00');
+    await expect(imc.locator('.satc-cut-say')).toHaveText('This ride: Closes Thu 8 Jan, 20:00');
+    await expect(imc.locator('input[type=time]')).toBeFocused();
+    await imc.locator('select[id$="-cd"]').selectOption('5');
+    await expect(imc.locator('.satc-cut-say')).toHaveText('This ride: Closes Fri 9 Jan, 20:00');
+    await imc.locator('input[id$="-cno"]').fill('  IMC bookings close   every Friday evening ');
+    await imc.locator('input[id$="-cna"]').fill('تُغلق حجوزات IMC مساء كل جمعة');
+    // CLUB never closes: no rule fields until a kind is picked, then 24 hours before by default
+    const club = dlg.locator('.satc-row[data-code="CLUB"]');
+    await expect(club.locator('.satc-cut-kind')).toHaveValue('');
+    await expect(club.locator('.satc-note')).toHaveCount(0);
+    await club.locator('.satc-cut-kind').selectOption('before');
+    await expect(club.locator('input[id$="-cn"]')).toHaveValue('24');
+    await expect(club.locator('select[id$="-cu"]')).toHaveValue('h');
+    await expect(club.locator('.satc-cut-say')).toHaveText('This ride: Closes Fri 9 Jan, 06:30');
+    await club.locator('input[id$="-cn"]').fill('');
+    await dlg.locator('.satc-save').click();
+    await expect(page.locator('.toast').last()).toContainText('Set when the code closes, or choose Never.');
+    expect(writes).toEqual([]);
+    await club.locator('input[id$="-cn"]').fill('3');
+    await club.locator('select[id$="-cu"]').selectOption('d');
+    await expect(club.locator('.satc-cut-say')).toHaveText('This ride: Closed Wed 7 Jan, 06:30'); // 06:30 this morning has passed
+    // EARLY (36 hours before) reads as 36 hours; it goes back to never
+    const early = dlg.locator('.satc-row[data-code="EARLY"]');
+    await expect(early.locator('input[id$="-cn"]')).toHaveValue('36');
+    await expect(early.locator('select[id$="-cu"]')).toHaveValue('h');
+    await early.locator('.satc-cut-kind').selectOption('');
+    await expect(early.locator('.satc-cut-say')).toHaveCount(0);
+    // ENDS closes on a date (shown in Saudi time), riders are not told the time; the time is moved and the switch put on
+    const ends = dlg.locator('.satc-row[data-code="ENDS"]');
+    await expect(ends.locator('input[type=datetime-local]')).toHaveValue('2099-01-09T18:00');
+    await expect(ends.locator('input[id$="-cs"]')).not.toBeChecked();
+    await expect(ends.locator('input[id$="-cno"]')).toHaveValue('See you next week');
+    await ends.locator('input[type=datetime-local]').fill('2099-01-09T21:45');
+    await ends.locator('input[id$="-cs"]').check();
+    await dlg.locator('.satc-save').click();
+    await expect.poll(() => writes.length).toBe(1);
+    expect(writes[0].m).toBe('POST');
+    expect(writes[0].url).toContain('on_conflict=code');
+    expect(writes[0].body).toEqual([
+      { code: 'IMC', name: 'IMC staff', places: 20, active: true, fee: null, logo: null, ...NOCUT, close_mode: 'weekly', close_dow: 5, close_time: '20:00', close_note: 'IMC bookings close every Friday evening', close_note_ar: 'تُغلق حجوزات IMC مساء كل جمعة' },
+      { code: 'CLUB', name: 'Club', places: null, active: true, fee: null, logo: null, ...NOCUT, close_mode: 'before', close_mins: 4320 },
+      { code: 'EARLY', name: 'Early', places: null, active: true, fee: null, logo: null, ...NOCUT },
+      { code: 'ENDS', name: 'Campaign', places: null, active: true, fee: null, logo: null, ...NOCUT, close_mode: 'at', close_at: '2099-01-09T18:45:00.000Z', close_note: 'See you next week' },
+    ]);
+  });
+
+  test('Edit codes: a code left as it is is not written, and a new code can carry its rule', async ({ page }) => {
+    await boot(page, '2099-01-07T12:00:00+03:00');
+    const writes = watch(page);
+    let dlg = await open(page, true);
+    await dlg.locator('.satc-save').click(); // nothing changed: the rule read from the database is the rule held
+    await expect(page.locator('#confirm-modal .satc-dlg')).toHaveCount(0);
+    expect(writes).toEqual([]);
+    dlg = await open(page, true);
+    await dlg.locator('.satc-add').click();
+    await dlg.locator('#satc-anc-0').fill('NEW27');
+    const nu = dlg.locator('.satc-row.satc-new');
+    await nu.locator('.satc-cut-kind').selectOption('weekly'); // Thursday 23:59 to start with
+    await expect(nu.locator('select[id$="-cd"]')).toHaveValue('4');
+    await expect(nu.locator('input[type=time]')).toHaveValue('23:59');
+    await expect(dlg.locator('#satc-anc-0')).toHaveValue('NEW27'); // the redraw kept what was typed
+    await dlg.locator('.satc-save').click();
+    await expect.poll(() => writes.length).toBe(1);
+    expect(writes[0].body).toEqual([{ code: 'NEW27', name: '', places: null, active: true, fee: null, logo: null, ...NOCUT, close_mode: 'weekly', close_dow: 4, close_time: '23:59' }]);
+  });
+
+  test('Edit codes, This ride: as the list, never, its own time, close it now, and back to the list', async ({ page }) => {
+    await boot(page, '2099-01-07T12:00:00+03:00', { saturday_code_rides: [
+      { session_id: SAT, code: 'ENDS', active: null, own_places: false, places: null, own_fee: false, fee: null, own_close: true, close_at: '2099-01-08T09:00:00+00:00' },
+    ] });
+    const writes = watch(page);
+    const dlg = await open(page, false);
+    const sel = (code: string) => dlg.locator(`.satc-row[data-code="${code}"] select[id^="satc-rc-"]`);
+    // the list's own time on this ride is said in "As the list"
+    await expect(sel('IMC')).toHaveValue('list');
+    await expect(sel('IMC').locator('option').first()).toHaveText('As the list (Thu 8 Jan, 23:59)');
+    await expect(sel('CLUB').locator('option').first()).toHaveText('As the list (Never)');
+    await expect(dlg.locator('.satc-row[data-code="IMC"] .satc-who .satc-cut')).toHaveText('Closes Thu 8 Jan, 23:59');
+    // IMC never closes on this ride; CLUB gets a time of its own; EARLY is closed this minute; ENDS goes back to the list
+    await sel('IMC').selectOption('never');
+    await expect(dlg.locator('.satc-row[data-code="IMC"] .satc-who .satc-cut')).toHaveCount(0);
+    await sel('CLUB').selectOption('at');
+    await dlg.locator('.satc-save').click(); // a time of its own with no time typed
+    await expect(page.locator('.toast').last()).toContainText('Set when the code closes, or choose Never.');
+    expect(writes).toEqual([]);
+    await dlg.locator('.satc-row[data-code="CLUB"] input[type=datetime-local]').fill('2099-01-09T20:15');
+    await sel('EARLY').selectOption('now');
+    await expect(dlg.locator('.satc-row[data-code="EARLY"] .satc-who .satc-cut')).toHaveText('Closed Wed 7 Jan, 12:00');
+    await expect(dlg.locator('.satc-row[data-code="EARLY"] .satc-who .satc-cut')).toHaveClass(/is-shut/);
+    await expect(sel('ENDS')).toHaveValue('at');
+    await expect(dlg.locator('.satc-row[data-code="ENDS"] input[type=datetime-local]')).toHaveValue('2099-01-08T12:00');
+    await sel('ENDS').selectOption('list');
+    await expect(dlg.locator('.satc-row[data-code="CLUB"] input[type=datetime-local]')).toHaveValue('2099-01-09T20:15'); // kept through the redraws
+    await dlg.locator('.satc-save').click();
+    await expect.poll(() => writes.length).toBe(2);
+    expect(writes[0].m).toBe('DELETE'); // ENDS has nothing of its own left on this ride
+    expect(writes[0].url).toContain(`saturday_code_rides?session_id=eq.${SAT}&code=in.(ENDS)`);
+    expect(writes[1].url).toContain('on_conflict=session_id,code');
+    expect(writes[1].body).toEqual([
+      { session_id: SAT, code: 'IMC', active: null, own_places: false, places: null, own_fee: false, fee: null, own_close: true, close_at: null },
+      { session_id: SAT, code: 'CLUB', active: null, own_places: false, places: null, own_fee: false, fee: null, own_close: true, close_at: '2099-01-09T17:15:00.000Z' },
+      { session_id: SAT, code: 'EARLY', active: null, own_places: false, places: null, own_fee: false, fee: null, own_close: true, close_at: '2099-01-07T09:00:00.000Z' },
+    ]);
+  });
+
+  test('the words are in Arabic too, and the day and hour follow the language', async ({ page }) => {
+    await boot(page, '2099-01-07T12:00:00+03:00');
+    await page.evaluate(`setLang('ar')`);
+    await page.waitForFunction(`_langLoaded('ar')`);
+    await page.evaluate(`renderStaffQueue()`);
+    const cut = page.locator('#tab-queue .satc-panel .satc-li').nth(0).locator('.satc-cut');
+    await expect(cut).toContainText('يُغلق');
+    await expect(cut).toContainText('11:59');
+  });
+});
+

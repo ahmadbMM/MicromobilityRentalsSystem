@@ -7700,3 +7700,47 @@ what we agreed on previously".
 - **Payroll** (T15, `_tpy*`, Part-timers): a month (default this one), rows per place -> person: hours, amount, paid,
   unpaid from part_timer_shifts; volunteers hours only from `volunteer_hours` of their linked rider accounts (one read a
   month). Totals per place and overall; Download = CSV (`payroll-YYYY-MM.csv`). Spec `tests/team-round-b.spec.ts`.
+
+## When a Saturday ride code closes (2026-12-24, migration 20261224190000)
+The user: "for saturday social ride codes add a date and time to close certain codes add a lot of customizability for
+them, i want imc code to close every thursday on 11:59 p.m."
+- **What closing means.** A closed code is still a right code: it books nothing more on that ride at
+  micromobility.sa/saturday, which says so. Bookings already made stay, and staff adds are untouched (staff may write a
+  ride code at any time). It closes per ride: "every Thursday at 23:59" closes this Saturday's ride on its Thursday and
+  leaves the Saturday after open until its own Thursday.
+- **The list's rule** (`saturday_codes`): `close_mode` null = never; `weekly` = the last `close_dow` (0 Sunday .. 6
+  Saturday) at `close_time`, Riyadh's clock, at or before the ride starts; `before` = `close_mins` minutes before the
+  ride starts (1 minute to 30 days); `at` = `close_at`, on every ride. `close_show` (on by default) tells riders the
+  time; `close_note` / `close_note_ar` are staff's own words the page adds once the code has closed. The check
+  `saturday_codes_close` keeps a kind with its own fields.
+- **A ride's own time** (`saturday_code_rides`): `own_close` true and `close_at` (null = the code never closes on this
+  ride), as `own_places` / `own_fee`; `staff_move_session` carries the row with the ride.
+- **The database decides.** `_satcode_closes(ride, code)` (definer, no client execute) reads the ride's own time, else
+  the rule through `_satcode_close_at(mode, dow, time, mins, at, starts)` (the arithmetic alone; the start is
+  `_session_window`'s). `saturday_rides` gives `code_closed`, `code_closes_at` (null when it never closes or staff hid
+  the time), `code_close_note`, `code_close_note_ar` (once closed), and `code_open` is false on a closed ride;
+  `saturday_book` answers `refused = 'CODE_CLOSED'` as a row, as `CODE_USED_UP` is, so the meter of wrong codes never
+  counts a right code. Closed wins over used up.
+- **Staff** (Bookings and the Saturday ride section, the Ride codes panel): each code's line says "Closes Thu 24 Dec,
+  23:59" or, in red, "Closed ..." (`_satcCutAt`, `_satcCutTxt`, `.satc-cut.is-shut`). `_satcCutRule` is the same
+  arithmetic as the database's, on Riyadh's clock (UTC+3), and `_satcStart` reads a ride's start as `_session_window`
+  does (the first hour of `bike_slots._time`, 09:00 without one): change one side and the other with it;
+  `tests/saturday-codes.spec.ts` runs the cases the migration's function was run on.
+- **Edit codes.** All rides: Closes (Never / Every week: day and hour / Before each ride: a number and minutes, hours
+  or days / On a date), then, for a code that closes, "Show riders the closing time" and the two notes; the line under
+  them says what the rule gives on the ride the dialog was opened from. This ride: "Closes on this ride" (As the list,
+  with the list's time on this ride / Never / At its own time / Close it now, which writes this minute). Times are
+  typed and shown in Saudi time (`_satcLocal`, `_satcIso`). Every code row sent carries all eight `close_*` columns, so
+  the rows of one upsert have the same columns (`_satcCutRow`; a kind keeps only its own fields); a code whose rule did
+  not change is not written. A new code can be given its rule as it is added (Thursday 23:59 and 24 hours are only the
+  fields' starting values).
+- **The dialog is a part** (`STAFF_PARTS.ridecodes=['_satcOpen']`, `staff-parts/ridecodes.js`, words `satcCut*` and the
+  dialog's in `lang/staff-ridecodes-<code>.json`): `_satcOpen`, `_satcPaint`, `_satcSave` and what only they reach left
+  the desk core (429.5 -> 426.1 KB locally); the panel, `_satcOn`, the names and the closing arithmetic stay in it.
+  Never call one of the dialog's functions from core code (it would bring the whole dialog back).
+- **No code in the repo.** A ride code is a ticket and both repos are public: IMC's rule was set by hand on production,
+  and the migration names no code.
+- **Website.** mm-platform `forms/saturday`: the closed words under the code box, the two lines under the steps' title
+  ("This code has closed for {closed}. You are booking {ride}.", "Booking with this code closes {when}."),
+  `CODE_CLOSED` at the last step, in its sixteen languages (its README).
+

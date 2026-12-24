@@ -13266,6 +13266,17 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.
 #confirm-modal .satc-dlg .satc-row input[type=text],#confirm-modal .satc-dlg .satc-row input[type=number]{width:140px;max-width:100%;height:var(--sf-ctl-size,38px);padding:0 8px;}
 #confirm-modal .satc-dlg .satc-row select,#confirm-modal .satc-dlg .satc-row .satc-sw,#confirm-modal .satc-dlg .satc-del{height:var(--sf-ctl-size,38px);}
 #confirm-modal .satc-dlg .satc-code-in{font-family:var(--mono,ui-monospace,monospace);}
+/* When a code closes (2026-12-24, _satcCutTxt): said on the code's line, on the Ride codes panel and in the dialog, and red
+   once it has closed. In the dialog the rule's fields sit in the code's row; the notes take the width that is left, and the
+   line under them says what the rule gives on the ride the dialog was opened from. */
+.satc-cut{white-space:nowrap;}
+.satc-cut.is-shut{color:var(--red);font-weight:600;}
+#confirm-modal .satc-dlg .satc-row input[type=time],#confirm-modal .satc-dlg .satc-row input[type=datetime-local]{max-width:100%;height:var(--sf-ctl-size,38px);padding:0 8px;}
+#confirm-modal .satc-dlg .satc-cut-box{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;min-width:0;}
+#confirm-modal .satc-dlg .satc-row .satc-note{flex:1 1 220px;min-width:0;}
+#confirm-modal .satc-dlg .satc-row .satc-note input[type=text]{width:100%;}
+#confirm-modal .satc-dlg .satc-cut-say{flex:1 1 100%;font-size:var(--sf-fs-xs);color:var(--muted);}
+#confirm-modal .satc-dlg .satc-cut-say:empty{display:none;}
 :is(#tab-queue,#tab-waitlist) .ptn-code-del,:is(#tab-queue,#tab-waitlist) .ptn-code-add{height:32px;border-radius:0;}
 
 /* ════════════════════════════════════════════════════════════════════════
