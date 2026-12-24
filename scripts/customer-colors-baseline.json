@@ -86,5 +86,15 @@
   "body:not(.view-staff) .bfp-h { color: var(--go,#077a4b) }",
   "body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp { border-color: var(--neon,#3fc28a) }",
   "body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp-h { color: var(--neon,#3fc28a) }",
-  "body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp-nm { color: var(--night-ink,#fff) }"
+  "body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp-nm { color: var(--night-ink,#fff) }",
+  "body:not(.view-staff) :is(.bu-reg,.bu-gate) .defe-reg-yn .toggle-btn.active { color: #fff }",
+  "body:not(.view-staff) :is(.bu-reg,.bu-gate) .defe-reg-yn .toggle-btn.active::before { background: #FFD9BF }",
+  "body:not(.view-staff) :is(.defe-reg,#race-gate) .bu-reg-link { color: #fff }",
+  "body:not(.view-staff) :is(.defe-reg,#race-gate) .bu-reg-link:hover { color: #fff }",
+  "body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-rm10k,body:not(.view-staff) .land-today.tk-th.th-rm10k { background: radial-gradient(120% 60% at 100% 100%,rgba(255,94,0,.16) 0%,rgba(255,184,28,.1) 38%,rgba(255,255,255,0) 66%) #fff }",
+  "body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-rm10k,body:not(.view-staff) .land-today.tk-th.th-rm10k { border: 1px solid rgba(197,72,0,.32) }",
+  "html[dir=\"rtl\"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-rm10k,html[dir=\"rtl\"] body:not(.view-staff) .land-today.tk-th.th-rm10k { background: radial-gradient(120% 60% at 0% 100%,rgba(255,94,0,.16) 0%,rgba(255,184,28,.1) 38%,rgba(255,255,255,0) 66%) #fff }",
+  "body:not(.view-staff) .svy-card.svy-feat { color: #fff }",
+  "body:not(.view-staff) .svy-card.svy-feat { background: #15803d }",
+  "body:not(.view-staff) .svy-card.svy-feat { background: linear-gradient(135deg,color-mix(in srgb,var(--svy-acc,#16a34a) 80%,#000),color-mix(in srgb,var(--svy-acc,#16a34a) 56%,#000)) }"
 ]

@@ -40,6 +40,14 @@ const ART = {
   defe(){ return `<defs><pattern id='k' width='14' height='13' patternUnits='userSpaceOnUse'><path d='M1.5 2l5.5 8 5.5-8' fill='none' stroke='#A22B63' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></pattern></defs><rect width='360' height='72' fill='#FBEAF2'/><rect width='360' height='72' fill='url(#k)' opacity='.3'/><rect y='13' width='360' height='13' fill='url(#k)'/><rect y='52' width='360' height='13' fill='url(#k)'/>`; },
   ktri(){ let s='',x=196;for(const c of['#1565B4','#16A34A','#F59E0B']){s+=`<path d='M${x+33} 0h28L${x+28} 72H${x}z' fill='${c}'/>`;x+=36}return bg('#F8FAFC','#EEF2F7')+s; },
   jcc(){ return bg('#0B1B3F','#13295C')+`<g transform='translate(52 68) rotate(-90) scale(1.62)' fill='none' stroke-linejoin='round'><path d='${TRACK}' stroke='#60A5FA' stroke-opacity='.35' stroke-width='5'/><path d='${TRACK}' stroke='#fff' stroke-width='1.5'/><circle cx='12.9' cy='71.4' r='2.4' fill='#FACC15'/></g>`; },
+  // The Riyadh Marathon Build Up Race in Jeddah (2026-12-24): the heat of the race's poster, red into its orange into yellow,
+  // blurred by the runners going by, and the 10 km route along the water as a white line from its start. The route keeps to
+  // the band's upper half and short of its far corner: the name (a long one) sits under it and the card's tick beside it.
+  rmb(){ const r=rng('rm10k'); let a='',b='';
+    for(let i=0;i<9;i++)a+=`M${f(96+r()*150)} ${f(5+r()*62)}h${f(26+r()*84)}`;
+    for(let i=0;i<7;i++)b+=`M${f(60+r()*200)} ${f(5+r()*62)}h${f(18+r()*60)}`;
+    const loop='M204 40C226 44 250 35 274 38S312 41 318 30S304 15 282 17S238 22 220 16S197 15 196 27S198 39 204 40Z';
+    return `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#B3200F'/><stop offset='.52' stop-color='#FF5E00'/><stop offset='1' stop-color='#FFB81C'/></linearGradient></defs><rect width='360' height='72' fill='url(#g)'/><g fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='${a}' stroke='#33312F' stroke-opacity='.3' stroke-width='5'/><path d='${b}' stroke='#fff' stroke-opacity='.34' stroke-width='1.6'/><path d='${loop}' stroke='#fff' stroke-opacity='.3' stroke-width='7'/><path d='${loop}' stroke='#fff' stroke-width='2.2'/></g><circle cx='204' cy='40' r='4.2' fill='#33312F' stroke='#fff' stroke-width='1.6'/>`; },
   race(){ const w=(y,a,ph)=>{let d=`M0 ${y}`;for(let x=0;x<360;x+=60)d+=`q15 ${-a} 30 0t30 0`;return d};
     return bg('#02162D','#05274F')+`<g fill='none' stroke='#00FFCA'><path d='${w(22,5)}' stroke-opacity='.3'/><path d='${w(34,7)}' stroke-opacity='.5'/><path d='${w(46,9)}' stroke-opacity='.75' stroke-width='1.4'/><path d='${w(58,11)}' stroke='#00FFFF' stroke-width='1.8'/></g><path d='M296 0h40l-30 72h-40z' fill='#00FFCA' opacity='.9'/>`; },
 };
@@ -65,9 +73,10 @@ const K = [
   ['ktri','ktri','#1565B4','#E6F0FB','linear-gradient(to right,#1565B4 0 33.4%,#16A34A 33.4% 66.7%,#F59E0B 66.7%)'],
   ['jcc','jcc','#1E3A8A','#E8ECF7','linear-gradient(to right,#0B1B3F,#1E3A8A)'],
   ['race','t100r','#02162D','#E6FFFA','linear-gradient(to right,#02162D 0 70%,#00FFCA 70%)'],
+  ['rmb','rm10k','#C54800','#FFF1D6','linear-gradient(to right,#B3200F,#FF5E00 55%,#FFB81C)'],
 ];
 // the band on a card: the colour its name's veil fades from, the ink of the name on it, and how the name is set (it = leaning forward; the rider app sets no capitals, so up says nothing yet)
-const ON = {'fri': ['#C2410C', '#FFFFFF', 'it'], 'sat': ['#077A4B', '#FFFFFF', ''], 'wed': ['#0B1F3F', '#FFFFFF', 'up'], 'pool': ['#0D7D8F', '#FFFFFF', 'up'], 'prep': ['#134E4A', '#FFFFFF', 'up'], 'yoga': ['#F5ECF7', '#40204F', ''], 'farm': ['#1C1410', '#FFFFFF', ''], 'paint': ['#FFFFFF', '#1F1F1F', 'up'], 'blood': ['#FFFFFF', '#4C0519', ''], 'bus': ['#EEF5FC', '#0B2F57', ''], 'pm': ['#111111', '#FFFFFF', 'up'], 'snd': ['#03301C', '#FFFFFF', 'up'], 'run': ['#C2416E', '#FFFFFF', 'up'], 'vl': ['#0D0D0D', '#FFFFFF', 'it'], 'defe': ['#FBEAF2', '#4A1230', ''], 'ktri': ['#F8FAFC', '#0B2F57', 'up'], 'jcc': ['#0B1B3F', '#FFFFFF', 'up'], 'race': ['#02162D', '#FFFFFF', 'up']};
+const ON = {'fri': ['#C2410C', '#FFFFFF', 'it'], 'sat': ['#077A4B', '#FFFFFF', ''], 'wed': ['#0B1F3F', '#FFFFFF', 'up'], 'pool': ['#0D7D8F', '#FFFFFF', 'up'], 'prep': ['#134E4A', '#FFFFFF', 'up'], 'yoga': ['#F5ECF7', '#40204F', ''], 'farm': ['#1C1410', '#FFFFFF', ''], 'paint': ['#FFFFFF', '#1F1F1F', 'up'], 'blood': ['#FFFFFF', '#4C0519', ''], 'bus': ['#EEF5FC', '#0B2F57', ''], 'pm': ['#111111', '#FFFFFF', 'up'], 'snd': ['#03301C', '#FFFFFF', 'up'], 'run': ['#C2416E', '#FFFFFF', 'up'], 'vl': ['#0D0D0D', '#FFFFFF', 'it'], 'defe': ['#FBEAF2', '#4A1230', ''], 'ktri': ['#F8FAFC', '#0B2F57', 'up'], 'jcc': ['#0B1B3F', '#FFFFFF', 'up'], 'race': ['#02162D', '#FFFFFF', 'up'], 'rmb': ['#B3200F', '#FFFFFF', '']};
 let tok='',arts='',maps='',sizes=[];
 for(const [n,cls,k,tint,motif] of K){
   if(k){const kk=darken(k,'#FFFFFF'),ink=darken(kk,tint);tok+=`  --k-${n}:${kk}; --k-${n}-tint:${tint}; --k-${n}-ink:${ink};\n`}

@@ -14,6 +14,18 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 with expected(fname, want_definer, note) as (values
   -- Definer: reaches past the caller's RLS, or calls a locked-down helper.
+  ('staff_clock_me', true, 'work check-in: the signed-in account''s own state (listed, place, open stretch, its hours); reads part_timers and part_timer_clock past RLS, for any staff account also outside its access hours (20261224230000)'),
+  ('staff_clock_in', true, 'work check-in: the person''s own check-in, the distance measured here; writes part_timer_clock (20261224230000)'),
+  ('staff_clock_out', true, 'work check-in: the person''s own check-out; closes the stretch through _pt_clock_close (20261224230000)'),
+  ('staff_clock_undo', true, 'work check-in: takes back the person''s own check-in in its first 10 minutes (20261224230000)'),
+  ('staff_clock_close', true, 'work check-in: an admin enters the time a person left; is_admin() (20261224230000)'),
+  ('staff_clock_void', true, 'work check-in: an admin drops an open stretch; is_admin() (20261224230000)'),
+  ('staff_clock_settle', true, 'work check-in: an admin adds a volunteer''s counted hours once a rider account is linked; is_admin() (20261224230000)'),
+  ('_pt_clock_close', true, 'work check-in: counts a stretch''s hours and writes part_timer_shifts or volunteer_hours; no client execute (20261224230000)'),
+  ('_pt_clock_vol', true, 'work check-in: a volunteer''s hours onto the linked rider account, calling the locked _vol_* helpers; no client execute (20261224230000)'),
+  ('_pt_clock_session', true, 'work check-in: reads sessions for the ride a stretch overlaps; no client execute (20261224230000)'),
+  ('_pt_clock_hours', false, 'work check-in: the rounding, every started hour a full one; reads no table (20261224230000)'),
+  ('_pt_clock_dist', false, 'work check-in: metres between two points; reads no table (20261224230000)'),
   ('survey_public', true, 'surveys: the featured live survey''s card for anyone (no questions), or a closed survey''s result note; surveys is staff-only (20261208100000)'),
   ('customer_survey_mine', true, 'surveys: where the account stands on the featured survey; token-checked (20261208100000)'),
   ('customer_survey', true, 'surveys: the questionnaire of the account''s version and its answers; token-checked (20261208100000)'),
@@ -558,6 +570,7 @@ with expected(fname, want_definer, note) as (values
   ('customer_set_emergency',    true,  'writes the caller''s own emergency contact; token-checked'),
   ('customer_set_emergency2',   true,  'writes the caller''s own second emergency contact (20261007150000); token-checked'),
   ('_run_entry_guard',          true,  'trigger: reads the session and the customer (RLS) to hold a runner''s row to the run''s rules'),
+  ('_rm10k_run_guard',          true,  'trigger: reads the session and the customer (RLS) to hold a runner''s row on the Riyadh Marathon Build Up Race to its rules; no client execute (20261224200000)'),
   ('_farm_waiver_guard',        true,  'trigger: reads the session (RLS) to hold a farm night''s place to the farm waiver (20261114160000)'),
   -- Men only, women only or mixed (20261027150000)
   ('_gender_entry_guard',       true,  'trigger: reads the session and the customer (RLS) to hold a booking to a men-only or women-only session'),

@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-9d9d8a929c';
+const CACHE = 'mmcq-200a780bf9';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -22,18 +22,18 @@ const shellPage = (p) => p === '/' || p === '/index.html' || (APP_ROUTE.test(p) 
 // The staff half of the app rides in the shell on every host but the live customer one, so the
 // desk opens offline and after a deploy the new file is already on the device; its own hash is in
 // the name (the build stamps it), so a new build is a new entry and the old one just ages out.
-const STAFF_JS = './staff.js?v=4e886f7ec7';
+const STAFF_JS = './staff.js?v=4ffa6248dc';
 // The page's own script and stylesheet (2026-10-01: out of the page into files named by their hash).
 // The shell cannot open offline without them. styles.css is the whole stylesheet the staff loader
 // adds over app.css, so it rides with staff.js.
 // The staff half's parts (staff-parts/, 2026-10-01): the build stamps the list, each by its hash.
-const STAFF_PARTS = ["./staff-parts/analytics.js?v=8e8b9e51fc","./staff-parts/community.js?v=6f2b1dde7f","./staff-parts/bikes.js?v=d558ac6113","./staff-parts/cashier.js?v=33e74aacf3","./staff-parts/catalog.js?v=781abdb1f6","./staff-parts/inventory.js?v=cfc978825b","./staff-parts/website.js?v=0ce27bec6f","./staff-parts/history.js?v=91850ea735","./staff-parts/wallet.js?v=1aeda601e8","./staff-parts/workshop.js?v=b9e71c5886","./staff-parts/ambassadors.js?v=44f2ab56e9","./staff-parts/messages.js?v=1692f2df1d","./staff-parts/volunteers.js?v=15bb9e3c0e","./staff-parts/vendors.js?v=e8dbbf2acd","./staff-parts/sessions.js?v=56d68da518","./staff-parts/lockers.js?v=861c8cac5c","./staff-parts/ask.js?v=a729005bcc","./staff-parts/chat.js?v=dc9851a20c","./staff-parts/ridecodes.js?v=0975a568ae","./staff-parts/codeacc.js?v=6d49b62ed1","./staff-parts/bikeprice.js?v=ab05622411","./staff-parts/satride.js?v=f6afe95c63","./staff-parts/surveys.js?v=b8a83e62c0","./staff-parts/merch.js?v=c8eef376d2","./staff-parts/custombike.js?v=0524bb9f96","./staff-parts/care.js?v=cf0c535c6a","./staff-parts/cx.js?v=e997455b89","./staff-parts/forgotpw.js?v=c3a2c89714","./staff-parts/safety.js?v=ba5fba2d06","./staff-parts/testimonials.js?v=d13b1c51c5","./staff-parts/market.js?v=373248d01b","./staff-parts/store.js?v=5d6e0e7b41","./staff-parts/sela.js?v=a476ff7fcd","./staff-parts/vlap.js?v=75e6f1127a","./staff-parts/imports.js?v=16844da5df","./staff-parts/team.js?v=a59e23578e","./staff-parts/settings.js?v=a399643afa","./staff-parts/fleet.js?v=c538b04b76","./staff-parts/money.js?v=5c29be479f","./staff-parts/desk.js?v=98a61049d7","./staff-parts/deskq.js?v=0b83e60fd5","./staff-parts/kiosk.js?v=35cfeda60f","./staff-parts/deposits.js?v=241c38710b","./staff-parts/remind.js?v=2278cfdd4d","./staff-parts/announce.js?v=aac17de8c1","./staff-parts/peopleapps.js?v=3c8d668ca7","./staff-parts/peoplemore.js?v=b1ce987f76","./staff-parts/sessreport.js?v=0e262d4529","./staff-parts/reports.js?v=18109a4674","./staff-parts/door.js?v=a9055afdb0","./staff-parts/measure.js?v=c2731449db"];
+const STAFF_PARTS = ["./staff-parts/analytics.js?v=6c878aeb63","./staff-parts/community.js?v=6f2b1dde7f","./staff-parts/bikes.js?v=d558ac6113","./staff-parts/cashier.js?v=33e74aacf3","./staff-parts/catalog.js?v=781abdb1f6","./staff-parts/inventory.js?v=cfc978825b","./staff-parts/website.js?v=0ce27bec6f","./staff-parts/history.js?v=91850ea735","./staff-parts/wallet.js?v=1aeda601e8","./staff-parts/workshop.js?v=b9e71c5886","./staff-parts/ambassadors.js?v=44f2ab56e9","./staff-parts/messages.js?v=1692f2df1d","./staff-parts/volunteers.js?v=15bb9e3c0e","./staff-parts/vendors.js?v=e8dbbf2acd","./staff-parts/sessions.js?v=dd60a76e71","./staff-parts/lockers.js?v=861c8cac5c","./staff-parts/ask.js?v=a729005bcc","./staff-parts/chat.js?v=dc9851a20c","./staff-parts/ridecodes.js?v=0975a568ae","./staff-parts/codeacc.js?v=6d49b62ed1","./staff-parts/bikeprice.js?v=ab05622411","./staff-parts/satride.js?v=9d212b08b8","./staff-parts/surveys.js?v=64b07885d3","./staff-parts/merch.js?v=c8eef376d2","./staff-parts/custombike.js?v=0524bb9f96","./staff-parts/care.js?v=cf0c535c6a","./staff-parts/cx.js?v=e997455b89","./staff-parts/forgotpw.js?v=c3a2c89714","./staff-parts/safety.js?v=ba5fba2d06","./staff-parts/testimonials.js?v=d13b1c51c5","./staff-parts/market.js?v=373248d01b","./staff-parts/store.js?v=5d6e0e7b41","./staff-parts/sela.js?v=a476ff7fcd","./staff-parts/vlap.js?v=75e6f1127a","./staff-parts/imports.js?v=16844da5df","./staff-parts/team.js?v=ea97a578c2","./staff-parts/settings.js?v=a719d7b243","./staff-parts/fleet.js?v=c538b04b76","./staff-parts/money.js?v=5c29be479f","./staff-parts/desk.js?v=bf6434800f","./staff-parts/deskq.js?v=b7f64bb9c8","./staff-parts/kiosk.js?v=35cfeda60f","./staff-parts/deposits.js?v=241c38710b","./staff-parts/remind.js?v=2278cfdd4d","./staff-parts/announce.js?v=ea5fe615ed","./staff-parts/peopleapps.js?v=3c8d668ca7","./staff-parts/peoplemore.js?v=b1ce987f76","./staff-parts/sessreport.js?v=89ca92bd7c","./staff-parts/reports.js?v=18109a4674","./staff-parts/door.js?v=a9055afdb0","./staff-parts/measure.js?v=c2731449db"];
 // The rider parts (rider-parts/, 2026-12-08): each one-off event's booking step, ticket block and skin, out of
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
-const RIDER_PARTS = ["./rider-parts/blood.js?v=daffb0a1d3","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=e3757192a9","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=75ef3ccca1","./rider-parts/ktri.css?v=2da9e827f1","./rider-parts/ktbus.js?v=d14b7e3ff4","./rider-parts/more.js?v=4e524efbfb","./rider-parts/more.css?v=3715e43168","./rider-parts/snd.css?v=6e26415abd","./rider-parts/selfci.js?v=81ba3ea5c6","./rider-parts/privacy.js?v=063fa260df"];
-const APP_JS = './app.js?v=274dc4d77c';
-const APP_CSS = './app.css?v=7fd3758177';
+const RIDER_PARTS = ["./rider-parts/blood.js?v=daffb0a1d3","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=0a8c4d1636","./rider-parts/race.js?v=eaff6fafc8","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=f2d739a8c5","./rider-parts/ktri.css?v=17cd4fa826","./rider-parts/ktbus.js?v=d14b7e3ff4","./rider-parts/more.js?v=4e524efbfb","./rider-parts/more.css?v=3715e43168","./rider-parts/snd.css?v=6e26415abd","./rider-parts/selfci.js?v=e222310764","./rider-parts/privacy.js?v=063fa260df"];
+const APP_JS = './app.js?v=e731af72dd';
+const APP_CSS = './app.css?v=38390bd3dd';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
@@ -41,8 +41,8 @@ const SHELL = [
   ...RIDER_PARTS,
   // The Arabic words (2026-12-08): most riders read Arabic, and the page could not say a word of it offline
   // until the pack had been fetched once. Named by its hash, which the build stamps.
-  './lang/ar.json?v=488bb1a19e',
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=b32d8a6274']),
+  './lang/ar.json?v=faed2b8acb',
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=f371aeef85']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
   ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js']),
@@ -131,20 +131,9 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     // Everything but this version's cache goes, including the old 'mmcq-img' photo cache (see the
     // note at the end of the fetch handler), once what is named by its version has been carried over.
-    // An update is only one whose shell names other files than this version's (full review 2026-12-22): after a deploy
-    // the old worker's refresh has already stored the new shell and the page has reloaded into it, so the new worker's
-    // activation found an older cache and announced the same build again.
     carryOver().then(() => caches.keys()).then((keys) => {
-      const olds = keys.filter((k) => k !== CACHE && k !== 'mmcq-img' && k.startsWith('mmcq-'));
-      const names = (r) => (r ? r.text().then((h) => [...new Set(h.match(/\/[\w./-]+\?v=[a-f0-9]{10}/g) || [])].sort().join(' ')) : Promise.resolve(null));
-      return caches.open(CACHE).then((c) => c.match(SHELL_KEY)).then(names).then((mine) => Promise.all(olds.map((k) =>
-        caches.open(k).then((o) => o.match(SHELL_KEY)).then(names).then((theirs) => !mine || !theirs || theirs !== mine, () => true))))
-        .catch(() => olds.map(() => true))
-        .then((diff) => {
-          updated = diff.some(Boolean);
-          // The Community tab's report photo (member-hub.js _hubImgDisk) is the app's own, one picture: it stays.
-          return Promise.all(keys.filter((k) => k !== CACHE && k !== 'cq-hub-img').map((k) => caches.delete(k)));
-        });
+      updated = keys.some((k) => k !== CACHE && k !== 'mmcq-img' && k.startsWith('mmcq-'));
+      return Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
     })
       // Evict the poisoned shell entry left by earlier versions. The cache NAME is a hash of
       // the files the site ships (scripts/build-html.mjs), so a worker-only fix does not
@@ -178,14 +167,10 @@ function navSafe(res) {
 // the parts staff.js names (STAFF_PARTS_V). Only app.js/app.css were kept, so a later deploy handed the stored
 // app.js NEWER staff code, and offline the staff half did not load (bug hunt 2026-10-28). A rider's phone,
 // which never loaded staff.js, is not made to download it.
-// It answers whether every file was kept (full review 2026-12-22): a new shell is stored only then, so a phone that lost
-// signal halfway keeps the old shell, whose files it holds, and the next navigation tries again.
 function pageFiles(cache, res) {
-  let whole = true;
   const keep = (u) => {
     const req = new Request('.' + u);
-    return cache.match(req).then((hit) => hit || fetch(req).then((r) => (r.ok ? cache.put(req, r.clone()).then(() => r) : null)))
-      .then((r) => { if (!r) whole = false; return r; }, () => { whole = false; return null; });
+    return cache.match(req).then((hit) => hit || fetch(req).then((r) => (r.ok ? cache.put(req, r.clone()).then(() => r) : null)));
   };
   const parts = (r) => r.clone().text().then((sj) => {
     const m = sj.match(/STAFF_PARTS_V=(\{[^}]*\})/);
@@ -194,24 +179,23 @@ function pageFiles(cache, res) {
     return Promise.all(Object.keys(v).filter((n) => /^[a-z-]+$/.test(n) && /^[a-f0-9]{10}$/.test(String(v[n]))).map((n) => keep(`/staff-parts/${n}.js?v=${v[n]}`)));
   });
   // The rider parts the stored app.js names (RIDER_PARTS_V: {name:[hash of the .js, hash of the .css]}), kept on every device.
-  // app.js is read as text once and handed to both (full review 2026-12-22)
-  const riderParts = (js) => {
+  const riderParts = (r) => r.clone().text().then((js) => {
     const m = js.match(/RIDER_PARTS_V=(\{[^}]*\})/);
     let v = {};
     try { v = m ? JSON.parse(m[1]) : {}; } catch (_) { v = {}; }
     const ok = (h) => /^[a-f0-9]{10}$/.test(String(h));
     return Promise.all(Object.keys(v).filter((n) => /^[a-z-]+$/.test(n) && Array.isArray(v[n])).flatMap((n) => [ok(v[n][0]) ? keep(`/rider-parts/${n}.js?v=${v[n][0]}`) : null, ok(v[n][1]) ? keep(`/rider-parts/${n}.css?v=${v[n][1]}`) : null]));
-  };
-  const staffJs = (js) => {
+  });
+  const staffJs = (r) => r.clone().text().then((js) => {
     const m = js.match(/\/staff\.js\?v=[a-f0-9]{10}/);
     return m ? keep(m[0]).then((sr) => (sr ? parts(sr) : null)) : null;
-  };
+  });
   const staffDevice = /^staff\./i.test(self.location.hostname) ? Promise.resolve(true)
     : cache.keys().then((ks) => ks.some((k) => /\/staff\.js\?v=/.test(k.url)), () => false);
   return Promise.all([res.text(), staffDevice]).then(([html, staff]) => Promise.all(
     [...new Set(html.match(staff ? /\/(?:app\.js|app\.css|styles\.css)\?v=[a-f0-9]{10}/g : /\/(?:app\.js|app\.css)\?v=[a-f0-9]{10}/g) || [])].map((u) =>
-      keep(u).then((r) => (r && /^\/app\.js\?/.test(u) ? r.clone().text().then((js) => Promise.all([riderParts(js), staff ? staffJs(js) : null])) : null)))
-  )).then(() => whole, () => false);
+      keep(u).then((r) => (r && /^\/app\.js\?/.test(u) ? Promise.all([riderParts(r), staff ? staffJs(r) : null]) : null)))
+  )).catch(() => {});
 }
 
 self.addEventListener('fetch', (e) => {
@@ -268,14 +252,9 @@ self.addEventListener('fetch', (e) => {
             const oldTag = cached && cached.headers.get('etag');
             const changed = !!cached && (!newTag || !oldTag || newTag !== oldTag);
             const page = safe.clone();
-            // The files a page names are fetched only for a new shell (full review 2026-12-22: every navigation read
-            // app.js and staff.js through as text). A changed shell is stored, and announced, only once all its files
-            // are kept; a first one is stored whatever happens, as there is no older one to keep.
-            stored = caches.open(CACHE).then((c) => (!cached ? c.put(SHELL_KEY, copy).then(() => pageFiles(c, page))
-              : !changed ? c.put(SHELL_KEY, copy)
-              : pageFiles(c, page).then((whole) => whole && c.put(SHELL_KEY, copy).then(() => {
-                self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((w) => w.postMessage({ type: 'shell-updated' })));
-              }))));
+            stored = caches.open(CACHE).then((c) => c.put(SHELL_KEY, copy).then(() => pageFiles(c, page))).then(() => {
+              if (changed) self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'shell-updated' })));
+            });
           }
           return safe;
         });
@@ -310,9 +289,6 @@ self.addEventListener('fetch', (e) => {
   // translation packs and city lists are asked for by their own content hash.
   // The Pages Functions are never cached: an answer from /api is about now, not about this version.
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
-  // The collection-area TVs' page (display.html) asks for its script and its look with no version mark: never kept here,
-  // so a browser that also opened the app runs the deploy's display.js and display.css at once (full review 2026-12-22 disp0-5).
-  if (url.origin === self.location.origin && (url.pathname === '/display.js' || url.pathname === '/display.css')) return;
   if (url.origin === self.location.origin) {
     // Anything else is asked of the server again (a 304 when it has not changed), for the same
     // reason as at install: this copy is kept for the life of the cache.

@@ -2506,6 +2506,51 @@ location JCC. It is a date INSIDE MicroMobility Experiences (`_evMatch` communit
   ONE_PER_SESSION, badge row). Session: `supabase/checks/defe-run-session-2026-10-22.sql`, run after the app is live.
   Tests: `tests/defe-run.spec.ts`.
 
+## Riyadh Marathon Build Up Race - Jeddah (2026-12-24)
+The user: "create a new session based and themed on this [the race's registration page] make sure as one of the steps to ask
+the registrants if they signed through the link above or not and if not let them sign through it, open it only for community
+members"; then "add a restaurant after the race feature the same one as in saturday social ride and make it eataly but don't
+show it directly let staff show it manually", "add the location for race kit collection and time on friday 25 dec from 2 pm
+until 10 pm", "create a badge for this run". Their picks: No on the step still books (asked again on every visit until Yes),
+200 places, meet 5:30 AM.
+The race (read from the organiser's page and Instagram, 2026-12-24): the Saudi Sports for All Federation's 10 km build-up race
+ahead of the Riyadh Marathon 2027, Sat 26 Dec 2026 at Jeddah Promenade, waves 6:00 to 6:40 AM, cut-off 2 hours after the last
+wave, 17 and over, free; the race pack at the Race Village there, Fri 25 Dec, 2 to 10 PM.
+`ride_kind 'rm10k'` (event_kind community, open_to_all false, free, no approval, hide_queue), session id suffix `-rm`, location
+'Jeddah Promenade' (`VENUE_KEY` -> `venueProm`; `_sessLoc` answers it while the row comes without its location). A date INSIDE
+MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_KINDS), no landing card of its own.
+- On the runs' machinery through `_isRun(s)` (runher | defe5k | rm10k) and, with the Defe run, `_runAll(s)`: the runner step
+  shows every detail filled in, one distance (`_runFixedKm`: 10, `BU_KM`; `_runKmOk` takes 10; the database sets run_km 10).
+  Its own through `_isBu(s)`: 17 and over on race day (`BU_MIN_AGE`, `_buUnderAge`: the card, the runner step, the submit,
+  `_runAgeModal(sess)` in its words; staff adds are staff's), a breakfast (KIND_TRAITS: it gathers and has one, as Run for
+  Her), no share gate, no Wallet pass (`_walletOk`).
+- **The race registration step** (`BU_STEP` 2.4, between the runner step and the T-shirt step or the review; `_regSteps`):
+  `_buRegPanelHtml` asks "Have you registered for the race on its official page?", Yes / No (`S.regRaceReg`, `_buRegPick`);
+  No shows `BU_RACE_URL` (the organiser's njuko page, without the tracking the link was shared with) and Continue goes on
+  either way (`_buRegNext`; an answer is required, and `_buRegOk` sends a page that skipped the step back to it). Right after
+  the booking `_buRegSave` writes the answer with `customer_set_race_reg` (queue_entries.race_reg; the booking call is the
+  same for every kind) and lets a No through this visit's pop-up (`S._rrLater`); from the next visit the Defe run's pop-up
+  asks until Yes (`_isRaceRegSess` takes the kind; `renderRaceGate` and `_defeRegHtml` say it in the race's words,
+  `_buRegNoHtml`). Staff: the Bookings "Registered for the race" column and report column `rr`, as the Defe run's.
+- **The race pack** (`_buKitHtml`: `buKitTxt` with a Map link to `BU_MAP_URL`, and `buRaceTxt`): on the runner step, the
+  ticket, and Details (`_infoFacts`: Distance, Kit collection, Race, Race registration). The date and the hours are the
+  kind's words, as the Defe run's: a later race needs them changed.
+- **Look** (the race's own: its orange and charcoal, the heat of its poster): tokens `--k-rmb*`, the drawing `--art2-rmb`
+  (red into orange into yellow, the runners' blur, the route as a white line; `scripts/session-themes-art.mjs` `rmb`),
+  `.ev-rm10k`, the band on its list row, `body.bu-skin` from the runner step on and on the booked page (`_syncBuTheme`,
+  `_buHeadHtml`), ticket `th-rm10k` with MicroMobility's mark (the organiser's logos are not used: none were given), the
+  pop-up `bu-gate`. styles.css "RIYADH MARATHON BUILD UP RACE". Staff: mark `run`, short name `snBu`, the new-session
+  picker (meet 05:30, start 06:00, 200 places, the race's map link), `wk_rm10k` / `ann_rm10k` (EN, AR).
+- **Badge** `rm_buildup`: the race medal `BDG_RACE.rm10k` (10K struck on the race's orange, a charcoal ribbon), earned by a
+  `done` row on the race (the session's kind, else the id's `-rm`), hidden until earned, popped once (`BDG_CHEER`).
+- The rider part is `ktri` (the race registration's home): `_buHeadHtml`, `_buKitHtml`, `_buRegPanelHtml`, `_buRegNoHtml`,
+  `_buRegNext`, `_buRegSave`, skin `bu-skin`. The calendar feed (`functions/api/ics.js`) and member-hub (`INT_KIND` runs)
+  know the kind; the Wallet functions do not (no pass is offered).
+- Migration `20261224200000_riyadh_buildup_race` (run_km takes 10, the kind after 'defe5k' in twelve functions' lists,
+  `booking_late`'s gathering list, `club_rides` leaves it out, `_rm10k_run_guard` RUN_AGE / RUN_DETAILS / ONE_PER_SESSION,
+  badge row, push words). Session: `supabase/checks/riyadh-buildup-session-2026-12-26.sql`, run after the app is live.
+  Tests: `tests/riyadh-buildup.spec.ts`.
+
 ## Yoga (2026-11-12)
 Hatha Yoga for Cyclists with Jassim Alsaady (a collaboration), Sat 21 Nov 2026 16:00-17:30 at SILKDEER, 15 places.
 `ride_kind 'yoga'` (event_kind community, open_to_all false, free, no approval, hide_queue), session id suffix `-yg`
@@ -3630,6 +3675,16 @@ staff chooses", then, the same day, "show the meeting point immediately only hid
   `spotHeld` / `revealWhen` in lib/tickets.ts: Experiences' card and Details, the My Account ticket and its calendar
   file) and reads signed-out visitors' rides through `list_sessions(null, null)` too, since the table hides the held
   row. `tests/spot-reveal.spec.ts`.
+- **Held until staff show it (2026-12-24)**, the user on the Riyadh Marathon Build Up Race: "don't show it directly let
+  staff show it manually". `reveal_at` 'infinity' (timestamptz): a time that never comes, so `list_sessions` and the read
+  policy keep the stop back exactly as for any time ahead and no migration was needed. `_revealManual(s)` is that; it is
+  no moment, so `_revealMs` stays 0 (riders read no "announced at" line) and `_bfOff` hides the stop on the rider's page,
+  a staff device's too. Staff: the toggle "Hide until I show it" under the announce box (`_revealManSet`,
+  `S.newSessRevealMan` / `S.editSessRevealMan`; it empties and locks the box), the Sessions detail's Show now
+  (`_revealShowNow`, asked once, writes `reveal_at` null), the editor's own Show now, and the card's line (`revealManualNote`).
+  An edit that leaves it alone writes nothing (an older staff page too: 'infinity' reads as no time there and compares
+  equal); Clone and Copy a week carry the hold. The website must read it the same way (a time that does not parse is no
+  time). `tests/riyadh-buildup.spec.ts`.
 
 ## The breakfast spot for members only (2026-11-13)
 
@@ -3821,13 +3876,21 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   the whole form (''). All one `rating_detail`: no breakfast score and no `skip_bf` means the restaurant is still to ask.
   The website does the same (lib/rating.ts).
 - The posters' links (2026-12-15), read by the phone's own camera: `/my-bookings?satci=<poster code>` checks a member in as the
-  ticket's Check in does (position, window and code decided by `customer_sat_selfci`), sends a non-member to the staff, and
+  ticket's Check in does (window and code decided by `customer_sat_selfci`; the code alone is enough, no position asked), sends a non-member to the staff, and
   signed out says both with Sign in; `/my-bookings?rate=saturday` opens the rating of the account's latest Saturday ride of
   the last 7 days from the check-in on, the ride closed or not, once per ride. `_readSatLink` (boot) -> `_satLink` (rider part
   selfci). `/my-bookings?route=saturday` opens the Saturday ride's standing route for anyone (route-page.js, slug `SAT_RT`:
   the Google Maps link in the track's `map`, the GPX file for Garmin, "added soon" until the section's editors set it (`staff_sat_poster_route_save`, 20261215120000) under Poster route in
   the section's menu; kept for every Saturday until changed). The posters print the website's short addresses, which
   pass on to these (mm-platform proxy.ts `rideTarget`): micromobility.sa/ride/check-in?satci=, /ride/route, /ride/feedback. All are PRINTED on A3 posters: never change or drop them.
+- Self check-in by the place OR the code (2026-12-24, the owner: "check themselves in using the location ... within 500
+  meters", "a button on their booking card that checks them in based on location or by using camera and scanning the qr
+  code"; migration 20261224235000): the ticket's Check in (members, approved place, inside the window) opens a pop-up
+  with two ways, `_sr3mWays`: Use my location (`_sr3mByLoc`: the position alone, `p_code` null) and Scan the QR code
+  (`_sr3mByCam`: the poster's code alone, no position). `customer_sat_selfci` accepts either; the radius is 500 m by
+  default (admins: 50 to 2,000 in the section's Self check-in tool). `sat_selfci_window().pt` false (no meeting point)
+  hides the location way. A way that fails (far, no position, no camera, a wrong code) offers both again. The website
+  does the same.
 - Spec: tests/satride-section.spec.ts (`@staff:satride`), tests/sr3k-walk.spec.ts, tests/sr3a-after.spec.ts, tests/sr3r-requests.spec.ts, tests/sr3p-satride.spec.ts, tests/sr3m-morning.spec.ts, tests/sr3w-satride-round2.spec.ts.
 
 ## The Waitlist is a section of its own (2026-11-09)
@@ -3945,7 +4008,8 @@ related to the session itself"; the Friday Ride "a fast speedsters theme ... the
 - **One set per kind** in the customer system (styles.css, beside `--k-sat`): `--k-<name>`, `-tint`, `-ink` (the build's
   `checkKindContrast` holds both pairs to 4.5:1), a drawing `--art2-<name>` (a 360 x 72 band, the Details sheet's top) and a
   motif `--motif2-<name>` (the 7px foot of a list row). Names: fri, sat, wed, pool, prep (the T100 prep workshop), yoga,
-  farm, paint, blood, bus (KAUST transport), pm, snd, run, vl, defe, ktri, jcc, race (the T100 race). `KIND_ART` lists the
+  farm, paint, blood, bus (KAUST transport), pm, snd, run, vl, defe, ktri, jcc, race (the T100 race), rmb (the Riyadh
+  Marathon Build Up Race, 2026-12-24). `KIND_ART` lists the
   kinds that draw one; Arena, Event and Test ride have none (kept / not picked).
 - **The drawings are built by `node scripts/session-themes-art.mjs app.src.html [preview.html]`**, which writes tok.css,
   arts.css and maps.css to the folder it runs in; paste them over the three blocks. No drawing holds a word (Arabic turns
@@ -5878,6 +5942,23 @@ The owner said yes ("do it all") to holding each bike type to its own places. Bu
   `sb.from('queue_entries').insert`. The desk outbox keeps the answer (`op.cap`) for a walk-in queued offline; a later
   TYPE_FULL there needs attention (Discard and add again; Retry does not override). The kiosk leaves a full type out
   (`_koTypes`): a rider at the kiosk is never asked Add anyway.
+- **Add to waitlist, the question's third answer** (the user, 2026-12-24: "yes add the waitlist option to the staff
+  prompt"; `capAddWl`, the middle button: `askConfirm`/`confirmDialog` take `altLabel` and answer `'alt'`, and a question
+  with three answers stacks them, `.chrome-dact3`). Offered wherever staff add riders (walk-in, group, Add rider, an
+  invitation, the booking editor's added riders), never on `_giveDeskBike` (`cap.noWl`: that rider waits on the Waitlist
+  already). The riders past their type's places (`_capWlIdx`, counted as `_capOver` counts) are sent `status:'waitlist'`
+  with no W number (the server gives the next) and no override header; the others are booked as usual. Staff answer the
+  bike pop-up for each of them first (`_capWlAsk` -> `_wlAsk`, prefilled with the form's type and height; closing it
+  adds nobody), and once the insert has landed each goes on the Waitlist's bike pages with those choices
+  (`_capWlPark` -> `_mwPark`, quietly) and the Log says "Add to waitlist: <name> (<types>)". Pass the caller's own
+  entries as `_qIns(rows, c, ents)`: the ones that wait read `'waitlist'` there too, so the form's toast adds
+  " · Waitlist" (`_capWlSay`, "2/5" when only some wait) and add-and-check-in skips them. `c.wl` is the answers by row
+  place, kept for a retry and spent on success; the booking editor moves it onto its riders (`r.wl`, `r.wla`) and its
+  Undo takes their Waitlist rows off. A walk-in queued offline keeps them as `op.wl` and parks on landing (`_dqAfter`).
+  A refusal the desk did not see coming offers it too (counted again from a fresh read, else every rider of the type
+  the server named). The bike pop-up sits above the forms now (`#wl-ask-modal .modal-backdrop`, `--z-stack`): its host
+  comes before theirs in the page. No database change: a staff insert already waitlisted passes every guard.
+  `tests/s10b-caps.spec.ts`.
 - **Rider screens.** `_capLeft(s, ty)` is the same count on the rider's device; a full type is shut on the picker like a
   closed one and labelled **Full** (`_regTyFull` in `_regTypeShut`; the riders before this one on the form who picked it
   count). When every type the rider is offered is full (`_capAll`) the ride is its waitlist (`_regWlNow`: the Waitlist
@@ -7325,9 +7406,11 @@ control the survey and its settings as much as possible". A general survey engin
   (`required` with `q`); `done` once sent unless `allow_edit` (then only another send changes it); 60 saves an hour
   (`rate`). The three reads, and staff's two, are in `_READ_RPC`.
 - **The card and the pop-up** (app.src.html `_svy*`, keys `svy*`, styles `.svy-*` after the collection's): the landing reads
-  `survey_public` once a load and `customer_survey_mine` per account (`_svyPubLoad`). `_svyCardHtml` is pinned on the home
-  directly UNDER the collection's card and, for a survey for everyone with `signed_out`, on the sign-in page
-  (`#svy-auth`). Nothing for an account outside the audience or one that has answered (`card_after`: a quiet Thank you);
+  `survey_public` once a load and `customer_survey_mine` per account (`_svyPubLoad`). A survey still to answer (new or begun) is the
+  FIRST thing on the home, above the T100 countdown: `_svyLandHtml`, a large card filled with the survey's colour with its
+  own Start / Continue button (`.svy-land > .svy-card.svy-feat`; the user, 2026-12-24: "put the survey on top of the t100
+  countdown make it so featured"). Answered or closed, it is the quiet `_svyCardHtml` in the For you row. Signed-in
+  accounts only, never on the sign-in page (2026-12-22). Nothing for an account outside the audience or one that has answered (`card_after`: a quiet Thank you);
   Continue on a kept answer; "You said, we did" with the note for a closed one. `_svyPopMaybe` shows the centred pop-up
   once per person and survey (localStorage `mm_survey_pop:<survey>:<account|device>` = `{n, at}`, read with the server's
   `pop_n`/`pop_at`; `pop_again_days` once more, twice in all), on the home or, with `pop_when` after_booking, on "You're
@@ -7528,6 +7611,26 @@ staff half.
   Exports (`_can('export')`): CSV and Excel (`_vrbXlsx`: a row per sheet, a column per question, several picks "a; b",
   a Summary sheet), PDF (`_reportShell` rid `surveys`: the numbers only); names and mobiles only while the survey is
   not anonymous, on the personal-data line (`_piiExport`).
+- **Results, four views (2026-12-24).** The user: "i want to be able to know each long answer's owner, and more features
+  and try organize them and filter them and sort them in the best way possible". No database change: the sheets already
+  carry `name` / `phone` unless the survey is anonymous. `rv.view` (`_svsView`, `.svs-views`): **Summary** (tiles, funnel,
+  per day, Who answered = `_svsWhoCard`, drop-off), **Questions** (the cards; All / Choices / Scores / Written pills
+  `rv.qk`, order `rv.qs`; Split by and Stacked to 100% show only here), **Written answers** (`_svsTxHtml`) and **Answer
+  sheets**. The Filters button, Include unfinished, the exports and Refresh are on all four.
+  - *The owner.* `_svsWhoB(r)`: the name and mobile (or "Response #n") as a button that opens that sheet; on every row
+    of a text question's card, of "What Other said" (`st.otherR` beside `st.other`) and of Written answers.
+  - *Written answers*: `_svsTxItems(row, rows)` = every text / long answer and every Other text, `{qid, qi, q, o, txt, r,
+    at}`; `rv.tx` = the question picked, the search (answer, name, mobile), the order (`_svsTxSort`: newest, oldest,
+    longest, shortest, name), the grouping (question / person / none), the words said most, 60 at a time; CSV of what
+    is listed (`_svsTxCsv`), and a third Excel sheet.
+  - *An answer on a chart filters everything*: an option's or a score's name on a question's own chart is a button
+    (`_svsPick`, `rv.ans[question id]`, read by `_svsFilter`'s `f.ans`); the chips (`_svsAnsChips`) take it off. Who
+    answered's group names set the Filters' own fields.
+  - *Answer sheets*: `_svsPplList` (`rv.pp`: search over name, mobile and anything written, "Wrote an answer", the
+    order; '' keeps the server's newest first), "n of m answered" (`_svsAnsCount`, questions a `show_if` hides not
+    asked). The sheet pop-up: mobile, Open account (`_svsAcct`), gender / nationality / age / member since, Previous
+    and Next over the list it was opened from.
+  - Do not write `'x'+id` for a map key in this part (the language split reads it as a key prefix): the groups are Maps.
 - **Traps met.** A top-level `const X=new Set(...)` (any call in an initialiser) stays in the CUSTOMER half: the stop
   words are a function (`_svsStop`). A class built from a variable (`svs-pop-${kind}`) keeps its CSS rule in app.css:
   the classes are spelled out in `SVS_POPC` / `SVS_SEGC` / `SVS_SC` / `SVS_ACCC`. `'n'+i` in a part is a key PREFIX to
@@ -7744,3 +7847,49 @@ them, i want imc code to close every thursday on 11:59 p.m."
   ("This code has closed for {closed}. You are booking {ride}.", "Booking with this code closes {when}."),
   `CODE_CLOSED` at the last step, in its sixteen languages (its README).
 
+
+## Work check-in by location (2026-12-24, migration 20261224230000)
+- The user: "add a way for staff to parttimers and volunteers to check themselves in by location ... hours start counting
+  automatically ... always round it to the next hour ... and allow them to check themselves out ... by location also".
+  Their answers: ONLY the people on Team > Part-timers (part-timers and JCC volunteers; the rest of the staff do not check
+  in, portal volunteers are another thing); the hours count AT ONCE at check-out; an admin sets each part-timer's USUAL kind
+  of work once; a check-out nobody made stays open until an ADMIN enters the time the person left, nothing counted until
+  then. This reverses the 2026-10-07 answer "only admins log hours".
+- **Rules (all on the server).** Times are whole minutes. Hours = every started hour a full one, from `count_from`
+  (`_pt_clock_hours`: 4 h 15 -> 5, 4 h 00 -> 4, 1 minute -> 1). `count_from` is the check-in, or the end of an hour an
+  earlier stretch already counted: nobody is paid twice for the same clock time (a check-in straight after a check-out
+  counts nothing until that hour ends). Distance = haversine to the place's point, less the position's own accuracy up
+  to 50 m, against `part_timer_places.radius_m` (300 by default, 50..2000), as `customer_sat_selfci`. Only the distance
+  and accuracy are stored, never the position. Undo: the person's own, first 10 minutes. Self check-out: refused after
+  12 hours (`stale`); a check-in then leaves the old stretch `left_open` for the admins and starts a new one.
+- **Database.** `part_timer_places.lat / lng / radius_m`; `part_timers.kind_id` (usual work, prefilled once from the kind
+  logged most); `part_timer_clock` (one row a stretch; admins select, nobody writes it but the functions).
+  `staff_clock_me()` / `staff_clock_in(lat,lng,acc)` / `staff_clock_out(lat,lng,acc)` / `staff_clock_undo()` are the
+  account's own and check `staff` + `part_timers.active` themselves, NOT `is_staff()`, so they answer outside the
+  account's access hours too; they are on `_pii_min_rpcs()` and `_bikecrew_rpcs()`. They answer `{ok:false,error}` with
+  a word (not_listed, no_place, no_point, location, far + d and r, none, stale, late) and write nothing. Admins:
+  `staff_clock_close(id, out)` (BAD_TIME outside check-in .. now, 24 h), `staff_clock_void(id)` (an open stretch),
+  `staff_clock_settle(id)` (a volunteer's counted hours once a rider account is linked).
+- **Where the hours land** (`_pt_clock_close`): a part-timer -> `part_timer_shifts` on the check-in's Riyadh day at the
+  usual kind's rate (the only active kind when none is set; no kind and rate 0 when there are several, flagged), note =
+  the two times; a volunteer -> `volunteer_hours` as the close-out writes (session_id null, crew_session_id, "<place>
+  Volunteer, check-in HH:MM - HH:MM", `_vol_badges`). The ride is `_pt_clock_session`: the one whose time (3 h before
+  to 2 h after) the stretch overlaps, the one circuit night when several do. So the close-out's "already logged" list
+  names these hours; a failed hand-over never blocks the check-out (`pending`, shown as "Hours not added").
+- **Client.** Prefix `_pck`. Core (staff.js): `_pckBoot(uid, force)` reads `staff_clock_me` into `S._pck` when the
+  account's row answers (`_accessSet` -> `_pckQ('Boot', uid)`, a built name as `_axhCall`, so a rider's page carries
+  none of it) and when a listed account's page is shown again; `_pckBtn()` is the bar's button (`#pck-btn`, short words
+  `pckPillIn` / `pckPillOut`, '' unless `S._pck.listed`), drawn by `renderTopbarRight` through `_pckQ('Btn')` and on the
+  locked page `#axh-lock`. Settings part: `_pckOpen` (a root in `STAFF_PARTS.settings`) and the pop-up `#pck-modal`
+  (z-index above the lock): one position read (`_pckPos`), the server's word said in `#pck-err`, the minutes on the
+  server's clock (`S._pck._off`) counted as the server counts (`_pckCount`), `_pckTick` updates the line without a
+  redraw. Hours only, never money. Team part: `_pckAdmHtml` (Check-ins: in now, not checked out, latest 12; first on
+  Team > Part-timers), `_pckAdmCloseOpen` (the time they left, in `#confirm-modal`), `_pckAdmVoid`, `_pckAdmSettle`,
+  `_pckAdmMk` (the pay log's "Check-in" pin), `_pckKindSel` / `_pckKindIn` (usual work on the add and edit rows),
+  `_pckPlRowHtml` / `_pckPlIn` / `_pckLl` / `_pckPlHere` (a place's point: "lat, lng", a full maps link, or this
+  device; short maps.app.goo.gl links carry no point). `S._pckDb` false = a database before the migration: none of it
+  shows. The close-out says who is checked in now and leaves them unticked. Warn pins are `.pck-warn` (not
+  `.jv-norider`, which specs count). Two parts never share a `_pck` function: Settings has `_pckH` / `_pckDur`, Team its
+  own `_pckAdmDur`. `tests/work-checkin.spec.ts`.
+- A spoofed position is not caught: the check is as strong as the phone's own location. `styles.css` had carried a
+  merge marker (`||||||| base`) since 2026-12-13 that cost `#axh-lock` its whole rule; removed with this change.

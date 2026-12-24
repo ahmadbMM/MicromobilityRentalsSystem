@@ -92,7 +92,10 @@ test.describe('@customer:survey the card and the pop-up', () => {
     const db = newDb();
     await rider(page, db);
     await expect(card(page)).toBeVisible();
-    await expect(page.locator('#land-events .hx-fy-row > .svy-card')).toHaveCount(1); // in the For you row (Home, 2026-12-11)
+    await expect(page.locator('#land-events > .svy-land > .svy-card.svy-feat')).toHaveCount(1); // first on the home, above the T100 countdown (2026-12-24)
+    await expect(page.locator('#land-events .hx-fy-row .svy-card')).toHaveCount(0);
+    await expect(card(page).locator('.svy-card-cta')).toHaveText('Start');
+    expect(await page.evaluate(`(()=>{S._t1Cd=true;renderLandingAvail();const a=document.querySelector('#land-events .svy-land'),b=document.querySelector('#land-events .t1-land');return !!a&&!!b&&!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);})()`)).toBe(true);
     await expect(card(page)).toContainText('Rider survey 2026');
     await expect(card(page)).toContainText('12 questions · about 5 min'); // the member version's numbers
     await expect(popup(page)).toBeVisible();
@@ -159,7 +162,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     await rider(page, db, { merch: true });
     await expect(page.locator('#land-events .mch-card')).toBeVisible();
     await expect(card(page)).toBeVisible();
-    await expect(page.locator('#land-events .hx-fy-row > .mch-card + .svy-card')).toHaveCount(1); // in the For you row, the collection first
+    await expect(page.locator('#land-events > .svy-land > .svy-card')).toHaveCount(1); // the survey first on the home, the collection in the For you row
     const up = () => page.evaluate(`[!!document.querySelector('#mch-pop .mch-pop'),!!document.querySelector('#svy-pop .svy-pop')]`) as Promise<boolean[]>;
     await expect.poll(async () => (await up()).filter(Boolean).length).toBe(1);
     for (let i = 0; i < 6; i++) { await page.evaluate(`renderLandingAvail()`); expect((await up()).filter(Boolean).length).toBe(1); } // repaints never add the other
@@ -199,7 +202,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     await expect(card(page)).toContainText('Help us plan 2027');
     await expect(card(page)).toContainText('2 questions · about 1 min');
     await expect(card(page)).toHaveClass(/svy-acc-blue/);
-    await expect(card(page).locator('.svy-card-cta')).toHaveCount(0);
+    await expect(card(page).locator('.svy-card-cta')).toHaveText('Start');
     Object.assign(db, { state: 'partial', pub: quiet() });
     await page.reload();
     await waitForSb(page);
@@ -209,6 +212,8 @@ test.describe('@customer:survey the card and the pop-up', () => {
     await waitForSb(page);
     await expect(card(page)).toHaveClass(/svy-card-done/);
     await expect(card(page)).toContainText('Thank you');
+    await expect(page.locator('#land-events .hx-fy-row > .svy-card')).toHaveCount(1); // answered: the quiet card in the For you row
+    await expect(page.locator('#land-events .svy-land')).toHaveCount(0);
   });
 
   test('pop_when after_booking: nothing pops on the home; it shows once on "You\'re booked"', async ({ page }) => {

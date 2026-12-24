@@ -170,18 +170,46 @@ test.describe('@customer:bookings self check-in on the Saturday ride ticket', ()
     await page.waitForTimeout(300);
     await expect(btn(page)).toHaveCount(0);
   });
-  test('the scan, the position and a refusal that sends the rider to the table', async ({ page, context }) => {
+  test('Check in offers the location or the scan; either one alone is sent, and a way that fails offers both again', async ({ page, context }) => {
     await context.grantPermissions(['geolocation']);
     await context.setGeolocation({ latitude: 21.5, longitude: 39.17, accuracy: 10 });
-    await rider(page, true, { f: '05:30', t: '06:45', on: true });
+    await rider(page, true, { f: '05:30', t: '06:45', on: true, pt: true });
     const w = rpcs(page);
-    // no camera in the test browser: the pop-up opens and says so; the code is then fed as a scan would
-    await page.evaluate(`navigator.mediaDevices&&(navigator.mediaDevices.getUserMedia=()=>new Promise(()=>{}))`);
     await btn(page).click();
-    await expect(page.locator('#confirm-modal .sr3m-sc')).toBeVisible();
-    await page.evaluate(`_sr3mGo('MM-SAT-AB12CD34')`);
-    await expect.poll(() => w.find((x) => x.t === 'customer_sat_selfci')?.body).toMatchObject({ p_id: 'c1', p_booking: uuid(1), p_code: 'MM-SAT-AB12CD34', p_lat: 21.5, p_lng: 39.17 });
+    const pop = page.locator('#confirm-modal .sr3m-sc');
+    await expect(pop.locator('#sr3m-sc-t')).toHaveText('Check in');
+    await expect(pop.locator('.sr3m-loc')).toHaveText('Use my location');
+    await expect(pop.locator('.sr3m-scan')).toHaveText('Scan the QR code');
+    await expect(pop.locator('#sr3m-cam')).toHaveCount(0); // no camera until it is asked for
+    // the location alone: no code goes with it
+    await pop.locator('.sr3m-loc').click();
+    await expect.poll(() => w.find((x) => x.t === 'customer_sat_selfci')?.body).toMatchObject({ p_id: 'c1', p_booking: uuid(1), p_code: null, p_lat: 21.5, p_lng: 39.17 });
     await expect(page.locator('#sr3m-msg')).toHaveText('You’re not at the meeting point yet. Please see the staff at the table.');
+    await expect(pop.locator('.sr3m-loc')).toBeVisible(); // both ways again
+    // the scan: no camera in the test browser, so it says so and offers both again; the code is then fed as a scan would
+    await page.evaluate(`navigator.mediaDevices&&(navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('no')))`);
+    await pop.locator('.sr3m-scan').click();
+    await expect(page.locator('#sr3m-msg')).toHaveText('The camera could not open. Please see the staff at the table.');
+    await expect(pop.locator('.sr3m-scan')).toBeVisible();
+    w.length = 0;
+    await page.evaluate(`_sr3mGo('MM-SAT-AB12CD34')`);
+    await expect.poll(() => w.find((x) => x.t === 'customer_sat_selfci')?.body).toMatchObject({ p_booking: uuid(1), p_code: 'MM-SAT-AB12CD34', p_lat: null, p_lng: null });
+  });
+  test('no meeting point set (pt false): the scan is the only way offered', async ({ page }) => {
+    await rider(page, true, { f: '05:30', t: '06:45', on: true, pt: false });
+    await btn(page).click();
+    await expect(page.locator('#confirm-modal .sr3m-scan')).toBeVisible();
+    await expect(page.locator('#confirm-modal .sr3m-loc')).toHaveCount(0);
+  });
+  test('the location way checks the member in', async ({ page, context }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 21.5, longitude: 39.17, accuracy: 10 });
+    await rider(page, true, { f: '05:30', t: '06:45', on: true, pt: true });
+    await page.route('**/rest/v1/rpc/customer_sat_selfci', (r) => r.fulfill({ json: { ok: true, at: new Date().toISOString() } }));
+    await btn(page).click();
+    await page.locator('#confirm-modal .sr3m-loc').click();
+    await expect(page.locator('#sr3m-msg')).toHaveText('You’re checked in. Collect your bike at the table.');
+    await expect(btn(page)).toHaveCount(0);
   });
 });
 
@@ -200,12 +228,10 @@ test.describe('@customer:bookings the Saturday posters\' links', () => {
   }
   const CI = 'satci=MM-SAT-AB12CD34';
   const msg = (page: Page) => page.locator('#confirm-modal #sr3m-msg');
-  test('a member is checked in with no second scan, and the code leaves the address', async ({ page, context }) => {
-    await context.grantPermissions(['geolocation']);
-    await context.setGeolocation({ latitude: 21.5, longitude: 39.17, accuracy: 10 });
+  test('a member is checked in by the code alone (no position asked), and the code leaves the address', async ({ page }) => {
     const w = await open(page, CI);
     await expect(msg(page)).toHaveText('You’re checked in. Collect your bike at the table.');
-    expect(w.find((x) => x.t === 'customer_sat_selfci')?.body).toMatchObject({ p_id: 'c1', p_booking: uuid(3), p_code: 'MM-SAT-AB12CD34', p_lat: 21.5, p_lng: 39.17 });
+    expect(w.find((x) => x.t === 'customer_sat_selfci')?.body).toMatchObject({ p_id: 'c1', p_booking: uuid(3), p_code: 'MM-SAT-AB12CD34', p_lat: null, p_lng: null });
     expect(page.url()).not.toContain('satci');
   });
   test('a non-member is sent to the staff and nothing is checked in', async ({ page }) => {
