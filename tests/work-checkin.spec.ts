@@ -132,6 +132,20 @@ test.describe('@staff:team work check-in: the person', () => {
     await expect(page.locator('#pck-btn')).toHaveText('Check out'); // still checked in
   });
 
+  test('an account that may open a section but not change it still checks in: the check-in is its own', async ({ page }) => {
+    await boot(page);
+    const inAt = ago(0);
+    const st = { me: listed() } as { me: Me };
+    const sent = await clock(page, { get me() { return st.me; }, in: () => { st.me = listed({ open: { id: 7, in: inAt, from: inAt, place: 'JCC' } }); return { ok: true, id: 7, in: inAt, from: inAt, place: 'JCC' }; } });
+    await page.evaluate(`setStaffRole('frontdesk');S._staffAuthed=true;S._axhHi=null;_accessSet({role:'frontdesk',modules_view:['queue'],modules_edit:[]},'u-ro')`);
+    await page.locator('#pck-btn').click();
+    await page.locator('#pck-modal #pck-go').click();
+    await expect.poll(() => sent.filter((x) => x.fn === 'in').length).toBe(1);
+    // the read-only guard let it through: the page says the check-in, and the bar's button turned
+    await expect(page.locator('#pck-modal [role="dialog"]')).toContainText(`Checked in at ${ksaHm(inAt)}`);
+    expect(await page.evaluate(`['staff_clock_me','staff_clock_in','staff_clock_out','staff_clock_undo'].every(_roOkRpc)`)).toBe(true);
+  });
+
   test('a mistaken tap is undone in its first minutes', async ({ page }) => {
     await boot(page);
     const st = { me: listed({ open: { id: 9, in: ago(2), from: ago(2), place: 'JCC' } }) };

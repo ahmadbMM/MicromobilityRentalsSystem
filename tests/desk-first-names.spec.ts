@@ -13,7 +13,7 @@ test('a first-names-only account reads the masked views and has no call or Whats
   await waitForSb(page);
 
   const paths: string[] = [];
-  page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.includes('/rest/v1/')) paths.push(u.pathname.split('/rest/v1/')[1]); });
+  page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.includes('/rest/v1/') && !u.pathname.includes('/rpc/staff_clock_me')) paths.push(u.pathname.split('/rest/v1/')[1]); }); // the account's own work check-in state is read when its row answers (on its allow-list)
   const read = async () => {
     paths.length = 0;
     await page.evaluate(`Promise.all(['queue_entries', 'customers', 'desk_waitlist', 'locker_rentals', 'workshop_jobs', 'bikes']
