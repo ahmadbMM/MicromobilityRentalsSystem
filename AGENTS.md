@@ -6838,7 +6838,6 @@ kept out of git): a rider who rated 6 or under rated low again 5 times in 18, ag
   the ride, when it was rated, each score (6 or under in red), the reason under it, older tags, the comment. Read-only.
 - **The Status filter** `lowrate` ("Low rating on the last ride", `lrTip`) lists them; offered on a circuit ride only.
 - Budgets staff 1326 -> 1328, core 368 -> 369 (`scripts/split-staff.mjs`). `tests/low-rating-last-ride.spec.ts`.
-||||||| parent of 390fccb2 (Rider UI round (the user, 2026-11-30: "do 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15"): ride rows say a shared collect time and price once above them and a circuit row's status sits on its time line; bike buttons the same height; the promo code on the review only; the desk note folded behind a link; the total inside the details card; ticket buttons as icon over a label on a phone; the Rides link off the top bar outside booking; Account rows say "Add" in amber; no count on Pick your event; the Community load-error card in the app's words; +966 phone format; iPhone and iPad text follows the phone's text size (capped); the sign-in page without its second logo; event cards one height (not beside the Blood Donation card). The unbuilt rider Light/Dark setting is dropped.)
 
 
 ## Rider UI round (2026-11-30, no migration)
