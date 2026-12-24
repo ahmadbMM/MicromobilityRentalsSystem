@@ -1324,7 +1324,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   errLoginFirst:'Sign in first.',
   errSelectSession:'Choose a session above.',
   errSessionClosed:'That session is no longer open.',
-  typeClosedPill:'Closed',errTypeClosed:'That bike type is closed for this session. Please choose another.',rsTypeClosed:'Your bike type is closed on that date. Please choose another date.',typeFullPill:'Full',errTypeFull:'That bike type is full on this ride. Please choose another.',rsTypeFull:'Your bike type is full on that date. Please choose another date.',capFullQ:'{0} is full ({1} of {2}). Add anyway?',capAddAnyway:'Add anyway',capPickOther:'Pick another type',capLog:'Added over the {0} limit',tcapLabel:'Places per bike type',tcapNone:'No limit',tcapOver:'These add up to {0}, more than the {1} bikes on the session. The total still caps it.',tcapLine:'Places per bike type: {0}',
+  typeClosedPill:'Closed',errTypeClosed:'That bike type is closed for this session. Please choose another.',rsTypeClosed:'Your bike type is closed on that date. Please choose another date.',typeFullPill:'Full',errTypeFull:'That bike type is full on this ride. Please choose another.',rsTypeFull:'Your bike type is full on that date. Please choose another date.',capFullQ:'{0} is full ({1} of {2}). Add anyway?',capAddAnyway:'Add anyway',capPickOther:'Pick another type',capLog:'Added over the {0} limit',tcapLabel:'Places per bike type',tcapNone:'No limit',tcapHint:'Empty: no limit. 0: waitlist only.',tcapWl:'waitlist',tcapOver:'These add up to {0}, more than the {1} bikes on the session. The total still caps it.',tcapLine:'Places per bike type: {0}',
   closeTypesBtn:'Close bike types',closeTypesSub:'Tap a type to close it. Riders cannot book a closed type on this session; bookings already made stay, and staff can still add riders.',closeTypesLast:'At least one type has to stay open. To stop all bookings, close the session.',typesClosedChip:'Bike types closed: {0}',undoTypesClosed:'Bike types closed',typesClosedSaved:'Bike types saved.',
   errValidHeightCm:'Enter a height between 100 and 250 cm.',
   errSelectTypeGeneric:'Choose a bike type.',
@@ -2076,7 +2076,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   errLoginFirst:'الرجاء تسجيل الدخول أولاً.',
   errSelectSession:'الرجاء اختيار جلسة من الأعلى.',
   errSessionClosed:'هذه الجلسة لم تعد مفتوحة.',
-  typeClosedPill:'مغلق',errTypeClosed:'هذا النوع من الدراجات مغلق في هذه الجلسة. يرجى اختيار نوع آخر.',rsTypeClosed:'نوع دراجتك مغلق في ذلك الموعد. يرجى اختيار موعد آخر.',typeFullPill:'ممتلئ',errTypeFull:'هذا النوع من الدراجات ممتلئ في هذه الجولة. يرجى اختيار نوع آخر.',rsTypeFull:'نوع دراجتك ممتلئ في ذلك الموعد. يرجى اختيار موعد آخر.',capFullQ:'{0} ممتلئ ({1} من {2}). هل تضيفه على أي حال؟',capAddAnyway:'أضف على أي حال',capPickOther:'اختر نوعًا آخر',capLog:'أُضيف فوق حد {0}',tcapLabel:'الأماكن لكل نوع دراجة',tcapNone:'بلا حد',tcapOver:'مجموعها {0}، وهذا أكثر من {1} دراجة في الجلسة. يبقى المجموع هو الحد للجلسة.',tcapLine:'الأماكن لكل نوع دراجة: {0}',
+  typeClosedPill:'مغلق',errTypeClosed:'هذا النوع من الدراجات مغلق في هذه الجلسة. يرجى اختيار نوع آخر.',rsTypeClosed:'نوع دراجتك مغلق في ذلك الموعد. يرجى اختيار موعد آخر.',typeFullPill:'ممتلئ',errTypeFull:'هذا النوع من الدراجات ممتلئ في هذه الجولة. يرجى اختيار نوع آخر.',rsTypeFull:'نوع دراجتك ممتلئ في ذلك الموعد. يرجى اختيار موعد آخر.',capFullQ:'{0} ممتلئ ({1} من {2}). هل تضيفه على أي حال؟',capAddAnyway:'أضف على أي حال',capPickOther:'اختر نوعًا آخر',capLog:'أُضيف فوق حد {0}',tcapLabel:'الأماكن لكل نوع دراجة',tcapNone:'بلا حد',tcapHint:'فارغ: بلا حد. 0: قائمة الانتظار فقط.',tcapWl:'قائمة الانتظار',tcapOver:'مجموعها {0}، وهذا أكثر من {1} دراجة في الجلسة. يبقى المجموع هو الحد للجلسة.',tcapLine:'الأماكن لكل نوع دراجة: {0}',
   closeTypesBtn:'إغلاق أنواع الدراجات',closeTypesSub:'اضغط على النوع لإغلاقه. لا يمكن للركاب حجز نوع مغلق في هذه الجلسة؛ تبقى الحجوزات القائمة، ويظل بإمكان الموظفين إضافة ركاب.',closeTypesLast:'يجب أن يبقى نوع واحد مفتوحًا على الأقل. لإيقاف جميع الحجوزات، أغلق الجلسة.',typesClosedChip:'أنواع الدراجات المغلقة: {0}',undoTypesClosed:'أنواع الدراجات المغلقة',typesClosedSaved:'تم حفظ أنواع الدراجات.',
   errValidHeightCm:'أدخل طولاً بين 100 و250 سم.',
   errSelectTypeGeneric:'الرجاء اختيار نوع الدراجة.',
@@ -6471,7 +6471,7 @@ function spotsLeft(sid){
 function _wlTyOver(s){
   if(!s)return 0;
   const by={};(_qBySession().get(s.id)||[]).forEach(e=>{const ty=e.typePreference;if(!ty||ty==='Any'||ty==='Own'||['cancelled','removed','noshow'].includes(e.status))return;const b=by[ty]=by[ty]||{n:0,w:0};b.n++;if(e.status==='waitlist')b.w++;});
-  return Object.keys(by).reduce((a,ty)=>{const b=by[ty];if(!b.w)return a;const p=_n6rTypePlaces(s,ty),o=_n6rOut(s)[ty]||0;return p==null||(p<=0&&o<=0)?a:a+Math.min(b.w,Math.max(0,b.n-Math.max(0,p-o)));},0);
+  return Object.keys(by).reduce((a,ty)=>{const b=by[ty];if(!b.w)return a;const p=_n6rTypePlaces(s,ty),o=_n6rOut(s)[ty]||0;return p==null?a:a+Math.min(b.w,Math.max(0,b.n-Math.max(0,p-o)));},0);
 }
 function nextQNum(sid){const nums=getQueue().filter(e=>e.sessionId===sid&&e.status!=='cancelled'&&e.status!=='removed').map(e=>e.queueNum||0);return nums.length?nums.reduce((a,b)=>Math.max(a,b),0)+1:1;} // cancelled/removed numbers are recycled (the partial unique index exempts those rows); noshow numbers stay reserved because the rider can come back
 // Staff-only waitlist serial: per-session, monotonic over ALL rows (promoted rows keep
@@ -23132,7 +23132,7 @@ function _regTypeShut(s,ty,i){
 // Each bike type capped on its own (the owner, 2026-11-11; the database's _type_full_guard, 20261111180600). A type's
 // places left on a ride that counts them (bike_slots by type or the fleet picked, less its bikes out, less every booking
 // of it that is not cancelled, removed or a no-show, the waitlist too: the desk's figure), else null.
-function _capLeft(s,ty){const p=s&&!s.needs_approval&&_needsBike(s)&&_n6rTypePlaces(s,ty);return p?p-(_n6rOut(s)[ty]||0)-_n6rHeld(s,ty):null;}
+function _capLeft(s,ty){const p=s&&!s.needs_approval&&_needsBike(s)?_n6rTypePlaces(s,ty):null;return p!=null?p-(_n6rOut(s)[ty]||0)-_n6rHeld(s,ty):null;} // 0 places: full, the type waits (2026-12-22)
 // Every type this rider is offered is full: the ride is its waitlist for them, as the server answers (_type_room_else).
 function _capAll(s){const o=bikeTypeOpts(_ownOffered(s),_noCarbon(s)).filter(x=>x!=='Any'&&!_typeClosed(s,x)&&!_regTypeHidden(x));return o.length>0&&o.every(x=>(_capLeft(s,x)??1)<=0);}
 // What the sessions list says: Waitlist only when Hybrid, Mountain and Road are all fully booked (the user, 2026-12-15), or
@@ -46135,11 +46135,14 @@ function _n6rPcUseCell(c){return`<bdi>${Number(c.uses)||0}</bdi> · ${_money(_n6
 // ── OT01 bikes out of service: fewer places on a session, per bike type ──
 const N6R_TYPES=['Road','Road Carbon','Hybrid','Mountain','Kids'];
 // The places a type has on the session when its bikes are counted there (by type, or the fleet picked); null when the
-// session counts bikes only as a total.
+// session counts bikes only as a total. A plain 0 staff typed for the type (Places per bike type) is 0: the type takes
+// no place and every booking of it waits (the user, 2026-12-22: "0 in a bike type limit means it's waitlisted not
+// unlimited"). A fleet picked with none of the type, or sizes that add up to none, still says nothing (null), as the
+// database's _type_places (20261222234000).
 function _n6rTypePlaces(s,ty){
   const sl=parseSlots(s.bike_slots)||{};
-  if(Array.isArray(sl._bikes))return sl._bikes.map(id=>bikeById(id)).filter(b=>b&&_bkSlotType(b)===ty).length;
-  const v=sl[ty];if(typeof v==='number')return v;if(v&&typeof v==='object')return Object.values(v).reduce((a,x)=>a+(Number(x)||0),0);
+  if(Array.isArray(sl._bikes))return sl._bikes.map(id=>bikeById(id)).filter(b=>b&&_bkSlotType(b)===ty).length||null;
+  const v=sl[ty];if(typeof v==='number')return v;if(v&&typeof v==='object')return Object.values(v).reduce((a,x)=>a+(Number(x)||0),0)||null;
   return null;
 }
 // Rows that hold a place as the database counts them (_capacity_guard): waitlisted ones too.
@@ -47981,12 +47984,12 @@ function _typesClosedLine(s,cls){
 function _tcTypes(s){return bikeTypeOpts(_ownOffered(s),_noCarbon(s)).filter(x=>x!=='Any');}
 // ── Places per bike type (2026-11-11), optional, on a session that counts its bikes as a total ──
 // Each number is that type's own places, saved as bike_slots[type] beside _total (the shape the database's _type_places and
-// the desk's _n6rTypePlaces read; the database holds each type to it, 20261111180600). Empty or 0: no limit of its own, as
-// before. The total still caps the session: more than it in all is said under the fields. A type staff closed is not
+// the desk's _n6rTypePlaces read; the database holds each type to it, 20261111180600). Empty: no limit of its own, as
+// before; 0: the type takes no place, every booking of it waits (the user, 2026-12-22). The total still caps the session: more than it in all is said under the fields. A type staff closed is not
 // asked (its number, if any, is kept); a new session asks every bike type. State: newSessTypeCaps / editSessTypeCaps.
 function _tcapTypes(s){return(s?_tcTypes(s):N6R_TYPES).filter(x=>x!=='Own'&&!(s&&_typeClosed(s,x)));}
-function _tcapOf(sl){const o={};N6R_TYPES.forEach(ty=>{if(typeof sl[ty]==='number'&&sl[ty]>0)o[ty]=String(sl[ty]);});return o;}
-function _tcapSlot(o){const r={};Object.keys(o||{}).forEach(ty=>{const n=parseInt(o[ty],10);if(N6R_TYPES.includes(ty)&&n>0)r[ty]=Math.min(500,n);});return r;}
+function _tcapOf(sl){const o={};N6R_TYPES.forEach(ty=>{if(typeof sl[ty]==='number'&&sl[ty]>=0)o[ty]=String(sl[ty]);});return o;}
+function _tcapSlot(o){const r={};Object.keys(o||{}).forEach(ty=>{const n=parseInt(o[ty],10);if(N6R_TYPES.includes(ty)&&n>=0)r[ty]=Math.min(500,n);});return r;}
 function _tcapKey(pre){return pre==='es'?'editSessTypeCaps':'newSessTypeCaps';}
 function _tcapOver(pre){
   const n=Object.values(_tcapSlot(S[_tcapKey(pre)])).reduce((a,x)=>a+x,0),tot=parseInt(document.getElementById(pre+'-total')?.value||(pre==='es'?S.editSessTotal:S.newSessTotal)||'10')||10;
@@ -47995,15 +47998,15 @@ function _tcapOver(pre){
 function _tcapHtml(pre,s){
   const k=_tcapKey(pre),o=S[k]=S[k]||{};
   return`<fieldset class="form-group ss-tcap"><legend>${t('tcapLabel')}</legend><div class="ss-tcap-row">${_tcapTypes(s).map(ty=>{const id=pre+'-tcap-'+ty.replace(/\W/g,'');
-    return`<span class="ss-tcap-f"><label for="${id}">${esc(typeLabel(ty))}</label><input type="number" id="${id}" min="0" max="500" inputmode="numeric" value="${esc(o[ty]||'')}" placeholder="${esc(t('tcapNone'))}" data-on-input="${_on('_tcapIn',_EL,pre,ty)}"></span>`;}).join('')}</div><p class="ss-tcap-over" id="${pre}-tcap-over" role="status">${esc(_tcapOver(pre))}</p></fieldset>`;
+    return`<span class="ss-tcap-f"><label for="${id}">${esc(typeLabel(ty))}</label><input type="number" id="${id}" min="0" max="500" inputmode="numeric" value="${esc(o[ty]||'')}" placeholder="${esc(t('tcapNone'))}" data-on-input="${_on('_tcapIn',_EL,pre,ty)}"></span>`;}).join('')}</div><p class="ss-hint">${esc(t('tcapHint'))}</p><p class="ss-tcap-over" id="${pre}-tcap-over" role="status">${esc(_tcapOver(pre))}</p></fieldset>`;
 }
 function _tcapIn(el,pre,ty){const k=_tcapKey(pre);S[k]=S[k]||{};S[k][ty]=el.value;_tcapSync(pre);}
 function _tcapSync(pre){const o=document.getElementById(pre+'-tcap-over');if(o)o.textContent=_tcapOver(pre);}
 // The Sessions detail: "Places per bike type: Road 2 · Hybrid 4" on a session that counts its types (not an approval ride).
 function _tcapLine(s){
   if(!s||!_needsBike(s)||s.needs_approval)return'';
-  const l=N6R_TYPES.map(ty=>[ty,_n6rTypePlaces(s,ty)]).filter(x=>x[1]>0);
-  return l.length?`<div class="sess-detail-tc sess-detail-tcap">${esc(t('tcapLine').replace('{0}',l.map(([ty,n])=>typeLabel(ty)+' '+n).join(' · ')))}</div>`:'';
+  const l=N6R_TYPES.map(ty=>[ty,_n6rTypePlaces(s,ty)]).filter(x=>x[1]!=null&&x[1]>=0);
+  return l.length?`<div class="sess-detail-tc sess-detail-tcap">${esc(t('tcapLine').replace('{0}',l.map(([ty,n])=>typeLabel(ty)+' '+(n>0?n:t('tcapWl'))).join(' · ')))}</div>`:'';
 }
 function showTypeClose(sid){
   const s=_sessDisp(sid),m=document.getElementById('confirm-modal');
@@ -75513,7 +75516,7 @@ function _sntDash(ids){
 // count, never more than the session has left. null: the session does not count the type; 'x': staff closed it.
 function _tylN(s,ty,L){ // L: the session's places left, when the caller has them
   if(_typeClosed(s,ty))return'x';
-  const p=_n6rTypePlaces(s,ty);if(!p)return null;
+  const p=_n6rTypePlaces(s,ty);if(p==null)return null; // 0: none left, the type waits (2026-12-22)
   return Math.max(0,Math.min(L??spotsLeft(s.id),p-(_n6rOut(s)[ty]||0)-_n6rHeld(s,ty)));
 }
 function _tylOk(s){return!!s&&_needsBike(s)&&!_isApprovalRide(s);} // an approval ride's places are staff's to pick

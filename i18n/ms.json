@@ -2986,6 +2986,8 @@
   "capLog": "Ditambah melebihi had {0}",
   "tcapLabel": "Tempat bagi setiap jenis basikal",
   "tcapNone": "Tiada had",
+  "tcapHint": "Kosong: tiada had. 0: senarai menunggu sahaja.",
+  "tcapWl": "senarai menunggu",
   "tcapOver": "Jumlahnya {0}, melebihi {1} basikal dalam sesi. Jumlah keseluruhan masih mengehadkannya.",
   "tcapLine": "Tempat bagi setiap jenis basikal: {0}",
   "closeTypesBtn": "Tutup jenis basikal",

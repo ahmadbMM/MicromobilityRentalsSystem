@@ -2986,6 +2986,8 @@
   "capLog": "Adicionado acima do limite de {0}",
   "tcapLabel": "Lugares por tipo de bicicleta",
   "tcapNone": "Sem limite",
+  "tcapHint": "Vazio: sem limite. 0: só lista de espera.",
+  "tcapWl": "lista de espera",
   "tcapOver": "Somam {0}, mais do que as {1} bicicletas da sessão. O total continua a ser o limite da sessão.",
   "tcapLine": "Lugares por tipo de bicicleta: {0}",
   "closeTypesBtn": "Fechar tipos de bicicleta",

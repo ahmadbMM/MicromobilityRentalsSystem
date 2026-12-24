@@ -2986,6 +2986,8 @@
   "capLog": "Ajouté au-delà de la limite {0}",
   "tcapLabel": "Places par type de vélo",
   "tcapNone": "Sans limite",
+  "tcapHint": "Vide : sans limite. 0 : liste d'attente uniquement.",
+  "tcapWl": "liste d'attente",
   "tcapOver": "Le total fait {0}, plus que les {1} vélos de la session. Le total reste la limite de la session.",
   "tcapLine": "Places par type de vélo : {0}",
   "closeTypesBtn": "Fermer des types de vélo",

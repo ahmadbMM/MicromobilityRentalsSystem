@@ -327,6 +327,26 @@ test.describe('@staff:sessions places per bike type', () => {
     await expect(page.locator('#tab-sessions .sess-detail-tcap')).toHaveText('Places per bike type: Road 2 · Hybrid 4');
   });
 
+  // the user, 2026-12-22: "when writing 0 in a bike type limit that means it's waitlisted not unlimited"
+  test('0 for a type is saved, kept on edit, said as waitlist, and leaves the type no place', async ({ page }) => {
+    const zero = night(TOTAL, { _total: 20, Road: 0, Hybrid: 4 });
+    await sessionsDesk(page, [zero]);
+    const patches: Record<string, unknown>[] = [];
+    page.on('request', (r) => { if (r.method() === 'PATCH' && /\/rest\/v1\/sessions/.test(r.url())) patches.push(r.postDataJSON() as Record<string, unknown>); });
+    expect(await page.evaluate(`[_n6rTypePlaces(_sessGet('${TOTAL}'),'Road'),_capLeft(_sessGet('${TOTAL}'),'Road'),_capLeft(_sessGet('${TOTAL}'),'Mountain')]`)).toEqual([0, 0, null]);
+    await page.evaluate(`setStaffTab('sessions');selectSessionDetail('${TOTAL}')`);
+    await expect(page.locator('#tab-sessions .sess-detail-tcap')).toHaveText('Places per bike type: Road waitlist · Hybrid 4');
+    await page.evaluate(`startEditSession('${TOTAL}')`);
+    const form = page.locator('#sess-edit-form');
+    await expect(form.locator('#es-tcap-Road')).toHaveValue('0');
+    await expect(form.locator('.ss-tcap .ss-hint')).toHaveText('Empty: no limit. 0: waitlist only.');
+    await form.locator('#es-tcap-Mountain').fill('0');
+    await page.evaluate('saveSessionEdit()');
+    await expect.poll(() => patches.find((p) => typeof p.bike_slots === 'string')).toBeTruthy();
+    const slots = JSON.parse(String(patches.find((p) => typeof p.bike_slots === 'string')!.bike_slots));
+    expect(slots).toMatchObject({ _total: 20, Road: 0, Hybrid: 4, Mountain: 0 });
+  });
+
   test('a new circuit session opens with the standing numbers and saves them, whatever the last night had (2026-12-15)', async ({ page }) => {
     await sessionsDesk(page, [night(TOTAL, { _total: 20, Road: 2 })]);
     await page.evaluate(`setStaffTab('sessions');_n6rNsOpen('2099-05-12')`);

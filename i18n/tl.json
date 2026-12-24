@@ -2986,6 +2986,8 @@
   "capLog": "Idinagdag lampas sa limit ng {0}",
   "tcapLabel": "Mga puwesto bawat uri ng bisikleta",
   "tcapNone": "Walang limit",
+  "tcapHint": "Walang laman: walang limit. 0: waitlist lang.",
+  "tcapWl": "waitlist",
   "tcapOver": "Umaabot ang mga ito sa {0}, higit sa {1} bisikleta ng session. Ang kabuuan pa rin ang limit ng session.",
   "tcapLine": "Mga puwesto bawat uri ng bisikleta: {0}",
   "closeTypesBtn": "Isara ang mga uri ng bisikleta",

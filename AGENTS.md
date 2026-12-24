@@ -5883,8 +5883,12 @@ The owner said yes ("do it all") to holding each bike type to its own places. Bu
 - **Places per bike type on the session form** (no session since September had type keys: the form wrote `_time` and
   `_total` only). In the bike-count mode (`total`) of the add and edit forms, an optional box per bike type the session
   offers (`_tcapHtml`; a closed type is not asked and its number is kept; Own and Any never), saved as a plain number
-  beside `_total` (`bike_slots.Road = 2`, `_tcapSlot`): the shape `_type_places` and `_n6rTypePlaces` read. Empty or 0 is
-  no limit of its own. A sum over the total is said under the boxes (`_tcapOver`, role=status, kept true as either is
+  beside `_total` (`bike_slots.Road = 2`, `_tcapSlot`): the shape `_type_places` and `_n6rTypePlaces` read. Empty is
+  no limit of its own; **0 is 0 places: the type waits** (the user, 2026-12-22, migration 20261222234000: a rider's booking
+  of it joins the waitlist, the waitlist never offers it a place, staff are asked Add anyway; the hint under the boxes
+  says "Empty: no limit. 0: waitlist only.", the detail line says "Road waitlist"). A fleet picked with none of a type, or
+  sizes adding up to none, still says nothing (null) in both `_type_places` and `_n6rTypePlaces`; the website's
+  `typePlacesOf` / `typeLeftOf` / `waitingByType` (mm-platform lib/rides.ts) read the same. A sum over the total is said under the boxes (`_tcapOver`, role=status, kept true as either is
   typed); the total still caps the session. State `newSessTypeCaps` / `editSessTypeCaps` (strings as typed); a clone and a
   template carry them (`_nsCopy`, `NS_TPL_KEYS`, `NS_FILL_BIKES`; `NS_TPL_BLANK` clears them for an older template), and
   Copy week copies bike_slots whole. `slotsFormat` still reads such a session as `total` (it checks `_total` first), so
