@@ -10308,7 +10308,8 @@ function _svyMark(what,id){
 }
 function _svyCardPaint(){
   // As the collection's card (_mchHomePaint): no survey to show, or the same card, leaves the home as it is.
-  const h=_svyCardHtml(),row=document.getElementById('hx-fy-row'),has=!!(row&&row.querySelector('.svy-card'));
+  // The card is the featured one above the countdown (main's 2026-12-24) or the quiet one in the For you row: either counts.
+  const h=_svyLandHtml()||_svyCardHtml(),ev=document.getElementById('land-events'),has=!!(ev&&ev.querySelector('.svy-card'));
   if(S.view==='landing'&&(h?!has||h!==S._svyHomeH:has)){try{renderLandingAvail();}catch(_){}}
   S._svyHomeH=h;
 }
