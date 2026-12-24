@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { answerWlAsk } from './helpers/waitlist';
 
 // Each bike type capped on its own (the owner, 2026-11-11: "do it all"; staff round s10, second batch, "caps"; migration
 // 20261111180600, _type_full_guard). A ride that counts a type's places in bike_slots holds that type to them: the rider's
@@ -273,6 +274,264 @@ test.describe('@staff:walk-in a bike type whose places are all taken', () => {
     expect(await page.evaluate(`_koTypes(_sessGet('${CAPPED}'))`)).not.toContain('Road');
     expect(await page.evaluate(`_koTypes(_sessGet('${CAPPED}'))`)).toContain('Hybrid');
     expect(await page.evaluate(`_koTypes(_sessGet('${PLAIN}'))`)).toContain('Road');
+  });
+});
+
+// ── Add to waitlist: the full type's third answer (the user, 2026-12-24: "yes add the waitlist option to the staff
+// prompt") ── The riders over their type's places are booked waitlisted (no W number sent: the server gives the next, no
+// override header), after the bike pop-up Move to waitlist asks, and go on the Waitlist's bike pages with those choices.
+function posts(page: Page, table: string) {
+  const sent: Record<string, unknown>[][] = [];
+  page.on('request', (r: Request) => {
+    if (r.method() === 'POST' && new RegExp(`/rest/v1/${table}(\\?|$)`).test(r.url())) sent.push([].concat(r.postDataJSON()) as Record<string, unknown>[]);
+  });
+  return sent;
+}
+const rowsOf = (x: { body: unknown }) => ([] as Record<string, unknown>[]).concat(x.body as Record<string, unknown>[]);
+
+test.describe('@staff:walk-in Add to waitlist on a full bike type', () => {
+  test('the walk-in offers it between the two; it asks the bike pop-up, books the rider waitlisted and parks them', async ({ page }) => {
+    await desk(page);
+    const sent = inserts(page), parked = posts(page, 'desk_waitlist'), log = logLines(page);
+    const patches: Record<string, unknown>[] = [];
+    page.on('request', (r: Request) => { if (r.method() === 'PATCH' && /\/rest\/v1\/queue_entries/.test(r.url())) patches.push(r.postDataJSON() as Record<string, unknown>); });
+    await walkIn(page, CAPPED, 'Road');
+    const box = page.locator('#confirm-modal .confirm-box');
+    await expect(box).toContainText('Road is full (2 of 2). Add anyway?');
+    await expect(box.locator('.chrome-dact button')).toHaveText(['Pick another type', 'Add to waitlist', 'Add anyway']);
+    await box.getByRole('button', { name: 'Add to waitlist' }).click();
+    await expect(box).toHaveCount(0);
+    const ask = page.locator('#wl-ask-modal');
+    await expect(ask.locator('.wla-ty.on')).toHaveText(/Road/);                // the type on the form, already picked
+    expect(sent.length).toBe(0);                                              // nothing sent before the pop-up is answered
+    await answerWlAsk(page, ['Road', 'Hybrid'], '172');
+    await expect.poll(() => sent.length).toBe(1);
+    const row = rowsOf(sent[0])[0];
+    expect(row).toMatchObject({ name: 'Walk Up', status: 'waitlist', type_preference: 'Road', session_id: CAPPED });
+    expect('waitlist_num' in row).toBe(false);                                // the server gives the next W number
+    expect(sent[0].cap).toBeUndefined();                                      // not Add anyway
+    await expect.poll(() => parked.length).toBe(1);
+    expect(parked[0][0]).toMatchObject({ booking_id: row.id, kind: 'managed', status: 'waiting', bike_type: 'Road', bike_types: ['Road', 'Hybrid'], height: 172 });
+    expect(patches.some((p) => p.height === 172)).toBe(true);                 // the booking takes the height given in the pop-up
+    await expect.poll(() => log.some((l) => /^Add to waitlist: Walk Up \(Road \/ Hybrid\)$/.test(String(l.action)))).toBe(true);
+    expect(log.some((l) => l.kind === 'typecap')).toBe(false);                // nobody was added over the limit
+    await expect(page.locator('#toast-container')).toContainText('Walk-in added · Waitlist');
+    await expect(page.locator('#walkin-modal #wi-name')).toHaveCount(0);      // the form closed
+  });
+
+  test('closing the bike pop-up adds nobody and keeps the form', async ({ page }) => {
+    await desk(page);
+    const sent = inserts(page), parked = posts(page, 'desk_waitlist');
+    await walkIn(page, CAPPED, 'Road');
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Add to waitlist' }).click();
+    await expect(page.locator('#wl-ask-modal .wla-r')).toHaveCount(1);
+    await page.evaluate('_wlaDone(false)');
+    await expect(page.locator('#wl-ask-modal .wla-r')).toHaveCount(0);
+    await expect(page.locator('#walkin-modal #wi-name')).toHaveValue('Walk Up');
+    await expect(page.locator('#err-bar-el')).not.toBeVisible();
+    expect(sent.length).toBe(0);
+    expect(parked.length).toBe(0);
+  });
+
+  test('add and check in: a rider put on the waitlist is not taken into the check-in', async ({ page }) => {
+    await desk(page);
+    const sent = inserts(page);
+    await page.evaluate('showWalkinModal()');
+    await page.locator('#wi-name').fill('Walk Up');
+    await page.locator('#wi-sess').selectOption(CAPPED);
+    await page.locator('#walkin-modal [data-wi-type="Road"]').click();
+    await page.evaluate('window.__ci=0;const _sc=showCheckinModal;window.showCheckinModal=function(){window.__ci++;return _sc.apply(this,arguments);};saveWalkinCheckin();0');
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Add to waitlist' }).click();
+    await answerWlAsk(page, ['Road'], '170');
+    await expect.poll(() => sent.length).toBe(1);
+    expect(rowsOf(sent[0])[0].status).toBe('waitlist');
+    await expect(page.locator('#toast-container')).toContainText('Walk-in added · Waitlist');
+    expect(await page.evaluate('window.__ci')).toBe(0);
+    await expect(page.locator('#checkin-modal .modal-box')).toHaveCount(0);
+  });
+
+  test('a refusal the desk did not see coming offers it too: the rider is sent again waitlisted, with no override', async ({ page }) => {
+    await desk(page);
+    const sent = inserts(page), parked = posts(page, 'desk_waitlist');
+    let first = true;
+    await page.route(/\/rest\/v1\/queue_entries/, async (r) => {
+      if (r.request().method() !== 'POST') return r.fallback();
+      if (first) {
+        first = false;
+        return r.fulfill({ status: 400, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+          body: JSON.stringify({ code: 'P0001', message: 'TYPE_FULL', details: 'Hybrid', hint: '3/3' }) });
+      }
+      return r.fallback();
+    });
+    await walkIn(page, CAPPED, 'Hybrid');                                    // this desk counts 1 of 3 Hybrid taken
+    const box = page.locator('#confirm-modal .confirm-box');
+    await expect(box).toContainText('Hybrid is full (3 of 3). Add anyway?');
+    await box.getByRole('button', { name: 'Add to waitlist' }).click();
+    await answerWlAsk(page, ['Hybrid'], '168');
+    await expect.poll(() => sent.length).toBe(2);
+    expect(rowsOf(sent[0])[0].status).toBe('waiting');
+    expect(rowsOf(sent[1])[0]).toMatchObject({ status: 'waitlist', type_preference: 'Hybrid' });
+    expect(sent[1].cap).toBeUndefined();
+    await expect.poll(() => parked.length).toBe(1);
+    expect(parked[0][0]).toMatchObject({ booking_id: rowsOf(sent[1])[0].id, bike_types: ['Hybrid'], height: 168 });
+  });
+
+  test('a group: only the riders past the type\'s places wait, each asked by name, and the toast says how many', async ({ page }) => {
+    await desk(page);
+    const sent = inserts(page), parked = posts(page, 'desk_waitlist');
+    await page.evaluate('showJccGroupModal()');
+    const m = page.locator('#jcc-group-modal');
+    await m.locator('#jg-name').fill('Spec Group');
+    await m.locator('#jg-sess').selectOption(CAPPED);
+    await page.evaluate('_jgAddRider()');                                     // three riders: Hybrid has 2 of its 3 places left
+    for (const i of [0, 1, 2]) {
+      await m.locator(`#jg-r-name-${i}`).fill(['Ada One', 'Bea Two', 'Cy Three'][i]);
+      await m.locator(`#jg-r-type-${i}`).selectOption('Hybrid');
+    }
+    await page.evaluate('saveJccGroup();0');
+    const box = page.locator('#confirm-modal .confirm-box');
+    await expect(box).toContainText('Hybrid is full (3 of 3). Add anyway?');
+    await box.getByRole('button', { name: 'Add to waitlist' }).click();
+    const ask = page.locator('#wl-ask-modal');
+    await expect(ask.locator('.wla-r')).toHaveCount(1);                       // only the third rider is asked about
+    await expect(ask).toContainText('Cy Three');
+    await answerWlAsk(page, ['Hybrid', 'Mountain'], '181');
+    await expect.poll(() => sent.length).toBe(1);
+    expect(rowsOf(sent[0]).map((r) => [r.name, r.status])).toEqual([['Ada One', 'waiting'], ['Bea Two', 'waiting'], ['Cy Three', 'waitlist']]);
+    expect(sent[0].cap).toBeUndefined();
+    await expect.poll(() => parked.length).toBe(1);
+    expect(parked[0].map((r) => r.name)).toEqual(['Cy Three']);
+    expect(parked[0][0]).toMatchObject({ booking_id: rowsOf(sent[0])[2].id, bike_types: ['Hybrid', 'Mountain'], height: 181 });
+    await expect(page.locator('#toast-container')).toContainText('Spec Group added as a group · Waitlist 1/3');
+  });
+
+  test('a rider added in the booking editor: the booking is written, the rider goes in waitlisted and onto the Waitlist', async ({ page }) => {
+    await desk(page);
+    const sent = inserts(page), parked = posts(page, 'desk_waitlist');
+    const edits: string[] = [];
+    page.on('request', (r: Request) => { if (r.method() === 'PATCH' && /\/rest\/v1\/queue_entries\?id=eq\.h1/.test(r.url())) edits.push(r.url()); });
+    await page.evaluate(`showBookingEditModal('h1');_beAddRider()`);
+    const m = page.locator('#booking-edit-modal');
+    await m.locator('#be-nr-name-0').fill('Family One');
+    await m.locator('#be-nr-type-0').selectOption('Road');
+    await page.evaluate('saveBookingEdit();0');
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Add to waitlist' }).click();
+    await expect(page.locator('#wl-ask-modal')).toContainText('Family One');
+    expect(edits).toEqual([]);                                                // nothing written before the answers
+    await answerWlAsk(page, ['Road'], '160');
+    await expect.poll(() => sent.length).toBe(1);
+    expect(edits.length).toBe(1);
+    expect(rowsOf(sent[0])[0]).toMatchObject({ name: 'Family One', status: 'waitlist', type_preference: 'Road' });
+    expect(sent[0].cap).toBeUndefined();
+    await expect.poll(() => parked.length).toBe(1);
+    expect(parked[0][0]).toMatchObject({ booking_id: rowsOf(sent[0])[0].id, bike_types: ['Road'], height: 160 });
+    await expect(page.locator('#confirm-modal .confirm-box')).toHaveCount(0); // asked once
+  });
+
+  // The bike pop-up's host comes before the group, Add rider and booking editor forms in the page: at their layer it opened
+  // behind them, where staff could not answer it.
+  const askOnTop = (page: Page) => page.evaluate(`(()=>{const b=document.querySelector('#wl-ask-modal .wla-ok');if(!b)return false;
+    const r=b.getBoundingClientRect(),el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!(el&&el.closest('#wl-ask-modal'));})()`);
+
+  test('the bike pop-up opens over the form that asked it: the group and the booking editor', async ({ page }) => {
+    await desk(page);
+    await page.evaluate('showJccGroupModal()');
+    const g = page.locator('#jcc-group-modal');
+    await g.locator('#jg-name').fill('Spec Group');
+    await g.locator('#jg-sess').selectOption(CAPPED);
+    for (const i of [0, 1]) { await g.locator(`#jg-r-name-${i}`).fill(['Ada One', 'Bea Two'][i]); await g.locator(`#jg-r-type-${i}`).selectOption('Road'); }
+    await page.evaluate('saveJccGroup();0');
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Add to waitlist' }).click();
+    await expect(page.locator('#wl-ask-modal .wla-r')).toHaveCount(2);
+    await expect.poll(() => askOnTop(page)).toBe(true);
+    await page.locator('#wl-ask-modal').getByRole('button', { name: 'Cancel' }).click();   // a real tap: it must reach the pop-up
+    await expect(page.locator('#wl-ask-modal .wla-r')).toHaveCount(0);
+    await expect(g.locator('#jg-name')).toHaveValue('Spec Group');
+    await page.evaluate(`closeJccGroupModal();showBookingEditModal('h1');_beAddRider()`);
+    const m = page.locator('#booking-edit-modal');
+    await m.locator('#be-nr-name-0').fill('Family One');
+    await m.locator('#be-nr-type-0').selectOption('Road');
+    await page.evaluate('saveBookingEdit();0');
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Add to waitlist' }).click();
+    await expect(page.locator('#wl-ask-modal .wla-r')).toHaveCount(1);
+    await expect.poll(() => askOnTop(page)).toBe(true);
+    await page.locator('#wl-ask-modal').getByRole('button', { name: 'Cancel' }).click();
+    await expect(m.locator('#be-nr-name-0')).toHaveValue('Family One');
+  });
+
+  test('Add rider and an invitation offer it too, on a ride with no Road place at all (0): booked waitlisted and parked', async ({ page }) => {
+    // Add rider is not offered on a circuit night (_noAddRider): a public ride with bikes that counts its types, Road given 0
+    await page.clock.setFixedTime(NOW);
+    const RIDE = 'n-ride';
+    const ride = night(RIDE, { Road: 0, Hybrid: 3 }, { event_kind: 'community', ride_kind: 'snd96', needs_approval: false, hide_queue: false, paid_ride: true, open_to_all: true, title: 'Spec Ride' });
+    const member = { id: 'c9', name: 'Member Nine', phone: '0500000009', email: '', height: 171, type_preference: 'Road', created_at: `${DAY}T00:00:00Z` };
+    const guest = { id: 'c8', name: 'Guest Eight', phone: '0500000008', email: '', height: 166, type_preference: 'Road', created_at: `${DAY}T00:00:00Z` };
+    await stubSupabase(page, { sessions: [...sessions, ride], queue_entries: held.slice(), bikes: [], customers: [member, guest] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setStaffTab('queue');setSfSession('${RIDE}')`);
+    const sent = inserts(page), parked = posts(page, 'desk_waitlist');
+    // Add rider
+    await page.evaluate(`showCommAddModal();0`);
+    expect(await page.evaluate('S._caSess')).toBe(RIDE);
+    await page.evaluate(`S._caSel='c9';_saveCommAdd();0`);
+    const box = page.locator('#confirm-modal .confirm-box');
+    await expect(box).toContainText('Road is full (0 of 0). Add anyway?');
+    await box.getByRole('button', { name: 'Add to waitlist' }).click();
+    await expect.poll(() => askOnTop(page)).toBe(true);                     // over the Add rider form
+    await expect(page.locator('#wl-ask-modal .wla-h')).toHaveValue('171');   // the account's height, already there
+    await page.locator('#wl-ask-modal').getByRole('button', { name: 'Add to waitlist' }).click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(rowsOf(sent[0])[0]).toMatchObject({ customer_id: 'c9', status: 'waitlist', type_preference: 'Road', session_id: RIDE });
+    expect(sent[0].cap).toBeUndefined();
+    await expect.poll(() => parked.length).toBe(1);
+    expect(parked[0][0]).toMatchObject({ booking_id: rowsOf(sent[0])[0].id, bike_types: ['Road'], height: 171 });
+    await expect(page.locator('#toast-container')).toContainText('Member Nine added · Waitlist');
+    // an invitation (its dialog shares the question's host: it comes back once the rider is in)
+    await page.evaluate(`closeCommAddModal();_ivtOpen('c8','')`);
+    const dlg = page.locator('#confirm-modal .ivt-box');
+    await dlg.locator(`.ivt-opt[data-ivt="${RIDE}"]`).click();
+    await dlg.locator('.ivt-add').click();
+    await expect(box).toContainText('Road is full (0 of 0). Add anyway?');
+    await box.getByRole('button', { name: 'Add to waitlist' }).click();
+    await page.locator('#wl-ask-modal').getByRole('button', { name: 'Add to waitlist' }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(rowsOf(sent[1])[0]).toMatchObject({ customer_id: 'c8', status: 'waitlist', type_preference: 'Road' });
+    await expect.poll(() => parked.length).toBe(2);
+    await expect(dlg).toBeVisible();
+  });
+
+  test('offline, the walk-in waits in the desk outbox waitlisted and goes on the Waitlist once it has landed', async ({ page }) => {
+    await desk(page);
+    await page.evaluate(`window.__off=true;Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>!window.__off})`);
+    const sent = inserts(page), parked = posts(page, 'desk_waitlist');
+    await walkIn(page, CAPPED, 'Road');
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Add to waitlist' }).click();
+    await answerWlAsk(page, ['Road'], '169');
+    await expect.poll(() => page.evaluate(`_DQ.map(o=>o.kind+':'+o.rows[0].status+':'+(o.wl||[]).length+':'+(o.cap||0)).join()`)).toBe('walkin:waitlist:1:0');
+    expect(await page.evaluate(`getQueue().filter(e=>e.name==='Walk Up').map(e=>e.status).join()`)).toBe('waitlist'); // on the roster, waitlisted, while it waits
+    expect(sent.length + parked.length).toBe(0);
+    await page.evaluate(`window.__off=false;S._netDown=false;_dqFlush()`);
+    await expect.poll(() => page.evaluate(`_DQ.length`)).toBe(0);
+    expect(sent.length).toBe(1);
+    expect(rowsOf(sent[0])[0]).toMatchObject({ name: 'Walk Up', status: 'waitlist', type_preference: 'Road' });
+    expect(sent[0].cap).toBeUndefined();
+    await expect.poll(() => parked.length).toBe(1);
+    expect(parked[0][0]).toMatchObject({ booking_id: rowsOf(sent[0])[0].id, bike_types: ['Road'], height: 169 });
+  });
+
+  test('a bike handed over from the Waitlist section is not offered it: that rider waits there already', async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+    const w1 = { id: 'w1', name: 'Desk Walkup', phone: '', bike_type: 'Road', bike_types: ['Road'], height: 170, status: 'waiting', kind: 'managed', sort_order: 1, booking_id: null, paid: false, created_at: `${DAY}T15:00:00Z` };
+    await stubSupabase(page, { sessions, queue_entries: held.slice(), bikes: [], desk_waitlist: [w1] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setStaffTab('waitlist');S._mwSess='${CAPPED}';window.showCheckinModal=()=>{};giveDeskBike('w1');0`);
+    const box = page.locator('#confirm-modal .confirm-box');
+    await expect(box).toContainText('Road is full (2 of 2). Add anyway?');
+    await expect(box.locator('.chrome-dact button')).toHaveText(['Pick another type', 'Add anyway']);
   });
 });
 

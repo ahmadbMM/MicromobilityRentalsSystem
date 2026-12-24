@@ -2982,6 +2982,7 @@
   "rsTypeFull": "Puno na ang uri ng iyong bisikleta sa petsang iyon. Pumili ng ibang petsa.",
   "capFullQ": "Puno na ang {0} ({1} sa {2}). Idagdag pa rin?",
   "capAddAnyway": "Idagdag pa rin",
+  "capAddWl": "Idagdag sa waitlist",
   "capPickOther": "Pumili ng ibang uri",
   "capLog": "Idinagdag lampas sa limit ng {0}",
   "tcapLabel": "Mga puwesto bawat uri ng bisikleta",

@@ -2982,6 +2982,7 @@
   "rsTypeFull": "Jenis basikal anda penuh pada tarikh itu. Sila pilih tarikh lain.",
   "capFullQ": "{0} penuh ({1} daripada {2}). Tambah juga?",
   "capAddAnyway": "Tambah juga",
+  "capAddWl": "Tambah ke senarai menunggu",
   "capPickOther": "Pilih jenis lain",
   "capLog": "Ditambah melebihi had {0}",
   "tcapLabel": "Tempat bagi setiap jenis basikal",

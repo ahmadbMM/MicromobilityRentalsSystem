@@ -2982,6 +2982,7 @@
   "rsTypeFull": "Votre type de vélo est complet à cette date. Veuillez choisir une autre date.",
   "capFullQ": "{0} est complet ({1} sur {2}). Ajouter quand même ?",
   "capAddAnyway": "Ajouter quand même",
+  "capAddWl": "Ajouter à la liste d'attente",
   "capPickOther": "Choisir un autre type",
   "capLog": "Ajouté au-delà de la limite {0}",
   "tcapLabel": "Places par type de vélo",

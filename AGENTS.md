@@ -5878,6 +5878,23 @@ The owner said yes ("do it all") to holding each bike type to its own places. Bu
   `sb.from('queue_entries').insert`. The desk outbox keeps the answer (`op.cap`) for a walk-in queued offline; a later
   TYPE_FULL there needs attention (Discard and add again; Retry does not override). The kiosk leaves a full type out
   (`_koTypes`): a rider at the kiosk is never asked Add anyway.
+- **Add to waitlist, the question's third answer** (the user, 2026-12-24: "yes add the waitlist option to the staff
+  prompt"; `capAddWl`, the middle button: `askConfirm`/`confirmDialog` take `altLabel` and answer `'alt'`, and a question
+  with three answers stacks them, `.chrome-dact3`). Offered wherever staff add riders (walk-in, group, Add rider, an
+  invitation, the booking editor's added riders), never on `_giveDeskBike` (`cap.noWl`: that rider waits on the Waitlist
+  already). The riders past their type's places (`_capWlIdx`, counted as `_capOver` counts) are sent `status:'waitlist'`
+  with no W number (the server gives the next) and no override header; the others are booked as usual. Staff answer the
+  bike pop-up for each of them first (`_capWlAsk` -> `_wlAsk`, prefilled with the form's type and height; closing it
+  adds nobody), and once the insert has landed each goes on the Waitlist's bike pages with those choices
+  (`_capWlPark` -> `_mwPark`, quietly) and the Log says "Add to waitlist: <name> (<types>)". Pass the caller's own
+  entries as `_qIns(rows, c, ents)`: the ones that wait read `'waitlist'` there too, so the form's toast adds
+  " · Waitlist" (`_capWlSay`, "2/5" when only some wait) and add-and-check-in skips them. `c.wl` is the answers by row
+  place, kept for a retry and spent on success; the booking editor moves it onto its riders (`r.wl`, `r.wla`) and its
+  Undo takes their Waitlist rows off. A walk-in queued offline keeps them as `op.wl` and parks on landing (`_dqAfter`).
+  A refusal the desk did not see coming offers it too (counted again from a fresh read, else every rider of the type
+  the server named). The bike pop-up sits above the forms now (`#wl-ask-modal .modal-backdrop`, `--z-stack`): its host
+  comes before theirs in the page. No database change: a staff insert already waitlisted passes every guard.
+  `tests/s10b-caps.spec.ts`.
 - **Rider screens.** `_capLeft(s, ty)` is the same count on the rider's device; a full type is shut on the picker like a
   closed one and labelled **Full** (`_regTyFull` in `_regTypeShut`; the riders before this one on the form who picked it
   count). When every type the rider is offered is full (`_capAll`) the ride is its waitlist (`_regWlNow`: the Waitlist

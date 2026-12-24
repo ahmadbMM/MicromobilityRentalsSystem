@@ -2982,6 +2982,7 @@
   "rsTypeFull": "O seu tipo de bicicleta está esgotado nessa data. Escolha outra data, por favor.",
   "capFullQ": "{0} está esgotado ({1} de {2}). Adicionar mesmo assim?",
   "capAddAnyway": "Adicionar mesmo assim",
+  "capAddWl": "Adicionar à lista de espera",
   "capPickOther": "Escolher outro tipo",
   "capLog": "Adicionado acima do limite de {0}",
   "tcapLabel": "Lugares por tipo de bicicleta",

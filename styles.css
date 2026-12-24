@@ -2149,6 +2149,11 @@
     #confirm-modal .chrome-pact{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
     #confirm-modal .chrome-mw100{min-width:100px;}
     #confirm-modal .chrome-w100{width:100%;}
+    /* A question with three answers (a full bike type: Pick another type, Add to waitlist, Add anyway; 2026-12-24): one
+       under the other, the main one first, as a form's buttons stack on a phone. Three in a row cut their words off at
+       360px and in the longer languages. */
+    #confirm-modal .chrome-dact.chrome-dact3{flex-direction:column-reverse;align-items:stretch;}
+    #confirm-modal .chrome-dact.chrome-dact3>button{flex:none;width:100%;min-height:44px;white-space:normal;line-height:1.2;}
     /* The undo-code dialog (_ucRender, and _undoAuth's plain confirm before the database has codes),
        drawn in #confirm-modal: pass 3. Its heading, close button, actions and Undo button are the
        confirm dialog's own chrome- rules above; these are the rest. */
@@ -2652,6 +2657,9 @@
     #tab-waitlist button.wl-h-none{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);background:transparent none;border:1px dashed rgba(var(--warn-rgb),.6);border-radius:var(--sf-r-xs);padding:2px 8px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;min-height:28px;}
     #tab-waitlist .rq-avail.wl-none{color:var(--red);border-color:rgba(var(--red-rgb),.35);}
     #tab-waitlist .wl-chg{min-height:28px;padding:2px 10px;}
+    /* Over the form that asked it (2026-12-24): a full type's Add to waitlist opens it from the group, Add rider and booking
+       editor forms, whose hosts come after this one in the page, so at the forms' own layer it opened behind them. */
+    #wl-ask-modal .modal-backdrop{z-index:var(--z-stack);}
     #wl-ask-modal .wla-box{max-width:480px;width:100%;}
     #wl-ask-modal .wla-who{display:block;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);margin-top:2px;}
     #wl-ask-modal .wla-sub{font-size:var(--sf-fs-xs);color:var(--muted);margin:2px 0 10px;}
