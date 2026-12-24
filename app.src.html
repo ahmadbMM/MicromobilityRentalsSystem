@@ -5520,6 +5520,7 @@ function _fillLazyQR(){
     const id=el.getAttribute('data-tcd'),ref=el.getAttribute('data-tcd-ref')||'',e=id&&getQueue().find(x=>String(x.id)===id);
     try{el.outerHTML=e?_qrBox(_tcdCode(ref,e),Number(el.getAttribute('data-px'))||112,el.getAttribute('data-tone')||'',{id,ref}):_qrBox(el.getAttribute('data-qr')||'',Number(el.getAttribute('data-px'))||112,el.getAttribute('data-tone')||'');}catch(e){}
   });
+  _tcdRun(); // a live code drawn late (a slow library) gets its clock
 }
 // Paints every ticket code's canvas not yet painted under root, then lets it stand in for the svg
 // (.cv). Whatever writes a ticket - a render, the lazy fill, a popup - the observer below paints it
@@ -5557,7 +5558,7 @@ function _tcdStop(){if(_tcdIv){clearInterval(_tcdIv);_tcdIv=0;}}
 // the moving line round the tile is left running.
 function _tcdTick(){
   const L=document.querySelectorAll('.cu-qr-box[data-tcd]');
-  if(!L.length||document.hidden){_tcdStop();return;}
+  if((!L.length&&!document.querySelector('.qr-lazy[data-tcd]'))||document.hidden){_tcdStop();return;} // a placeholder still waiting for the library keeps the clock
   L.forEach(b=>{
     const id=b.getAttribute('data-tcd'),ref=b.getAttribute('data-tcd-ref')||'',e=getQueue().find(x=>String(x.id)===id);
     if(!e||!window.qrcode)return;
@@ -12654,6 +12655,9 @@ async function _volScanned(txt){
   if(!m){_volMsg=t('volNotFound');_scanBanner('err',_volMsg);_volPaint();return;} // said on the page too: a gun's code comes with no scanner open
   const hit=await _volFind({p_ref:m[2].toLowerCase(),p_ref_num:m[1]==null?null:Number(m[1])});
   if(!hit){_scanBanner('err',_volMsg);_volPaint();return;}
+  // a live code's tail, checked when this phone holds the booking's secret (the row's own tk, or today's keys): said over the row
+  const tc=_tcdSplit(txt),row=tc&&_volRows.length===1?_volRows[0]:null,st=row?_tcdCheck(tc,{id:row.id,tkKey:row.tk}):'';
+  if(st==='old'||st==='bad')_volMsg=t(st==='old'?'tcdOld':'tcdBad').replace('{0}',row.number??'').replace('{1}',row.name||'');
   closeScanModal(false);_volPaint();
 }
 async function _volMark(fn,id,on,apply){
@@ -12765,20 +12769,20 @@ function _doorOpen(id){
   try{c.focus();c.scrollIntoView({block:'nearest'});}catch(_){}
 }
 // A ticket's code, from the camera, a scanner gun or typed: the booking it names, or that account's booking today (_scanTodayTwin).
-function _doorTicket(v){
+// The booking a code names, as scanned: its live tail is checked against this one, and today's twin opens (as the desk does).
+function _doorTicketRaw(v){
   const m=_tcdBase(v).match(/^MMC-(?:(\d+)-)?([0-9a-zA-Z][0-9a-zA-Z-]{3,7})$/i);if(!m)return null;
   const hits=getQueue().filter(e=>String(e.id).toLowerCase().startsWith(m[2].toLowerCase()));
-  const e=hits.find(x=>m[1]==null||String(x.queueNum)===m[1])||(hits.length===1?hits[0]:null);
-  return e&&(_scanTodayTwin(e)||e);
+  return hits.find(x=>m[1]==null||String(x.queueNum)===m[1])||(hits.length===1?hits[0]:null);
 }
 // The Door keeps its camera (scanning round 2026-12-22, S12): the card opens over a camera kept running (parked), and the
 // camera comes back when the card is done - every rider on it checked in, or the card closed. Never the next rider.
 function _doorScanned(txt){
   _scanExcept=null;_scanExceptRender();
-  const e=_doorTicket(txt);
+  const raw=_doorTicketRaw(txt),e=raw&&(_scanTodayTwin(raw)||raw);
   if(!e){_scanBanner('err',t('scanNotFound'));return;}
   // an old screenshot of a live code (L07): Check, and Check in anyway opens the card
-  if(_tcdStale(_tcdSplit(txt),e,(msg)=>_scanBanner('warn',msg),()=>{closeScanModal(false);_doorOpen(e.id);}))return;
+  if(_tcdStale(_tcdSplit(txt),raw,(msg)=>_scanBanner('warn',msg),()=>{closeScanModal(false);_doorOpen(e.id);}))return;
   try{navigator.vibrate(80);}catch(_){}
   const cam=_scanIsOpen();_scanOkFor(e.id);_door().cam=cam?e.id:false;
   closeScanModal(false,cam);_doorOpen(e.id);
@@ -12795,12 +12799,18 @@ function _doorFind(ev){
   const D=_door(),v=_asciiDigits(document.getElementById('zg-q').value.trim()),dg=v.replace(/[\s()+-]/g,''),low=x=>String(x||'').toLowerCase();D.q=v;
   const days=new Set(_doorSessions().map(s=>s.id)),pool=getQueue().filter(e=>days.has(e.sessionId)&&e.status!=='removed');
   let hits=null;
-  if(/^MMC-/i.test(v)){const e=_doorTicket(v);hits=e?[e]:ev?[]:null;}
+  let stale=false;
+  if(/^MMC-/i.test(v)){
+    const raw=_doorTicketRaw(v),e=raw&&(_scanTodayTwin(raw)||raw);hits=e?[e]:ev?[]:null;
+    // a typed or gun-read live code is checked as the camera's: an old or foreign one is said, and the booking waits in the list for a tap
+    const st=ev&&raw?_tcdCheck(_tcdSplit(v),raw):'';
+    if(st==='old'||st==='bad'){stale=true;toast(t(st==='old'?'tcdOld':'tcdBad').replace('{0}',raw.queueNum??'').replace('{1}',raw.name||''),'warning');}
+  }
   else if(/^\d{1,6}$/.test(dg))hits=pool.filter(e=>String(e.queueNum)===dg);
   else if(/^\d{7,15}$/.test(dg))hits=pool.filter(e=>String(e.phone||'').replace(/\D/g,'').endsWith(dg.slice(-9)));
   else if(v.length>1)hits=pool.filter(e=>_sxHit(e.name,v)); // as the desk's search: the words in any order, a letter wrong, Arabic or Latin spelling
   D.hits=hits&&hits.sort((a,b)=>(a.sessionId!==D.sid)-(b.sessionId!==D.sid)||(a.queueNum||0)-(b.queueNum||0)).slice(0,20);
-  if(ev&&hits&&hits.length===1){_doorOpen(hits[0].id);return;}
+  if(ev&&hits&&hits.length===1&&!stale){_doorOpen(hits[0].id);return;}
   _doorPaint();
 }
 // Check in: the desk's one-rider write (as Express makes it: no bike, or the one the booking holds; the outbox when the
@@ -56829,6 +56839,11 @@ async function _depTake(e,bikeId,v,say){ // say(msg): a refusal is handed to the
     customer_name:String(e.name||'').slice(0,120)||null,amount:v.amt,method:v.m,ref:String(v.ref||'').trim().slice(0,120),taken_by_name:(_opName()||'').slice(0,60)||null};
   let r;try{r=await sb.from('deposits').insert(row).select(DEP_COLS);}catch(x){r={error:x};}
   if(r&&r.error&&_depGone(r.error)){S._depOff=true;toast(t('depNoDb'),'warning');return false;}
+  // Refused as a second held deposit (deposits_one_held): an earlier try whose answer was lost did land. The ledger's row is read and stands.
+  if(r&&r.error&&String(r.error.code)==='23505'){
+    let h;try{h=await sb.from('deposits').select(DEP_COLS).eq('booking_id',e.id).is('returned_at',null).limit(1);}catch(x){h={error:x};}
+    if(h&&!h.error&&(h.data||[])[0])r={data:h.data,error:null};
+  }
   if(say&&r&&r.error)S._wrRow=say;
   if(_writeErr(r,'deposit',()=>_depTake(e,bikeId,v)))return false;
   const d=(r.data||[])[0]||{...row,id:'dep-'+uid(),taken_at:new Date().toISOString(),returned_at:null,kept_amount:0,kept_reason:''};
@@ -63397,7 +63412,7 @@ function _rscWhyTxt(es){const k=[...new Set(es.map(_rscHeldWhy).filter(Boolean))
 // The bulk bar's line: before the tap, "2 held (waitlist, deposit) · 1 still to pay"; after it, while the held riders stay ticked,
 // "3 in · 2 held (deposit, group) · 1 still to pay" (S._rscSaid, kept for exactly that selection).
 function _rscBulkNote(es,sel){
-  const k=sel.slice().sort().join(','),said=S._rscSaid&&S._rscSaid.k===k?S._rscSaid.txt:'';
+  const k=sel.slice().sort().join(','),said=S._rscSaid&&S._rscSaid.k===k&&es.some(e=>_dkYCan(e)&&_rscHeldWhy(e))?S._rscSaid.txt:''; // only while a ticked rider is still held
   if(said)return`<span class="rsc-bknote" role="status">${esc(said)}</span>`;
   const exp=es.filter(e=>_dkYCan(e)),held=exp.filter(_rscHeldWhy),owe=exp.filter(e=>!_rscHeldWhy(e)&&_brOwes(e)).length;
   const txt=[held.length?t('rscHeld').replace('{0}',held.length).replace('{1}',_rscWhyTxt(held)):'',owe?t('scanExpressOwed').replace('{0}',owe):''].filter(Boolean).join(' · ');
@@ -71037,7 +71052,8 @@ async function _scuUndoRpc(cur,from,quiet){
     if(mw&&mw.length)await _mwReviveLinked(mw);
   }
   const was=d.pay_was&&typeof d.pay_was==='object'&&Object.keys(d.pay_was).length?d.pay_was:null;
-  return{bikeIds,checkedInAt:d.checked_in_at||cur.checkedInAt||null,to,wn:d.wn??null,by:d.by||cur.checkedInBy||null,rsv:d.reserved??null,payWas:was};
+  return{bikeIds,checkedInAt:d.checked_in_at||cur.checkedInAt||null,to,wn:d.wn??null,by:d.by||cur.checkedInBy||null,rsv:d.reserved??null,payWas:was,
+    tyWas:cur.typePreference||null,rgWas:cur.rideGroup||null,depId:(d.deposit&&d.deposit.id)||null}; // what a redo puts back (_redoCheckinMore)
 }
 // The write halves of Undo check-in, shared by one rider and a whole party. _undoCheckinWrite
 // resolves {bikeIds,checkedInAt,to,wn}, {lost:true} (another desk moved the rider first) or null
@@ -71137,6 +71153,18 @@ async function _redoCheckinWrite(id,bikeIds,checkedInAt,from,by){
   if(wl){const e=_qGet(id);if(e)await _ciLeaveWl(e,true);}
   return true;
 }
+// The rest of what the one-step undo took back (staff_undo_checkin), put on again by a redo: the drawer's ride group and
+// bike type, and the deposit it marked handed back (a settled deposit is an admin's to change: _deposit_stamp).
+async function _redoCheckinMore(id,w){
+  const e=_qGet(id);if(!e||!w)return;
+  const p={};
+  if(w.rgWas&&(e.rideGroup||null)!==w.rgWas)p.ride_group=w.rgWas;
+  if(w.tyWas&&(e.typePreference||null)!==w.tyWas&&!(e.paid&&!(Number(e.price)>0)))p.type_preference=w.tyWas; // not on the house: that change is a manager's
+  if(Object.keys(p).length&&!(await _wr(sb.from('queue_entries').update(p).eq('id',id).eq('status','active'),'undo'))){if(p.ride_group)e.rideGroup=p.ride_group;if(p.type_preference)e.typePreference=p.type_preference;}
+  if(w.depId&&isAdmin()&&!(await _wr(sb.from('deposits').update({returned_at:null,returned_by:null,returned_by_name:null}).eq('id',w.depId).eq('kept_amount',0),'deposit'))){
+    const dp=(S._deps||[]).find(x=>x.id===w.depId);if(dp)Object.assign(dp,{returned_at:null,returned_by_name:null});
+  }
+}
 async function doUndoCheckin(id){
   const entry=_qGet(id);if(!entry||entry.status!=='active')return;
   const fromWl=(await _ciCameFromWl([entry])).has(id); // off the waitlist at check-in: back onto it (2026-10-07)
@@ -71155,6 +71183,7 @@ async function doUndoCheckin(id){
   pushUndo(`${t('undoUndoCheckin')} #${entry.queueNum} ${entry.name}`,async()=>{
     const ok=await _redoCheckinWrite(id,w.bikeIds,w.checkedInAt,w.to,w.by);
     if(ok&&aft){if(extra)_ciPrevPay.set(id,extra);await _wr(sb.from('queue_entries').update(aft).eq('id',id).eq('status','active'),'undo');}
+    if(ok)await _redoCheckinMore(id,w);
     await _reloadRows([id]);renderStaffQueue();
     if(!ok)return false;
   });
@@ -71202,7 +71231,7 @@ async function _undoCheckinMany(ids){
   for(const e of es){
     const extra=_ciPrevPay.get(e.id)||null,cur=_ciPayCols(e),after=extra?Object.fromEntries(Object.keys(extra).map(k=>[k,cur[k]])):null;
     const w=await _undoCheckinWrite(e,wl.has(e.id)?'waitlist':'waiting',extra);if(!w)break;if(w.lost)continue; // a rider another desk moved first is theirs, not ours to undo
-    _ciPrevPay.delete(e.id);_ciUndoLocal(e.id,w);done.push({id:e.id,bikeIds:w.bikeIds,at:w.checkedInAt,to:w.to,by:w.by,extra,after:w.payWas||after});
+    _ciPrevPay.delete(e.id);_ciUndoLocal(e.id,w);done.push({id:e.id,bikeIds:w.bikeIds,at:w.checkedInAt,to:w.to,by:w.by,extra,after:w.payWas||after,w});
   }
   if(done.length)renderStaffQueue(); // paint first, reconcile after
   await loadData();
@@ -71213,6 +71242,7 @@ async function _undoCheckinMany(ids){
       for(const d of done){
         if(!(await _redoCheckinWrite(d.id,d.bikeIds,d.at,d.to,d.by))){ok=false;continue;}
         if(d.after){if(d.extra)_ciPrevPay.set(d.id,d.extra);if(await _wr(sb.from('queue_entries').update(d.after).eq('id',d.id).eq('status','active'),'undo'))ok=false;}
+        await _redoCheckinMore(d.id,d.w);
       }
       await loadData();renderStaffQueue();
       if(!ok)return false;
@@ -75437,8 +75467,10 @@ async function printShirtReport(){
   const c=S._tszS&&S._tszS[sess.id];if(c){c.by=by;c.got=got;c.at=Date.now();}
   const seen=new Set(),L=[];
   getQueue().filter(e=>e.sessionId===sess.id&&e.customerId&&!['cancelled','removed'].includes(e.status))
-    .sort((a,b)=>(a.queueNum||0)-(b.queueNum||0)).forEach(e=>{const k=String(e.customerId);if(seen.has(k)||!by.has(k))return;seen.add(k);
-      L.push({e,v:by.get(k),g:got.has(k),ci:e.status==='active'||e.status==='done'});});
+    .sort((a,b)=>(a.queueNum||0)-(b.queueNum||0)).forEach((e,_i,all)=>{const k=String(e.customerId);if(seen.has(k)||!by.has(k))return;seen.add(k);
+      // checked in on any of the account's bookings here, as the server counts the T-shirt given (that booking's number and time shown)
+      const inn=o=>o.status==='active'||o.status==='done',c1=inn(e)?e:all.find(o=>String(o.customerId)===k&&inn(o));
+      L.push({e:c1||e,v:by.get(k),g:got.has(k),ci:!!c1});});
   const given=L.filter(x=>x.g),miss=L.filter(x=>x.ci&&!x.g),ci=L.filter(x=>x.ci);
   const sz=v=>v?`<bdi dir="ltr">${esc(v)}</bdi>`:`<span class="rp-grey">${esc(t('tszNone'))}</span>`;
   const no=e=>e.queueNum?`<bdi>#${esc(String(e.queueNum))}</bdi>`:'';
@@ -75700,7 +75732,8 @@ function _scanMineNow(id){const at=_scanMine.get(id);return !!at&&Date.now()-at<
 let _scnRc=[];
 function _scnRcAdd(id){_scnRc=[{id,at:Date.now()},..._scnRc.filter(x=>x.id!==id)].slice(0,5);_scnRcPaint();}
 function _scnRcPaint(){const el=document.getElementById('scan-rc');if(el)el.innerHTML=_scnRcHtml();}
-function _scnRcIt(e){const w=`#${e.queueNum} ${e.name}`;return(S.undoStack||[]).slice().reverse().find(x=>/^Check in: /.test(x.label)&&x.label.slice(10).split(', ').includes(w));}
+// A rider's own check-in on the undo list; one shared with a party (Express) is not offered on a single rider's line: it would undo them all.
+function _scnRcIt(e){const w=`#${e.queueNum} ${e.name}`,it=(S.undoStack||[]).slice().reverse().find(x=>/^Check in: /.test(x.label)&&x.label.slice(10).split(', ').includes(w));return it&&it.label.slice(10)===w?it:null;}
 function _scnRcHtml(){
   return _scnRc.map(r=>{const e=_qGet(r.id);if(!e)return'';const it=e.status==='active'&&_can('undo')&&_scnRcIt(e);
     return`<li><bdi>#${esc(String(e.queueNum??''))} ${esc(e.name||'')}</bdi><span class="scan-rc-t"><bdi>${_ksaHm(r.at)}</bdi></span>${it?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_scnRcUndo",r.id)}">${t('undoBtn')}</button>`:e.status==='active'?'':statusBadgeFor(e)}</li>`;}).join('');
@@ -76369,7 +76402,8 @@ function _scanSayer(){
 let _scanAwayT=0;
 function _scanAway(go){
   const back=_scanCont&&!S._ciId&&_scanIsOpen();
-  _scanResume=back;closeScanModal(back);clearInterval(_scanAwayT);
+  if(!S._ciId)_scanResume=back; // inside a check-in the camera still comes back after its Confirm
+  closeScanModal(back);clearInterval(_scanAwayT);
   const p=Promise.resolve().then(go).catch(()=>{});
   if(back)p.then(()=>{let seen=0,n=0;_scanAwayT=setInterval(()=>{
     if(!_scanResume||_scanIsOpen()||S.view!=='staff'){clearInterval(_scanAwayT);return;} // brought back already, or let go
@@ -78191,7 +78225,7 @@ function showCheckinModal(id){
   S._ciBikeMsg=null;S._ciLinkOffer=null;S._ciErr=null;S._ciFocusOnce=true;S._ciOutcome='checkin';
   const _d=(S._ciDrafts||{})[id];
   S._ciRg=e.rideGroup||null; // the Saturday ride's group: asked here (the owner, 2026-10-02)
-  S._ciChipsAll=false;S._ciAbout=false;S._ciDepFail=null; // the chips' +N and About this rider open folded for every rider (C02)
+  S._ciChipsAll=false;S._ciAbout=false;_ciDepFailBar();S._ciDepFail=null; // the chips' +N and About this rider open folded for every rider (C02)
   S._ciArea=null; // the collection area waits for Confirm (F07): a pick not confirmed comes back only with the rider's draft
   // what the drawer opens with, before a draft: a draft brought back is a change of its own, kept again on the next close
   S._ciSnap0=_ciSnap();
@@ -78887,6 +78921,7 @@ async function _dqEnqueue(op){
   const e=_qGet(o.bid);
   if(e&&o.local&&!o.prev)o.prev=Object.fromEntries(Object.keys(o.local).map(k=>[k,e[k]===undefined?null:e[k]])); // the pay pill hands its own (its row is already painted)
   if(o.bikes)o.bikesPrev=Object.fromEntries(Object.keys(o.bikes).map(id=>{const b=bikeById(id);return[id,b?b.status:null];}));
+  if(o.wids&&!o.wprev)o.wprev=Object.fromEntries(o.wids.map(i=>{const x=_qGet(i);return[i,x&&x.waiverVersion!==undefined?x.waiverVersion:null];})); // a party's waiver: every rider's, not only the first
   const ok=await _dqEdit(l=>{l.push(o);},true);
   if(ok){_dqOverlay();_dqArm();try{_updateConnUI();}catch(_){}}
   return ok;
@@ -79150,14 +79185,15 @@ async function _dqDiscard(oid){
   if(sent){
     toast(t('dqDiscardLate').replace('{0}',what),'warning');_dqChanged();
     if(o.kind==='vtimes'){_n6wVolSynced();return;}
-    await Promise.resolve(_reloadRows([o.bid])).catch(()=>{});return;
+    await Promise.resolve(_reloadRows(o.wids||[o.bid])).catch(()=>{});return;
   }
   const e=_qGet(o.bid);if(e){hs.forEach(h=>{if(h.prev)Object.assign(e,h.prev);});if(o.prev)Object.assign(e,o.prev);}
+  if(o.wids&&o.wprev)o.wids.forEach(i=>{const x=_qGet(i);if(x&&i in o.wprev)x.waiverVersion=o.wprev[i];}); // the party's other riders read not agreed again
   if(o.ids)S.queue=getQueue().filter(x=>!o.ids.includes(x.id)); // a walk-in never sent: its riders off the roster
   if(o.bikesPrev)for(const id in o.bikesPrev){const b=bikeById(id);if(b&&o.bikesPrev[id])b.status=o.bikesPrev[id];}
   _dqChanged();
   if(o.kind==='vtimes'){if(!_isOffline())_n6wVolSynced();return;}
-  if(!_isOffline())await Promise.resolve(_reloadRows([o.bid])).catch(()=>{});
+  if(!_isOffline())await Promise.resolve(_reloadRows(o.wids||[o.bid])).catch(()=>{});
 }
 // The desk's bike lookups (check-in, Hand-over, a tag): staff_resolve_bike, and the fleet this device
 // holds when the database has no such function OR the network failed (2026-10-09: it fell back only
@@ -79270,7 +79306,7 @@ function _ciVvFit(){
   const vv=window.visualViewport,m=document.getElementById('checkin-modal'),bg=m&&m.querySelector('.ci-drawer-bg');
   if(vv&&!_ciVvOn){_ciVvOn=true;vv.addEventListener('resize',_ciVvFit);vv.addEventListener('scroll',_ciVvFit);}
   if(!bg)return;
-  const kb=!!vv&&vv.height<window.innerHeight-80;
+  const kb=!!vv&&(vv.scale||1)<1.05&&vv.height<window.innerHeight-80; // a pinch zoom shrinks it too, with no keyboard
   bg.classList.toggle('ci-kb',kb);bg.style.height=kb?vv.height+'px':'';bg.style.top=kb?vv.offsetTop+'px':'';
 }
 function renderCheckinModal(){
@@ -79824,7 +79860,7 @@ async function _confirmCheckinRun(_bikeId,_applyOnly){
   // with the reason and Try again (_ciDepFailPaint). A database without the deposits table is not a refusal (_depTake said it).
   let _depMsg='';
   if(_depV){const ok=await _depTake(e,_gotBikes[0]||null,_depV,m=>{_depMsg=m;});if(!ok&&!S._depOff&&!_depMsg)_depMsg=t('errSomethingWrong');}
-  if(_depMsg)S._ciDepFail={id:e.id,v:_depV,bike:_gotBikes[0]||null,msg:_depMsg};
+  if(_depMsg){S._ciDepFail={id:e.id,v:_depV,bike:_gotBikes[0]||null,msg:_depMsg};if(S._ciId!==e.id)_ciDepFailBar();} // the drawer left this rider during the write: on the bar
   else _ciCloseForNext(e);
   if(_gotBikes.length===1)e.assignedBikeId=_gotBikes[0];else if(!_gotBikes.length)e.assignedBikeId=null;
   Object.assign(e,{status:'active',typePreference:ty},patch.paid!==undefined?{paid:patch.paid}:{},patch.price!==undefined?{price:patch.price}:{}); // Pending too: the row read Paid until the re-sync (2026-10-07)
@@ -79853,13 +79889,20 @@ async function _confirmCheckinRun(_bikeId,_applyOnly){
   toast(`#${e.queueNum} ${e.name}`);
   S._flashId=e.id;S._flashColor='green';setTimeout(()=>{S._flashId=null;},800);
   _qPaintSoon();
-  if(S._ciDepFail&&S._ciDepFail.id===e.id)return; // the drawer stays with the deposit's refusal; its Close goes on with the run
+  if(S._ciDepFail&&S._ciDepFail.id===e.id){if(S._ciId===e.id)return;_ciDepFailBar();} // the drawer stays with the deposit's refusal; its Close goes on with the run
   _ciAfterConfirm(e);
+}
+// The deposit's refusal when the drawer left the rider before it was shown (closed, or on another rider, while the write
+// was out): on the error bar with its retry, as a refusal outside the drawer is said.
+function _ciDepFailBar(){
+  const F=S._ciDepFail;if(!F||F.seen)return;
+  S._ciDepFail=null;const e=_qGet(F.id);
+  errorBar(F.msg,e?()=>_depTake(e,F.bike,F.v):null);
 }
 // The rider is in and the deposit was refused (F12): said in the drawer, with Try again; Close (or the backdrop) leaves it
 // unrecorded and goes on as a Confirm would have (the party's next rider, the camera).
 function _ciDepFailPaint(e,m,_hBadge){
-  const F=S._ciDepFail,amt=`${_money(F.v.amt,_NOISO)} · ${_depMethodName(F.v.m)}`;
+  const F=S._ciDepFail,amt=`${_money(F.v.amt,_NOISO)} · ${_depMethodName(F.v.m)}`;F.seen=true;
   m.style.display='flex';
   _ciPaint(m,`<div class="modal-backdrop ci-drawer-bg" data-on-click="${_on("_ciDepFailBg",_EV,_EL)}">
     <div class="modal-box bkm-cbox" role="dialog" aria-modal="true" aria-labelledby="dlgt-checkin">
@@ -81703,7 +81746,9 @@ async function _saveBikeEditNow(){
   if(getBikes().some(b=>b.id!==S.editBikeId&&Number(b.bike_number)===bikeNum)){toast(t('errBikeNumberDup'),'error');return;}
   if(!_bkYearOk())return;
   const _typedNm=S._bkNameMode==='person'?(document.getElementById('bk-name')?.value||'').trim():'';
-  if(S._bkNameMode==='person'&&!_bkPersonNameOk(_typedNm,S.editBikeId,'bk-name'))return;
+  // a name left as it was is not asked again whether another bike holds it (older free-text names may be shared)
+  const _nmWas=String((bikeById(S.editBikeId)||{}).name||'').trim().toLowerCase();
+  if(S._bkNameMode==='person'&&!(_typedNm&&_typedNm.toLowerCase()===_nmWas)&&!_bkPersonNameOk(_typedNm,S.editBikeId,'bk-name'))return;
   const name=_typedNm||genBikeName(S.addBikeType,S._bkFrame,bikeNum,size);
   const wheel=_bkAddTyped('bk-wheel',S._bkWheelAdd,S._bkWheel),brake=_bkAddTyped('bk-brake',S._bkBrakeAdd,S._bkBrake);
   _autoSaveBkOpts(brand,model,groupset,S._bkWheelAdd?wheel:'',S._bkBrakeAdd?brake:'');
@@ -94320,9 +94365,22 @@ function _tgSidePaint(){
     <div class="row-sheet-head"><div class="row-sheet-title" id="tgx-side-t">${esc(tg.id?t('amEditTag'):t('amNewTag'))}</div><button type="button" class="row-sheet-close" aria-label="${esc(t('closeBtn'))}" data-on-click="${_on('_tgSideClose')}">&times;</button></div>
     ${_tagEditForm()}</div></div>`;
   if(fresh){document.body.appendChild(h);try{h.querySelector('.tgx-side').focus({preventScroll:true});}catch(_){}}
-  if(!document._tgsEsc){document._tgsEsc=1;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('tgx-side-host'))_tgSideClose();});}
+  if(!document._tgsEsc){document._tgsEsc=1;document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||e.defaultPrevented||!document.getElementById('tgx-side-host'))return; // a dialog over the sheet used it
+    const ms=_visibleModals(),top=ms[ms.length-1];if(top&&top.closest('#tgx-side-host'))_tgSideAsk();});}
 }
-function _on_tgSideBd(event,el){if(event.target===el)_tgSideClose();}
+function _on_tgSideBd(event,el){if(event.target===el)_tgSideAsk();}
+// Escape or a tap beside the sheet: something typed is asked about before it is dropped.
+let _tgAsking=false;
+async function _tgSideAsk(){
+  if(_tgAsking)return;
+  if(S._tgd&&S._tgd0!=null&&JSON.stringify(S._tgd)!==S._tgd0){
+    _tgAsking=true;let ok=false;
+    try{ok=await askConfirm({title:t('accDiscardQ'),confirmLabel:t('accDiscard'),confirmClass:'btn-red'});}finally{_tgAsking=false;}
+    if(!ok)return;
+  }
+  _tgSideClose();
+}
 function _tgSideClose(){S.tagEdit=null;S._tgd=null;const h=document.getElementById('tgx-side-host');if(h)h.remove();}
 // ── The tag editor (the user, 2026-12-20: "make as customizable as possible ... a show it in reports button and other
 // things you ask me when you create tags for me") ──────────────────────────────────────────────────────────────────
@@ -94335,10 +94393,11 @@ function _tgKind(tg){if(!tg||!tg.id||_tgCustom(tg))return'cx';return PRO_BASE.so
 function _tgDraft(tg){
   tg=tg||{};const id=tg.id||'';if(S._tgd&&S._tgd._id===id)return S._tgd;
   const st=_tgCfg(tg),show={};TG_SHOW.forEach(k=>{show[k]=tg.id?_tgShow(tg,k):k!=='tint';});
-  return S._tgd={_id:id,name:tg.name||'',color:tg.color||'#00e585',desc:tg.description||'',ar:st.ar||'',show,
+  S._tgd={_id:id,name:tg.name||'',color:tg.color||'#00e585',desc:tg.description||'',ar:st.ar||'',show,
     mark:st.mark||'letters',wd:st.wd||'',fin:TG_FINISH.includes(st.fin)?st.fin:'solid',
     cosOn:Array.isArray(st.cos)&&st.cos.length>0,cosLabel:st.cosLabel||'',cosText:(Array.isArray(st.cos)?st.cos:[]).join('\n'),
     dur:st.dur&&TG_DAYS[st.dur]?st.dur:'',give:st.give==='admin'?'admin':'staff',free:st.free==='all'||st.free==='bikes'?st.free:''};
+  S._tgd0=JSON.stringify(S._tgd);return S._tgd; // as it opened: what _tgSideAsk compares with
 }
 // The settings the draft says to save, or null (and a toast) when something is missing.
 function _tgDraftSettings(tg,d){

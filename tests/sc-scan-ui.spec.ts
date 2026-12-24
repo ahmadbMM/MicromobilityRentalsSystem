@@ -164,6 +164,8 @@ test.describe('@staff:bookings the scanner sheet', () => {
     await rc.getByRole('button', { name: 'Undo' }).click();
     await expect.poll(() => page.evaluate(`_qGet('${A}').status`)).toBe('waiting');
     await expect(rc.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+    // a party's shared undo is not offered on one rider's line (it would undo them all)
+    expect(await page.evaluate(`(()=>{const k=S.undoStack;S.undoStack=[{label:'Check in: #1 Paid Amal, #2 Sara Noor'}];const r=_scnRcIt({queueNum:1,name:'Paid Amal'});S.undoStack=k;return r;})()`)).toBeNull();
   });
 
   test('a desk shows the camera left and the result right; a phone keeps Close on screen', async ({ page }) => {

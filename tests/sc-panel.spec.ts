@@ -174,6 +174,33 @@ test.describe('@staff:checkin sc panel', () => {
     await expect(modal(page).locator('.modal-box')).toHaveCount(0);
   });
 
+  test('F12: a deposit refused after the drawer was closed is said on the bar; one that already landed is not a refusal', async ({ page }) => {
+    const ENTRY = e('d', { type_preference: 'Road Carbon', price: 120 });
+    await boot(page, { queue_entries: [ENTRY], staff_options: [{ key: 'biz', items: { deposits: { 'Road Carbon': 500 } } }], deposits: [] });
+    const H = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+    const HELD = { id: 'dep1', booking_id: 'd', amount: 500, method: 'cash', ref: '', taken_at: new Date().toISOString(), returned_at: null, kept_amount: 0, kept_reason: '' };
+    let posts = 0, dup = false;
+    await page.route(/\/rest\/v1\/deposits/, async (route) => {
+      const rq = route.request();
+      if (rq.method() === 'GET' && dup && /booking_id=eq\.d/.test(rq.url())) return route.fulfill({ status: 200, headers: H, body: JSON.stringify([HELD]) });
+      if (rq.method() !== 'POST') return route.fallback();
+      posts++;
+      if (dup) return route.fulfill({ status: 409, headers: H, body: JSON.stringify({ code: '23505', message: 'duplicate key value violates unique constraint "deposits_one_held"' }) });
+      await page.evaluate(`closeCheckinModal()`); // the drawer is closed while the write is out
+      return route.fulfill({ status: 403, headers: H, body: JSON.stringify({ code: '42501', message: 'permission denied for table deposits' }) });
+    });
+    await page.evaluate(`showCheckinModal('d')`);
+    await modal(page).locator('.ci-dep [data-dep-m="cash"]').click();
+    await confirmBtn(page).click();
+    await expect.poll(() => posts).toBe(1);
+    await expect(page.locator('#err-bar-el')).toBeVisible(); // nowhere else to say it: the bar, with its retry
+    expect(await page.evaluate(`S._ciDepFail`)).toBeNull();
+    // the retry answers "already held" (the first answer was lost): the ledger's row stands, no refusal
+    dup = true;
+    expect(await page.evaluate(`_depTake(_qGet('d'),null,{amt:500,m:'cash',ref:''},()=>{})`)).toBe(true);
+    expect(await page.evaluate(`(S._deps||[]).some(x=>x.id==='dep1')`)).toBe(true);
+  });
+
   test('C02: four marks fold behind +N; on a 360x640 phone Confirm stays in view with the Bike field focused', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await boot(page, { queue_entries: [e('a')] });

@@ -267,6 +267,8 @@ test.describe('the quick check-in', () => {
     const after = (ciOpen: boolean) => page.evaluate(`(()=>{S._ciId=${ciOpen ? "'e1'" : 'null'};_scanResume=true;_scanCount=3;closeScanModal(false);const r=[_scanResume,_scanCount];S._ciId=null;return r;})()`);
     expect(await after(true)).toEqual([true, 3]);
     expect(await after(false)).toEqual([false, 0]);
+    // the sticker's sheet (_scanAway) leaves the resume alone too while a check-in is open
+    expect(await page.evaluate(`(()=>{S._ciId='e1';_scanResume=true;_scanAway(()=>{});const r=_scanResume;S._ciId=null;_scanResume=false;return r;})()`)).toBe(true);
   });
 
   test('the loaded-fleet fallback names when the rider took the bike', async ({ page }) => {
