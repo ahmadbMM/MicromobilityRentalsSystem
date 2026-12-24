@@ -7684,6 +7684,34 @@ Waitlist, and Workshop; no refund, house, costs, export or undo).
   device's rider copy dropped when the kind of account changes, and tel:/sms:/mailto:/WhatsApp links hidden (CSS) and
   refused (`window.open` and a capturing click guard). `tests/desk-first-names.spec.ts`.
 
+## The Bike crew role (2026-12-24, migration 20261224150000)
+
+The user, 2026-12-22: "i would like to create a new role to give for bike handling staff accounts"; picks on the study
+page (artifact Ts5Vcij2cdsYNYUkjkxBgZ, package B, 2026-12-24). Role id `bikecrew` ("crew" is taken: `CRW_ROLES` is a
+session's line-up), label "Bike crew" (`roleBikeCrew`); Team invites one or switches an account to it.
+
+- **The database holds it.** `_staff_is_bikecrew()`. `_pgrst_pre_request` refuses a Bike crew account every REST request
+  (`BIKE_CREW_ONLY`) except a read of `/staff` (the sign-in reads its own row) and the calls in `_bikecrew_rpcs()`: the
+  sign-in functions and `bikecrew_board(p_session)`, `bikecrew_fleet()`, `bikecrew_give(booking, bike)` (a first bike or a
+  swap, through `staff_swap_bike`), `bikecrew_return(booking, cond, note, photo)` (through `staff_return`, which lets it in
+  only under the transaction's `mm.bikecrew_call` flag, `_bikecrew_call()`; damaged files a `bike_reports` row per bike),
+  `bikecrew_status(bike, to)` (available -> maintenance / missing, missing -> available; back from maintenance stays the
+  mechanic's), `bikecrew_report(bike, fault, note, photo)` and `bikecrew_undo()` (the account's own last action, 5 minutes,
+  `BIKE_CREW_MOVED` when anything moved since). Each acts on a bike session (`_bikecrew_session_ok`: not cancelled or a
+  draft, yesterday to 7 days ahead, not a KIND_TRAITS bike:false community kind; keep that list in step with the app's).
+  `staff_invite` / `staff_set_access` write its lists ({queue, inventory} / {}) and `pii_min = true` whatever the page
+  sends; leaving the role turns pii_min off. `_staff_cap` gives it nothing. Every action: a `bikecrew_log` row (admins
+  read it) and a `staff_actions` line (`via` 'bikecrew', History shows "Bike crew: gave #12 bike 7").
+- **The page.** `goStaff` sends the account to `_bcwEnter` (part `staff-parts/bikecrew.js`, entries `_bcwEnter`,
+  `_bcwShow`, `_bcwScanned`; keys `zk*`). `#bcw-page` over the hidden panel (`body.bikecrew-mode`), locked as the Door
+  screen: `_navUrl` '/', popstate, `setStaffTab`, `_renderStaffTab`, `renderStaffQueue`, Ctrl K and the shortcuts stay
+  on it; `loadData` and the live channel stop for the role (the database would refuse them). Tabs Hand-over (waiting for a
+  bike: size from height via `heightToSize`, waiver, staff note, held bike; on a bike: Swap, Take back), Prep (type and
+  size booked against bikes ready; held bikes) and Fleet (search, status chips, Maintenance / Missing / Found, Report).
+  The scanner hands it every code (`_bcwScanned`: a bike's number, tag or `?bike=` address; a ticket opens the rider).
+  Pop-ups use the `#return-modal` host (`dataset.bcw`). Undo is a header button, never a bar. 20 s refresh.
+  `tests/bike-crew.spec.ts`. Staging has `bikecrew-test@example.com` for REST probes.
+
 ## Forgot password: a staff section (2026-12-11, migration 20261211233000)
 
 The user, 2026-12-11: "create me a new section called forget password that immediately shows me a large search bar
