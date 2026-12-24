@@ -2844,7 +2844,8 @@ knows it). KIND_TRAITS: no bike, no breakfast, but it GATHERS: `_time` is "arriv
   app.js (the customer half's size budget; CI measures about 2 KB over a local build). Never redraw it.
   The logo's forward slant is taken by the timer's cells, the buttons and the headings' bars (`--t1-cut`, a clip-path).
 
-The user, 2026-12-09. The T100 Triathlon World Tour's Jeddah race, 16-17 April 2027. Ride kind `t100r` (id suffix `-t1`),
+The user, 2026-12-09. The T100 Triathlon World Tour's Jeddah race, 23-24 April 2027 (moved a week from 16-17 April; the
+user, 2026-12-24: "now it's on 23 april 24 april"). Ride kind `t100r` (id suffix `-t1`),
 `event_kind` community, `open_to_all` false, no `required_tag_id`. Migration `20261210120000_t100_race`; spec
 `tests/t100-race.spec.ts`.
 
@@ -2881,6 +2882,12 @@ The user, 2026-12-09. The T100 Triathlon World Tour's Jeddah race, 16-17 April 2
   ticket and staff chips; the `--kt-*` colours are set again wherever the T100 race shows.
 - **Announcements.** `wk_t100r` and `ann_t100r` (English and Arabic).
 - **Badges.** The T100 / T50 / T25 finisher medals are drawn by `_bdgT1` (`BDG_T1`) in the same look.
+- **The dates (2026-12-24).** The race moved a week, to 23-24 April 2027. They are said in `T1_DAY` and `T1_AT` (the
+  new-date form's default and the timer's fallback), `t1LandDates`, `infoDtT1`, `wk_t100r` and `ann_t100r` (every language),
+  and they live in `site_content` `t100.at` (migration `20261224210000_t100_new_dates`) and in the race's own date (a
+  `sessions` row, id `<date>-t1`). A change of dates is all of them: the texts, the timer's row, and the date moved with
+  its registrations by `staff_move_session` (the session editor's date field, or a drag on the calendar). The website
+  says them again (`T100Home.words.ts`, `content/t100-words.ts`, `lib/t100.ts`).
 - **Website.** See the mm-platform notes: the Experiences list shows the date; members register in the app.
 
 ## Featured (2026-11-13)

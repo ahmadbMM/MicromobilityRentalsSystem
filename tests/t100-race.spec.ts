@@ -89,7 +89,7 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
       for (const px of room as number[]) expect(px).toBeGreaterThanOrEqual(0);
     }
     await expect(hero.locator('.t1-cd-c')).toHaveCount(4);
-    await expect(hero).toContainText('16-17 April 2027');
+    await expect(hero).toContainText('23-24 April 2027'); // the race's own dates (moved a week from 16-17 April, the user 2026-12-24)
     // T100's lettering: the wide open face standing in for Transducer Extended, upright capitals, tracked in
     const h = hero.locator('.t1-hero-h');
     await expect(h).toHaveCSS('font-family', /^"?Archivo/);
@@ -267,7 +267,7 @@ test.describe('@staff:sessions Saudi Arabia T100', () => {
     await expect.poll(() => sent.length).toBe(4);
     expect(sent.find((x) => x.key === 't100.countdown')!.value).toBe(false);
     expect(sent.find((x) => x.key === 't100.on')!.value).toBe(true);
-    expect(sent.find((x) => x.key === 't100.at')!.value).toBe('2027-04-16T00:00:00+03:00');
+    expect(sent.find((x) => x.key === 't100.at')!.value).toBe('2027-04-23T00:00:00+03:00'); // T1_AT: the first race day, Jeddah time
     expect(sent.find((x) => x.key === 't100.prices')!.value).toEqual({ Road: 120 });
     await expect.poll(() => page.evaluate(`[_t1On(),_t1Price('Road')]`)).toEqual([true, 120]);
   });
