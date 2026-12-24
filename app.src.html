@@ -25950,7 +25950,7 @@ async function _submitReg(){
     }
     // Record the promo code used (tolerant) so redemptions can be reported
     // Only on the riders the code actually discounted: the server counts a use per row carrying it.
-    if(S.promoApplied&&S.promoApplied.code){const _pc=String(S.promoApplied.code);try{await Promise.all(entries.filter(e=>e.promoCode).map(e=>_ownEntryUpdate(e.id,{promo_code:_pc})));}catch(e){}}
+    if(S.promoApplied&&S.promoApplied.code){const _pc=String(S.promoApplied.code);try{await Promise.all(entries.filter(e=>e.promoCode).map(e=>_ownEntryUpdate(e.id,{promo_code:_pc})));}catch(e){}} // fire-and-forget: the code's use is recorded where it can be; the booking stands either way
 
     await _lkAfterBook(entries,_sessDisp(S.selSession),_queued); // the locker picked on the review, before the wallet so it can pay that too (2026-11-09)
     if(!_queued)await _cwAfterBook(entries,_sessDisp(S.selSession));else S._cwUse=false; // the Wallet switch, once the add-ons are on the row (2026-11-03)

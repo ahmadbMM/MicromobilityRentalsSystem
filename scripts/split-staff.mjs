@@ -95,7 +95,47 @@ const WORD = /[A-Za-z_$][\w$]*/g;
  * passes a placeholder and replaces it. `staffCssUrl` is the whole stylesheet a staff device adds
  * (empty: none).
  */
-export function splitStaff(html, staffUrl, staffCssUrl = '') {
+/**
+ * The names a hand-written module (member-hub.js, rider-results.js ...) reads that it does not declare itself: the globals it
+ * takes from the main script. Only identifiers in code count, and window.X / globalThis.X: a word in a comment or a string
+ * (member-hub.js looks for a button by its handler's name) is not a call.
+ */
+export function freeNames(js) {
+  const ast = acorn.parse(js, { ecmaVersion: 'latest', sourceType: 'script', allowReturnOutsideFunction: true });
+  const declared = new Set(), used = new Set();
+  const pat = (p) => {
+    if (!p) return;
+    if (p.type === 'Identifier') declared.add(p.name);
+    else if (p.type === 'ObjectPattern') p.properties.forEach((q) => pat(q.value || q.argument));
+    else if (p.type === 'ArrayPattern') p.elements.forEach(pat);
+    else if (p.type === 'AssignmentPattern') pat(p.left);
+    else if (p.type === 'RestElement') pat(p.argument);
+  };
+  (function walk(n, parent, key) {
+    if (!n || typeof n.type !== 'string') return;
+    if (n.type === 'FunctionDeclaration' || n.type === 'FunctionExpression' || n.type === 'ArrowFunctionExpression') { if (n.id) declared.add(n.id.name); n.params.forEach(pat); }
+    else if (n.type === 'VariableDeclarator') pat(n.id);
+    else if (n.type === 'CatchClause') pat(n.param);
+    else if (n.type === 'ClassDeclaration' && n.id) declared.add(n.id.name);
+    if (n.type === 'MemberExpression' && !n.computed && n.object.type === 'Identifier' && /^(?:window|globalThis|self)$/.test(n.object.name)) used.add(n.property.name);
+    if (n.type === 'Identifier') {
+      const isProp = parent && ((parent.type === 'MemberExpression' && key === 'property' && !parent.computed)
+        || (parent.type === 'Property' && key === 'key' && !parent.computed && !parent.shorthand)
+        || (parent.type === 'MethodDefinition' && key === 'key'));
+      if (!isProp) used.add(n.name);
+      return;
+    }
+    for (const k of Object.keys(n)) {
+      if (k === 'type' || k === 'start' || k === 'end') continue;
+      const v = n[k];
+      if (Array.isArray(v)) v.forEach((c) => c && typeof c.type === 'string' && walk(c, n, k));
+      else if (v && typeof v.type === 'string') walk(v, n, k);
+    }
+  })(ast, null, null);
+  return [...used].filter((u) => !declared.has(u));
+}
+
+export function splitStaff(html, staffUrl, staffCssUrl = '', sideNames = []) {
   const { code, open, close } = mainScript(html);
   const ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script' });
 
@@ -138,6 +178,9 @@ export function splitStaff(html, staffUrl, staffCssUrl = '') {
   // JSON naming a global function - a word like any other to this walk.
   for (const m of outside.matchAll(/\sdata-on-[a-z]+=(?:"([^"]*)"|'([^']*)')/g)) wordsOf(m[1] ?? m[2], roots);
   for (const m of outside.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) wordsOf(m[1], roots);
+  // and what the hand-written modules a rider's page loads (member-hub.js, rider-results.js ...) call of the main script
+  // (freeNames; full review 2026-12-22: a function only they called would go to staff.js and throw on a rider's phone)
+  for (const n of sideNames) if (topNames.has(n)) roots.add(n);
   const bootStmts = stmts.filter((st) => st.node.type !== 'FunctionDeclaration'
     && !(st.node.type === 'VariableDeclaration' && st.node.declarations.every((d) => !d.init || PURE.has(d.init.type))));
 
@@ -685,7 +728,9 @@ export function splitSections(code, parts = STAFF_PARTS, roots = STAFF_ENTRY, up
   const allEntries = new Set(entries.keys());
   // What the desk reaches without opening a section: the ways in from the customer half (less the
   // sections' own renderers) and every statement that runs when the file loads.
-  let coreRoots = [...roots.filter((n) => decl.has(n) && !allEntries.has(n)), ...boot.flatMap((st) => st.names)];
+  // A load-time statement with no name (addEventListener(...), an if, a try) is followed through what it names, as
+  // splitStaff does: otherwise a helper only it and one part reach went to that part, and the boot threw (full review 2026-12-22).
+  let coreRoots = [...roots.filter((n) => decl.has(n) && !allEntries.has(n)), ...boot.flatMap((st) => [...st.names, ...st.refs])];
   let core = reach(coreRoots, null, allEntries);
   boot.forEach((st) => core.add(st));
   let own = {};
@@ -711,7 +756,7 @@ export function splitSections(code, parts = STAFF_PARTS, roots = STAFF_ENTRY, up
     // the reminders part and every bell paint threw "_remTargets is not defined" (2026-10-14).
     const owned = new Set(Object.values(own).flatMap((s) => [...s]));
     const orphans = stmts.filter((st) => !core.has(st) && !owned.has(st));
-    const pulled = reach(orphans.flatMap((st) => st.names), core, allEntries);
+    const pulled = reach(orphans.flatMap((st) => [...st.names, ...st.refs]), core, allEntries);
     const shared = [...count].filter(([, c]) => c > 1).map(([st]) => st).concat([...pulled].filter((st) => owned.has(st)));
     orphans.forEach((st) => core.add(st));
     if (!shared.length) break;
@@ -721,6 +766,10 @@ export function splitSections(code, parts = STAFF_PARTS, roots = STAFF_ENTRY, up
   }
   const inPart = new Map();
   for (const [p, set] of Object.entries(own)) for (const st of set) inPart.set(st, p);
+  // The core must never name what only a part declares (other than a part's way in, which has a stand-in).
+  const stray = [];
+  for (const st of core) for (const r of st.refs) { const d = decl.get(r); if (d && inPart.has(d) && !allEntries.has(r)) stray.push(`${r} (part ${inPart.get(d)})`); }
+  if (stray.length) throw new Error(`split-staff: the core names ${[...new Set(stray)].join(', ')}, which only a part declares`);
   const text = (arr) => arr.map((st) => code.slice(st.node.start, st.node.end)).join('\n');
   // Same guard as the customer stubs: a part that loaded without f (an older core fetching a newer
   // part after a deploy) must not leave the stub calling itself forever (bug hunt 2026-10-28).
@@ -834,7 +883,7 @@ export function riderLoader(parts = RIDER_PARTS) {
 // other calls the real function then.
 var RIDER_PARTS_V={}; // the build stamps {name:[hash of the .js or '', hash of the .css or '']}
 var RIDER_SKINS=${JSON.stringify(skins)}; // [a class on <body>, the part whose stylesheet styles it]
-var _rpP={},_rpGot={},_rpPaintQ=false;
+var _rpP={},_rpGot={},_rpPaintQ=false,_rpErr={};
 function _rpFile(k,mk){
   if(_rpGot[k])return Promise.resolve();
   if(!_rpP[k])_rpP[k]=new Promise((res,rej)=>{
@@ -852,12 +901,18 @@ function _loadRiderPart(n){
   if(!v)return Promise.reject(new Error('no rider part '+n));
   return Promise.all([
     v[0]?_rpFile(n+'.js',()=>{const s=document.createElement('script');s.src='/rider-parts/'+n+'.js?v='+v[0];return s;}):null,
-    v[1]?_rpFile(n+'.css',()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/rider-parts/'+n+'.css?v='+v[1];return l;}):null,
+    v[1]?_rpFile(n+'.css',()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/rider-parts/'+n+'.css?v='+v[1];return l;}).catch(()=>{}):null, // a stylesheet that did not come never holds back the code (the next call asks for it again)
   ]).then(()=>{});
 }
 function _loadRiderParts(){return Promise.all(Object.keys(RIDER_PARTS_V).map(_loadRiderPart)).then(()=>{});}
 // A skin that is on <body> has its part on the way (called where the page sets the skins).
 function _riderPartsSync(){try{const c=document.body.classList;for(const s of RIDER_SKINS)if(c.contains(s[0]))_loadRiderPart(s[1]).catch(()=>{});}catch(e){}}
+// A drawn step whose part did not come: said once, and asked for again a little later (the page is drawn when it lands).
+function _rpFail(p){
+  if(_rpErr[p])return;_rpErr[p]=1;
+  try{toast(t('errConnection'),'error');}catch(_){}
+  setTimeout(()=>_loadRiderPart(p).then(()=>{delete _rpErr[p];_rpPaint();},()=>{delete _rpErr[p];}),3000);
+}
 function _rpPaint(){
   if(_rpPaintQ)return;_rpPaintQ=true;
   setTimeout(()=>{_rpPaintQ=false;try{if(typeof _riderPartPaint==='function')_riderPartPaint();}catch(e){}},0);
@@ -870,7 +925,7 @@ function _rpPaint(){
 function _rpGo(f,p,a,h){
   const m=_rpStub[f];
   if(window[f]!==m)return window[f](...a);
-  if(h){if(!_rpGot[p+'.js'])_loadRiderPart(p).then(_rpPaint,()=>{});return'';}
+  if(h){if(!_rpGot[p+'.js'])_loadRiderPart(p).then(_rpPaint,()=>_rpFail(p));return'';}
   return _loadRiderPart(p).then(()=>{if(window[f]===m)throw new Error(f+' missing from rider part '+p+' - reload the page');return window[f](...a);},()=>{try{toast(t('errConnection'),'error');}catch(_){}});
 }
 ${[...entries].map(([f, p]) => `function ${f}(...a){return _rpGo(${JSON.stringify(f)},${JSON.stringify(p)},a,${kind.get(f) ? 1 : 0});}`).join('\n')}
@@ -1223,21 +1278,41 @@ function isSbWrite(n) {
     && from.arguments.length > 0 && from.arguments[0].type === 'Literal' && typeof from.arguments[0].value === 'string';
 }
 
-/** Does a `_wr(` / `_writeErr(` call in `text` take `name` among its arguments? */
+/** Does a `_wr(` / `_writeErr(` call in `text` take `name` among its arguments? Not inside a quoted string, not as a
+ * property (x.res): the name itself (full review 2026-12-22). */
 function passedToChecker(text, name) {
-  const word = new RegExp(`\\b${name.replace(/\$/g, '\\$')}\\b`);
+  const word = new RegExp(`(?<![.\\w$])${name.replace(/\$/g, '\\$')}(?![\\w$])`);
   for (const m of text.matchAll(/\b(_wr|_writeErr)\(/g)) {
     const args = balancedArgs(text, m.index + m[0].length - 1);
-    if (args !== null && word.test(args)) return true;
+    if (args !== null && word.test(args.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, "''"))) return true;
   }
   return false;
+}
+/** Where `after` ends for a write bound to `name` by statement a[s]: at the next statement of the SAME block that gives the
+ * name a new value not made from it (res = await sb.from(...)...), as a check after that reads the new value, not this
+ * write's (full review 2026-12-22). `q = q.select()` keeps the same write; a catch's or another branch's `r = {error}` is
+ * another block and cuts nothing. */
+function reassignedAt(code, a, s, name) {
+  const stmt = a[s], up = a[s - 1];
+  const body = up && (Array.isArray(up.body) ? up.body : Array.isArray(up.consequent) ? up.consequent : null);
+  if (!stmt || !body) return Infinity;
+  const mentions = new RegExp(`(?<![.\\w$])${name.replace(/\$/g, '\\$')}(?![\\w$])`);
+  for (const sib of body) {
+    if (sib.start <= stmt.start) continue;
+    const ex = sib.type === 'ExpressionStatement' ? sib.expression : null;
+    const asg = ex && (ex.type === 'SequenceExpression' ? ex.expressions : [ex]).find((e) => e.type === 'AssignmentExpression' && e.operator === '='
+      && e.left.type === 'Identifier' && e.left.name === name);
+    if (asg && !mentions.test(code.slice(asg.right.start, asg.right.end))) return sib.start;
+  }
+  return Infinity;
 }
 
 /**
  * @param rawHtml the source as written
- * @returns {{ total:number, checked:number, log:number, marker:number, returned:{}[], self:{}[], bare:{}[] }}
+ * @returns {{ total:number, checked:number, log:number, marker:number, returned:{}[], calls:number, self:{}[], bare:{}[] }}
  *   bare: the result is dropped; self: the code reads .error itself instead of _writeErr; returned: the write is the
- *   return value of a named function (its callers are responsible). Each entry: {table, op, line, text}.
+ *   return value of a named function, whose call sites are then classified the same way (calls: how many; one that
+ *   drops the result is bare, filed under the write with `via`). Each entry: {table, op, line, text}.
  */
 export function checkBareWrites(rawHtml) {
   const html = stripIncludes(rawHtml);
@@ -1248,28 +1323,27 @@ export function checkBareWrites(rawHtml) {
   const markerLines = new Set(comments.filter((c) => c.value.includes('fire-and-forget')).map((c) => lineOf(open + c.start)));
 
   const found = [];
-  const anc = [];
-  (function walk(node) {
-    if (isSbWrite(node)) found.push({ node, ancestors: anc.slice() });
-    anc.push(node);
-    for (const k of Object.keys(node)) {
-      if (k === 'type' || k === 'start' || k === 'end') continue;
-      const v = node[k];
-      if (Array.isArray(v)) { for (const c of v) if (c && typeof c.type === 'string') walk(c); }
-      else if (v && typeof v.type === 'string') walk(v);
-    }
-    anc.pop();
-  })(ast);
+  const walkAll = (visit) => {
+    const anc = [];
+    (function walk(node) {
+      visit(node, anc);
+      anc.push(node);
+      for (const k of Object.keys(node)) {
+        if (k === 'type' || k === 'start' || k === 'end') continue;
+        const v = node[k];
+        if (Array.isArray(v)) { for (const c of v) if (c && typeof c.type === 'string') walk(c); }
+        else if (v && typeof v.type === 'string') walk(v);
+      }
+      anc.pop();
+    })(ast);
+  };
+  walkAll((node, anc) => { if (isSbWrite(node)) found.push({ node, ancestors: anc.slice() }); });
 
-  const out = { total: found.length, checked: 0, log: 0, marker: 0, returned: [], self: [], bare: [] };
-  for (const w of found) {
-    const table = w.node.callee.object.arguments[0].value, op = w.node.callee.property.name;
-    const line = lineOf(open + w.node.start);
-    const rec = { table, op, line, text: lineText(html, open + w.node.start) };
-    if (LOG_TABLES.has(table)) { out.log++; continue; }
-
-    const a = w.ancestors;
-    let kind = null, binding = null, self = false, child = w.node, stopAt = a.length;
+  // What happens to the value of `node` (a write, or a call of a function that returns one): checked, bare, self,
+  // marker, or returned (then fn: the function that returns it, a: its ancestors).
+  function classify(node, a) {
+    const line = lineOf(open + node.start);
+    let kind = null, binding = null, self = false, child = node, stopAt = a.length, fnAt = -1;
     for (let i = a.length - 1; i >= 0; i--) {
       const n = a[i];
       stopAt = i;
@@ -1293,7 +1367,7 @@ export function checkBareWrites(rawHtml) {
         if (f < 0) { kind = 'bare'; break; }
         const parent = a[f - 1];
         if (parent && parent.type === 'CallExpression' && parent.arguments.includes(a[f])) { child = a[f]; i = f; continue; }
-        kind = 'returned'; break;
+        kind = 'returned'; fnAt = f; break;
       }
       if (isFn(n) || isStmt(n)) {
         if ((n.type === 'IfStatement' || n.type === 'ConditionalExpression') && n.test === child) self = true; // if((await sb...).error)
@@ -1304,20 +1378,28 @@ export function checkBareWrites(rawHtml) {
 
     if (!kind && binding) {
       // From the statement that binds it to the end of the function it lives in - past any callback
-      // (a forEach that pushes into `calls` is read by the function around it): is the name, or a
-      // one-hop alias of it, handed to _wr/_writeErr afterwards?
+      // (a forEach that pushes into `calls` is read by the function around it) and up to a new value for the
+      // name: is the name, or a one-hop alias of it, handed to _wr/_writeErr afterwards?
       let s = stopAt; while (s >= 0 && !isStmt(a[s])) s--;
       let f = stopAt;
       while (f >= 0 && !(isFn(a[f]) && !(a[f - 1] && a[f - 1].type === 'CallExpression' && a[f - 1].arguments.includes(a[f])))) f--;
       const stmt = s >= 0 ? a[s] : null, scope = f >= 0 ? a[f] : ast;
-      const after = code.slice(stmt ? stmt.end : w.node.end, scope.end);
+      const after = code.slice(stmt ? stmt.end : node.end, Math.min(scope.end, s >= 0 ? reassignedAt(code, a, s, binding) : Infinity));
       const name = binding.replace(/\$/g, '\\$');
       const aliases = [
         `\\b([A-Za-z_$][\\w$]*)\\s*=\\s*await\\s+(?:Promise\\.all\\(\\s*)?${name}\\b`, // const res = await Promise.all(calls); const r = await q.select()
         `\\b([A-Za-z_$][\\w$]*)\\.push\\(\\s*${name}\\s*\\)`, // res.push(u)
         `\\bfor\\s*\\(\\s*(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s+of\\s+${name}\\b`, // for (const r of results)
+        `\\b([A-Za-z_$][\\w$]*)\\s*=\\s*${name}\\s*\\[`, // const r = res[i]
       ].flatMap((re) => [...after.matchAll(new RegExp(re, 'g'))].map((x) => x[1]));
       if ([binding, ...aliases].some((n) => passedToChecker(after, n))) kind = 'checked';
+      else if (new RegExp(`\\breturn\\s+${name}\\s*[;}\\n]`).test(after)) {
+        // bound, then handed back: by a callback to the call it is given to (classified as that call), else to its callers
+        let nf = stopAt; while (nf >= 0 && !isFn(a[nf])) nf--;
+        const call = nf > 0 && a[nf - 1].type === 'CallExpression' && a[nf - 1].arguments.includes(a[nf]) ? a[nf - 1] : null;
+        if (call) return classify(call, a.slice(0, nf - 1));
+        kind = 'returned'; fnAt = nf;
+      } else if (new RegExp(`\\breturn\\s*\\{[^}]*(?<![.\\w$])${name}(?![\\w$])`).test(after)) kind = 'returned'; // handed back inside an object: not followed
       else if ([binding, ...aliases].some((n) => new RegExp(`\\b${n.replace(/\$/g, '\\$')}\\b[^;\\n]{0,48}\\.error\\b`).test(after))) self = true; // res.forEach(({b,r})=>{if(r&&!r.error
     }
     if (!kind) kind = self ? 'self' : 'bare';
@@ -1326,9 +1408,55 @@ export function checkBareWrites(rawHtml) {
       const stmtLine = s >= 0 ? lineOf(open + a[s].start) : line;
       if (markerLines.has(line) || markerLines.has(stmtLine)) kind = 'marker';
     }
+    return { kind, fnAt };
+  }
+  // The name a returning function is called by, and the stretch of code where that name means it.
+  function fnName(a, f) {
+    if (f < 0) return null;
+    const fn = a[f], up = a[f - 1];
+    let name = null;
+    if (fn.type === 'FunctionDeclaration' && fn.id) name = fn.id.name;
+    else if (up && up.type === 'VariableDeclarator' && up.init === fn && up.id.type === 'Identifier') name = up.id.name;
+    else if (up && up.type === 'AssignmentExpression' && up.right === fn && up.left.type === 'Identifier') name = up.left.name;
+    if (!name) return null;
+    let g = f - 1; while (g >= 0 && !isFn(a[g])) g--;
+    const scope = g >= 0 ? a[g] : ast;
+    return { name, start: scope.start, end: scope.end };
+  }
+
+  const out = { total: found.length, checked: 0, log: 0, marker: 0, returned: [], calls: 0, self: [], bare: [] };
+  let follow = [];
+  for (const w of found) {
+    const table = w.node.callee.object.arguments[0].value, op = w.node.callee.property.name;
+    const line = lineOf(open + w.node.start);
+    const rec = { table, op, line, text: lineText(html, open + w.node.start) };
+    if (LOG_TABLES.has(table)) { out.log++; continue; }
+    const { kind, fnAt } = classify(w.node, w.ancestors);
     if (kind === 'checked') out.checked++;
     else if (kind === 'marker') out.marker++;
+    else if (kind === 'returned') { out.returned.push(rec); const fn = fnName(w.ancestors, fnAt); if (fn) follow.push({ ...fn, rec }); }
     else out[kind].push(rec);
+  }
+  // Each returning function's call sites, classified as the write would be (a wrapper of a wrapper is followed too, a few levels).
+  const seen = new Set();
+  for (let depth = 0; depth < 4 && follow.length; depth++) {
+    const next = [];
+    const byName = new Map();
+    for (const f of follow) { const k = `${f.name}@${f.start}`; if (seen.has(k)) continue; seen.add(k); (byName.get(f.name) || byName.set(f.name, []).get(f.name)).push(f); }
+    if (!byName.size) break;
+    walkAll((node, anc) => {
+      if (node.type !== 'CallExpression' || node.callee.type !== 'Identifier' || !byName.has(node.callee.name)) return;
+      for (const f of byName.get(node.callee.name)) {
+        if (node.start < f.start || node.end > f.end) continue;
+        out.calls++;
+        const { kind, fnAt } = classify(node, anc.slice());
+        const rec = { ...f.rec, line: lineOf(open + node.start), text: lineText(html, open + node.start), via: f.name };
+        // a caller that reads .error itself handles the refusal (the helpers' callers do so on purpose); one that drops it is bare
+        if (kind === 'bare') out.bare.push(rec);
+        else if (kind === 'returned') { const fn = fnName(anc, fnAt); if (fn) next.push({ ...fn, rec: f.rec }); }
+      }
+    });
+    follow = next;
   }
   return out;
 }
@@ -1336,8 +1464,9 @@ export function checkBareWrites(rawHtml) {
 /** The build's warning text: counts, the convention, and the first `limit` locations (bare first, then self-checked). */
 export function formatBareWrites(r, limit = 20) {
   const flagged = r.bare.length + r.self.length;
-  if (!flagged) return `build: every database write is checked (${r.checked} through _wr/_writeErr, ${r.marker} marked ${FIRE_AND_FORGET}, ${r.log} logging, ${r.returned.length} returned to a checking caller)`;
-  const list = [...r.bare.map((x) => ({ ...x, tag: 'bare' })), ...r.self.map((x) => ({ ...x, tag: 'reads .error itself' }))];
+  if (!flagged) return `build: every database write is checked (${r.checked} through _wr/_writeErr, ${r.marker} marked ${FIRE_AND_FORGET}, ${r.log} logging, ${r.returned.length} returned to callers, whose ${r.calls || 0} call site(s) are checked the same way)`;
+  const via = (x) => (x.via ? `, through ${x.via}()` : '');
+  const list = [...r.bare.map((x) => ({ ...x, tag: 'bare' + via(x) })), ...r.self.map((x) => ({ ...x, tag: 'reads .error itself' + via(x) }))];
   const lines = list.slice(0, limit).map((x) => `  app.src.html:${x.line}  ${x.table}.${x.op}  [${x.tag}]  ${x.text}`);
   return [
     `build: WARNING - ${flagged} database write(s) in app.src.html are neither wrapped in _wr(...) nor handed to _writeErr(...): `
@@ -1709,7 +1838,13 @@ export function formatFieldNames(r, limit = 20) {
 // each row's choices with height and fitted size, and the bike pop-up every way onto the list asks (392.8 KB here; the
 // Waitlist is a desk section, so it is core, not a part). Riders' half unchanged.
 export const SIZE_BUDGET_DEFAULT_KB = { customer: 406, staff: 1648, core: 434 }; // 2026-12-22 later, CI read the scanning round at customer 403.5 / staff 1642.0 / core 431.5 KB (local 401.2 / 1632.3 / 429.4): customer 404 -> 406, staff 1642 -> 1648, core 432 -> 434. 2026-12-22, the scanning and check-in round (47 items: camera kept between riders and read off the main thread, the live ticket code's check, one scanner mode bar and banner headlines, the scanner gun on every staff screen, bulk holds, the owing and pace figures, undo through one server call, the offline outbox kinds, the way-in marks and failed-scan queue; the report, phone check and release no-shows in lazy parts): local staff 1632.3 / core 429.0 KB, CI reads ~7 / ~2 KB more: staff 1624 -> 1642, core 419 -> 432. 2026-12-21, more ride details (climb, ride time, what to bring, meeting point and important notes in Details, the Friday Ride's one-ride dates, their words in 11 languages): local customer 399.5 / staff 1612.6 / core 415.4 KB, CI reads ~1.9 / ~7 / ~2 KB more: customer 402 -> 404, staff 1620 -> 1624. 2026-12-21, who a ride suits (levels, difficulty, pace and notes per group on the ride cards, the group pills and Details, words in 11 languages): local customer 398.8 / staff 1611.2 / core 415.3 KB, CI reads ~1.9 / ~7 / ~2 KB more: customer 400 -> 402. 2026-12-20, tag settings (the Tags page's editor, a row and a stylesheet for each tag staff make, shown wherever the work tags show): local staff 1608.7 / core 414.9 KB, CI reads ~7 / ~2 KB more: staff 1614 -> 1620, core 416 -> 419. 2026-12-19, with the birthday cake: local customer 394.9 / staff 1602.5 KB, so customer 398 -> 400 and staff 1610 -> 1614. 2026-12-18 night, the People round (28 items) on top of the Applications and Team rounds: local customer 392.1 / staff 1600.0 / core 411.9 KB, CI reads up to ~2.1 / ~7 / ~1.3 KB more: customer 395 -> 397, staff 1600 -> 1610, core 414 -> 416. Before it, 2026-12-18 later still, the Team round (Access rows, filters and grid, person window, leave the team, My access, Rota with tonight's crew, hours that follow the rota, payroll; staff +13.6 KB and core +2.3 KB locally on its own base, CI reads about 7 / 2.2 more): staff 1590 -> 1600, core 412 -> 414. Before: 2026-12-18 later, the T-shirt size (booking step, check-up ask, My Account field; +1.7 KB in the customer half, local 391.9, CI reads about 2 more): customer 393 -> 395; its staff side (Bookings chip, the Saturday section's sizes card and setter) builds the staff half at 1578.0 locally, about 1585 on CI: staff 1586 -> 1590. Before: 2026-12-18 staff 1580 -> 1586: the Applications round (live reads, claims, history, merge, volunteers list, report, CSV) builds the staff half at 1576.6 locally, CI reads about +7. Before that: 2026-12-15, the Saturday rating apart from its restaurant and the posters' links (CI read the customer half at 391.4, +2.1 over the local build): customer 391 -> 393; before: 2026-12-13 later, JCC Volunteers + rider link + access hours (staff half ~+6 KB, desk core ~+2 KB locally): staff 1573 -> 1580, core 408 -> 412; before: 2026-12-13, the Saturday ride section round two (CI read 1566.0 on 34a16e23e: 1566 -> 1573) (six slices: requests, leads and bikes, morning self check-in, walk-in and booking numbers, weather, route and next draft, after and iPad; all in the satride part, about 27 KB gzipped with its words in 11 languages, core +1.2 KB): staff 1543 -> 1566 (local 1558.5; CI reads about 7 KB over a local build). Before: 2026-12-12, the Saturday ride's own section (its own part satride, about 16 KB gzipped with its words; the desk core +0.4 KB for its registrations): staff 1526 -> 1543 (+17 KB local: 1510.4 -> 1527.6 on its own base, 1530.8 merged with main's Forgot password section and request batching; CI reads about 7 KB over a local build). Before: 2026-12-11, fewer requests from a rider's page at the rush (several reads in one request, the shared reads from Cloudflare's cache, in the request layer both halves share; about 2 KB gzipped): customer 388 -> 391 (local 385.2, and CI reads about 2 more). Before: 2026-12-11, the staff search boxes' one matcher (_sxHit: words in any order, other spellings, slips, Arabic / Latin; about 1.3 KB gzipped in the desk's core, none in the customer half): staff 1521 -> 1526, core 405 -> 408 (local 1513.9 / 402.9, and CI reads about 7.4 / 2.2 more). Before: 2026-12-11, the Saturday ride's breakfast pass and its own-bike question: customer 385 -> 388 (CI read 385.2 at f579e8dd, local 383.1; CI now measures about 2 KB over a local build). Before: 2026-12-10, T100 open to all + Friday Ride for its tag + the Friday Ride's announcements: staff 1518 -> 1521 (main read 1517.8 on CI, local 1510.4; this change +0.2 local). Before: 2026-12-09, Accounts by ride code (its own part codeacc, about 7 KB gzipped with its words): staff 1512 -> 1518 (local 1504.9, CI read 1512.4 on 41ced4f8). Before: The 2026-12-09 bug hunt's 340 fixes (local 374.5 / 1496.8 / 398.7; CI reads about 2.1 / 7 / 2.2 more). Before: // The UX round on the Bookings layout round (2026-12-08): customer 420 -> 379 now that one-off events load from rider-parts/ (local 374.1, so the saving holds); staff 1500 -> 1504 and core 398 -> 401 for the round's shared staff helpers (local 1491.3 / 397.3; CI reads about 7 / 2.2 more)
-export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB' };
+// The customer figure is FROZEN at 404 (full review 2026-12-22: it rose from 232 to 404 in eleven weeks, a few KB above each
+// new feature): a new session kind, its flow and its words ship as a RIDER_PARTS entry, not in app.js; the figure only goes down
+// (tests/build-checks.spec.ts holds it). `rider` counts what a rider's phone fetches besides the two halves: every rider part
+// (.js and .css), app.css and the hand-written rider modules (member-hub.js, rider-results.js ...), so bytes moved out of
+// app.js still count somewhere (2026-12-22: local 515.1 KB, and room for what CI reads over a local build: 524).
+SIZE_BUDGET_DEFAULT_KB.rider = 524;
+export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB', rider: 'SIZE_BUDGET_RIDER_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */
 export function gzipBytes(text) {
@@ -1722,7 +1857,7 @@ export function gzipBytes(text) {
  * @returns {{ rows: {half:string,bytes:number,kb:number,limitKb:number,over:boolean}[], over: {}[], text: string }}
  */
 export function checkSizeBudget(bytes, env = process.env) {
-  const rows = ['customer', 'staff', 'core'].filter((half) => half !== 'core' || bytes.core !== undefined).map((half) => {
+  const rows = ['customer', 'staff', 'core', 'rider'].filter((half) => (half !== 'core' && half !== 'rider') || bytes[half] !== undefined).map((half) => {
     const raw = env[SIZE_BUDGET_ENV[half]];
     const limitKb = raw === undefined || raw === '' ? SIZE_BUDGET_DEFAULT_KB[half] : Number(raw);
     if (!Number.isFinite(limitKb) || limitKb <= 0) throw new Error(`build: ${SIZE_BUDGET_ENV[half]}=${JSON.stringify(raw)} is not a size in KB`);
@@ -1730,7 +1865,7 @@ export function checkSizeBudget(bytes, env = process.env) {
     if (!Number.isFinite(b)) throw new Error(`build: no byte count for the ${half} half`);
     return { half, bytes: b, kb: b / 1000, limitKb, over: b > limitKb * 1000 };
   });
-  const label = { customer: 'customer half (index.html + app.js)', staff: 'staff half (staff.js + staff-parts)', core: 'desk core (staff.js)' };
+  const label = { customer: 'customer half (index.html + app.js)', staff: 'staff half (staff.js + staff-parts)', core: 'desk core (staff.js)', rider: 'rider extras (rider-parts + app.css + rider modules)' };
   const text = rows.map((r) => `${label[r.half]} ${r.kb.toFixed(1)} KB gzipped, budget ${r.limitKb} KB${r.over ? ' - OVER' : ''}`).join('; ');
   return { rows, over: rows.filter((r) => r.over), text };
 }
@@ -1746,7 +1881,12 @@ export function checkSizeBudget(bytes, env = process.env) {
 export const CUSTOMER_SYSTEM_START = 'CUSTOMER SYSTEM (2026-09-30)';
 export const CUSTOMER_SYSTEM_END = 'END CUSTOMER SYSTEM';
 const RAW_COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/;
-export function checkCustomerColors(css) {
+// Named colours (white, black, red ...) in a colour property are raw colours too; a url(), a var() or a token name is not read.
+const NAMED_COLOUR = /\b(?:white|black|red|green|blue|yellow|orange|purple|pink|gr[ae]y|silver|gold|navy|teal|maroon|olive|lime|aqua|fuchsia|brown|cyan|magenta)\b/i;
+const COLOUR_PROP = /^(?:color|background(?:-color|-image)?|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?|outline(?:-color)?|fill|stroke|box-shadow|text-shadow|caret-color|accent-color|text-decoration(?:-color)?|column-rule(?:-color)?)$/i;
+const rawColour = (prop, value) => RAW_COLOUR.test(value)
+  || (COLOUR_PROP.test(prop) && NAMED_COLOUR.test(value.replace(/url\([^)]*\)|var\([^)]*\)|--[\w-]+|"[^"]*"|'[^']*'/g, ' ')));
+export function checkCustomerColors(css, allow = []) {
   const a = css.indexOf(CUSTOMER_SYSTEM_START);
   const b = a < 0 ? -1 : css.indexOf(CUSTOMER_SYSTEM_END, a);
   if (a < 0 || b < 0) return { found: false, offenders: [] };
@@ -1759,11 +1899,32 @@ export function checkCustomerColors(css) {
   while ((m = re.exec(block))) {
     const [, prop, value] = m;
     if (prop.startsWith('--')) continue;
-    if (RAW_COLOUR.test(value)) {
+    if (rawColour(prop, value)) {
       offenders.push({ prop, value: value.trim(), line: firstLine + block.slice(0, m.index).split('\n').length - 1 });
     }
   }
-  return { found: true, offenders };
+  // The rider rules written AFTER the block's end banner (the newer rider sections, the event skins and tickets) answer to the
+  // same refusal: a rule with body:not(.view-staff) in its selector and a raw colour is listed in `after`, less the ones
+  // `allow` names (scripts/customer-colors-baseline.json: the skins that own their colours, a list that only shrinks);
+  // `stale` is what the list names and is no longer there (full review 2026-12-22).
+  const after = [], seen = new Set();
+  const lineAt = lineIndex(css);
+  (function walk(text, base) {
+    let at = base;
+    for (const tk of cssTokens(text)) {
+      if (tk.kind === 'rule' && /body:not\(\.view-staff\)/.test(tk.prelude)) {
+        const sel = tk.prelude.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+        for (const d of tk.body.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([-\w]+)\s*:\s*([^;{}]+)/g)) {
+          if (d[1].startsWith('--') || !rawColour(d[1], d[2])) continue;
+          const key = `${sel} { ${d[1]}: ${d[2].trim()} }`;
+          seen.add(key);
+          if (!allow.includes(key)) after.push({ prop: d[1], value: d[2].trim(), sel, key, line: lineAt(at + Math.max(0, tk.text.indexOf('{'))) }); // the line of the rule's brace: the token starts with what precedes the rule
+        }
+      } else if (tk.kind === 'at' && tk.body) walk(tk.body, at + tk.open.length);
+      at += tk.text.length;
+    }
+  })(css.slice(b), b);
+  return { found: true, offenders, after, stale: allow.filter((k) => !seen.has(k)) };
 }
 
 // ── The kinds' colour sets (2026-11-13, the owner's pick C1 on the Experiences theming page) ──────────────────────
@@ -1783,12 +1944,20 @@ export function checkKindContrast(css) {
   const a = css.indexOf(CUSTOMER_SYSTEM_START);
   const b = a < 0 ? -1 : css.indexOf(CUSTOMER_SYSTEM_END, a);
   const block = a < 0 || b < 0 ? '' : css.slice(a, b);
+  // Every definition of every --k-<kind>[-tint|-ink] token, digits in the name too (t100r), whatever the value: a kind is a
+  // name with a -tint or -ink token, or whose own token holds a colour (not --k-art: var(...), --k-lean: -9deg); a value that
+  // is no #hex is reported as unparsed, and a token set twice (a skin's override) is measured each time (full review 2026-12-22).
   const tok = {};
-  for (const m of block.matchAll(/--k-([a-z]+)(-tint|-ink)?\s*:\s*(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4}))\b/g)) tok[m[1] + (m[2] || '')] = m[3];
-  const kinds = Object.keys(tok).filter((k) => !k.includes('-'));
+  for (const m of block.matchAll(/--k-([a-z0-9]+)(-tint|-ink)?\s*:\s*([^;}]+)/g)) (tok[m[1] + (m[2] || '')] ||= []).push(m[3].trim());
+  const COLOURISH = /^(?:#|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\()/i;
+  const kinds = [...new Set(Object.keys(tok).map((k) => k.replace(/-(?:tint|ink)$/, '')))]
+    .filter((k) => tok[`${k}-tint`] || tok[`${k}-ink`] || (tok[k] || []).some((v) => COLOURISH.test(v)));
+  const hexOf = (v) => (v && /^#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})$/.test(v) ? v : v ? 'x' : undefined);
   const short = [];
   for (const k of kinds) {
-    const pairs = [[`--k-${k} on white`, tok[k], '#FFFFFF'], [`--k-${k}-ink on --k-${k}-tint`, tok[`${k}-ink`], tok[`${k}-tint`]]];
+    const acc = tok[k] || [undefined], ink = tok[`${k}-ink`] || [undefined], tint = tok[`${k}-tint`] || [undefined];
+    const pairs = acc.map((v) => [`--k-${k} on white`, hexOf(v), '#FFFFFF']);
+    for (let i = 0; i < Math.max(ink.length, tint.length); i++) pairs.push([`--k-${k}-ink on --k-${k}-tint`, hexOf(ink[Math.min(i, ink.length - 1)]), hexOf(tint[Math.min(i, tint.length - 1)])]);
     for (const [what, fg, bg] of pairs) {
       if (!fg || !bg) { short.push({ what, ratio: 0, why: 'missing' }); continue; }
       const r = contrastRatio(fg, bg);
@@ -1802,6 +1971,8 @@ export function checkKindContrast(css) {
 // ── No emoji (the owner, 2026-09-30: "use no emojis always create your own icons") ─────────────
 // An icon is drawn (the rider's _CU set, the staff's _ART set); an emoji or a pictograph standing
 // in for one is refused anywhere in the source, message templates and comments included.
+// Read by the build: app.src.html and the files it includes, the hand-written modules that ship, service-worker.js, styles.css,
+// functions/ (less the generated wallet-pass.js) and scripts/wallet/; the i18n packs by scripts/check-i18n.mjs (full review 2026-12-22).
 // Also the characters drawn as emoji by default outside those blocks (watch, hourglass, the media and clock marks, the
 // curved arrows, the big squares, the wavy dash and the circled ideographs; bug hunt 2026-12-09): with no FE0F after
 // them they slipped through.

@@ -25,7 +25,7 @@
 import { execFileSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const PROD_REF = 'qpffkzmsfyilicwcsszz';
@@ -64,6 +64,12 @@ function must(text, from, to, what, all = false) {
 }
 // https://micromobility.sa as a whole origin (not staging.micromobility.sa, not micromobility.sa.example).
 const PROD_WEB_RE = /https:\/\/micromobility\.sa(?![A-Za-z0-9.-])/g;
+// The same website written inside a regex literal (the locker and bike QR readers, the merch picture check): the optional
+// www. / experiences. in front also takes staging., so a staging QR or picture is read in the staging copy (full review 2026-12-22).
+const PROD_WEB_ESC_RE = /\((\?:)?(www|experiences)\\\.\)\?micromobility\\\.sa/g;
+export function rewriteEscapedHosts(src) {
+  return src.replace(PROD_WEB_ESC_RE, (m, nc, h) => `(${nc || ''}${h}\\.|staging\\.)?micromobility\\.sa`);
+}
 
 export function rewriteApp(src, { key, origin }) {
   let s = src;
@@ -71,6 +77,7 @@ export function rewriteApp(src, { key, origin }) {
   s = must(s, /const SUPABASE_KEY\s*=\s*'[^']*'/, `const SUPABASE_KEY  = '${key}'`, 'SUPABASE_KEY');
   s = must(s, /const STAFF_ORIGIN='https:\/\/staff\.micromobility\.sa'/, `const STAFF_ORIGIN='${origin}'`, 'STAFF_ORIGIN');
   s = s.replace(PROD_WEB_RE, STAGING_WEB);
+  s = rewriteEscapedHosts(s);
   s = must(s, /<title>([^<]*)<\/title>/, '<title>[Staging] $1</title>', 'the page title');
   s = must(s, "function _pageTitle(){const b=t(", "function _pageTitle(){const b='[Staging] '+t(", '_pageTitle');
   s = must(s, /<meta charset="utf-8">/i, '<meta charset="utf-8">\n  <meta name="robots" content="noindex, nofollow">', 'the head (noindex)');
@@ -105,6 +112,7 @@ export async function scan(dir) {
     const text = await readFile(f, 'utf8');
     for (const m of text.matchAll(new RegExp(PROD_REF, 'g'))) hits.push({ file: rel, what: PROD_REF, at: text.slice(Math.max(0, m.index - 40), m.index + 40) });
     for (const m of text.matchAll(hostRe)) hits.push({ file: rel, what: m[0], at: text.slice(Math.max(0, m.index - 40), m.index + 60) });
+    for (const m of text.matchAll(PROD_WEB_ESC_RE)) hits.push({ file: rel, what: m[0], at: text.slice(Math.max(0, m.index - 40), m.index + 60) });
   }
   return hits.filter((h) => !ALLOWED.some((a) => a.file === h.file && h.at.includes(a.near)));
 }
@@ -116,6 +124,9 @@ async function main() {
   const origin = String(arg('--origin') || process.env.STAFF_STAGING_ORIGIN || DEFAULT_ORIGIN).replace(/\/+$/, '');
   if (!/^https:\/\/[a-z0-9.-]+$/.test(origin) || PROD_HOSTS.some((h) => origin === 'https://' + h)) fail(`--origin must be a bare https origin that is not production's, got ${origin}`);
   const out = resolve(root, arg('--out') || 'dist-staging');
+  // --out is emptied before the copy: never the repository itself, a folder above it, .git or anything outside it.
+  const relOut = relative(root, out);
+  if (!relOut || relOut === '..' || relOut.startsWith('..' + sep) || isAbsolute(relOut) || relOut.split(sep)[0] === '.git' || relOut.split(sep)[0] === 'node_modules') fail(`--out must be a folder inside the repository, not the repository itself or a place outside it, got ${out}`);
   const work = await mkdtemp(join(tmpdir(), 'mm-staging-'));
   say(`copying the tree to ${work}`);
   // the files git knows (tracked, and new ones not ignored): what CI checks out, plus a local run's work in progress
@@ -128,6 +139,12 @@ async function main() {
   }
   await symlink(join(root, 'node_modules'), join(work, 'node_modules'), 'dir');
 
+  // the hand-written modules beside the app carry the same regex-written host (rider-merch.js's picture check)
+  for (const f of files) {
+    if (f.includes('/') || !/\.js$/.test(f)) continue;
+    const p = join(work, f);
+    try { const t = await readFile(p, 'utf8'); const s = rewriteEscapedHosts(t); if (s !== t) await writeFile(p, s); } catch { /* not copied */ }
+  }
   const appPath = join(work, 'app.src.html');
   await writeFile(appPath, rewriteApp(await readFile(appPath, 'utf8'), { key, origin }));
   const cfgPath = join(work, 'site.config.json');

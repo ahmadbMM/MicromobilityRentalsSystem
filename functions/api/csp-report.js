@@ -62,7 +62,7 @@ export async function onRequestPost(context) {
         _lastBySender.set(who, now);
         _lastBySig.set(sig, now);
         for (const [m, ms] of [[_lastBySender, PER_SENDER_MS], [_lastBySig, SAME_MS]]) if (m.size > 500) for (const [k, t] of m) if (now - t >= ms) m.delete(k);
-        const content = `🛡️ **MicroMobility CSP violation**\n\`\`\`\n${lines.join('\n')}\n\`\`\`\n**ua:** \`${clean(request.headers.get('user-agent'), 160)}\``;
+        const content = `**MicroMobility CSP violation**\n\`\`\`\n${lines.join('\n')}\n\`\`\`\n**ua:** \`${clean(request.headers.get('user-agent'), 160)}\``;
         try {
           await fetch(env.DISCORD_WEBHOOK, {
             method: 'POST',

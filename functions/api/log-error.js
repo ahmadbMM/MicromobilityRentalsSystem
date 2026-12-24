@@ -61,7 +61,7 @@ export async function onRequestPost(context) {
   prune(_lastByMsg, now, SAME_MSG_MS);
 
   const content =
-    `🚨 **MicroMobility error**\n\`\`\`\n${msg}\n\`\`\`` +
+    `**MicroMobility error**\n\`\`\`\n${msg}\n\`\`\`` +
     (src ? `\n**at:** \`${src}\`` : '') +
     (ua ? `\n**ua:** \`${ua}\`` : '');
 

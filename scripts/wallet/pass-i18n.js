@@ -227,8 +227,9 @@ export function fmtDayLong(lang, iso) {
 /** An amount in riyals ("SAR 75"; "75 ر.س." in Arabic). */
 export function fmtSar(lang, n) {
   const v = Math.round((Number(n) || 0) * 100) / 100;
-  if (lang === "en") return `SAR ${v}`;
-  try { return new Intl.NumberFormat(_loc(lang), { style: "currency", currency: "SAR", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v).replace(/[‎‏]/g, ""); } catch { return `SAR ${v}`; }
+  const en = `SAR ${Number.isInteger(v) ? v : v.toFixed(2)}`; // 57.50, never 57.5, as the app's _sar and the other languages
+  if (lang === "en") return en;
+  try { return new Intl.NumberFormat(_loc(lang), { style: "currency", currency: "SAR", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v).replace(/[‎‏]/g, ""); } catch { return en; }
 }
 // The words of one pass in English against the same pass in another language: { English: other } for every
 // label, value, link text, lock-screen line, barcode text and description that differs.

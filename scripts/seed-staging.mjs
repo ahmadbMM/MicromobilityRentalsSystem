@@ -9,7 +9,9 @@
 //   node scripts/seed-staging.mjs --riders 500 --weeks 8 --seed 7 --today 2026-11-10
 //
 // The rides are laid out around the week of --today (a KSA date, default today in Riyadh): rides
-// before it are closed, done and rated, rides from it on are open with riders waiting.
+// before it are closed, done and rated, rides from it on are open with riders waiting. A later run
+// (a later --today) also closes the seed's own rides that have passed since and marks their riders
+// still waiting as no-shows, and gives the new rides their riders (a booking's id is its session's).
 //
 // Apply every migration first (supabase db push against the staging project); the seed only writes
 // rows. Never run this against production: the check that opens its transaction refuses when the project
@@ -75,6 +77,7 @@ for (let i = 1; i <= N_RIDERS; i++) {
 }
 // sessions: past and future weeks; a circuit night Mon/Wed/Thu, a Saturday ride, a monthly event
 const sessions = [];
+const pastEvents = []; // the monthly events that have passed: closed on a re-run too
 for (let w = -Math.floor(WEEKS / 2); w < Math.ceil(WEEKS / 2); w++) {
   for (const dow of [1, 3, 4]) {
     const iso = day(w * 7 + dow); const past = iso < TODAY;
@@ -86,6 +89,7 @@ for (let w = -Math.floor(WEEKS / 2); w < Math.ceil(WEEKS / 2); w++) {
   out.push(`insert into public.sessions (id, day, session_date, capacity, status, created_at, bike_slots, event_kind, ride_kind, needs_approval, hide_queue, spots, paid_ride) values (${q(sat)}, ${q(dayName(sat))}, ${q(sat)}, 25, ${q(satPast ? 'closed' : 'open')}, now()::text, '{"_time":"06:30 - 07:00"}', 'community', 'saturday', true, true, 25, false) on conflict (id) do nothing;`);
   if (((w % 4) + 4) % 4 === 1) { // a remainder keeps the sign of w in JS: past weeks need it made non-negative
     const ev = day(w * 7 + 2); const evPast = ev < TODAY;
+    if (evPast) pastEvents.push(ev + '-ev');
     out.push(`insert into public.sessions (id, day, session_date, capacity, status, created_at, bike_slots, event_kind, ride_kind, needs_approval, hide_queue, spots, paid_ride, open_to_all, title, description, price) values (${q(ev + '-ev')}, ${q(dayName(ev))}, ${q(ev)}, 30, ${q(evPast ? 'closed' : 'open')}, now()::text, '{"_time":"19:00 - 21:00"}', 'community', 'event', false, true, 30, true, true, 'Bike maintenance class', 'Two hours on brakes, gears and flats.', 40) on conflict (id) do nothing;`);
   }
 }
@@ -94,20 +98,29 @@ for (let w = -Math.floor(WEEKS / 2); w < Math.ceil(WEEKS / 2); w++) {
 // set - by this seed's first run, or copied from production - every later run rolled back on NOT_OPEN_YET (bug hunt
 // 2026-11-18). It is off for these rows alone, inside the transaction: an error rolls the switch back with the rest.
 out.push(`alter table public.queue_entries disable trigger queue_entries_booking_window;`);
-let qn = 0;
+// A re-run on a later --today: what an earlier run left open is in the past now (full review 2026-12-22: the November rides
+// stayed open with riders waiting, and the new rides' bookings, numbered from 1 again, all clashed with the old ids).
+// Closed: this run's past rides, and any ride of an earlier run (it holds stg-q- bookings) that falls before this run's weeks.
+const pastIds = [...sessions.filter((s) => s.past).map((s) => s.id), ...pastEvents];
+out.push(`update public.sessions s set status = 'closed' where s.status = 'open' and (${pastIds.length ? `s.id in (${pastIds.map(q).join(', ')}) or ` : ''}(s.session_date < ${q(TODAY)} and exists (select 1 from public.queue_entries e where e.session_id = s.id and e.id like 'stg-q-%')));`);
+out.push(`update public.queue_entries set status = 'noshow' where id like 'stg-q-%' and status = 'waiting' and session_date < ${q(TODAY)};`);
 for (const s of sessions) {
   const n = s.kind === 'jcc' ? int(18, 40) : int(8, 22);
   const used = new Set();
   for (let k = 1; k <= n; k++) {
     let r = pick(riders); if (used.has(r.id)) continue; used.add(r.id);
     if (s.kind === 'saturday' && !r.member) continue;
-    qn++;
-    const id = `stg-q-${String(qn).padStart(5, '0')}`;
+    const id = `stg-q-${s.id}-${String(k).padStart(2, '0')}`;
     const status = s.past ? (rnd() < 0.9 ? 'done' : rnd() < 0.5 ? 'noshow' : 'cancelled') : (rnd() < 0.92 ? 'waiting' : 'cancelled');
     const bike = s.kind === 'jcc' && status === 'done' ? pick(bikes) : null;
     const rated = status === 'done' && rnd() < 0.6;
     const price = s.kind === 'jcc' ? (r.type === 'Road' ? 75 : 50) : 0;
-    out.push(`insert into public.queue_entries (id, name, email, phone, size, type_preference, paid, price, assigned_bike_id, session_id, session_day, session_date, queue_num, status, registered_at, walk_in, customer_id, height, rating_bike, rating_exp, feedback, checked_in_at, checked_out_at, approval) values (${q(id)}, ${q(r.name)}, null, ${q(r.phone)}, ${q(SIZES[Math.min(4, Math.max(0, Math.floor((r.height - 150) / 10)))])}, ${q(s.kind === 'saturday' ? 'Own' : r.type)}, ${status === 'done' || (s.kind === 'jcc' && rnd() < 0.3)}, ${price}, ${q(bike ? bike.id : null)}, ${q(s.id)}, ${q(dayName(s.date))}, ${q(s.date)}, ${k}, ${q(status)}, ${q(new Date(new Date(s.date).getTime() - int(1, 6) * 86400000).toISOString())}, false, ${q(r.id)}, ${r.height}, ${rated && bike ? int(5, 10) : 'null'}, ${rated ? int(4, 10) : 'null'}, ${rated && rnd() < 0.3 ? q(pick(['Great night', 'Saddle was low', 'Loved the pace', 'More lights please'])) : 'null'}, ${status === 'done' ? q(s.date + 'T18:05:00Z') : 'null'}, ${status === 'done' ? q(s.date + 'T20:10:00Z') : 'null'}, ${q(s.kind === 'saturday' ? 'approved' : null)}) on conflict (id) do nothing;`);
+    // a session an earlier run booked under the old running numbers (stg-q-00001 ...) keeps those riders and gets no second set
+    // booked 1 to 6 days before the ride, and never after --today; checked in and out at the ride's own hours
+    // (the circuit nights 21:05 to 23:10, the Saturday ride 06:35 to 07:05, Riyadh time)
+    const regAt = Math.min(new Date(s.date).getTime() - int(1, 6) * 86400000, base.getTime() - int(1, 6) * 86400000 + int(8, 20) * 3600e3);
+    const [inAt, outAt] = s.kind === 'saturday' ? ['T03:35:00Z', 'T04:05:00Z'] : ['T18:05:00Z', 'T20:10:00Z'];
+    out.push(`insert into public.queue_entries (id, name, email, phone, size, type_preference, paid, price, assigned_bike_id, session_id, session_day, session_date, queue_num, status, registered_at, walk_in, customer_id, height, rating_bike, rating_exp, feedback, checked_in_at, checked_out_at, approval) select ${q(id)}, ${q(r.name)}, null, ${q(r.phone)}, ${q(SIZES[Math.min(4, Math.max(0, Math.floor((r.height - 150) / 10)))])}, ${q(s.kind === 'saturday' ? 'Own' : r.type)}, ${status === 'done' || (s.kind === 'jcc' && rnd() < 0.3)}, ${price}, ${q(bike ? bike.id : null)}, ${q(s.id)}, ${q(dayName(s.date))}, ${q(s.date)}, ${k}, ${q(status)}, ${q(new Date(regAt).toISOString())}, false, ${q(r.id)}, ${r.height}, ${rated && bike ? int(5, 10) : 'null'}, ${rated ? int(4, 10) : 'null'}, ${rated && rnd() < 0.3 ? q(pick(['Great night', 'Saddle was low', 'Loved the pace', 'More lights please'])) : 'null'}, ${status === 'done' ? q(s.date + inAt) : 'null'}, ${status === 'done' ? q(s.date + outAt) : 'null'}, ${q(s.kind === 'saturday' ? 'approved' : null)} where not exists (select 1 from public.queue_entries e where e.session_id = ${q(s.id)} and e.id like 'stg-q-%' and e.id not like ${q(`stg-q-${s.id}-%`)}) on conflict (id) do nothing;`);
   }
 }
 out.push(`alter table public.queue_entries enable trigger queue_entries_booking_window;`);

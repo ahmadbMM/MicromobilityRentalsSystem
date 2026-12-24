@@ -9,6 +9,7 @@ import { rm, mkdir, copyFile, cp, access, readFile, writeFile } from 'node:fs/pr
 import CleanCSS from 'clean-css';
 import { minify as terserMinify } from 'terser';
 import { gzipSync } from 'node:zlib';
+import { gateHover } from './split-staff.mjs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -86,7 +87,8 @@ async function main() {
   // stays readable; only the copy in dist/ is squeezed (level 1: whitespace and comments, no rule
   // merging, so what the browser applies is the same). Its ?v= hash is of the source, so a change
   // still renames the URL (scripts/build-html.mjs).
-  const css = new CleanCSS({ level: 1 }).minify(await readFile(join(root, 'styles.css'), 'utf8'));
+  // its :hover rules gated to a real pointer, as app.css's are (the same bytes build-html hashes for ?v=)
+  const css = new CleanCSS({ level: 1 }).minify(gateHover(await readFile(join(root, 'styles.css'), 'utf8')).css);
   if (css.errors.length) throw new Error(`assemble-dist: styles.css did not minify: ${css.errors.join('; ')}`);
   await writeFile(join(dist, 'styles.css'), css.styles);
   console.log(`assemble-dist: styles.css ${css.stats.originalSize} -> ${css.stats.minifiedSize} bytes`);

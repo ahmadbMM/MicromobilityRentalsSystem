@@ -4000,13 +4000,8 @@
     @keyframes popIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
     .badge-pop-box{animation:popIn .18s var(--ease) both;}
     .photo-lightbox img{animation:popIn .18s var(--ease) both;}
-    /* Hover-lift transforms are desktop-only: taps fire :hover on touch and the lift
-       sticks until the next tap, so gate them to real pointers */
-    @media (hover: none){
-      .undo-bar-action:hover,.btn-primary:hover,.btn-sm:hover,
-      .bike-card:hover,.dash-kpi:hover,.analytics-kpi-card:hover,
-      .addon-thumb:hover{transform:none;}
-    }
+    /* Hover rules reach real pointers only: the build gates every :hover rule of app.css and of the styles.css that ships
+       (gateHover in scripts/split-staff.mjs), so a tap on a phone or tablet leaves no tint or lift behind */
 
 
     /* Add to Apple Wallet: a mini "pass" - matte-black card, hairline green edge,

@@ -15,10 +15,10 @@ const partFiles = () => readdirSync(resolve(ROOT, 'staff-parts')).filter((f) => 
 const staffAllText = () => [read('staff.js'), ...partFiles().map(read)].join('\n');
 
 type Offender = { name: string; line: number; how: string; why: string; text: string };
-type WriteSite = { table: string; op: string; line: number; text: string };
+type WriteSite = { table: string; op: string; line: number; text: string; via?: string };
 type Checks = {
   STAFF_ENTRY: string[];
-  SIZE_BUDGET_DEFAULT_KB: { customer: number; staff: number };
+  SIZE_BUDGET_DEFAULT_KB: { customer: number; staff: number; rider: number };
   FIRE_AND_FORGET: string;
   resolveIncludes(text: string, root?: URL): Promise<string>;
   globalFunctionNames(html: string): Set<string>;
@@ -28,10 +28,10 @@ type Checks = {
   formatBareWrites(r: ReturnType<Checks['checkBareWrites']>, limit?: number): string;
   gzipBytes(text: string | Buffer): number;
   checkSizeBudget(
-    bytes: { customer: number; staff: number; core?: number },
+    bytes: { customer: number; staff: number; core?: number; rider?: number },
     env?: Record<string, string | undefined>,
   ): { rows: { half: string; bytes: number; kb: number; limitKb: number; over: boolean }[]; over: unknown[]; text: string };
-  checkCustomerColors(css: string): { found: boolean; offenders: { prop: string; value: string; line: number }[] };
+  checkCustomerColors(css: string, allow?: string[]): { found: boolean; offenders: { prop: string; value: string; line: number }[]; after: { prop: string; value: string; line: number; key: string }[]; stale: string[] };
   checkNoEmoji(text: string): { line: number; ch: string; text: string }[];
   includedFiles(text: string): string[];
   checkPhoneRulesVersion(src: string, rulesJson: string): string | null;
@@ -184,6 +184,27 @@ test.describe('@build build checks', () => {
     expect(formatBareWrites({ ...r, bare: [], self: [] })).not.toContain('WARNING');
   });
 
+  // Full review 2026-12-22: a write whose result is overwritten before the check, a name inside a string or after a dot, and a
+  // helper that returns the write to a caller who drops it are bare; a caller who checks it is not.
+  test('the write check follows a new value, the name itself and the callers of a returning helper', async () => {
+    const { checkBareWrites, formatBareWrites } = await load();
+    const r = checkBareWrites(page([
+      "async function a(){ let res=await sb.from('t1').update({}).eq('id',1); res=await sb.from('t2').update({}).eq('id',2); if(_writeErr(res,'ctx'))return; }",
+      "async function b(){ const res=await sb.from('t3').update({}); if(_writeErr('res',x.res))return; }",
+      "async function c(){ let r; try{ r=await sb.from('t4').insert({}); }catch(e){ r={error:e}; } if(_writeErr(r,'ctx'))return; }",
+      "function save(){ return sb.from('t5').update({}).eq('id',1); }",
+      "async function d(){ await save(); }",
+      "async function e(){ const r=await save(); if(_writeErr(r,'ctx'))return; }",
+      "async function f(){ const go=()=>sb.from('t6').update({}); let x=await go(); return x; }",
+      "async function g(){ const x=await f(); if(_writeErr(x,'ctx'))return; }",
+    ].join('\n')));
+    expect(r.total).toBe(6);
+    expect(r.checked, 't2 and t4').toBe(2);
+    expect(r.bare.map((w) => w.table + (w.via ? ' via ' + w.via : ''))).toEqual(['t1', 't3', 't5 via save']);
+    expect(r.returned.map((w) => w.table)).toEqual(['t5', 't6']);
+    expect(formatBareWrites(r)).toContain('through save()');
+  });
+
   // The tail was worked down to zero on 2026-10-05: the build still only warns, this keeps it there.
   test('every write in app.src.html is checked, marked, logging or handed to a checking caller', async () => {
     const { checkBareWrites, formatBareWrites } = await load();
@@ -195,9 +216,23 @@ test.describe('@build build checks', () => {
 
   test('the customer system keeps its colours in its tokens', async () => {
     const { checkCustomerColors } = await load();
-    const r = checkCustomerColors(read('styles.css'));
+    const r = checkCustomerColors(read('styles.css'), JSON.parse(read('scripts/customer-colors-baseline.json')) as string[]);
     expect(r.found).toBe(true);
     expect(r.offenders).toEqual([]);
+    expect(r.after, 'a rider rule after the end banner with a raw colour').toEqual([]);
+    // full review 2026-12-22: rider rules after the end banner are read too (less the listed ones), and named colours are raw
+    const tail = checkCustomerColors([
+      '/* CUSTOMER SYSTEM (2026-09-30) */',
+      'body:not(.view-staff) .a{color:white;background:url("x.svg#white");border-color:var(--white);}',
+      '/* END CUSTOMER SYSTEM */',
+      'body:not(.view-staff) .b{color:#1a7f4b;}',
+      '@media (min-width:9px){body:not(.view-staff) .c{background:black;}}',
+      'body:not(.view-staff) .d{color:#fff;}',
+      '.staff-only{color:#fff;}',
+    ].join('\n'), ['body:not(.view-staff) .d { color: #fff }', 'body:not(.view-staff) .gone { color: #000 }']);
+    expect(tail.offenders.map((o) => `${o.prop}: ${o.value}`)).toEqual(['color: white']);
+    expect(tail.after.map((o) => `${o.line} ${o.prop}: ${o.value}`)).toEqual(['4 color: #1a7f4b', '5 background: black']);
+    expect(tail.stale).toEqual(['body:not(.view-staff) .gone { color: #000 }']);
     const css = [
       '/* CUSTOMER SYSTEM (2026-09-30) - a raw #abc in a comment is fine */',
       'body:not(.view-staff){--ink:#1A1919;--scrim:rgba(0,0,0,.5);}',
@@ -241,7 +276,11 @@ test.describe('@build build checks', () => {
     expect(m.checkKindContrast(css('--k-sat:#0c5a2d;--k-sat-tint:#eef7f0;--k-sat-ink:#0c3a1d;')).short).toEqual([]);
     expect(m.checkKindContrast(css('--k-sat:#0c5a2d;--k-sat-tint:#eef7f0;--k-sat-ink:#012f;')).short).toEqual([]); // #RGBA reads as #RGB (#001122): dark on light
     expect(m.checkKindContrast(css('--k-sat:#0c5a2d;--k-sat-tint:#eef7f0;--k-sat-ink:#eee8;')).short.map((x) => x.what)).toEqual(['--k-sat-ink on --k-sat-tint']);
-    expect(m.checkKindContrast(css('--k-sat:#0c5a2d;--k-sat-tint:#e6f2e;--k-sat-ink:#0c3a1d;')).short.map((x) => x.why)).toEqual(['missing']); // 5 digits: no colour
+    expect(m.checkKindContrast(css('--k-sat:#0c5a2d;--k-sat-tint:#e6f2e;--k-sat-ink:#0c3a1d;')).short.map((x) => x.why)).toEqual(['unparsed']); // 5 digits: no colour
+    // full review 2026-12-22: a kind with a digit in its name, an accent that is no hex, and a second definition are all measured
+    const more = m.checkKindContrast(css('--k-t100r:#9AA0A6;--k-t100r-tint:#eef7f0;--k-t100r-ink:#0c3a1d;--k-swim:rgb(1 2 3);--k-swim-tint:#fff;--k-swim-ink:#000;--k-art:var(--x);--k-lean:-9deg;--k-sat:#0c5a2d;--k-sat-tint:#eef7f0;--k-sat-ink:#0c3a1d;--k-sat:#9AA0A6;'));
+    expect(more.kinds.sort()).toEqual(['sat', 'swim', 't100r']);
+    expect(more.short.map((x) => x.what + (x.why ? ' ' + x.why : ''))).toEqual(['--k-t100r on white', '--k-swim on white unparsed', '--k-sat on white']);
   });
 
   test('no emoji in the files app.src.html includes either', async () => {
@@ -249,6 +288,13 @@ test.describe('@build build checks', () => {
     const files = includedFiles(read('app.src.html'));
     expect(files.length, 'the include markers were read').toBeGreaterThan(0);
     for (const f of files) expect(checkNoEmoji(read(f)), f).toEqual([]);
+    // full review 2026-12-22: the hand-written modules that ship as they are, the worker, styles.css, the Pages Functions
+    // (less the generated wallet-pass.js) and the wallet pass's sources, as the build reads them
+    const shipped = readdirSync(ROOT).filter((f) => /\.js$/.test(f) && !['app.js', 'staff.js'].includes(f) && !f.endsWith('.config.js'));
+    const fns = (readdirSync(resolve(ROOT, 'functions'), { recursive: true }) as string[]).filter((f) => /\.m?js$/.test(f) && f !== 'api/wallet-pass.js').map((f) => `functions/${f}`);
+    const wallet = readdirSync(resolve(ROOT, 'scripts/wallet')).filter((f) => /\.m?js$/.test(f)).map((f) => `scripts/wallet/${f}`);
+    expect(shipped).toContain('member-hub.js');
+    for (const f of [...shipped, 'styles.css', ...fns, ...wallet]) expect(checkNoEmoji(read(f)), f).toEqual([]);
     expect(includedFiles('a<!--include:src/js/a.js-->b<!-- include: src/b.js -->')).toEqual(['src/js/a.js', 'src/b.js']);
   });
 
@@ -277,10 +323,22 @@ test.describe('@build build checks', () => {
       customer: gzipBytes(readFileSync(resolve(ROOT, 'index.html'))) + gzipBytes(readFileSync(resolve(ROOT, 'app.js'))),
       staff: gzipBytes(readFileSync(resolve(ROOT, 'staff.js'))) + partFiles().reduce((n, f) => n + gzipBytes(readFileSync(resolve(ROOT, f))), 0),
       core: gzipBytes(readFileSync(resolve(ROOT, 'staff.js'))),
+      // full review 2026-12-22: the rider parts (.js, .css), app.css and the hand-written rider modules
+      rider: [
+        ...readdirSync(resolve(ROOT, 'rider-parts')).filter((f) => /\.(js|css)$/.test(f)).map((f) => `rider-parts/${f}`),
+        'app.css', 'member-hub.js', 'member-ask.js', 'route-page.js', 'distance-board.js', 'calendar-feed.js', 'learn-ladder.js', 'lap-page.js', 'bike-report.js', 'rider-help.js', 'rider-testimonial.js', 'rider-safety.js', 'rider-results.js', 'rider-merch.js', 'rider-survey.js', 'rider-updates.js', 'badge-share.js', 'helper-path.js', 'company-challenge.js',
+      ].reduce((n, f) => n + gzipBytes(readFileSync(resolve(ROOT, f))), 0),
     };
     const r = checkSizeBudget(bytes, process.env);
     test.info().annotations.push({ type: 'size', description: r.text });
     expect(r.over, r.text).toEqual([]);
+  });
+
+  // Full review 2026-12-22: the customer figure is frozen; a new kind ships as a rider part (RIDER_PARTS), and the figure only goes down.
+  test('the customer half\'s budget is not raised again', async () => {
+    const { SIZE_BUDGET_DEFAULT_KB } = await load();
+    expect(SIZE_BUDGET_DEFAULT_KB.customer).toBeLessThanOrEqual(404);
+    expect(SIZE_BUDGET_DEFAULT_KB.rider).toBeGreaterThan(0);
   });
 
   test('the budget is read from the environment and says what is over', async () => {

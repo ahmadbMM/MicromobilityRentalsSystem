@@ -11,7 +11,7 @@ import { FILES as DIST_FILES, DIRS as DIST_DIRS } from './assemble-dist.mjs';
 import { minify as terserMinify } from 'terser';
 import CleanCSS from 'clean-css';
 import {
-  splitStaff, resolveIncludes, mainScript, staffOnlyLangKeys, partLangKeys, customerCss, gateHover, splitSections,
+  splitStaff, freeNames, resolveIncludes, mainScript, staffOnlyLangKeys, partLangKeys, customerCss, gateHover, splitSections,
   RIDER_PARTS, riderLoader, riderEntries, riderSkinCss, riderPartLangKeys,
   checkHandlerNames, formatHandlerOffenders, checkBareWrites, formatBareWrites, checkSizeBudget, gzipBytes,
   checkCustomerColors, checkKindContrast, checkNoEmoji, includedFiles, checkPhoneRulesVersion, checkFieldNames, formatFieldNames,
@@ -257,20 +257,22 @@ const stampSite = (code) => code.split('__SITE_ORIGIN__').join(origin).split('__
 // taken here because the staff loader the split writes asks for the whole stylesheet by it.
 const cssUrl = new URL('../styles.css', import.meta.url);
 const cssSource = await readFile(cssUrl, 'utf8');
-const cssHash = createHash('sha256').update(new CleanCSS({ level: 1 }).minify(cssSource).styles).digest('hex').slice(0, 10);
-const split = splitStaff(src, '/staff.js?v=__STAFF_V__', `/styles.css?v=${cssHash}`);
+// styles.css ships with its :hover rules gated to a real pointer, as app.css does (scripts/assemble-dist.mjs writes the same
+// bytes): a staff phone or desk tablet kept a tapped row's hover tint until the next tap (full review 2026-12-22).
+const cssHash = createHash('sha256').update(new CleanCSS({ level: 1 }).minify(gateHover(cssSource).css).styles).digest('hex').slice(0, 10);
+// The hand-written modules that ship (member-hub.js, rider-results.js ...): a function, word or class only they name is the
+// customer's. staff-results.js is the staff Results screen's and display.js the collection-area TV's, so not read as a rider's.
+const SIDE_FILES = DIST_FILES.filter((f) => /\.js$/.test(f) && !['app.js', 'staff.js', 'service-worker.js'].includes(f));
+const sideTexts = Object.fromEntries(await Promise.all(SIDE_FILES.map(async (f) => [f, await readFile(new URL(`../${f}`, import.meta.url), 'utf8')])));
+const sideText = Object.values(sideTexts).join('\n');
+const riderSide = SIDE_FILES.filter((f) => !['staff-results.js', 'display.js'].includes(f));
+const custSideText = riderSide.map((f) => sideTexts[f]).join('\n');
+const split = splitStaff(src, '/staff.js?v=__STAFF_V__', `/styles.css?v=${cssHash}`, riderSide.flatMap((f) => freeNames(sideTexts[f])));
 
 // ── The rider parts: each one-off event's step, ticket block and skin leave app.js and app.css (2026-12-08) ──
 // RIDER_PARTS in scripts/split-staff.mjs names the ways in. What the staff half, the page's own markup or a
 // hand-written side file names stays in app.js (they call it without waiting for a part), as does whatever
 // the core itself reaches.
-const sideNames = DIST_FILES.filter((f) => /\.js$/.test(f) && !['app.js', 'staff.js', 'service-worker.js'].includes(f));
-const sideTexts = await Promise.all(sideNames.map((f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8')));
-const sideText = sideTexts.join('\n');
-// The hand-written modules a rider's page loads (every side file but the staff screen's staff-results.js): their words
-// and classes are the customer's, as app.js's are (full review 2026-12-22: only rider-survey.js was read for the CSS,
-// and none for the staff-only words, so a key or class staff code and only a side module named left the rider's page).
-const riderSideJs = sideNames.map((f, i) => (f === 'staff-results.js' ? '' : sideTexts[i])).join('\n');
 const riderSplit = (() => {
   const m = mainScript(split.html);
   const outside = new Set((split.html.slice(0, m.open) + split.html.slice(m.close) + '\n' + split.staff + '\n' + sideText).match(/[A-Za-z_$][\w$]*/g) || []);
@@ -305,7 +307,7 @@ const custNoLang = custHtml.slice(0, custLangSpan.start) + custHtml.slice(custLa
 // The side modules' own words: only the quoted names that are keys (t('mbTitle'), a map read through t(map[k])), not
 // their whole text, whose prose and word tables would hold back ~17 KB of staff words for the customer's page.
 const allKeySet = new Set(allKeys);
-const riderSideKeys = [...new Set([...riderSideJs.matchAll(/['"`]([A-Za-z_]\w*)['"`]/g)].map((m) => m[1]).filter((k) => allKeySet.has(k)))].map((k) => `'${k}'`).join('\n');
+const riderSideKeys = [...new Set([...custSideText.matchAll(/['"`]([A-Za-z_]\w*)['"`]/g)].map((m) => m[1]).filter((k) => allKeySet.has(k)))].map((k) => `'${k}'`).join('\n');
 const staffKeys = staffOnlyLangKeys(allKeys, custNoLang + '\n' + riderPartsText + '\n' + riderSideKeys, split.staff); // a rider part's words are the customer's
 // A rider part's English rides in its own file when nothing else can ask for the key (riderPartLangKeys); the other
 // languages keep it in lang/<code>.json, so a part never waits on a second file.
@@ -497,7 +499,9 @@ let out = await minify(src, {
 // The survey page's classes (.svy-*) are also written by the staff Surveys editor's preview, so staff.js names them;
 // rider-survey.js is read as part of the customer's page here, or every .svy-* rule would be taken for a staff rule
 // and left out of app.css (2026-12-08).
-const riderSideText = riderSideJs + '\n' + Object.values(riderParts).join('\n'); // and the rider parts: their classes are the customer's
+// Since the full review of 2026-12-22 every rider module is read (rider-survey.js was the only one), so a class only
+// member-hub.js or rider-results.js writes is not taken for a staff rule.
+const riderSideText = custSideText + '\n' + Object.values(riderParts).join('\n'); // and the rider parts: their classes are the customer's
 const appCssRes = customerCss(riderSkins.css, out + '\n' + appCode + '\n' + riderSideText, staffAll);
 // ── Staff rules stay on the type scale, weights <= 600 and the radius ladder (staff round s10, item 27) ──
 // scripts/check-staff-css.mjs; the intentional exceptions, each with its reason, are in scripts/staff-css-allow.json.
@@ -808,11 +812,17 @@ if (headers !== headersBefore) await put(headersUrl, headers);
 
 // ── The customer system keeps its colours in its tokens (scripts/split-staff.mjs) ─────────────
 {
-  const cs = checkCustomerColors(await readFile(new URL('../styles.css', import.meta.url), 'utf8'));
+  const allow = JSON.parse(await readFile(new URL('./customer-colors-baseline.json', import.meta.url), 'utf8'));
+  const cs = checkCustomerColors(await readFile(new URL('../styles.css', import.meta.url), 'utf8'), allow);
   if (!cs.found) throw new Error('build: styles.css has no CUSTOMER SYSTEM block (its start and end banners are read by checkCustomerColors)');
   if (cs.offenders.length) {
     throw new Error(`build: a raw colour in the customer system (styles.css) - name it in the token list at the top of the block and use var(--name):\n${cs.offenders.map((o) => `  line ${o.line}: ${o.prop}: ${o.value}`).join('\n')}`);
   }
+  // the rider rules written after the block's end banner (full review 2026-12-22)
+  if (cs.after.length) {
+    throw new Error(`build: a raw colour in a rider rule after the customer system's end banner (styles.css) - use a token from the block (var(--name)):\n${cs.after.map((o) => `  line ${o.line}: ${o.sel.slice(0, 90)} { ${o.prop}: ${o.value} }`).join('\n')}`);
+  }
+  if (cs.stale.length) console.log(`build: scripts/customer-colors-baseline.json names ${cs.stale.length} rule(s) no longer in styles.css - take them out:\n${cs.stale.map((k) => `  ${k.slice(0, 160)}`).join('\n')}`);
 }
 
 // ── Each kind's colour set reads 4.5:1: its accent on white, its ink on its tint (scripts/split-staff.mjs) ──────
@@ -824,8 +834,15 @@ if (headers !== headersBefore) await put(headersUrl, headers);
 
 // ── No emoji anywhere in the source: icons are drawn (scripts/split-staff.mjs) ───────────────
 {
-  // app.src.html and every file it pulls in with <!--include:...-->, each with its own line numbers.
-  for (const [file, text] of [['app.src.html', raw], ...await Promise.all(includedFiles(raw).map(async (f) => [f, await readFile(new URL(`../${f}`, import.meta.url), 'utf8')]))]) {
+  // app.src.html and every file it pulls in with <!--include:...-->, each with its own line numbers; since the full review of
+  // 2026-12-22 also the hand-written modules that ship as they are (member-hub.js, display.js ...), the worker, styles.css,
+  // the Pages Functions (less the generated wallet-pass.js) and the wallet pass's sources. The i18n packs are read by
+  // scripts/check-i18n.mjs; lang/ is built from app.src.html and i18n/.
+  const fnDir = new URL('../functions/', import.meta.url);
+  const fnFiles = (await readdir(fnDir, { recursive: true })).filter((f) => /\.m?js$/.test(f) && f.replace(/\\/g, '/') !== 'api/wallet-pass.js').map((f) => `functions/${f}`);
+  const walletFiles = (await readdir(new URL('./wallet/', import.meta.url))).filter((f) => /\.m?js$/.test(f)).map((f) => `scripts/wallet/${f}`);
+  const more = [...SIDE_FILES, 'service-worker.js', 'styles.css', ...fnFiles, ...walletFiles];
+  for (const [file, text] of [['app.src.html', raw], ...await Promise.all([...includedFiles(raw), ...more].map(async (f) => [f, await readFile(new URL(`../${f}`, import.meta.url), 'utf8')]))]) {
     const em = checkNoEmoji(text);
     if (em.length) throw new Error(`build: an emoji in ${file} - draw the icon instead (_cuIc for rider screens, _artIcon for staff) and keep message text plain:\n${em.slice(0, 20).map((e) => `  line ${e.line}: ${e.ch}  ${e.text}`).join('\n')}`);
   }
@@ -848,7 +865,10 @@ if (headers !== headersBefore) await put(headersUrl, headers);
 // the edge sends them. A creeping regression fails the build here, with the numbers; the limits
 // are SIZE_BUDGET_CUSTOMER_KB / SIZE_BUDGET_STAFF_KB in the environment or the defaults in
 // scripts/split-staff.mjs (checked again by tests/build-checks.spec.ts against the committed files).
-const budget = checkSizeBudget({ customer: gzipBytes(out) + gzipBytes(appCode), staff: gzipBytes(staffMin.code) + Object.values(staffParts).reduce((n, c) => n + gzipBytes(c), 0), core: gzipBytes(staffMin.code) });
+// `rider` (full review 2026-12-22): what else a rider's phone fetches - the rider parts and their stylesheets, app.css and the
+// hand-written rider modules - so a byte moved out of app.js is still counted.
+const riderBytes = [...Object.values(riderParts), ...Object.values(riderCss), appCss.styles, ...riderSide.map((f) => sideTexts[f])].reduce((n, c) => n + gzipBytes(c), 0);
+const budget = checkSizeBudget({ customer: gzipBytes(out) + gzipBytes(appCode), staff: gzipBytes(staffMin.code) + Object.values(staffParts).reduce((n, c) => n + gzipBytes(c), 0), core: gzipBytes(staffMin.code), rider: riderBytes });
 console.log(`build: ${budget.text}`);
 if (budget.over.length) {
   throw new Error(`build: over the size budget - ${budget.over.map((r) => `${r.half} half ${r.kb.toFixed(1)} KB gzipped > ${r.limitKb} KB`).join(', ')}. Trim what grew, or raise the budget deliberately (SIZE_BUDGET_*_KB, or the defaults in scripts/split-staff.mjs) and say why in the commit.`);
