@@ -334,6 +334,7 @@ test.describe('@staff:community titles', () => {
     const del = page.locator('#tab-community [data-title="ttl_leg"] .btn-red');
     await del.click();
     await expect(del).toContainText('Tap again');
+    await page.waitForTimeout(450); // the second tap counts only after 0.4 s (a double tap by mistake is ignored)
     await del.click();
     await expect(page.locator('#tab-community [data-title="ttl_leg"]')).toHaveCount(0);
   });

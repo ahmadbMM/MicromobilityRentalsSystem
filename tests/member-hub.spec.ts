@@ -302,11 +302,51 @@ test.describe('@staff:community activities', () => {
     await expect(page.locator('#tab-community .tg-holders')).toContainText('4 votes');
     await page.locator('#tab-community .tg-holders button', { hasText: 'Make winner' }).click();
     expect(rd).toHaveLength(0);
+    await page.waitForTimeout(450); // the second tap counts only after 0.4 s (a double tap by mistake is ignored)
     await page.locator('#tab-community .tg-holders button', { hasText: 'Tap again' }).click();
     await expect.poll(() => tt.length).toBe(1);
+    await expect.poll(() => rd.length).toBe(1); // the winner is written after the title is given (full review 2026-12-22, app72-4)
     expect(rd[0].body).toMatchObject({ winner_id: 'c2', winner_name: 'Omar Saleh' });
     expect(tt[0].body).toMatchObject({ customer_id: 'c2', title_id: 'ttl_rotm', expires_on: '2026-12-31' });
     await expect(page.locator('[data-round="rd1"]')).toContainText('Winner: Omar Saleh');
+  });
+
+  // Full review 2026-12-22 (app72-1): the repaint after the progress read sat inside a line comment, so Who stayed on Loading.
+  test('Who on a challenge shows the members\' counts once they are read', async ({ page }) => {
+    const goal = { id: 'g1', name: 'Two Saturdays', name_ar: 'سبتان', kind: 'challenge', scope: 'saturday', target: 2, starts_on: '2026-12-01', ends_on: '2026-12-31', badge_id: null };
+    await staff(page, { hub_goals: [goal], 'rpc:staff_goal_progress': [{ customer_id: 'c2', name: 'Omar Saleh', n: 1 }] });
+    await sub(page, /^Challenges/);
+    await page.locator('[data-goal="g1"] button', { hasText: 'Who has counts' }).click();
+    await expect(page.locator('#tab-community .tg-holders')).toContainText('Omar Saleh');
+    await expect(page.locator('#tab-community .tg-holders')).toContainText('1 of 2');
+  });
+
+  // Full review 2026-12-22 (app72-2): the section's own reload repainted under the form being typed in and wiped it.
+  test('the reload does not wipe a new challenge being typed', async ({ page }) => {
+    await staff(page);
+    await sub(page, /^Challenges/);
+    await page.locator('#tab-community button', { hasText: 'New challenge or goal' }).click();
+    await page.locator('#ac-g-en').fill('Half typed');
+    await page.evaluate('_acLoad(true)');
+    await page.waitForFunction('!S._acBusy');
+    await expect(page.locator('#ac-g-en')).toHaveValue('Half typed');
+    await expect(page.locator('#ac-g-en')).toBeFocused();
+  });
+
+  // Full review 2026-12-22 (app72-6): view-only accounts saw write buttons on Vote, Challenges and Photos.
+  test('a view-only account gets no write buttons on Vote, Challenges or Photos', async ({ page }) => {
+    await staff(page);
+    await page.evaluate(`S._myEdit=['queue'];renderCommunity()`);
+    await sub(page, /^Rider of the Month/);
+    await page.locator('[data-round="rd1"] button', { hasText: 'Votes' }).click();
+    await expect(page.locator('#tab-community .tg-holders')).toContainText('4 votes');
+    await expect(page.locator('#tab-community .tg-holders button', { hasText: 'Make winner' })).toHaveCount(0);
+    await expect(page.locator('[data-round="rd1"] .btn-red')).toHaveCount(0);
+    await expect(page.locator('#tab-community button', { hasText: 'New vote' })).toHaveCount(0);
+    await sub(page, /^Challenges/);
+    await expect(page.locator('#tab-community button', { hasText: 'New challenge or goal' })).toHaveCount(0);
+    await sub(page, /^Photos/);
+    await expect(page.locator('[data-photo="ph1"] button')).toHaveCount(0);
   });
 
   test('a template fills the form and saves nothing until Save', async ({ page }) => {
@@ -413,6 +453,7 @@ test.describe('@staff:community activities', () => {
     await expect.poll(() => w.length).toBe(1);
     expect(w[0].body).toMatchObject({ status: 'approved', decided_by: 'Spec Staff' });
     await page.locator('[data-photo="ph1"] button', { hasText: 'Reject and delete' }).click();
+    await page.waitForTimeout(450); // the second tap counts only after 0.4 s (a double tap by mistake is ignored)
     await page.locator('[data-photo="ph1"] button', { hasText: 'Tap again' }).click();
     await expect.poll(() => w.length).toBe(2);
     expect(w[1].body).toMatchObject({ status: 'rejected', img: null });
@@ -438,6 +479,7 @@ test.describe('@staff:community activities', () => {
     await expect(page.locator('[data-squad="sq1"]')).toContainText('ABC123');
     await page.locator('[data-squad="sq1"] .btn-red').click();
     expect(w).toHaveLength(0);
+    await page.waitForTimeout(450); // the second tap counts only after 0.4 s (a double tap by mistake is ignored)
     await page.locator('[data-squad="sq1"] .btn-red').click();
     await expect.poll(() => w.length).toBe(1);
     await expect(page.locator('[data-squad="sq1"]')).toHaveCount(0);

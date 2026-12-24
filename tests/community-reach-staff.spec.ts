@@ -180,6 +180,7 @@ test.describe('@staff:community reach after launch', () => {
     const clr = page.locator('[data-cgoal="2027-01-01"]').locator('.btn-red');
     await clr.click();
     expect(w).toHaveLength(1);
+    await page.waitForTimeout(450); // the second tap counts only after 0.4 s (a double tap by mistake is ignored)
     await page.locator('[data-cgoal="2027-01-01"]').getByRole('button', { name: 'Tap again' }).click();
     await expect.poll(() => w.length).toBe(2);
     expect(w[1].method).toBe('DELETE');

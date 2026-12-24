@@ -482,6 +482,7 @@ test.describe('@staff:community circuit challenge: Community > Activities > Circ
     await page.waitForFunction('!S._acLapBusy');
     await line(page).getByRole('button', { name: 'Delete' }).click();
     expect(w).toHaveLength(1);
+    await page.waitForTimeout(450); // the second tap counts only after 0.4 s (a double tap by mistake is ignored)
     await line(page).getByRole('button', { name: 'Tap again to confirm' }).click();
     await expect.poll(() => w.length).toBe(2);
     expect(w[1].method).toBe('DELETE');
