@@ -182,7 +182,7 @@ begin
       join customers c on c.id = q.customer_id
      where p_board in ('rides_month', 'rides_year') and q.status = 'done'
        and (q.paid or q.type_preference = 'Own' or coalesce(q.price, 0) = 0)
-       and coalesce(se.ride_kind, 'rental') not in ('swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k',
+       and coalesce(se.ride_kind, 'rental') not in ('swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'rm10k',  /* rm10k: 20261224200000_riyadh_buildup_race added it to the live function; kept here (review 2026-12-24) */
                                                     'blood', 'yoga', 'ktri', 'paint', 'farm', 'ktbus')
        and left(se.session_date, 10) ~ '^\d{4}-\d{2}-\d{2}$'),
   s as (
@@ -664,6 +664,9 @@ end $chk$;
 insert into supabase_migrations.schema_migrations (version, name) values ('20261222210800', 'bh22_db09') on conflict do nothing;
 
 commit;
+
+-- review 2026-12-24: a function was added or changed its arguments: the API re-reads the functions
+notify pgrst, 'reload schema';
 
 -- check: select p.proname, p.prosecdef, p.proconfig, pg_get_function_identity_arguments(p.oid) from pg_proc p
 --         where p.pronamespace = 'public'::regnamespace and p.proname in ('_desk_money_ok', '_lr_board2',

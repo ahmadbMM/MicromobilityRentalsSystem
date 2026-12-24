@@ -78,6 +78,10 @@
 begin;
 set local lock_timeout = '5s';
 
+-- review 2026-12-24: an earlier file run in the same SQL editor session may have left pg_temp._once in another
+-- shape (64 older files make the three-argument one): two shapes make every three-argument call "not unique"
+drop function if exists pg_temp._once(text, text, text);
+drop function if exists pg_temp._once(text, text, text, integer);
 create or replace function pg_temp._once(src text, a text, b text, n integer default 1) returns text
 language plpgsql as $f$
 declare c integer := (length(src) - length(replace(src, a, ''))) / greatest(length(a), 1);
@@ -377,11 +381,17 @@ begin
   end if;
 end $chk$;
 
+-- review 2026-12-24: the four-argument helper does not stay behind for the next file of this session
+drop function if exists pg_temp._once(text, text, text, integer);
+
 insert into supabase_migrations.schema_migrations (version, name)
 values ('20261222210000', 'bh22_db01')
 on conflict (version) do nothing;
 
 commit;
+
+-- review 2026-12-24: a function was added or changed its arguments: the API re-reads the functions
+notify pgrst, 'reload schema';
 
 -- check: select p.proname, p.prosecdef, p.proconfig, position('(20261222210000)' in pg_get_functiondef(p.oid)) > 0 as marked
 --   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

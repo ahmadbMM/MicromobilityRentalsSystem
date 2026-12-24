@@ -61,6 +61,10 @@
 begin;
 set local lock_timeout = '5s';
 
+-- review 2026-12-24: an earlier file run in the same SQL editor session may have left pg_temp._once in another
+-- shape (64 older files make the three-argument one): two shapes make every three-argument call "not unique"
+drop function if exists pg_temp._once(text, text, text);
+drop function if exists pg_temp._once(text, text, text, integer);
 create or replace function pg_temp._once(src text, a text, b text, n integer default 1) returns text
 language plpgsql as $f$
 declare c integer := (length(src) - length(replace(src, a, ''))) / greatest(length(a), 1);
@@ -548,6 +552,9 @@ begin
     raise exception 'bh22_db04: a new table is open to a client role';
   end if;
 end $chk$;
+
+-- review 2026-12-24: the four-argument helper does not stay behind for the next file of this session
+drop function if exists pg_temp._once(text, text, text, integer);
 
 insert into supabase_migrations.schema_migrations (version, name)
 values ('20261222210300', 'bh22_db04') on conflict do nothing;

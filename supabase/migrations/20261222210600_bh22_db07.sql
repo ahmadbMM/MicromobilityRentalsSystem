@@ -191,6 +191,14 @@ revoke all on function public.customer_distances(text, text) from public;
 grant execute on function public.customer_distances(text, text) to anon, authenticated;
 
 /* -- 3. sql13-1: each kind's rating is its own ----------------------------------------------------------------- */
+-- review 2026-12-24: 20261225110000_bh24_db2 replaces xp_kind_ratings() by xp_kind_ratings(integer). Run after it, this
+-- file would bring the no-argument one back beside it, and a call with no argument would then fit both.
+do $ord$
+begin
+  if to_regprocedure('public.xp_kind_ratings(integer)') is not null then
+    raise exception 'bh22_db07: xp_kind_ratings(integer) is here already (20261225110000_bh24_db2 was applied first); this file must run before it';
+  end if;
+end $ord$;
 create or replace function public.xp_kind_ratings()
  returns jsonb
  language sql
@@ -200,11 +208,11 @@ create or replace function public.xp_kind_ratings()
 as $function$
   with kinds(kind) as (
     select unnest(array['jcc', 'saturday', 'wed', 'petromin', 'swim', 'workshop', 'snd96', 'event', 'runher', 'vlap', 'arena',
-                        'defe5k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'testride', 'fri'])
+                        'defe5k', 'rm10k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'testride', 'fri'])  /* rm10k: 20261224200000_riyadh_buildup_race added it to the live function; kept here (review 2026-12-24) */
   ), r as (
     select case when s.ride_kind = 'snd96' then 'snd96'
                 when coalesce(s.event_kind, '') <> 'community' then 'jcc'
-                when s.ride_kind in ('wed', 'petromin', 'swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'blood',
+                when s.ride_kind in ('wed', 'petromin', 'swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'rm10k', 'blood',
                                      'yoga', 'farm', 'ktri', 't100r', 'paint', 'testride') then s.ride_kind
                 -- only the Saturday ride (and the old community rows with no kind) is the Saturday ride: any other
                 -- kind keeps its own name, so the Friday Ride, the Triathlon Youth Session, the KAUST transport or a
@@ -235,7 +243,7 @@ returns boolean
 language sql immutable set search_path to 'public'
 as $$
   select coalesce(p_event_kind, '') = 'community'
-     and coalesce(p_ride_kind, '') in ('fri', 'swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'blood',
+     and coalesce(p_ride_kind, '') in ('fri', 'swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'rm10k', 'blood',
                                        'yoga', 'farm', 'ktri', 't100r', 'paint', 'ktbus');
 $$;
 revoke all on function public._session_no_bike(text, text) from public, anon, authenticated;

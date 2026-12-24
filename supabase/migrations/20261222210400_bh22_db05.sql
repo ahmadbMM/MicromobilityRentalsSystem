@@ -88,6 +88,10 @@
 begin;
 set local lock_timeout = '5s';
 
+-- review 2026-12-24: an earlier file run in the same SQL editor session may have left pg_temp._once in another
+-- shape (64 older files make the three-argument one): two shapes make every three-argument call "not unique"
+drop function if exists pg_temp._once(text, text, text);
+drop function if exists pg_temp._once(text, text, text, integer);
 create or replace function pg_temp._once(src text, a text, b text, n integer default 1) returns text
 language plpgsql as $f$
 declare c integer := (length(src) - length(replace(src, a, ''))) / greatest(length(a), 1);
@@ -380,12 +384,12 @@ end $pg$;
 
 -- ── 8. sql09-1 / sql09-3 / sql10-4 the section's edit right, one line after the staff check ─────────────────────
 do $gate$
-declare f record; d text; old text;
+declare f record; d text; old text; v_gate text;
 begin
   for f in select * from (values
     ('public.staff_swap_bike(text,text)', 'FORBIDDEN',
      $g$  /* Bookings' edit right or a Door account, and the check-in's access hours, as staff_checkin asks (full review 2026-12-22, sql09-1) (20261222210400) */
-  if not (_staff_mod('queue', true) or _staff_is_door()) then raise exception 'STAFF_ONLY' using errcode = '42501'; end if;
+  if not (_staff_mod('queue', true) or _staff_is_door() or _bikecrew_call()) then raise exception 'STAFF_ONLY' using errcode = '42501'; end if;   -- _bikecrew_call(): a Bike crew account from inside bikecrew_give / bikecrew_undo only, as staff_return (20261224150000)
   if not _staff_act_ok('checkin') then raise exception 'OUT_OF_HOURS:checkin' using errcode = '42501'; end if;$g$),
     ('public.staff_locker_house(uuid,boolean,text,text)', 'FORBIDDEN',
      $g$  if not _staff_mod('lockers', true) then raise exception 'FORBIDDEN' using errcode = '42501'; end if;   -- Lockers' edit right (full review 2026-12-22, sql09-3) (20261222210400)$g$),
@@ -395,7 +399,14 @@ begin
     d := pg_get_functiondef(f.fn::regprocedure);
     if position('(20261222210400)' in d) > 0 then raise notice '% already asks the section''s right', f.fn; continue; end if;
     old := format($o$  if not is_staff() then raise exception '%s' using errcode = '42501'; end if;$o$, f.word) || E'\n';
-    d := pg_temp._once(d, old, old || f.gate || E'\n');
+    v_gate := f.gate;
+    -- review 2026-12-24: the Bike crew role (20261224150000) gives and swaps bikes through staff_swap_bike with no Bookings
+    -- edit right; without this its bikecrew_give and bikecrew_undo would be refused. A database before that role
+    -- has no _bikecrew_call(): the gate is written without it there.
+    if to_regprocedure('public._bikecrew_call()') is null then
+      v_gate := replace(v_gate, ' or _bikecrew_call()', '');
+    end if;
+    d := pg_temp._once(d, old, old || v_gate || E'\n');
     execute d;
   end loop;
 end $gate$;
@@ -440,6 +451,9 @@ begin
     raise exception 'zw_wl_cap_guard is not BEFORE INSERT OR UPDATE OF status, session_id';
   end if;
 end $chk$;
+
+-- review 2026-12-24: the four-argument helper does not stay behind for the next file of this session
+drop function if exists pg_temp._once(text, text, text, integer);
 
 insert into supabase_migrations.schema_migrations (version, name) values ('20261222210400', 'bh22_db05') on conflict do nothing;
 commit;

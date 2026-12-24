@@ -307,11 +307,11 @@ create or replace function public.xp_kind_ratings(p_min integer default 20)
 as $function$
   with kinds(kind) as (
     select unnest(array['jcc', 'saturday', 'wed', 'petromin', 'swim', 'workshop', 'snd96', 'event', 'runher', 'vlap', 'arena',
-                        'defe5k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'testride', 'fri'])
+                        'defe5k', 'rm10k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'testride', 'fri'])  /* rm10k: 20261224200000_riyadh_buildup_race added it to the live function; kept here (review 2026-12-24) */
   ), r as (
     select case when s.ride_kind = 'snd96' then 'snd96'
                 when coalesce(s.event_kind, '') <> 'community' then 'jcc'
-                when s.ride_kind in ('wed', 'petromin', 'swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'blood',
+                when s.ride_kind in ('wed', 'petromin', 'swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'rm10k', 'blood',
                                      'yoga', 'farm', 'ktri', 't100r', 'paint', 'testride') then s.ride_kind
                 -- only the Saturday ride (and the old community rows with no kind) is the Saturday ride: any other
                 -- kind keeps its own name, so the Friday Ride, the Triathlon Youth Session, the KAUST transport or a
@@ -624,6 +624,9 @@ values ('20261225110000', 'bh24_db2')
 on conflict do nothing;
 
 commit;
+
+-- review 2026-12-24: a function was added or changed its arguments: the API re-reads the functions
+notify pgrst, 'reload schema';
 
 -- check: select position('''busy''' in pg_get_functiondef('public.promo_lookup(text,text,text)'::regprocedure)) > 0 as promo_busy,
 --               to_regprocedure('public.xp_kind_ratings()') is null as one_xp,

@@ -772,6 +772,9 @@ begin
   end if;
 end $chk$;
 
+-- review 2026-12-24: the four-argument helper does not stay behind for the next file of this session
+drop function if exists pg_temp._once(text, text, text, integer);
+
 insert into supabase_migrations.schema_migrations (version, name)
 values ('20261222210500', 'bh22_db06')
 on conflict do nothing;

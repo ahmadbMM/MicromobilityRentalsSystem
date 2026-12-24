@@ -228,11 +228,17 @@ $n$  if phone is null then raise exception 'STORE_PHONE' using errcode = 'P0001'
   if not _ip_gate('storeorder' || _store_visitor(), 6, interval '10 minutes') then
     raise exception 'STORE_BUSY' using errcode = 'P0001';
   end if;
-  if (select count(*) from store_orders x
-       where x.status = 'pending' and (x.expires_at is null or x.expires_at > now())
-         and (x.phone = store_checkout.phone or (p_id is not null and x.customer_id = p_id))) >= 3 then
-    raise exception 'STORE_BUSY' using errcode = 'P0001';
-  end if;$n$);
+  /* review 2026-12-24: phone is a variable of this function, not an argument, so it cannot be written
+     store_checkout.phone (only arguments take the function's name), and phone alone beside store_orders.phone is
+     ambiguous: its value is copied under another name first */
+  declare v_ph text := phone;
+  begin
+    if (select count(*) from store_orders x
+         where x.status = 'pending' and (x.expires_at is null or x.expires_at > now())
+           and (x.phone = v_ph or (p_id is not null and x.customer_id = p_id))) >= 3 then
+      raise exception 'STORE_BUSY' using errcode = 'P0001';
+    end if;
+  end;$n$);
 
 -- ── 7. stg8-8: only the messages after the last one held ──────────────────────────────────────────────────────
 drop function if exists public.market_thread_get(text, text, bigint, bigint);
@@ -412,6 +418,9 @@ values ('20261225110100', 'bh24_db2_staging')
 on conflict do nothing;
 
 commit;
+
+-- review 2026-12-24: a function was added or changed its arguments: the API re-reads the functions
+notify pgrst, 'reload schema';
 
 -- check: select to_regprocedure('public.pay_can_apply(text,uuid)') is not null as can_apply,
 --               (select count(*) from public.store_orders where pickup_key is null) as no_pickup_key,
