@@ -9464,6 +9464,7 @@ body:not(.view-staff) .bk-c .btn-secondary{width:100%;margin-top:4px;padding-inl
 /* and the same 44px close mark on every confirmDialog() pop-up (its box has no .cm-box: it was 20 x 22) */
 body:not(.view-staff) #confirm-modal :is(.cm-box,.confirm-box) :is(.chrome-xt,.chrome-x:not(.mch-x,.mch-pop-x,.svy-pop-x,.svy-x,.vt-x)){flex:none;min-width:44px;min-height:44px;margin:-10px;margin-inline-start:0;}
 body:not(.view-staff) #confirm-modal :is(.cm-box,.confirm-box) .chrome-x:not(.mch-x,.mch-pop-x,.svy-pop-x,.svy-x,.vt-x){display:inline-flex;align-items:center;justify-content:center;}
+body:not(.view-staff) #confirm-modal .x-close:hover{color:var(--text);}
 body:not(.view-staff) #confirm-modal .tk-acts-dlg .chrome-xt{flex:none;min-width:44px;min-height:44px;margin:-10px;margin-inline-start:0;display:inline-flex;align-items:center;justify-content:center;}
 body:not(.view-staff) #tab-register .type-badge{font-size:var(--fs-12);}
 /* Ride kinds wear the brand's colours, not a framework's defaults (violet-600, orange-700) */

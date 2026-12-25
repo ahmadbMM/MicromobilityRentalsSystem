@@ -23,7 +23,7 @@
 // corner of the page"), no longer a card in the Club part.
 /* global S, sb, esc, _on, getSession, _cssv, shortDate, t, _cuIc, sessionTime, _dayWord, _evName, _evOf, _evKindName, allSessions,
    _isCommunity, _sessPastDay, _sessEnded, _bwOpen, _sessFull, _sgOk, _sgChip, _myRideGroups, _sessGet, getQueue, setCustTab, _locale, _dtf,
-   _mrBadgeList, _mrBadgeInfo, _bdgHere, _rideKind, _skelHtml, _bdgMedal, toast, selectEvent, _nightPick, _bookingAhead, _ptnAll,
+   _mrBadgeList, _mrBadgeInfo, _bdgHere, _rideKind, _skelHtml, _cuDlg, _bdgMedal, toast, selectEvent, _nightPick, _bookingAhead, _ptnAll,
    _arHold, _isApprovalRide, _commPublished, _needsBike, _typeClosed, _mfMarkHtml, todayStr,
    NATIONALITIES, nationalityLabel, _natFor, _selOnce, askConfirm, closeConfirm, _EL, _EV, _sbCooling, _chtFabPaint, goLanding,
    _gateSignedOut, _loadErr, _qGet, _wlKey */
@@ -1274,12 +1274,9 @@ function _mtProfHtml(p) {
 
 // ── The two forms, centred pop-ups in the app's dialog host ──────────────────────────────────────
 function _mtModal(id, title, body, go) {
-  const m = document.getElementById('confirm-modal'); if (!m) return;
-  m.style.display = 'block';
-  m.innerHTML = `<div class="modal-backdrop" data-on-click="${_on('_mtBack', _EV, _EL)}"><div class="confirm-box mt-box" role="dialog" aria-modal="true" aria-labelledby="${id}-t">
-    <div class="chrome-dh10"><div class="chrome-dt" id="${id}-t">${esc(title)}</div><button type="button" data-on-click="${_on('closeConfirm')}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close">&times;</button></div>
-    <div class="chrome-dbody mt-form" id="${id}">${body}</div>
-    <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${esc(t('cancelBtn'))}</button><button type="button" class="btn-primary chrome-mw100" id="${id}-go" data-on-click="${_on(go)}">${_hT('mtSend')}</button></div></div></div>`;
+  const m = _cuDlg({ id: id + '-t', title, cls: 'mt-box', row: 'chrome-dh10', back: '_mtBack', body: `<div class="chrome-dbody mt-form" id="${id}">${body}</div>
+    <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${esc(t('cancelBtn'))}</button><button type="button" class="btn-primary chrome-mw100" id="${id}-go" data-on-click="${_on(go)}">${_hT('mtSend')}</button></div>` });
+  if (!m) return;
   const f = m.querySelector('.mt-form input, .mt-form .mt-chip'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {}
   // A tap beside the box closes it only while nothing has been changed, and only when the press began beside it too (a
   // text selection dragged out of the box is not a tap beside it); X and Cancel always close (bug hunt 2026-12-22 mod5-8).

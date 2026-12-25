@@ -11897,8 +11897,6 @@ function _pmCardHtml(){
 function _on_pmCard_1(event,el){el.remove()}
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_showCommMembersModal_1(event,el){if(event.target===el)closeConfirm()}
-function _on_showCommMembersModal_2(event,el){el.style.color='var(--text)'}
-function _on_showCommMembersModal_3(event,el){el.style.color='var(--muted)'}
 // ── A locked ride's pop-up (the owner, 2026-12-25; rider part 'locked') ──────────────────────────────────────────────────────
 // x: the session or the kind that was tapped, whose name and drawing head the pop-up; true: a session with no kind known;
 // nothing: the community rides as a whole. One way on: Apply for MicroMobility's Community Membership (the owner, 2026-09-30:
@@ -11982,20 +11980,10 @@ function _satLinkAsk(){
   });
 }
 function _satLinkModal(){
-  const m=document.getElementById('confirm-modal');if(!m)return;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop cm-backdrop" data-on-click="${_on("_on_showCommMembersModal_1",_EV,_EL)}">
-    <div class="confirm-box cm-box" role="dialog" aria-modal="true" aria-labelledby="sat-link-title">
-      <div class="chrome-dh10">
-        <div class="cmy-cm-head"><div class="cmy-minw0"><div class="chrome-dt" id="sat-link-title">${t('satLinkTitle')}</div></div></div>
-        <button data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-xt x-close" data-on-mouseover="${_on("_on_showCommMembersModal_2",_EV,_EL)}" data-on-mouseout="${_on("_on_showCommMembersModal_3",_EV,_EL)}">&times;</button>
-      </div>
-      <div class="cmy-cm-msg">${t('satLinkMsg')}</div>
+  _cuDlg({id:'sat-link-title',title:t('satLinkTitle'),icon:'',cls:'cm-box',body:`<div class="cmy-cm-msg">${t('satLinkMsg')}</div>
       <div class="cm-actions">
         <button type="button" class="btn-primary cm-apply sat-link-go" data-on-click="${_on("_satLinkGo")}">${t('satLinkBtn')}</button>
-      </div>
-    </div>
-  </div>`;
+      </div>`});
 }
 async function _satLinkGo(){closeConfirm();await _formHandoff(S.loggedIn||getSession(),'/saturday');}
 // The Farm House Night's ticket: Edit shows who is on the booking, and a family member is taken off it one at a time;
@@ -12083,24 +12071,13 @@ function _runDay(sess){
   return allSessions().filter(s=>_rideKind(s)==='runher'&&_sessLive(s)&&!_sessPastDay(s)).map(s=>String(s.session_date||s.id).slice(0,10)).sort()[0]||todayStr();
 }
 function _runUnder18(cust,sess){const a=_runAgeOn(cust&&cust.birth_date,_runDay(sess));return a!=null&&a<18;}
-function _on_runAgeModal_1(event,el){if(event.target===el)closeConfirm()}
 function _runAgeModal(sess){
-  const m=document.getElementById('confirm-modal');if(!m)return;const bu=_isBu(sess); // the Riyadh Marathon Build Up Race: 17 and over, in its own words
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_runAgeModal_1",_EV,_EL)}">
-    <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="run-age-title">
-      <div class="cmy-rej-head">
-        <div class="cmy-minw0">
-          <div id="run-age-title" class="chrome-dt">${t(bu?'buAgeTitle':'runAgeTitle')}</div>
-          <div class="ev-name ${bu?'ev-rm10k':'ev-runher'}">${esc(t(bu?'evBuName':'evRunHerName'))}</div>
-        </div>
-        <button data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-x x-close">&times;</button>
-      </div>
-      <div class="cmy-rej-msg">${t(bu?'buAgeMsg':'runAgeMsg')}</div>
+  const bu=_isBu(sess); // the Riyadh Marathon Build Up Race: 17 and over, in its own words
+  _cuDlg({id:'run-age-title',title:t(bu?'buAgeTitle':'runAgeTitle'),sub:`<div class="ev-name ${bu?'ev-rm10k':'ev-runher'}">${esc(t(bu?'evBuName':'evRunHerName'))}</div>`,
+    body:`<div class="cmy-rej-msg">${t(bu?'buAgeMsg':'runAgeMsg')}</div>
       <div class="cmy-rej-act">
         <button class="btn-primary cmy-mw110" id="run-age-ok" data-on-click="${_on("closeConfirm")}">${t('rejOk')}</button>
-      </div>
-    </div></div>`;
+      </div>`});
 }
 // The emergency contact on the account (customers.emergency_*, 20261005230000): who to call if a
 // rider needs help at an event. The runner step asks for it when the account has none, and My
@@ -12804,17 +12781,9 @@ function _bldHeadHtml(){
   const tk=(S.lastTickets||[])[0],s=_sessDisp(S.selSession)||(tk&&_sessDisp(tk.sessionId))||_bldSess();
   return`<div class="bld-head">${_bldPlateHtml()}<div class="bld-head-copy"><div class="bld-head-name">${esc(s?_evName(s):t('evBloodName'))}</div>${s?`<div class="bld-head-meta">${_bldWhenTxt(s)}</div>`:''}</div></div>`;
 }
-function _on_bldAge_1(event,el){if(event.target===el)closeConfirm()}
 function _bldAgeModal(){
-  const m=document.getElementById('confirm-modal');if(!m)return;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_bldAge_1",_EV,_EL)}">
-    <div class="confirm-box bld-info-box" role="dialog" aria-modal="true" aria-labelledby="bld-age-t">
-      <div class="cmy-rej-head"><div class="cmy-minw0"><div id="bld-age-t" class="chrome-dt">${esc(t('bldAgeTitle'))}</div></div>
-        <button data-on-click="${_on("closeConfirm")}" aria-label="${esc(t('closeBtn'))}" class="chrome-x x-close">&times;</button></div>
-      <p class="pminv-sub">${esc(t('bldAgeMsg'))}</p>
-      <div class="pminv-act"><button type="button" class="btn-primary" data-on-click="${_on("closeConfirm")}">${esc(t('closeBtn'))}</button></div>
-    </div></div>`;
+  _cuDlg({id:'bld-age-t',title:t('bldAgeTitle'),cls:'bld-info-box',body:`<p class="pminv-sub">${esc(t('bldAgeMsg'))}</p>
+      <div class="pminv-act"><button type="button" class="btn-primary" data-on-click="${_on("closeConfirm")}">${esc(t('closeBtn'))}</button></div>`});
 }
 // The poster, in Arabic or English: the hospital wrote those two. Arabic opens for Arabic and Urdu readers.
 let _bldInfoP=null;
@@ -14531,13 +14500,8 @@ function _vmCopyNums(){
 }
 // ─ dialogs ─
 function _vmDlg(title,body,wide){
-  const m=document.getElementById('confirm-modal');if(!m)return;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_vmDlgBack",_EV,_EL)}"><div class="confirm-box vm-dlg${wide?' vm-dlg-w':''}" role="dialog" aria-modal="true" aria-labelledby="vm-dlg-t">
-    <div class="cmy-rej-head"><div class="cmy-minw0"><div id="vm-dlg-t" class="chrome-dt">${esc(title)}</div></div><button type="button" data-on-click="${_on("closeConfirm")}" aria-label="${esc(t('closeBtn'))}" class="chrome-x x-close">&times;</button></div>
-    <div class="vm-dlg-b">${body}</div></div></div>`;
+  _cuDlg({id:'vm-dlg-t',title,cls:'vm-dlg'+(wide?' vm-dlg-w':''),body:`<div class="vm-dlg-b">${body}</div>`});
 }
-function _vmDlgBack(event,el){if(event.target===el)closeConfirm();}
 // A volunteer's record leads to their account window (s10, item 36): their bookings, details and history, not only the roster.
 function _vmAcct(id){closeConfirm();openAccountHistory(id);}
 // Add one: any account, found by name, mobile or email.
@@ -17203,16 +17167,8 @@ async function _friGate(){
   return false;
 }
 function _friLockModal(){
-  const m=document.getElementById('confirm-modal');if(!m)return;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop cm-backdrop" data-on-click="${_on("_on_ktOut_bd",_EV,_EL)}">
-    <div class="confirm-box cm-box fri-lock" role="dialog" aria-modal="true" aria-labelledby="fri-lock-t">
-      <div class="chrome-dh10"><div class="cmy-cm-head"><span class="cmy-cm-lock">${_cuIc('lock',16)}</span><div class="cmy-minw0"><div class="chrome-dt" id="fri-lock-t">${esc(t('evFriName'))}</div></div></div>
-        <button data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-xt x-close">&times;</button></div>
-      <div class="cmy-cm-msg">${esc(t('friLockMsg'))}</div>
-      <div class="cm-actions"><button type="button" class="btn-primary" data-on-click="${_on("closeConfirm")}">${esc(t('rejOk'))}</button></div>
-    </div></div>`;
-  try{const b=m.querySelector('.fri-lock .btn-primary');if(b)b.focus({preventScroll:true});}catch(_){}
+  _cuDlg({id:'fri-lock-t',title:t('evFriName'),icon:`<span class="cmy-cm-lock">${_cuIc('lock',16)}</span>`,cls:'cm-box fri-lock',focus:'.fri-lock .btn-primary',body:`<div class="cmy-cm-msg">${esc(t('friLockMsg'))}</div>
+      <div class="cm-actions"><button type="button" class="btn-primary" data-on-click="${_on("closeConfirm")}">${esc(t('rejOk'))}</button></div>`});
 }
 // The flow wears the paint skin from the review on, and on the booked page (not on the list of dates).
 function _tpOn(){
@@ -17813,16 +17769,8 @@ async function _ktGate(s){
 }
 function _on_ktOut_bd(event,el){if(event.target===el)closeConfirm()}
 function _ktOutModal(){
-  const m=document.getElementById('confirm-modal');if(!m)return;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop cm-backdrop" data-on-click="${_on("_on_ktOut_bd",_EV,_EL)}">
-    <div class="confirm-box cm-box kt-out" role="dialog" aria-modal="true" aria-labelledby="kt-out-t">
-      <div class="chrome-dh10"><div class="cmy-cm-head">${_ktMarkImg('kt-out-mark')}<div class="cmy-minw0"><div class="chrome-dt" id="kt-out-t">${esc(t('evKtriName'))}</div></div></div>
-        <button data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-xt x-close">&times;</button></div>
-      <div class="cmy-cm-msg">${esc(t('ktOutMsg'))}</div>
-      <div class="cm-actions"><a class="btn-primary kt-out-go" href="${esc(KTRI_REG_URL)}" target="_blank" rel="noopener" data-on-click="${_on("closeConfirm")}" aria-label="${esc(t('ktOutBtn')+t('opensNewTab'))}">${esc(t('ktOutBtn'))}</a></div>
-    </div></div>`;
-  try{const b=m.querySelector('.kt-out-go');if(b)b.focus({preventScroll:true});}catch(_){}
+  _cuDlg({id:'kt-out-t',title:t('evKtriName'),icon:_ktMarkImg('kt-out-mark'),cls:'cm-box kt-out',focus:'.kt-out-go',body:`<div class="cmy-cm-msg">${esc(t('ktOutMsg'))}</div>
+      <div class="cm-actions"><a class="btn-primary kt-out-go" href="${esc(KTRI_REG_URL)}" target="_blank" rel="noopener" data-on-click="${_on("closeConfirm")}" aria-label="${esc(t('ktOutBtn')+t('opensNewTab'))}">${esc(t('ktOutBtn'))}</a></div>`});
 }
 // ── The T100 race's own pieces (2026-12-09): who registers, the look, the timer and card that lead the home page, the
 // pop-up of what the race is, the code and the way to T100's registration, and staff's switch, timer date and prices ──
@@ -18138,20 +18086,11 @@ async function _t1SwPut(){
 function _ktCbKey(){const c=S.loggedIn||getSession();return (S._ktCbT1?'mm_t1cb_':'mm_ktcb_')+((c&&c.id)||'');} // the T100 race keeps its own mark of having been read
 function _ktCbSeen(t1){S._ktCbT1=!!t1;try{return localStorage.getItem(_ktCbKey())==='1';}catch(_){return false;}}
 function _ktCbAck(){try{localStorage.setItem(_ktCbKey(),'1');}catch(_){}closeConfirm();}
-function _on_ktCb_bd(event,el){if(event.target===el)_ktCbAck()}
 function _ktCbModal(t1){
-  const m=document.getElementById('confirm-modal');if(!m)return false;
   S._ktCbT1=!!t1;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop cm-backdrop" data-on-click="${_on("_on_ktCb_bd",_EV,_EL)}">
-    <div class="confirm-box cm-box kt-out kt-cb${t1?' t1-pop':''}" role="dialog" aria-modal="true" aria-labelledby="kt-cb-t" aria-describedby="kt-cb-m">
-      <div class="chrome-dh10"><div class="cmy-cm-head">${_ktMarkImg('kt-out-mark',t1)}<div class="cmy-minw0"><div class="chrome-dt" id="kt-cb-t">${esc(typeLabel('Road Carbon'))}</div></div></div>
-        <button data-on-click="${_on("_ktCbAck")}" aria-label="${t('closeBtn')}" class="chrome-xt x-close">&times;</button></div>
-      <div class="cmy-cm-msg" id="kt-cb-m">${esc(t('ktCbMsg'))}</div>
-      <div class="cm-actions"><button type="button" class="btn-primary kt-cb-ok" data-on-click="${_on("_ktCbAck")}">${esc(t('rejOk'))}</button></div>
-    </div></div>`;
-  try{const b=m.querySelector('.kt-cb-ok');if(b)b.focus({preventScroll:true});}catch(_){}
-  return true;
+  return !!_cuDlg({id:'kt-cb-t',title:typeLabel('Road Carbon'),icon:_ktMarkImg('kt-out-mark',t1),cls:'cm-box kt-out kt-cb'+(t1?' t1-pop':''),close:'_ktCbAck',desc:'kt-cb-m',focus:'.kt-cb-ok',
+    body:`<div class="cmy-cm-msg" id="kt-cb-m">${esc(t('ktCbMsg'))}</div>
+      <div class="cm-actions"><button type="button" class="btn-primary kt-cb-ok" data-on-click="${_on("_ktCbAck")}">${esc(t('rejOk'))}</button></div>`});
 }
 function _forceKtCbPrompt(){
   const cust=S.loggedIn;if(!cust)return false;
@@ -18735,38 +18674,16 @@ async function _vlGate(){
   if(r.data===true){if(!had)_infoRepaint();return true;}
   if(had)_infoRepaint();showVlNoModal();return false;
 }
-function _on_showVlNoModal_1(event,el){if(event.target===el)closeConfirm()}
 // Who the race is for, and the way in: the community application (as the members popup's one button).
 function showVlNoModal(){
-  const m=document.getElementById('confirm-modal');if(!m)return;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop cm-backdrop" data-on-click="${_on("_on_showVlNoModal_1",_EV,_EL)}">
-    <div class="confirm-box cm-box" role="dialog" aria-modal="true" aria-labelledby="vl-no-title">
-      <div class="chrome-dh10">
-        <div class="cmy-cm-head"><span class="cmy-cm-lock vl-no-flag" aria-hidden="true">${_cuIc('flag',16)}</span>
-          <div class="cmy-minw0"><div class="chrome-dt" id="vl-no-title">${t('vlNoTitle')}</div></div></div>
-        <button data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-xt x-close">&times;</button>
-      </div>
-      <div class="cmy-cm-msg">${t('vlNoMsg')}</div>
-      <div class="cm-actions"><button type="button" class="btn-primary cm-apply" data-on-click="${_on("_commApply")}">${t('commApplyBtn')}</button></div>
-    </div>
-  </div>`;
+  _cuDlg({id:'vl-no-title',title:t('vlNoTitle'),icon:`<span class="cmy-cm-lock vl-no-flag" aria-hidden="true">${_cuIc('flag',16)}</span>`,cls:'cm-box',body:`<div class="cmy-cm-msg">${t('vlNoMsg')}</div>
+      <div class="cm-actions"><button type="button" class="btn-primary cm-apply" data-on-click="${_on("_commApply")}">${t('commApplyBtn')}</button></div>`});
 }
 // 16 and over on race day (the owner): asked at the card, a date, the athlete step and the confirm.
 function _vlUnder16(cust,sess){const a=_runAgeOn(cust&&cust.birth_date,_runDay(sess));return a!=null&&a<16;}
-function _on_vlAgeModal_1(event,el){if(event.target===el)closeConfirm()}
 function _vlAgeModal(){
-  const m=document.getElementById('confirm-modal');if(!m)return;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_vlAgeModal_1",_EV,_EL)}">
-    <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="vl-age-title">
-      <div class="cmy-rej-head">
-        <div class="cmy-minw0"><div id="vl-age-title" class="chrome-dt">${t('vlAgeTitle')}</div><div class="ev-name ev-vlap">${esc(t('evVlapName'))}</div></div>
-        <button data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-x x-close">&times;</button>
-      </div>
-      <div class="cmy-rej-msg">${t('vlAgeMsg')}</div>
-      <div class="cmy-rej-act"><button class="btn-primary cmy-mw110" data-on-click="${_on("closeConfirm")}">${t('rejOk')}</button></div>
-    </div></div>`;
+  _cuDlg({id:'vl-age-title',title:t('vlAgeTitle'),sub:`<div class="ev-name ev-vlap">${esc(t('evVlapName'))}</div>`,body:`<div class="cmy-rej-msg">${t('vlAgeMsg')}</div>
+      <div class="cmy-rej-act"><button class="btn-primary cmy-mw110" data-on-click="${_on("closeConfirm")}">${t('rejOk')}</button></div>`});
 }
 
 // ── The card (D): white, the logo, what it is and when, a checkered flag down the end edge. No price.
@@ -19588,25 +19505,13 @@ function _heldHtml(s){
   return`<span class="sess-card-spots spots-held ${h==='ok'?'spots-green':'spots-low'}" data-held="${h}">${h==='ok'?_cuIc('tick',13):''}${t(h==='ok'?'tkStBooked':h==='wl'?'wlOnList':'statusReserved')}</span>`;
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
-function _on_showRejectedModal_1(event,el){if(event.target===el)closeConfirm()}
 function showRejectedModal(sess){
-  const m=document.getElementById('confirm-modal');if(!m)return;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_showRejectedModal_1",_EV,_EL)}">
-    <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="rej-title">
-      <div class="cmy-rej-head">
-        <div class="cmy-minw0">
-          <div id="rej-title" class="chrome-dt">${t('rejTitle')}</div>
-          ${sess?`<div class="ev-name ${_evClass(sess)}">${esc(_evName(sess))}</div>`:''}
-        </div>
-        <button data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-x x-close">&times;</button>
-      </div>
-      <div class="cmy-rej-msg">${t(_noCycle(sess)?'rejMsgSess':'rejMsg')}</div>
+  _cuDlg({id:'rej-title',title:t('rejTitle'),sub:sess?`<div class="ev-name ${_evClass(sess)}">${esc(_evName(sess))}</div>`:'',
+    body:`<div class="cmy-rej-msg">${t(_noCycle(sess)?'rejMsgSess':'rejMsg')}</div>
       <div class="cmy-rej-next">${t(_noCycle(sess)?'rejNextSess':'rejNext')}</div>
       <div class="cmy-rej-act">
         <button class="btn-primary cmy-mw110" id="rej-ok" data-on-click="${_on("closeConfirm")}">${t('rejOk')}</button>
-      </div>
-    </div></div>`;
+      </div>`});
 }
 // ── Petromin's invitation (the owner, 2026-10-23) ─────────────────────────────────────────────
 // Petromin's own invitation into the circuit, as an image, before a Petromin night is booked: the
@@ -19618,29 +19523,17 @@ function _pmInvImg(sess){
   const u=(parseSlots(sess&&sess.bike_slots)||{})._inv;
   return typeof u==='string'&&/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/photos\/p\/pminv-[A-Za-z0-9_-]{1,58}\.(jpg|jpeg|png|webp)$/.test(u)?u:'';
 }
-function _on_showPmInvite_1(event,el){if(event.target===el)_pmInviteGo()}
-function _on_showPmInvite_2(event,el){if(event.target===el)closeConfirm()}
 // view: opened from the ticket, so it only shows the invitation and closes; nothing is booked.
 function showPmInvite(view,sid){
   const img=_pmInvImg(_sessDisp(sid||S.selSession));if(!img)return view?undefined:_pmInviteGo();
   const go=view?'closeConfirm':'_pmInviteGo';
-  const m=document.getElementById('confirm-modal');if(!m)return;
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on(view?"_on_showPmInvite_2":"_on_showPmInvite_1",_EV,_EL)}">
-    <div class="confirm-box pminv-box" role="dialog" aria-modal="true" aria-labelledby="pminv-title" aria-describedby="pminv-sub">
-      <div class="cmy-rej-head">
-        <div class="cmy-minw0"><div id="pminv-title" class="chrome-dt">${esc(t('pmInvTitle'))}</div></div>
-        <button data-on-click="${_on(go)}" aria-label="${esc(t(view?'closeBtn':'pmInvSkip'))}" class="chrome-x x-close">&times;</button>
-      </div>
-      <p id="pminv-sub" class="pminv-sub">${esc(t('pmInvSub'))}</p>
+  _cuDlg({id:'pminv-title',title:t('pmInvTitle'),cls:'pminv-box',desc:'pminv-sub',close:go,closeLabel:t(view?'closeBtn':'pmInvSkip'),focus:'#pminv-ok',body:`<p id="pminv-sub" class="pminv-sub">${esc(t('pmInvSub'))}</p>
       <img class="pminv-img" src="${esc(img)}" alt="${esc(t('pmInvTitle'))}" decoding="async">
       <a class="btn-secondary pminv-save" href="${esc(img)}" download="petromin-invitation" target="_blank" rel="noopener">${esc(t('pmInvSave'))}</a>
       <div class="pminv-act">
         ${view?'':`<button type="button" class="btn-secondary" data-on-click="${_on("_pmInviteGo")}">${esc(t('pmInvSkip'))}</button>`}
         <button type="button" class="btn-primary" id="pminv-ok" data-on-click="${_on(go)}">${esc(t(view?'closeBtn':'pmInvGo'))}</button>
-      </div>
-    </div></div>`;
-  try{document.getElementById('pminv-ok')?.focus({preventScroll:true});}catch(_){}
+      </div>`});
 }
 function _pmInviteGo(){S._pmInvSeen=S.selSession;closeConfirm();submitReg();}
 function _pmInviteView(sid){showPmInvite(true,sid);}
@@ -77027,11 +76920,27 @@ async function doReopen(id){
   renderStaffQueue();
 }
 
+// One pop-up (2026-12-25): the backdrop, the box, its title row and its 44 px ×, in the shared #confirm-modal; each pop-up
+// wrote its own copy. A tap beside it, ×, Escape and the phone's Back all run `close` (a function's name). title is text;
+// icon, sub and body are markup the caller has escaped. icon puts the title beside a mark and sub writes a line under it.
+// row, bd and cls are extra classes (the title row's own look, the backdrop, the box), back a backdrop handler of its own,
+// desc the id that describes it, focus what takes the keyboard. New pop-ups start here.
+function _cuDlg({id,title,icon,sub,body,cls,bd,row,back,close,closeLabel,off,desc,focus}){
+  const m=document.getElementById('confirm-modal');if(!m)return null;
+  const x=close||'closeConfirm',h=`<div id="${id}" class="chrome-dt">${esc(title)}</div>`,r=row||(icon==null?'cmy-rej-head':'chrome-dh10');
+  m.style.display='block';
+  m.innerHTML=`<div class="modal-backdrop${bd||icon!=null?' '+(bd||'cm-backdrop'):''}" data-on-click="${back?_on(back,_EV,_EL):_on('_on_backdropOnly',_EV,_EL,x)}">
+    <div class="confirm-box${cls?' '+cls:''}" role="dialog" aria-modal="true" aria-labelledby="${id}"${desc?` aria-describedby="${desc}"`:''}>
+      <div class="${r}">${icon!=null?`<div class="cmy-cm-head">${icon}<div class="cmy-minw0">${h}</div></div>`:r==='cmy-rej-head'?`<div class="cmy-minw0">${h}${sub||''}</div>`:h}
+        <button type="button" data-on-click="${_on(x)}" aria-label="${esc(closeLabel||t('closeBtn'))}" class="${/^(cmy-rej-head|chrome-dh12)$/.test(r)?'chrome-x':'chrome-xt'} x-close"${off?' disabled':''}>&times;</button></div>
+      ${body||''}
+    </div></div>`;
+  const a=focus&&m.querySelector(focus);if(a)try{a.focus({preventScroll:true});}catch(_){}
+  return m;
+}
 let _confirmCb=null,_confirmAlt=null;
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_confirmDialog_1(event,el){if(event.target===el)closeConfirm()}
-function _on_confirmDialog_2(event,el){el.style.color='var(--text)'}
-function _on_confirmDialog_3(event,el){el.style.color='var(--muted)'}
 // The buttons name what they do (round two, 2026-11-08, s_dialog_speed): confirmLabel is the action ("Delete
 // session", "Cancel booking"), cancelLabel the way out where "Cancel" would be read as the action ("Keep booking").
 // confirmClass is the confirm button's style and every call names it (scripts/check-confirm-class.mjs fails the build
@@ -77039,23 +76948,13 @@ function _on_confirmDialog_3(event,el){el.style.color='var(--muted)'}
 // altLabel adds a second way on between the two (onAlt): the full bike type's "Add to waitlist" (_capAsk, 2026-12-24).
 function confirmDialog({title,body,confirmLabel,confirmClass,onConfirm,cancelLabel,altLabel,onAlt}){
   _confirmCb=onConfirm;_confirmAlt=altLabel?onAlt:null;
-  const m=document.getElementById('confirm-modal');
-  m.style.display='block';
-  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_confirmDialog_1",_EV,_EL)}">
-    <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="dlgt-confirm">
-      <div class="${body?'chrome-dh10':'chrome-dh18'}">
-        <div class="chrome-dt" id="dlgt-confirm">${esc(title)}</div>
-        <button data-on-click="${_on("closeConfirm")}" aria-label="${t('closeBtn')}" class="chrome-xt x-close" data-on-mouseover="${_on("_on_confirmDialog_2",_EV,_EL)}" data-on-mouseout="${_on("_on_confirmDialog_3",_EV,_EL)}">&times;</button>
-      </div>
-      ${body?`<div class="chrome-dbody">${body}</div>`:''}
+  const m=_cuDlg({id:'dlgt-confirm',title,row:body?'chrome-dh10':'chrome-dh18',body:`${body?`<div class="chrome-dbody">${body}</div>`:''}
       <div class="chrome-dact${altLabel?' chrome-dact3':''}">
         <button class="btn-secondary" data-on-click="${_on("closeConfirm")}">${cancelLabel?esc(cancelLabel):t('cancelBtn')}</button>
         ${altLabel?`<button class="btn-secondary chrome-alt" data-on-click="${_on("_doConfirmAlt")}">${esc(altLabel)}</button>`:''}
         <button class="${confirmClass||'btn-primary'} chrome-mw100" data-on-click="${_on("_doConfirm")}">${confirmLabel}</button>
-      </div>
-    </div>
-  </div>`;
-  if(_confirmWas&&!_confirmWas.q)_confirmWas.q=m.firstElementChild;
+      </div>`});
+  if(m&&_confirmWas&&!_confirmWas.q)_confirmWas.q=m.firstElementChild;
 }
 function _doConfirm(){closeConfirm();if(_confirmCb){const cb=_confirmCb;_confirmCb=null;cb();}}
 function _doConfirmAlt(){closeConfirm();if(_confirmAlt){const cb=_confirmAlt;_confirmAlt=null;cb();}}
@@ -77101,7 +77000,7 @@ function _draftAsk(tab,go){
 // call sites stay linear: `const v = await promptDialog({...})`.
 let _promptRes=null;
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
-function _on_promptDialog_1(event,el){if(event.target===el)_promptDone(null)}
+function _promptNo(){_promptDone(null);}
 function _on_promptDialog_2(event,el){if(event.key==='Enter'){event.preventDefault();_promptDone(el.value);}else if(event.key==='Escape'){event.preventDefault();_promptDone(null);}}
 function _on_promptDialog_3(event,el){_promptDone(document.getElementById('prompt-input').value)}
 function promptDialog({title,body,value,placeholder,numeric,confirmLabel,autocomplete}){
@@ -77109,24 +77008,14 @@ function promptDialog({title,body,value,placeholder,numeric,confirmLabel,autocom
     // A prompt drawn over one still waiting: the first answers "cancelled" instead of waiting forever
     if(_promptRes){const p=_promptRes;_promptRes=null;try{p(null);}catch(_){}}
     _promptRes=res;
-    const m=document.getElementById('confirm-modal');
-    m.style.display='block';
-    m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_promptDialog_1",_EV,_EL)}">
-      <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="dlgt-prompt">
-        <div class="chrome-dh12">
-          <div class="chrome-dt" id="dlgt-prompt">${esc(title||'')}</div>
-          <button data-on-click="${_on("_promptDone",null)}" aria-label="${t('closeBtn')}" class="chrome-x x-close">&times;</button>
-        </div>
-        ${body?`<div class="chrome-pbody">${esc(body)}</div>`:''}
+    _cuDlg({id:'dlgt-prompt',title:title||'',row:'chrome-dh12',close:'_promptNo',body:`${body?`<div class="chrome-pbody">${esc(body)}</div>`:''}
         <input id="prompt-input" class="filter-select chrome-w100" ${autocomplete==='one-time-code'?'type="text" inputmode="numeric" pattern="[0-9]*" spellcheck="false"':numeric?'type="text" data-num inputmode="decimal" step="0.01" min="0"':'type="text"'}
           value="${esc(value==null?'':String(value))}" placeholder="${esc(placeholder||'')}" aria-label="${esc(title||'')}"${autocomplete?` autocomplete="${esc(autocomplete)}"`:''}
           data-on-keydown="${_on("_on_promptDialog_2",_EV,_EL)}">
         <div class="chrome-pact">
           <button class="btn-secondary" data-on-click="${_on("_promptDone",null)}">${t('cancelBtn')}</button>
           <button class="btn-primary chrome-mw100" data-on-click="${_on("_on_promptDialog_3",_EV,_EL)}">${confirmLabel||t('saveBtn')||'OK'}</button>
-        </div>
-      </div>
-    </div>`;
+        </div>`});
     setTimeout(()=>{const i=document.getElementById('prompt-input');if(i){i.focus();try{i.select();}catch(_){}}},30);
   });
 }
@@ -113059,9 +112948,32 @@ function _mfFirst(modal){
   if(f.length)f[0].focus();
   else if(box){box.setAttribute('tabindex','-1');box.focus();}
 }
+// The page behind a dialog is out of reach (inert, 2026-12-25): a screen reader on a phone moves by swipe, which the Tab trap
+// below does not hold. Only the parts of the page the dialog covers: a drawer beside the roster, the top bar over the
+// sign-in page and a dialog that says it is not modal leave what can still be tapped alone. Never the toast and live regions.
+const _BEHIND=['skip-main','topbar','cust-bottom-nav','cht-fab','app-footer','vol-page','view-landing','view-customer','view-staff'];
+let _inertEls=[];
+function _inertSync(modal){
+  _inertEls.forEach(el=>{el.inert=false;});_inertEls=[];
+  if(!modal)return;
+  const q='[role="dialog"],[role="alertdialog"]',d=modal.matches(q)?modal:modal.querySelector(q),W=window.innerWidth,H=window.innerHeight;
+  if(!d||d.getAttribute('aria-modal')!=='true'||(modal.parentElement&&modal.parentElement.classList.contains('as-page')))return;
+  // Still in the open: one of five points of its part on screen answers for itself. Off the screen it goes with the dialog.
+  const open=el=>{
+    const r=el.getBoundingClientRect(),l=Math.max(0,r.left),tp=Math.max(0,r.top),w=Math.min(W,r.right)-l,h=Math.min(H,r.bottom)-tp;
+    return w>0&&h>0&&[[.5,.5],[.1,.1],[.9,.1],[.1,.9],[.9,.9]].some(([x,y])=>el.contains(document.elementFromPoint(l+w*x,tp+h*y)));
+  };
+  _inertEls=_BEHIND.map(id=>document.getElementById(id)).filter(el=>el&&!el.contains(modal)&&!open(el));
+  _inertEls.forEach(el=>{el.inert=true;});
+}
+// A dialog's own code hands the keyboard back in the same breath as it closes, before the pass below runs.
+{const f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){if(_inertEls.length&&_inertEls.some(el=>el.contains(this))){const l=_visibleModals();_inertSync(l[l.length-1]);}return f.call(this,o);};}
+window.addEventListener('resize',()=>{if(_mfStack.length){clearTimeout(window.__mfT);window.__mfT=setTimeout(_syncModalFocus,120);}});
 function _syncModalFocus(){
   const modals=_visibleModals();const modal=modals[modals.length-1];
+  const ae=document.activeElement; // read before the page behind goes inert: that takes its focus away
   try{document.body.classList.toggle('has-modal',!!modal);}catch(e){} // the floating Walk-in button steps aside for any dialog
+  _inertSync(modal);
   const keys=modals.map(_mfKey);
   // The dialogs that closed since the last pass: focus goes back to what had it before the lowest of them.
   let gone=false,back=null;
@@ -113070,7 +112982,7 @@ function _syncModalFocus(){
     if(back)try{back.focus({preventScroll:true});}catch(e){}
     return;
   }
-  const ae=document.activeElement,top=_mfKey(modal),asPage=!!(modal.parentElement&&modal.parentElement.classList.contains('as-page'));
+  const top=_mfKey(modal),asPage=!!(modal.parentElement&&modal.parentElement.classList.contains('as-page'));
   const lost=!ae||ae===document.body||!document.contains(ae);
   if(!_mfStack.some(x=>x.k===top)){
     // A dialog new on top: the first one, one opened over another, or one swapped in for one that closed.
@@ -113106,6 +113018,7 @@ try{
     // something holding one), or restyles one. A roster repaint used to run the pass, and its layout
     // reads, after every paint.
     if(!recs.some(_mfRel))return;
+    if(_inertEls.length&&!_visibleModals().length)_inertSync();
     clearTimeout(window.__mfT);window.__mfT=setTimeout(_syncModalFocus,40);
   });
   document.addEventListener('DOMContentLoaded',()=>_mfo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style']}));

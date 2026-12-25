@@ -13,7 +13,7 @@
 // Remove. Gold, Silver and Bronze (lr_gold / lr_silver / lr_bronze) follow the database (_lr_podium_sync).
 // A file of its own, fetched on the first open (_dbdLoad in app.src.html), with its own words in all eleven languages.
 // Hand-written, not generated; the build stamps its address (DBD_V).
-/* global S, sb, esc, _on, _P, closeConfirm, toast, getSession, _locale, _bdgMedal, _bdgDay, _cuIc, _shrLoad, todayStr */
+/* global S, sb, esc, _on, _P, closeConfirm, _cuDlg, toast, getSession, _locale, _bdgMedal, _bdgDay, _cuIc, _shrLoad, todayStr */
 const DBD_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const DBD_T = {
   filters: ['Filters', 'التصفية', 'Filtres', 'Filtros', 'Filtros', 'فلٹرز', 'फ़िल्टर', 'Mga filter', 'फिल्टर', 'ফিল্টার', 'Penapis'],
@@ -237,18 +237,11 @@ const DBD_CHEV = '<svg aria-hidden="true" class="cu-ic" width="18" height="18" v
 const DBD_IC_F = '<svg aria-hidden="true" class="cu-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
 function _dbdFilt() { const D = _dbdState(); D.fOpen = !D.fOpen; _dbdPaint(); const f = document.getElementById('dbd-fbtn'); if (f) f.focus({ preventScroll: true }); }
 function _dbdPickB() {
-  const m = document.getElementById('confirm-modal'), D = _dbdState(); if (!m) return;
-  m.style.display = 'block';
-  m.innerHTML = `<div class="modal-backdrop cm-backdrop" data-on-click="${_on('_dbdPickBd', _DBD_EV, _DBD_EL)}">
-    <div class="confirm-box cm-box dbd-pick" role="dialog" aria-modal="true" aria-labelledby="dbd-pick-t">
-      <div class="chrome-dh10"><div class="chrome-dt" id="dbd-pick-t">${esc(_dT('title'))}</div>
-        <button type="button" data-on-click="${_on('_dbdPickClose')}" aria-label="${esc(_dbdW('close', 'Close'))}" class="chrome-xt x-close">&times;</button></div>
-      <div class="dbd-boards">${DBD_RB.map(([g, bs]) => `<div class="dbd-bg" role="group" aria-labelledby="dbd-bg-${g}"><span class="dbd-bgl" id="dbd-bg-${g}">${esc(_dT(g))}</span>${bs.map((b) => `<button type="button" class="dbd-bo${b === D.b ? ' active' : ''}" aria-pressed="${b === D.b}" data-on-click="${_on('_dbdPick', b)}"><span>${esc(_dbdBoardName(b))}</span>${b === D.b ? _cuIc('tick', 18) : ''}</button>`).join('')}</div>`).join('')}</div>
-    </div></div>`;
-  const f = m.querySelector('.dbd-bo.active'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {}
+  const D = _dbdState();
+  _cuDlg({ id: 'dbd-pick-t', title: _dT('title'), cls: 'cm-box dbd-pick', bd: 'cm-backdrop', row: 'chrome-dh10', close: '_dbdPickClose', closeLabel: _dbdW('close', 'Close'), focus: '.dbd-bo.active',
+    body: `<div class="dbd-boards">${DBD_RB.map(([g, bs]) => `<div class="dbd-bg" role="group" aria-labelledby="dbd-bg-${g}"><span class="dbd-bgl" id="dbd-bg-${g}">${esc(_dT(g))}</span>${bs.map((b) => `<button type="button" class="dbd-bo${b === D.b ? ' active' : ''}" aria-pressed="${b === D.b}" data-on-click="${_on('_dbdPick', b)}"><span>${esc(_dbdBoardName(b))}</span>${b === D.b ? _cuIc('tick', 18) : ''}</button>`).join('')}</div>`).join('')}</div>` });
 }
 function _dbdPickClose() { closeConfirm(); const f = document.getElementById('dbd-bbtn'); if (f) f.focus({ preventScroll: true }); }
-function _dbdPickBd(ev, el) { if (ev.target === el) _dbdPickClose(); }
 function _dbdPick(b) { closeConfirm(); _dbdSet('b', b); const f = document.getElementById('dbd-bbtn'); if (f) f.focus({ preventScroll: true }); }
 function _dbdSwitch(k, list, on, label) {
   return `<div class="dbd-sw" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${list.map(([v, w]) => `<button type="button" class="dbd-sb${v === on ? ' active' : ''}" aria-pressed="${v === on}" data-on-click="${_on('_dbdSet', k, v)}">${esc(w)}</button>`).join('')}</div>`;
@@ -415,12 +408,7 @@ function _dbdClaimPaint() {
   const off = d.busy ? ' disabled' : '', pf = d.proof, today = todayStr(), lim = `min="${_dbdLow(today)}" max="${today}"`;
   const inv = (f) => d.err && d.errF === f ? ' aria-invalid="true" aria-describedby="dbd-c-err"' : '';
   const radio = (v, w) => `<button type="button" class="dbd-sb${d.kind === v ? ' active' : ''}" aria-pressed="${d.kind === v}"${off} data-on-click="${_on('_dbdClaimKind', v)}">${esc(w)}</button>`;
-  m.style.display = 'block';
-  m.innerHTML = `<div class="modal-backdrop" data-on-click="${_on('_on_backdropOnly', _DBD_EV, _DBD_EL, '_dbdClaimClose')}">
-    <div class="confirm-box dbd-c" role="dialog" aria-modal="true" aria-labelledby="dbd-c-title">
-      <div class="cmy-rej-head"><div id="dbd-c-title" class="chrome-dt">${esc(_dT('add'))}</div>
-        <button type="button" data-on-click="${_on('_dbdClaimClose')}" aria-label="${esc(_dbdW('close', 'Close'))}" class="chrome-x x-close"${off}>&times;</button></div>
-      <div class="dbd-sw dbd-kinds" role="group" aria-labelledby="dbd-c-title">${radio('ride', _dT('kRide'))}${radio('total', _dT('kTotal'))}</div>
+  _cuDlg({ id: 'dbd-c-title', title: _dT('add'), cls: 'dbd-c', close: '_dbdClaimClose', closeLabel: _dbdW('close', 'Close'), off: d.busy, body: `<div class="dbd-sw dbd-kinds" role="group" aria-labelledby="dbd-c-title">${radio('ride', _dT('kRide'))}${radio('total', _dT('kTotal'))}</div>
       <div class="form-group"><label for="dbd-c-km">${esc(_dT('cKm'))}</label><input id="dbd-c-km" type="text" inputmode="decimal" maxlength="8" dir="ltr" value="${esc(d.km)}"${off}${inv('km')} data-on-input="${_on('_dbdClaimIn', 'km', _DBD_EL)}"></div>
       ${d.kind === 'total' ? `<div class="form-row"><div class="form-group"><label for="dbd-c-from">${esc(_dT('cFrom'))}</label><input id="dbd-c-from" type="date" ${lim} value="${esc(d.from)}"${off}${inv('d')} data-on-input="${_on('_dbdClaimIn', 'from', _DBD_EL)}"></div>
         <div class="form-group"><label for="dbd-c-d">${esc(_dT('cTo'))}</label><input id="dbd-c-d" type="date" ${lim} value="${esc(d.d)}"${off}${inv('d')} data-on-input="${_on('_dbdClaimIn', 'd', _DBD_EL)}"></div></div>`
@@ -433,7 +421,7 @@ function _dbdClaimPaint() {
       <div class="cmy-rej-act">
         <button type="button" class="btn-secondary"${off} data-on-click="${_on('_dbdClaimClose')}">${esc(_dT('cancel'))}</button>
         <button type="button" class="btn-primary" id="dbd-c-send"${off} data-on-click="${_on('_dbdClaimSend')}">${esc(_dT('cSend'))}</button>
-      </div></div></div>`;
+      </div>` });
 }
 // A GPX file as the proof (rental-industry-9, 2026-12-25): offered once customer_distances says the database reads one
 // (migration 20261228110000). Its distance and day fill the form, where the rider can still change them; the database works
@@ -691,8 +679,7 @@ async function _dbdStProof(id) {
   const m = document.getElementById('confirm-modal'); if (!m) return;
   const tok = ++_dbdPfTok; // the viewer shows this claim's proof only: an earlier claim's slower answer is dropped
   if (_dbdPfUrl) { try { URL.revokeObjectURL(_dbdPfUrl); } catch (_) {} _dbdPfUrl = null; }
-  const paint = (inner) => { m.style.display = 'block'; m.innerHTML = `<div class="modal-backdrop" data-on-click="${_on('_on_backdropOnly', _DBD_EV, _DBD_EL, '_dbdStProofClose')}"><div class="confirm-box vt-rc-box dbd-pf" role="dialog" aria-modal="true" aria-labelledby="dbd-pf-t">
-    <div class="cmy-rej-head"><div id="dbd-pf-t" class="chrome-dt">${esc(_dT('sProofT'))}</div><button type="button" data-on-click="${_on('_dbdStProofClose')}" aria-label="${esc(_dbdW('close', 'Close'))}" class="chrome-x x-close">&times;</button></div>${inner}</div></div>`; };
+  const paint = (inner) => { _cuDlg({ id: 'dbd-pf-t', title: _dT('sProofT'), cls: 'vt-rc-box dbd-pf', close: '_dbdStProofClose', closeLabel: _dbdW('close', 'Close'), body: inner }); };
   paint('<div class="vt-rc-wait"></div>');
   let x;
   try { x = await sb.from('ride_distances').select('proof,proof_name').eq('id', id).maybeSingle(); } catch (e) { x = { error: e }; }
@@ -731,11 +718,7 @@ function _dbdStAddPaint() {
   const off = A.busy ? ' disabled' : '', today = todayStr();
   const inv = (f) => A.err && A.errF === f ? ' aria-invalid="true" aria-describedby="dbd-a-err"' : '';
   const radio = (v, w) => `<button type="button" class="dbd-sb${A.kind === v ? ' active' : ''}" aria-pressed="${A.kind === v}"${off} data-on-click="${_on('_dbdStAddKind', v)}">${esc(w)}</button>`;
-  m.style.display = 'block';
-  m.innerHTML = `<div class="modal-backdrop" data-on-click="${_on('_on_backdropOnly', _DBD_EV, _DBD_EL, '_dbdStAddClose')}">
-    <div class="confirm-box dbd-c" role="dialog" aria-modal="true" aria-labelledby="dbd-a-title">
-      <div class="cmy-rej-head"><div id="dbd-a-title" class="chrome-dt">${esc(_dT('add'))}</div><button type="button" data-on-click="${_on('_dbdStAddClose')}" aria-label="${esc(_dbdW('close', 'Close'))}" class="chrome-x x-close">&times;</button></div>
-      <div class="form-group"><label for="dbd-a-q">${esc(_dT('sAcct'))}</label><input id="dbd-a-q" type="search" placeholder="${esc(_dT('sFind'))}" value="${esc(A.q)}"${off}${inv('q')} data-on-input="${_on('_dbdStAddIn', 'q', _DBD_EL)}">
+  _cuDlg({ id: 'dbd-a-title', title: _dT('add'), cls: 'dbd-c', close: '_dbdStAddClose', closeLabel: _dbdW('close', 'Close'), body: `<div class="form-group"><label for="dbd-a-q">${esc(_dT('sAcct'))}</label><input id="dbd-a-q" type="search" placeholder="${esc(_dT('sFind'))}" value="${esc(A.q)}"${off}${inv('q')} data-on-input="${_on('_dbdStAddIn', 'q', _DBD_EL)}">
         <div id="dbd-a-hits" class="dbd-hits"></div></div>
       <div class="dbd-sw dbd-kinds" role="group" aria-labelledby="dbd-a-title">${radio('ride', _dT('kRide'))}${radio('total', _dT('kTotal'))}</div>
       <div class="form-group"><label for="dbd-a-km">${esc(_dT('cKm'))}</label><input id="dbd-a-km" type="text" inputmode="decimal" maxlength="8" dir="ltr" value="${esc(A.km)}"${off}${inv('km')} data-on-input="${_on('_dbdStAddIn', 'km', _DBD_EL)}"></div>
@@ -746,8 +729,7 @@ function _dbdStAddPaint() {
       <div class="form-group"><label for="dbd-a-note">${esc(_dT('sNote'))}</label><input id="dbd-a-note" type="text" maxlength="300" value="${esc(A.note)}"${off} data-on-input="${_on('_dbdStAddIn', 'note', _DBD_EL)}"></div>
       ${A.err ? `<div class="pg-net" id="dbd-a-err" role="alert">${esc(A.err)}</div>` : ''}
       <div class="cmy-rej-act"><button type="button" class="btn-secondary"${off} data-on-click="${_on('_dbdStAddClose')}">${esc(_dT('cancel'))}</button>
-        <button type="button" class="btn-primary" id="dbd-a-save"${off} data-on-click="${_on('_dbdStAddSave')}">${esc(_dT('add'))}</button></div>
-    </div></div>`;
+        <button type="button" class="btn-primary" id="dbd-a-save"${off} data-on-click="${_on('_dbdStAddSave')}">${esc(_dT('add'))}</button></div>` });
   if (A.q && !A.id) _dbdStAddHits();
 }
 async function _dbdStAddSave() {
