@@ -594,7 +594,7 @@ export const STAFF_PARTS = {
   custombike: ['renderCustomBikes'], // 2026-12-01: Custom bikes (/custom-bikes) - the website's custom bike requests: the list, a request's two orders, its status and note, the copied sheets; the rail's number stays in the core
   care: ['renderCare'], // 2026-12-03: Care (/care) - low ratings as cases: the list, a case's pop-up (contact, cause, owner, note, promise, reply, make it right), the recovery message's built-in words, the weekly review and first-timers tabs' host, the feedback QR and Care settings; the rail's number, the bell and the roster's marks stay in the core
   cx: ['_sftRender', '_cxReviewRender', '_nrcMount', '_nrcBell'], // 2026-12-03 (Care, builder B): the Care section's First-timers (S06) and Weekly review (S10) tabs, the night report card on Sessions and the close-out's summary (S07) and its bell line; Analytics > Customer experience is in the analytics part, Check before next ride in workshop
-  forgotpw: ['renderForgotPw'], // 2026-12-11: Forgot password (/forgot-password) - the search box, the accounts found and New password; _fpwOk (who may open it) stays in the core
+  forgotpw: ['renderForgotPw', '_fpwAsk'], // 2026-12-11: Forgot password (/forgot-password) - the search box, the accounts found and New password; _fpwOk (who may open it) stays in the core
   safety: ['renderSafety'], // 2026-11-21: Safety feedback (/safety) - the list, its trends, the status, note and reply; the rail's number and the bell line stay in the core
   testimonials: ['renderTestimonials'], // 2026-11-18: Testimonials (/testimonials) - the list, its actions, the switch and Add testimonial; the rail's number stays in the core
   market: ['renderMarket'], // 2026-11-20: the Marketplace (/marketplace) - listings, held, reports and sellers (MK-S1), shops, our listings, commission, settings and categories (MK-S2); the probe and the rail's number stay in the core
@@ -876,7 +876,7 @@ export const RIDER_PARTS = {
   place: { html: ['_plTicksHtml', '_ptRowHtml'], run: ['_plOpen', '_plKeep'], skin: ['pl-pop', 'pl-ticks'] }, // not an event: the place's pop-up behind Directions and Map, its photo and what is there (2026-12-27)
   riders: { html: ['_rdRowsHtml'], run: ['showBikes', '_rdTilesPaint', '_svrKeep'], skin: [] }, // not an event: the riders step's rows, bike tiles and names to tap, and the bikes side by side (2026-12-25)
   ride: { html: ['_rideLineHtml', '_rdTopHtml', '_nrHtml'], run: [], skin: ['rd-ln', 'rd-more', 'rd-in', 'nr-l'] }, // not an event: a ride's two lines and More on its dates, and a new Saturday route's own line (2026-12-27)
-  signin: { html: [], run: ['_lwSay', '_suInit', '_suHave', '_suPhone'], skin: [] }, // not an event: why a sign-in was refused, and Create account's checks and draft (2026-12-27)
+  signin: { html: [], run: ['_lwSay', '_suInit', '_suHave', '_suPhone', '_slOpen'], skin: [] }, // not an event: why a sign-in was refused, Create account's checks and draft, and a one-use sign-in link (2026-12-27)
   appfix: { html: [], run: ['_afxOpen'], skin: [] }, // not an event: an applicant's changes (/?appfix=, /?learnfix=), a page only a personal link opens (2026-12-25, 4 KB gzipped off every rider's page)
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };

@@ -35,8 +35,9 @@ test.describe('the three lists of addresses agree', () => {
     const signupPath = app.match(/const SIGNUP_PATH='([a-z-]+)'/)![1]; // Create account, a signed-out visitor's second page
     const boardPath = app.match(/const BOARD_PATH='([a-z-]+)'/)![1]; // the distance leaderboards' link (2026-11-27)
     const surveyPath = app.match(/const SURVEY_PATH='([a-z-]+)'/)![1]; // a survey's link (2026-12-08)
+    const resetPath = app.match(/const RESET_PATH='([a-z-]+)'/)![1]; // a one-use sign-in link (2026-12-27)
     const legacy = ['community', 'customers']; // People's addresses before 2026-11-06, still served and still opening it
-    const router = [...new Set([...staffPaths, ...legacy, ...custPaths, signupPath, boardPath, surveyPath])].sort();
+    const router = [...new Set([...staffPaths, ...legacy, ...custPaths, signupPath, boardPath, surveyPath, resetPath])].sort();
     const mw = names(read('functions/_middleware.js'), /const APP_ROUTE = \/\^\\\/\(\?:([a-z|-]+)\)/);
     const sw = names(read('service-worker.js'), /const APP_ROUTE = \/\^\\\/\(\?:([a-z|-]+)\)/);
     expect(mw).toEqual(router);

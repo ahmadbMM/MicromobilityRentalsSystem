@@ -7564,6 +7564,10 @@ body .vendor-dlg textarea.vendor-pw-msg{width:100%;min-height:170px;box-sizing:b
 /* A temporary password must be replaced before anything else (_pwdMustShow). */
 #pwd-gate .auth-backdrop{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;z-index:9580;align-items:flex-start;padding:16px;overflow:auto}
 @media (min-width:768px){#pwd-gate .auth-backdrop{padding-top:88px}}
+#pwd-gate .sl-box{text-align:center;margin:auto}
+#pwd-gate .sl-box .auth-logo{margin:0 auto 14px}
+#pwd-gate .sl-box .pm-out{min-height:44px;margin-top:8px}
+#pwd-gate .sl-box .pg-msg:empty{display:none}
 #pwd-gate .pm-out{display:block;margin:14px auto 0;background:none;border:0;color:#4f565c;font-family:var(--font-body);font-weight:700;font-size:var(--fs-15,14px);text-decoration:underline;cursor:pointer}
 /* Change password from My Account (_accPwdOpen, 2026-10-03): the forced change's box, centred, with a
    close button and show/hide on each password box. */
@@ -20098,6 +20102,12 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-rl.rq-bfp{color:var(--
 #tab-forgotpw .fpw-meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:var(--sf-fs-sm);color:var(--muted);overflow-wrap:anywhere;}
 #tab-forgotpw .fpw-go{flex:0 0 auto;min-height:var(--sf-ctl-size);white-space:nowrap;}
 #tab-forgotpw .fpw-more{font-size:var(--sf-fs-sm);color:var(--muted);padding:4px 2px;}
+.fpw-dlg .fpw-acts{display:grid;gap:8px;}
+.fpw-dlg .fpw-acts button{width:100%;min-height:var(--sf-ctl-size,44px);white-space:normal;line-height:1.2;}
+.fpw-dlg .fpw-qr{display:flex;justify-content:center;margin:4px 0 12px;}
+.fpw-dlg .fpw-qr svg{width:260px;height:260px;max-width:100%;}
+.fpw-dlg .fpw-qrs{font-size:var(--sf-fs-md,14px);line-height:1.45;color:var(--text);text-align:center;}
+.cf-lnk{margin-top:8px;}
 @media (max-width:480px){#tab-forgotpw .fpw-row{flex-wrap:wrap;}#tab-forgotpw .fpw-go{flex:1 1 100%;}}
 
 

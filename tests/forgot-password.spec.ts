@@ -2,8 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
 // Forgot password (the user, 2026-12-11): a staff section of its own (/forgot-password) with one large search box. Every
-// word typed must match the account (name, mobile, email); each account found has a New password button, which asks
-// once (naming the number on the account), sets a random temporary password through staff_set_customer_temp_password
+// word typed must match the account (name, mobile, email); each account found has a New password button, which offers
+// a sign-in link, a QR code or a password (2026-12-27); the password asks once (naming the number on the account), sets a random temporary password through staff_set_customer_temp_password
 // (which also starts the rider's sign-in tries again, migration 20261211233000) and opens the WhatsApp message. On a
 // phone the section is always on the bottom bar.
 
@@ -46,6 +46,7 @@ test.describe('@staff:forgotpw the Forgot password section', () => {
     await expect(tab.locator('.empty-state')).toContainText('No account matches.');
     await page.locator('#fpw-q').fill('huda@example');
     await tab.locator('.fpw-row .fpw-go').click();
+    await page.locator('#confirm-modal .fpw-acts button', { hasText: 'Send a password' }).click(); // beside the sign-in link and the QR code (2026-12-27, tests/signin-link.spec.ts)
     const dlg = page.locator('#confirm-modal .confirm-box');
     await expect(dlg).toContainText('New password for Huda Saleh?');
     await expect(dlg).toContainText('0551234567'); // the number on the account, to check the person asking against
@@ -68,6 +69,7 @@ test.describe('@staff:forgotpw the Forgot password section', () => {
     await open(page, calls, false);
     await page.locator('#fpw-q').fill('omar');
     await page.locator('#tab-forgotpw .fpw-row .fpw-go').click();
+    await page.locator('#confirm-modal .fpw-acts button', { hasText: 'Send a password' }).click();
     await page.locator('#confirm-modal .confirm-box .btn-primary').click();
     await expect(page.locator('#toast-container .toast')).toBeVisible();
     await expect(page.locator('#confirm-modal .ca-msg-box')).toHaveCount(0);

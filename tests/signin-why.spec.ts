@@ -208,7 +208,8 @@ test.describe('@customer:auth an answer that comes late', () => {
     await boot(page, { hold: { customer_login_why: g.p }, why: () => ({ ok: true, why: 'pwd', n: 1 }) });
     await press(page, 'sara@example.com');
     await page.locator('.cu-forgot-link').click();
-    await expect(page.locator('#a-identifier')).toHaveCount(0);
+    await expect(page.locator('#a-pwd')).toHaveCount(0);
+    await expect(page.locator('#a-identifier')).toHaveValue('sara@example.com'); // carried over, for the message to staff
     g.open();
     await page.waitForTimeout(400);
     await expect(page.locator('#auth-err')).toHaveText('');

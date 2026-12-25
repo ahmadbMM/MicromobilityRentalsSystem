@@ -170,16 +170,16 @@ test.describe('signup', () => {
 });
 
 // No self-service reset (the owner, 2026-10-07): an email and a phone number were enough to take an
-// account over. Forgot password sends the rider to WhatsApp; staff send a temporary password.
+// account over. Forgot password sends the rider to WhatsApp; staff answer with a one-use sign-in link (2026-12-27) or a temporary password.
 test.describe('forgot password', () => {
-  test('sends the rider to WhatsApp for a temporary password, and asks the server nothing', async ({ page }) => {
+  test('sends the rider to WhatsApp for a sign-in link, and asks the server nothing', async ({ page }) => {
     await boot(page);
     const calls = await captureRpc(page, 'customer_reset', [customer]);
     await page.evaluate('switchAuthMode("forgot")');
     const wa = page.locator('#auth-modal a[href^="https://wa.me/966579543997?"]');
     await expect(wa).toBeVisible();
     expect(decodeURIComponent((await wa.getAttribute('href'))!)).toContain('forgot my password');
-    await expect(page.locator('#auth-modal')).toContainText('temporary password');
+    await expect(page.locator('#auth-modal')).toContainText('We will send you a link that signs you in');
     await expect(page.locator('#a-forgot-email, #a-forgot-phone, #a-reset-pwd')).toHaveCount(0);
     expect(calls).toHaveLength(0);
     expect(await page.evaluate('typeof doResetPassword')).toBe('undefined');
