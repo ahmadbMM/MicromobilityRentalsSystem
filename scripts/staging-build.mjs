@@ -170,6 +170,7 @@ async function main() {
   }
   // Every crawler shut out, every static file noindex too (the middleware does the rest).
   await writeFile(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+  await rm(join(dist, '.well-known'), { recursive: true, force: true }); // security.txt speaks for the live site
   const hp = join(dist, '_headers');
   await writeFile(hp, (await readFile(hp, 'utf8')).replace(/\s*$/, '\n') + '\n# The staging copy (scripts/staging-build.mjs): nothing here is for search engines.\n/*\n  X-Robots-Tag: noindex, nofollow\n');
   // The worker keeps the staff half for this host too: it is a staff copy, not the live customer address.

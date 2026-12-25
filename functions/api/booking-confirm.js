@@ -61,7 +61,7 @@ export async function onRequestPost(context) {
 }
 
 function json(obj, status = 200) {
-  return new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
+  return new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', 'Cross-Origin-Resource-Policy': 'same-origin' } });
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

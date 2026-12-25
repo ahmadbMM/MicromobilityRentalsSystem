@@ -55,7 +55,8 @@ export async function onRequestPost(context) {
   if (!lines.length) return new Response(null, { status: 204 });
   console.warn('csp-report: ' + lines.join(' | '));
 
-  if (env.DISCORD_WEBHOOK) {
+  // The Trusted Types trial (tt-probe.js) is read in the logs; it is no alert.
+  if (env.DISCORD_WEBHOOK && !sigs.every((s) => s.startsWith('require-trusted-types-for|'))) {
     const now = Date.now();
     const who = request.headers.get('cf-connecting-ip') || 'unknown';
     const sig = sigs.join('\n');

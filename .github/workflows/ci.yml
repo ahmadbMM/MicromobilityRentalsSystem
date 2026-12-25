@@ -85,6 +85,7 @@ jobs:
         with:
           name: dist
           path: dist
+          include-hidden-files: true # .well-known/ (security.txt); assemble-dist.mjs copies no other hidden file
           retention-days: 3
 
   # Its own job (it ran inside chromium shard 1, the slowest one): a lint error shows in about two minutes.

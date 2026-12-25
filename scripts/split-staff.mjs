@@ -69,6 +69,7 @@ export const STAFF_ENTRY = [
   // first data load, and a customer's page never asks (its reads are the public ones); a stub's undefined reads as "no
   // sync", and the old reads answer.
   '_syncFetch',
+  '_secPolls', // the section polls whole (2026-12-26, staff_rail_counts): the timer and the full refresh call it, on a staff page only
   '_askCount', // Ask's answers waiting for approval, on the rail (2026-11-13): asked by _secPolls too; only ever on a staff page
   '_tsmCount', // the testimonials waiting for review, on the rail (2026-11-18): asked by _secPolls too; only ever on a staff page
   '_mrcCount', // the MMC x KAUST orders waiting for a check on the rail (2026-12-02): asked by _secPolls too; only ever on a staff page

@@ -6,4 +6,14 @@ Allow: /
 Disallow: /staff/
 Disallow: /design_handoff_erp_reskin/
 
+# Search and answer crawlers, written by scripts/build-html.mjs: the same private paths as above.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Claude-SearchBot
+User-agent: Bingbot
+Allow: /
+Disallow: /staff/
+Disallow: /design_handoff_erp_reskin/
+
 Sitemap: https://experiences.micromobility.sa/sitemap.xml

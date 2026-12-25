@@ -95,14 +95,16 @@
   <link rel="alternate" hreflang="ms" href="__SITE_ORIGIN__/?lang=ms">
   <link rel="alternate" hreflang="x-default" href="__SITE_ORIGIN__/">
   <!-- Structured data for search engines. The origin is substituted at build time from
-       site.config.json. TODO(owner): add openingHoursSpecification and geo coordinates —
+       site.config.json. The rental point at the circuit: a branch of the company the website describes
+       (parentOrganization, the same @id). TODO(owner): add openingHoursSpecification and geo coordinates —
        deliberately omitted rather than guessed, since wrong hours send riders to a closed booth. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "additionalType": "https://schema.org/BikeStore",
-    "name": "MicroMobility Rentals",
+    "@type": "BikeStore",
+    "@id": "__SITE_ORIGIN__/#circuit",
+    "parentOrganization": { "@id": "https://micromobility.sa/#organization" },
+    "name": "MicroMobility, Jeddah Corniche Circuit",
     "alternateName": "مايكروموبيليتي",
     "description": "Bicycle rentals and community rides at the Jeddah Corniche Circuit. Reserve a bike, pick a session, and skip the queue.",
     "url": "__SITE_ORIGIN__/",
@@ -3737,7 +3739,7 @@ const _READ_RPC=new Set(['staff_team_pii_min','staff_access_state','sat_ride_dat
   // database declares STABLE (it cannot save) and that still went out as a save: the rider's and the public ones,
   'answer_suggestions','ask_list','ask_live','ask_page','chat_peek','chat_read','customer_cake','customer_distances','customer_helper_path','customer_kt_bus_docs','customer_push_prefs','customer_survey','customer_survey_mine','customer_tri_teams','customer_vl_teams','fri_holder','hub_month','hub_post_img','hub_season','kt_trans_full','locker_board','member_bikes_open','member_bikes_state','member_interests_get','mentor_feed','my_board_places','open_reminders_mine','results_search','ride_suggestions_mine','sat_selfci_window','sport_option_list','store_handover_slots','volunteer_cert_check',
   // and the staff screens' own reads (the wallet, the store, payments, Care, the Saturday ride, surveys, the team)
-  'staff_ask_live','staff_ask_pending','staff_cancel_held','staff_desk_report','staff_ticket_keys','staff_care_cases','staff_care_counts','staff_care_marks','staff_circuit_totals','staff_community_form_funnel','staff_crew_links','staff_crew_people','staff_distance_board','staff_helper_days','staff_hub_numbers','staff_id_badge_accounts','staff_id_badge_pick','staff_id_badge_spare','staff_interest_counts','staff_kt_bus_docs','staff_mention_list','staff_monthly_totals','staff_my_rider','staff_my_rota_windows','staff_part_timer_accounts','staff_passkeys','staff_payment_figures','staff_payments','staff_reserve_funnel','staff_sat_groups','staff_sat_marks','staff_sat_req_extras','staff_sat_selfci_cfg','staff_sat_settings','staff_saturday_ride_report','staff_screens','staff_sr3p_leads','staff_store_after_order','staff_store_after_queue','staff_store_mode','staff_store_orders','staff_store_orders_page','staff_store_quotes','staff_store_ready','staff_store_report','staff_store_returns','staff_store_session_handovers','staff_store_stock_moves','staff_store_stock_requests','staff_survey_list','staff_survey_results','staff_team_access_hours','staff_wallet','staff_wallet_balances','staff_wallet_fees','staff_wallet_moves','staff_xp_packs','staff_xp_purchases']);
+  'staff_ask_live','staff_ask_pending','staff_cancel_held','staff_desk_report','staff_ticket_keys','staff_care_cases','staff_care_counts','staff_rail_counts','staff_care_marks','staff_circuit_totals','staff_community_form_funnel','staff_crew_links','staff_crew_people','staff_distance_board','staff_helper_days','staff_hub_numbers','staff_id_badge_accounts','staff_id_badge_pick','staff_id_badge_spare','staff_interest_counts','staff_kt_bus_docs','staff_mention_list','staff_monthly_totals','staff_my_rider','staff_my_rota_windows','staff_part_timer_accounts','staff_passkeys','staff_payment_figures','staff_payments','staff_reserve_funnel','staff_sat_groups','staff_sat_marks','staff_sat_req_extras','staff_sat_selfci_cfg','staff_sat_settings','staff_saturday_ride_report','staff_screens','staff_sr3p_leads','staff_store_after_order','staff_store_after_queue','staff_store_mode','staff_store_orders','staff_store_orders_page','staff_store_quotes','staff_store_ready','staff_store_report','staff_store_returns','staff_store_session_handovers','staff_store_stock_moves','staff_store_stock_requests','staff_survey_list','staff_survey_results','staff_team_access_hours','staff_wallet','staff_wallet_balances','staff_wallet_fees','staff_wallet_moves','staff_xp_packs','staff_xp_purchases']);
 function _fetchT(input,init){
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const _rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(String((input&&input.url)||input));
@@ -24015,10 +24017,10 @@ function _on_goPayRefunds(){S.payView='refunds';setStaffTab('payments');}
 function _ntCnt(k,key){const n=S['_'+k+'WaitN'],b=S['_'+k+'WaitB'];return n>b?[{id:'+'+n,txt:t(key).replace('{0}',n)}]:[];}
 // The applications waiting, counted (s10, item 33): one head request each, as the Store's numbers are, every five minutes
 // with the section polls, so the bell and the Dashboard learn of a new one before People or the bell has read the lists.
-async function _appsProbe(){
+async function _appsProbe(pre){
   if(!sb||S._apBusy||Array.isArray(S._caApps)&&Array.isArray(S._laApps))return;S._apBusy=1;
   const c=tb=>sb.from(tb).select('id',{count:'exact',head:true}).eq('status','pending').is('hidden_at',null);
-  let a,b;try{[a,b]=await Promise.all([c('community_applications'),c('learn_applications')]);}catch(_){}
+  let a,b;try{[a,b]=pre?[{count:pre.ca},{count:pre.la}]:await Promise.all([c('community_applications'),c('learn_applications')]);}catch(_){}
   S._apBusy=0;
   [['ca',a],['la',b]].forEach(([k,r])=>{if(r&&!r.error&&r.count!=null){S['_'+k+'WaitN']=+r.count;if(S['_'+k+'WaitB']==null)S['_'+k+'WaitB']=+r.count;}});
   try{_ntSync();}catch(_){}
@@ -40581,10 +40583,10 @@ async function _mkProbe(){
   if(want&&S._mkMode==='full'&&S.view==='staff'&&S.staffTab!=='market'&&_deskTabOk('market')){setStaffTab('market');return;}
   if(S.view==='staff')renderStaffTabs();
 }
-async function _mkCount(force){
+async function _mkCount(force,pre){
   if(!sb||S._mkMode!=='full'||S._mkCB||(!force&&S._mkCAt&&Date.now()-S._mkCAt<3e5))return;
   S._mkCB=true;S._mkCAt=Date.now();
-  let r;try{r=await sb.rpc('staff_market_counts');}catch(e){r={error:e};}
+  let r;try{r=pre?{data:pre}:await sb.rpc('staff_market_counts');}catch(e){r={error:e};}
   S._mkCB=false;
   const d=r&&!r.error?r.data:null;
   if(d&&typeof d==='object'&&!Array.isArray(d)){
@@ -73831,7 +73833,7 @@ function _crHeldChip(e){
   return`<span class="cr-held" title="${esc(t(e.careHoldCase?'crHeldTip':'crHeldFt'))}">${_artIcon('lock',11)}<span>${esc(t('crHeld').replace('{0}',w))}</span></span>`;
 }
 // The cases of the last 30 days (Care's view right) and the marks (Bookings or Care), at most every three minutes.
-async function _crCount(force,mkOnly){
+async function _crCount(force,mkOnly,pre){
   if(!sb||S._crCB||(!force&&S._crCAt&&Date.now()-S._crCAt<18e4))return;
   S._crCB=true;if(!mkOnly)S._crCAt=Date.now(); // mkOnly: after a Care save, whose row the device already holds, the marks alone
   const since=new Date(Date.now()-30*864e5).toISOString().slice(0,10),q=p=>Promise.resolve(p).then(r=>r,e=>({error:e}));
@@ -73840,18 +73842,18 @@ async function _crCount(force,mkOnly){
   let sum=null;
   const cases=async()=>{
     if(!S._crNoSum){
-      const c=await q(sb.rpc('staff_care_counts',{p_since:since}));
+      const c=pre&&pre.care&&pre.care.since===since?{data:pre.care}:await q(sb.rpc('staff_care_counts',{p_since:since})); // pre: staff_rail_counts' answer
       if(c.error&&_rpcAbsent(c.error))S._crNoSum=true;
       else if(!c.error&&c.data&&c.data.sig){sum=since+'|'+c.data.sig;if(!force&&sum===S._crSum&&Array.isArray(S._crRows))return null;}
     }
     return q(sb.rpc('staff_care_cases',{p_status:null,p_since:since}));
   };
   const[a,b]=await Promise.all([!mkOnly&&_deskTabOk('care')&&!S._crGone?cases():null,
-    !S._crMkGone?q(sb.rpc('staff_care_marks')):null]);
+    !S._crMkGone&&!(pre&&pre.marks&&pre.marks===S._crMkStamp&&S._crMk)?q(sb.rpc('staff_care_marks')):null]);
   S._crCB=false;
   if(!a&&!mkOnly&&Array.isArray(S._crRows))S._crLate=S._crRows.some(_crLateOf); // nothing changed, yet a case may have passed its 24 hours
   if(a){S._crSum=a.error?null:sum;if(!a.error&&Array.isArray(a.data))_crRowsSet(a.data);else if(a.error&&_rpcAbsent(a.error))S._crGone=true;}
-  if(b){if(!b.error&&Array.isArray(b.data))_crMkSet(b.data);else if(b.error&&_rpcAbsent(b.error))S._crMkGone=true;}
+  if(b){if(!b.error&&Array.isArray(b.data)){_crMkSet(b.data);S._crMkStamp=pre&&pre.marks||null;}else if(b.error&&_rpcAbsent(b.error))S._crMkGone=true;}
   _crRailSync();
 }
 function _crLateOf(x){return!!x&&x.status==='new'&&Date.parse(x.due_at)<Date.now();}
@@ -85496,7 +85498,7 @@ async function _refRpLoad(force){
 function _refHeldPoll(){
   if(!sb||S._refAhOff||S._refHeldBusy)return;S._refHeldBusy=true;
   // Every held referral, page by page (people round 2026-12-17): a .limit(200) stopped the count and the bell at 200.
-  _pagedAll(()=>sb.from('referrals').select('friend_id,referrer_id,created_at,device').eq('held',true).order('created_at',{ascending:false}).order('friend_id')).then(({data,error})=>{
+  return _pagedAll(()=>sb.from('referrals').select('friend_id,referrer_id,created_at,device').eq('held',true).order('created_at',{ascending:false}).order('friend_id')).then(({data,error})=>{
     S._refHeldBusy=false;
     if(error){if(/column|relation|does not exist|schema cache|PGRST2|42703/i.test(String(error.message||error.code||'')))S._refAhOff=true;return;}
     const seen=new Set();S._refHeld=(Array.isArray(data)?data:[]).filter(r=>r&&!seen.has(r.friend_id)&&seen.add(r.friend_id)); // a row pushed across a page is kept once
@@ -89646,20 +89648,20 @@ function _vendorTabLabel(){const n=_vendorBadgeN();return esc(t('tabVendors'))+_
 function _vendorTabLabelSync(){const l=document.querySelector('#staff-tab-nav .tab-btn[data-stab="vendors"] .snav-lbl');if(l)l.innerHTML=_vendorTabLabel();}
 // Kept current like Ambassadors: two head-sized reads every 30 seconds on the section (the
 // pending count and the newest change), the five-minute tick elsewhere; a change reloads the lists.
-async function _vendorPoll(full){
+async function _vendorPoll(full,pre){
   if(!sb||S.view!=='staff'||!S._staffAuthed||!_deskTabOk('vendors')||S._vendorPolling)return; // every account with Vendors, not admins only (bug hunt 2026-11-18)
   const W=S._vendor;
   if(W&&W.missing&&!full)return;
   if(full&&W&&W.bk){renderVendors('reload');return;}
   S._vendorPolling=true;
   try{
-    const[p,l,f]=await Promise.all([
+    const[p,l,f]=pre?[{count:pre.n},{data:[{updated_at:pre.at}]},W&&W.bk&&!W.fbMissing?{data:[{updated_at:pre.fb_at}]}:null]:await Promise.all([ // pre: staff_rail_counts' answer
       sb.from('vendor_bookings').select('id',{count:'exact',head:true}).eq('status','pending').gte('day',todayStr()),
       // the newest change among the rows _vendorLoad reads (from 200 days back): an older row's change, never
       // in the loaded list, left the two signatures apart and reloaded the section every 30 s (2026-10-07)
       sb.from('vendor_bookings').select('updated_at').gte('day',_vendorAdd(todayStr(),-200)).order('updated_at',{ascending:false}).limit(1),
       W&&W.bk&&!W.fbMissing?sb.from('vendor_feedback').select('updated_at').order('updated_at',{ascending:false}).limit(1).then(x=>x,e=>({error:e})):null]);
-    _vendorLatePoll();
+    if(pre)_railRows('vendors',pre.late,()=>true,()=>S._vendorLate,_vendorLatePoll);else _vendorLatePoll();
     if(!p.error){
       S._vendorPN=p.count||0;
       const sig=S._vendorPN+'|'+((l&&!l.error&&Array.isArray(l.data)&&l.data[0]&&l.data[0].updated_at)||'')+'|'+(f&&!f.error?(Array.isArray(f.data)&&f.data[0]&&f.data[0].updated_at)||'':S._vendorFbTop||'');
@@ -99162,12 +99164,12 @@ const BDR_HID=',hidden_at,hidden_by';
 // Every request, newest first, at most every two minutes: the rail's count reads them, on any section (_secPolls).
 // The five-minute tick (full review 2026-12-22, app69-4): two head counts, as the section pollers beside it; the list
 // is read whole only when a number moved, on the section itself, and on the hourly whole refresh.
-async function _bdrPoll(whole){
+async function _bdrPoll(whole,pre){
   if(!sb||S._bdrBusy||S._bdrGone)return;
   if(whole||!Array.isArray(S._bdrRows)||S._bdrErr||(S.view==='staff'&&S.staffTab==='badgereq')){_bdrLoad();return;}
   try{
     let w=sb.from('badge_requests').select('id',{count:'exact',head:true}).eq('status','pending');if(!S._bdrNoHide)w=w.is('hidden_at',null);
-    const[a,b]=await Promise.all([sb.from('badge_requests').select('id',{count:'exact',head:true}),w]);
+    const[a,b]=pre?[{count:pre.total},{count:pre.n}]:await Promise.all([sb.from('badge_requests').select('id',{count:'exact',head:true}),w]); // pre: staff_rail_counts' two numbers
     if(!a||!b||a.error||b.error||typeof a.count!=='number'||typeof b.count!=='number')return;
     const tot=S._bdrTot;S._bdrTot=a.count;
     if(b.count!==_bdrWaitN()||(tot!=null&&tot!==a.count))_bdrLoad(true);
@@ -107729,26 +107731,59 @@ try{_updateConnUI();}catch(e){} // reflect connection state on boot (handles sta
 // fifteen-minute full refresh used to read all four whole on every staff device; the whole read is
 // now every fourth one (an hour), which also brings in a row deleted elsewhere.
 let _secFullN=0;
+// The numbers in one request (perf-staff-live-7, 2026-12-26): staff_rail_counts (20261226190000) answers, for the sections
+// this account may open, each poller's number and, where the bell lists the rows, a stamp that moves when they do. A
+// section's own reader (below, as before) then runs only when its stamp moved, when its key is not in the answer, and on
+// the hourly whole refresh. A database without the function (asked once), a failed ask and the first-names-only desk, whose
+// list of functions leaves it out: every reader asks for itself, as before.
+const RAIL_TABS=['community','badgereq','workshop','messages','ambassadors','vendors','store','payments','ask','testimonials','chat','care','queue','market','safety','merch','custombikes','analytics'];
 function _secPolls(full){
   const whole=!!full&&(++_secFullN%4===0);
-  if(_deskTabOk('community'))_refHeldPoll(); // referrals one phone made in a day, waiting for a check (2026-11-08)
-  if(_deskTabOk('badgereq'))_bdrPoll(whole); // the badge requests waiting, counted on the rail (2026-11-08)
-  if(_deskTabOk('workshop'))_wsPoll(whole);
-  if(_deskTabOk('messages'))_smPoll(whole);
-  if(_deskTabOk('ambassadors'))_ambPoll(whole);
-  if(_deskTabOk('vendors'))_vendorPoll(whole);
-  if(_deskTabOk('store')||_deskTabOk('payments'))_stoCounts(); // orders to prepare and refunds owed, on the rail (2026-11-10)
-  if(_deskTabOk('community')){const f=globalThis['_apps'+'Probe'];if(typeof f==='function')f();} // the applications waiting, counted (s10, item 33): staff-half code, by name
-  if(_deskTabOk('ask'))_askCount(); // Ask's answers waiting for approval, on the rail (2026-11-13)
-  if(_deskTabOk('testimonials'))_tsmCount(); // the testimonials waiting for review, on the rail (2026-11-18)
-  if(_deskTabOk('chat'))_chsCount(); // the chat's reported messages nobody has looked at, on the rail (2026-11-20)
-  if(_deskTabOk('care')||_deskTabOk('queue'))_crCount(); // Care (2026-12-03): the cases on the rail and in the bell, the roster's marks
-  if(_deskTabOk('market'))_mkCount(); // the Marketplace: listings held, open reports and shops waiting, on the rail (2026-11-20)
-  if(_deskTabOk('safety'))_sfsCount(); // safety feedback's new ones on the rail, a crash or injury in the bell (2026-11-21)
-  if(_deskTabOk('merch'))_mrcCount(); // the MMC x KAUST orders waiting for a check, on the rail (2026-12-02)
-  if(_deskTabOk('custombikes'))_cbkCount(); // the new custom bike requests, on the rail (2026-12-01)
-  if(_deskTabOk('analytics'))_dbdClaimPoll(); // distance claims waiting, in the bell (ui30)
-  if(_deskTabOk('store')&&S._storeReady===true&&S.staffTab!=='store'){const f=globalThis['_stoL'+'Load'];if(typeof f==='function')f('quotes');} // quotes a customer used, in the bell (ui30): the store part's read, by name
+  if(!sb||S._railGone||S._piiMin||!S._staffAuthed||!RAIL_TABS.some(_deskTabOk)){_secPollsRun(whole,{});return;}
+  if(S._railBusy)return;S._railBusy=true;
+  const who=S.staffRole;
+  Promise.resolve(sb.rpc('staff_rail_counts')).then(r=>r,e=>({error:e})).then(r=>{
+    S._railBusy=false;
+    if(r&&r.error&&_rpcAbsent(r.error))S._railGone=true;
+    const d=r&&!r.error&&r.data;
+    if(S.view==='staff'&&S.staffRole===who)_secPollsRun(whole,d&&typeof d==='object'&&!Array.isArray(d)?d:{});
+  });
+}
+// A section's waiting rows (held()), read again by run() when the server's stamp is not the one they were read under. A read
+// that brought nothing leaves no stamp, so the next tick asks again. ok(): the number on this device is the server's; one
+// that is not has the rows read again too, once per stamp.
+function _railRows(k,sig,ok,held,run,whole){
+  const M=S._railSig=S._railSig||{},was=held(),off='!'+k;
+  if(!whole&&sig&&M[k]===sig&&Array.isArray(was)&&(M[off]===sig||ok()))return;
+  Promise.resolve(run()).then(()=>{M[k]=sig&&held()!==was?sig:null;M[off]=ok()?null:sig;},()=>{});
+}
+function _secPollsRun(whole,R){
+  const n=x=>Math.max(0,Math.floor(Number(x))||0),now=Date.now();
+  const rows=(k,cnt,held,run)=>R[k]?_railRows(k,R[k].sig,()=>cnt==null||cnt()===n(R[k].n),held,()=>run(true),whole):run();
+  if(_deskTabOk('community'))rows('referrals',null,()=>S._refHeld,_refHeldPoll); // referrals one phone made in a day, waiting for a check (2026-11-08)
+  if(_deskTabOk('badgereq'))_bdrPoll(whole,R.badgereq); // the badge requests waiting, counted on the rail (2026-11-08)
+  // a list this device holds is asked for what changed since its newest row: not when that row is still the newest
+  if(_deskTabOk('workshop')){const W=_ws();if(whole||!R.workshop||!W.jobs||W.filter==='reports'||R.workshop.at!==W.maxAt)_wsPoll(whole);}
+  if(_deskTabOk('messages')){const W=_sm();if(whole||!R.messages||!W.rows||R.messages.at!==W.maxAt)_smPoll(whole);}
+  if(_deskTabOk('ambassadors')){const W=_amb(),a=R.ambassadors;if(whole||!a||!W.rows||W.part||a.at!==W.maxAt||a.red_at!==W.redAt)_ambPoll(whole);}
+  if(_deskTabOk('vendors'))_vendorPoll(whole,R.vendors);
+  if((_deskTabOk('store')||_deskTabOk('payments'))&&S._storeReady===true){ // orders to prepare and refunds owed, on the rail (2026-11-10)
+    if(R.store)_railRows('store',R.store.sig,()=>S._stoWaitN===n(R.store.paid)&&S._payOwedN===n(R.store.owed)&&Array.isArray(S._payDue),()=>S._stoPaid,()=>_stoCounts(true),whole);else _stoCounts();
+  }
+  if(_deskTabOk('community')){const f=globalThis['_apps'+'Probe'];if(typeof f==='function')f(R.apps);} // the applications waiting, counted (s10, item 33): staff-half code, by name
+  if(_deskTabOk('ask')){if(R.ask){S._askN=n(R.ask.n);S._askCAt=now;_askRailSync();}else _askCount();} // Ask's answers waiting for approval, on the rail (2026-11-13)
+  if(_deskTabOk('testimonials'))rows('testimonials',()=>S._tsmN,()=>S._tsmWait,_tsmCount); // the testimonials waiting for review, on the rail (2026-11-18)
+  if(_deskTabOk('chat'))rows('chat',()=>S._chsN,()=>S._chsRep,_chsCount); // the chat's reported messages nobody has looked at, on the rail (2026-11-20)
+  if(_deskTabOk('care')||_deskTabOk('queue')){ // Care (2026-12-03): the cases on the rail and in the bell, the roster's marks
+    if(whole)S._crMkStamp=null;
+    _crCount(false,false,R.care||R.marks?{care:R.care,marks:R.marks&&R.marks.sig}:null);
+  }
+  if(_deskTabOk('market'))_mkCount(!!R.market,R.market); // the Marketplace: listings held, open reports and shops waiting, on the rail (2026-11-20)
+  if(_deskTabOk('safety'))rows('safety',()=>S._sfsN,()=>S._sfsUrg,_sfsCount); // safety feedback's new ones on the rail, a crash or injury in the bell (2026-11-21)
+  if(_deskTabOk('merch')){if(R.merch){S._mrcN=n(R.merch.n);S._mrcCAt=now;_mrcRailSync();}else _mrcCount();} // the MMC x KAUST orders waiting for a check, on the rail (2026-12-02)
+  if(_deskTabOk('custombikes')){if(R.custombikes){S._cbkN=n(R.custombikes.n);S._cbkCAt=now;_cbkRailSync();}else _cbkCount();} // the new custom bike requests, on the rail (2026-12-01)
+  if(_deskTabOk('analytics'))rows('claims',null,()=>S._dbdWait,_dbdClaimPoll); // distance claims waiting, in the bell (ui30)
+  if(_deskTabOk('store')&&S._storeReady===true&&S.staffTab!=='store'){const f=globalThis['_stoL'+'Load'];if(typeof f==='function')rows('quotes',null,()=>{const L=S._sto&&S._sto.L&&S._sto.L.quotes;return L&&L.rows;},force=>f('quotes',force));} // quotes a customer used, in the bell (ui30): the store part's read, by name
 }
 // ── The online store and its payments (2026-11-10, migration 20261110150000) ─────────────────────
 // The website takes the money (Moyasar); the staff page fulfils orders, edits the products and decides refunds.

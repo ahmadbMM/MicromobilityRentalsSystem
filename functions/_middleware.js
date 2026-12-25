@@ -150,9 +150,24 @@ export async function onRequest(context) {
     res = await context.env.ASSETS.fetch(new URL('/', context.request.url));
     if (context.request.method === 'HEAD') res = new Response(null, res);
   }
+  if (context.request.method === 'GET' && (path === '/' || APP_ROUTE.test(path))) res = await ttSample(context.env, res);
   if (!staffHost) return res;
   const out = new Response(res.body, res);
   out.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return out;
+}
+
+// Trusted Types, report only (web-security-4 step 1, 2026-12-26). Off unless MM_TT_REPORT among the Pages variables is a
+// number: the share of page loads, in percent, 5 at most, that get the policy and tt-probe.js, which says once per load
+// where the page writes markup (never what) to /api/csp-report. Nothing is ever refused. The copy keeps the page's ETag, so
+// the service worker does not take it for a new release, and is not stored by the browser, so the next refresh is a plain one.
+async function ttSample(env, res) {
+  const share = Math.min(5, Number(env && env.MM_TT_REPORT) || 0);
+  if (!(Math.random() * 100 < share) || res.status !== 200 || !/text\/html/.test(res.headers.get('content-type') || '')) return res;
+  const out = new Response((await res.text()).replace(/<head>/i, '<head><script src="/tt-probe.js"></script>'), res);
+  out.headers.delete('content-length');
+  out.headers.set('cache-control', 'no-store');
+  out.headers.set('Content-Security-Policy-Report-Only', "require-trusted-types-for 'script'");
   return out;
 }
 

@@ -32,7 +32,12 @@ test.describe('crawlable surface', () => {
     const html = await readFile(resolve(__dirname, '../index.html'), 'utf8');
     const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '';
     const data = JSON.parse(ld);
-    expect(data['@type']).toBe('LocalBusiness');
+    expect(data['@type']).toBe('BikeStore'); // the subtype itself: additionalType is not read (seo-discovery-6)
+    expect(data.additionalType).toBeUndefined();
+    expect(data.name).toBe('MicroMobility, Jeddah Corniche Circuit');
+    expect(data.parentOrganization['@id']).toBe('https://micromobility.sa/#organization');
+    expect(data.openingHoursSpecification).toBeUndefined(); // never guessed
+    expect(data.geo).toBeUndefined();
     expect(data.telephone).toBe('+966566668818');
     expect(data.hasMap).toContain('maps.app.goo.gl');
     expect(data.sameAs).toContain('https://www.instagram.com/MicroMobilitySA/');
