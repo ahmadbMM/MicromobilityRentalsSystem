@@ -381,6 +381,69 @@ self.addEventListener('fetch', (e) => {
 // sends every browser (Safari from 18.4 shows that one itself; here it is read as the other). A push that
 // arrives without a decodable payload still shows something rather than nothing — a silent push that shows no
 // notification gets the site's push permission revoked by the browser.
+// Background Sync (25 December 2026; the page's _bsync): the signal is back and something waits to be sent. An open page that
+// answers sends it, as it always has. With none open the signed-in rider's own bookings are sent from the copy the page left in
+// IndexedDB, one call per party. Landed or refused, a booking leaves the copy: a refused one is still in the page's own list,
+// which says why when it is opened next. No signal or a server error rejects, and the browser tries again later.
+self.addEventListener('sync', (e) => { if (e.tag === 'mm-outbox') e.waitUntil(sendWaiting()); });
+
+function askPages() {
+  return self.clients.matchAll({ type: 'window' }).then((wins) => Promise.all(wins.map((w) => new Promise((done) => {
+    const ch = new MessageChannel();
+    const late = setTimeout(() => done(false), 4000); // a page the phone has frozen does not answer
+    ch.port1.onmessage = () => { clearTimeout(late); done(true); };
+    w.postMessage({ type: 'outbox-sync' }, [ch.port2]);
+  })))).then((a) => a.some(Boolean));
+}
+
+// The copy: read, or rewritten without the bookings in `gone` (the page may have added one meanwhile).
+function waiting(gone) {
+  return new Promise((ok, no) => {
+    const q = indexedDB.open('mm-bsync', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('k');
+    q.onerror = () => no(q.error);
+    q.onsuccess = () => {
+      const db = q.result;
+      const tx = db.transaction('k', gone ? 'readwrite' : 'readonly');
+      const k = tx.objectStore('k');
+      let job = null;
+      k.get('job').onsuccess = (ev) => {
+        job = ev.target.result || null;
+        if (!job || !gone) return;
+        job.rows = job.rows.filter((r) => !gone.has(r.id));
+        if (job.rows.length) k.put(job, 'job'); else k.delete('job');
+      };
+      tx.oncomplete = () => { db.close(); ok(job); };
+      tx.onerror = tx.onabort = () => { db.close(); no(tx.error); };
+    };
+  });
+}
+
+async function sendWaiting() {
+  if (await askPages()) return;
+  if (await caches.match(HOLD_KEY)) return; // the site is on hold: nothing is written
+  const run = async () => {
+    const job = await waiting();
+    if (!job || !Array.isArray(job.rows) || !/^https:\/\/[a-z0-9.-]+$/i.test(job.url || '')) return;
+    const parties = new Map();
+    job.rows.forEach((r) => {
+      const k = [r.session_id, r.group_id || r.id].join('|');
+      parties.set(k, (parties.get(k) || []).concat(r));
+    });
+    for (const rows of parties.values()) {
+      const res = await fetch(job.url + '/rest/v1/rpc/customer_create_booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: job.key, Authorization: 'Bearer ' + job.key },
+        body: JSON.stringify({ p_id: job.id, p_token: job.token, p_entries: rows }),
+      });
+      if (res.status >= 500 || res.status === 408 || res.status === 429) throw new Error('outbox: ' + res.status);
+      await waiting(new Set(rows.map((r) => r.id)));
+    }
+  };
+  // one sender at a time, the pages' own lock
+  await (self.navigator.locks ? self.navigator.locks.request('mm-outbox', run) : run());
+}
+
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { /* keep the fallback */ }

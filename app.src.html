@@ -6059,6 +6059,7 @@ function setSession(c){
 }
 function clearSession(){if(S)S._sessionVolatile=null;_suDraftOff();
   try{localStorage.removeItem('cq_session');sessionStorage.removeItem('cq_session');}catch(e){} // storage can throw (blocked cookies) — logout must still complete
+  _bsync(); // the worker's copy of the sign-in too
 }
 // ── The sign-in this site's server keeps (2026-12-27, functions/api/keep.js) ────────────────────────────────────────
 // Safari empties what a page stored after seven days without a tap here, and the main website could not know who signed in
@@ -27661,7 +27662,7 @@ function _outboxRow(e,sess){const r=entryToDB(e),wv=_waiverVersionFor(sess,e);re
 // Every rider of one booking goes into the outbox in ONE stored write, so they are all kept or none
 // is (2026-10-05). Row by row, a full storage kept the first riders queued, sent on reconnect, while
 // the screen said the booking had failed.
-function _bookOutboxAddAll(rows){if(rows.length===1)return _bookOutboxAdd(rows[0]);const o=_bookOutbox();o.push(...rows);return _bookOutboxSave(o);}
+function _bookOutboxAddAll(rows){if(rows.length===1)return _bookOutboxAdd(rows[0]);const o=_bookOutbox();o.push(...rows);const ok=_bookOutboxSave(o);_bsync(1);return ok;}
 // The database refuses a customer booking that carries no waiver (customer_create_booking raises
 // WAIVER_REQUIRED, P0001). Whichever path met it, the rider is told why and goes back to the
 // waiver on the review, unticked, exactly as the client-side guard in submitReg does.
@@ -84576,7 +84577,7 @@ async function _dqEnqueue(op){
   // A volunteer's later times replace the hours an earlier check-out still waiting here was to give: an undo gives none,
   // a corrected clock-out brings its own (_n6wTimesQueue; full review 2026-12-25).
   const ok=await _dqEdit(l=>{if(o.kind==='vtimes')l.forEach(x=>{if(x.kind==='vtimes'&&x.bid===o.bid)delete x.award;});l.push(o);},true);
-  if(ok){_dqOverlay();_dqArm();try{_updateConnUI();}catch(_){}}
+  if(ok){_dqOverlay();_dqArm();_bsync(1);try{_updateConnUI();}catch(_){}}
   return ok;
 }
 async function _dqBoot(){
@@ -96858,7 +96859,7 @@ function _outboxEnqueueMany(ops){
     // amt: a void's or refund's money, so the approval asked again later is a manager's when it is over the limit (_outboxApprove)
     o.push({oid:nid,kind:x.kind,id:x.id,data:x.data||null,...(x.rows?{rows:x.rows}:{}),...(x.amt!=null?{amt:x.amt}:{})});
   });
-  const ok=_outboxSave(o);if(ok){moved.forEach(m=>_unsentMoved(m[0],m[1]));_unsentJoin(o);}_outboxFlush();return ok;
+  const ok=_outboxSave(o);if(ok){moved.forEach(m=>_unsentMoved(m[0],m[1]));_unsentJoin(o);_bsync(1);}_outboxFlush();return ok;
 }
 let _outboxBusy=false;
 // Two tabs of the desk share one outbox (localStorage): each flush runs under the 'mm-outbox' Web
@@ -97165,8 +97166,25 @@ function _rcTotal(rows){return Math.round((rows||[]).filter(r=>r.category!=='__c
 function _rcApprovalAmt(rows){return Math.round((rows||[]).reduce((s,x)=>s+(!x||x.pay==='refunded'||x.pay==='team'||x.category==='__cardmeta__'?0:_lineCharge(x)),0)*100)/100;}
 // ── Offline-safe bookings: queue queue_entries inserts locally and sync when the connection returns ──
 function _bookOutbox(){try{const r=JSON.parse(localStorage.getItem('cq_book_outbox')||'[]');return Array.isArray(r)?r:[];}catch(_){try{localStorage.setItem('cq_book_outbox_bad',localStorage.getItem('cq_book_outbox')||'');localStorage.removeItem('cq_book_outbox');console.error('book outbox corrupted; preserved in cq_book_outbox_bad');}catch(__){}return[];}}
-function _bookOutboxSave(o){return _lsSetCritical('cq_book_outbox',JSON.stringify(o));}
-function _bookOutboxAdd(row){const o=_bookOutbox();o.push(row);return _bookOutboxSave(o);}
+function _bookOutboxSave(o){const ok=_lsSetCritical('cq_book_outbox',JSON.stringify(o));_bsync();return ok;}
+function _bookOutboxAdd(row){const o=_bookOutbox();o.push(row);const ok=_bookOutboxSave(o);_bsync(1);return ok;}
+// Background Sync (pwa-app-8, 2026-12-25; Chromium only, everything else as before): what waits here is sent when the signal comes
+// back even if the page was closed. The browser wakes the service worker, which asks an open page to send it (_obSync), and with
+// none open sends the signed-in rider's own bookings itself from this copy: a worker cannot read localStorage. Sent twice is safe:
+// a booking has its id from here. The copy holds the sign-in, so it goes with it (clearSession) and when nothing waits.
+let _bsP=null,_bsOld='?';
+function _bsync(wake){
+  try{
+    if(!('SyncManager' in window)||!('serviceWorker' in navigator)||!window.indexedDB)return;
+    const c=getSession(),L=c&&c.session_token?_bookOutbox().filter(r=>String(r.customer_id||'')===String(c.id)).map(({_tries,...r})=>r):[];
+    const job=L.length?{url:SUPABASE_URL,key:SUPABASE_KEY,id:c.id,token:c.session_token,rows:L}:null,s=JSON.stringify(job);
+    if(s===_bsOld&&!wake)return;_bsOld=s;
+    _bsP=Promise.resolve(_bsP).then(()=>new Promise((ok,no)=>{
+      const q=indexedDB.open('mm-bsync',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=no;
+      q.onsuccess=()=>{const x=q.result.transaction('k','readwrite'),k=x.objectStore('k');if(job)k.put(job,'job');else k.delete('job');x.oncomplete=()=>{q.result.close();ok();};x.onerror=x.onabort=()=>{q.result.close();no();};};
+    })).then(()=>wake&&navigator.serviceWorker.ready.then(r=>r.sync.register('mm-outbox'))).catch(()=>{_bsOld='?';});
+  }catch(e){}
+}
 function _bookOutboxCount(){return _bookOutbox().length;}
 function _applyBookOutbox(){const bo=_bookOutbox();if(!bo.length)return;const have=new Set((S.queue||[]).map(e=>e.id));bo.forEach(db=>{if(!have.has(db.id)){try{S.queue.push(entryFromDB(db));}catch(_){}}});}
 let _bookBusy=false;
@@ -113078,6 +113096,8 @@ if('serviceWorker' in navigator){
   const _swMsg=ev=>{
     // The push service rotated our subscription: re-register it under the new endpoint.
     if(ev.data&&ev.data.type==='push-resubscribe'){pushSubscribe(true).catch(()=>{});return;}
+    // The signal is back (Background Sync, _bsync): answered first, so the worker leaves the sending to this page.
+    if(ev.data&&ev.data.type==='outbox-sync'){try{ev.ports[0].postMessage(1);}catch(e){}_outboxFlush();_bookOutboxFlush();try{S._dqKick&&S._dqKick();}catch(_){}return;}
     // The site went on hold (MM_HOLD, functions/_middleware.js): the worker now serves the hold
     // page, and this page must stop writing to the database being copied - reload into it.
     if(ev.data&&ev.data.type==='mm-hold'){location.reload();return;}
