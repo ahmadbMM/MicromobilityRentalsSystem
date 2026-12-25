@@ -317,6 +317,21 @@ test.describe('@staff:lockers f2', () => {
     await expect.poll(said).toEqual([want, want]);
   });
 
+  test('a fee the database left out of its count is told again an hour later, until its rental names it', async ({ page }) => {
+    const seen = calls(page);
+    await at(page, '20:40');
+    await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: [rent('R1', { name: 'Walk Up' }), rent('R2', { name: 'Walk Two', till_lines: ['x2'] })], cashier_sales: [], 'rpc:staff_locker_paid': { ok: true, linked: 0 } });
+    await up(page);
+    await page.evaluate(`localStorage.setItem('cq_lk_links',JSON.stringify([{r:'R1',l:'x1',p:'house',at:Date.now()},{r:'R2',l:'x2',p:'paid',at:Date.now()}]));_lkLoad(true,'${TODAY}')`);
+    await expect.poll(() => page.evaluate(`_lkLinks().map(x=>[x.l,!!x.s,!!x.n])`)).toEqual([['x1', false, true], ['x2', true, false]]);
+    const before = n(seen, 'staff_locker_paid');
+    await page.evaluate(`(async()=>{S._lkLinkAt=0;await _lkLoad(true,'${TODAY}');})()`);
+    expect(n(seen, 'staff_locker_paid')).toBe(before); // not within the hour
+    await page.evaluate(`(async()=>{localStorage.setItem('cq_lk_links',JSON.stringify(_lkLinks().map(x=>x.n?{...x,n:x.n-36e5}:x)));S._lkLinkAt=0;await _lkLoad(true,'${TODAY}');})()`);
+    await expect.poll(() => n(seen, 'staff_locker_paid')).toBe(before + 1);
+    expect((seen.filter((c) => c.name === 'staff_locker_paid').pop()!.body.p_links as { l: string }[]).map((l) => l.l)).toEqual(['x1']);
+  });
+
   test('a fee another desk took with the key leaves this desk\'s cart, said, before anything is recorded', async ({ page }) => {
     await at(page, '20:40');
     const R = rent('R1', { customer_id: 'c1', name: 'Rana Rider', locker_id: 'L1', created_by: 'Spec Staff' });
