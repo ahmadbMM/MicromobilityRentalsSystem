@@ -20,6 +20,7 @@ import {
 import { checkConfirmClass } from './check-confirm-class.mjs';
 import { checkStaffCss, loadAllow } from './check-staff-css.mjs';
 import { checkRiderCss, loadRiderAllow } from './check-rider-css.mjs';
+import { checkDesign } from './check-design.mjs';
 import { arabicReport } from './check-arabic.mjs';
 
 // Modularization foundation: logic can live in separate src/ files and be pulled in
@@ -552,6 +553,13 @@ const appCssRes = customerCss(riderSkins.css, out + '\n' + appCode + '\n' + ride
   const c = checkRiderCss(cssSource, out + '\n' + appCode + '\n' + riderSideText, staffAll, loadRiderAllow());
   if (c.offenders.length || c.stale.length) throw new Error(`build: styles.css's rider rules left their tokens (use a --fs-* step, an --r-* step and 44px controls, or add a reason to scripts/rider-css-allow.json):\n${c.offenders.map((o) => `  ${o.why}: ${o.sel} { ${o.prop}: ${o.value} }`).concat(c.stale.map((a) => `  allow-list entry matches nothing (take it out of scripts/rider-css-allow.json or rider-css-baseline.json): ${a.sel} { ${a.prop}: ${a.value} }`)).join('\n')}`);
   console.log(`build: rider CSS on its tokens (type scale, radius ladder, 44px controls; ${c.allowed} listed exceptions)`);
+}
+// ── One look (2026-12-25): the website's brand tokens, the motion switch, shadow steps, no declaration that never applies, the width scale, one icon stroke ──
+// scripts/check-design.mjs; what was there before is in scripts/design-baseline.json, a list that only shrinks.
+{
+  const c = checkDesign(cssSource);
+  if (c.over.length) throw new Error(`build: the design check (node scripts/check-design.mjs):\n${c.over.map((o) => '  ' + o).join('\n')}`);
+  console.log(`build: one look (brand tokens, motion switch, shadow steps, widths, icon stroke)${c.stale.length ? `; scripts/design-baseline.json can lose ${c.stale.length} entr(ies)` : ''}`);
 }
 const appHover = gateHover(appCssRes.css);
 const appCss = new CleanCSS({ level: 1 }).minify(appHover.css);

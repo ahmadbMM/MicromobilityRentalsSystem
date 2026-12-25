@@ -118,6 +118,11 @@ functions (exported by `scripts/split-staff.mjs`) so CI catches a regression eve
   (or on the first line of its statement); `staff_actions` and `error_log` need no marker. Writes that read
   `.error` themselves or return the write to a caller are reported apart. The tail is at zero since 2026-10-05:
   the build fails on any bare write or one that reads `.error` itself; in a hand-written module only on a bare one.
+- **One look (fails; 2026-12-25, `scripts/check-design.mjs`).** The brand colours, motion times, card shadows and corners are the
+  website's (`scripts/brand-tokens.json`, named at the top of styles.css: `--mm-*`, `--t-fast/base/slow`, `--ease-out/std`; the riders'
+  Latin typeface is the one name `--face`); a new shadow names a step; an earlier declaration a later one of the same selector beats is
+  taken out; an `@media` width is on the scale (380 480 640 / 768 1024 1280); a 24-grid line icon has the stroke `_cuIc` gives its size.
+  What was there before is in `scripts/design-baseline.json`, which only shrinks (`--write-baseline`).
 - **Field names (warns, with a count and the first 20; 2026-10-04).** Every `<input>`, `<select>` and
   `<textarea>` has an accessible name: a `<label for>` naming its id, a wrapping `<label>`, `aria-label`,
   `aria-labelledby` or `title` (a placeholder is not a name; the attribute must be written on the tag, not

@@ -1,4 +1,20 @@
+/* WIDTHS. A @media width is one of these; var() cannot be used there, so the scale is written here and scripts/check-design.mjs
+   refuses a new number. Phone: 380, 480, 640. Layout: 768, 1024, 1280 (a max-width is one less: 767, 1023, 1279). The older
+   widths still in the file are counted in scripts/design-baseline.json, a list that only shrinks. */
 :root {
+      /* THE BRAND, one name a value, the same names and values as micromobility.sa's own tokens (mm-platform,
+         packages/design-tokens/tokens.css; scripts/brand-tokens.json holds the copy and scripts/check-design.mjs compares).
+         No theme redefines them. Riders' green is --mm-green-ink; the staff panel's, --mm-staff-green, is the website's --mm-accent. */
+      --mm-green-ink:#077a4b; --mm-green-press:#06603b; --mm-green-neon:#03ff89; --mm-staff-green:#0c7a3d; --mm-staff-press:#0a6a35;
+      --mm-black:#1a1919; --mm-offwhite:#fbf9f4; --mm-red:#a33b2e; --mm-amber:#8a5c14;
+      /* The riders' Latin typeface, in one place: 'Space Grotesk' here gives the booking app the website's main face (its file is
+         in fonts/; change the preload in app.src.html and EARLY_FONT in scripts/build-html.mjs with it). It is Rubik because
+         micromobility.sa sets its own Experiences and booking pages in Rubik too (2026-12-20). */
+      --face:'Rubik';
+      /* Motion: three times and two curves, the website's. What a rider or staff member touches is fast or base, what arrives
+         is base or slow; --ease-out is for what arrives, --ease-std for what changes in place. "Reduce motion" sets all three
+         times to nothing below, so a rule that names them needs no @media of its own. */
+      --t-fast:.15s; --t-base:.2s; --t-slow:.5s; --ease-std:cubic-bezier(.25,.1,.25,1); --ease-out:cubic-bezier(.2,.8,.2,1);
       /* Light theme. Not built on pure white: the page is a soft gray-green base and
          cards/panels are true white on top, so surfaces separate and glare drops
          (standard light-mode elevation practice - GitHub/Material do the same). */
@@ -16,8 +32,7 @@
       --foot:#0f1215; --footink:#f2f5f2; --footmut:#9aa1a7;
       /* rgb-triple helpers so tinted overlays (badges, hovers, borders) stay theme-correct */
       --green-rgb:0,143,82; --tint-rgb:15,18,21; --red-rgb:163,59,46; --warn-rgb:138,92,20; --purple-rgb:122,70,194; --blue-rgb:47,99,173;
-      /* Design tokens: 8px spacing grid, radius steps, type scale, neutral elevation, motion */
-      --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px;
+      /* Design tokens: radius steps, type scale, neutral elevation, motion */
       --r-xs:2px; --r-sm:3px; --r-md:4px; --r-lg:6px; --r-xl:7px; --r-pill:999px;
       --fs-xs:12px; --fs-sm:13px; --fs-base:14px; --fs-md:16px; --fs-lg:20px; --fs-xl:26px; --fs-2xl:34px;
       /* the staff layer ladder (token sweep, 2026-12-08): every staff z-index names one of these (scripts/check-staff-css.mjs refuses
@@ -27,7 +42,7 @@
       --z-side-dialog:201; --z-tag-info:210; --z-stack:250; --z-stack-2:260; --z-gate:290; --z-pop:320; --z-money:400; --z-rx:950;
       --z-tip:1000; --z-sheet:9001; --z-help:9040; --z-gate-top:9650;
       --sh-1:0 1px 2px rgba(16,19,18,.06); --sh-2:0 3px 10px rgba(16,19,18,.09); --sh-3:0 10px 30px rgba(16,19,18,.15);
-      --ease:cubic-bezier(.2,.8,.2,1); --dur:.18s;
+      --ease:var(--ease-out); --dur:var(--t-base);
       --font-body:'Barlow',sans-serif; --font-display:'Barlow Condensed','Barlow',sans-serif; --font-mono:'Chakra Petch','Barlow',sans-serif;
     }
     /* 1dvh, or 1vh on a browser without the unit (iOS before 15.4, Chrome before 108): "max-height:Xvh;max-height:Xdvh" falls back
@@ -68,6 +83,7 @@
       background-image:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(var(--green-rgb),.05), transparent 60%);}
     :focus-visible{outline:2px solid var(--green);outline-offset:2px;}
     @media (prefers-reduced-motion: reduce){
+      :root{--t-fast:1e-5s;--t-base:1e-5s;--t-slow:1e-5s;}
       /* 1e-5s, not .01ms: clean-css (the build's app.css) turned .01ms into NaNs, an invalid value, so riders lost this rule (round two) */
       *,*::before,*::after{animation-duration:1e-5s!important;transition-duration:1e-5s!important;}
     }
@@ -295,7 +311,7 @@
        four socials, the legal line. The full footer (newsletter, shop columns,
        payment logos) belongs to the marketing site, not here.
        Deliberately DARK on the light site — the dark footer surface is locked
-       design language. Fonts are the site's self-hosted Space Grotesk / IBM
+       design language. Fonts are the page's own (--face) and IBM
        Plex Sans Arabic (already loaded; the CSP allows no Google Fonts). */
     #app-footer.mini-footer{
       background:#111511;color:#d5dbd6;border-top:1px solid rgba(255,255,255,.12);
@@ -4060,14 +4076,14 @@ body.view-staff :is(#am-cust-rows .am-cust,.queue-mobile-view .q-card,.lg-row,#t
 
     /* ════════════════════════════════════════════════════════════════════════
        CUSTOMER RESKIN — micromobility.sa brand (paper #FBF9F4, #00b467 CTAs,
-       #123019 selected chips, #077a4b kickers, 6-10px radii, Space Grotesk).
+       #123019 selected chips, #077a4b kickers, 6-10px radii, the --face typeface).
        Scoped to body: the staff area keeps the JCC identity
        above in full — same markup, same classes, untouched look.
        Reference: "Rentals Mobile (iPhone)" handoff, Section 00 + 07.
        ════════════════════════════════════════════════════════════════════════ */
     body{
       --bg:#FBF9F4; --s1:#ffffff; --s2:#ffffff; --s3:#f2efe8; --in-bg:#ffffff;
-      --green:#077a4b; --green-h:#06603b; --green-d:#06603b;
+      --green:var(--mm-green-ink); --green-h:var(--mm-green-press); --green-d:var(--mm-green-press);
       --ac-fill:#00b467; --ac-fill-h:#00a25d; --acink:#04140c; --on-green:#ffffff;
       --red:#a33b2e; --orange:#8a5c14; --blue:#2f63ad; --purple:#7a46c2;
       --text:#1A1919; --muted:#4f565c; --muted-l:#6f6d63; --border:rgba(26,25,25,.14);
@@ -4077,9 +4093,9 @@ body.view-staff :is(#am-cust-rows .am-cust,.queue-mobile-view .q-card,.lg-row,#t
       --green-rgb:7,122,75; --tint-rgb:26,25,25; --red-rgb:163,59,46; --warn-rgb:138,92,20; --purple-rgb:122,70,194; --blue-rgb:47,99,173;
       --r-xs:4px; --r-sm:6px; --r-md:6px; --r-lg:8px; --r-xl:10px;
       --sh-1:none; --sh-2:0 1px 3px rgba(26,25,25,.06); --sh-3:0 12px 32px rgba(26,25,25,.10);
-      --font-body:'Rubik','IBM Plex Sans Arabic',sans-serif;
-      --font-display:'Rubik','IBM Plex Sans Arabic',sans-serif;
-      --font-mono:'Rubik','IBM Plex Sans Arabic',sans-serif;
+      --font-body:var(--face),'IBM Plex Sans Arabic',sans-serif;
+      --font-display:var(--face),'IBM Plex Sans Arabic',sans-serif;
+      --font-mono:var(--face),'IBM Plex Sans Arabic',sans-serif;
       color-scheme:light;
       background-color:var(--bg);
       background-image:none; /* paper is flat — no radial green tint */
@@ -4133,8 +4149,8 @@ body.view-staff :is(#am-cust-rows .am-cust,.queue-mobile-view .q-card,.lg-row,#t
     /* Arabic type rules: taller lines, no letter-spacing. Arabic is set in Rubik's Arabic; Urdu in
        IBM Plex Sans Arabic, as Rubik lacks eight Urdu letters (soft redesign, 2026-11-07) */
     :is(html[lang="ar"],html[lang="ur"]) body{
-      --font-body:'Rubik','IBM Plex Sans Arabic',sans-serif;
-      --font-display:'Rubik','IBM Plex Sans Arabic',sans-serif;
+      --font-body:var(--face),'IBM Plex Sans Arabic',sans-serif;
+      --font-display:var(--face),'IBM Plex Sans Arabic',sans-serif;
       line-height:1.7;}
     html[lang="ur"] body{
       --font-body:'IBM Plex Sans Arabic','Rubik',sans-serif;
@@ -4224,12 +4240,12 @@ body.view-staff :is(#am-cust-rows .am-cust,.queue-mobile-view .q-card,.lg-row,#t
       --sf-sh-lift:0 1px 2px rgba(17,21,18,.05); /* the soft layer alone, for a surface that keeps its 1px border */
       --sf-scrim:rgba(17,21,18,.32);
       /* density: one knob, pointer-aware (--sf-ctl-h is the control edge's hover colour, so the height is -size) */
-      --sf-ctl-size:38px; --sf-row-h:40px; --sf-gap:8px; --sf-pad-card:16px;
+      --sf-ctl-size:38px; --sf-row-h:40px; --sf-pad-card:16px;
       --sf-font:'IBM Plex Sans','IBM Plex Sans Arabic',system-ui,sans-serif;
-      --sf-dur:140ms; --sf-ease:cubic-bezier(.2,.8,.2,1);
+      --sf-dur:var(--t-fast); --sf-ease:var(--ease-out);
       --bg:#f4f4f0; --s1:#ffffff; --s2:#f2f2ed; --s3:#f7f7f3; --in-bg:#ffffff;
-      --green:#0c7a3d; --green-h:#0a6a35; --green-d:#0c7a3d;
-      --ac-fill:#0c7a3d; --ac-fill-h:#0a6a35; --acink:#ffffff;
+      --green:var(--mm-staff-green); --green-h:var(--mm-staff-press); --green-d:var(--mm-staff-green);
+      --ac-fill:var(--mm-staff-green); --ac-fill-h:var(--mm-staff-press); --acink:#ffffff;
       /* one-accent system: blue collapses to ink and purple to muted inside staff —
          status colors (green/amber/red/neutral) are reserved for status */
       --red:#a33b2e; --red-fill:#a33b2e; --orange:#8a5c14; --blue:#111512; --purple:#5a635c;
@@ -4248,7 +4264,7 @@ body.view-staff :is(#am-cust-rows .am-cust,.queue-mobile-view .q-card,.lg-row,#t
       /* Surface roles — the dark staff theme flips these in one place. */
       --sf-card:#ffffff; --sf-line:rgba(17,21,18,.09); --sf-line2:rgba(17,21,18,.12); --sf-ctl:#828a84;
       --sf-ctl-h:#5f6761; /* control edges 3.5:1 on white, 3.2:1 on the desk (WCAG 1.4.11; was #cfd6d9, 1.47:1) */ --sf-head:#f7f7f3; --sf-zebra:#ffffff; --sf-hover:#f6f6f2;
-      --sf-hover2:#f6f6f2; --sf-sep:rgba(17,21,18,.07); --sf-chip:#f1f1ec; --sf-green-ink:#0c7a3d;
+      --sf-hover2:#f6f6f2; --sf-sep:rgba(17,21,18,.07); --sf-chip:#f1f1ec; --sf-green-ink:var(--mm-staff-green);
       /* The ink bar's height, and the line everything that sticks while scrolling has to stop
          under. --staff-safe-top is the status-bar inset of an installed app (0 in a browser tab,
          and 0 when the status bar is opaque, because the page then starts below it).
@@ -4263,7 +4279,7 @@ body.view-staff :is(#am-cust-rows .am-cust,.queue-mobile-view .q-card,.lg-row,#t
     @media(max-width:1023px){body.view-staff{--staff-stick:calc(var(--staff-top) + 48px);}}
     @media(max-width:767px){body.view-staff{--staff-bar-h:52px;}}
     @media all and (display-mode: standalone){body.view-staff{--staff-safe-top:env(safe-area-inset-top,0px);}}
-    @media (pointer:coarse){body.view-staff{--sf-ctl-size:44px;--sf-row-h:48px;--sf-gap:12px;}}
+    @media (pointer:coarse){body.view-staff{--sf-ctl-size:44px;--sf-row-h:48px;}}
     :is(html[lang="ar"],html[lang="ur"]) body.view-staff{
       --sf-font:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif;
     }
@@ -6478,9 +6494,9 @@ html[data-staff-theme="dark"] body.view-staff{--nwx-c:#6ea8ff;}
     select.lang-toggle{appearance:none;-webkit-appearance:none;padding-inline-end:24px!important;padding-top:0!important;padding-bottom:0!important;line-height:1.5;max-width:160px;overflow:hidden;text-overflow:ellipsis;} /* line-height 1 clipped Devanagari vowel marks */
     select.lang-toggle option{color:#111;background:#fff;font-weight:500;}
     :is(html[lang="hi"],html[lang="ne"]) body{
-      --font-body:'Rubik','Noto Sans Devanagari','IBM Plex Sans Arabic',sans-serif;
-      --font-display:'Rubik','Noto Sans Devanagari','IBM Plex Sans Arabic',sans-serif;
-      --font-mono:'Rubik','Noto Sans Devanagari','IBM Plex Sans Arabic',sans-serif;
+      --font-body:var(--face),'Noto Sans Devanagari','IBM Plex Sans Arabic',sans-serif;
+      --font-display:var(--face),'Noto Sans Devanagari','IBM Plex Sans Arabic',sans-serif;
+      --font-mono:var(--face),'Noto Sans Devanagari','IBM Plex Sans Arabic',sans-serif;
     }
     :is(html[lang="hi"],html[lang="ne"]) body.view-staff{
       --font-body:'Barlow','Noto Sans Devanagari','IBM Plex Sans Arabic',sans-serif;
@@ -6488,9 +6504,9 @@ html[data-staff-theme="dark"] body.view-staff{--nwx-c:#6ea8ff;}
       --font-mono:'Barlow','Noto Sans Devanagari','IBM Plex Sans Arabic',sans-serif;
     }
     html[lang="bn"] body{
-      --font-body:'Rubik','Noto Sans Bengali','IBM Plex Sans Arabic',sans-serif;
-      --font-display:'Rubik','Noto Sans Bengali','IBM Plex Sans Arabic',sans-serif;
-      --font-mono:'Rubik','Noto Sans Bengali','IBM Plex Sans Arabic',sans-serif;
+      --font-body:var(--face),'Noto Sans Bengali','IBM Plex Sans Arabic',sans-serif;
+      --font-display:var(--face),'Noto Sans Bengali','IBM Plex Sans Arabic',sans-serif;
+      --font-mono:var(--face),'Noto Sans Bengali','IBM Plex Sans Arabic',sans-serif;
     }
     html[lang="bn"] body.view-staff{
       --font-body:'Barlow','Noto Sans Bengali','IBM Plex Sans Arabic',sans-serif;
@@ -9214,12 +9230,12 @@ body.view-staff .live-share{display:flex;align-items:center;gap:8px;flex-wrap:wr
    oklab(), lab(), lch(), hwb() and color() too.
    ════════════════════════════════════════════════════════════════════════════════════════════════ */
 body:not(.view-staff){
-  --paper:#FBF9F4; --card:#FFFFFF; --card-2:#F4F1EA; --card-3:#ECE8DF;
-  --ink:#1A1919; --ink-2:#4A4843; --ink-3:#6E6B63; --ink-4:#A7A399;
+  --paper:var(--mm-offwhite); --card:#FFFFFF; --card-2:#F4F1EA; --card-3:#ECE8DF;
+  --ink:var(--mm-black); --ink-2:#4A4843; --ink-3:#6E6B63; --ink-4:#A7A399;
   --ink-3-deep:#66635B; /* ink-3 on card-3, where #6E6B63 reads 4.35:1 */
   --line:rgba(26,25,25,.12); --line-2:rgba(26,25,25,.24);
-  --go:#077A4B; --go-2:#06603B; --go-wash:rgba(7,122,75,.08);
-  --neon:#03FF89; --night:#1A1919; --night-2:#262524; --night-ink:#FBF9F4;
+  --go:var(--mm-green-ink); --go-2:var(--mm-green-press); --go-wash:rgba(7,122,75,.08);
+  --neon:var(--mm-green-neon); --night:var(--mm-black); --night-2:#262524; --night-ink:#FBF9F4;
   --night-ink-2:rgba(251,249,244,.66); --night-line:rgba(251,249,244,.16);
   --amber:#8A5C14; --amber-2:#B98A1A; --amber-wash:rgba(185,138,26,.10); --red:#A33B2E; --red-line:rgba(163,59,46,.4);
   --night-amber:#F2C66D; --night-red:#FF9A8C; --night-red-line:rgba(255,154,140,.4);
@@ -9248,12 +9264,12 @@ body:not(.view-staff){
   --line-3:rgba(26,25,25,.48); /* a field whose border is its only cue: about 3:1 on paper */
   --go-ring:rgba(7,122,75,.18); --spin-track:rgba(251,249,244,.35);
   --glass-night:rgba(26,25,25,.74); --glass-night-rim:rgba(255,255,255,.12); --glass-night-edge:rgba(0,0,0,.2); --tab-pill-night:rgba(3,255,137,.14);
-  --ease-calm:cubic-bezier(.2,.8,.2,1);
+  --ease-calm:var(--ease-out);
   /* glass: solid first; the tint is the floor that keeps ink-2 at 4.5:1 over a black photo */
   --glass-solid:#FBF9F4; --glass:rgba(251,249,244,.78); --glass-hi:rgba(251,249,244,.88);
   --glass-rim:rgba(255,255,255,.7); --glass-rim-2:rgba(255,255,255,.35); --glass-edge:rgba(26,25,25,.08);
   --glass-fx:blur(20px) saturate(170%); --scrim-fx:blur(6px); --tab-pill:rgba(7,122,75,.11);
-  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.2,.8,.2,1);
+  --ease-spring:var(--ease-out);
   /* the older layers read these names: point them at the system */
   --bg:var(--paper); --s1:var(--card); --s2:var(--card-2); --s3:var(--card-3); --in-bg:var(--card);
   --text:var(--ink); --muted:var(--ink-2); --muted-l:var(--ink-3); --border:var(--line); --line2:var(--line-2);

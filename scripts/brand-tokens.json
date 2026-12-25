@@ -1,0 +1,25 @@
+{
+  "from": "mm-platform packages/design-tokens/tokens.css (micromobility.sa), 2026-12-25. Copy a value here only together with the website's.",
+  "tokens": {
+    "--mm-green-ink": ["--mm-green-ink", "#077A4B"],
+    "--mm-green-press": ["--mm-green-press", "#06603B"],
+    "--mm-green-neon": ["--mm-green-neon", "#03FF89"],
+    "--mm-staff-green": ["--mm-accent", "#0C7A3D"],
+    "--mm-black": ["--mm-black", "#1A1919"],
+    "--mm-offwhite": ["--mm-offwhite", "#FBF9F4"],
+    "--mm-red": ["--mm-red", "#A33B2E"],
+    "--mm-amber": ["--mm-amber", "#8A5C14"],
+    "--t-fast": ["--mm-t-fast", ".15s"],
+    "--t-base": ["--mm-t-base", ".2s"],
+    "--t-slow": ["--mm-t-slow", ".5s"],
+    "--ease-std": ["--mm-ease-std", "cubic-bezier(.25,.1,.25,1)"],
+    "--ease-out": ["--mm-ease-out", "cubic-bezier(.2,.8,.2,1)"],
+    "--pl-1": ["--mm-sh-card", "0 0 0 1px rgba(26,25,25,.06),0 1px 2px rgba(64,52,44,.08),0 8px 20px -8px rgba(64,52,44,.16)"],
+    "--pl-2": ["--mm-sh-raised", "0 0 0 1px rgba(26,25,25,.06),0 2px 4px rgba(64,52,44,.08),0 18px 36px -12px rgba(64,52,44,.22)"],
+    "--r-chip": ["--mm-r-chip", "8px"],
+    "--r-tile": ["--mm-r-tile", "12px"],
+    "--r-ctl": ["--mm-r-ctl", "14px"],
+    "--r-panel": ["--mm-r-panel", "20px"],
+    "--r-card": ["--mm-r-card", "26px"]
+  }
+}
