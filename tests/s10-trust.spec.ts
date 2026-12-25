@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { stubSupabase, unlockStaff, waitForSb, staffReady, type Fixtures } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // Staff round s10, builder "trust" (items 42-46): section rights at the database, the accessibility gate, 24px targets,
 // focus clear of the sticky stack, the roster's pending state said to a screen reader, and Arabic slips.
@@ -134,7 +135,7 @@ test.describe('@staff:team s10 trust: section rights', () => {
       expect(sql).toMatch(new RegExp(`function public\\.${fn}\\([^)]*\\)[\\s\\S]*?security definer[\\s\\S]*?set search_path = public`));
     }
     // the client's role map and the database's agree on what each role opens
-    const src = readFileSync('app.src.html', 'utf8');
+    const src = appSrc();
     const m = /const ROLE_TABS=(\{[^;]*\});/.exec(src);
     expect(m).not.toBeNull();
     const desk = /const DESK_TABS=(\[[^\]]*\])/.exec(src)![1];

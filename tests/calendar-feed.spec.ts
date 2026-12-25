@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 import { freshModule } from './helpers/fresh-module';
+import { appSrc } from './helpers/app-src';
 
 // The app's globals, as the page has them, for the function-form calls of the policy check.
 declare const S: Record<string, unknown> & { dataLoaded: boolean };
@@ -565,7 +566,7 @@ test.describe('@customer:account the calendar\'s events', () => {
 
   test('the feed\'s kind tables follow the page: no-bike kinds are KIND_TRAITS\' bike:false, the KAUST transport meets at its point, the Friday Ride is no bike ride', async () => {
     const m = await freshModule('functions/api/ics.js');
-    const src = readFileSync('app.src.html', 'utf8');
+    const src = appSrc();
     const traits = new Function(`return ${/const KIND_TRAITS=(\{[^\n]*?\}\});/.exec(src)![1]}`)() as Record<string, { bike?: boolean }>;
     const noBike = Object.entries(traits).filter(([, v]) => v.bike === false).map(([k]) => k).sort();
     expect([...(m.FEED_NO_BIKE as Set<string>)].sort()).toEqual(noBike);

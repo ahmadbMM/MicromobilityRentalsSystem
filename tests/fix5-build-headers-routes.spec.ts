@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { appSrc } from './helpers/app-src';
 
 // What the build writes for Cloudflare (2026-10-05): the root page's Early Hints name only stable
 // addresses, the policy's connect-src names the app's own Supabase project, and dist/_routes.json
@@ -21,7 +22,7 @@ test.describe('@build _headers', () => {
   });
 
   test('connect-src names the project the app talks to, on https and wss, and no other Supabase host', () => {
-    const ref = read('app.src.html').match(/const SUPABASE_URL\s*=\s*'https:\/\/([a-z0-9]+)\.supabase\.co'/)![1];
+    const ref = appSrc().match(/const SUPABASE_URL\s*=\s*'https:\/\/([a-z0-9]+)\.supabase\.co'/)![1];
     const csp = read('_headers').match(/^ {2}Content-Security-Policy: (.*)$/m)![1];
     const connect = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('connect-src '))!;
     const hosts = connect.split(/\s+/).slice(1);

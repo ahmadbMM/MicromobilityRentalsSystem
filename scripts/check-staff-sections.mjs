@@ -11,6 +11,7 @@
 // Usage: node scripts/check-staff-sections.mjs   (npm run lint runs it; exit 1 on any gap).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './split-staff.mjs';
 
 // Sub-views the palette leaves out on purpose.
 export const SUB_EXEMPT = {
@@ -52,7 +53,7 @@ export function staffSectionGaps(src, a11y) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = new URL('../', import.meta.url);
-  const gaps = staffSectionGaps(readFileSync(new URL('app.src.html', root), 'utf8'), readFileSync(new URL('tests/a11y.spec.ts', root), 'utf8'));
+  const gaps = staffSectionGaps(appSource(root), readFileSync(new URL('tests/a11y.spec.ts', root), 'utf8'));
   for (const g of gaps) console.log(g);
   console.log(`check-staff-sections: ${gaps.length} gap(s)`);
   process.exit(gaps.length ? 1 : 0);

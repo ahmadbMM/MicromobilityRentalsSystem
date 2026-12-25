@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
 import { unzipSync, strFromU8 } from 'fflate';
+import { appSrc } from './helpers/app-src';
 
 // The Wallet pass round of 2026-12-09 (the Bookings report, items 25 and 27-34): the right place on every pass, the pass in
 // the rider's language (lproj strings for all eleven), the start beside the date, the reference under the code, the
@@ -246,7 +247,7 @@ test.describe('@wallet the Google pass, 2026-12-09', () => {
 });
 
 test('@wallet the app sends the rider’s language with both wallet requests', () => {
-  const src = readFileSync(resolve(__dirname, '..', 'app.src.html'), 'utf8');
+  const src = appSrc();
   expect(src).toContain("body:JSON.stringify({customerId:c.id,token:c.session_token,bookingId,groupIds,addons,lang:(S&&S.lang)||'en'})");
   expect(src).toContain("body:JSON.stringify({customerId:c.id,token:c.session_token,bookingId,groupIds,lang:(S&&S.lang)||'en'})");
 });

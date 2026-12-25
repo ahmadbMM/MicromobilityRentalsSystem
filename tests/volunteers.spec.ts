@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, goStaffTab } from './helpers/supabase';
 import { readFileSync } from 'node:fs';
+import { appSrc } from './helpers/app-src';
 
 // The Volunteers section and the volunteer switch (the owner, 2026-11-05; migration 20261105120000). The volunteers' own
 // pages are the portal, volunteer.micromobility.sa (mm-platform apps/volunteers); the access rules are in the database.
@@ -617,7 +618,7 @@ test('the panel migration: phones and details start off on open sessions, and an
 });
 
 test('the privacy notice names what a volunteer can see, in both languages', () => {
-  const src = readFileSync('app.src.html', 'utf8');
+  const src = appSrc();
   expect(src).toContain('also your mobile number and your booking details');
   expect(src).toContain('أيضًا رقم جوالك وتفاصيل حجزك');
   expect(src).not.toContain('Never your contact details or payments');

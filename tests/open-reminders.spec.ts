@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { test, expect, type Page, type Request as PwRequest } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
 import { freshModule } from './helpers/fresh-module';
+import { appSrc } from './helpers/app-src';
 
 // "Remind me when booking opens" (the customer features round, 2026-11-19, item 2; the user: "On a date that isn't open
 // yet, one tap adds the opening time to the rider's calendar with an alarm, and puts a row in Updates when it opens. This
@@ -282,7 +283,7 @@ test.describe('@customer:reserve /api/ics, a date\'s opening', () => {
     const fn = (await freshModule('functions/api/ics.js')).onRequestPost as Fn;
     // the editor's marks per kind (_sessIdSuffix, staff code: read from the source), a second of a kind on one date ("-2"),
     // staff_move_session's "-n" up to 25, and the hand-made ones the migrations seeded
-    const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8').split('\n').find((l) => l.startsWith('function _sessIdSuffix('))!;
+    const src = appSrc().split('\n').find((l) => l.startsWith('function _sessIdSuffix('))!;
     const sfx = new Function(`${src};return _sessIdSuffix;`)() as (k: string) => string;
     const ids = ['jcc', 'saturday', 'petromin', 'workshop', 'snd96', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'blood', 'yoga', 'farm', 'testride'].flatMap((k) => { const d = '2099-11-20' + sfx(k); return [d, d + '-2', d + '-25']; });
     ids.push('2099-11-18-ws', '2026-11-06-ah', '2099-11-20-rh-2');

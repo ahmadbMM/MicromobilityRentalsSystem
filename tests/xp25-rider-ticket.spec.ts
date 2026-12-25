@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/supabase';
 import { freshModule } from './helpers/fresh-module';
+import { appSrc } from './helpers/app-src';
 
 // Card 51: every rider of a group booking has a link of their own to their ticket. The page behind it (/t/, no account, no
 // app), its headers and addresses, and the two buttons on the booker's side. All data is made up.
@@ -142,7 +143,7 @@ test('the page\'s words are the app\'s own', async ({ page }) => {
   await stubSupabase(page, {}); await page.goto('/'); await waitForSb(page);
   const W = {} as { TW: Record<string, Record<string, string>> }; new Function('window', readFileSync('t/words.js', 'utf8'))(W);
   const own = new Set(['ttl', 'gone', 'goneSub', 'busy', 'old', 'over', 'mkAcc']), app = await page.evaluate(`({en:{...LANG.en}})`) as Record<string, Record<string, string>>;
-  const src = readFileSync('app.src.html', 'utf8'), str = (v: string) => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  const src = appSrc(), str = (v: string) => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
   const keys = Object.keys(W.TW.en).sort();
   for (const l of Object.keys(W.TW)) {
     expect(Object.keys(W.TW[l]).sort(), l).toEqual(keys);

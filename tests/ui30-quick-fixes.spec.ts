@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // Staff UI round 30, the quick fixes (the user, 2026-11-30: "do them all"): the invite pop-up's Find a session field, the
 // Add rider dialog's footer and Own bike box, one close button everywhere, Reports' search and its cards' names, the dark
@@ -50,7 +51,7 @@ test.describe('@staff:ui30 quick fixes', () => {
   });
 
   test('every close button wears .x-close, and the CSS guard knows the sections\' own dialog hosts', async () => {
-    const src = readFileSync('app.src.html', 'utf8');
+    const src = appSrc();
     expect(src.match(/class="(?:chrome-xt|mk-x|bdg-x)"/g) || []).toEqual([]);
     const guard = readFileSync('scripts/check-staff-css.mjs', 'utf8');
     for (const h of ['sto-modal', 'sto-dlg', 'sto-pe', 'pay-rf', 'mk-modal', 'lk-ed', 'lk-item', 'lk-out']) expect(guard).toContain(`'${h}'`);

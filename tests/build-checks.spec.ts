@@ -4,6 +4,8 @@ import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
+import { appSrc } from './helpers/app-src';
 
 // Node-side checks of the source and the built files: no browser, no server. They run the same
 // functions the build runs (scripts/split-staff.mjs), so a regression is caught even when nobody ran
@@ -24,6 +26,8 @@ type Checks = {
   SIZE_BUDGET_DEFAULT_KB: { customer: number; staff: number; core: number; rider: number };
   FIRE_AND_FORGET: string;
   resolveIncludes(text: string, root?: URL): Promise<string>;
+  appSource(root?: URL): string;
+  ownLines(report: string, root?: URL): string;
   globalFunctionNames(html: string): Set<string>;
   checkHandlerNames(raw: string, resolved?: string): { offenders: Offender[]; checked: number; dynamic: number; declared: number };
   formatHandlerOffenders(r: { offenders: Offender[] }): string;
@@ -54,7 +58,7 @@ const page = (script: string, markup = '') =>
 test.describe('@build build checks', () => {
   test('no top-level function is declared twice: the later one would silently stand in for the first', () => {
     const seen = new Set<string>(), twice: string[] = [];
-    for (const m of read('app.src.html').matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)/gm)) {
+    for (const m of appSrc().matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)/gm)) {
       if (seen.has(m[1])) twice.push(m[1]);
       seen.add(m[1]);
     }
@@ -108,7 +112,7 @@ test.describe('@build build checks', () => {
 
   test('every form field in app.src.html has an accessible name, on both halves', async () => {
     const { checkFieldNames, formatFieldNames } = await load();
-    const raw = read('app.src.html');
+    const raw = appSrc();
     const staff = new Set([...staffAllText().matchAll(/\bfunction\s+([A-Za-z_$][\w$]*)\s*\(/g)].map((m) => m[1]));
     const s = checkFieldNames(raw, staff), c = checkFieldNames(raw, { except: staff });
     expect(s.total, 'the staff half was read').toBeGreaterThan(300);
@@ -118,7 +122,7 @@ test.describe('@build build checks', () => {
   });
 
   test('every staff popup in app.src.html has a name (aria-label or aria-labelledby)', async () => {
-    const raw = read('app.src.html');
+    const raw = appSrc();
     const unnamed = [...raw.matchAll(/<[a-z]+\b[^<>]*role="dialog"[^<>]*>/g)].map((m) => m[0]).filter((tag) => !/aria-label(?:ledby)?=/.test(tag));
     expect(unnamed).toEqual([]);
     // and each aria-labelledby points at an id that is written somewhere
@@ -126,9 +130,8 @@ test.describe('@build build checks', () => {
   });
 
   test('every handler in app.src.html names a top-level function', async () => {
-    const { checkHandlerNames, formatHandlerOffenders, resolveIncludes } = await load();
-    const raw = read('app.src.html');
-    const r = checkHandlerNames(raw, await resolveIncludes(raw, new URL(`file://${ROOT}/`)));
+    const { checkHandlerNames, formatHandlerOffenders } = await load();
+    const r = checkHandlerNames(appSrc());
     expect(r.checked, 'the check read the handlers').toBeGreaterThan(500);
     expect(r.declared, 'the check read the declarations').toBeGreaterThan(500);
     expect(r.offenders, formatHandlerOffenders(r)).toEqual([]);
@@ -161,8 +164,8 @@ test.describe('@build build checks', () => {
   });
 
   test('every STAFF_ENTRY name is a plain top-level function declaration', async () => {
-    const { STAFF_ENTRY, globalFunctionNames, resolveIncludes } = await load();
-    const declared = globalFunctionNames(await resolveIncludes(read('app.src.html'), new URL(`file://${ROOT}/`)));
+    const { STAFF_ENTRY, globalFunctionNames } = await load();
+    const declared = globalFunctionNames(appSrc());
     expect(STAFF_ENTRY.filter((n) => !declared.has(n))).toEqual([]);
   });
 
@@ -233,7 +236,7 @@ test.describe('@build build checks', () => {
   // The tail was worked down to zero on 2026-10-05; since 2026-12-25 the build refuses a new one.
   test('every write in app.src.html is checked, marked, logging or handed to a checking caller', async () => {
     const { checkBareWrites, formatBareWrites } = await load();
-    const r = checkBareWrites(read('app.src.html'));
+    const r = checkBareWrites(appSrc());
     expect(r.total).toBeGreaterThan(100);
     expect(r.checked).toBeGreaterThan(200);
     expect([...r.bare, ...r.self], formatBareWrites(r)).toEqual([]);
@@ -287,7 +290,7 @@ test.describe('@build build checks', () => {
 
   test('no emoji anywhere in the source: icons are drawn', async () => {
     const { checkNoEmoji } = await load();
-    expect(checkNoEmoji(read('app.src.html'))).toEqual([]);
+    expect(checkNoEmoji(appSrc())).toEqual([]);
     const found = checkNoEmoji(['const a = "Paid \u2713";', "toast('Happy birthday \u{1F382}');", '// a comment \u{1F6B2}', 'ok \u2605 \u2715']
       .join('\n'));
     expect(found.map((f) => f.line)).toEqual([2, 3]);
@@ -306,6 +309,21 @@ test.describe('@build build checks', () => {
     const more = m.checkKindContrast(css('--k-t100r:#9AA0A6;--k-t100r-tint:#eef7f0;--k-t100r-ink:#0c3a1d;--k-swim:rgb(1 2 3);--k-swim-tint:#fff;--k-swim-ink:#000;--k-art:var(--x);--k-lean:-9deg;--k-sat:#0c5a2d;--k-sat-tint:#eef7f0;--k-sat-ink:#0c3a1d;--k-sat:#9AA0A6;'));
     expect(more.kinds.sort()).toEqual(['sat', 'swim', 't100r']);
     expect(more.short.map((x) => x.what + (x.why ? ' ' + x.why : ''))).toEqual(['--k-t100r on white', '--k-swim on white unparsed', '--k-sat on white']);
+  });
+
+  test('a file kept in src/js/ stands in the source exactly where its marker is, and a report names that file and its line', async () => {
+    const { appSource, ownLines, resolveIncludes } = await load();
+    expect(appSource()).toBe(appSrc()); // what the specs read is what the build reads
+    const dir = test.info().outputPath('src');
+    mkdirSync(join(dir, 'js'), { recursive: true });
+    const code = 'function a(){}\n// the queue\nfunction b(){}\nfunction c(){}\nfunction d(){}\n';
+    const cut = code.replace('// the queue\nfunction b(){}\nfunction c(){}\n', '<!--include:js/queue.js-->\n');
+    writeFileSync(join(dir, 'app.src.html'), cut);
+    writeFileSync(join(dir, 'js/queue.js'), '// the queue\nfunction b(){}\nfunction c(){}\n');
+    const root = pathToFileURL(dir + '/');
+    expect(appSource(root)).toBe(code);
+    expect(await resolveIncludes(cut, root)).toBe(code);
+    expect(ownLines([1, 2, 4, 5].map((n) => `app.src.html:${n}`).join(' '), root)).toBe('app.src.html:1 js/queue.js:1 js/queue.js:3 app.src.html:3');
   });
 
   test('no emoji in the files app.src.html includes either', async () => {
@@ -333,7 +351,7 @@ test.describe('@build build checks', () => {
 
   test('the phone-number rules are asked for by the version the file carries', async () => {
     const { checkPhoneRulesVersion } = await load();
-    expect(checkPhoneRulesVersion(read('app.src.html'), read('assets/phone-rules.json'))).toBeNull();
+    expect(checkPhoneRulesVersion(appSrc(), read('assets/phone-rules.json'))).toBeNull();
     expect(checkPhoneRulesVersion("const PHONE_RULES_V='1.0';", '{"v":"1.1","codes":{}}')).toContain("PHONE_RULES_V='1.0'");
     expect(checkPhoneRulesVersion('nothing here', '{"v":"1"}')).toContain('not found');
   });

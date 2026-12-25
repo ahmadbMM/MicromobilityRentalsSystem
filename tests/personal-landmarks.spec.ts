@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // Personal landmarks (new features build F16, 2026-11-13), both on the rider's Stats and both private.
 // The anniversary of the first ride: for the seven days from its date, every year, a card leads Stats - the years, the
@@ -187,7 +188,7 @@ test.describe('@customer:account personal landmarks: the kinds tried', () => {
   });
 
   test('the new words are in all ten languages, plural forms and all', () => {
-    const src = readFileSync(resolve(ROOT, 'app.src.html'), 'utf8');
+    const src = appSrc();
     const keys = ['lmAnniv_zero', 'lmAnniv_one', 'lmAnniv_two', 'lmAnniv_few', 'lmAnniv_many', 'lmAnniv_other', 'lmLine', 'lmSign', 'lmKinds', 'lmDone', 'lmNotYet', 'tplgLm', 'tplLmAnniv'];
     for (const k of keys) expect((src.match(new RegExp(`[ ,]${k}:'[^']+'`, 'g')) || []).length, k).toBe(2); // English and Arabic, inline
     for (const code of LANGS.filter((c) => c !== 'en' && c !== 'ar')) {

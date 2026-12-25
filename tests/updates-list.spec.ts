@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { stubSupabase, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // The Updates list (new features build F3, 2026-11-13): a page of Account, /account/updates, listing every message the
 // app addressed to the rider, newest first, each with a title, its text, its date and where it leads. Its rows are in the
@@ -392,7 +393,7 @@ test.describe('@customer:account the Updates list: the database\'s rules', () =>
 
   test('a session with no bike is never called a ride: its reminder and its change notice have words of their own', () => {
     // the kinds the app gives no bike (KIND_TRAITS) are the kinds the database says "session" for
-    const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8');
+    const src = appSrc();
     const noBike = [...src.match(/const KIND_TRAITS=\{(.*?)\};/)![1]!.matchAll(/(\w+):\{bike:false/g)].map((m) => m[1])
       .filter((k) => k !== 'fri').sort(); // the Friday Ride books no bike (riders bring their own, 2026-12-10) yet is a ride, and is called one
     expect(noBike.length).toBeGreaterThan(5);
@@ -437,7 +438,7 @@ test.describe('@customer:account the Updates list: the database\'s rules', () =>
   test('every session kind has a name in the eleven languages: a date with no title of its own is never just "MicroMobility"', () => {
     // _updates_text and _push_sess_name read push_words 'kind:<kind>'; a kind with no row there was named "MicroMobility"
     // (the test ride, the KAUST Triathlon, the T100 prep, the National Day ride and an event, until 20261225200400)
-    const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8');
+    const src = appSrc();
     const kinds = [...src.match(/const KIND_TRAITS=\{(.*?)\};/)![1]!.matchAll(/(\w+):\{/g)].map((m) => m[1]!);
     expect(kinds).toEqual(expect.arrayContaining(['saturday', 'jcc', 'testride', 'ktri', 'rm10k']));
     const dir = resolve(__dirname, '../supabase/migrations');

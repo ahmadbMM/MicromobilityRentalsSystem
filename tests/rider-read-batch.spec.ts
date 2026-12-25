@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { stubSupabase, waitForSb } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // "On peak hours the system is crashing and lagging so much" (the user, 2026-12-11). A rider's page sent about 30
 // requests in its first minute and 100 to 160 riders opening it in the same hour ran the database's web layer out of
@@ -94,7 +95,7 @@ test.describe('@customer:load a rider\'s reads in one request', () => {
   });
 
   test('the page\'s list and the function\'s list are the same, and every name is a read', () => {
-    const src = readFileSync(join(__dirname, '..', 'app.src.html'), 'utf8');
+    const src = appSrc();
     const names = (re: RegExp) => [...(re.exec(src) as RegExpExecArray)[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
     const page = names(/const _BATCH_RPC=new Set\(\[([^\]]+)\]\)/);
     const reads = new Set(names(/const _READ_RPC=new Set\(\[([\s\S]+?)\]\);/));
@@ -114,10 +115,10 @@ test.describe('@customer:load a rider\'s reads in one request', () => {
   // timeout, the shared cache held off). A function the app calls whose latest definition is STABLE cannot save.
   test('every function the app calls that the database declares STABLE travels as a read', () => {
     const root = join(__dirname, '..');
-    const files = ['app.src.html', ...readdirSync(root).filter((f) => /\.js$/.test(f) && !['app.js', 'staff.js', 'service-worker.js'].includes(f))];
+    const files = ['', ...readdirSync(root).filter((f) => /\.js$/.test(f) && !['app.js', 'staff.js', 'service-worker.js'].includes(f))]; // '' is the app itself
     const called = new Set<string>();
-    for (const f of files) for (const m of readFileSync(join(root, f), 'utf8').matchAll(/\.rpc\(\s*['"]([a-z_0-9]+)['"]/g)) called.add(m[1]);
-    const src = readFileSync(join(root, 'app.src.html'), 'utf8');
+    for (const f of files) for (const m of (f ? readFileSync(join(root, f), 'utf8') : appSrc()).matchAll(/\.rpc\(\s*['"]([a-z_0-9]+)['"]/g)) called.add(m[1]);
+    const src = appSrc();
     const reads = new Set([...(/const _READ_RPC=new Set\(\[([\s\S]+?)\]\);/.exec(src) as RegExpExecArray)[1].matchAll(/'([a-z_0-9]+)'/g)].map((m) => m[1]));
     const dir = join(root, 'supabase', 'migrations');
     const stable = new Map<string, boolean>(); // the latest definition of each function wins

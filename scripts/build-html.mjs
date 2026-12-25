@@ -12,7 +12,7 @@ import { minify as terserMinify } from 'terser';
 import CleanCSS from 'clean-css';
 import { lazyModules, shipModule } from './cut-words.mjs';
 import {
-  splitStaff, freeNames, resolveIncludes, mainScript, staffOnlyLangKeys, partLangKeys, customerCss, gateHover, splitSections,
+  splitStaff, freeNames, resolveIncludes, ownLines, mainScript, staffOnlyLangKeys, partLangKeys, customerCss, gateHover, splitSections,
   RIDER_PARTS, riderLoader, riderEntries, riderSkinCss, riderPartLangKeys, langKeyParts, namesKey,
   checkHandlerNames, formatHandlerOffenders, checkBareWrites, formatBareWrites, checkSizeBudget, gzipBytes,
   checkCustomerColors, checkKindContrast, checkNoEmoji, includedFiles, checkPhoneRulesVersion, checkFieldNames, formatFieldNames,
@@ -44,6 +44,7 @@ async function flushOut() {
   for (const { url, data } of pending.values()) { await mkdir(new URL('./', url), { recursive: true }); await writeFile(url, data); }
 }
 let src = await resolveIncludes(raw);
+const whole = src; // the source as the checks below read it: every included file in its place; ownLines() gives a report its files' own lines
 
 // ── Fail loudly on a JavaScript syntax error ────────────────────────────────
 // html-minifier-terser does NOT throw when terser cannot parse an inline <script>; it
@@ -66,9 +67,9 @@ for (const m of src.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>
 // an error at load. Read every static attribute, every _on('name', ...) call and every list in
 // _on([...],[...]) against the top-level function declarations (see checkHandlerNames).
 {
-  const h = checkHandlerNames(raw, src);
+  const h = checkHandlerNames(whole);
   if (h.offenders.length) {
-    throw new Error(`build: ${h.offenders.length} handler(s) name something that is not a top-level function (the dispatcher reads window[name]):\n${formatHandlerOffenders(h)}`);
+    throw new Error(`build: ${h.offenders.length} handler(s) name something that is not a top-level function (the dispatcher reads window[name]):\n${ownLines(formatHandlerOffenders(h))}`);
   }
   console.log(`build: ${h.checked} handler names checked against ${h.declared} top-level functions (${h.dynamic} dynamic, left alone)`);
 }
@@ -76,8 +77,8 @@ for (const m of src.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>
 // ── Every confirm names its button's style (staff round s10, 2026-11-10) ─────
 // confirmDialog/askConfirm calls pass confirmClass: 'btn-red' for a destructive ask only (see check-confirm-class.mjs).
 {
-  const c = checkConfirmClass(raw);
-  if (c.offenders.length) throw new Error(`build: ${c.offenders.length} confirmDialog/askConfirm call(s) name no confirmClass ('btn-red' for a destructive ask, 'btn-primary' otherwise):\n${c.offenders.map((o) => `  app.src.html:${o.line} ${o.name}`).join('\n')}`);
+  const c = checkConfirmClass(whole);
+  if (c.offenders.length) throw new Error(`build: ${c.offenders.length} confirmDialog/askConfirm call(s) name no confirmClass ('btn-red' for a destructive ask, 'btn-primary' otherwise):\n${ownLines(c.offenders.map((o) => `  app.src.html:${o.line} ${o.name}`).join('\n'))}`);
   console.log(`build: ${c.calls} confirm dialogs each name their confirm button's class`);
 }
 
@@ -87,8 +88,8 @@ for (const m of src.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>
 // line, and the logging tables are exempt. See checkBareWrites for the classification.
 // The hand-written modules are read too: there a write whose refusal the module handles itself (`self`) is fine, a dropped one is not.
 {
-  const w = checkBareWrites(raw);
-  if (w.bare.length + w.self.length) throw new Error(formatBareWrites(w));
+  const w = checkBareWrites(whole);
+  if (w.bare.length + w.self.length) throw new Error(ownLines(formatBareWrites(w)));
   console.log(formatBareWrites(w));
   for (const f of DIST_FILES.filter((n) => /\.js$/.test(n) && !['app.js', 'staff.js'].includes(n))) {
     const m = checkBareWrites(await readFile(new URL(`../${f}`, import.meta.url), 'utf8'), { script: true });
@@ -224,7 +225,7 @@ src = src.replace("const COCH_V=''", `const COCH_V='${createHash('sha256').updat
 // stamped above; M_WORDS names the modules that have words to fetch.
 {
   const withWords = [];
-  for (const m of lazyModules(raw)) {
+  for (const m of lazyModules(whole)) {
     const at = new RegExp(`const ${m.v}='[a-f0-9]{10}'`);
     if (!at.test(src)) throw new Error(`build: ${m.v} was not stamped, so /${m.file} has no hash to replace`);
     const ship = await shipModule(m.name, await readFile(new URL(`../${m.file}`, import.meta.url), 'utf8'));
@@ -319,8 +320,8 @@ const riderSkins = riderSkinCss(cssSource);
 // text". Each half is read and reported on its own (see checkFieldNames): the staff half's functions,
 // then everything else, the customer half's functions and the page's markup (2026-10-05).
 const staffFnNames = new Set([...split.staff.matchAll(/\bfunction\s+([A-Za-z_$][\w$]*)\s*\(/g)].map((m) => m[1]));
-console.log(formatFieldNames(checkFieldNames(raw, staffFnNames)));
-console.log(formatFieldNames(checkFieldNames(raw, { except: staffFnNames })));
+console.log(ownLines(formatFieldNames(checkFieldNames(whole, staffFnNames))));
+console.log(ownLines(formatFieldNames(checkFieldNames(whole, { except: staffFnNames }))));
 
 // ── Staff-only strings leave the customer's page (2026-10-01) ─────────────────
 // About two thirds of LANG's keys are words only staff screens say. A key that staff code names and
@@ -568,8 +569,8 @@ if (!/\/styles\.css\?v=[a-z0-9]+" data-staff-css/.test(out)) throw new Error('bu
 // STAFF_PATHS here (full review 2026-12-22: 17 sections added since were missing, so a deep link to one of them on a
 // device with no staff mark blocked on app.css and then loaded all of styles.css on top).
 {
-  const sp = raw.match(/const STAFF_PATHS=\{([^}]+)\}/);
-  const hd = raw.match(/\|\|\/\^\\\/\(\?:([a-z|-]+)\)\(\?:\\\/\|\$\)\/\.test\(location\.pathname\)/);
+  const sp = whole.match(/const STAFF_PATHS=\{([^}]+)\}/);
+  const hd = whole.match(/\|\|\/\^\\\/\(\?:([a-z|-]+)\)\(\?:\\\/\|\$\)\/\.test\(location\.pathname\)/);
   if (!sp || !hd) throw new Error('build: STAFF_PATHS or the <head> staff-path test (_stw) was not found');
   const want = [...new Set([...[...sp[1].matchAll(/:'([a-z/-]+)'/g)].map((m) => m[1].split('/')[0]), 'community', 'customers'])].sort();
   const have = [...new Set(hd[1].split('|'))].sort();
@@ -626,8 +627,8 @@ sw = sw.replace(/const STAFF_PARTS = \[[^\]]*\];/, `const STAFF_PARTS = ${JSON.s
 // app's own address and anon key into display.js, so a staging copy (scripts/staging-build.mjs rewrites app.src.html)
 // names the staging database there too.
 {
-  const sbUrl = (raw.match(/^const SUPABASE_URL\s*=\s*'([^']+)';/m) || [])[1];
-  const sbKey = (raw.match(/^const SUPABASE_KEY\s*=\s*'([^']+)';/m) || [])[1];
+  const sbUrl = (whole.match(/^const SUPABASE_URL\s*=\s*'([^']+)';/m) || [])[1];
+  const sbKey = (whole.match(/^const SUPABASE_KEY\s*=\s*'([^']+)';/m) || [])[1];
   if (!sbUrl || !sbKey) throw new Error('build: could not read SUPABASE_URL / SUPABASE_KEY from app.src.html for display.js');
   const dpUrl = new URL('../display.js', import.meta.url);
   const dpBefore = await readFile(dpUrl, 'utf8');
@@ -874,10 +875,10 @@ if (!/^\/rider-parts\/\*\n  Cache-Control: public, max-age=31536000, immutable$/
 // asks for with a hash: member-ask.js may be asked for bare and display.js always is (the TV page), so they stay out.
 const HASHED_ROOT_MODULES = ['member-hub.js', 'route-page.js', 'distance-board.js', 'calendar-feed.js', 'learn-ladder.js', 'lap-page.js', 'bike-report.js', 'rider-help.js', 'rider-testimonial.js', 'rider-safety.js', 'rider-results.js', 'staff-results.js', 'rider-merch.js', 'rider-survey.js', 'rider-updates.js', 'badge-share.js', 'helper-path.js', 'company-challenge.js'];
 for (const f of HASHED_ROOT_MODULES) {
-  if (!new RegExp(`src='/${f.replace(/[.]/g, '\\.')}\\?v='\\+[A-Z_]+_V;`).test(raw)) throw new Error(`build: app.src.html no longer asks for /${f} by its hash - take it out of HASHED_ROOT_MODULES (it would be kept a year)`);
+  if (!new RegExp(`src='/${f.replace(/[.]/g, '\\.')}\\?v='\\+[A-Z_]+_V;`).test(whole)) throw new Error(`build: app.src.html no longer asks for /${f} by its hash - take it out of HASHED_ROOT_MODULES (it would be kept a year)`);
   if (!DIST_FILES.includes(f)) throw new Error(`build: ${f} is in HASHED_ROOT_MODULES but scripts/assemble-dist.mjs does not ship it`);
 }
-if (!/fetch\('\/cities\/'\+code\.toLowerCase\(\)\+'\.json'\+\(CITIES_V\?'\?v='\+CITIES_V:''\)\)/.test(raw)) throw new Error('build: app.src.html no longer asks for /cities/ by its hash - take /cities/* out of the long cache rules');
+if (!/fetch\('\/cities\/'\+code\.toLowerCase\(\)\+'\.json'\+\(CITIES_V\?'\?v='\+CITIES_V:''\)\)/.test(whole)) throw new Error('build: app.src.html no longer asks for /cities/ by its hash - take /cities/* out of the long cache rules');
 const LAZY_START = '# Hash-named lazy modules at the root and the city lists, written by scripts/build-html.mjs: asked for only by ?v=<hash>.\n';
 const LAZY_END = '# End of the hash-named lazy modules.\n';
 const lazyBlock = LAZY_START + [...HASHED_ROOT_MODULES.map((f) => `/${f}`), '/cities/*'].map((r) => `${r}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('') + LAZY_END;
@@ -933,7 +934,7 @@ if (headers !== headersBefore) await put(headersUrl, headers);
 
 // ── The phone-number rules are asked for by their version (scripts/split-staff.mjs) ──────────────
 {
-  const pr = checkPhoneRulesVersion(raw, await readFile(new URL('../assets/phone-rules.json', import.meta.url), 'utf8'));
+  const pr = checkPhoneRulesVersion(whole, await readFile(new URL('../assets/phone-rules.json', import.meta.url), 'utf8'));
   if (pr) throw new Error(`build: ${pr}`);
 }
 

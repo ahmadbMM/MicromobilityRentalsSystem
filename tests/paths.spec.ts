@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // Every section and sub-view has its own address (owner, 2026-09-27): the staff sections are the
 // rail's words (/bookings, /sales, /website/bikes...), a sub-view is a second segment, the customer
@@ -29,7 +30,7 @@ test.describe('the three lists of addresses agree', () => {
   const read = (f: string) => readFileSync(resolve(__dirname, '..', f), 'utf8');
   const names = (src: string, re: RegExp) => { const m = src.match(re); if (!m) throw new Error('list not found'); return m[1].split('|').sort(); };
   test('router, middleware and service worker name the same sections', () => {
-    const app = read('app.src.html');
+    const app = appSrc();
     const staffPaths = [...app.match(/const STAFF_PATHS=\{([^}]+)\}/)![1].matchAll(/:'([a-z/-]+)'/g)].map((m) => m[1].split('/')[0]);
     const custPaths = [...app.match(/const CUST_PATHS=\{([^}]+)\}/)![1].matchAll(/:'([a-z-]+)'/g)].map((m) => m[1]);
     const signupPath = app.match(/const SIGNUP_PATH='([a-z-]+)'/)![1]; // Create account, a signed-out visitor's second page

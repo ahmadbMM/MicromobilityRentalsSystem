@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { stubSupabase, waitForSb } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 const pack = (c: string) => JSON.parse(readFileSync(resolve(__dirname, `../${c === 'ar' ? 'lang' : 'i18n'}/${c}.json`), 'utf8')) as Record<string, string>;
 
@@ -19,7 +20,7 @@ test.describe('bh14 m: head markup and translation packs @bh14', () => {
   });
 
   test('Arabic names Booth mode and Kiosk mode differently', () => {
-    const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8');
+    const src = appSrc();
     const ar = src.slice(src.indexOf('\nar:{'));
     const val = (k: string) => (ar.match(new RegExp(`[,{\\s]${k}:'([^']*)'`)) || [])[1] || '';
     const all = { setBooth: val('setBooth'), kioskEnter: val('kioskEnter') };

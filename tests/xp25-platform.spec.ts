@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import type { AddressInfo } from 'node:net';
 import { stubRealtime, stubSupabase, waitForSb } from './helpers/supabase';
 import { freshModule } from './helpers/fresh-module';
+import { appSrc } from './helpers/app-src';
 
 // The app opens once, each phone fetches the language it reads, and the big files go out tightly packed (25 December 2026).
 // The worker specs run a real one against a server that answers as the live site does: the page with NO ETag, and no two
@@ -215,7 +216,7 @@ test.describe('@platform the later pages\' words, one file per language', () => 
   test('every module, every language: the words put back are the ones the source holds', async ({ page }) => {
     test.slow();
     const cut = await cutter();
-    const mods = cut.lazyModules(readFileSync(join(ROOT, 'app.src.html'), 'utf8'));
+    const mods = cut.lazyModules(appSrc());
     expect(mods.length).toBeGreaterThan(17);
     // each module's top tables, whole and cut + filled, read in the page's own _mFill
     await stubSupabase(page, {});

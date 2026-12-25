@@ -6,10 +6,9 @@
 // check can read, fails the build.
 //
 // Usage: node scripts/check-confirm-class.mjs   (exit 1 on any offender); the build runs it too (build-html.mjs).
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
-import { mainScript, stripIncludes } from './split-staff.mjs';
+import { mainScript, stripIncludes, appSource, ownLines } from './split-staff.mjs';
 
 const NAMES = new Set(['confirmDialog', 'askConfirm']);
 
@@ -42,7 +41,7 @@ export function confirmClassOffenders(code) {
   return { calls, offenders: out };
 }
 
-/** Reads app.src.html and checks its main script; lines are app.src.html's own. */
+/** Checks the main script of the page's source (appSource(): the included files in place); lines are that text's. */
 export function checkConfirmClass(html) {
   const text = stripIncludes(html);
   const { code, open } = mainScript(text);
@@ -52,9 +51,9 @@ export function checkConfirmClass(html) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const r = checkConfirmClass(readFileSync(new URL('../app.src.html', import.meta.url), 'utf8'));
+  const r = checkConfirmClass(appSource());
   if (r.offenders.length) {
-    console.error(`check-confirm-class: ${r.offenders.length} confirmDialog/askConfirm call(s) name no confirmClass. Pass confirmClass:'btn-red' for a destructive ask, 'btn-primary' otherwise:\n${r.offenders.map((o) => `  app.src.html:${o.line} ${o.name}`).join('\n')}`);
+    console.error(`check-confirm-class: ${r.offenders.length} confirmDialog/askConfirm call(s) name no confirmClass. Pass confirmClass:'btn-red' for a destructive ask, 'btn-primary' otherwise:\n${ownLines(r.offenders.map((o) => `  app.src.html:${o.line} ${o.name}`).join('\n'))}`);
     process.exit(1);
   }
   console.log(`check-confirm-class: OK, ${r.calls} confirmDialog/askConfirm calls each name their confirm button's class`);

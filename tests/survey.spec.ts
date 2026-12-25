@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // Surveys (the user, 2026-12-07: "create a new survey section in the staff website to ask customers and all accounts to
 // fill them ... i want it to be featured the same way the new collection is featured and show a skippable pop up the
@@ -744,9 +745,9 @@ test.describe('@build surveys', () => {
     expect(read('scripts/assemble-dist.mjs')).toContain("'rider-survey.js'");
     expect(read('eslint.config.mjs')).toContain("'rider-survey.js'");
     expect(read('scripts/build-html.mjs')).toContain("const SVY_V=''");
-    expect(read('app.src.html')).toContain("const SVY_V=''");
+    expect(appSrc()).toContain("const SVY_V=''");
     expect(read('app.js')).toMatch(/const SVY_V="[0-9a-f]{10}"/);
-    const app = read('app.src.html');
+    const app = appSrc();
     expect(app).toContain('Survey answers: what you answer in a survey we invite you to');
     expect(app).toContain('<strong>Survey answers:</strong> kept 3 years');
     expect(app).toContain('إجابات الاستبيانات');

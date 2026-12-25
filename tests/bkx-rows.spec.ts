@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { stubSupabase, unlockStaff, waitForSb, staffReady } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // The Bookings round, the rows (the owner's picks, 2026-12-08; reports/Staff bookings enhancement 2026-12-08.md):
 //  7  a row's step forward keeps the green, a step back (Re-open, Customer showed, Restore) is a quiet outline
@@ -141,7 +142,7 @@ test.describe('@staff:bookings the Bookings round: rows', () => {
   });
 
   test('9: the progress line is written in all eleven languages', () => {
-    const src = readFileSync('app.src.html', 'utf8');
+    const src = appSrc();
     expect((src.match(/partyProgIn:'/g) || []).length).toBe(2); // en and ar
     for (const l of ['bn', 'es', 'fr', 'hi', 'ms', 'ne', 'pt', 'tl', 'ur']) {
       const v = JSON.parse(readFileSync(`i18n/${l}.json`, 'utf8')).partyProgIn as string;

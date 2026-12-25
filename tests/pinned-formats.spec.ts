@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { stubSupabase, waitForSb, loadStaffHalf } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // The eleven languages (UX round 2026-12-08): every date, time and number the app prints goes through one helper
 // family (_dtf, _fmtD, _fmtN) that pins the Gregorian calendar, Western digits, Riyadh's clock and a stated hour
@@ -64,12 +63,12 @@ test('the week starts on Sunday in every language, and no grid asks the locale',
     expect(sunday.toLowerCase().startsWith(first.toLowerCase().replace(/\.$/, '').slice(0, 2)), `${lang}: ${first} / ${sunday}`).toBe(true);
     expect(saturday.toLowerCase().startsWith(last.toLowerCase().replace(/\.$/, '').slice(0, 2)), `${lang}: ${last} / ${saturday}`).toBe(true);
   }
-  const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8');
+  const src = appSrc();
   expect(src).not.toMatch(/weekInfo|getWeekInfo|firstDay/);
 });
 
 test('no formatter is built outside the shared helper', () => {
-  const code = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
+  const code = appSrc().split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
   expect(code.match(/\.toLocale(Date|Time)String\(/g) || []).toEqual([]);
   expect((code.match(/new Intl\.DateTimeFormat\(/g) || []).length).toBe(1); // _dtf itself
   expect(code).not.toMatch(/en-CA/); // a day key is _ksaYmd's arithmetic, never a formatted date read back

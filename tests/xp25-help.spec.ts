@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'fs';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // Help when I arrive (card 64, 2026-12-25; migration 20261227200000): under Account > Riding a rider ticks the help they need
 // and says yes to our keeping it; staff see the mark on the account holder's own booking ahead, and a tap lists the ticks. It is
@@ -165,7 +166,7 @@ test.describe('@staff:queue help on arrival', () => {
     expect(await page.evaluate(`getQueue().filter(_snOf).map(e=>e.id)`)).toEqual(['q3', 'q4']);
     expect(await page.evaluate(`getQueue().filter(e=>_snChip(e,1)).map(e=>e.id)`)).toEqual(['q3', 'q4']);
     expect(await page.evaluate(`_snBellRows().map(e=>e.id).sort()`)).toEqual(['q3', 'q4']);
-    const src = readFileSync('app.src.html', 'utf8');
+    const src = appSrc();
     for (const f of ['printDaySheet', '_n6rPrintLead', 'printCommunityRoster', 'printSessionReport']) {
       const i = src.indexOf(`function ${f}(`), at = src.indexOf('_snChip(', i);
       expect(src.slice(at, at + 12), f).toBe('_snChip(e,1)');

@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { stubSupabase, waitForSb } from './helpers/supabase';
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { appSrc } from './helpers/app-src';
 
 // The owner's answers of 2026-12-25 to the questions left by the full review: six hours of Need help? and Report a bike
 // problem on a Saturday ride, heights from 80 cm on the account, passes for three more kinds, English for an Urdu reader
@@ -40,7 +39,7 @@ test.describe('@customer:bookings the owner\u2019s answers of 25 December', () =
 
   test('an Urdu reader reads the English of a text kept in Arabic and English', async ({ page }) => {
     // staff code, not on a rider's page: the source's own lines, run with the page's language
-    const src = readFileSync(join(__dirname, '../app.src.html'), 'utf8');
+    const src = appSrc();
     const line = (fn: string) => { const l = src.split('\n').find((x) => x.startsWith(`function ${fn}(`)); if (!l) throw new Error(fn); return l; };
     const names = (l: string) => page.evaluate(`(()=>{const S={lang:'${l}'};${['_mkArName', '_mksCatName', '_tgCfg', '_tgName'].map(line).join('\n')}
       return [_mkArName(),_mksCatName({name_ar:'\u062f',name_en:'Bikes'}),_tgName({name:'Banker',settings:{ar:'\u062f'}})];})()`);

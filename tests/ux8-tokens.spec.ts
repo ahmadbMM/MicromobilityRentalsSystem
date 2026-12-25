@@ -64,7 +64,8 @@ test.describe('the build checks', () => {
   test('the section check: no gap today, and a section left out of the palette, GS_AKA and the axe gate is named', () => {
     expect(execFileSync(process.execPath, ['scripts/check-staff-sections.mjs'], { encoding: 'utf8' })).toContain('check-staff-sections: 0 gap(s)');
     const gaps = JSON.parse(run('check-staff-sections.mjs', `import { readFileSync } from 'node:fs';
-      const src = readFileSync('app.src.html', 'utf8').replace('data-stab="settings"', 'data-stab="settings"></button><button data-stab="newsec"');
+      import { appSource } from './scripts/split-staff.mjs';
+      const src = appSource().replace('data-stab="settings"', 'data-stab="settings"></button><button data-stab="newsec"');
       const a11y = readFileSync('tests/a11y.spec.ts', 'utf8').replace("'results'] as const", "] as const");
       console.log(JSON.stringify(m.staffSectionGaps(src, a11y)))`)) as string[];
     expect(gaps).toEqual(expect.arrayContaining([

@@ -30,7 +30,7 @@
 // imports, so the checks guard the source even when nobody runs the build.
 import * as acorn from 'acorn';
 import { gzipSync } from 'node:zlib';
-import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 
 /** Functions the customer half calls into staff through. Add here when the build says so. */
 export const STAFF_ENTRY = [
@@ -1030,22 +1030,49 @@ export const riderWordClaims = (parts = RIDER_PARTS) => Object.entries(parts).fl
 
 const INCLUDE_RE = /<!--\s*include:\s*([^\s]+?)\s*-->/g;
 
+const ROOT = new URL('../', import.meta.url);
+/** The source as pieces, each with the file it was written in and the line it starts on there. */
+function includeSegments(text, root) {
+  const out = []; let last = 0, line = 1;
+  const page = (to) => { const t = text.slice(last, to); if (t) out.push({ file: 'app.src.html', line, text: t }); line += t.split('\n').length - 1; };
+  for (const m of text.matchAll(new RegExp(INCLUDE_RE.source, 'g'))) {
+    page(m.index);
+    last = m.index + m[0].length;
+    let body = readFileSync(new URL(m[1], root), 'utf8').replace(/^[ \t]*\/\/[ \t]*@ts-check[ \t]*$/m, ''); // without the dev-only type-check pragma
+    // a marker on a line of its own stands for the file's lines and no more: the file's last line break is the marker's
+    if (text[last] === '\n' && body.endsWith('\n')) body = body.slice(0, -1);
+    if (body) out.push({ file: m[1], line: 1, text: body });
+  }
+  page(text.length);
+  return out;
+}
+
 /**
  * Inlines the `<!--include:path-->` markers (paths relative to the repo root). Inlining, not ES
  * importing, keeps the app's single global scope, so handlers named by string keep working.
  */
-export async function resolveIncludes(text, root = new URL('../', import.meta.url)) {
-  const parts = [];
-  let last = 0, m;
-  const re = new RegExp(INCLUDE_RE.source, 'g');
-  while ((m = re.exec(text))) {
-    parts.push(text.slice(last, m.index));
-    const body = await readFile(new URL(m[1], root), 'utf8');
-    parts.push(body.replace(/^\s*\/\/\s*@ts-check\s*$/m, '')); // strip the dev-only type-check pragma
-    last = m.index + m[0].length;
+export function resolveIncludesSync(text, root = ROOT) {
+  return includeSegments(text, root).map((s) => s.text).join('');
+}
+export async function resolveIncludes(text, root = ROOT) { return resolveIncludesSync(text, root); }
+
+/**
+ * The whole app source as one text, the files under src/js/ in their places. Whatever reads the source for code (a check,
+ * a spec) reads this and not app.src.html alone, where a staff section kept in src/js/staff/ is only a marker (2026-12-28).
+ */
+export function appSource(root = ROOT) {
+  return resolveIncludesSync(readFileSync(new URL('app.src.html', root), 'utf8'), root);
+}
+
+/** A report on that whole text says `app.src.html:<line>`: the same report with the file and line each one was written on. */
+export function ownLines(report, root = ROOT) {
+  if (!/app\.src\.html:\d/.test(report)) return report;
+  const starts = []; let n = 1, fresh = true; // each piece's first whole line in the joined text
+  for (const s of includeSegments(readFileSync(new URL('app.src.html', root), 'utf8'), root)) {
+    starts.push({ at: fresh ? n : n + 1, file: s.file, line: fresh ? s.line : s.line + 1 });
+    n += s.text.split('\n').length - 1; fresh = s.text.endsWith('\n');
   }
-  parts.push(text.slice(last));
-  return parts.join('');
+  return report.replace(/app\.src\.html:(\d+)/g, (_, l) => { const p = starts.filter((x) => x.at <= +l).pop(); return `${p.file}:${+l - p.at + p.line}`; });
 }
 
 /** The files the `<!--include:path-->` markers pull in (paths relative to the repo root), in order. */

@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { freshModule } from './helpers/fresh-module';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // Race results (the user, 2026-12-01: "share race/competition results Like announce race arabia or victory lap results or
 // masafat maybe as an announcement when they enter the website or login and they can find it in other places too";
@@ -2545,7 +2546,7 @@ test.describe('@staff:results the rework: a race', () => {
   });
 
   test('a race opened does not take the report viewer\'s functions: no top-level name of staff-results.js is one the page has', async ({ page }) => {
-    const src = fs.readFileSync(path.join(__dirname, '..', 'staff-results.js'), 'utf8'), app = fs.readFileSync(path.join(__dirname, '..', 'app.src.html'), 'utf8');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'staff-results.js'), 'utf8'), app = appSrc();
     const names = [...src.matchAll(/^(?:async )?function (\w+)\(|^(?:const|let) (\w+) =/gm)].map((x) => x[1] || x[2]);
     expect(names.length).toBeGreaterThan(150);
     const own = new Set([...app.matchAll(/(?:^|[\s;{}])(?:async )?function ([\w$]+)\(/g)].map((x) => x[1]));

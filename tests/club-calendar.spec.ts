@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 import { freshModule } from './helpers/fresh-module';
+import { appSrc } from './helpers/app-src';
 
 // Club calendar (2026-11-18; the user picked "Club calendar: the Calendar row would also offer every upcoming Saturday ride
 // and featured session, not just the rider's own bookings. It uses the existing calendar address."). The Calendar pop-up
@@ -212,7 +213,7 @@ test('@customer:account the migration: a switch on the rider\'s own row, and whi
   expect(feed).toContain("'meet', case when b.held then null else nullif(btrim(a.sj->>'meet_url'), '') end");
   expect(feed).not.toMatch(/breakfast|\bs\.(price|capacity|spots)\b|\bq\.(name|email|phone|price)\b/);
   // FEAT_KINDS and the featurable kinds are the app's own
-  const app = readFileSync('app.src.html', 'utf8');
+  const app = appSrc();
   // ...and the KAUST Triathlon (20261122150000) restates the feed with the kind added to both lists, then the Tee Painting
   // Workshop (20261123150000)
   // ...and the T100 race (20261210120000), beside 'ktri' in the feed's lists

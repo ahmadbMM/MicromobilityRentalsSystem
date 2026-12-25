@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { appSrc } from './helpers/app-src';
 
 // The volunteer certificate's template: that the two served files are what certificate/ builds, and
 // that the approved design still behaves on the three records in certificate/sample-data.json
@@ -229,7 +230,7 @@ test('the migration says what it promises, and leaves the certificates that exis
 
 test('the wording by gender says the same thing in the database and in the app', () => {
   const sql = read('supabase/migrations/20261108220000_volunteer_cert_template.sql');
-  const app = read('app.src.html');
+  const app = appSrc();
   // _vol_cert_words in the migration is what every issued certificate carries; VC_WORDS in the app
   // prefills the form staff write one with, and prints a row from before the words were stored.
   // The volunteer portal has the third copy (CERT_WORDS in apps/volunteers/src/client/main.ts),

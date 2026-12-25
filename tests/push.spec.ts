@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // Waitlist promotion reached the rider only if a staffer noticed a 25-second banner and
 // opened WhatsApp. These cover the client half of the push path. The sending half lives in
@@ -45,7 +46,7 @@ test.describe('the service worker can show what it is sent', () => {
 
 test.describe('promotion tells the rider', () => {
   test('both promotion paths notify the booking owner', async () => {
-    const src = await readFile(resolve(__dirname, '../app.src.html'), 'utf8');
+    const src = appSrc();
     const calls = src.match(/pushNotify\(e\.customerId/g) || [];
     // _autoPromoteOldestWaitlist() — the only promotion left, and the one that most needs a
     // push, since it fires when a spot frees with nobody watching the staff screen. (The manual
@@ -60,7 +61,7 @@ test.describe('promotion tells the rider', () => {
   });
 
   test('a push failure can never block the booth', async () => {
-    const src = await readFile(resolve(__dirname, '../app.src.html'), 'utf8');
+    const src = appSrc();
     const fn = src.slice(src.indexOf('async function pushNotify('));
     const body = fn.slice(0, fn.indexOf('\n}\n'));
     expect(body).toContain('try{');

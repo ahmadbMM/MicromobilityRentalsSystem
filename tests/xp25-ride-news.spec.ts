@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
+import { appSrc } from './helpers/app-src';
 
 // The shared pieces of "what changed on a ride", "Are you still coming?" and "When will you come?" (20261227145000): the new
 // columns, the ask time and the offered times, the calls the riders' and staff's screens use, the one queue of pop-ups, the settings.
@@ -261,7 +262,7 @@ test.describe('@staff:settings who is coming', () => {
 
   test('riders read the three public settings from the same list as the database', async () => {
     const sql = readFileSync(resolve(__dirname, '../supabase/migrations/20261227145000_xp25_ride_news.sql'), 'utf8');
-    const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8');
+    const src = appSrc();
     expect(sql).toContain(`'vat_no','ask_min','come_last','saved_riders'];`);
     expect(src).toMatch(/const BIZ_PUB_KEYS=\[[^\]]*'ask_min','come_last','saved_riders'[^\]]*\]/);
     for (const k of ['calloff', 'calloff:why', 'calloff:bk', 'newdate', 'changes', 'rideon', 'rideon:n', 'rideon:d', 'appr', 'apprno', 'commyes', 'commno', 'kind:off_wind', 'kind:off_venue'])

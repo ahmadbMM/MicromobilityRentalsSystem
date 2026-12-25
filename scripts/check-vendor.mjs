@@ -8,10 +8,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { appSource } from './split-staff.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), dir = join(root, 'vendor');
 const list = JSON.parse(readFileSync(join(root, 'scripts', 'vendor-versions.json'), 'utf8')).files;
-const app = readFileSync(join(root, 'app.src.html'), 'utf8');
+const app = appSource();
 const onDisk = readdirSync(dir, { recursive: true }).map(String).filter((f) => !/(^|[\\/])\./.test(f) && statSync(join(dir, f)).isFile());
 const bad = [];
 for (const f of onDisk) if (!list[f]) bad.push(`vendor/${f} is not in scripts/vendor-versions.json`);

@@ -26,7 +26,8 @@ import { execFileSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { appSource } from './split-staff.mjs';
 
 export const PROD_REF = 'qpffkzmsfyilicwcsszz';
 export const STAGING_REF = 'jkfhiszcnuvoftvkzaye';
@@ -146,7 +147,7 @@ async function main() {
     try { const t = await readFile(p, 'utf8'); const s = rewriteEscapedHosts(t); if (s !== t) await writeFile(p, s); } catch { /* not copied */ }
   }
   const appPath = join(work, 'app.src.html');
-  await writeFile(appPath, rewriteApp(await readFile(appPath, 'utf8'), { key, origin }));
+  await writeFile(appPath, rewriteApp(appSource(pathToFileURL(work + sep)), { key, origin }));
   const cfgPath = join(work, 'site.config.json');
   const cfg = JSON.parse(await readFile(cfgPath, 'utf8'));
   cfg.origin = origin; cfg.formerOrigins = [];

@@ -10,5 +10,6 @@
     "checkJs": true,
     "types": ["node"]
   },
-  "include": ["tests/**/*.ts", "src/**/*.js", "src/**/*.d.ts", "visual/**/*.ts", "playwright.visual.config.ts"]
+  "include": ["tests/**/*.ts", "src/**/*.js", "src/**/*.d.ts", "visual/**/*.ts", "playwright.visual.config.ts"],
+  "exclude": ["node_modules", "src/js/staff"]
 }

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows } from './helpers/supabase';
 import { readFileSync } from 'node:fs';
+import { appSrc } from './helpers/app-src';
 
 // The Blood Donation event (the owner, 2026-10-13; moved 2026-11-03 to Thursday 5 November, 17:00-23:00): open to
 // everyone, no bikes. The hosts' logos and the poster's short rules on the card, the whole poster in Arabic and English
@@ -57,7 +58,7 @@ test.describe('Blood Donation event', () => {
   test('the poster file says the same in both languages, and the step never asks for an ID number', async () => {
     const d = JSON.parse(readFileSync('assets/blood-info.json', 'utf8'));
     expect(d.ar.sections.map((s: { i?: string[] }) => (s.i || []).length)).toEqual(d.en.sections.map((s: { i?: string[] }) => (s.i || []).length));
-    const src = readFileSync('app.src.html', 'utf8');
+    const src = appSrc();
     const step = src.slice(src.indexOf('function _bldPanelHtml'), src.indexOf('function _bldRetry'));
     expect(step).not.toMatch(/national_id|nationalId/);
   });

@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Linter } from 'eslint';
 import * as acorn from 'acorn';
-import { mainScript, resolveIncludes } from './split-staff.mjs';
+import { mainScript, appSource, ownLines } from './split-staff.mjs';
 import { FILES } from './assemble-dist.mjs';
 
 const BROWSER = `document window self globalThis navigator location history screen localStorage sessionStorage indexedDB caches crypto performance console
@@ -54,12 +54,11 @@ export function findings(code, known = []) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = new URL('../', import.meta.url);
-  const html = await resolveIncludes(readFileSync(new URL('app.src.html', root), 'utf8'));
+  const html = appSource(root);
   const { code, open } = mainScript(html);
   const names = topLevelNames(code), bad = [];
   const page = html.split('\n'), first = html.slice(0, open).split('\n').length - 1;
-  // The line is shown with its text: an include (src/js/) moves the lines after it, so the number alone would be off.
-  for (const f of findings(code)) bad.push(`app.src.html, near line ${f.line + first}: ${f.message}  ${(page[f.line + first - 1] || '').trim().slice(0, 140)}`);
+  for (const f of findings(code)) bad.push(`${ownLines(`app.src.html:${f.line + first}`)} ${f.message}  ${(page[f.line + first - 1] || '').trim().slice(0, 140)}`);
   const modules = FILES.filter((f) => f.endsWith('.js') && !GENERATED.has(f));
   const text = Object.fromEntries(modules.map((m) => [m, readFileSync(new URL(m, root), 'utf8')]));
   const all = names.concat(...modules.map((m) => topLevelNames(text[m]))); // a module may use another's names (member-ask.js on member-hub.js)

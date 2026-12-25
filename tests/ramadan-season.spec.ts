@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
 import { hubPart } from './helpers/hub';
+import { appSrc } from './helpers/app-src';
 
 // The Ramadan season (2026-11-18; the user picked "Ramadan season (about 8 Feb to 8 Mar 2027): a Ramadan challenge from the
 // existing template, a season badge, an Eid ride and a Ramadan look for the tab"). Migration 20261118210900 seeds the two
@@ -277,7 +278,7 @@ test('@customer:members the migration: two seeded challenges from hub_ramadan, t
   expect(code).toContain("('bd_ramadan_2027', 'ramadan_2027', 'crescent', 'blue', 'Ramadan 2027', 'رمضان 2027',");
   expect(code).toContain("('bd_eid_2027', 'eid_2027', 'lantern', 'gold', 'Eid 2027', 'عيد 2027',");
   // the Ramadan challenge is the staff template's own words and target, dated from hub_ramadan's 2027 row
-  const tpl = readFileSync('app.src.html', 'utf8').match(/\{id:'ramadan',season:1,kind:'challenge',scope:'community',target:\(\)=>(\d+),en:\(\)=>'([^']+)',ar:\(\)=>'([^']+)'/);
+  const tpl = appSrc().match(/\{id:'ramadan',season:1,kind:'challenge',scope:'community',target:\(\)=>(\d+),en:\(\)=>'([^']+)',ar:\(\)=>'([^']+)'/);
   expect(tpl).not.toBeNull();
   expect(code).toContain(`'goal_ramadan_2027', 'challenge', '${tpl![2]}', '${tpl![3]}', 'community', ${tpl![1]},`);
   expect(code).toContain("(select starts_on from public.hub_ramadan where year = 2027)");
