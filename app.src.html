@@ -3839,7 +3839,7 @@ function _fetchT(input,init){
 // narrows the lane to two and holds the background reloads (_sbCooling: 5 s, then 10, 20, 40, 60) instead of
 // piling more on; a fast clean answer eases it again.
 const SB_LANE=4,SB_LANE_TIGHT=2,SB_SLOW_MS=8000;
-const _SB_FIRST=new Set(['queue_entries','queue_public','sessions','bikes','desk_waitlist','staff','site_content','ride_prices','list_sessions','my_bookings','customer_profile','customer_token_ok','community_member']);
+const _SB_FIRST=new Set(['queue_entries','queue_public','sessions','sessions_public','my_gated_sessions','bikes','desk_waitlist','staff','site_content','ride_prices','list_sessions','my_bookings','customer_profile','customer_token_ok','community_member']);
 let _sbLaneOut=0,_sbStrainN=0,_sbCoolUntil=0;
 const _sbLaneQ=[[],[]],_sbSame=new Map();
 function _sbCooling(){return Date.now()<_sbCoolUntil;}
@@ -3875,7 +3875,7 @@ function _sbLaneRun(pri,own,run){
 //    the merch drop, the survey) is asked of this site's own /api/pub, which keeps the database's answer in
 //    Cloudflare's cache for a few seconds (functions/api/pub.js). Only on the live address (PUB_SITE; cq_edge '1' /
 //    '0' in localStorage turns it on or off for a test), only for a request sent with the public key, and never for
-//    the three that change by the minute (_PUB_LIVE) within PUB_HOLD_MS of this page saving something or hearing of
+//    the ones that change by the minute (_PUB_LIVE) within PUB_HOLD_MS of this page saving something or hearing of
 //    a change: a rider never reads an answer older than their own booking. Anything but that function's own clean
 //    answer and the read goes to the database as before; three in a row and the page stops trying for five minutes.
 // 2. A rider's own reads (their rides, profile, wallet, lockers, badges and the rest: _BATCH_RPC) that are asked
@@ -3885,9 +3885,9 @@ function _sbLaneRun(pri,own,run){
 //    here and in the function, are the same; tests/rider-read-batch.spec.ts holds them together. Only a function
 //    that reads goes in them (_READ_RPC).
 const _PUB_GET=new Set(['bikes','inventory','queue_public','ride_prices','site_content']);
-const _PUB_RPC=new Set(['merch_public','survey_public','saturday_link_only','xp_kind_ratings','public_rider_score','badge_weeks','badge_catalog']);
-const _PUB_LIVE=new Set(['bikes','inventory','queue_public']);
-// Saves that change nothing those three show (last-seen stamps, the funnel, the error log): they do not hold the cache off
+const _PUB_RPC=new Set(['sessions_public','merch_public','survey_public','saturday_link_only','xp_kind_ratings','public_rider_score','badge_weeks','badge_catalog']);
+const _PUB_LIVE=new Set(['bikes','inventory','queue_public','sessions_public']);
+// Saves that change nothing those show (last-seen stamps, the funnel, the error log): they do not hold the cache off
 const _PUB_QUIET=new Set(['customer_seen','reserve_funnel_add','hub_pulse','error_log','customer_consents','customer_referral','customer_blood_rewards','customer_race_seen','result_open']);
 const PUB_HOLD_MS=8000,PUB_MS=8000,PUB_OFF_MS=300000,PUB_SITE='__SITE_ORIGIN__';
 let _pubHoldUntil=0,_pubFails=0,_pubOffUntil=0;
@@ -3903,7 +3903,7 @@ function _pubPath(name,m,rpc,url,init){
   if(Date.now()<_pubOffUntil||!_pubOn())return '';
   let path;
   if(rpc){
-    if(!_PUB_RPC.has(name)||/[?#]/.test(url))return '';
+    if(!_PUB_RPC.has(name)||/[?#]/.test(url)||(_PUB_LIVE.has(name)&&Date.now()<_pubHoldUntil))return '';
     const b=String((init&&init.body)||'{}').trim();
     if(b!=='{}'&&b!=='')return '';
     path='rpc/'+name;
@@ -5180,6 +5180,21 @@ async function _queueFetch(windowed,days){
   const mineErr=(mine&&mine.error&&!_rpcAbsent(mine.error))?mine.error:null;
   return{data:[...mineRows,...((pub&&pub.data)||[]).filter(r=>!mineIds.has(r.id))],error:(pub&&pub.error)||mineErr};
 }
+// The rider's list of sessions in two halves (perf-egress-13, 2026-12-25), on the live address only: sessions_public, the
+// nights every visitor may see from yesterday on, from the site's cache (/api/pub), and my_gated_sessions, asked with the
+// rider's own token and never cached: the nights behind a tag they hold and the nights they have booked, older ones too.
+// The rider's half is laid over the other. null = ask list_sessions as before: another address, a change a moment ago, a
+// database without the two, or a half that did not come.
+let _sessOne=false; // this database has no halves
+async function _sessSplit(cust){
+  if(_sessOne||!_pubOn()||Date.now()<_pubHoldUntil||Date.now()<_pubOffUntil)return null;
+  const ask=(f,a)=>Promise.resolve(sb.rpc(f,a)).then(x=>x,e=>({error:e||{message:'failed'}}));
+  const [p,m]=await Promise.all([ask('sessions_public'),cust&&cust.id&&cust.session_token?ask('my_gated_sessions',{p_id:cust.id,p_token:cust.session_token}):{data:[]}]);
+  if([p,m].some(x=>x.error&&_rpcAbsent(x.error)))_sessOne=true;
+  if(p.error||m.error||!Array.isArray(p.data)||!Array.isArray(m.data))return null;
+  const by=new Map(p.data.map(s=>[s.id,s]));m.data.forEach(s=>by.set(s.id,s));
+  return{data:[...by.values()].sort((a,b)=>_cmpS(a.session_date,b.session_date)||_cmpS(a.id,b.id)),error:null};
+}
 // Sessions. Staff read the table directly (their RLS policy returns everything, incl.
 // private events). Customers go through list_sessions(), the only route that can return a
 // tag-gated event — a direct select can't see one, so nothing leaks if this is bypassed.
@@ -5203,8 +5218,8 @@ async function _sessionsFetch(since){
     const cut=_ksaYmd(Date.now()-864e5),own=_sessOwnIds(cut);
     const flt=own?`session_date.gte.${cut},session_date.is.null${own.length?`,id.in.(${own.join(',')})`:''}`:'';
     const sd=flt?_satDatesRead():null; // beside it, for the Saturday ride's number: the past Saturdays are not in this answer
-    let r;
-    try{r=await _pagedAll(()=>{let q=sb.rpc('list_sessions',{p_id:(cust&&cust.id)||null,p_token:(cust&&cust.session_token)||null});if(flt)q=q.or(flt);return q.order('session_date').order('id');});}
+    let r=flt?await _sessSplit(cust):null;
+    if(!r)try{r=await _pagedAll(()=>{let q=sb.rpc('list_sessions',{p_id:(cust&&cust.id)||null,p_token:(cust&&cust.session_token)||null});if(flt)q=q.or(flt);return q.order('session_date').order('id');});}
     catch(e){return{data:null,error:e};}
     if(flt&&!r.error&&Array.isArray(r.data))_sessWin=cut;
     if(!r.error&&Array.isArray(r.data)){_placesAsk(r.data);_sessWhole=!flt;if(sd)await sd;return{data:r.data,error:null};}

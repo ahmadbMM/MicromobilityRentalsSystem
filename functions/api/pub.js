@@ -3,7 +3,7 @@
 //
 // On 5, 6 and 8 December the database stalled when 100 to 160 riders opened the booking app within the hour. About a
 // quarter of what their pages asked was the same for all of them: the bikes, the prices, the site's texts, the stock,
-// the places taken, the merch drop, the survey. Each of those now reaches the database once per few seconds however
+// the places taken, the sessions open to all, the merch drop, the survey. Each of those now reaches the database once per few seconds however
 // many phones ask: the page (_pubTry in app.src.html) sends them here, and this function keeps the database's answer
 // in the cache of the data centre for a short time.
 //
@@ -16,7 +16,7 @@
 // makes. Anything but a clean answer from the database (and any request this does not know) is answered without the
 // x-pub header, and the page then asks the database itself, so a refusal or an error reaches the rider as before.
 //
-// Seconds each answer is kept. The page does not come here for the first three for a few seconds after it saved
+// Seconds each answer is kept. The page does not come here for the first three and the sessions for a few seconds after it saved
 // something or heard of a change (PUB_HOLD_MS there is the longest of them), counted again from the moment the save is
 // answered, so an answer cached while the save was on its way has run out before the hold does, and a rider never reads
 // an answer older than their own booking.
@@ -24,6 +24,7 @@ const TABLES = { bikes: 8, inventory: 8, queue_public: 8, ride_prices: 60, site_
 // A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
 const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 const RPCS = {
+  sessions_public: 8, // the nights every visitor may see; the ones behind a tag are my_gated_sessions, which never comes here
   merch_public: 60, survey_public: 60, saturday_link_only: 30, xp_kind_ratings: 60, public_rider_score: 60,
   badge_weeks: 60, badge_catalog: 60,
 };

@@ -18,6 +18,9 @@ export type FailWrite = {
 
 /** RPCs a spec must opt into: see the stub's answer for them below. */
 const NOT_YET_IN_DB = new Set(['customer_set_height', 'customer_set_birth_nat',
+  // the rider round of 2026-12-25 (20261228110000, 20261228120000): tests/web26-*.spec.ts answer these by name
+  'sessions_public', 'my_gated_sessions', 'calendar_opens_set', 'customer_ride_albums', 'staff_session_album', 'customer_my_export',
+  'customer_waiver_link', 'waiver_open', 'waiver_accept', 'staff_waiver_accepts', 'customer_give_place', 'customer_given_places', 'customer_take_place',
   // a waitlist reorder in one call (full review 2026-12-22): the page writes row by row without these
   'staff_desk_wl_reorder', 'staff_wl_reorder',
   // The learn-to-ride ladder (20261114082100): without it the staff can tick nothing; tests/learn-ladder.spec.ts stubs
