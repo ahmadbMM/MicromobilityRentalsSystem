@@ -28,19 +28,19 @@
     "deploy:now": "bash scripts/deploy-now.sh"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.19.0",
-    "acorn": "^8.17.0",
+    "acorn": "^8.19.2",
     "clean-css": "^5.3.3",
-    "esbuild": "^0.27.7",
-    "eslint": "^10.11.0",
-    "fflate": "^0.8.3",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "fflate": "^0.8.4",
     "html-minifier-terser": "^7.2.0",
-    "prettier": "^3.9.9",
-    "terser": "^5.48.0",
+    "prettier": "^3.10.3",
+    "terser": "^5.51.4",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.70.1"
+    "typescript-eslint": "^8.76.0"
   }
 }

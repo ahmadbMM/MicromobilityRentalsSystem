@@ -325,6 +325,10 @@ The rail, Ctrl K, the bell, the Dashboard, unsaved-work guards and confirm butto
   Lockers, Badge requests, Volunteers, Store, Payments added), `officeFixtures()` with ~20 rows per office list, and the
   account window, Team access card, palette (with results) and bell as dialogs. Contrast fixed: the picked session card's
   green and muted inks, the Sessions layout button, the Inventory out-of-service line, the out-of-service locker's line.
+- **A control's name says the words on it** (WCAG 2.5.3, `label-content-name-mismatch`, on by default since axe-core 4.14,
+  2026-12-25): an `aria-label` starts with the visible text and adds to it ("Change · Bike and height: Lina"), or the extra words
+  are an `.sr-only` span inside the button, or a `title` (read as its description; the roster's Owing chip). An amount in a label is
+  `_money(n,_NOISO)`: without it the `<bdi>` tag is read out.
 - **24px hit areas** (WCAG 2.5.8): grow a small text button's hit area with padding and give the room back with the same
   negative margin (inline boxes: padding alone), so nothing moves: `.q-sort-btn`, `.ss-th-btn`, `.ss-link`,
   `.bk-attn-link`, `.bdr-who`, `.ca-link`, `.hist-name`. Table checkboxes (16-22px) are left to the spacing exception.
