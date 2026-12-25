@@ -25,8 +25,8 @@ async function captureRpc(page: Page, fn: string, result: unknown) {
 test('sign-in is a form a password manager can read', async ({ page }) => {
   await boot(page);
   const a = await page.evaluate(`(()=>{const f=document.getElementById('auth-form'),i=document.getElementById('a-identifier'),p=document.getElementById('a-pwd'),b=f.querySelector('.auth-submit');
-    return {tag:f.tagName,nov:f.noValidate,iform:i.form===f,auto:i.autocomplete,mode:i.inputMode,type:i.type,req:i.required,areq:i.getAttribute('aria-required'),hint:i.enterKeyHint,
-      pauto:p.autocomplete,phint:p.enterKeyHint,preq:p.required,btn:b.type,others:[...f.querySelectorAll('button')].filter(x=>x!==b).every(x=>x.type==='button')};})()`);
+    return {tag:f.tagName,nov:f.noValidate,iform:i.form===f,auto:i.autocomplete,mode:i.inputMode,type:i.type,req:i.required,areq:i.getAttribute('aria-required'),hint:i.getAttribute('enterkeyhint'),
+      pauto:p.autocomplete,phint:p.getAttribute('enterkeyhint'),preq:p.required,btn:b.type,others:[...f.querySelectorAll('button')].filter(x=>x!==b).every(x=>x.type==='button')};})()`);
   expect(a).toEqual({ tag: 'FORM', nov: true, iform: true, auto: 'username', mode: 'email', type: 'text', req: true, areq: 'true', hint: 'next',
     pauto: 'current-password', phint: 'go', preq: true, btn: 'submit', others: true });
 });
@@ -104,7 +104,7 @@ test('create account: a form with the Next chain and Done on the last box', asyn
     return {tag:f.tagName,btn:f.querySelector('.auth-submit').type,
       auto:['a-first','a-last','a-email','a-phone','a-pwd'].map(i=>g(i).autocomplete),
       req:['a-first','a-last','a-email','a-phone','a-pwd','a-height','su-em-name','su-em-phone','su-em-rel'].every(i=>g(i).required&&g(i).getAttribute('aria-required')==='true'),
-      hints:['a-first','a-last','a-email','a-phone','a-pwd','a-height','su-em-name','su-em-phone'].map(i=>g(i).enterKeyHint)};})()`);
+      hints:['a-first','a-last','a-email','a-phone','a-pwd','a-height','su-em-name','su-em-phone'].map(i=>g(i).getAttribute('enterkeyhint'))};})()`);
   expect(a).toEqual({ tag: 'FORM', btn: 'submit', auto: ['given-name', 'family-name', 'email', 'tel', 'new-password'], req: true,
     hints: ['next', 'next', 'next', 'next', 'next', 'next', 'next', 'done'] });
   const order = ['a-first', 'a-last', 'a-email', 'a-phone', 'a-pwd', 'a-height', 'su-em-name', 'su-em-phone'];
@@ -115,7 +115,7 @@ test('create account: a form with the Next chain and Done on the last box', asyn
   }
   await expect(page.locator('.field-err')).toHaveCount(0);       // Next never sent the form
   await page.evaluate('_suEm2Open()');
-  expect(await page.evaluate(`['su-em-phone','su-em2-phone'].map(i=>document.getElementById(i).enterKeyHint)`)).toEqual(['next', 'done']);
+  expect(await page.evaluate(`['su-em-phone','su-em2-phone'].map(i=>document.getElementById(i).getAttribute('enterkeyhint'))`)).toEqual(['next', 'done']);
 });
 
 test('create account: every mistake shows at once beside its box, the first one focused, no toast', async ({ page }) => {

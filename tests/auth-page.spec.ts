@@ -205,7 +205,8 @@ test.describe('No Google or Apple sign-in', () => {
 test('the auth modal renders every mode in Arabic with zero console errors', async ({ page }) => {
   const errs: string[] = [];
   page.on('pageerror', (e) => errs.push(String(e)));
-  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  // WebKit's own two lines: a viewport key only Chrome knows, and the preconnect its proxy (playwright.config.ts) keeps from the network
+  page.on('console', (m) => { if (m.type() === 'error' && !/^Viewport argument key "interactive-widget"|^Failed to preconnect to /.test(m.text())) errs.push(m.text()); });
   await stubSupabase(page);
   await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
   await page.goto('/');
