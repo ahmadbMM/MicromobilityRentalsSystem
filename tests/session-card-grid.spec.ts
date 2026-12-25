@@ -30,6 +30,8 @@ const community = [
   comm('2099-01-24', 'saturday', 'Saturday Social Ride', '06:30 - 07:00'),
 ];
 
+test.use({ timezoneId: 'Europe/London' }); // the taller case: the hours name their zone, and every row is still one size
+
 /** Geometry of every card in the picker, rounded to the pixel. */
 async function cards(page: import('@playwright/test').Page) {
   return page.locator('.session-cards-grid').first().evaluate((g) =>

@@ -36,7 +36,7 @@ const scan = async (page: Page) => {
 };
 
 test.describe('the page', () => {
-  test.use({ bypassCSP: false });
+  test.use({ bypassCSP: false, timezoneId: 'Asia/Riyadh' }); // on another clock the hours say Riyadh time (web26-zone.spec.ts)
 
   test('one rider\'s ticket: name, ride, day, time, number, where, and nothing of the code outside one POST', async ({ context, page }) => {
     const urls: string[] = [], bad: string[] = [];

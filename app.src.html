@@ -7097,6 +7097,8 @@ function sessionTimeZ(s){
   const x=sessionTime(s),d=new Date(String((s&&(s.session_date||s.id))||'').slice(0,10)+'T12:00:00+03:00');
   return /\d/.test(x)&&(isNaN(d)?new Date():d).getTimezoneOffset()!==-180?t('tzRiyadh').replace('{0}',x):x;
 }
+// On a booking row the zone stands under the hours, so every row is as tall as the next however long its hours are.
+function _cardTime(s){const x=sessionTime(s);return _ltrH(x)+(sessionTimeZ(s)===x?'':` <span class="sess-card-tz">${esc(t('tzRiyadh').replace('{0}','').replace(/^[\s,،（]+|）$/g,''))}</span>`);}
 // One session as allSessions() draws it, through the index (2026-10-09): allSessions().find() copied every
 // session to find one, and the desk asked it ~130 times over.
 function _sessDisp(id){const x=_sessGet(id);return x?{...x,display:shortDate(x.session_date||x.id)}:undefined;}
@@ -25744,7 +25746,7 @@ function renderRegister(){
         if(_sessFb(s)){const _h=_heldHtml(s),_nx=_h?null:_nextFree(s),_nb=_h||_nx?null:_nextFree(s,1),_go=_nx?`<button type="button" class="orm-btn sess-fbk-go" data-on-click="${_on('_dateGo',_nx.id)}">${_cuIc('cal',16)}<span>${esc(_bookOnTxt(_nx))}</span></button>`:_nb?_ormBtn(_nb):'';return`<div class="sess-wrap${_dt||_go?' has-about':''}${_go?' has-orm':''}"><div class="sess-card sess-card-fbk ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
           ${_kick()}
           <span class="sess-card-head">
-            <span class="sess-card-time">${_ltrH(sessionTimeZ(s))}</span></span>
+            <span class="sess-card-time">${_cardTime(s)}</span></span>
           <span class="sess-card-sub"><span class="sess-card-meta">${_h}</span>${_h?'':`<span class="sess-card-spots spots-red">${t('sessFbk')}</span>`}</span>
           ${_moMark(s)}${_h||_nx?'':`<span class="sess-card-bf sess-card-reveal sess-fbk-l">${_cuIc('cal',13)}<bdi>${esc(_fbkNextTxt(s))}</bdi></span>`}${_kindArt(s,'sess-motif')}</div>${_dt}${_go}</div>`;}
         const _soon=_bwOpensText(s),_mfw=_soon&&_bwOpensOn(s).mf; // members book first: said as such, and when everyone may under it (20261118210800)
@@ -25752,7 +25754,7 @@ function renderRegister(){
         if(_soon)return`<div class="sess-wrap${_dt||_ob?' has-about':''}${_ob?' has-orm':''}"><div class="sess-card sess-card-soon${_mfw?' sess-card-mf':''} ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
           ${_kick()}
           <span class="sess-card-head">
-            <span class="sess-card-time">${_ltrH(sessionTimeZ(s))}</span></span>
+            <span class="sess-card-time">${_cardTime(s)}</span></span>
           <span class="sess-card-sub"><span class="sess-card-meta">${_heldHtml(s)}</span>${_mfw?`<span class="sess-card-spots spots-soon">${_cuIc('lock',13)}<bdi>${esc(t('mfStatus'))}</bdi></span>`:`<span class="sess-card-spots spots-soon">${_cuIc('clock',13)}<bdi data-bw="${esc(s.id)}">${esc(_soon)}</bdi></span>`}</span>
           ${_moMark(s)}${_mfw?`<span class="sess-card-bf sess-card-reveal sess-mf-l">${_cuIc('clock',13)}<bdi data-bw="${esc(s.id)}">${esc(_soon)}</bdi></span>`:''}${_kindArt(s,'sess-motif')}</div>${_dt}${_ob}</div>`;
         const sel=_md?S._mdt.includes(s.id):S.selSession===s.id,_mdX=_md&&!sel&&!(_mdtOk(s)&&S._mdt.length<MDT_MAX); // a date that cannot be ticked now, or past the eight
@@ -25789,7 +25791,7 @@ function renderRegister(){
         return`<div class="sess-wrap${_dt?' has-about sess-wrap-ie':''}"><button type="button" id="sc-${esc(s.id)}" role="${_md?'checkbox':'radio'}" class="sess-card ${_evClass(s)}${sel?' sess-selected':''}${_c?' sess-card-comm':''}${_rej?' sess-card-rej':''}${_dw?' sess-card-near':''}${S._tickFor===s.id?' sess-just':''}${_mdX?' sess-card-off':''}" aria-checked="${sel?'true':'false'}"${_mdX?' aria-disabled="true"':''} tabindex="${(_md?_mdF===s.id:sel||(!S.selSession&&_first===s.id))?'0':'-1'}"${_c?'':` aria-labelledby="nd-${esc(l[0].id)} sc-${esc(s.id)}"`} data-on-click="${_on(_md?'_mdtTick':'selectSessCard',s.id)}">
           ${_kick(_c&&_partnerHtml(s,'sess-partner')+_tk)}
           <span class="sess-card-head">
-            <span class="sess-card-time">${_ltrH(sessionTimeZ(s))}</span>${_c?'':_st+_tk}
+            <span class="sess-card-time">${_cardTime(s)}</span>${_c?'':_st+_tk}
           </span>
           ${_meta.length||_c&&(_dt||_st)?`<span class="sess-card-sub"><span class="sess-card-meta">${_meta.map(x=>`<bdi>${_sarA(esc(x))}</bdi>`).join(' &middot; ')}</span>${_c?_st:''}</span>`:''}
           ${_moMark(s)}${_spotSaid(s)?`<span class="sess-card-bf sess-card-reveal">${_cuIc('clock',13)}<bdi>${esc(_revealLine(s))}</bdi></span>`:_bfAt(s)?`<span class="sess-card-bf">${_cuIc('cup',13)}<bdi>${esc(_bfAt(s))}</bdi></span>`:''}
