@@ -10816,10 +10816,27 @@ body:not(.view-staff) .pv-t td:not(:first-child)::before{font-size:var(--fs-12);
 body:not(.view-staff) .addon-check{border-color:var(--line-3);}
 /* the wide screen's section strip: a soft segmented control, not flat tabs on a hairline */
 @media(min-width:768px){
-  body:not(.view-staff) #customer-tab-nav{width:fit-content;max-width:calc(100% - 32px);margin:14px auto 0;padding:4px;gap:2px;border:0;border-radius:var(--r-pill);background:var(--card-3);overflow:visible;}
+  body:not(.view-staff) #customer-tab-nav{width:fit-content;margin:0;padding:4px;gap:2px;border:0;border-radius:var(--r-pill);background:var(--card-3);overflow:visible;}
   body:not(.view-staff) #customer-tab-nav .tab-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:var(--r-pill);color:var(--ink-2);font-size:var(--fs-15);font-weight:500;}
   body:not(.view-staff) #customer-tab-nav .tab-btn:hover{color:var(--ink);}
   body:not(.view-staff) #customer-tab-nav .tab-btn.active{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--pl-1);}
+}
+/* The sections sit in the top bar itself (the user, 2026-12-25), centred between the logo and the account while both sides
+   leave room, closer to the logo when they do not. The bar gives way in steps: the email, then the name, then the ticket
+   icon (Bookings is beside it) and the space round each word. */
+@media(min-width:768px){
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);}
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar .topbar-logo{justify-self:start;}
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar .chrome-tb-end{justify-self:end;}
+  body:not(.view-staff) #topbar :is(.cust-topbar-name,.cust-topbar-email){display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
+@media(min-width:768px) and (max-width:1279px){
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar .cust-topbar-email{display:none;}
+}
+@media(min-width:768px) and (max-width:1099px){
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar :is(.chrome-av-txt,.chrome-rides){display:none;}
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar{padding-inline:16px;}
+  body:not(.view-staff) #customer-tab-nav .tab-btn{padding:0 12px;}
 }
 /* ── The review's add-ons fold behind their title row and the waiver's words open from theirs (2026-11-09) ── */
 body:not(.view-staff) #tab-register .cu-fold-h{margin-bottom:0;}

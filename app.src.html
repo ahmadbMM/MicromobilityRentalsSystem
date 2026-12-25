@@ -287,6 +287,13 @@ window.mmLoading=(function(){
   <button type="button" class="topbar-logo chrome-logo-btn" data-on-click='["goLanding"]' aria-label="MicroMobility home">
     <img id="topbar-logo-img" src="/logo-mark-dark.webp" alt="MicroMobility">
   </button>
+  <nav class="tab-nav" id="customer-tab-nav" aria-label="Customer sections">
+    <button class="tab-btn active" data-ctab="register" data-on-click='["custHome"]'>Home</button>
+    <button class="tab-btn"        data-ctab="myrides"  data-on-click='["setCustTab","myrides"]'>Bookings</button>
+    <button class="tab-btn"        data-ctab="members"  data-on-click='["_commTap"]' hidden>Community</button>
+    <button class="tab-btn"        data-ctab="rsec"     data-on-click='["setCustTab","rsec"]' hidden>Results</button>
+    <button class="tab-btn"        data-ctab="account"  data-on-click='["setCustTab","account"]'>Account</button>
+  </nav>
   <div class="chrome-tb-end">
     <span class="lang-wrap"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg><select class="lang-toggle" id="lang-btn" data-on-change='["setLang",{"@":"value"}]' title="Switch language" aria-label="Switch language"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="tl">Tagalog</option><option value="ne">नेपाली</option><option value="bn">বাংলা</option><option value="ms">Bahasa Melayu</option></select></span>
     <div class="topbar-right" id="topbar-right"></div>
@@ -295,13 +302,6 @@ window.mmLoading=(function(){
 
 
 <main>
-<nav class="tab-nav" id="customer-tab-nav" aria-label="Customer sections">
-  <button class="tab-btn active" data-ctab="register" data-on-click='["custHome"]'>Home</button>
-  <button class="tab-btn"        data-ctab="myrides"  data-on-click='["setCustTab","myrides"]'>Bookings</button>
-  <button class="tab-btn"        data-ctab="members"  data-on-click='["_commTap"]' hidden>Community</button>
-  <button class="tab-btn"        data-ctab="rsec"     data-on-click='["setCustTab","rsec"]' hidden>Results</button>
-  <button class="tab-btn"        data-ctab="account"  data-on-click='["setCustTab","account"]'>Account</button>
-</nav>
 <div id="view-landing">
   <div id="landing-body">
     <div class="landing-ghost" aria-hidden="true">MICROMOBILITY</div>
