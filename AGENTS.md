@@ -5314,7 +5314,9 @@ the staff page fulfils, edits and refunds. Both sections live in the staff part 
   Roles: manager and owner both, the cashier the Store, admins everything. The rail counts the orders to prepare (status
   `paid`) and the refunds owed (`due`/`failed`) with two counted reads (`_stoCounts`, a STAFF_ENTRY because `_secPolls`
   sits in the customer half); a count the answer does not carry leaves the lists' own numbers.
-- **Orders** come whole from `staff_store_orders(null, 500)` (pending ones apart, on their filter); every
+- **Orders** come whole from `staff_store_orders(null, 500)` (pending ones apart, on their filter); past the 500 newest, All,
+  Delivered, Cancelled, the search, the file and an order opened by its id read `staff_store_orders_page(p)`
+  (20261225200300: status, fulfil, q, before, limit, or id; `{items, total}`) through `_stoOlder`, kept in `O.old`. Every
   `staff_store_order_*` answers the whole order, which `_stoPut` lays over the list. The sheet (`#sto-modal`): items, sums
   with VAT, contact, address with the national short address, courier and tracking, payment (brand, last four, receipt
   number), refunds, timeline, the staff note; Preparing, Ready for pickup / Shipped (asks the courier and tracking

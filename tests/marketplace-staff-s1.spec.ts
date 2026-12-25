@@ -12,7 +12,7 @@ const J = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 type Row = Record<string, unknown>;
 type Call = { fn: string; body: Row };
-type Db = { listings: Row[]; reports: Row[]; sellers: Row[]; threads: Record<number, Row>; events: Row[]; calls: Call[]; mode?: 'full' | 'absent'; on?: boolean; cap?: number; fail?: Record<string, { code: string; message: string; status?: number }> };
+type Db = { listings: Row[]; reports: Row[]; sellers: Row[]; threads: Record<number, Row>; events: Row[]; calls: Call[]; mode?: 'full' | 'absent'; on?: boolean; cap?: number; repOld?: boolean; fail?: Record<string, { code: string; message: string; status?: number }> };
 
 const AT = '2099-01-10T09:00:00+00:00';
 const NOW = '2099-01-12T10:30:00+00:00';
@@ -127,7 +127,9 @@ async function marketDb(page: Page, db: Db) {
       ev({ action: a, listing_id: x.id, detail: note ? { reason: note } : {} });
       return ok({ listing: fullOut(db, x) });
     }
-    if (fn === 'staff_market_reports') { const items = db.reports.filter((r) => !body.p_status || r.status === body.p_status).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map((r) => repOut(db, r)); return ok({ items, total: items.length }); }
+    if (fn === 'staff_market_reports') { const items = db.reports.filter((r) => !body.p_status || r.status === body.p_status).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map((r) => repOut(db, r));
+      if (db.repOld && body.p_offset != null) return no('Could not find the function public.staff_market_reports(p_limit, p_offset, p_status) in the schema cache', 'PGRST202', 404);
+      const off = Number(body.p_offset) || 0; return ok({ items: items.slice(off, off + (Number(body.p_limit) || 500)), total: items.length }); }
     if (fn === 'staff_market_report_set') {
       const r = db.reports.find((x) => x.id === body.p_report), a = String(body.p_action);
       if (!r) return no('MKT_GONE');
@@ -816,6 +818,50 @@ test.describe('@staff:market Sellers', () => {
     await openView(page, 'held');
     await expect(sec(page).locator('.mk-row')).toHaveCount(2);
     await expect(sec(page).locator('.mk-more')).toHaveCount(0);
+  });
+
+  // Full review 2026-12-25 (app31-5): the 500 newest reports, then Show more, and a file that holds them all
+  const manyReports = () => Array.from({ length: 760 }, (_, i) => R(1, { id: 1000 + i, status: i < 740 ? 'dismissed' : 'open', reporter_id: 'c9', created_at: new Date(Date.parse('2099-01-15T08:00:00Z') - i * 6e4).toISOString() }));
+  test('Reports past 500: Show more, the file and a read again hold them all; Needs action counts them all', async ({ page }) => {
+    const db = fresh({ reports: manyReports() });
+    await staff(page, db, '/marketplace/reports');
+    await expect(sec(page).locator('.mk-rep')).toHaveCount(20);
+    await expect(sec(page).locator('.mk-more')).toHaveCount(0);
+    await sec(page).locator('.mk-pills .filter-pill', { hasText: /^All$/ }).click();
+    await expect(sec(page).locator('.mk-rep')).toHaveCount(500);
+    await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
+    const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    expect(csv.trim().split('\n')).toHaveLength(761);
+    // a Show more that could not be read says so, and the rows stay
+    db.fail = { staff_market_reports: { code: 'XX000', message: 'spec: no answer' } };
+    await sec(page).locator('.mk-more button').click();
+    await expect(page.locator('.toast', { hasText: 'Connection error. Check your network.' })).toHaveCount(1);
+    await expect(sec(page).locator('.mk-rep')).toHaveCount(500);
+    db.fail = undefined;
+    await sec(page).locator('.mk-more button').click();
+    await expect(sec(page).locator('.mk-rep')).toHaveCount(700);
+    expect(last(db, 'staff_market_reports')).toEqual({ p_status: null, p_limit: 200, p_offset: 500 });
+    await sec(page).locator('.mk-more button').click();
+    await expect(sec(page).locator('.mk-rep')).toHaveCount(760);
+    await expect(sec(page).locator('.mk-more')).toHaveCount(0);
+    await page.evaluate(`_mkRepLoad(true)`);
+    await expect.poll(() => page.evaluate(`_mkM().R.busy`)).toBe(false);
+    await expect(sec(page).locator('.mk-rep')).toHaveCount(760);
+  });
+  test('a Reports function that takes no offset yet: the rows it gives stay, their file is made, Show more says the database is not ready and goes', async ({ page }) => {
+    const db = fresh({ reports: manyReports(), repOld: true });
+    await staff(page, db, '/marketplace/reports');
+    await sec(page).locator('.mk-pills .filter-pill', { hasText: /^All$/ }).click();
+    await expect(sec(page).locator('.mk-rep')).toHaveCount(500);
+    await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
+    const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    expect(csv.trim().split('\n')).toHaveLength(501);
+    await sec(page).locator('.mk-more button').click();
+    await expect(page.locator('#toast-container')).toContainText(await page.evaluate(`t('dbPending')`) as string);
+    await expect(sec(page).locator('.mk-more')).toHaveCount(0);
+    await expect(sec(page).locator('.mk-rep')).toHaveCount(500);
   });
 
   test('the accounts that list: strikes, the staff note, met by our team, suspend and restore', async ({ page }) => {

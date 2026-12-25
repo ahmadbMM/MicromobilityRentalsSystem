@@ -399,7 +399,8 @@ test.describe('@staff:store bulk edit through staff_store_bulk (SPM-S2)', () => 
     await page.locator('#sps-bk-pdt').fill('08:00');
     await page.locator('#sto-bulk-go').click();
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_bulk').length).toBe(1);
-    expect(seen.find((c) => c.name === 'staff_store_bulk')!.body).toMatchObject({ p_action: 'schedule', p_value: { publish_at: '2026-12-01T05:00:00.000Z', unpublish_at: null } });
+    expect(seen.find((c) => c.name === 'staff_store_bulk')!.body).toMatchObject({ p_action: 'schedule' });
+    expect(seen.find((c) => c.name === 'staff_store_bulk')!.body.p_value).toEqual({ publish_at: '2026-12-01T05:00:00.000Z' }); // the end is not sent: each product keeps its own (full review 2026-12-25)
     await expect(page.locator('#toast-container')).toContainText('discount licence');
   });
 
@@ -421,6 +422,30 @@ test.describe('@staff:store bulk edit through staff_store_bulk (SPM-S2)', () => 
     await page.locator('#confirm-modal button', { hasText: 'Remove' }).click();
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_bulk').length).toBe(1);
     expect(seen.find((c) => c.name === 'staff_store_bulk')!.body).toMatchObject({ p_action: 'schedule', p_value: { publish_at: null, unpublish_at: null } });
+  });
+
+  test('bulk Schedule: one end alone leaves the other as each product has it; a database that would erase it refuses, and both or no end go as before (full review 2026-12-25, app28-8)', async ({ page }) => {
+    const seen = rpcCalls(page);
+    const fx = (bulk: unknown) => ({ store_products: [prod('pa', { name_en: 'Bottle', unpublish_at: '2027-03-01T05:00:00Z' }), prod('pb', { name_en: 'Lamp' })], store_variants: [], 'rpc:staff_store_bulk': bulk });
+    await staff(page, fx({ __rpcError: { status: 400, code: 'P0001', message: 'STORE_BULK' } }));
+    await view(page, 'products');
+    await bulkOn(page);
+    await page.locator('#tab-store button', { hasText: 'Select all' }).click();
+    await page.locator('#sto-bulk-m').selectOption('schedule');
+    await page.locator('#sps-bk-pd').fill('2027-01-10');
+    await page.locator('#sto-bulk-go').click();
+    const sent = () => seen.filter((c) => c.name === 'staff_store_bulk').map((c) => c.body);
+    await expect.poll(sent).toEqual([{ p_ids: ['pa', 'pb'], p_action: 'schedule_part', p_value: { publish_at: '2027-01-09T21:00:00.000Z' } }]);
+    await expect(page.locator('#toast-container')).toContainText(await page.evaluate(`t('dbPending')`) as string);
+    // a kept end that comes before the new start
+    await page.route(/\/rest\/v1\/rpc\/staff_store_bulk/, (r) => r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: 'P0001', message: 'STORE_SCHEDULE' }) }));
+    await page.locator('#sps-bk-pd').fill('2027-04-01');
+    await page.locator('#sto-bulk-go').click();
+    await expect(page.locator('#toast-container')).toContainText(await page.evaluate(`t('spsErrSched')`) as string);
+    // both ends
+    await page.locator('#sps-bk-ud').fill('2027-05-01');
+    await page.locator('#sto-bulk-go').click();
+    await expect.poll(() => sent().at(-1)).toEqual({ p_ids: ['pa', 'pb'], p_action: 'schedule', p_value: { publish_at: '2027-03-31T21:00:00.000Z', unpublish_at: '2027-04-30T21:00:00.000Z' } });
   });
 });
 

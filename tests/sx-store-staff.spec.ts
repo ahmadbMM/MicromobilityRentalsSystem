@@ -152,6 +152,27 @@ test.describe('@staff:store quotes (N23)', () => {
     await expect(d.locator('.sto-err')).toContainText('not on sale or not in stock');
   });
 
+  test('an edited quote keeps its own end while the days are left as they are; new days are counted from now (full review 2026-12-25, app28-1)', async ({ page }) => {
+    const seen = rpcCalls(page), q1 = quote('q1', 7, 'open', { fulfil: null, handover: null, expires_at: new Date(Date.now() + 1.5 * 864e5).toISOString(), items: [{ variant: 'v1', qty: 1, product_id: 'pr1', name_en: 'DA54 MAX', name_ar: null, label: 'M', unit: 4000, live: true, stock: 3 }] });
+    await staff(page, { store_products: products, store_variants: variants, 'rpc:staff_store_quotes': [q1], 'rpc:staff_store_quote_save': q1 });
+    await view(page, 'quotes');
+    const sent = () => calls(seen, 'staff_store_quote_save').map((c) => c.body.p_quote as Record<string, unknown>);
+    await page.locator('#tab-store .sto-row', { hasText: 'Q-7' }).click();
+    await dlg(page).locator('button', { hasText: 'Edit' }).click();
+    await expect(dlg(page).locator('#sto-qe-days')).toHaveValue('2');
+    await expect(dlg(page).locator('.sto-qe-l')).toContainText('DA54 MAX');
+    await dlg(page).locator('#sto-qe-name').fill('Huda Buyer');
+    await dlg(page).locator('button', { hasText: 'Save' }).click();
+    await expect.poll(() => sent().length).toBe(1);
+    expect(sent()[0]).toMatchObject({ id: 'q1', days: 2, keep_end: true });
+    await dlg(page).locator('button', { hasText: 'Edit' }).click();
+    await dlg(page).locator('#sto-qe-days').fill('5');
+    await dlg(page).locator('button', { hasText: 'Save' }).click();
+    await expect.poll(() => sent().length).toBe(2);
+    expect(sent()[1]).toMatchObject({ id: 'q1', days: 5 });
+    expect(sent()[1]).not.toHaveProperty('keep_end');
+  });
+
   test('no staff_store_quotes on this database: the view says so', async ({ page }) => {
     await staff(page, { 'rpc:staff_store_quotes': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.staff_store_quotes in the schema cache' } } });
     await view(page, 'quotes');

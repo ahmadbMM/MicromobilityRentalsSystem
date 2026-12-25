@@ -3682,7 +3682,7 @@ const _READ_RPC=new Set(['sat_ride_dates','_till_expected','staff_team_pii_min',
   // database declares STABLE (it cannot save) and that still went out as a save: the rider's and the public ones,
   'answer_suggestions','ask_list','ask_live','ask_page','chat_peek','chat_read','customer_cake','customer_distances','customer_helper_path','customer_kt_bus_docs','customer_push_prefs','customer_survey','customer_survey_mine','customer_tri_teams','customer_vl_teams','fri_holder','hub_month','hub_post_img','hub_season','kt_trans_full','locker_board','member_bikes_open','member_bikes_state','member_interests_get','mentor_feed','my_board_places','open_reminders_mine','results_search','ride_suggestions_mine','sat_selfci_window','sport_option_list','store_handover_slots','volunteer_cert_check',
   // and the staff screens' own reads (the wallet, the store, payments, Care, the Saturday ride, surveys, the team)
-  'staff_ask_live','staff_ask_pending','staff_cancel_held','staff_desk_report','staff_ticket_keys','staff_care_cases','staff_care_counts','staff_care_marks','staff_circuit_totals','staff_community_form_funnel','staff_crew_links','staff_crew_people','staff_distance_board','staff_helper_days','staff_hub_numbers','staff_id_badge_accounts','staff_id_badge_pick','staff_id_badge_spare','staff_interest_counts','staff_kt_bus_docs','staff_mention_list','staff_monthly_totals','staff_my_rider','staff_my_rota_windows','staff_part_timer_accounts','staff_passkeys','staff_payment_figures','staff_payments','staff_reserve_funnel','staff_sat_groups','staff_sat_marks','staff_sat_req_extras','staff_sat_selfci_cfg','staff_sat_settings','staff_saturday_ride_report','staff_screens','staff_sr3p_leads','staff_store_after_order','staff_store_after_queue','staff_store_mode','staff_store_orders','staff_store_quotes','staff_store_ready','staff_store_report','staff_store_returns','staff_store_session_handovers','staff_store_stock_moves','staff_store_stock_requests','staff_survey_list','staff_survey_results','staff_team_access_hours','staff_wallet','staff_wallet_balances','staff_wallet_fees','staff_wallet_moves','staff_xp_packs','staff_xp_purchases']);
+  'staff_ask_live','staff_ask_pending','staff_cancel_held','staff_desk_report','staff_ticket_keys','staff_care_cases','staff_care_counts','staff_care_marks','staff_circuit_totals','staff_community_form_funnel','staff_crew_links','staff_crew_people','staff_distance_board','staff_helper_days','staff_hub_numbers','staff_id_badge_accounts','staff_id_badge_pick','staff_id_badge_spare','staff_interest_counts','staff_kt_bus_docs','staff_mention_list','staff_monthly_totals','staff_my_rider','staff_my_rota_windows','staff_part_timer_accounts','staff_passkeys','staff_payment_figures','staff_payments','staff_reserve_funnel','staff_sat_groups','staff_sat_marks','staff_sat_req_extras','staff_sat_selfci_cfg','staff_sat_settings','staff_saturday_ride_report','staff_screens','staff_sr3p_leads','staff_store_after_order','staff_store_after_queue','staff_store_mode','staff_store_orders','staff_store_orders_page','staff_store_quotes','staff_store_ready','staff_store_report','staff_store_returns','staff_store_session_handovers','staff_store_stock_moves','staff_store_stock_requests','staff_survey_list','staff_survey_results','staff_team_access_hours','staff_wallet','staff_wallet_balances','staff_wallet_fees','staff_wallet_moves','staff_xp_packs','staff_xp_purchases']);
 function _fetchT(input,init){
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const _rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(String((input&&input.url)||input));
@@ -32683,7 +32683,7 @@ const PAY_RF_ST={due:'payRfDue',pending:'payRfPending',done:'payRfDone',failed:'
 const PAY_DEST={card:'payToCard',wallet:'payToWallet',gift:'payToGift',none:'payDestNone'};
 // The website's answers (the database's codes, passed on), in the desk's words.
 const PAY_RF_ERR={PAY_TOO_MUCH:'payErrTooMuch',PAY_NOT_PAID:'payErrNotPaid',WALLET_NO_ACCOUNT:'payErrNoAcc',PAY_REFUND_STATE:'payErrState',XP_CODE_IN_USE:'payErrCodeInUse',PAY_AMOUNT:'payErrAmount',PAY_DEST:'payErrAmount',WALLET_SHORT:'cwErrShort',SIGNED_OUT:'paySignedOut',NETWORK:'errNoInternet'};
-function _sto(){return S._sto||(S._sto={orders:null,pend:null,err:false,perr:false,gone:false,at:0,pat:0,busy:false,pbusy:false,f:'open',q:'',prods:null,vars:null,prErr:false,prAt:0,prBusy:false,L:{},keys:null,kAt:0,kBusy:false,cats:null,bulk:null});}
+function _sto(){return S._sto||(S._sto={orders:null,old:[],edge:'',oEdge:'',pg:{},pend:null,err:false,perr:false,gone:false,at:0,pat:0,busy:false,pbusy:false,f:'open',q:'',prods:null,vars:null,prErr:false,prAt:0,prBusy:false,L:{},keys:null,kAt:0,kBusy:false,cats:null,bulk:null});}
 function _stoMissing(e){const c=String((e&&e.code)||''),m=String((e&&e.message)||'');return _rpcAbsent(e)||c==='PGRST205'||c==='42P01'||(/store_|payment/.test(m)&&/does not exist|schema cache/.test(m));}
 // A field of a dialog just drawn, a moment later - unless the staffer is already in one of its fields (a caret pulled away
 // mid-word sends the next keys to the wrong box, as the catalogue learned: _catFocusLater).
@@ -32725,11 +32725,57 @@ async function _stoLoad(force){
   O.busy=false;
   if(r.error){O.err=true;O.gone=_stoMissing(r.error);}
   else{
-    const L=Array.isArray(r.data)?r.data:[],have=new Set(L.map(o=>o.id)),old=ro&&!ro.error&&Array.isArray(ro.data)?ro.data.filter(o=>o&&!have.has(o.id)):[];
-    O.err=false;O.gone=false;O.orders=L.concat(old);S._stoWaitN=O.orders.filter(o=>o.status==='paid').length;_stoTabLabelSync();
+    const L=Array.isArray(r.data)?r.data:[],have=new Set(L.map(o=>o.id)),R=ro&&!ro.error&&Array.isArray(ro.data)?ro.data:null,old=R?R.filter(o=>o&&!have.has(o.id)):[];
+    // where this copy ends, when it is cut: the older ones are read by the page (_stoOlder) and kept in O.old over a new read,
+    // with the ones this read pushed out; one that was still open and is not in the open read any more has changed: read again
+    const last=(A,n)=>A&&A.length>=n&&A[n-1]?String(A[n-1].created_at||''):'',was=(O.orders||[]).concat(O.old||[]),sh=S._stoSheet&&S._stoSheet.id;
+    O.edge=last(L,500);O.oEdge=R?last(R,500):O.edge;O.orders=L.concat(old);O.orders.forEach(o=>o&&have.add(o.id));
+    const stale=o=>!!R&&!O.oEdge&&STO_OPEN.includes(o.status),out=was.filter(o=>o&&!have.has(o.id));
+    O.old=out.filter(o=>o.id===sh||(O.edge&&!stale(o)));if(!O.edge||out.some(stale))O.pg={};
+    O.err=false;O.gone=false;S._stoWaitN=O.orders.filter(o=>o.status==='paid').length;_stoTabLabelSync();
   }
   _stoRepaint();
-  const id=S._stoOpenAfter;if(id&&_stoOrder(id)){S._stoOpenAfter=null;_stoOpen(id);}
+  const id=S._stoOpenAfter;if(id&&_stoOrder(id)){S._stoOpenAfter=null;_stoOpen(id);}else if(id&&!r.error&&O.edge)_stoOne(id);
+}
+// ── The orders past the 500 newest (full review 2026-12-25, app26-6): staff_store_orders_page, by the list's status, way and
+// search, asked for only where the copy above is cut. A database without it: the 500 newest, as before.
+function _stoPg(){
+  const O=_sto(),e=O.f==='pending'?'':O.f==='open'||STO_OPEN.includes(O.f)?O.oEdge:O.edge;if(!e||O.pgGone)return null;
+  const p={status:O.f,fulfil:O.ff||null,q:_sxT(O.q).join(' ')||null},k=JSON.stringify(p);
+  return O.pg[k]||(O.pg[k]={p,at:e,total:null,busy:false,err:false,end:false});
+}
+function _stoListPaint(){const h=document.getElementById('sto-list');if(h&&S.view==='staff'&&S.staffTab==='store')h.innerHTML=_stoListHtml();}
+// The next page that brings something new (all: every one, for the file); false when a read failed.
+async function _stoOlder(all){
+  const O=_sto(),P=_stoPg();if(!sb||!P||P.end)return true;
+  return P.busy?P.run:P.run=_stoOlderRun(O,P,all);
+}
+async function _stoOlderRun(O,P,all){
+  P.busy=true;P.err=false;_stoListPaint();
+  const n=all?500:200;
+  for(;;){
+    let r;try{r=await sb.rpc('staff_store_orders_page',{p:{...P.p,before:P.at,limit:n}});}catch(e){r={error:e};}
+    const d=r&&!r.error?r.data:null,L=d&&Array.isArray(d.items)?d.items:null;
+    if(!L){if(r&&r.error&&_rpcAbsent(r.error))O.pgGone=true;else P.err=true;break;}
+    const have=new Set((O.orders||[]).concat(O.old).map(o=>o.id)),add=L.filter(o=>o&&!have.has(o.id)),at=L.length?String(L[L.length-1].created_at||''):'';
+    O.old=O.old.concat(add);P.total=Number(d.total)||0;
+    if(L.length<n||!at||at===P.at){P.end=true;break;}
+    P.at=at;if(!all&&add.length)break;
+  }
+  P.busy=false;if(O===S._sto)_stoListPaint();
+  return !P.err;
+}
+// A filter or a search that reaches past the copy asks for its first page a moment after the last key.
+let _stoPgT=null;
+function _stoPgKick(P){if(P&&P.total==null&&!P.busy&&!P.err){clearTimeout(_stoPgT);_stoPgT=setTimeout(()=>{if(S.view==='staff'&&S.staffTab==='store'&&_stoPg()===P&&P.total==null)_stoOlder();},300);}}
+// One order the list does not hold (a payment's or a return's, older than the 500 newest), read to open it.
+async function _stoOne(id){
+  const O=_sto();let r;try{r=await sb.rpc('staff_store_orders_page',{p:{id}});}catch(e){r={error:e};}
+  const o=r&&!r.error&&r.data&&Array.isArray(r.data.items)?r.data.items[0]:null;
+  if(S._stoOpenAfter!==id||O!==S._sto)return;
+  S._stoOpenAfter=null;if(!o){if(r&&r.error&&!_rpcAbsent(r.error))toast(t('errConnection'),'error');return;}
+  if(!_stoOrder(id))O.old.push(o);
+  if(S.view==='staff'&&S.staffTab==='store')_stoOpen(id);
 }
 async function _stoPendLoad(force){
   const O=_sto();if(!sb||O.pbusy||(!force&&O.pat&&Date.now()-O.pat<3e4))return;
@@ -32740,12 +32786,13 @@ async function _stoPendLoad(force){
   _stoRepaint();
 }
 function _stoRepaint(){if(S.view!=='staff')return;if(S.staffTab==='store')renderStore();if(S._stoSheet)_stoSheetDraw();}
-function _stoOrder(id){const O=_sto();return(O.orders||[]).find(o=>o.id===id)||(O.pend||[]).find(o=>o.id===id)||null;}
+function _stoOrder(id){const O=_sto();return(O.orders||[]).find(o=>o.id===id)||(O.pend||[]).find(o=>o.id===id)||(O.old||[]).find(o=>o.id===id)||null;}
 // An order the server answered with (every staff_store_order_* answers the whole order): laid over the list.
 function _stoPut(o){
   if(!o||!o.id)return;
   const O=_sto(),swap=l=>(l||[]).map(x=>x.id===o.id?o:x);
-  if(O.orders)O.orders=O.orders.some(x=>x.id===o.id)?swap(O.orders):o.status!=='pending'?[o,...O.orders]:O.orders;
+  const old=(O.old||[]).some(x=>x.id===o.id);O.old=swap(O.old);
+  if(O.orders)O.orders=O.orders.some(x=>x.id===o.id)?swap(O.orders):o.status!=='pending'&&!old?[o,...O.orders]:O.orders;
   if(O.pend)O.pend=o.status==='pending'?swap(O.pend):O.pend.filter(x=>x.id!==o.id);
   if(O.orders)S._stoWaitN=O.orders.filter(x=>x.status==='paid').length;
   _stoTabLabelSync();_stoRepaint();
@@ -32791,8 +32838,12 @@ function _stoFf(k){const O=_sto();O.ff=_own(STO_F,k)?k:'';O.n=STO_PAGE;renderSto
 function _stoQ(v){const O=_sto();O.q=String(v||'');O.n=STO_PAGE;const h=document.getElementById('sto-list');if(h)h.innerHTML=_stoListHtml();}
 // The list draws 100 at a time with "N of M" and Show more (ui30, item 17), not a silent cut at 300.
 const STO_PAGE=100;
-function _stoMore(){const O=_sto();O.n=(O.n||STO_PAGE)+STO_PAGE;const h=document.getElementById('sto-list');if(h)h.innerHTML=_stoListHtml();else renderStore();}
-function _stoCsv(){
+function _stoMore(){const O=_sto(),n=_stoShown().length;O.n=Math.min(O.n||STO_PAGE,Math.max(n,STO_PAGE))+STO_PAGE;if(n<O.n)_stoOlder().then(ok=>{if(!ok)toast(t('errConnection'),'error');});const h=document.getElementById('sto-list');if(h)h.innerHTML=_stoListHtml();else renderStore();}
+// The file holds every order the filters name, the ones past the 500 newest too: read to the end first, and no file when that failed.
+async function _stoCsv(){
+  const O=_sto();if(O.csv)return;
+  O.csv=true;
+  try{for(let P;(P=_stoPg())&&!P.end;)if(!(await _stoOlder(true))){toast(t('errConnection'),'error');return;}}finally{O.csv=false;}
   const L=_stoShown();if(!L.length){toast(t('stoNone'),'warning');return;}
   _downloadCsv('store_orders.csv',[[t('stoOrderCol'),t('colDate'),t('nameLabel'),t('phoneNum'),t('emailAddr'),t('colStatus'),t('stoFulfilCol'),t('stoItems'),t('stoTotal')],
     ...L.map(o=>[_stoNo(o),fmtStamp(o.created_at),o.name||'',o.phone?'+'+o.phone:'',o.email||'',_stoStTxt(o),t(STO_F[o.fulfil]||'stoFPickup'),(o.items||[]).reduce((n,i)=>n+(Number(i.qty)||0),0),Number(o.total)||0])],t('tabStore'));
@@ -32805,7 +32856,7 @@ function _stoHay(o){const ph=String(o.phone||''),d=ph.replace(/\D/g,'');return[_
 // The list: open orders first (to prepare, preparing, ready, shipped), the rest newest first.
 function _stoShown(){
   const O=_sto(),f=O.f,ws=O.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const src=f==='pending'?(O.pend||[]):(O.orders||[]);
+  const src=f==='pending'?(O.pend||[]):(O.orders||[]).concat((O.old||[]).filter(o=>o.status!=='pending'));
   const L=src.filter(o=>(f==='all'||f==='pending'||(f==='open'?STO_OPEN.includes(o.status):f==='cancelled'?(o.status==='cancelled'||o.status==='refunded'):o.status===f))
     &&(!O.ff||o.fulfil===O.ff)&&(!ws.length||(h=>_sxHit(h,ws))(_stoHay(o))));
   const rank=o=>{const i=STO_OPEN.indexOf(o.status);return i<0?9:i;};
@@ -32828,8 +32879,9 @@ function _stoOrdersHtml(){
   return _stoArrHtml()+head+`<div id="sto-list">${_stoListHtml()}</div>`;
 }
 function _stoListHtml(){
-  const O=_sto(),L=_stoShown(),N=O.n||STO_PAGE;
-  if(!L.length)return _emptyState(esc(t(O.q.trim()||O.ff?'stoNoMatch':'stoNone')));
+  const O=_sto(),L=_stoShown(),N=O.n||STO_PAGE,P=_stoPg();_stoPgKick(P);
+  const left=!!P&&!P.end,wait=left&&!P.err&&(P.busy||P.total==null),T=left&&!P.p.q?Math.max(L.length,P.total||0):L.length; // T: how many there are, the ones not read yet too
+  if(!L.length&&!(left&&!wait&&!P.err))return wait?skeletonList():left?_loadErr(esc(t('errConnection')),_on('_stoMore')):_emptyState(esc(t(O.q.trim()||O.ff?'stoNoMatch':'stoNone')));
   return`<div class="sto-list">${L.slice(0,N).map(o=>{const n=(o.items||[]).reduce((a,i)=>a+(Number(i.qty)||0),0);return`<div class="sto-orow"><button type="button" class="sto-row sto-st-${esc(o.status)}" data-on-click="${_on("_stoOpen",o.id)}">
     <span class="sto-r-no"><b><bdi dir="ltr">${esc(_stoNo(o))}</bdi></b><span class="sto-muted">${esc(_stoWhen(o.created_at))}</span></span>
     <span class="sto-r-who"><b dir="auto">${esc(o.name||'')}</b><span class="sto-muted"><bdi dir="ltr">${esc(o.phone?fmtPhone('+'+o.phone):'')}</bdi></span></span>
@@ -32837,7 +32889,7 @@ function _stoListHtml(){
     <span class="sto-r-amt">${_money(o.total)}</span>
     ${_pill(_stTone('sto-p-'+esc(o.status)),esc(_stoStTxt(o)),'sto-pill sto-p-'+esc(o.status))}
   </button>${o.customer_id?`<button type="button" class="btn-sm btn-muted sto-acct" aria-label="${esc(t('stoOpenAcct').replace('{0}',o.name||''))}" title="${esc(t('stoOpenAcct').replace('{0}',o.name||''))}" data-on-click="${_on('_stoAcct',String(o.customer_id))}">${_artIcon('person',14)}</button>`:''}</div>`;}).join('')}</div>`
-    +`<div class="am-meta sto-count">${esc(t('lsNofM').replace('{0}',Math.min(N,L.length)).replace('{1}',L.length))}${L.length>N?` · <button type="button" class="btn-sm btn-secondary sto-more" data-on-click="${_on('_stoMore')}">${esc(t('amShowMore').replace('{0}',Math.min(STO_PAGE,L.length-N)))}</button>`:''}</div>`;
+    +`<div class="am-meta sto-count">${esc(t('lsNofM').replace('{0}',Math.min(N,L.length)).replace('{1}',T))}${L.length>N||left?` · <button type="button" class="btn-sm btn-secondary sto-more" data-on-click="${_on('_stoMore')}"${L.length<=N&&wait?' disabled':''}>${esc(t('amShowMore').replace('{0}',Math.min(STO_PAGE,Math.max(T,L.length+(left?STO_PAGE:0))-Math.min(N,L.length))))}</button>`:''}</div>`;
 }
 
 // ── An order's sheet ──
@@ -34229,8 +34281,19 @@ const STO_LF={quotes:[['open','stoQtOpen'],['used','stoQtUsed'],['expired','stoQ
   reviews:[['pending','stoRvPending'],['shown','stoRvShown'],['hidden','stoRvHidden'],['all','filterAll']],
   codes:[['all','filterAll'],['on','stoCodeOn'],['off','stoCodeOff']],cards:[['active','stoGcActive'],['expired','stoGcExpired'],['void','stoGcVoid'],['all','filterAll']]};
 const STO_ST2={returns:{open:'stoRtOpenF',approved:'stoRtApproved',refused:'stoRtRefused'},requests:{open:'stoRqOpen',done:'stoRqDone',dropped:'stoRqDropped'},reviews:{pending:'stoRvPending',shown:'stoRvShown',hidden:'stoRvHidden'}};
-// Every row whatever the status (at most 500, newest first): the pills count the open ones from it.
-const STO_LQ={quotes:()=>sb.rpc('staff_store_quotes',{p_limit:500}),returns:()=>sb.rpc('staff_store_returns',{p_status:null}),requests:()=>sb.rpc('staff_store_stock_requests',{p_status:null}),
+// Every row whatever the status, newest first: the pills count the open ones from it.
+// The functions answer 500 at a time: a full answer asks for the next (full review 2026-12-25, app27-4); a database whose
+// functions take no offset (before 20261225200300) stays at the 500 newest.
+async function _stoRpcAll(fn,a){
+  let out=null;const have=new Set();
+  for(let off=0;;off+=500){
+    const r=await sb.rpc(fn,off?{...a,p_offset:off}:a);
+    if(r.error)return off&&_rpcAbsent(r.error)?{data:out}:r;
+    const L=Array.isArray(r.data)?r.data:[];out=(out||[]).concat(L.filter(x=>x&&!have.has(x.id)&&have.add(x.id)));
+    if(L.length<500)return{data:out};
+  }
+}
+const STO_LQ={quotes:()=>_stoRpcAll('staff_store_quotes',{p_limit:500}),returns:()=>_stoRpcAll('staff_store_returns',{p_status:null}),requests:()=>_stoRpcAll('staff_store_stock_requests',{p_status:null}),
   // the three read from their tables are read whole, a page at a time (full review 2026-12-22: they stopped at the newest 500,
   // so an older gift card's code found nothing and could not be voided or extended)
   reviews:()=>_pagedAll(()=>sb.from('store_reviews').select('*').order('created_at',{ascending:false}).order('id')),
@@ -34316,7 +34379,7 @@ async function _stoRtOpen(id){
     if(o===null){toast(t('errConnection'),'error');return;}
   }
   _stoDlgOpen({k:'ret',r,amt:r.kind==='exchange'?'0':_stoRtAmt(r.items,o||null),note:''},'sto-rt-amt');
-  if(!(r.photos||[]).length)_stoAfLoad(r.order_id); // the photos sent with it (N08)
+  if(!Array.isArray(r.photos))_stoAfLoad(r.order_id); // the photos sent with it (N08): the row carries them since 20261225200300
 }
 function _stoRtOpenO(oid,rid){
   const o=_stoOrder(oid),r=o&&(o.returns||[]).find(x=>x.id===rid);if(!r)return;
@@ -34954,13 +35017,14 @@ function _stoQtVoid(){
 function _stoQeOpen(id){
   if(!_stoCan()){if(_roNow())_roRefusal();return;}
   const q=id?_stoQtGet(id):null;if(id&&(!q||q.state!=='open'))return;
-  const dd=_stoKey('store.quoteDays'),days=Number.isInteger(dd)&&dd>=1&&dd<=30?dd:7;
+  const dd=_stoKey('store.quoteDays'),days=Number.isInteger(dd)&&dd>=1&&dd<=30?dd:7,
+    left=q&&Date.parse(q.expires_at)>Date.now()?String(Math.min(30,Math.max(1,Math.ceil((Date.parse(q.expires_at)-Date.now())/864e5)))):'';
   S._stoDlg=null;
   _stoDlgOpen({k:'qe',id:q?q.id:null,no:q?q.no:null,lines:q?(q.items||[]).map(i=>({p:i.product_id,v:i.variant,qty:String(i.qty||1)})):[],way:(q&&q.fulfil)||'',
     sday:(q&&q.slot&&q.slot.day)||'',stime:(q&&q.slot&&q.slot.time)||'',hday:(q&&q.handover&&q.handover.day)||'',hat:(q&&q.handover&&q.handover.at)||'',
     name:(q&&q.name)||'',phone:q&&q.phone?'+'+q.phone:'',note:(q&&q.staff_note)||'',lang:q&&q.lang==='ar'||!q&&S.lang==='ar'?'ar':'en',
-    // an edit opens on the days the quote has left, not the default again: a save then keeps its end near where it was
-    days:String(q&&Date.parse(q.expires_at)>Date.now()?Math.min(30,Math.max(1,Math.ceil((Date.parse(q.expires_at)-Date.now())/864e5))):days)});
+    // an edit opens on the days the quote has left, not the default again; left as they are, the quote keeps its own end
+    days:left||String(days),days0:left});
   _stoProdLoad();_stoKeysLoad();_stoHoLoad();
 }
 async function _stoHoLoad(){
@@ -35015,6 +35079,7 @@ async function _stoQeSave(){
   if(!(Number.isInteger(days)&&days>=1&&days<=30)){D.err=t('paySetRange').replace('{0}',t('stoQeDays')).replace('{1}',1).replace('{2}',30);_stoDlgDraw();return;}
   const q={items,fulfil:D.way||null,name:nm||null,phone:e||null,staff_note:D.note.trim().slice(0,300)||null,lang:D.lang==='ar'?'ar':'en',days};
   if(D.id)q.id=D.id;
+  if(D.id&&D.days0&&D.days.trim()===D.days0)q.keep_end=true; // staff_store_quote_save since 20261225200300; before it, the days beside it count from now
   if(D.way==='jeddah'&&D.sday&&D.stime)q.slot={day:D.sday,time:D.stime};
   if(D.way==='pickup'&&D.hday&&D.hat)q.handover={day:D.hday,at:D.hat};
   D.busy=true;D.err='';_stoDlgDraw();
@@ -35102,7 +35167,7 @@ function _spsSay(e){
   const k=Object.keys(SPS_ERR).find(c=>m.indexOf(c)===0);
   return k?t(SPS_ERR[k]):_rpcAbsent(e)||_stoMissing(e)?t('stoNoDb'):_stoSay(e);
 }
-const SPS_ERR={STORE_SLUG:'stoErrSlugTaken',STORE_GONE:'stoErrGone',STORE_STOCK:'stoErrStock',STORE_REASON:'spsErrReason',STORE_BULK:'spsErrBulk',STORE_CAT_LEVEL:'spsErrCatLevel',
+const SPS_ERR={STORE_SLUG:'stoErrSlugTaken',STORE_GONE:'stoErrGone',STORE_STOCK:'stoErrStock',STORE_REASON:'spsErrReason',STORE_BULK:'spsErrBulk',STORE_SCHEDULE:'spsErrSched',STORE_CAT_LEVEL:'spsErrCatLevel',
   STORE_RECEIVE:'spsErrRcv',STORE_SUPPLIER:'spsErrSupGone',STORE_SORT:'spsErrSort',STORE_NAME:'stoErrName',STORE_IMPORT:'spsImpMany',STORE_MAX_QTY:'spsErrMaxQty',ADMIN_ONLY:'adminOnlyMsg',STAFF_ONLY:'adminOnlyMsg'};
 // Everything staff-only beside the products: the suppliers, each product's private row, the variants' costs, and which
 // manual collection holds which product. A database without them (before the migration) answers PGRST205: no new fields.
@@ -36093,7 +36158,8 @@ function _spsBulkVal(B){
   if(m==='ship_ksa')return{v:g('on')!=='no'};
   if(m==='supplier')return{v:g('sup')?Number(g('sup')):null};
   if(m==='schedule'){if((g('pdt')&&!g('pd'))||(g('udt')&&!g('ud')))return{err:'spsErrWhen'}; // a time with no date, as the product editor refuses it
-    const pa=_spsIso(g('pd'),g('pdt')),ua=_spsIso(g('ud'),g('udt'));if((g('pd')&&!pa)||(g('ud')&&!ua))return{err:'spsErrWhen'};if(pa&&ua&&Date.parse(ua)<=Date.parse(pa))return{err:'spsErrSched'};return{v:{publish_at:pa,unpublish_at:ua}};}
+    const pa=_spsIso(g('pd'),g('pdt')),ua=_spsIso(g('ud'),g('udt'));if((g('pd')&&!pa)||(g('ud')&&!ua))return{err:'spsErrWhen'};if(pa&&ua&&Date.parse(ua)<=Date.parse(pa))return{err:'spsErrSched'};
+    return{v:pa&&!ua?{publish_at:pa}:ua&&!pa?{unpublish_at:ua}:{publish_at:pa,unpublish_at:ua}};} // one end alone: each product keeps its other one
   return{err:'spsErrBulk'};
 }
 async function _spsBulkGo(){
@@ -36104,16 +36170,20 @@ async function _spsBulkGo(){
   const val=_spsBulkVal(B);if(val.err){toast(t(val.err),'error');return;}
   const lbl=(SPS_BULK.find(([k])=>k===B.mode)||[])[1]||'spsBkPublish',mode=B.mode;
   const imgsOf=L=>mode==='delete'?(O.prods||[]).filter(p=>L.includes(p.id)).flatMap(p=>p.images||[]):[];
+  // One end alone, where a product has the other: 'schedule_part', which a database before 20261225200300 refuses; its
+  // 'schedule' would erase the end that is not sent
+  const kept=mode==='schedule'&&!('publish_at' in val.v&&'unpublish_at' in val.v)?('publish_at' in val.v?'unpublish_at':'publish_at'):'';
+  const act=kept&&(O.prods||[]).some(p=>p&&p[kept]&&ids.includes(p.id))?'schedule_part':mode;
   const go=async()=>{
     B.busy=true;renderStore();
     let n=0,done=0,er=null;const imgs0=imgsOf(ids);
     for(let i=0;i<ids.length&&!er;i+=500){
-      const part=ids.slice(i,i+500);let r;try{r=await sb.rpc('staff_store_bulk',{p_ids:part,p_action:mode,p_value:val.v});}catch(e){r={error:e};}
+      const part=ids.slice(i,i+500);let r;try{r=await sb.rpc('staff_store_bulk',{p_ids:part,p_action:act,p_value:val.v});}catch(e){r={error:e};}
       if(r.error)er=r.error;else{n+=Number.isInteger(r.data)?r.data:part.length;done=i+part.length;}
     }
     B.busy=false;
     if(er){ // the parts already done leave the selection; what is left stays selected to try again
-      const dn=new Set(ids.slice(0,done));B.sel=B.sel.filter(id=>!dn.has(id));toast(_spsSay(er),'error');
+      const dn=new Set(ids.slice(0,done));B.sel=B.sel.filter(id=>!dn.has(id));toast(act==='schedule_part'&&/^STORE_BULK/.test(String(er.message||''))?t('dbPending'):_spsSay(er),'error');
       if(done){const im=imgsOf(ids.slice(0,done));await Promise.all([_stoProdLoad(true),_spsLoad(true)]);if(im.length)_stoImgFree(im).then(_catStorageRemove);}
       renderStore();return;}
     const imgs=imgs0;
@@ -40348,13 +40418,14 @@ function _mkListingsHtml(){
 // A file holds every row the count above the list names: the pages not on screen yet are read to the end first, 200 a
 // read, with the same status, kind and search (full review 2026-12-22, app31-3 and app32-8: the file held the first 100).
 // Null when a read failed (said) or another file is being read.
-async function _mkCsvRows(fn,p,rows,total,idk){
+async function _mkCsvRows(fn,p,rows,total,idk,args){ // args: the call's own arguments at an offset, for a function that takes no p
   const M=_mkM();if(M.csvBusy||!sb)return null;
   const all=rows.slice(),have=new Set(all.map(x=>String(x[idk])));let off=all.length;
   M.csvBusy=true;
   try{
     while(all.length<total){
-      let r;try{r=await sb.rpc(fn,{p:{...p,limit:200,offset:off}});}catch(e){r={error:e};}
+      let r;try{r=await sb.rpc(fn,args?args(off):{p:{...p,limit:200,offset:off}});}catch(e){r={error:e};}
+      if(args&&r&&r.error&&_rpcAbsent(r.error))break; // a database whose function takes no offset yet: the rows it gave
       const it=r&&!r.error&&r.data&&Array.isArray(r.data.items)?r.data.items:null;
       if(!it){toast(t('errConnection'),'error');return null;}
       if(!it.length)break;
@@ -40571,21 +40642,41 @@ async function _mkHideGo(){
   if(rid!=null){P.rid=null;if(await _mkRep(rid,'actioned','hide: '+text,true,!!link.undo)&&link.undo)link.rid=rid;}
 }
 // ── Reports: the open ones first ──
-async function _mkRepLoad(force){
+// The 500 newest, then 200 a time by Show more; a read again brings as many as were on screen, as Held does (full review
+// 2026-12-25, app31-5: the list and its file stopped at 500). noPg: a database whose function takes no offset yet.
+async function _mkRepLoad(force,more){
   const M=_mkM(),R=M.R;
-  if(!sb||(!force&&(R.busy||(R.at&&Date.now()-R.at<6e4))))return;
-  const seq=++R.seq,f=R.f;
-  R.busy=true;R.at=Date.now();
-  let r;try{r=await sb.rpc('staff_market_reports',{p_status:f==='all'?null:f});}catch(e){r={error:e};}
-  if(seq!==R.seq)return;
+  if(!sb||(more?(R.busy||!R.rows):(!force&&(R.busy||(R.at&&Date.now()-R.at<6e4)))))return;
+  const seq=++R.seq,f=R.f,a={p_status:f==='all'?null:f};
+  R.busy=true;if(!more)R.at=Date.now();
+  const want=more?R.rows.length+200:(R.rows||[]).length,rows=more?R.rows.slice():[],have=new Set(rows.map(x=>Number(x.id)));
+  let off=rows.length,total=0,ok=true;
+  for(;;){
+    let r;try{r=await sb.rpc('staff_market_reports',off?{...a,p_limit:200,p_offset:off}:a);}catch(e){r={error:e};}
+    if(seq!==R.seq)return;
+    const d=r&&!r.error?r.data:null;
+    if(!d||!Array.isArray(d.items)){
+      if(off&&r&&r.error&&_rpcAbsent(r.error)){R.noPg=true;if(more)toast(t('dbPending'),'info');}else ok=false;
+      break;
+    }
+    total=Number(d.total)||0;off+=d.items.length;
+    d.items.forEach(x=>{if(!have.has(Number(x.id))){have.add(Number(x.id));rows.push(x);}});
+    if(!d.items.length||off>=total)total=rows.length;
+    if(rows.length>=total||rows.length>=want||R.noPg)break;
+  }
   R.busy=false;
-  const d=r&&!r.error?r.data:null,was=R.sig;
-  if(d&&Array.isArray(d.items)){R.rows=d.items;R.err=false;}else R.err=true;
-  R.sig=JSON.stringify([R.rows,R.err]);
-  if(M.view==='reports'&&(force||R.sig!==was))_mkPaint();
+  const was=R.sig;
+  if(ok){R.rows=rows;R.err=false;R.total=Math.max(total,rows.length);}
+  else if(more)toast(t('errConnection'),'error'); // Show more that brought nothing says so; the rows read so far stay
+  else R.err=true;
+  R.sig=JSON.stringify([R.rows,R.err,R.total]);
+  if(M.view==='reports'&&(force||more||R.sig!==was))_mkPaint();
 }
-function _mkRepCsv(){
-  const R=_mkM().R,L=(R.rows||[]).filter(x=>R.f==='all'||x.status===R.f);if(!L.length){toast(t('mkNoRep'),'warning');return;}
+function _mkRepMore(){_mkRepLoad(false,true);_mkPaint();}
+async function _mkRepCsv(){
+  const R=_mkM().R,f=R.f;let rows=R.rows||[];
+  if(rows.length&&rows.length<(R.total||0)&&!R.noPg){rows=await _mkCsvRows('staff_market_reports',null,rows,R.total,'id',off=>({p_status:f==='all'?null:f,p_limit:200,p_offset:off}));if(!rows)return;}
+  const L=rows.filter(x=>f==='all'||x.status===f);if(!L.length){toast(t('mkNoRep'),'warning');return;}
   _downloadCsv('marketplace_reports.csv',[['#',t('colDate'),t('colStatus'),t('mkRepCol'),t('mkListing'),t('mkRepBy'),t('mkRepAbout'),t('mkCsvNote')],
     ...L.map(x=>[Number(x.id),fmtStamp(x.created_at),t(MK_RST[x.status]||'mkRsOpen'),t(MK_RSN[x.reason]||'mkROther'),x.listing_id!=null?_mkName({id:x.listing_id,title:x.listing_title}):'',x.reporter_name||'',x.reported_name||'',x.note||''])],t('mkTitle'));
 }
@@ -40619,7 +40710,9 @@ function _mkReportsHtml(){
   const head=`<div class="filter-bar">${listToolbar({key:'mkr',pills:`<span class="mk-pills">${pill('open',t('mkRsOpen'),Number(C.reports)||0)}${pill('actioned',t('mkRsActioned'))}${pill('dismissed',t('mkRsDismissed'))}${pill('all',t('filterAll'))}</span>`,views:'mkreports',csv:R.rows&&R.rows.length?_on('_mkRepCsv'):''})}</div>`;
   if(!R.rows)return head+(R.err?_loadErr(esc(t('errConnection')),_on('_mkRepLoad',true)):skeletonList());
   const L=R.rows.filter(x=>R.f==='all'||x.status===R.f).sort((a,b)=>(a.status==='open'?0:1)-(b.status==='open'?0:1)); // they come newest first; the open ones lead
-  return head+(L.length?`<div class="mk-reps">${L.map(_mkRepRow).join('')}</div>`:_emptyState(esc(t(R.f==='open'?'mkNoRepOpen':'mkNoRep'))));
+  const more=R.rows.length<(R.total||0)&&!R.noPg;
+  return head+(L.length?`<div class="mk-reps">${L.map(_mkRepRow).join('')}</div>`:more?'':_emptyState(esc(t(R.f==='open'?'mkNoRepOpen':'mkNoRep'))))
+    +(more?`<div class="mk-more"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_mkRepMore')}"${R.busy?' disabled':''}>${esc(t('mkMore'))}</button></div>`:'');
 }
 // One decision on a report (staff_market_report_set): it changes the report only. quiet: the action that settled it has said so.
 async function _mkRep(id,act,note,quiet,noUndo){
@@ -40812,7 +40905,7 @@ async function _mkNeedsLoad(force){
   if(seq!==N.seq)return;
   N.busy=false;
   const d=r&&!r.error?r.data:null;
-  if(d&&Array.isArray(d.items)){N.rows=d.items;N.err=false;}else N.err=true;
+  if(d&&Array.isArray(d.items)){N.rows=d.items;N.total=Number(d.total)||0;N.err=false;}else N.err=true;
   if(M.view==='needs')_mkPaint();
 }
 function _mkNeedsHtml(){
@@ -40821,11 +40914,11 @@ function _mkNeedsHtml(){
   const held=H.rows?H.rows:null,reps=N.rows?N.rows.filter(x=>x.status==='open'):null,shops=sh&&sh.L?sh.L.filter(x=>x.status==='pending'):null;
   if(!held&&!reps)return(H.err&&N.err)?_loadErr(esc(t('errConnection')),_on('_mkNeedsLoad',true)):skeletonList();
   // put the open reports where Reports' own decisions look for them
-  if(reps&&M.R.f==='open'&&!M.R.rows)M.R.rows=N.rows;
+  if(reps&&M.R.f==='open'&&!M.R.rows){M.R.rows=N.rows;M.R.total=N.total;}
   // a part that could not be read is never an all-clear: what did come is drawn, with Try again under it (full review 2026-12-22, app32-1)
   const bad=(H.err&&!held)||(N.err&&!reps)||!!(sh&&sh.err&&!shops);
   const out=(held&&held.length?sec('held','mkVHeld',Math.max(held.length,H.total||0),`<div class="mk-list">${held.map(_mkHeldRow).join('')}</div>`):'')
-    +(reps&&reps.length?sec('reports','mkVReports',reps.length,`<div class="mk-reps">${reps.map(_mkRepRow).join('')}</div>`):'')
+    +(reps&&reps.length?sec('reports','mkVReports',N.total>N.rows.length?N.total:reps.length,`<div class="mk-reps">${reps.map(_mkRepRow).join('')}</div>`):'')
     +(shops&&shops.length?sec('shops','mksShPending',shops.length,`<div class="mks-list">${shops.map(x=>`<div class="mks-row"><div class="mks-main"><span class="mks-name"><bdi>${esc(x.name_en||'')}</bdi>${x.name_ar?`<bdi>${esc(x.name_ar)}</bdi>`:''}</span><span class="mks-meta">${esc(_mkWhen(x.created_at))}</span></div><div class="mks-acts"><button type="button" class="btn-sm btn-primary" data-on-click="${_on('_mksShOpen',x.id)}">${esc(t('mkReview'))}</button></div></div>`).join('')}</div>`):'');
   if(bad)return out+_loadErr(esc(t('errConnection')),_on('_mkNeedsLoad',true));
   return out||(held&&reps&&(!sh||shops||sh.gone)?_emptyState(esc(t('mkNeedsNone')),{icon:'check'}):skeletonList()); // sh.gone: a database without the shops has none waiting

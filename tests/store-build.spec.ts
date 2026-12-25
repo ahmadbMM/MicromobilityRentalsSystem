@@ -907,6 +907,106 @@ test.describe('@staff:store review fixes', () => {
     await expect(page.locator('#sto-rt-amt')).toBeFocused();
   });
 
+  // Full review 2026-12-25 (app26-6): the server's staff_store_orders (500 at most) and staff_store_orders_page, over 1,100 orders
+  async function manyOrders(page: Page, pageFn = true) {
+    const all = Array.from({ length: 1100 }, (_, i) => order('o' + i, 9000 - i, i % 50 === 7 ? 'cancelled' : 'delivered', { name: i === 1050 ? 'Zahra Older' : 'Huda Buyer', items: [],
+      events: [], payment: null, created_at: new Date(Date.parse(NOW) - i * 36e5).toISOString() }));
+    const asked: Record<string, unknown>[] = [], J = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+    await staff(page, { store_products: [], store_variants: [] });
+    await page.route(/\/rest\/v1\/rpc\/staff_store_orders(_page)?(\?|$)/, (r) => {
+      const b = (r.request().postDataJSON() || {}) as Record<string, unknown>;
+      if (!r.request().url().includes('_page')) return r.fulfill({ status: 200, headers: J, body: JSON.stringify(b.p_status === 'open' ? [] : all.slice(0, Number(b.p_limit))) });
+      const p = b.p as Record<string, unknown>; asked.push(p);
+      if (!pageFn) return r.fulfill({ status: 404, headers: J, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.staff_store_orders_page(p) in the schema cache' }) });
+      const hit = p.id ? all.filter((o) => o.id === p.id) : all.filter((o) => (p.status === 'all' || o.status === p.status) && (!p.q || String(p.q).split(' ').every((w) => `mm-${o.no} ${o.name}`.toLowerCase().includes(w))));
+      const items = p.id ? hit : hit.filter((o) => !p.before || o.created_at <= String(p.before)).slice(0, Number(p.limit));
+      return r.fulfill({ status: 200, headers: J, body: JSON.stringify({ items, total: hit.length }) });
+    });
+    await page.evaluate(`S._myCaps={can_export:true};S._sto=null;setStaffTab('store')`);
+    return asked;
+  }
+
+  test('orders past the 500 newest: All counts them all and Show more reaches them, a search and a payment\'s link find an old one, the file holds every one (full review 2026-12-25, app26-6)', async ({ page }) => {
+    const asked = await manyOrders(page), sec = page.locator('#tab-store');
+    await expect(sec).toContainText('No orders'); // Open: complete as it is, nothing older is asked for
+    expect(asked).toHaveLength(0);
+    await sec.locator('.sto-pills .filter-pill', { hasText: 'All' }).click();
+    await expect(sec.locator('.sto-count')).toContainText('100 of 1100');
+    expect(asked[0]).toMatchObject({ status: 'all', q: null, limit: 200 });
+    await page.evaluate(`_sto().n=700;renderStore()`);
+    await expect(sec.locator('.sto-row')).toHaveCount(699); // 500 and the 199 the first page added (it starts at the last one held)
+    await sec.locator('.sto-more').click();
+    await expect(sec.locator('.sto-row')).toHaveCount(799);
+    const [dl] = await Promise.all([page.waitForEvent('download'), sec.locator('.lt-csv').click()]);
+    const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    expect(csv.match(/MM-\d+/g)).toHaveLength(1100);
+    expect(new Set(csv.match(/MM-\d+/g)).size).toBe(1100);
+    // read again: what was read stays, once each
+    await page.evaluate(`_stoLoad(true)`);
+    await expect.poll(() => page.evaluate(`_sto().busy===false&&new Set(_stoShown().map(o=>o.id)).size===1100&&_stoShown().length===1100`)).toBe(true);
+    // a fresh copy: the search and the link
+    await page.evaluate(`S._sto=null;renderStore()`);
+    await sec.locator('.sto-pills .filter-pill', { hasText: 'All' }).click();
+    await expect(sec.locator('.sto-count')).toContainText('of 1100');
+    await page.evaluate(`_stoQ('zahra')`);
+    await expect(sec.locator('.sto-row')).toHaveCount(1);
+    await expect(sec.locator('.sto-row')).toContainText('MM-7950');
+    await page.evaluate(`S._sto=null;_payGoOrder('o1099')`);
+    await expect(page.locator('#sto-modal [role="dialog"]')).toContainText('MM-7901');
+    expect(asked.at(-1)).toEqual({ id: 'o1099' });
+  });
+
+  test('a page that could not be read keeps the rows and says so; a database without the page shows the 500 newest as before (full review 2026-12-25, app26-6)', async ({ page }) => {
+    const asked = await manyOrders(page, false), sec = page.locator('#tab-store');
+    await sec.locator('.sto-pills .filter-pill', { hasText: 'All' }).click();
+    await expect.poll(() => asked.length).toBe(1);
+    await expect(sec.locator('.sto-count')).toContainText('100 of 500');
+    const [dl] = await Promise.all([page.waitForEvent('download'), sec.locator('.lt-csv').click()]);
+    const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    expect(csv.match(/MM-\d+/g)).toHaveLength(500);
+    expect(asked).toHaveLength(1);
+    // the network: an error with Try again where nothing was found, never "No match"
+    await page.unroute(/\/rest\/v1\/rpc\/staff_store_orders(_page)?(\?|$)/);
+    await manyOrdersFail(page);
+    await page.evaluate(`_sto().pgGone=false;_sto().pg={};_stoQ('zahra')`);
+    await expect(sec.locator('#sto-list .es-err')).toContainText('Connection error. Check your network.');
+    await page.evaluate(`_stoQ('')`);
+    await expect(sec.locator('.sto-row')).toHaveCount(100);
+    // the file is not made short: no download, and it says why
+    await sec.locator('.lt-csv').click();
+    await expect(page.locator('#toast-container')).toContainText('Connection error. Check your network.');
+  });
+  const manyOrdersFail = (page: Page) => page.route(/\/rest\/v1\/rpc\/staff_store_orders_page/, (r) => r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: 'XX000', message: 'spec: no answer' }) }));
+
+  test('the Returns list is read past 500, and a row that carries its photos shows them without the order\'s read (full review 2026-12-25, app27-4, app27-1)', async ({ page }) => {
+    const photo = 'o1004/' + 'b'.repeat(32) + '.jpg', J = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+    const rts = Array.from({ length: 620 }, (_, i) => ({ id: 'rt' + i, order_id: 'x' + i, order_no: 5000 - i, name: 'Huda Buyer', phone: '966501112233', kind: 'return', items: [{ item_id: 11, name: 'Trail helmet', variant: 'M', qty: 1, unit_price: 200 }],
+      reason: 'damaged', note: null, status: 'open', amount: null, staff_note: null, created_at: new Date(Date.parse(NOW) - i * 36e5).toISOString(), decided_at: null, decided_by: null, photos: i === 610 ? [photo] : [] }));
+    const seen = rpcCalls(page);
+    await staff(page, { 'rpc:staff_store_orders': [], store_orders: [{ total: 200, discount: 0 }], store_order_items: [{ qty: 1, unit_price: 200, gift_card: false }] });
+    await page.route(/\/rest\/v1\/rpc\/staff_store_returns/, (r) => { const off = Number(r.request().postDataJSON().p_offset) || 0; return r.fulfill({ status: 200, headers: J, body: JSON.stringify(rts.slice(off, off + 500)) }); });
+    await page.route('**/storage/v1/object/sign/store-claims', (r) => r.fulfill({ status: 200, headers: J, body: JSON.stringify([{ path: photo, signedURL: `/object/sign/store-claims/${photo}?token=t2`, error: null }]) }));
+    await page.evaluate(`S._sto=null`);
+    await view(page, 'returns');
+    await expect(page.locator('#tab-store .sto-row')).toHaveCount(620);
+    const asked = seen.filter((c) => c.name === 'staff_store_returns').map((c) => c.body);
+    expect(asked).toEqual(expect.arrayContaining([{ p_status: null }, { p_status: null, p_offset: 500 }]));
+    await page.locator('#tab-store .sto-row', { hasText: 'MM-4390' }).click();
+    await expect(page.locator('#sto-dlg .sto-pics img[src*="token=t2"]')).toHaveCount(1);
+    expect(seen.filter((c) => c.name === 'staff_store_after_order')).toHaveLength(0);
+  });
+
+  test('a Returns function that takes no offset yet: the 500 newest, as before (full review 2026-12-25, app27-4)', async ({ page }) => {
+    const J = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+    const rts = Array.from({ length: 500 }, (_, i) => ({ id: 'rt' + i, order_id: 'x' + i, order_no: 5000 - i, name: 'Huda Buyer', phone: '966501112233', kind: 'return', items: [], reason: 'damaged', note: null, status: 'open', amount: null, staff_note: null, created_at: NOW, decided_at: null, decided_by: null }));
+    await staff(page, { 'rpc:staff_store_orders': [] });
+    await page.route(/\/rest\/v1\/rpc\/staff_store_returns/, (r) => (r.request().postDataJSON().p_offset ? r.fulfill({ status: 404, headers: J, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.staff_store_returns(p_offset, p_status) in the schema cache' }) })
+      : r.fulfill({ status: 200, headers: J, body: JSON.stringify(rts) })));
+    await page.evaluate(`S._sto=null`);
+    await view(page, 'returns');
+    await expect(page.locator('#tab-store .sto-row')).toHaveCount(500);
+  });
+
   test('bulk prices leave gift cards alone; a free-delivery threshold of 0 reads as none', async ({ page }) => {
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle', price: 45 }), prod('pg', { name_en: 'Gift card', kind: 'gift_card', category: 'gift', slug: 'gift-card', price: 100 })], store_variants: [],
       site_content: [{ key: 'store.delivery', value: { pickup: { on: true, fee: 0 }, jeddah: { on: true, fee: 20 }, ksa: { on: false }, freeOver: 0 }, updated_at: NOW }] });
