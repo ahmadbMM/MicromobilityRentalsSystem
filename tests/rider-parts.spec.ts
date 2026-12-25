@@ -32,7 +32,7 @@ test.describe('@customer:parts the rider parts', () => {
   test('the build cut the events and the privacy notice out of app.js, and named every part in the worker and the page', () => {
     const app = read('app.js'), sw = read('service-worker.js');
     const v = JSON.parse(/RIDER_PARTS_V=(\{[^}]*\})/.exec(app)![1]) as Record<string, [string, string]>;
-    expect(Object.keys(v).sort()).toEqual(['blood', 'ktbus', 'ktri', 'more', 'privacy', 'race', 'runher', 'selfci', 'snd']);
+    expect(Object.keys(v).sort()).toEqual(['appfix', 'blood', 'ktbus', 'ktri', 'more', 'privacy', 'race', 'runher', 'selfci', 'snd']);
     const files = readdirSync('rider-parts').sort();
     const named = Object.entries(v).flatMap(([n, [js, css]]) => [js ? `${n}.js` : '', css ? `${n}.css` : '']).filter(Boolean).sort();
     expect(files).toEqual(named);
@@ -118,6 +118,31 @@ test.describe('@customer:parts the rider parts', () => {
     await page.evaluate(() => { (window as unknown as Record<string, () => void>).showPrivacyNotice(); });
     await expect(page.locator('#privacy-backdrop .pv-box')).toBeVisible();
     expect(asked).toEqual(['/rider-parts/privacy.js', '/rider-parts/privacy.js']);
+  });
+
+  test("an applicant's link brings its page in a part of its own, holds the other pop-ups back while it comes, and holds nothing when it cannot", async ({ page }) => {
+    const TOKEN = 'a1b2c3d4e5f60718293a4b5c6d7e8f901234';
+    const asked = await onDemand(page);
+    await stubSupabase(page, { sessions: [], 'rpc:community_fix_get': { ok: true, first: 'Karim', lang: 'en', fields: ['instagram'], note: '', values: { instagram: 'karim.rides' } } });
+    let fail = true, release: () => void = () => {};
+    const held = new Promise<void>((r) => { release = r; });
+    await page.route('**/rider-parts/appfix.js*', async (route) => { if (fail) return route.abort(); await held; await route.continue(); });
+    await page.goto(`/?appfix=${TOKEN}&lang=en`);
+    await waitForSb(page);
+    // it did not come: said, nothing is drawn, and nothing is held for a page that is not there
+    await expect(page.locator('#toast-container .toast').first()).toBeVisible();
+    expect(await page.evaluate('S._afx')).toBeNull();
+    await expect(page.locator('#app-fix .afx-box')).toHaveCount(0);
+    expect(new URL(page.url()).search).not.toContain('appfix'); // the token is off the address, and waits in this tab
+    // the page opened again asks again; while the part is on its way the state is set, so no other pop-up opens
+    fail = false;
+    await page.goto('/', { waitUntil: 'domcontentloaded' }); // the held file holds the load event too
+    await waitForSb(page);
+    await expect.poll(() => page.evaluate('!!S._afx&&S._afx.state===undefined')).toBe(true);
+    release();
+    await expect(page.locator('#app-fix .afx-box #afx-title')).toHaveText('Update your application');
+    await expect(page.locator('#app-fix #afx-instagram')).toBeVisible();
+    expect(asked.filter((p) => p === '/rider-parts/appfix.js').length).toBe(2);
   });
 
   test('the staff half brings every part with it, so a staff screen never meets a stand-in', async ({ page }) => {

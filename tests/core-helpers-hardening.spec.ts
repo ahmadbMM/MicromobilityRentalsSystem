@@ -242,3 +242,39 @@ test('turning the screen with no field focused does not leave the footers unstuc
   await resize(412, 560); // a keyboard's worth of height gone while typing
   expect(await page.evaluate(`document.documentElement.classList.contains('kb-open')`)).toBe(true);
 });
+
+// 2026-12-25: a number or an email box gives no caret, so a screen drawn again under one put the caret before the first
+// character: 35 typed over 30 in Store > Settings was saved as 3530, and 1250 typed while the screen redrew read 0521.
+test('a number or an email box keeps its place when the screen is drawn again while it is in use', async ({ page }) => {
+  await stubSupabase(page);
+  await page.goto('/');
+  await waitForSb(page);
+  const paint = (type: string, value: string) => page.evaluate(([ty, v]) => {
+    let h = document.getElementById('nc-host');
+    if (!h) { h = document.createElement('div'); h.id = 'nc-host'; document.body.prepend(h); }
+    const on = document.activeElement?.id === 'nc-in';
+    h.innerHTML = `<input id="nc-in" type="${ty}" aria-label="x" value="${v}">`; // as a section writes its whole markup again
+    if (on) document.getElementById('nc-in')!.focus({ preventScroll: true });
+  }, [type, value]);
+  const val = () => page.evaluate(() => (document.getElementById('nc-in') as HTMLInputElement).value);
+  for (const [type, old, typed] of [['number', '30', '1250'], ['email', 'a@b.sa', 'me@x.sa']]) {
+    // all of it selected, the screen redrawn, then typed over
+    await paint(type, old);
+    await page.evaluate(() => { const x = document.getElementById('nc-in') as HTMLInputElement; x.focus(); x.select(); });
+    await page.waitForTimeout(50);
+    await paint(type, old);
+    await page.keyboard.type(typed);
+    expect(await val(), `${type}: typed over`).toBe(typed);
+    // typed key by key, the screen redrawn after each
+    await page.evaluate(() => (document.getElementById('nc-in') as HTMLInputElement).blur());
+    await paint(type, '');
+    await page.evaluate(() => document.getElementById('nc-in')!.focus());
+    for (const c of typed) {
+      await page.keyboard.type(c);
+      await page.waitForTimeout(20);
+      await paint(type, (await val()) || '');
+      await page.waitForTimeout(20);
+    }
+    expect(await val(), `${type}: key by key`).toBe(typed);
+  }
+});

@@ -182,7 +182,9 @@ test.describe('@staff:sessions the self check-in window in the session forms', (
     await expect(page.locator('#ns-start')).toBeVisible();
     await expect(from(page, 'ns')).toHaveCount(0);
     expect(await page.evaluate(`_nsSlots('21:00 - 23:00','').slots._ciw===undefined`)).toBe(true);
-    await add(page);
+    await page.evaluate(`_n6rNsOpen('')`); // the form typed in and not saved is asked about first (full review 2026-12-25, app-07#3)
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Leave without saving' }).click();
+    await page.evaluate(`S.newSessEvent='community';renderSessions()`);
     await expect(from(page, 'ns')).toHaveValue('05:30');
   });
 

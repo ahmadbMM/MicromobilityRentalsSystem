@@ -671,6 +671,21 @@ new MutationObserver(()=>{
   const n=_popFind(p,k);if(!n||!n.getClientRects().length)return;
   try{n.focus({preventScroll:true});if(sel&&n.value===sel[2]&&n.setSelectionRange)n.setSelectionRange(sel[0],sel[1]);}catch(_){}
 }).observe(document.documentElement,{childList:true,subtree:true});
+// A number or an email box has no caret to read or to set (selectionStart is null). A screen drawn again under one put the
+// focus back with the caret before the first character (Chrome), or with all of it selected (Safari): 35 typed over 30 in
+// Store > Settings became 3530, and 1250 typed while the screen redrew became 0521, or 0 (2026-12-25). The box that takes
+// the place of the one in use is selected again when all of it was, else its caret goes to the end, where typing goes on.
+let _ncAt=null;
+const _ncIs=n=>!!n&&n.tagName==='INPUT'&&(n.type==='number'||n.type==='email')&&!!n.id;
+function _ncSee(){const a=document.activeElement;if(_ncIs(a))_ncAt={el:a,all:!!a.value&&String(getSelection())===a.value};}
+document.addEventListener('selectionchange',_ncSee);
+document.addEventListener('focusin',e=>{
+  const n=e.target,w=_ncAt;if(!_ncIs(n))return;
+  if(w&&w.el!==n&&w.el.id===n.id&&!w.el.isConnected&&n.value)try{if(w.all)n.select();else{const v=n.value;n.value='';n.value=v;}}catch(_){}
+  setTimeout(_ncSee,0);
+});
+// left on purpose: the same box opened again later is not the one in use
+document.addEventListener('focusout',e=>{const el=e.target;setTimeout(()=>{if(_ncAt&&_ncAt.el===el&&el.isConnected&&document.activeElement!==el)_ncAt=null;},0);});
 // ── Handlers live in attributes, not in the markup's script (2026-09-27) ────────────────────────
 // The page's Content-Security-Policy allows no inline script: an onclick=... attribute would not run.
 // Markup says what an event does in a data-on-<event> attribute holding JSON - the name of a
