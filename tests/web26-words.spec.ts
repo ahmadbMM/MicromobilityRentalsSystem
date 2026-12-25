@@ -31,10 +31,10 @@ test('the close mark of a pop-up says Close, not Cancel', async ({ page }) => {
 test('every language in the menu says which language its name is in', async ({ page }) => {
   await open(page);
   const l = await page.evaluate(`[...document.querySelectorAll('#lang-btn option')].map(o=>[o.value,o.lang])`) as string[][];
-  expect(l.length).toBe(11); for (const [v, g] of l) expect(g.slice(0, 2)).toBe(v === 'tl' && g.startsWith('fil') ? 'fi' : v);
+  expect(l.length).toBe(16); for (const [v, g] of l) expect(g.slice(0, 2)).toBe(v === 'tl' && g.startsWith('fil') ? 'fi' : v);
 });
 
-for (const [locale, may] of [['de-DE', true], ['en-GB', false], ['ar-SA', false]] as const) {
+for (const [locale, may] of [['it-IT', true], ['en-GB', false], ['ar-SA', false]] as const) {
   test.describe(`a device in ${locale}`, () => {
     test.use({ locale });
     test(`the browser ${may ? 'may' : 'does not'} offer to translate`, async ({ page }) => {
