@@ -226,7 +226,7 @@ test.describe('@customer:wide Bookings on a computer', () => {
     await page.locator('#topbar .topbar-logo').focus();
     const seen: string[] = [];
     for (let i = 0; i < 7; i++) { await page.keyboard.press('Tab'); seen.push(await page.evaluate(() => { const a = document.activeElement as HTMLElement; return a.dataset.ctab || a.id || a.className; })); }
-    expect(seen.slice(0, 6)).toEqual(['register', 'myrides', 'members', 'rsec', 'account', 'lang-btn']);
+    expect(seen.slice(0, 6)).toEqual(['register', 'myrides', 'members', 'rsec', 'account', 'lang-sw']);
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.locator('#topbar .cust-topbar-name')).toBeVisible();
     for (const go of [`goLanding()`, `setCustTab('account')`, `setCustTab('rsec')`]) { await page.evaluate(go); await expect(page.locator('#topbar>#customer-tab-nav')).toBeVisible(); await expect(page.locator('main>#customer-tab-nav')).toHaveCount(0); }
@@ -235,7 +235,7 @@ test.describe('@customer:wide Bookings on a computer', () => {
   test('the rating page still opens over everything, the bar too', async ({ page }) => {
     await open(page, [A, { ...P1, rating_detail: null, rating_bike: null, rating_exp: null }], { gate: true });
     await expect(page.locator('#rate-modal .rg-box')).toBeVisible();
-    expect(await page.evaluate(() => { const r = document.querySelector('#customer-tab-nav [data-ctab="account"]')!.getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)!.closest('#rate-modal'); })).toBe(true);
+    await expect.poll(() => page.evaluate(() => { const r = document.querySelector('#customer-tab-nav [data-ctab="account"]')!.getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)!.closest('#rate-modal'); })).toBe(true); // once the loading screen has gone
   });
 
   test('the part that draws the two panes could not come: the page a phone draws, and the panes once it does', async ({ page }) => {
