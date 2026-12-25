@@ -161,13 +161,14 @@ test.describe('@customer:round-two the cancel dialog', () => {
     for (const r of await radios.all()) await expect(r).not.toBeChecked();
     for (const row of await m.locator('.cancel-reason-opt').all()) expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(48);
     const [go, keep] = await m.locator('.cr-acts > button').all();
-    await expect(go).toHaveText('Cancel the booking for all 2');
+    await expect(go).toHaveText('Cancel booking'); // a party says who above (2026-12-25)
     await expect(keep).toHaveText('Keep booking');
     const g = (await go.boundingBox())!, k = (await keep.boundingBox())!;
     expect(k.y).toBeGreaterThan(g.y + g.height - 1); // stacked, the cancel first
     expect(Math.round(g.width)).toBe(Math.round(k.width)); // both the full width
     for (const b of [go, keep]) expect(await b.evaluate((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().height < 60)).toBe(true);
     // nothing picked: the dialog says so, inside itself
+    await m.locator('.cr-who label', { hasText: 'Everyone' }).click();
     await go.click();
     await expect(m.locator('#cr-err')).not.toBeEmpty();
     await m.locator('.cancel-reason-opt', { hasText: 'The weather' }).click();

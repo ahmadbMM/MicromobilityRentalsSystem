@@ -141,7 +141,7 @@ test.describe('@customer:bookings bk9 the Bookings page', () => {
     const dlg = page.getByRole('dialog');
     await expect(dlg.locator('#cr-bk')).toContainText('Jeddah Corniche Circuit');
     await expect(dlg.locator('#cr-bk')).toContainText('9 PM');
-    await expect(dlg.locator('.cr-bk-r')).toHaveText('Spec Rider, Sara Rider');
+    await expect(dlg.locator('.cr-who label')).toHaveText(['Spec Rider', 'Sara Rider', 'Everyone']); // a tick box each since 2026-12-25
     await expect(dlg).toHaveAccessibleName(/Jeddah Corniche Circuit/);
   });
 

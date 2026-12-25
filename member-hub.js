@@ -439,7 +439,8 @@ function _hubWhen(s) { const d = String(s.session_date || s.id).slice(0, 10); re
 // Staff's word on the ride (R10): the start moved, the route shortened, or the ride cancelled; a chip, never a sentence.
 const HUB_RS = { moved: 'rsMoved', shortened: 'rsShort', cancelled: 'rsCancel' };
 function _hubRs(s) {
-  const v = s && s.ride_status;
+  const v = s && s.ride_status, dep = window._hubDeps || {}, on = v === 'on' && dep.rs ? dep.rs(s) : ''; // On tonight, On today (app.src.html _rsTxt)
+  if (on) return `<span class="hub-chip hub-rs hub-rs-on">${esc(on)}</span>`;
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(HUB_RS, v) ? `<span class="hub-chip hub-rs hub-rs-${v}">${esc(_hT(HUB_RS[v]))}</span>` : '';
 }
 // Its two times as the ticket names them for its kind (R9): a ride that gathers, the gathering and the start (Victory
@@ -520,7 +521,7 @@ function _hubFields(f) {
   return f.length ? `<div class="hub-fields">${f.map(([k, v]) => `<span class="hub-f"><span class="hub-fk">${esc(k)}</span><strong class="hub-fv"><bdi>${esc(dep.hm ? dep.hm(v) : v)}</bdi></strong></span>`).join('')}</div>` : '';
 }
 // "Still coming?" (new features build F2, 2026-11-13): the ticket's own two buttons, "I'm coming" and "Can't come", or its
-// quiet chip after a yes, from 24 hours before the time to turn up until the start (app.src.html _stcHtml, lent as
+// chip after a yes, from the ride's own ask time until the start (app.src.html _stcHtml, lent as
 // _hubDeps.still, with its words). It takes every row of that booking, as the ticket groups them, and whether the place
 // is held and the rider has been told so: the ticket's own rule for showing its code (renderBookingTicket's _qrReady).
 // Nothing on a waitlisted booking, and no line of text with them.
@@ -542,7 +543,7 @@ function _bookedHtml(s, e, tm, st) {
   return `<div class="hub-hero${st ? ' hub-hero-' + st : ''}"><span class="hub-k">${esc(soon && dw ? dw : _hT('next'))}</span><strong class="hub-hero-t"><bdi>${esc(_evName(s))}</bdi></strong>
       <span class="hub-hero-m">${when}</span>${chips ? `<span class="hub-chips">${chips}</span>` : ''}
       ${st === 'today' ? place + f : f + place}
-      ${soon ? _hubStill(s, e) : ''}
+      ${_hubStill(s, e)}
       <button type="button" class="btn-primary hub-hero-b" data-on-click="${st === 'today' ? _on('_hubTicket', e.id) : _on('setCustTab', 'myrides')}">${_cuIc('ticket', 18)} ${_hT('ticket')}</button></div>`;
 }
 // { html, open: the session offered to book (Coming up leaves it out), recap: the staff card leads the page }. With nothing

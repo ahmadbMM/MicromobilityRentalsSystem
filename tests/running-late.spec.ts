@@ -101,7 +101,7 @@ test.describe('@customer:bookings Running late on the ticket', () => {
     expect(calls.map((c) => c.p_min)).toEqual([20, 30, null]);
     // cleared: the yes it stamped stands, so the row says Coming with Running late beside it
     await expect(still(page).locator('.stc-ok')).toHaveText('Coming');
-    await expect(still(page).locator('button')).toHaveText(['Running late']);
+    await expect(still(page).locator('button')).toHaveText(['Coming', 'Running late']); // since 2026-12-25 the yes is a button: it opens the choice again
   });
 
   test('never on a circuit night, a waitlisted booking or a ride staff have not confirmed; nothing before the migration', async ({ page }) => {

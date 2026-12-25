@@ -3,8 +3,8 @@ import { resolve } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
 
-// "Still coming?" the day before (new features build F2, 2026-11-13). From 24 hours before the time to turn up until the
-// session starts, a booking that holds a place shows "I'm coming" and "Can't come" on its ticket and on the Community
+// "Still coming?" (new features build F2, 2026-11-13). From the ask time (since 2026-12-25: three hours before the time to turn up,
+// 18 hours for a morning ride; Settings > Business) until the session starts, a booking that holds a place shows "I'm coming" and "Can't come" on its ticket and on the Community
 // tab's card. "I'm coming" stamps the booking (booking_coming, migration 20261114080200) and one quiet chip takes the
 // buttons' place; "Can't come" asks in one centred box, "Not coming?", which says the booking will be cancelled, and its
 // red button cancels it (reason cant_come): on the Saturday Social Ride since 2026-11-20 and on every kind since
@@ -62,12 +62,12 @@ const still = (page: Page) => page.locator('#tab-myrides .ticket-card .stc-row')
 const hero = (page: Page) => page.locator('#hub-body .hub-hero');
 
 test.describe('@customer:bookings "Still coming?" on the ticket', () => {
-  test('the two buttons appear only inside the 24 hours before the time to turn up, and leave at the start', async ({ page }) => {
-    // a circuit night: bikes are collected at 20:30, the ride starts at 21:00
-    await rider(page, [row('q1', NIGHT)], '2026-11-19T20:00:00+03:00');
+  test('the two buttons appear only from three hours before the time to turn up, and leave at the start', async ({ page }) => {
+    // a circuit night: bikes are collected at 20:15, the ride starts at 21:00
+    await rider(page, [row('q1', NIGHT)], '2026-11-20T17:14:00+03:00');
     await expect(ticket(page)).toBeVisible();
-    await expect(still(page)).toHaveCount(0); // 24 and a half hours before bike collection: nothing yet
-    await page.clock.setFixedTime(new Date('2026-11-19T20:31:00+03:00'));
+    await expect(still(page)).toHaveCount(0); // three hours and a minute before bike collection: nothing yet
+    await page.clock.setFixedTime(new Date('2026-11-20T17:16:00+03:00'));
     await page.evaluate(`renderMyRides()`);
     await expect(still(page).locator('button')).toHaveText(['I’m coming', 'Can’t come']);
     await expect(still(page)).toHaveAttribute('role', 'group');
@@ -85,27 +85,25 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
 
   test('"I\'m coming" stamps the booking through booking_coming, a quiet chip takes the buttons\' place, and it survives a reload', async ({ page }) => {
     const rows = [row('q1', SAT)];
-    const calls = await rider(page, rows, '2026-11-13T07:00:00+03:00');
+    const calls = await rider(page, rows, '2026-11-13T13:00:00+03:00');
     const shot = async (name: string) => { if (process.env.SHOT_DIR) await ticket(page).screenshot({ path: `${process.env.SHOT_DIR}/stc-${name}-${test.info().project.name}.png` }); };
     await shot('ticket-ask');
     await still(page).locator('button', { hasText: 'I’m coming' }).click();
-    await expect(still(page).locator('.stc-ok')).toHaveText('Coming');
-    await expect(still(page).locator('button')).toHaveCount(0);
+    await expect(still(page).locator('button')).toHaveText(['Coming']); // the chip alone; a tap opens the choice again
     await shot('ticket-yes');
     expect(calls).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_session: SAT }]);
-    expect(await page.evaluate(`S.queue.find(e=>e.id==='q1').comingAt`)).toBe('2026-11-13T04:00:00.000Z');
+    expect(await page.evaluate(`S.queue.find(e=>e.id==='q1').comingAt`)).toBe('2026-11-13T10:00:00.000Z');
     await expect(page.locator('#tab-myrides .ticket-card .cu-tk-more')).toBeVisible(); // the ticket's own Cancel stays, in More (bk9 #4)
     await page.reload();
     await waitForSb(page);
     await page.evaluate(`setCustTab('myrides')`);
-    await expect(still(page).locator('.stc-ok')).toHaveText('Coming');
-    await expect(still(page).locator('button')).toHaveCount(0);
+    await expect(still(page).locator('button')).toHaveText(['Coming']); // the chip alone; a tap opens the choice again
     expect(calls).toHaveLength(1);
   });
 
   test('"Can\'t come" on a Saturday ride asks first in one centred box; keeping leaves it booked, the red button cancels every rider', async ({ page }) => {
     const rows = [row('q1', SAT), row('q2', SAT, { name: 'Maya Haddad', queue_num: 5 })];
-    const calls = await rider(page, rows, '2026-11-13T07:00:00+03:00');
+    const calls = await rider(page, rows, '2026-11-13T13:00:00+03:00');
     const patches = await cancels(page, rows);
     const no = () => still(page).locator('button', { hasText: 'Can’t come' }).click();
     await no();
@@ -144,26 +142,24 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
 
   test('a single rider\'s box names one booking, in the page\'s language (Arabic)', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
-    await rider(page, [row('q1', SAT)], '2026-11-13T07:00:00+03:00');
+    await rider(page, [row('q1', SAT)], '2026-11-13T13:00:00+03:00');
     await still(page).locator('button', { hasText: 'لا أستطيع الحضور' }).click();
-    await expect(box(page).locator('#dlgt-confirm')).toHaveText('لن تحضر؟');
+    await expect(box(page).locator('#dlgt-confirm')).toHaveText('تأكيد عدم الحضور؟');
     await expect(box(page).locator('.chrome-dbody')).toHaveText('اختيار عدم الحضور يُلغي حجزك.');
     await expect(box(page).locator('.chrome-dact button')).toHaveText(['إبقاء الحجز', 'إلغاء الحجز']);
   });
 
-  test('"Can\'t come" on every other kind asks the same box and cancels in one tap; the ticket\'s own Cancel keeps its reasons', async ({ page }) => {
-    // a circuit night, two riders on one booking
-    const rows = [row('q1', NIGHT), row('q2', NIGHT, { name: 'Maya Haddad', queue_num: 5 })];
-    const calls = await rider(page, rows, '2026-11-20T10:00:00+03:00');
+  test('"Can\'t come" of one rider on another kind asks the same box and cancels in one tap; the ticket\'s own Cancel keeps its reasons', async ({ page }) => {
+    // a circuit night with no other night to go to; a party there says who (tests/attend.spec.ts)
+    const rows = [row('q1', NIGHT)];
+    const calls = await rider(page, rows, '2026-11-20T18:00:00+03:00');
     const patches = await cancels(page, rows);
     const reasons = page.locator('#cancel-reason-modal [role="dialog"]');
     await still(page).locator('button', { hasText: 'Can’t come' }).click();
     await expect(box(page).locator('#dlgt-confirm')).toHaveText('Not coming?');
-    await expect(box(page).locator('.chrome-dbody')).toHaveText('Not coming will cancel your booking. This cancels the booking for all 2 riders.');
+    await expect(box(page).locator('.chrome-dbody')).toHaveText('Not coming will cancel your booking.');
     await expect(box(page).locator('.chrome-dact button')).toHaveText(['Keep booking', 'Cancel booking']);
     await expect(reasons).not.toBeVisible(); // no list of reasons
-    const vp = page.viewportSize()!, bb = (await box(page).boundingBox())!;
-    expect(Math.abs(bb.y + bb.height / 2 - vp.height / 2)).toBeLessThan(vp.height * 0.15); // centred
     await box(page).locator('button', { hasText: 'Keep booking' }).click();
     await expect(box(page)).toHaveCount(0);
     await expect(still(page).locator('button')).toHaveCount(2); // kept: the question still stands
@@ -176,12 +172,11 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     await expect(reasons.locator('input[name="cr-reason"]').first()).toBeAttached();
     await reasons.locator('button', { hasText: 'Keep booking' }).click();
     await expect(reasons).not.toBeVisible();
-    // the red button cancels every rider at once, with the reason staff read as Can't come
     await still(page).locator('button', { hasText: 'Can’t come' }).click();
     await box(page).locator('.btn-red').click();
-    await expect.poll(() => patches.length).toBe(2);
-    for (const p of patches) expect(p).toMatchObject({ status: 'cancelled', cancel_reason: 'cant_come' });
-    expect(patches.some((p) => 'cancel_note' in p)).toBe(false);
+    await expect.poll(() => patches.length).toBe(1);
+    expect(patches[0]).toMatchObject({ status: 'cancelled', cancel_reason: 'cant_come' });
+    expect('cancel_note' in patches[0]).toBe(false);
     await expect(still(page)).toHaveCount(0);
   });
 
@@ -189,7 +184,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     const POOL = '2026-11-21-2';
     const pool = { id: POOL, day: 'Saturday', session_date: '2026-11-21', capacity: 20, status: 'open', created_at: 1, event_kind: 'community', ride_kind: 'swim', paid_ride: false, needs_approval: true, hide_queue: false, spots: 20, bike_slots: '{"_time":"18:00 - 19:00"}' };
     const rows = [row('q1', POOL, { session_day: 'Saturday', price: 0, type_preference: 'None', approval: 'approved' }), row('q2', POOL, { session_day: 'Saturday', price: 0, type_preference: 'None', approval: 'approved', name: 'Maya Haddad', queue_num: 5 })];
-    await rider(page, rows, '2026-11-21T10:00:00+03:00', { sessions: [sat(), night(), later, pool] });
+    await rider(page, rows, '2026-11-21T16:00:00+03:00', { sessions: [sat(), night(), later, pool] });
     const patches = await cancels(page, rows);
     await still(page).locator('button', { hasText: 'Can’t come' }).click();
     await expect(box(page).locator('#dlgt-confirm')).toHaveText('Not coming?');
@@ -202,7 +197,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
 
   test('the website ticket\'s Can\'t come (/my-bookings?tk=<booking>&no=1) opens the same box on that ticket', async ({ page }) => {
     const rows = [row('q1', NIGHT), row('q8', SAT, { queue_num: 8 })];
-    await page.clock.setFixedTime(new Date('2026-11-13T07:00:00+03:00'));
+    await page.clock.setFixedTime(new Date('2026-11-13T13:00:00+03:00'));
     await stubSupabase(page, { sessions: [sat(), night(), later], customers: [], queue_entries: rows, bikes: [], 'rpc:my_bookings': rows });
     const patches = await cancels(page, rows);
     await loginCustomer(page, { id: 'c1', name: 'Lina Haddad', gender: 'male' });
@@ -216,9 +211,9 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     expect(rows.find((r) => r.id === 'q1')!.status).toBe('waiting'); // the other booking is untouched
   });
 
-  test('without no=1, or where the ticket does not ask, the link only opens Bookings at that ticket', async ({ page }) => {
+  test('without no=1 the link only opens Bookings at that ticket; with it the box opens even before the ticket asks', async ({ page }) => {
     const rows = [row('q1', SAT)];
-    await page.clock.setFixedTime(new Date('2026-11-13T07:00:00+03:00'));
+    await page.clock.setFixedTime(new Date('2026-11-13T13:00:00+03:00'));
     await stubSupabase(page, { sessions: [sat(), night(), later], customers: [], queue_entries: rows, bikes: [], 'rpc:my_bookings': rows });
     const patches = await cancels(page, rows);
     await loginCustomer(page, { id: 'c1', name: 'Lina Haddad', gender: 'male' });
@@ -227,20 +222,19 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     await expect(still(page).locator('button')).toHaveCount(2);
     await page.waitForTimeout(1200); // the link's look for the ticket has run
     await expect(box(page)).toHaveCount(0);
-    await page.clock.setFixedTime(new Date('2026-11-12T12:00:00+03:00')); // more than 24 hours before the gathering: not asked yet
+    await page.clock.setFixedTime(new Date('2026-11-12T12:00:00+03:00')); // more than 18 hours before the gathering: not asked yet, but the website's ticket was
     await page.goto('/my-bookings?tk=q1&no=1');
     await waitForSb(page);
     await expect(ticket(page)).toBeVisible();
     await expect(still(page)).toHaveCount(0);
-    await page.waitForTimeout(1200);
-    await expect(box(page)).toHaveCount(0);
+    await expect(box(page).locator('#dlgt-confirm')).toHaveText('Not coming?');
     await expect(page.locator('#cancel-reason-modal [role="dialog"]')).not.toBeVisible();
     expect(patches).toEqual([]);
   });
 
   test('every rider of the booking is confirmed by one tap', async ({ page }) => {
     const rows = [row('q1', NIGHT), row('q2', NIGHT, { name: 'Maya Haddad', queue_num: 5 })];
-    const calls = await rider(page, rows, '2026-11-20T10:00:00+03:00');
+    const calls = await rider(page, rows, '2026-11-20T18:00:00+03:00');
     await expect(still(page)).toHaveCount(1);
     if (process.env.SHOT_DIR) await ticket(page).screenshot({ path: `${process.env.SHOT_DIR}/stc-night-ask-${test.info().project.name}.png` });
     await still(page).locator('button', { hasText: 'I’m coming' }).click();
@@ -251,7 +245,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
   });
 
   test('nothing on a waitlisted booking, on a ride staff have not confirmed, on a ride called off, or once checked in', async ({ page }) => {
-    await rider(page, [row('q1', SAT, { status: 'waitlist' })], '2026-11-13T07:00:00+03:00');
+    await rider(page, [row('q1', SAT, { status: 'waitlist' })], '2026-11-13T13:00:00+03:00');
     await expect(ticket(page)).toBeVisible();
     await expect(still(page)).toHaveCount(0);
     const paint = (js: string) => page.evaluate(`(()=>{const e=S.queue.find(x=>x.id==='q1'),s=S.sessions.find(x=>x.id==='${SAT}');${js};renderMyRides();})()`);
@@ -270,7 +264,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
   });
 
   test('a yes given for another date does not count: the booking is asked again', async ({ page }) => {
-    await rider(page, [row('q1', SAT, { coming_at: '2026-11-05T09:00:00Z' })], '2026-11-13T07:00:00+03:00');
+    await rider(page, [row('q1', SAT, { coming_at: '2026-11-05T09:00:00Z' })], '2026-11-13T13:00:00+03:00');
     await expect(still(page).locator('button')).toHaveCount(2);
     await expect(still(page).locator('.stc-ok')).toHaveCount(0);
   });
@@ -278,7 +272,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
   test('a database before the migration: no buttons; one without the function: they go without a word', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
-    await rider(page, [bare(row('q1', SAT))], '2026-11-13T07:00:00+03:00');
+    await rider(page, [bare(row('q1', SAT))], '2026-11-13T13:00:00+03:00');
     await expect(ticket(page)).toBeVisible();
     await expect(still(page)).toHaveCount(0);
     // the column is there but the function is not (PGRST202, the stub's answer for an RPC not yet in the database)
@@ -293,7 +287,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
 
   test('a session the server says has started or been called off: the booking is read again', async ({ page }) => {
     const rows = [row('q1', SAT)];
-    await rider(page, rows, '2026-11-13T07:00:00+03:00', { 'rpc:booking_coming': { ok: false, error: 'closed' } });
+    await rider(page, rows, '2026-11-13T13:00:00+03:00', { 'rpc:booking_coming': { ok: false, error: 'closed' } });
     let reads = 0;
     // (the stubbed suite runs in open mode, where the page reads the bookings table; production reads my_bookings)
     page.on('request', (r) => { if (/\/(rpc\/my_bookings|queue_entries)$/.test(new URL(r.url()).pathname)) reads++; });
@@ -305,7 +299,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
   test('the words are the page\'s language (Arabic), and the reminder\'s link opens Bookings at that ticket', async ({ page }) => {
     const rows = [row('q0', '2099-01-03', { approval: 'approved', price: 0, session_day: 'Saturday' }), row('q1', NIGHT)];
     await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
-    await page.clock.setFixedTime(new Date('2026-11-20T10:00:00+03:00'));
+    await page.clock.setFixedTime(new Date('2026-11-20T18:00:00+03:00'));
     await stubSupabase(page, { sessions: [night(), later], customers: [], queue_entries: rows, bikes: [], 'rpc:my_bookings': rows });
     await loginCustomer(page, { id: 'c1', name: 'Lina Haddad', gender: 'male' });
     await page.goto('/my-bookings?tk=q1');
@@ -320,7 +314,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     // of two bookings, so the page has to scroll to reach it.
     const far = { approval: 'approved', price: 0, session_day: 'Saturday' };
     const rows = [row('q1', NIGHT), row('q8', '2099-01-03', { ...far, queue_num: 8 }), row('q9', '2099-01-03', { ...far, queue_num: 9, name: 'Sara Haddad' })];
-    await page.clock.setFixedTime(new Date('2026-11-20T10:00:00+03:00'));
+    await page.clock.setFixedTime(new Date('2026-11-20T18:00:00+03:00'));
     await stubSupabase(page, { sessions: [night(), later], customers: [], queue_entries: rows, bikes: [], 'rpc:my_bookings': rows });
     await loginCustomer(page, { id: 'c1', name: 'Lina Haddad', gender: 'male' });
     await page.goto('/my-bookings?tk=q9');
@@ -339,7 +333,7 @@ test.describe('@customer:members "Still coming?" on the Community card', () => {
     await expect(hero(page)).toBeVisible();
     await expect(hero(page)).not.toHaveClass(/hub-hero-(tomorrow|today)/);
     await expect(hero(page).locator('.stc-row')).toHaveCount(0); // two days before: nothing
-    await page.clock.setFixedTime(new Date('2026-11-13T07:00:00+03:00'));
+    await page.clock.setFixedTime(new Date('2026-11-13T13:00:00+03:00'));
     await page.evaluate(`_hubRender()`);
     await expect(hero(page)).toHaveClass(/hub-hero-tomorrow/);
     await expect(hero(page).locator('.stc-row button')).toHaveText(['I’m coming', 'Can’t come']);
@@ -348,7 +342,7 @@ test.describe('@customer:members "Still coming?" on the Community card', () => {
     await hero(page).locator('button', { hasText: 'I’m coming' }).click();
     await expect(hero(page).locator('.stc-ok')).toHaveText('Coming');
     if (process.env.SHOT_DIR) await hero(page).screenshot({ path: `${process.env.SHOT_DIR}/stc-card-yes-${test.info().project.name}.png` });
-    await expect(hero(page).locator('.stc-row button')).toHaveCount(0);
+    await expect(hero(page).locator('.stc-row button')).toHaveText(['Coming']);
     expect(calls).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_session: SAT }]);
     await page.evaluate(`setCustTab('myrides')`);
     await expect(still(page).locator('.stc-ok')).toHaveText('Coming');

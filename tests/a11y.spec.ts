@@ -208,7 +208,7 @@ test.describe('@customer:a11y every field on the rider pages has a name', () => 
     await waitForSb(page);
     await expect(page.locator('#a-cc')).toBeVisible();
     await named(page, '#a-cc', 'Country code');
-    await page.evaluate(`showCancelReasonModal('none')`);
+    await page.evaluate(`S.queue=[{id:'none',sessionId:'s0',status:'waiting',name:'Spec Rider',queueNum:1}];showCancelReasonModal('none')`);
     await page.locator('#cancel-reason-modal .cancel-reason-opt').last().click(); // Other: the box for their own words
     await expect(page.locator('#cancel-other-text')).toBeVisible();
     await named(page, '#cancel-other-text', 'Tell us the reason');

@@ -30,6 +30,7 @@ async function rider(page: Page) {
 test('the reason a rider picks is sent with the cancel, as a code, for every rider of the booking', async ({ page }) => {
   const patches = await rider(page);
   await page.evaluate(`showCancelReasonModal('b1')`);
+  await page.locator('#cancel-reason-modal .cr-who label', { hasText: 'Everyone' }).click(); // a party says who (2026-12-25)
   await page.locator('#cancel-reason-modal .cancel-reason-opt', { hasText: 'The weather' }).click();
   await page.locator('#cancel-reason-modal .btn-primary').click();
   await expect.poll(() => patches.length).toBe(2);                         // the party of two, cancelled together
@@ -40,6 +41,7 @@ test('the reason a rider picks is sent with the cancel, as a code, for every rid
 test('Other sends the rider\'s own words beside the code', async ({ page }) => {
   const patches = await rider(page);
   await page.evaluate(`showCancelReasonModal('b1')`);
+  await page.locator('#cancel-reason-modal .cr-who label', { hasText: 'Everyone' }).click(); // a party says who (2026-12-25)
   await page.locator('#cancel-reason-modal .cancel-reason-opt', { hasText: 'Other' }).click();
   await page.fill('#cancel-other-text', 'My bike at home got fixed');
   await page.locator('#cancel-reason-modal .btn-primary').click();

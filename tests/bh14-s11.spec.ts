@@ -32,7 +32,7 @@ test.describe('@bh14 s11 dialogs and messages', () => {
 
   test("a cancel reason written in Settings is shown as text in the rider's dialog", async ({ page }) => {
     await boot(page);
-    await page.evaluate(`CANCEL_REASONS.splice(CANCEL_REASONS.length-1,0,['c_x','<b>Bold</b>']);CANCEL_REASON_KEYS.splice(0,CANCEL_REASON_KEYS.length,...CANCEL_REASONS.map(r=>r[1]));_CANCEL_OTHER=CANCEL_REASON_KEYS.length-1;showCancelReasonModal('nope')`);
+    await page.evaluate(`CANCEL_REASONS.splice(CANCEL_REASONS.length-1,0,['c_x','<b>Bold</b>']);CANCEL_REASON_KEYS.splice(0,CANCEL_REASON_KEYS.length,...CANCEL_REASONS.map(r=>r[1]));_CANCEL_OTHER=CANCEL_REASON_KEYS.length-1;S.queue=[{id:'nope',sessionId:'s0',status:'waiting',name:'Spec Rider',queueNum:1}];showCancelReasonModal('nope')`);
     const opt = page.locator('#cancel-reason-modal .cancel-reason-opt').filter({ hasText: '<b>Bold</b>' });
     await expect(opt).toHaveCount(1);
     await expect(page.locator('#cancel-reason-modal .cancel-reason-opt b')).toHaveCount(0);

@@ -8884,6 +8884,9 @@ body.view-staff .n6r-wk .cal-sess{min-height:36px;}
 #tab-sessions .n6r-rota-add select,#tab-sessions .n6r-rota-add input{flex:1 1 120px;min-width:0;}
 body.view-staff .n6r-rota-line{font-size:var(--sf-fs-sm);color:var(--muted);margin:-4px 0 8px;display:flex;gap:6px;flex-wrap:wrap;}
 body.view-staff .n6r-rota-line b{color:var(--text);}
+body.view-staff .come-line{gap:4px 14px;font-variant-numeric:tabular-nums;}
+body.view-staff .come-0{padding-inline-start:14px;border-inline-start:1px solid var(--border);}
+.nl-slot:empty{display:none;}
 #confirm-modal .n6r-dlg{max-width:560px;width:calc(100% - 32px);max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 48px);overflow-y:auto;}
 #confirm-modal .n6r-dlg .form-group .btn-sm{margin-top:6px;}
 #confirm-modal .n6r-ta{width:100%;}
@@ -10442,6 +10445,7 @@ body:not(.view-staff) .hub-hero .hub-map{background:transparent;color:var(--nigh
 body:not(.view-staff) .hub-hero .hub-map:hover{background:var(--night-2);border-color:var(--night-ink-2);color:var(--night-ink);}
 body:not(.view-staff) .hub-chips{display:flex;flex-wrap:wrap;gap:6px;}
 body:not(.view-staff) :is(.hub-rs-moved,.hub-rs-shortened){color:var(--night-amber);border-color:var(--night-amber);}
+body:not(.view-staff) .hub-rs-on{color:var(--neon);border-color:var(--neon);}
 body:not(.view-staff) .hub-rs-cancelled{color:var(--night-red);border-color:var(--night-red-line);}
 body:not(.view-staff) .hub-hero-today{box-shadow:inset 0 0 0 2px var(--neon),var(--lq-2);}
 body:not(.view-staff) .hub-report .hub-stats{margin:6px 0 10px;}
@@ -10747,15 +10751,27 @@ body:not(.view-staff) #badge-pop .shr-sw{margin-top:14px;text-align:start;}
 /* the ride's own news on the ticket: start moved or shortened in amber, cancelled in red */
 body:not(.view-staff) .tk-rs{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:var(--r-chip);border:1px solid currentColor;font-size:var(--fs-12);font-weight:700;line-height:1.5;color:var(--amber);vertical-align:middle;}
 body:not(.view-staff) .tk-rs-cancelled{color:var(--red);}
+body:not(.view-staff) .tk-rs-on{color:var(--go-2);}
+body:not(.view-staff) .land-today .tk-rs{letter-spacing:normal;}
+body:not(.view-staff) .land-today .tk-rs~.land-today-n{display:inline-block;margin-inline-start:0;}
+body:not(.view-staff) .land-today:not(.tk-out,.wl) .tk-rs{color:var(--night-amber);}
+body:not(.view-staff) .land-today:not(.tk-out,.wl) .tk-rs-cancelled{color:var(--night-red);}
 body:not(.view-staff) .sr3w-tk-rt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-size:var(--fs-13,13px);}
 body:not(.view-staff) .sr3w-tk-rt a{color:inherit;text-decoration:underline;font-weight:600;}
 body:not(.view-staff) .ticket-card.tk-live:not(.tk-th) .tk-rs,body:not(.view-staff) .ticket-card:is(.th-jcc,.th-arena) .tk-rs{color:var(--night-amber);}
 body:not(.view-staff) .ticket-card.tk-live:not(.tk-th) .tk-rs-cancelled,body:not(.view-staff) .ticket-card:is(.th-jcc,.th-arena) .tk-rs-cancelled{color:var(--night-red);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th):not(.tk-out) .tk-rs-on,body:not(.view-staff) .land-today:not(.tk-out,.wl) .tk-rs-on{background:var(--go);color:var(--card);border-color:transparent;}
 /* "Still coming?" (new features build F2): two buttons side by side on a ticket and on the Community card from 24 hours
-   before, then one quiet outlined chip in the card's own ink. No line of text with them. */
+   before (since 2026-12-25 from the ride's own ask time), then one outlined chip in the card's own ink that opens the choice
+   again. No line of text with them. */
 body:not(.view-staff) .stc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-self:stretch;margin:10px 0 14px;}
 body:not(.view-staff) .stc-row>button{min-height:48px;min-width:0;padding-inline:10px;}
-body:not(.view-staff) .stc-ok{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--r-pill);border:1px solid var(--line-2);font-size:var(--fs-13);font-weight:600;}
+body:not(.view-staff) .stc-ok{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 14px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:transparent none;color:inherit;font:inherit;font-size:var(--fs-13);font-weight:600;text-align:start;cursor:pointer;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .stc-ok{border-color:var(--line-2);}
+/* the same row at the foot of Home's next booking, a night card */
+body:not(.view-staff) .land-today .stc-row{margin:14px 0 0;}
+body:not(.view-staff) .land-today:not(.tk-out,.wl) :is(.stc-ok,.stc-no,.rl-btn){border-color:var(--night-line);background:transparent none;color:var(--night-ink);}
+body:not(.view-staff) .land-today:not(.tk-out,.wl) .rl-chip{border-color:var(--night-amber);background:transparent none;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .stc-ok,body:not(.view-staff) .hub-hero .stc-ok{border-color:var(--night-line);}
 body:not(.view-staff) .hub-hero .stc-row{margin:10px 0 0;}
 body:not(.view-staff) .hub-hero .stc-no{background:transparent;color:var(--night-ink);border-color:var(--night-line);}
@@ -10996,20 +11012,56 @@ body:not(.view-staff) .tst-consent .cu-tick-lbl{font-size:var(--fs-15);font-weig
 body:not(.view-staff) .tst-consent .cu-req{color:var(--red);}
 
 /* ── Reason dialogs: one list of real radios, nothing picked, the answers stacked ── */
-body:not(.view-staff) #cancel-reason-modal .cr-opts{margin:16px 0 12px;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);overflow:hidden;}
-body:not(.view-staff) #cancel-reason-modal .cr-opt{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:10px 16px;
+body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-opts{margin:16px 0 12px;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);overflow:hidden;}
+body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-opt{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:10px 16px;
   font-size:var(--sf-fs-md);font-weight:500;line-height:1.3;color:var(--ink);text-align:start;cursor:pointer;}
-body:not(.view-staff) #cancel-reason-modal .cr-opt+.cr-opt{box-shadow:inset 0 1px 0 var(--line);}
-body:not(.view-staff) #cancel-reason-modal .cr-opt input{position:absolute;inset-inline-start:16px;width:20px;height:20px;margin:0;opacity:0;}
+body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-opt+.cr-opt{box-shadow:inset 0 1px 0 var(--line);}
+body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-opt input{position:absolute;inset-inline-start:16px;width:20px;height:20px;margin:0;opacity:0;}
 body:not(.view-staff) #cancel-reason-modal .cr-dot{flex:none;width:20px;height:20px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line-3);}
 body:not(.view-staff) #cancel-reason-modal .cr-opt input:checked+.cr-dot{box-shadow:inset 0 0 0 6px var(--go);}
-body:not(.view-staff) #cancel-reason-modal .cr-opt:has(input:checked){background:var(--go-wash);font-weight:600;}
+body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-opt:has(input:checked){background:var(--go-wash);font-weight:600;}
 body:not(.view-staff) #cancel-reason-modal .cr-opt input:focus-visible+.cr-dot{outline:2px solid var(--go);outline-offset:2px;}
 body:not(.view-staff) #cancel-reason-modal .dk-cr-other{margin:0 0 10px;}
 body:not(.view-staff) #cancel-reason-modal .dk-cr-ta{border:1px solid var(--line-3);border-radius:var(--r-ctl);background:var(--card);font-size:var(--sf-fs-lg);font-weight:400;}
-body:not(.view-staff) #cancel-reason-modal .cr-acts{display:grid;gap:8px;margin-top:6px;}
-body:not(.view-staff) #cancel-reason-modal .cr-acts>*{width:100%;min-width:0;padding-inline:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--sf-fs-md);}
+body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-acts{display:grid;gap:8px;margin-top:6px;}
+body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-acts>*{width:100%;min-width:0;padding-inline:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--sf-fs-md);}
 body:not(.view-staff) #cancel-reason-modal .dk-cr-go{background:var(--red);border-color:var(--red);color:var(--paper);}
+/* who of a party (the owner's pick 20, 2026-12-25): tick boxes in the same list, Everyone last under a stronger line; Move to another
+   night above the red button, which steps back to an outline when the reason is the wrong date */
+body:not(.view-staff) .cr-box{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:var(--r-tag);background:var(--card);color:transparent;box-shadow:inset 0 0 0 1.5px var(--line-3);}
+body:not(.view-staff) .cr-tk input:checked+.cr-box{background:var(--go);color:var(--card);box-shadow:none;}
+body:not(.view-staff) .cr-tk input:focus-visible+.cr-box{outline:2px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) .cr-tk .cr-txt{min-width:0;overflow-wrap:anywhere;}
+body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-who .cr-opt:last-child{box-shadow:inset 0 1px 0 var(--line-3);}
+body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-acts>*{min-height:48px;}
+body:not(.view-staff) .cr-acts>:has(>svg){display:flex;align-items:center;justify-content:center;gap:8px;}
+body:not(.view-staff) #cancel-reason-modal .cr-go-q{background:transparent none;color:var(--red);}
+body:not(.view-staff) #confirm-modal :is(.cr-no,.come-dlg,.nw-dlg){max-height:calc(100dvh - 32px);overflow-y:auto;}
+body:not(.view-staff) #confirm-modal .cr-no .chrome-dbody{margin-bottom:12px;}
+body:not(.view-staff) #confirm-modal :is(.cr-no,.come-dlg,.nw-dlg) .chrome-dt{min-width:0;overflow-wrap:anywhere;}
+/* "When will you come?" on You're booked and behind the ticket's chip: up to five times, three to a line */
+body:not(.view-staff) .come-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;}
+body:not(.view-staff) .come-t:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr;}
+body:not(.view-staff) .come-t button{min-height:48px;min-width:0;padding-inline:6px;white-space:nowrap;font-size:var(--fs-15);font-weight:600;}
+body:not(.view-staff) .come-t [aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+body:not(.view-staff) .come-t[aria-busy]{opacity:.6;}
+body:not(.view-staff) .come-t+.cr-acts{margin-top:14px;}
+body:not(.view-staff) .bk-come{width:100%;max-width:440px;margin-top:6px;text-align:start;}
+body:not(.view-staff) .bk-come-l{margin:0 0 8px;font-size:var(--fs-15);font-weight:600;color:var(--ink);}
+/* what changed on a ride: its name, its date and each thing that differs, the new one strong and the old one beside it */
+body:not(.view-staff) .nw-list{display:grid;gap:18px;margin:6px 0 16px;}
+body:not(.view-staff) .nw-b+.nw-b{padding-top:18px;border-top:1px solid var(--line);}
+body:not(.view-staff) .nw-t{margin-bottom:4px;font-size:var(--fs-15);font-weight:700;}
+body:not(.view-staff) .nw-n{font-size:var(--fs-15);font-weight:600;color:var(--ink);}
+body:not(.view-staff) .nw-d{font-size:var(--fs-13);color:var(--ink-2);}
+body:not(.view-staff) .nw-why{margin-top:10px;font-size:var(--fs-15);font-weight:600;color:var(--red);}
+body:not(.view-staff) .nw-rows{margin:10px 0 0;}
+body:not(.view-staff) .nw-r{padding:10px 0;border-top:1px solid var(--line);}
+body:not(.view-staff) .nw-r dt{font-size:var(--fs-13);color:var(--ink-2);}
+body:not(.view-staff) .nw-r dt:empty{display:none;}
+body:not(.view-staff) .nw-r dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:2px 0 0;font-size:var(--fs-15);color:var(--ink);}
+body:not(.view-staff) .nw-was{font-size:var(--fs-13);color:var(--ink-2);}
+body:not(.view-staff) .nw-b .nw-nx{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;}
 
 /* ── Leftovers of the sharp look ── */
 body:not(.view-staff) .pv-t td:not(:first-child)::before{font-size:var(--fs-12);font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-2);}
@@ -11262,6 +11314,7 @@ body:not(.view-staff) #tab-myrides .mr-cx-top{display:flex;align-items:center;ju
 body:not(.view-staff) #tab-myrides .mr-cx-n{min-width:0;font-size:var(--fs-15);font-weight:600;color:var(--ink-2);}
 body:not(.view-staff) #tab-myrides .mr-cx-chip{flex:none;padding:3px 10px;border-radius:var(--r-pill);background:var(--card);border:1px solid var(--red-line);color:var(--red);font-size:var(--fs-12);font-weight:600;}
 body:not(.view-staff) #tab-myrides .mr-cx-w{margin-top:3px;font-size:var(--fs-13);color:var(--ink-2);font-variant-numeric:tabular-nums;}
+body:not(.view-staff) #tab-myrides .mr-cx-back{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;}
 body:not(.view-staff) #tab-myrides .mr-cx-at{margin-top:2px;font-size:var(--fs-12);color:var(--ink-3);font-variant-numeric:tabular-nums;}
 /* bk9 the Bookings page (items 15-24, 2026-12-09). Day headings over the bookings ahead; a later booking's row in its
    event's colours (the ticket theme's own background and ink, .ticket-card.tk-th) that opens in place; the links under
@@ -12456,6 +12509,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc,
   border:1px solid rgba(14,151,213,.4);color:#fff;}
 html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-jcc{
   background:var(--jcc-chev-rtl) left 18px bottom 12px/74px 20px no-repeat,linear-gradient(248deg,var(--jcc-deep) 0%,var(--jcc-navy) 44%,var(--jcc-blue) 100%) #06346F;}
+html body:not(.view-staff) .land-today.tk-th.th-jcc:has(.stc-no){background-size:0 0,auto;} /* Can't come stands in that corner */
 /* the chevrons sit in the card's bottom corner, under the last row of buttons: the card keeps room for them */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc{padding-bottom:30px;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc .ticket-num{font-family:'Chakra Petch','IBM Plex Sans Arabic',sans-serif;}
@@ -13501,6 +13555,7 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(
 /* Ride lead (2026-11-06): the booking staff marked as the ride's lead (_leadChip). */
 .lead-mk{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-inline-start:6px;width:20px;height:18px;background:#1971c2;color:#fff;border-radius:var(--sf-r-xs);vertical-align:middle;}
 /* "Still coming?" (F2): the rider said on their ticket that they are coming (_stcChip); a green tick, staff screens only. */
+.stc-mk.stc-mk-t{width:auto;padding-inline:6px;font-size:var(--sf-fs-xs);font-weight:600;white-space:nowrap;}
 .stc-mk{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-inline-start:6px;width:20px;height:18px;background:var(--vx-g-bg);color:var(--vx-g-ink);border-radius:var(--sf-r-xs);vertical-align:middle;}
 .sn-ico{display:block;width:14px;height:14px;}
 .tag-svg{display:inline-flex;align-items:center;flex-shrink:0;}
@@ -21053,6 +21108,13 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .queue-num-cell{unicode-bidi:isola
 #confirm-modal .nsr-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow-y:auto;}
 #confirm-modal .nsr-list label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);cursor:pointer;}
 #confirm-modal .nsr-list input{appearance:checkbox;-webkit-appearance:checkbox;width:20px;height:20px;margin:0;}
+.nl-dlg .nl-list{margin-bottom:14px;}
+.nl-list a{text-decoration:none;}
+#confirm-modal .nl-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:40vh;overflow-y:auto;}
+#confirm-modal .nl-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 10px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);}
+#confirm-modal .nl-dlg textarea{width:100%;}
+.off-why .toggle-group{flex-wrap:wrap;}
+#cancel-night-modal .off-why{margin-bottom:14px;}
 #confirm-modal .nsr-paid{font-weight:600;color:var(--green);font-size:var(--sf-fs-xs);}
 #confirm-modal .nsr-late{color:var(--muted);font-size:var(--sf-fs-xs);}
 #confirm-modal .nsr-head{display:flex;justify-content:flex-end;margin-top:8px;}
