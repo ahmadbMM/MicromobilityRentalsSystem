@@ -97384,6 +97384,12 @@ function _rcTotal(rows){return Math.round((rows||[]).filter(r=>r.category!=='__c
 function _rcApprovalAmt(rows){return Math.round((rows||[]).reduce((s,x)=>s+(!x||x.pay==='refunded'||x.pay==='team'||x.category==='__cardmeta__'?0:_lineCharge(x)),0)*100)/100;}
 // ── Offline-safe bookings: queue queue_entries inserts locally and sync when the connection returns ──
 function _bookOutbox(){try{const r=JSON.parse(localStorage.getItem('cq_book_outbox')||'[]');return Array.isArray(r)?r:[];}catch(_){try{localStorage.setItem('cq_book_outbox_bad',localStorage.getItem('cq_book_outbox')||'');localStorage.removeItem('cq_book_outbox');console.error('book outbox corrupted; preserved in cq_book_outbox_bad');}catch(__){}return[];}}
+// The browser is asked to keep this device's storage, once a page: on entering the staff side, and for a rider when there is
+// something worth keeping, a booking confirmed or queued with no signal. Firefox asks the person, so a rider there is not asked.
+function _keepStore(rider){
+  if(S._persistAsked||(rider&&/firefox/i.test(navigator.userAgent)))return;S._persistAsked=true;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(_){}
+}
 function _bookOutboxSave(o){if(o.length)_keepStore(S.view!=='staff');const ok=_lsSetCritical('cq_book_outbox',JSON.stringify(o));_bsync();return ok;}
 function _bookOutboxAdd(row){const o=_bookOutbox();o.push(row);const ok=_bookOutboxSave(o);_bsync(1);return ok;}
 // Background Sync (pwa-app-8, 2026-12-25; Chromium only, everything else as before): what waits here is sent when the signal comes
