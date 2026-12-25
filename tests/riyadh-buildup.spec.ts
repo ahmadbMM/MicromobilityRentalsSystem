@@ -79,40 +79,103 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     expect(b && w && b.x >= w.x - 0.5 && b.x + b.width <= w.x + w.width + 0.5).toBeTruthy();
   });
 
+  const SURVEY = {
+    'rpc:survey_public': { id: 7, title: { en: 'Rider survey 2026', ar: '' }, card: null, pop: null, est_min: null, est_member: 5, est_other: 1, n_member: 12, n_other: 2, closes_at: null, audience: 'all', split: true, popup: false, pop_again_days: 0, pop_when: 'home', card_after: false, accent: null },
+    'rpc:customer_survey_mine': { ok: true, id: 7, state: 'new', eligible: true, version: 'member', allow_edit: false, closed: false, pop_n: 0, pop_at: null },
+  };
+  // where on the home the race is said, beside its own card
+  const elsewhere = (page: Page, id = RM) => page.evaluate(`(()=>{const has=s=>[...document.querySelectorAll('#land-events '+s)].length;return {up:has('.hx-d[data-hx-d="${id}"]'),row:has('.hx-x[data-hx="rm10k"]'),fy:has('.feat-card[data-feat="${id}"]')};})()`);
+
   test('the home: the race has its own large card under the survey and above the T100 countdown; a tap opens its date', async ({ page }) => {
-    await custBoot(page, {
-      'rpc:survey_public': { id: 7, title: { en: 'Rider survey 2026', ar: '' }, card: null, pop: null, est_min: null, est_member: 5, est_other: 1, n_member: 12, n_other: 2, closes_at: null, audience: 'all', split: true, popup: false, pop_again_days: 0, pop_when: 'home', card_after: false, accent: null },
-      'rpc:customer_survey_mine': { ok: true, id: 7, state: 'new', eligible: true, version: 'member', allow_edit: false, closed: false, pop_n: 0, pop_at: null },
-    });
+    await custBoot(page, SURVEY);
     await expect(page.locator('#land-events > .svy-land > .svy-card.svy-feat')).toHaveCount(1);
     const hero = page.locator('#land-events > .bu-land > #bu-hero');
     await expect(hero).toBeVisible();
     await expect(hero).toContainText('Riyadh Marathon Build Up Race');
     await expect(hero).toContainText('Community members, 17 and over');
+    await expect(hero).toContainText('Jeddah Promenade');
     await expect(hero).toContainText('10 km');
     await expect(hero.locator('.bu-hero-cta')).toHaveText('Book');
-    // said once: the date is not also a card in the For you row
-    await expect(page.locator('#hx-fy-row .feat-card.ev-rm10k')).toHaveCount(0);
-    // the order: the survey (when one is to answer), the race, the T100 countdown
+    await expect(hero.locator('.sess-card-spots')).toHaveCount(0); // open, with places: nothing to say
+    // the order: the survey to answer, the race, the T100 countdown
     expect(await page.evaluate(`(()=>{S._t1Cd=true;renderLandingAvail();const k=[...document.getElementById('land-events').children].map(e=>e.className.split(' ')[0]);const b=k.indexOf('bu-land'),v=k.indexOf('svy-land'),t1=k.indexOf('t1-land');return v>0&&b===v+1&&t1===b+1;})()`)).toBe(true);
-    // inside the page at a phone's width
+    // at a phone's width: inside the page, and no word runs under the round "i"
     await page.setViewportSize({ width: 320, height: 700 });
-    const [b, w] = await Promise.all([hero.boundingBox(), page.locator('#land-events').boundingBox()]);
+    const info = page.locator('#land-events > .bu-land > .hx-i');
+    const [b, w, i, words] = await Promise.all([hero.boundingBox(), page.locator('#land-events').boundingBox(), info.boundingBox(),
+      hero.evaluate((el) => Math.max(...[...el.querySelectorAll('.bu-hero-k,.bu-hero-h,.bu-hero-s,.bu-hero-foot')].map((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().right; })))]);
     expect(b && w && b.x >= w.x - 0.5 && b.x + b.width <= w.x + w.width + 0.5).toBeTruthy();
+    expect(i && i.width >= 44 && i.height >= 44 && words <= i.x + 0.5).toBeTruthy();
     await hero.click();
     await expect.poll(() => page.evaluate('S.selSession')).toBe(RM);
   });
-  test('the home card: Booked once the runner holds a place, gone with the Featured switch off, and never a non-member’s', async ({ page }) => {
-    await custBoot(page, { queue_entries: [booked()] });
-    await expect(page.locator('#bu-hero [data-held="ok"]')).toHaveText('Booked');
-    await expect(page.locator('#bu-hero .bu-hero-cta')).toHaveCount(0);
+
+  test('the home says the race once: its card takes the date out of Coming up, Experiences and For you; its "i" opens Details', async ({ page }) => {
+    await custBoot(page);
+    await expect(page.locator('#bu-hero')).toBeVisible();
+    expect(await elsewhere(page)).toEqual({ up: 0, row: 0, fy: 0 });
+    await page.locator('#land-events > .bu-land > .hx-i').click();
+    await expect(page.locator('#bike-info-modal')).toContainText('Kit collection');
+    await expect(page.locator('#bike-info-modal')).toContainText('Official registration page');
+    // a second race date is not on the card, so the lists still say it
+    const RM2 = '2099-12-30-rm';
+    await custBoot(page, { sessions: [race(), race({ id: RM2, session_date: '2099-12-30', day: 'Wednesday' }), sat] });
+    await expect(page.locator('#bu-hero')).toHaveAttribute('data-feat', RM);
+    expect(await elsewhere(page, RM2)).toEqual({ up: 1, row: 1, fy: 1 });
+    expect(await elsewhere(page, RM)).toMatchObject({ up: 0, fy: 0 });
+    // the Featured switch off: no card, and the date is back in Coming up and Experiences
     await custBoot(page, { sessions: [race({ bike_slots: '{"_time":"05:30 - 06:00","_feat":0}' }), sat] });
-    await expect(page.locator('#land-events .hx')).toBeVisible();
+    await expect(page.locator('#land-events .hx-x[data-hx="rm10k"]')).toBeVisible();
     await expect(page.locator('#bu-hero')).toHaveCount(0);
-    await custBoot(page, { 'rpc:community_member': false });
-    await expect(page.locator('#land-events .hx')).toBeVisible();
-    await expect(page.locator('#bu-hero')).toHaveCount(0);
+    expect(await elsewhere(page)).toEqual({ up: 1, row: 1, fy: 0 });
   });
+
+  test('the home card never offers Book when nothing can be booked: Booked, Fully booked, not open yet; Waitlist when full', async ({ page }) => {
+    const hero = page.locator('#bu-hero'), cta = hero.locator('.bu-hero-cta'), said = hero.locator('.sess-card-spots');
+    // read on the race's red: white, never the list's dark green, red or amber
+    const white = () => expect(said).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await custBoot(page, { queue_entries: [booked()] });
+    await expect(hero.locator('[data-held="ok"]')).toHaveText('Booked');
+    await white();
+    await expect(cta).toHaveCount(0);
+    // closed by staff as Full, no waitlist
+    await custBoot(page, { sessions: [race({ status: 'closed', bike_slots: '{"_time":"05:30 - 06:00","_fbk":1}' }), sat] });
+    await expect(said).toHaveText('Fully booked');
+    await white();
+    await expect(cta).toHaveCount(0);
+    // the booking window has not reached it
+    await custBoot(page, { site_content: [{ key: 'booking.window', value: { days: 7, at: null } }] });
+    await expect(said).toHaveText(/^Booking opens /);
+    await white();
+    await expect(cta).toHaveCount(0);
+    // full with a waitlist: the button is the waitlist's, said once
+    await custBoot(page, { sessions: [race({ status: 'full' }), sat] });
+    await expect(cta).toHaveText('Waitlist');
+    await expect(said).toHaveCount(0);
+    // a member already waiting on it: their place, and no button
+    await custBoot(page, { sessions: [race({ status: 'full' }), sat], queue_entries: [booked({ status: 'waitlist' })] });
+    await expect(hero.locator('[data-held="wl"]')).toHaveText('On the waitlist');
+    await white();
+    await expect(cta).toHaveCount(0);
+    // staff's Few spots left, beside Book
+    await custBoot(page, { sessions: [race({ bike_slots: '{"_time":"05:30 - 06:00","_few":1}' }), sat] });
+    await expect(cta).toHaveText('Book');
+    await expect(said).toHaveText('Few spots left');
+    await white();
+    // closed outright: no card
+    await custBoot(page, { sessions: [race({ status: 'closed' }), sat] });
+    await expect(page.locator('#land-events .hx')).toBeVisible();
+    await expect(page.locator('#osd-hero')).toHaveCount(0); // a member's home: the membership answer is in
+    await expect(hero).toHaveCount(0);
+  });
+
+  test('the home card is the members’: nobody else is shown the race', async ({ page }) => {
+    await custBoot(page, { 'rpc:community_member': false });
+    await expect(page.locator('#osd-hero')).toBeVisible();
+    await expect(page.locator('#bu-hero')).toHaveCount(0);
+    expect(await elsewhere(page)).toEqual({ up: 0, row: 0, fy: 0 });
+  });
+
   test('the runner step: 10 km, where the race pack is collected, every detail filled in', async ({ page }) => {
     await custBoot(page);
     await openRace(page);

@@ -13448,9 +13448,9 @@ body:not(.view-staff) :is(.defe-reg,#race-gate) .bu-reg-link:hover{background:va
 #race-gate .rr-box.bu-gate .pg-title{color:var(--bu-orange);}
 .bu-step .defe-reg{margin:0;}
 /* the race on the home: its own large card under the survey, above the T100 countdown (the user, 2026-12-24) */
-body:not(.view-staff) .bu-land{margin:0 0 16px;}
-body:not(.view-staff) .bu-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;min-width:0;min-height:148px;padding:18px 20px;border:0;border-radius:var(--r-ctl);background:var(--kb);color:var(--ko);font:inherit;text-align:start;cursor:pointer;box-shadow:var(--pl-2);}
-body:not(.view-staff) .bu-hero:focus-visible{outline:3px solid var(--bu-hot);outline-offset:3px;}
+body:not(.view-staff) .bu-land{position:relative;margin:0 0 16px;}
+body:not(.view-staff) .bu-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;min-width:0;min-height:148px;padding:18px 20px;padding-inline-end:60px;border:0;border-radius:var(--r-ctl);background:var(--kb);color:var(--ko);font:inherit;text-align:start;cursor:pointer;box-shadow:var(--pl-2);}
+body:not(.view-staff) .bu-hero:focus-visible{outline:3px solid var(--go);outline-offset:3px;}
 body:not(.view-staff) .bu-hero>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
 body:not(.view-staff) .bu-hero>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(179,32,15,.95) 0,rgba(179,32,15,.82) 52%,rgba(179,32,15,.25) 88%);}
 html[dir="rtl"] body:not(.view-staff) .bu-hero>.k-art{transform:scaleX(-1);}
@@ -13458,11 +13458,13 @@ body:not(.view-staff) .bu-hero-k{display:inline-flex;align-items:center;gap:5px;
 body:not(.view-staff) .bu-hero-h{font-size:var(--fs-26,26px);font-weight:800;line-height:1.15;overflow-wrap:anywhere;}
 body:not(.view-staff) .bu-hero-s{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;font-size:var(--fs-15,15px);font-weight:600;font-variant-numeric:tabular-nums;}
 body:not(.view-staff) .bu-hero-s i{width:1px;height:12px;background:rgba(255,255,255,.6);display:inline-block;flex:none;}
-body:not(.view-staff) .bu-hero-foot{display:flex;margin-top:auto;padding-top:6px;min-width:0;}
+body:not(.view-staff) .bu-hero-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:auto;padding-top:6px;min-width:0;}
 body:not(.view-staff) .bu-hero-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 22px;border-radius:var(--r-pill,999px);background:#fff;color:#8F1A0C;font-size:var(--fs-15,15px);font-weight:800;}
-body:not(.view-staff) .bu-hero-foot .sess-card-spots{background:#fff;}
-@media(max-width:560px){body:not(.view-staff) .bu-hero>.k-art::after{background:linear-gradient(90deg,rgba(179,32,15,.95) 0,rgba(179,32,15,.88) 60%,rgba(179,32,15,.6) 100%);}body:not(.view-staff) .bu-hero-s{flex-direction:column;align-items:flex-start;}body:not(.view-staff) .bu-hero-s i{display:none;}}
-@media(max-width:400px){body:not(.view-staff) .bu-hero{padding:16px 14px;}body:not(.view-staff) .bu-hero-h{font-size:var(--fs-22,22px);}body:not(.view-staff) .bu-hero-cta{width:100%;}body:not(.view-staff) .bu-hero-foot{width:100%;}}
+/* a status is a word, never a filled pill (the system's rule): white on the race's red, as tall as the button it stands in for */
+body:not(.view-staff) .bu-hero .bu-hero-foot .sess-card-spots{min-height:44px;color:var(--ko);font-size:var(--fs-15,15px);white-space:normal;}
+@media(max-width:760px){body:not(.view-staff) .bu-hero>.k-art::after{background:linear-gradient(90deg,rgba(179,32,15,.95) 0,rgba(179,32,15,.88) 60%,rgba(179,32,15,.6) 100%);}} /* the words reach past the middle of the card: the veil holds to the end */
+@media(max-width:560px){body:not(.view-staff) .bu-hero-s{flex-direction:column;align-items:flex-start;}body:not(.view-staff) .bu-hero-s i{display:none;}}
+@media(max-width:400px){body:not(.view-staff) .bu-hero{padding-block:16px;padding-inline-start:16px;}body:not(.view-staff) .bu-hero-h{font-size:var(--fs-22,22px);}}
 @media(forced-colors:active){.bu-hero{border:1px solid CanvasText;}}
 /* a long name: it keeps to the veiled start of the band and wraps there, clear of the route */
 body:not(.view-staff) .ev-rm10k.sess-card:has(>.sess-band)>.sess-card-kicker .sess-comm-chip.has-ic{max-width:70%;}

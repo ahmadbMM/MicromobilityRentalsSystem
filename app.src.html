@@ -6450,7 +6450,7 @@ function _bizPubBoot(){
   try{const c=JSON.parse(localStorage.getItem('cq_biz_pub')||'null');if(c&&typeof c==='object'){if(!_BIZ_FULL&&c.b&&typeof c.b==='object')_BIZ=c.b;if(Array.isArray(c.p))_PRICE_ROWS=c.p;if(typeof c.t==='boolean')S._tstOn=c.t;if(c.t1&&typeof c.t1==='object')_t1PubSet(c.t1,true);_bizApplyPub();_bizFootPaint();}}catch(_){}
   if(!sb)return;
   // The testimonials switch (site_content TST_KEY, 2026-11-18) rides in the same read: no request of its own on any page.
-  Promise.all([Promise.resolve(sb.from('site_content').select('key,value').in('key',['biz.public',TST_KEY,T1_KEY,T1_AT_KEY,T1_PR_KEY,T1_CD_KEY])).catch(e=>({error:e})),
+  Promise.all([Promise.resolve(sb.from('site_content').select('key,value').in('key',['biz.public',TST_KEY,T1_KEY,T1_AT_KEY,T1_PR_KEY,T1_CD_KEY,'booking.window'])).catch(e=>({error:e})),
     Promise.resolve(sb.from('ride_prices').select('*')).catch(e=>({error:e}))]).then(([a,p])=>{
     const sc=a&&!a.error&&Array.isArray(a.data)?a.data:null,row=k=>(sc||[]).find(x=>x&&x.key===k),bz=row('biz.public');
     const b=bz&&bz.value&&typeof bz.value==='object'&&!Array.isArray(bz.value)?bz.value:null;
@@ -6458,6 +6458,7 @@ function _bizPubBoot(){
     if(!_BIZ_FULL&&(b||sc))_BIZ=b;
     if(rows)_PRICE_ROWS=rows;
     if(sc){const tw=row(TST_KEY);_tstOnSet(!!tw&&tw.value===true);_t1PubSet({on:(row(T1_KEY)||{}).value===true,cd:(row(T1_CD_KEY)||{}).value===true,at:(row(T1_AT_KEY)||{}).value,pr:(row(T1_PR_KEY)||{}).value});} // and the T100 race's switch, timer and prices (2026-12-09)
+    if(sc&&S._bw===undefined){S._bw=(row('booking.window')||{}).value||null;if(S._bw)try{_infoRepaint();}catch(_){}} // and the booking window: the home's cards say when a date opens from the first view, where it was read only once Reserve opened (2026-12-25)
     _bizApplyPub();_bizFootPaint();
     try{localStorage.setItem('cq_biz_pub',JSON.stringify({b:_BIZ_FULL?_bizPubOf(_BIZ):_BIZ,p:_PRICE_ROWS,t:S._tstOn===true,t1:{on:S._t1On===true,cd:S._t1Cd===true,at:S._t1At||null,pr:S._t1Pr||null}}));}catch(_){}
   },()=>{});
@@ -10189,9 +10190,15 @@ function _featured(s){if(!_featOk(s))return false;const f=(parseSlots(s.bike_slo
 // The picker's cards: the featured dates still ahead that this rider may see, soonest first. A members' date is a
 // member's to see, as its Details are (_infoShowSess: the members gate's own answer, asked once per account).
 const FEAT_LAND_MAX=4;
-function _featLand(){
-  return allSessions().filter(s=>_featured(s)&&!_ktbVan(s)&&!_isT1(s)&&!_isBu(s)&&_sessShown(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&_infoShowSess(s))
+function _featLand(bu){ // bu: the date the Build Up Race's own card says
+  return allSessions().filter(s=>_featured(s)&&!_ktbVan(s)&&!_isT1(s)&&!(bu&&s.id===bu.id)&&_sessShown(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&_infoShowSess(s))
     .sort((a,b)=>new Date(a.session_date||a.id)-new Date(b.session_date||b.id)).slice(0,FEAT_LAND_MAX);
+}
+// What is news about a featured date's places, for this rider: their own place first (_heldSt), then Fully booked, not open yet,
+// the waitlist, few left, the members' head start. The For you card and the race's own card on the home both say it.
+function _featStHtml(s){
+  const soon=_bwOpensText(s),full=_sessWl(s),n=spotsLeft(s.id),low=!soon&&!full&&!_isApprovalRide(s)&&n>0&&n<=3,few=!soon&&!low&&_sessFew(s);
+  return _heldHtml(s)||(_sessFb(s)?`<span class="sess-card-spots spots-red">${t('sessFbk')}</span>`:soon?`<span class="sess-card-spots spots-soon"><bdi>${esc(_bwOpensOn(s).mf?t('mfStatus'):soon)}</bdi></span>`:full?`<span class="sess-card-spots spots-red">${t('waitlistLabel')}</span>`:low||few?`<span class="sess-card-spots spots-low">${esc(t('fewSpots'))}</span>`:_mfMarkHtml(s,'sess-card-spots spots-mf')); // three or fewer left says the word too, never the number (XL06-B, 2026-12-01) // members book first: its status to anyone else, its mark to a member (20261118210800) // the rider's own place first (_heldSt)
 }
 // A card: the day as a tile (weekday, date, month), the name, when (Today or Tomorrow in words), where, and what is news
 // about its places, as a date's own card says it. Yoga wears its own colours. A circuit night is named by its place, so
@@ -10199,8 +10206,7 @@ function _featLand(){
 function _featCardHtml(s){
   const ds=String(s.session_date||s.id).slice(0,10),yg=_isYoga(s),fh=_isFarm(s),kt=_isKtri(s)||_isKtbus(s),kb=_isKtbus(s),tp=_isPaint(s);let wd='',dn=ds.slice(8),mo='';
   try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>_fmtD(d,{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'});mo=f({month:'short'});}catch(e){}
-  const soon=_bwOpensText(s),full=_sessWl(s),n=spotsLeft(s.id),low=!soon&&!full&&!_isApprovalRide(s)&&n>0&&n<=3,few=!soon&&!low&&_sessFew(s);
-  const st=_heldHtml(s)||(_sessFb(s)?`<span class="sess-card-spots spots-red">${t('sessFbk')}</span>`:soon?`<span class="sess-card-spots spots-soon"><bdi>${esc(_bwOpensOn(s).mf?t('mfStatus'):soon)}</bdi></span>`:full?`<span class="sess-card-spots spots-red">${t('waitlistLabel')}</span>`:low||few?`<span class="sess-card-spots spots-low">${esc(t('fewSpots'))}</span>`:_mfMarkHtml(s,'sess-card-spots spots-mf')); // three or fewer left says the word too, never the number (XL06-B, 2026-12-01) // members book first: its status to anyone else, its mark to a member (20261118210800) // the rider's own place first (_heldSt)
+  const st=_featStHtml(s);
   const row=l=>l.filter(Boolean).map(x=>`<span><bdi>${_sarA(esc(x))}</bdi></span>`).join(''); // the span takes the page's direction (its rule and room sit on its start side); the bdi keeps the words' own
   return`<button type="button" class="feat-card ${_evClass(s)}${yg?' feat-yg':''}${fh?' feat-fh':''}${kt?' feat-kt':''}${tp?' feat-tp':''}" data-feat="${esc(s.id)}" data-on-click="${_on("_featOpen",s.id)}">
     ${yg?_ygScene():''}${fh?_fhScene():''}${kt?_ktScene():''}${tp?_tpScene():''}
@@ -17052,19 +17058,20 @@ function _t1Tick(){
 function _t1Watch(){if(!S._t1Iv&&document.querySelector('[data-t1cd]'))S._t1Iv=setInterval(_t1Tick,1000);}
 // ── The Riyadh Marathon Build Up Race on the home: its own large card under the survey, above the T100 countdown (the user,
 // 2026-12-24: "feature the build up race under the survey"). Shown to whoever may see the date (the members) while the date
-// is featured (the Featured switch on its form), shown and not over; a tap opens the date as any featured card's does. With
-// this card up the date leaves the For you row, so it is said once.
+// is featured (the Featured switch on its form), shown and not over; a tap opens the date as any featured card's does, and the
+// round "i" its Details (the race pack, the way to register). With this card up the date leaves Coming up, the Experiences
+// rows and the For you row, as Open Sports Day's and the T100 race's do for theirs; a second race date stays in all three.
 function _buLandSess(){return allSessions().filter(s=>_isBu(s)&&_featured(s)&&_sessShown(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&_infoShowSess(s)).sort((a,b)=>String(a.session_date||a.id).localeCompare(String(b.session_date||b.id)))[0]||null;}
-function _buLandHtml(){
-  const s=S.dataLoaded?_buLandSess():null;if(!s)return'';
-  const held=_heldHtml(s),full=!held&&_sessWl(s),vn=_venueName(s);
+function _buLandHtml(s){
+  if(!s)return'';
+  const go=!_heldSt(s)&&!_sessFb(s)&&_bwOpen(s),wl=go&&_sessWl(s),vn=_venueName(s); // a button only while the date takes bookings: Book, or Waitlist (a member under 17 is told on the tap: _buUnderAge)
   return`<section class="bu-land ev-rm10k" aria-labelledby="bu-land-h"><button type="button" class="bu-hero ev-rm10k" id="bu-hero" data-feat="${esc(s.id)}" data-on-click="${_on("_featOpen",s.id)}">
     <span class="k-art" aria-hidden="true"></span>
     <span class="bu-hero-k">${_cuIc('lock',13)}<bdi>${esc(t('infoWhoMembers17'))}</bdi></span>
     <span class="bu-hero-h" id="bu-land-h">${esc(_evName(s))}</span>
     <span class="bu-hero-s">${[_hxWhen(s),vn!==_evName(s)?vn:'',_runKmTxt(BU_KM)].filter(Boolean).map(x=>`<bdi>${esc(x)}</bdi>`).join('<i aria-hidden="true"></i>')}</span>
-    <span class="bu-hero-foot">${held||`<span class="bu-hero-cta">${esc(t(full?'waitlistLabel':'regBookBtn'))}${_cuIc('go',16,true)}</span>`}</span>
-  </button></section>`;
+    <span class="bu-hero-foot">${go?`<span class="bu-hero-cta">${esc(t(wl?'waitlistLabel':'regBookBtn'))}${_cuIc('go',16,true)}</span>`:''}${wl?'':_featStHtml(s)}</span>
+  </button><button type="button" class="hx-i ev-rm10k" aria-label="${esc(t('infoDetails')+' · '+_evName(s))}" data-on-click="${_on('showSessInfo',s.id)}">${_cuIc('info',20)}</button></section>`;
 }
 function _t1LandHtml(){
   if(!_t1LandOn())return'';
@@ -19964,13 +19971,14 @@ function renderLandingAvail(){
       // "make the open sports day closer and reachable and distinguishable more because it's hard to find now"): its next
       // open date and one tap to book it. Its row leaves the Experiences list, and the Next open ride card (the same date) goes.
       const osd=S.dataLoaded&&!_infoMember();
-      const rows=S.dataLoaded?_hxRows().filter(r=>!(osd&&r.ev==='jcc')):[],nx=S.dataLoaded?_hxNext(cust):null;
-      const colA=S.dataLoaded?`${_todayCardHtml(cust)}${osd?'':_landNextHtml(nx)}${_hxUpHtml(cust,rows,nx)}`:'';
-      ev.innerHTML=`${_lqGreetHtml(cust)}${_svyLandHtml()}${_buLandHtml()}${_t1LandHtml()}${osd?_osdHeroHtml(nx):''}<div class="hx${colA.trim()?'':' hx-1'}">${S.dataLoaded?`<div class="hx-a">${colA}</div>
+      const bu=S.dataLoaded?_buLandSess():null; // the Build Up Race's own card: its date is said there alone
+      const rows=S.dataLoaded?_hxRows(bu).filter(r=>!(osd&&r.ev==='jcc')):[],nx=S.dataLoaded?_hxNext(cust):null;
+      const colA=S.dataLoaded?`${_todayCardHtml(cust)}${osd?'':_landNextHtml(nx)}${_hxUpHtml(cust,rows,nx,bu)}`:'';
+      ev.innerHTML=`${_lqGreetHtml(cust)}${_svyLandHtml()}${_buLandHtml(bu)}${_t1LandHtml()}${osd?_osdHeroHtml(nx):''}<div class="hx${colA.trim()?'':' hx-1'}">${S.dataLoaded?`<div class="hx-a">${colA}</div>
         <div class="hx-b"><h2 class="landing-events-title" id="hx-xp-h">${t('landXp')}</h2>
         <div class="hx-xs" role="list" aria-labelledby="hx-xp-h">${_hxRowsHtml(rows)}</div>${tiles.length?`<div class="landing-events-grid hx-evs">${tiles.join('')}</div>`:''}</div>`:_skelHtml(3,'lq-skel-lec')}
         <section class="hx-fy" aria-labelledby="hx-fy-h"><h2 class="landing-events-title" id="hx-fy-h">${t('landFy')}</h2>
-          <div class="hx-fy-row" id="hx-fy-row" tabindex="0" role="group" aria-labelledby="hx-fy-h">${_mchCardHtml()}${_svyCardHtml()}${S.dataLoaded?`${_frLandHtml(cust)}${_featLand().map(_featCardHtml).join('')}`:''}</div></section></div>`;
+          <div class="hx-fy-row" id="hx-fy-row" tabindex="0" role="group" aria-labelledby="hx-fy-h">${_mchCardHtml()}${_svyCardHtml()}${S.dataLoaded?`${_frLandHtml(cust)}${_featLand(bu).map(_featCardHtml).join('')}`:''}</div></section></div>`;
     }
     _lqNightWatch();_t1Watch();
   }
@@ -20018,9 +20026,9 @@ function _hxWhen(s){const d=String(s.session_date||s.id).slice(0,10),tm=fmt12h(_
 // holder's nights are on their own card; the T100 race has its own way in above the greeting. A kind whose dates are all
 // the members' is shown to anyone else with the lock and no date (pick HM a); the date is the kind's next one.
 const HX_MEM=['farm','paint','wed','rm10k']; // the Riyadh Marathon Build Up Race too: the members' alone to see (the user, 2026-12-24)
-function _hxRows(){
+function _hxRows(bu){ // bu: the date the Build Up Race's own card says, left out here
   const mem=_infoMember(),pm=_pmMember(),by={},rows=[];
-  const live=allSessions().filter(s=>_sessShown(s)&&!_sessPastDay(s)&&!_sessEnded(s)).sort(_sessOrder);
+  const live=allSessions().filter(s=>_sessShown(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&!(bu&&s.id===bu.id)).sort(_sessOrder);
   live.filter(s=>_evMatch(s,'community')&&!_isT1(s)).forEach(s=>{const k=_rideKind(s);if((k==='petromin'&&pm)||(!mem&&HX_MEM.includes(k)))return;(by[k]=by[k]||[]).push(s);});
   Object.keys(by).forEach(k=>{
     const l=by[k],open=l.find(s=>!_moMark(s)),lock=!mem&&!open,s=mem?l[0]:(open||l[0]),names=[...new Set(l.map(_evName))];
@@ -20049,13 +20057,13 @@ function _hxRowsHtml(rows){
 function _hxGo(k){return selectEvent('community',async()=>{if(S.selEvent!=='community'||S.view!=='customer'||S.custTab!=='register')return;S.regKind=k;renderRegister();});}
 // Coming up (pick HL a): the next three dates this rider can book now, across the rows above and the one-off events on
 // offer; not a date they hold, nor the one the Next open ride card already names. A tap opens that date (_featOpen).
-function _hxUpHtml(cust,rows,nx){
+function _hxUpHtml(cust,rows,nx,bu){
   const mem=_infoMember(),held=_hxHeld(cust),ks=new Set(rows.filter(r=>!r.lock).map(r=>r.k));
   const mine=s=>{const k=_rideKind(s);
     if(_evMatch(s,'jcc'))return true;
     if(_evMatch(s,'community'))return !_isT1(s)&&ks.has(k)&&(mem||!_moMark(s));
     return k==='petromin'?_pmMember():k==='runher'?mem:k==='arena'?(mem||_openToAll(s)):(k==='snd96'||k==='event'||k==='blood'||k==='vlap');};
-  const l=allSessions().filter(s=>s.status==='open'&&!_sessPastDay(s)&&!_sessEnded(s)&&_bwOpen(s)&&!held.has(s.id)&&!(nx&&nx.id===s.id)&&mine(s)).sort(_sessOrder).slice(0,3);
+  const l=allSessions().filter(s=>s.status==='open'&&!_sessPastDay(s)&&!_sessEnded(s)&&_bwOpen(s)&&!held.has(s.id)&&!(nx&&nx.id===s.id)&&!(bu&&bu.id===s.id)&&mine(s)).sort(_sessOrder).slice(0,3);
   if(!l.length)return'';
   return`<h2 class="landing-events-title" id="hx-up-h">${t('landUp')}</h2><div class="hx-up" role="list" aria-labelledby="hx-up-h">${l.map(s=>{
     const ds=String(s.session_date||s.id).slice(0,10);let wd='',dn=ds.slice(8);
