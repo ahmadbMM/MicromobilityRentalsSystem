@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
 
 // Node-side checks of the source and the built files: no browser, no server. They run the same
 // functions the build runs (scripts/split-staff.mjs), so a regression is caught even when nobody ran
@@ -520,5 +523,105 @@ test.describe('@build every table a migration creates is granted and row-level s
     const dir = resolve(ROOT, 'supabase/migrations');
     const gaps = readdirSync(dir).filter((f) => f.endsWith('.sql')).flatMap((f) => tableGaps(readFileSync(resolve(dir, f), 'utf8')).map((g) => `${f}: ${g}`));
     expect(gaps).toEqual([]);
+  });
+});
+
+test.describe('@build what the build stamps, and what the deploy job puts live (review 2026-12-25)', () => {
+  test('the TV page and the 404 page are stamped before the worker\'s cache name hashes them: one build is enough', () => {
+    const src = read('scripts/build-html.mjs');
+    const stamp = src.indexOf("['display.html', ['display.css', 'display.js']]"), db = src.indexOf("new URL('../display.js'"), hash = src.indexOf('const shellHasher =');
+    expect(db).toBeGreaterThan(0);
+    expect(stamp).toBeGreaterThan(db); // display.html carries the hash of display.js as stamped
+    expect(hash).toBeGreaterThan(stamp);
+    for (const [page, f] of [['display.html', 'display.css'], ['display.html', 'display.js'], ['404.html', '404.css']])
+      expect(read(page), f).toContain(`"/${f}?v=${createHash('sha256').update(readFileSync(resolve(ROOT, f))).digest('hex').slice(0, 10)}"`);
+    for (const f of ['.github/workflows/ci.yml', 'scripts/deploy-now.sh']) expect(read(f), f).toContain(' display.js display.html 404.html ');
+  });
+
+  test('the staff art rail is one block for a real pointer: its keyboard way in ships ungated', async () => {
+    const { gateHover } = await load();
+    const css = gateHover(read('styles.css')).css;
+    const at = css.indexOf('@media (min-width:1024px) and (hover:hover) and (pointer:fine){');
+    expect(at).toBeGreaterThan(0);
+    expect(css.slice(at, css.indexOf('\n    }', at))).toContain('\n      body.view-staff.rail-hover #staff-tab-nav:is(:hover,:has(:focus-visible)){width:232px;');
+  });
+
+  // The upload step of ci.yml, run as the runner runs it (bash -e) with Cloudflare and wrangler stood in for, over a real
+  // little history: old <- mine <- newer (main).
+  const yml = () => read('.github/workflows/ci.yml');
+  const uploadStep = () => {
+    const lines = yml().split('\n'), id = lines.findIndex((l) => l.trim() === 'id: upload');
+    const from = lines.findIndex((l, i) => i > id && l === '        run: |') + 1;
+    let to = from;
+    while (lines[to] === '' || lines[to].startsWith('          ')) to++;
+    return lines.slice(from, to).map((l) => l.slice(10)).join('\n');
+  };
+  type Live = { hash?: string | null; stage?: string }[] | 'down';
+  function deployJob(box: string) {
+    const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-C', join(box, 'repo'), ...a], { encoding: 'utf8' }).trim();
+    mkdirSync(join(box, 'repo')); mkdirSync(join(box, 'bin'));
+    execFileSync('git', ['init', '-q', '-b', 'main', join(box, 'repo')]);
+    git('config', 'uploadpack.allowFilter', 'true'); git('config', 'uploadpack.allowAnySHA1InWant', 'true');
+    const commit = (m: string) => { git('commit', '-q', '--allow-empty', '-m', m); return git('rev-parse', 'HEAD'); };
+    const old = commit('old'), mine = commit('mine'), newer = commit('newer');
+    const bin = (name: string, body: string) => { writeFileSync(join(box, 'bin', name), `#!/bin/bash\n${body}\n`); chmodSync(join(box, 'bin', name), 0o755); };
+    bin('curl', `[ -f "${box}/live2.json" ] && [ -s "${box}/npx.log" ] && exec cat "${box}/live2.json"; [ -f "${box}/live.json" ] || exit 28; cat "${box}/live.json"`);
+    bin('timeout', 'shift; exec "$@"');
+    bin('npx', `echo "$@" >> "${box}/npx.log"; [ -f "${box}/fail" ] && exit 1; echo "Take a peek over at https://0123abcd.micromobilityrentals.pages.dev"`);
+    const list = (l: Exclude<Live, 'down'>) => JSON.stringify({ success: true, result: l.map((d) => ({ latest_stage: { name: 'deploy', status: d.stage || 'success' }, deployment_trigger: { metadata: d.hash == null ? {} : { commit_hash: d.hash } } })) });
+    const run = (sha: string, live: Live, o: { then?: Live; fail?: boolean; repo?: string } = {}) => {
+      for (const f of ['live.json', 'live2.json', 'npx.log', 'fail', 'out', 'env']) rmSync(join(box, f), { force: true });
+      for (const d of ['work', 'tmp']) { rmSync(join(box, d), { recursive: true, force: true }); mkdirSync(join(box, d)); }
+      mkdirSync(join(box, 'work', 'dist'));
+      if (live !== 'down') writeFileSync(join(box, 'live.json'), list(live));
+      if (o.then && o.then !== 'down') writeFileSync(join(box, 'live2.json'), list(o.then));
+      if (o.fail) writeFileSync(join(box, 'fail'), '');
+      writeFileSync(join(box, 'step.sh'), uploadStep());
+      const r = spawnSync('bash', ['-e', join(box, 'step.sh')], { cwd: join(box, 'work'), encoding: 'utf8', env: { ...process.env, PATH: `${join(box, 'bin')}:${process.env.PATH}`, SHA: sha,
+        REPO_URL: o.repo || `file://${join(box, 'repo')}`, CLOUDFLARE_API_TOKEN: 't', CLOUDFLARE_ACCOUNT_ID: 'a', RUNNER_TEMP: join(box, 'tmp'), GITHUB_OUTPUT: join(box, 'out'), GITHUB_ENV: join(box, 'env'), RETRY_WAIT: '0' } });
+      const file = (f: string) => existsSync(join(box, f)) ? readFileSync(join(box, f), 'utf8') : '';
+      return { code: r.status, uploads: file('npx.log').split('\n').filter(Boolean), uploaded: file('out').includes('uploaded=true'), text: r.stdout + r.stderr };
+    };
+    return { old, mine, newer, run };
+  }
+
+  test('the deploy job: a green run goes live though main has moved on, and an older commit never replaces a newer one', () => {
+    test.skip(test.info().project.name !== 'chromium', 'no browser in it');
+    test.slow(); // some thirty short git runs
+    const box = mkdtempSync(join(tmpdir(), 'mm-ci-'));
+    try {
+      const { old, mine, newer, run } = deployJob(box);
+      // main moved during the run: what is live is older, so this commit goes up, and says which it is
+      const moved = run(mine, [{ hash: old }]);
+      expect(moved, moved.text).toMatchObject({ code: 0, uploaded: true });
+      expect(moved.uploads).toHaveLength(1);
+      expect(moved.uploads[0]).toContain(`pages deploy . --project-name=micromobilityrentals --branch=main --commit-hash=${mine}`);
+      // a newer commit is live (deploy:now, or an old run started again): nothing is uploaded and the run stays green
+      expect(run(mine, [{ hash: newer }, { hash: old }])).toMatchObject({ code: 0, uploaded: false, uploads: [] });
+      expect(run(old, [{ hash: mine }])).toMatchObject({ code: 0, uploaded: false, uploads: [] });
+      // an upload that failed or is still going is not what is live
+      expect(run(mine, [{ hash: newer, stage: 'failure' }, { hash: newer, stage: 'active' }, { hash: old }])).toMatchObject({ code: 0, uploaded: true });
+      // the same commit again (the probe failed), a live deployment that names no commit, and the first deployment of all
+      for (const live of [[{ hash: mine }], [{ hash: null }, { hash: newer }], [{ hash: '' }], []]) expect(run(mine, live), JSON.stringify(live)).toMatchObject({ code: 0, uploaded: true });
+      // the newer commit went live while the first attempt was failing: the second is not made
+      expect(run(mine, [{ hash: old }], { fail: true, then: [{ hash: newer }] })).toMatchObject({ code: 0, uploaded: false, uploads: [expect.any(String)] });
+      expect(run(mine, [{ hash: old }], { fail: true })).toMatchObject({ code: 1, uploaded: false, uploads: [expect.any(String), expect.any(String)] });
+      // Cloudflare does not say what is live: the head of main cannot be older than it; anything else fails aloud
+      expect(run(newer, 'down')).toMatchObject({ code: 0, uploaded: true });
+      const blind = run(mine, 'down');
+      expect(blind).toMatchObject({ code: 1, uploaded: false, uploads: [] });
+      expect(blind.text).toContain('re-run this job');
+      // nor does the history
+      expect(run(mine, [{ hash: newer }], { repo: `file://${join(box, 'none')}` })).toMatchObject({ code: 1, uploaded: false, uploads: [] });
+      // a live commit main does not hold
+      expect(run(newer, [{ hash: 'f'.repeat(40) }])).toMatchObject({ code: 0, uploaded: true });
+    } finally { rmSync(box, { recursive: true, force: true }); }
+  });
+
+  test('staging takes only the commit production took, and deploy:now names its commit', () => {
+    const staging = yml().slice(yml().indexOf('\n  staging:\n'));
+    expect(/^ {4}if: (.*)$/m.exec(staging)![1]).toContain("needs.deploy.outputs.uploaded == 'true'");
+    expect(yml()).toContain('uploaded: ${{ steps.upload.outputs.uploaded }}');
+    expect(read('scripts/deploy-now.sh')).toContain('--commit-hash="$(git rev-parse HEAD)"');
   });
 });

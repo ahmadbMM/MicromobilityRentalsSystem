@@ -22,3 +22,35 @@ for (const h of [600, 768, 1000]) {
     await expect(page.locator('#staff-tab-nav .tab-btn[data-stab="settings"]')).toBeAttached();
   });
 }
+
+// A touch tablet has no pointer to open the 64px art rail with, and styles.css ships with its :hover rules gated to a real
+// one: the rail stays whole there, whatever the pin was set to, and no pin is offered (review 2026-12-25).
+test('a landscape tablet keeps the whole rail; a desk with a mouse still has the art rail and its pin', async ({ page, browser }) => {
+  test.skip(test.info().project.name !== 'chromium', 'the desk rail');
+  const open = async (p: typeof page) => {
+    await stubSupabase(p, { sessions: [], bikes: [], queue_entries: [] });
+    await unlockStaff(p);
+    await p.goto('/');
+    await waitForSb(p);
+    await p.evaluate(() => document.body.classList.add('rail-hover'));
+  };
+  const rail = (p: typeof page) => p.locator('#staff-tab-nav');
+  const width = (p: typeof page) => rail(p).evaluate((e) => Math.round(e.getBoundingClientRect().width));
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, bypassCSP: true, serviceWorkers: 'block' });
+  try {
+    const tab = await ctx.newPage();
+    await open(tab);
+    await expect.poll(() => width(tab)).toBeGreaterThan(200);
+    await expect(rail(tab).locator('.tab-btn[data-stab="settings"] .snav-lbl')).toHaveCSS('opacity', '1');
+    await expect(tab.locator('#rail-pin')).toBeHidden();
+  } finally { await ctx.close(); }
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await open(page);
+  await page.mouse.move(900, 400);
+  await expect.poll(() => width(page)).toBe(64);
+  await expect(page.locator('#rail-pin')).toBeVisible();
+  // the keyboard opens it too
+  await page.keyboard.press('Tab');
+  await rail(page).locator('.tab-btn').first().focus();
+  await expect.poll(() => width(page)).toBe(232);
+});

@@ -4983,7 +4983,8 @@
     body.view-staff #staff-tab-nav .tab-btn:hover .snav-ico{color:#c3ccd2;}
     body.view-staff .snav-lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;}
 
-    @media(min-width:1024px){
+    /* a real pointer only: a touch tablet has nothing to open the art rail with, so there it stays whole and offers no pin */
+    @media (min-width:1024px) and (hover:hover) and (pointer:fine){
       body.view-staff.rail-hover #view-staff.active{grid-template-columns:64px minmax(0,1fr);} /* the ::before column paint follows the track */
       /* the rail overflows its 64px column on hover so content never reflows */
       body.view-staff.rail-hover #staff-tab-nav{
@@ -5009,6 +5010,9 @@
     @media(max-width:1023px){
       body.view-staff .snav-pin{display:none;}
       body.view-staff .snav-lbl{opacity:1;}
+    }
+    @media not all and (hover:hover) and (pointer:fine){
+      body.view-staff .snav-pin{display:none;}
     }
     /* ── White sidebar (the owner, 2026-10-11): the rail, its column paint and the phone menu bar
        are white with dark ink in the light and booth themes; the dark staff theme keeps the dark

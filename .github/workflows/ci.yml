@@ -63,8 +63,8 @@ jobs:
         run: |
           npm run build:html
           npm run build:wallet
-          git diff --exit-code -- index.html app.js app.css lang staff-parts rider-parts service-worker.js functions/_middleware.js sitemap.xml robots.txt staff.js display.js _headers certificate.css assets/certificate.html functions/api/wallet-pass.js functions/api/push-send.js \
-            || { echo '::error::index.html/app.js/app.css/lang/staff-parts/rider-parts/service-worker.js/functions/_middleware.js/sitemap.xml/robots.txt/staff.js/_headers/certificate.css/assets/certificate.html/functions/api/wallet-pass.js/functions/api/push-send.js are stale — run `npm run build:html && npm run build:wallet` and commit the result.'; exit 1; }
+          git diff --exit-code -- index.html app.js app.css lang staff-parts rider-parts service-worker.js functions/_middleware.js sitemap.xml robots.txt staff.js display.js display.html 404.html _headers certificate.css assets/certificate.html functions/api/wallet-pass.js functions/api/push-send.js \
+            || { echo '::error::index.html/app.js/app.css/lang/staff-parts/rider-parts/service-worker.js/functions/_middleware.js/sitemap.xml/robots.txt/staff.js/display.js/display.html/404.html/_headers/certificate.css/assets/certificate.html/functions/api/wallet-pass.js/functions/api/push-send.js are stale — run `npm run build:html && npm run build:wallet` and commit the result.'; exit 1; }
           # git diff never sees a file the build made that git does not have yet (a new staff part, a
           # new language pack): the deploy would ship it while the repo has no copy of it.
           new=$(git ls-files --others --exclude-standard -- lang staff-parts rider-parts)
@@ -148,40 +148,38 @@ jobs:
     needs: [build, test]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 18
+    outputs:
+      uploaded: ${{ steps.upload.outputs.uploaded }} # 'true' only when this run's commit went to production; the staging job reads it
     steps:
-      # Only the newest main deploys (full review 2026-12-22). Runs are not cancelled (concurrency above), so a run for
-      # an older commit could reach this job after a newer commit went live (npm run deploy:now, or a faster run) and put
-      # the older build back. When main has moved on, this run skips the upload: the newer commit's own run deploys it.
-      # An unreadable answer deploys as before.
-      - id: head
-        name: Is this commit still the head of main
-        run: |
-          now=$(git ls-remote "https://github.com/${{ github.repository }}" refs/heads/main 2>/dev/null | cut -f1 || true)
-          if [ -n "$now" ] && [ "$now" != "${{ github.sha }}" ]; then
-            echo "::notice::main is at $now now, not ${{ github.sha }}: skipping the upload, the newer run deploys"
-            echo "current=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          fi
       - id: secrets
         name: Check for Cloudflare credentials
         run: echo "present=${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}" >> "$GITHUB_OUTPUT"
       - if: steps.secrets.outputs.present != 'true'
         name: Skip (no Cloudflare token — nothing deploys)
         run: echo "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set; skipping gated deploy."
-      - if: steps.secrets.outputs.present == 'true' && steps.head.outputs.current == 'true'
+      - if: steps.secrets.outputs.present == 'true'
         uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist
-      - if: steps.secrets.outputs.present == 'true' && steps.head.outputs.current == 'true'
+      - if: steps.secrets.outputs.present == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 22
-      - if: steps.secrets.outputs.present == 'true' && steps.head.outputs.current == 'true'
-        name: Deploy to Cloudflare Pages (bounded, two attempts)
+      # An older commit never replaces a newer one, and a green run is never thrown away because main has moved on
+      # (review 2026-12-25). Runs are not cancelled (concurrency above), so a run for an older commit can reach this step
+      # after a newer one went live (npm run deploy:now, or an old run started again) and would put the older build back.
+      # The question is what is LIVE, not what main is at: "skip unless this is the head of main" (2026-12-22) skipped every
+      # run while pushes kept coming, and nothing deployed. So each attempt asks Cloudflare which commit the newest
+      # successful production deployment carries (--commit-hash, below and in scripts/deploy-now.sh) and main's history
+      # whether that commit comes after this one: only then is the upload skipped, and the job is green without it.
+      - if: steps.secrets.outputs.present == 'true'
+        id: upload
+        name: Deploy to Cloudflare Pages (bounded, two attempts; skipped when a newer commit is live)
         env:
+          SHA: ${{ github.sha }}
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} # the job's own read token
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
@@ -197,19 +195,64 @@ jobs:
           # which the probe below asks: the production alias could still answer from the previous deployment
           # and pass the probe for a deploy that dropped its Functions (bug hunt 2026-10-28).
           set -o pipefail
+          # The commit production serves, or nothing when that deployment names none (uploads from before 2026-12-25).
+          # Fails when Cloudflare does not answer with a list.
+          live_commit() {
+            curl -sS --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/micromobilityrentals/deployments?env=production" \
+              | jq -er 'if .success == true and (.result | type) == "array"
+                  then [.result[] | select(.latest_stage.name == "deploy" and .latest_stage.status == "success")][0].deployment_trigger.metadata.commit_hash // ""
+                  else error("no list of deployments") end'
+          }
+          # yes: a newer commit is live. no: it is not. unknown: it could not be told, and main has moved on.
+          newer_is_live() {
+            local try live rc hist="$RUNNER_TEMP/main.git"
+            for try in 1 2 3; do
+              [ "$try" = 1 ] || sleep "${RETRY_WAIT:-10}"
+              live=$(live_commit) || { echo "Cloudflare did not say what is live (try $try)" >&2; live=unread; continue; }
+              if [ -z "$live" ]; then echo "::notice::the live deployment names no commit (one from before 2026-12-25): uploading" >&2; echo no; return; fi
+              if [ "$live" = "$SHA" ]; then echo no; return; fi
+              break
+            done
+            # main's commits alone, no files: a few seconds. Fresh each time, as main may have moved since.
+            for try in 1 2 3; do
+              [ "$try" = 1 ] || sleep "${RETRY_WAIT:-10}"
+              rm -rf "$hist"
+              timeout 60 git clone --quiet --bare --filter=tree:0 --single-branch --branch main "$REPO_URL" "$hist" >&2 || continue
+              if [ "$live" != unread ]; then
+                rc=0; git -C "$hist" merge-base --is-ancestor "$SHA" "$live" >&2 || rc=$?
+                if [ "$rc" = 0 ]; then echo yes; return; fi
+                if [ "$rc" = 1 ]; then echo no; return; fi
+              fi
+              # Nothing live can be newer than the head of main: deploy:now ships only that, and CI only commits of main.
+              if [ "$(git -C "$hist" rev-parse refs/heads/main)" = "$SHA" ]; then echo no; return; fi
+              break
+            done
+            echo unknown
+          }
           for attempt in 1 2; do
+            newer=$(newer_is_live)
+            if [ "$newer" = yes ]; then
+              echo "::notice::a newer commit than $SHA is already live: this older build is not uploaded"
+              exit 0
+            fi
+            if [ "$newer" != no ]; then
+              echo "::error::could not tell whether a newer commit than $SHA is live, so nothing was uploaded: re-run this job"
+              exit 1
+            fi
             echo "wrangler upload attempt $attempt"
             if timeout 300 npx --yes wrangler@4.128.0 pages deploy . \
-                 --project-name=micromobilityrentals --branch=main 2>&1 | tee "$RUNNER_TEMP/wrangler.log"; then
+                 --project-name=micromobilityrentals --branch=main --commit-hash="$SHA" 2>&1 | tee "$RUNNER_TEMP/wrangler.log"; then
               url=$(grep -Eo 'https://[0-9a-f]{8}\.micromobilityrentals\.pages\.dev' "$RUNNER_TEMP/wrangler.log" | tail -1 || true)
               if [ -n "$url" ]; then echo "DEPLOY_URL=$url" >> "$GITHUB_ENV"; else echo "::warning::no deployment address in wrangler's output; the probe asks the production alias"; fi
+              echo "uploaded=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "::warning::attempt $attempt failed or timed out after 5 minutes"
           done
           echo "::error::both upload attempts failed — Cloudflare side; re-run this job"
           exit 1
-      - if: steps.secrets.outputs.present == 'true' && steps.head.outputs.current == 'true'
+      - if: steps.upload.outputs.uploaded == 'true'
         name: The deployed site answers on a Pages Function
         run: |
           # A deploy that quietly drops the Functions is the failure this guards against:
@@ -250,9 +293,10 @@ jobs:
   # staging website for refunds, its own address, noindex) and uploaded to a SEPARATE Pages project,
   # micromobility-staff-staging (https://micromobility-staff-staging.pages.dev). Off until the repository variable
   # STAFF_STAGING is 'on' (Settings > Secrets and variables > Actions > Variables), with STAGING_SUPABASE_ANON_KEY beside it.
+  # A run whose commit production did not take (a newer one was live) leaves staging alone too.
   staging:
     needs: [deploy]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.STAFF_STAGING == 'on'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.STAFF_STAGING == 'on' && needs.deploy.outputs.uploaded == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:

@@ -27,7 +27,12 @@ let post: Fn | null = null;
 async function apple(b: typeof booking, sess: Record<string, unknown> | null, extra: { rows?: unknown[]; groupIds?: string[]; lang?: string; body?: Record<string, unknown> } = {}) {
   globalThis.fetch = (async (u: string | URL | Request) => {
     const url = String(u);
-    if (url.includes('/rpc/my_bookings')) return new Response(JSON.stringify([b, ...(extra.rows || [])]));
+    if (url.includes('/rpc/my_bookings')) {
+      // filtered as PostgREST filters it, or a pass that asked for too little would pass here (review 2026-12-25)
+      const q = new URL(url).searchParams, ids = /^in\.\((.*)\)$/.exec(q.get('id') || ''), sid = q.get('session_id');
+      const all = [b, ...(extra.rows || [])] as { id: string; session_id: string }[];
+      return new Response(JSON.stringify(all.filter((r) => (!ids || ids[1].split(',').includes(r.id)) && (!sid || sid === `eq.${r.session_id}`))));
+    }
     if (url.includes('/rpc/list_sessions')) return new Response(JSON.stringify(sess ? [sess] : []));
     if (url.includes('/rpc/customer_blood_type')) return new Response(JSON.stringify('O+'));
     if (url.includes('apple.com')) return new Response(wwdrDer);
@@ -249,8 +254,8 @@ test('@wallet the app sends the rider’s language with both wallet requests', (
 test.describe('@wallet the kinds the app gives no pass, and the test ride (full review 2026-12-22)', () => {
   test.beforeEach(() => { post = null; });
 
-  test('the T100 registration, the Arena Heros race and the KAUST transport get no pass; a test ride is drawn as itself', async () => {
-    for (const k of ['t100r', 'arena', 'ktbus']) {
+  test('the T100 registration, the Arena Heros race, the KAUST transport and the Build Up Race get no pass; a test ride is drawn as itself', async () => {
+    for (const k of ['t100r', 'arena', 'ktbus', 'rm10k']) {
       globalThis.fetch = (async (u: string | URL | Request) => {
         const url = String(u);
         if (url.includes('/rpc/my_bookings')) return new Response(JSON.stringify([booking]));

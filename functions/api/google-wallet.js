@@ -139,11 +139,11 @@ function rideKind(sess) {
   // runher as the app's _rideKind and the Apple pass read it: an untitled Run for Her was named
   // "Saturday Social Ride" here (2026-10-07).
   // arena, t100r, ktbus and testride as the app's _rideKind has them: they fell to "saturday" (full review 2026-12-22)
-  return ["petromin", "swim", "workshop", "runher", "event", "vlap", "arena", "defe5k", "blood", "yoga", "farm", "ktri", "t100r", "paint", "wed", "fri", "tyouth", "ktbus", "testride"].includes(k) ? k : "saturday";
+  return ["petromin", "swim", "workshop", "runher", "event", "vlap", "arena", "defe5k", "blood", "yoga", "farm", "ktri", "t100r", "paint", "wed", "fri", "tyouth", "ktbus", "testride", "rm10k"].includes(k) ? k : "saturday";
 }
 // Kinds the app's _walletOk gives no pass and this function has no ticket for: the Arena Heros race, the T100 race
-// registration ("its registration is not a pass to the race") and the KAUST transport.
-const NO_PASS = { arena: true, t100r: true, ktbus: true };
+// registration ("its registration is not a pass to the race"), the KAUST transport and the Riyadh Marathon Build Up Race.
+const NO_PASS = { arena: true, t100r: true, ktbus: true, rm10k: true };
 // The app's own tests (_isCommunity, _isApprovalRide, _commPublished), as the Apple pass reads them:
 // the National Day ride left the community umbrella, and a ride staff approve is one whose
 // needs_approval is anything but false.

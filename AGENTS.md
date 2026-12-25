@@ -53,7 +53,7 @@ The served `index.html` is a **minified build artifact**. The editable source of
 
 ## Workflow
 
-- **Deploy** = push to `main`, and CI is the only deployer: `.github/workflows/ci.yml` runs lint, the build-freshness check and the Playwright suite, and its `deploy` job uploads `dist/` to Cloudflare Pages only when all of them are green (Cloudflare's own Git integration is disabled; the job skips itself, and says so, when the `CLOUDFLARE_*` secrets are absent). A red run ships nothing (OPERATIONS-TODO.md §1).
+- **Deploy** = push to `main`, and CI is the only deployer: `.github/workflows/ci.yml` runs lint, the build-freshness check and the Playwright suite, and its `deploy` job uploads `dist/` to Cloudflare Pages only when all of them are green and no newer commit is already live (it reads the commit off the live deployment, `--commit-hash`; main having moved on is no reason to skip) (Cloudflare's own Git integration is disabled; the job skips itself, and says so, when the `CLOUDFLARE_*` secrets are absent). A red run ships nothing (OPERATIONS-TODO.md §1).
 - Before committing app changes: `npm run build:html` then `npm test` (`pretest` runs the build for you). `npm run lint` = eslint + tsc + i18n key checks.
 - **Spec tags.** Name a new `describe` with a tag so a slice runs alone: `test.describe('@staff:bookings …')`, `'@customer:reserve …'`, `'@build …'`, then `npx playwright test --grep @staff:bookings`. Existing specs keep their names; add the tag when you touch one. Every run also writes `tests/.results/last-run.json` (gitignored): a test that passed only on a retry is `"status": "flaky"` there, CI uploads the file per shard and prints those tests in the job summary.
 

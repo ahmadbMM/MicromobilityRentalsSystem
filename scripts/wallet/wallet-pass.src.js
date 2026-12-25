@@ -121,7 +121,7 @@ export async function onRequestPost(context) {
     if (!sessRead) return json({ ok: false, error: "session unavailable" }, 503);
   }
   // The kinds the app gives no pass (its _walletOk): the T100 race registration is not a pass to the race, and the
-  // Arena race and the KAUST bus have no pass of their own (they were drawn as a Saturday ride). Asked for directly,
+  // Arena race, the KAUST bus and the Build Up Race have no pass of their own (they were drawn as a Saturday ride). Asked for directly,
   // they are refused here too (full review 2026-12-22).
   if (sess && sess.event_kind === "community" && NO_PASS[sess.ride_kind]) return json({ ok: false, error: "no pass" }, 409);
   // A donor's pass names their blood type, as their booking card does; a visitor's names none (blood_role, 20261105140000).
@@ -155,6 +155,21 @@ export async function onRequestPost(context) {
     } catch (e) { /* the usual pass */ }
     return member;
   };
+  // Every booking the rider has on this session, a cancelled seat too, for the serial below: the first read names only the
+  // seats the device sent, which are the live ones, so a party whose first seat was cancelled got a new serial and a second
+  // pass beside the old one (review 2026-12-25). Three columns of one session; no answer leaves the rows in hand.
+  const readMine = async () => {
+    if (!only || b.session_id == null) return rows;
+    try {
+      const r = await fetch(`${SUPA}/rest/v1/rpc/my_bookings?session_id=eq.${encodeURIComponent(b.session_id)}&select=id,session_id,registered_at`, {
+        method: "POST",
+        headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_id: customerId, p_token: token })
+      });
+      if (r.ok) { const v = await r.json(); if (Array.isArray(v) && v.length) return v; }
+    } catch (e) { /* the rows in hand */ }
+    return rows;
+  };
   // A ride staff approve: the app offers the pass only once the rider is approved AND the list
   // is published (_walletOk), and its QR carries no queue number (bookingRef). The server has to
   // hold the same line, or a rider asking here directly gets a signed ticket - queue number and
@@ -172,7 +187,7 @@ export async function onRequestPost(context) {
   // device sends (body.addons) is ignored, or a rider could print any add-on and any TOTAL on a
   // signed pass. When they cannot be read, the pass names none and shows no TOTAL rather than a
   // wrong one.
-  const [bloodType, member, { addons, known: addonsKnown }, lockers] = await Promise.all([readBlood(), readMember(), _serverAddons(SUPA, ANON, group),
+  const [bloodType, member, mine, { addons, known: addonsKnown }, lockers] = await Promise.all([readBlood(), readMember(), readMine(), _serverAddons(SUPA, ANON, group),
     _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10))]);
   try {
     // The serial is the rider's first booking on this session, whatever its status: it stays the same when a party's
@@ -180,7 +195,7 @@ export async function onRequestPost(context) {
     // adding a second one beside it (2026-12-09). First by when it was made (registered_at), the id only breaking a tie:
     // ids begin with random characters, so the lowest id was often a seat added later (full review 2026-12-22).
     const _made = (r) => { const t = Date.parse(r.registered_at || ""); return Number.isFinite(t) ? t : Infinity; };
-    const serial = b.session_id != null ? String((rows.filter((r) => r && r.session_id === b.session_id && r.id)
+    const serial = b.session_id != null ? String((mine.filter((r) => r && r.session_id === b.session_id && r.id)
       .sort((x, y) => (_made(x) - _made(y)) || (String(x.id) < String(y.id) ? -1 : String(x.id) > String(y.id) ? 1 : 0))[0] || b).id) : b.id;
     const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member, lang, serial });
     return new Response(pkpass, {
@@ -1083,7 +1098,7 @@ const GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromi
 // The kinds that hand out no bike (the app's KIND_TRAITS bike:false).
 const NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true, fri: true };
 // The kinds the app offers no pass for (its _walletOk), refused by onRequestPost.
-const NO_PASS = { t100r: true, ktbus: true, arena: true };
+const NO_PASS = { t100r: true, ktbus: true, arena: true, rm10k: true };
 // A ride: a bike is handed out, or the riders bring their own (the Friday Ride).
 function _isRide(ride) {
   return _needsBike(ride) || ride === "fri";

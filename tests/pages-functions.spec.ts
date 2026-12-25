@@ -737,7 +737,7 @@ test.describe('the Apple Wallet pass', () => {
     expect(fr.json.eventTicket.backFields.find((f: { key: string }) => f.key === 'riders_list')).toMatchObject({ label: 'Riders', value: '#7 Rider\n#8 Mate' });
     expect(fr.json.eventTicket.backFields.find((f: { key: string }) => f.key === 'help').value).not.toMatch(/bike/i);
     // the kinds the app gives no pass
-    for (const k of ['t100r', 'ktbus', 'arena']) expect((await pass(road, comm(k))).status, k).toBe(409);
+    for (const k of ['t100r', 'ktbus', 'arena', 'rm10k']) expect((await pass(road, comm(k))).status, k).toBe(409);
     // the serial is the booking made first, not the lowest id
     const first = { ...road, id: 'zzz111', registered_at: '2099-01-01T08:00:00Z' }, later = { ...road, id: 'aaa222', registered_at: '2099-01-01T09:00:00Z' };
     expect((await pass(later as typeof booking, circuit, PW, { rows: [first as typeof booking] })).json.serialNumber).toBe('zzz111');
@@ -1082,7 +1082,7 @@ test.describe('the Google Wallet pass', () => {
   });
 
   test('no pass for the kinds the app gives none; a test ride is itself, not the Saturday ride', async () => {
-    for (const kind of ['t100r', 'arena', 'ktbus']) {
+    for (const kind of ['t100r', 'arena', 'ktbus', 'rm10k']) {
       expect((await gpass(booking, { ...circuit, event_kind: 'community', ride_kind: kind, needs_approval: false })).status, kind).toBe(409);
     }
     const tr = await gpass(booking, { ...circuit, event_kind: 'community', ride_kind: 'testride', needs_approval: false });
@@ -1321,6 +1321,61 @@ test.describe('@staff:security the push sender', () => {
     expect(patches).toEqual([]);
     const yes = await post({ request: new Request('https://site.test/api/push-send', { method: 'POST', headers: { 'x-drain-key': 'k-123' }, body: JSON.stringify({ drain: true }) }), env: keyed });
     expect(yes.status).toBe(200);
+  });
+
+  // Review 2026-12-25: with a push service down for a whole pass, the row that no longer fitted the budget was stamped
+  // 'sent 0/0' and lost, as nothing before it had counted as done; and a browser with broken keys was retried for days.
+  test('{drain: true} never stamps a row it had no room to send, and a browser with broken keys is a refusal, not a busy service', async () => {
+    const vapid = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+    const priv = Buffer.from(await crypto.subtle.exportKey('pkcs8', vapid.privateKey)).toString('base64url');
+    const pub = Buffer.from(await crypto.subtle.exportKey('raw', vapid.publicKey)).toString('base64url');
+    const sub = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    const good = Buffer.from(await crypto.subtle.exportKey('raw', sub.publicKey)).toString('base64url');
+    const auth = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64url');
+    const env = { VAPID_PUBLIC_KEY: pub, VAPID_PRIVATE_KEY: priv, SUPABASE_SERVICE_KEY: 'svc', SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' };
+    const drain = async (n: number, p256dh: string, taken = 0, browsers = 1) => {
+      const outbox = Array.from({ length: n }, (_, i) => ({ id: i + 1, customer_id: `c${i + 1}`, tag: 't', title: 'MicroMobility', body: 'Hello', url: '/', created_at: new Date().toISOString() }));
+      const rows: { id: number; body: Record<string, unknown> }[] = [], strikes: unknown[] = [];
+      let asks = 0, sends = 0;
+      globalThis.fetch = (async (u: string | URL | Request, init?: RequestInit) => {
+        asks++;
+        const url = decodeURIComponent(String(u));
+        if (url.includes('/rest/v1/push_outbox')) {
+          if (init?.method !== 'PATCH') return new Response(JSON.stringify(outbox));
+          const id = Number(new URL(url).searchParams.get('id')!.replace('eq.', '')), body = JSON.parse(String(init.body));
+          if (body.result === 'sending' && id <= taken) return new Response('[]');
+          rows.push({ id, body });
+          return new Response(JSON.stringify([{ id }]));
+        }
+        if (url.includes('/rest/v1/push_subscriptions')) {
+          if (init?.method === 'PATCH') { strikes.push(JSON.parse(String(init.body))); return new Response(null, { status: 204 }); }
+          return new Response(JSON.stringify(Array.from({ length: browsers }, (_, i) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${i}`, p256dh, auth, fail_count: 0 }))));
+        }
+        sends++;
+        return new Response('', { status: 503 });
+      }) as typeof fetch;
+      const post = await load('functions/api/push-send.js', 'onRequestPost');
+      const res = await post({ request: new Request('https://site.test/api/push-send', { method: 'POST', body: JSON.stringify({ drain: true }) }), env });
+      expect(await res.json()).toMatchObject({ ok: true, sent: 0 });
+      expect(asks).toBeLessThanOrEqual(50);
+      return { rows, strikes, sends, last: (id: number) => rows.filter((r) => r.id === id).at(-1)!.body };
+    };
+    // every service busy: each row that was claimed is given back, none is stamped
+    const busy = await drain(15, good);
+    expect(busy.rows.filter((r) => /^sent/.test(String(r.body.result)))).toEqual([]);
+    for (const id of new Set(busy.rows.map((r) => r.id))) expect(busy.last(id), `row ${id}`).toEqual({ sent_at: null, result: null });
+    expect(busy.strikes).toEqual([]);
+    // rows another drain has taken use the budget too: a rider of 21 browsers after them waits whole
+    const after = await drain(9, good, 8, 21);
+    expect(after.sends).toBe(0);
+    expect(after.last(9)).toEqual({ sent_at: null, result: null });
+    // the first row of a call always goes, with every browser
+    expect((await drain(1, good, 0, 21)).sends).toBe(21);
+    // keys no push can be encrypted to: the row is finished and the browser counts a strike
+    const bad = await drain(1, 'A'.repeat(87));
+    expect(bad.sends).toBe(0);
+    expect(bad.last(1)).toEqual({ result: 'sent 0/1' });
+    expect(bad.strikes).toEqual([{ fail_count: 1 }]);
   });
 
   test('a notification leads only to a page on this site, sent as its path', async () => {

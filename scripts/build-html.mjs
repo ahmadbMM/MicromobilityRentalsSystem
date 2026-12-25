@@ -588,6 +588,37 @@ sw = sw.replace(/const STAFF_PARTS = \[[^\]]*\];/, `const STAFF_PARTS = ${JSON.s
   .replace(/app\.js\?v=[A-Za-z0-9_]+/g, `app.js?v=${appHash}`)
   .replace(/app\.css\?v=[A-Za-z0-9_]+/g, `app.css?v=${appCssHash}`)
   .replace(/fonts\.css\?v=[A-Za-z0-9_]+/g, `fonts.css?v=${fontsHash}`);
+// The collection-area TVs' page (display.html, 2026-11-21) talks to the database with fetch alone: the build stamps the
+// app's own address and anon key into display.js, so a staging copy (scripts/staging-build.mjs rewrites app.src.html)
+// names the staging database there too.
+{
+  const sbUrl = (raw.match(/^const SUPABASE_URL\s*=\s*'([^']+)';/m) || [])[1];
+  const sbKey = (raw.match(/^const SUPABASE_KEY\s*=\s*'([^']+)';/m) || [])[1];
+  if (!sbUrl || !sbKey) throw new Error('build: could not read SUPABASE_URL / SUPABASE_KEY from app.src.html for display.js');
+  const dpUrl = new URL('../display.js', import.meta.url);
+  const dpBefore = await readFile(dpUrl, 'utf8');
+  const dp = dpBefore
+    .replace(/^const SUPABASE_URL = '[^']*';$/m, `const SUPABASE_URL = '${sbUrl}';`)
+    .replace(/^const SUPABASE_KEY = '[^']*';$/m, `const SUPABASE_KEY = '${sbKey}';`);
+  if (!dp.includes(`const SUPABASE_URL = '${sbUrl}';`) || !dp.includes(`const SUPABASE_KEY = '${sbKey}';`)) throw new Error('build: could not stamp the database into display.js');
+  if (dp !== dpBefore) await put(dpUrl, dp);
+}
+// The TV page and the 404 page name their files by hash (full review 2026-12-22): unversioned, the service worker of a
+// browser that had opened the app answered the new page with the last deploy's display.js / display.css from its cache.
+// Both stamps are written here, above the cache name: display.js and the two pages are hashed into it below, so stamped
+// after it they left the name one build behind and CI refused the commit as stale (review 2026-12-25).
+for (const [page, files] of [['display.html', ['display.css', 'display.js']], ['404.html', ['404.css']]]) {
+  const pUrl = new URL('../' + page, import.meta.url);
+  const before = await readFile(pUrl, 'utf8');
+  let html = before;
+  for (const f of files) {
+    const v = createHash('sha256').update(await readOut(new URL('../' + f, import.meta.url))).digest('hex').slice(0, 10);
+    const re = new RegExp(`"/${f.replace(/\./g, '\\.')}(?:\\?v=[a-f0-9]{10})?"`, 'g');
+    if (!(html.match(re) || []).length) throw new Error(`build: could not stamp ${f}'s hash into ${page}`);
+    html = html.replace(re, `"/${f}?v=${v}"`);
+  }
+  if (html !== before) await put(pUrl, html);
+}
 const NOT_CACHE_FIRST = new Set(['index.html', 'service-worker.js', '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'styles.css', 'staff.js', 'app.js', 'app.css', 'report.css', 'receipt.css']); // staff.js, app.js, app.css, report.css, receipt.css: asked for with their own hash (?v=), like the packs
 const VERSIONED_DIRS = new Set(['functions', 'lang', 'cities', 'staff-parts', 'rider-parts']);
 const shipped = (rel) => DIST_FILES.includes(rel) || DIST_DIRS.some((d) => rel.startsWith(d + '/'));
@@ -695,35 +726,6 @@ const psBefore = await readFile(psUrl, 'utf8');
 const ps = psBefore.replace(/^const SITE_ORIGIN = '[^']*';$/m, `const SITE_ORIGIN = '${origin}';`);
 if (!ps.includes(`const SITE_ORIGIN = '${origin}';`)) throw new Error('build: could not stamp the site origin into functions/api/push-send.js');
 if (ps !== psBefore) await put(psUrl, ps);
-// The collection-area TVs' page (display.html, 2026-11-21) talks to the database with fetch alone: the build stamps the
-// app's own address and anon key into display.js, so a staging copy (scripts/staging-build.mjs rewrites app.src.html)
-// names the staging database there too.
-{
-  const sbUrl = (raw.match(/^const SUPABASE_URL\s*=\s*'([^']+)';/m) || [])[1];
-  const sbKey = (raw.match(/^const SUPABASE_KEY\s*=\s*'([^']+)';/m) || [])[1];
-  if (!sbUrl || !sbKey) throw new Error('build: could not read SUPABASE_URL / SUPABASE_KEY from app.src.html for display.js');
-  const dpUrl = new URL('../display.js', import.meta.url);
-  const dpBefore = await readFile(dpUrl, 'utf8');
-  const dp = dpBefore
-    .replace(/^const SUPABASE_URL = '[^']*';$/m, `const SUPABASE_URL = '${sbUrl}';`)
-    .replace(/^const SUPABASE_KEY = '[^']*';$/m, `const SUPABASE_KEY = '${sbKey}';`);
-  if (!dp.includes(`const SUPABASE_URL = '${sbUrl}';`) || !dp.includes(`const SUPABASE_KEY = '${sbKey}';`)) throw new Error('build: could not stamp the database into display.js');
-  if (dp !== dpBefore) await put(dpUrl, dp);
-}
-// The TV page and the 404 page name their files by hash (full review 2026-12-22): unversioned, the service worker of a
-// browser that had opened the app answered the new page with the last deploy's display.js / display.css from its cache.
-for (const [page, files] of [['display.html', ['display.css', 'display.js']], ['404.html', ['404.css']]]) {
-  const pUrl = new URL('../' + page, import.meta.url);
-  const before = await readFile(pUrl, 'utf8');
-  let html = before;
-  for (const f of files) {
-    const v = createHash('sha256').update(await readFile(new URL('../' + f, import.meta.url))).digest('hex').slice(0, 10);
-    const re = new RegExp(`"/${f.replace(/\./g, '\\.')}(?:\\?v=[a-f0-9]{10})?"`, 'g');
-    if (!(html.match(re) || []).length) throw new Error(`build: could not stamp ${f}'s hash into ${page}`);
-    html = html.replace(re, `"/${f}?v=${v}"`);
-  }
-  if (html !== before) await writeFile(pUrl, html);
-}
 
 // No build/tooling banner in the shipped file — index.html is public (View Source),
 // so the "edit app.src.html, not index.html" rule lives in AGENTS.md / CLAUDE.md instead.

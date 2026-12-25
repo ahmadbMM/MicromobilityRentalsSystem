@@ -209,7 +209,9 @@ async function drain(request, env, PUB, PRIV, SERVICE) {
       // What is left once the outcome is written, two each: a browser's send, then its removal or its outcome
       // (fail_count, last_ok_at).
       const room = Math.floor((DRAIN_SUBREQ_MAX - sub - 1) / 2);
-      if (subs.length > room && done) { await release(m.id); break; } // the next drain starts with it, with the whole budget
+      // Too little room for a row that is not the first of this call (which has spent 3 by here): back it goes. Asked of what
+      // was spent, not of `done`, which a row handed back or taken by another drain does not raise (review 2026-12-25).
+      if (subs.length > room && sub > 3) { await release(m.id); break; }
       if (!subs.length) result = 'no subscriptions';
       else {
         const to = subs.slice(0, room); // first in a call it always fits: customer_push_subscribe keeps 21 browsers at most
@@ -356,7 +358,9 @@ async function sendOne(sub, payload, vapidPub, vapidPriv, env) {
     if (new TextEncoder().encode(payload).length > 3800) return { ok: false, endpoint, error: 'payload too large' };
     const audience = new URL(endpoint).origin;
     const jwt = await vapidJwt(audience, vapidPriv, env.VAPID_SUBJECT || 'mailto:info@micromobility.sa');
-    const encrypted = await encryptPayload(payload, sub.p256dh, sub.auth);
+    // Keys that are no valid P-256 point or no base64 never will be: a refusal that counts a strike, not a send to try again.
+    let encrypted;
+    try { encrypted = await encryptPayload(payload, sub.p256dh, sub.auth); } catch { return { ok: false, endpoint, error: 'bad subscription keys' }; }
 
     const res = await fetchT(endpoint, {
       method: 'POST',

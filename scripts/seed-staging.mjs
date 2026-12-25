@@ -104,6 +104,10 @@ out.push(`alter table public.queue_entries disable trigger queue_entries_booking
 const pastIds = [...sessions.filter((s) => s.past).map((s) => s.id), ...pastEvents];
 out.push(`update public.sessions s set status = 'closed' where s.status = 'open' and (${pastIds.length ? `s.id in (${pastIds.map(q).join(', ')}) or ` : ''}(s.session_date < ${q(TODAY)} and exists (select 1 from public.queue_entries e where e.session_id = s.id and e.id like 'stg-q-%')));`);
 out.push(`update public.queue_entries set status = 'noshow' where id like 'stg-q-%' and status = 'waiting' and session_date < ${q(TODAY)};`);
+// The sessions an earlier run has booked, noted before this run writes a booking (kept for this transaction only): how many
+// ride and who comes from one random stream over --today's weeks, so a later run draws the same night differently and
+// added a second set to it, some of them riders already there (review 2026-12-25).
+out.push(`select set_config('seed.had', coalesce((select string_agg(distinct session_id, ',') from public.queue_entries where id like 'stg-q-%'), ''), true);`);
 for (const s of sessions) {
   const n = s.kind === 'jcc' ? int(18, 40) : int(8, 22);
   const used = new Set();
@@ -115,12 +119,12 @@ for (const s of sessions) {
     const bike = s.kind === 'jcc' && status === 'done' ? pick(bikes) : null;
     const rated = status === 'done' && rnd() < 0.6;
     const price = s.kind === 'jcc' ? (r.type === 'Road' ? 75 : 50) : 0;
-    // a session an earlier run booked under the old running numbers (stg-q-00001 ...) keeps those riders and gets no second set
+    // a session any earlier run booked (whatever its ids: stg-q-00001 ... once) keeps those riders and gets no second set
     // booked 1 to 6 days before the ride, and never after --today; checked in and out at the ride's own hours
     // (the circuit nights 21:05 to 23:10, the Saturday ride 06:35 to 07:05, Riyadh time)
     const regAt = Math.min(new Date(s.date).getTime() - int(1, 6) * 86400000, base.getTime() - int(1, 6) * 86400000 + int(8, 20) * 3600e3);
     const [inAt, outAt] = s.kind === 'saturday' ? ['T03:35:00Z', 'T04:05:00Z'] : ['T18:05:00Z', 'T20:10:00Z'];
-    out.push(`insert into public.queue_entries (id, name, email, phone, size, type_preference, paid, price, assigned_bike_id, session_id, session_day, session_date, queue_num, status, registered_at, walk_in, customer_id, height, rating_bike, rating_exp, feedback, checked_in_at, checked_out_at, approval) select ${q(id)}, ${q(r.name)}, null, ${q(r.phone)}, ${q(SIZES[Math.min(4, Math.max(0, Math.floor((r.height - 150) / 10)))])}, ${q(s.kind === 'saturday' ? 'Own' : r.type)}, ${status === 'done' || (s.kind === 'jcc' && rnd() < 0.3)}, ${price}, ${q(bike ? bike.id : null)}, ${q(s.id)}, ${q(dayName(s.date))}, ${q(s.date)}, ${k}, ${q(status)}, ${q(new Date(regAt).toISOString())}, false, ${q(r.id)}, ${r.height}, ${rated && bike ? int(5, 10) : 'null'}, ${rated ? int(4, 10) : 'null'}, ${rated && rnd() < 0.3 ? q(pick(['Great night', 'Saddle was low', 'Loved the pace', 'More lights please'])) : 'null'}, ${status === 'done' ? q(s.date + inAt) : 'null'}, ${status === 'done' ? q(s.date + outAt) : 'null'}, ${q(s.kind === 'saturday' ? 'approved' : null)} where not exists (select 1 from public.queue_entries e where e.session_id = ${q(s.id)} and e.id like 'stg-q-%' and e.id not like ${q(`stg-q-${s.id}-%`)}) on conflict (id) do nothing;`);
+    out.push(`insert into public.queue_entries (id, name, email, phone, size, type_preference, paid, price, assigned_bike_id, session_id, session_day, session_date, queue_num, status, registered_at, walk_in, customer_id, height, rating_bike, rating_exp, feedback, checked_in_at, checked_out_at, approval) select ${q(id)}, ${q(r.name)}, null, ${q(r.phone)}, ${q(SIZES[Math.min(4, Math.max(0, Math.floor((r.height - 150) / 10)))])}, ${q(s.kind === 'saturday' ? 'Own' : r.type)}, ${status === 'done' || (s.kind === 'jcc' && rnd() < 0.3)}, ${price}, ${q(bike ? bike.id : null)}, ${q(s.id)}, ${q(dayName(s.date))}, ${q(s.date)}, ${k}, ${q(status)}, ${q(new Date(regAt).toISOString())}, false, ${q(r.id)}, ${r.height}, ${rated && bike ? int(5, 10) : 'null'}, ${rated ? int(4, 10) : 'null'}, ${rated && rnd() < 0.3 ? q(pick(['Great night', 'Saddle was low', 'Loved the pace', 'More lights please'])) : 'null'}, ${status === 'done' ? q(s.date + inAt) : 'null'}, ${status === 'done' ? q(s.date + outAt) : 'null'}, ${q(s.kind === 'saturday' ? 'approved' : null)} where not (${q(s.id)} = any(string_to_array(current_setting('seed.had'), ','))) on conflict (id) do nothing;`);
   }
 }
 out.push(`alter table public.queue_entries enable trigger queue_entries_booking_window;`);
