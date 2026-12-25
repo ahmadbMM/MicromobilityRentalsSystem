@@ -101,6 +101,27 @@ test.describe('my rides on a phone set to London', () => {
   });
 });
 
+test.describe('the Saturday ride called off on 26 December 2026', () => {
+  test('breaks no weeks in a row for whoever rides on 2 January', async ({ page }) => {
+    await rider(page);
+    const r = await page.evaluate(`(()=>{const was=todayStr,L=a=>a.map(sessionDate=>({sessionDate})),three=['2026-12-05','2026-12-12','2026-12-19'],back=[...three,'2027-01-02'];
+      const on=(d,f)=>{todayStr=()=>d;try{return f();}finally{todayStr=was;}};
+      return{kept:['2026-12-26','2026-12-27','2027-01-02'].map(d=>on(d,()=>_mrStreak(L(three)))),gone:on('2027-01-03',()=>_mrStreak(L(three))),
+        back:['2027-01-02','2027-01-08'].map(d=>on(d,()=>_mrStreak(L(back)))),runs:on('2027-01-08',()=>_bdgRuns(back)),
+        other:on('2027-01-05',()=>_mrStreak(L([...three,'2027-01-01']))),rode:on('2027-01-03',()=>_mrStreak(L([...back,'2026-12-23'])))};})()`);
+    // other: rode in the week of 2 January but not that day, so 26 December is their one quiet week, forgiven by the shared rule (_bdgRuns)
+    expect(r).toEqual({ kept: [3, 3, 3], gone: 0, back: [4, 4], runs: { best: 4, cur: 4, bestS: 4, curS: 4 }, other: 5, rode: 5 });
+  });
+  test('the list of weeks with a session moves with the ridden weeks round that Saturday', async ({ page }) => {
+    await rider(page);
+    const run = (held: string[], days: string[]) => page.evaluate(`(()=>{const was=todayStr;todayStr=()=>'2027-01-08';S._bdgWeeks=${JSON.stringify(held.map((w) => ({ w })))};try{return _bdgRuns(${JSON.stringify(days)}).curS;}finally{todayStr=was;}})()`);
+    const back = ['2026-12-05', '2026-12-19', '2027-01-02'], held = ['2026-11-22', '2026-11-29', '2026-12-13', '2026-12-27', '2027-01-03'];
+    expect(await run(held, back)).toBe(3); // no session at all in the week of 6 December, nor in the week called off
+    expect(await run([...held, '2026-12-20'], back)).toBe(3); // the week called off had other sessions
+    expect(await run([...held, '2026-12-06', '2026-12-20'], back)).toBe(4); // a week that was held and missed is the one quiet week
+  });
+});
+
 test.describe('@customer:account nameless account', () => {
   test('an account with no name on it still draws its page', async ({ page }) => {
     const errs: string[] = [];

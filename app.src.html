@@ -32003,14 +32003,23 @@ function _profPct(c){const f=[c.name,c.email,c.phone,c.height,c.birth_date,c.cou
 function _bdgDay(v){const ms=typeof v==='number'?v:Date.parse(v);if(!ms)return'';try{return _fmtD(new Date(ms),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric'});}catch(e){return'';}}
 // Weeks since 1970 on the rides' own calendar (Sunday first, as _mrWeekStart), from a YYYY-MM-DD.
 function _bdgWk(ds){return Math.floor((Date.parse(String(ds).slice(0,10)+'T00:00:00Z')/864e5+4)/7);}
+// The Saturday ride of 26 December 2026 was called off, and whoever rides on 2 January 2027 keeps their weeks in a row
+// (the user, 2026-12-25). From a rider's ridden days, how to number them: that week, when nothing was ridden in it, is
+// taken out - the weeks before it move up by one - until 2 January is over, and for good for those who rode that day.
+function _wkKept(days){
+  const off=_bdgWk('2026-12-26'),back='2027-01-02',now=todayStr(),on=_bdgWk(now)>=off&&(now<=back||days.includes(back))&&!days.some(d=>_bdgWk(d)===off);
+  return d=>{const w=_bdgWk(d);return on&&w<off?w+1:w;};
+}
 // The longest run of ridden weeks ever, strict (best) and with one quiet week in any four forgiven
 // (bestS), and the runs still going (cur strict, curS forgiving). This week is never a miss: it is not over.
 // A week in which no session was held (Eid, a ride called off) is not there at all: it breaks nothing and adds nothing
 // (engagement-7, 2026-12-25). The weeks held come from badge_weeks, as for Perfect Week; a week outside what that list
 // covers, or no list yet, counts as before.
 function _bdgRuns(dates){
-  const W=new Set(dates.map(_bdgWk).filter(Number.isFinite)),now=_bdgWk(todayStr());
-  const H=new Set((Array.isArray(S._bdgWeeks)?S._bdgWeeks:[]).map(w=>_bdgWk(w&&w.w)).filter(Number.isFinite)),h0=Math.min(...H),h1=Math.max(...H);
+  const W=new Set(dates.map(_wkKept(dates)).filter(Number.isFinite)),now=_bdgWk(todayStr());
+  // the weeks held move with the ridden ones round the week called off (_wkKept), and that week itself is not among them
+  const kp=_wkKept(dates),cut=kp('2026-12-19')!==_bdgWk('2026-12-19')?_bdgWk('2026-12-26'):null;
+  const H=new Set((Array.isArray(S._bdgWeeks)?S._bdgWeeks:[]).map(w=>w&&w.w).filter(w=>_bdgWk(w)!==cut).map(kp).filter(Number.isFinite)),h0=Math.min(...H),h1=Math.max(...H);
   let best=0,run=0,cur=0,bestS=0,start=null,last=null,miss=null,off=0;
   for(let k=W.size?Math.min(...W):now+1;k<=now;k++){
     if(k!==now&&!W.has(k)&&k>h0&&k<h1&&!H.has(k)){off++;continue;}
@@ -32936,7 +32945,7 @@ function _recHtml(all){
   const day=e=>String(e.sessionDate||e.sessionId||'').slice(0,10),ss=e=>_sessGet(e.sessionId)||{},T=[];
   const mo=d=>_fmtD(new Date(d.slice(0,7)+'-15T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});
   const tile=(n,l,v)=>T.push(`<div class="rec-t"><b class="rec-n"><bdi>${esc(n)}</bdi></b><span class="rec-l">${t(l)}</span>${v?`<span class="rec-v">${esc(v)}</span>`:''}</div>`);
-  const W={};N.forEach(e=>{const d=day(e);if(_rideKind(ss(e))==='saturday'&&/^\d{4}-\d\d-\d\d$/.test(d)){const w=_bdgWk(d);if(!(W[w]>d))W[w]=d;}});
+  const W={},sat=N.filter(e=>_rideKind(ss(e))==='saturday').map(day).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)),wk=_wkKept(sat);sat.forEach(d=>{const w=wk(d);if(!(W[w]>d))W[w]=d;});
   let best=0,end='',run=0,prev=0;Object.keys(W).map(Number).sort((a,b)=>a-b).forEach(w=>{run=w===prev+1?run+1:1;prev=w;if(run>best){best=run;end=W[w];}});
   if(best>1)tile(String(best),'recSat',mo(end));
   const M={};N.forEach(e=>{const m=day(e).slice(0,7);if(/^\d{4}-\d\d$/.test(m))M[m]=(M[m]||0)+1;});
@@ -100183,19 +100192,16 @@ function _lbAgg(win,scope,ref){
   const map={};
   rides.forEach(e=>{
     const key=scope==='owner'?(e.customerId||('walk:'+e.id)):((e.name||'?').trim().toLowerCase());
-    let m=map[key];if(!m)m=map[key]={key,name:e.name||'?',count:0,duration:0,spent:0,minQ:Infinity,weeks:new Set()};
+    let m=map[key];if(!m)m=map[key]={key,name:e.name||'?',count:0,duration:0,spent:0,minQ:Infinity,days:new Set()};
     m.count++;m.duration+=(e.rideDuration||0);m.spent+=_bookingRevenue(e);
     if(scope==='owner'){const an=e.customerId&&acct.get(String(e.customerId));if(an)m.name=an;else if((e.queueNum||0)<m.minQ){m.minQ=e.queueNum||0;m.name=e.name||m.name;}}else{m.name=e.name||m.name;}
-    const ds=e.sessionDate?String(e.sessionDate).slice(0,10):_ksaDayOf(e.registeredAt);if(ds){const w=_lbWeekStart(new Date(ds+'T00:00:00')).getTime();if(!isNaN(w))m.weeks.add(w);} // a stamp's KSA day, as _lbInWindow reads it (its UTC day is the day before after 21:00)
+    const ds=e.sessionDate?String(e.sessionDate).slice(0,10):_ksaDayOf(e.registeredAt);if(ds)m.days.add(ds); // a stamp's KSA day, as _lbInWindow reads it (its UTC day is the day before after 21:00)
   });
   return map;
 }
-// Weeks in a row the rider has ridden, up to now: the riders' own rule (_bdgRuns), so staff and the rider read the same
-// number. The week starts are local midnights; their calendar day is what counts.
-function _lbStreak(weeks){
-  const p=n=>String(n).padStart(2,'0');
-  return weeks&&weeks.size?_bdgRuns([...weeks].map(ms=>{const d=new Date(ms);return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());})).curS:0;
-}
+// Weeks in a row the rider has ridden, up to now: a streak whose last ride was before last week is over. The rider's own
+// page counts the same way (_mrStreak), so the board and the page never differ.
+function _lbStreak(days){return days&&days.size?_mrStreak([...days].map(d=>({sessionDate:d}))):0;}
 function _riderTier(n){const tiers=[[50,'tierLegend'],[25,'tierElite'],[10,'tierPro'],[3,'tierRegular']];for(const[th,k]of tiers)if(n>=th)return t(k);return t('tierNewcomer');}
 
 // ── Tag system (staff-only; customers never see any of this) ─────────────────
@@ -102252,7 +102258,7 @@ function _commBoard(){
   const valUnit=metric==='count'?(scope==='owner'?t('lbRidersBooked').toLowerCase():t('commRides')):'';
   function rowInner(m,i){
     const initials=(m.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
-    const streak=_lbStreak((allAgg[m.key]||m).weeks); // the rider's real run, whatever window the board shows
+    const streak=_lbStreak((allAgg[m.key]||m).days); // the rider's real run, whatever window the board shows
     const tier=_riderTier(allAgg[m.key]?allAgg[m.key].count:m.count);
     let move='';
     if(win!=='all'){const pr=prevRank[m.key];
