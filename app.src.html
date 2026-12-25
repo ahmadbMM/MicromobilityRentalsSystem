@@ -69309,6 +69309,14 @@ async function _plEdDel(){
   if(_writeErr(r,'place')||!(r.data||[]).length){if(!r.error)toast(t('errWritePerm'),'error');_plEdRender();return;}
   S.places=(S.places||[]).filter(x=>x.id!==E.id);S._plEd=null;logAction(`${t('setTabPlaces')}: ${E.was.name} · ${t('pmInvRemove')}`);renderSettings();
 }
+// An answer that comes after Settings is on screen draws it again, with what was typed meanwhile (2026-12-25: a line typed in the first second was gone).
+function _setAgain(){
+  const tab=document.getElementById('tab-settings');if(S.staffTab!=='settings'||!tab)return;
+  const typed=[...tab.querySelectorAll('input[id],textarea[id]')].filter(x=>x.type!=='file'&&(x.value!==x.defaultValue||x.checked!==x.defaultChecked)).map(x=>[x.id,x.value,x.checked]),a=document.activeElement,at=a&&tab.contains(a)?a.id:'';
+  renderSettings();
+  typed.forEach(([id,v,c])=>{const x=document.getElementById(id);if(x){x.value=v;x.checked=c;}});
+  const f=at&&document.getElementById(at);if(f)f.focus({preventScroll:true});
+}
 function setSettingsView(v){if(v==='places'&&S._plSt==='ok')S._plSt='';S.setView=['business','pricing','places'].includes(v)?v:'account';renderSettings();}
 function _bizDefOf(k){
   if(!Object.prototype.hasOwnProperty.call(_BIZ_DEF,k)){try{_bizApplyStaff();}catch(_){}}
@@ -69381,13 +69389,13 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
   if(kind==='deps'){const v=cur&&typeof cur==='object'&&!Array.isArray(cur)?cur:{};return`<div class="biz-kpi">${DEP_TYPES.map((ty,i)=>`<div class="form-group"><label for="${id}-${i}">${esc(typeLabel(ty))} (SAR)</label><input id="${id}-${i}" type="number" inputmode="numeric" min="0" max="100000" step="1" value="${v[ty]>0?esc(String(v[ty])):''}" placeholder="0"${dis}></div>`).join('')}</div>`;}
   if(kind==='kpi'){const v=cur&&typeof cur==='object'?cur:{};return`<div class="biz-kpi">${BIZ_KPI.map(([kk,ll,r,st])=>`<div class="form-group"><label for="${id}-${kk}">${t(ll)}</label><input id="${id}-${kk}" type="number" min="${r[0]}" max="${r[1]}" step="${st}" value="${v[kk]!=null?esc(String(v[kk])):''}"${dis}></div>`).join('')}</div>`;}
   // The timed offer needs the database's offers (waitlist_offers): until a read shows them, only Automatic and Staff choose.
-  if(kind==='wlmode'){if(S._wlDbOk===undefined&&sb){S._wlDbOk=null;sb.from('waitlist_offers').select('id').limit(1).then(r=>{S._wlDbOk=!r.error;if(r.error)S._wlNoDb=true;if(S.staffTab==='settings')renderSettings();},()=>{S._wlDbOk=false;});}
+  if(kind==='wlmode'){if(S._wlDbOk===undefined&&sb){S._wlDbOk=null;sb.from('waitlist_offers').select('id').limit(1).then(r=>{S._wlDbOk=!r.error;if(r.error)S._wlNoDb=true;_setAgain();},()=>{S._wlDbOk=false;});}
     const v=cur==='staff'||cur==='claim'?cur:'auto',opts=[['auto','bizWlModeAuto'],['staff','bizWlModeStaff'],...(S._wlDbOk||v==='claim'?[['claim','bizWlModeClaim']]:[])];
     return`<div class="form-group">${lab}<select id="${id}" class="filter-select"${dis}>${opts.map(([x,ll])=>`<option value="${x}"${v===x?' selected':''}>${esc(t(ll))}</option>`).join('')}</select>${S._wlDbOk?'':`<div class="set-hint">${t('bizWlClaimLater')}</div>`}</div>`;}
   if(kind==='helpkinds'){const on=Array.isArray(cur)?cur:null;return`<fieldset class="biz-checks"><legend>${t(l)}</legend>${['bike','walk','hear','with'].map(k2=>`<label class="set-tog"><input type="checkbox" data-biz-help="${k2}"${!on||on.includes(k2)?' checked':''}${dis}><span>${esc(t('harS_'+k2))}</span></label>`).join('')}</fieldset>`;}
   if(kind==='mgrFor'){const v=cur&&typeof cur==='object'?cur:{};return`<fieldset class="biz-checks"><legend>${t(l)}</legend>${[['refund','cashRefund'],['house','onTheHouseLabel'],['price','pinWhatPrice']].map(([kk,ll])=>`<label class="set-tog"><input type="checkbox" data-biz-mgr="${kk}"${v[kk]?' checked':''}${dis}><span>${esc(t(ll))}</span></label>`).join('')}</fieldset>`;}
   if(kind==='approvers'){const v=new Set(Array.isArray(cur)?cur:[]),ops=(S._opPins||[]).map(o=>o.name),names=[...new Set([...ops,...v])].sort();
-    if(!Array.isArray(S._opPins)&&!S._bizOpsAsked){S._bizOpsAsked=true;_opList().then(x=>{if(x.list){S._opPins=x.list;S._opPinsAt=Date.now();if(S.staffTab==='settings')renderSettings();}});}
+    if(!Array.isArray(S._opPins)&&!S._bizOpsAsked){S._bizOpsAsked=true;_opList().then(x=>{if(x.list){S._opPins=x.list;S._opPinsAt=Date.now();_setAgain();}});}
     return`<fieldset class="biz-checks"><legend>${t(l)}</legend>${names.map(n=>{const o=(S._opPins||[]).find(x=>x.name===n);return`<label class="set-tog"><input type="checkbox" data-biz-apv="${esc(n)}"${v.has(n)?' checked':''}${dis}><span><bdi>${esc(n)}</bdi>${o&&!o.has_pin?` <small class="set-hint">${t('opsPinNone')}</small>`:''}</span></label>`;}).join('')||`<div class="set-hint">${t('teamEmpty')}</div>`}</fieldset>`;}
   return'';
 }

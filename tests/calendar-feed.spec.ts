@@ -96,11 +96,11 @@ test.describe('@customer:account the calendar address', () => {
     await open(page, d);
     await expect(row(page)).toBeVisible();
     await expect(row(page).locator('.acc-row-t')).toHaveText('Calendar');
-    // in the Settings group, between Notifications and Language
+    // in the Settings group, above Language
     const grp = page.locator('.acc-grp').filter({ has: page.locator('#acc-lang-btn') });
     await expect(grp.locator('#acc-cal-btn')).toHaveCount(1);
     const order = await grp.locator('.acc-row').evaluateAll((els) => els.map((e) => e.id));
-    expect(order.indexOf('acc-cal-btn')).toBe(order.indexOf('acc-lang-btn') - 1);
+    expect(order.indexOf('acc-cal-btn')).toBeLessThan(order.indexOf('acc-lang-btn')); // Add to Home Screen stands between them where the browser can
     expect(d.calls).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_op: 'peek' }]);
     expect(d.key).toBeNull();
     // a repaint of the page does not ask again
