@@ -32,7 +32,7 @@
 --  5. THE ANSWER TO A REQUEST (engagement-5). A line when a ride that staff approve answers: approved, or not this time.
 --     Riders read no verdict before staff publish the list, so before Publish nothing is written and Publish writes all
 --     (sessions.hide_queue). Community applications: from staff_community_approve and staff_community_decide.
---  6. ask_min and come_last are public settings (staff_set_biz); staff_session_news_left is on the first-names desk's list;
+--  6. ask_min, come_last and saved_riders are public settings (staff_set_biz); staff_session_news_left is on the first-names desk's list;
 --     a Saturday draft made from last week's ride does not take over its reason or its closed waitlist.
 --
 -- Push notifications are switched off today: every message is a row in push_outbox read in Account > Notifications > Updates.
@@ -972,7 +972,7 @@ begin
   return jsonb_build_object('ok', true, 'status', p_status);$b$),
     ('public.staff_set_biz(jsonb)', 'ask_min',
      $a$'addr','hours','vat_no'];$a$,
-     $b$'addr','hours','vat_no','ask_min','come_last'];$b$),
+     $b$'addr','hours','vat_no','ask_min','come_last','saved_riders'];$b$),
     ('public._pii_min_rpcs()', 'staff_session_news_left',
      $a$'staff_wl_freed',$a$,
      $b$'staff_wl_freed', 'staff_session_news_left',$b$)

@@ -93,7 +93,7 @@ begin
   return jsonb_build_object('ok', true, 'status', p_status);$b$),
     ('public.staff_set_biz(jsonb)', 'ask_min',
      $a$'addr','hours','vat_no'];$a$,
-     $b$'addr','hours','vat_no','ask_min','come_last'];$b$),
+     $b$'addr','hours','vat_no','ask_min','come_last','saved_riders'];$b$),
     ('public._pii_min_rpcs()', 'staff_session_news_left',
      $a$'staff_wl_freed',$a$,
      $b$'staff_wl_freed', 'staff_session_news_left',$b$)
