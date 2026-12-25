@@ -32,6 +32,14 @@ const words = (c: Call[]) => all(c).map((e) => e.ev + (e.d ? ' ' + e.d : ''));
 const flush = (page: Page) => page.evaluate('_fnlSend()');
 
 test.describe('@customer the nameless count of a visit', () => {
+  test('a phone number in our link is not read as its word', async ({ page }) => {
+    await boot(page, { path: '/?lang=en&from=0501234567' });
+    expect(await page.evaluate('_FNL.from')).toBe('');
+    await page.goto('/?lang=en&from=eid2027');
+    await waitForSb(page);
+    expect(await page.evaluate('_FNL.from')).toBe('eid2027');
+  });
+
   test('from the sign-in page to Home: each word once, one number, no name, few calls', async ({ page }) => {
     const calls = await boot(page, { path: '/?lang=en&from=poster1', fx: {
       'rpc:customer_login_why': { ok: true, why: 'pwd', until: null, n: 1 }, 'rpc:customer_login': [] } });

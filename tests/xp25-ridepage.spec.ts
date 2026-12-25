@@ -113,6 +113,35 @@ test.describe('@customer:reserve a ride on top of its dates', () => {
     expect(said).not.toMatch(/bike|helmet|cycl|ride|\bpay at\b|booth/i);
   });
 
+  test('an answer stands only when it is true of every date listed', async ({ page }) => {
+    const paid = com('2026-12-30-sw', 'Wednesday', 'swim', { _time: '18:00 - 19:30' }, { title: 'Triathlon Pool Session', paid_ride: true, needs_approval: false });
+    await rider(page, [SWIM, paid]);
+    await dates(page, 'community');
+    await page.locator('#rd-more').click();
+    await expect(page.locator('.rd-qa dt')).toHaveText(['Do I need to know how to swim?']); // free, and confirmed by our team, on one of the two only
+    await expect(page.locator('.rd-f')).not.toContainText('At the booth');
+  });
+
+  test('a Wednesday that is free says no pay words, and names its own meeting point', async ({ page }) => {
+    const wed = (id: string, day: string, o: Record<string, unknown>) => com(id, day, 'wed', { _time: '18:30 - 19:00' }, { title: 'Wednesday Community Ride', needs_approval: false, ...o });
+    await rider(page, [wed('2026-12-30-wc', 'Wednesday', { meet_name: 'Harbour Steps', meet_url: 'https://maps.app.goo.gl/harbour' })]);
+    await dates(page, 'community');
+    await page.waitForFunction(`typeof _rdTopHtml==='function'`);
+    const said = await page.evaluate(`(()=>{const x=document.createElement('div');S._rdOpen='wed';x.innerHTML=_rdTopHtml('wed',[_sessGet('2026-12-30-wc')],false);return x.textContent})()`) as string;
+    expect(said).not.toMatch(/\bpay\b|booth|Payment/i);
+    expect(said).toContain('Harbour Steps');
+    expect(said).not.toContain('Saturday Social Ride starts');
+  });
+
+  test('two dates that meet at different points give no map for the list', async ({ page }) => {
+    const at = (id: string, day: string, u: string) => com(id, day, 'swim', { _time: '18:00 - 19:30' }, { title: 'Triathlon Pool Session', meet_url: u });
+    await rider(page, [at('2026-12-28-sw', 'Monday', 'https://maps.app.goo.gl/one'), at('2026-12-30-sw', 'Wednesday', 'https://maps.app.goo.gl/two')]);
+    await dates(page, 'community');
+    await expect(page.locator('#rd')).toHaveCount(1);
+    await expect(top(page).locator('.rstp-r')).toHaveCount(1); // the row is drawn
+    await expect(top(page).locator('.rstp-m')).toHaveCount(0);
+  });
+
   test('in Arabic', async ({ page }) => {
     await rider(page, NIGHTS, { lang: 'ar' });
     await dates(page, 'jcc');
@@ -163,6 +192,17 @@ test.describe('@customer:reserve a Saturday on a new route', () => {
     await expect(d.locator('.ev-info-text')).toContainText('Jeddah Yacht Club');
   });
 
+  test('staff\'s own answers, which may name the usual turns, are not said for that date', async ({ page }) => {
+    const rows = [ROUTES, TRACK, { key: 'xp.saturday.pitch', value: { en: 'Ride to the Jeddah Yacht Club.' } }, { key: 'xp.saturday.faq', value: [{ q: { en: 'How far?' }, a: { en: 'To the Marine Sciences roundabout.' } }] }];
+    await rider(page, [sat({ _nrt: 1 }), com('2027-01-02-sat', 'Saturday', 'saturday', { _time: '06:00 - 06:30' }, { title: 'Saturday Social Ride' })], { rows });
+    await dates(page, 'community');
+    await expect(page.locator('#rd')).toContainText('Yacht Club');
+    const said = (id: string) => page.evaluate(`(()=>{const x=document.createElement('div');S._rdOpen='saturday';x.innerHTML=_rdTopHtml('saturday',[_sessGet('${id}')],false);return x.textContent})()`);
+    expect(await said(SAT)).not.toMatch(USUAL);
+    expect(await said(SAT)).toContain('Beginners 10 km');
+    expect(await said('2027-01-02-sat')).toMatch(USUAL);
+  });
+
   test('no signal: the names wait, and nothing usual is drawn in their place', async ({ page }) => {
     await page.route('**/route-page.js*', (r) => r.abort());
     await rider(page, [sat({ _nrt: 1 })], { rows: [ROUTES, TRACK] });
@@ -199,7 +239,7 @@ test.describe('@staff:sessions New route on a Saturday', () => {
     await page.locator('#ns-route').selectOption('');
     expect(await page.evaluate(`_nsSlots('06:00 - 06:30','').slots._nrt`)).toBeUndefined();
     // a copy goes back to the usual route
-    const c = await page.evaluate(`(()=>{const s=_sessGet('${SAT}'),T={};_nsCopy(s,T);const r=_n6sCopyRow(s,7);return[T.newSessRoute,T.newSessNrt,r.route_slug,String(JSON.stringify(r.bike_slots)).includes('_nrt')]})()`);
-    expect(c).toEqual(['', false, null, false]);
+    const c = await page.evaluate(`(()=>{const s=_sessGet('${SAT}'),T={};_nsCopy(s,T);const r=_n6sCopyRow(s,7);return[T.newSessRoute,T.newSessNrt,r.route_slug,/_nrt|_km/.test(String(r.bike_slots)),T.newSessKm]})()`);
+    expect(c).toEqual(['', false, null, false, {}]); // its distances stay behind too: the usual turns have their own
   });
 });

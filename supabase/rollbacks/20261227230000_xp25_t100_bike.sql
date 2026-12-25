@@ -1,5 +1,5 @@
 -- ============================================================================
--- Rollback of 20261227230000_xp25_t100_bike.sql: the three functions back to the text they had (each change undone on the live
+-- Rollback of 20261227230000_xp25_t100_bike.sql: the four functions back to the text they had (each change undone on the live
 -- text, found exactly once), the new function and the trigger dropped, the two settings and the ledger row deleted. A T100
 -- registration still on 'Any' (needs a bike, type not chosen) keeps it, so the number of bikes needed is not lost: staff give it
 -- a type in Race and team. The words of the Updates line stay, for lines already written.
@@ -24,7 +24,11 @@ begin
      $b$  if p_type = 'Any' and coalesce(v_kind, '') <> 't100r' then   -- "type to be chosen" is the T100's alone (20261227230000)
     raise exception 'BAD_INPUT' using errcode = '22023', detail = 'type_preference';
   end if;
-  if p_type is not null and p_type not in ('Own', 'None', 'Any') and not coalesce(p_height between 80 and 230, false) then$b$)
+  if p_type is not null and p_type not in ('Own', 'None', 'Any') and not coalesce(p_height between 80 and 230, false) then$b$),
+    ('public._updates_sweep()',
+     $a$  delete from push_outbox where created_at < now() - interval '90 days';$a$,
+     $b$  delete from push_outbox where created_at < now() - interval '90 days'
+    and (tag <> 't100-bike' or created_at < now() - interval '400 days');   -- said once for ever: its row is what remembers it (20261227230000)$b$)
   ) v(fn, a, b) loop
     d := pg_get_functiondef(p.fn::regprocedure);
     n := (length(d) - length(replace(d, p.b, ''))) / length(p.b);

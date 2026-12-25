@@ -25,10 +25,12 @@
 --   customer_create_booking 8fd439d40d63d7cd527c8167a589dae5 (another text gives a notice: other files may patch it too)
 --   _tri_bike_follow        0ea673e4df2d65524273fe37d64f823d (another text stops the file)
 --   staff_tri_save          2afcce787cbbf9a6eafde893638a03d2 (another text stops the file)
+--   _updates_sweep          809311f1cedd2ba1959451ea90221c69 (another text stops the file): it clears Updates after 90 days, and the
+--                           line of point 4 stays 400, so a switch turned off and on again in spring tells nobody twice
 -- customer_set_tri_race and customer_tri_team are not touched: they call _tri_bike_follow, as they do now.
 --
 -- Rollback: drop trigger site_content_t100_bikes on site_content; drop function _t100_bikes_out(), customer_t100_bike(text,
---   text, text, text, integer, text); delete the two site_content rows; put the three old pieces back (the reverse of the table
+--   text, text, text, integer, text); delete the two site_content rows; put the four old pieces back (the reverse of the table
 --   in section 4). A registration left on 'Any' then reads as "Any" and staff give it a type in Race and team.
 -- ============================================================================
 begin;
@@ -38,7 +40,7 @@ do $pre$
 declare f text;
 begin
   foreach f in array array['public.customer_create_booking(text,text,jsonb)', 'public._tri_bike_follow(text)', 'public._cust_token_ok(text,text)',
-                           'public.staff_tri_save(text,text,text,text,text,text,integer)', 'public._push_text(text,text,text[])', 'public._ksa_today()'] loop
+                           'public.staff_tri_save(text,text,text,text,text,text,integer)', 'public._push_text(text,text,text[])', 'public._ksa_today()', 'public._updates_sweep()'] loop
     if to_regprocedure(f) is null then raise exception '% is not in this database: apply 20261225200100 first', f; end if;
   end loop;
 end $pre$;
@@ -46,7 +48,7 @@ end $pre$;
 create temp table _xpt_before on commit drop as
   select p.proname::text as fn, p.proowner, p.prosecdef, p.provolatile, coalesce(p.proconfig, '{}')::text as cfg, p.proacl::text as acl
     from pg_proc p
-   where p.pronamespace = 'public'::regnamespace and p.proname in ('customer_create_booking', '_tri_bike_follow', 'staff_tri_save');
+   where p.pronamespace = 'public'::regnamespace and p.proname in ('customer_create_booking', '_tri_bike_follow', 'staff_tri_save', '_updates_sweep');
 
 -- ── 1. The two settings ─────────────────────────────────────────────────────────────────────────────────────────────
 insert into public.site_content (key, value, updated_by) values
@@ -146,7 +148,7 @@ drop trigger if exists site_content_t100_bikes on public.site_content;
 create trigger site_content_t100_bikes after insert or update of value on public.site_content
   for each row when (new.key = 't100.bikes') execute function public._t100_bikes_out();
 
--- ── 4. The three functions that knew no "type to be chosen" ─────────────────────────────────────────────────────────
+-- ── 4. The functions that knew no "type to be chosen" ─────────────────────────────────────────────────────────
 do $patch$
 declare p record; d text; n int;
 begin
@@ -164,7 +166,11 @@ begin
      $b$  if p_type = 'Any' and coalesce(v_kind, '') <> 't100r' then   -- "type to be chosen" is the T100's alone (20261227230000)
     raise exception 'BAD_INPUT' using errcode = '22023', detail = 'type_preference';
   end if;
-  if p_type is not null and p_type not in ('Own', 'None', 'Any') and not coalesce(p_height between 80 and 230, false) then$b$)
+  if p_type is not null and p_type not in ('Own', 'None', 'Any') and not coalesce(p_height between 80 and 230, false) then$b$),
+    ('public._updates_sweep()', '809311f1cedd2ba1959451ea90221c69', true, 't100-bike',
+     $a$  delete from push_outbox where created_at < now() - interval '90 days';$a$,
+     $b$  delete from push_outbox where created_at < now() - interval '90 days'
+    and (tag <> 't100-bike' or created_at < now() - interval '400 days');   -- said once for ever: its row is what remembers it (20261227230000)$b$)
   ) v(fn, md5, must_match, mark, a, b) loop
     d := pg_get_functiondef(p.fn::regprocedure);
     if position(p.mark in d) > 0 then raise notice '% has its change already', p.fn; continue; end if;
@@ -186,7 +192,7 @@ grant execute on function public.customer_t100_bike(text, text, text, text, inte
 do $chk$
 declare b record; f text;
 begin
-  if (select count(*) from _xpt_before) <> 3 then raise exception 'the three functions were not each found once before the change'; end if;
+  if (select count(*) from _xpt_before) <> 4 then raise exception 'the four functions were not each found once before the change'; end if;
   for b in select * from _xpt_before loop
     if (select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = b.fn) <> 1
        or not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = b.fn and p.proowner = b.proowner

@@ -131,6 +131,24 @@ test.describe('@customer:t100r T100: fewer questions, then the next session', ()
     await expect(page.locator('#land-events .t1-tr')).toHaveCount(0); // no date, no row
   });
 
+  test('a women-only date is not named to an account that has not said its gender', async ({ page }) => {
+    await boot(page, { mine: [reg()], sessions: [t100, { ...swim, gender_only: 'female' }] });
+    expect(await page.evaluate(`(_t1TrNext()||{}).id`)).toBe(swim.id);
+    expect(await page.evaluate(`(()=>{const c=S.loggedIn,g=c.gender;c.gender=null;const r=_t1TrNext();c.gender=g;return r})()`)).toBeNull();
+  });
+
+  test('once the prices are out nothing says they come later', async ({ page }) => {
+    await boot(page, { bikes: true });
+    await page.evaluate(`showSessInfo('${T1}')`);
+    await expect(page.locator('.ev-info')).toContainText('MICROMOBILITY15');
+    await expect(page.locator('.ev-info')).not.toContainText('announced later');
+    await page.evaluate(`closeEventInfo();S.selEvent='community';S.regKind='t100r';goCustomer('register')`);
+    await page.waitForFunction(`typeof _rdTopHtml==='function'`);
+    const said = await page.evaluate(`(()=>{S._rdOpen='t100r';return _rdTopHtml('t100r',[_sessGet('${T1}')],false)})()`);
+    expect(said).toContain('their prices are on your T100 ticket');
+    expect(said).not.toContain('announced later');
+  });
+
   test('not registered: the card keeps Register, and the row is inside the pop-up it opens', async ({ page }) => {
     await boot(page);
     await expect(page.locator('#t1-hero .t1-hero-cta')).toHaveText('Register with MicroMobility');

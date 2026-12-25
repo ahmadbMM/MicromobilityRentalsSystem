@@ -18,7 +18,8 @@
 --   hop_found, hop_empty    what the trip by the old address brought back: ios or other (sent since 20261227110000, dropped till now)
 --
 -- _visit_word_ok(ev, d)     those shapes; internal
--- reserve_funnel_add        same signature, answer, grants and limits; the words above besides the ten of before. Changed in place
+-- reserve_funnel_add        same signature, answer, grants and limits; the words above besides the ten of before.
+--                           A k or a d with six digits or more, a phone number put into a link or a call, is not stored. Changed in place
 --                           from its live text, the same in both databases (md5 of prosrc 03024b6393854967d4b329cf09712111).
 -- staff_visit_counts(kind)  for the Analytics section: the last 7 days beside up to four whole weeks before them
 --                           {"ok":true,"weeks":0-4,"bars":{"now":{door,in,pick,book},"was":{...}},"kinds":[...],
@@ -45,6 +46,7 @@ immutable
 set search_path = public
 as $fn$
   select coalesce(case
+    when length(regexp_replace(coalesce(p_d, ''), '[^0-9]', '', 'g')) >= 6 then false   -- a phone number is no word
     when p_ev = 'v_open' then p_d ~ '^[a-z]{2} (instagram|snapchat|tiktok|app|web)( [a-z0-9]{1,16})?$'
     when p_ev in ('v_door', 'v_new', 'v_home') then coalesce(p_d, '') = ''
     when p_ev = 'v_in' then p_d in ('pwd', 'new', 'keep', 'link', 'here')
@@ -72,6 +74,7 @@ begin
        and not _visit_word_ok(e->>'ev', e->>'d') then  -- the visit's own words, each in its fixed shape (20261227120000)$b$),
     (2, $a$    insert into reserve_funnel (src, visit, ev, k, d)$a$,
         $b$    if e->>'ev' ~ '^(v|hop)_' then e := e - 'k'; end if;  -- no kind of ride on those (20261227120000)
+    if length(regexp_replace(coalesce(e->>'k', '') || coalesce(e->>'d', ''), '[^0-9]', '', 'g')) >= 6 then e := e - 'k' - 'd'; end if;  -- nor a phone number in any
     insert into reserve_funnel (src, visit, ev, k, d)$b$)) v(i, was, new) order by i loop
     a := r.was; b := r.new;
     if (length(d) - length(replace(d, a, ''))) / length(a) <> 1 then
