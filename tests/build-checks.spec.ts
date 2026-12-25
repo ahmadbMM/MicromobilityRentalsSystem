@@ -52,6 +52,12 @@ const page = (script: string, markup = '') =>
   `<!doctype html><html><body>${markup}\n<script defer src="/vendor/supabase-js-0.js"></script>\n<script>\n${script}\n</script>\n</body></html>`;
 
 test.describe('@build build checks', () => {
+  test('no top-level function is declared twice: the later one would silently stand in for the first', () => {
+    const seen = new Set<string>(), twice: string[] = [];
+    for (const m of read('app.src.html').matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)/gm)) (seen.has(m[1]) ? twice.push(m[1]) : seen.add(m[1]));
+    expect(seen.size).toBeGreaterThan(5000);
+    expect(twice).toEqual([]);
+  });
   test('the field-name check tells a named field from an unnamed one, and lists the unnamed', async () => {
     const { checkFieldNames, formatFieldNames } = await load();
     const script = [

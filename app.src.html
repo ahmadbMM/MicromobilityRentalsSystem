@@ -26928,14 +26928,14 @@ function _dayDow(d){return _dayShort(new Date(d+'T12:00:00Z').getUTCDay());}
 function _stripWhen(s){const d=_rcDay(s);return _commaJoin([`<bdi>${esc(_dayDow(d)+' '+_dayBit(d,{day:'numeric',month:'short'}))}</bdi>`,_ltrH(sessionTime(s))]);}
 // o: w the second line, i of n the step (n 0 when the dates differ in steps), chg the way back to the dates
 // rd, on the list of one kind's dates: that kind (RIDE_TOP). The drawing stands taller there, with the map and the score beside the
-// place (_rdLineHtml) and the ride in two lines under it (_rdTopHtml, both rider part "ride"; card 10, 2026-12-27).
+// place (_rideLineHtml) and the ride in two lines under it (_rdTopHtml, both rider part "ride"; card 10, 2026-12-27).
 const RIDE_TOP=['jcc','saturday','wed','fri','swim','t100r'];
 // Has this rider finished a ride of this kind? Then the two lines are not said again.
 function _rideSeen(k){const c=S.loggedIn||getSession();return !!c&&getQueue().some(e=>{const s=e.customerId===c.id&&_rideCompleted(e)&&_sessGet(e.sessionId);return !!s&&_rideKind(s)===k;});}
 function _stripHtml(s,o){
   return`<div class="rstp${o.rd?' rstp-t':''} ${_evClass(s)}">${_kindArt(s)}
     <div class="rstp-h"><b>${esc(_evTitle(s))}</b>${o.n?`<span class="rstp-p" aria-hidden="true">${esc(t('p5Of').replace('{0}',o.i).replace('{1}',o.n))}</span>`:''}</div>
-    ${o.rd?`<div class="rstp-l">${o.w?`<div class="rstp-w">${o.w}</div>`:''}${_rdLineHtml(s,o.rd,!!o.w)}</div>`:o.w?`<div class="rstp-w">${o.w}</div>`:''}
+    ${o.rd?`<div class="rstp-l">${o.w?`<div class="rstp-w">${o.w}</div>`:''}${_rideLineHtml(s,o.rd,!!o.w)}</div>`:o.w?`<div class="rstp-w">${o.w}</div>`:''}
     ${o.chg?`<button type="button" class="rstp-c" data-on-click="${_on('_regDates')}" aria-label="${esc(t('lkChange')+' · '+t('regProgDate'))}">${t('lkChange')}</button>`:''}
     ${o.n?`<span class="rstp-b" aria-hidden="true">${'<i class="on"></i>'.repeat(o.i)+'<i></i>'.repeat(o.n-o.i)}</span>`:''}
   </div>`;
@@ -28090,7 +28090,7 @@ function _rdStr(v,def){
 }
 function _rdSaid(key,def){return _rdStr(_rdTx&&_rdTx.map['xp.'+key],def);}
 // Beside the place: its map (the place's pop-up when staff gave it more than a pin) and the score.
-function _rdLineHtml(s,k,at){
+function _rideLineHtml(s,k,at){
   const P=_placeOf(s),u=!at||_meetHeld(s)||k==='t100r'?'':_ownMapUrl(s)||(_venueName(s)===t('evJccName')?DIRECTIONS_URL:'');
   return(at&&_plRich(P)?`<button type="button" class="rstp-m" aria-haspopup="dialog" data-on-click="${_on('_plOpen',s.id)}">${t('infoMap')}</button>`:u?`<a class="rstp-m" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(t('infoMap')+t('opensNewTab'))}">${t('infoMap')}</a>`:'')+`<span class="rstp-r" data-k="${esc(k)}">${_rdStar(k)}</span>`;
 }
