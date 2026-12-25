@@ -168,6 +168,19 @@ test('a load whose bookings read failed is not a fresh load, and the next good o
   expect(good).toEqual({ ok: true, fresh: true });
 });
 
+// Full review 2026-12-25 (app-01#4): the boot laid the last visit's copy over the part that did arrive.
+test('a returning device whose bookings read fails at boot keeps the sessions that arrived', async ({ page }) => {
+  await stubSupabase(page, { sessions: [openSession], queue_public: [], 'rpc:my_bookings': [mine] });
+  await secureOn(page);
+  await loginCustomer(page, { id: 'c9', name: 'Secure Rider', email: 'secure@example.com', session_token: 'tok123' });
+  await page.addInitScript((s) => localStorage.setItem('cq_snapshot', JSON.stringify({ q: [], ses: [{ ...s, id: '2099-01-01', session_date: '2099-01-01' }], bk: [], inv: [], cs: [] })), openSession);
+  await page.route(/\/rest\/v1\/rpc\/my_bookings/, (r) => r.fulfill(errJson(503, 'XX000', 'upstream timed out')));
+  await page.goto('/');
+  await page.waitForFunction('typeof _coreLoadOk!=="undefined"&&_loadPartSaidAt>0&&_refsLoaded'); // the partly failed load (never "fresh", so not waitForSb)
+  await page.waitForTimeout(500); // the boot's step after it
+  expect(await page.evaluate(`({ses:S.sessions.map(s=>s.id),fresh:_lastLoadOk,cache:!!S._cacheOnly})`)).toEqual({ ses: [openSession.id], fresh: false, cache: true });
+});
+
 // Full review 2026-12-22 (app07-1): the riders' read alone used to mark the reference lists fresh, so a tags read
 // lost to the rush left every rider untagged for up to half an hour.
 test('riders that arrive without their tags leave the lists due, and they are asked again', async ({ page }) => {

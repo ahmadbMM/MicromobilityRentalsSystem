@@ -104,6 +104,28 @@ test.describe('@customer:vlap Victory Lap', () => {
       vl: { race: 'ws', div: 'op', shirt: 'M', t5k: 'u20' } });
   });
 
+  // Full review 2026-12-25 (app-02#3): the answer of the step's save signed the rider back in.
+  test('signing out while the step is saving leaves the phone signed out', async ({ page }) => {
+    await custBoot(page, { 'rpc:customer_profile': profile({ gender: null }) }, { gender: null });
+    let go = () => {};
+    const held = new Promise<void>((r) => { go = r; });
+    await page.route(/\/rpc\/customer_set_gender/, async (r) => { await held; await r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: 'true' }); });
+    await toStep2(page);
+    await page.locator('#vl-g-wrap .toggle-btn', { hasText: /^Female$/ }).click();
+    await page.locator('#vl-race-wrap .vl-race').first().click();
+    await page.locator('#vl-div-wrap .vl-div').nth(2).click();
+    await page.locator('#vl-shirt-wrap .toggle-btn', { hasText: /^M$/ }).click();
+    const asked = page.waitForRequest(/\/rpc\/customer_set_gender/);
+    await page.locator('#vl-next').click();
+    await asked;
+    await page.evaluate('doLogout(true)');
+    const done = page.waitForResponse(/\/rpc\/customer_set_gender/);
+    go();
+    await done;
+    await page.waitForFunction('_vlBusy===false');
+    expect(await page.evaluate(`[S.loggedIn,localStorage.getItem('cq_session'),sessionStorage.getItem('cq_session')]`)).toEqual([null, null, null]);
+    await expect(page.locator('#share-gate .sg-box')).toHaveCount(0);
+  });
   test('Doubles: joining a partner’s team takes its race and division', async ({ page }) => {
     await custBoot(page, { 'rpc:vl_team_peek': [{ team: 'VL-4K7Q', race: 'xd', div: 'el', partner: 'Omar', need: 'female', is_full: false }] });
     const rows = await captureBookingRows(page);

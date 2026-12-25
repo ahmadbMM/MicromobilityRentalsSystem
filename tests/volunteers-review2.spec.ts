@@ -357,6 +357,44 @@ test.describe('@staff:volunteers Volunteers, review part 2', () => {
     await page.waitForFunction('_DQ.length===0');
   });
 
+  // Full review 2026-12-25 (app-02#1): the hours a kept check-out carries were given even when it had been undone.
+  test('offline, an undone check-out gives no hours; a corrected one gives the hours of its new times', async ({ page, context }) => {
+    const times = rpcs(page, 'staff_volunteer_shift_times'), given = rpcs(page, 'staff_volunteer_award');
+    const inAt = new Date(Date.now() - 3 * 3600e3).toISOString();
+    await staff(page, { 'rpc:staff_volunteer_shift_times': { ok: true }, 'rpc:staff_volunteer_award': { ok: true, added: 1 },
+      volunteer_shifts: shifts.map((x) => (x.session_id === SID ? { ...x, clock_in: inAt } : x)) });
+    await page.waitForFunction('S._dqRead===true'); // the desk outbox's part is on the device
+    await context.setOffline(true);
+    await page.evaluate(`S.vdv={...(S.vdv||{}),auto:true};S._vdp=null;_vdOutGo('${SID}','c1')`);
+    await page.waitForFunction(`_DQ.length===1&&_DQ[0].award===3`);
+    await page.evaluate(`_vdRuGo('${SID}','c1')`);
+    await page.waitForFunction(`_DQ.length===2&&_DQ.every(o=>!o.award)`);
+    await page.evaluate(`_vdOutGo('${SID}','c2')`);
+    await page.waitForFunction(`_DQ.length===3&&_DQ[2].award===3`);
+    await page.evaluate(`_vdTimes('${SID}','c2','${inAt}',new Date(Date.parse('${inAt}')+3600e3).toISOString())`);
+    await page.waitForFunction(`_DQ.length===4&&!_DQ[2].award&&_DQ[3].award===1`);
+    await context.setOffline(false);
+    await page.evaluate('_dqFlush()');
+    await page.waitForFunction('_DQ.length===0');
+    expect(times.length).toBe(4);
+    expect(given.map((b) => b.p_rows)).toEqual([[{ customer_id: 'c2', hours: 1 }]]);
+  });
+
+  // Full review 2026-12-25 (app-03#2): the file held only the newest rows when the rest could not be read, and nothing was said.
+  test('Activity: an export whose older rows cannot be read says so and writes no file', async ({ page }) => {
+    const log = Array.from({ length: 1000 }, (_, i) => ({ id: i + 1, customer_id: 'c1', session_id: SID, action: 'checkin', at: '2026-11-05T18:01:00Z' }));
+    await staff(page, { volunteer_log: log });
+    await tab(page, 'Activity').click();
+    await page.waitForFunction('_vm().logCut===true');
+    let files = 0;
+    page.on('download', () => { files++; });
+    await page.route(/\/rest\/v1\/volunteer_log/, (r) => r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"message":"down"}' }));
+    await page.evaluate('_vmLogExport()');
+    await expect(page.locator('#toast-container')).toContainText(/connection/i);
+    expect(await page.evaluate('[_vm().log.length,_vm().logCut]')).toEqual([1000, true]);
+    expect(files).toBe(0);
+  });
+
   // Many at once offline sent nothing, kept nothing and said Saved (bug hunt 2026-11-10): each waits in the outbox now.
   test('offline, a check-in for many waits in the desk outbox, one change each', async ({ page, context }) => {
     const many = rpcs(page, 'staff_volunteer_shift_times_many'), one = rpcs(page, 'staff_volunteer_shift_times');

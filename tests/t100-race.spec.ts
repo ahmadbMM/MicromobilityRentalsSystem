@@ -303,6 +303,32 @@ test.describe('@staff:sessions Saudi Arabia T100', () => {
     expect(decodeURIComponent(patched[0].url)).toContain('2099-04-17-t1');
     expect(decodeURIComponent(patched[0].url)).not.toContain('"' + T1 + '"');
   });
+  // Full review 2026-12-25 (app-03#1): once the settings had landed, a failed write of the date was never tried again.
+  test('the race date could not be opened: the pop-up stays with no "saved", and Save tries it again', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    let tries = 0;
+    await stubSupabase(page, { sessions: [{ ...t100, status: 'closed', draft: true }, sat], bikes: [], queue_entries: [] });
+    await page.route(/\/rest\/v1\/sessions/, (r) => {
+      if (r.request().method() !== 'PATCH' || ++tries > 1) return r.fallback();
+      return r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"message":"down"}' });
+    });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`_t1PubSet({on:false,at:'2099-04-16T00:00:00+03:00'});setStaffTab('sessions')`);
+    await page.locator('#tab-sessions .t1-sw-btn').click();
+    const box = page.locator('#booking-edit-modal .t1-sw');
+    await box.locator('#t1sw-on').check();
+    await box.locator('#t1sw-save').click();
+    await page.locator('.btn-primary', { hasText: 'Show it' }).click();
+    await expect.poll(() => page.evaluate('S._t1Due===true')).toBe(true);
+    expect(tries).toBe(1);
+    await expect(box.locator('#t1sw-save')).toBeEnabled();
+    await box.locator('#t1sw-save').click();
+    await expect.poll(() => tries).toBe(2);
+    await expect(box).toHaveCount(0);
+    expect(await page.evaluate('S._t1Due')).toBe(false);
+  });
   test('a walk-in on the T100 date asks the race, a relay team and legs, and the bike only of someone who rides; Race and team edits them', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const ins: Record<string, unknown>[] = [], upd: Record<string, unknown>[] = [];

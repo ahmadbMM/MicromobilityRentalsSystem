@@ -2765,7 +2765,7 @@ function _staffRoleConfirmed(uid,role){
   try{if(uid)localStorage.setItem('cq_role_uid',String(uid));}catch(e){}
   // Work an idle lock kept on this device (_staffOutboxSettle): its own account is back, so it goes as before;
   // another account is asked before any of it is sent under its name (_unsentAsk).
-  try{if(uid&&localStorage.getItem('cq_unsent_by')){if(_unsentHeld())setTimeout(_unsentAskSoon,1500);else localStorage.removeItem('cq_unsent_by');}}catch(e){}
+  try{const l=uid?_unsentMarks():[];if(l.length){_unsentSave(l.filter(m=>m.uid!==String(uid)));if(_unsentHeld())setTimeout(_unsentAskSoon,1500);}}catch(e){}
 }
 // After a sign-in whose staff lookup failed, keep asking in the background so the guess is
 // replaced by the real role once the network answers.
@@ -2857,13 +2857,36 @@ async function _staffWipe(){
 // own session: a sale was recorded as theirs and checked against their rights. Until that account is back, the
 // marked changes wait (the three flushes pass over them) and another account is asked first: Send now sends
 // them under it, Later leaves them on the device. Work the new account makes itself is never held.
-function _unsentHeld(){
+// One mark per account (full review 2026-12-25): a second lock used to file the next account's own work under the first.
+function _unsentMarks(){
   try{
-    const m=JSON.parse(localStorage.getItem('cq_unsent_by')||'null');
-    if(!m||!m.uid||String(m.uid)===localStorage.getItem('cq_role_uid'))return null;
-    const ids=a=>Array.isArray(a)?a.map(String):[];
-    return{uid:String(m.uid),name:String(m.name||''),sales:ids(m.sales),books:ids(m.books),dq:ids(m.dq)};
-  }catch(_){return null;}
+    const m=JSON.parse(localStorage.getItem('cq_unsent_by')||'null'),ids=a=>Array.isArray(a)?a.map(String):[];
+    return(Array.isArray(m)?m:[m]).filter(x=>x&&typeof x==='object').map(x=>({uid:String(x.uid||''),name:String(x.name||''),sales:ids(x.sales),books:ids(x.books),dq:ids(x.dq)}));
+  }catch(_){return[];}
+}
+function _unsentSave(l){
+  l=l.filter(m=>m.sales.length||m.books.length||m.dq.length);
+  try{if(l.length)localStorage.setItem('cq_unsent_by',JSON.stringify(l));else localStorage.removeItem('cq_unsent_by');}catch(_){}
+}
+// These changes on the signed-in account's mark, as it leaves; what another account's mark already holds stays there. An
+// account the device never confirmed (its staff lookup failed) has no id here: its mark has none, and holds for everyone.
+function _unsentMark(sales,books,dq){
+  let u='';try{u=localStorage.getItem('cq_role_uid')||'';}catch(_){}
+  const name=S._meName||_opName()||'',l=_unsentMarks(),own=l.find(m=>m.uid===u&&(u||m.name===name)),rest=l.filter(m=>m!==own);
+  const put=(k,b)=>[...new Set([...(own?own[k]:[]),...b.map(String)])].filter(id=>!rest.some(m=>m[k].includes(id)));
+  _unsentSave([...rest,{uid:u,name:name||(own&&own.name)||'',sales:put('sales',sales),books:put('books',books),dq:put('dq',dq)}]);
+}
+// A sale another account left, changed here before it was sent, is queued again under a new op id: it stays on its mark.
+function _unsentMoved(was,now){
+  const l=_unsentMarks();if(!l.some(m=>m.sales.includes(String(was))))return;
+  _unsentSave(l.map(m=>m.sales.includes(String(was))?{...m,sales:[...m.sales.filter(x=>x!==String(was)),String(now)]}:m));
+}
+// What other accounts left here (all their marks together), or null.
+function _unsentHeld(){
+  let u=null;try{u=localStorage.getItem('cq_role_uid');}catch(_){}
+  const by=_unsentMarks().filter(m=>!m.uid||m.uid!==u);if(!by.length)return null;
+  const all=k=>[...new Set(by.flatMap(m=>m[k]))];
+  return{by,sales:all('sales'),books:all('books'),dq:all('dq')};
 }
 function _unsentAskSoon(n){
   n=Number(n)||0;if(!S._staffAuthed||!_unsentHeld())return;
@@ -2874,13 +2897,16 @@ function _unsentAskSoon(n){
 async function _unsentAsk(){
   const m=_unsentHeld();if(!m)return true;
   if(S._unsentAsking)return false;
-  const dq=Array.isArray(_DQ)&&_DQ.length?_DQ.filter(o=>m.dq.indexOf(String(o.oid))>=0).length:m.dq.length; // the desk outbox may not be read yet
-  const n=_outbox().filter(o=>m.sales.indexOf(String(o.oid))>=0).length+_bookOutbox().filter(r=>m.books.indexOf(String(r.id))>=0).length+dq;
-  if(!n){try{localStorage.removeItem('cq_unsent_by');}catch(_){}return true;}
+  const sales=_outbox().map(o=>String(o.oid)),books=_bookOutbox().map(r=>String(r.id)),dq=(Array.isArray(_DQ)?_DQ:[]).map(o=>String(o.oid));
+  // each account's changes still here (the desk outbox may not be read yet: its own count then)
+  const left=k=>k.sales.filter(i=>sales.includes(i)).length+k.books.filter(i=>books.includes(i)).length+(S._dqRead||dq.length?k.dq.filter(i=>dq.includes(i)).length:k.dq.length);
+  const mine=()=>_unsentMarks().filter(x=>!m.by.some(k=>k.uid===x.uid&&k.name===x.name)),by=m.by.filter(left),n=by.reduce((a,k)=>a+left(k),0);
+  if(!n){_unsentSave(mine());return true;}
+  const who=_commaJoin([...new Set(by.map(k=>k.name||t('byStaff')))]);
   S._unsentAsking=true;let go=false;
-  try{go=await askConfirm({title:t('unsentTitle').replace('{0}',String(n)),body:esc(t('unsentByBody').replace('{0}',m.name||t('byStaff'))),confirmLabel:t('n6bSendNow'),confirmClass:'btn-primary',cancelLabel:t('rcxLater')});}finally{S._unsentAsking=false;}
+  try{go=await askConfirm({title:t('unsentTitle').replace('{0}',String(n)),body:esc(t('unsentByBody').replace('{0}',()=>who)),confirmLabel:t('n6bSendNow'),confirmClass:'btn-primary',cancelLabel:t('rcxLater')});}finally{S._unsentAsking=false;}
   if(!go)return false;
-  try{localStorage.removeItem('cq_unsent_by');}catch(_){}
+  _unsentSave(mine());
   try{await Promise.allSettled([_outboxFlush(),_bookOutboxFlush(),S._dqKick&&S._dqKick()]);}catch(_){}
   return true;
 }
@@ -2888,17 +2914,17 @@ async function _staffOutboxSettle(ask){
   try{await Promise.allSettled([_outboxFlush(),_bookOutboxFlush(),S._dqKick&&S._dqKick()]);}catch(_){}
   const c=(S&&S.loggedIn)||getSession();
   const mine=r=>!!(c&&c.id&&String(r&&r.customer_id||'')===String(c.id));
-  const sales=_outbox(),books=_bookOutbox(),staffBooks=books.filter(r=>!mine(r));
+  // Signing out by hand is asked about this account's own changes only: what another account left here (it was told they
+  // stay on this device) is neither counted nor dropped, and stays on its mark (full review 2026-12-25).
+  const held=ask?_unsentHeld():null,hs=o=>!!held&&held.sales.includes(String(o.oid)),hb=r=>!!held&&held.books.includes(String(r.id)),hd=o=>!!held&&held.dq.includes(String(o.oid));
+  const all=_outbox(),sales=all.filter(o=>!hs(o)),books=_bookOutbox(),staffBooks=books.filter(r=>!mine(r)&&!hb(r)),desk=(Array.isArray(_DQ)?_DQ:[]).filter(o=>!hd(o));
   let bad=false;try{bad=!!localStorage.getItem('cq_book_outbox_bad');}catch(_){}
-  const n=sales.length+staffBooks.length+(bad?1:0)+((S._dqN&&S._dqN())||0); // and the desk outbox's check-ins, returns, payments (2026-10-10)
-  if(!n){try{localStorage.removeItem('cq_unsent_by');}catch(_){}return'clear';}
+  const n=sales.length+staffBooks.length+(bad?1:0)+desk.length; // and the desk outbox's check-ins, returns, payments (2026-10-10)
+  // Nothing left to send: the marks go too, unless they are another account's, or name desk changes not read here yet.
+  if(!n){if(!held&&(S._dqRead||!_unsentMarks().some(m=>m.dq.length)))_unsentSave([]);return'clear';}
   if(!ask){
-    // kept for the next sign-in, as this account's: changes an earlier account left stay on the mark under its name
-    try{
-      const u=localStorage.getItem('cq_role_uid');let m0=null;try{m0=JSON.parse(localStorage.getItem('cq_unsent_by')||'null');}catch(_){}
-      const un=(a,b)=>[...new Set([...(Array.isArray(a)?a:[]),...b].map(String))];
-      if(u||m0)localStorage.setItem('cq_unsent_by',JSON.stringify({uid:(m0&&m0.uid)||u,name:(m0&&m0.name)||S._meName||_opName()||'',sales:un(m0&&m0.sales,sales.map(o=>o.oid)),books:un(m0&&m0.books,staffBooks.map(r=>r.id)),dq:un(m0&&m0.dq,(Array.isArray(_DQ)?_DQ:[]).map(o=>o.oid))}));
-    }catch(_){}
+    // kept for the next sign-in, as this account's: changes an earlier account left stay on that account's own mark
+    _unsentMark(sales.map(o=>o.oid),staffBooks.map(r=>r.id),desk.map(o=>o.oid));
     return'keep';
   }
   const go=await askConfirm({title:t('unsentTitle').replace('{0}',String(n)),body:esc(t('unsentBody')),confirmLabel:t('unsentDropBtn'),confirmClass:'btn-red'});
@@ -2917,10 +2943,12 @@ async function _staffOutboxSettle(ask){
     if(r&&r.error&&!/WALLET_NOT_OPEN/.test(String(r.error.message||''))){kept.add(rid);toast(_errMessage(r.error),'error');}
   }
   const stay=sales.filter(op=>op.kind==='upsert'&&op.data&&kept.has(String(op.data.receipt_id||'')));
-  try{if(stay.length)_outboxSave(stay);else localStorage.removeItem('cq_sales_outbox');_voidedDrop(back);localStorage.removeItem('cq_book_outbox_bad');}catch(_){}
-  _bookOutboxSave(books.filter(mine));
-  try{S._dqDrop&&S._dqDrop();}catch(_){}
-  try{localStorage.removeItem('cq_unsent_by');}catch(_){}
+  const keep=all.filter(op=>hs(op)||stay.includes(op));
+  try{if(keep.length)_outboxSave(keep);else localStorage.removeItem('cq_sales_outbox');_voidedDrop(back);localStorage.removeItem('cq_book_outbox_bad');}catch(_){}
+  _bookOutboxSave(books.filter(r=>mine(r)||hb(r)));
+  try{if(!held)S._dqDrop&&S._dqDrop();else if(desk.length&&S._dqKeep)await S._dqKeep(hd);}catch(_){}
+  if(!held)_unsentSave([]);
+  if(stay.length)_unsentMark(stay.map(op=>op.oid),[],[]); // a sale kept for its wallet part is still this account's
   logAction(t('unsentTitle').replace('{0}',String(n)));
   return'drop';
 }
@@ -3637,7 +3665,7 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['staff_team_pii_min','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks',
+const _READ_RPC=new Set(['sat_ride_dates','staff_team_pii_min','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks',
   // 2026-12-11, each STABLE in the database (it cannot save): the rider's page reads that went out as saves, past the lane
   'customer_wallet','customer_updates_unread','customer_lockers','customer_locker_offer','customer_care_mine','volunteer_me','learn_ladder','circuit_mine','customer_my_badge_requests','saturday_link_only','survey_public','xp_kind_ratings','public_rider_score','distance_board','rider_read_batch',
   'customer_shirt','staff_shirt_sizes', // the T-shirt size (20261218160000), both STABLE
@@ -5016,17 +5044,35 @@ async function _sessionsFetch(since){
     // answers a table's rows, so the filter is PostgREST's own; with too many own nights to name, all of them as before.
     const cut=_ksaYmd(Date.now()-864e5),own=_sessOwnIds(cut);
     const flt=own?`session_date.gte.${cut},session_date.is.null${own.length?`,id.in.(${own.join(',')})`:''}`:'';
+    const sd=flt?_satDatesRead():null; // beside it, for the Saturday ride's number: the past Saturdays are not in this answer
     let r;
     try{r=await _pagedAll(()=>{let q=sb.rpc('list_sessions',{p_id:(cust&&cust.id)||null,p_token:(cust&&cust.session_token)||null});if(flt)q=q.or(flt);return q.order('session_date').order('id');});}
     catch(e){return{data:null,error:e};}
     if(flt&&!r.error&&Array.isArray(r.data))_sessWin=cut;
-    if(!r.error&&Array.isArray(r.data))return{data:r.data,error:null};
+    if(!r.error&&Array.isArray(r.data)){_sessWhole=!flt;if(sd)await sd;return{data:r.data,error:null};}
     if(!r.error||!_rpcAbsent(r.error))return{data:null,error:r.error||{message:'list_sessions: no rows array'}};
   }
   // Paged, ordered ascending: an unpaged fetch would drop the HIGHEST dates first once past 1000
   // sessions - i.e. the newest/upcoming ones - hiding new sessions from the picker. (id tiebreaker
   // for stable range paging since two events can share a date.)
-  return _pagedAll(()=>{let q=sb.from('sessions').select('*');if(since&&isStaffDevice)q=q.gte('session_date',since);return q.order('session_date').order('id');});
+  const all=await _pagedAll(()=>{let q=sb.from('sessions').select('*');if(since&&isStaffDevice)q=q.gte('session_date',since);return q.order('session_date').order('id');});
+  if(!isStaffDevice&&!all.error)_sessWhole=true;
+  return all;
+}
+// The dates of every Saturday ride since the first one (sat_ride_dates), read once a page: a rider's page holds only
+// the nights from yesterday on (full review 2026-12-25, app-01#1). The load waits for it a moment only; one that comes
+// later, on the first step, draws the cards again. Until it is here, or on a database without it, no number is shown.
+let _satDates=null,_satOff=false,_satP=null,_sessWhole=false;
+function _satDatesRead(){
+  if(_satDates||_satOff||!sb)return null;
+  let late=false;
+  if(!_satP)_satP=Promise.resolve().then(()=>sb.rpc('sat_ride_dates')).then(r=>{
+    if(r&&!r.error&&Array.isArray(r.data)){
+      _satDates=r.data.map(x=>String(x).slice(0,10));
+      if(late&&S.view==='customer'&&S.custTab==='register'&&S.regStep===1&&!S.modifyEntryId)renderRegister();
+    }else if(r&&r.error&&_rpcAbsent(r.error))_satOff=true;
+  }).catch(()=>{}).finally(()=>{_satP=null;});
+  return Promise.race([_satP,new Promise(res=>setTimeout(()=>{late=true;res();},800))]);
 }
 // The nights a rider's own bookings stand on that are older than the cut (S.queue holds the public rows from the cut
 // on only, so an older row is the rider's own). null: too many to name in an address, or an id that is not a
@@ -5200,9 +5246,10 @@ async function _loadDataInner(showLoader){
   // is asked again in a minute.
   const _partFail=!!(q.error||ses.error);
   // Realtime rows and rider/tag broadcasts that landed while this load was in flight are newer
-  // than its answer (see _rtRecent); lay them back on. The core is in: the boot's snapshot
-  // fallback must not paint over it (_coreLoadOk), and a server that answered is reachable.
-  _rtReplaySince(startToken);_rtReplaySince(startToken,'ref');if(!_partFail)_coreLoadOk=true;
+  // than its answer (see _rtRecent); lay them back on. The core, or the part of it that came, is in:
+  // the boot's snapshot fallback must not paint over it (_coreLoadOk only says that; a part is still
+  // not a whole load), and a server that answered is reachable.
+  _rtReplaySince(startToken);_rtReplaySince(startToken,'ref');_coreLoadOk=true;
   if(!q.error&&S._netDown){S._netDown=false;_updateConnUI();}
   if(_partFail){
     _lastLoadOk=false;
@@ -5265,7 +5312,7 @@ function _loadRetry(){
   },60000);
 }
 let _lastLoadOk=false;   // the core data (queue, bikes, sessions) of the last load arrived
-let _coreLoadOk=false;   // a load has applied its queue/bikes/sessions - set the moment they are in (_lastLoadOk waits for the reference lists too)
+let _coreLoadOk=false;   // a load has applied its queue/bikes/sessions, or the ones of them that arrived - set the moment they are in (_lastLoadOk waits for the reference lists too)
 let _refsLoaded=false;   // and the reference lists behind it (customers, tags, sales, team) have too
 // Cold-start resilience: keep a local snapshot of the last good load (photos stripped to stay under quota).
 // On boot, if the network load brought nothing, render last-known data instead of an empty screen.
@@ -7681,10 +7728,12 @@ function _bestFreeBike(e){
   // Nothing of the rider's size: another free bike of theirs, never across the Kids line (bug hunt 2026-11-11): an adult's Any
   // booking was handed whatever came first in the fleet, a Kids bike among them, and a child's an adult bike.
   const kid=ty==='Kids'||(Number(e.height)>0&&bikeFit(e.height,'Road')==='Kids');
-  const pick=list=>list.find(b=>_bikeFits(e,b))||list.find(b=>(b.type==='Kids')===kid)||null;
+  const fit=l=>l.find(b=>_bikeFits(e,b)),any=l=>l.find(b=>(b.type==='Kids')===kid);
   // A carbon frame first for Road Carbon and last for anyone else, as the plan picks (_sr3pPlan): a plain Road booking was
-  // handed a carbon bike at the standard fare.
-  return pick(free.filter(b=>(b.frame_type==='Carbon')===carbon))||pick(free);
+  // handed a carbon bike at the standard fare. The rider's size comes before the frame for anyone else: a carbon bike that
+  // fits, not another in the wrong size (full review 2026-12-25).
+  const pref=free.filter(b=>(b.frame_type==='Carbon')===carbon);
+  return(carbon?fit(pref)||any(pref)||fit(free)||any(free):fit(pref)||fit(free)||any(pref)||any(free))||null;
 }
 // From the row's menu: the bike picker opens with the best free bike already selected, so
 // Reserve bike is one tap; with nothing that fits it opens empty, and Reserve bike then reserves
@@ -11718,14 +11767,17 @@ function _runRouteSvg(){
 // ── The Experiences card, its list and the Saturday ride (the owner's picks on the theming page, 2026-11-13) ──────
 // The Saturday ride's number in its series (Q6 a): counted from the first ride in the app, 18 Jul 2026, so 14 Nov is
 // Ride 16. Each date with a Saturday ride before it counts once; a deleted night, a draft or one called off does not.
-// A rider holds every session (list_sessions), so nothing is asked of the server; a staff device holds only recent
-// nights, so it shows none rather than a wrong one.
+// A rider's page holds the sessions from yesterday on, so the past Saturdays come from the server (_satDates); while
+// they are not here, and on a staff device, which holds only recent nights, it shows none rather than a wrong one.
 const SAT_RIDE_FROM='2026-07-18';
 function _satRideNo(s){
   if(!s||_rtStaffDevice()||_rideKind(s)!=='saturday'||s.status==='deleted'||s.draft||s.cancelled_at)return 0;
   const d=String(s.session_date||s.id).slice(0,10);if(d<SAT_RIDE_FROM)return 0;
-  const seen=new Set();
-  (S.sessions||[]).forEach(x=>{const xd=String((x&&(x.session_date||x.id))||'').slice(0,10);if(xd>=SAT_RIDE_FROM&&xd<d&&x.status!=='deleted'&&!x.draft&&!x.cancelled_at&&_rideKind(x)==='saturday')seen.add(xd);});
+  if(!_satDates&&!_sessWhole)return 0;
+  // With the server's dates: a private ride is not in its count, and a ride held here that was called off since comes out.
+  const seen=new Set(),off=new Set();
+  (S.sessions||[]).forEach(x=>{const xd=String((x&&(x.session_date||x.id))||'').slice(0,10);if(xd>=SAT_RIDE_FROM&&xd<d&&_rideKind(x)==='saturday'&&!(_satDates&&x.required_tag_id))(x.status!=='deleted'&&!x.draft&&!x.cancelled_at?seen:off).add(xd);});
+  (_satDates||[]).forEach(x=>{if(x>=SAT_RIDE_FROM&&x<d&&!off.has(x))seen.add(x);});
   return seen.size+1;
 }
 function _satRideTxt(s){const n=_satRideNo(s);return n?t('rideNoLbl').replace('{0}',String(n)):'';}
@@ -13387,7 +13439,7 @@ async function _vmLogLoad(all){
   // time it opened). When there are more, "Show older activity" and the export read every page (bug hunt 2026-12-09: older
   // sessions must stay within reach of the filters and the export).
   const r=await(all?_pagedAll(q):Promise.resolve(q().limit(1000))).catch(e=>({error:e}));
-  if(r.error){if(!all||!W.log)W.log=[];}else{W.log=r.data||[];W.logCut=!all&&W.log.length>=1000;}
+  if(r.error){if(!all||!W.log)W.log=[];if(all)toast(t('errConnection'),'error');}else{W.log=r.data||[];W.logCut=!all&&W.log.length>=1000;}
   if(S.staffTab==='volunteers'&&S.volView==='activity')renderVolunteers();
 }
 // A refusal's words, by the name the database gives it ('' when it has none of these).
@@ -15408,7 +15460,7 @@ function _vmLogRefresh(){_vm().log=null;renderVolunteers();}
 function _vmLogOlder(){return _busyRun('vmLogOlder',()=>_vmLogLoad(true));}
 async function _vmLogExport(){
   if(!_can('export')){toast(t('capNoExport'),'error');return;}
-  if(_vm().logCut)await _vmLogLoad(true); // the file carries the whole log, not only the newest rows read
+  if(_vm().logCut){await _vmLogLoad(true);if(_vm().logCut)return;} // the file carries the whole log, not only the newest rows read; not read whole: said there, and no file
   const rows=_vmLogRows();
   _downloadCsv('volunteer-activity.csv',[[t('nameLabel'),t('zvFAction'),t('zvHoursSession'),t('zvBooking'),t('zvWhen')],...rows.map(l=>[l.customer_id?_vmName(l.customer_id):'',_vmActLabel(l.action)+(_vmActBy(l)?' · '+_vmActBy(l):''),l.session_id?_vmSessLabel(l.session_id):'',_vmActWho2(l),_vsfLocal(l.at).replace('T',' ')])],'volunteer activity',rows.length);
 }
@@ -16039,6 +16091,9 @@ function _n6wDqApply(){
   L.forEach(o=>{const a=o.args||{},x=_vdOne(a.p_session,a.p_customer);if(x){x.clock_in=a.p_in||null;x.clock_out=a.p_out||null;}});
 }
 async function _n6wTimesQueue(sid,cid,a,b,okKey,quiet,award){ // quiet: many at once (_vdBulk) say it once; award: hours to give once it is sent
+  // A check-out still waiting here was to give the hours, and its times are corrected: the hours of the new times (none
+  // after an undo). _dqEnqueue takes them off the earlier one.
+  if(b&&!(award>0)&&(_DQ||[]).some(o=>o.kind==='vtimes'&&o.bid===_n6wQKey(sid,cid)&&o.award>0))award=Number(_vrSuggest(_vdW(sid),{..._vdOne(sid,cid),clock_in:a,clock_out:b}))||0;
   const ok=await _dqEnqueue({kind:'vtimes',bid:_n6wQKey(sid,cid),sid,args:{p_session:sid,p_customer:cid,p_in:a,p_out:b},label:_vmName(cid),...(award>0?{award}:{})});
   if(!ok){if(!quiet)toast(t('errConnection'),'error');return false;}
   const x=_vdOne(sid,cid);if(x){x.clock_in=a;x.clock_out=b;}
@@ -17059,10 +17114,18 @@ async function _t1SwPut(){
   // page (the website, a calendar, the Community tab) shows it before its time.
   // Only when the switch itself moved, and turning on opens only the drafts the switch closed: a date staff closed by hand
   // or marked full stays as it is through a save of a price or the timer.
-  {const ids=!!st.on===was?[]:allSessions().filter(s=>_isT1(s)&&!_sessPastDay(s)&&!s.cancelled_at&&(st.on?s.status==='closed'&&s.draft===true&&!(parseSlots(s.bike_slots)||{})._fbk:_sessLive(s))).map(s=>s.id);
-    if(ids.length&&!(await _wr(sb.from('sessions').update(st.on?{status:'open',draft:false,opens_at:null}:{status:'closed',draft:true,opens_at:null}).in('id',ids),'T100 race date'))){try{await _sessReload(ids);renderSessions();}catch(_){}}}
-  if(S.web&&!S.web.busy)S.web.loaded=false;
-  logAction(t(st.on?(was?'t1SwLogSaved':'t1SwLogOn'):(was?'t1SwLogOff':'t1SwLogSaved')));
+  // A date write that failed is due (S._t1Due): the dialog stays with the refusal, and Save tries the dates again.
+  {const ids=!!st.on===was&&!S._t1Due?[]:allSessions().filter(s=>_isT1(s)&&!_sessPastDay(s)&&!s.cancelled_at&&(st.on?s.status==='closed'&&s.draft===true&&!(parseSlots(s.bike_slots)||{})._fbk:_sessLive(s))).map(s=>s.id);
+    if(S.web&&!S.web.busy)S.web.loaded=false;
+    logAction(t(st.on?(was?'t1SwLogSaved':'t1SwLogOn'):(was?'t1SwLogOff':'t1SwLogSaved')));
+    if(ids.length){
+      st.busy=true;_t1SwPaint();
+      const bad2=await _wr(sb.from('sessions').update(st.on?{status:'open',draft:false,opens_at:null}:{status:'closed',draft:true,opens_at:null}).in('id',ids),'T100 race date');
+      if(S._t1Sw===st)st.busy=false;
+      if(bad2){S._t1Due=true;_t1SwPaint();return;}
+      try{await _sessReload(ids);renderSessions();}catch(_){}
+    }
+    S._t1Due=false;}
   toast(t('t1SwSaved'),'success');
   _t1SwX();
 }
@@ -17884,12 +17947,12 @@ async function _vlStepNext(sess){
       const u=await sb.rpc('customer_update_profile',{p_id:c.id,p_token:c.session_token,p_name:name||cur.name,p_email:email||cur.email||null,p_phone:cur.phone??null,p_height:cur.height??null,p_type_preference:cur.type_preference||'Any',p_birth_date:dob||cur.birth_date||null,p_country:cur.country??null,p_city:cur.city??null,p_nationality:cur.nationality??null});
       if(u.error||u.data!==true)throw(u.error||new Error('denied'));
       const now={...cur,...(name?{name}:{}),...(email?{email}:{}),...(dob?{birth_date:dob}:{})};
-      acc.v={...now,gender:acc.v.gender};S.loggedIn=_withProfile(S.loggedIn||c,acc.v);setSession(S.loggedIn);
+      acc.v={...now,gender:acc.v.gender};{const lv=_runStill(c);if(lv){S.loggedIn=_withProfile(lv,acc.v);setSession(S.loggedIn);}}
     }
     if(needG){
       const x=await sb.rpc('customer_set_gender',{p_id:c.id,p_token:c.session_token,p_gender:gender});
       if(x.error||x.data!==true)throw(x.error||new Error('denied'));
-      acc.v={...acc.v,gender};S.loggedIn={...(S.loggedIn||c),gender};setSession(S.loggedIn);
+      acc.v={...acc.v,gender};{const lv=_runStill(c);if(lv){S.loggedIn={...lv,gender};setSession(S.loggedIn);}}
     }
     if(emNew){
       const e=await sb.rpc('customer_set_emergency',{p_id:c.id,p_token:c.session_token,p_name:emNew.name,p_phone:emNew.phone,p_relation:emNew.rel});
@@ -17903,6 +17966,7 @@ async function _vlStepNext(sess){
     if(/^em_/.test(d)){const k=d==='em_relation'?'rel':d==='em_name'?'name':'phone';const el=g('run-em-'+k);if(el)_fieldErr(el,_emErrSay(err));}
     return;
   }finally{_vlBusy=false;if(btn)btn.disabled=false;}
+  if(!_runStill(c))return; // signed out while it was saving
   if(!_shareAgreed()){_shareAsk(sess);return;}
   _runGo(sess);
 }
@@ -17981,9 +18045,10 @@ async function _arStepNext(sess){
   if(gender!==acc.v.gender){
     _vlBusy=true;const btn=g('vl-next');if(btn)btn.disabled=true;
     try{const x=await sb.rpc('customer_set_gender',{p_id:c.id,p_token:c.session_token,p_gender:gender});if(x.error||x.data!==true)throw(x.error||new Error('denied'));
-      acc.v={...acc.v,gender};S.loggedIn={...(S.loggedIn||c),gender};setSession(S.loggedIn);}
+      acc.v={...acc.v,gender};{const lv=_runStill(c);if(lv){S.loggedIn={...lv,gender};setSession(S.loggedIn);}}}
     catch(err){_errNote(_emErrSay(err),1);return;}
     finally{_vlBusy=false;if(btn)btn.disabled=false;}
+    if(!_runStill(c))return;
   }
   if(!_shareAgreed()){_shareAsk(sess);return;}
   _runGo(sess);
@@ -79926,7 +79991,9 @@ async function _dqEnqueue(op){
   if(e&&o.local&&!o.prev)o.prev=Object.fromEntries(Object.keys(o.local).map(k=>[k,e[k]===undefined?null:e[k]])); // the pay pill hands its own (its row is already painted)
   if(o.bikes)o.bikesPrev=Object.fromEntries(Object.keys(o.bikes).map(id=>{const b=bikeById(id);return[id,b?b.status:null];}));
   if(o.wids&&!o.wprev)o.wprev=Object.fromEntries(o.wids.map(i=>{const x=_qGet(i);return[i,x&&x.waiverVersion!==undefined?x.waiverVersion:null];})); // a party's waiver: every rider's, not only the first
-  const ok=await _dqEdit(l=>{l.push(o);},true);
+  // A volunteer's later times replace the hours an earlier check-out still waiting here was to give: an undo gives none,
+  // a corrected clock-out brings its own (_n6wTimesQueue; full review 2026-12-25).
+  const ok=await _dqEdit(l=>{if(o.kind==='vtimes')l.forEach(x=>{if(x.kind==='vtimes'&&x.bid===o.bid)delete x.award;});l.push(o);},true);
   if(ok){_dqOverlay();_dqArm();try{_updateConnUI();}catch(_){}}
   return ok;
 }
@@ -79935,7 +80002,8 @@ async function _dqBoot(){
   _dqBooted=true;
   // (The browser is asked to keep the device's storage - the copy, the fleet, this outbox - once per staff page, S._persistAsked.)
   try{_dqBc=new BroadcastChannel('mm-desk');_dqBc.onmessage=()=>{_dqRead().then(l=>{_DQ=l;_dqChanged();_dqArm();});};}catch(_){}
-  _DQ=await _dqRead();
+  S._dqKeep=keep=>_dqEdit(l=>{for(let i=l.length-1;i>=0;i--)if(!keep(l[i]))l.splice(i,1);},true); // a sign-out that loses this account's changes and leaves another's (_staffOutboxSettle)
+  _DQ=await _dqRead();S._dqRead=true;
   if(_DQ.length){_dqChanged();_dqFlush();}
 }
 function _dqCanSend(){
@@ -80078,7 +80146,9 @@ async function _dqSend(op){
     let r;try{r=await _roFree(()=>sb.rpc('staff_volunteer_shift_times',a));}catch(e){r={error:e};}
     if(r&&r.error)return fail(r);
     // The hours a check-out was to give at once ("give the hours at check-out"), now that it has landed; a person already given them is passed over by the database.
-    if(op.award>0){let w;try{w=await _roFree(()=>sb.rpc('staff_volunteer_award',{p_session:a.p_session,p_rows:[{customer_id:a.p_customer,hours:op.award}]}));}catch(e){w={error:e};}if(w&&w.error)return fail(w);}
+    // Read from the list as it is now: an undo made while the times were on the wire has taken them off (_dqEnqueue).
+    const aw=(_DQ.find(o=>o.oid===op.oid)||op).award;
+    if(aw>0){let w;try{w=await _roFree(()=>sb.rpc('staff_volunteer_award',{p_session:a.p_session,p_rows:[{customer_id:a.p_customer,hours:aw}]}));}catch(e){w={error:e};}if(w&&w.error)return fail(w);}
     return{ok:true};
   }
   return{why:t('errSomethingWrong')};
@@ -91960,16 +92030,18 @@ function _outboxCount(){return _outbox().length;}
 // replaced by a change to a row the server has not got. A 'stock' op is one shelf movement, its id
 // its own: it never replaces anything. `rows` keeps the sale ids a void hides here (_outboxDiscard).
 function _outboxEnqueueMany(ops){
-  const o=_outbox();
+  const o=_outbox(),moved=[];
   ops.forEach(x=>{
     if(x.kind==='update'){
       const i=o.findIndex(op=>op.id===x.id&&(op.kind==='upsert'||op.kind==='update'));
-      if(i>=0){const w=o.splice(i,1)[0];o.push({oid:uid(),kind:w.kind,id:w.id,data:{...(w.data||{}),...(x.data||{})}});return;}
-    }else if(x.kind!=='stock'){for(let i=o.length-1;i>=0;i--)if(o[i].id===x.id&&o[i].kind!=='stock')o.splice(i,1);}
+      if(i>=0){const w=o.splice(i,1)[0],nid=uid();moved.push([w.oid,nid]);o.push({oid:nid,kind:w.kind,id:w.id,data:{...(w.data||{}),...(x.data||{})}});return;}
+    }
+    const nid=uid();
+    if(x.kind!=='update'&&x.kind!=='stock'){for(let i=o.length-1;i>=0;i--)if(o[i].id===x.id&&o[i].kind!=='stock'){if(x.kind==='upsert'&&o[i].kind==='upsert')moved.push([o[i].oid,nid]);o.splice(i,1);}}
     // amt: a void's or refund's money, so the approval asked again later is a manager's when it is over the limit (_outboxApprove)
-    o.push({oid:uid(),kind:x.kind,id:x.id,data:x.data||null,...(x.rows?{rows:x.rows}:{}),...(x.amt!=null?{amt:x.amt}:{})});
+    o.push({oid:nid,kind:x.kind,id:x.id,data:x.data||null,...(x.rows?{rows:x.rows}:{}),...(x.amt!=null?{amt:x.amt}:{})});
   });
-  const ok=_outboxSave(o);_outboxFlush();return ok;
+  const ok=_outboxSave(o);if(ok)moved.forEach(m=>_unsentMoved(m[0],m[1]));_outboxFlush();return ok;
 }
 let _outboxBusy=false;
 // Two tabs of the desk share one outbox (localStorage): each flush runs under the 'mm-outbox' Web

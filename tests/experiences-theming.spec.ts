@@ -144,6 +144,25 @@ test.describe('@customer:experiences the Experiences card, its list and the Satu
     expect(await page.evaluate(`[_sunriseMin('2026-11-14'),_sunriseMin('2026-12-19'),_sunriseMin('2026-07-18')]`)).toEqual([393, 415, 350]);
     expect(await page.evaluate(`[_satRideNo(_sessGet('2026-07-18')),_satRideNo(_sessGet('2026-08-15')),_satRideNo(_sessGet('2026-07-11')),_satRideNo(_sessGet('2099-11-19-sw'))]`)).toEqual([1, 3, 0, 0]);
   });
+
+  // Full review 2026-12-25 (app-01#1): a rider's page holds the sessions from yesterday on, and the number was counted from those.
+  test('the ride number counts the past Saturdays the server names; without them no number is shown', async ({ page }) => {
+    const ahead = SESSIONS.filter((s) => s.id > '2099');
+    await boot(page, { sessions: ahead, 'rpc:sat_ride_dates': ['2026-07-18', '2026-07-25', '2026-08-15', '2099-11-14', '2099-11-21'] });
+    await page.evaluate(`selectEvent('community')`);
+    await expect(row(page, '2099-11-14').locator('.sess-ride-no')).toHaveText('Ride 4');
+    await expect(row(page, '2099-11-21').locator('.sess-ride-no')).toHaveText('Ride 5');
+    // one called off since the dates were read comes out of the count
+    expect(await page.evaluate(`(()=>{_sessGet('2099-11-14').cancelled_at='2099-11-01T10:00:00Z';return _satRideNo(_sessGet('2099-11-21'));})()`)).toBe(4);
+  });
+
+  test('a database without the dates shows no ride number, and the list is there all the same', async ({ page }) => {
+    const none = { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.sat_ride_dates in the schema cache' } };
+    await boot(page, { sessions: SESSIONS.filter((s) => s.id > '2099'), 'rpc:sat_ride_dates': none });
+    await page.evaluate(`selectEvent('community')`);
+    await expect(row(page, '2099-11-14')).toBeVisible();
+    await expect(page.locator('.sess-ride-no')).toHaveCount(0);
+  });
 });
 
 test.describe('@staff:sessions the session form asks the Arabic name', () => {

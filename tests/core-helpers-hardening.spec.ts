@@ -58,6 +58,20 @@ test('Reserve bike suggests a Road bike, carbon first, for a Road Carbon booking
   expect(out).toEqual(['cf', 'al']);
 });
 
+// Full review 2026-12-25 (app-01#3): the carbon-last rule came before the size, so a wrong-size bike was suggested.
+test('Reserve bike for a plain Road booking: the rider\'s size first, then a frame that is not carbon', async ({ page }) => {
+  await boot(page);
+  const out = await page.evaluate(`(()=>{
+    const best=()=>{const b=_bestFreeBike({id:'x',typePreference:'Road',size:'L',status:'waiting'});return b&&b.id;},r=[];
+    const b=(id,size,frame_type)=>({id,type:'Road',size,status:'available',frame_type});
+    S.bikes=[b('s','S','Aluminum'),b('m','M','Aluminum'),b('cl','L','Carbon')];r.push(best());
+    S.bikes.push(b('l','L','Aluminum'));r.push(best());
+    S.bikes=[b('cs','S','Carbon'),b('m','M','Aluminum')];r.push(best());
+    return r;
+  })()`);
+  expect(out).toEqual(['cl', 'l', 'm']);
+});
+
 test('a language pack that failed to arrive is asked for again', async ({ page }) => {
   let hits = 0;
   await page.route(/\/lang\/hi\.json/, (r) => { hits++; return hits === 1 ? r.abort() : r.fallback(); });

@@ -175,7 +175,7 @@ test.describe('@staff:security work kept by an automatic lock', () => {
       localStorage.setItem('cq_sales_outbox',JSON.stringify([{oid:'o1',kind:'upsert',id:'s1',data:{id:'s1'}}]));`);
     await page.context().setOffline(true); // nothing can be sent
     expect(await page.evaluate(`_staffOutboxSettle(false)`)).toBe('keep');
-    expect(JSON.parse(await page.evaluate(`localStorage.getItem('cq_unsent_by')`) as string)).toMatchObject({ uid: 'u-a', sales: ['o1'] });
+    expect(JSON.parse(await page.evaluate(`localStorage.getItem('cq_unsent_by')`) as string)).toMatchObject([{ uid: 'u-a', sales: ['o1'] }]); // a mark per account
     // another account signs in on the device (before the signal is back: coming online flushes at once) and makes a sale of its own
     const sent = calls(page, /\/rest\/v1\/cashier_sales/);
     await page.evaluate(`localStorage.setItem('cq_role_uid','u-b')`);
@@ -209,6 +209,59 @@ test.describe('@staff:security work kept by an automatic lock', () => {
     expect(sent.map((c) => c.body.id)).toEqual(['s1']);
     await page.evaluate(`_staffRoleConfirmed('u-a','admin')`);
     expect(await page.evaluate(`localStorage.getItem('cq_unsent_by')`)).toBeNull();
+  });
+
+  // Full review 2026-12-25 (app-01#2): signing out counted the kept work of the other account and deleted it.
+  test('signing out by hand leaves another account\'s kept work on the device, and drops only its own', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(`setStaffTab('queue')`);
+    await page.waitForFunction(`S._dqRead===true`);
+    await page.context().setOffline(true);
+    const seed = (own: boolean) => page.evaluate(`(async()=>{localStorage.setItem('cq_role_uid','u-b');
+      localStorage.setItem('cq_unsent_by',JSON.stringify([{uid:'u-a',name:'Spec Staff',sales:['a1'],books:['ab'],dq:['ad']}]));
+      const s=id=>({oid:id,kind:'upsert',id:'s-'+id,data:{id:'s-'+id}}),d=id=>({oid:id,bid:'w1',kind:'pay',st:'queued',at:1,args:{}});
+      localStorage.setItem('cq_sales_outbox',JSON.stringify([s('a1')${own ? `,s('b1')` : ''}]));
+      localStorage.setItem('cq_book_outbox',JSON.stringify([{id:'ab',customer_id:null}${own ? `,{id:'bb',customer_id:null}` : ''}]));
+      await _dqEdit(l=>{l.splice(0,l.length,d('ad')${own ? `,d('bd')` : ''});},true);})()`);
+    const left = () => page.evaluate(`(async()=>({sales:_outbox().map(o=>o.oid),books:_bookOutbox().map(r=>r.id),dq:(await _dqRead()).map(o=>o.oid),by:JSON.parse(localStorage.getItem('cq_unsent_by')||'[]').map(m=>m.uid)}))()`);
+    // nothing of its own: no question, and the other account's work stays
+    await seed(false);
+    expect(await page.evaluate(`_staffOutboxSettle(true)`)).toBe('clear');
+    expect(await left()).toEqual({ sales: ['a1'], books: ['ab'], dq: ['ad'], by: ['u-a'] });
+    // its own three changes are asked about, and only they go
+    await seed(true);
+    await page.evaluate(`window.__out=undefined;_staffOutboxSettle(true).then(v=>{window.__out=v;});0`);
+    const dlg = page.locator('#confirm-modal');
+    await expect(dlg).toContainText('3 changes not sent yet');
+    await dlg.getByRole('button', { name: 'Sign out anyway' }).click();
+    await expect.poll(() => page.evaluate(`window.__out`)).toBe('drop');
+    expect(await left()).toEqual({ sales: ['a1'], books: ['ab'], dq: ['ad'], by: ['u-a'] });
+  });
+
+  // Full review 2026-12-25 (app-01#5): a second lock put the next account's own work on the first account's mark.
+  test('a second lock keeps each account\'s work under its own name', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(`setStaffTab('queue');localStorage.setItem('cq_role_uid','u-b');S._meName='Badr';
+      localStorage.setItem('cq_unsent_by',JSON.stringify([{uid:'u-a',name:'Amal',sales:['a1'],books:[],dq:[]}]));
+      localStorage.setItem('cq_sales_outbox',JSON.stringify(['a1','b1'].map(i=>({oid:i,kind:'upsert',id:'s-'+i,data:{id:'s-'+i}}))));`);
+    const sent = calls(page, /\/rest\/v1\/cashier_sales/);
+    await page.context().setOffline(true);
+    expect(await page.evaluate(`_staffOutboxSettle(false)`)).toBe('keep');
+    const marks = () => page.evaluate(`JSON.parse(localStorage.getItem('cq_unsent_by')||'[]').map(m=>[m.uid,m.name,m.sales])`);
+    expect(await marks()).toEqual([['u-a', 'Amal', ['a1']], ['u-b', 'Badr', ['b1']]]);
+    // a change to the other account's sale keeps it on that account's mark
+    await page.evaluate(`localStorage.setItem('cq_role_uid','u-c');_outboxEnqueueMany([{kind:'update',id:'s-b1',data:{qty:2}}]);0`);
+    expect(await page.evaluate(`(()=>{const o=_outbox().find(x=>x.id==='s-b1');return [o.oid!=='b1',o.data.qty,_unsentHeld().sales.includes(o.oid)];})()`)).toEqual([true, 2, true]);
+    // the first account is back: its own goes, the other's waits and is asked about by name
+    await page.evaluate(`S._staffAuthed=true;_staffRoleConfirmed('u-a','admin')`);
+    await page.context().setOffline(false);
+    await page.evaluate(`_outboxFlush()`);
+    await expect.poll(() => sent.map((c) => c.body.id)).toEqual(['s-a1']);
+    const dlg = page.locator('#confirm-modal');
+    await expect(dlg).toContainText('made on this device by Badr');
+    await dlg.getByRole('button', { name: 'Send now' }).click();
+    await expect.poll(() => sent.map((c) => c.body.id)).toEqual(['s-a1', 's-b1']);
+    expect(await marks()).toEqual([]);
   });
 });
 
