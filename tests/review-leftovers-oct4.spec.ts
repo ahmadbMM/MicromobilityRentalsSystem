@@ -101,6 +101,18 @@ test.describe('my rides on a phone set to London', () => {
   });
 });
 
+test.describe('the Saturday ride called off on 26 December 2026', () => {
+  test('breaks no weeks in a row for whoever rides on 2 January', async ({ page }) => {
+    await rider(page);
+    const r = await page.evaluate(`(()=>{const was=todayStr,L=a=>a.map(sessionDate=>({sessionDate})),three=['2026-12-05','2026-12-12','2026-12-19'],back=[...three,'2027-01-02'];
+      const on=(d,f)=>{todayStr=()=>d;try{return f();}finally{todayStr=was;}};
+      return{kept:['2026-12-26','2026-12-27','2027-01-02'].map(d=>on(d,()=>_mrStreak(L(three)))),gone:on('2027-01-03',()=>_mrStreak(L(three))),
+        back:['2027-01-02','2027-01-08'].map(d=>on(d,()=>_mrStreak(L(back)))),runs:on('2027-01-08',()=>_bdgRuns(back)),
+        other:on('2027-01-05',()=>_mrStreak(L([...three,'2027-01-01']))),rode:on('2027-01-03',()=>_mrStreak(L([...back,'2026-12-23'])))};})()`);
+    expect(r).toEqual({ kept: [3, 3, 3], gone: 0, back: [4, 4], runs: { best: 4, bestS: 4, curS: 4 }, other: 1, rode: 5 });
+  });
+});
+
 test.describe('@customer:account nameless account', () => {
   test('an account with no name on it still draws its page', async ({ page }) => {
     const errs: string[] = [];
