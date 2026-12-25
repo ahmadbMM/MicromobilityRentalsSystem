@@ -2518,10 +2518,17 @@ ahead of the Riyadh Marathon 2027, Sat 26 Dec 2026 at Jeddah Promenade, waves 6:
 wave, 17 and over, free; the race pack at the Race Village there, Fri 25 Dec, 2 to 10 PM.
 `ride_kind 'rm10k'` (event_kind community, open_to_all false, free, no approval, hide_queue), session id suffix `-rm`, location
 'Jeddah Promenade' (`VENUE_KEY` -> `venueProm`; `_sessLoc` answers it while the row comes without its location). A date INSIDE
-MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_KINDS), no landing card of its own.
-- On the home it has its own large card, under the survey's and above the T100 countdown (`_buLandHtml`, `.bu-hero`; the user,
-  2026-12-24: "feature the build up race under the survey"): shown to members while the date is featured (the Featured switch),
-  shown and not over; with it up the date leaves the For you row (`_featLand`). The website's Experiences home has the same card.
+MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_KINDS).
+- On the home it has its own large card, under the survey's and above the T100 countdown (`_buLandHtml(s)`, `.bu-hero`; the user,
+  2026-12-24: "feature the build up race under the survey"): the soonest date (`_buLandSess`), shown to members while it is
+  featured (the Featured switch), shown and not over. That one date is said there alone: it leaves Coming up, the Experiences
+  rows and For you (`_hxUpHtml`, `_hxRows` and `_featLand` take it as `bu`); a second race date stays in all three. Featured off:
+  no card, and the date is back in Coming up and the rows. The button says Book, or Waitlist, only while the date takes
+  bookings (a member under 17 is told on the tap, `_runAgeModal`); otherwise the date's state in a word (`_featStHtml`, the For
+  you card's too: Booked, On the waitlist, Fully booked, when it opens; Few spots left beside Book), white on the red, never a
+  filled pill. The booking window rides in the boot's settings read (`_bizPubBoot`), so the home knows it from the first view.
+  The round "i" (`.hx-i`) opens Details (the race pack, the way to register). The website has the same card on its Home and on
+  its Experiences home (`components/rm10k/BuildUpHome.tsx`).
 - On the runs' machinery through `_isRun(s)` (runher | defe5k | rm10k) and, with the Defe run, `_runAll(s)`: the runner step
   shows every detail filled in, one distance (`_runFixedKm`: 10, `BU_KM`; `_runKmOk` takes 10; the database sets run_km 10).
   Its own through `_isBu(s)`: 17 and over on race day (`BU_MIN_AGE`, `_buUnderAge`: the card, the runner step, the submit,
@@ -2912,8 +2919,9 @@ user, 2026-12-24: "now it's on 23 april 24 april"). Ride kind `t100r` (id suffix
   `t100.prices`, read with the public settings (`_bizPubBoot`, `_t1PubSet`, cached in `cq_biz_pub`). Off: no timer, no
   card, the date left out of Experiences (`_evMatch`), `_t1Gate` false, and the database refuses a rider's own booking
   (`T100_OFF`, `_ktri_entry_guard`). Staff always see the date.
-- **The home page.** `_t1LandHtml` comes right under the greeting in `#land-events` (the user, 2026-12-11: "return good
-  evening to be at the top of the page as it used to be"): the timer (`_t1CdHtml`, ticked each second by `_t1Tick` while
+- **The home page.** `_t1LandHtml` comes under the greeting in `#land-events` (the user, 2026-12-11: "return good
+  evening to be at the top of the page as it used to be"), after a survey still to answer and the Build Up Race's card
+  (2026-12-24): the timer (`_t1CdHtml`, ticked each second by `_t1Tick` while
   it is on the page) and the card. The whole card is in the logo's wide lettering (Archivo 125%), and the timer sizes
   from its own width (`cqi`): the days cell is the widest (three digits), the number leans right and the label left
   along the cell's slant, so nothing is cut. A tap opens `_t1Info` (the races, the course, the bikes and prices, the code, T100's
@@ -7771,7 +7779,8 @@ what we agreed on previously".
   top. Nothing opens the booking steps on whatever `S.selEvent` holds any more (it starts as the circuit, which is why
   Reserve opened Open Sports Day). `/reserve` and `setCustTab('register')` still work for code that set an event first.
   The tab stays the current one through the booking steps.
-- **The page** (`renderLandingAvail`, `.hx`; the Agenda layout): the T100 hero, the greeting, then column a:
+- **The page** (`renderLandingAvail`, `.hx`; the Agenda layout): the greeting, a survey still to answer (`_svyLandHtml`), the
+  Riyadh Marathon Build Up Race while it is featured, for a member (`_buLandHtml`), the T100 countdown, then column a:
   the rider's NEXT booking on whatever day (`_todayCardHtml`: the nearest day that holds one; its first line is Today,
   Tomorrow or the weekday and date, `_hxDay`), the Next open ride card (`_hxNext`, `_landNextHtml(nx)`) and **Coming up**
   (`_hxUpHtml`: the next three dates the rider can book now across the rows and the one-off events, not one they hold nor
