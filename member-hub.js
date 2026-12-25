@@ -663,6 +663,7 @@ async function _hubPick(k) {
 // like the feed and never on the phone, so a database before the migration has no card and no error.
 // S._plan: {id, at, month, days: [{date, on, past}], pend: {date: true}, off}.
 function _planMine() { const c = _hCust(), p = S._plan; return c && p && p.id === c.id ? p : null; }
+function _planDay(p, date) { return p && Array.isArray(p.days) ? p.days.concat(p.next ? p.next.days : []).find((x) => x.date === date) : null; }
 async function _planFetch() {
   const c = _hCust(); if (!c || !c.session_token || !sb || S._planBusy) return;
   S._planBusy = true;
@@ -673,11 +674,11 @@ async function _planFetch() {
   if (_hubDenied(c, d)) return;
   if (d && d.ok === true && Array.isArray(d.days)) {
     // A tick still on its way to the database keeps what the member chose, not what this read saw before it.
-    const days = d.days.filter((x) => x && /^\d{4}-\d\d-\d\d$/.test(String(x.date || ''))).map((x) => {
-      const was = pend[x.date] && had && Array.isArray(had.days) ? had.days.find((y) => y.date === x.date) : null;
+    const read = (L) => (Array.isArray(L) ? L : []).filter((x) => x && /^\d{4}-\d\d-\d\d$/.test(String(x.date || ''))).map((x) => {
+      const was = pend[x.date] && _planDay(had, x.date);
       return { date: String(x.date), on: was ? was.on : x.on === true, past: x.past === true };
-    });
-    S._plan = { id: c.id, at: Date.now(), month: String(d.month || (days[0] && days[0].date) || '').slice(0, 7), days, pend };
+    }), days = read(d.days), nx = d.next && read(d.next.days); // next month's, in a month's last 14 days (sql08-4, 2026-12-25)
+    S._plan = { id: c.id, at: Date.now(), month: String(d.month || (days[0] && days[0].date) || '').slice(0, 7), days, next: nx && nx.length ? { month: String(d.next.month || nx[0].date).slice(0, 7), days: nx } : null, pend };
   } else if (r && r.error && (r.error.code === 'PGRST202' || r.error.code === '42883')) {
     S._plan = { id: c.id, at: Date.now(), off: true }; // a database before the migration: no card, and not asked again
   } else {
@@ -692,19 +693,23 @@ function _planHtml() {
   const p = _planMine();
   if (!p || (!p.off && Date.now() - p.at >= 12e4)) _planFetch();
   if (!p || p.off || !Array.isArray(p.days) || !p.days.length) return '';
-  const today = todayStr(), name = _hT('plan'), month = /^\d{4}-\d\d$/.test(p.month) ? _hMonth(p.month, false) : '';
+  const today = todayStr(), name = _hT('plan');
   let fmt = null; try { fmt = _dtf(_locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); } catch (_) {}
   const box = (x) => {
     const past = x.past || x.date < today, at = new Date(x.date + 'T12:00:00Z');
     let label = x.date; try { if (fmt) label = fmt.format(at); } catch (_) {}
     return `<button type="button" role="checkbox" class="hub-sat${x.on ? ' on' : ''}" aria-checked="${x.on ? 'true' : 'false'}" aria-label="${esc(label)}"${past ? ' disabled' : ''} data-on-click="${_on('_planTick', x.date)}"><span class="hub-sat-box">${x.on ? _cuIc('tick', 14) : ''}</span><bdi>${esc(String(Number(x.date.slice(8, 10))))}</bdi></button>`;
   };
-  return `<div class="hub-card hub-plan"><span class="hub-k">${_cuIc('cal', 16)} ${esc(name)}</span>${month ? `<strong class="hub-name"><bdi>${esc(month)}</bdi></strong>` : ''}
-    <div class="hub-sats" role="group" aria-label="${esc(month ? name + ' · ' + month : name)}">${p.days.map(box).join('')}</div></div>`;
+  const part = (ym, days) => {
+    const month = /^\d{4}-\d\d$/.test(ym) ? _hMonth(ym, false) : '';
+    return `${month ? `<strong class="hub-name"><bdi>${esc(month)}</bdi></strong>` : ''}
+    <div class="hub-sats" role="group" aria-label="${esc(month ? name + ' · ' + month : name)}">${days.map(box).join('')}</div>`;
+  };
+  return `<div class="hub-card hub-plan"><span class="hub-k">${_cuIc('cal', 16)} ${esc(name)}</span>${part(p.month, p.days)}${p.next ? part(p.next.month, p.next.days) : ''}</div>`;
 }
 async function _planTick(date) {
   const c = _hCust(), p = _planMine(); if (!c || !sb || !p || !Array.isArray(p.days)) return;
-  const d = p.days.find((x) => x.date === date);
+  const d = _planDay(p, date);
   if (!d || d.past || d.date < todayStr() || (p.pend && p.pend[date])) return; // gone, or its last tap still on its way
   const want = !d.on;
   d.on = want; p.pend = p.pend || {}; p.pend[date] = true; _hubRender();
@@ -715,7 +720,7 @@ async function _planTick(date) {
   if (_hubDenied(c, r && !r.error && r.data)) return;
   if (!cur || !Array.isArray(cur.days)) return;
   if (cur.pend) delete cur.pend[date];
-  const x = cur.days.find((y) => y.date === date);
+  const x = _planDay(cur, date);
   if (!r || r.error || !r.data || r.data.ok !== true) { if (x) x.on = !want; if (typeof toast === 'function') toast(_hT('err'), 'error'); }
   else if (x) x.on = r.data.on === true;
   if (S.custTab === 'members') _hubRender();

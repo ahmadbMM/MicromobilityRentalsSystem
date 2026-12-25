@@ -45,6 +45,7 @@ const DBD_T = {
   cTo: ['To', 'إلى', 'Au', 'Hasta', 'Até', 'تک', 'तक', 'Hanggang', 'सम्म', 'পর্যন্ত', 'Hingga'],
   cNote: ['Comment (optional)', 'تعليق (اختياري)', 'Commentaire (facultatif)', 'Comentario (opcional)', 'Comentário (opcional)', 'تبصرہ (اختیاری)', 'टिप्पणी (वैकल्पिक)', 'Komento (opsyonal)', 'टिप्पणी (ऐच्छिक)', 'মন্তব্য (ঐচ্ছিক)', 'Komen (pilihan)'],
   cProof: ['Proof: a picture or a PDF', 'الإثبات: صورة أو ملف PDF', 'Preuve : une image ou un PDF', 'Prueba: una imagen o un PDF', 'Prova: uma imagem ou um PDF', 'ثبوت: تصویر یا PDF', 'प्रमाण: चित्र या PDF', 'Patunay: larawan o PDF', 'प्रमाण: तस्बिर वा PDF', 'প্রমাণ: ছবি বা PDF', 'Bukti: gambar atau PDF'],
+  cProofG: ['Proof: a picture, a PDF or a GPX file', 'الإثبات: صورة أو ملف PDF أو ملف GPX', 'Preuve : une image, un PDF ou un fichier GPX', 'Prueba: una imagen, un PDF o un archivo GPX', 'Prova: uma imagem, um PDF ou um ficheiro GPX', 'ثبوت: تصویر، PDF یا GPX فائل', 'प्रमाण: चित्र, PDF या GPX फ़ाइल', 'Patunay: larawan, PDF o GPX file', 'प्रमाण: तस्बिर, PDF वा GPX फाइल', 'প্রমাণ: ছবি, PDF বা GPX ফাইল', 'Bukti: gambar, PDF atau fail GPX'],
   cPick: ['Choose a file', 'اختيار ملف', 'Choisir un fichier', 'Elegir un archivo', 'Escolher um ficheiro', 'فائل منتخب کریں', 'फ़ाइल चुनें', 'Pumili ng file', 'फाइल छान्नुहोस्', 'ফাইল বেছে নিন', 'Pilih fail'],
   cChange: ['Change file', 'تغيير الملف', 'Changer de fichier', 'Cambiar archivo', 'Mudar de ficheiro', 'فائل بدلیں', 'फ़ाइल बदलें', 'Palitan ang file', 'फाइल बदल्नुहोस्', 'ফাইল বদলান', 'Tukar fail'],
   cSend: ['Send for approval', 'إرسال للموافقة', 'Envoyer pour validation', 'Enviar para aprobación', 'Enviar para aprovação', 'منظوری کے لیے بھیجیں', 'मंज़ूरी के लिए भेजें', 'Ipadala para maaprubahan', 'स्वीकृतिका लागि पठाउनुहोस्', 'অনুমোদনের জন্য পাঠান', 'Hantar untuk kelulusan'],
@@ -54,6 +55,7 @@ const DBD_T = {
   eDate: ['Check the dates: none can be after today.', 'يُرجى التحقق من التواريخ: لا يمكن أن يكون أي منها بعد اليوم.', 'Vérifiez les dates : aucune ne peut être après aujourd’hui.', 'Revisa las fechas: ninguna puede ser posterior a hoy.', 'Verifique as datas: nenhuma pode ser depois de hoje.', 'تاریخیں دیکھیں: کوئی بھی آج کے بعد کی نہیں ہو سکتی۔', 'तारीखें देखें: कोई भी आज के बाद की नहीं हो सकती।', 'Suriin ang mga petsa: walang puwedeng lampas ngayong araw.', 'मितिहरू जाँच्नुहोस्: कुनै पनि आजपछिको हुन सक्दैन।', 'তারিখগুলো দেখুন: কোনোটিই আজকের পরে হতে পারে না।', 'Semak tarikh: tiada yang boleh selepas hari ini.'],
   eOld: ['Check the dates: none can be more than 5 years ago.', 'يُرجى التحقق من التواريخ: لا يمكن أن يكون أي منها قبل أكثر من 5 سنوات.', 'Vérifiez les dates : aucune ne peut remonter à plus de 5 ans.', 'Revisa las fechas: ninguna puede ser de hace más de 5 años.', 'Verifique as datas: nenhuma pode ser de há mais de 5 anos.', 'تاریخیں چیک کریں: کوئی بھی 5 سال سے زیادہ پرانی نہیں ہو سکتی۔', 'तारीखें जाँचें: कोई भी 5 साल से ज़्यादा पुरानी नहीं हो सकती।', 'Suriin ang mga petsa: wala dapat na higit 5 taon na ang nakalipas.', 'मितिहरू जाँच्नुहोस्: कुनै पनि 5 वर्षभन्दा पुरानो हुन सक्दैन।', 'তারিখগুলো দেখুন: কোনোটিই 5 বছরের বেশি পুরোনো হতে পারে না।', 'Semak tarikh: tiada yang boleh lebih 5 tahun lalu.'],
   eProof: ['Add a picture or a PDF (2 MB at most) that shows the distance.', 'يُرجى إضافة صورة أو ملف PDF (2 ميغابايت كحد أقصى) يُظهر المسافة.', 'Ajoutez une image ou un PDF (2 Mo maximum) montrant la distance.', 'Añade una imagen o un PDF (2 MB como máximo) que muestre la distancia.', 'Adicione uma imagem ou um PDF (2 MB no máximo) que mostre a distância.', 'ایسی تصویر یا PDF (زیادہ سے زیادہ 2 MB) شامل کریں جس میں فاصلہ نظر آئے۔', 'ऐसा चित्र या PDF (अधिकतम 2 MB) जोड़ें जिसमें दूरी दिखे।', 'Magdagdag ng larawan o PDF (hanggang 2 MB) na nagpapakita ng distansya.', 'दूरी देखिने तस्बिर वा PDF (बढीमा 2 MB) थप्नुहोस्।', 'দূরত্ব দেখা যায় এমন ছবি বা PDF (সর্বোচ্চ 2 MB) যোগ করুন।', 'Tambah gambar atau PDF (maksimum 2 MB) yang menunjukkan jarak.'],
+  eGpx: ['We could not read a ride in this GPX file.', 'تعذّرت قراءة جولة في ملف GPX هذا.', 'Aucune sortie n’a pu être lue dans ce fichier GPX.', 'No pudimos leer un recorrido en este archivo GPX.', 'Não foi possível ler um percurso neste ficheiro GPX.', 'اس GPX فائل میں کوئی رائیڈ نہیں پڑھی جا سکی۔', 'इस GPX फ़ाइल में कोई राइड नहीं पढ़ी जा सकी।', 'Walang nabasang ride sa GPX file na ito.', 'यो GPX फाइलमा कुनै राइड पढ्न सकिएन।', 'এই GPX ফাইলে কোনো রাইড পড়া যায়নি।', 'Kami tidak dapat membaca kayuhan dalam fail GPX ini.'],
   eLimit: ['You have 3 waiting already. Our team will answer them first.', 'لديك 3 بانتظار المراجعة. سيرد فريقنا عليها أولًا.', 'Vous en avez déjà 3 en attente. Notre équipe y répondra d’abord.', 'Ya tienes 3 pendientes. Nuestro equipo las responderá primero.', 'Já tem 3 em espera. A nossa equipa responde-lhes primeiro.', 'آپ کی 3 پہلے سے زیرِ انتظار ہیں۔ ہماری ٹیم پہلے ان کا جواب دے گی۔', 'आपकी 3 पहले से प्रतीक्षा में हैं। हमारी टीम पहले उनका जवाब देगी।', 'May 3 ka nang naghihintay. Sasagutin muna ng aming team ang mga iyon.', 'तपाईंका 3 पहिले नै पर्खाइमा छन्। हाम्रो टोलीले पहिले तिनको जवाफ दिनेछ।', 'আপনার 3টি আগে থেকেই অপেক্ষায় আছে। আমাদের দল আগে সেগুলোর উত্তর দেবে।', 'Anda sudah ada 3 yang menunggu. Pasukan kami akan menjawabnya dahulu.'],
   eNet: ['Something went wrong. Please try again.', 'حدث خطأ. يُرجى المحاولة مرة أخرى.', 'Une erreur s’est produite. Veuillez réessayer.', 'Algo salió mal. Inténtalo de nuevo.', 'Algo correu mal. Tente novamente.', 'کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔', 'कुछ गलत हो गया। फिर कोशिश करें।', 'May nangyaring mali. Subukang muli.', 'केही गडबड भयो। फेरि प्रयास गर्नुहोस्।', 'কিছু ভুল হয়েছে। আবার চেষ্টা করুন।', 'Ada yang tidak kena. Sila cuba lagi.'],
   retry: ['Try again', 'إعادة المحاولة', 'Réessayer', 'Reintentar', 'Tentar novamente', 'دوبارہ کوشش کریں', 'फिर कोशिश करें', 'Subukang muli', 'फेरि प्रयास गर्नुहोस्', 'আবার চেষ্টা করুন', 'Cuba lagi'],
@@ -118,6 +120,8 @@ const DBD_T = {
   sReply: ['Reply to the rider (optional)', 'رد على العميل (اختياري)', 'Réponse au cycliste (facultatif)', 'Respuesta al ciclista (opcional)', 'Resposta ao ciclista (opcional)', 'رائیڈر کو جواب (اختیاری)', 'राइडर को जवाब (वैकल्पिक)', 'Sagot sa rider (opsyonal)', 'राइडरलाई जवाफ (ऐच्छिक)', 'রাইডারকে উত্তর (ঐচ্ছিক)', 'Balasan kepada penunggang (pilihan)'],
   sKmCount: ['km to count', 'الكيلومترات المحتسبة', 'km retenus', 'km que cuentan', 'km a contar', 'شمار ہونے والے کلومیٹر', 'गिने जाने वाले किमी', 'km na bibilangin', 'गनिने किमी', 'গণনার কিমি', 'km dikira'],
   sProof: ['View proof', 'عرض الإثبات', 'Voir la preuve', 'Ver la prueba', 'Ver a prova', 'ثبوت دیکھیں', 'प्रमाण देखें', 'Tingnan ang patunay', 'प्रमाण हेर्नुहोस्', 'প্রমাণ দেখুন', 'Lihat bukti'],
+  sDown: ['Download', 'تنزيل', 'Télécharger', 'Descargar', 'Baixar', 'ڈاؤن لوڈ کریں', 'डाउनलोड करें', 'I-download', 'डाउनलोड गर्नुहोस्', 'ডাউনলোড করুন', 'Muat turun'],
+  sFile: ['Typed {0}, file says {1}', 'المكتوب {0}، والملف يُظهر {1}', 'Saisi {0}, le fichier indique {1}', 'Escrito {0}, el archivo indica {1}', 'Digitado {0}, o ficheiro indica {1}', 'لکھا گیا {0}، فائل کے مطابق {1}', 'लिखा गया {0}, फ़ाइल में {1}', 'Inilagay {0}, ayon sa file {1}', 'लेखिएको {0}, फाइलमा {1}', 'লেখা {0}, ফাইলে {1}', 'Ditaip {0}, fail menunjukkan {1}'],
   sProofT: ['Proof', 'الإثبات', 'Preuve', 'Prueba', 'Prova', 'ثبوت', 'प्रमाण', 'Patunay', 'प्रमाण', 'প্রমাণ', 'Bukti'],
   sOpenPdf: ['Open the PDF', 'فتح ملف PDF', 'Ouvrir le PDF', 'Abrir el PDF', 'Abrir o PDF', 'PDF کھولیں', 'PDF खोलें', 'Buksan ang PDF', 'PDF खोल्नुहोस्', 'PDF খুলুন', 'Buka PDF'],
   sSrcSes: ['Session', 'جلسة', 'Séance', 'Sesión', 'Sessão', 'سیشن', 'सत्र', 'Session', 'सत्र', 'সেশন', 'Sesi'],
@@ -421,15 +425,44 @@ function _dbdClaimPaint() {
       ${d.kind === 'total' ? `<div class="form-row"><div class="form-group"><label for="dbd-c-from">${esc(_dT('cFrom'))}</label><input id="dbd-c-from" type="date" ${lim} value="${esc(d.from)}"${off}${inv('d')} data-on-input="${_on('_dbdClaimIn', 'from', _DBD_EL)}"></div>
         <div class="form-group"><label for="dbd-c-d">${esc(_dT('cTo'))}</label><input id="dbd-c-d" type="date" ${lim} value="${esc(d.d)}"${off}${inv('d')} data-on-input="${_on('_dbdClaimIn', 'd', _DBD_EL)}"></div></div>`
       : `<div class="form-group"><label for="dbd-c-d">${esc(_dT('cDay'))}</label><input id="dbd-c-d" type="date" ${lim} value="${esc(d.d)}"${off}${inv('d')} data-on-input="${_on('_dbdClaimIn', 'd', _DBD_EL)}"></div>`}
-      <div class="form-group bdr-proof"><label for="dbd-c-file">${esc(_dT('cProof'))}</label>
+      <div class="form-group bdr-proof"><label for="dbd-c-file">${esc(_dT(_dbdGpxOn() ? 'cProofG' : 'cProof'))}</label>
         ${pf ? `<div class="bdr-file">${pf.kind === 'image' ? `<img class="bdr-thumb" src="${esc(pf.url)}" alt="">` : `<span class="bdr-doc">${_cuIc('doc', 22)}</span>`}<bdi class="bdr-fname">${esc(pf.name)}</bdi></div>` : ''}
-        <label class="btn-secondary vt-pick"><input type="file" id="dbd-c-file" accept="image/*,application/pdf,.pdf" class="sr-only"${off}${inv('file')} data-on-change="${_on('_dbdClaimFile', _DBD_EL)}">${_cuIc('plus', 16)}<span>${esc(_dT(pf ? 'cChange' : 'cPick'))}</span></label></div>
+        <label class="btn-secondary vt-pick"><input type="file" id="dbd-c-file" accept="image/*,application/pdf,.pdf${_dbdGpxOn() ? ',.gpx,application/gpx+xml' : ''}" class="sr-only"${off}${inv('file')} data-on-change="${_on('_dbdClaimFile', _DBD_EL)}">${_cuIc('plus', 16)}<span>${esc(_dT(pf ? 'cChange' : 'cPick'))}</span></label></div>
       <div class="form-group"><label for="dbd-c-note">${esc(_dT('cNote'))}</label><textarea id="dbd-c-note" rows="2" maxlength="300"${off} data-on-input="${_on('_dbdClaimIn', 'note', _DBD_EL)}">${esc(d.note)}</textarea></div>
       ${d.err ? `<div class="pg-net" id="dbd-c-err" role="alert">${esc(d.err)}</div>` : ''}
       <div class="cmy-rej-act">
         <button type="button" class="btn-secondary"${off} data-on-click="${_on('_dbdClaimClose')}">${esc(_dT('cancel'))}</button>
         <button type="button" class="btn-primary" id="dbd-c-send"${off} data-on-click="${_on('_dbdClaimSend')}">${esc(_dT('cSend'))}</button>
       </div></div></div>`;
+}
+// A GPX file as the proof (rental-industry-9, 2026-12-25): offered once customer_distances says the database reads one
+// (migration 20261228110000). Its distance and day fill the form, where the rider can still change them; the database works
+// them out again from the file, and staff see both. A file over the limit is written smaller: its points, their times, nothing else.
+function _dbdGpxOn() { const M = _dbdState().mine, c = _dbdCust(); return !!(M && c && M.forId === c.id && M.gpx === true); }
+function _dbdGpx(text) {
+  let doc = null;
+  try { doc = new DOMParser().parseFromString(text, 'application/xml'); } catch (_) { return null; }
+  if (!doc || doc.getElementsByTagName('parsererror').length || !doc.documentElement || doc.documentElement.localName !== 'gpx') return null;
+  const segs = [], all = (el, n) => Array.from(el.getElementsByTagNameNS('*', n)); let km = 0, n = 0, at = '';
+  for (const s of all(doc, 'trkseg')) {
+    const L = [];
+    for (const p of all(s, 'trkpt')) {
+      const la = parseFloat(p.getAttribute('lat')), lo = parseFloat(p.getAttribute('lon')); if (!(Math.abs(la) <= 90 && Math.abs(lo) <= 180)) continue;
+      const tm = ((all(p, 'time')[0] || {}).textContent || '').trim(), q = L[L.length - 1], R = Math.PI / 180;
+      if (q) { const a = Math.sin((la - q[0]) * R / 2) ** 2 + Math.cos(q[0] * R) * Math.cos(la * R) * Math.sin((lo - q[1]) * R / 2) ** 2; km += 12742.0176 * Math.asin(Math.min(1, Math.sqrt(a))); }
+      if (!at && tm) at = tm;
+      L.push([la, lo, tm]); n++;
+    }
+    if (L.length) segs.push(L);
+  }
+  if (n < 2 || !(km > 0)) return null;
+  const ms = Date.parse(at), day = isFinite(ms) ? new Date(ms + 3 * 36e5).toISOString().slice(0, 10) : '';
+  return { km: Math.round(km * 10) / 10, day, segs, n };
+}
+function _dbdGpxSmall(G) { // at most 9,000 points, evenly taken, each part's first and last kept
+  const k = Math.max(1, Math.ceil(G.n / 9000));
+  return '<?xml version="1.0"?><gpx version="1.1"><trk>' + G.segs.map((L) => '<trkseg>' + L.filter((_, i) => i % k === 0 || i === L.length - 1)
+    .map((p) => `<trkpt lat="${p[0]}" lon="${p[1]}">${/^[\dT:.Z+-]{10,40}$/.test(p[2]) ? `<time>${p[2]}</time>` : ''}</trkpt>`).join('') + '</trkseg>').join('') + '</trk></gpx>';
 }
 // A picture is made small as a badge request's is (the long side 1600 px, a JPEG under ~2.5 MB); a PDF goes as it is,
 // 2 MB at most, once its first bytes say PDF.
@@ -441,6 +474,21 @@ function _dbdClaimFile(el) {
     if (f.size > DBD_PDF_MAX) { bad(); return; }
     rd.onload = () => { const s = String(rd.result || ''), b = s.slice(s.indexOf(',') + 1); if (!/^JVBER/.test(b)) { bad(); return; } put({ url: 'data:application/pdf;base64,' + b, kind: 'pdf', name: name || 'proof.pdf' }); };
     rd.readAsDataURL(f); return;
+  }
+  if (_dbdGpxOn() && (/\.gpx$/i.test(name) || /gpx/i.test(f.type || ''))) {
+    const no = () => { if (S._dbdC !== d) return; d.err = _dT('eGpx'); d.errF = 'file'; _dbdClaimPaint(); };
+    if (f.size > 3e7) { no(); return; }
+    rd.onload = () => {
+      const G = _dbdGpx(String(rd.result || '')); if (!G) { no(); return; }
+      const bl = f.size > DBD_PDF_MAX ? new Blob([_dbdGpxSmall(G)]) : f, r2 = new FileReader(); r2.onerror = no;
+      r2.onload = () => {
+        if (S._dbdC !== d) return;
+        d.kind = 'ride'; d.km = _dbdNum(G.km); if (G.day && G.day <= todayStr() && G.day >= _dbdLow(todayStr())) d.d = G.day;
+        const s = String(r2.result || ''); put({ url: 'data:application/gpx+xml;base64,' + s.slice(s.indexOf(',') + 1), kind: 'gpx', name: name || 'ride.gpx' });
+      };
+      r2.readAsDataURL(bl);
+    };
+    rd.readAsText(f); return;
   }
   if (!/^image\//.test(f.type || '')) { bad(); return; }
   rd.onload = () => {
@@ -492,10 +540,12 @@ function _dbdStaff(host, dep) {
 // Waiting once 200 newer rows were made (bug hunt 2026-12-09 mod1-1). The decided ones: see _dbdStDoneQ.
 const DBD_ST_PAGE = 40;
 const DBD_ST_COLS = 'id,customer_id,kind,km,date_from,ride_date,source,status,note,proof_kind,created_at,created_by,decided_at,decided_by,reply';
+let _dbdFileCols = ',file_km,file_date'; // a GPX proof's own distance and day; '' on a database before 20261228110000
 async function _dbdStPending() {
   let all = [];
   for (let from = 0; from < 20000; from += 1000) {
-    const x = await sb.from('ride_distances').select(DBD_ST_COLS).eq('status', 'pending').order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
+    const x = await sb.from('ride_distances').select(DBD_ST_COLS + _dbdFileCols).eq('status', 'pending').order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
+    if (x && x.error && _dbdFileCols && String(x.error.code || '') === '42703') { _dbdFileCols = ''; return _dbdStPending(); }
     if (!x || x.error) return x || { error: true };
     all = all.concat(x.data || []);
     if (!x.data || x.data.length < 1000) break;
@@ -575,10 +625,11 @@ function _dbdStPaint() {
     ${wait.length ? `<h3 class="dbd-h">${esc(_dT('sWaiting'))} <span class="tab-badge">${wait.length}</span></h3>
     <div class="dbd-st-wait">${wait.map((x) => `<div class="dbd-st-c">
       <div class="dbd-st-ct"><button type="button" class="link-btn" data-on-click="${_on('_dbdStAcct', x.customer_id)}"><bdi>${esc(_dbdStName(x.customer_id))}</bdi></button> <span dir="ltr">${esc(kmTxt(x))}</span></div>
+      ${x.file_km != null ? `<div class="dbd-st-note" dir="auto">${esc(_dT('sFile').replace('{0}', _dbdKm(x.km)).replace('{1}', _dbdKm(x.file_km)) + (x.file_date ? ' · ' + x.file_date : ''))}</div>` : ''}
       ${x.note ? `<div class="dbd-st-note"><bdi>${esc(x.note)}</bdi></div>` : ''}
       ${x.kind === 'total' ? `<div class="dbd-st-hint">${esc(_dT('sTotalHint'))}</div>` : ''}
       <div class="dbd-st-cf">
-        ${x.proof_kind ? `<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_dbdStProof', x.id)}">${_cuIc(x.proof_kind === 'pdf' ? 'doc' : 'eye', 14)}<span>${esc(_dT('sProof'))}</span></button>` : ''}
+        ${x.proof_kind ? `<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_dbdStProof', x.id)}">${_cuIc(x.proof_kind === 'image' ? 'eye' : 'doc', 14)}<span>${esc(_dT('sProof'))}</span></button>` : ''}
         <label class="dbd-st-l"><span>${esc(_dT('sKmCount'))}</span><input type="text" inputmode="decimal" maxlength="8" dir="ltr" value="${esc((T.km || {})[x.id] != null ? T.km[x.id] : _dbdNum(x.km))}"${E[x.id] === _dT('eKm') ? ' aria-invalid="true"' : ''} data-on-input="${_on('_dbdStIn', 'km', x.id, _DBD_EL)}"${can ? '' : ' disabled'}></label>
         <input type="text" class="dbd-st-reply" maxlength="140" placeholder="${esc(_dT('sReply'))}" aria-label="${esc(_dT('sReply'))}" value="${esc((T.reply || {})[x.id] || '')}" data-on-input="${_on('_dbdStIn', 'reply', x.id, _DBD_EL)}"${can ? '' : ' disabled'}>
         ${can ? `<button type="button" class="btn-sm btn-primary"${(T.busy || {})[x.id] ? ' disabled' : ''} data-on-click="${_on('_dbdStAnswer', x.id, true)}">${esc(_dT('sApprove'))}</button><button type="button" class="btn-sm btn-secondary"${(T.busy || {})[x.id] ? ' disabled' : ''} data-on-click="${_on('_dbdStAnswer', x.id, false)}">${esc(_dT('sDecline'))}</button>` : ''}
@@ -650,10 +701,11 @@ async function _dbdStProof(id) {
   const u = String((x.data && x.data.proof) || ''), nm = String((x.data && x.data.proof_name) || '').replace(/[\\/:*?"<>|]+/g, '_') || 'proof-' + id;
   if (/^data:image\/(jpeg|png|webp);base64,/.test(u)) { paint(`<img class="vt-rc-img" src="${esc(u)}" alt="${esc(_dT('sProofT'))}">`); return; }
   let href = '';
-  if (/^data:application\/pdf;base64,/.test(u)) try { const s = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); href = URL.createObjectURL(new Blob([a], { type: 'application/pdf' })); } catch (_) {}
+  const gpx = /^data:application\/gpx\+xml;base64,/.test(u);
+  if (gpx || /^data:application\/pdf;base64,/.test(u)) try { const s = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); href = URL.createObjectURL(new Blob([a], { type: gpx ? 'application/gpx+xml' : 'application/pdf' })); } catch (_) {}
   if (!href) { paint(`<div class="vt-rc-wait">${esc(_dT('eNet'))}</div>`); return; }
   _dbdPfUrl = href;
-  paint(`<div class="bdr-pf-doc">${_cuIc('doc', 40)}<bdi>${esc(nm)}</bdi></div><div class="vt-rc-act"><a class="btn-primary" href="${esc(href)}" target="_blank" rel="noopener">${esc(_dT('sOpenPdf'))}</a></div>`);
+  paint(`<div class="bdr-pf-doc">${_cuIc('doc', 40)}<bdi>${esc(nm)}</bdi></div><div class="vt-rc-act"><a class="btn-primary" href="${esc(href)}"${gpx ? ` download="${esc(nm)}">${esc(_dT('sDown'))}` : ` target="_blank" rel="noopener">${esc(_dT('sOpenPdf'))}`}</a></div>`);
 }
 function _dbdStProofClose() { ++_dbdPfTok; const m = document.getElementById('confirm-modal'); if (m) { m.style.display = 'none'; m.innerHTML = ''; } }
 // Add a distance for an account: one ride or a total, approved at once.
