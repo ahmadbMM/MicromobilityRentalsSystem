@@ -86,10 +86,11 @@ test.describe('@customer:parts the rider parts', () => {
     await page.evaluate('goLanding()');
     // the card is the core's: it shows with no part
     await expect(page.locator('.bld-card')).toBeVisible();
-    expect(asked).toEqual([]);
+    const mine = () => asked.filter((x) => !/\/(riders|locked)\.(js|css)$/.test(x)).sort(); // Home's own card and the steps' rows fetch theirs
+    expect(mine()).toEqual([]);
     await page.locator('.bld-card').click();
     await expect(page.locator('body')).toHaveClass(/bld-skin/);
-    await expect.poll(() => asked.filter((x) => !x.endsWith('/riders.js')).sort()).toEqual(['/rider-parts/blood.css', '/rider-parts/blood.js']); // the steps' own rows are on their way too
+    await expect.poll(() => mine()).toEqual(['/rider-parts/blood.css', '/rider-parts/blood.js']);
     // the code is still on its way: the flow's own head is not drawn yet, and nothing has thrown
     await expect(page.locator('#tab-register .bld-head')).toHaveCount(0);
     await expect(page.locator('#tab-register .mm-reg-foot .btn-primary')).toBeVisible();
