@@ -30,6 +30,8 @@ async function rider(page: Page, sessions: Row[], rows: Row[], o: { mem?: boolea
   await page.waitForFunction(`S._qMine==='c1'&&_t1LandOn()`);
 }
 const order = (page: Page) => page.evaluate(() => [...document.querySelectorAll('#land-events :is(.land-today,.hx-hold,.osd-hero-w,.t1-land,.hx)')].filter((e) => e.getClientRects().length).map((e) => e.classList[0]));
+const step = (page: Page) => page.evaluate(`[S.view,S.selSession,S.regStep]`);
+const form = (page: Page) => page.evaluate(`[S.regQty,S.regBikeTypes,S.regBikeHeights]`); // one rider is the account's own: no name is kept
 const pick = (page: Page) => page.evaluate(`[S.view,S.selEvent,S.selSession]`);
 // the lowest contrast a text has on the plain colour behind it, worked out in the page
 const ratio = (page: Page, fg: string, bg: string) => page.evaluate(([f, b]) => {
@@ -116,6 +118,21 @@ test.describe('@customer:home-order the own booking first', () => {
     await expect(page.locator('#land-events .t1-land')).toBeVisible();
     await expect(page.locator('#hx-hold')).toHaveCount(0);
   });
+  test('no signal and nothing kept on the phone: the empty card goes and the page stands', async ({ page }) => {
+    await rider(page, [jcc(TUE)], [], { before: async () => { await page.route(/rest\/v1\/(rpc\/my_bookings|queue_public|queue_entries)/, (r) => r.abort()); } });
+    await expect(page.locator('#land-events .t1-land')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('#hx-hold')).toHaveCount(0);
+    await expect(page.locator('#osd-hero-go')).toHaveText('Book');
+  });
+  test('two bookings on one day and a waitlisted one: the card keeps its words', async ({ page }) => {
+    await rider(page, [jcc(TON), jcc(TUE)], [bk({ status: 'waitlist' }), bk({ id: 'q2', name: 'Omar Haddad', status: 'waitlist', queue_num: 5 })]);
+    await expect(page.locator('.land-today')).toHaveClass(/\bwl\b/);
+    await expect(page.locator('.land-today-n')).toHaveCount(0); // no number of a waitlist
+    for (const q of ['.land-today-k', '.land-today-v', '.wl-collect']) {
+      const col = await page.locator('.land-today ' + q).evaluate((e) => getComputedStyle(e).color);
+      for (const g of ['#06346F', '#0A4C96']) expect(await ratio(page, col, g), q).toBeGreaterThan(4.5);
+    }
+  });
   test('signing out drops the phone\'s notes', async ({ page }) => {
     await rider(page, [jcc(TUE), ...SATS], [bk({ session_id: TUE, session_date: TUE })]);
     await expect.poll(() => page.evaluate(`!!localStorage.getItem('mm_hx')&&!!localStorage.getItem('mm_wk')`)).toBe(true);
@@ -168,10 +185,22 @@ test.describe('@customer:home-full a full night answered', () => {
     await expect(go).toHaveText('Book Tue 29 Dec');
     await expect(page.locator('#tab-register .sess-fbk-l')).toHaveCount(0);
     expect((await go.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await go.click();
+    const box = (await go.boundingBox())!, st = (await page.locator('#tab-register .sess-card-fbk .sess-card-spots').boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(st.y + st.height - 8); // under "Fully booked", not over it (the button's own words sit in its middle)
+    await page.evaluate(`document.querySelector('.sess-fbk-go').click();document.querySelector('.sess-fbk-go').click()`); // two taps are one
+    await expect.poll(() => step(page)).toEqual(['customer', TUE, 2]); // a button that names a night goes on to the next question
+    await page.goBack();
+    await expect.poll(() => step(page)).toEqual(['customer', TUE, 1]);
     await expect(page.locator(`[id="sc-${TUE}"]`)).toHaveAttribute('aria-checked', 'true');
-    await go.click(); // a second tap keeps it
-    await expect(page.locator(`[id="sc-${TUE}"]`)).toHaveAttribute('aria-checked', 'true');
+    await page.goBack();
+    await expect.poll(() => page.evaluate('S.view')).toBe('landing');
+  });
+  test('a Fully booked date in the list, a rider whose last night was for one: the last step with that bike', async ({ page }) => {
+    await rider(page, [jcc('2026-12-20', { status: 'closed' }), jcc(TON, FBK), jcc(TUE)], [old({ rating_bike: 5 })]);
+    await page.evaluate(`selectEvent('jcc')`);
+    await page.locator('#tab-register .sess-fbk-go').click();
+    await expect.poll(() => step(page)).toEqual(['customer', TUE, 3]);
+    expect(await form(page)).toEqual([1, ['Road'], ['168']]);
   });
   test('the next date not open yet: the words stay with its Remind me bell', async ({ page }) => {
     await rider(page, [jcc(TON, FBK), jcc(SUN)], [GONE]);
@@ -187,7 +216,15 @@ test.describe('@customer:home-full a full night answered', () => {
     await expect(d.locator('button')).toHaveText(['Choose another ride', 'Book Tue 29 Dec', 'Join waitlist']);
     await d.locator('button', { hasText: 'Book Tue' }).click();
     await expect.poll(() => pick(page)).toEqual(['customer', 'jcc', TUE]);
+    await expect.poll(() => step(page)).toEqual(['customer', TUE, 2]);
     expect(await page.evaluate(`[S.regQty,S.regBikeTypes,S.regBikeHeights]`)).toEqual([2, ['Road', 'Hybrid'], ['168', '180']]);
+  });
+  test('the last place goes at Confirm: the bike just chosen goes along, not the one of the last booking', async ({ page }) => {
+    await rider(page, [jcc('2026-12-20', { status: 'closed' }), jcc(TON, { status: 'full' }), jcc(TUE)], [old({ rating_bike: 5 })]);
+    await page.evaluate(`(S.loggedIn||getSession()).type_preference='Hybrid';selectEvent('jcc').then(()=>selectSessCard('${TON}')).then(()=>{S.regRiderNames=['Sara Haddad'];S.regBikeTypes=['Hybrid'];S.regBikeHeights=['168'];S.regStep=3;renderRegister();_placeGone(_sessGet('${TON}'));})`);
+    await page.locator('.pg-dlg button', { hasText: 'Book Tue' }).click();
+    await expect.poll(() => step(page)).toEqual(['customer', TUE, 2]);
+    expect(await form(page)).toEqual([1, ['Hybrid'], ['168']]);
   });
   test('Arabic: the full night in its words, with no command', async ({ page }) => {
     await rider(page, [jcc(TON, { status: 'full' }), jcc(TUE)], [GONE], { lang: 'ar' });
@@ -208,6 +245,36 @@ test.describe('@customer:home-again the second ride', () => {
     expect(await page.evaluate(`[S.selSession,S.regQty,S.regRiderNames,S.regBikeTypes,S.regBikeHeights]`)).toEqual([TUE, 2, ['Sara Haddad', 'Omar Haddad'], ['Road', 'Hybrid'], ['168', '180']]);
     await expect(page.locator('#tab-register .rcx-home')).toHaveCount(0); // the old offer on the first step went
   });
+  test('one rider: the last step, filled in, whatever the form held; the phone\'s Back is Home', async ({ page }) => {
+    await rider(page, NIGHTS, [old()]);
+    await page.evaluate(`S.regQty=2;S.regRiderNames=['Someone','Else'];S.regBikeTypes=['Mountain','Mountain'];S.regBikeHeights=['150','150']`);
+    await page.evaluate(`document.getElementById('osd-hero-go').click();document.getElementById('osd-hero-go').click()`);
+    await expect.poll(() => step(page)).toEqual(['customer', TUE, 3]);
+    expect(await form(page)).toEqual([1, ['Road'], ['168']]);
+    await expect(page.locator('#reg-waiver-cb')).not.toBeChecked();
+    await page.goBack();
+    await expect.poll(() => page.evaluate('S.view')).toBe('landing');
+  });
+  test('a party: the phone\'s Back from the bikes is Home', async ({ page }) => {
+    await rider(page, NIGHTS, PARTY);
+    await page.locator('#osd-hero-go').click();
+    await expect.poll(() => step(page)).toEqual(['customer', TUE, 2]);
+    await page.goBack();
+    await expect.poll(() => page.evaluate('S.view')).toBe('landing');
+  });
+  test('the riders of the night they rode, not of one they missed since', async ({ page }) => {
+    await rider(page, [...NIGHTS, jcc('2026-12-22', { status: 'closed' })], [old(), old({ id: 'n1', session_id: '2026-12-22', session_date: '2026-12-22', status: 'no_show', paid: false, type_preference: 'Mountain', rating_bike: null, rating_exp: null, rating_detail: null })]);
+    await expect(page.locator('.osd-hero-ag')).toHaveText('As last time: Road');
+    await page.locator('#osd-hero-go').click();
+    await expect.poll(() => step(page)).toEqual(['customer', TUE, 3]);
+    expect(await form(page)).toEqual([1, ['Road'], ['168']]);
+  });
+  test('one rider whose bike is closed that night: the bike step', async ({ page }) => {
+    await rider(page, [NIGHTS[0], jcc(TUE, { closed_types: ['Road'] })], [old()]);
+    await page.locator('#osd-hero-go').click();
+    await expect.poll(() => step(page)).toEqual(['customer', TUE, 2]);
+    expect(await page.evaluate(`S.regBikeTypes[0]||null`)).toBeNull();
+  });
   test('a type closed that night is left to pick', async ({ page }) => {
     await rider(page, [NIGHTS[0], jcc(TUE, { closed_types: ['Hybrid'] })], PARTY);
     await page.locator('#osd-hero-go').click();
@@ -219,6 +286,7 @@ test.describe('@customer:home-again the second ride', () => {
     ['not the bike they booked', NIGHTS, [old({ rating_detail: { got_booked: false } })]],
     ['nobody said which bike', NIGHTS, [old({ rating_detail: {} })]],
     ['the next night is a week away', [NIGHTS[0], jcc(SUN)], [old()]],
+    ['the one ride was somebody else\'s', NIGHTS, [old({ name: 'Omar Haddad', height: 180 })]],
     ['a second night ridden', [...NIGHTS, jcc('2026-12-13', { status: 'closed' })], [old(), old({ id: 'o9', session_id: '2026-12-13', session_date: '2026-12-13' })]],
     ['more than 30 days ago', [jcc('2026-11-22', { status: 'closed' }), jcc(TUE)], [old({ session_id: '2026-11-22', session_date: '2026-11-22' })]],
     ['something booked', NIGHTS, [old(), bk({ session_id: SUN, session_date: SUN })]],

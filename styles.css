@@ -19808,6 +19808,9 @@ body:not(.view-staff) .tk-kmark{display:inline-grid;place-items:center;vertical-
 /* 14: the home tab's today card in its ride's theme (the theme rules above name .land-today.tk-th too) */
 body:not(.view-staff) .land-today.tk-th .land-today-go{color:var(--night);}
 body:not(.view-staff) .land-today.tk-th.wl{border:1.5px dashed var(--amber-2);}
+/* its words in the inks of its ride's ground: the plain waitlist card's amber and grey went dark on the circuit's navy (2026-12-25) */
+body:not(.view-staff) .land-today.tk-th.wl :is(.land-today-k,.wl-collect){color:var(--night-amber);}
+body:not(.view-staff) .land-today.tk-th.wl .land-today-v{color:var(--night-ink-2);}
 /* The breakfast pass (2026-12-11): the Saturday ride's breakfast block on the ticket of a rider who rode, framed, with the
    rider's name for the restaurant's door; staff's marks on the roster. */
 body:not(.view-staff) .bfp{border:2px solid var(--go,#077a4b);border-radius:var(--r-ctl);padding:10px 12px 12px;}

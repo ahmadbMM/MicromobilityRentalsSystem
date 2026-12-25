@@ -20229,19 +20229,12 @@ function _hxAgain(c,s){
   if(!rated.length||rated.some(e=>e.ratingBike<7||!got(e))||g.some(e=>got(e)===false||!e.typePreference||['Any','Own','None'].includes(e.typePreference)))return null;
   const nm=x=>String(x||'').trim().toLowerCase(),me=g.findIndex(e=>nm(e.name)===nm(c.name));
   if(me>0)g.unshift(g.splice(me,1)[0]);
-  g.me=me>=0;return g;
+  g.me=me>=0;return n===1&&!g.me?null:g; // one rider on a booking is always the account's own (renderRegister): somebody else's bike and height are not theirs
 }
 function _hxAgainTxt(g){const n={};g.forEach(e=>{n[e.typePreference]=(n[e.typePreference]||0)+1;});return t('hxAsLast').replace('{0}',Object.keys(n).map(k=>typeLabel(k)+(n[k]>1?' × '+n[k]:'')).join(_isRtl()?'، ':', '));}
-// Its Book: that night with last time's riders, heights and bikes filled in, all of it to change; a type closed or full that
-// night is left to pick. No bike is held.
-async function _hxAgainGo(id){
-  const g=_hxAgain(S.loggedIn||getSession(),_sessGet(id));
-  await _bookNextOpen(id);const c=S.loggedIn||getSession(),s=_sessDisp(id);
-  if(!g||!c||!s||S.selSession!==id||S.view!=='customer'||S.custTab!=='register')return;
-  const o=bikeTypeOpts(false,_noCarbon(s));S.regQty=g.length;S._qtyCapNote=false;
-  _usualPartyFill(g,c,null,ty=>o.includes(ty)&&!_regTypeHidden(ty)&&!_typeClosed(s,ty)&&(_capLeft(s,ty)??1)>0);
-  regGoStep(_regNextStep(s,1),true);
-}
+// Its Book: that night with those riders, heights and bikes filled in, whatever the form held, all of it to change: one rider
+// lands on the last step, a party on the bikes (_nightFill). A type closed or full that night is left to pick. No bike is held.
+function _hxAgainGo(id){return _bookNextOpen(id,_hxAgain(S.loggedIn||getSession(),_sessGet(id))||undefined);}
 
 // Open Sports Day's own card on Home: the name, the next night and its price from. The card opens the circuit's dates, as its
 // row did; Book opens that night at once. nt: the night named (_hxNight); nx: the next one with places, the same night while it
@@ -24752,23 +24745,24 @@ function _regFootTot(s){
 // The soonest circuit night a rider can book now (open, not full, its booking window open): what an
 // empty My Bookings offers. The circuit is the ride anyone can join; the member rides have their cards.
 function _nextOpenRide(){
-  // As Home's Next open ride (_hxNext): never a ride that has ended, and the day's first by its start time.
+  // Never a ride that has ended, and the day's first by its start time.
   return allSessions().filter(x=>_evMatch(x,'jcc')&&x.status==='open'&&_sessShown(x)&&!_sessPastDay(x)&&!_sessEnded(x)&&_bwOpen(x)&&!_sessFull(x)) // the rides the Reserve list shows: not one that ended earlier today
     .sort(_sessOrder)[0]||null;
 }
 // Through the event and the date as a tap on Reserve does (_hubBook): setting the date straight kept the add-ons,
 // locker and promo code of another ride and skipped the date's gates.
-function _bookNextOpen(id){return selectEvent('jcc',()=>S.selEvent==='jcc'&&S.view==='customer'&&S.custTab==='register'?_nightPick(id):null);}
+function _bookNextOpen(id,again){return selectEvent('jcc',()=>S.selEvent==='jcc'&&S.view==='customer'&&S.custTab==='register'?_nightPick(id,false,again):null);} // again: the riders Home's Ride again names (_hxAgainGo)
 // A button that names a night means that night (the owner's pick 15, 2026-12-25): the date's own gates answer as a tap on its row
 // does, then the next question opens, not the list with that night ticked. here: tapped on the list, which the phone's Back then
 // returns to; from anywhere else the list leaves no step behind it, so Back returns to where the rider came from. A night the
 // gates turned away, one not open yet or closed as full (renderRegister drops it) and one the rider holds stay on the list.
-async function _nightPick(id,here){
-  if(await _profileGate(()=>_nightPick(id,here)))return;
+// fill: riders to fill in, given by the button; false = the form as the rider left it.
+async function _nightPick(id,here,fill){
+  if(await _profileGate(()=>_nightPick(id,here,fill)))return;
   if(S.selSession!==id||S._mdt)await selectSessCard(id);
   const s=_sessDisp(id),c=S.loggedIn||getSession();
   if(!c||!s||S.view!=='customer'||S.custTab!=='register'||S.regStep!==1||S.selSession!==id||S.modifyEntryId||S._mdt||_heldSt(s))return;
-  const solo=_rideKind(s)==='jcc'&&_nightFill(s,c);
+  const solo=fill!==false&&_rideKind(s)==='jcc'&&_nightFill(s,c,fill);
   S.regReturn=S._nightLast=solo?id:null; // the last step's Back opens the dates, whose Continue comes back to it
   S.regStep=_regNextStep(s,solo?2:1);
   if(here){_regVT(false,renderRegister);_pushNav();}
@@ -24778,16 +24772,17 @@ async function _nightPick(id,here){
 }
 // Filled in from the last circuit booking: the riders of a group, or the one rider's own bike with the account's height. True
 // when nothing is left to ask, so the last step opens: one rider, the account's own, whose bike is open and has room on this
-// night. What the rider already changed on the form stays as they left it.
-function _nightFill(s,c){
-  const g=_usualLast(c),e=g[0],own=g.me&&_usualTyOk(s,e.typePreference)?e.typePreference:null,h=+c.height,seed=x=>!x||x===c.type_preference||x===own;
-  if(!e||S.regQty!==1||!seed(S.regBikeTypes[0])||(S.regBikeHeights[0]&&+S.regBikeHeights[0]!==h))return false;
-  if(g.length>1){
+// night. What the rider already changed on the form stays as they left it, unless the button named the riders itself (again).
+function _nightFill(s,c,again){
+  const g=again||_usualLast(c),e=g[0],own=g.me&&_usualTyOk(s,e.typePreference)?e.typePreference:null,h=+c.height,seed=x=>!x||x===c.type_preference||x===own;
+  if(!e||!again&&(S.regQty!==1||!seed(S.regBikeTypes[0])||(S.regBikeHeights[0]&&+S.regBikeHeights[0]!==h)))return false;
+  const ask=!own||!(h>=100&&h<=250)||(own==='Kids'&&h>KIDS_MAX_CM);
+  if(g.length>1||again&&ask){
     const n=Math.min(g.length,_maxRiders(s)),p=g.slice(0,n);p.me=g.me;
-    S._qtyCapNote=g.length>n;S.regQty=n;_usualPartyFill(p,c,own,ty=>_usualTyOk(s,ty));return false;
+    S._qtyCapNote=g.length>n;S.regQty=n;_usualPartyFill(p,c,own,ty=>_usualTyOk(s,ty)&&!(again&&_regTyFull(s,ty,0)));return false;
   }
-  if(!own||!(h>=100&&h<=250)||(own==='Kids'&&h>KIDS_MAX_CM))return false;
-  const full=_regTyFull(s,own,0);
+  if(ask)return false;
+  S.regQty=1;S._qtyCapNote=false;const full=_regTyFull(s,own,0);
   S.regBikeTypes=[full?undefined:own];S.regBikeHeights=[String(h)];S.regRiderNames=[c.name||''];S.regBikeSizes=[''];
   return!full&&!_regPlan(s,1,0).wl;
 }
@@ -24925,7 +24920,7 @@ function renderRegister(){
         // Full, no waitlist (_sessFb): the date stays where riders look for it, said full, and the next one is where to go.
         // A rider holding a place on it sees that place instead.
         // The next date with places is named there and one tap away; one not open yet gives its bell (the owner, 2026-12-25).
-        if(_sessFb(s)){const _h=_heldHtml(s),_nx=_h?null:_nextFree(s),_nb=_h||_nx?null:_nextFree(s,1),_go=_nx?`<button type="button" class="orm-btn sess-fbk-go" data-on-click="${_on('_dateGo',_nx.id)}">${_cuIc('cal',16)}<span>${esc(_bookOnTxt(_nx))}</span></button>`:_nb?_ormBtn(_nb):'';return`<div class="sess-wrap${_dt||_go?' has-about':''}"><div class="sess-card sess-card-fbk ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
+        if(_sessFb(s)){const _h=_heldHtml(s),_nx=_h?null:_nextFree(s),_nb=_h||_nx?null:_nextFree(s,1),_go=_nx?`<button type="button" class="orm-btn sess-fbk-go" data-on-click="${_on('_dateGo',_nx.id)}">${_cuIc('cal',16)}<span>${esc(_bookOnTxt(_nx))}</span></button>`:_nb?_ormBtn(_nb):'';return`<div class="sess-wrap${_dt||_go?' has-about':''}${_go?' has-orm':''}"><div class="sess-card sess-card-fbk ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
           ${_kick()}
           <span class="sess-card-head">
             <span class="sess-card-time">${_ltrH(sessionTime(s))}</span></span>
@@ -25672,12 +25667,13 @@ function _placeGone(sess){
 function _pgClose(){const m=document.getElementById('bike-info-modal');if(m&&m.querySelector('.pg-dlg')){m.style.display='none';m.innerHTML='';}const f=_pgFrom;_pgFrom=null;try{if(f&&f.isConnected)f.focus();}catch(e){}}
 function _pgJoin(){_pgClose();S._wlJoin=S.selSession;renderRegister();submitReg();}
 function _pgOther(){_pgClose();S.regReturn=null;regGoStep(1);}
-function _pgNext(id){_pgOther();return _dateGo(id);} // the next date with places, by name (2026-12-25)
-// A date picked from outside its own row: ticked in the list (its day in the calendar view) and brought into sight.
-async function _dateGo(id){
+function _pgNext(id){_pgOther();return _dateGo(id,false);} // the next date with places, by name, with the riders just given (2026-12-25)
+// Book <date> on the list: that night and on to its next question, as every button that names a night (_nightPick); Back finds
+// its day in the calendar view. One that stays on the list (a booking being changed) is ticked there and brought into sight.
+async function _dateGo(id,fill){
   const s=_sessGet(id);if(s)S.regCalDay=_rcDay(s);
-  await selectSessCard(id);
-  const el=S.selSession===id&&document.getElementById('sc-'+id);if(el){el.scrollIntoView({block:'center',behavior:_sb()});try{el.focus({preventScroll:true});}catch(e){}}
+  await _nightPick(id,true,fill);
+  const el=S.regStep===1&&S.selSession===id&&document.getElementById('sc-'+id);if(el){el.scrollIntoView({block:'center',behavior:_sb()});try{el.focus({preventScroll:true});}catch(e){}}
 }
 // ── Several dates at once (the user, 2026-11-19, item 7: "In the calendar view, a rider ticks several circuit nights (or
 // dates of one event), then goes through one review, one waiver and one Confirm. Each date still becomes its own ticket.")

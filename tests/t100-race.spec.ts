@@ -201,7 +201,9 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await page.locator('#confirm-modal .t1-info-go').click();
     await expect.poll(() => page.evaluate('S.selSession')).toBe(T1);
     await expect(page.locator('#confirm-modal #cm-title')).toHaveCount(0); // no members pop-up
-    // a non-member sees that date alone inside Experiences
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(2); // a button that names a date goes on to its next question
+    // on the list a non-member sees that date alone inside Experiences
+    await page.evaluate('regGoStep(1)');
     await expect(page.locator('#tab-register .sess-card.t1-card')).toHaveCount(1);
     await expect(page.locator('#tab-register .sess-card')).toHaveCount(1);
   });
