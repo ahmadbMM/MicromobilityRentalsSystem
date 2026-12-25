@@ -64089,7 +64089,13 @@ async function _satcSave(){
   for(const u of up){
     const r=await ask(sb.from('saturday_codes').update(u.p).eq('code',u.x.code).select('code'));
     if(_writeErr(r,'ride codes')){fail();return;}
-    if(!(r.data||[]).length){ // the code was removed on another device meanwhile: it leaves the dialog, the rest stays as typed
+    if(!(r.data||[]).length){
+      // No row back: a write the database turned away (the edit right or the hours ended meanwhile), or a code that is gone. The
+      // list says which: the code still in it, or none of the dialog's codes readable any more, is a refusal.
+      const s=await ask(sb.from('saturday_codes').select('code')),L=(s&&s.data)||[];
+      if(_writeErr(s,'ride codes')){fail();return;}
+      if(L.some(y=>y.code===u.x.code)||!L.length&&d.list.filter(x=>!x.del).length>1){_writeErr({error:{code:'42501',message:'refused'}},'ride codes');fail();return;}
+      // Removed on another device: it leaves the dialog, the rest stays as typed.
       const i=d.list.indexOf(u.x);if(i>=0)d.list.splice(i,1);delete d.ride[u.x.code];
       toast(t('lnfGone'),'error');_satcLoad(true);fail();return;
     }
@@ -100740,7 +100746,7 @@ async function _hpDaysLoad(){
   S._hpDaysBusy=false;
   if(!r||r.error||!Array.isArray(r.data))return; // not read: the rows say nothing about days, the steps still work
   S._hpDays=new Map(r.data.map(x=>[String(x.customer_id),Math.max(0,Math.floor(Number(x.days)||0))]));
-  if(S.view==='staff'&&_pplOn('titles'))renderCommunity();
+  if(S.view==='staff'&&_pplOn('titles')&&!_deferWhileTyping('community'))renderCommunity(); // nor over an open title form (app-15#1)
 }
 // Each member's step: the path title held and not ended. A device still holding two takes the one given last.
 function _hpStepMap(){

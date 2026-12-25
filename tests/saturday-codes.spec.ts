@@ -778,6 +778,7 @@ test.describe('@staff:bookings Saturday ride codes: when a code closes', () => {
     expect(writes[2].url).toContain('saturday_codes?on_conflict=code'); // already added: over itself, not refused as a double
     // CLUB was removed on another device: nothing is made again under its name, the rest of the dialog stays
     await page.route(/\/rest\/v1\/saturday_codes\?.*code=eq\.CLUB/, (r) => (r.request().method() === 'PATCH' ? r.fulfill({ status: 200, headers: cors, body: '[]' }) : r.fallback()));
+    await page.route(/\/rest\/v1\/saturday_codes\?select=code$/, (r) => (r.request().method() === 'GET' ? r.fulfill({ status: 200, headers: cors, body: JSON.stringify([{ code: 'IMC' }, { code: 'EARLY' }, { code: 'ENDS' }]) }) : r.fallback()));
     dlg = await open(page, true);
     await dlg.locator('.satc-row[data-code="CLUB"] input[id^="satc-ln-"]').fill('Club two');
     await dlg.locator('.satc-row[data-code="ENDS"] input[id^="satc-ln-"]').fill('Campaign two');
@@ -789,6 +790,30 @@ test.describe('@staff:bookings Saturday ride codes: when a code closes', () => {
     await expect(dlg).toHaveCount(0);
     expect(writes.at(-1)!.body).toEqual({ name: 'Campaign two' });
   });
+
+  // The database answers an update it turns away with no row and no error: the edit right gone (the codes still read), or the
+  // account's access hours over (nothing reads any more).
+  for (const [why, left] of [['the edit right was taken away', null], ['the access hours ended', []]] as [string, unknown[] | null][]) {
+    test(`a changed code the database turns away stays in the dialog as typed, and the refusal is said: ${why}`, async ({ page }) => {
+      await boot(page, '2099-01-07T12:00:00+03:00');
+      const cors = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+      await page.route(/\/rest\/v1\/saturday_codes\?.*code=eq\./, (r) => (r.request().method() === 'PATCH' ? r.fulfill({ status: 200, headers: cors, body: '[]' }) : r.fallback()));
+      if (left) await page.route(/\/rest\/v1\/saturday_codes\?select=code$/, (r) => (r.request().method() === 'GET' ? r.fulfill({ status: 200, headers: cors, body: JSON.stringify(left) }) : r.fallback()));
+      const writes = watch(page);
+      const dlg = await open(page, true);
+      const places = dlg.locator('.satc-row[data-code="IMC"] input[id^="satc-lp-"]');
+      await places.fill('35');
+      await dlg.locator('.satc-save').click();
+      await expect(page.locator('#err-bar-el')).toContainText(await page.evaluate(`t('errWritePerm')`) as string);
+      await expect(page.locator('.toast').filter({ hasText: 'just changed on another device' })).toHaveCount(0);
+      await expect(places).toHaveValue('35');
+      await page.evaluate(`closeErrorBar()`);
+      await dlg.locator('.satc-save').click(); // still to be saved: sent again, not closed as if done
+      await expect.poll(() => writes.length).toBe(2);
+      expect(writes[1].body).toEqual({ places: 35 });
+      await expect(places).toHaveValue('35');
+    });
+  }
 
   test('the words are in Arabic too, and the day and hour follow the language', async ({ page }) => {
     await boot(page, '2099-01-07T12:00:00+03:00');

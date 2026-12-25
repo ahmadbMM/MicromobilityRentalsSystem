@@ -372,6 +372,25 @@ test.describe('@staff:community helper path', () => {
     expect(asked).toEqual([]);
   });
 
+  // Full review 2026-12-25 (app-15#1): the days answer a moment after the titles, and their repaint emptied an open title form.
+  test('helper days that arrive while a title is being edited leave what was typed; Cancel shows them', async ({ page }) => {
+    await staff(page);
+    let go = () => {};
+    const held2 = new Promise<void>((ok) => { go = ok; });
+    await page.route('**/rest/v1/rpc/staff_helper_days', async (r) => { await held2; await r.fallback(); });
+    await page.evaluate(`S._hpDays=undefined;S._ttAt=0`); // the last read is over five minutes old
+    await page.locator('#tab-community [data-title="ttl_cap"]').getByRole('button', { name: 'Edit' }).click();
+    await page.waitForFunction('S._ttAt>0&&!S._ttBusy&&S._hpDaysBusy');
+    await page.locator('#tt-f-name').fill('Captain Two');
+    await page.locator('#tab-community h2').first().click(); // out of the box: the form is still open
+    go();
+    await page.waitForFunction('!S._hpDaysBusy&&!!S._hpDays');
+    await expect(page.locator('#tt-f-name')).toHaveValue('Captain Two');
+    await page.locator('#tab-community .tt-form .btn-secondary').click();
+    await expect(page.locator('#tt-f-name')).toHaveCount(0);
+    await expect(row(page, 'c1')).toContainText('Helper days: 12');
+  });
+
   test('helper days not read: the steps still show and are still set, the rows just say nothing about days', async ({ page }) => {
     await staff(page, { 'rpc:staff_helper_days': { __rpcError: { status: 500, code: 'XX000', message: 'boom' } } });
     await expect(page.locator('#hp-staff [data-hp] strong')).toHaveText(['Lina Haddad']);
