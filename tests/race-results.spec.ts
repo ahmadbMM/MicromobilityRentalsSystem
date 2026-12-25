@@ -1612,6 +1612,27 @@ test.describe('@staff:results results and links', () => {
     await expect(m.locator('.cu-acc-err')).toHaveText('This account already has a result in this contest. Unlink that one first.');
     await expect(r.locator('.rzf-wait')).toContainText('Gigi B'); // it still waits
   });
+  // the review of d3, 2026-12-25: the refusal says to unlink the other row first, so it goes once that is done
+  for (const how of ['its three dots', 'the ticked rows']) {
+    test(`the one-result refusal goes once the other result is unlinked from ${how}`, async ({ page }) => {
+      const db = mgrDb([{ ...L60, customer: 'c9', name: 'Gigi B' }, { id: 50, row: 'p1035', customer: 'c9', name: 'Gigi B', phone: '0555000000', legs: [], status: 'claimed', source: 'claim' }]);
+      await staff(page, db);
+      await page.route(/\/rest\/v1\/rpc\/staff_result_link_save\b/, (r) => r.fulfill({ status: 400, headers: J, body: JSON.stringify({ code: 'P0001', message: 'ONE: This account already has a result in this contest. Unlink that one first.' }) }));
+      await page.locator('#tab-results .rsx-row .rzt-open').click();
+      const m = page.locator('#rsxm'), held = m.locator('.rxm-row[data-row="p1042"]');
+      await m.locator('.rxm-row[data-row="p1035"] .rzf-wait .rxm-ok').click();
+      await expect(m.locator('.cu-acc-err')).toBeVisible();
+      if (how === 'the ticked rows') await held.locator('.rzf-tick').check(); else await held.locator('.rzt-dots').click();
+      const un = how === 'the ticked rows' ? m.locator('.rzf-bun') : page.locator('#confirm-modal .rzp-un');
+      await un.click();
+      await expect(un).toContainText('Tap again to unlink');
+      await expect(m.locator('.cu-acc-err')).toBeVisible(); // nothing is unlinked yet
+      await un.click();
+      await expect.poll(() => db.calls.filter((c) => c.fn === 'staff_result_link_delete').map((c) => c.body.p_id)).toEqual([60]);
+      await expect(held.locator('.rxm-acc')).toHaveCount(0);
+      await expect(m.locator('.cu-acc-err')).toHaveCount(0);
+    });
+  }
 
   test('all the sure proposals at once; a declined ask', async ({ page }) => {
     const db = mgrDb([{ id: 50, row: 'p1127', customer: 'c3', name: 'Someone Else', legs: ['run'], status: 'claimed', source: 'claim' }]);

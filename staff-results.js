@@ -1152,7 +1152,7 @@ async function _rzBulk(what) {
       for (const a of res) { if (a && a.error) bad = bad || a; else n++; }
     }
     if (bad) { const w = _rxD().werr; if (w) w(bad, 'result unlink'); }
-    M.working = false; if (n) _rxSay(_rxT('unlinkedN', n));
+    M.working = false; if (n) { M.err = ''; _rxSay(_rxT('unlinkedN', n)); }
   } else {
     const custs = [...new Set(tl.map((l) => String(l.customer)))], ok = await _rzBadgeSet(M.badge, custs, what === 'give');
     if (_rxM() !== M) return; M.working = false;
@@ -1282,7 +1282,7 @@ function _rzPopGo(what) {
   else if (what === 'rider' && x) { const f = _rxD().view; if (f) f(R.rid, { ...x.post, detailed: true, detail: x.big ? x.post.detail : x.d, mine: null, photo_url: null }, R.row); }
   else if (what === 'editrow') { if (here) { const i = M.d.rows.findIndex((r) => r.id === R.row); if (i >= 0) { M.tab = 'edit'; _rxRowEdit(String(i)); } } else _rzOpen(R.rid, R.row, 'edit:' + R.row); }
 }
-async function _rzPopAfter(R) { const M = _rxM(); if (M && M.post && M.id === Number(R.rid)) await _rxLinksLoad(); else _rzReSearch(); }
+async function _rzPopAfter(R) { const M = _rxM(); if (M && M.post && M.id === Number(R.rid)) { M.err = ''; await _rxLinksLoad(); } else _rzReSearch(); } // a refusal above the list was about the links as they were
 async function _rzPopUn() {
   const P = S._rzp; if (!P || !_rxCan() || P.busy) return; const R = P.R;
   if (P.sure !== 'un') { P.sure = 'un'; _rzPopPaint(); return; }
