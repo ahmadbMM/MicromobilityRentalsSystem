@@ -130,9 +130,7 @@ test.describe('@customer:ktri KAUST Triathlon open to everyone', () => {
     await feat.click();
     await expect.poll(() => page.evaluate('S.selSession')).toBe(KT);
     expect(await page.evaluate('window.__opened')).toEqual([]);
-    await expect(page.locator('#tab-register .sess-card')).toHaveCount(1);
-    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
-    await expect.poll(() => page.evaluate('S.regStep')).toBe(2);
+    await expect.poll(() => page.evaluate('S.regStep')).toBe(2); // one date open: the card goes straight to its questions
     await page.locator('#tab-register .kt-race[data-race="oly"]').click();
     await expect(page.locator('#tab-register .kt-know')).not.toContainText('Sharafeyah branch');
     await page.locator('#tab-register .kt-bk[data-bike="rent"]').click();
