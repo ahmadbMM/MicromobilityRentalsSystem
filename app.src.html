@@ -11847,6 +11847,13 @@ function _on_showCommMembersModal_3(event,el){el.style.color='var(--muted)'}
 // "only include a button called Apply for MicroMobility's Community Membership, remove the insta and whatsapp number there"),
 // which skips the application's account step. An account whose application waits is told so and opens it instead.
 // The part comes with Home; f runs once it is here, and nothing is said when it cannot come.
+// The pop-ups a rider is likely to open next, a date's Details and a badge's: their parts are fetched once the page is quiet, so
+// the tap finds them here (2026-12-25). One that did not come is asked for again as Home or the booking page is next opened.
+let _rpIdle=false;
+function _idleParts(){
+  if(_rpIdle||typeof _loadRiderPart!=='function')return;_rpIdle=true;
+  (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>Promise.all([_loadRiderPart('info'),_loadRiderPart('badges')]).catch(()=>{_rpIdle=false;}),{timeout:4000});
+}
 function _lkPart(f){if(typeof _loadRiderPart==='function')_loadRiderPart('locked').then(()=>{S._lkOn=1;if(f)f();}).catch(()=>{});}
 // Has this account an application waiting (customer_community_me)? Asked once when Home finds the rider is not a member
 // (once), and again by the pop-up when a "no" is a minute old or a "yes" ten. A failed read keeps the last answer.
@@ -20892,7 +20899,7 @@ function renderLandingAvail(){
         <div class="hx-xs" role="list" aria-labelledby="hx-xp-h">${_hxRowsHtml(rows)}</div>${tiles.length?`<div class="landing-events-grid hx-evs">${tiles.join('')}</div>`:''}</div>`:_skelHtml(3,'lq-skel-lec')}
         <section class="hx-fy" aria-labelledby="hx-fy-h"><h2 class="landing-events-title" id="hx-fy-h">${t('landFy')}</h2>
           <div class="hx-fy-row" id="hx-fy-row" tabindex="0" role="group" aria-labelledby="hx-fy-h">${_mchCardHtml()}${_svyCardHtml()}${ok?`${_frLandHtml(cust)}${_featLand(bu).map(_featCardHtml).join('')}`:''}</div></section></div>`;
-      _hxKeep(cust);if(ok)_lkPart();
+      _hxKeep(cust);if(ok){_lkPart();_idleParts();}
     }
     _lqNightWatch();_t1Watch();
   }
@@ -21222,7 +21229,7 @@ function goCustomer(tab){
     _pushNav();
     return;
   }
-  prefillFromAccount();
+  prefillFromAccount();_idleParts();
   if(!(S.inventory&&S.inventory.length))_optionalFetch().then(()=>{if(S.view==='customer'&&S.custTab==='register')renderRegister();}).catch(()=>{}); // skipped at boot while signed out
   S.custTab=tab||'register';
   showView('customer');
@@ -22178,7 +22185,7 @@ async function _plsBadge(c,slug){
 async function _plsCheer(){
   const c=S.loggedIn,p=S._pls;
   if(!c||!p||p.id!==c.id||!p.d||!p.d.member||S._plsCheering||_plsHeld())return;
-  const fresh=(p.d.fresh||[]).filter(x=>x&&x.slug&&!(p.seen&&p.seen.has(x.slug)));if(!fresh.length)return;
+  const fresh=(p.d.fresh||[]).filter(x=>x&&x.slug&&!(p.seen&&p.seen.has(x.slug)));if(!fresh.length||!_bdgHere(_plsCheer))return;
   S._plsCheering=true;
   try{
     const top=fresh[fresh.length-1].slug;
@@ -31819,7 +31826,10 @@ const BD_SYS={recruiter:['people','green','bdRecruiter'],recruiter_3:['people','
 function _bdgName(b){const s=b&&b.system&&BD_SYS[b.slug];return s?t(s[2]):String((b&&((S.lang==='ar'&&b.name_ar)||b.name))||'');}
 function _bdgDesc(b){const s=b&&b.system&&BD_SYS[b.slug];return s?t(s[2]+'D'):String((b&&((S.lang==='ar'&&b.description_ar)||b.description))||'');}
 // What an app badge means, a line more than how it is earned (key+'A', the owner 2026-09-29).
-function _bdgAbout(b){const s=b&&b.system&&BD_SYS[b.slug];return s?t(s[2]+'A'):'';}
+// The words ride with the badge pop-up's part (RIDER_PARTS.badges): without them there is no line, never the bare key.
+function _bdgAbout(b){const s=b&&b.system&&BD_SYS[b.slug],k=s?s[2]+'A':'',x=k&&t(k);return x===k?'':x;}
+// Is the badge pop-up's part here? If not it is fetched and f runs then: a pop-up that opens by itself is marked seen only once it can open.
+function _bdgHere(f){if(typeof _rpGot==='undefined'||_rpGot['badges.js'])return true;_loadRiderPart('badges').then(f).catch(()=>{});return false;}
 // An app badge is drawn in the app's colour (Race Ready is 'special', which the table cannot hold).
 function _bdgCol(b){const s=b&&b.system&&BD_SYS[b.slug];return s?s[1]:(b&&b.color);}
 function _bdgSpCls(b){const c=_bdgCol(b);return BDG_SPECIAL[c]?' special sp-'+c:'';}
@@ -32592,7 +32602,7 @@ function _bdgCelebrate(){
   const at=g=>Date.parse(g&&g.at)||0,top=_bdgMineList(cust).filter(g=>(S._plsOff||!_hubBdg(g&&g.slug))&&!_rslMedal(g&&g.slug)).reduce((a,g)=>at(g)>at(a)?g:a,null); // Community badges are the pulse's (R1), seen on the server
   if(!top||!_bdgFresh(top.at))return;
   const k='cq_bdg_seen_'+cust.id;
-  try{if(at(top)<=(+localStorage.getItem(k)||0))return;localStorage.setItem(k,String(at(top)));}catch(_){return;}
+  try{if(at(top)<=(+localStorage.getItem(k)||0)||!_bdgHere(_bdgCelebrate))return;localStorage.setItem(k,String(at(top)));}catch(_){return;}
   const i=_mrBadgeList(cust).findIndex(x=>x.g===top||(x.lv&&x.lv.some(y=>y.g===top)));
   if(i>=0)_mrBadgeInfo(i,true);
 }
@@ -32613,7 +32623,7 @@ function _bdgProfCheer(){
     if(_rslMedal(slug))continue;
     const i=L.findIndex(x=>x.b.slug===slug&&x.on&&!x.g);if(i<0||!fresh(L[i],slug))continue;
     const k=BDG_CHEER[slug]+cust.id;
-    try{if(localStorage.getItem(k))continue;localStorage.setItem(k,'1');if(slug in BDG_REC_N)localStorage.setItem(kn,String(n));}catch(_){return;}
+    try{if(localStorage.getItem(k))continue;if(!_bdgHere(_bdgProfCheer))return;localStorage.setItem(k,'1');if(slug in BDG_REC_N)localStorage.setItem(kn,String(n));}catch(_){return;}
     if(slug==='complete_profile')S._bdgProfNew=null;
     _mrBadgeInfo(i,true);return;
   }

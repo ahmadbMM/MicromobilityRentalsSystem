@@ -13,7 +13,7 @@ import CleanCSS from 'clean-css';
 import { lazyModules, shipModule } from './cut-words.mjs';
 import {
   splitStaff, freeNames, resolveIncludes, mainScript, staffOnlyLangKeys, partLangKeys, customerCss, gateHover, splitSections,
-  RIDER_PARTS, riderLoader, riderEntries, riderSkinCss, riderPartLangKeys,
+  RIDER_PARTS, riderLoader, riderEntries, riderSkinCss, riderPartLangKeys, langKeyParts, namesKey,
   checkHandlerNames, formatHandlerOffenders, checkBareWrites, formatBareWrites, checkSizeBudget, gzipBytes,
   checkCustomerColors, checkKindContrast, checkNoEmoji, includedFiles, checkPhoneRulesVersion, checkFieldNames, formatFieldNames,
 } from './split-staff.mjs';
@@ -336,9 +336,9 @@ const custNoLang = custHtml.slice(0, custLangSpan.start) + custHtml.slice(custLa
 const allKeySet = new Set(allKeys);
 const riderSideKeys = [...new Set([...custSideText.matchAll(/['"`]([A-Za-z_]\w*)['"`]/g)].map((m) => m[1]).filter((k) => allKeySet.has(k)))].map((k) => `'${k}'`).join('\n');
 const staffKeys = staffOnlyLangKeys(allKeys, custNoLang + '\n' + riderPartsText + '\n' + riderSideKeys, split.staff); // a rider part's words are the customer's
-// A rider part's English rides in its own file when nothing else can ask for the key (riderPartLangKeys); the other
-// languages keep it in lang/<code>.json, so a part never waits on a second file.
-const riderKeyHome = riderPartLangKeys(allKeys.filter((k) => !staffKeys.has(k)), custNoLang + '\n' + split.staff + '\n' + sideText, riderSplit.parts);
+// A rider part's English rides in its own file when nothing else on a rider's page can ask for the key (riderPartLangKeys);
+// the other languages keep it in lang/<code>.json, so a part never waits on a second file.
+const riderKeyHome = riderPartLangKeys(allKeys.filter((k) => !staffKeys.has(k)), custNoLang + '\n' + sideText, riderSplit.parts);
 const riderKeys = new Set(Object.values(riderKeyHome).flatMap((x) => [...x]));
 const langPart = (o, staff) => Object.fromEntries(Object.entries(o).filter(([k]) => staffKeys.has(k) === staff));
 custHtml = custHtml.slice(0, custLangSpan.start) + langText(Object.fromEntries(Object.entries(langPart(LANG_ALL[INLINE_LANG], false)).filter(([k]) => !riderKeys.has(k)))) + custHtml.slice(custLangSpan.end);
@@ -347,6 +347,11 @@ custHtml = custHtml.slice(0, custLangSpan.start) + langText(Object.fromEntries(O
 // its own file (English) and in lang/staff-<part>-<code>.json (the other languages, fetched with the part).
 const sections = splitSections(split.staff);
 const keyHome = partLangKeys(staffKeys, sections.core, sections.parts);
+// A word a rider part took out of app.js that the staff half says too: its English goes to the staff file that says it as
+// well (2026-12-25; it stayed in every rider's app.js before). The other languages have it in lang/<code>.json, which a staff device reads.
+const staffNames = langKeyParts(split.staff);
+const sharedKeys = partLangKeys(new Set([...riderKeys].filter((k) => namesKey(staffNames, k))), sections.core, sections.parts);
+const both = (a, b) => new Set([...a, ...b]);
 const pick = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => keys.has(k)));
 // A function, not a replacement string: a string there reads "$&", "$'" or "$$" in a staff string as a
 // pattern, and would write that string into staff.js changed (2026-10-07).
@@ -355,8 +360,8 @@ const withEn = (code, keys, what) => {
   if (!out.includes('Object.assign(LANG.en,')) throw new Error(`build: the staff English strings were not written into ${what}`);
   return out;
 };
-sections.core = withEn(sections.core, keyHome.core, 'the desk core');
-for (const n of Object.keys(sections.parts)) if (keyHome.parts[n].size) sections.parts[n] = withEn(sections.parts[n], keyHome.parts[n], `staff part ${n}`);
+sections.core = withEn(sections.core, both(keyHome.core, sharedKeys.core), 'the desk core');
+for (const n of Object.keys(sections.parts)) { const ks = both(keyHome.parts[n], sharedKeys.parts[n]); if (ks.size) sections.parts[n] = withEn(sections.parts[n], ks, `staff part ${n}`); }
 for (const n of Object.keys(riderSplit.parts)) if (riderKeyHome[n].size) riderSplit.parts[n] = withEn(riderSplit.parts[n], riderKeyHome[n], `rider part ${n}`);
 const langDir = new URL('../lang/', import.meta.url);
 await mkdir(langDir, { recursive: true });

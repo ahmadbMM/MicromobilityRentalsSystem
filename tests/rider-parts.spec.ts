@@ -32,7 +32,7 @@ test.describe('@customer:parts the rider parts', () => {
   test('the build cut the events and the privacy notice out of app.js, and named every part in the worker and the page', () => {
     const app = read('app.js'), sw = read('service-worker.js');
     const v = JSON.parse(/RIDER_PARTS_V=(\{[^}]*\})/.exec(app)![1]) as Record<string, [string, string]>;
-    expect(Object.keys(v).sort()).toEqual(['appfix', 'arrive', 'attend', 'blood', 'ktbus', 'ktri', 'locked', 'mates', 'more', 'place', 'privacy', 'race', 'ride', 'riders', 'runher', 'selfci', 'signin', 'snd', 'waits', 'wide']);
+    expect(Object.keys(v).sort()).toEqual(['appfix', 'arrive', 'attend', 'badges', 'blood', 'info', 'ktbus', 'ktri', 'locked', 'mates', 'more', 'place', 'privacy', 'race', 'ride', 'riders', 'runher', 'selfci', 'signin', 'snd', 'waits', 'wide']);
     const files = readdirSync('rider-parts').sort();
     const named = Object.entries(v).flatMap(([n, [js, css]]) => [js ? `${n}.js` : '', css ? `${n}.css` : '']).filter(Boolean).sort();
     expect(files).toEqual(named);
@@ -86,7 +86,7 @@ test.describe('@customer:parts the rider parts', () => {
     await page.evaluate('goLanding()');
     // the card is the core's: it shows with no part
     await expect(page.locator('.bld-card')).toBeVisible();
-    const mine = () => asked.filter((x) => !/\/(riders|locked)\.(js|css)$/.test(x)).sort(); // Home's own card and the steps' rows fetch theirs
+    const mine = () => asked.filter((x) => !/\/(riders|locked|info|badges)\.(js|css)$/.test(x)).sort(); // Home's own card and the steps' rows fetch theirs, and the pop-ups likely next come when the page is quiet
     expect(mine()).toEqual([]);
     await page.locator('.bld-card').click();
     await expect(page.locator('body')).toHaveClass(/bld-skin/);
@@ -103,6 +103,81 @@ test.describe('@customer:parts the rider parts', () => {
     await expect(page.locator('#bld-next')).toBeVisible();
     expect(asked.filter((p) => p === '/rider-parts/blood.js').length).toBe(1);
     expect(asked.some((p) => /race|ktri|ktbus|privacy/.test(p))).toBe(false);
+  });
+
+  // Details and a badge's pop-up (2026-12-25): cold code out of app.js, on the phone before the tap that needs them.
+  const NIGHT = '2099-11-06';
+  const night = { id: NIGHT, session_date: NIGHT, day: 'Friday', status: 'open', capacity: 40, spots: 40, created_at: 1, location: 'JCC', bike_slots: '{"_time":"21:00 - 23:00","_total":40}' };
+  const GIVEN = { slug: 'spirit', icon: 'heart', color: 'red', name: 'Race Spirit', system: true, at: new Date(Date.now() - 36e5).toISOString() };
+  async function home(page: Page, fx: Record<string, unknown> = {}) {
+    await stubSupabase(page, { ...custFx(), sessions: [night], ...fx });
+    await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', email: 'sara@example.com', birth_date: '1995-05-05' });
+    await page.goto('/');
+    await waitForSb(page);
+  }
+  const details = (page: Page) => page.locator('#bike-info-modal .ev-info');
+  test('Details and the badge pop-up come once Home is quiet, and Details then opens with no request', async ({ page }) => {
+    const asked = await onDemand(page);
+    await home(page);
+    await expect.poll(() => asked.filter((x) => /\/(info|badges)\.js$/.test(x)).sort()).toEqual(['/rider-parts/badges.js', '/rider-parts/info.js']);
+    await page.waitForFunction(`typeof _infoFacts==='function'`);
+    const n = asked.length;
+    await page.locator('.osd-hero-w .hx-i').click();
+    await expect(details(page).locator('#ev-info-title')).toBeVisible();
+    await expect(details(page).locator('.ev-info-facts dt').first()).toBeVisible();
+    expect(await details(page).innerText()).not.toMatch(/\binfo[A-Z]\w+/); // no word left behind as its key
+    expect(asked.length).toBe(n);
+    await page.keyboard.press('Escape');
+    await expect(details(page)).toHaveCount(0);
+  });
+
+  test('Details tapped before its part is here opens when it lands; one that cannot come is said, holds nothing and is asked for again', async ({ page }) => {
+    const asked = await onDemand(page);
+    let mode = 'hold', release: () => void = () => {};
+    const held = new Promise<void>((r) => { release = r; });
+    await page.route('**/rider-parts/info.js*', async (route) => { if (mode === 'fail') return route.abort(); await held; await route.continue(); });
+    mode = 'fail';
+    await home(page);
+    await expect.poll(() => asked.filter((x) => x === '/rider-parts/info.js').length).toBeGreaterThan(0);
+    await expect(page.locator('#toast-container .toast')).toHaveCount(0); // fetched ahead: a miss is not said
+    await page.locator('.osd-hero-w .hx-i').click();
+    await expect(page.locator('#toast-container .toast').first()).toBeVisible();
+    await expect(details(page)).toHaveCount(0);
+    expect(await page.evaluate('!!S._info')).toBe(false);
+    mode = 'hold';
+    await page.locator('.osd-hero-w .hx-i').click();
+    await page.waitForTimeout(150);
+    await expect(details(page)).toHaveCount(0);
+    release();
+    await expect(details(page).locator('#ev-info-title')).toBeVisible();
+  });
+
+  test('a new badge whose pop-up cannot come is not marked seen; it opens once the part is here, with what the badge means', async ({ page }) => {
+    await onDemand(page);
+    let fail = true;
+    await page.route('**/rider-parts/badges.js*', async (route) => { if (fail) await route.abort(); else await route.continue(); });
+    await home(page, { 'rpc:customer_my_badges': [GIVEN] });
+    await page.evaluate(`goCustomer('account')`);
+    await page.waitForFunction(`S._bdgMine&&S._bdgMine.ok`);
+    await page.evaluate('_bdgCelebrate()');
+    await page.waitForTimeout(200);
+    await expect(page.locator('#badge-pop')).toHaveCount(0);
+    expect(await page.evaluate(`localStorage.getItem('cq_bdg_seen_c1')`)).toBeNull();
+    expect(await page.evaluate(`_bdgAbout({system:true,slug:'spirit'})`)).toBe(''); // never the bare key
+    fail = false;
+    await page.evaluate('_bdgCelebrate()');
+    await expect(page.locator('#badge-pop .badge-pop-nm')).toHaveText('Race Spirit');
+    await expect(page.locator('#badge-pop .badge-pop-about')).not.toHaveText(/^bdg\w+$/);
+    expect(await page.evaluate(`+localStorage.getItem('cq_bdg_seen_c1')`)).toBeGreaterThan(0);
+  });
+
+  test("the words only a part or the staff screens say are out of app.js, and the staff half carries the ones it says too", () => {
+    const app = read('app.js'), has = (text: string, k: string) => new RegExp(`[{,]"?${k}"?:"`).test(text);
+    for (const k of ['depHeldLine', 'filterRejected', 'groupEditTitle', 'toastToWaitlist', 'bdgSpiritA', 'vlAgeTitle', 'infoDtJcc']) expect(has(app, k), k).toBe(false);
+    expect(has(read('rider-parts/badges.js'), 'bdgSpiritA')).toBe(true);
+    expect(has(read('rider-parts/info.js'), 'infoDtJcc')).toBe(true);
+    const staff = [read('staff.js'), ...readdirSync('staff-parts').map((f) => read(`staff-parts/${f}`))];
+    for (const k of ['depHeldLine', 'filterRejected', 'vlTeamLabel', 'ktErrFull']) expect(staff.some((x) => has(x, k)), k).toBe(true); // the last two a rider part says as well
   });
 
   test('a part that cannot be fetched says so where the rider tapped, and the next tap asks again', async ({ page }) => {

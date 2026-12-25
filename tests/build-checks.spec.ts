@@ -21,7 +21,7 @@ type Offender = { name: string; line: number; how: string; why: string; text: st
 type WriteSite = { table: string; op: string; line: number; text: string; via?: string };
 type Checks = {
   STAFF_ENTRY: string[];
-  SIZE_BUDGET_DEFAULT_KB: { customer: number; staff: number; rider: number };
+  SIZE_BUDGET_DEFAULT_KB: { customer: number; staff: number; core: number; rider: number };
   FIRE_AND_FORGET: string;
   resolveIncludes(text: string, root?: URL): Promise<string>;
   globalFunctionNames(html: string): Set<string>;
@@ -363,7 +363,8 @@ test.describe('@build build checks', () => {
   test('the customer half\'s budget is not raised again', async () => {
     const { SIZE_BUDGET_DEFAULT_KB } = await load();
     expect(SIZE_BUDGET_DEFAULT_KB.customer).toBeLessThanOrEqual(416); // 404 when frozen; 414 since the fix round of 2026-12-24 was merged with main's 406; 416 since it was merged again on 2026-12-25 with main's Riyadh Marathon race and featured survey
-    expect(SIZE_BUDGET_DEFAULT_KB.rider).toBeGreaterThan(0);
+    // the others are the size measured on 2026-12-25 and 1.5 %: raised on purpose, here and in scripts/split-staff.mjs together
+    expect(SIZE_BUDGET_DEFAULT_KB).toEqual({ customer: SIZE_BUDGET_DEFAULT_KB.customer, staff: 1754, core: 463, rider: 629 });
   });
 
   test('the budget is read from the environment and says what is over', async () => {

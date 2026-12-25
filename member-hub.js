@@ -23,7 +23,7 @@
 // corner of the page"), no longer a card in the Club part.
 /* global S, sb, esc, _on, getSession, _cssv, shortDate, t, _cuIc, sessionTime, _dayWord, _evName, _evOf, _evKindName, allSessions,
    _isCommunity, _sessPastDay, _sessEnded, _bwOpen, _sessFull, _sgOk, _sgChip, _myRideGroups, _sessGet, getQueue, setCustTab, _locale, _dtf,
-   _mrBadgeList, _mrBadgeInfo, _rideKind, _skelHtml, _bdgMedal, toast, selectEvent, _nightPick, _bookingAhead, _ptnAll,
+   _mrBadgeList, _mrBadgeInfo, _bdgHere, _rideKind, _skelHtml, _bdgMedal, toast, selectEvent, _nightPick, _bookingAhead, _ptnAll,
    _arHold, _isApprovalRide, _commPublished, _needsBike, _typeClosed, _mfMarkHtml, todayStr,
    NATIONALITIES, nationalityLabel, _natFor, _selOnce, askConfirm, closeConfirm, _EL, _EV, _sbCooling, _chtFabPaint, goLanding,
    _gateSignedOut, _loadErr, _qGet, _wlKey */
@@ -217,6 +217,7 @@ async function _hubCheer(slugs) {
   // Marked seen only when it opens here: a member who left the tab while this read, or another pop-up already up, leaves
   // it unseen, so Account's own pop (_bdgCelebrate, within its three days) still shows it. It was marked first and lost.
   if (S.custTab !== 'members' || document.getElementById('badge-pop')) return;
+  if (!_bdgHere(() => _hubCheer(slugs))) return; // the pop-up's part is on its way: once more when it is here
   const top = slugs[slugs.length - 1], g = r.data.find((x) => x && x.slug === top);
   const L = _mrBadgeList(c), i = L.findIndex((x) => (x.b && x.b.slug === top) || (x.lv && x.lv.some((y) => y.b && y.b.slug === top)));
   if (i < 0) return;
