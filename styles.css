@@ -20384,6 +20384,13 @@ html:is(:lang(ar),:lang(ur),:lang(hi),:lang(ne),:lang(bn)) body :not(input){lett
    height, so a one-line label keeps its size. */
 html:is(:lang(ar),:lang(ur)) body :is(.btn-primary,.btn-secondary,.btn-sm,.tab-btn,.page-title,.form-title,.modal-title,.q-lc-btn,.stat-chip,.filter-pill,.pay-toggle,.view-toggle-btn,.ticket-value,.status-badge,.cust-bnav-btn span){line-height:1.5!important;}
 html:is(:lang(hi),:lang(ne),:lang(bn)) body :is(.btn-primary,.btn-secondary,.btn-sm,.tab-btn,.page-title,.form-title,.modal-title,.q-lc-btn,.stat-chip,.filter-pill,.pay-toggle,.view-toggle-btn,.ticket-value,.status-badge,.cust-bnav-btn span){line-height:1.45!important;}
+/* Urdu in Nastaliq (26 December 2026): what a rider reads - titles, sentences, lists - is set in the hanging hand Urdu
+   is written in, with the taller lines its slant needs. Buttons, tabs, fields, chips, tables and the ticket's codes stay
+   IBM Plex Sans Arabic, where a tall line would push the words out of their box; so do the staff pages. */
+html[lang="ur"] body:not(.view-staff){--font-ur:'Noto Nastaliq Urdu','IBM Plex Sans Arabic','Rubik',serif;}
+html[lang="ur"] body:not(.view-staff) :is(#_x,*):is(h1,h2,h3,h4,p,.page-title,.form-title,.modal-title,.landing-main-title,.lec-title,.auth-title):not(:is(button,nav,table,.ticket-card,.toast) *){font-family:var(--font-ur);font-style:normal;}
+html[lang="ur"] body:not(.view-staff) :is(#_x,*):is(h1,h2,h3,h4,.page-title,.form-title,.modal-title,.landing-main-title,.lec-title,.auth-title):not(:is(button,nav,table,.ticket-card,.toast) *){line-height:1.95!important;overflow:visible;}
+html[lang="ur"] body:not(.view-staff) :is(#_x,*):is(p,.page-sub,.modal-sub,.auth-sub,.empty-state,.mm-waiver-text,.lec-about):not(:is(button,nav,table,.ticket-card,.toast) *){font-family:var(--font-ur);line-height:2.1;}
 /* The rider's tab bar (five tabs since Results, 2026-12-08): a minimum height, not a fixed one, and a label too long
    for its tab goes onto a second line instead of running under its neighbour. */
 html body:not(.view-staff) .cust-bnav-btn{height:auto;}

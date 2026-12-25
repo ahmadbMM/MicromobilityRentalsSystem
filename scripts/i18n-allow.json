@@ -1,0 +1,40 @@
+{
+  "oneForm": [
+    "acLapMeta", "acLapTot", "acMembersN", "acRepCounts", "acRxPrev", "acRxRamDays", "acRxVols", "acUpdConfirm", "acVotesN", "acrLastDays",
+    "acrNatNote", "acrPctAll", "amDelOverN", "amHolders", "amPts", "anAnomalyDown", "anAnomalyUp", "anFcBasis", "anFcOccSub", "anInsightPeakTime",
+    "anOfAttempts", "anPieces", "anRetElig", "anRetWindow", "anRidesShortN", "anUpLine", "ansDone", "ansErrName", "apHSentN", "arAgo", "arEvery",
+    "arOverN", "askNeedOpts", "askPts", "askQDelAsk", "askReachOf", "askSecs", "attnDue", "attnDueDays", "bdCalendarDone", "bdDaysAgo", "bdInDays",
+    "bdWkN", "bdgRideDone", "bdgRideGo", "bdrBulkGive", "bdrBulkNo", "bikesFreeNow", "bkImportDone", "bkImportGo", "bmvGoP", "bmvGoR", "bprNSess",
+    "caAgeYears", "caBkFew", "caBkFixTitle", "caBkInviteTitle", "caBkMsgsTitle", "caBulkApproveQ", "caBulkRejectQ", "caSentTimes", "cancelPartyNote",
+    "cancelPartyNoteSess", "catCatModels", "cfnDays", "coXAskBody", "coXAskBodyNc", "commToNext", "csvNewestOnly", "custFlagFields", "dashOfPlaces",
+    "eqnGroup", "errGroupCap", "errGroupCapSess", "fillPreview", "fixDlgSub", "frEndsIn", "hpLevel", "ibgReplaceBody", "ibgUnlinkBody", "igAvgOf",
+    "igFollowers", "igTotOf", "jccCapNote", "joinAmany", "lkRpDays", "lkSwept", "lkUnitsAdded", "lkUnitsCount", "logCsvExport", "mksSeLong", "mrDurN",
+    "mrDurX", "mrbCopied", "mwPartyMovedToast", "mwRemovePartyBody", "mwRidersN", "n6bCoUnsent", "n6cFtDays", "n6cPrepHelp", "n6qAskDone",
+    "n6qAskStopped", "n6qDaysAgo", "n6qDaysLeft", "n6qRidesN", "n6qSegNoteDone", "n6qSegNoteQ", "n6qSegWalDone", "n6qSegWalFail", "n6qSegWalGo",
+    "n6qSegWalQ", "n6qStrikesLine", "n6qWaited", "n6rGoLine", "n6rLeadMsg", "n6rMoveRiders", "n6rOverBy", "n6sClashBikes", "n6sClashGap",
+    "n6sClashTime", "n6sCopied", "n6sCopyPlus", "n6sCopyTitle", "n6sDelAsk", "n6sDeleted", "n6sEditSkipped", "n6sEditTitle", "n6sEdited",
+    "natNewCount", "noBikesForType", "nsAskWl", "nsrFree", "ntNoWv", "ntOwed", "ntStoArr", "ntStoQt", "ntTsm", "ntiDbd", "ntiGoNoGo", "ntiMkHeld",
+    "ntiMkRep", "ntiOwed", "ntiRemind", "ntiSFull", "opPinLocked", "opPinWrong", "overdueMany", "partyRidersLine", "payOwedBadge", "payXpMonths",
+    "payXpN", "piiRowsN", "pkRemoveAllQ", "plKept", "promoTypeOnlyMsg", "qYCapLine", "qtSinceN", "refRpCheckSub", "refRpDiscTxt", "refRpMoneyTxt",
+    "remSummary", "repeatWeeksOpt", "resultOfRecords", "resultOfRiders", "resultOfSessions", "retPurgeBody", "ridersPartyCount", "ridersResub",
+    "rimSum", "rpFiltered", "rpRows", "rpShown", "rrLog", "rsSplitMoved", "rscPresMany", "rsxFinN", "rsxRowsN", "scanExpressParty",
+    "scanExpressPartyNc", "segBadgeGiven", "segBadgeQ", "segMsgLog", "segMsgStart", "segTagAddQ", "segTagAdded", "segTagTakeQ", "segTagTaken",
+    "segTitle", "sfsRepN", "sgtWhyIg", "smBulkClose", "smDayN", "spAnMembersN", "spAnOfAccounts", "spAnOfMembers", "spcCatDelN", "spcCatDeleted",
+    "spcLastDays", "spsBkDelQ", "spsBkSchedClrQ", "spsBulkDone", "spsImpDone", "spsImpErrs", "spsImpFile", "spsImpGo", "spsImpKept", "spsRcvDone",
+    "sr2FinishN", "sr2NoShowAsk", "sr2Places", "sr2PlacesN", "sr2Rides", "sr3pAsk", "sr3pBalTxt", "sr3pOver", "sr3wCxN", "sr3wMvN", "srrShow",
+    "ssBAsk", "ssBDone", "ssBUndo", "stoBulkDone", "stoDaysN", "stoImgMax", "stoWaitBadge", "svcDays", "svcEveryDays", "svcEveryN", "svsClearBody",
+    "svsFewLine", "svsNAns", "svsSmallTip", "svsTRateSub", "svsWarnB", "svyMeta", "tcapOver", "toastRecurringCreated", "unsentTitle", "vlReps",
+    "vndConfirmBody", "vndConfirmOthers", "vndEveryN", "vndNCompeting", "vndOpenedToast", "vndOver", "vndRgSees", "vndTierUsed", "webErrLong",
+    "wlFareDiffQ", "wloHintClaim", "wloPushBody", "wsBulkAssign", "wsBulkClose", "zbNOpps", "zdUndoAwardQ", "zvAllCount", "zvPplLine", "zvWaitD",
+    "zwAnNoShowSub", "zwSessGiven"
+  ],
+  "same": [
+    "es/pt:amfSortCountry", "es/pt:anRfmTitle", "es/pt:bizVatNo", "es/pt:bkExportedToast", "es/pt:colBookingNo", "es/pt:cxrNone", "es/pt:fixDupDone",
+    "es/pt:groupEditTitle", "es/pt:jvMyHours", "es/pt:ktRacesV", "es/pt:n6rGoLog", "es/pt:pckPlaceSet", "es/pt:publishedToast", "es/pt:rcVatNo",
+    "es/pt:spsVarBarcode", "es/pt:vndLblModes", "es/pt:vndLblOfferAr", "fr/es:bdgSplash", "hi/ne:acrBdRides", "hi/ne:anApprovedAvg", "hi/ne:anWsAvg",
+    "hi/ne:appleLinkedLbl", "hi/ne:askHelpAr", "hi/ne:askPerPerson", "hi/ne:caSortName", "hi/ne:colCheckedIn", "hi/ne:costPerRide",
+    "hi/ne:custKpiMauMem", "hi/ne:footerCopy", "hi/ne:intRoad", "hi/ne:ktbDocsT", "hi/ne:logAccount", "hi/ne:n6rGoLine", "hi/ne:scbColOther",
+    "hi/ne:spcSeoDescAr", "hi/ne:spcSeoTitleAr", "hi/ne:spsCost", "hi/ne:spsPubAt", "hi/ne:sr2Expect", "hi/ne:sr2MemRode", "hi/ne:srrAvg",
+    "hi/ne:srrFreq", "hi/ne:srrPer", "hi/ne:staffAuthTitle", "hi/ne:tmInvMissAuth", "hi/ne:vndLblLead", "hi/ne:volTitle", "hi/ne:wlCapLabel"
+  ]
+}

@@ -19,10 +19,21 @@
 //     those prefixes are read off the t() calls themselves, plus DYNAMIC_KEYS (scripts/split-staff.mjs) for the few
 //     built away from the call.
 //
+// Counts, copies and the modules (2026-12-26). What parity cannot see, each a FAIL:
+//   - a count in one form: an English "{0} days" outside a plural base (key_one, key_two ... read by _tn()), which gives
+//     Arabic, Urdu and Russian one form for every number. The keys that were so already are in scripts/i18n-allow.json
+//     ("oneForm"): take a key off it when it becomes a base, never add one without a reason.
+//   - a plural base short of a form one of the languages counts in (Intl.PluralRules), or a _tn('base') with no base.
+//   - a text that is another language's, word for word (Hindi in the Nepali pack), or in another language's script.
+//   - the lazy modules' own rows (member-hub.js, rider-results.js ...): one string per language, none empty, the same
+//     fill-ins as the English.
+// An entry of i18n-allow.json that no longer applies fails too, so the lists only shrink.
+//
 // Usage: node scripts/check-i18n.mjs   (exit 1 on any problem)
 import { readFileSync, existsSync } from 'node:fs';
 import * as acorn from 'acorn';
 import { resolveIncludes, mainScript, EMOJI_RE, DYNAMIC_KEYS } from './split-staff.mjs';
+import { ROW_LANGS } from './cut-words.mjs';
 
 const SRC = new URL('../app.src.html', import.meta.url);
 const html = readFileSync(SRC, 'utf8');
@@ -91,7 +102,7 @@ const holes = (v) => (String(v).match(/\{(?:\d+|[A-Za-z_]\w*)\}/g) || []).sort()
 // and each language names the braces in its own words.
 const PROSE_BRACES = new Set(['tplSub']);
 
-let failed = false;
+let failed = false, rowsRead = 0;
 for (const code of codes) {
   if (code === 'en') continue;
   const pack = LANG[code];
@@ -120,6 +131,49 @@ for (const code of codes) {
   // build reads app.src.html only, so a pack carrying either passed both (2026-10-07).
   const emoji = Object.keys(pack).filter((k) => EMOJI_RE.test(String(pack[k]).replace(/[\u2713\u2715\u270E\u2605]/g, '')));
   report('has an emoji in', emoji);
+}
+
+const fail = (what, list, sep = ', ') => {
+  if (!list.length) return;
+  failed = true;
+  console.error(`check-i18n: ${what} (${list.length}): ${list.slice(0, 40).join(sep)}${list.length > 40 ? ', …' : ''}`);
+};
+const ALLOW = JSON.parse(readFileSync(new URL('./i18n-allow.json', import.meta.url), 'utf8'));
+
+// ── Counts ───────────────────────────────────────────────────────────────────────────────────
+const FORM = /_(zero|one|two|few|many|other)$/;
+// Names that only end like a form: a referral's or a survey's "other", an outcome (_t('mrs'+...) and the like).
+const NOT_PLURAL = new Set(['emRel', 'rcxC', 'heard', 'mrs']);
+{
+  // "{0} is", "{0} has": a sentence about {0}, not a count of it.
+  const COUNT = /\{(?:\d+|n)\}\s+(?!(?:is|has|was|does|its|this|as|us|plus|needs|wants|says|asks|gets|goes|starts|ends|opens|closes|comes|leaves|joins|leads|keeps|takes|reads|shows)\b)[a-z]+s\b/i;
+  const oneForm = enKeys.filter((k) => !FORM.test(k) && COUNT.test(en[k]));
+  const known = new Set(ALLOW.oneForm);
+  fail('a count written in one form for every number; make it a plural base (key_zero, _one, _two, _few, _many, _other) read by _tn()', oneForm.filter((k) => !known.has(k)));
+  fail('scripts/i18n-allow.json lists as "oneForm" what is no longer one: take it off', ALLOW.oneForm.filter((k) => !oneForm.includes(k)));
+  const need = new Set(LANGS.flatMap((l) => new Intl.PluralRules(l.locale).resolvedOptions().pluralCategories));
+  const bases = enKeys.filter((k) => k.endsWith('_other')).map((k) => k.slice(0, -6)).filter((b) => !NOT_PLURAL.has(b));
+  fail('a plural base short of a form some language counts in', bases.flatMap((b) => [...need].filter((f) => !(`${b}_${f}` in en)).map((f) => `${b}_${f}`)));
+}
+
+// ── Copies ───────────────────────────────────────────────────────────────────────────────────
+// Short words are often the same in two languages (Hindi and Nepali share hundreds); a sentence is not. Three words are
+// enough between languages of one script, four between the others.
+{
+  const words = (v) => (String(v).match(/[\p{L}\p{M}]+/gu) || []).length;
+  const near = new Set(['ar/ur', 'hi/ne']);
+  const others = codes.filter((c) => c !== 'en');
+  const same = [];
+  for (const k of enKeys) for (let a = 0; a < others.length; a++) for (let b = a + 1; b < others.length; b++) {
+    const x = LANG[others[a]][k], pair = `${others[a]}/${others[b]}`;
+    if (x != null && x === LANG[others[b]][k] && x !== en[k] && words(x) >= (near.has(pair) ? 3 : 4)) same.push(`${pair}:${k}`);
+  }
+  const known = new Set(ALLOW.same);
+  fail('one text in two languages; translate it, or list it under "same" in scripts/i18n-allow.json when both really say it so', same.filter((x) => !known.has(x)));
+  fail('scripts/i18n-allow.json lists as "same" what is no longer: take it off', ALLOW.same.filter((x) => !same.includes(x)));
+  // The danda (U+0964) is Hindi's, Nepali's and Bengali's full stop.
+  const SCRIPTS = [[/[\u0600-\u06FF]/, ['ar', 'ur']], [/[\u0900-\u0963\u0966-\u097F]/, ['hi', 'ne']], [/[\u0980-\u09FF]/, ['bn']], [/[\u3040-\u30FF]/, ['ja']], [/[\u4E00-\u9FFF]/, ['ja', 'zh']], [/[\u0400-\u04FF]/, ['ru']]];
+  for (const code of others) fail(`${code} has letters of another language's script in`, enKeys.filter((k) => k in LANG[code] && SCRIPTS.some(([re, of]) => !of.includes(code) && re.test(LANG[code][k]) && !re.test(en[k]))));
 }
 
 // Two strings are used with their first character stripped by a regex, because the same key
@@ -162,6 +216,7 @@ try {
 const used = new Map(); // key -> number of t('key') calls
 const prefixes = new Map(); // prefix -> how it was built, for the report
 const literals = new Set(); // every string literal in the code
+const counted = new Set(); // every base a _tn('base', n) call names
 let dynamicCalls = 0;
 const useKey = (k) => used.set(k, (used.get(k) || 0) + 1);
 /** Classifies t()'s first argument; false when nothing about the key can be read from it. */
@@ -201,6 +256,7 @@ function readKeyArg(node) {
   if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 't' && node.arguments.length) {
     if (!readKeyArg(node.arguments[0])) dynamicCalls++;
   }
+  if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === '_tn' && node.arguments[0] && typeof node.arguments[0].value === 'string') counted.add(node.arguments[0].value);
   for (const k of Object.keys(node)) {
     if (k === 'type' || k === 'start' || k === 'end') continue;
     const v = node[k];
@@ -284,6 +340,8 @@ function readKeyArg(node) {
   }
 }
 
+fail("_tn() counts with a base that has no key_other in en", [...counted].filter((b) => !(`${b}_other` in en)));
+
 // The hand-written lazy modules shipped beside app.js (member-hub.js, rider-updates.js, ...) call the same global t()
 // (full review 2026-12-22: rider-updates.js asked for 'tabReserve', which exists nowhere, and the Updates page printed
 // it). Their literal t('key') calls, and the values of a key map read through t(map[k]) (INB_TO), must name an `en`
@@ -291,17 +349,32 @@ function readKeyArg(node) {
 {
   const { FILES } = await import('./assemble-dist.mjs');
   const GEN = new Set(['app.js', 'staff.js', 'service-worker.js']);
-  const sideMissing = [];
+  const sideMissing = [], badRows = [];
+  // A row of words: an array holding text in two or more of the scripts below (nothing else in a module does).
+  const ROW_SCRIPTS = [/[\u0600-\u06FF]/, /[\u0900-\u0963\u0966-\u097F]/, /[\u0980-\u09FF]/];
+  const readRow = (f, node) => {
+    const cells = node.elements.map((e) => (e && e.type === 'Literal' && typeof e.value === 'string' ? e.value : null));
+    if (ROW_SCRIPTS.filter((re) => cells.some((c) => c && re.test(c))).length < 2) return;
+    rowsRead++;
+    const at = `${f}:${node.loc.start.line} "${String(cells[0]).slice(0, 40)}"`;
+    if (cells.length !== ROW_LANGS.length) { badRows.push(`${at} has ${cells.length} texts, not ${ROW_LANGS.length} (${ROW_LANGS.join(' ')})`); return; }
+    cells.forEach((c, i) => {
+      if (c === null) badRows.push(`${at} ${ROW_LANGS[i]} is not a plain string`);
+      else if (!c.trim()) badRows.push(`${at} ${ROW_LANGS[i]} is empty`);
+      else if (cells[0] !== null && holes(c) !== holes(cells[0])) badRows.push(`${at} ${ROW_LANGS[i]} has [${holes(c)}], English [${holes(cells[0])}]`);
+    });
+  };
   for (const f of FILES.filter((x) => x.endsWith('.js') && !GEN.has(x))) {
     const file = new URL(`../${f}`, import.meta.url);
     if (!existsSync(file)) continue;
     let tree;
-    try { tree = acorn.parse(readFileSync(file, 'utf8'), { ecmaVersion: 'latest', sourceType: 'script' }); } catch (e) {
+    try { tree = acorn.parse(readFileSync(file, 'utf8'), { ecmaVersion: 'latest', sourceType: 'script', locations: true }); } catch (e) {
       failed = true; console.error(`check-i18n: ${f} does not parse: ${e.message}`); continue;
     }
     let ownT = false;
     const calls = [], maps = new Map(), mapUses = new Set();
     (function walk(node) {
+      if (node.type === 'ArrayExpression' && node.elements.length > 5) readRow(f, node);
       if ((node.type === 'VariableDeclarator' || node.type === 'FunctionDeclaration') && node.id && node.id.type === 'Identifier' && node.id.name === 't') ownT = true;
       if (/Function/.test(node.type) && (node.params || []).some((q) => q.type === 'Identifier' && q.name === 't')) ownT = true;
       if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier' && node.init && node.init.type === 'ObjectExpression') {
@@ -323,6 +396,7 @@ function readKeyArg(node) {
     for (const m of mapUses) for (const k of maps.get(m) || []) calls.push(k);
     for (const k of calls) if (!(k in en)) sideMissing.push(`${k} (${f})`);
   }
+  fail('rows of words in the hand-written modules', badRows, '\n  ');
   if (sideMissing.length) {
     failed = true;
     console.error(`check-i18n: ${sideMissing.length} key(s) the hand-written modules ask t() for are not defined in en (t() would print the key itself): ${[...new Set(sideMissing)].sort().join(', ')}`);
@@ -345,4 +419,4 @@ if (unused.length) {
 }
 
 if (failed) process.exit(1);
-console.log(`check-i18n: OK — ${enKeys.length} keys, parity across ${codes.join('/')}; ${used.size} keys named by t() calls, ${prefixList.length} dynamic prefixes (${prefixList.join(', ')}), ${dynamicCalls} t() calls with a computed key, ${unused.length} unreferenced`);
+console.log(`check-i18n: OK — ${enKeys.length} keys, parity across ${codes.join('/')}; ${used.size} keys named by t() calls, ${prefixList.length} dynamic prefixes (${prefixList.join(', ')}), ${dynamicCalls} t() calls with a computed key, ${rowsRead} rows of words in the modules, ${unused.length} unreferenced`);
