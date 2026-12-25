@@ -281,7 +281,8 @@ test.describe('@staff:sessions Saudi Arabia T100', () => {
     await box.locator('#t1sw-p0').fill('120');
     await box.locator('#t1sw-save').click();
     await page.locator('.btn-primary', { hasText: 'Show it' }).click();
-    await expect.poll(() => sent.length).toBe(4);
+    await expect.poll(() => sent.length).toBe(5); // no 't100.bikes': this database has no such row, so the switch is not offered
+    expect(sent.find((x) => x.key === 't100.train')!.value).toEqual(['swim', 'jcc', 'saturday']);
     expect(sent.find((x) => x.key === 't100.countdown')!.value).toBe(false);
     expect(sent.find((x) => x.key === 't100.on')!.value).toBe(true);
     expect(sent.find((x) => x.key === 't100.at')!.value).toBe('2027-04-23T00:00:00+03:00'); // T1_AT: the first race day, Jeddah time

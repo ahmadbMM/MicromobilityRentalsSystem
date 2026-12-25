@@ -18133,6 +18133,20 @@ body.t100-skin:not(.view-staff),.ticket-card.th-t100r,#race-gate .t1-gate,.t1-po
 .t1-hero-who{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-12,12px);font-weight:600;color:rgba(255,255,255,.82);min-width:0;}
 .t1-hero-cta{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;font-weight:800;font-size:var(--fs-15,15px);color:var(--t1-navy);background:var(--t1-aqua);border-radius:var(--r-pill,999px);}
 .t1-hero:hover .t1-hero-cta{background:var(--t1-cyan);}
+/* registered: the whole card opens the ticket, the row inside it opens the next session to train at */
+.t1-hit{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:inherit;}
+.t1-hit:focus-visible{outline:3px solid var(--t1-aqua);outline-offset:-6px;}
+.t1-mine{cursor:default;}
+.t1-mine>:not(.t1-hit,.t1-tr,.t1-lines){pointer-events:none;position:relative;}
+.t1-tr{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:86px;padding:10px 14px;text-align:start;font:inherit;color:#fff;background:rgba(255,255,255,.08);border:0;box-shadow:inset 0 0 0 1px rgba(0,255,202,.35);border-radius:var(--r-md,12px);}
+button.t1-tr{cursor:pointer;}
+button.t1-tr:hover{background:rgba(255,255,255,.14);}
+button.t1-tr:focus-visible{outline:3px solid var(--t1-aqua);outline-offset:2px;}
+.t1-tr .cu-ic{flex:none;color:var(--t1-aqua);}
+.t1-tr-c{display:grid;gap:2px;min-width:0;font-size:var(--fs-13,13px);line-height:1.35;overflow-wrap:anywhere;}
+.t1-tr-c b{font-size:var(--fs-15,15px);font-weight:800;}
+.t1-tr-k{font-size:var(--fs-12,12px);font-weight:700;color:var(--t1-aqua);}
+.t1-info .t1-tr{background:var(--t1-navy);}
 /* what the race is: a centred pop-up */
 #confirm-modal .confirm-box.t1-info{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:min(calc(88vh / var(--sf-z,1)),760px);width:min(560px,calc(100vw / var(--sf-z,1) - 24px));max-width:none;color:var(--t1-navy);}
 .t1-info-head{position:relative;overflow:hidden;isolation:isolate;flex:none;display:flex;align-items:center;gap:14px;padding:18px 18px 34px;color:#fff;background:linear-gradient(135deg,var(--t1-navy) 0%,var(--t1-navy-2) 100%);border-top:3px solid var(--t1-aqua);}
@@ -18203,6 +18217,15 @@ body.t100-skin:not(.view-staff) .kt-race-meta{color:var(--t1-teal);}
 .t1-flow-copy{min-width:0;flex:1 1 auto;display:grid;gap:4px;}
 .t1-flow-name{font-size:var(--fs-20,20px);}
 .t1-flow-sub{font-size:var(--fs-12,12px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t1-aqua);}
+/* the ticket's bike: the types with their prices, the height */
+#confirm-modal .confirm-box.t1-bp{display:flex;flex-direction:column;max-height:min(calc(88vh / var(--sf-z,1)),720px);}
+.t1-bp-body{display:grid;gap:12px;align-content:start;overflow:auto;flex:1 1 auto;min-height:0;padding:3px;margin:-3px -3px 9px;}
+.t1-bp .kt-race{align-items:center;}
+.t1-bp-pr{flex:none;margin-inline-start:auto;font-weight:700;color:var(--t1-navy);white-space:nowrap;}
+.t1-bp .form-group{flex:none;margin:0 0 12px;}
+.t1-bp .form-group[hidden]{display:none;}
+.t1-step-l{margin-top:18px;}
+.t1-bp-err{font-size:var(--fs-13,13px);font-weight:600;color:var(--red);}
 .t1-cb-note{padding:10px 12px;font-size:var(--fs-13,13px);font-weight:600;line-height:1.45;color:var(--t1-navy);background:var(--t1-pale);border-inline-start:3px solid var(--t1-teal);}
 /* the ticket: navy, the aqua for its labels */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-t100r,body:not(.view-staff) .land-today.tk-th.th-t100r{
@@ -18211,6 +18234,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-t100
   background:linear-gradient(160deg,#02162d 0%,#05274f 100%);border:1px solid #02162d;border-top:3px solid #00ffca;}
 .ticket-card .tk-logo-ev .tk-logo-t100r{height:18px;}
 .ticket-card.th-t100r .kt-know{background:var(--t1-pale-2);border-color:rgba(0,255,202,.5);border-inline-start-color:var(--t1-aqua);color:var(--t1-navy);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.th-t100r .kt-know :is(.btn-secondary,.btn-secondary:hover){background:var(--t1-white);border-color:var(--t1-navy);color:var(--t1-navy);} /* the ticket's own buttons are light on dark; this box is pale */
 .ticket-card.th-t100r .defe-reg{background:#fff;border-color:var(--t1-aqua);color:var(--t1-navy);}
 .ticket-card.th-t100r .defe-reg.defe-reg-done .cu-ic{color:var(--t1-teal);}
 /* staff: the date's chip, the Bookings row's colour, the race chip, the settings pop-up, the tag */
@@ -18224,6 +18248,11 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-
 .t1-sw .t1-sw-row{display:flex;align-items:center;gap:10px;margin:4px 0 6px;min-height:44px;cursor:pointer;}
 .t1-sw .t1-sw-hint{font-size:var(--sf-fs-sm,12.5px);color:var(--muted);margin:0 0 12px;line-height:1.45;}
 .t1-sw .t1-sw-l{font-weight:600;margin:6px 0;}
+.t1-sw .t1-sw-tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px;margin-bottom:12px;}
+.t1-sw-pl{display:grid;gap:4px;margin-top:10px;}
+.t1-sw-pl div{display:flex;justify-content:space-between;gap:12px;}
+.t1-sum{display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;color:var(--text);}
+.t1-sum .cu-ic{flex:none;margin-top:2px;}
 .t1-sw .t1-sw-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 10px;}
 .t1t-mk{width:auto;padding:0 5px;background:#02162d;color:#00ffca;}
 .t1t-ico,.tag-svg .t1t-ico{width:12px;height:12px;margin-inline-end:2px;}
