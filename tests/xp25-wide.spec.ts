@@ -254,6 +254,6 @@ test.describe('@customer:wide Bookings on a computer', () => {
     await open(page, [bk('qtttttttt1', '2026-12-25', { coming_at: null }), ...ALL], { path: '/my-bookings?tk=qtttttttt1', h: 640 });
     await expect(tk(page).locator('.stc-row')).toHaveCount(1);
     await expect.poll(() => pane(page).evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
-    await expect(tk(page).locator('.stc-row')).toBeInViewport({ ratio: 1 });
+    await expect(tk(page).locator('.stc-row')).toBeInViewport({ ratio: 0.98 }); // a part of a pixel may be cut
   });
 });

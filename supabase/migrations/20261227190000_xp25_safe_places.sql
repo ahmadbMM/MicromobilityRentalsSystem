@@ -316,16 +316,16 @@ begin
 end $$;
 
 -- ── 5. Who may call what ────────────────────────────────────────────────────────────────────────────────────────────
-do $own$
-declare f text;
-begin
-  foreach f in array array['_sp_ts(text)', '_sp_circuit(public.sessions)', '_sp_came(public.sessions,text)', '_sp_best(public.sessions,text)',
-                           '_sp_open_ok(public.sessions)', '_sp_calc(public.sessions)', 'staff_safe_places(text)',
-                           'staff_safe_places_open(text,text,integer,integer)'] loop
-    execute format('revoke all on function public.%s from public, anon, authenticated', f);
-    if f like 'staff%' then execute format('grant execute on function public.%s to authenticated, service_role', f); end if;
-  end loop;
-end $own$;
+revoke all on function public._sp_ts(text) from public, anon, authenticated;
+revoke all on function public._sp_circuit(public.sessions) from public, anon, authenticated;
+revoke all on function public._sp_came(public.sessions,text) from public, anon, authenticated;
+revoke all on function public._sp_best(public.sessions,text) from public, anon, authenticated;
+revoke all on function public._sp_open_ok(public.sessions) from public, anon, authenticated;
+revoke all on function public._sp_calc(public.sessions) from public, anon, authenticated;
+revoke all on function public.staff_safe_places(text) from public, anon, authenticated;
+grant execute on function public.staff_safe_places(text) to authenticated, service_role;
+revoke all on function public.staff_safe_places_open(text,text,integer,integer) from public, anon, authenticated;
+grant execute on function public.staff_safe_places_open(text,text,integer,integer) to authenticated, service_role;
 
 insert into supabase_migrations.schema_migrations(version, name) values ('20261227190000', 'xp25_safe_places') on conflict do nothing;
 

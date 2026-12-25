@@ -18,9 +18,10 @@ const BROWSER = `document window self globalThis navigator location history scre
   CSS CSSStyleSheet DOMParser XMLSerializer Node Element HTMLElement DocumentFragment NodeFilter getComputedStyle getSelection matchMedia innerWidth innerHeight devicePixelRatio
   scrollTo scrollBy scrollX scrollY Image Audio Path2D OffscreenCanvas createImageBitmap ImageData ClipboardItem DataTransfer Worker BroadcastChannel Notification BarcodeDetector
   Event CustomEvent MouseEvent PointerEvent KeyboardEvent InputEvent MutationObserver ResizeObserver IntersectionObserver PerformanceObserver confirm alert open`.split(/\s+/);
-// Written by the build (scripts/split-staff.mjs: the loaders of the staff half and the rider parts; build-html.mjs) or by a vendor file.
-const BUILT = `LANG_STAFF _riderPartsSync _loadRiderParts _loadStaffLang _staffPartsReady _loadStaffParts _staffLoadFailed _staffP _staffLangReady _staffPartsIdle
-  _loadStaffPartsWanted _loadStaffPart _staffWanted _loadStaff __SITE_FORMER_ORIGINS__ qrcode jsQR supabase`.split(/\s+/);
+// Written by the build (scripts/split-staff.mjs: the loaders of the staff half and the rider parts; build-html.mjs) or by a vendor file;
+// mmIn and mmRide are the page's first script (the head of app.src.html), which this check does not read.
+const BUILT = `LANG_STAFF _riderPartsSync _loadRiderPart _loadRiderParts _rpGot _loadStaffLang _staffPartsReady _loadStaffParts _staffLoadFailed _staffP _staffLangReady _staffPartsIdle
+  _loadStaffPartsWanted _loadStaffPart _staffWanted _loadStaff __SITE_FORMER_ORIGINS__ mmIn mmRide qrcode jsQR supabase`.split(/\s+/);
 const RULES = { 'no-undef': 'error', 'no-redeclare': ['error', { builtinGlobals: false }], 'no-dupe-keys': 'error', 'no-dupe-args': 'error', 'no-const-assign': 'error', 'no-func-assign': 'error', 'no-unreachable': 'error', 'no-dupe-else-if': 'error' };
 const GENERATED = new Set(['app.js', 'staff.js', 'service-worker.js', 'display.js']); // the last two are eslint's own, or stand alone
 
