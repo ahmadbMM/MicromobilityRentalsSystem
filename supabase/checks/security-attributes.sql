@@ -527,6 +527,8 @@ with expected(fname, want_definer, note) as (values
   ('_vendor_audit_row',         true,  'trigger: writes vendor_audit, which no client can write'),
   ('_vendor_sync_day',          true,  'writes sessions.breakfast_* from a venue or staff action; internal only'),
   ('_vendor_session_fill',      true,  'trigger: reads vendor_bookings/vendor_venues whoever makes the ride'),
+  ('_vendor_ended_at',          true,  'trigger: stamps vendor_venues.ended_at, which no client can write (20261226200000)'),
+  ('_vendor_purge',             true,  'retention: deletes a venue ended for 2 years, pg_cron mm-vendor-purge; service_role only (20261226200000)'),
   ('_vendor_check',             true,  'reads every venue''s bookings to judge a date; internal only'),
   ('vendor_login',              true,  'reads vendor_users.password_hash, writes login_throttle; anon, metered'),
   ('vendor_set_password',       true,  'writes vendor_users.password_hash; token-checked'),
