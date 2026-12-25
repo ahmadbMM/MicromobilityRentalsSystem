@@ -1862,7 +1862,7 @@ export const SIZE_BUDGET_DEFAULT_KB = { customer: 416, staff: 1705, core: 442 };
 // (tests/build-checks.spec.ts holds it). `rider` counts what a rider's phone fetches besides the two halves: every rider part
 // (.js and .css), app.css and the hand-written rider modules (member-hub.js, rider-results.js ...), so bytes moved out of
 // app.js still count somewhere (2026-12-22: local 515.1 KB, and room for what CI reads over a local build: 524).
-SIZE_BUDGET_DEFAULT_KB.rider = 542;
+SIZE_BUDGET_DEFAULT_KB.rider = 544; // 2026-12-25, the Build Up Race's bib collection block and its real course: 0.8 KB on a main CI read at 541.3 KB, so 542.1 there (local 539.6): 542 -> 544
 export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB', rider: 'SIZE_BUDGET_RIDER_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */
