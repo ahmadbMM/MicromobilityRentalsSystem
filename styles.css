@@ -9048,12 +9048,17 @@ body.view-staff .cat-err[hidden]{display:none;}
 /* asked for another bike (2026-12-25, card 27) */
 #co-host .co-row-sw{border-color:var(--orange);}
 #co-host .co-sw{display:inline-block;padding:1px 8px;border:1px solid var(--orange);border-radius:var(--r-pill);color:var(--orange);font-size:var(--sf-fs-xs);font-weight:600;vertical-align:1px;}
+/* the rider's note, under the name (2026-12-27, card 50) */
+#co-host .co-row-n{grid-template-areas:"num who acts" "num note acts" "num spec acts" "num meta acts";}
+#co-host .co-note{grid-area:note;display:flex;gap:6px;align-items:flex-start;margin:2px 0;font-size:var(--sf-fs-sm);color:var(--text);min-width:0;overflow-wrap:anywhere;}
+#co-host .co-note svg{flex:none;margin-top:3px;}
 /* a refused Handed or area move is said on its row, across the whole card (2026-11-30) */
 body.view-staff #co-host .co-row .co-err{grid-column:1/-1;max-width:none;margin:6px 0 0;text-align:start;white-space:normal;}
 #co-host .co-acts .rq-more{min-height:44px;}
 @media(max-width:767px){
   #co-host .co-row{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"num who" "num spec" "num meta" "acts acts";}
   #co-host .co-row-done{grid-template-areas:"num who" "num meta" "acts acts";}
+  #co-host .co-row-n{grid-template-areas:"num who" "num note" "num spec" "num meta" "acts acts";}
   #co-host .co-acts{justify-content:flex-start;margin-top:8px;}
   #co-host .co-tvbtn{margin-inline-start:0;}
 }
@@ -11635,6 +11640,15 @@ body:not(.view-staff) .mdt-fl span{font-size:var(--fs-13);color:var(--ink-2);}
 body:not(.view-staff) .dnt-l{display:block;margin:0 0 8px;font-size:var(--fs-15);font-weight:600;color:var(--ink);}
 body:not(.view-staff) .dnt-in{display:block;width:100%;box-sizing:border-box;min-height:76px;resize:vertical;}
 body:not(.view-staff) .tk-dnt{display:flex;flex-direction:column;gap:2px;margin:10px 0 0;overflow-wrap:anywhere;}
+/* The ticket's facts (2026-12-27): what to bring, the important note, the meeting point's note, where the group gathers */
+body:not(.view-staff) .tk-know{display:grid;gap:4px;margin:10px 0 0;font-size:var(--fs-14,14px);line-height:1.4;overflow-wrap:anywhere;}
+body:not(.view-staff) .ticket-card .cu-tr-row + .tk-know{margin-top:12px;}
+body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .pl-ticks svg{color:currentColor;}
+body:not(.view-staff) #tab-myrides .ticket-card .tk-g-beg>b{color:var(--go-2);}
+body:not(.view-staff) #tab-myrides .ticket-card .tk-g-int>b{color:var(--ink);}
+.toggle-btn ~ .btn-sm[data-br-usual][hidden]{display:none;}
+body:not(.view-staff) #tab-myrides .tk-sa{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:var(--fs-14,14px);}
+body:not(.view-staff) #tab-myrides .ticket-card:is(.tk-live,.tk-th) .tk-sa{color:inherit;}
 
 /* ═══════════════════════════════════ END CUSTOMER SYSTEM ═══════════════════════════════════════ */
 
@@ -11722,6 +11736,11 @@ body.view-staff .pl-ed .pl-del{margin-inline-start:auto;}
 #tab-settings .set-views{margin:4px 0 14px;flex-wrap:wrap;}
 #tab-settings .biz-pair{border:1px solid var(--border);border-radius:var(--sf-r-ctl);padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:8px;min-width:0;}
 #tab-settings .biz-pair legend{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);padding:0 4px;}
+/* the usual list of what riders bring, a kind a row (2026-12-27) */
+#tab-settings .biz-br{padding:4px 12px;margin-top:8px;}
+#tab-settings .biz-br>summary{min-height:44px;flex-wrap:wrap;gap:2px 12px;}
+#tab-settings .biz-br>summary span{font-weight:400;font-size:var(--sf-fs-sm);color:var(--muted);}
+#tab-settings .biz-br-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 12px;}
 #tab-settings .biz-checks{border:0;padding:0;margin:0;min-width:0;}
 #tab-settings .biz-checks legend{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);padding:0;margin-bottom:2px;}
 #tab-settings .biz-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;}
@@ -12310,6 +12329,9 @@ body:not(.view-staff) .pl-ticks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:
 body:not(.view-staff) .pl-ticks li{display:inline-flex;align-items:center;gap:6px;}
 body:not(.view-staff) .pl-ticks svg{flex:none;color:var(--go);}
 body:not(.view-staff) .ev-info-facts .pl-ticks:not(:first-child){margin-top:8px;}
+body:not(.view-staff) .br-own{display:grid;gap:4px;margin-top:4px;}
+body:not(.view-staff) .br-own>b{font-size:var(--fs-13);font-weight:600;}
+body:not(.view-staff) .ev-info-facts .pl-ticks + bdi{display:block;margin-top:6px;}
 
 /* ══ BOOKINGS IN COLOUR (the owner, 2026-10-05) ══════════════════════════════════════════════════
    "make the session cards in the bookings page in staff website themed the same way they are themed
