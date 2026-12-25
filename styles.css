@@ -646,6 +646,7 @@
     #tab-inventory .iv-sectitle{font-size:var(--sf-fs-lg);margin:0;}
     #tab-inventory .iv-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 2px;}
     #tab-inventory .iv-srch{flex:1;min-width:160px;}
+    #tab-inventory .iv-srch .search-input{width:100%;}
     #tab-inventory .iv-stbtn{white-space:nowrap;}
     #tab-inventory .iv-stbtn-on{white-space:nowrap;border-color:var(--green);color:var(--green);}
     #tab-inventory .iv-stbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(var(--green-rgb),.06);border:1px solid rgba(var(--green-rgb),.25);border-radius:var(--sf-r-xs);padding:9px 12px;margin-top:6px;}
@@ -1385,7 +1386,7 @@
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body,#tgx-side-host) .cmy-am-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body,#tgx-side-host) .cmy-am-frow{flex-wrap:wrap;margin-bottom:8px;}
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body,#tgx-side-host) .cmy-am-srch{flex:1;min-width:200px;}
-    :is(#tab-community,#tab-customers,#tab-analytics,.bka-body,#tgx-side-host) .cmy-am-in{width:100%;box-sizing:border-box;}
+    :is(#tab-community,#tab-customers,#tab-analytics,.bka-body,#tgx-side-host) .cmy-am-srch .search-input{width:100%;box-sizing:border-box;}
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body,#tgx-side-host) .cmy-delreq{color:var(--red);font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;}
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body,#tgx-side-host) .cmy-tag-color{height:40px;padding:2px;cursor:pointer;}
     :is(#tab-community,#tab-customers,#tab-analytics,.bka-body,#tgx-side-host) .cmy-tag-acts{display:flex;gap:8px;margin-top:4px;}
@@ -3204,9 +3205,6 @@
     :is(#tab-history,#cact-host) .lg-fs12{font-size:var(--sf-fs-xs);}
     :is(#tab-history,#cact-host) .lg-mb8{margin-bottom:8px;}
     :is(#tab-history,#cact-host) .lg-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;align-items:center;}
-    :is(#tab-history,#cact-host) .lg-srch{flex:1;min-width:170px;}
-    :is(#tab-history,#cact-host) .lg-w100{width:100%;}
-    :is(#tab-history,#cact-host) .lg-nowrap{white-space:nowrap;}
     :is(#tab-history,#cact-host) .lg-day{font-size:var(--staff-fs-sm,12px);font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted);margin:16px 0 6px;}
     :is(#tab-history,#cact-host) .lg-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);}
     :is(#tab-history,#cact-host) .lg-time{color:var(--muted);font-size:var(--staff-fs-sm,12px);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;}
@@ -17498,6 +17496,13 @@ body.view-staff #tab-queue .rq-hacts .live-share select{display:none;}
    selection in the same row, never a bar at the foot), a row's tick, Team's e-mail under the name, People's second row */
 body.view-staff .f-clr{min-width:32px;padding:0 8px;margin-inline-start:-4px;font-size:var(--sf-fs-lg);line-height:1;}
 body.view-staff .lt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+body.view-staff .lt-row.bd-tools{align-items:flex-end;} /* the message language carries its caption above it */
+@media (max-width:767px){
+  body.view-staff .lt-row>.pb-bar{grid-column:1/-1;} /* Select and its file on one line */
+  /* History: Export beside the search, so the Session picker, Filters and the saved views keep their two lines */
+  body.view-staff #tab-history .lt-row>.search-wrap{order:-2;}
+  body.view-staff #tab-history .lt-row>.lt-csv{order:-1;}
+}
 body.view-staff .lt-sel{padding:6px 8px;border-radius:var(--sf-r-ctl);background:var(--sf-card,var(--card));box-shadow:inset 0 0 0 1px var(--sf-ctl,var(--border));}
 body.view-staff .lt-box{width:20px;height:20px;margin:2px 0;flex-shrink:0;accent-color:var(--green);cursor:pointer;}
 body.view-staff .bdr-row .lt-box{align-self:center;}
@@ -17505,7 +17510,7 @@ body.view-staff .tm-mail{font-size:var(--sf-fs-xs);color:var(--muted);overflow-w
 body.view-staff .ppl-sub{margin:0 0 6px;}
 body.view-staff .lg-undone{margin-inline-start:auto;}
 /* the simple phone view keeps none of a list's office tools: the Filters Clear, Select and Export go with the Filters button */
-@media (max-width:767px){html[data-staff-simple] body.view-staff #view-staff .tab-panel :is(.f-clr,.lt-sel-btn,.lt-csv){display:none!important;}}
+@media (max-width:767px){html[data-staff-simple] body.view-staff #view-staff .tab-panel :is(.f-clr,.lt-sel-btn,.lt-csv):not(:is(#tab-history,#cact-host,#vapps-host) *){display:none!important;}}
 
 /* ── Staff round s10: the shell (2026-11-10) ───────────────────────────────────────────────────
    Ctrl K's shortcuts, the Dashboard's paired cards at their own heights, its next seven nights, and

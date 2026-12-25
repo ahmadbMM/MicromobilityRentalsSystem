@@ -8557,6 +8557,9 @@ function _fPanel(key,main,adv,spec,r){
 // The row an office list opens with: search, its status pills, Filters, saved views, Select and Export, in that order.
 // o: {key, q:{v,fn,ph,id}, pills, f:[main,adv,spec] (_fPanel's), views (a SV_SECS section), sel:{ids,acts}, csv (a handler)}.
 // cls and id: the row's own; selFn: a list that keeps its own picks (Volunteers) gives its Select's handler.
+// pre: what stands beside the search (Bookings' Scan, the Session picker); extra: what follows Export. q.at: the field's own
+// further attributes; q.chg: read on leaving the field, not at each letter; q.cls: its box's class; q.wrap: a box that never
+// folds to a button on a phone. csvAny: Export without the export right (one session's rides in History, as its file allows).
 // With Select on, the same row carries the selection instead (never a bar at the foot): how many, the actions (each
 // labelled verb + count + noun: "Close 3 jobs"), Select all N matching (every row the search and filters let through,
 // not only those drawn) and Done. A list's picks are S._ls[key] (a Set of ids), null while Select is off.
@@ -8569,7 +8572,7 @@ function listToolbar(o){
   const k=o.key,s=o.sel&&_lsSel(k),q=o.q,b=(c,h,l)=>`<button type="button" class="btn-sm ${c}" data-on-click="${h}">${l}</button>`;
   if(s){const ids=(S._lsIds=S._lsIds||{})[k]=o.sel.ids||[];
     return`<div class="filter-row lt-row lt-sel" role="toolbar" aria-label="${esc(t('amSelBtn'))}"><span class="am-seln">${esc(t('amSelCount').replace('{0}',s.size))}</span>${s.size?o.sel.acts(s.size,[...s]):''}${ids.some(i=>!s.has(i))?b('btn-secondary lt-all',_on('_lsAll',k),esc(t('lsAllN').replace('{0}',ids.length))):''}${b('btn-green',_on('_lsMode',k),t('doneBtn'))}</div>`;}
-  return`<div class="filter-row lt-row${o.cls?' '+o.cls:''}"${o.id?` id="${o.id}"`:''}>${q?`<div class="${_srchCls(k,q.v)}" data-srch="${k}">${_artIcon('search',13)}<input id="${q.id||k+'-q'}" class="search-input" aria-label="${esc(q.ph)}" placeholder="${esc(q.ph)}" value="${esc(q.v||'')}" data-on-input="${q.fn}">${_srchBtn()}</div>`:''}${o.pills||''}${o.f?_fPanel(k,...o.f):''}${o.views?_svBar(o.views):''}${o.sel||o.selFn?b('btn-muted lt-sel-btn',o.selFn||_on('_lsMode',k),t('amSelBtn')):''}${o.csv&&_can('export')?b('btn-secondary lt-csv',o.csv,ICON_EXPORT+' '+t('exportBtn')):''}${o.extra||''}</div>`;
+  return`<div class="filter-row lt-row${o.cls?' '+o.cls:''}"${o.id?` id="${o.id}"`:''}>${q?`<div class="${q.wrap||_srchCls(k,q.v)+(q.cls?' '+q.cls:'')}"${q.wrap?'':` data-srch="${k}"`}>${_artIcon('search',13)}<input id="${q.id||k+'-q'}" class="search-input" aria-label="${esc(q.ph)}" placeholder="${esc(q.ph)}" value="${esc(q.v||'')}" ${q.chg?'data-on-change':'data-on-input'}="${q.fn}"${q.at?' '+q.at:''}>${q.wrap?'':_srchBtn()}</div>`:''}${o.pre||''}${o.pills||''}${o.f?_fPanel(k,...o.f):''}${o.views?_svBar(o.views):''}${o.sel||o.selFn?b('btn-muted lt-sel-btn',o.selFn||_on('_lsMode',k),t('amSelBtn')):''}${o.csv&&(o.csvAny||_can('export'))?b('btn-secondary lt-csv',o.csv,ICON_EXPORT+' '+t('exportBtn')):''}${o.extra||''}</div>`;
 }
 function _fShowTog(btn,key){
   const o=S._fShow=S._fShow||{};o[key]=!o[key];
@@ -16068,11 +16071,10 @@ function _vmHoursHtml(){
     +`<label class="vm-inl">${esc(t('zvFrom'))}<input type="date" value="${esc(f.from)}" data-on-change="${_on("_vmHF","from",_P("value"))}"></label><label class="vm-inl">${esc(t('zvTo'))}<input type="date" value="${esc(f.to)}" data-on-change="${_on("_vmHF","to",_P("value"))}"></label>`;
   const adv=_fField(esc(t('zvSource')),`<select class="filter-select" aria-label="${esc(t('zvSource'))}" data-on-change="${_on("_vmHF","src",_P("value"))}"><option value="">${esc(t('zvSourceAny'))}</option><option value="session"${f.src==='session'?' selected':''}>${esc(t('zvSourceSession'))}</option><option value="staff"${f.src==='staff'?' selected':''}>${esc(t('zvSourceStaff'))}</option></select>`);
   const head=`<div class="vx-row vx-th" aria-hidden="true"><span>${esc(t('zdColWho'))}</span><span>${esc(t('zvHoursUnit'))}</span><span>${esc(t('zvHoursOn'))}</span><span>${esc(t('zvHoursSession'))}</span><span>${esc(t('zvHoursNote'))}</span><span>${esc(t('zvAddedBy'))}</span><span></span></div>`;
-  return`<div class="filter-row vx-hacts">${seg}${_vxBtn('btn-primary','_vmHoursPick',[],t('zvAddHours'))}${_can('export')?_vxBtn('btn-secondary','_vmHoursExport',[],t('zvExport'),'download'):''}</div>
+  return`<div class="filter-row vx-hacts">${seg}${_vxBtn('btn-primary','_vmHoursPick',[],t('zvAddHours'))}</div>
   ${_vxFigs([[null,_vmH(tot),t('zvFigHours')],[null,new Set(live.map(h=>h.customer_id)).size,t('zvFigPeople')],[null,live.length,t('zvFigEntries')]],'','')}
-  <div class="vx-card vx-list-card"><div class="filter-row vx-bar">
-    <div class="${_srchCls('vmh',f.q)}" data-srch="vmh">${_artIcon('search',13)}<input class="search-input" id="vmh-q" aria-label="${esc(t('zvSearch'))}" placeholder="${esc(t('zvSearch'))}" value="${esc(f.q)}" data-on-change="${_on("_vmHF","q",_P("value"))}">${_srchBtn()}</div>
-    ${_fPanel('vmh',main,adv,[{key:'per',kind:'radio',isOn:()=>!!(f.per||f.from||f.to),clear:()=>{f.per=f.from=f.to='';}},..._fS(f,'src',1)])}</div>
+  <div class="vx-card vx-list-card">
+    ${listToolbar({key:'vmh',cls:'vx-bar',q:{v:f.q,fn:_on('_vmHF','q',_P('value')),chg:1,ph:t('zvSearch')},f:[main,adv,[{key:'per',kind:'radio',isOn:()=>!!(f.per||f.from||f.to),clear:()=>{f.per=f.from=f.to='';}},..._fS(f,'src',1)]],csv:_on('_vmHoursExport')})}
   ${W.hoursAll?'':`<p class="am-meta vx-note">${esc(t('zvHoursWindow'))} <button type="button" class="btn-sm btn-muted" data-on-click="${_on("_n6vOlder")}">${esc(t('zvHoursOlder'))}</button></p>`}
   ${ppl?`<div class="vm-led vx-tbl vp-tbl" id="vmh-people">${P.length?P.map(r=>`<div class="vm-res-row vx-row" data-cust="${esc(r.id)}"><span class="vm-who"><b>${esc(_vmName(r.id))}</b></span><span class="am-meta">${esc(t('zvPplLine').replace('{0}',_vmH(r.h)).replace('{1}',String(r.ss.size)).replace('{2}',String(r.ns||0)))}${r.last?` · ${esc(shortDate(r.last))}`:''}</span></div>`).join(''):_emptyState(t('zvNoHours'))}</div>`
   :`<div class="vm-led">${rows.length?`<div class="vx-tbl vh-tbl">${head}${rows.slice(0,_vmLim('h')).map(_vmHoursRow).join('')}</div>${_vmMore('h',rows.length)}`:_emptyState(t('zvNoHours'))}</div>`}</div>`;
@@ -16107,9 +16109,8 @@ function _vmRwHtml(seg){
   const head=`<div class="vx-row vx-th" aria-hidden="true"><span>${esc(t('zdColWho'))}</span><span>${esc(t('zrKind'))}</span><span>${esc(t('zsOpp'))}</span><span>${esc(t('zrGivenOn'))}</span><span>${esc(t('zvFStatus'))}</span><span></span></div>`;
   return`<div class="filter-row vx-hacts">${seg}</div>
   ${_vxFigs([[null,codes.length,t('zrFigCodes')],[null,codes.filter(c=>+c.uses>0).length,t('zrUsed')],[null,certs.filter(c=>!c.revoked_at).length,t('zrFigCerts')],[null,certs.filter(c=>c.issued_by==='auto'&&!c.revoked_at).length,t('zrAuto')]],'','')}
-  <div class="vx-card vx-list-card"><div class="filter-row vx-bar">
-    <div class="${_srchCls('vmr',f.q)}" data-srch="vmr">${_artIcon('search',13)}<input class="search-input" id="vmr-q" aria-label="${esc(t('zvSearch'))}" placeholder="${esc(t('zvSearch'))}" value="${esc(f.q)}" data-on-change="${_on("_vmHF","q",_P("value"))}">${_srchBtn()}</div>
-    ${_fPanel('vmr',main,'',[{key:'per',kind:'radio',isOn:()=>!!(f.per||f.from||f.to),clear:()=>{f.per=f.from=f.to='';}},..._fS(f,'kind st')])}</div>
+  <div class="vx-card vx-list-card">
+    ${listToolbar({key:'vmr',cls:'vx-bar',q:{v:f.q,fn:_on('_vmHF','q',_P('value')),chg:1,ph:t('zvSearch')},f:[main,'',[{key:'per',kind:'radio',isOn:()=>!!(f.per||f.from||f.to),clear:()=>{f.per=f.from=f.to='';}},..._fS(f,'kind st')]]})}
   <div class="vm-led" id="vmr-list">${rows.length?`<div class="vx-tbl vr-tbl">${head}${rows.slice(0,_vmLim('r')).map(_vmRwRow).join('')}</div>${_vmMore('r',rows.length)}`:_emptyState(t('zrNone'))}</div></div>`;
 }
 function _vmRwRow(r){
@@ -16199,17 +16200,14 @@ function _vaRow(v){
     <div class="vx-app-acts">${b('btn-green','active',false,t('zaApprove'))}${b('btn-secondary','active',true,t('zaTrust'))}${b('btn-muted','removed',false,t('zvDecline'))}${_appCustBtn(id)}</div>
   </div>`;
 }
-function _vaHtml(x){
+function _vaHtml(){
   const W=_vm(),af=W.af||(W.af={q:''});
   const sel=(k,lbl,opts,cls)=>_fField(esc(lbl),`<select class="filter-select${cls?' '+cls:''}" aria-label="${esc(lbl)}" data-on-change="${_on("_vaF",k,_P("value"))}">${opts.map(([v,l])=>`<option value="${esc(v)}"${String(af[k]||'')===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`);
   const main=sel('day',t('zpFreeOn'),[['',t('zpAnyDay')],...[0,1,2,3,4,5,6].map(i=>[String(i),_n6wDay(i)])])+sel('shirt',t('zvShirt'),[['',t('zpAny')],...['XS','S','M','L','XL','XXL'].map(x=>[x,x])])
     +sel('wait',t('zvFWait'),[['',t('zpAny')],['48',t('zvOver48')]])
     +sel('sort',t('zvFSort'),[['',t('zvSortWait')],['new',t('zaSortNew')],['name',t('zvSortName')]],'vx-sort');
   const tools=W.asel?`<div class="filter-row vx-bar vx-bulk" id="va-sel-bar">${_vaBulkInner()}</div>`
-    :`<div class="filter-row vx-bar" id="va-bar">
-      <div class="${_srchCls('va',af.q)}" data-srch="va">${_artIcon('search',13)}<input id="va-q" class="search-input" aria-label="${esc(t('zvSearch'))}" placeholder="${esc(t('zvSearch'))}" value="${esc(af.q||'')}" data-on-input="${_on("_vaSearch",_P("value"))}">${_srchBtn()}</div>
-      <button type="button" class="btn-sm btn-muted" aria-pressed="false" data-on-click="${_on("_vaSelMode")}">${esc(t('amSelBtn'))}</button>
-      ${_fPanel('va',main,'',_fS(()=>_vm().af,'day shirt wait'))}${x||''}</div>`;
+    :listToolbar({key:'va',id:'va-bar',cls:'vx-bar',q:{v:af.q,fn:_on("_vaSearch",_P("value")),ph:t('zvSearch')},f:[main,'',_fS(()=>_vm().af,'day shirt wait')],selFn:_on('_vaSelMode'),csv:_on('_vaCsv')});
   return`<div class="vx-card vx-list-card">${tools}<div class="va-list" id="va-list">${_vaRows()}</div></div>`;
 }
 // People > Applications > Volunteers (the user, 2026-12-17): this list in place, its filters and actions as here (each
@@ -16227,7 +16225,7 @@ function _vaAppsView(){
     else{Promise.resolve(_vmLoad()).then(()=>_vaAppsPaint(),()=>{});body=skeletonList();}
   }else{
     if(!W.busy&&Date.now()-(W.fullAt||W.at)>600000)Promise.resolve(_vmLoad()).then(()=>_vaAppsPaint(true),()=>{}); // as the section: a whole read at most every ten minutes
-    body=_vaHtml(_can('export')?`<button type="button" class="btn-sm btn-secondary ap-csv" data-on-click="${_on('_vaCsv')}">${ICON_EXPORT} CSV</button>`:'');
+    body=_vaHtml();
   }
   return`<div class="form-section cmy-mt0" id="vapps-host"><h2 class="form-title">${esc(t('tabVolunteers'))}</h2>${body}</div>`;
 }
@@ -16310,10 +16308,9 @@ function _vmActivityHtml(){
     +_fField(esc(t('zvHoursSession')),`<select class="filter-select" aria-label="${esc(t('zvHoursSession'))}" data-on-change="${_on("_vmLF","sess",_P("value"))}"><option value="">${esc(t('zvFSessAny'))}</option>${ss.map(s=>`<option value="${esc(s)}"${f.sess===s?' selected':''}>${esc(_vmSessLabel(s))}</option>`).join('')}</select>`)
     +_fField(esc(t('zvFBy')),`<select class="filter-select" aria-label="${esc(t('zvFBy'))}" data-on-change="${_on("_vmLF","by",_P("value"))}"><option value="">${esc(t('zvFByAny'))}</option><option value="staff"${f.by==='staff'?' selected':''}>${esc(t('zvFByStaff'))}</option><option value="vol"${f.by==='vol'?' selected':''}>${esc(t('zvFByVol'))}</option></select>`);
   const head=`<div class="vx-row vx-th" aria-hidden="true"><span>${esc(t('zvWhen'))}</span><span>${esc(t('zdColWho'))}</span><span>${esc(t('zvFAction'))}</span><span>${esc(t('zvHoursSession'))}</span><span>${esc(t('zvFBy'))}</span></div>`;
-  return`<div class="filter-row vx-hacts">${_vxBtn('btn-secondary','_vmLogRefresh',[],t('zvRefresh'))}${W.logCut?_vxBtn('btn-secondary','_vmLogOlder',[],t('zvLogOlder')):''}${_can('export')?_vxBtn('btn-secondary','_vmLogExport',[],t('zvExport'),'download'):''}</div>
-  <div class="vx-card vx-list-card"><div class="filter-row vx-bar">
-    <div class="${_srchCls('vml',f.q)}" data-srch="vml">${_artIcon('search',13)}<input class="search-input" id="vml-q" aria-label="${esc(t('zvSearch'))}" placeholder="${esc(t('zvSearch'))}" value="${esc(f.q)}" data-on-change="${_on("_vmLF","q",_P("value"))}">${_srchBtn()}</div>
-    ${_fPanel('vml',main,'',_fS(()=>_vm().lf,'act by chg sess'))}</div>
+  return`<div class="filter-row vx-hacts">${_vxBtn('btn-secondary','_vmLogRefresh',[],t('zvRefresh'))}${W.logCut?_vxBtn('btn-secondary','_vmLogOlder',[],t('zvLogOlder')):''}</div>
+  <div class="vx-card vx-list-card">
+    ${listToolbar({key:'vml',cls:'vx-bar',q:{v:f.q,fn:_on('_vmLF','q',_P('value')),chg:1,ph:t('zvSearch')},f:[main,'',_fS(()=>_vm().lf,'act by chg sess')],csv:_on('_vmLogExport')})}
   <div class="vm-led">${rows.length?`<div class="vx-tbl vl-tbl">${head}${rows.slice(0,_vmLim('l')).map(l=>{const who2=_vmActWho2(l);return`<div class="vm-res-row vx-row"><span class="am-meta">${esc(_vmWhen(l.at))}</span><span>${l.customer_id?`<b>${esc(_vmName(l.customer_id))}</b>`:''}</span><span>${esc(_vmActLabel(l.action))}${l.hours!=null&&l.hours!==''?` · <b dir="ltr">${esc(_vmH(l.hours))}</b> ${esc(t('zvHoursUnit'))}`:''}${who2?` · ${esc(who2)}`:''}</span><span class="am-meta">${l.session_id?esc(_vmSessLabel(l.session_id)):''}</span><span class="am-meta">${esc(_vmActBy(l))}</span></div>`;}).join('')}</div>${_vmMore('l',rows.length)}`:_emptyState(t('zvNoLog'))}</div></div>`;
 }
 // A long list is drawn a page at a time (bug hunt 2026-12-09): it stopped at 300 or 400 rows with nothing to reach the rest.
@@ -38178,12 +38175,9 @@ function _spsListHead(){
     +sel('badge','spsBadge',opt('',t('filterAll'),F.badge)+opt('none',t('stoCatNone'),F.badge)+Object.keys(SPS_BADGE).map(k=>opt(k,t(SPS_BADGE[k]),F.badge)).join('')):'';
   const spec=_fS(()=>_spsX().f,'cat coll st stock').concat(_fS(()=>_spsX().f,'sup tag badge',1));
   const b=(fn,arg,l,cls,on)=>`<button type="button" class="btn-sm ${cls||'btn-secondary'}"${on!=null?` aria-pressed="${!!on}"`:''} data-on-click="${_on(fn,arg)}">${esc(t(l))}</button>`;
-  return`<div class="filter-bar sps-bar"><div class="filter-row lt-row">
-    <div class="search-wrap sto-search">${_artIcon('search',13)}<input id="sps-q" class="search-input" type="search" autocomplete="off" spellcheck="false" aria-label="${esc(t('spsSearch'))}" placeholder="${esc(t('spsSearch'))}" value="${esc(X.q)}" data-on-input="${_on("_spsQ",_P("value"))}" data-on-keydown="${_on("_on_spsQKey",_EV,_EL)}"></div>
-    ${_spsCamBtn('list')}${_fPanel('spsp',main,adv,spec,_spsFDraw)}
-    ${adm&&!O.bulk&&X.sort==='manual'?b('_spsReorder','','spsReorder',X.reorder?'btn-green':'btn-muted',X.reorder):''}
-    ${isAdmin()&&!_spsS1()?b('_stoExportOpen','','exportBtn'):''}
-    ${plus&&!STO_VIEWS.includes('moves')?b('_spsGo','moves','spsHistory'):''}${plus&&!STO_VIEWS.includes('suppliers')?b('_spsGo','suppliers','spsSuppliers'):''}</div></div>`;
+  return`<div class="filter-bar sps-bar">${listToolbar({key:'spsp',q:{v:X.q,fn:_on("_spsQ",_P("value")),ph:t('spsSearch'),id:'sps-q',wrap:'search-wrap sto-search',at:`type="search" autocomplete="off" spellcheck="false" data-on-keydown="${_on("_on_spsQKey",_EV,_EL)}"`},
+    pre:_spsCamBtn('list'),f:[main,adv,spec,_spsFDraw],csv:isAdmin()&&!_spsS1()?_on('_stoExportOpen',''):'',
+    extra:`${adm&&!O.bulk&&X.sort==='manual'?b('_spsReorder','','spsReorder',X.reorder?'btn-green':'btn-muted',X.reorder):''}${plus&&!STO_VIEWS.includes('moves')?b('_spsGo','moves','spsHistory'):''}${plus&&!STO_VIEWS.includes('suppliers')?b('_spsGo','suppliers','spsSuppliers'):''}`})}</div>`;
 }
 // A row: its button opens the editor; beside it the order arrows (Reorder) and the row's menu.
 function _spsRow(p,btn,i,last){
@@ -38716,8 +38710,7 @@ function _stoMovesHtml(w){
     +(M.per==='custom'?_fField(esc(t('payFrom')),`<input type="date" id="sps-mv-from${W}" aria-label="${esc(t('payFrom'))}" value="${esc(M.from)}" data-on-change="${_on("_spsMvSet",W,'from',_P("value"))}">`)+_fField(esc(t('payTo')),`<input type="date" id="sps-mv-to${W}" aria-label="${esc(t('payTo'))}" value="${esc(M.to)}" data-on-change="${_on("_spsMvSet",W,'to',_P("value"))}">`):'');
   const defPer=d?'all':'30',spec=[{key:'prod',kind:'select',isOn:()=>!d&&!!M.prod,clear:()=>{M.prod='';M.rows=null;M.at=0;}},{key:'reason',kind:'select',isOn:()=>!!M.reason,clear:()=>{M.reason='';M.rows=null;M.at=0;}},
     {key:'per',kind:'select',isOn:()=>M.per!==defPer,clear:()=>{M.per=defPer;M.from='';M.to='';M.rows=null;M.at=0;}}];
-  const head=`<div class="filter-bar"><div class="filter-row lt-row">${_fPanel('spsmv'+W,main,'',spec,()=>{_stoMovesLoad(true,w);_stoRepaint();if(S._spsD)_spsDlgDraw();})}
-    ${M.rows&&M.rows.length&&_can('export')?`<button type="button" class="btn-sm btn-secondary lt-csv" data-on-click="${_on("_spsMvCsv",W)}">${ICON_EXPORT} ${esc(t('exportBtn'))}</button>`:''}</div></div>`;
+  const head=`<div class="filter-bar">${listToolbar({key:'spsmv'+W,f:[main,'',spec,()=>{_stoMovesLoad(true,w);_stoRepaint();if(S._spsD)_spsDlgDraw();}],csv:M.rows&&M.rows.length?_on("_spsMvCsv",W):''})}</div>`;
   if(!M.rows)return head+(M.err?_loadErr(esc(t('errConnection')),_on("_stoMovesLoad",true,W)):skeletonList());
   return head+_spsMvTable(M.rows,d);
 }
@@ -38735,8 +38728,8 @@ function _stoSupHtml(inDlg){
   const X=_spsX();
   if(X.plus===false)return _emptyState(esc(t('stoNoDb')));
   const ws=X.supQ.trim().toLowerCase().split(/\s+/).filter(Boolean),adm=isAdmin()&&!_roNow()&&_editOk('store');
-  const head=`<div class="filter-bar"><div class="filter-row lt-row"><div class="search-wrap sto-search">${_artIcon('search',13)}<input id="sps-sup-q" class="search-input" type="search" autocomplete="off" aria-label="${esc(t('spsSupSearch'))}" placeholder="${esc(t('spsSupSearch'))}" value="${esc(X.supQ)}" data-on-input="${_on("_spsSupQ",_P("value"))}"></div>
-    ${inDlg&&adm?`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_stoSupOpen",'')}">${esc(t('spsSupNew'))}</button>`:''}</div></div>`;
+  const head=`<div class="filter-bar">${listToolbar({key:'spssup',q:{v:X.supQ,fn:_on("_spsSupQ",_P("value")),ph:t('spsSupSearch'),id:'sps-sup-q',wrap:'search-wrap sto-search',at:'type="search" autocomplete="off"'},
+    extra:inDlg&&adm?`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_stoSupOpen",'')}">${esc(t('spsSupNew'))}</button>`:''})}</div>`;
   if(!X.sup)return head+skeletonList();
   const n=_spsSupCounts(),L=X.sup.filter(s=>!ws.length||(h=>_sxHit(h,ws))([s.name,s.contact,s.phone,s.email,s.website].filter(Boolean).join(' ').toLowerCase()));
   if(!L.length)return head+_emptyState(esc(t(X.sup.length?'spsNoMatch':'spsSupNone')));
@@ -42212,9 +42205,8 @@ function _svsResHtml(){
   const exp=_can('export')?`<button type="button" class="btn-sm btn-secondary svs-x-csv" data-on-click="${_on('_svsCsv')}">CSV</button><button type="button" class="btn-sm btn-secondary svs-x-xlsx" data-on-click="${_on('_svsXlsx')}">Excel</button><button type="button" class="btn-sm btn-secondary svs-x-pdf" data-on-click="${_on('_svsPrint')}">PDF</button>`:'';
   const V=['q','txt','ppl'].includes(rv.view)?rv.view:'sum',vb=(k,lbl,n)=>`<button type="button" class="filter-pill${V===k?' active':''}" aria-pressed="${V===k}" data-view="${k}" data-on-click="${_on('_svsView',k)}">${esc(lbl)}${n==null?'':_cnt(String(n))}</button>`;
   const views=`<div class="svs-seg svs-views" role="group" aria-label="${esc(t('svsTabResults'))}">${vb('sum',t('svsXSummary'))}${vb('q',t('svsTabQuestions'),items.length)}${vb('txt',t('svsVTx'),_svsTxItems(C.row,qrows).length)}${vb('ppl',t('svsRespT'),all.length)}</div>`;
-  const bar=`<div class="filter-bar svs-rbar"><div class="filter-row lt-row">${_fPanel('svsr',main,'',_fS(_svsRvF,'ver st from to g nat age lang'),_svsPaint)}
-      ${V!=='q'?'':`<label class="filter-field svs-by"><span class="filter-field-lbl">${esc(t('svsSplitBy'))}</span><select id="svs-rv-by" data-on-change="${_on('_svsRv','by',_P('value'))}">${Object.keys(SVS_BY).map(k=>`<option value="${k}"${rv.by===k?' selected':''}>${esc(t(SVS_BY[k]))}</option>`).join('')}</select></label>`}
-      ${sw('inc',t('svsIncPartial'))}${V==='q'?sw('full',t('svsFull100')):''}<span class="svs-grow"></span>${exp}<button type="button" class="btn-sm btn-muted svs-refresh" data-on-click="${_on('_svsResReload')}">${esc(t('svsRefresh'))}</button></div></div>`;
+  const bar=`<div class="filter-bar svs-rbar">${listToolbar({key:'svsr',f:[main,'',_fS(_svsRvF,'ver st from to g nat age lang'),_svsPaint],extra:`${V!=='q'?'':`<label class="filter-field svs-by"><span class="filter-field-lbl">${esc(t('svsSplitBy'))}</span><select id="svs-rv-by" data-on-change="${_on('_svsRv','by',_P('value'))}">${Object.keys(SVS_BY).map(k=>`<option value="${k}"${rv.by===k?' selected':''}>${esc(t(SVS_BY[k]))}</option>`).join('')}</select></label>`}
+      ${sw('inc',t('svsIncPartial'))}${V==='q'?sw('full',t('svsFull100')):''}<span class="svs-grow"></span>${exp}<button type="button" class="btn-sm btn-muted svs-refresh" data-on-click="${_on('_svsResReload')}">${esc(t('svsRefresh'))}</button>`})}</div>`;
   const tile=(k,v,l,sub)=>`<div class="svs-tile" data-tile="${k}"><b class="num">${esc(_svsN(v))}</b><span>${esc(l)}</span>${sub?`<small class="am-meta">${sub}</small>`:''}</div>`;
   const tiles=`<div class="svs-tiles">${tile('done',T.done,t('svsTDone'),_svsSmall(T.done).trim())}${tile('rate',T.rate==null?null:T.rate+'%',t('svsTRate'),esc(t('svsTRateSub').replace('{0}',T.pool)))}${tile('completion',T.completion==null?null:T.completion+'%',t('svsTCompletion'),esc(t('svsTCompletionSub').replace('{0}',T.started)))}
     ${tile('median',T.median==null?null:_svsSecs(T.median),t('svsTMedian'))}${tile('split',T.member+' / '+T.other,t('svsTSplit'))}${T.goal?tile('goal',T.goalPct+'%',t('svsTGoal'),`<span class="svs-meter" role="img" aria-label="${esc(T.done+' / '+T.goal)}"><i data-cssv="${_cssv({'--w':T.goalPct+'%'})}"></i></span> <span class="num">${T.done} / ${T.goal}</span>`):''}</div><p class="am-meta svs-bench">${esc(t('svsBench'))}</p>`;
@@ -54388,10 +54380,8 @@ function _commFlagged(){
   const cap=_capN('flg',FLG_PAGE),rows=list.slice(0,cap).map(r=>_flagRow(r,spOn)).join('');
   return`<div class="form-section cmy-mt0">
     <h2 class="form-title">${t('commTabFlagged')}</h2>
-    <div class="filter-row cmy-mb8">${pill('all',t('filterAll'))}${pill('pending',t('flgPending'))}${pill('answered',t('flgAnswered'))}${pill('withdrawn',t('flgWithdrawn'))}
-    ${_pbBar('fl',list.map(r=>r.customer_id),'_flgCsv')}
-    ${_fPanel('flg',_fField(t('sortBy'),`<select class="filter-select flg-sort" aria-label="${esc(t('sortBy'))}" data-on-change="${_on("_flagSet","_flagSort",_P("value"))}">${[['',t('apSortSuggested')],['spentHi',t('spMost')],['spentLo',t('spLeast')]].map(([v,l])=>`<option value="${v}"${(S._flagSort||'')===v?' selected':''}>${l}</option>`).join('')}</select>`)+_fField(t('spLbl'),_spSel(S._flagSpent||'',_on("_flagSet","_flagSpent",_P("value")))),'',_fS(S,'_flagSpent'))}
-    </div>
+    ${listToolbar({key:'flg',cls:'cmy-mb8',pills:`${pill('all',t('filterAll'))}${pill('pending',t('flgPending'))}${pill('answered',t('flgAnswered'))}${pill('withdrawn',t('flgWithdrawn'))}`,
+      f:[_fField(t('sortBy'),`<select class="filter-select flg-sort" aria-label="${esc(t('sortBy'))}" data-on-change="${_on("_flagSet","_flagSort",_P("value"))}">${[['',t('apSortSuggested')],['spentHi',t('spMost')],['spentLo',t('spLeast')]].map(([v,l])=>`<option value="${v}"${(S._flagSort||'')===v?' selected':''}>${l}</option>`).join('')}</select>`)+_fField(t('spLbl'),_spSel(S._flagSpent||'',_on("_flagSet","_flagSpent",_P("value")))),'',_fS(S,'_flagSpent')],extra:_pbBar('fl',list.map(r=>r.customer_id),'_flgCsv')})}
     <div class="flg-list">${rows||_emptyState(t('flgEmpty'))}</div>${_nOfM(Math.min(list.length,cap),list.length,_on('_flagsMore'),FLG_PAGE)}
   </div>`;
 }
@@ -54643,18 +54633,12 @@ function _commBirthdays(){
     <div class="analytics-kpi-grid bd-kpis">${kpi(todays.length,t('bdKpiToday'))}${kpi(n7,t('bdKpiWeek'))}${kpi(n30,t('bdKpiMonth'))}${kpi(avg||'—',t('bdKpiAvgAge'))}${kpi(B.missing,t('bdKpiMissing'))}</div>
     ${late}
     ${rows.length?months:''}
-    <div class="filter-row bd-tools">
-      <div class="${_srchCls('bd',S._bdQ)}" data-srch="bd">${_artIcon('search',13)}
-        <input class="search-input" id="bd-search" type="search" value="${esc(S._bdQ||'')}" placeholder="${esc(t('searchWord'))}" aria-label="${esc(t('searchWord'))}" data-on-input="${_on("_on__commBirthdays_1",_EV,_EL)}" data-on-focus="${_on("_on__commBirthdays_2",_EV,_EL)}" data-on-blur="${_on("_on__commBirthdays_3",_EV,_EL)}">
-        ${_srchBtn()}
-      </div>
-      
-      ${pill('all',t('bdRangeAll'))}${pill('7',t('bdRange7'))}${pill('30',t('bdRange30'))}${pill('90',t('bdRange90'))}
-      ${selM?`<button type="button" class="filter-pill active" aria-pressed="true" data-on-click="${_on("_bdSetMonth",selM)}">${esc(_bdDate(`2000-${String(selM).padStart(2,'0')}-15`,{month:'long'}))} ×</button>`:''}
-      ${langSel}
-      ${_pbBar('bd',_bdFiltered().map(r=>r.c.id),'_bdCsv')}
-    ${_fPanel('bd',_fField(t('acrFilterTag'),tagSel)+_fField(t('sortBy'),`<select class="filter-select bd-sort" aria-label="${esc(t('sortBy'))}" data-on-change="${_on("_bdSet","_bdSort",_P("value"))}">${[['',t('bdSortSoon')],['spentHi',t('spMost')],['spentLo',t('spLeast')]].map(([v,l])=>`<option value="${v}"${(S._bdSort||'')===v?' selected':''}>${l}</option>`).join('')}</select>`)+_fField(t('spLbl'),_spSel(S._bdSpent||'',_on("_bdSet","_bdSpent",_P("value"))))+_fField(t('ckTitle'),`<select class="filter-select" aria-label="${esc(t('ckTitle'))}" data-on-change="${_on("_bdSet","_bdCkF",_P("value"))}">${[['',t('filterAll')],['pic',t('bdCkPic')],['name',t('bdCkName')],['none',t('bdCkNone')]].map(([v,l])=>`<option value="${v}"${(S._bdCkF||'')===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`),'',[..._fS(S,'_bdSpent'),..._fS(S,'_bdCkF'),{key:'_bdTag',kind:'select',isOn:()=>_bdTag()!==BD_TAG,clear:()=>{S._bdTag='';S._bdMonth=0;}}])}
-    </div>
+    ${listToolbar({key:'bd',cls:'bd-tools',q:{v:S._bdQ,fn:_on("_on__commBirthdays_1",_EV,_EL),ph:t('searchWord'),id:'bd-search',
+      at:`type="search" data-on-focus="${_on("_on__commBirthdays_2",_EV,_EL)}" data-on-blur="${_on("_on__commBirthdays_3",_EV,_EL)}"`},
+      pills:`${pill('all',t('bdRangeAll'))}${pill('7',t('bdRange7'))}${pill('30',t('bdRange30'))}${pill('90',t('bdRange90'))}
+      ${selM?`<button type="button" class="filter-pill active" aria-pressed="true" data-on-click="${_on("_bdSetMonth",selM)}">${esc(_bdDate(`2000-${String(selM).padStart(2,'0')}-15`,{month:'long'}))} ×</button>`:''}`,
+      f:[_fField(t('acrFilterTag'),tagSel)+_fField(t('sortBy'),`<select class="filter-select bd-sort" aria-label="${esc(t('sortBy'))}" data-on-change="${_on("_bdSet","_bdSort",_P("value"))}">${[['',t('bdSortSoon')],['spentHi',t('spMost')],['spentLo',t('spLeast')]].map(([v,l])=>`<option value="${v}"${(S._bdSort||'')===v?' selected':''}>${l}</option>`).join('')}</select>`)+_fField(t('spLbl'),_spSel(S._bdSpent||'',_on("_bdSet","_bdSpent",_P("value"))))+_fField(t('ckTitle'),`<select class="filter-select" aria-label="${esc(t('ckTitle'))}" data-on-change="${_on("_bdSet","_bdCkF",_P("value"))}">${[['',t('filterAll')],['pic',t('bdCkPic')],['name',t('bdCkName')],['none',t('bdCkNone')]].map(([v,l])=>`<option value="${v}"${(S._bdCkF||'')===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`),'',[..._fS(S,'_bdSpent'),..._fS(S,'_bdCkF'),{key:'_bdTag',kind:'select',isOn:()=>_bdTag()!==BD_TAG,clear:()=>{S._bdTag='';S._bdMonth=0;}}]],
+      extra:langSel+_pbBar('bd',_bdFiltered().map(r=>r.c.id),'_bdCsv')})}
     <div id="bd-list">${_bdListHtml()}</div>
   </div>`;
 }
@@ -65984,20 +65968,11 @@ function renderQRow(e){
       </div>`;
     })()}
     ${`<div class="filter-bar">
-      <div class="filter-row">
-        <div class="${_srchCls('q',S.sfSearch)}" data-srch="q">
-          ${_artIcon('search',13)}
-          <input id="sf-search-input" class="search-input" aria-label="${esc(t('searchPlaceholder'))}" placeholder="${t('searchPlaceholder')}" value="${esc(S.sfSearch)}"
-            data-on-input="${_on("setSfSearch",_P("value"))}" data-on-keydown="${_on("_on_renderStaffQueue_14",_EV,_EL)}">
-          ${_srchBtn()}
-        </div>
-        
-        <button class="btn-sm btn-green scan-inline" data-on-click="${_on("openScanModal")}" title="${t('scanTitle')}">
+      ${listToolbar({key:'q',q:{v:S.sfSearch,fn:_on("setSfSearch",_P("value")),ph:t('searchPlaceholder'),id:'sf-search-input',at:`data-on-keydown="${_on("_on_renderStaffQueue_14",_EV,_EL)}"`},
+        pre:`<button class="btn-sm btn-green scan-inline" data-on-click="${_on("openScanModal")}" title="${t('scanTitle')}">
           ${_artIcon('camera',14)}
           ${t('scanBtn')}
-        </button>
-        ${_svBar('queue')}
-      ${_fPanel('q',`
+        </button>`,views:'queue',f:[`
         ${_fField(t('filterStatus'),`<select class="filter-select" data-on-change="${_on("setSfStatus",_P("value"))}" aria-label="${esc(t('filterStatus'))}">${qStatusOpts}</select>`)}
         ${_qc.money?_fField(t('filterPay'),`<select class="filter-select" data-on-change="${_on("setSfPay",_P("value"))}" aria-label="${esc(t('filterPay'))}">${qPayOpts}</select>`):''}
         ${_qc.bike?_fField(t('bikeTypeLabel'),`<select class="filter-select" data-on-change="${_on("setSfBike",_P("value"))}" aria-label="${esc(t('bikeTypeLabel'))}">${qBikeOpts}</select>`):''}
@@ -66026,8 +66001,7 @@ function renderQRow(e){
         ${_qx.food?_fField(t('foodLabel'),_qSel('sfFood',t('foodLabel'),[['all',t('filterAll')],['yes',t('acrYes')],['no',t('acrNo')]])):''}
         ${_qx.fwk?_fField(t('fwkLabel'),_qSel('sfFwk',t('fwkLabel'),[['all',t('filterAll')],['yes',t('acrYes')],['no',t('acrNo')]])):''}
         ${_qx.pro.map(p=>_fField(t(p.key),_qSel(p.sf,t(p.key),[['all',t('filterAll')],['yes',t('acrYes')],['no',t('acrNo')]]))).join('')}
-        ${_bq?_bq.panel():''}`,[..._fS(S,'sfStatus=all sfPay=all sfBike=all sfGrp=all sfKm=all sfSize=all sfMember=all sfPtn=all sfCode=all sfRc=all sfShirt=all sfGen=all sfAge=all sfNat=all sfSn=all sfInf=all sfFood=all sfFwk=all '+PRO_SF.map(k=>k+'=all').join(' ')),...(_bq?_bq.spec():[])])}
-      </div>
+        ${_bq?_bq.panel():''}`,[..._fS(S,'sfStatus=all sfPay=all sfBike=all sfGrp=all sfKm=all sfSize=all sfMember=all sfPtn=all sfCode=all sfRc=all sfShirt=all sfGen=all sfAge=all sfNat=all sfSn=all sfInf=all sfFood=all sfFwk=all '+PRO_SF.map(k=>k+'=all').join(' ')),...(_bq?_bq.spec():[])]]})}
       ${_qc.km?_runSplitHtml(base):''}
       ${_qc.vl?_vlSplitHtml(base):''}
       ${_qc.ktb?_ktbSumHtml(base):''}${_qc.kt?_t1BikeSumHtml(base):''}
@@ -74416,18 +74390,10 @@ function renderCustActivity(){
   const days=[['all',t('filterAll')],['today',t('logToday')],['yesterday',t('logYesterday')],['7',t('histRange7')],['range',t('anDateRange')]];
   const bar=`
     <div class="filter-row lg-mb8">${catPill('all',t('filterAll'))}${_CACT_CATS.map(([v,k])=>catPill(v,t(k))).join('')}</div>
-    <div class="lg-bar">
-      <div class="${_srchCls('cact',S._cactSearch)} lg-srch" data-srch="cact">
-        ${_artIcon('search',13)}
-        <input id="cact-search" type="text" class="search-input lg-w100" aria-label="${esc(t('cactSearchPh'))}" value="${esc(S._cactSearch||'')}" placeholder="${esc(t('cactSearchPh'))}" data-on-input="${_on("_on_cact_q",_EV,_EL)}">
-        ${_srchBtn()}
-      </div>
-      
-      <button class="btn-secondary lg-nowrap" data-on-click="${_on("exportCustActivityCSV")}">${t('logsExportBtn')}</button>
-    ${_fPanel('cact',_fField(t('colDate'),`<select class="filter-select" aria-label="${esc(t('colDate'))}" data-on-change="${_on("_on_cact_day",_EV,_EL)}">${days.map(([v,l])=>`<option value="${v}"${(S._cactDay||'all')===v?' selected':''}>${l}</option>`).join('')}</select>`)
+    ${listToolbar({key:'cact',cls:'lg-bar',q:{v:S._cactSearch,fn:_on("_on_cact_q",_EV,_EL),ph:t('cactSearchPh'),id:'cact-search'},csv:_on('exportCustActivityCSV'),
+      f:[_fField(t('colDate'),`<select class="filter-select" aria-label="${esc(t('colDate'))}" data-on-change="${_on("_on_cact_day",_EV,_EL)}">${days.map(([v,l])=>`<option value="${v}"${(S._cactDay||'all')===v?' selected':''}>${l}</option>`).join('')}</select>`)
       +(S._cactDay==='range'?_fField(t('anFromDate'),`<input type="date" class="filter-select" aria-label="${esc(t('anFromDate'))}" value="${esc(S._cactFrom||'')}" data-on-change="${_on("_on_cact_from",_EV,_EL)}">`)+_fField(t('anToDate'),`<input type="date" class="filter-select" aria-label="${esc(t('anToDate'))}" value="${esc(S._cactTo||'')}" data-on-change="${_on("_on_cact_to",_EV,_EL)}">`):'')
-      +_fField(t('cactCustLbl'),`<input type="search" class="filter-select" aria-label="${esc(t('cactCustLbl'))}" placeholder="${esc(t('cactCustPh'))}" value="${esc(S._cactCustQ||'')}" data-on-change="${_on("_on_cact_cust",_EV,_EL)}">`),'',[..._fS(S,'_cactDay=all'),{key:'_cactCustQ',kind:'text',isOn:()=>!!(S._cactCustQ||S._cactCust),clear:()=>{S._cactCustQ='';S._cactCust=null;S._cactCustName='';}}],renderCustActivity)}
-    </div>`;
+      +_fField(t('cactCustLbl'),`<input type="search" class="filter-select" aria-label="${esc(t('cactCustLbl'))}" placeholder="${esc(t('cactCustPh'))}" value="${esc(S._cactCustQ||'')}" data-on-change="${_on("_on_cact_cust",_EV,_EL)}">`),'',[..._fS(S,'_cactDay=all'),{key:'_cactCustQ',kind:'text',isOn:()=>!!(S._cactCustQ||S._cactCust),clear:()=>{S._cactCustQ='';S._cactCust=null;S._cactCustName='';}}],renderCustActivity]})}`;
   let out='',cur=null;
   list.forEach(r=>{
     const dk=dayKey(r.at);
@@ -74486,6 +74452,7 @@ function _ahActPaint(){
 // Through _downloadCsv like every other export (2026-10-05): its own blob was revoked in the same
 // tick (Safari and Firefox lost the file), nothing went in the log, and two columns had no name.
 async function exportCustActivityCSV(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
   // The whole range of the filters, as the Action Log's export reads it (bug hunt 2026-11-10): not only the pages read
   const c=_cact();if(S._cactCsvBusy)return;S._cactCsvBusy=true;
   const n0=c.rows.length;
@@ -87159,20 +87126,13 @@ function renderBikes(_resultsOnly){
       <div class="stat-card${nMaint>0?' stat-card-clickable flt-cp':''}"${nMaint>0?` role="button" tabindex="0" data-on-click="${_on("setBkStatus","maintenance")}" data-on-keydown="${_on("_on_renderBikes_21",_EV,_EL)}"`:''}><div class="stat-num flt-or">${nMaint}</div><div class="stat-label">${t('maintLabel')}</div></div>
     </div>
     <div class="filter-bar flt-mb20">
-      <div class="filter-row">
-        <div class="${_srchCls('bk',bkSearch)}" data-srch="bk">
-          ${_artIcon('search',13)}
-          <input id="bk-search-input" type="text" class="search-input" aria-label="${esc(t('phBikeSearch'))}" placeholder="${t('phBikeSearch')}" value="${esc(bkSearch)}" data-on-input="${_on("setBkSearch",_P("value"))}">
-          ${_srchBtn()}
-        </div>
-        
-        ${bkSearch||S.bkTypeFilter!=='all'||S.bkStatus!=='all'||S.bkSize!=='all'||_bkBrand!=='all'||_bkModel!=='all'?`<button class="btn-secondary flt-clear" data-on-click="${_on("_on_renderBikes_22",_EV,_EL)}">${_artIcon('close',11)} ${t('clearWord')}</button>`:''}
-      ${_svBar('bikes')}${_fPanel('bk',_fField(t('filterType'),`<select class="filter-select" aria-label="${esc(t('filterType'))}" data-on-change="${_on("_on_renderBikes_23",_EV,_EL)}">${bkTypeOpts}</select>`)
+      ${listToolbar({key:'bk',q:{v:bkSearch,fn:_on("setBkSearch",_P("value")),ph:t('phBikeSearch'),id:'bk-search-input'},
+        pre:bkSearch||S.bkTypeFilter!=='all'||S.bkStatus!=='all'||S.bkSize!=='all'||_bkBrand!=='all'||_bkModel!=='all'?`<button class="btn-secondary flt-clear" data-on-click="${_on("_on_renderBikes_22",_EV,_EL)}">${_artIcon('close',11)} ${t('clearWord')}</button>`:'',
+        views:'bikes',f:[_fField(t('filterType'),`<select class="filter-select" aria-label="${esc(t('filterType'))}" data-on-change="${_on("_on_renderBikes_23",_EV,_EL)}">${bkTypeOpts}</select>`)
         +_fField(t('filterStatus'),`<select class="filter-select" aria-label="${esc(t('filterStatus'))}" data-on-change="${_on("setBkStatus",_P("value"))}">${bkStatusOpts}</select>`)
         +_fField(t('sizeWord'),`<select class="filter-select" aria-label="${esc(t('sizeWord'))}" data-on-change="${_on("setBkSize",_P("value"))}">${bkSizeOpts}</select>`),
         _fField(t('bikeBrand'),`<select class="filter-select" aria-label="${esc(t('bikeBrand'))}" data-on-change="${_on("_on_renderBikes_24",_EV,_EL)}">${bkBrandOpts}</select>`)
-        +_fField(t('bikeModel'),`<select class="filter-select" aria-label="${esc(t('bikeModel'))}" data-on-change="${_on("_on_renderBikes_25",_EV,_EL)}">${bkModelOpts}</select>`),[..._fS(S,'bkTypeFilter=all bkStatus=all bkSize=all'),..._fS(S,'bkBrand bkModel',1)])}
-      </div>
+        +_fField(t('bikeModel'),`<select class="filter-select" aria-label="${esc(t('bikeModel'))}" data-on-change="${_on("_on_renderBikes_25",_EV,_EL)}">${bkModelOpts}</select>`),[..._fS(S,'bkTypeFilter=all bkStatus=all bkSize=all'),..._fS(S,'bkBrand bkModel',1)]]})}
     </div>
     <div id="bk-results"></div>`;
   // Results in their own host so typing in the search never destroys the focused input
@@ -91550,16 +91510,10 @@ function renderRiders(_resultsOnly){
     </div>
     ${_qvPillsHtml()}${_strip}
     ${_pmCoRowHtml(all)}
-    <div class="filter-bar"><div class="filter-row">
-      <div class="${_srchCls('riders',S.ridersSearch)}" data-srch="riders">${_artIcon('search',13)}
-        <input id="riders-search-input" class="search-input" aria-label="${esc(t('ridersSearch'))}" placeholder="${esc(t('ridersSearch'))}" value="${esc(S.ridersSearch)}" data-on-input="${_on("setRidersSearch",_P("value"))}">
-        ${_srchBtn()}
-      </div>
-      ${sessSel?`<label class="filter-sess${_strip?' filter-sess-dup':''}"><span class="filter-field-lbl">${t('colSession')}</span>${sessSel}</label>`:''}
-      
-      ${pill('all',t('ridersFilterAll'),night.length)}${pill('waiting',t('ridersFilterWaiting'),nWait)}${pill('riding',t('ridersFilterRiding'),nOut)}${pill('returned',t('ridersFilterReturned'),nDone)}
-    ${_fPanel('riders',_fField(t('bikeTypeLabel'),`<select class="filter-select" aria-label="${esc(t('bikeTypeLabel'))}" data-on-change="${_on("_on_renderRiders_2",_EV,_EL)}">${['all','Road','Hybrid','Mountain','Road Carbon','Kids'].map(v=>`<option value="${esc(v)}"${(S.ridersType||'all')===v?' selected':''}>${v==='all'?t('filterAll'):typeLabel(v)}</option>`).join('')}</select>`),'',_fS(S,'ridersType=all'))}
-    </div></div>
+    <div class="filter-bar">${listToolbar({key:'riders',q:{v:S.ridersSearch,fn:_on("setRidersSearch",_P("value")),ph:t('ridersSearch'),id:'riders-search-input'},
+      pre:sessSel?`<label class="filter-sess${_strip?' filter-sess-dup':''}"><span class="filter-field-lbl">${t('colSession')}</span>${sessSel}</label>`:'',
+      pills:`${pill('all',t('ridersFilterAll'),night.length)}${pill('waiting',t('ridersFilterWaiting'),nWait)}${pill('riding',t('ridersFilterRiding'),nOut)}${pill('returned',t('ridersFilterReturned'),nDone)}`,
+      f:[_fField(t('bikeTypeLabel'),`<select class="filter-select" aria-label="${esc(t('bikeTypeLabel'))}" data-on-change="${_on("_on_renderRiders_2",_EV,_EL)}">${['all','Road','Hybrid','Mountain','Road Carbon','Kids'].map(v=>`<option value="${esc(v)}"${(S.ridersType||'all')===v?' selected':''}>${v==='all'?t('filterAll'):typeLabel(v)}</option>`).join('')}</select>`),'',_fS(S,'ridersType=all')]})}</div>
     <div id="riders-results">${results}</div>`;
 }
 
@@ -95436,7 +95390,6 @@ function renderHistory(_resultsOnly){
       <div class="hist-action-btns hist-btns">
         ${_hBulk}
         <button class="btn-secondary hist-nowrap" data-on-click="${_on("_on_renderHistory_7",_EV,_EL)}">${t('histLogBtn')}${S.histLog.length>0?` (${S.histLog.length})`:''}</button>
-        <button class="btn-secondary hist-nowrap" data-on-click="${_on("exportHistoryCSV")}">${ICON_EXPORT} ${t('exportBtn')}</button>
       </div>
     </div>
     ${_hvPills}
@@ -95463,25 +95416,16 @@ function renderHistory(_resultsOnly){
       <div class="stat-card"><div class="stat-num hist-sar-orange">${_money(sarPending)}</div><div class="stat-label">${t('printPending')}</div></div>
     </div>
     <div class="filter-bar">
-      <div class="filter-row">
-        <div class="${_srchCls('hist',S.histSearch)}" data-srch="hist">
-          ${_artIcon('search',13)}
-          <input id="hist-search-input" class="search-input" aria-label="${esc(t('searchPlaceholder'))}" placeholder="${t('searchPlaceholder')}" value="${esc(S.histSearch)}"
-            data-on-input="${_on("setHistSearch",_P("value"))}">
-          ${_srchBtn()}
-        </div>
-        <label class="filter-sess"><span class="filter-field-lbl">${t('colSession')}</span>
-          ${_spk(`<select id="hist-sess-sel" class="filter-select" data-on-change="${_on("setHistSess",_P("value"))}" aria-label="${esc(t('colSession'))}">${sessOpts}</select>`)}</label>
-        
-        ${_svBar('history')}
-      ${_fPanel('hist',_fField(t('filterStatus'),`<select class="filter-select" data-on-change="${_on("setHistStatus",_P("value"))}" aria-label="${esc(t('filterStatus'))}">${hStatusOpts}</select>`)
+      ${listToolbar({key:'hist',q:{v:S.histSearch,fn:_on("setHistSearch",_P("value")),ph:t('searchPlaceholder'),id:'hist-search-input'},
+        pre:`<label class="filter-sess"><span class="filter-field-lbl">${t('colSession')}</span>
+          ${_spk(`<select id="hist-sess-sel" class="filter-select" data-on-change="${_on("setHistSess",_P("value"))}" aria-label="${esc(t('colSession'))}">${sessOpts}</select>`)}</label>`,
+        views:'history',csv:_on("exportHistoryCSV"),csvAny:S.histSess!=='all',f:[_fField(t('filterStatus'),`<select class="filter-select" data-on-change="${_on("setHistStatus",_P("value"))}" aria-label="${esc(t('filterStatus'))}">${hStatusOpts}</select>`)
         +_fField(t('filterPay'),`<select class="filter-select" data-on-change="${_on("setHistPay",_P("value"))}" aria-label="${esc(t('filterPay'))}">${hPayOpts}</select>`)
         +_fField(t('histRangeLabel'),`<select class="filter-select" data-on-change="${_on("setHistRange",_P("value"))}" aria-label="${esc(t('histRangeLabel'))}">${hRangeOpts}</select>`)
         +(S.histRange==='custom'?_fField(t('histFrom'),`<input type="date" id="hist-from" class="filter-select" value="${esc(S.histFrom||'')}" aria-label="${esc(t('histFrom'))}" data-on-change="${_on('setHistDates','histFrom',_P('value'))}">`)
           +_fField(t('histTo'),`<input type="date" id="hist-to" class="filter-select" value="${esc(S.histTo||'')}" aria-label="${esc(t('histTo'))}" data-on-change="${_on('setHistDates','histTo',_P('value'))}">`):''),
         _fField(t('filterType'),`<select class="filter-select" data-on-change="${_on("setHistType",_P("value"))}" aria-label="${esc(t('filterType'))}">${hTypeOpts}</select>`)
-        +_fField(t('filterSize'),`<select class="filter-select" data-on-change="${_on("setHistSize",_P("value"))}" aria-label="${esc(t('filterSize'))}">${['all',...BIKE_SIZES,'Kids'].map(z=>`<option value="${z}"${S.histSize===z?' selected':''}>${z==='all'?t('allSizes'):esc(sizeLabel(z))}</option>`).join('')}</select>`),[..._fS(S,'histStatus=all histPay=all histRange=all'),..._fS(S,'histType=all histSize=all',1)])}
-      </div>
+        +_fField(t('filterSize'),`<select class="filter-select" data-on-change="${_on("setHistSize",_P("value"))}" aria-label="${esc(t('filterSize'))}">${['all',...BIKE_SIZES,'Kids'].map(z=>`<option value="${z}"${S.histSize===z?' selected':''}>${z==='all'?t('allSizes'):esc(sizeLabel(z))}</option>`).join('')}</select>`),[..._fS(S,'histStatus=all histPay=all histRange=all'),..._fS(S,'histType=all histSize=all',1)]]})}
       <div class="result-count" id="hist-rcount">${_hRc}</div>
     </div>
     <div id="hist-results"></div>`;
@@ -99675,18 +99619,11 @@ function renderInventory(){
   // Search shows a flat result list (grouping is noise for 1-2 hits); the default category sort keeps the grouped view
   const invBody=list=>{const fl=_invSorted(list.filter(_invMatch));if(!fl.length)return _emptyState(t('invNoItems'),{cls:'iv-mt10'});return ((S.invSort||'cat')==='cat'&&!_invQ)?invGroupedByCat(fl):invItems(fl);};
   const _stD=_stockTakeDiffs();
-  const ctlBar=`<div class="iv-ctl">
-      <div class="${_srchCls('inv',S.invSearch)} iv-srch" data-srch="inv">
-        ${_artIcon('search',13)}
-        <input id="inv-search" type="text" class="search-input iv-w100" aria-label="${esc(t('invSearchPh'))}" value="${esc(S.invSearch||'')}" placeholder="${esc(t('invSearchPh'))}" data-on-input="${_on("_on_renderInventory_15",_EV,_EL)}">
-        ${_srchBtn()}
-      </div>
-      
-      <select class="filter-select" aria-label="${esc(t('sortBy'))}" data-on-change="${_on("_on_renderInventory_16",_EV,_EL)}">${[['cat',t('invSortCat')],['name',t('sortName')],['stock',t('invSortStock')],['sales',t('invSortSales')]].map(([v,l])=>`<option value="${v}"${(S.invSort||'cat')===v?' selected':''}>${l}</option>`).join('')}</select>
-      <button class="btn-secondary ${S.invCount?'iv-stbtn-on':'iv-stbtn'}" data-on-click="${_on("toggleStockTake")}">${S.invCount?t('stCancelBtn'):t('stStartBtn')}</button>
-    ${_svBar('inventory')}${_fPanel('inv',_fField(t('colStatus'),`<select class="filter-select" aria-label="${esc(t('colStatus'))}" data-on-change="${_on("_on_renderInventory_17",_EV,_EL)}">${[['all',t('filterAll')],['in',t('invInStock')],['low',t('invLowStock')],['out',t('invOutStock')]].map(([v,l])=>`<option value="${v}"${_invStock===v?' selected':''}>${l}</option>`).join('')}</select>`)
-      +_fField(t('invBrand'),`<select class="filter-select" aria-label="${esc(t('invBrand'))}" data-on-change="${_on("_on_renderInventory_18",_EV,_EL)}">${['all',..._invBrands].sort((a,b)=>a==='all'?-1:b==='all'?1:a.localeCompare(b)).map(v=>`<option value="${esc(v)}"${_invBrand===v?' selected':''}>${v==='all'?t('filterAll'):esc(v)}</option>`).join('')}</select>`),'',_fS(S,'invStock invBrand'))}
-    </div>
+  const ctlBar=`${listToolbar({key:'inv',cls:'iv-ctl',q:{v:S.invSearch,fn:_on("_on_renderInventory_15",_EV,_EL),ph:t('invSearchPh'),id:'inv-search',cls:'iv-srch'},views:'inventory',
+      f:[_fField(t('colStatus'),`<select class="filter-select" aria-label="${esc(t('colStatus'))}" data-on-change="${_on("_on_renderInventory_17",_EV,_EL)}">${[['all',t('filterAll')],['in',t('invInStock')],['low',t('invLowStock')],['out',t('invOutStock')]].map(([v,l])=>`<option value="${v}"${_invStock===v?' selected':''}>${l}</option>`).join('')}</select>`)
+      +_fField(t('invBrand'),`<select class="filter-select" aria-label="${esc(t('invBrand'))}" data-on-change="${_on("_on_renderInventory_18",_EV,_EL)}">${['all',..._invBrands].sort((a,b)=>a==='all'?-1:b==='all'?1:a.localeCompare(b)).map(v=>`<option value="${esc(v)}"${_invBrand===v?' selected':''}>${v==='all'?t('filterAll'):esc(v)}</option>`).join('')}</select>`),'',_fS(S,'invStock invBrand')],
+      extra:`<select class="filter-select" aria-label="${esc(t('sortBy'))}" data-on-change="${_on("_on_renderInventory_16",_EV,_EL)}">${[['cat',t('invSortCat')],['name',t('sortName')],['stock',t('invSortStock')],['sales',t('invSortSales')]].map(([v,l])=>`<option value="${v}"${(S.invSort||'cat')===v?' selected':''}>${l}</option>`).join('')}</select>
+      <button class="btn-secondary ${S.invCount?'iv-stbtn-on':'iv-stbtn'}" data-on-click="${_on("toggleStockTake")}">${S.invCount?t('stCancelBtn'):t('stStartBtn')}</button>`})}
     ${S.invCount?`<div class="iv-stbar">
       <span class="iv-sthint">${t('stHint')}</span>
       <button class="btn-sm btn-green" data-on-click="${_on("applyStockTake")}" ${_stD.length?'':'disabled'}>${t('stApplyBtn').replace('{0}',_stD.length)}</button>
@@ -101395,11 +101332,11 @@ function _amPanel(){
   const sel=(lbl,opts,val,h,all,cls)=>{const on=_selOnce(val);return _fField(esc(lbl),`<select class="filter-select${cls?' '+cls:''}" aria-label="${esc(lbl)}" data-on-change="${h}">${all?`<option value="">${esc(all)}</option>`:''}${opts.map(([v,l])=>`<option value="${esc(v)}"${on(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`);};
   const main=d=>AM_MAIN.includes(d[0])||d[0]==='amMember'; // Member: the first of the main filters (people round, item 13)
   const defs=_amDefs().slice().sort((a,b)=>(b[0]==='amMember')-(a[0]==='amMember')),one=l=>l.map(([k,lbl,opts,,multi])=>multi?_amMulti(k,lbl,opts):sel(lbl,opts,S[k]||'',_on("_amFilter",k,_P("value")),t('filterAll'),k==='amSpent'?'sp-filter':'')).join('');
-  return _fPanel('am',
+  return[ // listToolbar's f
     sel(t('sortBy'),_amSorts(),S.amSort||'',_on("_amFilter","amSort",_P("value")),'','am-sort')
     +one(defs.filter(main))
     +(_amOnN()?`<button type="button" class="btn-sm btn-secondary am-reset" data-on-click="${_on("_amReset")}">${t('resetFiltersBtn')}</button>`:''),
-    one(defs.filter(d=>!main(d))),defs.flatMap(d=>_fS(S,d[0],!main(d))));
+    one(defs.filter(d=>!main(d))),defs.flatMap(d=>_fS(S,d[0],!main(d)))];
 }
 // The rows this device would show, after search, tag and missing-details filters.
 // Newest first, sorted once per accounts list (ISO stamps compare by code point) rather than on every keystroke.
@@ -101988,16 +101925,8 @@ function _commAccounts(){
   </div>`;
   const custPanel=`<div class="form-section">
     ${filterPills}
-    <div class="filter-row cmy-am-frow">
-      <div class="${_srchCls('am',S.amSearch)} cmy-am-srch" data-srch="am">
-        ${_artIcon('search',13)}
-        <input id="am-search" type="text" class="search-input cmy-am-in" aria-label="${esc(t('amSearchPh'))}" value="${esc(S.amSearch||'')}" placeholder="${esc(t('amSearchPh'))}" data-on-input="${_on("_amSearchInput",_P("value"))}" data-on-focus="${_on("_on__commAccounts_5",_EV,_EL)}" data-on-blur="${_on("_on__commAccounts_6",_EV,_EL)}">
-        ${_srchBtn()}
-      </div>
-      
-      ${_svBar('accounts')}
-    ${_amPanel()}
-    </div>
+    ${listToolbar({key:'am',cls:'cmy-am-frow',q:{v:S.amSearch,fn:_on("_amSearchInput",_P("value")),ph:t('amSearchPh'),id:'am-search',cls:'cmy-am-srch',
+      at:`type="text" data-on-focus="${_on("_on__commAccounts_5",_EV,_EL)}" data-on-blur="${_on("_on__commAccounts_6",_EV,_EL)}"`},f:_amPanel(),views:'accounts'})}
     ${S.amSel?`<div id="am-sel-bar" class="am-selbar" role="group" aria-label="${esc(t('amSelBtn'))}">${_amSelBarInner()}</div>`:''}
     <div class="am-list">
       <div class="am-head${S.amSel?' am-selmode':''}" aria-hidden="true">${S.amSel?'<span class="am-sel"></span>':''}

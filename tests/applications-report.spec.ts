@@ -200,7 +200,7 @@ test.describe('@staff:community Applications: volunteers, report and CSV', () =>
     // volunteers: their own fields
     await page.evaluate(`setCommTab('volapps')`);
     await expect(page.locator('#vapps-host .vx-app')).toHaveCount(2);
-    c = await csvOf(page, () => page.locator('#vapps-host .ap-csv').click());
+    c = await csvOf(page, () => page.locator('#vapps-host .lt-csv').click());
     expect(c.name).toBe('applications-volunteers-2099-06-30.csv');
     lines = c.text.split('\n');
     expect(lines).toHaveLength(3);
