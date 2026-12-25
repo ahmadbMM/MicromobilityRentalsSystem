@@ -305,13 +305,14 @@ test.describe('@staff:bookings b2-d the walk-up waitlist books Pending, then ask
     await expect.poll(() => named(calls, 'staff_set_house').length).toBe(1);
     expect(named(calls, 'staff_set_house')[0].body).toMatchObject({ p_booking_id: ins.id, p_on: true, p_op: 'Spec Staff' });
     const order = calls.filter((c) => ['queue_entries', 'desk_waitlist', 'staff_set_house'].includes(c.name)).map((c) => `${c.name}:${c.method}`);
-    // the list row is claimed first, only while it still reads waiting (full review 2026-12-22, app20-1: it was closed after the booking)
-    expect(order.slice(0, 3)).toEqual(['desk_waitlist:PATCH', 'queue_entries:POST', 'staff_set_house:POST']);
+    // the booking first, then the list row is closed, only while it still reads waiting (app20-1): closed first, a connection
+    // dropped in between lost the rider (review of 2026-12-25)
+    expect(order.slice(0, 3)).toEqual(['queue_entries:POST', 'desk_waitlist:PATCH', 'staff_set_house:POST']);
     expect(named(calls, 'desk_waitlist', 'PATCH')[0].url).toContain('status=eq.waiting');
     expect(named(calls, 'queue_entries', 'PATCH').filter((c) => (c.body as Record<string, unknown>).price === 0)).toHaveLength(0);
   });
 
-  test('a rider another desk already served is not booked again: the claim lands on no row', async ({ page }) => {
+  test('a rider another desk already served keeps one booking: the close lands on no row, and this desk takes its own off', async ({ page }) => {
     await boot(page, { desk_waitlist: [walkup('w1')] });
     await page.evaluate(`window.showCheckinModal=()=>{};setStaffTab('queue');S.queueView='managed';renderStaffQueue()`);
     // the other desk closed the row a moment ago: the conditional update matches nothing and answers an empty list
@@ -321,8 +322,8 @@ test.describe('@staff:bookings b2-d the walk-up waitlist books Pending, then ask
     const calls = watch(page);
     await page.evaluate(`giveDeskBike('w1')`);
     await expect.poll(() => named(calls, 'desk_waitlist', 'PATCH').length).toBe(1);
-    await page.waitForTimeout(500);
-    expect(named(calls, 'queue_entries', 'POST')).toHaveLength(0);
+    const made = row0(named(calls, 'queue_entries', 'POST')[0]);
+    await expect.poll(() => named(calls, 'queue_entries', 'DELETE').map((c) => c.url)).toEqual([expect.stringContaining(`id=eq.${made.id}`)]);
   });
 
   test('before the database update the house is the plain write after the insert, as before', async ({ page }) => {

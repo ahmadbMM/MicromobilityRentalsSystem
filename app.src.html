@@ -93101,7 +93101,7 @@ function _ctCardSAR(paidTotal,card,pct){const v=parseFloat(card===undefined?S._c
 // leaves the cart and staff are told, before anything is recorded, so the customer does not pay twice. No answer in four
 // seconds, or no connection: the sale goes on as it is.
 async function _ctLkTaken(cart){
-  const ls=cart.filter(l=>l&&l.lk&&!l.lkx);if(!ls.length||_isOffline())return false;
+  const ls=cart.filter(l=>l&&l.lk&&!l.lkx);if(_isOffline())return false;
   S._ctBusy=true;S._ctPaying=cart;let q=null;
   try{q=await Promise.race([sb.from('locker_rentals').select('id,till_lines').in('id',ls.map(l=>l.lk)),new Promise(z=>setTimeout(z,4000))]);}catch(_){}
   S._ctBusy=false;S._ctPaying=null;
@@ -93120,7 +93120,7 @@ async function _ctRecord(){
   const cart=S._ctCart,cust=(S._ctCust||'').trim()||null;
   const cardIn=S._ctCard,cardPct=S._ctCardPct; // the card box as it is at the tap (bug hunt 2026-11-11, app42-2)
   const custId=S._ctCustId,disc=_ctDiscountSAR(_ctChargeableTotal(cart)),wallet=_ctWalletOn();
-  if(await _ctLkTaken(cart))return;
+  if(cart.some(l=>l&&l.lk&&!l.lkx)&&await _ctLkTaken(cart))return;
   const b=await _ctBook(cart,{sess:_ctx,cust,custId,disc,wallet,card:n=>_ctCardSAR(n,cardIn,cardPct),busy:on=>{S._ctBusy=on;S._ctPaying=on?cart:null;}});
   if(!b){renderCashier();return;}
   // The receipt is booked: its cart leaves the screen now, before the stock write, so a second tap
