@@ -93,7 +93,7 @@ test.describe('@staff:vendors resetting or deactivating a venue login asks first
     const calls: Call[] = [];
     page.on('request', (r) => {
       const m = r.url().match(/\/rest\/v1\/rpc\/(staff_vendor_\w+)/);
-      if (m && r.method() === 'POST') calls.push({ fn: m[1], body: r.postDataJSON() });
+      if (m && m[1] !== 'staff_vendor_checkins' && r.method() === 'POST') calls.push({ fn: m[1], body: r.postDataJSON() });
     });
     await page.evaluate(`setStaffTab('vendors')`);
     await page.locator('#tab-vendors [data-vendor-view="venues"]').click();

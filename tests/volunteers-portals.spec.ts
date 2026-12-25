@@ -117,6 +117,7 @@ test.describe('@staff:volunteers the newer parts of the volunteer portal', () =>
   test('a desk that sees first names only never asks for guardians', async ({ page }) => {
     const sent = rpcs(page, 'staff_volunteer_minors');
     await staff(page, now26);
+    await expect.poll(() => sent.length).toBeGreaterThan(0); // the ordinary desk asks, once the list is drawn
     sent.length = 0;
     await page.evaluate(`S._piiMin=true;S._vmMin={};renderVolunteers()`);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); // drawn, and whatever it asks for is asked

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
-import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows } from './helpers/supabase';
+import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows, serverHas } from './helpers/supabase';
 
 // Riyadh Marathon Build Up Race - Jeddah (the user, 2026-12-24): the Saudi Sports for All Federation's 10 km race at
 // Jeddah Promenade, a date inside MicroMobility Experiences for community members (ride_kind rm10k, id suffix -rm).
@@ -513,6 +513,7 @@ test.describe('@staff:sessions Riyadh Marathon Build Up Race', () => {
   test('the editor can hold a shown stop again, and a typed time takes the hold’s place', async ({ page }) => {
     await staff(page, [heldRace()]);
     const patches = writes(page, 'PATCH');
+    await serverHas(page, 'sessions', [{ ...heldRace(), reveal_at: null }]);
     await page.evaluate(`S.sessions=S.sessions.map(s=>({...s,reveal_at:null}));setStaffTab('sessions');startEditSession('${RM}')`);
     await expect(page.locator('#es-reveal-man')).toHaveAttribute('aria-pressed', 'false');
     await page.locator('#es-reveal-man').click();
@@ -523,6 +524,7 @@ test.describe('@staff:sessions Riyadh Marathon Build Up Race', () => {
     await expect(page.locator('#es-reveal')).toHaveCount(0);
     // held, then a time instead: Show now in the editor takes the hold off, a time is typed
     patches.length = 0;
+    await serverHas(page, 'sessions', [heldRace()]);
     await page.evaluate(`S.sessions=S.sessions.map(s=>({...s,reveal_at:'infinity'}));startEditSession('${RM}')`);
     await page.locator('#es-reveal-clr').click();
     await expect(page.locator('#es-reveal-man')).toHaveAttribute('aria-pressed', 'false');

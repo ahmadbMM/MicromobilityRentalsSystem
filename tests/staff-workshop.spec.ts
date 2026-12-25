@@ -187,6 +187,7 @@ test('Ready emptied saves no price; the estimate is the price only where it is l
   await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].body).toEqual({ status: 'ready', price_final: null, updated_by: 'Spec Staff' });
+  await page.waitForFunction(`!!S._wsMsg`); // the message to the customer opens by itself after a save
   await page.evaluate(`closeConfirm();_wsReady(44)`);
   await expect(dialog(page).locator('#ws-p')).toHaveValue('200');
   await dialog(page).getByRole('button', { name: 'Mark ready' }).click();

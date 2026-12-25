@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
+import { stubSupabase, loginCustomer, unlockStaff, waitForSb, serverHas } from './helpers/supabase';
 
 // Who sees the Saturday ride's breakfast spot (the owner, 2026-11-13: "add a switch on the breakfast spot to choose to
 // show it to all booking cards or only members booking cards"). bike_slots._bfm 1 = community members only: a rider
@@ -107,6 +107,7 @@ test.describe('@staff:bfmem the switch under the breakfast picker', () => {
     expect(slotsOf(patches.find((p) => 'bike_slots' in p)!)).toMatchObject({ _time: '06:00 - 06:30', _bfm: 1 });
     await expect(page.locator('#es-bfmem')).toHaveCount(0); // the save has finished and closed the editor
     patches.length = 0;
+    await serverHas(page, 'sessions', [sat({ bike_slots: MEM_SLOTS })]);
     await page.evaluate(`S.sessions=S.sessions.map(s=>s.id==='${SAT}'?{...s,bike_slots:'${MEM_SLOTS}'}:s);startEditSession('${SAT}')`);
     await expect(page.locator('#es-bfmem').getByRole('button', { name: 'Members only' })).toHaveAttribute('aria-pressed', 'true');
     await page.locator('#es-bfmem').getByRole('button', { name: 'All bookings' }).click();

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
+import { stubSupabase, loginCustomer, unlockStaff, waitForSb, serverHas } from './helpers/supabase';
 
 // The Saturday ride's breakfast spot, told at a time staff choose (the owner, 2026-10-06: "add an option for saturday
 // social ride to announce/make the spot and location visible at the time the staff chooses", then "show the meeting
@@ -149,6 +149,7 @@ test.describe('@staff:sessions the announce time on the session forms', () => {
     expect(patches.find((p) => 'reveal_at' in p)).toMatchObject({ reveal_at: '2099-10-24T04:00:00.000Z' });
     await expect(page.locator('#es-reveal')).toHaveCount(0); // the save has finished and closed the editor
     patches.length = 0;
+    await serverHas(page, 'sessions', [sat({ meet_url: MEET, reveal_at: '2099-10-24T04:00:00.000Z' })]);
     await page.evaluate(`S.sessions=S.sessions.map(s=>s.id==='${SAT}'?{...s,reveal_at:'2099-10-24T04:00:00.000Z'}:s);startEditSession('${SAT}')`);
     await expect(page.locator('#es-reveal')).toHaveValue('2099-10-24T07:00');
     await page.locator('#es-reveal-clr').click();
