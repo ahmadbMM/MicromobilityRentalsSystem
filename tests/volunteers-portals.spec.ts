@@ -119,7 +119,7 @@ test.describe('@staff:volunteers the newer parts of the volunteer portal', () =>
     await staff(page, now26);
     sent.length = 0;
     await page.evaluate(`S._piiMin=true;S._vmMin={};renderVolunteers()`);
-    await page.waitForTimeout(300);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); // drawn, and whatever it asks for is asked
     expect(sent.length).toBe(0);
     await expect(page.locator('.vx-minor')).toHaveCount(0);
   });
