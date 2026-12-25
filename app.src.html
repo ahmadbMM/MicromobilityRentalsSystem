@@ -30358,6 +30358,7 @@ function _popqDrop(name){const i=_POPQ.findIndex(x=>x.name===name);if(i>=0)_POPQ
 function _popqArm(ms){if(!_popqT&&!_popqBusy&&_POPQ.length)_popqT=setTimeout(()=>{_popqT=0;_popqRun();},ms);}
 function _popqFree(){
   const a=document.activeElement;
+  if(!_langLoaded(S.lang)&&performance.now()<15000)return false; // the rider's language is still on its way: a box drawn now would stay in English
   if(document.hidden||!S.dataLoaded||_loadInFlight||S.view==='staff'||_isStaffHost()||(S.view==='customer'&&S.custTab==='register'))return false;
   if(S._pg||S._fixReq||S._fix||S._afx||S._wlc||S._rg||S._wg||S._sg||S._cg||S._xg||S._vt||S._tma||document.body.classList.contains('fix-open'))return false;
   if(document.getElementById('pwd-gate')||_visibleModals().length||(a&&a.matches&&a.matches('input,textarea,select,[contenteditable="true"]')))return false;
