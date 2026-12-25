@@ -125,7 +125,7 @@ function _brpShow(id) {
       <div class="brp-opts brp-bikes" role="radiogroup" aria-labelledby="brp-bike-lbl">${opts.map((o, i) => pill('brp-bike', i, several ? `<bdi>${esc(o.who)}</bdi> · <bdi>${o.name ? esc(o.name) : o.ty}</bdi>` : `<bdi>${esc(o.name)}</bdi>`, '_brpBike', i === S._brp.i)).join('')}</div>` : ''}
       <div class="brp-opts" role="radiogroup" aria-labelledby="brp-title">${BRP_FAULTS.filter((k) => swap || !BRP_SIZE.includes(k)).map((k) => pill('brp-fault', k, _brpT(k), '_brpFault', false)).join('')}</div>
       <label class="brp-lbl" for="brp-note">${_brpT('note')}</label>
-      <textarea id="brp-note" class="brp-ta" maxlength="300" rows="2"></textarea>
+      <textarea id="brp-note" dir="auto" placeholder=" " class="brp-ta" maxlength="300" rows="2"></textarea>
       <div id="brp-err" class="brp-err" role="alert"></div>
       <div class="brp-acts">
         <button type="button" class="btn-primary brp-send" data-on-click="${_on('_brpSend')}">${_brpT('send')}</button>

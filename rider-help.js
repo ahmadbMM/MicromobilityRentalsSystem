@@ -119,7 +119,7 @@ function _rhAskHtml(M, ic) {
       <button type="button" class="btn-secondary rh-again" data-on-click="${_on('_rhAgain')}">${_rhT('again')}</button>`;
   }
   return `<label class="rh-lbl" for="rh-msg">${_rhT('msgL')}</label>
-      <textarea id="rh-msg" class="rh-ta" maxlength="2000" rows="4" data-on-input="${_on('_rhInput', _EL)}">${esc(M.text)}</textarea>
+      <textarea id="rh-msg" dir="auto" placeholder=" " class="rh-ta" maxlength="2000" rows="4" data-on-input="${_on('_rhInput', _EL)}">${esc(M.text)}</textarea>
       <div id="rh-err" class="rh-err" role="alert">${esc(M.err)}</div>
       <button type="button" class="btn-primary rh-send" data-on-click="${_on('_rhSend')}"${M.busy ? ' disabled' : ''}>${_rhT('send')}</button>`;
 }

@@ -216,6 +216,24 @@ function readKeyArg(node) {
   for (const m of markup.matchAll(/=\s*(?:"([^"]*)"|'([^']*)')/g)) for (const w of (m[1] ?? m[2]).split(/\s+/)) if (w) literals.add(w);
 }
 
+// The accessible names written in the page's own markup (outside the scripts) are English: each carries data-al, the key
+// _pageNames() reads it again from in the language on screen (2026-12-25). Named elsewhere, in every language: the loading
+// screen (its own inline script), the language picker (setLang), the chat's button (_chtFabPaint) and the footer's links.
+{
+  const shell = resolved.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|noscript)\b[^>]*>[\s\S]*?<\/\1>/g, '');
+  const OWN = /\bid="(?:loading-screen|lang-btn|cht-fab)"|\(opens in a new tab\)"/;
+  const bare = [];
+  for (const m of shell.matchAll(/<[a-z][^\s>]*(?:\s+[^\s=>]+(?:=(?:"[^"]*"|'[^']*'|[^\s>]*))?)*\s*\/?>/g)) {
+    if (!/\saria-label="[^"]*[A-Za-z]/.test(m[0]) || OWN.test(m[0])) continue;
+    const key = (m[0].match(/\sdata-al="([^"]+)"/) || [])[1];
+    if (!key || !(key in en)) bare.push(m[0].slice(0, 120));
+  }
+  if (bare.length) {
+    failed = true;
+    console.error(`check-i18n: ${bare.length} element(s) of the page's own markup carry an English aria-label with no data-al="<key>" to say it in the other languages:\n  ${bare.join('\n  ')}`);
+  }
+}
+
 // ── The other message dictionaries ─────────────────────────────────────────────────────────────
 // Outside LANG, the messages staff copy and send (birthday wishes, the workshop's and the shop's
 // messages, the Saturday ride's...) live in objects keyed by language: {en:'...', ar:'...'} or

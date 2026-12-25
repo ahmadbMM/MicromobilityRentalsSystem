@@ -9484,6 +9484,9 @@ body:not(.view-staff) :is(.mr-season-next:hover,#rate-modal .rg-fin .pg-btn.rg-f
   --ink-3:var(--ink-3-deep);--muted-l:var(--ink-3-deep);--go:var(--go-2);--green:var(--go-2);--green-d:var(--go-2);}
 /* phone numbers and their codes read left to right in Arabic too ("966+" otherwise) */
 html[dir="rtl"] body:not(.view-staff) :is(.phone-cc,input[type="tel"],input[type="email"],.auth-cc-row select){direction:ltr;}
+/* A field that takes the direction of what is typed (dir=auto) reads left to right while it is empty: on an Arabic or Urdu
+   page its placeholder and caret keep the page's side until the first letter (2026-12-25). */
+html[dir="rtl"] :is(input,textarea)[dir="auto"]:placeholder-shown{direction:rtl;}
 body:not(.view-staff) .qty-btn{width:44px;height:44px;border-radius:var(--r-ctl);border:1px solid var(--line-2);background:var(--card);color:var(--ink);}
 body:not(.view-staff) .qty-btn:disabled{color:var(--ink-4);border-color:var(--line);cursor:default;} /* + at the account's limit (XG14) */
 body:not(.view-staff) .qty-val{min-width:32px;text-align:center;font-size:var(--fs-17);font-weight:700;}

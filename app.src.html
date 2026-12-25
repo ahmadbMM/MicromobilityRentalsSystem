@@ -206,7 +206,7 @@
        Arabic or Urdu reader's own face (Rubik's Arabic; IBM Plex Sans Arabic for Urdu) is preloaded
        beside the Latin one: it was found only after fonts.css and app.css, and the first screen
        was drawn in a system font and then set again. -->
-  <script>var _stw=false;try{_stw=localStorage.getItem('cq_staff')==='1'||sessionStorage.getItem('cq_staff_entry')==='1'||/^staff\./i.test(location.hostname)||/[?&](?:staff|bike|locker)(?:[=&]|$)/.test(location.search)||/^\/(?:reports|volunteers|bookings|saturday-ride|waitlist|sessions|lockers|forgot-password|safety|care|dashboard|sales|store|payments|custom-bikes|merch-orders|inventory|workshop|people|badge-requests|ask|testimonials|surveys|race-results|chat|marketplace|ambassadors|vendors|website|messages|analytics|history|team|settings|community|customers)(?:\/|$)/.test(location.pathname);}catch(e){}var _bl='';try{var _ql=new URLSearchParams(location.search).get('lang');var _ok=['en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms'];var _sv=localStorage.getItem('cq_lang');if(_ok.indexOf(_sv)<0||(_sv==='en'&&localStorage.getItem('cq_lang_pick')!=='1'))_sv='';_bl=_ok.indexOf(_ql)>=0?_ql:_sv;if(!_bl){var _nl=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var _i=0;_i<_nl.length&&!_bl;_i++){var _c=String(_nl[_i]||'').toLowerCase();if(_c==='fil'||_c.indexOf('fil-')===0)_c='tl';_c=_c.split('-')[0];if(_ok.indexOf(_c)>=0)_bl=_c;}}if(_bl){document.documentElement.lang=_bl;if(_bl==='ar'||_bl==='ur')document.documentElement.dir='rtl';}}catch(e){}document.write((_stw?'':_bl==='ar'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/Rubik-var-arabic.woff2" crossorigin>':_bl==='ur'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/IBMPlexArabic-400-arabic.woff2" crossorigin>':'')+(_stw?'<link rel="stylesheet" href="/styles.css?v=0" data-staff-css>':'<link rel="stylesheet" href="/app.css?v=0">'));</script>
+  <script>var _stw=false;try{_stw=localStorage.getItem('cq_staff')==='1'||sessionStorage.getItem('cq_staff_entry')==='1'||/^staff\./i.test(location.hostname)||/[?&](?:staff|bike|locker)(?:[=&]|$)/.test(location.search)||/^\/(?:reports|volunteers|bookings|saturday-ride|waitlist|sessions|lockers|forgot-password|safety|care|dashboard|sales|store|payments|custom-bikes|merch-orders|inventory|workshop|people|badge-requests|ask|testimonials|surveys|race-results|chat|marketplace|ambassadors|vendors|website|messages|analytics|history|team|settings|community|customers)(?:\/|$)/.test(location.pathname);}catch(e){}var _bl='';try{var _ql=new URLSearchParams(location.search).get('lang');var _ok=['en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms'];var _sv=localStorage.getItem('cq_lang');if(_ok.indexOf(_sv)<0||(_sv==='en'&&localStorage.getItem('cq_lang_pick')!=='1'))_sv='';_bl=_ok.indexOf(_ql)>=0?_ql:_sv;var _nb='',_nl=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var _i=0;_i<_nl.length&&!_nb;_i++){var _c=String(_nl[_i]||'').toLowerCase();if(_c==='fil'||_c.indexOf('fil-')===0)_c='tl';_c=_c.split('-')[0];if(_ok.indexOf(_c)>=0)_nb=_c;}if(!_bl)_bl=_nb;if(_nl[0]&&!_nb&&(!_bl||_bl==='en')){var _de=document.documentElement,_gm=document.querySelector('meta[name="google"]');_de.setAttribute('translate','yes');_de.classList.remove('notranslate');if(_gm)_gm.remove();}if(_bl){document.documentElement.lang=_bl;if(_bl==='ar'||_bl==='ur')document.documentElement.dir='rtl';}}catch(e){}document.write((_stw?'':_bl==='ar'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/Rubik-var-arabic.woff2" crossorigin>':_bl==='ur'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/IBMPlexArabic-400-arabic.woff2" crossorigin>':'')+(_stw?'<link rel="stylesheet" href="/styles.css?v=0" data-staff-css>':'<link rel="stylesheet" href="/app.css?v=0">'));</script>
   <noscript><link rel="stylesheet" href="/app.css?v=0"></noscript>
   <link href="/fonts/fonts.css?v=7" rel="stylesheet">
 <script>try{var _dm=navigator.deviceMemory;if(_dm&&_dm<=4)document.documentElement.classList.add('lite');}catch(e){}try{if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios-dt');}catch(e){}try{document.documentElement.setAttribute('data-theme','dark');localStorage.removeItem('cq_theme');(function(){var st=localStorage.getItem('cq_staff_theme')||(localStorage.getItem('cq_booth')==='1'?'booth':''),de=document.documentElement,mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)'),sys=function(){try{if(localStorage.getItem('cq_staff_theme')!=='system')return;if(mq.matches)de.setAttribute('data-staff-theme','dark');else de.removeAttribute('data-staff-theme');}catch(e){}};if(st==='system'&&mq)sys();else if(st==='dark'||st==='booth')de.setAttribute('data-staff-theme',st);if(mq&&mq.addEventListener)mq.addEventListener('change',sys);})();if(localStorage.getItem('cq_phone_simple')==='1')document.documentElement.setAttribute('data-staff-simple','');if(localStorage.getItem('cq_rail')==='hover')document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('rail-hover');});}catch(e){}</script>
@@ -305,10 +305,10 @@ window.mmLoading=(function(){
 </noscript>
 
 <header id="topbar">
-  <button type="button" class="topbar-logo chrome-logo-btn" data-on-click='["goLanding"]' aria-label="MicroMobility home">
+  <button type="button" class="topbar-logo chrome-logo-btn" data-on-click='["goLanding"]' aria-label="MicroMobility home" data-al="a11yHome">
     <img id="topbar-logo-img" src="/logo-mark-dark.webp" alt="MicroMobility">
   </button>
-  <nav class="tab-nav" id="customer-tab-nav" aria-label="Customer sections">
+  <nav class="tab-nav" id="customer-tab-nav" aria-label="Customer sections" data-al="a11yCustSections">
     <button class="tab-btn active" data-ctab="register" data-on-click='["custHome"]'>Home</button>
     <button class="tab-btn"        data-ctab="myrides"  data-on-click='["setCustTab","myrides"]'>Bookings</button>
     <button class="tab-btn"        data-ctab="members"  data-on-click='["_commTap"]' hidden>Community</button>
@@ -317,7 +317,7 @@ window.mmLoading=(function(){
   </nav>
   <div class="chrome-tb-end">
     <button type="button" class="lang-sw" id="lang-sw" translate="no" data-on-click='["_arlSwap"]'><span lang="ar" dir="rtl">العربية</span><span lang="en" dir="ltr">English</span></button>
-    <span class="lang-wrap"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg><select class="lang-toggle" id="lang-btn" data-on-change='["setLang",{"@":"value"}]' title="Switch language" aria-label="Switch language"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="tl">Tagalog</option><option value="ne">नेपाली</option><option value="bn">বাংলা</option><option value="ms">Bahasa Melayu</option></select></span>
+    <span class="lang-wrap"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg><select class="lang-toggle" id="lang-btn" data-on-change='["setLang",{"@":"value"}]' title="Switch language" aria-label="Switch language"><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option><option value="pt" lang="pt">Português</option><option value="ur" lang="ur">اردو</option><option value="hi" lang="hi">हिन्दी</option><option value="tl" lang="tl">Tagalog</option><option value="ne" lang="ne">नेपाली</option><option value="bn" lang="bn">বাংলা</option><option value="ms" lang="ms">Bahasa Melayu</option></select></span>
     <div class="topbar-right" id="topbar-right"></div>
   </div>
 </header>
@@ -336,7 +336,7 @@ window.mmLoading=(function(){
       </div>
       <!-- Not loading="lazy" (full review 2026-12-22): inside the hidden landing a lazy picture was only asked for once
            the app had run and shown it, so it popped in late on a first visit; an eager one is fetched by the parser. -->
-      <button class="landing-hero-card" data-on-click='["landHeroClick"]' aria-label="Jeddah Corniche Circuit">
+      <button class="landing-hero-card" data-on-click='["landHeroClick"]' aria-label="Jeddah Corniche Circuit" data-al="evJccName">
         <img src="/hero.webp" alt="Corniche Circuit" decoding="async">
         <div class="landing-hero-card-cta">
           <div class="landing-hero-cta-btn" id="land-cta-arrow">&#8594;</div>
@@ -369,7 +369,7 @@ window.mmLoading=(function(){
 <!-- The customer sections bar lives OUTSIDE #view-customer so the signed-in event
      picker (the landing view) can show it too; body.view-customer / body.view-picker
      decide when it appears. -->
-<nav id="cust-bottom-nav" aria-label="Customer navigation">
+<nav id="cust-bottom-nav" aria-label="Customer navigation" data-al="a11yCustNav">
     <div class="cust-bnav-grid" id="cust-bnav-grid">
       <button class="cust-bnav-btn active" data-on-click='["custHome"]'>
         <!-- Home (the owner, 2026-12-11): a house in the ML stroke; the tab opens the home page, never a booking's steps -->
@@ -405,11 +405,11 @@ window.mmLoading=(function(){
   <!-- Small screens: the rail is a menu behind this bar, not a strip that has to be scrolled
        sideways to reach Analytics and History. The bar is the burger icon alone; its name is
        set in the viewer's language by _syncStaffNavLabel. -->
-  <button type="button" id="snav-burger" class="snav-burger" aria-expanded="false" aria-controls="staff-tab-nav" aria-label="Sections" title="Sections" data-on-click='["toggleStaffNav"]'>
+  <button type="button" id="snav-burger" class="snav-burger" aria-expanded="false" aria-controls="staff-tab-nav" aria-label="Sections" title="Sections" data-al="snavSections" data-on-click='["toggleStaffNav"]'>
     <span class="snav-burger-bars" aria-hidden="true"><span></span><span></span><span></span></span>
   </button>
   <div id="snav-scrim" data-on-click='["closeStaffNav"]' aria-hidden="true"></div>
-  <nav class="tab-nav" id="staff-tab-nav" aria-label="Staff sections">
+  <nav class="tab-nav" id="staff-tab-nav" aria-label="Staff sections" data-al="a11yStaffSections">
     <!-- Six groups since 2026-11-10 (the owner, staff round s10, D7): Today, Fleet, Money, People, Partners & web, Admin.
          Markup only: the section ids, paths, G-key chords and ROLE_TABS are unchanged. 24 entries since 2026-11-30 (the owner:
          regroup the rail): Badge requests, Ask, Testimonials and Chat are People's "Community desk" sub-views (PPL_DESK).
@@ -588,7 +588,7 @@ window.mmLoading=(function(){
 
 <div id="booth-popup">
   <div class="booth-popup-box" role="dialog" aria-modal="true" aria-labelledby="booth-popup-title">
-    <button type="button" class="booth-popup-close" aria-label="Close" data-on-click='["closeBoothPopup"]'>&#x2715;</button>
+    <button type="button" class="booth-popup-close" aria-label="Close" data-al="closeBtn" data-on-click='["closeBoothPopup"]'>&#x2715;</button>
     <div class="booth-popup-title" id="booth-popup-title"></div>
     <div class="booth-popup-msg" id="booth-popup-msg"></div>
     <div id="booth-popup-extra"></div>
@@ -2567,8 +2567,8 @@ function _pageTitle(){const b=t(_isStaffHost()?'pageTitleStaff':'pageTitle');try
 function _pageNames(){
   document.title=_pageTitle();
   const d=document.querySelector('meta[name="description"]');if(d)d.setAttribute('content',t('pageDesc'));
-  [['#topbar .topbar-logo','a11yHome'],['#customer-tab-nav','a11yCustSections'],['#cust-bottom-nav','a11yCustNav'],['#staff-tab-nav','a11yStaffSections'],['.landing-hero-card','evJccName']]
-    .forEach(([q,k])=>{const el=document.querySelector(q);if(el)el.setAttribute('aria-label',t(k));});
+  // data-al on the element names its key; check-i18n refuses a written name in the page's own markup without one.
+  document.querySelectorAll('[data-al]').forEach(el=>{const w=t(el.dataset.al);el.setAttribute('aria-label',w);if(el.title)el.title=w;});
   const hi=document.querySelector('.landing-hero-card img');if(hi)hi.alt=t('evJccName');
   const sk=document.getElementById('skip-main');if(sk)sk.textContent=t('skipToContent');
   document.querySelectorAll('.mf-social a[title]').forEach(a=>a.setAttribute('aria-label',a.title+t('opensNewTab')));
@@ -2635,7 +2635,7 @@ function showLangMenu(evt){
   const menu=document.createElement('div');
   menu.className='pay-menu-popup';menu.setAttribute('role','listbox');menu.setAttribute('aria-label',t('switchLangTip'));
   menu.style.cssText='position:fixed;z-index:9001;background:var(--s2);border:1.5px solid var(--border);border-radius:4px;padding:5px;min-width:150px;box-shadow:0 6px 24px rgba(0,0,0,.6)';
-  menu.innerHTML=LANGS.map(l=>`<button class="pay-menu-opt${S.lang===l.code?' active':''}" role="option" aria-selected="${S.lang===l.code}" data-on-click="${_on("_on_showLangMenu_1",_EV,_EL,l.code)}">${esc(l.label)}</button>`).join('');
+  menu.innerHTML=LANGS.map(l=>`<button class="pay-menu-opt${S.lang===l.code?' active':''}" role="option" lang="${l.code}" dir="${l.rtl?'rtl':'ltr'}" aria-selected="${S.lang===l.code}" data-on-click="${_on("_on_showLangMenu_1",_EV,_EL,l.code)}">${esc(l.label)}</button>`).join('');
   document.body.appendChild(menu);
   const _anc=(evt&&evt.target&&evt.target.closest)?evt.target.closest('button'):null; // under the delegated dispatcher currentTarget is the document
   const r=_anc?_anc.getBoundingClientRect():{left:20,bottom:60,right:170};
@@ -2693,6 +2693,7 @@ function setLang(lang,_fromUrl){
      if(_lb.options.length!==LANGS.length)_lb.innerHTML=LANGS.map(l=>`<option value="${l.code}" lang="${l.code}">${l.label}</option>`).join('');
      _lb.value=lang;_lb.title=t('switchLangTip');_lb.setAttribute('aria-label',t('switchLangTip'));}}
   _pageNames(); // the title, the description and the markup's own names, as the picker above
+  _syncTranslate(S.view);
   const lt=document.getElementById('land-title');if(lt)lt.innerHTML=`<span>MicroMobility</span> Rentals`;
   const ls=document.getElementById('land-sub');if(ls)ls.textContent=t('landingSub');
   const leb=document.getElementById('land-eyebrow');if(leb)leb.textContent=t('landEyebrow');
@@ -6971,7 +6972,16 @@ function _ltrH(h){const x=h==null?'':String(h);return`<bdi${/[\u0590-\u08FF]/.te
 // The browser's own translator: the rider pages keep translate="no" (they come in the eleven languages already, and a
 // translated ride name or code would not match the desk), the staff page offers it to a staffer who reads none of the
 // eleven. Codes, names, times and numbers keep translate="no" on their own wrappers (_ltrH).
-function _syncTranslate(v){const de=document.documentElement,st=v==='staff';de.setAttribute('translate',st?'yes':'no');de.classList.toggle('notranslate',!st);let m=document.querySelector('meta[name="google"]');if(st){if(m)m.remove();}else if(!m){m=document.createElement('meta');m.name='google';m.content='notranslate';document.head.appendChild(m);}}
+// The rider pages offer it too on a device none of whose languages is one of the eleven, while they are in English
+// (2026-12-25; the <head> script says it first, before the browser asks): the numbers, codes and prices that have no such
+// wrapper are marked as they are drawn.
+const _TR_KEEP='.ticket-num,.tk-ref,.bk-face-n bdi,.cu-rv-code,.cu-rider-num,.mr-up-num,.wg-num,.amb-mine-code,.cu-rv-price,.cu-tk-total-v,.cu-ad-price,.tp-price,.mf-ltr';
+let _trOb=null;
+function _trOpen(){return S.lang==='en'&&!!navigator.language&&!_browserLang();}
+function _trMark(){document.querySelectorAll(_TR_KEEP).forEach(e=>{if(!e.hasAttribute('translate')&&/\d/.test(e.textContent))e.setAttribute('translate','no');});}
+function _syncTranslate(v){const de=document.documentElement,rd=v!=='staff'&&_trOpen(),st=v==='staff'||rd;
+  if(rd&&!_trOb){_trMark();_trOb=new MutationObserver(_trMark);_trOb.observe(document.body,{childList:true,subtree:true});}else if(!rd&&_trOb){_trOb.disconnect();_trOb=null;}
+  de.setAttribute('translate',st?'yes':'no');de.classList.toggle('notranslate',!st);let m=document.querySelector('meta[name="google"]');if(st){if(m)m.remove();}else if(!m){m=document.createElement('meta');m.name='google';m.content='notranslate';document.head.appendChild(m);}}
 // Intl date formatting is slow and a roster asks for the same few dates hundreds of times a
 // render, so the answer is cached per language. The cache is small: a season has a few dates.
 const _shortDateCache=new Map();
@@ -8844,8 +8854,8 @@ function renderAuthModal(){
       <form id="auth-form" class="auth-form" novalidate data-on-submit="${_on("_authSubmit",_EV,"signup")}">
       ${_refParked()?`<div class="auth-note" role="status">${esc(t('refSignupNote'))}</div>`:''}
       <div class="auth-namerow">
-        <div class="auth-field"><label for="a-first">${t('firstName')} &nbsp;<span class="cu-req">*</span></label><input id="a-first" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="given-name" placeholder="${t('phFirstName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
-        <div class="auth-field"><label for="a-last">${t('lastName')} &nbsp;<span class="cu-req">*</span></label><input id="a-last" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="family-name" placeholder="${t('phLastName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
+        <div class="auth-field"><label for="a-first">${t('firstName')} &nbsp;<span class="cu-req">*</span></label><input id="a-first" dir="auto" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="given-name" placeholder="${t('phFirstName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
+        <div class="auth-field"><label for="a-last">${t('lastName')} &nbsp;<span class="cu-req">*</span></label><input id="a-last" dir="auto" data-on-input="${_on("_nameInput",_EL)}" type="text" autocapitalize="words" autocomplete="family-name" placeholder="${t('phLastName')}" required aria-required="true" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
       </div>
       <div class="auth-field"><label id="sgn-lbl">${t('genderLabel')} &nbsp;<span class="cu-req">*</span></label>
         <div class="cu-gender-row" id="sgn-row" role="group" aria-labelledby="sgn-lbl">
@@ -9230,7 +9240,7 @@ function _tickSet(id,on){
 function _suEmBoxes(pre){
   const rq=pre==='su-em-'?' required aria-required="true"':'',last=pre==='su-em2-'||!S.suEm2; // the last box of the form says Done, every other one Next
   return`<div class="auth-field"><label for="${pre}name">${t('emName')} &nbsp;<span class="cu-req">*</span></label>
-      <input id="${pre}name" type="text" autocapitalize="words" autocomplete="off" maxlength="80" data-on-input="${_on("_nameInput",_EL)}"${rq} enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
+      <input id="${pre}name" dir="auto" placeholder=" " type="text" autocapitalize="words" autocomplete="off" maxlength="80" data-on-input="${_on("_nameInput",_EL)}"${rq} enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_vBlur",_EL,"part")}"></div>
     <div class="auth-field"><label for="${pre}phone">${t('emPhone')} &nbsp;<span class="cu-req">*</span></label>
       <div class="auth-cc-row">
         <select id="${pre}cc" data-cc-named aria-label="${esc(t('a11yDialCode'))}">${_ccOpts('+966',true)}</select>
@@ -12153,7 +12163,7 @@ function _spQHtml(scope,st,dis,lab){
   return`<div class="fx-seg sp-seg" role="group" aria-labelledby="${lab}">${['yes','no'].map(x=>{const p=c===(x==='yes');return`<button type="button" class="fx-opt${p?' on':''}" aria-pressed="${p?'true':'false'}" data-on-click="${_on("_spSet",scope,x)}"${d}>${t(x==='yes'?'waYes':'waNo')}</button>`;}).join('')}</div>
     ${c===true?`<div class="sp-feds"><label class="sp-feds-lbl" for="${scope}-sp-add">${esc(t('spFedsLabel'))}</label>
       ${feds.length?`<ul class="sp-chips">${feds.map(k=>`<li class="sp-chip"><span>${esc(_spName(k))}</span><button type="button" class="sp-x" aria-label="${esc(t('spRemove').replace('{0}',_spName(k)))}" data-on-click="${_on("_spDrop",scope,k)}"${d}>${_artIcon('close',12)}</button></li>`).join('')}</ul>`:''}
-      ${on.has('other')?`<div class="sp-other"><label class="sp-feds-lbl" for="${scope}-sp-other">${esc(t('spOtherLabel'))}</label><input type="text" id="${scope}-sp-other" maxlength="60" autocomplete="off" value="${esc(st.other||'')}" data-on-input="${_on("_spOtherIn",scope,_EL)}"${d}></div>`:''}
+      ${on.has('other')?`<div class="sp-other"><label class="sp-feds-lbl" for="${scope}-sp-other">${esc(t('spOtherLabel'))}</label><input type="text" id="${scope}-sp-other" dir="auto" placeholder=" " maxlength="60" autocomplete="off" value="${esc(st.other||'')}" data-on-input="${_on("_spOtherIn",scope,_EL)}"${d}></div>`:''}
       <select id="${scope}-sp-add" class="sp-add ph" data-on-change="${_on("_spAdd",scope,_EL)}"${d}><option value="">${esc(t('spAdd'))}</option>${SPORT_GROUPS.map(g=>{const o=g[2].filter(f=>!on.has(f[0]));return o.length?`<optgroup label="${esc(ar?g[1]:g[0])}">${o.map(f=>`<option value="${f[0]}">${esc(ar?f[2]:f[1])}</option>`).join('')}</optgroup>`:'';}).join('')}${more.length?`<optgroup label="${esc(t('spMore'))}">${more.map(o=>`<option value="${esc(o.code)}">${esc((ar&&o.name_ar)||o.name_en)}</option>`).join('')}</optgroup>`:''}${on.has('other')?'':`<option value="other">${esc(t('spOther'))}</option>`}</select></div>`:''}`;
 }
 function _spRedraw(scope,focus){
@@ -12365,7 +12375,7 @@ function _emFieldsHtml(pre,ev,D,inp){
   // The first contact is required, marked as sign-up marks it (_suEmBoxes); the second one is optional and stays bare.
   const rq=!/em2-$/.test(pre),st=rq?' &nbsp;<span class="cu-req">*</span>':'',ar=rq?' aria-required="true"':'';
   return`<div class="form-group"><label for="${pre}name">${t('emName')}${st}</label>
-      <input type="text" id="${pre}name"${ar} autocapitalize="words" autocomplete="off" maxlength="80" value="${esc(val('name',ev.name))}" data-on-input="${_on(['_nameInput',_EL],[inp,'name',_EL])}"></div>
+      <input type="text" id="${pre}name"${ar} dir="auto" placeholder=" " autocapitalize="words" autocomplete="off" maxlength="80" value="${esc(val('name',ev.name))}" data-on-input="${_on(['_nameInput',_EL],[inp,'name',_EL])}"></div>
     <div class="form-row">
       <div class="form-group"><label for="${pre}phone">${t('emPhone')}${st}</label>
         <div class="phone-row">
@@ -12432,9 +12442,9 @@ function _runPanelHtml(sess){
     ${(nd.name||nd.email||nd.dob)?`<div class="run-h">${t('runYouLabel')}</div>${all?`<p class="run-sub">${t('defeYouSub')}</p>`:''}
       ${nd.name?`<div class="form-row">
         <div class="form-group"><label for="run-first">${t('firstName')}</label>
-          <input type="text" id="run-first" autocapitalize="words" autocomplete="given-name" value="${esc(val('first',nm.first))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','first',_EL])}"></div>
+          <input type="text" id="run-first" dir="auto" placeholder=" " autocapitalize="words" autocomplete="given-name" value="${esc(val('first',nm.first))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','first',_EL])}"></div>
         <div class="form-group"><label for="run-last">${t('lastName')}</label>
-          <input type="text" id="run-last" autocapitalize="words" autocomplete="family-name" value="${esc(val('last',[nm.middle,nm.last].filter(Boolean).join(' ')))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','last',_EL])}"></div>
+          <input type="text" id="run-last" dir="auto" placeholder=" " autocapitalize="words" autocomplete="family-name" value="${esc(val('last',[nm.middle,nm.last].filter(Boolean).join(' ')))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','last',_EL])}"></div>
       </div>`:''}
       ${nd.email?`<div class="form-group"><label for="run-email">${t('emailAddr')}</label>
         <input type="email" id="run-email" autocomplete="email" value="${esc(val('email',all?String(r.email||''):''))}" placeholder="your@email.com" data-on-input="${_on("_runIn","email",_EL)}"></div>`:''}
@@ -12840,12 +12850,12 @@ function _bldPanelHtml(sess){
   const rb=(k,w,sub)=>`<button type="button" class="bld-role${role===k?' on':''}" aria-pressed="${role===k?'true':'false'}" data-role="${k}" data-on-click="${_on("_bldPickRole",k)}"><b>${esc(t(w))}</b><span>${esc(t(sub))}</span></button>`;
   return`<div class="form-group bld-role-g" id="bld-role-g"><div class="bld-bt-l" id="bld-role-lab">${esc(t('bldRoleQ'))}</div><div class="bld-roles" role="group" aria-labelledby="bld-role-lab">${rb('donor','bldRoleDonor','bldRoleDonorSub')}${rb('visitor','bldColVisitor','bldRoleVisitorSub')}</div></div>
     <div id="bld-after"${role?'':' hidden'}><div class="bld-rules"><div id="bld-sum-host" class="bld-sum-host">${_bldSumHtml(vis)}</div><button type="button" class="btn-sm btn-secondary bld-more" data-on-click="${_on("_bldInfoView")}">${esc(t('bldReadMore'))}</button><p class="bld-note" id="bld-id-note"${vis?' hidden':''}>${esc(t('bldIdNote'))}</p></div>
-    <div class="bld-fields"><div class="form-group" id="bld-club-g"><label for="bld-club">${esc(t('bldClubQ'))}</label><input type="text" id="bld-club" maxlength="80" autocomplete="off" value="${esc(S.regBldClubNone?'':(S.regBldClub||''))}" placeholder="${esc(t('bldClubPh'))}"${S.regBldClubNone?' disabled':''} data-on-input="${_on("_bldClubIn",_EL)}"><button type="button" id="bld-club-none" class="bld-pick bld-pick-u${S.regBldClubNone?' on':''}" aria-pressed="${S.regBldClubNone?'true':'false'}" data-on-click="${_on("_bldClubNone")}">${esc(t('bldClubNone'))}</button></div><div class="form-group" id="bld-bt-g"${vis?' hidden':''}><div class="bld-bt-l" id="bld-bt-lab">${t('btTitle')}</div><input type="hidden" id="bld-bt" value="${esc(bt)}">
+    <div class="bld-fields"><div class="form-group" id="bld-club-g"><label for="bld-club">${esc(t('bldClubQ'))}</label><input type="text" id="bld-club" dir="auto" maxlength="80" autocomplete="off" value="${esc(S.regBldClubNone?'':(S.regBldClub||''))}" placeholder="${esc(t('bldClubPh'))}"${S.regBldClubNone?' disabled':''} data-on-input="${_on("_bldClubIn",_EL)}"><button type="button" id="bld-club-none" class="bld-pick bld-pick-u${S.regBldClubNone?' on':''}" aria-pressed="${S.regBldClubNone?'true':'false'}" data-on-click="${_on("_bldClubNone")}">${esc(t('bldClubNone'))}</button></div><div class="form-group" id="bld-bt-g"${vis?' hidden':''}><div class="bld-bt-l" id="bld-bt-lab">${t('btTitle')}</div><input type="hidden" id="bld-bt" value="${esc(bt)}">
       <div class="bld-picks" role="group" aria-labelledby="bld-bt-lab" dir="ltr">${BLOOD_TYPES.map(x=>`<button type="button" class="bld-pick${bt===x?' on':''}" aria-pressed="${bt===x?'true':'false'}" data-bt="${x}" data-on-click="${_on("_bldPickBt",x)}">${esc(_btLabel(x))}</button>`).join('')}</div>
       <button type="button" class="bld-pick bld-pick-u${bt==='unknown'?' on':''}" aria-pressed="${bt==='unknown'?'true':'false'}" data-bt="unknown" data-on-click="${_on("_bldPickBt","unknown")}">${esc(t('btUnknown'))}</button></div>
     <div class="form-row">
-      <div class="form-group"><label for="run-first">${t('firstName')}</label><input type="text" id="run-first" autocapitalize="words" autocomplete="given-name" value="${esc(val('first',nm.first))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','first',_EL])}"></div>
-      <div class="form-group"><label for="run-last">${t('lastName')}</label><input type="text" id="run-last" autocapitalize="words" autocomplete="family-name" value="${esc(val('last',[nm.middle,nm.last].filter(Boolean).join(' ')))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','last',_EL])}"></div>
+      <div class="form-group"><label for="run-first">${t('firstName')}</label><input type="text" id="run-first" dir="auto" placeholder=" " autocapitalize="words" autocomplete="given-name" value="${esc(val('first',nm.first))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','first',_EL])}"></div>
+      <div class="form-group"><label for="run-last">${t('lastName')}</label><input type="text" id="run-last" dir="auto" placeholder=" " autocapitalize="words" autocomplete="family-name" value="${esc(val('last',[nm.middle,nm.last].filter(Boolean).join(' ')))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','last',_EL])}"></div>
     </div>
     <div class="form-group"><label for="bld-phone">${t('vlShPhone')}</label><input type="tel" id="bld-phone" dir="ltr" autocomplete="tel" value="${esc(val('phone',r.phone||''))}" data-on-input="${_on("_runIn","phone",_EL)}"></div>
     <div class="form-group" id="bld-gender-g"${vis?'':' hidden'}><div class="bld-bt-l" id="bld-gender-lab">${t('genderLabel')}</div><input type="hidden" id="bld-gender" value="${esc(gen)}"><div class="bld-roles" role="group" aria-labelledby="bld-gender-lab">${['male','female'].map(x=>`<button type="button" class="bld-pick${gen===x?' on':''}" aria-pressed="${gen===x?'true':'false'}" data-gender="${x}" data-on-click="${_on("_bldPickGender",x)}">${esc(t(x==='male'?'genderMale':'genderFemale'))}</button>`).join('')}</div></div>
@@ -18890,9 +18900,9 @@ function _vlPanelHtml(sess){
     ${(nd.name||nd.email||nd.dob)?`<div class="run-h">${t('runYouLabel')}</div>
       ${nd.name?`<div class="form-row">
         <div class="form-group"><label for="run-first">${t('firstName')}</label>
-          <input type="text" id="run-first" autocapitalize="words" autocomplete="given-name" value="${esc(val('first',nm.first))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','first',_EL])}"></div>
+          <input type="text" id="run-first" dir="auto" placeholder=" " autocapitalize="words" autocomplete="given-name" value="${esc(val('first',nm.first))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','first',_EL])}"></div>
         <div class="form-group"><label for="run-last">${t('lastName')}</label>
-          <input type="text" id="run-last" autocapitalize="words" autocomplete="family-name" value="${esc(val('last',[nm.middle,nm.last].filter(Boolean).join(' ')))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','last',_EL])}"></div>
+          <input type="text" id="run-last" dir="auto" placeholder=" " autocapitalize="words" autocomplete="family-name" value="${esc(val('last',[nm.middle,nm.last].filter(Boolean).join(' ')))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','last',_EL])}"></div>
       </div>`:''}
       ${nd.email?`<div class="form-group"><label for="run-email">${t('emailAddr')}</label>
         <input type="email" id="run-email" autocomplete="email" value="${esc(val('email',''))}" placeholder="your@email.com" data-on-input="${_on("_runIn","email",_EL)}"></div>`:''}
@@ -18994,9 +19004,9 @@ function _arPanelHtml(sess){
     <div class="run-h">${t('runYouLabel')}</div>
     <div class="form-row">
       <div class="form-group"><label for="ar-first">${t('firstName')}</label>
-        <input type="text" id="ar-first" autocapitalize="words" autocomplete="given-name" maxlength="40" value="${esc(val('arF',nm.first))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','arF',_EL])}"></div>
+        <input type="text" id="ar-first" dir="auto" placeholder=" " autocapitalize="words" autocomplete="given-name" maxlength="40" value="${esc(val('arF',nm.first))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','arF',_EL])}"></div>
       <div class="form-group"><label for="ar-last">${t('lastName')}</label>
-        <input type="text" id="ar-last" autocapitalize="words" autocomplete="family-name" maxlength="40" value="${esc(val('arL',[nm.middle,nm.last].filter(Boolean).join(' ')))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','arL',_EL])}"></div>
+        <input type="text" id="ar-last" dir="auto" placeholder=" " autocapitalize="words" autocomplete="family-name" maxlength="40" value="${esc(val('arL',[nm.middle,nm.last].filter(Boolean).join(' ')))}" data-on-input="${_on(['_nameInput',_EL],['_runIn','arL',_EL])}"></div>
     </div>
     <div class="form-group"><label for="ar-email">${t('emailAddr')}</label>
       <input type="email" id="ar-email" autocomplete="email" maxlength="120" value="${esc(val('arE',r.email||''))}" placeholder="your@email.com" data-on-input="${_on("_runIn","arE",_EL)}"></div>
@@ -19286,7 +19296,7 @@ function _vlEditPaint(){
   const sess=_sessDisp(e.sessionId),ar=_isArena(sess),cfg=_vlCfg(sess),dbl=_vlIsDbl(v.race),locked=dbl&&!!v.team&&!!_vlPartner(e);
   const g=(S.loggedIn&&S.loggedIn.gender)||'';
   const tg=(on,h,label)=>`<button type="button" class="toggle-btn${on?' active':''}" aria-pressed="${on?'true':'false'}"${d.busy?' disabled':''} data-on-click="${h}">${label}</button>`;
-  const box=(id,k,lbl,ty,x)=>`<div class="form-group"><label for="vl-ed-${id}">${t(lbl)}</label><input type="${ty}" id="vl-ed-${id}" maxlength="${ty==='email'?120:40}" value="${esc(d[k])}" data-on-input="${x||_on("_vlEdIn",k,_EL)}"></div>`;
+  const box=(id,k,lbl,ty,x)=>`<div class="form-group"><label for="vl-ed-${id}">${t(lbl)}</label><input type="${ty}" id="vl-ed-${id}"${ty==='text'?' dir="auto" placeholder=" "':''} maxlength="${ty==='email'?120:40}" value="${esc(d[k])}" data-on-input="${x||_on("_vlEdIn",k,_EL)}"></div>`;
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_vlEdit_1",_EV,_EL)}">
     <div class="confirm-box vl-ed-box" role="dialog" aria-modal="true" aria-labelledby="vl-ed-title">
@@ -20398,9 +20408,9 @@ function _fixItemHtml(k,g,c){
   let body='';
   if(k==='name'){const n=v.name||{};
     body=`<div class="fx-row3">
-      <input id="fx-first" data-on-input="${_on("_on__fixItemHtml_1",_EV,_EL)}" type="text" autocapitalize="words" autocomplete="given-name" value="${esc(n.first||'')}" placeholder="${esc(t('firstName'))}" aria-label="${esc(t('firstName'))}"${dis}>
-      <input id="fx-middle" data-on-input="${_on("_on__fixItemHtml_2",_EV,_EL)}" type="text" autocapitalize="words" autocomplete="additional-name" value="${esc(n.middle||'')}" placeholder="${esc(t('middleName'))}" aria-label="${esc(t('middleName'))}"${dis}>
-      <input id="fx-last" data-on-input="${_on("_on__fixItemHtml_3",_EV,_EL)}" type="text" autocapitalize="words" autocomplete="family-name" value="${esc(n.last||'')}" placeholder="${esc(t('lastName'))}" aria-label="${esc(t('lastName'))}"${dis}>
+      <input id="fx-first" dir="auto" data-on-input="${_on("_on__fixItemHtml_1",_EV,_EL)}" type="text" autocapitalize="words" autocomplete="given-name" value="${esc(n.first||'')}" placeholder="${esc(t('firstName'))}" aria-label="${esc(t('firstName'))}"${dis}>
+      <input id="fx-middle" dir="auto" data-on-input="${_on("_on__fixItemHtml_2",_EV,_EL)}" type="text" autocapitalize="words" autocomplete="additional-name" value="${esc(n.middle||'')}" placeholder="${esc(t('middleName'))}" aria-label="${esc(t('middleName'))}"${dis}>
+      <input id="fx-last" dir="auto" data-on-input="${_on("_on__fixItemHtml_3",_EV,_EL)}" type="text" autocapitalize="words" autocomplete="family-name" value="${esc(n.last||'')}" placeholder="${esc(t('lastName'))}" aria-label="${esc(t('lastName'))}"${dis}>
     </div>`;}
   else if(k==='email')body=`<input id="fx-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" value="${esc(v.email||'')}" placeholder="your@email.com" aria-labelledby="fx-l-email" data-on-input="${_on("_fixClearErr","email")}"${dis}>${_isRelay(c.email)?`<div class="fx-hint">${t('fixEmailAppleHint')}</div>`:''}`;
   // Values are put back as properties after the paint (_fixRefill), never into the markup.
@@ -20422,7 +20432,7 @@ function _fixItemHtml(k,g,c){
       <div class="fx-hint">${t('fixPhotoHint')}</div>`;}
   const none=_fixMayNone(k,c)&&!!(g.none&&g.none.has(k)),off=dis||(none?' disabled':'');
   if(k==='type_preference')body=`<select id="fx-type" class="${(v.type_preference&&v.type_preference!=='Any')?'':'ph'}" aria-labelledby="fx-l-type_preference" data-on-change="${_on("_fixPick",_EL,"type_preference")}"${dis}><option value="">${esc(t('emPick'))}</option>${CUST_TYPES.filter(x=>x!=='Any').map(x=>`<option value="${x}"${v.type_preference===x?' selected':''}>${esc(typeLabel(x))}</option>`).join('')}</select>`;
-  else if(k==='profession'||k==='workplace')body=`<input id="fx-${k}" type="text" maxlength="${k==='profession'?80:120}" autocomplete="${k==='profession'?'organization-title':'organization'}" autocapitalize="words"${_ansList(k)} value="${esc(v[k]||'')}" aria-labelledby="fx-l-${k}" data-on-input="${_on("_fixClearErr",k)}"${off}>`;
+  else if(k==='profession'||k==='workplace')body=`<input id="fx-${k}" type="text" maxlength="${k==='profession'?80:120}" dir="auto" placeholder=" " autocomplete="${k==='profession'?'organization-title':'organization'}" autocapitalize="words"${_ansList(k)} value="${esc(v[k]||'')}" aria-labelledby="fx-l-${k}" data-on-input="${_on("_fixClearErr",k)}"${off}>`;
   else if(k==='heard_from')body=`<select id="fx-heard" class="${v.heard_from?'':'ph'}" aria-labelledby="fx-l-heard_from" data-on-change="${_on("_fixPick",_EL,"heard_from")}"${dis}><option value="">${esc(t('emPick'))}</option>${HEARD_OPTS.map(x=>`<option value="${x}"${v.heard_from===x?' selected':''}>${esc(heardLabel(x))}</option>`).join('')}</select>`;
   else if(FIX_SOC.includes(k))body=`<div class="fx-soc"><span class="fx-soc-at" aria-hidden="true">@</span><input id="fx-soc-${k}" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="400" value="${esc(v[k]||'')}" aria-labelledby="fx-l-${k}" data-on-input="${_on("_fixClearErr",k)}"${off}></div>`;
   // WhatsApp: Yes (the mobile) or No, and then the number, with the mobile's country codes. An account
@@ -21420,7 +21430,7 @@ function _afxItemHtml(k,g){
   const seg=(key,opts)=>`<div class="fx-seg" role="group" ${lb}>${opts.map(([x,l])=>`<button type="button" class="fx-opt${v[key]===x?' on':''}" aria-pressed="${v[key]===x?'true':'false'}" data-on-click="${_on("_afxPick",key,x,_EL)}"${dis}>${esc(l)}</button>`).join('')}</div>`;
   let body='';
   if(k==='name'){const n=v.name||{};
-    body=`<div class="fx-row3">${[['first','given-name','firstName'],['middle','additional-name','middleName'],['last','family-name','lastName']].map(([p,ac,key])=>`<input id="afx-${p}" data-on-input="${_on("_on_afxName",_EV,_EL)}" type="text" autocapitalize="words" autocomplete="${ac}" value="${esc(n[p]||'')}" placeholder="${esc(t(key))}" aria-label="${esc(t(key))}"${dis}>`).join('')}</div>`;}
+    body=`<div class="fx-row3">${[['first','given-name','firstName'],['middle','additional-name','middleName'],['last','family-name','lastName']].map(([p,ac,key])=>`<input id="afx-${p}" dir="auto" data-on-input="${_on("_on_afxName",_EV,_EL)}" type="text" autocapitalize="words" autocomplete="${ac}" value="${esc(n[p]||'')}" placeholder="${esc(t(key))}" aria-label="${esc(t(key))}"${dis}>`).join('')}</div>`;}
   else if(k==='email')body=`<input id="afx-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" value="${esc(v.email||'')}" placeholder="your@email.com" aria-labelledby="afx-l-${k}" data-on-input="${_on("_afxClr","email")}"${dis}>`;
   else if(k==='phone'){const p=v.phone||{};const cc=p.cc||'+966';
     body=`<div class="phone-row"><select class="phone-cc" id="afx-cc" autocomplete="tel-country-code" aria-label="${esc(t('a11yDialCode'))}" data-on-change="${_on("_afxMobSync")}"${dis}>${_ccOpts(cc)}</select><input class="phone-num" id="afx-phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(p.num||'')}" placeholder="5x xxx xxxx" aria-labelledby="afx-l-${k}" data-on-input="${_on("_on_afxPhone",_EV,_EL)}"${dis}></div>`;}
@@ -21429,8 +21439,8 @@ function _afxItemHtml(k,g){
   else if(k==='nationality')body=`<select id="afx-nat" class="${v.nationality?'':'ph'}" aria-labelledby="afx-l-${k}" data-on-change="${_on("_on_afxNat",_EV,_EL)}"${dis}><option value="">${esc(t('selectNationalityOpt'))}</option>${nationalityOpts(v.nationality||'')}</select>`;
   else if(k==='height')body=`<input id="afx-height" type="text" data-h3 inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(v.height||'')}" placeholder="${esc(t('heightPlaceholder'))}" aria-labelledby="afx-l-${k}" data-on-input="${_on("_afxClr","height")}"${dis}>`;
   else if(k==='bike_type')body=seg('bike_type',['Road','Hybrid','Mountain','Own'].map(x=>[x,typeLabel(x)])); // Own: a bike owner, as the application form has it (sql01-3)
-  else if(k==='profession')body=`<input id="afx-prof" type="text" maxlength="80" autocapitalize="words"${_ansList('profession')} value="${esc(v.profession||'')}" aria-labelledby="afx-l-${k}" data-on-input="${_on("_afxClr","profession")}"${dis}>`;
-  else if(k==='workplace')body=`<input id="afx-work" type="text" maxlength="120" autocapitalize="words" autocomplete="organization"${_ansList('workplace')} value="${esc(v.workplace||'')}" placeholder="${esc(t('accWorkplacePh'))}" aria-labelledby="afx-l-${k}" data-on-input="${_on("_afxClr","workplace")}"${dis}>`;
+  else if(k==='profession')body=`<input id="afx-prof" dir="auto" placeholder=" " type="text" maxlength="80" autocapitalize="words"${_ansList('profession')} value="${esc(v.profession||'')}" aria-labelledby="afx-l-${k}" data-on-input="${_on("_afxClr","profession")}"${dis}>`;
+  else if(k==='workplace')body=`<input id="afx-work" dir="auto" type="text" maxlength="120" autocapitalize="words" autocomplete="organization"${_ansList('workplace')} value="${esc(v.workplace||'')}" placeholder="${esc(t('accWorkplacePh'))}" aria-labelledby="afx-l-${k}" data-on-input="${_on("_afxClr","workplace")}"${dis}>`;
   else if(k==='whatsapp'){const mob=_afxMob(g),w=v.wa||{},same=mob?v.wa_same:'no';
     body=(mob?`<div class="fx-q">${t('waAsk').replace('{0}',`<bdi dir="ltr" id="afx-wa-mob">${esc(mob)}</bdi>`)}</div>
       <div class="fx-seg" role="group" ${lb}>${[['yes','waYes'],['no','waNo']].map(([x,l])=>`<button type="button" class="fx-opt${same===x?' on':''}" aria-pressed="${same===x?'true':'false'}" data-on-click="${_on("_afxWaPick",x)}"${dis}>${esc(t(l))}</button>`).join('')}</div>`:'')
@@ -27119,8 +27129,8 @@ function _rdRowHtml(s,i,bike){
     </div>`:solo&&!_rdNamed(s)?'':`<div class="form-group cu-mb14">
       <label for="reg-rider-name-${i}">${t(bike?'riderName':'partName')}</label>
       <div class="rd-ps" id="rd-ps-${i}" data-rd-ps="${i}">${_rdPicksHtml(i)}</div>
-      <input type="text" id="reg-rider-name-${i}" placeholder="${t(bike?'riderNamePlaceholder':'partNamePh')}"
-        autocapitalize="words" autocomplete="${i||S._rdAt==='n'?'off':'name'}"${i?' dir="auto"':''} enterkeyhint="done" value="${esc(nm)}"
+      <input type="text" id="reg-rider-name-${i}" dir="auto" placeholder="${t(bike?'riderNamePlaceholder':'partNamePh')}"
+        autocapitalize="words" autocomplete="${i||S._rdAt==='n'?'off':'name'}" enterkeyhint="done" value="${esc(nm)}"
         data-on-input="${_on('_on_renderRegister_1',_EV,_EL,i)}" data-on-blur="${_on('_vBlur',_EL,'rname')}"${lk?' readonly aria-readonly="true" class="cu-locked"':''}>
     </div>`;
   const oq=_ownQ(s)&&!mod&&!S._rdO.own;
@@ -31401,7 +31411,7 @@ function _rgQ(k,g){
     <div class="rg-lbl" id="rgl-${k}">${esc(_rgLabel(k,g.bf))}</div>${k==='breakfast'?`<div class="rg-bfn">${t('rgBfShareNote')}</div>`:''}
     <div class="rg-scale" role="group" aria-labelledby="rgl-${k}">${scale}</div>
     ${g.form==='social'?'':`<div class="rg-ends" aria-hidden="true"><span>${t('rgEndLo')}</span><span>${t('rgEndHi')}</span></div>`}
-    ${v&&v<=_rgLow(g)?`<label class="rg-why-l" for="rgw-${k}">${esc(t('rgWhy').replace('{0}',v))}</label><textarea id="rgw-${k}" class="rg-why" rows="2" maxlength="300" data-k="${k}" data-on-input="${_on("_rgWhy",_EV,_EL)}">${esc(g.why[k]||'')}</textarea>`:''}
+    ${v&&v<=_rgLow(g)?`<label class="rg-why-l" for="rgw-${k}">${esc(t('rgWhy').replace('{0}',v))}</label><textarea id="rgw-${k}" dir="auto" placeholder=" " class="rg-why" rows="2" maxlength="300" data-k="${k}" data-on-input="${_on("_rgWhy",_EV,_EL)}">${esc(g.why[k]||'')}</textarea>`:''}
     ${err?`<div class="pg-msg" role="alert">${esc(err)}</div>`:''}
   </div>`;
 }
@@ -31437,7 +31447,7 @@ function renderRateModal(){
       if(!q)return skip?`<div class="rg-grp"><div class="rg-lbl">${esc(_rgLabel(k,g.bf))}</div>${skip}</div>`:'';
       return`<div class="rg-grp">${_rgQ(k,g)}${q[1].map(x=>_rgQ(x,g)).join('')}${skip}</div>`;}).join('')}</div>
     ${g.part==='bf'?'':`${_rcxGbHtml(g,e)}${_rcxCausesHtml(g)}
-    <div class="pg-field rg-note"><label for="rate-note">${t('rateNoteLabel')}</label><textarea id="rate-note" rows="${g.form==='social'?3:2}" maxlength="1000" data-on-input="${_on("_rgNote",_EV,_EL)}">${esc(g.note||'')}</textarea></div>`}
+    <div class="pg-field rg-note"><label for="rate-note">${t('rateNoteLabel')}</label><textarea id="rate-note" dir="auto" placeholder=" " rows="${g.form==='social'?3:2}" maxlength="1000" data-on-input="${_on("_rgNote",_EV,_EL)}">${esc(g.note||'')}</textarea></div>`}
     ${g.net?`<div class="pg-net" role="alert">${t('pgErrNet')}</div>`:''}
     <button type="submit" class="pg-btn"${g.saving?' disabled':''}>${g.saving?`<span class="pg-spin" aria-hidden="true"></span>${t('pgSaving')}`:t('rateSubmitBtn')}</button>
     ${g.forced?`<button type="button" class="gate-out" data-on-click="${_on("doLogout")}"${g.saving?' disabled':''}>${t('logOut')}</button>`:`<button type="button" class="gate-out" data-on-click="${_on("closeRateModal")}">${t(g.live?'rcxLater':'cancelBtn')}</button>`}
@@ -32763,7 +32773,7 @@ function _bdrPaint(open){
       ${y?`<div class="bdr-pick">${_bdgMedal(y.b.icon,_bdgCol(y.b))}<div class="bdr-pick-t"><b>${esc(_bdgName(y.b))}</b><small>${esc(_bdgDesc(y.b))}</small></div></div>`:''}
       ${was&&was.status==='pending'?`<p class="bdr-was">${esc(t('bdrAgainNote').replace('{0}',_bdgDay(was.at)))}</p>`:''}
       <div class="form-group"><label for="bdr-note">${t('bdrComment')} <span class="label-hint">(${t('optionalLabel')})</span></label>
-        <textarea id="bdr-note" rows="3" maxlength="500" placeholder="${esc(t('bdrCommentPh'))}"${off} data-on-input="${_on("_bdrSet","note",_EL)}">${esc(d.note)}</textarea></div>
+        <textarea id="bdr-note" dir="auto" rows="3" maxlength="500" placeholder="${esc(t('bdrCommentPh'))}"${off} data-on-input="${_on("_bdrSet","note",_EL)}">${esc(d.note)}</textarea></div>
       <div class="form-group bdr-proof"><label for="bdr-file">${t('bdrProof')} <span class="label-hint">(${t('optionalLabel')})</span></label>
         ${pf?`<div class="bdr-file">${pf.kind==='image'?`<img class="bdr-thumb" src="${esc(pf.url)}" alt="">`:`<span class="bdr-doc">${_cuIc('doc',22)}</span>`}<bdi class="bdr-fname">${esc(pf.name)}</bdi><button type="button" class="btn-sm btn-secondary"${off} data-on-click="${_on("_bdrDrop")}">${t('bdrProofDrop')}</button></div>`:''}
         <label class="btn-secondary vt-pick"><input type="file" id="bdr-file" accept="image/*,application/pdf,.pdf" class="sr-only"${off} data-on-change="${_on("_bdrFile",_EL)}">${_cuIc('plus',16)}<span>${esc(t(pf?'bdrProofChange':'bdrProofPick'))}</span></label></div>
@@ -47181,11 +47191,11 @@ function renderAccount(){
       ${(()=>{const _n=_splitName3(cust.name||'');return`
       <div class="form-row form-row-3">
         <div class="form-group"><label for="acc-first">${t('firstName')}</label>
-          <input type="text" id="acc-first" data-on-input="${_on("_nameInput",_EL)}" autocapitalize="words" autocomplete="given-name" value="${esc(_n.first)}" placeholder="${t('phFirstName')}"></div>
+          <input type="text" id="acc-first" dir="auto" data-on-input="${_on("_nameInput",_EL)}" autocapitalize="words" autocomplete="given-name" value="${esc(_n.first)}" placeholder="${t('phFirstName')}"></div>
         <div class="form-group"><label for="acc-middle">${t('middleName')}</label>
-          <input type="text" id="acc-middle" data-on-input="${_on("_nameInput",_EL)}" autocapitalize="words" autocomplete="additional-name" value="${esc(_n.middle)}" placeholder="${t('phMiddleName')}"></div>
+          <input type="text" id="acc-middle" dir="auto" data-on-input="${_on("_nameInput",_EL)}" autocapitalize="words" autocomplete="additional-name" value="${esc(_n.middle)}" placeholder="${t('phMiddleName')}"></div>
         <div class="form-group"><label for="acc-last">${t('lastName')}</label>
-          <input type="text" id="acc-last" data-on-input="${_on("_nameInput",_EL)}" autocapitalize="words" autocomplete="family-name" value="${esc(_n.last)}" placeholder="${t('phLastName')}"></div>
+          <input type="text" id="acc-last" dir="auto" data-on-input="${_on("_nameInput",_EL)}" autocapitalize="words" autocomplete="family-name" value="${esc(_n.last)}" placeholder="${t('phLastName')}"></div>
       </div>`;})()}
       <div class="form-row">
         <div class="form-group"><label for="acc-birth-d">${t('birthDateLabel')}</label>
@@ -47233,9 +47243,9 @@ function renderAccount(){
     ${form('about',`
       ${accAbout?`<div class="form-row">
         <div class="form-group"><label for="acc-profession">${t('accProfession')}</label>
-          <input type="text" id="acc-profession" maxlength="80" autocomplete="organization-title" autocapitalize="words"${_ansList('profession')} value="${esc(cust.profession||'')}" placeholder="${esc(t('accProfessionPh'))}"></div>
+          <input type="text" id="acc-profession" dir="auto" maxlength="80" autocomplete="organization-title" autocapitalize="words"${_ansList('profession')} value="${esc(cust.profession||'')}" placeholder="${esc(t('accProfessionPh'))}"></div>
         <div class="form-group"><label for="acc-workplace">${t('accWorkplace')}</label>
-          <input type="text" id="acc-workplace" maxlength="120" autocomplete="organization" autocapitalize="words"${_ansList('workplace')} value="${esc(cust.workplace||'')}" placeholder="${esc(t('accWorkplacePh'))}"></div>
+          <input type="text" id="acc-workplace" dir="auto" maxlength="120" autocomplete="organization" autocapitalize="words"${_ansList('workplace')} value="${esc(cust.workplace||'')}" placeholder="${esc(t('accWorkplacePh'))}"></div>
       </div>`:''}
       <div class="form-group"><label>${t('socialsLabel')}</label>${_socFieldsHtml('acc',cust.socials)}</div>
       ${accAbout?`<div class="form-group cu-heard"><label for="acc-heard">${t('heardLabel')}</label>
@@ -55848,7 +55858,7 @@ function _caBkMsgsRender(){
       <div class="ca-msg-head"><div class="modal-title cmy-m0" id="ca-bk-m-title">${esc(t('caBkMsgsTitle').replace('{0}',String(ok.length)))}</div>
         <button type="button" class="ca-x x-close" data-on-click="${_on("_caBkMsgsClose")}" aria-label="${t('closeBtn')}">&times;</button></div>
       <div class="ca-msg-sub">${esc(t(ok.length?'caBkMsgsSub':'caBkNoneDone'))}</div>
-      ${first?`<label class="ca-msg-lang">${t('caMsgLang')}<select data-on-change="${_on("_caBkLangSet",_P("value"))}">${LANGS.map(l=>`<option value="${l.code}"${l.code===plang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
+      ${first?`<label class="ca-msg-lang">${t('caMsgLang')}<select data-on-change="${_on("_caBkLangSet",_P("value"))}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===plang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
       ${M.kind==='invite'&&M.waLink?`<label class="ca-wa-opt"><input type="checkbox"${M.wa?' checked':''} data-on-change="${_on("_caBkWaSet",_P("checked"))}">${esc(t('caInvWaLbl'))}</label>`:''}
       <textarea class="ca-msg ca-bk-pv" readonly dir="${_isRtl(plang)?'rtl':'ltr'}" aria-label="${esc(t('caBkPreview'))}">${esc(pv)}</textarea>`:''}
       <div class="ca-bk-list">${M.rows.map(row).join('')}</div>
@@ -56158,7 +56168,7 @@ function _apFormSettings(){
   const rows=CF_QS.map(([k])=>{
     const q=_cfQ(k),own=Object.keys(q.label).length;
     const ed=E&&E.k===k?`<div class="cf-ed">
-        <select class="filter-select" aria-label="${esc(t('caMsgLang'))}" data-on-change="${_on("_cfEdLang",_P("value"))}">${LANGS.map(l=>`<option value="${l.code}"${l.code===E.lang?' selected':''}>${esc(l.label)}${q.label[l.code]?' ✓':''}</option>`).join('')}</select>
+        <select class="filter-select" aria-label="${esc(t('caMsgLang'))}" data-on-change="${_on("_cfEdLang",_P("value"))}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===E.lang?' selected':''}>${esc(l.label)}${q.label[l.code]?' ✓':''}</option>`).join('')}</select>
         <input id="cf-lbl" class="search-input cf-lbl" type="text" maxlength="140" dir="${_isRtl(E.lang)?'rtl':'ltr'}" value="${esc(q.label[E.lang]||'')}" placeholder="${esc(t('cfLblPh'))}" aria-label="${esc(t('cfWording'))}">
         <button type="button" class="btn-sm btn-primary" data-on-click="${_on("_cfEdSave")}">${t('saveBtn')}</button>
       </div>`:'';
@@ -57140,7 +57150,7 @@ function _caMsgRender(){
       <div class="ca-msg-sub">${t(m.kind==='invite'?'caMsgInvite':m.kind==='new'?'caMsgNew':m.kind==='existing'?'caMsgExisting':m.kind==='fix'?'caMsgFix':m.kind==='temp'?'tpMsgSub':m.kind==='link'?'slMsgSub':'caMsgReject')}</div>
       ${m.d.password?`<div class="ca-pwd-box"><span>${t('caPwdLbl')}</span><b class="ca-pwd" dir="ltr">${esc(m.d.password)}</b></div>`:''}
       ${(m.kind==='new'||m.kind==='invite')&&m.d.password?`<button type="button" class="btn-secondary btn-sm ca-tp-go" data-on-click="${_on("_caMsgTemp")}">${t('caTpMsgBtn')}</button>`:''}
-      <label class="ca-msg-lang">${t('caMsgLang')}<select id="ca-msg-lang" data-on-change="${_on("_on__caMsgRender_2",_EV,_EL)}">${LANGS.map(l=>`<option value="${l.code}"${l.code===m.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
+      <label class="ca-msg-lang">${t('caMsgLang')}<select id="ca-msg-lang" data-on-change="${_on("_on__caMsgRender_2",_EV,_EL)}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===m.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
       ${m.kind==='invite'&&m.d.waLink?`<label class="ca-wa-opt"><input type="checkbox" id="ca-msg-wa"${m.d.wa?' checked':''} data-on-change="${_on("_caMsgWa",_P("checked"))}">${esc(t('caInvWaLbl'))}</label>`:''}
       <textarea id="ca-msg-text" class="ca-msg" readonly dir="${_isRtl(m.lang)?'rtl':'ltr'}" aria-label="${esc(t('caMsgTitle').replace('{0}',m.d.name||''))}">${esc(txt)}</textarea>
       <div class="ca-actions">
@@ -57965,7 +57975,7 @@ function _laMsgRender(){
       </div>
       <div class="ca-msg-sub">${t(sub)}</div>
       ${m.d.password?`<div class="ca-pwd-box"><span>${t('caPwdLbl')}</span><b class="ca-pwd" dir="ltr">${esc(m.d.password)}</b></div>`:''}
-      <label class="ca-msg-lang">${t('caMsgLang')}<select id="la-msg-lang" data-on-change="${_on("_on__laMsgRender_2",_EV,_EL)}">${LANGS.map(l=>`<option value="${l.code}"${l.code===m.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
+      <label class="ca-msg-lang">${t('caMsgLang')}<select id="la-msg-lang" data-on-change="${_on("_on__laMsgRender_2",_EV,_EL)}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===m.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
       <textarea id="la-msg-text" class="ca-msg" readonly dir="${_isRtl(m.lang)?'rtl':'ltr'}" aria-label="${esc(t('caMsgTitle').replace('{0}',a.name||''))}">${esc(txt)}</textarea>
       <div class="ca-actions">
         <button type="button" class="btn-primary la-copy" data-on-click="${_on("_laMsgCopy")}">${t('caCopyBtn')}</button>
@@ -75405,7 +75415,7 @@ function _remPaint(){
       :`<div class="seg-prog" aria-live="polite"><b>${esc(t('segMsgFinished'))}</b><div class="am-meta">${esc(t('segMsgDone').replace('{0}',R.sent).replace('{1}',R.skipped))}</div>
       <div class="seg-acts"><button type="button" class="btn-secondary" data-on-click="${_on("_remRunBack")}">${t('remBackToList')}</button></div></div>`;
   }else{
-    const lopts=cur=>LANGS.map(l=>`<option value="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
+    const lopts=cur=>LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
     body=`<div class="seg-kind" role="group" aria-label="${esc(t('remKindLbl'))}">${[['24h','remKind24'],['2h','remKind2'],['late','n6cLateKind']].map(([k,l])=>`<button type="button" class="toggle-btn${g.kind===k?' active':''}" aria-pressed="${g.kind===k}" data-on-click="${_on("_remSet","kind",k)}">${t(l)}</button>`).join('')}</div>
       <div class="am-meta">${esc(t('remSummary').replace('{0}',rows.length).replace('{1}',todo.length).replace('{2}',noNum))}</div>
       ${(g.kind==='late'?_n6cLateColOk():_remColOk())||!rows.length?'':`<div class="am-meta rem-local">${t('remLocalOnly')}</div>`}
@@ -75502,7 +75512,7 @@ function _wloPaint(){
   const claim=_wlMode()==='claim',free=_wlFree(g.sid),line=_wlLine(g.sid),dis=g.busy?' disabled':'';
   // only the offers still open: one that ran out while the dialog was up has no Send left (bug hunt 2026-11-10)
   const live=_wlOffLive(g.offers,null,null),offered=new Set(live.map(o=>o.booking_id)),room=id=>_wloRoom(g,id)>0?dis:' disabled';
-  const lopts=cur=>LANGS.map(l=>`<option value="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
+  const lopts=cur=>LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
   const until=o=>fmt12h(_fmtD(new Date(o.expires_at),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false},'en-GB'));
   const offersHtml=!claim?'':g.offers===null?(g.err?'':`<div class="am-meta">${t('loadingLabel')}</div>`)
     :live.length?`<h3 class="wlo-h">${t('wloOpenOffers')}</h3><ul class="rem-list">${live.map(o=>{const e=_qGet(o.booking_id);if(!e||e.status!=='waitlist')return'';const ph=_remPhone(e); // a rider off the waitlist has no offer left to send (bug hunt 2026-10-28)
@@ -95714,7 +95724,7 @@ function _showPopup(title,msgHtml,extraHtml,holdSec){
   if(S._popupHold){clearTimeout(S._popupHold);S._popupHold=null;}
   if(btn){
     const _free=()=>{S._popupHold=null;btn.disabled=false;btn.style.opacity='';};
-    btn.setAttribute('aria-label',t('cancelBtn'));
+    btn.setAttribute('aria-label',t('closeBtn'));
     const wait=Math.max(0,parseInt(holdSec,10)||0);
     if(wait>0){btn.disabled=true;btn.style.opacity='.35';S._popupHold=setTimeout(_free,wait*1000);}
     else _free();

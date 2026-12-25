@@ -428,7 +428,7 @@ function _dbdClaimPaint() {
       <div class="form-group bdr-proof"><label for="dbd-c-file">${esc(_dT(_dbdGpxOn() ? 'cProofG' : 'cProof'))}</label>
         ${pf ? `<div class="bdr-file">${pf.kind === 'image' ? `<img class="bdr-thumb" src="${esc(pf.url)}" alt="">` : `<span class="bdr-doc">${_cuIc('doc', 22)}</span>`}<bdi class="bdr-fname">${esc(pf.name)}</bdi></div>` : ''}
         <label class="btn-secondary vt-pick"><input type="file" id="dbd-c-file" accept="image/*,application/pdf,.pdf${_dbdGpxOn() ? ',.gpx,application/gpx+xml' : ''}" class="sr-only"${off}${inv('file')} data-on-change="${_on('_dbdClaimFile', _DBD_EL)}">${_cuIc('plus', 16)}<span>${esc(_dT(pf ? 'cChange' : 'cPick'))}</span></label></div>
-      <div class="form-group"><label for="dbd-c-note">${esc(_dT('cNote'))}</label><textarea id="dbd-c-note" rows="2" maxlength="300"${off} data-on-input="${_on('_dbdClaimIn', 'note', _DBD_EL)}">${esc(d.note)}</textarea></div>
+      <div class="form-group"><label for="dbd-c-note">${esc(_dT('cNote'))}</label><textarea id="dbd-c-note" dir="auto" placeholder=" " rows="2" maxlength="300"${off} data-on-input="${_on('_dbdClaimIn', 'note', _DBD_EL)}">${esc(d.note)}</textarea></div>
       ${d.err ? `<div class="pg-net" id="dbd-c-err" role="alert">${esc(d.err)}</div>` : ''}
       <div class="cmy-rej-act">
         <button type="button" class="btn-secondary"${off} data-on-click="${_on('_dbdClaimClose')}">${esc(_dT('cancel'))}</button>

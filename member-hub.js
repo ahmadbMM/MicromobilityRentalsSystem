@@ -1354,7 +1354,7 @@ function _mtOfferOpen(num) {
   _mtModal('mt-of', _hF('mtProfile', num), `<div class="mt-sum"><strong><bdi>${esc(p.university || '')}</bdi></strong><span><bdi>${esc(p.field || '')}</bdi></span></div>
     ${_mtChipGroup('links', MT_LINKS.filter((k) => k !== 'city'), MT_LINK_K, [], _hT('mtLinksQ'))}
     ${_mtChipGroup('helps', MT_HELPS, MT_HELP_K, Array.isArray(d.mentor.helps) ? d.mentor.helps : [], _hT('mtHelpsQ'))}
-    ${_mtField('note', _hT('mtNoteQ'), `<textarea id="mt-note" maxlength="500" rows="4" data-on-input="${_on('_mtClr', _EL)}"></textarea>`)}`, '_mtOfferSend');
+    ${_mtField('note', _hT('mtNoteQ'), `<textarea id="mt-note" dir="auto" placeholder=" " maxlength="500" rows="4" data-on-input="${_on('_mtClr', _EL)}"></textarea>`)}`, '_mtOfferSend');
 }
 function _mtOfferSend() {
   const box = document.getElementById('mt-of'); if (!box) return;
@@ -1367,14 +1367,14 @@ function _mtOfferSend() {
 function _mtJoinOpen(after) {
   const d = _mtData(), m = (d && d.mentor) || {};
   S._mtAfter = Number(after) || 0;
-  const inp = (key, v, max, ac) => `<input type="text" id="mt-${key}" maxlength="${max}" value="${esc(v || '')}"${ac ? ` autocomplete="${ac}"` : ''} data-on-input="${_on('_mtClr', _EL)}">`;
+  const inp = (key, v, max, ac) => `<input type="text" id="mt-${key}" dir="auto" placeholder=" " maxlength="${max}" value="${esc(v || '')}"${ac ? ` autocomplete="${ac}"` : ''} data-on-input="${_on('_mtClr', _EL)}">`;
   _mtModal('mt-jn', _hT('mtRegMentor'), [
     _mtField('muni', _hT('mtMUni'), inp('muni', m.university, 160, 'organization')),
     _mtField('mfield', _hT('mtMField'), inp('mfield', m.field, 120)),
     _mtField('mwork', _hT('mtMWork'), inp('mwork', m.work, 120, 'organization-title')),
     _mtField('mplaces', _hT('mtMPlaces'), inp('mplaces', m.places, 160)),
     _mtChipGroup('mhelps', MT_HELPS, MT_HELP_K, Array.isArray(m.helps) ? m.helps : [], _hT('mtHelpsQ')),
-    _mtField('mabout', _hT('mtMAbout'), `<textarea id="mt-mabout" maxlength="500" rows="4" data-on-input="${_on('_mtClr', _EL)}">${esc(m.about || '')}</textarea>`),
+    _mtField('mabout', _hT('mtMAbout'), `<textarea id="mt-mabout" dir="auto" placeholder=" " maxlength="500" rows="4" data-on-input="${_on('_mtClr', _EL)}">${esc(m.about || '')}</textarea>`),
     _mtAgreeHtml(),
   ].join(''), '_mtJoinSend');
 }
@@ -1412,7 +1412,7 @@ function _mtAskOpen() {
   const years = ys.map((v) => `<option value="${v}"${v === yr ? ' selected' : ''}>${v}</option>`).join('');
   const pref = a.gender_pref || 'any';
   const prefs = [['any', 'mtPrefAny'], ['female', 'mtPrefF'], ['male', 'mtPrefM']].map(([v, k]) => `<option value="${v}"${v === pref ? ' selected' : ''}>${esc(_hT(k))}</option>`).join('');
-  const inp = (key, v, max, ac) => `<input type="text" id="mt-${key}" maxlength="${max}" value="${esc(v || '')}"${ac ? ` autocomplete="${ac}"` : ''} data-on-input="${_on('_mtClr', _EL)}">`;
+  const inp = (key, v, max, ac) => `<input type="text" id="mt-${key}" dir="auto" placeholder=" " maxlength="${max}" value="${esc(v || '')}"${ac ? ` autocomplete="${ac}"` : ''} data-on-input="${_on('_mtClr', _EL)}">`;
   _mtModal('mt-ak', _hT('mtAsk'), [
     _mtField('uni', _hT('mtUni'), inp('uni', a.university, 100, 'organization')),
     _mtField('field', _hT('mtField'), inp('field', a.field, 100)),
@@ -1420,7 +1420,7 @@ function _mtAskOpen() {
     _mtField('country', _hT('mtCountry'), `<select id="mt-country" data-on-change="${_on('_mtClr', _EL)}">${_mtCountryOpts(a.country)}</select>`),
     _mtField('year', _hT('mtYear'), `<select id="mt-year">${years}</select>`),
     _mtChipGroup('want', MT_HELPS, MT_HELP_K, Array.isArray(a.helps) ? a.helps : [], _hT('mtWantQ')),
-    _mtField('goal', _hT('mtGoal'), `<textarea id="mt-goal" maxlength="200" rows="3">${esc(a.goal || '')}</textarea>`),
+    _mtField('goal', _hT('mtGoal'), `<textarea id="mt-goal" dir="auto" placeholder=" " maxlength="200" rows="3">${esc(a.goal || '')}</textarea>`),
     _mtField('pref', _hT('mtPref'), `<select id="mt-pref">${prefs}</select>`),
     _mtAgreeHtml(),
   ].join(''), '_mtAskSend');
@@ -1728,7 +1728,7 @@ function _rsgPageHtml(key) {
     <div class="hub-card rsg-form" role="group" aria-labelledby="rsg-h"><span class="mt-lbl" id="rsg-kind-l">${_hT('rsgKindQ')}</span>
       <div class="mt-picks rsg-picks" role="group" aria-labelledby="rsg-kind-l">${RSG_KINDS.map(([k, w, ic]) => `<button type="button" class="mt-chip rsg-kind" data-k="${k}" aria-pressed="false" data-on-click="${_on('_rsgKind', k)}">${_cuIc(ic, 16)} ${_hT(w)}</button>`).join('')}</div>
       <label class="mt-lbl rsg-lbl" for="rsg-text">${_hT('rsgText')}</label>
-      <textarea id="rsg-text" class="rsg-text" maxlength="500" rows="4" data-on-input="${_on('_rsgInput', _EL)}"></textarea>
+      <textarea id="rsg-text" dir="auto" placeholder=" " class="rsg-text" maxlength="500" rows="4" data-on-input="${_on('_rsgInput', _EL)}"></textarea>
       <p id="rsg-msg" class="rsg-msg" role="alert"></p>
       <button type="button" id="rsg-go" class="btn-primary hub-wide" data-on-click="${_on('_rsgSend')}">${_hT('rsgSend')}</button></div>
     <div id="rsg-list"></div></div>`;

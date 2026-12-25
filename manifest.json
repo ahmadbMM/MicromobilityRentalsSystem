@@ -2,6 +2,11 @@
   "name": "MicroMobility Experiences",
   "short_name": "Experiences",
   "description": "Book bike nights at the Jeddah Corniche Circuit, community rides, pool sessions and more.",
+  "description_localized": {
+    "ar": { "value": "حجز أمسيات الدراجات في حلبة كورنيش جدة، والجولات المجتمعية، وجلسات المسبح وغيرها.", "dir": "rtl" }
+  },
+  "lang": "en",
+  "dir": "ltr",
   "id": "./",
   "start_url": "./",
   "scope": "./",
