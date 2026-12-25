@@ -109,7 +109,7 @@ test.describe('@customer:featured Featured dates', () => {
     // under the experience rows, which are all still there
     const [f, tiles] = await Promise.all([sec.boundingBox(), page.locator('#land-events .hx-xs').boundingBox()]);
     expect(f && tiles && tiles.y + tiles.height <= f.y).toBeTruthy();
-    await expect(page.locator('#land-events .hx-xs .hx-x.ev-jcc')).toHaveCount(1);
+    await expect(page.locator('#land-events #osd-hero')).toHaveCount(1);
   });
 
   test('a tap goes on with the date inside its event, through the same gates as the event card', async ({ page }) => {
@@ -136,7 +136,7 @@ test.describe('@customer:featured Featured dates', () => {
     expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
     await page.setViewportSize({ width: 1280, height: 900 });
     // the circuit's own row is still among the experiences
-    await expect(page.locator('#land-events .hx-xs .hx-x.ev-jcc')).toHaveCount(1);
+    await expect(page.locator('#land-events #osd-hero')).toHaveCount(1);
     await card.click();
     await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent,S.selSession,S.regStep]')).toEqual(['customer', 'register', 'jcc', JCC, 2]); // on to the bike step (2026-12-25); Back opens the dates
     await page.locator('#tab-register .mm-reg-foot').getByRole('button', { name: 'Back' }).click();

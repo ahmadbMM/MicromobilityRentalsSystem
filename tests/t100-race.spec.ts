@@ -71,8 +71,8 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await custBoot(page);
     const hero = page.locator('#land-events .t1-hero');
     await expect(hero).toBeVisible();
-    // the greeting leads the page again and the card comes right under it (the user, 2026-12-11)
-    expect(await page.evaluate(`(()=>{const k=[...document.getElementById('land-events').children];return [k[0].id,k[1].className];})()`)).toEqual(['lq-greet', 't1-land']);
+    // the greeting leads the page and the card comes under it, after the circuit's card for an account that never booked (2026-12-25)
+    expect(await page.evaluate(`(()=>{const k=[...document.getElementById('land-events').children];return [k[0].id,k[1].classList[0],k[2].className];})()`)).toEqual(['lq-greet', 'osd-hero-w', 't1-land']);
     // the whole card is in the logo's lettering, and no number or label runs past its cell: three-digit days included
     for (const sel of ['.t1-hero-k', '.t1-cd-c span', '.t1-hero-who', '.t1-hero-cta', '.t1-cd-c b']) {
       await expect(hero.locator(sel).first()).toHaveCSS('font-family', /^"?Archivo/);

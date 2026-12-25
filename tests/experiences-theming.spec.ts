@@ -44,7 +44,8 @@ test.describe('@customer:experiences the Experiences card, its list and the Satu
     await page.evaluate('renderLandingAvail()');
     const rows = page.locator('#land-events .hx-xs .hx-x:not(.ev-jcc)');
     expect((await rows.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.hx))).sort()).toEqual(['petromin', 'saturday', 'swim']);
-    await expect(page.locator('#land-events .hx-x .k-art')).toHaveCount(4); // the circuit's too
+    await expect(page.locator('#land-events .hx-x .k-art')).toHaveCount(3);
+    await expect(page.locator('#land-events .osd-hero-w>.k-art')).toHaveCount(1); // the circuit's, on its own card for a member too (2026-12-25)
     await expect(page.locator('#land-events .landing-event-card.ev-community')).toHaveCount(0);
     await expect(page.locator('#land-events .hx-i.ev-jcc')).toHaveAttribute('aria-label', /Open Sports Day/);
     await page.locator('#land-events .hx-i.ev-saturday').click();

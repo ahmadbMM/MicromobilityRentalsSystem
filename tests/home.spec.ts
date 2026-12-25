@@ -34,7 +34,7 @@ test.describe('@customer:home the Home tab', () => {
     await expect(page.locator('#tab-register')).toBeHidden();
     expect(await page.evaluate(`S.view`)).toBe('landing');
     // from inside the booking steps too
-    await page.locator('.hx-x[data-hx="jcc"]').click();
+    await page.locator('#osd-hero').click();
     await expect(page.locator('#tab-register .sess-card').first()).toBeVisible();
     await page.evaluate(`custHome()`);
     expect(await page.evaluate(`S.view`)).toBe('landing');
@@ -56,15 +56,15 @@ test.describe('@customer:home the page', () => {
   test('a member: the next community session leads, every experience is a themed row with its next date, soonest first', async ({ page }) => {
     await rider(page, { 'rpc:community_member': true });
     const rows = page.locator('#land-events .hx-xs .hx-x');
-    await expect(rows).toHaveCount(5);
+    await expect(rows).toHaveCount(4); // the circuit is its own drawn card (2026-12-25)
     await expect(rows.first()).toHaveClass(/ev-saturday/);
     await expect(rows.first()).toHaveClass(/hx-lead/);
     await expect(rows.first().locator('.mo-mark')).toHaveText('Community members');
-    expect(await rows.evaluateAll(els => els.map(e => (e as HTMLElement).dataset.hx))).toEqual(['saturday', 'jcc', 'wed', 'fri', 'yoga']);
-    await expect(rows.nth(1)).toContainText('Open Sports Day');
-    await expect(rows.nth(1)).toContainText('Sun 13 Dec');
-    await expect(rows.nth(3).locator('.k-art')).toHaveCount(1); // the Friday Ride's drawing
-    expect(await rows.nth(3).evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(194, 65, 12)'); // its coral
+    expect(await rows.evaluateAll(els => els.map(e => (e as HTMLElement).dataset.hx))).toEqual(['saturday', 'wed', 'fri', 'yoga']);
+    await expect(page.locator('#osd-hero')).toContainText('Open Sports Day');
+    await expect(page.locator('#osd-hero')).toContainText('Sun 13 Dec');
+    await expect(rows.nth(2).locator('.k-art')).toHaveCount(1); // the Friday Ride's drawing
+    expect(await rows.nth(2).evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(194, 65, 12)'); // its coral
     await expect(page.locator('#land-events :is(.ev-community.landing-event-card, .land-more)')).toHaveCount(0);
     await expect(page.locator('#land-events')).not.toContainText(/\d+ (going|places|left)/);
   });
@@ -104,14 +104,14 @@ test.describe('@customer:home the page', () => {
     await page.locator('#osd-hero-go').click(); // Book: its next open date at once
     await page.waitForFunction(`S.view==='customer'&&S.selEvent==='jcc'&&S.selSession==='2026-12-13'&&S.regStep===2`);
   });
-  test('a member: no Open Sports Day card, its row stays in the list', async ({ page }) => {
+  test('a member: the same drawn card in place of the white one, and no row (2026-12-25)', async ({ page }) => {
     await rider(page, { 'rpc:community_member': true });
-    await expect(page.locator('#osd-hero')).toHaveCount(0);
-    await expect(page.locator('.hx-x[data-hx="jcc"]')).toHaveCount(1);
+    await expect(page.locator('#osd-hero')).toHaveCount(1);
+    await expect(page.locator('.hx-x[data-hx="jcc"]')).toHaveCount(0);
   });
-  test('Coming up: three dates, not the Next open ride\'s; a tap opens that date', async ({ page }) => {
+  test('Coming up: three dates, not the circuit card\'s; a tap opens that date', async ({ page }) => {
     await rider(page, { 'rpc:community_member': true });
-    await expect(page.locator('#land-next')).toContainText('13 Dec');
+    await expect(page.locator('#osd-hero')).toContainText('13 Dec');
     const up = page.locator('.hx-up .hx-d');
     expect(await up.evaluateAll(els => els.map(e => (e as HTMLElement).dataset.hxD))).toEqual(['2026-12-12-sat', '2026-12-16-wed', '2026-12-17']);
     await up.nth(2).click();

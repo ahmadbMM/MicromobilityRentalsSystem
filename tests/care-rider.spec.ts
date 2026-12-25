@@ -108,9 +108,9 @@ test.describe('@customer:rating Care on the rating page', () => {
     await fin.locator('.rcx-offer').click();
     await expect.poll(() => open(page)).toBe(false);
     expect(await page.evaluate(`[S.custTab,S.regBikeTypes[0],S.regQty]`)).toEqual(['register', 'Road', 1]);
-    // the Reserve tab's first step says the same, while nothing is booked ahead and within 14 days of that ride
+    // the copy of the offer on the booking's first step went (2026-12-25): Home's circuit card makes it
     await page.evaluate(`S.regStep=1;S.selSession=null;renderRegister()`);
-    await expect(page.locator('#tab-register .rcx-home')).toHaveText('Book your next ride on a Road');
+    await expect(page.locator('#tab-register .rcx-home')).toHaveCount(0);
   });
 
   test('a regular rated well: no last screen of its own unless the Google link is set, then one line and Done', async ({ page }) => {

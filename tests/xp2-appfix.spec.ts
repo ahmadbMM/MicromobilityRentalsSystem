@@ -160,8 +160,8 @@ test.describe('@customer:reserve XL06-B no count of places on a customer screen'
 test.describe('@customer:landing XG10 the Open Sports Day card reads its line from the dates', () => {
   test('"Next: Tue 1 Dec · 9 PM", in the page\'s language; with no open date, no line; the Experiences card keeps its marks', async ({ page }) => {
     await boot(page);
-    const line = page.locator('#land-events .hx-x.ev-jcc .hx-x-s');
-    await expect(line).toHaveText('Today · 9 PM'); // the row says the day alone, in words when it is today (Home, 2026-12-11)
+    const line = page.locator('#land-events .osd-hero-s bdi').first();
+    await expect(line).toHaveText('Today · 9 PM'); // the circuit's own card (a member's too since 2026-12-25) says the day alone, in words when it is today (Home, 2026-12-11)
     await expect(page.locator('#land-events')).not.toContainText('Sun & Tue');
     // tonight's ride over and the next one closed: the following open night; none open: no line
     await page.evaluate(`S.sessions=S.sessions.filter(s=>s.id!=='${TUE.id}');renderLandingAvail()`);
@@ -173,7 +173,7 @@ test.describe('@customer:landing XG10 the Open Sports Day card reads its line fr
 
   test('Arabic and Spanish build it with their own words and Latin digits', async ({ page }) => {
     await boot(page, { lang: 'ar' });
-    const line = page.locator('#land-events .hx-x.ev-jcc .hx-x-s');
+    const line = page.locator('#land-events .osd-hero-s bdi').first();
     await expect(line).toContainText('اليوم');
     await expect(line).toContainText('9 م');
     await expect(line).not.toContainText(/[٠-٩]/);
@@ -352,7 +352,7 @@ test.describe('@customer:a11y XG17 touch areas of 44px, type of 12px', () => {
       const r = (await a.boundingBox())!;
       expect(r.height).toBeGreaterThanOrEqual(44);
       expect(r.width).toBeGreaterThanOrEqual(44);
-      const card = (await a.locator('xpath=..').locator('.hx-x').boundingBox())!;
+      const card = (await a.locator('xpath=..').boundingBox())!;
       expect(r.y + r.height, 'inside its card').toBeLessThanOrEqual(card.y + card.height);
     }
     // the riders step: the "i" beside each bike type

@@ -165,7 +165,7 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     // closed outright: no card
     await custBoot(page, { sessions: [race({ status: 'closed' }), sat] });
     await expect(page.locator('#land-events .hx')).toBeVisible();
-    await expect(page.locator('#osd-hero')).toHaveCount(0); // a member's home: the membership answer is in
+    await page.waitForFunction(`_infoMember()===true`); // the membership answer is in
     await expect(hero).toHaveCount(0);
   });
 

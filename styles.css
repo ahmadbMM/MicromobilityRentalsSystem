@@ -9275,8 +9275,6 @@ body:not(.view-staff) .cust-back-btn{min-height:44px;color:var(--ink-2);font-siz
 body:not(.view-staff):has(#tab-register.active .cu-foot) #cust-back-btn{display:none;}
 /* ── The UX round, 2026-12-08: Back inside flows only, the home's fixed order, the empty list, thumbnails, the first booking's pop-up ── */
 body:not(.view-staff) .cust-back-btn[hidden]{display:none;}
-body:not(.view-staff) #land-events .land-next{max-width:none;margin:0 0 4px;}
-body:not(.view-staff) #land-events .land-today+.land-next{margin-top:14px;}
 body:not(.view-staff) .land-more{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:14px 0 0;padding:0 18px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-15);font-weight:600;text-align:start;cursor:pointer;}
 body:not(.view-staff) .land-more:hover{background:var(--card-2);}
 body:not(.view-staff) .land-more:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
@@ -9475,8 +9473,15 @@ body:not(.view-staff) .btn-wallet:hover{background:var(--wallet);border-color:va
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .btn-wallet{border-color:var(--night-line);}
 
 /* ── Landing: the day's ride first ─────────────────────────────────────────────────────────────── */
-body:not(.view-staff) .land-today{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 16px;width:100%;text-align:start;
-  margin:6px 0 22px;padding:20px 22px;border:0;border-radius:var(--r-hero);background:var(--night);color:var(--night-ink);cursor:pointer;box-shadow:var(--lq-2);}
+body:not(.view-staff) .land-today{position:relative;width:100%;
+  margin:6px 0 22px;padding:20px 22px;border:0;border-radius:var(--r-hero);background:var(--night);color:var(--night-ink);box-shadow:var(--lq-2);}
+/* the ground is the card, its button covers it: what a rider can do from the card stands above that at its foot (_hxTodayActs) */
+body:not(.view-staff) .land-today-b{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 16px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;}
+body:not(.view-staff) .land-today-b::after{content:"";position:absolute;inset:0;border-radius:inherit;}
+body:not(.view-staff) .land-today-b:focus-visible{outline:none;}
+body:not(.view-staff) .land-today:has(>.land-today-b:focus-visible){outline:3px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) .land-today>:not(.land-today-b){position:relative;z-index:1;}
+body:not(.view-staff) .hx-hold{height:194px;margin:6px 0 22px;border-radius:var(--r-hero);background:var(--card-3);} /* the place of the next booking until the bookings are read (_hxWait) */
 body:not(.view-staff) .land-today-k{grid-column:1/-1;font-size:var(--fs-13);font-weight:700;color:var(--neon);}
 body:not(.view-staff) .land-today-t{font-size:var(--fs-26);font-weight:700;letter-spacing:-.4px;}
 body:not(.view-staff) .land-today-n{color:var(--neon);margin-inline-start:6px;}
@@ -9559,7 +9564,7 @@ body:not(.view-staff) .tk-stages li.cur .tk-st-l{color:var(--ink);font-weight:70
 body:not(.view-staff) .tk-st-l{line-height:1.25;padding-inline-end:6px;}
 body:not(.view-staff) .tk-st-s{font-size:var(--fs-12);color:var(--ink-2);font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-end:6px;}
 body:not(.view-staff) .tk-cd{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:var(--fs-15);font-weight:600;color:var(--go);font-variant-numeric:tabular-nums;}
-body:not(.view-staff) .land-today .tk-cd.land-today-cd{margin:4px 0 0;font-size:var(--fs-13);}
+body:not(.view-staff) .land-today .tk-cd.land-today-cd{margin:4px 0 0;font-size:var(--fs-13);color:var(--neon);}
 body:not(.view-staff) .tk-route{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-ctl);}
 body:not(.view-staff) .tk-rt-txt{min-width:0;display:grid;gap:2px;}
 body:not(.view-staff) .tk-rt-k{font-size:var(--fs-12);color:var(--ink-2);}
@@ -10439,7 +10444,7 @@ body:not(.view-staff) .cust-bnav-btn :is(svg,span){position:relative;z-index:1;}
 
 /* today's card on a phone: the time has the full width, the button sits under it */
 @media(max-width:480px){
-  body:not(.view-staff) .land-today{grid-template-columns:1fr;}
+  body:not(.view-staff) .land-today-b{grid-template-columns:1fr;}
   body:not(.view-staff) .land-today-go{grid-column:1;grid-row:auto;justify-content:center;margin-top:12px;}
 }
 /* the big surfaces: the ticket, today's card and the event tiles share the hero corner */
@@ -19333,10 +19338,6 @@ body:not(.view-staff) #rate-modal :is(.rcx-chip,.rcx-yn):focus-visible{outline:2
 body:not(.view-staff) #rate-modal .rcx-fin-p{margin:10px 0 0;font-weight:500;font-size:var(--fs-15,15px);line-height:1.45;color:var(--ink-2);}
 body:not(.view-staff) #rate-modal .rcx-g{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:14px;font-weight:700;font-size:var(--fs-14,14px);color:var(--go-2);text-decoration:underline;text-underline-offset:3px;}
 body:not(.view-staff) #rate-modal .rcx-g .cu-ic{flex-shrink:0;}
-body:not(.view-staff) .rcx-home{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--go);border-radius:var(--r-card);background:var(--go-wash);color:var(--ink);font:inherit;font-weight:700;text-align:start;cursor:pointer;}
-body:not(.view-staff) .rcx-home-ic{display:inline-flex;color:var(--go-2);flex-shrink:0;}
-body:not(.view-staff) .rcx-home-t{flex:1;min-width:0;line-height:1.35;}
-body:not(.view-staff) .rcx-home:focus-visible{outline:2px solid var(--go);outline-offset:2px;}
 body:not(.view-staff) .rcx-tk{display:flex;align-items:flex-start;gap:8px;margin:8px 0 10px;font-size:var(--fs-13,13px);font-weight:500;line-height:1.4;}
 body:not(.view-staff) .rcx-tk .cu-ic{flex-shrink:0;margin-top:1px;color:var(--go);}
 body:not(.view-staff) .rcx-tk-k{white-space:nowrap;}
@@ -19870,22 +19871,34 @@ body:not(.view-staff) .hx-x-s{display:flex;align-items:center;gap:4px 10px;flex-
 body:not(.view-staff) .hx-x-s .mo-mark{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-13);font-weight:600;color:inherit;}
 body:not(.view-staff) .hx-x.hx-lead{min-height:108px;align-items:flex-end;}
 /* Open Sports Day's own card on a non-member's home (2026-12-17): large, in the circuit's night theme, under the greeting */
-body:not(.view-staff) .osd-hero-w{position:relative;display:flex;margin:4px 0 18px;}
-body:not(.view-staff) .osd-hero{position:relative;isolation:isolate;overflow:hidden;flex:1;min-width:0;min-height:148px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;padding:18px 20px;padding-inline-end:58px;border:0;border-radius:var(--r-ctl);background:var(--kb);color:var(--ko);font:inherit;text-align:start;cursor:pointer;box-shadow:var(--pl-2);}
-body:not(.view-staff) .osd-hero>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
-body:not(.view-staff) .osd-hero>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 78%,transparent) 50%,transparent 85%);}
-html[dir="rtl"] body:not(.view-staff) .osd-hero>.k-art::after{transform:scaleX(-1);}
+body:not(.view-staff) .osd-hero-w{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:end;align-items:center;gap:16px 8px;min-height:148px;margin:4px 0 18px;padding:18px 20px;border-radius:var(--r-ctl);background:var(--kb);color:var(--ko);box-shadow:var(--pl-2);}
+body:not(.view-staff) #land-events .hx-a>.osd-hero-w{margin-bottom:4px;}
+body:not(.view-staff) .osd-hero{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;}
+body:not(.view-staff) .osd-hero::after{content:"";position:absolute;inset:0;border-radius:var(--r-ctl);}
+body:not(.view-staff) .osd-hero-w>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
+body:not(.view-staff) .osd-hero-w>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 78%,transparent) 50%,transparent 85%);}
+html[dir="rtl"] body:not(.view-staff) .osd-hero-w>.k-art::after{transform:scaleX(-1);}
 body:not(.view-staff) .osd-hero-t{font-size:var(--fs-26);font-weight:800;line-height:1.15;overflow-wrap:anywhere;}
-body:not(.view-staff) .osd-hero-s{font-size:var(--fs-15);font-weight:600;font-variant-numeric:tabular-nums;opacity:.92;}
-body:not(.view-staff) .osd-hero-w.osd-has-go>.osd-hero{padding-bottom:78px;}
-body:not(.view-staff) .osd-hero-go{position:absolute;z-index:1;inset-inline-start:20px;bottom:18px;display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border:0;border-radius:var(--r-pill);background:var(--ko);color:var(--kb);font:inherit;font-size:var(--fs-15);font-weight:800;cursor:pointer;}
-body:not(.view-staff) .osd-hero-go:focus-visible{outline:3px solid var(--go);outline-offset:2px;}
-body:not(.view-staff) .osd-hero:focus-visible{outline:3px solid var(--go);outline-offset:2px;}
-body:not(.view-staff) .osd-hero:active{transform:scale(.99);}
-@media (prefers-reduced-motion:reduce){body:not(.view-staff) .osd-hero:active{transform:none;}}
+body:not(.view-staff) .osd-hero-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:var(--fs-15);font-weight:600;font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .osd-hero-st{padding:3px 10px;border-radius:var(--r-pill);background:var(--night-amber);color:var(--night);font-size:var(--fs-13);font-weight:700;}
+body:not(.view-staff) .osd-hero-ag{display:flex;align-items:center;gap:8px;font-weight:600;}
+body:not(.view-staff) .osd-hero-w>.hx-i{position:relative;top:auto;inset-inline-end:auto;margin:0;margin-inline-end:-12px;}
+body:not(.view-staff) .osd-hero-gos{position:relative;z-index:1;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;pointer-events:none;}
+body:not(.view-staff) .osd-hero-go{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:var(--r-pill);background:var(--ko);color:var(--kb);font:inherit;font-size:var(--fs-15);font-weight:800;cursor:pointer;}
+body:not(.view-staff) .osd-hero-go.osd-hero-g2,body:not(.view-staff) .osd-hero-go:has(+.osd-hero-g2){flex:1 1 auto;padding:0 16px;}
+body:not(.view-staff) .osd-hero-go.osd-hero-g2{border:1.5px solid color-mix(in srgb,var(--ko) 70%,transparent);background:color-mix(in srgb,var(--kb) 72%,transparent);color:var(--ko);}
+body:not(.view-staff) .osd-hero-go:focus-visible{outline:3px solid var(--go);outline-offset:2px;box-shadow:0 0 0 2px var(--ko);}
+body:not(.view-staff) .osd-hero:focus-visible{outline:none;}
+body:not(.view-staff) .osd-hero:focus-visible::after{outline:3px solid var(--ko);outline-offset:-5px;}
 body:not(.view-staff) .hx-x.hx-lead .hx-x-t{font-size:var(--fs-20);}
 body:not(.view-staff) .hx-i{position:absolute;z-index:1;top:50%;inset-inline-end:8px;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-pill);background:color-mix(in srgb,var(--kb,var(--card)) 70%,transparent);color:var(--ko,var(--ink));cursor:pointer;}
 body:not(.view-staff) .hx-x:focus-visible,body:not(.view-staff) .hx-i:focus-visible,body:not(.view-staff) .hx-d:focus-visible{outline:3px solid var(--go);outline-offset:2px;}
+/* a ride this rider cannot book steps back: its own pale ground and dark ink, the drawing faint, the row lower (the owner,
+   2026-12-25). Full colour means it can be booked. Ink on its ground is 4.7:1 or better on every kind. */
+body:not(.view-staff) .hx-x.hx-lock,body:not(.view-staff) .hx-lock+.hx-i{--kb:var(--k-tint,var(--card-2));--ko:color-mix(in srgb,var(--k-ink,var(--ink)) 80%,var(--ink));}
+body:not(.view-staff) .hx-x.hx-lock{min-height:64px;padding-block:8px;border-color:color-mix(in srgb,var(--ko) 20%,transparent);box-shadow:none;}
+body:not(.view-staff) .hx-x.hx-lock>.k-art{opacity:.22;}
+body:not(.view-staff) .hx-x.hx-lock>.k-art::after{background:linear-gradient(90deg,var(--kb) 0,color-mix(in srgb,var(--kb) 92%,transparent) 60%,transparent 95%);}
 body:not(.view-staff) .hx-x:active{transform:scale(.99);}
 @media (prefers-reduced-motion:reduce){body:not(.view-staff) .hx-x:active{transform:none;}}
 body:not(.view-staff) #land-events .hx-evs{margin-top:14px;}

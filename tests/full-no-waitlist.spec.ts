@@ -53,7 +53,9 @@ test.describe('@customer:full-no-waitlist a session closed as full stays on the 
     await expect(c).toHaveClass(/sess-card-fbk/);
     await expect(c).toHaveAttribute('aria-disabled', 'true');
     await expect(c.locator('.spots-red')).toHaveText('Fully booked');
-    await expect(c.locator('.sess-fbk-l')).toHaveText('See you next Saturday');
+    // the next Saturday has places: named there, one tap away (2026-12-25); the words stand when there is none (below)
+    await expect(c.locator('.sess-fbk-l')).toHaveCount(0);
+    await expect(page.locator('#tab-register .sess-fbk-go')).toHaveText('Book Sat 21 Nov');
     // not one of the radios, and a tap does nothing
     await expect(page.locator(`#tab-register [id="sc-${SAT}"]`)).toHaveCount(0);
     await c.click({ force: true });
