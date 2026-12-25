@@ -2139,7 +2139,7 @@
     #topbar .chrome-today[hidden]{display:none;}
     #topbar .chrome-today-dot{position:absolute;top:8px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:var(--green);}
     #topbar .chrome-av-img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(var(--green-rgb),.4);}
-    #topbar .chrome-av{width:32px;height:32px;border-radius:50%;background:rgba(var(--green-rgb),.2);border:1px solid rgba(var(--green-rgb),.4);display:flex;align-items:center;justify-content:center;font-size:var(--fs-12,12px);font-weight:900;color:var(--green);}
+    #topbar .chrome-av{width:32px;height:32px;border-radius:50%;background:rgba(var(--green-rgb),.2);border:1px solid rgba(var(--green-rgb),.4);display:flex;align-items:center;justify-content:center;font-size:var(--fs-12,12px);font-weight:900;color:var(--green-d);}
     #topbar .chrome-av-txt{min-width:0;display:block;}
     #topbar .chrome-pulse{animation:undoPulse 2s ease-in-out infinite;}
     #confirm-modal .chrome-dh10{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}

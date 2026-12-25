@@ -8636,7 +8636,13 @@ const _SU_TICK='<svg aria-hidden="true" width="12" height="9" viewBox="0 0 12 9"
 function _tickBoxCls(on){return on?'cu-tick-box cu-tick-on':'cu-tick-box';}
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on__tickHtml_1(event,el,a0){if(event.key===' '||event.key==='Enter'){event.preventDefault();window[a0]();}}
+// A label with a link in it (the notice) stands beside the checkbox, not inside it: a screen reader reads a checkbox as one
+// thing and never offers the link (2026-12-25). The whole row still ticks.
 function _tickHtml(id,on,label,toggle,required){
+  if(label.includes('<button'))return`<div class="cu-tick-row" data-on-click="${_on(toggle)}">
+      <div id="${id}" role="checkbox" aria-checked="${on}"${required?' aria-required="true"':''} aria-labelledby="${id}-lbl" tabindex="0" data-on-keydown="${_on("_on__tickHtml_1",_EV,_EL,toggle)}"><div id="${id}-box" class="${_tickBoxCls(on)}">${on?_SU_TICK:''}</div></div>
+      <span id="${id}-lbl" class="cu-tick-lbl ${on?'cu-c-text':'cu-c-mutedl'}">${label}${required?' <span class="cu-req">*</span>':''}</span>
+    </div>`;
   return`<div id="${id}" role="checkbox" aria-checked="${on}"${required?' aria-required="true"':''} tabindex="0" data-on-click="${_on(toggle)}" data-on-keydown="${_on("_on__tickHtml_1",_EV,_EL,toggle)}" class="cu-tick-row">
       <div id="${id}-box" class="${_tickBoxCls(on)}">${on?_SU_TICK:''}</div>
       <span id="${id}-lbl" class="cu-tick-lbl ${on?'cu-c-text':'cu-c-mutedl'}">${label}${required?' <span class="cu-req">*</span>':''}</span>
@@ -8873,7 +8879,7 @@ function _fieldErr(el,msg){
   if(!e){
     e=document.createElement('div');e.className='field-err';e.id=errId;
     // when the input shares a line (phone cc+number, height+cm), place the message under the row
-    const host=el.closest('.phone-row,.auth-cc-row,.height-row,.pw-wrap')||el;
+    const host=el.closest('.phone-row,.auth-cc-row,.height-row,.pw-wrap,.cu-tick-row')||el;
     host.insertAdjacentElement('afterend',e);
   }
   e.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="cu-shrink0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>'+esc(msg)+'</span>';

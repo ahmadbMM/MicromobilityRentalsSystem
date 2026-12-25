@@ -10,6 +10,16 @@ startClock(); // the nightly run at 23:30 or on the last of the month; nothing w
 // port, or the second one silently tests whatever the first one is serving.
 const PORT = process.env.PW_PORT || '4173';
 
+// WebKit, the engine of every iPhone, only when asked for (npx playwright install webkit once): PW_WEBKIT=smoke runs the
+// rider's main flows (one more CI job, iphone in ci.yml), PW_WEBKIT=rider every rider spec (nightly). The host rule above
+// is Chromium's own; here a proxy nobody listens on keeps everything but the test server out of reach.
+const SMOKE = ['auth-page', 'auth-forms', 'country-search', 'reserve-calendar', 'fix5-customer-reserve', 'waiver-gate', 'cancel-time', 'offline-ticket', 'customer-back', 'account-menu', 'privacy-ride-news', 'webkit-guard'];
+const iphone = process.env.PW_WEBKIT ? [{
+  name: 'iphone',
+  ...(process.env.PW_WEBKIT === 'smoke' ? { testMatch: SMOKE.map((f) => `**/${f}.spec.ts`) } : { grep: /@customer/ }),
+  use: { ...devices['iPhone 15'], launchOptions: {}, proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1' } },
+}] : [];
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -47,10 +57,13 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    ...iphone,
   ],
   webServer: {
     command: `node scripts/serve.mjs ${PORT}`, // Pages and its middleware, stood in for (the app's own addresses answer with the app)
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
+    // bypassCSP does not cover eval in WebKit, so its run is served without the policy.
+    env: process.env.PW_WEBKIT ? { SERVE_CSP: 'off' } : {},
   },
 });

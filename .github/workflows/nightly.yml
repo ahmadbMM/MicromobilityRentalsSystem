@@ -1,6 +1,7 @@
 # Every night, never a deploy and nothing waits for it: what a push only meets when it happens to land at the wrong hour.
 #   clock:   the whole suite as if started at 23:30 Saudi time, and at 23:30 on the last day of the month (scripts/clock-shift.ts);
 #   changed: the specs changed in the last seven days, twice each and with no retry, so a flaky one shows;
+#   iphone:  every rider spec in WebKit, the engine of every iPhone;
 #   vendor:  the browser libraries in vendor/ against the published advisories, and an update of them.
 # The result is in the run's summary, one list per part, with the reports as artifacts. With the repository secret
 # DISCORD_WEBHOOK a red night is posted there too; without it nothing is.
@@ -89,6 +90,36 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
+  iphone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --project=iphone --shard=${{ matrix.shard }}/3
+        env:
+          PW_WEBKIT: rider
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.shard }}.zip
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-iphone-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
   vendor:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -104,7 +135,7 @@ jobs:
         run: node scripts/check-vendor.mjs --advisories
 
   report:
-    needs: [clock, changed, vendor]
+    needs: [clock, changed, iphone, vendor]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -123,7 +154,7 @@ jobs:
           path: blob-all
       - name: One report and one list per part
         run: |
-          for part in late month-end changed; do
+          for part in late month-end changed iphone; do
             mkdir -p "parts/$part"
             find blob-all -path "*blob-$part-*" -name '*.zip' -exec cp {} "parts/$part/" \;
             [ -n "$(ls "parts/$part")" ] || { echo "$part: no report"; continue; }

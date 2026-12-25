@@ -80,6 +80,7 @@ test('group edit undo puts back only the changed fields, and nothing once a memb
   await modal.getByRole('button', { name: /Save/ }).click();
   await expect(modal).toBeHidden();
   await expect.poll(() => patches.length).toBe(2);
+  await expect.poll(() => page.evaluate('S.undoStack.length')).toBeGreaterThan(0); // the undo is kept once both answers are in
   await page.evaluate(`S.undoStack[S.undoStack.length-1].fn()`);
   await expect.poll(() => patches.length).toBe(4);
   for (const p of patches.slice(2)) {

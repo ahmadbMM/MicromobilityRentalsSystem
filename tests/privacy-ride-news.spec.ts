@@ -113,7 +113,7 @@ test.describe('sign-up: the confirmation is required, ride news is not', () => {
     await expect(page.locator('#su-ack')).toHaveAttribute('aria-checked', 'false');
     await expect(page.locator('#su-ack')).toHaveAttribute('aria-required', 'true');
     await expect(page.locator('#su-news')).toHaveAttribute('aria-checked', 'false');
-    await page.locator('#su-ack .pv-link').click();
+    await page.locator('#su-ack-lbl .pv-link').click();
     await expect(page.locator('#privacy-backdrop .pv-box')).toBeVisible(); // above the form
     await page.keyboard.press('Escape');
     await expect(page.locator('#su-ack')).toHaveAttribute('aria-checked', 'false');

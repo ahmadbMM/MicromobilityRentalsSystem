@@ -157,11 +157,38 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
+  # The rider's main flows in WebKit, the engine of every iPhone (PW_WEBKIT in playwright.config.ts names the specs). It informs:
+  # the deploy does not wait for it. Once it has been green for some weeks, add it to deploy's needs.
+  iphone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --project=iphone
+        env:
+          PW_WEBKIT: smoke
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-iphone.zip
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-iphone
+          path: blob-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
   # One report for the whole run (artifact playwright-report, 14 days): every failed or retried test with its trace, and one
   # list of the flaky ones (failed, then passed on a retry) in the run's summary. Nothing waits for this job.
   # To read it: gh run download <run id> -n playwright-report -D report && npx playwright show-report report
   report:
-    needs: [test]
+    needs: [test, iphone]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 12

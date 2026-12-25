@@ -23,6 +23,13 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
+  // A click, an expect(...).toBeVisible() or a poll without its await passes whatever the page does. Read with the types, so
+  // nothing that returns a promise slips by; the fixed sleeps are counted by scripts/check-spec-sleeps.mjs.
+  {
+    files: ['tests/**/*.ts'],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
   // Extracted app modules (src/js/*.js) run in the single global scope of the inline
   // script after the build-time include, not as ES modules: they reference app globals
   // and are invoked by name from onclick strings ESLint can't see. Lint them for real
