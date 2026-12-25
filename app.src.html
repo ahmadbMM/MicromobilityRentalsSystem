@@ -9908,7 +9908,7 @@ function doLogout(silent){
   // A browser this account turned push on in stops getting its notifications (2026-11-13): the next person on it must not.
   {const pc=S.loggedIn||getSession();if(pc&&pushEnabled())pushUnsubscribe(pc).catch(()=>{});S._pp=null;S._pcFor=null;S._rmDone=null;S._ppErr='';}
   const _outId=((S.loggedIn||getSession())||{}).id; // the account leaving: its Community copies go below
-  S._har=null;if(document.querySelector('.har-pop,.lkr-box'))closeConfirm(); // Help when I arrive, a locked ride's box (it says whether an application waits): never left open for the next person
+  S._har=S._rkt=null;if(document.querySelector('.har-pop,.lkr-box,.mt-pop'))closeConfirm(); // Help when I arrive, a locked ride's box (it says whether an application waits), a rider's ticket link: never left open for the next person
   S.loggedIn=null;clearSession();_fnlNew(silent?1:2);S._commAccess=null;S._sr3mAsk=0;
   try{_kpOut(silent||_kpOff()?'b':'bw');}catch(e){} // the copies the two sites' servers keep; logged out on the main website already: a sign-in made there since stands
   if(!silent)_cochPark(''); // a company's join code still kept from a link (F26) was for whoever just signed out, not the next person on this phone; a sign-in that only ended (silent) keeps it for their way back in
@@ -28762,13 +28762,15 @@ async function _tkActGo(k,id,el){
 // ── A rider's own ticket and the group's plan (card 51, 2026-12-27; rider part 'mates') ───────────────────────
 // The code comes from the server once and only its hash stays there, so this phone holds the link in memory alone: after a
 // reload the pop-up offers a new link, which ends the one sent before. The address keeps the code after a #, which no server sees.
-let _rktD=null,_rktAt=0;const _rktUrls={};
+// S._rkt {booking: {url, mark}}: the links made on this page. mark is the server's own word for the link that is open, so one that
+// has ended since (the booking moved, the rider's name changed, a new link from another phone) is never sent again.
+let _rktD=null,_rktAt=0;
 async function _rktOpen(id){
   if(_offlineStop(()=>_rktOpen(id)))return;
   const e=_qGet(id);if(!e)return;
-  _rktD={id,name:e.name,url:_rktUrls[id]||'',out:false,busy:false,err:''};_rktAt=Date.now();
+  _rktD={id,name:e.name,url:'',out:false,busy:false,err:''};_rktAt=Date.now();
   _rktDraw();const h=document.getElementById('dlgt-mt');if(h)try{h.focus({preventScroll:true});}catch(_){}
-  if(!_rktD.url)await _rktAsk(false);
+  await _rktAsk(false);
 }
 async function _rktCall(fn,a){
   const c=S.loggedIn||getSession();if(!c||!c.session_token)return{ok:false,error:'denied'};
@@ -28780,8 +28782,8 @@ async function _rktAsk(fresh){
   const D=_rktD;if(!D||D.busy)return;D.busy=true;D.err='';_rktDraw();
   const r=await _rktCall('customer_ticket_link',{p_entry_id:D.id,p_new:!!fresh});
   D.busy=false;
-  if(r.ok&&/^[0-9a-f]{48}$/.test(r.code||'')){D.url=_rktUrls[D.id]=location.origin+'/t/#'+r.code;D.out=false;_rktKey(D.id);}
-  else if(r.ok&&r.open){D.url=_rktUrls[D.id]||'';D.out=!D.url;}
+  if(r.ok&&/^[0-9a-f]{48}$/.test(r.code||'')){D.url=location.origin+'/t/#'+r.code;D.out=false;(S._rkt=S._rkt||{})[D.id]={url:D.url,mark:r.mark};_rktKey(D.id);}
+  else if(r.ok&&r.open){const l=(S._rkt||{})[D.id];D.url=l&&l.mark===r.mark?l.url:'';D.out=!D.url;}
   else D.err=r.error==='busy'?'mtBusy':['late','gone','bad'].includes(r.error)?'mtNo':'errConnection';
   _rktBack(D);
 }
@@ -28790,7 +28792,7 @@ async function _rktEnd(){
   const D=_rktD;if(!D||D.busy)return;D.busy=true;D.err='';_rktDraw();
   const r=await _rktCall('customer_ticket_link_end',{p_entry_id:D.id});
   D.busy=false;
-  if(r.ok){delete _rktUrls[D.id];_rktKey(D.id);D.url='';D.out=false;D.done=true;}
+  if(r.ok){delete (S._rkt||{})[D.id];_rktKey(D.id);D.url='';D.out=false;D.done=true;}
   else D.err=r.error==='gone'?'mtNo':'errConnection';
   _rktBack(D);
 }
@@ -28800,7 +28802,7 @@ async function _rktKey(id){
   let r;try{r=await sb.rpc('my_bookings',{p_id:c.id,p_token:c.session_token}).select('id,ticket_key').in('id',[id]);}catch(x){return;}
   const x=!r.error&&Array.isArray(r.data)&&r.data.find(y=>y.id===id),e=_qGet(id);
   if(!x||!e||!_tcdKeyOk(x.ticket_key)||e.tkKey===x.ticket_key)return;
-  e.tkKey=x.ticket_key;if(S.view==='customer'&&S.custTab==='myrides')renderMyRides();
+  e.tkKey=x.ticket_key;_cacheFp=null;_cacheSave();if(S.view==='customer'&&S.custTab==='myrides')renderMyRides(); // and in the copy a reload with no signal opens
 }
 function _rktDraw(){
   const D=_rktD,m=document.getElementById('confirm-modal');if(!D||!m)return;
@@ -28820,8 +28822,8 @@ function _rktDraw(){
 function _on_rktBd(event,el){if(event.target===el&&!(event.isTrusted&&Date.now()-_rktAt<400))closeConfirm();} // the second half of a double tap does not close it
 // The phone's own share menu, else the words and the link are copied and the button says so.
 async function _rktShare(text,url,el){
-  if(navigator.share){try{await navigator.share(url?{text,url}:{text});}catch(_){}return;}
-  try{await navigator.clipboard.writeText(url?text+'\n'+url:text);}catch(_){return;}
+  if(navigator.share)try{await navigator.share(url?{text,url}:{text});return true;}catch(x){if(x&&/^(Abort|InvalidState)Error$/.test(x.name))return true;} // closed, or open already; a browser that refuses to share copies
+  try{await navigator.clipboard.writeText(url?text+'\n'+url:text);}catch(_){toast(t('errSomethingWrong'),'error');return;}
   const w=el&&el.querySelector('span');if(!w)return;
   const was=w.textContent;w.textContent=t('vtCopied');setTimeout(()=>{if(w.isConnected)w.textContent=was;},2000);
 }
@@ -28845,7 +28847,7 @@ function _rktPlanText(id){
   return[_rktWhen(e,s),at&&t('mtBeThere').replace('{0}',_isoR(fmt12h(at))),_plHeld(s)?'':_isoR(_venueName(s)),_rktMap(s),
     nb?_nBikes(nb)+(ty.length===1&&ty[0]==='Any'?'':': '+ty.map(k=>`${typeLabel(k)} ${by[k]}`).join(' · ')):'',owes?t('payDueLabel'):''].filter(Boolean).join('\n');
 }
-async function _rktPlan(id,el){const x=_rktPlanText(id);if(!x)return;await _rktShare(x,'',el);if(navigator.share)closeConfirm();}
+async function _rktPlan(id,el){const x=_rktPlanText(id);if(x&&await _rktShare(x,'',el))closeConfirm();}
 // ── Add to calendar (2026-12-25) ──────────────────────────────────────────────────────────────────────────
 // The ticket's Add to calendar and the one on "You're booked" ask which, in the centred pop-up More uses: This booking (its
 // own file, downloadBookingICS) or All my bookings (the calendar address that keeps itself up to date, _calfGo), which says
@@ -30118,7 +30120,8 @@ function _rktBtn(e,s){
   const on=x=>/^(waiting|waitlist|active)$/.test(x.status);
   if(!_rktOk(s)||!on(e)||_tkPending(e))return'';
   const all=getQueue().filter(x=>x.customerId===e.customerId&&x.sessionId===e.sessionId),nm=x=>String(x||'').trim().toLowerCase();
-  const own=all.find(x=>x.acctHolder)||all.find(x=>nm(x.name)===nm((S.loggedIn||getSession()||{}).name))||all.filter(on).sort((a,b)=>a.queueNum-b.queueNum)[0];
+  const me=nm((S.loggedIn||getSession()||{}).name),is=f=>all.find(x=>f(x)&&on(x))||all.find(f); // the live row first: a place cancelled and booked again leaves two
+  const own=is(x=>x.acctHolder)||is(x=>nm(x.name)===me)||all.filter(on).sort((a,b)=>a.queueNum-b.queueNum)[0];
   return all.length<2||own===e?'':`<button type="button" class="btn-secondary mt-send" aria-haspopup="dialog" aria-label="${esc(t('mtSend')+': '+e.name)}" data-on-click="${_on('_rktOpen',e.id)}">${_cuIc('share',16)}<span>${esc(t('mtSend'))}</span></button>`;
 }
 function renderBookingTicket(entries,opts){

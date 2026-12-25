@@ -11,15 +11,16 @@
 --     the booking row it is for, the session it was made on, and a mark of the rider's name that says nothing without the code.
 --     No client reads or writes it. A link follows the booking ROW, so another rider dropping out, or numbers that shift, change
 --     nothing. One open link per row.
---   customer_ticket_link(p_id, p_token, p_entry_id, p_new) -> {ok, code} a new link, or {ok, open:true} when one is out already and
---     p_new is not said (its code is not known here: only its hash is kept). A new one ends the last. Errors: denied, gone (not
+--   customer_ticket_link(p_id, p_token, p_entry_id, p_new) -> {ok, code, mark} a new link, or {ok, open:true, mark} when one is out
+--     already and p_new is not said (its code is not known here: only its hash is kept). mark is the start of that hash: by it a
+--     phone knows whether the link it holds is still the one that opens. A new one ends the last. Errors: denied, gone (not
 --     this account's live booking), late (the day has passed), bad (a ride whose details are not for everyone, or a booking for
 --     one), busy (more than 40 links in an hour).
 --   customer_ticket_link_end(p_id, p_token, p_entry_id) -> {ok}: withdraws it.
 --     Both give the row a new ticket_key when the ended link had been opened, so what that phone kept makes no valid code.
 --   ticket_open(p_code) -> what one rider needs at the desk, or {ok:false, error:'gone'|'busy'}: no other rider, phone, email, price,
 --     payment or account. state: 'ticket'; 'wait' (staff have not confirmed the place, or the list is not out: no code, no
---     number); 'off' (called off); 'after' (the ride is over: the first name alone). A waitlisted rider gets no number, on the ticket or
+--     number); 'off' (called off, its bookings cancelled with it or not); 'after' (the ride is over: the first name alone). A waitlisted rider gets no number, on the ticket or
 --     in the code. A meeting point held back (reveal_at) is not given.
 --
 -- When a link ends
@@ -33,7 +34,9 @@
 -- Which rides: not one behind a tag, and not a Community ride for members alone (open_to_all is not on): their details are for
 --   members. Nor the Arena race, the KAUST transport and the blood donation day, whose tickets carry more than a number.
 --
--- A limit on tries: 40 wrong codes in ten minutes from one address, then no answer to that address until the ten minutes end.
+-- A limit on tries: 40 wrong codes in ten minutes from one address, then a wrong code is answered 'busy' until the ten minutes end.
+--   A code that is one always opens: a venue's wifi is one address for everybody on it, and one phone's wrong codes must not close
+--   the others' tickets. 192 random bits are what keeps a code from being guessed; the limit is for the load.
 --
 -- Rows changed: queue_entries.ticket_key of one row, when an opened link is ended. No live function is changed.
 -- Rollback: supabase/rollbacks/20261227170000_xp25_rider_ticket.sql. Runs twice without harm. Check: supabase/checks/xp25-rider-ticket.sql
@@ -101,7 +104,7 @@ begin
   end if;
   select * into l from ticket_links x where x.entry_id = q.id and x.ended_at is null;
   if l.code_hash is not null and p_new is not true and l.session_id = q.session_id and l.name_mark = _ticket_link_mark(l.code_hash, q.name) then
-    return jsonb_build_object('ok', true, 'open', true);
+    return jsonb_build_object('ok', true, 'open', true, 'mark', left(l.code_hash, 12));
   end if;
   if (select count(*) from ticket_links x join queue_entries o on o.id = x.entry_id
        where o.customer_id = p_id and x.made_at > now() - interval '1 hour') >= 40 then
@@ -114,7 +117,7 @@ begin
   k := encode(gen_random_bytes(24), 'hex');
   h := encode(sha256(convert_to(k, 'UTF8')), 'hex');
   insert into ticket_links (code_hash, entry_id, session_id, name_mark) values (h, q.id, q.session_id, _ticket_link_mark(h, q.name));
-  return jsonb_build_object('ok', true, 'code', k);
+  return jsonb_build_object('ok', true, 'code', k, 'mark', left(h, 12));
 end $f$;
 
 create or replace function public.customer_ticket_link_end(p_id text, p_token text, p_entry_id text)
@@ -132,22 +135,23 @@ returns jsonb language plpgsql security definer set search_path = public as $f$
 declare
   l ticket_links%rowtype; q queue_entries%rowtype; s sessions%rowtype; j jsonb;
   d date; v_now timestamptz := now(); v_over timestamptz; m text[]; bs text; v_time text; v_from int; v_to int; v_min int;
-  v_comm boolean; v_appr boolean; v_held boolean; v_kind text; v_first text; v_ref text; v_collect text; v_num int; v_ok boolean;
+  v_comm boolean; v_appr boolean; v_held boolean; v_kind text; v_first text; v_ref text; v_collect text; v_num int; v_ok boolean; v_off boolean;
 begin
-  if exists (select 1 from login_throttle t where t.identifier = 'tkopen:' || _client_ip() and t.locked_until > v_now) then
-    return jsonb_build_object('ok', false, 'error', 'busy');
-  end if;
   if p_code ~ '^[0-9a-f]{48}$' then
     select * into l from ticket_links x where x.code_hash = encode(sha256(convert_to(p_code, 'UTF8')), 'hex');
   end if;
   if l.code_hash is null then
-    perform _ip_gate('tkopen', 40, interval '10 minutes'); -- only a code that is none counts: a venue's own wifi carries many riders
-    return jsonb_build_object('ok', false, 'error', 'gone');
+    -- only a code that is none counts, and only such a one is held back: a venue's own wifi carries many riders
+    return jsonb_build_object('ok', false, 'error', case when _ip_gate('tkopen', 40, interval '10 minutes') then 'gone' else 'busy' end);
   end if;
   select * into q from queue_entries x where x.id = l.entry_id;
   select * into s from sessions x where x.id = q.session_id;
   d := _safe_date(s.session_date);
-  if l.ended_at is not null or s.id is null or d is null or q.status not in ('waiting', 'waitlist', 'active', 'done')
+  -- staff_cancel_session cancels every booking with the ride: that rider reads that it is called off, not to ask for a new link
+  v_off := s.cancelled_at is not null or coalesce(s.ride_status, '') = 'cancelled';
+  if l.ended_at is not null or s.id is null or d is null
+     or not (q.status in ('waiting', 'waitlist', 'active', 'done')
+             or (v_off and q.status = 'cancelled' and coalesce(q.cancelled_by, '') = 'staff' and coalesce(q.cancel_reason, '') = 'session_cancelled'))
      or l.session_id is distinct from q.session_id or l.name_mark is distinct from _ticket_link_mark(l.code_hash, q.name)
      or not _ticket_link_ride(s.id)
      or not exists (select 1 from customers c where c.id = q.customer_id and c.archived_at is null and c.merged_into is null) then
@@ -174,7 +178,7 @@ begin
   j := jsonb_build_object('ok', true, 'first', v_first, 'kind', v_kind, 'date', s.session_date, 'time', v_time,
          'title', case when v_kind <> 'jcc' then nullif(btrim(s.title), '') end, 'title_ar', case when v_kind <> 'jcc' then nullif(btrim(s.title_ar), '') end,
          'over', floor(extract(epoch from v_over) * 1000));
-  if s.cancelled_at is not null or s.ride_status = 'cancelled' then return j || jsonb_build_object('state', 'off'); end if;
+  if v_off then return j || jsonb_build_object('state', 'off'); end if;
 
   -- where: what the booker's own ticket names. A point held back has no name, pin or link in the row; the place it is at is held too.
   v_held := s.reveal_at is not null and s.reveal_at > v_now;
@@ -196,7 +200,7 @@ begin
       select case when jsonb_typeof(o.items -> 'collect_before_min') = 'number' then (o.items ->> 'collect_before_min')::numeric::int end into v_min
         from staff_options o where o.key = 'biz';
       v_collect := coalesce(substring(bs from '"_collect"\s*:\s*"(\d{1,2}:\d{2})"'),
-                            to_char(time '00:00' + make_interval(mins => greatest(0, v_from - coalesce(v_min, 45))), 'HH24:MI'));
+                            case when v_from is not null then to_char(time '00:00' + make_interval(mins => greatest(0, v_from - coalesce(v_min, 45))), 'HH24:MI') end);
     end if;
   end if;
   v_num := case when not v_appr and q.status <> 'waitlist' then q.queue_num end;

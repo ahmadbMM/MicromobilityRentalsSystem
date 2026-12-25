@@ -29,8 +29,9 @@ async function open(ctx: BrowserContext, page: Page, ans: { v: A }, o: { now?: s
 /** What the desk's camera would read off the page. */
 const scan = async (page: Page) => {
   await expect(page.locator('#cv')).toHaveAttribute('data-ok', '1');
-  const p = await page.evaluate(() => { const c = document.getElementById('cv') as HTMLCanvasElement; const i = c.getContext('2d')!.getImageData(0, 0, c.width, c.height); return { d: Array.from(i.data), w: i.width, h: i.height }; });
-  return jsQR(Uint8ClampedArray.from(p.d), p.w, p.h)?.data;
+  const p = await page.evaluate(() => { const c = document.getElementById('cv') as HTMLCanvasElement; const i = c.getContext('2d')!.getImageData(0, 0, c.width, c.height); let d = ''; for (let k = 0; k < i.data.length; k += 4) d += i.data[k] > 127 ? '1' : '0'; return { d, w: i.width, h: i.height }; }); // as text: a phone's canvas as an array of numbers took half a minute
+  const d = new Uint8ClampedArray(p.d.length * 4).fill(255); for (let k = 0; k < p.d.length; k++) if (p.d[k] === '0') d.fill(0, k * 4, k * 4 + 3);
+  return jsQR(d, p.w, p.h)?.data;
 };
 
 test.describe('the page', () => {
@@ -162,6 +163,24 @@ test('the desk reads the page\'s code as the booker\'s own ticket', async ({ con
   expect(r).toEqual([got, 'ok', 'bad']); // the same words to the letter; once withdrawn (a new secret), refused
 });
 
+test('the desk: the friend\'s ticket, then the booker\'s: each rider in once', async ({ page }) => {
+  const today = '2099-02-03', q = PARTY.slice(0, 2).map((r) => ({ ...r, paid: true, phone: '', group_id: null })) as Record<string, unknown>[], ins: string[] = [];
+  await page.clock.setFixedTime(new Date(NOW));
+  await stubSupabase(page, { sessions: [sess()], bikes: [], queue_entries: q } as never); await unlockStaff(page);
+  await page.route(/\/rest\/v1\/rpc\/staff_checkin/, (r) => { const id = String(r.request().postDataJSON().p_booking_id), was = q.find((x) => x.id === id)!, noop = was.status === 'active'; ins.push(id); was.status = 'active'; was.checked_in_at = NOW; return r.fulfill({ status: 200, headers: H, body: JSON.stringify({ ok: true, noop }) }); });
+  await page.goto('/'); await waitForSb(page);
+  await page.evaluate(`S.staffTab='queue';S.sfSession='${today}';renderStaffQueue();openScanModal();_scanExpress=true`);
+  await expect(page.locator('#scan-msg')).toContainText(/camera/i, { timeout: 15000 });
+  const code = (id: string, ref: string) => page.evaluate(`_tcdCode('${ref}',{id:'${id}',tkKey:'${KEY}'})`) as Promise<string>;
+  const read = async (id: string, ref: string) => page.evaluate((c) => { (window as unknown as { _onScanPayload: (x: string) => void })._onScanPayload(c); }, await code(id, ref));
+  await read('q2abcdef', 'MMC-8-q2abcd');
+  await expect.poll(() => ins.slice().sort()).toEqual(['q1aaaaaa', 'q2abcdef']);
+  await expect.poll(() => page.evaluate(`getQueue().filter(e=>e.status==='active').length`)).toBe(2);
+  await read('q1aaaaaa', 'MMC-7-q1aaaa'); await read('q2abcdef', 'MMC-8-q2abcd');
+  await expect.poll(() => page.evaluate('_exBusy')).toBeNull();
+  expect(ins).toHaveLength(2); expect(await page.evaluate('S._ciId||null')).toBeNull();
+});
+
 test.describe('the address', () => {
   type Fn = (c: object) => Promise<Response>;
   const ask = async (url: string, res = () => new Response('page', { headers: { 'content-security-policy': "default-src 'self'; connect-src 'self' https://abcdefghij.supabase.co", 'referrer-policy': 'strict-origin-when-cross-origin', 'reporting-endpoints': 'csp="/api/csp-report"' } }), env = {}) => {
@@ -193,6 +212,20 @@ test.describe('the address', () => {
     const { routesJson } = await import('../scripts/assemble-dist.mjs' as string) as { routesJson: () => { exclude: string[] } };
     expect(routesJson().exclude.filter((x) => x.startsWith('/t'))).toEqual([]); // the middleware runs on it
   });
+});
+
+test('a weak signal or a server\'s error opens the kept page, not a white one', async () => {
+  const run = async (net: () => Promise<Response>, kept: string | null) => {
+    const on: Record<string, (e: object) => void> = {}, cache = { match: async () => (kept === null ? undefined : new Response(kept)), put: async () => {}, keys: async () => [], delete: async () => true };
+    new Function('self', 'caches', 'fetch', 'setTimeout', readFileSync('t/sw.js', 'utf8'))({ addEventListener: (k: string, f: (e: object) => void) => { on[k] = f; }, location: { origin: 'https://x.test' } }, { open: async () => cache }, net, (f: () => void) => setTimeout(f, 20));
+    let out: Promise<Response> | undefined;
+    on.fetch({ request: { method: 'GET', mode: 'navigate', url: 'https://x.test/t/' }, waitUntil: () => {}, respondWith: (r: Promise<Response>) => { out = r; } });
+    return Promise.race([out!.then((r) => r.text(), () => 'failed'), new Promise((r) => setTimeout(() => r('waiting'), 300))]);
+  };
+  const slow = () => new Promise<Response>(() => {}), bad = async () => new Response('error page', { status: 522 }), good = async () => new Response('new'), none = async () => { throw new TypeError('no'); };
+  expect(await run(good, 'kept')).toBe('new');
+  expect(await run(slow, 'kept')).toBe('kept'); expect(await run(bad, 'kept')).toBe('kept'); expect(await run(none, 'kept')).toBe('kept');
+  expect(await run(slow, null)).toBe('waiting'); expect(await run(bad, null)).toBe('error page'); // a first visit has nothing kept
 });
 
 test.describe('the workers', () => {
@@ -251,7 +284,39 @@ test('Send ticket is on every rider but the booker, and shares that rider\'s lin
   expect(calls).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_entry_id: 'q2abcdef', p_new: false }]);
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain(CODE); // in memory alone
   await page.locator('.mt-pop .ev-info-x').click(); await rows.nth(1).locator('.mt-send').click();
-  await expect(page.locator('#mt-go')).toBeEnabled(); expect(calls).toHaveLength(1); // the same link again
+  await expect(page.locator('#mt-go')).toBeEnabled(); expect(calls.map((c) => c.p_new)).toEqual([false, false]); // asked again, never a new one unasked
+});
+
+test('a link made on this page is sent again only while it is the one that opens', async ({ page }) => {
+  await booker(page); let a: object = { ok: true, code: CODE, mark: 'aaaaaaaaaaaa' }; await rpc(page, 'customer_ticket_link', () => ({ body: a }));
+  const b = page.locator('.mt-send').first(), x = page.locator('.mt-pop .ev-info-x'), go = page.locator('#mt-go');
+  await b.click(); await expect(go).toBeEnabled(); await x.click();
+  a = { ok: true, open: true, mark: 'aaaaaaaaaaaa' }; await b.click(); await expect(go).toBeEnabled(); await go.click();
+  await expect.poll(async () => (await sent(page))[0]?.url).toMatch(new RegExp(`#${CODE}$`)); await x.click();
+  a = { ok: true, open: true, mark: 'bbbbbbbbbbbb' }; await b.click(); // another phone of the booker made a new one
+  await expect(page.locator('.mt-say')).toHaveText('A link was sent before. A new one stops it.'); await expect(go).toHaveCount(0); await x.click();
+  a = { ok: true, code: 'ab12'.repeat(12), mark: 'cccccccccccc' }; await b.click(); await expect(go).toBeEnabled(); await go.click(); // moved or renamed: the server made a new one
+  await expect.poll(async () => (await sent(page))[1]?.url).toMatch(/#(ab12){12}$/);
+});
+
+test('a browser that refuses to share copies; one that refuses both says so', async ({ page }) => {
+  await booker(page); await rpc(page, 'customer_ticket_link', () => ({ body: { ok: true, code: CODE } }));
+  await page.evaluate(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { throw new DOMException('no', 'NotAllowedError'); } }); });
+  await page.locator('.mt-send').first().click(); const go = page.locator('#mt-go'); await go.click();
+  await expect(go).toHaveText('Copied'); expect(String((await sent(page))[0])).toContain('/t/#' + CODE);
+  await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('no'); } } }); });
+  await go.click(); await expect(page.locator('.toast.error')).toHaveCount(1); await expect(page.locator('.toast')).not.toContainText(CODE);
+  await page.evaluate(() => { document.querySelectorAll('.toast').forEach((x) => x.remove()); Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { throw new DOMException('closed', 'AbortError'); } }); });
+  await go.click(); await page.waitForTimeout(200); await expect(page.locator('.toast.error')).toHaveCount(0); // the person closed the menu: nothing to say
+});
+
+test('a place cancelled and booked again is still the booker\'s own; signed out, no link is left on the page', async ({ page }) => {
+  await booker(page);
+  expect(await page.evaluate(`(()=>{const q=S.queue;S.queue=[{...q[0],id:'q0zzzzzz',status:'cancelled'},q[0]];const r=getQueue().map(e=>_rktBtn(e,S.sessions[0])?1:0).join('');S.queue=q;return r})()`)).toBe('00');
+  await rpc(page, 'customer_ticket_link', () => ({ body: { ok: true, code: CODE, mark: 'aaaaaaaaaaaa' } }));
+  await page.locator('.mt-send').first().click(); await expect(page.locator('#mt-go')).toBeEnabled();
+  await page.evaluate('doLogout(true)');
+  await expect(page.locator('.mt-pop')).toHaveCount(0); expect(await page.evaluate('S._rkt')).toBeNull();
 });
 
 test('a link sent before: a new one or withdrawn, and this phone reads the changed secret', async ({ page }) => {
@@ -265,6 +330,7 @@ test('a link sent before: a new one or withdrawn, and this phone reads the chang
   await page.locator('#mt-end').click(); await expect(page.locator('.mt-say')).toHaveText('The link no longer works');
   expect(ends).toEqual([{ p_id: 'c1', p_token: 'tok-spec', p_entry_id: 'q2abcdef' }]);
   await expect.poll(() => page.evaluate(`_qGet('q2abcdef').tkKey`)).toBe('e'.repeat(32));
+  expect(await page.evaluate(() => localStorage.getItem('cq_snapshot'))).toContain('e'.repeat(32)); // and the copy a reload with no signal opens
 });
 
 test('a refusal, no signal and a database without it are said, never a success', async ({ page }) => {

@@ -21,7 +21,12 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
   if (e.request.mode === 'navigate') {
     if (u.pathname !== PAGE) return;
-    e.respondWith(fetch(PAGE, { cache: 'no-cache' }).then((res) => { e.waitUntil(keep(res.clone()).catch(() => {})); return res; }, () => caches.open(CACHE).then((c) => c.match(PAGE)).then((r) => r || Response.error())));
+    // The network's page, else the kept one: with no signal, with a server's error, and after four seconds of a weak signal
+    // (a full venue), when a rider at the desk would otherwise look at a white page.
+    const net = fetch(PAGE, { cache: 'no-cache' }), saved = () => caches.open(CACHE).then((c) => c.match(PAGE));
+    e.waitUntil(net.then((res) => keep(res.clone())).catch(() => {}));
+    const first = net.then((res) => (res.ok ? res : saved().then((r) => r || res)), () => saved().then((r) => r || Response.error()));
+    e.respondWith(Promise.race([first, new Promise((go) => setTimeout(go, 4000)).then(saved).then((r) => r || first, () => first)]));
     return;
   }
   if (MINE.test(u.pathname)) e.respondWith(caches.open(CACHE).then((c) => c.match(u.pathname + u.search)).then((r) => r || fetch(e.request)));
