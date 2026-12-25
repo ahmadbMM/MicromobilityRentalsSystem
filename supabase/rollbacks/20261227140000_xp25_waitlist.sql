@@ -1,6 +1,6 @@
 -- ============================================================================
--- Rollback of 20261227140000_xp25_waitlist.sql: the eleven functions back to the text they had (each change undone on the live
--- text, found exactly once), the new functions and the two triggers dropped, the ledger row deleted. Run it before the
+-- Rollback of 20261227140000_xp25_waitlist.sql: the thirteen functions back to the text they had (each change undone on the live
+-- text, found exactly once), the new functions and the three triggers dropped, the ledger row deleted. Run it before the
 -- rollback of 20261227130000. The columns stay (wl_told_at, wl_also, here_at, here_ok, sessions.wl_closed_at,
 -- waitlist_offers.type / size) with what they hold, and so does the view with its four last columns: nothing reads them then.
 -- An offer of a second choice still open is closed first: without its type a claim would give the wrong bike.
@@ -119,7 +119,14 @@ $b$),
     ('public.customer_claim_spot(text,boolean)',
      $a$  return jsonb_build_object('ok', true, 'queue_num', q.queue_num);$a$,
      $b$  update queue_entries set wl_told_at = now() where id = q.id;   -- they took it themselves (20261227140000)
-  return jsonb_build_object('ok', true, 'queue_num', q.queue_num);$b$)
+  return jsonb_build_object('ok', true, 'queue_num', q.queue_num);$b$),
+    ('public.staff_give_spot(text,text)',
+     $a$  perform pg_advisory_xact_lock(hashtext('promote:' || p_session_id));$a$,
+     $b$  perform _wl_also_lock(p_session_id, true);   -- (20261227140000)
+  perform pg_advisory_xact_lock(hashtext('promote:' || p_session_id));$b$),
+    ('public._pii_min_rpcs()',
+     $a$'staff_offer_spot', 'staff_wl_freed',$a$,
+     $b$'staff_offer_spot', 'staff_wl_freed', 'staff_give_also',$b$)
   ) v(fn, b, a) loop
     d := pg_get_functiondef(p.fn::regprocedure);
     if position(p.a in d) = 0 then raise notice '%: already back', p.fn; continue; end if;
@@ -131,7 +138,10 @@ end $patch$;
 
 drop trigger if exists queue_entries_wl_marks on public.queue_entries;
 drop trigger if exists sessions_wl_reopen on public.sessions;
+drop trigger if exists sessions_wl_reopen_guard on public.sessions;
 drop function if exists public._wl_marks_guard();
+drop function if exists public._wl_reopen_guard();
+drop function if exists public.staff_give_also(text, text, text);
 drop function if exists public.customer_booking_state(text, text, text[]);
 drop function if exists public.customer_wl_told(text, text, text[], boolean);
 drop function if exists public.booking_here(text, text, text, boolean, boolean);

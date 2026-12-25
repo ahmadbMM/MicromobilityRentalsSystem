@@ -33,14 +33,18 @@
 --     spare places of another type, one Road place was offered to two riders and the second read FULL.
 --  Locks: where somebody has a second choice, the promotion, the offers and the claim take the session's row and 'cap:' (the
 --     lock a new booking counts under) before 'promote:' (_wl_also_lock); booking_wl_also takes all three before its row.
+--     staff_give_spot takes them in that order too: it took 'promote:' first, and a Give at the desk met a rider's own answer
+--     behind a new booking in a deadlock, which lost the rider's.
 --  Staff: a cancel or a no-show at the desk seats nobody on a second choice inside its own write; staff_wl_freed does it right
---     after and says who, so the desk tells the rider and can undo it.
+--     after and says who, so the desk tells the rider and can undo it. staff_give_also gives a waiting rider the other type they
+--     would take in one write: type, size, price and place together, or nothing (no place left, no signal).
+--  Opened again after No more places, from any screen or the timed opening (_wl_reopen_guard): the waitlist is open again too.
 --
 -- Changed in place on their live text, each by an anchor that must be found exactly once (md5 of prosrc read on 2026-12-25,
 -- the same in both databases; for the first three and _wl_offer_tick the text of 20261227130000):
 --   _wl_plan, _promote_next_waitlist (42770b743cf9164d17f8e6056dcc886e), _wl_offer_fill (07ba3451... or bf9bf0e0...),
 --   _out_bikes_room, _type_full_guard, _wl_type_over, _enforce_booking_price, customer_claim_get, customer_claim_spot,
---   _wl_offer_tick (e58315267e4f5d7d3e083bfd3ebea990), customer_booking_update;
+--   _wl_offer_tick (e58315267e4f5d7d3e083bfd3ebea990), customer_booking_update, staff_give_spot, _pii_min_rpcs;
 --   the view desk_queue_entries gains the four columns at its end.
 -- For a session where nobody has a second choice every one of them answers what it answered before, but for 5a and 7.
 --
@@ -73,7 +77,8 @@ select p.oid::regprocedure::text as sig, p.proowner, p.prosecdef, p.provolatile,
                  'public._type_full_guard()'::regprocedure, 'public._wl_type_over(text,text)'::regprocedure,
                  'public._enforce_booking_price()'::regprocedure, 'public.customer_claim_get(text)'::regprocedure,
                  'public.customer_claim_spot(text,boolean)'::regprocedure, 'public._wl_offer_tick()'::regprocedure,
-                 'public.customer_booking_update(text,text,text,jsonb)'::regprocedure);
+                 'public.customer_booking_update(text,text,text,jsonb)'::regprocedure, 'public.staff_give_spot(text,text)'::regprocedure,
+                 'public._pii_min_rpcs()'::regprocedure);
 
 -- ── 1. The columns ──────────────────────────────────────────────────────────────────────────────────────────────────
 alter table public.queue_entries add column if not exists wl_told_at timestamptz;
@@ -163,6 +168,27 @@ create trigger sessions_wl_reopen
   after update of wl_closed_at on public.sessions
   for each row when (old.wl_closed_at is not null and new.wl_closed_at is null)
   execute function public._session_capacity_promote();
+
+-- Opened for booking again after No more places (one session, many at once, the timed opening): its waitlist is open too, else
+-- its places were on sale while the riders waiting read No place opened. sessions_capacity_promote then moves the line.
+create or replace function public._wl_reopen_guard()
+returns trigger
+language plpgsql
+set search_path to 'public'
+as $$
+begin
+  if new.status in ('open', 'full') and coalesce(old.status, '') not in ('open', 'full')
+     and new.wl_closed_at is not distinct from old.wl_closed_at then
+    new.wl_closed_at := null;
+  end if;
+  return new;
+end $$;
+revoke all on function public._wl_reopen_guard() from public, anon, authenticated;
+drop trigger if exists sessions_wl_reopen_guard on public.sessions;
+create trigger sessions_wl_reopen_guard
+  before update of status on public.sessions
+  for each row when (old.wl_closed_at is not null)
+  execute function public._wl_reopen_guard();
 
 -- ── 3. The second choice ────────────────────────────────────────────────────────────────────────────────────────────
 -- Places of a type held by open offers to riders who wait for another type (p_exclude: a booking left out).
@@ -563,7 +589,15 @@ $b$),
     ('public.customer_claim_spot(text,boolean)',
      $a$  return jsonb_build_object('ok', true, 'queue_num', q.queue_num);$a$,
      $b$  update queue_entries set wl_told_at = now() where id = q.id;   -- they took it themselves (20261227140000)
-  return jsonb_build_object('ok', true, 'queue_num', q.queue_num);$b$)
+  return jsonb_build_object('ok', true, 'queue_num', q.queue_num);$b$),
+    -- a Give at the desk takes the locks in the order everybody else does
+    ('public.staff_give_spot(text,text)',
+     $a$  perform pg_advisory_xact_lock(hashtext('promote:' || p_session_id));$a$,
+     $b$  perform _wl_also_lock(p_session_id, true);   -- (20261227140000)
+  perform pg_advisory_xact_lock(hashtext('promote:' || p_session_id));$b$),
+    ('public._pii_min_rpcs()',
+     $a$'staff_offer_spot', 'staff_wl_freed',$a$,
+     $b$'staff_offer_spot', 'staff_wl_freed', 'staff_give_also',$b$)
   ) v(fn, a, b) loop
     d := pg_get_functiondef(p.fn::regprocedure);
     if position(p.b in d) > 0 then raise notice '%: already changed', p.fn; continue; end if;
@@ -714,6 +748,36 @@ begin
                             'size', q.size, 'price', q.price);
 end $$;
 
+-- Staff give a waiting rider the place of another type they would take, in one write: the booking has the type and the place,
+-- or stays as it was. The places are counted by staff_give_spot, whose words it raises. A price that is the type's fare, or
+-- comes of a code, follows the new type; one staff set by hand stays, and so does a paid one.
+create or replace function public.staff_give_also(p_session_id text, p_booking_id text, p_type text)
+returns jsonb
+language plpgsql volatile security definer set search_path to 'public'
+as $$
+declare q queue_entries%rowtype; v_sz text;
+begin
+  if not coalesce((select _staff_mod('queue', true)), false) then raise exception 'STAFF_ONLY' using errcode = '42501'; end if;
+  perform _wl_also_lock(p_session_id, true);
+  perform pg_advisory_xact_lock(hashtext('promote:' || p_session_id));
+  select * into q from queue_entries x where x.id = p_booking_id and x.session_id = p_session_id and x.status = 'waitlist' for update;
+  if q.id is null or not coalesce(q.wl_also ? p_type, false) then raise exception 'NOT_WAITLISTED' using errcode = 'P0001'; end if;
+  if exists (select 1 from sessions s where s.id = p_session_id and p_type = any(coalesce(s.closed_types, '{}'::text[]))) then
+    raise exception 'NO_PLACE' using errcode = 'P0001';
+  end if;
+  v_sz := coalesce(q.wl_also ->> p_type, '');
+  if coalesce(q.promo_code, '') <> '' or q.price is not distinct from _fare_now(q.session_id, q.id, q.type_preference) then
+    perform set_config('mm.wl_also', '1', true);
+  end if;
+  update queue_entries set type_preference = p_type, size = case when v_sz in ('XS', 'S', 'M', 'L', 'XL') then v_sz else '' end where id = q.id;
+  perform set_config('mm.wl_also', '', true);
+  perform staff_give_spot(p_session_id, p_booking_id);
+  select * into q from queue_entries x where x.id = p_booking_id;
+  return jsonb_build_object('ok', true, 'id', q.id, 'type', q.type_preference, 'size', q.size, 'price', q.price);
+end $$;
+revoke all on function public.staff_give_also(text, text, text) from public, anon, authenticated;
+grant execute on function public.staff_give_also(text, text, text) to authenticated;
+
 revoke all on function public.customer_booking_state(text, text, text[]) from public, anon, authenticated;
 revoke all on function public.customer_wl_told(text, text, text[], boolean) from public, anon, authenticated;
 revoke all on function public.booking_here(text, text, text, boolean, boolean) from public, anon, authenticated;
@@ -733,7 +797,7 @@ begin
       raise exception '% changed its owner, its rights or its attributes', b.sig;
     end if;
   end loop;
-  if (select count(*) from _xp25_before) <> 11 then raise exception 'the eleven functions were not all read before the change'; end if;
+  if (select count(*) from _xp25_before) <> 13 then raise exception 'the thirteen functions were not all read before the change'; end if;
   foreach f in array array['_wl_also_held(text,text,text)', '_wl_also_room(sessions,text,text)', '_wl_also_pays(queue_entries,text)',
                            '_wl_also_fit(queue_entries,sessions)', '_wl_also_seat(text,text,text)', '_wl_also_promote(text)',
                            '_wl_also_offers(text,integer,integer,integer)', '_wl_offer_min(text)',
@@ -754,7 +818,13 @@ begin
         and proname in ('customer_booking_state', 'customer_wl_told', 'booking_here', 'booking_wl_also')) <> 4 then
     raise exception 'a rider''s function here is missing or has a second overload';
   end if;
+  if has_function_privilege('anon', 'public.staff_give_also(text,text,text)', 'execute')
+     or not has_function_privilege('authenticated', 'public.staff_give_also(text,text,text)', 'execute')
+     or not ('staff_give_also' = any(public._pii_min_rpcs())) then
+    raise exception 'staff_give_also: its rights are not as written here';
+  end if;
   if not exists (select 1 from pg_trigger where tgname = 'queue_entries_wl_marks' and tgenabled <> 'D')
+     or not exists (select 1 from pg_trigger where tgname = 'sessions_wl_reopen_guard' and tgenabled <> 'D')
      or not exists (select 1 from pg_trigger where tgname = 'sessions_wl_reopen' and tgenabled <> 'D') then
     raise exception 'a trigger here is missing or off';
   end if;

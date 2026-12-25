@@ -109,6 +109,17 @@ test.describe('@customer:bookings a place from the waitlist', () => {
     await expect(tk.locator('.wt-also')).toHaveCount(0);
   });
 
+  test('a place on offer when staff close the waitlist is still theirs to take, and says so', async ({ page }) => {
+    const e = qe('e1', 1), offer = { token: 'a'.repeat(32), expires_at: new Date(Date.parse(NOON) + 18e5).toISOString(), second: true, type: 'Road', size: 'M', price: 75 };
+    await rider(page, [e], { sessions: [sess('s1', D, { wl_closed_at: '2027-01-08T08:00:00Z', status: 'closed' }), sess('s2', NEXT)], rpc: { customer_booking_state: () => ({ ok: true, rows: [state(e, { closed: true, offer })] }) } });
+    await expect.poll(() => page.evaluate(`!!_wtOffLive(_qGet('e1'))`)).toBe(true);
+    await page.evaluate('renderMyRides()');
+    await expect(page.locator('#tab-myrides .ticket-card').first()).not.toContainText('No place opened');
+    await page.clock.runFor(31 * 6e4); // run out: now there is none
+    await page.evaluate('renderMyRides()');
+    await expect(page.locator('#tab-myrides .ticket-card').first()).toContainText('No place opened');
+  });
+
   for (const [when, shown] of [['2027-01-10', 1], ['2027-01-15', 1], ['2027-01-16', 0]] as [string, number][])
     test(`No place opened stays a week in Bookings: ${when}`, async ({ page }) => {
       await rider(page, [qe('e1', 1), qe('e6', 6, { status: 'cancelled', session_id: 's0', session_date: '2027-01-07' })], { at: `${when}T12:00:00+03:00`, sessions: [sess('s0', '2027-01-07'), sess('s1', D), sess('s3', '2027-01-22')] });
@@ -132,6 +143,29 @@ test.describe('@customer:bookings I would also take', () => {
     await road.click();
     await expect.poll(() => named(c, 'booking_wl_also').length).toBe(2);
     await expect(road).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('from the keyboard: the chip keeps the focus; a place that comes of it is told at once', async ({ page }) => {
+    const e = qe('e1', 1); let seat = false;
+    await rider(page, [e], { rpc: { booking_wl_also: (b) => {
+      if (seat) Object.assign(e, { status: 'waiting', type_preference: 'Road', price: 75, promoted_at: '2027-01-08T09:00:00Z' }); else e.wl_also = b.p_also;
+      return { ok: true, wl_also: seat ? null : b.p_also, status: e.status, type_preference: e.type_preference, size: 'M', price: e.price };
+    } } });
+    const road = page.locator('#tab-myrides .wt-also [data-wt-ty="Road"]');
+    await road.focus();
+    await page.keyboard.press('Enter');
+    await expect(road).toHaveAttribute('aria-pressed', 'true');
+    const saved = () => expect.poll(() => page.evaluate('!S._wtAB')).toBe(true); // one save at a time
+    await saved();
+    await expect(road).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(road).toHaveAttribute('aria-pressed', 'false');
+    await saved();
+    seat = true;
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(`_qGet('e1').status`)).toBe('waiting');
+    await pop(page);
+    await expect(dlg(page)).toContainText('Road');
   });
 
   test('a type with a place now is taken after one question, and the rider is not asked again', async ({ page }) => {
@@ -184,6 +218,23 @@ test.describe('@customer:bookings I would also take', () => {
     const out = await page.evaluate(`(async()=>{S.regAlso={sid:'s1',by:[{Road:1},{Road:1}]};const L=[{..._qGet('e1')},{..._qGet('e6')}];await _wtAfterBook(L);return L.map(e=>e.status+e.typePreference);})()`);
     expect(out).toEqual(['waitingRoad', 'waitingHybrid']);
     expect(named(c, 'booking_wl_also').map((x) => x.body.p_entry_id)).toEqual(['e1']);
+  });
+
+  test('ticked, then a Kids bike: nothing is sent and nothing is said; booked without a signal: said, not dropped', async ({ page }) => {
+    const c = await rider(page, [qe('e1', 1)], { rpc: { booking_wl_also: () => ({ ok: false, error: 'bad' }) } });
+    const go = (ty: string, q: boolean) => page.evaluate(`(async()=>{S.regAlso={sid:'s1',by:[{Road:1}]};await _wtAfterBook([{..._qGet('e1'),typePreference:'${ty}'}],${q});})()`);
+    const said = page.getByText('Your other bike types were not saved');
+    await go('Kids', false);
+    await go('Kids', true);
+    await expect(said).toHaveCount(0);
+    await go('Hybrid', true);
+    await expect(said.first()).toBeVisible();
+    expect(named(c, 'booking_wl_also')).toHaveLength(0);
+  });
+
+  test('a rider taken off by the minus leaves no ticks to the next one added', async ({ page }) => {
+    await rider(page, [], { tab: 'register' });
+    expect(await page.evaluate(`(()=>{S.selSession='s1';S.regAlso={sid:'s1',by:[{Road:1},{Road:1}]};S.regQty=1;ensureBikeSizes();S.regQty=2;ensureBikeSizes();return S.regAlso.by;})()`)).toEqual([{ Road: 1 }]);
   });
 });
 
@@ -256,7 +307,7 @@ test.describe('@staff:bookings the waitlist on the night', () => {
     await page.route('**/rest/v1/{queue_entries,sessions}?*', (r) => {
       if (r.request().method() !== 'PATCH') return r.fallback();
       const u = new URL(r.request().url()), b = r.request().postDataJSON() as Row, list = u.pathname.endsWith('sessions') ? [S1] : rows;
-      const hit = list.filter((x) => ['id', 'status'].every((k) => { const v = u.searchParams.get(k); return !v || v === 'eq.' + x[k]; }));
+      const hit = list.filter((x) => ['id', 'status'].every((k) => { const v = u.searchParams.get(k); return !v || v === 'eq.' + x[k] || v === `in.(${x[k]})`; }));
       log.push({ u: u.pathname.split('/').pop()!, b }); hit.forEach((x) => Object.assign(x, b));
       return r.fulfill(json(hit));
     });
@@ -289,19 +340,27 @@ test.describe('@staff:bookings the waitlist on the night', () => {
     expect(log.map((x) => Object.keys(x.b))).toEqual([['here_at', 'here_ok']]);
   });
 
-  test('no place of their own type: Give Road puts them on it, and back when the place has gone', async ({ page }) => {
+  test('no place of their own type: Give Road is one write of type and place, or none; its Undo puts both back', async ({ page }) => {
     let full1 = true;
     const rows = [other('h1', 2), other('h2', 5), other('w4', 4, { status: 'waitlist', waitlist_num: 3, wl_also: { Road: 'M' }, here_at: '2027-01-08T15:10:00Z' })];
-    const { log } = await desk(page, rows, { rpc: { staff_give_spot: () => { if (full1) return 'full'; Object.assign(rows[2], { status: 'waiting', promoted_at: '2027-01-08T15:31:00Z' }); return { ok: true, id: 'w4' }; } } });
+    const { log, calls } = await desk(page, rows, { rpc: { staff_give_also: () => {
+      if (full1) return 'full';
+      Object.assign(rows[2], { status: 'waiting', type_preference: 'Road', size: 'M', price: 75, wl_also: null, promoted_at: '2027-01-08T15:31:00Z' });
+      return { ok: true, id: 'w4', type: 'Road', size: 'M', price: 75 };
+    } } });
     await page.evaluate(`openWlOffers('s1')`); // a phone keeps the button in the Desk tools
     await box(page).getByRole('button', { name: 'Give Road' }).click();
-    await expect.poll(() => log.length).toBe(2);
-    expect(log.map((x) => x.b.type_preference)).toEqual(['Road', 'Hybrid']);
-    expect(log[1].b.wl_also).toEqual({ Road: 'M' });
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0].body).toEqual({ p_session_id: 's1', p_booking_id: 'w4', p_type: 'Road' });
+    await expect(box(page).getByRole('button', { name: 'Give Road' })).toBeEnabled();
+    expect(log).toHaveLength(0); // still waiting for a Hybrid: nothing was written on the way
     full1 = false;
     await box(page).getByRole('button', { name: 'Give Road' }).click();
     await expect(box(page).locator('.rem-row.done')).toContainText('Rider Four');
-    expect(rows[2]).toMatchObject({ status: 'waiting', type_preference: 'Road' });
+    expect(log).toHaveLength(0);
+    await page.evaluate('doUndo()');
+    await expect.poll(() => rows[2].status).toBe('waitlist');
+    expect(rows[2]).toMatchObject({ type_preference: 'Hybrid', price: 50, wl_also: { Road: 'M' } });
   });
 
   test('No more places is asked once, closes the waitlist and the session, and Re-open brings both back', async ({ page }) => {
@@ -319,6 +378,28 @@ test.describe('@staff:bookings the waitlist on the night', () => {
     await box(page).locator('.wt-shut').getByRole('button').click();
     await expect.poll(() => S1.wl_closed_at).toBeNull();
     expect(S1.status).toBe('open');
+  });
+
+  test('No more places keeps what another desk changed while the question stood', async ({ page }) => {
+    const S1 = sess('s1', D);
+    await desk(page, waiting(), { session: S1 });
+    await page.evaluate(`openWlOffers('s1')`);
+    await box(page).getByRole('button', { name: 'No more places' }).click();
+    S1.bike_slots = JSON.stringify({ _time: '20:00 - 22:00', Road: 3, Hybrid: 2 });
+    await page.locator('#confirm-modal').getByRole('button', { name: 'No more places' }).click();
+    await expect.poll(() => S1.status).toBe('closed');
+    expect(JSON.parse(String(S1.bike_slots))).toMatchObject({ _time: '20:00 - 22:00', Road: 3, _fbk: 1 });
+  });
+
+  test('many sessions opened at once: Undo closes the waitlist again', async ({ page }) => {
+    const S1 = sess('s1', D, { status: 'closed', wl_closed_at: '2027-01-08T08:00:00Z' });
+    await desk(page, waiting(), { session: S1, at: NOON });
+    await page.evaluate(`_ssBulkDo(['s1'],'open')`);
+    expect(S1.status).toBe('open');
+    S1.wl_closed_at = null; // the database's part (_wl_reopen_guard)
+    await page.evaluate('doUndo()');
+    await expect.poll(() => S1.status).toBe('closed');
+    expect(S1.wl_closed_at).toBe('2027-01-08T08:00:00Z');
   });
 
   test('who still has to be told is read off the bookings: the same on every phone, gone once told or answered', async ({ page }) => {

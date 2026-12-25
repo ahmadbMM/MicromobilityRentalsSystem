@@ -3776,7 +3776,7 @@ const _READ_RPC=new Set(['customer_riders_list','customer_race_news','staff_team
   'customer_shirt','staff_shirt_sizes', // the T-shirt size (20261218160000), both STABLE
   // Full review 2026-12-22 (app07-2): the list had drifted. Every function the app or a rider module calls that the
   // database declares STABLE (it cannot save) and that still went out as a save: the rider's and the public ones,
-  'answer_suggestions','ask_list','ask_live','ask_page','chat_peek','chat_read','customer_cake','customer_distances','customer_helper_path','customer_kt_bus_docs','customer_push_prefs','customer_survey','customer_survey_mine','customer_tri_teams','customer_vl_teams','fri_holder','hub_month','hub_post_img','hub_season','kt_trans_full','locker_board','member_bikes_open','member_bikes_state','member_interests_get','mentor_feed','my_board_places','open_reminders_mine','results_search','ride_suggestions_mine','sat_selfci_window','sport_option_list','store_handover_slots','volunteer_cert_check',
+  'answer_suggestions','ask_list','ask_live','ask_page','chat_peek','chat_read','customer_cake','customer_distances','customer_helper_path','customer_kt_bus_docs','customer_push_prefs','customer_survey','customer_survey_mine','customer_tri_teams','customer_vl_teams','fri_holder','hub_month','hub_post_img','hub_season','customer_season','kt_trans_full','locker_board','member_bikes_open','member_bikes_state','member_interests_get','mentor_feed','my_board_places','open_reminders_mine','results_search','ride_suggestions_mine','sat_selfci_window','sport_option_list','store_handover_slots','volunteer_cert_check',
   // and the staff screens' own reads (the wallet, the store, payments, Care, the Saturday ride, surveys, the team)
   'staff_ask_live','staff_ask_pending','staff_cancel_held','staff_desk_report','staff_ticket_keys','staff_care_cases','staff_care_counts','staff_care_marks','staff_circuit_totals','staff_community_form_funnel','staff_crew_links','staff_crew_people','staff_distance_board','staff_helper_days','staff_hub_numbers','staff_id_badge_accounts','staff_id_badge_pick','staff_id_badge_spare','staff_interest_counts','staff_kt_bus_docs','staff_mention_list','staff_monthly_totals','staff_my_rider','staff_my_rota_windows','staff_part_timer_accounts','staff_passkeys','staff_payment_figures','staff_payments','staff_reserve_funnel','staff_sat_groups','staff_sat_marks','staff_sat_req_extras','staff_sat_selfci_cfg','staff_sat_settings','staff_saturday_ride_report','staff_screens','staff_sr3p_leads','staff_store_after_order','staff_store_after_queue','staff_store_mode','staff_store_orders','staff_store_orders_page','staff_store_quotes','staff_store_ready','staff_store_report','staff_store_returns','staff_store_session_handovers','staff_store_stock_moves','staff_store_stock_requests','staff_survey_list','staff_survey_results','staff_team_access_hours','staff_wallet','staff_wallet_balances','staff_wallet_fees','staff_wallet_moves','staff_xp_packs','staff_xp_purchases']);
 function _fetchT(input,init){
@@ -6634,7 +6634,7 @@ function _pricesApply(rows){
 function _bizFoot(k){return k==='footHours'?t('footOffice')+': '+_bizFootV(k):_bizFootV(k);} // the hours are the office's, not ride times (2026-12-08)
 function _bizFootV(k){
   const L=S.lang||'en',m={footAddr:'addr',footHours:'hours'}[k];
-  if(m){const v=k==='footHours'&&_seas()==='ramadan'&&_biz('hours_ram',null)||_biz(m,null);if(v&&typeof v==='object'){const s=String(v[L]||v.en||'').trim();if(s)return s;}} // Arabic too: the address set in Settings in English beats the built-in one its link no longer opens
+  if(m){for(const v of[k==='footHours'&&_seas()==='ramadan'&&_biz('hours_ram',null),_biz(m,null)])if(v&&typeof v==='object'){const s=String(v[L]||v.en||'').trim();if(s)return s;}} // Arabic too: the address set in Settings in English beats the built-in one its link no longer opens
   if(k==='footVat'){const n=String(_biz('vat_no','')).trim();if(/^\d{15}$/.test(n))return t(k).replace(/\d{15}/,n);}
   return t(k);
 }
@@ -25100,7 +25100,8 @@ function _regPillWl(s,ty,i){
 }
 // "I would also take" (the owner's pick 24, 2026-12-25): one row under a rider's type that says Waitlist, with the other full types.
 // Painted into its own box, so a type picked or a height typed changes only it; the rest is the rider part waits.
-function _regAlsoOn(s,i){const ty=S.regBikeTypes[i];return!!s&&!!ty&&['Hybrid','Road','Mountain','Gravel','Road Carbon'].includes(ty)&&!S._wtNo&&!S.modifyEntryId&&!_isApprovalRide(s)&&_needsBike(s)&&_regTyWaits(s,i)&&_regPillWl(s,ty,i);}
+const WT_OWN=['Hybrid','Road','Mountain','Gravel','Road Carbon']; // the types a rider waits for who can name others
+function _regAlsoOn(s,i){const ty=S.regBikeTypes[i];return!!s&&!!ty&&WT_OWN.includes(ty)&&!S._wtNo&&!S.modifyEntryId&&!_isApprovalRide(s)&&_needsBike(s)&&_regTyWaits(s,i)&&_regPillWl(s,ty,i);}
 function _regAlsoHtml(s,i){return`<div class="wt-also" id="reg-also-${i}">${_regAlsoOn(s,i)?_wtRegHtml(s,i):''}</div>`;}
 function _regAlsoPaint(i){const el=document.getElementById('reg-also-'+i),s=_sessDisp(S.selSession);if(el)el.innerHTML=_regAlsoOn(s,i)?_wtRegHtml(s,i):'';}
 
@@ -27212,6 +27213,7 @@ function ensureBikeSizes(){
   while(S.regBikeTypes.length>S.regQty)  S.regBikeTypes.pop();
   while(S.regRiderNames.length<S.regQty) S.regRiderNames.push(undefined);
   while(S.regRiderNames.length>S.regQty) S.regRiderNames.pop();
+  if(S.regAlso&&S.regAlso.by.length>S.regQty)S.regAlso.by.length=S.regQty;
 }
 
 function changeRegQty(delta){
@@ -27780,7 +27782,7 @@ async function _bkDone(entries,cust,sess,_queued){
     if(S.promoApplied&&S.promoApplied.code){const _pc=String(S.promoApplied.code);try{await Promise.all(entries.filter(e=>e.promoCode).map(e=>_ownEntryUpdate(e.id,{promo_code:_pc})));}catch(e){}} // fire-and-forget: the code's use is recorded where it can be; the booking stands either way
 
     await _lkAfterBook(entries,_sessDisp(S.selSession),_queued); // the locker picked on the review, before the wallet so it can pay that too (2026-11-09)
-    if(S.regAlso&&!_queued)await _wtAfterBook(entries); // I would also take, before the ticket reads the rows
+    if(S.regAlso)await _wtAfterBook(entries,_queued); // I would also take, before the ticket reads the rows
     if(!_queued)await _cwAfterBook(entries,_sessDisp(S.selSession));else S._cwUse=false; // the Wallet switch, once the add-ons are on the row (2026-11-03)
     const _dnBad=await _dntAfter([entries[0].id],_queued); // the note for the desk on the booking's first row (item 9)
     if(_isBu(sess)&&!_queued)await _buRegSave(entries.map(e=>e.id),S.regRaceReg); // the Riyadh Marathon Build Up Race: the step's answer on the new place (2026-12-24)
@@ -28973,7 +28975,8 @@ function _wtOffLive(e){const o=e&&e.status==='waitlist'&&e.wlOffer;return o&&Dat
 // The offer this visit has not been shown yet.
 function _wtOff(){const c=S.loggedIn;return c&&getQueue().find(e=>{const o=e.customerId===c.id&&_wtOffLive(e);return o&&!(S._wtSeen||{})[o.token];})||null;}
 // Nobody else gets a place: staff said No more places, or the night is over. A rider still on its waitlist reads No place opened.
-function _wtNone(s,g){return!!s&&g.every(e=>e.status==='waitlist')&&(!!s.wl_closed_at||g.some(e=>e.wlClosed)||_sessEnded(s))&&!s.cancelled_at&&s.ride_status!=='cancelled'&&(!_isApprovalRide(s)||_commPublished(s));}
+// A place still on offer to one of them is theirs to take until it runs out, also after No more places.
+function _wtNone(s,g){return!!s&&g.every(e=>e.status==='waitlist')&&((!!s.wl_closed_at||g.some(e=>e.wlClosed))&&!g.some(_wtOffLive)||_sessEnded(s))&&!s.cancelled_at&&s.ride_status!=='cancelled'&&(!_isApprovalRide(s)||_commPublished(s));}
 // It stays in Bookings for a week after the night.
 function _wtWeek(g){const e=g[0],d=Date.parse(String(e.sessionDate||e.sessionId||'').slice(0,10)+'T12:00:00Z');return Date.parse(todayStr()+'T12:00:00Z')-d<=6048e5&&_wtNone(_sessGet(e.sessionId),g);}
 // "I'm here": from the time to turn up until an hour after the start.
@@ -29029,12 +29032,13 @@ function _wtRegSet(i,ty){
 }
 // After Confirm: the riders who came out waitlisted, each with what they ticked. One whose other type has a place by now is seated
 // at once: the entry follows, and the ticket and the pop-up say which bike.
-async function _wtAfterBook(entries){
+async function _wtAfterBook(entries,queued){ // queued: kept on the phone without a signal, so there is no booking yet to save them on: said
   const A=S.regAlso,s=A&&_sessDisp(A.sid);let bad=false;if(!A||!s)return;
   for(let i=0;i<entries.length;i++){
-    const e=entries[i],o=A.by[i];if(!o||e.sessionId!==A.sid||e.status!=='waitlist')continue;
+    const e=entries[i],o=A.by[i];if(!o||e.sessionId!==A.sid||e.status!=='waitlist'||!WT_OWN.includes(e.typePreference))continue; // ticked, then a Kids bike picked: the row went, and what it said with it
     const also={};_wtTys(s,e.typePreference).forEach(ty=>{if(o[ty])also[ty]=e.height?heightToSize(e.height,ty):'';});
     if(!Object.keys(also).length)continue;
+    if(queued){bad=true;continue;}
     const d=await _wlCall('booking_wl_also',{p_entry_id:e.id,p_also:also});
     if(!d.ok){if(d.error!=='gone')bad=true;continue;}
     Object.assign(e,{wlAlso:d.wl_also||null,status:d.status,typePreference:d.type_preference,size:d.size,price:d.price});
@@ -29079,7 +29083,7 @@ function _wtNear(id){
 // I would also take, on the ticket: each other type the session counts; one with a place now is a button that takes it.
 function _wtFree(s,ty){return _capLeft(s,ty)>0&&!_sessFull(s)&&spotsLeft(s.id)>0;}
 function _wtAlsoRow(s,e,named){
-  if(e.wlAlso===undefined||S._wtNo||!['Hybrid','Road','Mountain','Gravel','Road Carbon'].includes(e.typePreference))return'';
+  if(e.wlAlso===undefined||S._wtNo||!WT_OWN.includes(e.typePreference))return'';
   const L=_wtTys(s,e.typePreference).filter(ty=>!e.paid||_wtFare(s,ty,e)<=Math.max(e.price||0,_wtFare(s,e.typePreference,e))),z=ty=>e.height?heightToSize(e.height,ty):'',on=e.wlAlso||{},id='wt-l-'+esc(e.id);
   const now=L.filter(ty=>_wtFree(s,ty)),wait=L.filter(ty=>!now.includes(ty)),who=named?` · <bdi>${esc(e.name)}</bdi>`:'';
   return now.map(ty=>`<button type="button" class="btn-primary wt-b" aria-haspopup="dialog" data-on-click="${_on('_wtTake',e.id,ty)}"><span>${esc(t('wtTake')).replace('{0}',()=>_wtTyTxt(ty,z(ty)))}${_wtFare(s,ty,e)>0?` · <bdi>${_sarA(esc(_sar(_wtFare(s,ty,e))))}</bdi>`:''}${who}</span></button>`).join('')
@@ -29089,14 +29093,16 @@ function _wtTyTxt(ty,z){return typeLabel(ty)+(z?esc(t('wtSize')).replace('{0}',`
 async function _wtAlsoSet(id,ty){
   const e=_wlMine(id);if(!e||e.status!=='waitlist'||S._wtAB||_offlineStop(()=>_wtAlsoSet(id,ty)))return;
   const also={...(e.wlAlso||{})};if(_own(also,ty))delete also[ty];else also[ty]=e.height?heightToSize(e.height,ty):'';
-  S._wtAB=true;const was=e.wlAlso;e.wlAlso=Object.keys(also).length?also:null;_wtPaint(); // the chip answers at once; a refusal puts it back
+  const back=()=>{if(document.activeElement===document.body){const l=document.getElementById('wt-l-'+id),b=l&&l.parentNode.querySelector(`[data-wt-ty="${ty}"]`);if(b)b.focus({preventScroll:true});}}; // drawn anew: a keyboard stays on the chip
+  S._wtAB=true;const was=e.wlAlso;e.wlAlso=Object.keys(also).length?also:null;_wtPaint();back(); // the chip answers at once; a refusal puts it back
   let d;try{d=await _wlAlsoSave(id,also);}finally{S._wtAB=false;}
   if(!d.ok){
     const n=_wlMine(id);if(n)n.wlAlso=was;
     if(d.error==='absent')S._wtNo=true;
     if(d.error==='gone'||d.error==='late')await loadData();else _errNote(t('errConnection'));
-  }else S._wtAt=0; // an offer may have come of it
-  _wtPaint();
+  }else if(d.status&&d.status!=='waitlist')await loadData(); // seated at once: You have a place says which bike
+  else S._wtAt=0; // an offer may have come of it
+  _wtPaint();back();
 }
 // "Road, size M: take it": asked once, then the booking's type is changed and the database seats it.
 function _wtTake(id,ty){
@@ -49891,7 +49897,7 @@ function _ssBulk(st){
 }
 async function _ssBulkDo(ids,st){
   const prev=ids.map(id=>{const s=_sessGet(id)||{};return[id,s.status||'closed',s.cancelled_at||null,(parseSlots(s.bike_slots)||{})._fbk?s.bike_slots:null,
-    {...('draft' in s?{draft:!!s.draft}:{}),...('opens_at' in s?{opens_at:s.opens_at||null}:{})}];}); // open or full clears a draft and a timed opening (_session_published): Undo puts them back
+    {...('draft' in s?{draft:!!s.draft}:{}),...('opens_at' in s?{opens_at:s.opens_at||null}:{}),...(s.wl_closed_at?{wl_closed_at:s.wl_closed_at}:{})}];}); // open or full clears a draft and a timed opening (_session_published), and No more places (_wl_reopen_guard): Undo puts them back
   if(_writeErr(await sb.from('sessions').update(st==='closed'?{status:st}:{status:st,cancelled_at:null}).in('id',ids),'session status'))return; // opened again: no longer called off (Cancel night)
   for(const[id,,,fs]of prev)if(fs)await _wr(sb.from('sessions').update({bike_slots:JSON.stringify(_fbkSlots({bike_slots:fs},false))}).eq('id',id),'session status'); // a full mark (_sessFb) does not outlive a status set in bulk
   await _sessReload(ids);
@@ -74069,8 +74075,11 @@ async function _wtNoMore(){
   const g=S._wlo,s=g&&_sessGet(g.sid);if(!s||g.busy)return;
   const sid=g.sid;S._wlo=null;
   if(!await askConfirm({title:t('wtNoMore'),body:esc(t('wtNoMoreQ')),confirmLabel:t('wtNoMore'),confirmClass:'btn-red'})){openWlOffers(sid);return;}
-  const was={status:s.status,...('draft' in s?{draft:!!s.draft}:{}),...('opens_at' in s?{opens_at:s.opens_at||null}:{})},had=!!(parseSlots(s.bike_slots)||{})._fbk;
-  if(_writeErr(await sb.from('sessions').update({wl_closed_at:new Date().toISOString(),status:'closed',bike_slots:JSON.stringify(_fbkSlots(s,true))}).eq('id',sid),'no more places'))return;
+  // the session as it is now: the copy from before the question took a time or places another desk changed meanwhile back with it
+  let n;try{n=await sb.from('sessions').select('*').eq('id',sid).maybeSingle();}catch(e){n={error:e};}
+  if(n.error||!n.data){toast(t('errConnection'),'error');return;}
+  const now=n.data,was={status:now.status,...('draft' in now?{draft:!!now.draft}:{}),...('opens_at' in now?{opens_at:now.opens_at||null}:{})},had=!!(parseSlots(now.bike_slots)||{})._fbk;
+  if(_writeErr(await sb.from('sessions').update({wl_closed_at:new Date().toISOString(),status:'closed',bike_slots:JSON.stringify(_fbkSlots(now,true))}).eq('id',sid),'no more places'))return;
   await _sessReload([sid]);renderStaffQueue();toast(t('wtNoMoreOn'));
   pushUndo(`${t('wtNoMore')} · ${shortDate(s.session_date||sid)}`,async()=>{
     const r=await sb.from('sessions').select('bike_slots').eq('id',sid).maybeSingle();if(r.error||!r.data){toast(t('errConnection'),'error');return false;}
@@ -74084,7 +74093,7 @@ async function _wtReopen(){const g=S._wlo;if(!g||g.busy)return;const sid=g.sid;g
 function _wloRoom(g,id){return _wlMode()!=='claim'?_wlFree(g.sid):g.offers===null?0:_wlFree(g.sid)-_wlOffLive(g.offers,null,id).length;}
 function _wlClaimMin(){const n=Number(_biz('wl_claim_min',30));return Number.isInteger(n)&&n>=5&&n<=720?n:30;}
 // Give the place now: the promotion _autoPromoteOldestWaitlist makes in 'auto', for the rider staff chose.
-// ty: the other type they would take, where their own has no place: the booking is put on it first, and back if the place is gone.
+// ty: the other type they would take, where their own has no place (staff_give_also, 20261227140000): type and place in one write, or neither.
 async function _wloGive(id,ty){
   const g=S._wlo;if(!g||g.busy)return;let e=_qGet(id);if(!e||e.status!=='waitlist')return;
   if(_wloRoom(g,id)<=0){toast(t('wloFull'),'info');_wloPaint();return;}
@@ -74098,16 +74107,9 @@ async function _wloGive(id,ty){
     // The database gives it, counting the places under the ride's promotion lock (bug hunt 2026-11-18, app33-3: staff_give_spot):
     // two desks never both give the last place. Where it is missing, the update as before.
     const was=ty&&{type_preference:e.typePreference,size:e.size||'',price:e.price,wl_also:e.wlAlso||null};
-    if(was){
-      const p={type_preference:ty,size:e.height?heightToSize(e.height,ty):'',...(!e.paid&&!_freeSessIds.has(e.sessionId)&&(e.price??DEFAULT_PRICE)===priceForEntryType(e,e.typePreference||'Any')?{price:priceForEntryType(e,ty)}:{})};
-      const u=await sb.from('queue_entries').update(p).eq('id',id).eq('status','waitlist').select('id').then(x=>x,x=>({error:x}));
-      if(_writeErr(u,'bike type'))return;
-      if(!_landed(u)){await _lostRace();return;}
-      Object.assign(e,{typePreference:p.type_preference,size:p.size,price:p.price??e.price});
-    }
-    const back=async()=>{if(was&&!_writeErr(await sb.from('queue_entries').update(was).eq('id',id).eq('status','waitlist'),'bike type'))Object.assign(e,{typePreference:was.type_preference,size:was.size,price:was.price,wlAlso:was.wl_also});};
-    let r;try{r=await sb.rpc('staff_give_spot',{p_session_id:g.sid,p_booking_id:id});}catch(er){r={error:er};}
-    if(r.error&&!_rpcAbsent(r.error))await back();
+    let r;try{r=await(ty?sb.rpc('staff_give_also',{p_session_id:g.sid,p_booking_id:id,p_type:ty}):sb.rpc('staff_give_spot',{p_session_id:g.sid,p_booking_id:id}));}catch(er){r={error:er};}
+    if(ty&&r.error&&_rpcAbsent(r.error)){toast(t('dbPending'),'info');return;}
+    if(ty&&!r.error&&r.data&&r.data.ok)Object.assign(e,{typePreference:r.data.type,size:r.data.size,price:r.data.price,wlAlso:null});
     if(r.error&&_rpcAbsent(r.error))r=await sb.from('queue_entries').update({status:'waiting'}).eq('id',id).eq('status','waitlist').select('id');
     else if(r.error&&/NO_PLACE/.test(String(r.error.message||''))){toast(t('wloFull'),'info');_wloLoad(g.sid);return;} // as _wloOffer
     else if(r.error&&/NOT_WAITLISTED/.test(String(r.error.message||''))){await _lostRace();return;}

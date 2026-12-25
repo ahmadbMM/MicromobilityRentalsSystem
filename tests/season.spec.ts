@@ -91,6 +91,14 @@ test.describe('@customer:home Ramadan and Eid', () => {
     await expect(foot(page)).toHaveText('Office hours: Sat-Thu 14:00-22:00');
   });
 
+  test('Ramadan hours written in Arabic only: the other languages read the everyday hours of Settings, not the built-in line', async ({ page }) => {
+    await rider(page, at('2027-02-20'), { site_content: [{ key: 'biz.public', value: { hours: HOURS.hours, hours_ram: { en: '', ar: HOURS.hours_ram.ar } } }] });
+    await expect(greet(page)).toHaveText('Ramadan Kareem, Sara');
+    await expect(foot(page)).toHaveText('Office hours: Sat-Thu 14:00-22:00');
+    await page.evaluate(`setLang('ar')`);
+    await expect(foot(page)).toContainText('يوميا 21:00-01:00');
+  });
+
   test('Arabic, a rider without a name, and every language', async ({ page }) => {
     await rider(page, at('2027-02-20'), {}, '/?lang=ar', { name: '' });
     await expect(greet(page)).toHaveText('رمضان كريم');
