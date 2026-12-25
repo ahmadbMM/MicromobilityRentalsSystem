@@ -66,7 +66,7 @@ test('Download my data: the row waits for the database, and the file is the answ
 });
 
 test('Download my data: no row before the database has it', async ({ page }) => {
-  await stubSupabase(page, { sessions: [], queue_entries: [], bikes: [] }); await loginCustomer(page, { id: 'c1', name: 'Lina Haddad' });
+  await stubSupabase(page, { sessions: [], queue_entries: [], bikes: [], 'rpc:customer_my_export': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.customer_my_export in the schema cache' } } } as never); await loginCustomer(page, { id: 'c1', name: 'Lina Haddad' });
   const asked = page.waitForResponse(/rpc\/customer_my_export/);
   await page.goto('/account'); await waitForSb(page); await page.evaluate(`setCustTab('account')`); expect((await asked).status()).toBe(404);
   await expect(page.locator('#acc-md-btn')).toBeHidden();
