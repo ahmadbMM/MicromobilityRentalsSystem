@@ -368,9 +368,7 @@ test.describe('@staff:payments payments, refunds owed, settings', () => {
     await expect.poll(() => new URL(page.url()).pathname).toBe('/store/settings');
     const st = page.locator('#tab-store');
     // a redraw while a value is selected keeps the selection: what is typed replaces it (2026-12-25: 35 over 30 became 3530)
-    await st.locator('#ps-jfee').evaluate((e: HTMLInputElement) => { e.focus(); e.select(); });
-    await page.evaluate('renderStore()');
-    expect(await st.locator('#ps-jfee').evaluate((e: HTMLInputElement) => [document.activeElement === e, e.selectionStart, e.selectionEnd])).toEqual([true, 0, 2]);
+    await expect.poll(() => page.evaluate(`(()=>{const g=()=>document.getElementById('ps-jfee');g().focus();g().select();renderStore();const e=g();return [document.activeElement===e,e.selectionStart,e.selectionEnd]})()`)).toEqual([true, 0, 2]);
     await st.locator('#ps-jfee').fill('35');
     await st.locator('#ps-lic').fill('DL-778899');
     await st.locator('#ss-save').click();
