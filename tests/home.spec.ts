@@ -160,6 +160,9 @@ test.describe('@customer:nav the sections in the top bar', () => {
           return { inside: nav.height > 0 && nav.top >= bar.top && nav.bottom <= bar.bottom, apart: sides[0].right <= nav.left && nav.right <= sides[1].left, over: document.documentElement.scrollWidth - innerWidth };
         });
         expect(r, `${l} at ${width}`).toEqual({ inside: true, apart: true, over: 0 });
+        // plain words on the bar: nothing painted behind them, the current one included (the user, 2026-12-25)
+        const painted = await page.locator('#customer-tab-nav, #customer-tab-nav .tab-btn').evaluateAll((els) => els.filter((e) => { const c = getComputedStyle(e); return c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.boxShadow !== 'none'; }).length);
+        expect(painted, `${l} at ${width}`).toBe(0);
       }
     }
   });
