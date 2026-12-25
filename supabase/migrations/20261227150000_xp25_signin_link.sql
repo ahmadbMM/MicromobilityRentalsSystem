@@ -20,14 +20,16 @@
 --     the account's latest answer that names one, or null. Not in _pii_min_rpcs(), as the password reset is not: the
 --     first-names-only desk is refused before it runs.
 --   customer_signin_link(p_code, p_id) -> {ok, said, same} or {ok:false, error 'gone' | 'late', said}: looks, uses nothing. A
---     chat app that opens links to draw a preview can do no more than this. `said`: the number or email the rider typed;
+--     chat app that opens links to draw a preview can do no more than this. `said`: the number or email the rider typed (never
+--     for a QR code that is used or late: a picture of the desk's screen must not go on naming the account);
 --     same: whether the link is for the account p_id, the one signed in on that phone.
 --   customer_signin_link_open(p_code, p_try) -> (id, name, session_token), the shape of customer_handoff_redeem, or no row:
 --     uses the code. Two taps at once: one gets in. p_try is a random mark of the page that asks: the same page may ask
 --     again for two minutes when the answer was lost on the way; nobody else can. The account is then asked to choose its
 --     own password (must_change_pwd, today's page) and its wrong sign-in tries start again, as after a reset by staff.
 --   Trigger customers_signin_links on customers: a changed password, "Sign out of all devices" or any other new session token
---     ends the account's links; a merge or a deletion takes them away.
+--     ends the account's links; a merge or a deletion takes them away. Another WhatsApp number on the account ends a link sent
+--     to the last one (it may have gone to a stranger); a QR code was sent to nobody and stays.
 --   Rows go 30 days after their end, a few at each new link. Until then a used or late link still says which number or
 --     email to sign in with.
 --   No limit on wrong codes is needed: 192 random bits are not guessed, and a wrong one is answered without a lock.
@@ -137,6 +139,7 @@ begin
   select nullif(btrim(coalesce(case l.said when 'phone' then c.phone when 'email' then c.email end, '')), '') into v_said
     from customers c where c.id = l.customer_id and c.merged_into is null and c.archived_at is null;
   if not found then return jsonb_build_object('ok', false, 'error', 'gone'); end if;
+  if l.kind = 'qr' and (l.used_at is not null or l.ended_at is not null or l.ends_at <= now()) then v_said := null; end if;
   if l.used_at is not null or l.ended_at is not null then
     return jsonb_build_object('ok', false, 'error', 'gone', 'said', v_said);
   end if;
@@ -186,7 +189,10 @@ begin
         or (coalesce(btrim(c.apple_email), '') <> '' and l.identifier = lower(btrim(c.apple_email)))
         or (length(v_digits) >= 9 and l.identifier like 'phone:%' and right(substr(l.identifier, 7), 9) = right(v_digits, 9));
     begin
-      perform _cact_add(cid, c.name, 'signin', jsonb_build_object('link', true), cid);
+      -- written here, not through _cact_add: that one leaves out a second sign-in within half an hour, and an opening by
+      -- somebody else while the rider is signed in would leave no line
+      insert into customer_activity (customer_id, who, action, detail, ref, fn)
+      values (cid, left(nullif(btrim(coalesce(c.name, '')), ''), 80), 'signin', '{"link": true}', cid, 'customer_signin_link_open');
     exception when others then null; -- the log never stands in the rider's way
     end;
   end if;
@@ -211,6 +217,11 @@ begin
      and (coalesce(old.session_token, '') <> '' or new.password_hash is distinct from old.password_hash) then
     update customer_signin_links set ended_at = now() where customer_id = new.id and ended_at is null;
   end if;
+  -- the number a link was sent to (WhatsApp's own when the account has one, _waNum in the app) is no longer the account's
+  if regexp_replace(coalesce(case when new.whatsapp_same is false then nullif(new.whatsapp, '') end, new.phone, ''), '\D', '', 'g')
+     is distinct from regexp_replace(coalesce(case when old.whatsapp_same is false then nullif(old.whatsapp, '') end, old.phone, ''), '\D', '', 'g') then
+    update customer_signin_links set ended_at = now() where customer_id = new.id and kind = 'link' and ended_at is null;
+  end if;
   if new.phone is distinct from old.phone then
     update customer_signin_links set said = null where customer_id = new.id and said = 'phone';
   end if;
@@ -221,9 +232,10 @@ begin
 end $fn$;
 drop trigger if exists customers_signin_links on public.customers;
 create trigger customers_signin_links
-  after update of session_token, password_hash, phone, email, merged_into, archived_at on public.customers
+  after update of session_token, password_hash, phone, whatsapp_same, whatsapp, email, merged_into, archived_at on public.customers
   for each row
   when (new.session_token is distinct from old.session_token or new.phone is distinct from old.phone or new.email is distinct from old.email
+        or new.whatsapp_same is distinct from old.whatsapp_same or new.whatsapp is distinct from old.whatsapp
         or new.merged_into is distinct from old.merged_into or new.archived_at is distinct from old.archived_at)
   execute function public._customer_signin_links_end();
 

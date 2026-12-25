@@ -17,7 +17,7 @@ const customer_activity = [
     detail: { sid: T1, date: T1, rider: 'Lina Haddad', status: 'cancelled', reason: 'other', note: 'Traffic' } },
   { id: 4, at: ago(120e3), customer_id: 'c1', who: 'Lina Haddad', action: 'book', origin: 'micromobility.sa',
     detail: { sid: T1, date: T1, title: 'Night ride', rider: 'Maya Haddad', bike: 'Kids', status: 'waiting' } },
-  { id: 3, at: ago(180e3), customer_id: 'c1', who: 'Lina Haddad', action: 'signin', origin: 'book.micromobility.sa', detail: {} },
+  { id: 3, at: ago(180e3), customer_id: 'c1', who: 'Lina Haddad', action: 'signin', origin: 'book.micromobility.sa', detail: { link: true } },
   { id: 2, at: ago(240e3), customer_id: 'c2', who: 'Omar Saleh', action: 'profile', origin: 'server',
     detail: { fields: ['city', 'phone'], ch: { city: [null, 'Jeddah'], phone: ['+966551876216', '+966551876299'] } } },
   { id: 1, at: ago(2 * 864e5), customer_id: null, who: 'Walk Person', action: 'apply_community', origin: null,
@@ -63,6 +63,7 @@ test.describe('@staff:customers customer activity', () => {
     await expect(rows(page).nth(1)).toContainText('Night ride');
     await expect(rows(page).nth(1)).toContainText('Maya Haddad'); // the rider, when not the account holder
     await expect(rows(page).nth(2)).toContainText('Signed in');
+    await expect(rows(page).nth(2).locator('.ca-det')).toHaveText('Sign-in link'); // a one-use link or QR code staff made (2026-12-27)
     await expect(rows(page).nth(3)).toContainText('Edited account details');
     await expect(rows(page).nth(3)).toContainText(/city: \u2068—\u2069 → \u2068Jeddah\u2069/); // each value isolated, the arrow the language's (bug hunt 2026-11-18)
     await expect(rows(page).nth(4)).toContainText('Applied to the community');

@@ -112,6 +112,29 @@ test.describe('@customer:auth a one-use sign-in link', () => {
     expect(tries[0].body.p_try).toBe(tries[1].body.p_try);
   });
 
+  test('the answer lost twice and the page loaded again: the same tab still gets in, and it counts as a sign-in by link', async ({ page }) => {
+    const { db } = await boot(page, { lose: 2 });
+    await box(page).locator('#sl-go').click();
+    await expect(box(page).locator('#sl-err')).toHaveText('Connection error. Check your network.');
+    expect(db.used).not.toBeNull(); // the database let it in; the page never heard
+    await page.reload();
+    await expect(box(page).locator('#sl-go')).toHaveText('Sign in');
+    await page.evaluate(`(()=>{const f=_fnl;window.__in=[];window._fnl=function(e,d){if(e==='v_in')window.__in.push(d);return f(e,d);};})()`);
+    await box(page).locator('#sl-go').click();
+    await expect(page.locator('#pm-new')).toBeVisible();
+    expect(new Set(opened(db).map((x) => x.body.p_try)).size).toBe(1);
+    expect(await page.evaluate(`window.__in.join()`)).toBe('link');
+  });
+
+  test('opened on the old address: the link comes through behind that page’s hand-over, and what it brings is kept', async ({ page }) => {
+    await page.addInitScript(() => { if (!sessionStorage.getItem('spec_n')) { sessionStorage.setItem('spec_n', '1'); localStorage.setItem('cq_move_n', 'ab'.repeat(12)); } });
+    const load = Buffer.from(JSON.stringify({ 'l:cq_spec_moved': 'yes' })).toString('base64url');
+    await boot(page, {}, { path: `/reset?mm-n=${'ab'.repeat(12)}#mm-move=${load}&mm-hash=${CODE}` });
+    await expect(box(page).locator('.pg-title')).toHaveText('Sign in');
+    expect(page.url()).not.toMatch(/mm-|c0de|reset/);
+    expect(await page.evaluate(`localStorage.getItem('cq_spec_moved')`)).toBe('yes');
+  });
+
   test('no signal: said on the page, the button works again, and a reload brings the page back', async ({ page }) => {
     const { db } = await boot(page, { down: 2 }); // the first look fails, and its second try
     await expect(box(page).locator('#sl-err')).toHaveText('Connection error. Check your network.');
@@ -171,6 +194,12 @@ test.describe('@customer:auth a one-use sign-in link', () => {
     await box(page).locator('#sl-go').click();
     await expect(page.locator('#pm-new')).toBeVisible();
     expect(await page.evaluate(`S._lwSeq>7&&S._authBusy===false`)).toBe(true);
+  });
+
+  for (const said of ['+966500000001', null]) test(`Arabic: the question about another account speaks to women and men alike (${said ? 'number' : 'no number'})`, async ({ page }) => {
+    await boot(page, { said }, { lang: 'ar', who: { id: 'o1', name: 'Other Person', email: 'other@example.com', phone: '+966500000002', session_token: 'tok-other' } });
+    await expect(box(page).locator('.pg-sub')).toContainText('الحساب المفتوح هنا باسم Other Person');
+    await expect(box(page).locator('.pg-sub')).not.toContainText(/أنت مسجّل|هل تريد/);
   });
 
   test('Arabic: right to left, the number left to right', async ({ page }) => {
