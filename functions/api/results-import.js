@@ -22,6 +22,8 @@
 // Cloudflare's free plan allows 50 subrequests per call: one staff check, three for the meter, the config, and a list
 // each (12 at most), plus one per contest when a list shows its contests behind a dropdown (24 list asks in all).
 const MAX_LISTS = 12, MAX_ROWS = 4000, MAX_COLS = 40;
+// A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
+const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 const TIMEOUT_MS = 10000, IMPORT_LIMIT = 20, IMPORT_WINDOW_MIN = 10;
 const fetchT = (url, init) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(TIMEOUT_MS) });
 const HOST = /^my[\w-]*\.raceresult\.com$/;
@@ -123,7 +125,7 @@ function walk(d, name, into, parent = '') {
 // The per-account meter (push-send's pattern): the import is put on record first and then counted with its own row
 // in, so parallel calls cannot all pass under the limit. An answer here refuses the import; null lets it go on.
 async function meterImport(SUPA, ANON, SERVICE, staffToken, event) {
-  const H = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` };
+  const H = { apikey: SERVICE, ...keyAuth(SERVICE) };
   try {
     const meRes = await fetchT(`${SUPA}/auth/v1/user`, { headers: { apikey: ANON, Authorization: `Bearer ${staffToken}` } });
     const me = meRes.ok ? await meRes.json().catch(() => null) : null;

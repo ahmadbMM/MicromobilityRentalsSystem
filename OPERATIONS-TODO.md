@@ -61,20 +61,71 @@ Note: `micromobility.sa` currently resolves to an unrelated store, so the DNS ha
 before the domain is attached.
 
 ## 4. Supabase migration baseline (one-time)
-Follow `supabase/migrations/README.md`: install the CLI, link the prod project, run the
-baseline dump, commit it. From then on every schema change is a migration file.
+Run `scripts/db-baseline.sh` once against production (`supabase/migrations/README.md` has the line), read the diff and commit
+`supabase/baseline/`. It only reads. The replay job in `.github/workflows/database.yml` starts working by itself then.
 
-## 5. Uptime monitoring (10 min, free)
-Add an UptimeRobot (or Cloudflare Health Check) HTTPS monitor on the live URL with a
-keyword check for "MicroMobility". Point alerts at the same channel as the Discord
-error webhook.
+## 5. Uptime monitoring and error alerts (10 min, free)
+`.github/workflows/uptime.yml` asks the page, the Functions and the database about every half hour; a red run is mailed by
+GitHub to whoever last changed the schedule. Two steps make it quicker and louder:
+1. Errors: Discord > the channel > Edit channel > Integrations > Webhooks > New webhook > Copy URL. Cloudflare > Workers &
+   Pages > micromobilityrentals > Settings > Variables and Secrets > Production > Add: type Secret, name `DISCORD_WEBHOOK`,
+   that URL; then deploy once (a variable is read from the next deployment on). Until then `/api/log-error` answers
+   `skipped: 'not configured'` and errors are only in the `error_log` table. The same URL as a GitHub secret: section 5b.
+2. A monitor of its own (UptimeRobot, 5 minutes, free plan): an HTTPS keyword monitor on https://experiences.micromobility.sa
+   for "MicroMobility", alerts to the same channel. The page is a static file, so this one does not see the database; the
+   workflow does.
+An error row's `at app.js:812:4031 ...` leads to its line with `node scripts/trace-error.mjs app.js:812:4031 <the row's b= tag>`.
+
+## 5b. GitHub settings (5 min, once the pinned workflows are on main)
+In the repository's Settings > Actions > General:
+- "Require actions to be pinned to a full-length commit SHA": on. Every workflow already is, so nothing stops working.
+- Workflow permissions: "Read repository contents and packages permissions"; leave "Allow GitHub Actions to create and
+  approve pull requests" off. Each workflow names the rights it needs itself.
+Settings > Code security: Dependabot alerts and security updates on (`.github/dependabot.yml` holds the monthly rounds).
+Optional: Settings > Secrets and variables > Actions > New repository secret `DISCORD_WEBHOOK`: a version taken back after a
+broken deploy, a red night and an outage are posted there. Without it they show in the Actions tab only.
 
 ## 6. Supabase hygiene (quarterly)
-- Run the dashboard Advisors (security + performance) and fix findings.
-- Consider enabling PITR once revenue justifies it (don't wait for a phase gate).
-- Rotate the anon key if it ever leaks in a paste/screenshot; it's public by design
-  but rotation invalidates scrapers' cached copies.
-- Auth → enable leaked-password protection; consider MFA for staff accounts.
+- Advisors: set the repository secret `STAGING_DB_URL` (the staging project's Session pooler address with a login of its own,
+  see 6b's SQL without `bypassrls`), and `database.yml` runs them after every migration push and each Sunday. Until then, the
+  dashboard's Advisors page by hand.
+- The anon key is public: it is on every page, so seeing it in a paste or a screenshot is no leak and it is not rotated for that.
+  Rotating the old kind changes the project's JWT secret: every staff session, the server key and every page break at once.
+  The change to the new kind is 6a, below. A leaked SERVICE key is another matter: SECURITY-RUNBOOK.md, "If personal data leaks".
+- Auth → enable leaked-password protection. The staff second step: Settings, then Settings > Business > Staff sign-ins.
+
+## 6a. From the legacy keys to publishable keys (an hour, once; before Supabase ends the legacy ones)
+The app, its Functions, the TV page and the uptime check take either kind. Both work side by side, so nothing breaks between steps.
+1. Supabase > the project > Settings > API Keys > "Create new API keys". Copy the publishable key (`sb_publishable_...`) and
+   make a secret key (`sb_secret_...`) named `cloudflare`. Do staging first, then production.
+2. The website, the portals and the forms send the old key as a token in places: they must be ready first (their own list).
+3. Here: put the publishable key in `SUPABASE_KEY` in `app.src.html`, `npm run build:html`, push. Cloudflare Pages > Settings >
+   Variables and Secrets: `SUPABASE_ANON_KEY` = the publishable key, `SUPABASE_SERVICE_KEY` = the secret key; deploy again.
+   GitHub > Settings > Variables > Actions: `STAGING_SUPABASE_ANON_KEY` = staging's publishable key.
+4. SQL editor, each database: `update photo_trash_keys set key = '<that project's publishable key>' where ref = '<project ref>';`
+5. Wait until Supabase > API Keys shows no use of the legacy keys for a week (open tabs and installed apps keep the old page a while;
+   Wallet passes and calendar links go through the Functions and need nothing).
+6. The same page: "Disable legacy API keys". If something stops, turn them on again there; nothing is lost.
+
+## 6b. Backups of the production database (30 min, once)
+Built and off: `.github/workflows/backup.yml` makes one encrypted copy a night once these are set. The copies are personal data:
+they live in a private bucket only, encrypted for a key that is not on GitHub.
+1. Decide on point-in-time recovery (Supabase > Database > Backups > Point in Time; it is a paid add-on) and write the answer
+   here: PITR is ______ (decided on ______). What the plan keeps by itself is on the same page.
+2. A key: `brew install age && age-keygen -o mm-backup-key.txt`. The file goes in the password manager and nowhere else: without
+   it no backup can be read. Its "public key" line is `BACKUP_AGE_RECIPIENT`.
+3. A private bucket: Cloudflare > R2 > Create bucket `mm-db-backups`, no public access; Settings > Object lifecycle rules >
+   delete after 35 days; Manage R2 API Tokens > a token with Object Read & Write on this bucket alone.
+4. A login that only reads, in production's SQL editor (choose the password, keep it out of any file):
+   `create role backup_reader login bypassrls password '...'; grant pg_read_all_data to backup_reader;`
+5. GitHub > Settings > Secrets and variables > Actions, six repository secrets: `BACKUP_DB_URL` (the Session pooler address with
+   `backup_reader.<project ref>` as the user), `BACKUP_AGE_RECIPIENT`, `BACKUP_S3_ENDPOINT`
+   (`https://<account id>.r2.cloudflarestorage.com`), `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY_ID`, `BACKUP_S3_SECRET`.
+6. Actions > Backup > Run workflow: green, and the file is in the bucket.
+7. The drill, now and twice a year: a new empty Supabase project (or a local Postgres 17), then
+   `scripts/db-restore.sh <file> mm-backup-key.txt <its address>`; compare the row counts, write the date and the minutes here:
+   last drill ______, ______ minutes. Delete the project afterwards.
+Pictures and transfer proofs (Supabase Storage) are not in the copy.
 
 ## 7. Accessibility backlog
 CI now prints axe-core findings for the landing page (EN and AR/RTL) in the test job

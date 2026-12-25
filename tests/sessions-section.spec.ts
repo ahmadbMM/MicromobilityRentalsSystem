@@ -116,7 +116,7 @@ test.describe('@staff:sessions the Sessions section', () => {
     await open(page, '/sessions');
     await page.locator('#tab-sessions .ss-range .filter-pill', { hasText: 'Past' }).click();
     const dl = page.waitForEvent('download');
-    await page.locator('#tab-sessions .ss-bar-acts').getByRole('button', { name: 'Export CSV' }).click();
+    await page.locator('#tab-sessions .ss-search').getByRole('button', { name: 'Export CSV' }).click();
     const d = await dl;
     expect(d.suggestedFilename()).toMatch(/^sessions-\d{4}-\d{2}-\d{2}\.csv$/);
     const body = String(await (await d.createReadStream()).toArray().then((c) => Buffer.concat(c)));

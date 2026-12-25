@@ -65,6 +65,23 @@ test.describe('@staff:approvals', () => {
     expect(await page.evaluate(`_pinApprove('House',{kind:'house',amount:500})`)).toBe(true);
   });
 
+  // The user, 2026-12-25: an item given away at the till over the limit is recorded and flagged, never refused.
+  test('an item on the house over the limit goes in the cart with no manager, and Exceptions lists it apart', async ({ page }) => {
+    const sale = (id: string, x: object) => ({ id, receipt_id: id, name: 'Jersey', category: 'Other', qty: 1, price: 150, pay: 'house', created_at: '2099-02-10T18:00:00.000Z', sold_by_name: 'Spec Staff', ...x });
+    await boot(page, { mgr_over: 100, mgr_for: { house: true }, approvers: ['Huda'] },
+      { cashier_sales: [sale('h1', {}), sale('h2', { price: 60 }), sale('h3', { qty: 2, price: 60 }), sale('h4', { sold_by_name: 'Huda' })] });
+    await page.evaluate(`(async()=>{setStaffTab('cashier');S._ctItem='__custom__';S._ctName='Jersey';S._ctQty='1';S._ctAmt='150';S._ctPay='house';await _ctCartAdd();})()`);
+    await expect(page.locator('#op-gate-modal .op-gate')).toHaveCount(0);
+    expect(await page.evaluate(`S._ctCart.map(l=>[l.name,l.price,l.pay])`)).toEqual([['Jersey', 150, 'house']]);
+    expect(await page.evaluate(`_mgrNeeded({kind:'house',amount:150})`)).toBe(true); // a ride on the house still asks
+    await page.evaluate(`_exS().from='2099-02-01';_exS().to='2099-02-28';_exLoad()`);
+    await page.waitForFunction(`Array.isArray(_exS().items)&&!_exS().busy`);
+    expect(await page.evaluate(`[...new Set(_exS().items.filter(i=>/^house/.test(i.type)).map(i=>i.ref+' '+i.type+' '+i.amt))].sort()`)).toEqual(['h1 house_over 150', 'h2 house 60', 'h3 house_over 120', 'h4 house 150']);
+    expect(await page.evaluate(`_exTypeName('house_over')`)).toBe('On the house, over the limit');
+    await page.evaluate(`S.staffOptions={...S.staffOptions,biz:{}}`);
+    expect(await page.evaluate(`_exTypes([]).some(x=>x[0]==='house_over')`)).toBe(false); // no limit set: no such column
+  });
+
   test('no approver with a PIN: the action is refused and the page says why', async ({ page }) => {
     await boot(page, { mgr_over: 10, mgr_for: { price: true }, approvers: ['Spec Staff'] });
     expect(await page.evaluate(`_pinApprove('Price',{kind:'price',amount:40})`)).toBe(false);

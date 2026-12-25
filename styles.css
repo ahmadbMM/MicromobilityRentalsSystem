@@ -2137,7 +2137,7 @@
     #topbar .chrome-today[hidden]{display:none;}
     #topbar .chrome-today-dot{position:absolute;top:8px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:var(--green);}
     #topbar .chrome-av-img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(var(--green-rgb),.4);}
-    #topbar .chrome-av{width:32px;height:32px;border-radius:50%;background:rgba(var(--green-rgb),.2);border:1px solid rgba(var(--green-rgb),.4);display:flex;align-items:center;justify-content:center;font-size:var(--fs-12,12px);font-weight:900;color:var(--green);}
+    #topbar .chrome-av{width:32px;height:32px;border-radius:50%;background:rgba(var(--green-rgb),.2);border:1px solid rgba(var(--green-rgb),.4);display:flex;align-items:center;justify-content:center;font-size:var(--fs-12,12px);font-weight:900;color:var(--green-d);}
     #topbar .chrome-av-txt{min-width:0;display:block;}
     #topbar .chrome-pulse{animation:undoPulse 2s ease-in-out infinite;}
     #confirm-modal .chrome-dh10{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
@@ -6089,13 +6089,13 @@ body.view-staff .am-hist.on,body.view-staff .am-cw-btn.on{color:var(--sf-green-i
 .ah-empty{font-size:var(--sf-fs-sm);color:var(--muted);padding:12px;border:1px dashed var(--border);border-radius:var(--sf-r-ctl,var(--sf-r-ctl));text-align:center;}
 /* 2026-10-09 (M21): the customer's own activity in their profile */
 /* the People timeline (#n6q-tl in the account window) paints the same rows and day headings */
-:is(#ah-act,#n6q-tl) .lg-row{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);}
-:is(#ah-act,#n6q-tl) .lg-time{color:var(--muted);font-size:var(--sf-fs-xs);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;margin-top:2px;}
-:is(#ah-act,#n6q-tl) .ca-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+:is(#ah-act,#ah-seen,#n6q-tl) .lg-row{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);}
+:is(#ah-act,#ah-seen,#n6q-tl) .lg-time{color:var(--muted);font-size:var(--sf-fs-xs);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;margin-top:2px;}
+:is(#ah-act,#ah-seen,#n6q-tl) .ca-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 :is(#ah-act,#n6q-tl) .ca-lbl{font-size:var(--sf-fs-sm);}
 :is(#ah-act,#n6q-tl) .ca-det{font-size:var(--sf-fs-xs);color:var(--muted);overflow-wrap:anywhere;}
 #n6q-tl .lg-day{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);margin:16px 0 6px;}
-#ah-act .ca-src{font-size:var(--sf-fs-xs);color:var(--muted);white-space:nowrap;flex-shrink:0;margin-top:3px;}
+:is(#ah-act,#ah-seen) .ca-src{font-size:var(--sf-fs-xs);color:var(--muted);white-space:nowrap;flex-shrink:0;margin-top:3px;}
 #ah-act .ah-act-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
 #ah-act .btn-sm{min-height:44px;}
 .ah-bk{border:1px solid var(--border);border-inline-start:3px solid var(--ev,var(--border));border-radius:var(--sf-r-ctl,var(--sf-r-ctl));padding:10px 12px;margin-bottom:8px;}
@@ -7521,6 +7521,11 @@ body .vendor-dlg textarea.vendor-pw-msg{width:100%;min-height:170px;box-sizing:b
 .vendor-fb-wait{font-size:var(--sf-fs-sm);color:var(--muted);margin:0 0 10px}
 .vendor-fb-turn{margin-top:6px;font-size:var(--sf-fs-sm);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .vendor-fb-turn .vendor-lbl{margin:0}
+.vendor-fb-q{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:var(--sf-fs-sm)}
+.vendor-fb-q .vendor-lbl{margin:0}
+.vendor-warn{margin-top:6px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--orange)}
+.vendor-re{margin-top:10px}
+.vendor-re button{margin-top:6px;width:auto}
 .vendor-fb-at{margin-top:8px}
 .vendor-bline .vendor-stars{margin-inline-start:auto}
 .vendor-fb>.ca-head{display:flex;align-items:flex-start;gap:10px}
@@ -8704,12 +8709,18 @@ html[dir="rtl"] #tab-team .pt-tile span{letter-spacing:0;}
 #team-mgr-modal .tm-p16{padding:16px;}
 #team-mgr-modal .tm-addrow{width:100%;margin-top:10px;}
 #team-mgr-modal .tm-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-in8{width:100%;margin-bottom:8px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-in10{width:100%;margin-bottom:10px;}
+#mfa-modal .pin-box{margin:auto;}
+.mfa-qr{display:block;width:180px;height:180px;margin:0 auto 10px;padding:8px;background:#fff;border-radius:var(--r-tag,7px);box-sizing:border-box;}
+.mfa-key{font-size:var(--fs-12,12px);color:var(--muted);margin-bottom:12px;}
+.mfa-key bdi{display:block;color:var(--text);font-weight:600;overflow-wrap:anywhere;user-select:all;}
+.acs-rule{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;}
+.am-deldue.is-late{color:var(--red);}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in8{width:100%;margin-bottom:8px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in10{width:100%;margin-bottom:10px;}
 #pin-box .pw-wrap #staff-auth-pwd{width:100%;margin:0;}
-:is(#pin-modal,#staff-pwd-modal) .pin-err{color:var(--red);font-size:var(--fs-12,12px);font-weight:700;min-height:16px;margin-bottom:6px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-w100{width:100%;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-err{color:var(--red);font-size:var(--fs-12,12px);font-weight:700;min-height:16px;margin-bottom:6px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-w100{width:100%;}
 #op-gate-modal .opg-z290{z-index:var(--z-gate);}
 #op-gate-modal .opg-z290.opg-ztop{z-index:var(--z-gate-top);} /* an approval keypad: above the money dialogs (400), row sheets (9001) and the 9500/9600 inline overlays (cancel session) that ask for it, under the toasts (9700); at 9050 the cancel dialog's keypad opened under it (bug hunt 2026-11-18) */
 #op-gate-modal .opg-w380{max-width:380px;}
@@ -9052,6 +9063,11 @@ body.view-staff .cat-err[hidden]{display:none;}
 #co-host .co-meta{grid-area:meta;font-size:var(--sf-fs-xs);color:var(--muted);}
 #co-host .co-both{color:var(--orange);font-weight:600;}
 #co-host .co-off{color:var(--muted);font-style:italic;}
+/* Minutes waited at the collection area: amber, then red past the limits in Settings (_coTone); on the Collection pill and the Bike crew's rows too */
+.co-wait{font-weight:600;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.co-wait.co-w-warn{color:var(--orange);}
+.co-wait.co-w-late{color:var(--red);}
+.filter-pill .co-wait{margin-inline-start:6px;}
 #co-host .co-acts{grid-area:acts;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;}
 #co-host .co-hand{min-height:44px;min-width:96px;}
 #co-host .co-row-done{grid-template-areas:"num who acts" "num meta acts";opacity:.85;}
@@ -10893,7 +10909,6 @@ body:not(.view-staff) .pi-steps{list-style:none;display:grid;gap:10px;margin:16p
 body:not(.view-staff) .pi-steps li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:var(--r-ctl);background:var(--card);box-shadow:var(--pl-1);counter-increment:pi;font-size:var(--fs-15);font-weight:600;line-height:1.35;color:var(--ink);}
 body:not(.view-staff) .pi-steps li::before{content:counter(pi);flex:none;width:20px;font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:center;}
 body:not(.view-staff) .pi-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:var(--r-tile);background:var(--go-wash);color:var(--go);}
-body:not(.view-staff) #tab-register .ticket-card{scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
 
 /* ── Report a bike problem (new features build F15): one outlined button on the ticket of a rider checked in with a
    bike, then one quiet chip in the card's own ink; its pop-up is two columns of real radios and a short note ── */
@@ -11399,11 +11414,9 @@ body:not(.view-staff) #tab-myrides .mr-up-chip{flex:none;padding:3px 10px;border
 body:not(.view-staff) #tab-myrides .mr-up-chip.mr-up-ok{color:var(--go-2);border-color:var(--go);}
 body:not(.view-staff) #tab-myrides .mr-up-chip:is(.mr-up-due,.mr-up-wl){color:var(--amber);background:var(--card);border-color:var(--amber-2);}
 body:not(.view-staff) #tab-myrides .mr-up-chip.mr-up-wl{border-style:dashed;}
-body:not(.view-staff) #tab-myrides .ticket-card.mr-up.wl-open,body:not(.view-staff) #tab-myrides .ticket-card[id^="up-"].wl-open{scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
 body:not(.view-staff) #tab-myrides .mr-jump{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 -8px;}
 body:not(.view-staff) #tab-myrides .mr-jump-a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-14);font-weight:600;cursor:pointer;}
 body:not(.view-staff) #tab-myrides .mr-jump-a:focus-visible{outline:2px solid var(--go);outline-offset:2px;}
-body:not(.view-staff) #tab-myrides :is(#mr-h-up,#mr-h-cx,#mr-h-lk,#mr-h-past){scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
 body:not(.view-staff) #tab-myrides .mr-cx-chip.mr-cx-you{color:var(--ink-2);border-color:var(--line-2);background:var(--card-2);}
 body:not(.view-staff) #tab-myrides .mr-cx-chip.mr-cx-us{color:var(--amber);border-color:var(--amber-2);background:var(--amber-wash);}
 body:not(.view-staff) #tab-myrides .wl-owed{display:inline-block;width:9px;height:9px;margin-inline-end:8px;border-radius:50%;background:var(--amber-2);box-shadow:0 0 0 2px var(--card);vertical-align:middle;}
@@ -11533,8 +11546,10 @@ body:not(.view-staff){
   --motif2-jcc:linear-gradient(to right,#0B1B3F,#1E3A8A);
   --art2-race:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 72' preserveAspectRatio='xMaxYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2302162D'/%3E%3Cstop offset='1' stop-color='%2305274F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='360' height='72' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%2300FFCA'%3E%3Cpath d='M0 22q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0q15 -5 30 0t30 0' stroke-opacity='.3'/%3E%3Cpath d='M0 34q15 -7 30 0t30 0q15 -7 30 0t30 0q15 -7 30 0t30 0q15 -7 30 0t30 0q15 -7 30 0t30 0q15 -7 30 0t30 0' stroke-opacity='.5'/%3E%3Cpath d='M0 46q15 -9 30 0t30 0q15 -9 30 0t30 0q15 -9 30 0t30 0q15 -9 30 0t30 0q15 -9 30 0t30 0q15 -9 30 0t30 0' stroke-opacity='.75' stroke-width='1.4'/%3E%3Cpath d='M0 58q15 -11 30 0t30 0q15 -11 30 0t30 0q15 -11 30 0t30 0q15 -11 30 0t30 0q15 -11 30 0t30 0q15 -11 30 0t30 0' stroke='%2300FFFF' stroke-width='1.8'/%3E%3C/g%3E%3Cpath d='M296 0h40l-30 72h-40z' fill='%2300FFCA' opacity='.9'/%3E%3C/svg%3E") center/cover no-repeat;
   --motif2-race:linear-gradient(to right,#02162D 0 70%,#00FFCA 70%);
-  --art2-rmb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 72' preserveAspectRatio='xMaxYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23B3200F'/%3E%3Cstop offset='.52' stop-color='%23FF5E00'/%3E%3Cstop offset='1' stop-color='%23FFB81C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='360' height='72' fill='url(%23g)'/%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M147.2 14.6h28.9M145.3 63.2h101.4M99.4 27.5h37.3M120.2 22.4h88.1M231.2 26.2h26.1M110 26.9h67.9M118.7 36.2h58.7M134.6 13.8h63.2M223.2 34.4h33.5' stroke='%2333312F' stroke-opacity='.3' stroke-width='5'/%3E%3Cpath d='M184.3 19.3h37.6M211.4 63.3h34.1M63.8 55h43.9M181.6 39.6h20.7M126.8 54.4h66.4M86.7 54.9h24.5M104.9 25.9h53.7' stroke='%23fff' stroke-opacity='.34' stroke-width='1.6'/%3E%3Cpath d='M204 40C226 44 250 35 274 38S312 41 318 30S304 15 282 17S238 22 220 16S197 15 196 27S198 39 204 40Z' stroke='%23fff' stroke-opacity='.3' stroke-width='7'/%3E%3Cpath d='M204 40C226 44 250 35 274 38S312 41 318 30S304 15 282 17S238 22 220 16S197 15 196 27S198 39 204 40Z' stroke='%23fff' stroke-width='2.2'/%3E%3C/g%3E%3Ccircle cx='204' cy='40' r='4.2' fill='%2333312F' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") center/cover no-repeat;
+  --art2-rmb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 72' preserveAspectRatio='xMaxYMid slice'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M147.2 14.6h28.9M145.3 63.2h101.4M99.4 27.5h37.3M120.2 22.4h88.1M231.2 26.2h26.1M110 26.9h67.9M118.7 36.2h58.7M134.6 13.8h63.2M223.2 34.4h33.5' stroke='%2333312F' stroke-opacity='.22' stroke-width='5'/%3E%3Cpath d='M184.3 19.3h37.6M211.4 63.3h34.1M63.8 55h43.9M181.6 39.6h20.7M126.8 54.4h66.4M86.7 54.9h24.5M104.9 25.9h53.7' stroke='%23fff' stroke-opacity='.28' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
   --motif2-rmb:linear-gradient(to right,#B3200F,#FF5E00 55%,#FFB81C);
+  --rt-rmb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 421 127'%3E%3Cg transform='translate(0 109)rotate(-90)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M76 138l-2 54 1 14 26 101 8 41-9 1 4-12-26 5 0 6 10 44 1 11-11-12-27-21-10-10-9-16-6-18-2-11-1-9 2-9 8-18 0-4-4-11-8-6-1-5 0-12 2-5 1-7 1-3 4-3 0-2 0-10-3-11-2-5-8-11-2-5-2-13 0-16-1-6-5-8-4-14-1-15 3-14 2-1 8 0 2-3 2-13 3-7 4-11 0-6-1-9-9-18-1-5 1-6 4-5 5-5 6-3 2 0 1-1 2 19 2 48-1 12-4 29 1 30-4 20 1 4 3 6 1 4 0 14 7 37 12 29 5 17 12 23 2 11 1 15 4 20 2 4' stroke='%2333312F' stroke-opacity='.6' stroke-width='11'/%3E%3Cpath d='M76 138l-2 54 1 14 26 101 8 41-9 1 4-12-26 5 0 6 10 44 1 11-11-12-27-21-10-10-9-16-6-18-2-11-1-9 2-9 8-18 0-4-4-11-8-6-1-5 0-12 2-5 1-7 1-3 4-3 0-2 0-10-3-11-2-5-8-11-2-5-2-13 0-16-1-6-5-8-4-14-1-15 3-14 2-1 8 0 2-3 2-13 3-7 4-11 0-6-1-9-9-18-1-5 1-6 4-5 5-5 6-3 2 0 1-1 2 19 2 48-1 12-4 29 1 30-4 20 1 4 3 6 1 4 0 14 7 37 12 29 5 17 12 23 2 11 1 15 4 20 2 4' stroke='%23fff' stroke-width='5.6'/%3E%3Ccircle cx='78' cy='129' r='6' fill='%23fff' stroke='%2333312F' stroke-opacity='.6' stroke-width='2.4'/%3E%3Ccircle cx='76' cy='138' r='5.6' fill='%2333312F' stroke='%23fff' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
+  --rt-rmb-n:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 127 421'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M76 138l-2 54 1 14 26 101 8 41-9 1 4-12-26 5 0 6 10 44 1 11-11-12-27-21-10-10-9-16-6-18-2-11-1-9 2-9 8-18 0-4-4-11-8-6-1-5 0-12 2-5 1-7 1-3 4-3 0-2 0-10-3-11-2-5-8-11-2-5-2-13 0-16-1-6-5-8-4-14-1-15 3-14 2-1 8 0 2-3 2-13 3-7 4-11 0-6-1-9-9-18-1-5 1-6 4-5 5-5 6-3 2 0 1-1 2 19 2 48-1 12-4 29 1 30-4 20 1 4 3 6 1 4 0 14 7 37 12 29 5 17 12 23 2 11 1 15 4 20 2 4' stroke='%2333312F' stroke-opacity='.6' stroke-width='11'/%3E%3Cpath d='M76 138l-2 54 1 14 26 101 8 41-9 1 4-12-26 5 0 6 10 44 1 11-11-12-27-21-10-10-9-16-6-18-2-11-1-9 2-9 8-18 0-4-4-11-8-6-1-5 0-12 2-5 1-7 1-3 4-3 0-2 0-10-3-11-2-5-8-11-2-5-2-13 0-16-1-6-5-8-4-14-1-15 3-14 2-1 8 0 2-3 2-13 3-7 4-11 0-6-1-9-9-18-1-5 1-6 4-5 5-5 6-3 2 0 1-1 2 19 2 48-1 12-4 29 1 30-4 20 1 4 3 6 1 4 0 14 7 37 12 29 5 17 12 23 2 11 1 15 4 20 2 4' stroke='%23fff' stroke-width='5.6'/%3E%3Ccircle cx='78' cy='129' r='6' fill='%23fff' stroke='%2333312F' stroke-opacity='.6' stroke-width='2.4'/%3E%3Ccircle cx='76' cy='138' r='5.6' fill='%2333312F' stroke='%23fff' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
 }
 body:not(.view-staff) :is(.ev-saturday,.ev-wed,.ev-fri){--k:var(--k-sat);--k-tint:var(--k-sat-tint);--k-ink:var(--k-sat-ink);--k-art:var(--art-dawn);--k-motif:var(--motif-sat);}
 body:not(.view-staff) .ev-swim{--k:var(--k-pool);--k-tint:var(--k-pool-tint);--k-ink:var(--k-pool-ink);--k-art:var(--art-pool);--k-motif:var(--motif-pool);}
@@ -11558,10 +11573,13 @@ body:not(.view-staff) .ev-defe5k{--k:var(--k-defe);--k-tint:var(--k-defe-tint);-
 body:not(.view-staff) .ev-ktri{--k:var(--k-ktri);--k-tint:var(--k-ktri-tint);--k-ink:var(--k-ktri-ink);--k-art:var(--art2-ktri);--k-motif:var(--motif2-ktri);--kb:#F8FAFC;--ko:#0B2F57;}
 body:not(.view-staff) .ev-jcc{--k:var(--k-jcc);--k-tint:var(--k-jcc-tint);--k-ink:var(--k-jcc-ink);--k-art:var(--art2-jcc);--k-motif:var(--motif2-jcc);--kb:#0B1B3F;--ko:#FFFFFF;}
 body:not(.view-staff) .ev-t100r{--k:var(--k-race);--k-tint:var(--k-race-tint);--k-ink:var(--k-race-ink);--k-art:var(--art2-race);--k-motif:var(--motif2-race);--kb:#02162D;--ko:#FFFFFF;}
-body:not(.view-staff) .ev-rm10k{--k:var(--k-rmb);--k-tint:var(--k-rmb-tint);--k-ink:var(--k-rmb-ink);--k-art:var(--art2-rmb);--k-motif:var(--motif2-rmb);--kb:#B3200F;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-rm10k{--k:var(--k-rmb);--k-tint:var(--k-rmb-tint);--k-ink:var(--k-rmb-ink);--k-art:var(--art2-rmb),var(--bu-heat);--k-motif:var(--motif2-rmb);--kb:#B3200F;--ko:#FFFFFF;}
+body:not(.view-staff) .ev-rm10k{--bu-side:right;--bu-turn:90deg;--bu-heat:linear-gradient(90deg,#B3200F,#FF5E00 52%,#FFB81C);}
+html[dir="rtl"] body:not(.view-staff) .ev-rm10k{--bu-side:left;--bu-turn:270deg;--bu-heat:linear-gradient(270deg,#B3200F,#FF5E00 52%,#FFB81C);}
 html[dir="rtl"] body:not(.view-staff) .ev-workshop .k-art,html[dir="rtl"] body:not(.view-staff) .k-art.ev-workshop{transform:none;} /* its drawing holds the T100 name */
 /* the drawing is an empty element, so Arabic turns it round without turning a word */
 html[dir="rtl"] body:not(.view-staff) .k-art{transform:scaleX(-1);}
+html[dir="rtl"] body:not(.view-staff) .ev-rm10k>.k-art{transform:none;} /* its drawing is a real course: --bu-side and --bu-turn turn the heat behind it, never the course */
 /* the card: the pattern stays, the lockup goes, and what it holds shows as marks on their tints (Q1 c, Q2 c) */
 body:not(.view-staff) .ev-community .lec-marks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
 body:not(.view-staff) .lec-mk{width:34px;height:34px;border-radius:var(--r-tile);display:grid;place-items:center;background:var(--k-tint,var(--card-2));color:var(--k-ink,var(--ink-2));box-shadow:0 0 0 1px var(--line);}
@@ -12007,6 +12025,13 @@ body.view-staff .tm-can-k{font-weight:600;color:var(--muted);}
    phone's bottom bar): the page scrolls it clear. --topbar-h is the bar's measured height. */
 /* On Bookings the night's figures bar, the selection's actions and the table's header stick under the top bar too: the
    padding is the whole stack (--q-stack, measured by _lcStick; 0 while Bookings is not on screen), staff round s10 */
+/* The rider's pages the same: clear of the sticky top bar, and on a phone of the tab bar floating at the bottom. A browser
+   without :has() keeps the clearance on the parts the page scrolls to. */
+html:has(body:not(.view-staff)){scroll-padding-top:calc(var(--topbar-h,64px) + 12px);}
+@media(max-width:767px){html:has(body:is(.view-customer,.view-picker)){scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom));}}
+@supports not selector(:has(*)){
+  body:not(.view-staff) :is(#tab-register .ticket-card,#tab-myrides :is(.wl-open,#mr-h-up,#mr-h-cx,#mr-h-lk,#mr-h-past)){scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
+}
 html:has(body.view-staff){scroll-padding-top:calc(var(--topbar-h,56px) + var(--q-stack,0px) + 12px);scroll-padding-bottom:84px;}
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -12733,7 +12758,6 @@ body:not(.view-staff) #tab-myrides .wl-stack .ticket-card.wl-card{padding:0 0 va
 body:not(.view-staff) #tab-myrides .wl-stack .wl-card+.wl-card{margin-top:calc(-1 * var(--wl-tail));}
 body:not(.view-staff) #tab-myrides .wl-stack .wl-card+.wl-open,
 body:not(.view-staff) #tab-myrides .wl-stack .wl-open+.wl-card{margin-top:16px;}
-body:not(.view-staff) #tab-myrides .wl-open{scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
 body:not(.view-staff) #tab-myrides .wl-strip{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;margin:0;padding:14px 18px;
   border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;}
 body:not(.view-staff) #tab-myrides .wl-strip .tk-logo{flex:none;line-height:0;}
@@ -12836,6 +12860,8 @@ body.view-staff .flx-inc-when{color:var(--muted);}
 body.view-staff .flx-inc-who{font-size:var(--sf-fs-xs);color:var(--muted);margin-top:3px;}
 body.view-staff .flx-inc-n{font-size:var(--sf-fs-sm);color:var(--text);margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;}
 body.view-staff .flx-inc-ph img{margin-top:6px;width:96px;height:72px;object-fit:cover;border-radius:var(--sf-r-ctl);border:1px solid var(--border);}
+body.view-staff .flx-inc-ph{display:inline-block;margin-inline-end:8px;}
+body.view-staff #bp-cost{margin-top:10px;align-items:center;}
 body.view-staff .flx-cond,body.view-staff .flx-kind{font-weight:600;font-size:var(--staff-fs-sm,12px);padding:2px 8px;border-radius:var(--sf-r-card);background:rgba(var(--tint-rgb),.08);color:var(--text);}
 body.view-staff .flx-cond.damaged{background:rgba(var(--red-rgb),.12);color:var(--red);}
 body.view-staff .flx-cond.needs_check{background:rgba(var(--warn-rgb),.14);color:var(--orange);}
@@ -12848,6 +12874,9 @@ body.view-staff .flx-prow select{flex:1;min-width:0;}
 body.view-staff .flx-prow input{width:72px;}
 body.view-staff .flx-chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--sf-fs-sm);}
 body.view-staff .flx-rep{max-height:50vh;overflow:auto;}
+@media(min-width:768px){body.view-staff.view-staff .ws-dlg.modal-box:has(.flx-rep .flt-namebtn){max-width:min(1200px,calc(100vw / var(--sf-z,1) - 32px));}}
+body.view-staff .flx-rep .flt-namebtn{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--text);text-decoration:underline dotted;text-align:start;white-space:nowrap;cursor:pointer;}
+@media(min-width:768px){body.view-staff .flx-rep:has(.flt-namebtn) td{white-space:nowrap;}}
 body.view-staff .flx-kv{display:flex;justify-content:space-between;gap:8px;font-size:var(--sf-fs-sm);padding:4px 0;border-bottom:1px solid var(--border);}
 body.view-staff .flx-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;}
 body.view-staff .flx-imp{position:relative;display:inline-flex;align-items:center;cursor:pointer;}
@@ -12902,7 +12931,10 @@ body.view-staff .mny-aurow{margin:6px 0 10px;}
 #mny-modal .mny-dl dt{color:var(--muted);}
 #mny-modal .mny-dl dd{margin:0;text-align:end;font-weight:600;}
 #mny-modal .mny-counts{margin:0 0 8px;padding-inline-start:18px;font-size:var(--sf-fs-xs);line-height:1.7;}
+#mny-modal .mny-den{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin-top:10px;}
+#mny-modal .mny-till-over{font-size:var(--sf-fs-sm);font-weight:600;margin:4px 0 8px;}
 :is(#mny-modal,#mny-host) .mny-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;}
+#mny-modal .mny-grid2+.btn-sm{margin-top:10px;}
 :is(#mny-modal,#mny-host,#an-team-host) .mny-over{color:var(--orange);font-weight:600;}
 :is(#mny-modal,#mny-host,#an-team-host) .mny-short{color:var(--red);font-weight:600;}
 :is(#mny-modal,#mny-host,#an-team-host) .mny-exact{color:var(--green);font-weight:600;}
@@ -13455,6 +13487,9 @@ body.view-staff #am-cust-rows .am-av-none{display:flex;align-items:center;justif
   #tab-community .ca-tb-row,#tab-customers .ca-tb-row{grid-template-columns:minmax(0,1fr);}
   #tab-community :is(.sv-bar,.ca-tb-row)>label select,#tab-customers :is(.sv-bar,.ca-tb-row)>label select{margin:0;box-sizing:border-box;}
   #tab-community .sv-bar,#tab-customers .sv-bar{margin:10px 0 14px;}
+  /* Accounts: search and Filters share the first line, the saved views the next (search stood alone beside an empty cell) */
+  :is(#tab-community,#tab-customers) .cmy-am-frow>.sv-bar{order:1;}
+  :is(#tab-community,#tab-customers) .cmy-am-frow>.sv-bar>.sv-save:last-child{grid-column:1/-1;}
   /* Merge two accounts: the boxes and the button the card's width */
   #tab-community .mg-pick input,#tab-customers .mg-pick input{width:100%!important;max-width:none;box-sizing:border-box;}
   #tab-community .mg-manual+button,#tab-customers .mg-manual+button{width:100%;justify-content:center;}
@@ -13933,8 +13968,11 @@ html[data-staff-theme="dark"] body.view-staff :is(.sess-summary-chip,.sess-lc).t
    RIYADH MARATHON BUILD UP RACE - JEDDAH (the user, 2026-12-24) - the Saudi Sports for All Federation's 10 km
    build-up race, a date inside MicroMobility Experiences (ride_kind rm10k, class ev-rm10k). The race's own look:
    its orange and charcoal and the heat of its poster, red into orange into yellow (--k-rmb, --art2-rmb above). Here:
-   the flow from the runner step on (body.bu-skin), its head, the race pack and race box, the "registered on the
+   the flow from the runner step on (body.bu-skin), its head, the bib and kit box, the "registered on the
    race's page?" step and pop-up, and the ticket's line of the answer.
+   Its drawing is the race's own course (the user, 2026-12-25: "put the exact route of the race instead of a random
+   route"), traced from the organiser's map: --rt-rmb along a band, north to the left; --rt-rmb-n north up, beside a
+   phone's words. It is always whole, and never turned round for Arabic.
    ════════════════════════════════════════════════════════════════════════ */
 :root{--bu-orange:#C54800;--bu-orange-dk:#A63C00;--bu-hot:#FF5E00;--bu-ink:#33312F;}
 body.bu-skin:not(.view-staff){--go:#C54800;--go-2:#A63C00;--go-wash:rgba(255,94,0,.12);--neon:#FFB37A;--green-rgb:197,72,0;--accent2:rgba(197,72,0,.45);}
@@ -13942,15 +13980,25 @@ body.bu-skin:not(.view-staff) .toggle-btn.active{background:var(--bu-orange);bor
 /* the flow's head: the race's drawing, its name over the veil the cards use */
 .bu-flow-head{position:relative;overflow:hidden;display:flex;align-items:flex-end;min-height:72px;min-width:0;margin:0 0 16px;padding:14px 16px;color:#fff;background:#B3200F;}
 .bu-flow-head>.k-art{position:absolute;inset:0;background:var(--k-art);pointer-events:none;}
-.bu-flow-head>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(179,32,15,.94) 0,rgba(179,32,15,.8) 46%,rgba(179,32,15,0) 78%);}
-.bu-flow-copy{position:relative;min-width:0;}
-.bu-flow-name{font-size:var(--fs-17,18px);font-weight:700;line-height:1.2;overflow-wrap:anywhere;}
+.bu-flow-head>.k-art::after{content:"";position:absolute;inset:0;background:var(--rt-rmb) var(--bu-side) 10px top 12px/min(146px,100% - 200px) auto no-repeat,linear-gradient(var(--bu-turn),rgba(179,32,15,.94) 0,rgba(179,32,15,.8) 40%,rgba(179,32,15,0) 78%);}
+.bu-flow-copy{position:relative;min-width:0;max-width:66%;}
+.bu-flow-name{max-width:176px;font-size:var(--fs-17,18px);font-weight:700;line-height:1.2;overflow-wrap:anywhere;}
+@media(min-width:600px){.bu-flow-name{max-width:none;}.bu-flow-head>.k-art::after{background-position:var(--bu-side) 24px center,0 0;background-size:min(230px,100% - 380px) auto,auto;}}
 .bu-flow-sub{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;margin-top:3px;font-size:var(--fs-13,13px);font-weight:600;}
 .bu-flow-sub i{width:1px;height:12px;background:rgba(255,255,255,.55);display:inline-block;flex:none;}
-/* where and when the race pack goes out, and when the race starts */
-.defe-when.bu-when{background:#FFF6EC;border-color:rgba(197,72,0,.25);color:var(--bu-ink);}
+/* where and when the race bib and the kit are handed out (the user, 2026-12-25), then when the race starts */
+.defe-when.bu-when{gap:10px;background:#FFF6EC;border-color:rgba(197,72,0,.25);color:var(--bu-ink);}
 .bu-when .defe-when-k{color:var(--bu-orange);}
-.bu-when a{color:var(--bu-orange);font-weight:700;}
+.bu-bib{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;min-width:0;padding-bottom:10px;border-bottom:1px solid rgba(197,72,0,.2);}
+.bu-bib-k{font-size:var(--fs-15,15px);font-weight:800;line-height:1.3;color:var(--bu-orange);overflow-wrap:anywhere;}
+.bu-bib-l{grid-column:1/-1;display:flex;align-items:flex-start;gap:8px;min-width:0;font-size:var(--fs-15,15px);font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;}
+.bu-bib-l>span{min-width:0;overflow-wrap:anywhere;}
+.bu-bib-l .cu-ic{flex:none;margin-top:2px;color:var(--bu-orange);}
+.bu-bib-l b{font-weight:800;}
+.bu-nb{display:inline-block;max-width:100%;}
+.bu-when .bu-bib .bu-bib-map{grid-area:1/2;border-radius:0;text-decoration:none;}
+/* the same on the home's booking card, under its countdown */
+body:not(.view-staff) .land-today-bib{grid-column:1/-1;display:grid;gap:5px;min-width:0;margin-top:12px;padding:12px 14px;background:var(--night-2);border:1px solid var(--night-line);border-radius:var(--r-ctl);}
 .run-km-chip.bu-km{background:rgba(197,72,0,.1);color:var(--bu-orange);border-color:rgba(197,72,0,.35);}
 /* "Have you registered for the race on its official page?": the step, the pop-up, the ticket's line */
 .defe-reg.bu-reg{border-color:var(--bu-orange);color:var(--bu-ink);}
@@ -13969,8 +14017,8 @@ body:not(.view-staff) .bu-land{position:relative;margin:0 0 16px;}
 body:not(.view-staff) .bu-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;min-width:0;min-height:148px;padding:18px 20px;padding-inline-end:60px;border:0;border-radius:var(--r-ctl);background:var(--kb);color:var(--ko);font:inherit;text-align:start;cursor:pointer;box-shadow:var(--pl-2);}
 body:not(.view-staff) .bu-hero:focus-visible{outline:3px solid var(--go);outline-offset:3px;}
 body:not(.view-staff) .bu-hero>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
-body:not(.view-staff) .bu-hero>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(179,32,15,.95) 0,rgba(179,32,15,.82) 52%,rgba(179,32,15,.25) 88%);}
-html[dir="rtl"] body:not(.view-staff) .bu-hero>.k-art{transform:scaleX(-1);}
+body:not(.view-staff) .bu-hero>.k-art::after{content:"";position:absolute;inset:0;background:var(--rt-rmb) var(--bu-side) 72px center/min(100% - 552px,440px) auto no-repeat,linear-gradient(var(--bu-turn),rgba(179,32,15,.95) 0,rgba(179,32,15,.82) 40%,rgba(179,32,15,.1) 80%);}
+body:not(.view-staff) .bu-hero :is(.bu-hero-h,.bu-hero-s){max-width:470px;}
 body:not(.view-staff) .bu-hero-k{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-12,12px);font-weight:700;min-width:0;}
 body:not(.view-staff) .bu-hero-h{font-size:var(--fs-26,26px);font-weight:800;line-height:1.15;overflow-wrap:anywhere;}
 body:not(.view-staff) .bu-hero-s{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;font-size:var(--fs-15,15px);font-weight:600;font-variant-numeric:tabular-nums;}
@@ -13979,13 +14027,33 @@ body:not(.view-staff) .bu-hero-foot{display:flex;flex-wrap:wrap;align-items:cent
 body:not(.view-staff) .bu-hero-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 22px;border-radius:var(--r-pill,999px);background:#fff;color:#8F1A0C;font-size:var(--fs-15,15px);font-weight:800;}
 /* a status is a word, never a filled pill (the system's rule): white on the race's red, as tall as the button it stands in for */
 body:not(.view-staff) .bu-hero .bu-hero-foot .sess-card-spots{min-height:44px;color:var(--ko);font-size:var(--fs-15,15px);white-space:normal;}
-@media(max-width:760px){body:not(.view-staff) .bu-hero>.k-art::after{background:linear-gradient(90deg,rgba(179,32,15,.95) 0,rgba(179,32,15,.88) 60%,rgba(179,32,15,.6) 100%);}} /* the words reach past the middle of the card: the veil holds to the end */
+/* a phone: the course stands north up between the words and the (i) */
+@media(max-width:760px){
+  body:not(.view-staff) .bu-hero>.k-art::after{background:var(--rt-rmb-n) var(--bu-side) 46px center/auto min(192px,100% - 12px) no-repeat,linear-gradient(var(--bu-turn),rgba(179,32,15,.95) 0,rgba(179,32,15,.88) 56%,rgba(179,32,15,.35) 100%);}
+  body:not(.view-staff) .bu-hero :is(.bu-hero-h,.bu-hero-s,.bu-hero-foot){max-width:calc(100% - 52px);}
+}
 @media(max-width:560px){body:not(.view-staff) .bu-hero-s{flex-direction:column;align-items:flex-start;}body:not(.view-staff) .bu-hero-s i{display:none;}}
 @media(max-width:400px){body:not(.view-staff) .bu-hero{padding-block:16px;padding-inline-start:16px;}body:not(.view-staff) .bu-hero-h{font-size:var(--fs-22,22px);}}
+@media(max-width:374px){
+  body:not(.view-staff) .bu-hero{padding-inline-end:98px;}
+  body:not(.view-staff) .bu-hero>.k-art::after{background-size:auto min(160px,100% - 12px),auto;}
+  body:not(.view-staff) .bu-hero :is(.bu-hero-h,.bu-hero-s,.bu-hero-foot){max-width:none;}
+  body:not(.view-staff) .bu-hero-h{font-size:var(--fs-20,20px);}
+}
 @media(forced-colors:active){.bu-hero{border:1px solid CanvasText;}}
-/* a long name: it keeps to the veiled start of the band and wraps there, clear of the route */
-body:not(.view-staff) .ev-rm10k.sess-card:has(>.sess-band)>.sess-card-kicker .sess-comm-chip.has-ic{max-width:70%;}
-.bu-flow-copy{max-width:66%;}
+/* the list's band is taller for this race: the whole course over the heat, the name under it on the band's red */
+body:not(.view-staff) .ev-rm10k.sess-card:has(>.sess-band){padding-top:134px;}
+body:not(.view-staff) .ev-rm10k.sess-card>.k-art.sess-band,body:not(.view-staff) .ev-rm10k.sess-card:has(>.sess-band)>.sess-card-kicker{height:120px;}
+body:not(.view-staff) .ev-rm10k.sess-card>.k-art.sess-band::after{content:"";position:absolute;inset:0;background:var(--rt-rmb) var(--bu-side) 52px top 10px/min(226px,100% - 90px) auto no-repeat,linear-gradient(0deg,rgba(179,32,15,.96) 0,rgba(179,32,15,.86) 32%,rgba(179,32,15,0) 58%);}
+body:not(.view-staff) .ev-rm10k.sess-card:has(>.sess-band)>.sess-card-kicker{padding-inline-end:16px;}
+body:not(.view-staff) .ev-rm10k.sess-card:has(>.sess-band)>.sess-card-kicker .sess-comm-chip.has-ic{white-space:normal;font-size:var(--fs-17);}
+/* its row on the home, when another race has the large card */
+body:not(.view-staff) .hx-x.ev-rm10k>.k-art::after{background:var(--rt-rmb) var(--bu-side) 58px center/min(150px,100% - 276px) auto no-repeat,linear-gradient(var(--bu-turn),rgba(179,32,15,.94) 0,rgba(179,32,15,.8) 46%,rgba(179,32,15,0) 78%);}
+/* its Details: the course across the top, clear of the close button, and one width for the labels */
+body:not(.view-staff) .ev-info.ev-rm10k>.ev-info-art{height:124px;background:var(--rt-rmb) left 16px center/auto 88px no-repeat,var(--k-art);}
+html[dir="rtl"] body:not(.view-staff) .ev-info.ev-rm10k>.ev-info-art{background-position:right 16px center,center,0 0;}
+@media(min-width:560px){body:not(.view-staff) .ev-info.ev-rm10k>.ev-info-art{background-position:center,center,0 0;}}
+.ev-info.ev-rm10k .ev-info-facts>div{grid-template-columns:104px minmax(0,1fr);}
 /* the ticket: white, the race's warm wash, its inks in the race's orange and charcoal */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-rm10k,body:not(.view-staff) .land-today.tk-th.th-rm10k{
   --night:#fff;--night-2:#FFF6EC;--night-ink:#33312F;--night-ink-2:rgba(51,49,47,.68);--night-line:rgba(197,72,0,.2);--neon:#C54800;
@@ -14302,7 +14370,12 @@ body.view-staff #tab-queue .snt-chip{white-space:nowrap;}
 body.view-staff #walkin-modal .tyl-wi{display:block;font-size:var(--sf-fs-xs);font-weight:600;opacity:.8;}
 body.view-staff :is(#desk-sheet,#cust-modal,#tab-history) :is(.snt-list,.inc-list){list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
 body.view-staff :is(#desk-sheet,#cust-modal,#tab-history) :is(.snt-item,.inc-li){border:1px solid var(--border);border-radius:var(--r-md,var(--sf-r-ctl));padding:8px 10px;}
-body.view-staff :is(#desk-sheet,#cust-modal,#tab-history) :is(.snt-item,.inc-li) .sc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+body.view-staff :is(#desk-sheet,#cust-modal,#tab-history) .snt-item .sc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+body.view-staff #desk-sheet .snt-h{font-size:var(--sf-fs-sm);font-weight:600;}
+body.view-staff #desk-sheet .snt-item.snt-is-done .snt-body{color:var(--muted);}
+body.view-staff .rta-twice{margin-top:10px;}
+body.view-staff .rta-twice ul{margin:4px 0 0;padding-inline-start:18px;}
+body.view-staff :is(#tab-sessions,#new-acct-modal) .n6b-pres{display:inline-flex;align-items:center;gap:4px;color:var(--rsc-pres-ink);font-size:var(--sf-fs-sm);font-weight:500;}
 body.view-staff #desk-sheet .snt-acts{margin-inline-start:auto;display:inline-flex;gap:6px;}
 body.view-staff :is(#desk-sheet,#cust-modal,#tab-history) :is(.snt-body,.inc-note){margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--sf-fs-md);}
 body.view-staff #desk-sheet .snt-none{color:var(--muted);font-size:var(--sf-fs-sm);}
@@ -14315,6 +14388,10 @@ body.view-staff #desk-sheet .inc-k[aria-pressed="true"]{border-color:var(--green
 body.view-staff #desk-sheet .inc-k:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
 body.view-staff #desk-sheet .inc-err{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
 body.view-staff #desk-sheet .inc-err:empty{display:none;}
+body.view-staff #tab-history .inc-st{padding:1px 8px;border-radius:var(--r-pill,999px);font-size:var(--sf-fs-xs);font-weight:600;background:var(--s2);color:var(--muted);}
+body.view-staff #tab-history .inc-st-new{background:rgba(var(--red-rgb),.12);color:var(--red);}
+body.view-staff #tab-history .inc-act{margin-top:6px;font-size:var(--sf-fs-sm);}
+body.view-staff #tab-history .inc-acts{margin-top:8px;}
 body.view-staff #desk-sheet #bmv-figs:empty{display:none;}
 body.view-staff #desk-sheet .bmv-party{display:flex;align-items:center;gap:8px;font-size:var(--sf-fs-sm);font-weight:600;cursor:pointer;min-height:44px;}
 body.view-staff #cust-modal .inc-list{margin-bottom:10px;}
@@ -15397,6 +15474,8 @@ button.vx-chip-btn{min-height:32px;padding:0 10px;border:0;cursor:pointer;font:i
 .vd-chips{flex-basis:100%;}
 .vx-tags{margin-top:4px;}
 .vx-role{font-size:var(--sf-fs-xs);font-weight:500;color:var(--muted);}
+.vx-minor a{color:inherit;}
+.vx-minor{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;}
 .vx-by{font-size:var(--sf-fs-xs);color:var(--muted);}
 .vx-lead{display:inline-flex;align-items:center;gap:4px;padding:1px 8px 1px 6px;border-radius:var(--sf-r-pill,var(--sf-r-pill));font-size:var(--sf-fs-xs);font-weight:600;line-height:1.5;color:var(--vx-lead-ink);background:var(--vx-lead-bg);white-space:nowrap;}
 .vx-lvl,.vx-cert{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:var(--sf-r-xs,var(--sf-r-xs));font-size:var(--sf-fs-xs);font-weight:600;line-height:1.5;color:var(--text);background:var(--sf-chip);box-shadow:inset 0 0 0 1px var(--sf-line2);white-space:nowrap;}
@@ -15455,6 +15534,12 @@ html[data-staff-theme="booth"] body.view-staff #tab-volunteers .rq-more{border-w
 .vm-h{margin:18px 0 6px;font-size:var(--fs-15,14px);font-weight:600;}
 .vm-led{margin-top:6px;}
 .vm-off{opacity:.55;text-decoration:line-through;}
+/* the arrival code to show at the desk, and the time slots of an opportunity (portals-3, portals-6) */
+.vm-arr{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 14px;}
+.vm-arr canvas{width:240px;max-width:100%;height:auto;border-radius:var(--sf-r-ctl);}
+.vm-arr b{font-size:var(--sf-fs-2xl);letter-spacing:.12em;}
+.vsf-slots{display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
+.vsf-slot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end;gap:8px;width:100%;padding:10px;border-radius:var(--sf-r-ctl);background:var(--s1);}
 .vm-inl{display:inline-flex;align-items:center;gap:6px;font-size:var(--sf-fs-sm);}
 .vm-acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
 .vr-hours{width:100%;box-sizing:border-box;min-height:36px;}
@@ -15725,6 +15810,14 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .lr-mk::after{content:"";p
 /* item 16: one row in sight, Call, WhatsApp, Edit and More */
 #cust-modal .n6p-bar{flex-wrap:nowrap;}
 @media (max-width:600px){#cust-modal .n6p-bar .n6p-act,#cust-modal .n6p-bar .sh-more{min-height:44px;}#cust-modal .n6p-bar{gap:4px;}}
+/* the four on one row of a phone: words without their drawings, More as its three dots (its name stays for a screen reader),
+   2026-12-25: "More actions" was drawn over "Edit customer" */
+@media (max-width:600px){
+  #cust-modal .n6p-bar .n6p-act{flex:1 1 auto;min-width:0;justify-content:center;padding-inline:8px;white-space:nowrap;}
+  #cust-modal .n6p-bar .n6p-act>svg,#cust-modal .n6p-bar .n6p-act>.art-ic{display:none;}
+  #cust-modal .n6p-bar .sh-more{flex:none;width:44px;padding-inline:0;position:relative;justify-content:center;text-align:center;}
+  #cust-modal .n6p-bar .sh-more .sh-ml{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+}
 .n6p-stage-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;}
 .n6p-stage{display:inline-block;padding:1px 7px;border:1px solid currentColor;font-size:var(--staff-fs-sm,12px);font-weight:600;line-height:1.5;color:var(--muted);}
 .n6p-st-new{color:var(--blue,#2f6fde);}
@@ -16383,7 +16476,18 @@ html[dir="rtl"] #tab-safety .sfs-row.sfs-hot.sfs-new{box-shadow:inset -3px 0 0 v
 #mk-modal .mk-kv{display:flex;justify-content:space-between;gap:12px;font-size:var(--sf-fs-sm);}
 #mk-modal .mk-kv>span{flex:none;color:var(--muted);}
 #mk-modal .mk-kv>b{min-width:0;font-weight:500;text-align:end;overflow-wrap:anywhere;}
-#mk-modal .mk-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;}
+/* Stolen numbers: the list, and a number beside its photo in the listing's pop-up (store-payments-11) */
+#tab-market .mk-sn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--border);}
+:is(#tab-market,#mk-modal) .mk-sn-m{flex:1 1 200px;min-width:0;overflow-wrap:anywhere;}
+#tab-market .mk-sn .mk-who{justify-self:start;}
+#tab-market .mk-sn-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:end;gap:8px;margin-bottom:12px;}
+#tab-market .mk-v-stolen>.mk-h{margin:14px 0 8px;font-weight:600;}
+#tab-market .mk-v-stolen .form-group{margin:0 0 8px;}
+#tab-market .mk-sn-add .btn-sm{min-height:44px;margin-bottom:8px;}
+#mk-modal .mk-sn-pair{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;}
+#mk-modal .mk-sn-pair img{display:block;width:220px;max-width:100%;border-radius:var(--sf-r-ctl);}
+#mk-modal .mk-sn-pair .mk-acts{margin-top:8px;}
+:is(#tab-market,#mk-modal) .mk-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;}
 #mk-modal .mk-gal{display:flex;flex-direction:column;gap:8px;}
 #mk-modal .mk-gal-main{display:flex;align-items:center;justify-content:center;min-height:120px;border-radius:var(--sf-r-card);background:var(--s1);overflow:hidden;}
 #mk-modal .mk-gal-main img{display:block;max-width:100%;max-height:min(48vh,360px);object-fit:contain;}
@@ -16395,7 +16499,7 @@ html[dir="rtl"] #tab-safety .sfs-row.sfs-hot.sfs-new{box-shadow:inset -3px 0 0 v
 #mk-modal .mk-form{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:var(--sf-r-ctl);background:var(--s1);}
 #mk-modal .form-group{margin:0;}
 #mk-modal :is(select,textarea){width:100%;}
-#mk-modal .mk-bad{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
+:is(#tab-market,#mk-modal) .mk-bad{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
 #mk-modal .mk-msgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
 #mk-modal .mk-msg{max-width:88%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--sf-r-card);background:var(--s1);}
 #mk-modal .mk-msg-seller{align-self:flex-end;background:transparent none;}
@@ -17323,7 +17427,7 @@ body.view-staff #tab-queue .rq-hacts .live-share select{display:none;}
   body.view-staff #tab-queue .filter-bar .filter-row>.sv-bar .sv-lbl{flex:1 1 0;min-width:0;}
   body.view-staff #tab-queue .filter-bar .filter-row>.sv-bar .sv-pick{max-width:none;width:100%;min-width:0;}
   /* Sessions: the saved views fill the row under the search from its start, in the weight of the buttons beside them */
-  body.view-staff #tab-sessions .filter-row>.sv-bar{flex:1 1 0;min-width:0;margin-inline-start:0;}
+  body.view-staff #tab-sessions .filter-row>.sv-bar{flex:1 1 calc(100% - 120px);min-width:0;margin-inline-start:0;} /* beside Filters; Export goes under them */
   body.view-staff #tab-sessions .filter-row>.sv-bar .sv-lbl{flex:1 1 0;min-width:0;}
   body.view-staff #tab-sessions .filter-row>.sv-bar .sv-pick{max-width:none;width:100%;min-width:0;font-weight:500;}
   /* the night's figures: Owing beside Not arrived (it sat off the screen's edge), the rest a swipe away, the edge faded */

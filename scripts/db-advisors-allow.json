@@ -1,0 +1,6 @@
+{
+  "about": "Advisor errors that are intended (scripts/db-advisors.mjs): the finding's cache_key and why.",
+  "accepted": {
+    "security_definer_view_public_queue_public": "the public list without names or phones: it reads queue_entries past its row security on purpose, and that table itself is closed to riders"
+  }
+}

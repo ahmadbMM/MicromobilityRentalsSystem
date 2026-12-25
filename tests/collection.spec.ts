@@ -71,7 +71,7 @@ test.describe('@staff:bookings collection areas', () => {
     const calls = await boot(page);
     await goCollect(page);
     // Road, Mountain and the Kids rider: not the bike owner, the late one or the one handed
-    await expect(page.locator('#tab-queue .q-views .filter-pill', { hasText: 'Collection' })).toHaveText('Collection 3');
+    await expect(page.locator('#tab-queue .q-views .filter-pill', { hasText: 'Collection' })).toHaveText('Collection 3 19 min'); // and the longest wait (staff-ops-6)
     await expect(page.locator('#co-host .co-list').first().locator('.co-row')).toHaveCount(3);
     await expect(coRow(page, 'Road Rider')).toContainText('182 cm · Road · L');
     await expect(coRow(page, 'Hill Rider')).toContainText('Mountain · S');

@@ -332,6 +332,17 @@ test.describe('@staff:lockers f2', () => {
     expect((seen.filter((c) => c.name === 'staff_locker_paid').pop()!.body.p_links as { l: string }[]).map((l) => l.l)).toEqual(['x1']);
   });
 
+  test('a fee whose sale was voided or refunded is due again with the key; one that stands, or that cannot be found, is not', async ({ page }) => {
+    await at(page, '20:40');
+    const sale = (id: string, x: object) => ({ id, name: 'Locker', category: 'Other', qty: 1, price: 20, pay: 'paid', receipt_id: id, created_at: '2026-11-10T10:00:00Z', session_id: 's9', ...x });
+    await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers,
+      locker_rentals: ['void', 'refund', 'stands', 'lost'].map((k) => rent(k, { name: 'Walk Up', pay: 'desk', created_by: 'Spec Staff', till_lines: [`x-${k}`] })),
+      cashier_sales: [sale('x-void', { voided_at: '2026-11-10T11:00:00Z' }), sale('x-refund', { pay: 'refunded', refunded_at: '2026-11-10T11:00:00Z' }), sale('x-stands', {})] });
+    await up(page);
+    await page.evaluate(`_lkLoad(true,'${TODAY}')`);
+    await expect.poll(() => page.evaluate(`_lkRows('${TODAY}').map(r=>[r.id,_lkTillDue(r)])`)).toEqual([['void', true], ['refund', true], ['stands', false], ['lost', false]]);
+  });
+
   test('a fee another desk took with the key leaves this desk\'s cart, said, before anything is recorded', async ({ page }) => {
     await at(page, '20:40');
     const R = rent('R1', { customer_id: 'c1', name: 'Rana Rider', locker_id: 'L1', created_by: 'Spec Staff' });

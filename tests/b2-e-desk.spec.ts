@@ -297,7 +297,7 @@ test.describe('@staff:bookings b2-e the bike picker, the pay pill and the outbox
   test('a premium bike\'s deposit is asked in the drawer, the bike already in its field', async ({ page }) => {
     await boot(page, {
       sessions: [jcc('j1', TODAY)], queue_entries: [bk('w1', 'j1', TODAY, 1, { type_preference: 'Road Carbon', price: 250 })], bikes: [bike(1)],
-      staff_options: [{ key: 'biz', items: { deposits: { 'Road Carbon': 500 } } }],
+      staff_options: [{ key: 'biz', items: { deposits: { 'Road Carbon': 500 } } }], deposits: [],
     });
     await page.waitForFunction(`_depOn()`);
     const calls = rpcs(page);

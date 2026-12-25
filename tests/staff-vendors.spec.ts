@@ -41,7 +41,7 @@ async function open(page: Page, fixtures: Record<string, unknown> = {}) {
   const calls: Call[] = [];
   page.on('request', (r) => {
     const m = r.url().match(/\/rest\/v1\/rpc\/(staff_vendor_\w+)/);
-    if (m && r.method() === 'POST') calls.push({ fn: m[1], body: r.postDataJSON() });
+    if (m && m[1] !== 'staff_vendor_checkins' && r.method() === 'POST') calls.push({ fn: m[1], body: r.postDataJSON() });
   });
   await page.goto('/');
   await waitForSb(page);
@@ -573,5 +573,67 @@ test.describe('@staff:vendors Vendors: tell the venue, late cancels, roles', () 
     // A stop staff typed by hand has no offer line.
     const plain = await html('en', { ...ride, breakfast_name_ar: null, breakfast_offer_en: null, breakfast_offer_ar: null });
     expect(plain).not.toContain('cmy-bf-offer');
+  });
+});
+
+// The portal's newer half (portals-9 to portals-11, migration 20261226130000).
+test.describe('@staff:vendors Vendors, riders coming, our reply and the licence', () => {
+  const v26 = [venue({ licence_expires: ksa(12), cr_number: '1010101010' }), venue({ id: 2, name: 'Corniche Kitchen', kind: 'restaurant', tier_id: 'recurring', contact_phone: '', licence_expires: ksa(-1), cr_number: null })];
+  const chk = { '2099-05-09': { in: 7, riders: 55 }, '2099-05-02': { in: 0, riders: 12 } };
+
+  test('more riders than seats is said on the booking, a venue with room says nothing', async ({ page }) => {
+    await open(page, { vendor_venues: v26, 'rpc:staff_vendor_checkins': chk });
+    await toMay(page);
+    await panel(page).locator('.vendor-day[data-vendor-day="2099-05-09"]').click();
+    await expect(dialog(page).locator('.vendor-bk[data-vendor-bk="12"] .vendor-warn')).toHaveText('55 riders are coming, 40 seats');
+    await page.evaluate(`_vendorDlgClose();_vendorDayOpen('2099-05-02')`);
+    await expect(dialog(page).locator('.vendor-bk')).toHaveCount(2);
+    await expect(dialog(page).locator('.vendor-warn')).toHaveCount(0);
+  });
+
+  test('the three answers, the checked-in count and one reply the venue reads', async ({ page }) => {
+    const fb = fbFix.vendor_feedback.map((f, i) => ({ ...f, arrived_ok: i ? null : true, size_ok: i ? null : false, host_again: null, staff_reply: '', staff_reply_at: null }));
+    const calls = await open(page, { ...fbFix, vendor_feedback: fb, 'rpc:staff_vendor_checkins': chk, 'rpc:staff_vendor_feedback_reply': { ok: true, staff_reply: 'Thank you', staff_reply_at: '2099-05-10T09:00:00Z' } });
+    await panel(page).locator('[data-vendor-view="feedback"]').click();
+    const c = panel(page).locator('.vendor-fb[data-vendor-fb="12"]');
+    await expect(c.locator('.vendor-fb-q')).toHaveText(['Arrived in the expected window Yes', 'Group size as told No']);
+    await expect(c.locator('.vendor-fb-in')).toHaveText('7 checked in');
+    await c.getByLabel('Our reply').fill('Thank you');
+    await c.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => calls.filter((x) => x.fn === 'staff_vendor_feedback_reply').map((x) => x.body)).toEqual([{ p_booking: 12, p_reply: 'Thank you' }]);
+    await expect(c.getByLabel('Our reply')).toHaveValue('Thank you');
+  });
+
+  test('the licence and the CR number: said on the row from 30 days before, saved from the venue', async ({ page }) => {
+    const calls = await open(page, { vendor_venues: v26, 'rpc:staff_vendor_venue_save': 1 });
+    await panel(page).locator('[data-vendor-view="venues"]').click();
+    const row = panel(page).locator('.vendor-ven[data-vendor-ven="1"]');
+    await expect(row.locator('.vendor-warn')).toHaveText('Days until the licence expires: 12');
+    await expect(row).toContainText('1010101010');
+    await expect(panel(page).locator('.vendor-ven[data-vendor-ven="2"] .vendor-warn')).toHaveText('The licence has expired');
+    await row.locator('.vendor-ven-open').click();
+    await dialog(page).locator('#vendor-v-cr_number').fill('123');
+    await dialog(page).locator('.vendor-ven-save').click();
+    await expect(dialog(page)).toContainText('The CR number has 10 digits.');
+    expect(calls.filter((x) => x.fn === 'staff_vendor_venue_save')).toHaveLength(0);
+    await dialog(page).locator('#vendor-v-cr_number').fill('2020202020');
+    await dialog(page).locator('#vendor-v-licence_expires').fill('2099-12-31');
+    await dialog(page).locator('.vendor-ven-save').click();
+    await expect.poll(() => calls.filter((x) => x.fn === 'staff_vendor_venue_save').length).toBe(1);
+    expect(calls.find((x) => x.fn === 'staff_vendor_venue_save')!.body.p).toMatchObject({ id: 1, cr_number: '2020202020', licence_expires: '2099-12-31' });
+    await expect(row.locator('.vendor-warn')).toHaveCount(0);
+  });
+
+  test('a database before the migration: the feedback still reads, and none of the new fields show', async ({ page }) => {
+    await page.route(/\/rest\/v1\/vendor_feedback\?.*arrived_ok/, (r) => r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42703', message: 'column vendor_feedback.arrived_ok does not exist' }) }));
+    await open(page, fbFix);
+    await page.route(/\/rest\/v1\/vendor_feedback\?.*arrived_ok/, (r) => r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42703', message: 'column vendor_feedback.arrived_ok does not exist' }) }));
+    await page.evaluate(`_vendorLoad()`);
+    await panel(page).locator('[data-vendor-view="feedback"]').click();
+    await expect(panel(page).locator('.vendor-fb')).toHaveCount(3);
+    await expect(panel(page).locator('.vendor-fb-q,.vendor-re,.vendor-fb-in')).toHaveCount(0);
+    await page.evaluate(`_vendorVenOpen(1)`);
+    await expect(dialog(page).locator('#vendor-v-seats')).toBeVisible();
+    await expect(dialog(page).locator('#vendor-v-cr_number')).toHaveCount(0);
   });
 });

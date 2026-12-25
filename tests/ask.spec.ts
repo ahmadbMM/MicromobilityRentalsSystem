@@ -856,6 +856,25 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     expect(reads).toBe(n + 1);
   });
 
+  test('the results are read again only on a change, where the database covers the page too', async ({ page }) => {
+    test.slow();
+    let live: Row = { n: 15, max: 120, p: '7:1' }, lives = 0, reads = 0;
+    await staff(page);
+    page.on('request', (q) => { if (/\/rpc\/staff_ask_page$/.test(q.url())) reads++; });
+    await page.route(/\/rest\/v1\/rpc\/staff_ask_live$/, (r) => { lives++; return r.fulfill(json(live)); });
+    await openPage(page, 1, 'results');
+    await expect.poll(() => lives, { timeout: 30_000, intervals: [1000] }).toBeGreaterThanOrEqual(1);
+    await expect.poll(() => page.evaluate('!_ask().cur.dBusy')).toBe(true);
+    const n = reads, l = lives;
+    await expect.poll(() => lives, { timeout: 30_000, intervals: [1000] }).toBeGreaterThanOrEqual(l + 2);
+    expect(reads).toBe(n);
+    live = { ...live, p: '8:1' }; // a question edited at another desk
+    await expect.poll(() => reads, { timeout: 25_000, intervals: [1000] }).toBe(n + 1);
+    await page.evaluate(`S._askNoLiveP=false`);
+    live = { n: 16, max: 121 }; // a database that does not cover the page: read as before
+    await expect.poll(() => reads, { timeout: 45_000, intervals: [1000] }).toBeGreaterThanOrEqual(n + 3);
+  });
+
   test('the window is entered in Saudi time and must close after it opens; Delete page asks first', async ({ page }) => {
     await staff(page);
     const sent = writes(page, /\/rest\/v1\/(ask_pages|ask_questions)$/);

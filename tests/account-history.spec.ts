@@ -66,7 +66,7 @@ test('the Accounts row shows what is coming up and opens it over the rider\'s pa
 
   await expect(modal(page).locator('#ah-title')).toHaveText('Lina Haddad');
   await expect(modal(page).locator('.modal-sub')).toContainText('lina.haddad@gmail.com');
-  await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 2', 'History 3', 'Customer activity']);
+  await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 2', 'History 3', 'Customer activity', 'Seen by']);
   await expect(modal(page).locator('.ah-kpi-v')).toHaveText(['1', '1', '1', 'SAR 115']); // done, no-show, cancelled, paid
 
   // Today: out on a bike now.
@@ -112,12 +112,12 @@ test('an open history follows the data, and leaves itself alone when nothing of 
   await staff(page);
   await page.locator('.am-row[data-cust="c1"] .rq-more').click();
   await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' }).click();
-  await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 2', 'History 3', 'Customer activity']);
+  await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 2', 'History 3', 'Customer activity', 'Seen by']);
   expect(await page.evaluate(`(()=>{const b=document.querySelector('#cust-modal .ah-box');
     S.queue=S.queue.map(e=>e.id==='x1'?{...e,status:'cancelled'}:e);_renderStaffTab();
     return b===document.querySelector('#cust-modal .ah-box');})()`)).toBe(true);
   await page.evaluate(`S.queue=S.queue.map(e=>e.id==='u3'?{...e,status:'cancelled',cancelledBy:'staff'}:e);_renderStaffTab()`);
-  await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 1', 'History 4', 'Customer activity']);
+  await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 1', 'History 4', 'Customer activity', 'Seen by']);
   await expect(modal(page).locator('.ah-kpi-v').nth(2)).toHaveText('2');
 });
 
@@ -151,7 +151,7 @@ test('rides older than the device holds come in one small read, for this rider o
   });
   await page.locator('.am-row[data-cust="c1"] .rq-more').click();
   await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Bookings & history' }).click();
-  await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 2', 'History 4', 'Customer activity']);
+  await expect(modal(page).locator('.ah-sec')).toHaveText(['Current bookings 1', 'Future bookings 2', 'History 4', 'Customer activity', 'Seen by']);
   await expect(cards(page).last()).toContainText('#11');
   await expect(modal(page)).not.toContainText('Someone Else');
   expect(reads).toHaveLength(1);

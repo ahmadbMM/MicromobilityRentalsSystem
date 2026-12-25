@@ -32,7 +32,8 @@ async function open(page: Page, fixtures: Fixtures = {}) {
 }
 
 test.describe('@bh14 s14 workshop and riders', () => {
-  // The estimate is what the visitor's page sent, so it is no price to add to either (full review 2026-12-22, sql07-2).
+  // The estimate is what the visitor's page sent, so it is no price to add to (full review 2026-12-22, sql07-2), and it does
+  // not cover a part from stock: Ready starts empty then, where it else starts from the estimate (the user, 2026-12-25).
   test('a part on a job with no final price writes no price, and Ready asks for one', async ({ page }) => {
     const calls = await open(page, { 'rpc:staff_inventory_move': { ok: true, qty: 3, move_id: 12 } });
     await page.locator('.ws-row[data-ws-id="42"]').getByRole('button', { name: 'Add part' }).click();

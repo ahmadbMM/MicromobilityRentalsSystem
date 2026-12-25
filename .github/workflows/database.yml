@@ -1,0 +1,100 @@
+# The database's own checks, when a migration changes and once a week. Nothing here deploys and no deploy waits for it: a red
+# run says a migration wants a look. The static checks that do stop a push (npm run check:migrations, check:functions) are in lint.
+#   lint-sql:  squawk on the files the push adds: a statement that would hold bookings behind a table lock. Warnings only;
+#   replay:    the baseline and every newer migration on an empty Postgres (scripts/db-replay.sh). Waits quietly until
+#              supabase/baseline/ is committed (supabase/migrations/README.md);
+#   advisors:  Supabase's security and performance advisors on the staging database. Waits quietly for the repository secret
+#              STAGING_DB_URL (OPERATIONS-TODO.md, section 6).
+name: Database
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', 'scripts/db-*', '.github/workflows/database.yml']
+  pull_request:
+    paths: ['supabase/**', 'scripts/db-*', '.github/workflows/database.yml']
+  schedule:
+    - cron: '41 1 * * 0' # Sunday 04:41 Saudi time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lint-sql:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - name: squawk on the added migrations (warnings only)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mapfile -t files < <(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'supabase/migrations/*.sql' || true)
+          [ "${#files[@]}" -gt 0 ] || { echo 'no new migration'; exit 0; }
+          curl -sSfL --max-time 60 -o "$RUNNER_TEMP/squawk" https://github.com/sbdchd/squawk/releases/download/v2.75.0/squawk-linux-x64
+          echo "def514307e277cb4cd3a9de2c5c7b8eb1b600d02466afe45266b55737a2d6cc0  $RUNNER_TEMP/squawk" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/squawk"
+          # Left out: what the migrations do on purpose (their own begin/commit, a dropped and remade function or check, int columns).
+          "$RUNNER_TEMP/squawk" --assume-in-transaction --pg-version=17 --reporter=json \
+            --exclude=transaction-nesting,require-statement-timeout,ban-drop-function,ban-drop-constraint,prefer-bigint-over-int,prefer-bigint-over-smallint,prefer-identity \
+            "${files[@]}" > "$RUNNER_TEMP/squawk.json" || true
+          jq -r '.[] | "::warning file=\(.file),line=\(.line)::\(.rule_name): \(.message | gsub("[\r\n]+"; " ") | .[0:300])"' "$RUNNER_TEMP/squawk.json"
+          echo "${#files[@]} new migration(s), $(jq length "$RUNNER_TEMP/squawk.json") warning(s)"
+
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: have
+        name: Is there a baseline?
+        run: |
+          if [ -s supabase/baseline/schema.sql ] && [ -s supabase/baseline/applied.txt ]; then echo 'baseline=true' >> "$GITHUB_OUTPUT"
+          else echo 'No supabase/baseline yet: nothing to replay on.'; fi
+      - if: steps.have.outputs.baseline == 'true'
+        name: The baseline and every newer migration on an empty Postgres
+        env:
+          DB_URL: postgres://supabase_admin:postgres@127.0.0.1:5432/postgres
+        run: |
+          # Supabase's own Postgres 17 image (17.6.1.178), by digest; the password is this throwaway database's.
+          docker run -d --name pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=postgres \
+            supabase/postgres@sha256:c282d393ae56fd165b7ada2ddbac55e582a601b86f3840aa2bbc112e43d3a570 > /dev/null
+          for n in $(seq 1 60); do
+            # twice in a row: the image restarts itself once while it sets up
+            if psql "$DB_URL" -c 'select 1' > /dev/null 2>&1 && sleep 3 && psql "$DB_URL" -c 'select 1' > /dev/null 2>&1; then break; fi
+            [ "$n" = 60 ] && { docker logs --tail 30 pg 2>&1 | cut -c1-300; exit 1; }
+            sleep 2
+          done
+          scripts/db-replay.sh
+      - if: steps.have.outputs.baseline == 'true'
+        name: The advisors on what came out
+        env:
+          DB_URL: postgres://supabase_admin:postgres@127.0.0.1:5432/postgres
+        run: node scripts/db-advisors.mjs
+
+  advisors:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Security and performance advisors on the staging database
+        env:
+          DB_URL: ${{ secrets.STAGING_DB_URL }}
+        run: |
+          [ -n "$DB_URL" ] || { echo 'No STAGING_DB_URL secret: skipped (OPERATIONS-TODO.md, section 6).'; exit 0; }
+          node scripts/db-advisors.mjs

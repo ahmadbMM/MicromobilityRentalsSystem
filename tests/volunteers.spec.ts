@@ -318,14 +318,13 @@ test.describe('@staff:volunteers The Volunteers section', () => {
     await page.evaluate(`isAdmin=()=>false;S._myCaps={can_export:false};renderVolunteers()`); // an account that is not an admin, its export right off
     await page.locator('#tab-volunteers .vx-hacts .rq-more').first().click();
     await expect(page.getByRole('menuitem', { name: 'Copy numbers' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'Export' })).toHaveCount(0);
     await page.keyboard.press('Escape');
+    await expect(page.locator('#vm-bar').getByRole('button', { name: 'Export CSV' })).toHaveCount(0); // the toolbar's, as on every list
     await page.evaluate(`_vmExport();_vbOpen('${SID}')`);
     await expect(page.locator('.toast, #toast-container').first()).toContainText('cannot export');
     await expect(page.locator('#vb-count')).toHaveCount(0);
     await page.evaluate(`S._myCaps={can_export:true};renderVolunteers()`);
-    await page.locator('#tab-volunteers .vx-hacts .rq-more').first().click();
-    await expect(page.getByRole('menuitem', { name: 'Export' })).toBeVisible();
+    await expect(page.locator('#vm-bar').getByRole('button', { name: 'Export CSV' })).toBeVisible();
   });
 
   // ── the 2026-11-06 staff review (migration 20261107130000) ──

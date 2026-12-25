@@ -1,12 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
-import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows } from './helpers/supabase';
+import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows, serverHas } from './helpers/supabase';
 
 // Riyadh Marathon Build Up Race - Jeddah (the user, 2026-12-24): the Saudi Sports for All Federation's 10 km race at
 // Jeddah Promenade, a date inside MicroMobility Experiences for community members (ride_kind rm10k, id suffix -rm).
 // It runs on the runs' machinery with every detail shown, as the Defe run; one step of the flow asks whether the
 // runner registered on the race's official page (No shows the way there and the booking still goes on; the pop-up
-// asks again on a later visit until Yes); the race pack's place and time are told; the breakfast spot is held until
-// staff tap Show now (reveal_at 'infinity'); finishing it earns the 10K medal.
+// asks again on a later visit until Yes); where and when the race bib and the kit are collected is told, on the ticket and
+// on the home's booking card too (the user, 2026-12-25); the breakfast spot is held until staff tap Show now (reveal_at
+// 'infinity'); finishing it earns the 10K medal. Its drawing is the race's own course, never turned round for Arabic.
 
 const RM = '2099-12-26-rm';
 const RACE_URL = 'https://in.njuko.com/riyadh-marathon-build-up-race---jeddah1796654514941?currentPage=select-competition';
@@ -66,7 +68,7 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     await expect(c).toContainText('Community members');
     // the race's drawing as the band across the card's top
     await expect(c.locator('.k-art.sess-band')).toHaveCount(1);
-    expect(await c.locator('.k-art.sess-band').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('FF5E00');
+    expect(await c.locator('.k-art.sess-band').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('rgb(255, 94, 0)');
     // held until staff show it: no breakfast line and no "announced at" line
     await expect(c.locator('.sess-card-bf')).toHaveCount(0);
     expect(await page.evaluate(`_revealManual(_sessGet('${RM}'))`)).toBe(true);
@@ -115,7 +117,7 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     await expect(page.locator('#bu-hero')).toBeVisible();
     expect(await elsewhere(page)).toEqual({ up: 0, row: 0, fy: 0 });
     await page.locator('#land-events > .bu-land > .hx-i').click();
-    await expect(page.locator('#bike-info-modal')).toContainText('Kit collection');
+    await expect(page.locator('#bike-info-modal')).toContainText('Bib and kit collection');
     await expect(page.locator('#bike-info-modal')).toContainText('Official registration page');
     // a second race date is not on the card, so the lists still say it
     const RM2 = '2099-12-30-rm';
@@ -176,15 +178,16 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     expect(await elsewhere(page)).toEqual({ up: 0, row: 0, fy: 0 });
   });
 
-  test('the runner step: 10 km, where the race pack is collected, every detail filled in', async ({ page }) => {
+  test('the runner step: 10 km, where the bib and the kit are collected, every detail filled in', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-20T12:00:00+03:00') });
     await custBoot(page);
     await openRace(page);
     // the race's look from the runner step on
     await expect(page.locator('body')).toHaveClass(/\bbu-skin\b/);
     await expect(page.locator('#tab-register .bu-flow-head')).toContainText('Riyadh Marathon Build Up Race');
     const when = page.locator('#tab-register .defe-when.bu-when');
-    await expect(when).toContainText('Kit collection');
-    await expect(when).toContainText('Race Village, Jeddah Promenade · Fri 25 Dec · 2–10 PM');
+    await expect(when.locator('.bu-bib-k')).toHaveText('Bib and kit collection');
+    await expect(when.locator('.bu-bib-l')).toHaveText(['Fri 25 Dec · 2–10 PM', 'Race Village, Jeddah Promenade']);
     await expect(when.locator('a')).toHaveAttribute('href', MAP_URL);
     await expect(when).toContainText('Jeddah Promenade · Sat 26 Dec · waves from 6:00 to 6:40 AM');
     // one distance, no choice
@@ -278,8 +281,9 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     await expect(q.locator('.defe-reg-link')).toHaveAttribute('href', RACE_URL);
     await page.keyboard.press('Escape');
     await expect(q).toBeVisible();
-    // the ticket carries where and when the race pack is collected
+    // the ticket carries where and when the bib and the kit are collected
     const tk = page.locator('#tab-myrides .ticket-card').first();
+    await expect(tk.locator('.defe-when.bu-when')).toContainText('Bib and kit collection');
     await expect(tk.locator('.defe-when.bu-when')).toContainText('Race Village, Jeddah Promenade');
     await expect(tk).toContainText('Runner number');
     await q.getByRole('button', { name: 'Yes' }).click();
@@ -300,12 +304,107 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     expect(await page.evaluate(`_buUnderAge({birth_date:'2082-12-27'},_sessGet('${RM}'))`)).toBe(true);
   });
 
-  test('Details: 10 km, the race pack, the way to register, and no breakfast spot while it is held', async ({ page }) => {
+  // the race on its real day, read the evening before: "in the build up race booking card add bib collection point and time"
+  // (the user, 2026-12-25)
+  const REAL = '2026-12-26-rm';
+  const realRace = () => race({ id: REAL, session_date: '2026-12-26' });
+  const realPlace = (x: Record<string, unknown> = {}) => booked({ session_id: REAL, session_date: '2026-12-26', registered_at: '2026-12-24T20:10:00Z', race_reg: 'yes', ...x });
+  async function realBoot(page: Page, at: string, place: Record<string, unknown> | null = realPlace()) {
+    await page.clock.install({ time: new Date(at) });
+    await custBoot(page, { sessions: [realRace()], queue_entries: place ? [place] : [], 'rpc:my_bookings': place ? [place] : [] });
+  }
+
+  test('the booking card says where and when the bib is collected: the ticket, and the home’s until it closes', async ({ page }) => {
+    await realBoot(page, '2026-12-25T07:00:00+03:00');
+    // the home's booking card: one button, so words alone
+    const today = page.locator('#land-events .land-today'), bib = today.locator('.land-today-bib');
+    await expect(bib.locator('.bu-bib-k')).toHaveText('Bib and kit collection');
+    await expect(bib.locator('.bu-bib-l')).toHaveText(['Today · Fri 25 Dec · 2–10 PM', 'Race Village, Jeddah Promenade']);
+    await expect(today.locator('a')).toHaveCount(0);
+    // the ticket: the same, with the map
+    await page.evaluate(`setCustTab('myrides')`);
+    const when = page.locator('#tab-myrides .ticket-card .defe-when.bu-when');
+    await expect(when.locator('.bu-bib-k')).toHaveText('Bib and kit collection');
+    await expect(when.locator('.bu-bib-l')).toHaveText(['Today · Fri 25 Dec · 2–10 PM', 'Race Village, Jeddah Promenade']);
+    const map = when.locator('a.bu-bib-map');
+    await expect(map).toHaveAttribute('href', MAP_URL);
+    await expect(map).toHaveAttribute('target', '_blank');
+    // at a phone's width: Map a full tap beside the label, the two lines under it, nothing cut
+    await page.setViewportSize({ width: 320, height: 700 });
+    const [m, k, l, box] = await Promise.all([map.boundingBox(), when.locator('.bu-bib-k').boundingBox(), when.locator('.bu-bib-l').first().boundingBox(), when.boundingBox()]);
+    expect(m && m.height >= 44 && m.width >= 44).toBeTruthy();
+    expect(m && k && l && box && k.x + k.width <= m.x + 0.5 && l.y >= m.y + m.height - 0.5 && m.x + m.width <= box.x + box.width + 0.5).toBeTruthy();
+    // staff's Booking card is a picture: the same words, nothing to press
+    const pic = await page.evaluate(`renderBookingTicket(getQueue().filter(e=>e.sessionId==='${REAL}'),{card:true,hideActions:true})`);
+    expect(pic).toContain('Race Village, Jeddah Promenade');
+    expect(pic).not.toContain('bu-bib-map');
+    // closed at 10 PM: the home left open says it no longer, nor does one drawn again; the ticket still does
+    await page.evaluate('goLanding()');
+    await expect(bib).toHaveCount(1);
+    await page.clock.setFixedTime(new Date('2026-12-25T22:00:00+03:00'));
+    await page.evaluate('_cdTick()');
+    await expect(bib).toHaveCount(0);
+    await page.evaluate('goLanding()');
+    await expect(today).toBeVisible();
+    await expect(bib).toHaveCount(0);
+    await page.evaluate(`setCustTab('myrides')`);
+    await expect(when.locator('.bu-bib-l').first()).toHaveText('Today · Fri 25 Dec · 2–10 PM');
+  });
+
+  test('the bib’s place, date and hours are three parts, with a label, in every language', async ({ page }) => {
     await custBoot(page);
-    const facts = () => page.evaluate(`_infoFacts(_sessGet('${RM}')).map(r=>r[0]+': '+String(r[1]).replace(/<[^>]+>/g,'')).join(' | ')`);
+    const now = () => page.evaluate(`({k:t('buKitLabel'),v:t('buKitTxt')})`) as Promise<{ k: string; v: string }>;
+    const said: Record<string, { k: string; v: string }> = { en: await now() };
+    await page.evaluate(`setLang('ar')`); // Arabic comes in its own pack
+    await expect.poll(async () => (await now()).k).toBe('استلام رقم السباق والعُدّة');
+    said.ar = await now();
+    for (const l of ['fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']) {
+      const p = JSON.parse(readFileSync(`i18n/${l}.json`, 'utf8'));
+      said[l] = { k: p.buKitLabel, v: p.buKitTxt };
+    }
+    for (const [l, { k, v }] of Object.entries(said)) {
+      expect(k && k.trim(), l).toBeTruthy();
+      const parts = v.split(' · ');
+      expect(parts.length, `${l}: ${v}`).toBe(3);
+      expect(parts[1], l).toContain('25');
+      expect(parts[2], l).toMatch(/\d/);
+    }
+  });
+
+  test('the race’s drawing is its own course, whole, and never turned round for Arabic', async ({ page }) => {
+    // the organiser's map as one line, in steps of 7.4 m: the race's 10.3 km less the 1.8 km home by the street it came down
+    const css = readFileSync('styles.css', 'utf8');
+    const svg = decodeURIComponent(/--rt-rmb-n:url\("data:image\/svg\+xml,([^"]*)"\)/.exec(css)![1]);
+    const [vx, vy, vw, vh] = /viewBox='([^']*)'/.exec(svg)![1].split(' ').map(Number);
+    const n = /<path d='M([^']*)'/.exec(svg)![1].match(/-?\d+/g)!.map(Number);
+    const pts = [[n[0], n[1]]];
+    for (let i = 2; i < n.length; i += 2) pts.push([pts[pts.length - 1][0] + n[i], pts[pts.length - 1][1] + n[i + 1]]);
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    expect(Math.min(...xs) - vx >= 5.5 && Math.min(...ys) - vy >= 5.5 && vx + vw - Math.max(...xs) >= 5.5 && vy + vh - Math.max(...ys) >= 5.5).toBe(true); // the stroke is never cut
+    const km = pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) * 4 * 1.862 / 1000;
+    expect(Math.abs(km - 8.5), `${km} km`).toBeLessThan(0.3);
+    // the same line on the home's card, the list and the flow, in both directions
+    const route = (sel: string) => page.locator(sel).first().evaluate((el) => ({ line: getComputedStyle(el, '::after').backgroundImage.includes('M76 138l-2 54'), turned: getComputedStyle(el).transform }));
+    for (const lang of ['en', 'ar']) {
+      await custBoot(page);
+      await page.evaluate(`setLang('${lang}')`);
+      await expect(page.locator('#bu-hero')).toBeVisible();
+      expect(await route('#bu-hero > .k-art'), lang).toEqual({ line: true, turned: 'none' });
+      await openRace(page);
+      expect(await route('#tab-register .bu-flow-head > .k-art'), lang).toEqual({ line: true, turned: 'none' });
+      await page.locator('#tab-register .mm-reg-foot .btn-secondary').click(); // back to the dates
+      await expect(card(page)).toBeVisible();
+      expect(await route('#tab-register .sess-card.ev-rm10k > .k-art.sess-band'), lang).toEqual({ line: true, turned: 'none' });
+    }
+  });
+
+  test('Details: 10 km, the bib and the kit, the way to register, and no breakfast spot while it is held', async ({ page }) => {
+    await custBoot(page);
+    const facts = () => page.evaluate(`_infoFacts(_sessGet('${RM}')).map(r=>r[0]+': '+String(r[1]).replace(/<br>/g,' / ').replace(/<[^>]+>/g,'')).join(' | ')`);
     const held = await facts();
     expect(held).toContain('Distance: 10 km');
-    expect(held).toContain('Kit collection: Race Village, Jeddah Promenade · Fri 25 Dec · 2–10 PM');
+    expect(held).toContain('Bib and kit collection: Race Village, Jeddah Promenade / Fri 25 Dec · 2–10 PM');
+    expect(held).toContain('/ Gathering 5:30 AM · Start 6 AM');
     expect(held).toContain('Race registration: Official registration page');
     expect(held).toContain('Community members, 17 and over');
     expect(held).not.toContain('Eataly');
@@ -336,11 +435,12 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     expect(await page.evaluate(`t('bdgRmBuildup')+' / '+t('bdgRmBuildupD')`)).toBe('Build Up 10K / Finish the Riyadh Marathon Build Up Race.');
   });
 
-  test('Arabic says the race, the step and the race pack in its own words', async ({ page }) => {
+  test('Arabic says the race, the step and the bib and kit in its own words', async ({ page }) => {
     await custBoot(page);
     await page.evaluate(`setLang('ar')`);
     await expect.poll(() => page.evaluate(`t('evBuName')`)).toBe('السباق التحضيري لماراثون الرياض');
     expect(await page.evaluate(`t('buRegQ')`)).toBe('هل سجّلت في السباق عبر صفحته الرسمية؟');
+    expect(await page.evaluate(`t('buKitLabel')`)).toBe('استلام رقم السباق والعُدّة');
     expect(await page.evaluate(`t('buKitTxt')`)).toContain('قرية السباق، بروميناد جدة');
     expect(await page.evaluate(`_venueName(_sessGet('${RM}'))`)).toBe('بروميناد جدة');
   });
@@ -413,6 +513,7 @@ test.describe('@staff:sessions Riyadh Marathon Build Up Race', () => {
   test('the editor can hold a shown stop again, and a typed time takes the hold’s place', async ({ page }) => {
     await staff(page, [heldRace()]);
     const patches = writes(page, 'PATCH');
+    await serverHas(page, 'sessions', [{ ...heldRace(), reveal_at: null }]);
     await page.evaluate(`S.sessions=S.sessions.map(s=>({...s,reveal_at:null}));setStaffTab('sessions');startEditSession('${RM}')`);
     await expect(page.locator('#es-reveal-man')).toHaveAttribute('aria-pressed', 'false');
     await page.locator('#es-reveal-man').click();
@@ -423,6 +524,7 @@ test.describe('@staff:sessions Riyadh Marathon Build Up Race', () => {
     await expect(page.locator('#es-reveal')).toHaveCount(0);
     // held, then a time instead: Show now in the editor takes the hold off, a time is typed
     patches.length = 0;
+    await serverHas(page, 'sessions', [heldRace()]);
     await page.evaluate(`S.sessions=S.sessions.map(s=>({...s,reveal_at:'infinity'}));startEditSession('${RM}')`);
     await page.locator('#es-reveal-clr').click();
     await expect(page.locator('#es-reveal-man')).toHaveAttribute('aria-pressed', 'false');
@@ -443,12 +545,20 @@ test.describe('@staff:sessions Riyadh Marathon Build Up Race', () => {
     await expect(tq.locator('.queue-table tbody .run-km-chip').first()).toHaveText('10 km');
   });
 
-  test('the announcement names the race pack and the race’s own page', async ({ page }) => {
+  test('the announcement names the bib and kit collection and the race’s own page, after the booking link', async ({ page }) => {
     await staff(page, [heldRace()]);
     await page.evaluate(`_annDef('wk_head','en')`); // the built-in texts come with the announce part
     await expect.poll(() => page.evaluate(`String(_annDef('ann_rm10k','en'))`)).toContain('Race Village, Jeddah Promenade');
-    expect(await page.evaluate(`String(_annDef('ann_rm10k','en'))`)).toContain(RACE_URL);
-    expect(await page.evaluate(`String(_annDef('ann_rm10k','ar'))`)).toContain('قرية السباق');
+    const [en, ar] = await page.evaluate(`['en','ar'].map(l=>String(_annDef('ann_rm10k',l)))`) as string[];
+    expect(en).toContain('*Bib and race kit collection*\nRace Village, Jeddah Promenade\nFriday 25 December, 2 PM to 10 PM');
+    expect(ar).toContain('*استلام رقم السباق والعُدّة*\nقرية السباق، بروميناد جدة\nالجمعة 25 ديسمبر، من 2 م إلى 10 م');
+    // the first link of a message is the booking link; the race's own page comes after it
+    for (const v of [en, ar]) {
+      expect(v).toContain(RACE_URL);
+      expect(v.indexOf('{booking_link}')).toBeGreaterThan(-1);
+      expect(v.indexOf('{booking_link}')).toBeLessThan(v.indexOf(RACE_URL));
+      expect(v.indexOf(RACE_URL)).toBeLessThan(v.indexOf('{place_link}'));
+    }
     expect(await page.evaluate(`String(_annDef('wk_rm10k','en'))`)).toContain('10 km');
   });
 });

@@ -9,3 +9,6 @@ supabase/.temp/
 tests/.results/
 .wrangler/
 dist-staging/
+blob-report/
+blob-all/
+merged.json

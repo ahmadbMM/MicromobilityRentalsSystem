@@ -418,3 +418,24 @@ test.describe('@staff:bookings a booking paid online, a place held while paying'
     expect(await page.evaluate(`_lkPayTxt({pay:'card',receipt_id:null})`)).toBe('Awaiting card payment');
   });
 });
+
+// store-payments-7 and -9 (migration 20261226020000): the credit notes on the order, and a refund made at the provider itself.
+test.describe('@staff:store credit notes and a refund already made', () => {
+  const o1 = order('o1', 1001, 'paid', { credit_notes: [{ number: 'CN-000012', at: NOW, amount: 50, vat: 6.52, dest: 'card', reason: 'return', items: null, zatca: null }],
+    events: [{ at: NOW, status: 'paid', note: null, by: null, public: true }, { at: NOW, status: 'refund', note: '50.00 SAR', by: 'Moyasar dashboard', public: true }] });
+  test('the order sheet lists its credit notes and says where a provider refund was made', async ({ page }) => {
+    await staff(page, { 'rpc:staff_store_ready': true, 'rpc:staff_store_orders': [o1] });
+    await page.evaluate(`setStaffTab('store')`);
+    await page.locator('#tab-store .sto-row', { hasText: 'MM-1001' }).click();
+    const sh = page.locator('#sto-modal [role="dialog"]');
+    await expect(sh).toContainText('Credit notes');
+    await expect(sh).toContainText('CN-000012');
+    await expect(sh).toContainText('VAT included: SAR 6.52');
+    await expect(sh).toContainText('on the Moyasar dashboard');
+  });
+  test('a refund the provider had already given back reads as done, not as a refusal', async ({ page }) => {
+    await staff(page, { 'rpc:staff_store_ready': true, payment_refunds: [{ id: 'rf9', status: 'done' }] });
+    await refundEndpoint(page, { ok: false, id: 'rf9', status: 'failed', dest: 'card', amount: 50, error: 'gateway' });
+    expect(await page.evaluate(`_payRefundCall({amount:50,dest:'card',reason:'x',payment:'p1'})`)).toMatchObject({ data: { ok: true, status: 'done' } });
+  });
+});

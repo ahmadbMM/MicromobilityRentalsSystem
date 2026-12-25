@@ -34,7 +34,8 @@ test.describe('@customer:offline a ticket with no signal', () => {
   test.describe('the worker', () => {
     test.use({ serviceWorkers: 'allow' });
 
-    test('stores what a ticket needs, and carries what an older version stored across the update', async ({ page }) => {
+    test('stores what a ticket needs, and carries what an older version stored across the update', async ({ page, browserName }) => {
+      test.skip(browserName === 'webkit', 'the test engine empties a cache the page wrote when it opens the next page, before the worker runs');
       const site = await serveRepo();
       await page.route(/supabase\.co|open-meteo\.com|cloudflareinsights\.com/, (r) => r.abort());
       await stubRealtime(page);

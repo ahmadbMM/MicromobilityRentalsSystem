@@ -17,6 +17,8 @@
 // And posted with o=<session>, a date's booking opening (openingIcs, further down; "Remind me when booking opens",
 // 2026-11-19): no account, and every word written here from the database's row.
 
+// A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
+const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 const LIVE = new Set(['waiting', 'waitlist', 'active']);
 const STAMP = /^\d{8}T\d{6}Z$/;
 const PT = /^-?\d{1,2}(\.\d{1,17})?,-?\d{1,3}(\.\d{1,17})?$/; // a point on the map, "lat,lng"
@@ -53,7 +55,7 @@ export async function onRequestPost(context) {
   try {
     const r = await fetchT(`${SUPA}/rest/v1/rpc/my_bookings?id=eq.${encodeURIComponent(b)}`, { // this booking only, not the rider's whole history
       method: 'POST',
-      headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
+      headers: { apikey: ANON, ...keyAuth(ANON), 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_id: c, p_token: k }),
     });
     if (!r.ok) return text('Lookup failed', 502);
@@ -171,7 +173,7 @@ export async function onRequestGet(context) {
     // The key travels in the body, as the rider's token does above: never in an address the database logs.
     const r = await fetchT(`${SUPA}/rest/v1/rpc/calendar_feed`, {
       method: 'POST',
-      headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
+      headers: { apikey: ANON, ...keyAuth(ANON), 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_key: k }),
     });
     if (!r.ok) return feedLater(503);
@@ -404,7 +406,7 @@ async function openingIcs(request, env, form) {
   try {
     const r = await fetchT(`${SUPA}/rest/v1/rpc/session_opening`, {
       method: 'POST',
-      headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
+      headers: { apikey: ANON, ...keyAuth(ANON), 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_session: id, p_member: form.get('w') === 'm' }),
     });
     if (!r.ok) return back(null);

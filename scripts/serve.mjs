@@ -50,6 +50,7 @@ const matches = (pattern, path) => pattern === '/*' ? true : pattern.endsWith('/
 function siteHeaders(path, asked) {
   const h = {};
   for (const r of RULES) if (matches(r.path, path) || (asked && asked !== path && matches(r.path, asked))) for (const [k, v] of r.headers) h[k] = h[k] ? `${h[k]}, ${v}` : v;
+  if (process.env.SERVE_CSP === 'off') delete h['content-security-policy']; // the iPhone run only (playwright.config.ts)
   return h;
 }
 

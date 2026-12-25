@@ -36,7 +36,7 @@ async function boot(page: Page, x: Record<string, unknown> = {}) {
 const roster = (page: Page) => page.locator('.queue-table tbody tr, .q-card');
 
 // The owner, 2026-10-10: "dont hide personal info return it to visible all the time" - with nothing set, nothing is masked.
-test('@staff:bookings with no setting, personal data reads in full and nothing is recorded', async ({ page }, info) => {
+test('@staff:bookings with no setting, personal data reads in full and only the opened account is noted', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'no number on the phone card');
   const calls = rpcs(page);
   await boot(page, { staff_options: [] });
@@ -44,7 +44,8 @@ test('@staff:bookings with no setting, personal data reads in full and nothing i
   await expect(page.locator('.pii-m')).toHaveCount(0);
   await page.evaluate(`openAccountHistory('c1')`);
   await expect(page.locator('#cust-modal .modal-sub')).toContainText('huda@example.com');
-  expect(calls.filter((c) => c.name === 'staff_pii_reveal')).toHaveLength(0);
+  // Opening the account is noted quietly since 2026-12-26 (staff-ops-7); no look, call or tap is.
+  await expect.poll(() => calls.filter((c) => c.name === 'staff_pii_reveal').map((c) => (c.body as { p_via: string }).p_via)).toEqual(['view']);
 });
 
 test.describe('@staff:bookings s1010 personal data', () => {

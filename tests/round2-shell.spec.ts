@@ -199,7 +199,7 @@ test.describe('@staff:shell round two outside the roster', () => {
     await page.evaluate(`setStaffTab('analytics');setAnRange('daterange')`);
     const t = page.locator('#tab-analytics');
     await expect(t.locator('.an-range-label').first()).toBeVisible();
-    expect(await css(page, '#tab-analytics .an-range-label', 'letter-spacing')).toBe('normal');
+    await expect(t.locator('.an-range-label').first()).toHaveCSS('letter-spacing', 'normal'); // waits: the section paints again when its figures arrive
     const flds = t.locator('.an-range-bar label.an-fld');
     await expect(flds).toHaveCount(4);
     await expect(flds.locator('> span:not(.spk)')).toHaveText(['From', 'To', 'Session', 'Product']); // .spk: the session picker

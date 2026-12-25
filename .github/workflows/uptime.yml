@@ -1,0 +1,42 @@
+# Is the booking app up: the page, its script, the Functions and the database read every page starts with (scripts/uptime.mjs).
+# Every half hour or so (GitHub starts a schedule late when it is busy, so this is no replacement for a monitor of its own:
+# OPERATIONS-TODO.md, section 5). A red run is mailed by GitHub; with the DISCORD_WEBHOOK secret it is posted there too.
+# No deploy waits for it.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  uptime:
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/uptime.mjs
+            /app.src.html
+            /site.config.json
+      - run: node scripts/uptime.mjs
+      - if: failure()
+        name: Say so on Discord (only with the DISCORD_WEBHOOK secret)
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$DISCORD_WEBHOOK" ] || { echo 'no DISCORD_WEBHOOK secret: the red run is the report'; exit 0; }
+          jq -n --arg c "The booking app did not answer as it should, three times: $RUN_URL" '{content: $c, allowed_mentions: {parse: []}}' \
+            | curl -s -o /dev/null --max-time 15 -H 'Content-Type: application/json' -d @- "$DISCORD_WEBHOOK" || true

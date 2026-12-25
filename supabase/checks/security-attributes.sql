@@ -819,7 +819,14 @@ with expected(fname, want_definer, note) as (values
   ('staff_team_set_info', true, 'Team: an admin renames an account or changes its sign-in email in auth.users / auth.identities / staff_phones (20261208235000)'),
   ('customer_cake', true, 'the birthday cake: the caller''s own answer and whether it is owed, reads customer_tags; token-checked (20261218190000)'),
   ('customer_set_cake', true, 'the birthday cake: writes the caller''s own answer (a photos/p/ picture or the name); token-checked (20261218190000)'),
-  ('_customer_cake_anon', true, 'the birthday cake: trigger on customers, clears an anonymised account''s answer; no client execute (20261218190000)')
+  ('_customer_cake_anon', true, 'the birthday cake: trigger on customers, clears an anonymised account''s answer; no client execute (20261218190000)'),
+  ('staff_volunteer_arrival', true, 'the arrival code of an opportunity, made or taken off; the section is checked (20261226130000)'),
+  ('volunteer_guardian', true, 'a guardian''s yes for one event, stored only while the owner''s switch is on; token-checked (20261226130000)'),
+  ('staff_volunteer_minors', true, 'who is under 18 on the day and the guardian who agreed; the section is checked, refused to a first-names desk (20261226130000)'),
+  ('staff_volunteer_shift_slots', true, 'the time slots of a volunteer''s shift; the section is checked (20261226130000)'),
+  ('volunteer_concern', true, 'a volunteer''s concern into safety_feedback, which is staff-only; token-checked (20261226130000)'),
+  ('staff_vendor_feedback_reply', true, 'our reply on a venue''s feedback; admins and managers with Vendors or F&B edit (20261226130000)'),
+  ('staff_vendor_checkins', true, 'per Saturday: how many checked in and how many come, counts only; the section is checked (20261226130000)')
 )
 select e.fname,
        case when p.oid is null then 'MISSING FROM DATABASE'

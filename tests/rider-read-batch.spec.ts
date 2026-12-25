@@ -222,7 +222,7 @@ test.describe('@customer:load the error log under strain', () => {
 // functions/api/pub.js, called the way Cloudflare calls it, with the network and the cache stood in for.
 test.describe('@build /api/pub answers the shared reads from the cache', () => {
   type Ctx = { request: Request; env: Record<string, string>; waitUntil(p: Promise<unknown>): void };
-  const env = { SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'anon-key' };
+  const env = { SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'eyJ.anon.key' };
 
   async function withEdge(run: (get: (path: string, e?: Record<string, string>) => Promise<Response>, calls: { url: string; method: string; auth: string; accept: string; body: string }[], answer: { status: number }) => Promise<void>) {
     const { freshModule } = await import('./helpers/fresh-module');
@@ -256,7 +256,7 @@ test.describe('@build /api/pub answers the shared reads from the cache', () => {
       expect(a.headers.get('cache-control')).toBe('no-store');
       expect(a.headers.get('content-range')).toBe('0-0/*');
       expect(await a.json()).toEqual([{ id: 'r1' }]);
-      expect(calls).toEqual([{ url: 'https://db.test/rest/v1/bikes?select=id%2Cstatus', method: 'GET', auth: 'Bearer anon-key', accept: 'application/json', body: '' }]);
+      expect(calls).toEqual([{ url: 'https://db.test/rest/v1/bikes?select=id%2Cstatus', method: 'GET', auth: 'Bearer eyJ.anon.key', accept: 'application/json', body: '' }]);
       const b = await get(q);
       expect(b.headers.get('x-pub')).toBe('hit');
       expect(await b.json()).toEqual([{ id: 'r1' }]);

@@ -60,7 +60,8 @@ test.describe('@customer:members no head counts for customers', () => {
     await member(page, { queue_entries: [mine], 'rpc:my_bookings': [mine], 'rpc:hub_feed': feed({ going, numbers }) });
     const clean = async (sel: string) => {
       await expect(page.locator(`${sel} .hub-going, ${sel} [data-go]`)).toHaveCount(0);
-      await expect(page.locator(sel)).not.toContainText(/\b216\b|\b48\b|\bgoing\b|first-timers/i);
+      // the ticket's own countdown ("5 h 48 min") is no head count: it failed this spec one minute in every hour (CI, 2026-12-25)
+      await expect.poll(async () => (await page.locator(sel).innerText()).replace(/\d+ (?:h \d+ )?min\b/g, '')).not.toMatch(/\b216\b|\b48\b|\bgoing\b|first-timers/i);
     };
     await clean('#hub-body');
     await page.evaluate(`goLanding()`);

@@ -543,3 +543,9 @@ export function checkinAsRow(r: { url(): string; postDataJSON(): unknown }, id?:
   if (b.p_pay_method !== undefined) { row.pay_method = b.p_pay_method || null; row.card_amount = b.p_card_amount ?? null; }
   return row;
 }
+
+/** What the server answers for a table from now on: a spec that changes S by hand, as if a save had come back, says it here too,
+ *  or a form's check before saving (_staleAsk) finds the old row and asks. */
+export async function serverHas(page: Page, table: string, rows: unknown[]) {
+  await page.route(new RegExp(`/rest/v1/${table}(\\?|$)`), (r) => (r.request().method() === 'GET' ? r.fulfill({ json: rows }) : r.fallback()));
+}

@@ -27,8 +27,8 @@ type Checks = {
   globalFunctionNames(html: string): Set<string>;
   checkHandlerNames(raw: string, resolved?: string): { offenders: Offender[]; checked: number; dynamic: number; declared: number };
   formatHandlerOffenders(r: { offenders: Offender[] }): string;
-  checkBareWrites(raw: string): { total: number; checked: number; log: number; marker: number; returned: WriteSite[]; self: WriteSite[]; bare: WriteSite[] };
-  formatBareWrites(r: ReturnType<Checks['checkBareWrites']>, limit?: number): string;
+  checkBareWrites(raw: string, o?: { script?: boolean }): { total: number; checked: number; log: number; marker: number; returned: WriteSite[]; self: WriteSite[]; bare: WriteSite[] };
+  formatBareWrites(r: ReturnType<Checks['checkBareWrites']>, limit?: number, file?: string): string;
   gzipBytes(text: string | Buffer): number;
   checkSizeBudget(
     bytes: { customer: number; staff: number; core?: number; rider?: number },
@@ -190,10 +190,10 @@ test.describe('@build build checks', () => {
     expect(r.log).toBe(1);
     expect(r.returned.map((w) => w.table)).toEqual(['t7']);
     const text = formatBareWrites(r);
-    expect(text).toContain('WARNING');
+    expect(text).toContain('neither wrapped');
     expect(text).toContain(FIRE_AND_FORGET);
     expect(text).toContain('t3.delete');
-    expect(formatBareWrites({ ...r, bare: [], self: [] })).not.toContain('WARNING');
+    expect(formatBareWrites({ ...r, bare: [], self: [] })).toContain('every database write is checked');
   });
 
   // Full review 2026-12-22: a write whose result is overwritten before the check, a name inside a string or after a dot, and a
@@ -217,7 +217,20 @@ test.describe('@build build checks', () => {
     expect(formatBareWrites(r)).toContain('through save()');
   });
 
-  // The tail was worked down to zero on 2026-10-05: the build still only warns, this keeps it there.
+  test('a hand-written module is read as a script, where dep.wr is the page\'s checked write', async () => {
+    const { checkBareWrites, formatBareWrites } = await load();
+    const r = checkBareWrites([
+      "async function a(E){ const bad=await E.dep.wr(sb.from('t1').upsert({}),'ctx'); return !bad; }",
+      "async function b(){ let x; try{ x=await sb.from('t2').delete().eq('id',1); }catch(e){ x={error:e}; } if(x.error)werr(x); }",
+      "async function c(){ await sb.from('t3').insert({}); }",
+    ].join('\n'), { script: true });
+    expect(r.checked).toBe(1);
+    expect(r.self.map((w) => w.table)).toEqual(['t2']);
+    expect(r.bare.map((w) => `${w.table}:${w.line}`)).toEqual(['t3:3']);
+    expect(formatBareWrites(r, 20, 'route-page.js')).toContain('route-page.js:3  t3.insert');
+  });
+
+  // The tail was worked down to zero on 2026-10-05; since 2026-12-25 the build refuses a new one.
   test('every write in app.src.html is checked, marked, logging or handed to a checking caller', async () => {
     const { checkBareWrites, formatBareWrites } = await load();
     const r = checkBareWrites(read('app.src.html'));

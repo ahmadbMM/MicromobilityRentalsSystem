@@ -77,3 +77,77 @@ async function loadQueueForCustomer(){
 - ✅ Other riders' booking PII no longer readable by the public; availability still works via the view.
 - ✅ Staff get access through real authenticated accounts, not a client-side flag.
 - ◻️ Optional follow-ups (Section 5 of the SQL): customer self-cancel RPC, bcrypt password hashing, and locking writes on `bikes`/`sessions`/`inventory`/`promo_codes` to staff.
+
+## If personal data leaks (one page; print it)
+**Who decides:** the owner. Whoever sees it first calls the owner and the developer at once, and writes down the time.
+That time starts the clock.
+
+**The clock: 72 hours.** The Personal Data Protection Law (PDPL) asks for a notice to SDAIA within 72 hours of knowing about
+a leak that may harm people or their data, on the National Data Governance Platform (https://dgp.sdaia.gov.sa, the company's
+own account; check today that somebody can sign in to it). The people concerned are told without delay when it may harm them.
+A notice sent in time with "not known yet" in it is better than a complete one sent late.
+
+**1. Stop it (minutes).** Take only the lines that fit:
+- One staff account: Team > the person > Disable. It is signed out everywhere at once.
+- A lost staff phone: the same, then New temporary password and Reset second step before Enable.
+- Every staff session: SQL editor, `delete from auth.sessions;`. Everybody signs in again; an open page loses its access within
+  the hour (a token already given lives that long).
+- Every rider session: `update customers set session_token = null where session_token is not null;`. Riders sign in again.
+- What staff see: Settings > Business > Personal data, tick the mask. Team > Limits > untick Export.
+- The server key (`SUPABASE_SERVICE_KEY`): Supabase > Settings > API Keys, make a new secret key, put it in Cloudflare Pages >
+  Settings > Variables and Secrets, deploy, then delete the old one.
+- The public key is on every page and is no secret: changing it stops nobody. Close the table or function it reached instead
+  (`revoke ... from anon`), and look at `supabase/checks/anon-functions.sql`.
+- A bad release: Cloudflare Pages > Deployments > the one before > Rollback.
+- A Cloudflare, GitHub or Supabase login: change its password, end its other sessions, look at its members and tokens.
+Delete nothing that shows what happened. Supabase > Logs keeps only a few days: export them now.
+
+**2. What was seen (hours).** Read-only, in the SQL editor; put the real times in:
+```sql
+-- who opened, showed, called, exported or printed personal data
+select at, who, via, customer_id, booking_id, fields, what, n_rows from pii_reveals
+ where at between '2026-01-01 00:00+03' and '2026-01-02 00:00+03' order by at;
+-- how many riders one staff member reached
+select who, count(distinct customer_id) riders, sum(n_rows) exported, min(at), max(at) from pii_reveals
+ where at > now() - interval '30 days' group by who order by 2 desc;
+-- what was changed, and by whom
+select at, actor_email, tbl, row_id, op, changed from audit_log
+ where at between '2026-01-01 00:00+03' and '2026-01-02 00:00+03' order by at;
+-- what the staff app did
+select at, who, device, view, action from staff_actions
+ where at_server between '2026-01-01 00:00+03' and '2026-01-02 00:00+03' order by id;
+-- staff sessions open now, and where from
+select u.email, s.created_at, s.refreshed_at, s.ip, s.user_agent from auth.sessions s join auth.users u on u.id = s.user_id order by s.refreshed_at desc nulls last;
+```
+Write down: what data (names, phones, emails, birth dates, emergency contacts, blood type, photos), how many people, how many of them
+under 18, from when to when, and whether it is stopped. No ID numbers are kept, and no card numbers.
+
+**3. Tell SDAIA (before hour 72).** What happened and when it was known, the kinds of data, about how many people, what it may lead to,
+what was done, who to contact.
+
+**4. Tell the riders.** By WhatsApp from the company's number, and in the app (Messages). Not by email or SMS. Name what of theirs was seen.
+> Hello {name}. On {date} somebody without permission saw some of your details at MicroMobility: {what}. We stopped it on {date}.
+> {What they should do, for example: change your password. / Nothing is needed from you.} We are sorry. Reply here with any question.
+
+> مرحبًا {name}. في {date} اطّلع شخص غير مصرّح له على بعض بياناتك لدى مايكروموبيليتي: {what}. أوقفنا ذلك في {date}.
+> {ما ينبغي فعله، مثل: غيّر كلمة المرور. / لا يلزمك أي إجراء.} نعتذر لك. للاستفسار ردّ على هذه الرسالة.
+
+**5. After.** One page kept by the owner: the times, the cause, what was done, what changes. The law asks for the record even when no
+notice was needed.
+
+## Second step at sign-in: the ways back
+- One admin lost the phone: another admin opens Team > that person > Reset second step. They sign in with the password and, if admins must
+  have it, set it up again before anything opens.
+- The only admin lost it, or every admin did: whoever holds the Supabase dashboard login runs this in the SQL editor, with the email:
+```sql
+begin;
+update public.staff set mfa_need = false;   -- the rule off for everybody
+delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'admin@example.com');
+delete from auth.sessions where user_id = (select id from auth.users where email = 'admin@example.com');
+commit;
+```
+  Then sign in with the password, set it up again (Settings) and turn the rule on again (Settings > Business > Staff sign-ins).
+- Before turning the rule on: have two admins with it set up, and make sure the dashboard login works and has its own second step.
+- What the rule covers: `is_admin()`, `is_staff()`, `_staff_mod()` and `_staff_cap()`, so every policy and function that asks them. An
+  account it asks and that signed in with the password alone is nobody to the database until it gives its code.
+

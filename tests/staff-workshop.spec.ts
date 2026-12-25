@@ -117,7 +117,7 @@ test('the bike moves through the stages, and Ready sets the price the customer s
   expect(writes[0].body).toEqual({ status: 'in_workshop', updated_by: 'Spec Staff' });
   await panel(page).locator('[data-ws-filter="shop"]').click();
   await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
-  await expect(dialog(page).locator('#ws-p')).toHaveValue(''); // the visitor's estimate is not offered as the price (sql07-2)
+  await expect(dialog(page).locator('#ws-p')).toHaveValue('409'); // starts from the estimate, for staff to keep or change (the user, 2026-12-25)
   await dialog(page).locator('#ws-p').fill('385');
   await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
   await expect.poll(() => writes.length).toBe(2);
@@ -178,14 +178,21 @@ test('Ready with the price left as shown takes the job\'s price as it is now', a
   expect(writes[0].url).toContain('updated_at=eq.2099-05-02T10:00:00Z'); // only over that version
 });
 
-test('Ready left empty saves no price, never the visitor\'s estimate (full review 2026-12-22, sql07-2)', async ({ page }) => {
-  const writes = await open(page, { workshop_jobs: [job({ status: 'in_workshop', price_quoted: 1 })] });
+test('Ready emptied saves no price; the estimate is the price only where it is left in the box', async ({ page }) => {
+  const writes = await open(page, { workshop_jobs: [job({ status: 'in_workshop', price_quoted: 1 }), job({ id: 44, status: 'in_workshop', price_quoted: 200 })] });
   await panel(page).locator('[data-ws-filter="shop"]').click();
   await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
-  await expect(dialog(page).locator('#ws-p')).toHaveValue('');
+  await expect(dialog(page).locator('#ws-p')).toHaveValue('1');
+  await dialog(page).locator('#ws-p').fill('');
   await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].body).toEqual({ status: 'ready', price_final: null, updated_by: 'Spec Staff' });
+  await page.waitForFunction(`!!S._wsMsg`); // the message to the customer opens by itself after a save
+  await page.evaluate(`closeConfirm();_wsReady(44)`);
+  await expect(dialog(page).locator('#ws-p')).toHaveValue('200');
+  await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
+  await expect.poll(() => writes.length).toBe(2);
+  expect(writes[1].body).toEqual({ status: 'ready', price_final: 200, updated_by: 'Spec Staff' });
 });
 
 // A part on a job with only the visitor's estimate writes no price, so what it costs is said where the price is read and
@@ -199,7 +206,7 @@ test('parts from stock show what they cost: on the card, in Ready and in Take pa
   await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
   const line = dialog(page).locator('.ws-line');
   await expect(line).toHaveText(said);
-  await expect(dialog(page).locator('#ws-p')).toHaveValue(''); // the estimate is still no price
+  await expect(dialog(page).locator('#ws-p')).toHaveValue(''); // the estimate does not cover them: staff work the price out
   const [above, box] = [await line.boundingBox(), await dialog(page).locator('label[for="ws-p"]').boundingBox()];
   expect(above!.y + above!.height).toBeLessThan(box!.y); // read before the price is typed
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();

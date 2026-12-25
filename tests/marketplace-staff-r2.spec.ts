@@ -212,7 +212,7 @@ test.describe('@staff:market round 2 settings and Our listings', () => {
     expect(await ok({ on: false, held: 0, reports: 0, shops_pending: 0, commission_due: 0, live: 0, checks: 2, company_on: false })).toEqual([false, true, false]);
     expect(await ok({ on: false, held: 0, reports: 0, shops_pending: 0, commission_due: 0, live: 0, checks: 2, company_on: true })).toEqual([true, true, true]);
     expect(await ok({ on: false, held: 0, reports: 0, shops_pending: 0, commission_due: 0, live: 0 })).toEqual([true, true, true]); // a database before round 2
-    expect(await page.evaluate(`[MK_VIEWS.join(),MK_VN.checks,SUB_PATHS.market.checks]`)).toEqual(['needs,listings,held,reports,sellers,shops,ours,commission,checks,settings,cats', 'checks', 'checks']);
+    expect(await page.evaluate(`[MK_VIEWS.join(),MK_VN.checks,SUB_PATHS.market.checks]`)).toEqual(['needs,listings,held,reports,sellers,stolen,shops,ours,commission,checks,settings,cats', 'checks', 'checks']);
   });
 });
 
