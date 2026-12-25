@@ -37,7 +37,6 @@ async function boot(page: Page, cust: Record<string, unknown> = {}, fx: Record<s
 const card = (page: Page, id: string) => page.locator(`#tab-register .sess-card[data-on-click*="${id}"]`);
 const sheet = (page: Page) => page.locator('#bike-info-modal .ev-info');
 const fact = (page: Page, label: string) => sheet(page).locator('.ev-info-facts > div').filter({ has: page.locator('dt', { hasText: label }) }).locator('dd');
-const errToast = (page: Page) => page.locator('#err-note');
 
 test.describe('@customer:reserve pool gender: men only, women only or mixed', () => {
   test('a woman sees every date with its chip, men-only too, and books hers', async ({ page }) => {
@@ -71,15 +70,18 @@ test.describe('@customer:reserve pool gender: men only, women only or mixed', ()
     await page.evaluate(`showSessInfo('${MIXED.id}')`);
     await expect(fact(page, 'Who')).toHaveText('Community members · Mixed');
     await page.evaluate('closeEventInfo()');
-    // tapped, it is refused in words and never reaches the server
+    // tapped, its Details open instead, whose button leads to the next date he can book, and nothing reaches the server (2026-12-27)
     await card(page, WOMEN.id).click();
-    await expect(errToast(page).last()).toHaveText('This session is for women only.');
+    await expect.poll(() => page.evaluate('(S._info||{}).sid')).toBe(WOMEN.id);
+    await expect(page.locator('#bike-info-modal .btn-primary')).toHaveText(/^(?!Choose this date).+/);
+    await page.evaluate('closeEventInfo()');
     expect(await page.evaluate('S.selSession')).toBeNull();
     await expect(card(page, WOMEN.id)).toHaveCount(1);                 // and it stays on the list
     await page.evaluate(`S.selSession='${WOMEN.id}';S.regStep=3;S.waiverOk=true;S._waiverSess=S.selSession;submitReg()`);
     await expect.poll(() => page.evaluate('S.selSession')).toBeNull();
     await page.waitForTimeout(300);
     expect(booked).toHaveLength(0);
+    await page.evaluate('closeEventInfo()');                          // the last step sends him to its Details too
     // his own books
     await card(page, MEN.id).click();
     await expect.poll(() => page.evaluate('S.selSession')).toBe(MEN.id);
@@ -99,7 +101,7 @@ test.describe('@customer:reserve pool gender: men only, women only or mixed', ()
     await page.evaluate(`S.loggedIn=getSession();delete S.loggedIn.gender;setSession(S.loggedIn)`);   // the sign-in row carries none
     await page.evaluate(`selectEvent('community')`);
     await card(page, WOMEN.id).click();
-    await expect(errToast(page).last()).toHaveText('This session is for women only.');
+    await expect.poll(() => page.evaluate('(S._info||{}).sid')).toBe(WOMEN.id);
     expect(await page.evaluate('(S.loggedIn||{}).gender')).toBe('male');
     expect(await page.evaluate('S.selSession')).toBeNull();
     expect(booked).toHaveLength(0);
@@ -134,7 +136,7 @@ test.describe('@customer:reserve pool gender: men only, women only or mixed', ()
     await expect.poll(() => page.evaluate(`t('errSgFemale')`)).toBe('هذه الفعالية للنساء فقط.');
     await page.evaluate(`selectEvent('community')`);
     await page.evaluate(`S.selSession='${WOMEN.id}';regNextFromSession();toggleWaiver(true);submitReg()`);
-    await expect(errToast(page).last()).toHaveText('هذه الفعالية للنساء فقط.');
+    await expect(page.locator('#err-note').last()).toHaveText('هذه الفعالية للنساء فقط.');
     expect(await page.evaluate(`_sgErrOf({code:'P0001',message:'GENDER_ONLY',details:'male'})`)).toBe('هذه الفعالية للرجال فقط.');
     // a refused move or a cancel taken back reads the same through the error bar's words
     expect(await page.evaluate(`_errMessage({code:'P0001',message:'GENDER_ONLY',details:'female'})`)).toBe('هذه الفعالية للنساء فقط.');

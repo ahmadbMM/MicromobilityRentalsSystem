@@ -18967,9 +18967,9 @@ function _infoPaint(){
     body=k==='event'&&String(s.description||'').trim()?String(s.description).trim():_infoFill(_infoText(INFO_DT[k]||INFO_DT.jcc),s);
     extra=k!=='event'?String(s.description||'').trim():'';
     facts=_infoFacts(s,false);
-    const c=S.loggedIn||getSession(),no=!!c&&c.gender!==undefined&&!_sgOk(s,c),nx=no?_nextFree(s,0,1):null;I.nx=nx?nx.id:null;
+    const c=S.loggedIn||getSession(),bar=!!c&&c.gender!==undefined&&!_sgOk(s,c),nx=bar?_nextFree(s,0,1):null;I.nx=nx?nx.id:null;
     if(nx)act=`<button type="button" class="btn-primary" data-on-click="${_on('_infoBook')}">${esc(_bookOnTxt(nx))}</button>`;
-    else if(!no&&_sessLive(s)&&!_sessPastDay(s)&&_bwOpen(s))act=`<button type="button" class="btn-primary" data-on-click="${_on('_infoBook')}">${t('infoChooseDate')}</button>`;
+    else if(!bar&&_sessLive(s)&&!_sessPastDay(s)&&_bwOpen(s))act=`<button type="button" class="btn-primary" data-on-click="${_on('_infoBook')}">${t('infoChooseDate')}</button>`;
   }
   // The text scrolls inside the box and the buttons stay under it, in sight (XG11, 2026-12-01: a tall date's Close was cut
   // off on a phone); the close mark in the top corner comes last in the markup, so the sheet still reads from its name.
@@ -27799,15 +27799,15 @@ async function _plKeep(url){
 }
 function _plLL(a,b){return a!=null&&b!=null?a+','+b:'';}
 function _plNm(p){return p.id==='jcc'&&p.name===LANG.en.evJccName?t('evJccName'):String((S.lang==='ar'&&p.name_ar)||p.name||'');}
-let _plShare=null;
-function _on_plBd(event,el){if(event.target===el)closeConfirm();}
+let _plShare=null,_plAt=0;
+function _on_plBd(event,el){if(event.target===el&&!(event.isTrusted&&Date.now()-_plAt<400))closeConfirm();} // the second half of a double tap does not close it
 function _plOpen(sid){
   const s=_sessDisp(sid),p=_placeOf(s),m=document.getElementById('confirm-modal');if(!p||!m)return;
   const ll=_plLL(p.lat,p.lng),pk=_plLL(p.park_lat,p.park_lng),g=ll?_gDirUrl(ll):_safeUrl(p.url),park=pk?_gDirUrl(pk):_safeUrl(p.park_url);
   const apple=ll&&_isAppleTouch(),note=String((S.lang==='ar'?p.note_ar||p.note:p.note||p.note_ar)||'').trim(),ph=_safeUrl(p.photo),nm=_plNm(p);
   const ext=(u,ic,w,cls)=>`<a class="${cls||'btn-secondary'}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(w+t('opensNewTab'))}">${ic}<span>${esc(w)}</span></a>`;
   _plShare={text:nm,url:_safeUrl(p.url)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ll)};
-  m.style.display='block';
+  m.style.display='block';_plAt=Date.now();
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_plBd",_EV,_EL)}">
     <div class="confirm-box pl-pop${ph?' has-ph':''}" role="dialog" aria-modal="true" aria-labelledby="dlgt-pl">
       ${ph?`<div class="pl-ph"><img src="${esc(_plPhs()[ph]||ph)}" alt="" decoding="async"></div>`:''}
@@ -27819,7 +27819,7 @@ function _plOpen(sid){
           ${ext(g,_cuIc('pin',18),t('mapsGoogle'),'btn-primary')}
           ${apple?ext('https://maps.apple.com/?daddr='+encodeURIComponent(ll)+'&dirflg=d',_cuIc('pin',18),t('mapsApple')):''}
           ${park?ext(park,_plIc('parking'),t('plT_parking')):''}
-          <button type="button" class="btn-secondary" data-on-click="${_on("_plSend",_EL)}">${_cuIc('share',18)}<span>${esc(t('send'))}</span></button>
+          <button type="button" class="btn-secondary" data-on-click="${_on("_plSend",_EL)}">${_cuIc('share',18)}<span>${esc(t('acUpdSend'))}</span></button>
         </div>
       </div>
       <button type="button" class="ev-info-x pl-x" aria-label="${esc(t('closeBtn'))}" data-on-click="${_on("closeConfirm")}">${_cuIc('close',20)}</button>
@@ -27834,7 +27834,7 @@ async function _plSend(el){
   if(navigator.share){try{await navigator.share(d);}catch(_){}return;}
   try{await navigator.clipboard.writeText(d.text+'\n'+d.url);}catch(_){return;}
   const w=el&&el.querySelector('span');if(!w)return;
-  w.textContent=t('vtCopied');setTimeout(()=>{if(w.isConnected)w.textContent=t('send');},2000);
+  w.textContent=t('vtCopied');setTimeout(()=>{if(w.isConnected)w.textContent=t('acUpdSend');},2000);
 }
 // ── Share a booking (2026-11-10) ──────────────────────────────────────────────────────────────────────────
 // The rider's own booking as words and a link: what, when and where, and the address that opens the same ride to book.
