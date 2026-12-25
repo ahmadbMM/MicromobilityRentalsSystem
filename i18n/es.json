@@ -8670,6 +8670,7 @@
   "lkCancelledToast": "Taquilla cancelada",
   "lkAdded": "Taquilla añadida a la reserva",
   "lkAddedTill": "Taquilla añadida. Su precio está en el carrito de ventas.",
+  "lkTillTwice": "{0}: ya se cobró en otro puesto, así que se ha quitado de esta venta.",
   "lkTillHeld": "El carrito de ventas tiene la venta de otro cliente: el precio de la taquilla de {0} entra cuando esa se registre.",
   "lkAtTill": "pagada en ventas",
   "lkOnBill": "en la reserva",

@@ -8670,6 +8670,7 @@
   "lkCancelledToast": "Loker dibatalkan",
   "lkAdded": "Loker ditambah pada tempahan",
   "lkAddedTill": "Loker ditambah. Yurannya ada dalam troli Jualan.",
+  "lkTillTwice": "{0}: sudah direkodkan di kaunter lain, jadi ia dikeluarkan daripada jualan ini.",
   "lkTillHeld": "Troli Jualan sedang memegang jualan pelanggan lain: yuran loker {0} akan dimasukkan sebaik sahaja jualan itu direkodkan.",
   "lkAtTill": "dibayar di Jualan",
   "lkOnBill": "pada tempahan",
