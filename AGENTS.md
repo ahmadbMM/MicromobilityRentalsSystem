@@ -3894,6 +3894,24 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   default (admins: 50 to 2,000 in the section's Self check-in tool). `sat_selfci_window().pt` false (no meeting point)
   hides the location way. A way that fails (far, no position, no camera, a wrong code) offers both again. The website
   does the same.
+- A ride's own self check-in window (2026-12-25; migrations 20261225130000, 20261225140000): both session forms carry
+  "Self check-in opens at / closes at" for a Saturday ride (`_ciwFieldHtml`), showing the setting's window until staff type
+  their own (`_ciwDef` reads the setting again after ten minutes, `_ciwPaint` fills it in when it arrives after the form is
+  drawn). A time left empty, and a window that closes before it opens, are refused on save (`_ciwBad`). Stored as
+  `bike_slots._ciw` "HH:MM-HH:MM" only when it is not the setting's (`_ciwSlot`: a window the edit did not touch stays, and
+  a setting the device could not read is not compared with). `_ciwOf` reads it; `_sr3mWin` and `customer_sat_selfci` use it
+  first and the setting's window otherwise, so the setting changes nothing for a ride with its own (its dialog says so,
+  `ciwOwn`).
+  - It goes with the times: a clone (the editor's own too, `ES_COPY_KEYS`), Copy a week, a move to another date and the
+    next Saturday's draft take it along. "Also apply to the following nights" gives them this ride's; with none here, a
+    later night keeps its own unless this ride's was taken off or that night now gathers at another time. A template laid
+    over its rides (`_nsTplPush`) gives them its own; one that says nothing leaves a ride's own while its gathering time
+    stays the same. The group edit takes it off a ride it gives another gathering time (`_ciwMoved`: the first time of
+    `_time` alone; the second is when the ride sets off).
+  - The rider: a page already showing Check in keeps it past the closing time and the server decides (staff may have moved
+    it); the app reads once more when the closing time in hand has passed. With two rides in a day the poster's link takes
+    the one open now (`_satLink`). The poster prints the open ride's own times with its date. The website reads the same
+    (lib/sat-selfci.ts `ciwOf`). Spec: tests/sat-checkin-window.spec.ts.
 - Spec: tests/satride-section.spec.ts (`@staff:satride`), tests/sr3k-walk.spec.ts, tests/sr3a-after.spec.ts, tests/sr3r-requests.spec.ts, tests/sr3p-satride.spec.ts, tests/sr3m-morning.spec.ts, tests/sr3w-satride-round2.spec.ts.
 
 ## The Waitlist is a section of its own (2026-11-09)
