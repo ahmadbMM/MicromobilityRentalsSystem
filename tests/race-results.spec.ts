@@ -6,7 +6,8 @@ import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } fr
 
 // Race results (the user, 2026-12-01: "share race/competition results Like announce race arabia or victory lap results or
 // masafat maybe as an announcement when they enter the website or login and they can find it in other places too";
-// migration 20261201130000). Riders: the start-up pop-up (results_popup, marked seen with result_seen), Account > Results
+// migration 20261201130000). Riders: the start-up pop-up (customer_race_news, marked shown with customer_race_seen; a post staff show to everyone here,
+// those who raced in tests/xp25-after.spec.ts), Account > Results
 // (results_list, result_get), a past booking's Results button, the Community card. Staff: People > Results
 // (/race-results). Every function is stubbed here as the migration answers it.
 
@@ -26,8 +27,10 @@ const whole = (id: number, o: Row = {}): Row => ({ ...post(id), body: 'Well done
   standings: [{ p: '1', n: 'Sara Abdulrahman Al Qahtani', c: 'Women 20 km', t: '00:41:12' }, { p: '2', n: 'Omar Khalid', c: 'Men 40 km', t: '01:05:40' }],
   photo_url: null, ...o });
 
+const all = (p: Row): Row => ({ why: 'all', post: p, links: [], medal: null, rids: [p.id], lids: [], slugs: [] }); // a post staff show to everyone
+
 async function riderDb(page: Page, answers: Record<string, unknown>, calls: Call[]) {
-  await page.route(/\/rest\/v1\/rpc\/(results_popup|result_seen|results_list|result_get|my_results|my_board_places|result_claim|result_claim_cancel|result_link_seen|result_rows|results_search|result_fav)\b/, async (route) => {
+  await page.route(/\/rest\/v1\/rpc\/(customer_race_news|customer_race_seen|result_open|results_list|result_get|my_results|my_board_places|result_claim|result_claim_cancel|result_rows|results_search|result_fav)\b/, async (route) => {
     const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
     let body: Row = {};
     try { body = route.request().postDataJSON() as Row; } catch { /* none */ }
@@ -47,9 +50,9 @@ async function rider(page: Page, answers: Record<string, unknown>, calls: Call[]
 const pop = (page: Page) => page.locator('#confirm-modal .rsl-box');
 
 test.describe('@customer:account race results, the rider', () => {
-  test('a new post pops up once after sign-in, with its places and full names, and is marked seen', async ({ page }) => {
+  test('a post shown to everyone pops up once after sign-in, with its places and full names, and is marked seen', async ({ page }) => {
     const calls: Call[] = [];
-    await rider(page, { results_popup: { ok: true, item: whole(7), sessions: {}, latest: post(7) } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: all(whole(7)), dot: false, sessions: {}, latest: post(7) } }, calls);
     await expect(pop(page)).toBeVisible();
     await expect(pop(page).locator('#rsl-pop-t')).toHaveText('Our riders on the podium');
     await expect(pop(page).locator('.rsl-ev')).toContainText('Race Arabia 2026');
@@ -57,8 +60,8 @@ test.describe('@customer:account race results, the rider', () => {
     await expect(pop(page).locator('.rsl-tab tbody tr').first()).toContainText('Sara Abdulrahman Al Qahtani');
     await expect(pop(page).locator('.rsl-tab thead th')).toHaveText(['Place', 'Name', 'Category', 'Time']);
     await expect(pop(page).locator('a.rsl-full')).toHaveAttribute('href', 'https://example.com/results');
-    await expect.poll(() => calls.filter((c) => c.fn === 'result_seen').map((c) => c.body.p_rid)).toEqual([7]);
-    expect(calls.filter((c) => c.fn === 'results_popup')).toHaveLength(1);
+    await expect.poll(() => calls.filter((c) => c.fn === 'customer_race_seen').map((c) => c.body.p_rids)).toEqual([[7]]);
+    expect(calls.filter((c) => c.fn === 'customer_race_news')).toHaveLength(1);
     await pop(page).locator('.rsl-ok').click();
     await expect(pop(page)).toHaveCount(0);
     // the chain runs again (a later refresh): the same post does not come back in this page life
@@ -69,7 +72,7 @@ test.describe('@customer:account race results, the rider', () => {
   test('Arabic shows the Arabic text staff wrote', async ({ page }) => {
     const calls: Call[] = [];
     await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
-    await rider(page, { results_popup: { ok: true, item: whole(7), sessions: {}, latest: post(7) } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: all(whole(7)), dot: false, sessions: {}, latest: post(7) } }, calls);
     await expect(pop(page).locator('#rsl-pop-t')).toHaveText('دراجونا على منصة التتويج');
     await expect(pop(page).locator('.rsl-tab thead th').first()).toHaveText('المركز');
   });
@@ -77,11 +80,11 @@ test.describe('@customer:account race results, the rider', () => {
   test('nothing new: no pop-up; Results › Races lists every post, marks the ones the account ran, searches and opens one', async ({ page }) => {
     const calls: Call[] = [];
     await rider(page, {
-      results_popup: { ok: true, item: null, sessions: {}, latest: post(7) },
+      customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(7) },
       results_list: { ok: true, items: [post(7, { mine: true }), post(5, { event: 'Victory Lap', title: 'Victory Lap results', date: '2026-10-30', mine: false })], signed_in: true },
       result_get: { ok: true, item: whole(5, { event: 'Victory Lap', title: 'Victory Lap results' }) },
     }, calls);
-    await expect.poll(() => calls.filter((c) => c.fn === 'results_popup').length).toBe(1);
+    await expect.poll(() => calls.filter((c) => c.fn === 'customer_race_news').length).toBe(1);
     await expect(pop(page)).toHaveCount(0);
     await page.evaluate(`setCustTab('rsec','races')`);
     expect(new URL(page.url()).pathname).toBe('/results');
@@ -129,7 +132,7 @@ test.describe('@customer:account race results, the rider', () => {
 
   test('the pop-up\'s All results opens Results › Races', async ({ page }) => {
     const calls: Call[] = [];
-    await rider(page, { results_popup: { ok: true, item: whole(7), sessions: {}, latest: post(7) }, results_list: { ok: true, items: [post(7)], signed_in: true } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: all(whole(7)), dot: false, sessions: {}, latest: post(7) }, results_list: { ok: true, items: [post(7)], signed_in: true } }, calls);
     await pop(page).locator('.rsl-all').click();
     await expect(pop(page)).toHaveCount(0);
     await expect.poll(() => page.evaluate(`S.custTab+'/'+S._rsecPart`)).toBe('rsec/races');
@@ -148,10 +151,10 @@ test.describe('@customer:account race results, the rider', () => {
   test('a past booking of a session with a post carries Results; the Community card shows the newest post', async ({ page }) => {
     const a = d(-3), b = d(-6), calls: Call[] = [];
     await rider(page, {
-      results_popup: { ok: true, item: null, sessions: { [a]: 7 }, latest: post(7) },
+      customer_race_news: { ok: true, race: null, dot: false, sessions: { [a]: 7 }, latest: post(7) },
       result_get: { ok: true, item: whole(7) },
     }, calls, { sessions: [sess(a), sess(b)], queue_entries: [qrow('q1', a, a), qrow('q2', b, b)] });
-    await expect.poll(() => calls.filter((c) => c.fn === 'results_popup').length).toBe(1);
+    await expect.poll(() => calls.filter((c) => c.fn === 'customer_race_news').length).toBe(1);
     await page.evaluate(`goCustomer('myrides')`);
     const tab = page.locator('#tab-myrides');
     const open = async (sid: string) => { const s = tab.locator(`#wl-${sid} .wl-strip`); if (await s.count()) await s.click(); };
@@ -223,7 +226,7 @@ test.describe('@customer:account race results, a chip-ranked run with splits', (
   test('the mats are Split 1, Split 2; an opened row says chip and gun time; a country we do not list is not read', async ({ page }) => {
     const calls: Call[] = [];
     const it = race({ event: '10K-JED', title: '10K-JED results', detail: run }), card = { ...it }; delete card.detail;
-    await rider(page, { results_popup: { ok: true, item: card, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: all(card), dot: false, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, calls);
     await pop(page).locator('.rsl-find').click();
     const pg = page.locator('#rsl-page');
     await expect(pg.locator('.rsb-title')).toHaveText('10K-JED results');
@@ -258,7 +261,7 @@ test.describe('@customer:account race results, an aquathlon with its transition'
   test('the legs read Swim, Transition 1, Run in the race order', async ({ page }) => {
     const calls: Call[] = [];
     const it = race({ event: 'S3F U20 Series Jeddah 3', title: 'S3F U20 Series Jeddah 3 results', detail: aq }), card = { ...it }; delete card.detail;
-    await rider(page, { results_popup: { ok: true, item: card, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: all(card), dot: false, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, calls);
     await pop(page).locator('.rsl-find').click();
     const pg = page.locator('#rsl-page');
     await expect(pg.locator('.rsb-sortsel option', { hasText: 'Transition 1' })).toHaveCount(1);
@@ -286,7 +289,7 @@ test.describe('@customer:account race results, a leg with laps', () => {
   test('an opened row lists the run laps with pace, place and the fastest lap; a row without laps has none', async ({ page }) => {
     const calls: Call[] = [];
     const it = race({ event: 'S3F U20 Series Jeddah 2', title: 'S3F U20 Series Jeddah 2 results', detail: aq }), card = { ...it }; delete card.detail;
-    await rider(page, { results_popup: { ok: true, item: card, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: all(card), dot: false, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, calls);
     await pop(page).locator('.rsl-find').click();
     const pg = page.locator('#rsl-page');
     await pg.locator('.rsb-row').nth(1).locator('.rsb-row-b').click();
@@ -308,7 +311,7 @@ test.describe('@customer:account race results, the board', () => {
   test('the pop-up offers Find your result instead of the list; it opens the board on Account > Results', async ({ page }) => {
     const calls: Call[] = [];
     const card = { ...race() }; delete card.detail; // the pop-up's post is a card: no detail
-    await rider(page, { results_popup: { ok: true, item: card, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race() } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: all(card), dot: false, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race() } }, calls);
     await expect(pop(page).locator('#rsl-pop-t')).toHaveText('KAUST Triathlon 2026 results');
     await expect(pop(page).locator('.rsl-tab')).toHaveCount(0);
     await pop(page).locator('.rsl-find').click();
@@ -357,7 +360,7 @@ test.describe('@customer:account race results, the board', () => {
 
   test('search by name or bib across every contest; filters, a leg sort and the team tab', async ({ page }) => {
     const calls: Call[] = [];
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race() } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race() } }, calls);
     await page.evaluate(`setCustTab('account','results')`);
     await page.evaluate(`_rslOpen('11')`);
     const pg = page.locator('#rsl-page'), q = pg.locator('#rsb-q');
@@ -412,7 +415,7 @@ test.describe('@customer:account race results, the board', () => {
     const calls: Call[] = [];
     let n = 0;
     const dnf = { ...detail, rows: [...detail.rows, { id: 'p9', k: 'oly', b: '9', n: 'Dana Fawzi', g: 'F', t: 'DNF', legs: {} }] };
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(11) },
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(11) },
       result_get: () => (++n === 1 ? { ok: false, error: 'busy' } : { ok: true, item: race({ detail: dnf }) }) }, calls);
     await page.evaluate(`_rslOpen('11')`);
     const pg = page.locator('#rsl-page');
@@ -439,7 +442,7 @@ test.describe('@customer:account race results, the board', () => {
         { id: 'p545', x: '545', k: '5k', b: '333', n: 'Nawaf Fakeeh', g: 'M', nat: 'SA', r: 2, gr: 2, ar: 1, an: 58, t: '17:07', ct: '17:04', p: '3:25 min/km' },
         { id: 'p900', x: '900', k: '5k', b: '77', n: 'Spec Rider', g: 'F', nat: 'SA', r: 3, gr: 1, ar: 2, an: 40, t: '23:06', ct: '16:00', p: '4:37 min/km' },
       ] };
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(12) },
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(12) },
       result_get: { ok: true, item: whole(12, { event: "Def'e Breast Cancer Awareness 5K Run", title: "Def'e 5K results", standings: [], detailed: true, detail: run }) } }, calls);
     await page.evaluate(`setCustTab('account','results')`);
     await page.evaluate(`_rslOpen('12')`);
@@ -476,7 +479,7 @@ test.describe('@customer:account race results, the board', () => {
     const calls: Call[] = [];
     await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
     await rider(page, {
-      results_popup: { ok: true, item: null, sessions: {}, latest: post(11) },
+      customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(11) },
       results_list: { ok: true, items: [post(11, { detailed: true }), post(5)], signed_in: true },
       result_get: { ok: true, item: race() },
     }, calls);
@@ -534,7 +537,7 @@ test.describe('@customer:account race results, sorts, filters and big races', ()
     const many = { v: 1, source: 'staff', contests: [{ k: 'k5', name: '5 KM', team: false }],
       rows: Array.from({ length: 150 }, (_, i) => ({ id: 'r' + i, k: 'k5', b: String(500 - i), n: `Runner ${String.fromCharCode(65 + (i % 26))}${i}`, g: i % 2 ? 'F' : 'M', nat: i % 3 ? 'SA' : 'EG',
         r: i + 1, gr: Math.floor(i / 2) + 1, t: `${20 + Math.floor(i / 60)}:${String(i % 60).padStart(2, '0')}`, p: '4:00 min/km' })) };
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(13) },
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(13) },
       result_get: { ok: true, item: whole(13, { event: 'Long Run', title: 'Long Run results', standings: [], detailed: true, detail: many }) } }, calls);
     await page.evaluate(`setCustTab('account','results')`);
     await page.evaluate(`_rslOpen('13')`);
@@ -586,7 +589,7 @@ test.describe('@customer:account race results, sorts, filters and big races', ()
       return { ok: true, total, off, ...(nn ? { nn } : {}), rows: Array.from({ length: Math.min(100, total - off) }, (_, i) => mk(off + i + 1, p.g === 'F' ? { r: off + i + 500 } : {})) };
     };
     let nn = 0;
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(30) }, result_rows: rows,
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(30) }, result_rows: rows,
       result_get: { ok: true, item: whole(30, { event: 'Riyadh Marathon', title: 'Riyadh Marathon 2026 results', standings: [], detailed: true, detail: big, mine: [{ link: 5, row: 'p250', legs: [], status: 'linked' }] }) } }, calls);
     await page.evaluate(`setCustTab('account','results')`);
     await page.evaluate(`_rslOpen('30')`);
@@ -645,7 +648,7 @@ test.describe('@customer:account race results, groups and doubles', () => {
         { id: 'pd', k: 'dbl', b: '249', n: 'Ahmed Felifel', ag: 'M20-29', g: 'M', r: 4, gr: 3, ar: 3, t: '44:43', tm: 'Hybrid Duo', w: 'Wissem Maraoui', legs: {} },
         { id: 'pe', k: 'dbl', b: '150', n: 'Mounir Elnagar', ag: 'M30-39', g: 'M', t: 'DSQ', tm: 'Alnawras', legs: {} },
       ] };
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(14) },
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(14) },
       result_get: { ok: true, item: whole(14, { event: 'Hybrid One Bahar', title: 'Hybrid One Bahar results', standings: [], detailed: true, detail: hoDetail }) } }, []);
     await page.evaluate(`setCustTab('account','results')`);
     await page.evaluate(`_rslOpen('14')`);
@@ -664,7 +667,7 @@ test.describe('@customer:account race results, groups and doubles', () => {
 
   test('the races are pills and their divisions the tabs; a doubles race stands a team on each step and names the partner', async ({ page }) => {
     const calls: Call[] = [];
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(12) }, result_get: { ok: true, item: vlRace() } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(12) }, result_get: { ok: true, item: vlRace() } }, calls);
     await page.evaluate(`setCustTab('account','results')`);
     await page.evaluate(`_rslOpen('12')`);
     const pg = page.locator('#rsl-page');
@@ -713,7 +716,7 @@ test.describe('@customer:account race results, groups and doubles', () => {
   test('Arabic names the race and the division in Arabic; a row asked for opens its own race', async ({ page }) => {
     const calls: Call[] = [];
     await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(12) }, result_get: { ok: true, item: vlRace() } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(12) }, result_get: { ok: true, item: vlRace() } }, calls);
     await page.evaluate(`setCustTab('account','results')`);
     await page.evaluate(`_rslLoad().then(() => _rsbGo(12, null, { row: 'b24' }))`);
     const pg = page.locator('#rsl-page');
@@ -729,7 +732,7 @@ test.describe('@customer:account race results, linked to the account', () => {
     const calls: Call[] = [];
     const y = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 4), inYear = { id: 11, event: 'KAUST Triathlon', event_ar: null, title: 'KAUST Triathlon 2026 results', title_ar: null, date: y + '-01-04' };
     await rider(page, {
-      results_popup: { ok: true, item: null, sessions: {}, latest: post(11) },
+      customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(11) },
       results_list: { ok: true, items: [post(11, { detailed: true }), post(5)], signed_in: true },
       // after Cancel request the list is read again: the database no longer has the ask
       my_results: () => ({ ok: true, items: [lcard(31, 4, { result: inYear }), ...(calls.some((c) => c.fn === 'result_claim_cancel') ? [] : [lcard(32, 5, { status: 'claimed', legs: ['bike'], n: 1 })])] }),
@@ -801,7 +804,7 @@ test.describe('@customer:account race results, linked to the account', () => {
     await expect(box.locator('.rsm-yr')).toHaveCount(0); // no numbers this year: no year card
     await box.locator('.rsm-plb').click();
     await expect.poll(() => page.evaluate(`S.custTab+'/'+S._rsecPart`)).toBe('rsec/board');
-    await expect(page.locator('#rsec-host .dbd-boards .dbd-pl.active')).toHaveText('Rides this year');
+    await expect(page.locator('#dbd-bbtn')).toHaveText('Finished rides this year');
     expect(new URL(page.url()).pathname).toBe('/results/leaderboards');
   });
 
@@ -826,7 +829,7 @@ test.describe('@customer:account race results, linked to the account', () => {
   test('This is me: a row of the rider\'s name is offered and the ask waits for staff; a relay asks for the legs; a refusal says why', async ({ page }) => {
     const calls: Call[] = [];
     await rider(page, {
-      results_popup: { ok: true, item: null, sessions: {}, latest: post(11) },
+      customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(11) },
       result_get: { ok: true, item: race({ mine: [] }) },
       result_claim: (b: Row) => (b.p_row === 'p1035' ? { ok: false, error: 'taken' } : { ok: true, status: 'claimed', link: 40 }),
     }, calls);
@@ -856,7 +859,7 @@ test.describe('@customer:account race results, linked to the account', () => {
 
   test('a refused ask says why', async ({ page }) => {
     const calls: Call[] = [];
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race({ mine: [] }) },
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race({ mine: [] }) },
       result_claim: { ok: false, error: 'taken' } }, calls, {}, 'Giulia Bennici');
     await page.evaluate(`_rslOpen('11')`);
     const pg = page.locator('#rsl-page');
@@ -867,7 +870,7 @@ test.describe('@customer:account race results, linked to the account', () => {
 
   test('a refused ask from Is this you? opens its row in its own contest, where the reason is said', async ({ page }) => {
     const calls: Call[] = [];
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race({ mine: [] }) },
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race({ mine: [] }) },
       result_claim: { ok: false, error: 'limit' } }, calls);
     await page.evaluate(`_rslOpen('11')`);
     const pg = page.locator('#rsl-page');
@@ -882,24 +885,24 @@ test.describe('@customer:account race results, linked to the account', () => {
   test('staff linked a result: the pop-up once, and See my result opens the board on it', async ({ page }) => {
     const calls: Call[] = [];
     await rider(page, {
-      results_popup: { ok: true, item: null, sessions: {}, latest: post(11), linked: lcard(31, 4) },
+      customer_race_news: { ok: true, race: { why: 'result', post: post(11, { title: 'KAUST Triathlon 2026 results', detailed: true }), links: [lcard(31, 4)], medal: null, rids: [11], lids: [31], slugs: [] }, dot: false, sessions: {}, latest: post(11) },
       result_get: { ok: true, item: race({ mine: [{ link: 31, row: 'p1042', legs: [], status: 'linked' }] }) },
     }, calls);
-    const box = page.locator('#confirm-modal .rsl-linked');
-    await expect(box.locator('#rsl-pop-t')).toHaveText('Your result is on your account');
+    const box = page.locator('#confirm-modal .rsl-race');
+    await expect(box.locator('#rsl-pop-t')).toHaveText('KAUST Triathlon 2026 results');
     await expect(box).toContainText('Spec Rider');
     await expect(box).toContainText('Individual Olympic');
     await expect(box.locator('.rsb-place')).toHaveText('5');
     await expect(box).not.toContainText('5/5'); // the place, never "of N"
     await expect(box.locator('.rsb-time')).toHaveText('2:40:10');
-    await expect.poll(() => calls.filter((c) => c.fn === 'result_link_seen').map((c) => c.body.p_link)).toEqual([31]);
+    await expect.poll(() => calls.filter((c) => c.fn === 'customer_race_seen').map((c) => [c.body.p_rids, c.body.p_links])).toEqual([[[11], [31]]]);
     await box.locator('.rsl-mine').click();
     await expect(box).toHaveCount(0);
     await expect(page.locator('#rsl-page .rsb-row.rsb-open')).toContainText('Spec Rider');
     // not again in this page life
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     await page.evaluate(`_forceRatingPrompt()`);
-    await expect(page.locator('#confirm-modal .rsl-linked')).toHaveCount(0);
+    await expect(page.locator('#confirm-modal .rsl-race')).toHaveCount(0);
   });
 });
 
@@ -2618,7 +2621,7 @@ test.describe('@build race results', () => {
     expect(src).not.toMatch(/setAttribute\(\s*['"]style/);
     // and the values land through the page's own observer: the bar's shares and the wide table's columns
     const calls: Call[] = [];
-    await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race() } }, calls);
+    await rider(page, { customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(11) }, result_get: { ok: true, item: race() } }, calls);
     await page.evaluate(`_rslOpen('11')`);
     const pg = page.locator('#rsl-page');
     await pg.locator('.rsb-row-b').first().click();
@@ -2646,7 +2649,7 @@ test.describe('@customer:account race results, a lap race', () => {
   };
   test('hundredths are read and the gaps said to the hundredth; a Laps column; a DNF after the classified, more laps first; "5 of 7"', async ({ page }) => {
     const it = race({ event: '3rd Open Cycling Race for All', title: '3rd Open Cycling Race for All results', detail: laps }), card = { ...it }; delete card.detail;
-    await rider(page, { results_popup: { ok: true, item: card, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, []);
+    await rider(page, { customer_race_news: { ok: true, race: all(card), dot: false, sessions: {}, latest: post(11) }, result_get: { ok: true, item: it } }, []);
     await pop(page).locator('.rsl-find').click();
     const pg = page.locator('#rsl-page');
     await expect(pg.locator('.rsb-row .rsb-rt strong')).toHaveText(['Abdu Asiri', 'Turki Alkhatib', 'Said Mamdouh', 'Lapped Six', 'Lapped Five']);

@@ -13,9 +13,10 @@
 // Remove. Gold, Silver and Bronze (lr_gold / lr_silver / lr_bronze) follow the database (_lr_podium_sync).
 // A file of its own, fetched on the first open (_dbdLoad in app.src.html), with its own words in all eleven languages.
 // Hand-written, not generated; the build stamps its address (DBD_V).
-/* global S, sb, esc, _on, _P, toast, getSession, _locale, _bdgMedal, _bdgDay, _cuIc, _shrLoad, todayStr */
+/* global S, sb, esc, _on, _P, closeConfirm, toast, getSession, _locale, _bdgMedal, _bdgDay, _cuIc, _shrLoad, todayStr */
 const DBD_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const DBD_T = {
+  filters: ['Filters', 'التصفية', 'Filtres', 'Filtros', 'Filtros', 'فلٹرز', 'फ़िल्टर', 'Mga filter', 'फिल्टर', 'ফিল্টার', 'Penapis'],
   title: ['Leaderboards', 'لوحات المتصدرين', 'Classements', 'Clasificaciones', 'Classificações', 'لیڈر بورڈز', 'लीडरबोर्ड', 'Mga Leaderboard', 'लिडरबोर्ड', 'লিডারবোর্ড', 'Papan Pendahulu'],
   longest: ['Longest ride', 'أطول رحلة', 'Plus longue sortie', 'Ruta más larga', 'Pedalada mais longa', 'سب سے لمبی سواری', 'सबसे लंबी सवारी', 'Pinakamahabang biyahe', 'सबैभन्दा लामो सवारी', 'দীর্ঘতম রাইড', 'Kayuhan terpanjang'],
   month: ['This month', 'هذا الشهر', 'Ce mois-ci', 'Este mes', 'Este mês', 'اس مہینے', 'इस महीने', 'Ngayong buwan', 'यो महिना', 'এই মাসে', 'Bulan ini'],
@@ -202,9 +203,9 @@ async function _dbdMineFetch() {
 function _dbdMount(host, o) {
   const D = _dbdState(), c = _dbdCust(), opt = o || {}, fid = c ? c.id : '';
   D.host = host || null;
-  if (D.forId !== fid) { D.forId = fid; D.g = ''; D.age = ''; D.q = ''; D.cache = {}; D.hits = {}; D.mine = null; } // another account: nothing of the last one's
+  if (D.forId !== fid) { D.forId = fid; D.g = ''; D.age = ''; D.q = ''; D.fOpen = false; D.cache = {}; D.hits = {}; D.mine = null; } // another account: nothing of the last one's
   if (opt.board && DBD_ALL.includes(opt.board) && opt.board !== D.b) { D.b = opt.board; D.q = ''; }
-  if (!D.g) D.g = c && c.gender === 'female' ? 'female' : c && c.gender === 'male' ? 'male' : 'all';
+  if (!D.g) D.g = _dbdOwnG(c);
   _dbdPaint();
   if (!c) return;
   if (_dbdStale(_dbdCur(), c)) _dbdFetch(D.b, D.g, D.age);
@@ -223,6 +224,28 @@ function _dbdRetry() { const D = _dbdState(); delete D.cache[_dbdKey(D.b, D.g, D
 function _dbdSignIn() { const dep = _dbdLent(); try { if (dep.signin) dep.signin(); } catch (_) {} }
 function _dbdAcct() { const dep = _dbdLent(); try { if (dep.account) dep.account(); } catch (_) {} }
 function _dbdBoardName(b) { return _dT(DBD_T[b] && DBD_ALL.includes(b) ? b : 'longest'); }
+// The board on screen, by its full name: the button and the picture say the same.
+function _dbdSay(b) { return b === 'longest' ? _dT('longest') : _dT(b + 'P'); }
+function _dbdOwnG(c) { return c && c.gender === 'female' ? 'female' : c && c.gender === 'male' ? 'male' : 'all'; }
+// The top of the page (the owner, 2026-12-25): one button names the board and opens the seven in a pop-up; gender and age behind
+// Filters, with how many differ from how the page starts (the rider's own gender, every age).
+const DBD_CHEV = '<svg aria-hidden="true" class="cu-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const DBD_IC_F = '<svg aria-hidden="true" class="cu-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+function _dbdFilt() { const D = _dbdState(); D.fOpen = !D.fOpen; _dbdPaint(); const f = document.getElementById('dbd-fbtn'); if (f) f.focus({ preventScroll: true }); }
+function _dbdPickB() {
+  const m = document.getElementById('confirm-modal'), D = _dbdState(); if (!m) return;
+  m.style.display = 'block';
+  m.innerHTML = `<div class="modal-backdrop cm-backdrop" data-on-click="${_on('_dbdPickBd', _DBD_EV, _DBD_EL)}">
+    <div class="confirm-box cm-box dbd-pick" role="dialog" aria-modal="true" aria-labelledby="dbd-pick-t">
+      <div class="chrome-dh10"><div class="chrome-dt" id="dbd-pick-t">${esc(_dT('title'))}</div>
+        <button type="button" data-on-click="${_on('_dbdPickClose')}" aria-label="${esc(_dbdW('close', 'Close'))}" class="chrome-xt x-close">&times;</button></div>
+      <div class="dbd-boards">${DBD_RB.map(([g, bs]) => `<div class="dbd-bg" role="group" aria-labelledby="dbd-bg-${g}"><span class="dbd-bgl" id="dbd-bg-${g}">${esc(_dT(g))}</span>${bs.map((b) => `<button type="button" class="dbd-bo${b === D.b ? ' active' : ''}" aria-pressed="${b === D.b}" data-on-click="${_on('_dbdPick', b)}"><span>${esc(_dbdBoardName(b))}</span>${b === D.b ? _cuIc('tick', 18) : ''}</button>`).join('')}</div>`).join('')}</div>
+    </div></div>`;
+  const f = m.querySelector('.dbd-bo.active'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {}
+}
+function _dbdPickClose() { closeConfirm(); const f = document.getElementById('dbd-bbtn'); if (f) f.focus({ preventScroll: true }); }
+function _dbdPickBd(ev, el) { if (ev.target === el) _dbdPickClose(); }
+function _dbdPick(b) { closeConfirm(); _dbdSet('b', b); const f = document.getElementById('dbd-bbtn'); if (f) f.focus({ preventScroll: true }); }
 function _dbdSwitch(k, list, on, label) {
   return `<div class="dbd-sw" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${list.map(([v, w]) => `<button type="button" class="dbd-sb${v === on ? ' active' : ''}" aria-pressed="${v === on}" data-on-click="${_on('_dbdSet', k, v)}">${esc(w)}</button>`).join('')}</div>`;
 }
@@ -322,16 +345,19 @@ function _dbdQ(el) {
 }
 function _dbdPaint() {
   const D = _dbdState(), host = D.host; if (!host || !host.isConnected) return;
-  const c = _dbdCust(), h0 = _dbdCur(), hit = h0 && c && h0.forId != null && h0.forId !== c.id ? undefined : h0, a = document.activeElement, foc = a && a.id === 'dbd-q' && host.contains(a), live = foc ? a.value : null;
+  const c = _dbdCust(), h0 = _dbdCur(), hit = h0 && c && h0.forId != null && h0.forId !== c.id ? undefined : h0, a = document.activeElement, foc = a && a.id === 'dbd-q' && host.contains(a), live = foc ? a.value : null, was = !foc && a && host.contains(a) ? [a.id, a.getAttribute('data-on-click')] : null;
   if (!c || (hit && hit.signin)) {
     host.innerHTML = `<div class="dbd-rp"><div class="dbd-sign" role="status"><p>${esc(_dT('signin'))}</p><button type="button" class="btn-primary" data-on-click="${_on('_dbdSignIn')}">${esc(_dT('signBtn'))}</button></div></div>`;
     return;
   }
-  const sub = D.b === 'longest' ? '' : _dT(D.b + 'P'), ok = hit && !hit.err;
+  // whose list it is, in words: the gender and the age are behind Filters
+  const sub = [D.g === 'all' ? '' : _dT(D.g === 'female' ? 'women' : 'men'), D.age ? _dT((DBD_AGES.find(([v]) => v === D.age) || [])[1]) : ''].filter(Boolean).join(' · '), ok = hit && !hit.err;
+  const on = (D.g === _dbdOwnG(c) ? 0 : 1) + (D.age ? 1 : 0);
   host.innerHTML = `<div class="dbd-rp">
-    <div class="dbd-boards">${DBD_RB.map(([g, bs]) => `<div class="dbd-bg"><span class="dbd-bgl" id="dbd-bg-${g}">${esc(_dT(g))}</span>${_dbdPills('b', bs.map((b) => [b, _dbdBoardName(b)]), D.b, '').replace('role="group"', `role="group" aria-labelledby="dbd-bg-${g}"`)}</div>`).join('')}</div>
-    ${_dbdSwitch('g', [['all', _dT('all')], ['male', _dT('men')], ['female', _dT('women')]], D.g, _dT('gL'))}
-    <div class="dbd-ages">${_dbdPills('a', DBD_AGES.map(([v, k]) => [v, _dT(k)]), D.age, _dT('ageL'))}</div>
+    <div class="dbd-top"><button type="button" id="dbd-bbtn" class="dbd-bbtn" aria-haspopup="dialog" data-on-click="${_on('_dbdPickB')}"><span>${esc(_dbdSay(D.b))}</span>${DBD_CHEV}</button>
+      <button type="button" id="dbd-fbtn" class="rsb-fbtn" aria-expanded="${!!D.fOpen}" aria-controls="dbd-fm" data-on-click="${_on('_dbdFilt')}">${DBD_IC_F} ${esc(_dT('filters'))}${on ? ` <span class="rsb-fn">${on}</span>` : ''}</button></div>
+    <div id="dbd-fm" class="rsb-fm dbd-fm"${D.fOpen ? '' : ' hidden'}>${_dbdSwitch('g', [['all', _dT('all')], ['male', _dT('men')], ['female', _dT('women')]], D.g, _dT('gL'))}
+      <div class="dbd-ages">${_dbdPills('a', DBD_AGES.map(([v, k]) => [v, _dT(k)]), D.age, _dT('ageL'))}</div></div>
     ${sub ? `<p class="dbd-sub">${esc(sub)}</p>` : ''}
     ${ok ? _dbdMeHtml(c, hit) : ''}
     <div id="dbd-lst"${D.q.length >= 2 ? ' hidden' : ''}>${_dbdBoardHtml(hit)}</div>
@@ -340,6 +366,8 @@ function _dbdPaint() {
     ${DBD_BOARDS.includes(D.b) ? _dbdClaimsHtml(c) : ''}
   </div>`;
   // what is in the field stays as typed: D.q follows only 300 ms after the last key (full review 2026-12-22 mod1-5)
+  // a button keeps the keyboard's place when the board's answer paints the page again
+  if (was) { const f = was[0] ? document.getElementById(was[0]) : [...host.querySelectorAll('button[data-on-click]')].find((x) => x.getAttribute('data-on-click') === was[1]); if (f) f.focus({ preventScroll: true }); }
   if (foc) { const f = document.getElementById('dbd-q'); if (f) try { f.value = live; f.focus({ preventScroll: true }); const n = f.value.length; f.setSelectionRange(n, n); } catch (_) {} }
 }
 // The picture: the board's name, the figure, the place and the board's gender; the medal for a podium place on the
@@ -348,7 +376,7 @@ function _dbdShare() {
   const D = _dbdState(), c = _dbdCust(), hit = _dbdCur(), me = hit && !hit.err && !hit.signin ? hit.me : null;
   if (!c || !me || !me.r || typeof _shrLoad !== 'function') return;
   const M = D.mine && D.mine.forId === c.id ? D.mine : null, medal = D.b === 'longest' && M && M.medal ? DBD_MEDAL[M.medal] : null;
-  const label = D.b === 'longest' ? _dT('longest') : _dT(D.b + 'P'), ageK = D.age ? (DBD_AGES.find(([v]) => v === D.age) || [])[1] : '';
+  const label = _dbdSay(D.b), ageK = D.age ? (DBD_AGES.find(([v]) => v === D.age) || [])[1] : '';
   // the place is the one inside the gender and the age band picked: both are named (full review 2026-12-22 mod1-3)
   const level = (D.g === 'all' ? '#' + me.r : '#' + me.r + ' · ' + _dT(D.g === 'female' ? 'women' : 'men')) + (ageK ? ' · ' + _dT(ageK) : '');
   _shrLoad({ kind: 'dist', sub0: {

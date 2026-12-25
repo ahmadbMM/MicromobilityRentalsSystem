@@ -48,7 +48,7 @@ async function boot(page: Page, o: { sessions?: Record<string, unknown>[]; membe
   await page.clock.setFixedTime(new Date(NOW));
   const rows = o.rows || [];
   await stubSupabase(page, { sessions: o.sessions || ALL, bikes: [], queue_entries: rows, queue_public: [], 'rpc:my_bookings': rows,
-    'rpc:community_member': o.member !== false, 'rpc:chat_peek': { ok: true, n: 0 }, ...(o.fx || {}) });
+    'rpc:community_member': o.member !== false, 'rpc:chat_peek': { ok: true, n: 1 }, ...(o.fx || {}) });
   await loginCustomer(page, { id: 'c1', name: 'Spec Rider', birth_date: '1995-05-05', nationality: 'SA', gender: 'male', height: 175 });
   await page.goto('/' + (o.lang ? `?lang=${o.lang}` : ''));
   await waitForSb(page);

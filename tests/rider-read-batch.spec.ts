@@ -102,6 +102,8 @@ test.describe('@customer:load a rider\'s reads in one request', () => {
     const file = readdirSync(dir).filter((f) => /rider_read_batch/.test(f)).sort().pop() as string;
     const sql = readFileSync(join(dir, file), 'utf8');
     const fn = [...(/c_ok constant text\[\] := array\[([^\]]+)\]/.exec(sql) as RegExpExecArray)[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    // a later migration puts a name in place: ('public.rider_read_batch(jsonb)', the md5 it starts from, the name, ...)
+    for (const f of readdirSync(dir).filter((x) => x > file)) for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/'public\.rider_read_batch\(jsonb\)', '[0-9a-f]{32}', '([a-z_]+)'/g)) fn.push(m[1]);
     expect(page.length).toBeGreaterThan(20);
     expect([...page].sort()).toEqual([...fn].sort());
     expect(page.filter((n) => !reads.has(n))).toEqual([]);

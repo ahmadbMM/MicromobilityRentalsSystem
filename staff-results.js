@@ -162,6 +162,16 @@ const RXM_T = {
   pub: ['Published', 'منشور', 'Publié', 'Publicado', 'Publicado', 'شائع شدہ', 'प्रकाशित', 'Nailathala', 'प्रकाशित', 'প্রকাশিত', 'Diterbitkan'],
   more: ['More actions', 'إجراءات أخرى', 'Autres actions', 'Más acciones', 'Mais ações', 'مزید اقدامات', 'और कार्रवाइयाँ', 'Iba pang aksyon', 'थप कार्यहरू', 'আরও কাজ', 'Tindakan lain'],
   open: ['Open', 'فتح', 'Ouvrir', 'Abrir', 'Abrir', 'کھولیں', 'खोलें', 'Buksan', 'खोल्नुहोस्', 'খুলুন', 'Buka'],
+  // how riders came to a post, counted since 2026-12-27 (race_result_seen.opened)
+  opT: ['How it was opened', 'طريقة الفتح', 'Comment il a été ouvert', 'Cómo se abrió', 'Como foi aberta', 'یہ کیسے کھولی گئی', 'इसे कैसे खोला गया', 'Paano ito binuksan', 'यो कसरी खोलियो', 'এটি কীভাবে খোলা হয়েছে', 'Cara ia dibuka'],
+  op_self: ['Shown by itself', 'ظهر تلقائيًا', 'Affiché tout seul', 'Se mostró solo', 'Mostrada sozinha', 'خود سے ظاہر ہوئی', 'अपने आप दिखा', 'Kusang lumabas', 'आफैं देखियो', 'নিজে থেকে দেখানো', 'Dipaparkan sendiri'],
+  op_pop: ['From the pop-up', 'من النافذة', 'Depuis la fenêtre', 'Desde la ventana', 'Pela janela', 'پاپ اپ سے', 'पॉप-अप से', 'Mula sa pop-up', 'पप-अपबाट', 'পপ-আপ থেকে', 'Daripada pop-up'],
+  op_dot: ['From the dot on Results', 'من النقطة على النتائج', 'Depuis le point sur Résultats', 'Desde el punto en Resultados', 'Pelo ponto em Resultados', 'نتائج کے نقطے سے', 'परिणाम के बिंदु से', 'Mula sa tuldok sa Mga resulta', 'नतिजाको थोप्लाबाट', 'ফলাফলের বিন্দু থেকে', 'Daripada titik pada Keputusan'],
+  op_menu: ['From Results', 'من النتائج', 'Depuis Résultats', 'Desde Resultados', 'Por Resultados', 'نتائج سے', 'परिणाम से', 'Mula sa Mga resulta', 'नतिजाबाट', 'ফলাফল থেকে', 'Daripada Keputusan'],
+  op_link: ['From a link', 'من رابط', 'Depuis un lien', 'Desde un enlace', 'Por um link', 'لنک سے', 'लिंक से', 'Mula sa link', 'लिङ्कबाट', 'লিংক থেকে', 'Daripada pautan'],
+  op_ride: ['From a past booking', 'من حجز سابق', 'Depuis une réservation passée', 'Desde una reserva pasada', 'Por uma reserva passada', 'پچھلی بکنگ سے', 'पिछली बुकिंग से', 'Mula sa dating booking', 'विगतको बुकिङबाट', 'আগের বুকিং থেকে', 'Daripada tempahan lalu'],
+  op_card: ['From Community', 'من المجتمع', 'Depuis Communauté', 'Desde Comunidad', 'Pela Comunidade', 'کمیونٹی سے', 'समुदाय से', 'Mula sa Komunidad', 'समुदायबाट', 'কমিউনিটি থেকে', 'Daripada Komuniti'],
+  op_mine: ['From My results', 'من نتائجي', 'Depuis Mes résultats', 'Desde Mis resultados', 'Por Os meus resultados', 'میرے نتائج سے', 'मेरे परिणाम से', 'Mula sa Mga resulta ko', 'मेरो नतिजाबाट', 'আমার ফলাফল থেকে', 'Daripada Keputusan saya'],
   editPost: ['Edit post', 'تعديل المنشور', 'Modifier la publication', 'Editar publicación', 'Editar publicação', 'پوسٹ میں ترمیم', 'पोस्ट संपादित करें', 'I-edit ang post', 'पोस्ट सम्पादन', 'পোস্ট সম্পাদনা', 'Edit siaran'],
   publish: ['Publish', 'نشر', 'Publier', 'Publicar', 'Publicar', 'شائع کریں', 'प्रकाशित करें', 'Ilathala', 'प्रकाशित गर्नुहोस्', 'প্রকাশ করুন', 'Terbitkan'],
   unpublish: ['Unpublish', 'إلغاء النشر', 'Dépublier', 'Retirar', 'Despublicar', 'اشاعت ختم کریں', 'अप्रकाशित करें', 'Bawiin ang paglathala', 'अप्रकाशित गर्नुहोस्', 'প্রকাশ বাতিল', 'Nyahterbit'],
@@ -1184,11 +1194,17 @@ function _rzRaceMenu(ev, id) {
   const x = _rzArr(_rxD().list && _rxD().list()).find((y) => String(y.id) === String(id)); if (!x) return;
   S._rzp = { kind: 'race', x, sure: '' }; _rzPopPaint();
 }
+// The ways a post was reached, each account counted once per way; nothing for a post nobody opened since they are counted.
+const RZ_OPENS = ['self', 'pop', 'dot', 'menu', 'link', 'ride', 'card', 'mine'];
+function _rzOpensHtml(x) {
+  const o = x && x.opens && typeof x.opens === 'object' ? x.opens : {}, L = RZ_OPENS.filter((k) => Number(o[k]) > 0);
+  return L.length ? `<div class="rzp-opens"><h3>${esc(_rxT('opT'))}</h3><dl>${L.map((k) => `<div><dt>${esc(_rxT('op_' + k))}</dt><dd>${Number(o[k])}</dd></div>`).join('')}</dl></div>` : '';
+}
 function _rzRaceMenuHtml(P) {
   const x = P.x, ro = _rzRo(), pub = x.status === 'published', has = Number(x.finishers) > 0, go = (w) => _on('_rzRaceGo', w);
   return `<div class="rzp-tiles">${_rzTile('rzp-open', 'rows', _rxT('open'), go('open'))}${ro ? '' : _rzTile('rzp-edit', 'pencil', _rxT('editPost'), go('edit')) + _rzTile('rzp-pub', pub ? 'undo' : 'promote', _rxT(pub ? 'unpublish' : 'publish'), go('pub'))}
     ${has ? _rzTile('rzp-view', 'globe', _rxT('view'), go('view')) : ''}${has && typeof _can === 'function' && _can('export') ? _rzTile('rzp-exp', 'download', _rxT('exp'), go('exp')) : ''}
-    ${ro ? '' : _rzTile('rzp-del' + (P.sure === 'del' ? ' rzp-red' : ''), 'close', _rxT(P.sure === 'del' ? 'delSure' : 'del'), go('del'))}</div>`;
+    ${ro ? '' : _rzTile('rzp-del' + (P.sure === 'del' ? ' rzp-red' : ''), 'close', _rxT(P.sure === 'del' ? 'delSure' : 'del'), go('del'))}</div>${_rzOpensHtml(x)}`;
 }
 async function _rzRaceGo(what) {
   const P = S._rzp; if (!P || P.kind !== 'race') return; const x = P.x, id = String(x.id);

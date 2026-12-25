@@ -78,7 +78,7 @@ test.describe('@customer:bookings sc ticket: the live code', () => {
 
   test('C12: on the ride day the chat button steps aside, and the Arabic date line is not clipped', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await rider(page, [row({ ticket_key: KEY })], 'ar', { 'rpc:community_member': true });
+    await rider(page, [row({ ticket_key: KEY })], 'ar', { 'rpc:community_member': true, 'rpc:chat_peek': { ok: true, n: 1 } });
     await expect.poll(() => page.evaluate(`_chtFabOn()`)).toBe(true); // a member: the button would be there
     await expect(page.locator('#cht-fab')).toBeHidden(); // and steps aside for today's code
     const d = page.locator('#tab-myrides .tk-when-d').first();

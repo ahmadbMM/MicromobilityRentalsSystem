@@ -4,7 +4,7 @@ import { stubSupabase, loginCustomer, waitForSb, rateGateOn, unlockStaff, type F
 // Care on the rider's side (the user, 2026-12-03, the customer experience study's A01-A07). Under a score at or under the
 // Care line (biz care_low, 6) the rating page offers seven causes to tap (rating_detail.causes); a circuit or Petromin ride
 // on one of our bikes asks "Did you get the bike you booked?" (got_booked); every rating sends secs. A low rating ends on
-// one screen saying the team will message within a day; any rating shows the Google review line when staff set the link.
+// one screen saying the team offers a WhatsApp chat (the owner, 2026-12-25); any rating shows the Google review line when staff set the link.
 // A first ride offers the second with the bike type held; a ride seen live is asked about the moment it is done, with
 // Later; the team's promise or code shows on the next ticket (customer_care_mine); the bike report stands high on the
 // ticket while checked in. Staff's first-timers list sends the same offer (care_second). Invented people only; every
@@ -65,7 +65,11 @@ test.describe('@customer:rating Care on the rating page', () => {
     // A04: one screen, no first-five path, no testimonial step; the Google line (A06); Done closes it
     const fin = m.locator('.rcx-fin');
     await expect(fin.locator('.rg-fin-t')).toHaveText('Thank you.');
-    await expect(fin.locator('.rcx-fin-p')).toHaveText('A member of the team will message you within a day.');
+    await expect(fin.locator('a.rcx-wa')).toHaveText('Message us on WhatsApp');
+    const wa = new URL((await fin.locator('a.rcx-wa').getAttribute('href'))!);
+    expect(wa.pathname).toBe('/966566668818');
+    expect(wa.searchParams.get('text')).toMatch(/MMC-1-q1\n[^]*5\/10[^]*- Bike problem\n- Waiting$/);
+    await expect(fin).not.toContainText('within a day');
     await expect(fin.locator('.rcx-g')).toHaveAttribute('href', GURL);
     await expect(fin.locator('.rcx-g')).toHaveText('Review MicroMobility on Google');
     await expect(fin.locator('.rg-fin-n, .rcx-offer')).toHaveCount(0);
@@ -124,7 +128,7 @@ test.describe('@customer:rating Care on the rating page', () => {
     await expect.poll(() => calls.length).toBe(1);
     const fin = m.locator('.rcx-fin');
     await expect(fin.locator('.rg-fin-t')).toHaveText('Thanks for rating your ride.');
-    await expect(fin.locator('.rcx-fin-p')).toHaveCount(0);
+    await expect(fin.locator('.rcx-wa')).toHaveCount(0);
     await expect(fin.locator('.rcx-g')).toHaveAttribute('href', GURL);
     await expect(page.locator('#tab-register .rcx-home')).toHaveCount(0); // six rides: no second-ride offer
     await fin.locator('.gate-out').click();

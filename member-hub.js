@@ -354,7 +354,7 @@ function _hubUpd(html) { const dep = window._hubDeps || {}, i = html.lastIndexOf
 // own (Ask, mentorship, Suggest a ride, the year) goes back to the part holding its card, and a way in that shows the
 // member's challenge opens Challenges (_hubVisitNow).
 const HUB_SECS = [['sess', 'secSess'], ['goals', 'secGoals'], ['club', 'secClub']]; // the Leaderboard part became a card in Challenges (the Results section, 2026-12-08)
-const HUB_VIEW_SEC = { ask: 'club', mentor: 'club', suggest: 'club', year: 'goals' }; // the chat has no card: the part on screen stays
+const HUB_VIEW_SEC = { ask: 'club', mentor: 'club', suggest: 'club', year: 'goals' }; // the chat: the part on screen stays
 function _hubSecOf(parts) { // the part to show: the one picked, else the first with something in it
   const k = S._hubSec;
   return parts[k] ? k : (HUB_SECS.find(([x]) => parts[x]) || ['sess'])[0];
@@ -402,6 +402,7 @@ function _feedHtml(c, d, stale) {
       dep.board ? `<div class="hub-card hub-flat hub-lb"><span class="hub-k">${_cuIc('flag', 16)} ${_hT('lbAll')}</span><button type="button" class="btn-secondary hub-wide" data-on-click="${_on('_hubBoard', '')}">${_hT('lbGo')}</button></div>` : '',
     ].join(''),
     club: [
+      _chtCardHtml(), // the room, always; the round button comes only with something to read (the owner, 2026-12-25)
       _akCardHtml(),
       _mtCardHtml(),
       d.volunteer && dep.vol ? `<div class="hub-card hub-flat"><span class="hub-k">${_cuIc('people', 16)} ${_hT('vol')}</span><a class="btn-secondary hub-wide hub-link" href="${esc(dep.vol + '/#o/' + encodeURIComponent(d.volunteer))}" target="_blank" rel="noopener">${_hT('volBtn')}</a></div>` : '',
@@ -1819,6 +1820,17 @@ Object.assign(HUB_T, {
   chtMuted: ['You cannot write in the chat for now.', 'لا يمكنك الكتابة في الدردشة حاليًا.', 'Vous ne pouvez pas écrire dans la discussion pour le moment.', 'Por ahora no puedes escribir en el chat.', 'Por enquanto você não pode escrever no chat.', 'آپ فی الحال چیٹ میں نہیں لکھ سکتے۔', 'आप अभी चैट में नहीं लिख सकते।', 'Hindi ka muna makakasulat sa chat.', 'तपाईं अहिले च्याटमा लेख्न सक्नुहुन्न।', 'আপনি আপাতত চ্যাটে লিখতে পারবেন না।', 'Anda tidak boleh menulis dalam sembang buat masa ini.'],
   chtMutedTill: ['You cannot write in the chat until {0}.', 'لا يمكنك الكتابة في الدردشة حتى {0}.', 'Vous ne pouvez pas écrire dans la discussion avant le {0}.', 'No puedes escribir en el chat hasta el {0}.', 'Você não pode escrever no chat até {0}.', 'آپ {0} تک چیٹ میں نہیں لکھ سکتے۔', 'आप {0} तक चैट में नहीं लिख सकते।', 'Hindi ka makakasulat sa chat hanggang {0}.', 'तपाईं {0} सम्म च्याटमा लेख्न सक्नुहुन्न।', 'আপনি {0} পর্যন্ত চ্যাটে লিখতে পারবেন না।', 'Anda tidak boleh menulis dalam sembang hingga {0}.'],
 });
+function _chtCardIn() {
+  const c = _hCust(), n = c && S._chtN && S._chtN.id === c.id ? S._chtN.n : 0, w = n >= 100 ? '99+' : String(n);
+  return `<span class="hub-k">${_cuIc('chat', 16)} ${_hT('chtTitle')}${n > 0 ? ` <span class="cht-card-n" aria-hidden="true">${w}</span>` : ''}</span><button type="button" class="btn-secondary hub-wide cht-open" aria-label="${_hT('akOpen')} · ${n > 0 ? esc(t('chtFabNew').replace('{0}', w)) : _hT('chtTitle')}" data-on-click="${_on('_chtFabTap')}">${_hT('akOpen')}</button>`;
+}
+function _chtCardHtml() { return S._chtOff ? '' : `<div class="hub-card hub-flat cht-card">${_chtCardIn()}</div>`; }
+// The count moved (_chtFabPaint calls it): how many messages came since this member last read to the end, as on the round button.
+function _chtCardN() {
+  const k = document.querySelector('.cht-card'); if (!k) return;
+  if (S._chtOff) { k.remove(); return; }
+  const h = _chtCardIn(); if (k._h !== h) { const f = k.contains(document.activeElement); k._h = h; k.innerHTML = h; if (f) k.querySelector('.cht-open').focus({ preventScroll: true }); }
+}
 const CHT_ERR = { fast: 'chtFast', limit: 'chtLimit' };
 const _CHT_SEEN = 'cq_cht_seen_'; // the id read to; the corner button's count (app.src.html _chtFabPeek) asks from it
 // S._cht: {forId, rows (null until read), more, me {agreed, muted, until}, draft, err, busy, loading, again, fail, html, jump,
@@ -2087,3 +2099,4 @@ async function _chtMore(id) {
 }
 
 window._hubRender = _hubRender;
+window._chtCardN = _chtCardN;

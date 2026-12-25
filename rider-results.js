@@ -3,7 +3,7 @@
 // it in other places too"; migration 20261201130000). Two things:
 //   - one post in a centred pop-up (#confirm-modal): its photo, the event and its date, the title, the text, the list of
 //     places (place, name, category, time: full names, the user's pick) and Full results (the organiser's page). The
-//     start-up chain opens the newest post a signed-in rider has not seen (results_popup); the Community card, a past
+//     start-up chain opens it for those who raced (customer_race_news, _rsfRacePop below); the Community card, a past
 //     booking's Results and the page below open one by its id (result_get, which marks it seen).
 //   - Results › Races (the Results tab, 2026-12-08): every published post the account may read, newest first
 //     (results_list; a members-only post reaches members only), and Account › Results: My results, the account's own.
@@ -11,7 +11,9 @@
 // eleven languages below. A file of its own, fetched when first needed; the build stamps its address (RSL_V). What it takes
 // from the page comes in window._rslDeps (app.src.html _rslLoad). Hand-written, not generated.
 // No style="..." in the markup: the page's policy refuses it. A run-time value goes in data-cssv (the page sets it).
-/* global S, sb, esc, _on, _EV, _EL, _P, _cssv, closeConfirm */
+/* global S, sb, esc, t, _on, _EV, _EL, _P, _cssv, closeConfirm, _rslSeen, _mrBadgeList, _bdgMineLoad, _bdgMedal, _bdgCol, _bdgName, _shrLoad, _featOpen,
+   _bookOnTxt, _evName, _rideKind, allSessions, _hxHeld, _sessLive, _sessPastDay, _sessEnded, _bwOpen, _sessWl, _isApprovalRide, spotsLeft, _infoShowSess,
+   _sgOk, _wasRejectedFor, _isT1, _t1On, _isBu, _buUnderAge, _sessOrder */
 const RSF_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const RSF_T = {
   empty: ['No results posted yet', 'لا توجد نتائج منشورة بعد', 'Aucun résultat publié pour le moment', 'Aún no hay resultados publicados', 'Ainda não há resultados publicados', 'ابھی کوئی نتائج شائع نہیں ہوئے', 'अभी कोई परिणाम प्रकाशित नहीं हुआ', 'Wala pang nai-post na resulta', 'अहिलेसम्म कुनै नतिजा प्रकाशित भएको छैन', 'এখনও কোনো ফলাফল প্রকাশিত হয়নি', 'Belum ada keputusan diterbitkan'],
@@ -77,7 +79,6 @@ const RSF_T = {
   eOne: ['You already have a result in this race.', 'لديك نتيجة في هذا السباق بالفعل.', 'Vous avez déjà un résultat dans cette course.', 'Ya tienes un resultado en esta carrera.', 'Já tem um resultado nesta prova.', 'اس ریس میں آپ کا ایک نتیجہ پہلے سے موجود ہے۔', 'इस दौड़ में आपका एक परिणाम पहले से है।', 'May resulta ka na sa karerang ito.', 'यस दौडमा तपाईंको नतिजा पहिले नै छ।', 'এই রেসে আপনার একটি ফলাফল আগে থেকেই আছে।', 'Anda sudah mempunyai keputusan dalam perlumbaan ini.'],
   eLegs: ['Choose your part of the race first.', 'اختر مرحلتك في السباق أولاً.', 'Choisissez d’abord votre partie de la course.', 'Elige primero tu parte de la carrera.', 'Escolha primeiro a sua parte da prova.', 'پہلے ریس میں اپنا حصہ منتخب کریں۔', 'पहले दौड़ में अपना हिस्सा चुनें।', 'Piliin muna ang bahagi mo sa karera.', 'पहिले दौडमा आफ्नो भाग छान्नुहोस्।', 'প্রথমে রেসে আপনার অংশ বেছে নিন।', 'Pilih bahagian perlumbaan anda dahulu.'],
   yourLegs: ['Your part of the race', 'مرحلتك في السباق', 'Votre partie de la course', 'Tu parte de la carrera', 'A sua parte da prova', 'ریس میں آپ کا حصہ', 'दौड़ में आपका हिस्सा', 'Ang bahagi mo sa karera', 'दौडमा तपाईंको भाग', 'রেসে আপনার অংশ', 'Bahagian perlumbaan anda'],
-  linkedT: ['Your result is on your account', 'نتيجتك أُضيفت إلى حسابك', 'Votre résultat est sur votre compte', 'Tu resultado está en tu cuenta', 'O seu resultado está na sua conta', 'آپ کا نتیجہ آپ کے اکاؤنٹ میں ہے', 'आपका परिणाम आपके खाते में है', 'Nasa account mo na ang resulta mo', 'तपाईंको नतिजा तपाईंको खातामा छ', 'আপনার ফলাফল আপনার অ্যাকাউন্টে আছে', 'Keputusan anda ada dalam akaun anda'],
   seeMine: ['See my result', 'عرض نتيجتي', 'Voir mon résultat', 'Ver mi resultado', 'Ver o meu resultado', 'میرا نتیجہ دیکھیں', 'मेरा परिणाम देखें', 'Tingnan ang resulta ko', 'मेरो नतिजा हेर्नुहोस्', 'আমার ফলাফল দেখুন', 'Lihat keputusan saya'],
   onAcc: ['On your account', 'في حسابك', 'Sur votre compte', 'En tu cuenta', 'Na sua conta', 'آپ کے اکاؤنٹ میں', 'आपके खाते में', 'Nasa account mo', 'तपाईंको खातामा', 'আপনার অ্যাকাউন্টে', 'Dalam akaun anda'],
   // a run's own details (2026-12-07, the Def'e 5K: chip and gun time, pace, nationality, the clock)
@@ -189,7 +190,7 @@ function _rsfPostHtml(it, page) {
   return `${page ? _rsbTopHtml(it) : `${ph ? `<img class="rsl-photo" src="${esc(ph)}" alt="">` : ''}
     <div class="rsl-ev">${_rsfIc('flag', 16)} <bdi>${esc(ev)}</bdi>${dt ? ` · <bdi>${esc(dt)}</bdi>` : ''}${it.members_only ? ` · <span class="rsl-mem">${esc(_rsfT('members'))}</span>` : ''}</div>`}
     ${body ? `<p class="rsl-body" dir="auto">${esc(body)}</p>` : ''}
-    ${it.detailed && !page ? `<button type="button" class="btn-primary rsl-find" data-on-click="${_on('_rsbGo', String(it.id))}">${_rsbIcS(18)} ${esc(_rsfT('find'))}</button>` : _rsfRowsHtml(it.standings)}
+    ${it.detailed && !page ? `<button type="button" class="btn-primary rsl-find" data-on-click="${_on('_rsfPopGo', String(it.id), '')}">${_rsbIcS(18)} ${esc(_rsfT('find'))}</button>` : _rsfRowsHtml(it.standings)}
     ${link ? `<a class="btn-secondary rsl-full" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(_rsfT('full'))}</a>` : ''}`;
 }
 function _on_rsf_bd(event, el) { if (event.target === el) _rsfClose(); }
@@ -437,8 +438,8 @@ function _rsrFind(q) {
   }, 300);
 }
 function _rsrFindAgain() { if (S._rsrS) S._rsrS.q = null; _rsrRelist(); }
-function _rsrFinGo(rid, row) { _rsbGo(String(rid), null, { row: String(row || '') }); }
-function _rsfOpenId(id) { _rsfOpen(Number(id), null); }
+function _rsrFinGo(rid, row) { _rsbGo(String(rid), null, { row: String(row || ''), how: S._rsecVia || 'menu' }); }
+function _rsfOpenId(id) { _rsbGo(String(id), null, { how: S._rsecVia || 'menu' }); }
 
 // ── One post as a page; the results board: a post's whole race (the user, 2026-12-06, on the KAUST Triathlon: "extract
 // all results and show them ... even detailed results ... allow people to search by name and by bib number", then "include
@@ -635,7 +636,7 @@ function _rsbClock(at, add) { const b = _rsbSec(at.split(':').length === 2 ? at 
 // Open a post as a page. item: the whole post when the caller holds it (result_get's item, with its `detail` key).
 function _rsbGo(id, item, o) {
   closeConfirm(); S._rslShow = null;
-  S._rsb = { id: Number(id), item: item && typeof item === 'object' && 'detail' in item ? item : null, only: true, want: (o && o.row) || '', k: '', q: '', g: '', ag: '', nat: '', sort: 'finish', dir: 'asc', lim: RSB_PAGE, fOpen: false, open: '', tm: '', tmin: '', tmax: '', pmin: '', pmax: '', st: '', cmp: null };
+  S._rsb = { id: Number(id), item: item && typeof item === 'object' && 'detail' in item ? item : null, only: true, want: (o && o.row) || '', how: (o && o.how) || '', k: '', q: '', g: '', ag: '', nat: '', sort: 'finish', dir: 'asc', lim: RSB_PAGE, fOpen: false, open: '', tm: '', tmin: '', tmax: '', pmin: '', pmax: '', st: '', cmp: null };
   _rsfPage(); _rsfTop();
 }
 async function _rsbPage(host) {
@@ -647,7 +648,12 @@ async function _rsbPage(host) {
   B.busy = false;
   if (S._rsb !== B) return;
   const d = r && !r.error ? r.data : null, h = document.getElementById('rsl-page');
-  if (d && d.ok && d.item) { B.item = d.item; if (h) _rsbDraw(h); return; }
+  if (d && d.ok && d.item) {
+    B.item = d.item; if (h) _rsbDraw(h);
+    // how riders reach a post, for the owner's count (2026-12-25): pop, dot, menu, link, ride, card or mine; never a pop-up's own opening
+    if (B.how && _rsfCust()) Promise.resolve(sb.rpc('result_open', { ..._rsfTok(), p_rid: B.id, p_how: B.how })).then(() => {}, () => {});
+    return;
+  }
   if (h) h.innerHTML = d && d.error === 'signin' ? _rsfSignHtml() : d && (d.error === 'gone' || d.error === 'members') ? `<p class="rsl-note" role="alert">${esc(_rsfT('gone'))}</p>`
     : `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsbPostAgain')}">${esc(_rsfT('retry'))}</button></div>`;
 }
@@ -1186,7 +1192,7 @@ function _rsmPbHtml(linked) {
     return g.fin || ks.length ? `<div class="rsm-pb"><h4><bdi>${esc(cls)}</bdi></h4><div class="rsb-stats rsm-pb-g">${g.fin ? cell(_rsfT('finish'), g.fin) : ''}${ks.map((k) => cell(_rsbLegName(k), g.legs[k])).join('')}</div></div>` : ''; }).join('');
   return rows ? `<div class="rsm-pbs"><h3 class="rsm-h3">${esc(_rsfT('pbs'))}</h3>${rows}</div>` : '';
 }
-function _rsmOpen(rid, row) { _rsbGo(String(rid), null, { row: String(row || '') }); }
+function _rsmOpen(rid, row) { _rsbGo(String(rid), null, { row: String(row || ''), how: 'mine' }); }
 async function _rsmCancel(link) {
   if (S._rsmCancelBusy) return;
   S._rsmCancelBusy = true;
@@ -1196,30 +1202,85 @@ async function _rsmCancel(link) {
   if (d && d.error === 'signin' && c) { S._rsm = { id: c.id, at: Date.now(), items: [], signin: true }; _rsmPaint(); return; }
   if (typeof toast === 'function') toast(_rsfT('eCancel'), 'error');
 }
-// The start-up chain's other pop-up: staff linked a result to the account (results_popup's `linked`, shown once).
-function _rsfLinked(x) {
-  if (!x || !x.row || !x.result || !x.contest) return;
-  const m = document.getElementById('confirm-modal'); if (!m) return;
-  const R = x.result, C = x.contest, r = x.row, team = C.team === true, legs = team ? _rsmLegs(x) : [], dt = _rsfDate(R.date);
-  const place = _rsbN(r.r); // the place, never "of N" (no head counts)
-  S._rslShow = { id: 'l' + x.link };
+// ── After a race: one pop-up for those who raced (the owner, 2026-12-25; migration 20261227180000) ─────────────────────
+// R, customer_race_news's `race`: {why: result | post | medal | all, post (a card), links (the account's results in it), medal,
+// rids, lids, slugs}. Their own place and time, the medal with Share, and a button to the next race they may book (none open: no
+// button). With no linked result, Find your result. `all` is a post staff show to everyone: the announcement as it was. The page's
+// _rslRead puts it in the queue of pop-ups (_popq 'race'): _rsfRaceOk is asked first, _rsfRaceReady has what it draws, then it opens
+// and the account remembers (_rslSeen), so it never opens twice, on this phone or another.
+const RSF_RACES = ['vlap', 'arena', 'defe5k', 'rm10k', 'ktri', 't100r'];
+const RSF_CHEER = { defe_5k: 'cq_bdg_dfe_', rm_buildup: 'cq_bdg_rmb_', victory_lap: 'cq_bdg_vl_' }; // where a phone kept that Account's own pop-up had shown it
+function _rsfMedal(R) {
+  const m = R && R.medal, c = _rsfCust(); if (!m || !m.slug || !c) return null;
+  const i = _mrBadgeList(c).findIndex((x) => x.on && (x.b.slug === m.slug || (x.lv && x.lv.some((y) => y.on && y.b.slug === m.slug))));
+  return i < 0 && !m.given ? null : { m, i }; // one the app works out counts only when the app says so (a ride not marked paid earns none)
+}
+function _rsfMedalKey(m, c) { return m.given ? ['cq_bdg_seen_' + c.id, String(Date.parse(m.at || ''))] : [RSF_CHEER[m.slug] + c.id, '1']; }
+function _rsfRaceOk(R) {
+  const c = _rsfCust(); if (!R || !c) return false;
+  if (R.why !== 'medal') return !!R.post;
+  const M = _rsfMedal(R); if (!M) return false;
+  let old = false; try { const [k, v] = _rsfMedalKey(M.m, c); old = localStorage.getItem(k) === v; } catch (_) {}
+  if (old) _rslSeen({ p_medals: R.slugs }); // Account showed it on this phone before the account could remember
+  return !old;
+}
+// A medal staff gave is shared from the account's own list, which may not be read yet: waited for, five seconds at most.
+async function _rsfRaceReady(R) {
+  const c = _rsfCust(); if (!c || !R.medal || !R.medal.given) return true;
+  _bdgMineLoad(c);
+  for (let n = 0; n < 25 && S._bdgMine && S._bdgMine.busy; n++) await new Promise((r) => setTimeout(r, 200));
+  return true;
+}
+// The next race this account may book: open now, with places, not held already.
+function _rsfNextRace() {
+  const c = _rsfCust(), held = _hxHeld(c);
+  return allSessions().filter((x) => RSF_RACES.includes(_rideKind(x)) && _sessLive(x) && !_sessPastDay(x) && !_sessEnded(x) && _bwOpen(x) && !_sessWl(x) && (_isApprovalRide(x) || spotsLeft(x.id) > 0)
+    && _infoShowSess(x) && _sgOk(x, c) && !held.has(x.id) && !_wasRejectedFor(x.id) && !(_isT1(x) && !_t1On()) && !(_isBu(x) && _buUnderAge(c, x))).sort(_sessOrder)[0] || null;
+}
+function _rsfLinkRow(x) {
+  if (!x || !x.row || !x.contest) return '';
+  const C = x.contest, r = x.row, legs = C.team === true ? _rsmLegs(x) : [], place = _rsbN(r.r); // the place, never "of N" (no head counts)
+  return `<div class="rsb-you-row rsl-linked-row"><span class="rsb-place${place && place <= 3 ? ' rsb-top' : ''}">${esc(String(place || '–'))}</span>
+      <span class="rsb-rt"><strong><bdi>${esc(_rsbS(r.n))}</bdi></strong><span class="rsb-sub"><bdi>${esc((S.lang === 'ar' && _rsbS(C.name_ar)) || _rsbS(C.name))}</bdi></span>
+        ${legs.length ? `<span class="rsb-sub">${esc(_rsfT('yourLegs'))}: ${legs.map((k) => `${esc(_rsbLegName(k))} <bdi dir="ltr">${esc(_rsbS(r.legs[k][0], 20))}</bdi>`).join(' · ')}</span>` : ''}</span>
+      <span class="rsb-time" dir="ltr">${esc(_rsbS(r.t, 20))}</span></div>`;
+}
+function _rsfRacePop(R) {
+  const m = document.getElementById('confirm-modal'), c = _rsfCust(); if (!m || !c) return;
+  const P = R.post, M = _rsfMedal(R), L = (Array.isArray(R.links) ? R.links : []).slice(0, 3), rows = L.map(_rsfLinkRow).join('');
+  _rslSeen({ p_rids: R.rids, p_links: R.lids, p_medals: M ? R.slugs : [] });
+  if (M) try { const [k, v] = _rsfMedalKey(M.m, c); if (!M.m.given || Number(v) > (Number(localStorage.getItem(k)) || 0)) localStorage.setItem(k, v); } catch (_) {}
+  if (R.why === 'all') { _rsfOpen(Number(P.id), P); return; }
+  const b = M ? M.m : null, nx = _rsfNextRace(), dt = _rsfDate(P ? P.date : b.at), ev = P ? _rsfPick(P, 'event', 'event_ar') : '';
+  const btn = (cls, on, w, ic) => `<button type="button" class="${cls}" data-on-click="${on}">${ic || ''}<span>${esc(w)}</span></button>`;
+  const go = !P ? '' : rows ? btn('btn-primary rsl-mine', _on('_rsfPopGo', String(P.id), _rsbS(L[0].row.id, 40)), _rsfT('seeMine'))
+    : P.detailed ? btn('btn-primary rsl-find', _on('_rsfPopGo', String(P.id), ''), _rsfT('find'), _rsbIcS(18)) : btn('btn-primary rsl-see', _on('_rsfPopGo', String(P.id), ''), _rsfT('all'));
+  S._rslShow = { id: 'race' };
   m.style.display = 'block';
   m.innerHTML = `<div class="modal-backdrop cm-backdrop" data-on-click="${_on('_on_rsf_bd', _EV, _EL)}">
-    <div class="confirm-box cm-box rsl-box rsl-linked" role="dialog" aria-modal="true" aria-labelledby="rsl-pop-t">
-      <div class="chrome-dh10"><div class="chrome-dt" id="rsl-pop-t">${esc(_rsfT('linkedT'))}</div>
+    <div class="confirm-box cm-box rsl-box rsl-race" role="dialog" aria-modal="true" aria-labelledby="rsl-pop-t">
+      <div class="chrome-dh10"><div class="chrome-dt" id="rsl-pop-t"><bdi>${esc(P ? _rsfPick(P, 'title', 'title_ar') : _bdgName(b))}</bdi></div>
         <button type="button" data-on-click="${_on('_rsfClose')}" aria-label="${esc(_rsfT('close'))}" class="chrome-xt x-close">&times;</button></div>
-      <div class="rsl-pop-body"><div class="rsl-ev">${_rsfIc('flag', 16)} <bdi>${esc(_rsfPick(R, 'event', 'event_ar'))}</bdi>${dt ? ` · <bdi>${esc(dt)}</bdi>` : ''}</div>
-        <div class="rsb-you-row rsl-linked-row"><span class="rsb-place${place && place <= 3 ? ' rsb-top' : ''}">${esc(String(place || '–'))}</span>
-          <span class="rsb-rt"><strong><bdi>${esc(_rsbS(r.n))}</bdi></strong><span class="rsb-sub"><bdi>${esc((S.lang === 'ar' && _rsbS(C.name_ar)) || _rsbS(C.name))}</bdi></span>
-            ${legs.length ? `<span class="rsb-sub">${esc(_rsfT('yourLegs'))}: ${legs.map((k) => `${esc(_rsbLegName(k))} <bdi dir="ltr">${esc(_rsbS(r.legs[k][0], 20))}</bdi>`).join(' · ')}</span>` : ''}</span>
-          <span class="rsb-time" dir="ltr">${esc(_rsbS(r.t, 20))}</span></div></div>
-      <div class="cm-actions"><button type="button" class="btn-secondary rsl-ok" data-on-click="${_on('_rsfClose')}">${esc(_rsfT('close'))}</button>
-        <button type="button" class="btn-primary rsl-mine" data-on-click="${_on('_rsmOpen', String(R.id), _rsbS(r.id, 40))}">${esc(_rsfT('seeMine'))}</button></div>
+      <div class="rsl-pop-body">${ev || dt ? `<div class="rsl-ev">${_rsfIc('flag', 16)} ${ev ? `<bdi>${esc(ev)}</bdi>` : ''}${ev && dt ? ' · ' : ''}${dt ? `<bdi>${esc(dt)}</bdi>` : ''}</div>` : ''}
+        ${b ? `<div class="rsl-race-md">${_bdgMedal(b.icon, _bdgCol(b), 'badge-pop-ic')}${P ? `<div class="badge-pop-nm">${esc(_bdgName(b))}</div>` : ''}${b.note ? `<div class="badge-pop-note"><bdi>${esc(b.note)}</bdi></div>` : ''}</div>` : ''}
+        ${rows}</div>
+      <div class="rsl-race-acts">${go}
+        ${M && M.i >= 0 ? btn(`${go ? 'btn-secondary' : 'btn-primary'} rsl-race-shr`, _on('_rsfRaceShr', b.slug), t('tcShare'), _rsfIc('share', 16)) : ''}
+        ${nx ? btn('btn-secondary rsl-race-next', _on('_rsfNextGo', nx.id), _evName(nx) + ' · ' + _bookOnTxt(nx)) : ''}
+        ${btn('btn-secondary rsl-ok', _on('_rsfClose'), _rsfT('close'))}</div>
     </div></div>`;
-  try { const b = m.querySelector('.rsl-mine'); if (b) b.focus({ preventScroll: true }); } catch (_) {}
+  try { const f = m.querySelector('.rsl-race-acts button'); if (f) f.focus({ preventScroll: true }); } catch (_) {}
 }
+function _rsfPopGo(id, row) { _rsbGo(String(id), null, { row: String(row || ''), how: 'pop' }); }
+function _rsfRaceShr(slug) {
+  const M = _rsfMedal({ medal: { slug } }); if (!M) return;
+  _rsfClose(); _shrLoad({ kind: 'badge', i: M.i });
+}
+function _rsfNextGo(id) { _rsfClose(); _featOpen(String(id)); }
 
-window._rsfLinked = _rsfLinked;
+window._rsfRaceOk = _rsfRaceOk;
+window._rsfRaceReady = _rsfRaceReady;
+window._rsfRacePop = _rsfRacePop;
 window._rsbGo = _rsbGo; // staff: the board as riders see it (staff-results.js)
 window._rsfPage = _rsfPage;
 window._rsfOpen = _rsfOpen;

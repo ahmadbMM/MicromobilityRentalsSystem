@@ -217,8 +217,8 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       if (body === undefined && rpc[1] === 'my_board_places') body = { ok: true, gender: null, member: false, places: [] };
       if (body === undefined && rpc[1] === 'customer_distances') body = { ok: true, best: null, lifetime: 0, year: 0, public: false, member: true, medal: null, claims: [] };
       // race results (20261201130000): nothing posted unless a spec gives an answer, and no 404 in the console (every
-      // signed-in rider's start-up asks results_popup); tests/race-results.spec.ts
-      if (body === undefined && rpc[1] === 'results_popup') body = { ok: true, item: null, sessions: {}, latest: null };
+      // signed-in rider's start-up asks customer_race_news); tests/race-results.spec.ts
+      if (body === undefined && rpc[1] === 'customer_race_news') body = { ok: true, sessions: {}, latest: null, race: null, dot: false };
       if (body === undefined && rpc[1] === 'results_list') body = { ok: true, items: [], signed_in: false };
       if (body === undefined && rpc[1] === 'staff_results') body = [];
       // the MMC x KAUST collection (20261202120000): closed unless a spec gives it an answer (no home card, no pop-up);

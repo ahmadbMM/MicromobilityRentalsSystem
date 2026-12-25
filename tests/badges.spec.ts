@@ -465,6 +465,10 @@ test.describe('@customer:account badges', () => {
     const t100 = [{ slug: 't100', icon: 't100', color: 'gold', name: 'T100 Finisher', system: true, note: 'Jeddah', at: new Date(Date.now() - 36e5).toISOString() }];
     await rider(page, { 'rpc:customer_my_badges': t100 });
     const pop = page.locator('#badge-pop');
+    const tile = page.locator('#tab-account .mr-badges .mr-badge.ladder', { hasText: 'T100 Finisher' });
+    await expect(tile).toBeVisible();
+    await expect(pop).toHaveCount(0); // a race's medal is shown by the race pop-up, not by Account (2026-12-25)
+    await tile.click();
     await expect(pop).toContainText('T100 Finisher');
     await expect(pop).toContainText('Finished the 100km Triathlon at the Saudi Arabia T100 in Jeddah'); // its words name the race and the event since 2026-12-09
     await expect(pop.locator('svg.badge-pop-ic.bdg-race')).toHaveCount(1);
@@ -475,7 +479,6 @@ test.describe('@customer:account badges', () => {
     await expect(pop.locator('.badge-lvl svg.bdg-race text:first-of-type')).toHaveText(['T25', 'T50']);
     await expect(pop.locator('.badge-lvl svg.bdg-race image.bdg-t1l')).toHaveCount(1);
     await pop.getByRole('button', { name: 'Close' }).click();
-    const tile = page.locator('#tab-account .mr-badges .mr-badge.ladder', { hasText: 'T100 Finisher' });
     await expect(tile).not.toHaveClass(/locked/);
     await expect(tile.locator('.mr-badge-lv i.on')).toHaveCount(3);
     await expect(page.locator('#tab-account .mr-badge', { hasText: /T50 Finisher|T25 Finisher/ })).toHaveCount(0);

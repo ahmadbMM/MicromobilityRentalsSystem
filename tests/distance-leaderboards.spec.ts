@@ -43,6 +43,9 @@ async function boards(page: Page, answers: Record<string, unknown | ((b: Record<
   });
 }
 const page$ = (page: Page) => page.locator('#rsec-host');
+// The seven boards are behind the button that names the one on screen, gender and age behind Filters (the owner, 2026-12-25).
+const pick = async (page: Page, name: string) => { await page.locator('#dbd-bbtn').click(); await page.locator('#confirm-modal .dbd-pick').getByRole('button', { name, exact: true }).click(); };
+const filt = async (page: Page) => { if (await page.locator('#dbd-fbtn').getAttribute('aria-expanded') !== 'true') await page.locator('#dbd-fbtn').click(); };
 // The Results section's leaderboard (2026-12-08, migration 20261208160000): the top ten (a podium, then 4-10), the riders
 // around the account, the account's place pinned with what it takes to pass the next place, the week's arrows, search.
 const nm = (i: number) => ['Lina Omar', 'Huda Saleh', 'Nada Khalid Ali', 'Reem Fahad', 'Dana Yousef', 'Maha Ali', 'Rania Adel', 'Sama Tariq', 'Jana Wael', 'Lama Nabil'][i - 1];
@@ -143,15 +146,28 @@ test.describe('riders', () => {
     await waitForSb(page);
     await page.evaluate(`setCustTab('rsec','board')`);
     const p = page$(page), last = () => calls.filter((c) => c.name === 'distance_board').pop()!.body;
-    await expect(p.locator('.dbd-bgl')).toHaveText(['Distance', 'Rides', 'Streak']);
-    await expect(p.locator('.dbd-boards .dbd-pl')).toHaveText(['Longest ride', 'This month', 'This year', 'Lifetime', 'Rides this month', 'Rides this year', 'Saturday streak']);
+    await expect(p.locator('#dbd-bbtn')).toHaveText('Longest ride');
+    await p.locator('#dbd-bbtn').click();
+    const m = page.locator('#confirm-modal .dbd-pick');
+    await expect(m.locator('.dbd-bgl')).toHaveText(['Distance', 'Rides', 'Streak']);
+    await expect(m.locator('.dbd-bo')).toHaveText(['Longest ride', 'This month', 'This year', 'Lifetime', 'Rides this month', 'Rides this year', 'Saturday streak']);
+    await expect(m.locator('.dbd-bo.active')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(m).toHaveCount(0);
+    await expect(p.locator('#dbd-fm')).toBeHidden();
+    await expect(p.locator('#dbd-fbtn .rsb-fn')).toHaveCount(0); // the rider's own gender is how the page starts, not a filter set
+    await filt(page);
     await expect(p.locator('.dbd-ages .dbd-pl')).toHaveText(['All ages', 'Under 30', '30–39', '40–49', '50+']);
-    await p.getByRole('button', { name: 'Lifetime' }).click();
+    await pick(page, 'Lifetime');
     await expect.poll(() => last()).toMatchObject({ p_board: 'lifetime', p_gender: 'female', p_age: null });
-    await expect(p.locator('.dbd-sub')).toHaveText('Kilometres ridden');
+    await expect(p.locator('#dbd-bbtn')).toHaveText('Kilometres ridden');
+    await expect(p.locator('#dbd-bbtn')).toBeFocused();
+    await expect(p.locator('.dbd-sub')).toHaveText('Women');
     await expect(p.locator('.dbd-mv').first()).toBeVisible();
     await p.getByRole('button', { name: '40–49' }).click();
     await expect.poll(() => last()).toMatchObject({ p_board: 'lifetime', p_gender: 'female', p_age: '40s' });
+    await expect(p.locator('.dbd-sub')).toHaveText('Women · 40–49');
+    await expect(p.locator('#dbd-fbtn .rsb-fn')).toHaveText('1');
     await expect(p.locator('.dbd-me-r')).toHaveText('#14');
     await expect(p.locator('.dbd-mv')).toHaveCount(0); // an age band: no arrows
     await p.getByRole('button', { name: 'All ages' }).click();
@@ -161,15 +177,15 @@ test.describe('riders', () => {
     await p.getByRole('button', { name: 'Men', exact: true }).click();
     await expect.poll(() => last()).toMatchObject({ p_gender: 'male' });
     // rides: counted, said in the singular for one; #1 has nothing to pass; no Add a distance
-    await p.getByRole('button', { name: 'Rides this month' }).click();
+    await pick(page, 'Rides this month');
     await expect.poll(() => last()).toMatchObject({ p_board: 'rides_month', p_gender: 'male' });
     await expect(p.locator('.dbd-pod li').nth(0)).toContainText('17 rides');
     await expect(p.locator('.dbd-pod li').nth(1)).toContainText('1 ride');
     await expect(p.locator('.dbd-me-km')).toHaveText('17 rides');
     await expect(p.locator('.dbd-next')).toHaveCount(0);
     await expect(p.getByRole('button', { name: 'Add a distance' })).toHaveCount(0);
-    await expect(p.locator('.dbd-sub')).toHaveText('Finished rides this month');
-    await p.getByRole('button', { name: 'Saturday streak' }).click();
+    await expect(p.locator('#dbd-bbtn')).toHaveText('Finished rides this month');
+    await pick(page, 'Saturday streak');
     await expect.poll(() => last()).toMatchObject({ p_board: 'streak' });
     await expect(p.locator('.dbd-me-km')).toHaveText('9 Saturdays');
     await expect(p.locator('.dbd-pod li').nth(1)).toContainText('1 Saturday');
@@ -217,6 +233,7 @@ test.describe('riders', () => {
     await expect(p.locator('.dbd-me-r')).toHaveText('#2');
     await expect(p.locator('.dbd-next')).toHaveText('30 km · 18.6 mi more to pass #1');
     await expect(p.locator('.dbd-pod .mine .dbd-you')).toHaveText('You');
+    await filt(page);
     await expect(p.getByRole('button', { name: 'Women', exact: true })).toHaveAttribute('aria-pressed', 'true'); // the rider's own gender first
     // their distances: a declined total with the team's reply
     await expect(p.locator('.dbd-ci')).toContainText('3000 km · 1864.1 mi');
@@ -291,11 +308,12 @@ test.describe('riders', () => {
     await expect(p.locator('.dbd-note')).toHaveText('You are not on this board yet. Ride with us or add a distance to get on it.');
     await expect(p.locator('.dbd-empty')).toHaveText('No one is on this board yet.');
     await expect(p.getByRole('button', { name: 'Share' })).toHaveCount(0); // no place to share
+    await filt(page);
     await expect(p.getByRole('button', { name: 'Men', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await p.getByRole('button', { name: 'Rides this year' }).click();
+    await pick(page, 'Rides this year');
     await expect(p.locator('.dbd-note')).toHaveText('You are not on this board yet. Finish a ride with us to get on it.');
     member = false;
-    await p.getByRole('button', { name: 'Rides this month' }).click();
+    await pick(page, 'Rides this month');
     await expect(p.locator('.dbd-note')).toHaveText('Only community members are ranked.');
   });
 
@@ -311,6 +329,7 @@ test.describe('riders', () => {
     const p = page$(page);
     await expect(p.locator('.dbd-note')).toHaveText('Add your gender to your account to get on the boards.');
     await expect(p.getByRole('button', { name: 'Add a distance' })).toHaveCount(0);
+    await filt(page);
     await expect(p.getByRole('group', { name: 'Gender' })).toBeVisible();
     g = 'male';
     await p.getByRole('button', { name: 'Women', exact: true }).click();

@@ -40,7 +40,7 @@ async function member(page: Page, fx: Fixtures = {}, path = '/') {
   await stubSupabase(page, {
     sessions: [sess], customers: [], queue_entries: [], bikes: [],
     'rpc:community_member': true, 'rpc:hub_feed': feed, 'rpc:hub_pulse': { ok: true, member: true, dot: false, me: feed.me, goals: [], fresh: [] },
-    'rpc:chat_peek': { ok: true, n: 0 }, 'rpc:chat_read': read(), ...fx,
+    'rpc:chat_peek': { ok: true, n: 2 }, 'rpc:chat_read': read(), ...fx, // something to read: the round button shows (2026-12-25)
   });
   const rt = await stubRealtime(page); // again, after stubSupabase: this one answers the page's socket and can send a tick
   await loginCustomer(page, { id: 'c1', name: 'Lina Haddad', gender: 'female' });
@@ -108,9 +108,7 @@ test.describe('@customer:members Community chat', () => {
     await pageEl(page).getByRole('button', { name: 'Close' }).click();
     await expect(page.locator('#tab-myrides')).toHaveClass(/\bactive\b/);
     await expect(page.locator('#cht-page')).toHaveCount(0);
-    await expect(fab(page)).toBeVisible();
-    await expect(fab(page).locator('.cht-fab-n')).toHaveCount(0);
-    await expect(fab(page)).toHaveAccessibleName('Community chat');
+    await expect(fab(page)).toBeHidden(); // read to the end: nothing to read, no button (the owner, 2026-12-25)
     await expect.poll(() => page.evaluate('!!S._chtCh||!!S._chtT')).toBe(false); // the topic and the page's clock are let go
   });
 
@@ -373,22 +371,23 @@ test.describe('@customer:members Community chat', () => {
     }
     expect(await page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')).toBe(true);
     await page.evaluate(`setLang('ar')`);
-    await expect(fab(page)).toHaveAccessibleName('دردشة المجتمع');
+    await expect(fab(page)).toHaveAccessibleName(/^دردشة المجتمع، 2/);
     b = (await fab(page).boundingBox())!;
     expect(b.x).toBeLessThan(24); // the end edge is the left in Arabic
     await page.evaluate(`setLang('en')`);
-    // the Community tab has it too, and no card for the chat any more
+    // the Community tab has it too, and a row that always opens the room (the owner, 2026-12-25)
     await openTab(page);
     await expect(fab(page)).toBeVisible();
     await hubPart(page, 'club');
-    await expect(page.locator('#hub-body .cht-card')).toHaveCount(0);
+    await expect(page.locator('#hub-body .cht-card')).toHaveCount(1);
     // the tab bar's Community shows the tab, not the chat the button opened
     await fab(page).click();
     await expect(pageEl(page)).toBeVisible();
+    await expect.poll(() => page.evaluate('S._chtN&&S._chtN.n')).toBe(0); // its messages arrived and were seen
     await page.evaluate(`_commTap()`);
     await expect(page.locator('#hub-body .hub-hero, #hub-body .hub-sec').first()).toBeVisible();
     await expect(page.locator('#cht-page')).toHaveCount(0);
-    await expect(fab(page)).toBeVisible();
+    await expect(fab(page)).toBeHidden(); // read to the end
     // not a member: no button and nothing asked
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     const { log } = await member(page, { 'rpc:community_member': false, 'rpc:hub_pulse': { ok: true, member: false, dot: false, fresh: [] } });
