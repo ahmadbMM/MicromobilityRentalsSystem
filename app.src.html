@@ -20142,6 +20142,7 @@ function goCustomer(tab){
   else if(S.custTab==='members')renderMembers();
   else if(S.custTab==='rsec')renderRsec();
   _pushNav();
+  if(!S._wvParkAsked&&_wvPark().length)_bookOutboxFlush(); // a booking kept for its waiver: asked about as the rider comes in, not later over a form they are filling
 }
 
 // ── A freed waitlist place, claimed: /?claim=<token> (2026-10-09, R7) ───────────────────────────
@@ -26165,7 +26166,10 @@ function _wvParkDrop(sid){const o=_wvPark();if(o.length)_wvParkSave(o.filter(r=>
 function _waiverReask(rows){
   const r0=rows[0],sess=r0&&_sessDisp(r0.session_id),ids=new Set(rows.map(r=>r.id));
   S.queue=(S.queue||[]).filter(e=>!ids.has(e.id));
-  if(!sess||!_sessLive(sess)||_sessEnded(sess)||S.view!=='customer'){if(r0)_wvParkDrop(r0.session_id);_errNote(t(_isBlood(_sessDisp(S.selSession))?'bldWvTick':'waiverRequired'));return;}
+  const note=()=>_errNote(t(_isBlood(_sessDisp(S.selSession))?'bldWvTick':'waiverRequired'));
+  // Sent as the app opened, on its first page or before the rides were read: the rows are kept, and the review opens once the rider is in (goCustomer).
+  if(S.view!=='customer'||!S.dataLoaded){S._wvParkAsked=false;S._waiverReaskSess=null;note();return;}
+  if(!sess||!_sessLive(sess)||_sessEnded(sess)){if(r0)_wvParkDrop(r0.session_id);note();return;}
   S.selEvent=_evOf(sess);S.selSession=sess.id;S.modifyEntryId=null;S.lastTickets=[];S._alreadyBookedSession=null;
   S.regQty=rows.length;S.regRiderNames=rows.map(r=>r.name||'');S.regBikeTypes=rows.map(r=>r.type_preference||undefined);
   S.regBikeHeights=rows.map(r=>r.height?String(r.height):'');S.regBikeSizes=rows.map(r=>r.size||'');
@@ -33081,7 +33085,8 @@ function _stoSheetDraw(){
   if(P.err&&P.err!==P.errAt)_stoSheetTop(); // a new error is said at the top: brought into view once
   P.errAt=P.err;
 }
-function _stoSheetTop(){const b=document.querySelector('#sto-modal .sto-sh-body');if(b)b.scrollTop=0;}
+// Now, and again once _popStill has run (the microtask after a redraw): it gives a redrawn pop-up its old place back.
+function _stoSheetTop(){const up=()=>{const b=document.querySelector('#sto-modal .sto-sh-body');if(b){b.scrollTop=0;b._popTop=0;}};up();queueMicrotask(up);}
 function _stoIn(k,v){const P=S._stoSheet;if(P)P[k]=String(v??'');}
 function _stoMode(k){
   const P=S._stoSheet;if(!P)return;
@@ -93033,10 +93038,10 @@ async function _bookOutboxFlushRun(){
   // Kept from an earlier visit (the tab was closed before the waiver was ticked): asked again once, this rider's only.
   // A ride over since is dropped without a word.
   const _wc=S.loggedIn||getSession();
-  if(!noWaiver.length&&!S._wvParkAsked&&S.view==='customer'&&_wc&&_wc.id&&allSessions().length&&!(S._waiverReaskSess&&S.custTab==='register')){
+  if(!noWaiver.length&&!S._wvParkAsked&&S.view==='customer'&&_wc&&_wc.id&&S.dataLoaded&&allSessions().length&&!(S._waiverReaskSess&&S.custTab==='register')){
     S._wvParkAsked=true;
-    const mine=_wvPark().filter(r=>String(r.customer_id||'')===String(_wc.id)),live=mine.filter(r=>{const x=_sessDisp(r.session_id);return x&&_sessLive(x)&&!_sessEnded(x);});
-    mine.filter(r=>!live.includes(r)).forEach(r=>_wvParkDrop(r.session_id));
+    const on=_wvPark().filter(r=>{const x=_sessDisp(r.session_id);return x&&_sessLive(x)&&!_sessEnded(x);}),live=on.filter(r=>String(r.customer_id||'')===String(_wc.id));
+    _wvPark().filter(r=>!on.some(x=>x.id===r.id)).forEach(r=>_wvParkDrop(r.session_id));
     if(live.length)noWaiver.push(...live.filter(r=>r.session_id===live[0].session_id));
     // Asked, so let go: kept on, every later open of the app put a rider who had decided not to go back on that review.
     if(noWaiver.length){const ids=new Set(noWaiver.map(r=>r.id));_wvParkSave(_wvPark().filter(r=>!ids.has(r.id)));}

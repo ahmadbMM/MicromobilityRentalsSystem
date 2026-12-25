@@ -43,10 +43,10 @@ test.describe('@customer:reserve f2: a booking kept for its waiver', () => {
   const row = (id: string, sid: string, cid = 'c1') => ({ id, session_id: sid, session_day: 'Friday', session_date: sid, queue_num: 1, name: 'Spec Rider',
     type_preference: 'Road', size: 'M', status: 'waiting', paid: false, price: 0, registered_at: '2026-12-01T10:00:00Z', customer_id: cid });
   const kept = (page: Page) => page.evaluate(`JSON.parse(localStorage.getItem('cq_book_wv')||'[]').map(r=>r.id)`);
-  async function open(page: Page, rows: unknown[]) {
-    await stubSupabase(page, { sessions: [s(FAR), s(OVER)], queue_entries: [], bikes: [] });
+  async function open(page: Page, rows: unknown[], fx: Fixtures = {}, key = 'cq_book_wv') {
+    await stubSupabase(page, { sessions: [s(FAR), s(OVER)], queue_entries: [], bikes: [], ...fx });
     await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
-    await page.addInitScript((r) => { if (!localStorage.getItem('f2seed')) { localStorage.setItem('f2seed', '1'); localStorage.setItem('cq_book_wv', r); } }, JSON.stringify(rows));
+    await page.addInitScript(([k, r]) => { if (!localStorage.getItem('f2seed')) { localStorage.setItem('f2seed', '1'); localStorage.setItem(k, r); } }, [key, JSON.stringify(rows)]);
     await page.goto('/');
     await waitForSb(page);
     await page.waitForFunction('S.dataLoaded===true');
@@ -54,7 +54,7 @@ test.describe('@customer:reserve f2: a booking kept for its waiver', () => {
 
   test('the next open asks once more; the one after leaves the rider where they are', async ({ page }) => {
     await open(page, [row('w1', FAR), row('w2', FAR, 'c2')]);
-    await page.evaluate('_bookOutboxFlush()');
+    await page.evaluate(`goCustomer('myrides');0`);
     await expect.poll(() => page.evaluate('[S.custTab,S.selSession,S.regStep]')).toEqual(['register', FAR, 3]);
     expect(await kept(page)).toEqual(['w2']); // the other account's on this phone waits for its own rider
     await page.goto('/');
@@ -63,7 +63,17 @@ test.describe('@customer:reserve f2: a booking kept for its waiver', () => {
     await page.evaluate(`goCustomer('myrides');0`);
     await page.evaluate('_bookOutboxFlush()');
     await page.waitForTimeout(300);
+    expect(await kept(page)).toEqual(['w2']);
     expect(await page.evaluate('S.custTab')).toBe('myrides');
+  });
+
+  test('refused as the app opens, on its first page: the booking is kept, and its review opens once the rider is in', async ({ page }) => {
+    await open(page, [row('w1', FAR)], { 'rpc:customer_create_booking': { __rpcError: { status: 400, code: 'P0001', message: 'WAIVER_REQUIRED' } } }, 'cq_book_outbox');
+    await expect.poll(() => page.evaluate('_bookOutboxCount()')).toBe(0);
+    expect(await page.evaluate('S.view')).toBe('landing');
+    await expect.poll(() => kept(page)).toEqual(['w1']);
+    await page.evaluate(`goCustomer('myrides');0`);
+    await expect.poll(() => page.evaluate('[S.custTab,S.selSession,S.regStep]')).toEqual(['register', FAR, 3]);
   });
 
   test('a ride that is over is not asked about, though staff left it open', async ({ page }) => {
@@ -282,11 +292,11 @@ test.describe('@staff:sessions f2: a session form typed in and not saved', () =>
       await up(page);
       await page.evaluate(`setStaffTab('sessions');selectSessionDetail('${S1}')`);
       await page.evaluate(`startEditSession('${S1}')`);
-      await page.locator('#es-spots').fill('37');
+      await page.locator('#es-desc').fill('Bring lights');
       await page.evaluate(go);
       const dlg = page.locator('#confirm-modal [role="dialog"]');
       await dlg.getByRole('button', { name: 'Keep editing' }).click();
-      await expect(page.locator('#es-spots')).toHaveValue('37');
+      await expect(page.locator('#es-desc')).toHaveValue('Bring lights');
       expect(await page.evaluate('S.editSessionId')).toBe(S1);
       await page.evaluate(go);
       await dlg.getByRole('button', { name: 'Leave without saving' }).click();
