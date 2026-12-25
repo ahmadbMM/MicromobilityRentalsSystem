@@ -434,6 +434,19 @@ test.describe('@customer:account the Updates list: the database\'s rules', () =>
     }
   });
 
+  test('every session kind has a name in the eleven languages: a date with no title of its own is never just "MicroMobility"', () => {
+    // _updates_text and _push_sess_name read push_words 'kind:<kind>'; a kind with no row there was named "MicroMobility"
+    // (the test ride, the KAUST Triathlon, the T100 prep, the National Day ride and an event, until 20261225200400)
+    const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8');
+    const kinds = [...src.match(/const KIND_TRAITS=\{(.*?)\};/)![1]!.matchAll(/(\w+):\{/g)].map((m) => m[1]!);
+    expect(kinds).toEqual(expect.arrayContaining(['saturday', 'jcc', 'testride', 'ktri', 'rm10k']));
+    const dir = resolve(__dirname, '../supabase/migrations');
+    const all = readdirSync(dir).filter((f) => f.endsWith('.sql')).map((f) => readFileSync(resolve(dir, f), 'utf8')).join('\n');
+    const has = new Set([...all.matchAll(/\('kind:(\w+)',\s*'([a-z]{2})',\s*'[^']/g)].map((m) => `${m[1]}:${m[2]}`));
+    const missing = kinds.flatMap((k) => ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'].map((l) => `${k}:${l}`)).filter((x) => !has.has(x));
+    expect(missing).toEqual([]);
+  });
+
   test('every kind has a writer, and the three new messages are written in all ten languages', () => {
     const tick = fn('_hub_push_tick');
     for (const tag of ["'rem-' || r.id", "'hub-ch-' || to_char(v_month, 'YYYYMM')", "'hub-rc-' || r.pid"]) expect(tick).toContain(tag);
