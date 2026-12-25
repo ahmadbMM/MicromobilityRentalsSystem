@@ -84,8 +84,8 @@ test.describe('@customer:home-order the own booking first', () => {
     const hold = page.locator('#hx-hold');
     await expect(hold).toBeVisible();
     await expect(page.locator('#land-events .t1-land')).toHaveCount(0); // nothing to tap that could move
-    const a = (await hold.boundingBox())!;
-    expect(Math.round(a.height)).toBe(188);
+    let a = { y: 0, height: 0 }; // Home is drawn once more as it opens: measured between two drawings there is no box
+    await expect.poll(async () => { a = (await hold.boundingBox()) || a; return Math.round(a.height); }).toBe(188);
     let0();
     await expect(page.locator('#land-events .land-today')).toBeVisible();
     await expect(hold).toHaveCount(0);
