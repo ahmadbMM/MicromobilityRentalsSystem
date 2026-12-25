@@ -360,13 +360,16 @@ create or replace function public.bikecrew_hand_photo(p_booking text default nul
  volatile security definer
  set search_path to 'public'
 as $function$
-declare n int; v_types jsonb;
+declare n int; v_types jsonb; v_biz jsonb;
 begin
   perform public._bikecrew_gate();
-  if p_booking is null then   -- the bike types Settings asks a picture for
-    select case when jsonb_typeof(o.items -> 'hand_photo_types') = 'array' then o.items -> 'hand_photo_types' end into v_types
-      from staff_options o where o.key = 'biz';
-    return jsonb_build_object('ok', true, 'types', coalesce(v_types, '[]'::jsonb));
+  if p_booking is null then   -- the bike types Settings asks a picture for, and the wait's two limits
+    select o.items into v_biz from staff_options o where o.key = 'biz';
+    if jsonb_typeof(v_biz) = 'array' then v_biz := v_biz -> 0; end if;
+    v_types := case when jsonb_typeof(v_biz -> 'hand_photo_types') = 'array' then v_biz -> 'hand_photo_types' end;
+    return jsonb_build_object('ok', true, 'types', coalesce(v_types, '[]'::jsonb),
+      'warn', case when jsonb_typeof(v_biz -> 'co_warn_min') = 'number' then v_biz -> 'co_warn_min' end,
+      'late', case when jsonb_typeof(v_biz -> 'co_late_min') = 'number' then v_biz -> 'co_late_min' end);
   end if;
   if p_photo is null or p_photo !~ '^https://' or length(p_photo) > 600 then raise exception 'BAD_PHOTO' using errcode = '22023'; end if;
   if not exists (select 1 from queue_entries q where q.id = p_booking and public._bikecrew_session_ok(q.session_id)) then
