@@ -99,3 +99,33 @@ test('group edit undo puts back only the changed fields, and nothing once a memb
   expect(await page.evaluate(`S.undoStack[S.undoStack.length-1].fn()`)).toBe(false);
   expect(patches.length).toBe(6);
 });
+
+// Full review 2026-12-25 (app-08#1): the KAUST Triathlon and the T100 have no bike step of their own, yet their riders rent
+// one: Party details saved for a name wiped the height and frame size of every member. Any other ride without bikes still
+// carries none.
+for (const [kind, keeps] of [['ktri', true], ['t100r', true], ['event', false]] as const) {
+  test(`group edit on a ${kind} date ${keeps ? 'keeps the rental height and size' : 'carries no bike answers'}`, async ({ page }) => {
+    const sessions = [{ id: 's0', day: 'Friday', session_date: '2099-02-10', capacity: 12, status: 'open', created_at: 1, event_kind: 'community', ride_kind: kind }];
+    const row = (id: string, qn: number, name: string): Record<string, unknown> => ({
+      id, session_id: 's0', session_day: 'Friday', session_date: '2099-02-10', queue_num: qn, name, phone: '0512345678', customer_id: null,
+      type_preference: keeps ? 'Road' : 'None', height: 175, size: 'M', status: 'waiting', paid: false, price: 30, registered_at: '2099-01-01T10:00:00Z', group_id: 'g1', group_name: 'Spec Party',
+    });
+    await stubSupabase(page, { sessions, queue_entries: [row('e1', 1, 'Spec One'), row('e2', 2, 'Spec Two')] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction('getQueue().length>0');
+    await page.evaluate(`showGroupEditModal('e1')`);
+    const modal = page.locator('#group-edit-modal');
+    await expect(modal.locator('#ge-gname')).toHaveValue('Spec Party');
+    await page.waitForFunction(() => { const m = document.getElementById('group-edit-modal'); return !!m && m.contains(document.activeElement); });
+    await modal.locator('#ge-r-name-1').fill('Ali');
+    const bodies: Record<string, unknown>[] = [];
+    page.on('request', (r) => { if (r.method() === 'PATCH' && r.url().includes('/rest/v1/queue_entries')) bodies.push(r.postDataJSON()); });
+    await modal.getByRole('button', { name: /Save/ }).click();
+    await expect(modal).toBeHidden();
+    await expect.poll(() => bodies.length).toBe(2);
+    for (const b of bodies) expect([b.height, b.size]).toEqual(keeps ? [175, 'M'] : [null, '']);
+    expect(bodies[1].name).toBe('Ali');
+  });
+}

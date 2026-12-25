@@ -197,6 +197,28 @@ test.describe('@staff:care Care, the full review of 2026-12-22', () => {
     expect(sent[1]).toMatchObject({ care_owner: '11111111-1111-4111-8111-111111111111', care_owner_name: 'Spec Staff' });
   });
 });
+test.describe('@staff:care a Care tick and the lists it touches', () => {
+  // Full review 2026-12-25 (app-06#1, #2): an account without Care's edit right is answered the two stamps alone, and the
+  // rail and the bell count a list newer than the one the Care section was opened on.
+  test('a tick lays its answer over the case, and never puts the section\'s older list back over the rail\'s', async ({ page }) => {
+    await bootCare(page);
+    await page.route(/\/rest\/v1\/rpc\/staff_care_set\b/, (r) => r.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ id: 1, looked_after_at: '2099-05-05T17:00:00Z', promise_kept_at: null }) }));
+    // the poll read two cases more than the section holds
+    await page.evaluate(`_crRowsSet([{...S._cr[0],id:91,rider_name:'Later One'},{...S._cr[0],id:92,rider_name:'Later Two'},...S._cr])`);
+    expect(await page.evaluate(`S._crN`)).toBe(4);
+    await page.evaluate(`_crTick(1,'looked_after',true)`);
+    const one = `(L=>{const x=L.find(y=>y.id===1);return[x.rider_name,x.status,x.score,x.looked_after_at];})`;
+    expect(await page.evaluate(`${one}(S._cr)`)).toEqual(['Lina Late', 'new', 3, '2099-05-05T17:00:00Z']);
+    expect(await page.evaluate(`${one}(S._crRows)`)).toEqual(['Lina Late', 'new', 3, '2099-05-05T17:00:00Z']);
+    expect(await page.evaluate(`[S._crN,S._crRows.length,S._cr.length]`)).toEqual([4, 5, 3]);
+    // a case saved in the section: the same, and a case opened there joins both lists
+    await page.evaluate(`_crPut({...S._cr[0],status:'contacted'})`);
+    expect(await page.evaluate(`[S._crN,S._crRows.length]`)).toEqual([3, 5]);
+    await page.evaluate(`_crPut({...S._cr[0],id:93,status:'new'})`);
+    expect(await page.evaluate(`[S._crN,S._crRows.length,S._cr.length]`)).toEqual([4, 6, 4]);
+  });
+});
 test.describe('@staff:bookings Care on the roster', () => {
   test('a Petromin ride marks the low rater too, and the held booking says what is held', async ({ page }) => {
     await bootRoster(page, { kind: 'petromin' });

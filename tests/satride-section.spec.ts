@@ -397,6 +397,25 @@ test.describe('@staff:satride the Saturday ride, a section of its own', () => {
     await shot(page, 'after');
   });
 
+  // Full review 2026-12-25 (lens-collisions#1): a Finish backed out of stayed armed, so an ordinary Close out hours later
+  // closed the session too.
+  test('a cancelled Finish the ride is over: an ordinary Close out after it does not close the session', async ({ page }) => {
+    await boot(page, [sess(TODAY)], rows(TODAY));
+    await open(page, 'after');
+    await sec(page).locator('.sr2-finish').click();
+    await page.waitForFunction(`!!S._ckP`);
+    expect(await page.evaluate(`S._sr2FinSid`)).toBe(TODAY);
+    // on through the checklist it is still the Finish
+    await page.evaluate(`S._ckPass={sid:'${TODAY}',open:[]};_dkClose();closeOutSession('${TODAY}')`);
+    await expect(page.locator('#confirm-modal .co-x-body')).toBeVisible();
+    expect(await page.evaluate(`S._sr2FinSid`)).toBe(TODAY);
+    await page.evaluate(`closeConfirm()`);
+    // backed out of, then Close out on Bookings
+    await page.evaluate(`setStaffTab('queue');closeOutSession('${TODAY}')`);
+    await page.waitForFunction(`!!S._ckP`);
+    expect(await page.evaluate(`S._sr2FinSid`)).toBe('');
+  });
+
   test('what this section leaves out: no Return bike, no price, no waitlist, no week strip, no Collection', async ({ page }) => {
     const q = rows(TODAY, (i) => (i < 3 ? { status: 'active', checked_in_at: TODAY + 'T03:05:00Z', price: 75 } : i === 4 ? { status: 'waitlist', waitlist_num: 1 } : { price: 75 }));
     await boot(page, [sess(TODAY)], q);

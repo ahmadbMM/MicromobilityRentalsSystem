@@ -173,6 +173,43 @@ test.describe('@staff:community a seeded season challenge is moved in Activities
     await page.locator('#tab-community .filter-pill', { hasText: /^Challenges/ }).click();
   }
 
+  // Full review 2026-12-25 (app-15#1): the read an opened form starts was painted as staff left the last box, by pressing Save:
+  // the form came back as it was and the press reached no button.
+  test('a read that lands while a form is open leaves what was typed, and the first press on Save saves it', async ({ page }) => {
+    await staff(page);
+    const w: Record<string, unknown>[] = [];
+    page.on('request', (r) => { if (r.method() !== 'GET' && new URL(r.url()).pathname.endsWith('/rest/v1/hub_goals')) w.push(r.postDataJSON()); });
+    await page.evaluate(`S._acAt=0`); // the last read is over a minute old
+    await page.locator('#tab-community [data-goal="goal_ramadan_2027"]').getByRole('button', { name: 'Edit' }).click();
+    await expect(page.locator('#ac-g-en')).toBeFocused();
+    await page.waitForFunction('S._acAt>0&&!S._acBusy');
+    await page.locator('#ac-g-en').pressSequentially(' two');
+    await page.locator('#ac-g-target').fill('3');
+    await page.locator('#tab-community h2').first().click(); // an empty place on the page: the form stays as typed
+    await page.waitForTimeout(100);
+    await expect(page.locator('#ac-g-target')).toHaveValue('3');
+    await page.locator('#ac-g-target').focus();
+    await page.evaluate(`_renderStaffTab(true)`); // a colleague's change arrives
+    await page.locator('#tab-community .bdg-foot .btn-primary').click();
+    await expect.poll(() => w.length).toBe(1);
+    expect(w[0]).toMatchObject({ target: 3 });
+    expect(String(w[0].name)).toContain('two');
+    await expect(page.locator('#ac-g-en')).toHaveCount(0);
+  });
+
+  test('a box outside those forms: the button pressed next gets its click before the tab is painted again', async ({ page }) => {
+    await page.addInitScript(() => { (window as unknown as { __n: number }).__n = 0; });
+    await staff(page);
+    const typing = await page.evaluate(`(()=>{const el=document.getElementById('tab-community');el.insertAdjacentHTML('beforeend','<input id="spec-in"><button type="button" id="spec-go">Go</button>');
+      document.getElementById('spec-go').addEventListener('click',()=>{window.__n++;});document.getElementById('spec-in').focus();return _deferWhileTyping('community');})()`);
+    expect(typing).toBe(true);
+    await page.locator('#spec-in').pressSequentially('abc');
+    await page.locator('#spec-go').click();
+    expect(await page.evaluate(`window.__n`)).toBe(1);
+    await expect(page.locator('#spec-in')).toHaveCount(0); // then the paint that waited
+    expect(await page.evaluate(`S._rtDeferred`)).toBe(false);
+  });
+
   test('Edit fills the form with the challenge; Save writes its new dates on the same row and keeps its Ramadan flag', async ({ page }) => {
     await staff(page);
     const w: { method: string; url: string; body: Record<string, unknown> }[] = [];

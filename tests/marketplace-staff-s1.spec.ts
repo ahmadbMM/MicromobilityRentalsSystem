@@ -790,6 +790,16 @@ test.describe('@staff:market Sellers', () => {
     await sec(page).locator('.es-err button', { hasText: 'Try again' }).click();
     await expect(sec(page)).toContainText('Nothing is waiting for the team');
     await expect(sec(page).locator('.es-err')).toHaveCount(0);
+    // the shops waiting for approval are a part of it too (full review 2026-12-25, app-06#4)
+    if (await page.evaluate(`typeof _mkShopsLoad==='function'`)) {
+      db.fail = { staff_market_shops: { code: 'XX000', message: 'spec: no answer' } };
+      await page.evaluate(`(()=>{_mks().sh.L=null;_mkNeedsLoad(true);})()`);
+      await expect(sec(page).locator('.es-err')).toContainText('Connection error. Check your network.');
+      await expect(sec(page)).not.toContainText('Nothing is waiting for the team');
+      db.fail = undefined;
+      await sec(page).locator('.es-err button', { hasText: 'Try again' }).click();
+      await expect(sec(page)).toContainText('Nothing is waiting for the team');
+    }
   });
 
   // Full review 2026-12-22 (app31-3, app31-5, app32-8): the file and the Held list hold every row the number above names.

@@ -271,16 +271,17 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await dlg.locator('#satc-anc-0').fill('NEW26');
     await dlg.locator('#satc-anm-0').fill('Run club');
     await dlg.locator('.satc-save').click();
-    await expect.poll(() => writes.length).toBe(2);
+    await expect.poll(() => writes.length).toBe(4);
     expect(writes[0].m).toBe('DELETE');
     expect(writes[0].url).toContain('/saturday_codes?code=in.(SPARE)');
-    expect(writes[1].m).toBe('POST');
-    expect(writes[1].url).toContain('on_conflict=code');
-    expect(writes[1].body).toEqual([
-      { code: 'IMC', name: 'IMC team', places: 25, active: true, fee: null, logo: null, ...NOCUT },
-      { code: 'CLUB', name: '', places: null, active: false, fee: null, logo: null, ...NOCUT },
-      { code: 'NEW26', name: 'Run club', places: null, active: true, fee: null, logo: null, ...NOCUT },
-    ]);
+    // each code is sent only what was changed in it (full review 2026-12-25), a new one whole and never over one that is there
+    expect(writes[1]).toMatchObject({ m: 'PATCH', url: expect.stringContaining('code=eq.IMC') });
+    expect(writes[1].body).toEqual({ name: 'IMC team', places: 25 });
+    expect(writes[2]).toMatchObject({ m: 'PATCH', url: expect.stringContaining('code=eq.CLUB') });
+    expect(writes[2].body).toEqual({ active: false });
+    expect(writes[3].m).toBe('POST');
+    expect(writes[3].url).not.toContain('on_conflict');
+    expect(writes[3].body).toEqual([{ code: 'NEW26', name: 'Run club', places: null, active: true, fee: null, logo: null, ...NOCUT }]);
     await expect(page.locator('#confirm-modal .satc-dlg')).toHaveCount(0);
   });
 
@@ -306,17 +307,15 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await dlg.locator('.satc-row[data-code="SPARE"] select').nth(1).selectOption('none');
     await expect(dlg.locator('#satc-rnc-0')).toHaveValue('VIPS1');
     await dlg.locator('.satc-save').click();
-    await expect.poll(() => writes.length).toBe(3);
+    await expect.poll(() => writes.length).toBe(5);
     expect(writes[0]).toMatchObject({ m: 'POST', body: [{ code: 'VIPS1', name: '', places: null, active: false, fee: null, logo: null }] }); // made for this ride: off for the others
-    expect(writes[1].m).toBe('DELETE');
-    expect(writes[1].url).toContain(`saturday_code_rides?session_id=eq.${SAT}&code=in.(ONLYHERE)`);
-    expect(writes[2].m).toBe('POST');
-    expect(writes[2].url).toContain('on_conflict=session_id,code');
-    expect(writes[2].body).toEqual([
-      { session_id: SAT, code: 'IMC', active: false, own_places: false, places: null, own_fee: false, fee: null, ...NORC },
-      { session_id: SAT, code: 'CLUB', active: null, own_places: true, places: 7, own_fee: false, fee: null, ...NORC },
-      { session_id: SAT, code: 'SPARE', active: false, own_places: true, places: null, own_fee: false, fee: null, ...NORC },
-      { session_id: SAT, code: 'VIPS1', active: true, own_places: true, places: 4, own_fee: false, fee: null, ...NORC },
+    // the ride's settings: only what was changed on each code, one write for each set of columns
+    for (const w of writes.slice(1)) { expect(w.m).toBe('POST'); expect(w.url).toContain('on_conflict=session_id,code'); }
+    expect(writes.slice(1).map((w) => w.body)).toEqual([
+      [{ session_id: SAT, code: 'IMC', active: false }],
+      [{ session_id: SAT, code: 'CLUB', own_places: true, places: 7 }, { session_id: SAT, code: 'SPARE', own_places: true, places: null }],
+      [{ session_id: SAT, code: 'ONLYHERE', active: null, own_places: false, places: null }], // back to the list
+      [{ session_id: SAT, code: 'VIPS1', active: true, own_places: true, places: 4, own_fee: false, fee: null, ...NORC }],
     ]);
   });
 
@@ -356,14 +355,14 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await spare.locator('input[id$="-pd"]').check();
     await spare.locator('.satc-fee-in').fill('75.5');
     await dlg.locator('.satc-save').click();
-    await expect.poll(() => writes.length).toBe(2);
-    expect(writes[0].body).toEqual([
-      { code: 'IMC', name: 'IMC staff', places: 20, active: true, fee: null, logo: null, ...NOCUT },
-      { code: 'SPARE', name: 'Spare', places: 5, active: true, fee: 75.5, logo: null, ...NOCUT },
-    ]);
-    expect(writes[1].body).toEqual([
-      { session_id: SAT, code: 'IMC', active: null, own_places: false, places: null, own_fee: true, fee: null, ...NORC },
-      { session_id: SAT, code: 'CLUB', active: null, own_places: false, places: null, own_fee: true, fee: 30, ...NORC },
+    await expect.poll(() => writes.length).toBe(3);
+    expect(writes[0]).toMatchObject({ m: 'PATCH', url: expect.stringContaining('code=eq.IMC') });
+    expect(writes[0].body).toEqual({ fee: null });
+    expect(writes[1]).toMatchObject({ m: 'PATCH', url: expect.stringContaining('code=eq.SPARE') });
+    expect(writes[1].body).toEqual({ fee: 75.5 });
+    expect(writes[2].body).toEqual([
+      { session_id: SAT, code: 'IMC', own_fee: true, fee: null },
+      { session_id: SAT, code: 'CLUB', own_fee: true, fee: 30 },
     ]);
   });
 
@@ -392,11 +391,11 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await dlg.locator('.satc-row[data-code="SPARE"] input[type=file]').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hi') });
     await expect(page.locator('.toast').last()).toContainText('This picture could not be used.');
     await dlg.locator('.satc-save').click();
-    await expect.poll(() => writes.length).toBe(1);
-    const body = writes[0].body as { code: string; logo: string | null }[];
-    expect(body.map((r) => r.code)).toEqual(['IMC', 'CLUB']);
-    expect(body[0].logo).toBeNull();
-    expect(body[1].logo).toMatch(/^data:image\/(webp|png);base64,/);
+    await expect.poll(() => writes.length).toBe(2);
+    expect(writes[0].url).toContain('code=eq.IMC');
+    expect(writes[0].body).toEqual({ logo: null });
+    expect(writes[1].url).toContain('code=eq.CLUB');
+    expect(writes[1].body).toEqual({ logo: expect.stringMatching(/^data:image\/(webp|png);base64,/) });
   });
 
   test('a code the database finds bookings for is not removed', async ({ page }) => {
@@ -648,14 +647,15 @@ test.describe('@staff:bookings Saturday ride codes: when a code closes', () => {
     await ends.locator('input[type=datetime-local]').fill('2099-01-09T21:45');
     await ends.locator('input[id$="-cs"]').check();
     await dlg.locator('.satc-save').click();
-    await expect.poll(() => writes.length).toBe(1);
-    expect(writes[0].m).toBe('POST');
-    expect(writes[0].url).toContain('on_conflict=code');
-    expect(writes[0].body).toEqual([
-      { code: 'IMC', name: 'IMC staff', places: 20, active: true, fee: null, logo: null, ...NOCUT, close_mode: 'weekly', close_dow: 5, close_time: '20:00', close_note: 'IMC bookings close every Friday evening', close_note_ar: 'تُغلق حجوزات IMC مساء كل جمعة' },
-      { code: 'CLUB', name: 'Club', places: null, active: true, fee: null, logo: null, ...NOCUT, close_mode: 'before', close_mins: 4320 },
-      { code: 'EARLY', name: 'Early', places: null, active: true, fee: null, logo: null, ...NOCUT },
-      { code: 'ENDS', name: 'Campaign', places: null, active: true, fee: null, logo: null, ...NOCUT, close_mode: 'at', close_at: '2099-01-09T18:45:00.000Z', close_note: 'See you next week' },
+    await expect.poll(() => writes.length).toBe(4);
+    expect(writes.every((w) => w.m === 'PATCH')).toBe(true);
+    // the rule's five columns are one choice and go together; nothing else of the code is sent
+    const RULE = { close_mode: null, close_dow: null, close_time: null, close_mins: null, close_at: null };
+    expect(writes.map((w) => [/code=eq\.(\w+)/.exec(w.url)![1], w.body])).toEqual([
+      ['IMC', { ...RULE, close_mode: 'weekly', close_dow: 5, close_time: '20:00', close_note: 'IMC bookings close every Friday evening', close_note_ar: 'تُغلق حجوزات IMC مساء كل جمعة' }],
+      ['CLUB', { ...RULE, close_mode: 'before', close_mins: 4320 }],
+      ['EARLY', RULE],
+      ['ENDS', { ...RULE, close_mode: 'at', close_at: '2099-01-09T18:45:00.000Z', close_show: true }],
     ]);
   });
 
@@ -707,15 +707,87 @@ test.describe('@staff:bookings Saturday ride codes: when a code closes', () => {
     await sel('ENDS').selectOption('list');
     await expect(dlg.locator('.satc-row[data-code="CLUB"] input[type=datetime-local]')).toHaveValue('2099-01-09T20:15'); // kept through the redraws
     await dlg.locator('.satc-save').click();
-    await expect.poll(() => writes.length).toBe(2);
-    expect(writes[0].m).toBe('DELETE'); // ENDS has nothing of its own left on this ride
-    expect(writes[0].url).toContain(`saturday_code_rides?session_id=eq.${SAT}&code=in.(ENDS)`);
-    expect(writes[1].url).toContain('on_conflict=session_id,code');
-    expect(writes[1].body).toEqual([
-      { session_id: SAT, code: 'IMC', active: null, own_places: false, places: null, own_fee: false, fee: null, own_close: true, close_at: null },
-      { session_id: SAT, code: 'CLUB', active: null, own_places: false, places: null, own_fee: false, fee: null, own_close: true, close_at: '2099-01-09T17:15:00.000Z' },
-      { session_id: SAT, code: 'EARLY', active: null, own_places: false, places: null, own_fee: false, fee: null, own_close: true, close_at: '2099-01-07T09:00:00.000Z' },
+    await expect.poll(() => writes.length).toBe(1);
+    expect(writes[0].url).toContain('on_conflict=session_id,code');
+    expect(writes[0].body).toEqual([
+      { session_id: SAT, code: 'IMC', own_close: true, close_at: null },
+      { session_id: SAT, code: 'CLUB', own_close: true, close_at: '2099-01-09T17:15:00.000Z' },
+      { session_id: SAT, code: 'EARLY', own_close: true, close_at: '2099-01-07T09:00:00.000Z' },
+      { session_id: SAT, code: 'ENDS', own_close: false, close_at: null }, // nothing of its own left on this ride
     ]);
+  });
+
+  // Full review 2026-12-25 (app-09#1): the five-minute refresh named its columns and the closing ones were not among them,
+  // so every rule left the panel, and the dialog's next Save (a new name) wrote "never closes" over the database's rules.
+  test('the refresh without the logos keeps every other column, and a new name leaves the closing rule alone', async ({ page }) => {
+    await boot(page, '2099-01-07T12:00:00+03:00');
+    const line = page.locator('#tab-queue .satc-panel .satc-li').nth(0);
+    await expect(line.locator('.satc-cut')).toHaveText('Closes Thu 8 Jan, 23:59');
+    const asked: string[] = [];
+    // the database answers the columns it is asked for, as PostgREST does
+    await page.route(/\/rest\/v1\/saturday_codes\?/, (r) => {
+      if (r.request().method() !== 'GET') return r.fallback();
+      const sel = new URL(r.request().url()).searchParams.get('select') || '*';asked.push(sel);
+      const out = codes.map((c) => ({ ...c, added_later: 'x' }) as Record<string, unknown>).map((c) => (sel === '*' ? c : Object.fromEntries(sel.split(',').map((k) => [k, c[k] ?? null]))));
+      return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(out) });
+    });
+    await page.evaluate(`S._satc.at=0;_satcLoad()`);
+    await expect.poll(() => page.evaluate(`S._satc.busy`)).toBe(false);
+    expect(asked).toHaveLength(1);
+    expect(asked[0].split(',')).not.toContain('logo');
+    expect(asked[0]).not.toBe('*');
+    await expect(line.locator('.satc-cut')).toHaveText('Closes Thu 8 Jan, 23:59');
+    // a column added later comes with the next whole read, and the refreshes after it keep it
+    await page.evaluate(`_satcLoad(true)`);
+    await expect.poll(() => page.evaluate(`S._satc.busy===false&&S._satc.codes[0].added_later`)).toBe('x');
+    await page.evaluate(`S._satc.at=0;_satcLoad()`);
+    await expect.poll(() => page.evaluate(`S._satc.busy`)).toBe(false);
+    expect(asked[2].split(',')).toEqual(expect.arrayContaining(['added_later', 'close_mode', 'close_note_ar']));
+    const writes = watch(page);
+    const dlg = await open(page, true);
+    await expect(dlg.locator('.satc-row[data-code="IMC"] .satc-cut-kind')).toHaveValue('weekly');
+    await dlg.locator('.satc-row[data-code="IMC"] input[id^="satc-ln-"]').fill('IMC team');
+    // a rule a colleague changes while the dialog is open is not written back either
+    await page.evaluate(`S._satc.codes=S._satc.codes.map(c=>c.code==='EARLY'?{...c,close_mins:60}:c)`);
+    await dlg.locator('.satc-save').click();
+    await expect(dlg).toHaveCount(0);
+    expect(writes).toHaveLength(1);
+    expect(writes[0]).toMatchObject({ m: 'PATCH', url: expect.stringContaining('code=eq.IMC') });
+    expect(writes[0].body).toEqual({ name: 'IMC team' });
+  });
+
+  test('Save again after a refused write sends a new code over itself, and a code removed elsewhere leaves the dialog', async ({ page }) => {
+    await boot(page, '2099-01-07T12:00:00+03:00');
+    const cors = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+    let refuse = true;
+    await page.route(/\/rest\/v1\/saturday_code_rides\?/, (r) => (r.request().method() === 'POST' && refuse
+      ? r.fulfill({ status: 403, headers: cors, body: JSON.stringify({ code: '42501', message: 'permission denied' }) }) : r.fallback()));
+    const writes = watch(page);
+    let dlg = await open(page, false);
+    await dlg.locator('.satc-add').click();
+    await dlg.locator('#satc-rnc-0').fill('NEW28');
+    await dlg.locator('.satc-save').click();
+    await expect.poll(() => writes.length).toBe(2);
+    await expect(dlg.locator('.satc-save')).toBeEnabled();
+    expect(writes[0].url).not.toContain('on_conflict');
+    refuse = false;
+    await page.evaluate(`closeErrorBar()`); // the refusal's bar lies over the dialog's foot at this width
+    await dlg.locator('.satc-save').click();
+    await expect(dlg).toHaveCount(0);
+    expect(writes).toHaveLength(4);
+    expect(writes[2].url).toContain('saturday_codes?on_conflict=code'); // already added: over itself, not refused as a double
+    // CLUB was removed on another device: nothing is made again under its name, the rest of the dialog stays
+    await page.route(/\/rest\/v1\/saturday_codes\?.*code=eq\.CLUB/, (r) => (r.request().method() === 'PATCH' ? r.fulfill({ status: 200, headers: cors, body: '[]' }) : r.fallback()));
+    dlg = await open(page, true);
+    await dlg.locator('.satc-row[data-code="CLUB"] input[id^="satc-ln-"]').fill('Club two');
+    await dlg.locator('.satc-row[data-code="ENDS"] input[id^="satc-ln-"]').fill('Campaign two');
+    await dlg.locator('.satc-save').click();
+    await expect(page.locator('.toast').last()).toContainText('just changed on another device');
+    await expect(dlg.locator('.satc-row[data-code="CLUB"]')).toHaveCount(0);
+    await expect(dlg.locator('.satc-row[data-code="ENDS"] input[id^="satc-ln-"]')).toHaveValue('Campaign two');
+    await dlg.locator('.satc-save').click();
+    await expect(dlg).toHaveCount(0);
+    expect(writes.at(-1)!.body).toEqual({ name: 'Campaign two' });
   });
 
   test('the words are in Arabic too, and the day and hour follow the language', async ({ page }) => {

@@ -198,6 +198,32 @@ test.describe('@staff:merch the Merch section, Page tab', () => {
     expect(i.body).toEqual({ look: { photos: { black: [PHOTO] } }, price_member: 120 });
   });
 
+  // Full review 2026-12-25 (app-06#5): a Settings save took the row's new stamp for the Page tab too, so a colleague's page
+  // saved in between was written over with no word.
+  test('a Settings save keeps the Page tab\'s stamp when a colleague changed the page meanwhile, and moves it when nobody did', async ({ page }) => {
+    const db = newDb({ settings: { ...newDb().settings, updated_at: 'T1', look: { text: { intro: { en: 'Old intro' } } } } });
+    await staff(page, db);
+    let at = 'T2';
+    await page.route(/\/rest\/v1\/merch_settings\b/, (r) => {
+      if (r.request().method() !== 'PATCH') return r.fallback();
+      db.settings = { ...db.settings, ...(r.request().postDataJSON() as Row), updated_at: at };
+      return r.fulfill({ status: 200, headers: J, body: JSON.stringify([db.settings]) });
+    });
+    await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Page' }).click();
+    await expect(tab(page).locator('#mlk-s-intro-en')).toHaveValue('Old intro');
+    expect(await page.evaluate(`S._mlk.at`)).toBe('T1');
+    await tab(page).locator('#mlk-s-title-en').fill('Spec Drop'); // typed and not saved: the page is not read again
+    await tab(page).locator('.mrc-seg .filter-pill', { hasText: 'Settings' }).click();
+    await page.waitForFunction(`!!S._mrcCfg`);
+    const save = (v: string) => page.evaluate(`(async()=>{S._mrcSetD={bank_name:'${v}'};await _mrcSetSave();})()`);
+    await save('Spec Bank');
+    expect(await page.evaluate(`S._mlk.at`)).toBe('T2'); // this person's own save: the page is still the one read
+    db.settings = { ...db.settings, look: { text: { intro: { en: 'Their intro' } } } };
+    at = 'T3';
+    await save('Spec Bank Two');
+    expect(await page.evaluate(`S._mlk.at`)).toBe('T2'); // the page changed: the next Page save is refused and read again
+  });
+
   test('nothing changed: nothing written', async ({ page }) => {
     const db = newDb();
     await staff(page, db);

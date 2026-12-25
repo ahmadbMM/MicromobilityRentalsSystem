@@ -25980,16 +25980,34 @@ function _staffTypingIn(tab){
   if(a.isContentEditable||a.tagName==='TEXTAREA'||a.tagName==='SELECT')return true;
   return a.tagName==='INPUT'&&!['checkbox','radio','button','submit','range','color','file'].includes(a.type);
 }
+// People's forms whose values live only in the page (a challenge, a vote, a circuit, Ramadan's dates, a title; the club goal
+// once something is typed in it): a repaint for data that arrived would empty them, in a box or not. Save and Cancel draw
+// the tab themselves, with what arrived meanwhile (full review 2026-12-25, app-15#1).
+function _pplFormOn(){
+  const el=document.getElementById('tab-community');if(!el)return false;
+  if(el.querySelector('#ac-g-en,#ac-r-open,#ac-l-en,#ac-rm-from,#tt-f-name'))return true;
+  const g=el.querySelector('#ac-cg-target'),m=el.querySelector('#ac-cg-month');
+  return !!g&&(g.value!==g.defaultValue||!!m&&[...m.options].some(o=>o.selected&&!o.defaultSelected));
+}
 function _deferWhileTyping(tab){
+  if(tab==='community'&&_pplFormOn())return true;
   if(!_staffTypingIn(tab))return false;
   if(S._rtDeferred)return true;
   S._rtDeferred=true;
-  const h=()=>setTimeout(()=>{
-    if(_staffTypingIn(S.staffTab))return; // on to another box of the same tab: still waiting
-    document.removeEventListener('focusout',h,true);S._rtDeferred=false;
-    try{_renderStaffTab();}catch(_){}
-  },0);
-  document.addEventListener('focusout',h,true);
+  // Leaving the box by pressing a button paints after the button had its click: the box loses focus on the press, and a
+  // paint before the release took the button away under it, so Save did nothing (app-15#1).
+  let down=false;
+  const ev=['focusout','pointerdown','pointerup','pointercancel'],h=e=>{
+    if(e.type==='pointerdown'){down=true;return;}
+    if(e.type!=='focusout')down=false;
+    setTimeout(()=>{
+      if(!S._rtDeferred||down||_staffTypingIn(S.staffTab))return; // on to another box of the same tab: still waiting
+      ev.forEach(k=>document.removeEventListener(k,h,true));S._rtDeferred=false;
+      if(S.staffTab==='community'&&_pplFormOn())return;
+      try{_renderStaffTab();}catch(_){}
+    },0);
+  };
+  ev.forEach(k=>document.addEventListener(k,h,true));
   return true;
 }
 function _renderStaffTab(bg){ // bg: a repaint for data that arrived, not for something the staffer did
@@ -37201,7 +37219,9 @@ async function _crLoad(force){
 }
 function _crPaint(){if(S.view==='staff'&&S.staffTab==='care')renderCare();}
 function _crGet(id){return(S._cr||S._crRows||[]).find(x=>String(x.id)===String(id))||null;}
-function _crPut(row){if(!row||row.id==null)return;const L=S._cr||(S._cr=[]),i=L.findIndex(x=>String(x.id)===String(row.id));if(i>=0)L[i]=row;else L.unshift(row);_crRowsSet(L);_crCount(true,true);} // the row is here and counted: only the roster's marks are read again (full review 2026-12-22)
+// Into both lists, each kept as it is but for the row: the section's (S._cr, read when Care was opened) never replaces the
+// one the rail and the bell count (S._crRows, read by every poll), which is the newer (full review 2026-12-25, app-06#2).
+function _crPut(row){if(!row||row.id==null)return;const is=x=>String(x.id)===String(row.id),put=L=>L.some(is)?L.map(x=>is(x)?row:x):[row,...L];S._cr=put(S._cr||[]);_crRowsSet(put(S._crRows||S._cr));_crCount(true,true);} // the row is here and counted: only the roster's marks are read again (full review 2026-12-22)
 function _crName(x){return x.rider_name||x.contact_name||'—';}
 function _crCausesOf(x){const c=(x.causes||[]).slice();if(x.cause&&!c.includes(x.cause))c.push(x.cause);return c;}
 function _crDay(x){return x.created_at?_ksaYmd(Date.parse(x.created_at)):'';}
@@ -37458,7 +37478,11 @@ function _crCiBox(e){
 async function _crTick(caseId,k,on){
   let r;try{r=await sb.rpc('staff_care_set',{p_id:Number(caseId),p_patch:{[k]:!!on}});}catch(err){r={error:err};}
   if(r&&r.error){_writeErr(r,'care tick');}
-  else{logAction(t(k==='looked_after'?'crLooked':'crPromiseDone')+(on?'':' ×'),{k:'care',e:'care_cases',id:String(caseId)});const L=S._cr,i=L&&r&&r.data&&r.data.id!=null?L.findIndex(x=>String(x.id)===String(r.data.id)):-1;if(i>=0){L[i]=r.data;_crRowsSet(L);}await _crCount(true,true);}
+  else{logAction(t(k==='looked_after'?'crLooked':'crPromiseDone')+(on?'':' ×'),{k:'care',e:'care_cases',id:String(caseId)});
+    // laid over the case, never in its place: an account without Care's edit right is answered the two stamps alone (staff_care_set)
+    const d=r&&r.data,put=L=>L.map(x=>d&&d.id!=null&&String(x.id)===String(d.id)?{...x,...d}:x);
+    if(S._cr)S._cr=put(S._cr);if(S._crRows)_crRowsSet(put(S._crRows));
+    await _crCount(true,true);}
   try{renderCheckinModal();}catch(_){}
 }
 // ── Merch: the rail's number (2026-12-02, migration 20261202120000) ───────────────────────────────────────────────────
@@ -38261,7 +38285,10 @@ async function _mrcSetSave(){
   S._mrcWr=false;
   if(_writeErr(w,'merch settings')){renderMerch();return;}
   if(!w.data||!w.data.length){_roRefusal();renderMerch();return;} // no row was written (the edit right was taken away meanwhile): never Saved, the draft stays (full review 2026-12-22)
-  S._mrcCfg.set=w.data[0];if(S._mlk)S._mlk.at=w.data[0].updated_at||S._mlk.at; // the Page tab writes the same row over its updated_at
+  S._mrcCfg.set=w.data[0];
+  // The Page tab writes the same row over its updated_at: the new stamp is taken only while the page's own words are still
+  // the ones it read, else a colleague's page saved in between would be written over unsaid (full review 2026-12-25, app-06#5).
+  if(S._mlk&&JSON.stringify(_mlkObj(w.data[0].look))===JSON.stringify(S._mlk.look))S._mlk.at=w.data[0].updated_at||S._mlk.at;
   S._mrcSetD=null;
   const msg=t('mrcSetSaved');logAction(msg,{k:'merch',e:'merch_settings'});toast(msg,'success');
   renderMerch();
@@ -40713,12 +40740,12 @@ function _mkNeedsHtml(){
   // put the open reports where Reports' own decisions look for them
   if(reps&&M.R.f==='open'&&!M.R.rows)M.R.rows=N.rows;
   // a part that could not be read is never an all-clear: what did come is drawn, with Try again under it (full review 2026-12-22, app32-1)
-  const bad=(H.err&&!held)||(N.err&&!reps);
+  const bad=(H.err&&!held)||(N.err&&!reps)||!!(sh&&sh.err&&!shops);
   const out=(held&&held.length?sec('held','mkVHeld',Math.max(held.length,H.total||0),`<div class="mk-list">${held.map(_mkHeldRow).join('')}</div>`):'')
     +(reps&&reps.length?sec('reports','mkVReports',reps.length,`<div class="mk-reps">${reps.map(_mkRepRow).join('')}</div>`):'')
     +(shops&&shops.length?sec('shops','mksShPending',shops.length,`<div class="mks-list">${shops.map(x=>`<div class="mks-row"><div class="mks-main"><span class="mks-name"><bdi>${esc(x.name_en||'')}</bdi>${x.name_ar?`<bdi>${esc(x.name_ar)}</bdi>`:''}</span><span class="mks-meta">${esc(_mkWhen(x.created_at))}</span></div><div class="mks-acts"><button type="button" class="btn-sm btn-primary" data-on-click="${_on('_mksShOpen',x.id)}">${esc(t('mkReview'))}</button></div></div>`).join('')}</div>`):'');
   if(bad)return out+_loadErr(esc(t('errConnection')),_on('_mkNeedsLoad',true));
-  return out||(held&&reps?_emptyState(esc(t('mkNeedsNone')),{icon:'check'}):skeletonList());
+  return out||(held&&reps&&(!sh||shops||sh.gone)?_emptyState(esc(t('mkNeedsNone')),{icon:'check'}):skeletonList()); // sh.gone: a database without the shops has none waiting
 }
 const MK_BODY={needs:_mkNeedsHtml,listings:_mkListingsHtml,held:_mkHeldHtml,reports:_mkReportsHtml,sellers:_mkSellersHtml};
 const MK_LOAD={needs:_mkNeedsLoad,listings:_mkListLoad,held:_mkHeldLoad,reports:_mkRepLoad,sellers:_mkSelLoad};
@@ -50343,9 +50370,9 @@ async function _saveGroupEdit(){
     const _nv=String(document.getElementById('ge-r-name-'+i)?.value??m.name??'');
     const name=_titleCaseName(_nv.trim()===String(m.name||'').trim()?_nv:_nameClean(_nv))||m.name;
     const ownPhone=(document.getElementById('ge-r-ph-'+i)?.value||'').trim();
-    const height=parseInt(document.getElementById('ge-r-h-'+i)?.value)||null;
+    const _hb=document.getElementById('ge-r-h-'+i),height=_hb?(parseInt(_hb.value)||null):(m.height||null); // no box on a ride without bikes: a race's rented bike keeps its height
     const ty=document.getElementById('ge-r-type-'+i)?.value||m.typePreference;
-    const patch={name,height,size:height?heightToSize(height,ty):(m.size||''),group_name:gname||null,group_contact:cname||null,group_phone:mainPhone||null};
+    const patch={name,height,size:height&&(_hb||!m.size)?heightToSize(height,ty):(m.size||''),group_name:gname||null,group_contact:cname||null,group_phone:mainPhone||null};
     // Own phone wins; members who were on the (old) main phone follow the new main phone.
     // A box emptied means the main phone, as a box drawn empty does: a member's own number cleared here stayed on the booking.
     patch.phone=ownPhone||(document.getElementById('ge-r-ph-'+i)||(m.phone||'').trim()===oldMain?mainPhone:m.phone||'');
@@ -50363,7 +50390,10 @@ async function _saveGroupEdit(){
       if(!m.paid&&!m.promoCode&&(m.price??DEFAULT_PRICE)===fare(_sessGet(m.sessionId),m,m.typePreference||'Any'))patch.price=fare(sessT,{...m,sessionId:toSessionId},ty2);
       if(toRun){patch.run_km=Number(S._geKm);prev[k].run_km=m.runKm||null;} // the distance asked, and Undo (or a refused member's rollback) takes it back
     }
-    if(!_needsBike(moving?sessT:_sessGet(m.sessionId))){patch.height=null;patch.size='';} // a ride without bikes carries no bike answers, as every add (entryToDB)
+    // A ride without bikes carries no bike answers, as every add (entryToDB), but for the KAUST Triathlon and the T100 race,
+    // whose riders bring or rent one: Party details wiped the rental sizes there (full review 2026-12-25, app-08#1).
+    {const s2=moving?sessT:_sessGet(m.sessionId),ty3=patch.type_preference||m.typePreference||'Any';
+    if(!_needsBike(s2)&&!(_isKtri(s2)&&ty3!=='Any'&&ty3!=='None')){patch.height=null;patch.size='';}}
     let res=await sb.from('queue_entries').update(patch).eq('id',m.id);
     // The numbers came from this device's copy: another desk adding to that night meanwhile takes one
     // (23505). Fresh numbers and one more try, as the single-booking move does.
@@ -60002,7 +60032,7 @@ function _sr2FinishHtml(s,rows,card){
 }
 function _sr2Finish(){
   const s=_sr2Sess();if(!s||!_sr2Ed()||!_editOk('queue'))return;
-  if(_coCount(s.id)>0){S._sr2FinSid=s.id;S._sr2FinAt=Date.now();S._sr2FinGo=false;closeOutSession(s.id);return;} // armed only once the close-out is confirmed (_sr2FinGo)
+  if(_coCount(s.id)>0){S._sr2FinSid=s.id;S._sr2FinAt=Date.now();S._sr2FinGo=false;closeOutSession(s.id,true);return;} // armed only once the close-out is confirmed (_sr2FinGo)
   if(s.status!=='closed')confirmDialog({title:t('sr2Finish'),body:esc(t('sr2FinishClose')),confirmLabel:esc(t('sr2Finish')),confirmClass:'btn-primary',onConfirm:()=>_sr2CloseSess(s.id)});
 }
 async function _sr2CloseSess(sid){const s=_sessGet(sid);if(s&&s.status!=='closed')await _sr2Far('sessions','toggle'+'Session',sid,'closed');_sr2Paint();_sr3wNext(true);}
@@ -62824,7 +62854,7 @@ function _coMarkAll(){S._coMarks={};(S._coOut||[]).forEach(({b})=>{S._coMarks[b.
 // Changes this device has not sent yet for the session's riders (BK04): a close-out over them settled riders the server
 // still had elsewhere (a check-in kept offline read as on a bike here and as waiting there, and was then made a no-show).
 function _n6bCoPending(sid){return _DQ.filter(o=>o.sid===sid||((_qGet(o.bid)||{}).sessionId===sid));}
-function _n6bCoBlock(sid,pend){
+function _n6bCoBlock(sid,pend,fin,ck){
   const bad=pend.filter(o=>o.st==='attention').length;
   confirmDialog({
     title:t('closeOutTitle'),
@@ -62832,13 +62862,17 @@ function _n6bCoBlock(sid,pend){
     confirmLabel:t(bad===pend.length?'n6bCoSee':'n6bSendNow'),confirmClass:'btn-primary',
     onConfirm:async()=>{
       if(bad<pend.length){if(!_dqCanSend()){toast(t('syncOfflineToast'),'warning');return;}await _dqFlush();}
-      if(_n6bCoPending(sid).length)_dqOpen();else closeOutSession(sid);
+      if(_n6bCoPending(sid).length)_dqOpen();else{S._ckPass=ck||null;closeOutSession(sid,fin);}
     }
   });
 }
-async function closeOutSession(sid){
+async function closeOutSession(sid,fin){ // fin: from the Saturday ride's Finish the ride
   if(!_editOk('queue'))return; // view-only Bookings never close a night out (bug hunt 2026-12-09), as the bell's _coXBell
-  {const _p=_n6bCoPending(sid);if(_p.length){_n6bCoBlock(sid,_p);return;}} // nothing settled over changes still on this device (BK04)
+  const ck=S._ckPass&&S._ckPass.sid===String(sid)?S._ckPass:null;S._ckPass=null; // the checklist's own way back here, once
+  // A Close out of its own is not the Finish that was cancelled earlier: it settles the riders and leaves the session open
+  // (full review 2026-12-25). Finish comes back here from the checklist (ck), or after the changes kept here were sent (fin).
+  if(fin!==true&&!ck&&S._sr2FinSid===sid)S._sr2FinSid='';
+  {const _p=_n6bCoPending(sid);if(_p.length){_n6bCoBlock(sid,_p,fin,ck);return;}} // nothing settled over changes still on this device (BK04)
   const rows=_coRows(sid); // the same day check and the same riders as the button's count
   // Riders on a bike are RETURNED (staff_return: bike back, check-out stamp, assignment closed),
   // exactly as the Return button does; checked in without a bike they are simply done.
@@ -62847,7 +62881,6 @@ async function closeOutSession(sid){
   const toNoshow=rows.filter(e=>e.status==='waiting'&&!e.checkedInAt);
   if(!toReturn.length&&!toDone.length&&!toNoshow.length)return;
   // The close-night checklist first (D10, 2026-11-11): its Close out / Close out anyway comes back here once (_ckGo).
-  const ck=S._ckPass&&S._ckPass.sid===String(sid)?S._ckPass:null;S._ckPass=null;
   if(!ck){_ckOpen('close',sid,1);return;}
   const sess=_sessGet(sid)||{};
   // Every bike the confirm waits on is listed (bug hunt 2026-11-11): a bike this device has no row for was left off, so it
@@ -63285,13 +63318,18 @@ function _satcLoad(force){
   if(!sb||(!force&&c!==undefined&&(c===null||c.busy||Date.now()-c.at<3e5)))return;
   const keep=c||{codes:[],rides:[],link:false};
   S._satc={...keep,busy:true,at:Date.now()};
-  const failed=()=>{S._satc={...keep,busy:false,err:true,at:Date.now()-24e4};_satcRepaint();}; // asked again in a minute
+  const q=S._satcQ=(S._satcQ||0)+1; // the newest read is the one kept: a refresh that left before a save answers after it with the old rows
+  const failed=()=>{if(q!==S._satcQ)return;S._satc={...keep,busy:false,err:true,at:Date.now()-24e4};_satcRepaint();}; // asked again in a minute
   // The codes' logos are data: URLs of up to 60,000 characters each: read with the rest the first time, after an edit
   // (force) and once an hour; the five-minute refresh reads the other columns and keeps the logos it has (full review
-  // 2026-12-22: every desk on a Saturday roster downloaded every logo again each five minutes).
-  const whole=!!force||!keep.ok||!keep.full||Date.now()-keep.full>36e5;
-  const read=f=>Promise.all([sb.from('saturday_codes').select(f?'*':'code,name,places,active,fee,theme,created_at').order('created_at'),sb.from('saturday_code_rides').select('*'),sb.from('saturday_settings').select('link_only').limit(1)]);
+  // 2026-12-22: every desk on a Saturday roster downloaded every logo again each five minutes). The other columns are the
+  // ones the last whole read brought, never a list written here: one that missed the closing-time columns took every
+  // code's rule off this device, and the dialog's next Save off the database (full review 2026-12-25, app-09#1).
+  const whole=!!force||!keep.ok||!keep.full||Date.now()-keep.full>36e5||!(keep.codes||[]).length;
+  const cols=whole?'*':Object.keys(keep.codes[0]).filter(k=>k!=='logo').join(',');
+  const read=f=>Promise.all([sb.from('saturday_codes').select(f?'*':cols).order('created_at'),sb.from('saturday_code_rides').select('*'),sb.from('saturday_settings').select('link_only').limit(1)]);
   const done=f=>([a,b,l])=>{
+    if(q!==S._satcQ)return;
     if(a&&a.error&&/PGRST205|42P01/.test(String(a.error.code||''))){S._satc=null;return;} // a database before 20261108120000
     if(!f&&a&&a.error){read(true).then(done(true),failed);return;} // a database without one of the named columns: the whole rows
     if(!a||a.error||!b||b.error){failed();return;}
@@ -63830,8 +63868,10 @@ function _satcOpen(sid){
     ride[x.code]={on:!r||r.active==null?'list':r.active?'on':'off',pm:!r||!r.own_places?'list':r.places==null?'none':'num',n:r&&r.own_places&&r.places!=null?String(r.places):'',fm:!r||!r.own_fee?'list':r.fee==null?'free':'paid',f:r&&r.own_fee&&r.fee!=null?String(r.fee):'',
       cm:!r||!r.own_close?'list':r.close_at==null?'never':'at',ca:r&&r.own_close?_satcLocal(r.close_at):''};
   }
-  S._satcd={sid,view:'ride',busy:false,ride,newAll:[],newRide:[],
-    list:c.codes.map(x=>({code:x.code,name:String(x.name||''),places:x.places==null?'':String(x.places),active:!!x.active,paid:x.fee!=null,fee:x.fee==null?'':String(x.fee),logo:_satcLogo(x.code),del:false,..._satcCutOf(x)}))};
+  const list=c.codes.map(x=>({code:x.code,name:String(x.name||''),places:x.places==null?'':String(x.places),active:!!x.active,paid:x.fee!=null,fee:x.fee==null?'':String(x.fee),logo:_satcLogo(x.code),del:false,..._satcCutOf(x)}));
+  // was, rwas: each code and its setting on this ride as the dialog opened on them; Save writes what differs from these.
+  S._satcd={sid,view:'ride',busy:false,ride,newAll:[],newRide:[],list,
+    was:Object.fromEntries(list.map(x=>[x.code,_satcRow(x)||{}])),rwas:Object.fromEntries(list.map(x=>[x.code,_satcRideRow(ride[x.code])]))};
   _satcPaint();
 }
 // A closing time both ways between the database (timestamptz) and a date-and-time field, which reads Saudi time (UTC+3).
@@ -63855,7 +63895,22 @@ function _satcCutRow(x){
   else if(x.cm==='at'){const v=_satcIso(x.ca);if(!v)return null;o.close_mode='at';o.close_at=v;}
   return o;
 }
-function _satcSameAt(a,b){const x=Date.parse(a||''),y=Date.parse(b||'');return isNaN(x)?isNaN(y):x===y;}
+// Save writes only what staff changed in the dialog (full review 2026-12-25, app-09#1): it sent every column of a code it
+// touched, so whatever this device's copy lacked or a colleague had saved meanwhile (a closing rule, a price) was wiped.
+// Columns that make one choice go together: a rule's five, a ride's own places and their number.
+const SATC_LIST=[['name'],['places'],['active'],['fee'],['logo'],['close_mode','close_dow','close_time','close_mins','close_at'],['close_show'],['close_note'],['close_note_ar']];
+const SATC_RIDE=[['active'],['own_places','places'],['own_fee','fee'],['own_close','close_at']];
+function _satcDiff(now,was,groups){const p={};groups.forEach(g=>{if(g.some(k=>now[k]!==was[k]))g.forEach(k=>{p[k]=now[k];});});return Object.keys(p).length?p:null;}
+// A code's draft as the database keeps it (null when its closing rule is not one), and a code's draft on the dialog's ride.
+function _satcRow(x){
+  const cut=_satcCutRow(x);
+  return cut&&{name:String(x.name||'').replace(/\s+/g,' ').trim().slice(0,60),places:_ptnNum(x.places,1000),active:!!x.active,fee:x.paid?_satcFeeNum(x.fee):null,logo:x.logo||null,...cut};
+}
+function _satcRideRow(r){
+  const on=(r&&r.on)||'list',pm=(r&&r.pm)||'list',fm=(r&&r.fm)||'list',cm=(r&&r.cm)||'list';
+  return{active:on==='list'?null:on==='on',own_places:pm!=='list',places:pm==='num'?_ptnNum(r.n,1000):null,own_fee:fm!=='list',fee:fm==='paid'?_satcFeeNum(r.f):null,
+    own_close:cm!=='list',close_at:cm==='at'?_satcIso(r.ca):cm==='now'?new Date().toISOString():null};
+}
 // What the dialog's draft gives on its ride, in ms (null: the code stays open): this ride's own choice, else the list's
 // rule as it is typed now.
 function _satcCutDraft(x,r,sid){
@@ -63999,55 +64054,66 @@ async function _satcSave(){
     if(seen.has(code.toLowerCase())){toast(t('ptnCodeTwice').replace('{0}',code),'error');return;}
     const fee=x.paid?_satcFeeNum(x.fee):null;if(x.paid&&fee==null){toast(t('satcFeeNeed'),'error');return;}
     const cut=_satcCutRow(x);if(!cut){toast(t('satcCutNeed'),'error');return;}
-    seen.add(code.toLowerCase());fresh.push({k,code,name:nm(x.name),places:num(x.places),fee,logo:x.logo||null,cut});
+    seen.add(code.toLowerCase());fresh.push({k,x,code,name:nm(x.name),places:num(x.places),fee,logo:x.logo||null,cut});
   }
-  // The list: removed codes, changed ones, new ones (a code made for this ride only is off for the others).
-  const orig=new Map(c.codes.map(x=>[x.code,x])),del=d.list.filter(x=>x.del).map(x=>x.code),up=[];
+  // The list: removed codes, the changes made to the others, new ones (a code made for this ride only is off for the others).
+  const del=d.list.filter(x=>x.del).map(x=>x.code),up=[];
   for(const x of d.list){
     if(x.del)continue;
-    const fee=x.paid?_satcFeeNum(x.fee):null;if(x.paid&&fee==null){toast(t('satcFeeNeed'),'error');return;}
-    // The closing rule (2026-12-24) rides in every row sent, so the rows of one write carry the same columns.
-    const cut=_satcCutRow(x);if(!cut){toast(t('satcCutNeed'),'error');return;}
-    const o=orig.get(x.code)||{},row={code:x.code,name:nm(x.name),places:num(x.places),active:!!x.active,fee,logo:x.logo||null,...cut};
-    const cutSame=cut.close_mode===(o.close_mode||null)&&cut.close_dow===(o.close_dow??null)&&(cut.close_time||'')===String(o.close_time||'').slice(0,5)&&cut.close_mins===(o.close_mins??null)
-      &&_satcSameAt(cut.close_at,o.close_at)&&cut.close_show===(o.close_show!==false)&&cut.close_note===(o.close_note||null)&&cut.close_note_ar===(o.close_note_ar||null);
-    if(row.name!==String(o.name||'')||row.places!==(o.places??null)||row.active!==!!o.active||fee!==(o.fee==null?null:Number(o.fee))||row.logo!==(o.logo||null)||!cutSame)up.push(row);
+    if(x.paid&&_satcFeeNum(x.fee)==null){toast(t('satcFeeNeed'),'error');return;}
+    const row=_satcRow(x);if(!row){toast(t('satcCutNeed'),'error');return;}
+    const p=_satcDiff(row,d.was[x.code]||{},SATC_LIST);if(p)up.push({x,p,name:row.name});
   }
-  for(const f of fresh)up.push({code:f.code,name:f.name,places:f.k==='a'?f.places:null,active:f.k==='a',fee:f.k==='a'?f.fee:null,logo:f.logo,...f.cut});
-  // This ride: back to the list (its row deleted), its own on/off and places, and the codes made for it.
-  const rDel=[],rUp=[];
+  // This ride: each code's own setting where it was changed (back to the list: written as such, which reads as no setting),
+  // and the codes made for it.
+  const rUp=[];
   for(const x of d.list){
     const r=d.ride[x.code];if(x.del||!r)continue;
-    const active=r.on==='list'?null:r.on==='on',own=r.pm!=='list',pl=r.pm==='num'?num(r.n):null;
-    if(r.pm==='num'&&pl==null){toast(t('satcPlNeed'),'error');return;}
-    const ownF=(r.fm||'list')!=='list',fee=r.fm==='paid'?_satcFeeNum(r.f):null;
-    if(r.fm==='paid'&&fee==null){toast(t('satcFeeNeed'),'error');return;}
-    // This ride's own closing time (2026-12-24): none of its own (the list's rule), never, a date and hour, or this minute.
-    const cm=r.cm||'list',ownC=cm!=='list',cAt=cm==='at'?_satcIso(r.ca):cm==='now'?new Date().toISOString():null;
-    if(cm==='at'&&!cAt){toast(t('satcCutNeed'),'error');return;}
-    const was=c.rides.find(y=>y.session_id===d.sid&&y.code===x.code);
-    if(active===null&&!own&&!ownF&&!ownC){if(was)rDel.push(x.code);continue;}
-    if(was&&(was.active??null)===active&&!!was.own_places===own&&(own?(was.places??null)===pl:true)
-       &&!!was.own_fee===ownF&&(ownF?(was.fee==null?null:Number(was.fee))===fee:true)
-       &&!!was.own_close===ownC&&(ownC?_satcSameAt(was.close_at,cAt):true))continue;
-    rUp.push({session_id:d.sid,code:x.code,active,own_places:own,places:own?pl:null,own_fee:ownF,fee:ownF?fee:null,own_close:ownC,close_at:ownC?cAt:null});
+    if(r.pm==='num'&&num(r.n)==null){toast(t('satcPlNeed'),'error');return;}
+    if(r.fm==='paid'&&_satcFeeNum(r.f)==null){toast(t('satcFeeNeed'),'error');return;}
+    if(r.cm==='at'&&!_satcIso(r.ca)){toast(t('satcCutNeed'),'error');return;} // this ride's own closing time (2026-12-24)
+    const p=_satcDiff(_satcRideRow(r),d.rwas[x.code]||_satcRideRow(null),SATC_RIDE);if(p)rUp.push({code:x.code,p});
   }
   // A code made for this ride only: its amount is this ride's own (the list's stays free, as it is off for the others).
   // Its closing rule is the code's own (the list's), which only this ride follows.
-  for(const f of fresh)if(f.k==='r')rUp.push({session_id:d.sid,code:f.code,active:true,own_places:f.places!=null,places:f.places,own_fee:f.fee!=null,fee:f.fee,own_close:false,close_at:null});
-  if(!del.length&&!up.length&&!rDel.length&&!rUp.length){_satcClose();return;}
+  for(const f of fresh)if(f.k==='r')rUp.push({code:f.code,p:{active:true,own_places:f.places!=null,places:f.places,own_fee:f.fee!=null,fee:f.fee,own_close:false,close_at:null}});
+  if(!del.length&&!up.length&&!fresh.length&&!rUp.length){_satcClose();return;}
   d.busy=true;_satcPaint();
-  const fail=()=>{if(S._satcd===d){d.busy=false;_satcPaint();}};
+  const fail=()=>{if(S._satcd===d){d.busy=false;_satcPaint();}},ask=async q=>{try{return await q;}catch(e){return{error:e||{message:'failed'}};}};
   if(del.length){ // a code a booking names stays: the database refuses it, and staff switch it off instead
     let n=0;try{const h=await sb.from('queue_entries').select('id',{count:'exact',head:true}).in('ride_code',del);n=h&&!h.error?(h.count||0):0;}catch(e){}
     if(n){toast(t('satcInUse'),'error');fail();return;}
     if(await _wr(sb.from('saturday_codes').delete().in('code',del),'ride codes')){fail();return;}
   }
-  if(up.length&&await _wr(sb.from('saturday_codes').upsert(up,{onConflict:'code'}),'ride codes')){fail();return;}
-  if(rDel.length&&await _wr(sb.from('saturday_code_rides').delete().eq('session_id',d.sid).in('code',rDel),'ride codes')){fail();return;}
-  if(rUp.length&&await _wr(sb.from('saturday_code_rides').upsert(rUp,{onConflict:'session_id,code'}),'ride codes')){fail();return;}
+  // What a write saved becomes what the dialog opened on, so a Save again after a later refusal compares with what stands.
+  for(const u of up){
+    const r=await ask(sb.from('saturday_codes').update(u.p).eq('code',u.x.code).select('code'));
+    if(_writeErr(r,'ride codes')){fail();return;}
+    if(!(r.data||[]).length){ // the code was removed on another device meanwhile: it leaves the dialog, the rest stays as typed
+      const i=d.list.indexOf(u.x);if(i>=0)d.list.splice(i,1);delete d.ride[u.x.code];
+      toast(t('lnfGone'),'error');_satcLoad(true);fail();return;
+    }
+    Object.assign(d.was[u.x.code]||(d.was[u.x.code]={}),u.p);
+  }
+  // A new code is added, never laid over one a colleague made with the same letters; one this dialog has already sent (its
+  // answer was lost, or a later write was refused) is sent over itself.
+  const rowOf=f=>({code:f.code,name:f.name,places:f.k==='a'?f.places:null,active:f.k==='a',fee:f.k==='a'?f.fee:null,logo:f.logo,...f.cut});
+  const again=fresh.filter(f=>f.x.sent===f.code),add=fresh.filter(f=>f.x.sent!==f.code);
+  if(again.length&&await _wr(sb.from('saturday_codes').upsert(again.map(rowOf),{onConflict:'code'}),'ride codes')){fail();return;}
+  if(add.length){
+    const r=await ask(sb.from('saturday_codes').insert(add.map(rowOf)));
+    if(!(r&&r.error&&_errKind(r.error)==='dup'))add.forEach(f=>{f.x.sent=f.code;});
+    if(_writeErr(r,'ride codes')){fail();return;}
+  }
+  // Rows of one write carry the same columns (a column one of them lacks would be written empty): one write for each set.
+  const sets=new Map();
+  rUp.forEach(u=>{const k=Object.keys(u.p).join();if(!sets.has(k))sets.set(k,[]);sets.get(k).push(u);});
+  for(const L of sets.values()){
+    if(await _wr(sb.from('saturday_code_rides').upsert(L.map(u=>({session_id:d.sid,code:u.code,...u.p})),{onConflict:'session_id,code'}),'ride codes')){fail();return;}
+    L.forEach(u=>{if(d.rwas[u.code])Object.assign(d.rwas[u.code],u.p);});
+  }
   const sess=_sessGet(d.sid);
-  logAction(`${t('satcDlgTitle')}: ${sess?_evName(sess)+' '+shortDate(sess.session_date||sess.id):d.sid} · ${[...up.map(x=>x.code+(x.name?' ('+x.name+')':'')),...rUp.map(x=>x.code+' '+t('satcViewRide')),...rDel.map(x=>x.code+' '+t('satcViewRide')),...del.map(x=>x.code+' '+t('ptnCodeRemove'))].join(', ')}`);
+  logAction(`${t('satcDlgTitle')}: ${sess?_evName(sess)+' '+shortDate(sess.session_date||sess.id):d.sid} · ${[...up.map(u=>({code:u.x.code,name:u.name})),...fresh].map(x=>x.code+(x.name?' ('+x.name+')':'')).concat(rUp.map(x=>x.code+' '+t('satcViewRide')),del.map(x=>x+' '+t('ptnCodeRemove'))).join(', ')}`);
   toast(t('satcSaved'),'success');
   _satcClose();
   _satcLoad(true);
@@ -100768,7 +100834,7 @@ async function _ttRetire(id,on){
 async function _ttDelete(id){
   const x=(S.titles||[]).find(y=>y.id===id);if(!x)return;
   if(S._ttSure!==id){S._ttSure=id;S._ttSureAt=performance.now();clearTimeout(S._ttSureT); // as _acArm: not a double tap, and not for ever
-    S._ttSureT=setTimeout(()=>{if(S._ttSure!==id)return;S._ttSure=null;if(S.view==='staff'&&_pplOn('titles')&&!_staffTypingIn('community'))renderCommunity();},4000);
+    S._ttSureT=setTimeout(()=>{if(S._ttSure!==id)return;S._ttSure=null;if(S.view==='staff'&&_pplOn('titles')&&!_staffTypingIn('community')&&!_pplFormOn())renderCommunity();},4000);
     renderCommunity();return;}
   if(performance.now()-(S._ttSureAt||0)<400)return;
   S._ttSure=null;clearTimeout(S._ttSureT);
@@ -100869,8 +100935,8 @@ async function _acLoad(force){
   }catch(e){fail=e||{message:'failed'};}finally{S._acBusy=false;}
   const c=String(fail&&fail.code||'');S._acMissing=c==='PGRST205'||c==='42P01';S._acErr=!!fail&&!S._acMissing;
   // The section's own reload never repaints under a box being typed in (a new challenge, a vote round, a club goal): the
-  // form's values live in the page, and the repaint wiped them and shut the keyboard. It paints once the staffer leaves
-  // the box (_deferWhileTyping; full review 2026-12-22, app72-2).
+  // form's values live in the page, and the repaint wiped them and shut the keyboard. An open form is left alone until its
+  // Save or Cancel; any other box, until the staffer leaves it (_deferWhileTyping; full review 2026-12-22, app72-2).
   if(S.view==='staff'&&_pplOn('activities')&&!_deferWhileTyping('community'))renderCommunity();
 }
 function _acSub(k){S._acTabV=k;S._acSure=null;renderCommunity();}
@@ -100882,7 +100948,7 @@ function _acArm(id){
   const now=performance.now(); // the time between taps, whatever the wall clock says
   if(S._acSure===id){if(now-(S._acSureAt||0)<400)return false;S._acSure=null;clearTimeout(S._acSureT);return true;}
   S._acSure=id;S._acSureAt=now;clearTimeout(S._acSureT);
-  S._acSureT=setTimeout(()=>{if(S._acSure!==id)return;S._acSure=null;if(S.view==='staff'&&_pplOn('activities')&&!_staffTypingIn('community'))renderCommunity();},4000);
+  S._acSureT=setTimeout(()=>{if(S._acSure!==id)return;S._acSure=null;if(S.view==='staff'&&_pplOn('activities')&&!_staffTypingIn('community')&&!_pplFormOn())renderCommunity();},4000);
   renderCommunity();return false;
 }
 function _acDate(d){const v=String(d||'').slice(0,10);return /^\d{4}-\d\d-\d\d$/.test(v)?shortDate(v):'';}
@@ -102937,6 +103003,9 @@ function _anMonthForecast(allSess,allQ,now){
   const soFar=new Set(ms.filter(s=>ds(s)<=td).map(s=>s.id)),coll=_revenueOf(mq.filter(e=>soFar.has(e.sessionId)));
   const booked=mq.filter(e=>upIds.has(e.sessionId)&&(e.status==='waiting'||e.status==='active')&&!_isRide(e));
   const bookedRev=_amountOf(booked.filter(_anYOurs));
+  // Money already collected that is neither a ride ridden nor a place still to come (a paid no-show, a paid row never checked
+  // in): in coll, so in the projection too, which read under what was collected (full review 2026-12-25, app-16#2).
+  const bk=new Set(booked),keptRev=_revenueOf(mq.filter(e=>soFar.has(e.sessionId)&&!_isRide(e)&&!bk.has(e)));
   const held=new Set(md.filter(e=>!upIds.has(e.sessionId)).map(e=>e.sessionId)).size;
   const wd=md.filter(e=>e.walkIn&&!upIds.has(e.sessionId)),wo=wd.filter(_anYOurs);
   const walkins=held?Math.round(wd.length/held*up.length):0;
@@ -102944,7 +103013,7 @@ function _anMonthForecast(allSess,allQ,now){
   const byS=new Map();mq.forEach(e=>{if(upIds.has(e.sessionId)){let a=byS.get(e.sessionId);if(!a)byS.set(e.sessionId,a=[]);a.push(e);}});
   const upCap=up.reduce((a,s)=>a+_placesCap(s),0),upTaken=up.reduce((a,s)=>a+_placesTaken(s,byS.get(s.id)||[]),0);
   const upBooked=booked.length;
-  return{rides,rev:Math.round(rev),coll:Math.round(coll),projRides:rides+upBooked+walkins,projRev:Math.round(rev+bookedRev+walkRev),elapsed,days,
+  return{rides,rev:Math.round(rev),coll:Math.round(coll),projRides:rides+upBooked+walkins,projRev:Math.round(rev+keptRev+bookedRev+walkRev),elapsed,days,
     booked:upBooked,bookedRev:Math.round(bookedRev),walkins,walkRev,upSess:up.length,upCap,
     upFill:upCap?Math.round(Math.min(upTaken,upCap)/upCap*100):0,upFillProj:upCap?Math.round(Math.min(upTaken+walkins,upCap)/upCap*100):0};
 }
@@ -104754,7 +104823,7 @@ function _renderAnalyticsNow(){
       <div class="analytics-kpi-card"><div class="analytics-kpi-value an-c-green">${at.attachPct}%</div><div class="analytics-kpi-label">${t('anAttachRate')}</div><div class="analytics-kpi-sub">${at.withAddon} ${t('anAttachRateSub')}</div></div>
       <div class="analytics-kpi-card"><div class="analytics-kpi-value an-c-green">${_money(at.addonRevPerRide)}</div><div class="analytics-kpi-label">${t('anAddonRevRide')}</div></div>
       <div class="analytics-kpi-card"><div class="analytics-kpi-value an-c-blue">${fc.projRides}</div><div class="analytics-kpi-label">${t('anProjRides')}</div><div class="analytics-kpi-sub">${fc.rides} ${t('anForecastSoFar')}</div></div>
-      <div class="analytics-kpi-card"><div class="analytics-kpi-value an-c-blue">${_money(fc.projRev)}</div><div class="analytics-kpi-label">${t('anProjRev')}</div><div class="analytics-kpi-sub">${_money(fc.rev)} ${t('anForecastSoFar')}</div></div>
+      <div class="analytics-kpi-card"><div class="analytics-kpi-value an-c-blue">${_money(fc.projRev)}</div><div class="analytics-kpi-label">${t('anProjRev')}</div><div class="analytics-kpi-sub">${_money(fc.coll)} ${t('anForecastSoFar')}</div></div>
     </div><div class="an-fc-note">${t('anFcBasis').replace('{0}',fc.booked).replace('{1}',fc.walkins).replace('{2}',fc.upSess)}</div>
     ${fc.upSess?`<div class="analytics-kpi-grid">
       <div class="analytics-kpi-card"><div class="analytics-kpi-value">${fc.booked}<span class="an-sub11"> / ${fc.upCap}</span></div><div class="analytics-kpi-label">${t('anFcBooked')}</div><div class="analytics-kpi-sub">${_money(fc.bookedRev)} ${t('anFcBookedRev')}</div></div>
@@ -106979,7 +107048,7 @@ function _cxWkLabel(d){return shortDate(d)+' – '+shortDate(_cxAdd(d,6));}
 function _sftRows(){
   const now=Date.now(),L=S._lsMap,out=[];
   _ahByCust().forEach((list,cid)=>{
-    const rides=list.filter(e=>e.status==='done'&&!_ncEntry(e)).sort((a,b)=>_n6cRideKey(a).localeCompare(_n6cRideKey(b))),r=rides[0];if(!r)return; // bike rides only, as _n6cFtRows: the message asks about a first ride
+    const rides=list.filter(e=>e.status==='done'&&!_ncRide(e)).sort((a,b)=>_n6cRideKey(a).localeCompare(_n6cRideKey(b))),r=rides[0];if(!r)return; // bike rides only, as _n6cFtRows: the message asks about a first ride
     const k=_n6cRideKey(r),d=k.slice(0,10),days=Math.floor((now-Date.parse(d+'T12:00:00+03:00'))/864e5);if(days<3||days>10)return;
     if(list.some(e=>e.ratedAt||Number(e.ratingExp)>0)||list.some(e=>e.sessionId!==r.sessionId&&!['cancelled','removed'].includes(e.status)&&_n6cRideKey(e)>k))return;
     const sn=L&&L[cid]&&L[cid].seen;if(sn&&Date.parse(sn)>_rodeAt(r))return;

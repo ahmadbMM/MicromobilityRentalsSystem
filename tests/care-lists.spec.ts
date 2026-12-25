@@ -81,6 +81,17 @@ test.describe('@staff:care Care lists and numbers', () => {
     await expect(page.locator('#spec-care .sft-row .sft-ans')).toHaveText('Answered');
   });
 
+  // Full review 2026-12-25 (app-16#1): the Friday Ride has no bike of ours and is a ride all the same.
+  test('silent first-timers count a Friday Ride as a ride: a Friday-first rider is listed, a Friday regular is not', async ({ page }) => {
+    const fri = { event_kind: 'community', ride_kind: 'fri' };
+    const sessions = [sess('f1', day(5), fri), sess('f2', day(40), fri), sess('s1', day(4), { event_kind: 'community', ride_kind: 'saturday' })];
+    const queue_entries = [row('f1', day(5), 'Hadi Friday', 'cust-a08', 'done', { type_preference: 'None' }),
+      row('f2', day(40), 'Iman Regular', 'cust-a09', 'done', { type_preference: 'None' }), row('s1', day(4), 'Iman Regular', 'cust-a09', 'done')];
+    await boot(page, { sessions, queue_entries, customers: [cust('cust-a08', 'Hadi Friday'), cust('cust-a09', 'Iman Regular')], staff_comments: [], 'rpc:staff_last_seen': [] });
+    await page.waitForFunction('getQueue().length>0');
+    expect(await page.evaluate(`_sftRows().map(r=>r.cid)`)).toEqual(['cust-a08']);
+  });
+
   test('S07 the night report card: shares, lows and their causes, no-shows, collection; far from normal is red with a bell line', async ({ page }) => {
     const sessions = [sess('p1', day(28)), sess('p2', day(21)), sess('p3', day(14)), sess('p4', day(7)), sess('s0', day(0))];
     const good = (sid: string, d: string, k: number) => Array.from({ length: 6 }, (_, i) => row(sid, d, `Rider ${k}${i}`, `cust-${k}${i}`, 'done', { rating_exp: 9, rated_at: `${d}T20:00:00Z` }));

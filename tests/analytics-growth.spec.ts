@@ -134,6 +134,22 @@ test.describe('analytics growth', () => {
     expect(out.days).toBeGreaterThanOrEqual(28);
   });
 
+  // Full review 2026-12-25 (app-16#2): the target card's bar counts every paid row, so the projection beside it does too.
+  test('the projected month-end is never under what is already collected', async ({ page }) => {
+    const out = await page.evaluate(() => {
+      const now = new Date('2099-05-20T12:00:00+03:00');
+      const sess = [{ id: '2099-05-10', session_date: '2099-05-10', status: 'closed' }, { id: '2099-05-20', session_date: '2099-05-20', status: 'open' }];
+      const q = [
+        { sessionId: '2099-05-10', sessionDate: '2099-05-10', status: 'done', paid: true, price: 30 },
+        { sessionId: '2099-05-10', sessionDate: '2099-05-10', status: 'noshow', paid: true, price: 20 }, // paid, never came
+        { sessionId: '2099-05-20', sessionDate: '2099-05-20', status: 'waiting', paid: true, price: 40 }, // paid for tonight: booked, counted once
+      ];
+      // @ts-expect-error app globals
+      return _anMonthForecast(sess, q, now);
+    });
+    expect([out.rev, out.coll, out.bookedRev, out.projRev]).toEqual([30, 90, 40, 90]);
+  });
+
   test('rendering stashes per-session CSV rows and the export builds valid CSV', async ({ page }) => {
     const csv = await page.evaluate(() => {
       // @ts-expect-error app globals
