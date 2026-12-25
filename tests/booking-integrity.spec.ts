@@ -50,7 +50,7 @@ test.describe('the waiver', () => {
 
   test('a tick given for one session is not carried onto another', async ({ page }) => {
     await boot(page);
-    await page.evaluate(`S.selEvent='jcc';goCustomer('register');S.selSession='${S1}';S.regStep=3;renderRegister();toggleWaiver(true)`);
+    await page.evaluate(`S.selEvent='jcc';goCustomer('register');S.selSession='${S1}';S.regBikeHeights=['175'];S.regBikeTypes=['Road'];S.regStep=3;renderRegister();toggleWaiver(true)`);
     expect(await page.evaluate('S.waiverOk')).toBe(true);
     await page.evaluate(`S.selSession='${S2}';renderRegister()`);
     expect(await page.evaluate('S.waiverOk')).toBe(false);
@@ -111,11 +111,14 @@ test.describe('editing a booking', () => {
     await boot(page, { queue_entries, 'rpc:customer_booking_update': true });
     const updates = rpcCalls(page, 'customer_booking_update');
     await page.evaluate(`S.lastTickets=[];S.selEvent='jcc';S.selSession='${S1}';S.regStep=2;setCustTab('register')`);
+    await page.locator('#rd-c-0').click(); // both are complete: one line each (2026-12-25)
     await expect(page.locator('#reg-rider-name-0')).toHaveAttribute('readonly', '');
+    await page.locator('#rd-c-1').click();
     await expect(page.locator('#reg-rider-name-1')).not.toHaveAttribute('readonly', '');
     await page.evaluate(`changeRegQty(1)`); // a rider being added is new, so their name is theirs to type
     await expect(page.locator('#reg-rider-name-2')).not.toHaveAttribute('readonly', '');
     await page.evaluate(`changeRegQty(-1)`);
+    await page.locator('#rd-c-1').click();
     // a name the server would keep unsaid (a digit) is said under the box, and nothing is sent
     await page.locator('#reg-rider-name-1').fill('Sara 2');
     await page.evaluate(`submitModifyBooking()`);

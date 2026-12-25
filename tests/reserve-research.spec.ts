@@ -66,10 +66,10 @@ test.describe('@customer:reserve the research round', () => {
     await expect.poll(() => page.evaluate('S.regBikeTypes[0]||null')).toBe(null);
     await h.fill('١٦٥');
     expect(await page.evaluate('S.regBikeHeights[0]')).toBe('165');
-    // a Kids bike the rider picks for a grown height is refused at the field, once (row 5)
-    await page.locator('#tab-register [data-type-slot="0"][data-type="Kids"]').click();
+    // a Kids bike is not offered for a grown height (2026-12-25): the bike is asked for, at the field, once (row 5)
+    await expect(page.locator('#tab-register [data-type-slot="0"][data-type="Kids"]')).toHaveCount(0);
     await page.evaluate('regNextToReview()');
-    await expect(page.locator('#reg-type-wrap-0')).toContainText('Kids bikes are for riders up to 144 cm');
+    await expect(page.locator('#reg-type-wrap-0')).toContainText('Choose a bike type');
     await expect(page.locator('#toast-container .toast.error')).toHaveCount(0);
     expect(await page.evaluate('S.regStep')).toBe(2);
   });

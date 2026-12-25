@@ -47,8 +47,10 @@ test.describe('@customer:reserve Same group again', () => {
     expect(await page.evaluate('S.regRiderNames.slice(0,3)')).toEqual(['Spec Rider', 'Kid One', 'Friend Two']);
     expect(await page.evaluate('S.regBikeHeights.slice(0,3)')).toEqual(['175', '130', '170']);
     expect(await page.evaluate('S.regBikeTypes.slice(0,3)')).toEqual(['Road', 'Kids', 'Hybrid']);
+    // nothing is missing: one line each (2026-12-25), and Change opens the rider
+    await expect(page.locator('#tab-register .rd-line .rd-n')).toHaveText(['Spec Rider', 'Kid One', 'Friend Two']);
+    await page.locator('#rd-c-1').click();
     await expect(page.locator('#reg-rider-name-1')).toHaveValue('Kid One');
-    await expect(page.locator('#reg-rider-name-2')).toHaveValue('Friend Two');
     await expect(page.locator('#reg-height-1')).toHaveValue('130');
     await expect(page.locator('#reg-type-wrap-1 [data-type="Kids"]')).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#toast-container')).toContainText('Your group is filled in. Just confirm.');

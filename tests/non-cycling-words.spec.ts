@@ -18,10 +18,10 @@ const row = (id: string, sid: string, date: string, extra: Record<string, unknow
 const rateOpen = (page: Page) => page.evaluate(`!!S._rg&&document.getElementById('rate-modal').style.display==='block'`);
 const qs = (page: Page) => page.locator('#rate-modal .rg-q').evaluateAll((els) => els.map((e) => e.id.replace('rgq-', '')));
 
-async function bootCustomer(page: Page, sessions: unknown[], queue: unknown[], gate = true) {
+async function bootCustomer(page: Page, sessions: unknown[], queue: unknown[], gate = true, name = 'Spec Rider') {
   await stubSupabase(page, { sessions, queue_entries: queue, bikes: [], 'rpc:my_bookings': queue, 'rpc:customer_booking_update': true });
   if (gate) await rateGateOn(page);
-  await loginCustomer(page, { id: 'c1' });
+  await loginCustomer(page, { id: 'c1', name });
   await page.goto('/');
   await waitForSb(page);
 }
@@ -66,7 +66,7 @@ test.describe('@customer:rating a bike-free session is rated as a session', () =
 test.describe('@customer:reserve an event books participants, not riders', () => {
   test('the steps say session and participants, never ride, rider or bike', async ({ page }) => {
     const e = ev(d(4));
-    await bootCustomer(page, [e], [], false);
+    await bootCustomer(page, [e], [], false, 'Sara Harbi'); // a finished participant is a line with the name on it
     await page.evaluate(`S.selEvent='event';S.selSession=null;S.regStep=1;goCustomer('register')`);
     const reg = page.locator('#tab-register');
     await expect(reg.locator('.page-title')).toHaveText(/Your session|Choose your session/);

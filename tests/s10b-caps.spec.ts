@@ -118,6 +118,9 @@ test.describe('@customer:reserve a bike type whose places are all taken', () => 
     await expect(page.locator('#sc-n-two')).not.toContainText('Waitlist');
     await expect(page.locator('#sc-n-three')).toContainText('Waitlist');
     await page.evaluate(atRiders('n-three'));
+    await expect(pill(page, 'Hybrid')).toContainText('Waitlist');
+    await expect(pill(page, 'Kids')).toHaveCount(0); // 175 cm is over the Kids limit (2026-12-25)
+    await page.evaluate(`S.regBikeHeights=['128'];renderRegister()`);
     await expect(pill(page, 'Kids')).not.toContainText('Waitlist');   // what is left can still be booked
   });
 

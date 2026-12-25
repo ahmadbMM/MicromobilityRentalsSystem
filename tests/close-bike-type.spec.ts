@@ -46,16 +46,14 @@ test.describe('@customer:reserve a closed bike type', () => {
     expect(await page.evaluate('S.regBikeTypes[0]')).toBe('Hybrid');
   });
 
-  test('its "i" still describes the bike, without a Choose; an open type keeps its Choose', async ({ page }) => {
+  test('the sheet still describes it, without a Choose; an open type keeps its Choose', async ({ page }) => {
     await rider(page);
     await page.evaluate(atRiders(SHUT));
-    const pick = page.locator('#bike-info-modal').getByRole('button', { name: 'Choose' });
-    await page.locator('#tab-register .type-pick:has([data-type="Road"]) .type-info-btn').click();
-    await expect(page.locator('#bike-info-modal .bike-info-box')).toBeVisible();
-    await expect(pick).toHaveCount(0);
-    await page.evaluate('closeBikeInfo()');
-    await page.locator('#tab-register .type-pick:has([data-type="Hybrid"]) .type-info-btn').click();
-    await expect(pick).toBeVisible();
+    await page.locator('#bk-i-0').click();
+    const card = (n: string) => page.locator('#bike-info-modal').getByRole('group', { name: n, exact: true });
+    await expect(card('Road')).toContainText('Closed');
+    await expect(card('Road').getByRole('button')).toHaveCount(0);
+    await expect(card('Hybrid').getByRole('button', { name: 'Choose' })).toBeVisible();
   });
 
   test('another session of the same rider is not touched', async ({ page }) => {
@@ -70,7 +68,7 @@ test.describe('@customer:reserve a closed bike type', () => {
     await page.evaluate(`S.regBikeTypes=['Road'];${atRiders(SHUT)}`);
     await expect(pill(page, 'Road')).toBeDisabled();
     expect(await page.evaluate('S.regBikeTypes[0]||null')).toBe(null);
-    await expect(page.locator('#tab-register .toggle-btn.active[data-type-slot="0"]')).toHaveCount(0);
+    await expect(page.locator('#tab-register .active[data-type-slot="0"]')).toHaveCount(0);
   });
 
   test('"Book my usual" stops on the riders step rather than a review of a closed bike', async ({ page }) => {

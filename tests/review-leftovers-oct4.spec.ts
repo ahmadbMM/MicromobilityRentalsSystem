@@ -45,7 +45,7 @@ test.describe('@customer:reserve event seats', () => {
     expect(await page.evaluate('S.regQty')).toBe(5); // the server's cap for an event (_group_ride_cap)
     for (let i = 0; i < 3; i++) await page.evaluate('changeRegQty(-1)');
     expect(await page.evaluate('S.regQty')).toBe(2);
-    await expect(page.locator('#reg-rider-name-0')).toHaveValue('Spec Rider');
+    await expect(page.locator('#tab-register .rd-line')).toHaveText(/Spec Rider/); // named already: one line (2026-12-25)
     await expect(page.locator('#reg-rider-name-1')).toHaveValue('');
     await expect(page.locator('#reg-foot-tot')).toContainText('80'); // 2 x 40, the seat, not a bike: the bar's total (2026-11-10)
     // the second seat needs a name before the review

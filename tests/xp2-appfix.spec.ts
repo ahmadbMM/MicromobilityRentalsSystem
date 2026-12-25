@@ -355,12 +355,12 @@ test.describe('@customer:a11y XG17 touch areas of 44px, type of 12px', () => {
       const card = (await a.locator('xpath=..').boundingBox())!;
       expect(r.y + r.height, 'inside its card').toBeLessThanOrEqual(card.y + card.height);
     }
-    // the riders step: the "i" beside each bike type
+    // the riders step: the one "i" beside the bikes' label, and the tiles (2026-12-25)
     await ridersStep(page, SUN.id);
     const infos = reg(page).locator('.type-info-btn');
-    expect(await infos.count()).toBeGreaterThan(2);
+    expect(await infos.count()).toBe(1);
     for (const i of await infos.all()) { const r = (await i.boundingBox())!; expect(r.width).toBeGreaterThanOrEqual(44); expect(r.height).toBeGreaterThanOrEqual(44); }
-    for (const p of await reg(page).locator('.type-pick > .toggle-btn').all()) expect(await p.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'the pill keeps its words').toBe(true);
+    for (const p of await reg(page).locator('.bk-tile').all()) expect(await p.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'the tile keeps its words').toBe(true);
     // the review: no words under 12px, both Change links at 44px
     await page.evaluate(`regNextToReview()`);
     await expect(reg(page).locator('.cu-rv-chg')).toHaveCount(2);

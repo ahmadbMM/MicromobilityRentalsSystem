@@ -121,8 +121,8 @@ test.describe('@customer:farm Farm House Night', () => {
     await page.locator('#reg-qty-inc').click();
     await page.locator('#reg-qty-inc').click();
     await expect(page.locator('#tab-register .qty-val')).toHaveText('3');
-    await expect(page.locator('#tab-register .cu-rider-head').nth(0)).toContainText('You');
-    await expect(page.locator('#tab-register .cu-rider-head').nth(1)).toContainText('Family member');
+    await expect(page.locator('#tab-register .rd-line')).toContainText('You'); // named already: one line (2026-12-25)
+    await expect(page.locator('#tab-register .cu-rider-head').first()).toContainText('Family member');
     await page.locator('#reg-rider-name-1').fill('Lina Haddad');
     await page.locator('#reg-rider-name-2').fill('Omar Haddad');
     await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
