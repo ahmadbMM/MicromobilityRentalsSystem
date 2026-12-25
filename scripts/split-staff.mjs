@@ -73,6 +73,7 @@ export const STAFF_ENTRY = [
   '_mrcCount', // the MMC x KAUST orders waiting for a check on the rail (2026-12-02): asked by _secPolls too; only ever on a staff page
   '_cbkCount', // the new custom bike requests on the rail (2026-12-01): asked by _secPolls too; only ever on a staff page
   '_crCount', // Care's cases on the rail and in the bell, and the roster's marks (2026-12-03): asked by _secPolls too; only ever on a staff page
+  '_harMarks', // the help riders ticked for their arrival (card 64, 2026-12-25): the roster's marks, asked by _secPolls too; only ever on a staff page
   '_sfsCount', // safety feedback's new ones on the rail and a crash or injury in the bell (2026-11-21): asked by _secPolls too; only ever on a staff page
   '_chsCount', // the chat's reported messages nobody has looked at, on the rail (2026-11-20): asked by _secPolls too; only ever on a staff page
   '_mkCount', // the Marketplace's waiting number on the rail (2026-11-20): asked by _secPolls too; only ever on a staff page
@@ -879,6 +880,7 @@ export const RIDER_PARTS = {
   signin: { html: [], run: ['_lwSay', '_suInit', '_suHave', '_suPhone', '_slOpen'], skin: [] }, // not an event: why a sign-in was refused, Create account's checks and draft, and a one-use sign-in link (2026-12-27)
   waits: { html: ['_wtTkHtml', '_wtHereHtml', '_wtNoneRow', '_wtRegHtml'], run: ['_wtPlaceOpen', '_wtAfterBook', '_wtAskRun'], skin: [] }, // not an event: waiting for a place - You have a place, I would also take, I'm here, No place opened (2026-12-25)
   attend: { html: [], run: ['_stcNo', '_stcOpen', '_comePick', 'showCancelReasonModal', 'showRescheduleModal', '_cxBack', '_newsOpen'], skin: [] }, // not an event: Can't come and Cancel (who of a party, move to another night), the choice after a yes, a cancel taken back, what changed on a ride (2026-12-25)
+  arrive: { html: [], run: ['_harRow'], skin: ['har-list', 'har-pop'] }, // not an event: Help when I arrive on Account > Riding, its ticks and the yes (2026-12-25)
   appfix: { html: [], run: ['_afxOpen'], skin: [] }, // not an event: an applicant's changes (/?appfix=, /?learnfix=), a page only a personal link opens (2026-12-25, 4 KB gzipped off every rider's page)
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };

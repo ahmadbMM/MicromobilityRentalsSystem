@@ -11311,6 +11311,20 @@ body:not(.view-staff) .pl-pop .pl-acts{display:flex;flex-wrap:wrap;gap:10px;marg
 body:not(.view-staff) .pl-pop .pl-acts>*{flex:1 1 130px;min-width:0;min-height:48px;margin:0;gap:8px;padding-inline:12px;font-size:var(--fs-15);font-weight:600;text-decoration:none;}
 body:not(.view-staff) .pl-pop .pl-acts>.btn-primary{flex-basis:100%;}
 body:not(.view-staff) .pl-pop .pl-acts svg{flex:none;}
+/* Help when I arrive (card 64): its row under the Riding form, and the pop-up with the ticks and the yes */
+body:not(.view-staff) #tab-account .har-list{margin-top:16px;}
+body:not(.view-staff) .har-pop{position:relative;width:min(420px,calc(100vw - 32px));max-height:calc(100 * var(--dvh,1vh) - 40px);padding:20px;overflow:hidden auto;text-align:start;}
+body:not(.view-staff) .har-pop .har-h{padding-inline-end:36px;outline:0;}
+body:not(.view-staff) .har-pop .har-for{margin:4px 0 10px;font-size:var(--fs-13);line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere;}
+body:not(.view-staff) .har-pop .har-t{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;padding:6px 0;font-size:var(--fs-15);font-weight:500;line-height:1.4;color:var(--ink);cursor:pointer;}
+body:not(.view-staff) .har-pop .har-t+.har-t{border-top:1px solid var(--line);}
+body:not(.view-staff) .har-pop .har-t input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--go);cursor:pointer;}
+body:not(.view-staff) .har-pop .har-t input:focus-visible{outline:2px solid var(--go);outline-offset:2px;}
+body:not(.view-staff) .har-pop .har-wa{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px 0;color:var(--go);font-size:var(--fs-15);font-weight:600;text-decoration:none;}
+body:not(.view-staff) .har-pop .har-y{align-items:flex-start;padding:12px;border-radius:var(--r-chip);background:var(--card-3);font-size:var(--fs-13);}
+body:not(.view-staff) .har-pop .har-err{min-height:20px;margin:6px 0;font-size:var(--fs-13);font-weight:600;color:var(--red);}
+body:not(.view-staff) .har-pop .har-acts{display:flex;gap:10px;}
+body:not(.view-staff) .har-pop .har-acts>*{flex:1 1 0;min-width:0;min-height:48px;margin:0;}
 /* a cancelled booking: one quiet row, dashed like a place not held, who cancelled it in a chip */
 body:not(.view-staff) #tab-myrides .mr-cx-list{display:flex;flex-direction:column;gap:8px;}
 body:not(.view-staff) #tab-myrides .myrides-grid>.empty-state+.mr-cx-list{margin-top:4px;}
@@ -13569,6 +13583,12 @@ html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(
 /* The special needs tag (2026-10-23): a figure in a wheelchair, white on orange (the owner, 2026-10-23; it was blue) - on its tag chip (.tag-svg) and after
    a holder's name wherever staff meet the booking (.sn-mk, _snChip). */
 .sn-mk{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-inline-start:6px;width:20px;height:18px;background:#e8590c;color:#fff;border-radius:var(--sf-r-xs);vertical-align:middle;}
+/* The help a rider asked for in their own account, in the mark's pop-up (_harInfoHtml, card 64) */
+.har-l{display:grid;gap:8px;margin:0;padding:0;list-style:none;color:var(--text);}
+.har-l li{display:flex;align-items:center;gap:8px;line-height:1.4;}
+.har-l svg{flex:none;}
+.har-st{display:block;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--border);font-weight:600;color:var(--text);}
+.tag-info-d .har-by{margin-top:12px;font-size:var(--sf-fs-xs);color:var(--muted);}
 /* The blacklist tag (2026-11-09): its mark, the white mark struck through on black, after a holder's name wherever staff
    meet the booking (.blk-mk, _blkChip); a staff signal only. The light edge keeps it on a dark staff screen. */
 .blk-mk{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-inline-start:6px;width:20px;height:18px;background:#0b0b0b;color:#fff;border-radius:var(--sf-r-xs);vertical-align:middle;box-shadow:0 0 0 1px rgba(255,255,255,.35);}

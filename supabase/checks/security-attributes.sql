@@ -592,6 +592,11 @@ with expected(fname, want_definer, note) as (values
   ('staff_inventory_set_count', true,  'a stock-take count as a movement; staff only'),
   ('staff_inventory_extras',    true,  'reads inventory cost, supplier and expiry, which anon and authenticated cannot; staff only'),
   -- Last opened / last signed in (20261011130000)
+  ('customer_help', true, 'help on arrival: the rider''s own ticks, from customer_help, which no page can read; token-checked (20261227200000)'),
+  ('customer_help_set', true, 'help on arrival: writes the rider''s own ticks, only with their yes; token-checked (20261227200000)'),
+  ('staff_help_marks', true, 'help on arrival: the ticks of accounts with a booking ahead; _staff_mod(queue), never the Bike crew (20261227200000)'),
+  ('_help_kinds_on', true, 'help on arrival: the kinds offered, from staff_options; no client executes (20261227200000)'),
+  ('_customer_help_gone', true, 'help on arrival: trigger on customers, an archived or anonymised account loses its ticks; no client execute (20261227200000)'),
   ('customer_seen',             true,  'writes customer_seen, which no client can touch; token-checked'),
   ('staff_last_seen',           true,  'reads customer_seen and customer_activity; staff only'),
   -- Free-ride doors and account security (20261029150000)
