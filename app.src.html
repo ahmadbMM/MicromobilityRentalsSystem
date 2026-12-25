@@ -23064,6 +23064,8 @@ async function _wlApplyOrder(order){
   if(ch.length){
     // one call where the database has it (it refuses when the session's waitlist is no longer these rows, and the list is read again)
     const res=(await _reorderRpc('staff_wl_reorder',{p_session:order[0].sessionId,p_ids:order.map(x=>x.id)}))||await Promise.all(ch.map(([id,n])=>sb.from('queue_entries').update({waitlist_num:n}).eq('id',id)));
+    // refused so: in the desk's words, not the function's code, and before the list is read again (said after its repaint, the words could be left below the screen)
+    if(res.error&&/^BAD_BOOKING_STATE/.test(String(res.error.message||''))){toast(_rpcMessage(res.error),'warning');await loadDataLight();renderStaffQueue();return;}
     if(_writeErr(res,'reorder')){await loadDataLight();renderStaffQueue();return;}
     haptic();
   }

@@ -44,7 +44,7 @@
 -- app16-2    customer_set_tri_race and customer_tri_team: the bike follows the race a rider changes to on the ticket (no
 --            bike off the bike leg; their own when the row had none), as the race step and staff's tool do.
 -- app16-4    New staff_tri_save(...): staff's Race and team, under the lock and the checks of the rider's own call (one
---            race a team, three members at most, each leg once).
+--            race a team, three members at most, each leg once). A rental's height is in the desk's own range, 80 to 230.
 -- Also       _pii_min_rpcs(): the first-names-only desk may call staff_unreturn, the two reorders and staff_tri_save (each
 --            returns ids and codes, no name, phone or email), which it did before as plain writes.
 --
@@ -540,7 +540,8 @@ begin
   if v_team is not null and coalesce(v_race, '') not in ('oly_team', 'spr_team', 't100_relay', 'sprint_relay') then
     raise exception 'NOT_RELAY' using errcode = 'P0001';
   end if;
-  if p_type is not null and p_type not in ('Own', 'None') and not coalesce(p_height between 100 and 250, false) then
+  -- a rental is sized by the height: 80 to 230, as the dialog, the walk-in form and Edit booking take it (small children ride)
+  if p_type is not null and p_type not in ('Own', 'None') and not coalesce(p_height between 80 and 230, false) then
     raise exception 'BAD_INPUT' using errcode = '22023', detail = 'height';
   end if;
   if v_team is not null then
