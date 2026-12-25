@@ -199,6 +199,18 @@ test.describe('@staff:security work kept by an automatic lock', () => {
     expect(await page.evaluate(`[_outbox().length,localStorage.getItem('cq_unsent_by')]`)).toEqual([0, null]);
   });
 
+  // 2026-12-25: a session that ended on its own (not an automatic lock) left its unsent work unmarked, and the next account sent it.
+  test('an account whose sign-in ended leaves its unsent work marked as its own; the next account does not send it', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(`setStaffTab('queue');localStorage.setItem('cq_role_uid','u-a');localStorage.removeItem('cq_unsent_by');
+      localStorage.setItem('cq_sales_outbox',JSON.stringify([{oid:'o1',kind:'upsert',id:'s1',data:{id:'s1'}}]));_staffRevoked();0`);
+    expect(JSON.parse(await page.evaluate(`localStorage.getItem('cq_unsent_by')`) as string)).toMatchObject([{ uid: 'u-a', sales: ['o1'] }]);
+    const sent = calls(page, /\/rest\/v1\/cashier_sales/);
+    await page.evaluate(`(async()=>{S._staffAuthed=true;localStorage.setItem('cq_role_uid','u-b');await _outboxFlush();})()`);
+    expect(sent).toHaveLength(0);
+    expect(await page.evaluate(`_outbox().map(o=>o.oid)`)).toEqual(['o1']);
+  });
+
   test('its own account signing in again sends it as before, unasked', async ({ page }) => {
     await boot(page);
     await page.evaluate(`setStaffTab('queue');localStorage.setItem('cq_role_uid','u-a');

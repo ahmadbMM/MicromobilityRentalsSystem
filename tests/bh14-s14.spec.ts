@@ -32,8 +32,9 @@ async function open(page: Page, fixtures: Fixtures = {}) {
 }
 
 test.describe('@bh14 s14 workshop and riders', () => {
-  // The estimate is what the visitor's page sent, so it is no price to add to either (full review 2026-12-22, sql07-2).
-  test('a part on a job with no final price writes no price, and Ready asks for one', async ({ page }) => {
+  // The estimate is what the visitor's page sent, so it is no price to add to (full review 2026-12-22, sql07-2). Ready starts from
+  // it, for staff to keep or change, and saves it only then (the user, 2026-12-25).
+  test('a part on a job with no final price writes no price, and Ready starts from the estimate', async ({ page }) => {
     const calls = await open(page, { 'rpc:staff_inventory_move': { ok: true, qty: 3, move_id: 12 } });
     await page.locator('.ws-row[data-ws-id="42"]').getByRole('button', { name: 'Add part' }).click();
     const d = page.locator('#confirm-modal .ws-dlg');
@@ -44,7 +45,10 @@ test.describe('@bh14 s14 workshop and riders', () => {
     await expect.poll(() => calls.find((c) => c.name === 'workshop_jobs')?.body).toMatchObject({ parts_used: [{ id: 'pads', qty: 2, price: 60 }] });
     expect(calls.find((c) => c.name === 'workshop_jobs')?.body).not.toHaveProperty('price_final');
     await page.evaluate('_wsReady(42)');
-    await expect(d.locator('#ws-p')).toHaveValue('');
+    await expect(d.locator('#ws-p')).toHaveValue('409');
+    calls.length = 0;
+    await d.locator('.ws-dlg-save').click();
+    await expect.poll(() => calls.find((c) => c.name === 'workshop_jobs')?.body).toMatchObject({ status: 'ready', price_final: 409 });
   });
 
   test('a ride time needs both times', async ({ page }) => {
