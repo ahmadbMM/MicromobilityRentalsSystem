@@ -13841,6 +13841,10 @@ body.view-staff #desk-sheet .inc-k[aria-pressed="true"]{border-color:var(--green
 body.view-staff #desk-sheet .inc-k:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
 body.view-staff #desk-sheet .inc-err{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
 body.view-staff #desk-sheet .inc-err:empty{display:none;}
+body.view-staff #tab-history .inc-st{padding:1px 8px;border-radius:var(--r-pill,999px);font-size:var(--sf-fs-xs);font-weight:700;background:var(--s2);color:var(--muted);}
+body.view-staff #tab-history .inc-st-new{background:rgba(var(--red-rgb),.12);color:var(--red);}
+body.view-staff #tab-history .inc-act{margin-top:6px;font-size:var(--sf-fs-sm);}
+body.view-staff #tab-history .inc-acts{margin-top:8px;}
 body.view-staff #desk-sheet #bmv-figs:empty{display:none;}
 body.view-staff #desk-sheet .bmv-party{display:flex;align-items:center;gap:8px;font-size:var(--sf-fs-sm);font-weight:600;cursor:pointer;min-height:44px;}
 body.view-staff #cust-modal .inc-list{margin-bottom:10px;}
