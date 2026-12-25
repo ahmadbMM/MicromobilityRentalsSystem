@@ -68271,7 +68271,7 @@ async function _ptcSave(){
   let r=null,v=null;
   try{
     if(pts.length)r=await sb.from('part_timer_shifts').insert(pts).select(_PT_SHIFT_COLS);
-    if(!(r&&r.error)&&vols.length)v=await sb.rpc('staff_crew_volunteer_hours',{p_session:s.id,p_rows:vols,...(vols.some(x=>volDup(x.user_id))?{p_again:true}:{})}); // p_again: asked just above
+    if(!(r&&r.error)&&vols.length)v=await sb.rpc('staff_crew_volunteer_hours',{p_session:s.id,p_rows:vols,...(vols.every(x=>volDup(x.user_id))?{p_again:true}:{})}); // p_again is for the whole call: only when each of them was asked about just above
   }finally{C.busy=false;}
   if(r&&_writeErr(r,'part-timer hours at close-out'))return;
   // Team > Part-timers, when it has been read, shows them without a reload.
@@ -68295,12 +68295,13 @@ async function _ptcSave(){
   // A volunteer whose hours another device logged since this opened, refused for that: asked here, as one known beforehand is;
   // the lines that were saved come off, so a second Save sends those volunteers only.
   const twice=v&&v.data&&Array.isArray(v.data.failed)?v.data.failed.filter(_ptTwice).map(x=>String(x.user_id)):[];
-  if(twice.length&&S._ptc===C){
+  const ask=twice.length>0&&S._ptc===C; // closed while it saved: there is nowhere to ask, so they are named below instead
+  if(ask){
     if(r&&Array.isArray(r.data))C.had.push(...r.data);
     okV.forEach(x=>{const l=C.links.get(x.user_id);if(l)l.night_hours=(Number(l.night_hours)||0)+x.hours;});
     C.twice=twice;C.rows.forEach(x=>{x.on=twice.includes(String(x.who));});C.dup=twice.map(u=>C.names.get(u)||'').join(', ');_ptcDraw();
   }else _ptcClose();
-  const lost=[...bad].filter(u=>!twice.includes(u)).map(u=>C.names.get(u)||'');
+  const lost=[...bad].filter(u=>!(ask&&twice.includes(u))).map(u=>C.names.get(u)||'');
   if(lost.length)toast(t('jvVolFailed').replace('{0}',lost.join(', ')),'error');
   if(saved.length)toast(t('ptcSaved').replace('{0}',[...new Set(saved.map(u=>C.names.get(u)||''))].join(', ')));
   if(S.staffTab==='team')renderTeam();

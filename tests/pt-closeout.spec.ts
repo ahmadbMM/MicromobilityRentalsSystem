@@ -169,6 +169,47 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     expect(shifts).toHaveLength(1); // Joud's hours went once
   });
 
+  test('a yes to one volunteer\'s repeat hours does not log another nobody was asked about twice (full review 2026-12-25, lens-contract#2)', async ({ page }) => {
+    await boot(page, { 'rpc:staff_crew_links': [{ ...links[0], night_hours: 2 }, { ...links[0], user_id: VOLNR, customer_id: 'c-nora', rider_name: 'Nora Rider' }] });
+    const vols: Record<string, unknown>[] = [];
+    await page.route(/\/rpc\/staff_crew_volunteer_hours/, async (route) => {
+      const b = route.request().postDataJSON() as Record<string, unknown>; vols.push(b);
+      await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+        body: JSON.stringify(b.p_again === true ? { ok: true, n: 1, failed: [] } : { ok: true, n: 1, failed: [{ user_id: VOLNR, error: 'ALREADY_LOGGED' }] }) });
+    });
+    await closeOut(page, JCC);
+    await line(page, VOL).locator('input[type=checkbox]').check();
+    await line(page, VOLNR).locator('input[type=checkbox]').check();
+    await dlg(page).getByRole('button', { name: 'Save hours' }).click();
+    await expect(dlg(page).locator('.ptc-dup')).toHaveText('Vera Vol already has hours on this session. Log these hours as well?');
+    await dlg(page).getByRole('button', { name: 'Log as well' }).click();
+    await expect(dlg(page).locator('.ptc-dup')).toHaveText('Nora Vol already has hours on this session. Log these hours as well?');
+    expect(vols).toEqual([{ p_session: JCC, p_rows: [{ user_id: VOL, hours: 3 }, { user_id: VOLNR, hours: 3 }] }]); // Nora was not asked about: the server's guard stays on
+    await dlg(page).getByRole('button', { name: 'Log as well' }).click();
+    await expect(dlg(page)).toHaveCount(0);
+    expect(vols[1]).toEqual({ p_session: JCC, p_rows: [{ user_id: VOLNR, hours: 3 }], p_again: true });
+    expect(vols).toHaveLength(2);
+  });
+
+  test('a volunteer refused as already logged is named when the dialog was closed during the save (full review 2026-12-25, lens-contract#2)', async ({ page }) => {
+    await boot(page);
+    let answer = () => {}; const held = new Promise<void>((r) => { answer = r; }); let sent = 0;
+    await page.route(/\/rpc\/staff_crew_volunteer_hours/, async (route) => {
+      sent++; await held;
+      await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+        body: JSON.stringify({ ok: true, n: 0, failed: [{ user_id: VOL, error: 'ALREADY_LOGGED' }] }) });
+    });
+    await closeOut(page, JCC);
+    await line(page, VOL).locator('input[type=checkbox]').check();
+    await dlg(page).getByRole('button', { name: 'Save hours' }).click();
+    await expect.poll(() => sent).toBe(1);
+    await dlg(page).getByRole('button', { name: 'Skip' }).click();
+    await expect(dlg(page)).toHaveCount(0);
+    answer();
+    await expect(page.locator('#toast-container')).toContainText('Hours could not be added for: Vera Vol');
+    await expect(dlg(page)).toHaveCount(0);
+  });
+
   test('tonight\'s crew comes ticked, and a Petromin night asks too, on its own day', async ({ page }) => {
     await boot(page);
     const shifts = posts(page, '/rest/v1/part_timer_shifts');
