@@ -867,5 +867,10 @@
   "Taking part": "参加人数",
   "Sessions together": "みんなのセッション",
   "Your sessions": "あなたのセッション",
-  "Upcoming": "今後の日程"
+  "Upcoming": "今後の日程",
+  "Proof: a picture, a PDF or a GPX file": "証明：画像、PDF、またはGPXファイル",
+  "We could not read a ride in this GPX file.": "このGPXファイルからライドを読み取れませんでした。",
+  "Download": "ダウンロード",
+  "Typed {0}, file says {1}": "入力は{0}、ファイルでは{1}",
+  "Booking openings too": "予約開始も含める"
 }

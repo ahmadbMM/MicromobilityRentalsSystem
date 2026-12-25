@@ -344,7 +344,7 @@ begin
        or not (select relrowsecurity from pg_class where oid = f::regclass) then raise exception '% is open', f; end if;
   end loop;
   if not ('staff_waiver_accepts' = any(_pii_min_rpcs())) then raise exception '_pii_min_rpcs does not hold its new line'; end if;
-  if (select count(*) from push_words where key in ('gaveplace', 'placetaken')) <> 22 then raise exception 'the two messages are not in eleven languages'; end if;
+  if (select count(*) from push_words where key in ('gaveplace', 'placetaken') and lang in ('en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms')) <> 22 then raise exception 'the two messages are not in eleven languages'; end if;
 end $chk$;
 
 insert into supabase_migrations.schema_migrations (version, name)

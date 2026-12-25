@@ -867,5 +867,10 @@
   "Taking part": "Teilnehmende",
   "Sessions together": "Sessions zusammen",
   "Your sessions": "Deine Sessions",
-  "Upcoming": "Kommende Termine"
+  "Upcoming": "Kommende Termine",
+  "Proof: a picture, a PDF or a GPX file": "Nachweis: ein Bild, ein PDF oder eine GPX-Datei",
+  "We could not read a ride in this GPX file.": "In dieser GPX-Datei konnten wir keine Fahrt lesen.",
+  "Download": "Herunterladen",
+  "Typed {0}, file says {1}": "Eingegeben: {0}, laut Datei: {1}",
+  "Booking openings too": "Auch Buchungsstarts"
 }

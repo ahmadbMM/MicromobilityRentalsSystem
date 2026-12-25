@@ -867,5 +867,10 @@
   "Taking part": "Участвуют",
   "Sessions together": "Занятий вместе",
   "Your sessions": "Ваши занятия",
-  "Upcoming": "Ближайшие даты"
+  "Upcoming": "Ближайшие даты",
+  "Proof: a picture, a PDF or a GPX file": "Подтверждение: фото, PDF или файл GPX",
+  "We could not read a ride in this GPX file.": "Не удалось прочитать заезд в этом файле GPX.",
+  "Download": "Скачать",
+  "Typed {0}, file says {1}": "Введено {0}, в файле {1}",
+  "Booking openings too": "И открытие бронирования"
 }

@@ -40,6 +40,16 @@ end $fn$;
 
 -- ── 3. the push and Updates words ───────────────────────────────────────────────────────────────────────────────
 insert into public.push_words (key, lang, title, body) values
+  ('gaveplace', 'de', 'Dir wird ein Platz angeboten', '{0} · {1} {2}'),
+  ('gaveplace', 'id', 'Anda ditawari sebuah tempat', '{0} · {1} {2}'),
+  ('gaveplace', 'ja', '参加枠を譲りたいという申し出があります', '{0} · {1} {2}'),
+  ('gaveplace', 'ru', 'Вам предлагают место', '{0} · {1} {2}'),
+  ('gaveplace', 'zh', '有人向您转让名额', '{0} · {1} {2}'),
+  ('placetaken', 'de', 'Dein Platz wurde angenommen', '{0} · {1} {2}'),
+  ('placetaken', 'id', 'Tempat Anda sudah diterima', '{0} · {1} {2}'),
+  ('placetaken', 'ja', '譲った枠が受け取られました', '{0} · {1} {2}'),
+  ('placetaken', 'ru', 'Ваше место приняли', '{0} · {1} {2}'),
+  ('placetaken', 'zh', '您转让的名额已被接受', '{0} · {1} {2}'),
   ('remind', 'de', 'Morgen ist deine Fahrt', '{0}, Treffen um {1}. Wenn du nicht kommen kannst, storniere, damit jemand anderes das Rad nehmen kann.'),
   ('remind', 'id', 'Besok gowes', '{0}, berkumpul pukul {1}. Jika tidak bisa datang, batalkan agar pesepeda lain bisa memakai sepedanya.'),
   ('remind', 'ja', '明日はライドです', '{0}、{1}集合。参加できない場合は、ほかの方が自転車を使えるようにキャンセルしてください。'),

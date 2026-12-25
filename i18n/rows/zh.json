@@ -867,5 +867,10 @@
   "Taking part": "参加人数",
   "Sessions together": "共同完成的场次",
   "Your sessions": "您的场次",
-  "Upcoming": "近期日期"
+  "Upcoming": "近期日期",
+  "Proof: a picture, a PDF or a GPX file": "证明：图片、PDF 或 GPX 文件",
+  "We could not read a ride in this GPX file.": "无法从此 GPX 文件读取骑行记录。",
+  "Download": "下载",
+  "Typed {0}, file says {1}": "填写 {0}，文件显示 {1}",
+  "Booking openings too": "也包含预订开放时间"
 }

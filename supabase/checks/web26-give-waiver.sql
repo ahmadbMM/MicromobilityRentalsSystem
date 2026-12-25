@@ -11,5 +11,5 @@ select
      from pg_class c where c.relnamespace = 'public'::regnamespace and c.relname in ('waiver_links', 'place_gives')) as tables_closed,
   (select count(*) = 2 from (values ('staff_set_biz', 'give_kinds'), ('_pii_min_rpcs', 'staff_waiver_accepts')) v(f, x)
       join pg_proc p on p.pronamespace = 'public'::regnamespace and p.proname = v.f and position('''' || v.x || '''' in p.prosrc) > 0) as live_functions_changed,
-  (select count(*) = 22 from public.push_words where key in ('gaveplace', 'placetaken')) as messages,
+  (select count(*) = 22 from public.push_words where key in ('gaveplace', 'placetaken') and lang in ('en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms')) as messages,
   (select count(*) = 1 from supabase_migrations.schema_migrations where version = '20261228120000') as ledger;

@@ -867,5 +867,10 @@
   "Taking part": "Peserta",
   "Sessions together": "Sesi bersama",
   "Your sessions": "Sesi Anda",
-  "Upcoming": "Tanggal mendatang"
+  "Upcoming": "Tanggal mendatang",
+  "Proof: a picture, a PDF or a GPX file": "Bukti: gambar, PDF, atau file GPX",
+  "We could not read a ride in this GPX file.": "Kami tidak dapat membaca gowes di file GPX ini.",
+  "Download": "Unduh",
+  "Typed {0}, file says {1}": "Diketik {0}, menurut file {1}",
+  "Booking openings too": "Termasuk pembukaan pemesanan"
 }
