@@ -4500,6 +4500,14 @@ function _applyDefaultPay(e,first){
 // the order): those page by "after the last key" instead of by offset, which a sale rung up
 // or voided mid-sequence cannot shift, so no sale is repeated into the till's takings or
 // skipped out of them.
+// Long work lets the taps in between (pwa-app-7, 2026-12-25): _yield gives the browser its turn, and _sliced builds a long
+// list in turns of 50 ms. The list is the same as list.map(fn)'s and is handed over whole, so nothing sees half of it.
+function _yield(){const s=window.scheduler;return s&&s.yield?s.yield():new Promise(r=>setTimeout(r,0));}
+async function _sliced(list,fn){
+  const out=new Array(list.length);let t0=performance.now();
+  for(let i=0;i<list.length;i++){out[i]=fn(list[i]);if((i&63)===63&&performance.now()-t0>50){await _yield();t0=performance.now();}}
+  return out;
+}
 async function _pagedAll(makeSel,key){
   const PAGE=1000;let all=[],from=0,after=null;const seen=new Set();
   for(;;){
@@ -4513,6 +4521,7 @@ async function _pagedAll(makeSel,key){
     const rows=data||[];
     rows.forEach(r=>{const id=r&&r.id;if(id==null)all.push(r);else if(!seen.has(id)){seen.add(id);all.push(r);}});
     if(rows.length<PAGE)break;
+    await _yield();
     if(key)after=rows[rows.length-1][key];
     from+=PAGE;
   }
@@ -4927,6 +4936,7 @@ async function _syncFillRun(kind,cut,gen){
     if(r.error)return{data:null,error:r.error};
     const rows=r.data||[];
     rows.forEach(x=>{if(x)st.rows.set(_syncKey(kind,x),x);});
+    await _yield();if(gone())return{data:null,error:{message:'sync: the copy was dropped mid-read'}};
     if(rows.length)fill.after=rows[rows.length-1].id;
     fill.at=Date.now();
     const done=rows.length<SYNC_PAGE;
@@ -5122,9 +5132,10 @@ function _syncCheck(kind,cut){
 // bookings that did not move are no longer rebuilt from their rows on every sync just to be compared.
 const _qBuiltFrom=new WeakMap(),_qPristine=new WeakMap();
 function _qBuilt(r){const e=entryFromDB(r);_qBuiltFrom.set(e,r);_qPristine.set(e,{...e});return e;}
+function _qMade(r){const e=entryFromDB(r);_qBuiltFrom.set(e,r);return e;}
 function _qEntries(q){
   const rows=q.data||[];
-  if(!q.whole||!q.changed){return rows.map(r=>{const e=entryFromDB(r);_qBuiltFrom.set(e,r);return e;});}
+  if(!q.whole||!q.changed){return q.made&&q.made.length===rows.length?q.made:rows.map(_qMade);} // made: built already, in turns (_queueFetch)
   const prev=new Map();(S.queue||[]).forEach(e=>{if(e&&e.id!=null)prev.set(String(e.id),e);});
   return rows.map(r=>{
     const k=String(r.id),p=!q.changed.has(k)?prev.get(k):null;
@@ -5148,7 +5159,7 @@ async function _queueFetch(windowed,days){
     // A signed-in staff device asks for what changed since its own copy (_syncFetch); the answer
     // is the whole year either way, flagged `whole` so the caller lays it over nothing.
     const s=await Promise.resolve(_syncFetch('q',_qWindowCut(QUEUE_WINDOW_DAYS))).catch(()=>null); // in staff.js (an entry point): no staff half, no sync
-    if(s)return s;
+    if(s){if(s.data&&!s.changed&&s.data.length>500)s.made=await _sliced(s.data,_qMade);return s;} // the whole year, built in turns while the desk works
     return _pagedAll(()=>{
       let sel=sb.from('queue_entries').select('*');
       if(windowed)sel=sel.gte('session_date',_qWindowCut(days));
@@ -112965,6 +112976,47 @@ try{document.addEventListener('securitypolicyviolation',e=>{
   }catch(_){}
 });}catch(e){}
 try{window._mmErrors=()=>{try{return JSON.parse(localStorage.getItem('cq_errors')||'[]');}catch(e){return[];}};}catch(e){}
+// Slow taps where they happen (pwa-app-2, 2026-12-25). A tap or a key whose answer took SLOW_MS or more to show is kept, the
+// worst one of each screen, and as the page is put away the three worst go to error_log as ONE line, src "inp ...":
+//   slow 640ms staff/queue click openEntry < _renderQueue | slow 320ms staff/people keydown ...
+// the screen, the event, the function the control names, then the script that held the frame (the browser's own long-frame
+// record). Never what was typed, a name or an id. One page in ten measures (staff.micromobility.sa: one in two), a device
+// sends one line in twelve hours at most, and only Chromium has the records (Android phones, the desk's computers).
+// Read it: select msg, src from error_log where src like 'inp %'.
+const SLOW_MS=200,SLOW_KEY='cq_inp',_slw={on:false,top:new Map(),long:[]};
+function _slwScreen(){return S.view==='staff'?'staff/'+(S.staffTab||''):(S.view||'')+(S.view==='customer'?'/'+(S.custTab||''):'');}
+function _slwTap(e){
+  const k=_slwScreen(),was=_slw.top.get(k);
+  if(!e.interactionId||e.duration<SLOW_MS||(was&&was.ms>=e.duration)||(!was&&_slw.top.size>=40))return;
+  const el=e.target&&e.target.closest&&e.target.closest('[data-on-click],[data-on-input],[data-on-change],[data-on-keydown]');
+  const h=el&&(el.getAttribute('data-on-'+(e.name==='click'?'click':'input'))||el.getAttribute('data-on-click')||el.getAttribute('data-on-change')||el.getAttribute('data-on-keydown'));
+  _slw.top.set(k,{ms:Math.round(e.duration),ev:e.name,fn:(/^\["([\w$]{1,40})"/.exec(h||'')||[])[1]||(e.target&&e.target.tagName||'').toLowerCase(),at:e.startTime,to:e.startTime+e.duration});
+}
+function _slwLine(k,x){
+  const L=_slw.long.filter(l=>l.at<x.to&&l.to>x.at).sort((a,b)=>b.ms-a.ms)[0];
+  return'slow '+x.ms+'ms '+k+' '+x.ev+(x.fn?' '+x.fn:'')+(L&&L.fn?' < '+L.fn+' '+Math.round(L.ms)+'ms':'');
+}
+function _slwSend(){try{
+  if(!_slw.top.size||navigator.onLine===false||_sbCooling()||Date.now()-(+localStorage.getItem(SLOW_KEY)||0)<432e5)return;
+  localStorage.setItem(SLOW_KEY,String(Date.now()));
+  const msg=[..._slw.top].sort((a,b)=>b[1].ms-a[1].ms).slice(0,3).map(([k,x])=>_slwLine(k,x)).join(' | ').slice(0,500);_slw.top.clear();
+  const w=Math.min(screen.width,screen.height),src='inp '+(w<600?'phone':w<1000?'tablet':'computer')+' '+(navigator.deviceMemory||'?')+'GB '+(navigator.hardwareConcurrency||'?')+'cpu b='+_buildTag();
+  // its own request, as the funnel's: only one that leaves at once arrives when the page closes
+  fetch(SUPABASE_URL+'/rest/v1/error_log',{method:'POST',keepalive:true,headers:{apikey:SUPABASE_KEY,...(SUPABASE_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SUPABASE_KEY}),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({at:new Date().toISOString(),msg,src,ua:(navigator.userAgent||'').slice(0,200)})}).catch(()=>{}); // fire-and-forget
+}catch(e){}}
+try{
+  const T=(window.PerformanceObserver&&PerformanceObserver.supportedEntryTypes)||[];
+  if(T.includes('event')&&(window.__slw||(!navigator.webdriver&&Math.random()<(_isStaffHost()?.5:.1)))){
+    _slw.on=true;
+    new PerformanceObserver(l=>l.getEntries().forEach(_slwTap)).observe({type:'event',durationThreshold:SLOW_MS,buffered:true});
+    if(T.includes('long-animation-frame'))new PerformanceObserver(l=>l.getEntries().forEach(f=>{
+      const s=[...(f.scripts||[])].sort((a,b)=>b.duration-a.duration)[0];
+      _slw.long.push({at:f.startTime,to:f.startTime+f.duration,ms:s?s.duration:0,fn:s?String(s.sourceFunctionName||s.invokerType||'').slice(0,40):''});
+      if(_slw.long.length>60)_slw.long.shift();
+    })).observe({type:'long-animation-frame',buffered:true});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')_slwSend();});window.addEventListener('pagehide',_slwSend);
+  }
+}catch(e){}
 // Accessibility: Escape closes the topmost open modal (z-order: team mgr / receipt edit on top, then the rest)
 // Not cust-modal: the handler above already closes it when it is on top, and when a booking is
 // open over it this list closed the Bookings & history window underneath as well.

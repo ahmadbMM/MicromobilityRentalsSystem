@@ -3625,6 +3625,9 @@
    off-screen card's 100px placeholder set the height of EVERY row - the cards opened at twice
    their size and collapsed under the rider's finger once the last one scrolled into view. */
 .chart-card{content-visibility:auto;contain-intrinsic-size:auto 240px;}
+/* The long staff lists: a row off the screen is not laid out or painted (pwa-app-4, 2026-12-25). Rows that are boxes only: a
+   table's rows (Bookings on a computer, birthdays, the data access list) cannot take it. A row in use is let out: it clips its own menu. */
+body.view-staff :is(#am-cust-rows .am-cust,.queue-mobile-view .q-card,.lg-row,#tab-ask .ask-a):not(:focus-within,:has([aria-expanded="true"])){content-visibility:auto;contain-intrinsic-size:auto 76px;}
     .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:var(--r-mark,3px);background:var(--orange);color:#1a1200;font-size:calc(10 * var(--fs-u,1px));font-weight:700;line-height:1;vertical-align:middle;}
 
     /* ── iPhone / iOS UI enhancements ─────────────────────────────────────── */
