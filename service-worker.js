@@ -1,5 +1,11 @@
 
 const CACHE = 'mmcq-0e12e1f8c2';
+// The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
+// <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
+// with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
+// (Cloudflare writes into the page), so the mark in the page is the only thing to compare.
+const MARK = CACHE.slice(5);
+const markOf = (html) => (String(html).match(/<meta name="mm-build" content="([a-f0-9]{10})"/) || [])[1] || '';
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -32,6 +38,12 @@ const STAFF_PARTS = ["./staff-parts/analytics.js?v=b5c06c0adb","./staff-parts/co
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
 const RIDER_PARTS = ["./rider-parts/blood.js?v=daffb0a1d3","./rider-parts/blood.css?v=03614b75ab","./rider-parts/runher.js?v=0a8c4d1636","./rider-parts/race.js?v=13d5168f67","./rider-parts/race.css?v=80a104e577","./rider-parts/ktri.js?v=fab1525a13","./rider-parts/ktri.css?v=17cd4fa826","./rider-parts/ktbus.js?v=e42190fa22","./rider-parts/more.js?v=bd1802af6c","./rider-parts/more.css?v=3715e43168","./rider-parts/snd.css?v=6e26415abd","./rider-parts/selfci.js?v=22d9df469d","./rider-parts/appfix.js?v=5b0ccc7215","./rider-parts/privacy.js?v=063fa260df"];
+// Every language's words by their hash (the build stamps the list). A phone keeps the one its reader uses (25 December
+// 2026): the Arabic ones used to go to every phone, 54 KB on a first visit, and four riders in five read English. The
+// page says which (_swLang in app.src.html, on every open and every change); it is kept under LANG_KEY, a key that is no
+// file of the site, so the next version is installed with that language's new words and opens in it with no signal.
+const LANG_V = {};
+const LANG_KEY = '/__mm-lang';
 const APP_JS = './app.js?v=86d45ce2b3';
 const APP_CSS = './app.css?v=f09f66cf9a';
 const SHELL = [
@@ -39,9 +51,6 @@ const SHELL = [
   APP_JS,
   APP_CSS,
   ...RIDER_PARTS,
-  // The Arabic words (2026-12-08): most riders read Arabic, and the page could not say a word of it offline
-  // until the pack had been fetched once. Named by its hash, which the build stamps.
-  './lang/ar.json?v=16e59d5032',
   ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=c1f87c9d6e']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
@@ -94,8 +103,27 @@ function precache(c, u) {
   if (!versioned(u)) return fresh();
   return caches.match(u).then((hit) => (hit && hit.ok ? c.put(u, hit) : fresh())).catch(fresh);
 }
+// The words of the language kept under LANG_KEY, read from whichever cache holds it (the version before this one's, while
+// this one installs or takes over). English is in app.js. A file that does not come never fails an install or holds back
+// a release: the page fetches it, and until then the last version's copy answers with no signal (the fetch handler).
+function keepLang(c) {
+  return caches.match(LANG_KEY).then((r) => (r ? r.text() : '')).then((l) => {
+    if (!/^[a-f0-9]{10}$/.test(LANG_V[l])) return null;
+    const u = `./lang/${l}.json?v=${LANG_V[l]}`;
+    return c.put(LANG_KEY, new Response(l)).then(() => c.match(u)).then((hit) => hit || precache(c, u));
+  }).catch(() => {});
+}
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => precache(c, u)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all([...SHELL.map((u) => precache(c, u)), keepLang(c)])).then(() => self.skipWaiting()));
+});
+self.addEventListener('message', (e) => {
+  const d = e.data;
+  // A page this worker has just taken over asks which build it came with (app.src.html, controllerchange).
+  if (d && d.type === 'mark' && e.source) { e.source.postMessage({ type: 'shell-updated', mark: MARK }); return; }
+  if (!d || d.type !== 'lang' || typeof d.lang !== 'string') return;
+  e.waitUntil(caches.open(CACHE).then((c) => (/^[a-f0-9]{10}$/.test(LANG_V[d.lang])
+    ? c.put(LANG_KEY, new Response(d.lang)).then(() => keepLang(c))
+    : c.delete(LANG_KEY))).catch(() => {}));
 });
 
 // Before the old version's caches go, whatever they hold that is named by its version (a font, a library, a
@@ -130,10 +158,12 @@ self.addEventListener('activate', (e) => {
   let updated = false;
   e.waitUntil(
     // Everything but this version's cache goes, including the old 'mmcq-img' photo cache (see the
-    // note at the end of the fetch handler), once what is named by its version has been carried over.
-    carryOver().then(() => caches.keys()).then((keys) => {
+    // note at the end of the fetch handler), once what is named by its version has been carried over,
+    // and the reader's language with its words (a language picked since this version was installed).
+    // The Community tab's report photo (member-hub.js _hubImgDisk) is the app's own, one picture: it stays.
+    carryOver().then(() => caches.open(CACHE)).then(keepLang).then(() => caches.keys()).then((keys) => {
       updated = keys.some((k) => k !== CACHE && k !== 'mmcq-img' && k.startsWith('mmcq-'));
-      return Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+      return Promise.all(keys.filter((k) => k !== CACHE && k !== 'cq-hub-img').map((k) => caches.delete(k)));
     })
       // Evict the poisoned shell entry left by earlier versions. The cache NAME is a hash of
       // the files the site ships (scripts/build-html.mjs), so a worker-only fix does not
@@ -141,7 +171,9 @@ self.addEventListener('activate', (e) => {
       // './index.html' entry would stay broken even after installing this worker.
       .then(() => caches.open(CACHE).then((c) => c.delete('./index.html')).catch(() => {}))
       .then(() => self.clients.claim())
-      .then(() => updated && self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'shell-updated' }))))
+      // With this build's mark: a page that runs it already (the refresh below stored it and the page reloaded into it
+      // before this worker had finished its download) ignores the message.
+      .then(() => updated && self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'shell-updated', mark: MARK }))))
   );
 });
 
@@ -167,11 +199,22 @@ function navSafe(res) {
 // the parts staff.js names (STAFF_PARTS_V). Only app.js/app.css were kept, so a later deploy handed the stored
 // app.js NEWER staff code, and offline the staff half did not load (bug hunt 2026-10-28). A rider's phone,
 // which never loaded staff.js, is not made to download it.
-function pageFiles(cache, res) {
+// It answers whether every file was kept (full review 2026-12-22): a new shell is stored only then, so a phone that lost
+// signal halfway keeps the old shell, whose files it holds, and the next navigation tries again. The new page's words in
+// the reader's language come with it but are not counted: the page fetches them itself, and English stands meanwhile.
+function pageFiles(cache, html) {
+  let whole = true;
   const keep = (u) => {
     const req = new Request('.' + u);
-    return cache.match(req).then((hit) => hit || fetch(req).then((r) => (r.ok ? cache.put(req, r.clone()).then(() => r) : null)));
+    return cache.match(req).then((hit) => hit || fetch(req).then((r) => (r.ok ? cache.put(req, r.clone()).then(() => r) : null)))
+      .then((r) => { if (!r) whole = false; return r; }, () => { whole = false; return null; });
   };
+  const words = () => cache.match(LANG_KEY).then((r) => (r ? r.text() : '')).then((l) => {
+    const v = /^[a-z]{2,3}$/.test(l) && ((html.match(/__LANG_V=(\{[^}]*\})/) || [])[1] || '').match(new RegExp(`[{,]"?${l}"?:"([a-f0-9]{10})"`));
+    if (!v) return null;
+    const req = new Request(`./lang/${l}.json?v=${v[1]}`);
+    return cache.match(req).then((hit) => hit || fetch(req).then((r) => (r.ok ? cache.put(req, r) : null)));
+  }).catch(() => {});
   const parts = (r) => r.clone().text().then((sj) => {
     const m = sj.match(/STAFF_PARTS_V=(\{[^}]*\})/);
     let v = {};
@@ -179,23 +222,24 @@ function pageFiles(cache, res) {
     return Promise.all(Object.keys(v).filter((n) => /^[a-z-]+$/.test(n) && /^[a-f0-9]{10}$/.test(String(v[n]))).map((n) => keep(`/staff-parts/${n}.js?v=${v[n]}`)));
   });
   // The rider parts the stored app.js names (RIDER_PARTS_V: {name:[hash of the .js, hash of the .css]}), kept on every device.
-  const riderParts = (r) => r.clone().text().then((js) => {
+  // app.js is read as text once and handed to both (full review 2026-12-22)
+  const riderParts = (js) => {
     const m = js.match(/RIDER_PARTS_V=(\{[^}]*\})/);
     let v = {};
     try { v = m ? JSON.parse(m[1]) : {}; } catch (_) { v = {}; }
     const ok = (h) => /^[a-f0-9]{10}$/.test(String(h));
     return Promise.all(Object.keys(v).filter((n) => /^[a-z-]+$/.test(n) && Array.isArray(v[n])).flatMap((n) => [ok(v[n][0]) ? keep(`/rider-parts/${n}.js?v=${v[n][0]}`) : null, ok(v[n][1]) ? keep(`/rider-parts/${n}.css?v=${v[n][1]}`) : null]));
-  });
-  const staffJs = (r) => r.clone().text().then((js) => {
+  };
+  const staffJs = (js) => {
     const m = js.match(/\/staff\.js\?v=[a-f0-9]{10}/);
     return m ? keep(m[0]).then((sr) => (sr ? parts(sr) : null)) : null;
-  });
+  };
   const staffDevice = /^staff\./i.test(self.location.hostname) ? Promise.resolve(true)
     : cache.keys().then((ks) => ks.some((k) => /\/staff\.js\?v=/.test(k.url)), () => false);
-  return Promise.all([res.text(), staffDevice]).then(([html, staff]) => Promise.all(
-    [...new Set(html.match(staff ? /\/(?:app\.js|app\.css|styles\.css)\?v=[a-f0-9]{10}/g : /\/(?:app\.js|app\.css)\?v=[a-f0-9]{10}/g) || [])].map((u) =>
-      keep(u).then((r) => (r && /^\/app\.js\?/.test(u) ? Promise.all([riderParts(r), staff ? staffJs(r) : null]) : null)))
-  )).catch(() => {});
+  return staffDevice.then((staff) => Promise.all([words(),
+    ...[...new Set(html.match(staff ? /\/(?:app\.js|app\.css|styles\.css)\?v=[a-f0-9]{10}/g : /\/(?:app\.js|app\.css)\?v=[a-f0-9]{10}/g) || [])].map((u) =>
+      keep(u).then((r) => (r && /^\/app\.js\?/.test(u) ? r.clone().text().then((js) => Promise.all([riderParts(js), staff ? staffJs(js) : null])) : null)))]
+  )).then(() => whole, () => false);
 }
 
 self.addEventListener('fetch', (e) => {
@@ -231,6 +275,8 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith(
       Promise.all([caches.match(SHELL_KEY), caches.match(HOLD_KEY)]).then(([cached, held]) => {
+        // The mark of the page this navigation is answered with, read before its body goes out.
+        const was = cached ? cached.clone().text().then(markOf, () => '') : Promise.resolve('');
         let stored = Promise.resolve(); // the refresh's write to the cache, for waitUntil below
         let mark = Promise.resolve(); // the hold mark's write or removal, kept alive the same way (bug hunt 2026-10-28)
         const refresh = fetch(new Request(SHELL_KEY, { cache: 'no-cache' })).then((res) => {
@@ -245,15 +291,20 @@ self.addEventListener('fetch', (e) => {
           }
           if (safe && safe.ok && held) mark = caches.open(CACHE).then((c) => c.delete(HOLD_KEY)).catch(() => {});
           if (safe && safe.ok) {
-            const copy = safe.clone();
-            // If the shell actually changed (new deploy), tell open pages so they can refresh
-            // themselves — otherwise a stale (possibly buggy) build keeps running for a full visit.
-            const newTag = safe.headers.get('etag');
-            const oldTag = cached && cached.headers.get('etag');
-            const changed = !!cached && (!newTag || !oldTag || newTag !== oldTag);
-            const page = safe.clone();
-            stored = caches.open(CACHE).then((c) => c.put(SHELL_KEY, copy).then(() => pageFiles(c, page))).then(() => {
-              if (changed) self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'shell-updated' })));
+            const copy = safe.clone(), page = safe.clone();
+            // If the shell actually changed (new deploy), tell open pages so they can refresh themselves - otherwise a
+            // stale (possibly buggy) build keeps running for a full visit. What says so is the build's mark in the two
+            // pages (25 December 2026): it was their ETag, which the live site does not send, so every return visit
+            // was taken for a new deploy and opened twice. The same mark: the fresh copy is kept and nothing is said.
+            // Another one, or none on either side: a new shell, announced. The files a page names are fetched only for
+            // a new shell, and it is stored, and announced, only once all of them are kept (full review 2026-12-22);
+            // a first one is stored whatever happens, as there is no older one to keep.
+            stored = Promise.all([was, page.text(), caches.open(CACHE)]).then(([old, html, c]) => {
+              const mark = markOf(html);
+              if (!cached) return c.put(SHELL_KEY, copy).then(() => pageFiles(c, html));
+              if (mark && mark === old) return c.put(SHELL_KEY, copy);
+              return pageFiles(c, html).then((whole) => whole && c.put(SHELL_KEY, copy).then(() => self.clients.matchAll({ type: 'window' }))
+                .then((cs) => { if (cs) cs.forEach((w) => w.postMessage({ type: 'shell-updated', mark })); }));
             });
           }
           return safe;
@@ -289,6 +340,9 @@ self.addEventListener('fetch', (e) => {
   // translation packs and city lists are asked for by their own content hash.
   // The Pages Functions are never cached: an answer from /api is about now, not about this version.
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
+  // The collection-area TVs' page (display.html) reads its own script again to see whether a new one is out (display.js):
+  // never kept here, or a browser that also opened the app would be told of today's copy for as long as this cache lives.
+  if (url.origin === self.location.origin && (url.pathname === '/display.js' || url.pathname === '/display.css')) return;
   if (url.origin === self.location.origin) {
     // Anything else is asked of the server again (a 304 when it has not changed), for the same
     // reason as at install: this copy is kept for the life of the cache.
@@ -299,7 +353,8 @@ self.addEventListener('fetch', (e) => {
         // would pin the failure until the next cache-version bump.
         if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
-      }).catch(() => hit))
+        // No signal: a file of words as an older version had it (carryOver keeps the newest one) says more than English does.
+      }).catch(() => (/^\/lang\//.test(url.pathname) ? caches.match(req, { ignoreSearch: true }).then((old) => old || Response.error()) : hit)))
     );
     return;
   }

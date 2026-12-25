@@ -94,4 +94,7 @@ fi
 CI=1 npx --yes wrangler@4.128.0 pages deploy dist \
   --project-name=micromobilityrentals --branch=main --commit-hash="$(git rev-parse HEAD)" --commit-dirty=true
 
+# The page's mark, the worker's and the packed files against what was built (2026-12-25). The live address may take a moment.
+for try in 1 2 3 4; do sleep 5; node scripts/check-live.mjs && break; [ "$try" = 4 ] && { echo "✗ the live site does not serve this build (above)" >&2; exit 1; }; done
+
 echo "── live in $(( $(date +%s) - t0 ))s · $(git rev-parse --short HEAD)$(git diff --quiet HEAD -- . ':!dist' || echo ' +dirty') ──"

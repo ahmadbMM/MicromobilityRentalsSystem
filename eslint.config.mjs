@@ -74,7 +74,7 @@ export default tseslint.config(
     files: ['functions/**/*.js'],
     languageOptions: {
       globals: {
-        fetch: 'readonly', Response: 'readonly', Request: 'readonly', URL: 'readonly',
+        fetch: 'readonly', Response: 'readonly', Request: 'readonly', Headers: 'readonly', URL: 'readonly',
         console: 'readonly', crypto: 'readonly', caches: 'readonly',
         TextEncoder: 'readonly', TextDecoder: 'readonly',
         atob: 'readonly', btoa: 'readonly', // base64url for the VAPID JWT and push keys

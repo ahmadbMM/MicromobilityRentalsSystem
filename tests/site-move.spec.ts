@@ -88,7 +88,9 @@ test.describe('@build the move: the middleware on the old address', () => {
       expect(r.status, path).toBe(200);
       expect(await r.text(), path).toContain('mm-move=');
     }
-    expect((await fetchOf('/app.js?v=1')).status).toBe(301);
+    expect((await fetchOf('/old-page.js?v=1')).status).toBe(301);
+    // The three files the middleware hands out packed (25 December 2026) are files on every host, as they were while they skipped it.
+    expect((await fetchOf('/app.js?v=1')).status).toBe(200);
   });
 
   test('everything else goes to the same address there with a 301', async () => {

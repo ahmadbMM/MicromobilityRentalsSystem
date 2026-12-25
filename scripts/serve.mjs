@@ -61,6 +61,10 @@ createServer(async (req, res) => {
   let path;
   try { path = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname); } catch { send(res, 400, 'Bad request', 'text/plain'); return; }
   if (path === '/index.html') { res.writeHead(308, { location: '/' }); res.end(); return; }
+  // Two answers of the live site this folder has no file for: notifications are off (functions/api/push-key.js), and the
+  // words of the lazy modules, which only dist/ holds apart (scripts/cut-words.mjs) - here the modules are whole.
+  if (path === '/api/push-key') { res.writeHead(204, { 'cache-control': 'no-store' }); res.end(); return; }
+  if (/^\/lang\/m-[a-z-]+\.js$/.test(path) && !(await file(path))) { send(res, 200, '', TYPES['.js'], {}, path); return; }
   const wanted = path === '/' ? '/index.html' : path.endsWith('/') ? path + 'index.html' : path;
   let hit = await file(wanted);
   if (hit && hit.dir) { res.writeHead(301, { location: path + '/' }); res.end(); return; } // as Pages (and Python) do

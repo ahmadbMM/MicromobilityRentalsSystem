@@ -6,8 +6,8 @@ import { freshModule } from './helpers/fresh-module';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
 // Push with consent (the Community tab reach build, 2026-11-13: R16, R17, R18 and R12 of the report).
-// Push ships dormant: app.src.html keeps VAPID_PUBLIC_KEY empty until the owner sets the Cloudflare Pages secrets. These
-// specs switch it on for the page alone (app.js is served with a key in its line), and stand in for the browser's
+// Push is off until the owner sets the Cloudflare Pages secrets: the page asks functions/api/push-key.js, which answers 204
+// without them. These specs answer it with a key, and stand in for the browser's
 // permission, the service worker's PushManager and every Supabase call:
 //   - Account > Notifications: two switches, My rides and Community, each as easy to turn off as on; every change stored
 //     with its consent record (customer_push_prefs_set: both switches, language, the words shown, PRIVACY_VERSION, device);
@@ -33,12 +33,7 @@ async function open(page: Page, env: Env = {}) {
   await stubSupabase(page, { sessions: [sess], bikes: [], queue_entries: [] });
   await loginCustomer(page, { id: 'c1', name: 'Spec Rider', session_token: 'tok' });
   if (env.key !== false) {
-    await page.route(/\/app\.js(\?|$)/, async (route) => {
-      const res = await route.fetch();
-      const js = await res.text();
-      if (!js.includes('VAPID_PUBLIC_KEY=""')) throw new Error('app.js no longer carries VAPID_PUBLIC_KEY=""');
-      await route.fulfill({ response: res, body: js.replace('VAPID_PUBLIC_KEY=""', `VAPID_PUBLIC_KEY="${KEY}"`) });
-    });
+    await page.route('**/api/push-key', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: KEY }) }));
   }
   await page.addInitScript((o) => {
     const w = window as unknown as Record<string, unknown> & { __perm: string; __answer: string; __asked: number; __subs: number; __unsubs: number; __ep: string | null };
@@ -73,6 +68,7 @@ async function open(page: Page, env: Env = {}) {
   await page.goto('/');
   await waitForSb(page);
   await page.waitForFunction('S.dataLoaded===true');
+  if (env.key !== false) await page.waitForFunction('!!VAPID_PUBLIC_KEY');
   return calls;
 }
 const booked = (page: Page) => page.evaluate(`S.lastTickets=[{id:'t1',queueNum:3,name:'Spec Rider',sessionId:'${DAY}',sessionDay:'Saturday',sessionDate:'${DAY}',status:'waiting'}];setCustTab('register')`);

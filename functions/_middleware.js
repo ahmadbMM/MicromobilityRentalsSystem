@@ -33,6 +33,48 @@ const wantsShell = (req) => {
   return !accept || /text\/html|\*\/\*/.test(accept);
 };
 
+// ── The big files, tightly packed (25 December 2026) ─────────────────────────
+// Cloudflare packs a static file loosely as it sends it. scripts/assemble-dist.mjs writes a copy of each of these packed as
+// tight as brotli goes (<name>.br, about a quarter smaller), and a browser that reads brotli is given that copy, marked as
+// packed already so nothing packs it again. Anything else - another method, a range, a browser that does not say br, no
+// copy, an answer that is not the copy, an error - gets the plain file, as before. The copy keeps its own ETag, so "has it
+// changed?" is still answered 304. MM_PLAIN=on among the Pages variables turns it off with the next deploy.
+const PACKED = { '/app.js': 'text/javascript; charset=utf-8', '/app.css': 'text/css; charset=utf-8', '/staff.js': 'text/javascript; charset=utf-8' };
+// What the browser itself accepts: Cloudflare rewrites the header on its way here and keeps the real one in cf.
+function readsBrotli(req) {
+  const real = req.cf && typeof req.cf.clientAcceptEncoding === 'string' ? req.cf.clientAcceptEncoding : req.headers.get('accept-encoding');
+  return String(real || '').toLowerCase().split(',').some((x) => {
+    const [name, ...params] = x.split(';').map((y) => y.trim());
+    const q = params.find((y) => y.startsWith('q='));
+    return name === 'br' && (!q || Number(q.slice(2)) > 0);
+  });
+}
+const sameTag = (a, b) => a.trim().replace(/^W\//, '') === b.trim().replace(/^W\//, '');
+async function packed(context, path) {
+  const { request: req, env } = context;
+  try {
+    if ((req.method === 'GET' || req.method === 'HEAD') && !req.headers.has('range') && readsBrotli(req) && env && env.ASSETS && env.MM_PLAIN !== 'on') {
+      const asked = req.headers.get('if-none-match');
+      const res = await env.ASSETS.fetch(new Request(new URL(`${path}.br`, req.url), { headers: asked ? { 'if-none-match': asked } : {} }));
+      const tag = res.headers.get('etag');
+      const whole = res.status === 200 && !res.headers.has('content-encoding') && !/text\/html/i.test(res.headers.get('content-type') || '');
+      if (whole || res.status === 304) {
+        const headers = new Headers(res.headers);
+        headers.set('content-type', PACKED[path]);
+        headers.set('cache-control', 'public, max-age=31536000, immutable'); // as _headers has it for the plain file
+        headers.set('vary', 'Accept-Encoding');
+        if (res.status === 304 || (asked && tag && asked.split(',').some((x) => sameTag(x, tag)))) {
+          headers.delete('content-length');
+          return new Response(null, { status: 304, headers });
+        }
+        headers.set('content-encoding', 'br');
+        return new Response(req.method === 'HEAD' ? null : res.body, { status: 200, headers, encodeBody: 'manual' });
+      }
+    }
+  } catch { /* the plain file */ }
+  return context.next();
+}
+
 export async function onRequest(context) {
   const raw = new URL(context.request.url).pathname;
 
@@ -85,7 +127,8 @@ export async function onRequest(context) {
     /(^|\/)\.(?!well-known\/)[^/]+\//.test(path) ||
     /(^|\/)\.[^/]+$/.test(path);                                        // dotfiles (.gitignore, .prettierrc, …)
 
-  if (blocked) return notFound();
+  if (blocked || /^\/(?:app\.js|app\.css|staff\.js)\.br$/.test(path)) return notFound();
+  if (Object.hasOwn(PACKED, raw)) return packed(context, raw); // on every host, and on hold: files still load
 
   // The hold (2026-10-02, for the database move): with MM_HOLD=on among the Pages variables,
   // every page answers a short "back soon" page and every /api call a 503, so nobody books into a

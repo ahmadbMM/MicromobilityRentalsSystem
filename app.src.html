@@ -12,6 +12,7 @@
        ground with dark icons and starts the page below it, matching theme-color. -->
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#FBF9F4">
+  <meta name="mm-build" content="__MM_BUILD__">
   <title>MicroMobility Experiences</title>
   <meta name="description" content="Bike nights at the Jeddah Corniche Circuit, community rides, pool sessions and more. Book in a few taps.">
   <meta property="og:type" content="website">
@@ -2443,7 +2444,7 @@ function t(k){const l=S&&S.lang?S.lang:'en';return(LANG[l]||LANG.en)[k]||(typeof
 // English, which is exactly what it did before any of this existed.
 const LANG_PACKS={}; // build stamps {code:contentHash} for cache-busting
 function _langPackUrl(c){return '/lang/'+c+'.json'+(LANG_PACKS[c]?'?v='+LANG_PACKS[c]:'');}
-function _langLoaded(c){return c==='en'||(!!(LANG[c]&&Object.keys(LANG[c]).length)&&!_staffLangNeeded(c));}
+function _langLoaded(c){return c==='en'||(!!(LANG[c]&&Object.keys(LANG[c]).length)&&!_staffLangNeeded(c)&&!_mMissing(c).length);}
 // A staff device that has not yet got this language's staff strings (see t()).
 function _staffLangNeeded(c){return typeof _staffLangReady==='function'&&typeof _staffP!=='undefined'&&!!_staffP&&!_staffLangReady(c);}
 const _langFetches={};
@@ -2453,7 +2454,10 @@ const _langFetches={};
 // and redrew in a loop, hundreds of times a second.
 async function loadLangPack(code){
   if(_langLoaded(code))return true;
-  if(LANG[code]&&Object.keys(LANG[code]).length){await _loadStaffLang(code);return !_staffLangNeeded(code);} // the customer pack is here, only the staff strings were missing: true when they came
+  if(LANG[code]&&Object.keys(LANG[code]).length){ // the customer pack is here, only the staff strings or a page's own words were missing: true when they came
+    await Promise.all([_staffLangNeeded(code)?_loadStaffLang(code):null,..._mMissing(code).map(n=>_mAsk(n,code))]);
+    return _langLoaded(code);
+  }
   if(!LANG[code])return false; // unknown language: nothing to fetch
   try{
     if(!_langFetches[code]){
@@ -2494,6 +2498,36 @@ function _langRetryLater(lang){
     loadLangPack(lang).then(ok=>{if(S.lang!==lang)return;if(ok)setLang(lang,true);else _langRetryLater(lang);});
   },[5000,15000,45000,120000,300000][_langRetryN++]);
 }
+// ── The words of the pages fetched later (25 December 2026) ──────────────────
+// member-hub.js, rider-results.js and the others ship with their English alone; every other language is a file of its own,
+// /lang/m-<module>-<code>.js, cut by the build (scripts/cut-words.mjs), so a phone fetches the one it reads. _mAdd puts a
+// module on the page with the reader's words in front of it: scripts with async off run in order, so the page is drawn
+// once, in its language. A file that does not come leaves English, and _langRetryLater asks again as for the main words.
+const M_WORDS=[]; // build stamps the modules that have words
+const _mV={},_mT={},_mW={},_mP={}; // by module: its hash, its tables once it is here, its words by language, the asks on their way
+function _mAdd(s){
+  const m=/\/([a-z-]+)\.js\?v=([a-f0-9]{10})$/.exec(s.src);
+  if(m&&M_WORDS.includes(m[1])){_mV[m[1]]=m[2];if(S.lang&&S.lang!=='en'){_mAsk(m[1],S.lang);s.async=false;}}
+  document.head.appendChild(s);
+}
+function _mAsk(n,l){
+  const k=n+' '+l;
+  if(_mW[n]&&_mW[n][l])return Promise.resolve();
+  return _mP[k]||(_mP[k]=new Promise(res=>{
+    const w=document.createElement('script');w.async=false;w.src=`/lang/m-${n}-${l}.js?v=${_mV[n]}`;
+    w.onload=w.onerror=()=>{delete _mP[k];w.remove();res();};
+    document.head.appendChild(w);
+  }));
+}
+// The modules on the page whose words in this language are not here.
+function _mMissing(l){return l==='en'?[]:Object.keys(_mT).filter(n=>!(_mW[n]&&_mW[n][l]));}
+function _mFill(n,l){
+  const put=(to,from,i)=>{for(const k of Object.keys(from)){const v=from[k];if(!to||!to[k])continue;if(typeof v==='string'){if(Array.isArray(to[k]))to[k][i]=v;}else put(to[k],v,i);}};
+  const w=_mW[n]&&_mW[n][l];if(w&&_mT[n])put(_mT[n],w[1],w[0]);
+}
+// What a file of words calls, and the last line of a cut module.
+window._mWords=(n,l,i,words)=>{(_mW[n]=_mW[n]||{})[l]=[i,words];_mFill(n,l);};
+window._mTables=(n,tables)=>{_mT[n]=tables;Object.keys(_mW[n]||{}).forEach(l=>_mFill(n,l));if(!_langLoaded(S.lang))_langRetryLater(S.lang);};
 // The page's own words in the language on screen (2026-10-05): the tab's title, the description,
 // and the accessible names the markup is written with - the logo, the section bars, the staff
 // rail, the circuit's card and its picture, the footer's social links. They stayed English in
@@ -2590,8 +2624,15 @@ function _langFromUrl(){
     return (q&&LANGS.some(l=>l.code===q))?q:'';
   }catch(e){return'';}
 }
+// The service worker keeps the words of the language this phone reads, so it opens in it with no signal (25 December 2026:
+// the Arabic ones went to every phone). Told on every open and every change; the worker reads the rest from its own list.
+let _swLangSaid='';
+function _swLang(l){
+  if(_swLangSaid===l||!('serviceWorker' in navigator))return;_swLangSaid=l;
+  try{navigator.serviceWorker.ready.then(r=>{if(r.active&&_swLangSaid===l)r.active.postMessage({type:'lang',lang:l});}).catch(()=>{});}catch(e){}
+}
 function setLang(lang,_fromUrl){
-  S.lang=lang;
+  S.lang=lang;_swLang(lang);
   // Not loaded yet: draw now in English (the fallback t() already uses) and draw again the
   // moment the pack arrives. Never block the first paint on a network round trip.
   if(!_langLoaded(lang)){
@@ -10519,7 +10560,7 @@ function _mchLoad(){
     const s=document.createElement('script');s.src='/rider-merch.js?v='+MCH_V;
     s.onload=()=>{S._mchLoading=null;res(!!window._mchPage);};
     s.onerror=()=>{S._mchLoading=null;s.remove();res(false);};
-    document.head.appendChild(s);
+    _mAdd(s);
   }));
 }
 function _mchOpen(prev){_mchLoad().then(ok=>{if(ok)window._mchPage(prev);else _errNote(t('errConnection'),1);});}
@@ -10683,7 +10724,7 @@ function _svyLoad(){
     const s=document.createElement('script');s.src='/rider-survey.js?v='+SVY_V;
     s.onload=()=>{S._svyLoading=null;res(!!window._svyPage);};
     s.onerror=()=>{S._svyLoading=null;s.remove();res(false);};
-    document.head.appendChild(s);
+    _mAdd(s);
   }));
 }
 // id: a survey a link names (/survey/<id>); none = the featured one.
@@ -21380,7 +21421,7 @@ function _inbShow(){
     const x=document.getElementById('inb-body');
     if(x)x.innerHTML=`<div class="inb-card" role="status"><strong>${t('mbErr')}</strong><button type="button" class="btn-primary" data-on-click="${_on('_inbShow')}">${t('mbRetry')}</button></div>`;
   };
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 // A Community badge: the two ladders, a season challenge's own, any the pulse brought. Account's pop-up leaves them to
 // the pulse while it runs (_bdgCelebrate).
@@ -27402,7 +27443,7 @@ function _rtLoad(run){
   const s=document.createElement('script');s.src='/route-page.js?v='+RT_V;
   s.onload=()=>{S._rtLoading=false;if(window._rtpOpen)run();};
   s.onerror=()=>{S._rtLoading=false;s.remove();_errNote(t('mbErr'),1);}; // not fetched (offline, a failed request): said, and the next tap asks again
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 const SAT_RT='saturday-social-ride'; // the Saturday ride's standing route: its map link and GPX file, behind the poster's /my-bookings?route=saturday
 function _rtOpen(slug){_rtLoad(()=>window._rtpOpen(slug));}
@@ -27422,7 +27463,7 @@ function _dbdLoad(run,fail){
   const done=ok=>{S._dbdLoading=false;const L=S._dbdRun||[];S._dbdRun=null;let said=false;L.forEach(([r,f])=>{try{if(ok)r();else if(f)f();else if(!said){said=true;_errNote(t('mbErr'),1);}}catch(e){}});};
   s.onload=()=>done(!!window._dbdMount);
   s.onerror=()=>{s.remove();done(false);}; // not fetched (offline): said, and the next tap asks again
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 // The leaderboards' old ways in (the Community card, /leaderboard's shared links): Results › Leaderboards (2026-12-08).
 function _dbdPage(o){_rsecBoard(o&&o.board);}
@@ -28103,7 +28144,7 @@ function _brpOpen(id){
   const s=document.createElement('script');s.src='/bike-report.js?v='+BRP_V;
   s.onload=()=>{S._brpLoading=false;if(window._brpShow)window._brpShow(id);};
   s.onerror=()=>{S._brpLoading=false;s.remove();_errNote(t('errConnection'),1);}; // not fetched (offline, a failed request)
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 // ── Help on the ride (the user, 2026-11-16: "do 1 5" of the booking app's new sections) ───────────────────────────────
 // A booking that holds a place (booked, checked in or back) has "Need help?" on its ticket from an hour before the
@@ -28172,7 +28213,7 @@ function _rhPageOpen(){
   const s=document.createElement('script');s.src='/rider-help.js?v='+RH_V;
   s.onload=()=>{S._rhLoading=false;if(window._rhPage)window._rhPage();};
   s.onerror=()=>{S._rhLoading=false;s.remove();_errNote(t('errConnection'),1);};
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 // ── Testimonials (the user, 2026-11-18: "Create a testimonials page but don't make it visible, People write their
 // testimonials on our services & community rides. Then we publish them in a testimonials page"; migration 20261119120000) ──
@@ -28200,7 +28241,7 @@ function _tstLoad(){
     const s=document.createElement('script');s.src='/rider-testimonial.js?v='+TST_V;
     s.onload=()=>{S._tstLoading=null;res(!!window._tstPage);};
     s.onerror=()=>{S._tstLoading=null;s.remove();res(false);};
-    document.head.appendChild(s);
+    _mAdd(s);
   }));
 }
 function _tstPageOpen(){_tstLoad().then(ok=>{if(ok)window._tstPage();else _errNote(t('errConnection'),1);});}
@@ -28288,7 +28329,7 @@ function _sfyLoad(){
     const s=document.createElement('script');s.src='/rider-safety.js?v='+SFY_V;
     s.onload=()=>{S._sfyLoading=null;res(!!window._sfrPage);};
     s.onerror=()=>{S._sfyLoading=null;s.remove();res(false);};
-    document.head.appendChild(s);
+    _mAdd(s);
   }));
 }
 function _sfyPageOpen(){_sfyLoad().then(ok=>{if(ok)window._sfrPage();else _errNote(t('errConnection'),1);});}
@@ -28385,7 +28426,7 @@ function _rslLoad(){
     const s=document.createElement('script');s.src='/rider-results.js?v='+RSL_V;
     s.onload=()=>{S._rslLoading=null;res(!!window._rsfPage);};
     s.onerror=()=>{S._rslLoading=null;s.remove();res(false);};
-    document.head.appendChild(s);
+    _mAdd(s);
   }));
 }
 // Account › Results: My results, the account's own (2026-12-08). The leaderboards' file comes too: it names the boards.
@@ -28900,7 +28941,7 @@ function _calfLoad(run){
   const s=document.createElement('script');s.src='/calendar-feed.js?v='+CALF_V;
   s.onload=()=>{S._calfLoading=false;if(window._calfOpen)run();};
   s.onerror=()=>{S._calfLoading=false;s.remove();_errNote(t('mbErr'),1);}; // not fetched (offline, a failed request): said, and the next tap asks again
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 function _calfGo(){_calfLoad(()=>window._calfOpen());}
 
@@ -30452,7 +30493,7 @@ function _hpShow(){
   const s=document.createElement('script');s.src='/helper-path.js?v='+HP_V;
   s.onload=()=>{S._hpLoading=false;if(window._hpRender)window._hpRender();};
   s.onerror=()=>{S._hpLoading=false;s.remove();}; // not fetched: no card this time, the next paint of the page asks again
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 // Is this account a member: read once, then kept five minutes.
 // The Community tab (members only): its whole page lives in member-hub.js, fetched here, and its one read (hub_feed)
@@ -30494,7 +30535,7 @@ function _llOpen(){
   const s=document.createElement('script');s.src='/learn-ladder.js?v='+LL_V;
   s.onload=()=>{S._llLoading=false;if(window._llRender)window._llRender();};
   s.onerror=()=>{S._llLoading=false;s.remove();_errNote(t('errConnection'),1);};
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 // The page's activities live in their own file, fetched here, so no other rider carries them.
 function _hubLoad(){
@@ -30520,7 +30561,7 @@ function _hubLoad(){
     const b=document.getElementById('hub-body');
     if(S.custTab==='members'&&b&&!window._hubRender)b.innerHTML=`<div class="hub-card" role="status"><strong class="hub-name">${t('mbErr')}</strong><button type="button" class="btn-primary hub-wide" data-on-click="${_on('_hubLoadRetry')}">${t('mbRetry')}</button></div>`;
   };
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 function _hubLoadRetry(){S._hubLoading=false;const b=document.getElementById('hub-body');if(b)b.innerHTML='';_hubLoad();}
 // Share a badge, a title or a finished challenge as a picture (new features build F12, 2026-11-13). The pop-up, its words
@@ -30539,7 +30580,7 @@ function _shrLoad(job){
   const s=document.createElement('script');s.src='/badge-share.js?v='+SHR_V;
   s.onload=()=>{S._shrLoading=false;if(S._shr&&window._shrRender)window._shrRender();};
   s.onerror=()=>{S._shrLoading=false;s.remove();S._shr=null;_errNote(t('mbErr'),1);}; // not fetched (offline): said, and the next tap asks again
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 function _shrBadge(i){_shrLoad({kind:'badge',i});}
 function _shrTitle(){const a=S._ttMine,id=a&&_ttShownId(a);if(id)_shrLoad({kind:'title',id});}
@@ -30848,7 +30889,7 @@ function _lapLoad(){
   const s=document.createElement('script');s.src='/lap-page.js?v='+LAP_V;
   s.onload=()=>{S._lapLoading=false;if(window._lapOpen)window._lapOpen();};
   s.onerror=()=>{S._lapLoading=false;s.remove();window.addEventListener('online',_lapLoad,{once:true});setTimeout(()=>{if(!window._lapOpen)_lapLoad();},15000);};
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 // Stats: one card per challenge running today - its name, a bar and the rider's own laps against the target (circuit_mine;
 // asked when Stats draws and again after five minutes). Shown at no laps too. A database from before the challenge, or
@@ -40462,7 +40503,7 @@ function _rsxmLoad(){
     const s=document.createElement('script');s.src='/staff-results.js?v='+RSXM_V;
     s.onload=()=>{S._rsxmLoading=null;res(!!window._rsxmOpen);};
     s.onerror=()=>{S._rsxmLoading=null;s.remove();res(false);};
-    document.head.appendChild(s);
+    _mAdd(s);
   }));
 }
 function _rsxRetry(){S._rsxmFail=false;renderResults();}
@@ -45642,7 +45683,7 @@ function _cochOpen(){
   s.onload=()=>{S._cochLoading=false;if(window._cochRender)window._cochRender();};
   s.onerror=()=>{S._cochLoading=false;s.remove();const b=document.getElementById('acc-co-host');
     if(b&&!window._cochRender)b.innerHTML=`<div class="form-section acc-pg-card" role="status"><strong>${t('mbErr')}</strong><button type="button" class="btn-primary acc-save" data-on-click="${_on('_cochOpen')}">${t('mbRetry')}</button></div>`;};
-  document.head.appendChild(s);
+  _mAdd(s);
 }
 function _accBtHtml(cust){
   if(!cust||!cust.id||!cust.session_token)return'';
@@ -71515,10 +71556,26 @@ async function rejectEntry(id){
 // A waitlist promotion used to reach the rider only if a staffer noticed a 25-second
 // banner and opened WhatsApp. This tells the rider's own device directly.
 //
-// VAPID_PUBLIC_KEY is a build/runtime setting, not a secret — it is the half the browser
-// is meant to see. Until it is set, every function here is a no-op and the toggle hides
-// itself, exactly like the Brevo confirmation emails.
-const VAPID_PUBLIC_KEY=''; // set to the public VAPID key to switch notifications on
+// VAPID_PUBLIC_KEY is not a secret - it is the half the browser is meant to see. The server gives it (functions/api/push-key.js,
+// 25 December 2026) once the owner has put the keys among the Cloudflare variables; until then it stays empty, every function
+// here is a no-op and the toggle hides itself. Asked for a signed-in rider only, and the browser keeps the answer, so it is
+// not a request per visit. A staff page never asks: the database sends "You have a seat" and the offers itself, in the
+// rider's language, so the pushNotify calls of the desk stay quiet.
+let VAPID_PUBLIC_KEY='';
+let _pushKeyP=null;
+function _pushKeyLoad(){
+  if(VAPID_PUBLIC_KEY||_pushKeyP||S.view==='staff'||!('serviceWorker' in navigator))return;
+  _pushKeyP=fetch('/api/push-key').then(r=>r.status===200?r.json():null).then(d=>{
+    if(!d||!/^[A-Za-z0-9_-]{87}$/.test(String(d.key||'')))return;
+    VAPID_PUBLIC_KEY=d.key;
+    const c=S.loggedIn||getSession();if(!c)return;
+    _pushCheck(c);
+    if(document.getElementById('bk-rm')&&!_pushIosTab())_ppLoad(c);
+    const pg=document.querySelector('#tab-account [data-acc-pg="notifications"]');
+    if(pg&&!document.getElementById('acc-push'))pg.insertAdjacentHTML('beforeend',_ppHostHtml(c)); // Account was drawn before the answer
+    _rmPaint();
+  }).catch(()=>{_pushKeyP=null;}); // no signal: the next ask tries again
+}
 function pushSupported(){
   return !!VAPID_PUBLIC_KEY
     &&typeof navigator!=='undefined'&&'serviceWorker' in navigator
@@ -71774,7 +71831,8 @@ function _pushIosClose(){
 // missing or moved subscription is made again and registered (pushSubscribe, silent; registering also tells the server
 // the address is alive); permission taken back in the browser's settings, the server forgets this browser.
 async function _pushCheck(cust){
-  if(!VAPID_PUBLIC_KEY||!cust||!cust.session_token)return;
+  if(!cust||!cust.session_token)return;
+  if(!VAPID_PUBLIC_KEY){_pushKeyLoad();return;}
   const m=_pushMark();
   if(!m||m.id!==cust.id||!pushSupported())return;
   if(S._pcFor===cust.id&&Date.now()-(S._pcAt||0)<18e5)return;
@@ -109299,7 +109357,13 @@ if('serviceWorker' in navigator){
   // never navigates: it ran the build of the morning it was opened until someone reloaded it.
   // Once an hour, while the tab is on screen, it asks; the update then flows through the
   // shell-updated message below like any other.
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('/service-worker.js').then(reg=>{try{setInterval(()=>{if(!document.hidden)reg.update().catch(()=>{});},60*60*1000);}catch(e){}}).catch(e=>console.warn('SW registration failed:',e));});
+  // And when the page comes back on screen (25 December 2026), at most once in five minutes: an installed app that is only
+  // ever sent to the background and brought back never navigates either.
+  let _swAskAt=Date.now();
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('/service-worker.js').then(reg=>{
+    const ask=()=>{if(document.hidden||navigator.onLine===false)return;_swAskAt=Date.now();reg.update().catch(()=>{});};
+    try{setInterval(ask,60*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-_swAskAt>=5*60*1000)ask();});}catch(e){}
+  }).catch(e=>console.warn('SW registration failed:',e));});
   // Self-updating shell: the SW messages us when a NEW deploy replaced the cached index.html.
   // If the page just opened and the user hasn't touched anything, reload silently so they run
   // the fresh build (stale builds caused 'Connection error' signups after fixes shipped).
@@ -109320,6 +109384,9 @@ if('serviceWorker' in navigator){
     b.querySelector('button').onclick=_updReload;
     document.body.appendChild(b);
   };
+  // The build this page is (its mark, written by scripts/build-html.mjs from every file that ships). A word about that same
+  // build is no news: after a release the worker may finish its download after the page has already reloaded into it.
+  const _swMark=(document.querySelector('meta[name="mm-build"]')||{}).content||'';
   const _swMsg=ev=>{
     // The push service rotated our subscription: re-register it under the new endpoint.
     if(ev.data&&ev.data.type==='push-resubscribe'){pushSubscribe(true).catch(()=>{});return;}
@@ -109327,6 +109394,7 @@ if('serviceWorker' in navigator){
     // page, and this page must stop writing to the database being copied - reload into it.
     if(ev.data&&ev.data.type==='mm-hold'){location.reload();return;}
     if(!ev.data||ev.data.type!=='shell-updated')return;
+    if(ev.data.mark&&ev.data.mark===_swMark)return;
     if(_justReloaded&&Date.now()-_swBootAt<15000)return; // the SW echoing the deploy we just reloaded for (no loops); later deploys still surface
     if(Date.now()-_swBootAt<8000&&!_userTouched){_updReload();return;}
     // Mid-session: never yank the page away, but don't let the stale build linger either —
@@ -109341,7 +109409,10 @@ if('serviceWorker' in navigator){
   // browser's own word for it. A first install changes the controller as well (none -> the worker,
   // clients.claim), which is no update: only a page that already had a worker counts it.
   let _swHadCtl=!!navigator.serviceWorker.controller;
-  try{navigator.serviceWorker.addEventListener('controllerchange',()=>{if(_swHadCtl)_swMsg({data:{type:'shell-updated'}});_swHadCtl=true;});}catch(e){}
+  try{navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    // It is asked which build it is: its answer is a shell-updated with the mark. No worker to ask: taken as an update.
+    if(_swHadCtl){const c=navigator.serviceWorker.controller;if(c)c.postMessage({type:'mark'});else _swMsg({data:{type:'shell-updated'}});}
+    _swHadCtl=true;});}catch(e){}
   // The worker's mm-hold message misses the page the navigation itself opens (it is not yet a
   // client the worker can reach when the refresh meets the hold), but the mark it keeps does not:
   // a page it served reads the mark at load and a moment later, and reloads into the hold page.

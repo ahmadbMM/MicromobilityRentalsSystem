@@ -50,8 +50,10 @@ test.describe('@customer:offline a ticket with no signal', () => {
         ])));
         await page.goto(site.url, { waitUntil: 'load' });
         await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
-        // The older cache makes this an update, so the worker tells the page and it reloads itself in the first
-        // seconds (fix5-sw-update): the read is retried until the page holds still.
+        // The older cache makes this an update, but the page is the new build already (its mark, 25 December 2026), so it
+        // no longer reloads itself: the next visit is the first one the worker sees, and it stores the page's own face then.
+        await expect.poll(() => page.evaluate(() => caches.keys()), { timeout: 10000 }).not.toContain('mmcq-oldversion0');
+        await page.goto(site.url, { waitUntil: 'load' });
         const read = () => page.evaluate(async () => {
           const keys = await caches.keys();
           const name = keys.find((k) => k.startsWith('mmcq-') && k !== 'mmcq-oldversion0') || '';

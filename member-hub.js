@@ -1517,7 +1517,7 @@ function _akLoad() {
   const s = document.createElement('script'); s.src = '/member-ask.js' + (v ? '?v=' + v : '');
   s.onload = () => { S._akLoading = false; if (S.custTab === 'members' && S._hubView === 'ask') _hubRender(); };
   s.onerror = () => { S._akLoading = false; S._akLoadErr = true; s.remove(); if (S.custTab === 'members' && S._hubView === 'ask') _hubRender(); };
-  document.head.appendChild(s);
+  if (window._mAdd) window._mAdd(s); else document.head.appendChild(s); // with the reader's words (app.src.html, 25 December 2026)
 }
 function _akLoadRetry() { S._akLoadErr = false; _akLoad(); _hubRender(); }
 function _akShellHtml() {

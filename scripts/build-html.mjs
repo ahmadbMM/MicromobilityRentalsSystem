@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { FILES as DIST_FILES, DIRS as DIST_DIRS } from './assemble-dist.mjs';
 import { minify as terserMinify } from 'terser';
 import CleanCSS from 'clean-css';
+import { lazyModules, shipModule } from './cut-words.mjs';
 import {
   splitStaff, freeNames, resolveIncludes, mainScript, staffOnlyLangKeys, partLangKeys, customerCss, gateHover, splitSections,
   RIDER_PARTS, riderLoader, riderEntries, riderSkinCss, riderPartLangKeys,
@@ -207,6 +208,22 @@ src = src.replace("const HP_V=''", `const HP_V='${createHash('sha256').update(aw
 // Account > Company challenge's own file (new features build F26), stamped the way the Community page's is.
 if (!src.includes("const COCH_V=''")) throw new Error('build: COCH_V placeholder missing');
 src = src.replace("const COCH_V=''", `const COCH_V='${createHash('sha256').update(await readFile(new URL('../company-challenge.js', import.meta.url))).digest('hex').slice(0, 10)}'`);
+
+// The hand-written modules ship with their English alone and each other language in a file of its own (scripts/cut-words.mjs,
+// 25 December 2026). The page asks for both by one hash of what ships, so it takes the place of the hashes of the sources
+// stamped above; M_WORDS names the modules that have words to fetch.
+{
+  const withWords = [];
+  for (const m of lazyModules(raw)) {
+    const at = new RegExp(`const ${m.v}='[a-f0-9]{10}'`);
+    if (!at.test(src)) throw new Error(`build: ${m.v} was not stamped, so /${m.file} has no hash to replace`);
+    const ship = await shipModule(m.name, await readFile(new URL(`../${m.file}`, import.meta.url), 'utf8'));
+    src = src.replace(at, `const ${m.v}='${ship.hash}'`);
+    if (ship.rows) withWords.push(m.name);
+  }
+  if (!src.includes('const M_WORDS=[]')) throw new Error('build: M_WORDS placeholder missing');
+  src = src.replace('const M_WORDS=[]', `const M_WORDS=${JSON.stringify(withWords)}`);
+}
 
 // The print windows' stylesheets (report.css for every report _openReport writes, receipt.css for
 // the till's receipt) are linked from windows written into about:blank, which run under the page's
@@ -560,8 +577,8 @@ if (/fonts\/fonts\.css(?!\?v=[a-f0-9]{10}["'])/.test(out)) throw new Error('buil
 // was then bumped by hand; it is its content hash now, above) and phone-rules.json all sat outside it, and a new version of any of them
 // alone stayed stale for good. So the name now covers every file the site ships (the same
 // FILES/DIRS assemble-dist.mjs copies), less the ones that cannot go stale in that cache:
-//   index.html      - rewritten by THIS build further down, and stale-while-revalidate with an
-//                     etag check on every navigation anyway (hashing it would read the previous
+//   index.html      - rewritten by THIS build further down, and stale-while-revalidate with a
+//                     check of its mark on every navigation anyway (hashing it would read the previous
 //                     build's bytes and rotate one build late). The page as THIS build makes it is
 //                     hashed in below instead, from memory (2026-10-05).
 //   service-worker.js, _headers, _redirects - never served from the cache
@@ -580,9 +597,9 @@ const swBefore = sw;
 // The staff half rides in the shell on staff hosts (service-worker.js, STAFF_JS) under its own
 // hash, stamped here before the precache list is checked below.
 if (!/const RIDER_PARTS = \[[^\]]*\];/.test(sw)) throw new Error('build: service-worker.js has no const RIDER_PARTS = [...] to stamp');
-if (!/'\.\/lang\/ar\.json\?v=[A-Za-z0-9_]+'/.test(sw)) throw new Error("build: service-worker.js has no './lang/ar.json?v=' in its shell list to stamp");
+if (!/^const LANG_V = \{[^}]*\};$/m.test(sw)) throw new Error('build: service-worker.js has no const LANG_V = {...} to stamp');
 sw = sw.replace(/const RIDER_PARTS = \[[^\]]*\];/, `const RIDER_PARTS = ${JSON.stringify(Object.entries(riderPartsV).flatMap(([n, v]) => [v[0] ? `./rider-parts/${n}.js?v=${v[0]}` : '', v[1] ? `./rider-parts/${n}.css?v=${v[1]}` : '']).filter(Boolean))};`)
-  .replace(/lang\/ar\.json\?v=[A-Za-z0-9_]+/g, `lang/ar.json?v=${packHash.ar}`); // the Arabic pack rides in the shell (2026-12-08)
+  .replace(/^const LANG_V = \{[^}]*\};$/m, `const LANG_V = ${packMap};`); // a phone keeps the words of the language it reads (2026-12-25)
 sw = sw.replace(/const STAFF_PARTS = \[[^\]]*\];/, `const STAFF_PARTS = ${JSON.stringify(Object.keys(staffPartsV).map((n) => `./staff-parts/${n}.js?v=${staffPartsV[n]}`))};`)
   .replace(/staff\.js\?v=[A-Za-z0-9_]+/g, `staff.js?v=${staffHash}`)
   .replace(/app\.js\?v=[A-Za-z0-9_]+/g, `app.js?v=${appHash}`)
@@ -671,6 +688,12 @@ sw = sw
 if (!/const CACHE = 'mmcq-/.test(sw)) throw new Error('build: could not rewrite the SW cache name');
 if (!sw.includes(`const LIVE_CUSTOMER_HOST = self.location.hostname === '${new URL(origin).hostname}';`)) throw new Error('build: could not stamp the live host into service-worker.js');
 if (sw !== swBefore) await put(swUrl, sw);
+// The same hash is the page's mark (25 December 2026): <meta name="mm-build">. The worker compares the mark of the page it
+// has with the one it fetched, and the page the mark in the worker's message with its own; Cloudflare sends the page with
+// no ETag, so every return visit was taken for a new deploy. `out` went into the hash with the placeholder still in it.
+if (out.split('__MM_BUILD__').length !== 2) throw new Error('build: the page must carry <meta name="mm-build" content="__MM_BUILD__"> once');
+out = out.replace('__MM_BUILD__', shellHash);
+if (!out.includes(`<meta name="mm-build" content="${shellHash}">`)) throw new Error('build: the build mark is not written as service-worker.js reads it (markOf)');
 
 // ── Public origin, from one place ────────────────────────────────────────────
 // The pages.dev host used to be typed into the canonical link, the OG/Twitter images, the

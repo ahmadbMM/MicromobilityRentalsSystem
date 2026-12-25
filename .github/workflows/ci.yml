@@ -76,6 +76,12 @@ jobs:
           name: dist
           path: dist
           retention-days: 3
+      # The check the deploy job runs on the live site; beside dist/, never in it.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: check-live
+          path: scripts/check-live.mjs
+          retention-days: 3
 
   test:
     runs-on: ubuntu-latest
@@ -163,6 +169,11 @@ jobs:
         with:
           name: dist
           path: dist
+      - if: steps.secrets.outputs.present == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: check-live
+          path: ${{ runner.temp }}/tools
       - if: steps.secrets.outputs.present == 'true'
         uses: actions/setup-node@v7
         with:
@@ -277,7 +288,7 @@ jobs:
               "$base/api/log-error") || true
             body=$(head -c 200 "$probe" 2>/dev/null || true)
             echo "attempt $attempt: $base/api/log-error -> $code $body"
-            if printf '%s' "$body" | grep -q '"ok":'; then echo "Pages Functions are live."; exit 0; fi
+            if printf '%s' "$body" | grep -q '"ok":'; then echo "Pages Functions are live."; up=1; break; fi
             case "$code" in
               405) echo "405 = the static file server answered; Functions are not live yet." ;;
               000) echo "no answer (timeout / DNS / TLS)." ;;
@@ -285,7 +296,19 @@ jobs:
             esac
             [ "$attempt" = 8 ] || sleep 15
           done
-          echo "::error::no Pages Function answered after 8 attempts (last status: $code)"
+          if [ "${up:-}" != 1 ]; then
+            echo "::error::no Pages Function answered after 8 attempts (last status: $code)"
+            exit 1
+          fi
+          # The build's mark (2026-12-25): a phone learns of a release by it, so the page and the worker that answer must carry
+          # the one that was built; and app.js, app.css and staff.js, which a Function hands out packed, must unpack to the
+          # built files. scripts/check-live.mjs, handed over by the build job, as this one holds no checkout.
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if node "$RUNNER_TEMP/tools/check-live.mjs" "$base" dist; then echo "The site serves this build."; exit 0; fi
+            echo "attempt $attempt: not this build's yet (above)"
+            [ "$attempt" = 8 ] || sleep 15
+          done
+          echo "::error::the site does not serve this build"
           exit 1
 
   # The staging copy of the booking and staff app (2026-11-10, STAGING.md section 2): after main has deployed, the same

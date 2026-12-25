@@ -39,15 +39,15 @@ are none.
 Public key (not a secret, it ships in the bundle):
 `BCWHRc5qLL-3AMO2DDbTo2ftJxKDOBhleOaNW0fzaPfUV4TW4CKTlzWYw1mv_2kQxl10qqR6xTE6ak06DQqNgBQ`
 
-1. Cloudflare Pages → Settings → Environment variables:
+1. Cloudflare Pages → Settings → Environment variables (Production):
    - `VAPID_PUBLIC_KEY` — the public key above
-   - `VAPID_PRIVATE_KEY` — from the scratchpad file
-   - `VAPID_SUBJECT` — `mailto:info@micromobility.sa`
-   - `SUPABASE_SERVICE_KEY` — service-role key (`push_subscriptions` is not anon-readable)
-2. Then ask me to set `VAPID_PUBLIC_KEY` in `app.src.html` and rebuild — one line. It is left
-   EMPTY on purpose until the server half is in place: setting it first shows riders a
-   subscribe toggle whose notifications would silently never arrive, which is worse than no
-   toggle at all.
+   - `VAPID_PRIVATE_KEY` — from the scratchpad file (encrypted)
+   - `SUPABASE_SERVICE_KEY` — service-role key (encrypted; `push_subscriptions` is not anon-readable)
+   - `VAPID_SUBJECT` is optional: `mailto:info@micromobility.sa` is used without it.
+2. Deploy once (a variable reaches the site with its next deploy). Nothing in the code changes: since 25 December 2026 the
+   page asks `/api/push-key`, which gives the public key only when all three values are there and the two keys belong
+   together (204 otherwise, and nothing about notifications shows). A browser keeps "off" for an hour. Take one value away
+   and deploy to switch them off again (a browser keeps "on" for a day; nothing is sent meanwhile).
 3. Send one real notification to a test account before relying on it. The encryption is checked
    against the RFC 8291 vector in `tests/push.spec.ts`, but nothing has gone through a live
    push service yet.

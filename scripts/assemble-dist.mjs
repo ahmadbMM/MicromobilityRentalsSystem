@@ -7,9 +7,9 @@
 // NOT copied, so the deployed artifact can't leak them even without the middleware.
 import { rm, mkdir, copyFile, cp, access, readFile, writeFile } from 'node:fs/promises';
 import CleanCSS from 'clean-css';
-import { minify as terserMinify } from 'terser';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, brotliCompressSync, constants as zc } from 'node:zlib';
 import { gateHover } from './split-staff.mjs';
+import { shipModule, wordsPath } from './cut-words.mjs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,7 +46,8 @@ const BUILT_JS = new Set(['app.js', 'staff.js', 'service-worker.js']);
 // The hand-written modules' summed gzip size, minified (2026-12-22: 316.5 KB locally, so 322).
 // 322 -> 332 (2026-12-25): the full review's fixes in the modules themselves (My results, Members, Ask, the staff Results
 // screen, the boards) came after the first figure: CI reads 328.9 KB. The same files went out as written until now, 401 KB.
-const SIDE_BUDGET_KB = 332;
+// 332 -> 195 (2026-12-25): the modules ship with their English alone (scripts/cut-words.mjs): 173.7 KB.
+const SIDE_BUDGET_KB = 195;
 export const DIRS = ['functions', 'staff', 'staff-parts', 'rider-parts', 'vendor', 'splash', 'fonts', 'lang', 'assets', 'cities']; // staff-parts: the staff half's sections, written by build-html; rider-parts: the one-off events' steps and skins, the same way (2026-12-08)
 
 // Which requests run functions/_middleware.js (2026-10-05). With no _routes.json every request did:
@@ -61,6 +62,9 @@ export const DIRS = ['functions', 'staff', 'staff-parts', 'rider-parts', 'vendor
 // service-worker.js too (2026-11-09): on a former address (site.config.json formerOrigins) the
 // middleware answers it with the worker that retires the old one; on the site's own it passes it on.
 const ROUTES_KEEP_FILES = new Set(['index.html', '404.html', '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'service-worker.js']);
+// The files the middleware serves packed (25 December 2026), so they do run it: each load of one that is not on the phone
+// yet is a Function call. The same names are in PACKED in functions/_middleware.js (tests/xp25-platform.spec.ts holds them together).
+export const PACKED = ['app.js', 'app.css', 'staff.js'];
 const ROUTES_KEEP_DIRS = new Set(['functions', 'staff']);
 export function routesJson() {
   return {
@@ -69,7 +73,7 @@ export function routesJson() {
     include: ['/*'],
     exclude: [
       ...DIRS.filter((d) => !ROUTES_KEEP_DIRS.has(d)).map((d) => `/${d}/*`),
-      ...FILES.filter((f) => !ROUTES_KEEP_FILES.has(f)).map((f) => `/${f}`),
+      ...FILES.filter((f) => !ROUTES_KEEP_FILES.has(f) && !PACKED.includes(f)).map((f) => `/${f}`),
     ],
   };
 }
@@ -97,15 +101,17 @@ async function main() {
   // The hand-written lazy modules (member-hub.js, rider-results.js, ...) ship minified too (full review 2026-12-22: they
   // went out as written, comments and all, 1.2 MB, with no size gate). The options build-html gives app.js and staff.js:
   // no compress, no top-level renames (they are classic scripts sharing the page's globals and its _on('fn') names).
-  // Their ?v= hashes are of the sources, as styles.css's is. Their summed gzip size has its own budget,
+  // Each keeps its English and its other languages go to lang/m-<module>-<code>.js (scripts/cut-words.mjs, 25 December 2026);
+  // the ?v= hash build-html stamped is of exactly this. Their summed gzip size, without those files, has its own budget,
   // SIDE_BUDGET_KB (SIZE_BUDGET_SIDE_KB in the environment moves it): raise it deliberately and say why in the commit.
   let sideIn = 0, sideOut = 0, sideGz = 0;
+  const words = [];
   for (const f of FILES.filter((x) => x.endsWith('.js') && !BUILT_JS.has(x))) {
     const code = await readFile(join(root, f), 'utf8');
-    const min = await terserMinify(code, { compress: false, mangle: { toplevel: false }, format: { comments: false } });
-    if (!min.code) throw new Error(`assemble-dist: ${f} did not minify`);
-    await writeFile(join(dist, f), min.code);
-    sideIn += Buffer.byteLength(code); sideOut += Buffer.byteLength(min.code); sideGz += gzipSync(min.code).length;
+    const ship = await shipModule(f.slice(0, -3), code);
+    await writeFile(join(dist, f), ship.code);
+    for (const [l, text] of Object.entries(ship.files)) words.push([wordsPath(f.slice(0, -3), l), text]);
+    sideIn += Buffer.byteLength(code); sideOut += Buffer.byteLength(ship.code); sideGz += gzipSync(ship.code).length;
   }
   const sideKb = sideGz / 1024, sideLimit = Number(process.env.SIZE_BUDGET_SIDE_KB || SIDE_BUDGET_KB);
   console.log(`assemble-dist: hand-written modules ${sideIn} -> ${sideOut} bytes, ${sideKb.toFixed(1)} KB gzipped (budget ${sideLimit} KB)`);
@@ -118,6 +124,16 @@ async function main() {
     // No dotfile (.DS_Store, an editor's swap file): these directories skip the middleware now
     // (_routes.json below), and it was the middleware that refused hidden files (2026-10-05).
     await cp(src, join(dist, d), { recursive: true, filter: (p) => !basename(p).startsWith('.') });
+  }
+  for (const [rel, text] of words) await writeFile(join(dist, rel), text); // after the copy of lang/
+  console.log(`assemble-dist: ${words.length} files of words for the modules (lang/m-*)`);
+  // Tightly packed copies of the three big files, which functions/_middleware.js hands to a browser that reads brotli.
+  // Written here and not in the repo: dist/ is made once per release, so no two machines need to agree on the bytes.
+  for (const f of PACKED) {
+    const raw = await readFile(join(dist, f));
+    const br = brotliCompressSync(raw, { params: { [zc.BROTLI_PARAM_QUALITY]: 11, [zc.BROTLI_PARAM_LGWIN]: 22, [zc.BROTLI_PARAM_SIZE_HINT]: raw.length } });
+    await writeFile(join(dist, `${f}.br`), br);
+    console.log(`assemble-dist: ${f} ${raw.length} -> ${br.length} bytes packed (gzip ${gzipSync(raw).length})`);
   }
   if (!(await exists(join(dist, 'functions', '_middleware.js')))) throw new Error('assemble-dist: functions/_middleware.js missing from dist/');
   // dist/ only: a root served as it is keeps the middleware on every request.
