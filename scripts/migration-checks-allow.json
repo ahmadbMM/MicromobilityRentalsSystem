@@ -1,0 +1,19 @@
+{
+  "about": "Deliberate exceptions for scripts/check-function-attributes.mjs (invoker) and scripts/check-migrations.mjs (token): the function and why.",
+  "invoker": {
+    "_pay_online_guard": "20261209235000: runs as the caller on purpose, so that a direct write through the API is seen as anon or authenticated"
+  },
+  "token": {
+    "customer_token_ok": "the check itself",
+    "community_fix_get": "p_token is one application's own link, matched against its row",
+    "community_fix_submit": "p_token is one application's own link, matched against its row",
+    "learn_fix_get": "p_token is one learn-to-ride sign-up's own link, matched against its row",
+    "learn_fix_submit": "p_token is one learn-to-ride sign-up's own link, matched against its row",
+    "vendor_logout": "deletes the sign-in the token names, nothing else",
+    "customer_claim_get": "p_token is the place's own claim link, matched against its row",
+    "customer_claim_spot": "p_token is the place's own claim link, matched against its row",
+    "store_quote_get": "p_token is one quote's own link, matched against its row",
+    "screen_feed": "p_token is the paired TV's own, matched against its row",
+    "customer_set_kt_trans": "always refuses since 20261202230000"
+  }
+}

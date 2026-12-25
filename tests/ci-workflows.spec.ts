@@ -101,3 +101,38 @@ esac`);
     expect(() => shiftFor('soon', 0)).toThrow('NIGHTLY_CLOCK');
   });
 });
+
+type Ev = { name: string; file: string; kind: string };
+test.describe('@build the migration checks', () => {
+  test.beforeEach(() => { test.skip(test.info().project.name !== 'chromium', 'no browser in it'); });
+  const load = async () => ({
+    ...await import('../scripts/sql-functions.mjs' as string) as { functionEvents(files: string[], read: (f: string) => string): Ev[] },
+    ...await import('../scripts/check-function-attributes.mjs' as string) as { attributeProblems(e: Ev[], allow?: object): { bad: string[]; count: number } },
+    ...await import('../scripts/check-migrations.mjs' as string) as { nameProblems(f: string[]): string[]; orderProblems(f: string[], main: string[], read: (f: string) => string): string[]; tokenProblems(e: Ev[], allow?: object): string[] },
+  });
+  const DEF = `create or replace function public.book(p_id text, p_token text default null) returns text language plpgsql security definer set search_path = public as $$ begin if not _cust_token_ok(p_id, p_token) then raise exception 'x; y'; end if; end $$;\nrevoke all on function public.book(text, text) from public;`;
+
+  test('a rebuilt function that lost its attributes is refused, and one that kept them passes', async () => {
+    const m = await load();
+    const run = (...sql: string[]) => { const files = sql.map((_, i) => `f${i}.sql`); return m.functionEvents(files, (f) => sql[Number(f[1])]); };
+    const bad = (...sql: string[]) => m.attributeProblems(run(...sql)).bad;
+    expect(bad(DEF, DEF)).toEqual([]);
+    expect(bad(DEF, 'CREATE OR REPLACE FUNCTION book(p_id text) RETURNS text LANGUAGE sql AS $_$ select 1 $_$;')[0]).toContain('without SECURITY DEFINER');
+    expect(bad(DEF, `create or replace function public.book(p_id text) returns text language sql as $$ select 1 $$ security definer;`)[0]).toContain('no "set search_path"');
+    expect(bad(DEF, 'drop function public.book(text, text);' + DEF.split('\n')[0])[0]).toContain('does not revoke that');
+    // put back in a line of its own, and a definition that is only a comment or a text
+    expect(bad(DEF, 'create or replace function book(p_id text) returns text language sql as $$ select 1 $$; alter function public.book(text) security definer set search_path = public;')).toEqual([]);
+    expect(bad(DEF, "-- create or replace function book() returns int language sql as 'x';\nselect 'create or replace function book() returns int';")).toEqual([]);
+  });
+
+  test('a token nobody checks, a number twice, a file numbered before the newest on main', async () => {
+    const m = await load();
+    const token = (sql: string) => m.tokenProblems(m.functionEvents(['a.sql'], () => sql));
+    expect(token(DEF + 'create function mine(p_id text, p_token text) returns text language sql as $$ select book(p_id, p_token) $$;')).toEqual([]);
+    expect(token('create function mine(p_id text, p_token text) returns text language sql as $$ select name from customers where id = p_id $$;')[0]).toContain('never checks it');
+    expect(m.nameProblems(['20270101000000_a.sql', '20270101000000_b.sql', '2027_c.sql'])).toHaveLength(2);
+    const order = (text: string) => m.orderProblems(['20270101000000_a.sql', '20270103000000_c.sql', '20270102000000_b.sql'], ['20270101000000_a.sql', '20270103000000_c.sql'], () => text);
+    expect(order('begin;')[0]).toContain('main already has 20270103000000_c.sql');
+    expect(order('-- number below main: applied on both databases already\nbegin;')).toEqual([]);
+  });
+});

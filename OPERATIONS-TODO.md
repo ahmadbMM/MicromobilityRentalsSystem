@@ -61,8 +61,8 @@ Note: `micromobility.sa` currently resolves to an unrelated store, so the DNS ha
 before the domain is attached.
 
 ## 4. Supabase migration baseline (one-time)
-Follow `supabase/migrations/README.md`: install the CLI, link the prod project, run the
-baseline dump, commit it. From then on every schema change is a migration file.
+Run `scripts/db-baseline.sh` once against production (`supabase/migrations/README.md` has the line), read the diff and commit
+`supabase/baseline/`. It only reads. The replay job in `.github/workflows/database.yml` starts working by itself then.
 
 ## 5. Uptime monitoring (10 min, free)
 Add an UptimeRobot (or Cloudflare Health Check) HTTPS monitor on the live URL with a
@@ -79,11 +79,32 @@ Optional: Settings > Secrets and variables > Actions > New repository secret `DI
 broken deploy, a red night and an outage are posted there. Without it they show in the Actions tab only.
 
 ## 6. Supabase hygiene (quarterly)
-- Run the dashboard Advisors (security + performance) and fix findings.
-- Consider enabling PITR once revenue justifies it (don't wait for a phase gate).
+- Advisors: set the repository secret `STAGING_DB_URL` (the staging project's Session pooler address with a login of its own,
+  see 6b's SQL without `bypassrls`), and `database.yml` runs them after every migration push and each Sunday. Until then, the
+  dashboard's Advisors page by hand.
 - Rotate the anon key if it ever leaks in a paste/screenshot; it's public by design
   but rotation invalidates scrapers' cached copies.
 - Auth → enable leaked-password protection; consider MFA for staff accounts.
+
+## 6b. Backups of the production database (30 min, once)
+Built and off: `.github/workflows/backup.yml` makes one encrypted copy a night once these are set. The copies are personal data:
+they live in a private bucket only, encrypted for a key that is not on GitHub.
+1. Decide on point-in-time recovery (Supabase > Database > Backups > Point in Time; it is a paid add-on) and write the answer
+   here: PITR is ______ (decided on ______). What the plan keeps by itself is on the same page.
+2. A key: `brew install age && age-keygen -o mm-backup-key.txt`. The file goes in the password manager and nowhere else: without
+   it no backup can be read. Its "public key" line is `BACKUP_AGE_RECIPIENT`.
+3. A private bucket: Cloudflare > R2 > Create bucket `mm-db-backups`, no public access; Settings > Object lifecycle rules >
+   delete after 35 days; Manage R2 API Tokens > a token with Object Read & Write on this bucket alone.
+4. A login that only reads, in production's SQL editor (choose the password, keep it out of any file):
+   `create role backup_reader login bypassrls password '...'; grant pg_read_all_data to backup_reader;`
+5. GitHub > Settings > Secrets and variables > Actions, six repository secrets: `BACKUP_DB_URL` (the Session pooler address with
+   `backup_reader.<project ref>` as the user), `BACKUP_AGE_RECIPIENT`, `BACKUP_S3_ENDPOINT`
+   (`https://<account id>.r2.cloudflarestorage.com`), `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY_ID`, `BACKUP_S3_SECRET`.
+6. Actions > Backup > Run workflow: green, and the file is in the bucket.
+7. The drill, now and twice a year: a new empty Supabase project (or a local Postgres 17), then
+   `scripts/db-restore.sh <file> mm-backup-key.txt <its address>`; compare the row counts, write the date and the minutes here:
+   last drill ______, ______ minutes. Delete the project afterwards.
+Pictures and transfer proofs (Supabase Storage) are not in the copy.
 
 ## 7. Accessibility backlog
 CI now prints axe-core findings for the landing page (EN and AR/RTL) in the test job

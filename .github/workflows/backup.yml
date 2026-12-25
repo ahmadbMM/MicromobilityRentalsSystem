@@ -1,0 +1,54 @@
+# Every night: one encrypted copy of the production database in private storage (scripts/db-backup.sh). Off, and green, until
+# the owner has set the secrets below (OPERATIONS-TODO.md, section 6b). The copy is never an artifact and never a file of this
+# repository, which is public; it is encrypted for a key GitHub does not have, and the log holds its name and size alone.
+name: Backup
+
+on:
+  schedule:
+    - cron: '23 0 * * *' # 03:23 Saudi time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - id: secrets
+        name: Is it set up?
+        run: |
+          echo "present=${{ secrets.BACKUP_DB_URL != '' && secrets.BACKUP_AGE_RECIPIENT != '' && secrets.BACKUP_S3_ENDPOINT != '' && secrets.BACKUP_S3_BUCKET != '' && secrets.BACKUP_S3_KEY_ID != '' && secrets.BACKUP_S3_SECRET != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.secrets.outputs.present != 'true'
+        name: Skip (not set up yet)
+        run: echo 'The BACKUP_ secrets are not all set, so there is no backup from here (OPERATIONS-TODO.md, section 6b).'
+      - if: steps.secrets.outputs.present == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.secrets.outputs.present == 'true'
+        name: pg_dump 17 and age
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          curl -sSfL --max-time 60 -o "$RUNNER_TEMP/age.tgz" https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  $RUNNER_TEMP/age.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/age.tgz" -C "$RUNNER_TEMP" --no-same-owner
+          echo "$RUNNER_TEMP/age" >> "$GITHUB_PATH"
+      - if: steps.secrets.outputs.present == 'true'
+        name: Copy, encrypt, store
+        env:
+          BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET }}
+        run: scripts/db-backup.sh
