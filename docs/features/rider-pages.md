@@ -827,3 +827,41 @@ be retired in favour of the website, so each fix is small and local. Spec: `test
   (no count, no Places row while open), `jcc-rider-cap`, `farm-night` (the plus disabled), `round-two-rider` (no number
   box), `still-coming` (one tap on every kind), `desk-note`, `lockers` (booth), `fix5-ra1-lang` (the description; the
   plural test runs on a staff device), `booked-mark` (Yoga), and `event-info`'s Close is the sheet's own button.
+
+## The rider round of 25 December 2026, part two (migrations 20261228110000 and 20261228120000)
+
+- **One shared read of the sessions (perf-egress-13).** `_sessSplit` asks two functions instead of `list_sessions`: `sessions_public`
+  (the nights every visitor may see, through `/api/pub`, 8 seconds at the edge) and `my_gated_sessions` (the ones behind a tag,
+  asked with the rider's token, straight from the database). Only what every visitor may see may ever join `RPCS` in
+  `functions/api/pub.js`. A page that just saved, one off the live address and a database without them use `list_sessions`.
+  `tests/web26-cache.spec.ts`.
+- **Slow taps (pwa-app-2).** `_slw*`: on a tenth of riders' phones and half of the staff devices, taps slower than 200 ms leave one
+  `error_log` line at most every 12 hours: the screen, the handler's name, the device's size. Never a person.
+- **Long work in turns (pwa-app-7), long lists (pwa-app-4).** `_sliced` builds the year of bookings in turns (`_yield`); the staff
+  lists drawn as boxes take `content-visibility:auto` (styles.css). A table's rows cannot.
+- **Background Sync (pwa-app-8).** `_bsync` keeps a copy of the signed-in rider's waiting bookings in IndexedDB (`mm-bsync`) and
+  registers `mm-outbox`; the worker's `sync` asks an open page to send (message `outbox-sync`, answered at once) and with none
+  open sends the copy itself, one `customer_create_booking` per party. The copy holds the sign-in, so `clearSession` deletes it.
+  Till sales and the desk's changes need a staff sign-in: they only wake an open page. Chromium only. `tests/web26-sync.spec.ts`.
+- **Country search (arabic-rtl-3).** `_cpkNorm` folds Arabic spellings with the desk search's `_dkXF`.
+- **Weeks in a row (engagement-7).** One rule everywhere, `_bdgRuns`: a week in which no session was held (`badge_weeks`) is not
+  there; it breaks nothing and adds nothing. No new line on any screen.
+- **The ride's photos (rental-industry-7).** Session links > Photos (`_albOpen`, edit right, the ride's day or later) keeps an https
+  address (`session_albums`, `staff_session_album`). Riders who rode see Photos on the past booking and after rating
+  (`customer_ride_albums`, `_albHtml`).
+- **Download my data (enh-rider-4).** Account, above Delete my account: `customer_my_export` (5 a day) as a JSON file. Named columns
+  only: no staff note, tag, other account or secret. A new column of a rider's is added there by hand.
+- **GPX as proof (rental-industry-9).** Add a distance takes a `.gpx`; the page fills the distance and day, the database reads the
+  file again (`_gpx_read`, `ride_distances.file_km`, `file_date`) and staff see both.
+- **Plan my Saturdays (sql08-4).** In a month's last 14 days `hub_plan` also answers `next`, the next month's Saturdays.
+- **Booking openings (engagement-6).** The Calendar pop-up's second switch (`calendar_opens_set`): the address then lists the moments
+  booking opens on rides this rider may book and has not (`_feed_openings`), two alarms each.
+- **The waiver on a companion's own phone (booking-ux-6).** Send ticket has Send the waiver (`_rktWv`): `/#wv=<48 hex>`, one rider, one
+  ride, until the day is over; a changed name or ride ends it. `_wvlOpen` draws it with no account; `waiver_accept` writes
+  `waiver_links`, never the booking: the booker's own acceptance is still what the booking stands on. Staff see "Waiver accepted"
+  in the check-in of a party (`staff_waiver_accepts`).
+- **Give my place (rental-industry-6).** Settings > Business > Give my place (`give_kinds`): NONE until an admin ticks a kind.
+  Then an unpaid booking for one has it in More (`_gvpOpen`): a mobile number, answered the same whether or not an account has it.
+  The other account sees the place on Bookings (`_gvpLook`) and in Updates, reads the waiver and takes it: `customer_take_place`
+  cancels the one and books the other in one transaction, so every booking rule is the receiver's. Never a paid booking, a party, a
+  tag's or an approval session, or one with a waitlist (`_give_ok`). `tests/web26-links.spec.ts`.
