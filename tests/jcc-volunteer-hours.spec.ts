@@ -43,4 +43,15 @@ test('volunteers get hours from Log hours; the close-out tick stays small', asyn
   await expect.poll(()=>night).not.toBeNull();
   expect(night).toEqual({p_session:'ra',p_rows:[{user_id:C,hours:2}]});
   expect(sent).toBeNull();
+  // a second entry for the same night minutes later is asked about and then logged; a typed note goes with it (full review 2026-12-25)
+  const asked:Record<string,unknown>[]=[]; await page.route('**/rest/v1/rpc/staff_crew_volunteer_hours', async r=>{const b=r.request().postDataJSON() as Record<string,unknown>;asked.push(b);await r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:JSON.stringify(b.p_again===true?{ok:true,n:1,failed:[]}:{ok:true,n:0,failed:[{user_id:C,error:'ALREADY_LOGGED'}]})});});
+  await expect(page.locator('#pt-hours')).toHaveValue('');
+  await page.evaluate(()=>(window as unknown as Record<string,(...a:unknown[])=>void>)._ptPickRide('ra'));
+  await page.fill('#pt-hours','1'); await page.fill('#pt-note','stayed late');
+  await page.locator('#tab-team .pt-log .btn-primary').click();
+  await expect(page.locator('#confirm-modal')).toContainText('Malek Khalifa already has hours on this session.');
+  await page.locator('#confirm-modal button', { hasText: 'Log as well' }).click();
+  await expect.poll(()=>asked.length).toBe(2);
+  expect(asked[1]).toEqual({p_session:'ra',p_rows:[{user_id:C,hours:1,note:'stayed late'}],p_again:true});
+  await expect(page.locator('#pt-hours')).toHaveValue(''); // logged: the form is emptied
 });

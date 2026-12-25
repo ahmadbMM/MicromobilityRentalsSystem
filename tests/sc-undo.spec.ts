@@ -81,6 +81,24 @@ test.describe('@staff:checkin sc undo', () => {
     await expect.poll(() => patches.some((p) => p.body.paid === true && p.body.pay_method === 'card' && /eq\.active/.test(p.url))).toBe(true);
   });
 
+  test('F08 the redo by an account that may undo but is no admin says the deposit stays handed back (full review 2026-12-25, lens-roles#1)', async ({ page }) => {
+    const e3 = { ...E3 }, dep: string[] = [];
+    await boot(page, { queue_entries: [E1, e3] });
+    await page.evaluate(`S.staffRole='frontdesk'`);
+    page.on('request', (r) => { if (r.method() === 'PATCH' && r.url().includes('/rest/v1/deposits')) dep.push(r.url()); });
+    await page.route(/\/rest\/v1\/rpc\/staff_undo_checkin/, async (route) => {
+      Object.assign(e3, { status: 'waiting', assigned_bike_id: null, checked_in_at: null });
+      await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({
+        ok: true, noop: false, to: 'waiting', wn: null, bikes: ['b2'], checked_in_at: '2099-02-10T18:00:00Z', by: 'Desk', reserved: null, pay: null, pay_was: null, pay_kept: null,
+        deposit: { id: 'd1', amount: 200, method: 'cash' } }) });
+    });
+    await page.evaluate(`doUndoCheckin('e3')`);
+    await page.waitForFunction('S.undoStack.length>0');
+    await page.evaluate('S.undoStack[S.undoStack.length-1].fn()');
+    await expect(page.locator('#toast, .toast').filter({ hasText: 'still recorded as returned' }).first()).toBeVisible();
+    expect(dep).toHaveLength(0);
+  });
+
   test('F08 a rider another desk moved meanwhile is left as they are', async ({ page }) => {
     await boot(page, { 'rpc:staff_undo_checkin': { ok: true, noop: true, lost: true, status: 'active' } });
     const patches = rowPatches(page);

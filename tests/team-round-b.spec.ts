@@ -178,6 +178,17 @@ test.describe('@staff:team team round B', () => {
     await expect(tab.getByRole('button', { name: 'This week' })).toBeEnabled();
   });
 
+  test('Copy last week: two sessions alike this week and one last week, the crew goes to the first only (full review 2026-12-25, app-10#3)', async ({ page }) => {
+    const { sent } = await boot(page, '/team/rota', { sessions: [...sessions, sess('j3', '2099-05-08', '19:00 - 22:00')] });
+    const tab = page.locator('#tab-team');
+    await expect(tab.locator('.rta-week .rta-s')).toHaveCount(3);
+    await tab.getByRole('button', { name: 'Copy last week' }).click();
+    await page.locator('.confirm-box').getByRole('button', { name: 'Copy last week' }).click();
+    await expect.poll(() => sent.length).toBeGreaterThan(0);
+    await expect(page.locator('#toast-container')).toContainText('1');
+    expect(sent.filter((x) => x.m === 'POST').map((x) => x.body!.staff_user_id)).toEqual([NOOR]);
+  });
+
   test('Access hours: Follow the rota with minutes before and after is saved and shown', async ({ page }) => {
     await boot(page, '/team');
     const calls: unknown[] = [];

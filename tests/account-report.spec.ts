@@ -602,3 +602,13 @@ test('a saved setup picked while editing the default goes into the default, not 
   const r = await page.evaluate(`({edit:S._accDefEdit.cols.minutes,email:S._accDefEdit.cols.email,tag:S._accDefEdit.fTag,dev:S._accOpts.cols.minutes,saved:JSON.parse(localStorage.getItem('cq_acc_rep_opts')).cols.minutes})`);
   expect(r).toEqual({ edit: 1, email: 1, tag: 'tag_saturday', dev: 0, saved: 0 });
 });
+
+// Full review 2026-12-25 (app-11#2): Print default checks the server's ride figures as the builder's Print does.
+test('Print default with a ride filter stops when the ride figures were never read', async ({ page }) => {
+  await staff(page);
+  await page.route(/\/rest\/v1\/rpc\/staff_customer_stats/, (r) => r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: 'XX000', message: 'boom' }) }));
+  await page.evaluate(`S._n6pCs=null;S._n6pCsOk=false;S._n6pCsOff=false;S.staffOptions={...(S.staffOptions||{}),acc_report_default:[{..._accDefaults(),fRides:'never'}]};window.__rep=0;_openReport=()=>{window.__rep++;return true;};window.__pin=0;_pinApprove=async()=>{window.__pin++;return true;}`);
+  await page.evaluate(`printDefaultAccountReport()`);
+  await expect(page.locator('#toast-container')).toContainText(await page.evaluate(`t('acrStatsErr')`) as string);
+  expect(await page.evaluate('[window.__pin,window.__rep]')).toEqual([0, 0]);
+});

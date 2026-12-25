@@ -131,6 +131,27 @@ test.describe('@staff:sales money controls at the desk', () => {
 
   // The close on the server (bug hunt 2026-11-18, sql14-2; till_close, 20261119000700): the cashier sends what they counted, the
   // database works out what the drawer is checked against, and the summary and the log read its figure.
+  test('the money views\' From and To stay as typed: a range moved forward is read as typed, a backwards one in order (full review 2026-12-25, lens-tests#1)', async ({ page }) => {
+    await boot(page, { till_sessions: [], audit_log: [], pii_reveals: [], staff_actions: [], part_timer_shifts: [], deposits: [] });
+    const asked: string[] = [];
+    page.on('request', (r) => { const u = decodeURIComponent(r.url()); const m = u.match(/\/till_sessions\?.*day=gte\.([\d-]+)&day=lte\.([\d-]+)/); if (m) asked.push(m[1] + '~' + m[2]); });
+    await page.evaluate(`S.histView='till';setStaffTab('history');_tillH().from='2026-11-01';_tillH().to='2026-11-30';_tillHistLoad()`);
+    const box = page.locator('#mny-host .mny-fld input[type="date"]');
+    await expect(box.nth(0)).toHaveValue('2026-11-01');
+    await box.nth(0).fill('2026-12-10');
+    await expect.poll(() => asked.at(-1)).toBe('2026-11-30~2026-12-10'); // not an empty report meanwhile
+    await expect(box.nth(0)).toHaveValue('2026-12-10');
+    await expect(box.nth(1)).toHaveValue('2026-11-30');
+    await box.nth(1).fill('2026-12-20');
+    await expect.poll(() => asked.at(-1)).toBe('2026-12-10~2026-12-20');
+    await expect(box.nth(0)).toHaveValue('2026-12-10');
+    await expect(box.nth(1)).toHaveValue('2026-12-20');
+    // Audit, Data access, Exceptions and the Team report go through the same handler
+    const kept = await page.evaluate(`[['_auS','_auSearchRun'],['_paS','_paRun'],['_exS','_exLoad'],['_tmS','_tmLoadData']].map(([k,fn])=>{const o=window[k]();o.from='2026-11-01';o.to='2026-11-30';
+      _on_mny_rng(null,{value:'2026-12-10'},k,'from',fn);const mid=o.from+'~'+o.to;_on_mny_rng(null,{value:'2026-12-20'},k,'to',fn);return[mid,o.from+'~'+o.to];})`);
+    expect(kept).toEqual(Array(4).fill(['2026-12-10~2026-11-30', '2026-12-10~2026-12-20']));
+  });
+
   test('the till closes through till_close: the database\'s expected cash is the one shown and logged', async ({ page }) => {
     await boot(page, { till_sessions: [], till_counts: [], queue_entries: [row('c1', { paid: true, price: 75, pay_method: 'cash' })],
       'rpc:till_close': { ok: true, row: { day: TOMORROW, session_id: 's0', float: 100, opened_by_name: 'Spec Staff', closed_at: new Date().toISOString(), closed_by_name: 'Spec Staff', expected_cash: 190, counted_cash: 185, card_expected: 0, card_terminal_total: 0, notes: '' } } });

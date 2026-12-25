@@ -372,6 +372,17 @@ test.describe('@staff:analytics Sports we have', () => {
     await expect(page.locator('#sp-an-en')).toHaveCount(0);
   });
 
+  test('Add to the list is not offered without the People edit right, and a refusal is not said as the network (full review 2026-12-25, lens-roles#2)', async ({ page }) => {
+    const host = await view(page);
+    await page.route(/\/rpc\/staff_sport_option_add/, (r) => r.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42501', message: 'STAFF_ONLY' }) }));
+    await host.locator('button', { hasText: 'Add to the list' }).click();
+    await page.click('#sp-an-dlg-go');
+    await expect(page.locator('#sp-an-dlg-err')).toContainText('did not save');
+    await page.evaluate(`closeConfirm();setStaffRole('manager');S._myView=['analytics'];S._myEdit=['analytics'];_spAnPaint()`);
+    await expect(host.locator('td', { hasText: 'Kite surfing' })).toHaveCount(1);
+    await expect(host.locator('button', { hasText: 'Add to the list' })).toHaveCount(0);
+  });
+
   test('the answers download as a CSV with the federations by name', async ({ page }) => {
     const host = await view(page);
     const dl = page.waitForEvent('download');

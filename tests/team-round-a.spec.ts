@@ -134,6 +134,21 @@ test.describe('@staff:team round A', () => {
     await expect(w).toHaveCount(0);
   });
 
+  test('the person window\'s Part-timers button goes there after Leave without saving; Keep editing stays (full review 2026-12-25, app-10#5)', async ({ page }) => {
+    await openTeam(page);
+    await row(page, DESK).getByRole('button', { name: 'Open Desk Person' }).click();
+    const w = win(page);
+    await w.locator('#tmx-lg-en').click(); // changed, not saved
+    await page.evaluate(`_tmxToPt()`);
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Keep editing' }).click();
+    await expect(w).toBeVisible();
+    expect(await page.evaluate('S.teamView')).not.toBe('parttimers');
+    await page.evaluate(`_tmxToPt()`);
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Leave without saving' }).click();
+    await expect(w).toHaveCount(0);
+    await expect.poll(() => page.evaluate('S.teamView')).toBe('parttimers');
+  });
+
   test('Leave the team runs the ticked steps in order and reports each', async ({ page }) => {
     await openTeam(page);
     await page.evaluate(`S.sessions.push({id:'s-future',session_date:'2099-01-01',start_time:'18:00',status:'open',capacity:10})`);

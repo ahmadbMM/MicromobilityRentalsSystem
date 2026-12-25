@@ -632,6 +632,19 @@ test.describe('@staff:store stock: adjust, count, receive, history; suppliers (S
     await expect(d.locator('.sps-mvr')).toContainText('Damaged');
   });
 
+  test('stock history: From set after To, then To, reads the range typed (full review 2026-12-25, lens-tests#1)', async ({ page }) => {
+    const seen = rpcCalls(page);
+    await staff(page, { store_products: [prod('pa', { name_en: 'Bottle' })], store_variants: [vari('va1', 'pa')], 'rpc:staff_store_stock_moves': [] });
+    await view(page, 'products');
+    await page.evaluate(`_spsGo('moves');_spsMvSet('','per','custom');_spsMvSet('','from','2026-11-01');_spsMvSet('','to','2026-11-30')`);
+    const last = () => { const b = seen.filter((c) => c.name === 'staff_store_stock_moves' && c.body.p_reason !== 'order' && c.body.p_reason !== 'cancel').at(-1)?.body; return b ? b.p_from + '~' + b.p_to : ''; };
+    await expect.poll(last).toBe('2026-11-01~2026-11-30');
+    await page.evaluate(`_spsMvSet('','from','2026-12-10')`);
+    await expect.poll(last).toBe('2026-11-30~2026-12-10');
+    await page.evaluate(`_spsMvSet('','to','2026-12-20')`);
+    await expect.poll(last).toBe('2026-12-10~2026-12-20');
+  });
+
   test('a new supplier from the editor\'s picker is chosen for the product', async ({ page }) => {
     await staff(page, { store_products: [prod('pa', { name_en: 'Bottle' })], store_variants: [] });
     await page.route(/\/rest\/v1\/store_suppliers/, (route) => route.request().method() === 'POST'

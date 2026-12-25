@@ -146,6 +146,27 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     await expect.poll(() => shifts.length).toBe(1);
     expect(shifts[0]).toEqual([{ part_timer_id: JOUD, kind_id: 1, work_date: JCC, session_id: JCC, hours: 1, rate: 30, note: '' }]);
     await expect.poll(() => vols.length).toBe(1);
+    expect(vols[0]).toEqual({ p_session: JCC, p_rows: [{ user_id: VOL, hours: 3 }], p_again: true }); // asked and confirmed: the server's ten-minute guard is told (full review 2026-12-25, lens-contract#2)
+  });
+
+  test('a volunteer another device logged meanwhile is asked about, not dropped, and what was saved is not sent again (full review 2026-12-25, lens-contract#2)', async ({ page }) => {
+    await boot(page);
+    const shifts = posts(page, '/rest/v1/part_timer_shifts'), vols: Record<string, unknown>[] = [];
+    await page.route(/\/rpc\/staff_crew_volunteer_hours/, async (route) => {
+      const b = route.request().postDataJSON() as Record<string, unknown>; vols.push(b);
+      await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+        body: JSON.stringify(b.p_again === true ? { ok: true, n: 1, failed: [] } : { ok: true, n: 0, failed: [{ user_id: VOL, error: 'ALREADY_LOGGED' }] }) });
+    });
+    await closeOut(page, JCC);
+    await line(page, JOUD).locator('select').selectOption('1');
+    await line(page, VOL).locator('input[type=checkbox]').check();
+    await dlg(page).getByRole('button', { name: 'Save hours' }).click();
+    await expect(dlg(page).locator('.ptc-dup')).toHaveText('Vera Vol already has hours on this session. Log these hours as well?');
+    expect(shifts).toHaveLength(1);
+    await dlg(page).getByRole('button', { name: 'Log as well' }).click();
+    await expect(dlg(page)).toHaveCount(0);
+    expect(vols).toEqual([{ p_session: JCC, p_rows: [{ user_id: VOL, hours: 3 }] }, { p_session: JCC, p_rows: [{ user_id: VOL, hours: 3 }], p_again: true }]);
+    expect(shifts).toHaveLength(1); // Joud's hours went once
   });
 
   test('tonight\'s crew comes ticked, and a Petromin night asks too, on its own day', async ({ page }) => {

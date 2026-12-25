@@ -294,6 +294,21 @@ test.describe('@staff:payments payments, refunds owed, settings', () => {
     expect(seen.find((c) => c.name === 'staff_payment_figures')!.body).toHaveProperty('p_from');
   });
 
+  test('From set after To, then To: the range asked for is the one typed (full review 2026-12-25, lens-tests#1)', async ({ page }) => {
+    const seen = rpcCalls(page);
+    await staff(page, { 'rpc:staff_store_ready': true, 'rpc:staff_payments': pays, payment_refunds: [], store_orders: [] });
+    await page.evaluate(`setStaffTab('payments')`);
+    await expect(page.locator('#tab-payments .pay-row')).toHaveCount(2);
+    const last = () => { const b = seen.filter((c) => c.name === 'staff_payments').at(-1)!.body as Record<string, unknown>; return b.p_from + '~' + b.p_to; };
+    await page.evaluate(`_paySet('from','2026-11-01');_paySet('to','2026-11-30')`);
+    await expect.poll(last).toBe('2026-11-01~2026-11-30');
+    await page.evaluate(`_paySet('from','2026-12-10')`);
+    await expect.poll(last).toBe('2026-11-30~2026-12-10'); // read in order meanwhile
+    expect(await page.evaluate(`[S._pay.from,S._pay.to]`)).toEqual(['2026-12-10', '2026-11-30']);
+    await page.evaluate(`_paySet('to','2026-12-20')`);
+    await expect.poll(last).toBe('2026-12-10~2026-12-20');
+  });
+
   // The list page by page (bug hunt 2026-11-18, sql11-4; staging's staff_payments p_offset / p_limit): it stopped at the newest
   // 500 of the range, so older payments could not be found or refunded from it. A database without the paging: one read.
   const payRoute = async (page: Page, answer: (b: Record<string, unknown>) => { status: number; body: unknown }) => {

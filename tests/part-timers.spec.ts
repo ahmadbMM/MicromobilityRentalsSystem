@@ -108,6 +108,21 @@ test.describe('@staff:team part-timers', () => {
     await totals(page, '9 h', '2', 'SAR 125', 'SAR 120');
   });
 
+  test('a range moved forward, From first and then To, is the one typed (full review 2026-12-25, app-10#1)', async ({ page }) => {
+    await boot(page, { part_timer_shifts: [...shifts, { ...shifts[0], id: 4, work_date: `${ym}-01`, session_id: null, hours: 5, amount: 125 }] });
+    await page.locator('#tab-team .pt-range button', { hasText: 'Last month' }).click();
+    const to0 = await page.locator('#pt-to').inputValue();
+    await page.locator('#pt-from').fill(A);
+    await page.locator('#pt-from').dispatchEvent('change');
+    await expect(page.locator('#pt-from')).toHaveValue(A);
+    await expect(page.locator('#pt-to')).toHaveValue(to0); // the other box is left alone
+    await page.locator('#pt-to').fill(B);
+    await page.locator('#pt-to').dispatchEvent('change');
+    await expect(page.locator('#pt-from')).toHaveValue(A);
+    await expect(page.locator('#pt-to')).toHaveValue(B);
+    await totals(page, '3 h', '1', 'SAR 75', 'SAR 0'); // not the 5 h of the 1st
+  });
+
   test('rides picked on the calendar and in the list give their totals', async ({ page }) => {
     await boot(page);
     await page.locator('#tab-team .pt-modes button', { hasText: 'Pick rides' }).click();

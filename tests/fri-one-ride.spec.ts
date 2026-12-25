@@ -55,6 +55,16 @@ test.describe('@staff:sessions fri-one', () => {
     // each group's pace is its ride level's, as the cards show it (full review 2026-12-22, app42-3)
     const ann3 = await page.evaluate(`(()=>{const s=_sessGet('${TWO}'),o=JSON.parse(s.bike_slots);o._lvl={f60:{p:26},f80:{p:30}};return _annOne({...s,bike_slots:JSON.stringify(o)},'en').txt;})()`) as string;
     expect(ann3).toContain('Choose your ride when you book:\n*60 km* · average 26 km/h\n*80 km* · average 30 km/h');
+    // another language's message has that language's words, fetched when the desk's screen is in English (full review 2026-12-25, words-1#1)
+    await page.evaluate(`_annOpen('2099-01-11');_annLang('fr')`);
+    await page.waitForFunction(`_langLoaded('fr')`);
+    const fr = await page.evaluate(`_annFriVars(_sessGet('${TWO}'),'fr').ride`) as string;
+    expect(fr).toContain('*60 km*');
+    expect(fr).not.toContain('Choose your ride');
+    await page.evaluate(`_annLang('ar')`);
+    await page.waitForFunction(`_langLoaded('ar')`);
+    expect(await page.evaluate(`_annFriVars(_sessGet('${ONE}'),'ar').ride`)).not.toContain('elevation gain');
+    await page.evaluate(`_annClose();_msgLangKeep('en')`);
     // the new-session form: One ride writes _one and _km.all; More writes _more
     await page.evaluate(`setStaffTab('sessions');S.showAddSession=true;S.newSessEvent='fri';S.newSessOne=true;S.newSessKm={all:'75'};S.newSessLvl={};S.newSessMore={el:'475',hr:'3',me:'1 hr out'};S._moreOpen='newSessMore';renderSessions()`);
     await expect(page.locator('#newSessOne-one')).toBeChecked();
