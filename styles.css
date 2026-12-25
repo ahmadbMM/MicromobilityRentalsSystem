@@ -9020,6 +9020,9 @@ body.view-staff .cat-err[hidden]{display:none;}
 #co-host .co-acts{grid-area:acts;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;}
 #co-host .co-hand{min-height:44px;min-width:96px;}
 #co-host .co-row-done{grid-template-areas:"num who acts" "num meta acts";opacity:.85;}
+/* asked for another bike (2026-12-25, card 27) */
+#co-host .co-row-sw{border-color:var(--orange);}
+#co-host .co-sw{display:inline-block;padding:1px 8px;border:1px solid var(--orange);border-radius:var(--r-pill);color:var(--orange);font-size:var(--sf-fs-xs);font-weight:600;vertical-align:1px;}
 /* a refused Handed or area move is said on its row, across the whole card (2026-11-30) */
 body.view-staff #co-host .co-row .co-err{grid-column:1/-1;max-width:none;margin:6px 0 0;text-align:start;white-space:normal;}
 #co-host .co-acts .rq-more{min-height:44px;}
@@ -14880,6 +14883,7 @@ body.bikecrew-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-rc,#scan-batch,#sc
 #bcw-page .zk-rn{font-weight:600;font-size:var(--fs-md);overflow-wrap:anywhere;}
 #bcw-page .zk-spec b{font-weight:600;}
 #bcw-page .zk-act{width:100%;min-height:48px;}
+#bcw-page .zk-ask{border-color:var(--orange);}
 #bcw-page :is(.zk-note,.zk-held){font-size:var(--fs-sm);}
 #bcw-page .zk-held{color:var(--blue);font-weight:600;}
 #bcw-page .zk-q{width:100%;min-height:48px;font-size:var(--sf-fs-input);}
@@ -15480,6 +15484,9 @@ body.view-staff .rmt-chip.rmt-wam{gap:5px;color:var(--green-d);box-shadow:inset 
 body.view-staff .rq-srl svg{vertical-align:-1px;}
 body.view-staff .ret-held{display:block;color:var(--orange);font-weight:600;}
 body.view-staff .wsr-ph{display:inline-block;margin-top:6px;}
+body.view-staff .wsr-sum{margin-bottom:14px;}
+body.view-staff .wsr-sum .form-title{margin:0 0 6px;}
+body.view-staff .wsr-sum ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:var(--sf-fs-sm);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-rl{display:inline;margin:0;padding:0;white-space:nowrap;font-weight:600;color:var(--orange);} /* Running late, said by the rider (2026-11-19) */
 .rl-ci{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-weight:600;color:var(--orange);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-dot{margin-inline:4px;color:var(--muted-l);}
@@ -19431,8 +19438,19 @@ body:not(.view-staff) .rcx-tk{display:flex;align-items:flex-start;gap:8px;margin
 body:not(.view-staff) .rcx-tk .cu-ic{flex-shrink:0;margin-top:1px;color:var(--go);}
 body:not(.view-staff) .rcx-tk-k{white-space:nowrap;}
 body:not(.view-staff) .brp-row-live{margin:10px 0 12px;}
-body:not(.view-staff) .brp-row-live>.brp-live{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--ac-fill);border-radius:var(--r-ctl);background:var(--ac-fill);color:var(--acink);font-family:var(--font-body);font-weight:700;font-size:var(--fs-15);cursor:pointer;}
+body:not(.view-staff) .brp-row-live>.brp-live{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--ac-fill);border-radius:var(--r-ctl);background:var(--ac-fill);color:var(--paper);font-family:var(--font-body);font-weight:700;font-size:var(--fs-15);cursor:pointer;}
 body:not(.view-staff) .brp-row-live>.brp-live:focus-visible{outline:2px solid var(--go);outline-offset:3px;}
+/* where to bring the bike: the open request, a tap opens it (2026-12-25, card 27); light on every ticket's ground */
+body:not(.view-staff) .brp-row{gap:8px;}
+body:not(.view-staff) .brp-row>.brp-ask{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border:1px solid var(--line-3);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-family:var(--font-body);text-align:start;cursor:pointer;}
+body:not(.view-staff) .brp-ask>.cu-ic{flex-shrink:0;}
+body:not(.view-staff) .brp-ask-t{flex:1;min-width:0;display:grid;gap:2px;}
+body:not(.view-staff) .brp-ask-t b{font-size:var(--fs-15);font-weight:700;line-height:1.35;}
+body:not(.view-staff) .brp-ask-t small{font-size:var(--fs-13);font-weight:500;color:var(--ink-2);overflow-wrap:anywhere;}
+body:not(.view-staff) .brp-row>.brp-ask:focus-visible{outline:2px solid var(--go);outline-offset:3px;}
+body:not(.view-staff) #brp-modal .brp-sent{display:grid;gap:6px;margin:14px 0 4px;text-align:start;font-size:var(--fs-15);line-height:1.4;overflow-wrap:anywhere;}
+body:not(.view-staff) #brp-modal .brp-sent b{font-size:var(--fs-17,17px);font-weight:700;}
+body:not(.view-staff) #brp-modal .brp-call{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;box-sizing:border-box;}
 
 /* People > Tidy answers (2026-12-06): groups of similar answers, answers that may look wrong, every answer, saved names */
 body.view-staff .dc-views{margin-top:6px;}

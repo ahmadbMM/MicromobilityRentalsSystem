@@ -6,6 +6,8 @@ import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } fr
 // list of faults and an optional note, sent through bike_report (migration 20261114081500). Staff see the report in the
 // Workshop's own list behind a "Bike reports" pill and mark it resolved. A second report inside the limit is refused
 // without a word. All Supabase traffic is stubbed.
+// These bookings are read without bike_problem (a database before 20261227160000): a bike number, a report and no swap.
+// The swap during the ride is tests/bike-swap.spec.ts.
 
 const DAY = '2099-02-01'; // a circuit night, 18:00 - 20:00 in Riyadh
 const night = { id: DAY, day: 'Sunday', session_date: DAY, capacity: 20, status: 'open', created_at: 1, location: 'JCC', bike_slots: '{"_time":"18:00 - 20:00","_total":20}' };
@@ -59,7 +61,7 @@ test.describe('@customer:bookings Report a bike problem on the ticket', () => {
     // the bike is on the booking: one button, and not one word more with it
     await page.evaluate(`S.queue.find(e=>e.id==='q1').assignedBikeId='k1';renderMyRides()`);
     await expect(btn(page)).toHaveCount(1);
-    await expect(btn(page)).toHaveText('Report a bike problem');
+    await expect(btn(page)).toHaveText('Problem with the bike');
     expect(await page.locator('#tab-myrides .ticket-card .brp-row').evaluate((el) => [...el.childNodes].filter((n) => n.nodeType === 3 && (n.textContent || '').trim()).length + el.querySelectorAll(':scope > :not(button)').length)).toBe(0);
     // a booking read without the column (the migration has not run): nothing
     await page.evaluate(`S.queue.find(e=>e.id==='q1').bikeReportAt=undefined;renderMyRides()`);
@@ -86,15 +88,14 @@ test.describe('@customer:bookings Report a bike problem on the ticket', () => {
   test('the pop-up is centred, lists the faults and an optional note, and Send stores the report', async ({ page }) => {
     const rows = [bk()];
     const calls = await rider(page, rows, '2099-02-01T18:30:00+03:00');
-    const asked: string[] = [];
-    page.on('request', (r) => { if (r.url().includes('bike-report.js')) asked.push(r.url()); });
     const shot = async (name: string, loc = page.locator('#tab-myrides .ticket-card').first()) => { if (process.env.SHOT_DIR) await loc.screenshot({ path: `${process.env.SHOT_DIR}/brp-${name}-${test.info().project.name}.png` }); };
     await shot('ticket-button');
     await btn(page).click();
     await expect(dlg(page)).toBeVisible();
-    expect(asked).toHaveLength(1);
+    const asked = await page.locator('script[src*="bike-report.js"]').evaluateAll((l) => l.map((x) => (x as HTMLScriptElement).src));
+    expect(asked).toHaveLength(1); // fetched once, as the button is drawn, so the pop-up opens with no signal too
     expect(asked[0]).toMatch(/\/bike-report\.js\?v=[0-9a-f]{10}$/); // its own file, with the build's stamp
-    await expect(dlg(page).locator('#brp-title')).toHaveText('Report a bike problem');
+    await expect(dlg(page).locator('#brp-title')).toHaveText('Problem with the bike');
     await expect(dlg(page).locator('input[name="brp-fault"]')).toHaveCount(7);
     await expect(dlg(page).locator('.brp-opt')).toHaveText(['Brakes', 'Gears', 'Tyre', 'Chain', 'Saddle', 'Lights', 'Other']);
     await expect(dlg(page).locator('input[name="brp-bike"]')).toHaveCount(0); // one bike: nothing to choose
@@ -185,7 +186,7 @@ test.describe('@customer:bookings Report a bike problem on the ticket', () => {
     const calls = await rider(page, rows, '2099-02-01T18:30:00+03:00');
     await expect(btn(page)).toHaveCount(1); // one button for the booking
     await btn(page).click();
-    await expect(dlg(page).getByRole('radiogroup', { name: 'Bike', exact: true }).locator('.brp-opt')).toHaveText(['H-12 · Spec Rider', 'H-14 · Maya Rider']);
+    await expect(dlg(page).getByRole('radiogroup', { name: 'Whose bike?', exact: true }).locator('.brp-opt')).toHaveText(['Spec Rider · H-12', 'Maya Rider · H-14']);
     await expect(dlg(page).locator('input[name="brp-bike"]').first()).toBeChecked();
     await dlg(page).locator('.brp-close').click();
     await expect(dlg(page)).toHaveCount(0);
@@ -204,7 +205,7 @@ test.describe('@customer:bookings Report a bike problem on the ticket', () => {
     await expect(btn(page)).toHaveCount(1);
   });
 
-  test('its words are in all ten languages, and Arabic reads right to left', async ({ page }) => {
+  test('its words are in all eleven languages, and Arabic reads right to left', async ({ page }) => {
     await rider(page, [bk()], '2099-02-01T18:30:00+03:00');
     await btn(page).click();
     await expect(dlg(page)).toBeVisible();
@@ -214,9 +215,9 @@ test.describe('@customer:bookings Report a bike problem on the ticket', () => {
     expect(await page.evaluate(`Object.values(BRP_T).flat().every(x=>!/[\\u0660-\\u0669\\u06F0-\\u06F9\\u0966-\\u096F\\u09E6-\\u09EF]/.test(x)&&!/\\p{Extended_Pictographic}/u.test(x))`)).toBe(true);
     await page.keyboard.press('Escape');
     await page.evaluate(`setLang('ar')`);
-    await expect(btn(page)).toHaveText('الإبلاغ عن مشكلة في الدراجة');
+    await expect(btn(page)).toHaveText('مشكلة في الدراجة');
     await btn(page).click();
-    await expect(dlg(page).locator('#brp-title')).toHaveText('الإبلاغ عن مشكلة في الدراجة');
+    await expect(dlg(page).locator('#brp-title')).toHaveText('مشكلة في الدراجة');
     await expect(dlg(page).locator('.brp-opt').first()).toHaveText('المكابح');
     await expect(dlg(page).locator('.brp-send')).toHaveText('إرسال البلاغ');
     expect(await dlg(page).evaluate((el) => getComputedStyle(el).direction)).toBe('rtl');

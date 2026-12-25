@@ -174,7 +174,7 @@ test.describe('@customer:rating Care on the rating page', () => {
     await boot(page, [circuit(today)], rows, { bikes: [{ id: 'k1', name: 'R-3', type: 'Road', status: 'in-use' }] }, false);
     await page.evaluate(`S.view='customer';setCustTab('myrides')`);
     const card = page.locator('#tab-myrides .ticket-card').first();
-    await expect(card.locator('.brp-row-live .brp-live')).toHaveText('Report a bike problem');
+    await expect(card.locator('.brp-row-live .brp-live')).toHaveText('Problem with the bike');
     await expect(card.locator('.brp-btn')).toHaveCount(1);
     // it sits above the stages and the help button
     expect(await card.evaluate((el) => { const b = el.querySelector('.brp-row-live'), c = el.querySelector('.cu-tk-body'); return !!b && !!c && [...c.children].indexOf(b) < 3; })).toBe(true);

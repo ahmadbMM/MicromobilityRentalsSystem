@@ -133,7 +133,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   }
   function sizeHtml(r, area) {
     var ty = r.type || 'Any';
-    if (!(Number(r.h) > 0)) return r.size ? '<div class="tv-size">' + esc(r.size) + '</div>' : '';
+    if (!(Number(r.h) > 0)) return r.size ? '<div class="tv-size' + (r.size === 'Kids' ? ' tv-kids' : '') + '">' + sizeWord(r.size) + '</div>' : '';
     if (ty === 'Any' && !r.area) { // an Any booking still to be sent to one area: both charts' sizes
       var a = fit(r.h, 'Road'), b = fit(r.h, 'Hybrid');
       if (a === b) return '<div class="tv-size' + (a === 'Kids' ? ' tv-kids' : '') + '">' + sizeWord(a) + '</div>';
@@ -186,10 +186,11 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     var of = Number(r.of) > 1 ? '<span class="tv-of">' + Number(r.pos) + ' of ' + Number(r.of) + '</span>' : '';
     var sess = '';
     if (multi) { var s = (d.sessions || []).filter(function (y) { return y.id === r.sid; })[0]; if (s) sess = '<span class="tv-of tv-sess-of">' + esc(s.title || '') + '</span>'; }
-    var tags = (isNew ? '<span class="tv-newtag">NEW · <span lang="ar">جديد</span></span>' : '') +
+    // a rider who asked for another bike (20261227160000): waiting since they asked, no height
+    var tags = (r.swap ? '<span class="tv-swap">SWAP<span lang="ar"> · <span dir="rtl">تبديل</span></span></span>' : '') + (isNew ? '<span class="tv-newtag">NEW · <span lang="ar">جديد</span></span>' : '') +
       (!r.area ? '<span class="tv-tag">Either area · <span lang="ar" dir="rtl">أي منطقة</span></span>' : '');
     var wait = isNew || m === 0 ? 'Just now' : m == null ? '' : m + ' min';
-    return '<li class="tv-row' + x.join + (x.gi % 2 ? ' tv-alt' : '') + (isNew ? ' tv-new' : '') + '">' +
+    return '<li class="tv-row' + x.join + (x.gi % 2 ? ' tv-alt' : '') + (isNew ? ' tv-new' : '') + (r.swap ? ' tv-sw' : '') + '">' +
       '<div class="tv-num">#' + esc(r.n == null ? '' : r.n) + '</div>' +
       '<div class="tv-who"><bdi class="tv-name">' + esc(r.name || '') + '</bdi>' + of + sess + tags + '</div>' +
       '<div class="tv-h">' + (Number(r.h) > 0 ? Number(r.h) + ' <span>cm</span>' : '') + '</div>' +
