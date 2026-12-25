@@ -8194,6 +8194,7 @@ function _fPanel(key,main,adv,spec,r){
 // ── One toolbar for an office list (staff round s10, item 30) ──
 // The row an office list opens with: search, its status pills, Filters, saved views, Select and Export, in that order.
 // o: {key, q:{v,fn,ph,id}, pills, f:[main,adv,spec] (_fPanel's), views (a SV_SECS section), sel:{ids,acts}, csv (a handler)}.
+// cls and id: the row's own; selFn: a list that keeps its own picks (Volunteers) gives its Select's handler.
 // With Select on, the same row carries the selection instead (never a bar at the foot): how many, the actions (each
 // labelled verb + count + noun: "Close 3 jobs"), Select all N matching (every row the search and filters let through,
 // not only those drawn) and Done. A list's picks are S._ls[key] (a Set of ids), null while Select is off.
@@ -8206,7 +8207,7 @@ function listToolbar(o){
   const k=o.key,s=o.sel&&_lsSel(k),q=o.q,b=(c,h,l)=>`<button type="button" class="btn-sm ${c}" data-on-click="${h}">${l}</button>`;
   if(s){const ids=(S._lsIds=S._lsIds||{})[k]=o.sel.ids||[];
     return`<div class="filter-row lt-row lt-sel" role="toolbar" aria-label="${esc(t('amSelBtn'))}"><span class="am-seln">${esc(t('amSelCount').replace('{0}',s.size))}</span>${s.size?o.sel.acts(s.size,[...s]):''}${ids.some(i=>!s.has(i))?b('btn-secondary lt-all',_on('_lsAll',k),esc(t('lsAllN').replace('{0}',ids.length))):''}${b('btn-green',_on('_lsMode',k),t('doneBtn'))}</div>`;}
-  return`<div class="filter-row lt-row">${q?`<div class="${_srchCls(k,q.v)}" data-srch="${k}">${_artIcon('search',13)}<input id="${q.id||k+'-q'}" class="search-input" aria-label="${esc(q.ph)}" placeholder="${esc(q.ph)}" value="${esc(q.v||'')}" data-on-input="${q.fn}">${_srchBtn()}</div>`:''}${o.pills||''}${o.f?_fPanel(k,...o.f):''}${o.views?_svBar(o.views):''}${o.sel?b('btn-muted lt-sel-btn',_on('_lsMode',k),t('amSelBtn')):''}${o.csv&&_can('export')?b('btn-secondary lt-csv',o.csv,ICON_EXPORT+' '+t('exportBtn')):''}${o.extra||''}</div>`;
+  return`<div class="filter-row lt-row${o.cls?' '+o.cls:''}"${o.id?` id="${o.id}"`:''}>${q?`<div class="${_srchCls(k,q.v)}" data-srch="${k}">${_artIcon('search',13)}<input id="${q.id||k+'-q'}" class="search-input" aria-label="${esc(q.ph)}" placeholder="${esc(q.ph)}" value="${esc(q.v||'')}" data-on-input="${q.fn}">${_srchBtn()}</div>`:''}${o.pills||''}${o.f?_fPanel(k,...o.f):''}${o.views?_svBar(o.views):''}${o.sel||o.selFn?b('btn-muted lt-sel-btn',o.selFn||_on('_lsMode',k),t('amSelBtn')):''}${o.csv&&_can('export')?b('btn-secondary lt-csv',o.csv,ICON_EXPORT+' '+t('exportBtn')):''}${o.extra||''}</div>`;
 }
 function _fShowTog(btn,key){
   const o=S._fShow=S._fShow||{};o[key]=!o[key];
@@ -13771,12 +13772,9 @@ function _vmRosterHtml(){
     +sel('day',t('zpFreeOn'),[['',t('zpAnyDay')],...[0,1,2,3,4,5,6].map(i=>[String(i),_n6wDay(i)])])
     +sel('shirt',t('zvShirt'),[['',t('zpAny')],...['XS','S','M','L','XL','XXL'].map(x=>[x,x])])
     +(_vrtOn()?sel('rated',t('zvRtF'),[['',t('zpAny')],['8',t('zvRtF8')],['6',t('zvRtF6')],['none',t('zvRtFNone')]]):'');
-  const more=_rowMenu('vm:tools',[_can('export')?{label:esc(t('zvExport')),act:()=>_vmExport()}:null,{label:esc(t('zvCopyNums')),act:()=>_vmCopyNums()}],t('tabPeople'),t('tabPeople'));
+  const more=_rowMenu('vm:tools',[{label:esc(t('zvCopyNums')),act:()=>_vmCopyNums()}],t('tabPeople'),t('tabPeople'));
   const tools=W.sel?`<div class="filter-row vx-bar vx-bulk" id="vm-sel-bar">${_vmBulkInner()}</div>`
-    :`<div class="filter-row vx-bar" id="vm-bar">
-      <div class="${_srchCls('vm',f.q)}" data-srch="vm">${_artIcon('search',13)}<input id="vm-q" class="search-input" aria-label="${esc(t('zvSearch'))}" placeholder="${esc(t('zvSearch'))}" value="${esc(f.q)}" data-on-input="${_on("_vmSearch",_P("value"))}">${_srchBtn()}</div>
-      <button type="button" class="btn-sm btn-muted" aria-pressed="false" data-on-click="${_on("_vmSelMode")}">${esc(t('amSelBtn'))}</button>
-      ${_svBar('volunteers')}${_fPanel('vm',main,adv,[..._fS(f,'status=active band agree'),..._fS(f,'tag trust day shirt rated',1)])}</div>`;
+    :listToolbar({key:'vm',id:'vm-bar',cls:'vx-bar',q:{v:f.q,fn:_on('_vmSearch',_P('value')),ph:t('zvSearch')},f:[main,adv,[..._fS(f,'status=active band agree'),..._fS(f,'tag trust day shirt rated',1)]],views:'volunteers',selFn:_on('_vmSelMode'),csv:(W.rows||[]).length?_on('_vmExport'):''});
   return`<div class="filter-row vx-hacts">${_vxBtn('btn-primary','_vmAddOpen',[],t('zvAdd'))}${_vxBtn('btn-secondary','_vmManyOpen',[],t('zvAddMany'))}${_vxBtn('btn-secondary','_n6wCertCustom',[''],t('zwCertOwnBtn'),'medal')}${more}</div>
   ${_vxFigs([[null,act.length,t('zvFigActive')],[null,_vmOnDuty().length,t('zvFigOnDuty')],[null,_vmH(tot),t('zvFigHours')],[null,_vmH(mon),t('zvFigMonth')],['applications',_vmApps().length,t('zaFig'),'vx-k-ask'],[null,act.filter(v=>!_vmAgreed(v)).length,t('zvFigNoAgree')]],'','_vmView')}
   <div class="vx-card vx-list-card">${tools}<div class="vm-list" id="vm-list">${_vmRosterRows()}</div></div>`;
@@ -14503,7 +14501,7 @@ function _vdShiftHtml(){
   const doneN=all.filter(x=>x.status==='done').length,past=String(_vmSess(sid)?.session_date||sid).slice(0,10)<=_ksaYmd(Date.now()),rtDue=_vrtDue(sid).length;
   const lbl=_vmSessLabel(sid);
   const more=_rowMenu('vdsess:'+sid,[{label:esc(t('zvAddAll')),act:()=>_vdAddAll(sid)},on?{label:esc(t('zvCopyLink')),act:()=>_vmCopyLink(sid)}:null,
-    _can('export')?{label:esc(t('zvExport')),act:()=>_vdExport(sid)}:null,{label:esc(t('zdView')),act:()=>_vdViewOpen()},{label:esc(t('zvRefresh')),act:()=>_vdRefresh()}],lbl,lbl);
+    {label:esc(t('zdView')),act:()=>_vdViewOpen()},{label:esc(t('zvRefresh')),act:()=>_vdRefresh()}],lbl,lbl);
   return`${pick}${_vdSessHead(sid,w,given)}
   <div class="filter-row vd-acts vx-hacts">
     ${ended?_vxBtn('btn-primary','_n6vEndOpen',[sid],t('zdEndShift')):''}
@@ -14551,10 +14549,7 @@ function _vdToolsHtml(sid,w,all){
     +sel('sort',t('zvFSort'),[['name',t('zvSortName')],['in',t('zdSortIn')],['state',t('zdSortState')],['role',t('zvRole')],['hours',t('zvSortHours')]],'vx-sort');
   const adv=sel('hrs',t('zdFHrs'),[['',t('zpAny')],['given',t('zdFHrsGiven')],['due',t('zdFHrsDue')]])+sel('brief',t('zdFBrief'),[['',t('zpAny')],['yes',t('zwBriefed')],['no',t('zdFBriefNo')]])
     +sel('wait',t('zvFWait'),[['',t('zpAny')],['48',t('zvOver48')]]);
-  return`<div class="filter-row vx-bar" id="vd-bar">
-    <div class="${_srchCls('vd',D.q)}" data-srch="vd">${_artIcon('search',13)}<input id="vd-q" class="search-input" aria-label="${esc(t('zvSearch'))}" placeholder="${esc(t('zvSearch'))}" value="${esc(D.q)}" data-on-input="${_on("_vdSearch",_P("value"))}">${_srchBtn()}</div>
-    <button type="button" class="btn-sm btn-muted" aria-pressed="false" data-on-click="${_on("_vdSelMode")}">${esc(t('amSelBtn'))}</button>
-    ${_svBar('volunteers')}${_fPanel('vd',main,adv,[..._fS(D,'role conf'),..._fS(D,'hrs brief wait',1)])}</div>`;
+  return listToolbar({key:'vd',id:'vd-bar',cls:'vx-bar',q:{v:D.q,fn:_on('_vdSearch',_P('value')),ph:t('zvSearch')},f:[main,adv,[..._fS(D,'role conf'),..._fS(D,'hrs brief wait',1)]],views:'volunteers',selFn:_on('_vdSelMode'),csv:all.length?_on('_vdExport',sid):''});
 }
 function _vdListHtml(sid){
   _n6wDqApply();
@@ -32148,7 +32143,7 @@ function _mkShopsHtml(){
   const V=_mks().sh,w=_mksWait(V,'shops');if(w)return w;
   const n=f=>V.L.filter(x=>f==='all'||x.status===f).length;
   return`<div class="filter-bar">${listToolbar({key:'mkssh',q:{v:V.q,fn:_on('_mksQ','sh',_P('value')),ph:t('mksShSearch')},
-      pills:_mksPills('sh',[['all','filterAll'],['pending','mksShPending'],['approved','mksShApproved'],['suspended','mksShSuspended'],['rejected','mksShRejected']],n)})}</div>
+      pills:_mksPills('sh',[['all','filterAll'],['pending','mksShPending'],['approved','mksShApproved'],['suspended','mksShSuspended'],['rejected','mksShRejected']],n),csv:V.L.length?_on('_mksCsv','sh'):''})}</div>
     <div id="mks-sh-list">${_mksShList()}</div>`;
 }
 function _mksShOpen(id){if(_mksShGet(id))_mksPopOpen({k:'shop',id,mode:'view',f:{note:''}});}
@@ -32384,7 +32379,7 @@ function _mkOursHtml(){
   const V=_mks().ou,w=_mksWait(V,'ours')||_mksWait(_mks().ca,'ours');if(w)return w; // the categories too: without them the editor has nothing to pick from
   const n=f=>V.L.filter(x=>f==='all'||x.status===f).length;
   return`<div class="filter-bar">${listToolbar({key:'mksou',q:{v:V.q,fn:_on('_mksQ','ou',_P('value')),ph:t('mksOuSearch')},
-      pills:_mksPills('ou',[['all','filterAll'],['draft','mksStDraft'],['live','mksStLive'],['reserved','mksStReserved'],['sold','mksStSold'],['expired','mksStExpired']],n)})}
+      pills:_mksPills('ou',[['all','filterAll'],['draft','mksStDraft'],['live','mksStLive'],['reserved','mksStReserved'],['sold','mksStSold'],['expired','mksStExpired']],n),csv:V.L.length?_on('_mksCsv','ou'):''})}
 </div>
     <div id="mks-ou-list">${_mksOuList()}</div>`;
 }
@@ -32575,16 +32570,29 @@ function _mksCoRow(x){
       ${_mksCan()?`<div class="mks-acts"><button type="button" class="btn-sm ${x.received?'btn-secondary':'btn-primary'}" data-on-click="${_on('_mksCoSet',x.listing_id,!x.received)}">${esc(t(x.received?'mksCoUnmark':'mksCoMark'))}</button></div>`:''}
     </div>`;
 }
+function _mksCoShown(){const V=_mks().co;return((V.L&&V.L.items)||[]).filter(x=>_mksCoIn(x,V.per||'all')&&(V.f==='all'||(V.f==='got')===!!x.received));}
+// Export for the four Marketplace lists built here: the rows as the list shows them.
+function _mksCsv(k){
+  const st=s=>MKS_ST[s]?t(MKS_ST[s][0]):s||'',d=v=>v?String(v).slice(0,10):'',L=k==='sh'?_mksShShown():k==='ou'?_mksOuShown():k==='co'?_mksCoShown():_mksCkShown();
+  if(!L.length){toast(t('mksNoMatch'),'warning');return;}
+  const T={
+    sh:['market_shops.csv','shops',[t('nameLabel'),t('ibgNameAr'),t('colStatus'),t('mksCity'),'CR','VAT',t('crOwner'),t('wsLblPhone'),t('colDate')],x=>[x.name_en,x.name_ar,st(x.status),_mksCity(x.city),x.cr_no,x.vat_no,x.owner_name,x.owner_phone||x.phone,fmtStamp(x.created_at)]],
+    ou:['market_ours.csv','ours',['#',t('nameLabel'),t('colStatus'),t('catColCategory'),t('mksCity'),t('colPrice')],x=>[x.id,_mksOuName(x),st(x.status),_mksCatName(_mksCat(x.category)),_mksCity(x.city),x.price]],
+    co:['market_commission.csv','commission',['#',t('nameLabel'),t('colStatus'),t('crOwner'),t('wsLblPhone'),t('colDate'),t('colPrice'),'%',t('mksCoTAsked'),t('wsLblNotes')],x=>[x.listing_id,x.title,st(x.received?'got':'due'),x.seller_kind==='shop'?x.shop_name:x.customer_name,x.customer_phone,d(_ksaDayOf(x.sold_at)),x.sold_price,Number(x.commission_pct)||0,x.commission_due,x.note]],
+    ck:['market_checks.csv','checks',['#',t('nameLabel'),t('colStatus'),t('crOwner'),t('wsLblPhone'),t('mksCity'),t('colDate'),t('mksCkBooked'),t('colPrice'),t('wsLblNotes'),t('wsLblStaffNotes')],x=>[x.listing_id,x.listing_title,st(x.status),x.customer_name,x.customer_phone,x.listing_city?_mksCity(x.listing_city):'',d(x.preferred_date),d(x.booked_for),x.price,x.note,x.staff_note]],
+  }[k];
+  _downloadCsv(T[0],[T[2],...L.map(T[3])],t(MK_VL[T[1]]));
+}
 function _mkComHtml(){
   const V=_mks().co,w=_mksWait(V,'commission');if(w)return w;
   const per=V.per||'all',R=V.L.items.filter(x=>_mksCoIn(x,per)),sum=L=>L.reduce((a,x)=>a+(Number(x.commission_due)||0),0);
   // every sale is on the page unless there are more than the ten pages read: then All time says the database's own sums
   const part=per==='all'&&V.L.items.length<(Number(V.L.total)||0);
   const got=part?Number(V.L.received_sum)||0:sum(R.filter(x=>x.received)),due=part?Number(V.L.due_sum)||0:sum(R.filter(x=>!x.received));
-  const is=(x,f)=>f==='all'||(f==='got')===!!x.received,L=R.filter(x=>is(x,V.f));
+  const is=(x,f)=>f==='all'||(f==='got')===!!x.received,L=_mksCoShown();
   const sel=_fField(esc(t('mksCoPeriod')),`<select aria-label="${esc(t('mksCoPeriod'))}" data-on-change="${_on('_mksCoPer',_P('value'))}">${MKS_PER.map(([k,l])=>`<option value="${k}"${per===k?' selected':''}>${esc(t(l))}</option>`).join('')}</select>`);
   const tot=(l,n)=>`<div><span class="mks-meta">${esc(t(l))}</span><b>${_money(n)}</b></div>`;
-  return`<div class="filter-bar">${listToolbar({key:'mksco',pills:_mksPills('co',[['due','mksCoDue'],['got','mksCoGot'],['all','filterAll']],f=>R.filter(x=>is(x,f)).length),f:[sel,'',_fS(()=>_mks().co,'per'),_mksPaint]})}</div>
+  return`<div class="filter-bar">${listToolbar({key:'mksco',pills:_mksPills('co',[['due','mksCoDue'],['got','mksCoGot'],['all','filterAll']],f=>R.filter(x=>is(x,f)).length),f:[sel,'',_fS(()=>_mks().co,'per'),_mksPaint],csv:L.length?_on('_mksCsv','co'):''})}</div>
     <div class="mks-sum">${tot('mksCoTAsked',got+due)}${tot('mksCoGot',got)}${tot('mksCoTDue',due)}</div>
     ${L.length?`<div class="mks-list">${L.slice(0,V.n).map(_mksCoRow).join('')}</div>${_mksMore('co',L.length)}`:`<div class="mks-meta mks-none">${esc(t('mksCoNone'))}</div>`}`;
 }
@@ -32775,7 +32783,7 @@ function _mksCkRow(x){
 function _mkChecksHtml(){
   const V=_mks().ck,w=_mksWait(V,'checks');if(w)return w;
   const L=_mksCkShown(),all=V.L.items;
-  return`<div class="filter-bar">${listToolbar({key:'mksck',pills:_mksPills('ck',MKS_CKF,f=>all.filter(x=>_mksCkIn(x,f)).length)})}</div>
+  return`<div class="filter-bar">${listToolbar({key:'mksck',pills:_mksPills('ck',MKS_CKF,f=>all.filter(x=>_mksCkIn(x,f)).length),csv:L.length?_on('_mksCsv','ck'):''})}</div>
     ${L.length?`<div class="mks-list">${L.slice(0,V.n).map(_mksCkRow).join('')}</div>${_mksMore('ck',L.length)}`:`<div class="mks-meta mks-none">${esc(t('mksCkNone'))}</div>`}${all.length<(Number(V.L.total)||0)?`<div class="mks-meta">${esc(t('lsNofM').replace('{0}',all.length).replace('{1}',Number(V.L.total)))}</div>`:''}`;
 }
 // One pop-up for the three steps: Book (a day), Done (the checklist: each line an item and whether it passed), Cancel.
@@ -37587,7 +37595,16 @@ function _crDue(x){
 function _crSet(k,v){const W=_crV();W[k]=String(v||'');W.n=40;renderCare();}
 function _crQ(v){const W=_crV();W.q=String(v||'');W.n=40;const h=document.getElementById('cr-list');if(h)h.innerHTML=_crListHtml();else renderCare();}
 function _crMore(){_crV().n+=40;renderCare();}
-function _crTabGo(k){S._crTab=k;renderCare();}
+// Arrow keys, Home and End in a tab list (accessibility-6): the next tab opens, and the keyboard stays on it through the redraw.
+function _tabKey(ev,el){
+  const L=[...el.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],i=L.indexOf(el),k=ev.key;
+  const d=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0,n=k==='Home'?0:k==='End'?L.length-1:d?(i+(_isRtl()?-d:d)+L.length)%L.length:-1;
+  if(n<0||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  ev.preventDefault();if(n!==i)L[n].click();
+}
+function _tabFocus(id){const b=document.getElementById(id);if(b)try{b.focus({preventScroll:true});}catch(_){}}
+function _tabAttrs(id,panel,on){return`id="${id}" aria-selected="${!!on}" aria-controls="${panel}" tabindex="${on?0:-1}" data-on-keydown="${_on('_tabKey',_EV,_EL)}"`;}
+function _crTabGo(k){S._crTab=k;renderCare();_tabFocus('cr-tab-'+k);}
 function _crShown(){
   const W=_crV(),ws=W.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return(S._cr||[]).filter(x=>(W.f==='all'||x.status===W.f)&&(!W.cause||_crCausesOf(x).includes(W.cause))&&(!W.source||x.source===W.source)
@@ -37606,6 +37623,12 @@ function _crRow(x){
       <span class="am-meta cr-ride">${esc(_crRide(x)||fmtStamp(x.created_at))}</span>
       ${c.length?`<span class="cr-causes">${c.map(k=>`<span>${esc(t(CR_CAUSE[k]||k))}</span>`).join('')}</span>`:''}</span>
     <span class="cr-side"><span class="cr-own">${esc(x.owner_name||t('crNoOwner'))}</span><span class="cr-due">${_crDue(x)}</span></span></button>`;
+}
+// The cases shown, as the search and the filters leave them (design-staff-10); the lists below the same.
+function _crCsv(){
+  const L=_crShown();if(!L.length)return;
+  _downloadCsv('care_cases.csv',[[t('colDate'),t('colStatus'),t('nameLabel'),t('wsLblPhone'),t('crSrcRating'),t('crCause'),t('crKind'),t('crSource'),t('crOwner'),t('crMgrCall'),t('wsLblNotes'),t('crNote'),t('crPromise'),t('crReply')],
+    ...L.map(x=>[fmtStamp(x.created_at),t(CR_ST[x.status]||'crStNew'),_crName(x),x.phone,x.score==null?'':x.score+'/10',_crCausesOf(x).map(k=>t(CR_CAUSE[k]||k)).join('; '),_crRide(x),t(CR_SRC[x.source]||'crSrcRating'),x.owner_name||'',x.escalated?t('repYes'):'',x.rider_text,x.note,x.promise,x.reply])],t('crTitle'));
 }
 function _crListHtml(){
   const W=_crV(),L=_crShown(),filt=!!(W.q.trim()||W.cause||W.source||W.owner||W.kind||W.esc||W.unclear||W.from||W.to);
@@ -37633,7 +37656,7 @@ function _crCasesHtml(){
     +day('from',t('sfsFrom'))+day('to',t('sfsTo'));
   return`<div class="filter-bar">${listToolbar({key:'cr',q:{v:W.q,fn:_on('_crQ',_P('value')),ph:t('crSearch')},
       pills:pill('new',t('crStNew'))+pill('contacted',t('crStContacted'))+pill('resolved',t('crStResolved'))+pill('all',t('filterAll')),
-      f:[main,adv,[..._fS(_crV,'cause owner kind'),..._fS(_crV,'source esc unclear from to',true)],renderCare]})}</div>
+      f:[main,adv,[..._fS(_crV,'cause owner kind'),..._fS(_crV,'source esc unclear from to',true)],renderCare],csv:_crShown().length?_on('_crCsv'):''})}</div>
     <div id="cr-list">${_crListHtml()}</div>`;
 }
 // ── the case, in the centred pop-up ──
@@ -37803,13 +37826,13 @@ function renderCare(){
   _crLoad();
   const tab=S._crTab||'cases',a=document.activeElement,fid=a&&a.id==='cr-q'?a.id:'',pos=fid?a.selectionStart:null;
   const tabs=[['cases','crTabCases'],['ft','crTabFt'],['review','crTabReview'],['qr','crTabQr']].concat(isAdmin()?[['set','crTabSet']]:[]);
-  const nav=`<div class="filter-pills cr-tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" class="filter-pill${tab===k?' active':''}" aria-selected="${tab===k}" data-on-click="${_on('_crTabGo',k)}">${esc(t(l))}</button>`).join('')}</div>`;
+  const nav=`<div class="filter-pills cr-tabs" role="tablist" aria-label="${esc(t('crTitle'))}">${tabs.map(([k,l])=>`<button type="button" role="tab" ${_tabAttrs('cr-tab-'+k,'cr-panel',tab===k)} class="filter-pill${tab===k?' active':''}" data-on-click="${_on('_crTabGo',k)}">${esc(t(l))}</button>`).join('')}</div>`;
   let body;
   if(tab==='qr')body=_crQrHtml();
   else if(tab==='set'){_crOwnersLoad();body=_crSetHtml();}
   else if(tab==='ft'||tab==='review')body=`<div id="cr-host" class="cr-host">${skeletonList()}</div>`;
   else body=_crCasesHtml();
-  el.innerHTML=`${_secHead(esc(t('crTitle')),esc(t('crSub')))}${_secFoldRow('care')}${nav}<div class="form-section ws-mt0">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('crTitle')),esc(t('crSub')))}${_secFoldRow('care')}${nav}<div class="form-section ws-mt0" id="cr-panel" role="tabpanel" aria-labelledby="cr-tab-${esc(tab)}">${body}</div>`;
   // the Care lists build's two tabs draw into the host (named by text: they live in that build's code)
   if(tab==='ft'||tab==='review'){const f=globalThis[tab==='ft'?'_sft'+'Render':'_cxReview'+'Render'],h=document.getElementById('cr-host');if(h){if(typeof f==='function')f(h);else h.innerHTML=_emptyState(esc(t('crSoon')));}}
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos,pos);}catch(_){}}
@@ -39803,6 +39826,11 @@ function _cbkRow(x){
       <button type="button" class="btn-sm btn-secondary cbk-copy-s"${Array.isArray(x.shop)&&x.shop.length?'':' disabled'} data-on-click="${_on('_cbkCopy',id,'s')}">${esc(t('cbkCopyS'))}</button></div>
   </div>`;
 }
+function _cbkCsv(){
+  const L=_cbkShown(),ls=a=>(Array.isArray(a)?a:[]).filter(Boolean).map(l=>`${l.k||''}: ${l.v||''}`).join('; ');if(!L.length)return;
+  _downloadCsv('custom_bikes.csv',[['#',t('colDate'),t('colStatus'),t('nameLabel'),t('wsLblPhone'),t('catColModel'),t('cbkFactory')+' (SAR)',t('cbkShop')+' (SAR)',t('cbkTotal')+' (SAR)',t('cbkFactory'),t('cbkShop'),t('cbkNote'),t('cbkStaffNote')],
+    ...L.map(x=>[x.ref,fmtStamp(x.created_at),t(CBK_ST[x.status]||'cbkStNew'),x.name,x.phone,x.model,Number(x.factory_total)||0,Number(x.shop_total)||0,(Number(x.factory_total)||0)+(Number(x.shop_total)||0),ls(x.factory),ls(x.shop),x.notes,x.staff_note])],t('cbkTitle'));
+}
 function _cbkListHtml(){
   const W=_cbkV(),L=_cbkShown();
   if(!L.length)return _emptyState(esc(t(W.q.trim()||W.st?'cbkNoMatch':'cbkEmpty')));
@@ -39864,7 +39892,7 @@ function renderCustomBikes(){
   else{
     const opt=(v,l)=>`<option value="${esc(v)}"${W.st===v?' selected':''}>${esc(l)}</option>`;
     const main=_fField(esc(t('colStatus')),`<select aria-label="${esc(t('colStatus'))}" data-on-change="${_on('_cbkSet','st',_P('value'))}">${opt('',t('filterAll'))+Object.keys(CBK_ST).map(k=>opt(k,t(CBK_ST[k]))).join('')}</select>`);
-    body=`<div class="filter-bar">${listToolbar({key:'cbk',q:{v:W.q,fn:_on('_cbkQ',_P('value')),ph:t('cbkSearch')},f:[main,'',_fS(_cbkV,'st'),renderCustomBikes]})}</div>
+    body=`<div class="filter-bar">${listToolbar({key:'cbk',q:{v:W.q,fn:_on('_cbkQ',_P('value')),ph:t('cbkSearch')},f:[main,'',_fS(_cbkV,'st'),renderCustomBikes],csv:_cbkShown().length?_on('_cbkCsv'):''})}</div>
       <div class="ca-list" id="cbk-list">${_cbkListHtml()}</div>`;
   }
   el.innerHTML=`${_secHead(esc(t('cbkTitle')))}${_secFoldRow('custombikes')}<div class="form-section cbk-sec">${body}</div>`;
@@ -40179,6 +40207,11 @@ function _tsmRow(x,P){
 }
 // Up and down, drawn here (staff code: the rider's page never carries them).
 function _tsmChev(up){return`<svg aria-hidden="true" class="art-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${up?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;}
+function _tsmCsv(){
+  const L=_tsmShown();if(!L.length)return;
+  _downloadCsv('testimonials.csv',[[t('colDate'),t('colStatus'),t('qtStarsL'),t('qtAbout'),t('qtSource'),t('qtAccount'),t('wsLblPhone'),t('qtShowsAs'),t('wsLblNotes'),t('qtFeatured'),t('qtNoteIs')],
+    ...L.map(x=>[fmtStamp(x.created_at),t(TSM_ST[x.status]||'qtStWait'),x.stars??'',t(TSM_AB[x.about]||'qtAbOther'),t(TSM_SRC[x.source]||'qtSrcWeb'),x.customer_name,x.customer_phone,x.display_name||t('qtAnon'),x.body,x.featured?t('repYes'):'',x.staff_note])],t('qtTitle'));
+}
 function _tsmNoteIn(id,el){(S._tsmNote=S._tsmNote||{})[id]=el.value;}
 function renderTestimonials(){
   const el=document.getElementById('tab-testimonials');if(!el)return;
@@ -40201,7 +40234,7 @@ function renderTestimonials(){
       +sel('feat',t('qtFeatured'),opt('',t('filterAll'),!W.feat)+opt('yes',t('qtFeatured'),W.feat==='yes')+opt('no',t('qtNotFeat'),W.feat==='no'));
     body=`${_tsmTopHtml(D)}<div class="filter-bar">${listToolbar({key:'tsm',q:{v:W.q,fn:_on('_tsmQ',_P('value')),ph:t('qtSearch')},
         pills:pill('pending',t('qtFWait'))+pill('published',t('qtFPub'))+pill('not',t('qtFNot'))+pill('all',t('filterAll')),
-        f:[main,adv,[..._fS(_tsmV,'about src stars'),..._fS(_tsmV,'ph feat',true)],renderTestimonials]})}</div>
+        f:[main,adv,[..._fS(_tsmV,'about src stars'),..._fS(_tsmV,'ph feat',true)],renderTestimonials],csv:_tsmShown().length?_on('_tsmCsv'):''})}</div>
       <div id="tsm-list">${_tsmListHtml()}</div>`;
   }
   el.innerHTML=`${_secHead(esc(t('qtTitle')),esc(t('qtSub')))}${_pplDeskHead('testimonials')}<div class="form-section ws-mt0">${body}</div>`;
@@ -44100,13 +44133,7 @@ function _lkHistHtml(){
   const st=S._lkHst||'',pd=S._lkHpd||'';
   const main=_fField(t('colStatus'),`<select aria-label="${esc(t('colStatus'))}" data-on-change="${_on("_lkHistSet","st",_P("value"))}">${opt('',t('filterAll'),!st)}${[['in_use','lkInUse'],['returned','lkReturned'],['reserved','lkReservedS'],['cancelled','lkCancelled']].map(([v,k])=>opt(v,t(k),st===v)).join('')}</select>`)
     +_fField(t('lkPeriod'),`<select aria-label="${esc(t('lkPeriod'))}" data-on-change="${_on("_lkHistSet","pd",_P("value"))}">${opt('',t('filterAll'),!pd)}${['early','late','both','pm'].map(p=>opt(p,_lkPeriodTxt(p),pd===p)).join('')}</select>`);
-  return`<div class="filter-bar"><div class="filter-row">
-      <div class="${_srchCls('lkh',S._lkHq)}" data-srch="lkh">${_artIcon('search',13)}
-        <input id="lk-hq" class="search-input" aria-label="${esc(t('lkSearch'))}" placeholder="${esc(t('lkSearch'))}" value="${esc(S._lkHq||'')}" data-on-input="${_on("_lkHistQ",_P("value"))}">
-        ${_srchBtn()}
-      </div>
-      ${_svBar('lockers')}${_fPanel('lkh',main,'',_fS(S,'_lkHpd _lkHst'))}
-    </div></div>
+  return`<div class="filter-bar">${listToolbar({key:'lkh',q:{v:S._lkHq,fn:_on('_lkHistQ',_P('value')),ph:t('lkSearch'),id:'lk-hq'},f:[main,'',_fS(S,'_lkHpd _lkHst')],views:'lockers'})}</div>
     <div id="lk-hist">${_lkHistList()}</div>`;
 }
 // The session form's switch: does this ride offer lockers (a JCC ride or a Petromin night).
@@ -49106,14 +49133,7 @@ function renderSessions(){
     ${addForm}
     ${editForm}
     ${_lay==='sum'?'':`<div class="filter-row ss-range" role="group" aria-label="${esc(t('ssRange'))}">${Object.keys(SS_RANGE).map(k=>{const on=(S.sessRange||'all')===k;return`<button type="button" class="filter-pill${on?' active':''}" aria-pressed="${on}" data-on-click="${_on('_ssRange',k)}">${t(SS_RANGE[k])}</button>`;}).join('')}</div>
-    <div class="filter-row ss-search">
-      <div class="${_srchCls('sess',S.sessQ)}" data-srch="sess">
-        ${_artIcon('search',13)}
-        <input id="ss-q" class="search-input" autocomplete="off" value="${esc(S.sessQ||'')}" placeholder="${esc(t('ssSearchPh'))}" aria-label="${esc(t('ssSearchPh'))}" data-on-input="${_on('_ssSearch',_P('value'))}">
-        ${_srchBtn()}
-      </div>
-      ${_svBar('sessions')}
-      ${_fPanel('sess',_fField(t('filterStatus'),`<select class="filter-select" data-on-change="${_on("setSessStatusFilter",_P("value"))}" aria-label="${esc(t('filterStatus'))}">${sessStatusOpts}</select>`)
+    ${listToolbar({key:'sess',cls:'ss-search',q:{v:S.sessQ,fn:_on('_ssSearch',_P('value')),ph:t('ssSearchPh'),id:'ss-q'},views:'sessions',csv:sessList.length?_on('_ssCsv',false):'',f:[_fField(t('filterStatus'),`<select class="filter-select" data-on-change="${_on("setSessStatusFilter",_P("value"))}" aria-label="${esc(t('filterStatus'))}">${sessStatusOpts}</select>`)
         +(_kinds.length>1||(S.sessKind&&S.sessKind!=='all')?_sel('sessKind','ssKind',_kindMap,S.sessKind):'')
         +_fField(t('sortBy'),`<select class="filter-select" data-on-change="${_on("setSessSort",_P("value"))}" aria-label="${esc(t('sortBy'))}">${sessSortOpts}</select>`)
         +`<button type="button" class="btn-sm ${_sortRev?'btn-green':'btn-muted'} ss-rev" aria-pressed="${_sortRev}" data-on-click="${_on('_ssRev')}">${t('ssRev')}</button>`
@@ -49122,11 +49142,10 @@ function renderSessions(){
         +((_sessLocs.length>1||(S.sessLocFilter&&S.sessLocFilter!=='all'))?_fField(t('ticketLocation'),`<select class="filter-select" data-on-change="${_on("_on_renderSessions_51",_EV,_EL)}" aria-label="${esc(t('ticketLocation'))}">${['all',..._sessLocs].map(v=>`<option value="${esc(v)}"${(S.sessLocFilter||'all')===v?' selected':''}>${v==='all'?t('filterAll'):esc(v)}</option>`).join('')}</select>`):'')
         +_sel('sessDow','ssDow',_dowMap,S.sessDow)
         +(_anyGen||(S.sessGen&&S.sessGen!=='all')?_sel('sessGen','sgLabel',{all:'filterAll',mixed:'sgMixed',male:'sgMale',female:'sgFemale'},S.sessGen):'')
-        +_sel('sessFlag','ssFlag',SS_FLAG,S.sessFlag),[..._fS(S,'sessStatusFilter=all sessKind=all'),..._fS(S,'sessFill=all sessLocFilter=all sessDow=all sessGen=all sessFlag=all',1)])}
-    </div>
+        +_sel('sessFlag','ssFlag',SS_FLAG,S.sessFlag),[..._fS(S,'sessStatusFilter=all sessKind=all'),..._fS(S,'sessFill=all sessLocFilter=all sessDow=all sessGen=all sessFlag=all',1)]]})}
     <div class="filter-bar">
       <div class="result-count">${sessList.length!==_live.length?t('resultOfSessions').replace('{0}',sessList.length).replace('{1}',_live.length):''}</div>
-      <div class="ss-bar-acts">${_filtersOn?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssClear')}">${t('ssClear')}</button>`:''}<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_ssCsv',false)}"${sessList.length?'':' disabled'}>${ICON_EXPORT} ${t('ssCsv')}</button></div>
+      <div class="ss-bar-acts">${_filtersOn?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssClear')}">${t('ssClear')}</button>`:''}</div>
     </div>
     ${_lay==='table'?_ssBulkHtml()+(sessList.length?_ssTableHtml(displaySessions):_ssEmpty):_lay==='cal'?_sessCalHtml(sessList):sessTwoPane}`}
     ${(()=>{
@@ -67999,6 +68018,11 @@ function _ibgShown(){
   return(B.rows||[]).filter(r=>(!B.fk||r.kind===B.fk)&&(!B.fc||(B.fc==='reprint'?!!r.reprint_at&&!r.revoked_at:(B.fc==='off')===!!r.revoked_at))
     &&(!q||_sxHit([_ibgName(r),r.name,r.name_ar,r.email,r.phone,r.title],q)));
 }
+function _ibgCsv(){
+  const L=_ibgShown();if(!L.length)return;
+  _downloadCsv('id_badges.csv',[['#',t('ibgGroup'),t('nameLabel'),t('ibgNameAr'),t('ibgJob'),t('smLblEmail'),t('wsLblPhone'),t('colStatus'),t('ibgReprint')],
+    ...L.map(r=>[_ibgVol(r)?_ibgNo(r.badge_no):'',t(_ibgVol(r)?'tabVolunteers':'tabTeam'),r.name,r.name_ar,r.title,r.email,r.phone,t(r.revoked_at?'ibgOff':r.off?'ibgAcctOff':'ibgOn'),r.reprint_at&&!r.revoked_at?t('repYes'):''])],t('ibgTab'));
+}
 function _ibgF(k,v){_ibg()[k]=String(v||'');if(k==='q')_debRender('ibg',renderTeam);else renderTeam();}
 function _ibgHtml(){
   const B=_ibg();
@@ -68007,7 +68031,7 @@ function _ibgHtml(){
   const adm=isAdmin(),give=_ibgCanGive(),rows=_ibgShown(),btn=(h,l,id,c)=>`<button type="button" class="btn-sm ${c||'btn-secondary'}" id="${id}" data-on-click="${h}">${l}</button>`;
   const sel=(k,lbl,opts)=>_fField(esc(lbl),`<select class="filter-select" aria-label="${esc(lbl)}" data-on-change="${_on('_ibgF',k,_P('value'))}"><option value="">${esc(t('filterAll'))}</option>${opts.map(([v,l])=>`<option value="${v}"${B[k]===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`);
   const bar=`<div class="filter-bar">${listToolbar({key:'ibg',q:{v:B.q,fn:_on('_ibgF','q',_P('value')),ph:t('ibgFind')},
-    f:[sel('fk',t('ibgGroup'),[['staff',t('tabTeam')],['volunteer',t('tabVolunteers')]])+sel('fc',t('ibgCard'),[['on',t('ibgOn')],['off',t('ibgOff')],['reprint',t('ibgReprint')]]),'',_fS(_ibg,'fk fc'),renderTeam],
+    f:[sel('fk',t('ibgGroup'),[['staff',t('tabTeam')],['volunteer',t('tabVolunteers')]])+sel('fc',t('ibgCard'),[['on',t('ibgOn')],['off',t('ibgOff')],['reprint',t('ibgReprint')]]),'',_fS(_ibg,'fk fc'),renderTeam],csv:rows.length?_on('_ibgCsv'):'',
     extra:(rows.length?btn(_on('_ibgQrAll'),_artIcon('download',13)+' '+esc(t('ibgAllQr')),'ibg-all')+btn(_on('_ibgCopyList'),_artIcon('copy',13)+' '+esc(t('ibgCopyList')),'ibg-list'):'')
       +(adm?btn(_on('_ibgEdit',''),esc(t('ibgAddPerson')),'ibg-add-person','btn-green')+btn(_on('_ibgAddOpen'),esc(t('ibgAddVol')),'ibg-add-vol','btn-green'):'')})}</div>`;
   const row=r=>{
@@ -70556,19 +70580,9 @@ function renderLogs(){
   const catPill=(v,l)=>`<button type="button" class="filter-pill${(S._logCat||'all')===v?' active':''}" aria-pressed="${((S._logCat||'all')===v)?'true':'false'}" data-on-click="${_on("_on_renderLogs_1",_EV,_EL,v)}">${l}</button>`;
   const filterBar=`
     <div class="filter-row lg-mb8">${catPill('all',t('filterAll'))}${_LOG_CATS.map(([v,k])=>catPill(v,t(k))).join('')}</div>
-    <div class="lg-bar">
-      <div class="${_srchCls('log',S._logSearch)} lg-srch" data-srch="log">
-        ${_artIcon('search',13)}
-        <input id="log-search" type="text" class="search-input lg-w100" aria-label="${esc(t('logsSearchPh'))}" value="${esc(S._logSearch||'')}" placeholder="${esc(t('logsSearchPh'))}" data-on-input="${_on("_on_renderLogs_2",_EV,_EL)}">
-        ${_srchBtn()}
-      </div>
-      
-      <button class="btn-secondary lg-nowrap" data-on-click="${_on("exportLogsCSV")}">${t('logsExportBtn')}</button>
-      ${_svBar('logs')}
-    ${_fPanel('log',_fField(t('colDate'),`<select class="filter-select" aria-label="${esc(t('colDate'))}" data-on-change="${_on("_on_renderLogs_3",_EV,_EL)}">${[['all',t('filterAll')],['today',t('logToday')],['yesterday',t('logYesterday')],['7',t('histRange7')],['30',t('histRange30')],['custom',t('logRangeCustom')]].map(([v,l])=>`<option value="${v}"${(S._logDay||'all')===v?' selected':''}>${l}</option>`).join('')}</select>`)
+    ${listToolbar({key:'log',cls:'lg-bar',q:{v:S._logSearch,fn:_on('_on_renderLogs_2',_EV,_EL),ph:t('logsSearchPh'),id:'log-search'},views:'logs',csv:_on('exportLogsCSV'),f:[_fField(t('colDate'),`<select class="filter-select" aria-label="${esc(t('colDate'))}" data-on-change="${_on("_on_renderLogs_3",_EV,_EL)}">${[['all',t('filterAll')],['today',t('logToday')],['yesterday',t('logYesterday')],['7',t('histRange7')],['30',t('histRange30')],['custom',t('logRangeCustom')]].map(([v,l])=>`<option value="${v}"${(S._logDay||'all')===v?' selected':''}>${l}</option>`).join('')}</select>`)
       +(S._logDay==='custom'?_fField(t('logFrom'),`<input type="date" class="filter-select" aria-label="${esc(t('logFrom'))}" value="${esc(S._logFrom||'')}" max="${todayStr()}" data-on-change="${_on("_on_renderLogs_5",_EV,_EL,"_logFrom")}">`)+_fField(t('logTo'),`<input type="date" class="filter-select" aria-label="${esc(t('logTo'))}" value="${esc(S._logTo||'')}" max="${todayStr()}" data-on-change="${_on("_on_renderLogs_5",_EV,_EL,"_logTo")}">`):'')
-      +(ops.length>1?_fField(t('logsOperator'),`<select class="filter-select" aria-label="${esc(t('logsOperator'))}" data-on-change="${_on("_on_renderLogs_4",_EV,_EL)}"><option value="all"${(S._logOp||'all')==='all'?' selected':''}>${t('filterAll')}</option>${ops.map(o=>`<option value="${esc(o)}"${S._logOp===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`):''),'',[{key:'_logDay',kind:'select',isOn:()=>(S._logDay||'all')!=='all',clear:()=>{S._logDay='all';}},..._fS(S,'_logOp=all')])}
-    </div>
+      +(ops.length>1?_fField(t('logsOperator'),`<select class="filter-select" aria-label="${esc(t('logsOperator'))}" data-on-change="${_on("_on_renderLogs_4",_EV,_EL)}"><option value="all"${(S._logOp||'all')==='all'?' selected':''}>${t('filterAll')}</option>${ops.map(o=>`<option value="${esc(o)}"${S._logOp===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`):''),'',[{key:'_logDay',kind:'select',isOn:()=>(S._logDay||'all')!=='all',clear:()=>{S._logDay='all';}},..._fS(S,'_logOp=all')]]})}
     `;
   const dayKey=ts=>_ksaYmd(ts);
   const todayK=todayStr(),yestK=fmtDate(new Date(Date.now()-864e5));
@@ -76204,7 +76218,7 @@ function _vlStaffOpen(sid){
   const s=_sessGet(sid);if(!s||!_isRace(s))return;
   S._vlSt={sid,tab:(S._vlSt&&S._vlSt.sid===sid&&S._vlSt.tab)||'athletes',q:'',race:'all',div:'all'};_vlStaffPaint();
 }
-function _vlStTab(k){if(!S._vlSt)return;S._vlSt.tab=k;_vlStaffPaint();}
+function _vlStTab(k){if(!S._vlSt)return;S._vlSt.tab=k;_vlStaffPaint();_tabFocus('vl-st-tab-'+k);}
 function _vlStSet(k,v){if(!S._vlSt)return;S._vlSt[k]=v;_vlStaffPaint();}
 function _on_vlStaff_q(event,el){if(!S._vlSt)return;S._vlSt.q=el.value;clearTimeout(S._vlStQT);S._vlStQT=setTimeout(()=>{_vlStaffPaint();const i=document.getElementById('vl-st-q');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(_){}}},250);}
 function _vlStaffPaint(){
@@ -76258,8 +76272,8 @@ function _vlStaffPaint(){
       <div class="vl-st-head-acts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_vlCfgOpen",st.sid)}">${_artIcon('cog',12)} ${t('vlCfgBtn')}</button>
         <button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_vrbOpen",st.sid)}">${ICON_PRINT} ${t('vrbBtn')}</button>
         <button data-on-click="${_on("_vlClose")}" aria-label="${t('closeBtn')}" class="chrome-x x-close">&times;</button></div></div>
-    <div class="filter-row vl-st-tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${st.tab===k?'true':'false'}" class="filter-pill${st.tab===k?' active':''}" data-on-click="${_on("_vlStTab",k)}">${esc(l)}</button>`).join('')}</div>
-    ${body}
+    <div class="filter-row vl-st-tabs" role="tablist" aria-labelledby="vl-st-title">${tabs.map(([k,l])=>`<button type="button" role="tab" ${_tabAttrs('vl-st-tab-'+k,'vl-st-panel',st.tab===k)} class="filter-pill${st.tab===k?' active':''}" data-on-click="${_on("_vlStTab",k)}">${esc(l)}</button>`).join('')}</div>
+    <div id="vl-st-panel" role="tabpanel" aria-labelledby="vl-st-tab-${esc(st.tab)}">${body}</div>
   </div></div>`;
 }
 // One athlete's race: any race, division, T-shirt, 5 km time, and the team - keep it, a new one, a code to
@@ -91243,10 +91257,19 @@ function _catEditorHtml(){
 // the search stopped after its first letter (2026-10-07).
 function _catF(k,v){_cat()[k]=String(v||'');renderCatalog();}
 function _on__catModelsHtml_1(event,el){_cat().q=el.value;const l=document.getElementById('cat-models-list');if(l)l.innerHTML=_catModelsListHtml();else renderCatalog();}
+function _catShown(){
+  const C=_cat(),q=String(C.q||'').trim().toLowerCase();
+  return C.models.filter(m=>(!q||_sxHit([m.brand,m.name,m.slug],q))&&(!C.fc||String(m.category_id)===C.fc||String(m.subtype_id)===C.fc)&&(!C.fp||(C.fp==='pub')===!!m.published));
+}
+function _catCsv(){
+  const C=_cat(),L=_catShown();if(!L.length)return;
+  const nm=id=>{const c=id&&_catById(id);return c?_catBi(c.name_en,c.name_ar):'';};
+  _downloadCsv('catalogue.csv',[[t('catColModel'),t('catColCategory'),t('catColRide'),t('catColPhotos'),t('catColPublished'),t('catColUpdated')],
+    ...L.map(m=>[(m.brand?m.brand+' ':'')+m.name,[nm(m.category_id),nm(m.subtype_id)].filter(Boolean).join(' › '),m.ride_type,C.photos.filter(p=>p.model_id===m.id).length,t(m.published?'catPublishedShort':'catDraft'),fmtStamp(m.updated_at)])],t('tabCatalog'));
+}
 function _catModelsListHtml(){
   const C=_cat();
-  const q=String(C.q||'').trim().toLowerCase();
-  const rows=C.models.filter(m=>(!q||_sxHit([m.brand,m.name,m.slug],q))&&(!C.fc||String(m.category_id)===C.fc||String(m.subtype_id)===C.fc)&&(!C.fp||(C.fp==='pub')===!!m.published));
+  const rows=_catShown();
   return rows.length?`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper"><table class="t-cards web-table cat-table"><thead><tr><th><span class="sr-only">${t('colPhoto')}</span></th><th>${t('catColModel')}</th><th>${t('catColCategory')}</th><th>${t('catColRide')}</th><th>${t('catColPhotos')}</th><th>${t('catColPublished')}</th><th>${t('catColUpdated')}</th><th><span class="sr-only">${t('colActions')}</span></th></tr></thead><tbody>
     ${rows.map(m=>{const c=_catById(m.category_id),s=m.subtype_id?_catById(m.subtype_id):null;const ph=C.photos.filter(p=>p.model_id===m.id);const cover=ph.find(p=>p.is_cover)||ph[0];
       return`<tr data-model="${esc(m.slug)}"><td>${cover?`<img class="cat-thumb" src="${_catImg(cover.url,640)}" alt="" loading="lazy">`:'<span class="cat-thumb-empty" aria-hidden="true"></span>'}</td>
@@ -91263,7 +91286,7 @@ function _catModelsHtml(){
   // The shared list toolbar (staff round s10, item 30): the search, and Filters by category and by whether it is on the site.
   const sel=(k,lbl,opts)=>_fField(esc(lbl),`<select class="filter-select" aria-label="${esc(lbl)}" data-on-change="${_on('_catF',k,_P('value'))}"><option value="">${esc(t('filterAll'))}</option>${opts.map(([v,l])=>`<option value="${esc(v)}"${C[k]===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`);
   const bar=`<div class="cat-bar">${listToolbar({key:'cat',q:{v:C.q,fn:_on("_on__catModelsHtml_1",_EV,_EL),ph:t('catSearchPh')},
-    f:[sel('fc',t('catColCategory'),C.cats.map(c=>[String(c.id),(c.parent_id?_catBi((_catById(c.parent_id)||{}).name_en,(_catById(c.parent_id)||{}).name_ar)+' › ':'')+_catBi(c.name_en,c.name_ar)]))+sel('fp',t('catColPublished'),[['pub',t('catPublishedShort')],['draft',t('catDraft')]]),'',_fS(C,'fc fp'),renderCatalog],
+    f:[sel('fc',t('catColCategory'),C.cats.map(c=>[String(c.id),(c.parent_id?_catBi((_catById(c.parent_id)||{}).name_en,(_catById(c.parent_id)||{}).name_ar)+' › ':'')+_catBi(c.name_en,c.name_ar)]))+sel('fp',t('catColPublished'),[['pub',t('catPublishedShort')],['draft',t('catDraft')]]),'',_fS(C,'fc fp'),renderCatalog],csv:C.models.length?_on('_catCsv'):'',
     extra:`<button type="button" class="btn-primary btn-sm" data-on-click="${_on("_catEdit",null)}" ${_catTop().length?'':'disabled'}>${t('catAddModel')}</button>`})}</div>`;
   const note=_catTop().length?'':`<div class="web-hint">${t('catNoCats')}</div>`;
   return`${C.ed?_catEditorHtml():''}<div class="card web-card">${bar}${note}<div id="cat-models-list">${_catModelsListHtml()}</div></div>`;
