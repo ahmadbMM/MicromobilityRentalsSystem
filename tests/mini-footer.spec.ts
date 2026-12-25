@@ -111,3 +111,23 @@ test('a phone has no footer, so the account page gives the Tech support number',
   await expect(link).toContainText('Tech support');
   await expect(link).toContainText('+966 57 954 3997');
 });
+
+test('Community and Saturday Social Ride inquiries have their own number, in the footer and on a phone\'s account page', async ({ page }) => {
+  const foot = page.locator('#app-footer a[href="https://wa.me/966534423513"]');
+  await expect(foot).toContainText('Community & Saturday Social Ride inquiries');
+  await expect(foot).toContainText('+966 53 442 3513');
+  await page.evaluate(`setLang('ar')`);
+  await expect(foot).toContainText('استفسارات المجتمع وجولة السبت الاجتماعية');
+  await page.evaluate(`setLang('en')`);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.evaluate(`setCustTab('account')`);
+  const row = page.locator('#tab-account a[href="https://wa.me/966534423513"]');
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('+966 53 442 3513');
+  // the long label wraps and the whole number shows under it, in every language
+  for (const l of ['en', 'ar', 'es', 'ur']) {
+    await page.evaluate(`setLang('${l}')`);
+    await expect.poll(() => page.evaluate(`(()=>{const r=document.getElementById('acc-community-row'),b=r.getBoundingClientRect(),n=r.querySelector('bdi').getBoundingClientRect();
+      return r.scrollWidth<=r.clientWidth&&n.width>60&&n.left>=b.left&&n.right<=b.right;})()`)).toBe(true);
+  }
+});
