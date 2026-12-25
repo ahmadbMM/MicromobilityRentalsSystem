@@ -26580,7 +26580,7 @@ function _rdTilesHtml(s,i){
   const L=_rdTypes(s,i),own=S._rdO.own,sel=own?'Own':S.regBikeTypes[i]||null,off=ty=>_regTypeShut(s,ty,i)||(own&&ty!=='Own');
   const n=L.length,r=n%3,stop=L.includes(sel)?sel:L.find(ty=>!off(ty)); // the last row's one or two tiles share its width
   return L.map((ty,k)=>{const p=_rdPrice(s,i,ty);
-    return`<button type="button" role="radio" id="ty-${i}-${ty.replace(/\W/g,'')}" class="bk-tile${r&&k>=n-r?' bk-w'+r:''}${sel===ty?' active':''}${off(ty)?' tp-shut':''}" aria-checked="${sel===ty}" tabindex="${ty===stop?'0':'-1'}" data-type-slot="${i}" data-type="${ty}"${off(ty)?' disabled aria-disabled="true"':''} data-on-click="${_on('setBikeType',i,ty)}">${_bkPicHtml(ty)}<span class="bk-t"><span class="bk-n">${typePillLabel(ty)}</span>${p?` <span class="tp-price">${p}</span>`:''}</span></button>`;}).join('');
+    return`<button type="button" role="radio" id="ty-${i}-${ty.replace(/\W/g,'')}" class="bk-tile${r&&k>=n-r?' bk-w'+r:''}${sel===ty?' active':''}${off(ty)?' tp-shut':''}" aria-checked="${sel===ty}" tabindex="${ty===stop?'0':'-1'}" data-type-slot="${i}" data-type="${ty}"${off(ty)?' disabled aria-disabled="true"':''} data-on-click="${_on('setBikeType',i,ty)}">${_bkPicHtml(ty)}<span class="bk-t"><span class="bk-n">${typePillLabel(ty)}</span>${p?` <span class="tp-price${p.startsWith('<s>')?' ty-free':''}">${p}</span>`:''}</span></button>`;}).join('');
 }
 function _rdTilesPaint(i){
   const g=document.querySelector(`#reg-type-wrap-${i} .bk-tiles`),s=_sessDisp(S.selSession);
@@ -26703,7 +26703,7 @@ function showBikes(slot){
           <div class="bk-n" id="bk-c-${k}">${typeLabel(ty)}</div>
           <span class="bike-info-level${I.easy?' easy':''}">${t(I.level)}</span>
           <p class="bk-for">${t(I.good)}</p>
-          ${p?`<span class="tp-price">${p}</span>`:''}
+          ${p?`<span class="tp-price${p.startsWith('<s>')?' ty-free':''}">${p}</span>`:''}
           ${off?'':`<button type="button" class="btn-secondary" aria-describedby="bk-c-${k}" data-on-click="${_on('_bkChoose',ty)}">${t('colPick')}</button>`}
         </div>`;}).join('')}</div>
     </div>
