@@ -224,3 +224,47 @@ test('without a staff session, Preview asks to sign in again', async ({ page }) 
   await page.locator('#tab-website').getByRole('button', { name: 'Preview website' }).click();
   await expect(page.locator('.toast').last()).toContainText('Sign in again');
 });
+
+// Full review 2026-12-25 (app-13#2): Original tapped (or the item removed, or the section left) while its save was on the way
+// took the photo from the bucket, and the save then put it live.
+const HERO = '/media/home/new-hero.jpg';
+const withPhoto = `(()=>{const E=_webEd();E.edits['home.hero.image']={url:'${HERO}'};E.nf=['home/new-hero.jpg'];renderWebsite();})()`;
+function bucketGone(page: Page) {
+  const gone: string[] = [];
+  page.on('request', r => { if (r.url().includes('/storage/v1/object/site') && r.method() === 'DELETE') gone.push(r.postData() || ''); });
+  return gone;
+}
+const bucketOk = (page: Page) => page.route(/\/storage\/v1\/object\/site/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }));
+
+test('Original tapped while the photo is being saved leaves the photo in the bucket', async ({ page }) => {
+  const writes = await open(page);
+  await bucketOk(page);
+  const gone = bucketGone(page);
+  let go: () => void = () => {};
+  const held = new Promise<void>(res => { go = res; });
+  await page.route(/\/rest\/v1\/site_content(\?|$)/, async r => { if (r.request().method() === 'POST') await held; return r.fallback(); });
+  await page.evaluate(withPhoto);
+  await page.locator('[data-web-save="home.hero"]').click();
+  await expect.poll(() => writes.length).toBe(1);
+  await page.evaluate(`_webEdOriginal('home.hero.image')`);
+  go();
+  await expect.poll(() => page.evaluate(`!!_webEd().busy['home.hero']`)).toBe(false);
+  await page.waitForTimeout(200);
+  expect(gone).toEqual([]);
+  expect(await page.evaluate(`_webEd().edits['home.hero.image']`)).toBeNull(); // Original is still to be saved
+});
+
+test('a photo whose save the database refused still goes when the section is discarded', async ({ page }) => {
+  await open(page);
+  await bucketOk(page);
+  const gone = bucketGone(page);
+  await page.route(/\/rest\/v1\/site_content(\?|$)/, r => (r.request().method() === 'POST'
+    ? r.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42501', message: 'new row violates row-level security policy' }) }) : r.fallback()));
+  await page.evaluate(withPhoto);
+  await page.locator('[data-web-save="home.hero"]').click();
+  await expect(page.locator('#err-bar-el')).toBeVisible();
+  expect(gone).toEqual([]); // still in the form
+  await page.evaluate(`_webEdDiscard('home.hero')`);
+  await expect.poll(() => gone.length).toBe(1);
+  expect(gone[0]).toContain('home/new-hero.jpg');
+});

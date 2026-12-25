@@ -68,6 +68,46 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
     }
   });
 
+  // Full review 2026-12-25 (app-13#3): the job's save landed and its answer was lost; the job read Paid, Take payment was gone,
+  // and the money was in no till.
+  test('a payment whose answer was lost after the job was saved still reaches the till, once', async ({ page }) => {
+    const calls = await open(page);
+    let saved: Record<string, unknown> | null = null;
+    await page.route(/\/rest\/v1\/workshop_jobs/, async (r) => {
+      const m = r.request().method();
+      if (m === 'PATCH') { saved = r.request().postDataJSON() as Record<string, unknown>; return r.abort('internetdisconnected'); }
+      if (m === 'GET' && saved) return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([job({ ...saved, updated_at: '2026-10-03T10:00:00Z' })]) });
+      return r.fallback();
+    });
+    await row(page).getByRole('button', { name: 'Take payment' }).click();
+    await page.locator('#confirm-modal .ws-dlg').getByRole('button', { name: 'Take payment' }).click();
+    const sales = () => calls.filter((c) => c.name === 'cashier_sales');
+    await expect.poll(() => sales().length).toBe(1);
+    expect(sales()[0].body).toMatchObject({ category: 'workshop', price: 350, pay: 'paid', receipt_id: saved!.paid_receipt });
+    await expect(page.locator('#err-bar-el')).toHaveCount(0); // it did save: nothing left to try again
+    await expect(row(page).getByRole('button', { name: 'Take payment' })).toHaveCount(0);
+    await page.evaluate('_wsLoad()');
+    await page.waitForTimeout(200);
+    expect(sales()).toHaveLength(1);
+    expect(await page.evaluate(`S.cashSales.filter(r=>r.category==='workshop').length`)).toBe(1);
+  });
+
+  test('a payment another desk took first puts nothing in the till', async ({ page }) => {
+    const calls = await open(page);
+    let tried = false;
+    await page.route(/\/rest\/v1\/workshop_jobs/, async (r) => {
+      const m = r.request().method();
+      if (m === 'PATCH') { tried = true; return r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: 'P0001', message: 'PAID_ALREADY: This job was already paid on another receipt.' }) }); }
+      if (m === 'GET' && tried) return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([job({ paid_at: '2026-10-03T10:00:00Z', paid_receipt: 'ws.42.other', updated_at: '2026-10-03T10:00:00Z' })]) });
+      return r.fallback();
+    });
+    await row(page).getByRole('button', { name: 'Take payment' }).click();
+    await page.locator('#confirm-modal .ws-dlg').getByRole('button', { name: 'Take payment' }).click();
+    await expect.poll(() => page.evaluate(`(_wsFind(42)||{}).paid_receipt`)).toBe('ws.42.other');
+    await page.waitForTimeout(200);
+    expect(calls.filter((c) => c.name === 'cashier_sales')).toEqual([]);
+  });
+
   test('a part from stock is a workshop_part movement and adds its price', async ({ page }) => {
     const calls = await open(page, { 'rpc:staff_inventory_move': { ok: true, qty: 3, move_id: 12 } });
     await row(page).getByRole('button', { name: 'Add part' }).click();

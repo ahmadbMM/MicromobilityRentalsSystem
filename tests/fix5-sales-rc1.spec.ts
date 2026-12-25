@@ -201,6 +201,75 @@ test.describe('@staff:sales voids, refunds and stock', () => {
   });
 });
 
+// Full review 2026-12-25 (lens-money#3, lens-collisions#3): signing out and dropping unsent sales left their items off the shelf,
+// and threw away the shelf movement of a receipt it kept. boot's confirmDialog answers yes to "changes not sent yet".
+test.describe('@staff:sales unsent sales dropped at sign-out', () => {
+  const box = (ops: unknown[]) => `localStorage.setItem('cq_sales_outbox',${JSON.stringify(JSON.stringify(ops))})`;
+  const gel = { oid: 'o1', kind: 'upsert', id: 's1', data: { id: 's1', receipt_id: 'r1', item_id: 'gel', name: 'Gel', category: 'EnergyGels', qty: 3, price: 12, pay: 'paid' } };
+
+  test('their items go back on the shelf, a waiting movement is applied, and the log says the receipt was discarded', async ({ page }) => {
+    await boot(page);
+    const inv = writes(page, 'inventory');
+    // refused, not lost: the sale stays stuck while the shelf can be written; a movement the flush cannot send stays too
+    await page.route(/\/rest\/v1\/cashier_sales/, (r) => (r.request().method() === 'GET' ? r.fallback() : r.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42501', message: 'refused' }) })));
+    await page.evaluate(`setStaffTab('cashier');${box([gel])}`);
+    const r = await page.evaluate(`(async()=>{const n=S.fullLog.length;const v=await _staffOutboxSettle(true);return{v,left:_outboxCount(),log:S.fullLog.slice(n).map(l=>(l.m||{}).entity_id).filter(Boolean)};})()`);
+    expect(r).toEqual({ v: 'drop', left: 0, log: ['r1'] });
+    expect(inv).toHaveLength(1);
+    expect(inv[0].url).toContain('id=eq.gel');
+    expect(inv[0].body).toMatchObject({ qty: 13 });
+  });
+
+  test('a view-only section on screen does not stop the items going back', async ({ page }) => {
+    await boot(page);
+    const inv = writes(page, 'inventory');
+    await page.route(/\/rest\/v1\/cashier_sales/, (r) => (r.request().method() === 'GET' ? r.fallback() : r.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42501', message: 'refused' }) })));
+    await page.evaluate(`setStaffTab('queue');${box([gel])};_editOk=()=>false`);
+    expect(await page.evaluate(`_staffOutboxSettle(true)`)).toBe('drop');
+    expect(inv.map((w) => (w.body as { qty: number }).qty)).toEqual([13]);
+  });
+
+  test('a receipt kept because the wallet could not be asked keeps its shelf movement', async ({ page }) => {
+    await boot(page);
+    await page.route(/\/rest\/v1\/(cashier_sales|inventory|rpc\/staff_wallet_unpay_sale)/, (r) => (r.request().method() === 'GET' ? r.fallback() : r.abort('internetdisconnected')));
+    const bar = { oid: 'o3', kind: 'upsert', id: 's2', data: { id: 's2', receipt_id: 'r2', item_id: 'bar', name: 'Bar', category: 'ProteinBars', qty: 1, price: 9, pay: 'paid' } };
+    await page.evaluate(`setStaffTab('cashier');S.cashSales=[{id:'wal-r1',receipt_id:'r1',category:'__cardmeta__',pay:'wallet',qty:0,price:36}];
+      ${box([gel, { oid: 'o2', kind: 'stock', id: 'k1', data: { item: 'gel', delta: -3 } }, bar, { oid: 'o4', kind: 'stock', id: 'k2', data: { item: 'bar', delta: -1 } }])}`);
+    expect(await page.evaluate(`_staffOutboxSettle(true)`)).toBe('drop');
+    // the kept sale and its own movement; the dropped one and its movement cancel out
+    expect(await page.evaluate(`_outbox().map(o=>o.kind==='stock'?o.data.item+':'+o.data.delta:o.id)`)).toEqual(['s1', 'gel:-3']);
+  });
+
+  test('a sale sent while the question was open is not put back', async ({ page }) => {
+    await boot(page);
+    const inv = writes(page, 'inventory');
+    let refuse = true;
+    await page.route(/\/rest\/v1\/cashier_sales/, (r) => (r.request().method() === 'GET' || !refuse ? r.fallback() : r.abort('internetdisconnected')));
+    await page.evaluate(`setStaffTab('cashier');${box([gel])};window.__yes=null;askConfirm=()=>new Promise(r=>{window.__yes=r;});window.__out=null;_staffOutboxSettle(true).then(v=>{window.__out=v;});0`);
+    await expect.poll(() => page.evaluate('!!window.__yes')).toBe(true);
+    refuse = false;
+    await page.evaluate('_outboxFlush()');
+    await expect.poll(() => page.evaluate('_outboxCount()')).toBe(0);
+    await page.evaluate('window.__yes(true)');
+    await expect.poll(() => page.evaluate('window.__out')).toBe('drop');
+    expect(inv).toEqual([]);
+  });
+
+  test('a waiting shelf movement is not sent, and not lost, while nobody is signed in', async ({ page }) => {
+    await stubSupabase(page, { sessions, queue_entries: [], inventory: [inventory[0]] }); // one item: a rider's page reads the row itself
+    await page.addInitScript(() => localStorage.setItem('cq_secure_auth', '1')); // as on the live site
+    await page.goto('/');
+    await waitForSb(page);
+    const inv = writes(page, 'inventory');
+    await page.evaluate(`${box([{ oid: 'o1', kind: 'stock', id: 'k1', data: { item: 'gel', delta: -3 } }])};_outboxFlush()`);
+    expect(inv).toEqual([]);
+    expect(await page.evaluate('_outbox().map(o=>o.oid)')).toEqual(['o1']);
+    await page.evaluate('S._staffAuthed=true;_outboxFlush()');
+    await expect.poll(() => page.evaluate('_outboxCount()')).toBe(0);
+    expect(inv).toHaveLength(1);
+  });
+});
+
 test.describe('@staff:sales money given away asks the PIN', () => {
   test("voiding a sale rung up on a booking waits for the operator's PIN", async ({ page }) => {
     await boot(page, {}, true);

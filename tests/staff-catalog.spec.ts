@@ -241,3 +241,87 @@ test('a category being typed is not swapped for another without asking (bug hunt
   await expect(page.locator('#cc-name-en')).toHaveValue('Kids typed');
   expect(await page.evaluate(`_draftsOn('catalog').length`)).toBe(1);
 });
+
+// Full review 2026-12-25 (app-13#1): the photos were saved, the last step (publish) failed, and the form still held them as new:
+// Save again wrote each a second time, and Leave without saving took the saved photos' files from the bucket.
+const files = (page: Page) => {
+  const gone: string[] = [];
+  page.on('request', r => { if (r.url().includes('/storage/v1/object/site') && r.method() === 'DELETE') gone.push(r.postData() || ''); });
+  return gone;
+};
+const bucket = (page: Page) => page.route(/\/storage\/v1\/object\/site/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }));
+const NEW_MODEL = `(()=>{_catEdit(null);const ed=_cat().ed;Object.assign(ed.d,{brand:'Alvas',name:'Sprint 2',slug:'alvas-sprint-2',category_id:'c-road',published:true});
+  ed.photos=['a','b'].map((n,i)=>({id:_catUuid(),_new:true,model_id:ed.id,color_id:null,url:'/media/catalog/'+ed.id+'/'+n+'.jpg',alt_en:'',alt_ar:'',sort:i,is_cover:i===0}));
+  ed.nf=ed.photos.map(p=>p.url);_catDirty();renderCatalog();return ed.photos.map(p=>p.id);})()`;
+
+test('a publish that fails after the photos were saved: Save again writes the same photos, and leaving keeps their files', async ({ page }) => {
+  const writes = await open(page);
+  await bucket(page);
+  const gone = files(page);
+  let down = true;
+  await page.route(/\/rest\/v1\/catalog_models/, r => (down && r.request().method() === 'PATCH' ? r.abort('internetdisconnected') : r.fallback()));
+  const ids = await page.evaluate(NEW_MODEL) as string[];
+  await page.locator('#ce-save').click();
+  await expect(page.locator('#ce-err')).toBeVisible();
+  await page.locator('#ce-save').click();
+  await expect.poll(() => writes.filter(w => w.table === 'catalog_models' && w.method === 'PATCH').length).toBe(2);
+  const sent = writes.filter(w => w.table === 'catalog_photos');
+  expect(sent).toHaveLength(2);
+  for (const w of sent) {
+    expect((w.body as { id: string }[]).map(p => p.id)).toEqual(ids); // under the ids they have: written over, never beside
+    expect(w.prefer).toContain('merge-duplicates');
+  }
+  await expect(page.locator('#ce-cancel')).toBeEnabled();
+  await page.locator('#ce-cancel').click();
+  await page.locator('#confirm-modal [role="dialog"]').getByRole('button', { name: 'Leave without saving' }).click();
+  await page.waitForTimeout(300);
+  expect(gone).toEqual([]);
+  down = false;
+});
+
+test('photos the database refused are still tidied away with the draft', async ({ page }) => {
+  await open(page);
+  await bucket(page);
+  const gone = files(page);
+  await page.route(/\/rest\/v1\/catalog_photos/, r => (r.request().method() === 'POST'
+    ? r.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '42501', message: 'new row violates row-level security policy' }) }) : r.fallback()));
+  await page.evaluate(NEW_MODEL);
+  await page.locator('#ce-save').click();
+  await expect(page.locator('#ce-err')).toBeVisible();
+  await page.locator('#ce-cancel').click();
+  await page.locator('#confirm-modal [role="dialog"]').getByRole('button', { name: 'Leave without saving' }).click();
+  await expect.poll(() => gone.length).toBe(1);
+  expect(gone[0]).toContain('/a.jpg');
+  expect(gone[0]).toContain('/b.jpg');
+});
+
+test('leaving the section while a model saves takes none of its files, and the save does not close another form', async ({ page }) => {
+  const writes = await open(page);
+  await bucket(page);
+  const gone = files(page);
+  let go: () => void = () => {};
+  const held = new Promise<void>(res => { go = res; });
+  await page.route(/\/rest\/v1\/catalog_models/, async r => { if (r.request().method() === 'POST') await held; return r.fallback(); });
+  await page.evaluate(NEW_MODEL);
+  await page.locator('#ce-save').click();
+  await expect.poll(() => writes.filter(w => w.table === 'catalog_models').length).toBe(1);
+  await page.evaluate(`_DRAFTS.cat.drop();_catEdit('m-1')`); // Leave without saving, then another model opened
+  go();
+  await expect.poll(() => writes.filter(w => w.table === 'catalog_models' && w.method === 'PATCH').length).toBe(1);
+  await expect(page.locator('.toast').last()).toContainText('Saved');
+  expect(gone).toEqual([]);
+  expect(await page.evaluate(`(_cat().ed||{}).id`)).toBe('m-1');
+});
+
+test('a category cover whose save lost its answer keeps its file when the form is left', async ({ page }) => {
+  await open(page);
+  await bucket(page);
+  const gone = files(page);
+  await page.route(/\/rest\/v1\/catalog_categories/, r => (r.request().method() === 'POST' ? r.abort('internetdisconnected') : r.fallback()));
+  await page.evaluate(`(()=>{_catCatEdit('c-kids');const E=_cat().ced;E.d.cover='/media/catalog/categories/c-kids/new.jpg';E.nf=[E.d.cover];E.dirty=true;renderCatalog();})()`);
+  await page.locator('#cc-save').click();
+  await expect(page.locator('#cc-err')).toBeVisible();
+  await page.evaluate(`_DRAFTS.cat.drop()`);
+  await page.waitForTimeout(300);
+  expect(gone).toEqual([]);
+});

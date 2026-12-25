@@ -2919,7 +2919,7 @@ async function _staffOutboxSettle(ask){
   // Signing out by hand is asked about this account's own changes only: what another account left here (it was told they
   // stay on this device) is neither counted nor dropped, and stays on its mark (full review 2026-12-25).
   const held=ask?_unsentHeld():null,hs=o=>!!held&&held.sales.includes(String(o.oid)),hb=r=>!!held&&held.books.includes(String(r.id)),hd=o=>!!held&&held.dq.includes(String(o.oid));
-  const all=_outbox(),sales=all.filter(o=>!hs(o)),books=_bookOutbox(),staffBooks=books.filter(r=>!mine(r)&&!hb(r)),desk=(Array.isArray(_DQ)?_DQ:[]).filter(o=>!hd(o));
+  let sales=_outbox().filter(o=>!hs(o));const books=_bookOutbox(),staffBooks=books.filter(r=>!mine(r)&&!hb(r)),desk=(Array.isArray(_DQ)?_DQ:[]).filter(o=>!hd(o));
   let bad=false;try{bad=!!localStorage.getItem('cq_book_outbox_bad');}catch(_){}
   const n=sales.length+staffBooks.length+(bad?1:0)+desk.length; // and the desk outbox's check-ins, returns, payments (2026-10-10)
   // Nothing left to send: the marks go too, unless they are another account's, or name desk changes not read here yet.
@@ -2931,6 +2931,9 @@ async function _staffOutboxSettle(ask){
   }
   const go=await askConfirm({title:t('unsentTitle').replace('{0}',String(n)),body:esc(t('unsentBody')),confirmLabel:t('unsentDropBtn'),confirmClass:'btn-red'});
   if(!go)return'cancel';
+  // What is dropped is what still waits now: a send while the question was open may have taken some of it.
+  if(_outboxP)try{await _outboxP;}catch(_){}
+  sales=_outbox().filter(o=>!hs(o));
   // A dropped void or delete comes off this device's voided list too, as _outboxDiscard does: the
   // server still holds that sale, and a stale id would hide it here for good (bug hunt 2026-10-28).
   const back=[];sales.forEach(op=>{if(op.kind==='delete')back.push(op.id);else if(op.kind==='void'&&Array.isArray(op.rows))back.push(...op.rows);});
@@ -2944,14 +2947,18 @@ async function _staffOutboxSettle(ask){
     let r;try{r=await sb.rpc('staff_wallet_unpay_sale',{p_receipt_id:rid});}catch(e){r={error:e};}
     if(r&&r.error&&!/WALLET_NOT_OPEN/.test(String(r.error.message||''))){kept.add(rid);toast(_errMessage(r.error),'error');}
   }
-  const stay=sales.filter(op=>op.kind==='upsert'&&op.data&&kept.has(String(op.data.receipt_id||'')));
-  const keep=all.filter(op=>hs(op)||stay.includes(op));
+  const all=_outbox(),stay=all.filter(op=>!hs(op)&&op.kind==='upsert'&&op.data&&kept.has(String(op.data.receipt_id||''))),keep=all.filter(op=>hs(op)||stay.includes(op)),shelf=_outboxShelf(all.filter(op=>!keep.includes(op)));
   try{if(keep.length)_outboxSave(keep);else localStorage.removeItem('cq_sales_outbox');_voidedDrop(back);localStorage.removeItem('cq_book_outbox_bad');}catch(_){}
   _bookOutboxSave(books.filter(r=>mine(r)||hb(r)));
   try{if(!held)S._dqDrop&&S._dqDrop();else if(desk.length&&S._dqKeep)await S._dqKeep(hd);}catch(_){}
   if(!held)_unsentSave([]);
-  if(stay.length)_unsentMark(stay.map(op=>op.oid),[],[]); // a sale kept for its wallet part is still this account's
   logAction(t('unsentTitle').replace('{0}',String(n)));
+  // The dropped sales' items go back on the shelf, and the log says so, as _outboxDiscard does (full review 2026-12-25,
+  // lens-money#3). A movement the network drops is queued again beside a kept sale, for the next sign-in.
+  Object.keys(shelf.gone).forEach(k=>{try{_rcLog(t('syncDiscardBtn'),shelf.gone[k],'','receipt',k);}catch(_){}});
+  if(shelf.restock.length)try{await _addonStockBatch(shelf.restock,1);}catch(_){}
+  // what is still here and on nobody's mark is this account's: a sale kept for its wallet part, a movement queued again just now
+  const own=_outbox().filter(op=>!hs(op));if(own.length)_unsentMark(own.map(op=>op.oid),[],[]);
   return'drop';
 }
 // Resolves false when the staffer chose to stay signed in (work not sent yet).
@@ -45391,8 +45398,9 @@ async function _invApplyDelta(id,delta,_depth,onNet){
       was=Number(cur.data.qty)||0;
     }
     const next=was+delta;
-    const res=await sb.from('inventory').update({qty:next,updated_at:new Date().toISOString()})
+    const put=()=>sb.from('inventory').update({qty:next,updated_at:new Date().toISOString()})
       .eq('id',id).eq('qty',was).select('id');
+    const res=await(onNet?_roFree(put):put()); // the till's movement follows a sale already made, whatever section is on screen by now
     if(res.error){
       if(it)it.qty=was; // put the on-screen count back rather than show stock that was never saved
       if(onNet&&_errKind(res.error)==='net'){onNet();return null;} // kept for later by the caller
@@ -86961,6 +86969,7 @@ async function _wsLoad(){
     }
   }catch(e){W.err=true;}
   finally{W.busy=false;W.at=Date.now();}
+  (W.pays||[]).forEach(f=>f()); // a payment whose answer was lost (_wsPaySave)
   _wsTabLabelSync();
   if(S.view!=='staff'||S.staffTab!=='workshop')return;
   // A read that changed nothing leaves the screen alone; one that did repaints only the list
@@ -86995,6 +87004,7 @@ async function _wsPoll(full){
       if(row.updated_at>W.maxAt)W.maxAt=row.updated_at;
     });
     if(!ch)return;
+    (W.pays||[]).forEach(f=>f());
     _wsTabLabelSync();
     if(S.view!=='staff'||S.staffTab!=='workshop')return;
     const a=document.activeElement;
@@ -87483,11 +87493,22 @@ async function _wsPaySave(id){
   if(patch.paid_receipt){
     if(_roNow()){_roRefusal();return;}
     closeConfirm();
-    const first=async()=>{
-      const jj=_wsFind(id),pj=jj&&_wsPaidOf(jj);if(!jj||(pj&&pj.rid!==rid)){renderWorkshop();return;}
-      if(await _wsSave(jj,patch,null,null,first)!==true)return;
-      if(!_salesApply(rows,[])){await _wsUnpay(rid);return;} // said already (the device could not store it)
+    let booked=false;
+    const book=async()=>{
+      if(booked)return;booked=true;
+      if(!_roFree(()=>_salesApply(rows,[]))){await _wsUnpay(rid);return;} // said already (the device could not store it); the right to take it was asked above
       done();
+    };
+    // The job saved and its answer lost (full review 2026-12-25, app-13#3): it read Paid once the list was read again, with
+    // Take payment gone and the money in no till. The next read that shows the job on this receipt books it (W.pays); a
+    // job another desk was paid for names another receipt, and books nothing.
+    const found=()=>{const jj=!booked&&_wsFind(id);if(!jj||jj.paid_receipt!==rid)return;if(_errBarRetry===first)closeErrorBar();book();};
+    const first=async()=>{
+      if(booked)return;
+      const jj=_wsFind(id),pj=jj&&_wsPaidOf(jj);if(!jj||(pj&&pj.rid!==rid)){renderWorkshop();return;}
+      if(await _wsSave(jj,patch,null,null,first)===true)return book();
+      const W=_ws();W.pays=W.pays||[];if(!W.pays.includes(found))W.pays.push(found);
+      found(); // a read that came in while the save was out may show it already
     };
     await first();return;
   }
@@ -89482,16 +89503,19 @@ async function _webEdSave(secKey){
   const del=keys.filter(k=>E.edits[k]===null&&rows[k]);
   const sent=Object.fromEntries(keys.map(k=>[k,E.edits[k]]));
   E.busy[secKey]=true;_webEdSyncSave(secKey);
+  // The photos sent leave E.nf before the request (full review 2026-12-25, app-13#2): Original, a removed item or leaving the
+  // section while it saved swept them from the bucket, and the save then put them live. Back on it when surely refused.
+  const sv=JSON.stringify(sent),mine=(E.nf||[]).filter(p=>sv.includes('/media/'+p));E.nf=(E.nf||[]).filter(p=>!mine.includes(p));
   let r={error:null};
   try{
     if(up.length)r=await sb.from('site_content').upsert(up);
+    if(r.error&&_errSure(r.error)){E.nf=E.nf.concat(mine);_webEdSweep();}
     if(!r.error&&del.length)r=await sb.from('site_content').delete().in('key',del);
   }catch(e){r={error:e};}
   E.busy[secKey]=false;
   if(r.error&&/value_size/.test(String(r.error.message||''))){toast(t('webEdTooLong'),'error');_webEdSyncSave(secKey);return;}
   if(_writeErr(r,'website editor save')){_webEdSyncSave(secKey);return;}
   // Only what was sent is done with: an edit made while it saved (typed, or a photo that landed) stays unsaved.
-  if(E.nf&&E.nf.length){const sv=JSON.stringify(sent);E.nf=E.nf.filter(p=>!sv.includes('/media/'+p));} // saved: no longer an upload to tidy away
   keys.forEach(k=>{if(E.edits[k]===sent[k])delete E.edits[k];});
   pushUndo(t('webSavedLog').replace('{0}',_webLbl(pg.label)+' · '+_webLbl(sec.label)),()=>_webRestore(prev));
   toast(t('webSaved'));
@@ -89901,6 +89925,11 @@ async function _catUploadPdf(file,folder){
 // A draft left unsaved takes the files uploaded into it (x.nf) from the bucket (full review 2026-12-22, app64-8): Cancel,
 // Leave without saving and a swap to another form kept every photo, spec sheet and cover of the abandoned edit.
 function _catDrop(x){if(x&&x.nf&&x.nf.length){const u=x.nf;x.nf=[];_catStorageRemove(u);}}
+// The files a save sends leave the draft's list before the request, not after its answer (full review 2026-12-25, app-13#1):
+// an answer lost on the way, or a later step that failed, left them listed, and Cancel took the files of saved rows from the
+// bucket. What was taken is answered, and goes back on the list only when the database surely refused it (_errSure).
+function _catNfTake(x,urls){const nf=x.nf||[],mine=nf.filter(u=>urls.includes(u));x.nf=nf.filter(u=>!urls.includes(u));return mine;}
+function _errSure(e){return['perm','rule','dup','ref'].includes(_errKind(e));} // nothing was written; any other failure may have landed
 async function _catStorageRemove(urls){
   const paths=[];
   (urls||[]).forEach(u=>{const m=/^\/media\/((?:catalog|store|store-builds)\/.+)$/.exec(String(u||''));if(!m)return;paths.push(m[1]);const b=m[1].replace(/\.(jpe?g|png|webp)$/i,'');if(b!==m[1])paths.push(b+'.w640.webp',b+'.w1280.webp',b+'.w320.webp',b+'.w1600.webp');});
@@ -90053,15 +90082,16 @@ async function _catSave(){
   // the steps are separate requests, and one failing after the first left a published model with no photos. One already
   // published stays so throughout. A save that stopped part-way reads the list again (wrote), so the model shows in it.
   const was=C.models.find(m=>m.id===ed.id),late=!!d.published&&!(was&&was.published);
-  let r=null,wrote=false;
+  let r=null,wrote=false,sent=[];
   try{
     const row={id:ed.id,category_id:d.category_id,subtype_id:d.subtype_id||null,slug:d.slug,brand:d.brand,name:d.name,
       model_year:Number.isFinite(year)?year:null,ride_type:CAT_RIDE_TYPES.includes(d.ride_type)?d.ride_type:null,
       tagline_en:String(d.tagline_en||'').trim(),tagline_ar:String(d.tagline_ar||'').trim(),
       description_en:String(d.description_en||'').trim(),description_ar:String(d.description_ar||'').trim(),
       specs:d.specs||{},spec_sheet:d.spec_sheet||null,sort:Number(d.sort)||0,published:late?false:!!d.published};
+    sent=_catNfTake(ed,[row.spec_sheet]); // the row points at the sheet: no longer the draft's to remove
     r=await sb.from('catalog_models').upsert(row,{onConflict:'id'});if(r.error)throw r.error;
-    wrote=true;if(ed.nf&&row.spec_sheet)ed.nf=ed.nf.filter(u=>u!==row.spec_sheet); // the saved row points at the sheet now: no longer the draft's to remove
+    wrote=true;sent=[];
     // Colours: the removed ones go, the kept ones are written with their order, the new ones are
     // inserted and get their ids back in the order they were sent - which the photos need.
     if(ed.gone.colors.length){r=await sb.from('catalog_colors').delete().in('id',ed.gone.colors);if(r.error)throw r.error;}
@@ -90075,15 +90105,19 @@ async function _catSave(){
     if(ed.gone.photos.length){r=await sb.from('catalog_photos').delete().in('id',ed.gone.photos);if(r.error)throw r.error;}
     if(ed.photos.length&&!ed.photos.some(p=>p.is_cover))ed.photos[0].is_cover=true;
     const phRow=(p,i)=>({model_id:ed.id,color_id:p.color_id||null,url:p.url,alt_en:String(p.alt_en||'').trim(),alt_ar:String(p.alt_ar||'').trim(),sort:i,is_cover:!!p.is_cover});
-    const oldP=[],newP=[];ed.photos.forEach((p,i)=>{(p._new?newP:oldP).push([p,i]);});
-    if(oldP.length){r=await sb.from('catalog_photos').upsert(oldP.map(([p,i])=>Object.assign({id:p.id},phRow(p,i))),{onConflict:'id'});if(r.error)throw r.error;}
-    if(newP.length){r=await sb.from('catalog_photos').insert(newP.map(([p,i])=>phRow(p,i)));if(r.error)throw r.error;}
+    // All of them in one write, under the ids the draft gave the new ones, and from here on as saved photos (full review
+    // 2026-12-25, app-13#1): inserted without ids and still "new" when the last step failed, Save again showed each twice.
+    if(ed.photos.length){
+      sent=_catNfTake(ed,ed.photos.map(p=>p.url));ed.photos.forEach(p=>{delete p._new;});
+      r=await sb.from('catalog_photos').upsert(ed.photos.map((p,i)=>Object.assign({id:p.id},phRow(p,i))),{onConflict:'id'});if(r.error)throw r.error;
+      sent=[];
+    }
     if(late){r=await sb.from('catalog_models').update({published:true}).eq('id',ed.id);if(r.error)throw r.error;}
     _catStorageRemove(ed.gone.files);
     toast(t('catSaved'),'success');
-    C.ed=null;C.loaded=false;renderCatalog();await _catLoad();
+    if(C.ed===ed)C.ed=null;C.loaded=false;renderCatalog();await _catLoad(); // another model opened meanwhile stays open
   }catch(e){
-    ed.busy=false;
+    ed.busy=false;if(_errSure(e))ed.nf=ed.nf.concat(sent);if(_cat().ed!==ed)_catDrop(ed); // the form was left while it saved: what never went is tidied now
     const known=_catErrText(e);_catErr(known||t('catSaveErr')); // said in the form either way
     if(known&&_cat().ed!==ed)toast(known,'error'); // the form is gone meanwhile: said all the same
     if(!known)_writeErr(r&&r.error===e?r:{error:e},'catalog save'); // and anything else through the error bar, which logs it
@@ -90168,14 +90202,14 @@ async function _catCatSave(){
   if(!CAT_SLUG.test(d.slug)||d.slug.length>60){err(t('catErrSlug'));return;}
   if(C.cats.some(c=>c.slug===d.slug&&(c.parent_id||null)===(d.parent_id||null)&&c.id!==E.id)){err(t('catErrCatTaken'));return;}
   E.busy=true;_catFormBusy('cc',true);
-  let r=null;
+  let r=null;const sent=_catNfTake(E,[d.cover]); // as the model's files (_catNfTake)
   try{
     const row={id:E.id,parent_id:d.parent_id||null,slug:d.slug,name_en:d.name_en,name_ar:d.name_ar,blurb_en:String(d.blurb_en||'').trim(),blurb_ar:String(d.blurb_ar||'').trim(),cover:d.cover||null,sort:Number(d.sort)||0,published:d.published!==false};
     r=await sb.from('catalog_categories').upsert(row,{onConflict:'id'});if(r.error)throw r.error;
     _catStorageRemove((E.gone||[]).filter(u=>u&&u!==row.cover));
     toast(t('catSaved'),'success');if(C.ced===E)C.ced=null;C.loaded=false;renderCatalog();await _catLoad();
   }catch(e){
-    E.busy=false;_catFormBusy('cc',false);const taken=!!e&&e.code==='23505';err(taken?t('catErrCatTaken'):t('catSaveErr')); // said in the form either way
+    E.busy=false;if(_errSure(e))E.nf=E.nf.concat(sent);if(C.ced!==E)_catDrop(E);_catFormBusy('cc',false);const taken=!!e&&e.code==='23505';err(taken?t('catErrCatTaken'):t('catSaveErr')); // said in the form either way
     if(!taken)_writeErr(r&&r.error===e?r:{error:e},'catalog category save'); // and anything else through the error bar, which logs it
   }
 }
@@ -90423,7 +90457,7 @@ function _on_renderCatalog_2(event,el,a0){_cat().view=a0;renderCatalog()}
 function renderCatalog(){
   _pushNav(); // the address follows the view (Models / Categories / Fields)
   const el=document.getElementById('tab-catalog');if(!el)return;
-  _draftReg('cat','catalog',()=>{const C=_cat();return !!((C.ed&&C.ed.dirty)||(C.ced&&C.ced.dirty)||(C.fed&&C.fed.dirty));},()=>{const C=_cat();_catDrop(C.ed);_catDrop(C.ced);C.ed=null;C.ced=null;C.fed=null;}); // a model's edits not saved (s10, item 40)
+  _draftReg('cat','catalog',()=>{const C=_cat();return !!((C.ed&&C.ed.dirty)||(C.ced&&C.ced.dirty)||(C.fed&&C.fed.dirty));},()=>{const C=_cat();[C.ed,C.ced].forEach(x=>{if(x&&!x.busy)_catDrop(x);});C.ed=null;C.ced=null;C.fed=null;}); // a model's edits not saved (s10, item 40); a save under way still sends its files (app-13#1)
   const C=_cat();
   if(!C.loaded&&!C.busy&&!C.err)_catLoad();
   const head=`<div class="section-header"><div><h1 class="page-title">${t('tabCatalog')}</h1><div class="page-sub">${t('catSub')}</div></div>
@@ -92283,7 +92317,8 @@ async function _outboxFlushRun(){
     if(stuck.has(op.id))continue;
     // A shelf movement a sale, void or refund made without a connection (2026-10-05): applied as the
     // delta it is. Still no network: it waits. Refused: said by the error bar and dropped, as online.
-    if(op.kind==='stock'){const d=op.data||{};let net=false;try{await _invApplyDelta(d.item,Number(d.delta)||0,0,()=>{net=true;});}catch(_){net=true;}if(net)stuck.add(op.id);else doneIds.push(op.oid);continue;}
+    // With nobody signed in (after a sign-out, before the boot has the session back) it would be refused, and lost: it waits.
+    if(op.kind==='stock'){if(SECURE_AUTH&&!S._staffAuthed){stuck.add(op.id);continue;}const d=op.data||{};let net=false;try{await _invApplyDelta(d.item,Number(d.delta)||0,0,()=>{net=true;});}catch(_){net=true;}if(net)stuck.add(op.id);else doneIds.push(op.oid);continue;}
     // A void or refund the server refused for its PIN (PIN_REQUIRED: the approval it was queued with
     // lasts five minutes) waits for the operator's PIN, asked when the pending-sync count is tapped
     // (_outboxApprove). Sent again as it was, it was refused for ever (2026-10-05).
@@ -92355,6 +92390,18 @@ async function _outboxApprove(){
     }
   }
 }
+// What dropping these ops owes the shelf and the log (full review 2026-12-22, app66-3): a sale's items came off the shelf when it was
+// rung up (_ctBooked), so the lines thrown away go back on; a shelf movement still waiting to be sent is applied with them, not
+// dropped (a sale rung up offline and its own waiting movement cancel out). And the log, which holds the sale, says the receipt
+// was discarded (gone: its lines by receipt). The Sales tab's discard and a sign-out's drop (_staffOutboxSettle) both ask here.
+function _outboxShelf(ops){
+  const shelf={},gone={};
+  ops.forEach(op=>{const d=op.data||{};
+    if(op.kind==='stock'){if(d.item)shelf[d.item]=(shelf[d.item]||0)+(Number(d.delta)||0);}
+    else if(op.kind==='upsert'&&d.pay!=='refunded'&&d.category!=='__cardmeta__'){if(d.item_id&&d.category!=='__discount__')shelf[d.item_id]=(shelf[d.item_id]||0)+(Number(d.qty)||1);const k=d.receipt_id||d.id||op.id;(gone[k]=gone[k]||[]).push(d);}
+  });
+  return{restock:Object.keys(shelf).filter(id=>shelf[id]).map(id=>({item_id:id,qty:shelf[id]})),gone};
+}
 // Giving up on what is stuck. A void or delete in it never reached the server, so its rows come off
 // this device's voided list and the ledger is read again: they used to stay hidden here for good while
 // the server still held them (2026-10-05).
@@ -92364,15 +92411,7 @@ async function _outboxApprove(){
 function _outboxDiscard(){
   const back=[],rids=new Set();_outbox().forEach(op=>{if(op.kind==='delete')back.push(op.id);else if(op.kind==='void'&&Array.isArray(op.rows))back.push(...op.rows);else if(op.kind==='upsert'&&op.data&&op.data.receipt_id)rids.add(String(op.data.receipt_id));});
   const wal=[...rids].filter(rid=>(S.cashSales||[]).some(r=>r&&r.id==='wal-'+rid));
-  // The shelf (full review 2026-12-22, app66-3): a sale's items came off it when it was rung up (_ctBooked), so the lines thrown
-  // away here go back on; a shelf movement still waiting to be sent is applied with them, not dropped (a sale rung up offline
-  // and its own waiting movement cancel out). And the log, which holds the sale, says the receipt was discarded.
-  const shelf={},gone={};
-  _outbox().forEach(op=>{const d=op.data||{};
-    if(op.kind==='stock'){if(d.item)shelf[d.item]=(shelf[d.item]||0)+(Number(d.delta)||0);}
-    else if(op.kind==='upsert'&&d.pay!=='refunded'&&d.category!=='__cardmeta__'){if(d.item_id&&d.category!=='__discount__')shelf[d.item_id]=(shelf[d.item_id]||0)+(Number(d.qty)||1);const k=d.receipt_id||d.id||op.id;(gone[k]=gone[k]||[]).push(d);}
-  });
-  const restock=Object.keys(shelf).filter(id=>shelf[id]).map(id=>({item_id:id,qty:shelf[id]}));
+  const{restock,gone}=_outboxShelf(_outbox());
   _outboxSave([]);_voidedDrop(back);
   toast(t('syncDiscardedToast'));
   Object.keys(gone).forEach(k=>{try{_rcLog(t('syncDiscardBtn'),gone[k],'','receipt',k);}catch(_){}});
@@ -93824,14 +93863,16 @@ async function _tillOpenRow(c){
 // The tills of the same day (the rides', or the shop's) closed before this one opened (bug hunt 2026-11-11, app43-1): _tillTake
 // counts the whole day, so a till opened after another was closed expected that one's cash again and was recorded short by it.
 // What each counted (its expected cash less its float, and its card expected) left the drawer with it.
+// to: when the last of them closed (none: -Infinity), where this till's own sales start (_tillZ). One closed after this till did is not before it.
 async function _tillPriorRead(c,row){
-  if(!row||!row.opened_at)return{cash:0,card:0,n:0};
-  let q=sb.from('till_sessions').select('id,float,expected_cash,card_expected').eq('day',row.day||c.day).not('closed_at','is',null).lt('opened_at',row.opened_at);
+  if(!row||!row.opened_at)return{cash:0,card:0,n:0,to:-Infinity};
+  let q=sb.from('till_sessions').select('id,float,expected_cash,card_expected,closed_at').eq('day',row.day||c.day).not('closed_at','is',null).lt('opened_at',row.opened_at);
   q=c.sid?q.not('session_id','is',null):q.is('session_id',null);
   let r;try{r=await q;}catch(e){r={error:e};}
   if(!r||r.error)return{error:(r&&r.error)||{message:'failed'}};
   const L=(r.data||[]).filter(x=>x.id!==row.id&&x.expected_cash!=null),r2=n=>Math.round(n*100)/100;
-  return{cash:r2(L.reduce((n,x)=>n+(Number(x.expected_cash)||0)-(Number(x.float)||0),0)),card:r2(L.reduce((n,x)=>n+(Number(x.card_expected)||0),0)),n:L.length};
+  return{cash:r2(L.reduce((n,x)=>n+(Number(x.expected_cash)||0)-(Number(x.float)||0),0)),card:r2(L.reduce((n,x)=>n+(Number(x.card_expected)||0),0)),n:L.length,
+    to:Math.max(-Infinity,...L.map(x=>Date.parse(x.closed_at)).filter(n=>Number.isFinite(n)&&!(row.closed_at&&n>Date.parse(row.closed_at))))};
 }
 // This till's takings: the day's, less what the tills closed before it already counted (T.prior, _tillPriorRead).
 function _tillNet(T){
@@ -94051,10 +94092,11 @@ async function _tillZ(id){
   if(row.closed_at&&row.expected_cash!=null){take.cash=Math.round(((Number(row.expected_cash)||0)-(Number(row.float)||0)-(take.dep||0))*100)/100;if(row.card_expected!=null)take.card=Number(row.card_expected)||0;}
   const _zp=await _tillPriorRead(c,row);
   if(!(row.closed_at&&row.expected_cash!=null)){const p=_zp;if(!p.error&&p.n){take.cash=Math.round((take.cash-p.cash)*100)/100;take.card=Math.round((take.card-p.card)*100)/100;}} // an open till: the tills of its day closed before it are not in its drawer (app43-1)
-  // The lines below are this till's, as its tiles are (full review 2026-12-22, app67-9): a cashier sale made before it opened
-  // (when an earlier till of the day was closed) or after it closed was on another till's paper. Add-ons on bookings carry no time.
-  const _zAt=new Map((S.cashSales||[]).map(r=>[r.id,r.created_at])),_zLo=!_zp.error&&_zp.n?Date.parse(row.opened_at):-Infinity,_zHi=row.closed_at?Date.parse(row.closed_at):Infinity;
-  const lines=(c.shop?_shopLines(c.day):_cashLinesOf(allSessions().filter(s=>(s.session_date||s.id)===c.day).map(s=>s.id))).filter(l=>{if(l.src!=='sale')return true;const at=Date.parse(_zAt.get(l.id)||'');return !Number.isFinite(at)||(!(at<_zLo)&&!(at>_zHi));});
+  // The lines below are this till's, as its tiles are (full review 2026-12-22, app67-9): a cashier sale made before the day's
+  // earlier till closed, or after this one did, is on another till's paper. From that close, not from this till's opening (full
+  // review 2026-12-25, app-14#2): a sale rung up between the two is in this till's cash. Add-ons on bookings carry no time.
+  const _zAt=new Map((S.cashSales||[]).map(r=>[r.id,r.created_at])),_zLo=_zp.error?-Infinity:_zp.to,_zHi=row.closed_at?Date.parse(row.closed_at):Infinity;
+  const lines=(c.shop?_shopLines(c.day):_cashLinesOf(allSessions().filter(s=>(s.session_date||s.id)===c.day).map(s=>s.id))).filter(l=>{if(l.src!=='sale')return true;const at=Date.parse(_zAt.get(l.id)||'');return !Number.isFinite(at)||(at>_zLo&&!(at>_zHi));});
   const tot=_salesTotals(lines);
   const tile=(n,l,dark)=>`<div class="total-item${dark?' dark':''}"><span class="total-num">${n}</span><span class="total-lbl">${l}</span></div>`;
   const vr=row.counted_cash!=null?Math.round(((Number(row.counted_cash)||0)-(Number(row.expected_cash)||0))*100)/100:null;
@@ -94983,9 +95025,18 @@ async function _invCsvPicked(el){
     return{line:r.line||i+2,name,brand:g('brand')||(item&&item.brand)||null,cat:g('category')||null,qty,price,cost,low,supplier:g('supplier')||null,item,errs:[...new Set(errs)]};
   });
   const ok=plan.filter(p=>!p.errs.length),bad=plan.filter(p=>p.errs.length);
+  // The count shown beside the file's is the database's now, as applyStockTake reads it (full review 2026-12-25, app-14#1):
+  // this screen's copy can be behind. Not readable: the screen's.
+  const now=new Map(),cids=ok.filter(p=>p.item&&p.qty!==null).map(p=>p.item.id);
+  for(let i=0;i<cids.length;i+=100){
+    let q;try{q=await sb.from('inventory').select('id,qty').in('id',cids.slice(i,i+100));}catch(_){q=null;}
+    if(!q||q.error||!Array.isArray(q.data))break;
+    q.data.forEach(x=>now.set(x.id,x.qty));
+  }
+  const held=it=>Number(now.has(it.id)?now.get(it.id):it.qty)||0;
   S._invCsv=ok;
   const cell=v=>v===null||v===undefined?'':esc(v);
-  const tr=p=>`<tr${p.errs.length?' class="flt-rd"':''}><td>${p.line}</td><td>${esc(p.name)}${p.brand?' · '+esc(p.brand):''}</td><td>${p.item?t('invImportUpd'):t('invImportNew')}</td><td>${p.item&&p.qty!==null&&Number(p.item.qty)!==p.qty?`<bdi>${esc(String(p.item.qty??0))} &rarr; ${cell(p.qty)}</bdi>`:cell(p.qty)}</td><td>${cell(p.price)}</td><td>${cell(p.cost)}</td><td>${p.errs.map(e=>esc(t(e))).join(', ')}</td></tr>`;
+  const tr=p=>`<tr${p.errs.length?' class="flt-rd"':''}><td>${p.line}</td><td>${esc(p.name)}${p.brand?' · '+esc(p.brand):''}</td><td>${p.item?t('invImportUpd'):t('invImportNew')}</td><td>${p.item&&p.qty!==null&&held(p.item)!==p.qty?`<bdi>${held(p.item)} &rarr; ${cell(p.qty)}</bdi>`:cell(p.qty)}</td><td>${cell(p.price)}</td><td>${cell(p.cost)}</td><td>${p.errs.map(e=>esc(t(e))).join(', ')}</td></tr>`;
   confirmDialog({title:t('invImportTitle'),body:`<div>${esc(t('bkImportReady').replace('{0}',ok.length).replace('{1}',bad.length))}</div><div class="table-wrapper flt-csvwrap"><table class="queue-table flt-fs12"><thead><tr><th>#</th><th>${t('invItemName')}</th><th></th><th>${t('invQty')}</th><th>${t('invPrice')}</th><th>${t('invCost')}</th><th></th></tr></thead><tbody>${plan.map(tr).join('')}</tbody></table></div>`,
     confirmLabel:t('bkImportGo').replace('{0}',ok.length),confirmClass:'btn-green',onConfirm:()=>_invCsvImport()});
   if(!ok.length){const b=document.querySelector('#confirm-modal .btn-green');if(b)b.disabled=true;}
@@ -94997,7 +95048,7 @@ async function _invCsvImport(){
     if(p.supplier&&_invX().ok)upd.supplier=p.supplier;
     if(p.item){
       if(Object.keys(upd).length&&await _wr(sb.from('inventory').update(upd).eq('id',p.item.id),'inventory import'))break;
-      if(p.qty!==null&&p.qty!==Number(p.item.qty)&&!await _invSetCount(p.item.id,p.qty))break; // the count already held is not stock-taken again (app68-8); every count (app44-3): the server's is what it is set against, not the screen's copy
+      if(p.qty!==null&&!await _invSetCount(p.item.id,p.qty))break; // every count is sent (app44-3, app-14#1): the server sets it against its own figure, and writes no movement when they are equal (app68-8)
     }else{
       const row={id:uid(),name:p.name,brand:p.brand,category:p.cat||'Other',qty:p.qty||0,low_threshold:p.low||0,updated_at:new Date().toISOString(),...upd};
       if(await _wr(sb.from('inventory').insert(row),'inventory import'))break;

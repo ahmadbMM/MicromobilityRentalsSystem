@@ -311,4 +311,27 @@ test.describe('@staff:sales b1 B: the till handed over', () => {
     expect(html).toMatch(/SAR 75\.00<\/bdi><\/span><span class="total-lbl">Card taken/);
     expect(html).not.toContain('SAR 97.50'); // what the bookings on this device would make of it today
   });
+
+  // Full review 2026-12-25 (app-14#2): a sale rung up after one till closed and before the next opened was in the second till's
+  // cash and on neither till's lines.
+  test('a sale between one till\'s close and the next one\'s opening is on the next till\'s Z-report, and only there', async ({ page }) => {
+    const day = ksaDay(3), at = (h: string) => `${day}T${h}:00.000Z`;
+    const line = (id: string, h: string, price: number, category: string) => ({ id, receipt_id: 'r' + id[0], session_id: null, item_id: null, name: category, category, qty: 1, price, pay: 'paid', created_at: at(h) });
+    const till = (id: string, o: string, c: string | null, extra = {}) => ({ id, day, session_id: null, float: 0, opened_at: at(o), opened_by_name: 'Spec Staff', closed_at: c && at(c), ...extra });
+    const t1 = till('t1', '09:00', '15:00', { expected_cash: 45, card_expected: 0, counted_cash: 45 }), t2 = till('t2', '15:10', null);
+    await boot(page, { sessions: [], queue_entries: [], till_counts: [], till_sessions: [],
+      cashier_sales: [line('a1', '12:00', 50, 'drinks'), line('a2', '12:00', -5, '__discount__'), line('b1', '15:05', 100, 'drinks'), line('b2', '15:05', -20, '__discount__')] });
+    await page.route(/\/rest\/v1\/till_sessions/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+      body: JSON.stringify(decodeURIComponent(r.request().url()).includes('opened_at=lt.' + at('15:10').slice(0, 16)) ? [t1] : []) }));
+    const z = (id: string) => printed(page, `(async () => {
+      await Promise.resolve(renderMoneyView('none'));
+      S._tillH = { from: '${day}', to: '${day}', busy: false, err: null, key: '', rows: ${JSON.stringify([t1, t2])} };
+      await _tillZ('${id}');
+    })()`);
+    const cell = (html: string, l: string) => (new RegExp(`<td>${l}</td><td>(.*?)</td>`).exec(html) || [])[1];
+    const second = await z('t2');
+    expect(second).toMatch(/SAR 80\.00<\/bdi><\/span><span class="total-lbl">Cash taken/); // the day's 125 less the 45 the first till counted
+    expect(cell(second, 'Discount')).toContain('20.00'); // the gap sale's, not the first till's 5 as well
+    expect(cell(await z('t1'), 'Discount')).toContain('SAR 5.00');
+  });
 });

@@ -142,4 +142,20 @@ test.describe('@staff:inventory value, CSV out and in', () => {
     expect(w[1]).toMatchObject({ method: 'PATCH', body: expect.objectContaining({ qty: 15 }) }); // the count, as a stock-take
     expect(w[2]).toMatchObject({ method: 'POST', body: expect.objectContaining({ name: 'Electrolyte tab', qty: 20, price: 8, cost: 3, category: 'Other' }) });
   });
+
+  // Full review 2026-12-25 (app-14#1): a count equal to this screen's copy was skipped, though the shelf held another figure.
+  test('a CSV count is compared with what the database holds, and sent even when this screen already shows it', async ({ page }) => {
+    const calls = await open(page, { 'rpc:staff_inventory_set_count': { ok: true, qty: 10 } });
+    // another desk sold two: the database holds 8, this screen still shows 10
+    await page.route(/\/rest\/v1\/inventory\?/, (r) => {
+      const u = decodeURIComponent(r.request().url());
+      return r.request().method() === 'GET' && /select=id,qty(&|$)/.test(u)
+        ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([{ id: 'gel', qty: 8 }]) }) : r.fallback();
+    });
+    await page.locator('#tab-inventory input[type=file][accept*=csv]').setInputFiles({ name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from('name,brand,qty\nEnergy gel,Maurten,10\n') });
+    const d = page.locator('#confirm-modal');
+    await expect(d.locator('tbody tr').first()).toContainText('8 → 10');
+    await d.locator('.btn-green').click();
+    await expect.poll(() => calls.filter((c) => c.name === 'staff_inventory_set_count').map((c) => c.body)).toEqual([expect.objectContaining({ p_item: 'gel', p_count: 10 })]);
+  });
 });
