@@ -305,9 +305,9 @@ test.describe('@customer:move the hand-over in a browser', () => {
 // hand-over brings back what that browser keeps there (the user, 2026-11-11: "why is the website
 // auto signing out accounts, return them to the same way they were"). Automation never makes the
 // trip, so these tests say they are a person's browser.
-// The trip by the old address ends on 2027-02-07, ninety days after the move (the page's own date): these specs keep
+// The last day of the trip by the old address is 9 February 2027, three months after the move (the page's own date, END): these specs keep
 // the page's clock before it, so they go on describing the trip after that day.
-const TRIP_END = 1801958400000;
+const TRIP_END = Date.UTC(2027, 1, 9, 21); // midnight after 9 February in Saudi Arabia
 const asPerson = (page: Page) => page.addInitScript((end) => {
   Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
   const now = Date.now.bind(Date);
@@ -425,7 +425,7 @@ test.describe('@customer:move a rider who comes to the new address straight', ()
     await page.unrouteAll({ behavior: 'ignoreErrors' }); // the signed-in app still fetching as the page closes
   });
 
-  test('no trip once the ninety days are over, though it is marked done', async ({ page, baseURL }) => {
+  test('no trip after 9 February 2027, though it is marked done', async ({ page, baseURL }) => {
     const onRequest = await middleware();
     await stubSupabase(page, fixtures);
     await serveOld(page, onRequest);

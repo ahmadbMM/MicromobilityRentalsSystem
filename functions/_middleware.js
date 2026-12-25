@@ -75,6 +75,16 @@ async function packed(context, path) {
   return context.next();
 }
 
+const WEB_ORIGIN = 'https://micromobility.sa';
+const PREVIEW_BOT = /facebookexternalhit|Facebot|WhatsApp\/|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Snap URL Preview|Pinterestbot/i;
+// The rides the main website shows to everyone and books itself, by the event and the mark in the session's id: the same
+// list as mmRide in app.src.html (tests/ride-links.spec.ts checks they agree).
+const RIDE_MARK = { ev: 'event', nd: 'snd96', tw: 'workshop', rh: 'runher', df: 'community', yg: 'community', kt: 'community' };
+export function rideOnWeb(ev, id) {
+  const m = /^\d{4}-\d\d-\d\d(?:-(ev|nd|tw|rh|df|yg|kt))?(?:-\d{1,2})?$/.exec(id || '');
+  return !!m && (m[1] ? ev === RIDE_MARK[m[1]] : ev === 'jcc' || ev === 'community');
+}
+
 export async function onRequest(context) {
   const raw = new URL(context.request.url).pathname;
 
@@ -172,6 +182,17 @@ export async function onRequest(context) {
   }
 
   if (former) return moved(context, reqUrl, path);
+
+  // A chat's preview of a ride's link (2026-12-27): the ride's own page on the main website, which has its name, its day
+  // and its picture. Only these fetchers, by the names they give themselves (a person's browser inside Snapchat or
+  // Pinterest gives others): a person is sent on by the page itself, which alone knows whether they are signed in (mmGo
+  // in app.src.html). Any other link keeps the app's own card, so a hidden or members' kind is never named.
+  if (host === SITE_HOST && (path === '/' || /^\/reserve\/?$/.test(path)) && PREVIEW_BOT.test(context.request.headers.get('user-agent') || '')) {
+    const ev = reqUrl.searchParams.get('ev') || '', id = reqUrl.searchParams.get('session') || '', lang = reqUrl.searchParams.get('lang') || '';
+    if (rideOnWeb(ev, id)) {
+      return new Response(null, { status: 302, headers: { location: `${WEB_ORIGIN}/experiences?ev=${ev}&session=${id}${/^[a-z]{2}$/.test(lang) ? '&lang=' + lang : ''}`, 'cache-control': 'no-store', vary: 'User-Agent' } });
+    }
+  }
 
   // staff.micromobility.sa serves the same app, and nothing on it is for search engines: its
   // robots.txt shuts every crawler out and every answer carries noindex.

@@ -68,11 +68,24 @@
        referrer had its hand-over refused, with what it carried already gone from the old address,
        which now keeps it a week; the trip brings it back, and only a payload that comes back with
        this browser's own nonce is taken without the referrer (the kept copy, marked b:, only so).
-       The trip ends on 2027-02-07, ninety days after the move (full review 2026-12-22): every brand-new
-       browser was still sent to the old address and back before the app began to load, two extra page
-       loads for riders who were never there. A hand-over that arrives from the old address is still
-       taken after that date. -->
-  <script>(function(F){function take(){var h=location.hash,q=location.search,mv=h.indexOf('#mm-move=')===0,n=(/[?&]mm-n=([0-9a-f]{16,64})(?:&|$)/.exec(q)||[])[1]||'',want='';if(!mv&&!n)return;if(n){try{want=localStorage.getItem('cq_move_n')||'';localStorage.removeItem('cq_move_n');}catch(e){}q=q.replace(/([?&])mm-n=[0-9a-f]{16,64}(&|$)/,function(x,a,b){return b?a:'';});}var raw='',back=mv?'':h.slice(1);if(mv)h.slice(1).split('&').forEach(function(p){if(p.indexOf('mm-move=')===0)raw=p.slice(8);else if(p.indexOf('mm-hash=')===0)back=decodeURIComponent(p.slice(8));});history.replaceState(history.state,'',location.pathname+q+(back?'#'+back:''));if(!mv)return;var ok=n!==''&&n===want,from='';try{from=new URL(document.referrer).origin;}catch(e){}var d=JSON.parse(decodeURIComponent(escape(atob(raw.split('-').join('+').split('_').join('/'))))),had=localStorage.getItem('cq_session')!==null||sessionStorage.getItem('cq_session')!==null;if(!ok&&(F.indexOf(from)<0||d['b:']))return;Object.keys(d).forEach(function(k){var st=k.slice(0,2)==='l:'?localStorage:k.slice(0,2)==='s:'?sessionStorage:null,key=k.slice(2),v=d[k];if(!st||typeof v!=='string'||!/^(cq_|mm_|sb-)/.test(key)||(key==='cq_session'&&had))return;if(st.getItem(key)===null)st.setItem(key,v);});}try{take();}catch(e){}try{var L=localStorage,M='cq_moved_in';if(location.origin!=='__SITE_ORIGIN__'||!F.length||L.getItem(M)!==null)return;L.setItem(M,'1');if(L.getItem(M)===null||Date.now()>1801958400000||L.getItem('cq_session')!==null||sessionStorage.getItem('cq_session')!==null||navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent)||/[?&]signin=/.test(location.search))return;var from='';try{from=new URL(document.referrer).origin;}catch(e){}if(F.indexOf(from)>=0)return;var n='';try{var a=crypto.getRandomValues(new Uint8Array(12));for(var i=0;i<a.length;i++)n+=(a[i]<16?'0':'')+a[i].toString(16);L.setItem('cq_move_n',n);if(L.getItem('cq_move_n')!==n)n='';}catch(e){n='';}location.replace(F[0]+location.pathname+location.search+(n?(location.search?'&':'?')+'mm-n='+n:'')+location.hash);}catch(e){}})(__SITE_FORMER_ORIGINS__);</script>
+       The trip's last day is 9 February 2027, three months after the move (END, the owner's pick of 2026-12-25;
+       it said 7 February): every brand-new browser was still sent to the old address and back before the app
+       began to load, two extra page loads for riders who were never there. OFF ends it sooner for a group:
+       'ios', 'other' or 'ios,other', once the count shows it no longer finds sign-ins there. The count: the
+       trip leaves one word for the app to send without a name (cq_hop, _hopTell): hop_found or hop_empty, with
+       ios or other. No trip where mm_in has a letter (a site's server holds this browser's sign-in, _kpBoot).
+       A hand-over that arrives from the old address is still taken after that date.
+       Before it, a ride's link (2026-12-27, the owner: a link sent to a friend opens that ride, not a bare
+       sign-in form): with nobody signed in here and no letter in mm_in, /reserve?ev=&session= goes on to the
+       same ride on the main website, in the same language (mmGo), only for the kinds that site shows to
+       everyone and books itself (mmRide, by the mark in the session's id; functions/_middleware.js has the same
+       list for the chat previews, tests/ride-links.spec.ts checks the two agree). The Friday Ride is left out: its
+       tag's holders alone book it. Never a link that came from the website or carries any question but the
+       ride's own, and one ride once a tab, so the two sites never send a rider round in circles. -->
+  <script>var mmIn=function(){try{return(/(?:^|; *)mm_in=([bw]+)/.exec(document.cookie)||[])[1]||'';}catch(e){return'';}};
+  var mmRide=function(ev,id){var m=/^\d{4}-\d\d-\d\d(?:-(ev|nd|tw|rh|df|yg|kt))?(?:-\d{1,2})?$/.exec(id||'');return!!m&&(m[1]?ev==={ev:'event',nd:'snd96',tw:'workshop',rh:'runher',df:'community',yg:'community',kt:'community'}[m[1]]:ev==='jcc'||ev==='community');};
+  var mmGo=function(){try{var L=localStorage,T=sessionStorage,q=new URLSearchParams(location.search),ev=q.get('ev'),id=q.get('session'),ok=true,h='';if(location.origin!=='__SITE_ORIGIN__'||!/^\/(reserve\/?)?$/.test(location.pathname)||!mmRide(ev,id)||mmIn()||L.getItem('cq_session')!==null||T.getItem('cq_session')!==null||L.getItem('cq_staff')==='1'||L.getItem('cq_kiosk')==='1'||T.getItem('cq_web_ride')===id)return false;q.forEach(function(v,k){if(!/^(ev|session|lang|from|utm_\w+|\w*clid|igshid|igsh|ScCid)$/.test(k))ok=false;});try{h=new URL(document.referrer).hostname;}catch(e){}if(!ok||/(^|\.)micromobility\.sa$/.test(h))return false;T.setItem('cq_web_ride',id);if(T.getItem('cq_web_ride')!==id)return false;var l=q.get('lang')||L.getItem('cq_lang')||'';if(l==='en'&&!q.get('lang')&&L.getItem('cq_lang_pick')!=='1')l='';window.mmLeft=1;location.replace('https://micromobility.sa/experiences?ev='+ev+'&session='+id+(/^[a-z]{2}$/.test(l)?'&lang='+l:''));return true;}catch(e){return false;}};</script>
+  <script>(function(F){var END=1802206800000,OFF='',G=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'ios':'other';function take(){var h=location.hash,q=location.search,mv=h.indexOf('#mm-move=')===0,n=(/[?&]mm-n=([0-9a-f]{16,64})(?:&|$)/.exec(q)||[])[1]||'',want='';if(!mv&&!n)return;if(n){try{want=localStorage.getItem('cq_move_n')||'';localStorage.removeItem('cq_move_n');}catch(e){}q=q.replace(/([?&])mm-n=[0-9a-f]{16,64}(&|$)/,function(x,a,b){return b?a:'';});}var raw='',back=mv?'':h.slice(1);if(mv)h.slice(1).split('&').forEach(function(p){if(p.indexOf('mm-move=')===0)raw=p.slice(8);else if(p.indexOf('mm-hash=')===0)back=decodeURIComponent(p.slice(8));});history.replaceState(history.state,'',location.pathname+q+(back?'#'+back:''));if(!mv)return;var ok=n!==''&&n===want,from='';try{from=new URL(document.referrer).origin;}catch(e){}var d=JSON.parse(decodeURIComponent(escape(atob(raw.split('-').join('+').split('_').join('/'))))),had=localStorage.getItem('cq_session')!==null||sessionStorage.getItem('cq_session')!==null;if(!ok&&(F.indexOf(from)<0||d['b:']))return;Object.keys(d).forEach(function(k){var st=k.slice(0,2)==='l:'?localStorage:k.slice(0,2)==='s:'?sessionStorage:null,key=k.slice(2),v=d[k];if(!st||typeof v!=='string'||!/^(cq_|mm_|sb-)/.test(key)||(key==='cq_session'&&had))return;if(st.getItem(key)===null)st.setItem(key,v);});}var hn=(/[?&]mm-n=([0-9a-f]{16,64})(?:&|$)/.exec(location.search)||[])[1],hop=false;try{hop=!!hn&&hn===localStorage.getItem('cq_move_n');}catch(e){}try{take();}catch(e){}if(hop)try{sessionStorage.setItem('cq_hop',(localStorage.getItem('cq_session')!==null||sessionStorage.getItem('cq_session')!==null?'hop_found ':'hop_empty ')+G);}catch(e){}if(mmGo())return;try{var L=localStorage,M='cq_moved_in';if(location.origin!=='__SITE_ORIGIN__'||!F.length||L.getItem(M)!==null)return;L.setItem(M,'1');if(L.getItem(M)===null||Date.now()>=END||OFF.split(',').indexOf(G)>=0||mmIn()||L.getItem('cq_session')!==null||sessionStorage.getItem('cq_session')!==null||navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent)||/[?&]signin=/.test(location.search))return;var from='';try{from=new URL(document.referrer).origin;}catch(e){}if(F.indexOf(from)>=0)return;var n='';try{var a=crypto.getRandomValues(new Uint8Array(12));for(var i=0;i<a.length;i++)n+=(a[i]<16?'0':'')+a[i].toString(16);L.setItem('cq_move_n',n);if(L.getItem('cq_move_n')!==n)n='';}catch(e){n='';}location.replace(F[0]+location.pathname+location.search+(n?(location.search?'&':'?')+'mm-n='+n:'')+location.hash);window.mmLeft=1;}catch(e){}})(__SITE_FORMER_ORIGINS__);</script>
   <!-- Each language address names ITSELF as canonical. One static href="/" told search engines
        that /?lang=ar and every other alternate below was a copy of the English root, so they
        dropped those addresses and the hreflang set with them. It is written here, from ?lang
@@ -5959,10 +5972,100 @@ function setSession(c){
     }catch(_){}
     S._sessionVolatile=ok?null:c;if(!ok)try{_logError('setSession storage blocked: '+(e&&e.name||''),'auth',true);}catch(_){}
   }
+  try{_kpSave(c);}catch(_){}
 }
 function clearSession(){if(S)S._sessionVolatile=null;_suDraftOff();
   try{localStorage.removeItem('cq_session');sessionStorage.removeItem('cq_session');}catch(e){} // storage can throw (blocked cookies) — logout must still complete
 }
+// ── The sign-in this site's server keeps (2026-12-27, functions/api/keep.js) ────────────────────────────────────────
+// Safari empties what a page stored after seven days without a tap here, and the main website could not know who signed in
+// on this one. So each site's own server keeps the sign-in in a cookie no script reads, and mm_in, which holds no secret,
+// says which of the two holds one: b this site, w the main website (mmIn, in the head). A start with nobody signed in asks
+// this site's server, else the main website's for a one-time code; no letter, no request. Log out ends both. cq_out keeps
+// the letters whose server has not confirmed yet (no signal), and until then nothing here asks for that sign-in; _kpN moves
+// with every log out, so an answer that comes late signs nobody in. Never on a staff, kiosk or display screen.
+const KP_URL='/api/keep',KP_WEB=()=>SITE_URL+'/api/account/keep';
+let _kpQ=Promise.resolve(),_kpN=0,_kpTok='',_kpSent=false;
+function _kpOn(){try{return(_isLiveCustomerHost()||window.__keep===true)&&!_isStaffHost()&&localStorage.getItem('cq_staff')!=='1'&&!_kioskOn()&&!/^\/display/.test(location.pathname);}catch(e){return false;}}
+function _kpCk(n,v){try{document.cookie=n+'='+v+(n==='mm_in'&&/\.micromobility\.sa$/.test(location.hostname)?'; Domain=.micromobility.sa':'')+'; Path=/; Max-Age='+(v?34560000:0)+'; Secure; SameSite=Lax';}catch(e){}}
+function _kpOff(){try{return/(?:^|; *)__Host-mm_off=1/.test(document.cookie);}catch(e){return false;}} // logged out on the main website
+function _kpOwed(v){try{if(v===undefined)return localStorage.getItem('cq_out')||'';if(v)localStorage.setItem('cq_out',v);else localStorage.removeItem('cq_out');}catch(e){}return v||'';}
+// The server's answer, or null: no signal, or a site without the function yet.
+async function _kpPost(u,b){
+  try{return await(await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',cache:'no-store',keepalive:true,signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined,body:JSON.stringify(b)})).json();}catch(e){return null;}
+}
+function _kpRun(f){return _kpQ=_kpQ.then(f).catch(()=>{});} // one at a time: a log out waits for the save before it, whose cookie it takes away
+function _kpSave(c){
+  if(!c||!c.session_token||!_kpOn())return;
+  if(_kpOff())_kpCk('__Host-mm_off','');
+  if(_kpTok===c.session_token)return; // a changed profile, not a sign-in
+  _kpTok=c.session_token;_kpOwed(_kpOwed().replace('b',''));
+  try{localStorage.removeItem('cq_kept');}catch(e){}
+  if(!S.rememberMe){if(mmIn().includes('b'))_kpOut('b');_kpTok=c.session_token;return;} // Remember me off: nothing is kept
+  const n=_kpN;_kpSent=true;
+  _kpRun(async()=>{if(n!==_kpN)return;const r=await _kpPost(KP_URL,{do:'save',id:c.id,token:c.session_token});if(r&&r.ok&&n===_kpN)_kpMark(c.id);});
+}
+function _kpMark(id){try{localStorage.setItem('cq_kept',JSON.stringify({id,at:Date.now()}));}catch(e){}}
+// Log out ('bw'), or a sign-in that only ended ('b': the main website's own one stands).
+function _kpOut(w){
+  if(!_kpOn())return;
+  const l=mmIn();_kpN++;_kpTok='';
+  try{localStorage.removeItem('cq_kept');}catch(e){}
+  const o=_kpOwed(['b','w'].filter(x=>_kpOwed().includes(x)||(w.includes(x)&&(l.includes(x)||(x==='b'&&_kpSent)))).join(''));
+  _kpCk('mm_in',w==='bw'?'':l.replace('b',''));
+  if(o)_kpFlush(w==='bw');
+}
+function _kpFlush(all){_kpRun(async()=>{
+  for(const x of _kpOwed()){
+    const r=await _kpPost(x==='b'?KP_URL:KP_WEB(),{do:'drop'});
+    if(r&&r.ok)_kpOwed(_kpOwed().replace(x,''));
+    if(all&&!_kpTok)_kpCk('mm_in',''); // a save's late answer had written the letters again
+  }
+});}
+// At the start, behind the loading screen: three seconds at most, then the sign-in page as it always was.
+async function _kpBoot(){
+  if(!_kpOn())return;
+  let c=getSession();
+  if(c&&_kpOff()){try{if(!S.dataLoaded)await _cacheRestore(()=>!S.dataLoaded);}catch(e){}doLogout(true);c=null;} // with their copies on this device
+  if(c){
+    if(!S.rememberMe||_kpTok===c.session_token)return;
+    let k=null;try{k=JSON.parse(localStorage.getItem('cq_kept')||'null');}catch(e){}
+    const age=k&&k.id===c.id?Date.now()-k.at:1/0;
+    if(age<864e5||(age<2592e6&&mmIn().includes('b'))){_kpTok=c.session_token;return;}
+    const go=()=>{const d=getSession();if(d&&d.session_token===c.session_token&&!_kpOff())_kpSave(d);}; // a rider signed in before this came, or a month later
+    (window.requestIdleCallback||(f=>setTimeout(f,3000)))(go,{timeout:6000});
+    return;
+  }
+  let o=_kpOwed(),l=mmIn();
+  if(o.includes('w')&&l.includes('w'))o=_kpOwed(o.replace('w','')); // signed in there again since
+  if(o)_kpFlush();
+  l=l.replace(o.includes('b')?'b':/^$/,'');if(!l)return;
+  const n=_kpN;let row=null;
+  await Promise.race([new Promise(r=>setTimeout(r,window.__kpWait||3000)),(async()=>{ // __kpWait: the specs', on a loaded machine
+    const a=await _kpAsk(l);if(!a)return;row=a;
+    const p=await sb.rpc('customer_profile',{p_id:a.id,p_token:a.session_token}),d=!p.error&&p.data&&p.data[0];
+    if(d)row={...d,id:a.id,name:d.name||a.name,session_token:a.session_token,_k:a._k};
+  })().catch(()=>{})]);
+  if(!row||n!==_kpN)return;
+  if(getSession()){S.loggedIn=getSession();return;} // signed in meanwhile in another tab
+  const{_k,...cust}=row;
+  if(_k){_kpTok=cust.session_token;_kpMark(cust.id);} // this site's own: it changed its key itself
+  _signinApply(cust);
+}
+async function _kpAsk(l){
+  if(l.includes('b')){
+    const r=await _kpPost(KP_URL,{do:'open'})||await _kpPost(KP_URL,{do:'open'}); // once more: the old key still opens for two minutes
+    if(r&&r.ok&&r.id&&r.token)return{id:r.id,name:r.name||'',session_token:r.token,_k:1};
+  }
+  if(!l.includes('w'))return null;
+  const r=await _kpPost(KP_WEB(),{do:'code'});
+  if(!r||!r.ok||!/^[0-9a-f]{48}$/.test(r.code||''))return null;
+  const q=await sb.rpc('customer_handoff_redeem',{p_code:r.code}),d=!q.error&&q.data&&q.data[0];
+  return d&&d.id&&d.session_token?{id:d.id,name:d.name||'',session_token:d.session_token}:null;
+}
+// Logged out on the main website while this page was open behind it.
+try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&_bootDone&&S.loggedIn&&_kpOff()&&_kpOn())doLogout();});
+window.addEventListener('online',()=>{if(_kpOwed()&&_kpOn())_kpFlush();});}catch(_){}
 let DEFAULT_PRICE=57.5; // Settings > Pricing can change it (default_price, _bizApplyPub)
 // The waiver text is versioned, not just timestamped: a bare time cannot tell you WHICH
 // wording somebody accepted once the text is reworded. Bump this with any edit to waiverBody.
@@ -9601,6 +9704,7 @@ function doLogout(silent){
   {const pc=S.loggedIn||getSession();if(pc&&pushEnabled())pushUnsubscribe(pc).catch(()=>{});S._pp=null;S._pcFor=null;S._rmDone=null;S._ppErr='';}
   const _outId=((S.loggedIn||getSession())||{}).id; // the account leaving: its Community copies go below
   S.loggedIn=null;clearSession();S._commAccess=null;S._sr3mAsk=0;
+  try{_kpOut(silent?'b':'bw');}catch(e){} // the copies the two sites' servers keep
   if(!silent)_cochPark(''); // a company's join code still kept from a link (F26) was for whoever just signed out, not the next person on this phone; a sign-in that only ended (silent) keeps it for their way back in
   S._pwdCheckedFor=null;_pwdMustClose();
   // The once-per-account reads start over (2026-10-07): the same account signing in again on this page
@@ -19092,6 +19196,7 @@ async function _redeemSignin(code){
 }
 function _signinApply(cust){
   S.rememberMe=true;S.loggedIn=cust;setSession(cust);S._pwdCheckedFor=null;
+  try{closeAuthModal();}catch(e){} // the sign-in page a repaint may have drawn behind the loading screen while the answer was on its way
   try{_pwdMustCheck(cust);}catch(e){}
   try{prefillFromAccount();}catch(e){}
 }
@@ -25969,7 +26074,7 @@ function _dntTkHtml(g){const n=g.map(e=>e.riderNote).find(Boolean);return n?`<di
 //    a random id per attempt, the event kind, and a refusal's code. Each step once per attempt; sent in a batch.
 const _FNL={v:null,sent:new Set(),q:[],tm:null};
 function _fnl(ev,d){try{
-  if(!sb||_isStaffHost()||S.view!=='customer')return;
+  if(!sb||_isStaffHost()||(S.view!=='customer'&&!/^hop_/.test(ev)))return;
   if(!_FNL.v)_FNL.v=(Date.now().toString(36)+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8)).slice(0,24);
   if(_FNL.sent.has(ev))return;_FNL.sent.add(ev);
   const s=_sessDisp(S.selSession);
@@ -25977,6 +26082,8 @@ function _fnl(ev,d){try{
   clearTimeout(_FNL.tm);_FNL.tm=setTimeout(_fnlSend,4000);
 }catch(e){}}
 function _fnlSend(){clearTimeout(_FNL.tm);const q=_FNL.q.splice(0);if(!q.length||!sb||!_FNL.v)return;try{Promise.resolve(sb.rpc('reserve_funnel_add',{p_src:'app',p_visit:_FNL.v,p_events:q})).catch(()=>{});}catch(e){}}
+// The trip by the old address (the head's script): what it brought back, one word and ios or other, once.
+function _hopTell(){try{const h=/^(hop_found|hop_empty) (ios|other)$/.exec(sessionStorage.getItem('cq_hop')||'');sessionStorage.removeItem('cq_hop');if(h){_fnl(h[1],h[2]);_fnlNew();}}catch(e){}}
 function _fnlNew(){_fnlSend();_FNL.v=null;_FNL.sent=new Set();}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')_fnlSend();});
 // An add-on's last unit taken off removes its stepper (its tick stands in), a full one switches its
@@ -27620,8 +27727,9 @@ function _dirPick(ll){
 }
 // ── Share a booking (2026-11-10) ──────────────────────────────────────────────────────────────────────────
 // The rider's own booking as words and a link: what, when and where, and the address that opens the same ride to book.
-// Never a picture of the code (a code in someone else's hand is a ticket) and nobody else's name. A members-only ride
-// links to the app's front page. The ticket's More pop-up (_tkActsOpen) shares them.
+// Never a picture of the code (a code in someone else's hand is a ticket) and nobody else's name. A ride inside MicroMobility
+// Experiences carries its date where the main website has a page for it that everyone sees (mmRide in the head: the Saturday
+// ride, the pool; a friend who is not signed in lands there, with the members' lock); any other links to the app's front page. The ticket's More pop-up (_tkActsOpen) shares them.
 const _TK_LIVE_IC='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="2.4"/><path d="M7.2 14.8a6.8 6.8 0 1 1 9.6 0"/><path d="M4.4 17.6a10.8 10.8 0 1 1 15.2 0"/></svg>';
 function _tkShareText(e){
   const sess=_sessDisp(e.sessionId);
@@ -27629,7 +27737,7 @@ function _tkShareText(e){
 }
 function _tkShareUrl(e){
   const sess=_sessDisp(e.sessionId),ev=sess?_evOf(sess):'',base=location.origin+'/';
-  if(!sess||ev==='community'||ev==='petromin'||ev==='blood')return base;
+  if(!sess||(ev==='community'&&!mmRide(ev,e.sessionId))||ev==='petromin'||ev==='blood')return base;
   return base+'reserve?ev='+encodeURIComponent(ev)+'&session='+encodeURIComponent(e.sessionId);
 }
 // ── A ticket's More (bk9 #4, 2026-12-09) ──────────────────────────────────────────────────────────────────
@@ -107037,6 +107145,7 @@ async function _bikeHandoff(){
 }
 function _bikeHereInstead(code,kind){try{sessionStorage.setItem('cq_bike_here','1');}catch(_){}location.replace('/?'+(kind==='locker'?'locker':'bike')+'='+encodeURIComponent(code));}
 (async()=>{
+  if(window.mmLeft)await new Promise(r=>setTimeout(r,6000)); // the head sent this visit on (a ride's link, the old address): no sign-in form while it leaves
   S.loggedIn=getSession();
   if(await _bikeHandoff())return; // the bike went to the staff tab already open (D15)
   // The address as opened, read before anything here touches it; and nothing writes an address
@@ -107073,6 +107182,7 @@ function _bikeHereInstead(code,kind){try{sessionStorage.setItem('cq_bike_here','
   try{_bizPubBoot();}catch(e){} // the business settings a rider's page reads, and the fares (2026-10-09)
   // ?signin= from the website (_readSigninLink): signed in before the first data load, so it reads their bookings.
   try{const _si=_readSigninLink();if(_si&&!new URLSearchParams(location.search).has('staff'))await _redeemSignin(_si);}catch(e){}
+  try{await _kpBoot();}catch(e){} // nobody signed in here, but one of our two servers keeps their sign-in
   // Restore the customer session + staff Auth BEFORE the first data load. loadData
   // picks its source from S._staffAuthed / S.loggedIn: an authed staff member reads the
   // full queue_entries (names, phones, emails), while others read the PII-free
@@ -107092,6 +107202,7 @@ function _bikeHereInstead(code,kind){try{sessionStorage.setItem('cq_bike_here','
     // could pass the 8s mark on those alone - the snapshot then went back over fresh data.
     if(!_coreLoadOk){try{await _cacheRestore(()=>!_coreLoadOk);}catch(e){}}
     try{_refreshView();}catch(e){}
+    _hopTell();
     try{_custSessionCheck();}catch(e){} // stale-token ghost sessions sign out with an explanation
     // Self-heal: if this is a staff device but the Auth session wasn't established at boot
     // (e.g. supabase-js loaded after the _sbReady timeout, so staffAuthRestore was skipped),
