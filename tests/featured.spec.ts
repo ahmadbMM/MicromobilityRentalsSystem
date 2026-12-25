@@ -112,12 +112,11 @@ test.describe('@customer:featured Featured dates', () => {
     await expect(page.locator('#land-events .hx-xs .hx-x.ev-jcc')).toHaveCount(1);
   });
 
-  test('a tap opens the date inside its event, picked, through the same gates as the event card', async ({ page }) => {
+  test('a tap goes on with the date inside its event, through the same gates as the event card', async ({ page }) => {
     await custBoot(page, [yoga, sat, petro]);
     await page.locator('#land-events .feat-card').click();
-    await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent,S.selSession,S.regStep]')).toEqual(['customer', 'register', 'community', YG, 1]);
-    await expect(page.locator(`[id="sc-${YG}"]`)).toHaveAttribute('aria-checked', 'true');
-    await expect(page.locator('#tab-register .mm-reg-foot .btn-primary')).toBeEnabled();
+    await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent,S.selSession,S.regStep]')).toEqual(['customer', 'register', 'community', YG, 3]); // a named date goes on to the next question (2026-12-25): yoga's is its review
+    await expect(page.locator('#reg-waiver-cb')).toBeVisible();
   });
 
   test('a featured circuit night: its card on the picker, a tap opens the circuit with the night picked, and the circuit list keeps no heading', async ({ page }) => {
@@ -139,7 +138,8 @@ test.describe('@customer:featured Featured dates', () => {
     // the circuit's own row is still among the experiences
     await expect(page.locator('#land-events .hx-xs .hx-x.ev-jcc')).toHaveCount(1);
     await card.click();
-    await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent,S.selSession,S.regStep]')).toEqual(['customer', 'register', 'jcc', JCC, 1]);
+    await expect.poll(() => page.evaluate('[S.view,S.custTab,S.selEvent,S.selSession,S.regStep]')).toEqual(['customer', 'register', 'jcc', JCC, 2]); // on to the bike step (2026-12-25); Back opens the dates
+    await page.locator('#tab-register .mm-reg-foot').getByRole('button', { name: 'Back' }).click();
     await expect(page.locator(`[id="sc-${JCC}"]`)).toHaveAttribute('aria-checked', 'true');
     // the circuit's dates stay in date order under no Featured heading: that heading is Experiences' own
     await expect(page.locator('#tab-register .sess-feat')).toHaveCount(0);

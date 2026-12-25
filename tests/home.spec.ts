@@ -102,7 +102,7 @@ test.describe('@customer:home the page', () => {
     await expect(page.locator('#tab-register .sess-card').first()).toBeVisible();
     await page.evaluate(`custHome()`);
     await page.locator('#osd-hero-go').click(); // Book: its next open date at once
-    await page.waitForFunction(`S.view==='customer'&&S.selEvent==='jcc'&&S.selSession==='2026-12-13'`);
+    await page.waitForFunction(`S.view==='customer'&&S.selEvent==='jcc'&&S.selSession==='2026-12-13'&&S.regStep===2`);
   });
   test('a member: no Open Sports Day card, its row stays in the list', async ({ page }) => {
     await rider(page, { 'rpc:community_member': true });

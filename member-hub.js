@@ -23,7 +23,7 @@
 // corner of the page"), no longer a card in the Club part.
 /* global S, sb, esc, _on, getSession, _cssv, shortDate, t, _cuIc, sessionTime, _dayWord, _evName, _evOf, _evKindName, allSessions,
    _isCommunity, _sessPastDay, _sessEnded, _bwOpen, _sessFull, _sgOk, _sgChip, _myRideGroups, _sessGet, getQueue, setCustTab, _locale, _dtf,
-   _mrBadgeList, _mrBadgeInfo, _rideKind, _skelHtml, _bdgMedal, toast, selectEvent, selectSessCard, _bookingAhead, _ptnAll,
+   _mrBadgeList, _mrBadgeInfo, _rideKind, _skelHtml, _bdgMedal, toast, selectEvent, _nightPick, _bookingAhead, _ptnAll,
    _arHold, _isApprovalRide, _commPublished, _needsBike, _typeClosed, _mfMarkHtml, todayStr,
    NATIONALITIES, nationalityLabel, _natFor, _selOnce, askConfirm, closeConfirm, _EL, _EV, _sbCooling, _chtFabPaint, goLanding,
    _gateSignedOut, _loadErr, _qGet, _wlKey */
@@ -589,9 +589,7 @@ function _hubTicket(id) {
 async function _hubBook(id) {
   const s = _sessGet(id); if (!s) { setCustTab('register'); return; }
   const ev = _evOf(s);
-  await selectEvent(ev);
-  if (S.selEvent !== ev || S.view !== 'customer' || S.custTab !== 'register') return;
-  await selectSessCard(id);
+  await selectEvent(ev, () => (S.selEvent === ev && S.view === 'customer' && S.custTab === 'register' ? _nightPick(id) : null));
 }
 // A picked interest's sessions come first (in date order among themselves), each marked by a class only (My interests).
 function _soonHtml(c, skip) {

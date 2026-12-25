@@ -9347,6 +9347,27 @@ body:not(.view-staff) #tab-register .cu-step-lbl{font-size:var(--fs-13);font-wei
 body:not(.view-staff) #tab-register .cu-prog-n{flex:none;font-variant-numeric:tabular-nums;}
 body:not(.view-staff) #tab-register .cu-prog-b{position:relative;display:block;height:6px;border-radius:var(--r-pill);background:var(--card-3);overflow:hidden;}
 body:not(.view-staff) #tab-register .cu-prog-b i{position:absolute;inset-block:0;inset-inline-start:0;width:var(--p,34%);border-radius:var(--r-pill);background:var(--go);}
+/* the ride on top of the steps (the owner's pick 35, 2026-12-25), in the height the three lines above took: its drawing and its
+   colour (a kind with no drawing: the colour alone), a veil in that colour under the words, and a mark per step along the foot */
+body:not(.view-staff) .reg-hd{display:grid;position:relative;}
+body:not(.view-staff) #tab-register .reg-hd:has(.rstp-c){margin-bottom:12px;}
+body:not(.view-staff) .reg-hd>.reg-hd-t{grid-area:1/1;opacity:0;pointer-events:none;} /* the Experiences heading's height, so a tap on a date never moves the rows */
+body:not(.view-staff) .reg-hd>.rstp{grid-area:1/1;}
+body:not(.view-staff) .reg-hd>.page-sub{margin-top:12px;}
+body:not(.view-staff) .rstp{position:relative;isolation:isolate;overflow:hidden;min-width:0;display:grid;align-content:center;gap:2px;width:100%;max-width:720px;min-height:76px;padding:11px 16px 15px;
+  border-radius:var(--r-ctl);box-shadow:var(--pl-1);background:var(--kb,var(--ev,var(--go)));color:var(--ko,var(--paper));}
+body:not(.view-staff) .rstp>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
+body:not(.view-staff) .rstp::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 80%,transparent) 46%,transparent 82%);}
+html[dir="rtl"] body:not(.view-staff) .rstp::after{transform:scaleX(-1);}
+body:not(.view-staff) .rstp-h{display:flex;align-items:flex-start;gap:10px;}
+body:not(.view-staff) .rstp-h b{flex:1;min-width:0;font-size:var(--fs-17);font-weight:700;line-height:1.25;overflow-wrap:anywhere;}
+body:not(.view-staff) .rstp-p{flex:none;padding:2px 9px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--kb,var(--ev,var(--go))) 82%,transparent);font-size:var(--fs-13);font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .rstp-w{font-size:var(--fs-13);font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+body:not(.view-staff) .rstp-c{justify-self:start;min-height:44px;margin:-13px 0 -15px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:var(--fs-13);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+body:not(.view-staff) .rstp-c:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:var(--r-chip);}
+body:not(.view-staff) .rstp-b{position:absolute;inset:auto 0 0;display:flex;gap:4px;height:4px;}
+body:not(.view-staff) .rstp-b i{flex:1;background:currentColor;opacity:.35;}
+body:not(.view-staff) .rstp-b i.on{opacity:1;}
 body:not(.view-staff) :is(#cu,*).cu-k10{font-size:var(--fs-13);font-weight:600;color:var(--ink-2);}
 body:not(.view-staff) .mm-reg-foot.cu-foot{flex-wrap:wrap;}
 body:not(.view-staff) .price-preview{background:var(--card-2);border:0;border-radius:var(--r-ctl);padding:14px 16px;}
@@ -9497,6 +9518,11 @@ body:not(.view-staff) .reg-side{display:none;}
   body:not(.view-staff) .reg-main{min-width:0;}
   body:not(.view-staff) .reg-side{display:grid;gap:6px;position:sticky;top:calc(var(--topbar-h,64px) + 24px);
     padding:20px;background:var(--card);border:1px solid transparent;border-radius:var(--r-card);box-shadow:var(--pl-1);}
+  /* the ride's strip heads this card, so the steps beside it start with their first card (pick 35) */
+  body:not(.view-staff) .reg-main .rstp{display:none;}
+  body:not(.view-staff) #tab-register .reg-main>.reg-hd:not(:has(.page-sub)){margin:0;}
+  body:not(.view-staff) .reg-side:has(>.rstp){padding-top:0;overflow:hidden;}
+  body:not(.view-staff) .reg-side>.rstp{width:auto;margin:0 -20px 12px;border-radius:0;box-shadow:none;}
   body:not(.view-staff) .reg-side-h{font-size:var(--fs-13);font-weight:600;color:var(--ink-2);margin:0 0 4px;}
   body:not(.view-staff) .reg-side-k{font-size:var(--fs-15);font-weight:700;color:var(--ink);}
   body:not(.view-staff) .reg-side-when{font-size:var(--fs-15);color:var(--ink-2);}
@@ -10420,7 +10446,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) :is(.ticket-qr-wrap,.ticket-right) :is(svg,canvas){border-radius:var(--r-ctl);}
 body:not(.view-staff) .btn-wallet{border-radius:var(--r-pill);}
 @supports (corner-shape:squircle){
-  body:not(.view-staff) :is(.ticket-card,.land-today,.landing-event-card,.modal-box,.auth-box,.form-section,.mr-season,.sess-day-list){corner-shape:squircle;}
+  body:not(.view-staff) :is(.ticket-card,.land-today,.landing-event-card,.modal-box,.auth-box,.form-section,.mr-season,.sess-day-list,.sess-nt>.sess-day-h){corner-shape:squircle;}
 }
 
 /* motion that answers a touch: a press gives a little; an opened dialog settles in */
@@ -11200,15 +11226,13 @@ body:not(.view-staff) .reg-kind{flex:none;display:inline-flex;align-items:center
 body:not(.view-staff) .reg-kind .cu-ic{color:var(--k-ink,var(--ink-2));}
 body:not(.view-staff) .reg-kind.on{background:var(--ink);border-color:var(--ink);color:var(--paper);}
 body:not(.view-staff) .reg-kind.on .cu-ic{color:currentColor;}
-/* a row: the kind's mark on its tint, the ride's number, and its ticket's motif along the foot (B2, Q6) */
+/* a row: the kind's mark on its tint, and the ride's number (B2, Q6) */
 body:not(.view-staff) .sess-comm-chip .k-tile{flex:none;width:26px;height:26px;border-radius:var(--r-chip);display:inline-grid;place-items:center;
   background:var(--k-tint,color-mix(in srgb,var(--ev,var(--go)) 12%,var(--card)));color:var(--k-ink,var(--ev,var(--go)));}
 body:not(.view-staff) .sess-ride-no{font-size:var(--fs-12);font-weight:600;color:var(--ink-3);}
-body:not(.view-staff) .sess-card:has(>.sess-motif){position:relative;overflow:hidden;padding-bottom:20px;}
-body:not(.view-staff) .sess-card>.k-art.sess-motif{position:absolute;inset:auto 0 0 0;height:7px;background:var(--k-motif);pointer-events:none;}
 /* The drawing as a band across the card's top, the session's name over it (the owner, 2026-12-10: "make the cards look like
    the mock-ups i picked"). The band is the kind's drawing (.sess-band, every themed kind but the circuit, whose rows are
-   time slots and keep the foot strip); a veil in the band's own colour (--kb) runs under the name, which is set in the
+   its nights: .sess-nt below); a veil in the band's own colour (--kb) runs under the name, which is set in the
    band's ink (--ko) and the kind's style. A kind with a card of its own wears the band above that card, without a name. */
 body:not(.view-staff) .sess-card:has(>.sess-band){position:relative;overflow:hidden;padding-top:98px;}
 body:not(.view-staff) .sess-card>.k-art.sess-band{position:absolute;inset:0 0 auto 0;height:84px;background:var(--k-art);pointer-events:none;}
@@ -11276,12 +11300,55 @@ body:not(.view-staff) .rc-day.has.on{background:var(--ink);color:var(--paper);bo
 body:not(.view-staff) .rc-day.has.on.sel{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--go);}
 body:not(.view-staff) .rc-day.has:focus-visible{outline-offset:1px;}
 body:not(.view-staff) .rc-day.fb:not(.on){color:var(--ink-3);font-weight:500;}
-body:not(.view-staff) .rc-marks{display:flex;gap:3px;height:6px;}
-body:not(.view-staff) .rc-marks>i{width:6px;height:6px;border-radius:50%;background:var(--k,var(--ev,var(--go)));}
-body:not(.view-staff) .rc-day.on .rc-marks>i{box-shadow:0 0 0 1.5px var(--paper);}
-body:not(.view-staff) .rc-day.fb .rc-marks>i{opacity:.4;}
+body:not(.view-staff) .rc-marks{display:flex;justify-content:center;gap:2px;height:14px;font-size:var(--fs-12);font-weight:700;line-height:14px;}
+body:not(.view-staff) .rc-marks>i{font-style:normal;color:var(--k-ink,var(--ev,var(--ink-2)));}
+body:not(.view-staff) .rc-marks .cu-ic{display:block;}
+body:not(.view-staff) .rc-day.on .rc-marks>i{color:inherit;}
+body:not(.view-staff) .rc-day.fb:not(.on) .rc-marks>i{opacity:.4;}
+body:not(.view-staff) .rc-day.one:not(.on,.fb){background:var(--k-tint,color-mix(in srgb,var(--ev,var(--go)) 12%,var(--card)));color:var(--k-ink,var(--ev,var(--ink)));}
 body:not(.view-staff) .rc-mine{position:absolute;top:3px;inset-inline-end:3px;display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:var(--go);color:var(--paper);}
 body:not(.view-staff) .rc-mine .cu-ic{stroke-width:3;}
+
+/* The circuit's nights (the owner's pick 36, 2026-12-25): one row a night. Its date is the tile at the start (Home's), in a column
+   of its own width whatever the weekday's name; the hours and what is said about the night in the middle; the details button
+   and the tick side by side at the end. The circuit's colour is the start edge. Two sessions on a date share the tile. */
+body:not(.view-staff) .session-cards-grid:has(>.sess-nt){gap:10px;}
+body:not(.view-staff) .sess-feat>.sess-nt+.sess-nt{margin-top:0;}
+body:not(.view-staff) .sess-nt{position:relative;}
+body:not(.view-staff) .sess-nt>.sess-day-h{position:absolute;z-index:1;inset-block:0;inset-inline-start:0;width:82px;margin:0;padding-inline-start:5px;display:grid;place-content:center;overflow:hidden;
+  border-start-start-radius:var(--r-ctl);border-end-start-radius:var(--r-ctl);pointer-events:none;}
+body:not(.view-staff) .sess-nt>.sess-day-h::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:var(--k-jcc);}
+body:not(.view-staff) .sess-dt{display:grid;justify-items:center;line-height:1.2;white-space:nowrap;}
+body:not(.view-staff) .sess-dt b{font-size:var(--fs-26);font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .sess-nt>.sess-day-list{border-radius:var(--r-ctl);}
+body:not(.view-staff) .sess-nt:not(.sess-nt-m)>.sess-day-list:has(.sess-selected){box-shadow:0 0 0 2px var(--go),var(--pl-1);}
+body:not(.view-staff) .sess-nt .sess-wrap>.sess-card{position:relative;min-height:80px;padding-block:12px;padding-inline:82px 88px;gap:2px;}
+body:not(.view-staff) .sess-nt-m>.sess-day-list{padding-inline-start:70px;}
+body:not(.view-staff) .sess-nt-m .sess-wrap>.sess-card{min-height:64px;padding-inline-start:12px;}
+body:not(.view-staff) .sess-nt-m .sess-day-list .sess-card.sess-selected{box-shadow:inset 0 0 0 2px var(--go);}
+body:not(.view-staff) .sess-card-top{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:var(--fs-13);line-height:1.3;}
+body:not(.view-staff) .sess-nt .sess-card-head{flex-wrap:wrap;gap:2px 10px;}
+body:not(.view-staff) .sess-nt .sess-card-time{flex:1 0 100%;font-size:var(--fs-17);line-height:1.3;}
+body:not(.view-staff) .sess-nt .sess-card:has(>.sess-card-sub) .sess-card-time{flex:0 0 auto;} /* its own line under the hours: the status stands beside them when it fits, so the row keeps its height */
+body:not(.view-staff) .sess-nt .sess-card-spots{flex:0 1 auto;white-space:normal;line-height:1.3;}
+body:not(.view-staff) .sess-nt button .spots-red{color:var(--amber);} /* the waitlist is still a way in */
+body:not(.view-staff) .sess-nt .sess-card .sess-card-sub{flex-wrap:wrap;gap:0 10px;min-height:0;padding:0;}
+body:not(.view-staff) .sess-nt .sess-card-meta:empty{display:none;}
+body:not(.view-staff) .sess-nt .sess-card .sess-card-bf{margin-top:0;min-height:0;padding:0;}
+body:not(.view-staff) .sess-nt .sess-tick{position:absolute;top:50%;inset-inline-end:14px;width:28px;height:28px;margin:-14px 0 0;}
+body:not(.view-staff) .sess-nt .sess-tick svg{width:14px;height:14px;}
+body:not(.view-staff) .sess-nt .sess-wrap>.sess-about.sess-i{inset-block:50% auto;inset-inline:auto 43px;margin-top:-22px;}
+/* a night that cannot be booked now: no tick, so its details button stands at the end; the date and the hours are quiet, the words are not */
+body:not(.view-staff) .sess-nt .sess-wrap>div.sess-card{opacity:1;padding-inline-end:54px;}
+body:not(.view-staff) .sess-nt .sess-wrap>div.sess-card~.sess-i{inset-inline-end:6px;}
+body:not(.view-staff) .sess-nt div.sess-card .sess-card-time{color:var(--ink-2);}
+body:not(.view-staff) .sess-nt:not(:has(button.sess-card:not(.sess-card-off))) :is(.sess-dt,.sess-dt b){color:var(--ink-3);}
+/* Remind me stands under when it opens */
+body:not(.view-staff) .sess-nt .sess-wrap.has-orm>.sess-card{padding-bottom:46px;}
+body:not(.view-staff) .sess-nt .sess-wrap .orm-btn{inset-inline:70px auto;bottom:4px;}
+body:not(.view-staff) .sess-nt-m .sess-wrap .orm-btn{inset-inline-start:0;}
+body:not(.view-staff) .lq-skel-nt{gap:10px;}
+body:not(.view-staff) .lq-skel-nt i{height:80px;border-radius:var(--r-ctl);}
 
 /* Several dates (2026-11-19, item 7): the rows turn to checkboxes with a square tick; a date that cannot be ticked now
    is quiet; the review lists the dates with their prices; the pop-up names the dates not booked and why */

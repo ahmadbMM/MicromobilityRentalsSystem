@@ -20,6 +20,7 @@ test('a signed-in rider lands on the event and the date the link names', async (
   await page.goto('/?lang=en&ev=jcc&session=2099-01-11');
   await waitForSb(page);
   await page.waitForFunction(`S.view==='customer' && S.selSession==='2099-01-11'`);
+  await page.waitForFunction('S.regStep===2'); // straight on to the bike step (2026-12-25)
   expect(await page.evaluate('S.selEvent')).toBe('jcc');
   expect(new URL(page.url()).search).toBe('?lang=en');
   expect(await page.evaluate(`sessionStorage.getItem('cq_open_event')`)).toBeNull();

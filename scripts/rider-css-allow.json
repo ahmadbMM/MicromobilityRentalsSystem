@@ -2,6 +2,7 @@
   {"sel": "#auth-modal .cu-tick-box,#rn-ask .cu-tick-box", "prop": "height", "value": "20px", "why": "A tick's drawn box inside its label: the label around it is the 44px target, not the box."},
   {"sel": "body:not(.view-staff) .tst-consent .cu-tick-box", "prop": "height", "value": "22px", "why": "A tick's drawn box inside its label: the label around it is the 44px target, not the box."},
   {"sel": "body:not(.view-staff) .sess-tick", "prop": "height", "value": "24px", "why": "The session card's tick mark is drawn inside the card, and the whole card is the button."},
+  {"sel": "body:not(.view-staff) .sess-nt .sess-tick", "prop": "height", "value": "28px", "why": "The circuit row's tick mark is drawn inside the row, and the whole row is the button."},
   {"sel": ".tab-badge", "prop": "height", "value": "16px", "why": "The count badge drawn on a tab-bar button: a mark on the control, never tapped by itself."},
   {"sel": ".op-chip .op-chip-ph", "prop": "height", "value": "20px", "why": "The photo inside an option chip: the chip around it is the target."},
   {"sel": "body:not(.view-staff) .cu-wl-chip", "prop": "min-height", "value": "20px", "why": "A status chip that only reads (waitlist), not a control: the name ends in -chip by family."},

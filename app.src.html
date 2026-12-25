@@ -10235,7 +10235,7 @@ async function _featOpen(id){
   const s=_sessGet(id);if(!s)return;
   const ev=_evOf(s);await selectEvent(ev);
   if(S.selEvent!==ev||S.view!=='customer'||S.custTab!=='register')return;
-  const x=_sessGet(id);if(x&&S.selSession!==id&&_sessLive(x)&&!_sessPastDay(x)&&_bwOpen(x))await selectSessCard(id);
+  const x=_sessGet(id);if(x&&_sessLive(x)&&!_sessPastDay(x)&&_bwOpen(x))await _nightPick(id);
 }
 // ── The MMC x KAUST collection (the owner, 2026-12-02: "create a new featured t-shirts and hoodies selling page on both
 // website and booking app i want it to be pinned in the home page on loading ... put the micromobility bank account details
@@ -11881,7 +11881,7 @@ function _satRouteSvg(s){
 const KIND_ART=['saturday','swim','petromin','wed','fri','workshop','yoga','farm','paint','blood','ktbus','snd96','runher','vlap','defe5k','rm10k','ktri','jcc','t100r']; // a drawing per kind (the owner's picks, 2026-12-10); Arena, Event and Test ride keep none
 // On a list row the drawing is a band across the card's top with the session's name over it (the owner, 2026-12-10: "make the
 // cards look like the mock-ups i picked"); the circuit's rows are time slots and keep the strip along the foot.
-function _kindArt(s,cls){if(!s||!KIND_ART.includes(_rideKind(s)))return'';if(cls==='sess-motif'&&_rideKind(s)!=='jcc')cls='sess-band';return`<span class="k-art${cls?' '+cls:''}" aria-hidden="true"></span>`;}
+function _kindArt(s,cls){if(!s||!KIND_ART.includes(_rideKind(s)))return'';if(cls==='sess-motif'){if(_rideKind(s)==='jcc')return'';cls='sess-band';}return`<span class="k-art${cls?' '+cls:''}" aria-hidden="true"></span>`;}
 // The order of the kinds on the Experiences list's switch (the marks the old Experiences card drew went with it, 2026-12-11).
 const COMM_MARKS=['saturday','wed','fri','tyouth','swim','petromin','yoga','farm','defe5k','rm10k','ktri','paint','t100r'];
 // A named row's first line (B2, Q6): the kind's mark on its tint, the name, and on the Saturday ride its number.
@@ -18600,8 +18600,8 @@ function _infoBook(){
   const I=S._info;closeEventInfo();if(!I)return;
   if(I.ev){selectEvent(I.ev);return;}
   const s=_sessGet(I.sid);if(!s)return;
-  if(S.view!=='customer'||S.custTab!=='register'||S.selEvent!==_evOf(s)){S.selEvent=_evOf(s);goCustomer('register');}
-  selectSessCard(s.id);
+  if(S.view!=='customer'||S.custTab!=='register'||S.selEvent!==_evOf(s))return _featOpen(s.id);
+  return _nightPick(s.id,true);
 }
 // Session-card click in the Reserve list: community rides pass through the gate.
 // ── Turned down for a ride ────────────────────────────────────────────────────
@@ -18902,7 +18902,7 @@ async function _openEventLink(){
   await selectEvent(dl.ev,async()=>{
     if(!dl.session||S.selEvent!==dl.ev||S.view!=='customer')return;
     const s=_sessDisp(dl.session);
-    if(s&&_sessLive(s)&&!_sessPastDay(s)&&_evMatch(s,dl.ev))await selectSessCard(s.id);
+    if(s&&_sessLive(s)&&!_sessPastDay(s)&&_evMatch(s,dl.ev))await _nightPick(s.id);
   });
 }
 // A ?rent= link's type (_readEventLink): one of the bike types a rider books, matched without regard to case, spaces or
@@ -24331,16 +24331,19 @@ function _dayNoYear(ds){
   if(d.slice(0,4)===todayStr().slice(0,4)){try{const x=new Date(d+'T12:00:00+03:00');if(!isNaN(x))return _fmtD(x,{day:'numeric',month:'short',timeZone:KSA_TZ});}catch(e){}}
   return shortDate(d);
 }
-function _sessDays(list,row){
+// nt: the circuit's nights (the owner's pick 36, 2026-12-25): the date is Home's tile at the start of its row, one tile for a date
+// with two sessions; its heading stays for a screen reader and names each row (nd-).
+function _sessDays(list,row,nt){
   const days=[];
   list.forEach(s=>{const d=String(s.session_date||s.id).slice(0,10),g=days[days.length-1];if(g&&g.d===d)g.l.push(s);else days.push({d,s,l:[s]});});
-  return days.map(g=>{const dw=_dayWord(g.d);
-    return`<section class="sess-day"><h3 class="sess-day-h">${dw?`<strong class="sess-card-dw">${esc(dw)}</strong> &middot; `:''}${esc(dayLabel(g.s.day))} &middot; ${esc(_dayNoYear(g.d))}</h3>
+  return days.map(g=>{const dw=_dayWord(g.d),h=`${dw?`<strong class="sess-card-dw">${esc(dw)}</strong> &middot; `:''}${esc(dayLabel(g.s.day))} &middot; ${esc(_dayNoYear(g.d))}`;
+    return`<section class="sess-day${nt?' sess-nt'+(g.l.length>1?' sess-nt-m':''):''}"><h3 class="sess-day-h"${nt?` id="nd-${esc(g.s.id)}"`:''}>${nt?`<span class="sr-only">${h}</span><span class="sess-dt" aria-hidden="true"><span>${esc(_dayDow(g.d))}</span><b>${esc(_dayBit(g.d,{day:'numeric'}))}</b><span>${esc(_dayBit(g.d,{month:'short'}))}</span></span>`:h}</h3>
       <div class="sess-day-list">${g.l.map(row).join('')}</div></section>`;}).join('');
 }
 // ── The Reserve calendar (the user, 2026-11-16: "add a calendar view in reserve section for customers") ─────────────
 // Step one's dates as a month beside the list (S.regView, kept on the phone as cq_reg_view). A day with sessions is a
-// button with one mark per kind (the kind's colour), and the rider's own booking, today and the picked session's day
+// button with the kind's icon in its colour (two kinds two, three one and a plus; one kind on the page: the day in its
+// colour, no icon; pick 36, 2026-12-25), and the rider's own booking, today and the picked session's day
 // are marked too; tapping it shows that day's sessions under the month, drawn by _sessDays as the list draws them
 // (the same rows, the same radio group). A day only shows: picking stays on the row, whose gates (members, age, the
 // Saturday code) answer as they do in the list. The arrows step to the month before or after that has sessions.
@@ -24375,12 +24378,13 @@ function _rcMonthHtml(p){
   try{title=_fmtD(new Date(Date.UTC(y,m-1,15,12)),{month:'long',year:'numeric',timeZone:'UTC'});}catch(e){}
   for(let i=0;i<7;i++){let w='';try{w=_fmtD(new Date(Date.UTC(2024,0,7+i,12)),{weekday:'narrow',timeZone:'UTC'});}catch(e){}dow+=`<span class="rc-dow">${esc(w)}</span>`;}
   let cells='<span class="rc-pad"></span>'.repeat(lead);
+  const one=new Set([].concat(...Object.values(p.by)).map(_rideKind)).size<2; // a page with one kind fills its days with the kind's colour, no mark (pick 36)
   for(let d=1;d<=n;d++){
     const iso=`${ym}-${String(d).padStart(2,'0')}`,l=p.by[iso],cl=(iso===td?' today':'')+(iso<td?' past':'');
     if(!l){cells+=`<span class="rc-day${cl}">${d}</span>`;continue;}
-    const on=iso===p.day,ks=[...new Set(l.map(_rideKind))].slice(0,3),h=l.map(_heldSt).find(Boolean)||'',fb=l.every(_sessFb);
+    const on=iso===p.day,ks=[...new Set(l.map(_rideKind))],h=l.map(_heldSt).find(Boolean)||'',fb=l.every(_sessFb);
     const lbl=[_rcLong(iso),_commaJoin([...new Set(l.map(_evTitle))]),h?t(h==='ok'?'tkStBooked':h==='wl'?'wlOnList':'statusReserved'):fb?t('sessFbk'):''].filter(Boolean).join(' · ');
-    cells+=`<button type="button" id="rc-d-${iso}" class="rc-day has${cl}${on?' on':''}${iso===p.selD||(S._mdt&&l.some(x=>S._mdt.includes(x.id)))?' sel':''}${h?' mine':''}${fb?' fb':''}" data-day="${iso}" aria-pressed="${on}" aria-label="${esc(lbl)}" tabindex="${on?0:-1}" data-on-click="${_on('_rcPick',iso)}">${d}${h?`<span class="rc-mine" aria-hidden="true">${_cuIc('tick',10)}</span>`:''}<span class="rc-marks" aria-hidden="true">${ks.map(k=>`<i class="ev-${k}"></i>`).join('')}</span></button>`;
+    cells+=`<button type="button" id="rc-d-${iso}" class="rc-day has${one?' one ev-'+ks[0]:''}${cl}${on?' on':''}${iso===p.selD||(S._mdt&&l.some(x=>S._mdt.includes(x.id)))?' sel':''}${h?' mine':''}${fb?' fb':''}" data-day="${iso}" aria-pressed="${on}" aria-label="${esc(lbl)}" tabindex="${on?0:-1}" data-on-click="${_on('_rcPick',iso)}">${d}${h?`<span class="rc-mine" aria-hidden="true">${_cuIc('tick',10)}</span>`:''}${one?'':`<span class="rc-marks" aria-hidden="true">${ks.slice(0,ks.length>2?1:2).map(k=>`<i class="ev-${k}">${_cuIc(_own(KIND_IC,k)?KIND_IC[k]:'bike',14)}</i>`).join('')}${ks.length>2?'<i>+</i>':''}</span>`}</button>`;
   }
   const nav=(id,f,ic,k)=>{const off=mi+f<0||mi+f>=months.length;return`<button type="button" id="${id}" class="rc-nav" aria-label="${esc(t(k))}"${off?' disabled':''} data-on-click="${_on('_rcMove',f)}">${_cuIc(ic,18,1)}</button>`;};
   return`<section class="rc-cal" aria-labelledby="rc-t">
@@ -24452,7 +24456,39 @@ function _nextOpenRide(){
 }
 // Through the event and the date as a tap on Reserve does (_hubBook): setting the date straight kept the add-ons,
 // locker and promo code of another ride and skipped the date's gates.
-async function _bookNextOpen(id){await selectEvent('jcc');if(S.selEvent!=='jcc'||S.view!=='customer'||S.custTab!=='register')return;await selectSessCard(id);}
+function _bookNextOpen(id){return selectEvent('jcc',()=>S.selEvent==='jcc'&&S.view==='customer'&&S.custTab==='register'?_nightPick(id):null);}
+// A button that names a night means that night (the owner's pick 15, 2026-12-25): the date's own gates answer as a tap on its row
+// does, then the next question opens, not the list with that night ticked. here: tapped on the list, which the phone's Back then
+// returns to; from anywhere else the list leaves no step behind it, so Back returns to where the rider came from. A night the
+// gates turned away, one not open yet or closed as full (renderRegister drops it) and one the rider holds stay on the list.
+async function _nightPick(id,here){
+  if(await _profileGate(()=>_nightPick(id,here)))return;
+  if(S.selSession!==id||S._mdt)await selectSessCard(id);
+  const s=_sessDisp(id),c=S.loggedIn||getSession();
+  if(!c||!s||S.view!=='customer'||S.custTab!=='register'||S.regStep!==1||S.selSession!==id||S.modifyEntryId||S._mdt||_heldSt(s))return;
+  const solo=_rideKind(s)==='jcc'&&_nightFill(s,c);
+  S.regReturn=S._nightLast=solo?id:null; // the last step's Back opens the dates, whose Continue comes back to it
+  S.regStep=_regNextStep(s,solo?2:1);
+  if(here){_regVT(false,renderRegister);_pushNav();}
+  else{renderRegister();try{const st=_navState();history.replaceState(st,'',_navUrl(st));}catch(e){}_saveNav();}
+  try{window.scrollTo(0,0);}catch(e){}
+  _regFocus();
+}
+// Filled in from the last circuit booking: the riders of a group, or the one rider's own bike with the account's height. True
+// when nothing is left to ask, so the last step opens: one rider, the account's own, whose bike is open and has room on this
+// night. What the rider already changed on the form stays as they left it.
+function _nightFill(s,c){
+  const g=_usualLast(c),e=g[0],own=g.me&&_usualTyOk(s,e.typePreference)?e.typePreference:null,h=+c.height,seed=x=>!x||x===c.type_preference||x===own;
+  if(!e||S.regQty!==1||!seed(S.regBikeTypes[0])||(S.regBikeHeights[0]&&+S.regBikeHeights[0]!==h))return false;
+  if(g.length>1){
+    const n=Math.min(g.length,_maxRiders(s)),p=g.slice(0,n);p.me=g.me;
+    S._qtyCapNote=g.length>n;S.regQty=n;_usualPartyFill(p,c,own,ty=>_usualTyOk(s,ty));return false;
+  }
+  if(!own||!(h>=100&&h<=250)||(own==='Kids'&&h>KIDS_MAX_CM))return false;
+  const full=_regTyFull(s,own,0);
+  S.regBikeTypes=[full?undefined:own];S.regBikeHeights=[String(h)];S.regRiderNames=[c.name||''];S.regBikeSizes=[''];
+  return!full&&!_regPlan(s,1,0).wl;
+}
 // ── After the first booking: the Wallet pass and the Home Screen (the UX round, 2026-12-08) ─────────────────────────
 // Safari empties a site's storage after seven days without a visit unless the app is on the Home Screen, so the ticket
 // kept on the phone is safe only for an installed app, and the Wallet pass is the ticket that always opens. Once an
@@ -24573,22 +24609,26 @@ function renderRegister(){
   const _rowMeta=s=>{const _pr=_sessFromPrice(s),_coll=_needsBike(s)&&!_gathersTime(s)?fmt12h(sessionCollectTime(s)):'',_sr=_sunriseTxt(s);
     return[_coll?t('ticketCollectAt').replace('{0}',_coll):'',_pr,_sr?t('sunriseAt').replace('{0}',_sr):''].filter(Boolean);};
   const _metaOnce=(()=>{if(available.length<2)return null;
-    if(available.some(x=>_sessFb(x)||_bwOpensText(x)||_isDefe(x)||_isKtri(x)||_isKtbus(x)||_isYoga(x)||_isPaint(x)||_isFarm(x)))return null;
+    if(_ev!=='jcc'&&available.some(x=>_sessFb(x)||_bwOpensText(x)||_isDefe(x)||_isKtri(x)||_isKtbus(x)||_isYoga(x)||_isPaint(x)||_isFarm(x)))return null;
     const k=available.map(x=>_rowMeta(x).join('\u0001'));return k[0]&&k.every(x=>x===k[0])?_rowMeta(available[0]):null;})();
-  const _row=s=>{
+  const _row=(s,i,l)=>{
         const _dt=_infoDetailsBtn(s,1);
+        // Over the hours: a named ride wears its accent and says its name; a circuit night, the only unnamed one, whose date is
+        // the tile at its row's start (_sessDays), says today or tomorrow (once a date), and who it is for when not everyone.
+        const _c=_evNamed(s),_dw=_dayWord(s.session_date||s.id),_nd=_c?'':(!i&&_dw?`<strong class="sess-card-dw" aria-hidden="true">${esc(_dw)}</strong>`:'')+_sgChip(s);
+        const _kick=x=>_c?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}${x||''}</span>`:_nd&&`<span class="sess-card-top">${_nd}</span>`;
         // Full, no waitlist (_sessFb): the date stays where riders look for it, said full, and the next one is where to go.
         // A rider holding a place on it sees that place instead.
         if(_sessFb(s)){const _h=_heldHtml(s);return`<div class="sess-wrap${_dt?' has-about':''}"><div class="sess-card sess-card-fbk ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
-          ${_evNamed(s)?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}</span>`:''}
+          ${_kick()}
           <span class="sess-card-head">
             <span class="sess-card-time">${_ltrH(sessionTime(s))}</span></span>
           <span class="sess-card-sub"><span class="sess-card-meta">${_h}</span>${_h?'':`<span class="sess-card-spots spots-red">${t('sessFbk')}</span>`}</span>
           ${_moMark(s)}${_h?'':`<span class="sess-card-bf sess-card-reveal sess-fbk-l">${_cuIc('cal',13)}<bdi>${esc(_fbkNextTxt(s))}</bdi></span>`}${_kindArt(s,'sess-motif')}</div>${_dt}</div>`;}
         const _soon=_bwOpensText(s),_mfw=_soon&&_bwOpensOn(s).mf; // members book first: said as such, and when everyone may under it (20261118210800)
         const _ob=_soon?_ormBtn(s):''; // Remind me when booking opens (20261119600200)
-        if(_soon)return`<div class="sess-wrap${_dt||_ob?' has-about':''}"><div class="sess-card sess-card-soon${_mfw?' sess-card-mf':''} ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
-          ${_evNamed(s)?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}</span>`:''}
+        if(_soon)return`<div class="sess-wrap${_dt||_ob?' has-about':''}${_ob?' has-orm':''}"><div class="sess-card sess-card-soon${_mfw?' sess-card-mf':''} ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
+          ${_kick()}
           <span class="sess-card-head">
             <span class="sess-card-time">${_ltrH(sessionTime(s))}</span></span>
           <span class="sess-card-sub"><span class="sess-card-meta">${_heldHtml(s)}</span>${_mfw?`<span class="sess-card-spots spots-soon">${_cuIc('lock',13)}<bdi>${esc(t('mfStatus'))}</bdi></span>`:`<span class="sess-card-spots spots-soon">${_cuIc('clock',13)}<bdi data-bw="${esc(s.id)}">${esc(_soon)}</bdi></span>`}</span>
@@ -24602,10 +24642,6 @@ function renderRegister(){
         if(_isYoga(s))return _ygSessCard(s,{sel,full:isFull,n:_n,low:!isFull&&_n>0&&_n<=3,few:_sessFew(s),rej:_wasRejectedFor(s.id),held:_held,dt:_dt,tab:sel||(!S.selSession&&_first===s.id)}); // yoga's own card (2026-11-12)
         if(_isPaint(s))return _tpSessCard(s,{sel,full:isFull,n:_n,low:!isFull&&_n>0&&_n<=3,few:_sessFew(s),rej:_wasRejectedFor(s.id),held:_held,dt:_dt,tab:sel||(!S.selSession&&_first===s.id)}); // the tee painting's own card (2026-11-23)
         if(_isFarm(s))return _fhSessCard(s,{sel,full:isFull,few:_sessFew(s),rej:_wasRejectedFor(s.id),held:_held,dt:_dt,tab:sel||(!S.selSession&&_first===s.id)}); // the farm night's own card (2026-11-13)
-        // A named ride wears its accent and says its name on the card. The circuit is the
-        // only unnamed one, so this is where the National Day ride keeps its identity even
-        // though it is now ridden on the circuit's terms.
-        const _c=_evNamed(s);
         // An APPROVAL ride never hints at fullness from computed spots - customers only see
         // "waitlist" once staff explicitly mark the session full. A seat-based one counts down.
         const _low=!isFull&&!_isApprovalRide(s)&&_rideKind(s)!=='vlap'&&!_wcNoCount(s)&&_n>0&&_n<=3; // Victory Lap never counts its places out loud (2026-10-17)
@@ -24621,32 +24657,31 @@ function renderRegister(){
         // What a rider needs before they commit is on the card itself: today or tomorrow said in
         // words, how many places are left once few are, and what it costs. The meta line under the
         // time says when bikes go out and the price, which used to wait until every rider had a type.
-        const _dw=_dayWord(s.session_date||s.id);
         const _meta=_metaOnce?[]:_rowMeta(s); // sunrise on the Saturday ride (Q5); said once above the rows when every row says the same
         // The picked ride wears the green wash and a tick at the end of its first line (a named ride's kicker, else its
         // time, which then keeps its whole width); the tick settles in on the tap that picked it (S._tickFor), not on
         // every repaint (round two, 2026-11-08).
-        // the status (Waitlist, Few spots left, held, refused; never a count of places, XL06-B 2026-12-01) sits on a circuit row's time line, so a row with one is no taller than its neighbours (rider UI round 2026-11-30); a community row's long Gathering/Start time keeps it on the short meta line
+        // the status (Waitlist, Few spots left, held, refused; never a count of places, XL06-B 2026-12-01) sits under a circuit row's hours, in the height its tile has anyway (rider UI round 2026-11-30, pick 36); a community row's long Gathering/Start time keeps it on the short meta line
         const _st=!_rej&&_held?_held:_rej||isFull||_low||_fw?`<span class="sess-card-spots ${_rej?'spots-rej':isFull?'spots-red':'spots-low'}">${_rej?t('rejCardNote'):isFull?t('waitlistLabel'):esc(t('fewSpots'))}</span>`:_mfm?_mfMarkHtml(s,'sess-card-spots spots-mf'):'';
         const _tk='<span class="sess-tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>';
-        return`<div class="sess-wrap${_dt?' has-about sess-wrap-ie':''}"><button type="button" id="sc-${esc(s.id)}" role="${_md?'checkbox':'radio'}" class="sess-card ${_evClass(s)}${sel?' sess-selected':''}${_c?' sess-card-comm':''}${_rej?' sess-card-rej':''}${_dw?' sess-card-near':''}${S._tickFor===s.id?' sess-just':''}${_mdX?' sess-card-off':''}" aria-checked="${sel?'true':'false'}"${_mdX?' aria-disabled="true"':''} tabindex="${(_md?_mdF===s.id:sel||(!S.selSession&&_first===s.id))?'0':'-1'}" data-on-click="${_on(_md?'_mdtTick':'selectSessCard',s.id)}">
-          ${_c?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}${_partnerHtml(s,'sess-partner')}${_tk}</span>`:''}
+        return`<div class="sess-wrap${_dt?' has-about sess-wrap-ie':''}"><button type="button" id="sc-${esc(s.id)}" role="${_md?'checkbox':'radio'}" class="sess-card ${_evClass(s)}${sel?' sess-selected':''}${_c?' sess-card-comm':''}${_rej?' sess-card-rej':''}${_dw?' sess-card-near':''}${S._tickFor===s.id?' sess-just':''}${_mdX?' sess-card-off':''}" aria-checked="${sel?'true':'false'}"${_mdX?' aria-disabled="true"':''} tabindex="${(_md?_mdF===s.id:sel||(!S.selSession&&_first===s.id))?'0':'-1'}"${_c?'':` aria-labelledby="nd-${esc(l[0].id)} sc-${esc(s.id)}"`} data-on-click="${_on(_md?'_mdtTick':'selectSessCard',s.id)}">
+          ${_kick(_c&&_partnerHtml(s,'sess-partner')+_tk)}
           <span class="sess-card-head">
             <span class="sess-card-time">${_ltrH(sessionTime(s))}</span>${_c?'':_st+_tk}
           </span>
-          ${_meta.length||_dt||_c&&_st?`<span class="sess-card-sub"><span class="sess-card-meta">${_meta.map(x=>`<bdi>${_sarA(esc(x))}</bdi>`).join(' &middot; ')}</span>${_c?_st:''}</span>`:''}
+          ${_meta.length||_c&&(_dt||_st)?`<span class="sess-card-sub"><span class="sess-card-meta">${_meta.map(x=>`<bdi>${_sarA(esc(x))}</bdi>`).join(' &middot; ')}</span>${_c?_st:''}</span>`:''}
           ${_moMark(s)}${_spotSaid(s)?`<span class="sess-card-bf sess-card-reveal">${_cuIc('clock',13)}<bdi>${esc(_revealLine(s))}</bdi></span>`:_bfAt(s)?`<span class="sess-card-bf">${_cuIc('cup',13)}<bdi>${esc(_bfAt(s))}</bdi></span>`:''}
           ${_lvlCardHtml(s,'sess-card-lvl')}
           ${_kindArt(s,'sess-motif')}
         </button>${_dt}</div>`;
       };
   const sessCards=available.length
-    ? _rc?_sessDays(_rc.list,_row) // the calendar's day: its sessions alone, as the list draws them
-    : (_feat.length?`<section class="sess-feat" aria-labelledby="sess-feat-h"><h2 class="sess-sec-h" id="sess-feat-h">${_cuIc('star',16)}<span>${t('featTitle')}</span></h2>${_sessDays(_feat,_row)}</section>${_rest.length?`<h2 class="sess-sec-h sess-sec-rest">${t('featRest')}</h2>`:''}`:'')+_sessDays(_rest,_row)
+    ? _rc?_sessDays(_rc.list,_row,_ev==='jcc') // the calendar's day: its sessions alone, as the list draws them
+    : (_feat.length?`<section class="sess-feat" aria-labelledby="sess-feat-h"><h2 class="sess-sec-h" id="sess-feat-h">${_cuIc('star',16)}<span>${t('featTitle')}</span></h2>${_sessDays(_feat,_row,_ev==='jcc')}</section>${_rest.length?`<h2 class="sess-sec-h sess-sec-rest">${t('featRest')}</h2>`:''}`:'')+_sessDays(_rest,_row,_ev==='jcc')
     : _sessLoadFailed()
     ? _loadErr(t('errConnection'),_on("_sessRetry"),{cls:'sess-load-err'})
     : !S.dataLoaded
-    ? _skelHtml(3,'lq-skel-sess')
+    ? _skelHtml(3,'lq-skel-sess'+(_ev==='jcc'?' lq-skel-nt':''))
     : `<div class="cu-empty">
         <div class="cu-empty-title">${t(_ncSel?'noSessionsAvailSess':'noSessionsAvail')}</div>
         ${_ormEmptyBtn(_ev)}
@@ -24963,10 +24998,20 @@ function renderRegister(){
   const _stepLbl=v=>v===TSZ_STEP?t('tszTitle'):v===BU_STEP?t('defeRegLabel'):v===1?t(_mixList?'regProgDate':_ncSel?'sessWord':'regProg1'):v===2?(_isBlood(_selSessObj)?t('bldStepTitle'):_isRun(_selSessObj)?t('runStepTitle'):_isKtri(_selSessObj)?t('ktStepTitle'):_isKtbus(_selSessObj)?t('ktbStepTitle'):_isRace(_selSessObj)?t('vlStepTitle'):t(_ncSel?'reviewPartLabel':'regProg2')):t('regProg3');
   const stepper=cur=>{const ci=Math.max(0,_steps.indexOf(Number(cur)||1)),n=_steps.length,of=esc(_noCnt?_stepLbl(_steps[ci]):t('regStepOf').replace('{0}',ci+1).replace('{1}',n));
     return `<div class="reg-stepper cu-prog" role="group" aria-label="${of}"><div class="cu-prog-l" aria-hidden="true"><span class="cu-step-lbl">${_stepLbl(_steps[ci])}</span>${_noCnt?'':`<span class="cu-prog-n">${of}</span>`}</div><span class="cu-prog-b" aria-hidden="true"><i data-cssv="${_cssv({'--p':(_noCnt?0:(ci+1)/n*100).toFixed(1)+'%'})}"></i></span>${_noCnt?'':`<ol class="sr-only">${_steps.map((v,i)=>`<li${i===ci?' aria-current="step"':''}>${_stepLbl(v)}</li>`).join('')}</ol>`}</div>`;};
-  // band: the Experiences list's heading sits in its card's pattern, under the card's name (B1, 2026-11-13)
-  const stepHeader=(title,msg,band)=>`<div class="cu-mb18">
-    ${stepper(S.regStep)}
-    ${band?`<div class="reg-band"><span class="reg-band-k">${band}</span>`:''}<h1 class="page-title cu-mb4" id="reg-h" tabindex="-1">${title}</h1>${band?'</div>':''}
+  // The ride's strip (_stripHtml) takes the place of the step's name, the bar and the title, which stay for a screen reader. Before
+  // a date is picked it says the place the dates share; a list of several rides keeps its heading until then.
+  const _one=f=>{const v=[...new Set(available.map(f))];return v.length===1?v[0]:'';};
+  const _stS=_selSessObj||(_ev==='jcc'?available[0]||{location:'JCC'}:_kinds.length===1&&_one(_evTitle)?available[0]:null);
+  const _strip=(()=>{if(hasTickets||!_stS||STRIP_OWN.includes(_rideKind(_stS)))return'';
+    const v=_selSessObj?'':available.length?_one(_venueName):_venueName(_stS);
+    return _stripHtml(_stS,{i:Math.max(0,_steps.indexOf(curStep))+1,n:_noCnt?0:_steps.length,chg:curStep>1&&!isModifyMode&&!_soleSess,
+      w:_mdN?esc(_tn('mdtDates',_mdN)):_selSessObj?_stripWhen(_selSessObj):v===t('meetPointLbl')?'':esc(v)});})();
+  // band: the Experiences list's heading sits in its card's pattern, under the card's name (B1, 2026-11-13); the strip takes
+  // its height, so a tap on a date never moves the rows
+  const stepHeader=(title,msg,band)=>`<div class="cu-mb18${_strip?' reg-hd':''}">
+    <div class="${_strip&&!band?'sr-only':'reg-hd-t'}">${stepper(S.regStep)}
+    ${band?`<div class="reg-band"><span class="reg-band-k">${band}</span>`:''}<h1 class="page-title cu-mb4" id="reg-h" tabindex="-1">${title}</h1>${band?'</div>':''}</div>
+    ${_strip}
     ${msg?`<div class="page-sub cu-mb0">${msg}</div>`:''}
   </div>`;
 
@@ -25027,7 +25072,8 @@ function renderRegister(){
     ${stepHeader(t('rgLabel'))}
     <div class="form-section">
       <div id="reg-group-wrap" class="form-group cu-mb8">
-        <div class="toggle-group type-grid rg-grid" role="group" aria-label="${esc(t('rgLabel'))}">${_rgPills(S.regRideGroup,'setRegGroup',null,_selSessObj)}</div>
+        <label id="rg-lbl">${t('rgLabel')}</label>
+        <div class="toggle-group type-grid rg-grid" role="group" aria-labelledby="rg-lbl">${_rgPills(S.regRideGroup,'setRegGroup',null,_selSessObj)}</div>
       </div>
     </div>
     <div class="mm-reg-foot cu-foot">
@@ -25110,7 +25156,7 @@ function renderRegister(){
     </div>`:'';
   const confirmBtns=alreadyHere?'':`
     <div class="mm-reg-foot cu-foot">
-      <button class="btn-secondary" data-on-click="${_on("regGoStep",_regPrevStep(_selSessObj,3))}" ${S.regSubmitting?'disabled':''}>${t('regBackBtn')}</button>
+      <button class="btn-secondary" data-on-click="${!isModifyMode&&S.selSession&&S._nightLast===S.selSession?_on('_regDates'):_on("regGoStep",_regPrevStep(_selSessObj,3))}" ${S.regSubmitting?'disabled':''}>${t('regBackBtn')}</button>
       <button id="reg-book" class="btn-primary cu-f1${_wvWait?' cu-dim':''}" data-on-click="${_on(isModifyMode?'submitModifyBooking':'submitReg')}" ${S.regSubmitting||_wvWait?'disabled':''}${S.regSubmitting?' aria-busy="true"':''}>${isModifyMode?t('modifyBookingBtn'):!_mdN&&_regWlNow(selSess,S.regQty)?t('regJoinWlBtn'):_bkAmt>0?_sarA(esc(t('regBookAmt').replace('{0}',_sar(_bkAmt)))):t('regBookBtn')}</button>
     </div>`;
   const detailsCard=tail=>`<div class="form-section">
@@ -25221,7 +25267,7 @@ function renderRegister(){
   const _step=hasTickets?panelDone:curStep===1?panel1:curStep===2?panel2:curStep===TSZ_STEP?panelTsz:curStep===BU_STEP?panelBu:panel3;
   // On a wide screen the steps after the first sit beside a summary of the booking (ride, venue,
   // riders, total and how it is paid) that stays in view; a phone has its sticky footer instead.
-  const _side=(!hasTickets&&curStep>1)?_regSideHtml(_selSessObj):'';
+  const _side=(!hasTickets&&curStep>1)?_regSideHtml(_selSessObj,_strip):'';
   const body=_side?`<div class="reg-layout"><div class="reg-main">${_step}</div>${_side}</div>`:_step;
   // Summary side card removed: the sticky footer bar already shows the running total on
   // every step, and the confirm step repeats the full session/riders/total review anyway.
@@ -25554,13 +25600,13 @@ function _rgKey(ev,el){
 function regGoStep(n,fwd){_errNoteOff();const back=!fwd&&n<(S.regStep||1);S.regStep=n;_regVT(back,renderRegister);_pushNav();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}_regFocus();}
 // A step change slides the new step in from the side it comes from, mirrored in Arabic and Urdu (row 19): a fade alone under
 // reduced motion, nothing on a lite phone or the staff screens. The step is drawn at once; only its look moves, and never the
-// bar, which a moving parent would unpin.
+// bar, which a moving parent would unpin, nor the ride's strip.
 function _regVT(back,fn){
   fn();
   const h=document.getElementById('tab-register'),r=document.documentElement;
   if(!h||!h.animate||r.classList.contains('lite')||S.view!=='customer')return;
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,dx=(back?-28:28)*(r.dir==='rtl'?-1:1);
-  h.querySelectorAll(':scope > :not(.mm-reg-foot):not(.reg-layout), :scope > .reg-layout > .reg-main > :not(.mm-reg-foot)').forEach(el=>{
+  h.querySelectorAll(':scope > :not(.mm-reg-foot,.reg-layout,.reg-hd), :scope > .reg-layout > .reg-main > :not(.mm-reg-foot,.reg-hd)').forEach(el=>{
     try{el.animate(rm?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translateX(${dx}px)`},{opacity:1,transform:'none'}],{duration:rm?120:300,easing:'cubic-bezier(.05,.7,.1,1)'});}catch(e){}});
 }
 // A step change replaces the whole step, which left the focus on <body>: a keyboard or screen
@@ -25583,6 +25629,8 @@ function _adRowTap(ev,el,id){const b=ev.target.closest('button,a,input,[role="bu
 // The review's Change (row 8): back to that part; Continue then returns to the review, unless the ride itself changed
 // (its riders step is asked again, as bikes depend on the ride).
 function _regChange(step){S.regReturn=S.selSession;regGoStep(step);}
+// The strip's Change: the dates. From the last step Continue comes back to it; from a step between it goes on through them.
+function _regDates(){if(S.regSubmitting)return;S.regReturn=S.regStep===3?S.selSession:null;regGoStep(1);}
 function regNextFromSession(){
   if(!S.selSession){_errNote(t('errSelectSession'));return;}
   if(S.regReturn&&S.regReturn===S.selSession){S.regReturn=null;regGoStep(3);return;}
@@ -25604,7 +25652,7 @@ function regNextToReview(){
   if(_isKtbus(_rs)){_ktbNext();return;} // the KAUST transport: which option (2026-12-02)
   if(_isFri(_rs)&&!_friOne(_rs)&&!_rgFor(_rs,S.regRideGroup)){const w=document.getElementById('reg-group-wrap');_groupErr(w,t('errPickGroup'));if(!w)_errNote(t('errPickGroup'));return;} // the Friday Ride's 60 or 80 km (2026-12-20)
   if(_isRace(_rs)){_go(_isArena(_rs)?_arStepNext:_vlStepNext);return;}
-  if(validateRegInputs()){S.regReturn=null;S.regStep=_regNextStep(_sessDisp(S.selSession),2);_regVT(false,renderRegister);_pushNav();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}_regFocus();}
+  if(validateRegInputs()){S.regReturn=S._nightLast=null;S.regStep=_regNextStep(_sessDisp(S.selSession),2);_regVT(false,renderRegister);_pushNav();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}_regFocus();}
 }
 function regBookAnother(){
   _fnlNew();S._promoOpen=false;S._dntOpen=false;S.regReturn=null;S._wlJoin=null;
@@ -26012,14 +26060,30 @@ function _regGrandStr(sess){
   const ad=addonsCost(S.regAddons)+(S.modifyEntryId||_mdtMany()?0:_lkRegFee(sess)),d=_regPromoDisc(); // the locker picked on the review too, as the review's total (2026-11-09): none on a change or several dates, as there
   return d>0?_sar(Math.max(0,lo-d)+ad):_sarRange(lo+ad,hi+ad);
 }
-function _regSideHtml(sess){
+// The ride on top of the booking steps (the owner's pick 35, 2026-12-25): its name, when, and how far along, in its colour and on
+// its drawing; a kind with no drawing gets a plain band. Change opens the dates. The events with a head of their own keep that one.
+const STRIP_OWN=['snd96','defe5k','rm10k','yoga','ktri','t100r','ktbus','paint','farm','arena','blood'];
+function _dayBit(d,o){try{return _fmtD(new Date(d+'T12:00:00+03:00'),{...o,timeZone:KSA_TZ});}catch(e){return'';}}
+function _dayDow(d){return _dayShort(new Date(d+'T12:00:00Z').getUTCDay());}
+function _stripWhen(s){const d=_rcDay(s);return _commaJoin([`<bdi>${esc(_dayDow(d)+' '+_dayBit(d,{day:'numeric',month:'short'}))}</bdi>`,_ltrH(sessionTime(s))]);}
+// o: w the second line, i of n the step (n 0 when the dates differ in steps), chg the way back to the dates
+function _stripHtml(s,o){
+  return`<div class="rstp ${_evClass(s)}">${_kindArt(s)}
+    <div class="rstp-h"><b>${esc(_evTitle(s))}</b>${o.n?`<span class="rstp-p" aria-hidden="true">${esc(t('p5Of').replace('{0}',o.i).replace('{1}',o.n))}</span>`:''}</div>
+    ${o.w?`<div class="rstp-w">${o.w}</div>`:''}
+    ${o.chg?`<button type="button" class="rstp-c" data-on-click="${_on('_regDates')}" aria-label="${esc(t('lkChange')+' · '+t('regProgDate'))}">${t('lkChange')}</button>`:''}
+    ${o.n?`<span class="rstp-b" aria-hidden="true">${'<i class="on"></i>'.repeat(o.i)+'<i></i>'.repeat(o.n-o.i)}</span>`:''}
+  </div>`;
+}
+// top: the strip, which heads the card on a wide screen and says the ride and when there
+function _regSideHtml(sess,top){
   if(!sess)return'';
-  return`<aside class="reg-side">
+  return`<aside class="reg-side">${top||''}
     <h2 class="reg-side-h">${t('regSummary')}</h2>
-    ${_evNamed(sess)?`<div class="reg-side-k">${esc(_evName(sess))} ${_sgChip(sess)}</div>`:''}
-    ${_mdtMany()?_mdtRvHtml():`<div class="reg-side-when">${_dayWord(sess.session_date||sess.id)?`<strong>${esc(_dayWord(sess.session_date||sess.id))}</strong> &middot; `:''}${esc(dayLabel(sess.day))} &middot; ${esc(shortDate(sess.session_date||sess.id))}</div>
+    ${!top&&_evNamed(sess)?`<div class="reg-side-k">${esc(_evName(sess))} ${_sgChip(sess)}</div>`:''}
+    ${_mdtMany()?_mdtRvHtml():top?'':`<div class="reg-side-when">${_dayWord(sess.session_date||sess.id)?`<strong>${esc(_dayWord(sess.session_date||sess.id))}</strong> &middot; `:''}${esc(dayLabel(sess.day))} &middot; ${esc(shortDate(sess.session_date||sess.id))}</div>
     <div class="reg-side-time">${_ltrH(sessionTime(sess))}</div>`}
-    <div class="reg-side-where">${esc(_venueName(sess))}</div>
+    <div class="reg-side-where">${esc(_venueName(sess))} ${top?_sgChip(sess):''}</div>
     ${(()=>{const r=_rideRoute(sess);return r&&r.km?`<div class="reg-side-row"><span>${t('rtTitle')}</span><span>${esc(t(r.lap?'rtLap':'rtKm').replace('{0}',_kmTxt(r.km)))}</span></div>`:'';})()}
     ${_needsBike(sess)?`<div class="reg-side-row"><span>${t('numBikes')}</span><span>${S.regQty}</span></div>`:''}
     ${!(S.modifyEntryId||_mdtMany())&&_lkRegFee(sess)>0?`<div class="reg-side-row"><span>${t('lkTitle')}</span><span><bdi>${esc(_lkPeriodTxt(S.regLocker))}</bdi>${_lkRegPicks().length?` · <bdi>${esc(_commaJoin(_lkRegPicks()))}</bdi>`:''}</span></div>`:''}
@@ -28380,6 +28444,8 @@ function _usualNights(cust){
   const bookedIds=new Set(getQueue().filter(e=>e.customerId===cust.id&&(e.status==='waiting'||e.status==='active'||e.status==='waitlist')).map(e=>e.sessionId));
   return allSessions().filter(s=>s.status==='open'&&_evMatch(s,'jcc')&&!_sessPastDay(s)&&!_sessEnded(s)&&_bwOpen(s)&&!bookedIds.has(s.id)).sort((a,b)=>new Date(a.session_date||a.id)-new Date(b.session_date||b.id));
 }
+// A bike from the rider's last time that this night offers them. Any is staff's to give (2026-10-02).
+function _usualTyOk(s,ty){return _ownQ(s)?ty==='Own':!!ty&&ty!=='Any'&&!_regTypeHidden(ty)&&!_typeClosed(s,ty)&&bikeTypeOpts(_ownOffered(s),_noCarbon(s)).includes(ty);}
 function bookMyUsual(){
   const cust=S.loggedIn||getSession();if(!cust||!cust.id)return;
   const mine=getQueue().filter(e=>e.customerId===cust.id);
@@ -28401,7 +28467,7 @@ function bookMyUsual(){
   // must not tunnel past that); stale promo/add-ons from an abandoned run don't ride along.
   // ...nor one this night does not offer ("My own bike" is the Saturday ride's): seeded, it was cleared on the
   // review it jumped to, which then showed the rider "Any" and refused the Confirm with no picker on screen.
-  const _tyOk=ty=>_ownQ(pick)?ty==='Own':!!ty&&ty!=='Any'&&!_regTypeHidden(ty)&&!_typeClosed(pick,ty)&&bikeTypeOpts(_ownOffered(pick),_noCarbon(pick)).includes(ty); // Any is staff's to give (2026-10-02)
+  const _tyOk=ty=>_usualTyOk(pick,ty);
   const _usualTy=_tyOk(cust.type_preference)?cust.type_preference:null;
   S.regBikeTypes=[_usualTy||undefined];
   S.regBikeHeights=[cust.height?String(cust.height):''];
@@ -28426,7 +28492,8 @@ function bookMyUsual(){
 // Book again group it (the account's rows on that night), when it holds two riders or more: the account holder first (the
 // row in the account's name, which takes the account's own height and type as Book my usual does), then the others in
 // queue order. Solo history answers null, and Book my usual is as it was.
-function _usualParty(cust){
+function _usualParty(cust){const g=_usualLast(cust);return g.length>1?g:null;}
+function _usualLast(cust){
   const live=e=>e.customerId===cust.id&&e.status!=='cancelled'&&e.status!=='removed'&&e.approval!=='rejected',nm=x=>String(x||'').trim().toLowerCase();
   let last=null;
   getQueue().forEach(e=>{const s=live(e)&&_sessGet(e.sessionId);if(s&&_rideKind(s)==='jcc'&&(!last||String(e.sessionDate||e.sessionId)>String(last.sessionDate||last.sessionId)))last=e;});
@@ -28434,7 +28501,7 @@ function _usualParty(cust){
   const me=g.findIndex(e=>nm(e.name)===nm(cust.name));
   if(me>0)g.unshift(g.splice(me,1)[0]);
   g.me=me>=0;
-  return g.length>1?g:null;
+  return g;
 }
 // Each rider's name, height and type from that booking. A type the rider may not pick on this night (hidden, closed, not
 // offered, Any, None) is asked again; a Kids bike for a grown height is too, and a child's height with no type takes the
