@@ -12400,6 +12400,8 @@ body.view-staff .mny-aurow{margin:6px 0 10px;}
 #mny-modal .mny-dl dt{color:var(--muted);}
 #mny-modal .mny-dl dd{margin:0;text-align:end;font-weight:600;}
 #mny-modal .mny-counts{margin:0 0 8px;padding-inline-start:18px;font-size:var(--sf-fs-xs);line-height:1.7;}
+#mny-modal .mny-den{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin-top:10px;}
+#mny-modal .mny-till-over{font-size:var(--sf-fs-sm);font-weight:600;margin:4px 0 8px;}
 :is(#mny-modal,#mny-host) .mny-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;}
 :is(#mny-modal,#mny-host,#an-team-host) .mny-over{color:var(--orange);font-weight:600;}
 :is(#mny-modal,#mny-host,#an-team-host) .mny-short{color:var(--red);font-weight:600;}
