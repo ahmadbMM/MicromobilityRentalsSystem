@@ -71,6 +71,14 @@ test.describe('@customer a ride\'s link', () => {
     expect(seen).toEqual([]);
   });
 
+  test('no signal: the saved app opens, not the browser\'s error page', async ({ page, baseURL }) => {
+    const seen = await serve(page, baseURL!);
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }));
+    await page.goto(`${APP}/reserve?ev=jcc&session=2027-01-03`);
+    await waitForSb(page);
+    expect(seen).toEqual([]);
+  });
+
   test('the page and the middleware hold one list', async ({ page, baseURL }) => {
     await serve(page, baseURL!);
     await page.goto(APP + '/'); await waitForSb(page);

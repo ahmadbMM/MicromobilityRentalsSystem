@@ -310,6 +310,87 @@ test.describe('@customer the page and the kept sign-in', () => {
     expect(await who(page)).toBeNull();
   });
 
+  test('a slow answer for the last sign-in never takes the place of the next person\'s key', async ({ page, context, baseURL }) => {
+    s = await site(page, context, baseURL!, {}, 300);
+    await up(page);
+    await signIn(page);
+    await expect.poll(() => letters(context)).toBe('b');
+    await forget(page);
+    s.opt.slow = 6000; // the question is still on its way when they sign in by hand
+    await up(page);
+    expect(await who(page)).toBeNull();
+    s.opt.slow = 0;
+    await signIn(page);
+    await expect.poll(() => s.own, { timeout: 15000 }).toEqual(['save', 'open', 'save']);
+    await page.waitForTimeout(6000);
+    expect((await context.cookies(APP)).find((c) => c.name === '__Host-mm_keep')?.value).toBe([...s.d.keys.keys()].pop());
+  });
+
+  test('Log out deletes the key even when the letter that names it is lost', async ({ page, context, baseURL }) => {
+    s = await site(page, context, baseURL!);
+    await up(page);
+    await signIn(page);
+    await expect.poll(() => kept(context)).toBe(true);
+    await up(page); // another visit
+    await context.clearCookies({ name: 'mm_in' });
+    await page.evaluate('doLogout()');
+    await expect.poll(async () => [s.d.keys.size, await kept(context)]).toEqual([0, false]);
+  });
+
+  test('logged out on the main website and signed in there again: this page ends its own sign-in alone', async ({ page, context, baseURL }) => {
+    s = await site(page, context, baseURL!);
+    await up(page);
+    await signIn(page);
+    await expect.poll(() => kept(context)).toBe(true);
+    await context.addCookies([{ name: '__Host-mm_off', value: '1', url: APP, secure: true, sameSite: 'Lax' }]);
+    await mark(context, 'w');
+    await page.evaluate(`setSession({...S.loggedIn,height:180})`); // a profile read that lands first takes no mark away
+    await page.evaluate(`document.dispatchEvent(new Event('visibilitychange'))`);
+    expect(await who(page)).toBeNull();
+    await expect.poll(() => s.own).toEqual(['save', 'drop']);
+    await page.waitForTimeout(300);
+    expect([s.web, await letters(context)]).toEqual([[], 'w']);
+  });
+
+  test('a log out nobody heard is still told when the next person signs in without Remember me', async ({ page, context, baseURL }) => {
+    s = await site(page, context, baseURL!);
+    await up(page);
+    await signIn(page);
+    await expect.poll(() => kept(context)).toBe(true);
+    s.opt.fail = true;
+    await page.evaluate('doLogout()');
+    await expect.poll(() => s.own).toEqual(['save', 'drop']);
+    s.opt.fail = false;
+    await signIn(page, false);
+    await expect.poll(async () => [s.d.keys.size, await kept(context)]).toEqual([0, false]);
+    expect(await who(page)).toBe('k1');
+  });
+
+  test('a log out still owed to the main website is dropped once they signed in there again', async ({ page, context, baseURL }) => {
+    s = await site(page, context, baseURL!);
+    await up(page);
+    await signIn(page);
+    await expect.poll(() => kept(context)).toBe(true);
+    await mark(context, 'bw');
+    await page.evaluate(`localStorage.setItem('cq_out','w')`);
+    await up(page);
+    await page.evaluate(`window.dispatchEvent(new Event('online'))`);
+    await page.waitForTimeout(500);
+    expect([s.web, await page.evaluate(`localStorage.getItem('cq_out')`), await who(page)]).toEqual([[], null, 'k1']);
+  });
+
+  test('a ?signin= link never swaps the kept rider for its own account without asking', async ({ page, context, baseURL }) => {
+    s = await site(page, context, baseURL!, { 'rpc:customer_handoff_redeem': [{ id: 'x9', name: 'Spec Sender', session_token: 'tok-sender-0123456789abcdef' }] });
+    await up(page);
+    await signIn(page);
+    await expect.poll(() => letters(context)).toBe('b');
+    await forget(page);
+    await up(page, `/?signin=${CODE}`);
+    expect(await who(page)).toBe('k1');
+    expect(await page.evaluate(`JSON.parse(localStorage.getItem('cq_session')).id`)).toBe('k1');
+    await expect(page.locator('#confirm-modal .confirm-box')).toContainText('Sign in as'); // they are asked
+  });
+
   test('Remember me off keeps nothing, and lets go of what was kept', async ({ page, context, baseURL }) => {
     s = await site(page, context, baseURL!);
     await up(page);
