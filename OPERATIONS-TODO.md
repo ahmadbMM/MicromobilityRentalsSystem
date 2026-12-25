@@ -69,6 +69,15 @@ Add an UptimeRobot (or Cloudflare Health Check) HTTPS monitor on the live URL wi
 keyword check for "MicroMobility". Point alerts at the same channel as the Discord
 error webhook.
 
+## 5b. GitHub settings (5 min, once the pinned workflows are on main)
+In the repository's Settings > Actions > General:
+- "Require actions to be pinned to a full-length commit SHA": on. Every workflow already is, so nothing stops working.
+- Workflow permissions: "Read repository contents and packages permissions"; leave "Allow GitHub Actions to create and
+  approve pull requests" off. Each workflow names the rights it needs itself.
+Settings > Code security: Dependabot alerts and security updates on (`.github/dependabot.yml` holds the monthly rounds).
+Optional: Settings > Secrets and variables > Actions > New repository secret `DISCORD_WEBHOOK`: a version taken back after a
+broken deploy, a red night and an outage are posted there. Without it they show in the Actions tab only.
+
 ## 6. Supabase hygiene (quarterly)
 - Run the dashboard Advisors (security + performance) and fix findings.
 - Consider enabling PITR once revenue justifies it (don't wait for a phase gate).

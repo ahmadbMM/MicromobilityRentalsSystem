@@ -1,0 +1,54 @@
+{
+  "about": "What each file in vendor/ is. scripts/check-vendor.mjs holds the folder to it. \"reviewed\": advisories that name this version and why they do not touch the app (jsPDF looked at on 2026-12-25; the pages use text, lines, boxes, two fonts and JPEG/PNG images only).",
+  "files": {
+    "jspdf-2.5.2.umd.min.js": {
+      "npm": "jspdf",
+      "version": "2.5.2",
+      "sha256": "3bd8c4cb6336c505fcff2e08288bfe44b3816be6531b20217bb257d07d3658f7",
+      "reviewed": {
+        "GHSA-wfv2-pwc8-crg5": "output() to a new window; the app never asks for one",
+        "GHSA-7x6v-j9x4-qf24": "FreeText annotations; not used",
+        "GHSA-p5xg-68wr-hm3m": "AcroForm fields; not used",
+        "GHSA-9vjf-qc39-jprp": "addJS; not used",
+        "GHSA-67pg-wm7f-q7fj": "only through addImage with a GIF or BMP; the app passes JPEGs it has drawn itself and its own PNG logo",
+        "GHSA-pqxr-3g65-p328": "AcroForm fields; not used",
+        "GHSA-95fx-jjr5-f39c": "only through addImage with a GIF or BMP; the app passes JPEGs it has drawn itself and its own PNG logo",
+        "GHSA-vm32-vv63-w422": "addMetadata; not used",
+        "GHSA-cjw8-79x6-5cj4": "addJS; not used",
+        "GHSA-f8cm-6447-x5h2": "the Node build only; the app ships the browser one",
+        "GHSA-8mvj-3j78-4qmw": "addImage given a harmful PNG; the only PNG is the app's own logo",
+        "GHSA-w532-jxjh-hjhj": "addImage given a harmful data URL; every image is the app's own"
+      }
+    },
+    "jspdf-LICENSE.txt": {
+      "sha256": "2d26bfab8a36d2250602c7a7597237e180c5cd3517acc108126e3cb399f483c8"
+    },
+    "jsqr-1.4.0.min.js": {
+      "npm": "jsqr",
+      "version": "1.4.0",
+      "sha256": "b448fab6ad246bbee0987c58d3e353d0f61179e340a1e72b554fbf4a4ccb0351"
+    },
+    "jsqr-worker-1.js": {
+      "sha256": "856888ce320445ed8e42ee297e870e88eafa9f3f3ff0593d42f9a18016ba4a06"
+    },
+    "qrcode-generator-2.0.4.js": {
+      "npm": "qrcode-generator",
+      "version": "2.0.4",
+      "sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c"
+    },
+    "supabase-js-2.117.2.min.js": {
+      "npm": "@supabase/supabase-js",
+      "version": "2.117.2",
+      "sha256": "2eebfe06b1b5309985dc1526e8981ea3a18b71beeef83e7f38e04c303e142d6d"
+    },
+    "pdf/IBMPlexSansArabic-LICENSE.txt": {
+      "sha256": "91c25c350d3cac39da2736d74f7ba37ef648f5237a4e330a240615bc8d8c4360"
+    },
+    "pdf/IBMPlexSansArabic-Regular.ttf": {
+      "sha256": "ae27a78f32421b7fed24b3f02a213f7c840f070640aaad86339d8a8ca54b364a"
+    },
+    "pdf/IBMPlexSansArabic-SemiBold.ttf": {
+      "sha256": "a50ea0f68901aab54257f14f479229f027b9d9616dc8fab9e6be9c790edd5ce2"
+    }
+  }
+}

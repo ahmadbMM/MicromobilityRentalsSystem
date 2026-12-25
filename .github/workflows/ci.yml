@@ -14,6 +14,8 @@
 #     pinned, instead of one open-ended call that hangs against the job timeout
 #     (observed repeatedly on Cloudflare's side — the retry has cleared it every
 #     time);
+#   · a version that does not answer once it is live is taken back by the deploy job itself
+#     (the last step of deploy): code only, never a database change;
 #   · a newer push WAITS for an in-flight run for the same ref (see concurrency below),
 #     so a push made during a run goes live only after that run and its own.
 #
@@ -37,6 +39,12 @@ on:
   # Cloudflare's Git integration stopped building and there was nothing to push.
   workflow_dispatch:
 
+# The job token may read the repository and nothing else: no job here pushes, tags or comments. Every action is named by its
+# full commit (the version is in the comment): a tag can be moved, and these jobs hold the Cloudflare token. Dependabot
+# (.github/dependabot.yml) proposes newer ones; tests/ci-workflows.spec.ts refuses an action named by a tag.
+permissions:
+  contents: read
+
 # One live run per ref, and a new push waits for it instead of cancelling it: with
 # several sessions pushing to main minutes apart, cancelling kept every run from
 # reaching deploy (2026-11-06: seven in a row). GitHub keeps only the newest
@@ -50,8 +58,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -71,37 +81,62 @@ jobs:
           if [ -n "$new" ]; then echo "::error::the build wrote files git does not track - commit them: $new"; exit 1; fi
       - name: Assemble dist/ (every referenced asset must be present)
         run: node scripts/assemble-dist.mjs
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist
           retention-days: 3
+
+  # Its own job (it ran inside chromium shard 1, the slowest one): a lint error shows in about two minutes.
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint (eslint + tsc + i18n key parity + the build's own checks)
+        run: npm run lint
+      # zizmor reads the workflows for ways in (an unpinned action, a wide token, text of a stranger's run as code). It informs
+      # and never fails the job. A release binary, checked against its published sha256.
+      - name: Workflow audit (zizmor, warnings only)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          curl -sSfL --max-time 60 -o "$RUNNER_TEMP/zizmor.tgz" https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          echo "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43  $RUNNER_TEMP/zizmor.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/zizmor.tgz" -C "$RUNNER_TEMP" --no-same-owner
+          "$(find "$RUNNER_TEMP" -name zizmor -type f | head -1)" --offline --format=github .github/workflows
 
   test:
     runs-on: ubuntu-latest
     # Shards take 6-12 minutes and a slow runner passes 15: on 2026-11-06 three runs in a row lost a shard to the
     # limit while it was still finishing tests, so main did not deploy. 2026-12-13: shards now take 17-24 minutes and chromium 1
     # was cut off at 25 twice running (run 49131535706, still passing), so main did not deploy again: 35.
-    timeout-minutes: 35
+    # Six shards take 9-17 minutes (2026-12-25), so 28 still leaves a slow runner room and ends a hung shard sooner.
+    timeout-minutes: 28
     strategy:
       fail-fast: false
       matrix:
         project: [chromium, mobile]
         shard: [1, 2, 3, 4, 5, 6]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Lint once, not once per shard — it is project-independent.
-      - if: matrix.project == 'chromium' && matrix.shard == 1
-        name: Lint (eslint + tsc + i18n key parity)
-        run: npm run lint
       # Browser binaries cached across runs; the install is a no-op download on a hit
       # and only the small apt step remains.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -109,46 +144,61 @@ jobs:
       # Each project runs as six shards, so the suite's wall time is a sixth of one project's
       # (three shards took 17-24 minutes by 2026-12-13); playwright.config.ts sets the workers.
       - run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/6
-      # A test that failed and passed on a retry is green above and invisible. playwright.config.ts
-      # also writes a JSON record of the run; list its "flaky" tests here (and in the job summary),
-      # and keep the file as an artifact so a pattern across runs can be read later.
-      - if: always()
-        name: Flaky tests (passed only on a retry)
         env:
-          SHARD_LABEL: ${{ matrix.project }} shard ${{ matrix.shard }}
-        run: |
-          node - <<'EOF'
-          const fs = require('fs');
-          const p = 'tests/.results/last-run.json';
-          if (!fs.existsSync(p)) { console.log('no results file - the run did not get as far as the reporter'); process.exit(0); }
-          const run = JSON.parse(fs.readFileSync(p, 'utf8'));
-          const flaky = [];
-          (function walk(suite) {
-            for (const s of suite.suites || []) walk(s);
-            for (const spec of suite.specs || []) for (const t of spec.tests || []) {
-              if (t.status === 'flaky') flaky.push(`${spec.file}:${spec.line}  ${spec.title}  [${t.projectName}, ${t.results.length} attempts]`);
-            }
-          })(run);
-          const head = `${flaky.length} flaky test(s) in ${process.env.SHARD_LABEL}`;
-          console.log(head);
-          for (const f of flaky) console.log(`::warning::flaky: ${f}`);
-          if (process.env.GITHUB_STEP_SUMMARY) {
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${head}\n${flaky.length ? flaky.map((f) => `- \`${f}\``).join('\n') : 'none'}\n\n`);
-          }
-          EOF
-      - if: always()
-        uses: actions/upload-artifact@v7
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.project }}-${{ matrix.shard }}.zip
+      # What the shard saw, traces of retried tests included, for the report job below. Losing it never fails the shard:
+      # the deploy waits for this job.
+      - if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ matrix.project }}-${{ matrix.shard }}
-          path: tests/.results/last-run.json
+          name: blob-${{ matrix.project }}-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  # One report for the whole run (artifact playwright-report, 14 days): every failed or retried test with its trace, and one
+  # list of the flaky ones (failed, then passed on a retry) in the run's summary. Nothing waits for this job.
+  # To read it: gh run download <run id> -n playwright-report -D report && npx playwright show-report report
+  report:
+    needs: [test]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: blob-*
+          path: blob-all
+          merge-multiple: true
+      - name: Merge the shards into one report
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_NAME: merged.json
+        run: npx playwright merge-reports --reporter=html,json blob-all
+      - name: Failed and flaky tests, one list
+        run: node scripts/ci-test-summary.mjs merged.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report/
           retention-days: 14
           if-no-files-found: ignore
 
   deploy:
-    needs: [build, test]
+    needs: [build, lint, test]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 24 # two uploads of five minutes, the probe, and taking the version back
     outputs:
       uploaded: ${{ steps.upload.outputs.uploaded }} # 'true' only when this run's commit went to production; the staging job reads it
     steps:
@@ -159,14 +209,26 @@ jobs:
         name: Skip (no Cloudflare token — nothing deploys)
         run: echo "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set; skipping gated deploy."
       - if: steps.secrets.outputs.present == 'true'
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist
       - if: steps.secrets.outputs.present == 'true'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      # The deployment that is live now, for the last step of this job: what it goes back to. Not knowing it stops nothing.
+      - if: steps.secrets.outputs.present == 'true'
+        id: previous
+        name: Note which deployment is live now
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          curl -sS --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/micromobilityrentals" \
+            | jq -er '.result.canonical_deployment | select(.id != null and .url != null) | "id=\(.id)\nurl=\(.url)"' >> "$GITHUB_OUTPUT"
       # An older commit never replaces a newer one, and a green run is never thrown away because main has moved on
       # (review 2026-12-25). Runs are not cancelled (concurrency above), so a run for an older commit can reach this step
       # after a newer one went live (npm run deploy:now, or an old run started again) and would put the older build back.
@@ -253,7 +315,8 @@ jobs:
           echo "::error::both upload attempts failed — Cloudflare side; re-run this job"
           exit 1
       - if: steps.upload.outputs.uploaded == 'true'
-        name: The deployed site answers on a Pages Function
+        id: probe
+        name: The deployed site answers on a Pages Function and serves its page
         run: |
           # A deploy that quietly drops the Functions is the failure this guards against:
           # the site looks perfect and every /api route is gone. A POST that reaches a
@@ -277,7 +340,15 @@ jobs:
               "$base/api/log-error") || true
             body=$(head -c 200 "$probe" 2>/dev/null || true)
             echo "attempt $attempt: $base/api/log-error -> $code $body"
-            if printf '%s' "$body" | grep -q '"ok":'; then echo "Pages Functions are live."; exit 0; fi
+            if printf '%s' "$body" | grep -q '"ok":'; then
+              echo "Pages Functions are live."
+              # The page itself, and the script it names: a deploy can carry its Functions and still show nothing.
+              app=$(curl -s --max-time 20 "$base/" | grep -Eo '/app\.js\?v=[0-9a-f]+' | head -1) || true
+              if [ -n "$app" ] && curl -sf -o /dev/null --max-time 30 "$base$app"; then echo "The page and $app are live."; exit 0; fi
+              echo "attempt $attempt: the page or its app.js did not answer (${app:-no app.js in the page})"
+              [ "$attempt" = 8 ] || sleep 15
+              continue
+            fi
             case "$code" in
               405) echo "405 = the static file server answered; Functions are not live yet." ;;
               000) echo "no answer (timeout / DNS / TLS)." ;;
@@ -285,8 +356,74 @@ jobs:
             esac
             [ "$attempt" = 8 ] || sleep 15
           done
-          echo "::error::no Pages Function answered after 8 attempts (last status: $code)"
+          echo "::error::the deployed site did not answer as it should after 8 attempts (last status: $code)"
           exit 1
+      # Back to the deployment that was live before this run, when what riders and staff open is broken: three looks at the
+      # live address in a row must each find it broken (a new deployment's own address, which the probe asks, has been slow to
+      # answer while the site was fine), the live deployment must still be this run's, and the older one must answer now.
+      # In doubt nothing is touched and the job is red. Code only: a database change stays as it is.
+      # DISCORD_WEBHOOK (a repository secret) is optional: without it nothing is posted.
+      - if: failure() && steps.probe.outcome == 'failure'
+        id: rollback
+        name: Take the version back when the live site is broken
+        env:
+          SHA: ${{ github.sha }}
+          PREV_ID: ${{ steps.previous.outputs.id }}
+          PREV_URL: ${{ steps.previous.outputs.url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          site=https://experiences.micromobility.sa
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/micromobilityrentals"
+          say() {
+            echo "$1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"
+            [ -n "$DISCORD_WEBHOOK" ] || return 0
+            jq -n --arg c "$1 $RUN_URL" '{content: $c, allowed_mentions: {parse: []}}' \
+              | curl -s -o /dev/null --max-time 15 -H 'Content-Type: application/json' -d @- "$DISCORD_WEBHOOK" || true
+          }
+          # good, bad, or unsure (no answer at all, or a refusal meant for a robot: neither says the site is broken)
+          look() {
+            local f="$RUNNER_TEMP/look" fn page
+            fn=$(curl -s -o "$f" -w '%{http_code}' --max-time 20 -X POST -H 'Content-Type: application/json' -d '{}' "$1/api/log-error") || true
+            grep -q '"ok":' "$f" 2>/dev/null && fn=ok
+            rm -f "$f"
+            page=$(curl -s -o "$f" -w '%{http_code}' --max-time 20 "$1/") || true
+            grep -q '/app\.js?v=' "$f" 2>/dev/null && page=ok
+            rm -f "$f"
+            echo "$1: function $fn, page $page" >&2
+            case "$fn,$page" in
+              ok,ok) echo good ;;
+              *000*|*403*|*429*) echo unsure ;;
+              *) echo bad ;;
+            esac
+          }
+          live() { curl -sS --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" \
+            | jq -r '.result.canonical_deployment | "\(.id // "") \(.deployment_trigger.metadata.commit_hash // "")"'; }
+          for n in 1 2 3; do
+            [ "$n" = 1 ] || sleep "${RETRY_WAIT:-10}"
+            now=$(look "$site")
+            if [ "$now" != bad ]; then
+              say "The probe of $SHA failed, but the live site looks $now: nothing was taken back. Have a look."
+              exit 0
+            fi
+          done
+          now=$(live) || now=''
+          if [ -z "$PREV_ID" ] || [ "${now%% *}" = "$PREV_ID" ] || [ "${now##* }" != "$SHA" ]; then
+            say "The live site is BROKEN and was not taken back by itself: the live deployment is not this run's, or the one before is unknown. Roll back in Cloudflare > Pages > Deployments."
+            exit 1
+          fi
+          if [ "$(look "$PREV_URL")" != good ]; then
+            say "The live site is BROKEN and the version before it does not answer either (Cloudflare itself?): nothing was changed."
+            exit 1
+          fi
+          if ! curl -sS --max-time 60 -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/deployments/$PREV_ID/rollback" \
+               | jq -e '.success == true' > /dev/null; then
+            say "The live site is BROKEN and Cloudflare refused the way back. Roll back in Cloudflare > Pages > Deployments."
+            exit 1
+          fi
+          say "Version $SHA did not answer once live, so the version before it is live again. Code only: database changes stay."
 
   # The staging copy of the booking and staff app (2026-11-10, STAGING.md section 2): after main has deployed, the same
   # commit is rebuilt against the staging database (scripts/staging-build.mjs: the staging project and its anon key, the
@@ -307,9 +444,11 @@ jobs:
         name: Skip (no Cloudflare token — nothing deploys)
         run: echo "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set; skipping the staging deploy."
       - if: steps.secrets.outputs.present == 'true'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - if: steps.secrets.outputs.present == 'true'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm

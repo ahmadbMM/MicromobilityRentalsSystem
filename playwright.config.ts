@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { startClock } from './scripts/clock-shift';
+
+startClock(); // the nightly run at 23:30 or on the last of the month; nothing without NIGHTLY_CLOCK
 
 // E2E safety net for the strangler rewrite.
 // All Supabase traffic is stubbed in tests/helpers/supabase.ts —
@@ -18,11 +21,13 @@ export default defineConfig({
   // (needs build + test) shipped on it (bug hunt 2026-10-28).
   forbidOnly: !!process.env.CI,
   // Every run also leaves a JSON record (gitignored): a test that failed and then passed on a retry
-  // is "flaky" there, which the console reporters do not make visible. CI uploads the file per shard
-  // and prints the flaky tests from it; locally it is the last run's ground truth.
+  // is "flaky" there, which the console reporters do not make visible. CI lists them for the whole run
+  // (scripts/ci-test-summary.mjs); locally it is the last run's ground truth.
   reporter: [
     [process.env.CI ? 'github' : 'list'],
     ['json', { outputFile: 'tests/.results/last-run.json' }],
+    // Each shard's own part, traces included; the report job of ci.yml joins them into one page.
+    ...(process.env.CI ? [['blob'] as ['blob']] : []),
   ],
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,

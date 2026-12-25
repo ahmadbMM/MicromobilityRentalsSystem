@@ -1,0 +1,28 @@
+# Monthly proposals, grouped so that one round is two pull requests, each through the full CI. Nothing merges by itself.
+# The browser libraries in vendor/ are copies, which this does not see: scripts/vendor-versions.json and scripts/check-vendor.mjs do.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 2
+    groups:
+      build-tools:
+        patterns: ['*']
+    ignore:
+      # The types follow the Node version in .nvmrc and the workflows.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ['*']
