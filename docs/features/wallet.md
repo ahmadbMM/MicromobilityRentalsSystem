@@ -46,7 +46,7 @@ how a deploy is checked without a booking.
   `totalPrice`. `groupingIdentifier` `mm-<session_id>`.
 - **Serial.** A booking pass's serial is the rider's lowest booking id on that session of ANY status (from my_bookings),
   so a party whose first rider is cancelled replaces its pass instead of adding a second. Single passes keep their id.
-  The live-update service (webServiceURL, another builder) must map serial -> session + customer the same way.
+  The live-update service (below) keeps to it: a pass is never given a second serial.
 - **Art.** `render-art.mjs <out> [themes]` now draws vlap (chequered flag), defe5k (rose wash + route + 5K), farm (glow,
   hills, farmhouse) and their marks, and Petromin's red mark on a white chip; base64 lands in pass-images.js
   (`VLAP_IMAGES`, `DEFE5K_IMAGES`, `FARM_IMAGES`, `PETROMIN_IMAGES` logo).
@@ -58,6 +58,27 @@ how a deploy is checked without a booking.
   (`eventTicketObject`, `reservationInfo`, `ticketHolderName`), `hexBackgroundColor` per kind (`KIND_COLOURS`; white Apple
   kinds take their accent), every text a LocalizedString (`translatedValues`, English left out when the rider chose
   another language). Each request PUTs the class and the object.
+
+## Passes that update themselves, and the member card (2026-12-25, migration 20261228130000)
+
+- **The list.** `wpass` holds one row per pass made (platform, serial, kind, secret), `wpass_devices` the iPhones that hold it with
+  Apple's push token. No browser role reads either; prefix `wpass_` because "wallet" is the money (below). A pass's serial and
+  secret never change, except that a booking that became another account's gets a new secret and loses its phones.
+- **Issue.** `_issue` (wallet-pass.src.js) and `issue` (google-wallet.js) call `wpass_issue`, which proves the rider again. Any
+  failure, a database without the file, or `PASS_UPDATES=off`: the pass is made as before, without `webServiceURL`.
+- **Apple's web service** is `passService`, served at `/api/passes/v1/...` by `functions/api/passes/[[path]].js`. Every signed call is
+  checked by serial and secret together in the database; the unsigned list answers serials alone, by the device's id.
+- **What a pass says later** comes from `_wpass_data` through the same builders (`_rebuild`, `syncOne`): a new field on a pass
+  that reads a new column needs that column there, and in the trigger's `when` list, or it never updates. A cancelled booking,
+  session or account voids the pass.
+- **Sending.** AFTER triggers (`zz_wpass*`) move `changed_at`; `mm-wpass` (every minute) posts `{drain:true}` with `x-drain-key` to both
+  functions only while something waits. `wpass_batch` compares what the pass would print with what was last sent, so a price
+  of another rider or a bike count sends nothing. Apple needs the binding `PASS_APNS` (`scripts/wallet/apns-worker`, OPERATIONS-TODO 2c).
+- **Silent.** No `changeMessage` on Apple, no `TEXT_AND_NOTIFY` on Google: the owner decides. A moved Google pass carries a TEXT note.
+- **The member card** (`{member:true}`; kind `member`): name, level (the app's tiers), title, next confirmed ride or "No ride booked".
+  No totals. Its tile is on the account page (`_mcPaint`, rider part `locked`) once `customer_member_card` says yes. Its code
+  `MMM-<16 hex>` is the card's own; `staff_member_card` answers the ticket code of that member's booking of the day and the scanner reads
+  on as if the ticket had been scanned (`_mcScan`). Volunteers and the Bike crew cannot use it. tests/wallet-updates.spec.ts, tests/member-card.spec.ts.
 
 ## Tickets and Wallet passes in their event's colours (2026-10-06)
 

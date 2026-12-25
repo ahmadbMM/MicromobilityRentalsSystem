@@ -7818,6 +7818,7 @@
   "hpStepFor": "Étape de {0}",
   "hpNone": "Aucun membre n’est encore sur le parcours. Cherchez un membre pour lui donner une étape.",
   "hpLogStep": "Étape du parcours d’assistant",
+  "mcAdd": "Ajouter la carte de membre à Wallet",
   "invBtn": "Inviter un ami à la sortie sociale du samedi",
   "invMsg": "Salut ! Je roule avec la communauté MicroMobility à Djeddah et j’aimerais que tu nous rejoignes pour la sortie sociale du samedi. Remplis ce formulaire pour postuler : {0}",
   "invErr": "Impossible de créer votre invitation. Veuillez réessayer.",

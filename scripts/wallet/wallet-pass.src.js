@@ -54,12 +54,16 @@ export async function onRequestPost(context) {
   } catch {
     return json({ ok: false, error: "bad body" }, 400);
   }
+  // The database's own call (mm-wpass, 20261228130000): tell Apple which passes changed.
+  if (body && body.drain === true) return drainPasses(request, env, passTypeId);
   // A Petromin registration (the form at micromobility.sa/petromin, 2026-11-11) has no account behind it: its
   // pass is read through rider_lookup instead (petrominPass, below).
   if (body && body.petromin && typeof body.petromin === "object") return petrominPass(request, body.petromin, env, passTypeId, teamId);
   // A store order collected at the showroom (the website's order page, 2026-11-18, N02) has its own key and no account
   // behind it either: its pass is read through store_order_pass (storeOrderPass, below).
   if (body && body.storeOrder && typeof body.storeOrder === "object") return storeOrderPass(request, body.storeOrder, env, passTypeId, teamId);
+  // A community member's standing card (2026-12-25): no booking, the account's own sign-in.
+  if (body && body.member === true) return memberPass(request, body, env, passTypeId, teamId);
   const { customerId, token, bookingId } = body || {};
   if (!customerId || !token || !bookingId) return json({ ok: false, error: "missing fields" }, 400);
   // the rider's language in the app (2026-12-09): what en.lproj carries, so an iPhone set to English shows the rider's own
@@ -105,7 +109,7 @@ export async function onRequestPost(context) {
   // The find() below still picks by id, so the answer is right even if the filter were ignored.
   let sess = null;
   // A read that failed (an error, a timeout, an answer that is not a list) is not a session that is gone: without it the
-  // pass was drawn as a circuit bike ride (_rideOf(null)) for a yoga or pool booking, and a signed pass is never updated.
+  // pass was drawn as a circuit bike ride (_rideOf(null)) for a yoga or pool booking, and a pass may never be updated.
   // Refused, so the rider's next tap gets the right one (bug hunt 2026-11-18).
   let sessRead = false;
   if (b.session_id != null) {
@@ -199,7 +203,8 @@ export async function onRequestPost(context) {
     const _made = (r) => { const t = Date.parse(r.registered_at || ""); return Number.isFinite(t) ? t : Infinity; };
     const serial = b.session_id != null ? String((mine.filter((r) => r && r.session_id === b.session_id && r.id)
       .sort((x, y) => (_made(x) - _made(y)) || (String(x.id) < String(y.id) ? -1 : String(x.id) > String(y.id) ? 1 : 0))[0] || b).id) : b.id;
-    const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member, lang, serial });
+    const live = await _issue(request, env, { p_kind: "booking", p_serial: String(serial), p_id: customerId, p_token: token, p_ref: { booking: String(b.id) }, p_lang: lang });
+    const pkpass = await buildPkpass(b, { live, signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member, lang, serial });
     return new Response(pkpass, {
       headers: {
         "Content-Type": "application/vnd.apple.pkpass",
@@ -225,7 +230,7 @@ async function buildPkpass(b, cfg) {
   // A ride with art of its own replaces only the files it names; the icon stays MicroMobility.
   // a member's Saturday pass: the green field with the brand's own art (its green strip and mark read on green; the ride's
   // dawn strip fades to white under the fields, where the white type would vanish)
-  return _seal(pass, { ...PASS_IMAGES, ...(satMember ? {} : RIDE_IMAGES[bloodVis ? "blood_visitor" : ride] || {}), ...files }, cfg.signer);
+  return _seal(pass, { ...PASS_IMAGES, ...(satMember ? {} : RIDE_IMAGES[bloodVis ? "blood_visitor" : ride] || {}), ...files }, cfg.signer, cfg.live);
 }
 // Where a kind meets when staff named no place (the app's _sessLoc): the KAUST race at its beach, an unplaced Run for Her
 // at the Yacht Club, the circuit's own kinds at the circuit. Anything else (the pool, T100, yoga, paint, the Farm House)
@@ -276,10 +281,10 @@ function _bookingPass(b, cfg, lang) {
   const rideName = (sess && sess.title) || skin.venue;
   const numsDisplay = hideNum ? rideName : _numsDisplay(nums) || (b.queue_num != null ? `#${b.queue_num}` : rideName);
   const dates = _sessionDates(b, clock);
-  // A booking that is over, or was called off, must not read as a live ticket. Apple cannot
+  // A booking that is over, or was called off, must not read as a live ticket. Nothing can
   // take a pass off a phone - only the rider can delete one - but a pass built for a booking
   // that is no longer live is marked void, so it shows as void rather than as a ticket.
-  const dead = ["done", "cancelled", "noshow", "removed"].includes(String(b.status || ""));
+  const dead = cfg.voided === true || ["done", "cancelled", "noshow", "removed"].includes(String(b.status || ""));
   // A run has runners, a start and a distance (queue_entries.run_km), not riders and a bike; the
   // Victory Lap has athletes (the app's vlNumLabel), and every other session with no bike has
   // participants: nothing on a session that is not a bike ride talks about riding or a bike
@@ -464,7 +469,13 @@ function _bookingPass(b, cfg, lang) {
   return pass;
 }
 // pass.json and the art, hashed into the manifest, the manifest signed, all of it zipped: the .pkpass.
-async function _seal(pass, art, signer) {
+// live: the pass's own address and secret for Apple's web service (_issue), and the serial it was first made with.
+async function _seal(pass, art, signer, live) {
+  if (live) {
+    pass.serialNumber = live.serial;
+    pass.webServiceURL = live.url;
+    pass.authenticationToken = live.auth;
+  }
   const files = {};
   files["pass.json"] = strBytes(JSON.stringify(pass));
   // the art as base64, decoded and hashed once per isolate (it never changes); the lproj strings files as bytes already
@@ -555,7 +566,10 @@ async function petrominPass(request, q, env, passTypeId, teamId) {
     return json({ ok: false, error: "not found" }, 404);
   }
   try {
-    const pkpass = await buildPetrominPkpass(r, { signer: await getSigner(env), passTypeId, teamId, lang: passLang(q.lang) });
+    const cfg = { signer: await getSigner(env), passTypeId, teamId, lang: passLang(q.lang) };
+    cfg.live = await _issue(request, env, { p_kind: "petromin", p_serial: _petrominPass(r, cfg, "en").serialNumber,
+      p_ref: { no: String(r.booking_no), phone, sid: String(r.session.id || "") }, p_lang: cfg.lang }, head);
+    const pkpass = await buildPetrominPkpass(r, cfg);
     const file = String(r.booking_no).toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20);
     return new Response(pkpass, {
       headers: {
@@ -576,7 +590,7 @@ const _pmMin = (hhmm) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "
 async function buildPetrominPkpass(r, cfg) {
   const { pass, files } = lprojFiles((lang) => _petrominPass(r, cfg, lang), passLang(cfg.lang));
   const dukan = _pmText(r.company) === "Dukan";
-  return _seal(pass, { ...PASS_IMAGES, ...(dukan ? RIDE_IMAGES.dukan : RIDE_IMAGES.petromin), ...files }, cfg.signer);
+  return _seal(pass, { ...PASS_IMAGES, ...(dukan ? RIDE_IMAGES.dukan : RIDE_IMAGES.petromin), ...files }, cfg.signer, cfg.live);
 }
 function _petrominPass(r, cfg, lang) {
   const T = (s, ...a) => tr(lang, s, ...a);
@@ -683,8 +697,8 @@ function _petrominPass(r, cfg, lang) {
 // order stands; the showroom; the counter code MMO-<no>-<first six of the key>, which the staff scanner opens the order
 // with; on the back the lines, the showroom's address (in Arabic when asked and kept), the order's page and its "I'm here".
 // No price, no phone: a pass is shown at a counter and on a lock screen. An order that is no longer live (unpaid,
-// cancelled, refunded, collected) is voided. It surfaces at the handover's start. Apple's pass web service is not set up,
-// so a pass keeps what it said when it was added; the order page's button gives a fresh one.
+// cancelled, refunded, collected) is voided. It surfaces at the handover's start. A pass
+// follows its order on its own once passes update (the end of this file); the order page's button gives a fresh one too.
 // The website the links open: STORE_SITE_ORIGIN (an https origin, e.g. the staging site), else micromobility.sa.
 // Only misses are metered, here (10 per address per isolate) and in the database (per visitor: this function names its
 // caller's CF-Connecting-IP as x-mm-visitor-ip, which store_order_pass keys its meter on), and a right number and key
@@ -738,7 +752,8 @@ async function storeOrderPass(request, q, env, passTypeId, teamId) {
     return json({ ok: false, error: "not_found" }, 404);
   }
   try {
-    const pkpass = await buildStorePkpass(p, { no, key, lang, origin: _soOrigin(env), signer: await getSigner(env), passTypeId, teamId });
+    const live = await _issue(request, env, { p_kind: "store", p_serial: `store-${no}`, p_ref: { no: String(no), key }, p_lang: lang }, head);
+    const pkpass = await buildStorePkpass(p, { live, no, key, lang, origin: _soOrigin(env), signer: await getSigner(env), passTypeId, teamId });
     return new Response(pkpass, {
       headers: {
         "Content-Type": "application/vnd.apple.pkpass",
@@ -754,7 +769,7 @@ async function storeOrderPass(request, q, env, passTypeId, teamId) {
 async function buildStorePkpass(p, cfg) {
   const { pass, files } = lprojFiles((lang) => _storePass(p, cfg, lang), passLang(cfg.lang));
   return _seal(pass, { "icon.png": PASS_IMAGES["icon.png"], "icon@2x.png": PASS_IMAGES["icon@2x.png"], "icon@3x.png": PASS_IMAGES["icon@3x.png"],
-    "logo.png": PASS_IMAGES["logo.png"], "logo@2x.png": PASS_IMAGES["logo@2x.png"], "logo@3x.png": PASS_IMAGES["logo@3x.png"], ...files }, cfg.signer);
+    "logo.png": PASS_IMAGES["logo.png"], "logo@2x.png": PASS_IMAGES["logo@2x.png"], "logo@3x.png": PASS_IMAGES["logo@3x.png"], ...files }, cfg.signer, cfg.live);
 }
 function _storePass(p, cfg, lang) {
   const T = (s, ...a) => tr(lang, s, ...a);
@@ -1290,4 +1305,255 @@ function b64Bytes(b64) {
 }
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json" } });
+}
+
+// ── Passes that update themselves, and the member card (2026-12-25, migration 20261228130000) ────────────────────────────
+// The database keeps a list of the passes made (wpass), each with a secret of its own. A pass that is on it carries
+// webServiceURL and authenticationToken: the phone that adds it registers here (/api/passes/v1/...,
+// functions/api/passes/[[path]].js), and after an empty push from Apple it asks for the pass again. The pass is then
+// drawn from what the database says now, by the same builders. Before the migration is applied, or with PASS_UPDATES
+// set to "off", a pass is made exactly as before: without those two fields, never updated.
+//
+// Who may read what: every call Apple's protocol signs (register, unregister, the pass) carries "ApplePass <secret>",
+// and the database compares serial and secret together. The list of changed passes carries none in Apple's protocol: the
+// device's own id, a long random word only that phone holds, answers serials alone, and a serial opens nothing.
+//
+// The push needs the Pass Type certificate as a TLS client certificate, which a Pages Function cannot present by itself:
+// PASS_APNS is a binding (OPERATIONS-TODO.md, 2c), and without it nothing is pushed. A phone still asks when the rider
+// pulls the back of the pass down.
+const PASS_API = "/api/passes";
+const APNS = "https://api.push.apple.com";
+const _SERIAL = /^[A-Za-z0-9._-]{1,120}$/, _DEVICE = /^[A-Za-z0-9_-]{8,128}$/, _PUSH = /^[0-9A-Fa-f]{32,200}$/, _AUTH = /^[0-9a-f]{64}$/;
+
+const _fetchT = (url, init, ms = 8000) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(ms) });
+// A function of the database. Throws on anything but an answer.
+async function _rpc(env, key, fn, args, ms, head) {
+  const r = await _fetchT(`${env.SUPABASE_URL || SUPA_DEFAULT}/rest/v1/rpc/${fn}`, {
+    method: "POST", headers: head || { apikey: key, ...keyAuth(key), "Content-Type": "application/json" }, body: JSON.stringify(args)
+  }, ms);
+  if (!r.ok) throw new Error(`${fn}: ${r.status}`);
+  return r.status === 204 ? null : r.json();
+}
+// This pass on the list: {url, auth, serial, data} for _seal, or null (not applied, switched off, no answer): the pass is made all the same.
+async function _issue(request, env, args, head) {
+  if (env.PASS_UPDATES === "off" || !env.SUPABASE_ANON_KEY) return null;
+  const at = new URL(request.url);
+  if (at.protocol !== "https:") return null; // Apple takes no other
+  try {
+    const r = await _rpc(env, env.SUPABASE_ANON_KEY, "wpass_issue", { p_platform: "apple", ...args }, 2500, head);
+    if (!r || r.ok !== true || !_AUTH.test(String(r.auth || "")) || !_SERIAL.test(String(r.serial || ""))) return null;
+    return { url: at.origin + PASS_API, auth: r.auth, serial: r.serial, data: r.data };
+  } catch (e) {
+    return null;
+  }
+}
+
+// ── The member card ──
+// A community member's name, rides level (the app's _mrTier) and title, and the next ride they hold: what their own
+// account page shows. Its code is the card's own (MMM-<16 hex>), which the staff scanner turns into the booking of the day.
+const TIERS = [[0, "Newcomer"], [3, "Regular"], [10, "Pro"], [25, "Elite"], [50, "Legend"]];
+async function memberPass(request, body, env, passTypeId, teamId) {
+  const { customerId, token } = body;
+  if (typeof customerId !== "string" || !customerId || typeof token !== "string" || !token) return json({ ok: false, error: "missing fields" }, 400);
+  const lang = passLang(body.lang);
+  const live = await _issue(request, env, { p_kind: "member", p_serial: null, p_id: customerId, p_token: token, p_lang: lang });
+  // no list, no card: a member card that never changes would go on naming a ride long past
+  if (!live || !live.data || live.data.member !== true) return json({ ok: false, error: "no card" }, 409);
+  try {
+    return _pkpass(await buildMemberPkpass(live.data, { live, lang, origin: new URL(request.url).origin, signer: await getSigner(env), passTypeId, teamId }), "member");
+  } catch (e) {
+    console.error("wallet-pass: sign failed", (e && e.stack) || e);
+    return json({ ok: false, error: "sign failed" }, 500);
+  }
+}
+function _pkpass(bytes, name, headers) {
+  return new Response(bytes, { headers: { "Content-Type": "application/vnd.apple.pkpass", "Content-Disposition": `attachment; filename="${name}.pkpass"`, "Cache-Control": "no-store", ...headers } });
+}
+async function buildMemberPkpass(d, cfg) {
+  const { pass, files } = lprojFiles((lang) => _memberPass(d, cfg, lang), passLang(cfg.lang));
+  const art = Object.fromEntries(Object.entries(PASS_IMAGES).filter(([n]) => /^(icon|logo)/.test(n)));
+  return _seal(pass, { ...art, ...files }, cfg.signer, cfg.live);
+}
+function _memberPass(d, cfg, lang) {
+  const T = (s, ...a) => tr(lang, s, ...a);
+  const skin = RIDES.saturday_member;
+  const code = `MMM-${cfg.live.serial.slice(-16)}`;
+  const member = d.member === true;
+  const tier = TIERS.filter((x) => (Number(d.rides) || 0) >= x[0]).pop()[1];
+  const title = d.title && typeof d.title === "object" ? _pmText((lang === "ar" && d.title.ar) || d.title.en || d.title.ar, 40) : "";
+  const sess = member && d.next && typeof d.next === "object" ? d.next : null;
+  const clock = sess ? _sessTimes(sess) : null;
+  const day = sess ? String(sess.session_date || "").slice(0, 10) : "";
+  // when to turn up: the gathering of a ride that gathers, else the start
+  const at = clock ? fmtTime(lang, _gathersTime(sess) ? clock.collectMin : clock.startMin) : "";
+  const app = `${cfg.origin}/`;
+  return {
+    formatVersion: 1,
+    passTypeIdentifier: cfg.passTypeId,
+    teamIdentifier: cfg.teamId,
+    serialNumber: cfg.live.serial,
+    organizationName: "MicroMobility",
+    description: T("MicroMobility member card"),
+    foregroundColor: skin.fg,
+    backgroundColor: skin.bg,
+    labelColor: skin.label,
+    sharingProhibited: true,
+    ...member ? {} : { voided: true },
+    barcodes: [{ format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: code }],
+    barcode: { format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: code },
+    generic: {
+      headerFields: [],
+      primaryFields: [{ key: "name", label: T("MEMBER"), value: _pmText(d.name, 60) || "MicroMobility" }],
+      secondaryFields: member ? [
+        { key: "tier", label: T("LEVEL"), value: T(tier) },
+        ...title ? [{ key: "title", label: T("TITLE"), value: title }] : []
+      ] : [],
+      auxiliaryFields: member ? [{ key: "next", label: T("NEXT RIDE"), value: sess ? [fmtDayShort(lang, day), at].filter(Boolean).join(" \xB7 ") : T("No ride booked") }] : [],
+      backFields: [
+        ...sess ? [{ key: "next_b", label: T("Next ride"), value: [_pmText(sess.title) || RIDES[_rideOf(sess)]?.venue || "", [fmtDayLong(lang, day), at].filter(Boolean).join(" \xB7 ")].filter(Boolean).join("\n") }] : [],
+        { key: "app", label: T("Your bookings"), value: app, attributedValue: `<a href="${_attr(app)}">${T("Open MicroMobility Experiences")}</a>` },
+        { key: "ref", label: T("Reference"), value: code }
+      ]
+    }
+  };
+}
+
+// ── A pass drawn again from what the database holds (wpass_open) ──
+// null: nothing to draw it from (a session deleted, a night that is over, a list taken down): the phone keeps what it has.
+async function _rebuild(o, env, base) {
+  const d = o.data || {}, cfg = { ...base, lang: passLang(o.lang) };
+  if (o.kind === "member") return buildMemberPkpass(d, cfg);
+  if (o.kind === "petromin") return d.r && d.r.session ? buildPetrominPkpass(d.r, cfg) : null;
+  if (o.kind === "store") return d.pass ? buildStorePkpass(d.pass, { ...cfg, no: Number(d.no), key: String(d.key), origin: _soOrigin(env) }) : null;
+  const sess = d.sess;
+  if (!sess) return null;
+  const rows = Array.isArray(d.rows) ? d.rows : [];
+  const approvalRide = _isApprovalRide(sess);
+  const held = rows.filter((r) => !["cancelled", "noshow", "removed", "waitlist"].includes(String(r.status || "")) && (!approvalRide || r.approval === "approved"));
+  // the list was taken down after the pass was made: no news to tell, the app shows none either
+  if (approvalRide && held.length && !_commPublished(sess) && !held.some((r) => r.partner)) return null;
+  const off = !held.length || !!sess.cancelled_at || d.gone === true;
+  const named = (list) => list.find((r) => r.id === d.booking) || list.find((r) => r.id === o.serial) || list[0];
+  const b = named(held) || named(rows) || { id: o.serial, session_id: sess.id, session_date: sess.session_date, name: "" };
+  const group = held.length ? held : [b];
+  const { addons, known } = await _serverAddons(env.SUPABASE_URL || SUPA_DEFAULT, env.SUPABASE_ANON_KEY, group);
+  const ids = new Set(group.map((r) => r.id));
+  const lockers = (Array.isArray(d.lockers) ? d.lockers : []).filter((l) => !l.booking_id || ids.has(l.booking_id)).slice(0, 6)
+    .map((l) => ({ code: l.code ? String(l.code).replace(/[^A-Za-z0-9]/g, "").slice(0, 8) : "", period: String(l.period || "") }));
+  return buildPkpass(b, { ...cfg, group, sess, approvalRide, addons, addonsKnown: known, lockers, voided: off, member: d.member === true, serial: o.serial,
+    bloodType: _rideOf(sess) === "blood" && b.blood_role !== "visitor" ? String(d.blood || "") : "" });
+}
+
+// ── Apple's web service: /api/passes/v1/... ──
+let _logAt = 0, _logSpent = 0;
+export async function passService(context) {
+  const { request, env } = context;
+  const url = new URL(request.url), m = request.method;
+  const typeId = env.APPLE_PASS_TYPE_ID, KEY = env.SUPABASE_ANON_KEY;
+  if (!configured(env) || !typeId || !env.APPLE_TEAM_ID || !KEY || env.PASS_UPDATES === "off") return _empty(404);
+  let p;
+  try { p = url.pathname.slice(PASS_API.length + 1).split("/").map(decodeURIComponent); } catch (e) { return _empty(404); }
+  if (p[p.length - 1] === "") p.pop();
+  if (p[0] !== "v1") return _empty(404);
+  const auth = (/^ApplePass ([0-9a-f]{64})$/.exec(request.headers.get("authorization") || "") || [])[1] || "";
+  try {
+    if (p[1] === "log" && p.length === 2) {
+      if (m !== "POST") return _empty(405);
+      const now = Date.now();
+      if (now - _logAt >= 60000) { _logAt = now; _logSpent = 0; }
+      if (++_logSpent <= 20 && Number(request.headers.get("content-length") || 0) <= 8192) {
+        const b = await request.json().catch(() => null);
+        // a phone's own words, from anyone: short, one line, and no serial, secret or device in them
+        for (const l of (b && Array.isArray(b.logs) ? b.logs : []).slice(0, 5)) console.warn("wallet-pass: device log", String(l).replace(/\s+/g, " ").replace(/[A-Za-z0-9_-]{16,}/g, "…").slice(0, 300));
+      }
+      return _empty(200);
+    }
+    if (p[1] === "devices" && p[3] === "registrations" && (p.length === 5 || p.length === 6)) {
+      const dev = p[2], serial = p[5];
+      if (p[4] !== typeId || !_DEVICE.test(dev)) return _empty(404);
+      if (p.length === 5) {
+        if (m !== "GET") return _empty(405);
+        const since = url.searchParams.get("passesUpdatedSince");
+        const r = await _rpc(env, KEY, "wpass_changed", { p_device: dev, p_since: /^\d{1,15}$/.test(since || "") ? since : null });
+        return r && Array.isArray(r.serials) && r.serials.length ? json({ serialNumbers: r.serials, lastUpdated: String(r.last) }) : _empty(204);
+      }
+      if (m !== "POST" && m !== "DELETE") return _empty(405);
+      if (!auth || !_SERIAL.test(serial)) return _empty(401);
+      if (m === "DELETE") return _empty((await _rpc(env, KEY, "wpass_unregister", { p_serial: serial, p_auth: auth, p_device: dev })) === true ? 200 : 401);
+      const b = await request.json().catch(() => null);
+      const push = b && typeof b.pushToken === "string" ? b.pushToken : "";
+      if (!_PUSH.test(push)) return _empty(400);
+      const r = await _rpc(env, KEY, "wpass_register", { p_serial: serial, p_auth: auth, p_device: dev, p_push: push });
+      return _empty(r === "created" ? 201 : r === "exists" ? 200 : r === "bad" ? 400 : 401);
+    }
+    if (p[1] === "passes" && p.length === 4) {
+      if (m !== "GET") return _empty(405);
+      if (p[2] !== typeId || !auth || !_SERIAL.test(p[3])) return _empty(401);
+      const o = await _rpc(env, KEY, "wpass_open", { p_serial: p[3], p_auth: auth });
+      if (!o || o.ok !== true) return _empty(401);
+      // The header counts whole seconds. In the second of the change itself the pass is dated one back, so a second change
+      // in that same second is not taken for the first.
+      const at = Math.min(Math.floor(Number(o.changed) / 1000), Math.floor(Date.now() / 1000) - 1);
+      const have = Date.parse(request.headers.get("if-modified-since") || "");
+      if (Number.isFinite(have) && Math.floor(have / 1000) >= at) return _empty(304);
+      const bytes = await _rebuild(o, env, { live: { url: url.origin + PASS_API, auth, serial: o.serial }, origin: url.origin, signer: await getSigner(env), passTypeId: typeId, teamId: env.APPLE_TEAM_ID });
+      return bytes ? _pkpass(bytes, "pass", { "Last-Modified": new Date(at * 1000).toUTCString() }) : _empty(304);
+    }
+    return _empty(404);
+  } catch (e) {
+    console.error("wallet-pass: web service", (e && e.message) || "error"); // never the path: it names the pass and the phone
+    return _empty(503); // Wallet asks again later
+  }
+}
+const _empty = (status) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
+
+// ── The empty push: "ask again" ──
+// Called by the database once a minute while something waits (_wpass_tick), with the drain's secret in x-drain-key. Unlike
+// push-send's drain the secret is required: without PUSH_DRAIN_KEY nothing is sent. APNS_MAX calls, inside the
+// platform's 50 subrequests a request; what is left waits for the next minute.
+const APNS_MAX = 40;
+async function drainPasses(request, env, topic) {
+  const SERVICE = env.SUPABASE_SERVICE_KEY;
+  if (!env.PUSH_DRAIN_KEY || !SERVICE || !env.PASS_APNS || typeof env.PASS_APNS.fetch !== "function" || env.PASS_UPDATES === "off") return json({ ok: false, skipped: "not configured" }, 501);
+  if (!_sameText(request.headers.get("x-drain-key") || "", String(env.PUSH_DRAIN_KEY))) return json({ ok: false, error: "forbidden" }, 403);
+  let rows;
+  try { rows = await _rpc(env, SERVICE, "wpass_batch", { p_platform: "apple", p_limit: 20 }); } catch (e) { return json({ ok: false, error: "lookup failed" }, 502); }
+  const done = [], back = [], dead = [];
+  let spent = 0, sent = 0, stop = false;
+  for (const w of Array.isArray(rows) ? rows : []) {
+    const devices = Array.isArray(w.devices) ? w.devices : [];
+    // the first pass always goes; one that does not fit any more waits for the next minute
+    if (stop || (spent && spent + devices.length > APNS_MAX)) { back.push(w.serial); continue; }
+    spent += devices.length;
+    const out = await Promise.all(devices.map((d) => _apnsPush(env, topic, d.token)));
+    out.forEach((r, i) => { if (r === "gone") dead.push(devices[i]); if (r === "sent") sent++; if (r === "refused") stop = true; });
+    if (out.some((r) => r === "later" || r === "refused")) back.push(w.serial);
+    else done.push({ serial: w.serial, sig: w.sig, changed: w.changed });
+  }
+  try { if (done.length || back.length || dead.length) await _rpc(env, SERVICE, "wpass_done", { p_platform: "apple", p_done: done, p_back: back, p_dead: dead }); }
+  catch (e) { return json({ ok: false, error: "not recorded" }, 502); } // the claims lapse in three minutes and the passes are asked for again
+  return json({ ok: !stop, sent, waiting: back.length });
+}
+// sent; gone (the phone no longer takes it); refused (our certificate or topic: the same for every phone); later.
+async function _apnsPush(env, topic, token) {
+  if (!_PUSH.test(String(token || ""))) return "gone";
+  try {
+    const r = await env.PASS_APNS.fetch(`${APNS}/3/device/${token}`, {
+      method: "POST", headers: { "apns-topic": topic, "apns-push-type": "background", "apns-priority": "5", "Content-Type": "application/json" }, body: "{}", signal: globalThis.AbortSignal.timeout(8000)
+    });
+    if (r.status === 200) return "sent";
+    const reason = String(((await r.json().catch(() => null)) || {}).reason || "").replace(/[^A-Za-z]/g, "").slice(0, 40);
+    if (r.status === 410 || reason === "BadDeviceToken" || reason === "DeviceTokenNotForTopic") return "gone";
+    console.error("wallet-pass: apns", r.status, reason);
+    return r.status === 429 || r.status >= 500 ? "later" : "refused";
+  } catch (e) {
+    return "later";
+  }
+}
+// Equal texts, compared in a time that does not depend on where they first differ (push-send.js sameText).
+function _sameText(a, b) {
+  const x = strBytes(a), y = strBytes(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] || 0) ^ (y[i] || 0);
+  return d === 0;
 }

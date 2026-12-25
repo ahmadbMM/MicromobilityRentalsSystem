@@ -52,6 +52,34 @@ Public key (not a secret, it ships in the bundle):
    against the RFC 8291 vector in `tests/push.spec.ts`, but nothing has gone through a live
    push service yet.
 
+## 2c. Wallet passes that update themselves (45 min, once; off until done)
+Migration 20261228130000 lists every pass made. Without the steps below a pass is still made as before; an iPhone asks for the
+newest one only when its owner pulls the back of the pass down, and nothing is ever sent. No step costs money at our size.
+
+Apple:
+1. The push needs the Pass Type certificate (the one behind `APPLE_PASS_*`) as a TLS client certificate. A Pages Function cannot
+   present one, so a small Worker with no public address holds it. On a Mac, in an empty folder outside the repository:
+   `openssl pkcs12 -in pass.p12 -nokeys -clcerts | openssl x509 > cert.pem` and
+   `openssl pkcs12 -in pass.p12 -nocerts -nodes | openssl pkcs8 -topk8 -nocrypt > key.pem`, then
+   `npx wrangler mtls-certificate upload --cert cert.pem --key key.pem --name mm-pass-apns`. It prints a certificate id. Delete both files.
+2. Put the id into `scripts/wallet/apns-worker/wrangler.toml` (an id, not a secret), then in that folder `npx wrangler deploy`.
+3. Cloudflare > Workers & Pages > micromobilityrentals > Settings > Bindings > Production > Add > Service binding: name `PASS_APNS`,
+   service `mm-pass-apns`.
+
+Apple and Google:
+4. The same project > Variables and Secrets > Production: `SUPABASE_SERVICE_KEY` (secret, as in 2b) and `PUSH_DRAIN_KEY` (secret), the
+   exact value of `select sha256 from site_keys where name = 'push-drain'`. No row there: make one with 64 random hex characters
+   (`openssl rand -hex 32`). `/api/push-send` reads the same two.
+5. Google only: the `GOOGLE_WALLET_*` settings (functions/api/google-wallet.js names them). Until then that half answers 501.
+6. Deploy once: a setting or a binding reaches the site with its next deploy.
+
+Check: add a pass of a test account's booking to an iPhone, move that session by half an hour, wait two minutes and open the pass.
+Not proved yet: that Cloudflare speaks HTTP/2 to Apple's push server when the call also carries a client certificate (Apple takes no
+older version). If it does not, the function's log says `apns` with a status, or the answer's `waiting` never falls; nothing else breaks.
+In that case the sender has to run elsewhere, with the same `/3/device/` call.
+The Pass Type certificate ends after a year or so: with a new one, steps 1 and 2 again beside the `APPLE_PASS_*` secrets.
+Off again: remove the binding `PASS_APNS` (Apple's push), or set `PASS_UPDATES` to `off` (everything here), and deploy.
+
 ## 3. Custom domain
 Attach the production domain (per the platform plan: micromobility.sa) to the Pages
 project, then set `origin` in **`site.config.json`** and run `npm run build:html`. That one

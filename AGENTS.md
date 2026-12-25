@@ -33,7 +33,7 @@ change there, not here; then run `node scripts/split-agents.mjs` for this list. 
 - [team](docs/features/team.md): Team > Invite writes Auth's tables itself; Team > Edit details; Team round A: Access list, person window, leave the team, My access; Tonight's crew and Call for help; First names only: a restricted front desk account; The Bike crew role; Forgot password: a staff section; Access hours; Team round B: Rota, tonight's crew, hours follow the rota, close-out check, payroll; Work check-in by location
 - [volunteers](docs/features/volunteers.md): Volunteers and their portal; The volunteer certificate is one design, in `certificate/`; Volunteer enhancements; Staff rate volunteers; ID badges for the team and the volunteers; JCC Volunteers, places and a staff account's rider account
 - [waitlist](docs/features/waitlist.md): Full, no waitlist; The Waitlist is a section of its own; The Waitlist by bike; A circuit night's waitlist collects later; Ride reminders and waitlist offers
-- [wallet](docs/features/wallet.md): The wallet pass function is built, not hand-edited; Wallet passes after the Bookings report; Tickets and Wallet passes in their event's colours; The wallet
+- [wallet](docs/features/wallet.md): The wallet pass function is built, not hand-edited; Wallet passes after the Bookings report; Passes that update themselves, and the member card; Tickets and Wallet passes in their event's colours; The wallet
 <!-- /index -->
 
 ## ⚠️ The #1 rule: `index.html` is GENERATED — do not edit it

@@ -67,6 +67,19 @@ const WORDS = {
   Locker: ["Locker", "الخزانة", "لاکر", "लॉकर", "লকার", "लकर", "Locker", "Casier", "Taquilla", "Armário", "Loker"],
   Lockers: ["Lockers", "الخزائن", "لاکرز", "लॉकर्स", "লকারগুলো", "लकरहरू", "Mga locker", "Casiers", "Taquillas", "Armários", "Loker-loker"],
   gather: ["Gathering {0} · starts {1}", "التجمع {0} · البدء {1}", "اجتماع {0} · آغاز {1}", "इकट्ठा {0} · शुरू {1}", "জমায়েত {0} · শুরু {1}", "भेला {0} · सुरु {1}", "Pagtitipon {0} · simula {1}", "Rassemblement {0} · début {1}", "Reunión {0} · inicio {1}", "Encontro {0} · início {1}", "Berkumpul {0} · mula {1}"],
+  // the member card (2026-12-25), in the Apple card's words; "changed" heads the note a moved session leaves on a pass
+  member: ["Member", "عضو", "رکن", "सदस्य", "সদস্য", "सदस्य", "Miyembro", "Membre", "Miembro", "Membro", "Ahli"],
+  memberCard: ["MicroMobility member card", "بطاقة عضوية مايكروموبيليتي", "MicroMobility رکنیت کارڈ", "MicroMobility सदस्य कार्ड", "MicroMobility সদস্য কার্ড", "MicroMobility सदस्य कार्ड", "MicroMobility member card", "Carte de membre MicroMobility", "Tarjeta de miembro de MicroMobility", "Cartão de membro MicroMobility", "Kad ahli MicroMobility"],
+  level: ["Level", "المستوى", "درجہ", "स्तर", "স্তর", "स्तर", "Antas", "Niveau", "Nivel", "Nível", "Tahap"],
+  title: ["Title", "اللقب", "خطاب", "उपाधि", "উপাধি", "उपाधि", "Titulo", "Titre", "Título", "Título", "Gelaran"],
+  next: ["Next ride", "الجولة القادمة", "اگلی سواری", "अगली राइड", "পরবর্তী রাইড", "अर्को राइड", "Susunod na ride", "Prochaine sortie", "Próxima salida", "Próximo passeio", "Kayuhan seterusnya"],
+  noNext: ["No ride booked", "لا توجد جولة محجوزة", "کوئی سواری بک نہیں", "कोई राइड बुक नहीं", "কোনো রাইড বুক করা নেই", "कुनै राइड बुक छैन", "Walang naka-book na ride", "Aucune sortie réservée", "Ninguna salida reservada", "Nenhum passeio reservado", "Tiada kayuhan ditempah"],
+  changed: ["Changed", "تغيير", "تبدیلی", "बदलाव", "পরিবর্তন", "परिवर्तन", "May pagbabago", "Modification", "Cambio", "Alteração", "Perubahan"],
+  Newcomer: ["Newcomer", "البداية", "نووارد", "नवागंतुक", "নতুন", "नवागन्तुक", "Bagong Dating", "Débutant", "Novato", "Iniciante", "Pemula"],
+  Regular: ["Regular", "الانتظام", "باقاعدہ", "नियमित", "নিয়মিত", "नियमित", "Regular", "Habitué", "Habitual", "Regular", "Pelanggan tetap"],
+  Pro: ["Pro", "الاحتراف", "پرو", "प्रो", "প্রো", "प्रो", "Pro", "Pro", "Pro", "Pro", "Profesional"],
+  Elite: ["Elite", "النخبة", "ایلیٹ", "एलीट", "এলিট", "एलिट", "Elite", "Élite", "Élite", "Elite", "Elit"],
+  Legend: ["Legend", "الأسطورة", "لیجنڈ", "लेजेंड", "কিংবদন্তি", "लेजेन्ड", "Alamat", "Légende", "Leyenda", "Lenda", "Legenda"],
   mine: ["My bookings", "حجوزاتي", "میری بکنگز", "मेरी बुकिंग", "আমার বুকিং", "मेरा बुकिङहरू", "Aking mga booking", "Mes réservations", "Mis reservas", "Minhas reservas", "Tempahan saya"],
   dir: ["Directions", "الاتجاهات", "راستہ", "रास्ता", "দিকনির্দেশ", "बाटो", "Direksyon", "Itinéraire", "Cómo llegar", "Como chegar", "Arah"],
   "Jeddah Corniche Circuit": ["Jeddah Corniche Circuit", "حلبة كورنيش جدة", "جدہ کورنیش سرکٹ", "जेद्दा कॉर्निश सर्किट", "জেদ্দা কর্নিশ সার্কিট", "जेद्दा कर्निस सर्किट", "Jeddah Corniche Circuit", "Circuit de la Corniche de Djeddah", "Circuito de la Corniche de Yeda", "Circuito da Corniche de Jidá", "Litar Corniche Jeddah"],
@@ -319,6 +332,7 @@ async function accessToken(env) {
   return _token.value;
 }
 // what: "eventTicketObject" or "eventTicketClass" (a moved or retimed session updates its class: its start and place).
+// Also "genericObject" / "genericClass", the member card's.
 // Answers true when Google now holds it as sent, "missing" on a 404 (never saved), false otherwise.
 async function updateObject(env, obj, what = "eventTicketObject") {
   try {
@@ -360,6 +374,9 @@ export async function onRequestPost(context) {
   if (!configured(env)) return json({ ok: false, skipped: "google wallet not configured" }, 501);
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: "bad body" }, 400); }
+  // The database's own call (mm-wpass, 20261228130000): bring the changed passes up to date.
+  if (body && body.drain === true) return drainPasses(request, env);
+  if (body && body.member === true) return memberCard(request, body, env);
   const { customerId, token, bookingId } = body || {};
   if (!customerId || !token || !bookingId || !idOk(customerId) || !idOk(bookingId)) return json({ ok: false, error: "missing fields" }, 400);
   const groupIds = Array.isArray(body && body.groupIds) ? body.groupIds.filter((x) => typeof x === "string").slice(0, 50) : [];
@@ -436,6 +453,7 @@ export async function onRequestPost(context) {
     const [clsPut, objPut] = await Promise.all([updateObject(env, cls, "eventTicketClass"), updateObject(env, obj)]);
     const clsOk = clsPut === true || (clsPut === "missing" && await insertObject(env, cls, "eventTicketClass"));
     const objOk = objPut === true || (objPut === "missing" && clsOk && await insertObject(env, obj, "eventTicketObject"));
+    await issue(env, { p_kind: "booking", p_serial: String(b.id), p_id: customerId, p_token: token, p_ref: { booking: String(b.id) }, p_lang: passLang(body && body.lang) });
     const jwt = await signJwt(env, { iss: account(env).email, aud: "google", typ: "savetowallet", iat: now, origins: [origin], payload: clsOk && objOk ? { eventTicketObjects: [{ id: obj.id }] } : payload });
     return json({ ok: true, url: SAVE_URL + jwt });
   } catch (e) {
@@ -469,4 +487,137 @@ export async function onRequestGet(context) {
     console.error("google-wallet: selftest failed", (e && e.stack) || e);
     return json({ ok: false, error: "sign failed" }, 500);
   }
+}
+
+// ── Passes kept up to date by the server, and the member card (2026-12-25, migration 20261228130000) ──
+// The database keeps a list of the passes made here (wpass, platform 'google'). When a booking, its session or its lockers
+// change, it calls this function (mm-wpass, once a minute while something waits) with the drain's secret, and the class and
+// object are written again as a tap writes them. Before the migration, or without PUSH_DRAIN_KEY and SUPABASE_SERVICE_KEY,
+// nothing changes: a pass is brought up to date by the rider's own tap. PASS_UPDATES "off" switches it off.
+async function rpc(env, key, fn, args, ms = SUPA_TIMEOUT_MS) {
+  const r = await fetch(`${env.SUPABASE_URL || SUPA_DEFAULT}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: key, ...keyAuth(key), "Content-Type": "application/json" }, body: JSON.stringify(args), signal: globalThis.AbortSignal.timeout(ms) });
+  if (!r.ok) throw new Error(`${fn}: ${r.status}`);
+  return r.status === 204 ? null : r.json();
+}
+// This pass on the list, or null (not applied, switched off, no answer): the pass is given all the same.
+async function issue(env, args) {
+  if (env.PASS_UPDATES === "off" || !env.SUPABASE_ANON_KEY) return null;
+  try { const r = await rpc(env, env.SUPABASE_ANON_KEY, "wpass_issue", { p_platform: "google", ...args }, 2500); return r && r.ok === true ? r : null; } catch { return null; }
+}
+
+// The member card: a generic pass with the account page's own name, rides level and title, and the next ride. Its code is the
+// card's own (MMM-<16 hex>), which the staff scanner turns into the booking of the day.
+const TIERS = [[0, "Newcomer"], [3, "Regular"], [10, "Pro"], [25, "Elite"], [50, "Legend"]];
+function memberPayload(env, serial, d, origin, lang) {
+  const issuer = env.GOOGLE_WALLET_ISSUER_ID, code = `MMM-${String(serial).slice(-16)}`;
+  const isMember = d.member === true, L = (make) => localized(lang, make);
+  const field = (id, key, body) => { const h = L((l) => word(l, key)), v = L(body); return { id, header: h.defaultValue.value, localizedHeader: h, body: v.defaultValue.value, localizedBody: v }; };
+  const tier = TIERS.filter((x) => (Number(d.rides) || 0) >= x[0]).pop()[1];
+  const title = d.title && typeof d.title === "object" ? d.title : null;
+  const sess = d.next && typeof d.next === "object" ? d.next : null, c = clockOf(sess);
+  const next = (l) => !sess ? word(l, "noNext") : [fmtDay(l, sess.session_date), c ? fmtTime(l, c.gather != null ? c.gather : c.start) : ""].filter(Boolean).join(" · ");
+  const ref = (id) => ({ firstValue: { fields: [{ fieldPath: `object.textModulesData['${id}']` }] } });
+  return {
+    genericClasses: [{ id: `${issuer}.mm_member`, classTemplateInfo: { cardTemplateOverride: { cardRowTemplateInfos: [
+      { twoItems: { startItem: ref("level"), endItem: ref("title") } }, { oneItem: { item: ref("next") } }] } } }],
+    genericObjects: [{
+      id: `${issuer}.mm_${serial}`, classId: `${issuer}.mm_member`, state: isMember ? "ACTIVE" : "INACTIVE",
+      cardTitle: { defaultValue: { language: "en", value: "MicroMobility" } },
+      subheader: L((l) => word(l, "member")),
+      header: { defaultValue: { language: gTag(lang), value: clean(d.name, 60) || "MicroMobility" } },
+      hexBackgroundColor: KIND_COLOURS.saturday_member,
+      logo: { sourceUri: { uri: `${origin}/logo.png` }, contentDescription: { defaultValue: { language: "en", value: "MicroMobility" } } },
+      barcode: { type: "QR_CODE", value: code, alternateText: code },
+      textModulesData: isMember ? [field("level", "level", (l) => word(l, tier)),
+        ...title && (title.en || title.ar) ? [field("title", "title", (l) => clean((l === "ar" && title.ar) || title.en || title.ar, 40))] : [], field("next", "next", next)] : [],
+      linksModuleData: { uris: [{ uri: `${origin}/`, description: word(lang, "mine"), localizedDescription: L((l) => word(l, "mine")), id: "app" }] },
+    }],
+  };
+}
+async function memberCard(request, body, env) {
+  const { customerId, token } = body;
+  if (!customerId || typeof token !== "string" || !token || !idOk(customerId)) return json({ ok: false, error: "missing fields" }, 400);
+  const lang = passLang(body.lang), origin = new URL(request.url).origin;
+  const made = await issue(env, { p_kind: "member", p_serial: null, p_id: customerId, p_token: token, p_lang: lang });
+  if (!made || !made.data || made.data.member !== true || !idOk(made.serial)) return json({ ok: false, error: "no card" }, 409);
+  try {
+    const payload = memberPayload(env, made.serial, made.data, origin, lang);
+    const cls = payload.genericClasses[0], obj = payload.genericObjects[0];
+    const ok = await putObject(env, obj, "genericObject", cls, "genericClass", new Set());
+    const jwt = await signJwt(env, { iss: account(env).email, aud: "google", typ: "savetowallet", iat: Math.floor(Date.now() / 1000), origins: [origin], payload: ok ? { genericObjects: [{ id: obj.id }] } : payload });
+    return json({ ok: true, url: SAVE_URL + jwt });
+  } catch (e) {
+    console.error("google-wallet: sign failed", (e && e.stack) || e);
+    return json({ ok: false, error: "sign failed" }, 500);
+  }
+}
+// The class (once a session: `seen` holds the ones written in this call), then the object; each is created when Google has none.
+async function putObject(env, obj, objKind, cls, clsKind, seen) {
+  if (!seen.has(cls.id)) {
+    const c = await updateObject(env, cls, clsKind);
+    if (c !== true && !(c === "missing" && await insertObject(env, cls, clsKind))) return false;
+    seen.add(cls.id);
+  }
+  const o = await updateObject(env, obj, objKind);
+  return o === true || (o === "missing" && await insertObject(env, obj, objKind));
+}
+
+const DRAIN_MAX = 10; // at most four calls a pass, inside the platform's 50 subrequests a request
+async function drainPasses(request, env) {
+  const SERVICE = env.SUPABASE_SERVICE_KEY;
+  if (!env.PUSH_DRAIN_KEY || !SERVICE || env.PASS_UPDATES === "off") return json({ ok: false, skipped: "not configured" }, 501);
+  if (!sameText(request.headers.get("x-drain-key") || "", String(env.PUSH_DRAIN_KEY))) return json({ ok: false, error: "forbidden" }, 403);
+  const origin = new URL(request.url).origin;
+  let rows;
+  try { rows = await rpc(env, SERVICE, "wpass_batch", { p_platform: "google", p_limit: DRAIN_MAX }); } catch { return json({ ok: false, error: "lookup failed" }, 502); }
+  const done = [], back = [], seen = new Set();
+  await accessToken(env).catch(() => null);
+  for (const w of Array.isArray(rows) ? rows : []) {
+    let ok = false;
+    try { ok = await syncOne(env, w, origin, seen); } catch (e) { console.warn("google-wallet: sync failed", String((e && e.message) || e)); }
+    if (ok) done.push({ serial: w.serial, sig: w.sig, changed: w.changed }); else back.push(w.serial);
+  }
+  try { if (done.length || back.length) await rpc(env, SERVICE, "wpass_done", { p_platform: "google", p_done: done, p_back: back }); } catch { return json({ ok: false, error: "not recorded" }, 502); }
+  return json({ ok: true, synced: done.length, waiting: back.length });
+}
+// One pass from what the database holds now. true: written, or nothing to write it from.
+async function syncOne(env, w, origin, seen) {
+  const d = w.data || {}, lang = passLang(w.lang);
+  if (w.kind === "member") {
+    const p = memberPayload(env, w.serial, d, origin, lang);
+    return putObject(env, p.genericObjects[0], "genericObject", p.genericClasses[0], "genericClass", seen);
+  }
+  const sess = d.sess;
+  if (w.kind !== "booking" || !sess) return true;
+  const rows = Array.isArray(d.rows) ? d.rows : [], approvalRide = isApproval(sess);
+  const held = rows.filter((r) => !["cancelled", "noshow", "removed", "waitlist"].includes(String(r.status || "")) && (!approvalRide || r.approval === "approved"));
+  if (approvalRide && held.length && !isPublished(sess) && !held.some((r) => r.partner)) return true; // the list was taken down: no news to tell
+  const off = !held.length || !!sess.cancelled_at || d.gone === true;
+  const named = (list) => list.find((r) => r.id === w.serial) || list[0];
+  const b = { ...(named(held) || named(rows) || { id: w.serial, session_date: sess.session_date }), session_id: sess.id };
+  const group = held.length ? held : [b], ids = new Set(group.map((r) => r.id));
+  const lockers = (Array.isArray(d.lockers) ? d.lockers : []).filter((l) => !l.booking_id || ids.has(l.booking_id)).slice(0, 6)
+    .map((l) => ({ code: l.code ? String(l.code).replace(/[^A-Za-z0-9]/g, "").slice(0, 8) : "", period: String(l.period || "") }));
+  const payload = passPayload(env, b, group, sess, approvalRide, origin, lockers, lang, d.member === true);
+  const cls = payload.eventTicketClasses[0], obj = payload.eventTicketObjects[0];
+  obj.id = `${env.GOOGLE_WALLET_ISSUER_ID}.mm_${String(w.serial).replace(/[^A-Za-z0-9._-]/g, "")}`; // the pass on the phone, whichever seat it names now
+  if (off) obj.state = "INACTIVE";
+  // The time or the place is not the one it was saved with: said on the pass's own page, without a notification (TEXT, never
+  // TEXT_AND_NOTIFY: the owner's decision).
+  else if (w.moved === true) {
+    const L = (make) => localized(lang, make), when = obj.textModulesData.find((m) => m.id === "when");
+    const place = cls.venue ? cls.venue.name : null;
+    const placeIn = (l) => { const x = place && [place.defaultValue, ...(place.translatedValues || [])].find((v) => v.language === gTag(l)); return x ? x.value : place ? place.defaultValue.value : ""; };
+    const whenIn = (l) => { const x = [when.localizedBody.defaultValue, ...(when.localizedBody.translatedValues || [])].find((v) => v.language === gTag(l)); return x ? x.value : when.body; };
+    const h = L((l) => word(l, "changed")), v = L((l) => [whenIn(l), placeIn(l)].filter(Boolean).join("\n"));
+    obj.messages = [{ id: "changed", messageType: "TEXT", header: h.defaultValue.value, body: v.defaultValue.value, localizedHeader: h, localizedBody: v }];
+  }
+  return putObject(env, obj, "eventTicketObject", cls, "eventTicketClass", seen);
+}
+// Equal texts, compared in a time that does not depend on where they first differ (push-send.js sameText).
+function sameText(a, b) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] || 0) ^ (y[i] || 0);
+  return d === 0;
 }

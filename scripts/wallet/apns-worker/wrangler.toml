@@ -1,0 +1,10 @@
+# OPERATIONS-TODO.md, 2c. certificate_id is what `npx wrangler mtls-certificate upload` prints; it is an id, not a secret.
+name = "mm-pass-apns"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[[mtls_certificates]]
+binding = "APNS_CERT"
+certificate_id = "PUT-THE-CERTIFICATE-ID-HERE"
