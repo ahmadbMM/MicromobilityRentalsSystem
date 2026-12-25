@@ -13840,6 +13840,11 @@ body.view-staff #walkin-modal .tyl-wi{display:block;font-size:var(--sf-fs-xs);fo
 body.view-staff :is(#desk-sheet,#cust-modal,#tab-history) :is(.snt-list,.inc-list){list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
 body.view-staff :is(#desk-sheet,#cust-modal,#tab-history) :is(.snt-item,.inc-li){border:1px solid var(--border);border-radius:var(--r-md,var(--sf-r-ctl));padding:8px 10px;}
 body.view-staff :is(#desk-sheet,#cust-modal,#tab-history) .snt-item .sc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+body.view-staff #desk-sheet .snt-h{font-size:var(--sf-fs-sm);font-weight:600;}
+body.view-staff #desk-sheet .snt-item.snt-is-done .snt-body{color:var(--muted);}
+body.view-staff .rta-twice{margin-top:10px;}
+body.view-staff .rta-twice ul{margin:4px 0 0;padding-inline-start:18px;}
+body.view-staff :is(#tab-sessions,#new-acct-modal) .n6b-pres{display:inline-flex;align-items:center;gap:4px;color:var(--rsc-pres-ink);font-size:var(--sf-fs-sm);font-weight:500;}
 body.view-staff #desk-sheet .snt-acts{margin-inline-start:auto;display:inline-flex;gap:6px;}
 body.view-staff :is(#desk-sheet,#cust-modal,#tab-history) :is(.snt-body,.inc-note){margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--sf-fs-md);}
 body.view-staff #desk-sheet .snt-none{color:var(--muted);font-size:var(--sf-fs-sm);}
