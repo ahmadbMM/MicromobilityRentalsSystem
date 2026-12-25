@@ -44,7 +44,9 @@ export const FILES = [
 // The .js files of FILES that build-html writes minified already; every other .js there is hand-written and minified here.
 const BUILT_JS = new Set(['app.js', 'staff.js', 'service-worker.js']);
 // The hand-written modules' summed gzip size, minified (2026-12-22: 316.5 KB locally, so 322).
-const SIDE_BUDGET_KB = 322;
+// 322 -> 332 (2026-12-25): the full review's fixes in the modules themselves (My results, Members, Ask, the staff Results
+// screen, the boards) came after the first figure: CI reads 328.9 KB. The same files went out as written until now, 401 KB.
+const SIDE_BUDGET_KB = 332;
 export const DIRS = ['functions', 'staff', 'staff-parts', 'rider-parts', 'vendor', 'splash', 'fonts', 'lang', 'assets', 'cities']; // staff-parts: the staff half's sections, written by build-html; rider-parts: the one-off events' steps and skins, the same way (2026-12-08)
 
 // Which requests run functions/_middleware.js (2026-10-05). With no _routes.json every request did:
