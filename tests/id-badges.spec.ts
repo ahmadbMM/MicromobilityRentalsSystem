@@ -98,6 +98,20 @@ test.describe('@staff:team ID badges', () => {
     await expect(rows.nth(0)).toContainText('Scans: 2'); // a look from the list is not counted as a scan
   });
 
+  test('View on a database that cannot look without counting still opens the card, and the scan it counted is shown', async ({ page }) => {
+    await boot(page, '/team/id-badges');
+    const asked: unknown[] = [];
+    await page.route(/\/rpc\/staff_id_badge_lookup/, (r) => {
+      const b = r.request().postDataJSON(); asked.push(b);
+      const H = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+      return 'p_peek' in b ? r.fulfill({ status: 404, headers: H, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.staff_id_badge_lookup(p_code, p_peek) in the schema cache' }) }) : r.fulfill({ status: 200, headers: H, body: JSON.stringify(staffCard) });
+    });
+    const first = page.locator('#tab-team .ibg-view').first();
+    await first.click();
+    await expect(card(page).locator('#ibg-h')).toHaveText('Sara Desk');
+    expect(asked).toEqual([{ p_code: A, p_peek: true }, { p_code: A }]);
+  });
+
   test('a scanned volunteer card shows who carries it today, with Return and the account one tap away', async ({ page }) => {
     await boot(page, '/bookings', { 'rpc:staff_id_badge_lookup': volCard, 'rpc:staff_id_badge_return': { ok: true, returned: 1 } });
     const [req] = await Promise.all([sent(page, 'staff_id_badge_lookup'), scan(page, link(V2))]);

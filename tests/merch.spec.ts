@@ -21,7 +21,7 @@ const items = (o: { teeOut?: string[]; whiteOut?: boolean } = {}) => [
 ];
 const pub = (o: Row = {}) => ({ open: true, ktri_open: true, ktri_until: '2026-12-04', vat_no: null, cr_no: null, size_chart: null, items: items(), ...o });
 const BANK = { bank_name: 'Alinma Bank', bank_name_ar: 'مصرف الإنماء', beneficiary: 'Altnql Aldqyq Almhdwdt Company', beneficiary_ar: 'شركة التنقل الدقيق المحدودة', iban: 'SA8205000068206200175000', account_no: '68206200175000' };
-type Db = { pub: Row; tier: string; orders: Row[]; order?: Row; dead?: boolean; calls: Call[]; staff: Row[]; stock: Row[]; settings: Row; writes: { url: string; body: Row }[] };
+type Db = { pub: Row; tier: string; orders: Row[]; order?: Row; dead?: boolean; checks?: boolean; noPage?: boolean; calls: Call[]; staff: Row[]; stock: Row[]; settings: Row; writes: { url: string; body: Row }[] };
 const newDb = (o: Partial<Db> = {}): Db => ({ pub: pub(), tier: 'member', orders: [], calls: [], staff: [], writes: [],
   stock: [...['black', 'white'].flatMap((c) => TEE.map((z) => ({ item_id: 'tee', color: c, size: z, qty: 5 }))), ...HOOD.map((z) => ({ item_id: 'hoodie', color: 'black', size: z, qty: 5 }))].reverse(), // any order: the page orders them
   settings: { id: 1, open: true, ...BANK, vat_no: null, cr_no: null, ktri_until: '2026-12-04', size_chart: null }, ...o });
@@ -34,14 +34,17 @@ async function merchDb(page: Page, db: Db) {
     db.calls.push({ fn, body });
     const ok = (v: unknown) => route.fulfill({ status: 200, headers: J, body: JSON.stringify(v) });
     if (fn === 'merch_public') return ok(db.pub);
-    if (fn === 'customer_merch') return ok(db.dead ? null : { ...db.pub, tier: db.tier, bank: BANK, orders: db.orders, items: (db.pub.items as Row[]).map((it) => ({ ...it, unit: unit(db.tier, it) })) });
+    if (fn === 'customer_merch') return ok(db.dead ? null : { ...db.pub, tier: db.tier, ...(db.checks ? { checks_total: true } : {}), bank: BANK, orders: db.orders, items: (db.pub.items as Row[]).map((it) => ({ ...it, unit: unit(db.tier, it) })) });
     if (fn === 'customer_merch_order') {
       const out = db.order ?? { ok: true, ref: body.p_ref, total: 0 };
       if ((out as Row).ok === true) db.orders = [{ ref: (out as Row).ref, lines: body.p_lines, total: (out as Row).total, pickup: body.p_pickup, status: 'pending', created_at: '2026-12-02T10:00:00Z', reply: null }, ...db.orders];
       return ok(out);
     }
     if (fn === 'customer_merch_cancel') { const o = db.orders.find((x) => x.ref === body.p_ref); if (!o || o.status !== 'pending') return ok({ ok: false, error: 'state' }); o.status = 'cancelled'; return ok({ ok: true }); }
-    if (fn === 'staff_merch_orders') return ok(db.staff.filter((x) => !body.p_status || x.status === body.p_status));
+    if (fn === 'staff_merch_orders') { // 1,000 at a time; a database before 20261225200200 has no p_offset
+      if (db.noPage && 'p_offset' in body) return route.fulfill({ status: 404, headers: J, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.staff_merch_orders(p_offset, p_status) in the schema cache' }) });
+      return ok(db.staff.filter((x) => !body.p_status || x.status === body.p_status).slice(Number(body.p_offset || 0)).slice(0, 1000));
+    }
     if (fn === 'staff_merch_proof') return ok({ proof: PNG_URL, proof_kind: 'image', proof_name: 'receipt.png' });
     const x = db.staff.find((y) => y.id === body.p_id);
     if (!x) return ok({ ok: false, error: 'gone' });
@@ -300,6 +303,47 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await expect(page.locator('#a-identifier')).toBeFocused();
   });
 
+  // full review 2026-12-25 mod8-6, mod8-2
+  test('the total on the screen goes with the order once the database compares it; another price is said with the new amount; a cancelled order is never shown as sent', async ({ page }) => {
+    const db = newDb({ checks: true });
+    await rider(page, db);
+    await page.locator('#mch-pop .mch-pop-go').click();
+    const b = box(page), hd = b.locator('.mch-item[data-item="hoodie"]');
+    const fill = async () => {
+      await hd.locator('.mch-size').nth(2).click();
+      await hd.locator('.mch-add').click();
+      await b.locator('.mch-pickup input[value="branch"]').check();
+      await b.locator('#mch-file').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: PNG });
+    };
+    await fill();
+    db.order = { ok: false, error: 'price', total: 275 };
+    db.tier = 'full'; // the member price ended meanwhile
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-err')).toContainText('The price of your order has changed');
+    await expect(b.locator('.mch-bank')).toContainText('275');
+    expect(calls(db, 'customer_merch_order')[0].body.p_total).toBe(220); // what the screen said
+    // the reference of an order they cancelled: refused as another order's, never "Order sent"
+    const ref = await page.evaluate(`localStorage.getItem('mm_merch_ref')`) as string;
+    db.orders = [{ ref, lines: [{ item: 'hoodie', color: 'black', size: 'L', qty: 1 }], total: 275, pickup: 'branch', status: 'cancelled', created_at: '2026-12-02T10:00:00Z', reply: null }];
+    db.order = { ok: false, error: 'ref' };
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-err')).toContainText('already taken by another order');
+    await expect(b.locator('.mch-sent')).toHaveCount(0);
+    db.order = { ok: true, ref: 'MKWXYZ', total: 275 };
+    await b.locator('.mch-send').click();
+    await expect(b.locator('.mch-sent')).toContainText('MKWXYZ');
+    expect(calls(db, 'customer_merch_order')[2].body.p_total).toBe(275);
+    // a database that does not say it compares the total is never sent one: it would refuse the whole call
+    db.checks = false;
+    db.order = undefined;
+    await page.evaluate(`_mchPage()`); // opened again: the page of the order just sent goes
+    await expect.poll(() => page.evaluate(`!S._mch.load&&!S._mch.d.checks_total`)).toBe(true);
+    await fill();
+    await b.locator('.mch-send').click();
+    await expect.poll(() => calls(db, 'customer_merch_order').length).toBe(4);
+    expect('p_total' in calls(db, 'customer_merch_order')[3].body).toBe(false);
+  });
+
   test('signed out: the sign-in page carries the card, the pop-up once per device, full and member prices, and Sign in to order', async ({ page }) => {
     const db = newDb();
     await rider(page, db, false);
@@ -378,6 +422,22 @@ test.describe('@staff:merch the Merch section', () => {
   });
 
   // the user, 2026-12-03: "allow staff to edit the collection place of the merch"
+  // full review 2026-12-22 app30-3, 2026-12-25
+  test('past 1,000 orders every page is read; a database without pages still brings the ones that wait', async ({ page }) => {
+    const many = Array.from({ length: 1205 }, (_, i) => O(i + 1, { ref: 'MK' + String(1000 + i), status: i === 1200 ? 'pending' : i === 1201 ? 'approved' : 'handed' }));
+    const db = newDb({ staff: many });
+    await staff(page, db);
+    await expect(row(page, 1201)).toBeVisible(); // it waits on the second page
+    expect(await page.evaluate(`S._mrc.length`)).toBe(1205);
+    expect(calls(db, 'staff_merch_orders').map((c) => c.body)).toEqual([{ p_status: null }, { p_status: null, p_offset: 1000 }]);
+    db.noPage = true; db.calls.length = 0;
+    await page.reload();
+    await waitForSb(page);
+    await expect(row(page, 1201)).toBeVisible();
+    expect(await page.evaluate(`S._mrc.length`)).toBe(1002);
+    expect(calls(db, 'staff_merch_orders').map((c) => c.body)).toEqual([{ p_status: null }, { p_status: null, p_offset: 1000 }, { p_status: 'pending' }, { p_status: 'approved' }]);
+  });
+
   test('collection: staff move a waiting or reserved order to another place; a handed-over one and a read-only account read it', async ({ page }) => {
     const db = newDb({ staff: [O(1), O(2, { status: 'approved', pickup: 'jcc' }), O(3, { status: 'handed' })] });
     await staff(page, db);

@@ -39,7 +39,7 @@ const OTHER_QS: Row[] = [
 const SET = { layout: 'steps', progress: 'count', back: true, est_min: 4, anonymous: false, allow_edit: false, autosave: true };
 const pub = (o: Row = {}) => ({ id: 7, title: L('Rider survey 2026', 'استبيان الراكبين 2026'), card: null, pop: null, est_min: null, est_member: 5, est_other: 1, n_member: 12, n_other: 2,
   closes_at: null, audience: 'all', split: true, popup: true, pop_again_days: 0, pop_when: 'home', signed_out: true, card_after: false, accent: null, ...o });
-type Db = { pub: Row | null; version: string; eligible: boolean; state: string; answers: Row; settings: Row; qs?: Row[]; err?: string; outcome?: Row; saveErr?: Row; popN: number; calls: Call[] };
+type Db = { pub: Row | null; version: string; eligible: boolean; state: string; answers: Row; settings: Row; canEdit?: boolean; qs?: Row[]; err?: string; outcome?: Row; saveErr?: Row; popN: number; calls: Call[] };
 const newDb = (o: Partial<Db> = {}): Db => ({ pub: pub(), version: 'member', eligible: true, state: 'new', answers: {}, settings: { ...SET }, popN: 0, calls: [], ...o });
 async function surveyDb(page: Page, db: Db) {
   await page.route(/\/rest\/v1\/rpc\/(survey_public|customer_survey_mine|customer_survey|customer_survey_mark|customer_survey_save)\b/, async (route) => {
@@ -54,7 +54,7 @@ async function surveyDb(page: Page, db: Db) {
     if (fn === 'customer_survey') {
       if (db.err) return ok({ ok: false, error: db.err, id: 7, title: L('Rider survey 2026'), outcome: db.outcome ?? null });
       return ok({ ok: true, survey: { id: body.p_survey ?? 7, title: L('Rider survey 2026', 'استبيان الراكبين 2026'), intro: L('Five minutes to make our rides better.'), thanks: L('See you on Saturday.'),
-        questions: db.qs ?? (db.version === 'member' ? MEMBER_QS : OTHER_QS), settings: db.settings }, version: db.version, state: db.state, answers: db.answers, closes_at: null });
+        questions: db.qs ?? (db.version === 'member' ? MEMBER_QS : OTHER_QS), settings: db.settings }, version: db.version, state: db.state, answers: db.answers, closes_at: null, ...(db.canEdit === undefined ? {} : { can_edit: db.canEdit }) });
     }
     if (db.saveErr) return ok(db.saveErr);
     db.answers = body.p_answers as Row; db.state = body.p_done ? 'done' : 'partial';
@@ -568,6 +568,19 @@ test.describe('@customer:survey the page', () => {
     await next(page);
     await expect(box(page).locator('.svy-thanks')).toBeVisible();
     expect(calls(db, 'customer_survey_save')[0].body).toMatchObject({ p_done: true, p_answers: { q4: 'no', q11: 'Thanks' } });
+  });
+
+  // full review 2026-12-22 mod12-5, 2026-12-25: a sheet an account merged into this one sent cannot be changed here
+  test('Change my answers is not offered for a survey sent from another account of the rider', async ({ page }) => {
+    const db = newDb({ pub: quiet({ card_after: true }), state: 'done', version: 'other', answers: { q4: 'yes', q11: 'Thanks' }, settings: { ...SET, allow_edit: true }, canEdit: false });
+    await rider(page, db);
+    await card(page).click();
+    await expect(box(page).locator('.svy-view-a')).toHaveText(['Yes', 'Thanks']);
+    await expect(box(page).locator('.svy-edit')).toHaveCount(0);
+    await box(page).locator('.svy-done').click();
+    db.canEdit = true;
+    await card(page).click();
+    await expect(box(page).locator('.svy-edit')).toBeVisible();
   });
 
   test('every refusal has its words: closed, not for this account, not available; a closed one with a note shows the note', async ({ page }) => {

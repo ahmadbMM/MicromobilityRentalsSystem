@@ -583,8 +583,9 @@ test.describe('@customer:account race results, sorts, filters and big races', ()
       if (p.fs) return { ok: true, total: 0, off: 0, rows: [] };
       if (p.q) return { ok: true, total: 1, off: 0, rows: [mk(9077, { n: 'Found Person' })] };
       const off = Number(p.off || 0), total = p.g === 'F' ? 130 : 260;
-      return { ok: true, total, off, rows: Array.from({ length: Math.min(100, total - off) }, (_, i) => mk(off + i + 1)) };
+      return { ok: true, total, off, ...(nn ? { nn } : {}), rows: Array.from({ length: Math.min(100, total - off) }, (_, i) => mk(off + i + 1, p.g === 'F' ? { r: off + i + 500 } : {})) };
     };
+    let nn = 0;
     await rider(page, { results_popup: { ok: true, item: null, sessions: {}, latest: post(30) }, result_rows: rows,
       result_get: { ok: true, item: whole(30, { event: 'Riyadh Marathon', title: 'Riyadh Marathon 2026 results', standings: [], detailed: true, detail: big, mine: [{ link: 5, row: 'p250', legs: [], status: 'linked' }] }) } }, calls);
     await page.evaluate(`setCustTab('account','results')`);
@@ -617,6 +618,14 @@ test.describe('@customer:account race results, sorts, filters and big races', ()
     await pg.locator('.rsb-sortsel').selectOption('km5');
     await pg.locator('.rsb-pill', { hasText: 'Descending' }).click();
     await expect.poll(() => asked().some((p) => p.g === 'F' && p.sort === 'km5' && p.dir === 'desc')).toBe(true);
+    // slowest first inside a filter (full review 2026-12-25 mod10-1): the place in the view, counted down from the rows with
+    // a time (nn); a database that does not count them says the row's own place among the women, never the whole race's
+    const place = pg.locator('.rsb-row .rsb-place').first();
+    await pg.locator('.rsb-sortsel').selectOption('t');
+    await expect(place).toHaveText('1'); // no nn: the first row's place among the women
+    nn = 120;
+    await pg.locator('.rsb-sortsel').selectOption('km5');
+    await expect(place).toHaveText('120');
     // the search too, once the typing rests
     await pg.locator('#rsb-q').fill('found');
     await expect(pg.locator('.rsb-row')).toHaveCount(1);
@@ -1592,6 +1601,18 @@ test.describe('@staff:results results and links', () => {
     }
     expect(errs).toEqual([]);
   });
+  // full review 2026-12-22 mod10-7, 2026-12-25: one row an account in a contest of individuals, kept by the database
+  test('approving a second result of an account in the same contest says why it is not linked', async ({ page }) => {
+    const db = mgrDb([{ id: 50, row: 'p1035', customer: 'c9', name: 'Gigi B', phone: '0555000000', legs: [], status: 'claimed', source: 'claim' }]);
+    await staff(page, db);
+    await page.route(/\/rest\/v1\/rpc\/staff_result_link_save\b/, (r) => r.fulfill({ status: 400, headers: J, body: JSON.stringify({ code: 'P0001', message: 'ONE: This account already has a result in this contest. Unlink that one first.' }) }));
+    await page.locator('#tab-results .rsx-row .rzt-open').click();
+    const m = page.locator('#rsxm'), r = m.locator('.rxm-row[data-row="p1035"]');
+    await r.locator('.rzf-wait .rxm-ok').click();
+    await expect(m.locator('.cu-acc-err')).toHaveText('This account already has a result in this contest. Unlink that one first.');
+    await expect(r.locator('.rzf-wait')).toContainText('Gigi B'); // it still waits
+  });
+
   test('all the sure proposals at once; a declined ask', async ({ page }) => {
     const db = mgrDb([{ id: 50, row: 'p1127', customer: 'c3', name: 'Someone Else', legs: ['run'], status: 'claimed', source: 'claim' }]);
     const m = await mgr(page, db);

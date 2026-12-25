@@ -185,7 +185,8 @@ function feedAnswer(body) {
 export const FEED_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 // Each row is the app's own string of that name, in FEED_LANGS order: ride = icsRideTitle; the kinds = ev...Name;
 // jcc, jyc, gym = evJccName, venueJyc, venueGymnation; meet = meetPointLbl; gather, start = commGatherShort,
-// commStartShort; doors, heat = vlDoorsShort, vlHeatShort; arrive, dinner = fhArrive, fhDinner (the Farm House Night); dRide, dMeet, dBike, dVisit = icsDesc...; alarm = icsAlarm.
+// commStartShort; doors, heat = vlDoorsShort, vlHeatShort; arrive, dinner = fhArrive, fhDinner (the Farm House Night); dRide, dMeet, dBike, dVisit = icsDesc...; gMale, gFemale, gMixed = sgMale,
+// sgFemale, sgMixed; alarm = icsAlarm.
 export const FEED_WORDS = {
   ride: ['MicroMobility Ride', 'جولة MicroMobility', 'Sortie MicroMobility', 'Recorrido MicroMobility', 'Passeio MicroMobility', 'MicroMobility رائیڈ', 'MicroMobility राइड', 'Ride sa MicroMobility', 'MicroMobility राइड', 'MicroMobility রাইড', 'Kayuhan MicroMobility'],
   petromin: ['Petromin night', 'ليلة بترومين', 'Soirée Petromin', 'Noche Petromin', 'Noite Petromin', 'پیٹرومن کی رات', 'पेट्रोमिन की रात', 'Petromin night', 'पेट्रोमिन को रात', 'Petromin-এর রাত', 'Malam Petromin'],
@@ -224,6 +225,9 @@ export const FEED_WORDS = {
   dMeet: ['Your MicroMobility booking. Be at the meeting point by the gathering time and show your ticket there.', 'حجزك مع MicroMobility. كن في نقطة التجمع بحلول وقت التجمع واعرض تذكرتك هناك.', 'Votre réservation MicroMobility. Soyez au point de rendez-vous à l’heure de rassemblement et présentez-y votre billet.', 'Tu reserva de MicroMobility. Llega al punto de encuentro a la hora de encuentro y muestra allí tu entrada.', 'A sua reserva MicroMobility. Esteja no ponto de encontro no horário de encontro e mostre lá o seu bilhete.', 'آپ کی MicroMobility بکنگ۔ اجتماع کے وقت تک ملاقات کی جگہ پر پہنچیں اور وہاں اپنا ٹکٹ دکھائیں۔', 'आपकी MicroMobility बुकिंग। एकत्र होने के समय तक मिलने की जगह पर पहुँचें और वहाँ अपना टिकट दिखाएँ।', 'Ang iyong booking sa MicroMobility. Pumunta sa meeting point bago ang oras ng pagtitipon at ipakita roon ang iyong ticket.', 'तपाईंको MicroMobility बुकिङ। भेला हुने समयसम्म भेट्ने ठाउँमा आइपुग्नुहोस् र त्यहाँ आफ्नो टिकट देखाउनुहोस्।', 'আপনার MicroMobility বুকিং। জড়ো হওয়ার সময়ের মধ্যে মিলনস্থলে পৌঁছান এবং সেখানে আপনার টিকিট দেখান।', 'Tempahan MicroMobility anda. Berada di tempat berkumpul sebelum waktu berkumpul dan tunjukkan tiket anda di sana.'],
   dBike: ['Your MicroMobility bike rental. Arrive 10 minutes early and show your ticket at the booth.', 'حجز دراجتك من MicroMobility. احضر قبل الموعد بـ 10 دقائق واعرض تذكرتك عند الكشك.', 'Votre location de vélo MicroMobility. Arrivez 10 minutes en avance et présentez votre billet au stand.', 'Tu alquiler de bicicleta de MicroMobility. Llega 10 minutos antes y muestra tu entrada en el puesto.', 'O seu aluguel de bicicleta MicroMobility. Chegue 10 minutos antes e mostre o seu bilhete no estande.', 'آپ کی MicroMobility سائیکل کرایہ کی بکنگ۔ 10 منٹ پہلے پہنچیں اور بوتھ پر اپنا ٹکٹ دکھائیں۔', 'आपकी MicroMobility साइकिल किराये की बुकिंग। 10 मिनट पहले पहुँचें और बूथ पर अपना टिकट दिखाएँ।', 'Ang iyong pag-upa ng bisikleta sa MicroMobility. Dumating nang 10 minuto nang maaga at ipakita ang iyong ticket sa booth.', 'तपाईंको MicroMobility साइकल भाडाको बुकिङ। 10 मिनेट अगाडि आइपुग्नुहोस् र बुथमा आफ्नो टिकट देखाउनुहोस्।', 'আপনার MicroMobility সাইকেল ভাড়ার বুকিং। 10 মিনিট আগে পৌঁছান এবং বুথে আপনার টিকিট দেখান।', 'Sewaan basikal MicroMobility anda. Tiba 10 minit lebih awal dan tunjukkan tiket anda di gerai.'],
   dVisit: ['Your MicroMobility booking. Arrive 10 minutes early and show your ticket when you arrive.', 'حجزك مع MicroMobility. احضر قبل الموعد بـ 10 دقائق واعرض تذكرتك عند وصولك.', 'Votre réservation MicroMobility. Arrivez 10 minutes en avance et présentez votre billet à votre arrivée.', 'Tu reserva de MicroMobility. Llega 10 minutos antes y muestra tu entrada al llegar.', 'A sua reserva MicroMobility. Chegue 10 minutos antes e mostre o seu bilhete ao chegar.', 'آپ کی MicroMobility بکنگ۔ 10 منٹ پہلے پہنچیں اور پہنچنے پر اپنا ٹکٹ دکھائیں۔', 'आपकी MicroMobility बुकिंग। 10 मिनट पहले पहुँचें और पहुँचने पर अपना टिकट दिखाएँ।', 'Ang iyong booking sa MicroMobility. Dumating nang 10 minuto nang maaga at ipakita ang iyong ticket pagdating mo.', 'तपाईंको MicroMobility बुकिङ। 10 मिनेट अगाडि आइपुग्नुहोस् र आइपुग्दा आफ्नो टिकट देखाउनुहोस्।', 'আপনার MicroMobility বুকিং। 10 মিনিট আগে পৌঁছান এবং পৌঁছে আপনার টিকিট দেখান।', 'Tempahan MicroMobility anda. Tiba 10 minit lebih awal dan tunjukkan tiket anda apabila tiba.'],
+  gMale: ['Men only', 'للرجال فقط', 'Hommes uniquement', 'Solo hombres', 'Só homens', 'صرف مردوں کے لیے', 'केवल पुरुष', 'Lalaki lamang', 'पुरुष मात्र', 'শুধু পুরুষ', 'Lelaki sahaja'],
+  gFemale: ['Women only', 'للنساء فقط', 'Femmes uniquement', 'Solo mujeres', 'Só mulheres', 'صرف خواتین کے لیے', 'केवल महिलाएँ', 'Babae lamang', 'महिला मात्र', 'শুধু নারী', 'Wanita sahaja'],
+  gMixed: ['Mixed', 'مختلط', 'Mixte', 'Mixta', 'Mista', 'مخلوط', 'मिश्रित', 'Halo', 'मिश्रित', 'মিশ্র', 'Campuran'],
   alarm: ['Reminder: {0}', 'تذكير: {0}', 'Rappel : {0}', 'Recordatorio: {0}', 'Lembrete: {0}', 'یاد دہانی: {0}', 'रिमाइंडर: {0}', 'Paalala: {0}', 'सम्झना: {0}', 'অনুস্মারক: {0}', 'Peringatan: {0}'],
 };
 const FEED_KINDS = ['petromin', 'swim', 'workshop', 'runher', 'vlap', 'arena', 'defe5k', 'rm10k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'wed', 'fri', 'tyouth', 'ktbus', 'testride'];
@@ -300,6 +304,13 @@ function feedEvent(r, w, lang, origin) {
   const de = club ? [page] : [];
   if (gathers && m) de.push(`${w(kind === 'vlap' ? 'doors' : kind === 'farm' ? 'arrive' : 'gather')} ${feedTime(m[1], m[2], lang)} · ${w(kind === 'vlap' ? 'heat' : kind === 'farm' ? 'dinner' : 'start')} ${feedTime(m[3], m[4], lang)}`);
   if (!club) de.push(w(gathers ? (bike ? 'dRide' : 'dMeet') : bike ? 'dBike' : 'dVisit'));
+  // Who the session is for, as the booking's own file says it (_sgTxt): men only, women only, or mixed at the pool. An older
+  // calendar_feed (before 20261225200200) sends no gender_only: nothing is said then. The breakfast spot's "told on" line
+  // stays the file's own: it says "Tomorrow", which a calendar kept for weeks would go on saying.
+  if ('gender_only' in r) {
+    const g = r.gender_only === 'male' ? 'gMale' : r.gender_only === 'female' ? 'gFemale' : kind === 'swim' ? 'gMixed' : '';
+    if (g) de.push(w(g));
+  }
   if (meet) de.push(`${w('meet')}: ${meet}`);
   const endMs = base + e * 6e4;
   return {

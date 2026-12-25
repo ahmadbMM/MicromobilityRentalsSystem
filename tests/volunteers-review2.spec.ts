@@ -341,6 +341,18 @@ test.describe('@staff:volunteers Volunteers, review part 2', () => {
     expect(hr1.length).toBe(0);
   });
 
+  // full review 2026-12-22 app13-4, 2026-12-25: the one call answers the levels reached, as the form for one person says them
+  test('hours for many say who reached a level', async ({ page }) => {
+    await staff(page, { 'rpc:staff_volunteer_hours_add_many': { ok: true, n: 3, failed: [], reached: [{ customer_id: 'c2', hours: 10 }] } });
+    await tab(page, 'People').click();
+    await page.locator('#tab-volunteers .vm-acts, #tab-volunteers .filter-row').getByRole('button', { name: 'Select', exact: true }).first().click();
+    await page.locator('#vm-sel-bar').getByRole('button', { name: 'Select all' }).click();
+    await page.locator('#vm-sel-bar').getByRole('button', { name: 'Add hours' }).click();
+    await page.locator('#vm-h').fill('2');
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Add hours' }).click();
+    await expect.poll(() => page.evaluate(`JSON.stringify(_vm().reached||{})`)).toBe('{"c2":10}');
+  });
+
   test('offline, a check-in waits in the desk outbox and goes when the network is back', async ({ page, context }) => {
     const one = rpcs(page, 'staff_volunteer_shift_times');
     await staff(page, { 'rpc:staff_volunteer_shift_times': { ok: true } });

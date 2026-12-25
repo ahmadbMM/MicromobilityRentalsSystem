@@ -886,7 +886,7 @@ function _rsbPlace(B, r, n, total, nv) {
   const filt = B.g || B.ag || B.nat || _rsbXOn(B), asc = B.dir !== 'desc', at = asc ? n + 1 : B.sort === 'finish' ? total - n : nv == null ? null : nv - n > 0 ? nv - n : null;
   if (B.sort === 'finish') return B.nat ? at : B.ag ? r.ar || at : B.g ? r.gr || at : r.r;
   const L = r.legs.find((x) => x.k === B.sort);
-  if (at === null) return L && !/^km/.test(L.k) ? L.r || null : L ? null : ['t', 'ct', 'gt', 'p'].includes(B.sort) ? r.r || null : r.r;
+  if (at === null) return L && !/^km/.test(L.k) ? L.r || null : L ? null : ['t', 'ct', 'gt', 'p'].includes(B.sort) ? (!filt ? r.r : B.nat || _rsbXOn(B) || (B.g && B.ag) ? null : B.ag ? r.ar : r.gr) || null : r.r; // inside a filter, never the whole race's place (full review 2026-12-25 mod10-1)
   if (L && !/^km/.test(L.k)) return filt || !asc ? at : L.r || at; // a leg's own place (a mat's place is the race's place there)
   return ['t', 'ct', 'gt', 'p'].includes(B.sort) || L ? at : r.r; // a time: the place by it; a name, a bib, a country: the runner's place
 }

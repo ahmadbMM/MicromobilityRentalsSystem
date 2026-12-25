@@ -847,6 +847,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await page.route(/\/rest\/v1\/rpc\/staff_ask_live$/, (r) => { lives++; return r.fulfill(json(live)); });
     await openPage(page, 1, 'answers');
     await expect.poll(() => lives, { timeout: 45_000, intervals: [1000] }).toBeGreaterThanOrEqual(3);
+    expect(await page.evaluate(`_READ_RPC.has('staff_ask_live')`)).toBe(true); // it only reads: never a save on the wire
     const n = reads;
     expect(n).toBeLessThanOrEqual(3); // on opening, and the first tick's (nothing to compare with yet)
     db.unshift(ans(121, 11, 'Huda Qasim', '+966550001111', { t: 'a tractor ride' }, { status: 'pending', created_at: new Date().toISOString() }));

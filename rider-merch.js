@@ -90,6 +90,7 @@ const MCH_T = {
   cancelled: ['Order cancelled', 'أُلغي الطلب', 'Commande annulée', 'Pedido cancelado', 'Encomenda cancelada', 'آرڈر منسوخ ہو گیا', 'ऑर्डर रद्द हुआ', 'Nakansela ang order', 'अर्डर रद्द भयो', 'অর্ডার বাতিল হয়েছে', 'Pesanan dibatalkan'],
   cancelNo: ['This order can no longer be cancelled.', 'لم يعد بالإمكان إلغاء هذا الطلب.', 'Cette commande ne peut plus être annulée.', 'Este pedido ya no se puede cancelar.', 'Esta encomenda já não pode ser cancelada.', 'یہ آرڈر اب منسوخ نہیں ہو سکتا۔', 'यह ऑर्डर अब रद्द नहीं हो सकता।', 'Hindi na makakansela ang order na ito.', 'यो अर्डर अब रद्द गर्न मिल्दैन।', 'এই অর্ডার আর বাতিল করা যাবে না।', 'Pesanan ini tidak boleh dibatalkan lagi.'],
   errStock: ['Some sizes in your order just sold out. They are marked in your order: change them and send again.', 'نفدت بعض المقاسات في طلبك للتو، وهي معلّمة في طلبك: غيّرها وأرسل مرة أخرى.', 'Certaines tailles viennent d’être épuisées. Elles sont signalées dans votre commande : modifiez-les et renvoyez.', 'Algunas tallas se acaban de agotar. Están marcadas en tu pedido: cámbialas y vuelve a enviar.', 'Alguns tamanhos acabaram de esgotar. Estão assinalados na encomenda: altere-os e envie de novo.', 'آپ کے آرڈر کے کچھ سائز ابھی ختم ہو گئے۔ ان پر نشان لگا ہے: بدل کر دوبارہ بھیجیں۔', 'आपके ऑर्डर के कुछ साइज़ अभी ख़त्म हो गए। उन पर निशान है: बदलकर फिर भेजें।', 'Naubos ang ilang sukat sa order mo. Minarkahan ang mga ito: palitan at ipadala ulit.', 'तपाईंको अर्डरका केही साइज भर्खरै सकिए। तिनमा चिनो छ: बदलेर फेरि पठाउनुहोस्।', 'আপনার অর্ডারের কিছু সাইজ এইমাত্র শেষ হয়েছে। সেগুলো চিহ্নিত: বদলে আবার পাঠান।', 'Beberapa saiz dalam pesanan anda baru habis. Ia ditanda dalam pesanan: tukar dan hantar semula.'],
+  errPrice: ['The price of your order has changed. The new amount is with the bank details: check it, then send again.', 'تغيّر سعر طلبك. المبلغ الجديد مع بيانات البنك: راجعه ثم أرسل مرة أخرى.', 'Le prix de votre commande a changé. Le nouveau montant figure avec les coordonnées bancaires : vérifiez-le, puis renvoyez.', 'El precio de tu pedido ha cambiado. El nuevo importe está con los datos bancarios: revísalo y vuelve a enviar.', 'O preço da sua encomenda mudou. O novo valor está com os dados bancários: verifique-o e envie de novo.', 'آپ کے آرڈر کی قیمت بدل گئی ہے۔ نئی رقم بینک کی تفصیلات کے ساتھ ہے: اسے چیک کریں، پھر دوبارہ بھیجیں۔', 'आपके ऑर्डर की कीमत बदल गई है। नई राशि बैंक विवरण के साथ है: उसे जाँचें, फिर दोबारा भेजें।', 'Nagbago ang presyo ng order mo. Nasa tabi ng bank details ang bagong halaga: suriin ito, saka ipadala ulit.', 'तपाईंको अर्डरको मूल्य बदलिएको छ। नयाँ रकम बैंक विवरणसँगै छ: जाँचेर फेरि पठाउनुहोस्।', 'আপনার অর্ডারের দাম বদলেছে। নতুন পরিমাণ ব্যাংকের বিবরণের সাথে আছে: দেখে নিয়ে আবার পাঠান।', 'Harga pesanan anda telah berubah. Jumlah baharu ada bersama butiran bank: semak, kemudian hantar semula.'],
   errReused: ['This receipt is already attached to another order. Attach the receipt of this transfer.', 'هذا الإيصال مرفق بطلب آخر. أرفق إيصال هذا التحويل.', 'Ce reçu est déjà joint à une autre commande. Joignez le reçu de ce virement.', 'Este comprobante ya está en otro pedido. Adjunta el de esta transferencia.', 'Este comprovativo já está noutra encomenda. Anexe o desta transferência.', 'یہ رسید پہلے سے کسی اور آرڈر کے ساتھ ہے۔ اس ٹرانسفر کی رسید منسلک کریں۔', 'यह रसीद पहले से किसी और ऑर्डर में है। इस ट्रांसफ़र की रसीद जोड़ें।', 'Nakalakip na ang resibong ito sa ibang order. Ilakip ang resibo ng transfer na ito.', 'यो रसिद अर्को अर्डरमा जोडिइसकेको छ। यो ट्रान्सफरको रसिद जोड्नुहोस्।', 'এই রসিদ অন্য অর্ডারে যুক্ত আছে। এই ট্রান্সফারের রসিদ যুক্ত করুন।', 'Resit ini sudah dilampirkan pada pesanan lain. Lampirkan resit pindahan ini.'],
   errPickup: ['Pick where you will collect your order.', 'اختر مكان استلام طلبك.', 'Choisissez où retirer votre commande.', 'Elige dónde recogerás tu pedido.', 'Escolha onde vai levantar a encomenda.', 'منتخب کریں کہ آرڈر کہاں سے وصول کریں گے۔', 'चुनें कि ऑर्डर कहाँ से लेंगे।', 'Piliin kung saan mo kukunin ang order.', 'अर्डर कहाँबाट लिने छान्नुहोस्।', 'অর্ডার কোথা থেকে নেবেন বেছে নিন।', 'Pilih tempat anda akan mengambil pesanan.'],
   errKtri: ['Collection at KAUST Triathlon has closed. Pick another place.', 'انتهى الاستلام في ترايثلون كاوست. اختر مكانًا آخر.', 'Le retrait au KAUST Triathlon est terminé. Choisissez un autre lieu.', 'La recogida en el KAUST Triathlon ha terminado. Elige otro lugar.', 'O levantamento no KAUST Triathlon terminou. Escolha outro local.', 'KAUST Triathlon پر وصولی بند ہو گئی۔ کوئی اور جگہ منتخب کریں۔', 'KAUST Triathlon पर लेना बंद हो गया। दूसरी जगह चुनें।', 'Sarado na ang pagkuha sa KAUST Triathlon. Pumili ng ibang lugar.', 'KAUST Triathlon मा लिने समय सकियो। अर्को ठाउँ छान्नुहोस्।', 'KAUST Triathlon-এ সংগ্রহ বন্ধ হয়েছে। অন্য জায়গা বেছে নিন।', 'Pengambilan di KAUST Triathlon telah ditutup. Pilih tempat lain.'],
@@ -434,19 +435,29 @@ function _mchFile(el) {
 }
 
 // ── send, cancel ────────────────────────────────────────────────────────────────────────────────────────────────────────
-const MCH_ERR = { ref: 'errRef', limit: 'errLimit', stock: 'errStock', reused: 'errReused', proof: 'proofBad', lines: 'errLines', token: 'errToken', closed: 'closed' };
+const MCH_ERR = { price: 'errPrice', ref: 'errRef', limit: 'errLimit', stock: 'errStock', reused: 'errReused', proof: 'proofBad', lines: 'errLines', token: 'errToken', closed: 'closed' };
+// The page read afresh: a read already on its way is let in first, it may be older than what just happened.
+async function _mchFetchNow(M) { for (let i = 0; M.load && i < 100; i++) await new Promise((z) => setTimeout(z, 100)); await _mchFetch(); }
+// The rider's own order a lost answer left behind: this reference, the same lines and place, not cancelled or refused.
+function _mchSentAlready(M, ref) {
+  const key = (L) => (L || []).map((l) => [l.item, l.color, l.size, Number(l.qty)].join('|')).sort().join(',');
+  return ((M.d && M.d.orders) || []).find((x) => x && x.ref === ref && x.pickup === M.pickup && x.status !== 'cancelled' && x.status !== 'rejected' && key(x.lines) === key(M.cart)) || null;
+}
 async function _mchSend() {
   const M = _mchState(), c = _mchSession();
   if (M.busy || !c || !M.cart.length || !M.pickup || !M.proof) return;
   M.busy = true; M.sendErr = ''; M.short = []; _mchPaint();
   const ref = _mchRef();
-  let r; try { r = await sb.rpc('customer_merch_order', { p_id: c.id, p_token: c.session_token, p_lines: M.cart.map((l) => ({ item: l.item, color: l.color, size: l.size, qty: l.qty })), p_pickup: M.pickup, p_proof: M.proof.url, p_proof_name: M.proof.name, p_ref: ref }); } catch (e) { r = { error: e }; }
+  // the total on this screen goes along once the database compares it (customer_merch says checks_total, 20261225200200): an
+  // older order function has no p_total and would refuse the whole call (full review 2026-12-25 mod8-6)
+  const due = M.d && M.d.checks_total === true ? { p_total: Math.round(_mchTotal() * 100) / 100 } : {};
+  let r; try { r = await sb.rpc('customer_merch_order', { p_id: c.id, p_token: c.session_token, p_lines: M.cart.map((l) => ({ item: l.item, color: l.color, size: l.size, qty: l.qty })), p_pickup: M.pickup, p_proof: M.proof.url, p_proof_name: M.proof.name, p_ref: ref, ...due }); } catch (e) { r = { error: e }; }
   const a = r && !r.error ? r.data : null;
   // no answer, or a retry refused as this receipt's or this reference's: the order may have been saved and its answer lost.
   // My orders is read again; an order with this reference is the rider's own, shown as sent (full review 2026-12-22 mod8-2).
   if (!(a && a.ok === true) && (!a || a.error === 'reused' || a.error === 'ref')) {
-    await _mchFetch();
-    const o = S._mch === M ? ((M.d && M.d.orders) || []).find((x) => x && x.ref === ref) : null;
+    await _mchFetchNow(M);
+    const o = S._mch === M ? _mchSentAlready(M, ref) : null;
     if (o) {
       M.busy = false; M.sent = { ref: o.ref, total: o.total != null ? o.total : _mchTotal() };
       M.cart = []; M.proof = null; M.pickup = ''; M.sendErr = ''; _mchRefDone();
@@ -467,6 +478,7 @@ async function _mchSend() {
   const e = a && a.ok === false ? a.error : '';
   if (e === 'stock') { M.short = Array.isArray(a.lines) ? a.lines : []; _mchFetch(); }
   if (e === 'closed') _mchFetch();
+  if (e === 'price') { M.busy = true; await _mchFetchNow(M); M.busy = false; if (S._mch !== M) return; } // the new amount is on the page before the words that name it
   if (e === 'ref') _mchRefDone(); // the reference is another order's: a new one is made and shown (bug hunt 2026-12-09 mod8-5)
   if (e === 'token') _mchDead();
   M.sendErr = e === 'pickup' ? (M.pickup === 'ktri' ? _mchT('errKtri') : _mchT('errPickup')) : _mchT(MCH_ERR[e] || 'errNet');

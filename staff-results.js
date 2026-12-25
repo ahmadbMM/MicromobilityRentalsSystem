@@ -143,6 +143,7 @@ const RXM_T = {
   l_run: ['Run', 'الجري', 'Course à pied', 'Carrera', 'Corrida', 'دوڑ', 'दौड़', 'Takbo', 'दौड', 'দৌড়', 'Larian'],
   l_t1: ['Transition 1', 'الانتقال 1', 'Transition 1', 'Transición 1', 'Transição 1', 'ٹرانزیشن 1', 'ट्रांज़िशन 1', 'Transisyon 1', 'ट्रान्जिसन 1', 'ট্রানজিশন 1', 'Peralihan 1'],
   l_t2: ['Transition 2', 'الانتقال 2', 'Transition 2', 'Transición 2', 'Transição 2', 'ٹرانزیشن 2', 'ट्रांज़िशन 2', 'Transisyon 2', 'ट्रान्जिसन 2', 'ট্রানজিশন 2', 'Peralihan 2'],
+  oneHeld: ['This account already has a result in this contest. Unlink that one first.', 'لهذا الحساب نتيجة في هذه الفئة بالفعل. ألغِ ربطها أولاً.', 'Ce compte a déjà un résultat dans cette catégorie. Déliez-le d’abord.', 'Esta cuenta ya tiene un resultado en esta categoría. Desvincúlalo primero.', 'Esta conta já tem um resultado nesta categoria. Remova primeiro essa ligação.', 'اس اکاؤنٹ کا اس زمرے میں پہلے سے ایک نتیجہ ہے۔ پہلے اس کا لنک ہٹائیں۔', 'इस अकाउंट का इस श्रेणी में पहले से एक परिणाम है। पहले उसका लिंक हटाएँ।', 'May resulta na ang account na ito sa kategoryang ito. I-unlink muna iyon.', 'यो खाताको यस श्रेणीमा पहिले नै एउटा नतिजा छ। पहिले त्यसको लिङ्क हटाउनुहोस्।', 'এই অ্যাকাউন্টের এই বিভাগে ইতিমধ্যে একটি ফলাফল আছে। আগে সেটির লিংক সরান।', 'Akaun ini sudah mempunyai keputusan dalam kategori ini. Nyahpautkan yang itu dahulu.'],
   takenBy: ['This result is already linked to {0}. Unlink it first.', 'هذه النتيجة مربوطة بـ {0}. ألغِ الربط أولاً.', 'Ce résultat est déjà lié à {0}. Déliez-le d’abord.', 'Este resultado ya está vinculado a {0}. Desvincúlalo primero.', 'Este resultado já está ligado a {0}. Remova primeiro a ligação.', 'یہ نتیجہ پہلے ہی {0} سے منسلک ہے۔ پہلے لنک ہٹائیں۔', 'यह परिणाम पहले से {0} से लिंक है। पहले लिंक हटाएँ।', 'Naka-link na ang resultang ito kay {0}. Alisin muna ang link.', 'यो नतिजा पहिले नै {0} सँग जोडिएको छ। पहिले लिङ्क हटाउनुहोस्।', 'এই ফলাফল ইতিমধ্যে {0}-এর সাথে যুক্ত। আগে লিংক সরান।', 'Keputusan ini sudah dipautkan kepada {0}. Nyahpaut dahulu.'],
   stale: ['Someone else saved this race meanwhile. Open it again and redo your change.', 'حفظ شخص آخر هذا السباق في الأثناء. افتحه مرة أخرى وأعد تعديلك.', 'Quelqu’un d’autre a enregistré cette course entre-temps. Rouvrez-la et refaites votre modification.', 'Otra persona guardó esta carrera mientras tanto. Ábrela de nuevo y repite tu cambio.', 'Outra pessoa guardou esta prova entretanto. Abra-a de novo e refaça a alteração.', 'اس دوران کسی اور نے یہ ریس محفوظ کر دی۔ اسے دوبارہ کھولیں اور اپنی تبدیلی پھر سے کریں۔', 'इस बीच किसी और ने यह दौड़ सहेज दी। इसे फिर से खोलें और अपना बदलाव दोबारा करें।', 'May ibang nag-save ng karerang ito habang nag-e-edit ka. Buksan itong muli at ulitin ang pagbabago mo.', 'यसैबीच अरू कसैले यो दौड सेभ गर्नुभयो। यसलाई फेरि खोल्नुहोस् र आफ्नो परिवर्तन फेरि गर्नुहोस्।', 'এর মধ্যে অন্য কেউ এই রেসটি সংরক্ষণ করেছেন। এটি আবার খুলুন এবং আপনার পরিবর্তনটি আবার করুন।', 'Orang lain telah menyimpan perlumbaan ini sementara itu. Buka semula dan buat perubahan anda sekali lagi.'],
   tooMany: ['Too many for one race: at most 3000 finishers in 20 contests. Nothing was added.', 'عدد كبير جدًا لسباق واحد: 3000 متسابق كحد أقصى في 20 فئة. لم تتم إضافة شيء.', 'Trop pour une seule course : 3000 classés au plus dans 20 catégories. Rien n’a été ajouté.', 'Demasiados para una carrera: como máximo 3000 finalistas en 20 categorías. No se añadió nada.', 'Demasiados para uma prova: no máximo 3000 classificados em 20 categorias. Nada foi adicionado.', 'ایک ریس کے لیے بہت زیادہ: زیادہ سے زیادہ 20 زمروں میں 3000 شرکاء۔ کچھ شامل نہیں کیا گیا۔', 'एक दौड़ के लिए बहुत अधिक: 20 श्रेणियों में अधिकतम 3000 प्रतिभागी। कुछ नहीं जोड़ा गया।', 'Sobra para isang karera: hanggang 3000 finisher sa 20 kategorya lang. Walang naidagdag.', 'एउटा दौडका लागि धेरै: 20 वर्गमा बढीमा 3000 सहभागी। केही थपिएन।', 'একটি রেসের জন্য খুব বেশি: 20টি বিভাগে সর্বোচ্চ 3000 জন। কিছুই যোগ করা হয়নি।', 'Terlalu banyak untuk satu perlumbaan: paling banyak 3000 peserta dalam 20 kategori. Tiada apa-apa ditambah.'],
@@ -457,7 +458,7 @@ function _rxPickQ(v) { const M = _rxM(); if (!M.pick) return; M.pick.q = String(
 function _rxSkip(rowId, custId) { const M = _rxM(); M.hide.add(rowId + '|' + custId); M.sg = null; _rxDraw(); }
 // The function is not in the database, or refuses this account: its part hides. A network blip or a timeout is not that.
 function _rxGone(a) { if (!a) return true; if (!a.error) return !a.data; const c = String(a.error.code || ''), m = String(a.error.message || ''); return c === 'PGRST202' || c === '42883' || c === '42501' || /FORBIDDEN|could not find the function|permission denied/i.test(m); }
-function _rxErrCode(r) { return String((r && r.error && r.error.message) || '').trim(); }
+function _rxErrCode(r) { const m = String((r && r.error && r.error.message) || '').trim(); return /^ONE\b/.test(m) ? 'ONE' : m; } // ONE: the account holds another row of this contest (20261225200200)
 async function _rxLink(rowId, custId, source, replace) {
   const M = _rxM(); if (!rowId || !_rxCan() || M.working) return; // a row not saved yet has no id
   const r = M.d.rows.find((x) => x.id === rowId), c = r && M.d.contests.find((x) => x.k === r.k); if (!r || !c) return;
@@ -475,11 +476,12 @@ async function _rxLink(rowId, custId, source, replace) {
     const code = _rxErrCode(a);
     if (code === 'TAKEN') { const was = M.links.find((l) => l.row === rowId && l.status === 'linked'); M.pick = { row: rowId, leg: '', q: P ? P.q : '', err: '', taken: { cust: String(custId), was: (was && was.name) || '' } }; _rxDraw(); return; }
     if (code === 'LEGS' && P) { P.err = _rxT('legsNeed'); _rxDraw(); return; }
+    if (code === 'ONE') { if (P) P.err = _rxT('oneHeld'); else M.err = _rxT('oneHeld'); _rxDraw(); return; }
     const w = _rxD().werr; if (w) w(a, 'result link'); return;
   }
   const acc = (_rxD().custs ? _rxD().custs() : []).find((x) => String(x.id) === String(custId));
   _rxSay(_rxT('linked', c.team && P ? r.n + ' · ' + _rxLegName(P.leg) : r.n, (acc && acc.name) || ''));
-  M.pick = null; await _rxLinksLoad();
+  M.pick = null; M.err = ''; await _rxLinksLoad();
 }
 // One leg off an account, on a second tap: its other legs stay; with none left the account is off the team.
 async function _rxLegOff(linkId, leg) {
@@ -506,6 +508,7 @@ async function _rxDecide(linkId, status) {
   if (_rxM() !== M) return; M.working = false;
   if (a && a.error) {
     if (_rxErrCode(a) === 'TAKEN') { M.err = _rxT('takenBy', (M.links.find((x) => x.row === l.row && x.status === 'linked') || {}).name || ''); _rxDraw(); return; }
+    if (_rxErrCode(a) === 'ONE') { M.err = _rxT('oneHeld'); _rxDraw(); return; }
     const w = _rxD().werr; if (w) w(a, 'result link'); return;
   }
   M.err = ''; _rxSay(_rxT(status === 'linked' ? 'linked' : 'declined', (r && r.n) || '', l.name || ''));
@@ -981,7 +984,8 @@ async function _rzInbDo(k, what) {
     if (_rxErrCode(a) === 'TAKEN') { // who holds it, read from the race's links: the inbox does not carry it
       const h = await _rxRpc('staff_result_links', { p_rid: Number(i.x.rid) }), hl = h && !h.error && h.data && Array.isArray(h.data.links) ? h.data.links.find((l) => String(l.row) === String(i.x.row) && l.status === 'linked') : null;
       if (d.toast) d.toast(_rxT('takenBy', (hl && hl.name) || '–'), 'error');
-    } else if (d.werr) d.werr(a, 'result link');
+    } else if (_rxErrCode(a) === 'ONE') { if (d.toast) d.toast(_rxT('oneHeld'), 'error'); }
+    else if (d.werr) d.werr(a, 'result link');
     return;
   }
   _rzSayRid(i.x.rid, _rxT(status === 'linked' ? 'linked' : 'declined', i.x.n || '', i.x.name || ''));
@@ -1301,6 +1305,7 @@ async function _rzPopMove(custId) {
   let a = await _rxRpc('staff_result_link_save', { p: { rid: String(R.rid), row: String(R.row), customer: String(custId), legs, status: 'linked', source: 'staff', replace: !team, by: _rzOp() } });
   if (team && (!a || !a.error)) a = await _rxRpc('staff_result_link_delete', { p_id: Number(R.link) });
   P.busy = false;
+  if (_rxErrCode(a) === 'ONE') { P.err = _rxT('oneHeld'); _rzPopPaint(); return; }
   if (a && a.error) { const w = _rxD().werr; if (w) w(a, 'result link'); return; }
   const acc = (_rxD().custs ? _rxD().custs() : []).find((y) => String(y.id) === String(custId));
   if (S._rzp === P) _rzPopClose();

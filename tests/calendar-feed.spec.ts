@@ -622,11 +622,23 @@ test.describe('@customer:account the calendar\'s events', () => {
     expect(field(feedBody(items, undefined, 'https://site.test', NOW), 'DESCRIPTION')[0]).toContain('Gathering 6:30 AM · Start 7 PM');
   });
 
+  // full review 2026-12-22 fn1-5, 2026-12-25: the group line of the booking's own file, once calendar_feed sends gender_only
+  test('who a session is for is said as the booking\'s own file says it', async () => {
+    const feedBody = await load();
+    const one = (o: Record<string, unknown>, lang = 'en') => field(feedBody([{ id: 'q1', date: '2099-01-03', time: '18:00 - 20:00', ek: 'community', rk: 'swim', appr: false, title: null, title_ar: null, meet: null, loc: 'JYC', held: false, ...o }], lang, 'https://site.test', NOW).replace(/\r\n /g, ''), 'DESCRIPTION')[0];
+    expect(one({ gender_only: 'male' })).toContain('Men only');
+    expect(one({ gender_only: 'female' })).toContain('Women only');
+    expect(one({ gender_only: null })).toContain('Mixed'); // the pool says mixed
+    expect(one({ gender_only: null, rk: 'saturday' })).not.toContain('Mixed');
+    expect(one({ gender_only: 'female' }, 'ar')).toContain('للنساء فقط');
+    expect(one({})).not.toMatch(/Mixed|only/); // a database that does not send it: nothing is claimed
+  });
+
   test('its words are the app\'s own, in all ten languages', async ({ page }) => {
     const m = await freshModule('functions/api/ics.js');
     const langs = m.FEED_LANGS as string[], words = m.FEED_WORDS as Record<string, string[]>;
     expect(langs).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']);
-    const KEY: Record<string, string> = { ride: 'icsRideTitle', t100r: 'evT1Name', petromin: 'evPetroName', swim: 'evSwimName', workshop: 'evWorkshopName', snd96: 'evSnd96Name', event: 'evEventName', runher: 'evRunHerName', vlap: 'evVlapName', arena: 'evArenaName', defe5k: 'evDefeName', rm10k: 'evBuName', blood: 'evBloodName', yoga: 'evYogaName', farm: 'evFarmName', ktri: 'evKtriName', paint: 'evPaintName', wed: 'evWedName', fri: 'evFriName', tyouth: 'evTyName', ktbus: 'evKtbusName', testride: 'evTestName', saturday: 'evSatName', jcc: 'evJccName', jyc: 'venueJyc', gym: 'venueGymnation', meet: 'meetPointLbl', gather: 'commGatherShort', start: 'commStartShort', doors: 'vlDoorsShort', heat: 'vlHeatShort', arrive: 'fhArrive', dinner: 'fhDinner', dRide: 'icsDescRide', dMeet: 'icsDescMeet', dBike: 'icsDescBike', dVisit: 'icsDescVisit', alarm: 'icsAlarm' };
+    const KEY: Record<string, string> = { ride: 'icsRideTitle', t100r: 'evT1Name', petromin: 'evPetroName', swim: 'evSwimName', workshop: 'evWorkshopName', snd96: 'evSnd96Name', event: 'evEventName', runher: 'evRunHerName', vlap: 'evVlapName', arena: 'evArenaName', defe5k: 'evDefeName', rm10k: 'evBuName', blood: 'evBloodName', yoga: 'evYogaName', farm: 'evFarmName', ktri: 'evKtriName', paint: 'evPaintName', wed: 'evWedName', fri: 'evFriName', tyouth: 'evTyName', ktbus: 'evKtbusName', testride: 'evTestName', saturday: 'evSatName', jcc: 'evJccName', jyc: 'venueJyc', gym: 'venueGymnation', meet: 'meetPointLbl', gather: 'commGatherShort', start: 'commStartShort', doors: 'vlDoorsShort', heat: 'vlHeatShort', arrive: 'fhArrive', dinner: 'fhDinner', dRide: 'icsDescRide', dMeet: 'icsDescMeet', dBike: 'icsDescBike', dVisit: 'icsDescVisit', gMale: 'sgMale', gFemale: 'sgFemale', gMixed: 'sgMixed', alarm: 'icsAlarm' };
     expect(Object.keys(words).sort()).toEqual(Object.keys(KEY).sort());
     for (const [k, row] of Object.entries(words)) {
       expect(row, k).toHaveLength(11);

@@ -224,6 +224,35 @@ test.describe('@staff:merch the Merch section, Page tab', () => {
     expect(await page.evaluate(`S._mlk.at`)).toBe('T2'); // the page changed: the next Page save is refused and read again
   });
 
+  // full review 2026-12-22 app30-5, 2026-12-25: an item carries updated_at since 20261225200200
+  test('an item someone else saved meanwhile is not written over: said, their price loaded, the typed change kept', async ({ page }) => {
+    const db = newDb({ items: ITEM_ROWS().map((i) => ({ ...i, updated_at: '2026-12-20T10:00:00+00:00' })) });
+    await staff(page, db);
+    const urls: string[] = [];
+    let peer = true;
+    await page.route(/\/rest\/v1\/merch_items\b/, async (route) => {
+      if (route.request().method() !== 'PATCH') return route.fallback();
+      urls.push(decodeURIComponent(route.request().url()));
+      if (!peer) return route.fallback();
+      peer = false; // the other person's save got there first: this one matches no row
+      db.items = db.items.map((i) => (i.id === 'tee' ? { ...i, price_full: 170, updated_at: '2026-12-20T10:05:00+00:00' } : i));
+      return route.fulfill({ status: 200, headers: J, body: '[]' });
+    });
+    const t = tab(page);
+    await t.locator('.mrc-seg .filter-pill', { hasText: 'Page' }).click();
+    await t.locator('#mlk-tee-price_member').fill('120');
+    await t.locator('.mlk-save').click();
+    await expect(page.locator('.toast.error').filter({ hasText: 'Someone else saved this page meanwhile' }).first()).toBeAttached(); // said beside Save (_actSaid)
+    expect(urls[0]).toContain('updated_at=eq.2026-12-20T10:00:00+00:00');
+    expect(db.writes).toEqual([]);
+    await expect(t.locator('#mlk-tee-price_full')).toHaveValue('170');
+    await expect(t.locator('#mlk-tee-price_member')).toHaveValue('120');
+    await t.locator('.mlk-save').click();
+    await expect.poll(() => db.writes.length).toBe(1);
+    expect(db.writes[0].body).toEqual({ price_member: 120 });
+    expect(urls[1]).toContain('updated_at=eq.2026-12-20T10:05:00+00:00');
+  });
+
   test('nothing changed: nothing written', async ({ page }) => {
     const db = newDb();
     await staff(page, db);
