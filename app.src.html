@@ -3682,7 +3682,7 @@ const _READ_RPC=new Set(['sat_ride_dates','_till_expected','staff_team_pii_min',
   // database declares STABLE (it cannot save) and that still went out as a save: the rider's and the public ones,
   'answer_suggestions','ask_list','ask_live','ask_page','chat_peek','chat_read','customer_cake','customer_distances','customer_helper_path','customer_kt_bus_docs','customer_push_prefs','customer_survey','customer_survey_mine','customer_tri_teams','customer_vl_teams','fri_holder','hub_month','hub_post_img','hub_season','kt_trans_full','locker_board','member_bikes_open','member_bikes_state','member_interests_get','mentor_feed','my_board_places','open_reminders_mine','results_search','ride_suggestions_mine','sat_selfci_window','sport_option_list','store_handover_slots','volunteer_cert_check',
   // and the staff screens' own reads (the wallet, the store, payments, Care, the Saturday ride, surveys, the team)
-  'staff_ask_pending','staff_cancel_held','staff_desk_report','staff_ticket_keys','staff_care_cases','staff_care_marks','staff_circuit_totals','staff_community_form_funnel','staff_crew_links','staff_crew_people','staff_distance_board','staff_helper_days','staff_hub_numbers','staff_id_badge_accounts','staff_id_badge_pick','staff_id_badge_spare','staff_interest_counts','staff_kt_bus_docs','staff_mention_list','staff_monthly_totals','staff_my_rider','staff_my_rota_windows','staff_part_timer_accounts','staff_passkeys','staff_payment_figures','staff_payments','staff_reserve_funnel','staff_sat_groups','staff_sat_marks','staff_sat_req_extras','staff_sat_selfci_cfg','staff_sat_settings','staff_saturday_ride_report','staff_screens','staff_sr3p_leads','staff_store_after_order','staff_store_after_queue','staff_store_mode','staff_store_orders','staff_store_quotes','staff_store_ready','staff_store_report','staff_store_returns','staff_store_session_handovers','staff_store_stock_moves','staff_store_stock_requests','staff_survey_list','staff_survey_results','staff_team_access_hours','staff_wallet','staff_wallet_balances','staff_wallet_fees','staff_wallet_moves','staff_xp_packs','staff_xp_purchases']);
+  'staff_ask_pending','staff_cancel_held','staff_desk_report','staff_ticket_keys','staff_care_cases','staff_care_counts','staff_care_marks','staff_circuit_totals','staff_community_form_funnel','staff_crew_links','staff_crew_people','staff_distance_board','staff_helper_days','staff_hub_numbers','staff_id_badge_accounts','staff_id_badge_pick','staff_id_badge_spare','staff_interest_counts','staff_kt_bus_docs','staff_mention_list','staff_monthly_totals','staff_my_rider','staff_my_rota_windows','staff_part_timer_accounts','staff_passkeys','staff_payment_figures','staff_payments','staff_reserve_funnel','staff_sat_groups','staff_sat_marks','staff_sat_req_extras','staff_sat_selfci_cfg','staff_sat_settings','staff_saturday_ride_report','staff_screens','staff_sr3p_leads','staff_store_after_order','staff_store_after_queue','staff_store_mode','staff_store_orders','staff_store_quotes','staff_store_ready','staff_store_report','staff_store_returns','staff_store_session_handovers','staff_store_stock_moves','staff_store_stock_requests','staff_survey_list','staff_survey_results','staff_team_access_hours','staff_wallet','staff_wallet_balances','staff_wallet_fees','staff_wallet_moves','staff_xp_packs','staff_xp_purchases']);
 function _fetchT(input,init){
   const m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
   const _rpc=m==='POST'&&/\/rest\/v1\/rpc\/([^/?#]+)/.exec(String((input&&input.url)||input));
@@ -4073,6 +4073,7 @@ function entryFromDB(e){
     cancelledBy:e.cancelled_by||null, // 'staff' | 'customer' | null when it predates the column
     cancelReason:e.cancel_reason||null,cancelNote:e.cancel_note||null, // why the rider cancelled (a CANCEL_REASONS code; Other's words)
     removedBike:e.removed_bike||null, // the bike staff had reserved for a waiting rider when the booking was removed (queue_entries.removed_bike, once the database has it)
+    acctHolder:e.acct_holder===true, // a Farm House night: this row is the account holder's own (queue_entries.acct_holder, once the database has it)
     removedFrom:e.removed_from||null, // what a removed row was before removal, so Restore can bring it back as that
     walletPaid:Number(e.wallet_paid)||0, // how much of this booking the wallet holds (20261103140000)
     toReserve:!!e.to_reserve, // staff mark: hold a bike for this booking, before one is chosen
@@ -11251,7 +11252,11 @@ function _fhPartyRows(sid){
   const c=S.loggedIn||getSession();if(!c||!c.id)return[];
   return getQueue().filter(e=>e.customerId===c.id&&e.sessionId===sid&&(e.status==='waiting'||e.status==='waitlist')).sort((a,b)=>(a.queueNum||0)-(b.queueNum||0));
 }
+// The database marks the holder's own row (acctHolder); taken off by staff, no row here is theirs. A booking from before the
+// mark goes by the account's name, then the first row, which is the holder's as the night is booked (app12-6).
 function _fhHolderId(rows){
+  const own=rows.find(e=>e.acctHolder);if(own)return own.id;
+  if(rows.length&&getQueue().some(e=>e.acctHolder&&e.sessionId===rows[0].sessionId&&e.customerId===rows[0].customerId))return'';
   const c=S.loggedIn||getSession(),nm=String(c&&c.name||'').trim().toLowerCase();
   const h=rows.find(e=>String(e.name||'').trim().toLowerCase()===nm);return(h||rows[0]||{}).id;
 }
@@ -17331,7 +17336,7 @@ async function _ktTkSave(id){
   if(!_ktLegsOf(f.legs).length){_errNote(t('ktErrLegs'));return;}
   S._ktBusy=true;const r=await _ktTeamCall(id,op,f.code,f.legs);S._ktBusy=false;
   if(r.err){if(!r.said)_errNote(t(r.err));return;}
-  S._ktTk=null;toast(t(op==='new'?'ktTeamMade':op==='join'?'ktTeamJoined':'ktTeamSaved').replace('{0}',r.data.team||''));_defeRegPaint();
+  S._ktTk=null;toast(t(op==='new'?'ktTeamMade':op==='join'?'ktTeamJoined':'ktTeamSaved').replace('{0}',r.data.team||''));_defeRegPaint();_ktBikeSync(id);
 }
 async function _ktTkLeave(id){
   if(S._ktBusy)return;S._ktBusy=true;const r=await _ktTeamCall(id,'leave');S._ktBusy=false;
@@ -17382,6 +17387,14 @@ function _ktPickOpen(id){
 }
 function _on_ktPick_bd(event,el){if(event.target===el)_ktPickX();}
 function _ktPickX(){S._ktEd=null;closeConfirm();}
+// The database gives the bike the race the rider changed to (no bike off the bike leg, their own when the row had none,
+// 20261225200100, app16-2): the row on this phone is read again when its bike no longer fits its race.
+function _ktBikeSync(id){
+  const e=_qGet(id);if(!e||e.assignedBikeId||!e.triRace||(_ktIsTeam(e.triRace)&&!e.triLegs))return;
+  const on=_ktBikeFor(e.triRace,e.triTeam,e.triLegs),ty=e.typePreference||'';
+  if(on?ty&&ty!=='None':ty==='None')return;
+  loadData().then(()=>{const q=_qGet(id);if(q)(S.lastTickets||[]).forEach(x=>{if(x&&x.id===id){x.typePreference=q.typePreference;x.size=q.size;x.height=q.height;}});_defeRegPaint();},()=>{});
+}
 async function _ktRaceSet(id,k){
   if(!_ktRaceOk(k)||S._ktBusy)return;S._ktBusy=true;
   if(document.querySelector('#confirm-modal .kt-pick-dlg'))closeConfirm();
@@ -17390,7 +17403,7 @@ async function _ktRaceSet(id,k){
   if(res==='ok'){if(was!==k){if(q){q.triTeam=null;q.triLegs=null;} // the server clears the relay team when the race changes
     (S.lastTickets||[]).forEach(x=>{if(x&&x.id===id){x.triTeam=null;x.triLegs=null;}});if(S._ktTk&&S._ktTk.id===id)S._ktTk=null;
     if(S._ktTm&&S._ktTm.v)delete S._ktTm.v[id];_ktTeamsLoad(true); // and the teams answer held for the ticket, else the old team showed for a minute
-    toast(t('ktRaceSaved'));try{_cacheSave();}catch(_){}}}
+    toast(t('ktRaceSaved'));try{_cacheSave();}catch(_){}_ktBikeSync(id);}}
   else{if(q)q.triRace=was;_errNote(t(res==='no'?'ieRefused':'errConnection'),1);}
   _defeRegPaint();
 }
@@ -17499,8 +17512,23 @@ async function _ktStSave(){
         if(!(h>=80&&h<=230)){toast(t('sr3kHeightErr'),'error');const el=document.getElementById('kst-h');if(el)try{el.focus();}catch(_){}return;} // a rental is sized by the height; the desk's range
         Object.assign(row,{type_preference:ty,height:h,size:heightToSize(h,ty)||''});}}
   }
-  S._ktStBusy=true;const bad=await _wr(sb.from('queue_entries').update(row).eq('id',e.id),'save booking');S._ktStBusy=false;
-  if(bad)return;
+  S._ktStBusy=true;
+  let done=false;
+  try{
+    // staff_tri_save (20261225200100): the team's limits are checked under its lock, where two desks, or the rider, could
+    // each pass this device's own check and leave four in a team or a leg twice (app16-4). Without it, the plain write.
+    if(!S._ktStNoRpc){
+      let r;try{r=await sb.rpc('staff_tri_save',{p_entry_id:e.id,p_race:race,p_team:st.team==='__new'&&team?'new':team,p_legs:row.tri_legs,
+        p_type:row.type_preference||null,p_size:row.type_preference?row.size:null,p_height:row.type_preference?row.height:null});}catch(err){r={error:err};}
+      if(r&&r.error&&_rpcAbsent(r.error))S._ktStNoRpc=true;
+      else if(r&&r.error){
+        const m=String(r.error.message||''),k=/TEAM_FULL/.test(m)?'ktErrFull':/LEG_TAKEN/.test(m)?'ktErrLeg':/TEAM_RACE|BOOKING_NOT_FOUND/.test(m)?'errChangedElsewhere':'';
+        if(k){toast(t(k),'error');await loadDataLight();if(S._ktSt===st)_ktStPaint();}else _writeErr(r,'save booking');
+        return;
+      }else{done=true;const d=r&&r.data;if(d&&d.ok){team=d.team||null;row.tri_team=team;row.tri_legs=d.legs||null;}}
+    }
+    if(!done&&await _wr(sb.from('queue_entries').update(row).eq('id',e.id),'save booking'))return;
+  }finally{S._ktStBusy=false;}
   e.triRace=race;e.triTeam=team;e.triLegs=row.tri_legs;if(row.type_preference){e.typePreference=row.type_preference;e.size=row.size;e.height=row.height;}
   logAction(t('ktStLog').replace('{0}',(e.name||'')+' · '+[race?_ktRaceName(race):'—',team||''].filter(Boolean).join(' · ')));
   toast(t('ktStSaved'),'success');
@@ -43249,17 +43277,28 @@ async function _lkEdSave(){
   if(Object.keys(args).every(k=>k==='p_rental'||args[k]==null)){_lkEdClose();return;}
   const o=_lkOfferPrices(),fee=r.house?0:(P.p==='both'?o.both:o.one);
   P.busy=true;_lkEdDraw();
-  let res;try{res=await _lkEdRpc('staff_locker_edit',args,{what:t('lkRefundTitle'),opt:{kind:'refund',amount:Math.max(0,(Number(r.price)||0)-fee)}});}finally{P.busy=false;}
+  const gate={what:t('lkRefundTitle'),opt:{kind:'refund',amount:Math.max(0,(Number(r.price)||0)-fee)}};
+  let res,noOff=false;
+  try{
+    res=await _lkEdRpc('staff_locker_edit',args,gate);
+    // A database that cannot take an account off yet refuses the whole call: the other changes are saved without it, and
+    // the account is what waits (full review 2026-12-25, app-07#2).
+    if(res&&res.error&&args.p_customer==='-'&&/^NOT_FOUND: no such account/.test(String(res.error.message||''))){
+      noOff=true;
+      if(Object.keys(args).some(k=>k!=='p_rental'&&k!=='p_customer'&&args[k]!=null)){args.p_customer=null;res=await _lkEdRpc('staff_locker_edit',args,gate);}
+    }
+  }finally{P.busy=false;}
   const open=()=>S._lkEd===P; // what the answer says is done whatever the dialog shows now: a fee owed reaches the till (bug hunt 2026-11-11)
   if(!res){if(open())_lkEdDraw();return;}
-  if(res.error){toast(args.p_customer==='-'&&/^NOT_FOUND/.test(String(res.error.message||''))?t('dbPending'):_lkSay(res.error),'error');_lkLoad(true,P.day0);if(open())_lkEdDraw();return;} // a database that cannot take an account off yet says so
+  if(res.error){toast(noOff&&args.p_customer==='-'?t('dbPending'):_lkSay(res.error),'error');_lkLoad(true,P.day0);if(open())_lkEdDraw();return;} // a database that cannot take an account off yet says so
   const d=res.data&&typeof res.data==='object'?res.data:{};
   await _lkEdAfter(d,P);
   haptic();
   const who=P.custId||(args.p_customer==='-'?null:r.customer_id)||null,nm=name||r.name||'';
   if(Number(d.due)>0){_lkTill(who,nm,[{p:d.period||P.p,code:d.code||'',lk:P.id,price:Number(d.due),extra:true}],false);toast(t('lkDueTill').replace('{0}',_money(Number(d.due),_NOISO)),'info');} // seen, not only heard: there is money to take
   else if(Number(d.back)>0){toast(t('lkBackWal').replace('{0}',_money(Number(d.back),_NOISO)),'info');if(typeof _cwLoad==='function')_cwLoad(true).catch(()=>{});}
-  else toast(t('lkEdSaved'));
+  else if(!noOff)toast(t('lkEdSaved'));
+  if(noOff)toast(t('dbPending'),'warning'); // the rest is saved, the account is still on it
   logAction(`${t('lkEdTitle')}: ${nm}${d.code?' · '+d.code:''} · ${_lkPeriodTxt(d.period||P.p)}${d.day&&d.day!==P.day0?' · '+shortDate(d.day):''}`,{k:'locker',e:'locker_rental',id:P.id});
   if(open())_lkEdClose();
 }
@@ -60711,8 +60750,16 @@ function _sr3pRm(i){const p=_sr3pS().pk;if(!p||p.busy||!p.list[i])return;p.list.
 async function _sr3pSave(){
   const c=_sr3pS(),p=c.pk,s=_sr2Sess();if(!p||!s)return;
   p.busy=true;p.err='';_sr3pPickPaint();
-  const arg=p.list.map(x=>x.u?{u:x.u}:x.c?{c:x.c}:{n:x.n});
-  let r;try{r=await sb.rpc('staff_sr3p_set_leads',{p_session:s.id,p_group:p.g,p_leads:arg});}catch(e){r={error:e};}
+  const arg=p.list.map(x=>x.u?{u:x.u}:x.c?{c:x.c}:{n:x.n}),args={p_session:s.id,p_group:p.g,p_leads:arg};
+  // The list this one was built on goes with it (p_expected, 20261225200100): the server refuses STALE when another desk
+  // changed the group meanwhile, instead of dropping the lead it added (app45-3). A database without it saves as before.
+  const exp=_sr3pLeads(s.id,p.g).map(x=>x.u?'u:'+x.u:x.c?'c:'+x.c:'n:'+x.n);
+  let r;try{r=await sb.rpc('staff_sr3p_set_leads',c.noExp?args:{...args,p_expected:exp});}catch(e){r={error:e};}
+  if(!c.noExp&&r&&r.error&&_rpcAbsent(r.error)){c.noExp=true;try{r=await sb.rpc('staff_sr3p_set_leads',args);}catch(e){r={error:e};}}
+  if(r&&r.error&&/^STALE/.test(String(r.error.message||''))){
+    await Promise.resolve(_sr3pLoad(s.id,true)).catch(()=>{});
+    if(c.pk!==p)return;p.busy=false;p.err=t('crwChanged');p.list=_sr3pLeads(s.id,p.g).map(x=>({...x}));_sr3pPickPaint();return;
+  }
   if(c.pk!==p)return;p.busy=false;
   if(r&&r.error){p.err=_rpcMessage(r.error);p.list=_sr3pLeads(s.id,p.g).map(x=>({...x}));_sr3pPickPaint();return;}
   const d=_sr3pD(s.id);if(d)d.leads=d.leads.filter(x=>x.g!==p.g).concat(p.list.map(x=>({...x,g:p.g})));
@@ -67796,7 +67843,7 @@ function _ibgCard(d){
   const nm=w.name||w.email||'';
   const ini=String(nm||'?').trim().split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
   const av=/^(https:\/\/|data:image\/)/.test(String(w.photo||''))?`<img class="ibg-av" src="${esc(w.photo)}" alt="" decoding="async">`:`<span class="ibg-av" aria-hidden="true">${esc(ini)}</span>`;
-  const flag=d.valid?`<div class="ibg-flag is-on" role="status">${_artIcon('shield',16)}<span><strong>${esc(t('ibgValid'))}</strong></span></div>`:bad(d.revoked_at?t('ibgWhyCancelled'):vol?t('ibgVolOff'):t('ibgAcctOff'));
+  const flag=d.valid?`<div class="ibg-flag is-on" role="status">${_artIcon('shield',16)}<span><strong>${esc(t('ibgValid'))}</strong></span></div>`:bad(d.revoked_at?t('ibgWhyCancelled'):vol&&d.not_yet&&w.status==='active'?`${t('ibgHeldFor')}: ${_ibgDay(w.day)}`:vol?t('ibgVolOff'):t('ibgAcctOff')); // a card for a later day says its day
   const kv=(l,v)=>v===''||v==null?'':`<div class="ibg-kv"><dt>${esc(l)}</dt><dd>${v}</dd></div>`;
   const digits=p=>String(p||'').replace(/[^\d+]/g,'');
   const tel=p=>p?`<a href="tel:${esc(digits(p))}"><bdi dir="ltr">${esc(fmtPhone(String(p)))}</bdi></a>`:'';
@@ -71476,6 +71523,14 @@ async function _releaseBikes(ids,ctx,inUse){
   else try{const b=await sb.from('bikes').select('id,status');if(b&&!b.error){const m=new Map((b.data||[]).map(x=>[String(x.id),x.status]));S.bikes=(S.bikes||[]).map(x=>m.has(String(x.id))&&m.get(String(x.id))!==x.status?{...x,status:m.get(String(x.id))}:x);}}catch(_){}
   return bad;
 }
+// Bikes an undo claimed go back where they came from (from: _reclaimBikes' or staff_unreturn's, by bike): one taken out of
+// 'check' or the workshop went back on the rack as free, and a damaged bike was offered to the next rider (app-12#2).
+async function _bikesGiveBack(ids,from,ctx){
+  const f=from||{},out=(ids||[]).filter(b=>f[b]==='check'||f[b]==='maintenance');
+  let bad=await _releaseBikes((ids||[]).filter(b=>!out.includes(b)),ctx);
+  for(const b of out)if(await _wr(sb.from('bikes').update({status:f[b],...(f[b]==='maintenance'?{retired_date:_todayISO()}:{})}).eq('id',b).eq('status','in-use'),ctx))bad=true;
+  return bad;
+}
 // Whether a night has a confirmed place free: the live bookings that hold a place, not counting
 // the waitlist (those are the riders waiting FOR one). Approval rides are hand-picked. The places are
 // spotsLeft's, less the bikes out of service (bug hunt 2026-11-10). skipId: a booking just freed whose
@@ -72122,7 +72177,33 @@ async function _returnWrite(id,markPaid,cond,notes,photo,x){
 // retry: what the error bar's Retry runs (the Petromin desk's, which moves the registration's booking again).
 // from: the status the return left the bikes in ('check' with "check every returned bike" on, 'maintenance' when damaged):
 // the undo takes the bike back from there too (app53-1: it could not, and the rider read as riding with no bike).
+// staff_unreturn (20261225200100) does it whole: the bikes from wherever the return left them, their ride records open again,
+// the Workshop ticket of a damaged return gone, and refused when somebody else has a bike. False: a database without it
+// (the caller writes as before); else {err}, {lost:true} (another desk moved the booking) or its answer.
+async function _unreturnRpc(id,unpay,reopen){
+  if(S._unretOff||!sb)return false;
+  const args={p_booking_id:id,p_op_id:_opId(),p_unpay:!!unpay,p_reopen:!!reopen};
+  let r;try{r=await sb.rpc('staff_unreturn',args);}catch(e){r={error:e};}
+  if(r&&r.error&&_errKind(r.error)==='net'&&!_isOffline())try{r=await sb.rpc('staff_unreturn',args);}catch(e){r={error:e};} // the answer lost on the way: the same op id answers what the first call did
+  if(r&&r.error&&_rpcAbsent(r.error)){S._unretOff=true;return false;}
+  if(!r||r.error)return{err:(r&&r.error)||{message:t('errSomethingWrong')}};
+  const d=r.data;if(!d||d.ok!==true)return{err:{message:t('errSomethingWrong')}};
+  return d.noop?{lost:true}:d;
+}
+function _unretSay(err,retry){
+  if(/^(BIKE_UNAVAILABLE|BOOKING_NOT_FOUND|BAD_BOOKING_STATE)/.test(String(err.message||'')))toast(_rpcMessage(err),'error');
+  else _writeErr({error:err},'undo return',retry);
+}
+// Resolves true, or false once the refusal is said; S._unretTaken: it was refused because a bike is not free any more.
 async function _unreturnWrite(id,bikeIds,markPaid,retry,from){
+  S._unretTaken=false;
+  const one=await _unreturnRpc(id,markPaid,false);
+  if(one!==false){
+    if(one.err){S._unretTaken=/^BIKE_UNAVAILABLE/.test(String(one.err.message||''));_unretSay(one.err,retry);return false;}
+    if(one.lost){toast(t('errChangedElsewhere'),'warning');return false;}
+    try{localStorage.setItem('cq_ct_'+id,Date.now());}catch(e){}
+    return true;
+  }
   try{localStorage.setItem('cq_ct_'+id,Date.now());}catch(e){}
   // The returned bike may already be under a new rider — reclaim atomically, never force-flip.
   const claimed=await _reclaimBikes(bikeIds,from,id);
@@ -72131,8 +72212,8 @@ async function _unreturnWrite(id,bikeIds,markPaid,retry,from){
   if(claimed.length<bikeIds.length)u.assigned_bike_id=claimed.length===0?null:claimed.length===1?claimed[0]:JSON.stringify(claimed);
   // only while the row is still the return this undoes (bug hunt 2026-11-11): one removed, cancelled or re-opened since stays as it is
   const _u=await sb.from('queue_entries').update(u).eq('id',id).eq('status','done').select('id');
-  if(_writeErr(_u,'undo return',retry)){await _releaseBikes(claimed,'undo return');return false;}
-  if(!_landed(_u)){await _releaseBikes(claimed,'undo return');toast(t('errChangedElsewhere'),'warning');return false;}
+  if(_writeErr(_u,'undo return',retry)){await _bikesGiveBack(claimed,claimed.from,'undo return');return false;}
+  if(!_landed(_u)){await _bikesGiveBack(claimed,claimed.from,'undo return');toast(t('errChangedElsewhere'),'warning');return false;}
   await _wr(sb.from('queue_entries').update({checked_out_at:null}).eq('id',id).eq('status','active'),'undo check-out');
   return true;
 }
@@ -72585,24 +72666,38 @@ async function doReopen(id){
   // bike used to stay attached whatever it was doing now - out under the next rider, or in the
   // workshop after a damaged return - so two riders were "on" one bike and returning this one
   // freed it from under the other.
-  const claimed=await _reclaimBikes(bikeIds);
+  // staff_unreturn does it in one step (p_reopen: a bike out with somebody else, or in the workshop, stays where it is and
+  // the booking opens without it); a database without it takes the writes below. A bike the return put on check comes back
+  // to its own rider either way (app-11#1): it used to stay there and the rider read as riding with no bike.
+  const savedBy=entry.checkedOutBy||null,rpc=await _unreturnRpc(id,false,true);
+  if(rpc&&rpc.err){_unretSay(rpc.err);await loadData();renderStaffQueue();return;}
+  if(rpc&&rpc.lost)return _lostRace();
+  const claimed=rpc?(Array.isArray(rpc.bikes)?rpc.bikes.map(String):[]):await _reclaimBikes(bikeIds,'check',id);
+  const _from=(rpc?rpc.from:claimed.from)||{};
   // Back on the bike: the return's check-out stamp goes, as Undo return clears it (2026-10-07: History
   // showed "Out" under a rider still riding); the Undo below puts it back.
   const patch={status:'active',checked_out_at:null};
-  if(claimed.length<bikeIds.length){patch.assigned_bike_id=claimed.length===0?null:claimed.length===1?claimed[0]:JSON.stringify(claimed);toast(t('errBikeUnavailable'),'warning');}
-  const _or=await sb.from('queue_entries').update(patch).eq('id',id).eq('status','done').select('id');
-  const _release=()=>_releaseBikes(claimed,'re-open');
-  if(_writeErr(_or,'re-open')){await _release();await loadData();renderStaffQueue();return;}
-  if(!_landed(_or)){await _release();return _lostRace();}
+  if(rpc){
+    if((rpc.link??null)!==savedAssigned)patch.assigned_bike_id=rpc.link??null;
+    if((rpc.left||[]).length)toast(t('errBikeUnavailable'),'warning');
+  }else{
+    if(claimed.length<bikeIds.length){patch.assigned_bike_id=claimed.length===0?null:claimed.length===1?claimed[0]:JSON.stringify(claimed);toast(t('errBikeUnavailable'),'warning');}
+    const _or=await sb.from('queue_entries').update(patch).eq('id',id).eq('status','done').select('id');
+    const _release=()=>_bikesGiveBack(claimed,_from,'re-open');
+    if(_writeErr(_or,'re-open')){await _release();await loadData();renderStaffQueue();return;}
+    if(!_landed(_or)){await _release();return _lostRace();}
+  }
   await loadData();toast(t('toastReopened'));
   pushUndo(`${t('undoReopen')} #${entry.queueNum} ${entry.name}`,async()=>{
     // Only the bikes the re-open actually took go back: one it could not claim was never this
     // rider's again, and flipping it 'available' would free it under whoever has it now. The
     // row gets its ride record back (which bike it was) along with 'done'.
-    const _u2=await sb.from('queue_entries').update({status:'done',checked_out_at:savedOut,...(patch.assigned_bike_id!==undefined?{assigned_bike_id:savedAssigned}:{})}).eq('id',id).eq('status','active').select('id');
+    const _u2=await sb.from('queue_entries').update({status:'done',checked_out_at:savedOut,...(rpc?{checked_out_by:savedBy}:{}),...(patch.assigned_bike_id!==undefined?{assigned_bike_id:savedAssigned}:{})}).eq('id',id).eq('status','active').select('id');
     if(_writeErr(_u2,'undo re-open')||!_landed(_u2)){await loadData();renderStaffQueue();return false;}
     const _mine=bid=>!getQueue().some(x=>String(x.id)!==String(id)&&['waiting','active'].includes(x.status)&&getAssignedBikeIds(x).includes(bid));
-    await _releaseBikes(claimed.filter(_mine),'re-open');
+    await _bikesGiveBack(claimed.filter(_mine),_from,'re-open');
+    // the ride records the re-open opened again are closed as they were: when, by whom, how the bike came back
+    for(const x of rpc&&Array.isArray(rpc.rides)?rpc.rides:[]){const{id:_rid,...was}=x||{};if(_rid)await _wr(sb.from('bike_assignments').update(was).eq('id',_rid),'undo re-open');}
     await loadData();renderStaffQueue();
   });
   renderStaffQueue();
@@ -72899,10 +72994,22 @@ async function _crCount(force,mkOnly){
   if(!sb||S._crCB||(!force&&S._crCAt&&Date.now()-S._crCAt<18e4))return;
   S._crCB=true;if(!mkOnly)S._crCAt=Date.now(); // mkOnly: after a Care save, whose row the device already holds, the marks alone
   const since=new Date(Date.now()-30*864e5).toISOString().slice(0,10),q=p=>Promise.resolve(p).then(r=>r,e=>({error:e}));
-  const[a,b]=await Promise.all([!mkOnly&&_deskTabOk('care')&&!S._crGone?q(sb.rpc('staff_care_cases',{p_status:null,p_since:since})):null,
+  // The poll asks for the counts first (staff_care_counts, 20261225200100): the month's cases are read again only when one
+  // was added or changed since this device read them (perf-staff-live-5). A forced read, or a database without it, reads them.
+  let sum=null;
+  const cases=async()=>{
+    if(!S._crNoSum){
+      const c=await q(sb.rpc('staff_care_counts',{p_since:since}));
+      if(c.error&&_rpcAbsent(c.error))S._crNoSum=true;
+      else if(!c.error&&c.data&&c.data.sig){sum=since+'|'+c.data.sig;if(!force&&sum===S._crSum&&Array.isArray(S._crRows))return null;}
+    }
+    return q(sb.rpc('staff_care_cases',{p_status:null,p_since:since}));
+  };
+  const[a,b]=await Promise.all([!mkOnly&&_deskTabOk('care')&&!S._crGone?cases():null,
     !S._crMkGone?q(sb.rpc('staff_care_marks')):null]);
   S._crCB=false;
-  if(a){if(!a.error&&Array.isArray(a.data))_crRowsSet(a.data);else if(a.error&&_rpcAbsent(a.error))S._crGone=true;}
+  if(!a&&!mkOnly&&Array.isArray(S._crRows))S._crLate=S._crRows.some(_crLateOf); // nothing changed, yet a case may have passed its 24 hours
+  if(a){S._crSum=a.error?null:sum;if(!a.error&&Array.isArray(a.data))_crRowsSet(a.data);else if(a.error&&_rpcAbsent(a.error))S._crGone=true;}
   if(b){if(!b.error&&Array.isArray(b.data))_crMkSet(b.data);else if(b.error&&_rpcAbsent(b.error))S._crMkGone=true;}
   _crRailSync();
 }
@@ -80760,16 +80867,23 @@ window.addEventListener('pagehide',ev=>{
 // force-flip a bike another rider now holds back to in-use under them.
 // from + bk (Undo return, full review 2026-12-22, app53-1): a bike the return itself left in 'check' or 'maintenance' is
 // claimed from there too, only while its latest ride record is still booking bk's (nobody had it since).
+// The answer's .from names the status each such bike was taken out of, for _bikesGiveBack.
 async function _reclaimBikes(ids,from,bk){
-  const ok=[],wide=!!bk&&(from==='check'||from==='maintenance');
+  const ok=[],wide=!!bk&&(from==='check'||from==='maintenance');ok.from={};
   for(const bid of ids||[]){
     let r;try{r=await sb.from('bikes').update({status:'in-use'}).eq('id',bid).eq('status','available').select('id');}catch(e){r={error:e};}
     if(!_writeErr(r,'claim bike')&&_landed(r)){ok.push(bid);continue;} // a lost race is the caller's to say; a refusal is said here
     if(!wide||(r&&r.error))continue;
     let a;try{a=await sb.from('bike_assignments').select('booking_id').eq('bike_id',bid).order('assigned_at',{ascending:false}).limit(1);}catch(e){a={error:e};}
     if(!a||a.error||!a.data||!a.data[0]||String(a.data[0].booking_id)!==String(bk))continue;
-    try{r=await sb.from('bikes').update({status:'in-use',...(from==='maintenance'?{retired_date:null}:{})}).eq('id',bid).eq('status',from).select('id');}catch(e){r={error:e};}
-    if(!_writeErr(r,'claim bike')&&_landed(r))ok.push(bid);
+    // Off check in a write of its own first: the database refuses check -> in use in one (BIKE_NEEDS_CHECK, app-12#1).
+    if(from==='check'){
+      try{r=await sb.from('bikes').update({status:'available'}).eq('id',bid).eq('status','check').select('id');}catch(e){r={error:e};}
+      if(_writeErr(r,'claim bike')||!_landed(r))continue;
+    }
+    try{r=await sb.from('bikes').update({status:'in-use',...(from==='maintenance'?{retired_date:null}:{})}).eq('id',bid).eq('status',from==='check'?'available':from).select('id');}catch(e){r={error:e};}
+    if(!_writeErr(r,'claim bike')&&_landed(r)){ok.push(bid);ok.from[bid]=from;}
+    else if(from==='check')await _wr(sb.from('bikes').update({status:'check'}).eq('id',bid).eq('status','available'),'claim bike'); // not claimed: on check as it was
   }
   return ok;
 }
@@ -85676,9 +85790,13 @@ async function _riderBookingUndoIn(r){
   _ciUndoLocal(e.id,w); // the reload after the whole action reconciles it
   return e.id;
 }
-async function _riderBookingUndoOut(r){
+// was: the registration's own check-out before this undo cleared it.
+async function _riderBookingUndoOut(r,was){
   const e=_riderEntry(r);if(!e||e.status!=='done')return null;
-  return await _unreturnWrite(e.id,getAssignedBikeIds(e),false,_riderMoveAgain(r,_riderBookingUndoOut))?e.id:null;
+  if(await _unreturnWrite(e.id,getAssignedBikeIds(e),false,_riderMoveAgain(r,_riderBookingUndoOut),'check'))return e.id; // 'check': where "check every returned bike" leaves it
+  // Refused because the bike went to somebody else: the booking stays returned, so the registration does too.
+  if(S._unretTaken&&was&&was.checked_out_at)await _riderPatch(r.id,was);
+  return null;
 }
 // A desk action on some registrations: each registration first (painted at once), then its
 // booking; one reload of the bookings that moved at the end.
@@ -85846,7 +85964,10 @@ function _renderRiderModal(){
 }
 function riderUndoCheckin(id){return _riderAct([id],{checked_in_at:null,checked_in_by:null},_riderBookingUndoIn);}
 function riderReturn(id){return _riderAct([id],_riderOutPatch,_riderBookingOut);}
-function riderUndoReturn(id){return _riderAct([id],{checked_out_at:null,checked_out_by:null},_riderBookingUndoOut);}
+function riderUndoReturn(id){
+  const x=(S.riders||[]).find(y=>String(y.id)===String(id)),was=x?{checked_out_at:x.checked_out_at||null,checked_out_by:x.checked_out_by||null}:null;
+  return _riderAct([id],{checked_out_at:null,checked_out_by:null},r=>_riderBookingUndoOut(r,was));
+}
 // Billing report: completed rides only (bike returned), price per ride as fixed by the trigger
 // (_rider_price) and the total. Petromin and Petrolube are invoiced separately, so each company
 // has its own report; a ride with no company is on neither, and the dialog says so and links to

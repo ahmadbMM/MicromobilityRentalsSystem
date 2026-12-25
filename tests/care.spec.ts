@@ -166,9 +166,24 @@ async function bootRoster(page: Page, opts: { marks?: unknown[]; kind?: string; 
 const mark = (page: Page) => page.evaluate(`(h=>h?{v:h.v,la:h.la}:null)(_lrOf(_qGet('${A}')))`) as Promise<{ v: number; la: boolean } | null>;
 
 test.describe('@staff:care Care, the full review of 2026-12-22', () => {
+  test('the rail\'s poll reads the cases again only when one changed (staff_care_counts)', async ({ page }) => {
+    await bootCare(page);
+    let sig = '3|3|1', n = 0;
+    await page.route(/\/rest\/v1\/rpc\/staff_care_counts\b/, (r) => r.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify({ n: 2, late: true, sig }) }));
+    page.on('request', (r) => { if (r.url().includes('/rpc/staff_care_cases')) n++; });
+    const poll = () => page.evaluate(`(async()=>{S._crCAt=0;await _crCount();return[S._crN,S._crLate,S._crRows.length];})()`);
+    expect(await poll()).toEqual([2, true, 3]);
+    expect(n).toBe(1);
+    expect(await poll()).toEqual([2, true, 3]);
+    expect(n).toBe(1);
+    sig = '4|4|2';
+    await poll();
+    expect(n).toBe(2);
+  });
+
   test('a view-only account reads the cases: Care\'s reads pass the read-only guard', async ({ page }) => {
     await bootCare(page);
-    expect(await page.evaluate(`['staff_care_cases','staff_care_marks','staff_store_report','staff_ask_pending'].every(_roOkRpc)`)).toBe(true);
+    expect(await page.evaluate(`['staff_care_cases','staff_care_counts','staff_care_marks','staff_store_report','staff_ask_pending'].every(_roOkRpc)`)).toBe(true);
     await page.evaluate(`(async()=>{setStaffRole('owner');S._cr=null;S._crRows=null;await _crLoad(true);})()`);
     expect(await page.evaluate(`!!S._crErr`)).toBe(false);
     await expect(page.locator('#tab-care .cr-row')).toHaveCount(2);

@@ -232,6 +232,17 @@ test.describe('@customer:farm Farm House Night', () => {
     expect(adds).toEqual([]);
   });
 
+  test('the account holder\'s own row is the one the database marks, whatever the names say (app12-6)', async ({ page }) => {
+    const base = { session_id: FH, session_day: 'Thursday', session_date: '2099-11-19', phone: '+966500000001', type_preference: 'None',
+      size: '', status: 'waiting', paid: false, price: 0, registered_at: '2099-11-12T10:00:00Z', customer_id: 'c1', approval: 'pending' };
+    const mine = [{ ...base, id: 'q1', queue_num: 4, name: 'Lina Haddad' }, { ...base, id: 'q2', queue_num: 5, name: 'Sarah Hadad', acct_holder: true }];
+    await custBoot(page, { 'rpc:my_bookings': mine, queue_entries: mine });
+    const you = () => page.evaluate(`_fhHolderId(_fhPartyRows('${FH}'))`);
+    await expect.poll(you).toBe('q2'); // booked as Sarah Hadad, the account since corrected to Sara Haddad
+    await page.evaluate(`_qGet('q2').status='cancelled'`);
+    expect(await you()).toBe(''); // theirs was taken off by staff: nobody left is "You"
+  });
+
   test('a farm ticket for the account holder alone has no Edit (nothing to drop, nobody added there)', async ({ page }) => {
     const base = { session_id: FH, session_day: 'Thursday', session_date: '2099-11-19', phone: '+966500000001', type_preference: 'None',
       size: '', status: 'waiting', paid: false, price: 0, registered_at: '2099-11-12T10:00:00Z', customer_id: 'c1', approval: 'pending' };

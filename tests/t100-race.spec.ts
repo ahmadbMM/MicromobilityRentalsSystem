@@ -235,6 +235,20 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await expect(tk.locator('.t1-code-v')).toHaveText('MICROMOBILITY15');
     await expect(tk.locator('a.t1-reg-link')).toHaveAttribute('href', REG);
   });
+
+  test('changing to a run on the ticket: the bookings are read again and the bike goes with the race (app16-2)', async ({ page }) => {
+    const mine: Record<string, unknown> = { id: 'q1', session_id: T1, session_day: 'Thursday', session_date: '2099-04-16', queue_num: 4, name: 'Sara Haddad',
+      phone: '+966500000001', type_preference: 'Road', size: 'M', height: 170, status: 'waiting', paid: false, price: 0,
+      registered_at: '2099-01-22T10:00:00Z', customer_id: 'c1', tri_race: 't100', race_reg: 'no' };
+    await custBoot(page, { 'rpc:my_bookings': [mine], queue_entries: [mine] });
+    await page.route(/\/rest\/v1\/rpc\/customer_set_tri_race\b/, (r) => {
+      Object.assign(mine, { tri_race: 'run5k', type_preference: 'None', size: '', height: null }); // the server's half
+      return r.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: 'true' });
+    });
+    await page.evaluate(`S._rrLater={q1:true};S._xg=null;renderRaceGate();setCustTab('myrides')`);
+    await page.evaluate(`_ktRaceSet('q1','run5k')`);
+    await expect.poll(() => page.evaluate(`_qGet('q1').typePreference`)).toBe('None');
+  });
 });
 
 test.describe('@staff:sessions Saudi Arabia T100', () => {
@@ -329,6 +343,38 @@ test.describe('@staff:sessions Saudi Arabia T100', () => {
     await expect(box).toHaveCount(0);
     expect(await page.evaluate('S._t1Due')).toBe(false);
   });
+  test('Race and team is saved by the server\'s own step: a leg taken meanwhile is said and nothing is written beside it (app16-4)', async ({ page }) => {
+    let refuse = true;
+    const calls: Record<string, unknown>[] = [], upd: unknown[] = [];
+    page.on('request', (r) => { if (r.method() === 'PATCH' && /\/rest\/v1\/queue_entries/.test(r.url())) upd.push(r.postDataJSON()); });
+    const b = (id: string, n: number, x: Record<string, unknown>) => ({ id, name: 'Racer ' + id, session_id: T1, session_date: '2099-04-16', status: 'waiting', queue_num: n, paid: false, price: 0,
+      type_preference: 'None', registered_at: '2099-01-22T10:00:00Z', tri_race: 't100_relay', ...x });
+    await stubSupabase(page, { sessions: [t100, sat], bikes: [], site_content: [],
+      queue_entries: [b('m1', 1, { tri_team: 'KT-AB23', tri_legs: 'swim' }), b('m2', 2, {})] });
+    await page.route(/\/rest\/v1\/rpc\/staff_tri_save\b/, (r) => {
+      calls.push(r.request().postDataJSON() as Record<string, unknown>);
+      return r.fulfill({ status: refuse ? 400 : 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+        body: JSON.stringify(refuse ? { code: 'P0001', message: 'LEG_TAKEN' } : { ok: true, race: 't100_relay', team: 'KT-AB23', legs: 'run', type: 'None', size: '', height: null }) });
+    });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction('getQueue().length===2');
+    await page.evaluate(`_ktStEdit('m2')`);
+    const st = page.locator('#booking-edit-modal .kt-st');
+    await st.locator('#kst-team').selectOption('KT-AB23');
+    await st.locator('.kt-leg[data-leg="run"]').click();
+    await page.evaluate(`_ktStSave()`);
+    await expect(page.locator('.toast').last()).toContainText('A teammate already does that leg.');
+    await expect(st).toBeVisible();
+    refuse = false;
+    await page.evaluate(`_ktStSave()`);
+    await expect(st).toHaveCount(0);
+    expect(calls[1]).toMatchObject({ p_entry_id: 'm2', p_race: 't100_relay', p_team: 'KT-AB23', p_legs: 'run' });
+    expect(await page.evaluate(`[_qGet('m2').triTeam,_qGet('m2').triLegs]`)).toEqual(['KT-AB23', 'run']);
+    expect(upd).toEqual([]);
+  });
+
   test('a walk-in on the T100 date asks the race, a relay team and legs, and the bike only of someone who rides; Race and team edits them', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const ins: Record<string, unknown>[] = [], upd: Record<string, unknown>[] = [];

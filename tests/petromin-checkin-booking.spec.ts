@@ -138,6 +138,32 @@ test('returning a rider returns their booking, and undoing it puts them back on 
   expect(onTable(patch, 'rider_registrations', '7')[0].body).toMatchObject({ checked_out_at: null });
 });
 
+test('undoing a return when the bike went to somebody else leaves the registration returned, as the booking is', async ({ page }) => {
+  const { rpc, patch } = await desk(page, { 'rpc:staff_unreturn': { __rpcError: { status: 400, code: 'P0001', message: 'BIKE_UNAVAILABLE: bike 4 is in-use' } } });
+  await page.evaluate(`riderUndoReturn(7)`);
+  await expect(page.locator('.toast.error')).toContainText('Bike no longer available. 4');
+  expect(rpc.find((c) => c.url.includes('staff_unreturn'))?.body).toMatchObject({ p_booking_id: 'q7', p_unpay: false, p_reopen: false });
+  await expect.poll(() => onTable(patch, 'rider_registrations', '7').map((c) => c.body.checked_out_at)).toEqual([null, '2099-02-11T17:00:00Z']);
+  expect(onTable(patch, 'queue_entries', 'q7')).toEqual([]); // not Active with no bike
+});
+
+test('undoing a return takes the bike off check first, on a database without staff_unreturn (app-12#1)', async ({ page }) => {
+  const { patch } = await desk(page, { bikes: bikes.map((b) => (b.id === 'b4' ? { ...b, status: 'check' } : b)), bike_assignments: [{ booking_id: 'q7' }] });
+  const st: Record<string, string> = { b4: 'check' };
+  await page.route(/\/rest\/v1\/bikes\?.*id=eq\.b4/, async (route) => {
+    const r = route.request();if (r.method() !== 'PATCH') return route.fallback();
+    const was = /status=eq\.([a-z-]+)/.exec(r.url())?.[1], to = (r.postDataJSON() as { status: string }).status, hit = was === st.b4;
+    const refused = hit && was === 'check' && to === 'in-use'; // the trigger bikes_check_hold
+    if (hit && !refused) st.b4 = to;
+    return route.fulfill({ status: refused ? 400 : 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+      body: JSON.stringify(refused ? { code: 'P0001', message: 'BIKE_NEEDS_CHECK: bike 4 needs a check before it goes out' } : hit ? [{ id: 'b4' }] : []) });
+  });
+  await page.evaluate(`riderUndoReturn(7)`);
+  await expect.poll(() => onTable(patch, 'queue_entries', 'q7').map((c) => c.body.status)).toContain('active');
+  expect(st.b4).toBe('in-use');
+  expect(onTable(patch, 'queue_entries', 'q7')[0].body).not.toHaveProperty('assigned_bike_id'); // still on it
+});
+
 test('undoing a check-in puts the booking back to Waiting and frees its bike', async ({ page }) => {
   const { patch } = await desk(page);
   await page.evaluate(`riderUndoCheckin(6)`);

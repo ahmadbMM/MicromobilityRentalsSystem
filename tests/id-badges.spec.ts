@@ -116,6 +116,19 @@ test.describe('@staff:team ID badges', () => {
     await expect(card(page)).toHaveCount(0);
   });
 
+  test('a card assigned for a later day says its day, not that the volunteer is off', async ({ page }) => {
+    await boot(page, '/bookings', { 'rpc:staff_id_badge_lookup': { ...volCard, valid: false, not_yet: true, who: { ...volCard.who, day: '2099-12-26' } } });
+    await scan(page, link(V2));
+    const flag = card(page).locator('.ibg-flag.is-off');
+    await expect(flag).toContainText('Assigned for: ');
+    await expect(flag).toContainText('26');
+    await expect(flag).not.toContainText('Not an active volunteer');
+    await page.evaluate(`closeConfirm()`);
+    // a volunteer who is off is still said to be, whatever the day
+    await page.evaluate(`_ibgCard(${JSON.stringify({ ...volCard, valid: false, not_yet: true, who: { ...volCard.who, status: 'paused' } })})`);
+    await expect(flag).toContainText('Not an active volunteer');
+  });
+
   test('a volunteer card nobody carries says so, names its last holder, and is assigned from the scan', async ({ page }) => {
     await boot(page, '/bookings', { 'rpc:staff_id_badge_lookup': freeCard, 'rpc:staff_id_badge_assign': { code: V1, badge_no: 1, customer_id: 'c9', day: ksaToday() } });
     await scan(page, link(V1));

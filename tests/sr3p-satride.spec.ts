@@ -98,7 +98,8 @@ test.describe('@staff:satride the Saturday ride, round two: leads, balance, bike
     const pop = page.locator('#confirm-modal .sr3p-pop');
     await expect(pop.locator('.sr3p-cur-li')).toHaveCount(2);
     await pop.locator('.sr3p-pick', { hasText: 'Rami Desk' }).click();
-    await expect.poll(() => w.filter((x) => x.t === 'staff_sr3p_set_leads').at(-1)?.body).toEqual({ p_session: SOON, p_group: 'int', p_leads: [{ c: 'c7' }, { n: 'Guest Lead' }, { u: 'u-2' }] });
+    await expect.poll(() => w.filter((x) => x.t === 'staff_sr3p_set_leads').at(-1)?.body).toEqual({ p_session: SOON, p_group: 'int', p_leads: [{ c: 'c7' }, { n: 'Guest Lead' }, { u: 'u-2' }],
+      p_expected: ['c:c7', 'n:Guest Lead'] }); // the list it was built on (20261225200100)
     await pop.locator('.sr2-opt', { hasText: 'Rider' }).click();
     await pop.locator('#sr3p-q').fill('Bilal');
     await pop.locator('.sr3p-pick', { hasText: 'Bilal Qasim' }).click();
@@ -111,6 +112,33 @@ test.describe('@staff:satride the Saturday ride, round two: leads, balance, bike
     await expect.poll(() => (w.filter((x) => x.t === 'staff_sr3p_set_leads').at(-1)?.body.p_leads as Row[])?.length).toBe(4);
     await pop.locator('.modal-footer .btn-secondary').click();
     await expect(sec(page).locator('.sr3p-card-leads .sr3p-g').nth(1)).toContainText('Visiting Coach');
+  });
+
+  test('a save over leads another desk changed is refused: the list is read again and said, nobody is dropped (app45-3)', async ({ page }) => {
+    const q = rows(SOON);
+    let leads: Row[] = LEADS.leads as Row[], refuse = true;
+    await boot(page, [sess(SOON)], q);
+    const body = (o: unknown, status = 200) => ({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
+    await page.route(/\/rest\/v1\/rpc\/staff_sr3p_leads\b/, (r) => r.fulfill(body({ ...LEADS, leads })));
+    const sent: Row[] = [];
+    await page.route(/\/rest\/v1\/rpc\/staff_sr3p_set_leads\b/, (r) => {
+      sent.push(r.request().postDataJSON() as Row);
+      if (!refuse) return r.fulfill(body({ ok: true, n: 4 }));
+      leads = [...LEADS.leads, { g: 'int', u: null, c: 'c10', n: 'Fahad Zaki' }] as Row[]; // the other desk's addition
+      return r.fulfill(body({ code: 'P0001', message: 'STALE: the leads changed' }, 400));
+    });
+    await open(page, 'list');
+    await sec(page).locator('.sr3p-card-leads .sr3p-edit').nth(1).click();
+    const pop = page.locator('#confirm-modal .sr3p-pop');
+    await expect(pop.locator('.sr3p-cur-li')).toHaveCount(2);
+    await pop.locator('.sr3p-pick', { hasText: 'Rami Desk' }).click();
+    await expect(pop).toContainText('just changed on another device');
+    await expect(pop.locator('.sr3p-cur-li')).toHaveCount(3);
+    await expect(pop).toContainText('Fahad Zaki');
+    refuse = false;
+    await pop.locator('.sr3p-pick', { hasText: 'Rami Desk' }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1]).toMatchObject({ p_expected: ['c:c7', 'n:Guest Lead', 'c:c10'], p_leads: [{ c: 'c7' }, { n: 'Guest Lead' }, { c: 'c10' }, { u: 'u-2' }] });
   });
 
   test('Set aside bikes: by type and fitted size, the rest listed with a warning, one changed by hand, printed in bike order', async ({ page }) => {

@@ -89,6 +89,25 @@ test.describe('@staff:lockers staff edit a reservation', () => {
     await expect(page.locator('#toast-container .toast').filter({ hasText: 'Locker reservation saved' })).toHaveCount(1); // a quiet one: said, not drawn
   });
 
+  test('the account taken off on a database that cannot yet: the other changes are saved, the account is what waits (app-07#2)', async ({ page }) => {
+    const seen = calls(page);
+    await staff(page);
+    await page.route(/\/rest\/v1\/rpc\/staff_locker_edit\b/, (r) => {
+      const off = (r.request().postDataJSON() as { p_customer?: string }).p_customer === '-';
+      return r.fulfill({ status: off ? 400 : 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+        body: JSON.stringify(off ? { code: 'P0002', message: 'NOT_FOUND: no such account' } : { ok: true, id: 'R6', day: TODAY, period: 'late', status: 'reserved', code: '2', price: 10, due: 0, back: 0 }) });
+    });
+    await row(page, 'Omar Other').getByRole('button', { name: 'Edit' }).click();
+    const d = dlg(page);
+    await d.getByRole('button', { name: /9 PM - 11 PM/ }).click();
+    await d.getByRole('button', { name: 'Change', exact: true }).click();
+    await d.getByRole('button', { name: 'Save changes' }).click();
+    await expect.poll(() => seen.filter((c) => c.name === 'staff_locker_edit').map((c) => c.body.p_customer)).toEqual(['-', null]);
+    expect(seen.filter((c) => c.name === 'staff_locker_edit')[1].body).toMatchObject({ p_rental: 'R6', p_period: 'late' });
+    await expect(page.locator('.toast.warning').last()).toContainText('Waiting for the database update.');
+    await expect(dlg(page)).toHaveCount(0);
+  });
+
   test('a ride\'s locker stays with its rider; a door taken that evening cannot be picked', async ({ page }) => {
     await staff(page, { locker_rentals: [...rentals, rent('R7', { customer_id: 'c2', name: 'Omar Other', locker_id: 'L3', period: 'late', status: 'in_use' })] });
     await row(page, 'Rana Rider').getByRole('button', { name: 'Edit' }).click();

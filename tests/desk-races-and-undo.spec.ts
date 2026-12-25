@@ -28,7 +28,7 @@ function matches(row: Row, params: URLSearchParams) {
 
 /** queue_entries and bikes held in memory: GET returns them, PATCH applies to the rows its filters
  *  match and answers with exactly those rows. `refuse` answers a PATCH with an RLS error. */
-async function statefulTables(page: Page, tables: Record<string, Row[]>, refuse?: (table: string, body: Row) => boolean) {
+async function statefulTables(page: Page, tables: Record<string, Row[]>, refuse?: (table: string, body: Row, params: URLSearchParams) => boolean) {
   const hits: Hit[] = [];
   const head = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
   await page.route(/\/rest\/v1\/(queue_entries|bikes)(\?|$)/, async (route) => {
@@ -42,7 +42,7 @@ async function statefulTables(page: Page, tables: Record<string, Row[]>, refuse?
     }
     if (req.method() === 'PATCH') {
       const body = req.postDataJSON() as Row;
-      if (refuse && refuse(table, body)) {
+      if (refuse && refuse(table, body, url.searchParams)) {
         return route.fulfill({ status: 403, headers: head, body: JSON.stringify({ code: '42501', message: 'new row violates row-level security policy' }) });
       }
       const hit = rows.filter((r) => matches(r, url.searchParams));
@@ -71,8 +71,8 @@ const row = (id: string, status: string, x: Row = {}): Row => ({
 });
 const bike = (id: string, status: string): Row => ({ id, name: 'Bike ' + id, type: 'Road', size: 'M', status, colors: [], color_names: [] });
 
-async function boot(page: Page, q: Row[], bikes: Row[] = [], refuse?: (table: string, body: Row) => boolean) {
-  await stubSupabase(page, { staff_options: WL_AUTO, sessions, inventory, 'rpc:staff_return': { ok: true, noop: false, bikes_freed: 1 } });
+async function boot(page: Page, q: Row[], bikes: Row[] = [], refuse?: (table: string, body: Row, params: URLSearchParams) => boolean, fx: Row = {}) {
+  await stubSupabase(page, { staff_options: WL_AUTO, sessions, inventory, 'rpc:staff_return': { ok: true, noop: false, bikes_freed: 1 }, ...fx });
   const hits = await statefulTables(page, { queue_entries: q, bikes }, refuse);
   await unlockStaff(page);
   await page.goto('/');
@@ -188,6 +188,71 @@ test('re-opening a ride takes a still-free bike back', async ({ page }) => {
   await expect.poll(() => q[0].status).toBe('active');
   expect(q[0].assigned_bike_id).toBe('b2');
   expect(bikes[0].status).toBe('in-use');
+});
+
+// The undo of a return (full review 2026-12-25). bikes_check_hold refuses check -> in-use in one write, as the database does.
+const checkHold = (bikes: Row[]) => (table: string, body: Row, params: URLSearchParams) =>
+  table === 'bikes' && body.status === 'in-use' && bikes.some((b) => b.status === 'check' && matches(b, params));
+
+test('a re-opened ride takes its bike back off check, and the undo puts it on check again (app-11#1)', async ({ page }) => {
+  const q = [row('A', 'done', { assigned_bike_id: 'b1', paid: true })];
+  const bikes = [bike('b1', 'check')];
+  await boot(page, q, bikes, checkHold(bikes), { bike_assignments: [{ booking_id: 'A' }] });
+  await page.evaluate(`doReopen('A')`);
+  await expect.poll(() => q[0].status).toBe('active');
+  expect(q[0].assigned_bike_id).toBe('b1');
+  expect(bikes[0].status).toBe('in-use');
+  await undoTop(page);
+  expect(q[0].status).toBe('done');
+  expect(bikes[0].status).toBe('check');
+});
+
+test('an Undo return that does not land leaves a damaged bike in the workshop (app-12#2)', async ({ page }) => {
+  const q = [row('A', 'waiting', { assigned_bike_id: 'b1', paid: true })];                      // another desk moved the booking
+  const bikes: Row[] = [{ ...bike('b1', 'maintenance'), retired_date: '2099-03-03' }];
+  await boot(page, q, bikes, undefined, { bike_assignments: [{ booking_id: 'A' }] });
+  expect(await page.evaluate(`_unreturnWrite('A',['b1'],false,undefined,'maintenance')`)).toBe(false);
+  expect(q[0].status).toBe('waiting');
+  expect(bikes[0].status).toBe('maintenance');
+  expect(bikes[0].retired_date).toBeTruthy();
+});
+
+test('Undo return is one server step: refused when somebody else has the bike, the booking stays returned', async ({ page }) => {
+  const q = [row('A', 'active', { assigned_bike_id: 'b1', paid: true })];
+  const bikes = [bike('b1', 'in-use')];
+  const hits = await boot(page, q, bikes, undefined, {
+    'rpc:staff_unreturn': { __rpcError: { status: 400, code: 'P0001', message: 'BIKE_UNAVAILABLE: bike 12 is in-use' } } });
+  await page.evaluate(`_finishReturn('A',false,'ok',null)`);
+  await page.waitForFunction('S.undoStack.length>0');
+  q[0].status = 'done';
+  await page.evaluate('loadData()');
+  const at = hits.length;
+  expect(await undoTop(page)).toBe(false);
+  await expect(page.locator('.toast.error')).toContainText('Bike no longer available. 12');
+  expect(hits.slice(at)).toEqual([]);                                                          // nothing written beside it
+});
+
+test('Re-open is one server step: a bike left behind is said, and its undo closes the ride record as it was', async ({ page }) => {
+  const q = [row('A', 'done', { assigned_bike_id: '["b1","b2"]', paid: true, checked_out_at: '2099-03-03T20:00:00Z', checked_out_by: 'Dee' })];
+  const bikes = [bike('b1', 'check'), bike('b2', 'in-use')];
+  await boot(page, q, bikes);
+  const calls: Row[] = [], rides: { url: string; body: Row }[] = [];
+  await page.route(/\/rest\/v1\/rpc\/staff_unreturn\b/, (r) => {
+    calls.push(r.request().postDataJSON() as Row);
+    Object.assign(q[0], { status: 'active', assigned_bike_id: 'b1', checked_out_at: null, checked_out_by: null });bikes[0].status = 'in-use';
+    return r.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, noop: false,
+      bikes: ['b1'], left: ['b2'], from: { b1: 'check' }, link: 'b1', reports: 0, rides: [{ id: 'as1', returned_at: '2099-03-03T20:00:00Z', return_condition: 'ok', return_notes: null }] }) });
+  });
+  page.on('request', (r) => { if (r.method() === 'PATCH' && r.url().includes('/rest/v1/bike_assignments')) rides.push({ url: r.url(), body: r.postDataJSON() as Row }); });
+  await page.evaluate(`doReopen('A')`);
+  expect(calls[0]).toMatchObject({ p_booking_id: 'A', p_unpay: false, p_reopen: true });
+  await expect(page.locator('.toast.warning')).toContainText('Bike no longer available.');
+  await undoTop(page);
+  expect(q[0]).toMatchObject({ status: 'done', assigned_bike_id: '["b1","b2"]', checked_out_at: '2099-03-03T20:00:00Z', checked_out_by: 'Dee' });
+  expect(bikes.map((b) => b.status)).toEqual(['check', 'in-use']);
+  expect(rides).toHaveLength(1);
+  expect(rides[0].url).toContain('id=eq.as1');
+  expect(rides[0].body).toEqual({ returned_at: '2099-03-03T20:00:00Z', return_condition: 'ok', return_notes: null });
 });
 
 test('close-out returns the no-shows\' add-ons, hands bikes back, and its undo re-claims them', async ({ page }) => {
