@@ -259,11 +259,11 @@ test.describe('@staff:settings who is coming', () => {
     expect(await page.evaluate(`_newsLeft(['s1'])`)).toBeNull();
   });
 
-  test('riders read the two public settings from the same list as the database', async () => {
+  test('riders read the three public settings from the same list as the database', async () => {
     const sql = readFileSync(resolve(__dirname, '../supabase/migrations/20261227145000_xp25_ride_news.sql'), 'utf8');
     const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8');
-    expect(sql).toContain(`'vat_no','ask_min','come_last'];`);
-    expect(src).toMatch(/const BIZ_PUB_KEYS=\[[^\]]*'ask_min','come_last'\]/);
+    expect(sql).toContain(`'vat_no','ask_min','come_last','saved_riders'];`);
+    expect(src).toMatch(/const BIZ_PUB_KEYS=\[[^\]]*'ask_min','come_last','saved_riders'\]/);
     for (const k of ['calloff', 'calloff:why', 'calloff:bk', 'newdate', 'changes', 'rideon', 'rideon:n', 'rideon:d', 'appr', 'apprno', 'commyes', 'commno', 'kind:off_wind', 'kind:off_venue'])
       expect([...sql.matchAll(new RegExp(`\\('${k}', '[a-z]{2}', '[^']`, 'g'))].length, k).toBe(11);
   });
