@@ -34,9 +34,10 @@
 -- app63-2    A reward already given or cancelled cannot change status any more (trigger ambassador_redemptions_once).
 -- wallet1-1 / srv-2#2  rider_lookup and petromin_invite_lookup refused a right number and mobile while the caller's address
 --            was locked, and every Apple Wallet request shares one address. The lock is judged after the lookup and only
---            by a miss now. So that guessing stays hopeless: ten misses for one mobile in ten minutes, from any address,
---            lock that mobile (right or wrong, the same answer), and 200 misses from one address lock that address as
---            before.
+--            by a miss now, however many there were: no number of misses from one address refuses a right number again
+--            (one visitor could have shut the door for every rider behind it). Against guessing, ten misses for one mobile
+--            in ten minutes, from any address, lock that mobile (right or wrong, the same answer), and past twenty misses
+--            from one address a miss is told to wait, as before.
 -- mod7-1 / mod7-3   site_message_send counted refused and repeated sends, per address, for everybody together. A refused
 --            or repeated message costs nothing now; a signed-in rider has five in ten minutes of their own (and 60 an
 --            address); a visitor keeps five an address. The same words from another account on the same phone are a
@@ -364,16 +365,14 @@ begin
   foreach f in array array['public.rider_lookup(text,text,text)', 'public.petromin_invite_lookup(text,text,text)'] loop
     d := pg_get_functiondef(f::regprocedure);
     if position('rlookupp:' in d) > 0 then raise notice 'bh25_db1: % already counts by mobile', f; continue; end if;
-    -- before the lookup: only this mobile's own lock, and an address far past any rider's mistakes
+    -- before the lookup: only this mobile's own lock, never the address's (every Apple Wallet request shares one)
     d := pg_temp._bh25_rep(f, d,
 $o$if exists (select 1 from login_throttle where identifier = 'rlookup:' || _client_ip() and locked_until > now()) then$o$,
-$n$if exists (select 1 from login_throttle
-              where identifier in ('rlookupp:' || v_proof, 'rlookupmax:' || _client_ip()) and locked_until > now()) then$n$);
+$n$if exists (select 1 from login_throttle where identifier = 'rlookupp:' || v_proof and locked_until > now()) then$n$);
     -- a miss: counted for the mobile and the address; past the address's twenty it is told to wait, as before
     d := pg_temp._bh25_rep(f, d,
 $o$perform _ip_gate('rlookup', 20, interval '10 minutes');$o$,
 $n$if length(v_proof) = 9 then perform _key_gate('rlookupp:' || v_proof, 10, interval '10 minutes'); end if;
-    perform _ip_gate('rlookupmax', 200, interval '10 minutes');
     if not _ip_gate('rlookup', 20, interval '10 minutes') then
       return jsonb_build_object('ok', false, 'error', 'throttled');
     end if;$n$);
