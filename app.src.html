@@ -48394,7 +48394,7 @@ function _on_renderSessions_37(event,el){S.editSessTotal=el.value;_tcapSync('es'
 // S._sessDraft names the form typed in ('new' or the session's id); it goes with the form.
 function _sessDraftOn(){const d=S._sessDraft;return !!d&&(d==='new'?!!S.showAddSession:S.editSessionId!=null&&String(S.editSessionId)===d);}
 function _sessDraftTouch(e){
-  const el=e&&e.target,f=el&&el.closest&&el.closest('#sess-add-form,#sess-edit-form');if(!f)return;
+  const el=e&&e.target,f=el&&el.closest&&el.closest('#sess-add-form,#sess-edit-form');if(!f||el.closest('.ktb-docs-st'))return; // the bus documents save themselves as they are picked
   if(e.type==='click'&&!el.closest('.bike-assign-card'))return;
   S._sessDraft=f.id==='sess-add-form'?'new':String(S.editSessionId);
 }

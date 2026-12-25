@@ -56,7 +56,8 @@ test.describe('@staff:sessions the waitlist collection time', () => {
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.locator('#sess-edit-form')).toContainText('can’t collect bikes before the bike collection time');
     expect(patches.filter((p) => 'bike_slots' in p).length).toBe(0);
-    await page.evaluate(`startEditSession('2099-03-10')`);
+    await page.evaluate(`startEditSession('2099-03-10')`); // opened again: the time typed and refused is asked about first
+    await page.locator('#confirm-modal').getByRole('button', { name: 'Leave without saving' }).click();
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect.poll(() => patches.filter((p) => 'bike_slots' in p).length).toBeGreaterThan(0);
     expect('_wlCollect' in slotsOf(patches.find((p) => 'bike_slots' in p)!)).toBe(false);
