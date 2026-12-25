@@ -2250,7 +2250,7 @@ ar:{landMainTitleHtml:'دراجتك <span>بانتظارك الآن</span>',spot
   noOtherTypes:'لا توجد أنواع أخرى متاحة.',
   noBikesForType:'لا توجد دراجات من نوع {0} في الأسطول.',
   doneSessChip:'منتهٍ',activeSessChip:'على الدراجة',
-  colContact:'تواصل',callLabel:'اتصال',waYourTurnMsg:'Hello! Your turn at MicroMobility is coming up soon. Please head to the booth.\n\nمرحباً! اقترب دورك في مايكروموبيليتي. يرجى التوجه إلى الكشك.',pushTitle:'الإشعارات',updTitle:'التحديثات',pushRides:'جولاتي',pushComm:'المجتمع',pushRemindBtn:'تذكير',pushRemindOn:'التذكير مفعّل',pushIosTitle:'إضافة التطبيق إلى الشاشة الرئيسية',pushIosStep1:'الضغط على مشاركة',pushIosStep1b:'الضغط على مشاركة، أو على النقاط الثلاث ثم مشاركة',pushIosStep2:'إضافة إلى الشاشة الرئيسية',pushIosStep3:'فتح التطبيق من الشاشة الرئيسية',pushBlockedMsg:'الإشعارات محظورة لهذا الموقع في إعدادات المتصفح.',pushFailedMsg:'تعذّر تفعيل الإشعارات.',pushPromotedTitle:'توفّر مكان',pushPromotedBody:'خرجت من قائمة الانتظار - تم تأكيد الحجز رقم {0}. نراك في الكشك.',
+  colContact:'تواصل',callLabel:'اتصال',waYourTurnMsg:'Hello! Your turn at MicroMobility is coming up soon. Please head to the booth.\n\nمرحباً! اقترب دورك في مايكروموبيليتي. يرجى التوجه إلى الكشك.',pushTitle:'الإشعارات',updTitle:'التحديثات',pushRides:'رحلاتي',pushComm:'المجتمع',pushRemindBtn:'تذكير',pushRemindOn:'التذكير مفعّل',pushIosTitle:'إضافة التطبيق إلى الشاشة الرئيسية',pushIosStep1:'الضغط على مشاركة',pushIosStep1b:'الضغط على مشاركة، أو على النقاط الثلاث ثم مشاركة',pushIosStep2:'إضافة إلى الشاشة الرئيسية',pushIosStep3:'فتح التطبيق من الشاشة الرئيسية',pushBlockedMsg:'الإشعارات محظورة لهذا الموقع في إعدادات المتصفح.',pushFailedMsg:'تعذّر تفعيل الإشعارات.',pushPromotedTitle:'توفّر مكان',pushPromotedBody:'خرجت من قائمة الانتظار - تم تأكيد الحجز رقم {0}. نراك في الكشك.',
   colPrice:'السعر',
   colHeight:'الطول',colDuration:'المدة',
   anDurationSection:'مدة الركوب',anAvgDuration:'متوسط المدة',anLongestRide:'أطول جولة',anShortestRide:'أقصر جولة',anDurRidesTracked:'جولات مرصودة',
@@ -11917,8 +11917,10 @@ function _satLinkAsk(){
   if((v===true||v===false)&&Date.now()-(S._satLinkAt||0)<6e5)return Promise.resolve(v);
   if(!sb)return Promise.resolve(false);
   if(S._satLinkP)return S._satLinkP;
+  const at0=S._satLinkAt||0;
   return S._satLinkP=Promise.resolve(sb.rpc('saturday_link_only')).then(r=>({on:!!r&&!r.error&&r.data===true,bad:!r||!!r.error}),()=>({on:false,bad:true})).then(({on,bad})=>{
-    S._satLink=on;S._satLinkAt=Date.now()-(bad?54e4:0);S._satLinkP=null;return on;
+    S._satLinkP=null;if((S._satLinkAt||0)!==at0)return S._satLink===true; // a refusal came meanwhile and knows better
+    S._satLink=on;S._satLinkAt=Date.now()-(bad?54e4:0);return on;
   });
 }
 function _satLinkModal(){
@@ -70206,7 +70208,7 @@ const BIZ_KPI=[['rides','kpiRides',[1,100000],1],['occupancy','kpiOccupancyPct',
 // two that need that migration's columns.
 const _BIZ_W26=['till_tol','hand_photo_types','sell_pct'],_BIZ_W26D={co_warn_min:5,co_late_min:10,rep_n:3,bike_gap_min:0,sell_pct:50};
 function _bizTillOk(){
-  if(S._bizTill===undefined&&sb){S._bizTill=null;Promise.resolve(sb.from('till_moves').select('id').limit(1)).then(r=>{S._bizTill=!!r&&!r.error;if(S._bizTill&&S.staffTab==='settings')renderSettings();},()=>{});}
+  if(S._bizTill===undefined&&sb){S._bizTill=null;Promise.resolve(sb.from('till_moves').select('id').limit(1)).then(r=>{S._bizTill=!!r&&!r.error;if(S._bizTill)_setAgain();},()=>{});}
   return S._bizTill===true;
 }
 function _bizFieldHtml(card,[k,l,kind,ex],ro){

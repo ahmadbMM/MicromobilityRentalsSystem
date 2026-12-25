@@ -322,7 +322,7 @@ test.describe('@staff:sessions the meeting point and the ride status', () => {
     const p = sessPatches(page);
     await page.evaluate(`setStaffTab('sessions');startEditSession('${SAT}')`);
     const grp = page.locator('.ss-rs [role="group"]');
-    await expect(grp.locator('button')).toHaveText(['Normal', 'Start moved', 'Shortened', 'Cancelled']);
+    await expect(grp.locator('button')).toHaveText(['Normal', 'On as planned', 'Start moved', 'Shortened', 'Cancelled']);
     await expect(grp.locator('[data-rs="normal"]')).toHaveAttribute('aria-pressed', 'true');
     await grp.locator('[data-rs="cancelled"]').click();
     await expect(page.locator('.ss-rs')).toContainText('Cancel session gives them back');
