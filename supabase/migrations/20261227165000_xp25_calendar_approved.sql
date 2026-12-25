@@ -4,7 +4,7 @@
 -- Why: a ride that staff approve was in the calendar from the moment it was asked for, and since the entries ring the evening
 -- before, a phone could ring for a place nobody had given. Now such a ride comes in once the booking is approved and the list
 -- is published (the same moment the ticket gives its code), and leaves when the booking is rejected, cancelled or removed. A
--- partner's booking is confirmed when it is made, as on the ticket. A ride without approval is there as before; a place on the
+-- partner's booking is confirmed when it is made, as on the ticket, and a rider who is checked in has their place. A ride without approval is there as before; a place on the
 -- waitlist was never there and still is not. A ride still waiting for its answer does not come back as one of the club's rides.
 -- Each entry also says the ride group booked ('rg': beg, int, f60, f80 or null), which /api/ics puts in the entry's words; an
 -- older /api/ics does not read it.
@@ -23,7 +23,7 @@ begin
 $a$, $b$       and s.session_date >= v_from
        /* confirmed places only: on a ride staff approve, approved and the list published (20261227165000) */
        and (coalesce(s.event_kind, '') <> 'community' or coalesce(s.ride_kind, '') = 'snd96' or s.needs_approval is false
-            or q.partner is not null or (q.approval = 'approved' and s.hide_queue is false))
+            or q.status = 'active' or q.partner is not null or (q.approval = 'approved' and s.hide_queue is false))
 $b$),
     ('''rg'', case when', $a$             'held', b.held) as x
       from queue_entries q$a$, $b$             /* the ride group and its own distance where staff set one; a Friday date with one ride has no groups (20261227165000) */

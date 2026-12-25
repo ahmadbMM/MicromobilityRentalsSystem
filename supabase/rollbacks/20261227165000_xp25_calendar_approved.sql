@@ -8,7 +8,7 @@ begin
     ($a$
        /* confirmed places only: on a ride staff approve, approved and the list published (20261227165000) */
        and (coalesce(s.event_kind, '') <> 'community' or coalesce(s.ride_kind, '') = 'snd96' or s.needs_approval is false
-            or q.partner is not null or (q.approval = 'approved' and s.hide_queue is false))$a$),
+            or q.status = 'active' or q.partner is not null or (q.approval = 'approved' and s.hide_queue is false))$a$),
     ($a$
              /* the ride group and its own distance where staff set one; a Friday date with one ride has no groups (20261227165000) */
              'rg', case when s.bike_slots ~ '"_one"\s*:\s*(1|true)' then null else q.ride_group end,

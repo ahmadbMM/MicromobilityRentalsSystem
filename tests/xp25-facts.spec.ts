@@ -103,9 +103,54 @@ test('set aside for you: follows staff, and goes without signal', async ({ page 
   code = 500; answer = { message: 'down' };
   await page.evaluate('_saRead()'); await page.evaluate('_saRead()');
   await expect(tk.locator('.tk-sa')).toHaveCount(0);
+  // the next good read brings the line back
+  code = 200; answer = [{ id: 'q1', status: 'waiting', assigned_bike_id: null, reserved: true, reserved_bike_no: 12 }];
+  await page.evaluate('_saGo(1)');
+  await expect(tk.locator('.tk-sa')).toHaveText(['Set aside for you: bike 12']);
+  // the phone's own copy, and a ride called off, promise no bike
+  await page.evaluate('S._cacheOnly=true;renderMyRides()');
+  await expect(tk.locator('.tk-sa')).toHaveCount(0);
+  await page.evaluate(`S._cacheOnly=false;S.sessions[0].ride_status='cancelled';renderMyRides()`);
+  await expect(tk.locator('.tk-sa')).toHaveCount(0);
+  await page.evaluate(`S.sessions[0].ride_status=null`);
   await page.evaluate(`S._saBad=0;S.bikes=[{...${JSON.stringify(BIKE)},status:'maintenance'}];Object.assign(S.queue[0],{assignedBikeId:'b23',reserved:false});renderMyRides()`);
   await expect(tk.locator('.tk-sa')).toHaveCount(0);
   await expect(tk).not.toContainText('Falcon');
+});
+
+test('the bike set aside is asked again only where it shows: every 30 seconds on the day, every five minutes before', async ({ page }) => {
+  const row = bk({ assigned_bike_id: 'b23' });
+  const tk = await rider(page, tue(), [row], '2099-02-01T12:00:00+03:00', { bikes: [BIKE] });
+  await expect(tk.locator('.tk-sa')).toHaveCount(1);
+  let n = 0;
+  await page.route('**/rest/v1/rpc/my_bookings*', (r) => { if (r.request().method() === 'OPTIONS') return r.fallback(); n++; return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([row]) }); });
+  const tick = async () => { n = 0; await page.evaluate('_saGo(1)'); await page.waitForTimeout(400); return n; };
+  expect(await tick()).toBe(0); // two days ahead, just looked
+  await page.clock.setFixedTime(new Date('2099-02-01T12:06:00+03:00'));
+  expect(await tick()).toBe(1);
+  await page.clock.setFixedTime(new Date('2099-02-03T19:00:00+03:00'));
+  expect(await tick()).toBe(1);
+  expect(await tick()).toBe(1);
+  await page.evaluate(`setCustTab('account')`);
+  await expect(page.locator('#tab-myrides [data-sa]')).toHaveCount(1); // still in the page, unseen
+  expect(await tick()).toBe(0);
+});
+
+test('where to gather waits for a meeting point not told yet, and goes with a ride called off', async ({ page }) => {
+  const tk = await rider(page, sat({}, { reveal_at: '2099-02-06T19:00:00Z' }), [sbk()], '2099-02-06T20:00:00+03:00');
+  await expect(tk.locator('.tk-grp')).toBeVisible();
+  await expect(tk).not.toContainText('yellow flag');
+  await page.evaluate(`S.sessions[0].reveal_at=null;renderMyRides()`);
+  await expect(tk).toContainText('yellow flag');
+  await page.evaluate(`S.sessions[0].ride_status='cancelled';renderMyRides()`);
+  await expect(tk).not.toContainText('yellow flag');
+});
+
+test('a free yoga session with card or cash alone ticked keeps its own line of what to bring', async ({ page }) => {
+  await rider(page, tue(), [bk()], '2099-02-01T12:00:00+03:00');
+  const y = (br: string[]) => page.evaluate(`_ygKnowHtml(${JSON.stringify({ ...sat({ _more: { br } }), ride_kind: 'yoga' })}).includes(t('ygBringV'))`);
+  expect(await y(['pay'])).toBe(true);
+  expect(await y(['mat'])).toBe(false);
 });
 
 test('a Saturday bike set aside is told only once the place is given', async ({ page }) => {
@@ -199,7 +244,7 @@ test('the calendar address names the group and its distance', async () => {
   const mod = await freshModule('functions/api/ics.js') as { onRequestGet: (c: unknown) => Promise<Response> };
   const real = globalThis.fetch;
   const item = (id: string, o: object) => ({ id, date: SAT, time: '05:00 - 05:30', ek: 'community', rk: 'saturday', appr: true, title: null, title_ar: null, gender_only: null, meet: null, loc: null, held: false, ...o });
-  globalThis.fetch = (async () => new Response(JSON.stringify({ ok: true, lang: 'en', items: [item('a', { rg: 'beg', km: '22.5' }), item('b', { rg: 'int', km: null }), item('c', { rk: 'fri', rg: 'f80' }), item('d', {})] }), { headers: { 'content-type': 'application/json' } })) as typeof fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify({ ok: true, lang: 'en', items: [item('a', { rg: 'beg', km: '22.5' }), item('b', { rg: 'int', km: null }), item('c', { rk: 'fri', rg: 'f80' }), item('d', {}), item('e', { rk: 'wed', rg: 'beg', km: null })] }), { headers: { 'content-type': 'application/json' } })) as typeof fetch;
   try {
     const r = await mod.onRequestGet({ request: new Request('https://x.test/api/ics?k=' + 'a1'.repeat(32)), env: { SUPABASE_ANON_KEY: 'k', SUPABASE_URL: 'https://x.supabase.co' }, waitUntil() {} });
     const txt = (await r.text()).replace(/\r\n /g, '');
@@ -208,5 +253,6 @@ test('the calendar address names the group and its distance', async () => {
     expect(ev[1]).toContain('Intermediates’ group · 40 km');
     expect(ev[2]).toContain('\\n80 km');
     expect(ev[3]).not.toMatch(/group|\d km/);
+    expect(ev[4]).not.toMatch(/group|\d km/); // a group left from another kind of ride
   } finally { globalThis.fetch = real; }
 });

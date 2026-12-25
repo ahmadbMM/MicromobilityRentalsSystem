@@ -12,7 +12,7 @@
 --     yesterday on. The first-names desk may call it (_pii_min_rpcs). It gives no name.
 --  4. Settings > Business help_kinds (a list; missing = all four): the kinds offered to riders. A kind switched off is no
 --     longer offered; a rider who has it keeps it, and staff keep seeing it, until the rider clears it.
---  5. An account that is archived or anonymised loses its row at once. Two accounts made one: the row moves when the kept
+--  5. An account that is archived or anonymised loses its row at once, and so do the accounts joined into it. Two accounts made one: the row moves when the kept
 --     account has none (_merge_more_spec), and an unmerge moves it back.
 -- The Special needs tag staff give by hand is not read or written here.
 -- Changed in place, each piece found exactly once: _merge_more_spec, _pii_min_rpcs. No row that exists is changed.
@@ -60,8 +60,9 @@ begin
   end if;
   v := array(select k from unnest(array['bike', 'walk', 'hear', 'with']) with ordinality u(k, n) where k = any(coalesce(p_kinds, '{}')) order by n);
   if cardinality(v) = 0 then
-    -- cleared: here, and on an account joined into this one
-    delete from customer_help h where h.customer_id = p_id or h.customer_id in (select c.id from customers c where c.merged_into = p_id);
+    -- cleared: here, and on the accounts joined into this one, at any depth
+    delete from customer_help h where h.customer_id in (
+      with recursive m(id) as (select p_id union select c.id from customers c join m on c.merged_into = m.id) select m.id from m);
     return jsonb_build_object('ok', true, 'kinds', '[]'::jsonb);
   end if;
   if p_yes is not true then return jsonb_build_object('ok', false, 'error', 'bad'); end if;
@@ -95,7 +96,9 @@ end $f$;
 create or replace function public._customer_help_gone()
 returns trigger language plpgsql security definer set search_path = public as $f$
 begin
-  delete from customer_help h where h.customer_id = new.id;
+  -- and the accounts joined into it, at any depth: the yearly clean-up anonymises the kept account alone
+  delete from customer_help h where h.customer_id in (
+    with recursive m(id) as (select new.id union select c.id from customers c join m on c.merged_into = m.id) select m.id from m);
   return null;
 end $f$;
 drop trigger if exists customers_help_gone on public.customers;

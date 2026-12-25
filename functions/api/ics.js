@@ -343,7 +343,7 @@ function feedEvent(r, w, lang, origin, nowMs) {
   if (!club) de.push(w(gathers ? (bike ? 'dRide' : 'dMeet') : bike ? 'dBike' : 'dVisit'));
   // The group booked, as the booking's own file says it: a Friday option goes by its distance. An older calendar_feed (before
   // 20261227165000) sends none.
-  if (Object.prototype.hasOwnProperty.call(FEED_GROUP_KM, r.rg)) {
+  if (Object.prototype.hasOwnProperty.call(FEED_GROUP_KM, r.rg) && kind === (r.rg === 'beg' || r.rg === 'int' ? 'saturday' : 'fri')) { // a group of this kind of ride (_rgFor)
     const v = Number(r.km), km = w('km').replace('{0}', String(v > 0 && v <= 500 ? v : FEED_GROUP_KM[r.rg]));
     de.push(r.rg === 'beg' ? `${w('rgBeg')} · ${km}` : r.rg === 'int' ? `${w('rgInt')} · ${km}` : km);
   }

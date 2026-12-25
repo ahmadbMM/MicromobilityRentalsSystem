@@ -7690,7 +7690,8 @@ function _rgGather(s,rows){
 }
 // On the ticket from 18:00 the evening before; once checked in, the status line says it (tkInGather).
 function _tkGatherHtml(s,g,state){
-  if(state==='past'||!(Date.now()>=_ksaAt(s&&(s.session_date||s.id),'18:00')-864e5))return'';
+  if(state==='past'||!s||s.cancelled_at||s.ride_status==='cancelled'||_meetHeld(s))return''; // called off, or its meeting point is not told yet
+  if(!(Date.now()>=_ksaAt(s&&(s.session_date||s.id),'18:00')-864e5))return'';
   return _rgGather(s,g.filter(e=>e.status==='waiting')).map(([n,x])=>`<div class="tk-know"><span class="cu-k10">${esc(t('tkGatherK')+' · '+n)}</span><strong><bdi>${esc(x)}</bdi></strong></div>`).join('');
 }
 function _nsLvlGroups(){const k=_nsKind();return k==='saturday'?RIDE_GROUPS:k==='fri'&&!S.newSessOne?FRI_GROUPS:['all'];}
@@ -16849,8 +16850,8 @@ function _ygHeadHtml(){
   </div>`;
 }
 // What to know before arriving, on the ticket: who leads it, the level, what to bring.
-// Staff's own list of what to bring stands in place of the yoga session's usual words.
-function _ygBr(s){const M=_moreOf(s);return !!(_brKeys(s).length||(M&&(M.be||M.ba)));}
+// Staff's own list of what to bring stands in place of the yoga session's usual words; card or cash alone is no such list.
+function _ygBr(s){const M=_moreOf(s);return !!(_brKeys(s).some(k=>k!=='pay')||(M&&(M.be||M.ba)));}
 function _ygKnowHtml(s){
   return`<div class="yg-know">${[[t('ygLeadK'),_ygLeadTxt(s)],[t('ygLevelK'),t('ygLevelV')],...(_ygBr(s)?[]:[[t('ygBringK'),t('ygBringV')]])].map(([k,v])=>`<div class="yg-know-row"><span class="yg-know-k">${esc(k)}</span><span class="yg-know-v">${esc(v)}</span></div>`).join('')}</div>`;
 }
@@ -28548,19 +28549,19 @@ function _brTkHtml(s,g){
 }
 // The bike still held for the tickets on screen (_saTxt).
 async function _saRead(){
-  const c=S.loggedIn||getSession(),ids=[...new Set([...document.querySelectorAll('[data-sa]')].map(x=>x.dataset.sa))];
+  const c=S.loggedIn||getSession(),ids=[...new Set(_saEls().map(x=>x.dataset.sa))];
   if(!c||!c.session_token||!ids.length||S._saBusy)return;
-  S._saBusy=true;let r;
+  S._saBusy=true;S._saAt=Date.now();let r;
   try{r=await sb.rpc('my_bookings',{p_id:c.id,p_token:c.session_token}).select('id,status,assigned_bike_id,reserved,reserved_bike_no').in('id',ids);}catch(e){r={error:e};}
   S._saBusy=false;
   if((S.loggedIn||getSession()||{}).id!==c.id)return;
-  const was=S._saBad>1;let ch=false;
-  if(r.error||!Array.isArray(r.data)){S._saBad=(S._saBad||0)+1;ch=!was&&S._saBad>1;}
+  let ch=false;
+  if(r.error||!Array.isArray(r.data))S._saBad=(S._saBad||0)+1;
   else{S._saBad=0;ids.forEach(id=>{const e=_wlMine(id),x=r.data.find(y=>y.id===id);if(!e)return;
     if(!x){ch=true;Object.assign(e,{assignedBikeId:null,reserved:false,reservedBikeNo:null});return;}
     if(e.status!==x.status||(e.assignedBikeId||null)!==(x.assigned_bike_id||null)||!!e.reserved!==!!x.reserved||String(e.reservedBikeNo||'')!==String(x.reserved_bike_no||''))ch=true;
     Object.assign(e,{status:x.status,assignedBikeId:x.assigned_bike_id,reserved:!!x.reserved,reservedBikeNo:x.reserved_bike_no||null});});}
-  if(ch)renderMyRides();
+  if(ch||_saEls().some(x=>{const e=_wlMine(x.dataset.sa);return!e||_saTxt(e,_sessGet(e.sessionId))!==x.dataset.saX;}))renderMyRides(); // what the page says is not what stands
   _saOn();
 }
 function _plIc(k){return`<svg aria-hidden="true" class="cu-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${_PL_IC[k]||_BR_IC[k]}</svg>`;}
@@ -29540,20 +29541,34 @@ function _brpFree(s,g){return _brpRows(s,g).filter(e=>!(_swapOn(e,s)&&_brpNew(e.
 // The ticket's block, high on it while a rider is checked in: where to bring the bike, and the button for whoever may ask.
 // "Set aside for you: bike 23" (card 50, 2026-12-27) on the rider's own line: only while staff hold a bike for that booking
 // (_isReserved), never before a place on a ride staff approve is given, never a bike that is out of the pool or out with
-// somebody on the day, and not without signal, when nobody can say it still stands. While it shows, the booking is read again
-// every 30 seconds and when the page comes back (_saRead, rider part 'place'); a read that fails twice takes it off.
+// somebody on the day, not on a ride called off, and not while nobody can say it still stands (_saHold): no signal, the phone's
+// own copy, two failed reads. While Bookings is open on it, the booking is read again when the page comes back, and every 30
+// seconds on the ride's day, every five minutes before it (_saRead, rider part 'place'). A line held back keeps its place in
+// the page (data-sa, hidden), so that the next good read brings it again.
+function _saHold(){return S._saBad>1||!!S._cacheOnly||_isOffline();}
 function _saTxt(e,s){
-  if(!s||!_isReserved(e)||S._saBad>1||_isOffline()||(_isApprovalRide(s)&&!(e.partner||(_commPublished(s)&&e.approval==='approved'))))return'';
+  if(!s||!_isReserved(e)||_saHold()||s.cancelled_at||s.ride_status==='cancelled'||(_isApprovalRide(s)&&!(e.partner||(_commPublished(s)&&e.approval==='approved'))))return'';
   const id=getAssignedBikeIds(e)[0];
   if(!id)return e.reservedBikeNo?t('tkSaN').replace('{0}',String(e.reservedBikeNo)):t('tkSaAny');
   const b=bikeById(id);if(!b||_bkOut(b)||(b.status==='in-use'&&String(e.sessionDate||e.sessionId).slice(0,10)===todayStr()))return'';
   return b.bike_number!=null?t('tkSaN').replace('{0}',String(b.bike_number)):b.name?t('tkSaNm').replace('{0}',()=>b.name):t('tkSaAny');
 }
-function _saHtml(e,s){const x=_saTxt(e,s);if(x)_saOn();return x?`<div class="cu-hint-mt3 tk-sa" data-sa="${esc(e.id)}">${_cuIc('tick',14)}<bdi>${esc(x)}</bdi></div>`:'';}
+function _saHtml(e,s){
+  const x=_saTxt(e,s);if(!x&&!(_isReserved(e)&&_saHold()))return'';
+  _saOn();const a=`data-sa="${esc(e.id)}" data-sa-x="${esc(x)}" data-sa-d="${esc(String(e.sessionDate||e.sessionId||'').slice(0,10))}"`;
+  return x?`<div class="cu-hint-mt3 tk-sa" ${a}>${_cuIc('tick',14)}<bdi>${esc(x)}</bdi></div>`:`<i hidden ${a}></i>`;
+}
 let _saT=0;
-function _saGo(){if(!document.hidden&&S.view==='customer'&&document.querySelector('[data-sa]'))_saRead();}
-function _saOn(){if(!_saT)_saT=setTimeout(()=>{_saT=0;_saGo();},30000);}
-try{document.addEventListener('visibilitychange',_saGo);}catch(_){}
+// The lines on screen: another tab of the account leaves Bookings in the page, unseen.
+function _saEls(){return S.view==='customer'&&S.custTab==='myrides'?[...document.querySelectorAll('#tab-myrides [data-sa]')]:[];}
+// tick: the timer's own look, which asks the database only when it is due.
+function _saGo(tick){
+  const l=document.hidden?[]:_saEls();if(!l.length)return;
+  if(tick&&Date.now()-S._saAt<3e5&&!l.some(x=>!x.dataset.saX||x.dataset.saD<=todayStr())){_saOn();return;}
+  _saRead();
+}
+function _saOn(){S._saAt=S._saAt||Date.now();if(!_saT)_saT=setTimeout(()=>{_saT=0;_saGo(1);},30000);}
+try{document.addEventListener('visibilitychange',()=>_saGo());}catch(_){}
 function _tkProblemHtml(s,g,state){
   if(state==='card')return'';
   const L=_brpRows(s,g);if(!L.length)return'';
