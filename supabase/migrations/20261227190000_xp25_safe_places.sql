@@ -13,12 +13,15 @@
 --     held for a rider of tonight. Never more than the places staff gave the type before the first tap, less its bikes out of service
 --     (_out_eff: the larger of the count staff typed and the service bookings). A fleet list without a bike of the type leaves those
 --     places alone as the count. Riders of tonight on 'Any', and of another session at the same hours, take their bikes off as well.
---     Riders whose bike is settled: one is held for them, they are out on one, or they ride a Kids bike on a place of another type
---     (kids_max_cm). Their bike is off the ready ones, so they are not asked for a second time.
+--     Riders whose bike is settled: one is held for them, or they are out on one. Their bike is off the ready ones, so they are not
+--     asked for a second time. A small rider (kids_max_cm) on another type counts as any rider of it: whether a Kids bike is left for
+--     them is not known before they come.
 --     Places taken: bookings of the type that hold a place, and open offers. Own bikes are in none of these.
 --     Best turnout: of the last six ended circuit nights of that weekday, those with 20 or more booked riders of the type; four are
---     needed, else no number. Booked riders: with a place before bike collection; walk-ins and places given at the desk are left
---     out. Came: rode, on whatever bike; a rider the desk moved to another type counts under the type booked (audit_log).
+--     needed, else no number. A night never closed out (a booked rider still waiting on it) is not one of the four, since nobody
+--     knows who came; what it does show counts for the best. Booked riders: with a place before bike collection; walk-ins and places
+--     given at the desk are left out. Came: rode, on whatever bike; a rider the desk moved to another type counts under the type
+--     booked (audit_log).
 --  2. THE TAP, staff_safe_places_open(session, type, number, places seen): for an admin, as the night's total always was
 --     (_sessions_admin_cols, unchanged). It takes the locks of staff_give_spot in the same order, works the number out again, refuses
 --     more than it ('less', with the number) and a screen that showed other places ('changed'), then raises the type's places and the
@@ -27,7 +30,7 @@
 --     collection on.
 --  3. staff_safe_places(session): the lines of tonight, or a past night's record. For those who may edit sessions.
 --  4. THE RECORD: safe_place_taps, one row a tap; safe_place_nights, one row a night and type: opened, came, short (riders who came
---     beyond the bikes that were ready), filled in once the night has ended. Counts, and the staff account that tapped. No rider in it.
+--     beyond the bikes that were there, those held for them too), filled in once the night has ended. Counts, and the staff account that tapped. No rider in it.
 --
 -- Riders are told nothing of any number: no function or view of theirs reads these tables.
 -- No live function is changed and no row that exists. Idempotent.
@@ -102,18 +105,19 @@ as $$
 $$;
 
 -- The riders of a night who had a place of p_type before bike collection, and how many of them rode. The type is the one booked:
--- where the desk changed it at the hand-over, the audit log still has it. A rider on a Kids bike is left out of the other types.
-create or replace function public._sp_came(s public.sessions, p_type text, out booked int, out came int)
+-- where the desk changed it at the hand-over, the audit log still has it (a second choice given by the waitlist is the type booked).
+-- A small rider is left out of the other types. unsaid: still waiting, neither ridden nor a no-show: the night is not closed out.
+create or replace function public._sp_came(s public.sessions, p_type text, out booked int, out came int, out unsaid int)
 language plpgsql stable security definer set search_path to 'public'
 as $$
 declare v_go timestamptz := _sess_turn_up(s); v_kid int := _biz_int_in('kids_max_cm', 144, 80, 200);
 begin
   v_go := coalesce(v_go, (select w.starts_at from _session_window(s) w));
-  select count(*), count(*) filter (where x.status in ('active', 'done')) into booked, came
+  select count(*), count(*) filter (where x.status in ('active', 'done')), count(*) filter (where x.status = 'waiting') into booked, came, unsaid
     from (select q.status,
                  coalesce((select a.changed -> 'type_preference' ->> 'old' from audit_log a
                             where a.tbl = 'queue_entries' and a.row_id = q.id and a.op = 'UPDATE' and a.changed ? 'type_preference'
-                              and a.at >= v_go - interval '1 hour'
+                              and a.at >= v_go - interval '1 hour' and a.changed -> 'status' ->> 'old' is distinct from 'waitlist'
                             order by a.id limit 1), q.type_preference) as ty,
                  q.height
             from queue_entries q
@@ -125,7 +129,7 @@ begin
 end $$;
 
 -- The best turnout of the last six ended circuit nights of the session's weekday: the night's booked and came, and how many of the
--- six had 20 or more booked riders of the type.
+-- six had 20 or more booked riders of the type and are closed out.
 create or replace function public._sp_best(s public.sessions, p_type text, out nights int, out booked int, out came int)
 language plpgsql stable security definer set search_path to 'public'
 as $$
@@ -142,7 +146,7 @@ begin
             order by left(x.session_date, 10) desc, x.id desc limit 6 loop
     select * into c from _sp_came(r.ses, p_type);
     continue when c.booked < 20 or c.came = 0;      -- too few to say anything, or a night nobody was checked in on
-    nights := nights + 1;
+    if c.unsaid = 0 then nights := nights + 1; end if;
     if booked is null or c.came::bigint * booked > came::bigint * c.booked then booked := c.booked; came := c.came; end if;
   end loop;
 end $$;
@@ -160,7 +164,7 @@ begin
 end $$;
 
 create or replace function public._sp_calc(s public.sessions)
-returns table (type text, places int, out_n int, ready int, taken int, waiting int, also int, nights int, best numeric, safe int, more int)
+returns table (type text, places int, out_n int, ready int, taken int, waiting int, also int, nights int, best numeric, safe int, more int, settled int)
 language plpgsql stable security definer set search_path to 'public'
 as $$
 declare
@@ -198,9 +202,9 @@ begin
 
     -- the riders of tonight, each once
     select count(*) filter (where z.hold and z.ty = k),
-           count(*) filter (where z.hold and z.ty = k and (z.settled or z.kid)),
+           count(*) filter (where z.hold and z.ty = k and z.settled),
            count(*) filter (where z.ty = k and z.settled and not z.fleet),
-           count(*) filter (where z.hold and z.ty in ('', 'Any') and not z.settled),
+           count(*) filter (where z.ty in ('', 'Any') and not z.fleet and (z.hold or z.settled)),
            count(*) filter (where z.hold and z.kid and z.ty not in ('Kids', 'Own', 'None', '', 'Any') and not z.settled),
            count(*) filter (where not z.hold and not z.off and z.ty = k),
            count(*) filter (where not z.hold and not z.off and z.ty <> k and z.would)
@@ -237,7 +241,7 @@ begin
     ready := greatest(0, v_base - v_held - v_mark - v_any - case when k = 'Kids' then v_kids else 0 end);
 
     select * into b from _sp_best(s, k);
-    nights := b.nights; best := null; safe := null; more := null;
+    nights := b.nights; best := null; safe := null; more := null; settled := v_fix;
     if b.nights >= 4 then
       best := round(b.came::numeric / b.booked, 3);
       safe := (ready::bigint * b.booked / b.came)::int + v_fix;
@@ -300,7 +304,7 @@ begin
   end if;
   insert into safe_place_taps (session_id, type, by_user, ready, taken, waiting, best, safe, opened, places_before, places_after)
   values (s.id, p_type, auth.uid(), x.ready, x.taken, x.waiting, x.best, x.safe, p_n, x.places, v_new);
-  insert into safe_place_nights as r (session_id, type, opened, ready) values (s.id, p_type, p_n, x.ready)
+  insert into safe_place_nights as r (session_id, type, opened, ready) values (s.id, p_type, p_n, x.ready + x.settled)   -- the held bikes too: their riders are in came
   on conflict (session_id, type) do update set opened = r.opened + excluded.opened, ready = excluded.ready;
 
   select coalesce(array_agg(q.id), '{}') into v_was from queue_entries q where q.session_id = s.id and q.status = 'waitlist';

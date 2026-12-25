@@ -9893,7 +9893,7 @@ function doLogout(silent){
   // A browser this account turned push on in stops getting its notifications (2026-11-13): the next person on it must not.
   {const pc=S.loggedIn||getSession();if(pc&&pushEnabled())pushUnsubscribe(pc).catch(()=>{});S._pp=null;S._pcFor=null;S._rmDone=null;S._ppErr='';}
   const _outId=((S.loggedIn||getSession())||{}).id; // the account leaving: its Community copies go below
-  S._har=null;if(document.querySelector('.har-pop'))closeConfirm(); // Help when I arrive: never left open for the next person
+  S._har=null;if(document.querySelector('.har-pop,.lkr-box'))closeConfirm(); // Help when I arrive, a locked ride's box (it says whether an application waits): never left open for the next person
   S.loggedIn=null;clearSession();_fnlNew(silent?1:2);S._commAccess=null;S._sr3mAsk=0;
   try{_kpOut(silent||_kpOff()?'b':'bw');}catch(e){} // the copies the two sites' servers keep; logged out on the main website already: a sign-in made there since stands
   if(!silent)_cochPark(''); // a company's join code still kept from a link (F26) was for whoever just signed out, not the next person on this phone; a sign-in that only ended (silent) keeps it for their way back in
@@ -11807,7 +11807,7 @@ function _lkMe(once){
 let _lkN=0;
 async function showCommMembersModal(x){
   const n=++_lkN,at=S.view+S.custTab,id=(S.loggedIn||getSession()||{}).id;
-  const me=await Promise.race([_lkMe(),new Promise(r=>setTimeout(r,1200))]); // known since Home: no wait. No answer: Apply stays
+  const me=await Promise.race([_lkMe(),new Promise(r=>setTimeout(()=>r(S._lkMe),1200))]); // known since Home: no wait. No answer: the last one stands, else Apply stays
   if(n!==_lkN||S.view+S.custTab!==at||(S.loggedIn||getSession()||{}).id!==id)return;
   _lkDraw(x,!!(me&&me.on));
 }
@@ -20997,6 +20997,7 @@ function _tkGrow(sid){
   const off=()=>{S._tkGr=0;h.classList.remove('tk-grow');[card,el].forEach(x=>{if(x)x.classList.remove('tk-grow-el');});window.removeEventListener('popstate',skip,true);window.removeEventListener('pointerdown',tap,true);};
   const go=()=>{card.classList.remove('tk-grow-el');if(S.view!=='landing'){skip();return;}setCustTab('myrides');el=_tkGrowTo(sid,c);if(el)el.classList.add('tk-grow-el');else skip();}; // already elsewhere (a second tap): left there
   h.classList.add('tk-grow');card.classList.add('tk-grow-el');
+  if(getComputedStyle(card).viewTransitionName!=='mm-tk'){off();setCustTab('myrides');return;} // its stylesheet did not come: the browser's own fade of the whole page would hold the taps
   try{tr=document.startViewTransition(go);}catch(_){off();setCustTab('myrides');return;}
   window.addEventListener('popstate',skip,true);window.addEventListener('pointerdown',tap,true);
   tr.ready.catch(()=>{});tr.updateCallbackDone.catch(e=>{try{_logError('ticket movement: '+((e&&e.message)||e),'tkgrow');}catch(_){}});

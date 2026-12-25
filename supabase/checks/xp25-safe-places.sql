@@ -15,4 +15,5 @@ select
       and p.proname in ('staff_safe_places', 'staff_safe_places_open')) as staff_functions,
   (select position('_wl_also_lock' in p.prosrc) between 1 and position('promote:' in p.prosrc)
      from pg_proc p where p.oid = 'public.staff_safe_places_open(text,text,integer,integer)'::regprocedure) as lock_order,
+  (select position('unsaid' in p.prosrc) > 0 from pg_proc p where p.oid = 'public._sp_best(public.sessions,text)'::regprocedure) as only_closed_out_nights,
   (select count(*) = 1 from supabase_migrations.schema_migrations where version = '20261227190000') as ledger;

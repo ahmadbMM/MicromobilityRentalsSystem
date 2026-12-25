@@ -68,6 +68,24 @@ test.describe('@customer:locked a locked ride', () => {
     await expect(box(page)).toHaveCount(1);
   });
 
+  test('an old yes stands while it is asked again without an answer', async ({ page }) => {
+    await rider(page, { 'rpc:customer_community_me': { pending: true, member: false, track: TRACK } });
+    await page.waitForFunction(`S._lkMe&&S._lkMe.on&&!S._lkMe.p`);
+    await page.evaluate(`S._lkMe.at=Date.now()-11*6e4;(()=>{const f=sb.rpc.bind(sb);sb.rpc=(n,...a)=>n==='customer_community_me'?new Promise(()=>{}):f(n,...a);})()`);
+    await page.locator('#land-events .hx-x[data-hx="swim"]').click();
+    await expect(box(page).locator('.lkr-m')).toHaveText('Your application is with our team.', { timeout: 4000 });
+    await expect(box(page).locator('.cm-apply')).toHaveCount(0);
+  });
+
+  test('a sign-in that ends takes the box with it: the next person on the phone does not read of an application', async ({ page }) => {
+    await rider(page, { 'rpc:customer_community_me': { pending: true, member: false, track: TRACK } });
+    await page.locator('#land-events .hx-x[data-hx="swim"]').click();
+    await expect(box(page).locator('.lkr-in')).toBeVisible();
+    await page.evaluate(`doLogout(true)`);
+    await expect(box(page)).toHaveCount(0);
+    expect(await page.evaluate(`[S._lkMe,S._acb,localStorage.getItem('mm_acb')]`)).toEqual([null, null, null]);
+  });
+
   test('Arabic: the name, the waiting line and the button', async ({ page }) => {
     await rider(page, { 'rpc:customer_community_me': { pending: true, member: false, track: TRACK } }, { lang: 'ar' });
     await page.locator('#land-events .hx-x[data-hx="fri"]').click();
@@ -173,6 +191,31 @@ test.describe('@customer:home the booking card grows into its ticket', () => {
       expect(await vt(page)).toEqual([]);
     });
   }
+  test('plain: the stylesheet of the movement did not come', async ({ page }) => {
+    await page.route('**/rider-parts/locked.css*', (r) => r.abort());
+    await open(page, [bk()]);
+    await page.locator('.land-today-b').click();
+    await expect(page.locator('#tab-myrides .ticket-card').first()).toBeVisible();
+    expect(await vt(page)).toEqual([]);
+    expect(await clean(page)).toBe(true);
+  });
+  // the rows that joined the card after it: I'm coming / Can't come on a booked one, I'm here on a waiting one
+  test('with rows on the card: the card still grows, a tap on a row is the row’s own', async ({ page }) => {
+    await page.clock.install({ time: NOW });
+    await open(page, [bk({ session_id: '2026-12-29', coming_at: null })]);
+    await page.clock.setFixedTime(Date.parse('2026-12-29T15:30:00Z')); // 6:30 PM, bikes from 8:15
+    await page.evaluate(`renderLandingAvail()`);
+    const yes = page.locator('.land-today .stc-yes');
+    await expect(yes).toBeVisible();
+    await page.locator('.land-today .stc-no').click();
+    expect(await page.evaluate(`[S.view,document.documentElement.classList.contains('tk-grow')]`)).toEqual(['landing', false]);
+    expect(await vt(page)).toEqual([]);
+    await page.evaluate(`closeConfirm();document.querySelectorAll('.modal-backdrop').forEach(m=>m.remove())`);
+    await page.locator('.land-today-b').click({ position: { x: 20, y: 20 } });
+    await expect(page.locator('#tab-myrides .ticket-card').first()).toBeVisible();
+    await expect.poll(() => vt(page)).toEqual(['ran']);
+    await expect.poll(() => clean(page)).toBe(true);
+  });
   test('plain: less movement asked for', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, [bk()]);
