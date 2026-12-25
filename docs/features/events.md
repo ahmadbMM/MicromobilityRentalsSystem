@@ -276,7 +276,7 @@ MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_K
   `_buHeadHtml`), ticket `th-rm10k` with MicroMobility's mark (the organiser's logos are not used: none were given), the
   pop-up `bu-gate`. styles.css "RIYADH MARATHON BUILD UP RACE". Staff: mark `run`, short name `snBu`, the new-session
   picker (meet 05:30, start 06:00, 200 places, the race's map link), `wk_rm10k` / `ann_rm10k` (EN, AR).
-- **Badge** `rm_buildup`: the race medal `BDG_RACE.rm10k` (10K struck on the race's orange, a charcoal ribbon), earned by a
+- **Badge** `rm_buildup`: the finisher stamp `_bdgStamp` (the user's pick of six drawings, 2026-12-25: the race's name round an orange ring, 10K over FINISHER; before that a medal in `BDG_RACE`), earned by a
   `done` row on the race (the session's kind, else the id's `-rm`), hidden until earned, popped once (`BDG_CHEER`).
 - The rider part is `ktri` (the race registration's home): `_buHeadHtml`, `_buKitHtml`, `_buRegPanelHtml`, `_buRegNoHtml`,
   `_buRegNext`, `_buRegSave`, skin `bu-skin`. The calendar feed (`functions/api/ics.js`) and member-hub (`INT_KIND` runs)
