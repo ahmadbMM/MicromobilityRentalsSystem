@@ -908,13 +908,14 @@ test.describe('@staff:store review fixes', () => {
   });
 
   // Full review 2026-12-25 (app26-6): the server's staff_store_orders (500 at most) and staff_store_orders_page, over 1,100 orders
-  async function manyOrders(page: Page, pageFn = true) {
-    const all = Array.from({ length: 1100 }, (_, i) => order('o' + i, 9000 - i, i % 50 === 7 ? 'cancelled' : 'delivered', { name: i === 1050 ? 'Zahra Older' : 'Huda Buyer', items: [],
+  // (moved: what another desk or a refund changed since, by order id)
+  async function manyOrders(page: Page, pageFn = true, moved: Record<string, Record<string, unknown>> = {}) {
+    const made = Array.from({ length: 1100 }, (_, i) => order('o' + i, 9000 - i, i % 50 === 7 ? 'cancelled' : 'delivered', { name: i === 1050 ? 'Zahra Older' : 'Huda Buyer', items: [],
       events: [], payment: null, created_at: new Date(Date.parse(NOW) - i * 36e5).toISOString() }));
     const asked: Record<string, unknown>[] = [], J = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
     await staff(page, { store_products: [], store_variants: [] });
     await page.route(/\/rest\/v1\/rpc\/staff_store_orders(_page)?(\?|$)/, (r) => {
-      const b = (r.request().postDataJSON() || {}) as Record<string, unknown>;
+      const b = (r.request().postDataJSON() || {}) as Record<string, unknown>, all = made.map((o) => ({ ...o, ...moved[o.id] }));
       if (!r.request().url().includes('_page')) return r.fulfill({ status: 200, headers: J, body: JSON.stringify(b.p_status === 'open' ? [] : all.slice(0, Number(b.p_limit))) });
       const p = b.p as Record<string, unknown>; asked.push(p);
       if (!pageFn) return r.fulfill({ status: 404, headers: J, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.staff_store_orders_page(p) in the schema cache' }) });
@@ -954,6 +955,63 @@ test.describe('@staff:store review fixes', () => {
     await page.evaluate(`S._sto=null;_payGoOrder('o1099')`);
     await expect(page.locator('#sto-modal [role="dialog"]')).toContainText('MM-7901');
     expect(asked.at(-1)).toEqual({ id: 'o1099' });
+  });
+
+  test('an order past the 500 newest is read again after its refund and each time it opens: the second refund offers what is left (full review 2026-12-25, d4)', async ({ page }) => {
+    const paid = (refunded: number) => ({ payment: pay('p-o600', { ref: 'o600', status: refunded ? 'partly_refunded' : 'paid', refunded }), refunds: refunded ? [{ id: 'rf1', amount: refunded, dest: 'card', status: 'done', at: NOW }] : [] });
+    const moved: Record<string, Record<string, unknown>> = { o600: paid(0) }, cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'POST' };
+    await manyOrders(page, true, moved);
+    await expect(page.locator('#tab-store')).toContainText('No orders');
+    const sent: Record<string, unknown>[] = [];
+    await page.route('https://micromobility.sa/api/pay/refund', (r) => {
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      sent.push(r.request().postDataJSON()); moved.o600 = paid(50);
+      return r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, id: 'rf1', status: 'done', dest: 'card', amount: 50 }) });
+    });
+    await page.evaluate(`_payGoOrder('o600')`);
+    await expect(page.locator('#sto-modal [role="dialog"]')).toContainText('MM-8400');
+    const amt = page.locator('#pay-rf-amt');
+    await sheetAct(page, 'Refund…');
+    await expect(amt).toHaveValue('200');
+    await amt.fill('50');
+    await page.locator('#pay-rf-why').fill('Late');
+    await page.locator('#pay-rf-go').click();
+    await expect.poll(() => sent.length).toBe(1);
+    await expect(page.locator('#pay-rf [role="dialog"]')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(`_stoOrder('o600').payment.refunded`)).toBe(50);
+    await sheetAct(page, 'Refund…');
+    await expect(amt).toHaveValue('150');
+    await page.evaluate(`_payRfClose();_stoClose()`);
+    // another desk refunds more: the sheet, opened again, says so
+    moved.o600 = paid(120);
+    await page.evaluate(`_payGoOrder('o600')`);
+    await expect.poll(() => page.evaluate(`_stoOrder('o600').payment.refunded`)).toBe(120);
+    // an answer that left before a write to the order does not undo it
+    expect(await page.evaluate(`(async()=>{const p=_stoFresh('o600');_stoPut({..._stoOrder('o600'),staff_note:'kept'});await p;return _stoOrder('o600').staff_note})()`)).toBe('kept');
+  });
+
+  test('a second orders file has the older orders as they are now, not as the first file read them (full review 2026-12-25, d4)', async ({ page }) => {
+    const moved: Record<string, Record<string, unknown>> = {}, sec = page.locator('#tab-store');
+    await manyOrders(page, true, moved);
+    const file = async () => {
+      const [dl] = await Promise.all([page.waitForEvent('download'), sec.locator('.lt-csv').click()]);
+      return (await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8')).split(/\r?\n/);
+    };
+    const row = (l: string[], no: number) => l.find((x) => x.includes('MM-' + no)) || '';
+    await sec.locator('.sto-pills .filter-pill', { hasText: 'All' }).click();
+    await expect(sec.locator('.sto-count')).toContainText('of 1100');
+    expect(row(await file(), 8200)).toContain('Collected');
+    moved.o800 = { status: 'refunded' };
+    const l = await file();
+    expect(row(l, 8200)).toContain('Refunded');
+    expect(l.filter((x) => /MM-\d+/.test(x))).toHaveLength(1100);
+    await expect(sec.locator('.sto-count')).toContainText('100 of 1100');
+    // under one status: an order that left it is not in the file
+    moved.o900 = { status: 'refunded' };
+    await page.evaluate(`_stoF('delivered')`);
+    const d = await file();
+    expect(row(d, 8100)).toBe('');
+    expect(d.filter((x) => /MM-\d+/.test(x))).toHaveLength(1076); // 1,100 less 22 cancelled and the 2 refunded
   });
 
   test('a page that could not be read keeps the rows and says so; a database without the page shows the 500 newest as before (full review 2026-12-25, app26-6)', async ({ page }) => {

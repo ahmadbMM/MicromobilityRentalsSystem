@@ -32733,37 +32733,60 @@ async function _stoLoad(force){
     const stale=o=>!!R&&!O.oEdge&&STO_OPEN.includes(o.status),out=was.filter(o=>o&&!have.has(o.id));
     O.old=out.filter(o=>o.id===sh||(O.edge&&!stale(o)));if(!O.edge||out.some(stale))O.pg={};
     O.err=false;O.gone=false;S._stoWaitN=O.orders.filter(o=>o.status==='paid').length;_stoTabLabelSync();
+    if(S._stoSheet)_stoFresh(S._stoSheet.id);
   }
   _stoRepaint();
   const id=S._stoOpenAfter;if(id&&_stoOrder(id)){S._stoOpenAfter=null;_stoOpen(id);}else if(id&&!r.error&&O.edge)_stoOne(id);
 }
 // ── The orders past the 500 newest (full review 2026-12-25, app26-6): staff_store_orders_page, by the list's status, way and
 // search, asked for only where the copy above is cut. A database without it: the 500 newest, as before.
+function _stoEdge(O){return O.pgGone||O.f==='pending'?'':O.f==='open'||STO_OPEN.includes(O.f)?O.oEdge:O.edge;}
 function _stoPg(){
-  const O=_sto(),e=O.f==='pending'?'':O.f==='open'||STO_OPEN.includes(O.f)?O.oEdge:O.edge;if(!e||O.pgGone)return null;
+  const O=_sto(),e=_stoEdge(O);if(!e)return null;
   const p={status:O.f,fulfil:O.ff||null,q:_sxT(O.q).join(' ')||null},k=JSON.stringify(p);
   return O.pg[k]||(O.pg[k]={p,at:e,total:null,busy:false,err:false,end:false});
 }
 function _stoListPaint(){const h=document.getElementById('sto-list');if(h&&S.view==='staff'&&S.staffTab==='store')h.innerHTML=_stoListHtml();}
-// The next page that brings something new (all: every one, for the file); false when a read failed.
-async function _stoOlder(all){
+// The next page that brings something new; false when a read failed.
+async function _stoOlder(){
   const O=_sto(),P=_stoPg();if(!sb||!P||P.end)return true;
-  return P.busy?P.run:P.run=_stoOlderRun(O,P,all);
+  return P.busy?P.run:P.run=_stoOlderRun(O,P);
 }
-async function _stoOlderRun(O,P,all){
+async function _stoOlderRun(O,P){
   P.busy=true;P.err=false;_stoListPaint();
-  const n=all?500:200;
+  const n=200;
   for(;;){
-    let r;try{r=await sb.rpc('staff_store_orders_page',{p:{...P.p,before:P.at,limit:n}});}catch(e){r={error:e};}
+    const was=new Set(O.old);let r;try{r=await sb.rpc('staff_store_orders_page',{p:{...P.p,before:P.at,limit:n}});}catch(e){r={error:e};}
     const d=r&&!r.error?r.data:null,L=d&&Array.isArray(d.items)?d.items:null;
     if(!L){if(r&&r.error&&_rpcAbsent(r.error))O.pgGone=true;else P.err=true;break;}
     const have=new Set((O.orders||[]).concat(O.old).map(o=>o.id)),add=L.filter(o=>o&&!have.has(o.id)),at=L.length?String(L[L.length-1].created_at||''):'';
-    O.old=O.old.concat(add);P.total=Number(d.total)||0;
+    const by=new Map(L.map(o=>[o&&o.id,o]));O.old=O.old.map(o=>was.has(o)&&by.get(o.id)||o).concat(add); // a row held takes the newer copy, but not over one written during the read
+    P.total=Number(d.total)||0;
     if(L.length<n||!at||at===P.at){P.end=true;break;}
-    P.at=at;if(!all&&add.length)break;
+    P.at=at;if(add.length)break;
   }
   P.busy=false;if(O===S._sto)_stoListPaint();
   return !P.err;
+}
+// For the file: every older order of the list's status and way, read anew each time (the first file's copies were hours old in the
+// second one). One held that the server no longer has under that status has moved on, and is let go. False when a read failed.
+async function _stoOlderAll(O){
+  for(;;){
+    const f=O.f,ff=O.ff||'',was=new Set(O.old),got=new Map();let at=_stoEdge(O);if(!at)return true;
+    for(;;){
+      let r;try{r=await sb.rpc('staff_store_orders_page',{p:{status:f,fulfil:ff||null,q:null,before:at,limit:500}});}catch(e){r={error:e};}
+      const L=r&&!r.error&&r.data&&Array.isArray(r.data.items)?r.data.items:null;
+      if(!L){if(r&&r.error&&_rpcAbsent(r.error)){O.pgGone=true;return true;}return false;}
+      L.forEach(o=>o&&got.set(o.id,o));
+      const nx=L.length?String(L[L.length-1].created_at||''):'';if(L.length<500||!nx||nx===at)break;
+      at=nx;
+    }
+    if(O===S._sto&&(O.f!==f||(O.ff||'')!==ff))continue; // another filter meanwhile: the file is the list on the screen
+    const sh=S._stoSheet&&S._stoSheet.id,keep=O.old.filter(o=>!was.has(o)||(!got.has(o.id)&&(o.id===sh||o.status==='pending'||!_stoFits(o,f,ff)))),have=new Set((O.orders||[]).concat(keep).map(o=>o.id));
+    O.old=keep.concat([...got.values()].filter(o=>!have.has(o.id)));O.pg={};
+    const P=O===S._sto?_stoPg():null;if(P){P.end=true;P.total=got.size;_stoListPaint();}
+    return true;
+  }
 }
 // A filter or a search that reaches past the copy asks for its first page a moment after the last key.
 let _stoPgT=null;
@@ -32776,6 +32799,16 @@ async function _stoOne(id){
   S._stoOpenAfter=null;if(!o){if(r&&r.error&&!_rpcAbsent(r.error))toast(t('errConnection'),'error');return;}
   if(!_stoOrder(id))O.old.push(o);
   if(S.view==='staff'&&S.staffTab==='store')_stoOpen(id);
+}
+// The lists' read carries an order past the 500 newest over as it was: its sheet reads it again by its id, as it opens and after
+// each such read (a refund, a step another desk took). An answer older than a write to that order is dropped (_stoPut).
+async function _stoFresh(id){
+  const O=_sto();if(!sb||O.pgGone||!O.old.some(o=>o.id===id))return;
+  const F=O.fr||(O.fr={}),n=F[id]=(F[id]||0)+1;
+  let r;try{r=await sb.rpc('staff_store_orders_page',{p:{id}});}catch(e){return;}
+  if(r&&r.error&&_rpcAbsent(r.error))O.pgGone=true;
+  const o=r&&!r.error&&r.data&&Array.isArray(r.data.items)?r.data.items[0]:null;
+  if(o&&O===S._sto&&F[id]===n)_stoPut(o);
 }
 async function _stoPendLoad(force){
   const O=_sto();if(!sb||O.pbusy||(!force&&O.pat&&Date.now()-O.pat<3e4))return;
@@ -32790,7 +32823,7 @@ function _stoOrder(id){const O=_sto();return(O.orders||[]).find(o=>o.id===id)||(
 // An order the server answered with (every staff_store_order_* answers the whole order): laid over the list.
 function _stoPut(o){
   if(!o||!o.id)return;
-  const O=_sto(),swap=l=>(l||[]).map(x=>x.id===o.id?o:x);
+  const O=_sto(),swap=l=>(l||[]).map(x=>x.id===o.id?o:x);if(O.fr&&O.fr[o.id])O.fr[o.id]++;
   const old=(O.old||[]).some(x=>x.id===o.id);O.old=swap(O.old);
   if(O.orders)O.orders=O.orders.some(x=>x.id===o.id)?swap(O.orders):o.status!=='pending'&&!old?[o,...O.orders]:O.orders;
   if(O.pend)O.pend=o.status==='pending'?swap(O.pend):O.pend.filter(x=>x.id!==o.id);
@@ -32843,7 +32876,8 @@ function _stoMore(){const O=_sto(),n=_stoShown().length;O.n=Math.min(O.n||STO_PA
 async function _stoCsv(){
   const O=_sto();if(O.csv)return;
   O.csv=true;
-  try{for(let P;(P=_stoPg())&&!P.end;)if(!(await _stoOlder(true))){toast(t('errConnection'),'error');return;}}finally{O.csv=false;}
+  try{if(!(await _stoOlderAll(O))){toast(t('errConnection'),'error');return;}}finally{O.csv=false;}
+  if(O!==S._sto)return;
   const L=_stoShown();if(!L.length){toast(t('stoNone'),'warning');return;}
   _downloadCsv('store_orders.csv',[[t('stoOrderCol'),t('colDate'),t('nameLabel'),t('phoneNum'),t('emailAddr'),t('colStatus'),t('stoFulfilCol'),t('stoItems'),t('stoTotal')],
     ...L.map(o=>[_stoNo(o),fmtStamp(o.created_at),o.name||'',o.phone?'+'+o.phone:'',o.email||'',_stoStTxt(o),t(STO_F[o.fulfil]||'stoFPickup'),(o.items||[]).reduce((n,i)=>n+(Number(i.qty)||0),0),Number(o.total)||0])],t('tabStore'));
@@ -32853,12 +32887,12 @@ function _stoWho(o,cls){return o&&o.customer_id?`<button type="button" class="st
 function _on_stoWho(event){event.stopPropagation();}
 function _stoAcct(cid){if(S._stoSheet)_stoClose();openAccountHistory(String(cid));}
 function _stoHay(o){const ph=String(o.phone||''),d=ph.replace(/\D/g,'');return[_stoNo(o),String(o.no),o.name,o.email,ph,d.length>3?'0'+d.slice(3):''].filter(Boolean).join(' ').toLowerCase();}
+function _stoFits(o,f,ff){return(f==='all'||f==='pending'||(f==='open'?STO_OPEN.includes(o.status):f==='cancelled'?(o.status==='cancelled'||o.status==='refunded'):o.status===f))&&(!ff||o.fulfil===ff);}
 // The list: open orders first (to prepare, preparing, ready, shipped), the rest newest first.
 function _stoShown(){
   const O=_sto(),f=O.f,ws=O.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const src=f==='pending'?(O.pend||[]):(O.orders||[]).concat((O.old||[]).filter(o=>o.status!=='pending'));
-  const L=src.filter(o=>(f==='all'||f==='pending'||(f==='open'?STO_OPEN.includes(o.status):f==='cancelled'?(o.status==='cancelled'||o.status==='refunded'):o.status===f))
-    &&(!O.ff||o.fulfil===O.ff)&&(!ws.length||(h=>_sxHit(h,ws))(_stoHay(o))));
+  const L=src.filter(o=>_stoFits(o,f,O.ff)&&(!ws.length||(h=>_sxHit(h,ws))(_stoHay(o))));
   const rank=o=>{const i=STO_OPEN.indexOf(o.status);return i<0?9:i;};
   return L.slice().sort((x,y)=>rank(x)-rank(y)||String(y.created_at||'').localeCompare(String(x.created_at||'')));
 }
@@ -32893,7 +32927,7 @@ function _stoListHtml(){
 }
 
 // ── An order's sheet ──
-function _stoOpen(id){S._stoSheet={id,mode:'',busy:false,courier:'',track:'',why:'',note:null,err:'',ret:document.activeElement};_stoSheetDraw();_stoAfLoad(id);}
+function _stoOpen(id){S._stoSheet={id,mode:'',busy:false,courier:'',track:'',why:'',note:null,err:'',ret:document.activeElement};_stoSheetDraw();_stoAfLoad(id);_stoFresh(id);}
 function _stoClose(){const P=S._stoSheet;_stoBDrop(P);S._stoSheet=null;_stoSheetDraw();if(P&&P.ret&&P.ret.focus)try{P.ret.focus();}catch(_){}}
 function _on__stoBg(event,el){if(event.target===el)_stoClose();}
 function _stoKv(l,v){return`<div class="sto-kv"><span>${esc(l)}</span><b>${v}</b></div>`;}
