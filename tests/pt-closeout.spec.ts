@@ -77,7 +77,7 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     await expect(line(page, JOUD)).toContainText('JCC Part-timer');
     await expect(line(page, VOL)).toContainText('JCC Volunteer');
     // the night is 19:00 - 22:00: 3 hours on every line, nothing ticked
-    await expect(line(page, JOUD).locator('input[type=number]')).toHaveValue('3');
+    await expect(line(page, JOUD).locator('input[data-num]')).toHaveValue('3');
     await expect(dlg(page).locator('input[type=checkbox]:checked')).toHaveCount(0);
     // a volunteer without a rider account cannot be ticked
     await expect(line(page, VOLNR)).toContainText('No rider account linked');
@@ -89,7 +89,7 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     await line(page, JOUD).locator('input[type=checkbox]').check();
     await line(page, JOUD).locator('select').selectOption('1');
     await line(page, ANMAR).locator('select').selectOption('2');
-    await line(page, ANMAR).locator('input[type=number]').fill('2.5');
+    await line(page, ANMAR).locator('input[data-num]').fill('2.5');
     await expect(line(page, ANMAR).locator('input[type=checkbox]')).toBeChecked();
     await line(page, VOL).locator('input[type=checkbox]').check();
     await expect(page.locator('#ptc-total')).toHaveText('Total: 5.5 h · SAR 152.50 · Volunteering: 3 h');
@@ -113,7 +113,7 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     await dlg(page).getByRole('button', { name: 'Save hours' }).click();
     await expect(dlg(page)).toContainText('Choose the kind of work.');
     await line(page, ANMAR).locator('select').selectOption('1');
-    await line(page, ANMAR).locator('input[type=number]').fill('30');
+    await line(page, ANMAR).locator('input[data-num]').fill('30');
     await dlg(page).getByRole('button', { name: 'Save hours' }).click();
     await expect(dlg(page)).toContainText('Hours must be more than 0 and no more than 24.');
     // the backdrop does not close a dialog with a line ticked
@@ -137,7 +137,7 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     await expect(dlg(page).locator('.ptc-had')).toContainText('Joud Part · Bikes handling 4 h');
     await expect(dlg(page).locator('.ptc-had')).toContainText('Vera Vol · Volunteer 2 h');
     await line(page, JOUD).locator('select').selectOption('1');
-    await line(page, JOUD).locator('input[type=number]').fill('1');
+    await line(page, JOUD).locator('input[data-num]').fill('1');
     await line(page, VOL).locator('input[type=checkbox]').check();
     await dlg(page).getByRole('button', { name: 'Save hours' }).click();
     await expect(dlg(page).locator('.ptc-dup')).toHaveText('Joud Part, Vera Vol already has hours on this session. Log these hours as well?');
@@ -220,7 +220,7 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     await expect(line(page, JOUD).locator('input[type=checkbox]')).not.toBeChecked();
     await line(page, VOL).locator('input[type=checkbox]').uncheck();
     await line(page, ANMAR).locator('select').selectOption('2');
-    await line(page, ANMAR).locator('input[type=number]').fill('5');
+    await line(page, ANMAR).locator('input[data-num]').fill('5');
     await dlg(page).getByRole('button', { name: 'Save hours' }).click();
     await expect.poll(() => shifts.length).toBe(1);
     expect(shifts[0]).toEqual([{ part_timer_id: ANMAR, kind_id: 2, work_date: '2020-01-08', session_id: PM, hours: 5, rate: 25, note: '' }]);

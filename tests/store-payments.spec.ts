@@ -211,7 +211,7 @@ test.describe('@staff:store products', () => {
     await pe.locator('button', { hasText: 'Add a variant' }).click();
     await pe.locator('.sto-var input').nth(0).fill('TH-M');
     await pe.locator('.sto-var input').nth(1).fill('M');
-    await pe.locator('.sto-var input[type=number]').nth(1).fill('5');
+    await pe.locator('.sto-var input[data-num]').nth(1).fill('5');
     await pe.locator('button', { hasText: /^Save$/ }).click();
     await expect(pe.locator('.sto-err')).toContainText('was price must be higher');
     expect(prods).toHaveLength(0);

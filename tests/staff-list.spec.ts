@@ -303,7 +303,7 @@ test.describe('parties, not single riders', () => {
     const card = page.locator('#mw-host .q-card').first();
     await expect(card).toContainText('Tamer Group');
     await expect(card).toContainText('3 riders');
-    await expect(card.locator('input[type="number"]')).toHaveCount(1); // ONE position, for the party
+    await expect(card.locator('input[data-num]')).toHaveCount(1); // ONE position, for the party
     const html = await card.innerHTML();
     for (const id of ['g1', 'g2', 'g3']) expect(html).toContain(`[&quot;showCheckinModal&quot;,&quot;${id}&quot;]`);
   });

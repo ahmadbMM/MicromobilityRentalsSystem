@@ -194,6 +194,7 @@ characters, no overlapping `/x/*`) and runs every excluded file through the midd
   same `if(SECURE_AUTH){...}` block, not after it; placed after, it runs on every boot in the
   test environment (SECURE_AUTH off) and wipes state that a still-valid session depends on.
 - **Names in the shell** (2026-12-25): an `aria-label` written into the static markup carries `data-al="<key>"`; `_pageNames()` says it again in the page's language, and `check:i18n` fails without it. A box for a name or free text has `dir="auto"` (and `placeholder=" "` when it has none).
+- **Number boxes** (2026-12-25) are `type="text" data-num inputmode="decimal|numeric"`, never `type="number"`: a listener on `window` turns the digits of any keyboard into Latin ones before a handler reads them, and keeps a minus only where `min` is absent or below 0.
 
 ## A refused write is said, never swallowed (2026-09-27)
 - supabase-js answers `{error}`; it does not throw. `try{await sb.from(...).update(...)}catch(e){}`

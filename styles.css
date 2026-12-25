@@ -9034,7 +9034,7 @@ body.view-staff .cat-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10
 body.view-staff .cat-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;}
 body.view-staff .cat-grid2 .web-ed-field+.web-ed-field,body.view-staff .cat-grid4 .web-ed-field+.web-ed-field{margin-top:0;}
 body.view-staff #cat-editor .web-ed-field{margin-top:10px;}
-body.view-staff #cat-editor select,body.view-staff #cat-editor input[type="number"]{width:100%;min-width:0;box-sizing:border-box;}
+body.view-staff #cat-editor select,body.view-staff #cat-editor input[data-num]{width:100%;min-width:0;box-sizing:border-box;}
 body.view-staff .cat-spec-group{margin:10px 0 2px;font-size:var(--staff-fs-sm);font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);}
 :is(html[lang="ar"],html[lang="ur"]) body.view-staff .cat-spec-group{letter-spacing:0;text-transform:none;}
 body.view-staff .cat-spec{display:grid;grid-template-columns:minmax(120px,180px) 1fr 1fr;gap:8px;align-items:center;padding:4px 0;}
@@ -9483,7 +9483,8 @@ body:not(.view-staff) :is(.rec-t,.acc-views,.hub-secs,#customer-tab-nav,.dbd-sw,
 body:not(.view-staff) :is(.mr-season-next:hover,#rate-modal .rg-fin .pg-btn.rg-fin-2:hover){
   --ink-3:var(--ink-3-deep);--muted-l:var(--ink-3-deep);--go:var(--go-2);--green:var(--go-2);--green-d:var(--go-2);}
 /* phone numbers and their codes read left to right in Arabic too ("966+" otherwise) */
-html[dir="rtl"] body:not(.view-staff) :is(.phone-cc,input[type="tel"],input[type="email"],.auth-cc-row select){direction:ltr;}
+html[dir="rtl"] :is(.phone-cc,input[type="tel"],input[type="email"],.auth-cc-row select){direction:ltr;} /* the staff screens too (2026-12-25) */
+:where(html[dir="rtl"] input[data-num]){direction:ltr;text-align:right;} /* a number box is a text box (data-num): the minus stays before its digits */
 /* A field that takes the direction of what is typed (dir=auto) reads left to right while it is empty: on an Arabic or Urdu
    page its placeholder and caret keep the page's side until the first letter (2026-12-25). */
 html[dir="rtl"] :is(input,textarea)[dir="auto"]:placeholder-shown{direction:rtl;}
@@ -13328,8 +13329,8 @@ body.view-staff.view-staff #xp-pk .confirm-box{width:min(var(--sf-dlg-m),calc(10
 /* ── Deposits (2026-10-09): the check-in's deposit block, the return's, and the settle dialog ── */
 .ci-dep .ci-dep-ref,.ret-dep-keep input{width:100%;box-sizing:border-box;min-height:44px;margin-top:8px;}
 .ret-dep-keep{display:flex;gap:8px;flex-wrap:wrap;}
-.ret-dep-keep input[type="number"]{flex:0 0 140px;width:140px;}
-.ret-dep-keep input[type="text"]{flex:1;min-width:180px;}
+.ret-dep-keep input[data-num]{flex:0 0 140px;width:140px;}
+.ret-dep-keep input:not([data-num]){flex:1;min-width:180px;}
 .ret-dep,.ci-dep{border-top:1px solid var(--sf-line2);padding-top:10px;}
 .br-dep{font-size:var(--sf-fs-xs);font-weight:600;color:var(--orange);margin-inline-start:8px;white-space:nowrap;}
 .br-dep-note{margin:10px 0 0;font-size:var(--sf-fs-sm);color:var(--muted);}
@@ -17045,7 +17046,7 @@ body.view-staff.view-staff #sps-dlg .confirm-box.sps-wide{width:min(var(--sf-dlg
 #tab-payments .pay-set-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
 @media (max-width:767px){#tab-payments .pay-r-when,#tab-payments .pay-r-how,#tab-payments .pay-r-amt,#tab-payments .pay-r-st{flex-basis:auto;text-align:start;}}
 #pay-rf .pay-rf-box .ci-opts{display:flex;gap:8px;flex-wrap:wrap;}
-#pay-rf textarea,#pay-rf input[type=number]{width:100%;}
+#pay-rf textarea,#pay-rf input[data-num]{width:100%;}
 /* the desk: a booking paid online, a place held while the rider pays */
 .pay-menu-popup .pay-menu-note{padding:6px 8px;font-size:var(--sf-fs-xs);color:var(--muted);max-width:280px;}
 .pay-menu-popup .pay-menu-onl{color:var(--green);font-weight:600;}

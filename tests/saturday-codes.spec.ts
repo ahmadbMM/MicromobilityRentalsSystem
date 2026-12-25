@@ -257,8 +257,8 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await dlg.locator('.satc-tab').filter({ hasText: 'All rides' }).click();
     const imc = dlg.locator('.satc-row[data-code="IMC"]');
     await expect(imc.locator('.satc-del')).toBeDisabled(); // it has bookings
-    await imc.locator('input[type=text]').fill('IMC team');
-    await imc.locator('input[type=number]').fill('25');
+    await imc.locator('input[type=text]:not([data-num])').fill('IMC team');
+    await imc.locator('input[data-num]').fill('25');
     await dlg.locator('.satc-row[data-code="CLUB"] input[id^="satc-la-"]').uncheck();
     await dlg.locator('.satc-row[data-code="SPARE"] .satc-del').click();
     await expect(dlg.locator('.satc-row[data-code="SPARE"]')).toHaveCount(0);
@@ -296,8 +296,8 @@ test.describe('@staff:bookings Saturday ride codes', () => {
     await expect(imc.locator('select').first()).toHaveValue('list');
     await imc.locator('select').first().selectOption('off');
     await dlg.locator('.satc-row[data-code="CLUB"] select').nth(1).selectOption('num');
-    await expect(dlg.locator('.satc-row[data-code="CLUB"] input[type=number]')).toBeVisible();
-    await dlg.locator('.satc-row[data-code="CLUB"] input[type=number]').fill('7');
+    await expect(dlg.locator('.satc-row[data-code="CLUB"] input[data-num]')).toBeVisible();
+    await dlg.locator('.satc-row[data-code="CLUB"] input[data-num]').fill('7');
     await dlg.locator('.satc-row[data-code="ONLYHERE"] select').first().selectOption('list');
     await dlg.locator('.satc-row[data-code="ONLYHERE"] select').nth(1).selectOption('list');
     // a typed value survives a redraw (another select's change paints the dialog again)

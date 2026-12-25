@@ -43,7 +43,7 @@ test.describe('@staff:sessions more places on a full circuit night', () => {
     await open(page);
     await expect(row(page, 'Hybrid')).toContainText('Bikes ready: 3 · Booked: 3 · Waiting: 2');
     await expect(row(page, 'Hybrid')).toContainText('Safe to open: 4');
-    await expect(row(page, 'Hybrid').getByRole('spinbutton')).toHaveValue('2'); // two wait
+    await expect(row(page, 'Hybrid').getByRole('textbox')).toHaveValue('2'); // two wait
     await expect(row(page, 'Road')).toContainText('Bikes ready: 2');
     await expect(row(page, 'Road').getByRole('button')).toHaveCount(0);
     await expect(row(page, 'Road')).not.toContainText('Safe');
@@ -53,7 +53,7 @@ test.describe('@staff:sessions more places on a full circuit night', () => {
     let done = false;
     const taps = await open(page, { get: () => done ? { ...LINES, nights: [{ type: 'Hybrid', opened: 1, came: null, short: null }], rows: [{ ...LINES.rows[1], places: 4, booked: 4, waiting: 1, more: 3 }] } : LINES,
       tap: () => { done = true; return { ok: true, opened: 1, seated: 1, offered: 0, places: 4 }; } });
-    await row(page, 'Hybrid').getByRole('spinbutton').fill('1');
+    await row(page, 'Hybrid').getByRole('textbox').fill('1');
     await row(page, 'Hybrid').getByRole('button').dblclick();
     await expect(box(page).getByRole('status')).toHaveText('Hybrid: 1 opened, 1 moved up, 0 offered');
     expect(taps).toEqual([{ p_session_id: D, p_type: 'Hybrid', p_n: 1, p_places: 3 }]);
@@ -65,11 +65,11 @@ test.describe('@staff:sessions more places on a full circuit night', () => {
     let a: Row = { ok: false, error: 'less', more: 1 };
     const taps = await open(page, { tap: () => a });
     const h = row(page, 'Hybrid');
-    await h.getByRole('spinbutton').fill('5');
+    await h.getByRole('textbox').fill('5');
     await h.getByRole('button').click();
     await expect(box(page).getByRole('status')).toHaveText('Safe to open now: 4. Nothing was opened.');
     expect(taps).toHaveLength(0);
-    await h.getByRole('spinbutton').fill('2');
+    await h.getByRole('textbox').fill('2');
     await h.getByRole('button').click();
     await expect(box(page).getByRole('status')).toHaveText('Safe to open now: 1. Nothing was opened.');
     a = { ok: false, error: 'changed' };

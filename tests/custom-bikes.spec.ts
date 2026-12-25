@@ -71,7 +71,7 @@ test.describe('@staff:custombikes the section', () => {
     await expect(c1.locator('.cbk-pill')).toHaveText('New');
     await expect(c1.locator('a.cbk-wa')).toHaveAttribute('href', 'https://wa.me/966551234567');
     await expect(c1.locator('a.cbk-wa')).toHaveAttribute('target', '_blank');
-    await expect(c1.locator('a.cbk-wa')).toContainText('+966 551234567');
+    await expect(c1.locator('a.cbk-wa')).toContainText('+966 55 123 4567');
     await expect(c1.locator('.ca-kv').nth(1)).toHaveText(/Factory order\s*SAR 13,200.50/);
     await expect(c1.locator('.ca-kv').nth(2)).toHaveText(/MicroMobility order\s*SAR 470/);
     await expect(c1.locator('.ca-kv').nth(3)).toHaveText(/Total\s*SAR 13,670.50/);
