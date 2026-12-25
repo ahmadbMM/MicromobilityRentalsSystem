@@ -27985,8 +27985,9 @@ async function _bkState(ids){
 }
 // ── What changed on a ride, and when a rider will come (20261227145000) ─────────────────────────────────────────────────
 // Answers as the waitlist's calls do ({ok,...} or {ok:false,error}). What changed on this account's rides since the booking was made
-// or last read: rows [{session_id, was, now, off, reason, at}], was / now holding only what differs (time, collect, date, status,
-// place, place_ar; now.pin true: the point itself moved).
+// or last read: rows [{session_id, was, now, off, again, reason, at}], was / now holding only what differs (time, collect, date, status,
+// place, place_ar; now.pin true: the point itself moved). off: called off; off and again: the session is open again, but this rider's
+// booking stays cancelled. now.status 'on' after 'moved' or 'shortened': on as planned.
 async function _newsLoad(){
   const d=await _wlCall('customer_session_news',{});
   if(d.ok)d.rows=(Array.isArray(d.rows)?d.rows:[]).filter(x=>x&&x.session_id&&x.now&&typeof x.now==='object').map(x=>({...x,was:x.was||{}}));
@@ -29235,16 +29236,19 @@ function _forceRatingPrompt(){
   else if(!_rslPopTurn())_tstAskCheck(); // then a new race results post (2026-12-01); nothing else waiting: the one-time ask about an old comment (testimonials, 2026-11-18), when it is due
 }
 // ── One queue for the pop-ups that open by themselves on a signed-in rider's visit (2026-12-25) ─────────────────────────────
-// _popq(name, order, wanted, open): name once in the queue (asked again, it replaces itself); order: 10 a place from the waitlist,
+// _popq(name, order, wanted, open, load): name once in the queue (asked again, it replaces itself); order: 10 a place from the waitlist,
 // 20 a changed or called-off ride, 30 the race or medal, 40 anything else; wanted() is asked right before it opens and may take it
-// back; open() draws a dialog (a promise is awaited: a rider part may have to come first). One at a time, the lowest order first,
+// back; open() draws a dialog there and then, with nothing to wait for. What it needs first (a rider part) is load(), left out when
+// there is nothing: ()=>_loadRiderPart('name'), a promise. It has 10 seconds, and all is asked again after it: the same account, a
+// free screen, wanted(), the order. One that fails or takes longer is tried again after 30 seconds, three times in all, and
+// keeps nobody behind it waiting. One at a time, the lowest order first,
 // and only once the rider's bookings are here and nothing else has the screen: the rating and waiver pages, owed details and the
 // other forced pages, any open dialog, a field being typed in, the booking steps, the page in the background. It keeps looking
 // while something waits. Signed out, or another account: what waited for the first one is dropped.
 const _POPQ=[];let _popqT=0,_popqBusy=false;
-function _popq(name,order,wanted,open){
+function _popq(name,order,wanted,open,load){
   const c=S.loggedIn||getSession();if(!c||!c.id)return;
-  _popqDrop(name);_POPQ.push({name,order,wanted,open,cid:c.id});_POPQ.sort((a,b)=>a.order-b.order);_popqArm(400);
+  _popqDrop(name);_POPQ.push({name,order,wanted,open,load,cid:c.id,at:0,n:0});_POPQ.sort((a,b)=>a.order-b.order);_popqArm(400);
 }
 function _popqDrop(name){const i=_POPQ.findIndex(x=>x.name===name);if(i>=0)_POPQ.splice(i,1);}
 function _popqArm(ms){if(!_popqT&&!_popqBusy&&_POPQ.length)_popqT=setTimeout(()=>{_popqT=0;_popqRun();},ms);}
@@ -29260,10 +29264,20 @@ async function _popqRun(){
   const c=S.loggedIn||getSession();
   for(let i=_POPQ.length;i--;)if(!c||_POPQ[i].cid!==c.id)_POPQ.splice(i,1);
   if(!_POPQ.length)return;
-  if(_popqFree()){
-    const x=_POPQ.shift();_popqBusy=true;
-    try{if(x.wanted())await x.open();}catch(e){try{_logError('pop-up '+x.name+': '+((e&&e.message)||e),'popq');}catch(_){}}
-    _popqBusy=false;
+  const x=_popqFree()&&_POPQ.find(y=>y.at<=Date.now());
+  if(x){
+    const out=()=>{const i=_POPQ.indexOf(x);if(i>=0)_POPQ.splice(i,1);};
+    const bad=e=>{try{_logError('pop-up '+x.name+': '+((e&&e.message)||e),'popq');}catch(_){}};
+    let on=false;try{on=!!x.wanted();}catch(e){bad(e);}
+    if(on&&x.load){ // it stays in the queue meanwhile: dropped, replaced or another account's, it is gone after
+      _popqBusy=true;let ok=false,tm;
+      try{ok=await Promise.race([Promise.resolve(x.load()).then(r=>r!==false),new Promise(r=>{tm=setTimeout(r,10000,false);})]);}catch(e){bad(e);}
+      clearTimeout(tm);_popqBusy=false;
+      if(ok)x.load=null;else if(++x.n>=3)out();else x.at=Date.now()+30000;
+      return _popqRun(); // from the top, without a pause before it opens
+    }
+    out();
+    if(on)try{const p=x.open();if(p&&p.catch)p.catch(bad);}catch(e){bad(e);}
   }
   _popqArm(1000);
 }

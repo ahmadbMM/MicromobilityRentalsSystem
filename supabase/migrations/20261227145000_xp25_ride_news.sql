@@ -12,6 +12,13 @@
 --     it away while it is unread. With three or more sessions of one account changed and unread, one line stands for them all
 --     ('chg-many'): 40 sessions saved at once are one line, not 40. A line is written for confirmed and waitlisted riders
 --     alike; a time or a place up to 7 days ahead (as before), a cancel or a new date however far.
+--     What a rider reads is worded from what they last knew: a ride off and on again at another time is "changed", never "On as
+--     planned", and a date moved away and back is not a new date.
+--     A session called off and opened again without its bookings (they stay cancelled): their riders keep the news. The line
+--     becomes "Your booking was cancelled", and customer_session_news answers off true with `again` true (was / now hold the
+--     status only, reason null) until it is read, they book again or staff restore the booking.
+--     The server's clock says what came after a booking: a new or moved booking writes its moment in session_news_seen.
+--     Bookings from before this file, and those without an account, go by registered_at.
 --  2. CALLED OFF, AND WHY. sessions.off_reason: wind, dust, rain, heat, venue, other. staff_cancel_session takes it as its last
 --     argument (p_off, none by default: a call without it works as before), a plain status change sends it with the status.
 --     It empties by itself when the session is on again. staff_sat_notice (the Saturday ride's own words from staff) takes
@@ -86,7 +93,7 @@ end $con$;
 create table if not exists public.session_news_log (
   id bigint generated always as identity primary key,
   session_id text not null references public.sessions(id) on update cascade on delete cascade,
-  at timestamptz not null default now(),
+  at timestamptz not null default clock_timestamp(), -- not the start of the save: a booking may have been made while it waited
   was jsonb not null,
   now jsonb not null
 );
@@ -98,7 +105,7 @@ revoke all on public.session_news_log from public, anon, authenticated;
 create table if not exists public.session_news_seen (
   customer_id text not null references public.customers(id) on update cascade on delete cascade,
   session_id text not null references public.sessions(id) on update cascade on delete cascade,
-  at timestamptz not null default now(),
+  at timestamptz not null default clock_timestamp(),
   primary key (customer_id, session_id)
 );
 create index if not exists session_news_seen_session_idx on public.session_news_seen (session_id);
@@ -143,6 +150,17 @@ insert into public.push_words (key, lang, title, body) values
   ('calloff:why', 'ne', 'रद्द भयो', '{0}: {1}'),
   ('calloff:why', 'bn', 'বাতিল', '{0}: {1}'),
   ('calloff:why', 'ms', 'Dibatalkan', '{0}: {1}'),
+  ('calloff:bk', 'en', 'Your booking was cancelled', '{0}'),
+  ('calloff:bk', 'ar', 'أُلغي حجزك', '{0}'),
+  ('calloff:bk', 'fr', 'Votre réservation a été annulée', '{0}'),
+  ('calloff:bk', 'es', 'Tu reserva se ha cancelado', '{0}'),
+  ('calloff:bk', 'pt', 'A sua reserva foi cancelada', '{0}'),
+  ('calloff:bk', 'ur', 'آپ کی بکنگ منسوخ ہو گئی', '{0}'),
+  ('calloff:bk', 'hi', 'आपकी बुकिंग रद्द हो गई', '{0}'),
+  ('calloff:bk', 'tl', 'Nakansela ang booking mo', '{0}'),
+  ('calloff:bk', 'ne', 'तपाईंको बुकिङ रद्द भयो', '{0}'),
+  ('calloff:bk', 'bn', 'আপনার বুকিং বাতিল হয়েছে', '{0}'),
+  ('calloff:bk', 'ms', 'Tempahan anda telah dibatalkan', '{0}'),
   ('newdate', 'en', 'New date', '{0}: your ticket shows the new date'),
   ('newdate', 'ar', 'موعد جديد', '{0}: الموعد الجديد على التذكرة'),
   ('newdate', 'fr', 'Nouvelle date', '{0} : la nouvelle date est sur votre billet'),
@@ -395,9 +413,9 @@ returns void
 language plpgsql security definer set search_path to 'public'
 as $$
 declare
-  s sessions%rowtype; df jsonb; v_key text; v_tag text := left('chg-' || p_id, 64); v_name text; v_why text;
+  s sessions%rowtype; df jsonb; v_key text; v_tag text := left('chg-' || p_id, 64); v_name text; v_why text; v_chg text; v_ron text := 'rideon';
   v_today text := to_char(_ksa_today(), 'YYYY-MM-DD'); v_far text := to_char(_ksa_today() + 7, 'YYYY-MM-DD');
-  v_st timestamptz; v_h int; v_all text[]; v_aud text[]; v_undone text[]; v_many text[] := '{}'; v_on boolean; v_kind text;
+  v_st timestamptz; v_h int; v_all text[]; v_live text[]; v_aud text[]; v_undone text[]; v_many text[] := '{}'; v_kind text;
   -- 'on' and no status are the same ride when a change is undone
   v_w jsonb := case when p_was ->> 'status' = 'on' then p_was || '{"status":"normal"}' else p_was end;
   v_n jsonb := case when p_now ->> 'status' = 'on' then p_now || '{"status":"normal"}' else p_now end;
@@ -405,99 +423,132 @@ begin
   select * into s from sessions where id = p_id;
   if not found or s.status = 'deleted' or coalesce(s.draft, false) or left(s.session_date, 10) < v_today then return; end if;
   df := _sess_news_diff(p_was, p_now);
+  -- the change itself, by itself: whatever happens to the lines below, the pop-up and "Not seen" have it
   if df is not null then
+    begin
+      insert into session_news_log (session_id, was, now)
+      select p_id, jsonb_object_agg(e.key, e.value) filter (where df -> 'keys' ? e.key or (df -> 'keys' ? 'place' and e.key in ('place_ar', 'pin'))), df -> 'now'
+        from jsonb_each(p_was) e;
+    exception when others then
+      raise warning 'session news of % not written down: %', p_id, sqlerrm;
+    end;
+  end if;
+
+  begin
+    -- one save at a time writes lines: two that share riders would lock their rows in another order and one would lose its lines
+    perform pg_advisory_xact_lock(hashtext('session_news_put'));
     delete from session_news_log where at < now() - interval '60 days';
     delete from session_news_seen where at < now() - interval '60 days';
-    insert into session_news_log (session_id, was, now)
-    select p_id, jsonb_object_agg(e.key, e.value) filter (where df -> 'keys' ? e.key or (df -> 'keys' ? 'place' and e.key in ('place_ar', 'pin'))), df -> 'now'
-      from jsonb_each(p_was) e;
-  end if;
-  v_kind := coalesce(s.ride_kind, case when s.event_kind = 'community' then 'saturday' else 'jcc' end);
-  v_name := coalesce(nullif(btrim(s.title), ''), 'kind:' || v_kind);
-  select coalesce(array_agg(distinct q.customer_id), '{}') into v_all from queue_entries q where q.session_id = p_id and q.customer_id is not null;
-  if cardinality(v_all) = 0 then return; end if;
-  v_why := case when p_now ->> 'status' = 'cancelled' and s.off_reason is not null and s.off_reason <> 'other' then 'kind:off_' || s.off_reason end;
-  v_on := p_now ->> 'status' = 'on' and p_was ->> 'status' = 'normal';
+    v_kind := coalesce(s.ride_kind, case when s.event_kind = 'community' then 'saturday' else 'jcc' end);
+    v_name := coalesce(nullif(btrim(s.title), ''), 'kind:' || v_kind);
+    v_chg := _updates_key('change', p_id); -- a session with no bike is not a ride
+    select coalesce(array_agg(distinct q.customer_id), '{}'), coalesce(array_agg(distinct q.customer_id) filter (where q.status in ('waiting', 'waitlist')), '{}')
+      into v_all, v_live from queue_entries q where q.session_id = p_id and q.customer_id is not null;
+    if cardinality(v_all) = 0 then return; end if;
+    v_why := case when p_now ->> 'status' = 'cancelled' and s.off_reason is not null and s.off_reason <> 'other' then 'kind:off_' || s.off_reason end;
 
-  -- undone while unread: the line goes, and so does its part of a line that stands for several
-  with gone as (delete from push_outbox o where o.customer_id = any(v_all) and o.tag = v_tag and o.read_at is null and o.args[3] = v_n::text
-                  and not (o.key like 'rideon%' and p_now ->> 'status' = 'on') returning o.customer_id)
-  select coalesce(array_agg(customer_id), '{}') into v_undone from gone;
-  with gone as (update push_outbox o set args = array['', '', '', (o.args[4]::jsonb - p_id)::text]
-                 where o.customer_id = any(v_all) and o.tag = 'chg-many' and o.read_at is null
-                   and case when o.tag = 'chg-many' then o.args[4]::jsonb -> p_id = v_n end returning o.customer_id)
-  select v_undone || coalesce(array_agg(customer_id), '{}') into v_undone from gone;
-  delete from push_outbox o where o.customer_id = any(v_all) and o.tag = 'chg-many' and o.read_at is null and o.args[4] = '{}';
-
-  v_key := case
-    when p_why then 'calloff'
-    when p_now ->> 'status' = 'cancelled' and p_was ->> 'status' <> 'cancelled' then 'calloff'
-    when p_now ->> 'status' = 'cancelled' then null                                      -- a detail of a ride that is off
-    when p_was ->> 'status' = 'cancelled' then 'back'
-    when df -> 'keys' ? 'date' then 'newdate'
-    when df is not null and left(s.session_date, 10) <= v_far then _updates_key('change', p_id)  -- a session with no bike is not a ride
-    when df is null and v_on then 'rideon' end;
-  if v_key is null then return; end if;
-  if v_key = 'calloff' and v_why is not null then v_key := 'calloff:why'; end if;
-  if v_key = 'rideon' and left(s.session_date, 10) = v_today then
-    select w.starts_at into v_st from _session_window(s) w;
-    v_h := extract(hour from v_st at time zone 'Asia/Riyadh');
-    v_key := case when v_h >= 17 or v_h < 5 then 'rideon:n' else 'rideon:d' end;
-  end if;
-
-  select coalesce(array_agg(distinct q.customer_id), '{}') into v_aud from queue_entries q
-   where q.session_id = p_id and q.customer_id is not null and coalesce(q.approval, '') <> 'rejected'
-     and case when v_key like 'rideon%' then q.status = 'waiting' and coalesce(q.approval, 'approved') = 'approved'
-              else q.status in ('waiting', 'waitlist') or (p_why and q.status = 'cancelled') end
-     and case when p_why then exists (select 1 from push_outbox o where o.customer_id = q.customer_id and o.tag = v_tag and o.read_at is null and o.key like 'calloff%')
-              when q.customer_id = any(v_undone) then false
-              -- the ride is on again: said to those who had read that it was off
-              when v_key = 'back' then exists (select 1 from push_outbox o where o.customer_id = q.customer_id
-                     and ((o.tag = v_tag and o.key like 'calloff%') or starts_with(o.tag, left('sat-cancel-' || p_id || '-20', 64))))
-              else true end;
-  if v_key = 'back' then v_key := 'rideon'; end if;
-  if cardinality(v_aud) = 0 then return; end if;
-
-  -- several sessions changed for one account and none of it read yet: one line for all of them
-  if v_key in ('change', 'change_s') then
-    select coalesce(array_agg(x.customer_id), '{}') into v_many
-      from (select o.customer_id from push_outbox o
-             where o.customer_id = any(v_aud) and o.read_at is null and o.tag <> v_tag
-               and (o.tag = 'chg-many' or (o.tag like 'chg-%' and o.key in ('change', 'change_s') and o.args[3] is not null))
-             group by o.customer_id
-            having bool_or(o.tag = 'chg-many') or count(*) >= 2) x;
-    if cardinality(v_many) > 0 then
-      with old as (
-        delete from push_outbox o where o.customer_id = any(v_many) and o.read_at is null and o.tag <> 'chg-many'
-           and o.tag like 'chg-%' and o.key in ('change', 'change_s') and o.args[3] is not null
-        returning o.customer_id, substr(o.tag, 5) as sid, o.args[3] as st),
-      mine as (select c.id as customer_id,
-                      jsonb_build_object(p_id, v_w) || coalesce((select jsonb_object_agg(old.sid, old.st::jsonb) from old where old.customer_id = c.id), '{}'::jsonb) as st
-                 from unnest(v_many) c(id))
-      insert into push_outbox (customer_id, tag, title, body, url, cat, key, args)
-      select m.customer_id, 'chg-many', left(t.title, 120), left(t.body, 300), '/my-bookings', 'rides', 'changes', array['', '', '', m.st::text]
-        from mine m cross join lateral _push_text(m.customer_id, 'changes', '{}') t
-      on conflict (customer_id, tag) do update
-         set title = excluded.title, body = excluded.body, lang = excluded.lang, sent_at = excluded.sent_at, result = excluded.result,
-             args = case when push_outbox.read_at is null then array['', '', '', (excluded.args[4]::jsonb || push_outbox.args[4]::jsonb)::text] else excluded.args end,
-             created_at = now(), read_at = null;
-      v_aud := array(select x from unnest(v_aud) x where x <> all(v_many));
+    -- undone while unread: the line goes, and so does its part of a line that stands for several. Not "Called off" for a rider whose
+    -- booking stays cancelled though the session is open again: theirs says what is still true.
+    with gone as (delete from push_outbox o where o.customer_id = any(v_all) and o.tag = v_tag and o.read_at is null and o.args[3] = v_n::text
+                    and not (o.key like 'rideon%' and p_now ->> 'status' = 'on')
+                    and (o.key not like 'calloff%' or o.customer_id = any(v_live)) returning o.customer_id)
+    select coalesce(array_agg(customer_id), '{}') into v_undone from gone;
+    if p_was ->> 'status' = 'cancelled' and p_now ->> 'status' <> 'cancelled' then
+      update push_outbox o set key = 'calloff:bk', title = left(t.title, 120), body = left(t.body, 300), args = array[v_name, '', x.args[3]]
+        from push_outbox x cross join lateral _push_text(x.customer_id, 'calloff:bk', array[_push_sess_name(x.customer_id, s.title, v_kind)]) t
+       where x.customer_id = any(v_all) and x.customer_id <> all(v_live) and x.tag = v_tag and x.read_at is null and x.key like 'calloff%'
+         and o.customer_id = x.customer_id and o.tag = x.tag;
     end if;
-  end if;
+    with gone as (update push_outbox o set args = array['', '', '', (o.args[4]::jsonb - p_id)::text]
+                   where o.customer_id = any(v_all) and o.tag = 'chg-many' and o.read_at is null
+                     and case when o.tag = 'chg-many' then o.args[4]::jsonb -> p_id = v_n end returning o.customer_id)
+    select v_undone || coalesce(array_agg(customer_id), '{}') into v_undone from gone;
+    delete from push_outbox o where o.customer_id = any(v_all) and o.tag = 'chg-many' and o.read_at is null and o.args[4] = '{}';
 
-  insert into push_outbox (customer_id, tag, title, body, url, cat, key, args)
-  select a.id, v_tag, left(t.title, 120), left(t.body, 300), '/my-bookings', 'rides', v_key, array[v_name, coalesce(v_why, ''), v_w::text]
-    from unnest(v_aud) a(id)
-    cross join lateral _push_text(a.id, v_key, array[
-      _push_sess_name(a.id, s.title, v_kind),
-      case when v_why is not null then (_push_text(a.id, v_why, '{}')).title else '' end]) t
-  on conflict (customer_id, tag) do update
-     set title = excluded.title, body = excluded.body, lang = excluded.lang, sent_at = excluded.sent_at, result = excluded.result,
-         -- the date is the bigger news: the time put right a moment after the move does not take its line
-         key = case when push_outbox.read_at is null and push_outbox.key = 'newdate' and excluded.key like 'change%' then push_outbox.key else excluded.key end,
-         args = array[excluded.args[1], excluded.args[2],
-                      case when push_outbox.read_at is null then coalesce(push_outbox.args[3], excluded.args[3]) else excluded.args[3] end],
-         created_at = now(), read_at = null;
+    v_key := case
+      when p_why then 'calloff'
+      when p_now ->> 'status' = 'cancelled' and p_was ->> 'status' <> 'cancelled' then 'calloff'
+      when p_now ->> 'status' = 'cancelled' then null                                      -- a detail of a ride that is off
+      when p_was ->> 'status' = 'cancelled' and v_n ->> 'status' = 'normal' and df -> 'keys' = '["status"]' then 'back' -- on again, and nothing else is new
+      when df -> 'keys' ? 'date' then 'newdate'
+      when p_now ->> 'status' = 'on' and coalesce(df -> 'keys', '["status"]') = '["status"]' and p_was ->> 'status' <> 'on' then 'rideon' -- said by staff, also after "moved"
+      when df is not null and (left(s.session_date, 10) <= v_far or p_was ->> 'status' = 'cancelled') then v_chg end;
+    if v_key is null then return; end if;
+    -- a list staff have not published: no line that only the approved would get
+    if v_key = 'rideon' and coalesce(s.needs_approval, false) and coalesce(s.hide_queue, false) then return; end if;
+    if v_key = 'calloff' and v_why is not null then v_key := 'calloff:why'; end if;
+    if v_key = 'rideon' and left(s.session_date, 10) = v_today then
+      select w.starts_at into v_st from _session_window(s) w;
+      v_h := extract(hour from v_st at time zone 'Asia/Riyadh');
+      v_key := case when v_h >= 17 or v_h < 5 then 'rideon:n' else 'rideon:d' end;
+    end if;
+
+    select coalesce(array_agg(distinct q.customer_id), '{}') into v_aud from queue_entries q
+     where q.session_id = p_id and q.customer_id is not null and coalesce(q.approval, '') <> 'rejected'
+       and case when v_key like 'rideon%' then q.status = 'waiting' and coalesce(q.approval, 'approved') = 'approved'
+                else q.status in ('waiting', 'waitlist') or (p_why and q.status = 'cancelled') end
+       and case when p_why then exists (select 1 from push_outbox o where o.customer_id = q.customer_id and o.tag = v_tag and o.read_at is null and o.key like 'calloff%')
+                when v_key like 'rideon%' then true
+                when q.customer_id = any(v_undone) then false
+                -- the ride is on again: said to those who had read that it was off
+                when v_key = 'back' then exists (select 1 from push_outbox o where o.customer_id = q.customer_id
+                       and ((o.tag = v_tag and o.key like 'calloff%') or starts_with(o.tag, left('sat-cancel-' || p_id || '-20', 64))))
+                else true end;
+    if v_key like 'rideon%' then v_ron := v_key; elsif v_key = 'back' then v_key := 'rideon'; end if;
+    if cardinality(v_aud) = 0 then return; end if;
+
+    -- several sessions changed for one account and none of it read yet: one line for all of them. Not where this session's own unread
+    -- line says something else (called off, a new date): that one is put right below.
+    if v_key = v_chg then
+      select coalesce(array_agg(x.customer_id), '{}') into v_many
+        from (select o.customer_id from push_outbox o
+               where o.customer_id = any(v_aud) and o.read_at is null and o.tag <> v_tag
+                 and (o.tag = 'chg-many' or (o.tag like 'chg-%' and o.key in ('change', 'change_s') and o.args[3] is not null))
+                 and not exists (select 1 from push_outbox y where y.customer_id = o.customer_id and y.tag = v_tag and y.read_at is null and y.key not in ('change', 'change_s'))
+               group by o.customer_id
+              having bool_or(o.tag = 'chg-many') or count(*) >= 2) x;
+      if cardinality(v_many) > 0 then
+        with old as (
+          delete from push_outbox o where o.customer_id = any(v_many) and o.read_at is null and o.tag <> 'chg-many'
+             and o.tag like 'chg-%' and o.key in ('change', 'change_s') and o.args[3] is not null
+          returning o.customer_id, substr(o.tag, 5) as sid, o.args[3] as st),
+        mine as (select c.id as customer_id,
+                        jsonb_build_object(p_id, v_w) || coalesce((select jsonb_object_agg(old.sid, old.st::jsonb) from old where old.customer_id = c.id), '{}'::jsonb) as st
+                   from unnest(v_many) c(id))
+        insert into push_outbox (customer_id, tag, title, body, url, cat, key, args)
+        select m.customer_id, 'chg-many', left(t.title, 120), left(t.body, 300), '/my-bookings', 'rides', 'changes', array['', '', '', m.st::text]
+          from mine m cross join lateral _push_text(m.customer_id, 'changes', '{}') t
+        on conflict (customer_id, tag) do update
+           set title = excluded.title, body = excluded.body, lang = excluded.lang, sent_at = excluded.sent_at, result = excluded.result,
+               args = case when push_outbox.read_at is null then array['', '', '', (excluded.args[4]::jsonb || push_outbox.args[4]::jsonb)::text] else excluded.args end,
+               created_at = now(), read_at = null;
+        v_aud := array(select x from unnest(v_aud) x where x <> all(v_many));
+      end if;
+    end if;
+
+    -- The words come from what this rider last knew: where an unread line stands, all that differs since it was first written (a new
+    -- date and then a new time is a new date; a date moved away and back with another time is a change).
+    insert into push_outbox (customer_id, tag, title, body, url, cat, key, args)
+    select a.id, v_tag, left(t.title, 120), left(t.body, 300), '/my-bookings', 'rides', k.key, array[v_name, coalesce(v_why, ''), v_w::text]
+      from unnest(v_aud) a(id)
+      left join push_outbox u on u.customer_id = a.id and u.tag = v_tag and u.read_at is null and u.args[3] is not null
+      cross join lateral (select case when v_key not like 'calloff%' and u.args[3] is not null then _sess_news_diff(u.args[3]::jsonb, v_n) end as j) d
+      cross join lateral (select case
+          when d.j is null then v_key
+          when d.j -> 'keys' ? 'date' then 'newdate'
+          when d.j -> 'keys' = '["status"]' and v_n ->> 'status' = 'normal' then v_ron
+          else v_chg end as key) k
+      cross join lateral _push_text(a.id, k.key, array[
+        _push_sess_name(a.id, s.title, v_kind),
+        case when v_why is not null then (_push_text(a.id, v_why, '{}')).title else '' end]) t
+    on conflict (customer_id, tag) do update
+       set title = excluded.title, body = excluded.body, lang = excluded.lang, sent_at = excluded.sent_at, result = excluded.result, key = excluded.key,
+           args = array[excluded.args[1], excluded.args[2],
+                        case when push_outbox.read_at is null then coalesce(push_outbox.args[3], excluded.args[3]) else excluded.args[3] end],
+           created_at = now(), read_at = null;
+  exception when others then
+    raise warning 'session news of %: no lines written: %', p_id, sqlerrm;
+  end;
 end $$;
 revoke all on function public._session_news_put(text, jsonb, jsonb, boolean) from public, anon, authenticated;
 
@@ -508,12 +559,17 @@ language plpgsql security definer set search_path to 'public'
 as $$
 declare s sessions%rowtype;
 begin
+  begin -- apart from the news itself, which is written down whatever happens here
+  perform pg_advisory_xact_lock(hashtext('session_news_put'));
   update push_outbox o set tag = left('chg-' || p_to, 64)
    where o.customer_id in (select q.customer_id from queue_entries q where q.session_id = p_to) and o.tag = left('chg-' || p_from, 64)
      and not exists (select 1 from push_outbox x where x.customer_id = o.customer_id and x.tag = left('chg-' || p_to, 64));
   update push_outbox o set args = array[o.args[1], '', '', ((o.args[4]::jsonb - p_from) || jsonb_build_object(p_to, o.args[4]::jsonb -> p_from))::text]
    where o.customer_id in (select q.customer_id from queue_entries q where q.session_id = p_to) and o.tag = 'chg-many' and o.read_at is null
      and case when o.tag = 'chg-many' then o.args[4]::jsonb ? p_from end;
+  exception when others then
+    raise warning 'session news of %: its lines stay with the old date: %', p_to, sqlerrm;
+  end;
   select * into s from sessions where id = p_to;
   perform _session_news_put(p_to, p_was, _sess_news_state(s));
 exception when others then
@@ -562,60 +618,104 @@ drop trigger if exists sessions_off_reason on public.sessions;
 create trigger sessions_off_reason before insert or update of off_reason, cancelled_at, ride_status on public.sessions
   for each row execute function public._sess_off_reason();
 
--- A booking moved to another session by itself: what that session changed before is not this rider's news. Not while
--- staff_move_session moves the whole session (mm.news_move).
+-- What came before a booking is not its rider's news, and the server says when that was (a phone's clock may be wrong): a new
+-- booking, or one moved to another session, writes its moment as "read up to here". Not where the account already had a live
+-- booking on that session (its news stays), and not while staff_move_session moves the whole session (mm.news_move).
+create or replace function public._news_seat_mark(p_customer text, p_session text)
+returns void
+language sql security definer set search_path to 'public'
+as $$
+  insert into session_news_seen (customer_id, session_id, at)
+  select c.id, s.id, clock_timestamp() from customers c, sessions s where c.id = p_customer and s.id = p_session
+  on conflict (customer_id, session_id) do update set at = excluded.at;
+  update push_outbox set read_at = now() where customer_id = p_customer and tag = left('chg-' || p_session, 64) and read_at is null; -- of an earlier booking
+$$;
+revoke all on function public._news_seat_mark(text, text) from public, anon, authenticated;
+
+-- New bookings, a statement at a time: a party written at once does not hide itself, and an upsert of a row that exists is not new.
+create or replace function public._news_seat_new()
+returns trigger
+language plpgsql security definer set search_path to 'public'
+as $$
+begin
+  begin
+    perform _news_seat_mark(x.customer_id, x.session_id)
+       from (select distinct n.customer_id, n.session_id from new_seats n where n.customer_id is not null and n.status in ('waiting', 'waitlist')) x
+      where not exists (select 1 from queue_entries q where q.session_id = x.session_id and q.customer_id = x.customer_id
+                           and q.status in ('waiting', 'waitlist') and not exists (select 1 from new_seats m where m.id = q.id));
+  exception when others then
+    null; -- a booking is never refused for a message
+  end;
+  return null;
+end $$;
+revoke all on function public._news_seat_new() from public, anon, authenticated;
+drop trigger if exists queue_entries_news_new on public.queue_entries;
+create trigger queue_entries_news_new after insert on public.queue_entries referencing new table as new_seats
+  for each statement execute function public._news_seat_new();
+
+-- Moved, before the row: of a party moved in one statement the first one finds nobody there, the next ones find it. A cancelled booking
+-- staff restore on the same session: "Your booking was cancelled" goes while it is unread.
 create or replace function public._news_seat_moved()
 returns trigger
 language plpgsql security definer set search_path to 'public'
 as $$
 begin
   begin
-    if coalesce(current_setting('mm.news_move', true), '') = '1' or new.customer_id is null then return null; end if;
-    if exists (select 1 from session_news_log l where l.session_id = new.session_id)
+    if new.customer_id is null then return new; end if;
+    if old.session_id is not distinct from new.session_id then
+      delete from push_outbox where customer_id = new.customer_id and tag = left('chg-' || new.session_id, 64) and key = 'calloff:bk' and read_at is null;
+    elsif coalesce(current_setting('mm.news_move', true), '') <> '1' and new.status in ('waiting', 'waitlist')
        and not exists (select 1 from queue_entries q where q.session_id = new.session_id and q.customer_id = new.customer_id
                           and q.id <> new.id and q.status in ('waiting', 'waitlist')) then
-      insert into session_news_seen (customer_id, session_id, at) values (new.customer_id, new.session_id, now())
-      on conflict (customer_id, session_id) do update set at = excluded.at;
+      perform _news_seat_mark(new.customer_id, new.session_id);
     end if;
   exception when others then
     null;
   end;
-  return null;
+  return new;
 end $$;
 revoke all on function public._news_seat_moved() from public, anon, authenticated;
 drop trigger if exists queue_entries_news_moved on public.queue_entries;
-create trigger queue_entries_news_moved after update of session_id on public.queue_entries for each row
-  when (old.session_id is distinct from new.session_id) execute function public._news_seat_moved();
+create trigger queue_entries_news_moved before update of session_id, status on public.queue_entries for each row
+  when (old.session_id is distinct from new.session_id or (old.status = 'cancelled' and new.status in ('waiting', 'waitlist')))
+  execute function public._news_seat_moved();
 
 -- ── 5. Who has not read what changed ────────────────────────────────────────────────────────────────────────────────
 -- One row per rider (the account, or 'b:<booking>' for a booking without one) and session. p_customer null: every rider of p_sids.
+-- again: the session was called off and is open again, but every booking the rider had on it stays cancelled: off true, was / now
+-- the status only, at the moment it was called off.
 create or replace function public._session_news_rows(p_customer text, p_sids text[])
-returns table (session_id text, who text, was jsonb, now jsonb, off boolean, reason text, at timestamptz)
+returns table (session_id text, who text, was jsonb, now jsonb, off boolean, reason text, at timestamptz, again boolean)
 language sql stable security definer set search_path to 'public'
 as $$
-  with bk as (
-    select q.session_id as sid, coalesce(q.customer_id, 'b:' || q.id) as w, min(coalesce(_ts_safe(q.registered_at), '-infinity'::timestamptz)) as since
+  with qe as (
+    select q.session_id as sid, coalesce(q.customer_id, 'b:' || q.id) as w, q.status in ('waiting', 'waitlist') as live,
+           coalesce(_ts_safe(q.registered_at), '-infinity'::timestamptz) as since
       from queue_entries q join sessions s on s.id = q.session_id
      where (p_customer is null or q.customer_id = p_customer) and (p_sids is null or q.session_id = any(p_sids))
        and (p_customer is not null or p_sids is not null) and s.status <> 'deleted' and coalesce(q.approval, '') <> 'rejected'
-       and (q.status in ('waiting', 'waitlist')
-            or (q.status = 'cancelled' and q.cancelled_by = 'staff' and q.cancel_reason = 'session_cancelled'
-                and (s.cancelled_at is not null or s.ride_status = 'cancelled')))
-     group by 1, 2),
+       and (q.status in ('waiting', 'waitlist') or (q.status = 'cancelled' and q.cancelled_by = 'staff' and q.cancel_reason = 'session_cancelled'))),
+  bk as (select qe.sid, qe.w, bool_or(qe.live) as live, coalesce(min(qe.since) filter (where qe.live), min(qe.since)) as since from qe group by 1, 2),
   lg as (
-    -- the oldest value of each key since then: aggregated newest first, the last one kept
-    select b.sid, b.w, max(l.at) as at, jsonb_object_agg(e.key, e.value order by l.at desc, l.id desc) as base
+    -- the oldest value of each key since then: aggregated newest first, the last one kept. session_news_seen has the server's moment
+    -- (booked, moved here, or read); registered_at is the phone's, for bookings without one
+    select b.sid, b.w, b.live, max(l.at) as at, max(l.at) filter (where l.now ->> 'status' = 'cancelled') as off_at,
+           jsonb_object_agg(e.key, e.value order by l.at desc, l.id desc) as base
       from bk b
       left join session_news_seen n on n.customer_id = b.w and n.session_id = b.sid
-      join session_news_log l on l.session_id = b.sid and l.at > greatest(b.since, coalesce(n.at, '-infinity'::timestamptz))
+      join session_news_log l on l.session_id = b.sid and l.at > coalesce(n.at, b.since)
       cross join lateral jsonb_each(l.was) e
-     group by 1, 2),
+     group by 1, 2, 3),
   st as (select s.id, s.session_date, s.off_reason, _sess_news_state(s) as j from sessions s where s.id in (select lg.sid from lg))
-  select lg.sid, lg.w, d.j -> 'was', d.j -> 'now', st.j ->> 'status' = 'cancelled',
-         case when st.j ->> 'status' = 'cancelled' then st.off_reason end, lg.at
+  select lg.sid, lg.w, d.j -> 'was', d.j -> 'now', g.again or st.j ->> 'status' = 'cancelled',
+         case when st.j ->> 'status' = 'cancelled' then st.off_reason end, m.at, g.again
     from lg join st on st.id = lg.sid
-    cross join lateral (select _sess_news_diff(st.j || lg.base, st.j) as j) d
-   where d.j is not null and (left(st.session_date, 10) >= to_char(_ksa_today(), 'YYYY-MM-DD') or lg.at > now() - interval '3 days')
+    cross join lateral (select not lg.live and st.j ->> 'status' <> 'cancelled' as again) g
+    cross join lateral (select case when g.again then lg.off_at else lg.at end as at) m
+    cross join lateral (select case when not g.again then _sess_news_diff(st.j || lg.base, st.j)
+                                    when lg.off_at is not null then jsonb_build_object('was', jsonb_build_object('status', coalesce(nullif(lg.base ->> 'status', 'cancelled'), 'normal')),
+                                                                                       'now', '{"status":"cancelled"}'::jsonb) end as j) d
+   where d.j is not null and (left(st.session_date, 10) >= to_char(_ksa_today(), 'YYYY-MM-DD') or m.at > now() - interval '3 days')
 $$;
 revoke all on function public._session_news_rows(text, text[]) from public, anon, authenticated;
 
@@ -626,7 +726,7 @@ as $$
 begin
   if p_id is null or p_token is null or not _cust_token_ok(p_id, p_token) then return jsonb_build_object('ok', false, 'error', 'denied'); end if;
   return jsonb_build_object('ok', true, 'rows', coalesce((
-    select jsonb_agg(jsonb_build_object('session_id', r.session_id, 'was', r.was, 'now', r.now, 'off', r.off, 'reason', r.reason, 'at', r.at)
+    select jsonb_agg(jsonb_build_object('session_id', r.session_id, 'was', r.was, 'now', r.now, 'off', r.off, 'again', r.again, 'reason', r.reason, 'at', r.at)
                      order by s.session_date, r.session_id)
       from _session_news_rows(p_id, null) r join sessions s on s.id = r.session_id), '[]'::jsonb));
 end $$;
@@ -645,7 +745,7 @@ begin
    where q.customer_id = p_id and q.session_id = any(p_session_ids) and exists (select 1 from sessions s where s.id = q.session_id);
   if v_ids is null then return jsonb_build_object('ok', false, 'error', 'gone'); end if;
   insert into session_news_seen (customer_id, session_id, at)
-  select p_id, x, least(coalesce(p_at, now()), now()) from unnest(v_ids) x
+  select p_id, x, least(coalesce(p_at, clock_timestamp()), clock_timestamp()) from unnest(v_ids) x
   on conflict (customer_id, session_id) do update set at = greatest(session_news_seen.at, excluded.at);
   -- their lines in Updates: this file's, the older ones of a minute each, and staff's own words on a Saturday ride
   update push_outbox o set read_at = now()
@@ -935,7 +1035,7 @@ begin
     end if;
   end loop;
   foreach f in array array['_sess_news_state(sessions)', '_pin_moved(text,text)', '_sess_news_diff(jsonb,jsonb)', '_session_news_put(text,jsonb,jsonb,boolean)',
-      '_session_news_moved(text,text,jsonb)', '_session_news_rows(text,text[])', '_news_seat_moved()', '_come_last(sessions)',
+      '_session_news_moved(text,text,jsonb)', '_session_news_rows(text,text[])', '_news_seat_mark(text,text)', '_news_seat_new()', '_news_seat_moved()', '_come_last(sessions)',
       '_answer_line(text,text,text,text,text,text,boolean)', '_updates_answer()', '_updates_published()', '_updates_application(text,uuid,boolean)',
       'customer_session_news(text,text)', 'customer_session_news_seen(text,text,text[],timestamptz)', 'booking_come_time(text,text,text,text)',
       'staff_session_news_left(text[])'] loop
@@ -948,14 +1048,14 @@ begin
     end if;
   end loop;
   if (select count(*) from pg_trigger where tgname in ('session_change_push', 'sessions_off_reason', 'sessions_answers_out', 'queue_entries_news_moved',
-        'queue_entries_come_guard', 'queue_entries_answer') and tgenabled <> 'D') <> 6 then raise exception 'a trigger here is missing or off'; end if;
+        'queue_entries_news_new', 'queue_entries_come_guard', 'queue_entries_answer') and tgenabled <> 'D') <> 7 then raise exception 'a trigger here is missing or off'; end if;
   if has_table_privilege('anon', 'public.session_news_log', 'select') or has_table_privilege('authenticated', 'public.session_news_seen', 'select')
      or not (select bool_and(relrowsecurity) from pg_class where oid in ('public.session_news_log'::regclass, 'public.session_news_seen'::regclass)) then
     raise exception 'a table here is open';
   end if;
   if not exists (select 1 from pg_class where oid = 'public.desk_queue_entries'::regclass and 'security_barrier=true' = any(reloptions))
      or has_table_privilege('anon', 'public.desk_queue_entries', 'select') then raise exception 'desk_queue_entries lost its barrier or its rights'; end if;
-  if exists (select 1 from push_words e where e.lang = 'en' and (e.key like 'kind:off%' or e.key in ('calloff', 'calloff:why', 'newdate', 'changes', 'rideon',
+  if exists (select 1 from push_words e where e.lang = 'en' and (e.key like 'kind:off%' or e.key in ('calloff', 'calloff:why', 'calloff:bk', 'newdate', 'changes', 'rideon',
         'rideon:n', 'rideon:d', 'appr', 'apprno', 'commyes', 'commno')) and (select count(*) from push_words w where w.key = e.key) <> 11) then
     raise exception 'a text here is missing in a language';
   end if;

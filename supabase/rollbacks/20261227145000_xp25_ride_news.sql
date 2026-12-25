@@ -11,6 +11,7 @@ set local lock_timeout = '5s';
 drop trigger if exists sessions_off_reason on public.sessions;
 drop trigger if exists sessions_answers_out on public.sessions;
 drop trigger if exists queue_entries_news_moved on public.queue_entries;
+drop trigger if exists queue_entries_news_new on public.queue_entries;
 drop trigger if exists queue_entries_come_guard on public.queue_entries;
 drop trigger if exists queue_entries_answer on public.queue_entries;
 drop trigger if exists session_change_push on public.sessions;
@@ -136,6 +137,8 @@ drop function if exists public._come_last(public.sessions);
 drop function if exists public._come_guard();
 drop function if exists public._sess_off_reason();
 drop function if exists public._news_seat_moved();
+drop function if exists public._news_seat_new();
+drop function if exists public._news_seat_mark(text, text);
 drop function if exists public._updates_answer();
 drop function if exists public._updates_published();
 drop function if exists public._updates_application(text, uuid, boolean);
@@ -149,9 +152,9 @@ drop function if exists public._sess_news_state(public.sessions);
 drop table if exists public.session_news_seen;
 drop table if exists public.session_news_log;
 update public.push_outbox set key = null, args = null
- where key in ('calloff', 'calloff:why', 'newdate', 'changes', 'rideon', 'rideon:n', 'rideon:d', 'appr', 'apprno', 'commyes', 'commno');
+ where key in ('calloff', 'calloff:why', 'calloff:bk', 'newdate', 'changes', 'rideon', 'rideon:n', 'rideon:d', 'appr', 'apprno', 'commyes', 'commno');
 delete from public.push_words where key like 'kind:off\_%'
-   or key in ('calloff', 'calloff:why', 'newdate', 'changes', 'rideon', 'rideon:n', 'rideon:d', 'appr', 'apprno', 'commyes', 'commno');
+   or key in ('calloff', 'calloff:why', 'calloff:bk', 'newdate', 'changes', 'rideon', 'rideon:n', 'rideon:d', 'appr', 'apprno', 'commyes', 'commno');
 
 delete from supabase_migrations.schema_migrations where version = '20261227145000';
 commit;

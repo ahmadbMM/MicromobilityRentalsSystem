@@ -86,7 +86,7 @@ test.describe('@customer:bookings the ask time and the time a rider comes', () =
 });
 
 test.describe('@customer:bookings what changed on a ride', () => {
-  const row = { session_id: 's1', was: { time: '20:30 - 23:00' }, now: { time: '21:00 - 23:00' }, off: false, reason: null, at: '2099-01-02T10:00:00.123456+00:00' };
+  const row = { session_id: 's1', was: { time: '20:30 - 23:00' }, now: { time: '21:00 - 23:00' }, off: false, again: false, reason: null, at: '2099-01-02T10:00:00.123456+00:00' };
 
   test('read, and read up to the change that was shown', async ({ page }) => {
     await rider(page, [qe('e1', 1)], { 'rpc:customer_session_news': { ok: true, rows: [row, { session_id: 's2' }] }, 'rpc:customer_session_news_seen': { ok: true } });
@@ -148,6 +148,87 @@ test.describe('@customer:account one queue for the pop-ups that open by themselv
     expect(await seen(page)).toEqual([]);
     expect(await page.evaluate(`_POPQ.length`)).toBe(0);
   });
+
+  // What a pop-up needs first (a rider part) comes before it opens, and everything is asked again after that.
+  const slow = (n: string, order = 20, wanted = '!window.__no') => `_popq('${n}',${order},()=>${wanted},()=>{(window.__o=window.__o||[]).push('${n}');confirmDialog({title:'${n}',body:'x',confirmLabel:'OK',onConfirm:()=>{}});},()=>{window.__l=(window.__l||0)+1;return new Promise((a,b)=>{window.__ok=a;window.__bad=b;});})`;
+  const loading = (page: Page, n = 1) => expect.poll(() => page.evaluate(`window.__l||0`), { timeout: 8000 }).toBe(n);
+
+  test('what it loads comes first; then it opens once', async ({ page }) => {
+    await rider(page, [qe('e1', 1)]);
+    await page.evaluate(slow('news'));
+    await loading(page);
+    await page.waitForTimeout(1300);
+    expect(await seen(page)).toEqual([]);
+    await page.evaluate(`window.__ok()`);
+    await expect.poll(() => seen(page)).toEqual(['news']);
+    await shut(page);
+    await page.waitForTimeout(1300);
+    expect(await seen(page)).toEqual(['news']);
+    expect(await page.evaluate(`[window.__l,_POPQ.length]`)).toEqual([1, 0]);
+  });
+
+  test('typing or a dialog begun while it loads is left alone, and it opens after without loading twice', async ({ page }) => {
+    await rider(page, [qe('e1', 1)]);
+    await page.evaluate(slow('news'));
+    await loading(page);
+    await page.evaluate(`(()=>{const i=document.createElement('input');i.id='typing';document.body.appendChild(i);i.focus();})();window.__ok()`);
+    await page.waitForTimeout(1300);
+    expect(await seen(page)).toEqual([]);
+    await page.evaluate(`document.getElementById('typing').remove()`);
+    await expect.poll(() => seen(page), { timeout: 8000 }).toEqual(['news']);
+    expect(await page.evaluate(`window.__l`)).toBe(1);
+  });
+
+  test('signed out or another account while it loads: nothing of the first one is drawn', async ({ page }) => {
+    await rider(page, [qe('e1', 1)]);
+    await page.evaluate(slow('news'));
+    await loading(page);
+    await page.evaluate(`S.loggedIn={...S.loggedIn,id:'c2'};window.__ok()`);
+    await page.waitForTimeout(1300);
+    expect(await seen(page)).toEqual([]);
+    expect(await page.evaluate(`_POPQ.length`)).toBe(0);
+  });
+
+  test('no longer wanted, dropped or overtaken while it loads', async ({ page }) => {
+    await rider(page, [qe('e1', 1)]);
+    await page.evaluate(slow('news'));
+    await loading(page);
+    await page.evaluate(`window.__no=true;window.__ok()`);
+    await expect.poll(() => page.evaluate(`_POPQ.length`)).toBe(0);
+    await page.evaluate(`window.__no=false;${slow('news')}`);
+    await loading(page, 2);
+    await page.evaluate(`_popqDrop('news');window.__ok()`);
+    await page.waitForTimeout(1300);
+    expect(await seen(page)).toEqual([]);
+    await page.evaluate(slow('news'));
+    await loading(page, 3);
+    await page.evaluate(`${put('place', 10)};window.__ok()`);
+    await expect.poll(() => seen(page)).toEqual(['place']);
+    await shut(page);
+    await expect.poll(() => seen(page), { timeout: 8000 }).toEqual(['place', 'news']);
+  });
+
+  test('a load that never ends or fails keeps nobody waiting and is tried three times', async ({ page }) => {
+    await page.clock.install({ time: new Date('2099-01-02T10:00:00Z') });
+    await rider(page, [qe('e1', 1)]);
+    await page.evaluate(`${slow('news')};${put('race', 30)}`);
+    await page.clock.runFor(500);
+    await loading(page);
+    await page.clock.runFor(9000);
+    expect(await seen(page)).toEqual([]);
+    await page.clock.runFor(1500);
+    await expect.poll(() => seen(page)).toEqual(['race']);
+    await shut(page);
+    await page.clock.runFor(32000);
+    await loading(page, 2);
+    await page.evaluate(`window.__bad(new Error('no signal'))`);
+    await page.clock.runFor(32000);
+    await loading(page, 3);
+    await page.evaluate(`window.__bad(new Error('no signal'))`);
+    await page.clock.runFor(3000);
+    expect(await seen(page)).toEqual(['race']);
+    expect(await page.evaluate(`[_POPQ.length,_popqBusy]`)).toEqual([0, false]);
+  });
 });
 
 test.describe('@staff:settings who is coming', () => {
@@ -183,7 +264,7 @@ test.describe('@staff:settings who is coming', () => {
     const src = readFileSync(resolve(__dirname, '../app.src.html'), 'utf8');
     expect(sql).toContain(`'vat_no','ask_min','come_last'];`);
     expect(src).toMatch(/const BIZ_PUB_KEYS=\[[^\]]*'ask_min','come_last'\]/);
-    for (const k of ['calloff', 'calloff:why', 'newdate', 'changes', 'rideon', 'rideon:n', 'rideon:d', 'appr', 'apprno', 'commyes', 'commno', 'kind:off_wind', 'kind:off_venue'])
+    for (const k of ['calloff', 'calloff:why', 'calloff:bk', 'newdate', 'changes', 'rideon', 'rideon:n', 'rideon:d', 'appr', 'apprno', 'commyes', 'commno', 'kind:off_wind', 'kind:off_venue'])
       expect([...sql.matchAll(new RegExp(`\\('${k}', '[a-z]{2}', '[^']`, 'g'))].length, k).toBe(11);
   });
 });
