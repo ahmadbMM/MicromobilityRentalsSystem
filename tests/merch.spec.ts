@@ -334,6 +334,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await expect(b.locator('.mch-sent')).toContainText('MKWXYZ');
     expect(calls(db, 'customer_merch_order')[2].body.p_total).toBe(275);
     // a database that does not say it compares the total is never sent one: it would refuse the whole call
+    await expect.poll(() => page.evaluate(`!S._mch.load`)).toBe(true); // the read after the order sent is in
     db.checks = false;
     db.order = undefined;
     await page.evaluate(`_mchPage()`); // opened again: the page of the order just sent goes

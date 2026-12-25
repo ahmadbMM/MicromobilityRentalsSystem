@@ -16,8 +16,9 @@
 --           page). A descending view of a big race counts its places down from it.
 --  mod10-7  "One row per contest of individuals" was kept by the app only. result_claim refuses a second one with the error
 --           'one'; _rr_link_put (staff link, approve, bulk) refuses to link one with 'ONE: ...'. A row already linked can
---           still be edited, relays are not touched, and nothing already linked is changed. staff_result_link_save works on
---           one account at a time, so two asks approved in the same moment cannot both be linked.
+--           still be edited, relays are not touched, and nothing already linked is changed. staff_result_link_save and
+--           staff_result_links_bulk work on one account at a time (result_claim's own lock), so two links of one account made in
+--           the same moment cannot both be saved.
 --  mod8-6   customer_merch_order gains p_total numeric default null: the total the page showed. When the order comes to
 --           another total it answers {ok: false, error: 'price', total} and takes nothing. Left out, as before.
 --           customer_merch also answers checks_total: true; a page sends p_total only when it reads that.
@@ -41,7 +42,7 @@
 --   customer_survey                 20261208100000
 --   result_rows                     20261210220000
 --   result_claim                    20261222210700
---   _rr_link_put, staff_result_link_save   20261207003000
+--   _rr_link_put, staff_result_link_save, staff_result_links_bulk   20261207003000
 --   customer_merch                  20261202120000
 --   customer_merch_order            20261202120000 (its patches of 20261203100000, 20261203120000, 20261203140000,
 --                                   20261210010000 and 20261222210600 stay)
@@ -197,6 +198,20 @@ end$b$, 1, f);
   else raise notice '% already waits its turn', f;
   end if;
 
+  f := 'public.staff_result_links_bulk(bigint,jsonb,text)';
+  d0 := pg_get_functiondef(f::regprocedure);
+  if position('rr_claim:' in d0) = 0 then
+    d := pg_temp._bh25_swap(d0, $a$  for x in select e from jsonb_array_elements($a$,
+      $b$  /* the same lock for every account of the list, in one order, so two lists cannot wait for each other (bh25 db3, mod10-7) */
+  perform pg_advisory_xact_lock(k.h)
+    from (select distinct hashtext('rr_claim:' || coalesce(i.e->>'customer', '')) as h
+            from jsonb_array_elements(case when jsonb_typeof(p_items) = 'array' then p_items else '[]'::jsonb end) with ordinality i(e, o)
+           where i.o <= 500 order by 1) k;
+  for x in select e from jsonb_array_elements($b$, 1, f);
+    execute d;
+  else raise notice '% already waits its turn', f;
+  end if;
+
   f := 'public.calendar_feed(text)';
   d0 := pg_get_functiondef(f::regprocedure);
   -- twice: the rider's own bookings, and the club's sessions
@@ -342,6 +357,7 @@ begin
   foreach f in array array['public.staff_ask_live(bigint)', 'public.staff_id_badge_lookup(text,boolean)',
       'public.customer_survey(text,text,bigint)', 'public.result_rows(bigint,text,text,jsonb)',
       'public.result_claim(text,text,bigint,text,text[])', 'public.staff_result_link_save(jsonb)',
+      'public.staff_result_links_bulk(bigint,jsonb,text)',
       'public._merch_order_again(text,jsonb,text,text,text)', 'public.customer_merch(text,text)',
       'public.customer_merch_order(text,text,jsonb,text,text,text,text,numeric)', 'public.staff_merch_orders(text,integer)',
       'public.calendar_feed(text)', 'public.staff_volunteer_hours_add_many(text[],numeric,date,text,text)'] loop
@@ -375,6 +391,8 @@ begin
       array['public.customer_merch_order(text,text,jsonb,text,text,text,text,numeric)', $m$'saturday'$m$],
       array['public.customer_merch_order(text,text,jsonb,text,text,text,text,numeric)', $m$->'pickups'$m$],
       array['public.calendar_feed(text)', $m$'testride'$m$], array['public.calendar_feed(text)', 'v_hop'],
+      array['public.staff_result_link_save(jsonb)', $m$'rr_claim:'$m$],
+      array['public.staff_result_links_bulk(bigint,jsonb,text)', $m$'rr_claim:'$m$],
       array['public.result_claim(text,text,bigint,text,text[])', $m$'rr_claim:'$m$]] loop
     if position(m[2] in pg_get_functiondef(to_regprocedure(m[1]))) = 0 then raise exception 'bh25_db3: % lost %', m[1], m[2]; end if;
   end loop;
