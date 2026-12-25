@@ -101,6 +101,5 @@
   "body:not(.view-staff) .bu-hero-s i { background: rgba(255,255,255,.6) }",
   "body:not(.view-staff) .bu-hero-cta { background: #fff }",
   "body:not(.view-staff) .bu-hero-cta { color: #8F1A0C }",
-  "body:not(.view-staff) .bu-hero-foot .sess-card-spots { background: #fff }",
   "body:not(.view-staff) .bu-hero>.k-art::after { background: linear-gradient(90deg,rgba(179,32,15,.95) 0,rgba(179,32,15,.88) 60%,rgba(179,32,15,.6) 100%) }"
 ]
