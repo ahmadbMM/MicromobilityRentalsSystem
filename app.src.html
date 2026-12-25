@@ -663,18 +663,21 @@ document.addEventListener('focusout',e=>{
   const el=e.target;if(el!==_tpF||e.relatedTarget)return;
   setTimeout(()=>{if(_tpF!==el||!el.isConnected)return;const a=document.activeElement;if(a&&a!==document.body)return;_tpF=null;},0);
 },true);
-new MutationObserver(()=>{
+function _tpBack(){
   if(!_tpF||_tpF.isConnected)return;
   const a=document.activeElement;if(a&&a!==document.body)return;
   const[p,k,sel]=_tpK;_tpF=null;
   if(!p.isConnected||!p.getClientRects().length)return;
   const n=_popFind(p,k);if(!n||!n.getClientRects().length)return;
   try{n.focus({preventScroll:true});if(sel&&n.value===sel[2]&&n.setSelectionRange)n.setSelectionRange(sel[0],sel[1]);}catch(_){}
-}).observe(document.documentElement,{childList:true,subtree:true});
+}
+new MutationObserver(()=>{_tpBack();if(_ncAt&&!_ncAt.el.isConnected)_ncAt=null;}).observe(document.documentElement,{childList:true,subtree:true});
 // A number or an email box has no caret to read or to set (selectionStart is null). A screen drawn again under one put the
 // focus back with the caret before the first character (Chrome), or with all of it selected (Safari): 35 typed over 30 in
 // Store > Settings became 3530, and 1250 typed while the screen redrew became 0521, or 0 (2026-12-25). The box that takes
 // the place of the one in use is selected again when all of it was, else its caret goes to the end, where typing goes on.
+// Only the one that takes the focus in the same breath: the observer above forgets a box that went away without that (a
+// form saved and opened again), whose next focus, Tab's with all of it selected, is left as it is.
 let _ncAt=null;
 const _ncIs=n=>!!n&&n.tagName==='INPUT'&&(n.type==='number'||n.type==='email')&&!!n.id;
 function _ncSee(){const a=document.activeElement;if(_ncIs(a))_ncAt={el:a,all:!!a.value&&String(getSelection())===a.value};}
