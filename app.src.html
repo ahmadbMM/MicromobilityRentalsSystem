@@ -5766,7 +5766,10 @@ function _sessNewer(tok){
   if(c&&k&&k!==c&&String(k.id)===String(c.id)&&k.session_token!==c.session_token){S.loggedIn={...c,session_token:k.session_token};return true;}
   return !!(tok&&c&&c.session_token&&c.session_token!==tok);
 }
-try{window.addEventListener('storage',e=>{if(e.key==='cq_session'&&e.newValue&&S&&S.loggedIn)_sessNewer();});}catch(_){}
+try{window.addEventListener('storage',e=>{if(e.key==='cq_session'&&e.newValue&&S&&S.loggedIn&&_sessNewer())_sessReread();});}catch(_){}
+// A new token is in: a read that left with the old one was answered with an empty list, not an error (my_bookings), and My
+// Bookings said nothing was booked until something else read again. My Account keeps what it shows (its row says Done).
+function _sessReread(){if(S.view!=='staff')loadDataLight().then(()=>{if(S.view!=='customer'||S.custTab!=='account')_refreshView();}).catch(()=>{});}
 // The rider's "last opened" stamp (customer_seen, 20261011130000): staff read it in the account
 // report and the Accounts and Members lists. Sent when the app opens on a remembered session, at a
 // sign-in, and when the app comes back to the screen; at most every 30 minutes from this device
@@ -25406,13 +25409,16 @@ async function _mdtSubmit(){
     }else _fnl('refused',k0);
     S.regSubmitting=false;renderRegister();renderMyRides();_regFocus();
     S._dntOwe=nb.length?{ids:nb,n:dn}:null;
+    // A date refused because the sign-in is over ends it here too, as it does for a single booking (_bookRefused): first, so the pop-up says so.
+    {const so=bad.find(x=>/STALE_SESSION/.test(String((x.err&&x.err.message)||'')));if(so&&!_gateSignedOut(cust.session_token))_gateLog('booking',so.err);}
     if(bad.length>fx.length)_mdtFails(bad);else _mdtNext(); // a note that did not save is said after the dates not booked
   }finally{if(S.regSubmitting){S.regSubmitting=false;renderRegister();}}
 }
 function _mdtWhy(e){
   const m=[e&&e.code,e&&e.message,e&&(e.details||e.detail)].join(' ');
   return /PLACE_GONE|WAITLIST_FULL/.test(m)?t('mdtWhyFull'):/TYPE_CLOSED/.test(m)?t('errTypeClosed'):/ONE_PER_SESSION/.test(m)?t('errAlreadyBooked')
-    :/NOT_OPEN_YET/.test(m)?t('mdtWhySoon'):/SESSION_CLOSED/.test(m)?t('errSessionClosed'):_mfErrOf(e)||_errMessage(e);
+    :/NOT_OPEN_YET/.test(m)?t('mdtWhySoon'):/SESSION_CLOSED/.test(m)?t('errSessionClosed')
+    :/STALE_SESSION/.test(m)?t(S.loggedIn||getSession()?'errSomethingWrong':'errSessionStale'):_mfErrOf(e)||_errMessage(e);
 }
 function _mdtFails(L){
   const m=document.getElementById('bike-info-modal');if(!m)return;
@@ -56632,7 +56638,7 @@ async function _pwdMustSave(){
     if(/BAD_TOKEN/.test(msg)){if(_sessNewer(cust.session_token)){say('errConnection');return;}_pwdMustSignOut();return;}
     say('errConnection');return;
   }
-  if(typeof res.data==='string'&&res.data){S.loggedIn={...cust,session_token:res.data};setSession(S.loggedIn);}
+  if(typeof res.data==='string'&&res.data){S.loggedIn={...cust,session_token:res.data};setSession(S.loggedIn);_sessReread();}
   _pwdMustClose();toast(t('pwdMustSaved'),'success');
 }
 function _pwdMustClose(){const m=document.getElementById('pwd-gate');if(m)m.remove();setTimeout(_forceRatingPrompt,0);}
@@ -56685,7 +56691,7 @@ async function _accPwdSave(){
   // try count back); only a new session token (48 hex characters) is a change that went through.
   if(res.data==='BAD_PASSWORD')return say(cur?'accPwdBad':'accPwdCurReq');
   if(typeof res.data!=='string'||!/^[0-9a-f]{48}$/.test(res.data))return say('errConnection');
-  S.loggedIn={...(S.loggedIn||cust),session_token:res.data};setSession(S.loggedIn);
+  S.loggedIn={...(S.loggedIn||cust),session_token:res.data};setSession(S.loggedIn);_sessReread();
   _accPwdOpen(true);
 }
 function _accPwdClose(){const m=document.getElementById('acc-pwd-modal');if(m){m.style.display='none';m.innerHTML='';}const b=document.getElementById('acc-pwd-btn');if(b)b.focus();}
@@ -56731,7 +56737,7 @@ async function _accOutAll(){
   const b=btn(),cur=S.loggedIn||getSession();if(b)b.disabled=false;
   if(!cur||cur.id!==who.id)return; // logged out, or another account here, meanwhile
   if(tok){
-    S.loggedIn={...cur,session_token:tok};setSession(S.loggedIn);
+    S.loggedIn={...cur,session_token:tok};setSession(S.loggedIn);_sessReread();
     const v=document.getElementById('acc-v-outall');if(v)v.textContent=t('doneBtn');
     return;
   }
@@ -87435,6 +87441,15 @@ function _wsLocal(iso){
 function _wsAsked(j){
   return[j.preferred_date?esc(shortDate(j.preferred_date)):'',j.preferred_time?`<bdi dir="ltr">${esc(j.preferred_time)}</bdi>`:''].filter(Boolean).join(' · ')||esc(t('wsAnyDay'));
 }
+// The parts taken from stock, each with what it sells for, times how many. On a job with only the visitor's estimate a part
+// writes no price (_wsPartSave), so whoever types the price reads them on the card and above the box (full review 2026-12-25).
+function _wsUsedLine(j){
+  const u=(Array.isArray(j.parts_used)?j.parts_used:[]).map(p=>{
+    const v=(Number(p&&p.price)||0)*(Number(p&&p.qty)||1);
+    return`<bdi>${esc(p&&p.name||'')} ×${esc(p&&p.qty)}</bdi>`+(v>0?` (${_bdiRuns(_wsSar(v))})`:'');
+  }).join(' · ');
+  return u?`<div class="ws-line"><span>${t('wsPartsUsed')}</span>${u}</div>`:'';
+}
 function _wsRow(j){
   const W=_ws(),id=j.id,col=WS_STAGE_COL[j.status]||'var(--muted)';
   const kv=(k,v)=>v?`<div class="ca-kv"><span>${k}</span><b>${v}</b></div>`:'';
@@ -87455,7 +87470,7 @@ function _wsRow(j){
     cancelled:B('ws-reopen','wsReopenBtn',['_wsReopen',id]),
   }[j.status]||'';
   const open=!!W.hist[j.id];
-  const paid=_wsPaidOf(j),used=(Array.isArray(j.parts_used)?j.parts_used:[]).map(p=>`${esc(p&&p.name||'')} ×${esc(p&&p.qty)}`).join(' · ');
+  const paid=_wsPaidOf(j);
   const can=_editOk('workshop'),more=can&&j.status!=='cancelled'?((!paid||paid.due>0)&&Number(j.price_final??j.price_quoted)>0?B('ws-pay','wsPayBtn',['_wsPayOpen',id],j.status==='ready'||j.status==='completed'):'')+(W.noX?'':B('ws-mech','wsMechBtn',['_wsMechOpen',id])+B('ws-partadd','wsAddPartBtn',['_wsPartOpen',id])):'';
   return`<div class="ca-row ws-row" data-ws-id="${esc(j.id)}" data-status="${esc(j.status)}">
     <div class="ca-head">
@@ -87476,7 +87491,7 @@ function _wsRow(j){
       ${acct?kv(t('wsLblAccount'),`<button type="button" class="ca-link" data-on-click="${_on("showEditCustomerModal",acct.id)}">${esc(acct.name||acct.email||acct.id)}</button>`):''}
     </div>
     ${line(t('wsLblParts'),parts)}
-    ${line(t('wsPartsUsed'),used)}
+    ${_wsUsedLine(j)}
     ${j.lane==='pickup'?line(t('wsLblAddress'),esc(j.pickup_address||'')):''}
     ${line(t('wsLblNotes'),esc(j.notes||''))}
     ${line(t('wsLblStaffNotes'),esc(j.staff_notes||''),'ws-staff-note')}
@@ -87722,7 +87737,7 @@ function _wsReady(id){
   const v=j.price_final!=null?j.price_final:''; // never the estimate: the visitor's page sent it, and left as shown it became the price paid (sql07-2)
   S._wsDlgBase={k:'ready',id:j.id,price:String(v)}; // the price shown, to tell a typed one from the job's own
   _wsDlg(t('wsReadyTitle').replace('{0}',_wsRef(j)),esc(t('wsReadyBody')),
-    `<div class="form-group"><label for="ws-p">${t('wsLblPrice')}</label><input type="number" id="ws-p" inputmode="decimal" min="0" max="100000" step="0.01" value="${esc(v)}"></div>`,
+    `${_wsUsedLine(j)}<div class="form-group"><label for="ws-p">${t('wsLblPrice')}</label><input type="number" id="ws-p" inputmode="decimal" min="0" max="100000" step="0.01" value="${esc(v)}"></div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary ws-dlg-save" data-on-click="${_on("_wsReadySave",j.id)}">${t('wsReadySave')}</button>`);
 }
 async function _wsReadySave(id){
@@ -87838,7 +87853,7 @@ function _wsPayOpen(id){
   const v=p?p.due:j.price_final!=null?j.price_final:'';
   const sid=_wsTillSession(),s=sid&&_sessDisp(sid);
   _wsDlg(t('wsPayTitle').replace('{0}',_wsRef(j)),`<bdi>${esc(j.name)}</bdi> · ${esc(j.service_label||j.service)}<br>${esc(s?t('wsPayTill').replace('{0}',shortDate(s.session_date||s.id)):t('wsPayNoRide'))}`,
-    `<div class="form-row ws-dlg-row">
+    `${v===''?_wsUsedLine(j):''}<div class="form-row ws-dlg-row">
       <div class="form-group"><label for="ws-pa">${t(p?'payAmount':'wsLblPrice')}</label><input type="number" id="ws-pa" inputmode="decimal" min="0" max="100000" step="0.01" value="${esc(v)}"></div>
       <div class="form-group"><label for="ws-pm">${t('wsPayHow')}</label><select id="ws-pm"><option value="cash">${t('cashCash')}</option><option value="card">${t('cashCard')}</option></select></div>
     </div>`,
@@ -106531,7 +106546,7 @@ function _wlLightMerge(held,fresh,cut){
 // either read failed (the poll then does not call the screen fresh).
 async function _loadDataLightInner(){
   if(!sb)return false;
-  const _t0=Date.now();
+  const _t0=Date.now(),_tk=SECURE_AUTH&&!S._staffAuthed&&(S.loggedIn||getSession()||{}).session_token; // the token a rider's reads leave with
   let q,ses,cs,bk,wl;
   // After every write the desk re-syncs. Once the full 12-month window has streamed in, a staff
   // device asks queue_entries for the live nights only (see _qSlice) and the whole window every
@@ -106566,6 +106581,9 @@ async function _loadDataLightInner(){
   if(ses)S._sessErr=!!ses.error;
   if(q)S._qErr=!!q.error;
   if(_down)return false;
+  // Answered for a token this device has replaced: an empty list, not the rider's. What is in hand stays, and it is asked again
+  // (while Log out of all devices is on its way there is no new token yet: _accOutAll asks once it has it).
+  if(_tk&&_sessNewer(_tk)){if(!S._soaBusy)_sessReread();return false;}
   if(q&&!q.error){
     _qColsLearn(q.data);
     const _prevPII={};
