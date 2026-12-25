@@ -15940,7 +15940,18 @@ html[dir="rtl"] #tab-safety .sfs-row.sfs-hot.sfs-new{box-shadow:inset -3px 0 0 v
 #mk-modal .mk-kv{display:flex;justify-content:space-between;gap:12px;font-size:var(--sf-fs-sm);}
 #mk-modal .mk-kv>span{flex:none;color:var(--muted);}
 #mk-modal .mk-kv>b{min-width:0;font-weight:500;text-align:end;overflow-wrap:anywhere;}
-#mk-modal .mk-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;}
+/* Stolen numbers: the list, and a number beside its photo in the listing's pop-up (store-payments-11) */
+#tab-market .mk-sn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--border);}
+:is(#tab-market,#mk-modal) .mk-sn-m{flex:1 1 200px;min-width:0;overflow-wrap:anywhere;}
+#tab-market .mk-sn .mk-who{justify-self:start;}
+#tab-market .mk-sn-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:end;gap:8px;margin-bottom:12px;}
+#tab-market .mk-v-stolen>.mk-h{margin:14px 0 8px;font-weight:600;}
+#tab-market .mk-v-stolen .form-group{margin:0 0 8px;}
+#tab-market .mk-sn-add .btn-sm{min-height:44px;margin-bottom:8px;}
+#mk-modal .mk-sn-pair{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;}
+#mk-modal .mk-sn-pair img{display:block;width:220px;max-width:100%;border-radius:var(--sf-r-ctl);}
+#mk-modal .mk-sn-pair .mk-acts{margin-top:8px;}
+:is(#tab-market,#mk-modal) .mk-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;}
 #mk-modal .mk-gal{display:flex;flex-direction:column;gap:8px;}
 #mk-modal .mk-gal-main{display:flex;align-items:center;justify-content:center;min-height:120px;border-radius:var(--sf-r-card);background:var(--s1);overflow:hidden;}
 #mk-modal .mk-gal-main img{display:block;max-width:100%;max-height:min(48vh,360px);object-fit:contain;}
@@ -15952,7 +15963,7 @@ html[dir="rtl"] #tab-safety .sfs-row.sfs-hot.sfs-new{box-shadow:inset -3px 0 0 v
 #mk-modal .mk-form{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:var(--sf-r-ctl);background:var(--s1);}
 #mk-modal .form-group{margin:0;}
 #mk-modal :is(select,textarea){width:100%;}
-#mk-modal .mk-bad{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
+:is(#tab-market,#mk-modal) .mk-bad{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
 #mk-modal .mk-msgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
 #mk-modal .mk-msg{max-width:88%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--sf-r-card);background:var(--s1);}
 #mk-modal .mk-msg-seller{align-self:flex-end;background:transparent none;}

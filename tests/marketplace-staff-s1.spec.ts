@@ -267,7 +267,7 @@ test.describe('@staff:market the section', () => {
     expect(new URL(page.url()).pathname).toBe('/marketplace');
     await page.goBack();
     await expect(view(page, 'sellers')).toHaveAttribute('aria-pressed', 'true');
-    expect(await page.evaluate(`JSON.stringify(SUB_PATHS.market)`)).toBe('{"listings":"","needs":"needs-action","held":"held","reports":"reports","sellers":"sellers","shops":"shops","ours":"our-listings","commission":"commission","checks":"checks","settings":"settings","cats":"categories"}');
+    expect(await page.evaluate(`JSON.stringify(SUB_PATHS.market)`)).toBe('{"listings":"","needs":"needs-action","held":"held","reports":"reports","sellers":"sellers","stolen":"stolen-numbers","shops":"shops","ours":"our-listings","commission":"commission","checks":"checks","settings":"settings","cats":"categories"}');
     await page.evaluate(`_setSub('market','nope');renderMarket()`);
     await expect(view(page, 'listings')).toHaveAttribute('aria-pressed', 'true');
     // Ctrl K opens the views too, as it does every section's
@@ -1043,9 +1043,9 @@ test.describe('@staff:market rights, the second half\'s views, Arabic', () => {
     const before = calls(db, 'staff_market_counts').length;
     await page.evaluate(`_mksCount();_mksPaint()`);
     await expect.poll(() => calls(db, 'staff_market_counts').length).toBe(before + 1);
-    // Ctrl K offers the nine views
+    // Ctrl K offers every view
     expect(await page.evaluate(`_n6tCmds().filter(c=>c.sub&&c.go[2]==='market').map(c=>c.l)`)).toEqual(['Marketplace › Needs action', 'Marketplace › Held', 'Marketplace › Reports', 'Marketplace › Sellers',
-      'Marketplace › Shops', 'Marketplace › Our listings', 'Marketplace › Commission', 'Marketplace › Checks', 'Marketplace › Settings', 'Marketplace › Categories']);
+      'Marketplace › Stolen numbers', 'Marketplace › Shops', 'Marketplace › Our listings', 'Marketplace › Commission', 'Marketplace › Checks', 'Marketplace › Settings', 'Marketplace › Categories']);
   });
 
   test('Arabic: the section, its views and a listing read right to left, with the cities and product types in Arabic', async ({ page }) => {
