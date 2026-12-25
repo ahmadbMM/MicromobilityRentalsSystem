@@ -19,5 +19,15 @@
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Bookings", "name_localized": { "ar": { "value": "الحجوزات", "dir": "rtl" } }, "url": "/my-bookings", "icons": [{ "src": "/assets/app/bookings.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Reserve", "name_localized": { "ar": { "value": "الحجز", "dir": "rtl" } }, "url": "/reserve", "icons": [{ "src": "/assets/app/reserve.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Community", "name_localized": { "ar": { "value": "المجتمع", "dir": "rtl" } }, "url": "/members", "icons": [{ "src": "/assets/app/community.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Results", "name_localized": { "ar": { "value": "النتائج", "dir": "rtl" } }, "url": "/results", "icons": [{ "src": "/assets/app/results.png", "sizes": "96x96", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "/assets/app/screen-home.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow" },
+    { "src": "/assets/app/screen-dates.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow" }
   ]
 }

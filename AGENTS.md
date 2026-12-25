@@ -49,7 +49,7 @@ The served `index.html` is a **minified build artifact**. The editable source of
 
 - `app.src.html` — the whole app (UI + logic + i18n) in one vanilla-JS file. **Edit here.**
 - `index.html` — generated minified output (served). Don't edit.
-- `styles.css`, `service-worker.js`, `manifest.json`, `*.png` — served static assets.
+- `styles.css`, `service-worker.js`, `manifest.json` (the riders' app), `manifest-staff.json` (the staff address's own, named by the first script in the head), `*.png` — served static assets.
 - `staff/index.html` — tiny redirect stub for the `/staff` entry.
 - `staff.micromobility.sa` — the same app on a custom domain of the same Pages project. `_isStaffHost()` locks it to the staff side (sign-in or panel only; `goLanding`/`goCustomer` lead back; `body.staff-host` hides the customer chrome), and `functions/_middleware.js` serves it `noindex` with a deny-all robots.txt.
 - `_headers`, `_redirects` — Cloudflare Pages config (security + cache headers). Internal files are hidden by `functions/_middleware.js`, not by `_redirects` — see below.
