@@ -204,7 +204,10 @@ test.describe('@staff:community a seeded season challenge is moved in Activities
       document.getElementById('spec-go').addEventListener('click',()=>{window.__n++;});document.getElementById('spec-in').focus();return _deferWhileTyping('community');})()`);
     expect(typing).toBe(true);
     await page.locator('#spec-in').pressSequentially('abc');
-    await page.locator('#spec-go').click();
+    await page.locator('#spec-go').hover();
+    await page.mouse.down();
+    await page.waitForTimeout(150); // a finger's press lasts longer than a spec's click
+    await page.mouse.up();
     expect(await page.evaluate(`window.__n`)).toBe(1);
     await expect(page.locator('#spec-in')).toHaveCount(0); // then the paint that waited
     expect(await page.evaluate(`S._rtDeferred`)).toBe(false);
