@@ -13954,7 +13954,7 @@ body.view-staff .sess-summary-chip:is(.th-jcc,.th-snd96) .sess-chip-date .ssx{co
 body.view-staff .sess-chip-date .ssx-place bdi{max-width:150px;}
 body.view-staff .sess-chip-foot{display:flex;align-items:center;gap:8px;min-width:0;margin-top:3px;}
 body.view-staff .sess-chip-foot .sess-chip-bar{flex:1 1 auto;min-width:30px;margin:0;}
-body.view-staff .sess-summary-chip .sess-chip-foot .n6c-left{flex:none;margin:0;font-size:var(--sf-fs-xs);line-height:1.2;white-space:nowrap;}
+body.view-staff .sess-summary-chip .sess-chip-foot .n6c-left{flex:0 1 auto;min-width:0;margin:0;font-size:var(--sf-fs-xs);line-height:1.2;white-space:normal;}
 /* the circuit's chevrons sit in the card's end corner, on the bar's line: the line stops short of them */
 body.view-staff .sess-summary-chip.th-jcc .sess-chip-foot{padding-inline-end:50px;}
 
