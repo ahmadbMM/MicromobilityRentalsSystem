@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-0e1a01bd36';
+const CACHE = 'mmcq-85bd98f80c';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -42,9 +42,9 @@ const RIDER_PARTS = ["./rider-parts/blood.js?v=5fc994c0f8","./rider-parts/blood.
 // 2026): the Arabic ones used to go to every phone, 54 KB on a first visit, and four riders in five read English. The
 // page says which (_swLang in app.src.html, on every open and every change); it is kept under LANG_KEY, a key that is no
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
-const LANG_V = {"ar":"cc60482f97","bn":"c470823e9d","de":"355585f270","es":"c28e0e6e58","fr":"2546a56127","hi":"a547694ae3","id":"77fd460c4f","ja":"e99e1047b6","ms":"8b7495e244","ne":"196b751828","pt":"7eb9667edb","ru":"4f66ac06b3","tl":"b26f28d431","ur":"e7d0cee607","zh":"7099e63685"};
+const LANG_V = {"ar":"cc60482f97","bn":"c470823e9d","de":"73953070d3","es":"c28e0e6e58","fr":"2546a56127","hi":"a547694ae3","id":"76ce9c8ffa","ja":"7cda47bc4c","ms":"8b7495e244","ne":"196b751828","pt":"7eb9667edb","ru":"0d7575f3d5","tl":"b26f28d431","ur":"e7d0cee607","zh":"1d90ada2fd"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=26b7267d87';
+const APP_JS = './app.js?v=30f9605f7c';
 const APP_CSS = './app.css?v=783a6286d6';
 const SHELL = [
   SHELL_KEY,
