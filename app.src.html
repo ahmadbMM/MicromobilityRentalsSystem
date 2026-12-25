@@ -29685,7 +29685,8 @@ function _stcSeek(id,n,no){
     // the ticket's top, unless that leaves its "Still coming?" row below the screen (the ride day's code, reference and
     // clock make the top taller, bk9): then far enough down to show the row
     const st=k.querySelector('.stc-row'),sb=st?st.getBoundingClientRect().bottom+window.scrollY-window.innerHeight+24:0;
-    window.scrollTo(0,Math.max(0,top,Math.min(sb,k.getBoundingClientRect().bottom+window.scrollY)));
+    if(k.closest('.mr2-pane')){if(st)st.scrollIntoView({block:'nearest'});} // on a computer the ticket scrolls in its own pane: the row is brought into that
+    else window.scrollTo(0,Math.max(0,top,Math.min(sb,k.getBoundingClientRect().bottom+window.scrollY)));
     const b=no&&k.querySelector('.stc-no');let a=null;try{a=b&&JSON.parse(b.getAttribute('data-on-click'));}catch(_){}
     if(a&&a[0]==='_stcNo')_stcNo(a[1]);
     else if(no&&e&&e.status==='waiting'){const s=_sessDisp(e.sessionId),tm=_stcTm(s);if(tm&&Date.now()<tm.st&&!s.cancelled_at&&_stcReady(s,[e]))_stcNo(e.id);} // answered on the website's ticket, before this one asks: the box still asks once

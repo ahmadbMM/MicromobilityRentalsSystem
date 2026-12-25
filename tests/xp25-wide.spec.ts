@@ -249,4 +249,11 @@ test.describe('@customer:wide Bookings on a computer', () => {
     await page.evaluate('S._mr2At=0;renderMyRides()');
     await expect(tk(page)).toHaveCount(1);
   });
+
+  test('a reminder\'s link on a low window brings "Still coming?" into the pane, which scrolls by itself', async ({ page }) => {
+    await open(page, [bk('qtttttttt1', '2026-12-25', { coming_at: null }), ...ALL], { path: '/my-bookings?tk=qtttttttt1', h: 640 });
+    await expect(tk(page).locator('.stc-row')).toHaveCount(1);
+    await expect.poll(() => pane(page).evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+    await expect(tk(page).locator('.stc-row')).toBeInViewport({ ratio: 1 });
+  });
 });
