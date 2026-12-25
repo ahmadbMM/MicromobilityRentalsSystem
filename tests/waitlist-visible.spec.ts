@@ -32,7 +32,7 @@ test.describe('a rider on the waitlist', () => {
     await page.evaluate(`showView('customer');setCustTab('myrides')`);
 
     const card = page.locator('#tab-myrides').first();
-    await expect(card.locator('.ticket-num')).toHaveCount(0);  // bk9 #5: no big number on a waitlist (it read as a place in line)
+    await expect(card.locator('.ticket-num')).toHaveText('#3');  // the booking number under its own label (the owner, 2026-12-25)
     await expect(card.locator('.tk-ref').first()).toHaveText(/^MMC-/); // the reference to quote at the desk
     await expect(page.locator('.ticket-num-label.wl-loud').first()).toContainText(/waitlist/i);
     // the label says it (a status badge beside it only repeated the word, 2026-09-30) ...

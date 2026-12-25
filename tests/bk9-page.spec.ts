@@ -38,7 +38,7 @@ test.describe('@customer:bookings bk9 the Bookings page', () => {
     await expect(row.locator('.mr-up-l2')).toContainText(/#\d+–\d+/);
     await expect(row.locator('.mr-up-l2')).toContainText('9 PM');
     await expect(grid.locator('#up-u10 .mr-up-chip')).toHaveText('Waitlist');
-    await expect(grid.locator('#up-u10 .mr-up-num')).toHaveCount(0); // no place in line
+    await expect(grid.locator('#up-u10 .mr-up-num')).toHaveText(/^#\d+$/); // its booking number (the owner, 2026-12-25), never its place in line
     await expect(grid.locator('#up-u12 .mr-up-chip')).toHaveText('Booked');
     const strip = row.locator('.mr-up-strip');
     await expect(strip).toHaveAttribute('aria-expanded', 'false');

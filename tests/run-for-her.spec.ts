@@ -105,7 +105,7 @@ test.describe('@customer:runher Run for Her', () => {
     await expect(tk).toContainText('Runner number');
     await expect(tk).toContainText('Jeddah Yacht Club');
     await expect(tk).toContainText('5 km');
-    await expect(tk.locator('a.cu-tk-link')).toHaveAttribute('href', run.meet_url);
+    await expect(page.locator('#tab-register .bk-ok .bk-two a')).toHaveAttribute('href', run.meet_url);
   });
 
   test('an account that holds everything is asked the distance only', async ({ page }) => {

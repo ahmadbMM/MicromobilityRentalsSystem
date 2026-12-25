@@ -521,8 +521,8 @@ test.describe('@customer:account the calendar\'s events', () => {
     expect(field(ics, 'SUMMARY')).toEqual(['Saturday Social Ride']);
     expect(field(ics, 'LOCATION')).toEqual(['https://maps.app.goo.gl/meet1']);
     expect(field(ics, 'DESCRIPTION')[0]).toBe('Gathering 6:30 AM · Start 7 AM\\nYour MicroMobility ride. Be at the meeting point by the gathering time and show your ticket there.\\nMeeting point: https://maps.app.goo.gl/meet1');
-    expect(field(ics, 'URL')).toEqual(['https://site.test/my-bookings']);
-    expect(field(ics, 'DESCRIPTION')[1]).toBe('Reminder: Saturday Social Ride'); // the alarm's line, as the ticket's file has it
+    expect(field(ics, 'URL')).toEqual(['https://site.test/my-bookings?tk=q1']); // opens that ticket
+    expect(field(ics, 'DESCRIPTION')[1]).toBe('Reminder: Saturday Social Ride · Sat 3 Jan · 6:30 AM · Meeting point'); // the alarm's line, as the ticket's file has it
     expect(lines(ics).slice(0, 5)).toEqual(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MicroMobility//Bookings//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']);
     expect(lines(ics).at(-1)).toBe('END:VCALENDAR');
   });
@@ -609,12 +609,12 @@ test.describe('@customer:account the calendar\'s events', () => {
     expect(field(ar, 'SUMMARY')).toEqual(['جولة أبحر', 'فيكتوري لاب']);
     expect(field(ar, 'DESCRIPTION')[0]).toContain('التجمع 6:30 ص · الانطلاق 7 م');
     expect(field(ar, 'DESCRIPTION')[0]).toContain('نقطة التجمع: https://maps.app.goo.gl/meet1');
-    expect(field(ar, 'DESCRIPTION')[2]).toContain('فتح الأبواب 6 م · أول دفعة 9:30 م'); // Victory Lap: doors open, the first heat
+    expect(field(ar, 'DESCRIPTION')[3]).toContain('فتح الأبواب 6 م · أول دفعة 9:30 م'); // Victory Lap: doors open, the first heat
     expect(field(ar, 'LOCATION')[1]).toBe('حلبة كورنيش جدة');
     const fr = feedBody(items, 'fr', 'https://site.test', NOW);
     expect(field(fr, 'SUMMARY')).toEqual(['Obhur loop', 'Victory Lap']); // every other language keeps the name staff typed
     expect(field(fr, 'DESCRIPTION')[0]).toContain('Rassemblement 6:30 AM · Départ 7 PM');
-    expect(field(fr, 'DESCRIPTION')[1]).toBe('Rappel : Obhur loop');
+    expect(field(fr, 'DESCRIPTION')[1]).toContain('Rappel : Obhur loop · sam. 3 janv. · 6:30 AM');
     const ur = feedBody(items, 'ur', 'https://site.test', NOW);
     expect(field(ur, 'DESCRIPTION')[0]).toContain('اجتماع 6:30 صبح · آغاز 7 شام');
     // a language the app does not speak, or none stored, reads as English

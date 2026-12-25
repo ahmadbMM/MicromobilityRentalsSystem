@@ -130,18 +130,18 @@ test.describe('@customer:bookings bk9 the face and More', () => {
     if (await page.locator('#cht-fab').count()) expect(room).toBeGreaterThanOrEqual(56);
   });
 
-  test('5: a waitlist ticket leads with its words, no big number, no amount, a corner-size code, Leave waitlist in More', async ({ page }) => {
+  test('5: a waitlist ticket leads with its words and its booking number, no amount, a corner-size code, Leave waitlist in More', async ({ page }) => {
     await open(page, [jcc('u3', off(3))], [bk('u3', off(3), { status: 'waitlist' })]);
     const c = card(page);
     await expect(c.locator('.wl-loud')).toHaveText('On the waitlist');
-    await expect(c.locator('.ticket-num')).toHaveCount(0);
+    await expect(c.locator('.wl-num-l')).toHaveText('Booking number'); // the owner, 2026-12-25: "add the number of the booking even with waitlist"
+    await expect(c.locator('.ticket-num')).toHaveText(/^#\d+$/);
     await expect(c.locator('.wl-note')).toHaveCount(0);
     await expect(c.locator('.cu-tk-total, .cu-tr-money')).toHaveCount(0);
     const qr = c.locator('.ticket-right .cu-qr-box');
     await expect(qr).toHaveAttribute('data-px', '132');
     expect((await qr.boundingBox())!.width).toBeGreaterThanOrEqual(120);
-    // the reference under it carries no number
-    await expect(c.locator('.tk-ref')).toHaveText(/^MMC-q\d+abc$/);
+    await expect(c.locator('.tk-ref')).toHaveText(/^MMC-\d+-q\d+abc$/); // the reference under it carries it too
     await c.getByRole('button', { name: 'More' }).click();
     await expect(page.locator('#confirm-modal .tk-act')).toHaveText(['Share', 'Edit', 'Reschedule', 'Leave waitlist']); // no calendar on a waitlist, as before
   });

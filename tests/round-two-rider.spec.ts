@@ -109,7 +109,7 @@ test.describe('@customer:round-two the booked moment', () => {
     await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
   }
 
-  test('a drawn tick, the ride, the way to the ticket, the number once on the ticket under it; said politely and buzzed once', async ({ page }) => {
+  test('a drawn tick, the ride, the calendar, the number once on the ticket under it; said politely and buzzed once', async ({ page }) => {
     await book(page);
     const ok = page.locator('#tab-register .bk-ok');
     await expect(ok).toBeVisible();
@@ -118,15 +118,13 @@ test.describe('@customer:round-two the booked moment', () => {
     // the number is said once, on the ticket under the moment (2026-12-01, XG16: its own box here said it twice)
     await expect(page.locator('#tab-register .bk-ok-q')).toHaveCount(0);
     await expect(page.locator('#tab-register .ticket-card .ticket-num-label')).toHaveCount(1);
-    await expect(ok.locator('.bk-ok-btns .btn-primary')).toHaveText('Show my ticket');
+    await expect(ok.locator('.bk-ok-btns .btn-primary')).toHaveText('Add to calendar'); // the ticket is on the same page (2026-12-25)
     await expect(page.locator('#toast-live')).toHaveAttribute('aria-live', 'polite');
     await expect(page.locator('#toast-live .toast.quiet')).toContainText('Booked, number #');
     expect(await page.evaluate(() => (window as unknown as { __vib: unknown[] }).__vib)).toEqual([30]);
     // it plays on the booking only: a repaint shows it still
     await page.evaluate(`renderRegister()`);
     await expect(page.locator('#tab-register .bk-ok.play')).toHaveCount(0);
-    await ok.locator('.bk-ok-btns .btn-primary').click();
-    await expect(page.locator('#tab-register .ticket-card').first()).toBeFocused();
   });
 
   test('no buzz for a rider who asks for reduced motion, and the tick is drawn at once', async ({ page }) => {

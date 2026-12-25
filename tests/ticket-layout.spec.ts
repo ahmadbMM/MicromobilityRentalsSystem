@@ -22,7 +22,8 @@ for (const width of [390, 800]) {
     await page.evaluate(`S.selEvent='jcc';goCustomer('register');S.selSession='${S1}';
       S.lastTickets=[{id:'t1',queueNum:7,sessionId:'${S1}',sessionDay:'Sunday',sessionDate:'${S1}',name:'Spec Rider',status:'waiting',paid:false,price:75}];renderRegister();`);
     const card = page.locator('#tab-register .ticket-card');
-    await expect(card.locator('.tk-owe')).toBeVisible();
+    await expect(card.locator('.price-note')).toBeVisible(); // what is owed is a row of "You're booked" above it (2026-12-25)
+    await expect(page.locator('#tab-register .bk-rows .bk-row').first()).toContainText('75');
     const m = await card.evaluate((c) => {
       const box = c.getBoundingClientRect();
       const notes = [...c.querySelectorAll(':scope>.price-note')].map((n) => {
@@ -35,7 +36,7 @@ for (const width of [390, 800]) {
       const rows = [...new Set(tops)].map((t) => tops.filter((x) => x === t).length);
       return { notes, rows };
     });
-    expect(m.notes.length).toBe(2);
+    expect(m.notes.length).toBe(1);
     for (const n of m.notes) {
       expect(n.left).toBeGreaterThanOrEqual(20);
       expect(n.right).toBeGreaterThanOrEqual(20);
