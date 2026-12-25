@@ -40,7 +40,7 @@ test.describe('@customer:runher Run for Her', () => {
     await expect(card.locator('.rf-meta')).toContainText('3 or 5 km');
     await expect(card.locator('.rf-logos img')).toHaveAttribute('src', '/assets/runher-partners.webp');
     await card.click();
-    await expect(page.locator('#confirm-modal')).toContainText('Community members only');
+    await expect(page.locator('#confirm-modal .lkr-who')).toHaveText('Community members');
     expect(await page.evaluate('S.view')).toBe('landing');
     // no run on the books: no card
     await page.evaluate(`S.sessions=S.sessions.filter(s=>s.ride_kind!=='runher');renderLandingAvail()`);

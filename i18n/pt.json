@@ -7391,6 +7391,8 @@
   "tkReservedSubSess": "A equipe confirma cada participante. Seu código aparece em Reservas quando sua vaga for confirmada.",
   "regBookAnotherSess": "Reservar outra sessão",
   "seatLabel": "Vaga",
+  "lkWaits": "Sua solicitação está com nossa equipe.",
+  "lkSee": "Ver minha solicitação",
   "commMembersMsgSess": "Nossas sessões da comunidade são para os membros da comunidade. Solicite a adesão e nossa equipe vai analisar sua solicitação.",
   "rejMsgSess": "Sua reserva para esta sessão não foi confirmada. As vagas são limitadas e recebemos o máximo de pessoas possível.",
   "rejNextSess": "Adoraríamos ver você na próxima sessão.",

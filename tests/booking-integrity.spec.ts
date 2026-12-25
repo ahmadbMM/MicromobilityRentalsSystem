@@ -254,7 +254,7 @@ test.describe('refusals from the server', () => {
     await boot(page, rule('refused', 'MEMBERS_ONLY'));
     await page.evaluate(atReview('S.waiverOk=true;'));
     await page.evaluate(`submitReg()`);
-    await expect(page.locator('#confirm-modal')).toContainText('Community members only');
+    await expect(page.locator('#confirm-modal .lkr-who')).toHaveText('Community members');
   });
 
   test('without a detail, the English sentences are still read', async ({ page }) => {

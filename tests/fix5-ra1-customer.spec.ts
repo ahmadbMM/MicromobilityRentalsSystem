@@ -36,7 +36,7 @@ test.describe('@customer:reserve fix5 ra1 members check', () => {
     // a real "no" is still the members popup
     await page.route(/\/rest\/v1\/rpc\/community_member/, (r) => r.fulfill({ status: 200, headers: head, body: 'false' }));
     await page.locator('.sess-card-comm').click();
-    await expect(page.locator('#confirm-modal')).toContainText('Community members only');
+    await expect(page.locator('#confirm-modal .lkr-who')).toHaveText('Community members');
   });
 });
 

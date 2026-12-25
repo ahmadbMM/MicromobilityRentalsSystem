@@ -11084,6 +11084,16 @@ body:not(.view-staff) .wv-dlg-text{max-height:min(56vh,480px);overflow-y:auto;ov
    Badges switch, the wallet and Invite friends as two tiles, grouped rows that say their value (what a page lacks in
    amber) and open small pages; a phone shows the menu or one page, from 900px the two sit side by side. ───────────── */
 body:not(.view-staff) #tab-account .acc-id{display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 0;padding:14px 16px;border:1px solid transparent;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);color:var(--ink);font:inherit;text-align:start;cursor:pointer;}
+/* the newest badges along the card's foot (_acbHtml): the card is then the wrapper's, the name and the strip a button each */
+body:not(.view-staff) #tab-account .acc-idc{margin:4px 0 0;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);}
+body:not(.view-staff) #tab-account .acc-idc>.acc-id{margin:0;background:none;box-shadow:none;}
+body:not(.view-staff) #tab-account .acb{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:61px;padding:8px 16px;border:0;border-end-start-radius:var(--r-card);border-end-end-radius:var(--r-card);background:none;color:var(--ink);font:inherit;text-align:start;}
+body:not(.view-staff) #tab-account button.acb{cursor:pointer;}
+body:not(.view-staff) #tab-account .acb::before{content:"";position:absolute;inset:0 16px auto;height:1px;background:var(--line);}
+body:not(.view-staff) #tab-account .acb .bdg-m{width:44px;height:44px;flex:none;}
+body:not(.view-staff) #tab-account .acb-n{margin-inline-start:auto;font-size:var(--fs-15);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);}
+body:not(.view-staff) #tab-account .acb>.cu-ic{flex:none;margin-inline-start:4px;color:var(--ink-3);}
+body:not(.view-staff) #tab-account:has(.acc-view.active[data-acc-view="badges"]) .acb{display:none;}
 body:not(.view-staff) #tab-account .acc-id-ph{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;}
 body:not(.view-staff) #tab-account .acc-id-in{display:inline-flex;align-items:center;justify-content:center;background:var(--go-wash);color:var(--go);font-size:var(--fs-20);font-weight:700;}
 body:not(.view-staff) #tab-account .acc-id-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
@@ -11171,7 +11181,7 @@ body:not(.view-staff) #tab-account .inb-card>.cu-ic{color:var(--ink-3);}
 body:not(.view-staff) #tab-account .inb-skel i{height:72px;border-radius:var(--r-card);}
 @media (forced-colors:active){body:not(.view-staff) #tab-account .inb-new{forced-color-adjust:none;background:CanvasText;}}
 @media (max-width:899px){
-  body:not(.view-staff) #tab-account.acc-in-pg :is(.acc-id,.acc-views,.acc-menu){display:none;}
+  body:not(.view-staff) #tab-account.acc-in-pg :is(.acc-id,.acc-idc,.acc-views,.acc-menu){display:none;}
 }
 @media (min-width:641px){
   body:not(.view-staff) #tab-account .acc-save{width:auto;min-width:180px;}
@@ -11380,6 +11390,23 @@ body:not(.view-staff) #tab-myrides .mr-saved svg{width:100%;height:100%;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) :is(.ticket-num,.cu-tr-num,.cu-tr-money,.cu-tk-total-v,.tk-st-s,.wl-v,.cu-tr-dur,.cu-tr-in,.cu-tr-out){font-variant-numeric:tabular-nums;}
 /* a pass out of the stack morphs from its strip (_wlToggle, a View Transition, Baseline since October 2025) */
 ::view-transition-group(mr-pass){animation-duration:.36s;animation-timing-function:cubic-bezier(.2,.8,.2,1);}
+/* Home's booking card grows into its ticket (_tkGrow): that card alone moves; the page behind changes at once and takes taps,
+   and the two bars stay over it */
+html.tk-grow{view-transition-name:none;}
+html.tk-grow::view-transition{pointer-events:none;}
+.tk-grow-el{view-transition-name:mm-tk;}
+html.tk-grow #topbar{view-transition-name:mm-top;}
+html.tk-grow #cust-bottom-nav{view-transition-name:mm-nav;}
+html.tk-grow::view-transition-group(mm-tk){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1);}
+html.tk-grow::view-transition-image-pair(mm-tk){overflow:clip;border-radius:var(--r-hero,36px);corner-shape:squircle;}
+/* our own fades: the browser's add the two pictures' light together, and the old card shone through the ticket */
+html.tk-grow::view-transition-old(mm-tk){height:100%;object-fit:none;object-position:left top;animation:tkGrowOut .1s linear .16s both;mix-blend-mode:normal;}
+html.tk-grow::view-transition-new(mm-tk){height:100%;object-fit:none;object-position:left top;animation:tkGrowIn .16s linear both;mix-blend-mode:normal;}
+html.tk-grow[dir="rtl"]::view-transition-old(mm-tk),html.tk-grow[dir="rtl"]::view-transition-new(mm-tk){object-position:right top;}
+@keyframes tkGrowIn{from{opacity:0;}}
+@keyframes tkGrowOut{to{opacity:0;}}
+html.tk-grow::view-transition-group(mm-top),html.tk-grow::view-transition-group(mm-nav),html.tk-grow::view-transition-new(mm-top),html.tk-grow::view-transition-new(mm-nav){animation:none;}
+html.tk-grow::view-transition-old(mm-top),html.tk-grow::view-transition-old(mm-nav){display:none;}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;}}
 /* ── The Experiences card, its list and the Saturday ride (the owner's picks on the theming page, 2026-11-13) ──────────
    C1, one colour set per kind, defined here once and read wherever the kind shows (the row's tile and motif, the kind
@@ -11525,6 +11552,21 @@ body:not(.view-staff) .sess-card:has(>.sess-band):not(.sess-selected)>.sess-card
 body:not(.view-staff) .reg-foot-sum>bdi{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 /* a date's Details sheet: the kind's drawing across its top (C3), the ride's number by its name (Q6), the route (D1) */
 body:not(.view-staff) .ev-info>.ev-info-art{display:block;height:72px;background:var(--k-art);border-start-start-radius:inherit;border-start-end-radius:inherit;}
+/* a locked ride's pop-up (showCommMembersModal): the ride's drawing across the top with its name at the foot, who it is for, one way on */
+body:not(.view-staff) #confirm-modal .lkr-box{position:relative;padding:0;overflow:hidden auto;text-align:start;}
+body:not(.view-staff) .lkr-box .lkr-band{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;padding:18px 20px 16px;padding-inline-end:68px;background:var(--kb,var(--card-3));color:var(--ko,var(--ink));}
+body:not(.view-staff) .lkr-box .lkr-art{min-height:124px;padding-top:62px;padding-inline-end:20px;}
+body:not(.view-staff) .lkr-box .lkr-band>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
+body:not(.view-staff) .lkr-box .lkr-band>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--kb) 0,color-mix(in srgb,var(--kb) 88%,transparent) 42%,transparent 76%);}
+body:not(.view-staff) .lkr-box .lkr-t{min-width:0;font-size:var(--fs-26);font-weight:700;line-height:1.2;overflow-wrap:anywhere;transform:skewX(var(--k-lean,0deg));transform-origin:0 100%;}
+:is(html[lang="ar"],html[lang="ur"]) body:not(.view-staff) .lkr-box .lkr-t{transform:none;line-height:1.45;}
+body:not(.view-staff) .lkr-box .lkr-x{position:absolute;z-index:2;top:10px;inset-inline-end:10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;}
+body:not(.view-staff) .lkr-box .lkr-x>span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);font-size:var(--fs-20);font-weight:600;line-height:1;}
+body:not(.view-staff) .lkr-box .lkr-b{padding:18px 20px 20px;}
+body:not(.view-staff) .lkr-box .lkr-who{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:var(--fs-15);font-weight:600;line-height:1.3;color:var(--ink-2);}
+body:not(.view-staff) .lkr-box .lkr-who .cu-ic{flex:none;}
+body:not(.view-staff) .lkr-box .lkr-m{margin:0 0 18px;font-size:var(--fs-15);line-height:1.5;color:var(--ink);}
+body:not(.view-staff) .lkr-box .lkr-in{font-size:var(--fs-17);font-weight:600;line-height:1.35;}
 body:not(.view-staff) .ev-info-no{font-weight:600;color:var(--ink-3);}
 /* the sheet on a phone (XG11, 2026-12-01): its text scrolls inside the box while its buttons stay in sight under it (a tall
    date's Close was cut off at 844px), and a 44px close mark sits in the top corner, on the card's colour over the drawing */

@@ -89,7 +89,7 @@ test('a customer without the tag goes straight to the Activity waiver; the Satur
   // the members gate is exactly where it was for the Saturday ride
   await page.evaluate(`S.selEvent='community';S.selSession=null;S.regStep=1;renderRegister()`);
   await page.evaluate(`selectSessCard('${RIDE}')`);
-  await expect(page.locator('#confirm-modal')).toContainText('Community members only');
+  await expect(page.locator('#confirm-modal .lkr-who')).toHaveText('Community members');
   expect(await page.evaluate('S.selSession')).toBeNull();
 });
 

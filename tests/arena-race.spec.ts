@@ -131,13 +131,13 @@ test.describe('@customer:arena Arena Heros Hybrid Race', () => {
     await custBoot(page, { 'rpc:community_member': false });
     await expect(page.locator('.lec-about.ab-arena')).toBeVisible();
     await toStep2(page);
-    await expect(page.locator('#confirm-modal')).not.toContainText('Community members only');
+    await expect(page.locator('#confirm-modal .cm-box')).toHaveCount(0);
     await expect(page.locator('.vl-panel .run-adult.ar-must')).toContainText('You must have a partner to take part');
     await expect(page.locator('#vl-team-wrap .toggle-btn')).toHaveText(['Start a team', 'Join with a code']);
     await expect(page.locator('#vl-team-wrap .run-sub')).toContainText('or your team is not complete');
     await page.evaluate(`(()=>{const s=_sessGet('${AH}');s.open_to_all=false;goLanding();})()`);
     await page.locator('#land-events .landing-event-card.ev-arena').click();
-    await expect(page.locator('#confirm-modal')).toContainText('Community members only');
+    await expect(page.locator('#confirm-modal .lkr-who')).toHaveText('Community members');
   });
 
   test('paying (2026-11-02): straight to the bank details once booked, no "I have a ticket", no number or QR code until the place is paid', async ({ page }) => {

@@ -46,7 +46,7 @@ test.describe('who may book it', () => {
     await page.evaluate(`S.selEvent='community';setCustTab('register')`);
 
     await page.locator('.sess-card.ev-petromin').click();
-    await expect(page.locator('#confirm-modal')).toContainText('Community members only');
+    await expect(page.locator('#confirm-modal .lkr-who')).toContainText('Community members');
     expect(await page.evaluate('S.selSession')).toBeNull();
   });
 

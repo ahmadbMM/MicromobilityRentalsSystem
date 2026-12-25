@@ -29,20 +29,20 @@ test('non-member clicking the Saturday card in Reserve gets the members-only dia
 
   await page.locator('.sess-card-comm').click();
   const modal = page.locator('#confirm-modal');
-  await expect(modal).toContainText('Community members only');
-  // the ride itself is never named to somebody who is not a member
-  await expect(modal).not.toContainText('Saturday Social Ride');
-  await expect(modal.locator('.ev-name')).toHaveCount(0);
+  // the ride that was tapped heads it, with its drawing (the owner, 2026-12-25)
+  await expect(modal.locator('#cm-title')).toHaveText('Saturday Social Ride');
+  await expect(modal.locator('.lkr-band.ev-saturday .k-art')).toHaveCount(1);
+  await expect(modal.locator('.lkr-who')).toHaveText('Community members');
   // One way on: Apply (the owner, 2026-09-30); no WhatsApp number, no Instagram, no "Got it"
   await expect(modal.locator('.cm-actions button')).toHaveText(['Apply for MicroMobility’s Community Membership']);
-  await expect(modal.locator('.cmy-cm-msg')).toHaveText('Our community rides are for our community members. Apply for membership, and our team will review your application.');
+  await expect(modal.locator('.lkr-m')).toHaveText('Our community rides are for our community members. Apply for membership, and our team will review your application.');
   await expect(modal.locator('a')).toHaveCount(0);
   await expect(modal).not.toContainText(/WhatsApp|Instagram|534423513/);
   // the session was NOT selected
   expect(await page.evaluate('S.selSession')).toBeNull();
 
   // the × still dismisses it
-  await modal.locator('.chrome-xt').click();
+  await modal.locator('.x-close').click();
   await expect(modal).toBeHidden();
 });
 

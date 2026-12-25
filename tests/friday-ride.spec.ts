@@ -130,6 +130,9 @@ test.describe('@customer:fri Friday Ride', () => {
     // the date itself (Home's row, a link): the same pop-up, never the tag's lock, and no date picked
     expect(await page.evaluate(`_sessGate(allSessions().find(x=>x.id==='${FR}'))`)).toBe(false);
     await expect(pop.locator('.cm-apply')).toBeVisible();
+    await expect(pop.locator('#cm-title')).toHaveText('Friday Ride'); // named, with whose it is
+    await expect(pop.locator('.lkr-who')).toHaveText('Friday Ride tag holders');
+    await expect(pop.locator('.lkr-m')).toContainText('Our community rides are'); // a ride, though the bike is their own
     await expect(pop.locator('.cm-sat')).toHaveCount(0); // no Saturday ride code way in on the Friday Ride
     await expect(page.locator('#confirm-modal .fri-lock')).toHaveCount(0);
     expect(await page.evaluate('S.selSession')).toBeFalsy();
