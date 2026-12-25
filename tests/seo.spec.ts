@@ -40,6 +40,14 @@ test.describe('crawlable surface', () => {
     expect(data.makesOffer.priceCurrency).toBe('SAR');
   });
 
+  test('the site names itself for search results', async () => {
+    const html = await readFile(resolve(__dirname, '../index.html'), 'utf8');
+    const site = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'WebSite');
+    expect(site.name).toBe('MicroMobility Experiences');
+    expect(site.url).toMatch(/^https:\/\/[^/]+\/$/);
+    expect(site.publisher['@id']).toBe('https://micromobility.sa/#organization');
+  });
+
   test('no build-time placeholder survives into the served page', async () => {
     const html = await readFile(resolve(__dirname, '../index.html'), 'utf8');
     expect(html).not.toContain('__SITE_ORIGIN__');
@@ -49,6 +57,11 @@ test.describe('crawlable surface', () => {
     const xml = await readFile(resolve(__dirname, '../sitemap.xml'), 'utf8');
     for (const code of ['ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']) expect(xml).toContain(`?lang=${code}</loc>`);
     expect(xml).toContain('hreflang="x-default"');
+    // one true date for every language, and none of the fields search engines ignore
+    const days = [...xml.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map((m) => m[1]);
+    expect(days).toHaveLength((xml.match(/<url>/g) || []).length);
+    expect(new Set(days).size).toBe(1);
+    expect(xml).not.toMatch(/changefreq|priority/);
   });
 
   test('robots keeps the staff stub and the design bundle out of the index', async () => {

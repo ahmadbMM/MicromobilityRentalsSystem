@@ -87,10 +87,10 @@ test.describe('@staff:security the CSP report endpoint hears only the site', () 
     body: JSON.stringify({ 'csp-report': { 'document-uri': SITE + '/', 'effective-directive': 'style-src-attr', 'blocked-uri': 'inline', 'script-sample': 'color:red', ...r } }),
   });
 
-  test('a report from anywhere but the site\'s own pages is dropped; Sec-Fetch-Site or Origin says it is ours', async () => {
+  test('a report from anywhere but the site\'s own pages is dropped; Sec-Fetch-Site or Origin says it is ours, or with neither the page it names', async () => {
     const fn = await load('functions/api/csp-report.js', 'onRequestPost');
     await quiet(async () => {
-      for (const h of <Record<string, string>[]>[{}, { 'sec-fetch-site': 'cross-site', origin: 'https://evil.test' }, { origin: 'https://evil.test' }]) {
+      for (const h of <Record<string, string>[]>[{ 'sec-fetch-site': 'cross-site', origin: 'https://evil.test' }, { origin: 'https://evil.test' }]) {
         expect((await fn({ request: report({}, h), env })).status).toBe(204);
       }
     });
@@ -98,6 +98,14 @@ test.describe('@staff:security the CSP report endpoint hears only the site', () 
     await quiet(() => fn({ request: report({ 'script-sample': 'a' }, { origin: SITE }), env }));
     await quiet(() => fn({ request: report({ 'script-sample': 'b' }, { 'sec-fetch-site': 'same-origin' }), env }));
     expect(pings).toHaveLength(2);
+    // Chrome before 134 sends the Reporting API's reports with neither header: heard when the page named is the site's own
+    await quiet(() => fn({ request: report({ 'script-sample': 'c' }, {}), env }));
+    expect(pings).toHaveLength(2); // the two a minute above are spent: the same limit
+    const again = await load('functions/api/csp-report.js', 'onRequestPost');
+    await quiet(() => again({ request: report({ 'script-sample': 'd', 'document-uri': 'https://elsewhere.test/' }, {}), env }));
+    expect(pings).toHaveLength(2);
+    await quiet(() => again({ request: report({ 'script-sample': 'e' }, {}), env }));
+    expect(pings).toHaveLength(3);
   });
 
   test('the same violation is one alert on whichever page, and a body over the cap is not read', async () => {

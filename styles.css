@@ -10652,7 +10652,6 @@ body:not(.view-staff) .pi-steps{list-style:none;display:grid;gap:10px;margin:16p
 body:not(.view-staff) .pi-steps li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:var(--r-ctl);background:var(--card);box-shadow:var(--pl-1);counter-increment:pi;font-size:var(--fs-15);font-weight:600;line-height:1.35;color:var(--ink);}
 body:not(.view-staff) .pi-steps li::before{content:counter(pi);flex:none;width:20px;font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:center;}
 body:not(.view-staff) .pi-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:var(--r-tile);background:var(--go-wash);color:var(--go);}
-body:not(.view-staff) #tab-register .ticket-card{scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
 
 /* ── Report a bike problem (new features build F15): one outlined button on the ticket of a rider checked in with a
    bike, then one quiet chip in the card's own ink; its pop-up is two columns of real radios and a short note ── */
@@ -11062,11 +11061,9 @@ body:not(.view-staff) #tab-myrides .mr-up-chip{flex:none;padding:3px 10px;border
 body:not(.view-staff) #tab-myrides .mr-up-chip.mr-up-ok{color:var(--go-2);border-color:var(--go);}
 body:not(.view-staff) #tab-myrides .mr-up-chip:is(.mr-up-due,.mr-up-wl){color:var(--amber);background:var(--card);border-color:var(--amber-2);}
 body:not(.view-staff) #tab-myrides .mr-up-chip.mr-up-wl{border-style:dashed;}
-body:not(.view-staff) #tab-myrides .ticket-card.mr-up.wl-open,body:not(.view-staff) #tab-myrides .ticket-card[id^="up-"].wl-open{scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
 body:not(.view-staff) #tab-myrides .mr-jump{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 -8px;}
 body:not(.view-staff) #tab-myrides .mr-jump-a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-14);font-weight:600;cursor:pointer;}
 body:not(.view-staff) #tab-myrides .mr-jump-a:focus-visible{outline:2px solid var(--go);outline-offset:2px;}
-body:not(.view-staff) #tab-myrides :is(#mr-h-up,#mr-h-cx,#mr-h-lk,#mr-h-past){scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
 body:not(.view-staff) #tab-myrides .mr-cx-chip.mr-cx-you{color:var(--ink-2);border-color:var(--line-2);background:var(--card-2);}
 body:not(.view-staff) #tab-myrides .mr-cx-chip.mr-cx-us{color:var(--amber);border-color:var(--amber-2);background:var(--amber-wash);}
 body:not(.view-staff) #tab-myrides .wl-owed{display:inline-block;width:9px;height:9px;margin-inline-end:8px;border-radius:50%;background:var(--amber-2);box-shadow:0 0 0 2px var(--card);vertical-align:middle;}
@@ -11531,6 +11528,13 @@ body.view-staff .tm-can-k{font-weight:600;color:var(--muted);}
    phone's bottom bar): the page scrolls it clear. --topbar-h is the bar's measured height. */
 /* On Bookings the night's figures bar, the selection's actions and the table's header stick under the top bar too: the
    padding is the whole stack (--q-stack, measured by _lcStick; 0 while Bookings is not on screen), staff round s10 */
+/* The rider's pages the same: clear of the sticky top bar, and on a phone of the tab bar floating at the bottom. A browser
+   without :has() keeps the clearance on the parts the page scrolls to. */
+html:has(body:not(.view-staff)){scroll-padding-top:calc(var(--topbar-h,64px) + 12px);}
+@media(max-width:767px){html:has(body:is(.view-customer,.view-picker)){scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom));}}
+@supports not selector(:has(*)){
+  body:not(.view-staff) :is(#tab-register .ticket-card,#tab-myrides :is(.wl-open,#mr-h-up,#mr-h-cx,#mr-h-lk,#mr-h-past)){scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
+}
 html:has(body.view-staff){scroll-padding-top:calc(var(--topbar-h,56px) + var(--q-stack,0px) + 12px);scroll-padding-bottom:84px;}
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -12236,7 +12240,6 @@ body:not(.view-staff) #tab-myrides .wl-stack .ticket-card.wl-card{padding:0 0 va
 body:not(.view-staff) #tab-myrides .wl-stack .wl-card+.wl-card{margin-top:calc(-1 * var(--wl-tail));}
 body:not(.view-staff) #tab-myrides .wl-stack .wl-card+.wl-open,
 body:not(.view-staff) #tab-myrides .wl-stack .wl-open+.wl-card{margin-top:16px;}
-body:not(.view-staff) #tab-myrides .wl-open{scroll-margin-top:calc(var(--topbar-h,64px) + 12px);}
 body:not(.view-staff) #tab-myrides .wl-strip{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;margin:0;padding:14px 18px;
   border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;}
 body:not(.view-staff) #tab-myrides .wl-strip .tk-logo{flex:none;line-height:0;}

@@ -64,6 +64,16 @@ test.describe('the middleware', () => {
     expect(ok.headers.get('location')).toBe('https://staff.micromobility.sa/bookings/waitlist?session=4');
   });
 
+  test('the well-known address for changing a password leads to it, and is never cached', async () => {
+    const onRequest = await load('functions/_middleware.js', 'onRequest');
+    const go = (host: string) => onRequest({ request: new Request(`https://${host}/.well-known/change-password`), next: () => new Response('asset') });
+    const rider = await go('experiences.micromobility.sa');
+    expect(rider.status).toBe(302);
+    expect(rider.headers.get('location')).toBe('/account/password');
+    expect(rider.headers.get('cache-control')).toBe('no-store');
+    expect((await go('staff.micromobility.sa')).headers.get('location')).toBe('/settings');
+  });
+
   const status = async (path: string) => {
     const onRequest = await load('functions/_middleware.js', 'onRequest');
     const res = await onRequest({ request: new Request('https://site.test' + path), next: () => new Response('asset') });

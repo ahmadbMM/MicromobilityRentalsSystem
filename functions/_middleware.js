@@ -130,6 +130,13 @@ export async function onRequest(context) {
 
   if (former) return moved(context, reqUrl, path);
 
+  // Where a browser or a password manager opens "Change password" (the well-known address for it): the app's own page of it,
+  // over the account. On the staff address, the account's Settings. Never cached.
+  if (path === '/.well-known/change-password') {
+    const to = /^staff\./i.test(host) ? '/settings' : '/account/password';
+    return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store' } });
+  }
+
   // staff.micromobility.sa serves the same app, and nothing on it is for search engines: its
   // robots.txt shuts every crawler out and every answer carries noindex.
   const staffHost = /^staff\./i.test(new URL(context.request.url).hostname);

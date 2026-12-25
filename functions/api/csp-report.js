@@ -9,7 +9,8 @@
 // object and the Reporting API's application/reports+json list. The answer is always 204.
 //
 // Since 2026-10-05 it hears only the site's own pages (a browser sends Sec-Fetch-Site: same-origin,
-// or an Origin, with a report to the page's own host); it reads a body no further than MAX_BODY (the
+// or an Origin, with a report to the page's own host), and since 2026-12-26 a report that carries neither header when the
+// page it names is this site's own, under the same limits; it reads a body no further than MAX_BODY (the
 // Reporting API sends several reports in one body, each carrying the whole policy, about 1.3 KB, and
 // only the first five are read); the same violation (directive, what was blocked, where, the sample;
 // not the page it was on) is pinged once per SAME_MS; and its budget is smaller than log-error's:
@@ -26,7 +27,9 @@ let _window = 0, _spent = 0;
 export async function onRequestPost(context) {
   const { request, env } = context;
   const self = new URL(request.url).origin;
-  if (!(request.headers.get('sec-fetch-site') === 'same-origin' || request.headers.get('origin') === self)) return new Response(null, { status: 204 });
+  const site = request.headers.get('sec-fetch-site'), from = request.headers.get('origin');
+  const bare = !site && !from; // some browsers send the Reporting API's reports with neither (Chrome before 134)
+  if (!(site === 'same-origin' || from === self || bare)) return new Response(null, { status: 204 });
   const text = await readCapped(request, MAX_BODY);
   if (text == null) { console.warn(`csp-report: a body over ${MAX_BODY} bytes, not read`); return new Response(null, { status: 204 }); }
   let body;
@@ -43,6 +46,7 @@ export async function onRequestPost(context) {
     const sample = get('sample', 'script-sample');
     const page = get('documentURL', 'document-uri');
     if (!directive && !blocked) continue;
+    if (bare && !page.startsWith(self + '/')) continue; // nothing else says which site it is about
     if (/^(chrome|moz|safari(-web)?)-extension:/.test(at) || /^(chrome|moz|safari(-web)?)-extension:/.test(blocked)) continue; // a browser extension's own injection, not the page's
     if (/connect\.facebook\.net\//.test(blocked) || /^iabjs/.test(at)) continue; // Instagram's / Facebook's in-app browser injecting Meta's scripts, not the page's
     lines.push(`${directive || '?'} blocked ${blocked || '(inline)'}${at ? ` at ${at}:${line}` : ''}${sample ? ` sample: ${sample}` : ''}${page ? ` on ${page}` : ''}`);
