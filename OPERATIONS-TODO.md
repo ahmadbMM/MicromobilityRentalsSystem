@@ -64,10 +64,17 @@ before the domain is attached.
 Run `scripts/db-baseline.sh` once against production (`supabase/migrations/README.md` has the line), read the diff and commit
 `supabase/baseline/`. It only reads. The replay job in `.github/workflows/database.yml` starts working by itself then.
 
-## 5. Uptime monitoring (10 min, free)
-Add an UptimeRobot (or Cloudflare Health Check) HTTPS monitor on the live URL with a
-keyword check for "MicroMobility". Point alerts at the same channel as the Discord
-error webhook.
+## 5. Uptime monitoring and error alerts (10 min, free)
+`.github/workflows/uptime.yml` asks the page, the Functions and the database about every half hour; a red run is mailed by
+GitHub to whoever last changed the schedule. Two steps make it quicker and louder:
+1. Errors: Discord > the channel > Edit channel > Integrations > Webhooks > New webhook > Copy URL. Cloudflare > Workers &
+   Pages > micromobilityrentals > Settings > Variables and Secrets > Production > Add: type Secret, name `DISCORD_WEBHOOK`,
+   that URL; then deploy once (a variable is read from the next deployment on). Until then `/api/log-error` answers
+   `skipped: 'not configured'` and errors are only in the `error_log` table. The same URL as a GitHub secret: section 5b.
+2. A monitor of its own (UptimeRobot, 5 minutes, free plan): an HTTPS keyword monitor on https://experiences.micromobility.sa
+   for "MicroMobility", alerts to the same channel. The page is a static file, so this one does not see the database; the
+   workflow does.
+An error row's `at app.js:812:4031 ...` leads to its line with `node scripts/trace-error.mjs app.js:812:4031 <the row's b= tag>`.
 
 ## 5b. GitHub settings (5 min, once the pinned workflows are on main)
 In the repository's Settings > Actions > General:

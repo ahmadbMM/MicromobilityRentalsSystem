@@ -5499,8 +5499,8 @@ const QR=(function(){
     var eyes=eye(0,0)+eye(0,n-7)+eye(n-7,0);
     var logoSvg='';
     if(logoSrc){
-      var lx=fx(lS),ly=fy(lS),ls=lMods*cell,pad=cell*0.6;
-      logoSvg='<rect x="'+(lx-pad).toFixed(2)+'" y="'+(ly-pad).toFixed(2)+'" width="'+(ls+2*pad).toFixed(2)+'" height="'+(ls+2*pad).toFixed(2)+'" rx="'+(cell*1.3).toFixed(2)+'" fill="'+light+'"/>'
+      var lx=fx(lS),ly=fy(lS),ls=lMods*cell,rim=cell*0.6;
+      logoSvg='<rect x="'+(lx-rim).toFixed(2)+'" y="'+(ly-rim).toFixed(2)+'" width="'+(ls+2*rim).toFixed(2)+'" height="'+(ls+2*rim).toFixed(2)+'" rx="'+(cell*1.3).toFixed(2)+'" fill="'+light+'"/>'
         +'<image href="'+logoSrc+'" xlink:href="'+logoSrc+'" x="'+lx.toFixed(2)+'" y="'+ly.toFixed(2)+'" width="'+ls.toFixed(2)+'" height="'+ls.toFixed(2)+'" preserveAspectRatio="xMidYMid meet"/>';
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+px+'" height="'+px+'" viewBox="0 0 '+px+' '+px+'" role="img" aria-label="'+esc(opts.label||t('ticketQrLabel'))+'">'
@@ -46015,8 +46015,6 @@ function _epOpenAddons(id){S._epReturnId=id;closeEditPriceModal();showAddonPicke
 // every piece adapts to its surface — ink on paper, white/neon on dark.
 // Same art language as _salesArt's product illustrations.
 const _ART={
-  // a tick, where the text glyph stood on Approve, Paid and the like (UX round 2026-12-08); _tk() is the 12 px one in a label
-  check:'<path d="M9.3 16.3 5.1 12.1 3.4 13.8l5.9 5.9L20.9 8.1l-1.7-1.7-9.9 9.9Z"/>',
   info:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/><path d="M10.9 10.2h2.2V17h-2.2v-6.8Zm0-3.7h2.2v2.2h-2.2V6.5Z"/>',
   globe:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a8.25 8.25 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.07 16Zm2.95-8H5.07a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.02 8ZM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.25 8.25 0 0 1 0 4h-3.38Z"/>',
   pencil:'<path opacity=".35" d="M3.6 17.2 2.5 21.5l4.3-1.1-3.2-3.2Z"/><path d="M4.7 16.1 15.9 4.9l3.2 3.2L7.9 19.3l-3.2-3.2Zm12.3-12.3 1.4-1.4a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3l-1.4 1.4-3.2-3.2Z"/>',
@@ -46072,7 +46070,7 @@ const _ART={
   chat:'<path opacity=".35" d="M4 3.5h16a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-9.2L5.6 21v-4H4a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M6.5 7.6h11v1.9h-11zm0 3.6h7.4v1.9H6.5z"/>', // a speech bubble: staff comments on the booking menu (2026-11-10)
   tag:'<path opacity=".35" d="M2 3.5A1.5 1.5 0 0 1 3.5 2h7.6l10.4 10.4-9.1 9.1L2 11.1Z"/><path d="M7 4.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/>', // a label: an account's Tags in its ⋯ (ui30)
   heart:'<path opacity=".35" d="M12 21.2 3.6 12.9a5.2 5.2 0 0 1 7.4-7.4l1 1 1-1a5.2 5.2 0 0 1 7.4 7.4Z"/><path d="M11 9.2h2v2.6h2.6v2H13v2.6h-2v-2.6H8.4v-2H11Z"/>', // a heart with a cross: Care (2026-12-03)
-  more:'<circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/>',check:'<path d="m9.6 18.2-5.4-5.4 1.8-1.8 3.6 3.6 8.6-8.6 1.8 1.8L9.6 18.2Z"/>',chev:'<path d="m12 16.6-7.2-7.2 1.8-1.8 5.4 5.4 5.4-5.4 1.8 1.8-7.2 7.2Z"/>', // bkx 14 (2026-12-08): the row's menu, a tick and a fold arrow (.art-up turns it), where Bookings held the glyphs ⋯ ✓ ▾ ▴
+  more:'<circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/>',check:'<path d="m9.6 18.2-5.4-5.4 1.8-1.8 3.6 3.6 8.6-8.6 1.8 1.8L9.6 18.2Z"/>',chev:'<path d="m12 16.6-7.2-7.2 1.8-1.8 5.4 5.4 5.4-5.4 1.8 1.8-7.2 7.2Z"/>', // bkx 14 (2026-12-08): the row's menu, a tick (_tk() is the 12 px one in a label) and a fold arrow (.art-up turns it), where Bookings held the glyphs ⋯ ✓ ▾ ▴
   shield:'<path opacity=".35" d="M12 2 20 5.2v6.1c0 5-3.4 8.9-8 10.7-4.6-1.8-8-5.7-8-10.7V5.2Z"/><path d="M10.9 7h2.2v3.9H17v2.2h-3.9V17h-2.2v-3.9H7v-2.2h3.9Z"/>', // a shield with a cross: Safety feedback on the rail (2026-11-21)
 };
 function _tk(px){return _artIcon('check',px||12);}
@@ -52796,7 +52794,7 @@ async function _caCfgPut(change){
 function _caDefTagToggle(tid){const on=!_caCfg().defaultTags.includes(tid);_caCfgWrite(c=>({...c,defaultTags:on?(c.defaultTags.includes(tid)?c.defaultTags:[...c.defaultTags,tid]):c.defaultTags.filter(x=>x!==tid)}));}
 function _caRuleDel(id){_caCfgWrite(c=>({...c,rules:c.rules.filter(r=>r.id!==id)}));}
 function _caRuleDraft(k,v){S._caRd={field:'age',op:'lt',value:'',action:'reject',tag:'',...(S._caRd||{}),[k]:v};if(k==='field'){S._caRd.op=v==='age'?'lt':'is';S._caRd.value='';}renderCommunity();}
-function _caRdVal(v){S._caRd={field:'age',op:'lt',value:'',action:'reject',tag:'',...(S._caRd||{}),value:String(v||'')};} // kept as typed: a redraw of the row must not lose it
+function _caRdVal(v){S._caRd={field:'age',op:'lt',action:'reject',tag:'',...(S._caRd||{}),value:String(v||'')};} // kept as typed: a redraw of the row must not lose it
 function _caRuleAdd(){
   const d={field:'age',op:'lt',value:'',action:'reject',tag:'',...(S._caRd||{})};
   const vi=document.getElementById('ca-rd-val');if(vi)d.value=String(vi.value||'').trim();
@@ -109038,11 +109036,16 @@ function _errLogOk(){
   if(now-_errLogAt>60000){_errLogAt=now;_errLogN=0;}
   return ++_errLogN<=5;
 }
-function _logError(msg,src,silent){
+// The first three places of an error's stack, short ("app.js:812:4031 _fn < ..."): scripts/trace-error.mjs reads them back to a
+// line of app.src.html. In the log row and this device's own list only (enh-platform-12, 2026-12-25).
+function _errAt(err){
+  try{return String((err&&err.stack)||'').split('\n').map(l=>/^\s*(?:at )?(.*?)[@( ]*(?:https?:\/\/[^/\s]+\/)([^?:\s]*)(?:\?[^:\s]*)?:(\d+):(\d+)\)?\s*$/.exec(l)).filter(Boolean).slice(0,3).map(m=>((m[2]||'/')+':'+m[3]+':'+m[4]+' '+m[1].slice(0,40)).trim()).join(' < ');}catch(e){return'';}
+}
+function _logError(msg,src,silent,at){
   msg=String(msg||'error').slice(0,500);src=String(src||'');
-  try{const a=JSON.parse(localStorage.getItem('cq_errors')||'[]');a.push({t:new Date().toISOString(),msg,src});while(a.length>50)a.shift();localStorage.setItem('cq_errors',JSON.stringify(a));}catch(e){}
+  try{const a=JSON.parse(localStorage.getItem('cq_errors')||'[]');a.push({t:new Date().toISOString(),msg,src,...(at?{at}:{})});while(a.length>50)a.shift();localStorage.setItem('cq_errors',JSON.stringify(a));}catch(e){}
   try{console.error(msg,src);}catch(e){}
-  try{if(typeof sb!=='undefined'&&sb&&_errLogOk())sb.from('error_log').insert({at:new Date().toISOString(),msg,src:_errSrc(src),ua:(navigator.userAgent||'').slice(0,200)}).then(()=>{},()=>{});}catch(e){}
+  try{if(typeof sb!=='undefined'&&sb&&_errLogOk())sb.from('error_log').insert({at:new Date().toISOString(),msg,src:_errSrc(src)+(at?' at '+at:''),ua:(navigator.userAgent||'').slice(0,200)}).then(()=>{},()=>{});}catch(e){}
   // Proactive alert ping (no-op unless the DISCORD_WEBHOOK env var is set on the Pages project). Heavily throttled.
   try{const now2=Date.now();if(navigator.onLine!==false&&now2-_errPingAt>120000){_errPingAt=now2;fetch('/api/log-error',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,src,ua:(navigator.userAgent||'').slice(0,160)})}).then(()=>{},()=>{});}}catch(e){}
   if(silent)return; // telemetry-only callers (auth failures) already show their own message
@@ -109052,8 +109055,8 @@ function _logError(msg,src,silent){
 // notice and the bare "Script error." of a script the app did not load (an in-app browser's, an extension's: no file
 // name) are dropped; a cancelled request or share (AbortError) is logged with no red message.
 function _errNoise(msg,file){msg=String(msg||'');return /ResizeObserver loop/i.test(msg)||(!file&&/^Script error\.?$/i.test(msg.trim()));}
-try{window.addEventListener('error',e=>{const m=(e&&e.message)||(e&&e.error&&e.error.message)||'error';if(_errNoise(m,e&&e.filename))return;_logError(m,((e&&e.filename)||'')+':'+((e&&e.lineno)||''));});}catch(e){}
-try{window.addEventListener('unhandledrejection',e=>{const r=e&&e.reason;let m=r&&(r.message||r);if(m&&typeof m==='object'){try{m=JSON.stringify(m);}catch(_){m=String(m);}}if(_errNoise(m,''))return;_logError(m||'unhandledrejection','promise',!!(r&&r.name==='AbortError'));});}catch(e){} // an error object with no message (a {code, details} answer) used to log as [object Object]
+try{window.addEventListener('error',e=>{const m=(e&&e.message)||(e&&e.error&&e.error.message)||'error';if(_errNoise(m,e&&e.filename))return;_logError(m,((e&&e.filename)||'')+':'+((e&&e.lineno)||'')+(e&&e.lineno&&e.colno?':'+e.colno:''),false,_errAt(e&&e.error));});}catch(e){}
+try{window.addEventListener('unhandledrejection',e=>{const r=e&&e.reason;let m=r&&(r.message||r);if(m&&typeof m==='object'){try{m=JSON.stringify(m);}catch(_){m=String(m);}}if(_errNoise(m,''))return;_logError(m||'unhandledrejection','promise',!!(r&&r.name==='AbortError'),_errAt(r));});}catch(e){} // an error object with no message (a {code, details} answer) used to log as [object Object]
 // A Content-Security-Policy violation on a rider's or staff member's own screen goes into error_log
 // with the element it came from (tag#id.class inside #nearest-id), so a style or handler the policy
 // refuses on some path no test walks is found from the log, not from a complaint. Silent (no toast),

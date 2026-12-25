@@ -1,0 +1,15 @@
+# Written whole by npm run build:html: collapsed in a GitHub diff, no text diff, and a merge keeps the side it is on instead of
+# stopping on them, once per clone after: git config merge.ours.driver true
+# After every merge or rebase: npm run build:html, then commit what it wrote (CI refuses a stale one).
+# Not here: files that are hand-written with stamps the build puts in (service-worker.js, _headers, functions/_middleware.js,
+# functions/api/push-send.js, display.html, 404.html), whose merges are read.
+/index.html linguist-generated=true -diff merge=ours
+/app.js linguist-generated=true -diff merge=ours
+/app.css linguist-generated=true -diff merge=ours
+/staff.js linguist-generated=true -diff merge=ours
+/staff-parts/** linguist-generated=true -diff merge=ours
+/rider-parts/** linguist-generated=true -diff merge=ours
+/lang/** linguist-generated=true -diff merge=ours
+/functions/api/wallet-pass.js linguist-generated=true -diff merge=ours
+/certificate.css linguist-generated=true -diff merge=ours
+/assets/certificate.html linguist-generated=true -diff merge=ours

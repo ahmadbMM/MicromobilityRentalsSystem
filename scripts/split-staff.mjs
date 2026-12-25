@@ -1319,9 +1319,9 @@ function reassignedAt(code, a, s, name) {
  *   return value of a named function, whose call sites are then classified the same way (calls: how many; one that
  *   drops the result is bare, filed under the write with `via`). Each entry: {table, op, line, text}.
  */
-export function checkBareWrites(rawHtml) {
-  const html = stripIncludes(rawHtml);
-  const { code, open } = mainScript(html);
+export function checkBareWrites(rawHtml, { script = false } = {}) { // script: the text is a hand-written module (route-page.js ...), not the page
+  const html = script ? rawHtml : stripIncludes(rawHtml);
+  const { code, open } = script ? { code: rawHtml, open: 0 } : mainScript(html);
   const comments = [];
   const ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script', onComment: comments });
   const lineOf = lineIndex(html);
@@ -1353,6 +1353,7 @@ export function checkBareWrites(rawHtml) {
       const n = a[i];
       stopAt = i;
       if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && CHECKERS.has(n.callee.name)) { kind = 'checked'; break; }
+      if (script && n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.property.name === 'wr') { kind = 'checked'; break; } // a module is handed the page's _wr as dep.wr
       if (n.type === 'VariableDeclarator') {
         if (n.id.type === 'Identifier') binding = n.id.name; else if (patternHasError(n.id)) self = true;
         break;
@@ -1466,15 +1467,15 @@ export function checkBareWrites(rawHtml) {
   return out;
 }
 
-/** The build's warning text: counts, the convention, and the first `limit` locations (bare first, then self-checked). */
-export function formatBareWrites(r, limit = 20) {
+/** What the build says: counts, the convention, and the first `limit` locations (bare first, then self-checked). */
+export function formatBareWrites(r, limit = 20, file = 'app.src.html') {
   const flagged = r.bare.length + r.self.length;
   if (!flagged) return `build: every database write is checked (${r.checked} through _wr/_writeErr, ${r.marker} marked ${FIRE_AND_FORGET}, ${r.log} logging, ${r.returned.length} returned to callers, whose ${r.calls || 0} call site(s) are checked the same way)`;
   const via = (x) => (x.via ? `, through ${x.via}()` : '');
   const list = [...r.bare.map((x) => ({ ...x, tag: 'bare' + via(x) })), ...r.self.map((x) => ({ ...x, tag: 'reads .error itself' + via(x) }))];
-  const lines = list.slice(0, limit).map((x) => `  app.src.html:${x.line}  ${x.table}.${x.op}  [${x.tag}]  ${x.text}`);
+  const lines = list.slice(0, limit).map((x) => `  ${file}:${x.line}  ${x.table}.${x.op}  [${x.tag}]  ${x.text}`);
   return [
-    `build: WARNING - ${flagged} database write(s) in app.src.html are neither wrapped in _wr(...) nor handed to _writeErr(...): `
+    `build: ${flagged} database write(s) in ${file} are neither wrapped in _wr(...) nor handed to _writeErr(...): `
       + `${r.bare.length} drop the result, ${r.self.length} read .error themselves `
       + `(${r.checked} are checked, ${r.returned.length} return the write to a caller, ${r.log} write a log table, ${r.marker} carry the marker).`,
     `  A write that is deliberately unchecked (a rollback, a best-effort touch) says so with the comment ${FIRE_AND_FORGET} on its line;`,

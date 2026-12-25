@@ -79,11 +79,20 @@ for (const m of src.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>
   console.log(`build: ${c.calls} confirm dialogs each name their confirm button's class`);
 }
 
-// ── A refused write is said, never swallowed (a WARNING for now) ─────────────
+// ── A refused write is said, never swallowed (an error since 2026-12-25) ─────
 // Every sb.from('<table>').insert|update|delete|upsert(...) goes through _wr(...) or hands its
 // result to _writeErr(...); a deliberately unchecked write carries `// fire-and-forget` on its
 // line, and the logging tables are exempt. See checkBareWrites for the classification.
-console.log(formatBareWrites(checkBareWrites(raw)));
+// The hand-written modules are read too: there a write whose refusal the module handles itself (`self`) is fine, a dropped one is not.
+{
+  const w = checkBareWrites(raw);
+  if (w.bare.length + w.self.length) throw new Error(formatBareWrites(w));
+  console.log(formatBareWrites(w));
+  for (const f of DIST_FILES.filter((n) => /\.js$/.test(n) && !['app.js', 'staff.js'].includes(n))) {
+    const m = checkBareWrites(await readFile(new URL(`../${f}`, import.meta.url), 'utf8'), { script: true });
+    if (m.bare.length) throw new Error(formatBareWrites({ ...m, self: [] }, 20, f));
+  }
+}
 
 // ── Translation packs: ship the language a visitor reads, not all three ──────
 // LANG carries ~1,700 keys in two languages. Inline, that is ~190 KB gzipped of the
