@@ -3020,6 +3020,7 @@
   "errPasswordLen": "Usa al menos 8 caracteres.",
   "errPasswordLong": "Esta contraseña es demasiado larga. Usa una más corta.",
   "ticketAddCal": "Añadir al calendario",
+  "tzRiyadh": "{0}, hora de Riad",
   "ticketCollectAt": "Recogida de bicicletas desde las {0}",
   "ticketDirections": "Cómo llegar",
   "opensNewTab": " (se abre en una pestaña nueva)",

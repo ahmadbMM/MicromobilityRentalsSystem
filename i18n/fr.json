@@ -3020,6 +3020,7 @@
   "errPasswordLen": "Utilisez au moins 8 caractères.",
   "errPasswordLong": "Ce mot de passe est trop long. Utilisez-en un plus court.",
   "ticketAddCal": "Ajouter au calendrier",
+  "tzRiyadh": "{0}, heure de Riyad",
   "ticketCollectAt": "Retrait des vélos à partir de {0}",
   "ticketDirections": "Itinéraire",
   "opensNewTab": " (s'ouvre dans un nouvel onglet)",

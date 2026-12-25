@@ -54,7 +54,12 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     });
     return '<bdi' + (/[\u0600-\u06ff]/.test(x) ? '' : ' dir="ltr"') + '>' + esc(x) + '</bdi>';
   }
+  // The zone is said on a phone whose clock is not Riyadh's on that day (the app's sessionTimeZ).
   function when(d) {
+    var at = new Date(String(d.date || '').slice(0, 10) + 'T12:00:00+03:00'), x = hours(d);
+    return /\d/.test(x) && (isNaN(at) ? new Date() : at).getTimezoneOffset() !== -180 ? fill('tzRiyadh', x) : x;
+  }
+  function hours(d) {
     var k = TWO[d.kind], p = String(d.time || '').split('-').map(function (x) { return x.trim(); });
     if (k && p.length === 2) return esc(t(k === 1 ? 'commGatherShort' : k[0])) + ' ' + hm(p[0]) + ' · ' + esc(t(k === 1 ? 'commStartShort' : k[1])) + ' ' + hm(p[1]);
     return hm(d.time);

@@ -1397,7 +1397,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   errPasswordRequired:'Enter your password.',
   errValidEmail:'That email address doesn’t look right.',errGroupCap:'Up to {0} riders per booking on this ride.',errGroupCap_zero:'Up to {0} riders per booking on this ride.',errGroupCap_one:'Up to {0} rider per booking on this ride.',errGroupCap_two:'Up to {0} riders per booking on this ride.',errGroupCap_few:'Up to {0} riders per booking on this ride.',errGroupCap_many:'Up to {0} riders per booking on this ride.',errGroupCap_other:'Up to {0} riders per booking on this ride.',jccCapNote:'One account can book up to {0} riders.',errValidPhone:'Enter a phone number of at least 8 digits.',errFieldRequired:'This field is required.',
   errPasswordLen:'Use at least 8 characters.',errPasswordLong:'This password is too long. Use a shorter one.',
-  ticketAddCal:'Add to calendar',ticketCollectAt:'Collect bikes from {0}',ticketDirections:'Get directions',opensNewTab:' (opens in a new tab)',ticketLocation:'Location',
+  ticketAddCal:'Add to calendar',tzRiyadh:'{0} Riyadh time',ticketCollectAt:'Collect bikes from {0}',ticketDirections:'Get directions',opensNewTab:' (opens in a new tab)',ticketLocation:'Location',
   errPasswordMatch:'Passwords do not match.',
   errEmailExists:'An account with this email already exists.',
   errPhoneExists:'An account with this phone number already exists.',errEmailOrPhoneExists:'An account with this email or phone number already exists.',
@@ -2152,7 +2152,7 @@ ar:{landMainTitleHtml:'دراجتك <span>بانتظارك الآن</span>',spot
   errPasswordRequired:'يُرجى إدخال كلمة المرور.',
   errValidEmail:'يُرجى إدخال بريد إلكتروني صحيح.',errGroupCap:'حتى {0} مشاركين لكل حجز في هذه الجولة.',errGroupCap_zero:'حتى {0} مشارك لكل حجز في هذه الجولة.',errGroupCap_one:'مشارك واحد لكل حجز في هذه الجولة.',errGroupCap_two:'حتى مشاركين اثنين لكل حجز في هذه الجولة.',errGroupCap_few:'حتى {0} مشاركين لكل حجز في هذه الجولة.',errGroupCap_many:'حتى {0} مشاركًا لكل حجز في هذه الجولة.',errGroupCap_other:'حتى {0} مشارك لكل حجز في هذه الجولة.',jccCapNote:'يمكن للحساب الواحد حجز {0} مشاركين كحد أقصى.',errValidPhone:'يُرجى إدخال رقم جوال صحيح (8 أرقام على الأقل).',errFieldRequired:'هذا الحقل مطلوب.',
   errPasswordLen:'يُرجى استخدام 8 أحرف على الأقل.',errPasswordLong:'كلمة المرور هذه طويلة جداً. يُرجى استخدام كلمة أقصر.',
-  ticketAddCal:'إضافة إلى التقويم',ticketCollectAt:'استلام الدراجات من {0}',ticketDirections:'الاتجاهات',opensNewTab:' (يفتح في تبويب جديد)',ticketLocation:'الموقع',
+  ticketAddCal:'إضافة إلى التقويم',tzRiyadh:'{0} بتوقيت الرياض',ticketCollectAt:'استلام الدراجات من {0}',ticketDirections:'الاتجاهات',opensNewTab:' (يفتح في تبويب جديد)',ticketLocation:'الموقع',
   errPasswordMatch:'كلمتا المرور غير متطابقتين.',
   errEmailExists:'يوجد حساب بهذا البريد الإلكتروني مسبقاً.',
   errPhoneExists:'يوجد حساب بهذا الرقم مسبقاً.',errEmailOrPhoneExists:'يوجد حساب بهذا البريد الإلكتروني أو بهذا الرقم مسبقاً.',
@@ -7069,6 +7069,12 @@ function sessionTime(sess){
   }
   return fmt12h(raw);
 }
+// The same on a rider's screen (2026-12-25): the session's time names its zone, "9 PM - 11 PM Riyadh time", on a phone whose
+// clock is not Riyadh's on that day. In Saudi time it is sessionTime().
+function sessionTimeZ(s){
+  const x=sessionTime(s),d=new Date(String((s&&(s.session_date||s.id))||'').slice(0,10)+'T12:00:00+03:00');
+  return /\d/.test(x)&&(isNaN(d)?new Date():d).getTimezoneOffset()!==-180?t('tzRiyadh').replace('{0}',x):x;
+}
 // One session as allSessions() draws it, through the index (2026-10-09): allSessions().find() copied every
 // session to find one, and the desk asked it ~130 times over.
 function _sessDisp(id){const x=_sessGet(id);return x?{...x,display:shortDate(x.session_date||x.id)}:undefined;}
@@ -10679,7 +10685,7 @@ function _soleSessHtml(s){
     <div class="cu-sole-name">${esc(_evName(s))} ${_sgChip(s)}</div>
     ${_partnerHtml(s,'ev-partner')}
     ${row(t('colSession'),`${dayLabel(s.day)} \u00b7 ${shortDate(s.session_date||s.id)}`)}
-    ${row(t('timeLabel'),sessionTime(s))}
+    ${row(t('timeLabel'),sessionTimeZ(s))}
     ${row(t('colStatus'),full?t('waitlistLabel'):soon||t('availLabel'),full?'cu-c-orange':soon?'':'cu-c-green',soon?` data-bw="${esc(s.id)}"`:'')}
     ${_spotSaid(s)?row(t('infoAfter'),_revealLine(s)):_bfAt(s)?row(t('infoAfter'),_bfAt(s)):''}
     ${_infoDetailsBtn(s).replace('class="sess-about"','class="sess-about solo"')}
@@ -19461,7 +19467,7 @@ function _infoFacts(s,next){
   // Victory Lap's price is said only to those who may book it (the owner, 2026-10-17)
   const pr=(k!=='vlap'||_vlHeld()||(_vlMember(),false))?_sessFromPrice(s):'';if(pr)rows.push([t('infoPrice'),`<bdi>${esc(pr)}${k==='vlap'||k==='arena'?' · '+esc(t(k==='vlap'?'vlPerAthlete':'arPerAthlete')):''}</bdi>`]);
   const coll=_needsBike(s)&&!_gathersTime(s)?fmt12h(sessionCollectTime(s)):'';
-  rows.push([t(next?'infoNext':'infoWhen'),esc(`${dayLabel(s.day)} · ${shortDate(s.session_date||s.id)}`)+`<br>${k==='rm10k'?`<span translate="no">${sessionTime(s).split(' · ').map(_noBrk).join(' · ')}</span>`:_ltrH(esc(sessionTime(s)))}`+(coll?`<br>${esc(t('ticketCollectAt').replace('{0}',coll))}`:'')]);
+  rows.push([t(next?'infoNext':'infoWhen'),esc(`${dayLabel(s.day)} · ${shortDate(s.session_date||s.id)}`)+`<br>${k==='rm10k'?`<span translate="no">${sessionTime(s).split(' · ').map(_noBrk).join(' · ')}</span>`:_ltrH(esc(sessionTimeZ(s)))}`+(coll?`<br>${esc(t('ticketCollectAt').replace('{0}',coll))}`:'')]);
   {const sr=_sunriseTxt(s);if(sr)rows.push([t('sunriseLbl'),`<bdi>${esc(sr)}</bdi>`]);} // sunrise on the Saturday ride (Q5, 2026-11-13)
   if(_meetHeld(s))rows.push([t('infoWhere'),esc(t('meetPointLbl'))]); // its link not in the row: no map, never the circuit's
   else{const href=_ownMapUrl(s)||(k==='runher'||k==='rm10k'?'':DIRECTIONS_URL);
@@ -19507,7 +19513,7 @@ function _infoPaint(){
     const next=_infoNextOf(I.ev);
     cls=next?_evClass(next):'';kick=t(I.ev==='community'?'infoAboutShort':'infoAbout');title=t(INFO_EV_TITLE[I.ev]);body=_infoText(INFO_EV[I.ev]);
     // the umbrella's next date is any of its rides: who may book and when, never one ride's price
-    if(next)facts=I.ev==='community'?[[t('infoWho'),esc(t('infoWhoMembers'))],[t('infoNext'),esc(`${[_evName(next),_sgTxt(next)].filter(Boolean).join(' · ')} · ${dayLabel(next.day)} · ${shortDate(next.session_date||next.id)}`)+`<br><bdi>${esc(sessionTime(next))}</bdi>`]]:_infoFacts(next,true);
+    if(next)facts=I.ev==='community'?[[t('infoWho'),esc(t('infoWhoMembers'))],[t('infoNext'),esc(`${[_evName(next),_sgTxt(next)].filter(Boolean).join(' · ')} · ${dayLabel(next.day)} · ${shortDate(next.session_date||next.id)}`)+`<br><bdi>${esc(sessionTimeZ(next))}</bdi>`]]:_infoFacts(next,true);
     act=`<button type="button" class="btn-primary" data-on-click="${_on('_infoBook')}">${t(I.ev==='community'?'infoSeeDates':'infoBookEvent')}</button>`;
   }else{
     const s=_sessGet(I.sid);if(!s){closeEventInfo();return;}
@@ -21155,7 +21161,7 @@ function _hxUpHtml(cust,rows,said,bu){
     try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>_fmtD(d,{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'});}catch(e){}
     return`<div role="listitem"><button type="button" class="hx-d ${_evClass(s)}" data-hx-d="${esc(s.id)}" data-on-click="${_on('_featOpen',s.id)}">
       <span class="hx-d-day"><span>${esc(wd)}</span><b>${esc(dn)}</b></span>
-      <span class="hx-d-c"><span class="hx-d-t">${esc(_evMatch(s,'jcc')?t('landJccCardTitle'):_evName(s))}</span><span class="hx-d-s">${_ltrH(sessionTime(s))} ${_sgChip(s)}</span></span>
+      <span class="hx-d-c"><span class="hx-d-t">${esc(_evMatch(s,'jcc')?t('landJccCardTitle'):_evName(s))}</span><span class="hx-d-s">${_ltrH(sessionTimeZ(s))} ${_sgChip(s)}</span></span>
       <span class="hx-d-k">${_kindIc(s)}</span>
     </button></div>`;}).join('')}</div>`;
 }
@@ -21183,7 +21189,7 @@ function _todayCardHtml(cust){
   // bk9 #14 (2026-12-09): the card wears its ride's theme, as the ticket it opens does (_tkThemeCls).
   return`<div class="land-today${wl?' wl':''}${sess?' '+_evClass(sess)+(ask?' tk-out':_tkThemeCls(sess)):''}" data-d="${esc(td)}"><button type="button" class="land-today-b" data-on-click="${_on("_tkGo",sid)}">
     <span class="land-today-k">${esc(on?t(_needsBike(sess)?'onBikeNow':'tkStIn'):wl&&td===now?t(wait):_hxDay(td)+(wl||ask?' · '+t(wait):''))}</span>
-    <span class="land-today-t">${sess?_ltrH(sessionTime(sess)):''}${_rsChip(sess)}${num?` <bdi dir="ltr" class="land-today-n">${esc(num)}</bdi>`:''}</span>
+    <span class="land-today-t">${sess?_ltrH(sessionTimeZ(sess)):''}${_rsChip(sess)}${num?` <bdi dir="ltr" class="land-today-n">${esc(num)}</bdi>`:''}</span>
     <span class="land-today-v">${esc(_venueName(sess))}${[...new Set(mine.map(e=>_rgSaid(sess,e.rideGroup)))].filter(Boolean).map(x=>` · <bdi>${esc(x)}</bdi>`).join('')} ${_sgChip(sess)}</span>
     ${(!on&&!wl)?(_dayWord(td)?_cdHtml(sess,td,'land-today-cd'):''):wl&&!none?_wlCollectHtml(sess):''}
     ${_isBu(sess)&&_buBibOn()?`<span class="land-today-bib">${_buBibHtml()}</span>`:''}
@@ -25819,7 +25825,7 @@ function renderRegister(){
         if(_sessFb(s)){const _h=_heldHtml(s),_nx=_h?null:_nextFree(s),_nb=_h||_nx?null:_nextFree(s,1),_go=_nx?`<button type="button" class="orm-btn sess-fbk-go" data-on-click="${_on('_dateGo',_nx.id)}">${_cuIc('cal',16)}<span>${esc(_bookOnTxt(_nx))}</span></button>`:_nb?_ormBtn(_nb):'';return`<div class="sess-wrap${_dt||_go?' has-about':''}${_go?' has-orm':''}"><div class="sess-card sess-card-fbk ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
           ${_kick()}
           <span class="sess-card-head">
-            <span class="sess-card-time">${_ltrH(sessionTime(s))}</span></span>
+            <span class="sess-card-time">${_ltrH(sessionTimeZ(s))}</span></span>
           <span class="sess-card-sub"><span class="sess-card-meta">${_h}</span>${_h?'':`<span class="sess-card-spots spots-red">${t('sessFbk')}</span>`}</span>
           ${_moMark(s)}${_h||_nx?'':`<span class="sess-card-bf sess-card-reveal sess-fbk-l">${_cuIc('cal',13)}<bdi>${esc(_fbkNextTxt(s))}</bdi></span>`}${_kindArt(s,'sess-motif')}</div>${_dt}${_go}</div>`;}
         const _soon=_bwOpensText(s),_mfw=_soon&&_bwOpensOn(s).mf; // members book first: said as such, and when everyone may under it (20261118210800)
@@ -25827,7 +25833,7 @@ function renderRegister(){
         if(_soon)return`<div class="sess-wrap${_dt||_ob?' has-about':''}${_ob?' has-orm':''}"><div class="sess-card sess-card-soon${_mfw?' sess-card-mf':''} ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
           ${_kick()}
           <span class="sess-card-head">
-            <span class="sess-card-time">${_ltrH(sessionTime(s))}</span></span>
+            <span class="sess-card-time">${_ltrH(sessionTimeZ(s))}</span></span>
           <span class="sess-card-sub"><span class="sess-card-meta">${_heldHtml(s)}</span>${_mfw?`<span class="sess-card-spots spots-soon">${_cuIc('lock',13)}<bdi>${esc(t('mfStatus'))}</bdi></span>`:`<span class="sess-card-spots spots-soon">${_cuIc('clock',13)}<bdi data-bw="${esc(s.id)}">${esc(_soon)}</bdi></span>`}</span>
           ${_moMark(s)}${_mfw?`<span class="sess-card-bf sess-card-reveal sess-mf-l">${_cuIc('clock',13)}<bdi data-bw="${esc(s.id)}">${esc(_soon)}</bdi></span>`:''}${_kindArt(s,'sess-motif')}</div>${_dt}${_ob}</div>`;
         const sel=_md?S._mdt.includes(s.id):S.selSession===s.id,_mdX=_md&&!sel&&!(_mdtOk(s)&&S._mdt.length<MDT_MAX); // a date that cannot be ticked now, or past the eight
@@ -25864,7 +25870,7 @@ function renderRegister(){
         return`<div class="sess-wrap${_dt?' has-about sess-wrap-ie':''}"><button type="button" id="sc-${esc(s.id)}" role="${_md?'checkbox':'radio'}" class="sess-card ${_evClass(s)}${sel?' sess-selected':''}${_c?' sess-card-comm':''}${_rej?' sess-card-rej':''}${_dw?' sess-card-near':''}${S._tickFor===s.id?' sess-just':''}${_mdX?' sess-card-off':''}" aria-checked="${sel?'true':'false'}"${_mdX?' aria-disabled="true"':''} tabindex="${(_md?_mdF===s.id:sel||(!S.selSession&&_first===s.id))?'0':'-1'}"${_c?'':` aria-labelledby="nd-${esc(l[0].id)} sc-${esc(s.id)}"`} data-on-click="${_on(_md?'_mdtTick':'selectSessCard',s.id)}">
           ${_kick(_c&&_partnerHtml(s,'sess-partner')+_tk)}
           <span class="sess-card-head">
-            <span class="sess-card-time">${_ltrH(sessionTime(s))}</span>${_c?'':_st+_tk}
+            <span class="sess-card-time">${_ltrH(sessionTimeZ(s))}</span>${_c?'':_st+_tk}
           </span>
           ${_meta.length||_c&&(_dt||_st)?`<span class="sess-card-sub"><span class="sess-card-meta">${_meta.map(x=>`<bdi>${_sarA(esc(x))}</bdi>`).join(' &middot; ')}</span>${_c?_st:''}</span>`:''}
           ${_moMark(s)}${_spotSaid(s)?`<span class="sess-card-bf sess-card-reveal">${_cuIc('clock',13)}<bdi>${esc(_revealLine(s))}</bdi></span>`:_bfAt(s)?`<span class="sess-card-bf">${_cuIc('cup',13)}<bdi>${esc(_bfAt(s))}</bdi></span>`:''}
@@ -26037,7 +26043,7 @@ function renderRegister(){
     const _okW=!(S.lastTickets||[]).some(_tkPending)&&((S.lastTickets||[]).find(x=>x.status!=='waitlist')||{}).id===tkt.id;
     const qrHtml=_hold||_pend||_fc?'':_tcdQR(tkt,124,_qrTone(_sess,[tkt])); // not sent yet: nothing to scan (row 2), no number (the server gives it) and no Wallet
     const _commT=_isApprovalRide(_sess); // a reservation-style ticket: no number, meet point instead of directions
-    const sessTime=sessionTime(_sess);
+    const sessTime=sessionTimeZ(_sess);
     // When to turn up. On a ride that hands out bikes that is when they start going out; on
     // one that gathers it is the gathering itself, and the label has to say which. It was on
     // the Wallet pass and nowhere else, so a rider without an iPhone had to be told.
@@ -26375,7 +26381,7 @@ function _regPatchIn(host,html,ids){
 function _bkOkHtml(tks,wl,appr,nc){
   if(_mdtDone(tks))return _mdtOkHtml(tks); // several dates booked at once (item 7)
   const p=tks[0],s=_sessDisp(p.sessionId),d=String(p.sessionDate||p.sessionId||'').slice(0,10),
-    when=`<p class="bk-ok-s">${s?`<bdi>${esc(_evName(s))}</bdi><br>`:''}${esc(_dayWord(d)||dayLabel(p.sessionDay))} · ${esc(shortDate(d))}${s?` · ${_ltrH(sessionTime(s))}`:''}</p>`;
+    when=`<p class="bk-ok-s">${s?`<bdi>${esc(_evName(s))}</bdi><br>`:''}${esc(_dayWord(d)||dayLabel(p.sessionDay))} · ${esc(shortDate(d))}${s?` · ${_ltrH(sessionTimeZ(s))}`:''}</p>`;
   if(tks.some(_tkPending))return`<section class="bk-ok bk-pend" aria-labelledby="bk-ok-t">
     <span class="bk-ok-disc" aria-hidden="true">${_cuIc('clock',28)}</span>
     <h1 class="page-title bk-ok-t" id="bk-ok-t" tabindex="-1">${t('tkNotSentTitle')}</h1>
@@ -26396,7 +26402,7 @@ function _bkOkHtml(tks,wl,appr,nc){
     <span class="bk-ok-disc" aria-hidden="true">${wl?_cuIc('clock',face?18:28):'<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="28"/><path pathLength="1" d="M16 29l8 8 16-17"/></svg>'}</span>
     <h1 class="page-title bk-ok-t" id="bk-ok-t" tabindex="-1">${wl?t('toastWaitlisted'):appr?t('tkReservedTitle'):t('tkBookedTitle')}</h1>
     ${face?_bkFaceHtml(tks,s,wl):when}
-    ${s?`<dl class="bk-rows">${due>0?row('filterPay',esc(t('bkPayAt').replace('{0}',_sar(due)))):''}${at?row(gth?'sessGatherTime':'tabBikes',(gth?'{0}':esc(t('bkFrom'))).replace('{0}',`<bdi>${esc(fmt12h(at))}</bdi>`)):now?row('timeLabel',_ltrH(sessionTime(s))):''}${row('tkWhereLabel',esc(_venueName(s)))}</dl>`:''}
+    ${s?`<dl class="bk-rows">${due>0?row('filterPay',esc(t('bkPayAt').replace('{0}',_sar(due)))):''}${at?row(gth?'sessGatherTime':'tabBikes',(gth?'{0}':esc(t('bkFrom'))).replace('{0}',`<bdi>${esc(fmt12h(at))}</bdi>`)):now?row('timeLabel',_ltrH(sessionTimeZ(s))):''}${row('tkWhereLabel',esc(_venueName(s)))}</dl>`:''}
     ${wl||appr?'':_comeBkHtml(tks)}
     ${cal||two?`<div class="bk-ok-btns">${face?two+cal:cal+two}</div>`:''}
     ${sub?`<p class="bk-ok-sub">${sub}</p>`:''}
@@ -26518,9 +26524,9 @@ function _mdtKey(ev,el){
   const nx=all[(cur+f*((ev.key==='ArrowRight'||ev.key==='ArrowLeft')&&getComputedStyle(el).direction==='rtl'?-1:1)+all.length)%all.length];
   all.forEach(b=>{b.tabIndex=b===nx?0:-1;});try{nx.focus();}catch(e){}
 }
-function _mdtWhen(s){return`${esc(dayLabel(s.day))} · ${esc(shortDate(s.session_date||s.id))} · ${_ltrH(sessionTime(s))}`;}
+function _mdtWhen(s){return`${esc(dayLabel(s.day))} · ${esc(shortDate(s.session_date||s.id))} · ${_ltrH(sessionTimeZ(s))}`;}
 // The dates on the review and in the wide screen's summary, in date order; on the review each with its price (pr).
-function _mdtRvHtml(pr){const L=_mdtList();return`<div class="cu-rv-k">${esc(_tn('mdtDates',L.length))}</div><ul class="mdt-rv">${L.map(s=>`<li><span class="mdt-w">${esc(dayLabel(s.day))} · ${esc(shortDate(s.session_date||s.id))}${_ltrH(sessionTime(s))}</span>${pr?`<bdi>${_sarA(esc(pr))}</bdi>`:''}</li>`).join('')}</ul>`;}
+function _mdtRvHtml(pr){const L=_mdtList();return`<div class="cu-rv-k">${esc(_tn('mdtDates',L.length))}</div><ul class="mdt-rv">${L.map(s=>`<li><span class="mdt-w">${esc(dayLabel(s.day))} · ${esc(shortDate(s.session_date||s.id))}${_ltrH(sessionTimeZ(s))}</span>${pr?`<bdi>${_sarA(esc(pr))}</bdi>`:''}</li>`).join('')}</ul>`;}
 // Confirm: the dates one after another, each its own booking through the call a single Confirm makes (customer_create_booking,
 // asking for a place: seat_only, so a date that filled meanwhile is refused, never waitlisted), online only. The dates
 // booked stand; the others are named in a centred pop-up with the reason in words. The attempt is recorded once, one buzz.
@@ -27318,7 +27324,7 @@ function _rvHtml(s,o){
   return`<div class="form-section cu-rv">
     ${o.mdN?`<div class="cu-rv-head"><div>${_mdtRvHtml(o.each)}</div></div>`:o.strip?'':`<div class="cu-rv-head"><div class="cu-f1-min0">
       <div class="cu-rv-name">${esc(_evTitle(s))}</div>
-      <div class="cu-sub12">${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))} · ${_ltrH(sessionTime(s))}</div>
+      <div class="cu-sub12">${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))} · ${_ltrH(sessionTimeZ(s))}</div>
       ${place}</div>${o.chg?chg('_regChange',1,t(o.nc?'sessWord':'reviewSessionLabel')):''}</div>`}
     ${S1||bl?`<div class="cu-rv-sec cu-rv-sec-chg"><span>${bl?t(S.regBldRole==='visitor'?'bldColVisitor':'bldRoleDonor'):`${t(_needsBike(s)?'reviewRidersLabel':'reviewPartLabel')} (${S.regQty})`}</span>${o.step2?chg('_regChange',2,o.step2):''}</div>`:''}
     ${S._capErr?`<p class="cu-cap-err" role="alert">${t('errTypeFull')}</p>`:''}
@@ -27534,7 +27540,7 @@ function _regSideHtml(sess,top){
     <h2 class="reg-side-h">${t('regSummary')}</h2>
     ${!top&&_evNamed(sess)?`<div class="reg-side-k">${esc(_evName(sess))} ${_sgChip(sess)}</div>`:''}
     ${_mdtMany()?_mdtRvHtml():top?'':`<div class="reg-side-when">${_dayWord(sess.session_date||sess.id)?`<strong>${esc(_dayWord(sess.session_date||sess.id))}</strong> &middot; `:''}${esc(dayLabel(sess.day))} &middot; ${esc(shortDate(sess.session_date||sess.id))}</div>
-    <div class="reg-side-time">${_ltrH(sessionTime(sess))}</div>`}
+    <div class="reg-side-time">${_ltrH(sessionTimeZ(sess))}</div>`}
     <div class="reg-side-where">${esc(_venueName(sess))} ${top?_sgChip(sess):''}</div>
     ${(()=>{const r=_rideRoute(sess);return r&&r.km?`<div class="reg-side-row"><span>${t('rtTitle')}</span><span>${esc(t(r.lap?'rtLap':'rtKm').replace('{0}',_kmTxt(r.km)))}</span></div>`:'';})()}
     ${_needsBike(sess)?`<div class="reg-side-row"><span>${t('numBikes')}</span><span>${S.regQty}</span></div>`:''}
@@ -30529,7 +30535,7 @@ function renderBookingTicket(entries,opts){
   const n=g.length;
   const sess=_sessDisp(primary.sessionId);
   const _nc=_ncRide(primary); // no bike: session words, never ride or bike (2026-10-18)
-  const sessTime=sessionTime(sess);
+  const sessTime=sessionTimeZ(sess);
   const nums=g.map(e=>e.queueNum);
   const isConsec=nums.every((q,i)=>i===0||q===nums[i-1]+1);
   // Community events never show the customer a queue number or their order - staff only.
@@ -33185,7 +33191,7 @@ function _mrUpRow(g){
       ${_tkLogo(sess,true,ask)}
       <span class="mr-up-tx">
         <span class="mr-up-l1"><span class="mr-up-n">${esc(name)}</span><span class="mr-up-chip mr-up-${chip}">${esc(t(sk))}</span></span>
-        <span class="mr-up-l2"><bdi>${esc(dayLabel(p.sessionDay))} ${esc(shortDate(d))}</bdi>${sess?`<span aria-hidden="true"> · </span><bdi>${sessionTime(sess)}</bdi>`:''}${_venueName(sess)&&_venueName(sess)!==name?`<span aria-hidden="true"> · </span><span class="mr-up-v">${esc(_venueName(sess))}</span>`:''}${n>1?`<span aria-hidden="true"> · </span><bdi>${esc(nc?_nPeople(n):_nBikes(n))}</bdi>`:''}${num?`<span aria-hidden="true"> · </span><bdi dir="ltr" class="mr-up-num">${esc(num)}</bdi>`:''}</span>
+        <span class="mr-up-l2"><bdi>${esc(dayLabel(p.sessionDay))} ${esc(shortDate(d))}</bdi>${sess?`<span aria-hidden="true"> · </span><bdi>${sessionTimeZ(sess)}</bdi>`:''}${_venueName(sess)&&_venueName(sess)!==name?`<span aria-hidden="true"> · </span><span class="mr-up-v">${esc(_venueName(sess))}</span>`:''}${n>1?`<span aria-hidden="true"> · </span><bdi>${esc(nc?_nPeople(n):_nBikes(n))}</bdi>`:''}${num?`<span aria-hidden="true"> · </span><bdi dir="ltr" class="mr-up-num">${esc(num)}</bdi>`:''}</span>
         ${(()=>{const f=g.map(e=>_osdFitTxt(e,getAssignedBikes(e)[0]||null,sess)).filter(Boolean);return f.length?`<span class="mr-up-l3 mr-up-fit">${f.join('<span aria-hidden="true">, </span>')}</span>`:'';})()}
       </span>
     </button>

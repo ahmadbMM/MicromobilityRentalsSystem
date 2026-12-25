@@ -3020,6 +3020,7 @@
   "errPasswordLen": "कम से कम 8 अक्षर इस्तेमाल करें।",
   "errPasswordLong": "यह पासवर्ड बहुत लंबा है। छोटा पासवर्ड इस्तेमाल करें।",
   "ticketAddCal": "कैलेंडर में जोड़ें",
+  "tzRiyadh": "{0} रियाद समय",
   "ticketCollectAt": "{0} से साइकिल लें",
   "ticketDirections": "रास्ता देखें",
   "opensNewTab": " (नए टैब में खुलता है)",

@@ -3020,6 +3020,7 @@
   "errPasswordLen": "Gumamit ng hindi bababa sa 8 character.",
   "errPasswordLong": "Masyadong mahaba ang password na ito. Gumamit ng mas maikli.",
   "ticketAddCal": "Idagdag sa Kalendaryo",
+  "tzRiyadh": "{0} oras sa Riyadh",
   "ticketCollectAt": "Kunin ang bisikleta mula {0}",
   "ticketDirections": "Kumuha ng Direksyon",
   "opensNewTab": " (magbubukas sa bagong tab)",

@@ -3020,6 +3020,7 @@
   "errPasswordLen": "کم از کم 8 حروف استعمال کریں۔",
   "errPasswordLong": "یہ پاس ورڈ بہت لمبا ہے۔ چھوٹا پاس ورڈ استعمال کریں۔",
   "ticketAddCal": "کیلنڈر میں شامل کریں",
+  "tzRiyadh": "{0} ریاض کے وقت کے مطابق",
   "ticketCollectAt": "{0} سے سائیکل وصول کریں",
   "ticketDirections": "راستہ دیکھیں",
   "opensNewTab": " (نئے ٹیب میں کھلتا ہے)",
