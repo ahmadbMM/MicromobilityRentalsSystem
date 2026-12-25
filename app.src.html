@@ -2901,6 +2901,17 @@ function _unsentMoved(was,now){
   const l=_unsentMarks();if(!l.some(m=>m.sales.includes(String(was))))return;
   _unsentSave(l.map(m=>m.sales.includes(String(was))?{...m,sales:[...m.sales.filter(x=>x!==String(was)),String(now)]}:m));
 }
+// A new line for a receipt another account left (the card line of a Mark paid, an edit's discount) waits with that receipt, on its
+// mark: as this account's own, a sign-out here dropped it and gave back the wallet part of a sale still waiting on the device
+// (full review 2026-12-25, money-2). o: the outbox as just stored.
+function _unsentJoin(o){
+  const l=_unsentMarks(),rid=op=>op.kind==='upsert'&&op.data?String(op.data.receipt_id||''):'';let ch=false;
+  l.forEach(m=>{
+    const rs=new Set(o.filter(op=>m.sales.includes(String(op.oid))).map(rid).filter(Boolean));
+    o.forEach(op=>{const id=String(op.oid);if(rs.has(rid(op))&&!l.some(k=>k.sales.includes(id))){m.sales.push(id);ch=true;}});
+  });
+  if(ch)_unsentSave(l);
+}
 // What other accounts left here (all their marks together), or null.
 function _unsentHeld(){
   let u=null;try{u=localStorage.getItem('cq_role_uid');}catch(_){}
@@ -31098,9 +31109,11 @@ async function _lkCall(fn,args,day){
 // a reload, another phone - the key was handed with nothing asked). A fee this device rang up counts from the tap, however it
 // was marked (Paid, Pending, On the house, MM Team) and whether or not the database has linked it yet (_lkLinks).
 function _lkTillDue(r){return!!r&&!r.booking_id&&(r.pay==='desk'||(r.pay==null&&!r.on_bill))&&r.status==='reserved'&&!r.house&&!(Array.isArray(r.till_lines)&&r.till_lines.length)&&!(S._ctCart||[]).some(l=>l&&l.lk===r.id)&&!(S._ctHeld||[]).some(h=>(h.lines||[]).some(l=>l&&l.lk===r.id))&&!_lkLinks().some(x=>x.r===r.id&&!x.x);}
-// The locker fees rung up on this device, kept three days: {r: the rental, l: its sale line, x: a price difference only, s: the
-// database has been told}. One it has not heard of (the connection dropped, a sale made offline) is told again with a later
-// read of the lockers, at most once a minute; until then every other desk would ask for that fee again as the key is given.
+// The locker fees rung up on this device, kept three days: {r: the rental, l: its sale line, p: how it was rung up, x: a price
+// difference only, s: the database has been told}. The call names p too, as it often gets there before the sale line itself: one
+// On the house or MM Team read as money owed, and the rider was told to pay at the booth (full review 2026-12-25, money-1). One the
+// database has not heard of (the connection dropped, a sale made offline) is told again with a later read of the lockers, at most
+// once a minute; until then every other desk would ask for that fee again as the key is given.
 function _lkLinks(){try{const v=JSON.parse(localStorage.getItem('cq_lk_links')||'[]');return Array.isArray(v)?v.filter(x=>x&&x.r&&x.l&&Date.now()-x.at<2592e5):[];}catch(_){return[];}}
 function _lkLinkSend(add){
   const put=v=>{try{localStorage.setItem('cq_lk_links',JSON.stringify(v.slice(-80)));}catch(_){}};
@@ -31109,7 +31122,7 @@ function _lkLinkSend(add){
   if(!out.length||(!add&&Date.now()-(S._lkLinkAt||0)<6e4))return;
   S._lkLinkAt=Date.now();
   const ids=out.map(x=>x.l);
-  _roFree(()=>sb.rpc('staff_locker_paid',{p_links:out.map(x=>({r:x.r,l:x.l}))})).then(r=>{
+  _roFree(()=>sb.rpc('staff_locker_paid',{p_links:out.map(x=>({r:x.r,l:x.l,p:x.p}))})).then(r=>{
     if(r&&r.error){console.warn('locker lines not linked',r.error);return;}
     put(_lkLinks().map(x=>ids.includes(x.l)?{...x,s:1}:x));
   },()=>{}); // fire-and-forget: the sale stands; an unlinked line is refunded at the till
@@ -92677,7 +92690,7 @@ function _outboxEnqueueMany(ops){
     // amt: a void's or refund's money, so the approval asked again later is a manager's when it is over the limit (_outboxApprove)
     o.push({oid:nid,kind:x.kind,id:x.id,data:x.data||null,...(x.rows?{rows:x.rows}:{}),...(x.amt!=null?{amt:x.amt}:{})});
   });
-  const ok=_outboxSave(o);if(ok)moved.forEach(m=>_unsentMoved(m[0],m[1]));_outboxFlush();return ok;
+  const ok=_outboxSave(o);if(ok){moved.forEach(m=>_unsentMoved(m[0],m[1]));_unsentJoin(o);}_outboxFlush();return ok;
 }
 let _outboxBusy=false;
 // Two tabs of the desk share one outbox (localStorage): each flush runs under the 'mm-outbox' Web
@@ -93272,7 +93285,7 @@ async function _ctBook(cart,o){
   // The locker lines name their rentals (2026-11-10): told to the database once the receipt is booked, so a refund or a change
   // of the locker finds what was paid for it (staff_locker_paid). Every line, however it is marked: one rung up as Pending, On
   // the house or MM Team is rung up too, and left out it was asked for again as its key was given. Only a paid one counts as money.
-  return{rid,rows,cust,n:cart.length,lk:cart.map((l,i)=>l&&l.lk&&rows[i]?{r:l.lk,l:rows[i].id,...(l.lkx?{x:1}:{})}:null).filter(Boolean)};
+  return{rid,rows,cust,n:cart.length,lk:cart.map((l,i)=>l&&l.lk&&rows[i]?{r:l.lk,l:rows[i].id,p:rows[i].pay,...(l.lkx?{x:1}:{})}:null).filter(Boolean)};
 }
 // After a receipt is booked: the stock of its items, its line in the log, its locker lines named to their rentals.
 async function _ctBooked(b){

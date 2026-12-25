@@ -7,7 +7,9 @@
 --               (staff_locker_paid linked paid lines only), so its fee was asked for again as the key was given. Every
 --               rung-up line is linked now. Only a paid line counts as money: _lk_paid, _lk_give_back, _lk_money_back, the
 --               sweep, customer_lockers and customer_locker_change all read pay = 'paid' themselves. A rental whose line is
---               on the house or MM Team keeps pay as it is: 'desk' would tell the rider to pay at the desk.
+--               on the house or MM Team keeps pay as it is: 'desk' would tell the rider to pay at the desk. The link is
+--               often here before the line it names, so it says how that line was rung up (p); the stored line's own
+--               word counts first, and a link without p is read as a paid line's, as before.
 -- app-10#4      The note typed in Team > Log hours for a ride (p_rows[].note) was dropped; it is kept with the hours, after
 --               the fixed "<place> Volunteer".
 --
@@ -39,7 +41,7 @@ $o$if c.pay is distinct from 'paid' or c.voided_at is not null$o$,
 $n$if coalesce(c.pay, '') not in ('paid', 'pending', 'house', 'team') or c.voided_at is not null$n$);
 select pg_temp._bh25_sub6('public.staff_locker_paid(jsonb)',
 $o$pay = case when pay is null and not on_bill then 'desk' else pay end$o$,
-$n$pay = case when pay is null and not on_bill and coalesce(c.pay, 'paid') in ('paid', 'pending') then 'desk' else pay end$n$);
+$n$pay = case when pay is null and not on_bill and coalesce(c.pay, x ->> 'p', 'paid') in ('paid', 'pending') then 'desk' else pay end$n$);
 
 -- ── 2. app-10#4: the note typed with a volunteer's hours is kept ───────────────────────────────────────────────
 select pg_temp._bh25_sub6('public.staff_crew_volunteer_hours(text,jsonb,boolean)',
@@ -65,5 +67,5 @@ commit;
 notify pgrst, 'reload schema';
 
 -- Check (read-only): one row, both true
--- select position('''house'', ''team''' in pg_get_functiondef('public.staff_locker_paid(jsonb)'::regprocedure)) > 0 as locker_lines,
+-- select position('c.pay, x ->> ''p''' in pg_get_functiondef('public.staff_locker_paid(jsonb)'::regprocedure)) > 0 as locker_lines,
 --        position('x ->> ''note''' in pg_get_functiondef('public.staff_crew_volunteer_hours(text,jsonb,boolean)'::regprocedure)) > 0 as hours_note;

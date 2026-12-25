@@ -263,6 +263,38 @@ test.describe('@staff:security work kept by an automatic lock', () => {
     await expect.poll(() => sent.map((c) => c.body.id)).toEqual(['s-a1', 's-b1']);
     expect(await marks()).toEqual([]);
   });
+
+  // Full review 2026-12-25 (money-2): the card line of a Mark paid on another account's kept receipt was this account's own. Its
+  // sign-out dropped the line and gave the rider back the wallet part of a sale still waiting on the device.
+  test('a card line added to another account\'s kept receipt waits with it; a sign-out drops only its own sale', async ({ page }) => {
+    await boot(page);
+    const line = (oid: string, receipt_id: string, extra: Record<string, unknown> = {}) => ({ oid, kind: 'upsert', id: 's-' + oid, data: { id: 's-' + oid, receipt_id, item_id: null, name: 'Gel', category: 'Other', qty: 1, price: 12, pay: 'paid', created_at: '2026-12-25T10:00:00Z', ...extra } });
+    const kept = [line('a1', 'ra', { qty: 2 }), line('a2', 'ra', { pay: 'pending' })], own = line('b1', 'rb');
+    let net = false; // weak signal: no sale gets through, the wallet's call does
+    await page.route(/\/rest\/v1\/cashier_sales/, (r) => (net || r.request().method() === 'GET' ? r.fallback() : r.abort('internetdisconnected')));
+    const back = calls(page, /\/rpc\/staff_wallet_unpay_sale/);
+    await page.evaluate(`(async()=>{setStaffTab('queue');localStorage.setItem('cq_role_uid','u-b');
+      localStorage.setItem('cq_unsent_by',JSON.stringify([{uid:'u-a',name:'Amal',sales:['a1','a2'],books:[],dq:[]}]));
+      localStorage.setItem('cq_sales_outbox',${JSON.stringify(JSON.stringify([...kept, own]))});
+      S.cashSales=${JSON.stringify([...kept.map((o) => o.data), own.data, { id: 'wal-ra', receipt_id: 'ra', category: '__cardmeta__', pay: 'wallet', qty: 0, price: 24 }])};
+      const done=_ctMarkReceiptPaid('ra');_paidHowGo('card');await done;})()`);
+    const left = () => page.evaluate(`(()=>{const o=_outbox(),m=_unsentMarks();return{ops:o.map(x=>[x.data.receipt_id,x.data.category,x.data.pay,x.data.qty*x.data.price||x.data.price]).sort(),marked:m.map(k=>[k.uid,o.filter(x=>k.sales.includes(x.oid)).length])};})()`);
+    const receipt = [['ra', 'Other', 'paid', 12], ['ra', 'Other', 'paid', 24], ['ra', '__cardmeta__', 'paid', 12]];
+    expect(await left()).toEqual({ ops: [...receipt, ['rb', 'Other', 'paid', 12]], marked: [['u-a', 3]] });
+    await page.evaluate(`window.__out=undefined;_staffOutboxSettle(true).then(v=>{window.__out=v;});0`);
+    const dlg = page.locator('#confirm-modal');
+    await expect(dlg).toContainText('1 changes not sent yet'); // the sale it rang up itself
+    await dlg.getByRole('button', { name: 'Sign out anyway' }).click();
+    await expect.poll(() => page.evaluate(`window.__out`)).toBe('drop');
+    expect(back).toEqual([]);
+    expect(await left()).toEqual({ ops: receipt, marked: [['u-a', 3]] });
+    // the account that rang it up is back: the whole receipt goes, its card part with it
+    net = true;
+    const sent = calls(page, /\/rest\/v1\/cashier_sales/);
+    await page.evaluate(`S._staffAuthed=true;_staffRoleConfirmed('u-a','admin');_outboxFlush()`);
+    await expect.poll(() => page.evaluate(`[_outbox().length,localStorage.getItem('cq_unsent_by')]`)).toEqual([0, null]);
+    expect(sent.filter((c) => c.method !== 'GET').map((c) => [c.body.receipt_id, c.body.category, c.body.pay]).sort()).toEqual(receipt.map((r) => r.slice(0, 3)));
+  });
 });
 
 test.describe('@staff:security exports', () => {
