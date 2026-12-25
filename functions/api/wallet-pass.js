@@ -1773,15 +1773,32 @@ async function onRequestPost(context) {
     }
     return member2;
   };
+  const readMine = async () => {
+    if (!only || b.session_id == null) return rows;
+    try {
+      const r = await fetch(`${SUPA}/rest/v1/rpc/my_bookings?session_id=eq.${encodeURIComponent(b.session_id)}&select=id,session_id,registered_at`, {
+        method: "POST",
+        headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_id: customerId, p_token: token })
+      });
+      if (r.ok) {
+        const v = await r.json();
+        if (Array.isArray(v) && v.length) return v;
+      }
+    } catch (e) {
+    }
+    return rows;
+  };
   const approvalRide = sess ? _isApprovalRide(sess) : b.approval != null;
   if (approvalRide) {
     if (!sess) return json({ ok: false, error: "session unavailable" }, 503);
     if (b.approval !== "approved" || !(_commPublished(sess) || b.partner)) return json({ ok: false, error: "not confirmed" }, 409);
     group = group.filter((r) => r.approval === "approved");
   }
-  const [bloodType, member, { addons, known: addonsKnown }, lockers] = await Promise.all([
+  const [bloodType, member, mine, { addons, known: addonsKnown }, lockers] = await Promise.all([
     readBlood(),
     readMember(),
+    readMine(),
     _serverAddons(SUPA, ANON, group),
     _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10))
   ]);
@@ -1790,7 +1807,7 @@ async function onRequestPost(context) {
       const t = Date.parse(r.registered_at || "");
       return Number.isFinite(t) ? t : Infinity;
     };
-    const serial = b.session_id != null ? String((rows.filter((r) => r && r.session_id === b.session_id && r.id).sort((x, y) => _made(x) - _made(y) || (String(x.id) < String(y.id) ? -1 : String(x.id) > String(y.id) ? 1 : 0))[0] || b).id) : b.id;
+    const serial = b.session_id != null ? String((mine.filter((r) => r && r.session_id === b.session_id && r.id).sort((x, y) => _made(x) - _made(y) || (String(x.id) < String(y.id) ? -1 : String(x.id) > String(y.id) ? 1 : 0))[0] || b).id) : b.id;
     const pkpass = await buildPkpass(b, { signer: await getSigner(env), passTypeId, teamId, addons, addonsKnown, group, sess, approvalRide, bloodType, lockers, member, lang, serial });
     return new Response(pkpass, {
       headers: {
@@ -2045,9 +2062,11 @@ async function petrominPass(request, q, env, passTypeId, teamId) {
   const ANON = env.SUPABASE_ANON_KEY;
   if (!ANON) return json({ ok: false, error: "no anon key" }, 500);
   const ip = request.headers.get("cf-connecting-ip") || "?";
-  if (_pmMissCount(ip) >= PM_MISS_MAX) return json({ ok: false, error: "rate limited" }, 429);
   const head = { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" };
-  if (/^[0-9A-Fa-f:.]{2,45}$/.test(ip)) head["x-mm-visitor-ip"] = ip;
+  if (/^[0-9A-Fa-f:.]{2,45}$/.test(ip)) {
+    head["x-mm-visitor-ip"] = ip;
+    if (env.MM_SITE_KEY) head["x-mm-site-key"] = env.MM_SITE_KEY;
+  }
   let r;
   try {
     const inv = /^I-\d{3,6}$/i.test(no);
@@ -2063,6 +2082,7 @@ async function petrominPass(request, q, env, passTypeId, teamId) {
   }
   if (r && r.ok !== true && r.error === "throttled") return json({ ok: false, error: "throttled" }, 429);
   if (!r || r.ok !== true || !r.booking_no || !r.session || typeof r.session !== "object") {
+    if (_pmMissCount(ip) >= PM_MISS_MAX) return json({ ok: false, error: "rate limited" }, 429);
     _pmMissCount(ip, true);
     return json({ ok: false, error: "not found" }, 404);
   }
@@ -2569,7 +2589,7 @@ var KTRI_RACES = { oly: ["Olympic", "06:30"], spr: ["Sprint", "07:30"], oly_team
 var KTRI_REG_URL = "https://rec.coastline-fm.com/events/kaust-triathlon-2026/register";
 var GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromin: false, swim: false, workshop: false, jcc: false, defe5k: false, yoga: false, farm: true, ktri: false, testride: false, paint: false, wed: true, fri: true };
 var NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true, fri: true };
-var NO_PASS = { t100r: true, ktbus: true, arena: true };
+var NO_PASS = { t100r: true, ktbus: true, arena: true, rm10k: true };
 function _isRide(ride) {
   return _needsBike(ride) || ride === "fri";
 }
