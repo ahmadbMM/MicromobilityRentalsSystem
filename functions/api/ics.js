@@ -19,6 +19,19 @@
 
 const LIVE = new Set(['waiting', 'waitlist', 'active']);
 const STAMP = /^\d{8}T\d{6}Z$/;
+const PT = /^-?\d{1,2}(\.\d{1,17})?,-?\d{1,3}(\.\d{1,17})?$/; // a point on the map, "lat,lng"
+const JCC_PT = '21.624565,39.106812'; // the circuit's booth: the app's own pin (_BOOTH_PINS.JCC, src/js/ticket-calendar.js)
+// The link in a booking's entry opens that ticket, at its "I'm coming / Can't come" (_stcSeek in app.src.html).
+const ticketUrl = (origin, b) => `${origin}/my-bookings?tk=${encodeURIComponent(b)}`;
+// When a booking's entry rings (2026-12-25; _icsAlarms in app.src.html keeps the same rule): a start before 10:00 in Riyadh at
+// 20:00 the evening before, first in the file as some calendars keep only the first, and one hour before; any other two
+// hours before. Once that 20:00 has passed, the hour alone.
+export function rideAlarms(startMs, nowMs) {
+  const min = Math.floor((startMs + 3 * 36e5) / 6e4) % 1440;
+  if (min >= 600) return ['-PT2H'];
+  const m = min + 240, h = Math.floor(m / 60);
+  return [...(nowMs < startMs - m * 6e4 ? [`-PT${h}H${m % 60 ? `${m % 60}M` : ''}`] : []), '-PT1H'];
+}
 
 // Every upstream ask has a time limit (full review 2026-12-22): a slow service ends as an error answer, not a hang.
 const fetchT = (url, init) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(8000) });
@@ -57,8 +70,9 @@ export async function onRequestPost(context) {
   const origin = new URL(request.url).origin;
   const body = icsBody({
     uid: `booking-${b}@micromobility.sa`, st, en,
-    ti: f('ti', 200) || 'MicroMobility', lo: f('lo', 300), de: f('de', 600), al: f('al', 200),
-    url: `${origin}/my-bookings`,
+    ti: f('ti', 200) || 'MicroMobility', lo: f('lo', 300), de: f('de', 600), al: f('al', 300),
+    pt: PT.test(f('pt', 60)) ? f('pt', 60) : '',
+    url: ticketUrl(origin, b), alarms: rideAlarms(startMs - 3 * 36e5, Date.now()),
   });
   return new Response(body, {
     headers: {
@@ -85,6 +99,8 @@ function icsEvent(ev, seq, now) {
     `DTSTART:${ev.st}`, `DTEND:${ev.en}`,
     `SUMMARY:${esc(ev.ti)}`,
     ...(ev.lo ? [`LOCATION:${esc(ev.lo)}`] : []),
+    // the map an iPhone or a Mac draws
+    ...(ev.pt ? [`GEO:${ev.pt.replace(',', ';')}`, `X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-APPLE-RADIUS=100;X-TITLE="${String(ev.lo || '').replace(/["\p{Cc}]/gu, ' ')}":geo:${ev.pt}`] : []),
     `DESCRIPTION:${esc(ev.de)}`,
     `URL:${ev.url}`,
     // a club session the rider has not booked rings no alarm (2026-11-18): only their own bookings do
@@ -244,7 +260,7 @@ export function feedBody(items, lang, origin, nowMs) {
   const out = [...ICS_HEAD, 'X-WR-CALNAME:MicroMobility', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
   const seq = Math.floor(nowMs / 1000), now = icsStamp(nowMs), seen = new Set();
   for (const r of Array.isArray(items) ? items : []) {
-    const ev = feedEvent(r, w, FEED_LANGS[L], origin);
+    const ev = feedEvent(r, w, FEED_LANGS[L], origin, nowMs);
     if (!ev || ev.endMs <= nowMs || seen.has(ev.uid)) continue;
     seen.add(ev.uid);
     out.push(...icsEvent(ev, seq, now));
@@ -275,7 +291,12 @@ function feedTime(h, mm, lang) {
     : hr >= 12 ? (lang === 'ar' ? 'م' : 'PM') : (lang === 'ar' ? 'ص' : 'AM');
   return mm === '00' ? `${h12} ${suf}` : `${h12}:${mm} ${suf}`;
 }
-function feedEvent(r, w, lang, origin) {
+// "Sat, 26 Dec" as the booking's own alert writes the day (_fmtD): the app's locales, digits 0-9, the Gregorian year.
+const FEED_LOC = { en: 'en-GB', ar: 'ar', fr: 'fr-FR', es: 'es-ES', pt: 'pt-BR', ur: 'ur-PK', hi: 'hi-IN', tl: 'fil-PH', ne: 'ne-NP', bn: 'bn-BD', ms: 'ms-MY' };
+function feedDay(day, lang) {
+  return new Intl.DateTimeFormat(`${FEED_LOC[lang] || 'en-GB'}-u-ca-gregory-nu-latn`, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(`${day}T12:00:00+03:00`));
+}
+function feedEvent(r, w, lang, origin, nowMs) {
   if (!r || typeof r !== 'object') return null;
   const day = String(r.date || '').slice(0, 10), id = String(r.id || '').replace(/[^\w-]/g, '').slice(0, 64);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !id) return null;
@@ -296,10 +317,11 @@ function feedEvent(r, w, lang, origin) {
   const comm = r.ek === 'community' && r.rk !== 'snd96';
   const meetsAt = (comm && r.appr !== false) || kind === 'runher' || kind === 'defe5k' || kind === 'rm10k' || kind === 'arena' || kind === 'wed' || kind === 'fri' || kind === 'tyouth' || kind === 'ktbus'; // the KAUST transport gathers at the Saturday ride's point too (the app's _meetsAt, 2026-12-02) // the Wednesday Community Ride meets where the Saturday ride starts (2026-11-25)
   const link = club && r.held ? '' : feedUrl(r.meet), meet = (meetsAt || kind === 'yoga' || kind === 'farm' || kind === 'ktri' || kind === 'paint') && link ? link : '';
-  let lo = meet;
+  let lo = meet, pt = '';
   if (!lo && !r.held) {
     const loc = feedText(r.loc) || (kind === 'runher' ? 'JYC' : kind === 'rm10k' ? 'Jeddah Promenade' : kind === 'vlap' || kind === 'defe5k' || kind === 'blood' ? 'JCC' : '');
     lo = Object.prototype.hasOwnProperty.call(FEED_VENUE, loc) ? w(FEED_VENUE[loc]) : loc || w('jcc');
+    if (loc === 'JCC' || (!loc && !meetsAt)) pt = JCC_PT; // the circuit's booth; a meeting point staff set is known here by its link alone
   }
   const de = club ? [page] : [];
   if (gathers && m) de.push(`${w(kind === 'vlap' ? 'doors' : kind === 'farm' ? 'arrive' : 'gather')} ${feedTime(m[1], m[2], lang)} · ${w(kind === 'vlap' ? 'heat' : kind === 'farm' ? 'dinner' : 'start')} ${feedTime(m[3], m[4], lang)}`);
@@ -315,7 +337,9 @@ function feedEvent(r, w, lang, origin) {
   const endMs = base + e * 6e4;
   return {
     uid: `${club ? 'club' : 'booking'}-${id}@micromobility.sa`, st: icsStamp(base + s * 6e4), en: icsStamp(endMs), endMs,
-    ti: name, lo, de: de.join('\n'), al: w('alarm').replace('{0}', () => name), url: page || `${origin}/my-bookings`, alarm: !club,
+    ti: name, lo, pt, de: de.join('\n'), url: page || ticketUrl(origin, id), alarm: !club, alarms: rideAlarms(base + s * 6e4, nowMs),
+    // the alert says the day, the time and the place (2026-12-25)
+    al: w('alarm').replace('{0}', () => [name, feedDay(day, lang), feedTime(String(Math.floor(s / 60)), String(s % 60).padStart(2, '0'), lang), meet ? w('meet') : lo].filter(Boolean).join(' · ')),
   };
 }
 

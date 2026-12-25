@@ -1,5 +1,5 @@
-// A calendar address of the rider's own (new features build F27, 2026-11-13). The Account row "Calendar" opens this
-// pop-up: Add to my calendar (a webcal link the phone's calendar subscribes to), Copy the address (for a calendar
+// A calendar address of the rider's own (new features build F27, 2026-11-13). The Account row "Calendar", and All my
+// bookings under a ticket's Add to calendar (_calAsk in app.src.html, 2026-12-25), open this pop-up: Add to my calendar (a webcal link the phone's calendar subscribes to), Copy the address (for a calendar
 // that takes an address by hand) and Replace the address (a new key; the old address then answers with an empty
 // calendar). The address is this site's /api/ics?k=<key> (functions/api/ics.js), which lists the bookings the rider
 // still holds on sessions not yet over; the key is the rider's alone (calendar_link, migration 20261114082700) and
@@ -54,7 +54,9 @@ function _calfAsk(op) {
   return Promise.resolve(sb.rpc('calendar_link', { p_id: c.id, p_token: c.session_token, p_lang: S.lang, p_op: op }))
     .then((r) => {
       const x = r && !r.error && r.data && r.data.ok === true ? r.data : null, k = x ? String(x.key || '') : '';
-      return CALF_KEY.test(k) ? { key: k, club: typeof x.club === 'boolean' ? x.club : null } : none;
+      if (!CALF_KEY.test(k)) return none;
+      if (S._calf) S._calf.has = true; // the account has its address now: Add to calendar's All my bookings says On
+      return { key: k, club: typeof x.club === 'boolean' ? x.club : null };
     }, () => none);
 }
 function _calfPaint() {

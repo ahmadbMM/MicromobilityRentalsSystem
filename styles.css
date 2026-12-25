@@ -10671,7 +10671,39 @@ body:not(.view-staff) .bk-ok.play .bk-ok-disc path{animation:lqOkDraw .45s .18s 
 body:not(.view-staff) .bk-ok-t{margin:8px 0 0;}
 body:not(.view-staff) .bk-ok-s{margin:0;font-size:var(--fs-15);line-height:1.5;color:var(--ink-2);}
 body:not(.view-staff) .bk-ok-sub{margin:4px 0 0;max-width:44ch;font-size:var(--fs-13);line-height:1.5;color:var(--ink-2);}
-body:not(.view-staff) .bk-ok-btns{display:grid;gap:8px;width:100%;max-width:380px;margin-top:10px;}
+body:not(.view-staff) .bk-ok-btns{display:grid;gap:8px;width:100%;max-width:440px;margin-top:10px;}
+body:not(.view-staff) .bk-ok-btns .bk-two{display:flex;gap:8px;min-width:0;}
+body:not(.view-staff) .bk-two>*{flex:1 1 0;min-width:0;}
+body:not(.view-staff) .bk-ok-btns :is(.bk-cal,.cu-tk-dir,.btn-wallet){display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 10px;font-size:var(--fs-15);font-weight:600;line-height:1.2;text-align:center;text-decoration:none;}
+/* What to pay, when and where, in three rows (the owner's pick 17, 2026-12-25) */
+body:not(.view-staff) .bk-rows{width:100%;max-width:440px;margin:4px 0 0;text-align:start;}
+body:not(.view-staff) .bk-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:var(--fs-15);line-height:1.35;}
+body:not(.view-staff) .bk-row dt{flex:none;max-width:50%;color:var(--ink-2);font-weight:500;}
+body:not(.view-staff) .bk-row dd{margin:0;min-width:0;text-align:end;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
+/* a ride today: a small tick on the heading's line, then the number and its code */
+body:not(.view-staff) .bk-now{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:10px;max-width:440px;margin:0 auto 24px;text-align:start;}
+body:not(.view-staff) .bk-now>:not(.bk-ok-disc,.bk-ok-t){grid-column:1/-1;justify-self:center;}
+body:not(.view-staff) .bk-now .bk-ok-disc{width:30px;height:30px;box-shadow:none;}
+body:not(.view-staff) .bk-now .bk-ok-disc svg{width:30px;height:30px;}
+body:not(.view-staff) :is(.bk-wait,.bk-pend) .bk-ok-disc :is(circle,path){fill:none;stroke:currentColor;stroke-width:1.75;stroke-dasharray:none;}
+body:not(.view-staff) .bk-wait .bk-ok-disc{background:var(--card-3);color:var(--ink-2);box-shadow:none;}
+body:not(.view-staff) .bk-wait .bk-ok-disc svg{width:28px;height:28px;}
+body:not(.view-staff) .bk-now.bk-wait .bk-ok-disc svg{width:18px;height:18px;}
+body:not(.view-staff) .bk-now .bk-ok-t{margin:0;}
+body:not(.view-staff) .bk-now .bk-rows{margin:0;}
+body:not(.view-staff) .bk-now .bk-ok-btns{margin-top:4px;}
+body:not(.view-staff) #tab-register .ticket-card.bk-face.bk-face.bk-face{display:flex;align-items:center;gap:14px;width:100%;max-width:440px;margin:0;padding:14px;overflow:hidden;text-align:start;}
+body:not(.view-staff) .bk-face-q{flex:none;width:clamp(132px,42vw,168px);line-height:0;}
+body:not(.view-staff) .bk-face-q :is(svg,canvas,.cu-qr-box){width:100%;height:auto;}
+body:not(.view-staff) .bk-face-n{min-width:0;flex:1;}
+body:not(.view-staff) #tab-register .bk-face .ticket-num{margin-top:4px;font-size:clamp(calc(40 * var(--fs-u)),14vw,calc(60 * var(--fs-u)));line-height:1;overflow-wrap:anywhere;}
+body:not(.view-staff) #tab-register .bk-face .ticket-num.bk-n-m{font-size:var(--fs-26);letter-spacing:-1px;}
+body:not(.view-staff) #tab-register .bk-face .ticket-num.bk-n-s{font-size:var(--fs-20);letter-spacing:0;line-height:1.2;}
+body:not(.view-staff) .bk-face .wl-loud{max-width:100%;margin-bottom:10px;}
+body:not(.view-staff) .bk-face .wl-loud::before{display:none;}
+@media(max-width:360px){body:not(.view-staff) #tab-register .bk-face .ticket-num:is(.bk-n-m,.bk-n-s){font-size:var(--fs-20);}body:not(.view-staff) .bk-two .cu-tk-dir svg{display:none;}}
+body:not(.view-staff) #tab-register .ticket-card>.tk-logo+.ticket-cols{margin-top:68px;}
+body:not(.view-staff) #tab-register .bk-more{justify-content:center;}
 body:not(.view-staff) .bk-ok-btns :is(.btn-primary,.btn-wallet,.wallet-slot){width:100%;}
 /* "Remind me" under the booked moment's buttons (R17, 2026-11-13), its Add to Home Screen steps, and Account's two switches (R16) */
 body:not(.view-staff) .bk-rm{display:grid;width:100%;max-width:380px;}
@@ -12283,6 +12315,22 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.tk-wl .
 /* A circuit night's waitlist says so in a solid band, its own collection time under it (the owner, 2026-11-03). */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc.tk-wl .wl-loud{width:fit-content;padding:7px 12px;border-radius:var(--r-pill);background:var(--night-amber);color:var(--night);font-weight:800;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc.tk-wl .wl-loud::before{background:currentColor;}
+/* A place still asked for (the owner's pick 37, 2026-12-25; _tkAsk): an outline on white in the ride's own colour, dark
+   text, the amber mark its one filled thing. It wears no theme (tk-th), so the paper ticket's inks hold. */
+body:not(.view-staff) :is(.ticket-card,.land-today).tk-out{--tk-edge:var(--tk-band,var(--k,var(--ev,var(--go))));}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out.tk-out,body:not(.view-staff) .land-today.tk-out.tk-out{background:var(--card);border:2px dashed var(--tk-edge);color:var(--ink);box-shadow:none;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .ticket-num{color:var(--ink);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out :is(.wl-loud,.mr-up-chip),body:not(.view-staff) .land-today.tk-out .land-today-k{width:fit-content;margin-bottom:2px;padding:5px 12px;border:0;border-radius:var(--r-pill);background:var(--night-amber);color:var(--night);font-size:var(--fs-13);font-weight:700;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .wl-loud::before{background:currentColor;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .wl-num-l{margin-top:12px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .ticket-cols::before{display:none;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .ticket-cols::after{display:none;}
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .ticket-num-block .ticket-num,html[dir="rtl"] body:not(.view-staff) .bk-face .ticket-num{text-align:right;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .tk-kmark{background:none;color:var(--tk-edge);box-shadow:inset 0 0 0 1.5px var(--tk-edge);}
+.ticket-card.tk-out .tk-logo-t100r{filter:invert(1);} /* its mark is drawn in white only */
+body:not(.view-staff) .land-today.tk-out .land-today-v{color:var(--ink-2);}
+body:not(.view-staff) .land-today.tk-out .land-today-n{color:var(--ink);}
+body:not(.view-staff) .land-today.tk-out .land-today-go{background:none;border-color:var(--line-2);color:var(--ink);}
 body:not(.view-staff) .wl-collect{margin-top:8px;font-size:var(--fs-15);font-weight:700;line-height:1.35;color:var(--amber);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th .wl-collect{color:var(--night-amber);}
 body:not(.view-staff) .cu-tr-row .wl-collect{margin-top:4px;font-size:var(--fs-13);}
@@ -19787,6 +19835,8 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns>.cu-tk-live{fl
 body:not(.view-staff) .tk-acts-list{display:grid;gap:10px;padding:4px 20px 20px;}
 body:not(.view-staff) .tk-acts-list .tk-act{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;font-size:var(--fs-15);font-weight:600;}
 body:not(.view-staff) .tk-acts-dlg .chrome-dt{overflow-wrap:anywhere;}
+body:not(.view-staff) .cal-on{display:inline-flex;align-items:center;gap:4px;color:var(--go);font-size:var(--fs-13);font-weight:600;}
+body:not(.view-staff) .cal-on[hidden]{display:none;}
 body:not(.view-staff) .kt-pick-list{display:grid;gap:10px;padding:4px 20px 20px;max-height:70vh;overflow:auto;}
 body:not(.view-staff) .kt-tk-pick .kt-pick-open{width:100%;min-height:48px;}
 /* 4: the chat's corner button never rests on a ticket's last button: the page keeps room under it */
