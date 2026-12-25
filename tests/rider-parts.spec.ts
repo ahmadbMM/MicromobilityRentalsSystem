@@ -145,8 +145,9 @@ test.describe('@customer:parts the rider parts', () => {
     await expect(details(page)).toHaveCount(0);
     expect(await page.evaluate('!!S._info')).toBe(false);
     mode = 'hold';
+    const before = asked.length;
     await page.locator('.osd-hero-w .hx-i').click();
-    await page.waitForTimeout(150);
+    await expect.poll(() => asked.slice(before)).toContain('/rider-parts/info.js'); // on its way, not here yet
     await expect(details(page)).toHaveCount(0);
     release();
     await expect(details(page).locator('#ev-info-title')).toBeVisible();
@@ -154,13 +155,14 @@ test.describe('@customer:parts the rider parts', () => {
 
   test('a new badge whose pop-up cannot come is not marked seen; it opens once the part is here, with what the badge means', async ({ page }) => {
     await onDemand(page);
-    let fail = true;
-    await page.route('**/rider-parts/badges.js*', async (route) => { if (fail) await route.abort(); else await route.continue(); });
+    let fail = true, tries = 0;
+    await page.route('**/rider-parts/badges.js*', async (route) => { tries++; if (fail) await route.abort(); else await route.continue(); });
     await home(page, { 'rpc:customer_my_badges': [GIVEN] });
     await page.evaluate(`goCustomer('account')`);
     await page.waitForFunction(`S._bdgMine&&S._bdgMine.ok`);
+    const before = tries;
     await page.evaluate('_bdgCelebrate()');
-    await page.waitForTimeout(200);
+    await expect.poll(() => tries).toBeGreaterThan(before);
     await expect(page.locator('#badge-pop')).toHaveCount(0);
     expect(await page.evaluate(`localStorage.getItem('cq_bdg_seen_c1')`)).toBeNull();
     expect(await page.evaluate(`_bdgAbout({system:true,slug:'spirit'})`)).toBe(''); // never the bare key

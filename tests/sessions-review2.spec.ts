@@ -73,7 +73,7 @@ test.describe('@staff:sessions the Sessions section, second round', () => {
     // the words, then the link: it is the only link, so the first (the user, 2026-11-18: the booking link is the first link, not the top line)
     await expect(dlg.locator('#n6r-ann-en')).toHaveValue(/^Night ride is open for booking: [^\n]*Book here: \S+\?ev=jcc&session=2099-03-03$/);
     // the Arabic text names the Arabic title
-    await expect(dlg.locator('#n6r-ann-ar')).toHaveValue(/^الحجز مفتوح الآن في ركوب ليلي[^\n]*احجز من هنا: \S+\?ev=jcc&session=2099-03-03$/);
+    await expect(dlg.locator('#n6r-ann-ar')).toHaveValue(/^الحجز مفتوح الآن في ركوب ليلي[^\n]*الحجز من هنا: \S+\?ev=jcc&session=2099-03-03$/);
     await expect(dlg.locator('#n6r-ann-link')).toHaveValue(/\?ev=jcc&session=2099-03-03$/);
     // a newer community kind (yoga, Wednesday ride...) opens its session too, not the bare home page (bug hunt 2026-12-09)
     expect(await page.evaluate(`[_n6rBookLink({id:'y1',event_kind:'community',ride_kind:'yoga'}),_n6rBookLink({id:'w1',event_kind:'community',ride_kind:'wed'}),_n6rBookLink({id:'t1',event_kind:'community',ride_kind:'testride'})]`))
