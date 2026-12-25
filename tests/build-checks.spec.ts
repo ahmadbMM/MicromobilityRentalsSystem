@@ -54,7 +54,10 @@ const page = (script: string, markup = '') =>
 test.describe('@build build checks', () => {
   test('no top-level function is declared twice: the later one would silently stand in for the first', () => {
     const seen = new Set<string>(), twice: string[] = [];
-    for (const m of read('app.src.html').matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)/gm)) (seen.has(m[1]) ? twice.push(m[1]) : seen.add(m[1]));
+    for (const m of read('app.src.html').matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)/gm)) {
+      if (seen.has(m[1])) twice.push(m[1]);
+      seen.add(m[1]);
+    }
     expect(seen.size).toBeGreaterThan(5000);
     expect(twice).toEqual([]);
   });
