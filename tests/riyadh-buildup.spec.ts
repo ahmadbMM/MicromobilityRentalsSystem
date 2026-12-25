@@ -432,6 +432,14 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     const medal = await page.evaluate(`_bdgMedal('rm10k','orange')`);
     expect(medal).toContain('bdg-race');
     expect(medal).toContain('>10K<');
+    // the finisher stamp (the user's pick, 2026-12-25): the race's name round the ring, no ribbon, its own path id each time
+    expect(medal).toContain('bdg-stamp');
+    expect(medal).toContain('RIYADH MARATHON BUILD UP RACE');
+    expect(medal).toContain('>FINISHER<');
+    expect(medal).not.toContain('linearGradient');
+    const ids = await page.evaluate(`[_bdgMedal('rm10k','orange'),_bdgMedal('rm10k','orange')].map(s=>(s.match(/textPath href="#([^"]+)"/)||[])[1])`) as string[];
+    expect(ids[0]).toBeTruthy();
+    expect(ids[0]).not.toBe(ids[1]);
     expect(await page.evaluate(`t('bdgRmBuildup')+' / '+t('bdgRmBuildupD')`)).toBe('Build Up 10K / Finish the Riyadh Marathon Build Up Race.');
   });
 
