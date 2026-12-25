@@ -211,6 +211,8 @@ test.describe('@build the collection-area TV page', () => {
     expect(await page.evaluate(`localStorage.getItem('mm_tv_token')`)).toBe('tok-0123456789abcdef0123456789');
     // paired: the Hybrid & Mountain area
     await expect(page.locator('.tv-area-en')).toHaveText('Hybrid & Mountain bikes', { timeout: 10000 });
+    // neither name of the area is cut (2026-12-25), nor the line that says the order
+    expect(await page.evaluate(`[...document.querySelectorAll('.tv-area-en,.tv-area-ar,.tv-sub')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className)`)).toEqual([]);
     const card = (n: number) => page.locator('.tv-row').filter({ hasText: `#${n}` });
     await expect(page.locator('.tv-row')).toHaveCount(3);
     await expect(card(1)).toContainText('Sara1 of 2');

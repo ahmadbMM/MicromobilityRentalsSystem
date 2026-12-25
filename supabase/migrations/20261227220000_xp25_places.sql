@@ -12,12 +12,14 @@
 --     Wallet passes, the calendar and the messages need no change. When staff correct the place, the coming sessions that name it
 --     follow (_places_to_sessions). A circuit night keeps none of these (its place is the circuit), and stays so.
 --  4. _sess_news_state and _sess_news_diff (20261227145000) are patched in place where they exist: naming the place of a session
---     that already meets there is not a change of place, and a circuit night that names the circuit is not one either.
+--     that already meets there is not a change of place, and a circuit night that names the circuit is not one either. A place from
+--     the list given to a session that named none is not a change (a kind's tick in Settings gives it to every coming session of that
+--     kind at once), and a ride whose meeting point is held back keeps its place out of the news.
 --  5. Two rows: the circuit booth (its pin has been in the app's code) and the Saturday ride's meeting point (the pin of the latest
 --     Saturday ride, else the link in the app's code). No photo, no parking, no ticks: the team enters those.
 --
 -- Changes no booking and no session row. Runs twice without harm.
--- Roll back: drop function session_places(text, text); drop table places; the app then opens the map at once, as before.
+-- Rollback: supabase/rollbacks/20261227220000_xp25_places.sql. Check (read only): supabase/checks/xp25-places.sql
 
 begin;
 set local lock_timeout = '5s';
@@ -147,6 +149,11 @@ grant execute on function public.session_places(text, text) to anon, authenticat
 do $patch$
 declare
   d text; n int;
+  o0 text := $o$  if coalesce(j ->> '_pl', '') <> '' and to_regclass('public.places') is not null then$o$;
+  r0 text := $o$  if coalesce(j ->> '_pl', '') <> '' and not (nm is null and pin is null and coalesce(s.reveal_at > now(), false)) and to_regclass('public.places') is not null then$o$;
+  o4 text := $o$  return jsonb_build_object('date', left(s.session_date, 10),$o$;
+  r4 text := $o$  /* pl: the place is one of the list */
+  return case when coalesce(j ->> '_pl', 'jcc') <> 'jcc' then '{"pl":true}'::jsonb else '{}'::jsonb end || jsonb_build_object('date', left(s.session_date, 10),$o$;
   o1 text := $o$      if pl.name is not null then
         nm := pl.name;$o$;
   r1 text := $o$      if pl.name is not null and nm is null and pin is null and j ->> '_pl' <> 'jcc' then
@@ -162,20 +169,24 @@ declare
   pm := _pin_moved(p_was ->> 'pin', p_now ->> 'pin');
   /* the same point under a first or another name has not moved; a link and coordinates cannot be compared, so there another name counts */
   if nm and not pm and p_was ->> 'pin' is not null and p_now ->> 'pin' is not null
-     and (p_was ->> 'place' is null or (p_was ->> 'pin' ~ '^https?:') = (p_now ->> 'pin' ~ '^https?:')) then nm := false; end if;$o$;
+     and (p_was ->> 'place' is null or (p_was ->> 'pin' ~ '^https?:') = (p_now ->> 'pin' ~ '^https?:')) then nm := false; end if;
+  /* a place of the list given to a session that named none: told on the ticket, not a change */
+  if p_now ? 'pl' and p_was ->> 'place' is null and p_was ->> 'pin' is null then nm := false; pm := false; end if;$o$;
 begin
   if to_regprocedure('public._sess_news_state(sessions)') is null or to_regprocedure('public._sess_news_diff(jsonb,jsonb)') is null then
     raise notice 'the news of a changed ride is not here: nothing to patch';
     return;
   end if;
   d := pg_get_functiondef('public._sess_news_state(sessions)'::regprocedure);
-  if position(r1 in d) > 0 and position(r2 in d) > 0 then raise notice '_sess_news_state: already patched';
+  if position(r0 in d) > 0 and position(r1 in d) > 0 and position(r2 in d) > 0 and position(r4 in d) > 0 then raise notice '_sess_news_state: already patched';
   else
     n := (length(d) - length(replace(d, o1, ''))) / length(o1);
     if n <> 1 then raise exception '_sess_news_state: the place is read % times, not once', n; end if;
     n := (length(d) - length(replace(d, o2, ''))) / length(o2);
     if n <> 1 then raise exception '_sess_news_state: the location is read % times, not once', n; end if;
-    execute replace(replace(d, o1, r1), o2, r2);
+    n := (length(d) - length(replace(d, o0, ''))) / length(o0) + 10 * ((length(d) - length(replace(d, o4, ''))) / length(o4));
+    if n <> 11 then raise exception '_sess_news_state: its place or its answer is not there once (%)', n; end if;
+    execute replace(replace(replace(replace(d, o0, r0), o1, r1), o2, r2), o4, r4);
   end if;
   d := pg_get_functiondef('public._sess_news_diff(jsonb,jsonb)'::regprocedure);
   if position(r3 in d) > 0 then raise notice '_sess_news_diff: already patched';

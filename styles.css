@@ -11154,6 +11154,12 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-when-d{font-w
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-when-p{font-size:var(--fs-13);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when :is(.tk-seg,.tk-collect){white-space:nowrap;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-sep{opacity:.55;}
+/* the dot before the collection time is cut away where that time goes to a line of its own */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-when-p:has(>.tk-cw){overflow-x:clip;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-venue:has(+.tk-cw){margin-inline-end:13px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw{display:inline-flex;align-items:baseline;margin-inline-start:-13px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw .tk-sep{flex:none;width:13px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw .tk-collect{min-width:0;white-space:normal;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .tk-when{border-bottom-color:var(--night-line);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .tk-when .tk-when-d{color:var(--night-ink);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.wl-open .tk-when{padding-top:2px;}
@@ -11163,6 +11169,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-qr-big :is(svg,canvas)
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-qr-big .qr-lazy{width:224px;height:224px;}
 /* the reference half (the route, the add-ons) behind one Details row; the total stays in view */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-more{margin:8px 0 0;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tr-row:has(+.tk-more){border-bottom:0;} /* Details draws the line */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-more-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:0;padding:0;border:0;border-top:1px solid var(--line);background:transparent;font:inherit;font-size:var(--fs-15);font-weight:600;color:var(--ink);cursor:pointer;text-align:start;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-more-btn:focus-visible{outline:2px solid var(--go);outline-offset:2px;border-radius:var(--r-ctl);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-more-ic{flex:none;width:18px;height:18px;transition:transform .22s var(--ease-calm);}

@@ -5725,6 +5725,7 @@
   "plTicks": "Ce qu’on y trouve",
   "plSess": "Prochaines séances ici",
   "plKindN": "{0} sur {1}",
+  "plKept": "{0} séances gardent leur propre lieu ou point de rendez-vous, ou ne l’annoncent pas encore.",
   "plSessN": "Prochaines séances : {0}",
   "plNoPhoto": "Sans photo",
   "plNoPark": "Sans repère de parking",

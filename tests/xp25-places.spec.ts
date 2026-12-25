@@ -129,14 +129,39 @@ test.describe('@customer:bookings the place behind Directions', () => {
     expect(await page.evaluate(`(S.places||[]).length`)).toBe(0);
   });
 
-  test('a meeting point still held back names no place anywhere', async ({ page }) => {
+  for (const until of ['a time ahead', 'staff show it']) test('a meeting point held back until ' + until + ' names no place anywhere', async ({ page }) => {
     const s = swim('sw-h', 6, null, { _pl: 'yard' });
-    await rider(page, [{ ...s, reveal_at: new Date(Date.now() + 864e5).toISOString() }], { queue_entries: [bk(s)] }, { ready: 'allSessions().length>0' });
+    await rider(page, [{ ...s, reveal_at: until === 'staff show it' ? 'infinity' : new Date(Date.now() + 864e5).toISOString() }], { queue_entries: [bk(s)] }, { ready: 'allSessions().length>0' });
     await page.evaluate(`S.places=${JSON.stringify([RICH])};goCustomer('myrides')`);
     expect(await page.evaluate(`_placeOf(allSessions()[0])`)).toBeNull();
     await page.evaluate(`showSessInfo('sw-h')`);
     await expect(page.locator('.ev-info-map')).toHaveCount(0);
     await expect(page.getByText('North Yard')).toHaveCount(0);
+  });
+
+  test('the ticket: one line above Details, and no dot left alone where the collection time wraps', async ({ page }) => {
+    const s = night();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await rider(page, [s], { queue_entries: [bk(s)] });
+    await page.evaluate(`goCustomer('myrides')`);
+    const card = page.locator('#tab-myrides .ticket-card').first();
+    await expect(card.locator('.tk-more')).toHaveCount(1);
+    expect(await card.evaluate((c) => getComputedStyle(c.querySelector('.cu-tr-row:has(+.tk-more)')!).borderBottomWidth)).toBe('0px');
+    const g = await card.evaluate((c) => {
+      const b = (q: string) => c.querySelector(q)!.getBoundingClientRect(), line = c.querySelector('.tk-when-p')!;
+      return { line: b('.tk-when-p').left, venue: b('.tk-venue'), dot: b('.tk-cw .tk-sep'), time: b('.tk-collect'), clip: getComputedStyle(line).overflowX };
+    });
+    expect(g.time.top).toBeGreaterThan(g.venue.top + 5); // on a line of its own at this width
+    expect(Math.abs(g.time.left - g.line)).toBeLessThan(1.5); // under the place's name
+    expect(g.dot.right).toBeLessThanOrEqual(g.line + 0.5); // the dot is outside the line, where it is cut away
+    expect(g.clip).toBe('clip');
+    // the longer languages on a narrow phone: the time goes on to a second line, it is not cut
+    await page.setViewportSize({ width: 320, height: 640 });
+    const cut = await card.evaluate((c) => {
+      const t = c.querySelector('.tk-collect bdi')!; t.textContent = 'Retirada das bicicletas a partir das 8:15 PM';
+      return t.getBoundingClientRect().right - c.querySelector('.tk-when-p')!.getBoundingClientRect().right;
+    });
+    expect(cut).toBeLessThanOrEqual(0.5);
   });
 
   test('signing out takes the places and the photo off the phone', async ({ page }) => {
@@ -273,6 +298,51 @@ test.describe('@staff:settings the list of places', () => {
     await expect.poll(() => rows.length).toBeGreaterThan(0);
     expect(rows[0]).toMatchObject({ meet_name: 'North Yard', meet_name_ar: 'الساحة الشمالية', meet_lat: 21.6, meet_lng: 39.1, meet_url: 'https://maps.example.test/yard' });
     expect(JSON.parse(String(rows[0].bike_slots))).toMatchObject({ _pl: 'yard', _pt: ['nophoto'] });
+  });
+
+  test('a kind given to a place leaves other places, typed points and points held back as they are, and says how many', async ({ page }) => {
+    const list = [swim('k-none', 4, null), swim('k-same', 5, null), swim('k-other', 6, null, { _pl: 'pool' }), swim('k-typed', 7, null), swim('k-held', 8, null)] as Record<string, unknown>[];
+    Object.assign(list[1], { meet_url: PLAIN.url }); Object.assign(list[3], { meet_url: 'https://maps.example.test/gate', meet_name: 'Gate 3' }); Object.assign(list[4], { reveal_at: 'infinity' });
+    await staff(page, { sessions: list, places: [PLAIN, { ...PLAIN, id: 'pool', name: 'Pool B', url: 'https://maps.example.test/pool', lat: 21.9 }] });
+    const ids: string[] = [];
+    page.on('request', (r) => { if (r.method() === 'PATCH' && /\/rest\/v1\/sessions\?/.test(r.url())) ids.push(new URL(r.url()).searchParams.get('id')!.replace('eq.', '')); });
+    await page.route(/\/rest\/v1\/places\?.*id=eq/, (r) => (r.request().method() === 'PATCH' ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([PLAIN]) }) : r.fallback()));
+    await page.evaluate(`setStaffTab('settings');setSettingsView('places')`);
+    await page.locator('[data-pl="yard"]').click();
+    await page.locator('[data-pl-kind="swim"]').check();
+    await page.locator('#pl-save').click();
+    await expect(page.locator('.pl-ed')).toHaveCount(0);
+    expect(ids.sort()).toEqual(['k-none', 'k-same']);
+    await expect(page.getByText('3 sessions keep the place or meeting point they already have')).toBeVisible();
+  });
+
+  test('a place added on another device is read before the form decides; one taken off leaves its meeting point', async ({ page }) => {
+    const s = night({ meet_name: 'New Yard', meet_url: 'https://maps.example.test/new' }, { _pl: 'newer' });
+    await staff(page, { sessions: [s] });
+    let more = false;
+    await page.route(/\/rest\/v1\/places\?/, (r) => (r.request().method() === 'GET' ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(more ? [PLAIN, { ...PLAIN, id: 'newer', name: 'New Yard', url: 'https://maps.example.test/new', lat: null, lng: null }] : [PLAIN]) }) : r.fallback()));
+    await page.evaluate(`_plStaffLoad()`);
+    await page.waitForFunction(`S._plSt==='ok'`);
+    more = true;
+    const rows = sent(page, 'sessions', 'PATCH');
+    await page.evaluate(`setStaffTab('sessions');startEditSession('${s.id}')`);
+    await expect(page.locator('#es-place option:checked')).toHaveText('New Yard');
+    await page.evaluate(`_saveSessionEdit()`);
+    await expect.poll(() => rows.length).toBe(1);
+    expect(JSON.parse(String(rows[0].bike_slots))._pl).toBe('newer');
+    more = false; // removed from the list since
+    await page.evaluate(`S._plSt='';S._plMiss='';S.places=null;startEditSession('${s.id}')`);
+    await expect(page.locator('#es-place')).toHaveValue('');
+    await expect.poll(() => page.evaluate(`S._plSt==='ok'&&S.editSessPlace`)).toBe('');
+    await page.evaluate(`_saveSessionEdit()`);
+    await expect.poll(() => rows.length).toBe(2);
+    expect('meet_name' in rows[1] || 'meet_url' in rows[1]).toBe(false);
+  });
+
+  test('a template takes no confirmation along: a woman coach does not become a man coach', async ({ page }) => {
+    await staff(page);
+    await page.evaluate(`S.staffOptions.session_templates=[{id:'t1',label:'Men',form:{newSessEvent:'swim',newSessGender:'male'}}];setStaffTab('sessions');S.showAddSession=true;S.newSessEvent='swim';S.newSessGender='female';S.newSessPt=['coach','closed'];_nsTplApply('t1')`);
+    expect(await page.evaluate(`[S.newSessGender,S.newSessPt.length]`)).toEqual(['male', 0]);
   });
 
   test('a database without the list: no field on the form, the pasted link as before', async ({ page }) => {
