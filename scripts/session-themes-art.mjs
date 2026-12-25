@@ -40,18 +40,29 @@ const ART = {
   defe(){ return `<defs><pattern id='k' width='14' height='13' patternUnits='userSpaceOnUse'><path d='M1.5 2l5.5 8 5.5-8' fill='none' stroke='#A22B63' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></pattern></defs><rect width='360' height='72' fill='#FBEAF2'/><rect width='360' height='72' fill='url(#k)' opacity='.3'/><rect y='13' width='360' height='13' fill='url(#k)'/><rect y='52' width='360' height='13' fill='url(#k)'/>`; },
   ktri(){ let s='',x=196;for(const c of['#1565B4','#16A34A','#F59E0B']){s+=`<path d='M${x+33} 0h28L${x+28} 72H${x}z' fill='${c}'/>`;x+=36}return bg('#F8FAFC','#EEF2F7')+s; },
   jcc(){ return bg('#0B1B3F','#13295C')+`<g transform='translate(52 68) rotate(-90) scale(1.62)' fill='none' stroke-linejoin='round'><path d='${TRACK}' stroke='#60A5FA' stroke-opacity='.35' stroke-width='5'/><path d='${TRACK}' stroke='#fff' stroke-width='1.5'/><circle cx='12.9' cy='71.4' r='2.4' fill='#FACC15'/></g>`; },
-  // The Riyadh Marathon Build Up Race in Jeddah (2026-12-24): the heat of the race's poster, red into its orange into yellow,
-  // blurred by the runners going by, and the 10 km route along the water as a white line from its start. The route keeps to
-  // the band's upper half and short of its far corner: the name (a long one) sits under it and the card's tick beside it.
+  // The Riyadh Marathon Build Up Race in Jeddah (2026-12-24): the runners going by, blurred. The heat of the race's poster under
+  // them is a gradient of its own (HEAT) and the course over them never turns round for Arabic (COURSE), so neither is in here.
   rmb(){ const r=rng('rm10k'); let a='',b='';
     for(let i=0;i<9;i++)a+=`M${f(96+r()*150)} ${f(5+r()*62)}h${f(26+r()*84)}`;
     for(let i=0;i<7;i++)b+=`M${f(60+r()*200)} ${f(5+r()*62)}h${f(18+r()*60)}`;
-    const loop='M204 40C226 44 250 35 274 38S312 41 318 30S304 15 282 17S238 22 220 16S197 15 196 27S198 39 204 40Z';
-    return `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#B3200F'/><stop offset='.52' stop-color='#FF5E00'/><stop offset='1' stop-color='#FFB81C'/></linearGradient></defs><rect width='360' height='72' fill='url(#g)'/><g fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='${a}' stroke='#33312F' stroke-opacity='.3' stroke-width='5'/><path d='${b}' stroke='#fff' stroke-opacity='.34' stroke-width='1.6'/><path d='${loop}' stroke='#fff' stroke-opacity='.3' stroke-width='7'/><path d='${loop}' stroke='#fff' stroke-width='2.2'/></g><circle cx='204' cy='40' r='4.2' fill='#33312F' stroke='#fff' stroke-width='1.6'/>`; },
+    return `<g fill='none' stroke-linecap='round'><path d='${a}' stroke='#33312F' stroke-opacity='.22' stroke-width='5'/><path d='${b}' stroke='#fff' stroke-opacity='.28' stroke-width='1.6'/></g>`; },
   race(){ const w=(y,a,ph)=>{let d=`M0 ${y}`;for(let x=0;x<360;x+=60)d+=`q15 ${-a} 30 0t30 0`;return d};
     return bg('#02162D','#05274F')+`<g fill='none' stroke='#00FFCA'><path d='${w(22,5)}' stroke-opacity='.3'/><path d='${w(34,7)}' stroke-opacity='.5'/><path d='${w(46,9)}' stroke-opacity='.75' stroke-width='1.4'/><path d='${w(58,11)}' stroke='#00FFFF' stroke-width='1.8'/></g><path d='M296 0h40l-30 72h-40z' fill='#00FFCA' opacity='.9'/>`; },
 };
-const enc = (svg) => `url("data:image/svg+xml,${(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 72' preserveAspectRatio='xMaxYMid slice'>`+svg+'</svg>').replace(/%/g,'%25').replace(/#/g,'%23').replace(/</g,'%3C').replace(/>/g,'%3E').replace(/"/g,"'")}") center/cover no-repeat`;
+const uri = (svg) => `url("data:image/svg+xml,${svg.replace(/%/g,'%25').replace(/#/g,'%23').replace(/</g,'%3C').replace(/>/g,'%3E').replace(/"/g,"'")}")`;
+const enc = (svg) => uri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 72' preserveAspectRatio='xMaxYMid slice'>`+svg+'</svg>')+' center/cover no-repeat';
+// The Build Up Race's course (the user, 2026-12-25: "put the exact route of the race instead of a random route"): the middle of
+// the line on the organisers' own map ("Know your route!", instagram.com/saudi_sfa/p/DhTJFJcCmH_, 23 Dec 2026), read off the
+// 3240 x 4050 picture, in steps of four of its pixels (7.4 m), north up. Laid over OpenStreetMap it keeps to Prince Faisal Bin
+// Fahd Street and Prince Khaled Al-Faisal Road within about 2 m and measures 10.3 km. From the start: down the street, round
+// by the mall, the link to the promenade and its southern end, up the water side, its northern end, down the inner road to the
+// link again, and home by the street to the finish, a few steps north of the start. White on a dark edge, as the map draws it.
+// --rt-rmb lies along a band (north to the left), --rt-rmb-n stands north up; both show the whole course, never cut.
+const COURSE = { d: 'M76 138l-2 54 1 14 26 101 8 41-9 1 4-12-26 5 0 6 10 44 1 11-11-12-27-21-10-10-9-16-6-18-2-11-1-9 2-9 8-18 0-4-4-11-8-6-1-5 0-12 2-5 1-7 1-3 4-3 0-2 0-10-3-11-2-5-8-11-2-5-2-13 0-16-1-6-5-8-4-14-1-15 3-14 2-1 8 0 2-3 2-13 3-7 4-11 0-6-1-9-9-18-1-5 1-6 4-5 5-5 6-3 2 0 1-1 2 19 2 48-1 12-4 29 1 30-4 20 1 4 3 6 1 4 0 14 7 37 12 29 5 17 12 23 2 11 1 15 4 20 2 4', w: 109, h: 403, start: [76, 138], finish: [78, 129] };
+const course = (up) => { const {d,w,h,start:[sx,sy],finish:[fx,fy]}=COURSE,p=9;
+  const g=`<path d='${d}' stroke='#33312F' stroke-opacity='.6' stroke-width='11'/><path d='${d}' stroke='#fff' stroke-width='5.6'/><circle cx='${fx}' cy='${fy}' r='6' fill='#fff' stroke='#33312F' stroke-opacity='.6' stroke-width='2.4'/><circle cx='${sx}' cy='${sy}' r='5.6' fill='#33312F' stroke='#fff' stroke-width='3'/>`;
+  return uri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${-p} ${-p} ${(up?w:h)+2*p} ${(up?h:w)+2*p}'><g${up?'':` transform='translate(0 ${w})rotate(-90)'`} fill='none' stroke-linecap='round' stroke-linejoin='round'>${g}</g></svg>`); };
+const HEAT = (deg) => `linear-gradient(${deg}deg,#B3200F,#FF5E00 52%,#FFB81C)`;
 const dots=(c,r,w,base)=>`radial-gradient(circle,${c} 0 ${r}px,transparent ${r+.5}px) 0 0/${w}px 7px,${base}`;
 // token name, ev class, accent, tint, motif
 const K = [
@@ -82,10 +93,12 @@ for(const [n,cls,k,tint,motif] of K){
   if(k){const kk=darken(k,'#FFFFFF'),ink=darken(kk,tint);tok+=`  --k-${n}:${kk}; --k-${n}-tint:${tint}; --k-${n}-ink:${ink};\n`}
   const a=enc(ART[n]());sizes.push(n+':'+a.length);
   arts+=`  --art2-${n}:${a};\n  --motif2-${n}:${motif};\n`;
+  if(n==='rmb')arts+=`  --rt-rmb:${course(false)};\n  --rt-rmb-n:${course(true)};\n`;
   const [kb,ko,st]=ON[n];
-  maps+=`body:not(.view-staff) .ev-${cls}{--k:var(--k-${n});--k-tint:var(--k-${n}-tint);--k-ink:var(--k-${n}-ink);--k-art:var(--art2-${n});--k-motif:var(--motif2-${n});--kb:${kb};--ko:${ko};${st==='it'?'--k-lean:-9deg;':''}}\n`;
+  maps+=`body:not(.view-staff) .ev-${cls}{--k:var(--k-${n});--k-tint:var(--k-${n}-tint);--k-ink:var(--k-${n}-ink);--k-art:var(--art2-${n})${n==='rmb'?',var(--bu-heat)':''};--k-motif:var(--motif2-${n});--kb:${kb};--ko:${ko};${st==='it'?'--k-lean:-9deg;':''}}\n`;
+  if(n==='rmb')for(const [at,side,deg] of [['','right',90],['html[dir="rtl"] ','left',270]])maps+=`${at}body:not(.view-staff) .ev-rm10k{--bu-side:${side};--bu-turn:${deg}deg;--bu-heat:${HEAT(deg)};}\n`;
 }
 writeFileSync('tok.css',tok);writeFileSync('arts.css',arts);writeFileSync('maps.css',maps);
-const prev=`<!DOCTYPE html><meta charset=utf8><style>body{font:13px sans-serif;background:#ddd;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}:root{\n${tok}${arts}}div{background:#fff;border-radius:12px;overflow:hidden}i{display:block;height:72px}b{display:block;height:7px}</style>`+K.map(([n])=>`<div><i style="background:var(--art2-${n})"></i><p style="margin:6px 10px;color:var(--k-${n},#000)">${n}</p><b style="background:var(--motif2-${n})"></b></div>`).join('');
+const prev=`<!DOCTYPE html><meta charset=utf8><style>body{font:13px sans-serif;background:#ddd;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}:root{\n${tok}${arts}}div{background:#fff;border-radius:12px;overflow:hidden}i{display:block;height:72px}b{display:block;height:7px}</style>`+K.map(([n])=>`<div><i style="background:${n==='rmb'?`var(--rt-rmb) right 12px center/auto 62% no-repeat,var(--art2-rmb),${HEAT(90)}`:`var(--art2-${n})`}"></i><p style="margin:6px 10px;color:var(--k-${n},#000)">${n}</p><b style="background:var(--motif2-${n})"></b></div>`).join('');
 if (process.argv[3]) writeFileSync(process.argv[3], prev);
 console.log(sizes.join(' '),'total',arts.length);console.log(tok);

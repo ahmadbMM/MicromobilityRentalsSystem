@@ -2527,7 +2527,7 @@ MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_K
   bookings (a member under 17 is told on the tap, `_runAgeModal`); otherwise the date's state in a word (`_featStHtml`, the For
   you card's too: Booked, On the waitlist, Fully booked, when it opens; Few spots left beside Book), white on the red, never a
   filled pill. The booking window rides in the boot's settings read (`_bizPubBoot`), so the home knows it from the first view.
-  The round "i" (`.hx-i`) opens Details (the race pack, the way to register). The website has the same card on its Home and on
+  The round "i" (`.hx-i`) opens Details (the bib and the kit, the way to register). The website has the same card on its Home and on
   its Experiences home (`components/rm10k/BuildUpHome.tsx`).
 - On the runs' machinery through `_isRun(s)` (runher | defe5k | rm10k) and, with the Defe run, `_runAll(s)`: the runner step
   shows every detail filled in, one distance (`_runFixedKm`: 10, `BU_KM`; `_runKmOk` takes 10; the database sets run_km 10).
@@ -2542,12 +2542,19 @@ MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_K
   same for every kind) and lets a No through this visit's pop-up (`S._rrLater`); from the next visit the Defe run's pop-up
   asks until Yes (`_isRaceRegSess` takes the kind; `renderRaceGate` and `_defeRegHtml` say it in the race's words,
   `_buRegNoHtml`). Staff: the Bookings "Registered for the race" column and report column `rr`, as the Defe run's.
-- **The race pack** (`_buKitHtml`: `buKitTxt` with a Map link to `BU_MAP_URL`, and `buRaceTxt`): on the runner step, the
-  ticket, and Details (`_infoFacts`: Distance, Kit collection, Race, Race registration). The date and the hours are the
-  kind's words, as the Defe run's: a later race needs them changed.
-- **Look** (the race's own: its orange and charcoal, the heat of its poster): tokens `--k-rmb*`, the drawing `--art2-rmb`
-  (red into orange into yellow, the runners' blur, the route as a white line; `scripts/session-themes-art.mjs` `rmb`),
-  `.ev-rm10k`, the band on its list row, `body.bu-skin` from the runner step on and on the booked page (`_syncBuTheme`,
+- **Bib and kit collection** (the user, 2026-12-25: "in the build up race booking card add bib collection point and time";
+  the organisers say "race kit", and the bib comes in it): `_buBibHtml` says what (`buKitLabel`), when, with Today on the day
+  itself, and where, from `buKitTxt` ("place · date · hours" in every language, the three parts `_buKitParts` splits). On the
+  ticket and the runner step in `_buKitHtml` with a Map link to `BU_MAP_URL` and `buRaceTxt` (no Map on staff's Booking card,
+  a picture), on the home's booking card (`.land-today-bib`) until it closes (`BU_KIT_END`), and in Details (`_infoFacts`:
+  Distance, Bib and kit collection, Race, Race registration). `ann_rm10k` says it under a heading of its own. The date and the
+  hours are the kind's words, as the Defe run's: a later race needs them and `BU_KIT_DAY` / `BU_KIT_END` changed.
+- **Look** (the race's own: its orange and charcoal, the heat of its poster): tokens `--k-rmb*`, the runners' blur `--art2-rmb`
+  over the heat (`--bu-heat`, red into orange into yellow) and, over a veil, **the race's real course** (the user, 2026-12-25:
+  "put the exact route of the race instead of a random route"): traced from the organisers' map, `COURSE` in
+  `scripts/session-themes-art.mjs`, written as `--rt-rmb` (along a band, north to the left) and `--rt-rmb-n` (north up, on the
+  home's card at a phone's width). It is shown whole and never turned round for Arabic: `--bu-side` / `--bu-turn` turn the heat
+  and the veils instead. `.ev-rm10k`, the band on its list row (taller, the name under the course), `body.bu-skin` from the runner step on and on the booked page (`_syncBuTheme`,
   `_buHeadHtml`), ticket `th-rm10k` with MicroMobility's mark (the organiser's logos are not used: none were given), the
   pop-up `bu-gate`. styles.css "RIYADH MARATHON BUILD UP RACE". Staff: mark `run`, short name `snBu`, the new-session
   picker (meet 05:30, start 06:00, 200 places, the race's map link), `wk_rm10k` / `ann_rm10k` (EN, AR).
@@ -4042,7 +4049,7 @@ related to the session itself"; the Friday Ride "a fast speedsters theme ... the
   kinds that draw one; Arena, Event and Test ride have none (kept / not picked).
 - **The drawings are built by `node scripts/session-themes-art.mjs app.src.html [preview.html]`**, which writes tok.css,
   arts.css and maps.css to the folder it runs in; paste them over the three blocks. No drawing holds a word (Arabic turns
-  `.k-art` round) except the workshop's T100, which a rule keeps unturned. The circuit's is `JCC_TRACK` laid on its side.
+  `.k-art` round) except the workshop's T100, which a rule keeps unturned, as it does the Build Up Race's course, a real one. The circuit's is `JCC_TRACK` laid on its side.
 - **Colours that moved**: the Friday Ride is its tag's coral `#C2410C` (`--ev`, `--tk-band`), the Wednesday ride the night
   blue `#1F5FA8`; neither wears the Saturday look now. The T100 prep workshop went from that coral to teal `#0F766E`, and
   yoga from clay to plum `#7E3F98` (the `--yg-*` set, yoga-mark.svg). Victory Lap keeps Fitness Empire's black, white
