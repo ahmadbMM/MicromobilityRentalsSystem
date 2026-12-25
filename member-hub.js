@@ -151,8 +151,9 @@ function _hubAged(d) {
 // (bug hunt 2026-12-22 mod4-5): a Retry could never work with it.
 function _hubDenied(c, d) {
   if (!d || d.ok !== false || d.error !== 'denied') return false;
+  const now = _hCust();
+  if (now && now.id === c.id && typeof _gateSignedOut === 'function' && _gateSignedOut(c.session_token) === false) return false; // the refused token was an old one of a sign-in still held: a Retry works
   S._hub = null; try { localStorage.removeItem(_HUB_KEY + c.id); } catch (_) {}
-  const now = _hCust(); if (now && now.id === c.id && typeof _gateSignedOut === 'function') _gateSignedOut();
   return true;
 }
 function _hubSave(c, d) { try { localStorage.setItem(_HUB_KEY + c.id, JSON.stringify({ at: Date.now(), d: { ...d, awarded: [] } })); } catch (_) {} }

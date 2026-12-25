@@ -51,6 +51,23 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
     await expect(row(page).getByRole('button', { name: 'Take payment' })).toHaveCount(0);
   });
 
+  test('an estimate the visitor sent is not offered as the price paid (full review 2026-12-22, sql07-2)', async ({ page }) => {
+    // the form's page works the estimate out and sends it with the request: any figure, 1 SAR for a full service too
+    for (const by of ['website', 'Desk']) {
+      const calls = await open(page, { workshop_jobs: [job({ price_quoted: 1, price_final: null, updated_by: by })] });
+      await row(page).getByRole('button', { name: 'Take payment' }).click();
+      const d = page.locator('#confirm-modal .ws-dlg');
+      await expect(d.locator('#ws-pa')).toHaveValue('');
+      await d.getByRole('button', { name: 'Take payment' }).click();
+      await expect(d).toBeVisible(); // an amount is asked for
+      expect(calls.filter((c) => c.name === 'cashier_sales')).toHaveLength(0);
+      await d.locator('#ws-pa').fill('409');
+      await d.getByRole('button', { name: 'Take payment' }).click();
+      await expect.poll(() => (calls.find((c) => c.name === 'workshop_jobs')?.body as Record<string, unknown>)?.price_final).toBe(409);
+      expect(await page.evaluate(`_wsPaidOf({id:7,price_quoted:900,price_final:null,paid_receipt:'ws.7.x',paid_at:'2026-10-03T09:30:00Z'}).due`)).toBe(0);
+    }
+  });
+
   test('a part from stock is a workshop_part movement and adds its price', async ({ page }) => {
     const calls = await open(page, { 'rpc:staff_inventory_move': { ok: true, qty: 3, move_id: 12 } });
     await row(page).getByRole('button', { name: 'Add part' }).click();

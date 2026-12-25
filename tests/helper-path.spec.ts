@@ -361,6 +361,14 @@ test.describe('@staff:community helper path', () => {
     await expect(row(page, 'c1')).toContainText('Helper days: 12');
     await expect(row(page, 'c2').locator('.hp-step-ro')).toHaveText('Rider');
     await expect(page.locator('#hp-staff select')).toHaveCount(0);
+    // nor in a title's own holders (full review 2026-12-22, app72-5): who holds it, and no Give, Remove or last day
+    await page.locator('#tab-community [data-title="ttl_path_trainee"] button', { hasText: 'Holders' }).click();
+    const held1 = page.locator('#tab-community .tg-holders').first();
+    await expect(held1).toContainText('Lina Haddad');
+    await expect(held1.getByRole('button', { name: 'Remove' })).toHaveCount(0);
+    await page.locator('#tt-q').fill('omar');
+    await page.waitForTimeout(400);
+    await expect(held1.locator('.tg-give')).toHaveCount(0);
   });
 
   test('a database from before the path: no section, and helper days are never asked for', async ({ page }) => {

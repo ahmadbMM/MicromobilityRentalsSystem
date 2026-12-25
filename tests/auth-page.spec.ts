@@ -124,6 +124,16 @@ test.describe('signup', () => {
     await expect(page.locator('#auth-err')).toContainText('This password is too easy to guess. Choose another.');
   });
 
+  test('an email the server refuses is said beside its box (full review 2026-12-22, sql06-4)', async ({ page }) => {
+    await boot(page);
+    await page.route(/\/rest\/v1\/rpc\/customer_signup/, (route) => route.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+      body: JSON.stringify({ code: '22023', message: 'BAD_INPUT', details: 'email', hint: null }) }));
+    await fillSignup(page);
+    await page.locator('.auth-submit').click();
+    await expect(page.locator('#auth-err')).toContainText('That email address doesn’t look right.');
+    await expect(page.locator('#a-email')).toHaveAttribute('aria-invalid', 'true');
+  });
+
   test('successful signup sends a normalized phone and keeps the session token', async ({ page }) => {
     await boot(page);
     const calls = await captureRpc(page, 'customer_signup', [{ session_token: 'tok-new' }]);

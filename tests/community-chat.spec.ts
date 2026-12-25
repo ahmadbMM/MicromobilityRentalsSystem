@@ -686,6 +686,14 @@ test.describe('@staff:chat the Chat section', () => {
     await expect(m.locator('#chs-ed')).toHaveCount(0);
   });
 
+  test('a message its own writer deleted has no Put back, and the refusal is said in words (full review 2026-12-22, CHAT_SELF)', async ({ page }) => {
+    const gone = chat.map((x) => (x.id === 23 ? { ...x, removed_at: '2026-11-19T16:00:00Z', removed_by: 'self', removed_user: null } : x));
+    await staff(page, { hub_chat: gone });
+    await expect(msg(page, 23)).toContainText('Deleted by the member');
+    await expect(msg(page, 23).getByRole('button', { name: 'Put back' })).toHaveCount(0);
+    expect(await page.evaluate(`_errMessage({code:'P0001',message:'CHAT_SELF'})`)).toBe('Deleted by the member');
+  });
+
   test('Delete, Keep and Put back go through staff_chat_set and to the staff log; a deleted message stays for staff and says who', async ({ page }) => {
     const { log } = await staff(page);
     await setRoute(page);

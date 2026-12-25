@@ -189,6 +189,23 @@ test.describe('@staff:team team round B', () => {
     expect(sent.filter((x) => x.m === 'POST').map((x) => x.body!.staff_user_id)).toEqual([NOOR]);
   });
 
+  test('an account whose hours follow the rota adds nobody to it, but still changes a role and removes (full review 2026-12-22, dbgrants-1)', async ({ page }) => {
+    const { sent } = await boot(page, '/team/rota');
+    const tab = page.locator('#tab-team');
+    await expect(tab.getByRole('button', { name: 'Copy last week' })).toHaveCount(1);
+    await page.evaluate(`S.staffRole='manager';S._myHours={rota:{b:60,a:30}};renderTeam()`);
+    const j1 = tab.locator('.rta-s[data-sid="j1"]');
+    await expect(j1.locator('.rta-chip')).toHaveCount(2);
+    await expect(tab.getByRole('button', { name: 'Add to crew' })).toHaveCount(0);
+    await expect(tab.getByRole('button', { name: 'Copy last week' })).toHaveCount(0);
+    await expect(j1.locator('.rta-chip select')).toHaveCount(2);
+    await page.evaluate(`_rtaCopy();_rtaAdd('j2')`);
+    expect(sent.filter((x) => x.m === 'POST')).toHaveLength(0);
+    // weekly hours without the rota: as before
+    await page.evaluate(`S._myHours={all:{3:[['10:00','23:00']]}};renderTeam()`);
+    await expect(tab.getByRole('button', { name: 'Copy last week' })).toHaveCount(1);
+  });
+
   test('Access hours: Follow the rota with minutes before and after is saved and shown', async ({ page }) => {
     await boot(page, '/team');
     const calls: unknown[] = [];

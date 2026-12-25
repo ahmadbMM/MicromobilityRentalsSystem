@@ -1168,3 +1168,31 @@ test('Accounts counts a given ladder level with the levels under it', async ({ p
   await community(page, 'accounts');
   expect(await page.evaluate(`['c1','c2','c3'].map(id=>_amBadgeN(_custById(id)))`)).toEqual([0, 1, 3]); // Chief Marshal: level 3 of 5
 });
+
+// Full review 2026-12-22, sql05-3: badge_weeks walks every session ever held. The staff read is whole once, then from the
+// Sunday two weeks before the last read on; the weeks before it stay as held.
+test('@staff:community the badge weeks are read whole once, then only the last weeks', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-16T09:00:00Z')); // a Wednesday
+  await stubSupabase(page, { sessions: [], queue_entries: [], customers: [], bikes: [] });
+  const sent: unknown[] = [];
+  const all = [{ w: '2026-10-04', ids: ['a', 'b'] }, { w: '2026-11-29', ids: ['c', 'd'] }, { w: '2026-12-13', ids: ['e'] }];
+  let gone = false;
+  await page.route(/\/rest\/v1\/rpc\/badge_weeks/, (r) => {
+    const b = (r.request().postDataJSON() || {}) as { p_since?: string }; sent.push(b);
+    const head = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+    if (gone && b.p_since) return r.fulfill({ status: 404, headers: head, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.badge_weeks(p_since)' }) });
+    return r.fulfill({ status: 200, headers: head, body: JSON.stringify(b.p_since ? [{ w: '2026-12-13', ids: ['e', 'f'] }] : all) });
+  });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.waitForFunction(`typeof _bdgWeeksRead==='function'`);
+  await page.evaluate(`S._bdgWkAt=0`); sent.length = 0;
+  expect(await page.evaluate(`_bdgWeeksRead().then(w=>S._bdgWeeks=w)`)).toEqual(all);
+  expect(await page.evaluate(`_bdgWeeksRead().then(w=>S._bdgWeeks=w)`)).toEqual([all[0], { w: '2026-12-13', ids: ['e', 'f'] }]);
+  expect(sent).toEqual([{}, { p_since: '2026-11-29' }]);
+  gone = true; // a database from before p_since: whole again, and not asked with it twice
+  expect(await page.evaluate(`_bdgWeeksRead()`)).toEqual(all);
+  expect(await page.evaluate(`_bdgWeeksRead()`)).toEqual(all);
+  expect(sent.slice(2)).toEqual([{ p_since: '2026-11-29' }, {}, {}]);
+});

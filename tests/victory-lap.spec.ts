@@ -235,6 +235,16 @@ test.describe('@customer:vlap Victory Lap', () => {
     expect(paid).toContain('Receipt confirmed. Your ticket is paid.');
   });
 
+  test('a finished, paid place is not asked for another receipt; one still to come is (full review 2026-12-22, sql13-4)', async ({ page }) => {
+    const mk = (id: string, x: Record<string, unknown>) => row(id, { race: 'ws', div: 'so', shirt: 'M' }, { customer_id: 'c1', name: 'Sara Haddad', vl_ticket: 'buy', vl_receipt_at: '2099-10-20T10:00:00Z', paid: true, pay_method: 'transfer', ...x });
+    const rows = [mk('m4', { status: 'done' }), mk('m5', {})];
+    await custBoot(page, { queue_entries: rows, 'rpc:my_bookings': rows });
+    await page.evaluate(`_vtAsk('m4',false)`);
+    await expect(page.locator('#vl-ticket-gate .vt-box')).toHaveCount(0);
+    await page.evaluate(`_vtAsk('m5',false)`);
+    await expect(page.locator('#vl-ticket-gate .vt-box')).toBeVisible();
+  });
+
   // Bug hunt 2026-11-18: a place booked with a code (or re-priced by staff) costs less than the session's price, and the
   // transfer asks for what the booking costs.
   test('buying a ticket asks for the booking’s own price, not the session’s', async ({ page }) => {

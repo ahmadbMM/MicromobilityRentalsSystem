@@ -174,6 +174,16 @@ test.describe('People > Birthdays: the cake', () => {
     expect(await page.evaluate(`(S._bdCkF='none',renderCommunity(),[...document.querySelectorAll('#bd-list .bd-row .bd-name')].map(e=>e.textContent))`)).toEqual(['Dana Silent']);
   });
 
+  test('a picture address outside this project is not loaded (full review 2026-12-22, dbgrants-6)', async ({ page }) => {
+    await staff(page);
+    await expect(row(page, 'Amal Picture').locator('a.bd-ck-th img')).toBeVisible(); // the answers are read
+    const other = 'https://aaaaaaaaaaaaaaaaaaaa.supabase.co/storage/v1/object/public/photos/p/x.jpg';
+    expect(await page.evaluate(`['${other}','${PIC}','javascript:1',''].map(_bdCkOurs)`)).toEqual([false, true, false, false]);
+    expect(await page.evaluate(`(S._bdCk.m.get('m1').cake_pic='${other}',renderCommunity(),_bdCkOf('m1'))`)).toBeNull();
+    await expect(row(page, 'Amal Picture').locator('img')).toHaveCount(0);
+    await expect(row(page, 'Amal Picture').locator('.bd-ck-no')).toHaveText('Not answered');
+  });
+
   test('Print a week lists the week with its files; the sheet carries the picture or the name', async ({ page }) => {
     await staff(page);
     await page.click('#bd-wk-btn');

@@ -129,6 +129,17 @@ test('the applicant’s page asks for the requested fields only, checks them, an
   expect(await page.evaluate(`sessionStorage.getItem('cq_appfix')`)).toBe(null);
 });
 
+test('a bike owner can answer the bike type as the form lets them (full review 2026-12-22, sql01-3)', async ({ page }) => {
+  await applicant(page, { ...ASK, fields: ['bike_type'], values: { ...ASK.values, bike_type: 'Own' } }, { 'rpc:community_fix_submit': { ok: true } });
+  const sent: Record<string, unknown>[] = [];
+  page.on('request', (r) => { if (r.method() === 'POST' && /rpc\/community_fix_submit/.test(r.url())) sent.push(JSON.parse(r.postData() || '{}')); });
+  const box = page.locator('#app-fix .afx-box');
+  await box.locator('.fx-item[data-afx="bike_type"] .fx-opt', { hasText: 'Bike owner' }).click();
+  await box.locator('#afx-save').click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toEqual({ p_token: TOKEN, p: { bike_type: 'Own' } });
+});
+
 test('a field the server refuses is pointed out, and a link that no longer works says so', async ({ page }) => {
   await applicant(page, { ...ASK, fields: ['phone'] }, { 'rpc:community_fix_submit': { ok: false, error: 'phone' } });
   const box = page.locator('#app-fix .afx-box');

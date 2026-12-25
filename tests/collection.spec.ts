@@ -103,6 +103,19 @@ test.describe('@staff:bookings collection areas', () => {
     await expect(page.locator('#toast-container .toast.error')).toHaveCount(0);
   });
 
+  test('a ride still running after midnight stays on the list until half an hour past its end, as on the TVs (full review 2026-12-22, disp0-3)', async ({ page }) => {
+    await boot(page, { sessions: [{ ...SESSION, bike_slots: '{"_time":"22:00 - 00:30"}' }] });
+    await goCollect(page);
+    const at = async (iso: string) => { await page.clock.setFixedTime(new Date(iso)); return page.evaluate(`(S.sfSession='all',_coWaitRows().length)`); };
+    expect(await at('2026-11-15T23:50:00+03:00')).toBe(3);
+    expect(await at('2026-11-16T00:10:00+03:00')).toBe(3);
+    expect(await at('2026-11-16T00:55:00+03:00')).toBe(3);
+    expect(await at('2026-11-16T01:01:00+03:00')).toBe(0);
+    // an evening ride that ended before midnight is yesterday's
+    await page.evaluate(`S.sessions=S.sessions.map(s=>({...s,bike_slots:'{"_time":"18:30 - 21:00"}'}))`);
+    expect(await at('2026-11-16T00:10:00+03:00')).toBe(0);
+  });
+
   test('a refused Handed puts the rider back and says so; a database without the function says it is pending', async ({ page }) => {
     await boot(page, { 'rpc:staff_collect_set': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.staff_collect_set' } } });
     await page.unroute('**/rest/v1/rpc/staff_collect_set'); // the fixture's answer, not the echo

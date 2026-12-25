@@ -497,6 +497,11 @@ test.describe('@staff:lockers round two', () => {
     await expect.poll(() => seen.filter((c) => c.name === 'staff_locker_sweep').length).toBe(1);
     expect(seen.find((c) => c.name === 'staff_locker_sweep')!.body).toEqual({ p_day: TODAY });
     await expect(page.locator('.toast', { hasText: '2 lockers freed' })).toBeVisible();
+    await expect(page.locator('.toast', { hasText: 'refund in Sales' })).toHaveCount(0);
+    // paid at the desk with no wallet to give it back to: named for a refund in Sales (full review 2026-12-22, sql05-2)
+    await page.route(/\/rpc\/staff_locker_sweep/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, freed: 2, out: [], till_back: 10, till_left: 1 }) }));
+    await page.evaluate(`_lkSweepGo('${TODAY}')`);
+    await expect(page.locator('.toast', { hasText: 'Paid at the desk, to refund in Sales: 1' })).toBeVisible();
     // the close-out names them too, once their time is over: before it, closing out an earlier session of the evening must not
     // free them (staff_locker_sweep frees every one of the day)
     await page.clock.setFixedTime(new Date(`${TODAY}T19:00:00+03:00`));
@@ -507,7 +512,7 @@ test.describe('@staff:lockers round two', () => {
     expect(await page.evaluate(`_lkBoardHtml('${TODAY}')`)).not.toContain('End of night');
     await page.evaluate(`_lkSweepAsk('${TODAY}')`);
     await expect(page.getByRole('dialog', { name: 'Free the lockers never collected?' })).toHaveCount(0);
-    expect(seen.filter((c) => c.name === 'staff_locker_sweep').length).toBe(1);
+    expect(seen.filter((c) => c.name === 'staff_locker_sweep').length).toBe(2); // the two above
     await page.clock.setFixedTime(new Date(`${TODAY}T20:30:00+03:00`));
     expect(await page.evaluate(`_lkCoHtml('s1')`)).toContain('End of night');
   });

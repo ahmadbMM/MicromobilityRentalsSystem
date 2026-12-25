@@ -35,6 +35,20 @@ async function boot(page: Page, fx: Fixtures) {
 const host = (page: Page, fn: string) => page.evaluate(`(()=>{let h=document.getElementById('spec-care');if(!h){h=document.createElement('div');h.id='spec-care';document.body.prepend(h);}${fn}(h);})()`);
 
 test.describe('@staff:care Care lists and numbers', () => {
+  test('the first-timers use the last-seen copy People holds, and ask only for what moved once it is ten minutes old (full review 2026-12-22, sql03-7)', async ({ page }) => {
+    const rpcs = await boot(page, { sessions: [], queue_entries: [], customers: [], staff_comments: [], 'rpc:staff_last_seen': [] });
+    await page.waitForFunction(`typeof _lsEnsure==='function'`);
+    const asked = () => rpcs.filter((r) => r.fn === 'staff_last_seen').map((r) => r.body);
+    const n0 = asked().length;
+    await page.evaluate(`S._lsMap={x:{seen:'2099-05-12T10:00:00Z',via:'app',signin:null}};S._lsHi='2099-05-12T10:00:00Z';S._lsAt=Date.now()-60000;S._lsBusy=false`);
+    await host(page, '_sftRender');
+    await page.waitForTimeout(300);
+    expect(asked().length).toBe(n0);
+    await page.evaluate(`S._lsAt=Date.now()-660000`);
+    await host(page, '_sftRender');
+    await expect.poll(() => asked().slice(n0)).toEqual([{ p_since: '2099-05-12T10:00:00Z' }]);
+  });
+
   test('S06 silent first-timers: first ride 3 to 10 days ago, no rating, nothing booked, not seen since; ask on WhatsApp, save the answer', async ({ page }) => {
     const sessions = [sess('a', day(5)), sess('b', day(15)), sess('c', day(2)), sess('d', day(30)), sess('e', day(5), { event_kind: 'community', ride_kind: 'blood' })];
     const queue_entries = [

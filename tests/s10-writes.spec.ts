@@ -97,6 +97,25 @@ test('bulk return goes in one staff_bulk_return, the payment in it', async ({ pa
   expect(pats.length).toBe(0);                                                // the payment and the ride time were in the call
 });
 
+test('a payment another desk took is not shown as card, and Undo leaves it (full review 2026-12-22, sql06-1)', async ({ page }) => {
+  const rows = [row('r1', 1, 'active'), row('r2', 2, 'active')];
+  await desk(page, { queue_entries: rows });
+  await page.route(/rest\/v1\/rpc\/staff_bulk_return/, (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    return json(route, [{ id: 'r1', ok: true, r: { ok: true, noop: true, already_paid: true } }, { id: 'r2', ok: true, r: { ok: true, noop: false, bikes_freed: 0 } }]);
+  });
+  const pats = calls(page, /rest\/v1\/queue_entries/, 'PATCH');
+  // the read that follows the return is late: the rows are as this device painted them
+  await page.evaluate(`window._reloadRows=async()=>{};_bulkReturnRun([{id:'r1',cond:'ok',notes:null,paid:true},{id:'r2',cond:'ok',notes:null,paid:true}])`);
+  await expect.poll(() => page.evaluate(`['r1','r2'].map(id=>{const e=_qGet(id);return[e.status,e.paid,e.pay_method]})`)).toEqual([['done', true, null], ['done', true, 'card']]);
+  await expect.poll(() => page.evaluate('S.undoStack.length')).toBe(1);
+  await page.evaluate(`S.undoStack[S.undoStack.length-1].fn()`);
+  await expect.poll(() => pats.filter((p) => (p.body as Row).status === 'active').length).toBe(2);
+  const back = (id: string) => pats.find((p) => p.url.includes('id=eq.' + id) && (p.body as Row).status === 'active')!.body as Row;
+  expect(back('r1')).not.toHaveProperty('paid'); // the other desk's cash stays
+  expect(back('r2')).toMatchObject({ paid: false, pay_method: null });
+});
+
 test('a rider marked paid on an incidental 0 is asked the fare and returns the single way, with it (bug hunt 2026-11-18)', async ({ page }) => {
   // staff_bulk_return writes paid alone: a price-0 booking marked paid there read as on the house (or was refused
   // MANAGER_REQUIRED), and the dialog never asked a price-0 rider without add-ons to pay at all

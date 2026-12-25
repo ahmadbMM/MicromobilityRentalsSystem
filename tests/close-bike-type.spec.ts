@@ -186,6 +186,16 @@ test.describe('@customer:reserve a booking already made on a closed type', () =>
     await page.evaluate(`rescheduleBooking('${SHUT}','${OPEN}')`); // this page has not heard Road closed there
     await expect(errToast(page)).toContainText('Your bike type is closed on that date');
   });
+
+  test('a move the full waitlist refuses is said in words, with no place or count (full review 2026-12-22, sql08-7)', async ({ page }) => {
+    await rider(page, {
+      queue_entries: [row('q1', 1, 'Spec Rider', 'Hybrid', SHUT)],
+      'rpc:customer_booking_update': { __rpcError: { status: 400, code: 'P0001', message: 'WAITLIST_FULL', details: 'WAITLIST_FULL' } },
+    });
+    await page.evaluate(`rescheduleBooking('${SHUT}','${OPEN}')`);
+    await expect(errToast(page)).toHaveText(/The waitlist for this session is full\./);
+    await expect(errToast(page)).not.toContainText('WAITLIST_FULL');
+  });
 });
 
 test.describe('@staff:sessions closing a bike type', () => {

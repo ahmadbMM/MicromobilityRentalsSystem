@@ -29,6 +29,19 @@ test.describe('@staff:community deleting a tag asks first', () => {
     { customer_id: 'c3', tag_id: 'tag_night', added_at: now, starts_at: now - 20 * DAY, expires_at: now - DAY },  // lapsed: not held
   ];
 
+  test('a tag only admins give, or a free-rides one, is an admin\'s to delete (full review 2026-12-22, app68-1)', async ({ page }) => {
+    const own = [...tags, { id: 'tag_adm', name: 'Crew Only', slug: 'crew-only', color: '#4aa8f8', settings: { give: 'admin' } }, { id: 'tag_free', name: 'Friends', slug: 'friends', color: '#4aa8f8', settings: { free: 'bikes' } }];
+    await boot(page, { tags: own, customers, customer_tags });
+    const labels = async (role: string) => {
+      await page.evaluate(`S.staffRole='${role}';S._myEdit=null;setStaffTab('community');setCommTab('tags')`);
+      return page.evaluate(`['tag_night','tag_adm','tag_free'].map(id=>((S._rowMenus||{})['tag:'+id]||[]).some(x=>x&&x.cls==='tg-del'))`);
+    };
+    expect(await labels('manager')).toEqual([true, false, false]);
+    await page.evaluate(`deleteTag('tag_adm')`);
+    await expect(question(page)).toHaveCount(0);
+    expect(await labels('admin')).toEqual([true, true, true]);
+  });
+
   test('the question names the tag and its holders; No sends nothing, Delete deletes it from everyone', async ({ page }) => {
     await boot(page, { tags, customers, customer_tags });
     await page.waitForFunction('(S.customerTags||[]).length===3');

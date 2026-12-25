@@ -181,6 +181,18 @@ test.describe('@staff:bookings Tonight\'s crew', () => {
     expect(log).toContain('Tonight\'s crew: Remove · Omar Part');
   });
 
+  test('an account whose hours follow the rota reads the crew and adds nobody (full review 2026-12-22, dbgrants-1)', async ({ page }) => {
+    await boot(page);
+    await serveCrew(page, [{ ...crewSara }]);
+    await toRoster(page);
+    await page.evaluate(`S.staffRole='frontdesk';S._myHours={rota:{b:60,a:30}};_crwOpen('s0')`);
+    const dlg = sheet(page);
+    await expect(dlg.locator('.crw-li')).toHaveCount(1);
+    await expect(dlg.getByRole('button', { name: 'Remove · Sara Desk' })).toBeVisible();
+    await expect(dlg.getByRole('button', { name: 'Add to crew' })).toHaveCount(0);
+    await expect(dlg.locator('#crw-who')).toHaveCount(0);
+  });
+
   test('another desk\'s change arrives on staff-ref, and the opening checklist\'s Crew set ticks itself once the night has a crew', async ({ page }) => {
     const rt = await boot(page);
     const held: Record<string, unknown>[] = [];
