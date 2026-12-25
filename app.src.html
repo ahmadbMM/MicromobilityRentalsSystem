@@ -8139,6 +8139,11 @@ function _searchOne(e,s){
     ||_bikeHit(e,s);
 }
 /** The number typed in full — these sort ahead of the merely-prefixed. */
+// _searchRank sorts them: a bare number is first the booking whose number it is (2), then the waitlist's W number (1), so Enter on
+// the first line never takes W5 when somebody reads out booking 5 (2026-12-25).
+function _searchRank(e,q){return !_searchExact(e,q)?0:/^w/i.test(String(q).trim())||String(e.queueNum||'')===_searchNum(q)?2:1;}
+// "#23 · W2": a waiting rider's two numbers on a desk's search line, as their ticket prints the first (2026-12-25).
+function _numTag(e){return '#'+e.queueNum+(e.status==='waitlist'&&e.waitlistNum?' \u00b7 W'+e.waitlistNum:'');}
 // A waitlisted rider reads the booking number on their ticket (2026-12-25): a bare number finds it as well as the W number.
 function _searchExact(e,q){return _searchIsNum(q)&&(_rowNum(e,q)===_searchNum(q)||(!/^w/i.test(String(q).trim())&&String(e.queueNum||'')===_searchNum(q)));}
 // A booking belongs to a party: staff "Add group" ties riders together with group_id, and
@@ -22239,10 +22244,10 @@ function _mwSugLists(){
   // is the same rule the queue's own search box uses, so the two cannot drift apart.
   // A party matches on ANY of its riders, and is offered as one line.
   const _hit=e=>_searchHit(e,q);
-  const _exact=e=>_searchExact(e,q);
+  const _exact=g=>Math.max(...g.map(e=>_searchRank(e,q)));
   // Nothing typed: the accounts on file, not every booking waiting — those answer a search.
   const bookings=(!q&&!showAll)?[]:_mwAddableGroups().filter(g=>g.some(_hit))
-    .sort((a,b)=>(b.some(_exact)?1:0)-(a.some(_exact)?1:0)) // the number typed in full comes first
+    .sort((a,b)=>_exact(b)-_exact(a)) // the number typed in full comes first
     .slice(0,showAll?40:6);
   // a listed booking hides its own account; one with no account, the accounts of its name
   const _bf=bookings.flat();
@@ -22257,7 +22262,7 @@ function _mwSuggestHtml(){
   if(!bookings.length&&!custs.length)return`<div class="mw-sug-empty">${t('mwNoMatches')}</div>`;
   const bRow=g=>{
     const e=g[0],n=g.length;
-    const nums=g.map(x=>x.status==='waitlist'?'W'+(x.waitlistNum||''):'#'+x.queueNum);
+    const nums=g.map(_numTag);
     const tag=n>1?(nums[0]+'…'):nums[0];
     const name=n>1?((e.groupName||e.name||'')+` +${n-1}`):(e.name||'');
     const meta=n>1?esc(t('mwRidersN').replace('{0}',String(n))):`${esc(typeLabel(resolvedType(e)))}${e.phone?' · <bdi>'+_piiTxt('phone',fmtPhone(e.phone),e.customerId,e.id)+'</bdi>':''}`;
@@ -24867,7 +24872,7 @@ function _nightFill(s,c,again){
 // after it asks. The rows are kept on the phone till then (FBP_KEY:w:<account>).
 const FBP_KEY='mm_first_bk_pop';
 let _fbpEvt=null,_fbpFrom=null;
-try{window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_fbpEvt=e;});window.addEventListener('appinstalled',()=>{_fbpEvt=null;});}catch(e){}
+try{window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_fbpEvt=e;try{_fbpWake();}catch(_){}});window.addEventListener('appinstalled',()=>{_fbpEvt=null;});}catch(e){}
 function _fbpSeen(id){try{return localStorage.getItem(FBP_KEY+':'+id)==='1';}catch(_){return true;}}
 // An iPhone or iPad in Safari itself (another browser there has no Add to Home Screen), not the installed app.
 function _fbpIos(){try{const ua=navigator.userAgent||'';return _isAppleTouch()&&!_pushStandalone()&&/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|Line\//.test(ua);}catch(e){return false;}}
@@ -24883,13 +24888,14 @@ function _fbpArm(entries){
   S._fbpDue={id:c.id,ids};setTimeout(_fbpMaybe,1500);
 }
 function _fbpToday(id){const e=_qGet(id);return !!e&&_bookingAhead(e)&&String(e.sessionDate||e.sessionId||'').slice(0,10)<=todayStr();}
-// The pop-up that waited for its ride: due once none of its rows is ahead any more (asked when a visit's bookings are in).
+// The pop-up that waited for its ride: due once none of its rows is ahead any more (asked when a visit's bookings are in). It
+// takes its turn behind the rating page and whatever else opens by itself (_popq), and its rows are kept until it has been shown:
+// a visit where the rating came first, or Android had not offered the app yet, asks again next time.
 function _fbpWake(){
-  const c=S.loggedIn||getSession();if(!c||!c.id||S._fbpDue||S.view==='staff'||!S.dataLoaded)return;
+  const c=S.loggedIn||getSession();if(!c||!c.id||S.view==='staff'||!S.dataLoaded||S._fbpDue&&S._fbpDue.id===c.id)return;
   let v='';try{v=localStorage.getItem(FBP_KEY+':w:'+c.id)||'';}catch(_){}
-  const ids=v.split(',').filter(Boolean);if(!ids.length||!ids.some(id=>_qGet(id))||ids.some(_fbpToday))return;
-  try{localStorage.removeItem(FBP_KEY+':w:'+c.id);}catch(_){}
-  if(!_fbpSeen(c.id)){S._fbpDue={id:c.id,ids};setTimeout(_fbpMaybe,1500);}
+  const ids=v.split(',').filter(Boolean);if(!ids.length||_fbpSeen(c.id)||!_fbpHome()||!ids.some(id=>_qGet(id))||ids.some(_fbpToday))return;
+  _popq('fbp',40,()=>!_fbpSeen(c.id)&&!!_fbpHome(),()=>{S._fbpDue={id:c.id,ids};_fbpMaybe();});
 }
 function _fbpMaybe(){
   const d=S._fbpDue,c=S.loggedIn||getSession();
@@ -24901,7 +24907,7 @@ function _fbpMaybe(){
   const wal=!w||!sess||!_walletOk(sess,[w])?'':_hasWallet()?`<button type="button" class="btn-wallet" data-on-click="${_on("addBookingToWallet",w.id,_EL)}" aria-label="${t('addToWallet')}">${WALLET_GLYPH} ${t('addToWallet')}</button>`
     :_hasGWallet()&&_gwReady!==false?`<span class="wallet-slot"${_gwWait()}><button type="button" class="btn-wallet gwallet" data-on-click="${_on("addBookingToGWallet",w.id,_EL)}" aria-label="${t('addToGWallet')}">${t('addToGWallet')}</button></span>`:'';
   const st=(ic,k)=>`<li><span class="pi-ic">${_cuIc(ic,26)}</span><span class="pi-t">${t(k)}</span></li>`;
-  S._fbpDue=null;try{localStorage.setItem(FBP_KEY+':'+c.id,'1');}catch(_){}
+  S._fbpDue=null;try{localStorage.setItem(FBP_KEY+':'+c.id,'1');localStorage.removeItem(FBP_KEY+':w:'+c.id);}catch(_){}
   _fbpFrom=document.activeElement;
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on_backdropOnly',_EV,_EL,'_fbpClose')}">
     <div class="modal-box bike-info-box pi-dlg fbp-dlg" role="dialog" aria-modal="true" aria-labelledby="fbp-t">
@@ -25719,12 +25725,12 @@ function _bkOkHtml(tks,wl,appr,nc){
   const w=tks.find(x=>x.status!=='waitlist'),now=d===todayStr(),face=_bkFace(tks);
   const wal=!w||!s||!_walletOk(s,[w])?'':_hasWallet()?`<button type="button" class="btn-wallet" data-on-click="${_on("addBookingToWallet",w.id,_EL)}" aria-label="${t('addToWallet')}">${WALLET_GLYPH} Apple Wallet</button>`
     :_hasGWallet()&&_gwReady!==false?`<span class="wallet-slot"${_gwWait()}><button type="button" class="btn-wallet gwallet" data-on-click="${_on("addBookingToGWallet",w.id,_EL)}" aria-label="${t('addToGWallet')}">Google Wallet</button></span>`:'';
-  const sub=appr&&wl?'':appr?t(nc?'tkReservedSubSess':'tkReservedSub'):wl?t('tkWlSub'):'';
+  const sub=appr&&wl?'':appr?t(nc?'tkReservedSubSess':'tkReservedSub'):wl&&!_arHold(s,tks)?t('tkWlSub'):''; // no code yet on a race not paid: nothing to keep
   const due=appr||!s||_isRace(s)||_isPaint(s)||_isKtbus(s)?0:_dueOf(tks.filter(x=>x.status!=='waitlist'&&!x.paid)); // the transfer kinds say how to pay on their ticket
   const gth=_gathersTime(s),at=wl&&_wlCollectTime(s)||(s&&(_needsBike(s)||gth)&&!['vlap','farm'].includes(_rideKind(s))?sessionCollectTime(s):'');
   const row=(k,v)=>`<div class="bk-row"><dt>${t(k)}</dt><dd>${v}</dd></div>`;
   if(w)_calfPeek(S.loggedIn||getSession()); // whether All my bookings can be offered, known by the tap (_calAsk)
-  const cal=w&&s&&!appr?`<button type="button" class="${face?'btn-secondary':'btn-primary'} bk-cal" data-on-click="${_on('_calAsk',p.sessionId,w.id)}">${_cuIc('cal',18)}<span>${t('ticketAddCal')}</span></button>`:'';
+  const cal=w&&s&&!appr?`<button type="button" class="${face?'btn-secondary':'btn-primary'} bk-cal" data-on-click="${_on('_calAsk',w.sessionId,w.id)}">${_cuIc('cal',18)}<span>${t('ticketAddCal')}</span></button>`:'';
   const dir=!s||_meetHeld(s)||(_meetsAt(s)&&!_ownMapUrl(s)&&!_sessLoc(s))?'':face?_dirBtnHtml(s).replace('btn-secondary','btn-primary'):_dirBtnHtml(s); // no point is known: no way there, never the circuit's
   const two=wal||dir?`<div class="bk-two">${face?dir+wal:wal+dir}</div>`:'';
   return`<section class="bk-ok${S._okPlay?' play':''}${face?' bk-now':''}${wl?' bk-wait':''}" aria-labelledby="bk-ok-t">
@@ -28129,7 +28135,7 @@ function _stcSeek(id,n,no){
     const b=no&&k.querySelector('.stc-no');let a=null;try{a=b&&JSON.parse(b.getAttribute('data-on-click'));}catch(_){}
     if(a&&a[0]==='_stcNo')_stcNo(a[1]);
   }
-  else if(n>0)setTimeout(()=>_stcSeek(id,n-1,no),500); // not drawn yet (the sign-in, the first read): looked for again, for 20 seconds
+  else if(n>0)setTimeout(()=>_stcSeek(id,S.loggedIn||getSession()?n-1:n,no),500); // not drawn yet (the first read): looked for again, for 20 seconds, counted from the sign-in
 }
 // ── Report a bike problem (new features build F15, 2026-11-13) ───────────────────────────────────────────
 // A rider who is checked in with a bike has one button on the ticket, until 3 hours after the session's last time. It
@@ -28798,7 +28804,9 @@ function downloadBookingICS(sessionId,bookingId){
   const _title=_evNamed(sess)?_evName(sess):t('icsRideTitle'); // every named ride by its own name (every bike-free kind is named); no " - <day>": the calendar shows the day, and the subscribed calendar (functions/api/ics.js feedEvent) names the same booking this way (full review 2026-12-22)
   const _desc=_gathersTime(sess)?(_needsBike(sess)?'icsDescRide':'icsDescMeet'):_needsBike(sess)?'icsDescBike':'icsDescVisit'; // a run or Victory Lap gathers too, and is no ride (2026-10-18)
   const cust=S.loggedIn;
-  const bid=bookingId||((cust&&getQueue().find(e=>e.customerId===cust.id&&e.sessionId===sessionId&&e.status!=='cancelled'))||{}).id||'';
+  // A party's entry is its first seated rider's, as the calendar address lists it: never the row of one still waiting.
+  const _bk=bookingId&&_qGet(bookingId),_seat=_bk&&_bk.status==='waitlist'&&getQueue().filter(e=>e.customerId===_bk.customerId&&e.sessionId===_bk.sessionId&&(e.status==='waiting'||e.status==='active')).sort((a,b)=>(a.queueNum||0)-(b.queueNum||0))[0];
+  const bid=(_seat&&_seat.id)||bookingId||((cust&&getQueue().find(e=>e.customerId===cust.id&&e.sessionId===sessionId&&e.status!=='cancelled'))||{}).id||'';
   const ev={
     uid:(bid?'booking-'+String(bid).replace(/[^\w-]/g,''):'session-'+String(sessionId).replace(/[^\w-]/g,''))+'@micromobility.sa',
     st:_icsUtc(date,sMin),en:_icsUtc(date,eMin),ti:_title,
@@ -28855,7 +28863,13 @@ function _icsBody(ev){
     'DESCRIPTION:'+esc2(ev.de),
     'URL:'+(ev.url||location.origin+'/my-bookings'),
     ...(ev.alarms||['-PT2H']).flatMap(x=>['BEGIN:VALARM','TRIGGER:'+x,'ACTION:DISPLAY','DESCRIPTION:'+esc2(ev.al),'END:VALARM']),
-    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    'END:VEVENT','END:VCALENDAR',''].map(_icsFold).join('\r\n');
+}
+// A line of a calendar file is at most 75 bytes: a longer one goes on in the next, after a space (RFC 5545 3.1), never inside a letter.
+function _icsFold(l){
+  let out='',n=0;
+  for(const ch of l){const c=ch.codePointAt(0),b=c<128?1:c<2048?2:c<65536?3:4;if(n+b>75){out+='\r\n ';n=1;}out+=ch;n+=b;}
+  return out;
 }
 // ── "Remind me when booking opens" (the customer features round, 2026-11-19, item 2) ───────────────────────────────
 // The user: "On a date that isn't open yet, one tap adds the opening time to the rider's calendar with an alarm, and puts
@@ -65697,8 +65711,9 @@ function _dkXEnterOne(q){
 // A booking number typed in full puts that booking, with its party, at the top of the roster (the staff review,
 // 2026-10-28, S01-core1-01): "42" also lists #420-429, and #42 sat among them in the night's order.
 function _dkXExactFirst(rows,q){
-  const k=e=>_partyKey(e)||e.id,top=new Set(rows.filter(e=>_searchExact(e,q)).map(k));
-  return top.size?[...rows.filter(e=>top.has(k(e))),...rows.filter(e=>!top.has(k(e)))]:rows;
+  const k=e=>_partyKey(e)||e.id,top=new Map();
+  rows.forEach(e=>{const v=_searchRank(e,q);if(v>(top.get(k(e))||0))top.set(k(e),v);});
+  return top.size?[2,1,0].flatMap(v=>rows.filter(e=>(top.get(k(e))||0)===v)):rows;
 }
 // A search that finds nobody says where the rider is (the staff review, 2026-10-28, S03-core3-03): booked on another
 // night (today and the next 14 days first, then later nights, then the latest past one), with one tap to open that ride
@@ -78339,7 +78354,7 @@ function _scanFindHtml(){
   return `<div class="bkm-sfind"><input id="scan-find-q" type="search" autocomplete="off" spellcheck="false" aria-label="${esc(t('mwSearchPh'))}" placeholder="${esc(t('mwSearchPh'))}" data-on-input="${_on("_scanFindTyping",_P("value"))}" data-on-keydown="${_on("_scanFindKey",_EV)}"><div id="scan-find-list" class="mw-suggest scan-fl" hidden></div></div>`;
 }
 function _scanFindLines(q){
-  const ex=x=>_searchExact(x,q)?1:0,ci=x=>_ciExpected(x)?1:0;
+  const ex=x=>_searchRank(x,q),ci=x=>_ciExpected(x)?1:0;
   return getQueue().filter(x=>{const d=_sessDisp(x.sessionId);return x.status!=='removed'&&!_scanOffToday(d?(d.session_date||d.id):x.sessionDate)&&_searchHit(x,q);})
     .sort((a,b)=>ex(b)-ex(a)||ci(b)-ci(a)||(a.queueNum||0)-(b.queueNum||0));
 }
@@ -78349,7 +78364,7 @@ function _scanFindListHtml(v){
   if(!lines.length)return `<div class="mw-sug-empty">${t('ckxNoMatch')}</div>`;
   const fast=!(_scanMulti||_scanChkOn());
   return lines.slice(0,8).map(x=>{
-    const wl=x.status==='waitlist',tag=wl?'W'+(x.waitlistNum||''):'#'+x.queueNum;
+    const wl=x.status==='waitlist',tag=_numTag(x);
     return `<div class="scan-fr"><button type="button" class="mw-sug" data-on-click="${_on("_scanFindPick",x.id)}"><span class="mw-sug-tag${wl?' wl':''}"><bdi dir="ltr">${esc(tag)}</bdi></span><span class="mw-sug-name">${esc(x.name||'')}</span><span class="mw-sug-meta">${_ciExpected(x)?(_ncEntry(x)?'':esc(typeLabel(resolvedType(x)))):statusBadgeFor(x)}</span></button>${fast&&_dkYCan(x)&&_editOk('queue')?`<button type="button" class="btn-sm btn-green scan-fr-in" aria-label="${esc(t('checkInBtn')+' · '+tag+' '+(x.name||''))}" data-on-click="${_on("_scanFindPick",x.id,true)}">${t('checkInBtn')}</button>`:''}</div>`;
   }).join('');
 }
@@ -80999,16 +81014,16 @@ function _ciAddLines(e,q){
       const g=_partyOf(x);if(g.some(m=>run.has(m.id)))return; // covered by a ticket already in the run
       seen.add(k);
       const lead=g.find(m=>_ciExpected(m)&&_searchHit(m,q));if(!lead)return;
-      out.push({x:lead,more:g.filter(m=>m.id!==lead.id&&_ciExpected(m)).length,exact:g.some(m=>_searchExact(m,q))});
+      out.push({x:lead,more:g.filter(m=>m.id!==lead.id&&_ciExpected(m)).length,exact:Math.max(...g.map(m=>_searchRank(m,q)))});
     });
-  return out.sort((a,b)=>(b.exact?1:0)-(a.exact?1:0));
+  return out.sort((a,b)=>b.exact-a.exact);
 }
 function _ciAddListHtml(v){
   const e=_qGet(_scanAddTo),q=String(v||'').trim();if(!e||!q)return'';
   const lines=_ciAddLines(e,q);
   if(!lines.length)return `<div class="mw-sug-empty">${t('mwNoMatches')}</div>`;
   return lines.slice(0,8).map(({x,more})=>{
-    const wl=x.status==='waitlist',tag=wl?'W'+(x.waitlistNum||''):'#'+x.queueNum;
+    const wl=x.status==='waitlist',tag=_numTag(x);
     return `<button type="button" class="mw-sug" data-on-click="${_on("_ciAddPick",x.id)}"><span class="mw-sug-tag${wl?' wl':''}">${esc(tag)}</span><span class="mw-sug-name">${esc(x.name||'')}${more?` <span class="bkm-cmuted">+${more}</span>`:''}</span><span class="mw-sug-meta">${_ncEntry(x)?'':esc(typeLabel(resolvedType(x)))}</span></button>`;
   }).join('');
 }

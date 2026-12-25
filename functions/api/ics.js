@@ -85,9 +85,19 @@ export async function onRequestPost(context) {
 }
 
 export function icsBody(ev) {
-  return [...ICS_HEAD, ...icsEvent(ev, Math.floor(Date.now() / 1000), icsStamp(Date.now())), 'END:VCALENDAR'].join('\r\n');
+  return [...ICS_HEAD, ...icsEvent(ev, Math.floor(Date.now() / 1000), icsStamp(Date.now())), 'END:VCALENDAR', ''].map(fold).join('\r\n');
 }
 const ICS_HEAD = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MicroMobility//Bookings//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+// A line is at most 75 bytes: a longer one goes on in the next, after a space (RFC 5545 3.1), never inside a letter.
+function fold(l) {
+  let out = '', n = 0;
+  for (const ch of l) {
+    const c = ch.codePointAt(0), b = c < 128 ? 1 : c < 2048 ? 2 : c < 65536 ? 3 : 4;
+    if (n + b > 75) { out += '\r\n '; n = 1; }
+    out += ch; n += b;
+  }
+  return out;
+}
 function icsStamp(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); }
 // One event's lines: the booking's own file above holds one, the rider's calendar address below one per booking.
 function icsEvent(ev, seq, now) {
@@ -265,8 +275,8 @@ export function feedBody(items, lang, origin, nowMs) {
     seen.add(ev.uid);
     out.push(...icsEvent(ev, seq, now));
   }
-  out.push('END:VCALENDAR');
-  return out.join('\r\n');
+  out.push('END:VCALENDAR', '');
+  return out.map(fold).join('\r\n');
 }
 
 // Which ride a session is (_rideKind): the National Day ride by its own mark, every other community session by its
@@ -319,7 +329,7 @@ function feedEvent(r, w, lang, origin, nowMs) {
   const link = club && r.held ? '' : feedUrl(r.meet), meet = (meetsAt || kind === 'yoga' || kind === 'farm' || kind === 'ktri' || kind === 'paint') && link ? link : '';
   let lo = meet, pt = '';
   if (!lo && !r.held) {
-    const loc = feedText(r.loc) || (kind === 'runher' ? 'JYC' : kind === 'rm10k' ? 'Jeddah Promenade' : kind === 'vlap' || kind === 'defe5k' || kind === 'blood' ? 'JCC' : '');
+    const loc = feedText(r.loc) || (kind === 'runher' ? 'JYC' : kind === 'rm10k' ? 'Jeddah Promenade' : kind === 'ktri' ? 'KAUST Urban Beach' : kind === 't100r' ? 'Jeddah' : kind === 'vlap' || kind === 'defe5k' || kind === 'blood' ? 'JCC' : '');
     lo = Object.prototype.hasOwnProperty.call(FEED_VENUE, loc) ? w(FEED_VENUE[loc]) : loc || w('jcc');
     if (loc === 'JCC' || (!loc && !meetsAt)) pt = JCC_PT; // the circuit's booth; a meeting point staff set is known here by its link alone
   }

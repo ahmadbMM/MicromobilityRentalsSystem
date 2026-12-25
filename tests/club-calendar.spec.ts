@@ -115,6 +115,8 @@ test.describe('@customer:account club sessions in the calendar address', () => {
   type Fn = (ctx: { request: Request; env?: Record<string, string> }) => Promise<Response>;
   const NOW = Date.parse('2099-01-02T12:00:00+03:00');
   const lines = (ics: string) => ics.split('\r\n');
+  // a line over 75 bytes goes on in the next after a space (RFC 5545, 2026-12-25): read as one again
+  const whole = (f: Body): Body => (...a) => f(...a).replace(/\r\n /g, '');
   const blocks = (ics: string) => ics.split('BEGIN:VEVENT').slice(1);
   const field = (b: string, k: string) => lines(b).filter((l) => l.startsWith(k + ':')).map((l) => l.slice(k.length + 1));
   const booking = { id: 'q1', date: '2099-01-10', time: '06:30 - 07:00', ek: 'community', rk: 'saturday', appr: true, title: null, title_ar: null, meet: 'https://maps.app.goo.gl/meet1', loc: null, held: false };
@@ -123,7 +125,7 @@ test.describe('@customer:account club sessions in the calendar address', () => {
   const clubHeld = { id: '2099-01-17', club: true, date: '2099-01-17', time: '06:30 - 07:00', ek: 'community', rk: 'saturday', appr: true, title: null, title_ar: null, meet: 'https://maps.app.goo.gl/secret', loc: 'Secret Cafe', held: true };
 
   test('a club session is its own event: the booking app\'s link first, its link as the URL, no alarm, no ticket line', async () => {
-    const feedBody = (await freshModule('functions/api/ics.js')).feedBody as Body;
+    const feedBody = whole((await freshModule('functions/api/ics.js')).feedBody as Body);
     const ics = feedBody([booking, clubSat, clubYoga], 'en', 'https://site.test', NOW);
     const [b, s, y] = blocks(ics);
     expect(field(b, 'UID')).toEqual(['booking-q1@micromobility.sa']);
@@ -150,7 +152,7 @@ test.describe('@customer:account club sessions in the calendar address', () => {
   });
 
   test('before the spot is told a club session names no place and no meeting point, whatever the row carries', async () => {
-    const feedBody = (await freshModule('functions/api/ics.js')).feedBody as Body;
+    const feedBody = whole((await freshModule('functions/api/ics.js')).feedBody as Body);
     const [h] = blocks(feedBody([clubHeld], 'en', 'https://site.test', NOW));
     expect(h).not.toContain('LOCATION:');
     expect(h).not.toMatch(/secret|Meeting point/i);

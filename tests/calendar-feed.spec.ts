@@ -350,7 +350,7 @@ const bookingsOf = (): Booking[] => [
   { id: 'b2', name: 'Omar Zaki', customer_id: 'B', session_id: '2099-01-10', status: 'waiting', queue_num: 5, price: 45 },
 ];
 const uids = (ics: string) => [...ics.matchAll(/^UID:booking-([\w-]+)@micromobility\.sa$/gm)].map((m) => m[1]);
-const EMPTY = /^BEGIN:VCALENDAR\r\n(?:(?!BEGIN:VEVENT)[^\r\n]*\r\n)*END:VCALENDAR$/;
+const EMPTY = /^BEGIN:VCALENDAR\r\n(?:(?!BEGIN:VEVENT)[^\r\n]*\r\n)*END:VCALENDAR\r\n$/;
 
 test.describe('@customer:account /api/ics, the calendar address', () => {
   const realFetch = globalThis.fetch;
@@ -509,8 +509,10 @@ test.describe('@customer:account the calendar\'s events', () => {
   type Body = (items: unknown[], lang: string | undefined, origin: string, nowMs: number) => string;
   const NOW = Date.parse('2099-01-02T12:00:00+03:00');
   const lines = (ics: string) => ics.split('\r\n');
+  // a line over 75 bytes goes on in the next after a space (RFC 5545, 2026-12-25): read as one again
+  const whole = (f: Body): Body => (...a) => f(...a).replace(/\r\n /g, '');
   const field = (ics: string, k: string) => lines(ics).filter((l) => l.startsWith(k + ':')).map((l) => l.slice(k.length + 1));
-  const load = async () => (await freshModule('functions/api/ics.js')).feedBody as Body;
+  const load = async () => whole((await freshModule('functions/api/ics.js')).feedBody as Body);
 
   test('a ride that gathers starts at the gathering and ends two hours after the start, and names both times and its meeting point', async () => {
     const feedBody = await load();
@@ -524,7 +526,7 @@ test.describe('@customer:account the calendar\'s events', () => {
     expect(field(ics, 'URL')).toEqual(['https://site.test/my-bookings?tk=q1']); // opens that ticket
     expect(field(ics, 'DESCRIPTION')[1]).toBe('Reminder: Saturday Social Ride · Sat 3 Jan · 6:30 AM · Meeting point'); // the alarm's line, as the ticket's file has it
     expect(lines(ics).slice(0, 5)).toEqual(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MicroMobility//Bookings//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']);
-    expect(lines(ics).at(-1)).toBe('END:VCALENDAR');
+    expect(lines(ics).slice(-2)).toEqual(['END:VCALENDAR', '']);
   });
 
   test('a circuit night runs start to end, past midnight into the next day, at the circuit; a pool session says nothing about cycling', async () => {
@@ -567,7 +569,7 @@ test.describe('@customer:account the calendar\'s events', () => {
     const traits = new Function(`return ${/const KIND_TRAITS=(\{[^\n]*?\}\});/.exec(src)![1]}`)() as Record<string, { bike?: boolean }>;
     const noBike = Object.entries(traits).filter(([, v]) => v.bike === false).map(([k]) => k).sort();
     expect([...(m.FEED_NO_BIKE as Set<string>)].sort()).toEqual(noBike);
-    const feedBody = m.feedBody as Body;
+    const feedBody = whole(m.feedBody as Body);
     const ics = feedBody([
       { id: 'kb2', date: '2099-02-10', time: '17:00 - 18:00', ek: 'community', rk: 'ktbus', appr: false, title: null, meet: 'https://maps.app.goo.gl/bus1', loc: null },
       { id: 'fr1', date: '2099-02-13', time: '06:00 - 06:30', ek: 'community', rk: 'fri', appr: false, title: null, meet: null, loc: null },

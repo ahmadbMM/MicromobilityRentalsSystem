@@ -385,7 +385,7 @@ test('a circuit booking gets no popup: the ticket says what is paid at the booth
   await waitForSb(page);
   await bookInto(page, 'jcc', 's1');
 
-  await expect(page.locator('#tab-register .ticket-card')).toContainText('at the booth when you arrive');
+  await expect(page.locator('#tab-register .bk-rows')).toContainText('at the booth'); // the page's first row (2026-12-25), not said again on the ticket
   await expect(page.locator('#booth-popup')).toBeHidden();
 });
 

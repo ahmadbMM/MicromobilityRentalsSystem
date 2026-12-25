@@ -12307,14 +12307,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-swim
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='26' viewBox='0 0 80 26'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0 6c10 0 10-5 20-5s10 5 20 5 10-5 20-5 10 5 20 5' stroke='%2338B6E6' stroke-width='2' opacity='.55'/%3E%3Cpath d='M-10 18c10 0 10-5 20-5s10 5 20 5 10-5 20-5 10 5 20 5 10-5 20-5' stroke='%230B6FA4' stroke-width='2' opacity='.35'/%3E%3C/g%3E%3C/svg%3E") left 0 bottom 6px/80px 26px repeat-x,
     linear-gradient(to bottom,#fff 0 52%,rgba(56,182,230,.10) 100%) #fff;
   border:1px solid rgba(11,111,164,.3);padding-bottom:34px;}
-/* the states the night ticket left on paper keep their own signs under the theme (the doubled .tk-wl outranks every
-   theme's own card border, including the themes written further down: Defe 5K, Yoga, Farm House, Blood, KAUST tri, T100, Paint) */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.tk-wl.tk-wl{border:1.5px dashed var(--amber-2);}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th:is(.tk-wl,.tk-past) .ticket-num{color:var(--night-ink-2);}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.tk-wl .wl-note{color:var(--night-amber);}
-/* A circuit night's waitlist says so in a solid band, its own collection time under it (the owner, 2026-11-03). */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc.tk-wl .wl-loud{width:fit-content;padding:7px 12px;border-radius:var(--r-pill);background:var(--night-amber);color:var(--night);font-weight:800;}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-jcc.tk-wl .wl-loud::before{background:currentColor;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.tk-past .ticket-num{color:var(--night-ink-2);}
 /* A place still asked for (the owner's pick 37, 2026-12-25; _tkAsk): an outline on white in the ride's own colour, dark
    text, the amber mark its one filled thing. It wears no theme (tk-th), so the paper ticket's inks hold. */
 body:not(.view-staff) :is(.ticket-card,.land-today).tk-out{--tk-edge:var(--tk-band,var(--k,var(--ev,var(--go))));}
@@ -12328,7 +12321,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .ticke
 html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .ticket-num-block .ticket-num,html[dir="rtl"] body:not(.view-staff) .bk-face .ticket-num{text-align:right;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .tk-kmark{background:none;color:var(--tk-edge);box-shadow:inset 0 0 0 1.5px var(--tk-edge);}
 .ticket-card.tk-out .tk-logo-t100r{filter:invert(1);} /* its mark is drawn in white only */
-body:not(.view-staff) .land-today.tk-out .land-today-v{color:var(--ink-2);}
+body:not(.view-staff) .land-today.tk-out :is(.land-today-v,.tk-cd.land-today-cd){color:var(--ink-2);}
 body:not(.view-staff) .land-today.tk-out .land-today-n{color:var(--ink);}
 body:not(.view-staff) .land-today.tk-out .land-today-go{background:none;border-color:var(--line-2);color:var(--ink);}
 body:not(.view-staff) .wl-collect{margin-top:8px;font-size:var(--fs-15);font-weight:700;line-height:1.35;color:var(--amber);}
@@ -14671,12 +14664,13 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-bloo
   --night:var(--bld-t-bg);--night-2:var(--bld-t-2);--night-ink:var(--bld-t-ink);--night-ink-2:var(--bld-t-ink2);--night-line:var(--bld-t-line);--neon:var(--bld-t-ac);
   --night-amber:#8A5300;--night-red:var(--bld-t-red);--night-red-line:var(--bld-t-line);color:var(--night-ink);
   background:var(--bld-t-bg);border:1px solid var(--bld-t-edge);border-radius:var(--bld-r);}
-.ticket-card.th-blood .bld-plate{margin:0 0 14px;padding:14px 20px;border:0;border-radius:0;}
+.ticket-card.ev-blood .bld-plate{margin:0 0 14px;padding:14px 20px;border:0;border-radius:0;}
 .ticket-card.th-blood .ticket-qr-wrap{position:relative;z-index:1;}
-.ticket-card.th-blood .bld-tk{position:relative;z-index:1;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--night-line);}
+.ticket-card.ev-blood .bld-tk{position:relative;z-index:1;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);}
+.ticket-card.th-blood .bld-tk{border-top-color:var(--night-line);}
 /* the ticket after booking has no padding of its own: this block lines up with the row of buttons under it */
-#tab-register .ticket-card.th-blood .bld-tk{margin-inline:24px;margin-bottom:16px;}
-#tab-myrides .ticket-card.th-blood .bld-tk{margin-bottom:14px;}
+#tab-register .ticket-card.ev-blood .bld-tk{margin-inline:24px;margin-bottom:16px;}
+#tab-myrides .ticket-card.ev-blood .bld-tk{margin-bottom:14px;}
 .ticket-card.th-blood .bld-sum .cu-ic{color:var(--neon);}
 .ticket-card.th-blood .bld-more{background:transparent;color:var(--night-ink);border-color:var(--night-line);}
 .ticket-card.th-blood .bld-note{color:var(--night-ink-2);}
@@ -19857,10 +19851,6 @@ body:not(.view-staff) .ticket-num-block>.tk-logo:has(+.tk-kmark){display:inline-
 body:not(.view-staff) .tk-kmark{display:inline-grid;place-items:center;vertical-align:middle;width:32px;height:32px;margin:0 0 10px;margin-inline-start:10px;border-radius:50%;background:var(--tk-band,var(--go));color:var(--paper);}
 /* 14: the home tab's today card in its ride's theme (the theme rules above name .land-today.tk-th too) */
 body:not(.view-staff) .land-today.tk-th .land-today-go{color:var(--night);}
-body:not(.view-staff) .land-today.tk-th.wl{border:1.5px dashed var(--amber-2);}
-/* its words in the inks of its ride's ground: the plain waitlist card's amber and grey went dark on the circuit's navy (2026-12-25) */
-body:not(.view-staff) .land-today.tk-th.wl :is(.land-today-k,.wl-collect){color:var(--night-amber);}
-body:not(.view-staff) .land-today.tk-th.wl .land-today-v{color:var(--night-ink-2);}
 /* The breakfast pass (2026-12-11): the Saturday ride's breakfast block on the ticket of a rider who rode, framed, with the
    rider's name for the restaurant's door; staff's marks on the roster. */
 body:not(.view-staff) .bfp{border:2px solid var(--go,#077a4b);border-radius:var(--r-ctl);padding:10px 12px 12px;}

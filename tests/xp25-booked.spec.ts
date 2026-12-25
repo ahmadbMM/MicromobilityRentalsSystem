@@ -109,9 +109,30 @@ test.describe('@customer:booked you are booked', () => {
     expect(await page.evaluate(`!!S._fbpDue`)).toBe(false);
     await page.evaluate(`_fbpWake()`);
     expect(await page.evaluate(`!!S._fbpDue`)).toBe(false); // still ahead today
+    await page.evaluate(`window._pendingRatingId=()=>null;window._pendingWaiver=()=>null;window._fbpHome=()=>'ios'`);
+    await page.evaluate(`_fbpWake()`);
+    expect(await page.evaluate(`_POPQ.length`)).toBe(0);
     await page.clock.setFixedTime(NOW + 24 * 36e5);
     await page.evaluate(`_fbpWake()`);
-    expect(await page.evaluate(`S._fbpDue&&S._fbpDue.ids`)).toEqual(['q1aaaaaa']);
+    await expect(page.locator('.fbp-dlg')).toBeVisible();
+  });
+
+  test('that pop-up is kept until it has been shown: a visit it could not open on loses nothing, and it comes once', async ({ page }) => {
+    await open(page, [bk('q1aaaaaa', '2026-12-24', 14, { status: 'done', price: 0, paid: true, rating_exp: 9, rating_bike: 9 })], { sessions: [sess('2026-12-24'), ...SESSIONS] });
+    await page.evaluate(`localStorage.setItem(FBP_KEY+':w:c1','q1aaaaaa')`);
+    await page.reload();
+    await waitForSb(page);
+    await page.waitForFunction(`S.dataLoaded===true&&S.queue.length===1`);
+    await page.evaluate(`window._pendingRatingId=()=>null;window._pendingWaiver=()=>null;window._fbpHome=()=>'';renderLandingAvail()`); // Android has not offered the app
+    await page.waitForTimeout(900);
+    await expect(page.locator('.fbp-dlg')).toHaveCount(0);
+    expect(await page.evaluate(`localStorage.getItem(FBP_KEY+':w:c1')`)).toBe('q1aaaaaa');
+    await page.evaluate(`window._fbpHome=()=>'ios';renderLandingAvail()`);
+    await expect(page.locator('.fbp-dlg')).toBeVisible();
+    expect(await page.evaluate(`[localStorage.getItem(FBP_KEY+':w:c1'),localStorage.getItem(FBP_KEY+':c1')]`)).toEqual([null, '1']);
+    await page.evaluate(`_fbpClose();renderLandingAvail()`);
+    await page.waitForTimeout(900);
+    await expect(page.locator('.fbp-dlg')).toHaveCount(0);
   });
 
   test('a booking still on the phone says Not sent yet, with no number, no code and no calendar', async ({ page }) => {
@@ -183,6 +204,43 @@ test.describe('@customer:booked the calendar', () => {
     expect(t).not.toMatch(/GEO:|X-APPLE-STRUCTURED/);
   });
 
+  test('both files keep to 75 bytes a line, never cut a letter, and end on a line', async ({ page }) => {
+    const bytes = (l: string) => Buffer.byteLength(l, 'utf8');
+    const check = (t: string, what: string) => {
+      expect(t.endsWith('END:VCALENDAR\r\n'), what).toBe(true);
+      expect(t.replace(/\r\n/g, ''), what).not.toMatch(/[\r\n]/);
+      for (const l of t.split('\r\n')) { expect(bytes(l), l).toBeLessThanOrEqual(75); expect(l).not.toContain('\ufffd'); }
+    };
+    await open(page, [bk('l1aaaaaa', LATER, 4)], { lang: 'ar' });
+    await page.waitForFunction(`document.documentElement.dir==='rtl'`);
+    const raw = await page.evaluate(`(()=>{let t='';window._icsSave=x=>{t=x;};downloadBookingICS('${LATER}','l1aaaaaa');return t;})()`) as string;
+    check(raw, 'the phone’s file');
+    expect(raw.replace(/\r\n /g, '')).toContain('حلبة كورنيش جدة');
+    const src = readFileSync('functions/api/ics.js', 'utf8');
+    const m = await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`) as { feedBody: (i: unknown[], l: string, o: string, n: number) => string; icsBody: (e: unknown) => string };
+    const item = { id: 'k1', date: '2026-12-29', time: '06:00 - 06:30', ek: 'community', rk: 'ktri', appr: false, title: null, title_ar: null, meet: null, loc: null, held: false };
+    const feed = m.feedBody([item], 'ar', 'https://x.test', NOW);
+    check(feed, 'the subscribed calendar');
+    expect(feed).not.toContain('GEO:'); // the KAUST race is not at the circuit
+    check(m.icsBody({ uid: 'u', st: '20261227T180000Z', en: '20261227T200000Z', ti: 'a, b; c\\d', lo: 'x "y"', pt: '21.6,39.1', de: 'ن'.repeat(300), al: 'z', url: 'https://x.test' }), 'the iPhone’s file');
+  });
+
+  test('a party’s entry is the seated rider’s, whoever the ticket is named by', async ({ page }) => {
+    await open(page, [bk('p1aaaaaa', LATER, 4, { status: 'waitlist', waitlist_num: 1 }), bk('p2aaaaaa', LATER, 5, { name: 'Ali Haddad' })]);
+    expect(await icsOf(page, LATER, 'p1aaaaaa')).toContain('UID:booking-p2aaaaaa@');
+  });
+
+  test('the entry’s link waits for a slow sign-in, then opens that ticket; a booking of somebody else opens nothing', async ({ page }) => {
+    await open(page, [bk('q1aaaaaa', D, 14), bk('l1aaaaaa', LATER, 4)]);
+    await page.evaluate(`goCustomer('myrides')`);
+    const row = page.locator(`#tab-myrides [id="up-${await page.evaluate(`_wlKey(_qGet('l1aaaaaa'))`)}"]`);
+    await expect(row).not.toHaveClass(/wl-open/);
+    await page.evaluate(`(()=>{window.__in=[S.loggedIn,getSession];S.loggedIn=null;window.getSession=()=>null;S.custTab='home';_stcSeek('l1aaaaaa',1);_stcSeek('nobody01',1);})()`);
+    await page.waitForTimeout(1700); // longer than the tries it has
+    await page.evaluate(`(()=>{S.loggedIn=window.__in[0];window.getSession=window.__in[1];S.custTab='myrides';})()`);
+    await expect(row).toHaveClass(/wl-open/);
+  });
+
   test('the server’s alarms and the circuit’s point are the app’s', async ({ page }) => {
     const src = readFileSync('functions/api/ics.js', 'utf8');
     const { rideAlarms } = await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`) as { rideAlarms: (s: number, n: number) => string[] };
@@ -221,6 +279,31 @@ test.describe('@customer:booked a waiting place', () => {
     await page.waitForFunction(`typeof _searchExact==='function'&&getQueue().length===1`);
     const hit = (q: string) => page.evaluate(`!!_searchExact(getQueue()[0],'${q}')`);
     expect([await hit('23'), await hit('W2'), await hit('24'), await hit('W23')]).toEqual([true, true, false, false]);
+  });
+
+  test('booking 5 read out comes before the waitlist’s W5, on the camera’s search and the roster', async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+    await stubSupabase(page, { sessions: SESSIONS, bikes: [], queue_entries: [bk('w5aaaaaa', D, 3, { status: 'waitlist', waitlist_num: 5, customer_id: 'c2' }), bk('n5aaaaaa', D, 5, { name: 'Ali Haddad', customer_id: 'c3' })] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setStaffTab('queue')`);
+    await page.waitForFunction(`typeof _dkXExactFirst==='function'&&typeof _scanFindLines==='function'&&getQueue().length===2`);
+    const got = (q: string) => page.evaluate(`[_scanFindLines('${q}'),_dkXExactFirst(getQueue().slice().sort((a,b)=>a.queueNum-b.queueNum),'${q}')].map(l=>l[0].id)`);
+    expect(await got('5')).toEqual(['n5aaaaaa', 'n5aaaaaa']);
+    expect(await got('W5')).toEqual(['w5aaaaaa', 'w5aaaaaa']);
+    expect(await page.evaluate(`_scanFindListHtml('3')`)).toContain('#3 · W5'); // the number the rider reads out is on the line
+  });
+
+  test('on white: the countdown of a ride awaiting approval, and the donor lines inside the card', async ({ page }) => {
+    const blood = sess('2026-12-27-bd', { event_kind: 'community', ride_kind: 'blood', needs_approval: false, title: 'Blood Donation' });
+    await open(page, [bk('s1aaaaaa', SAT, 7, { price: 0 }), bk('b1aaaaaa', '2026-12-27-bd', 9, { status: 'waitlist', waitlist_num: 1, price: 0 })], { sessions: [...SESSIONS, blood] });
+    const cd = page.locator('.land-today.tk-out .land-today-cd');
+    await expect(cd).toBeVisible();
+    expect(await cd.evaluate((e) => { const p = document.createElement('i'); p.style.color = 'var(--ink-2)'; e.parentElement!.append(p); const same = getComputedStyle(p).color === getComputedStyle(e).color; p.remove(); return same; })).toBe(true);
+    await done(page, 'b1aaaaaa');
+    // polled: the event's own rules come with the page's full stylesheet
+    await expect.poll(() => page.locator('#tab-register .ticket-card.tk-out .bld-tk').evaluate((e) => e.getBoundingClientRect().left - e.closest('.ticket-card')!.getBoundingClientRect().left)).toBeGreaterThan(16);
   });
 
   test('a held place keeps its full colours; one awaiting approval is an outline without a number', async ({ page }) => {

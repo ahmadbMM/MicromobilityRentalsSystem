@@ -50,19 +50,18 @@ test.describe('@customer:tickets every ticket in its event’s colours', () => {
       return { kind: (/\bev-(\w+)/.exec(c.className) || [])[1], th, st, bg: cs.backgroundColor, img: cs.backgroundImage, border: cs.borderTopStyle, mark: img ? new URL(img.src).pathname : '' };
     }));
     const by = Object.fromEntries(look.map((x) => [x.kind + (x.st === 'wl' ? '-wl' : ''), x]));
-    // the circuit: navy with the chevrons, the white JCC mark; its waitlist ticket too, with the dashed edge
+    // the circuit: navy with the chevrons, the white JCC mark; its waitlist ticket is an outline on white with the dark mark (the owner, 2026-12-25)
     expect(by.jcc).toMatchObject({ th: 'jcc', st: 'live', bg: 'rgb(6, 52, 111)', mark: '/jcc-white.webp' });
     expect(by.jcc.img).toContain('linear-gradient');
-    expect(by['jcc-wl']).toMatchObject({ th: 'jcc', bg: 'rgb(6, 52, 111)', border: 'dashed' });
+    expect(by['jcc-wl']).toMatchObject({ th: '', bg: 'rgb(255, 255, 255)', border: 'dashed', mark: '/jcc.webp' });
     // the Saturday ride wears its own (the owner's pick C4, 2026-11-13): white and the brand green; the pattern stays the other
     // Experiences tickets' (T100, below). No picture across its top (the user, 2026-11-13: "remove the images at the top of
     // the booking cards").
     expect(by.saturday).toMatchObject({ th: 'saturday', bg: 'rgb(255, 255, 255)', mark: '/logo-dark.webp' });
     expect(by.saturday.img).toBe('none');
     await expect(page.locator('#tab-myrides .ticket-card .k-art')).toHaveCount(0);
-    // the pool (a reservation staff have not confirmed yet): pool blue and the water's lines (2026-10-12)
-    expect(by.swim).toMatchObject({ th: 'swim', st: 'paper', bg: 'rgb(255, 255, 255)', mark: '/logo-dark.webp' });
-    expect(by.swim.img).toContain('56, 182, 230');
+    // the pool (a reservation staff have not confirmed yet): an outline until they do (2026-12-25)
+    expect(by.swim).toMatchObject({ th: '', st: 'paper', bg: 'rgb(255, 255, 255)', border: 'dashed', mark: '/logo-dark.webp' });
     // a Petromin night: Petromin's speed stripes and its logo (2026-10-12)
     expect(by.petromin).toMatchObject({ th: 'petromin', bg: 'rgb(255, 255, 255)', mark: '/assets/petromin-logo.png' });
     expect(by.petromin.img).toContain('d6202a');

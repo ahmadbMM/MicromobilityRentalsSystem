@@ -146,7 +146,7 @@ test.describe('@customer:farm Farm House Night', () => {
     // one booking: the family shares its group
     expect(new Set(rows.map((r) => r.group_id)).size).toBe(1);
     const tk = page.locator('#tab-register .ticket-card').first();
-    await expect(tk).toHaveClass(/\bth-farm\b/);
+    await expect(tk).toHaveClass(/\bev-farm\b.*\btk-out\b/); // asked for, not approved: an outline (2026-12-25)
     await expect(tk).toContainText('Waiting for confirmation');
     // booked: the ticket carries the Instagram, the plate above it no longer does
     await expect(page.locator('#tab-register .fh-flow-ig')).toHaveCount(0);
@@ -178,7 +178,7 @@ test.describe('@customer:farm Farm House Night', () => {
     await custBoot(page, { 'rpc:my_bookings': mine, queue_entries: mine });
     await page.evaluate(`setCustTab('myrides')`);
     const tk = page.locator('#tab-myrides .ticket-card').first();
-    await expect(tk).toHaveClass(/\bth-farm\b/);
+    await expect(tk).toHaveClass(/\bev-farm\b.*\btk-out\b/);
     await expect(tk).toContainText('Arrival 4:30 PM · Dinner 8:30 PM');
     await expect(tk).not.toContainText('Gathering');
     // the farm's Instagram on the ticket
@@ -249,7 +249,7 @@ test.describe('@customer:farm Farm House Night', () => {
     const mine = [{ ...base, id: 'q1', queue_num: 4, name: 'Sara Haddad' }];
     await custBoot(page, { 'rpc:my_bookings': mine, queue_entries: mine });
     await page.evaluate(`setCustTab('myrides')`);
-    await expect(page.locator('#tab-myrides .ticket-card').first()).toHaveClass(/\bth-farm\b/);
+    await expect(page.locator('#tab-myrides .ticket-card').first()).toHaveClass(/\bev-farm\b.*\btk-out\b/);
     const acts = await page.locator('#tab-myrides .cu-tk-more').getAttribute('data-on-click'); // bk9 #4: More holds them
     expect(acts).not.toContain('fhdrop');
     expect(acts).toContain('cancel');

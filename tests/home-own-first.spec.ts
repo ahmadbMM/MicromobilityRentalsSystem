@@ -127,10 +127,10 @@ test.describe('@customer:home-order the own booking first', () => {
   test('two bookings on one day and a waitlisted one: the card keeps its words', async ({ page }) => {
     await rider(page, [jcc(TON), jcc(TUE)], [bk({ status: 'waitlist' }), bk({ id: 'q2', name: 'Omar Haddad', status: 'waitlist', queue_num: 5 })]);
     await expect(page.locator('.land-today')).toHaveClass(/\bwl\b/);
-    await expect(page.locator('.land-today-n')).toHaveCount(0); // no number of a waitlist
+    await expect(page.locator('.land-today-n')).toHaveText('#4, #5'); // the booking numbers (the owner, 2026-12-25), never the waitlist's
     for (const q of ['.land-today-k', '.land-today-v', '.wl-collect']) {
       const col = await page.locator('.land-today ' + q).evaluate((e) => getComputedStyle(e).color);
-      for (const g of ['#06346F', '#0A4C96']) expect(await ratio(page, col, g), q).toBeGreaterThan(4.5);
+      expect(await ratio(page, col, q === '.land-today-k' ? '#F2C66D' : '#FFFFFF'), q).toBeGreaterThan(4.5); // an outline on white, its mark filled
     }
   });
   test('signing out drops the phone\'s notes', async ({ page }) => {
