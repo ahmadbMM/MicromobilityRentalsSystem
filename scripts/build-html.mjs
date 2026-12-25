@@ -619,12 +619,17 @@ sw = sw.replace(/const STAFF_PARTS = \[[^\]]*\];/, `const STAFF_PARTS = ${JSON.s
     .replace(/^const SUPABASE_KEY = '[^']*';$/m, `const SUPABASE_KEY = '${sbKey}';`);
   if (!dp.includes(`const SUPABASE_URL = '${sbUrl}';`) || !dp.includes(`const SUPABASE_KEY = '${sbKey}';`)) throw new Error('build: could not stamp the database into display.js');
   if (dp !== dpBefore) await put(dpUrl, dp);
+  // A rider's own ticket page (t/, 2026-12-27) the same way.
+  const tkUrl = new URL('../t/t.js', import.meta.url), tkBefore = await readFile(tkUrl, 'utf8');
+  const tk = tkBefore.replace(/^const SUPABASE_URL = '[^']*';$/m, `const SUPABASE_URL = '${sbUrl}';`).replace(/^const SUPABASE_KEY = '[^']*';$/m, `const SUPABASE_KEY = '${sbKey}';`);
+  if (!tk.includes(`const SUPABASE_URL = '${sbUrl}';`) || !tk.includes(`const SUPABASE_KEY = '${sbKey}';`)) throw new Error('build: could not stamp the database into t/t.js');
+  if (tk !== tkBefore) await put(tkUrl, tk);
 }
 // The TV page and the 404 page name their files by hash (full review 2026-12-22): unversioned, the service worker of a
 // browser that had opened the app answered the new page with the last deploy's display.js / display.css from its cache.
 // Both stamps are written here, above the cache name: display.js and the two pages are hashed into it below, so stamped
 // after it they left the name one build behind and CI refused the commit as stale (review 2026-12-25).
-for (const [page, files] of [['display.html', ['display.css', 'display.js']], ['404.html', ['404.css']]]) {
+for (const [page, files] of [['display.html', ['display.css', 'display.js']], ['404.html', ['404.css']], ['t/index.html', ['t/t.css', 't/words.js', 't/t.js']]]) {
   const pUrl = new URL('../' + page, import.meta.url);
   const before = await readFile(pUrl, 'utf8');
   let html = before;

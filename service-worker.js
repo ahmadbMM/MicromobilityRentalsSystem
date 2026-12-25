@@ -160,10 +160,11 @@ self.addEventListener('activate', (e) => {
     // Everything but this version's cache goes, including the old 'mmcq-img' photo cache (see the
     // note at the end of the fetch handler), once what is named by its version has been carried over,
     // and the reader's language with its words (a language picked since this version was installed).
-    // The Community tab's report photo (member-hub.js _hubImgDisk) is the app's own, one picture: it stays.
+    // The Community tab's report photo (member-hub.js _hubImgDisk) is the app's own, one picture: it stays. So do the
+    // files of a rider's own ticket page (mm-t-*), which its own worker keeps (t/sw.js).
     carryOver().then(() => caches.open(CACHE)).then(keepLang).then(() => caches.keys()).then((keys) => {
       updated = keys.some((k) => k !== CACHE && k !== 'mmcq-img' && k.startsWith('mmcq-'));
-      return Promise.all(keys.filter((k) => k !== CACHE && k !== 'cq-hub-img').map((k) => caches.delete(k)));
+      return Promise.all(keys.filter((k) => k !== CACHE && k !== 'cq-hub-img' && !k.startsWith('mm-t-')).map((k) => caches.delete(k)));
     })
       // Evict the poisoned shell entry left by earlier versions. The cache NAME is a hash of
       // the files the site ships (scripts/build-html.mjs), so a worker-only fix does not
@@ -257,6 +258,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+
+  // A rider's own ticket page (/t/) and its files are its own worker's (t/sw.js), never this one's.
+  if (url.origin === self.location.origin && /^\/t(?:\/|$)/.test(url.pathname)) return;
 
   // The page shell: serve the cached index.html INSTANTLY (no network wait), and refresh
   // it in the background for next time (stale-while-revalidate). A new deploy therefore

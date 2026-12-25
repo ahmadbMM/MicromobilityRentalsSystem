@@ -48,7 +48,7 @@ const BUILT_JS = new Set(['app.js', 'staff.js', 'service-worker.js']);
 // screen, the boards) came after the first figure: CI reads 328.9 KB. The same files went out as written until now, 401 KB.
 // 332 -> 195 (2026-12-25): the modules ship with their English alone (scripts/cut-words.mjs): 173.7 KB.
 const SIDE_BUDGET_KB = 195;
-export const DIRS = ['functions', 'staff', 'staff-parts', 'rider-parts', 'vendor', 'splash', 'fonts', 'lang', 'assets', 'cities']; // staff-parts: the staff half's sections, written by build-html; rider-parts: the one-off events' steps and skins, the same way (2026-12-08)
+export const DIRS = ['functions', 'staff', 'staff-parts', 'rider-parts', 'vendor', 'splash', 'fonts', 'lang', 'assets', 'cities', 't']; // t: a rider's own ticket page (2026-12-27); staff-parts: the staff half's sections, written by build-html; rider-parts: the one-off events' steps and skins, the same way (2026-12-08)
 
 // Which requests run functions/_middleware.js (2026-10-05). With no _routes.json every request did:
 // one Function invocation per font, image and script on every page load. Excluded now: the asset
@@ -65,7 +65,7 @@ const ROUTES_KEEP_FILES = new Set(['index.html', '404.html', '_headers', '_redir
 // The files the middleware serves packed (25 December 2026), so they do run it: each load of one that is not on the phone
 // yet is a Function call. The same names are in PACKED in functions/_middleware.js (tests/xp25-platform.spec.ts holds them together).
 export const PACKED = ['app.js', 'app.css', 'staff.js'];
-const ROUTES_KEEP_DIRS = new Set(['functions', 'staff']);
+const ROUTES_KEEP_DIRS = new Set(['functions', 'staff', 't']);
 export function routesJson() {
   return {
     version: 1,

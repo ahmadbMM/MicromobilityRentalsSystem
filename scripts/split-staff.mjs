@@ -882,6 +882,7 @@ export const RIDER_PARTS = {
   waits: { html: ['_wtTkHtml', '_wtHereHtml', '_wtNoneRow', '_wtRegHtml'], run: ['_wtPlaceOpen', '_wtAfterBook', '_wtAskRun'], skin: [] }, // not an event: waiting for a place - You have a place, I would also take, I'm here, No place opened (2026-12-25)
   attend: { html: [], run: ['_stcNo', '_stcOpen', '_comePick', 'showCancelReasonModal', 'showRescheduleModal', '_cxBack', '_newsOpen'], skin: [] }, // not an event: Can't come and Cancel (who of a party, move to another night), the choice after a yes, a cancel taken back, what changed on a ride (2026-12-25)
   arrive: { html: [], run: ['_harRow'], skin: ['har-list', 'har-pop'] }, // not an event: Help when I arrive on Account > Riding, its ticks and the yes (2026-12-25)
+  mates: { html: [], run: ['_rktOpen', '_rktPlan'], skin: ['mt-pop'] }, // not an event: a rider's own ticket link and the plan for the group (2026-12-27)
   appfix: { html: [], run: ['_afxOpen'], skin: [] }, // not an event: an applicant's changes (/?appfix=, /?learnfix=), a page only a personal link opens (2026-12-25, 4 KB gzipped off every rider's page)
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };

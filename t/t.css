@@ -1,0 +1,46 @@
+/* A rider's own ticket page (t/index.html). The app's own colours, sizes and shapes (styles.css, the customer tokens); light only. */
+@font-face{font-family:'Rubik';font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/Rubik-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/Rubik-var-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Noto Sans Devanagari';font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/NotoSansDevanagari-var-devanagari.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF;}
+:root{color-scheme:light only;--paper:#FBF9F4;--card:#fff;--ink:#1A1919;--ink-2:#4A4843;--line:rgba(26,25,25,.12);--line-3:rgba(26,25,25,.48);--go:#077A4B;--go-2:#06603B;--go-wash:rgba(7,122,75,.08);--amber:#8A5C14;--amber-wash:rgba(185,138,26,.10);--red:#A33B2E;}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:400 .9375rem/1.45 'Rubik','Noto Sans Devanagari',system-ui,sans-serif;padding:0 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:420px;margin:0 auto;padding:12px 0;}
+header img{height:28px;width:auto;}
+select{min-height:44px;max-width:60%;padding:0 12px;border:1px solid var(--line-3);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:1rem;}
+main{max-width:420px;margin:0 auto;}
+p,h1{margin:0;overflow-wrap:anywhere;}
+.card{padding:20px;border-radius:26px;background:var(--card);box-shadow:0 0 0 1px rgba(26,25,25,.06),0 1px 2px rgba(64,52,44,.08),0 8px 20px -8px rgba(64,52,44,.16);text-align:center;}
+h1{font-size:1.625rem;font-weight:700;line-height:1.2;}
+.ride{margin-top:4px;font-weight:600;font-size:1.0625rem;}
+.day,.hrs{color:var(--ink-2);}
+.st{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:8px;background:var(--amber-wash);color:var(--amber);font-weight:600;}
+.st.in{background:var(--go-wash);color:var(--go-2);}
+.st.off{background:none;color:var(--red);font-size:1.0625rem;}
+.qr{position:relative;width:232px;height:232px;margin:16px auto 0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line);}
+.qr canvas{display:block;width:232px;height:232px;}
+.qr [hidden]{display:none;}
+.qr .ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.ring path{fill:none;stroke:var(--go);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:24 76;animation:ring 2.4s linear infinite;} /* it moves for everyone, as on the app's ticket: a picture of the code cannot */
+@keyframes ring{to{stroke-dashoffset:-100;}}
+.nolib{display:flex;align-items:center;justify-content:center;height:auto;min-height:88px;}
+.nolib .ring{display:none;}
+.fb{padding:14px;color:var(--ink-2);}
+.nolib+.ref{font-size:1.625rem;}
+.ref{margin-top:10px;font-weight:700;letter-spacing:.02em;}
+.clk{display:inline-flex;align-items:center;gap:8px;color:var(--ink-2);font-variant-numeric:tabular-nums;}
+.clk i{width:8px;height:8px;border-radius:50%;background:var(--go);}
+.num{margin-top:10px;font-size:1.0625rem;}
+.num b{font-size:1.25rem;}
+.at{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-weight:600;}
+.col{margin-top:12px;color:var(--ink-2);}
+:is(.col,.old,.hrs) bdi{white-space:nowrap;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:10px 16px;border:1px solid var(--line-3);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;}
+.btn svg{flex:none;width:20px;height:20px;}
+.btn.go{margin-top:20px;border-color:var(--go);background:var(--go);color:#fff;}
+:is(.btn,select):focus-visible{outline:2px solid var(--go);outline-offset:2px;}
+.say p{margin-top:8px;color:var(--ink-2);}
+.load{padding:64px 0;text-align:center;color:var(--ink-2);}
+.old{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--amber-wash);color:var(--amber);font-weight:600;text-align:center;}
+@media (max-width:339px){.card{padding:16px;}}

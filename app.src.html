@@ -1544,7 +1544,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   wtPlace:'You have a place',wtGoDesk:'You have a place. Go to the desk',wtNone:'No place opened',wtAlso:'I would also take',wtTake:'{0}: take it',wtSize:', size {0}',wtTakeT:'Take this bike?',wtTakeGo:'Take it',wtHere:'I’m here',wtHereOk:'You’re here',wtAlsoErr:'Your other bike types were not saved.',wlOnList:'On the waitlist',
   bikesN_one:'{0} bike',bikesN_two:'{0} bikes',bikesN_few:'{0} bikes',bikesN_many:'{0} bikes',bikesN_other:'{0} bikes',
   custOnHouse:'On the house',
-  payDueLabel:'Pay at the booth',
+  mtSend:'Send ticket',mtNew:'New link',mtEnd:'Withdraw the link',mtOut:'A link was sent before. A new one stops it.',mtEnded:'The link no longer works',mtNo:'This ticket cannot be sent any more',mtBusy:'Too many links. Try again in an hour.',mtMsg:'Your ticket',mtPlan:'Send the plan to my group',mtBeThere:'Be there at {0}',payDueLabel:'Pay at the booth',
   
   cancelPartyNote:'This cancels the booking for all {0} riders.',
   keepBookingBtn:'Keep booking',
@@ -2299,7 +2299,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   wtPlace:'لديك مكان',wtGoDesk:'لديك مكان. يُرجى التوجّه إلى المكتب',wtNone:'لم يتوفر مكان',wtAlso:'يناسبني أيضاً',wtTake:'{0}: حجز',wtSize:'، مقاس {0}',wtTakeT:'حجز هذه الدراجة؟',wtTakeGo:'حجز',wtHere:'أنا هنا',wtHereOk:'تم تسجيل وصولك',wtAlsoErr:'لم تُحفظ أنواع الدراجات الأخرى.',wlOnList:'على قائمة الانتظار',
   bikesN_one:'دراجة واحدة',bikesN_two:'دراجتان',bikesN_few:'{0} دراجات',bikesN_many:'{0} دراجة',bikesN_other:'{0} دراجة',
   custOnHouse:'على حسابنا',
-  payDueLabel:'الدفع عند الكشك',
+  mtSend:'إرسال التذكرة',mtNew:'رابط جديد',mtEnd:'سحب الرابط',mtOut:'يوجد رابط سابق. الرابط الجديد يوقفه.',mtEnded:'لم يعد الرابط يعمل',mtNo:'لم يعد إرسال هذه التذكرة ممكنًا',mtBusy:'روابط كثيرة. يمكن المحاولة بعد ساعة.',mtMsg:'تذكرتك',mtPlan:'إرسال الخطة إلى مجموعتي',mtBeThere:'الحضور عند {0}',payDueLabel:'الدفع عند الكشك',
   
   cancelPartyNote:'سيُلغى الحجز لجميع المشاركين ({0}).',
   keepBookingBtn:'إبقاء الحجز',
@@ -8976,6 +8976,8 @@ function _suInit(){
     SU_PH.forEach(([c,p])=>{if(empty(p)&&d.v[p]){put(c,d.v[c]);put(p,d.v[p]);}});
     if(!S.signupGender&&(d.g==='male'||d.g==='female'))setSignupGender(d.g);
   }
+  // The first name off a rider's own ticket page (t/t.js, card 51), once; nothing else comes over and nothing joins the accounts.
+  try{const n=sessionStorage.getItem('mm_tn'),a=document.getElementById('a-first');if(n){sessionStorage.removeItem('mm_tn');if(!a.value){a.value=n.slice(0,60);_suKeep();}}}catch(e){}
   f._suOn=true;_fnl('v_new');
   const off=id=>{const el=document.getElementById(id),x=el&&el.closest('.auth-field').querySelector('.auth-fix');if(x)x.remove();};
   f.addEventListener('input',e=>{_suKeep();if(e.target.id==='a-email'||e.target.id==='a-phone')off(e.target.id);});
@@ -28702,7 +28704,7 @@ function _tkShareUrl(e){
 // ── A ticket's More (bk9 #4, 2026-12-09) ──────────────────────────────────────────────────────────────────
 // A centred pop-up named after the booking (its event and date), with what used to be three rows of buttons on the ticket.
 // Share stays open and says Copied where there is no share sheet; every other choice closes it and does what its button did.
-const _TK_ACT={cal:['addToCalendarBtn','cal'],share:['tcShare','share'],vled:['vlEdBtn','doc'],edit:['editBtn','doc'],fhdrop:['editBtn','doc'],resch:['rescheduleBtn','again'],cancel:['cancelBooking','close'],leave:['leaveWlBtn','close']};
+const _TK_ACT={cal:['addToCalendarBtn','cal'],share:['tcShare','share'],plan:['mtPlan','people'],vled:['vlEdBtn','doc'],edit:['editBtn','doc'],fhdrop:['editBtn','doc'],resch:['rescheduleBtn','again'],cancel:['cancelBooking','close'],leave:['leaveWlBtn','close']};
 function _tkActsOpen(id,acts){
   const e=_qGet(id),m=document.getElementById('confirm-modal');if(!e||!m)return;
   _calfPeek(S.loggedIn||getSession());
@@ -28716,6 +28718,7 @@ function _tkActsOpen(id,acts){
     </div>
   </div>`;
   const f=m.querySelector('.tk-act');if(f)try{f.focus();}catch(_){}
+  if(L.includes('plan')&&typeof _loadRiderPart==='function')_loadRiderPart('mates').catch(()=>{}); // here before the tap: a share sheet opens only in the tap itself
 }
 function _on_tkActs_bd(event,el){if(event.target===el)closeConfirm();}
 async function _tkActGo(k,id,el){
@@ -28728,6 +28731,7 @@ async function _tkActGo(k,id,el){
     if(el){const was=el.innerHTML;el.innerHTML=`${_cuIc('tick',18)}<span>${esc(t('vtCopied'))}</span>`;setTimeout(()=>{if(el.isConnected)el.innerHTML=was;},2000);}
     return;
   }
+  if(k==='plan')return _rktPlan(id,el);
   if(k==='cal'){_calAsk(sid,id);return;}
   closeConfirm();
   if(k==='vled')_vlEditOpen(id);
@@ -28736,6 +28740,93 @@ async function _tkActGo(k,id,el){
   else if(k==='resch')showRescheduleModal(sid);
   else if(k==='cancel'||k==='leave')showCancelReasonModal(id);
 }
+// ── A rider's own ticket and the group's plan (card 51, 2026-12-27; rider part 'mates') ───────────────────────
+// The code comes from the server once and only its hash stays there, so this phone holds the link in memory alone: after a
+// reload the pop-up offers a new link, which ends the one sent before. The address keeps the code after a #, which no server sees.
+let _rktD=null,_rktAt=0;const _rktUrls={};
+async function _rktOpen(id){
+  if(_offlineStop(()=>_rktOpen(id)))return;
+  const e=_qGet(id);if(!e)return;
+  _rktD={id,name:e.name,url:_rktUrls[id]||'',out:false,busy:false,err:''};_rktAt=Date.now();
+  _rktDraw();const h=document.getElementById('dlgt-mt');if(h)try{h.focus({preventScroll:true});}catch(_){}
+  if(!_rktD.url)await _rktAsk(false);
+}
+async function _rktCall(fn,a){
+  const c=S.loggedIn||getSession();if(!c||!c.session_token)return{ok:false,error:'denied'};
+  let r;try{r=await sb.rpc(fn,{p_id:c.id,p_token:c.session_token,...a});}catch(x){r={error:x};}
+  if(r.error&&_rpcAbsent(r.error)){S._rktGone=true;return{ok:false,error:'bad'};}
+  return !r.error&&r.data&&typeof r.data.ok==='boolean'?r.data:{ok:false,error:''};
+}
+async function _rktAsk(fresh){
+  const D=_rktD;if(!D||D.busy)return;D.busy=true;D.err='';_rktDraw();
+  const r=await _rktCall('customer_ticket_link',{p_entry_id:D.id,p_new:!!fresh});
+  D.busy=false;
+  if(r.ok&&/^[0-9a-f]{48}$/.test(r.code||'')){D.url=_rktUrls[D.id]=location.origin+'/t/#'+r.code;D.out=false;_rktKey(D.id);}
+  else if(r.ok&&r.open){D.url=_rktUrls[D.id]||'';D.out=!D.url;}
+  else D.err=r.error==='busy'?'mtBusy':['late','gone','bad'].includes(r.error)?'mtNo':'errConnection';
+  _rktBack(D);
+}
+function _rktBack(D){if(_rktD===D&&document.querySelector('#confirm-modal .mt-pop'))_rktDraw();} // closed while it was asked: it stays closed
+async function _rktEnd(){
+  const D=_rktD;if(!D||D.busy)return;D.busy=true;D.err='';_rktDraw();
+  const r=await _rktCall('customer_ticket_link_end',{p_entry_id:D.id});
+  D.busy=false;
+  if(r.ok){delete _rktUrls[D.id];_rktKey(D.id);D.url='';D.out=false;D.done=true;}
+  else D.err=r.error==='gone'?'mtNo':'errConnection';
+  _rktBack(D);
+}
+// A link that had been opened takes the row's ticket secret with it: this phone reads the new one, or its own code would be refused.
+async function _rktKey(id){
+  const c=S.loggedIn||getSession();if(!c||!c.session_token)return;
+  let r;try{r=await sb.rpc('my_bookings',{p_id:c.id,p_token:c.session_token}).select('id,ticket_key').in('id',[id]);}catch(x){return;}
+  const x=!r.error&&Array.isArray(r.data)&&r.data.find(y=>y.id===id),e=_qGet(id);
+  if(!x||!e||!_tcdKeyOk(x.ticket_key)||e.tkKey===x.ticket_key)return;
+  e.tkKey=x.ticket_key;if(S.view==='customer'&&S.custTab==='myrides')renderMyRides();
+}
+function _rktDraw(){
+  const D=_rktD,m=document.getElementById('confirm-modal');if(!D||!m)return;
+  const dis=D.busy?' disabled':'',bt=(id,cls,k,go)=>`<button type="button" class="${cls}" id="${id}"${dis} data-on-click="${go}">${id==='mt-go'?_cuIc('share',18):''}<span>${esc(t(k))}</span></button>`,had=m.querySelector('.mt-pop')&&document.activeElement&&document.activeElement.id;
+  const say=D.err?t(D.err):D.done?t('mtEnded'):D.out?t('mtOut'):D.url||!D.busy?'':t('loadingLabel');
+  m.style.display='block';
+  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on_rktBd',_EV,_EL)}">
+    <div class="confirm-box mt-pop" role="dialog" aria-modal="true" aria-labelledby="dlgt-mt">
+      <div class="chrome-dt mt-h" id="dlgt-mt" tabindex="-1">${esc(t('mtSend'))}</div>
+      <p class="mt-for"><bdi>${esc(D.name)}</bdi></p>
+      <div class="mt-say${D.err?' bad':''}" role="status">${esc(say)}</div>
+      <div class="mt-acts">${D.url?bt('mt-go','btn-primary','mtSend',_on('_rktSend',_EL)):bt('mt-new','btn-primary','mtNew',_on('_rktAsk',true))}${D.url||D.out?bt('mt-end','btn-secondary','mtEnd',_on('_rktEnd')):''}</div>
+      <button type="button" class="ev-info-x" aria-label="${esc(t('closeBtn'))}" data-on-click="${_on('closeConfirm')}">${_cuIc('close',20)}</button>
+    </div></div>`;
+  const f=had&&(document.getElementById(had)||document.getElementById('dlgt-mt'));if(f)try{f.focus({preventScroll:true});}catch(_){}
+}
+function _on_rktBd(event,el){if(event.target===el&&!(event.isTrusted&&Date.now()-_rktAt<400))closeConfirm();} // the second half of a double tap does not close it
+// The phone's own share menu, else the words and the link are copied and the button says so.
+async function _rktShare(text,url,el){
+  if(navigator.share){try{await navigator.share(url?{text,url}:{text});}catch(_){}return;}
+  try{await navigator.clipboard.writeText(url?text+'\n'+url:text);}catch(_){return;}
+  const w=el&&el.querySelector('span');if(!w)return;
+  const was=w.textContent;w.textContent=t('vtCopied');setTimeout(()=>{if(w.isConnected)w.textContent=was;},2000);
+}
+function _rktWhen(e,s){return[_evTitle(s),`${dayLabel(e.sessionDay)} ${shortDate(e.sessionDate||e.sessionId)}`,sessionTime(s)].map(_isoR).join(' · ');}
+function _rktSend(el){
+  const D=_rktD,e=D&&_qGet(D.id),s=e&&_sessDisp(e.sessionId);if(!s||!D.url)return;
+  return _rktShare(t('mtMsg')+'\n'+_rktWhen(e,s),D.url,el); // whose is not said: a chat shows it to everyone in it
+}
+// Where the group goes, as a link; '' while the place is held back.
+function _rktMap(s){
+  if(_plHeld(s))return'';
+  const own=_ownMapUrl(s),l=_sessLoc(s);if(own)return own;
+  if(_meetsAt(s))return'';
+  return l&&l!=='JCC'?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(_own(VENUE_KEY,l)?LANG.en[VENUE_KEY[l]]+', Jeddah':l):_gDirUrl(JCC_LL);
+}
+function _rktPlanText(id){
+  const e=_qGet(id),s=e&&_sessDisp(e.sessionId);if(!s)return'';
+  const g=getQueue().filter(x=>x.customerId===e.customerId&&x.sessionId===e.sessionId&&(x.status==='waiting'||x.status==='active')),two=_gathersTime(s),at=_needsBike(s)&&!two?sessionCollectTime(s):'';
+  const by={};if(_needsBike(s))g.forEach(x=>{const y=resolvedType(x);if(y!=='Own')by[y]=(by[y]||0)+1;});
+  const ty=Object.keys(by),nb=ty.reduce((a,k)=>a+by[k],0),owes=!_isFreeRide(s)&&g.some(x=>!x.paid&&(x.price??DEFAULT_PRICE)>0);
+  return[_rktWhen(e,s),at&&t('mtBeThere').replace('{0}',_isoR(fmt12h(at))),_plHeld(s)?'':_isoR(_venueName(s)),_rktMap(s),
+    nb?_nBikes(nb)+(ty.length===1&&ty[0]==='Any'?'':': '+ty.map(k=>`${typeLabel(k)} ${by[k]}`).join(' · ')):'',owes?t('payDueLabel'):''].filter(Boolean).join('\n');
+}
+async function _rktPlan(id,el){const x=_rktPlanText(id);if(!x)return;await _rktShare(x,'',el);if(navigator.share)closeConfirm();}
 // ── Add to calendar (2026-12-25) ──────────────────────────────────────────────────────────────────────────
 // The ticket's Add to calendar and the one on "You're booked" ask which, in the centred pop-up More uses: This booking (its
 // own file, downloadBookingICS) or All my bookings (the calendar address that keeps itself up to date, _calfGo), which says
@@ -30000,6 +30091,17 @@ function _tkNumLbl(sess,g){
   const p=g[0],n=g.length;
   return n>1?esc(_ncRide(p)?_nPeople(n):_nBikes(n)):t(g.every(e=>e.status==='waitlist')?'satNumLabel':_isBlood(sess)?(_bldVis(p)?'bldVisNumLabel':'bldNumLabel'):_isRun(sess)?'runNumLabel':_isRace(sess)?'vlNumLabel':_isApprovalRide(sess)?'satNumLabel':'queueNumLabel');
 }
+// Each rider's own ticket (card 51, 2026-12-27; ticket_links, 20261227170000; the page is t/): on a ride everyone may see, every
+// rider of a party but the account's own has Send ticket on their row, and More has the plan for the group. Never a members'
+// ride, a tag's or the KAUST transport: their details stay with the members. The rest is the rider part 'mates'.
+function _rktOk(s){return !!s&&!S._rktGone&&!s.required_tag_id&&!['arena','ktbus','blood'].includes(_rideKind(s))&&(!_isCommunity(s)||_openToAll(s));}
+function _rktBtn(e,s){
+  const on=x=>/^(waiting|waitlist|active)$/.test(x.status);
+  if(!_rktOk(s)||!on(e)||_tkPending(e))return'';
+  const all=getQueue().filter(x=>x.customerId===e.customerId&&x.sessionId===e.sessionId),nm=x=>String(x||'').trim().toLowerCase();
+  const own=all.find(x=>x.acctHolder)||all.find(x=>nm(x.name)===nm((S.loggedIn||getSession()||{}).name))||all.filter(on).sort((a,b)=>a.queueNum-b.queueNum)[0];
+  return all.length<2||own===e?'':`<button type="button" class="btn-secondary mt-send" aria-haspopup="dialog" aria-label="${esc(t('mtSend')+': '+e.name)}" data-on-click="${_on('_rktOpen',e.id)}">${_cuIc('share',16)}<span>${esc(t('mtSend'))}</span></button>`;
+}
 function renderBookingTicket(entries,opts){
   opts=opts||{};
   if(!entries||!entries.length)return'';
@@ -30130,6 +30232,7 @@ function renderBookingTicket(entries,opts){
         <bdi class="cu-fw800-13">${esc(_sar(_pr))}</bdi>
         ${payBadge}
       </div>`:''}
+      ${past||opts.card?'':_rktBtn(e,sess)}
     </div>`;
   }).join('');
   const noShowMsg=g.some(e=>e.status==='noshow')?`<div class="cu-tr-noshow">${t(_nc?'noShowSessMsg':'noShowCustomerMsg')}</div>`:'';
@@ -30144,7 +30247,7 @@ function renderBookingTicket(entries,opts){
   // The codes are read by _tkActsOpen; which apply is decided here, as the buttons' own rules were.
   const _fixed=(_comm&&!_isFarm(sess))||_isRun(sess)||_isRace(sess)||_isBlood(sess); // community rides: a fixed solo reservation, only cancel
   const _ask=!past&&_tkAsk(sess,g);
-  const _acts=[_allWl||(_ask&&_comm)?'':'cal','share',...(canEdit?[
+  const _acts=[_allWl||(_ask&&_comm)?'':'cal','share',n>1&&!_allWl&&_rktOk(sess)?'plan':'',...(canEdit?[
     (_isRace(sess)&&g.length===1&&_vlOf(primary))?'vled':'',
     _fixed?'':_isFarm(sess)?(_fhPartyRows(primary.sessionId).length>1?'fhdrop':''):'edit',
     (_fixed||_isFarm(sess)||_rideKind(sess)==='snd96')?'':'resch', // the farm night too: the list holds circuit nights only, and the server moves no approval ride

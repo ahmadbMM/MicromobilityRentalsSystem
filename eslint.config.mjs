@@ -44,6 +44,12 @@ export default tseslint.config(
       'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
+  // A rider's own ticket page (t/, 2026-12-27): the same; its worker has a worker's globals.
+  {
+    files: ['t/*.js'],
+    languageOptions: { globals: { document: 'readonly', window: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly', setInterval: 'readonly', fetch: 'readonly', AbortController: 'readonly', location: 'readonly', localStorage: 'readonly', sessionStorage: 'readonly', navigator: 'readonly', crypto: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', btoa: 'readonly', atob: 'readonly', addEventListener: 'readonly', self: 'readonly', caches: 'readonly', URL: 'readonly', Response: 'readonly' } },
+    rules: { '@typescript-eslint/no-unused-vars': ['error', { caughtErrors: 'none' }] },
+  },
   // The collection-area TVs' page (display.html, 2026-11-21): a plain browser script, no app globals.
   {
     files: ['display.js'],

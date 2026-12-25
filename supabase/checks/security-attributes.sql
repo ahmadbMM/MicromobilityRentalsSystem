@@ -592,6 +592,12 @@ with expected(fname, want_definer, note) as (values
   ('staff_inventory_set_count', true,  'a stock-take count as a movement; staff only'),
   ('staff_inventory_extras',    true,  'reads inventory cost, supplier and expiry, which anon and authenticated cannot; staff only'),
   -- Last opened / last signed in (20261011130000)
+  ('customer_ticket_link', true, 'a rider''s own ticket link for one row of the account''s booking; keeps only its hash; token-checked (20261227170000)'),
+  ('customer_ticket_link_end', true, 'withdraws that link; token-checked (20261227170000)'),
+  ('ticket_open', true, 'one rider''s ticket behind a random code: first name, number, ride, place and live code; a limit on wrong codes per address (20261227170000)'),
+  ('_ticket_link_mark', true, 'ticket links: the mark of a name; no client executes (20261227170000)'),
+  ('_ticket_link_ride', true, 'ticket links: the rides whose details are for everyone; no client executes (20261227170000)'),
+  ('_ticket_link_end', true, 'ticket links: ends a row''s link and changes its ticket secret; no client executes (20261227170000)'),
   ('customer_help', true, 'help on arrival: the rider''s own ticks, from customer_help, which no page can read; token-checked (20261227200000)'),
   ('customer_help_set', true, 'help on arrival: writes the rider''s own ticks, only with their yes; token-checked (20261227200000)'),
   ('staff_help_marks', true, 'help on arrival: the ticks of accounts with a booking ahead; _staff_mod(queue), never the Bike crew (20261227200000)'),

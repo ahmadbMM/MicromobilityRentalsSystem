@@ -11,6 +11,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const PORT = Number(process.argv[2] || process.env.PW_PORT || 4173);
 const ROOT = process.cwd();
@@ -52,8 +53,12 @@ function siteHeaders(path, asked) {
   return h;
 }
 
+// A rider's own ticket page (/t/) has headers of its own, from the middleware itself.
+const { ticketHeaders } = await import(pathToFileURL(join(ROOT, 'functions/_middleware.js')).href).catch(() => ({}));
 const send = (res, status, body, type, extra = {}, path = '', asked = '') => {
-  res.writeHead(status, { 'content-type': type, 'cache-control': 'no-cache', ...siteHeaders(path, asked), ...extra });
+  let h = { 'content-type': type, 'cache-control': 'no-cache', ...siteHeaders(path, asked), ...extra };
+  if (ticketHeaders && path.startsWith('/t/')) h = Object.fromEntries(ticketHeaders(new Headers(h), asked || path));
+  res.writeHead(status, h);
   res.end(body);
 };
 

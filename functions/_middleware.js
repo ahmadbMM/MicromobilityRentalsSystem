@@ -163,6 +163,11 @@ export async function onRequest(context) {
         (path === '/' || path === '/index.html' || APP_ROUTE.test(path))) return holdPage();
   }
 
+  // A rider's own ticket page (/t/#<code>, 2026-12-27) is answered here, before the staff and former-address rules: the
+  // code sits after the #, and the hand-over page below would carry it along in the address it builds. Another host of
+  // ours sends the browser on with a bare redirect, which keeps what follows the # and shows it to no server.
+  if (path === '/t' || path.startsWith('/t/')) return ticketPage(context, path);
+
   // The live customer address keeps no way into staff: the /staff/ stub, /?staff and an NFC
   // tag's /?bike= all go on to the staff address. A former address sends them there in one hop,
   // not by way of the new one. Previews and other hosts are untouched.
@@ -337,6 +342,31 @@ function retiredWorker() {
   return new Response(RETIRED_WORKER, {
     headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
   });
+}
+
+// ── A rider's own ticket page (/t/, 2026-12-27) ──────────────────────────────
+// Opened by somebody with no account, by a link that is itself the key: nothing of it is kept, indexed, framed or named to
+// another site. Its policy is the page's own, tighter than the site's (_headers): its own files and the database, no
+// analytics, no reports. scripts/serve.mjs answers with the same headers, so the suite runs under them.
+export function ticketHeaders(h, path) {
+  const db = /https:\/\/[a-z0-9]+\.supabase\.co/.exec(h.get('content-security-policy') || '');
+  h.set('Content-Security-Policy', `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'${db ? ' ' + db[0] : ''}; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
+  h.set('Referrer-Policy', 'no-referrer');
+  h.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  h.delete('Reporting-Endpoints');
+  if (!/\.(?:css|js)$/.test(path) || path === '/t/sw.js') h.set('Cache-Control', 'no-store');
+  return h;
+}
+async function ticketPage(context, path) {
+  const host = new URL(context.request.url).hostname.toLowerCase();
+  if ((FORMER_HOSTS.includes(host) || host === new URL(STAFF_ORIGIN).hostname) && host !== SITE_HOST) {
+    return new Response(null, { status: 302, headers: { location: SITE_ORIGIN + '/t/', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+  }
+  if (path === '/t') return new Response(null, { status: 302, headers: { location: '/t/', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+  const res = await context.next(), out = new Response(res.body, res);
+  ticketHeaders(out.headers, path);
+  return out;
 }
 
 function notFound() {

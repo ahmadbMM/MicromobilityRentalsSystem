@@ -11333,6 +11333,15 @@ body:not(.view-staff) .pl-pop .pl-acts>.btn-primary{flex-basis:100%;}
 body:not(.view-staff) .pl-pop .pl-acts svg{flex:none;}
 /* Help when I arrive (card 64): its row under the Riding form, and the pop-up with the ticks and the yes */
 body:not(.view-staff) #tab-account .har-list{margin-top:16px;}
+/* A rider's own ticket (card 51): the button on their row, and its pop-up (rider part 'mates') */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tr-row .mt-send{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;padding:8px 14px;font-size:var(--fs-13);font-weight:600;}
+body:not(.view-staff) .mt-pop{position:relative;width:min(380px,calc(100vw - 32px));max-height:calc(100 * var(--dvh,1vh) - 40px);padding:20px;overflow:hidden auto;text-align:start;}
+body:not(.view-staff) .mt-pop .mt-h{padding-inline-end:36px;outline:0;}
+body:not(.view-staff) .mt-pop .mt-for{margin:4px 0 0;font-size:var(--fs-15);line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere;}
+body:not(.view-staff) .mt-pop .mt-say{display:flex;align-items:center;min-height:48px;margin:4px 0;font-size:var(--fs-13);line-height:1.45;color:var(--ink-2);}
+body:not(.view-staff) .mt-pop .mt-say.bad{font-weight:600;color:var(--red);}
+body:not(.view-staff) .mt-pop .mt-acts{display:grid;gap:10px;min-height:106px;align-content:end;}
+body:not(.view-staff) .mt-pop .mt-acts>*{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0;}
 body:not(.view-staff) .har-pop{position:relative;width:min(420px,calc(100vw - 32px));max-height:calc(100 * var(--dvh,1vh) - 40px);padding:20px;overflow:hidden auto;text-align:start;}
 body:not(.view-staff) .har-pop .har-h{padding-inline-end:36px;outline:0;}
 body:not(.view-staff) .har-pop .har-for{margin:4px 0 10px;font-size:var(--fs-13);line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere;}
