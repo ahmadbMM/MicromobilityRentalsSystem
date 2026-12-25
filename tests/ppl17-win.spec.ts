@@ -68,6 +68,25 @@ test.describe('@staff:people People round: the account window', () => {
     await expect(page.getByRole('menuitem', { name: /Invite/ }).first()).toBeVisible();
   });
 
+  // "More actions" was drawn over "Edit customer" on a phone (2026-12-25)
+  for (const [w, lang] of [[360, 'en'], [390, 'ar'], [390, 'fr']] as const) test(`the four actions sit beside each other on a phone (${w} ${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 800 });
+    await boot(page);
+    await page.evaluate(`setLang('${lang}')`);
+    await page.evaluate(`openAccountHistory('c1')`);
+    const bar = page.locator('#cust-modal .n6p-bar');
+    const boxes = () => bar.locator('.sh-vis > *, .sh-more').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, over: e.classList.contains('sh-more') ? 0 : e.scrollWidth - e.clientWidth }; }).filter((b) => b.r > b.l).sort((x, y) => x.l - y.l));
+    await expect(async () => { // the window may repaint once as the People part arrives
+      const b = await boxes(), o = (await bar.boundingBox())!;
+      expect(b).toHaveLength(4);
+      for (let i = 1; i < 4; i++) expect(b[i].l).toBeGreaterThanOrEqual(b[i - 1].r);
+      for (const x of b) expect(x.over).toBeLessThanOrEqual(1);
+      expect(b[0].l).toBeGreaterThanOrEqual(o.x - 1);
+      expect(b[3].r).toBeLessThanOrEqual(o.x + o.width + 1);
+    }).toPass({ timeout: 10000 });
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/acts-${w}-${lang}.png` });
+  });
+
   test('one notes list, newest first, five then the rest, one field adds (item 16)', async ({ page }) => {
     await boot(page);
     await page.evaluate(`openAccountHistory('c1')`);

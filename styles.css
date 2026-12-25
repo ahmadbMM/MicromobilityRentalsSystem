@@ -12980,6 +12980,9 @@ body.view-staff #am-cust-rows .am-av-none{display:flex;align-items:center;justif
   #tab-community .ca-tb-row,#tab-customers .ca-tb-row{grid-template-columns:minmax(0,1fr);}
   #tab-community :is(.sv-bar,.ca-tb-row)>label select,#tab-customers :is(.sv-bar,.ca-tb-row)>label select{margin:0;box-sizing:border-box;}
   #tab-community .sv-bar,#tab-customers .sv-bar{margin:10px 0 14px;}
+  /* Accounts: search and Filters share the first line, the saved views the next (search stood alone beside an empty cell) */
+  :is(#tab-community,#tab-customers) .cmy-am-frow>.sv-bar{order:1;}
+  :is(#tab-community,#tab-customers) .cmy-am-frow>.sv-bar>.sv-save:last-child{grid-column:1/-1;}
   /* Merge two accounts: the boxes and the button the card's width */
   #tab-community .mg-pick input,#tab-customers .mg-pick input{width:100%!important;max-width:none;box-sizing:border-box;}
   #tab-community .mg-manual+button,#tab-customers .mg-manual+button{width:100%;justify-content:center;}
@@ -15291,6 +15294,14 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .lr-mk::after{content:"";p
 /* item 16: one row in sight, Call, WhatsApp, Edit and More */
 #cust-modal .n6p-bar{flex-wrap:nowrap;}
 @media (max-width:600px){#cust-modal .n6p-bar .n6p-act,#cust-modal .n6p-bar .sh-more{min-height:44px;}#cust-modal .n6p-bar{gap:4px;}}
+/* the four on one row of a phone: words without their drawings, More as its three dots (its name stays for a screen reader),
+   2026-12-25: "More actions" was drawn over "Edit customer" */
+@media (max-width:600px){
+  #cust-modal .n6p-bar .n6p-act{flex:1 1 auto;min-width:0;justify-content:center;padding-inline:8px;white-space:nowrap;}
+  #cust-modal .n6p-bar .n6p-act>svg,#cust-modal .n6p-bar .n6p-act>.art-ic{display:none;}
+  #cust-modal .n6p-bar .sh-more{flex:none;width:44px;padding-inline:0;position:relative;justify-content:center;text-align:center;}
+  #cust-modal .n6p-bar .sh-more .sh-ml{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+}
 .n6p-stage-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;}
 .n6p-stage{display:inline-block;padding:1px 7px;border:1px solid currentColor;font-size:var(--staff-fs-sm,12px);font-weight:600;line-height:1.5;color:var(--muted);}
 .n6p-st-new{color:var(--blue,#2f6fde);}
