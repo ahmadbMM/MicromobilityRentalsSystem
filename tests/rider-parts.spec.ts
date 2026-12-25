@@ -32,7 +32,7 @@ test.describe('@customer:parts the rider parts', () => {
   test('the build cut the events and the privacy notice out of app.js, and named every part in the worker and the page', () => {
     const app = read('app.js'), sw = read('service-worker.js');
     const v = JSON.parse(/RIDER_PARTS_V=(\{[^}]*\})/.exec(app)![1]) as Record<string, [string, string]>;
-    expect(Object.keys(v).sort()).toEqual(['appfix', 'blood', 'ktbus', 'ktri', 'more', 'place', 'privacy', 'race', 'ride', 'riders', 'riders', 'runher', 'selfci', 'signin', 'snd', 'waits']);
+    expect(Object.keys(v).sort()).toEqual(['appfix', 'blood', 'ktbus', 'ktri', 'more', 'place', 'privacy', 'race', 'ride', 'riders', 'runher', 'selfci', 'signin', 'snd', 'waits']);
     const files = readdirSync('rider-parts').sort();
     const named = Object.entries(v).flatMap(([n, [js, css]]) => [js ? `${n}.js` : '', css ? `${n}.css` : '']).filter(Boolean).sort();
     expect(files).toEqual(named);
@@ -89,7 +89,7 @@ test.describe('@customer:parts the rider parts', () => {
     expect(asked).toEqual([]);
     await page.locator('.bld-card').click();
     await expect(page.locator('body')).toHaveClass(/bld-skin/);
-    await expect.poll(() => asked.filter((x) => !x.endsWith('/riders.js')).sort()).toEqual(['/rider-parts/blood.css', '/rider-parts/blood.js', '/rider-parts/riders.js']); // the riders step's own part is on its way too // and the steps' own rows (2026-12-25)
+    await expect.poll(() => asked.filter((x) => !x.endsWith('/riders.js')).sort()).toEqual(['/rider-parts/blood.css', '/rider-parts/blood.js', '/rider-parts/riders.js']); // the steps' own rows are on their way too
     // the code is still on its way: the flow's own head is not drawn yet, and nothing has thrown
     await expect(page.locator('#tab-register .bld-head')).toHaveCount(0);
     await expect(page.locator('#tab-register .mm-reg-foot .btn-primary')).toBeVisible();

@@ -99,7 +99,7 @@ test('nothing about cycling on the review: no bike type, no height, participants
   await page.evaluate(`S.selEvent='workshop';goCustomer('register');S.regStep=1;renderRegister();
     S.selSession='${WS}';S.regBikeTypes=['Road'];S.regBikeHeights=['177'];regNextFromSession();toggleWaiver(true)`);
   const panel = page.locator('#tab-register');
-  await expect(panel).toContainText('Participants (1)');
+  await expect(panel).toContainText('Spec Anyone'); // one person is named, with no count over the line (2026-12-25)
   await expect(panel).not.toContainText('Riders');
   await expect(panel).not.toContainText('Road');
   await expect(panel).not.toContainText('177');

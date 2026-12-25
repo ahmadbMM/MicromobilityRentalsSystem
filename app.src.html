@@ -9849,7 +9849,7 @@ function doLogout(silent){
   S.regBikeSizes=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regRideGroup=null;S.regRunKm=null;S.regRaceReg=null;S.regTriRace=null;S.regKtbOpt=null;S.regKtbGate=null;S.regKtbBike=null;S.regKtBike=null;S.regKtType=null;S.regKtMust=false;S.regKtTeam=null;S.regKtCode='';S.regKtLegs=[];S.regVl=null;S.regBldRole=null;S.regBldClub=null;S.regBldClubNone=false;S.regRiderNames=[];S.regQty=1;S.regType=null;S.selSession=null;S.lastTickets=[];S._alreadyBookedSession=null;S.regSubmitting=false;S.waiverOk=false;S.regShare=null;S.regStep=1;S.regReturn=S._nightLast=null;
   // The next person on this device starts clean: a code, add-ons or a booking being changed
   // belonged to the account that just left (a promo can be tied to one customer).
-  S.promoApplied=null;S._promoMsg='';S.regAddons=[];S.modifyEntryId=null;_regDrop(); // the note for the desk and the dates ticked too (2026-11-19)
+  S.promoApplied=null;S._promoMsg='';S.regAddons=[];S.modifyEntryId=null;_regDrop();_drDrop(); // the note for the desk and the dates ticked too (2026-11-19), and what this tab kept of the form
   // Nor the sign-up answers (bug hunt 2026-11-10): the signed-out page draws the form still in 'signup', and the next
   // person's account took the last one's gender, privacy tick and ride-news consent. Ride news starts empty.
   S.signupGender=null;S.signupAck=false;S.signupRideNews=false;S.suEm2=false;S.authMode='login';
@@ -17254,7 +17254,7 @@ async function _ktbBook(s){
     customerId:c.id,name:c.name||'',phone:c.phone||'',email:c.email||'',typePreference:'None',size:'',registeredAt:now,walkIn:false};});
   try{await loadDataLight();}catch(_){}
   S.lastTickets=rows.map(e=>{const q=_qGet(e.id);return q?{...e,...q,ktTrans:q.ktTrans||e.ktTrans,ktPair:q.ktPair||e.ktPair}:e;});
-  S.selSession=null;S.regQty=1;S.regKtbOpt=null;S.regKtbGate=null;S.regKtbBike=null;S.waiverOk=false;S._waiverSess=null;S.regReturn=null;S._wlJoin=null;
+  S.selSession=null;S.regQty=1;S.regKtbOpt=null;S.regKtbGate=null;S.regKtbBike=null;S.waiverOk=false;S._waiverSess=null;S.regReturn=null;S._wlJoin=null;_drDrop();
   _fnl('booked');_fnlNew();S._okPlay=true;setTimeout(()=>{S._okPlay=false;},0);
   haptic(30);toast(t('arBookedToast'));
   renderRegister();renderMyRides();_regFocus();
@@ -19587,6 +19587,7 @@ async function selectEvent(ev,after){ // after: what a parked link opens next (_
   // a men-only or women-only date the account is not for: the list with the reason, as a tap on it says (_sgPick, bug hunt 2026-12-09)
   if(_one&&_sessGender(_one)){let c=S.loggedIn||getSession()||{};if(c.gender===undefined)c=await _fixProfile(c);if(c.gender!==undefined&&!_sgOk(_one,c)){_sgNo=_one;_one=null;}}
   if(_one)S.selSession=_one.id;
+  S._drWait=typeof after==='function'; // a date is named by the way in: what was filled in before a reload comes back on that date alone
   goCustomer('register');
   if(_sgNo)_errNote(_sgErr(_sgNo));
   // At the top, whatever was scrolled to reach the card: the list opened at the picker's scroll, under its heading,
@@ -25340,7 +25341,7 @@ function renderRegister(){
   if(S._regFor!==String((cust&&cust.id)||'')){
     S._regFor=String((cust&&cust.id)||'');_regDrop();
     // nor the people one account was booking for, and their heights and bikes
-    if(S._regFor){if(S._regWho&&S._regWho!==S._regFor){S.regQty=1;S.regRiderNames=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regBikeSizes=[];}S._regWho=S._regFor;}
+    if(S._regFor){if(S._regWho&&S._regWho!==S._regFor){_drDrop();S.regQty=1;S.regRiderNames=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regBikeSizes=[];}S._regWho=S._regFor;}
   }
   // Open sessions are bookable; full sessions are joinable via the waitlist. The list shows
   // ONLY the event picked on the landing page: JCC rides for 'jcc', Saturday Social Rides
@@ -25493,6 +25494,7 @@ function renderRegister(){
   // Not one whose booking window is still shut: re-picked here right after the line above dropped it, it led the
   // rider through every step to a refusal at Confirm (NOT_OPEN_YET). The foot says when it opens instead.
   if(_soleSess&&!S.selSession&&_bwOpen(_soleSess))S.selSession=_soleSess.id;
+  if(_drTake(_ev,id=>available.some(x=>x.id===id&&_bwOpen(x)&&!_sessFb(x)&&!(S._satLink===true&&_rideKind(x)==='saturday')))){renderRegister();return;} // as it was before the reload
 
   
   let existingEntries=[];
@@ -25504,7 +25506,7 @@ function renderRegister(){
   if(S.selSession&&cust&&cust.id&&!_apprSel&&!_runSel&&!_vlSel&&!_bldSel){ // a run, like a ride staff approve, is never changed here: one runner, cancel only
     // waitlist included: My Rides offers Edit for waitlisted bookings too — without matching
     // here they'd land in fresh-booking mode and loop on the "already booked" banner forever.
-    existingEntries=_modEntries(cust,S.selSession);
+    existingEntries=_modEntries(cust,S.selSession).filter(e=>!_bkLostIs(e.id)); // one whose Confirm got no answer is still that Confirm's (_bkLostRows)
     if(existingEntries.length>0){
       const firstId=existingEntries[0].id,_key=existingEntries.map(e=>e.id).join(',');
       // Seeded again whenever the set of rows changes, not only the first one: a co-rider staff
@@ -25573,7 +25575,7 @@ function renderRegister(){
   // on another event, filed a solo booking under it (2026-10-05). An edit keeps the booking's names. A circuit night says the one rider's name (_rdNamed).
   // The height and bike typed for somebody else go with their name: a child's 130 cm was booked, and saved, as the account holder's.
   if(_selSessObj&&!_rdNamed(_selSessObj)&&!isModifyMode&&S.regRiderNames[0]!==undefined){
-    if(!_rdMe()){S.regBikeHeights[0]='';S.regBikeTypes[0]=undefined;S._tyTap=null;}
+    if(!_rdMe()){S.regBikeHeights[0]='';S.regBikeTypes[0]=undefined;S._tyTap=null;S.regAlso=null;}
     S.regRiderNames[0]=undefined;
   }
   const qtyStepper=(_commSel&&!_grpSel)?'':`
@@ -25609,7 +25611,6 @@ function renderRegister(){
   const totalMin=S.regBikeTypes.slice(0,S.regQty).reduce((s,ty,i)=>s+(_hFree(i)?0:_evSeat!=null?_evSeat:priceForType(ty||'Any')),0);
   const totalMax=S.regBikeTypes.slice(0,S.regQty).reduce((s,ty,i)=>s+(_hFree(i)?0:_evSeat!=null?_evSeat:priceForTypeMax(ty||'Any')),0);
   const hasRange=S.regBikeTypes.slice(0,S.regQty).some((ty,i)=>ty==='Any'&&!_hFree(i));
-  const totalDisplay=_freeSel?t('freeLabel'):hasRange?_sarRange(totalMin,totalMax):_sar(totalMin);
   const addonTotal=addonsCost(S.regAddons);
   const _lkFee=isModifyMode||_mdN?0:_lkRegFee(_selSessObj),_xtra=addonTotal+_lkFee; // a locker picked on the review (2026-11-09)
   // An edit's code discounts only the riders it adds, and the total says so (it used to drop the
@@ -25839,28 +25840,6 @@ function renderRegister(){
 
 
   const _rvWl=_selSessObj&&!isModifyMode&&!_mdN&&!_regWlNow(_selSessObj,S.regQty)?_regPlan(_selSessObj,S.regQty).tw:[]; // of a party, the riders who wait for a full type
-  const reviewRiders=Array.from({length:S.regQty},(_,i)=>{
-    const nm=_titleCaseName((S.regRiderNames[i]!==undefined&&String(S.regRiderNames[i]).trim())?String(S.regRiderNames[i]):(i===0&&cust?cust.name:''));
-    const ty=S.regBikeTypes[i]||'Any';
-    const h=S.regBikeHeights[i]||'';
-    return`<div class="cu-rv-rider">
-      <span class="cu-rv-num">${i+1}</span>
-      <div class="cu-f1-min0">
-        <div class="cu-rv-name">${esc(nm||(t(_ncSel?'partLabel':'riderLabel')+' '+(i+1)))}</div>
-        ${(_isRun(_selSessObj)&&_runKmOk(S.regRunKm))?`<div class="cu-rv-meta"><span class="run-km-chip">${esc(_runKmTxt(S.regRunKm))}</span></div>`:''}
-        ${(_isKtri(_selSessObj)&&i===0&&_ktRaceOk(S.regTriRace))?`<div class="cu-rv-meta"><span class="kt-race-chip">${esc(_ktRaceName(S.regTriRace))}</span><span><bdi>${esc(S.regTriRace==='visitor'?t('ktVisV'):_ktRaceWhen(S.regTriRace))}</bdi></span>${(b=>_ktBikeTxt(b.type,b.size,_isT1(_selSessObj))?`<span>${_sarA(esc(_ktBikeTxt(b.type,b.size,_isT1(_selSessObj))))}</span>`:'')(_ktBikeOf())}</div>`:''}
-        ${(_isKtbus(_selSessObj)&&i===0&&_ktbOpt(S.regKtbOpt))?`<div class="cu-rv-meta"><span class="kt-race-chip ktb-chip">${esc(_ktbName(S.regKtbOpt))}</span>${_ktbVanOpt(S.regKtbOpt)&&S.regKtbBike?`<span>${esc(_ktbBikeName(S.regKtbBike,true))}</span>`:''}<span>${esc(t('ktbRoundV'))}</span></div>`:''}
-        ${(_isFri(_selSessObj)&&i===0&&_rgFor(_selSessObj,S.regRideGroup))?`<div class="cu-rv-meta"><span class="cu-rv-grp">${esc(_rgName(S.regRideGroup))} · <bdi>${esc(_rgKmTxt(_selSessObj,S.regRideGroup))}</bdi></span></div>`:''}
-        ${(_isBlood(_selSessObj)&&i===0)?`<div class="cu-rv-meta"><span>${esc(t('bldClubCol'))}: ${esc(S.regBldClubNone?t('bldClubNoneVal'):String(S.regBldClub||'').trim())}</span></div>`:''}
-        ${(_isRace(_selSessObj)&&i===0)?_vlReviewHtml():''}
-        ${_needsBike(_selSessObj)?`<div class="cu-rv-meta">${(_ownQ(_selSessObj)&&ty==='Any')?'':typeBadge(ty)}${h?`<span><bdi>${esc(String(h))} ${t('cmUnit')}</bdi></span>`:''}${(i===0&&_tszAsk(_selSessObj)&&!isModifyMode&&TSZ.includes(S.regShirt))?`<span class="tsz-rv">${esc(t('tszChip')).replace('{0}',`<bdi dir="ltr">${esc(S.regShirt)}</bdi>`)}</span>`:''}${(i===0&&_hasRideGroups(_selSessObj)&&_rgFor(_selSessObj,S.regRideGroup))?`<span class="cu-rv-grp">${esc(_rgName(S.regRideGroup))} · <bdi>${esc(t('rtKm').replace('{0}',String(_rgKm(_selSessObj,S.regRideGroup))))}</bdi></span>`:''}${_rvWl[i]?`<span class="cu-wl-chip">${t('waitlistLabel')}</span>`:''}</div>`:''}
-      </div>
-      <div class="cu-rv-price">${_isBlood(_selSessObj)?'':(_freeSel||ty==='Own')?t('freeLabel'):_hFree(i)?t('onTheHouseLabel'):_evSeatPrice(_sessDisp(S.selSession))!=null?`<bdi>${_sarA(esc(_sar(_evSeatPrice(_sessDisp(S.selSession)))))}</bdi>`:`<bdi>${_sarA(esc(priceDisplay(ty)))}</bdi>`}</div>
-    </div>`;
-  }).join(''); // a rider on the house reads as such here too - the total below already counts them at 0
-  // Chosen add-ons summary shown before confirming
-  const _raItems=addonLineItems(S.regAddons||[]);
-  const reviewAddons=!_raItems.length?'<div id="reg-rv-ad"></div>':`<div id="reg-rv-ad"><div class="cu-rv-sec">${t('addonsLabel')} (${_raItems.reduce((s,a)=>s+(a.qty||0),0)})</div>${_raItems.map(a=>`<div class="cu-rv-addon">${a.photo?`<button type="button" class="thumb-btn" aria-label="${esc(a.name)}" data-on-click="${_on("_thumbZoom",_EL)}"><img loading="lazy" decoding="async" src="${esc(a.photo)}" alt="${esc(a.name)}" class="addon-thumb addon-thumb-sm"></button>`:''}<div class="cu-f1-min0"><span class="cu-rv-name">${esc(a.name)}</span>${a.qty>1?` <span class="cu-rv-qty">×${a.qty}</span>`:''}${a.brand?`<div class="cu-rv-brand">${esc(a.brand)}</div>`:''}</div><div class="cu-rv-price"><bdi>${esc(_sar(a.lineTotal))}</bdi></div></div>`).join('')}</div>`;
   // The banner offers Modify only when there is something to modify. A booking already on a bike,
   // or one on a ride staff approve, loads no edit form, so Modify led straight back to this same
   // banner, over and over; such a booking is looked after from My Bookings instead.
@@ -25882,94 +25861,27 @@ function renderRegister(){
   // the riders already booked adds nobody, and asks nothing (submitModifyBooking).
   const _wvAsk=_needsWaiver(_selSessObj)&&!(isModifyMode&&S.regQty<=existingEntries.length);
   const _wvWait=_wvAsk&&!_waiverAgreed();
-  // Its words open in a pop-up from the title row (the user, 2026-11-09), so the tick sits near the top of the review.
-  // The sentence opens them too, and the box beside it ticks (the user, 2026-11-09: "the waiver wording to be clickable
-  // and opens the waiver pop up that the arrow opens"); the pop-up's I agree ticks it from there.
-  const waiverCard=_wvAsk&&!alreadyHere?`<div class="form-section cu-mt16 cu-wv-rv" id="reg-waiver">
-      <h2 class="form-title cu-fold-h"><button type="button" class="cu-wv-open" aria-haspopup="dialog" data-on-click="${_on('showWaiverText')}"><span>${esc(_waiverCopy(_selSessObj,{bloodRole:S.regBldRole}).title)}</span>${_cuIc('go',18,1)}</button></h2>
-      <div class="mm-waiver-agree cu-waiver${S.waiverOk?' cu-waiver-ok':''}">
-        <label class="cu-waiver-tick"><input type="checkbox" id="reg-waiver-cb" ${S.waiverOk?'checked':''} data-on-change="${_on("toggleWaiver",_P("checked"))}" class="cu-waiver-cb" aria-labelledby="reg-waiver-lbl"></label>
-        <button type="button" id="reg-waiver-lbl" class="cu-waiver-lbl cu-waiver-open" aria-haspopup="dialog" data-on-click="${_on('showWaiverText')}">${_waiverCopy(_selSessObj,{bloodRole:S.regBldRole}).agree}</button>
-      </div>
+  // In the bar, above Back and Book (the owner's pick 14, 2026-12-25). The sentence opens the waiver's words in a pop-up, whose
+  // I agree ticks it from there; the box beside it ticks (the user, 2026-11-09).
+  const _wc=_wvAsk&&_waiverCopy(_selSessObj,{bloodRole:S.regBldRole});
+  const waiverBar=_wvAsk?`<div class="mm-waiver-agree cu-wvb" id="reg-waiver" role="group" aria-labelledby="reg-waiver-t">
+      <span class="sr-only" id="reg-waiver-t">${esc(_wc.title)}</span>
+      <label class="cu-waiver-tick"><input type="checkbox" id="reg-waiver-cb" ${S.waiverOk?'checked':''} data-on-change="${_on("toggleWaiver",_P("checked"))}" class="cu-waiver-cb" aria-labelledby="reg-waiver-lbl"></label>
+      <button type="button" id="reg-waiver-lbl" class="cu-waiver-lbl cu-waiver-open cu-wv-open" aria-haspopup="dialog" data-on-click="${_on('showWaiverText')}">${_wc.agree}</button>
     </div>`:'';
+  // The card, the links under it and what they open: _rvHtml (rider-parts/riders.js). Nothing is booked before it is on the page.
+  const _rv=curStep===3&&!hasTickets?_rvHtml(_selSessObj,{cust,mod:isModifyMode,adds:!isModifyMode||S.regQty>existingEntries.length,mdN:_mdN,strip:!!_strip,chg:!isModifyMode&&!_soleSess,step2:_steps.includes(2)&&_stepLbl(2),
+    here:alreadyHere,free:_freeSel,nc:_ncSel,wl:_rvWl,hf:_hFree,each:hasRange?_sarRange(totalMin,totalMax):_sar(totalMin),grand:grandTotalStr,disc:_promoDisc,sum:_freeSel?0:_promoAf!=null?_promoAf+_xtra:_mdx(totalMax)+_xtra})||'':'';
   const confirmBtns=alreadyHere?'':`
     <div class="mm-reg-foot cu-foot">
+      ${waiverBar}
       <button class="btn-secondary" data-on-click="${!isModifyMode&&S.selSession&&S._nightLast===S.selSession?_on('_regDates'):_on("regGoStep",_regPrevStep(_selSessObj,3))}" ${S.regSubmitting?'disabled':''}>${t('regBackBtn')}</button>
-      <button id="reg-book" class="btn-primary cu-f1${_wvWait?' cu-dim':''}" data-on-click="${_on(isModifyMode?'submitModifyBooking':'submitReg')}" ${S.regSubmitting||_wvWait?'disabled':''}${S.regSubmitting?' aria-busy="true"':''}>${isModifyMode?t('modifyBookingBtn'):!_mdN&&_regWlNow(selSess,S.regQty)?t('regJoinWlBtn'):_bkAmt>0?_sarA(esc(t('regBookAmt').replace('{0}',_sar(_bkAmt)))):t('regBookBtn')}</button>
-    </div>`;
-  const detailsCard=tail=>`<div class="form-section">
-      <div class="cu-rv-head">
-        <div>
-          ${_mdN?_mdtRvHtml(hasRange?_sarRange(totalMin,totalMax):_sar(totalMin)):`<div class="cu-rv-k">${t(_ncSel?'sessWord':'reviewSessionLabel')}</div>
-          <div class="cu-rv-date">${selSess?esc(dayLabel(selSess.day)):''} · ${selSess?esc(shortDate(selSess.session_date||selSess.id)):''} ${_sgChip(selSess)}${_regWlMark(selSess)?` <span class="cu-wl-chip">${t('waitlistLabel')}</span>`:''}</div>
-          <div class="cu-sub12"><bdi>${sessionTime(selSess)}</bdi></div>`}
-          ${isModifyMode||_soleSess?'':`<button type="button" class="cu-rv-chg" data-on-click="${_on('_regChange',1)}" aria-label="${esc(t('lkChange')+' · '+t(_ncSel?'sessWord':'reviewSessionLabel'))}">${t('lkChange')}</button>`}
-        </div>
-        ${cust?`<div class="cu-ta-right">
-          <div class="cu-rv-k">${t('bookedByLabel')}</div>
-          <div class="cu-rv-by">${esc(cust.name)}</div>
-        </div>`:''}
-      </div>
-      <div class="cu-rv-sec cu-rv-sec-chg"><span>${_isBlood(_selSessObj)?t(S.regBldRole==='visitor'?'bldColVisitor':'bldRoleDonor'):`${t(_needsBike(_selSessObj)?'reviewRidersLabel':'reviewPartLabel')} (${S.regQty})`}</span>${_steps.includes(2)?`<button type="button" class="cu-rv-chg" data-on-click="${_on('_regChange',2)}" aria-label="${esc(t('lkChange')+' · '+_stepLbl(2))}">${t('lkChange')}</button>`:''}</div>
-      ${S._capErr?`<p class="cu-cap-err" role="alert">${t('errTypeFull')}</p>`:''}
-      ${reviewRiders}
-      ${reviewAddons}
-      ${_promoBoxHtml('review',_promoDisc,_freeSel||_mdN||_isKtbus(_selSessObj)||(isModifyMode&&S.regQty<=existingEntries.length),isModifyMode)}
-      ${tail||''}
+      <button id="reg-book" class="btn-primary cu-f1${_wvWait||!_rv?' cu-dim':''}" data-on-click="${_on(isModifyMode?'submitModifyBooking':'submitReg')}" ${S.regSubmitting||_wvWait||!_rv?'disabled':''}${S.regSubmitting?' aria-busy="true"':''}>${isModifyMode?t('modifyBookingBtn'):!_mdN&&_regWlNow(selSess,S.regQty)?t('regJoinWlBtn'):_bkAmt>0?_sarA(esc(t('regBookAmt').replace('{0}',_sar(_bkAmt)))):t('regBookBtn')}</button>
     </div>`;
   const panel3=`
     ${stepHeader(t('regStep3Title'))}
-    ${isModifyMode||_mdN?'':(()=>{
-      const items=sessionAddonItems(selSess);
-      if(!items.length)return'';
-      // v2: add-ons as hairline checkbox rows (22px green check tile, name, price right-aligned,
-      // soft green wash when selected). Quantity stepper appears once selected (the real app
-      // supports multi-qty + stock caps, which the prototype's plain checkboxes don't).
-      // The "+" stops where _setRegAddonQty does: 20 of one at most, the server's cap (2026-10-07; it stayed on and did nothing).
-      const _aCard=it=>{const qn=_regAddonQty(it.id);const stock=Number(it.qty)||0;const cap=Math.min(20,stock>0?stock:10);const sel=qn>0;return`<div class="addon-row cu-ad-tap${sel?' sel':''}" data-on-click="${_on('_adRowTap',_EV,_EL,it.id)}">
-            <button type="button" id="reg-ad-chk-${esc(it.id)}" class="addon-check${sel?' on':''}" data-on-click="${_on("_setRegAddonQty",it.id,sel?-qn:1)}" aria-pressed="${sel}" aria-label="${esc(it.name)}">${sel?_cuIc('tick',14):''}</button>
-            ${it.photo?`<button type="button" class="thumb-btn" aria-label="${esc(it.name)}" data-on-click="${_on("_thumbZoom",_EL)}"><img loading="lazy" decoding="async" src="${esc(it.photo)}" alt="${esc(it.name)}" class="addon-thumb"></button>`:''}
-            <div class="cu-f1-min0">
-              <div class="cu-ad-name">${esc(it.name)}${it.brand?` <span class="cu-ad-brand">· ${esc(it.brand)}</span>`:''}</div>
-              ${_hasNutri(it)?`<button type="button" data-on-click="${_on("showNutrition",it.id)}" class="cu-ad-nutri">${t('nuButton')}</button>`:''}
-            </div>
-            ${sel&&cap>1?`<span class="addon-qty">
-              <button type="button" id="reg-ad-dec-${esc(it.id)}" data-on-click="${_on("_setRegAddonQty",it.id,-1)}" aria-label="${esc(t('invQtyDec').replace('{0}',it.name||''))}">−</button>
-              <span>${qn}</span>
-              <button type="button" id="reg-ad-inc-${esc(it.id)}" data-on-click="${_on("_setRegAddonQty",it.id,1)}" ${qn>=cap?'disabled':''} aria-label="${esc(t('invQtyInc').replace('{0}',it.name||''))}">+</button>
-            </span>`:''}
-            <bdi class="cu-ad-price">${esc(_cuPrice(it.price))}</bdi>
-          </div>`;};
-      const _aGrid=its=>`<div class="cu-ad-list">${its.map(_aCard).join('')}</div>`;
-      const _aCatRank=c=>_isDrinkCat(c)?2:(_isSuppCat(c)?1:0); // Equipment first, then Supplements, then Beverages
-      const _aCats=[...new Set(items.map(it=>it.category||'Other'))].sort((a,b)=>(_aCatRank(a)-_aCatRank(b))||_invCatLabel(a).localeCompare(_invCatLabel(b)));
-      const _aGrouped=_aCats.length>1
-        ?_aCats.map(cat=>`<div class="cu-mb16"><div class="cu-ad-cat">${esc(_invCatLabel(cat))}</div>${_aGrid(items.filter(it=>(it.category||'Other')===cat))}</div>`).join('')
-        :_aGrid(items);
-      // Folded until the rider taps its arrow (the user, 2026-11-09); what is picked still shows under Riders below.
-      const _aOpen=S.regAddonsOpen===S.selSession,_aN=(S.regAddons||[]).reduce((n,a)=>n+(Number(a.qty)||0),0);
-      return`<div class="form-section cu-mt16">
-        <h2 class="form-title cu-fold-h"><button type="button" id="reg-ad-tog" class="cu-ad-tog" aria-expanded="${_aOpen}" aria-controls="reg-ad-body" data-on-click="${_on('_regAddonsTog')}"><span>${t('addonStepTitle')}</span>${_aN?`<span class="cu-ad-n">${_aN}</span>`:''}${_cuIc('go',18)}</button></h2>
-        <div id="reg-ad-body"${_aOpen?'':' hidden'}>${_aGrouped}</div>
-      </div>`;
-    })()}
-    ${isModifyMode||_mdN?'':_lkReviewHtml(_selSessObj)}
-    ${detailsCard(_isBlood(_selSessObj)?'':`<div class="cu-rv-sum" id="reg-sum">${(()=>{
-      const rentalStr=_promoAf!=null?_sar(_promoAf):totalDisplay;
-      const grandStr=grandTotalStr;
-      return`${_xtra>0?`<div class="cu-sum-row"><span class="cu-c-muted">${t(_ncSel?'sessWord':'reviewRentalLabel')}</span><span class="cu-fw700"><bdi>${esc(rentalStr)}</bdi></span></div>
-      ${addonTotal>0?`<div class="cu-sum-row"><span class="cu-c-muted">${t('addonsLabel')}</span><span class="cu-fw700"><bdi>${esc(_sar(addonTotal))}</bdi></span></div>`:''}
-      ${_lkFee>0?`<div class="cu-sum-row"><span class="cu-c-muted">${t('lkTitle')}</span><span class="cu-fw700"><bdi>${esc(_sar(_lkFee))}</bdi></span></div>`:''}`:''}
-      <div class="cu-sum-tot${_xtra>0?' cu-sum-sep':''}">
-        <div class="cu-sum-lbl">${t('reviewTotalLabel')}</div>
-        <div class="cu-sum-total"><bdi>${_sarA(esc(grandStr))}</bdi></div>
-      </div>
-      ${_cwReviewSlot(_selSessObj,grandStr,_freeSel||isModifyMode||_mdN,_promoAf!=null?_promoAf+_xtra:totalMax+_xtra)/* not on an edit: its save takes nothing from the wallet (the ticket's own switch pays the rows after) */}
-      ${_isRace(_selSessObj)?`<div class="price-note vl-pay-note">${t(_isArena(_selSessObj)?'arPriceNote':'vlPriceNote')} ${esc(_vlPayLine(_selSessObj))}</div>`:''}`;
-    })()}</div>`)/* the total closes the booking's card (item 4, 2026-11-30): the Book button says it too */}
-    ${alreadyHere?'':_dntRvHtml()}
+    ${_rv||_rdWaitHtml()}
     ${(_isKtbus(_selSessObj)&&!alreadyHere)?_ktbGateStepHtml():''}
-    ${waiverCard}
     ${alreadyBanner}
     ${confirmBtns}`;
 
@@ -26039,6 +25951,7 @@ function renderRegister(){
   }
   if(S._regErr){if(S.selSession&&S.selSession!==S._regErr.s)_errNoteOff();else _enDraw(S._regErr.m);} // the step's problem stays on it through a repaint (_errNote)
   if(keep)_regRefocus(keep);
+  _drSave();
   if(hasTickets)_lqNightWatch(); // the new tickets, under the tab bar that is back
 }
 // The riders step while its rows are on the way, and when they did not come (rider-parts/riders.js): Try again, never an empty step.
@@ -26153,7 +26066,34 @@ function _mdtOk(s){return !!s&&_rideKind(s)==='jcc'&&s.status==='open'&&!_sessPa
 function _mdtIds(){return(S.selEvent||'jcc')==='jcc'&&Array.isArray(S._mdt)&&!S.modifyEntryId?S._mdt.filter(id=>_mdtOk(_sessGet(id))):[];}
 // What a booking that starts over (another event, Book again, my usual, Book another, the waiver asked again, a sign-out,
 // another account) leaves behind: the note for the desk typed, and the dates ticked.
-function _regDrop(){S._rdAt=S._tyTap=S._svr=null;S.regAlso=null;S.regShirt=null;S.regNote='';S._dntMod=0;S._dntOwe=null;S._mdt=null;S._mdtFix=null;}
+function _regDrop(){S._rdAt=S._tyTap=S._svr=S._bkLost=null;S.regAlso=null;S.regShirt=null;S.regNote='';S._dntMod=0;S._dntOwe=null;S._mdt=null;S._mdtFix=null;}
+// What a rider filled in survives a reload of the tab (2026-12-25): this tab's own storage, tied to the account, the event and the
+// date, twelve hours at most. Never the waiver's tick, an agreement, a code, a locker, a team or anything of the blood donation.
+// Written as the steps are drawn and as the page goes; read once, when the same event is opened again and that date can still
+// be picked; gone with the booking, a sign-out or another account. _drWas: what the tab held as the page opened, so a step
+// left and opened again in one visit is never written over.
+const DR_KEY='cq_reg_draft',DR_K=['regQty','regRiderNames','regBikeHeights','regBikeTypes','regAddons','regNote','regRideGroup','regRunKm','regTriRace','regKtbOpt','regKtbBike','regRaceReg','regShirt','regAlso','_tyTap','_mdt'];
+let _drWas=(()=>{try{return JSON.parse(sessionStorage.getItem(DR_KEY)||'null');}catch(e){return null;}})();
+function _drDrop(){_drWas=null;try{sessionStorage.removeItem(DR_KEY);}catch(e){}}
+function _drSave(){
+  const c=S.loggedIn||getSession(),x=S.selSession;
+  if(S.view!=='customer'||S.custTab!=='register'||!c||!c.id||!x||!(S.regStep>1)||S.modifyEntryId||S.regSubmitting||(S.lastTickets||[]).length||_isBlood(_sessDisp(x)))return;
+  const o={for:c.id,ev:S.selEvent||'jcc',sid:x,at:Date.now()};DR_K.forEach(k=>{o[k]=S[k];});
+  try{sessionStorage.setItem(DR_KEY,JSON.stringify(o));}catch(e){}
+}
+try{window.addEventListener('pagehide',_drSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)_drSave();});}catch(e){}
+// ok(id): the date is on the list and can be picked. True once filled in.
+function _drTake(ev,ok){
+  const c=S.loggedIn||getSession();if(!c||!c.id||S.regStep!==1||S.modifyEntryId)return false;
+  const d=_drWas;if(!d)return false;
+  if(d.for!==c.id||!(Date.now()-d.at<432e5)){_drDrop();return false;}
+  if(d.ev!==ev||(S.selSession?S.selSession!==d.sid:S._drWait)||!ok(d.sid)||_modEntries(c,d.sid).length)return false;
+  _drWas=null;const sold=new Set(sessionAddonItems(_sessDisp(d.sid)).map(x=>x.id)),A=x=>Array.isArray(x)?x.map(v=>v===null?undefined:v):[];
+  DR_K.forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});
+  S.regQty=Math.max(1,parseInt(d.regQty)||1);['regRiderNames','regBikeHeights','regBikeTypes'].forEach(k=>{S[k]=A(d[k]);});
+  S.regAddons=A(d.regAddons).filter(a=>a&&sold.has(a.id));S.regNote=String(d.regNote||'').slice(0,200);S._mdt=Array.isArray(d._mdt)?d._mdt:null;
+  S.selSession=d.sid;ensureBikeSizes();return true;
+}
 function _mdtMany(){return _mdtIds().length>1;}
 function _mdtList(){return _mdtIds().map(_sessDisp).sort((a,b)=>String(a.session_date||a.id).localeCompare(String(b.session_date||b.id)));}
 function _mdtDone(tks){return new Set((tks||[]).map(x=>x.sessionId)).size>1&&!(tks||[]).every(x=>x&&_isKtbus(_sessGet(x.sessionId)));} // a KAUST transport pair (bus + van) is one booking: its two tickets show (2026-12-02)
@@ -26226,7 +26166,7 @@ async function _mdtSubmit(){
     if(ok.length){
       S.lastTickets=ok.map(e=>_qGet(e.id)||e);_fbpArm(ok); // the first booking's pop-up: the pass and the Home Screen
       S._mdt=null;S.selSession=null;S.regQty=1;S.regBikeSizes=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regRiderNames=[];S.regStep=1;
-      S.waiverOk=false;S._waiverSess=null;S.regReturn=null;S._alreadyBookedSession=null;S.regNote='';
+      S.waiverOk=false;S._waiverSess=null;S.regReturn=null;S._alreadyBookedSession=null;S.regNote='';_drDrop();
       _fnl('booked');_fnlNew();S._okPlay=true;setTimeout(()=>{S._okPlay=false;},0);haptic(30);
       toast(_tn('mdtBooked',new Set(ok.map(e=>e.sessionId)).size));_bkHubAfter();
     }else _fnl('refused',k0);
@@ -26287,9 +26227,9 @@ function _mdtOkHtml(tks){
 // (20261119600300; customer_create_booking is not rebuilt for it): one call a booking, one for each of several dates. The
 // ticket's Edit shows it to change or clear. One that did not save is said in a centred dialog with Try again; the booking
 // stands either way. A booking still in the outbox (no signal) cannot carry it yet, and is said the same way.
-// Folded behind its own link until the rider opens it or has typed one (item 4, 2026-11-30), so the waiver's tick is in the first screen.
-function _dntRvHtml(){if(!S._dntOpen&&!S.regNote)return`<div class="dnt-rv dnt-rv-c"><button type="button" class="cu-promo-link" id="reg-note-open" aria-expanded="false" data-on-click="${_on('_dntOpenBox')}">${_cuIc('plus',16)}<span>${t('dntLabel')}</span></button></div>`;
-  return`<div class="form-section cu-mt16 dnt-rv"><label for="reg-note" class="dnt-l">${t('dntLabel')}</label><textarea id="reg-note" class="dnt-in" rows="2" maxlength="200" dir="auto" data-on-input="${_on('_dntIn',_P('value'))}">${esc(S.regNote||'')}</textarea></div>`;}
+function _dntRvHtml(){
+  return`<div class="form-section cu-mt16 dnt-rv"><label for="reg-note" class="dnt-l">${t('dntLabel')}</label><textarea id="reg-note" class="dnt-in" rows="2" maxlength="200" dir="auto" data-on-input="${_on('_dntIn',_P('value'))}">${esc(S.regNote||'')}</textarea></div>`;
+}
 function _dntIn(v){S.regNote=String(v||'').slice(0,200);}
 async function _dntSet(id,n){
   let r=null;try{const c=S.loggedIn||getSession();r=await sb.rpc('booking_note_set',{p_id:c.id,p_token:c.session_token,p_booking:id,p_note:n||''});}catch(e){}
@@ -26374,7 +26314,9 @@ function _regRefocus(k){
 }
 
 function toggleWaiver(on){S.waiverOk=!!on;S._waiverSess=on?S.selSession:null;if(on)_fnl('waiver');renderRegister();}
-function _regAddonsTog(){S.regAddonsOpen=S.regAddonsOpen===S.selSession?null:S.selSession;renderRegister();try{const b=document.getElementById('reg-ad-tog');if(b)b.focus({preventScroll:true});}catch(e){}}
+function _regAddonsTog(){S.regAddonsOpen=S.regAddonsOpen===S.selSession?null:S.selSession;renderRegister();_rvShown('reg-ad-tog','reg-ad-body');}
+// The link keeps the focus, and what it opened comes into view above the bar.
+function _rvShown(a,b){try{const x=document.getElementById(a),y=document.getElementById(b);if(x)x.focus({preventScroll:true});if(y&&!y.hidden)y.scrollIntoView({block:'nearest',behavior:_sb()});}catch(e){}}
 // The review's waiver in full, over the page; the tick stays on the review.
 let _wvTextFrom=null;
 function showWaiverText(){
@@ -26397,7 +26339,7 @@ function closeWaiverText(){
   S._wvText=false;
   const from=_wvTextFrom;_wvTextFrom=null;
   // ticking repaints the review, so the row that opened it may be a new one
-  try{const b=from&&from.isConnected?from:document.querySelector('#reg-waiver .cu-wv-open');if(b&&(b.classList.contains('cu-wv-open')||b.id==='reg-waiver-lbl'))b.focus();}catch(e){}
+  try{const b=from&&from.isConnected?from:document.getElementById('reg-waiver-lbl');if(b)b.focus();}catch(e){}
 }
 // The pop-up's I agree: ticks the review's box, and the focus lands on it.
 function _wvAgreeFromText(){closeWaiverText();toggleWaiver(true);requestAnimationFrame(()=>{const c=document.getElementById('reg-waiver-cb');if(c)try{c.focus({preventScroll:true});}catch(e){}});}
@@ -26434,7 +26376,7 @@ function _setRegAddonQty(id,delta){
   let a=S.regAddons.find(x=>x.id===id);
   if(!a){if(delta>0)S.regAddons.push({id,qty:1});}
   else{a.qty=Math.min(max,Math.max(0,a.qty+delta));if(a.qty<=0)S.regAddons=S.regAddons.filter(x=>x.id!==id);}
-  S._regPatch=['reg-ad-body','reg-ad-tog','reg-rv-ad','reg-sum','reg-side-sum','reg-book']; // the Book button's amount too (bug hunt 2026-12-09) // the rows and the sums, not the whole step (row 14); the wide screen's side total too (bug hunt 2026-11-11)
+  S._regPatch=['reg-ad-body','reg-rv-ad','reg-sum','reg-side-sum','reg-book']; // the Book button's amount too (bug hunt 2026-12-09) // the rows and the sums, not the whole step (row 14); the wide screen's side total too (bug hunt 2026-11-11)
   renderRegister();
 }
 // A tap anywhere on an add-on's row picks it or takes it off; its own buttons (the tick, the picture, Nutrition, − and +)
@@ -26506,31 +26448,24 @@ function _promoDiscount(total,from){
   return Math.min(total,Math.max(0,Math.round(d*100)/100));
 }
 // ── Promo entry ───────────────────────────────────────────────────────────
-// The box used to exist only on step 3, so someone arriving from an Instagram code had to
-// fill in the whole booking before they could type it. It now renders on step 2 (beside the
-// running total, where the discount is visible immediately) and again at review. Modify mode
+// On the last step, behind its link (_rvMore); an applied code is a line of the card with Remove. Modify mode
 // gets it too — a code is just as valid when changing a booking as when making one.
 // Community rides are free, so a discount there is meaningless and the box stays hidden.
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on__promoBoxHtml_1(event,el){if(event.key==='Enter'){event.preventDefault();applyPromoCode();}}
-function _promoBoxHtml(slot,disc,hide,isModify){
-  if(hide)return'';
-  if(!S.promoApplied&&!S._promoOpen&&!S._promoMsg)return`<div class="cu-mt14"><button type="button" class="cu-promo-link" id="reg-promo-open-${slot}" aria-expanded="false" data-on-click="${_on('_promoOpenBox',slot)}">${_cuIc('plus',16)}<span>${t('promoLabel')}</span></button></div>`;
-  return`<div class="cu-mt14">
+function _promoBoxHtml(slot,isModify){
+  return`<div class="form-section cu-mt16">
     <label for="reg-promo-${slot}" class="cu-k10">${t('promoLabel')}</label>
     ${isModify?`<div class="cu-hint-mt3">${t('promoAddedOnly')}</div>`:''}
     <div class="cu-promo-row">
-      <input id="reg-promo-${slot}" class="reg-promo cu-promo-in" type="text" autocapitalize="characters" spellcheck="false" autocomplete="off" value="${esc(S.promoApplied?S.promoApplied.code:'')}" placeholder="${t('promoLabel')}" ${S.promoApplied?'disabled':''}
+      <input id="reg-promo-${slot}" class="reg-promo cu-promo-in" type="text" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="${t('promoLabel')}"
         data-on-keydown="${_on("_on__promoBoxHtml_1",_EV,_EL)}">
-      ${S.promoApplied
-        ?`<button class="btn-secondary cu-shrink0" id="reg-promo-btn-${slot}" data-on-click="${_on("removePromo")}">${t('promoRemoveBtn')}</button>`
-        :`<button class="btn-secondary cu-shrink0" id="reg-promo-btn-${slot}" data-on-click="${_on("applyPromoCode")}">${t('promoApplyBtn')}</button>`}
+      <button class="btn-secondary cu-shrink0" id="reg-promo-btn-${slot}" data-on-click="${_on("applyPromoCode")}">${t('promoApplyBtn')}</button>
     </div>
-    ${S._promoMsg?`<div class="cu-promo-err">${S._promoMsg}</div>`:''}
-    <div id="reg-promo-disc-${slot}">${_promoDiscLine(disc)}</div>
+    ${S._promoMsg?`<div class="cu-promo-err" role="alert">${S._promoMsg}</div>`:''}
   </div>`;
 }
-// The discount line under the box, alone, so a bike-type change (setBikeType, which repaints in
+// The discount line on the review's card, alone, so a bike-type change (setBikeType, which repaints in
 // place) can bring it up to date: it used to keep promising the old type's discount.
 // A personal code says its kind with its mark (_codeTag's, 2026-11-08): "Referral discount (RW-...)", not "Discount".
 function _promoOpenBox(slot){S._promoOpen=true;renderRegister();requestAnimationFrame(()=>{const i=document.getElementById('reg-promo-'+slot);if(i)try{i.focus();}catch(e){}});}
@@ -26964,6 +26899,101 @@ function _rdTap(i,k){
   if(!i)S._tyTap=null;
   S._rdAt=null;renderRegister();_rdFocus(S.regQty<2||_rdDone(s,i)?'rd-c-'+i:'rd-h-'+i);
 }
+// ── The last step (the owner's pick 14, 2026-12-25; rider-parts/riders.js) ──────────────────────
+// One card: the ride (a kind without the strip on top), who rides, where, what was added, the total. Lockers, add-ons, a promo
+// code and a note open from the links under it, and what is picked is a line of the card with its price. The waiver's tick is
+// in the bar (renderRegister). o: what renderRegister worked out for the sums.
+function _rvHtml(s,o){
+  if(!s)return'';
+  const S1=S.regQty>1,bl=_isBlood(s),wl=_regWlMark(s),code=!o.free&&!o.mdN&&!_isKtbus(s)&&o.adds,own=!o.mod&&!o.mdN&&!o.here;
+  const chg=(fn,a,l)=>`<button type="button" class="cu-rv-chg" data-on-click="${a===undefined?_on(fn):_on(fn,a)}" aria-label="${esc(t('lkChange')+' · '+l)}">${t('lkChange')}</button>`;
+  const lk=own?_lkReviewHtml(s):'',ad=own?_rvAddHtml(s):'';
+  // Where, and when the bikes are handed out: a circuit night's waitlist collects later; a ride that gathers says its own time.
+  const at=o.mdN||_gathersTime(s)||!_needsBike(s)||S.regBikeTypes.slice(0,S.regQty).every(x=>x==='Own')?'':wl&&_wlCollectTime(s)||sessionCollectTime(s);
+  const chips=`${_sgChip(s)}${wl?` <span class="cu-wl-chip">${t('waitlistLabel')}</span>`:''}`,get=at?`<div class="cu-sub12">${esc(t('ticketCollectAt')).replace('{0}',`<bdi>${esc(fmt12h(at))}</bdi>`)}</div>`:'';
+  const place=`<div class="cu-rv-where"><div class="cu-rv-date">${esc(_venueName(s))} ${chips}</div>${get}</div>`;
+  const slot=_cwReviewSlot(s,o.grand,o.free||o.mod||o.mdN,o.sum); // not on an edit: its save takes nothing from the wallet (the ticket's own switch pays the rows after)
+  // Paid at the booth: not a free ride, one that staff confirm first, one paid by transfer or priced later, nor a place only waited for.
+  const booth=o.sum>0&&!o.mod&&!_isApprovalRide(s)&&!_isRace(s)&&!_isPaint(s)&&!_isKtbus(s)&&!wl;
+  return`<div class="form-section cu-rv">
+    ${o.mdN?`<div class="cu-rv-head"><div>${_mdtRvHtml(o.each)}</div></div>`:o.strip?'':`<div class="cu-rv-head"><div class="cu-f1-min0">
+      <div class="cu-rv-name">${esc(_evTitle(s))}</div>
+      <div class="cu-sub12">${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))} · ${_ltrH(sessionTime(s))}</div>
+      ${place}</div>${o.chg?chg('_regChange',1,t(o.nc?'sessWord':'reviewSessionLabel')):''}</div>`}
+    ${S1||bl?`<div class="cu-rv-sec cu-rv-sec-chg"><span>${bl?t(S.regBldRole==='visitor'?'bldColVisitor':'bldRoleDonor'):`${t(_needsBike(s)?'reviewRidersLabel':'reviewPartLabel')} (${S.regQty})`}</span>${o.step2?chg('_regChange',2,o.step2):''}</div>`:''}
+    ${S._capErr?`<p class="cu-cap-err" role="alert">${t('errTypeFull')}</p>`:''}
+    ${Array.from({length:S.regQty},(_,i)=>_rvRider(s,i,o,!S1&&!bl&&o.step2?chg('_regChange',2,o.step2):'')).join('')}
+    ${_rdMe()||bl?'':`<div class="cu-rv-by">${t('bookedByLabel')}: <bdi translate="no">${esc(o.cust&&o.cust.name||'')}</bdi></div>`}
+    ${o.strip||o.mdN?place:''}
+    ${_rvPicks(s,own)}
+    ${code&&S.promoApplied?`<div class="cu-rv-code"><div id="reg-promo-disc-review">${_promoDiscLine(o.disc)||esc(S.promoApplied.code)}</div><button type="button" class="cu-rv-chg" id="reg-promo-btn-review" data-on-click="${_on('removePromo')}">${t('promoRemoveBtn')}</button></div>`:''}
+    ${bl?'':`<div class="cu-rv-sum" id="reg-sum"><div class="cu-sum-tot">
+        <div><div class="cu-sum-lbl">${t('reviewTotalLabel')}</div>${booth?`<div class="cu-sub12" id="reg-booth"${slot&&S._cwUse?' hidden':''}>${t('lkPayDesk')}</div>`:''}</div>
+        <div class="cu-sum-total"><bdi>${_sarA(esc(o.grand))}</bdi></div>
+      </div>
+      ${slot}
+      ${_isRace(s)?`<div class="price-note vl-pay-note">${t(_isArena(s)?'arPriceNote':'vlPriceNote')} ${esc(_vlPayLine(s))}</div>`:''}</div>`}
+  </div>
+  ${o.here?'':_rvMore(lk,ad,code,o.mod)}`;
+}
+function _rvRider(s,i,o,chg){
+  const nm=_titleCaseName(String(S.regRiderNames[i]||'').trim()||(i===0&&o.cust?o.cust.name:'')),ty=S.regBikeTypes[i]||'Any',h=S.regBikeHeights[i],first=i===0,m=x=>x?`<div class="cu-rv-meta">${x}</div>`:'';
+  const rg=first&&_rgFor(s,S.regRideGroup),seat=_evSeatPrice(s);
+  const bike=!_needsBike(s)?'':[_ownQ(s)&&ty==='Any'?'':ty==='Own'?t('typeOwn'):typeLabel(ty),h?`<bdi>${esc(String(h))} ${t('cmUnit')}</bdi>`:''].filter(Boolean).join(' · ');
+  return`<div class="cu-rv-rider">
+    <div class="cu-f1-min0">
+      <div class="cu-rv-name"><bdi translate="no">${esc(nm||(t(o.nc?'partLabel':'riderLabel')+' '+(i+1)))}</bdi></div>
+      ${_isRun(s)&&_runKmOk(S.regRunKm)?m(`<span class="run-km-chip">${esc(_runKmTxt(S.regRunKm))}</span>`):''}
+      ${_isKtri(s)&&first&&_ktRaceOk(S.regTriRace)?m(`<span class="kt-race-chip">${esc(_ktRaceName(S.regTriRace))}</span><span><bdi>${esc(S.regTriRace==='visitor'?t('ktVisV'):_ktRaceWhen(S.regTriRace))}</bdi></span>${(x=>x?`<span>${_sarA(esc(x))}</span>`:'')((b=>_ktBikeTxt(b.type,b.size,_isT1(s)))(_ktBikeOf()))}`):''}
+      ${_isKtbus(s)&&first&&_ktbOpt(S.regKtbOpt)?m(`<span class="kt-race-chip ktb-chip">${esc(_ktbName(S.regKtbOpt))}</span>${_ktbVanOpt(S.regKtbOpt)&&S.regKtbBike?`<span>${esc(_ktbBikeName(S.regKtbBike,true))}</span>`:''}<span>${esc(t('ktbRoundV'))}</span>`):''}
+      ${_isFri(s)&&rg?m(`<span class="cu-rv-grp">${esc(_rgName(S.regRideGroup))} · <bdi>${esc(_rgKmTxt(s,S.regRideGroup))}</bdi></span>`):''}
+      ${_isBlood(s)&&first?m(`<span>${esc(t('bldClubCol'))}: ${esc(S.regBldClubNone?t('bldClubNoneVal'):String(S.regBldClub||'').trim())}</span>`):''}
+      ${_isRace(s)&&first?_vlReviewHtml():''}
+      ${_needsBike(s)?m(`${bike?`<span>${bike}</span>`:''}${first&&_tszAsk(s)&&!o.mod&&TSZ.includes(S.regShirt)?`<span class="tsz-rv">${esc(t('tszChip')).replace('{0}',`<bdi dir="ltr">${esc(S.regShirt)}</bdi>`)}</span>`:''}${_hasRideGroups(s)&&rg?`<span class="cu-rv-grp">${esc(_rgName(S.regRideGroup))} · <bdi>${esc(t('rtKm').replace('{0}',String(_rgKm(s,S.regRideGroup))))}</bdi></span>`:''}${o.wl[i]?`<span class="cu-wl-chip">${t('waitlistLabel')}</span>`:''}`):''}
+    </div>
+    <div class="cu-rv-end"><div class="cu-rv-price">${_isBlood(s)?'':(o.free||ty==='Own')?t('freeLabel'):o.hf(i)?t('onTheHouseLabel'):`<bdi>${_sarA(esc(seat!=null?_sar(seat):priceDisplay(ty)))}</bdi>`}</div>${chg}</div>
+  </div>`;
+}
+// What was picked under the total, each with its price.
+function _rvPicks(s,on){
+  const fee=on?_lkRegFee(s):0,L=on?addonLineItems(S.regAddons||[]):[];
+  return`<div id="reg-rv-ad">${L.map(a=>`<div class="cu-rv-addon">${a.photo?`<button type="button" class="thumb-btn" aria-label="${esc(a.name)}" data-on-click="${_on('_thumbZoom',_EL)}"><img loading="lazy" decoding="async" src="${esc(a.photo)}" alt="${esc(a.name)}" class="addon-thumb addon-thumb-sm"></button>`:''}<div class="cu-f1-min0"><span class="cu-rv-name">${esc(a.name)}</span>${a.qty>1?` <span class="cu-rv-qty">×${a.qty}</span>`:''}${a.brand?`<div class="cu-rv-brand">${esc(a.brand)}</div>`:''}</div><div class="cu-rv-price"><bdi>${esc(_sar(a.lineTotal))}</bdi></div></div>`).join('')}${fee>0?`<div class="cu-rv-addon" id="reg-rv-lk"><div class="cu-f1-min0"><span class="cu-rv-name">${t('lkTitle')}${_lkRegPicks().length?` <bdi>${esc(_commaJoin(_lkRegPicks()))}</bdi>`:''}</span><div class="cu-sub12"><bdi>${esc(_lkPeriodTxt(S.regLocker))}</bdi></div></div><div class="cu-rv-price"><bdi>${esc(_sar(fee))}</bdi></div></div>`:''}</div>`;
+}
+// The links under the card, and what the open ones show. Locker and Add-ons fold back; the code and the note stay open once opened.
+function _rvMore(lk,ad,code,mod){
+  const lkOn=_lkOpen(),adOn=S.regAddonsOpen===S.selSession,pOpen=code&&!S.promoApplied&&(S._promoOpen||!!S._promoMsg),nOpen=S._dntOpen||!!S.regNote;
+  const a=(id,on,fn,w,to)=>`<button type="button" class="cu-promo-link" id="${id}" aria-expanded="${!!on}"${to?` aria-controls="${to}"`:''} data-on-click="${fn}">${_cuIc(on?'minus':'plus',16)}<span>${w}</span></button>`;
+  return`<div class="cu-rv-more">${lk?a('reg-lk-tog',lkOn,_on('_regLkTog',S.selSession,lkOn),t('lkTitle'),'reg-lk'):''}${ad?a('reg-ad-tog',adOn,_on('_regAddonsTog'),t('addonsLabel'),'reg-ad-body'):''}${code&&!S.promoApplied&&!pOpen?a('reg-promo-open-review',0,_on('_promoOpenBox','review'),t('promoLabel')):''}${nOpen?'':a('reg-note-open',0,_on('_dntOpenBox'),t('dntLabel'))}</div>
+    ${lk}${ad}${pOpen?_promoBoxHtml('review',mod):''}${nOpen?_dntRvHtml():''}`;
+}
+function _rvAddHtml(s){
+  const items=sessionAddonItems(s);if(!items.length)return'';
+  // v2: add-ons as hairline checkbox rows (22px green check tile, name, price right-aligned,
+  // soft green wash when selected). Quantity stepper appears once selected (the real app
+  // supports multi-qty + stock caps, which the prototype's plain checkboxes don't).
+  // The "+" stops where _setRegAddonQty does: 20 of one at most, the server's cap (2026-10-07; it stayed on and did nothing).
+  const _aCard=it=>{const qn=_regAddonQty(it.id);const stock=Number(it.qty)||0;const cap=Math.min(20,stock>0?stock:10);const sel=qn>0;return`<div class="addon-row cu-ad-tap${sel?' sel':''}" data-on-click="${_on('_adRowTap',_EV,_EL,it.id)}">
+        <button type="button" id="reg-ad-chk-${esc(it.id)}" class="addon-check${sel?' on':''}" data-on-click="${_on("_setRegAddonQty",it.id,sel?-qn:1)}" aria-pressed="${sel}" aria-label="${esc(it.name)}">${sel?_cuIc('tick',14):''}</button>
+        ${it.photo?`<button type="button" class="thumb-btn" aria-label="${esc(it.name)}" data-on-click="${_on("_thumbZoom",_EL)}"><img loading="lazy" decoding="async" src="${esc(it.photo)}" alt="${esc(it.name)}" class="addon-thumb"></button>`:''}
+        <div class="cu-f1-min0">
+          <div class="cu-ad-name">${esc(it.name)}${it.brand?` <span class="cu-ad-brand">· ${esc(it.brand)}</span>`:''}</div>
+          ${_hasNutri(it)?`<button type="button" data-on-click="${_on("showNutrition",it.id)}" class="cu-ad-nutri">${t('nuButton')}</button>`:''}
+        </div>
+        ${sel&&cap>1?`<span class="addon-qty">
+          <button type="button" id="reg-ad-dec-${esc(it.id)}" data-on-click="${_on("_setRegAddonQty",it.id,-1)}" aria-label="${esc(t('invQtyDec').replace('{0}',it.name||''))}">−</button>
+          <span>${qn}</span>
+          <button type="button" id="reg-ad-inc-${esc(it.id)}" data-on-click="${_on("_setRegAddonQty",it.id,1)}" ${qn>=cap?'disabled':''} aria-label="${esc(t('invQtyInc').replace('{0}',it.name||''))}">+</button>
+        </span>`:''}
+        <bdi class="cu-ad-price">${esc(_cuPrice(it.price))}</bdi>
+      </div>`;};
+  const _aGrid=its=>`<div class="cu-ad-list">${its.map(_aCard).join('')}</div>`;
+  const _aCatRank=c=>_isDrinkCat(c)?2:(_isSuppCat(c)?1:0); // Equipment first, then Supplements, then Beverages
+  const _aCats=[...new Set(items.map(it=>it.category||'Other'))].sort((a,b)=>(_aCatRank(a)-_aCatRank(b))||_invCatLabel(a).localeCompare(_invCatLabel(b)));
+  const _aGrouped=_aCats.length>1
+    ?_aCats.map(cat=>`<div class="cu-mb16"><div class="cu-ad-cat">${esc(_invCatLabel(cat))}</div>${_aGrid(items.filter(it=>(it.category||'Other')===cat))}</div>`).join('')
+    :_aGrid(items);
+  return`<div class="form-section cu-mt16" id="reg-ad-body"${S.regAddonsOpen===S.selSession?'':' hidden'}><h2 class="form-title">${t('addonStepTitle')}</h2>${_aGrouped}</div>`;
+}
 // ── Saved riders (customer_riders_list / _rider_save / _rider_remove, 20261201230000), behind the switch, off by default ──
 // The list is read once for the booking and forgotten with it (_regDrop, a sign-out too); it is never written to the phone.
 async function _svrLoad(){
@@ -27065,29 +27095,6 @@ function setRegGroup(g){
   document.querySelectorAll('#reg-group-wrap [data-rg]').forEach(b=>{const on=b.dataset.rg===g;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});
   _groupOk(document.getElementById('reg-group-wrap'));
 }
-// The riders step's running price, shown from the start rather than once every rider has a
-// type: a type not picked yet counts as Any, so the total reads as a range until it is. The pay-at-the-booth
-// and bike-preference lines under it went (the owner, 2026-11-08: "remove all unnecessary and additional info").
-// renderRegister draws it; setBikeType repaints just this box.
-function _regPriceBox(sess){
-  if(!sess)return'';
-  // An event's seats: how many, at what, and the total (a free event says nothing here).
-  const seat=_evSeatPrice(sess);
-  if(seat!=null&&!_needsBike(sess)){
-    if(_isFreeRide(sess)||!seat)return'';
-    return`<div class="price-preview"><div class="price-preview-breakdown"><bdi>${S.regQty} &times; ${esc(_sar(seat))}</bdi></div><div class="price-preview-total"><bdi>${esc(_sar(seat*S.regQty))}</bdi></div></div>`;
-  }
-  if(!_needsBike(sess))return'';
-  if(_isFreeRide(sess))return`<div class="price-preview"><div class="price-preview-breakdown">${t('pricePerBike')}</div><div class="price-preview-total">${t(_isTy(sess)?'tyFreeOff':'freeLabel')}</div></div>`;
-  const q=S.regQty,ty=i=>S.regBikeTypes[i]||'Any';
-  const hf=i=>i===0&&_regHouseSelf()&&_regHouseFor(ty(i));
-  let lo=0,hi=0;for(let i=0;i<q;i++){if(!hf(i)){const[a,b]=_regRange(sess,ty(i));lo+=a;hi+=b;}}
-  const brk=q>1?Array.from({length:q},(_,i)=>`${t('bike')} ${i+1}: <bdi>${esc(hf(i)?t('onTheHouseLabel'):_sarRange(..._regRange(sess,ty(i))))}</bdi>`).join(' &nbsp;&middot;&nbsp; '):t('pricePerBike');
-  return`<div class="price-preview">
-    <div class="price-preview-breakdown">${brk}</div>
-    <div class="price-preview-total"><bdi>${esc(_sarRange(lo,hi))}</bdi></div>
-  </div>`;
-}
 // The booking's grand total as the review shows it: every rider's bike (a type not picked yet
 // counting as Any), the add-ons, and a code's discount.
 function _regGrandStr(sess){
@@ -27160,8 +27167,6 @@ function setBikeType(idx,type){
   for(let j=idx;j<S.regQty;j++)_regAlsoPaint(j);
 
   const _ss=_sessDisp(S.selSession);
-  const pp=document.getElementById('price-preview-wrap');
-  if(pp)pp.innerHTML=_regPriceBox(_ss);
   const sd=document.getElementById('reg-side-sum');if(sd)sd.textContent=_regGrandStr(_ss);
   // The code's discount line follows the type as well: a Road-only code stops applying the moment
   // the rider switches to a Hybrid, and the line kept promising the old discount.
@@ -27294,8 +27299,8 @@ function _bookOutboxAddAll(rows){if(rows.length===1)return _bookOutboxAdd(rows[0
 // waiver on the review, unticked, exactly as the client-side guard in submitReg does.
 function _waiverOutdatedErr(err){return /WAIVER_OUTDATED/.test(((err&&err.code)||'')+' '+((err&&err.message)||'')+' '+((err&&(err.details||err.detail))||''));}
 function _waiverRefusal(err){return /WAIVER_REQUIRED/.test(((err&&err.code)||'')+' '+((err&&err.message)||'')+' '+((err&&(err.details||err.detail))||''));}
-// The waiver card on the review, brought into view with its tick focused.
-function _wvFocus(){const c=document.getElementById('reg-waiver'),b=document.getElementById('reg-waiver-cb');if(!c)return;try{c.scrollIntoView({block:'center',behavior:_sb()});}catch(e){}try{if(b)b.focus({preventScroll:true});}catch(e){}}
+// The waiver's tick, in the last step's bar.
+function _wvFocus(){const b=document.getElementById('reg-waiver-cb');if(b)try{b.focus({preventScroll:true});}catch(e){}}
 function _waiverBack(){
   const m=t(_isBlood(_sessDisp(S.selSession))?'bldWvTick':'waiverRequired');S.waiverOk=false;S._waiverSess=null;
   S.regStep=3;renderRegister();_pushNav();_errNote(m);_wvFocus(); // said on the review above Book, and stays until the rider acts (_errNote)
@@ -27450,10 +27455,29 @@ async function submitReg(){
   S._regBusy=true;
   try{await (_mdtMany()?_mdtSubmit():_submitReg());}finally{S._regBusy=false;}
 }
+// Confirm whose answer was lost (no signal, a time-out): the booking may stand, so the ids it was sent with are kept, and the next
+// Confirm looks for exactly those rows before it books again. Found, they are the booking: "You're booked", with everything that
+// follows one. false: not there; null: could not be asked, so nothing is booked a second time.
+function _bkLostIs(id){const l=S._bkLost;return !!l&&l.ids.includes(id);}
+async function _bkLostRows(cust){
+  const l=S._bkLost;if(!l||l.for!==cust.id||l.sid!==S.selSession)return false;
+  let q;try{q=await _queueFetch(true);}catch(e){q={error:e};}
+  if(!q||q.error||!q.data)return null;
+  const all=q.data.map(entryFromDB);S.queue=q.cut?_qMerge(all,q.cut):all;
+  const L=l.ids.map(id=>all.find(e=>e.id===id&&['waiting','active','waitlist'].includes(e.status))).filter(Boolean);
+  return L.length?L:false;
+}
 async function _submitReg(){
   S._capErr=0;
   const cust=S.loggedIn||getSession();
   if(!cust){_errNote(t('errLoginFirst'));return;}
+  if(S._bkLost){
+    S.regSubmitting=true;renderRegister();
+    const L=await _bkLostRows(cust);S.regSubmitting=false;
+    if(L===null){renderRegister();_errNote(t('errConnection'));return;}
+    if(L)return _bkDone(L,cust,_sessDisp(S.selSession),false);
+    renderRegister();
+  }
   if(!S.selSession){
     {const w=document.getElementById('session-picker-wrap');if(w)_groupErr(w,t('errSelectSession'));else _errNote(t('errSelectSession'));}
     document.getElementById('session-picker-wrap')?.scrollIntoView({behavior:_sb(),block:'center'});
@@ -27553,6 +27577,7 @@ async function _submitReg(){
   S.regSubmitting=true;S._capErr=0;
   _fnl('confirm');
   renderRegister();
+  let done=false;
   try{
     // Fresh queue numbers are all we need before inserting - one round trip instead of
     // the full reload (which also pulled bikes+photos, inventory, notes, promos, sales).
@@ -27637,6 +27662,8 @@ async function _submitReg(){
             _queued=true;_ok=true;_bookOutboxFlush();
           }else{
             const _msg=((err&&(err.code||err.message))||'')+'';
+            // An answer of the database has a code; without one nobody knows what became of it (_bkLostRows).
+            if(!(err&&err.code)){const l=S._bkLost;S._bkLost={for:cust.id,sid:S.selSession,ids:(l&&l.sid===S.selSession?l.ids:[]).concat(entries.map(e=>e.id))};}
             const _dup=_msg.includes('23505')||/duplicate|unique/i.test(_msg); // unique (session_id,queue_num) clash
             // Roll back any rows that DID insert before retrying or bailing
             await Promise.all(entries.map(e=>sb.from('queue_entries').delete().eq('id',e.id))).catch(()=>{}); // fire-and-forget: rollback of a failed insert
@@ -27666,6 +27693,15 @@ async function _submitReg(){
         }
       }
     }
+    done=true;return _bkDone(entries,cust,sess,_queued);
+  }finally{if(!done){S.regSubmitting=false;renderRegister();}}
+}
+// The booking stands (entries: its rows): what goes on it afterwards, the ticket, and a clean form.
+async function _bkDone(entries,cust,sess,_queued){
+  const qty=entries.length,riderNames=entries.map(e=>e.name),heights=entries.map(e=>e.height),_isCommBooking=_isApprovalRide(sess),_isFreeBooking=_isFreeRide(sess);
+  const bookingStatus=entries.some(e=>e.status==='waitlist')?'waitlist':'waiting';
+  S.regSubmitting=true;S._bkLost=null;_drDrop();
+  try{
     _wvParkDrop(S.selSession); // booked: the riders kept from a booking refused for its waiver are this booking now (app66-4)
     // Race guard (online inserts only): if a simultaneous booking grabbed the same number(s), renumber ours
     if(!_queued&&bookingStatus==='waiting'){
@@ -27958,7 +27994,7 @@ async function submitModifyBooking(){
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 // Edit opens on the ride's own first step after the date (_regNextStep): a bike ride's or an event's
 // riders, a swim's or a workshop's waiver. A fixed step 2 was a page those rides do not have.
-function _on_renderBookingTicket_1(event,el,a0,a1){if(_offlineStop(()=>_on_renderBookingTicket_1(event,el,a0,a1)))return;S.lastTickets=[];S.selEvent=a0;S._mdt=null;S.selSession=a1;S.regStep=_regNextStep(_sessDisp(a1),1);setCustTab('register')}
+function _on_renderBookingTicket_1(event,el,a0,a1){if(_offlineStop(()=>_on_renderBookingTicket_1(event,el,a0,a1)))return;S._bkLost=null;S.lastTickets=[];S.selEvent=a0;S._mdt=null;S.selSession=a1;S.regStep=_regNextStep(_sessDisp(a1),1);setCustTab('register')}
 // The MicroMobility logo in the booking card's top corner (the owner, 2026-09-30: "make the booking
 // card include micromobility's logo in the top corner"): the start corner, away from the QR code the
 // My Bookings card keeps at its end. Both colourings are drawn; styles.css shows the one that reads on
@@ -32398,6 +32434,7 @@ function _cwSwitchesPaint(){
     if(!(w.bal>0)||!(tot>0)){r.innerHTML='';S._cwUse=false;return;}
     const used=Math.min(w.bal,tot);
     r.innerHTML=_cwSwitchHtml(!!S._cwUse,S._cwUse?_cwUseLine(used,Math.round((tot-used)*100)/100):t('cwUseHave').replace('{0}',_sar(w.bal)),'_cwUseSet');
+    const b=document.getElementById('reg-booth');if(b)b.hidden=!!S._cwUse; // the switch says what is left to pay there
   }
 }
 // The review's slot. Not on a free ride, a race, a company's night or a waitlisted place, where it could not be used.
@@ -32511,7 +32548,7 @@ async function _lkPicksFresh(sess){
   // A time that ended while the review was open is dropped and said; a time ticked with no door picked on the cabinet stops
   // the booking there (bug hunt 2026-11-10: both booked with no locker, or an ended one at full price, and said nothing).
   if(on&&_lkOver(_lkOffer(sess&&sess.id),day,S.regLocker)){_lkRegReset();_errNote(t('lkErrEnded'));renderRegister();return false;}
-  if(on&&!n&&b&&b.kind){_errNote(t('lkPickDoor'));try{document.getElementById('reg-lk')?.scrollIntoView({behavior:_sb(),block:'center'});}catch(_){}return false;}
+  if(on&&!n&&b&&b.kind){S.regLkOpen=S.selSession;renderRegister();_errNote(t('lkPickDoor'));try{document.getElementById('reg-lk')?.scrollIntoView({behavior:_sb(),block:'center'});}catch(_){}return false;}
   if(!S.regLocker||!n||!b)return true;
   await _lkBoardLoad(day,true);
   if(_lkRegPicks().length>=n)return true;
@@ -32560,14 +32597,15 @@ function _lkReviewHtml(sess){
       <div class="cu-f1-min0"><div class="cu-ad-name"><bdi>${esc(_lkPeriodTxt(q))}</bdi>${full?` <span class="lk-rv-full">${t('lkFull')}</span>`:''}</div></div>
       <bdi class="cu-ad-price">${esc(_sar(q==='both'?o.both:o.one))}</bdi>
     </div>`;};
-  const lo=S.regLkOpen===sess.id||(S.regLkOpen!=='-'+sess.id&&!!p);
-  return`<div class="form-section cu-mt16" id="reg-lk">
-    <h2 class="form-title cu-fold-h" id="reg-lk-t"><button type="button" id="reg-lk-tog" class="cu-ad-tog" aria-expanded="${lo}" aria-controls="reg-lk-body" data-on-click="${_on('_regLkTog',sess.id,lo)}"><span>${t('lkTitle')}</span>${p?'<span class="cu-ad-n">1</span>':''}${_cuIc('go',18)}</button></h2>
-    <div id="reg-lk-body"${lo?'':' hidden'}><div class="cu-ad-list" role="radiogroup" aria-labelledby="reg-lk-t">${ps.map(row).join('')}</div>
-    ${cab}</div>
+  return`<div class="form-section cu-mt16" id="reg-lk"${_lkOpen()?'':' hidden'}>
+    <h2 class="form-title" id="reg-lk-t">${t('lkTitle')}</h2>
+    <div class="cu-ad-list" role="radiogroup" aria-labelledby="reg-lk-t">${ps.map(row).join('')}</div>
+    ${cab}
   </div>`;
 }
-function _regLkTog(id,open){S.regLkOpen=open?'-'+id:id;renderRegister();try{const b=document.getElementById('reg-lk-tog');if(b)b.focus({preventScroll:true});}catch(e){}}
+// Open from its link under the review's card, and while a time is picked, until the link folds it.
+function _lkOpen(){const id=S.selSession;return S.regLkOpen===id||(S.regLkOpen!=='-'+id&&!!S.regLocker);}
+function _regLkTog(id,open){S.regLkOpen=open?'-'+id:id;renderRegister();_rvShown('reg-lk-tog','reg-lk');}
 // The locker terms (the owner, 2026-11-09), in a pop-up: the website's Terms page is not open yet. English and Arabic only, as
 // the Terms are; every other language reads the English.
 const LK_TERMS={

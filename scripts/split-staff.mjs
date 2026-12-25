@@ -874,7 +874,7 @@ export const RIDER_PARTS = {
   snd: { html: [], run: [], skin: ['snd96'] }, // the National Day ride: its skin only
   selfci: { html: [], run: ['_sr3mSelfOpen', '_satLink'], skin: [] }, // the Saturday ride's self check-in: the camera, the position and the answer (sr3, 2026-12-13)
   place: { html: ['_plTicksHtml', '_ptRowHtml'], run: ['_plOpen', '_plKeep'], skin: ['pl-pop', 'pl-ticks'] }, // not an event: the place's pop-up behind Directions and Map, its photo and what is there (2026-12-27)
-  riders: { html: ['_rdRowsHtml'], run: ['showBikes', '_rdTilesPaint', '_svrKeep'], skin: [] }, // not an event: the riders step's rows, bike tiles and names to tap, and the bikes side by side (2026-12-25)
+  riders: { html: ['_rdRowsHtml', '_rvHtml'], run: ['showBikes', '_rdTilesPaint', '_svrKeep'], skin: [] }, // not an event: the riders step's rows, bike tiles and names to tap, and the bikes side by side (2026-12-25); and the last step's card, add-ons, locker and note
   ride: { html: ['_rideLineHtml', '_rdTopHtml', '_nrHtml'], run: [], skin: ['rd-ln', 'rd-more', 'rd-in', 'nr-l'] }, // not an event: a ride's two lines and More on its dates, and a new Saturday route's own line (2026-12-27)
   signin: { html: [], run: ['_lwSay', '_suInit', '_suHave', '_suPhone', '_slOpen'], skin: [] }, // not an event: why a sign-in was refused, Create account's checks and draft, and a one-use sign-in link (2026-12-27)
   waits: { html: ['_wtTkHtml', '_wtHereHtml', '_wtNoneRow', '_wtRegHtml'], run: ['_wtPlaceOpen', '_wtAfterBook', '_wtAskRun'], skin: [] }, // not an event: waiting for a place - You have a place, I would also take, I'm here, No place opened (2026-12-25)

@@ -88,11 +88,11 @@ test.describe('@customer:reserve the research round', () => {
   test('Change on the review goes back and Continue returns to the review (row 8)', async ({ page }) => {
     await boot(page);
     await page.evaluate(at(OPEN, 3));
-    await page.locator('#tab-register .cu-rv-sec-chg .cu-rv-chg').click();
+    await page.locator('#tab-register .cu-rv-chg').click();
     expect(await page.evaluate('S.regStep')).toBe(2);
     await page.evaluate('regNextToReview()');
     expect(await page.evaluate('S.regStep')).toBe(3);
-    await page.locator('#tab-register .cu-rv-head .cu-rv-chg').click();
+    await page.locator('#tab-register .rstp-c:visible').click();
     expect(await page.evaluate('S.regStep')).toBe(1);
     await page.evaluate('regNextFromSession()');
     expect(await page.evaluate('S.regStep')).toBe(3);

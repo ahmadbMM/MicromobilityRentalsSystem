@@ -40,19 +40,21 @@ test.describe('@customer:reserve fix5 booking form', () => {
     expect(await page.evaluate(`S.regBikeTypes=['Road'];validateRegInputs()`)).toBe(true);
   });
 
-  test("rider 1's name typed for a party does not follow a solo booking", async ({ page }) => {
+  // One bike on a circuit night is booked in the name on the form since 2026-12-25 (the owner's pick 56); it shows there, with Change.
+  test("rider 1's name typed for a party stays on a circuit night, where it shows, and never follows into another event", async ({ page }) => {
     await open(page, {}, { height: 175 });
     const rows = await captureBookingRows(page);
-    await page.evaluate(`S.selEvent='jcc';S.selSession='${S1}';S.regStep=2;S.regQty=2;S.regBikeHeights=['175','170'];S.regBikeTypes=['Road','Road'];S.regRiderNames=['A Friend','Second Rider'];setCustTab('register')`);
+    await page.evaluate(`S.selEvent='jcc';S.selSession='${S1}';S.regStep=2;S.regQty=2;S.regBikeHeights=['175','170'];S.regBikeTypes=['Road','Road'];S.regRiderNames=['Amal Friend','Second Rider'];setCustTab('register')`);
     await page.evaluate('changeRegQty(-1)');
-    expect(await page.evaluate('[S.regQty,S.regRiderNames[0]===undefined]')).toEqual([1, true]);
+    expect(await page.evaluate('[S.regQty,S.regRiderNames[0]===undefined]')).toEqual([1, false]);
+    await expect(page.locator('#rd-h-0')).toHaveText('Amal Friend');
     // another event starts from the account holder too
-    await page.evaluate(`S.regRiderNames=['A Friend'];selectEvent('jcc')`);
+    await page.evaluate(`S.regRiderNames=['Amal Friend'];selectEvent('jcc')`);
     expect(await page.evaluate('S.regRiderNames[0]===undefined')).toBe(true);
-    // and a one-rider booking is filed under the account holder whatever the state holds
-    await page.evaluate(`S.selEvent='jcc';S.selSession='${S1}';S.regQty=1;S.regBikeHeights=['175'];S.regBikeTypes=['Road'];S.regRiderNames=['A Friend'];S.waiverOk=true;S._waiverSess='${S1}';submitReg()`);
+    // and a one-rider booking is filed under the name the form shows
+    await page.evaluate(`S.selEvent='jcc';S.selSession='${S1}';S.regQty=1;S.regBikeHeights=['175'];S.regBikeTypes=['Road'];S.regRiderNames=['Amal Friend'];S.waiverOk=true;S._waiverSess='${S1}';submitReg()`);
     await expect.poll(() => rows.length).toBe(1);
-    expect(rows[0].name).toBe('Spec Rider');
+    expect(rows[0].name).toBe('Amal Friend');
   });
 
   test('Book my usual shows on the circuit list only', async ({ page }) => {

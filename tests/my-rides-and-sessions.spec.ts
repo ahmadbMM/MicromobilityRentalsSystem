@@ -59,7 +59,7 @@ test('Book my usual takes the rider through the waiver, on a night the circuit l
     { height: 175, type_preference: 'Road' });
   await page.evaluate(`S.selEvent='community';bookMyUsual()`);
   expect(await page.evaluate('[S.selSession,S.selEvent,S.regStep]')).toEqual(['next', 'jcc', 3]);
-  await expect(page.locator('#reg-waiver .mm-waiver-agree')).toBeVisible();          // the review, with its waiver to tick (2026-10-10)
+  await expect(page.locator('.mm-reg-foot #reg-waiver')).toBeVisible();          // the review, with its waiver to tick (2026-10-10)
   await expect(page.locator('#tab-register .mm-reg-foot .btn-primary')).toBeDisabled();
 });
 

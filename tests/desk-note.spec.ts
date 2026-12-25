@@ -54,7 +54,7 @@ test.describe('@customer:reserve note for the desk', () => {
     await expect(field(page)).not.toHaveAttribute('placeholder', /./);
     await field(page).fill('  First time on a bike ');
     // Change and back: kept
-    await page.locator('#tab-register .cu-rv-sec-chg .cu-rv-chg').click();
+    await page.locator('#tab-register .cu-rv-chg').click();
     expect(await page.evaluate('S.regStep')).toBe(2);
     await page.evaluate('regNextToReview()');
     await expect(field(page)).toHaveValue('  First time on a bike ');

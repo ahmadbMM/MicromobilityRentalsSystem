@@ -141,7 +141,7 @@ test.describe('@customer:reserve several dates at once', () => {
     await page.locator('#reg-waiver-cb').check();
     await expect(confirmBtn(page)).toHaveText(/Book .*450/);
     // Change goes back to step one
-    await page.locator('#tab-register .cu-rv-head .cu-rv-chg').click();
+    await page.locator('#tab-register .rstp-c:visible').click();
     expect(await page.evaluate('S.regStep')).toBe(1);
     await page.evaluate('regNextFromSession()');
     expect(await page.evaluate('S.regStep')).toBe(3);

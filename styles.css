@@ -961,7 +961,6 @@
     #tab-register .cu-rv-k{font-size:calc(10 * var(--fs-u,1px));font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;}
     #tab-register .cu-rv-meta{font-size:var(--fs-12,12px);color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
     #tab-register .cu-rv-name{font-weight:800;font-size:var(--fs-15,14px);}
-    #tab-register .cu-rv-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:var(--on-green,#000);font-size:var(--fs-12,12px);font-weight:900;flex-shrink:0;}
     #tab-register .cu-rv-price{font-weight:800;font-size:var(--fs-13,13px);color:var(--green);white-space:nowrap;}
     #tab-register .cu-rv-qty{color:var(--muted);font-weight:700;}
     #tab-register .cu-rv-rider{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);}
@@ -975,8 +974,6 @@
     #tab-register .cu-step-lbl{font-size:var(--fs-12,12px);font-weight:800;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     #tab-register .cu-sub12{font-size:var(--fs-12,12px);color:var(--muted);margin-top:2px;}
     #tab-register .cu-sum-lbl{font-size:var(--fs-13,13px);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
-    #tab-register .cu-sum-row{display:flex;justify-content:space-between;font-size:var(--fs-13,13px);padding:3px 0;}
-    #tab-register .cu-sum-sep{border-top:1px solid var(--border);margin-top:6px;padding-top:8px;}
     #tab-register .cu-sum-tot{display:flex;align-items:center;justify-content:space-between;}
     #tab-register .cu-sum-total{font-size:calc(22 * var(--fs-u,1px));font-weight:900;color:var(--green);}
     #tab-register .cu-ta-right{text-align:end;}
@@ -1003,15 +1000,12 @@
     #tab-register .cu-usual{width:100%;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:6px;}
     #tab-register .cu-w100{width:100%;}
     #tab-register .cu-w100-mt18{width:100%;margin-top:18px;}
-    #tab-register .cu-waiver{display:flex;align-items:center;gap:12px;background:var(--s1);border:1.5px solid var(--border);border-radius:var(--r-tile,12px);padding:15px 18px;margin-top:12px;cursor:pointer;min-height:52px;box-sizing:border-box;}
     #tab-register .cu-waiver-cb{width:20px;height:20px;flex:none;}
     #tab-register .cu-waiver-lbl{font-size:var(--fs-13,13.5px);font-weight:600;}
     /* the sentence opens the waiver's words, the box ticks (2026-11-09) */
-    #tab-register .cu-waiver{cursor:default;}
-    #tab-register .cu-waiver-tick{display:flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;margin:-12px 0;margin-inline-start:-12px;cursor:pointer;}
+    #tab-register .cu-waiver-tick{display:flex;align-items:center;justify-content:center;flex:none;min-width:44px;cursor:pointer;}
     #tab-register .cu-waiver-open{flex:1;min-width:0;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
     #tab-register .cu-wrap8{display:flex;gap:8px;flex-wrap:wrap;}
-    #tab-register .cu-waiver-ok{border-color:var(--green);}
 
     .session-picker-wrap{margin-bottom:24px;}
     /* Every session in a list is the same card: same height, same margins, the same
@@ -11026,15 +11020,7 @@ body:not(.view-staff) .addon-check{border-color:var(--line-3);}
   body:not(.view-staff) #customer-tab-nav .tab-btn:hover{color:var(--ink);}
   body:not(.view-staff) #customer-tab-nav .tab-btn.active{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--pl-1);}
 }
-/* ── The review's add-ons fold behind their title row and the waiver's words open from theirs (2026-11-09) ── */
-body:not(.view-staff) #tab-register .cu-fold-h{margin-bottom:0;}
-body:not(.view-staff) #tab-register :is(.cu-ad-tog,.cu-wv-open){display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;}
-body:not(.view-staff) #tab-register :is(.cu-ad-tog,.cu-wv-open)>span:first-child{flex:1;min-width:0;}
-body:not(.view-staff) #tab-register :is(.cu-ad-tog,.cu-wv-open) .cu-ic{flex:none;color:var(--ink-2);}
-body:not(.view-staff) #tab-register .cu-ad-tog .cu-ic{transform:rotate(90deg);transition:transform .2s var(--ease-spring);}
-body:not(.view-staff) #tab-register .cu-ad-tog[aria-expanded="true"] .cu-ic{transform:rotate(-90deg);}
-body:not(.view-staff) #tab-register .cu-ad-n{min-width:24px;padding:2px 8px;border-radius:var(--r-pill);background:var(--go-wash);font-size:var(--fs-13);font-weight:600;text-align:center;font-variant-numeric:tabular-nums;}
-body:not(.view-staff) #tab-register #reg-ad-body{margin-top:12px;}
+/* ── The waiver's words, in their pop-up (2026-11-09) ── */
 body:not(.view-staff) .wv-dlg-text{max-height:min(56vh,480px);overflow-y:auto;overscroll-behavior:contain;margin:12px 0 4px;font-size:var(--fs-15);line-height:1.6;color:var(--ink-2);}
 /* ── ACCOUNT MENU (2026-11-10, the user's picks for the account rework): the profile card above the Account / Stats /
    Badges switch, the wallet and Invite friends as two tiles, grouped rows that say their value (what a page lacks in
@@ -18679,8 +18665,32 @@ body:not(.view-staff) .sess-meta-once{margin:0 0 12px;font-size:var(--fs-13);col
 /* 2: every bike-type button says its name, then its price under it, so the buttons are one height whatever the name's length. */
 body:not(.view-staff) #tab-register .type-grid .tp-txt .tp-price{display:block;margin-top:1px;}
 /* 4: the total closes the booking's card on the review (#reg-sum moved in); the desk note is a link until opened. */
-body:not(.view-staff) #tab-register .cu-rv-sum{margin-top:6px;padding-top:12px;border-top:1px solid var(--line);}
-body:not(.view-staff) #tab-register .dnt-rv-c{margin-top:6px;padding-inline:4px;}
+body:not(.view-staff) #tab-register .cu-rv-sum{padding-top:14px;}
+/* the last step (the owner's pick 14, 2026-12-25): one card whose rows a hairline parts, the links under it, the waiver's tick in the bar */
+body:not(.view-staff) #tab-register .cu-rv{padding-block:2px 14px;}
+body:not(.view-staff) #tab-register .cu-rv :is(.cu-rv-head,.cu-rv-rider,.cu-rv-where,.cu-rv-addon,.cu-rv-code){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+body:not(.view-staff) #tab-register .cu-rv .cu-rv-where{display:block;}
+body:not(.view-staff) #tab-register .cu-rv .cu-rv-head .cu-rv-where{padding:2px 0 0;border:0;}
+body:not(.view-staff) #tab-register .cu-rv-head .cu-rv-date{font-size:var(--fs-15);font-weight:500;color:var(--ink-2);}
+body:not(.view-staff) #tab-register :is(.cu-rv-name,.cu-rv-date){font-size:var(--fs-17);font-weight:700;overflow-wrap:anywhere;}
+body:not(.view-staff) #tab-register .cu-rv-addon .cu-rv-name{font-size:var(--fs-15);}
+body:not(.view-staff) #tab-register .cu-rv :is(.cu-sub12,.cu-rv-meta,.cu-rv-by){margin:2px 0 0;font-size:var(--fs-15);font-weight:400;color:var(--ink-2);}
+body:not(.view-staff) #tab-register .cu-rv .cu-rv-by{padding:10px 0;border-bottom:1px solid var(--line);}
+body:not(.view-staff) #tab-register .cu-rv-end{flex:none;display:grid;justify-items:end;}
+body:not(.view-staff) #tab-register .cu-rv-end .cu-rv-chg{margin-block:-6px -12px;}
+body:not(.view-staff) #tab-register .cu-rv-price{font-size:var(--fs-15);}
+body:not(.view-staff) #tab-register .cu-rv-code>div{flex:1;min-width:0;}
+body:not(.view-staff) #tab-register .cu-rv .cu-sum-lbl{font-size:var(--fs-17);font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;}
+body:not(.view-staff) #tab-register .cu-rv .cu-sum-total{font-size:var(--fs-26);}
+body:not(.view-staff) .cu-rv-more{display:flex;flex-wrap:wrap;gap:0 18px;padding:4px 4px 0;}
+body:not(.view-staff) #tab-register :is(#reg-ad-body,#reg-lk)[hidden]{display:none;}
+body:not(.view-staff) #tab-register .cu-rv .cu-rv-sec{margin:0;}
+@media(min-width:721px){body:not(.view-staff) #tab-register .mm-reg-foot:has(.cu-wvb){padding:8px 14px 14px;}}
+@media(max-width:360px){body:not(.view-staff) #tab-register .mm-reg-foot:has(.cu-wvb)>button{padding-inline:12px;}} /* Back and Book stay on one line */
+body:not(.view-staff) .cu-wvb{flex:0 0 100%;display:flex;align-items:center;gap:4px;}
+body:not(.view-staff) .cu-wvb .cu-waiver-cb{width:24px;height:24px;}
+body:not(.view-staff) #tab-register .cu-wvb :is(.cu-waiver-tick,.cu-waiver-lbl){margin:0;min-height:44px;}
+body:not(.view-staff) #tab-register .cu-wvb .cu-waiver-tick{margin-inline-start:-10px;}
 /* 5: both Change links one size and look (the riders' one inherited its heading's 10px); the review's small labels one step up. */
 body:not(.view-staff) #tab-register .cu-rv-chg{font-size:var(--fs-15);font-weight:600;}
 body:not(.view-staff) #tab-register :is(.cu-rv-k,.cu-rv-sec){font-size:var(--fs-12);}

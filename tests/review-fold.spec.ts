@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
-// The review's add-ons stay folded until the rider taps their arrow (the user, 2026-11-09).
+// The review's add-ons stay folded until the rider taps their link (the user, 2026-11-09; under the total since 2026-12-25).
 const S1 = '2099-02-01';
 const sessions = [{ id: S1, session_date: S1, day: 'Sunday', status: 'open', capacity: 10, created_at: 1,
   bike_slots: '{"_time":"21:00 - 23:00","_total":10}', addons: ['inv1'] }];
@@ -17,7 +17,7 @@ async function toReview(page: Page) {
 }
 
 test.describe('@customer:reserve the review', () => {
-  test('the add-ons stay folded until their arrow is tapped, and the row counts what was picked', async ({ page }) => {
+  test('the add-ons stay folded until their link is tapped, and what was picked is a line of the card', async ({ page }) => {
     await toReview(page);
     const tog = page.locator('#reg-ad-tog');
     await expect(tog).toHaveAttribute('aria-expanded', 'false');
@@ -26,12 +26,11 @@ test.describe('@customer:reserve the review', () => {
     await expect(tog).toHaveAttribute('aria-expanded', 'true');
     await expect(tog).toBeFocused();
     await page.locator('#reg-ad-chk-inv1').click();
-    await expect(tog.locator('.cu-ad-n')).toHaveText('1');
+    await expect(page.locator('#tab-register .cu-rv-addon')).toContainText('Water');
     await expect(page.locator('#reg-ad-body')).toBeVisible(); // a pick keeps it open
     await tog.click();
     await expect(page.locator('#reg-ad-body')).toBeHidden();
-    await expect(tog.locator('.cu-ad-n')).toHaveText('1'); // folded, the row still says how many
-    await expect(page.locator('#tab-register .cu-rv-addon')).toContainText('Water'); // and the review lists it
+    await expect(page.locator('#tab-register .cu-rv-addon')).toContainText('Water'); // folded, the card still lists it with its price
   });
 
   test('another ride starts folded again', async ({ page }) => {

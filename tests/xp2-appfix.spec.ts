@@ -363,13 +363,13 @@ test.describe('@customer:a11y XG17 touch areas of 44px, type of 12px', () => {
     for (const p of await reg(page).locator('.bk-tile').all()) expect(await p.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'the tile keeps its words').toBe(true);
     // the review: no words under 12px, both Change links at 44px
     await page.evaluate(`regNextToReview()`);
-    await expect(reg(page).locator('.cu-rv-chg')).toHaveCount(2);
+    await expect(reg(page).locator('.cu-rv-chg')).toHaveCount(1); // the ride's own Change is on the strip (2026-12-25)
     const small = await reg(page).evaluate((host) => [...host.querySelectorAll('*')].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && [...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent || '').trim()) && parseFloat(getComputedStyle(e).fontSize) < 12;
     }).map((e) => `${e.className} ${getComputedStyle(e).fontSize}`));
     expect(small).toEqual([]);
-    for (const c of await reg(page).locator('.cu-rv-chg').all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    for (const c of await reg(page).locator('.cu-rv-chg, .rstp-c:visible').all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 
   test('the members pop-up\'s close mark', async ({ page }) => {

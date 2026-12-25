@@ -56,7 +56,7 @@ test.describe('@customer:reserve a named night goes straight on', () => {
     await expect.poll(() => at(page)).toEqual(['customer', 'register', A, 1]);
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect.poll(() => at(page)).toEqual(['customer', 'register', A, 3]);
-    await page.locator('.cu-rv-sec-chg .cu-rv-chg').click(); // Change beside the riders: the bike step, whose review then goes back to it
+    await page.locator('.cu-rv-rider .cu-rv-chg').click(); // Change beside the riders: the bike step, whose review then goes back to it
     await expect.poll(() => at(page)).toEqual(['customer', 'register', A, 2]);
     await page.getByRole('button', { name: 'Review booking' }).click();
     await page.locator('#tab-register .mm-reg-foot').getByRole('button', { name: 'Back' }).click();
