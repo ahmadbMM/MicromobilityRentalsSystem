@@ -245,6 +245,28 @@ test.describe('@customer:vlap Victory Lap', () => {
     await expect(page.locator('#vl-ticket-gate .vt-box')).toBeVisible();
   });
 
+  test('a receipt sent with an old token: the pop-up and its picture stay, the rider stays signed in, and Send works again (security-posture-2)', async ({ page }) => {
+    const old = row('m9', { race: 'ws', div: 'so', shirt: 'M' }, { customer_id: 'c1', name: 'Sara Haddad', vl_ticket: 'buy' });
+    await custBoot(page, { queue_entries: [old], 'rpc:my_bookings': [old] });
+    const head = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+    const tok = (r: { request(): { postDataJSON(): unknown } }) => (r.request().postDataJSON() as { p_token: string }).p_token;
+    await page.route(/\/rpc\/customer_token_ok/, (r) => r.fulfill({ status: 200, headers: head, body: JSON.stringify(tok(r) === 'tok-new') }));
+    await page.route(/\/rpc\/customer_vl_ticket/, async (r) => {
+      if (tok(r) !== 'tok-new') await page.evaluate(`S.loggedIn={...(S.loggedIn||getSession()),session_token:'tok-new'};setSession(S.loggedIn)`); // changed meanwhile
+      return r.fulfill({ status: 200, headers: head, body: JSON.stringify(tok(r) === 'tok-new') });
+    });
+    await page.evaluate(`_vtAsk('m9',false)`);
+    const g = page.locator('#vl-ticket-gate');
+    await g.locator('input[type="file"]').setInputFiles({ name: 'r.png', mimeType: 'image/png', buffer: PNG });
+    await expect(g.locator('img.vt-prev')).toBeVisible();
+    await g.locator('.pg-btn').click();
+    await expect(g.locator('.pg-net')).toBeVisible(); // said, nothing lost
+    await expect(g.locator('img.vt-prev')).toBeVisible();
+    expect(await page.evaluate(`getSession().session_token`)).toBe('tok-new');
+    await g.locator('.pg-btn').click();
+    await expect(g.locator('.vt-box')).toHaveCount(0);
+  });
+
   // Bug hunt 2026-11-18: a place booked with a code (or re-priced by staff) costs less than the session's price, and the
   // transfer asks for what the booking costs.
   test('buying a ticket asks for the booking’s own price, not the session’s', async ({ page }) => {

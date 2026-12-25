@@ -16509,7 +16509,7 @@ async function _ktTeamCall(id,op,code,legs){
   if(!r||r.error||!r.data){
     // An ended sign-in, or a place cancelled or changed meanwhile, is said as what it is (as _defeRegSet and _vtSave), never as the connection.
     const m=String((r&&r.error&&[r.error.message,r.error.details,r.error.hint].join(' '))||'');
-    if(/STALE_SESSION/.test(m)){S._ktTk=null;_gateSignedOut(c.session_token);return{err:'errSessionStale',said:true};}
+    if(/STALE_SESSION/.test(m)){if(!_gateSignedOut(c.session_token))return{err:'errConnection'};S._ktTk=null;return{err:'errSessionStale',said:true};}
     if(/NOT_FOUND|NOT_RELAY/.test(m)){S._ktTk=null;toast(t('errChangedElsewhere'),'warning');loadData().then(()=>{try{_refreshView();}catch(_){}},()=>{});return{err:'errChangedElsewhere',said:true};}
     return{err:_ktTeamErrKey(r&&r.error)};
   }
@@ -16692,7 +16692,7 @@ async function _ktbBook(s){
       S.regKtbOpt=null;S.regStep=2;_errNote(t(/BUS_FULL/.test(m)?'ktbErrBusFull':'ktbErrVanFull'));}
     else if(/ONE_PER_SESSION|NOT_MEMBER|BIKE_REQUIRED|WAIVER|SESSION_CLOSED/.test(m)||!r||!r.error)_errNote(t(/ONE_PER_SESSION/.test(m)?'ktbErrOne':/NOT_MEMBER/.test(m)?'ktbErrMember':/BIKE_REQUIRED/.test(m)?'ktbBikeErr':/WAIVER/.test(m)?'errSomethingWrong':/SESSION_CLOSED/.test(m)?'ktbErrClosed':'errConnection'),1);
     // Any other refusal (an ended sign-in, what the booking itself refuses) is said as the ordinary booking says it.
-    else{_fnl('failed');renderRegister();_bookRefused(r.error,s);return;}
+    else{_fnl('failed');renderRegister();_bookRefused(r.error,s,c.session_token);return;}
     _fnl('failed');renderRegister();return;
   }
   const now=new Date().toISOString(),rows=r.data.entries.map(x=>{const xs=_sessDisp(x.session_id)||s;return{id:x.id,sessionId:x.session_id,sessionDay:xs.day,sessionDate:xs.session_date||x.session_id,
@@ -17282,7 +17282,7 @@ async function _ktNext(){
     if(!r||r.error)return bad(_ktTeamErrKey(r&&r.error));
     if(!p){ // no row is also what an ended sign-in gets: the sign-in's own check tells which
       let tok=null;try{const q=await sb.rpc('customer_token_ok',{p_id:c&&c.id,p_token:c&&c.session_token});if(!q.error)tok=q.data;}catch(_){}
-      if(tok===false){_gateSignedOut(c&&c.session_token);return;}
+      if(tok===false){if(!_gateSignedOut(c&&c.session_token))bad('errConnection');return;}
       return bad('ktErrNoTeam');}
     if(p.is_full)return bad('ktErrFull');
     if(_ktLegsOf(S.regKtLegs||[]).some(l=>_ktLegsOf(p.taken).includes(l)))return bad('ktErrLeg');
@@ -17599,9 +17599,9 @@ async function _defeRegSet(id,v){
   if(ok){const q=_qGet(id);if(q)q.raceReg=v;(S.lastTickets||[]).forEach(x=>{if(x.id===id)x.raceReg=v;});try{_cacheSave();}catch(_){}}
   else S._rrAns={...S._rrAns,[id]:was};
   if(S._xg!==g)return; // signed out meanwhile
-  if(!ok&&tok===false){S._xg=null;renderRaceGate();_gateSignedOut(c.session_token);return;}
+  if(!ok&&tok===false&&_gateSignedOut(c.session_token)){S._xg=null;renderRaceGate();return;}
   if(!ok&&tok===true){_gateLog('race',{message:'not open'});S._xg=null;renderRaceGate();_defeRegPaint();toast(t('errChangedElsewhere'),'warning');loadData().then(()=>{try{_refreshView();}catch(_){}},()=>{});return;}
-  if(!ok&&g)g.net=true; // no answer, or the check itself did not come back
+  if(!ok&&g)g.net=true; // no answer, the check itself did not come back, or an old token of a sign-in that stays: a second tap works
   if(ok&&v==='yes'){S._xg=null;renderRaceGate();_defeRegPaint();_forceRatingPrompt();return;}
   renderRaceGate();_defeRegPaint();
 }
@@ -18237,7 +18237,7 @@ async function _vtSave(answer,img){
   if(gone){S._vtOff=true;_vtClose();return false;} // a database without 20261023160000: the question steps aside
   if(!ok){
     const e=r&&r.error;
-    if(tok===false){_vtClose();_gateSignedOut(c.session_token);return false;}
+    if(tok===false&&_gateSignedOut(c.session_token)){_vtClose();return false;} // else an old token of a sign-in that stays: the pop-up and its picture stay too
     if(tok===true){_gateLog('ticket',{message:'not open'});_vtClose();toast(t('errChangedElsewhere'),'warning');loadData().then(()=>{try{_refreshView();}catch(_){}},()=>{});return false;}
     if(!e||_gateFail(e)==='net')g.net=true; // no answer, or the check itself did not come back
     else{g.err=t(/vl_receipt/.test(String(e.details||e.detail||''))?'vtRcptBad':'errSomethingWrong');_gateLog('ticket',e);}
@@ -25309,7 +25309,7 @@ async function _mdtSubmit(){
     if(ok.length&&!cust.height&&self>=0&&hs[self])await _saveFirstHeight(cust,hs[self]);
     await loadDataLight();
     const e0=bad.length&&bad[0].err,m0=e0?[e0.code,e0.message,e0.details].join(' '):'',k0=(/[A-Z][A-Z_]{3,}/.exec(m0)||[''])[0];
-    if(!ok.length&&/STALE_SESSION|WAIVER_|GENDER_ONLY/.test(m0)){_fnl('refused',k0);_bookRefused(e0,s0);return;} // the account's, not a date's: said as a single booking says it
+    if(!ok.length&&/STALE_SESSION|WAIVER_|GENDER_ONLY/.test(m0)){_fnl('refused',k0);_bookRefused(e0,s0,cust.session_token);return;} // the account's, not a date's: said as a single booking says it
     // Details the account owes (FIX_FIRST: a booking count crossed, staff asked): their request opens, after the pop-up when other
     // dates failed for other reasons, and saving it books the dates it stopped again, with the same riders.
     const fx=bad.filter(x=>_isFixFirst(x.err));
@@ -26137,7 +26137,8 @@ function _rideRuleRefusal(err){
   const m=String((err&&err.message)||'');
   return /community members only/i.test(m)?'MEMBERS_ONLY':/One place per person/i.test(m)?'ONE_PER_SESSION':/riders per booking/i.test(m)?'GROUP_CAP':'';
 }
-function _bookRefused(err,sess){
+// tok: the token the booking carried. A refused old one of a sign-in this device still holds keeps the rider on the form.
+function _bookRefused(err,sess,tok){
   if(_waiverRefusal(err)){_waiverBack();return;}
   if(_isFixFirst(err)){_fixRefused(err,null);return;} // details the account owes: their pop-up, never a bare toast
   const m=((err&&err.code)||'')+' '+((err&&err.message)||'');
@@ -26147,7 +26148,7 @@ function _bookRefused(err,sess){
   if(/BAD_INPUT/.test(m)&&String((err&&(err.details||err.detail))||'')==='name'){S.regStep=2;renderRegister();_pushNav();_errNote(t('errNameChars'));return;}
   // The ride asks a T-shirt size and the account has none (SHIRT_SIZE, 20261218160000): back to the size step.
   if(/SHIRT_SIZE/.test(m+' '+String((err&&(err.details||err.detail))||''))){S._tsz=null;S.regStep=TSZ_STEP;renderRegister();_pushNav();_errNote(t('tszReq'));return;}
-  if(/STALE_SESSION/.test(m)){doLogout(true);toast(t('errSessionStale'),'warning');return;}
+  if(/STALE_SESSION/.test(m)){if(!_gateSignedOut(tok)){_gateLog('booking',err);_errNote(t('errSomethingWrong'),1);}return;}
   // The waitlist staff capped (bike_slots._wl) filled while this rider was on the form (WAITLIST_FULL, bug hunt 2026-11-18).
   if(/WAITLIST_FULL/.test(m+' '+String((err&&(err.details||err.detail))||''))){_errNote(t('errWaitlistFull'));loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}
   if(/SESSION_CLOSED/.test(m)){_errNote(t('errSessionClosed'));loadDataLight().then(()=>{if(S.view==='customer')renderRegister();}).catch(()=>{});return;}
@@ -26459,7 +26460,7 @@ async function _submitReg(){
               _errNote(t('errSelectTypeGeneric'));return;
             }
             _fnl('refused',(/[A-Z][A-Z_]{3,}/.exec(_msg+' '+((err&&err.message)||''))||[''])[0]);
-            _bookRefused(err,sess);
+            _bookRefused(err,sess,cust.session_token);
             return;
           }
         }
@@ -26713,7 +26714,7 @@ async function submitModifyBooking(){
       if(await _fixRefused(fail.error,()=>submitModifyBooking()))S.regSubmitting=false;
       else if(_ownSw.includes(_fi)&&fail.error&&fail.error.message==='denied'&&!fail.error.code)_errNote(t('mbFullMsg'));
       else if(_paidSw.includes(_fi)&&fail.error&&fail.error.message==='denied'&&!fail.error.code)_errNote(t('errPaidTypeDesk'));
-      else _bookRefused(fail.error,sess);
+      else _bookRefused(fail.error,sess,cust.session_token);
       await loadDataLight();renderRegister();return;
     }
     // Added rows: the DB assigns the real number and may capacity-coerce to waitlist —
@@ -56347,7 +56348,7 @@ async function _pwdMustSave(){
     if(/SAME_PASSWORD/.test(msg)){say('pwdMustSame');return;}
     if(/WEAK_PASSWORD/.test(msg)){sayTxt(_pwdWeakMsg(a));return;}
     if(/NO_CHANGE_DUE/.test(msg)){_pwdMustClose();return;}
-    if(/BAD_TOKEN/.test(msg)){_pwdMustSignOut();return;}
+    if(/BAD_TOKEN/.test(msg)){if(_sessNewer(cust.session_token)){say('errConnection');return;}_pwdMustSignOut();return;}
     say('errConnection');return;
   }
   if(typeof res.data==='string'&&res.data){S.loggedIn={...cust,session_token:res.data};setSession(S.loggedIn);}
@@ -56394,7 +56395,7 @@ async function _accPwdSave(){
   S._apBusy=false;if(btn)btn.disabled=false;
   if(res.error){
     const msg=String((res.error.message||'')+' '+(res.error.hint||''));
-    if(/BAD_TOKEN/.test(msg)){_accPwdClose();doLogout();return;}
+    if(/BAD_TOKEN/.test(msg)){if(_sessNewer(cust.session_token))return say('errConnection');_accPwdClose();doLogout();return;}
     if(msg.includes('WEAK_PASSWORD')){if(err)err.textContent=_pwdWeakMsg(a);return;}
     const k=[['BAD_PASSWORD',cur?'accPwdBad':'accPwdCurReq'],['LOCKED','accPwdLocked'],['SAME_PASSWORD','accPwdSame']].find(([c])=>msg.includes(c));
     return say(k?k[1]:'errConnection');
@@ -87330,7 +87331,7 @@ async function _wsScheduleSave(id){
 }
 function _wsReady(id){
   const j=_wsFind(id);if(!j)return;
-  const v=j.price_final!=null?j.price_final:(j.price_quoted!=null?j.price_quoted:'');
+  const v=j.price_final!=null?j.price_final:''; // never the estimate: the visitor's page sent it, and left as shown it became the price paid (sql07-2)
   S._wsDlgBase={k:'ready',id:j.id,price:String(v)}; // the price shown, to tell a typed one from the job's own
   _wsDlg(t('wsReadyTitle').replace('{0}',_wsRef(j)),esc(t('wsReadyBody')),
     `<div class="form-group"><label for="ws-p">${t('wsLblPrice')}</label><input type="number" id="ws-p" inputmode="decimal" min="0" max="100000" step="0.01" value="${esc(v)}"></div>`,
@@ -87349,7 +87350,7 @@ async function _wsReadySave(id){
   let ok=false;
   for(let k=0;k<3;k++){
     if(k&&!await _wsFresh(j))break;
-    const own=j.price_final!=null?j.price_final:(j.price_quoted!=null?j.price_quoted:'');
+    const own=j.price_final!=null?j.price_final:'';
     ok=await _wsSave(j,{status:'ready',price_final:typed?price:own===''?null:Number(own)},msg,j.updated_at||null);
     if(ok!=='stale')break;
   }
@@ -87522,7 +87523,7 @@ function _wsPartOpen(id){
       <div class="form-group"><label for="ws-pi">${t('svcPart')}</label><select id="ws-pi"><option value="">${esc(t('svcPickPart'))}</option>${items.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}${i.brand?' · '+esc(i.brand):''} (${esc(Number(i.qty)||0)})</option>`).join('')}</select></div>
       <div class="form-group"><label for="ws-pq">${t('svcQty')}</label><input id="ws-pq" type="number" min="1" max="999" step="1" inputmode="numeric" value="1"></div>
     </div>
-    <label class="flx-chk"><input type="checkbox" id="ws-padd" checked> ${t('wsPartAddPrice')}</label>`,
+    ${j.price_final!=null?`<label class="flx-chk"><input type="checkbox" id="ws-padd" checked> ${t('wsPartAddPrice')}</label>`:''}`,
     `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary ws-dlg-save" data-on-click="${_on("_wsPartSave",j.id)}">${t('wsAddPartBtn')}</button>`);
 }
 async function _wsPartSave(id){
@@ -87543,9 +87544,9 @@ async function _wsPartSave(id){
     for(let k=0;k<3;k++){
       if(k&&!await _wsFresh(j))break;
       const used=[...(Array.isArray(j.parts_used)?j.parts_used:[]),line]; // every line kept (app63-4): only the last 30 were, and a 31st dropped the oldest part from the job while its stock and price stayed taken
-      // On top of the job's price so far: the estimate while no final price is set (it counted from 0,
-      // and Ready then offered the parts alone as the price).
-      const patch={parts_used:used,...(addPrice&&pr>0?{price_final:Math.round(((Number(j.price_final??j.price_quoted)||0)+pr*q)*100)/100}:{})};
+      // On top of the price staff set. None yet: none is written, neither on top of the estimate (the visitor's own figure,
+      // sql07-2) nor from 0 (Ready then offered the parts alone as the price); staff type the whole price at Ready.
+      const patch={parts_used:used,...(addPrice&&pr>0&&j.price_final!=null?{price_final:Math.round(((Number(j.price_final)||0)+pr*q)*100)/100}:{})};
       ok=await _wsSave(j,patch,msg,j.updated_at||null);
       if(ok!=='stale')break;
     }

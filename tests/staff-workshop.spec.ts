@@ -117,7 +117,7 @@ test('the bike moves through the stages, and Ready sets the price the customer s
   expect(writes[0].body).toEqual({ status: 'in_workshop', updated_by: 'Spec Staff' });
   await panel(page).locator('[data-ws-filter="shop"]').click();
   await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
-  await expect(dialog(page).locator('#ws-p')).toHaveValue('409');
+  await expect(dialog(page).locator('#ws-p')).toHaveValue(''); // the visitor's estimate is not offered as the price (sql07-2)
   await dialog(page).locator('#ws-p').fill('385');
   await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
   await expect.poll(() => writes.length).toBe(2);
@@ -167,7 +167,7 @@ test('Edit writes only what was changed in it, not the stage or price another de
 });
 
 test('Ready with the price left as shown takes the job\'s price as it is now', async ({ page }) => {
-  const writes = await open(page, { workshop_jobs: [job({ status: 'in_workshop' })] });
+  const writes = await open(page, { workshop_jobs: [job({ status: 'in_workshop', price_final: 409 })] });
   await panel(page).locator('[data-ws-filter="shop"]').click();
   await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
   await expect(dialog(page).locator('#ws-p')).toHaveValue('409');
@@ -176,6 +176,16 @@ test('Ready with the price left as shown takes the job\'s price as it is now', a
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].body).toEqual({ status: 'ready', price_final: 469, updated_by: 'Spec Staff' });
   expect(writes[0].url).toContain('updated_at=eq.2099-05-02T10:00:00Z'); // only over that version
+});
+
+test('Ready left empty saves no price, never the visitor\'s estimate (full review 2026-12-22, sql07-2)', async ({ page }) => {
+  const writes = await open(page, { workshop_jobs: [job({ status: 'in_workshop', price_quoted: 1 })] });
+  await panel(page).locator('[data-ws-filter="shop"]').click();
+  await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
+  await expect(dialog(page).locator('#ws-p')).toHaveValue('');
+  await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
+  await expect.poll(() => writes.length).toBe(1);
+  expect(writes[0].body).toEqual({ status: 'ready', price_final: null, updated_by: 'Spec Staff' });
 });
 
 test('Front desk cannot delete a request', async ({ page }) => {

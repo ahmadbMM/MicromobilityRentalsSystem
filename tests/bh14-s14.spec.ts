@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
 
-// Bug hunt 2026-10-14 (s14): a part added to a workshop job with no final price yet adds to the
-// estimate, not to 0; a ride time is not measured from 1970 when the check-in time is missing.
+// Bug hunt 2026-10-14 (s14): a part added to a workshop job with no final price yet never becomes the
+// job's price alone; a ride time is not measured from 1970 when the check-in time is missing.
 
 const job = (o: Record<string, unknown> = {}) => ({
   id: 42, created_at: '2026-10-01T09:30:00Z', customer_id: null, name: 'Sara Ali', phone: '+966551234567', email: null,
@@ -32,14 +32,19 @@ async function open(page: Page, fixtures: Fixtures = {}) {
 }
 
 test.describe('@bh14 s14 workshop and riders', () => {
-  test('a part on a job with no final price adds to the estimate', async ({ page }) => {
+  // The estimate is what the visitor's page sent, so it is no price to add to either (full review 2026-12-22, sql07-2).
+  test('a part on a job with no final price writes no price, and Ready asks for one', async ({ page }) => {
     const calls = await open(page, { 'rpc:staff_inventory_move': { ok: true, qty: 3, move_id: 12 } });
     await page.locator('.ws-row[data-ws-id="42"]').getByRole('button', { name: 'Add part' }).click();
     const d = page.locator('#confirm-modal .ws-dlg');
     await d.locator('#ws-pi').selectOption('pads');
     await d.locator('#ws-pq').fill('2');
+    await expect(d.locator('#ws-padd')).toHaveCount(0); // no final price to add it to
     await d.getByRole('button', { name: 'Add part' }).click();
-    await expect.poll(() => calls.find((c) => c.name === 'workshop_jobs')?.body).toMatchObject({ price_final: 529 });
+    await expect.poll(() => calls.find((c) => c.name === 'workshop_jobs')?.body).toMatchObject({ parts_used: [{ id: 'pads', qty: 2, price: 60 }] });
+    expect(calls.find((c) => c.name === 'workshop_jobs')?.body).not.toHaveProperty('price_final');
+    await page.evaluate('_wsReady(42)');
+    await expect(d.locator('#ws-p')).toHaveValue('');
   });
 
   test('a ride time needs both times', async ({ page }) => {

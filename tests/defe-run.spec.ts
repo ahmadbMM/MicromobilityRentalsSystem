@@ -142,6 +142,26 @@ test.describe('@customer:defe DEFE 5KM Run', () => {
     await expect(tk).toContainText('Runner number');
   });
 
+  test('an answer sent with an old token: the question stays and says so, the rider stays signed in (security-posture-2)', async ({ page }) => {
+    const mine = { id: 'q1', session_id: DF, session_day: 'Thursday', session_date: '2099-10-22', queue_num: 4, name: 'Sara Haddad', phone: '+966500000001', type_preference: 'None', size: '', status: 'waiting',
+      paid: false, price: 0, run_km: 5, registered_at: '2099-10-18T10:00:00Z', customer_id: 'c1', race_reg: null };
+    await custBoot(page, { 'rpc:my_bookings': [mine], queue_entries: [mine] });
+    const head = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+    const tok = (r: { request(): { postDataJSON(): unknown } }) => (r.request().postDataJSON() as { p_token: string }).p_token;
+    await page.route(/\/rpc\/customer_token_ok/, (r) => r.fulfill({ status: 200, headers: head, body: JSON.stringify(tok(r) === 'tok-new') }));
+    await page.route(/\/rpc\/customer_set_race_reg/, async (r) => {
+      if (tok(r) !== 'tok-new') await page.evaluate(`S.loggedIn={...(S.loggedIn||getSession()),session_token:'tok-new'};setSession(S.loggedIn)`); // changed meanwhile
+      return r.fulfill({ status: 200, headers: head, body: JSON.stringify(tok(r) === 'tok-new') });
+    });
+    await page.evaluate(`setCustTab('myrides')`);
+    const q = page.locator('#race-gate .rr-box');
+    await q.getByRole('button', { name: 'Yes' }).click();
+    await expect(q.locator('.pg-net')).toBeVisible();
+    expect(await page.evaluate(`getSession().session_token`)).toBe('tok-new');
+    await q.getByRole('button', { name: 'Yes' }).click();
+    await expect(q).toHaveCount(0);
+  });
+
   test('someone else’s Defe place never asks this rider', async ({ page }) => {
     const theirs = { id: 'q9', session_id: DF, session_day: 'Thursday', session_date: '2099-10-22', queue_num: 1, name: 'Other Runner',
       status: 'waiting', paid: false, price: 0, run_km: 5, registered_at: '2099-10-18T10:00:00Z', race_reg: null };

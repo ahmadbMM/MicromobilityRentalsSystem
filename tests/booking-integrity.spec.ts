@@ -208,6 +208,25 @@ test.describe('refusals from the server', () => {
     await expect(page.locator('.toast')).not.toContainText('STALE_SESSION');
   });
 
+  test('an old token refused while the device holds a newer one: the rider stays signed in on the form, and Try again books (security-posture-2)', async ({ page }) => {
+    const sent: string[] = [];
+    await boot(page, refuse('STALE_SESSION'));
+    await page.route(/\/rpc\/customer_create_booking/, async (r) => {
+      const b = r.request().postDataJSON() as { p_token: string };
+      sent.push(b.p_token);
+      // Log out of all devices, on this page or in another tab, changed the token while the booking was on its way
+      if (sent.length === 1) await page.evaluate(`S.loggedIn={...S.loggedIn,session_token:'tok-new'};setSession(S.loggedIn)`);
+      return r.fallback();
+    });
+    await page.evaluate(atReview('S.waiverOk=true;'));
+    await page.evaluate(`submitReg()`);
+    await expect(page.locator('#err-note')).toContainText(await page.evaluate(`t('errSomethingWrong')`) as string);
+    expect(await page.evaluate(`[S.loggedIn&&S.loggedIn.session_token,getSession()&&getSession().session_token,S.regStep,!!S.regSubmitting]`)).toEqual(['tok-new', 'tok-new', 3, false]);
+    await page.evaluate(`submitReg()`); // the new token refused too: the sign-in is over, as before
+    await expect.poll(() => page.evaluate('S.loggedIn')).toBeNull();
+    expect(sent[1]).toBe('tok-new');
+  });
+
   // The three ride rules name themselves in the error's DETAIL (migration 20260922150000). The
   // code is what the app goes by, so a sentence it does not know still lands on the right
   // message; a database without the codes is still read by its English sentence.

@@ -338,6 +338,21 @@ test.describe('@customer:ktri KAUST Triathlon visitors and relay teams', () => {
     expect(await page.evaluate('S.regStep')).toBe(2);
   });
 
+  test('a team code read with an old token is said on the step, not passed over in silence (security-posture-2)', async ({ page }) => {
+    await custBoot(page, { 'rpc:tri_team_peek': [] });
+    await page.route(/\/rpc\/customer_token_ok/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: 'false' }));
+    await page.evaluate(`S._soaBusy=true`); // Log out of all devices is on its way: the sign-in stays
+    await toRaceStep(page);
+    await page.locator('#tab-register .kt-race[data-race="oly_team"]').click();
+    await page.locator('#kt-team-wrap .kt-tm[data-team="join"]').click();
+    await page.locator('#kt-code').fill('KT-7QX4');
+    await page.locator('#kt-legs-wrap .kt-leg[data-leg="swim"]').click();
+    await page.locator('#kt-must').check();
+    await page.locator('#kt-next').click();
+    await expect(page.locator('#err-note')).toContainText('Connection error. Check your network.');
+    expect(await page.evaluate('[S.regStep,!!getSession()]')).toEqual([2, true]);
+  });
+
   test('the ticket shows the team: its code, who does which leg, what is still needed', async ({ page }) => {
     const mine = { id: 'q1', session_id: KT, session_day: 'Friday', session_date: '2099-12-04', queue_num: 4, name: 'Sara Haddad',
       phone: '+966500000001', type_preference: 'None', size: '', status: 'waiting', paid: false, price: 0,

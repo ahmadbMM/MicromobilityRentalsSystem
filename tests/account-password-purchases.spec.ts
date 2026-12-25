@@ -175,6 +175,21 @@ test.describe('@customer:account log out of all devices', () => {
     await expect(page.locator('.toast', { hasText: 'signed out' })).toBeVisible();
   });
 
+  test('Change password sent with the old token keeps the new sign-in and says to try again', async ({ page }) => {
+    await account(page, {}, {}, () => page.route(/\/rpc\/customer_change_password/, async (r) => {
+      if ((r.request().postDataJSON() as { p_token: string }).p_token === 'tok-spec') await page.evaluate(`S.loggedIn={...getSession(),session_token:'${NEW}'};setSession(S.loggedIn)`);
+      return r.fulfill({ status: 400, headers: head, body: JSON.stringify({ code: 'P0001', message: 'BAD_TOKEN', details: null, hint: null }) });
+    }));
+    await page.locator('#acc-pwd-btn').click();
+    await page.fill('#ap-cur', 'Oldpass1');
+    await page.fill('#ap-new', 'Newpass12');
+    await page.locator('#ap-save').click();
+    await expect(page.locator('#ap-err')).toHaveText('Connection error. Check your network.');
+    expect(await tokens(page)).toEqual([NEW, NEW, '']);
+    await page.locator('#ap-save').click(); // the token this device holds is refused: the sign-in ends, as before
+    await expect.poll(() => page.evaluate(`getSession()`)).toBeNull();
+  });
+
   test('a database without it: the row goes, the sign-in stays', async ({ page }) => {
     await account(page, { 'rpc:customer_sign_out_all': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.customer_sign_out_all' } } });
     await ask(page);
