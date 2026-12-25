@@ -74,6 +74,17 @@ async function open(page: Page, env: Env = {}) {
 const booked = (page: Page) => page.evaluate(`S.lastTickets=[{id:'t1',queueNum:3,name:'Spec Rider',sessionId:'${DAY}',sessionDay:'Saturday',sessionDate:'${DAY}',status:'waiting'}];setCustTab('register')`);
 const win = (page: Page, k: string) => page.evaluate(`window.${k}`);
 
+test.describe('@customer:push signing out on a shared phone', () => {
+  test('the browser stops its notifications even when the server never gave the page its key', async ({ page }) => {
+    const ep = 'https://fcm.googleapis.com/fcm/send/first';
+    const calls = await open(page, { key: false, perm: 'granted', sub: ep, mark: { id: 'c1', ep } }); // subscribed on an earlier visit
+    await page.evaluate('doLogout()');
+    await expect.poll(() => win(page, '__unsubs')).toBe(1);
+    expect(calls.customer_push_unsubscribe).toEqual([{ p_id: 'c1', p_token: 'tok', p_endpoint: ep }]);
+    await expect.poll(() => page.evaluate(`localStorage.getItem('cq_push_ep')`)).toBeNull();
+  });
+});
+
 test.describe('@customer:push "Remind me" on You\'re booked', () => {
   test('in a browser that can push: the question from the tap, then My rides on with its consent record; never on load', async ({ page }) => {
     const calls = await open(page);

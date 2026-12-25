@@ -303,13 +303,17 @@ jobs:
           # The build's mark (2026-12-25): a phone learns of a release by it, so the page and the worker that answer must carry
           # the one that was built; and app.js, app.css and staff.js, which a Function hands out packed, must unpack to the
           # built files. scripts/check-live.mjs, handed over by the build job, as this one holds no checkout.
-          for attempt in 1 2 3 4 5 6 7 8; do
-            if node "$RUNNER_TEMP/tools/check-live.mjs" "$base" dist; then echo "The site serves this build."; exit 0; fi
-            echo "attempt $attempt: not this build's yet (above)"
-            [ "$attempt" = 8 ] || sleep 15
+          # The deployment's own address first, then the one riders use: that one has Cloudflare's cache in front of it.
+          live=https://experiences.micromobility.sa
+          for site in $(printf '%s\n' "$base" "$live" | awk '!seen[$0]++'); do
+            for attempt in 1 2 3 4 5 6 7 8; do
+              if node "$RUNNER_TEMP/tools/check-live.mjs" "$site" dist; then echo "$site serves this build."; continue 2; fi
+              echo "attempt $attempt: $site does not serve this build yet (above)"
+              [ "$attempt" = 8 ] || sleep 15
+            done
+            echo "::error::$site does not serve this build"
+            exit 1
           done
-          echo "::error::the site does not serve this build"
-          exit 1
 
   # The staging copy of the booking and staff app (2026-11-10, STAGING.md section 2): after main has deployed, the same
   # commit is rebuilt against the staging database (scripts/staging-build.mjs: the staging project and its anon key, the

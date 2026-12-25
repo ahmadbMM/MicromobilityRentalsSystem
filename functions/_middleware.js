@@ -39,6 +39,8 @@ const wantsShell = (req) => {
 // packed already so nothing packs it again. Anything else - another method, a range, a browser that does not say br, no
 // copy, an answer that is not the copy, an error - gets the plain file, as before. The copy keeps its own ETag, so "has it
 // changed?" is still answered 304. MM_PLAIN=on among the Pages variables turns it off with the next deploy.
+// On the site's own address Cloudflare's cache stands in front: it keeps the first answer of each ?v= address and unpacks it
+// itself for a browser that does not read brotli (so never "no-transform" here). After MM_PLAIN, purge that cache too.
 const PACKED = { '/app.js': 'text/javascript; charset=utf-8', '/app.css': 'text/css; charset=utf-8', '/staff.js': 'text/javascript; charset=utf-8' };
 // What the browser itself accepts: Cloudflare rewrites the header on its way here and keeps the real one in cf.
 function readsBrotli(req) {

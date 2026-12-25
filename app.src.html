@@ -2540,7 +2540,9 @@ function _mFill(n,l){
 }
 // What a file of words calls, and the last line of a cut module.
 window._mWords=(n,l,i,words)=>{(_mW[n]=_mW[n]||{})[l]=[i,words];_mFill(n,l);};
-window._mTables=(n,tables)=>{_mT[n]=tables;Object.keys(_mW[n]||{}).forEach(l=>_mFill(n,l));if(!_langLoaded(S.lang))_langRetryLater(S.lang);};
+window._mTables=(n,tables)=>{_mT[n]=tables;Object.keys(_mW[n]||{}).forEach(l=>_mFill(n,l));
+  // Not here: the file failed, or the language was changed while the page's file was on its way. Asked for at once, then as above.
+  const l=S.lang;if(!_langLoaded(l))loadLangPack(l).then(ok=>{if(S.lang!==l)return;if(ok)setLang(l,true);else _langRetryLater(l);});};
 // The page's own words in the language on screen (2026-10-05): the tab's title, the description,
 // and the accessible names the markup is written with - the logo, the section bars, the staff
 // rail, the circuit's card and its picture, the footer's social links. They stayed English in
@@ -9296,7 +9298,7 @@ function _pwdWeakMsg(p){p=String(p||'');return _pwdErr(p)||t(!/[A-Z]/.test(p)||!
 // No capital added, nothing corrected: said on every password box, for the moment the eye turns it into plain text (2026-12-27).
 const PW_AT='autocapitalize="none" autocorrect="off" spellcheck="false"';
 // The account a new password belongs to, for the phone's password manager: it updates the saved pair instead of adding one.
-function _pwUser(c){return`<input type="text" class="sr-only" name="username" autocomplete="username" value="${esc((c&&(c.email||c.phone))||'')}" readonly tabindex="-1" aria-hidden="true">`;}
+function _pwUser(c){return`<input type="text" class="sr-only" name="username" autocomplete="username" value="${esc((c&&(c.email||c.phone))||'')}" readonly tabindex="-1" aria-hidden="true" aria-label="${esc(t('authIdentifier'))}">`;}
 // The show/hide button beside a password box (_pwEye): the box and the button share a .pw-wrap.
 function _pwEyeBtn(){return`<button type="button" class="pw-eye" aria-pressed="false" aria-label="${esc(t('accPwdShow'))}" data-on-click="${_on('_pwEye',_EL)}">${_cuIc('eye',18)}</button>`;}
 // Blur-time validator (never per-keystroke). Empty fields stay quiet on blur — required-ness
@@ -72276,7 +72278,9 @@ function _pushMarkSet(id,ep){try{if(id)localStorage.setItem('cq_push_ep',JSON.st
 async function pushUnsubscribe(cust){
   const c=cust||S.loggedIn||getSession(),m=_pushMark();
   let sub=null;
-  try{if(pushSupported()){const reg=await _pushReg();sub=reg?await reg.pushManager.getSubscription():null;}}catch(e){sub=null;}
+  // By what the browser holds, not by pushSupported(): the server's key may not have come yet (or not at all, with no signal),
+  // and this browser must stop all the same, or the next person on it gets the last one's notifications.
+  try{if((m||VAPID_PUBLIC_KEY)&&'serviceWorker' in navigator&&'PushManager' in window){const reg=await _pushReg();sub=reg?await reg.pushManager.getSubscription():null;}}catch(e){sub=null;}
   const eps=[...new Set([sub&&sub.endpoint,m&&c&&m.id===c.id?m.ep:''].filter(Boolean))];
   if(c&&c.session_token)for(const ep of eps){try{await sb.rpc('customer_push_unsubscribe',{p_id:c.id,p_token:c.session_token,p_endpoint:ep});}catch(e){}}
   try{if(sub)await sub.unsubscribe();}catch(e){console.warn('push unsubscribe failed',e);}

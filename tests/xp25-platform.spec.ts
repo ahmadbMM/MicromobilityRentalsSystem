@@ -1,7 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { brotliCompressSync } from 'node:zlib';
 import { join, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { AddressInfo } from 'node:net';
@@ -25,7 +28,7 @@ const NEXT = 'abcdef0123';
 
 /** page: the page is the next build's; worker: the worker is too; bare: neither page carries a mark; cut: the lazy modules
  *  ship as in dist/ (English, each other language apart); noWords: those files do not come; down: nothing does. */
-type State = { page?: boolean; worker?: boolean; bare?: boolean; cut?: boolean; noWords?: boolean; arV?: string; down?: boolean };
+type State = { page?: boolean; worker?: boolean; bare?: boolean; cut?: boolean; noWords?: boolean; arV?: string; down?: boolean; slow?: string };
 async function site(state: State) {
   const asked: string[] = [];
   let n = 0;
@@ -47,7 +50,11 @@ async function site(state: State) {
         const file = state.cut && !state.noWords ? (await ship(words[1])).files[words[2]] : undefined;
         send(file || '', TYPES['.js'], file ? 200 : 404); return;
       }
-      if (state.cut && /^\/[a-z-]+\.js$/.test(path) && !/^\/(?:app|staff|service-worker)\.js$/.test(path)) { send((await ship(path.slice(1, -3))).code, TYPES['.js']); return; }
+      if (state.cut && /^\/[a-z-]+\.js$/.test(path) && !/^\/(?:app|staff|service-worker)\.js$/.test(path)) {
+        const { code } = await ship(path.slice(1, -3));
+        if (state.slow === path) await expect.poll(() => state.slow, { timeout: 15000 }).toBeUndefined(); // held until the spec lets it go
+        send(code, TYPES['.js']); return;
+      }
       let body: Buffer | string = await readFile(join(ROOT, path === '/' ? 'index.html' : path));
       if (path === '/') {
         let html = body.toString('utf8');
@@ -273,6 +280,22 @@ test.describe('@platform a language file fetched with its page', () => {
     } finally { await s.close(); }
   });
 
+  test('a language changed while the page is on its way: that one\'s words are asked for at once', async ({ page }) => {
+    const state: State = { cut: true, slow: '/rider-results.js' };
+    const s = await open(page, state, 'fr');
+    try {
+      const r = await row();
+      await page.evaluate(`loadLangPack('ar')`); // Arabic's main words are here already, so the change itself has nothing to wait for
+      await page.evaluate(`void _rslLoad()`);
+      await expect.poll(() => s.asked.includes('/rider-results.js')).toBe(true);
+      await page.evaluate(`setLang('ar')`);
+      state.slow = undefined;
+      await page.waitForFunction(`typeof RSF_T!=='undefined'`);
+      await page.waitForFunction(`_langLoaded('ar')`, null, { timeout: 3000 }); // it was the retry's first wait, 5 s of English
+      expect(await page.evaluate(`RSF_T.${r.key}[1]`)).toBe(r.cells[1]);
+    } finally { await s.close(); }
+  });
+
   test('a file that does not come leaves English, and the next try puts the words in', async ({ page }) => {
     const state: State = { cut: true, noWords: true };
     const s = await open(page, state, 'ar');
@@ -346,6 +369,56 @@ test.describe('@platform the packed copies', () => {
     const mw = /const PACKED = \{([^}]*)\}/.exec(readFileSync(join(ROOT, 'functions/_middleware.js'), 'utf8'))![1];
     expect([...mw.matchAll(/'\/([a-z.]+)':/g)].map((m) => m[1])).toEqual(PACKED);
     for (const f of PACKED) expect(routesJson().exclude).not.toContain(`/${f}`);
+  });
+});
+
+test.describe('@platform the check after a release', () => {
+  /** scripts/check-live.mjs against a small site of the built folder's files; `o` is what differs. */
+  const check = async (o: { hold?: boolean; noTag?: boolean; mark?: string; js?: string; plain?: boolean }) => {
+    const dir = await mkdtemp(join(tmpdir(), 'mm-live-')), M = '0123456789';
+    const files: Record<string, string> = { 'index.html': `<meta name="mm-build" content="${M}">`, 'app.js': 'app()', 'app.css': 'a{}', 'staff.js': 'staff()' };
+    for (const [f, text] of Object.entries(files)) { await writeFile(join(dir, f), text); if (f !== 'index.html') await writeFile(join(dir, `${f}.br`), brotliCompressSync(text)); }
+    const asked: string[] = [];
+    const server = createServer((req, res) => {
+      asked.push(req.url || '/');
+      const path = new URL(req.url || '/', 'http://x').pathname, held = { 'x-mm-hold': '1' };
+      if (path === '/') { if (o.hold) res.writeHead(503, held); res.end(o.hold ? 'back soon' : files['index.html'].replace(M, o.mark || M)); return; }
+      if (path === '/api/push-key') { res.writeHead(o.hold ? 503 : 204, o.hold ? held : {}); res.end(); return; }
+      if (path === '/service-worker.js') { res.end(`const CACHE = 'mmcq-${M}';`); return; }
+      const f = path.slice(1), br = req.headers['accept-encoding'] === 'br' && !o.plain, tag = o.noTag ? {} : { etag: `"${f}${br}"` };
+      if (!o.noTag && req.headers['if-none-match'] === `"${f}${br}"`) { res.writeHead(304, tag); res.end(); return; }
+      const text = f === 'app.js' && o.js ? o.js : files[f];
+      res.writeHead(200, { ...tag, ...(br ? { 'content-encoding': 'br' } : {}) }); res.end(br ? brotliCompressSync(text) : text);
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    try {
+      return await new Promise<{ code: number; out: string; asked: string[] }>((done) => {
+        execFile(process.execPath, [join(ROOT, 'scripts/check-live.mjs'), `http://127.0.0.1:${(server.address() as AddressInfo).port}`, dir], (err, out) => done({ code: err ? 1 : 0, out, asked }));
+      });
+    } finally { server.closeAllConnections(); server.close(); await rm(dir, { recursive: true, force: true }); }
+  };
+
+  test('a right release passes: also one that puts the site on hold, one with the packed copies off, and one without ETags', async () => {
+    for (const o of [{}, { hold: true }, { plain: true }, { noTag: true }]) { const { code, out } = await check(o); expect(code, `${JSON.stringify(o)}\n${out}`).toBe(0); }
+    expect((await check({ plain: true })).out).toContain('app.js does not go out as the packed copy');
+    expect((await check({ noTag: true })).out).toContain('app.js carries no ETag');
+  });
+
+  test('while the last release still answers, no file is asked for: the cache in front would keep it under the new address', async () => {
+    const { code, asked } = await check({ mark: 'fedcba9876' });
+    expect(code).toBe(1);
+    expect(asked.filter((u) => /\.(?:js|css)\?/.test(u))).toEqual([]);
+    // and once it is this build's, the riders' address comes last, after the files were right at one of the check's own
+    const right = (await check({})).asked.filter((u) => u.startsWith('/app.js?'));
+    expect(right.at(-1)).toBe('/app.js?v=0123456789');
+    expect(right.slice(0, -1).every((u) => u.includes('&check='))).toBe(true);
+    expect((await check({ js: 'old()' })).asked).not.toContain('/app.js?v=0123456789');
+  });
+
+  test('another build\'s page or another build\'s file fails it', async () => {
+    expect((await check({ mark: 'fedcba9876' })).code).toBe(1);
+    expect((await check({ js: 'old()' })).code).toBe(1);
+    expect((await check({ hold: true, js: 'old()' })).code).toBe(1);
   });
 });
 
