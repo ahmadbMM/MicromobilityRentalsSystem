@@ -1054,6 +1054,22 @@ test.describe('@staff:store review fixes', () => {
     expect(seen.filter((c) => c.name === 'staff_store_after_order')).toHaveLength(0);
   });
 
+  test('a row read before its photos were attached (photos: []) still reads the order, and the photos show (full review 2026-12-25, app27-1)', async ({ page }) => {
+    const photo = 'o1004/' + 'c'.repeat(32) + '.jpg';
+    const rt = { id: 'rt1', order_id: 'o4', order_no: 1004, name: 'Huda Buyer', phone: '966501112233', kind: 'return', items: [{ item_id: 11, name: 'Trail helmet', variant: 'M', qty: 1, unit_price: 200 }],
+      reason: 'damaged', note: null, status: 'open', amount: null, staff_note: null, created_at: NOW, decided_at: null, decided_by: null, photos: [] };
+    const seen = rpcCalls(page);
+    await staff(page, { 'rpc:staff_store_orders': [], 'rpc:staff_store_returns': [rt], store_orders: [{ total: 200, discount: 0 }],
+      store_order_items: [{ qty: 1, unit_price: 200, gift_card: false }],
+      'rpc:staff_store_after_order': { build: null, arrival: null, claims: [], push: false, changes: 0, return_photos: [{ id: 'rt1', photos: [photo] }], slot_changes: [], push_to: null } });
+    await page.route('**/storage/v1/object/sign/store-claims', (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+      body: JSON.stringify([{ path: photo, signedURL: `/object/sign/store-claims/${photo}?token=t3`, error: null }]) }));
+    await view(page, 'returns');
+    await page.locator('#tab-store .sto-row', { hasText: 'MM-1004' }).click();
+    await expect(page.locator('#sto-dlg .sto-pics img[src*="token=t3"]')).toHaveCount(1);
+    expect(seen.filter((c) => c.name === 'staff_store_after_order')).toHaveLength(1);
+  });
+
   test('a Returns function that takes no offset yet: the 500 newest, as before (full review 2026-12-25, app27-4)', async ({ page }) => {
     const J = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
     const rts = Array.from({ length: 500 }, (_, i) => ({ id: 'rt' + i, order_id: 'x' + i, order_no: 5000 - i, name: 'Huda Buyer', phone: '966501112233', kind: 'return', items: [], reason: 'damaged', note: null, status: 'open', amount: null, staff_note: null, created_at: NOW, decided_at: null, decided_by: null }));

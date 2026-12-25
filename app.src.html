@@ -34463,7 +34463,7 @@ async function _stoRtOpen(id){
     if(o===null){toast(t('errConnection'),'error');return;}
   }
   _stoDlgOpen({k:'ret',r,amt:r.kind==='exchange'?'0':_stoRtAmt(r.items,o||null),note:''},'sto-rt-amt');
-  if(!Array.isArray(r.photos))_stoAfLoad(r.order_id); // the photos sent with it (N08): the row carries them since 20261225200300
+  if(!(r.photos||[]).length)_stoAfLoad(r.order_id); // the photos sent with it (N08): they come in a second call, so a row read before it carries []
 }
 function _stoRtOpenO(oid,rid){
   const o=_stoOrder(oid),r=o&&(o.returns||[]).find(x=>x.id===rid);if(!r)return;
