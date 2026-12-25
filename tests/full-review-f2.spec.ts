@@ -88,26 +88,34 @@ test.describe('@customer:reserve f2: a booking kept for its waiver', () => {
 test.describe('@staff:queue f2: Bike given', () => {
   const sessions = [{ id: 's0', day: 'Friday', session_date: '2099-02-10', capacity: 12, status: 'open', created_at: 1 }];
   const w1 = { id: 'w1', name: 'Walk Up', phone: '0511111111', bike_type: 'Road', status: 'waiting', author: null, created_at: '2099-01-01T10:00:00Z', resolved_at: null };
-  type Db = { bk: Record<string, unknown>[]; wl: string; log: string[]; failBk: boolean; failWl: boolean; served: boolean };
+  type Db = { bk: Record<string, unknown>[]; wl: string; log: string[]; failBk: boolean; failWl: boolean; lostWl: boolean; served: boolean; at: string | null };
   async function desk(page: Page, o: Partial<Db> = {}) {
-    const db: Db = { bk: [], wl: 'waiting', log: [], failBk: false, failWl: false, served: false, ...o };
+    const db: Db = { bk: [], wl: 'waiting', log: [], failBk: false, failWl: false, lostWl: false, served: false, at: null, ...o };
     await staff(page, { sessions });
     await page.route(/\/rest\/v1\/(queue_entries|desk_waitlist)\b/, async (route) => {
       const q = route.request(), m = q.method(), bk = q.url().includes('queue_entries');
       if (m === 'OPTIONS') return route.fallback();
-      if (m === 'GET') return json(route, bk ? db.bk : [{ ...w1, status: db.wl }]);
+      if (m === 'GET') return json(route, bk ? db.bk : [{ ...w1, status: db.wl, resolved_at: db.at }]);
       if (bk && m === 'POST') {
         db.log.push('book');
         if (db.failBk) return route.abort();
         const b = q.postDataJSON(); (Array.isArray(b) ? b : [b]).forEach((x: Record<string, unknown>) => db.bk.push(x));
         return json(route, b, 201);
       }
-      if (bk && m === 'DELETE') { db.log.push('unbook'); db.bk = []; return json(route, []); }
+      if (bk && m === 'DELETE') {
+        db.log.push('unbook');
+        const st = new URL(q.url()).searchParams.get('status'); // only the rows the delete names
+        db.bk = db.bk.filter((x) => st && st !== 'eq.' + x.status);
+        return json(route, []);
+      }
       if (!bk && m === 'PATCH') {
         db.log.push('close:' + (q.postDataJSON() || {}).status);
         if (db.failWl) return route.abort();
-        if (db.served) { db.wl = 'done'; return json(route, []); }
-        db.wl = 'done'; return json(route, [{ id: 'w1' }]);
+        if (db.served) { db.wl = 'done'; db.at = '2099-01-01T10:05:00+00:00'; return json(route, []); }
+        if (db.wl !== 'waiting') return json(route, []); // status=eq.waiting: closed already
+        db.wl = 'done'; db.at = String(q.postDataJSON().resolved_at).replace('Z', '+00:00'); // as the database writes it
+        if (db.lostWl) return route.abort();
+        return json(route, [{ id: 'w1' }]);
       }
       return route.fallback();
     });
@@ -140,6 +148,27 @@ test.describe('@staff:queue f2: Bike given', () => {
     expect(db.log.filter((x) => x === 'book')).toHaveLength(1);
     expect(db.wl).toBe('done');
     expect(await page.evaluate('window.__ci')).toBe(db.bk[0].id); // and the check-in opens on it
+  });
+
+  test('the list was closed but its answer was lost: the next tap keeps the booking and opens its check-in', async ({ page }) => {
+    const db = await desk(page, { lostWl: true });
+    await page.evaluate(`giveDeskBike('w1')`);
+    expect(db.wl).toBe('done');
+    db.lostWl = false;
+    await page.evaluate(`giveDeskBike('w1')`);
+    expect(db.log).not.toContain('unbook');
+    expect(db.log.filter((x) => x === 'book')).toHaveLength(1);
+    expect(db.bk).toHaveLength(1);
+    expect(await page.evaluate('window.__ci')).toBe(db.bk[0].id);
+  });
+
+  test('another desk served the rider first, and this desk\'s booking was checked in meanwhile: it is left alone', async ({ page }) => {
+    const db = await desk(page, { failWl: true });
+    await page.evaluate(`giveDeskBike('w1')`);
+    db.failWl = false; db.served = true; db.bk[0].status = 'active';
+    await page.evaluate(`giveDeskBike('w1')`);
+    expect(db.bk).toHaveLength(1);
+    expect(await page.evaluate('window.__ci')).toBeUndefined();
   });
 
   test('another desk served the rider first: this desk takes its own booking off', async ({ page }) => {
@@ -229,6 +258,27 @@ test.describe('@staff:lockers f2', () => {
     expect(await own('R2')).toEqual(['q8']); // the whole evening: the ride still to come
   });
 
+  test('two rides with the same number: a whole-evening locker goes with one of them, whichever is asked about', async ({ page }) => {
+    await at(page, '17:00');
+    await staff(page, { sessions: [ls('s6', '18:00 - 20:00'), ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: [rent('R1', { customer_id: 'c1', name: 'Rana Rider', locker_id: 'L1', period: 'both' })],
+      queue_entries: [lb('q3', 's6', 1), lb('q8', 's9', 1)] });
+    await up(page);
+    await page.evaluate(`setStaffTab('queue');_lkLoad(true,'${TODAY}')`);
+    await page.waitForFunction(`_lkRows('${TODAY}').length===1`);
+    expect(await page.evaluate(`['q3','q8'].filter(id=>_lkAsRental(_qGet(id),'${TODAY}'))`)).toEqual(['q3']);
+  });
+
+  test('a fee not named to the database yet is sent from a section this account may only view, with no notice', async ({ page }) => {
+    const seen = calls(page);
+    await at(page, '20:40');
+    await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: [rent('R1', { name: 'Walk Up' })], cashier_sales: [], 'rpc:staff_locker_paid': { ok: true, linked: 1 } });
+    await up(page);
+    await page.evaluate(`localStorage.setItem('cq_lk_links',JSON.stringify([{r:'R1',l:'x1',at:Date.now()}]));window._editOk=()=>false;_lkLoad(true,'${TODAY}')`);
+    expect(await page.evaluate('_roNow()')).toBe(true);
+    await expect.poll(() => n(seen, 'staff_locker_paid')).toBe(1);
+    await expect(page.locator('.toast', { hasText: 'Read-only' })).toHaveCount(0);
+  });
+
   test('a walk-up\'s fee rung up as On the house is named to the database and not asked for with the key', async ({ page }) => {
     const seen = calls(page);
     await at(page, '20:40');
@@ -259,6 +309,26 @@ test.describe('@staff:lockers f2', () => {
     expect(await page.evaluate(`[(S.cashSales||[]).length,(S._ctCart||[]).map(l=>l.name),!!S._ctBusy]`)).toEqual([0, ['Water'], false]);
     await page.evaluate('_ctRecord()'); // the rest of the sale goes on
     expect(await page.evaluate(`(S.cashSales||[]).map(r=>r.name)`)).toEqual(['Water']);
+  });
+
+  test('a taken fee that was the whole sale: its customer leaves the till and the held sale comes up', async ({ page }) => {
+    await at(page, '20:40');
+    const R = rent('R1', { customer_id: 'c1', name: 'Rana Rider', locker_id: 'L1', created_by: 'Spec Staff' });
+    await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: [{ ...R, status: 'in_use', pay: 'desk', till_lines: ['other-desk'] }, rent('R2', { name: 'Other One', locker_id: 'L2' })], cashier_sales: [] });
+    await up(page);
+    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);_lkTill('','Other One',[{p:'late',code:'2',lk:'R2'}],false);setStaffTab('cashier');S._ctSession='s9';await _ctRecord();})()`);
+    expect(await page.evaluate(`[(S.cashSales||[]).length,(S._ctCart||[]).map(l=>l.lk),(S._ctHeld||[]).length,S._ctCust,S._ctCustId||'']`)).toEqual([0, ['R2'], 0, 'Other One', '']);
+  });
+
+  test('a fee another desk rang up and voided is taken here', async ({ page }) => {
+    await at(page, '20:40');
+    const R = rent('R1', { customer_id: 'c1', name: 'Rana Rider', locker_id: 'L1', created_by: 'Spec Staff' });
+    const sale = { id: 'other-desk', receipt_id: 'rc1', session_id: 's9', customer_name: 'Rana Rider', item_id: null, name: 'Locker 1', category: 'Other', qty: 1, price: 10, pay: 'paid', team_name: null, created_at: `${TODAY}T17:30:00Z`, voided_at: `${TODAY}T17:35:00Z`, refunded_at: null };
+    await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: [{ ...R, status: 'in_use', pay: 'desk', till_lines: ['other-desk'] }], cashier_sales: [sale] });
+    await up(page);
+    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);setStaffTab('cashier');S._ctSession='s9';await _ctRecord();})()`);
+    await expect(page.locator('.toast', { hasText: 'rung up at another desk already' })).toHaveCount(0);
+    expect(await page.evaluate(`[(S._ctCart||[]).length,(S.cashSales||[]).filter(r=>!r.voided_at).map(r=>r.price)]`)).toEqual([0, [10]]);
   });
 });
 

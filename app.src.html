@@ -23110,6 +23110,8 @@ async function _giveDeskBike(id){
   // given on the same rider both booked them (full review 2026-12-22, app20-1). The desk that gets no row back takes its own
   // booking off: another one served the rider, and the list is read again. The row closed first lost the rider when the
   // connection dropped in between: off the list, with no booking anywhere. This way round they are on at least one of the two.
+  // The close carries the booking's own time, so a row found closed on a later tap is known as this desk's own close whose
+  // answer was lost, not another desk's: read that way, the second tap took the rider's only booking off.
   const cap={noWl:1}; // a type full on the ride asks first (2026-11-11); no Add to waitlist: this rider is handed a bike off the Waitlist
   const _no=e=>e.code==='READONLY'||['perm','rule','dup','ref'].includes(_errKind(e)); // the server's own refusal; anything else may have landed
   if(!_made){
@@ -23122,11 +23124,16 @@ async function _giveDeskBike(id){
     }
     if(_writeErr(res,'walk-in')){if(_no(res.error))delete _gave[id];return;}
   }
-  const _clm=await sb.from('desk_waitlist').update({status:'done',resolved_at:new Date().toISOString()}).eq('id',id).eq('status','waiting').select('id');
+  const _clm=await sb.from('desk_waitlist').update({status:'done',resolved_at:entry.registeredAt}).eq('id',id).eq('status','waiting').select('id');
   if(_clm.error&&!_no(_clm.error)){_writeErr(_clm,'waitlist');return;} // no answer: the booking stands, and the next tap closes the row
+  let _ours=!!(_clm.data&&_clm.data.length);
+  if(!_clm.error&&!_ours){
+    const r=await sb.from('desk_waitlist').select('resolved_at').eq('id',id);if(_writeErr(r,'waitlist'))return;
+    _ours=!!(r.data&&r.data[0])&&Date.parse(r.data[0].resolved_at)===Date.parse(entry.registeredAt);
+  }
   delete _gave[id];
-  if(_writeErr(_clm,'waitlist')||!(_clm.data&&_clm.data.length)){
-    await _wr(sb.from('queue_entries').delete().eq('id',entry.id),'walk-in');
+  if(_writeErr(_clm,'waitlist')||!_ours){
+    await _wr(sb.from('queue_entries').delete().eq('id',entry.id).eq('status','waiting'),'walk-in'); // never one checked in meanwhile
     await loadDataLight();renderStaffQueue();return;
   }
   if(w.pay_method)await _wr(sb.from('queue_entries').update({pay_method:w.pay_method,card_amount:w.card_amount??null}).eq('id',entry.id),'payment method'); // said when refused; the booking itself is already made
@@ -31070,7 +31077,7 @@ function _lkLinkSend(add){
   if(!out.length||(!add&&Date.now()-(S._lkLinkAt||0)<6e4))return;
   S._lkLinkAt=Date.now();
   const ids=out.map(x=>x.l);
-  sb.rpc('staff_locker_paid',{p_links:out.map(x=>({r:x.r,l:x.l}))}).then(r=>{
+  _roFree(()=>sb.rpc('staff_locker_paid',{p_links:out.map(x=>({r:x.r,l:x.l}))})).then(r=>{
     if(r&&r.error){console.warn('locker lines not linked',r.error);return;}
     put(_lkLinks().map(x=>ids.includes(x.l)?{...x,s:1}:x));
   },()=>{}); // fire-and-forget: the sale stands; an unlinked line is refunded at the till
@@ -31311,7 +31318,8 @@ function _lkAsRental(e,day,rid){
 // one in the rental's name, else the first by number - not with each (full review 2026-12-22: it showed as every rider's
 // locker, so the others could not be given one of their own, and a tag tapped in their check-in moved it). Of a rider's two
 // rides that evening it is the one at the rental's own time, else one with a rider still to come or out: the first by number
-// was a ride finished hours before, and the 9 PM check-in offered a second locker.
+// was a ride finished hours before, and the 9 PM check-in offered a second locker. Two rides can both have #1 (numbers are a
+// session's own): the lower id then, the same one whichever booking is asked about.
 function _lkAsOwner(e,r,day){
   const all=getQueue().filter(q=>q.id!==e.id&&q.customerId===e.customerId&&_lkDayOf(q)===day&&(_LK_BK_OPEN.includes(q.status)||q.status==='done'));
   if(!all.length)return true;
@@ -31319,7 +31327,8 @@ function _lkAsOwner(e,r,day){
   const nm=x=>String(x||'').trim().toLowerCase(),same=all.filter(q=>nm(q.name)&&nm(q.name)===nm(r.name)),pool=same.length?same:all;
   const own=pool.filter(q=>_lkAsRideP(q,_LK_ALL)===r.period),at=own.length?own:pool;
   const on=new Set(at.filter(q=>_LK_BK_OPEN.includes(q.status)).map(q=>q.sessionId)),left=on.size?at.filter(q=>on.has(q.sessionId)):at;
-  return left.reduce((a,q)=>(Number(q.queueNum)||0)<(Number(a.queueNum)||0)?q:a).id===e.id;
+  const no=q=>Number(q.queueNum)||0;
+  return left.reduce((a,q)=>no(q)<no(a)||(no(q)===no(a)&&String(q.id)<String(a.id))?q:a).id===e.id;
 }
 function _lkAssignClose(){const P=S._lkAs;S._lkAs=null;_lkAssignDraw();if(P&&P.ret&&P.ret.focus&&document.body.contains(P.ret))try{P.ret.focus({preventScroll:true});}catch(_){}_lkAdBackGo();} // opened from a booking's Add-ons: back to it
 function _on__lkAssignBg(event,el){if(event.target===el)_lkAssignClose();}
@@ -93098,16 +93107,20 @@ function _ctPreview(){
 // card / pct: the card box and its % switch as they were at the tap (_ctRecord); the live ones otherwise.
 function _ctCardSAR(paidTotal,card,pct){const v=parseFloat(card===undefined?S._ctCard:card);if(isNaN(v)||v<=0)return 0;const c=(pct===undefined?S._ctCardPct:pct)?paidTotal*(v/100):v;return Math.min(Math.max(0,paidTotal),Math.round(c*100)/100);}
 // A locker's fee in the cart that another desk took meanwhile, as it gave the key (that desk cannot see this cart): its line
-// leaves the cart and staff are told, before anything is recorded, so the customer does not pay twice. No answer in four
-// seconds, or no connection: the sale goes on as it is.
+// leaves the cart and staff are told, before anything is recorded, so the customer does not pay twice. A fee whose receipts
+// were all voided or refunded since is not taken (the rental keeps their lines); one not found is that desk's, not sent yet. No
+// answer in four seconds, or no connection: the sale goes on as it is.
 async function _ctLkTaken(cart){
   const ls=cart.filter(l=>l&&l.lk&&!l.lkx);if(_isOffline())return false;
-  S._ctBusy=true;S._ctPaying=cart;let q=null;
-  try{q=await Promise.race([sb.from('locker_rentals').select('id,till_lines').in('id',ls.map(l=>l.lk)),new Promise(z=>setTimeout(z,4000))]);}catch(_){}
+  S._ctBusy=true;S._ctPaying=cart;
+  const late=new Promise(z=>setTimeout(z,4000)),ask=async p=>{try{const r=await Promise.race([p,late]);return r&&!r.error&&Array.isArray(r.data)?r.data:[];}catch(_){return[];}};
+  const lk=(await ask(sb.from('locker_rentals').select('id,till_lines').in('id',ls.map(l=>l.lk)))).filter(x=>Array.isArray(x.till_lines)&&x.till_lines.length);
+  const gone=!lk.length?[]:(await ask(sb.from('cashier_sales').select('id,pay,voided_at,refunded_at').in('id',lk.flatMap(x=>x.till_lines)))).filter(s=>s.voided_at||s.refunded_at||s.pay==='refunded').map(s=>s.id);
   S._ctBusy=false;S._ctPaying=null;
-  const rung=(q&&!q.error&&Array.isArray(q.data)?q.data:[]).filter(x=>Array.isArray(x.till_lines)&&x.till_lines.length).map(x=>x.id),two=ls.filter(l=>rung.includes(l.lk));
+  const rung=lk.filter(x=>x.till_lines.some(id=>!gone.includes(id))).map(x=>x.id),two=ls.filter(l=>rung.includes(l.lk));
   if(!two.length)return false;
   S._ctCart=(S._ctCart||[]).filter(l=>!two.includes(l));
+  if(!S._ctCart.length){S._ctDisc='';S._ctCard='';S._ctCust='';S._ctCustId='';S._ctWallet='';_ctHeldNext();} // that was the whole sale: the next customer's, as after a receipt
   toast(t('lkTillTwice').replace('{0}',_commaJoin(two.map(l=>l.name))),'warning');renderCashier();
   return true;
 }
