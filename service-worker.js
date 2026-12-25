@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-13dbb2594c';
+const CACHE = 'mmcq-b5f6889584';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -42,16 +42,16 @@ const RIDER_PARTS = ["./rider-parts/blood.js?v=547c58e344","./rider-parts/blood.
 // 2026): the Arabic ones used to go to every phone, 54 KB on a first visit, and four riders in five read English. The
 // page says which (_swLang in app.src.html, on every open and every change); it is kept under LANG_KEY, a key that is no
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
-const LANG_V = {"ar":"3ddfe1fd8b","bn":"c33755324f","es":"e80d3715e0","fr":"847bbc57a1","hi":"5ce49e8d79","ms":"8cd8bba086","ne":"f68650f1a3","pt":"398818a222","tl":"fdded0a186","ur":"1590dda4db"};
+const LANG_V = {"ar":"ce46e8d76b","bn":"5ebcb592cd","es":"399bf1062d","fr":"a44d068329","hi":"8ea59a1235","ms":"b8cceeb24f","ne":"215fe73a13","pt":"2c767d1dfd","tl":"ed90aa4d25","ur":"67175a052a"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=091c9283cd';
-const APP_CSS = './app.css?v=891df2398b';
+const APP_JS = './app.js?v=4d407bc1e1';
+const APP_CSS = './app.css?v=75e65d19d3';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
   APP_CSS,
   ...RIDER_PARTS,
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=bbc8e288ff']),
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=edefd1507a']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
   ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js']),

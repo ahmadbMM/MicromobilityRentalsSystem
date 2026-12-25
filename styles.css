@@ -11188,6 +11188,8 @@ body:not(.view-staff) #tab-account .acc-row-v.acc-add{color:var(--amber);font-we
 /* Log out of all devices: Done is the one sign that it worked, so it is shown whole and the long label (Spanish, French) wraps */
 body:not(.view-staff) #tab-account [id="acc-outall-btn"] .acc-row-t{flex:1 1 0;min-width:0;white-space:normal;}
 body:not(.view-staff) #tab-account [id="acc-outall-btn"] .acc-row-v{flex:none;max-width:none;}
+body:not(.view-staff) #tab-account [id="acc-community-row"] .acc-row-t{flex:1 1 0;min-width:0;white-space:normal;}
+body:not(.view-staff) #tab-account .acc-row-n{display:block;color:var(--ink-2);font-weight:400;}
 body:not(.view-staff) #tab-account :is(.acc-row-red,.acc-row-red .acc-row-ic){color:var(--red);}
 /* the pages: a title, then the page's card; a page that is one older card shows that card without its own title */
 body:not(.view-staff) #tab-account .acc-pg-h{margin:4px 0 16px;font-size:var(--fs-26);font-weight:700;letter-spacing:-.5px;line-height:1.15;color:var(--ink);}
