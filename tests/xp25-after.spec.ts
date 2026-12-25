@@ -71,6 +71,23 @@ test.describe('@customer:account after a race', () => {
     await expect(page.locator('#badge-pop')).toHaveCount(0);
   });
 
+  test('a place from the waitlist, a changed ride and a race all waiting: one after the other, in that order', async ({ page }) => {
+    const N = '2026-12-31', night = { id: N, session_date: N, day: 'Thursday', status: 'open', capacity: 40, created_at: 1, bike_slots: '{"_time":"21:00 - 23:00","_collect":"20:15","_total":40}' };
+    const seat = { id: 'n1', name: 'Sara Haddad', customer_id: 'c1', session_id: N, session_day: 'Thursday', session_date: N, queue_num: 7, type_preference: 'Hybrid', size: 'M', height: 170, status: 'waiting', paid: false, price: 57.5, approval: null, waiver_version: 'v1',
+      registered_at: '2026-12-20T10:00:00Z', promoted_at: '2026-12-29T14:00:00Z', wl_told_at: null, coming_at: null, come_time: null, here_at: null };
+    await boot(page, { sessions: [...SESS, night], queue_entries: [raced, seat], 'rpc:customer_race_news': news({ race: race() }), 'rpc:customer_wl_told': { ok: true }, 'rpc:customer_session_news_seen': { ok: true },
+      'rpc:customer_session_news': { ok: true, rows: [{ session_id: N, was: { time: '20:00 - 22:00' }, now: { time: '21:00 - 23:00' }, off: false, again: false, at: '2026-12-29T13:00:00Z' }] } });
+    const any = page.locator('#confirm-modal [role="dialog"]');
+    await expect(any).toContainText('You have a place');
+    await expect(any).toHaveCount(1);
+    await page.evaluate(`closeConfirm()`);
+    await expect(page.locator('.nw-dlg')).toBeVisible({ timeout: 15000 });
+    await expect(any).toHaveCount(1);
+    await page.locator('.nw-ok').click();
+    await expect(box(page)).toBeVisible({ timeout: 15000 });
+    await expect(any).toHaveCount(1);
+  });
+
   test('Share opens the medal as a picture; the next race opens its date', async ({ page }) => {
     await boot(page, { queue_entries: [raced], 'rpc:customer_race_news': news({ race: race() }) }, '/my-bookings');
     await box(page).locator('.rsl-race-shr').click();

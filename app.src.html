@@ -27558,6 +27558,8 @@ async function submitReg(){
 // Confirm whose answer was lost (no signal, a time-out): the booking may stand, so the ids it was sent with are kept, and the next
 // Confirm looks for exactly those rows before it books again. Found, they are the booking: "You're booked", with everything that
 // follows one. false: not there; null: could not be asked, so nothing is booked a second time.
+// Found, but the riders, heights or bikes were changed since: the ride is said to be booked already, with Change booking (_bkSig).
+function _bkSig(){return JSON.stringify([S.regRideGroup||'',S.regRunKm||0,...Array.from({length:S.regQty||1},(_,i)=>[String(S.regRiderNames[i]||'').trim().toLowerCase(),+S.regBikeHeights[i]||0,S.regBikeTypes[i]||''])]);}
 function _bkLostIs(id){const l=S._bkLost;return !!l&&l.ids.includes(id);}
 async function _bkLostRows(cust){
   const l=S._bkLost;if(!l||l.for!==cust.id||l.sid!==S.selSession)return false;
@@ -27575,7 +27577,9 @@ async function _submitReg(){
     S.regSubmitting=true;renderRegister();
     const L=await _bkLostRows(cust);S.regSubmitting=false;
     if(L===null){renderRegister();_errNote(t('errConnection'));return;}
-    if(L)return _bkDone(L,cust,_sessDisp(S.selSession),false);
+    if(L&&S._bkLost.sig===_bkSig())return _bkDone(L,cust,_sessDisp(S.selSession),false);
+    if(L){S._bkLost=null;S._alreadyBookedSession=S.selSession;renderRegister();
+      setTimeout(()=>{const b=document.getElementById('already-booked-banner');if(b)b.scrollIntoView({behavior:_sb(),block:'center'});},80);return;}
     renderRegister();
   }
   if(!S.selSession){
@@ -27763,7 +27767,7 @@ async function _submitReg(){
           }else{
             const _msg=((err&&(err.code||err.message))||'')+'';
             // An answer of the database has a code; without one nobody knows what became of it (_bkLostRows).
-            if(!(err&&err.code)){const l=S._bkLost;S._bkLost={for:cust.id,sid:S.selSession,ids:(l&&l.sid===S.selSession?l.ids:[]).concat(entries.map(e=>e.id))};}
+            if(!(err&&err.code)){const l=S._bkLost;S._bkLost={for:cust.id,sid:S.selSession,sig:_bkSig(),ids:(l&&l.sid===S.selSession?l.ids:[]).concat(entries.map(e=>e.id))};}
             const _dup=_msg.includes('23505')||/duplicate|unique/i.test(_msg); // unique (session_id,queue_num) clash
             // Roll back any rows that DID insert before retrying or bailing
             await Promise.all(entries.map(e=>sb.from('queue_entries').delete().eq('id',e.id))).catch(()=>{}); // fire-and-forget: rollback of a failed insert
@@ -28755,10 +28759,11 @@ function _stcHtml(s,g,ready){
   const L=g.filter(e=>e.status==='waiting');
   if(!L.length||g.some(e=>e.status==='active')||L.some(e=>e.hereAt))return''; // nor somebody who said I'm here and got a place
   const tm=_stcTm(s),now=Date.now();if(!tm)return'';
-  const e=L[0],sid=e.sessionId,ct=e.comeTime?_ksaAt(String(s.session_date||s.id).slice(0,10),e.comeTime):0;
+  const y=L.find(x=>_stcAt(x,tm)),e=y||L[0],sid=e.sessionId,ct=e.comeTime?_ksaAt(String(s.session_date||s.id).slice(0,10),e.comeTime):0;
   _stcWake([tm.go-_askMin(s,tm)*6e4,tm.st,ct],now);
   // Running late (below): the party's answer as one chip, which says it and opens it again; else its button in its window
-  const ask=L.some(x=>_comingAsk(s,x,now)),yes=!ask&&!S._stcOff&&now<Math.max(tm.st,ct||0)&&L.every(x=>_stcAt(x,tm)),rlOn=!S._rlOff&&!L.some(x=>x.lateMin===undefined);
+  const ask=L.some(x=>_comingAsk(s,x,now)),yes=!ask&&!S._stcOff&&now<Math.max(tm.st,ct||0)&&!!y, // a rider added since the yes, and not asked alone, does not take it away
+   rlOn=!S._rlOff&&!L.some(x=>x.lateMin===undefined);
   const late=rlOn&&_rlMin(e,tm),rw=rlOn&&_rlWin(s,tm,now);
   if(late&&(ask||yes||rw))return`<div class="stc-row rl-one"><button type="button" class="rl-chip" aria-haspopup="dialog" data-on-click="${_on('_rlPick',sid)}">${_cuIc('clock',16)}<span>${esc(t('rlChip').replace('{0}',late))}</span></button></div>`;
   const rb=rw?`<button type="button" class="btn-secondary rl-btn" aria-haspopup="dialog" data-on-click="${_on('_rlPick',sid)}">${t('rlBtn')}</button>`:'';
@@ -29326,7 +29331,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{_newsA
 // One pop-up for all of them, a block for each ride: its name, its date and only what changed, old beside new. The cross leaves it
 // for the next visit.
 function _newsOpen(){
-  const N=S._news,m=document.getElementById('confirm-modal');if(!N||!N.rows.length||!m)return;
+  const N=S._newsUp=S._news,m=document.getElementById('confirm-modal');if(!N||!N.rows.length||!m)return;
   const L=N.rows.map(x=>_newsOf(x)).filter(Boolean),one=L.length===1;if(!L.length)return;
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_tkActs_bd",_EV,_EL)}">
@@ -29357,7 +29362,7 @@ function _newsOf(x){
   }
   if(n.collect&&_needsBike(s))add('sessCollectTime',f(n.collect),f(w.collect));
   if(n.place||n.pin){const a=_newsPlace(n)||_venueName(s),z=_newsPlace(w);add('meetPointLbl',esc(a),z&&z!==a?esc(z):'');if(!z||z===a)rows.push(`<div class="nw-r"><dt></dt><dd><span class="nw-was">${t('newsPin')}</span></dd></div>`);}
-  const st=n.status,back=st&&st!=='moved'&&st!=='shortened'&&(w.status==='moved'||w.status==='shortened');
+  const st=n.status,back=st&&st!=='moved'&&st!=='shortened'&&_own(RS_KEY,w.status); // moved, shortened or called off before, and on again
   if(!rows.length&&(back||st==='on')){b.t=t('rsOn');return b;}
   if(_own(RS_KEY,st)&&!(st==='moved'&&n.time))rows.push(`<div class="nw-r"><dt>${t('filterStatus')}</dt><dd><b>${t(RS_KEY[st])}</b></dd></div>`);
   if(!rows.length)return null; // nothing a rider would read
@@ -29365,9 +29370,11 @@ function _newsOf(x){
 }
 // Any button but the cross reads them all: Got it (0), the ticket (no id), the next date (its id).
 function _newsGo(id){
-  const N=S._news;closeConfirm();if(!N)return;
-  const got=S._newsGot||(S._newsGot={});N.rows.forEach(x=>{got[N.cid+x.session_id+x.at]=1;});S._news=null;
-  _newsSeen(N.rows).then(d=>{if(d.ok)N.rows.forEach(x=>{got[N.cid+x.session_id+x.at]=2;});});
+  const N=S._newsUp;S._newsUp=null;closeConfirm();if(!N)return;
+  // only what this pop-up showed: the page asks again while it stands open, and a change that came since waits its turn (S._news)
+  const got=S._newsGot||(S._newsGot={}),L=N.rows,k=x=>N.cid+x.session_id+x.at;L.forEach(x=>{got[k(x)]=1;});
+  if(S._news&&S._news.cid===N.cid)S._news.rows=S._news.rows.filter(x=>!got[k(x)]);
+  _newsSeen(L).then(d=>{if(d.ok)L.forEach(x=>{got[k(x)]=2;});});
   if(id===undefined)setCustTab('myrides');else if(id)_featOpen(id);
 }
 // The time the party will come on a circuit night ('HH:MM', one of _comeTimes; null takes it back, "I'm coming" stays).

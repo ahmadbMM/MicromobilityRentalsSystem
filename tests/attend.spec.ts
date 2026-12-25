@@ -121,6 +121,22 @@ test.describe('@customer:bookings who of a party is not coming', () => {
     await expect(box(page).locator('.cr-who label')).toHaveText(['Omar Test', 'Lina Test', 'Everyone']);
   });
 
+  test('the waiver after the account holder drops out: signed riders are not asked again, an unsigned one is, for those who come', async ({ page }) => {
+    const rows = party();
+    rows[0].waiver_version = null; // a desk booking: only the account holder had not signed
+    await rider(page, rows, { gate: true, tab: null });
+    expect(await page.evaluate(`_pendingWaiver()`)).toBe(T);
+    Object.assign(rows[0], { status: 'cancelled', cancelled_by: 'customer', cancel_reason: 'cant_come' });
+    await page.evaluate(`loadData()`);
+    expect(await page.evaluate(`_pendingWaiver()`)).toBeNull();
+    // the other way round: the holder had signed and left, a rider who comes has not
+    rows[0].waiver_version = 'v1'; rows[1].waiver_version = null;
+    await page.evaluate(`loadData()`);
+    expect(await page.evaluate(`_pendingWaiver()`)).toBe(T);
+    await page.evaluate(`S._wg=null;_forceWaiverPrompt()`);
+    await expect(page.locator('#waiver-gate .wg-riders li')).toHaveText([/Omar Test/, /Lina Test/]);
+  });
+
   test('after the ride a rider who dropped out is not asked to rate it; the ones who rode are', async ({ page }) => {
     const past = { session_id: '2026-12-22', session_date: '2026-12-22', session_day: 'Tuesday', done_at: '2026-12-22T20:00:00Z', checked_in_at: '2026-12-22T17:30:00Z' };
     const rows = [row('p1', 1, 'Sara Test', { ...past, status: 'cancelled', cancelled_by: 'customer', cancel_reason: 'cant_come', done_at: null, checked_in_at: null }), row('p2', 2, 'Omar Test', { ...past, status: 'done' })];
@@ -263,6 +279,17 @@ test.describe('@customer:bookings "I\'m coming" on Home, and the time the rider 
     await expect(box(page).locator('.cr-who')).toBeVisible();
   });
 
+  test('a rider added after the yes, too late to be asked alone, leaves the chip and its way to Can\'t come', async ({ page }) => {
+    const rows = [row('q1', 4, 'Sara Test', { coming_at: '2026-12-27T15:05:00Z', come_time: '20:45' }), row('q2', 5, 'Omar Test', { registered_at: '2026-12-27T15:10:00Z' })];
+    await page.clock.setFixedTime(new Date(NOW));
+    await rider(page, rows);
+    // the question opened at 17:15; Omar was added at 18:10
+    await expect(stc(page).locator('.stc-ok')).toHaveText('Coming at 8:45 PM');
+    await stc(page).locator('.stc-ok').click();
+    await box(page).locator('.come-no').click();
+    await expect(box(page).locator('.cr-who label')).toHaveText(['Sara Test', 'Omar Test', 'Everyone']);
+  });
+
   test('a time that has passed is refused in words and changes nothing; a database without it hides the times', async ({ page }) => {
     await rider(page, party({ coming_at: '2026-12-27T15:00:00Z' }), { refuse: 'late' });
     await stc(page).locator('.stc-ok').click();
@@ -365,6 +392,28 @@ test.describe('@customer:bookings what changed on a booked ride', () => {
     await expect(box(page).locator('.cr-who')).toBeVisible();
     await page.evaluate(`closeConfirm()`);
     await expect(pop(page)).toBeVisible({ timeout: 15000 });
+  });
+
+  test('a ride called off, read, and on again says so', async ({ page }) => {
+    const on = { session_id: T, was: { status: 'cancelled' }, now: { status: 'normal' }, off: false, again: false, reason: null, at: '2026-12-27T12:00:00Z' };
+    const sent = await rider(page, party(), { fx: news(on), tab: null });
+    await expect(pop(page).locator('#dlgt-news')).toHaveText('On as planned');
+    await pop(page).locator('.nw-ok').click();
+    await expect.poll(() => sent.filter((x) => x.fn === 'customer_session_news_seen').length).toBe(1);
+  });
+
+  test('a change that came while the pop-up stood open is not read by its Got it: it comes next', async ({ page }) => {
+    const rows = [chg] as Record<string, unknown>[];
+    const sent = await rider(page, party(), { fx: news(chg), tab: null });
+    await expect(pop(page)).toBeVisible();
+    rows[0] = { ...chg, now: { time: '22:00 - 23:30' }, at: '2026-12-27T15:00:00Z' };
+    await page.route('**/rest/v1/rpc/customer_session_news', (r) => r.fulfill(json({ ok: true, rows })));
+    await page.evaluate(`S._newsAt=0;_newsAsk()`); // the phone comes back on screen, the box still up
+    await expect.poll(() => page.evaluate(`S._news&&S._news.rows[0]&&S._news.rows[0].at`)).toBe('2026-12-27T15:00:00Z');
+    await expect(pop(page)).toContainText('9 PM – 11 PM');
+    await pop(page).locator('.nw-ok').click();
+    await expect.poll(() => sent.filter((x) => x.fn === 'customer_session_news_seen').map((x) => x.body.p_at)).toEqual(['2026-12-27T10:00:00Z']);
+    await expect(pop(page)).toContainText('10 PM – 11:30 PM', { timeout: 15000 });
   });
 
   test('Arabic: the change, the party and the chip are in the page\'s language', async ({ page }) => {

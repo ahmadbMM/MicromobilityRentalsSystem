@@ -229,6 +229,20 @@ test.describe('@customer:reserve a Confirm whose answer was lost', () => {
     expect(await page.evaluate('S.lastTickets.map(e=>e.queueNum)')).toEqual([31]);
   });
 
+  test('it stood, and the bike was changed since: the ride is said to be booked, with Change booking, never the new bike', async ({ page }) => {
+    await boot(page);
+    const net = await lossy(page, true);
+    await review(page);
+    await confirm(page);
+    await expect(page.locator('#err-note')).toBeVisible();
+    await page.evaluate(`S.regBikeTypes=['Road'];S.regBikeHeights=['180'];renderRegister()`);
+    await page.locator('#reg-book').click();
+    await expect(page.locator('#already-booked-banner')).toBeVisible();
+    await expect(page.locator('#bk-ok-t')).toHaveCount(0);
+    expect(net.calls()).toBe(1);
+    expect(net.held.map((e) => e.type_preference)).toEqual(['Hybrid']);
+  });
+
   test('it did not: the next Confirm books it', async ({ page }) => {
     await boot(page);
     const net = await lossy(page, false);
