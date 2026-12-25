@@ -240,7 +240,7 @@ test.describe('the workers', () => {
     const names = () => page.evaluate(async () => { const out: string[] = []; for (const n of await caches.keys()) for (const r of await (await caches.open(n)).keys()) out.push(n.slice(0, 5) + ' ' + new URL(r.url).pathname + new URL(r.url).hash); return out; });
     await expect.poll(async () => (await names()).filter((x) => x === 'mm-t- /t/').length, { timeout: 20000 }).toBe(1);
     const all = await names();
-    expect(all.filter((x) => x.startsWith('mm-t-') && !/ \/(t\/|vendor\/qrcode|fonts\/Rubik|logo\.webp|favicon\.png)/.test(x))).toEqual([]);
+    expect(all.filter((x) => x.startsWith('mm-t-') && !/ \/(t\/|vendor\/qrcode|fonts\/(SpaceGrotesk|IBMPlexArabic)|logo\.webp|favicon\.png)/.test(x))).toEqual([]);
     expect(all.filter((x) => x.startsWith('mmcq-') && / \/t(\/|$)/.test(x))).toEqual([]);
     expect(all.join()).not.toContain(CODE);
     ans.v = 'down'; await context.setOffline(true);

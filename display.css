@@ -1,14 +1,15 @@
 /* The bike collection areas' TVs (display.html, 2026-11-21; migration 20261121120000). One screen, 1920x1080 or 1280x720,
    read from a few metres away: big type, high contrast, nothing to tap. No text under 1vw (about 19px at 1080p). 2026-11-28: the departure board (one row per rider). */
-@font-face{font-family:'Rubik';font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/Rubik-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
-@font-face{font-family:'Rubik';font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/Rubik-var-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/SpaceGrotesk-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/IBMPlexArabic-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600 700;font-display:swap;src:url(/fonts/IBMPlexArabic-600-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
 :root{--bg:#0a1412;--card:#13201c;--card2:#0f1a17;--line:#22332d;--text:#f4f7f5;--muted:#a9b8b0;--road:#4c9bff;--hm:#1ed67e;--area:var(--hm);--new:#ffd23f;--newbg:#2e2a10;--warn:#ffb020;}
 *{box-sizing:border-box;}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Rubik',system-ui,sans-serif;overflow:hidden;cursor:none;}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Space Grotesk','IBM Plex Sans Arabic',system-ui,sans-serif;overflow:hidden;cursor:none;}
 body.tv-road{--area:var(--road);}
 /* 5% safe margins on every edge (Android TV overscan: 48dp of 960 across, 27dp of 540 down; 2026-11-30) */
 #tv{height:100vh;display:flex;flex-direction:column;padding:5vh 5vw;gap:1.15vw;}
-[lang="ar"]{font-family:'Rubik',system-ui,sans-serif;}
+[lang="ar"]{font-family:'Space Grotesk','IBM Plex Sans Arabic',system-ui,sans-serif;}
 .tv-boot-msg{margin:auto;font-size:3vw;color:var(--muted);display:flex;gap:1em;}
 
 /* header (the board, the user's pick 2026-11-28; sizes in vw of a 1920 screen: 1vw = 19.2 px) */

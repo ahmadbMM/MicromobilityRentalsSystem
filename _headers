@@ -8,7 +8,7 @@
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=(self)
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-zqlW6LFOJQYOfl5JF/8+eKSDlaaOPBzhGTUi7M2D95c=' 'sha256-+JeHvQiS5kgT9wWBEobBQiICTsM68WIgbtcF/8to730=' 'sha256-7kWbxAAa5cVjbPRUgipxrIWVkm1k8t1ots/W4CCaBZk=' 'sha256-+Y4oTb6mrBVa6odpENW08Yr6MQxJ5CABjZF2kK4rQY0=' 'sha256-y+MjxxRa0vdg1AIVENm4xVesJoyD1HdqQjK8i0aMxR4=' 'sha256-KVDTtcOBVD9996kQ7FEcGxNpjPxFoUCza3oitZyNu5c=' 'sha256-a4azwFXVLY9IUXZU197RbguWYTzASHZEK5EF9GE//eM=' 'sha256-1E+Wm6tjxYgugaeC52pKURcV0bGSKSLNGIMafSNnAAk=' 'sha256-JMcDRZcGftr4KxCcquLErHEnjad3eatjkC8PTWzp7UI=' https://static.cloudflareinsights.com; style-src 'self' 'report-sample'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://micromobility.sa https://qpffkzmsfyilicwcsszz.supabase.co wss://qpffkzmsfyilicwcsszz.supabase.co https://cloudflareinsights.com https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src https://micromobility.sa; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-zqlW6LFOJQYOfl5JF/8+eKSDlaaOPBzhGTUi7M2D95c=' 'sha256-+JeHvQiS5kgT9wWBEobBQiICTsM68WIgbtcF/8to730=' 'sha256-7kWbxAAa5cVjbPRUgipxrIWVkm1k8t1ots/W4CCaBZk=' 'sha256-+Y4oTb6mrBVa6odpENW08Yr6MQxJ5CABjZF2kK4rQY0=' 'sha256-91hH67aG8R532oPxQIfYIjlA95RNirIuWmLWXduDWw4=' 'sha256-KVDTtcOBVD9996kQ7FEcGxNpjPxFoUCza3oitZyNu5c=' 'sha256-a4azwFXVLY9IUXZU197RbguWYTzASHZEK5EF9GE//eM=' 'sha256-1E+Wm6tjxYgugaeC52pKURcV0bGSKSLNGIMafSNnAAk=' 'sha256-JMcDRZcGftr4KxCcquLErHEnjad3eatjkC8PTWzp7UI=' https://static.cloudflareinsights.com; style-src 'self' 'report-sample'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://micromobility.sa https://qpffkzmsfyilicwcsszz.supabase.co wss://qpffkzmsfyilicwcsszz.supabase.co https://cloudflareinsights.com https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src https://micromobility.sa; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp
   Reporting-Endpoints: csp="/api/csp-report"
 
 # Version-pinned assets: filenames (vendor/, fonts/) or a content-hash query
@@ -19,7 +19,7 @@
 # "max-age=31536000, immutable, public, max-age=604800". The splash PNGs take /*.png.
 # The root page's Early Hints, written by scripts/build-html.mjs: only addresses that never change (a hashed one is replayed by Cloudflare after a deploy).
 /
-  Link: </fonts/Rubik-var-latin.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+  Link: </fonts/SpaceGrotesk-var-latin.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*

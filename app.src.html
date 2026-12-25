@@ -40,10 +40,10 @@
        request whose SRI metadata matches, so a bare preload was thrown away and the 200 KB
        file fetched twice. -->
   <link rel="preload" as="script" href="/vendor/supabase-js-2.117.2.min.js" integrity="sha384-WgXwGL6fUsYJWNaKJgVbrJKGRQwc1vieh2oy4kw9nXqpNDz3tdSsqEYUgeHD/NuF">
-  <!-- Preload the face the first screen is set in - the customer pages' Rubik, one variable
+  <!-- Preload the face the first screen is set in - the customer pages' Space Grotesk, one variable
        file - so first paint has it without a text-swap flash. The staff panel's Barlow used to be
        preloaded instead: 32 KB fetched early by every visitor for a page most never see. -->
-  <link rel="preload" as="font" type="font/woff2" href="/fonts/Rubik-var-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/SpaceGrotesk-var-latin.woff2" crossorigin>
   <!-- The tab wears the mark alone, square, the same 1 KB file every MicroMobility site
        carries. logo.png is the wordmark lockup: 241x256, so a tab squashed it, and the
        word under the mark was a grey smudge at 16 px. -->
@@ -212,10 +212,10 @@
        for every stylesheet above it, so app.css was only asked for once fonts.css had arrived, one
        round trip late on every cold visit. The language is read here too, as the first thing the
        page knows about its reader, so <html lang dir> are set before any stylesheet applies and an
-       Arabic or Urdu reader's own face (Rubik's Arabic; IBM Plex Sans Arabic for Urdu) is preloaded
+       Arabic or Urdu reader's own face (IBM Plex Sans Arabic) is preloaded
        beside the Latin one: it was found only after fonts.css and app.css, and the first screen
        was drawn in a system font and then set again. -->
-  <script>var _stw=false;try{_stw=localStorage.getItem('cq_staff')==='1'||sessionStorage.getItem('cq_staff_entry')==='1'||/^staff\./i.test(location.hostname)||/[?&](?:staff|bike|locker)(?:[=&]|$)/.test(location.search)||/^\/(?:reports|volunteers|bookings|saturday-ride|waitlist|sessions|lockers|forgot-password|safety|care|dashboard|sales|store|payments|custom-bikes|merch-orders|inventory|workshop|people|badge-requests|ask|testimonials|surveys|race-results|chat|marketplace|ambassadors|vendors|website|messages|analytics|history|team|settings|community|customers)(?:\/|$)/.test(location.pathname);}catch(e){}try{if(/^staff\./i.test(location.hostname)){var _mq=function(q,k,v){document.querySelector(q).setAttribute(k,v);};_mq('link[rel="manifest"]','href','/manifest-staff.json');_mq('meta[name="apple-mobile-web-app-title"]','content','Staff');_mq('meta[name="application-name"]','content','MicroMobility Staff');}}catch(e){}var _bl='';try{var _ql=new URLSearchParams(location.search).get('lang');var _ok=['en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms'].concat(_stw?[]:['de','id','ja','ru','zh']);var _sv=localStorage.getItem('cq_lang');if(_ok.indexOf(_sv)<0||(_sv==='en'&&localStorage.getItem('cq_lang_pick')!=='1'))_sv='';_bl=_ok.indexOf(_ql)>=0?_ql:_sv;var _nb='',_nl=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var _i=0;_i<_nl.length&&!_nb;_i++){var _c=String(_nl[_i]||'').toLowerCase();if(_c==='fil'||_c.indexOf('fil-')===0)_c='tl';_c=_c.split('-')[0];if(_ok.indexOf(_c)>=0)_nb=_c;}if(!_bl)_bl=_nb;if(_nl[0]&&!_nb&&(!_bl||_bl==='en')){var _de=document.documentElement,_gm=document.querySelector('meta[name="google"]');_de.setAttribute('translate','yes');_de.classList.remove('notranslate');if(_gm)_gm.remove();}if(_bl){document.documentElement.lang=_bl;if(_bl==='ar'||_bl==='ur')document.documentElement.dir='rtl';}}catch(e){}document.write((_stw?'':_bl==='ar'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/Rubik-var-arabic.woff2" crossorigin>':_bl==='ur'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/IBMPlexArabic-400-arabic.woff2" crossorigin>':'')+(_stw?'<link rel="stylesheet" href="/styles.css?v=0" data-staff-css>':'<link rel="stylesheet" href="/app.css?v=0">'));</script>
+  <script>var _stw=false;try{_stw=localStorage.getItem('cq_staff')==='1'||sessionStorage.getItem('cq_staff_entry')==='1'||/^staff\./i.test(location.hostname)||/[?&](?:staff|bike|locker)(?:[=&]|$)/.test(location.search)||/^\/(?:reports|volunteers|bookings|saturday-ride|waitlist|sessions|lockers|forgot-password|safety|care|dashboard|sales|store|payments|custom-bikes|merch-orders|inventory|workshop|people|badge-requests|ask|testimonials|surveys|race-results|chat|marketplace|ambassadors|vendors|website|messages|analytics|history|team|settings|community|customers)(?:\/|$)/.test(location.pathname);}catch(e){}try{if(/^staff\./i.test(location.hostname)){var _mq=function(q,k,v){document.querySelector(q).setAttribute(k,v);};_mq('link[rel="manifest"]','href','/manifest-staff.json');_mq('meta[name="apple-mobile-web-app-title"]','content','Staff');_mq('meta[name="application-name"]','content','MicroMobility Staff');}}catch(e){}var _bl='';try{var _ql=new URLSearchParams(location.search).get('lang');var _ok=['en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms'].concat(_stw?[]:['de','id','ja','ru','zh']);var _sv=localStorage.getItem('cq_lang');if(_ok.indexOf(_sv)<0||(_sv==='en'&&localStorage.getItem('cq_lang_pick')!=='1'))_sv='';_bl=_ok.indexOf(_ql)>=0?_ql:_sv;var _nb='',_nl=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var _i=0;_i<_nl.length&&!_nb;_i++){var _c=String(_nl[_i]||'').toLowerCase();if(_c==='fil'||_c.indexOf('fil-')===0)_c='tl';_c=_c.split('-')[0];if(_ok.indexOf(_c)>=0)_nb=_c;}if(!_bl)_bl=_nb;if(_nl[0]&&!_nb&&(!_bl||_bl==='en')){var _de=document.documentElement,_gm=document.querySelector('meta[name="google"]');_de.setAttribute('translate','yes');_de.classList.remove('notranslate');if(_gm)_gm.remove();}if(_bl){document.documentElement.lang=_bl;if(_bl==='ar'||_bl==='ur')document.documentElement.dir='rtl';}}catch(e){}document.write((_stw?'':_bl==='ar'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/IBMPlexArabic-400-arabic.woff2" crossorigin>':_bl==='ur'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/IBMPlexArabic-400-arabic.woff2" crossorigin>':'')+(_stw?'<link rel="stylesheet" href="/styles.css?v=0" data-staff-css>':'<link rel="stylesheet" href="/app.css?v=0">'));</script>
   <noscript><link rel="stylesheet" href="/app.css?v=0"></noscript>
   <link href="/fonts/fonts.css?v=7" rel="stylesheet">
 <script>try{var _dm=navigator.deviceMemory;if(_dm&&_dm<=4)document.documentElement.classList.add('lite');}catch(e){}try{if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios-dt');}catch(e){}try{document.documentElement.setAttribute('data-theme','dark');localStorage.removeItem('cq_theme');(function(){var st=localStorage.getItem('cq_staff_theme')||(localStorage.getItem('cq_booth')==='1'?'booth':''),de=document.documentElement,mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)'),sys=function(){try{if(localStorage.getItem('cq_staff_theme')!=='system')return;if(mq.matches)de.setAttribute('data-staff-theme','dark');else de.removeAttribute('data-staff-theme');}catch(e){}};if(st==='system'&&mq)sys();else if(st==='dark'||st==='booth')de.setAttribute('data-staff-theme',st);if(mq&&mq.addEventListener)mq.addEventListener('change',sys);})();if(localStorage.getItem('cq_phone_simple')==='1')document.documentElement.setAttribute('data-staff-simple','');if(localStorage.getItem('cq_rail')==='hover')document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('rail-hover');});}catch(e){}</script>
@@ -9719,16 +9719,16 @@ function _asciiDigits(v){return String(v==null?'':v).replace(/[٠-٩]/g,c=>Strin
 // A box that takes a number (data-num, 2026-12-25): type="number" throws away what it cannot read, so digits typed on an
 // Arabic keyboard emptied an amount, and a wheel or an arrow key changed it. It is a text box; what is typed is written in
 // Latin digits before any handler reads it. A comma is the decimal mark only where the device writes it so, else a
-// thousands mark; the minus stays where the box may go below nought (no min of 0 or more).
+// thousands mark. A minus stays, so an amount below nought is refused by the form and never read as the same amount above it.
 const _NUM_COMMA=(()=>{try{return (1.5).toLocaleString(navigator.language,{numberingSystem:'latn'}).includes(',');}catch(e){return false;}})();
-function _numTxt(s,neg){
+function _numTxt(s){
   s=_asciiDigits(s).replace(/\u066B/g,'.').replace(/\u066C/g,'');s=s.replace(/,/g,_NUM_COMMA&&!s.includes('.')?'.':'');
-  const m=neg&&/^\s*[-\u2212]/.test(s);s=s.replace(/[^\d.]/g,'');
+  const m=/^\s*[-\u2212]/.test(s);s=s.replace(/[^\d.]/g,'');
   const i=s.indexOf('.')+1;return(m?'-':'')+(i?s.slice(0,i)+s.slice(i).replace(/\./g,''):s);
 }
 window.addEventListener('input',e=>{const el=e.target;if(!el||!el.hasAttribute||!el.hasAttribute('data-num'))return;
-  const lo=el.getAttribute('min'),v=_numTxt(el.value,!lo||+lo<0);if(v===el.value)return;
-  const at=_numTxt(el.value.slice(0,el.selectionStart||0),1).length;el.value=v;try{el.setSelectionRange(at,at);}catch(_){}},true);
+  const v=_numTxt(el.value);if(v===el.value)return;
+  const at=_numTxt(el.value.slice(0,el.selectionStart||0)).length;el.value=v;try{el.setSelectionRange(at,at);}catch(_){}},true);
 document.addEventListener('input',e=>{const el=e.target;if(!el||!el.hasAttribute||!el.hasAttribute('data-h3')||e.isComposing)return;const v=_asciiDigits(el.value).replace(/\D/g,'');if(v!==el.value)el.value=v;},true);
 // The country codes the pickers offer, as digits. They are prefix-free (no code begins
 // another), so the first one a run of digits starts with is the only one it can start with.
@@ -29004,7 +29004,7 @@ function _rktPlanText(id){
 async function _rktPlan(id,el){const x=_rktPlanText(id);if(x&&await _rktShare(x,'',el))closeConfirm();}
 // The waiver's own page (/#wv=): which ride, the text its booking is made under, a tick and Agree. No account and no sign-in; the
 // server says only the first name and the session (waiver_open), and holds the text to the version in force (waiver_accept).
-const _wvlDay=x=>{try{return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'});}catch(e){return'';}};
+const _wvlDay=x=>{try{return _fmtD(x+'T12:00:00Z',{weekday:'long',timeZone:'UTC'},'en-US');}catch(e){return'';}};
 const _wvlSess=d=>({id:String(d.date||''),session_date:String(d.date||''),day:_wvlDay(d.date),event_kind:d.ek||null,ride_kind:d.rk||null,title:d.title,title_ar:d.title_ar,bike_slots:JSON.stringify({_time:d.time||''})});
 async function _wvlOpen(code){
   const g=S._wvl={code,st:'load'};_wvlDraw();

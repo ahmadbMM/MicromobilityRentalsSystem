@@ -48,7 +48,7 @@ test('a rider who asks for less motion gets none from the shared times, on every
   const times = () => page.evaluate(() => { const c = getComputedStyle(document.documentElement); return ['--t-fast', '--t-base', '--t-slow', '--face'].map((n) => c.getPropertyValue(n).trim()); });
   const secs = (v: string) => (v.endsWith('ms') ? parseFloat(v) / 1000 : parseFloat(v));
   expect((await times()).slice(0, 3).map(secs)).toEqual([0.15, 0.2, 0.5]);
-  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Rubik/);
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Space Grotesk/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const v of (await times()).slice(0, 3)) expect(secs(v)).toBeLessThan(0.001);
 });

@@ -12,12 +12,12 @@ test.describe('number boxes', () => {
   test.beforeEach(async ({ page }) => { await stubSupabase(page); await page.goto('/?lang=ar'); await waitForSb(page); });
   test('Arabic and Persian digits arrive as Latin ones, before the handler reads them', async ({ page }) => {
     const b = await box(page, 'min="0"');
-    for (const [typed, want] of [['١٢٥٫٥', '125.5'], ['۱۲', '12'], ['١٬٢٥٠', '1250'], ['1,250', '1250'], ['80 SAR', '80'], ['1.2.3', '1.23'], ['-5', '5']]) {
+    for (const [typed, want] of [['١٢٥٫٥', '125.5'], ['۱۲', '12'], ['١٬٢٥٠', '1250'], ['1,250', '1250'], ['80 SAR', '80'], ['1.2.3', '1.23'], ['-5', '-5']]) {
       await b.fill(''); await b.pressSequentially(typed); await expect(b).toHaveValue(want);
       expect(await page.evaluate('window.zz')).toBe(want);
     }
   });
-  test('a minus stays only where the box may go below nought', async ({ page }) => {
+  test('a minus stays, so the form can refuse an amount below nought and never reads it as the same amount above it', async ({ page }) => {
     let b = await box(page, ''); await b.pressSequentially('-٥'); await expect(b).toHaveValue('-5');
     b = await box(page, 'min="-10"'); await b.pressSequentially('-5'); await expect(b).toHaveValue('-5');
   });

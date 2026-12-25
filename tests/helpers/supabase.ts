@@ -19,7 +19,7 @@ export type FailWrite = {
 /** RPCs a spec must opt into: see the stub's answer for them below. */
 const NOT_YET_IN_DB = new Set(['customer_set_height', 'customer_set_birth_nat',
   // the rider round of 2026-12-25 (20261228110000, 20261228120000): tests/web26-*.spec.ts answer these by name
-  'sessions_public', 'my_gated_sessions', 'calendar_opens_set', 'customer_ride_albums', 'staff_session_album', 'customer_my_export',
+  'sessions_public', 'my_gated_sessions', 'calendar_opens_set', 'staff_session_album', 'customer_my_export',
   'customer_waiver_link', 'waiver_open', 'waiver_accept', 'staff_waiver_accepts', 'customer_give_place', 'customer_given_places', 'customer_take_place',
   // a waitlist reorder in one call (full review 2026-12-22): the page writes row by row without these
   'staff_desk_wl_reorder', 'staff_wl_reorder',
@@ -176,6 +176,8 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       // the answer a database without it gives (PGRST202), so every other spec runs the
       // client's fallback, which is also what production runs until the migration is applied.
       // A spec that covers the new path stubs `rpc:<name>` itself.
+      // a rider's photo links and member card (20261228110000, 20261228130000): none unless a spec gives an answer, and no 404 in the console
+      if (body === undefined && (rpc[1] === 'customer_ride_albums' || rpc[1] === 'customer_member_card')) body = null;
       if (body === undefined && NOT_YET_IN_DB.has(rpc[1])) {
         body = { __rpcError: { status: 404, code: 'PGRST202', message: `Could not find the function public.${rpc[1]} in the schema cache` } };
       }

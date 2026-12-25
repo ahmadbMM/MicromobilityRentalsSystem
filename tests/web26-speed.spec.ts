@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { stubSupabase, waitForSb } from './helpers/supabase';
 
-// pwa-app-2, pwa-app-4, pwa-app-7: slow taps are measured on real devices, long staff lists skip what is off the screen, and a
+// pwa-app-2, pwa-app-7: slow taps are measured on real devices, and a
 // year of bookings is built in turns. Made-up data.
 const nights = (n: number) => Array.from({ length: n }, (_, i) => ({ id: 'q' + i, name: 'Rider ' + i, customer_id: 'c' + i, session_id: '2099-01-01', session_date: '2099-01-01', session_day: 'Thursday', queue_num: i + 1, status: 'waiting', type_preference: 'Road', size: 'M', price: 75, paid: false, registered_at: '2099-01-01T00:00:00Z' }));
 
@@ -27,11 +27,4 @@ test('a year of bookings is built in turns, the same rows in the same order, and
     const rows=${JSON.stringify(nights(300))},out=await _sliced(rows,x=>{const t=performance.now();while(performance.now()-t<1);return _qMade(x)});_yield=was;
     return{ok:out.every((e,i)=>e.id===rows[i].id),n:out.length,ticks,same:JSON.stringify(out[7])===JSON.stringify(entryFromDB(rows[7]))}})()`) as { ok: boolean; n: number; ticks: number; same: boolean };
   expect(r.ok).toBe(true); expect(r.same).toBe(true); expect(r.n).toBe(300); expect(r.ticks).toBeGreaterThan(1); // it lets go of the page every 50 ms
-});
-
-test('rows off the screen are skipped in the staff lists, and a row in use is not', async ({ page }) => {
-  await stubSupabase(page, {}); await unlockStaff(page); await page.goto('/'); await waitForSb(page);
-  const cv = await page.evaluate(`(()=>{document.body.classList.add('view-staff');const d=document.createElement('div');d.id='am-cust-rows';d.innerHTML='<div class="am-cust"><button>a</button></div><div class="am-cust"><button aria-expanded="true">b</button></div>';document.body.appendChild(d);
-    const L=[...d.children].map(x=>getComputedStyle(x).contentVisibility);d.querySelector('button').focus();L.push(getComputedStyle(d.children[0]).contentVisibility);return L})()`);
-  expect(cv).toEqual(['auto', 'visible', 'visible']);
 });

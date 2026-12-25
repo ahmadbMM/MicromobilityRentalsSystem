@@ -1,11 +1,12 @@
 /* A rider's own ticket page (t/index.html). The app's own colours, sizes and shapes (styles.css, the customer tokens); light only. */
-@font-face{font-family:'Rubik';font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/Rubik-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
-@font-face{font-family:'Rubik';font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/Rubik-var-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/SpaceGrotesk-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/IBMPlexArabic-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600 700;font-display:swap;src:url(/fonts/IBMPlexArabic-600-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
 @font-face{font-family:'Noto Sans Devanagari';font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/NotoSansDevanagari-var-devanagari.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF;}
 :root{color-scheme:light only;--paper:#FBF9F4;--card:#fff;--ink:#1A1919;--ink-2:#4A4843;--line:rgba(26,25,25,.12);--line-3:rgba(26,25,25,.48);--go:#077A4B;--go-2:#06603B;--go-wash:rgba(7,122,75,.08);--amber:#8A5C14;--amber-wash:rgba(185,138,26,.10);--red:#A33B2E;}
 *{box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
-body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:400 .9375rem/1.45 'Rubik','Noto Sans Devanagari',system-ui,sans-serif;padding:0 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:400 .9375rem/1.45 'Space Grotesk','IBM Plex Sans Arabic','Noto Sans Devanagari',system-ui,sans-serif;padding:0 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:420px;margin:0 auto;padding:12px 0;}
 header img{height:28px;width:auto;}
 select{min-height:44px;max-width:60%;padding:0 12px;border:1px solid var(--line-3);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:1rem;}

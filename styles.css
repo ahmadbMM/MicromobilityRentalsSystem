@@ -7,10 +7,10 @@
          No theme redefines them. Riders' green is --mm-green-ink; the staff panel's, --mm-staff-green, is the website's --mm-accent. */
       --mm-green-ink:#077a4b; --mm-green-press:#06603b; --mm-green-neon:#03ff89; --mm-staff-green:#0c7a3d; --mm-staff-press:#0a6a35;
       --mm-black:#1a1919; --mm-offwhite:#fbf9f4; --mm-red:#a33b2e; --mm-amber:#8a5c14;
-      /* The riders' Latin typeface, in one place: 'Space Grotesk' here gives the booking app the website's main face (its file is
-         in fonts/; change the preload in app.src.html and EARLY_FONT in scripts/build-html.mjs with it). It is Rubik because
-         micromobility.sa sets its own Experiences and booking pages in Rubik too (2026-12-20). */
-      --face:'Rubik';
+      /* The riders' Latin typeface, in one place: the main website's Space Grotesk (the user, 2026-12-25: "use whatever the
+         main website is using"; Rubik from 2026-11-07 until then). Its file is in fonts/ and goes with the preload in
+         app.src.html, EARLY_FONT in scripts/build-html.mjs, t/t.css and display.css. Event designs that name Rubik keep it. */
+      --face:'Space Grotesk';
       /* Motion: three times and two curves, the website's. What a rider or staff member touches is fast or base, what arrives
          is base or slow; --ease-out is for what arrives, --ease-std for what changes in place. "Reduce motion" sets all three
          times to nothing below, so a rule that names them needs no @media of its own. */
@@ -3620,9 +3620,6 @@
    off-screen card's 100px placeholder set the height of EVERY row - the cards opened at twice
    their size and collapsed under the rider's finger once the last one scrolled into view. */
 .chart-card{content-visibility:auto;contain-intrinsic-size:auto 240px;}
-/* The long staff lists: a row off the screen is not laid out or painted (pwa-app-4, 2026-12-25). Rows that are boxes only: a
-   table's rows (Bookings on a computer, birthdays, the data access list) cannot take it. A row in use is let out: it clips its own menu. */
-body.view-staff :is(#am-cust-rows .am-cust,.queue-mobile-view .q-card,.lg-row,#tab-ask .ask-a):not(:focus-within,:has([aria-expanded="true"])){content-visibility:auto;contain-intrinsic-size:auto 76px;}
     .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:var(--r-mark,3px);background:var(--orange);color:#1a1200;font-size:calc(10 * var(--fs-u,1px));font-weight:700;line-height:1;vertical-align:middle;}
 
     /* ── iPhone / iOS UI enhancements ─────────────────────────────────────── */
@@ -4122,15 +4119,15 @@ body.view-staff :is(#am-cust-rows .am-cust,.queue-mobile-view .q-card,.lg-row,#t
     body .landing-event-card:hover{transform:none;border-color:rgba(26,25,25,.25);box-shadow:var(--sh-sm,0 1px 3px rgba(26,25,25,.06));}
     /* Event-card titles: Space Grotesk has no italic — upright 700, uppercase stays */
     body .lec-title{font-style:normal;font-weight:700;letter-spacing:.4px;}
-    /* Arabic type rules: taller lines, no letter-spacing. Arabic is set in Rubik's Arabic; Urdu in
-       IBM Plex Sans Arabic, as Rubik lacks eight Urdu letters (soft redesign, 2026-11-07) */
+    /* Arabic type rules: taller lines, no letter-spacing. Arabic and Urdu are set in IBM Plex Sans Arabic, as on the main
+       website (--face draws no Arabic) */
     :is(html[lang="ar"],html[lang="ur"]) body{
       --font-body:var(--face),'IBM Plex Sans Arabic',sans-serif;
       --font-display:var(--face),'IBM Plex Sans Arabic',sans-serif;
       line-height:1.7;}
     html[lang="ur"] body{
-      --font-body:'IBM Plex Sans Arabic','Rubik',sans-serif;
-      --font-display:'IBM Plex Sans Arabic','Rubik',sans-serif;}
+      --font-body:'IBM Plex Sans Arabic',var(--face),sans-serif;
+      --font-display:'IBM Plex Sans Arabic',var(--face),sans-serif;}
     :is(html[lang="ar"],html[lang="ur"]) body .lec-title{letter-spacing:0;}
     /* Ticket + auth + modal surfaces ride the token remap; hairline them explicitly */
     body .ticket-card,body .auth-box,body .modal-box{
@@ -20331,7 +20328,7 @@ html:is(:lang(hi),:lang(ne),:lang(bn)) body :is(.btn-primary,.btn-secondary,.btn
 /* Urdu in Nastaliq (26 December 2026): what a rider reads - titles, sentences, lists - is set in the hanging hand Urdu
    is written in, with the taller lines its slant needs. Buttons, tabs, fields, chips, tables and the ticket's codes stay
    IBM Plex Sans Arabic, where a tall line would push the words out of their box; so do the staff pages. */
-html[lang="ur"] body:not(.view-staff){--font-ur:'Noto Nastaliq Urdu','IBM Plex Sans Arabic','Rubik',serif;}
+html[lang="ur"] body:not(.view-staff){--font-ur:'Noto Nastaliq Urdu','IBM Plex Sans Arabic',var(--face),serif;}
 html[lang="ur"] body:not(.view-staff) :is(#_x,*):is(h1,h2,h3,h4,p,.page-title,.form-title,.modal-title,.landing-main-title,.lec-title,.auth-title):not(:is(button,nav,table,.ticket-card,.toast) *){font-family:var(--font-ur);font-style:normal;}
 html[lang="ur"] body:not(.view-staff) :is(#_x,*):is(h1,h2,h3,h4,.page-title,.form-title,.modal-title,.landing-main-title,.lec-title,.auth-title):not(:is(button,nav,table,.ticket-card,.toast) *){line-height:1.95!important;overflow:visible;}
 html[lang="ur"] body:not(.view-staff) :is(#_x,*):is(p,.page-sub,.modal-sub,.auth-sub,.empty-state,.mm-waiver-text,.lec-about):not(:is(button,nav,table,.ticket-card,.toast) *){font-family:var(--font-ur);line-height:2.1;}

@@ -889,13 +889,13 @@ export const RIDER_PARTS = {
   place: { html: ['_plTicksHtml', '_ptRowHtml', '_brTkHtml', '_brgListHtml'], run: ['_plOpen', '_plKeep', '_saRead'], skin: ['pl-pop', 'pl-ticks'] }, // not an event: the place's pop-up behind Directions and Map, its photo and what is there; what to bring on the ticket and in Details, and the bike set aside read again (2026-12-27)
   riders: { html: ['_rdRowsHtml', '_rvHtml'], run: ['showBikes', '_rdTilesPaint', '_svrKeep'], skin: [] }, // not an event: the riders step's rows, bike tiles and names to tap, and the bikes side by side (2026-12-25); and the last step's card, add-ons, locker and note
   ride: { html: ['_rideLineHtml', '_rdTopHtml', '_nrHtml'], run: [], skin: ['rd-ln', 'rd-more', 'rd-in', 'nr-l'] }, // not an event: a ride's two lines and More on its dates, and a new Saturday route's own line (2026-12-27)
-  locked: { html: [], run: ['showCommMembersModal', '_lkMe', '_acbRun', '_tkGrow', '_mcPaint'], skin: ['lkr-box', 'tk-grow', 'tk-grow-el'] }, // not an event: a locked ride's pop-up, the newest badges on the Account card, Home's booking card growing into its ticket (2026-12-27), the member card's tile on the account page (2026-12-25)
+  locked: { html: [], run: ['showCommMembersModal', '_lkMe', '_acbRun', '_tkGrow', '_mcPaint', '_fbpOpen'], skin: ['lkr-box', 'tk-grow', 'tk-grow-el'] }, // not an event: a locked ride's pop-up, the newest badges on the Account card, Home's booking card growing into its ticket (2026-12-27), the member card's tile on the account page, and Add to Home Screen's pop-up (2026-12-25)
   signin: { html: [], run: ['_lwSay', '_suInit', '_suHave', '_suPhone', '_slOpen'], skin: [] }, // not an event: why a sign-in was refused, Create account's checks and draft, and a one-use sign-in link (2026-12-27)
   waits: { html: ['_wtTkHtml', '_wtHereHtml', '_wtNoneRow', '_wtRegHtml'], run: ['_wtPlaceOpen', '_wtAfterBook', '_wtAskRun'], skin: [] }, // not an event: waiting for a place - You have a place, I would also take, I'm here, No place opened (2026-12-25)
   attend: { html: [], run: ['_stcNo', '_stcOpen', '_comePick', 'showCancelReasonModal', 'showRescheduleModal', '_cxBack', '_newsOpen'], skin: [] }, // not an event: Can't come and Cancel (who of a party, move to another night), the choice after a yes, a cancel taken back, what changed on a ride (2026-12-25)
   arrive: { html: [], run: ['_harRow', '_mdGo'], skin: ['har-list', 'har-pop'] }, // not an event: Help when I arrive on Account > Riding, its ticks and the yes (2026-12-25)
   mates: { html: [], run: ['_rktOpen', '_rktPlan', '_gvpOpen', '_gvpLook', '_wvlOpen'], skin: ['mt-pop', 'gvp-card'] }, // not an event: a rider's own ticket link and the plan for the group (2026-12-27)
-  info: { html: [], run: ['showSessInfo', 'showEventInfo', '_infoPaint'], skin: [] }, // not an event: the Details and About pop-up with its facts and texts, fetched once Home or the booking page is quiet (_idleParts) (2026-12-25)
+  info: { html: [], run: ['showSessInfo', 'showEventInfo', '_infoPaint', 'showNutrition'], skin: [] }, // not an event: the Details and About pop-up with its facts and texts, and an add-on's nutrition label, fetched once Home or the booking page is quiet (_idleParts) (2026-12-25)
   badges: { html: [], run: ['_mrBadgeInfo'], shared: ['_mrBadgeInfo'], words: [/^bdg?[A-Z0-9]\w*A$/], skin: [] }, // not an event: a badge's pop-up, and what each badge means (key+'A', read by _bdgAbout), fetched the same way (2026-12-25)
   appfix: { html: [], run: ['_afxOpen'], skin: [] }, // not an event: an applicant's changes (/?appfix=, /?learnfix=), a page only a personal link opens (2026-12-25, 4 KB gzipped off every rider's page)
   wide: { html: [], run: ['_mr2Draw', '_mr2Pick', '_mr2Turn', '_mr2Phone'], skin: [] }, // not an event: Bookings on a computer, the list and the open ticket side by side (2026-12-25); _mr2On asks for it
@@ -1935,7 +1935,9 @@ export const SIZE_BUDGET_DEFAULT_KB = { customer: 416, staff: 1781, core: 468 };
 // (tests/build-checks.spec.ts holds it). `rider` counts what a rider's phone fetches besides the two halves: every rider part
 // (.js and .css), app.css and the hand-written rider modules (member-hub.js, rider-results.js ...), so bytes moved out of
 // app.js still count somewhere (2026-12-22: local 515.1 KB, and room for what CI reads over a local build: 524).
-SIZE_BUDGET_DEFAULT_KB.rider = 635;
+// 2026-12-25, the 156 enhancements: the nutrition label and the Add to Home Screen pop-up left app.js for the parts, and CI reads
+// this half about 2.5 KB over a local build: 635 -> 640.
+SIZE_BUDGET_DEFAULT_KB.rider = 640;
 export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB', rider: 'SIZE_BUDGET_RIDER_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */

@@ -837,8 +837,8 @@ be retired in favour of the website, so each fix is small and local. Spec: `test
   `tests/web26-cache.spec.ts`.
 - **Slow taps (pwa-app-2).** `_slw*`: on a tenth of riders' phones and half of the staff devices, taps slower than 200 ms leave one
   `error_log` line at most every 12 hours: the screen, the handler's name, the device's size. Never a person.
-- **Long work in turns (pwa-app-7), long lists (pwa-app-4).** `_sliced` builds the year of bookings in turns (`_yield`); the staff
-  lists drawn as boxes take `content-visibility:auto` (styles.css). A table's rows cannot.
+- **Long work in turns (pwa-app-7).** `_sliced` builds the year of bookings in turns (`_yield`). The staff lists must not take
+  `content-visibility:auto` (pwa-app-4): it crashed the Accounts page in Chromium and left check boxes that would not tick.
 - **Background Sync (pwa-app-8).** `_bsync` keeps a copy of the signed-in rider's waiting bookings in IndexedDB (`mm-bsync`) and
   registers `mm-outbox`; the worker's `sync` asks an open page to send (message `outbox-sync`, answered at once) and with none
   open sends the copy itself, one `customer_create_booking` per party. The copy holds the sign-in, so `clearSession` deletes it.
