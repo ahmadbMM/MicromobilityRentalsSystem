@@ -12249,7 +12249,7 @@ function _cpkKind(sel){
   for(let i=0;i<4&&i<n;i++)if(o[i].value==='Saudi Arabia')return'nat';
   return'';
 }
-function _cpkNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g,'').toLowerCase().replace(/\u0629/g,'\u0647').replace(/\u0649/g,'\u064A').replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();}
+function _cpkNorm(s){return _dkXF(s).replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();}
 function _cpkRows(sel,kind){
   if(kind==='cc')return _ccNamedRows().map(([v,n,en])=>({v,n,k:_cpkNorm(n+' '+en)}));
   // The select's own blank choice ("Select country", "All") leads the list while nothing is typed, so a tap can put it back.
