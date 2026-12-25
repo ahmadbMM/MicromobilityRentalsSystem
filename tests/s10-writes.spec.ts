@@ -116,6 +116,34 @@ test('a payment another desk took is not shown as card, and Undo leaves it (full
   expect(back('r2')).toMatchObject({ paid: false, pay_method: null });
 });
 
+test('a bulk return paid in cash says so only to a database that takes it (full review 2026-12-22, app53-3)', async ({ page }) => {
+  // one before 20261225200000 stores 'card' whatever a row says: the cash riders go one by one until an answer carries 'how'
+  const rows = [1, 2, 3, 4].map((n) => row('r' + n, n, 'active', n > 2 ? {} : { paid: true }));
+  await desk(page, { queue_entries: rows });
+  let how = false;
+  await page.route(/rest\/v1\/rpc\/staff_bulk_return/, (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    const p = (route.request().postDataJSON() as { p_rows: Row[] }).p_rows;
+    p.forEach((x) => { rows.find((r) => r.id === x.id)!.status = 'done'; });
+    return json(route, p.map((x) => ({ id: x.id, ok: true, r: { ok: true, noop: false, bikes_freed: 0, ...(how ? { how: x.paid ? x.how || 'card' : null } : {}) } })));
+  });
+  const many = calls(page, /rpc\/staff_bulk_return/), one = calls(page, /rpc\/staff_return(\?|$)/), pats = calls(page, /rest\/v1\/queue_entries/, 'PATCH');
+  const go = (ids: string[], paid: boolean) => page.evaluate(`_bulkReturnRun(${JSON.stringify(ids.map((id) => ({ id, cond: 'ok', notes: null, paid, how: paid ? 'cash' : null })))})`);
+  await go(['r1', 'r2'], false);                                              // an old answer: nothing learned
+  expect(many.length).toBe(1);
+  await go(['r3', 'r4'], true);
+  expect(many.length).toBe(1);
+  expect(one.map((c) => (c.body as Row).p_booking_id).sort()).toEqual(['r3', 'r4']);
+  expect(pats.filter((p) => (p.body as Row).pay_method === 'cash').length).toBe(2);
+  how = true;
+  const back = () => page.evaluate(`['r1','r2','r3','r4'].forEach(id=>Object.assign(_qGet(id),{status:'active',paid:id<'r3',pay_method:null}))`);
+  await back(); await go(['r1', 'r2'], false);                                // the new one's answer carries 'how'
+  await back(); await go(['r3', 'r4'], true);
+  expect(many.length).toBe(3);
+  expect((many[2].body as { p_rows: Row[] }).p_rows.map((r) => r.how)).toEqual(['cash', 'cash']);
+  expect(one.length).toBe(2);                                                 // none went the single way any more
+});
+
 test('a rider marked paid on an incidental 0 is asked the fare and returns the single way, with it (bug hunt 2026-11-18)', async ({ page }) => {
   // staff_bulk_return writes paid alone: a price-0 booking marked paid there read as on the house (or was refused
   // MANAGER_REQUIRED), and the dialog never asked a price-0 rider without add-ons to pay at all

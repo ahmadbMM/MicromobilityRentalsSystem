@@ -45,9 +45,10 @@ export async function onRequestPost(context) {
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad body' }, 400); }
   // The database's own notifications (push_outbox, rentals 20261108180000: a referral's free ride and its last week),
   // asked for by its pg_cron job. No token: a caller can only make what is already queued go out sooner. With
-  // PUSH_DRAIN_KEY among the Pages variables, a drain must carry it in x-drain-key (the database's _push_drain_call sends
-  // it), so a stranger cannot spend this function's requests and the database's reads by asking in a loop (full review
-  // 2026-12-22); without the variable it is as before.
+  // PUSH_DRAIN_KEY among the Pages variables, a drain must carry it in x-drain-key, so a stranger cannot spend this
+  // function's requests and the database's reads by asking in a loop (full review 2026-12-22); without the variable it is
+  // as before. The database's _push_drain_call sends the value site_keys holds under 'push-drain' (20261225200000), and no
+  // header while there is none: store it there first, then set the variable to that same value.
   if (body && body.drain === true) {
     if (env.PUSH_DRAIN_KEY && !sameText(request.headers.get('x-drain-key') || '', String(env.PUSH_DRAIN_KEY))) return json({ ok: false, error: 'forbidden' }, 403);
     return drain(request, env, PUB, PRIV, SERVICE);

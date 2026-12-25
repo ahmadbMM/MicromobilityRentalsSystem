@@ -476,7 +476,8 @@ async function _artBytes(b64) {
 //
 // rider_lookup's lock is keyed on the caller's address, and here the caller is this function: every rider shares
 // it. A few misses from one address are turned away here first, so one visitor guessing numbers through this door
-// spends this isolate's patience before the database's.
+// spends this isolate's patience before the database's. Since 20261225200000 a right number and mobile is answered
+// while that shared lock is on; only a miss is told to wait.
 const PM_MISS_MAX = 10, PM_MISS_WINDOW_MS = 10 * 60000;
 const _pmMisses = new Map();
 function _pmMissCount(ip, add) {
@@ -500,10 +501,14 @@ async function petrominPass(request, q, env, passTypeId, teamId) {
   if (!ANON) return json({ ok: false, error: "no anon key" }, 500);
   const ip = request.headers.get("cf-connecting-ip") || "?";
   if (_pmMissCount(ip) >= PM_MISS_MAX) return json({ ok: false, error: "rate limited" }, 429);
-  // The caller's own address, named as storeOrderPass names it (x-mm-visitor-ip), so the database can meter each visitor
-  // instead of this function's one shared address (full review 2026-12-22).
+  // The caller's own address, named as storeOrderPass names it (x-mm-visitor-ip). The database believes it only beside a
+  // key it knows (site_keys, 20261225110000): with MM_SITE_KEY among the Pages secrets each visitor is metered on their own,
+  // without it all of them on this function's one shared address, as before (full review 2026-12-22, wallet1-1).
   const head = { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" };
-  if (/^[0-9A-Fa-f:.]{2,45}$/.test(ip)) head["x-mm-visitor-ip"] = ip;
+  if (/^[0-9A-Fa-f:.]{2,45}$/.test(ip)) {
+    head["x-mm-visitor-ip"] = ip;
+    if (env.MM_SITE_KEY) head["x-mm-site-key"] = env.MM_SITE_KEY;
+  }
   let r;
   try {
     // A Petromin invitee's I- number (micromobility.sa/petromin-invite, 2026-11-12) is a booking, read by petromin_invite_lookup.

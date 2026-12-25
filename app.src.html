@@ -3674,7 +3674,7 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['sat_ride_dates','staff_team_pii_min','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks',
+const _READ_RPC=new Set(['sat_ride_dates','_till_expected','staff_team_pii_min','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks',
   // 2026-12-11, each STABLE in the database (it cannot save): the rider's page reads that went out as saves, past the lane
   'customer_wallet','customer_updates_unread','customer_lockers','customer_locker_offer','customer_care_mine','volunteer_me','learn_ladder','circuit_mine','customer_my_badge_requests','saturday_link_only','survey_public','xp_kind_ratings','public_rider_score','distance_board','rider_read_batch',
   'customer_shirt','staff_shirt_sizes', // the T-shirt size (20261218160000), both STABLE
@@ -72249,10 +72249,12 @@ async function _bulkReturnRun(plan){
   // A rider marked paid whose booking is an incidental 0 goes the single way (staff_return, then the payment WITH the fare,
   // _returnWrite): staff_bulk_return writes paid alone, so the row read as on the house, or the return was refused
   // MANAGER_REQUIRED (bug hunt 2026-11-18).
-  // So does one paid another way than by card (app53-3): staff_bulk_return writes 'card', the single way writes the method.
-  const _fare0=p=>{const e=_qGet(p.id);return !!(p.paid&&e&&(_retFare(e).price!==e.price||(p.how&&p.how!=='card')));};
+  // So does one paid another way than by card (app53-3) until this database has shown it takes the method: one before
+  // 20261225200000 writes 'card' whatever the row says. Each answer of the one that takes it carries 'how' (S._brHow).
+  const _fare0=p=>{const e=_qGet(p.id);return !!(p.paid&&e&&(_retFare(e).price!==e.price||(p.how&&p.how!=='card'&&!S._brHow)));};
   const ops=new Map(plan.map(p=>[p.id,_opId()])),live=plan.filter(p=>!_isOffline()&&!_dqHas(p.id)&&_qGet(p.id)&&!_fare0(p));
-  const pre=live.length>1?await _bwMany('staff_bulk_return',{p_rows:live.map(p=>({id:p.id,cond:p.cond||'ok',notes:p.notes||null,op:ops.get(p.id),paid:!!p.paid,mins:_retMins(_qGet(p.id))}))},live.map(p=>p.id)):null;
+  const pre=live.length>1?await _bwMany('staff_bulk_return',{p_rows:live.map(p=>({id:p.id,cond:p.cond||'ok',notes:p.notes||null,op:ops.get(p.id),paid:!!p.paid,mins:_retMins(_qGet(p.id)),...(S._brHow&&p.paid&&p.how?{how:p.how}:{})}))},live.map(p=>p.id)):null;
+  if(pre)pre.forEach(a=>{const d=a&&a.data;if(d&&typeof d==='object'&&'how' in d)S._brHow=true;});
   const res=await _saveLane(plan,p=>_returnWrite(p.id,p.paid,p.cond,p.notes,null,{prev:was.get(p.id)||undefined,pre:pre&&pre.get(String(p.id)),op:ops.get(p.id),...(p.paid&&p.how?{how:p.how}:{})}).then(w=>({p,w})));
   _rowPending(plan.map(p=>p.id),false);
   res.forEach(x=>{if(x.w.ok||x.w.handled)return;const e=_qGet(x.p.id),w=was.get(x.p.id);if(e&&w)Object.assign(e,w);});
@@ -93887,9 +93889,24 @@ async function _tillPriorRead(c,row){
   return{cash:r2(L.reduce((n,x)=>n+(Number(x.expected_cash)||0)-(Number(x.float)||0),0)),card:r2(L.reduce((n,x)=>n+(Number(x.card_expected)||0),0)),n:L.length,
     to:Math.max(-Infinity,...L.map(x=>Date.parse(x.closed_at)).filter(n=>Number.isFinite(n)&&!(row.closed_at&&n>Date.parse(row.closed_at))))};
 }
+// The shop's till as the database works it out (full review 2026-12-22, app67-7): one left open past midnight takes the
+// sales after midnight too, until it closes, and the next one leaves them out. The page shows the database's own figure and
+// asks the count and the close for the same one (night / p_night), so what is shown is what is stored. A database before
+// 20261225200000, or a read that failed: the day's takings as before, on both sides (T.srv null).
+async function _tillSrvRead(T){
+  let srv=null;
+  if(T.c.shop&&T.row&&T.row.id&&!S._tillSrvOff){
+    let r;try{r=await sb.rpc('_till_expected',{p_id:T.row.id,p_night:true});}catch(e){r={error:e};}
+    if(r&&r.error&&_rpcAbsent(r.error))S._tillSrvOff=true;
+    const x=r&&!r.error?(Array.isArray(r.data)?r.data[0]:r.data):null;
+    if(x&&x.cash!=null&&isFinite(x.cash))srv={cash:Number(x.cash),card:Number(x.card)||0};
+  }
+  T.srv=srv;
+}
 // This till's takings: the day's, less what the tills closed before it already counted (T.prior, _tillPriorRead).
 function _tillNet(T){
   const take=_tillTake(T.c),p=T.prior;
+  if(T.srv&&T.row)return{...take,cash:Math.round((T.srv.cash-(Number(T.row.float)||0))*100)/100,card:T.srv.card,dep:0,unk:0}; // the shop's, net of the earlier ones already
   if(p&&p.n){take.cash=Math.round((take.cash-p.cash)*100)/100;take.card=Math.round((take.card-p.card)*100)/100;}
   return take;
 }
@@ -93916,6 +93933,7 @@ async function recordDrawerCount(sid){
   if(gone())return;
   if(T.row){const p=await _tillPriorRead(T.c,T.row);if(gone())return;if(p.error){T.err=_errMessage(p.error);_tillDraw();return;}T.prior=p;} // never a count against the whole day's takings
   await _cwLoad(true);
+  await _tillSrvRead(T);
   if(gone())return; // closed, or another till opened, while the counts were read
   _tillDraw();
 }
@@ -93984,6 +94002,7 @@ async function _tillOpenGo(){
   // A till opened after another of the day was closed: that one's takings are not in this drawer (app43-1)
   const p=await _tillPriorRead(T.c,T.row);if(S._till!==T)return;
   if(p.error)T.err=_errMessage(p.error);else T.prior=p;
+  await _tillSrvRead(T);if(S._till!==T)return;
   _tillDraw();
 }
 async function _tillCountGo(){
@@ -93992,9 +94011,10 @@ async function _tillCountGo(){
   const note=(document.getElementById('mny-till-notes')||{}).value||'';
   T.busy=true;
   try{await _cwLoad(true);}catch(_){} // another desk's wallet money is in this drawer too, as at the close (bug hunt 2026-11-18, app47-3)
+  await _tillSrvRead(T);
   if(S._till!==T||!T.row){T.busy=false;return;}
   const _tk=_tillNet(T),exp=Math.round(((Number(T.row.float)||0)+_tk.cash+(_tk.dep||0))*100)/100;
-  const r=await sb.from('till_counts').insert({till_id:T.row.id,counted_cash:cash,expected_cash:exp,counted_by_name:(_opName()||'').slice(0,60)||null,note:String(note).slice(0,300)}).select('id,at,counted_by_name,counted_cash,expected_cash,note');
+  const r=await sb.from('till_counts').insert({till_id:T.row.id,counted_cash:cash,expected_cash:exp,counted_by_name:(_opName()||'').slice(0,60)||null,note:String(note).slice(0,300),...(T.srv?{night:true}:{})}).select('id,at,counted_by_name,counted_cash,expected_cash,note');
   T.busy=false;
   if(_writeErr(r,'till count')){_tillDraw();return;}
   T.counts.push((r.data||[])[0]||{at:new Date().toISOString(),counted_by_name:_opName(),counted_cash:cash,expected_cash:exp,note});
@@ -94014,12 +94034,13 @@ async function _tillCloseGo(){
   const notes=String((document.getElementById('mny-till-notes')||{}).value||'').slice(0,500);
   T.busy=true;
   try{await _cwLoad(true);}catch(_){} // another desk's wallet money is in this drawer too
+  await _tillSrvRead(T);
   if(S._till!==T||!T.row){T.busy=false;return;}
   const take=_tillNet(T),exp=Math.round(((Number(T.row.float)||0)+take.cash+(take.dep||0))*100)/100;
   const patch={closed_at:new Date().toISOString(),closed_by_name:(_opName()||'').slice(0,60)||null,expected_cash:exp,counted_cash:cash,card_expected:take.card,card_terminal_total:card===undefined?null:card,notes};
   // Closed by the database, which works out the expected cash and card itself (bug hunt 2026-11-18, sql14-2: till_close): the
   // cashier being checked no longer sends the figure they are checked against. Where it is missing, the update as before.
-  let r;try{r=await sb.rpc('till_close',{p_id:T.row.id,p_counted:cash,p_card:patch.card_terminal_total,p_notes:notes,p_by_name:patch.closed_by_name});}catch(e){r={error:e};}
+  let r;try{r=await sb.rpc('till_close',{p_id:T.row.id,p_counted:cash,p_card:patch.card_terminal_total,p_notes:notes,p_by_name:patch.closed_by_name,...(T.srv?{p_night:true}:{})});}catch(e){r={error:e};}
   if(r.error&&_rpcAbsent(r.error))r=await sb.from('till_sessions').update(patch).eq('id',T.row.id).is('closed_at',null).select('*');
   else if(!r.error)r={data:r.data&&r.data.ok&&r.data.row?[r.data.row]:[],error:null}; // {ok:false, reason:'CLOSED'}: closed already
   T.busy=false;
@@ -94105,11 +94126,21 @@ async function _tillZ(id){
   if(row.closed_at&&row.expected_cash!=null){take.cash=Math.round(((Number(row.expected_cash)||0)-(Number(row.float)||0)-(take.dep||0))*100)/100;if(row.card_expected!=null)take.card=Number(row.card_expected)||0;}
   const _zp=await _tillPriorRead(c,row);
   if(!(row.closed_at&&row.expected_cash!=null)){const p=_zp;if(!p.error&&p.n){take.cash=Math.round((take.cash-p.cash)*100)/100;take.card=Math.round((take.card-p.card)*100)/100;}} // an open till: the tills of its day closed before it are not in its drawer (app43-1)
+  const _zT={c,row,srv:null};if(!row.closed_at)await _tillSrvRead(_zT);if(_zT.srv)Object.assign(take,_tillNet(_zT)); // an open shop till: the database's figure, as the till's own page shows it (app67-7)
   // The lines below are this till's, as its tiles are (full review 2026-12-22, app67-9): a cashier sale made before the day's
   // earlier till closed, or after this one did, is on another till's paper. From that close, not from this till's opening (full
   // review 2026-12-25, app-14#2): a sale rung up between the two is in this till's cash. Add-ons on bookings carry no time.
-  const _zAt=new Map((S.cashSales||[]).map(r=>[r.id,r.created_at])),_zLo=_zp.error?-Infinity:_zp.to,_zHi=row.closed_at?Date.parse(row.closed_at):Infinity;
-  const lines=(c.shop?_shopLines(c.day):_cashLinesOf(allSessions().filter(s=>(s.session_date||s.id)===c.day).map(s=>s.id))).filter(l=>{if(l.src!=='sale')return true;const at=Date.parse(_zAt.get(l.id)||'');return !Number.isFinite(at)||(at>_zLo&&!(at>_zHi));});
+  const _zAt=new Map((S.cashSales||[]).map(r=>[r.id,r.created_at])),_zHi=row.closed_at?Date.parse(row.closed_at):Infinity;
+  let _zLo=_zp.error?-Infinity:_zp.to;
+  // A shop till that took the sales after midnight lists them too (app67-7), and the next day's leaves them out: it starts where
+  // that one closed, or where it opened itself when that one was still open (_till_expected's v_from).
+  if(c.shop&&'night' in row)try{
+    const r=await sb.from('till_sessions').select('closed_at').is('session_id',null).eq('night',true).lt('day',c.day).gt('closed_at',c.day+'T00:00:00+03:00').order('closed_at',{ascending:false}).limit(1);
+    const n=!r.error&&r.data&&r.data[0]?Math.min(Date.parse(r.data[0].closed_at),Date.parse(row.opened_at)||Infinity):NaN;if(n>_zLo)_zLo=n;
+  }catch(_){}
+  const _zEnd=c.shop?(row.night&&row.closed_at?_ksaDay(row.closed_at):_zT.srv?todayStr():''):'',_zDays=[c.day];
+  while(_zDays[_zDays.length-1]<_zEnd&&_zDays.length<31)_zDays.push(_ksaYmd(Date.parse(_zDays[_zDays.length-1]+'T12:00:00+03:00')+864e5));
+  const lines=(c.shop?_zDays.flatMap(d=>_shopLines(d)):_cashLinesOf(allSessions().filter(s=>(s.session_date||s.id)===c.day).map(s=>s.id))).filter(l=>{if(l.src!=='sale')return true;const at=Date.parse(_zAt.get(l.id)||'');return !Number.isFinite(at)||(at>_zLo&&!(at>_zHi));});
   const tot=_salesTotals(lines);
   const tile=(n,l,dark)=>`<div class="total-item${dark?' dark':''}"><span class="total-num">${n}</span><span class="total-lbl">${l}</span></div>`;
   const vr=row.counted_cash!=null?Math.round(((Number(row.counted_cash)||0)-(Number(row.expected_cash)||0))*100)/100:null;
@@ -97235,10 +97266,12 @@ async function _mgLoad(){
 }
 async function _mgUndoWrite(id){
   // The approval goes with it (p_op / p_approval, as the merge's); a database whose function does not take them yet is
-  // called as before (full review 2026-12-22, app69-1).
-  let r;try{r=await sb.rpc('staff_unmerge_customers',{p_id:id,..._pinArgs()});}catch(e){r={error:e};}
+  // called as before (full review 2026-12-22, app69-1). Refused PIN_REQUIRED (a PIN set on another device, an approval that
+  // lapsed): asked once more, as the merge.
+  let r=await _gatedRpc(t('mgUndoBtn'),a=>sb.rpc('staff_unmerge_customers',{p_id:id,...a}));
+  if(r===null)return false;
   if(r&&r.error&&_rpcAbsent(r.error)){try{r=await sb.rpc('staff_unmerge_customers',{p_id:id});}catch(e){r={error:e};}}
-  if(r&&r.error){const m=String(r.error.message||'');toast(/TOO_LATE/.test(m)?t('mgTooLate'):_rpcAbsent(r.error)?t('dbPending'):_rpcMessage(r.error),'error');return false;}
+  if(r&&r.error){const m=String(r.error.message||'');toast(/TOO_LATE/.test(m)?t('mgTooLate'):_rpcAbsent(r.error)?t('dbPending'):(r.error.said||_rpcMessage(r.error)),'error');return false;}
   const nm=r&&r.data&&r.data.drop_name;
   toast(t('mgUndone').replace('{0}',nm||''));
   logAction(t('mgUndone').replace('{0}',nm||''));

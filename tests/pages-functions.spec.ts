@@ -757,6 +757,11 @@ test.describe('the Apple Wallet pass', () => {
       body: JSON.stringify({ petromin: { bookingNo: 'P-1', phone: '0500000001' } }) }), env });
     expect(res.status).toBe(404);
     expect(heads[0].get('x-mm-visitor-ip')).toBe('203.0.113.7');
+    expect(heads[0].get('x-mm-site-key')).toBeNull(); // no secret set: nothing more is sent
+    await post({ request: new Request('https://site.test/api/wallet-pass', { method: 'POST', headers: { 'cf-connecting-ip': '203.0.113.8' },
+      body: JSON.stringify({ petromin: { bookingNo: 'P-1', phone: '0500000001' } }) }), env: { ...env, MM_SITE_KEY: 'k'.repeat(32) } });
+    expect(heads[1].get('x-mm-visitor-ip')).toBe('203.0.113.8');
+    expect(heads[1].get('x-mm-site-key')).toBe('k'.repeat(32)); // the key the database believes the address beside
   });
 
   test('a signing failure tells the rider nothing about the certificate', async () => {

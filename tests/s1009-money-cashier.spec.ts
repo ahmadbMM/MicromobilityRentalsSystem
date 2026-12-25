@@ -129,6 +129,45 @@ test.describe('@staff:sales money controls at the desk', () => {
     expect(logged).toEqual(expect.arrayContaining(['till_open', 'till_count', 'till_close']));
   });
 
+  // A shop till left open past midnight (full review 2026-12-22, app67-7): the database counts the sales after midnight for a
+  // page that asks (20261225200000); the page shows that very figure and asks the count and the close for it.
+  const shopTill = () => { const y = new Date(Date.now() + 3 * 36e5 - 864e5).toISOString().slice(0, 10); return { id: '00000000-0000-4000-8000-0000000000a1', day: y, session_id: null, float: 100, opened_at: `${y}T15:00:00Z`, opened_by_name: 'Spec Staff', closed_at: null }; };
+  const shopBoot = async (page: Page, extra: Record<string, unknown>) => {
+    const T = shopTill();
+    const old = { ...sale, id: 'shop1', receipt_id: 'shop1', session_id: null, qty: 1, price: 10, created_at: `${T.day}T16:00:00Z` };
+    await boot(page, { till_sessions: [T], till_counts: [], cashier_sales: [old], 'rpc:till_close': { ok: true, row: { ...T, closed_at: new Date().toISOString(), expected_cash: 150, counted_cash: 150, card_expected: 0 } }, ...extra });
+    const calls = rpcs(page), tc = posts(page, 'till_counts');
+    await page.evaluate(`setStaffTab('cashier');S._ctSession=SHOP_CTX;renderCashier();recordDrawerCount(SHOP_CTX)`);
+    return { calls, tc, dlg: page.getByRole('dialog', { name: /^Till/ }) };
+  };
+  test('a shop till past midnight shows, counts and closes on the database\'s figure', async ({ page }) => {
+    const { calls, tc, dlg } = await shopBoot(page, { 'rpc:_till_expected': [{ cash: 150, card: 0 }] });
+    await expect(dlg).toContainText('SAR 150');
+    expect(calls.find((c) => c.name === '_till_expected')!.body).toEqual({ p_id: shopTill().id, p_night: true });
+    await dlg.locator('#mny-till-cash').fill('150');
+    await dlg.getByRole('button', { name: 'Count the drawer' }).click();
+    await expect.poll(() => tc.length).toBe(1);
+    expect(one(tc[0].body)).toMatchObject({ expected_cash: 150, night: true });
+    await dlg.locator('#mny-till-cash').fill('150');
+    await dlg.getByRole('button', { name: 'Close till' }).click();
+    await expect.poll(() => calls.filter((c) => c.name === 'till_close').length).toBe(1);
+    expect(calls.find((c) => c.name === 'till_close')!.body).toMatchObject({ p_counted: 150, p_night: true });
+  });
+  test('...and on a database that does not count it, the day\'s takings as before on both sides', async ({ page }) => {
+    await page.route(/rpc\/_till_expected/, (r) => r.fulfill({ status: 404, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public._till_expected(p_id, p_night) in the schema cache' }) }));
+    const { calls, tc, dlg } = await shopBoot(page, {});
+    await expect(dlg).toContainText('SAR 110');
+    await dlg.locator('#mny-till-cash').fill('110');
+    await dlg.getByRole('button', { name: 'Count the drawer' }).click();
+    await expect.poll(() => tc.length).toBe(1);
+    expect(one(tc[0].body)).toMatchObject({ expected_cash: 110 });
+    expect(one(tc[0].body)).not.toHaveProperty('night');
+    await dlg.locator('#mny-till-cash').fill('110');
+    await dlg.getByRole('button', { name: 'Close till' }).click();
+    await expect.poll(() => calls.filter((c) => c.name === 'till_close').length).toBe(1);
+    expect(calls.find((c) => c.name === 'till_close')!.body).not.toHaveProperty('p_night');
+  });
+
   // The close on the server (bug hunt 2026-11-18, sql14-2; till_close, 20261119000700): the cashier sends what they counted, the
   // database works out what the drawer is checked against, and the summary and the log read its figure.
   test('the money views\' From and To stay as typed: a range moved forward is read as typed, a backwards one in order (full review 2026-12-25, lens-tests#1)', async ({ page }) => {
