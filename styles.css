@@ -7505,6 +7505,11 @@ body .vendor-dlg textarea.vendor-pw-msg{width:100%;min-height:170px;box-sizing:b
 .vendor-fb-wait{font-size:var(--sf-fs-sm);color:var(--muted);margin:0 0 10px}
 .vendor-fb-turn{margin-top:6px;font-size:var(--sf-fs-sm);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .vendor-fb-turn .vendor-lbl{margin:0}
+.vendor-fb-q{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:var(--sf-fs-sm)}
+.vendor-fb-q .vendor-lbl{margin:0}
+.vendor-warn{margin-top:6px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--orange)}
+.vendor-re{margin-top:10px}
+.vendor-re button{margin-top:6px;width:auto}
 .vendor-fb-at{margin-top:8px}
 .vendor-bline .vendor-stars{margin-inline-start:auto}
 .vendor-fb>.ca-head{display:flex;align-items:flex-start;gap:10px}
