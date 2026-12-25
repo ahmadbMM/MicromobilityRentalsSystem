@@ -27,7 +27,7 @@ create temp table _w26b_before on commit drop as
   select p.oid, p.proname as fn, p.proowner, p.prosecdef, p.provolatile, coalesce(p.proconfig, '{}')::text as cfg, coalesce(p.proacl::text, '') as acl
     from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('staff_set_biz', '_pii_min_rpcs');
 
-create function pg_temp._swap(p_fn text, p_old text, p_new text) returns void language plpgsql as $f$
+create or replace function pg_temp._swap(p_fn text, p_old text, p_new text) returns void language plpgsql as $f$
 declare d text; n int;
 begin
   d := pg_get_functiondef(p_fn::regprocedure);

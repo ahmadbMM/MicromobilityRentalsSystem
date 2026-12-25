@@ -33,7 +33,7 @@ create temp table _w26_before on commit drop as
                        'staff_market_listings', 'staff_market_sellers');
 
 -- One piece of a function's text for another: the old one must stand there exactly once; the new one there already = done.
-create function pg_temp._swap(p_fn text, p_old text, p_new text) returns void language plpgsql as $f$
+create or replace function pg_temp._swap(p_fn text, p_old text, p_new text) returns void language plpgsql as $f$
 declare d text; n int;
 begin
   d := pg_get_functiondef(p_fn::regprocedure);
