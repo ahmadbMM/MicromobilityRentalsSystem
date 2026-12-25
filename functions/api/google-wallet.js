@@ -50,6 +50,18 @@ const WORDS = {
   role: ["Role", "الصفة", "کردار", "भूमिका", "ভূমিকা", "भूमिका", "Tungkulin", "Rôle", "Rol", "Função", "Peranan"],
   Donor: ["Donor", "متبرع", "عطیہ دہندہ", "दाता", "দাতা", "दाता", "Donor", "Donneur", "Donante", "Doador", "Penderma"],
   Visitor: ["Visitor", "زائر", "مہمان", "आगंतुक", "দর্শনার্থী", "आगन्तुक", "Bisita", "Visiteur", "Visitante", "Visitante", "Pelawat"],
+  // the Victory Lap's races and divisions (the app's words, 2026-12-25)
+  "vlRace_ws": ["Women’s Singles", "فردي السيدات", "خواتین سنگلز", "महिला सिंगल्स", "নারী সিঙ্গেলস", "महिला सिंगल्स", "Babae, Isahan", "Simple femmes", "Individual femenino", "Individual feminino", "Perseorangan wanita"],
+  "vlRace_ms": ["Men’s Singles", "فردي الرجال", "مردوں کے سنگلز", "पुरुष सिंगल्स", "পুরুষ সিঙ্গেলস", "पुरुष सिंगल्स", "Lalaki, Isahan", "Simple hommes", "Individual masculino", "Individual masculino", "Perseorangan lelaki"],
+  "vlRace_wd": ["Women’s Doubles", "زوجي السيدات", "خواتین ڈبلز", "महिला डबल्स", "নারী ডাবলস", "महिला डबल्स", "Babae, Dalawahan", "Double femmes", "Dobles femenino", "Duplas femininas", "Beregu wanita"],
+  "vlRace_md": ["Men’s Doubles", "زوجي الرجال", "مردوں کے ڈبلز", "पुरुष डबल्स", "পুরুষ ডাবলস", "पुरुष डबल्स", "Lalaki, Dalawahan", "Double hommes", "Dobles masculino", "Duplas masculinas", "Beregu lelaki"],
+  "vlRace_xd": ["Mixed Doubles", "زوجي مختلط", "مکسڈ ڈبلز", "मिक्स्ड डबल्स", "মিক্সড ডাবলস", "मिश्रित डबल्स", "Halo, Dalawahan", "Double mixte", "Dobles mixto", "Duplas mistas", "Beregu campuran"],
+  "vlDiv_so": ["Sprint Open", "سبرنت مفتوح", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open"],
+  "vlDiv_se": ["Sprint Elite", "سبرنت النخبة", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite"],
+  "vlDiv_op": ["Open", "مفتوح", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open"],
+  "vlDiv_el": ["Elite", "النخبة", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite"],
+  "vlTeamCode": ["Team code", "رمز الفريق", "ٹیم کوڈ", "टीम कोड", "টিম কোড", "टोली कोड", "Code ng koponan", "Code d’équipe", "Código de equipo", "Código da equipe", "Kod pasukan"],
+  race: ["Race", "السباق", "ریس", "रेस", "রেস", "प्रतियोगिता", "Karera", "Épreuve", "Prueba", "Prova", "Perlumbaan"],
   bike: ["Bike", "الدراجة", "سائیکل", "साइकिल", "সাইকেল", "साइकल", "Bisikleta", "Vélo", "Bici", "Bicicleta", "Basikal"],
   route: ["Route", "المسار", "راستہ", "रूट", "রুট", "रुट", "Ruta", "Parcours", "Ruta", "Percurso", "Laluan"],
   Locker: ["Locker", "الخزانة", "لاکر", "लॉकर", "লকার", "लकर", "Locker", "Casier", "Taquilla", "Armário", "Loker"],
@@ -247,6 +259,10 @@ function passPayload(env, b, group, sess, approvalRide, origin, lockers = [], la
   if (satNums) modules.push(text("num", group.length > 1 ? "nums" : "num", satNums));
   if (riders) modules.push(text("riders", group.length > 1 ? many : one, riders));
   if (kind === "blood") modules.push(text("role", "role", (l) => word(l, b.blood_role === "visitor" ? "Visitor" : "Donor"))); // donor or visitor (20261105140000)
+  // The Victory Lap: the athlete's race and division, and the team's code (2026-12-25)
+  const vl = kind === "vlap" && b.vl && typeof b.vl === "object" ? b.vl : null;
+  if (vl && WORDS["vlRace_" + vl.race]) modules.push(text("race", "race", (l) => [word(l, "vlRace_" + vl.race), WORDS["vlDiv_" + vl.div] ? word(l, "vlDiv_" + vl.div) : ""].filter(Boolean).join(" \u00b7 ")));
+  if (vl && ["wd", "md", "xd"].includes(vl.race) && vl.team) modules.push(text("team", "vlTeamCode", clean(vl.team, 20)));
   if (bikes) modules.push(text("bikes", "bike", bikes));
   if (lockers.length) modules.push(text("lockers", lockers.length > 1 ? "Lockers" : "Locker", (l) => lockers.map((x) => _lockerLine(x, l)).join("\n")));
   // the place: a point or link staff gave, the place staff named, else the kind's own; directions only where they are known

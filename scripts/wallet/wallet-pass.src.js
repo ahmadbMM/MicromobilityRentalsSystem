@@ -313,6 +313,10 @@ function _bookingPass(b, cfg, lang) {
   // reporting time, and it is printed on the 12-hour clock like every other time (it printed "06:30").
   const triRace = ride === "ktri" ? KTRI_RACES[b.tri_race] || null : null;
   const triStart = triRace ? hm(_pmMin(triRace[1])) : "";
+  // The Victory Lap (2026-12-25): the athlete's race and division (queue_entries.vl) on the front, the team's code on the back.
+  const vl = ride === "vlap" && b.vl && typeof b.vl === "object" ? b.vl : null;
+  const vlRace = vl && VL_RACES[vl.race] ? [VL_RACES[vl.race], VL_DIVS[vl.div]].filter(Boolean).map((x) => T(x)).join(" \u00b7 ") : "";
+  const vlTeam = vl && ["wd", "md", "xd"].includes(vl.race) && vl.team ? String(vl.team).slice(0, 20) : "";
   // The number leads: it is what the desk asks for. QUEUE is the bike desk's word; a session with no bike has a booking
   // number, a run a runner's, a race an athlete's.
   const numLabel = isBlood ? (bloodVis ? "VISITOR NO." : "DONOR NO.") : hideNum ? _whatLabel(ride) : satNum ? (single ? "BOOKING NO." : "BOOKING NUMBERS")
@@ -336,6 +340,7 @@ function _bookingPass(b, cfg, lang) {
   if (!bikeRide && !gathers && ride !== "ktri" && clock && clock.endMin != null && secondary.length < 4) secondary.push({ key: "end", label: T("ENDS"), value: hm(clock.endMin) });
   const auxiliary = [];
   if (ride === "yoga") auxiliary.push({ key: "bring", label: T("BRING"), value: T("Yoga mat") });
+  if (vlRace) auxiliary.push({ key: "race", label: T("YOUR RACE"), value: vlRace });
   if (triRace) auxiliary.push({ key: "race", label: T("YOUR RACE"), value: T(triRace[0]) });
   if (ride === "ktri" && b.type_preference && b.type_preference !== "None") auxiliary.push({ key: "bike", label: T("BIKE"), value: b.type_preference === "Own" ? T("Own bike") : T(_bikeLabel(b.type_preference)) + (b.size ? " " + b.size : "") });
   // A donor's blood type is health data: on the back only, never on the front the lock screen shows (2026-12-09).
@@ -447,8 +452,10 @@ function _bookingPass(b, cfg, lang) {
         ...isBlood && !bloodVis && cfg.bloodType ? [{ key: "blood_type", label: T("Blood type"), value: cfg.bloodType === "unknown" ? T("Not known") : String(cfg.bloodType) }] : [],
         ...addonsBack,
         ...lockersBack,
-        // the Tee Painting Workshop says no way to pay: it is announced later (2026-11-23)
-        ...owes && ride !== "paint" ? [{ key: "pay", label: T("Payment"), value: T("Pay at the booth: cash, mada or STC Pay.") }] : [],
+        ...vlTeam ? [{ key: "team", label: T("Team code"), value: vlTeam }] : [],
+        // the Tee Painting Workshop says no way to pay: it is announced later (2026-11-23); the Victory Lap is paid by bank
+        // transfer or with a ticket, which its booking card says, never at the booth (2026-12-25)
+        ...owes && ride !== "paint" && ride !== "vlap" ? [{ key: "pay", label: T("Payment"), value: T("Pay at the booth: cash, mada or STC Pay.") }] : [],
         { key: "help", label: T("Good to know"), value: T(bikeRide ? "Show this pass on arrival. Bikes are assigned first come, first served, so arrive a little early to get the type you picked. A helmet comes free with every bike." : bloodVis ? "Show this pass at the registration desk." : isBlood ? "Show this pass at the registration desk, with your national ID or Iqama." : ride === "yoga" ? "Show this pass on arrival. Bring your yoga mat and wear comfortable clothing. All levels are welcome, no yoga experience needed." : "Show this pass on arrival.") },
         { key: "ref", label: T("Reference"), value: barcodeMsg }
       ]
@@ -1095,6 +1102,9 @@ function _sessClock(sess) {
 // The Victory Lap gathers (doors open, then the first heat); the DEFE run does not.
 // The KAUST Triathlon's races (the app's KTRI_RACES): name and start.
 const KTRI_RACES = { oly: ["Olympic", "06:30"], spr: ["Sprint", "07:30"], oly_team: ["Olympic relay team", "06:30"], spr_team: ["Sprint relay team", "07:30"], champs: ["Future Champs run", "09:00"] };
+// The Victory Lap's races and divisions (the app's vlRace_ and vlDiv_ words).
+const VL_RACES = { ws: "Women’s Singles", ms: "Men’s Singles", wd: "Women’s Doubles", md: "Men’s Doubles", xd: "Mixed Doubles" };
+const VL_DIVS = { so: "Sprint Open", se: "Sprint Elite", op: "Open", el: "Elite" };
 const KTRI_REG_URL = "https://rec.coastline-fm.com/events/kaust-triathlon-2026/register";
 const GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromin: false, swim: false, workshop: false, jcc: false, defe5k: false, yoga: false, farm: true, ktri: false, testride: false, paint: false, wed: true, fri: true };
 // The kinds that hand out no bike (the app's KIND_TRAITS bike:false).

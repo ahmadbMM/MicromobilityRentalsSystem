@@ -919,6 +919,17 @@ var ROWS = [
   ["{0} athletes", "{0} \u0631\u064A\u0627\u0636\u064A\u064A\u0646", "{0} \u0627\u06CC\u062A\u06BE\u0644\u06CC\u0679\u0633", "{0} \u090F\u0925\u0932\u0940\u091F", "{0} \u099C\u09A8 \u0985\u09CD\u09AF\u09BE\u09A5\u09B2\u09BF\u099F", "{0} \u091C\u0928\u093E \u0916\u0947\u0932\u093E\u0921\u0940", "{0} atleta", "{0} athl\xE8tes", "{0} atletas", "{0} atletas", "{0} atlet"],
   ["{0} participants", "{0} \u0645\u0634\u0627\u0631\u0643\u064A\u0646", "{0} \u0634\u0631\u06A9\u0627\u0621", "{0} \u092A\u094D\u0930\u0924\u093F\u092D\u093E\u0917\u0940", "{0} \u099C\u09A8 \u0985\u0982\u09B6\u0997\u09CD\u09B0\u09B9\u09A3\u0995\u09BE\u09B0\u09C0", "{0} \u091C\u0928\u093E \u0938\u0939\u092D\u093E\u0917\u0940", "{0} kalahok", "{0} participants", "{0} participantes", "{0} participantes", "{0} peserta"],
   // the KAUST Triathlon's races
+  // the Victory Lap's races and divisions (the app's vlRace_ and vlDiv_ words, 2026-12-25)
+  ["Women\u2019s Singles", "\u0641\u0631\u062F\u064A \u0627\u0644\u0633\u064A\u062F\u0627\u062A", "\u062E\u0648\u0627\u062A\u06CC\u0646 \u0633\u0646\u06AF\u0644\u0632", "\u092E\u0939\u093F\u0932\u093E \u0938\u093F\u0902\u0917\u0932\u094D\u0938", "\u09A8\u09BE\u09B0\u09C0 \u09B8\u09BF\u0999\u09CD\u0997\u09C7\u09B2\u09B8", "\u092E\u0939\u093F\u0932\u093E \u0938\u093F\u0902\u0917\u0932\u094D\u0938", "Babae, Isahan", "Simple femmes", "Individual femenino", "Individual feminino", "Perseorangan wanita"],
+  ["Men\u2019s Singles", "\u0641\u0631\u062F\u064A \u0627\u0644\u0631\u062C\u0627\u0644", "\u0645\u0631\u062F\u0648\u06BA \u06A9\u06D2 \u0633\u0646\u06AF\u0644\u0632", "\u092A\u0941\u0930\u0941\u0937 \u0938\u093F\u0902\u0917\u0932\u094D\u0938", "\u09AA\u09C1\u09B0\u09C1\u09B7 \u09B8\u09BF\u0999\u09CD\u0997\u09C7\u09B2\u09B8", "\u092A\u0941\u0930\u0941\u0937 \u0938\u093F\u0902\u0917\u0932\u094D\u0938", "Lalaki, Isahan", "Simple hommes", "Individual masculino", "Individual masculino", "Perseorangan lelaki"],
+  ["Women\u2019s Doubles", "\u0632\u0648\u062C\u064A \u0627\u0644\u0633\u064A\u062F\u0627\u062A", "\u062E\u0648\u0627\u062A\u06CC\u0646 \u0688\u0628\u0644\u0632", "\u092E\u0939\u093F\u0932\u093E \u0921\u092C\u0932\u094D\u0938", "\u09A8\u09BE\u09B0\u09C0 \u09A1\u09BE\u09AC\u09B2\u09B8", "\u092E\u0939\u093F\u0932\u093E \u0921\u092C\u0932\u094D\u0938", "Babae, Dalawahan", "Double femmes", "Dobles femenino", "Duplas femininas", "Beregu wanita"],
+  ["Men\u2019s Doubles", "\u0632\u0648\u062C\u064A \u0627\u0644\u0631\u062C\u0627\u0644", "\u0645\u0631\u062F\u0648\u06BA \u06A9\u06D2 \u0688\u0628\u0644\u0632", "\u092A\u0941\u0930\u0941\u0937 \u0921\u092C\u0932\u094D\u0938", "\u09AA\u09C1\u09B0\u09C1\u09B7 \u09A1\u09BE\u09AC\u09B2\u09B8", "\u092A\u0941\u0930\u0941\u0937 \u0921\u092C\u0932\u094D\u0938", "Lalaki, Dalawahan", "Double hommes", "Dobles masculino", "Duplas masculinas", "Beregu lelaki"],
+  ["Mixed Doubles", "\u0632\u0648\u062C\u064A \u0645\u062E\u062A\u0644\u0637", "\u0645\u06A9\u0633\u0688 \u0688\u0628\u0644\u0632", "\u092E\u093F\u0915\u094D\u0938\u094D\u0921 \u0921\u092C\u0932\u094D\u0938", "\u09AE\u09BF\u0995\u09CD\u09B8\u09A1 \u09A1\u09BE\u09AC\u09B2\u09B8", "\u092E\u093F\u0936\u094D\u0930\u093F\u0924 \u0921\u092C\u0932\u094D\u0938", "Halo, Dalawahan", "Double mixte", "Dobles mixto", "Duplas mistas", "Beregu campuran"],
+  ["Sprint Open", "\u0633\u0628\u0631\u0646\u062A \u0645\u0641\u062A\u0648\u062D", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open"],
+  ["Sprint Elite", "\u0633\u0628\u0631\u0646\u062A \u0627\u0644\u0646\u062E\u0628\u0629", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite"],
+  ["Open", "\u0645\u0641\u062A\u0648\u062D", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open"],
+  ["Elite", "\u0627\u0644\u0646\u062E\u0628\u0629", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite"],
+  ["Team code", "\u0631\u0645\u0632 \u0627\u0644\u0641\u0631\u064A\u0642", "\u0679\u06CC\u0645 \u06A9\u0648\u0688", "\u091F\u0940\u092E \u0915\u094B\u0921", "\u099F\u09BF\u09AE \u0995\u09CB\u09A1", "\u091F\u094B\u0932\u0940 \u0915\u094B\u0921", "Code ng koponan", "Code d\u2019\xE9quipe", "C\xF3digo de equipo", "C\xF3digo da equipe", "Kod pasukan"],
   ["Olympic", "\u0627\u0644\u0623\u0648\u0644\u0645\u0628\u064A", "\u0627\u0648\u0644\u0645\u067E\u06A9", "\u0913\u0932\u0902\u092A\u093F\u0915", "\u0985\u09B2\u09BF\u09AE\u09CD\u09AA\u09BF\u0995", "\u0913\u0932\u092E\u094D\u092A\u093F\u0915", "Olympic", "Olympique", "Ol\xEDmpico", "Ol\xEDmpico", "Olimpik"],
   ["Sprint", "\u0627\u0644\u0633\u0631\u064A\u0639", "\u0633\u067E\u0631\u0646\u0679", "\u0938\u094D\u092A\u094D\u0930\u093F\u0902\u091F", "\u09B8\u09CD\u09AA\u09CD\u09B0\u09BF\u09A8\u09CD\u099F", "\u0938\u094D\u092A\u094D\u0930\u093F\u0928\u094D\u091F", "Sprint", "Sprint", "Sprint", "Sprint", "Pecut"],
   ["Olympic relay team", "\u0641\u0631\u064A\u0642 \u0627\u0644\u062A\u062A\u0627\u0628\u0639 \u0627\u0644\u0623\u0648\u0644\u0645\u0628\u064A", "\u0627\u0648\u0644\u0645\u067E\u06A9 \u0631\u06CC\u0644\u06D2 \u0679\u06CC\u0645", "\u0913\u0932\u0902\u092A\u093F\u0915 \u0930\u093F\u0932\u0947 \u091F\u0940\u092E", "\u0985\u09B2\u09BF\u09AE\u09CD\u09AA\u09BF\u0995 \u09B0\u09BF\u09B2\u09C7 \u09A6\u09B2", "\u0913\u0932\u092E\u094D\u092A\u093F\u0915 \u0930\u093F\u0932\u0947 \u091F\u094B\u0932\u0940", "Olympic relay team", "Relais olympique", "Relevo ol\xEDmpico", "Revezamento ol\xEDmpico", "Pasukan berganti-ganti Olimpik"],
@@ -1882,6 +1893,9 @@ function _bookingPass(b, cfg, lang) {
   const owes = !freeRide && !allPaid && !zero;
   const triRace = ride === "ktri" ? KTRI_RACES[b.tri_race] || null : null;
   const triStart = triRace ? hm(_pmMin(triRace[1])) : "";
+  const vl = ride === "vlap" && b.vl && typeof b.vl === "object" ? b.vl : null;
+  const vlRace = vl && VL_RACES[vl.race] ? [VL_RACES[vl.race], VL_DIVS[vl.div]].filter(Boolean).map((x) => T(x)).join(" \xB7 ") : "";
+  const vlTeam = vl && ["wd", "md", "xd"].includes(vl.race) && vl.team ? String(vl.team).slice(0, 20) : "";
   const numLabel = isBlood ? bloodVis ? "VISITOR NO." : "DONOR NO." : hideNum ? _whatLabel(ride) : satNum ? single ? "BOOKING NO." : "BOOKING NUMBERS" : isRun ? "RUNNER NO." : isRace ? "ATHLETE NO." : bikeRide ? single ? "QUEUE" : "QUEUE NUMBERS" : single ? "BOOKING NO." : "BOOKING NUMBERS";
   const primary = [{ key: "queue", label: T(numLabel), value: numsDisplay }];
   const secondary = [];
@@ -1897,6 +1911,7 @@ function _bookingPass(b, cfg, lang) {
   if (!bikeRide && !gathers && ride !== "ktri" && clock && clock.endMin != null && secondary.length < 4) secondary.push({ key: "end", label: T("ENDS"), value: hm(clock.endMin) });
   const auxiliary = [];
   if (ride === "yoga") auxiliary.push({ key: "bring", label: T("BRING"), value: T("Yoga mat") });
+  if (vlRace) auxiliary.push({ key: "race", label: T("YOUR RACE"), value: vlRace });
   if (triRace) auxiliary.push({ key: "race", label: T("YOUR RACE"), value: T(triRace[0]) });
   if (ride === "ktri" && b.type_preference && b.type_preference !== "None") auxiliary.push({ key: "bike", label: T("BIKE"), value: b.type_preference === "Own" ? T("Own bike") : T(_bikeLabel(b.type_preference)) + (b.size ? " " + b.size : "") });
   if (bikeType) auxiliary.push({ key: "bike", label: T("BIKE"), value: bikeType });
@@ -1999,8 +2014,10 @@ function _bookingPass(b, cfg, lang) {
         ...isBlood && !bloodVis && cfg.bloodType ? [{ key: "blood_type", label: T("Blood type"), value: cfg.bloodType === "unknown" ? T("Not known") : String(cfg.bloodType) }] : [],
         ...addonsBack,
         ...lockersBack,
-        // the Tee Painting Workshop says no way to pay: it is announced later (2026-11-23)
-        ...owes && ride !== "paint" ? [{ key: "pay", label: T("Payment"), value: T("Pay at the booth: cash, mada or STC Pay.") }] : [],
+        ...vlTeam ? [{ key: "team", label: T("Team code"), value: vlTeam }] : [],
+        // the Tee Painting Workshop says no way to pay: it is announced later (2026-11-23); the Victory Lap is paid by bank
+        // transfer or with a ticket, which its booking card says, never at the booth (2026-12-25)
+        ...owes && ride !== "paint" && ride !== "vlap" ? [{ key: "pay", label: T("Payment"), value: T("Pay at the booth: cash, mada or STC Pay.") }] : [],
         { key: "help", label: T("Good to know"), value: T(bikeRide ? "Show this pass on arrival. Bikes are assigned first come, first served, so arrive a little early to get the type you picked. A helmet comes free with every bike." : bloodVis ? "Show this pass at the registration desk." : isBlood ? "Show this pass at the registration desk, with your national ID or Iqama." : ride === "yoga" ? "Show this pass on arrival. Bring your yoga mat and wear comfortable clothing. All levels are welcome, no yoga experience needed." : "Show this pass on arrival.") },
         { key: "ref", label: T("Reference"), value: barcodeMsg }
       ]
@@ -2587,6 +2604,8 @@ function _sessClock(sess) {
   }
 }
 var KTRI_RACES = { oly: ["Olympic", "06:30"], spr: ["Sprint", "07:30"], oly_team: ["Olympic relay team", "06:30"], spr_team: ["Sprint relay team", "07:30"], champs: ["Future Champs run", "09:00"] };
+var VL_RACES = { ws: "Women\u2019s Singles", ms: "Men\u2019s Singles", wd: "Women\u2019s Doubles", md: "Men\u2019s Doubles", xd: "Mixed Doubles" };
+var VL_DIVS = { so: "Sprint Open", se: "Sprint Elite", op: "Open", el: "Elite" };
 var KTRI_REG_URL = "https://rec.coastline-fm.com/events/kaust-triathlon-2026/register";
 var GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromin: false, swim: false, workshop: false, jcc: false, defe5k: false, yoga: false, farm: true, ktri: false, testride: false, paint: false, wed: true, fri: true };
 var NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true, fri: true };

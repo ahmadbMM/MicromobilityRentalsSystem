@@ -37,7 +37,7 @@ test.describe('@customer:account second emergency contact', () => {
       const box = page.locator('#acc-em'), sec = box.locator('#acc-em2');
       await expect(page.locator('#acc-em > .run-em-card')).toContainText('Nora Haddad');
       await expect(sec.locator('#acc-em2-t')).toHaveText('Second emergency contact (optional)');
-      await expect(sec).toContainText('Someone else we can call if we can’t reach your first contact.');
+      await expect(sec).not.toContainText('Someone else we can call'); // no line under the title (the owner, 2026-12-25)
       await expect(sec.getByRole('button', { name: 'Add a second contact' })).toBeVisible();
       await expect(sec).toHaveAttribute('aria-labelledby', 'acc-em2-t');
       await expect(sec.locator('input, select')).toHaveCount(0);

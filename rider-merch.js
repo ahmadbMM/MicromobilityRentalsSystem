@@ -148,7 +148,7 @@ function _mchAccCls() { const a = _mchLook().accent; return MCH_ACC.includes(a) 
 function _mchPhotos(it, c) { const p = _mchObj(_mchILook(it).photos)[c]; return Array.isArray(p) ? p.filter(_mchImgOk).slice(0, 8) : []; }
 function _mchColName(it, c) { return _mchLx(_mchObj(_mchILook(it).colors)[c], _mchT(c)); }
 function _mchITx(it, k) { return _mchLx(_mchObj(_mchILook(it).text)[k], ''); }
-function _mchAr() { return S.lang === 'ar' || S.lang === 'ur'; }
+function _mchAr() { return S.lang === 'ar'; } // an Urdu reader reads the English (the owner, 2026-12-25)
 function _mchSar(n) { const d = _mchDep(); const s = d.sar ? d.sar(n) : 'SAR ' + n; return d.sarA ? d.sarA(esc(s)) : esc(s); }
 function _mchToast(m, k) { const d = _mchDep(); if (d.toast) d.toast(m, k); }
 function _mchSession() { const d = _mchDep(); const c = d.session ? d.session() : null; return c && c.id && c.session_token ? c : null; }
