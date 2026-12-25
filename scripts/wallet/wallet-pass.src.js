@@ -37,6 +37,8 @@ import { WWDR_G4_B64 } from './wwdr-g4.js';
 import { fmtDayLong, fmtDayShort, fmtSar, fmtTime, lprojFiles, passLang, tr } from './pass-i18n.js';
 import { b64ToBytes, certPemToDer, importSigner, keyPemToPkcs8, openP12, sha1hex, signDetached } from './sign.js';
 
+// A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
+const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 const SUPA_DEFAULT = "https://qpffkzmsfyilicwcsszz.supabase.co";
 const DIRECTIONS = "https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7";
 export async function onRequestPost(context) {
@@ -71,7 +73,7 @@ export async function onRequestPost(context) {
   const only = want.every((x) => /^[A-Za-z0-9._-]{1,64}$/.test(String(x))) ? `?id=in.(${want.map(encodeURIComponent).join(",")})` : "";
   const rpc = await fetch(`${SUPA}/rest/v1/rpc/my_bookings${only}`, {
     method: "POST",
-    headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+    headers: { apikey: ANON, ...keyAuth(ANON), "Content-Type": "application/json" },
     body: JSON.stringify({ p_id: customerId, p_token: token })
   });
   if (!rpc.ok) return json({ ok: false, error: "lookup failed" }, 502);
@@ -110,7 +112,7 @@ export async function onRequestPost(context) {
     try {
       const sr = await fetch(`${SUPA}/rest/v1/rpc/list_sessions?id=eq.${encodeURIComponent(b.session_id)}`, {
         method: "POST",
-        headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+        headers: { apikey: ANON, ...keyAuth(ANON), "Content-Type": "application/json" },
         body: JSON.stringify({ p_id: customerId, p_token: token })
       });
       if (sr.ok) {
@@ -132,7 +134,7 @@ export async function onRequestPost(context) {
     try {
       const tr = await fetch(`${SUPA}/rest/v1/rpc/customer_blood_type`, {
         method: "POST",
-        headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+        headers: { apikey: ANON, ...keyAuth(ANON), "Content-Type": "application/json" },
         body: JSON.stringify({ p_id: customerId, p_token: token })
       });
       if (tr.ok) { const v = await tr.json(); if (typeof v === "string") bloodType = v; }
@@ -148,7 +150,7 @@ export async function onRequestPost(context) {
     try {
       const mr = await fetch(`${SUPA}/rest/v1/rpc/community_member`, {
         method: "POST",
-        headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+        headers: { apikey: ANON, ...keyAuth(ANON), "Content-Type": "application/json" },
         body: JSON.stringify({ p_id: customerId, p_token: token })
       });
       if (mr.ok) member = (await mr.json()) === true;
@@ -163,7 +165,7 @@ export async function onRequestPost(context) {
     try {
       const r = await fetch(`${SUPA}/rest/v1/rpc/my_bookings?session_id=eq.${encodeURIComponent(b.session_id)}&select=id,session_id,registered_at`, {
         method: "POST",
-        headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" },
+        headers: { apikey: ANON, ...keyAuth(ANON), "Content-Type": "application/json" },
         body: JSON.stringify({ p_id: customerId, p_token: token })
       });
       if (r.ok) { const v = await r.json(); if (Array.isArray(v) && v.length) return v; }
@@ -188,7 +190,7 @@ export async function onRequestPost(context) {
   // signed pass. When they cannot be read, the pass names none and shows no TOTAL rather than a
   // wrong one.
   const [bloodType, member, mine, { addons, known: addonsKnown }, lockers] = await Promise.all([readBlood(), readMember(), readMine(), _serverAddons(SUPA, ANON, group),
-    _serverLockers(SUPA, { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10))]);
+    _serverLockers(SUPA, { apikey: ANON, ...keyAuth(ANON), "Content-Type": "application/json" }, customerId, token, group, String(b.session_date || "").slice(0, 10))]);
   try {
     // The serial is the rider's first booking on this session, whatever its status: it stays the same when a party's
     // first rider is cancelled or a seat is added, so a fresh download replaces the pass already in Wallet instead of
@@ -518,7 +520,7 @@ async function petrominPass(request, q, env, passTypeId, teamId) {
   // The caller's own address, named as storeOrderPass names it (x-mm-visitor-ip). The database believes it only beside a
   // key it knows (site_keys, 20261225110000): with MM_SITE_KEY among the Pages secrets each visitor is metered on their own,
   // without it all of them on this function's one shared address, as before (full review 2026-12-22, wallet1-1).
-  const head = { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" };
+  const head = { apikey: ANON, ...keyAuth(ANON), "Content-Type": "application/json" };
   if (/^[0-9A-Fa-f:.]{2,45}$/.test(ip)) {
     head["x-mm-visitor-ip"] = ip;
     if (env.MM_SITE_KEY) head["x-mm-site-key"] = env.MM_SITE_KEY;
@@ -710,7 +712,7 @@ async function storeOrderPass(request, q, env, passTypeId, teamId) {
   if (!ANON) return json({ ok: false, error: "no anon key" }, 500);
   const ip = (request.headers.get("cf-connecting-ip") || "").trim();
   const seen = ip || "?";
-  const head = { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" };
+  const head = { apikey: ANON, ...keyAuth(ANON), "Content-Type": "application/json" };
   if (/^[0-9A-Fa-f:.]{2,45}$/.test(ip)) head["x-mm-visitor-ip"] = ip;
   let r;
   try {
@@ -1013,7 +1015,7 @@ async function _serverAddons(SUPA, ANON, group) {
     if (need.length) {
       const ids = need.slice(0, 50).map((i) => `"${i.replace(/["\\]/g, "")}"`).join(",");
       const res = await fetch(`${SUPA}/rest/v1/inventory?select=id,name,price&id=in.(${encodeURIComponent(ids)})`, {
-        headers: { apikey: ANON, Authorization: `Bearer ${ANON}` }
+        headers: { apikey: ANON, ...keyAuth(ANON) }
       });
       if (!res.ok) return { addons: [], known: false };
       const rows = await res.json();

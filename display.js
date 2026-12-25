@@ -45,7 +45,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
       var to = setTimeout(function () { if (ctl) ctl.abort(); reject(new Error('timeout')); }, 10000);
       fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
         method: 'POST', cache: 'no-store', signal: ctl ? ctl.signal : undefined,
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+        headers: Object.assign({ 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }, SUPABASE_KEY.indexOf('eyJ') === 0 ? { 'Authorization': 'Bearer ' + SUPABASE_KEY } : {}),
         body: JSON.stringify(body || {})
       }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);

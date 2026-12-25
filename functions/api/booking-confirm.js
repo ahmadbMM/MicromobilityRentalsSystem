@@ -6,6 +6,8 @@
 // through the my_bookings RPC using the caller's own customer id + session token, so
 // it only ever emails the address stored on a booking the caller actually owns.
 // Every upstream ask has a time limit (full review 2026-12-22): a slow service ends as an error answer, not a hang.
+// A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
+const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 const fetchT = (url, init) => fetch(url, { ...init, signal: globalThis.AbortSignal.timeout(8000) });
 
 export async function onRequestPost(context) {
@@ -29,7 +31,7 @@ export async function onRequestPost(context) {
   // Verify ownership + fetch the real booking via the token-checked RPC.
   const rpc = await fetchT(`${SUPA}/rest/v1/rpc/my_bookings?id=eq.${encodeURIComponent(String(bookingId))}`, { // this booking only, not the rider's whole history
     method: 'POST',
-    headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' },
+    headers: { apikey: ANON, ...keyAuth(ANON), 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_id: customerId, p_token: token }),
   });
   if (!rpc.ok) return json({ ok: false, error: 'lookup failed' }, 502);

@@ -63,7 +63,7 @@ function matching(s, from) {
   return s.length;
 }
 
-// Every create, alter, drop and revoke of a public function, in order.
+// Every create, alter, drop, grant and revoke of a public function, in order.
 export function functionEvents(files = readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort(), read = (f) => readFileSync(join(MIGRATIONS, f), 'utf8')) {
   const events = [];
   for (const file of files) {
@@ -84,8 +84,11 @@ export function functionEvents(files = readdirSync(MIGRATIONS).filter((f) => f.e
       }
       m = /^drop function (?:if exists )?(.*)$/i.exec(code);
       if (m) { for (const n of (m[1].includes('(') ? m[1] : m[1].replace(/ cascade$/i, '') + '(').matchAll(NAMES)) events.push({ file, name: n[1].toLowerCase(), kind: 'drop' }); continue; }
-      m = /^revoke (?:all|execute)\b.*? on function (.*) from (.*)$/i.exec(code);
-      if (m) for (const n of m[1].matchAll(NAMES)) events.push({ file, name: n[1].toLowerCase(), kind: 'revoke' });
+      m = /^(revoke|grant) (?:all|execute)\b.*? on function (.*) (?:from|to) (.*)$/i.exec(code);
+      if (m) for (const n of m[2].matchAll(NAMES)) events.push({ file, name: n[1].toLowerCase(), kind: m[1].toLowerCase(), roles: m[3].toLowerCase().match(/\w+/g) });
+      // What a new function may be called by from here on (20261226140000 closed it): name is '' for these.
+      m = /^alter default privileges\b.*?\b(grant|revoke) (?:all|execute)\b on functions (?:from|to) (.*)$/i.exec(code);
+      if (m) events.push({ file, name: '', kind: 'default', grant: m[1].toLowerCase() === 'grant', roles: m[2].toLowerCase().match(/\w+/g) });
     }
   }
   return events;

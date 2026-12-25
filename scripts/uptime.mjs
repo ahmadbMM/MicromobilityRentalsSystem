@@ -4,6 +4,8 @@
 //   UPTIME_SITE / UPTIME_DB stand in for the live addresses in tests/uptime.spec.ts; UPTIME_WAIT is the seconds between tries.
 import { readFileSync } from 'node:fs';
 
+// A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
+const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 const root = new URL('../', import.meta.url);
 const src = readFileSync(new URL('app.src.html', root), 'utf8');
 const one = (re) => (re.exec(src) || [])[1] || '';
@@ -28,7 +30,7 @@ const CHECKS = [
     return /"ok"\s*:/.test(r.text) ? '' : `${r.status}, not its answer`;
   }],
   ['the database', async () => {
-    const r = await get(`${db}/rest/v1/queue_public?select=id&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    const r = await get(`${db}/rest/v1/queue_public?select=id&limit=1`, { headers: { apikey: key, ...keyAuth(key) } });
     return r.status === 200 ? '' : String(r.status);
   }],
 ];
