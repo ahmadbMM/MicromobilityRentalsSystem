@@ -9,7 +9,7 @@ import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/s
 // Staff can switch ride news OFF (a rider's STOP), never on.
 
 const JSON_HDR = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
-const VERSION = '2026-12-08'; // 2026-12-08: survey answers, optional, seen by staff, without the name when the survey says so, kept 3 years; 2026-12-07: race results in full and linked to accounts; 2026-12-02: MMC x KAUST collection orders and their payment proof; 2026-12-01: race and competition results; 2026-11-28: full names on the distance leaderboards; 2026-11-27: the distance leaderboards; 2026-11-21: safety feedback; 2026-11-20: the Community chat; 2026-11-19: running late, the note for the desk and booking reminders; 2026-11-18: a mentee's profile shows members only their university and field of study, the rest staff only; 2026-11-15: staff's rating of a volunteer on each event, with comments, staff only; 2026-11-14: the new features build: the Updates list, planned Saturdays, bike problem reports and the day-before "I'm coming", learn-to-ride progress, circuit laps, company challenges, the calendar address, staff's no call-out note; 2026-11-13: the answers sent on micromobility.sa/ask (others never see who sent one, staff do) and notifications with their two switches; 2026-11-11: for volunteers: what a team lead sees, the public certificate check page, staff-only ratings and motive; an under-18 community applicant's parent or guardian, the form's anonymous counts, ride news by WhatsApp only, no Apple or Google sign-in; nobody is asked again
+const VERSION = '2026-12-27'; // 2026-12-27: help when you arrive, staying signed in, ticket links, waiting for a place, another bike, changes seen, the counts of a visit; 2026-12-08: survey answers, optional, seen by staff, without the name when the survey says so, kept 3 years; 2026-12-07: race results in full and linked to accounts; 2026-12-02: MMC x KAUST collection orders and their payment proof; 2026-12-01: race and competition results; 2026-11-28: full names on the distance leaderboards; 2026-11-27: the distance leaderboards; 2026-11-21: safety feedback; 2026-11-20: the Community chat; 2026-11-19: running late, the note for the desk and booking reminders; 2026-11-18: a mentee's profile shows members only their university and field of study, the rest staff only; 2026-11-15: staff's rating of a volunteer on each event, with comments, staff only; 2026-11-14: the new features build: the Updates list, planned Saturdays, bike problem reports and the day-before "I'm coming", learn-to-ride progress, circuit laps, company challenges, the calendar address, staff's no call-out note; 2026-11-13: the answers sent on micromobility.sa/ask (others never see who sent one, staff do) and notifications with their two switches; 2026-11-11: for volunteers: what a team lead sees, the public certificate check page, staff-only ratings and motive; an under-18 community applicant's parent or guardian, the form's anonymous counts, ride news by WhatsApp only, no Apple or Google sign-in; nobody is asked again
 
 /** Answers an RPC and records every body sent to it. */
 async function captureRpc(page: Page, fn: string, answer: (body: Record<string, unknown>) => unknown) {
@@ -62,6 +62,34 @@ test.describe('the Privacy Notice', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#privacy-backdrop')).toHaveCount(0);
     await expect(page.locator('#mf-privacy')).toHaveText('Privacy Notice');
+  });
+
+  // 2026-12-27: health information has its own row, its own yes and its own way out; the rest of that version in one look.
+  test('the help a rider needs on arrival has its own row; the new facts are there in English and Arabic', async ({ page }) => {
+    await stubSupabase(page, {});
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate('showPrivacyNotice()');
+    const body = page.locator('.pv-body');
+    const help = body.locator('tr', { hasText: 'Help when you arrive' });
+    await expect(help).toHaveCount(1);
+    await expect(help).toContainText('This is health information');
+    await expect(help).toContainText('Seen only by you and our staff who work with bookings');
+    await expect(help).toContainText('remove it in Account at any time');
+    await expect(body).toContainText('your explicit consent, which we ask for each time you save it');
+    await expect(body.locator('tr', { hasText: 'Staying signed in' })).toContainText('Log out deletes the key');
+    await expect(body.locator('tr', { hasText: 'Anyone who has a ticket link you sent' })).toContainText('Never a last name, mobile number, email, price or another rider');
+    await expect(body.locator('tr', { hasText: 'Bookings and rides:' })).toContainText('never your position');
+    await expect(body).toContainText('We also count, without names, how far a visit to our booking app gets');
+    await expect(body.locator('tr', { hasText: 'Date of birth' })).toHaveCount(1);
+    await page.evaluate('closePrivacyNotice()');
+    await page.goto('/?lang=ar');
+    await waitForSb(page);
+    await page.evaluate('showPrivacyNotice()');
+    await expect(body.locator('tr', { hasText: 'المساعدة عند وصولك' })).toContainText('هذه معلومات صحية');
+    await expect(body.locator('tr', { hasText: 'البقاء مسجّلًا للدخول' })).toHaveCount(1);
+    const n = await page.evaluate(`(l => l.map(k => PRIVACY_NOTICE[k].map(b => b.table ? b.table.rows.length : b.ul ? b.ul.length : 0).join()))(['en', 'ar'])`) as string[];
+    expect(n[0]).toBe(n[1]); // the two languages hold the same rows
   });
 
   test('/?privacy opens it on arrival', async ({ page }) => {
