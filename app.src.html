@@ -20739,7 +20739,7 @@ function _todayCardHtml(cust){
     <span class="land-today-k">${esc(on?t(_needsBike(sess)?'onBikeNow':'tkStIn'):wl&&td===now?t('wlOnList'):_hxDay(td)+(wl||ask?' · '+t(wait):''))}</span>
     <span class="land-today-t">${sess?_ltrH(sessionTime(sess)):''}${num?` <bdi dir="ltr" class="land-today-n">${esc(num)}</bdi>`:''}</span>
     <span class="land-today-v">${esc(_venueName(sess))} ${_sgChip(sess)}</span>
-    ${(!on&&!wl)?_cdHtml(sess,td,'land-today-cd'):wl?_wlCollectHtml(sess):''}
+    ${(!on&&!wl)?(_dayWord(td)?_cdHtml(sess,td,'land-today-cd'):''):wl?_wlCollectHtml(sess):''}
     <span class="land-today-go">${t(wl||ask?'tkShowBooking':'tkShowTicket')}</span>
   </button>${_hxTodayActs(sess,mine)}</div>`;
 }

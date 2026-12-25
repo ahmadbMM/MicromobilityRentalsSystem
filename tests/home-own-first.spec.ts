@@ -146,6 +146,11 @@ test.describe('@customer:home-order the own booking first', () => {
     const col = await cd.evaluate((e) => getComputedStyle(e).color);
     for (const g of ['#06346F', '#0A4C96']) expect(await ratio(page, col, g)).toBeGreaterThan(4.5); // the circuit card's navy, dark to light
   });
+  test('a booking further away than tomorrow names its day and counts no hours', async ({ page }) => {
+    await rider(page, [jcc(TON), jcc(TUE)], [bk({ session_id: TUE, session_date: TUE })]);
+    await expect(page.locator('.land-today-n')).toHaveText('#4');
+    await expect(page.locator('.land-today .tk-cd')).toHaveCount(0);
+  });
 });
 
 test.describe('@customer:home-full a full night answered', () => {
