@@ -9445,6 +9445,33 @@ body:not(.view-staff) .rstp-c:focus-visible{outline:2px solid currentColor;outli
 body:not(.view-staff) .rstp-b{position:absolute;inset:auto 0 0;display:flex;gap:4px;height:4px;}
 body:not(.view-staff) .rstp-b i{flex:1;background:currentColor;opacity:.35;}
 body:not(.view-staff) .rstp-b i.on{opacity:1;}
+/* one kind's dates (card 10, 2026-12-27): the drawing taller, the name larger, the map and the score beside the place; the same
+   height before and after a date is picked */
+body:not(.view-staff) .rstp-t{min-height:116px;align-content:end;gap:4px;padding-top:14px;}
+body:not(.view-staff) .rstp-t .rstp-h b{font-size:var(--fs-20);line-height:1.2;}
+body:not(.view-staff) .rstp-t .rstp-p{align-self:flex-start;}
+body:not(.view-staff) .rstp-l{display:flex;align-items:center;gap:12px;min-height:22px;}
+body:not(.view-staff) .rstp-m{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:-11px 0;padding:0 2px;border:0;background:none;color:inherit;font:inherit;font-size:var(--fs-13);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+body:not(.view-staff) .rstp-m:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:var(--r-chip);}
+body:not(.view-staff) .rstp-r{flex:none;margin-inline-start:auto;font-size:var(--fs-15,15px);font-weight:700;font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .rstp-r span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--kb,var(--ev,var(--go))) 82%,transparent);}
+body:not(.view-staff) .rd:empty{min-height:66px;}
+body:not(.view-staff) .rd.rd-s:empty{min-height:44px;}
+body:not(.view-staff) .rd{max-width:720px;margin:0 0 8px;}
+body:not(.view-staff) .rd-ln{margin:0;font-size:var(--fs-15,15px);line-height:1.45;color:var(--ink);}
+body:not(.view-staff) .rd-more{min-height:44px;margin:-11px 0;padding:0 2px;border:0;background:none;color:var(--go);font:inherit;font-size:var(--fs-15,15px);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+body:not(.view-staff) .rd.rd-s>.rd-more{margin:0;}
+body:not(.view-staff) .rd-more:focus-visible{outline:2px solid var(--go);outline-offset:-6px;border-radius:var(--r-chip);}
+body:not(.view-staff) .rd-in{display:grid;gap:14px;margin:10px 0 6px;padding:14px 16px;border-radius:var(--r-ctl);background:var(--card);box-shadow:var(--pl-1);font-size:var(--fs-15,15px);line-height:1.45;}
+body:not(.view-staff) .rd-tm{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding:0;list-style:none;}
+body:not(.view-staff) .rd-tm li{display:grid;}
+body:not(.view-staff) .rd-tm b{font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .rd-tm span{font-size:var(--fs-13);color:var(--ink-2);}
+body:not(.view-staff) .rd-in dl{display:grid;gap:10px;margin:0;}
+body:not(.view-staff) .rd-in dt{font-weight:700;}
+body:not(.view-staff) .rd-in dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere;}
+body:not(.view-staff) .rd-in .rd-f{gap:6px;padding-top:12px;border-top:1px solid var(--line);}
+body:not(.view-staff) .rd-in .rd-f>div{display:flex;flex-wrap:wrap;gap:0 12px;}
 body:not(.view-staff) :is(#cu,*).cu-k10{font-size:var(--fs-13);font-weight:600;color:var(--ink-2);}
 body:not(.view-staff) .mm-reg-foot.cu-foot{flex-wrap:wrap;}
 body:not(.view-staff) .price-preview{background:var(--card-2);border:0;border-radius:var(--r-ctl);padding:14px 16px;}
@@ -11407,6 +11434,15 @@ body:not(.view-staff) .sr-st{fill:var(--card);stroke:var(--k-sat);stroke-width:2
 body:not(.view-staff) .sr-tn,body:not(.view-staff) .sr-pill rect{fill:var(--k-sat);}
 body:not(.view-staff) .sr-pill text{fill:var(--card);font-size:calc(10 * var(--fs-u));font-weight:600;}
 body:not(.view-staff) .sr-lb{fill:var(--ink-2);font-size:calc(10 * var(--fs-u));font-weight:500;}
+/* a new route (card 52, 2026-12-27): its mark on the date, and its own line with each group's turn under it */
+body:not(.view-staff) .nr-mark{display:inline-flex;align-items:center;flex:none;padding:2px 9px;border-radius:var(--r-pill);background:var(--k-sat-tint);color:var(--k-sat-ink);font-size:var(--fs-12);font-weight:700;line-height:1.4;white-space:nowrap;}
+body:not(.view-staff) .hx-x-s .nr-mark{margin-inline-start:8px;}
+body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker .nr-mark{position:absolute;top:14px;inset-inline-start:16px;} /* the name takes the whole foot of the band on a phone */
+body:not(.view-staff) .nr-l{display:grid;gap:4px;margin:8px 0 4px;font-size:var(--fs-14,14px);line-height:1.4;}
+body:not(.view-staff) #reg-group-wrap .nr-l{margin-bottom:12px;}
+body:not(.view-staff) .nr-l>div{display:flex;flex-wrap:wrap;gap:0 10px;}
+body:not(.view-staff) .nr-l dt{font-weight:700;}
+body:not(.view-staff) .nr-l dd{margin:0;color:var(--ink-2);}
 /* ── Reserve's calendar (2026-11-16): the List / Calendar switch at the end of the kind row, then a month whose days
    with sessions are buttons carrying one mark per kind; the day shown in ink, the picked session's day ringed green ── */
 body:not(.view-staff) .reg-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;}
@@ -19106,7 +19142,7 @@ body:not(.view-staff) .svy-card.svy-feat{margin:0;padding:18px;gap:16px;border:0
 .svy-feat .svy-card-pic{width:68px;height:68px;background:rgba(255,255,255,.16);color:#fff;}
 .svy-feat .svy-card-copy{gap:4px;}
 .svy-feat .svy-card-kick,.svy-feat .svy-card-meta{color:#fff;}
-.svy-feat .svy-card-title{font-size:var(--fs-22,22px);line-height:1.2;}
+.svy-feat .svy-card-title{font-size:var(--fs-20);line-height:1.2;}
 .svy-feat .svy-card-meta{font-size:var(--fs-15,14px);}
 .svy-feat .svy-card-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 20px;background:#fff;color:#111827;font-size:var(--fs-15,15px);font-weight:800;}
 @media(max-width:560px){body:not(.view-staff) .svy-card.svy-feat{flex-wrap:wrap;padding:16px;}.svy-feat .svy-card-pic{width:56px;height:56px;}.svy-feat .svy-card-go{flex:1 0 100%;}.svy-feat .svy-card-cta{width:100%;}}
@@ -20850,6 +20886,8 @@ body:not(.view-staff) .osd-hero-l{margin-top:4px;font-size:var(--fs-14);opacity:
 .lvl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;}
 .lvl-chips .toggle-btn{display:inline-flex;align-items:center;}
 .lvl-cards{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;}
+.ss-nrt{min-height:44px;margin-top:4px;}
+.ss-nrt[hidden]{display:none;}
 
 /* ── The sc round, roster (2026-12-22): bulk holds, waitlist line, owing, row weight, presence, per minute ── */
 body.view-staff{--rsc-amber-bg:#fff4dc;--rsc-amber-line:#e9b949;--rsc-amber-ink:#6b4709;--rsc-pres-ink:#1e4fa8;}
