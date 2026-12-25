@@ -40,6 +40,16 @@ end $fn$;
 
 -- ── 3. the push and Updates words ───────────────────────────────────────────────────────────────────────────────
 insert into public.push_words (key, lang, title, body) values
+  ('remind2', 'de', 'Heute ist deine Fahrt', '{0}, Treffen um {1}. Wenn du nicht kommen kannst, storniere, damit jemand anderes das Rad nehmen kann.'),
+  ('remind2', 'id', 'Hari ini gowes', '{0}, berkumpul pukul {1}. Jika tidak bisa datang, batalkan agar pesepeda lain bisa memakai sepedanya.'),
+  ('remind2', 'ja', '本日はライドです', '{0}、{1}集合。参加できない場合は、ほかの方が自転車を使えるようにキャンセルしてください。'),
+  ('remind2', 'ru', 'Сегодня заезд', '{0}, встреча в {1}. Если не сможете прийти, отмените, чтобы велосипед достался другому.'),
+  ('remind2', 'zh', '今天有骑行', '{0}，{1} 集合。如果来不了，请取消，以便其他骑行者使用自行车。'),
+  ('remind2:nc', 'de', 'Heute ist deine Session', '{0}, Treffen um {1}. Wenn du nicht kommen kannst, storniere, damit jemand anderes deinen Platz bekommt.'),
+  ('remind2:nc', 'id', 'Hari ini ada sesi', '{0}, berkumpul pukul {1}. Jika tidak bisa datang, batalkan agar orang lain bisa mengambil tempat Anda.'),
+  ('remind2:nc', 'ja', '本日はセッションです', '{0}、{1}集合。参加できない場合は、ほかの方が参加できるようにキャンセルしてください。'),
+  ('remind2:nc', 'ru', 'Сегодня занятие', '{0}, встреча в {1}. Если не сможете прийти, отмените, чтобы место досталось другому.'),
+  ('remind2:nc', 'zh', '今天有活动', '{0}，{1} 集合。如果来不了，请取消，以便其他人使用您的名额。'),
   ('gaveplace', 'de', 'Dir wird ein Platz angeboten', '{0} · {1} {2}'),
   ('gaveplace', 'id', 'Anda ditawari sebuah tempat', '{0} · {1} {2}'),
   ('gaveplace', 'ja', '参加枠を譲りたいという申し出があります', '{0} · {1} {2}'),
