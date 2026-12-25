@@ -67,8 +67,9 @@ async function merchDb(page: Page, db: Db) {
 const PNG_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const PNG = Buffer.from(PNG_URL.split(',')[1], 'base64');
 const calls = (db: Db, fn: string) => db.calls.filter((c) => c.fn === fn);
+const OLD = { id: 'q-old', customer_id: 'c1', session_id: 's-old', name: 'Spec Rider', status: 'done', type_preference: 'Hybrid', joined_at: '2026-11-01T10:00:00Z' };
 async function rider(page: Page, db: Db, signedIn = true) {
-  await stubSupabase(page, { bikes: [], customers: [], sessions: [], 'rpc:my_bookings': [] });
+  await stubSupabase(page, { bikes: [], customers: [], sessions: [], queue_entries: [OLD], 'rpc:my_bookings': [OLD] }); // a rider who has booked before: the pop-up waits for that (2026-12-27)
   await merchDb(page, db);
   if (signedIn) await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
   await page.goto('/');
@@ -345,13 +346,13 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     expect('p_total' in calls(db, 'customer_merch_order')[3].body).toBe(false);
   });
 
-  test('signed out: the sign-in page carries the card, the pop-up once per device, full and member prices, and Sign in to order', async ({ page }) => {
+  test('signed out: the sign-in page carries the card and no pop-up, full and member prices, and Sign in to order', async ({ page }) => {
     const db = newDb();
     await rider(page, db, false);
     await expect(page.locator('#mch-auth .mch-card')).toBeVisible();
-    await expect(page.locator('#mch-pop .mch-pop')).toBeVisible();
-    expect(await page.evaluate(`localStorage.getItem('mm_merch_pop:device')`)).toBe('1');
-    await page.locator('#mch-pop .mch-pop-go').click();
+    await page.waitForTimeout(400);
+    await expect(page.locator('#mch-pop .mch-pop')).toHaveCount(0); // never before sign-in (the owner, 2026-12-25)
+    await page.locator('#mch-auth .mch-card').click();
     const b = box(page), tee = b.locator('.mch-item[data-item="tee"]');
     await expect(tee.locator('.mch-price b')).toContainText('165');
     await expect(tee.locator('.mch-price-mem')).toContainText('132');

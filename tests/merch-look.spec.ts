@@ -58,8 +58,9 @@ async function lookDb(page: Page, db: Db) {
     return route.fulfill({ status: 200, headers: J, body: JSON.stringify(STOCK) });
   });
 }
+const OLD = { id: 'q-old', customer_id: 'c1', session_id: 's-old', name: 'Spec Rider', status: 'done', type_preference: 'Hybrid', joined_at: '2026-11-01T10:00:00Z' };
 async function rider(page: Page, db: Db, lang = 'en') {
-  await stubSupabase(page, { bikes: [], customers: [], sessions: [], 'rpc:my_bookings': [] });
+  await stubSupabase(page, { bikes: [], customers: [], sessions: [], queue_entries: [OLD], 'rpc:my_bookings': [OLD] }); // a rider who has booked before: the pop-up waits for that (2026-12-27)
   await lookDb(page, db);
   await page.addInitScript((l) => { localStorage.setItem('cq_lang', l); }, lang);
   await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });

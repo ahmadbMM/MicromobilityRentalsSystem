@@ -64,7 +64,9 @@ async function surveyDb(page: Page, db: Db) {
 const calls = (db: Db, fn: string) => db.calls.filter((c) => c.fn === fn);
 const marks = (db: Db) => calls(db, 'customer_survey_mark').map((c) => c.body.p_what);
 async function rider(page: Page, db: Db, o: { signedIn?: boolean; url?: string; lang?: string; merch?: boolean } = {}) {
-  await stubSupabase(page, { bikes: [], customers: [], sessions: [], 'rpc:my_bookings': [] });
+  // the collection's pop-up waits for a rider who has booked before (2026-12-27)
+  const old = o.merch ? [{ id: 'q-old', customer_id: 'c1', session_id: 's-old', name: 'Spec Rider', status: 'done', type_preference: 'Hybrid', joined_at: '2026-11-01T10:00:00Z' }] : [];
+  await stubSupabase(page, { bikes: [], customers: [], sessions: [], queue_entries: old, 'rpc:my_bookings': old });
   await surveyDb(page, db);
   if (o.merch) await page.route(/\/rest\/v1\/rpc\/merch_public\b/, (route) => route.fulfill({ status: 200, headers: J, body: JSON.stringify({ open: true, ktri_open: false, ktri_until: '2026-12-04', vat_no: null, cr_no: null, size_chart: null,
     items: [{ id: 'tee', name: 'T-shirt', name_ar: 'تي شيرت', price_full: 165, price_member: 132, sizes: { black: { M: true } } }] }) }));

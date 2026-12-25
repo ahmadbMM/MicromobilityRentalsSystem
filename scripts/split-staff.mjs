@@ -873,6 +873,7 @@ export const RIDER_PARTS = {
   more: { html: ['_fhHeadHtml', '_fhSessCard', '_tpHeadHtml', '_tpSessCard', '_tpKnowHtml', '_ygHeadHtml', '_ygSessCard', '_ygKnowHtml'], run: ['_fhDropOpen'], skin: ['farm-skin', 'paint-skin', 'yoga-skin'] }, // the farm night, the tee painting workshop, yoga
   snd: { html: [], run: [], skin: ['snd96'] }, // the National Day ride: its skin only
   selfci: { html: [], run: ['_sr3mSelfOpen', '_satLink'], skin: [] }, // the Saturday ride's self check-in: the camera, the position and the answer (sr3, 2026-12-13)
+  signin: { html: [], run: ['_lwSay', '_suInit', '_suHave', '_suPhone'], skin: [] }, // not an event: why a sign-in was refused, and Create account's checks and draft (2026-12-27)
   appfix: { html: [], run: ['_afxOpen'], skin: [] }, // not an event: an applicant's changes (/?appfix=, /?learnfix=), a page only a personal link opens (2026-12-25, 4 KB gzipped off every rider's page)
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };

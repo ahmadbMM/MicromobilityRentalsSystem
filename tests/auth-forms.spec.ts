@@ -15,7 +15,7 @@ async function boot(page: Page, fixtures = {}) {
 }
 async function captureRpc(page: Page, fn: string, result: unknown) {
   const calls: Record<string, unknown>[] = [];
-  await page.route(new RegExp(`/rest/v1/rpc/${fn}`), async (route) => {
+  await page.route(new RegExp(`/rest/v1/rpc/${fn}(\\?|$)`), async (route) => {
     calls.push(route.request().postDataJSON());
     await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(result) });
   });
@@ -105,7 +105,7 @@ test('create account: a form with the Next chain and Done on the last box', asyn
       auto:['a-first','a-last','a-email','a-phone','a-pwd'].map(i=>g(i).autocomplete),
       req:['a-first','a-last','a-email','a-phone','a-pwd','a-height','su-em-name','su-em-phone','su-em-rel'].every(i=>g(i).required&&g(i).getAttribute('aria-required')==='true'),
       hints:['a-first','a-last','a-email','a-phone','a-pwd','a-height','su-em-name','su-em-phone'].map(i=>g(i).enterKeyHint)};})()`);
-  expect(a).toEqual({ tag: 'FORM', btn: 'submit', auto: ['given-name', 'family-name', 'email', 'tel', 'new-password'], req: true,
+  expect(a).toEqual({ tag: 'FORM', btn: 'submit', auto: ['given-name', 'family-name', 'username', 'tel', 'new-password'], req: true,
     hints: ['next', 'next', 'next', 'next', 'next', 'next', 'next', 'done'] });
   const order = ['a-first', 'a-last', 'a-email', 'a-phone', 'a-pwd', 'a-height', 'su-em-name', 'su-em-phone'];
   await page.focus('#a-first');

@@ -434,6 +434,10 @@
     .auth-box .auth-field input{background:none;border:none;border-bottom:1px solid var(--line2);border-radius:0;padding:10px 2px;color:var(--text);font-family:var(--font-body);font-size:var(--fs-15,14.5px);font-weight:600;outline:none;transition:border-color .2s;width:100%;box-shadow:none;}
     .auth-box .auth-field input:focus{border-bottom-color:var(--green);box-shadow:none;}
     .auth-submit{width:100%;margin-top:6px;}
+    /* The one button under a refusal: create the account, a new password, sign in, which country (2026-12-27). */
+    .auth-box .auth-fix{width:100%;min-height:48px;margin:4px 0 6px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;white-space:normal;overflow-wrap:anywhere;}
+    body:not(.view-staff) .auth-box .auth-fix:is(#_x,*){color:var(--green-d);border:1px solid var(--green-d);border-radius:var(--r-pill,999px);}
+    html[dir="rtl"] #a-identifier{unicode-bidi:plaintext;text-align:right;} /* 050 123 4567 keeps its order */
     /* Create account's emergency contacts (2026-10-07): a titled group under the account's own boxes;
        the relationship list as wide as the boxes, the second contact behind its button. */
     .auth-em{border-top:1px solid var(--line2);padding-top:14px;margin:4px 0 6px;}
@@ -18755,7 +18759,14 @@ body:not(.view-staff) .mch-card:focus-visible{outline:2px solid var(--go);outlin
 .mch-card-meta{font-size:var(--fs-13,13px);font-weight:500;line-height:1.35;color:rgba(255,255,255,.82);}
 .mch-card .feat-go{color:rgba(255,255,255,.7);}
 .mch-auth:empty{display:none;}
-.mch-auth .mch-card{margin:0 0 16px;}
+.mch-auth{padding-top:16px;} /* under the Sign in button, the last thing on the page: arriving late it moves nothing (2026-12-27) */
+body:not(.view-staff) .mch-auth .mch-card{margin:0;}
+@media (max-height:600px){ /* whole on a small phone's first screen */
+  .mch-auth{padding-top:12px;}
+  body:not(.view-staff) .mch-auth .mch-card{padding:8px 14px 8px 8px;}
+  .mch-auth .mch-card-pic{width:48px;height:48px;}
+  .mch-auth .mch-card-meta{display:none;}
+}
 #mch-pop .modal-backdrop,#mch-page .modal-backdrop{z-index:240;}
 .mch-pop{position:relative;width:min(92vw,380px);text-align:center;}
 .mch-pop-x{position:absolute;top:4px;inset-inline-end:4px;}
