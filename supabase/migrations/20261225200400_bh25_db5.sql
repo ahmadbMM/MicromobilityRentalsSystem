@@ -8,13 +8,15 @@
 --          looked for the person's pending sign-up without asking merged_into, so a sign-up sent again from the dropped
 --          one's account was written on the hidden row and staff never saw the new answers. Now:
 --          * learn_apply prefers a sign-up staff have not merged away, follows merged_into to the kept one (locked) and
---            writes there while it is still pending; when the kept one is decided (or gone), it makes a new sign-up.
+--            writes there while it is still pending; when the kept one is decided (or gone), or its learners and the
+--            ones sent pass one sign-up's five together, it makes a new sign-up.
 --          * learn_apply tells customer_learn_apply which row it wrote (mm.learn_app, this transaction only). That
 --            function looked for the row again by account, email and mobile, and would have found the hidden duplicate
 --            once more: the account link, the WhatsApp answer and the account's own details went there.
 --          * the kept sign-up takes the calling account, as every sign-up sent again does (so the lesson is set for the
 --            account the person uses). When that changes its account, existing_account goes back to "not known yet": it
---            was about the other account, and staff_learn_schedule works it out again.
+--            was about the other account, and staff_learn_schedule works it out again. learn_apply writes both in its
+--            own update: the row's triggers log the sign-up in that account's activity and fill its "heard from".
 --          The answers of both functions are unchanged ({"ok":true} or the same errors).
 --
 -- session-kind-testride  Every function that maps a session to a kind or lists kinds was compared with the app's
@@ -97,10 +99,27 @@ $n$(lower(email) = v_email) desc, created_at limit 1;
   for v_hop in 1..5 loop
     exit when v_prev.id is null or v_prev.merged_into is null;
     select * into v_prev from learn_applications x where x.id = v_prev.merged_into for update;
+    /* the kept one holds the other account's learners, often the same children spelled another way: when both lists
+       together pass one sign-up's five, this is a new sign-up, not a refusal the rider can do nothing about */
+    if v_prev.id is not null and v_prev.merged_into is null
+       and jsonb_array_length(v_list) + (select count(*) from jsonb_array_elements(v_prev.learners) o
+             where not exists (select 1 from jsonb_array_elements(v_list) n
+                                where n.value->>'who' = o.value->>'who'
+                                  and lower(coalesce(n.value->>'name', '')) = lower(coalesce(o.value->>'name', '')))) > 5 then
+      v_prev := null;
+    end if;
   end loop;
   if v_prev.id is not null and (v_prev.merged_into is not null or v_prev.status is distinct from 'pending') then
     v_prev := null;
   end if;$n$);
+-- the sign-up takes the calling account in the same write, so the row's triggers (cact_learn_applications,
+-- learn_heard_to_account) see the account that sent it, never the one it was kept for
+select pg_temp._bh25_sub('public.learn_apply(jsonb)',
+$o$submissions = submissions + 1, updated_at = now()$o$,
+$n$submissions = submissions + 1, updated_at = now(),
+      existing_account = case when nullif(current_setting('mm.learn_cid', true), '') is null
+                                or customer_id = current_setting('mm.learn_cid', true) then existing_account end, /* it was the other account's (app39-1) */
+      customer_id = coalesce(nullif(current_setting('mm.learn_cid', true), ''), customer_id)$n$);
 -- the row it wrote, for customer_learn_apply
 select pg_temp._bh25_sub('public.learn_apply(jsonb)',
 $o$v_new and v_news);$o$,
@@ -246,6 +265,8 @@ notify pgrst, 'reload schema';
 --   position('v_prev.merged_into for update' in pg_get_functiondef('public.learn_apply(jsonb)'::regprocedure)) > 0 as learn_follows_merge,
 --   position('mm.learn_app' in pg_get_functiondef('public.learn_apply(jsonb)'::regprocedure)) > 0
 --     and position('mm.learn_app' in pg_get_functiondef('public.customer_learn_apply(text,text,jsonb)'::regprocedure)) > 0 as learn_row_named,
+--   position('v_prev.learners) o' in pg_get_functiondef('public.learn_apply(jsonb)'::regprocedure)) > 0
+--     and position('customer_id = coalesce(nullif(current_setting(' in pg_get_functiondef('public.learn_apply(jsonb)'::regprocedure)) > 0 as learn_takes_account,
 --   position($s$'testride') then s.ride_kind$s$ in pg_get_functiondef('public._session_kind(text)'::regprocedure)) > 0 as kind_testride,
 --   public._svc_out_for(to_char(now(), 'YYYY-MM-DD'), 'community', 'ktbus') = '{}'::jsonb
 --     and position($s$'ktbus', 'fri') then$s$ in pg_get_functiondef('public._svc_out_for(text,text,text)'::regprocedure)) > 0 as svc_out_seats,
