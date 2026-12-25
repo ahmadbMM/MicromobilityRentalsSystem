@@ -326,7 +326,7 @@ window.mmLoading=(function(){
   </nav>
   <div class="chrome-tb-end">
     <button type="button" class="lang-sw" id="lang-sw" translate="no" data-on-click='["_arlSwap"]'><span lang="ar" dir="rtl">العربية</span><span lang="en" dir="ltr">English</span></button>
-    <span class="lang-wrap"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg><select class="lang-toggle" id="lang-btn" data-on-change='["setLang",{"@":"value"}]' title="Switch language" aria-label="Switch language"><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option><option value="pt" lang="pt">Português</option><option value="ur" lang="ur">اردو</option><option value="hi" lang="hi">हिन्दी</option><option value="tl" lang="tl">Tagalog</option><option value="ne" lang="ne">नेपाली</option><option value="bn" lang="bn">বাংলা</option><option value="ms" lang="ms">Bahasa Melayu</option><option value="de" lang="de">Deutsch</option><option value="id" lang="id">Bahasa Indonesia</option><option value="ja" lang="ja">日本語</option><option value="ru" lang="ru">Русский</option><option value="zh" lang="zh">简体中文</option></select></span>
+    <span class="lang-wrap"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg><select class="lang-toggle" id="lang-btn" data-on-change='["setLang",{"@":"value"}]' title="Switch language" aria-label="Switch language"><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option><option value="pt" lang="pt">Português</option><option value="ur" lang="ur">اردو</option><option value="hi" lang="hi">हिन्दी</option><option value="tl" lang="tl">Tagalog</option><option value="ne" lang="ne">नेपाली</option><option value="bn" lang="bn">বাংলা</option><option value="ms" lang="ms">Bahasa Melayu</option><option value="de" lang="de">Deutsch</option><option value="id" lang="id">Bahasa Indonesia</option><option value="ja" lang="ja">日本語</option><option value="ru" lang="ru">Русский</option><option value="zh" lang="zh">简体中文</option></select></span>
     <div class="topbar-right" id="topbar-right"></div>
   </div>
 </header>
@@ -526,7 +526,7 @@ window.mmLoading=(function(){
     </div>
     <div class="mf-social">
       <a href="https://www.instagram.com/micromobilitysa/" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram (opens in a new tab)"><span class="mf-circle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
       </span></a>
       <a href="https://x.com/micromobilitysa" target="_blank" rel="noopener noreferrer" title="X" aria-label="X (opens in a new tab)"><span class="mf-circle">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
@@ -821,7 +821,7 @@ function _onDispatch(ev){
 // (a MutationObserver that lives only while a mark is owed). Staff screens only. data-act-free on a control
 // keeps the busy mark and the dropped second tap off it (a stepper tapped fast).
 const _ACT_BUSY_AFTER=220,_ACT_BUSY_MAX=20000,_ACT_DONE_MS=1300,_ACT_ERR_MS=12000,_ACT_NEAR_MS=4000;
-const _ACT_TICK='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.4 19.2 7.2"/></svg>';
+const _ACT_TICK='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.4 19.2 7.2"/></svg>';
 const _acts=new Map();
 let _actCur=null,_actLast=null,_actMo=null,_actRaf=0,_actTm=0,_actBar=false;
 function _actOn(){return !!document.body&&document.body.classList.contains('view-staff');}
@@ -3680,7 +3680,7 @@ function _socOpenSync(prefix,net,raw){
   const h=_socNorm(raw);a.hidden=!h;a.href=h?_socUrl(net,h):'#';
 }
 const _SOC_SVG={
-  instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+  instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
   x:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
   tiktok:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>',
   linkedin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>',
@@ -9489,7 +9489,7 @@ function _fieldErr(el,msg){
     const host=el.closest('.phone-row,.auth-cc-row,.height-row,.pw-wrap,.cu-tick-row')||el;
     host.insertAdjacentElement('afterend',e);
   }
-  e.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="cu-shrink0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>'+esc(msg)+'</span>';
+  e.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="cu-shrink0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>'+esc(msg)+'</span>';
   if(!el._feBound){el._feBound=true;el.addEventListener('input',()=>_fieldOk(el));}
 }
 function _fieldOk(el){
@@ -9506,7 +9506,7 @@ function _groupErr(el,msg){
   const e=document.createElement('div');
   e.className='field-err';e.dataset.groupErr='1';
   e.setAttribute('role','alert');
-  e.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="cu-shrink0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>'+esc(msg)+'</span>';
+  e.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="cu-shrink0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>'+esc(msg)+'</span>';
   el.appendChild(e);
   if(!el.id)el.id='g'+Math.random().toString(36).slice(2,9);
   e.id=el.id+'-err';el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',e.id);
@@ -20767,7 +20767,7 @@ function _commInfoHtml(sess,g){
   // Get Directions). Label reads "Breakfast spot" with the venue's name beside it,
   // linking to its maps location exactly as staff pasted it.
   const _b='class="btn-secondary cmy-bf"';
-  const cup='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>';
+  const cup='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>';
   // A venue booked on the vendor portal brings its Arabic name and its offer for riders
   // (sessions.breakfast_name_ar / breakfast_offer_en / _ar, migration 20261004130000): the Arabic
   // page shows the Arabic name, and the offer reads in Arabic there and in English everywhere else.
@@ -26022,11 +26022,11 @@ function renderRegister(){
       ${_spotSaid(_sess)?_revealNoteHtml(_sess):''}
       ${_top?'':`<div class="cu-tk-acts">
         ${_wl||_commT||_pend?'':`<button type="button" data-on-click="${_on("_calAsk",tkt.sessionId,tkt.id)}" class="btn-secondary cu-tk-btn" aria-label="${t('ticketAddCal')}">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.76" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           ${t('ticketAddCal')}
         </button>`}
         ${_meetHeld(_sess)?'':_plRich(_placeOf(_sess))?_dirBtnHtml(_sess):`<a href="${_ownMapUrl(_sess)||DIRECTIONS_URL}" target="_blank" rel="noopener" class="btn-secondary cu-tk-link" aria-label="${_meetsAt(_sess)?t('meetPointLbl'):t('ticketDirections')}${t('opensNewTab')}">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.76" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           ${_meetsAt(_sess)?t('meetPointLbl'):t('ticketDirections')}
         </a>`}
       </div>`}
@@ -28792,7 +28792,7 @@ async function _saRead(){
   if(ch||_saEls().some(x=>{const e=_wlMine(x.dataset.sa);return!e||_saTxt(e,_sessGet(e.sessionId))!==x.dataset.saX;}))renderMyRides(); // what the page says is not what stands
   _saOn();
 }
-function _plIc(k){return`<svg aria-hidden="true" class="cu-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${_PL_IC[k]||_BR_IC[k]}</svg>`;}
+function _plIc(k){return`<svg aria-hidden="true" class="cu-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${_PL_IC[k]||_BR_IC[k]}</svg>`;}
 function _plLi(l){return`<ul class="pl-ticks">${l.map(([k,w])=>`<li>${_plIc(k)}<span>${esc(w)}</span></li>`).join('')}</ul>`;}
 function _plTicksHtml(ticks){return _plLi(['toilets','prayer','water','changing','showers','lockers','parking','seats','stepfree','firstaid'].filter(k=>(ticks||[]).includes(k)).map(k=>[k,t('plT_'+k)]));}
 function _ptRowHtml(s){return _plLi(_ptOf(s).map(k=>[k,t(k==='coach'?(_sessGender(s)==='female'?'ptWoman':'ptMan'):k==='nophoto'?'ptNoPhoto':'ptClosed')]));}
@@ -38181,8 +38181,8 @@ function _spsGo(k){
   if(STO_VIEWS.includes(k)){_stoView(k);return;}
   if(k==='moves'){S._spsMvW='';_spsDlgOpen({k:'mvall'});_stoMovesLoad(true);}else{_spsDlgOpen({k:'sups'});_stoSupLoad(true);}
 }
-const _SPS_DOWN='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-const _SPS_UP='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+const _SPS_DOWN='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const _SPS_UP='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
 function _spsCamBtn(target,lbl){return _spsCamOk()?`<button type="button" class="btn-sm btn-secondary sps-cam-b" aria-label="${esc(t(lbl||'spsScan'))}" title="${esc(t(lbl||'spsScan'))}" data-on-click="${_on("_spsCamOpen",target)}">${_artIcon('camera',14)}</button>`:'';}
 function _spsListHead(){
   const X=_spsX(),O=_sto(),F=X.f,adm=isAdmin()&&!_roNow()&&_editOk('store'),plus=_spsPlus();
@@ -39122,7 +39122,7 @@ const SPC_ERR={STORE_CAT_GIFT:'spcErrGift',STORE_CAT_BIKES:'spcErrBikes',STORE_C
 // Categories the database keeps as they are (STORE_CAT_GIFT, STORE_CAT_BIKES): never deleted, never another address or a
 // parent; their names, photo, order and the rest change as any other's. The store's bike rules ask for 'bikes' by name.
 const SPC_FIXED=['gift','bikes'];
-const _SPC_ARR=d=>`<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d?'M6 9l6 6 6-6':'M6 15l6-6 6 6'}"/></svg>`;
+const _SPC_ARR=d=>`<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round"><path d="${d?'M6 9l6 6 6-6':'M6 15l6-6 6 6'}"/></svg>`;
 function _spc(){return S._spc||(S._spc={cats:null,cBusy:false,cErr:false,cGone:false,cAt:0,colls:null,lBusy:false,lErr:false,lGone:false,lAt:0,set:null,rp:{p:'30',from:'',to:''},rep:null,repKey:'',rBusy:false,rErr:false,rGone:false,sortQ:{}});}
 function _spcG(n,...a){const f=globalThis[n];return typeof f==='function'?f(...a):undefined;}
 function _spcHas(n){return typeof globalThis[n]==='function';}
@@ -41821,7 +41821,7 @@ function _svsIf(id,k,v,el){
   else if(k==='n'){const op=q.show_if.lte!=null?'lte':'gte',n=Number(_asciiDigits(String(el.value)));q.show_if[op]=isFinite(n)?n:0;_svsSoft();return;}
   _svsPaint();
 }
-function _svsIc(k){return`<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svs-ic">${{up:'<path d="M6 14l6-6 6 6"/>',down:'<path d="M6 10l6 6 6-6"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',copy:'<path d="M4 12h14M13 6l6 6-6 6"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'}[k]||''}</svg>`;}
+function _svsIc(k){return`<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="svs-ic">${{up:'<path d="M6 14l6-6 6 6"/>',down:'<path d="M6 10l6 6 6-6"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',copy:'<path d="M4 12h14M13 6l6 6-6 6"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'}[k]||''}</svg>`;}
 // A drawn miniature of each question type, for the type picker.
 function _svsMini(k){
   const ln=(x,y,w)=>`<path d="M${x} ${y}h${w}"/>`,dot=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="3.2"${on?' fill="currentColor"':''}/>`,box=(x,y,on)=>`<rect x="${x-3}" y="${y-3}" width="6.4" height="6.4" rx="1.4"${on?' fill="currentColor"':''}/>`;
@@ -42835,7 +42835,7 @@ function _tsmRow(x,P){
   </div>`;
 }
 // Up and down, drawn here (staff code: the rider's page never carries them).
-function _tsmChev(up){return`<svg aria-hidden="true" class="art-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${up?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;}
+function _tsmChev(up){return`<svg aria-hidden="true" class="art-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.03" stroke-linecap="round" stroke-linejoin="round"><path d="${up?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;}
 function _tsmCsv(){
   if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const L=_tsmShown();if(!L.length)return;
@@ -49191,7 +49191,7 @@ function _stcChip(e){
   if(!e||e.status!=='waiting'||!e.comingAt||!_stcAt(e,_stcTm(_sessGet(e.sessionId))))return'';
   const w=esc(t('stillMark'));
   if(e.comeTime)return`<span class="stc-mk stc-mk-t" title="${w}"><bdi>${esc(fmt12h(e.comeTime))}</bdi></span>`; // their own time
-  return`<span class="stc-mk" role="img" title="${w} · ${esc(fmtStamp(e.comingAt))}" aria-label="${w}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.3 4.3L19 7.4"/></svg></span>`;
+  return`<span class="stc-mk" role="img" title="${w} · ${esc(fmtStamp(e.comingAt))}" aria-label="${w}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.3 4.3L19 7.4"/></svg></span>`;
 }
 // Help on arrival (card 64, 2026-12-25): the ticks riders gave in their own account (staff_help_marks), on the account
 // holder's own booking still to come or under way. They wear the same mark on screen, whether staff gave the tag or not; the
@@ -62650,7 +62650,7 @@ function _wkShown(){
 function _wkGo(n){S._wkSun=n?_ssPlus(_wkShown(),7*n):_wkSunOf(todayStr());const el=document.getElementById('sess-strip');if(el)el.outerHTML=_sessStripHtml();if(S._wkPop)_wkPopRender();}
 // A week's sessions in day order, then by start time.
 function _wkSessions(sun){const sat=_ssPlus(sun,6);return(S.sessions||[]).filter(s=>{const d=s&&_ssDay(s);return d&&d>=sun&&d<=sat&&s.status!=='deleted';}).sort((a,b)=>_ssDay(a).localeCompare(_ssDay(b))||_soStart(a).localeCompare(_soStart(b))||String(a.id).localeCompare(String(b.id)));}
-const WK_CHEV='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const WK_CHEV='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // One session's card, as the row drew it (2026-11-10: four short lines); in the week its day is the column's heading, so the
 // card's time line starts with the time.
 // The bookings a registration on the night's form holds (matched_entry_id): the Bookings roster leaves them out, handled on the
@@ -63251,7 +63251,7 @@ function _sr2List(s,stage){
 }
 // ── Drawing ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 function _sr2Num(v){return`<bdi dir="ltr" class="num">${esc(String(v))}</bdi>`;}
-function _sr2Chev(back){return`<svg aria-hidden="true" class="sr2-chev${back?' sr2-chev-b':''}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;}
+function _sr2Chev(back){return`<svg aria-hidden="true" class="sr2-chev${back?' sr2-chev-b':''}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;}
 function _sr2Facts(s,rows){
   const n=rows.filter(_sr2Appr).length,mu=_safeUrl(s.meet_url),mn=String((S.lang==='ar'&&s.meet_name_ar)||s.meet_name||'').trim(),bf=_bfName(s),cap=Number(s.spots)||0;
   return[`<span><span class="sr2-dow">${dayLabel(s.day)} </span>${esc(shortDate(_sr2Day(s)))}</span>`,`<span>${esc(sessionTime(s))}</span>`,
@@ -67115,7 +67115,7 @@ function _srmPanelHtml(sid){
   if(!rows.length)return'';
   rows.sort((a,b)=>b.n-a.n||String(a.e.name||'').localeCompare(String(b.e.name||'')));
   const f=_srmFolded(); // folded to its title by the arrow, as the ride codes above it fold (the user, 2026-11-14: "make this section coolapsable Milestones this Saturday")
-  return`<section class="ptn-panel srm-panel${f?' folded':''}" aria-label="${esc(t('srmTitle'))}"><div class="ptn-title"><button type="button" class="satc-fold" aria-expanded="${!f}" aria-controls="srm-body" title="${esc(t(f?'foldShow':'attnHide'))}" data-on-click="${_on('_srmFold',_EL)}"><span class="satc-arr"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>${esc(t('srmTitle'))}<span class="srm-n">${rows.length}</span></button></div><div id="srm-body" class="srm-body"${f?' hidden':''}><ul class="satc-list srm-list">${rows.map(({e,n})=>`<li class="satc-li"><b>${esc(e.name)}</b> <span class="ptn-sub">${esc(t('srmMile').replace('{0}',String(n)))}</span></li>`).join('')}</ul></div></section>`;
+  return`<section class="ptn-panel srm-panel${f?' folded':''}" aria-label="${esc(t('srmTitle'))}"><div class="ptn-title"><button type="button" class="satc-fold" aria-expanded="${!f}" aria-controls="srm-body" title="${esc(t(f?'foldShow':'attnHide'))}" data-on-click="${_on('_srmFold',_EL)}"><span class="satc-arr"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>${esc(t('srmTitle'))}<span class="srm-n">${rows.length}</span></button></div><div id="srm-body" class="srm-body"${f?' hidden':''}><ul class="satc-list srm-list">${rows.map(({e,n})=>`<li class="satc-li"><b>${esc(e.name)}</b> <span class="ptn-sub">${esc(t('srmMile').replace('{0}',String(n)))}</span></li>`).join('')}</ul></div></section>`;
 }
 // The list folds to its title with the arrow (the user, 2026-11-14), the count beside the name; kept on this device, so it
 // stays folded on every Saturday ride, as the ride codes' panel does (_satcFold).
@@ -67267,7 +67267,7 @@ function _satcPanelHtml(sid){
   }).join('');
   const f=_satcFolded();
   return`<section class="ptn-panel satc-panel${f?' folded':''}" aria-label="${esc(t('satcTitle'))}">
-    <div class="ptn-title"><button type="button" class="satc-fold" aria-expanded="${!f}" aria-controls="satc-body" title="${esc(t(f?'foldShow':'attnHide'))}" data-on-click="${_on('_satcFold',_EL)}"><span class="satc-arr"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>${esc(t('satcTitle'))}</button><span class="ptn-reps">${_satcRepRows(sid,'').length?`<button type="button" class="btn-sm btn-secondary satc-rep" data-on-click="${_on('_satcRepOpen',sid,'')}">${ICON_PRINT} ${t('satcRep')}</button>`:''}<button type="button" class="btn-sm btn-secondary satc-acc" data-on-click="${_on('_scbOpen','','')}">${ICON_PRINT} ${t('scbTitle')}</button><button type="button" class="btn-sm btn-secondary satc-copy" data-on-click="${_on('_satcCopy')}">${t('ssCopyLink')}</button>${ed?`<button type="button" class="btn-sm btn-secondary satc-edit" aria-haspopup="dialog" data-on-click="${_on('_satcOpen',sid)}">${t('satcEdit')}</button>`:''}</span></div>
+    <div class="ptn-title"><button type="button" class="satc-fold" aria-expanded="${!f}" aria-controls="satc-body" title="${esc(t(f?'foldShow':'attnHide'))}" data-on-click="${_on('_satcFold',_EL)}"><span class="satc-arr"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>${esc(t('satcTitle'))}</button><span class="ptn-reps">${_satcRepRows(sid,'').length?`<button type="button" class="btn-sm btn-secondary satc-rep" data-on-click="${_on('_satcRepOpen',sid,'')}">${ICON_PRINT} ${t('satcRep')}</button>`:''}<button type="button" class="btn-sm btn-secondary satc-acc" data-on-click="${_on('_scbOpen','','')}">${ICON_PRINT} ${t('scbTitle')}</button><button type="button" class="btn-sm btn-secondary satc-copy" data-on-click="${_on('_satcCopy')}">${t('ssCopyLink')}</button>${ed?`<button type="button" class="btn-sm btn-secondary satc-edit" aria-haspopup="dialog" data-on-click="${_on('_satcOpen',sid)}">${t('satcEdit')}</button>`:''}</span></div>
     <div id="satc-body" class="satc-body"${f?' hidden':''}>
     <div class="ptn-row">${ed?`<label class="satc-sw" for="satc-link"><input type="checkbox" class="web-toggle" role="switch" id="satc-link"${c.link?' checked':''} data-on-change="${_on('_satcLinkSet',_P('checked'))}"><span>${t('satcSwitch')}</span></label>`:`<strong>${esc(t('satcSwitch'))}: ${t(c.link?'amCodeOn':'amCodeOff')}</strong>`}<span class="ptn-sub">${esc(t(c.link?'satcLinkOn':'satcLinkOff'))}</span></div>
     ${rows?`<ul class="satc-list">${rows}</ul>`:`<div class="ptn-sub">${esc(t(codes.length?'satcNoneOn':'ptnNoCodes'))}</div>`}
@@ -86081,7 +86081,7 @@ function renderModal(){
   const _freeN=allBikes.filter(b=>b.status==='available'&&!_rsvBy[b.id]&&!_bkSvcOn(b.id,_svcDay)).length; // a bike booked out for service that night is not free (bug hunt 2026-12-09)
   const fleetLine=`<div class="bkm-fleet">${slots?`${t('sessionFleetLabel')}: ${slotsLabel(slots)} · `:''}<b class="num ${_freeN?'bkm-cgreen':'bkm-cred'}">${t('bikesFreeNow').replace('{0}',String(_freeN))}</b></div>`;
   const searchBar=`<div class="bkm-sbar">
-    <span class="bkm-sico"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bkm-vam"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+    <span class="bkm-sico"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round" class="bkm-vam"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
     <input aria-label="${esc(t('searchLabel'))}" id="modal-search-input" type="text" value="${esc(S.modalSearch)}"
       placeholder="${esc(t('searchLabel'))}"
       data-on-input="${_on("_on_renderModal_7",_EV,_EL)}"
@@ -93141,7 +93141,7 @@ const VENDOR_TELL={
     upcoming:'مواعيد الإفطار المؤكدة لديكم مع MicroMobility:',none:'لا توجد لديكم مواعيد إفطار مؤكدة قادمة.',note:'ملاحظة: {note}',because:' بسبب ',
     rs:{ramadan:'رمضان',eid:'العيد',weather:'الطقس',holiday:'إجازة'},portal:'التفاصيل في بوابة الموردين: {url}',team:'فريق MicroMobility'},
 };
-const VENDOR_CHEV='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" class="vendor-chev"><path d="M14.6 5.4L8 12l6.6 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const VENDOR_CHEV='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" class="vendor-chev"><path d="M14.6 5.4L8 12l6.6 6.6" fill="none" stroke="currentColor" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // The rail's count: requests waiting on a date still to come. Before the section has loaded its
 // rows it is the head count the poll reads.
 function _vendorBadgeN(){const W=S._vendor;if(W&&W.bk){const d=todayStr();return W.bk.filter(b=>b.status==='pending'&&b.day>=d).length;}return S._vendorPN||0;}
@@ -99223,7 +99223,7 @@ function renderCashier(){
   // Back button: a clip-art back-arrow (with shaft) + "Back", pinned to the start (left in EN,
   // right in AR — the arrow flips). Shown at every drill-in level of the item picker. The
   // destination stays as a tooltip so context isn't lost.
-  const _ctBack=(target,label)=>`<div class="sl-mb8"><button type="button" data-on-click="${_on("_ctSet","_ctPickCat",target)}" title="${esc(label)}" aria-label="${t('regBackBtn')}" class="sl-back"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" class="sl-back-ic${ar?' sl-flip':''}"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('regBackBtn')}</button></div>`;
+  const _ctBack=(target,label)=>`<div class="sl-mb8"><button type="button" data-on-click="${_on("_ctSet","_ctPickCat",target)}" title="${esc(label)}" aria-label="${t('regBackBtn')}" class="sl-back"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" class="sl-back-ic${ar?' sl-flip':''}"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="1.76" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('regBackBtn')}</button></div>`;
   // Sectioned flat layout (the "All items" style): category headers with the items inline,
   // same top-seller ordering everywhere - no per-category buttons to drill through.
   const _flatGrid=inner=>`<div class="sl-flat">${inner}</div>`;

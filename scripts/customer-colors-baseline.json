@@ -81,7 +81,6 @@
   "body:not(.view-staff) .mch-card { background: #111311 }",
   "body:not(.view-staff) .svy-card { border-inline-start: 4px solid var(--svy-acc,#16a34a) }",
   "body:not(.view-staff) .svy-head .svy-x:hover { background: rgba(var(--tint-rgb),.06) }",
-  "body:not(.view-staff) .svy-head .svy-x:focus-visible { outline: 2px solid var(--accent,#16a34a) }",
   "body:not(.view-staff) .bfp { border: 2px solid var(--go,#077a4b) }",
   "body:not(.view-staff) .bfp-h { color: var(--go,#077a4b) }",
   "body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .bfp { border-color: var(--neon,#3fc28a) }",

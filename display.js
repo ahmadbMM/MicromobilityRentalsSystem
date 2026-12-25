@@ -236,7 +236,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
     var body;
     if (!rows.length) {
-      body = '<section class="tv-empty"><svg class="tv-bike" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"></circle><circle cx="18.5" cy="17" r="3.5"></circle><path d="M5.5 17 9 9h6l3.5 8M9 9 12 17h1.5M15 9l-1-3h-2.5"></path></svg>' +
+      body = '<section class="tv-empty"><svg class="tv-bike" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"></circle><circle cx="18.5" cy="17" r="3.5"></circle><path d="M5.5 17 9 9h6l3.5 8M9 9 12 17h1.5M15 9l-1-3h-2.5"></path></svg>' +
         '<div class="tv-empty-en">Nobody waiting for a bike</div>' +
         '<div class="tv-empty-ar" lang="ar" dir="rtl">لا يوجد أحد بانتظار دراجته</div></section>';
     } else {

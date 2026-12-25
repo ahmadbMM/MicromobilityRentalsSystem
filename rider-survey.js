@@ -78,7 +78,7 @@ const SVY_TAP = ['single', 'yesno', 'scale', 'nps', 'stars']; // one tap answers
 const SVY_STAR = '<svg aria-hidden="true" class="svy-star-i" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8L12 3.2Z"/></svg>';
 const SVY_TICK = '<svg aria-hidden="true" class="svy-tick" width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20"/><path d="m15 24.5 6 6 12-13"/></svg>';
 const SVY_ARROW = { up: '<path d="m6 14 6-6 6 6"/>', down: '<path d="m6 10 6 6 6-6"/>', x: '<path d="M7 7l10 10M17 7 7 17"/>' };
-function _svpSvg(k) { return `<svg aria-hidden="true" class="cu-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SVY_ARROW[k] || ''}</svg>`; }
+function _svpSvg(k) { return `<svg aria-hidden="true" class="cu-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${SVY_ARROW[k] || ''}</svg>`; }
 function _svpL(r) { const i = SVY_LANGS.indexOf(S.lang); return r[i < 0 ? 0 : i] || r[0] || ''; }
 function _svpT(k) { return _svpL(SVY_T[k] || []); }
 function _svpDep() { return window._svyDeps || {}; }

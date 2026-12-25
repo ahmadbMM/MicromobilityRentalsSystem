@@ -255,7 +255,7 @@ function _dbdArrow(r) {
   if (D.age || D.g === 'all' || !r || r.pr == null || r.r == null) return '';
   const d = Number(r.pr) - Number(r.r); if (!Number.isFinite(d) || !d) return '';
   const up = d > 0, n = Math.abs(d), say = _dF(up ? 'up' : 'down', n);
-  return `<span class="dbd-mv ${up ? 'up' : 'down'}" title="${esc(say)}"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg><span aria-hidden="true" dir="ltr">${n}</span><span class="sr-only">${esc(say)}</span></span>`;
+  return `<span class="dbd-mv ${up ? 'up' : 'down'}" title="${esc(say)}"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round"><path d="${up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg><span aria-hidden="true" dir="ltr">${n}</span><span class="sr-only">${esc(say)}</span></span>`;
 }
 function _dbdRowHtml(r, unit) {
   return `<li class="dbd-row${r.mine ? ' mine' : ''}"><span class="dbd-r">${esc(String(r.r))}</span>

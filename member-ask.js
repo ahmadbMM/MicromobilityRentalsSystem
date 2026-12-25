@@ -568,7 +568,7 @@ function _akLeftSet(el) {
 
 function _akIc(k, px) {
   const p = AK_IC[k] || '', fill = k === 'vote';
-  return `<svg aria-hidden="true" focusable="false" class="ak-ic" width="${px || 18}" height="${px || 18}" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="${fill ? 'none' : 'currentColor'}" stroke-width="${/^(like|love|clap|wow|think)$/.test(k) ? 1.9 : 2}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  return `<svg aria-hidden="true" focusable="false" class="ak-ic" width="${px || 18}" height="${px || 18}" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="${fill ? 'none' : 'currentColor'}" stroke-width="${(px || 18) < 15 ? 1.89 : 1.75}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 }
 // Small line drawings of our own (no emoji): the website's Ask marks.
 const AK_IC = {
