@@ -47,7 +47,7 @@ The served `index.html` is a **minified build artifact**. The editable source of
 
 ## Layout
 
-- `app.src.html` — the whole app (UI + logic + i18n) in one vanilla-JS file. **Edit here.**
+- `app.src.html` — the app (UI + logic + i18n) in one vanilla-JS file; its staff sections are in `src/js/staff/` (2026-12-26). **Edit here or there.**
 - `src/js/` — pieces of that same file, put back where `app.src.html` says `<!--include:src/js/...-->` (one global scope, nothing imported). A staff
   section found in `src/js/staff/<section>.js` is edited there. A script or spec that looks for code reads the joined text, never `app.src.html`
   alone: `appSource()` in `scripts/split-staff.mjs`, `appSrc()` in `tests/helpers/app-src.ts`; `ownLines()` turns its line numbers into the files' own.

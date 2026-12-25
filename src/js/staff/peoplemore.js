@@ -1,0 +1,342 @@
+function _bdAgo(days){return days===1?t('bdYesterday'):t('bdDaysAgo').replace('{0}',days);}
+// The earliest ride each member has booked from today on, one pass over the queue.
+function _bdNextRides(today){
+  const m=new Map();
+  getQueue().forEach(e=>{
+    if(!e.customerId||!['waiting','waitlist','active'].includes(e.status))return;
+    const d=String(e.sessionDate||'');if(!d||d<today)return;
+    const k=String(e.customerId),cur=m.get(k);if(!cur||d<cur)m.set(k,d);
+  });
+  return m;
+}
+function _bdWishHtml(c,y){
+  const w=_bdWished(c.id,y),ok=!!_waDigits(_waNum(c)); // the number the link opens (_bdWaUrl): a member with a WhatsApp number of their own and no mobile was offered no button
+  const wa=ok
+    ?`<a class="bd-wa" href="${esc(_bdWaUrl(c))}" target="_blank" rel="noopener" data-wa-t="bd_wish" data-wa-c="${esc(c.id)}" data-on-click="${_on("_bdWaClick",c.id,y)}" title="${esc(t('bdWishWa'))}" aria-label="${esc(t('bdWishWa'))}: ${esc(c.name||'')}">${_artIcon('whatsapp',14)}</a>`
+    :`<span class="bd-wa off" role="img" title="${esc(t('bdNoPhone'))}" aria-label="${esc(t('bdNoPhone'))}">${_artIcon('whatsapp',14)}</span>`;
+  const tip=w?t('bdWishedBy').replace('{0}',w.by||'—')+(w.at?' · '+_fmtD(new Date(w.at),{timeZone:KSA_TZ,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''):t('bdMarkWished');
+  return`<span class="bd-wish-cell">${wa}<button type="button" class="bd-wish${w?' on':''}" aria-pressed="${w?'true':'false'}" title="${esc(tip)}" aria-label="${esc(w?t('bdWished'):t('bdMarkWished'))}: ${esc(c.name||'')}" data-on-click="${_on("_bdMark",c.id,y,!w)}"><span class="bd-wish-ic" aria-hidden="true">${_tk()}</span><span class="bd-wish-lbl">${esc(w?t('bdWished'):t('bdMarkWished'))}</span></button></span>`;
+}
+function _bdAvatar(c){const i=String(c.name||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();return`<span class="bd-av" aria-hidden="true">${esc(i)}</span>`;}
+function _bdFiltered(){
+  const B=_bdRows(),q=String(S._bdQ||'').trim().toLowerCase(),rng=S._bdRange||'all',mon=+S._bdMonth||0;
+  const rows=B.rows.filter(r=>{
+    if(rng!=='all'&&r.days>+rng)return false;
+    if(mon&&r.bm!==mon)return false;
+    if(q&&!_dkXAcctM(q)(r.c))return false; // People's one account matcher (item 1)
+    if(S._bdSpent&&!_spIn(S._bdSpent,_spentOf(r.c.id)))return false;
+    if(!_bdCkHit(r.c.id))return false;
+    return true;
+  });
+  // Money spent (2026-10-07): most or least first instead of the soonest birthday.
+  if(S._bdSort==='spentHi'||S._bdSort==='spentLo'){const m=_spentMap(),d=S._bdSort==='spentHi'?-1:1;rows.sort((a,b)=>((m.get(a.c.id)||0)-(m.get(b.c.id)||0))*d||a.days-b.days);}
+  return rows;
+}
+function _bdSet(k,v){S[k]=v;S._bdShow=0;renderCommunity();}
+// A page at a time, like Accounts: every account ('all') is thousands of rows, and the tab is drawn
+// again on each background repaint. The Community (under 300) fits on the first page.
+const BD_PAGE=300;
+function _bdMore(){S._bdShow=Math.max(BD_PAGE,+S._bdShow||0)+BD_PAGE;_bdPaintList();}
+function _bdListHtml(){
+  const B=_bdRows(),all=_bdFiltered();
+  if(!B.rows.length)return _emptyState(t(B.tag===BD_TAG?'bdNone':'bdNoneAll'));
+  if(!all.length)return _emptyState(t('bdEmpty'));
+  const rows=all.slice(0,Math.max(BD_PAGE,+S._bdShow||0)),rest=all.length-rows.length;
+  const more=rest>0?`<div class="cmy-more"><button type="button" class="btn-secondary" data-on-click="${_on("_bdMore")}">${t('amShowMore').replace('{0}',Math.min(rest,BD_PAGE))}</button><div class="am-meta cmy-mt6">${esc(t('amShowingOf').replace('{0}',rows.length).replace('{1}',all.length))}</div></div>`:'';
+  const rides=_bdNextRides(B.today);
+  return`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper"><table class="bd-table">
+    <thead><tr><th>${t('bdColMember')}</th><th class="bd-hide-sm">${t('bdColBirthday')}</th><th>${t('bdColWhen')}</th><th class="bd-hide-sm">${t('bdColAge')}</th><th class="bd-hide-sm">${t('bdColRide')}</th><th>${t('ckTitle')}</th><th>${t('bdColWish')}</th></tr></thead>
+    <tbody>${rows.map(r=>{
+      const c=r.c,ride=rides.get(String(c.id)),near=ride&&Math.abs(_bdDiff(ride,r.date))<=3;
+      const cls=r.days===0?' today':r.days<=7?' soon':'';
+      const date=esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'})),turns=esc(t('bdTurns').replace('{0}',r.turns)),ms=_bdMilestone(r.turns);
+      return`<tr class="bd-row${cls}">
+        <td data-sort="${esc(c.name||'')}"><div class="bd-who">${_pbBox('bd',c.id,c.name)}${_bdAvatar(c)}<div class="bd-who-txt"><div class="bd-name">${esc(c.name||'')}</div>${c.phone?`<div class="bd-sub" dir="ltr">${_pii('phone',fmtPhone(c.phone),c.id)}</div>`:''}<div class="bd-sub bd-sm-only">${date} · ${turns}${ms?' ★':''}${near?' '+_artIcon('cake',12):''}</div>${S._bdSpent||/^spent/.test(S._bdSort||'')?_spLine(c.id):''}</div></div></td>
+        <td class="bd-hide-sm" data-sort="${String(r.bm).padStart(2,'0')+String(r.bd).padStart(2,'0')}">${date}</td>
+        <td data-sort="${r.days}"><span class="bd-chip${cls}">${r.days===0?_artIcon('cake',12)+' ':''}${esc(_bdWhen(r.days))}</span></td>
+        <td class="bd-hide-sm" data-sort="${r.turns}">${turns}${ms?` <span class="bd-ms" title="${esc(t('bdMilestone'))}">★ ${esc(t('bdMilestone'))}</span>`:''}</td>
+        <td class="bd-hide-sm" data-sort="${ride||'9999'}">${ride?`${esc(shortDate(ride))}${near?` <span class="bd-ride" title="${esc(t('bdRidesBday'))}">${_artIcon('cake',12)} ${esc(t('bdRidesBdayShort'))}</span>`:''}`:`<span class="bd-sub">${t('bdNoRide')}</span>`}</td>
+        <td data-nosort>${_bdCkCell(c)}</td>
+        <td data-nosort>${_bdWishHtml(c,(r.ago>=1&&r.ago<=7)?r.lastY:r.y)}</td>
+      </tr>`;}).join('')}</tbody>
+  </table></div>${more}`;
+}
+function _bdPaintList(){const el=document.getElementById('bd-list');if(el)el.innerHTML=_bdListHtml();_pbS('bd').ids=_bdFiltered().map(r=>String(r.c.id));_pbPaint('bd');} // the bar's All follows the search
+function _bdCsv(){
+  const m=new Map(_bdRows().rows.map(r=>[String(r.c.id),r]));
+  _pbCsvGo('bd','birthdays',t('commTabBirthdays'),[t('nameLabel'),t('repColPhone'),t('bdColBirthday'),t('bdColWhen'),t('bdColAge')],id=>{const r=m.get(id);if(!r)return null;
+    return[r.c.name||'',r.c.phone||'',r.date,_bdWhen(r.days),r.turns];});
+}
+function _bdSetRange(v){S._bdRange=v;S._bdShow=0;renderCommunity();}
+function _bdSetMonth(m){S._bdMonth=(+S._bdMonth===+m)?0:+m;S._bdShow=0;renderCommunity();}
+function _bdSetLang(v){S._bdLang=v;renderCommunity();}
+function _bdSetTag(v){S._bdTag=v;S._bdMonth=0;S._bdShow=0;renderCommunity();}
+// Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
+function _on__commBirthdays_1(event,el){S._bdQ=el.value;S._bdShow=0;_debRender('bd',_bdPaintList)}
+function _on__commBirthdays_2(event,el){S._bdFocused=true}
+function _on__commBirthdays_3(event,el){S._bdFocused=false}
+function _commBirthdays(){
+  _bdCkLoad();
+  const B=_bdRows(),rows=B.rows,today=B.today,comm=B.tag===BD_TAG;
+  const todays=rows.filter(r=>r.days===0);
+  const recent=rows.filter(r=>r.ago>=1&&r.ago<=7).sort((a,b)=>a.ago-b.ago);
+  const n7=rows.filter(r=>r.days<=7).length,n30=rows.filter(r=>r.days<=30).length;
+  const ages=rows.map(r=>r.days===0?r.turns:r.turns-1);
+  const avg=ages.length?Math.round(ages.reduce((a,b)=>a+b,0)/ages.length):0;
+  const kpi=(v,l,sub)=>`<div class="analytics-kpi-card"><div class="analytics-kpi-value">${v}</div><div class="analytics-kpi-label">${l}</div>${sub?`<div class="analytics-kpi-sub">${sub}</div>`:''}</div>`;
+  // Today: a card of its own, with a little confetti (none for reduced motion).
+  const conf=Array.from({length:14},(_,i)=>`<i data-cssv="${_cssv({'--x':`${(i*7.3)%100}%`,'--d':`${(i%5)*0.6}s`,'--c':['var(--green)','#f5b301','#ff6b8b','#4aa8ff'][i%4]})}"></i>`).join('');
+  const hero=todays.length?`<div class="bd-hero" role="region" aria-label="${esc(t('bdTodayTitle'))}">
+    <div class="bd-confetti" aria-hidden="true">${conf}</div>
+    <div class="bd-hero-title">${_artIcon('cake',16)} ${t('bdTodayTitle')}</div>
+    <div class="bd-hero-list">${todays.map(r=>`<div class="bd-hero-item">${_bdAvatar(r.c)}<div class="bd-who-txt"><div class="bd-name">${esc(r.c.name||'')}</div><div class="bd-sub">${esc(t('bdTurns').replace('{0}',r.turns))}${_bdMilestone(r.turns)?` · ★ ${esc(t('bdMilestone'))}`:''}</div></div>${_bdWishHtml(r.c,r.y)}</div>`).join('')}</div>
+  </div>`:'';
+  const late=recent.length?`<div class="chart-card bd-late">
+    <div class="chart-card-title">${t('bdRecent')}</div>
+    <div class="chart-card-sub">${t('bdRecentSub')}</div>
+    <div class="bd-hero-list">${recent.map(r=>`<div class="bd-hero-item">${_bdAvatar(r.c)}<div class="bd-who-txt"><div class="bd-name">${esc(r.c.name||'')}</div><div class="bd-sub">${esc(_bdAgo(r.ago))} · ${esc(t('bdTurned').replace('{0}',r.lastY-(r.y-r.turns)))}</div></div>${_bdWishHtml(r.c,r.lastY)}</div>`).join('')}</div>
+  </div>`:'';
+  // Birthdays by month: tap a month to see only it.
+  const per=Array(13).fill(0);rows.forEach(r=>per[r.bm]++);
+  const max=Math.max(1,...per.slice(1)),curM=+today.slice(5,7),selM=+S._bdMonth||0;
+  const months=`<div class="chart-card">
+    <div class="chart-card-title">${t('bdByMonth')}</div>
+    <div class="chart-card-sub">${t('bdByMonthSub')}</div>
+    <div class="bd-months" role="group" aria-label="${esc(t('bdByMonth'))}">${per.slice(1).map((n,i)=>{const m=i+1;const lbl=_bdDate(`2000-${String(m).padStart(2,'0')}-15`,{month:'short'});
+      return`<button type="button" class="bd-mon${m===curM?' now':''}${m===selM?' sel':''}" aria-pressed="${m===selM}" data-on-click="${_on("_bdSetMonth",m)}" title="${esc(lbl)}: ${n}"><span class="bd-mon-n">${n||''}</span><span class="bd-mon-track"><span class="bd-mon-bar cmy-bd-bar" data-cssv="${_cssv({'--cmy-h':Math.round(n/max*100)+'%'})}"></span></span><span class="bd-mon-l">${esc(lbl)}</span></button>`;}).join('')}</div>
+  </div>`;
+  const rng=S._bdRange||'all';
+  const pill=(k,l)=>`<button type="button" class="filter-pill${rng===k?' active':''}" aria-pressed="${(rng===k)?'true':'false'}" data-on-click="${_on("_bdSetRange",k)}">${l}</button>`;
+  // The Tag filter: every tag by name, then anyone holding a tag, then every account.
+  const tagOpts=_tagsShown().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))).map(x=>[x.id,x.name||x.id]).concat([['any',t('acrTagAny')],['all',t('filterAll')]]);
+  // The list in use is always one of the options. Without the Community tag in S.tags (the tags
+  // not loaded, or the tag removed) none was selected, and the browser showed the first tag.
+  if(!tagOpts.some(([v])=>v===B.tag))tagOpts.unshift([B.tag,t('commTitle')]);
+  const tagSel=`<select class="filter-select" aria-label="${esc(t('acrFilterTag'))}" data-on-change="${_on("_bdSetTag",_P("value"))}">${tagOpts.map(([v,l])=>`<option value="${esc(v)}"${B.tag===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const langs=['auto',...Object.keys(BD_MSG)];
+  const langSel=`<label class="filter-field bd-lang"><span class="filter-field-lbl">${t('bdMsgLang')}</span><select class="filter-select" data-on-change="${_on("_bdSetLang",_P("value"))}">${langs.map(l=>`<option value="${l}"${(S._bdLang||'auto')===l?' selected':''}>${l==='auto'?esc(t('bdMsgAuto')):esc(_langOf(l).label||l)}</option>`).join('')}</select></label>`;
+  return`<div class="form-section cmy-mt0">
+    <div class="bd-head"><div><h2 class="form-title">${t('commTabBirthdays')}</h2><div class="page-sub cmy-bd-sub">${t(comm?'bdSub':'bdSubAll')}</div></div>
+      <div class="bd-head-btns">${_bdRows(BD_TAG).rows.length?`<button type="button" class="btn-sm btn-secondary" id="bd-wk-btn" data-on-click="${_on("_bdWkOpen")}">${_artIcon('print',13)} ${t('bdWkBtn')}</button>`:''}${rows.length?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_bdIcs")}">${_artIcon('download',13)} ${t('bdCalendar')}</button>`:''}</div></div>
+    ${B.missing?`<div class="bd-missing">${t(comm?'bdMissing':'bdMissingAll').replace('{0}',B.missing)}</div>`:''}
+    ${hero}
+    <div class="analytics-kpi-grid bd-kpis">${kpi(todays.length,t('bdKpiToday'))}${kpi(n7,t('bdKpiWeek'))}${kpi(n30,t('bdKpiMonth'))}${kpi(avg||'—',t('bdKpiAvgAge'))}${kpi(B.missing,t('bdKpiMissing'))}</div>
+    ${late}
+    ${rows.length?months:''}
+    ${listToolbar({key:'bd',cls:'bd-tools',q:{v:S._bdQ,fn:_on("_on__commBirthdays_1",_EV,_EL),ph:t('searchWord'),id:'bd-search',
+      at:`type="search" data-on-focus="${_on("_on__commBirthdays_2",_EV,_EL)}" data-on-blur="${_on("_on__commBirthdays_3",_EV,_EL)}"`},
+      pills:`${pill('all',t('bdRangeAll'))}${pill('7',t('bdRange7'))}${pill('30',t('bdRange30'))}${pill('90',t('bdRange90'))}
+      ${selM?`<button type="button" class="filter-pill active" aria-pressed="true" data-on-click="${_on("_bdSetMonth",selM)}">${esc(_bdDate(`2000-${String(selM).padStart(2,'0')}-15`,{month:'long'}))} ×</button>`:''}`,
+      f:[_fField(t('acrFilterTag'),tagSel)+_fField(t('sortBy'),`<select class="filter-select bd-sort" aria-label="${esc(t('sortBy'))}" data-on-change="${_on("_bdSet","_bdSort",_P("value"))}">${[['',t('bdSortSoon')],['spentHi',t('spMost')],['spentLo',t('spLeast')]].map(([v,l])=>`<option value="${v}"${(S._bdSort||'')===v?' selected':''}>${l}</option>`).join('')}</select>`)+_fField(t('spLbl'),_spSel(S._bdSpent||'',_on("_bdSet","_bdSpent",_P("value"))))+_fField(t('ckTitle'),`<select class="filter-select" aria-label="${esc(t('ckTitle'))}" data-on-change="${_on("_bdSet","_bdCkF",_P("value"))}">${[['',t('filterAll')],['pic',t('bdCkPic')],['name',t('bdCkName')],['none',t('bdCkNone')]].map(([v,l])=>`<option value="${v}"${(S._bdCkF||'')===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`),'',[..._fS(S,'_bdSpent'),..._fS(S,'_bdCkF'),{key:'_bdTag',kind:'select',isOn:()=>_bdTag()!==BD_TAG,clear:()=>{S._bdTag='';S._bdMonth=0;}}]],
+      extra:langSel+_pbBar('bd',_bdFiltered().map(r=>r.c.id),'_bdCsv')})}
+    <div id="bd-list">${_bdListHtml()}</div>
+  </div>`;
+}
+// Every member's birthday as a yearly all-day event with a 9 am reminder, for any calendar app.
+// Day and month only: the file carries no year and no age.
+// A file of names and birthdays: the export right, the manager's approval and the personal-data log, as the CSV beside it
+// (_pbCsvGo; full review 2026-12-22, app39-2).
+async function _bdIcs(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
+  const B=_bdRows();if(!B.rows.length)return;
+  if(!await _pinApprove(t('bdCalendar')))return;
+  const esc2=s=>String(s).replace(/[\\,;]/g,x=>'\\'+x).replace(/\n/g,'\\n');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MicroMobility//Community birthdays//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:'+esc2(t('commTabBirthdays'))];
+  B.rows.forEach(r=>{
+    const d=r.date.replace(/-/g,''),end=_isoAddDays(r.date,1).replace(/-/g,'');
+    lines.push('BEGIN:VEVENT','UID:bd-'+String(r.c.id).replace(/[^A-Za-z0-9_-]/g,'')+'@micromobility','DTSTAMP:'+stamp,
+      'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+end,
+      r.bm===2&&r.bd===29?'RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1':'RRULE:FREQ=YEARLY',
+      'SUMMARY:'+esc2(t('bdCalSummary').replace('{0}',r.c.name||'')),'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY','DESCRIPTION:'+esc2(t('bdCalSummary').replace('{0}',r.c.name||'')),'END:VALARM','END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  const url=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='community-birthdays.ics';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  _piiExport(t('commTabBirthdays')+' (.ics)',B.rows.length,['birth_date'],'export');
+  toast(t('bdCalendarDone').replace('{0}',B.rows.length),'success');
+}
+// ── A week of birthdays on paper (the user, 2026-11-11: "add a print button in birthdays section that makes me choose a
+// saturday then it prints all the names that have their birthdays from the sunday before that saturday until the
+// saturday"). Their picks: always the Community's members (BD_TAG), whatever the Tag filter shows; a pop-up listing
+// Saturdays, the coming one first picked; one table, Sunday to Saturday, then by name. The sheet holds the day, the name
+// and the mobile number only (the user, the same day: "in birthday report only include day name mobile number only";
+// birth date, age, email, Instagram and LinkedIn came off it). A leap-day birthday falls on 28 February in a year without a
+// 29th, as on the tab (_bdOn).
+function _bdWkDow(iso){return new Date(Date.parse(iso+'T00:00:00Z')).getUTCDay();}
+// The coming Saturday, today when today is one (KSA days).
+function _bdWkSat(today){today=today||todayStr();return _isoAddDays(today,(6-_bdWkDow(today)+7)%7);}
+function _bdWkRows(sat){
+  const sun=_isoAddDays(sat,-6),days=Array.from({length:7},(_,i)=>_isoAddDays(sun,i)),rows=[];
+  _bdRows(BD_TAG).rows.forEach(r=>{
+    const born=r.y-r.turns,d=days.find(x=>_bdOn(+x.slice(0,4),r.bm,r.bd)===x); // the week can cross New Year
+    if(d&&+d.slice(0,4)-born>=1)rows.push({c:r.c,date:d,age:+d.slice(0,4)-born});
+  });
+  rows.sort((a,b)=>a.date.localeCompare(b.date)||String(a.c.name||'').localeCompare(String(b.c.name||'')));
+  return{sun,sat,rows};
+}
+function _bdWkRange(sun,sat){const f={weekday:'short',day:'numeric',month:'short'};return _bdDate(sun,f)+' – '+_bdDate(sat,f)+' '+_bdDate(sat,{year:'numeric'});}
+function _bdWkInfo(sat){const W=_bdWkRows(sat),n=W.rows.length;return`<div>${esc(_bdWkRange(_isoAddDays(sat,-6),sat))} · ${esc(n?(n===1?t('bdWkOne'):t('bdWkN').replace('{0}',n)):t('bdWkNone'))}</div>${_bdCkWkList(W)}`;}
+// Eight weeks back to twelve ahead.
+function _bdWkOpen(){
+  const cur=_bdWkSat(),sats=Array.from({length:21},(_,i)=>_isoAddDays(cur,(i-8)*7));
+  S._bdWk=cur;_bdCkLoad();
+  _wsDlg(t('bdWkTitle'),esc(t('bdWkSub')),
+    `<div class="form-group"><label for="bd-wk-sat">${t('bdWkSat')}</label><select id="bd-wk-sat" data-on-change="${_on("_bdWkPick",_P("value"))}">${sats.map(s=>`<option value="${s}"${s===cur?' selected':''}>${esc(_bdDate(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</option>`).join('')}</select></div>
+    <div id="bd-wk-info" class="bd-wk-info" aria-live="polite"></div>`,
+    `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary" id="bd-wk-go" data-on-click="${_on("_bdWkPrint")}">${_artIcon('print',13)} ${t('repPrintNow')}</button>`);
+  _bdWkPick(cur);
+}
+function _bdWkPick(v){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))||_bdWkDow(v)!==6)return;
+  S._bdWk=v;
+  const i=document.getElementById('bd-wk-info');if(i)i.innerHTML=_bdWkInfo(v);
+  const b=document.getElementById('bd-wk-go');if(b)b.disabled=!_bdWkRows(v).rows.length;
+}
+function _bdWkPrint(){
+  const W=_bdWkRows(S._bdWk||_bdWkSat());
+  if(!W.rows.length){toast(t('bdWkNone'),'info');return;}
+  if(_bdCkWait())return;
+  const range=_bdWkRange(W.sun,W.sat);
+  const body=`<div class="totals"><div class="total-item"><span class="total-num">${W.rows.length}</span><span class="total-lbl">${esc(t('commTabBirthdays'))}</span></div></div>
+    <table><thead><tr><th>${t('colDay')}</th><th>${t('nameLabel')}</th><th>${t('vlShPhone')}</th><th>${t('ckTitle')}</th></tr></thead>
+    <tbody>${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);return`<tr><td>${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))}</td><td class="rp-name">${esc(r.c.name||'')}</td><td><bdi dir="ltr">${esc(r.c.phone?fmtPhone(r.c.phone):'—')}</bdi></td><td>${!ck?`<span class="bd-ck-none">${esc(t('bdCkNone'))}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-img" src="${esc(ck.cake_pic)}" alt="${esc(t('ckPicAlt'))}">`:`<span class="bd-ck-name">${esc(r.c.name||'')}</span>`}</td></tr>`;}).join('')}</tbody></table>`;
+  const win=_openReport(_reportShell({rid:'bday',kind:esc(t('bdWkKind')),title:esc(range),docTitle:t('bdWkKind')+' '+W.sun+' – '+W.sat,body,maxWidth:'720px'}));
+  if(!win){toast(t('repPopupBlocked'),'warning');return;}
+  closeConfirm();
+  _piiExport(t('bdWkKind')+' '+W.sun+' – '+W.sat,W.rows.length,['phone'],'print');
+}
+// ── The birthday cake on the staff side (the user, 2026-12-18; migration 20261218190000) ────────────────────────────
+// What each Community member asked to go on the Saturday birthday cake: their picture (customers.cake_pic) or just their
+// name (cake_choice 'name'). Read for the answered accounts only (a few hundred rows), apart from the riders' copy every
+// desk keeps, when Birthdays opens and at most every five minutes after. S._bdCk = {at, busy, err, m: Map(id -> row)}.
+function _bdCkLoad(force){
+  const K=S._bdCk;if(K&&(K.busy||(!force&&Date.now()-K.at<3e5)))return;
+  const cur={at:Date.now(),busy:true,err:false,m:(K&&K.m)||new Map()};S._bdCk=cur;
+  _pagedAll(()=>sb.from('customers').select('id,cake_choice,cake_pic,cake_at').not('cake_choice','is',null).order('id')).then(r=>{
+    cur.busy=false;cur.at=Date.now();
+    if(r.error){_bdCkFail(cur);return;}
+    const m=new Map();(r.data||[]).forEach(x=>{if(x&&x.id!=null)m.set(String(x.id),x);});cur.m=m;
+    if(_pplOpen())_bdPaintList();
+    const i=document.getElementById('bd-wk-info');if(i&&S._bdWk)i.innerHTML=_bdWkInfo(S._bdWk);
+  },()=>_bdCkFail(cur));
+}
+// A read that failed says so and is tried again on the next open after a quarter of a minute (full review 2026-12-22,
+// app39-3): with nothing read yet every member showed as not answered, and the week's cake files drew names for pictures.
+function _bdCkFail(cur){
+  cur.busy=false;cur.err=true;cur.at=Date.now()-3e5+15e3;
+  if(_pplOpen()&&document.getElementById('bd-list'))_bdPaintList();
+  const i=document.getElementById('bd-wk-info');if(i&&S._bdWk)i.innerHTML=_bdWkInfo(S._bdWk);
+}
+function _bdCkBad(){const K=S._bdCk;return !K||(!K.m.size&&(K.busy||K.err));} // nothing read yet: still loading, or the read failed
+function _bdCkRetry(){_bdCkLoad(true);if(document.getElementById('bd-list'))_bdPaintList();}
+function _bdCkWait(){if(!_bdCkBad())return false;const K=S._bdCk;toast(t(K&&K.busy?'loadingLabel':'errConnection'),K&&K.busy?'info':'error');if(!K||!K.busy)_bdCkLoad(true);return true;}
+function _bdCkOf(id){const K=S._bdCk,r=K&&K.m.get(String(id));return r&&(r.cake_choice==='pic'&&_bdCkOurs(r.cake_pic)||r.cake_choice==='name')?r:null;}
+// Only a picture in this project's own storage is loaded: an address elsewhere is the member's to change at any time, and
+// tells its owner who opened it (dbgrants-6). The database refuses new ones (20261222210900).
+function _bdCkOurs(u){try{return new URL(String(u||'')).origin===new URL(SUPABASE_URL).origin;}catch(e){return false;}}
+// The list's Cake cell: the picture (opens full size), "Name", or not answered yet.
+function _bdCkCell(c){
+  const r=_bdCkOf(c.id);
+  if(!r&&S._bdCk&&S._bdCk.err&&!S._bdCk.busy&&!S._bdCk.m.size)return`<button type="button" class="btn-sm btn-muted bd-ck-retry" data-on-click="${_on('_bdCkRetry')}">${esc(t('retryBtn'))}</button>`;
+  if(!r)return`<span class="bd-sub bd-ck-no">${esc(t(S._bdCk&&!S._bdCk.busy?'bdCkNone':'loadingLabel'))}</span>`;
+  if(r.cake_choice==='name')return`<span class="bd-ck-chip">${_artIcon('cake',12)} ${esc(t('bdCkName'))}</span>`;
+  return`<a class="bd-ck-th" href="${esc(r.cake_pic)}" target="_blank" rel="noopener" title="${esc(t('bdCkOpen'))}" aria-label="${esc(t('bdCkOpen'))}: ${esc(c.name||'')}"><img src="${esc(r.cake_pic)}" alt="" loading="lazy" decoding="async" crossorigin="anonymous" width="40" height="40"></a>`;
+}
+function _bdCkHit(id){const f=S._bdCkF||'';if(!f)return true;const r=_bdCkOf(id);return f==='none'?!r:!!r&&r.cake_choice===f;}
+// ── The week's cake files: every picture and name of the week in one sheet, and each one alone, as PDF and JPEG.
+// A picture is the member's own, as uploaded; a name is drawn on a white card in the page's own font (so Arabic is
+// joined as on screen). The sheet lays them out in a grid on a landscape A4 at 300 dpi. jsPDF (vendor/) is fetched the
+// first time a PDF is asked for and holds the JPEGs as they are: no fonts are needed.
+const BD_CK_W=3508,BD_CK_H=2480;
+let _bdCkPdfP=null;
+function _bdCkPdf(){
+  if(window.jspdf)return Promise.resolve(window.jspdf);
+  if(!_bdCkPdfP){_bdCkPdfP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='/vendor/jspdf-2.5.2.umd.min.js';sc.addEventListener('load',()=>res(window.jspdf));sc.addEventListener('error',rej);document.head.appendChild(sc);});_bdCkPdfP.catch(()=>{_bdCkPdfP=null;});}
+  return _bdCkPdfP;
+}
+async function _bdCkBitmap(url){
+  const r=await fetch(url,{mode:'cors',cache:'no-store'});if(!r.ok)throw new Error('pic '+r.status);
+  const b=await r.blob();
+  if(typeof createImageBitmap==='function')return createImageBitmap(b);
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(b),i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u;});
+}
+function _bdCkFont(){try{return getComputedStyle(document.body).fontFamily||'sans-serif';}catch(_){return'sans-serif';}}
+// The name, as large as fits the box, over at most three lines.
+function _bdCkDrawName(x,name,bx,by,bw,bh){
+  const words=String(name||'').trim().split(/\s+/).filter(Boolean),fam=_bdCkFont();
+  x.fillStyle='#141815';x.textAlign='center';x.textBaseline='middle';
+  for(let size=Math.floor(bh/1.6);size>=12;size=Math.floor(size*.92)){
+    x.font=`700 ${size}px ${fam}`;
+    const lines=[];let cur='';
+    for(const w of words){const n=cur?cur+' '+w:w;if(!cur||x.measureText(n).width<=bw)cur=n;else{lines.push(cur);cur=w;}}
+    if(cur)lines.push(cur);
+    const lh=size*1.25;
+    if(lines.length<=3&&lines.every(l=>x.measureText(l).width<=bw)&&lines.length*lh<=bh){
+      lines.forEach((l,i)=>x.fillText(l,bx+bw/2,by+bh/2+(i-(lines.length-1)/2)*lh));return;
+    }
+  }
+}
+function _bdCkFit(bmp,bx,by,bw,bh){const iw=bmp.width,ih=bmp.height,k=Math.min(bw/iw,bh/ih),w=iw*k,h=ih*k;return[bx+(bw-w)/2,by+(bh-h)/2,w,h];}
+// One member's card: their picture as it is, or their name on white (1800 x 1200).
+async function _bdCkOne(r){
+  const ck=_bdCkOf(r.c.id);
+  if(ck&&ck.cake_choice==='pic'){
+    const bmp=await _bdCkBitmap(ck.cake_pic);
+    const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0);
+    return c;
+  }
+  const c=document.createElement('canvas');c.width=1800;c.height=1200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  _bdCkDrawName(x,r.c.name,120,120,1560,960);
+  return c;
+}
+// Everyone of the week on one landscape A4: a grid as near square as the count allows, each card fitted in its cell.
+async function _bdCkSheet(rows){
+  const n=rows.length,cols=Math.ceil(Math.sqrt(n*BD_CK_W/BD_CK_H)),lines=Math.ceil(n/cols),M=90,G=50;
+  const c=document.createElement('canvas');c.width=BD_CK_W;c.height=BD_CK_H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  const cw=(BD_CK_W-2*M-(cols-1)*G)/cols,ch=(BD_CK_H-2*M-(lines-1)*G)/lines;
+  for(let i=0;i<n;i++){
+    const one=await _bdCkOne(rows[i]),col=i%cols,row=Math.floor(i/cols);
+    // the last line is centred when it is short
+    const inRow=row===lines-1?n-row*cols:cols,off=(cols-inRow)*(cw+G)/2;
+    const[dx,dy,dw,dh]=_bdCkFit(one,M+off+col*(cw+G),M+row*(ch+G),cw,ch);
+    x.drawImage(one,dx,dy,dw,dh);
+  }
+  return c;
+}
+function _bdCkBlob(c){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.92));}
+async function _bdCkPdfOf(c){
+  const J=await _bdCkPdf(),land=c.width>=c.height;
+  const P=new J.jsPDF({orientation:land?'landscape':'portrait',unit:'pt',format:'a4',compress:true});
+  const W=P.internal.pageSize.getWidth(),H=P.internal.pageSize.getHeight(),[dx,dy,dw,dh]=_bdCkFit(c,24,24,W-48,H-48);
+  P.addImage(c.toDataURL('image/jpeg',.92),'JPEG',dx,dy,dw,dh);
+  return P.output('blob');
+}
+function _bdCkSave(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u);},4000);}
+function _bdCkFile(sat,who,ext){const w=String(who||'').normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40)||'member';return`birthday-cake-${sat}-${w}.${ext}`;}
+// what: 'all' or a customer id; kind: 'pdf' or 'jpg'.
+async function _bdCkGet(what,kind){
+  const W=_bdWkRows(S._bdWk||_bdWkSat()),rows=what==='all'?W.rows:W.rows.filter(r=>String(r.c.id)===String(what));
+  if(!rows.length){toast(t('bdWkNone'),'info');return;}
+  if(_bdCkWait())return;
+  if(S._bdCkBusy)return;S._bdCkBusy=true;toast(t('bdCkMaking'),'info');
+  try{
+    const c=what==='all'?await _bdCkSheet(rows):await _bdCkOne(rows[0]);
+    const blob=kind==='pdf'?await _bdCkPdfOf(c):await _bdCkBlob(c);
+    _bdCkSave(blob,_bdCkFile(W.sat,what==='all'?t('bdCkAllFile'):rows[0].c.name,kind));
+    _piiExport(t('bdWkKind')+' '+W.sun+' – '+W.sat+' ('+t('ckTitle')+')',rows.length,['birth_date'],'export'); // the files say whose birthday falls that week
+  }catch(e){toast(t('bdCkErr'),'error');try{_logError('birthday cake file: '+((e&&e.message)||e),'community',true);}catch(_){}}
+  finally{S._bdCkBusy=false;}
+}
+// The week's people in the Print a week pop-up, each with what goes on the cake and its two files.
+function _bdCkWkList(W){
+  if(!W.rows.length)return'';
+  const btn=(id,k)=>`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_bdCkGet",id,k)}">${k==='pdf'?'PDF':'JPEG'}</button>`;
+  return`<ul class="bd-ck-wk">${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);
+    const what=!ck?`<span class="bd-ck-th bd-ck-th0" aria-hidden="true">${_artIcon('cake',16)}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-th" src="${esc(ck.cake_pic)}" alt="" loading="lazy" decoding="async" crossorigin="anonymous" width="40" height="40">`:`<span class="bd-ck-th bd-ck-th0" aria-hidden="true">${_artIcon('cake',16)}</span>`;
+    return`<li class="bd-ck-li">${what}<div class="bd-who-txt"><div class="bd-name">${esc(r.c.name||'')}</div><div class="bd-sub">${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))} · ${esc(t(!ck?'bdCkNoneName':ck.cake_choice==='pic'?'bdCkPic':'bdCkName'))}</div></div><span class="bd-ck-btns">${btn(r.c.id,'pdf')}${btn(r.c.id,'jpg')}</span></li>`;}).join('')}</ul>
+    <div class="bd-ck-all"><span class="bd-sub">${esc(t('bdCkAll'))}</span>${btn('all','pdf')}${btn('all','jpg')}</div>`;
+}
