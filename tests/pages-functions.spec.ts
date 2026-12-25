@@ -748,6 +748,14 @@ test.describe('the Apple Wallet pass', () => {
     expect(fr.json.eventTicket.backFields.find((f: { key: string }) => f.key === 'help').value).not.toMatch(/bike/i);
     // the kinds the app gives no pass
     for (const k of ['t100r', 'ktbus', 'arena', 'rm10k']) expect((await pass(road, comm(k))).status, k).toBe(409);
+    // Victory Lap, the DEFE run and the blood donation have theirs (the owner, 2026-12-25): the athlete's race and division on
+    // the front, the team's code on the back, and never "pay at the booth" for a race paid by transfer
+    const vl = await pass({ ...road, price: 150, vl: { race: 'xd', div: 'op', team: 'VL-ABCD' } } as typeof booking, comm('vlap', { paid_ride: true }), PW);
+    expect(vl.status).toBe(200);
+    expect(vl.json.eventTicket.auxiliaryFields.find((f: { key: string }) => f.key === 'race')).toMatchObject({ label: 'YOUR RACE', value: 'Mixed Doubles \u00b7 Open' });
+    expect(vl.json.eventTicket.backFields.find((f: { key: string }) => f.key === 'team')).toMatchObject({ value: 'VL-ABCD' });
+    expect(vl.json.eventTicket.backFields.find((f: { key: string }) => f.key === 'pay')).toBeUndefined();
+    for (const k of ['defe5k', 'blood']) expect((await pass(road, comm(k))).status, k).toBe(200);
     // the serial is the booking made first, not the lowest id
     const first = { ...road, id: 'zzz111', registered_at: '2099-01-01T08:00:00Z' }, later = { ...road, id: 'aaa222', registered_at: '2099-01-01T09:00:00Z' };
     expect((await pass(later as typeof booking, circuit, PW, { rows: [first as typeof booking] })).json.serialNumber).toBe('zzz111');
@@ -1095,6 +1103,9 @@ test.describe('the Google Wallet pass', () => {
     for (const kind of ['t100r', 'arena', 'ktbus', 'rm10k']) {
       expect((await gpass(booking, { ...circuit, event_kind: 'community', ride_kind: kind, needs_approval: false })).status, kind).toBe(409);
     }
+    const vl = await gpass({ ...booking, vl: { race: 'md', div: 'el', team: 'VL-ABCD' } } as typeof booking, { ...circuit, event_kind: 'community', ride_kind: 'vlap', needs_approval: false });
+    const mod = (id: string) => vl.obj.textModulesData.find((m: { id: string }) => m.id === id);
+    expect([mod('race').body, mod('team').body]).toEqual(['Men\u2019s Doubles \u00b7 Elite', 'VL-ABCD']);
     const tr = await gpass(booking, { ...circuit, event_kind: 'community', ride_kind: 'testride', needs_approval: false });
     expect(tr.status).toBe(200);
     expect(tr.cls.eventName.defaultValue.value).toBe('Test ride');

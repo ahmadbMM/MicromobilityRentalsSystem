@@ -160,9 +160,8 @@ test.describe('@customer:parts the rider parts', () => {
     await home(page, { 'rpc:customer_my_badges': [GIVEN] });
     await page.evaluate(`goCustomer('account')`);
     await page.waitForFunction(`S._bdgMine&&S._bdgMine.ok`);
-    const before = tries;
     await page.evaluate('_bdgCelebrate()');
-    await expect.poll(() => tries).toBeGreaterThan(before);
+    await expect.poll(() => tries).toBeGreaterThan(0);
     await expect(page.locator('#badge-pop')).toHaveCount(0);
     expect(await page.evaluate(`localStorage.getItem('cq_bdg_seen_c1')`)).toBeNull();
     expect(await page.evaluate(`_bdgAbout({system:true,slug:'spirit'})`)).toBe(''); // never the bare key

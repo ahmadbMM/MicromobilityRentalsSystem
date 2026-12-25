@@ -15,6 +15,7 @@ export default tseslint.config(
   { ignores: ['node_modules/**', 'dist/**', 'test-results/**', 'vendor/**', '**/*.mjs', 'service-worker.js', 'staff.js', 'app.js', 'rider-parts/**', 'member-hub.js', 'member-ask.js', 'route-page.js', 'distance-board.js', 'calendar-feed.js', 'learn-ladder.js', 'rider-help.js', 'rider-testimonial.js', 'rider-safety.js', 'rider-results.js', 'staff-results.js', 'rider-merch.js', 'rider-survey.js', 'lap-page.js', 'bike-report.js', 'rider-updates.js', 'badge-share.js', 'staff-parts/**', 'functions/api/wallet-pass.js', 'design_handoff_erp_reskin/**', '.claude/**'] },
   { ignores: ['helper-path.js'] }, // the Helper path card's own file: a classic script that reads the page's globals, as member-hub.js
   { ignores: ['company-challenge.js'] }, // Account > Company challenge's own file (F26): a classic script on the page's globals, as member-hub.js is
+  { ignores: ['tt-probe.js'] }, // the Trusted Types trial's page file: a plain browser script
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

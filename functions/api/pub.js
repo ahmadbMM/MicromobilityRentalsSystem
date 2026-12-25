@@ -85,6 +85,7 @@ function out(body, from, how) {
     'Cache-Control': 'no-store',
     'X-Pub': how,
     'X-Content-Type-Options': 'nosniff',
+    'Cross-Origin-Resource-Policy': 'same-origin', // the page's own reads: no other site loads them
   };
   const range = from.get('Content-Range');
   if (range) headers['Content-Range'] = range;
@@ -92,5 +93,5 @@ function out(body, from, how) {
 }
 
 function no(status) {
-  return new Response(JSON.stringify({ ok: false }), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  return new Response(JSON.stringify({ ok: false }), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Cross-Origin-Resource-Policy': 'same-origin' } });
 }

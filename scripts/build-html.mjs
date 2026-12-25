@@ -759,6 +759,14 @@ let robots = await readFile(robotsUrl, 'utf8');
 const robotsBefore = robots;
 robots = robots.replace(/^Sitemap: .*$/m, `Sitemap: ${origin}/sitemap.xml`);
 if (!/^Sitemap: /m.test(robots)) throw new Error('build: robots.txt has no Sitemap line to rewrite');
+// The crawlers that let a search engine or an assistant find and cite a page are named and allowed (seo-discovery-7). A named
+// crawler reads its own group only, so the group repeats every private path of the first one: written here from it, so
+// they cannot drift. Crawlers that collect text for training are not named: that is the owner's choice, not made yet.
+const ANSWER_BOTS = ['OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Claude-SearchBot', 'Bingbot'];
+const privatePaths = (robots.split(/^User-agent: \*$/m)[1] || '').split(/^(?:User-agent|Sitemap|# Search and answer)/m)[0].match(/^Disallow: .*$/gm) || [];
+if (!privatePaths.length) throw new Error("build: robots.txt's first group names no private path");
+const answers = `# Search and answer crawlers, written by scripts/build-html.mjs: the same private paths as above.\n${ANSWER_BOTS.map((b) => `User-agent: ${b}\n`).join('')}Allow: /\n${privatePaths.join('\n')}\n\n`;
+robots = robots.replace(/^# Search and answer crawlers[\s\S]*?(?=^Sitemap: )/m, '').replace(/^Sitemap: /m, () => `${answers}Sitemap: `);
 if (robots !== robotsBefore) await put(robotsUrl, robots);
 
 // The middleware answers by host: the site's own (no way into staff from it) and the ones it has had

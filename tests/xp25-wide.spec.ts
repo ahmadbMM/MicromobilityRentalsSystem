@@ -183,14 +183,14 @@ test.describe('@customer:wide Bookings on a computer', () => {
     await expect(tk(page)).toBeInViewport(); // brought up to be read
   });
 
-  test('across 1024 px: the open ticket stays open, in its row on a narrow window and in the pane on a wide one; the tabs move with it', async ({ page }) => {
+  test('across 1024 px: the open ticket stays open, in its row on a narrow window and in the pane on a wide one; the tabs stay in the top bar', async ({ page }) => {
     await open(page);
     await row(page, 'up-2027-01-03').click();
     await page.setViewportSize({ width: 1000, height: 800 });
     await expect(page.locator('.mr2')).toHaveCount(0);
     await expect(page.locator('#tab-myrides [id="up-2027-01-03"].wl-open')).toHaveCount(1);
     expect(at(page)).toBe('/my-bookings');
-    await expect(page.locator('main>#customer-tab-nav')).toBeVisible();
+    await expect(page.locator('#topbar>#customer-tab-nav')).toBeVisible();
     await page.locator('#tab-myrides [id="up-2026-12-29"] .mr-up-strip').click(); // in place, as on a phone
     await page.setViewportSize({ width: 1300, height: 800 });
     await expect(tk(page)).toContainText('29 Dec 2026');

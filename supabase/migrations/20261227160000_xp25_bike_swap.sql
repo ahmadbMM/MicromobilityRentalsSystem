@@ -20,7 +20,7 @@
 --     fault, never the height. It does not leave after 30 minutes as a waiting rider does. bikecrew_board: 'problem' on the row.
 --
 -- Changed from their live text (read 2026-12-25, the same in both databases; md5 of prosrc):
---   whole: bike_report 2fef3a340048cafebe4d23abe344006b (a new last argument: the old signature is dropped in this transaction)
+--   whole: bike_report 1e257fbbf5cfda8d560d6814eb9dadd8 (a new last argument: the old signature is dropped in this transaction)
 --   in place, each piece found exactly once: screen_feed a47ba7e7c35d83f9354f969336967fdd, bikecrew_board
 --   66e958f283cc0f29c93b2b2f89baf918, bikecrew_undo e848881a1425c71dcc400c434dae8cc0, _bikecrew_rpcs, _pii_min_rpcs.
 -- No row that exists is changed. Rollback: supabase/rollbacks/20261227160000_xp25_bike_swap.sql.
@@ -38,7 +38,7 @@ begin
   end if;
   if to_regprocedure('public.bike_report(text,text,text,text,text,text,boolean)') is null then
     select md5(prosrc) into m from pg_proc where oid = to_regprocedure('public.bike_report(text,text,text,text,text,text)');
-    if m is distinct from '2fef3a340048cafebe4d23abe344006b' then
+    if m is distinct from '1e257fbbf5cfda8d560d6814eb9dadd8' then
       raise exception 'bike_report is not the text this file was written from (md5 %)', m;
     end if;
   end if;
@@ -183,12 +183,13 @@ begin
   end if;
   v_type := coalesce(nullif(v_type, ''), nullif(q.type_preference, ''), 'Any');
   v_size := coalesce(nullif(v_size, ''), _bike_fit(q.height, v_type), nullif(q.size, ''));
-  -- until 3 hours after the session's last time
+  -- until 3 hours after the session's last time, 6 on a Saturday Social Ride (20261226180000)
   select * into s from sessions where id = q.session_id;
   if not found then return jsonb_build_object('ok', false, 'error', 'closed'); end if;
   select w.starts_at, w.ends_at into v_from, v_to from _session_window(s) w;
   if v_to < v_from then v_to := v_to + interval '1 day'; end if; -- a session that runs past midnight
-  if v_from is null or now() >= greatest(v_from, coalesce(v_to, v_from)) + interval '3 hours' then
+  if v_from is null or now() >= greatest(v_from, coalesce(v_to, v_from))
+       + (case when s.event_kind = 'community' and coalesce(s.ride_kind, 'saturday') = 'saturday' then interval '6 hours' else interval '3 hours' end) then
     return jsonb_build_object('ok', false, 'error', 'closed');
   end if;
   -- the limits: one report on a booking every 10 minutes, 5 on a booking, 8 from an account in 24 hours

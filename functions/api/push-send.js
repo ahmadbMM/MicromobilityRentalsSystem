@@ -475,6 +475,6 @@ function fromB64url(s) {
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8' },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'Cross-Origin-Resource-Policy': 'same-origin' },
   });
 }

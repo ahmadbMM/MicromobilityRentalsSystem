@@ -108,5 +108,5 @@ function prune(map, now, ms) {
 }
 
 function json(obj, status = 200) {
-  return new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
+  return new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', 'Cross-Origin-Resource-Policy': 'same-origin' } });
 }

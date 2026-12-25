@@ -69,6 +69,7 @@ export const STAFF_ENTRY = [
   // first data load, and a customer's page never asks (its reads are the public ones); a stub's undefined reads as "no
   // sync", and the old reads answer.
   '_syncFetch',
+  '_secPolls', // the section polls whole (2026-12-26, staff_rail_counts): the timer and the full refresh call it, on a staff page only
   '_askCount', // Ask's answers waiting for approval, on the rail (2026-11-13): asked by _secPolls too; only ever on a staff page
   '_tsmCount', // the testimonials waiting for review, on the rail (2026-11-18): asked by _secPolls too; only ever on a staff page
   '_mrcCount', // the MMC x KAUST orders waiting for a check on the rail (2026-12-02): asked by _secPolls too; only ever on a staff page
@@ -1894,6 +1895,8 @@ export function formatFieldNames(r, limit = 20) {
 // build (9.1 and 2.4, read on CI run 51764714528: 1724.4 and 444.7): staff 1705 -> 1726, core 442 -> 446. The customer figure and the rider extras stay.
 // 2026-12-25 later, who opened an account, the second step at sign-in and suspended sign-ins (their own part, access, 3 KB, and
 // the sign-in card's code step in the core): local staff 1720.7 / core 443.5, CI about 1729.8 / 445.9: staff 1726 -> 1732, core 446 -> 448.
+// 2026-12-25 evening, the rail and bell numbers in one request: _secPolls moved from the riders' app.js to the core (the riders'
+// half is 1.4 KB lighter for it). Local staff 1723.0 / core 445.9, CI about 1732.1 / 448.3: staff 1732 -> 1736, core 448 -> 451.
 // 2026-12-25, the owner's 61 picks (booking app and staff panel), then cold code and words out of app.js: local customer 424.4 ->
 // 408.6 (Details and the badge pop-up to rider parts, some 640 words to the parts or the staff files that say them). Merged with
 // main and the Arabic round: customer 411.3, staff half 1755.0, desk core 461.0 (it carries the staff words riders used to

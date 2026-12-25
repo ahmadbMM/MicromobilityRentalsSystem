@@ -85,6 +85,7 @@ jobs:
         with:
           name: dist
           path: dist
+          include-hidden-files: true # .well-known/ (security.txt); assemble-dist.mjs copies no other hidden file
           retention-days: 3
       # The check the deploy job runs on the live site; beside dist/, never in it.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

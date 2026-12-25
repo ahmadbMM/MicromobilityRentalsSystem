@@ -69,6 +69,17 @@ const ROWS = [
   ["{0} athletes", "{0} رياضيين", "{0} ایتھلیٹس", "{0} एथलीट", "{0} জন অ্যাথলিট", "{0} जना खेलाडी", "{0} atleta", "{0} athlètes", "{0} atletas", "{0} atletas", "{0} atlet"],
   ["{0} participants", "{0} مشاركين", "{0} شرکاء", "{0} प्रतिभागी", "{0} জন অংশগ্রহণকারী", "{0} जना सहभागी", "{0} kalahok", "{0} participants", "{0} participantes", "{0} participantes", "{0} peserta"],
   // the KAUST Triathlon's races
+  // the Victory Lap's races and divisions (the app's vlRace_ and vlDiv_ words, 2026-12-25)
+  ["Women’s Singles", "فردي السيدات", "خواتین سنگلز", "महिला सिंगल्स", "নারী সিঙ্গেলস", "महिला सिंगल्स", "Babae, Isahan", "Simple femmes", "Individual femenino", "Individual feminino", "Perseorangan wanita"],
+  ["Men’s Singles", "فردي الرجال", "مردوں کے سنگلز", "पुरुष सिंगल्स", "পুরুষ সিঙ্গেলস", "पुरुष सिंगल्स", "Lalaki, Isahan", "Simple hommes", "Individual masculino", "Individual masculino", "Perseorangan lelaki"],
+  ["Women’s Doubles", "زوجي السيدات", "خواتین ڈبلز", "महिला डबल्स", "নারী ডাবলস", "महिला डबल्स", "Babae, Dalawahan", "Double femmes", "Dobles femenino", "Duplas femininas", "Beregu wanita"],
+  ["Men’s Doubles", "زوجي الرجال", "مردوں کے ڈبلز", "पुरुष डबल्स", "পুরুষ ডাবলস", "पुरुष डबल्स", "Lalaki, Dalawahan", "Double hommes", "Dobles masculino", "Duplas masculinas", "Beregu lelaki"],
+  ["Mixed Doubles", "زوجي مختلط", "مکسڈ ڈبلز", "मिक्स्ड डबल्स", "মিক্সড ডাবলস", "मिश्रित डबल्स", "Halo, Dalawahan", "Double mixte", "Dobles mixto", "Duplas mistas", "Beregu campuran"],
+  ["Sprint Open", "سبرنت مفتوح", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open"],
+  ["Sprint Elite", "سبرنت النخبة", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite"],
+  ["Open", "مفتوح", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open"],
+  ["Elite", "النخبة", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite"],
+  ["Team code", "رمز الفريق", "ٹیم کوڈ", "टीम कोड", "টিম কোড", "टोली कोड", "Code ng koponan", "Code d’équipe", "Código de equipo", "Código da equipe", "Kod pasukan"],
   ["Olympic", "الأولمبي", "اولمپک", "ओलंपिक", "অলিম্পিক", "ओलम्पिक", "Olympic", "Olympique", "Olímpico", "Olímpico", "Olimpik"],
   ["Sprint", "السريع", "سپرنٹ", "स्प्रिंट", "স্প্রিন্ট", "स्प्रिन्ट", "Sprint", "Sprint", "Sprint", "Sprint", "Pecut"],
   ["Olympic relay team", "فريق التتابع الأولمبي", "اولمپک ریلے ٹیم", "ओलंपिक रिले टीम", "অলিম্পিক রিলে দল", "ओलम्पिक रिले टोली", "Olympic relay team", "Relais olympique", "Relevo olímpico", "Revezamento olímpico", "Pasukan berganti-ganti Olimpik"],

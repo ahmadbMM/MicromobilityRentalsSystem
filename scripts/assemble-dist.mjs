@@ -29,6 +29,8 @@ export const FILES = [
   'company-challenge.js', // Account > Company challenge's own file, fetched when that page opens (F26)
   '_headers', '_redirects',
   'robots.txt', 'sitemap.xml',
+  '.well-known/security.txt', // where to report a security problem (scripts/check-security-txt.mjs keeps it in date)
+  'tt-probe.js', // the Trusted Types trial, asked for only by the pages functions/_middleware.js samples (MM_TT_REPORT)
   'brand.png', 'hero.webp', 'icon-192.png', 'icon-512.png', 'logo.png', 'apple-touch-icon.png',
   'favicon.png', // the tab icon, shared with the partner form and the new site
   // referenced by the app + service-worker SHELL — missing any of these breaks cache.addAll on install
@@ -62,7 +64,7 @@ export const DIRS = ['functions', 'staff', 'staff-parts', 'rider-parts', 'vendor
 // itself, 100 rules at most, 100 characters each (wrangler refuses the deploy otherwise).
 // service-worker.js too (2026-11-09): on a former address (site.config.json formerOrigins) the
 // middleware answers it with the worker that retires the old one; on the site's own it passes it on.
-const ROUTES_KEEP_FILES = new Set(['index.html', '404.html', '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'service-worker.js']);
+const ROUTES_KEEP_FILES = new Set(['index.html', '404.html', '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'service-worker.js', '.well-known/security.txt']);
 // The files the middleware serves packed (25 December 2026), so they do run it: each load of one that is not on the phone
 // yet is a Function call. The same names are in PACKED in functions/_middleware.js (tests/xp25-platform.spec.ts holds them together).
 export const PACKED = ['app.js', 'app.css', 'staff.js'];
@@ -88,6 +90,7 @@ async function main() {
   for (const f of FILES) {
     const src = join(root, f);
     if (!(await exists(src))) throw new Error(`assemble-dist: required file missing: ${f}`);
+    await mkdir(dirname(join(dist, f)), { recursive: true });
     await copyFile(src, join(dist, f));
   }
   // The stylesheet ships minified: 396 KB in the repo, and it blocks the first paint. The source
