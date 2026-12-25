@@ -812,7 +812,7 @@ function _rxImpUse() {
 // The posts as a table with a master search and the Waiting inbox (S._rsxl), a race's Finishers as one table with its
 // bulk actions, the three dots pop-ups (S._rzp, drawn centred in #confirm-modal) and the exports. A function the
 // database does not have yet, or refuses this account (a first-names-only desk), hides its part: nothing is said.
-/* global t, shortDate, listToolbar, _fField, _fS, _pill, _artIcon, _EV, _can, closeConfirm, openAccountHistory, _custJumpTags, _waDigits, _vrbXlsx, _downloadCsv, _reportShell, _openReport, _piiExport, _piiCols, _bdgMerge, _bdgDrop, _rsxEdit, _rsxStatus, _rsxDel */
+/* global t, shortDate, _loadErr, listToolbar, _fField, _fS, _pill, _artIcon, _EV, _can, closeConfirm, openAccountHistory, _custJumpTags, _waDigits, _vrbXlsx, _downloadCsv, _reportShell, _openReport, _piiExport, _piiCols, _bdgMerge, _bdgDrop, _rsxEdit, _rsxStatus, _rsxDel */
 const RZ_SPORTS = ['triathlon', 'duathlon', 'aquathlon', 'running', 'cycling', 'swimming', 'fitness', 'other'];
 const _rzArr = (v) => (Array.isArray(v) ? v : []);
 function _rzL() { return S._rsxl || (S._rsxl = { tab: 'races', q: '', sp: '', yr: '', org: '', city: '', st: '', wait: false, so: '', dir: 'asc', stab: 'races', s: null, seq: 0, inb: null, tick: new Set(), skip: new Set() }); }
@@ -890,13 +890,14 @@ function _rzRaceTable(L, races, nAll) {
 function _rzBodyHtml(L, all) {
   const races = _rzRaces(L, all), R = L.s;
   if (L.q.trim().length < 2 || L.sGone) return _rzRaceTable(L, races, all.length);
-  const cnt = (v) => (L.sBusy ? '…' : v);
+  const cnt = (v) => (L.sBusy ? '…' : L.sErr ? '–' : v);
   const tab = (k, label, c) => `<button type="button" role="tab" class="rxm-tab rzs-tab" data-tab="${k}" aria-selected="${L.stab === k}" data-on-click="${_on('_rzSetL', 'stab', k)}">${esc(label)} <span class="tsm-chip">${esc(String(c))}</span></button>`;
   const tabs = `<div class="rxm-tabs rzs-tabs" role="tablist">${tab('races', _rxT('races'), races.length)}${tab('fin', _rxT('fin'), cnt(R ? R.rows.length + (R.more ? '+' : '') : 0))}${tab('acc', _rxT('accounts'), cnt(R ? R.accounts.length : 0))}</div>`;
   const none = `<div class="am-meta tsm-none rzl-none">${esc(_rxT('noRes'))}</div>`, sk = _rxD().skel;
   let body;
   if (L.stab === 'races') body = _rzRaceTable(L, races, all.length);
   else if (L.sBusy && !R) body = sk ? sk() : '';
+  else if (L.sErr) body = _loadErr(esc(_rxT('err')), _on('_rzQ', L.q));
   else if (L.stab === 'fin') body = R && R.rows.length ? `<div class="rzs-list rzs-fin">${R.rows.map(_rzHit).join('')}</div>${R.more ? `<p class="am-meta rzs-more">${esc(_rxT('typeMore'))}</p>` : ''}` : none;
   else body = R && R.accounts.length ? `<div class="rzs-list rzs-accs">${R.accounts.map(_rzAccHtml).join('')}</div>` : none;
   return tabs + body;
@@ -920,7 +921,7 @@ function _rzBody() { const h = document.getElementById('rzl-body'), L = _rzL(); 
 function _rzSetL(k, v) { const L = _rzL(); L[k] = v; if (k === 'stab') _rzBody(); else _rzRedraw(); }
 function _rzSortL(k) { const L = _rzL(); if (L.so === k) L.dir = L.dir === 'desc' ? 'asc' : 'desc'; else { L.so = k; L.dir = /^(date|fin|links|claims|unm)$/.test(k) ? 'desc' : 'asc'; } _rzBody(); }
 function _rzQ(v) {
-  const L = _rzL(); L.q = String(v || '').slice(0, 60); clearTimeout(L.qT);
+  const L = _rzL(); L.q = String(v || '').slice(0, 60); L.sErr = false; clearTimeout(L.qT);
   const q = L.q.trim(), seq = ++L.seq;
   if (q.length < 2 || L.sGone) { L.s = null; L.sBusy = false; _rzBody(); return; }
   L.sBusy = true; _rzBody();
@@ -928,7 +929,7 @@ function _rzQ(v) {
     const a = await _rxRpc('staff_results_search', { p_q: q });
     if (seq !== L.seq) return; // an older question's answer
     L.sBusy = false;
-    if (!a || a.error || !a.data) { L.s = null; if (_rxGone(a)) L.sGone = true; } // not in the database yet, or refused: the races alone are searched (a failed request: the next letter asks again)
+    if (!a || a.error || !a.data) { L.s = null; if (_rxGone(a)) L.sGone = true; else L.sErr = true; } // not in the database yet, or refused: the races alone are searched; a failed request says so, with Try again
     else L.s = { rows: _rzArr(a.data.rows), accounts: _rzArr(a.data.accounts), more: a.data.more === true };
     _rzBody();
   }, 300);
@@ -943,14 +944,15 @@ async function _rzInbLoad(force) {
   L.inBusy = true;
   const a = await _rxRpc('staff_result_inbox');
   L.inBusy = false; L.inAt = Date.now();
-  if (!a || a.error || !a.data) { if (_rxGone(a)) L.inGone = true; } // not in the database yet, or refused: no Waiting tab (a failed request keeps what was read; asked again a minute later)
-  else L.inb = { claims: _rzArr(a.data.claims), sure: _rzArr(a.data.sure) };
+  if (!a || a.error || !a.data) { if (_rxGone(a)) L.inGone = true; else L.inErr = true; } // not in the database yet, or refused: no Waiting tab (a failed request keeps what was read; asked again a minute later)
+  else { L.inb = { claims: _rzArr(a.data.claims), sure: _rzArr(a.data.sure) }; L.inErr = false; }
   _rzRedraw();
 }
+function _rzInbRetry() { _rzInbLoad(true); _rzRedraw(); }
 function _rzInbItems(L) { return L.inb ? L.inb.claims.map((x) => ({ k: 'c|' + x.link, x, claim: true })).concat(L.inb.sure.filter((x) => !L.skip.has(_rzSk(x))).map((x) => ({ k: _rzSk(x), x, claim: false }))) : []; }
 function _rzInbHtml(L, ro) {
   const sk = _rxD().skel;
-  if (!L.inb) return sk ? sk() : '';
+  if (!L.inb) return L.inErr && !L.inBusy ? _loadErr(esc(_rxT('err')), _on('_rzInbRetry')) : sk ? sk() : '';
   const items = _rzInbItems(L), nT = items.filter((i) => L.tick.has(i.k)).length;
   if (!items.length) return `<div class="am-meta tsm-none rzi-none">${esc(_rxT('nothingW'))}</div>`;
   const card = (i) => { const x = i.x, legs = _rzArr(x.legs);
@@ -1293,7 +1295,7 @@ async function _rzPopMove(custId) {
   if (team) { // the account may already hold a leg of this team: the moved legs are added to it, never put in its place
     const t = await _rxRpc('staff_result_account', { p_cust: String(custId) });
     if (t && t.error && !_rxGone(t)) { P.busy = false; const w = _rxD().werr; if (w) w(t, 'result link'); return; } // refused this account (first names only): moved as before
-    const have = _rzArr(t && t.data && t.data.results).find((y) => String(y.rid) === String(R.rid) && String(y.row) === String(R.row));
+    const have = _rzArr(t && t.data && t.data.results).find((y) => y.status === 'linked' && String(y.rid) === String(R.rid) && String(y.row) === String(R.row)); // a leg only asked for stays unapproved
     if (have) legs = [...new Set([..._rzArr(have.legs), ...legs])];
   }
   let a = await _rxRpc('staff_result_link_save', { p: { rid: String(R.rid), row: String(R.row), customer: String(custId), legs, status: 'linked', source: 'staff', replace: !team, by: _rzOp() } });

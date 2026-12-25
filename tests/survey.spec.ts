@@ -500,12 +500,54 @@ test.describe('@customer:survey the page', () => {
     await expect(head(page)).toContainText('Anything else?');
     await expect.poll(() => calls(db, 'customer_survey_save').length).toBeGreaterThan(0);
     await box(page).locator('.svy-x').click();
-    await expect(box(page).locator('.svy-send-err')).toHaveText('Your latest answers could not be kept. Check your connection and try again.');
+    await expect(box(page).locator('.svy-send-err')).toHaveText('Too many saves. Please try again in a while.'); // the server's reason, not the connection (full review 2026-12-25 mods-2#6)
     delete db.saveErr;
     await box(page).locator('.svy-stay').click();
     await box(page).locator('.svy-x').click();
     await expect(box(page)).toHaveCount(0);
     expect(calls(db, 'customer_survey_save').at(-1)!.body.p_answers).toEqual({ q4: 'yes' });
+  });
+
+  // full review 2026-12-25 mods-2#3: the close waited for the keep, up to 90 seconds, with every further tap ignored
+  test('a close on a stalled connection says so within seconds, Back keeps the page behind, and a second Close leaves', async ({ page }) => {
+    const db = newDb({ pub: quiet(), version: 'other' });
+    await rider(page, db);
+    await page.evaluate(`goCustomer('register')`);
+    await page.evaluate(`setCustTab('myrides')`);
+    await page.route(/\/rest\/v1\/rpc\/customer_survey_save\b/, () => { /* no answer ever comes */ });
+    await page.evaluate(`_svyOpen()`);
+    await box(page).locator('.svy-start').click();
+    await opt(page, 'No').click();
+    await expect(head(page)).toContainText('Anything else?');
+    await page.evaluate(`history.back()`);
+    await expect(box(page).locator('.svy-send-err')).toHaveText('Your latest answers could not be kept. Check your connection and try again.', { timeout: 10_000 });
+    expect(await page.evaluate(`S.view+'/'+S.custTab`)).toBe('customer/myrides');
+    await box(page).locator('.svy-x').click();
+    await expect(box(page)).toHaveCount(0);
+  });
+
+  // full review 2026-12-25 mods-2#2: the dead session was still held, so Sign in led to the home and back to the survey
+  test('a session no longer valid at Send: Sign in reaches the sign-in form, and the answers are back after it', async ({ page }) => {
+    const db = newDb({ pub: quiet(), version: 'other' });
+    await rider(page, db);
+    await start(page);
+    await opt(page, 'No').click();
+    await expect(head(page)).toContainText('Anything else?');
+    await box(page).locator('.svy-ta').fill('More water stops');
+    db.saveErr = { ok: false, error: 'signin' }; db.err = 'signin';
+    await page.route(/\/rest\/v1\/rpc\/customer_token_ok\b/, (r) => r.fulfill({ status: 200, headers: J, body: 'false' }));
+    await next(page);
+    await expect(box(page).locator('.svy-send-err')).toHaveText('Please sign in again.');
+    await box(page).locator('.svy-signin').click();
+    await expect(page.locator('#a-identifier')).toBeFocused();
+    await expect(box(page)).toHaveCount(0);
+    expect(await page.evaluate(`!!(S.loggedIn||getSession())`)).toBe(false);
+    delete db.saveErr; delete db.err;
+    await page.evaluate(`(()=>{const c={id:'c1',name:'Spec Rider',email:'spec@example.com',phone:'0500000001',session_token:'tok-new'};localStorage.setItem('cq_session',JSON.stringify(c));S.loggedIn=c;renderLandingAvail();})()`);
+    await expect(box(page).locator('.svy-ta')).toHaveValue('More water stops');
+    await next(page);
+    await expect(box(page).locator('.svy-thanks')).toBeVisible();
+    expect(calls(db, 'customer_survey_save').at(-1)!.body.p_answers).toEqual({ q4: 'no', q11: 'More water stops' });
   });
 
   test('a sent survey reopened: the answers read only; Change my answers when the survey allows it, sent again whole', async ({ page }) => {

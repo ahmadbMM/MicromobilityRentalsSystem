@@ -284,9 +284,10 @@ async function _sfrSend() {
   }
   F.err = d && d.error ? _sfrErr(d.error) : r && r.error && _sfrDep().absent && _sfrDep().absent(r.error) ? _sfrT('noDb') : _sfrT('errNet');
   if (d && (d.error === 'dup' || d.error === 'late' || d.error === 'entry') && _sfrDep().mine) {
-    // the page's list follows once read again: the form goes (mod11-2), its refusal kept as the note above what replaces it
-    S._sfyNote = { eid: F.eid, err: F.err };
-    _sfrDep().mine(c, true).then(() => _sfrPaint());
+    // the page's list follows once read again: the form goes (mod11-2), its refusal kept as the note above what replaces it.
+    // Set once that read is back: a paint before it still finds the entry due, and drops the note.
+    const N = { eid: String(F.eid), err: F.err };
+    _sfrDep().mine(c, true).then(() => { if (String(S._sfyEntry || '') === N.eid) S._sfyNote = N; _sfrPaint(); });
   }
   _sfrPaint('send');
 }

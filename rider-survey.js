@@ -87,7 +87,7 @@ function _svpObj(o) { return o && typeof o === 'object' && !Array.isArray(o) ? o
 function _svpTx(o, def) { o = _svpObj(o); for (const k of [S.lang === 'ar' ? 'ar' : 'en', 'en']) { const v = o[k]; if (typeof v === 'string' && v.trim()) return v.trim(); } return def || ''; }
 function _svpSession() { const d = _svpDep(); const c = d.session ? d.session() : null; return c && c.id && c.session_token ? c : null; }
 function _svpState() { return S._svp || (S._svp = _svpFresh(null)); }
-function _svpFresh(id) { return { id: id == null ? null : id, d: null, ver: '', st: 'new', ans: {}, mode: 'load', err: '', step: 0, qerr: {}, sendErr: '', busy: false, load: false, edit: false, note: null, t0: Date.now(), saveT: 0, dirty: false, focus: '', changed: false, leave: '', tries: 0, closing: false }; }
+function _svpFresh(id) { return { id: id == null ? null : id, d: null, ver: '', st: 'new', ans: {}, mode: 'load', err: '', step: 0, qerr: {}, sendErr: '', busy: false, load: false, edit: false, note: null, t0: Date.now(), saveT: 0, dirty: false, focus: '', changed: false, leave: '', tries: 0, closing: false, cid: '' }; }
 function _svpQs() { const M = _svpState(); return M.d && Array.isArray(M.d.questions) ? M.d.questions.filter((q) => q && typeof q === 'object' && q.type && (q.id || q.type === 'note')) : []; }
 function _svpSet() { const M = _svpState(); return _svpObj(M.d && M.d.settings); }
 function _svpAsk(q) { return q.type !== 'note' && !!q.id; }
@@ -137,7 +137,7 @@ function _svyPage(id) {
 }
 async function _svpFetch() {
   const M = _svpState(); if (M.load) return; M.load = true; M.err = ''; M.mode = 'load'; _svpPaint();
-  const c = _svpSession(), d = _svpDep();
+  const c = _svpSession(), d = _svpDep(); M.cid = c ? c.id : '';
   let r; try { r = await sb.rpc('customer_survey', { p_id: c.id, p_token: c.session_token, p_survey: M.id == null ? null : Number(M.id) }); } catch (e) { r = { error: e }; }
   M.load = false;
   if (S._svp !== M) return;
@@ -163,16 +163,17 @@ async function _svpFetch() {
 // Where a kept answer sheet picks up: the first question on show without an answer (the last one when all have one).
 function _svpFirstOpen() { const L = _svpList(); const i = L.findIndex((q) => _svpAsk(q) && !_svpHas(q)); return i < 0 ? Math.max(0, L.length - 1) : i; }
 // A close never drops answers without a word: unsent changes that nothing keeps ask first, and a keep that fails says so
-// and lets the rider stay (review 2026-12-22 mod12-1, mod12-3). A second Close, or Close on that question, leaves.
+// and lets the rider stay (review 2026-12-22 mod12-1, mod12-3). A second Close, or Close on that question, leaves. A keep
+// that has no answer after four seconds counts as failed: a stalled connection never holds the rider on the page.
 async function _svpClose(force) {
   const M = _svpState(); if (M.busy || M.closing) return;
   if (force !== true && M.mode === 'q' && !M.leave) {
     if (M.changed && !_svpCanKeep()) { M.leave = 'q'; _svpPaint(); _svpLeaveFocus(); return; }
     const p = _svpFlush() || M.saving;
     if (p) {
-      M.closing = true; let r; try { r = await p; } catch (_) { r = { error: 'net' }; } M.closing = false;
+      M.closing = true; let r; try { r = await Promise.race([p, new Promise((ok) => setTimeout(() => ok({ error: 'net' }), 4000))]); } catch (_) { r = { error: 'net' }; } M.closing = false;
       if (S._svp !== M) return;
-      if (r && r.error) { M.leave = r.error === 'signin' ? 'signin' : 'net'; _svpPaint(); _svpLeaveFocus(); return; }
+      if (r && r.error) { M.leave = r.error; _svpPaint(); _svpLeaveFocus(); return; }
     }
   }
   if (S._svp === M) clearTimeout(M.saveT);
@@ -189,8 +190,11 @@ function _on_svpKey(event) { if (event.key === 'Escape') { event.preventDefault(
 function _svpStashKey(cid) { const M = _svpState(); return 'mm_survey_ans:' + (M.d ? M.d.id : M.id) + ':' + (cid || ''); }
 function _svpStashTake(cid) { let v = null; try { const k = _svpStashKey(cid); v = JSON.parse(sessionStorage.getItem(k) || 'null'); sessionStorage.removeItem(k); } catch (_) { v = null; } return v && typeof v === 'object' && v.a && typeof v.a === 'object' ? v : null; }
 function _svpGoSignIn() {
-  { const M = _svpState(), c = window._svyDeps && window._svyDeps.session ? window._svyDeps.session() : null; if (M.mode === 'q' && M.d && M.changed && c && c.id) try { sessionStorage.setItem(_svpStashKey(c.id), JSON.stringify({ a: _svpSheet(), e: !!M.edit })); } catch (_) {} }
-  const M = _svpState(), id = M.id, d = _svpDep(); const m = document.getElementById('svy-page'); if (m) m.innerHTML = ''; document.body.classList.remove('svy-open'); S._svp = null; if (d.signIn) d.signIn(id); }
+  { const M = _svpState(), c = _svpSession(), cid = c ? c.id : M.cid; if (M.mode === 'q' && M.d && M.changed && cid) try { sessionStorage.setItem(_svpStashKey(cid), JSON.stringify({ a: _svpSheet(), e: !!M.edit })); } catch (_) {} } // signed out behind the open page: the account it was read for
+  const M = _svpState(), id = M.id, d = _svpDep(); const m = document.getElementById('svy-page'); if (m) m.innerHTML = ''; document.body.classList.remove('svy-open'); S._svp = null;
+  // a session the server refused is signed out first: with it still held, the sign-in would lead to the home and back here
+  const go = () => { if (d.signIn) d.signIn(id); };
+  if (_svpSession() && d.sessionCheck) Promise.resolve(d.sessionCheck()).catch(() => {}).then(go); else go(); }
 function _svpPrivacy() { const d = _svpDep(); if (d.privacy) d.privacy(); }
 
 // ── keep and send ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -458,7 +462,7 @@ function _svpFootHtml() {
   const M = _svpState(), st = _svpSet(); if (M.mode !== 'q') return '';
   const L = _svpList(), q = L[M.step], page = st.layout === 'page', last = page || M.step >= L.length - 1, off = M.busy ? ' disabled' : '';
   if (M.leave) {
-    const msg = _svpT(M.leave === 'q' ? 'leaveQ' : M.leave === 'signin' ? 'eSignin' : 'eKeep');
+    const msg = _svpT(M.leave === 'q' ? 'leaveQ' : SVY_ERR[M.leave] || 'eKeep');
     return `<div class="svy-foot"><p class="svy-err svy-send-err" role="alert">${esc(msg)}</p><div class="svy-foot-row">
       <button type="button" class="btn-secondary svy-stay" data-on-click="${_on('_svpStay')}">${esc(_svpT('stay'))}</button><span class="svy-foot-sp"></span>
       ${M.leave === 'signin' ? `<button type="button" class="btn-primary svy-signin" data-on-click="${_on('_svpGoSignIn')}">${esc(_svpT('signIn'))}</button>` : `<button type="button" class="btn-primary svy-leave" data-on-click="${_on('_svpLeave')}">${esc(_svpT('close'))}</button>`}</div></div>`;

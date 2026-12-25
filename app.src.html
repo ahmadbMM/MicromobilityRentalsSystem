@@ -9698,7 +9698,7 @@ function _popBack(){
   let m=null;try{const l=_visibleModals();m=l[l.length-1];}catch(_){}
   if(!m||!(m.classList.contains('modal-backdrop')||m.classList.contains('badge-pop'))||m.closest('#op-gate-modal'))return false;
   m.click();
-  return !document.contains(m)||m.getClientRects().length===0;
+  return !document.contains(m)||m.getClientRects().length===0||!!m.closest('#svy-page'); // the survey keeps its answers first, or asks
 }
 window.addEventListener('popstate',function(e){if(_popBack()){try{const st=_navState();history.pushState(st,'',_navUrl(st));}catch(_){}return;}if((S.staffRole==='door'||S.staffRole==='bikecrew')&&S.view==='staff'){goStaff();return;}_applyNav(e.state||_pathState(location.pathname)||_loadNav());}); // Back and Forward keep the Door screen
 
@@ -10420,7 +10420,7 @@ function _svyCardGo(){_svyOpen();}
 function _svyLoad(){
   window._svyDeps={ic:_cuIc,toast,absent:_rpcAbsent,session:_svySess,signIn:_svySignIn,locale:_locale,notice:PRIVACY_VERSION,
     privacy:()=>showPrivacyNotice(),pub:()=>S._svyP,mine:()=>S._svyM,len:_svyLen,tx:_svyTx,mark:_svyMark,
-    state:(id,st)=>{if(S._svyP&&S._svyM&&String(S._svyP.id)===String(id)&&S._svyM.state!==st){S._svyM.state=st;_svyCardPaint();}},home:_svyCardPaint};
+    state:(id,st)=>{if(S._svyP&&S._svyM&&String(S._svyP.id)===String(id)&&S._svyM.state!==st){S._svyM.state=st;_svyCardPaint();}},home:_svyCardPaint,sessionCheck:()=>_custSessionCheck(true)};
   if(window._svyPage)return Promise.resolve(true);
   if(S._svyLoading)return S._svyLoading;
   return(S._svyLoading=new Promise(res=>{

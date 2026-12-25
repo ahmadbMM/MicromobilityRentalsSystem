@@ -796,6 +796,24 @@ test.describe('@customer:account race results, linked to the account', () => {
     expect(new URL(page.url()).pathname).toBe('/results/leaderboards');
   });
 
+  // full review 2026-12-25 mods-2#4: a failed read of the leaderboard places took the whole page
+  test('My results: the leaderboard places could not be read: the races stay, and the places come with Try again', async ({ page }) => {
+    const calls: Call[] = [];
+    let down = true;
+    await rider(page, { my_results: { ok: true, items: [lcard(31, 4)] }, my_board_places: { ok: true, gender: 'male', member: true, places: [{ board: 'rides_year', r: 3, v: 17, unit: 'rides' }] } }, calls);
+    await page.route(/\/rest\/v1\/rpc\/my_board_places\b/, (route) => (down ? route.fulfill({ status: 400, headers: J, body: JSON.stringify({ code: '57014', message: 'canceling statement due to statement timeout' }) }) : route.fallback()));
+    await page.evaluate(`setCustTab('account','results')`);
+    const box = page.locator('#rsl-acc');
+    await expect(box.locator('.rsm-card')).toHaveCount(1);
+    await expect(box.locator('.rsm-pb')).toHaveCount(1);
+    await expect(box.locator('.rsl-note[role="alert"]')).toHaveCount(1);
+    down = false;
+    await box.locator('.rsl-retry').click();
+    await expect(box.locator('.rsm-plb')).toHaveCount(1);
+    await expect(box.locator('.rsm-card')).toHaveCount(1);
+    await expect(box.locator('.rsl-note[role="alert"]')).toHaveCount(0);
+  });
+
   test('This is me: a row of the rider\'s name is offered and the ask waits for staff; a relay asks for the legs; a refusal says why', async ({ page }) => {
     const calls: Call[] = [];
     await rider(page, {
@@ -1324,7 +1342,7 @@ test.describe('@customer:account race results, the rework: inside a race', () =>
 // ── Staff: People > Results ────────────────────────────────────────────────────────────────────────────────────────
 type StaffDb = { items: Row[]; calls: Call[]; detail?: Row; links?: Row[]; custs?: Row[]; dv?: string; dvNow?: string;
   // the rework's functions (migration 20261210220000), as the database answers them; `absent` names the ones it does not have yet
-  search?: (q: string) => Row; inbox?: Row; account?: (cust: string) => Row | null; bigRows?: (p: Row) => Row; absent?: string[]; refuse?: string[]; badge?: string };
+  search?: (q: string) => Row; inbox?: Row; account?: (cust: string) => Row | null; bigRows?: (p: Row) => Row; absent?: string[]; refuse?: string[]; slow?: string[]; badge?: string };
 async function staffDb(page: Page, db: StaffDb) {
   await page.route(/\/rest\/v1\/rpc\/(staff_result|result_rows\b)/, async (route) => {
     const fn = /rpc\/(\w+)/.exec(route.request().url())![1];
@@ -1334,6 +1352,7 @@ async function staffDb(page: Page, db: StaffDb) {
     const ok = (v: unknown) => route.fulfill({ status: 200, headers: J, body: JSON.stringify(v) });
     if ((db.absent || []).includes(fn)) return route.fulfill({ status: 404, headers: J, body: JSON.stringify({ code: 'PGRST202', message: `Could not find the function public.${fn} in the schema cache` }) });
     if ((db.refuse || []).includes(fn)) return route.fulfill({ status: 403, headers: J, body: JSON.stringify({ code: '42501', message: 'FORBIDDEN' }) });
+    if ((db.slow || []).includes(fn)) return route.fulfill({ status: 400, headers: J, body: JSON.stringify({ code: '57014', message: 'canceling statement due to statement timeout' }) });
     if (fn === 'staff_results_search') return ok(db.search ? db.search(String(body.p_q)) : { rows: [], more: false, accounts: [] });
     if (fn === 'staff_result_inbox') return ok(db.inbox || { claims: [], sure: [] });
     if (fn === 'staff_result_account') return ok(db.account ? db.account(String(body.p_cust)) : null);
@@ -2092,6 +2111,31 @@ test.describe('@staff:results the rework: the posts, the search, the inbox', () 
     await expect(w).toHaveText(/Waiting\s*0/);
   });
 
+  // full review 2026-12-25 mods-3#1, mods-3#2: a failed read looked like an empty answer, or like loading for good
+  test('a search or an inbox that could not be read says so with Try again, never Nothing found or endless loading', async ({ page }) => {
+    const db: StaffDb = { items: three(), calls: [], custs: CUSTS, slow: ['staff_results_search', 'staff_result_inbox'], search: () => ({ rows: [hit('p1042', 'Spec Rider', 5, '42', '2:40:10')], more: false, accounts: [] }) };
+    await staff(page, db);
+    const tab = page.locator('#tab-results'), q = tab.locator('#rzl-q'), st = (k: string) => tab.locator(`.rzs-tab[data-tab="${k}"]`), err = tab.locator('.es-err');
+    await tab.locator('.rzl-tab[data-tab="wait"]').click();
+    await expect(err).toContainText('Something went wrong. Try again.');
+    db.slow = ['staff_results_search'];
+    await err.locator('button').click();
+    await expect(tab.locator('.rzi-none')).toHaveText('Nothing is waiting.');
+    await tab.locator('.rzl-tab[data-tab="races"]').click();
+    await srchOpen(q);
+    await q.fill('spec "rider"');
+    await st('fin').click();
+    await expect(err).toContainText('Something went wrong. Try again.');
+    await expect(st('fin').locator('.tsm-chip')).toHaveText('–');
+    await expect(st('acc').locator('.tsm-chip')).toHaveText('–');
+    await expect(tab.locator('.rzl-none')).toHaveCount(0);
+    db.slow = [];
+    await err.locator('button').click();
+    await expect(tab.locator('.rzs-row')).toHaveCount(1);
+    await expect(st('acc').locator('.tsm-chip')).toHaveText('0'); // a real empty answer still says so
+    expect(db.calls.filter((c) => c.fn === 'staff_results_search').at(-1)!.body.p_q).toBe('spec "rider"');
+  });
+
   test('read-only staff see the inbox and a race without the buttons; a database without the new functions, or one that refuses them, shows the table alone', async ({ page }) => {
     const db: StaffDb = { items: three(), calls: [], detail: JSON.parse(JSON.stringify(detail)) as Row, custs: CUSTS,
       links: [{ ...L60 }, { id: 50, row: 'p1035', customer: 'c9', name: 'Gigi B', legs: [], status: 'claimed', source: 'claim' }],
@@ -2334,6 +2378,22 @@ test.describe('@staff:results the rework: a race', () => {
     await expect.poll(() => saves(db).at(-1)).toMatchObject({ row: 'p1127', customer: 'c2', replace: false });
     await expect.poll(() => db.calls.filter((c) => c.fn === 'staff_result_link_delete').map((c) => c.body.p_id)).toEqual([62]);
   });
+
+  // full review 2026-12-25 mods-3#3: legs the new account had only asked for were approved with the move
+  for (const [status, legs] of [['linked', ['bike', 'run']], ['claimed', ['run']]] as [string, string[]][]) {
+    test(`a relay leg moved to an account whose own leg there is ${status}: ${legs.join(' and ')} linked`, async ({ page }) => {
+      const db = mgrDb([{ id: 62, row: 'p1127', customer: 'c3', name: 'Someone Else', phone: '0500000003', legs: ['run'], status: 'linked', source: 'staff' }]);
+      db.account = (c) => ({ id: c, name: 'Spec', phone: '0500000002', results: [accRes(c === 'c2' ? 63 : 62, 11, KT, 'p1127', c === 'c2' ? { status, legs: ['bike'] } : { legs: ['run'] })] });
+      const m = await mgr(page, db), pop = page.locator('#confirm-modal .rzp');
+      await m.locator('.rxm-row[data-row="p1127"] .rxm-acc .rzt-dots').click();
+      await pop.locator('.rzp-mv').click();
+      await pop.locator('#rzp-q').fill('giulia');
+      await pop.locator('.rxm-cand .rxm-ok').click();
+      await expect.poll(() => saves(db).length).toBe(1);
+      expect(saves(db)[0]).toMatchObject({ row: 'p1127', customer: 'c2', status: 'linked' });
+      expect((saves(db)[0].legs as string[]).slice().sort()).toEqual(legs);
+    });
+  }
 
   test('Export: the race as it is filtered, as Excel, CSV and PDF, with each leg, the linked account, its phone and the link status', async ({ page }) => {
     const db = mgrDb([{ ...L60 }, { id: 50, row: 'p1035', customer: 'c9', name: 'Gigi B', phone: '0555000000', legs: [], status: 'claimed', source: 'claim' }]);

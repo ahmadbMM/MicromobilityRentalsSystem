@@ -21,7 +21,7 @@ const items = (o: { teeOut?: string[]; whiteOut?: boolean } = {}) => [
 ];
 const pub = (o: Row = {}) => ({ open: true, ktri_open: true, ktri_until: '2026-12-04', vat_no: null, cr_no: null, size_chart: null, items: items(), ...o });
 const BANK = { bank_name: 'Alinma Bank', bank_name_ar: 'مصرف الإنماء', beneficiary: 'Altnql Aldqyq Almhdwdt Company', beneficiary_ar: 'شركة التنقل الدقيق المحدودة', iban: 'SA8205000068206200175000', account_no: '68206200175000' };
-type Db = { pub: Row; tier: string; orders: Row[]; order?: Row; calls: Call[]; staff: Row[]; stock: Row[]; settings: Row; writes: { url: string; body: Row }[] };
+type Db = { pub: Row; tier: string; orders: Row[]; order?: Row; dead?: boolean; calls: Call[]; staff: Row[]; stock: Row[]; settings: Row; writes: { url: string; body: Row }[] };
 const newDb = (o: Partial<Db> = {}): Db => ({ pub: pub(), tier: 'member', orders: [], calls: [], staff: [], writes: [],
   stock: [...['black', 'white'].flatMap((c) => TEE.map((z) => ({ item_id: 'tee', color: c, size: z, qty: 5 }))), ...HOOD.map((z) => ({ item_id: 'hoodie', color: 'black', size: z, qty: 5 }))].reverse(), // any order: the page orders them
   settings: { id: 1, open: true, ...BANK, vat_no: null, cr_no: null, ktri_until: '2026-12-04', size_chart: null }, ...o });
@@ -34,7 +34,7 @@ async function merchDb(page: Page, db: Db) {
     db.calls.push({ fn, body });
     const ok = (v: unknown) => route.fulfill({ status: 200, headers: J, body: JSON.stringify(v) });
     if (fn === 'merch_public') return ok(db.pub);
-    if (fn === 'customer_merch') return ok({ ...db.pub, tier: db.tier, bank: BANK, orders: db.orders, items: (db.pub.items as Row[]).map((it) => ({ ...it, unit: unit(db.tier, it) })) });
+    if (fn === 'customer_merch') return ok(db.dead ? null : { ...db.pub, tier: db.tier, bank: BANK, orders: db.orders, items: (db.pub.items as Row[]).map((it) => ({ ...it, unit: unit(db.tier, it) })) });
     if (fn === 'customer_merch_order') {
       const out = db.order ?? { ok: true, ref: body.p_ref, total: 0 };
       if ((out as Row).ok === true) db.orders = [{ ref: (out as Row).ref, lines: body.p_lines, total: (out as Row).total, pickup: body.p_pickup, status: 'pending', created_at: '2026-12-02T10:00:00Z', reply: null }, ...db.orders];
@@ -278,6 +278,26 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     expect(calls(db, 'customer_merch_order')).toHaveLength(1);
     await page.keyboard.press('Escape');
     await expect(page.locator('#mch-page .mch-box')).toHaveCount(0);
+  });
+
+  // full review 2026-12-25 mods-2#1: the sign-out dropped the page's state and nothing read the collection again
+  test('a session no longer valid: the open page stays with the collection, and Sign in to order reaches the sign-in form', async ({ page }) => {
+    const db = newDb();
+    await rider(page, db);
+    await page.route(/\/rest\/v1\/rpc\/customer_token_ok\b/, (r) => r.fulfill({ status: 200, headers: J, body: 'false' }));
+    db.dead = true; // the password was reset on another device
+    await page.locator('#mch-pop .mch-pop-go').click();
+    const b = box(page);
+    await expect(b.locator('.mch-signin-btn')).toBeVisible();
+    expect(await page.evaluate(`!!(S.loggedIn||getSession())`)).toBe(false);
+    await expect(b.locator('.mch-item')).toHaveCount(2);
+    await expect(b.locator('.mch-skel')).toHaveCount(0);
+    // signed out behind the open page by another check: a tap that draws it again reads it again too
+    await page.evaluate(`S._mch=null;_mchPaint()`);
+    await expect(b.locator('.mch-item')).toHaveCount(2);
+    await b.locator('.mch-signin-btn').click();
+    await expect(box(page)).toHaveCount(0);
+    await expect(page.locator('#a-identifier')).toBeFocused();
   });
 
   test('signed out: the sign-in page carries the card, the pop-up once per device, full and member prices, and Sign in to order', async ({ page }) => {

@@ -230,6 +230,7 @@ function _mchPaint(open) {
   if (!m) { if (!open) return; m = document.createElement('div'); m.id = 'mch-page'; document.body.appendChild(m); }
   else if (!open && !m.firstChild) return;
   const M = _mchState();
+  if (!M.d && !M.err && !M.load) _mchFetch(); // a sign-out behind the open page dropped what it held: read again, or the skeleton would stay for good
   document.body.classList.add('mch-open');
   let body;
   if (!M.d) body = M.err ? `<div class="mch-load-err" role="alert"><p>${esc(_mchT('loadErr'))}</p><button type="button" class="btn-primary" data-on-click="${_on('_mchFetch')}">${esc(_mchT('retry'))}</button></div>` : '<div class="mch-skel" aria-hidden="true"><span></span><span></span><span></span></div>';

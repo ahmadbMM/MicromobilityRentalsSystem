@@ -142,6 +142,30 @@ test.describe('@customer:account safety feedback, the rider', () => {
     await expect(p.locator('.tst-err')).toHaveText('It is more than 7 days since this ride ended.');
   });
 
+  // full review 2026-12-25 mods-1#1: the note was dropped by the paint that ran before the list was read again
+  test('a form that goes after a refusal leaves the refusal above what takes its place', async ({ page }) => {
+    const a = d(-1);
+    const db: RiderDb = { mine: mine({ entries: [entry('q1', a)] }), send: { ok: false, error: 'entry' }, calls: [] };
+    await rider(page, db, { sessions: [sess(a)], queue_entries: [row('q1', a, a)] });
+    await page.evaluate(`_sfyGo('q1')`);
+    const p = pg(page);
+    await p.locator('[data-fk="kind-none"]').click();
+    await p.locator('#sfy-ok').click();
+    db.mine = mine(); // the booking was cancelled meanwhile
+    await p.locator('.sfy-send').click();
+    await expect(p.locator('.sfy-send')).toHaveCount(0);
+    await expect(p.locator('.sfy-late[role="alert"]')).toHaveText('This booking cannot take safety feedback.');
+    // sent from another device: its item under the reason
+    db.mine = mine({ entries: [entry('q1', a)] }); db.send = { ok: false, error: 'dup' };
+    await page.evaluate(`_sfyMineGet(S.loggedIn||getSession(),true).then(()=>_sfrOpen('q1'))`);
+    await p.locator('[data-fk="kind-none"]').click();
+    await p.locator('#sfy-ok').click();
+    db.mine = mine({ items: [{ id: 5, entry_id: 'q1', session_id: a, rider_name: 'Spec Rider', kind: 'fall', status: 'new', staff_reply: null, replied_at: null, created_at: '2099-01-01T08:00:00Z', date: a, title: 'Night ride', title_ar: null }] });
+    await p.locator('.sfy-send').click();
+    await expect(p.locator('.sfy-late[role="alert"]')).toHaveText('Feedback about this rider on this booking was sent already.');
+    await expect(p.locator('.sfy-item')).toHaveCount(1);
+  });
+
   test('arriving by its link: ?b= names the booking and comes off; a sent one shows its state and the team’s reply, on the card too', async ({ page }) => {
     const a = d(-3);
     const db: RiderDb = { mine: mine({ items: [{ id: 5, entry_id: 'q1', session_id: a, rider_name: 'Spec Rider', kind: 'fall', status: 'followed', staff_reply: 'We have fixed the brakes on that bike.', replied_at: '2099-01-01T09:00:00Z', created_at: '2099-01-01T08:00:00Z', date: a, title: 'Night ride', title_ar: null }] }), calls: [] };

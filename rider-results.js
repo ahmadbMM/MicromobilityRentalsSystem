@@ -1127,12 +1127,12 @@ function _rsmPaint() {
   const c = _rsfCust(), M = c && S._rsm && S._rsm.id === c.id ? S._rsm : null, P = c && S._rsmP && S._rsmP.id === c.id ? S._rsmP : null;
   if (!c || (M && M.signin) || (P && P.signin)) { host.innerHTML = _rsfSignHtml(); return; }
   if (!M || !P) { const sk = _rsfDep().skel; host.innerHTML = sk ? sk() : ''; return; }
-  if (M.fail || P.fail) { host.innerHTML = `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsmAgain')}">${esc(_rsfT('retry'))}</button></div>`; return; }
+  if (M.fail) { host.innerHTML = `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsmAgain')}">${esc(_rsfT('retry'))}</button></div>`; return; }
   const day = (x) => String((x.result && x.result.date) || ''), items = M.items.slice().sort((a, b) => day(b).localeCompare(day(a))), linked = items.filter((x) => x.status === 'linked');
   host.innerHTML = `<div class="rsm rsm-acc">
     ${_rsmYearHtml(linked, P)}
     ${_rsmPbHtml(linked)}
-    ${_rsmPlacesHtml(P)}
+    ${P.fail ? `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsmAgain')}">${esc(_rsfT('retry'))}</button></div>` : _rsmPlacesHtml(P)}
     <section class="rsm-sec" aria-labelledby="rsm-mine-h"><h3 class="rsm-h3" id="rsm-mine-h">${esc(_rsfT('myRaces'))}</h3>
       ${items.length ? `<ul class="rsm-list">${items.map(_rsmCard).join('')}</ul>` : `<p class="rsl-note">${esc(_rsfT('noMine'))}</p>`}</section>
     <section class="rsm-you" aria-labelledby="rsm-you-h"><h3 class="rsm-h3" id="rsm-you-h">${esc(_rsfT('isYou'))}</h3><p>${esc(_rsfT('isYouT'))}</p>
