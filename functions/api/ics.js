@@ -276,7 +276,7 @@ export function feedBody(items, lang, origin, nowMs) {
   const out = [...ICS_HEAD, 'X-WR-CALNAME:MicroMobility', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
   const seq = Math.floor(nowMs / 1000), now = icsStamp(nowMs), seen = new Set();
   for (const r of Array.isArray(items) ? items : []) {
-    const ev = feedEvent(r, w, FEED_LANGS[L], origin, nowMs);
+    const ev = r && r.open === true ? feedOpening(r, w, L, origin) : feedEvent(r, w, FEED_LANGS[L], origin, nowMs);
     if (!ev || ev.endMs <= nowMs || seen.has(ev.uid)) continue;
     seen.add(ev.uid);
     out.push(...icsEvent(ev, seq, now));
@@ -364,6 +364,17 @@ function feedEvent(r, w, lang, origin, nowMs) {
     // the alert says the day, the time and the place (2026-12-25)
     al: w('alarm').replace('{0}', () => [name, feedDay(day, lang), feedTime(String(Math.floor(s / 60)), String(s % 60).padStart(2, '0'), lang), meet ? w('meet') : lo].filter(Boolean).join(' · ')),
   };
+}
+
+// A moment booking opens (engagement-6, 2026-12-25; the rider turned "Booking openings too" on, _feed_openings answers it):
+// the one-off file's event, with its id, its 15 minutes and its two alarms.
+function feedOpening(r, w, L, origin) {
+  const id = String(r.id || '').slice(0, 64), ms = Date.parse(r.at || '');
+  if (!OPEN_ID.test(id) || !isFinite(ms)) return null;
+  const kind = feedKind(r), name = kind === 'jcc' ? w('ride') : (FEED_LANGS[L] === 'ar' && feedText(r.title_ar)) || feedText(r.title) || w(kind);
+  const day = String(r.date || '').slice(0, 10), url = `${origin}/?ev=${openEv(r)}&session=${encodeURIComponent(id)}`;
+  const ti = OPEN_WORDS.title[L].replace('{0}', () => (/^\d{4}-\d{2}-\d{2}$/.test(day) ? `${name} · ${feedDay(day, FEED_LANGS[L])}` : name));
+  return { uid: `opens-${id}@micromobility.sa`, st: icsStamp(ms), en: icsStamp(ms + 9e5), endMs: ms + 9e5, ti, lo: '', de: url, url, alarms: ['PT0M', '-PT10M'] };
 }
 
 // ── A date's booking opening (the customer round, 2026-11-19, item 2: "On a date that isn't open yet, one tap adds the

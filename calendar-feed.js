@@ -12,6 +12,9 @@
 // my calendar, "Club sessions too", kept on the server (calendar_club_set, migration 20261118211000). The same address
 // then also lists the Saturday rides (to a member) and the featured dates of the next 60 days. It shows only when
 // calendar_link's answer says where the switch stands (a database before that migration answers without it).
+// Booking openings (engagement-6, 2026-12-25): a second switch, "Booking openings too" (calendar_opens_set, migration
+// 20261228110000): the address then also lists the moments booking opens on the rides this rider may book, each with the
+// alarms of the one-off file, until they have booked. Same rule: only where calendar_link says where it stands.
 /* global S, sb, esc, _on */
 const CALF_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const CALF_T = {
@@ -22,6 +25,7 @@ const CALF_T = {
   askTitle: ['Replace the address?', 'استبدال العنوان؟', 'Remplacer l’adresse ?', '¿Reemplazar la dirección?', 'Substituir o endereço?', 'پتہ تبدیل کریں؟', 'पता बदलें?', 'Palitan ang address?', 'ठेगाना बदल्ने?', 'ঠিকানা বদলাবেন?', 'Ganti alamat?'],
   askBody: ['The old address stops working. A calendar that uses it will no longer update.', 'سيتوقف العنوان القديم عن العمل، ولن يتحدّث أي تقويم يستخدمه بعد الآن.', 'L’ancienne adresse cessera de fonctionner. Un calendrier qui l’utilise ne se mettra plus à jour.', 'La dirección anterior dejará de funcionar. Un calendario que la use ya no se actualizará.', 'O endereço antigo deixa de funcionar. Um calendário que o utilize deixará de ser atualizado.', 'پرانا پتہ کام کرنا بند کر دے گا۔ جو کیلنڈر اسے استعمال کرتا ہے وہ مزید اپ ڈیٹ نہیں ہوگا۔', 'पुराना पता काम करना बंद कर देगा। जो कैलेंडर उसका इस्तेमाल करता है, वह आगे अपडेट नहीं होगा।', 'Hindi na gagana ang lumang address. Hindi na mag-a-update ang kalendaryong gumagamit nito.', 'पुरानो ठेगानाले काम गर्न छोड्नेछ। त्यो प्रयोग गर्ने पात्रो अब अपडेट हुने छैन।', 'পুরোনো ঠিকানা আর কাজ করবে না। যে ক্যালেন্ডার সেটি ব্যবহার করে, তা আর আপডেট হবে না।', 'Alamat lama akan berhenti berfungsi. Kalendar yang menggunakannya tidak akan dikemas kini lagi.'],
   club: ['Club sessions too', 'جلسات النادي أيضًا', 'Les séances du club aussi', 'También las sesiones del club', 'Também as sessões do clube', 'کلب کے سیشن بھی', 'क्लब के सत्र भी', 'Pati ang mga session ng club', 'क्लबका सत्रहरू पनि', 'ক্লাবের সেশনও', 'Termasuk sesi Kelab'],
+  opens: ['Booking openings too', 'مواعيد فتح الحجز أيضًا', 'Les ouvertures des réservations aussi', 'También la apertura de reservas', 'Também a abertura das reservas', 'بکنگ کھلنے کے اوقات بھی', 'बुकिंग खुलने के समय भी', 'Pati ang pagbubukas ng booking', 'बुकिङ खुल्ने समय पनि', 'বুকিং খোলার সময়ও', 'Termasuk waktu tempahan dibuka'],
   err: ['We could not do that. Please try again.', 'تعذّر ذلك. يُرجى المحاولة مرة أخرى.', 'Action impossible. Veuillez réessayer.', 'No se pudo hacer. Inténtalo de nuevo.', 'Não foi possível. Tente novamente.', 'یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔', 'यह नहीं हो सका। फिर कोशिश करें।', 'Hindi ito nagawa. Pakisubukang muli.', 'यो हुन सकेन। फेरि प्रयास गर्नुहोस्।', 'এটি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat melakukannya. Sila cuba lagi.'],
 };
 const CALF_KEY = /^[0-9a-f]{64}$/;
@@ -49,14 +53,14 @@ function _calfHref(key) {
 // The rider's key from the database: 'get' answers it (made on the first ask), 'new' replaces it. key '' when it did not
 // come; club true/false where the switch stands, null from a database without it.
 function _calfAsk(op) {
-  const d = _calfDep(), c = d.cust ? d.cust() : null, none = { key: '', club: null };
+  const d = _calfDep(), c = d.cust ? d.cust() : null, none = { key: '', club: null, opens: null };
   if (!c || !c.id || !c.session_token || !sb) return Promise.resolve(none);
   return Promise.resolve(sb.rpc('calendar_link', { p_id: c.id, p_token: c.session_token, p_lang: S.lang, p_op: op }))
     .then((r) => {
       const x = r && !r.error && r.data && r.data.ok === true ? r.data : null, k = x ? String(x.key || '') : '';
       if (!CALF_KEY.test(k)) return none;
       if (S._calf) S._calf.has = true; // the account has its address now: Add to calendar's All my bookings says On
-      return { key: k, club: typeof x.club === 'boolean' ? x.club : null };
+      return { key: k, club: typeof x.club === 'boolean' ? x.club : null, opens: typeof x.opens === 'boolean' ? x.opens : null };
     }, () => none);
 }
 function _calfPaint() {
@@ -64,7 +68,7 @@ function _calfPaint() {
   const w = _calfW();
   const body = P.key
     ? `<a class="pg-btn" id="calf-add" href="${esc(_calfHref(P.key))}"${_calfAndroid() ? ' target="_blank" rel="noopener"' : ''}>${_calfIc('cal', 18)}<span>${esc(_calfT('add'))}</span></a>
-      ${P.club === null ? '' : `<label class="cw-sw calf-club"><input type="checkbox" role="switch" id="calf-club"${P.club ? ' checked' : ''}${P.clubBusy ? ' disabled' : ''} data-on-change="${_on('_calfClub', _CALF_ON)}"><span class="cw-sw-box" aria-hidden="true"></span><span class="cw-sw-txt"><b>${esc(_calfT('club'))}</b></span></label>`}
+      ${['club', 'opens'].map((k) => P[k] === null ? '' : `<label class="cw-sw calf-club"><input type="checkbox" role="switch" id="calf-${k}"${P[k] ? ' checked' : ''}${P[k + 'Busy'] ? ' disabled' : ''} data-on-change="${_on('_calfSwitch', k, _CALF_ON)}"><span class="cw-sw-box" aria-hidden="true"></span><span class="cw-sw-txt"><b>${esc(_calfT(k))}</b></span></label>`).join('')}
       <div class="calf-acts">
         <button type="button" class="btn-secondary" id="calf-copy" data-on-click="${_on('_calfCopy')}">${esc(_calfT('copy'))}</button>
         <button type="button" class="btn-secondary" id="calf-new" data-on-click="${_on('_calfNew')}">${esc(_calfT('replace'))}</button>
@@ -87,11 +91,11 @@ function _calfPaint() {
 }
 async function _calfOpen() {
   if (!_calfHost()) return;
-  const P = { key: '', club: null, err: false, busy: false }; S._calfP = P;
+  const P = { key: '', club: null, opens: null, err: false, busy: false }; S._calfP = P;
   _calfPaint();
-  const { key, club } = await _calfAsk('get');
+  const { key, club, opens } = await _calfAsk('get');
   if (S._calfP !== P) return; // closed meanwhile, or opened again
-  P.key = key; P.club = club; P.err = !key;
+  P.key = key; P.club = club; P.opens = opens; P.err = !key;
   _calfPaint();
   try { const b = document.getElementById(key ? 'calf-add' : 'calf-retry'); if (b) b.focus({ preventScroll: true }); } catch (_) {}
 }
@@ -136,18 +140,18 @@ async function _calfNew() {
 }
 // The switch: written at once, the box already showing the rider's choice; a refusal puts it back and says so. Nothing
 // is said when it worked (the owner's rule: no confirmation after an action).
-async function _calfClub(on) {
-  const P = S._calfP, d = _calfDep(), c = d.cust ? d.cust() : null;
-  if (!P || !P.key || P.club === null || P.clubBusy || !c || !c.session_token || !sb) return;
-  const want = on === true, box = () => document.getElementById('calf-club');
-  P.clubBusy = true; _calfErr('');
+async function _calfSwitch(k, on) {
+  const P = S._calfP, d = _calfDep(), c = d.cust ? d.cust() : null, B = k + 'Busy';
+  if (!P || !P.key || P[k] === null || P[B] || !c || !c.session_token || !sb) return;
+  const want = on === true, box = () => document.getElementById('calf-' + k), a = { p_id: c.id, p_token: c.session_token, p_on: want };
+  P[B] = true; _calfErr('');
   { const b = box(); if (b) b.disabled = true; }
-  let r; try { r = await sb.rpc('calendar_club_set', { p_id: c.id, p_token: c.session_token, p_on: want }); } catch (e) { r = { error: e }; }
+  let r; try { r = await (k === 'club' ? sb.rpc('calendar_club_set', a) : sb.rpc('calendar_opens_set', a)); } catch (e) { r = { error: e }; }
   if (S._calfP !== P) return;
-  P.clubBusy = false;
+  P[B] = false;
   const ok = !!(r && !r.error && r.data && r.data.ok === true);
-  if (ok) P.club = r.data.club === true;
-  const b = box(); if (b) { b.disabled = false; b.checked = P.club === true; }
+  if (ok) P[k] = r.data[k] === true;
+  const b = box(); if (b) { b.disabled = false; b.checked = P[k] === true; }
   if (!ok) _calfErr(_calfT('err'));
 }
 window._calfOpen = _calfOpen;
