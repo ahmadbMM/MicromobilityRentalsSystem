@@ -226,7 +226,7 @@ test.describe('@customer:members Community chat', () => {
       return r.fulfill({ status: 200, headers: json, body: JSON.stringify(b.p_after == null ? read() : read({ rows: [] })) });
     });
     await openChat(page);
-    await page.waitForFunction('S._chtLive===true');
+    await page.waitForFunction('S._chtLive===true&&!S._cht.loading&&!S._cht.again'); // joining reads once by itself
     const n0 = calls(log, 'chat_read').length;
     rt.broadcast('realtime:hub-chat', 'tick', {});
     await expect.poll(() => calls(log, 'chat_read').length).toBe(n0 + 1);
