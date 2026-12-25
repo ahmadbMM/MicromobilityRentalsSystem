@@ -290,3 +290,76 @@ test.describe('@customer:reserve the riders step', () => {
     await expect(line(page, 0).locator('.rd-chg')).toHaveText('تغيير');
   });
 });
+
+// The check of the riders step after it was built (25 Dec 2026): what one rider typed never reaches another's booking, and the step is never empty.
+test.describe('@customer:reserve the riders step, whose answers they are', () => {
+  test('a child named on a circuit night is not the account holder on a ride that asks no name', async ({ page }) => {
+    const pm = { ...night('pm1'), session_date: '2026-12-30', day: 'Wednesday', event_kind: 'community', ride_kind: 'petromin', bike_slots: '{"_time":"20:00 - 22:00","_total":40}' };
+    const all = [night(N1), night(N2), pm];
+    await open(page, { fx: { sessions: all, 'rpc:list_sessions': all } });
+    await page.locator('#rd-c-0').click();
+    await page.fill('#reg-rider-name-0', 'Lina Example');
+    await page.fill('#reg-height-0', '130');
+    await expect(tile(page, 'Kids')).toHaveAttribute('aria-checked', 'true');
+    await page.evaluate(`S.selEvent='community';S.selSession='pm1';renderRegister()`);
+    expect(await state(page)).toEqual([['Spec Rider'], ['165'], [null]]);
+    // the account holder's own answers stay with them
+    await page.evaluate(`S.selEvent='jcc';S.selSession='${N1}';setBikeType(0,'Road');S.regBikeHeights[0]='170';S.selEvent='community';S.selSession='pm1';renderRegister()`);
+    expect(await state(page)).toEqual([['Spec Rider'], ['170'], ['Road']]);
+  });
+
+  test('another account on the same phone starts with an empty form', async ({ page }) => {
+    await open(page);
+    await tile(page, 'Road').click();
+    await page.locator('#reg-qty-inc').click();
+    await page.fill('#reg-rider-name-1', 'Friend Two');
+    await page.fill('#reg-height-1', '180');
+    await page.evaluate(`S.loggedIn={...S.loggedIn,id:'c2',name:'Other Holder',height:172};setSession(S.loggedIn);renderRegister()`);
+    expect(await state(page)).toEqual([['Other Holder'], ['172'], [null]]);
+    await expect(page.locator('#tab-register')).not.toContainText('Friend Two');
+  });
+
+  test('a change left unsaved leaves nobody taken off when the booking is opened again', async ({ page }) => {
+    const rows = [row('r1', 'Spec Rider', N1, { status: 'waiting', paid: false, queue_num: 4 }), row('r2', 'Friend Two', N1, { status: 'waiting', paid: false, queue_num: 5 })];
+    await open(page, { rows });
+    await line(page, 1).locator('.rd-x').click();
+    expect(await page.evaluate('S.regQty')).toBe(1);
+    await page.evaluate(`S.selSession=null;S.regStep=1;renderRegister();S.selSession='${N1}';S.regStep=2;renderRegister()`);
+    await expect(page.locator('.rd-line .rd-x')).toHaveCount(2);
+  });
+
+  test('the riders step says it could not load, with Try again, and is drawn once it can', async ({ page }) => {
+    await page.addInitScript(() => { (window as unknown as { __riderPartsNow: boolean }).__riderPartsNow = false; });
+    let down = true;
+    await page.route('**/rider-parts/riders.js*', (r) => (down ? r.abort() : r.continue()));
+    await page.clock.setFixedTime(new Date('2026-12-25T12:00:00Z'));
+    const all = [night(N1), night(N2)];
+    await stubSupabase(page, { sessions: all, 'rpc:list_sessions': all, queue_entries: [] });
+    await loginCustomer(page, { height: 165 });
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`S.selEvent='jcc';S.selSession='${N1}';S.regStep=2;setCustTab('register')`);
+    const err = page.locator('#tab-register .es-err');
+    await expect(err).toBeVisible();
+    await expect(page.locator('#tab-register .rd-wait')).toHaveCount(0);
+    down = false;
+    await err.locator('button').click();
+    await expect(page.locator('#reg-type-wrap-0')).toBeVisible();
+    await expect(err).toHaveCount(0);
+  });
+
+  test('a seat booked before the saved riders are read empties nothing that is saved', async ({ page }) => {
+    await open(page);
+    let go: () => void = () => {};
+    const held = new Promise<void>((r) => { go = r; });
+    const saved: Record<string, unknown>[] = [];
+    await page.route('**/rpc/customer_riders_list*', async (r) => { await held; await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ id: 'u1', name: 'Pal Two', height_cm: 171, bike_type: 'Hybrid' }]) }); });
+    await page.route('**/rpc/customer_rider_save*', (r) => { saved.push(r.request().postDataJSON().p_rider); return r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }); });
+    await page.evaluate(`_BIZ={..._BIZ,saved_riders:true};S._svr=null;renderRegister();void _svrKeep([{name:'Pal Two',height:null,typePreference:'None'}])`);
+    await page.waitForTimeout(150);
+    expect(saved).toEqual([]);
+    go();
+    await expect.poll(() => saved.length).toBe(1);
+    expect(saved[0]).toMatchObject({ name: 'Pal Two', height_cm: 171, bike_type: 'Hybrid' });
+  });
+});

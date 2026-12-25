@@ -25337,7 +25337,11 @@ function _fbpInstall(){const e=_fbpEvt;_fbpEvt=null;_fbpClose();if(e)try{e.promp
 function renderRegister(){
   const cust=S.loggedIn||getSession();
   // What one account typed or ticked is never the next one's (a phone the desk shares between accounts, 2026-11-19).
-  if(S._regFor!==String((cust&&cust.id)||'')){S._regFor=String((cust&&cust.id)||'');_regDrop();}
+  if(S._regFor!==String((cust&&cust.id)||'')){
+    S._regFor=String((cust&&cust.id)||'');_regDrop();
+    // nor the people one account was booking for, and their heights and bikes
+    if(S._regFor){if(S._regWho&&S._regWho!==S._regFor){S.regQty=1;S.regRiderNames=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regBikeSizes=[];}S._regWho=S._regFor;}
+  }
   // Open sessions are bookable; full sessions are joinable via the waitlist. The list shows
   // ONLY the event picked on the landing page: JCC rides for 'jcc', Saturday Social Rides
   // for 'community' - switching events happens on the landing event cards.
@@ -25506,7 +25510,7 @@ function renderRegister(){
       // Seeded again whenever the set of rows changes, not only the first one: a co-rider staff
       // cancelled mid-edit would otherwise leave the form one row longer than the booking.
       if(S.modifyEntryId!==firstId||S._modKey!==_key){
-        S._modKey=_key;
+        S._modKey=_key;S._modRm=null; // the form is the whole booking again: nobody is taken off it yet
         S.modifyEntryId=firstId;
         S.regQty=existingEntries.length;
         S.regBikeSizes=existingEntries.map(()=>'');
@@ -25567,7 +25571,11 @@ function renderRegister(){
   // Rider 1 is the account holder whenever their name box is not drawn (one rider, which a ride that
   // takes the account holder alone forces): a name typed for rider 1 while the party was bigger, or
   // on another event, filed a solo booking under it (2026-10-05). An edit keeps the booking's names. A circuit night says the one rider's name (_rdNamed).
-  if(_selSessObj&&!_rdNamed(_selSessObj)&&!isModifyMode&&S.regRiderNames[0]!==undefined)S.regRiderNames[0]=undefined;
+  // The height and bike typed for somebody else go with their name: a child's 130 cm was booked, and saved, as the account holder's.
+  if(_selSessObj&&!_rdNamed(_selSessObj)&&!isModifyMode&&S.regRiderNames[0]!==undefined){
+    if(!_rdMe()){S.regBikeHeights[0]='';S.regBikeTypes[0]=undefined;S._tyTap=null;}
+    S.regRiderNames[0]=undefined;
+  }
   const qtyStepper=(_commSel&&!_grpSel)?'':`
     <div class="reg-row">
       <span class="reg-row-label">${t(_needsBike(_selSessObj)?'numBikes':_isFarm(_selSessObj)?'fhPeople':'reviewPartLabel')}</span>
@@ -25820,7 +25828,7 @@ function renderRegister(){
     <div class="form-section">
       ${modifyBannerHtml}
       ${qtyStepper}
-      ${curStep!==2?'':_rdRowsHtml(_selSessObj,{mod:isModifyMode,own:_mbOnlyOwn})||(_needsBike(_selSessObj)?'<div class="rd-wait" aria-busy="true"></div>':'')}
+      ${curStep!==2?'':_rdRowsHtml(_selSessObj,{mod:isModifyMode,own:_mbOnlyOwn})||(_needsBike(_selSessObj)||S.regQty>1?_rdWaitHtml():'')}
       ${_bldRedeemHtml(!_freeSel&&!isModifyMode&&!_mdN)}
     </div>
     <div class="mm-reg-foot cu-foot">
@@ -26004,7 +26012,7 @@ function renderRegister(){
   // The National Day ride carries its own identity through every step of the wizard: the
   // skin is one class on <body> (styles.css owns the palette), the lockup one banner here.
   _syncSndTheme();_syncDefeTheme();_syncArTheme();_syncBldTheme();_syncYgTheme();_syncFhTheme();_syncKtTheme();_syncTpTheme();_syncBuTheme();
-  if(cust&&curStep<3&&typeof _loadRiderPart==='function')_loadRiderPart('riders').catch(()=>{}); // the riders step's rows, on the way from the list of dates
+  if(cust&&!hasTickets&&typeof _loadRiderPart==='function')_loadRiderPart('riders').then(()=>{S._rdBad=0;},()=>{if(!S._rdBad){S._rdBad=1;if(curStep>1)renderRegister();}}); // the riders step's rows, on the way from the list of dates
   if(typeof _riderPartsSync==='function')_riderPartsSync(_riderPartPaint); // the skin's stylesheet and the event's code, fetched the moment its flow is on (rider-parts/); naming the painter here keeps it in the customer half (the build's loader finds it by name)
   const _sndHead=_sndOn()?`<div class="snd-flow-head">
       <img src="/assets/snd96-logo.svg" class="snd-flow-logo" alt="${esc(t('evSnd96Name'))}" decoding="async" data-on-error="${_on("_on_renderRegister_6",_EV,_EL)}">
@@ -26033,6 +26041,9 @@ function renderRegister(){
   if(keep)_regRefocus(keep);
   if(hasTickets)_lqNightWatch(); // the new tickets, under the tab bar that is back
 }
+// The riders step while its rows are on the way, and when they did not come (rider-parts/riders.js): Try again, never an empty step.
+function _rdWaitHtml(){return S._rdBad?_loadErr(t('errConnection'),_on('_rdRetry')):'<div class="rd-wait" aria-busy="true"></div>';}
+function _rdRetry(){S._rdBad=0;renderRegister();}
 // Only the parts named by id are swapped for their new markup (an add-on's quantity: its rows and the sums), so the step
 // keeps its place and the tap answers at once (the Reserve research, 2026-11-10, row 14). A part that came or went: the whole step.
 function _regPatchIn(host,html,ids){
@@ -26956,18 +26967,21 @@ function _rdTap(i,k){
 // ── Saved riders (customer_riders_list / _rider_save / _rider_remove, 20261201230000), behind the switch, off by default ──
 // The list is read once for the booking and forgotten with it (_regDrop, a sign-out too); it is never written to the phone.
 async function _svrLoad(){
-  const c=S.loggedIn||getSession();if(!_svrOn()||!c||!c.session_token||!sb||(S._svr&&S._svr.for===c.id))return;
+  const c=S.loggedIn||getSession();if(!_svrOn()||!c||!c.session_token||!sb)return;
+  if(S._svr&&S._svr.for===c.id)return S._svr.p; // on its way: whoever saves waits for it (_svrKeep)
   const o=S._svr={for:c.id,rows:[],gone:[]};
-  let r;try{r=await sb.rpc('customer_riders_list',{p_id:c.id,p_token:c.session_token});}catch(e){r={error:e};}
+  o.p=sb.rpc('customer_riders_list',{p_id:c.id,p_token:c.session_token}).then(x=>x,e=>({error:e})).then(r=>{
   if(S._svr!==o||r.error||!Array.isArray(r.data))return; // no list, no names: the bookings' own are there
-  o.rows=r.data.filter(x=>x&&x.id&&x.name);_rdPicksPaint();
+  o.ok=true;o.rows=r.data.filter(x=>x&&x.id&&x.name);_rdPicksPaint();});
+  return o.p;
 }
 // The riders named in a booking that stands. A seat has no height or bike: what is saved of that rider stays.
 async function _svrKeep(entries){
   const c=S.loggedIn||getSession();if(!c||!c.session_token)return;
-  await _svrLoad();const old=S._svr&&S._svr.for===c.id?S._svr.rows:[],me=_rdKey(c.name),did=new Set([me]);
+  await _svrLoad();const read=S._svr&&S._svr.for===c.id&&S._svr.ok,old=read?S._svr.rows:[],me=_rdKey(c.name),did=new Set([me]);
   for(const e of entries){
     const k=_rdKey(e.name);if(!k||did.has(k))continue;did.add(k);
+    if(!read&&!(parseInt(e.height)&&_rdReal(e.typePreference)))continue; // the list did not come: a save with a gap would empty what is saved of them
     const w=old.find(x=>_rdKey(x.name)===k)||{},h=parseInt(e.height)||w.height_cm||null,ty=_rdReal(e.typePreference)?e.typePreference:w.bike_type||null;
     try{await sb.rpc('customer_rider_save',{p_id:c.id,p_token:c.session_token,p_rider:{name:e.name,height_cm:h,bike_type:ty}});}catch(x){} // fire-and-forget: the booking stands; the name is offered from it anyway
   }
