@@ -1,5 +1,5 @@
 # Found a security problem on a MicroMobility site? Tell us here (RFC 9116).
-Contact: https://micromobility.sa/about#contact
+Contact: https://micromobility.sa/help
 Expires: 2027-12-25T00:00:00Z
 Preferred-Languages: en, ar
 Canonical: https://experiences.micromobility.sa/.well-known/security.txt
