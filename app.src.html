@@ -71870,8 +71870,8 @@ function _wlFreeRows(){
 function _wlBellGo(){const r=_wlFreeRows()[0];if(!r)return;_n6tToRide(r.s.id);openWlOffers(r.s.id);}
 // After a cancel or a no-show freed a place: the dialog once the action has painted, unless another
 // dialog is up (the bell and the Bookings button still say it).
-function _wlAskSoon(sid){
-  clearTimeout(S._wlAskT);S._wlAskSid=sid;
+function _wlAskSoon(sid,freedId){
+  clearTimeout(S._wlAskT);S._wlAskSid=sid;S._wlAskBy=freedId;
   S._wlAskT=setTimeout(()=>{const m=document.getElementById('confirm-modal');if(m&&m.style.display!=='none'&&m.innerHTML)return;if(_wlFree(S._wlAskSid)>0&&_wlLine(S._wlAskSid).length)openWlOffers(S._wlAskSid,true);},700);
 }
 // Ride reminders (2026-10-09, R7): the bookings a reminder goes to (a place held, not checked in, not an
@@ -72169,7 +72169,7 @@ function openWlOffers(sid,auto){
   const sess=_sessGet(sid);if(!sess)return;
   if(!_editOk('queue')){if(!auto)toast(t('roMode'),'info');return;}
   if(!auto){const ae=document.activeElement;S._wloRet=ae&&ae!==document.body?ae:null;}
-  S._wlo={sid,offers:_wlMode()==='claim'?null:[],busy:false,given:[],lang:{}};
+  S._wlo={sid,offers:_wlMode()==='claim'?null:[],busy:false,given:[],lang:{},by:auto?S._wlAskBy:null}; // by: the booking whose place it asks about
   _wloPaint();
   if(_wlMode()==='claim')_wloLoad(sid);
 }
@@ -72278,6 +72278,7 @@ async function _wloOffer(id){
     _writeErr(r,'offer a place');_wloPaint();return;
   }
   const o=r.data;
+  if(o&&o.id&&g.by!=null&&!(g.offers||[]).some(x=>x.id===o.id)){(S._wlOffOf=S._wlOffOf||{})[g.by]=[o.id];g.by=null;} // that booking's undo takes it back (_wlOffBack)
   if(o&&o.id){g.offers=(g.offers||[]).filter(x=>x.id!==o.id).concat([{...o,sent_at:null}]);logAction(t('wloOfferLog').replace('{0}',((_qGet(o.booking_id)||{}).name)||''));}
   _wloPaint();
 }
@@ -72309,16 +72310,21 @@ async function _wloWithdraw(oid){
 // A place freed at the desk goes where the database says (staff_wl_freed, 20261227130000): to the next rider, or to one who would
 // also take that bike type, while there is time; as an offer close to the ride; to nobody by itself on the night or after No more
 // places. The booking given the place, false when none was, null where the function is missing (the desk then picks as before).
-async function _wlFreed(sid){
+// freedId: the booking that freed it. The offers the database made for its place are kept under it (S._wlOffOf), for its undo.
+async function _wlFreed(sid,freedId){
+  const was=new Map((_qBySession().get(sid)||[]).filter(e=>e.status==='waitlist').map(e=>[String(e.id),{type_preference:e.typePreference,size:e.size||'',price:e.price,wl_also:e.wlAlso||null}])); // read before: the row may arrive changed ahead of the answer
   let r;try{r=await sb.rpc('staff_wl_freed',{p_session_id:sid,p_seat:true});}catch(er){r={error:er};}
   if(r&&r.error&&_rpcAbsent(r.error))return null;
   if(_writeErr(r,'promote from waitlist'))return false;
   const d=r&&r.data;if(!d||d.ok!==true)return null;
+  if(freedId!=null)(S._wlOffOf=S._wlOffOf||{})[freedId]=Array.isArray(d.offer_ids)?d.offer_ids:[];
   if(!d.seated)return false;
   if(!_qGet(d.seated))await loadDataLight();
   const e=_qGet(d.seated);if(!e)return false;
-  if(d.type&&d.type!==e.typePreference){ // a second choice: what an undo puts back (_undoPromotion)
-    e._wlWas={type_preference:e.typePreference,size:e.size||'',price:e.price,wl_also:e.wlAlso||{[d.type]:d.size||''}};
+  const w=was.get(String(e.id));
+  if(w&&d.type&&d.type!==w.type_preference){ // a second choice: what an undo puts back (_undoPromotion), and what its own undo gives again
+    e._wlWas={...w,wl_also:w.wl_also||{[d.type]:d.size||''}};
+    e._wlGot={type_preference:d.type,size:d.size||'',price:d.price,wl_also:null};
     Object.assign(e,{typePreference:d.type,size:d.size,price:d.price,wlAlso:null});
   }
   e.status='waiting'; // the database took its add-ons from the stock
@@ -72335,6 +72341,33 @@ async function _newsLeft(sids){
   const d=r&&!r.error&&r.data;if(!d||d.ok!==true||!Array.isArray(d.rows))return null;
   return new Map(d.rows.map(x=>[x.session_id,Array.isArray(x.booking_ids)?x.booking_ids:[]]));
 }
+// Undoing a cancel or a no-show whose place is out on an offer: the offer is taken back first, so that nobody is told of a
+// place that is not there. Only where the restored booking has no other place (the session's, or its bike type's); an offer
+// that ran out or was declined has passed the place on to a later one, which is then the one taken back.
+// '' nothing to take back, 'free' taken back, 'taken' the place is gone (claimed meanwhile).
+async function _wlOffBack(entry){
+  const ids=(S._wlOffOf||{})[entry.id]||[],sid=entry.sessionId;if(!ids.length)return'';
+  delete S._wlOffOf[entry.id];
+  let L=null;try{const r=await sb.from('waitlist_offers').select('id,booking_id,status,offered_at,offered_by,expires_at,type').eq('session_id',sid);if(!r.error&&Array.isArray(r.data))L=r.data;}catch(_){}
+  if(!L)return'';
+  await loadDataLight();
+  const sess=_sessGet(sid);if(!sess)return'';
+  const T=entry.typePreference,ty=o=>o.type||(_qGet(o.booking_id)||{}).typePreference;
+  const rows=(_qBySession().get(sid)||[]).filter(e=>String(e.id)!==String(entry.id)&&e.status!=='waitlist'&&_holdsSpot(e,sess));
+  const live=_wlOffLive(L.filter(o=>o.status==='open'),null,null),tp=_n6rTypePlaces(sess,T);
+  const tyFull=tp!=null&&tp-(Number(_n6rOut(sess)[T])||0)-rows.filter(e=>e.typePreference===T).length-live.filter(o=>ty(o)===T).length<=0;
+  if(!tyFull&&_placesCap(sess)-rows.length-live.length>0)return'';
+  const over=L.filter(o=>ids.includes(o.id)&&(o.status==='expired'||o.status==='declined')).map(o=>Date.parse(o.offered_at));
+  const from=over.length?Math.min(...over):Infinity,wn=o=>Number((_qGet(o.booking_id)||{}).waitlistNum)||0;
+  const mine=live.filter(o=>(ids.includes(o.id)||(!o.offered_by&&Date.parse(o.offered_at)>from))&&(!tyFull||ty(o)===T))
+    .sort((a,b)=>(ty(b)===T)-(ty(a)===T)||Date.parse(b.offered_at)-Date.parse(a.offered_at)||wn(b)-wn(a));
+  for(const o of mine){
+    let r;try{r=await sb.from('waitlist_offers').update({status:'cancelled'}).eq('id',o.id).eq('status','open').select('id');}catch(er){r={error:er};}
+    if(_writeErr(r,'withdraw offer'))return'';
+    if(_landed(r))return'free';
+  }
+  return'taken';
+}
 // When a spot frees up (cancel / no-show), promote the oldest waitlisted rider in that session.
 // Community events NEVER auto-promote: staff hand-pick who comes off the waitlist when a spot
 // frees, a reservation is cancelled, or the allocation is expanded.
@@ -72347,8 +72380,8 @@ async function _autoPromoteOldestWaitlist(sessionId,freedId){
   // Settings > Business wl_offer_mode (2026-10-09, R7): 'auto' promotes as below; 'staff' asks the staffer
   // which waitlisted rider gets the place (a centred dialog); 'claim' offers it with a timed link. Both
   // land in _wlAskSoon once the action that freed the place has painted.
-  if(_wlMode()!=='auto'){_wlAskSoon(sessionId);return false;}
-  const _fr=await _wlFreed(sessionId);if(_fr!==null)return _fr;
+  if(_wlMode()!=='auto'){_wlAskSoon(sessionId,freedId);return false;}
+  const _fr=await _wlFreed(sessionId,freedId);if(_fr!==null)return _fr;
   // Only into a place that is free (bug hunt 2026-11-10), as the server's _promote_next_waitlist stops at capacity: a night
   // the desk over-filled (Restore anyway, a lower capacity, bikes out of service) handed every freed place on while it was
   // still a rider over. freedId: the booking that freed it, left out of the count whatever this device's copy says of it.
@@ -72439,12 +72472,15 @@ async function _undoPromotion(p,entry){
   }
   const sess=_sessDisp(entry.sessionId);
   const needs=_holdsSpot({...entry,status:'waiting'},sess); // an own-bike rider holds no place (Petromin excepted)
+  const off=needs?await _wlOffBack(entry):'';
+  if(off)return{status:off==='free'?'waiting':'waitlist',back:off==='free'?{_off:entry}:null};
   return{status:(!needs||_hasRoom(entry.sessionId))?'waiting':'waitlist',back:null};
 }
 // The restore after a take-back failed: the place goes straight back to the promoted rider.
 async function _redoPromotion(p){
   if(!p)return;
-  const r=await sb.from('queue_entries').update({status:'waiting'}).eq('id',p.id).eq('status','waitlist').select('id');
+  if(p._off){await _wlFreed(p._off.sessionId,p._off.id);return;} // an offer was taken back: the place goes out again
+  const r=await sb.from('queue_entries').update({status:'waiting',...(p._wlGot||{})}).eq('id',p.id).eq('status','waitlist').select('id');
   if(!_writeErr(r,'undo')&&_landed(r))await _consumeAddonsOnEnter(p);
 }
 // A Staff List row linked to this booking is spent once the booking leaves the waitlist

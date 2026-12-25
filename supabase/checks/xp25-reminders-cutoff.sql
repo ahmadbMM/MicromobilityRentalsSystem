@@ -1,5 +1,5 @@
 -- Read-only check that 20261227130000 (two reminders, the waitlist's cut-off and quiet hours) is applied as written.
--- Run it before 20261227140000 (which changes _promote_next_waitlist and _wl_offer_fill further: their two "holds the
+-- Run it before 20261227140000 (which changes _promote_next_waitlist, _wl_offer_fill and _wl_offer_tick further: their three "holds the
 -- migration's text" rows say false afterwards, and nothing else does).
 -- Run it in the SQL editor after the migration. It writes nothing. Every row of the first answer should say ok = true;
 -- the second answer shows the settings as they stand (the cut-off only acts while the waitlist is on Automatic), the

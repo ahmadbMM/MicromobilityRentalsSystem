@@ -13,7 +13,8 @@
 --  3. A SECOND CHOICE. queue_entries.wl_also, {"Road":"M","Mountain":""}: the other bike types a waiting rider would also
 --     take, with the frame size ('' when none). Saved by booking_wl_also: only types the session counts and has open,
 --     other than the booking's own, never Kids, Road Carbon, Any or an own bike; not on a Petromin night nor on a ride
---     staff approve. Giving and offering keep their first pass as it was (each waiting rider's own type, in line order);
+--     staff approve. Giving keeps its first pass as it was (each waiting rider's own type, in line order), and so does
+--     offering but for 7 below;
 --     only when that finds nobody, those who would also take a type that has a place, in the same order. The booking then
 --     takes that type and size, its price follows by _enforce_booking_price, and wl_also is emptied. An offer for a second
 --     choice carries it (waitlist_offers.type, size; null = the booking's own type) and holds one place of that type
@@ -23,15 +24,25 @@
 --     night) until an hour after the start. here_ok is only yes or no (the phone was at the venue), null when it was not
 --     asked: no position is ever sent or stored. Moving to another session empties both.
 --  5. customer_booking_state: what an open ticket asks every 20 seconds. It never says a place in a line or how many wait.
+--  5a. A CHANGE OF TYPE. A waiting rider who changes to a bike type with room is seated at once in Automatic, also inside the
+--     cut-off and on the night, as a new booking for that type would be (_wl_type_seat, called by customer_booking_update):
+--     no place was freed, so there is nothing to offer. Not after No more places, on an approval ride, or in the other settings.
 --  6. An offer the cut-off makes (Automatic) runs out at the time to turn up at the latest: from then the desk has the ride
 --     and walk-ins come first, so no place is kept for an answer (_wl_offer_min).
+--  7. No more offers of a bike type are open than that type has places (_wl_offer_fill, in the claim setting too): with
+--     spare places of another type, one Road place was offered to two riders and the second read FULL.
+--  Locks: where somebody has a second choice, the promotion, the offers and the claim take the session's row and 'cap:' (the
+--     lock a new booking counts under) before 'promote:' (_wl_also_lock); booking_wl_also takes all three before its row.
+--  Staff: a cancel or a no-show at the desk seats nobody on a second choice inside its own write; staff_wl_freed does it right
+--     after and says who, so the desk tells the rider and can undo it.
 --
 -- Changed in place on their live text, each by an anchor that must be found exactly once (md5 of prosrc read on 2026-12-25,
--- the same in both databases; for the first three the text of 20261227130000):
+-- the same in both databases; for the first three and _wl_offer_tick the text of 20261227130000):
 --   _wl_plan, _promote_next_waitlist (42770b743cf9164d17f8e6056dcc886e), _wl_offer_fill (07ba3451... or bf9bf0e0...),
---   _out_bikes_room, _type_full_guard, _wl_type_over, _enforce_booking_price, customer_claim_get, customer_claim_spot;
+--   _out_bikes_room, _type_full_guard, _wl_type_over, _enforce_booking_price, customer_claim_get, customer_claim_spot,
+--   _wl_offer_tick (e58315267e4f5d7d3e083bfd3ebea990), customer_booking_update;
 --   the view desk_queue_entries gains the four columns at its end.
--- For a session where nobody has a second choice every one of them answers what it answered before.
+-- For a session where nobody has a second choice every one of them answers what it answered before, but for 5a and 7.
 --
 -- Rows: none is changed (the new columns are empty). Runs twice without harm.
 -- Rollback: supabase/rollbacks/20261227140000_xp25_waitlist.sql (the functions back to their texts, the new ones and the
@@ -61,7 +72,8 @@ select p.oid::regprocedure::text as sig, p.proowner, p.prosecdef, p.provolatile,
                  'public._wl_offer_fill(text)'::regprocedure, 'public._out_bikes_room(text,text,text,boolean)'::regprocedure,
                  'public._type_full_guard()'::regprocedure, 'public._wl_type_over(text,text)'::regprocedure,
                  'public._enforce_booking_price()'::regprocedure, 'public.customer_claim_get(text)'::regprocedure,
-                 'public.customer_claim_spot(text,boolean)'::regprocedure);
+                 'public.customer_claim_spot(text,boolean)'::regprocedure, 'public._wl_offer_tick()'::regprocedure,
+                 'public.customer_booking_update(text,text,text,jsonb)'::regprocedure);
 
 -- ── 1. The columns ──────────────────────────────────────────────────────────────────────────────────────────────────
 alter table public.queue_entries add column if not exists wl_told_at timestamptz;
@@ -166,17 +178,46 @@ as $$
 $$;
 revoke all on function public._wl_also_held(text, text, text) from public, anon, authenticated;
 
--- A place of p_type free for a rider who waits for another type: the session counts the type and has it open, there is room
--- by every count a promotion makes, and it is not on offer to anybody else.
-create or replace function public._wl_also_room(s public.sessions, p_type text, p_exclude text)
-returns boolean
+-- A second choice's place is counted under the lock a new booking counts its places under ('cap:'), so that the two never
+-- take one place: a first choice is counted while it waits, a second one only once its booking changed. In the order the
+-- booking's own triggers have them: the session's row, 'cap:', then the caller's 'promote:'. Nothing is locked where nobody
+-- there has a second choice, unless p_always.
+create or replace function public._wl_also_lock(p_session_id text, p_always boolean)
+returns void
+language plpgsql volatile security definer set search_path to 'public'
+as $$
+begin
+  if p_always or exists (select 1 from queue_entries q where q.session_id = p_session_id and q.status = 'waitlist' and q.wl_also is not null) then
+    perform 1 from sessions s where s.id = p_session_id for no key update;
+    perform pg_advisory_xact_lock(hashtext('cap:' || p_session_id));
+  end if;
+end $$;
+revoke all on function public._wl_also_lock(text, boolean) from public, anon, authenticated;
+
+-- An offer of a second choice ended (it ran out, was declined, was given up): the session's Full is counted anew, since that
+-- rider waits for the first choice again. Nothing where no second choice was ever offered. Never stops its caller.
+create or replace function public._wl_also_recount(p_session_id text)
+returns void
+language plpgsql volatile security definer set search_path to 'public'
+as $$
+begin
+  if exists (select 1 from waitlist_offers o where o.session_id = p_session_id and o.type is not null) then
+    perform _session_fill_recount(p_session_id);
+  end if;
+exception when others then null;
+end $$;
+revoke all on function public._wl_also_recount(text) from public, anon, authenticated;
+
+-- The places of p_type neither held, out of service nor on offer (p_exclude: a booking left out); null where the session
+-- does not count the type.
+create or replace function public._wl_type_left(s public.sessions, p_type text, p_exclude text)
+returns int
 language plpgsql stable security definer set search_path to 'public'
 as $$
 declare v_places int; v_out int := 0; v_n int;
 begin
-  if p_type = any(coalesce(s.closed_types, '{}'::text[])) then return false; end if;
   v_places := _type_places(s.id, p_type);
-  if v_places is null or not _out_bikes_room(s.id, p_type, p_exclude, true) then return false; end if;
+  if v_places is null then return null; end if;
   if jsonb_typeof(_out_eff(s.out_bikes, s.svc_out) -> p_type) = 'number' then
     v_out := greatest(0, floor((_out_eff(s.out_bikes, s.svc_out) ->> p_type)::numeric))::int;
   end if;
@@ -184,9 +225,21 @@ begin
    where q.session_id = s.id and q.id is distinct from p_exclude and q.type_preference = p_type
      and coalesce(q.status, '') not in ('cancelled', 'removed', 'noshow', 'waitlist');
   v_n := v_n + (select count(*) from waitlist_offers o join queue_entries q on q.id = o.booking_id
-                 where o.session_id = s.id and o.status = 'open' and o.expires_at > now() and q.status = 'waitlist'
+                 where o.session_id = s.id and q.session_id = s.id and o.status = 'open' and o.expires_at > now() and q.status = 'waitlist'
                    and q.id is distinct from p_exclude and coalesce(o.type, q.type_preference) = p_type);
-  return v_n < greatest(0, v_places - v_out);
+  return greatest(0, v_places - v_out) - v_n;
+end $$;
+revoke all on function public._wl_type_left(public.sessions, text, text) from public, anon, authenticated;
+
+-- A place of p_type free for a rider who waits for another type: the session counts the type and has it open, there is room
+-- by every count a promotion makes, and it is not on offer to anybody else.
+create or replace function public._wl_also_room(s public.sessions, p_type text, p_exclude text)
+returns boolean
+language plpgsql stable security definer set search_path to 'public'
+as $$
+begin
+  if p_type = any(coalesce(s.closed_types, '{}'::text[])) then return false; end if;
+  return coalesce(_wl_type_left(s, p_type, p_exclude), 0) > 0 and _out_bikes_room(s.id, p_type, p_exclude, true);
 end $$;
 revoke all on function public._wl_also_room(public.sessions, text, text) from public, anon, authenticated;
 
@@ -250,17 +303,74 @@ begin
 end $$;
 revoke all on function public._wl_also_seat(text, text, text) from public, anon, authenticated;
 
+-- The add-ons of a booking just seated, off the stock as the first pass of _promote_next_waitlist takes them.
+create or replace function public._wl_also_addons(q public.queue_entries)
+returns void
+language plpgsql volatile security definer set search_path to 'public'
+as $$
+declare v_a jsonb; k text;
+begin
+  v_a := _addon_map(q.addons);
+  for k in select jsonb_object_keys(v_a) loop
+    update inventory i
+       set qty = i.qty - greatest((v_a ->> k)::int - coalesce((coalesce(q.addons_held, '{}'::jsonb) ->> k)::int, 0), 0)
+     where i.id = k;
+  end loop;
+  update queue_entries set addons_held = v_a where id = q.id;
+exception when others then null;
+end $$;
+revoke all on function public._wl_also_addons(public.queue_entries) from public, anon, authenticated;
+
+-- A waiting booking that its rider changed to a type with room (customer_booking_update has just asked _session_has_room,
+-- which counts everybody who waits for that type and holds the count's lock): no place was freed, so in Automatic the
+-- cut-off, the quiet hours and the night do not keep it from them, as they do not keep it from a new booking. While the
+-- waitlist seats by itself this does nothing: the promotion after it does. Nor in the two other settings, after No more
+-- places, on an approval ride, on a ride that is over or called off, or for an own bike that takes no place.
+create or replace function public._wl_type_seat(p_id text)
+returns boolean
+language plpgsql volatile security definer set search_path to 'public'
+as $$
+declare q queue_entries%rowtype; s sessions%rowtype; v_ended boolean; v_n int := 0;
+begin
+  select * into q from queue_entries where id = p_id;
+  if not found or q.status <> 'waitlist' or _wl_mode() <> 'auto' or _wl_plan(q.session_id) = 'seat' then return false; end if;
+  select * into s from sessions where id = q.session_id;
+  if not found or coalesce(s.needs_approval, false) or s.wl_closed_at is not null or s.cancelled_at is not null
+     or coalesce(s.status, '') not in ('open', 'full') or s.ride_status is not distinct from 'cancelled' then return false; end if;
+  if coalesce(q.type_preference, '') = 'Own'
+     and not (coalesce(s.event_kind, '') = 'community' and coalesce(s.ride_kind, '') = 'petromin') then return false; end if;
+  begin v_ended := (select w.ends_at from _session_window(s) w) <= now();
+  exception when others then v_ended := false; end;
+  if coalesce(v_ended, false) then return false; end if;
+  perform pg_advisory_xact_lock(hashtext('promote:' || q.session_id));
+  begin
+    perform set_config('mm.promoting', '1', true);
+    update queue_entries set status = 'waiting' where id = q.id and status = 'waitlist';
+    get diagnostics v_n = row_count;
+    perform set_config('mm.promoting', '', true);
+  exception when others then return false;   -- a rule of the session refuses them: they wait for the new type
+  end;
+  if v_n = 0 then return false; end if;
+  perform _wl_also_addons(q);
+  return true;
+end $$;
+revoke all on function public._wl_type_seat(text) from public, anon, authenticated;
+
 -- The second pass of _promote_next_waitlist, called by it alone, under its lock and after its own checks (the setting, the
 -- hour, the places held): the first rider in line who would also take a type that has a place. Answers as it does.
 create or replace function public._wl_also_promote(p_session_id text)
 returns text
 language plpgsql volatile security definer set search_path to 'public'
 as $$
-declare s sessions%rowtype; r queue_entries%rowtype; v_ty text; v_mem int; v_n int; v_a jsonb; k text;
+declare s sessions%rowtype; r queue_entries%rowtype; v_ty text; v_mem int; v_n int;
 begin
+  -- inside a staff write (a cancel or a no-show that reopens a full session) nobody is seated: the desk asks right after
+  -- (staff_wl_freed), is told who got the place, and can undo it
+  if pg_trigger_depth() > 1 and coalesce((select is_staff()), false) then return null; end if;
   if not exists (select 1 from queue_entries q where q.session_id = p_session_id and q.status = 'waitlist' and q.wl_also is not null) then
     return null;
   end if;
+  perform _wl_also_lock(p_session_id, true);   -- held already, but for a choice saved since the caller looked
   select * into s from sessions where id = p_session_id;
   if s.member_cap is not null then
     select count(*) into v_mem from queue_entries q
@@ -280,16 +390,7 @@ begin
       v_n := 0;    -- a rider the session's own rules refuse stops nobody behind them, and never a cancel
     end;
     continue when v_n = 0;
-    begin           -- the add-ons, as the first pass takes them
-      v_a := _addon_map(r.addons);
-      for k in select jsonb_object_keys(v_a) loop
-        update inventory i
-           set qty = i.qty - greatest((v_a ->> k)::int - coalesce((coalesce(r.addons_held, '{}'::jsonb) ->> k)::int, 0), 0)
-         where i.id = k;
-      end loop;
-      update queue_entries set addons_held = v_a where id = r.id;
-    exception when others then null;
-    end;
+    perform _wl_also_addons(r);
     return r.id;
   end loop;
   return null;
@@ -305,6 +406,11 @@ as $$
 declare s sessions%rowtype; r queue_entries%rowtype; v_ty text; v_n int := 0; v_room int := p_mroom; v_sz text;
 begin
   if p_free <= 0 then return 0; end if;
+  if pg_trigger_depth() > 1 and coalesce((select is_staff()), false) then return 0; end if;   -- as _wl_also_promote
+  if not exists (select 1 from queue_entries q where q.session_id = p_session_id and q.status = 'waitlist' and q.wl_also is not null) then
+    return 0;
+  end if;
+  perform _wl_also_lock(p_session_id, true);
   select * into s from sessions where id = p_session_id;
   for r in select * from queue_entries q
             where q.session_id = p_session_id and q.status = 'waitlist' and q.wl_also is not null
@@ -370,9 +476,54 @@ begin
      $a$  return _live < greatest(0, _places - _n);$a$,
      $b$  return _live + _wl_also_held(p_session_id, p_type, p_exclude) < greatest(0, _places - _n);$b$),
     ('public._type_full_guard()',
-     $a$  if _live < greatest(0, _places - _n) then return new; end if;$a$,
-     $b$  _live := _live + _wl_also_held(new.session_id, new.type_preference, new.id);   /* on offer to a second choice (20261227140000) */
-  if _live < greatest(0, _places - _n) then return new; end if;$b$),
+     $a$  select count(*) into _live from queue_entries q
+   where q.session_id = new.session_id and q.type_preference = new.type_preference$a$,
+     $b$  /* and those on offer to a second choice, in one look: a claim between two would be missed (20261227140000) */
+  select count(*) + _wl_also_held(new.session_id, new.type_preference, new.id) into _live from queue_entries q
+   where q.session_id = new.session_id and q.type_preference = new.type_preference$b$),
+    -- the places of a second choice are counted under the lock a new booking counts them under, taken before the
+    -- promotion's; nothing is locked where nobody has a second choice
+    ('public._promote_next_waitlist(text)',
+     $a$  perform pg_advisory_xact_lock(hashtext('promote:'||p_session_id));$a$,
+     $b$  perform _wl_also_lock(p_session_id, false);
+  perform pg_advisory_xact_lock(hashtext('promote:'||p_session_id));$b$),
+    ('public._wl_offer_fill(text)',
+     $a$  perform pg_advisory_xact_lock(hashtext('promote:'||p_session_id));$a$,
+     $b$  perform _wl_also_lock(p_session_id, false);
+  perform pg_advisory_xact_lock(hashtext('promote:'||p_session_id));$b$),
+    ('public.customer_claim_spot(text,boolean)',
+     $a$  if _s.member_cap is not null then perform pg_advisory_xact_lock(hashtext('membercap:'||o.session_id)); end if;$a$,
+     $b$  perform _wl_also_lock(o.session_id, o.type is not null);
+  if _s.member_cap is not null then perform pg_advisory_xact_lock(hashtext('membercap:'||o.session_id)); end if;$b$),
+    -- no more offers of a type are open than it has places (the count alone: a type staff closed behaves as before)
+    ('public._wl_offer_fill(text)',
+     $a$    continue when not _out_bikes_room(p_session_id, r.type_preference, r.id, true);$a$,
+     $b$    continue when coalesce(_wl_type_left(_s, r.type_preference, r.id), 1) <= 0;   /* its places are on offer already (20261227140000) */
+    continue when not _out_bikes_room(p_session_id, r.type_preference, r.id, true);$b$),
+    -- a second choice's offer that ended counts no more: the session's Full follows
+    ('public._wl_offer_tick()',
+     $a$      _n := _n + _wl_offer_fill(sid);$a$,
+     $b$      _n := _n + _wl_offer_fill(sid);
+      perform _wl_also_recount(sid);$b$),
+    ('public.customer_claim_spot(text,boolean)',
+     $a$    update waitlist_offers set status = 'expired' where id = o.id;
+    perform _wl_offer_fill(o.session_id);$a$,
+     $b$    update waitlist_offers set status = 'expired' where id = o.id;
+    perform _wl_offer_fill(o.session_id);
+    perform _wl_also_recount(o.session_id);$b$),
+    ('public.customer_claim_spot(text,boolean)',
+     $a$    update waitlist_offers set status = 'declined' where id = o.id;
+    perform _wl_offer_fill(o.session_id);$a$,
+     $b$    update waitlist_offers set status = 'declined' where id = o.id;
+    perform _wl_offer_fill(o.session_id);
+    perform _wl_also_recount(o.session_id);$b$),
+    -- a waiting rider who changes to a type with room has it, close to the ride too: no place was freed
+    ('public.customer_booking_update(text,text,text,jsonb)',
+     $a$         and (q.status = 'waiting' or (q.status = 'waitlist' and _session_has_room(q.session_id, _type, q.id)))) then
+    perform _promote_next_waitlist(q.session_id);$a$,
+     $b$         and (q.status = 'waiting' or (q.status = 'waitlist' and _session_has_room(q.session_id, _type, q.id)))) then
+    if q.status = 'waitlist' then perform _wl_type_seat(q.id); end if;   -- (20261227140000)
+    perform _promote_next_waitlist(q.session_id);$b$),
     ('public._wl_type_over(text,text)',
      $a$       and coalesce(q.type_preference, '') not in ('', 'Any', 'Own')
 $a$,
@@ -512,10 +663,15 @@ declare v_sid text; q queue_entries%rowtype; s sessions%rowtype; k text; v jsonb
 begin
   if p_id is null or p_token is null or not _cust_token_ok(p_id, p_token) then return jsonb_build_object('ok', false, 'error', 'denied'); end if;
   if p_also is not null and jsonb_typeof(p_also) not in ('object', 'null') then return jsonb_build_object('ok', false, 'error', 'bad'); end if;
+  -- the locks of a promotion first, the row after them: a promotion holds them when it wants this very row
+  select x.session_id into v_sid from queue_entries x where x.id = p_entry_id and x.customer_id = p_id and x.status = 'waitlist';
+  if v_sid is null then return jsonb_build_object('ok', false, 'error', 'gone'); end if;
+  perform _wl_also_lock(v_sid, true);
+  perform pg_advisory_xact_lock(hashtext('promote:' || v_sid));
   select * into q from queue_entries x where x.id = p_entry_id and x.customer_id = p_id for update;
-  -- the row first, the promotion's lock after it (in _promote_next_waitlist): the order customer_booking_update takes them in
-  if q.id is null or q.status <> 'waitlist' then return jsonb_build_object('ok', false, 'error', 'gone'); end if;
-  v_sid := q.session_id;
+  if q.id is null or q.status <> 'waitlist' or q.session_id is distinct from v_sid then
+    return jsonb_build_object('ok', false, 'error', 'gone');
+  end if;
   select * into s from sessions where id = v_sid;
   begin v_ended := (select w.ends_at from _session_window(s) w) <= now();
   exception when others then v_ended := false; end;
@@ -547,6 +703,7 @@ begin
   update waitlist_offers o set status = 'closed'
    where o.booking_id = q.id and o.status = 'open' and o.type is not null and not (v_out ? o.type);
   if found or v_out <> '{}'::jsonb then
+    perform _wl_also_recount(v_sid);
     begin
       perform _promote_next_waitlist(v_sid);
     exception when others then null;   -- the answer is saved all the same
@@ -576,10 +733,12 @@ begin
       raise exception '% changed its owner, its rights or its attributes', b.sig;
     end if;
   end loop;
-  if (select count(*) from _xp25_before) <> 9 then raise exception 'the nine functions were not all read before the change'; end if;
+  if (select count(*) from _xp25_before) <> 11 then raise exception 'the eleven functions were not all read before the change'; end if;
   foreach f in array array['_wl_also_held(text,text,text)', '_wl_also_room(sessions,text,text)', '_wl_also_pays(queue_entries,text)',
                            '_wl_also_fit(queue_entries,sessions)', '_wl_also_seat(text,text,text)', '_wl_also_promote(text)',
                            '_wl_also_offers(text,integer,integer,integer)', '_wl_offer_min(text)',
+                           '_wl_also_lock(text,boolean)', '_wl_also_recount(text)', '_wl_type_left(sessions,text,text)',
+                           '_wl_also_addons(queue_entries)', '_wl_type_seat(text)',
                            'customer_booking_state(text,text,text[])', 'customer_wl_told(text,text,text[],boolean)',
                            'booking_here(text,text,text,boolean,boolean)', 'booking_wl_also(text,text,text,jsonb)'] loop
     if not exists (select 1 from pg_proc p where p.oid = ('public.' || f)::regprocedure and p.prosecdef

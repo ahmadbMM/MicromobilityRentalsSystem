@@ -105,6 +105,139 @@ test.describe('@staff:bookings where a freed place goes', () => {
     expect(JSON.parse(patches[0].slice(patches[0].indexOf(' {') + 1))).toEqual({ status: 'waitlist', type_preference: 'Hybrid', size: 'M', price: 30, wl_also: { Road: 'L' } });
   });
 
+  // The desk with rows that change: a write lands only on a row that still matches it, and the next read has it.
+  type Row = Record<string, unknown>;
+  async function live(page: Page, queue: Row[], offers: Row[], rpc: (freed: number) => Record<string, unknown>, session: Row = S1, fx: Fixtures = {}) {
+    const log: string[] = [];
+    let n = 0;
+    await stubSupabase(page, { sessions: [session], bikes: [], queue_entries: queue, waitlist_offers: offers, ...fx });
+    await page.route('**/rest/v1/{queue_entries,waitlist_offers}?*', async (route) => {
+      const r = route.request(), u = new URL(r.url());
+      if (r.method() !== 'PATCH') return route.fallback();
+      const list = u.pathname.endsWith('queue_entries') ? queue : offers, body = r.postDataJSON() as Row;
+      const hit = list.filter((x) => ['id', 'status'].every((k) => { const v = u.searchParams.get(k); return !v || v === 'eq.' + x[k]; }));
+      if (body.status || !hit.length) log.push(`${u.searchParams.get('id')?.slice(3)}:${body.status}${body.type_preference ? ':' + body.type_preference : ''}${hit.length ? '' : ' missed'}`);
+      hit.forEach((x) => Object.assign(x, body));
+      return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(hit) });
+    });
+    await page.route('**/rest/v1/rpc/staff_wl_freed*', (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      log.push('freed');
+      return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(rpc(++n)) });
+    });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction(`!!_qGet('e3')&&S.staffOptions`);
+    return { log, st: (id: string) => { const x = queue.find((q) => q.id === id)!; return `${x.status}:${x.type_preference}:${x.size}`; } };
+  }
+  const three = () => [qe('e1', 1, { type_preference: 'Road' }), qe('e2', 2), qe('e3', 3, { status: 'waitlist', waitlist_num: 1, wl_also: { Road: 'L' } })];
+  const offer = (id: string, o: Row = {}) => ({ id, session_id: 's1', booking_id: 'e3', status: 'open', offered_at: '2099-01-09T10:00:00Z', expires_at: '2099-01-09T10:30:00Z', offered_by: null, type: 'Road', size: 'L', ...o });
+  const giveRoad = (q: Row[]) => () => { Object.assign(q[2], { status: 'waiting', type_preference: 'Road', size: 'L', price: 50, wl_also: null }); return { ok: true, plan: 'seat', seated: 'e3', type: 'Road', size: 'L', price: 50, offers: 0, offer_ids: [], until: null }; };
+
+  for (const how of ['noshow', 'cancel'] as const) {
+    test(`undo of a ${how} after a second choice: the first bike back, then the booking`, async ({ page }) => {
+      const q = three();
+      const { log, st } = await live(page, q, [], giveRoad(q));
+      await page.evaluate(how === 'noshow' ? `doNoShow('e1')` : `_staffCancelNow('e1',{},{})`);
+      expect(st('e3')).toBe('waiting:Road:L');
+      await page.evaluate(`doUndo()`);
+      expect([st('e1'), st('e3')]).toEqual(['waiting:Road:M', 'waitlist:Hybrid:M']);
+      expect(q[2]).toMatchObject({ price: 30, wl_also: { Road: 'L' } });
+      expect(log.filter((x) => x !== 'freed').slice(-2)).toEqual(['e3:waitlist:Hybrid', 'e1:waiting']);
+    });
+  }
+
+  test('the row that arrives ahead of the answer does not lose the first choice', async ({ page }) => {
+    const q = three();
+    const { st } = await live(page, q, [], giveRoad(q));
+    await page.route('**/rest/v1/rpc/staff_wl_freed*', async (route) => { await page.evaluate(`Object.assign(_qGet('e3'),{status:'waiting',typePreference:'Road',size:'L',price:50,wlAlso:null})`); return route.fallback(); });
+    await page.evaluate(`doNoShow('e1')`);
+    await page.evaluate(`doUndo()`);
+    expect(st('e3')).toBe('waitlist:Hybrid:M');
+  });
+
+  test('a restore that is refused gives the second choice again, bike and all', async ({ page }) => {
+    const q = three();
+    const { st } = await live(page, q, [], giveRoad(q));
+    await page.evaluate(`doNoShow('e1')`);
+    q[0].status = 'removed'; // another desk took it off meanwhile
+    await page.evaluate(`doUndo()`);
+    expect(st('e3')).toBe('waiting:Road:L');
+    expect(q[2]).toMatchObject({ price: 50, wl_also: null });
+  });
+
+  test('undo with the offer open: the offer is taken back, then the booking comes back', async ({ page }) => {
+    const q = three(), o: Row[] = [];
+    const { log, st } = await live(page, q, o, () => { o.push(offer('o1')); return { ok: true, plan: 'offer', seated: null, offers: 1, offer_ids: ['o1'], until: null }; });
+    await page.evaluate(`doNoShow('e1')`);
+    await page.evaluate(`doUndo()`);
+    expect([o[0].status, st('e1'), st('e3')]).toEqual(['cancelled', 'waiting:Road:M', 'waitlist:Hybrid:M']);
+    expect(log.slice(-2)).toEqual(['o1:cancelled', 'e1:waiting']);
+  });
+
+  test('the offer was claimed meanwhile: the restored booking waits', async ({ page }) => {
+    const q = three(), o: Row[] = [];
+    const { st } = await live(page, q, o, () => { o.push(offer('o1')); return { ok: true, plan: 'offer', seated: null, offers: 1, offer_ids: ['o1'], until: null }; });
+    await page.evaluate(`doNoShow('e1')`);
+    o[0].status = 'claimed';
+    Object.assign(q[2], { status: 'waiting', type_preference: 'Road', size: 'L', wl_also: null });
+    await page.evaluate(`doUndo()`);
+    expect([o[0].status, st('e1'), st('e3')]).toEqual(['claimed', 'waitlist:Road:M', 'waiting:Road:L']);
+  });
+
+  test('the offer ran out and went to the next rider: that one is taken back', async ({ page }) => {
+    const q = [...three(), qe('e4', 4, { status: 'waitlist', waitlist_num: 2, type_preference: 'Road' })], o: Row[] = [];
+    const { st } = await live(page, q, o, () => { o.push(offer('o1')); return { ok: true, plan: 'offer', seated: null, offers: 1, offer_ids: ['o1'], until: null }; });
+    await page.evaluate(`doNoShow('e1')`);
+    o[0].status = 'expired';
+    o.push(offer('o2', { booking_id: 'e4', type: null, size: null, offered_at: '2099-01-09T10:30:00Z', expires_at: '2099-01-09T11:00:00Z' }));
+    await page.evaluate(`doUndo()`);
+    expect([o[0].status, o[1].status, st('e1')]).toEqual(['expired', 'cancelled', 'waiting:Road:M']);
+  });
+
+  test('another place is free: the offer stands and the booking comes back beside it', async ({ page }) => {
+    const q = three(), o: Row[] = [];
+    const roomy = { ...S1, capacity: 4, bike_slots: JSON.stringify({ _time: '19:00 - 21:00', Road: 2, Hybrid: 1 }) };
+    const { st } = await live(page, q, o, () => { o.push(offer('o1')); return { ok: true, plan: 'offer', seated: null, offers: 1, offer_ids: ['o1'], until: null }; }, roomy);
+    await page.evaluate(`doNoShow('e1')`);
+    await page.evaluate(`doUndo()`);
+    expect([o[0].status, st('e1')]).toEqual(['open', 'waiting:Road:M']);
+  });
+
+  test('taken back but the restore is refused: the place goes out again', async ({ page }) => {
+    const q = three(), o: Row[] = [];
+    const { log } = await live(page, q, o, (n) => { o.push(offer('o' + n)); return { ok: true, plan: 'offer', seated: null, offers: 1, offer_ids: ['o' + n], until: null }; });
+    await page.evaluate(`doNoShow('e1')`);
+    q[0].status = 'removed';
+    await page.evaluate(`doUndo()`);
+    expect(o.map((x) => x.status)).toEqual(['cancelled', 'open']);
+    expect(log.slice(-3)).toEqual(['o1:cancelled', 'e1:waiting missed', 'freed']);
+  });
+
+  test('a party of no-shows undone takes the open offer back too', async ({ page }) => {
+    const q = three(), o: Row[] = [];
+    const { st } = await live(page, q, o, () => { o.push(offer('o1')); return { ok: true, plan: 'offer', seated: null, offers: 1, offer_ids: ['o1'], until: null }; });
+    await page.evaluate(`_noShowMany(['e1'])`);
+    expect(st('e1')).toBe('noshow:Road:M');
+    await page.evaluate(`doUndo()`);
+    expect([o[0].status, st('e1')]).toEqual(['cancelled', 'waiting:Road:M']);
+  });
+
+  test('in the claim setting, the offer made from the dialog that follows is taken back by the undo', async ({ page }) => {
+    const q = three(), o: Row[] = [], made = offer('o9', { type: null, size: null, offered_by: 'u1' });
+    const { log, st } = await live(page, q, o, () => ({ ok: true }), S1, { staff_options: [{ key: 'biz', items: { wl_offer_mode: 'claim' } }], 'rpc:staff_offer_spot': made });
+    expect(await page.evaluate(`_wlMode()`)).toBe('claim');
+    await page.evaluate(`doNoShow('e1')`);
+    await page.waitForFunction(`S._wlo&&S._wlo.sid==='s1'&&S._wlo.offers`);
+    await page.evaluate(`_wloOffer('e3')`);
+    o.push(made);
+    await page.evaluate(`closeConfirm()`);
+    await page.evaluate(`doUndo()`);
+    expect(log).not.toContain('freed');
+    expect([o[0].status, st('e1')]).toEqual(['cancelled', 'waiting:Road:M']);
+  });
+
   test('a refusal is said and nobody is promoted', async ({ page }) => {
     await desk(page, { 'rpc:staff_wl_freed': { __rpcError: { status: 403, code: '42501', message: 'STAFF_ONLY' } } });
     expect(await page.evaluate(`_autoPromoteOldestWaitlist('s1','e1')`)).toBe(false);

@@ -803,8 +803,8 @@ revoke all on function public._hub_push_tick() from public, anon, authenticated;
 
 -- ── 8. The desk's door ──────────────────────────────────────────────────────────────────────────────────────────────
 -- A place has freed at the desk (a staff cancel, a no-show): what the setting and the hour say happens to it.
--- Answers {ok, plan, seated, offers, until}: plan as _wl_plan gives it. With plan 'offer' the offers were made (offers =
--- how many, to the next riders in line); with 'wait' the ride was noted and is looked at when the quiet hours end
+-- Answers {ok, plan, seated, offers, offer_ids, until}: plan as _wl_plan gives it. With plan 'offer' the offers were made
+-- (offers = how many, to the next riders in line; offer_ids = which, so an undo at the desk can take one back); with 'wait' the ride was noted and is looked at when the quiet hours end
 -- (until = that moment); with 'staff' nothing was done. With plan 'seat' nothing is done unless p_seat is true (the
 -- desk seats the next rider itself today, add-ons and all); with p_seat true the next rider was seated (seated = the
 -- booking, or null when nobody could be; type, size and price then say what the booking holds).
@@ -812,18 +812,18 @@ create or replace function public.staff_wl_freed(p_session_id text, p_seat boole
 returns jsonb
 language plpgsql volatile security definer set search_path to 'public'
 as $$
-declare v_plan text; v_id text; v_before int; v_after int;
+declare v_plan text; v_id text; v_before uuid[]; v_new uuid[];
 begin
   if not coalesce((select public._staff_mod('queue', true)), false) then raise exception 'STAFF_ONLY' using errcode = '42501'; end if;
   if not exists (select 1 from sessions where id = p_session_id) then raise exception 'NO_SESSION' using errcode = 'P0001'; end if;
   v_plan := _wl_plan(p_session_id);
   if v_plan = 'staff' or (v_plan = 'seat' and not coalesce(p_seat, false)) then
-    return jsonb_build_object('ok', true, 'plan', v_plan, 'seated', null, 'offers', 0, 'until', null);
+    return jsonb_build_object('ok', true, 'plan', v_plan, 'seated', null, 'offers', 0, 'offer_ids', '[]'::jsonb, 'until', null);
   end if;
-  select count(*) into v_before from waitlist_offers where session_id = p_session_id and status = 'open';
+  v_before := array(select o.id from waitlist_offers o where o.session_id = p_session_id and o.status = 'open');
   v_id := _promote_next_waitlist(p_session_id);
-  select count(*) into v_after from waitlist_offers where session_id = p_session_id and status = 'open';
-  return jsonb_build_object('ok', true, 'plan', v_plan, 'seated', v_id, 'offers', greatest(v_after - v_before, 0),
+  v_new := array(select o.id from waitlist_offers o where o.session_id = p_session_id and o.status = 'open' and o.id <> all (v_before));
+  return jsonb_build_object('ok', true, 'plan', v_plan, 'seated', v_id, 'offers', cardinality(v_new), 'offer_ids', to_jsonb(v_new),
                             'until', case when v_plan = 'wait' then _quiet_end() end)
          || coalesce((select jsonb_build_object('type', q.type_preference, 'size', q.size, 'price', q.price)
                         from queue_entries q where q.id = v_id), '{}'::jsonb);

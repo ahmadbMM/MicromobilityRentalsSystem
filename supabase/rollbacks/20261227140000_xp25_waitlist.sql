@@ -1,5 +1,5 @@
 -- ============================================================================
--- Rollback of 20261227140000_xp25_waitlist.sql: the nine functions back to the text they had (each change undone on the live
+-- Rollback of 20261227140000_xp25_waitlist.sql: the eleven functions back to the text they had (each change undone on the live
 -- text, found exactly once), the new functions and the two triggers dropped, the ledger row deleted. Run it before the
 -- rollback of 20261227130000. The columns stay (wl_told_at, wl_also, here_at, here_ok, sessions.wl_closed_at,
 -- waitlist_offers.type / size) with what they hold, and so does the view with its four last columns: nothing reads them then.
@@ -34,9 +34,54 @@ begin
      $a$  return _live < greatest(0, _places - _n);$a$,
      $b$  return _live + _wl_also_held(p_session_id, p_type, p_exclude) < greatest(0, _places - _n);$b$),
     ('public._type_full_guard()',
-     $a$  if _live < greatest(0, _places - _n) then return new; end if;$a$,
-     $b$  _live := _live + _wl_also_held(new.session_id, new.type_preference, new.id);   /* on offer to a second choice (20261227140000) */
-  if _live < greatest(0, _places - _n) then return new; end if;$b$),
+     $a$  select count(*) into _live from queue_entries q
+   where q.session_id = new.session_id and q.type_preference = new.type_preference$a$,
+     $b$  /* and those on offer to a second choice, in one look: a claim between two would be missed (20261227140000) */
+  select count(*) + _wl_also_held(new.session_id, new.type_preference, new.id) into _live from queue_entries q
+   where q.session_id = new.session_id and q.type_preference = new.type_preference$b$),
+    -- the places of a second choice are counted under the lock a new booking counts them under, taken before the
+    -- promotion's; nothing is locked where nobody has a second choice
+    ('public._promote_next_waitlist(text)',
+     $a$  perform pg_advisory_xact_lock(hashtext('promote:'||p_session_id));$a$,
+     $b$  perform _wl_also_lock(p_session_id, false);
+  perform pg_advisory_xact_lock(hashtext('promote:'||p_session_id));$b$),
+    ('public._wl_offer_fill(text)',
+     $a$  perform pg_advisory_xact_lock(hashtext('promote:'||p_session_id));$a$,
+     $b$  perform _wl_also_lock(p_session_id, false);
+  perform pg_advisory_xact_lock(hashtext('promote:'||p_session_id));$b$),
+    ('public.customer_claim_spot(text,boolean)',
+     $a$  if _s.member_cap is not null then perform pg_advisory_xact_lock(hashtext('membercap:'||o.session_id)); end if;$a$,
+     $b$  perform _wl_also_lock(o.session_id, o.type is not null);
+  if _s.member_cap is not null then perform pg_advisory_xact_lock(hashtext('membercap:'||o.session_id)); end if;$b$),
+    -- no more offers of a type are open than it has places (the count alone: a type staff closed behaves as before)
+    ('public._wl_offer_fill(text)',
+     $a$    continue when not _out_bikes_room(p_session_id, r.type_preference, r.id, true);$a$,
+     $b$    continue when coalesce(_wl_type_left(_s, r.type_preference, r.id), 1) <= 0;   /* its places are on offer already (20261227140000) */
+    continue when not _out_bikes_room(p_session_id, r.type_preference, r.id, true);$b$),
+    -- a second choice's offer that ended counts no more: the session's Full follows
+    ('public._wl_offer_tick()',
+     $a$      _n := _n + _wl_offer_fill(sid);$a$,
+     $b$      _n := _n + _wl_offer_fill(sid);
+      perform _wl_also_recount(sid);$b$),
+    ('public.customer_claim_spot(text,boolean)',
+     $a$    update waitlist_offers set status = 'expired' where id = o.id;
+    perform _wl_offer_fill(o.session_id);$a$,
+     $b$    update waitlist_offers set status = 'expired' where id = o.id;
+    perform _wl_offer_fill(o.session_id);
+    perform _wl_also_recount(o.session_id);$b$),
+    ('public.customer_claim_spot(text,boolean)',
+     $a$    update waitlist_offers set status = 'declined' where id = o.id;
+    perform _wl_offer_fill(o.session_id);$a$,
+     $b$    update waitlist_offers set status = 'declined' where id = o.id;
+    perform _wl_offer_fill(o.session_id);
+    perform _wl_also_recount(o.session_id);$b$),
+    -- a waiting rider who changes to a type with room has it, close to the ride too: no place was freed
+    ('public.customer_booking_update(text,text,text,jsonb)',
+     $a$         and (q.status = 'waiting' or (q.status = 'waitlist' and _session_has_room(q.session_id, _type, q.id)))) then
+    perform _promote_next_waitlist(q.session_id);$a$,
+     $b$         and (q.status = 'waiting' or (q.status = 'waitlist' and _session_has_room(q.session_id, _type, q.id)))) then
+    if q.status = 'waitlist' then perform _wl_type_seat(q.id); end if;   -- (20261227140000)
+    perform _promote_next_waitlist(q.session_id);$b$),
     ('public._wl_type_over(text,text)',
      $a$       and coalesce(q.type_preference, '') not in ('', 'Any', 'Own')
 $a$,
@@ -99,6 +144,11 @@ drop function if exists public._wl_also_pays(public.queue_entries, text);
 drop function if exists public._wl_also_room(public.sessions, text, text);
 drop function if exists public._wl_also_held(text, text, text);
 drop function if exists public._wl_offer_min(text);
+drop function if exists public._wl_type_seat(text);
+drop function if exists public._wl_also_addons(public.queue_entries);
+drop function if exists public._wl_type_left(public.sessions, text, text);
+drop function if exists public._wl_also_recount(text);
+drop function if exists public._wl_also_lock(text, boolean);
 delete from supabase_migrations.schema_migrations where version = '20261227140000';
 commit;
 notify pgrst, 'reload schema';
