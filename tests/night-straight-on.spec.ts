@@ -73,6 +73,28 @@ test.describe('@customer:reserve a named night goes straight on', () => {
     await expect.poll(() => at(page)).toEqual(['customer', 'register', A, 2]);
   });
 
+  test('the filled-in bike is closed while the last step is open: the bike step asks again, the height kept', async ({ page }) => {
+    await boot(page, { rows: [bk('q1', '2099-01-01')] });
+    await book(page);
+    await expect.poll(() => at(page)).toEqual(['customer', 'register', A, 3]);
+    await page.evaluate('S.regBikeTypes=[undefined];renderRegister()'); // what a repaint does to a type no longer offered
+    await expect.poll(() => at(page)).toEqual(['customer', 'register', A, 2]);
+    expect(await page.evaluate('[S.regBikeHeights[0],S.regReturn]')).toEqual(['170', null]);
+  });
+
+  test('the way back to the last step ends with the sign-out and with another choice of ride', async ({ page }) => {
+    await boot(page, { rows: [bk('q1', '2099-01-01')] });
+    await book(page);
+    await expect.poll(() => at(page)).toEqual(['customer', 'register', A, 3]);
+    await page.goBack();
+    await expect.poll(() => page.evaluate('S.view')).toBe('landing');
+    await page.evaluate("selectEvent('jcc')");
+    await expect.poll(() => at(page).then((x) => (x as unknown[])[3])).toBe(1);
+    expect(await page.evaluate('S.regReturn')).toBeNull();
+    await page.evaluate("S.regReturn='x';doLogout()");
+    await expect.poll(() => page.evaluate('S.regReturn')).toBeNull();
+  });
+
   test('a group finds its riders filled in on the bike step', async ({ page }) => {
     await boot(page, { rows: [bk('q1', '2099-01-01', { queue_num: 4 }), bk('q2', '2099-01-01', { name: 'Friend One', height: 180, type_preference: 'Hybrid', queue_num: 5 })] });
     await book(page);

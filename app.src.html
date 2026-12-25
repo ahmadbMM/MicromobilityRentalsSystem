@@ -9357,7 +9357,7 @@ function doLogout(silent){
   S._inb=null;S._inbList=null;_inbBadge(); // their Updates too, and the app icon's badge with them: a shared phone kept the last account's count (F3)
   if(sb&&sb.auth)try{sb.auth.signOut({scope:'local'});}catch(e){} // this device only (2026-10-05): the default, 'global', ended the rider's Google or Apple session on their other devices too
   S._rName='';S._rEmail='';S._rPhone='';S._rHeight='';
-  S.regBikeSizes=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regRideGroup=null;S.regRunKm=null;S.regRaceReg=null;S.regTriRace=null;S.regKtbOpt=null;S.regKtbGate=null;S.regKtbBike=null;S.regKtBike=null;S.regKtType=null;S.regKtMust=false;S.regKtTeam=null;S.regKtCode='';S.regKtLegs=[];S.regVl=null;S.regBldRole=null;S.regBldClub=null;S.regBldClubNone=false;S.regRiderNames=[];S.regQty=1;S.regType=null;S.selSession=null;S.lastTickets=[];S._alreadyBookedSession=null;S.regSubmitting=false;S.waiverOk=false;S.regShare=null;S.regStep=1;
+  S.regBikeSizes=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regRideGroup=null;S.regRunKm=null;S.regRaceReg=null;S.regTriRace=null;S.regKtbOpt=null;S.regKtbGate=null;S.regKtbBike=null;S.regKtBike=null;S.regKtType=null;S.regKtMust=false;S.regKtTeam=null;S.regKtCode='';S.regKtLegs=[];S.regVl=null;S.regBldRole=null;S.regBldClub=null;S.regBldClubNone=false;S.regRiderNames=[];S.regQty=1;S.regType=null;S.selSession=null;S.lastTickets=[];S._alreadyBookedSession=null;S.regSubmitting=false;S.waiverOk=false;S.regShare=null;S.regStep=1;S.regReturn=S._nightLast=null;
   // The next person on this device starts clean: a code, add-ons or a booking being changed
   // belonged to the account that just left (a promo can be tied to one customer).
   S.promoApplied=null;S._promoMsg='';S.regAddons=[];S.modifyEntryId=null;_regDrop(); // the note for the desk and the dates ticked too (2026-11-19)
@@ -18947,7 +18947,7 @@ async function selectEvent(ev,after){ // after: what a parked link opens next (_
   // A new event starts at its first step. The tickets of the ride just booked kept the page on
   // them, and a one-date event (opened straight on its ride, below) inherited the step, the
   // add-ons and the booking being changed from the last one.
-  S.lastTickets=[];S.regStep=1;S.regKind=null;S.regAddons=[];_lkRegReset();S.regAddonsOpen=null;S.modifyEntryId=null;S._modKey=null;S._alreadyBookedSession=null;_regDrop();
+  S.lastTickets=[];S.regStep=1;S.regReturn=S._nightLast=null;S.regKind=null;S.regAddons=[];_lkRegReset();S.regAddonsOpen=null;S.modifyEntryId=null;S._modKey=null;S._alreadyBookedSession=null;_regDrop();
   if(S.regRiderNames&&S.regRiderNames.length)S.regRiderNames[0]=undefined; // rider 1 is the account holder again (2026-10-05)
   _perksHydrate();
   // A one-date event has nothing to choose between. The National Day ride is a single night,
@@ -24606,7 +24606,7 @@ function renderRegister(){
 
   // When bikes go out, the price and the sunrise, the meta line under a row's time (_rowMeta). A list whose every row is a
   // plain one saying the same says it once above the rows (the user, 2026-11-30, item 1: "show the repeated line only where it differs").
-  const _rowMeta=s=>{const _pr=_sessFromPrice(s),_coll=_needsBike(s)&&!_gathersTime(s)?fmt12h(sessionCollectTime(s)):'',_sr=_sunriseTxt(s);
+  const _rowMeta=s=>{const _pr=_sessFromPrice(s),_coll=_needsBike(s)&&!_gathersTime(s)?fmt12h(sessionCollectTime(s)).replace(/ /g,'\u00a0'):'',_sr=_sunriseTxt(s);
     return[_coll?t('ticketCollectAt').replace('{0}',_coll):'',_pr,_sr?t('sunriseAt').replace('{0}',_sr):''].filter(Boolean);};
   const _metaOnce=(()=>{if(available.length<2)return null;
     if(_ev!=='jcc'&&available.some(x=>_sessFb(x)||_bwOpensText(x)||_isDefe(x)||_isKtri(x)||_isKtbus(x)||_isYoga(x)||_isPaint(x)||_isFarm(x)))return null;
@@ -24984,6 +24984,9 @@ function renderRegister(){
 
   
   if(!S.selSession&&!hasTickets&&S.regStep>1)S.regStep=1;
+  // A bike type this night or this account no longer offers was just cleared: the bike step asks again. The last step has no picker,
+  // and "Any", which it would print, is staff's (2026-12-25).
+  if(S.regStep===3&&!hasTickets&&!S.modifyEntryId&&!S.regSubmitting&&_selSessObj&&_rideKind(_selSessObj)==='jcc'&&Array.from({length:S.regQty||1},(_,i)=>S.regBikeTypes[i]).some(x=>!x)){S.regStep=2;S.regReturn=S._nightLast=null;}
   if(S.regStep===2.5)S.regStep=3; // the old waiver step, from an address or a saved state
   if(S.regStep===TSZ_STEP&&!_regSteps(_selSessObj).includes(TSZ_STEP))S.regStep=3; // a ride that asks no T-shirt size
   if(S.regStep===BU_STEP&&!_regSteps(_selSessObj).includes(BU_STEP))S.regStep=3; // nor the race registration step
@@ -48509,6 +48512,7 @@ function _on_renderSessions_37(event,el){S.editSessTotal=el.value;_tcapSync('es'
 function _sessDraftOn(){const d=S._sessDraft;return !!d&&(d==='new'?!!S.showAddSession:S.editSessionId!=null&&String(S.editSessionId)===d);}
 function _sessDraftTouch(e){
   const el=e&&e.target,f=el&&el.closest&&el.closest('#sess-add-form,#sess-edit-form');if(!f)return;
+  if(el.closest('.ktb-docs-st'))return; // a bus's documents save by themselves: nothing is left unsaved
   if(e.type==='click'&&!el.closest('.bike-assign-card'))return;
   S._sessDraft=f.id==='sess-add-form'?'new':String(S.editSessionId);
 }
