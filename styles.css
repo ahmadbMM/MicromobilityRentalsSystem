@@ -3048,6 +3048,8 @@
     #tab-sessions .ss-tcap-f{display:flex;flex-direction:column;gap:4px;width:96px;}
     #tab-sessions .ss-tcap-over{margin:6px 0 0;font-size:var(--staff-fs-sm);font-weight:600;color:var(--orange);}
     #tab-sessions .ss-tcap-over:empty{display:none;}
+    #tab-sessions .ss-iftar{margin-top:6px;font-size:var(--staff-fs-sm);font-weight:600;color:var(--orange);}
+    #tab-sessions .ss-iftar:empty{display:none;}
     #tab-sessions .ss-datewarn{font-size:var(--sf-fs-xs);color:var(--muted-l);margin-top:5px;font-weight:600;}
     #tab-sessions .ss-times{display:flex;align-items:center;gap:8px;margin-top:4px;}
     /* a route's line and turn points (route-page.js _rtpEdit, F11): opened from the Route step, one row per turn point */

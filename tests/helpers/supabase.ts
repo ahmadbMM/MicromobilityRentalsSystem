@@ -212,6 +212,8 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       if (body === undefined && rpc[1] === 'staff_sat_req_extras') body = null;
       if (body === undefined && rpc[1] === 'distance_board') body = { ok: true, rows: [], near: [], hits: null, me: {} };
       // the Results section (20261208160000): no places on any board unless a spec gives an answer (My results asks it); tests/results-section.spec.ts
+      // Ramadan's two dates (20261227210000): none kept unless a spec gives them (Home asks them); tests/season.spec.ts
+      if (body === undefined && rpc[1] === 'customer_season') body = { ok: true, starts_on: null, ends_on: null };
       if (body === undefined && rpc[1] === 'my_board_places') body = { ok: true, gender: null, member: false, places: [] };
       if (body === undefined && rpc[1] === 'customer_distances') body = { ok: true, best: null, lifetime: 0, year: 0, public: false, member: true, medal: null, claims: [] };
       // race results (20261201130000): nothing posted unless a spec gives an answer, and no 404 in the console (every
