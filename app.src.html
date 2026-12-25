@@ -5241,12 +5241,16 @@ async function _loadDataInner(showLoader){
   const _optP=(_custOnly()&&!getSession())?Promise.resolve():_optionalFetch(_win);
   const _qs=_qSlice();
   const _mineOf=(S.loggedIn||getSession()||{}).id; // whose bookings this read asks for (_p5Read)
+  const _tk=SECURE_AUTH&&!S._staffAuthed&&(S.loggedIn||getSession()||{}).session_token; // the token a rider's reads leave with
   try{
     [q,b,ses]=await Promise.all([
       _queueFetch(true,_qs&&_qs.days),
       sb.from('bikes').select(_bikeCols()),
       _sessionsFetch(_sesCut),
     ]);
+    // Answered for a token this device has replaced meanwhile: an empty list, not the rider's (_loadDataLightInner). Asked again
+    // with the new one, so this slower answer does not empty what _sessReread has just brought.
+    if(_tk&&!S._soaBusy&&_sessNewer(_tk))q=await _queueFetch(true,_qs&&_qs.days);
   }catch(e){q={data:null,error:e};b={data:null,error:e};ses={data:null,error:e};}
   // Customers are fetched ONLY on staff devices - the Sales tab's saved-customer picker
   // needs them; visitors never download the customer list. Tolerant: RLS may deny the
@@ -31722,14 +31726,18 @@ function _lkTillDue(r){return!!r&&!r.booking_id&&(r.pay==='desk'||(r.pay==null&&
 function _lkLinks(){try{const v=JSON.parse(localStorage.getItem('cq_lk_links')||'[]');return Array.isArray(v)?v.filter(x=>x&&x.r&&x.l&&Date.now()-x.at<2592e5):[];}catch(_){return[];}}
 function _lkLinkSend(add){
   const put=v=>{try{localStorage.setItem('cq_lk_links',JSON.stringify(v.slice(-80)));}catch(_){}};
-  const all=_lkLinks().concat((add||[]).map(x=>({...x,at:Date.now()}))),out=all.filter(x=>!x.s);
+  // one the database left out of its count (n: when) waits an hour before it is told again
+  const all=_lkLinks().concat((add||[]).map(x=>({...x,at:Date.now()}))),out=all.filter(x=>!x.s&&!(x.n&&Date.now()-x.n<36e5));
   if(add)put(all);
   if(!out.length||(!add&&Date.now()-(S._lkLinkAt||0)<6e4))return;
   S._lkLinkAt=Date.now();
   const ids=out.map(x=>x.l);
   _roFree(()=>sb.rpc('staff_locker_paid',{p_links:out.map(x=>({r:x.r,l:x.l,p:x.p}))})).then(r=>{
     if(r&&r.error){console.warn('locker lines not linked',r.error);return;}
-    put(_lkLinks().map(x=>ids.includes(x.l)?{...x,s:1}:x));
+    // It answers how many it linked. Fewer than were sent: one was refused, or was linked before. Which, it does not say, so those
+    // a rental in hand does not name yet are told again later, not taken as linked (every other desk would ask for the fee again).
+    const d=r&&r.data,n=d&&typeof d==='object'&&typeof d.linked==='number'?d.linked:ids.length,known=new Set(Object.values(_lkState().days).flat().flatMap(w=>w&&Array.isArray(w.till_lines)?w.till_lines:[]));
+    put(_lkLinks().map(x=>!ids.includes(x.l)?x:n>=ids.length||known.has(x.l)?{...x,s:1}:{...x,n:Date.now()}));
   },()=>{}); // fire-and-forget: the sale stands; an unlinked line is refunded at the till
 }
 // quiet: the caller says it in one toast of its own (Assign a locker: added and given at once). taken: the caller takes the

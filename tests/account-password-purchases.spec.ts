@@ -250,6 +250,14 @@ test.describe('@customer:account log out of all devices', () => {
         await expect.poll(() => w.asked.length).toBe(n + 1);
         w.good = TOK; await page.evaluate(store); w.hold = null; go();
       }],
+      ['a full read still out when another tab changed it', null, async (page) => {
+        let go: () => void = () => {};
+        w.hold = new Promise<void>((k) => { go = k; });
+        const n = w.asked.length;
+        await page.evaluate(`void loadData(false)`);
+        await expect.poll(() => w.asked.length).toBe(n + 1);
+        w.good = TOK; await page.evaluate(store); w.hold = null; go();
+      }],
     ];
     for (const [name, rpc, change] of ways) {
       test(`${name}: the tickets are there`, async ({ page }) => {
