@@ -340,6 +340,10 @@ test.describe('@staff:sessions the Route step', () => {
     const pt = (i: number) => `<trkpt lat="${(21.5 + i * 0.01).toFixed(4)}" lon="39.1000"/>`;
     await ed.locator('#rtp-file').setInputFiles({ name: 'two.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(`<gpx><trk><trkseg>${[0, 1, 2].map(pt).join('')}</trkseg></trk><trk><trkseg>${[20, 21, 22, 23].map(pt).join('')}</trkseg></trk></gpx>`) });
     await expect(ed.locator('#rtp-line-txt')).toHaveText(/^3 points, /);
+    await expect(page.getByText('This file has more than one track. Only the first one was used.').first()).toBeVisible();
+    // a first track with no line in it (empty, or one point) is passed over (full review 2026-12-25 mods-4#4)
+    const four = `<trk><trkseg>${[20, 21, 22, 23].map(pt).join('')}</trkseg></trk>`;
+    expect(await page.evaluate(`(${JSON.stringify([`<gpx><trk/>${four}</gpx>`, `<gpx><trk><trkseg>${pt(1)}</trkseg></trk>${four}</gpx>`, `<gpx><trk/><rte><rtept lat="21.5" lon="39.1"/><rtept lat="21.6" lon="39.1"/></rte></gpx>`, '<gpx><trk/></gpx>'])}).map(_rtpParse).map(x=>x&&[x.pts.length,x.more])`)).toEqual([[4, false], [4, false], [2, false], null]);
     await page.keyboard.press('Escape');
     await expect(ed).toHaveCount(0);
     expect(writes).toEqual([]);

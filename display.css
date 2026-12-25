@@ -75,7 +75,10 @@ body.tv-d2 .tv-col{--cols:6.4vw minmax(0,1fr) 5.6vw 7.4vw 5.4vw 5.4vw;}
 body.tv-d2 .tv-heads,body.tv-d2 .tv-row{gap:.7vw;padding:0 .9vw;}
 body.tv-d2 .tv-heads,body.tv-d2 .tv-heads .tv-h,body.tv-d2 .tv-heads .tv-type{font-size:1vw;letter-spacing:.04em;}body.tv-d2 .tv-heads [lang="ar"]{display:none;}
 body.tv-d2 .tv-row{height:2.75vw;}
-body.tv-d2 .tv-num{font-size:2.3vw;}body.tv-d2 .tv-name{font-size:1.6vw;}body.tv-d2 .tv-of{font-size:1.05vw;}
+/* the rider's cell is 8.7vw here: the name's smallest width leaves room for a party count (10 of 12) or the NEW tag, never
+   both, so a new party row keeps its count and is marked by its colour and Just now */
+body.tv-d2 .tv-who{gap:.45vw;}body.tv-d2 .tv-of:not(.tv-sess-of)~.tv-newtag{display:none;}
+body.tv-d2 .tv-num{font-size:2.3vw;}body.tv-d2 .tv-name{font-size:1.6vw;min-width:3.6vw;}body.tv-d2 .tv-of{font-size:1.05vw;}
 body.tv-d2 .tv-h{font-size:1.45vw;}body.tv-d2 .tv-h span{font-size:1vw;}
 body.tv-d2 .tv-type{font-size:1.25vw;}body.tv-d2 .tv-type [lang="ar"]{display:none;}
 body.tv-d2 .tv-size{min-width:4.4vw;height:2.25vw;font-size:1.9vw;}

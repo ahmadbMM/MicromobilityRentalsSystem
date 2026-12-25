@@ -158,8 +158,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Tab') return;
   // Tab stays inside the pop-up (it is aria-modal): from the last button to the first and back
   const box = document.querySelector('#lap-pop .lap-box'); if (!box) return;
+  const a = document.activeElement;
+  if (a && a !== document.body && !box.contains(a)) return; // a forced page (the rating, a waiver) covers this one: the app's own trap, which ran first, keeps Tab in it
   const f = [...box.querySelectorAll('button:not([disabled]),a[href]')]; if (!f.length) return;
-  const i = f.indexOf(document.activeElement);
+  const i = f.indexOf(a);
   if (e.shiftKey ? i <= 0 : i === f.length - 1 || i < 0) { e.preventDefault(); try { f[e.shiftKey ? f.length - 1 : 0].focus(); } catch (_) {} }
 });
 

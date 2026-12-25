@@ -257,6 +257,10 @@ test.describe('riders', () => {
     await d.getByRole('button', { name: 'Send for approval' }).click();
     await expect(d.getByRole('alert')).toContainText('1 km or more');
     await d.locator('#dbd-c-km').fill('342,5'); // no maximum for a ride (the user, 2026-11-28)
+    // a file that is no proof marks the proof, not the distance put right a moment ago (full review 2026-12-25 mods-4#5)
+    await d.locator('#dbd-c-file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('no') });
+    await expect(d.locator('#dbd-c-file')).toHaveAttribute('aria-invalid', 'true');
+    await expect(d.locator('#dbd-c-km')).not.toHaveAttribute('aria-invalid', /./);
     await d.getByRole('button', { name: 'Send for approval' }).click();
     await expect(d.getByRole('alert')).toContainText('picture or a PDF');
     expect(calls.some((c) => c.name === 'customer_distance_claim')).toBe(false);
@@ -480,6 +484,52 @@ test.describe('staff', () => {
     await h.locator('#dbd-st-whoh .dbd-hit', { hasText: 'Sara Ahmed' }).click();
     await expect.poll(() => urls.some((u) => u.includes('status=neq.pending') && u.includes('customer_id=eq.c1'))).toBe(true);
     await expect(h.locator('#dbd-st-who')).toHaveValue('Sara Ahmed');
+  });
+  // full review 2026-12-25 mods-4#3: the banner belongs to the read that failed
+  test('a pill whose board fails says so, and the next pill that loads takes the banner down; a failed claims read keeps it', async ({ page }) => {
+    const calls: Call[] = [];
+    await staff(page, calls);
+    const h = page.locator('#an-dist-host'), err = h.locator('.dbd-err');
+    await expect(h.locator('.dbd-st-t').first()).toContainText('Sara Ahmed');
+    let down = true;
+    await page.route('**/rest/v1/rpc/staff_distance_board', (r) => (down && r.request().method() === 'POST' ? r.abort() : r.fallback()));
+    await h.getByRole('button', { name: 'Men', exact: true }).click();
+    await expect(err).toBeVisible();
+    await expect(h.locator('.dbd-st-c')).toHaveCount(1); // the claims and the entries stay
+    down = false;
+    await h.getByRole('button', { name: 'All', exact: true }).click();
+    await expect(h.locator('.dbd-st-t').first()).toContainText('Sara Ahmed');
+    await expect(err).toHaveCount(0);
+    // the claims' own read fails: a board that loads does not hide that, Try again does
+    let claims = false;
+    await page.route(/\/rest\/v1\/ride_distances\?.*status=eq\.pending/, (r) => (claims ? r.fallback() : r.abort()));
+    await page.evaluate(`_dbdStLoad()`);
+    await expect(err).toBeVisible();
+    await h.getByRole('button', { name: 'Women', exact: true }).click();
+    await expect(h.locator('.dbd-st-t').first()).toContainText('Sara Ahmed');
+    await expect(err).toBeVisible();
+    claims = true;
+    await err.getByRole('button').click();
+    await expect(err).toHaveCount(0);
+  });
+  // full review 2026-12-25 mods-4#2
+  test('Add a distance: the error goes once the account is picked', async ({ page }) => {
+    await staff(page, []);
+    await page.locator('#an-dist-host').getByRole('button', { name: 'Add a distance' }).click();
+    const d = page.locator('#confirm-modal .dbd-c');
+    await d.locator('#dbd-a-save').click();
+    await expect(d.locator('#dbd-a-err')).toBeVisible();
+    await expect(d.locator('#dbd-a-q')).toHaveAttribute('aria-invalid', 'true');
+    await d.locator('#dbd-a-q').fill('Lina');
+    await d.locator('.dbd-hit', { hasText: 'Lina Omar' }).click();
+    await expect(d.locator('#dbd-a-q')).toHaveValue('Lina Omar');
+    await expect(d.locator('#dbd-a-err')).toHaveCount(0);
+    await expect(d.locator('[aria-invalid]')).toHaveCount(0);
+    await d.locator('#dbd-a-save').click(); // no distance yet: that field is the one marked
+    await expect(d.locator('#dbd-a-km')).toHaveAttribute('aria-invalid', 'true');
+    await d.locator('.dbd-kinds .dbd-sb').nth(1).click();
+    await expect(d.locator('#dbd-a-from')).toBeVisible();
+    await expect(d.locator('#dbd-a-err')).toHaveCount(0);
   });
   // bug hunt 2026-12-09 mod1-1: the claims waiting are read on their own (every one, a page at a time), not out of the newest 200
   test('the claims waiting have their own read; the entries list the decided ones; a late proof is not shown under another claim', async ({ page }) => {

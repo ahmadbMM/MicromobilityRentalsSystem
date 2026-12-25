@@ -125,6 +125,22 @@ test.describe('@staff:team team round B', () => {
     await expect(lock.locator('.axh-next')).toHaveText('Next shift: Fri 19:00. You can come in from Fri 18:00.');
   });
 
+  // full review 2026-12-25 css-1#3: the remove button's hit area reached over the select's arrow, and it asks nothing
+  test('Rota on a touch screen: the role select is tapped to its edge, and remove is a 44px target', async ({ page }) => {
+    await boot(page, '/team/rota');
+    test.skip(!(await page.evaluate(() => matchMedia('(pointer:coarse)').matches)), 'a touch screen');
+    const chip = page.locator('#tab-team .rta-week .rta-s[data-sid="j1"] .rta-chip').first();
+    await chip.scrollIntoViewIfNeeded();
+    const r = await chip.evaluate((c) => {
+      const s = c.querySelector('select')!.getBoundingClientRect(), x = c.querySelector('.rta-x')!.getBoundingClientRect(), y = s.top + s.height / 2;
+      const on = (px: number, py: number) => document.elementFromPoint(px, py)?.closest('select,.rta-x')?.tagName;
+      return { edge: on(s.right - 1, y), gap: x.left - s.right, w: x.width, over: [on(x.left - 1.5, y), on(x.right + 1.5, y), on(x.left + 20, x.top - 1.5), on(x.left + 20, x.bottom + 1.5)] };
+    });
+    expect(r.edge).toBe('SELECT');
+    expect(r.w).toBe(40);
+    expect(r.over).toEqual(['BUTTON', 'BUTTON', 'BUTTON', 'BUTTON']);
+  });
+
   test('Rota: the week with its crew, add, change role, remove, Copy last week; Tonight\'s crew; the pills\' counts', async ({ page }) => {
     const { sent } = await boot(page, '/team/rota');
     const tab = page.locator('#tab-team');

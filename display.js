@@ -11,7 +11,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   var TOKEN_KEY = 'mm_tv_token';
   var POLL_MS = 3000;          // paired: a few bytes per tick while nothing moves (the etag)
   var PAIR_POLL_MS = 3000;     // waiting for staff to type the code
-  var OFFLINE_AFTER_MS = 15000;
+  var OFFLINE_AFTER_MS = 15000; // with a read every POLL_MS; a slower read adds its longer wait (offline())
   var NEW_FOR_MS = 25000;      // a new row stays marked this long
   var MAX_ROWS = 42;
   var LATE_MIN = 10;           // waiting this many minutes turns amber
@@ -29,7 +29,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   var KIDS_MAX = 144;
 
   var token = read(TOKEN_KEY);
-  var changedAt = Date.now(), busy = false;
+  var changedAt = Date.now(), busy = false, okWait = POLL_MS; // okWait: how long after the last good answer the next read was set for
   var etag = null, last = null, lastOk = Date.now(), clockSkew = 0, seen = null, newAt = {}, timer = 0, audio = null, paintedAt = 0, paintedMin = -1;
 
   function read(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -96,17 +96,18 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     busy = true;
     rpc('screen_feed', { p_token: token, p_etag: etag }).then(function (d) {
       busy = false;
-      lastOk = Date.now(); document.body.classList.remove('tv-offline');
+      lastOk = Date.now(); okWait = POLL_MS; document.body.classList.remove('tv-offline');
       if (!d || d.state === 'unknown') { token = ''; write(TOKEN_KEY, ''); last = null; seen = null; startPairing(); return; }
       if (d.now) clockSkew = Date.parse(d.now) - Date.now();
       if (d.state === 'pairing') { paintPair(d.code); later(tick, PAIR_POLL_MS); return; }
       if (d.state === 'paired') { etag = d.etag; last = d; changedAt = Date.now(); applyChart(d); paint(d); }
       else if (last) paintClock();
-      later(tick, pollMs());
+      okWait = pollMs(); later(tick, okWait);
     }, function () { busy = false; offline(); later(tick, POLL_MS * 2); });
   }
+  // One failed read says nothing, however far apart the reads are: the strip comes when the tries after it fail too.
   function offline() {
-    if (Date.now() - lastOk > OFFLINE_AFTER_MS) {
+    if (Date.now() - lastOk > OFFLINE_AFTER_MS + okWait - POLL_MS) {
       document.body.classList.add('tv-offline');
       var at = $('tv-off-at'); if (at) at.textContent = clock(lastOk);
     }

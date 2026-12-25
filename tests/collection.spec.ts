@@ -256,6 +256,52 @@ test.describe('@build the collection-area TV page', () => {
     await expect(page.locator('.tv-row')).toHaveCount(5); // the last list stays up, dimmed
   });
 
+  // full review 2026-12-25 mods-5#1: a quiet board reads every 15 s, and one failed read there is not an outage
+  test('on a quiet board one failed read says nothing; the failures after it bring the strip', async ({ page }) => {
+    await page.clock.install();
+    await page.addInitScript(() => localStorage.setItem('mm_tv_token', 'tok-0123456789abcdef0123456789'));
+    let down = false, reads = 0;
+    await tv(page, [PAIRED([], 'e1'), { state: 'same', etag: 'e1' }]);
+    await page.route('**/rpc/screen_feed', (route) => { reads++; return down ? route.abort() : route.fallback(); });
+    const settled = async (n: number) => { await expect.poll(() => reads).toBeGreaterThanOrEqual(n); await page.waitForTimeout(150); };
+    await page.goto('/display.html');
+    await expect(page.locator('.tv-empty')).toBeVisible();
+    await page.clock.fastForward(601_000); // ten quiet minutes: the next answer sets the 15 s wait
+    await settled(2);
+    down = true;
+    const n = reads;
+    await page.clock.fastForward(15_100);
+    await settled(n + 1);
+    await expect(page.locator('body')).not.toHaveClass(/tv-offline/);
+    await expect(page.locator('.tv-sess')).toBeVisible();
+    for (let i = 2; i <= 4; i++) { await page.clock.fastForward(6_100); await settled(n + i); }
+    await expect(page.locator('body')).toHaveClass(/tv-offline/);
+    down = false;
+    await page.clock.fastForward(6_100);
+    await expect(page.locator('body')).not.toHaveClass(/tv-offline/);
+  });
+
+  // full review 2026-12-25 css-2#1: in two columns the name's smallest width cut every party count and NEW tag off
+  test('two columns: a party count and the NEW tag read in full beside the name', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.addInitScript(() => localStorage.setItem('mm_tv_token', 'tok-0123456789abcdef0123456789'));
+    const at = `${DAY}T14:41:00Z`, many = Array.from({ length: 9 }, (_, i) => R(i + 1, 'Rider ' + (i + 1), { at }));
+    const party = [R(21, 'Ali', { at, pos: 1, of: 3, g: 'aa11bb22' }), R(22, 'Mohammed Abdulrahman', { at, pos: 2, of: 3, g: 'aa11bb22' })];
+    await tv(page, [PAIRED([...many, ...party], 'e1'),
+      PAIRED([...many, ...party, R(23, 'Sara', { at, pos: 3, of: 3, g: 'aa11bb22' }), R(24, 'Lina', { at }), R(25, 'Abdulrahman Mohammed', { at })], 'e2')]);
+    await page.goto('/display.html');
+    await expect(page.locator('body')).toHaveClass(/tv-d2/);
+    await expect(page.locator('.tv-row.tv-new')).toHaveCount(3, { timeout: 10000 });
+    await page.evaluate(() => document.fonts.ready.then(() => 0));
+    const rows = await page.locator('.tv-row').evaluateAll((l) => l.filter((r) => r.querySelector('.tv-of,.tv-newtag')).map((r) => {
+      const c = r.querySelector('.tv-who')!, end = c.getBoundingClientRect().right;
+      const x = [...c.querySelectorAll('.tv-of,.tv-newtag')].filter((e) => e.getClientRects().length);
+      return { t: x.map((e) => (e.textContent || '').slice(0, 6)).join('+'), over: Math.max(...x.map((e) => e.getBoundingClientRect().right - end)), name: c.querySelector('.tv-name')!.getBoundingClientRect().width };
+    }));
+    expect(rows.map((r) => r.t).sort()).toEqual(['1 of 3', '2 of 3', '3 of 3', 'NEW · ', 'NEW · ']); // a new party row keeps its count
+    for (const r of rows) { expect(r.over, r.t).toBeLessThanOrEqual(0.5); expect(r.name, r.t).toBeGreaterThan(40); }
+  });
+
   test('an unpaired TV (unknown secret) starts pairing again', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('mm_tv_token', 'tok-old-old-old-old-old-old-old'));
     const asked = await tv(page, [{ state: 'unknown' }, { state: 'pairing', code: '482913' }]);

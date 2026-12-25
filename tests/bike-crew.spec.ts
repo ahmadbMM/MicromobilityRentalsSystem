@@ -67,6 +67,16 @@ test.describe('@staff:bikecrew the Bike crew role', () => {
     expect(calls.map((c) => c.name)).not.toContain('staff_sync');
   });
 
+  // full review 2026-12-25 css-1#1: the role has no Settings page, so the top bar's language is its only one
+  test('on a phone left in Simple view the language stays on the top bar', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.addInitScript(() => localStorage.setItem('cq_phone_simple', '1'));
+    await crew(page);
+    expect(await page.evaluate(`document.documentElement.hasAttribute('data-staff-simple')`)).toBe(true);
+    await expect(page.locator('#topbar .lang-wrap')).toBeVisible();
+    await expect(page.locator('#lang-btn')).toBeEnabled();
+  });
+
   test('Hand-over: who waits for a bike, the size their height fits, no waiver sends them to the desk', async ({ page }) => {
     await crew(page);
     const wait = page.locator('#zk-body section').first();

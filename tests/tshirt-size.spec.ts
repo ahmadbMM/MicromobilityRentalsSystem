@@ -294,6 +294,10 @@ test.describe('@staff:satride the T-shirt sizes', () => {
     await page.evaluate(`S.staffRole='admin';S.queueView='bookings';S.sfSession='${SAT}';S._sfPicked=true;S.sfStatus='all';S.sfShowFinished=true;setStaffTab('queue');renderStaffQueue()`);
     const ed = page.locator('#tab-queue .queue-table tbody tr[data-id="q1"] .tsz-edb');
     await expect(ed).toHaveAttribute('aria-label', 'Change T-shirt size · #1 Sara Haddad');
+    // the keyboard's focus shows on it as on the chip beside it (full review 2026-12-25 css-1#4)
+    await page.keyboard.press('Tab');
+    await ed.focus();
+    expect(await ed.evaluate((e) => getComputedStyle(e).outline)).toMatch(/solid 2px$/);
     await ed.click();
     const pop = page.locator('#confirm-modal .tsz-pop');
     await expect(pop).toBeVisible();

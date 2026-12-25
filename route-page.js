@@ -33,6 +33,7 @@ const RTP_T = {
   cancel: ['Cancel', 'إلغاء', 'Annuler', 'Cancelar', 'Cancelar', 'منسوخ کریں', 'रद्द करें', 'Kanselahin', 'रद्द गर्नुहोस्', 'বাতিল করুন', 'Batalkan'],
   edTooBig: ['This file is too large (20 MB at most).', 'هذا الملف كبير جدًا (20 ميغابايت على الأكثر).', 'Ce fichier est trop volumineux (20 Mo au maximum).', 'Este archivo es demasiado grande (20 MB como máximo).', 'Este ficheiro é demasiado grande (20 MB no máximo).', 'یہ فائل بہت بڑی ہے (زیادہ سے زیادہ 20 MB)۔', 'यह फ़ाइल बहुत बड़ी है (अधिकतम 20 MB)।', 'Masyadong malaki ang file na ito (20 MB ang pinakamalaki).', 'यो फाइल धेरै ठूलो छ (बढीमा 20 MB)।', 'এই ফাইলটি খুব বড় (সর্বোচ্চ 20 MB)।', 'Fail ini terlalu besar (20 MB paling banyak).'],
   edBadFile: ['This file has no route in it.', 'هذا الملف لا يحتوي على مسار.', 'Ce fichier ne contient aucun parcours.', 'Este archivo no contiene ninguna ruta.', 'Este ficheiro não contém nenhum percurso.', 'اس فائل میں کوئی راستہ نہیں ہے۔', 'इस फ़ाइल में कोई रूट नहीं है।', 'Walang ruta sa file na ito.', 'यो फाइलमा कुनै रुट छैन।', 'এই ফাইলে কোনো রুট নেই।', 'Fail ini tidak mengandungi laluan.'],
+  edOneTrack: ['This file has more than one track. Only the first one was used.', 'يحتوي هذا الملف على أكثر من مسار. استُخدم المسار الأول فقط.', 'Ce fichier contient plusieurs tracés. Seul le premier a été utilisé.', 'Este archivo tiene más de un trazado. Solo se usó el primero.', 'Este ficheiro tem mais do que um traçado. Só foi usado o primeiro.', 'اس فائل میں ایک سے زیادہ ٹریک ہیں۔ صرف پہلا استعمال کیا گیا۔', 'इस फ़ाइल में एक से ज़्यादा ट्रैक हैं। केवल पहला इस्तेमाल किया गया।', 'Higit sa isa ang track sa file na ito. Ang una lang ang ginamit.', 'यो फाइलमा एकभन्दा बढी ट्र्याक छन्। पहिलो मात्र प्रयोग गरियो।', 'এই ফাইলে একাধিক ট্র্যাক আছে। শুধু প্রথমটি ব্যবহার করা হয়েছে।', 'Fail ini mempunyai lebih daripada satu trek. Hanya yang pertama digunakan.'],
   edBadTurn: ['Each turn point needs a name and a distance within the route.', 'كل نقطة انعطاف تحتاج إلى اسم ومسافة ضمن المسار.', 'Chaque point de virage doit avoir un nom et une distance comprise dans le parcours.', 'Cada punto de giro necesita un nombre y una distancia dentro de la ruta.', 'Cada ponto de viragem precisa de um nome e de uma distância dentro do percurso.', 'ہر موڑ کے مقام کے لیے نام اور راستے کے اندر فاصلہ ضروری ہے۔', 'हर मोड़ के स्थान के लिए नाम और रूट के भीतर की दूरी ज़रूरी है।', 'Kailangan ng bawat likuan ng pangalan at distansyang nasa loob ng ruta.', 'हरेक मोडको ठाउँलाई नाम र रुटभित्रको दूरी चाहिन्छ।', 'প্রতিটি মোড়ের স্থানের জন্য একটি নাম এবং রুটের ভেতরের দূরত্ব প্রয়োজন।', 'Setiap titik belokan memerlukan nama dan jarak dalam lingkungan laluan.'],
   err: ['We could not do that. Please try again.', 'تعذّر ذلك. يرجى المحاولة مرة أخرى.', 'Action impossible. Veuillez réessayer.', 'No se pudo hacer. Inténtalo de nuevo.', 'Não foi possível. Tente novamente.', 'یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔', 'यह नहीं हो सका। फिर कोशिश करें।', 'Hindi ito nagawa. Pakisubukang muli.', 'यो हुन सकेन। फेरि प्रयास गर्नुहोस्।', 'এটি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat melakukannya. Sila cuba lagi.'],
   satName: ['Saturday Social Ride', 'جولة السبت الاجتماعية', 'Sortie sociale du samedi', 'Paseo social del sábado', 'Pedal social de sábado', 'ہفتے کی سوشل رائیڈ', 'शनिवार सोशल राइड', 'Saturday Social Ride', 'शनिबार सोसल राइड', 'শনিবারের সোশ্যাল রাইড', 'Kayuhan Sosial Sabtu'],
@@ -264,13 +265,15 @@ function _rtpParse(text) {
   try { doc = new DOMParser().parseFromString(String(text || ''), 'application/xml'); } catch (_) { return null; }
   if (!doc || doc.getElementsByTagName('parsererror').length) return null;
   const all = (n) => Array.from(doc.getElementsByTagNameNS('*', n)), ll = (el) => [parseFloat(el.getAttribute('lat')), parseFloat(el.getAttribute('lon'))];
-  // the first track only (its segments joined): a second track is another route, not the rest of this one (review 2026-12-22 mod14-4)
-  const trk = all('trk')[0], pt0 = trk ? Array.from(trk.getElementsByTagNameNS('*', 'trkpt')) : all('trkpt');
-  let pts = pt0.map(ll).filter(_rtpOkPt);
-  if (pts.length < 2) pts = all('rtept').map(ll).filter(_rtpOkPt);
+  // the first track that has a line only (its segments joined; an empty or one-point track is passed over): a second
+  // track is another route, not the rest of this one (review 2026-12-22 mod14-4). more: there was one, and the editor says so.
+  const line = (l) => l.map(ll).filter(_rtpOkPt), trks = all('trk').map((x) => line(Array.from(x.getElementsByTagNameNS('*', 'trkpt'))));
+  const full = trks.filter((p) => p.length > 1), more = full.length > 1;
+  let pts = trks.length ? full[0] || [] : line(all('trkpt'));
+  if (pts.length < 2) pts = line(all('rtept'));
   if (pts.length < 2) return null;
   const wpts = all('wpt').map((el) => ({ p: ll(el), name: _rtpName((el.getElementsByTagNameNS('*', 'name')[0] || {}).textContent) })).filter((x) => _rtpOkPt(x.p) && x.name);
-  return { pts, wpts };
+  return { pts, wpts, more };
 }
 async function _rtpEdit(slug, dep) {
   slug = String(slug || '').trim(); if (!slug || !dep || !dep.wr) return;
@@ -326,6 +329,7 @@ async function _rtpEdFile(el) {
     }).sort((a, b) => Number(a.km) - Number(b.km));
   }
   _rtpEdPaint();
+  if (got.more) toast(_rtpT('edOneTrack'), 'warning');
 }
 async function _rtpEdSave() {
   const E = S._rtpEd; if (!E || E.busy) return;

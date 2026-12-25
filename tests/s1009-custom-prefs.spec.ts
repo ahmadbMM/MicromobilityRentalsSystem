@@ -94,6 +94,34 @@ test.describe('@staff:settings personal customisation', () => {
     expect(await page.evaluate(`document.documentElement.hasAttribute('data-staff-fs')`)).toBe(false);
   });
 
+  // full review 2026-12-25 css-1#2: a zoomed page grows vh by the zoom too, so a long dialog ran off the top and the bottom
+  test('at 130% a long dialog stays on the screen: lockers, store, volunteers, questions and the plain boxes', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page);
+    await page.click('#tab-settings [data-set-fs="130"]');
+    for (const h of [800, 700]) for (const w of [1280, 390]) {
+      await page.setViewportSize({ width: w, height: h });
+      const out = await page.evaluate(() => {
+        const kinds: [string, string][] = [...['lk-ed', 'lk-as', 'sto-pe', 'sto-dlg', 'pay-rf', 'sps-dlg', 'sps-sup', 'spc-dlg', 'mks-pop'].map((i) => [i, 'confirm-box'] as [string, string]),
+          ['ask-pop', 'confirm-box ask-box'], ['z-vm', 'confirm-box vm-dlg'], ['z-cm', 'cm-box'], ['z-mb', 'modal-box']];
+        const bad: string[] = [];
+        for (const [id, cls] of kinds) {
+          const old = document.getElementById(id), m = document.createElement('div'); if (old) old.id = id + '-old'; m.id = id;
+          m.innerHTML = `<div class="modal-backdrop"><div class="${cls}"><div class="chrome-dbody">${'<p>A long line of a long dialog</p>'.repeat(80)}</div></div></div>`;
+          document.body.appendChild(m);
+          m.getAnimations({ subtree: true }).forEach((x) => x.finish()); // where it settles, not where it slides in from
+          const r = m.querySelector('.modal-backdrop')!.firstElementChild!.getBoundingClientRect();
+          if (r.top < -0.5 || r.bottom > innerHeight + 0.5 || r.left < -0.5 || r.right > innerWidth + 0.5 || r.height < 300) bad.push(`${id} ${Math.round(r.top)}..${Math.round(r.bottom)} ${Math.round(r.left)}..${Math.round(r.right)}`);
+          m.remove(); if (old) old.id = id;
+        }
+        return bad;
+      });
+      expect(out, `${w}x${h}`).toEqual([]);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.click('#tab-settings [data-set-fs="100"]');
+  });
+
   test('compact density packs tables on a laptop and leaves a phone\'s targets alone', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page);

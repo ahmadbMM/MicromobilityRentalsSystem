@@ -254,6 +254,28 @@ test.describe('@customer:laps circuit challenge: the lap page', () => {
     expect(await page.evaluate(() => sessionStorage.getItem('cq_lap'))).toBeNull();
   });
 
+  // full review 2026-12-25 mods-4#1
+  test('Tab stays in the lap pop-up, and in a forced page that covers it', async ({ page }) => {
+    await rider(page);
+    await lapServer(page);
+    await scan(page);
+    await expect(pop(page).locator('#lap-n')).toHaveText('1');
+    const at = () => page.evaluate(() => document.activeElement!.id);
+    await page.keyboard.press('Shift+Tab');
+    expect(await at()).toBe('lap-close');
+    await page.keyboard.press('Tab');
+    expect(await at()).toBe('lap-close');
+    await page.evaluate(() => { const m = document.getElementById('waiver-gate')!; m.style.display = 'block';
+      m.innerHTML = '<div class="auth-backdrop"><div class="pg-box" role="dialog"><button type="button" id="wg-a">A</button><button type="button" id="wg-b">B</button></div></div>'; });
+    await page.locator('#wg-a').focus();
+    await page.keyboard.press('Tab');
+    expect(await at()).toBe('wg-b');
+    await page.keyboard.press('Tab');
+    expect(await at()).toBe('wg-a');
+    await page.keyboard.press('Shift+Tab');
+    expect(await at()).toBe('wg-b');
+  });
+
   test('the page is its own file, fetched only by a scan; a code that is not one is ignored', async ({ page }) => {
     const asked: string[] = [];
     page.on('request', (r) => { if (r.url().includes('lap-page.js')) asked.push(r.url()); });

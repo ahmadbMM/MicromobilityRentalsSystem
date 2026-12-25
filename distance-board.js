@@ -407,7 +407,7 @@ function _dbdClaimPaint() {
 // 2 MB at most, once its first bytes say PDF.
 function _dbdClaimFile(el) {
   const d = S._dbdC, f = el && el.files && el.files[0]; if (!d || !f || d.busy) return;
-  const bad = () => { if (S._dbdC !== d) return; d.err = _dT('eProof'); _dbdClaimPaint(); }, put = (p) => { if (S._dbdC !== d) return; d.proof = p; d.err = ''; _dbdClaimPaint(); };
+  const bad = () => { if (S._dbdC !== d) return; d.err = _dT('eProof'); d.errF = 'file'; _dbdClaimPaint(); }, put = (p) => { if (S._dbdC !== d) return; d.proof = p; d.err = ''; _dbdClaimPaint(); };
   const name = String(f.name || '').slice(-120), rd = new FileReader(); rd.onerror = bad;
   if (/^application\/pdf$/i.test(f.type || '') || (!/^image\//.test(f.type || '') && /\.pdf$/i.test(name))) {
     if (f.size > DBD_PDF_MAX) { bad(); return; }
@@ -452,13 +452,13 @@ async function _dbdClaimSend() {
 // ── Staff: Analytics > Leaderboard > Distance leaderboards ──────────────────────────────────────────────
 // dep: what the staff page lends (_dbdStaffMount): find(q) -> accounts, name(id), open(id) the account window, can() the
 // right to change, ask(text, fn) a confirm.
-function _dbdSt() { return S._dbdS || (S._dbdS = { b: 'longest', g: 'female', members: true, board: null, wait: null, done: null, lim: DBD_ST_PAGE, more: false, who: '', whoQ: '', at: 0, err: false, km: {}, reply: {}, cerr: {} }); }
+function _dbdSt() { return S._dbdS || (S._dbdS = { b: 'longest', g: 'female', members: true, board: null, wait: null, done: null, lim: DBD_ST_PAGE, more: false, who: '', whoQ: '', at: 0, errB: false, errD: false, errP: false, km: {}, reply: {}, cerr: {} }); }
 let _dbdHost = null, _dbdDep = null;
 function _dbdStaff(host, dep) {
   _dbdHost = host; _dbdDep = dep || {};
   const T = _dbdSt();
   _dbdStPaint();
-  if (!T.done || Date.now() - T.at > 6e4) _dbdStLoad();
+  if (!T.done || !T.wait || (T.errB && !T.board) || Date.now() - T.at > 6e4) _dbdStLoad();
 }
 // Every claim still waiting, oldest first, a thousand rows a page: the newest 200 entries alone dropped an older claim from
 // Waiting once 200 newer rows were made (bug hunt 2026-12-09 mod1-1). The decided ones: see _dbdStDoneQ.
@@ -481,20 +481,21 @@ function _dbdStDoneQ(T) {
   if (T.who) q = q.eq('customer_id', T.who);
   return q.order('created_at', { ascending: false }).order('id', { ascending: false }).range(0, T.lim);
 }
-function _dbdStDoneSet(T, data) { const L = (data || []).filter((x) => x.status !== 'pending'); T.more = L.length > T.lim; T.done = L.slice(0, T.lim); }
+function _dbdStDoneSet(T, r) { T.errD = !r || !!r.error; if (T.errD) return; const L = (r.data || []).filter((x) => x.status !== 'pending'); T.more = L.length > T.lim; T.done = L.slice(0, T.lim); }
+function _dbdStBoardSet(T, b) { T.errB = !b || !!b.error; if (!T.errB) T.board = Array.isArray(b.data) ? b.data : []; }
 function _dbdStBoardQ(T) { return sb.rpc('staff_distance_board', { p_board: T.b, p_gender: T.g, p_members: T.members }); }
+// Three reads, each with its own failed flag (errB the board, errD the entries, errP the claims waiting): the banner goes
+// once the read that failed has been answered, whoever asked it again (a pill, Show more, Try again).
 async function _dbdStLoad() {
   const T = _dbdSt(), tok = (T.tok = (T.tok || 0) + 1), bt = (T.btok = (T.btok || 0) + 1), dt = (T.dtok = (T.dtok || 0) + 1);
   let b, r, p;
   try { [b, r, p] = await Promise.all([_dbdStBoardQ(T), _dbdStDoneQ(T), _dbdStPending()]); } catch (e) { b = { error: e }; }
   if (T.tok !== tok) return;
   T.at = Date.now();
-  T.err = !b || !!b.error || !r || !!r.error || !p || !!p.error;
-  if (!T.err) {
-    if (T.btok === bt) T.board = Array.isArray(b.data) ? b.data : []; // a board asked since (another pill) keeps its own answer
-    T.wait = (p.data || []).filter((x) => x.status === 'pending');
-    if (T.dtok === dt) _dbdStDoneSet(T, r.data);
-  }
+  if (T.btok === bt) _dbdStBoardSet(T, b); // a board asked since (another pill) keeps its own answer
+  T.errP = !p || !!p.error;
+  if (!T.errP) T.wait = (p.data || []).filter((x) => x.status === 'pending');
+  if (T.dtok === dt) _dbdStDoneSet(T, r);
   _dbdStPaint();
 }
 // A board or gender pill asks the board only: the claims and the entries are the same (full review 2026-12-22 mod1-10).
@@ -502,14 +503,14 @@ async function _dbdStBoard() {
   const T = _dbdSt(), bt = (T.btok = (T.btok || 0) + 1);
   let b; try { b = await _dbdStBoardQ(T); } catch (e) { b = { error: e }; }
   if (T.btok !== bt) return;
-  if (!b || b.error) T.err = true; else T.board = Array.isArray(b.data) ? b.data : [];
+  _dbdStBoardSet(T, b);
   _dbdStPaint();
 }
 async function _dbdStDone() {
   const T = _dbdSt(), dt = (T.dtok = (T.dtok || 0) + 1);
   let r; try { r = await _dbdStDoneQ(T); } catch (e) { r = { error: e }; }
   if (T.dtok !== dt) return;
-  if (!r || r.error) T.err = true; else _dbdStDoneSet(T, r.data);
+  _dbdStDoneSet(T, r);
   _dbdStPaint();
 }
 function _dbdStMore() { const T = _dbdSt(); T.lim += DBD_ST_PAGE; _dbdStDone(); }
@@ -523,11 +524,11 @@ function _dbdStWhoHits() {
   const L = T.who || T.whoQ.trim().length < 2 || !_dbdDep.find ? [] : _dbdDep.find(T.whoQ).slice(0, 8);
   box.innerHTML = L.map((c) => `<button type="button" class="dbd-hit" data-on-click="${_on('_dbdStWhoPick', c.id)}"><bdi>${esc(c.name || '')}</bdi> <span dir="ltr">${esc(c.phone || '')}</span></button>`).join('');
 }
-function _dbdStWhoPick(id) { const T = _dbdSt(); T.who = String(id); T.whoQ = _dbdStName(T.who); T.lim = DBD_ST_PAGE; T.done = null; _dbdStPaint(); _dbdStDone(); }
+function _dbdStWhoPick(id) { const T = _dbdSt(); T.who = String(id); T.whoQ = _dbdStName(T.who); T.lim = DBD_ST_PAGE; T.done = null; T.errD = false; _dbdStPaint(); _dbdStDone(); }
 function _dbdStSet(k, v) {
   const T = _dbdSt();
   if (k === 'b' && DBD_BOARDS.includes(v)) T.b = v; else if (k === 'g' && (v === 'male' || v === 'female' || v === 'all')) T.g = v; else if (k === 'members') T.members = !!v; else return;
-  T.board = null; _dbdStPaint(); _dbdStBoard();
+  T.board = null; T.errB = false; _dbdStPaint(); _dbdStBoard();
 }
 function _dbdStIn(k, id, el) { const T = _dbdSt(); (T[k] = T[k] || {})[id] = String(el.value || ''); }
 function _dbdStName(id) { const n = _dbdDep && _dbdDep.name ? _dbdDep.name(id) : ''; return n || String(id); }
@@ -542,7 +543,7 @@ function _dbdStPaint() {
   const kmTxt = (x) => _dbdKm(x.km) + ' · ' + (x.kind === 'total' ? _dT('kTotal') : _dT('kRide')) + ' · ' + when(x);
   h.innerHTML = `<h2 class="dbd-st-title"><span>${esc(_dT('sTitle'))}</span>${can ? `<button type="button" class="btn-sm btn-primary" data-on-click="${_on('_dbdStAddOpen')}">${esc(_dT('add'))}</button>` : ''}</h2>
     <p class="dbd-st-hint">${esc(_dT('sPodium'))}</p>
-    ${T.err ? `<div class="dbd-err" role="alert"><span>${esc(_dT('loadErr'))}</span><button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_dbdStLoad')}">${esc(_dT('retry'))}</button></div>` : ''}
+    ${T.errB || T.errD || T.errP ? `<div class="dbd-err" role="alert"><span>${esc(_dT('loadErr'))}</span><button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_dbdStLoad')}">${esc(_dT('retry'))}</button></div>` : ''}
     ${wait.length ? `<h3 class="dbd-h">${esc(_dT('sWaiting'))} <span class="tab-badge">${wait.length}</span></h3>
     <div class="dbd-st-wait">${wait.map((x) => `<div class="dbd-st-c">
       <div class="dbd-st-ct"><button type="button" class="link-btn" data-on-click="${_on('_dbdStAcct', x.customer_id)}"><bdi>${esc(_dbdStName(x.customer_id))}</bdi></button> <span dir="ltr">${esc(kmTxt(x))}</span></div>
@@ -560,10 +561,10 @@ function _dbdStPaint() {
     ${T.board ? `<table class="data-table dbd-st-t"><tbody>${T.board.map((r) => `<tr><td class="dbd-st-r">${esc(String(r.r))}</td>
       <td><button type="button" class="link-btn" data-on-click="${_on('_dbdStAcct', r.id)}"><bdi>${esc(r.name || '')}</bdi></button>${r.member ? '' : ` <span class="dbd-pill">${esc(_dT('sNotMember'))}</span>`}</td>
       <td dir="ltr">${esc(_dbdKm(r.km))}</td><td>${esc(r.src === 'entry' ? _dT('sSrcEnt') : _dT('sSrcSes'))}</td><td dir="ltr">${esc(r.d ? String(r.d) : _dT('noDate'))}</td></tr>`).join('')}</tbody></table>`
-      : T.err ? '' : `<div class="dbd-wait" role="status"></div>`}
+      : T.errB ? '' : `<div class="dbd-wait" role="status"></div>`}
     ${T.done || T.who ? `<h3 class="dbd-h">${esc(_dT('sEntries'))}</h3>
     <div class="form-group"><label for="dbd-st-who">${esc(_dT('sAcct'))}</label><input id="dbd-st-who" type="search" autocomplete="off" placeholder="${esc(_dT('sFind'))}" value="${esc(T.whoQ)}" data-on-input="${_on('_dbdStWhoIn', _DBD_EL)}"><div id="dbd-st-whoh" class="dbd-hits"></div></div>` : ''}
-    ${!T.done && T.who && !T.err ? `<div class="dbd-wait" role="status"></div>` : ''}
+    ${!T.done && T.who && !T.errD ? `<div class="dbd-wait" role="status"></div>` : ''}
     ${done.length ? `<table class="data-table dbd-st-t"><tbody>${done.map((x) => `<tr>
       <td><button type="button" class="link-btn" data-on-click="${_on('_dbdStAcct', x.customer_id)}"><bdi>${esc(_dbdStName(x.customer_id))}</bdi></button></td>
       <td dir="ltr">${esc(kmTxt(x))}</td>
@@ -638,8 +639,8 @@ function _dbdStAddIn(k, el) {
   const A = S._dbdA; if (!A || A.busy) return; A[k] = String(el.value || ''); if (el.removeAttribute) el.removeAttribute('aria-invalid');
   if (k === 'q') { A.id = ''; _dbdStAddHits(); }
 }
-function _dbdStAddKind(v) { const A = S._dbdA; if (!A || A.busy || (v !== 'ride' && v !== 'total')) return; A.kind = v; _dbdStAddPaint(); }
-function _dbdStAddPick(id) { const A = S._dbdA; if (!A) return; A.id = String(id); A.q = _dbdStName(id); _dbdStAddPaint(); }
+function _dbdStAddKind(v) { const A = S._dbdA; if (!A || A.busy || (v !== 'ride' && v !== 'total')) return; A.kind = v; A.err = ''; _dbdStAddPaint(); }
+function _dbdStAddPick(id) { const A = S._dbdA; if (!A) return; A.id = String(id); A.q = _dbdStName(id); A.err = ''; _dbdStAddPaint(); }
 function _dbdStAddHits() {
   const A = S._dbdA, box = document.getElementById('dbd-a-hits'); if (!A || !box) return;
   const L = A.q.trim().length < 2 || !_dbdDep.find ? [] : _dbdDep.find(A.q).slice(0, 8);
