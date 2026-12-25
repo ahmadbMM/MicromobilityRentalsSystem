@@ -11443,7 +11443,7 @@ body:not(.view-staff) .tk-dnt{display:flex;flex-direction:column;gap:2px;margin:
 #tab-settings .biz-pair legend{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);padding:0 4px;}
 #tab-settings .biz-checks{border:0;padding:0;margin:0;min-width:0;}
 #tab-settings .biz-checks legend{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);padding:0;margin-bottom:2px;}
-#tab-settings .biz-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;}
+#tab-settings .biz-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;}
 #tab-settings .biz-kpi .form-group{margin:0;}
 #tab-settings textarea{width:100%;min-height:64px;resize:vertical;}
 #tab-settings .ret-prev{font-size:var(--sf-fs-sm);color:var(--text);background:rgba(var(--green-rgb),.08);border-radius:var(--sf-r-ctl);padding:8px 10px;}
