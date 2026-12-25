@@ -210,7 +210,7 @@ test.describe('the address', () => {
     expect(r.headers()['cache-control']).toBe('no-store'); expect(r.headers()['x-robots-tag']).toContain('noindex');
     expect(h).toContain('<title>MicroMobility</title>'); expect(h).not.toMatch(/og:(description|image)|name="description"/);
     const { routesJson } = await import('../scripts/assemble-dist.mjs' as string) as { routesJson: () => { exclude: string[] } };
-    expect(routesJson().exclude.filter((x) => x.startsWith('/t'))).toEqual([]); // the middleware runs on it
+    expect(routesJson().exclude.filter((x) => /^\/t(\/|$)/.test(x))).toEqual([]); // the middleware runs on it
   });
 });
 

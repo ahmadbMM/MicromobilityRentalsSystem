@@ -125,7 +125,7 @@ test.describe('@customer:reserve an event card opens at the top of its list', ()
     await card.click();
     await page.waitForFunction(`S.view==='customer'`);
     await expect.poll(() => page.evaluate('window.scrollY')).toBe(0);
-    await expect(page.locator('#tab-register .page-title').first()).toBeInViewport();
+    await expect(page.locator('#tab-register .reg-hd').first()).toBeInViewport();
     await expect(page.locator('#tab-register .sess-card').first()).toBeInViewport();
     await expect(page.locator('#tab-register .sess-card')).toHaveCount(4); // every Saturday is there; the kind switch above holds the rest
     await expect(page.locator('#tab-register .reg-kinds .reg-kind')).toHaveCount(3);

@@ -178,9 +178,9 @@ test.describe('@customer:t100r T100: fewer questions, then the next session', ()
     await expect(box.locator('[data-ty="Any"]')).toHaveCount(0);
     await expect(box.locator('[data-ty="Road"]')).toContainText('180');
     await box.locator('[data-ty="Road"]').click();
-    await box.locator('#t1b-h').fill('90');
+    await box.locator('#t1b-h').fill('70');
     await box.locator('#t1b-save').click();
-    await expect(box.locator('[role="alert"]')).toHaveText('Enter a height between 100 and 250 cm.');
+    await expect(box.locator('[role="alert"]')).toHaveText('Enter a height between 80 and 250 cm.');
     expect(sent.length).toBe(0);
     await box.locator('#t1b-h').fill('175');
     await page.evaluate(`_t1BikeSave();_t1BikeSave()`); // a second tap
