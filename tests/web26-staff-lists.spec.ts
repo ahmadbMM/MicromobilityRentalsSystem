@@ -64,3 +64,76 @@ for (const lang of ['', 'ar']) test(`@staff:lists the Care tabs follow the arrow
   await expect(tabs.nth(0)).toBeFocused();
   await expect(page.locator('#cr-panel')).toHaveAttribute('aria-labelledby', (await tabs.nth(0).getAttribute('id'))!);
 });
+
+// Bookings, History, the customers' activity, the lockers' history and a vendor's venues open with the shared toolbar (2026-12-28).
+const ksa = (d: number) => new Date(Date.now() + 3 * 3600e3 + d * 864e5).toISOString().slice(0, 10);
+const SID = `${ksa(0)}-a`;
+const ride = (n: number, name: string) => ({ id: `q${n}`, session_id: SID, session_day: 'Friday', session_date: ksa(0), queue_num: n, name, phone: `+96650000000${n}`, type_preference: 'Hybrid', size: 'M', status: 'done', paid: n === 1, price: 60, registered_at: `${ksa(0)}T10:0${n}:00Z` });
+const desk = {
+  sessions: [{ id: SID, day: 'Friday', session_date: ksa(0), capacity: 12, status: 'open', created_at: 1, bike_slots: JSON.stringify({ _time: '19:00 - 23:00' }) }],
+  queue_entries: [ride(1, 'Lina Haddad'), ride(2, 'Omar Saleh')], bikes: [], customers: [],
+  customer_activity: [{ id: 1, at, customer_id: 'c1', who: 'Lina Haddad', action: 'signin', origin: 'micromobility.sa', detail: {} }],
+  lockers: [{ id: 'l1', code: 'A07', status: 'available' }],
+  locker_rentals: [{ id: 'r1', day: ksa(-1), period: 'pm', booking_id: null, session_id: null, customer_id: null, name: 'Maya Nasser', locker_id: 'l1', price: 20, on_bill: false, status: 'returned', created_at: at, returned_by: 'Desk One' },
+    { id: 'r2', day: ksa(-1), period: 'pm', booking_id: null, session_id: null, customer_id: null, name: 'Huda Omar', locker_id: 'l1', price: 20, on_bill: false, status: 'cancelled', created_at: at }],
+};
+async function staffDesk(page: Page, js: string) {
+  await stubSupabase(page, desk);
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.evaluate(js);
+}
+
+test("@staff:lists the lockers' history exports the rentals the search leaves, only with the export right", async ({ page }) => {
+  await staffDesk(page, `S.lkView='history';setStaffTab('lockers')`);
+  const tab = page.locator('#tab-lockers');
+  await expect(tab.locator('.lk-res-row')).toHaveCount(2);
+  await page.evaluate(`_lkHistQ('Maya')`);
+  await expect(tab.locator('.lk-res-row')).toHaveCount(1);
+  const f = await csv(page, '#tab-lockers');
+  expect(f.name).toBe('locker_history.csv');
+  expect(f.body).toContain('A07,Maya Nasser');
+  expect(f.body).toContain('Desk One');
+  expect(f.body).not.toContain('Huda Omar');
+  await page.evaluate(`isAdmin=()=>false;S._myCaps={can_export:false};renderLockers()`);
+  await expect(tab.locator('.lt-csv')).toHaveCount(0);
+  const none = await page.evaluate(`(()=>{let n=0;const d=_downloadCsv;_downloadCsv=()=>{n++;};_lkHistCsv();_vendorVenCsv();_crCsv();_ibgCsv();exportCustActivityCSV();_downloadCsv=d;return n;})()`);
+  expect(none).toBe(0); // the right is asked for in the export itself too
+});
+
+test('@staff:lists History: Export stands in the toolbar; without the export right it is offered for one session only', async ({ page }) => {
+  await staffDesk(page, `setStaffTab('history')`);
+  const bar = page.locator('#tab-history .lt-row');
+  await expect(bar.locator('.lt-csv')).toBeVisible();
+  await expect(bar.locator('.sv-pick')).toBeVisible();
+  await expect(bar.locator('#hist-sess-sel')).toHaveCount(1);
+  await page.evaluate(`isAdmin=()=>false;S._myCaps={can_export:false};renderHistory()`);
+  await expect(bar.locator('.lt-csv')).toHaveCount(0);
+  await page.evaluate(`setHistSess('${SID}')`);
+  const f = await csv(page, '#tab-history');
+  expect(f.body).toContain('Lina Haddad');
+});
+
+test('@staff:lists Bookings: search, Scan, Filters and saved views in the shared toolbar, all of them working', async ({ page }) => {
+  await staffDesk(page, `setStaffTab('queue')`);
+  const bar = page.locator('#tab-queue .filter-bar .lt-row');
+  await expect(bar.locator('#sf-search-input')).toBeVisible();
+  await bar.locator('#sf-search-input').fill('Omar');
+  await expect(page.locator('#q-results')).not.toContainText('Lina Haddad');
+  await expect(page.locator('#q-results')).toContainText('Omar Saleh');
+  await expect(bar.locator('#sf-search-input')).toBeFocused();
+  await bar.locator('.f-show').click();
+  await expect(bar.locator('#fm-q')).toBeVisible();
+  await bar.locator('.sv-open').click();
+  await expect(page.locator('#confirm-modal .sv-pop')).toBeVisible();
+});
+
+test("@staff:lists the customers' activity has Export in the toolbar, with the export right only", async ({ page }) => {
+  await staffDesk(page, `S.communityTab='activity';setStaffTab('community')`);
+  await expect(page.locator('#cact-host .ca-row')).toHaveCount(1);
+  await expect(page.locator('#cact-host .lt-row .lt-csv')).toBeVisible();
+  await page.evaluate(`isAdmin=()=>false;S._myCaps={can_export:false};renderCustActivity()`);
+  await expect(page.locator('#cact-host .ca-row')).toHaveCount(1);
+  await expect(page.locator('#cact-host .lt-csv')).toHaveCount(0);
+});

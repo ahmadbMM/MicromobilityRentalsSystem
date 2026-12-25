@@ -35168,6 +35168,7 @@ function _mksCoRow(x){
 function _mksCoShown(){const V=_mks().co;return((V.L&&V.L.items)||[]).filter(x=>_mksCoIn(x,V.per||'all')&&(V.f==='all'||(V.f==='got')===!!x.received));}
 // Export for the four Marketplace lists built here: the rows as the list shows them.
 function _mksCsv(k){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const st=s=>MKS_ST[s]?t(MKS_ST[s][0]):s||'',d=v=>v?String(v).slice(0,10):'',L=k==='sh'?_mksShShown():k==='ou'?_mksOuShown():k==='co'?_mksCoShown():_mksCkShown();
   if(!L.length){toast(t('mksNoMatch'),'warning');return;}
   const T={
@@ -40227,6 +40228,7 @@ function _crRow(x){
 }
 // The cases shown, as the search and the filters leave them (design-staff-10); the lists below the same.
 function _crCsv(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const L=_crShown();if(!L.length)return;
   _downloadCsv('care_cases.csv',[[t('colDate'),t('colStatus'),t('nameLabel'),t('wsLblPhone'),t('crSrcRating'),t('crCause'),t('crKind'),t('crSource'),t('crOwner'),t('crMgrCall'),t('wsLblNotes'),t('crNote'),t('crPromise'),t('crReply')],
     ...L.map(x=>[fmtStamp(x.created_at),t(CR_ST[x.status]||'crStNew'),_crName(x),x.phone,x.score==null?'':x.score+'/10',_crCausesOf(x).map(k=>t(CR_CAUSE[k]||k)).join('; '),_crRide(x),t(CR_SRC[x.source]||'crSrcRating'),x.owner_name||'',x.escalated?t('repYes'):'',x.rider_text,x.note,x.promise,x.reply])],t('crTitle'));
@@ -42427,6 +42429,7 @@ function _cbkRow(x){
   </div>`;
 }
 function _cbkCsv(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const L=_cbkShown(),ls=a=>(Array.isArray(a)?a:[]).filter(Boolean).map(l=>`${l.k||''}: ${l.v||''}`).join('; ');if(!L.length)return;
   _downloadCsv('custom_bikes.csv',[['#',t('colDate'),t('colStatus'),t('nameLabel'),t('wsLblPhone'),t('catColModel'),t('cbkFactory')+' (SAR)',t('cbkShop')+' (SAR)',t('cbkTotal')+' (SAR)',t('cbkFactory'),t('cbkShop'),t('cbkNote'),t('cbkStaffNote')],
     ...L.map(x=>[x.ref,fmtStamp(x.created_at),t(CBK_ST[x.status]||'cbkStNew'),x.name,x.phone,x.model,Number(x.factory_total)||0,Number(x.shop_total)||0,(Number(x.factory_total)||0)+(Number(x.shop_total)||0),ls(x.factory),ls(x.shop),x.notes,x.staff_note])],t('cbkTitle'));
@@ -42808,6 +42811,7 @@ function _tsmRow(x,P){
 // Up and down, drawn here (staff code: the rider's page never carries them).
 function _tsmChev(up){return`<svg aria-hidden="true" class="art-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${up?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;}
 function _tsmCsv(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const L=_tsmShown();if(!L.length)return;
   _downloadCsv('testimonials.csv',[[t('colDate'),t('colStatus'),t('qtStarsL'),t('qtAbout'),t('qtSource'),t('qtAccount'),t('wsLblPhone'),t('qtShowsAs'),t('wsLblNotes'),t('qtFeatured'),t('qtNoteIs')],
     ...L.map(x=>[fmtStamp(x.created_at),t(TSM_ST[x.status]||'qtStWait'),x.stars??'',t(TSM_AB[x.about]||'qtAbOther'),t(TSM_SRC[x.source]||'qtSrcWeb'),x.customer_name,x.customer_phone,x.display_name||t('qtAnon'),x.body,x.featured?t('repYes'):'',x.staff_note])],t('qtTitle'));
@@ -46788,15 +46792,25 @@ async function _lkHistLoad(force){
 function _lkHistQ(v){S._lkHq=String(v||'');_debRender('lkhq',()=>{const b=document.getElementById('lk-hist');if(b)b.innerHTML=_lkHistList();});}
 function _lkHistSet(k,v){S['_lkH'+k]=v;renderLockers();}
 function _lkHistMore(){_capMore('lkh',300);const b=document.getElementById('lk-hist');if(b)b.innerHTML=_lkHistList();else renderLockers();}
-function _lkHistList(){
+function _lkHistShown(){
   const H=S._lkH,q=(S._lkHq||'').trim().toLowerCase(),st=S._lkHst||'',pd=S._lkHpd||'';
-  const list=((H&&H.rows)||[]).filter(r=>(!st||r.status===st)&&(!pd||r.period===pd)&&(!q||_sxHit(r.name,q)||_lkCodeOf(r).toLowerCase().includes(q)));
-  if(!list.length)return _emptyState(t(st||pd||q?'catNoMatch':'lkHistEmpty')); // hidden by the search or a filter is not "none in 60 days"
-  const stTxt=r=>r.status==='cancelled'?_lkCxTxt(r):t(r.status==='returned'?'lkReturned':r.status==='in_use'?'lkInUse':'lkReservedS');
+  return((H&&H.rows)||[]).filter(r=>(!st||r.status===st)&&(!pd||r.period===pd)&&(!q||_sxHit(r.name,q)||_lkCodeOf(r).toLowerCase().includes(q)));
+}
+function _lkHistSt(r){return r.status==='cancelled'?_lkCxTxt(r):t(r.status==='returned'?'lkReturned':r.status==='in_use'?'lkInUse':'lkReservedS');}
+// The rentals shown, a line each with what its row says (design-staff-10).
+function _lkHistCsv(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
+  const L=_lkHistShown();if(!L.length){toast(t('catNoMatch'),'warning');return;}
+  _downloadCsv('locker_history.csv',[[t('colDate'),t('lkPeriod'),t('lkTitle'),t('nameLabel'),t('colBookingNum'),t('colPrice'),t('colPayment'),t('colStatus'),t('logsColBy')],
+    ...L.map(r=>{const e=r.booking_id&&_qGet(r.booking_id);return[r.day,_lkPeriodTxt(r.period),_lkCodeOf(r),r.name,e?e.queueNum:r.booking_id?'':t('lkWalkup'),Number(r.price)||0,_lkPayTxt(r),_lkHistSt(r),r.returned_by||r.cancelled_by||r.assigned_by||r.created_by||''];})],t('tabLockers'));
+}
+function _lkHistList(){
+  const list=_lkHistShown();
+  if(!list.length)return _emptyState(t(S._lkHst||S._lkHpd||(S._lkHq||'').trim()?'catNoMatch':'lkHistEmpty')); // hidden by the search or a filter is not "none in 60 days"
   return`<div class="lk-res">${list.slice(0,_capN('lkh',300)).map(r=>`<div class="lk-res-row">
     <div class="lk-res-code">${esc(_lkCodeOf(r)||'—')}</div>
     <div class="lk-res-who">${_lkWho(r)}<div class="lk-muted">${esc(shortDate(String(r.day)))} · <bdi>${esc(_lkPeriodTxt(r.period))}</bdi> · ${esc(_money(r.price,_NOISO))} · ${esc(_lkPayTxt(r))}</div></div>
-    <div class="lk-res-st">${esc(stTxt(r))}<div class="lk-muted">${esc(r.returned_by||r.cancelled_by||r.assigned_by||r.created_by||'')}</div></div>
+    <div class="lk-res-st">${esc(_lkHistSt(r))}<div class="lk-muted">${esc(r.returned_by||r.cancelled_by||r.assigned_by||r.created_by||'')}</div></div>
   </div>`).join('')}</div>${_nOfM(Math.min(list.length,_capN('lkh',300)),list.length,_on('_lkHistMore'),300)}`;
 }
 function _lkHistHtml(){
@@ -46806,7 +46820,7 @@ function _lkHistHtml(){
   const st=S._lkHst||'',pd=S._lkHpd||'';
   const main=_fField(t('colStatus'),`<select aria-label="${esc(t('colStatus'))}" data-on-change="${_on("_lkHistSet","st",_P("value"))}">${opt('',t('filterAll'),!st)}${[['in_use','lkInUse'],['returned','lkReturned'],['reserved','lkReservedS'],['cancelled','lkCancelled']].map(([v,k])=>opt(v,t(k),st===v)).join('')}</select>`)
     +_fField(t('lkPeriod'),`<select aria-label="${esc(t('lkPeriod'))}" data-on-change="${_on("_lkHistSet","pd",_P("value"))}">${opt('',t('filterAll'),!pd)}${['early','late','both','pm'].map(p=>opt(p,_lkPeriodTxt(p),pd===p)).join('')}</select>`);
-  return`<div class="filter-bar">${listToolbar({key:'lkh',q:{v:S._lkHq,fn:_on('_lkHistQ',_P('value')),ph:t('lkSearch'),id:'lk-hq'},f:[main,'',_fS(S,'_lkHpd _lkHst')],views:'lockers'})}</div>
+  return`<div class="filter-bar">${listToolbar({key:'lkh',q:{v:S._lkHq,fn:_on('_lkHistQ',_P('value')),ph:t('lkSearch'),id:'lk-hq'},f:[main,'',_fS(S,'_lkHpd _lkHst')],views:'lockers',csv:H.rows.length?_on('_lkHistCsv'):''})}</div>
     <div id="lk-hist">${_lkHistList()}</div>`;
 }
 // The session form's switch: does this ride offer lockers (a JCC ride or a Petromin night).
@@ -71617,6 +71631,7 @@ function _ibgShown(){
     &&(!q||_sxHit([_ibgName(r),r.name,r.name_ar,r.email,r.phone,r.title],q)));
 }
 function _ibgCsv(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const L=_ibgShown();if(!L.length)return;
   _downloadCsv('id_badges.csv',[['#',t('ibgGroup'),t('nameLabel'),t('ibgNameAr'),t('ibgJob'),t('smLblEmail'),t('wsLblPhone'),t('colStatus'),t('ibgReprint')],
     ...L.map(r=>[_ibgVol(r)?_ibgNo(r.badge_no):'',t(_ibgVol(r)?'tabVolunteers':'tabTeam'),r.name,r.name_ar,r.title,r.email,r.phone,t(r.revoked_at?'ibgOff':r.off?'ibgAcctOff':'ibgOn'),r.reprint_at&&!r.revoked_at?t('repYes'):''])],t('ibgTab'));
@@ -93586,6 +93601,13 @@ function _vendorVenRow(v){
     <div class="ca-actions"><button type="button" class="btn-secondary btn-sm vendor-ven-open" data-on-click="${_on('_vendorVenOpen',v.id)}">${t('vndOpenVenue')}</button></div>
   </div>`;
 }
+// The venues shown, with what each card says (design-staff-10).
+function _vendorVenCsv(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
+  const L=_vendorVenRows();if(!L.length){toast(t('vndNoVen'),'warning');return;}
+  _downloadCsv('vendor_venues.csv',[[t('nameLabel'),t('ibgNameAr'),t('vndLblKind'),t('vndLblArea'),t('vndLblTier'),t('colStatus'),t('vndLblContact'),t('wsLblPhone'),t('vndLblSeats'),t('paySetCr')],
+    ...L.map(v=>[v.name,v.name_ar,t(VENDOR_K_KEY[v.kind]||'vndKOther'),v.area,_vendorTierName(v.tier_id),t(VENDOR_VS_KEY[v.status]||'vndVsActive'),v.contact_name,v.contact_phone,v.seats,v.cr_number])],t('vndTitle'));
+}
 function _vendorVenListHtml(){return _vendorVenRows().map(_vendorVenRow).join('')||_emptyState(t(String(_vendor().vq||'').trim()?'vndNoMatch':'vndNoVen'));}
 function _vendorVenOpen(id){
   closeConfirm();const v=id==null?null:_vendorVen(id);
@@ -93930,7 +93952,7 @@ function renderVendors(arg){
     body=`<div class="filter-bar">${listToolbar({key:'vendorr',q:{v:W.rq,fn:_on('_vendorSearch','rq',_P('value')),ph:t('vndSearchVenue')},csv:_on('_vendorBkCsv'),pills:['pending','confirmed','declined','cancelled'].map(k=>pill('rf',k,t(VENDOR_BK_KEY[k]),cnt(k))).join('')+pill('rf','late',t('vndLateF'),cnt('late'))+pill('rf','all',t('filterAll'),cnt('all'))})}</div><div id="vendor-list">${_vendorReqListHtml()}</div>`;
   }else if(view==='venues'){
     const cnt=k=>(k==='all'?W.venues:W.venues.filter(v=>v.status===k)).length;
-    body=`<div class="filter-bar">${listToolbar({key:'vendorv',q:{v:W.vq,fn:_on('_vendorSearch','vq',_P('value')),ph:t('vndSearchVenue')},pills:Object.keys(VENDOR_VS_KEY).map(k=>pill('vf',k,t(VENDOR_VS_KEY[k]),cnt(k))).join('')+pill('vf','all',t('filterAll'),cnt('all')),extra:`<span class="ws-flex1"></span><button type="button" class="btn-primary btn-sm vendor-add-ven" data-on-click="${_on('_vendorVenOpen',null)}">${t('vndAddVenue')}</button>`})}</div><div class="ca-list" id="vendor-list">${_vendorVenListHtml()}</div>`;
+    body=`<div class="filter-bar">${listToolbar({key:'vendorv',q:{v:W.vq,fn:_on('_vendorSearch','vq',_P('value')),ph:t('vndSearchVenue')},csv:W.venues.length?_on('_vendorVenCsv'):'',pills:Object.keys(VENDOR_VS_KEY).map(k=>pill('vf',k,t(VENDOR_VS_KEY[k]),cnt(k))).join('')+pill('vf','all',t('filterAll'),cnt('all')),extra:`<span class="ws-flex1"></span><button type="button" class="btn-primary btn-sm vendor-add-ven" data-on-click="${_on('_vendorVenOpen',null)}">${t('vndAddVenue')}</button>`})}</div><div class="ca-list" id="vendor-list">${_vendorVenListHtml()}</div>`;
   }else if(view==='tiers'){
     body=!isAdmin()?_emptyState(t('adminOnlyMsg')):`<div class="ca-sub">${t('vndTiersSub')}</div>${(W.tiers||[]).map(x=>_vendorTierCard(_vendorTd(x.id))).join('')||_emptyState(t('vndNone'))}`;
   }else if(view==='feedback')body=_vendorFbBody(srch,pill);
@@ -95137,6 +95159,7 @@ function _catShown(){
   return C.models.filter(m=>(!q||_sxHit([m.brand,m.name,m.slug],q))&&(!C.fc||String(m.category_id)===C.fc||String(m.subtype_id)===C.fc)&&(!C.fp||(C.fp==='pub')===!!m.published));
 }
 function _catCsv(){
+  if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const C=_cat(),L=_catShown();if(!L.length)return;
   const nm=id=>{const c=id&&_catById(id);return c?_catBi(c.name_en,c.name_ar):'';};
   _downloadCsv('catalogue.csv',[[t('catColModel'),t('catColCategory'),t('catColRide'),t('catColPhotos'),t('catColPublished'),t('catColUpdated')],
