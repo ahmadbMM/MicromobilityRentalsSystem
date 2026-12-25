@@ -30,6 +30,10 @@
       --ease:cubic-bezier(.2,.8,.2,1); --dur:.18s;
       --font-body:'Barlow',sans-serif; --font-display:'Barlow Condensed','Barlow',sans-serif; --font-mono:'Chakra Petch','Barlow',sans-serif;
     }
+    /* 1dvh, or 1vh on a browser without the unit (iOS before 15.4, Chrome before 108): "max-height:Xvh;max-height:Xdvh" falls back
+       only while neither line holds a var() - with one, the unknown unit is kept when read and the limit becomes none */
+    :root{--dvh:1vh;}
+    @supports (height:1dvh){:root{--dvh:1dvh;}}
     /* Dark theme - toggled via [data-theme="dark"] on <html> */
     :root[data-theme="dark"]{
       /* Jeddah Corniche Circuit: asphalt page, carbon surfaces, timing-green accent.
@@ -2109,7 +2113,7 @@
     .view-toggle{display:flex;background:var(--s2);border:1px solid rgba(var(--tint-rgb),.08);border-radius:var(--sf-r-xs);overflow:hidden;}
     .view-toggle-btn{background:none;border:none;color:var(--muted);cursor:pointer;padding:6px 11px;font-size:var(--sf-fs-md);transition:background .15s,color .15s,border-color .15s,transform .15s,box-shadow .15s,opacity .15s;}
     .view-toggle-btn.active{background:rgba(var(--green-rgb),.12);color:var(--green);}
-    .confirm-box{background:var(--s2);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--r-tag,6px);padding:24px;width:min(92vw,420px);animation:modalSlideUp .18s ease;max-height:calc(100vh / var(--sf-z,1) - 40px);max-height:calc(100dvh / var(--sf-z,1) - 40px);overflow-y:auto;overscroll-behavior:contain;}
+    .confirm-box{background:var(--s2);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--r-tag,6px);padding:24px;width:min(92vw,420px);animation:modalSlideUp .18s ease;max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);overflow-y:auto;overscroll-behavior:contain;}
 
     /* ── The shared chrome without inline styles (2026-09-28, pass 2 of moving style="..." into
        classes, so the policy can drop style-src 'unsafe-inline'): the markup in the page itself,
@@ -2831,7 +2835,7 @@
       .modal-backdrop{padding:12px;align-items:center;}
       .modal-box{
         padding:20px 16px;border-radius:var(--r-xl);
-        max-height:calc(88dvh / var(--sf-z,1));width:100%;max-width:100%;
+        max-height:calc(88 * var(--dvh) / var(--sf-z,1));width:100%;max-width:100%;
       }
       .modal-title{font-size:var(--fs-17,16px);margin-bottom:4px;}
       .modal-sub{font-size:var(--fs-12,12px);margin-bottom:12px;}
@@ -7734,7 +7738,7 @@ html[dir="rtl"] #checkin-modal .modal-footer{direction:rtl;}
 /* The members-only dialog sits in the middle of the screen with soft corners, on a phone as on a
    desktop — it is a message, not one of the sheets that slide up from the bottom edge. */
 .cm-backdrop{align-items:center;padding:16px;}
-.cm-box{border-radius:var(--r-panel,20px);width:min(92vw,430px);max-width:430px;max-height:calc(86dvh / var(--sf-z,1));overflow-y:auto;margin:0;}
+.cm-box{border-radius:var(--r-panel,20px);width:min(92vw,430px);max-width:430px;max-height:calc(86 * var(--dvh) / var(--sf-z,1));overflow-y:auto;margin:0;}
 
 /* The members-only and turned-down dialogs (#confirm-modal) and a community ride's breakfast spot on
    My Bookings (#tab-myrides), without inline styles (2026-09-28, the move of style="..." into classes,
@@ -16095,7 +16099,7 @@ body.view-staff #tab-sessions .ss-kind-c{display:inline-flex;align-items:center;
 :is(#sto-modal,#sto-pe,#pay-rf,#sto-dlg) .chrome-dh10{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
 :is(#sto-modal,#sto-pe,#pay-rf,#sto-dlg) .chrome-dt{font-size:var(--sf-fs-lg);font-weight:600;overflow-wrap:anywhere;}
 :is(#sto-modal,#sto-pe,#pay-rf,#sto-dlg) .chrome-dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-top:12px;}
-:is(#sto-modal,#sto-pe,#pay-rf,#sto-dlg) .confirm-box{max-height:calc(100vh / var(--sf-z,1) - 40px);max-height:calc(100dvh / var(--sf-z,1) - 40px);display:flex;flex-direction:column;}
+:is(#sto-modal,#sto-pe,#pay-rf,#sto-dlg) .confirm-box{max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);display:flex;flex-direction:column;}
 :is(#sto-modal,#sto-pe,#pay-rf,#sto-dlg) .chrome-dbody{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:12px;}
 body.view-staff.view-staff #sto-pe .confirm-box{width:min(var(--sf-dlg-l),calc(100vw / var(--sf-z,1) - 32px));}
 body.view-staff.view-staff :is(#pay-rf,#sto-dlg) .confirm-box{width:min(var(--sf-dlg-m),calc(100vw / var(--sf-z,1) - 32px));}
@@ -16303,7 +16307,7 @@ html[dir="rtl"] #tab-store .sto-row.sto-st-paid{box-shadow:inset -3px 0 0 var(--
 :is(#tab-store .sps-bar,#sps-dlg) .search-wrap{flex:1 1 240px;max-width:420px;min-width:0;}
 :is(#tab-store .sps-bar,#sps-dlg) .search-wrap .search-input{width:100%;}
 :is(#sps-dlg,#sps-sup,#sps-cam) .chrome-dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-top:12px;}
-:is(#sps-dlg,#sps-sup,#sps-cam) .confirm-box{max-height:calc(100vh / var(--sf-z,1) - 40px);max-height:calc(100dvh / var(--sf-z,1) - 40px);display:flex;flex-direction:column;}
+:is(#sps-dlg,#sps-sup,#sps-cam) .confirm-box{max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);display:flex;flex-direction:column;}
 :is(#sps-dlg,#sps-sup,#sps-cam) .chrome-dbody{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:12px;}
 body.view-staff.view-staff :is(#sps-dlg,#sps-sup,#sps-cam) .confirm-box{width:min(var(--sf-dlg-m),calc(100vw / var(--sf-z,1) - 32px));}
 body.view-staff.view-staff #sps-dlg .confirm-box.sps-wide{width:min(var(--sf-dlg-l),calc(100vw / var(--sf-z,1) - 32px));}
@@ -16382,7 +16386,7 @@ body.view-staff .pay-toggle.pay-held{border-style:dashed;}
 #spc-dlg .chrome-dt{font-size:var(--sf-fs-lg);font-weight:600;overflow-wrap:anywhere;}
 #spc-dlg .chrome-xt{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-xl);line-height:1;padding:0 4px;min-width:44px;min-height:44px;}
 #spc-dlg .chrome-dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-top:12px;}
-#spc-dlg .confirm-box{max-height:calc(100vh / var(--sf-z,1) - 40px);max-height:calc(100dvh / var(--sf-z,1) - 40px);display:flex;flex-direction:column;}
+#spc-dlg .confirm-box{max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);display:flex;flex-direction:column;}
 body.view-staff.view-staff #spc-dlg .confirm-box{width:min(var(--sf-dlg-l),calc(100vw / var(--sf-z,1) - 32px));}
 #spc-dlg .chrome-dbody{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:12px;}
 #spc-dlg .chrome-dbody>*{flex-shrink:0;}
@@ -16474,7 +16478,7 @@ body.view-staff.view-staff #spc-dlg .confirm-box{width:min(var(--sf-dlg-l),calc(
 #mks-pop .chrome-dt{font-size:var(--sf-fs-lg);font-weight:600;overflow-wrap:anywhere;}
 #mks-pop .chrome-xt{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-xl);line-height:1;padding:0 4px;min-width:44px;min-height:44px;}
 #mks-pop .chrome-dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-top:12px;}
-#mks-pop .confirm-box{max-height:calc(100vh / var(--sf-z,1) - 40px);max-height:calc(100dvh / var(--sf-z,1) - 40px);display:flex;flex-direction:column;}
+#mks-pop .confirm-box{max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);display:flex;flex-direction:column;}
 body.view-staff.view-staff #mks-pop .confirm-box{width:min(var(--sf-dlg-l),calc(100vw / var(--sf-z,1) - 32px));}
 #mks-pop .chrome-dbody{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:12px;}
 #mks-pop .chrome-dbody>*{flex-shrink:0;}
@@ -16666,7 +16670,7 @@ html[data-staff-theme="dark"] body.view-staff :is(.ssx-row,#spk-pop .spk-r-sub) 
    body and actions under its own id, these had none, so the close sat as a bare button under the title - and the body
    scrolls inside the screen (Edit ran off the top on a laptop). Then Assign a locker itself: who and which evening, the
    locker it has as a card, the times as cards, the cabinet's doors three across as it stands, one action. ══ */
-:is(#lk-as,#lk-modal,#lk-rent,#lk-hand,#lk-ed,#lk-item,#lk-out) .confirm-box{display:flex;flex-direction:column;max-height:calc(100vh / var(--sf-z,1) - 40px);max-height:calc(100dvh / var(--sf-z,1) - 40px);}
+:is(#lk-as,#lk-modal,#lk-rent,#lk-hand,#lk-ed,#lk-item,#lk-out) .confirm-box{display:flex;flex-direction:column;max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);}
 :is(#lk-as,#lk-modal,#lk-rent,#lk-hand,#lk-ed,#lk-item,#lk-out) .chrome-dh10{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:-6px -10px 12px 0;}
 html[dir="rtl"] :is(#lk-as,#lk-modal,#lk-rent,#lk-hand,#lk-ed,#lk-item,#lk-out) .chrome-dh10{margin:-6px 0 12px -10px;}
 :is(#lk-as,#lk-modal,#lk-rent,#lk-hand,#lk-ed,#lk-item,#lk-out) .chrome-dt{padding-top:8px;font-size:var(--sf-fs-lg);font-weight:600;line-height:1.3;color:var(--text);overflow-wrap:anywhere;}
@@ -17122,7 +17126,7 @@ body.view-staff #tab-ask .ask-tbl th{background:var(--sf-head,var(--s2));color:v
 body.view-staff #tab-ask .ask-tbl tr:last-child td{border-bottom:0;}
 body.view-staff #tab-ask .ask-nw{white-space:nowrap;}
 /* the question pop-up: centred at every width, its body scrolling inside the screen */
-body.view-staff #ask-pop .ask-box{display:flex;flex-direction:column;width:min(var(--sf-dlg-l,640px),calc(100vw / var(--sf-z,1) - 32px));max-width:none;max-height:calc(100vh / var(--sf-z,1) - 40px);max-height:calc(100dvh / var(--sf-z,1) - 40px);}
+body.view-staff #ask-pop .ask-box{display:flex;flex-direction:column;width:min(var(--sf-dlg-l,640px),calc(100vw / var(--sf-z,1) - 32px));max-width:none;max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);}
 body.view-staff #ask-pop .chrome-dh10{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:-6px -10px 12px 0;}
 html[dir="rtl"] body.view-staff #ask-pop .chrome-dh10{margin:-6px 0 12px -10px;}
 body.view-staff #ask-pop .chrome-dt{padding-top:8px;font-size:var(--sf-fs-lg);font-weight:600;line-height:1.3;color:var(--text);overflow-wrap:anywhere;}

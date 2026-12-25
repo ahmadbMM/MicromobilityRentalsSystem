@@ -122,6 +122,38 @@ test.describe('@staff:settings personal customisation', () => {
     await page.click('#tab-settings [data-set-fs="100"]');
   });
 
+  // the review of f7: a max-height with a var() in it is not dropped for an unknown unit, it becomes none, and the vh line before it is lost
+  test('a browser without the dvh unit still keeps a long dialog inside the screen', async ({ page }) => {
+    // an old browser is stood in for by a unit no browser knows, in every rule and in the @supports question
+    let seen = 0;
+    await page.route(/\/(styles|app)\.css(\?|$)/, async (route) => {
+      const res = await route.fetch();
+      const css = await res.text();
+      seen += (css.match(/\ddvh/g) || []).length;
+      await route.fulfill({ response: res, body: css.replace(/(\d)dvh/g, '$1zzh') });
+    });
+    await open(page);
+    expect(seen).toBeGreaterThan(0);
+    for (const w of [1280, 390]) {
+      await page.setViewportSize({ width: w, height: 700 });
+      const out = await page.evaluate(() => {
+        const bad: string[] = [];
+        for (const [id, cls] of [['z-cb', 'confirm-box'], ['lk-ed', 'confirm-box'], ['sto-pe', 'confirm-box'], ['sps-dlg', 'confirm-box'], ['spc-dlg', 'confirm-box'], ['mks-pop', 'confirm-box'],
+          ['ask-pop', 'confirm-box ask-box'], ['z-cm', 'cm-box'], ['z-cmc', 'confirm-box cm-box'], ['z-mb', 'modal-box']]) {
+          const old = document.getElementById(id), m = document.createElement('div'); if (old) old.id = id + '-old'; m.id = id;
+          m.innerHTML = `<div class="modal-backdrop"><div class="${cls}"><div class="chrome-dbody">${'<p>A long line of a long dialog</p>'.repeat(80)}</div></div></div>`;
+          document.body.appendChild(m);
+          m.getAnimations({ subtree: true }).forEach((x) => x.finish());
+          const el = m.querySelector('.modal-backdrop')!.firstElementChild!, r = el.getBoundingClientRect();
+          if (getComputedStyle(el).maxHeight === 'none' || r.top < -0.5 || r.bottom > innerHeight + 0.5) bad.push(`${id} ${getComputedStyle(el).maxHeight} ${Math.round(r.top)}..${Math.round(r.bottom)}`);
+          m.remove(); if (old) old.id = id;
+        }
+        return bad;
+      });
+      expect(out, `${w}`).toEqual([]);
+    }
+  });
+
   test('compact density packs tables on a laptop and leaves a phone\'s targets alone', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page);
