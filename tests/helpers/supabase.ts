@@ -127,6 +127,9 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
   // The rider parts (rider-parts/, the one-off events' steps and skins) the same way; tests/rider-parts.spec.ts
   // covers the way they arrive on a real phone (the first time an event's flow or ticket is drawn).
   await page.addInitScript(() => { const w = window as unknown as { __riderPartsNow?: boolean }; if (w.__riderPartsNow === undefined) w.__riderPartsNow = true; });
+  // On a window from 1024 px Bookings is two panes, every booking a row of the list beside the open ticket. The specs of a ticket or
+  // of the page's rows look at the one column a phone draws, on both projects; tests/xp25-wide.spec.ts turns the two panes on.
+  await page.addInitScript(() => { const w = window as unknown as { __mrOne?: boolean }; if (w.__mrOne === undefined) w.__mrOne = true; });
   // The forced post-ride rating page covers everything for a rider with an unrated finished ride from
   // RATE_FROM (2026-10-03) on, and fixtures dated relative to today cross that day one by one (cust-fit and
   // the badges specs went red on 2026-10-06). Off here; the specs about it call rateGateOn.

@@ -10116,6 +10116,7 @@ const SEC_FOLD_SEG={custombikes:'custom-bikes',merch:'merch',safety:'safety'};
 const CUST_PATHS={register:'reserve',myrides:'my-bookings',account:'account',members:'members',rsec:'results'}; // rsec: the Results section (2026-12-08), /results and /results/leaderboards
 // The account page's three parts (the owner, 2026-11-09): Account at /account, then /account/stats and /account/badges.
 const ACC_VIEWS=['account','stats','badges'];
+const MR_SEG=/^[a-z0-9-]+(\/[ds])?$/; // /my-bookings/<date>: the ticket open beside the list on a computer (S._mrSub, _mr2Seg); a Victory Lap booking adds its kind
 // The Account part is a menu whose rows open small pages (the user, 2026-11-10), each at /account/<page>.
 const ACC_PAGES=['personal','contact','residence','emergency','riding','sport','cake','about','wallet','invite','ambassador','volunteer','purchases','company','notifications','updates','help','testimonial','safety','results','delete'];
 // A signed-out visitor's two pages: Sign in at /, Create account at /signup (the owner, 2026-09-28),
@@ -10208,7 +10209,7 @@ function _setSub(tab,seg){
 }
 function _pathFor(st){
   if(st.view==='staff'){const b=PPL_DESK_SEG[st.stab]?'people/'+PPL_DESK_SEG[st.stab]:_own(SEC_FOLD,st.stab)?STAFF_PATHS[SEC_FOLD[st.stab]]+'/'+SEC_FOLD_SEG[st.stab]:STAFF_PATHS[st.stab]||'bookings';return'/'+b+(st.sub?'/'+st.sub:'');}
-  if(st.view==='customer')return'/'+(CUST_PATHS[st.ctab]||'reserve')+((st.ctab==='account'||st.ctab==='rsec')&&st.sub?'/'+st.sub:'');
+  if(st.view==='customer')return'/'+(CUST_PATHS[st.ctab]||'reserve')+((st.ctab==='account'||st.ctab==='rsec'||(st.ctab==='myrides'&&MR_SEG.test(st.sub)))&&st.sub?'/'+st.sub:'');
   return st.auth==='signup'?'/'+SIGNUP_PATH:'/';
 }
 // What an address names: {root:true} for /, null for an address that is not one of the app's, else
@@ -10222,6 +10223,7 @@ function _parsePath(pathname){
   if(segs[0]===SURVEY_PATH)return segs.length===1?{root:true,survey:true}:segs.length===2&&/^[0-9]{1,12}$/.test(segs[1])?{root:true,survey:segs[1]}:null; // a survey, over the start page (SURVEY_PATH, 2026-12-08)
   const ctab=Object.keys(CUST_PATHS).find(k=>CUST_PATHS[k]===segs[0]);
   if(ctab==='rsec')return segs.length===1?{view:'customer',ctab}:segs.length===2&&segs[1]==='leaderboards'?{view:'customer',ctab,sub:'leaderboards'}:null;
+  if(ctab==='myrides'&&segs.length>1){const sub=segs.slice(1).join('/');return MR_SEG.test(sub)?{view:'customer',ctab,sub}:null;}
   if(ctab)return segs.length===1?{view:'customer',ctab}:ctab==='account'&&segs.length===2&&segs[1]!=='account'&&(ACC_VIEWS.includes(segs[1])||ACC_PAGES.includes(segs[1]))?{view:'customer',ctab,sub:segs[1]}:null;
   if(segs[0]==='website'&&segs[1]==='bikes')return segs.length<=3?{view:'staff',stab:'catalog',sub:segs[2]||''}:null;
   // /community and /customers were two sections until People (2026-11-06); their addresses open the same pages there.
@@ -10270,7 +10272,7 @@ function _openSessionParam(sid){
     else _pushNav(); // a ride that does not exist: the address reads as it would without it
   }catch(e){}
 }
-function _navState(){return {view:S.view,ctab:S.custTab,stab:S.staffTab,sub:S.view==='staff'?_subOf(S.staffTab):S.view==='customer'&&S.custTab==='account'?_accSub():S.view==='customer'&&S.custTab==='rsec'&&S._rsecPart==='board'?'leaderboards':'',ev:S.selEvent,step:S.regStep,auth:S.view==='landing'&&!S.loggedIn&&S.authMode==='signup'?'signup':''};}
+function _navState(){return {view:S.view,ctab:S.custTab,stab:S.staffTab,sub:S.view==='staff'?_subOf(S.staffTab):S.view==='customer'&&S.custTab==='account'?_accSub():S.view==='customer'&&S.custTab==='rsec'&&S._rsecPart==='board'?'leaderboards':S.view==='customer'&&S.custTab==='myrides'&&_MR2.matches?S._mrSub||'':'',ev:S.selEvent,step:S.regStep,auth:S.view==='landing'&&!S.loggedIn&&S.authMode==='signup'?'signup':''};}
 function _saveNav(){try{sessionStorage.setItem('cq_nav',JSON.stringify(_navState()));}catch(e){}}
 function _loadNav(){try{const r=sessionStorage.getItem('cq_nav');return r?JSON.parse(r):null;}catch(e){return null;}}
 function _pushNav(){
@@ -10306,7 +10308,7 @@ function _applyNav(st){
       if(cur&&cur!==to&&_accPgDirty(cur)){_navRestoring=false;_pushNav();_accAskDiscard(()=>{try{history.back();}catch(_){}});return;}
       _accFromNav(st.sub||'');
     }
-    else{if(st.ctab==='account')_accSubSet(st.sub||'');if(st.ctab==='rsec')S._rsecPart=st.sub==='leaderboards'?'board':'races';goCustomer(st.ctab||'register');}
+    else{if(st.ctab==='account')_accSubSet(st.sub||'');if(st.ctab==='myrides')S._mrSub=st.sub||'';if(st.ctab==='rsec')S._rsecPart=st.sub==='leaderboards'?'board':'races';goCustomer(st.ctab||'register');}
   }
   else{
     // Back and Forward between Sign in and Create account (a signed-out visitor's two pages).
@@ -19629,7 +19631,7 @@ async function _openEventLink(){
   const _tp=String(tab||'').split('/');tab=_tp[0]; // 'account/badges': the part a parked /account/badges names
   if((tab==='myrides'||tab==='account'||tab==='members'||tab==='rsec')&&S.dataLoaded&&S.view==='landing'&&(S.loggedIn||getSession())){
     try{sessionStorage.removeItem(_TABLINK_KEY);}catch(e){}
-    setCustTab(tab,tab==='rsec'?(_tp[1]==='leaderboards'?'board':'races'):_tp[1]); // 'rsec/leaderboards': /leaderboard or /results/leaderboards
+    setCustTab(tab,tab==='rsec'?(_tp[1]==='leaderboards'?'board':'races'):_tp.slice(1).join('/')); // 'rsec/leaderboards': /leaderboard or /results/leaderboards
     return;
   }
   let dl=null;try{dl=JSON.parse(sessionStorage.getItem(_EVLINK_KEY)||'null');}catch(e){}
@@ -20991,28 +20993,28 @@ function _todayCardHtml(cust){
 const TK_GROW=true;
 function _tkGo(sid){
   if(TK_GROW&&S._lkOn&&typeof document.startViewTransition==='function'&&!document.documentElement.classList.contains('lite')&&_sb()!=='auto')_tkGrow(sid);
-  else setCustTab('myrides');
+  else setCustTab('myrides',_mr2On()?sid:'');
 }
 // The page changes at once under it (html.tk-grow: the root is not part of the movement); a touch anywhere, or Back, ends it
 // there and then. The ticket it grows into, or nothing when a page that must be answered came first or it is not on screen.
 function _tkGrowTo(sid,c){
   if(S.view!=='customer'||S.custTab!=='myrides'||document.body.classList.contains('fix-open')||_visibleModals().length)return null;
-  const i=_myRideGroups(c).current.findIndex(g=>g[0].sessionId===sid),g=document.querySelector('#tab-myrides .myrides-grid'),el=i<0||!g?null:g.querySelectorAll(':scope>.ticket-card')[i];
+  const i=_myRideGroups(c).current.findIndex(g=>g[0].sessionId===sid),g=document.querySelector('#tab-myrides .myrides-grid'),el=_mr2On()?document.querySelector('.mr2-pane>.ticket-card'):i<0||!g?null:g.querySelectorAll(':scope>.ticket-card')[i];
   if(!el||el.classList.contains('mr-up'))return null;
   const r=el.getBoundingClientRect();return r.top<innerHeight-120&&r.bottom>120?el:null;
 }
 function _tkGrow(sid){
   const card=document.querySelector('#land-events .land-today'),c=S.loggedIn||getSession(),h=document.documentElement;
-  if(!card||!c||S._tkGr||_pendingWaiver()||_pendingRatingId()){setCustTab('myrides');return;}
+  if(!card||!c||S._tkGr||_pendingWaiver()||_pendingRatingId()){setCustTab('myrides',_mr2On()?sid:'');return;}
   let tr=null,el=null;S._tkGr=1;
   const skip=()=>{try{if(tr)tr.skipTransition();}catch(_){}};
   // The browser takes no touch on a bar it has a picture of: a tap that went past it is handed to the button under the finger.
   const tap=()=>{skip();const f=x=>{if(!x.isTrusted||(x.target.closest&&x.target.closest('button,a,input,select,label,summary')))return;const u=document.elementFromPoint(x.clientX,x.clientY),b=u&&u.closest('button,a');if(b)b.click();};
     window.addEventListener('click',f,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',f,true),700);};
   const off=()=>{S._tkGr=0;h.classList.remove('tk-grow');[card,el].forEach(x=>{if(x)x.classList.remove('tk-grow-el');});window.removeEventListener('popstate',skip,true);window.removeEventListener('pointerdown',tap,true);};
-  const go=()=>{card.classList.remove('tk-grow-el');if(S.view!=='landing'){skip();return;}setCustTab('myrides');el=_tkGrowTo(sid,c);if(el)el.classList.add('tk-grow-el');else skip();}; // already elsewhere (a second tap): left there
+  const go=()=>{card.classList.remove('tk-grow-el');if(S.view!=='landing'){skip();return;}setCustTab('myrides',_mr2On()?sid:'');el=_tkGrowTo(sid,c);if(el)el.classList.add('tk-grow-el');else skip();}; // already elsewhere (a second tap): left there
   h.classList.add('tk-grow');card.classList.add('tk-grow-el');
-  if(getComputedStyle(card).viewTransitionName!=='mm-tk'){off();setCustTab('myrides');return;} // its stylesheet did not come: the browser's own fade of the whole page would hold the taps
+  if(getComputedStyle(card).viewTransitionName!=='mm-tk'){off();setCustTab('myrides',_mr2On()?sid:'');return;} // its stylesheet did not come: the browser's own fade of the whole page would hold the taps
   try{tr=document.startViewTransition(go);}catch(_){off();setCustTab('myrides');return;}
   window.addEventListener('popstate',skip,true);window.addEventListener('pointerdown',tap,true);
   tr.ready.catch(()=>{});tr.updateCallbackDone.catch(e=>{try{_logError('ticket movement: '+((e&&e.message)||e),'tkgrow');}catch(_){}});
@@ -21654,6 +21656,7 @@ function setCustTab(tab,part){if(tab!==S.custTab)_errNoteOff(); // another page:
   S.custTab=tab;try{document.title=_pageTitle();}catch(e){}
   if(tab==='members')_hubDotOff(); // the dot goes as the tab opens (R4); the tab's read clears it on the server
   if(tab==='account'){_accSubSet(part||'');S._accFromMenu=false;} // the tab bar opens Account's menu; a link names its part or page
+  if(tab==='myrides')S._mrSub=part||''; // the booking to open; none: the next one
   if(tab==='rsec'&&(part==='races'||part==='board'))S._rsecPart=part;else if(tab==='rsec'&&_rslDot())S._rsecPart='races'; // the dot is for a post
   // Results › Races or › Leaderboards (2026-12-08); the bar keeps the part last open
   try{sessionStorage.setItem('cq_nav_ctab',tab);}catch(e){}
@@ -29984,7 +29987,7 @@ function _sfyBtn(g){
 }
 // The answer arrived (or a send changed it): the past stack is drawn again when its buttons would read differently.
 function _sfyCards(){
-  const c=S.loggedIn,h=document.getElementById('mr-past');if(!c||!h||S.custTab!=='myrides')return;
+  const c=S.loggedIn,h=document.getElementById('tab-myrides');if(!c||!h||S.custTab!=='myrides')return;
   if(!(S._sfyM&&S._sfyM.d))return; // nothing read: the buttons drawn from the booking's own dates stay as they are
   const sig=JSON.stringify([S._sfyM.d.items,S._sfyM.d.entries]);if(sig===S._sfySig)return;S._sfySig=sig;
   // only the buttons whose words change are written again, never the stack: a pass someone is tapping or reading stays put
@@ -30065,7 +30068,7 @@ function _rslBtn(sid){
   return`<button type="button" class="btn-sm btn-secondary cu-f1 rsl-btn" data-on-click="${_on("_rslOpen",String(id),'ride')}">${_cuIc('flag')} ${esc(t('rslSee'))}</button>`;
 }
 function _rslSlots(){
-  document.querySelectorAll('#mr-past .rsl-slot[data-rsl-s]').forEach(el=>{const h=_rslBtn(el.dataset.rslS);if(el.innerHTML!==h)el.innerHTML=h;});
+  document.querySelectorAll('#tab-myrides .rsl-slot[data-rsl-s]').forEach(el=>{const h=_rslBtn(el.dataset.rslS);if(el.innerHTML!==h)el.innerHTML=h;});
   document.querySelectorAll('.hub-rsl-slot').forEach(el=>{const h=_rslHubInner();if(el.innerHTML!==h)el.innerHTML=h;});
 }
 // The Community tab's card: the newest post, See results and All results.
@@ -32734,8 +32737,8 @@ const MR_DAY_W={today:'mrToday',tomorrow:'mrTomorrow',week:'mrHdWeek',later:'mrH
 // The next booking, and every one on today, is a whole ticket; each later one is a two-line row that opens in place
 // into its whole ticket (one at a time), as a past pass comes out of the stack (#15; the owner, 2026-12-09, Q1).
 // window.__mrAllWhole: the specs that look at every theme's whole ticket side by side draw them all whole.
-function _mrWhole(g,i){return i===0||_mrDayKey(g)==='today'||!!window.__mrAllWhole;}
-function _upOpenKey(cust){const o=S._upOpen;return o&&cust&&o.cid===cust.id?o.k:'';}
+function _mrWhole(g,i){return !_mr2On()&&(i===0||_mrDayKey(g)==='today'||!!window.__mrAllWhole);}
+function _upOpenKey(cust){const o=S._upOpen;return o&&cust&&o.cid===cust.id&&!_mr2On()?o.k:'';}
 function _mrUpItem(g,i,cust){
   const k=_wlKey(g[0]);
   if(_mrWhole(g,i))return renderBookingTicket(g,{actions:true});
@@ -32781,6 +32784,7 @@ function _mrUpRow(g){
 }
 // A row opened (or its ticket put back): only those two are drawn again, so today's ticket line and clock run on.
 function _upToggle(k,quiet){
+  if(_mr2On())return _mr2Pick(k,quiet);
   const cust=S.loggedIn;if(!cust)return;
   const was=document.getElementById('up-'+k);if(!was)return;
   const prev=_upOpenKey(cust),opening=!was.classList.contains('wl-open');
@@ -32842,6 +32846,7 @@ function _tbTodaySync(){
   b.hidden=!(S.view==='customer'||S.view==='landing'||!S.view)||!_todayHeld(S.loggedIn||getSession());
 }
 function _goTodayTk(){
+  S._mrSub='';
   goCustomer('myrides');
   const go=()=>{
     const host=document.getElementById('tab-myrides');if(!host)return false;
@@ -32891,6 +32896,7 @@ async function _cxBack(ids,el){
 // its top puts it back. A ride finished today is out by itself: its stages and its time on the bike.
 function _wlKey(e){return e.sessionId+(_vlOf(e)?'|'+_vlCat(e):'');}
 function _wlOpenFor(cust,groups){
+  if(_mr2On())return'';
   const o=S._wlOpen;
   if(o&&o.cid===cust.id)return o.sid;
   const td=todayStr(),g=groups.find(x=>String(x[0].sessionDate||x[0].sessionId||'').slice(0,10)===td);
@@ -32910,6 +32916,7 @@ function _wlStackHtml(groups,cust){
 }
 // Only the stack is drawn again: a repaint of the page would start today's ticket line over.
 function _wlToggle(k){
+  if(_mr2On())return _mr2Pick(k);
   const cust=S.loggedIn,host=document.getElementById('mr-past');
   if(!cust||!host)return;
   const was=document.getElementById('wl-'+k);
@@ -46384,7 +46391,7 @@ function renderMyRides(){
   if(!cust){document.getElementById('tab-myrides').innerHTML='';return;}
   // Before the first load lands: ticket-shaped placeholders that show only after 300ms, not "nothing booked".
   setTimeout(_wtLook,0);
-  if(!S.dataLoaded){document.getElementById('tab-myrides').innerHTML=`<h1 class="page-title">${t('myRidesTitle')}</h1>${_skelHtml(2,'lq-skel-tk')}`;return;}
+  if(!S.dataLoaded||_mr2On()===undefined){document.getElementById('tab-myrides').innerHTML=`<h1 class="page-title">${t('myRidesTitle')}</h1>${_skelHtml(2,'lq-skel-tk')}`;return;}
   const allEntries=getQueue().filter(e=>e.customerId===cust.id);
   // The bookings could not be read and none is in hand: said, with Retry, as Reserve says it of the rides; never "no bookings".
   if(S._qErr&&!allEntries.length){document.getElementById('tab-myrides').innerHTML=`<h1 class="page-title">${t('myRidesTitle')}</h1>${_loadErr(t('errConnection'),_on("_sessRetry"))}`;return;}
@@ -46426,7 +46433,7 @@ function renderMyRides(){
   // The lockers come after the bookings ahead (2026-11-10): tonight's ticket is the first code on the page, the one
   // the scanner takes (_myRideGroups), and a locker card above it put its own code first.
   const lkHtml=_lkOwnHtml();
-  document.getElementById('tab-myrides').innerHTML=`
+  const page=`
     ${title}
     ${_mrJumpHtml({up:currentGroups.length,cx:cxGroups.length,lk:_lkOwnRows().length,past:pastGroups.length})}
     <div class="analytics-section-title cu-mt24" id="mr-h-up">${t('myCurrentRides')}${currentGroups.length?`<span class="mr-n">${currentGroups.length}</span>`:''}</div>
@@ -46434,12 +46441,104 @@ function renderMyRides(){
     ${lkHtml}
     <div class="analytics-section-title cu-mt30" id="mr-h-past">${t(_anyNc?'myPastAny':'myPastRides')}${pastGroups.length?`<span class="mr-n">${pastGroups.length}</span>`:''}</div>
     ${pastCards}`;
+  if(_mr2On())_mr2Draw(page,currentGroups,pastGroups);
+  else{document.getElementById('tab-myrides').innerHTML=page;if(S._mrSub&&S.custTab==='myrides'&&!_MR2.matches)_mr2Phone();}
   _lqNightWatch();_tbTodaySync();
   _sfyCheck(cust,pastGroups); // safety feedback's buttons on the past bookings (2026-11-21)
   try{_forceRatingPrompt();}catch(e){} // force the rating the moment a ride is marked completed (realtime fires this)
   _wakeSync(); // today's code on screen keeps the phone awake (_wakeWant)
 }
 
+// ── Bookings on a computer (2026-12-25): from 1024 px wide the tabs stand in the top bar, and Bookings is the list with the
+// open ticket beside it. Everything under that width is the phone's page, untouched. The drawing is the rider part 'wide'; here is
+// only what decides. _mr2On: 1 two panes; 0 the phone's page (a narrower screen, or the part could not come); undefined: on its way.
+const _MR2=matchMedia('(min-width:1024px)');
+function _mr2On(){
+  if(!_MR2.matches||window.__mrOne||window.__mrAllWhole)return 0; // __mrOne: the specs of the page and the ticket as a phone draws them, on a wide window
+  if(_rpGot['wide.js'])return 1;
+  if(Date.now()-(S._mr2At||0)>3e4){S._mr2At=Date.now();_loadRiderPart('wide').catch(()=>{S._mr2No=1;}).then(()=>{if(S.view==='customer')renderMyRides();});}
+  return S._mr2No?0:undefined;
+}
+function _mr2Bar(){
+  const n=document.getElementById('customer-tab-nav'),b=document.getElementById('topbar'),a=document.activeElement;if(!n||!b)return;
+  if(_MR2.matches)b.insertBefore(n,b.lastElementChild);else document.querySelector('main').prepend(n);
+  if(n.contains(a))a.focus({preventScroll:true});
+}
+_mr2Bar();setTimeout(()=>{if(!_isStaffHost())_mr2On();},0);
+try{_MR2.addEventListener('change',()=>{_mr2Bar();if(S.view==='customer')_mr2Turn();});}catch(_){} // a tablet turned, a window made wider
+// ── The rider part wide ──
+// A booking's name in the address: its session, and for the Victory Lap its Singles or Doubles.
+function _mr2Seg(g){return _wlKey(g[0]).toLowerCase().replace('|','/');}
+function _mr2Is(g,s){const x=_mr2Seg(g);return x===s||x.startsWith(s+'/');}
+// Which ticket is open: the one the address names; the same booking after a move to another night; else the next one; with
+// nothing ahead, the latest ride done. A name that is no longer there leaves the address once the server has answered.
+function _mr2Find(cur,past){
+  const all=cur.concat(past),s=S._mrSub,was=S._mr2Ids;
+  let g=s&&all.find(x=>_mr2Is(x,s));
+  if(s&&!g&&!S._cacheOnly&&!S._qErr){
+    g=was&&was.s===s&&all.find(x=>x.some(e=>was.ids.includes(e.id)));
+    S._mrSub=g?_mr2Seg(g):'';_mr2Addr();
+  }
+  g=g||all[0];
+  S._mr2Ids=g&&S._mrSub?{s:S._mrSub,ids:g.map(e=>e.id)}:null;
+  return g;
+}
+// The address follows without a step in Back, and only while the entry in hand is Bookings' own.
+function _mr2Addr(){
+  const h=history.state;if(S.view!=='customer'||S.custTab!=='myrides'||!h||h.view!=='customer'||h.ctab!=='myrides')return;
+  try{const st=_navState();history.replaceState(st,'',_navUrl(st));}catch(_){}
+  _saveNav();
+}
+// The list is the page a phone draws, every booking a row; the ticket beside it is the phone's own block, once on the page.
+function _mr2Draw(html,cur,past){
+  const tab=document.getElementById('tab-myrides'),g=_mr2Find(cur,past);
+  if(!g){tab.innerHTML=html;return;} // cancelled bookings alone, or a locker: no ticket to open, one column
+  let L=tab.querySelector('.mr2-list');
+  if(!L){tab.innerHTML='<div class="mr2"><div class="mr2-list"></div><div class="mr2-pane" id="mr2-tk" tabindex="-1"></div></div>';L=tab.querySelector('.mr2-list');}
+  const a=document.activeElement,w=a&&L.contains(a)&&a.closest('.wl-card'),id=w&&w.id;
+  L.innerHTML=html;
+  L.querySelectorAll('.mr-up-strip,.wl-strip').forEach(b=>{b.removeAttribute('aria-expanded');b.setAttribute('aria-controls','mr2-tk');});
+  const b=id&&document.getElementById(id);if(b)b.querySelector('button').focus({preventScroll:true}); // the row that had the focus keeps it
+  _mr2Tk(g,cur.includes(g));
+}
+function _mr2Tk(g,up){
+  const tab=document.getElementById('tab-myrides'),L=tab.querySelector('.mr2-list');
+  const k=_wlKey(g[0]),P=tab.querySelector('.mr2-pane'),top=P.dataset.k===k?P.scrollTop:0;
+  L.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'));
+  const row=document.getElementById((up?'up-':'wl-')+k);if(row)row.querySelector('button').setAttribute('aria-current','true');
+  P.innerHTML=renderBookingTicket(g,up?{actions:true}:{bookAgain:true});P.dataset.k=k;P.scrollTop=top;
+}
+// A row tapped: its ticket, its address, a step in Back; the list is not drawn again. The focus stays on the row
+// and the ticket's own label is said; the row tapped again takes the focus into the ticket. quiet: a link's call (_stcSeek).
+function _mr2Pick(k,quiet){
+  const P=document.querySelector('#tab-myrides .mr2-pane'),u=S.loggedIn;if(!P||!u)return;
+  if(P.dataset.k===k){if(!quiet)P.focus({preventScroll:true});}
+  else{
+    S._mrSub=k.toLowerCase().replace('|','/');
+    const G=_myRideGroups(u),g=_mr2Find(G.current,G.past);if(!g)return renderMyRides();
+    _mr2Tk(g,G.current.includes(g));_pushNav();_sfyCheck(u,G.past);_wakeSync();
+    const c=P.firstElementChild;if(c&&!quiet)_srSay(c.getAttribute('aria-label'));
+  }
+  const r=P.getBoundingClientRect(),bar=document.getElementById('topbar').offsetHeight;
+  if(r.top<bar||r.top>innerHeight*.6)P.scrollIntoView({block:'start',behavior:_sb()});
+}
+// The width crossed 1024 px: the ticket that was open stays the open one. Narrower, _mr2Phone opens it in its place in the list.
+function _mr2Turn(){
+  const c=S.loggedIn,o=S._upOpen;
+  if(c&&_MR2.matches&&o&&o.cid===c.id&&o.k){S._mrSub=o.k.toLowerCase().replace('|','/');S._upOpen=null;}
+  renderMyRides();_mr2Addr();
+}
+// An address that names a booking, on a phone (a link sent from a computer, or a window made narrow): its row opens in place.
+function _mr2Phone(){
+  const c=S.loggedIn,s=S._mrSub;if(!c||!s||_MR2.matches||S._cacheOnly||S._qErr)return;
+  S._mrSub='';
+  const G=_myRideGroups(c),i=G.current.findIndex(x=>_mr2Is(x,s)),p=i<0&&G.past.find(x=>_mr2Is(x,s));
+  if(p){S._wlOpen={cid:c.id,sid:_wlKey(p[0])};renderMyRides();}
+  else if(i>0&&!_mrWhole(G.current[i],i)&&_upOpenKey(c)!==_wlKey(G.current[i][0]))_upToggle(_wlKey(G.current[i][0]),true);
+  _mr2Addr();
+  const el=p?document.getElementById('wl-'+_wlKey(p[0])):i>0?document.querySelectorAll('#tab-myrides .myrides-grid>.ticket-card')[i]:null;
+  if(el)el.scrollIntoView({block:'start',behavior:'auto'});
+}
 
 function renderAccount(){
   const cust=S.loggedIn||getSession();

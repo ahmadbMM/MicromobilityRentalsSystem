@@ -884,6 +884,7 @@ export const RIDER_PARTS = {
   arrive: { html: [], run: ['_harRow'], skin: ['har-list', 'har-pop'] }, // not an event: Help when I arrive on Account > Riding, its ticks and the yes (2026-12-25)
   mates: { html: [], run: ['_rktOpen', '_rktPlan'], skin: ['mt-pop'] }, // not an event: a rider's own ticket link and the plan for the group (2026-12-27)
   appfix: { html: [], run: ['_afxOpen'], skin: [] }, // not an event: an applicant's changes (/?appfix=, /?learnfix=), a page only a personal link opens (2026-12-25, 4 KB gzipped off every rider's page)
+  wide: { html: [], run: ['_mr2Draw', '_mr2Pick', '_mr2Turn', '_mr2Phone'], skin: [] }, // not an event: Bookings on a computer, the list and the open ticket side by side (2026-12-25); _mr2On asks for it
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };
 /** The stand-ins and the loader the customer's core carries (splitSections' opts.loader). */
