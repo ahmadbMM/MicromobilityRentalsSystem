@@ -496,7 +496,8 @@ function _hubPlace(s) {
   const lbl = nm || ll || held || (dep.meets && dep.meets(s)) ? w.meet : w.where;
   let name = nm || (held || !dep.venue ? '' : String(dep.venue(s) || ''));
   if (name === lbl) name = ''; // the ticket's stand-in name says no more than the label
-  const map = ll
+  const rich = !!(dep.rich && dep.rich(s)); // a place with a photo, a parking pin, a note or ticks: the ticket's pop-up
+  const map = ll && !rich
     ? `<a class="btn-secondary hub-map" href="${esc('https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng)}" target="_blank" rel="noopener" aria-label="${esc(w.map + (w.newTab || ''))}">${_cuIc('pin', 16)} ${esc(w.map)}</a>`
     : held || !dep.dir ? '' : _hubMapBtn(dep.dir(s));
   return `<div class="hub-place"><span class="hub-f"><span class="hub-fk">${esc(lbl)}</span>${name ? `<strong class="hub-fv"><bdi>${esc(name)}</bdi></strong>` : ''}</span>${map}</div>`;

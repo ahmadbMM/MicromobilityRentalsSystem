@@ -11095,6 +11095,17 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .type-badge{b
 /* the choice of maps on an iPhone (_dirPick): two whole-width buttons in the centred dialog */
 body:not(.view-staff) .dir-pick-acts{display:grid;gap:10px;padding:4px 20px 20px;}
 body:not(.view-staff) .dir-pick-acts a{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:var(--fs-15);font-weight:600;text-decoration:none;}
+/* The place behind Directions and Map (cards 28 and 60): the photo, its name and note, what is there, the ways on */
+body:not(.view-staff) .pl-pop{position:relative;width:min(420px,calc(100vw - 32px));max-height:calc(100 * var(--dvh,1vh) - 40px);padding:0;overflow:hidden auto;text-align:start;}
+body:not(.view-staff) .pl-pop .pl-ph{aspect-ratio:3/2;max-height:46vh;width:100%;background:var(--card-3);}
+body:not(.view-staff) .pl-pop .pl-ph img{display:block;width:100%;height:100%;object-fit:cover;}
+body:not(.view-staff) .pl-pop .pl-b{display:grid;gap:12px;padding:20px;}
+body:not(.view-staff) .pl-pop:not(.has-ph) .pl-t{padding-inline-end:36px;}
+body:not(.view-staff) .pl-pop .pl-note{margin:-4px 0 0;font-size:var(--fs-15);line-height:1.45;color:var(--ink-2,var(--ink));overflow-wrap:anywhere;}
+body:not(.view-staff) .pl-pop .pl-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;}
+body:not(.view-staff) .pl-pop .pl-acts>*{flex:1 1 130px;min-width:0;min-height:48px;margin:0;gap:8px;padding-inline:12px;font-size:var(--fs-15);font-weight:600;text-decoration:none;}
+body:not(.view-staff) .pl-pop .pl-acts>.btn-primary{flex-basis:100%;}
+body:not(.view-staff) .pl-pop .pl-acts svg{flex:none;}
 /* a cancelled booking: one quiet row, dashed like a place not held, who cancelled it in a chip */
 body:not(.view-staff) #tab-myrides .mr-cx-list{display:flex;flex-direction:column;gap:8px;}
 body:not(.view-staff) #tab-myrides .myrides-grid>.empty-state+.mr-cx-list{margin-top:4px;}
@@ -11458,6 +11469,33 @@ body:not(.view-staff) .tk-dnt{display:flex;flex-direction:column;gap:2px;margin:
 .op-chip .op-chip-ph{width:20px;height:20px;border-radius:50%;object-fit:cover;display:block;flex:none;}
 #nt-panel .nt-row .nt-txt{flex:1;min-width:0;}
 #nt-panel .nt-row .nt-ago{flex:none;color:var(--muted);font-size:var(--staff-fs-sm,12px);white-space:nowrap;margin-top:1px;}
+
+/* ── Places (Settings, cards 28 and 60, 2026-12-27): the list and one place's form ── */
+#tab-settings .pl-set{display:grid;gap:14px;justify-items:start;}
+#tab-settings .pl-set>.btn-primary{min-height:44px;}
+#tab-settings .pl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px;width:100%;}
+#tab-settings .pl-row{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;border:1px solid var(--sf-line,var(--border));border-radius:var(--sf-r-card,12px);background:var(--sf-card,var(--s1));color:var(--text);font:inherit;text-align:start;cursor:pointer;}
+#tab-settings .pl-row:hover{border-color:var(--green);}
+#tab-settings .pl-row-ph{flex:none;display:grid;place-items:center;width:84px;height:56px;border-radius:var(--sf-r-ctl);overflow:hidden;background:var(--s3);color:var(--muted);}
+#tab-settings .pl-row-ph img{width:100%;height:100%;object-fit:cover;}
+#tab-settings .pl-row-t{display:grid;gap:3px;min-width:0;}
+#tab-settings .pl-row-t strong{font-size:var(--sf-fs-md);overflow-wrap:anywhere;}
+#tab-settings .pl-row-t small{font-size:var(--sf-fs-sm,12px);line-height:1.4;color:var(--muted);}
+body.view-staff .modal-box.pl-ed{max-width:680px;max-height:calc(100 * var(--dvh,1vh) / var(--sf-z,1) - 40px);overflow-y:auto;}
+body.view-staff .pl-ed .form-group{margin:0 0 14px;min-width:0;}
+body.view-staff .pl-ed .pl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));column-gap:14px;align-items:start;}
+body.view-staff .pl-ed :is(input[type="text"],textarea){width:100%;box-sizing:border-box;}
+body.view-staff .pl-ed textarea{resize:vertical;min-height:56px;}
+body.view-staff .pl-ed .set-hint{font-size:var(--sf-fs-xs);color:var(--muted);margin-top:4px;overflow-wrap:anywhere;}
+body.view-staff .pl-ed .pl-lbl{font-size:var(--sf-fs-sm);font-weight:600;color:var(--text);margin-bottom:6px;padding:0;}
+body.view-staff .pl-ed .pl-ph-fld{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+body.view-staff .pl-ed .pl-ph-fld img{width:120px;height:80px;object-fit:cover;border-radius:var(--sf-r-ctl);border:1px solid var(--border);}
+body.view-staff .pl-ed .pl-kinds{border:0;margin:0 0 6px;padding:0;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:2px 14px;}
+body.view-staff .pl-ed .pl-kinds label{display:flex;align-items:center;gap:8px;min-height:40px;margin:0;font-size:var(--sf-fs-md);font-weight:500;letter-spacing:0;text-transform:none;color:var(--text);cursor:pointer;}
+body.view-staff .pl-ed .pl-kinds small{color:var(--muted);font-size:var(--sf-fs-sm);}
+body.view-staff .pl-ed .pl-kinds input{-webkit-appearance:checkbox;appearance:checkbox;width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--green);}
+body.view-staff .pl-ed .ca-actions>button{min-height:44px;}
+body.view-staff .pl-ed .pl-del{margin-inline-start:auto;}
 
 /* ── Message templates (Settings, admins, 2026-10-02) ── */
 #tab-settings .set-wide{grid-column:1/-1;}
@@ -12053,6 +12091,14 @@ body .sess-about:focus-visible{outline:2px solid currentColor;outline-offset:3px
 .ev-info .ev-info-facts dt{font-weight:700;color:var(--muted);}
 .ev-info .ev-info-facts dd{margin:0;overflow-wrap:anywhere;}
 .ev-info .ev-info-facts a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;}
+/* Map, where the place has more to show than its pin (cards 28 and 60): the link's look, a 44px touch area around it */
+body:not(.view-staff) .ev-info .ev-info-map{position:relative;padding:0;border:0;min-height:0;background:none;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
+body:not(.view-staff) .ev-info .ev-info-map::after{content:'';position:absolute;inset:-12px -14px;}
+/* What is there: a drawn mark and its word */
+body:not(.view-staff) .pl-ticks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none;font-size:var(--fs-14,14px);line-height:1.35;}
+body:not(.view-staff) .pl-ticks li{display:inline-flex;align-items:center;gap:6px;}
+body:not(.view-staff) .pl-ticks svg{flex:none;color:var(--go);}
+body:not(.view-staff) .ev-info-facts .pl-ticks:not(:first-child){margin-top:8px;}
 
 /* ══ BOOKINGS IN COLOUR (the owner, 2026-10-05) ══════════════════════════════════════════════════
    "make the session cards in the bookings page in staff website themed the same way they are themed
