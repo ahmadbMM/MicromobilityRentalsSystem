@@ -141,6 +141,47 @@ test.describe('@staff:satride the Saturday ride, round two: leads, balance, bike
     expect(sent[1]).toMatchObject({ p_expected: ['c:c7', 'n:Guest Lead', 'c:c10'], p_leads: [{ c: 'c7' }, { n: 'Guest Lead' }, { c: 'c10' }, { u: 'u-2' }] });
   });
 
+  test('leads read again while the picker is open: the save still names the list the picker was built on, so the other desk is not dropped (app45-3)', async ({ page }) => {
+    const q = rows(SOON);
+    let leads: Row[] = LEADS.leads as Row[];
+    await boot(page, [sess(SOON)], q);
+    const body = (o: unknown, status = 200) => ({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
+    await page.route(/\/rest\/v1\/rpc\/staff_sr3p_leads\b/, (r) => r.fulfill(body({ ...LEADS, leads })));
+    // as the database does: the list must be the one it holds, or STALE
+    const key = (x: Row) => (x.u ? 'u:' + x.u : x.c ? 'c:' + x.c : 'n:' + x.n);
+    const sent: Row[] = [];
+    await page.route(/\/rest\/v1\/rpc\/staff_sr3p_set_leads\b/, (r) => {
+      const b = r.request().postDataJSON() as Row;
+      sent.push(b);
+      const now = leads.filter((x) => x.g === 'int').map(key);
+      if (JSON.stringify(b.p_expected) !== JSON.stringify(now)) return r.fulfill(body({ code: 'P0001', message: 'STALE: the leads changed' }, 400));
+      leads = [...leads.filter((x) => x.g !== 'int'), ...(b.p_leads as Row[]).map((x) => ({ g: 'int', u: x.u ?? null, c: x.c ?? null, n: x.n ?? 'Saved' }))];
+      return r.fulfill(body({ ok: true, n: 1 }));
+    });
+    await open(page, 'list');
+    await sec(page).locator('.sr3p-card-leads .sr3p-edit').nth(1).click();
+    const pop = page.locator('#confirm-modal .sr3p-pop');
+    await expect(pop.locator('.sr3p-pick', { hasText: 'Rami Desk' })).toBeEnabled();
+    // another desk adds Fahad; five minutes later a repaint of this page reads the leads again
+    leads = [...LEADS.leads, { g: 'int', u: null, c: 'c10', n: 'Fahad Zaki' }] as Row[];
+    await page.evaluate(`S._sr3p.at-=301e3;renderStaffQueue();`);
+    await expect.poll(() => page.evaluate(`_sr3pLeads(_sr2Sess().id,'int').length`)).toBe(3);
+    await pop.locator('.sr3p-pick', { hasText: 'Rami Desk' }).click();
+    await expect(pop).toContainText('just changed on another device');
+    expect(sent[0]).toMatchObject({ p_expected: ['c:c7', 'n:Guest Lead'], p_leads: [{ c: 'c7' }, { n: 'Guest Lead' }, { u: 'u-2' }] });
+    await expect(pop.locator('.sr3p-cur-li')).toHaveCount(3);
+    await expect(pop).toContainText('Fahad Zaki');
+    // the next add is over the list just read, and the one after it over the list just saved
+    await pop.locator('.sr3p-pick', { hasText: 'Rami Desk' }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    await expect(pop.locator('.sr3p-rm').first()).toBeEnabled();
+    await pop.locator('.sr3p-rm').first().click();
+    await expect.poll(() => sent.length).toBe(3);
+    expect(sent[2]).toMatchObject({ p_expected: ['c:c7', 'n:Guest Lead', 'c:c10', 'u:u-2'], p_leads: [{ n: 'Guest Lead' }, { c: 'c10' }, { u: 'u-2' }] });
+    await expect(pop.locator('.sr3p-rm').first()).toBeEnabled();
+    await expect(pop.locator('.sr3p-cur-li')).toHaveCount(3);
+  });
+
   test('Set aside bikes: by type and fitted size, the rest listed with a warning, one changed by hand, printed in bike order', async ({ page }) => {
     const q = rows(SOON);
     await boot(page, [sess(SOON)], q, { 'rpc:staff_sr3p_set_aside': ALL_SET });

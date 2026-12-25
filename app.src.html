@@ -60710,8 +60710,8 @@ function _sr3pCardHtml(s,stage,rows,card){
 function _sr3pPickOpen(g){if(!_sr2Ed()||!_rgOk(g))return;const s=_sr2Sess();if(!s||!_sr3pD(s.id))return;
   // The group's leads are read again before the first add or remove (full review 2026-12-22): every save sends the whole
   // list, and one built on a copy up to five minutes old dropped the lead another staff member had just added.
-  const c=_sr3pS(),p=c.pk={g,tab:'staff',q:'',nm:'',busy:true,err:'',list:_sr3pLeads(s.id,g).map(x=>({...x}))};_sr3pPickPaint(true);
-  Promise.resolve(_sr3pLoad(s.id,true)).catch(()=>{}).then(()=>{if(c.pk!==p)return;p.busy=false;p.list=_sr3pLeads(s.id,g).map(x=>({...x}));_sr3pPickPaint();});}
+  const c=_sr3pS(),p=c.pk={g,tab:'staff',q:'',nm:'',busy:true,err:'',list:_sr3pLeads(s.id,g).map(x=>({...x}))};p.base=p.list.slice();_sr3pPickPaint(true);
+  Promise.resolve(_sr3pLoad(s.id,true)).catch(()=>{}).then(()=>{if(c.pk!==p)return;p.busy=false;p.list=_sr3pLeads(s.id,g).map(x=>({...x}));p.base=p.list.slice();_sr3pPickPaint();});}
 function _sr3pPickClose(){_sr3pS().pk=null;closeConfirm();}
 function _sr3pPickRows(){
   const c=_sr3pS(),p=c.pk,s=_sr2Sess(),d=s&&_sr3pD(s.id);if(!p||!d)return'';
@@ -60753,15 +60753,18 @@ async function _sr3pSave(){
   const arg=p.list.map(x=>x.u?{u:x.u}:x.c?{c:x.c}:{n:x.n}),args={p_session:s.id,p_group:p.g,p_leads:arg};
   // The list this one was built on goes with it (p_expected, 20261225200100): the server refuses STALE when another desk
   // changed the group meanwhile, instead of dropping the lead it added (app45-3). A database without it saves as before.
-  const exp=_sr3pLeads(s.id,p.g).map(x=>x.u?'u:'+x.u:x.c?'c:'+x.c:'n:'+x.n);
+  // p.base and not the page's copy: a repaint reads that again under the open pop-up, and it then matched the server
+  // while the list sent was still the old one.
+  const exp=p.base.map(x=>x.u?'u:'+x.u:x.c?'c:'+x.c:'n:'+x.n);
   let r;try{r=await sb.rpc('staff_sr3p_set_leads',c.noExp?args:{...args,p_expected:exp});}catch(e){r={error:e};}
   if(!c.noExp&&r&&r.error&&_rpcAbsent(r.error)){c.noExp=true;try{r=await sb.rpc('staff_sr3p_set_leads',args);}catch(e){r={error:e};}}
   if(r&&r.error&&/^STALE/.test(String(r.error.message||''))){
     await Promise.resolve(_sr3pLoad(s.id,true)).catch(()=>{});
-    if(c.pk!==p)return;p.busy=false;p.err=t('crwChanged');p.list=_sr3pLeads(s.id,p.g).map(x=>({...x}));_sr3pPickPaint();return;
+    if(c.pk!==p)return;p.busy=false;p.err=t('crwChanged');p.list=_sr3pLeads(s.id,p.g).map(x=>({...x}));p.base=p.list.slice();_sr3pPickPaint();return;
   }
   if(c.pk!==p)return;p.busy=false;
-  if(r&&r.error){p.err=_rpcMessage(r.error);p.list=_sr3pLeads(s.id,p.g).map(x=>({...x}));_sr3pPickPaint();return;}
+  if(r&&r.error){p.err=_rpcMessage(r.error);p.list=_sr3pLeads(s.id,p.g).map(x=>({...x}));p.base=p.list.slice();_sr3pPickPaint();return;}
+  p.base=p.list.slice();
   const d=_sr3pD(s.id);if(d)d.leads=d.leads.filter(x=>x.g!==p.g).concat(p.list.map(x=>({...x,g:p.g})));
   logAction(`${t('sr3pLeads')} · ${_rgName(p.g)}: ${p.list.map(x=>x.n).join(', ')||'—'}`);
   _sr3pPickPaint();_sr2Paint();
