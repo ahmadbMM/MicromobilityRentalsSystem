@@ -87831,7 +87831,8 @@ function _wsReady(id){
   const j=_wsFind(id);if(!j)return;
   // No price set yet: the estimate, for staff to keep or change (the user, 2026-12-25). It came with the visitor's request, so it is
   // the job's price only once saved here: the base stays the job's own, and an estimate left as shown is saved as a typed one.
-  const own=j.price_final!=null?j.price_final:'',v=own!==''?own:Number(j.price_quoted)>0?j.price_quoted:'';
+  // Not where parts from stock with a price were added: the estimate knows nothing of them, and they would go out for nothing.
+  const own=j.price_final!=null?j.price_final:'',extra=(Array.isArray(j.parts_used)?j.parts_used:[]).some(p=>Number(p&&p.price)>0),v=own!==''?own:!extra&&Number(j.price_quoted)>0?j.price_quoted:'';
   S._wsDlgBase={k:'ready',id:j.id,price:String(own)}; // the price shown, to tell a typed one from the job's own
   _wsDlg(t('wsReadyTitle').replace('{0}',_wsRef(j)),esc(t('wsReadyBody')),
     `${_wsUsedLine(j)}<div class="form-group"><label for="ws-p">${t('wsLblPrice')}</label><input type="number" id="ws-p" inputmode="decimal" min="0" max="100000" step="0.01" value="${esc(v)}"></div>`,
