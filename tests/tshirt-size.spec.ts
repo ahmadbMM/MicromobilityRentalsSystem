@@ -297,7 +297,7 @@ test.describe('@staff:satride the T-shirt sizes', () => {
     // the keyboard's focus shows on it as on the chip beside it (full review 2026-12-25 css-1#4)
     await page.keyboard.press('Tab');
     await ed.focus();
-    expect(await ed.evaluate((e) => getComputedStyle(e).outline)).toMatch(/solid 2px$/);
+    expect(await ed.evaluate((e) => getComputedStyle(e).outline)).toMatch(/solid 2px$|^2px solid /);
     await ed.click();
     const pop = page.locator('#confirm-modal .tsz-pop');
     await expect(pop).toBeVisible();

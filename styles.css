@@ -9939,6 +9939,7 @@ body:not(.view-staff) .rg-ends{display:flex;justify-content:space-between;margin
 body:not(.view-staff) .addon-qty button{width:44px;height:44px;border-radius:var(--r-ctl);font-size:var(--fs-17);}
 body:not(.view-staff) .sess-about{display:inline-flex;align-items:center;min-height:44px;padding-block:0;bottom:0;}
 body:not(.view-staff) .auth-switch{font-size:var(--fs-17,16px);} /* the generic button rule above sets inherit */
+@media (max-width:430px){body:not(.view-staff) .auth-switch{font-size:var(--fs-15);padding:6px 10px;}} /* one line on a phone (2026-12-25) */
 body:not(.view-staff) .gate-out{min-height:44px;}
 body:not(.view-staff) .afx-link{min-height:44px;padding:8px 12px;}
 body:not(.view-staff) .cr-err{margin:10px 0 0;}
