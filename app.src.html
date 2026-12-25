@@ -106366,7 +106366,9 @@ function _bikeHereInstead(code,kind){try{sessionStorage.setItem('cq_bike_here','
   _saveNav();
   try{const _st=_navState();history.replaceState(_st,'',_navUrl(_st));}catch(e){} // the address names where the app opened
   if(new URLSearchParams(location.search).has('privacy'))try{showPrivacyNotice();}catch(e){} // the link people are sent
-  if(_afxTok&&!_isStaffUrl)try{_afxOpen(_afxTok);}catch(e){}
+  // The page only an applicant's link opens is a part of its own (RIDER_PARTS, appfix): the state is set at once, so no
+  // other pop-up opens while the part comes down, and a part that did not come (its stand-in says so) leaves nothing held.
+  if(_afxTok&&!_isStaffUrl){const own=S._afx={tok:_afxTok};try{Promise.resolve(_afxOpen(_afxTok)).then(()=>{if(S._afx===own)S._afx=null;});}catch(e){S._afx=null;}}
   if(_wlcTok&&!_isStaffUrl)try{_wlcOpen(_wlcTok);}catch(e){}
   if(_lapScan&&!_isStaffUrl)try{_lapLoad();}catch(e){}
   if(!_isStaffUrl&&target!=='staff'&&target!=='pin')_bdfx(); // the birthday week's confetti, each time the app opens
