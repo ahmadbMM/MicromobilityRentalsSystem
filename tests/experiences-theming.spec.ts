@@ -133,7 +133,7 @@ test.describe('@customer:experiences the Experiences card, its list and the Satu
     const b = [booking('s1', '2099-11-14')];
     await boot(page, { queue_entries: b, 'rpc:my_bookings': b });
     await page.evaluate(`goCustomer('myrides')`);
-    const card = page.locator('#tab-myrides .ticket-card.th-saturday');
+    const card = page.locator('#tab-myrides .ticket-card'); // not approved yet: the outline, without the ride's colours
     await expect(card).toHaveCount(1);
     await expect(card.locator('.k-art')).toHaveCount(0);
     await expect(card).not.toContainText('Ride 4');
