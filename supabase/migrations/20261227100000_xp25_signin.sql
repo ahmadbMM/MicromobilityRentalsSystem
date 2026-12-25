@@ -21,7 +21,8 @@
 --            {"ok":true,"why":"nopwd"}         the account never had a password its rider knows (it came through Google or Apple,
 --                                              or the kiosk made it with one nobody saw)
 --            {"ok":true,"why":"shared"}        the number is on two accounts or more and opens one of them only; another one has
---                                              an email to sign in with
+--                                              an email to sign in with, and so has the one it opens (else pwd, nopwd or
+--                                              locked, as for any account)
 --            {"ok":true,"why":"locked"}        too many tries; "until" is the moment the lock ends. "net": true when it is the
 --                                              network that is locked, which a new password does not lift
 --          "n" is how many tries in a row were refused. Nobody can look people up with it: it answers only within two minutes
@@ -273,7 +274,9 @@ begin
     end if;
     /* merged into another account: its own password still opens it, a new one goes to the other. Not explained */
     if a.merged_into is not null or a.archived_at is not null then return no_answer; end if;
-    if v_live > 0 then return jsonb_build_object('ok', true, 'why', 'shared', 'until', null, 'n', v_n); end if;
+    /* only when the account the number opens can sign in by email too: its own rider, with a wrong password and no email,
+       would be sent to a door they do not have, and never told of a lock */
+    if v_live > 0 and coalesce(nullif(btrim(a.email), ''), nullif(btrim(a.apple_email), '')) is not null then return jsonb_build_object('ok', true, 'why', 'shared', 'until', null, 'n', v_n); end if;
     /* no hash to fit, or the kiosk's own: made without an email, never signed in to, no password set since (the kiosk is
        newer than the activity log, so its first sign-in would stand there) */
     if (left(a.password_hash, 2) <> '$2' and left(a.password_hash, 7) <> 'sha256:')
@@ -351,6 +354,9 @@ begin
   end loop;
   if not (select c.relrowsecurity from pg_class c where c.oid = 'public.login_rescues'::regclass) then
     raise exception 'login_rescues has no row security';
+  end if;
+  if position('v_live > 0 and coalesce(nullif(btrim(a.email)' in pg_get_functiondef('public.customer_login_why(text)'::regprocedure)) = 0 then
+    raise exception 'customer_login_why sends a rider without an email to sign in by email';
   end if;
   /* the forms themselves: one slip each, never the typed one, six at most */
   select string_agg(x.form, ',' order by x.ord) into w from _pwd_near_forms('Bike2026') x;

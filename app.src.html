@@ -8483,6 +8483,7 @@ function renderAuthModal(){
     ...['su-em-','su-em2-'].flatMap(p=>['name','cc','phone','rel'].map(k=>p+k))];
   const _am=document.getElementById('auth-modal');
   const _snap={};if(S._authRenderMode===mode&&_am&&_am.style.display!=='none')_KEEP.forEach(id=>{const el=document.getElementById(id);if(el)_snap[id]=el.value;});
+  else{S._lwSeq=(S._lwSeq||0)+1;_authFree();} // another screen: a sign-in still waiting for its answer is over (doLogin), and this one works at once
   const isLogin=mode==='login';
   const isForgot=mode==='forgot';
   const ccOpts=_ccOpts('+966',true);
@@ -8587,6 +8588,9 @@ function renderAuthModal(){
   _idInput(document.getElementById('a-identifier'));
   S._authRenderMode=mode;
   if(!isLogin&&!isForgot)_signinPart(()=>_suInit());
+  if(S._authBusy&&!isForgot)_authBtnBusy(true); // drawn again (a language switch) with a request on its way
+  // Typing on the sign-in form: what a refused try is answered with is fetched now, and the next try need not wait for the last.
+  if(isLogin){let got=0;document.getElementById('auth-form').addEventListener('input',()=>{if(!got){got=1;_signinPart(()=>{});}_authFree();});}
 }
 // What the sign-in page answers a refused try with, and Create account's checks and draft, are the rider part 'signin'
 // (_lwSay, _suInit ...), fetched when first needed. Quiet when it does not come: the page works without it.
@@ -8595,11 +8599,14 @@ function _signinPart(f){return typeof _loadRiderPart==='function'?_loadRiderPart
 // ── Why a sign-in was refused, and Create account's checks (2026-12-27; rider part 'signin') ─────────────────────────
 // A refused try is asked about once (customer_login_why: only within two minutes of a refused try on that identifier).
 // The answer stands at the box it is about with the one button that helps. true: said; false: the page keeps its sentence.
-async function _lwSay(ids,raw,k){
+// gone(): the try is over (another screen, a newer try, another number or email, or too long): nothing is asked or painted.
+async function _lwSay(ids,raw,k,gone){
+  if(gone())return false;
   const n0=S._lwN||(S._lwN={}),seen=n0[ids[0]]=(n0[ids[0]]||0)+1;
   let w=null;
   for(const id of ids){
-    let r=null;try{r=await Promise.race([sb.rpc('customer_login_why',{p_identifier:id}),new Promise(z=>setTimeout(z,6000))]);}catch(e){}
+    let r=null;try{r=await sb.rpc('customer_login_why',{p_identifier:id});}catch(e){} // _loginWhy holds the clock
+    if(gone())return false;
     const d=r&&!r.error&&r.data;
     if(d&&d.ok===true&&['none','pwd','nopwd','shared','locked'].includes(d.why)){w=d;break;}
   }
@@ -8627,11 +8634,12 @@ async function _lwSay(ids,raw,k){
 }
 // A message at a box, read out at once.
 function _authSay(el,msg){_fieldErr(el,msg);const e=document.getElementById(el.id+'-err');if(e)e.setAttribute('role','alert');}
-// The button under a box, below its message when it has one. One a box.
+// The button under a box, below its message when it has one. One a box; the same one stays in place, as Tab may be on its way to it.
 function _authFix(el,html){
   const f=el.closest('.auth-field');if(!f)return null;
-  f.querySelectorAll('.auth-fix').forEach(x=>x.remove());
-  f.insertAdjacentHTML('beforeend',html);return f.lastElementChild;
+  const was=[...f.querySelectorAll('.auth-fix')];if(was.length===1&&was[0]._h===html)return was[0];
+  was.forEach(x=>x.remove());
+  f.insertAdjacentHTML('beforeend',html);f.lastElementChild._h=html;return f.lastElementChild;
 }
 // Create account, with the number or email that has no account.
 function _lwCreate(){
@@ -8643,7 +8651,10 @@ function _lwCreate(){
   try{g('a-first').focus();}catch(_){}
 }
 // Create account, and that email or number has one: Sign in with it filled in. What was typed stays in the draft.
-function _suHave(id){const el=document.getElementById(id);if(el)_authFix(el,`<button type="button" class="btn-secondary auth-fix" data-on-click="${_on('_suSignIn',id)}">${esc(t('authLogin'))}</button>`);}
+// m: the message, which stands as long as its button (_suHeld); v: the value it is about.
+function _suHave(id,m,v){const el=document.getElementById(id);if(el&&el.value===v)_authFix(el,`<button type="button" class="btn-secondary auth-fix" data-have="${esc(m)}" data-on-click="${_on('_suSignIn',id)}">${esc(t('authLogin'))}</button>`);}
+// Leaving the box (_vBlur) or another try takes the message away: said again while the button is there (typing removes it).
+function _suHeld(id){const el=document.getElementById(id),x=el&&el.closest('.auth-field').querySelector('.auth-fix[data-have]');if(x)_fieldErr(el,x.dataset.have);return !!x;}
 function _suSignIn(id){
   const v=document.getElementById(id).value,cc=document.getElementById('a-cc').value;
   _suKeep();switchAuthMode('login');
@@ -8677,10 +8688,11 @@ function _suInit(){
   f.addEventListener('click',()=>setTimeout(_suKeep,0)); // the gender buttons
   f.addEventListener('change',e=>{_suKeep();if(e.target.id==='a-cc'){_fieldOk(document.getElementById('a-phone'));off('a-phone');_suPhone();}});
   // On leaving the box; a moment later, so that the tap that left it lands where it was aimed.
-  f.addEventListener('focusout',e=>{const g=e.target.id==='a-phone'?_suPhone:e.target.id==='a-email'?_suEmail:null;if(!g)return;if(f.querySelector('#'+e.target.id+'-err,.auth-fix'))g();else setTimeout(()=>{if(f.isConnected&&document.activeElement!==e.target)g();},250);});
+  f.addEventListener('focusout',e=>{const g=e.target.id==='a-phone'?_suPhone:e.target.id==='a-email'?_suEmail:null;if(!g||_suHeld(e.target.id))return;if(f.querySelector('#'+e.target.id+'-err,.auth-fix'))g();else setTimeout(()=>{if(f.isConnected&&document.activeElement!==e.target)g();},250);});
 }
 // A number under +966 that is no Saudi mobile: which country? The list opens with the likely one first, the digits stay.
 function _suPhone(){
+  _suHeld('a-email');if(_suHeld('a-phone'))return;
   const el=document.getElementById('a-phone'),c=document.getElementById('a-cc');if(!el||!c)return;
   if(_asciiDigits(el.value).replace(/\D/g,'').length<7||!/^\+966(?!5\d{8}$)/.test(_normPhone(el.value,c.value)))return;
   _authSay(el,t('suNotSa'));
@@ -9358,7 +9370,7 @@ function _phoneForms(p){
     if(intl){
       if(!_ccDigitsList)_ccDigitsList=[...new Set(COUNTRY_CODES.map(c=>c[0].replace(/\D/g,'')))].sort((a,b)=>b.length-a.length);
       const cc=_ccDigitsList.find(c=>d.startsWith(c));
-      if(cc){const n=d.slice(cc.length).replace(/^0/,'');out.push(n,'0'+n);out.intl=cc+n;}
+      if(cc){const n=d.slice(cc.length).replace(/^0/,'');out.push(n,'0'+n);out.intl=cc+n;out.full=d;} // full: with a 0 of the number's own (+226 01…)
     }else if(d[0]==='0'){const n=d.slice(1);out.push(n,'966'+n);out.intl='966'+n;} // national 05x: the home country's
     else{out.push('0'+d,'966'+d);out.intl='966'+d;}                                 // a bare local 5x
   }
@@ -9375,7 +9387,7 @@ function _phoneHit(p,q){
   const qd=s.replace(/\D/g,'').replace(/^00/,'');
   if(!qd)return false;
   const f=_phoneForms(p);
-  if(/^[\s(]*(\+|00)/.test(s))return f.intl.startsWith(qd);
+  if(/^[\s(]*(\+|00)/.test(s))return f.intl.startsWith(qd)||(f.full||'').startsWith(qd)||(!!_zeroDropped('+'+qd)&&f.intl===_zeroDropped('+'+qd).slice(1)); // the last: saved before without that 0
   return f.some(x=>x.includes(qd));
 }
 function _linkCustomer(name,phone,email){
@@ -9430,8 +9442,8 @@ async function doSignup(){
   const rawPhone=_asciiDigits(document.getElementById('a-phone')?.value||''); // as typed: +, 00, a leading 0, spaces and dashes are _normPhone's to read
   const phone=rawPhone.replace(/\D/g,'');
   const pwd=(document.getElementById('a-pwd')?.value||'');
-  const _fe=(id,msg)=>{authErr(msg);const el=document.getElementById(id);_fieldErr(el,msg);try{if(el)el.focus();}catch(_){}};
-  const _have=(id,k)=>{_fe(id,t(k));_signinPart(()=>_suHave(id));}; // that account exists: Sign in, with it filled in
+  const _fe=(id,msg)=>{if(S.authMode!=='signup')return;authErr(msg);const el=document.getElementById(id);_fieldErr(el,msg);try{if(el)el.focus();}catch(_){}};
+  const _have=(id,k)=>{const v=(document.getElementById(id)||{}).value;_fe(id,t(k));_signinPart(()=>_suHave(id,t(k),v));}; // that account exists: Sign in, with it filled in
   // Every box is checked and every mistake shown at once, each beside its own box (2026-12-08; three
   // mistakes used to cost three tries, one message at a time). The first one also goes to the alert
   // line at the top, for a screen reader, and its box takes the focus.
@@ -9483,8 +9495,8 @@ async function doSignup(){
         p_id:newId,p_name:name,p_email:email,p_phone:fullPhone,
         p_pwd:pwd,p_height:height,
         p_type_preference:S.signupTypePref||'Any',p_gender:S.signupGender});
-      if(error){if(_isNameCharsErr(error))authErr(t('errNameChars'));else if(_isNameShortErr(error))authErr(t('errNameShort'));else if(/RATE_LIMITED/.test(error.message||''))authErr(t('errTooManyTries'));else if(error.code==='23505'||/DUPLICATE/i.test(error.message||'')){const d=String(error.details||error.detail||''),w=/phone/i.test(d)?'p':/email/i.test(d)?'e':''; // the server's DUPLICATE covers both: the one it names (detail), else both boxes, neither blamed alone
-        if(w)_have(w==='p'?'a-phone':'a-email',w==='p'?'errPhoneExists':'errEmailExists');else{const m=t('errEmailOrPhoneExists');authErr(m);['a-email','a-phone'].forEach(id=>_fieldErr(document.getElementById(id),m));_signinPart(()=>_suHave('a-email'));}}
+      if(error){if(S.authMode!=='signup')return;if(_isNameCharsErr(error))authErr(t('errNameChars'));else if(_isNameShortErr(error))authErr(t('errNameShort'));else if(/RATE_LIMITED/.test(error.message||''))authErr(t('errTooManyTries'));else if(error.code==='23505'||/DUPLICATE/i.test(error.message||'')){const d=String(error.details||error.detail||''),w=/phone/i.test(d)?'p':/email/i.test(d)?'e':''; // the server's DUPLICATE covers both: the one it names (detail), else both boxes, neither blamed alone
+        if(w)_have(w==='p'?'a-phone':'a-email',w==='p'?'errPhoneExists':'errEmailExists');else{const m=t('errEmailOrPhoneExists');authErr(m);['a-email','a-phone'].forEach(id=>_fieldErr(document.getElementById(id),m));const v=document.getElementById('a-email').value;_signinPart(()=>_suHave('a-email',m,v));}}
       else if(/WEAK_PASSWORD/.test(error.message||''))_fe('a-pwd',_pwdWeakMsg(pwd));else if(error.code==='22023'&&/phone/.test(String(error.details||'')))_fe('a-phone',t('errValidPhone'));else if(/BAD_INPUT/.test(error.message||'')&&/^email$/i.test(String(error.details||error.detail||'')))_fe('a-email',t('errValidEmail'));else _authFail('signup',error);return;}
       const tok=(data&&data[0]&&data[0].session_token)||null;
       const safeCustomer={id:newId,name,email,phone:fullPhone,height,type_preference:S.signupTypePref||'Any',gender:S.signupGender||null,created_at:new Date().toISOString(),session_token:tok}; // the gender decides the men-only or women-only sessions it may book (_sgPick)
@@ -9518,6 +9530,8 @@ async function doSignup(){
 
 // Disable the auth submit button while a request is in flight so slow networks don't
 // invite double-taps (which double-fired signup RPCs) and the user sees progress.
+// S._authBusy is the number of the sign-in try that waits for its answer (S._lwSeq), 'in' once it let the rider in, true for a sign-up.
+function _authFree(){if(typeof S._authBusy==='number'){S._authBusy=false;_authBtnBusy(false);}}
 function _authBtnBusy(busy){try{document.querySelectorAll('#auth-modal .auth-submit').forEach(b=>{b.disabled=busy;b.style.opacity=busy?'.6':'';});}catch(e){}}
 async function doLogin(){
   const rawInput=_cleanIdent(document.getElementById('a-identifier')?.value||'');
@@ -9528,7 +9542,9 @@ async function doLogin(){
   if(!pwd){_le('a-pwd',t('errPasswordRequired'));return;}
   // The dial code picked beside a number typed without one (_idInput); +966 while the picker is hidden.
   const _lcc=document.getElementById('a-lcc'),loginCc=(_lcc&&!_lcc.hidden&&_lcc.value)||'+966';
-  if(S._authBusy)return;S._authBusy=true;_authBtnBusy(true);
+  if(S._authBusy)return;
+  let me=S._lwSeq=(S._lwSeq||0)+1;S._authBusy=me;_authBtnBusy(true);
+  const n=me,key=_lwKey(),old=()=>S._lwSeq!==n,gone=()=>old()||_lwKey()!==key; // old: another screen or a newer try; gone: or another number or email in the box
   try{
     {
       // The DB matches phone digits EXACTLY, so "0508…" / "508…" must be normalized to the
@@ -9536,17 +9552,19 @@ async function doLogin(){
       const ident=identifier.includes('@')?identifier:(_normPhone(rawInput,loginCc)||identifier);
       let{data,error}=await _rpcResilient('customer_login',{p_identifier:ident,p_pwd:pwd});
       const ids=[ident],bare=_zeroDropped(ident); // a mobile with a 0 of its own: once more as accounts saved before kept it
-      if(bare&&!error&&!(data&&data[0])){ids.push(bare);({data,error}=await _rpcResilient('customer_login',{p_identifier:bare,p_pwd:pwd}));}
+      if(bare&&!old()&&!error&&!(data&&data[0])){ids.push(bare);({data,error}=await _rpcResilient('customer_login',{p_identifier:bare,p_pwd:pwd}));}
+      if(old()||(!(data&&data[0])&&gone()))return;
       // A request that never arrived is a connection problem, not a wrong password. Safari names
       // it "TypeError: Load failed", which the old test here did not know, so iPhone riders on a
       // weak signal were told their password was wrong and went to reset it.
-      if(error){if(/LOCKED/.test((error.message||'')+(error.hint||'')))await _loginWhy(ids,rawInput,'errLoginLocked');else{_authFixOff();if(_isNetErr(error)||/PGRST|Failed to fetch|network/i.test((error.code||'')+(error.message||'')))_authFail('login',error);else authErr(t('errInvalidCredentials'));}return;}
+      if(error){if(/LOCKED/.test((error.message||'')+(error.hint||'')))await _loginWhy(ids,rawInput,'errLoginLocked',gone);else{_authFixOff();if(_isNetErr(error)||/PGRST|Failed to fetch|network/i.test((error.code||'')+(error.message||'')))_authFail('login',error);else authErr(t('errInvalidCredentials'));}return;}
       const customer=(data&&data[0])||null;
       // The box has no country picker, so a number typed without its + is read as Saudi. One that
       // is not a Saudi mobile that way (an Egyptian 010…, a Pakistani 03…) can never match; say
       // that it needs its country code rather than calling the password wrong.
       const _ccHint=loginCc==='+966'&&ident!==identifier&&!/^\s*(\+|00)/.test(rawInput)&&!/^\+9665\d{8}$/.test(ident);
-      if(!customer){await _loginWhy(ids,rawInput,_ccHint?'errLoginPhoneCc':'errInvalidCredentials');return;}
+      if(!customer){await _loginWhy(ids,rawInput,_ccHint?'errLoginPhoneCc':'errInvalidCredentials',gone);return;}
+      S._authBusy=me='in';_authBtnBusy(true);
       S.loggedIn=customer;setSession(customer);S._pwdCheckedFor=null;_pwdMustCheck(customer);
       await loadData();
       closeAuthModal();prefillFromAccount();renderTopbarRight();renderRegister();renderMyRides();if(S.view!=='customer'){renderCustomerTabs();goLanding();} // signing in on the link lands on PICK YOUR EVENT, sections bar ready
@@ -9555,17 +9573,22 @@ async function doLogin(){
       _bdfx();
       return;
     }
-  }catch(e){_authFail('exception',e);}
-  finally{S._authBusy=false;_authBtnBusy(false);}
+  }catch(e){if(!old())_authFail('exception',e);}
+  finally{if(S._authBusy===me){S._authBusy=false;_authBtnBusy(false);}}
 }
 
 
 // Why the try was refused, at the box it is about, with the one button that helps (_lwSay). When the server cannot say:
-// the one sentence of before (k), above the form.
-async function _loginWhy(ids,raw,k){
-  if(await _signinPart(()=>_lwSay(ids,raw,k)))return;
+// the one sentence of before (k), above the form, after four seconds at most; what comes later is not painted.
+async function _loginWhy(ids,raw,k,gone){
+  let late=false;
+  const said=await Promise.race([_signinPart(()=>_lwSay(ids,raw,k,()=>late||gone())),new Promise(z=>setTimeout(z,4000))]);
+  late=true;
+  if(said||gone())return;
   _authFixOff();authErr(t(k));
 }
+// What the sign-in box holds, with the country beside it: an answer is only about that.
+function _lwKey(){const i=document.getElementById('a-identifier'),c=document.getElementById('a-lcc');return i?_cleanIdent(i.value)+'|'+(c&&!c.hidden?c.value:''):null;}
 function _authFixOff(){document.querySelectorAll('#auth-modal .auth-fix').forEach(e=>e.remove());['a-identifier','a-pwd'].forEach(id=>_fieldOk(document.getElementById(id)));}
 function doLogout(silent){
   // No device log entry (2026-10-05): it kept the rider's name on a shared tablet, where the next person's History > Log showed it.
@@ -58880,6 +58903,8 @@ function _koKeep(){
 function _koVal(k){const el=document.querySelector(`#kiosk [data-ko="${k}"]`);return String(el?el.value:(S._kiosk.D[k]||''));}
 function _koDigits(v){return _asciiDigits(String(v||'')).replace(/\D/g,'');}
 function _koLast9(v){return _koDigits(v).slice(-9);}
+// Is the number typed (ph, whole) the saved one? Also as accounts saved before kept it, without a 0 of its own (_zeroDropped).
+function _koSame(ph,saved){const z=_zeroDropped(ph);return _koLast9(saved)===_koLast9(ph)||(!!z&&_koDigits(saved)===_koDigits(z));}
 // A name shown to a stranger at a public tablet: each word's first two letters, the rest hidden.
 function _koMask(n){return String(n||'').trim().split(/\s+/).filter(Boolean).map(w=>{const c=[...w];return c.slice(0,2).join('')+'•'.repeat(Math.max(2,Math.min(6,c.length-2)));}).join(' ')||'•••';}
 function _koSessOk(s){
@@ -58896,9 +58921,9 @@ function _koMine(sid){const K=S._kiosk;return K&&K.acct&&K.acct.id?getQueue().fi
 // ── Find an account ──
 function _koFind(){
   const K=S._kiosk;_koKeep();
-  const d=_koLast9(_normPhone(_koDigits(K.D.phone),K.D.cc||'+966'));
-  if(d.length<8){K.err=t('kioskPhoneErr');_koRender();return;}
-  K.hits=(S.customers||[]).filter(c=>!c.merged_into&&_koLast9(c.phone)===d).slice(0,6);
+  const ph=_normPhone(_koDigits(K.D.phone),K.D.cc||'+966');
+  if(_koLast9(ph).length<8){K.err=t('kioskPhoneErr');_koRender();return;}
+  K.hits=(S.customers||[]).filter(c=>!c.merged_into&&_koSame(ph,c.phone)).slice(0,6);
   K.err='';K.pick=null;_koRender();
 }
 // What confirms the account (bug hunt 2026-10-28): the last four of the number just typed confirmed nothing (Find
@@ -58974,7 +58999,7 @@ function _koDetailsNext(){
     if(!_namePartsOk(f,l))return err('first',t('errNameShort'));
     const ph=_normPhone(_koDigits(D.phone),D.cc||'+966');
     if(!/^\+?[0-9]{8,15}$/.test(ph))return err('phone',t('kioskPhoneErr'));
-    if((S.customers||[]).some(c=>!c.merged_into&&_koLast9(c.phone)===_koLast9(ph))){K.err=t('kioskPhoneTaken');K.errAt='phone';K.dup=true;_koRender();return false;}
+    if((S.customers||[]).some(c=>!c.merged_into&&_koSame(ph,c.phone))){K.err=t('kioskPhoneTaken');K.errAt='phone';K.dup=true;_koRender();return false;}
     K.dup=false;
     K.acct={id:null,name:f+' '+l,email:'',phone:ph,height:null,type:'',nationality:'',birth:''};
   }
@@ -58982,7 +59007,7 @@ function _koDetailsNext(){
     const n=_nameClean(D.emName),ph=_normPhone(_koDigits(D.emPhone),D.emCc||'+966');
     if([...n].length<2||!_nameCharsOk(n)||!_namePartsOk(n))return err('emName',t('errEmName'));
     if(!/^\+?[0-9]{8,15}$/.test(ph))return err('emPhone',t('errEmPhone'));
-    if(_koLast9(ph)===_koLast9(K.acct.phone))return err('emPhone',t('errEmSelf'));
+    if(_koSame(ph,K.acct.phone))return err('emPhone',t('errEmSelf'));
     if(!EM_RELS.includes(D.emRel))return err('emRel',t('errEmRelation'));
     K.em={name:n,phone:ph,rel:D.emRel};
   }
@@ -99574,13 +99599,13 @@ function _n6qMail(v){
 }
 function _n6qName(v){return _dkXF(String(v||'')).replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();}
 function _n6qDupHits(name,phone,email,selfId){
-  const pk=_phoneKey(phone),em=/@/.test(String(email||''))?_n6qMail(email):'',nm=_n6qName(name);
+  const pk=_phoneKey(phone),em=/@/.test(String(email||''))?_n6qMail(email):'',nm=_n6qName(name),z0=_zeroDropped(phone).slice(1); // z0: as accounts saved before kept a number with a 0 of its own
   const nmOk=nm.length>=5&&nm.split(' ').length>=2;
   if(!pk&&!em&&!nmOk)return[];
   const out=[];
   _custLiveRows(S.customers).forEach(c=>{
     if(selfId&&String(c.id)===String(selfId))return;
-    const why=pk&&(_phoneKey(c.phone)===pk||(c.whatsapp_same===false&&_phoneKey(c.whatsapp)===pk))?'phone'
+    const why=pk&&(_phoneKey(c.phone)===pk||(z0&&String(c.phone||'').replace(/\D/g,'')===z0)||(c.whatsapp_same===false&&_phoneKey(c.whatsapp)===pk))?'phone'
       :em&&(_n6qMail(c.email)===em||(c.apple_email&&_n6qMail(c.apple_email)===em))?'email'
       :nmOk&&_n6qName(c.name)===nm?'name':'';
     if(why)out.push({c,why});

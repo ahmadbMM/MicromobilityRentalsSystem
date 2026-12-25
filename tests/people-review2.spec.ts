@@ -49,6 +49,13 @@ test('making an account warns of a likely duplicate and opens it instead', async
   await expect(page.locator('#cust-modal #ah-title')).toHaveText('Lina Haddad');
 });
 
+test('a likely duplicate is seen when the account was saved before without the number\'s own 0', async ({ page }) => {
+  await staff(page);
+  const hits = (ph: string) => page.evaluate(`(()=>{const was=S.customers;S.customers=[{id:'z1',name:'Sample Rider',phone:'+2261234567'}];try{return _n6qDupHits('',${JSON.stringify(ph)},'').map(h=>h.why)}finally{S.customers=was}})()`);
+  expect(await hits('+22601234567')).toEqual(['phone']);
+  expect(await hits('+22601234568')).toEqual([]);
+});
+
 test('the find box goes by keys and finds a booking number', async ({ page }) => {
   await staff(page);
   await page.evaluate(`setStaffTab('community');S.communityTab='overview';renderCommunity()`);

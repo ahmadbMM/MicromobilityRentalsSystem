@@ -6,7 +6,7 @@ import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 // account exists (2026-12-27; rider part 'signin', migration 20261227100000). Invented names and numbers.
 
 const J = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };
-type Db = { login?: (id: string) => unknown[] | 'LOCKED'; why?: (id: string) => unknown; whyDown?: 'absent' | 'net'; exists?: (e: string, p: string) => boolean; calls: { fn: string; body: Record<string, string> }[] };
+type Db = { login?: (id: string) => unknown[] | 'LOCKED'; why?: (id: string) => unknown; whyDown?: 'absent' | 'net'; hold?: Partial<Record<string, Promise<void>>>; exists?: (e: string, p: string) => boolean; calls: { fn: string; body: Record<string, string> }[] };
 async function boot(page: Page, over: Partial<Db> = {}, path = '/', lang = 'en') {
   const db: Db = { calls: [], ...over };
   await stubSupabase(page, { sessions: [], bikes: [] });
@@ -14,6 +14,7 @@ async function boot(page: Page, over: Partial<Db> = {}, path = '/', lang = 'en')
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: { ...J, 'access-control-allow-headers': '*' } });
     const fn = r.request().url().split('/rpc/')[1].split('?')[0], body = r.request().postDataJSON() || {};
     db.calls.push({ fn, body });
+    if (db.hold?.[fn]) await db.hold[fn];
     const say = (v: unknown, status = 200) => r.fulfill({ status, headers: J, body: JSON.stringify(v) });
     if (fn === 'customer_login') {
       const v = db.login ? db.login(body.p_identifier) : [];
@@ -150,6 +151,123 @@ test.describe('@customer:auth why a sign-in was refused', () => {
   });
 });
 
+// A promise opened by hand: what the server is still thinking about.
+function gate() { let open = () => {}; const p = new Promise<void>((r) => { open = r; }); return { p, open }; }
+async function press(page: Page, id: string, pwd = 'Wrong2026') {
+  await page.fill('#a-identifier', id);
+  await page.fill('#a-pwd', pwd);
+  await page.locator('#auth-form .auth-submit').click();
+}
+const quiet = async (page: Page) => {
+  await expect(page.locator('#auth-err')).toHaveText('');
+  await expect(page.locator('#auth-modal .field-err,#auth-modal .auth-fix')).toHaveCount(0);
+};
+
+test.describe('@customer:auth an answer that comes late', () => {
+  for (const why of ['none', 'pwd', 'cannot say'] as const) {
+    test(`${why}: nothing of it on Create account, which is sent at once, nor on Forgot`, async ({ page }) => {
+      const g = gate();
+      const db = await boot(page, { hold: { customer_login_why: g.p }, why: () => (why === 'cannot say' ? { ok: false } : { ok: true, why, n: 1 }), exists: () => true });
+      await press(page, 'sara@example.com');
+      await expect.poll(() => asked(db, 'customer_login_why').length).toBe(1);
+      await page.locator('.auth-switch').click();
+      await expect(page.locator('#auth-form .auth-submit')).toBeEnabled();
+      await fill(page);
+      await page.locator('#a-first').focus();
+      g.open();
+      await page.waitForTimeout(400);
+      await quiet(page);
+      await expect(page.locator('#a-first')).toBeFocused();
+      await page.click('#su-ack-box');
+      await page.locator('#auth-form .auth-submit').click();
+      await expect(page.locator('#a-email-err')).toHaveText('An account with this email already exists.');
+    });
+  }
+
+  test('Create account is sent while the sign-in is still unanswered, and the old try neither frees its button nor lets anyone in', async ({ page }) => {
+    const login = gate(), ex = gate();
+    const db = await boot(page, { hold: { customer_login: login.p, customer_exists: ex.p }, login: () => [{ id: 'c1', name: 'Spec Rider', email: 'sara@example.com', phone: '+966501234567', session_token: 't' }] });
+    await press(page, 'sara@example.com');
+    await expect.poll(() => asked(db, 'customer_login').length).toBe(1);
+    await page.locator('.auth-switch').click();
+    await fill(page);
+    await page.click('#su-ack-box');
+    await page.locator('#auth-form .auth-submit').click();
+    await expect.poll(() => db.calls.filter((c) => c.fn === 'customer_exists').length).toBe(1);
+    login.open();
+    await page.waitForTimeout(400);
+    await expect(page.locator('#auth-form .auth-submit')).toBeDisabled();
+    expect(await page.evaluate(`!!getSession()`)).toBe(false);
+    await expect(page.locator('.auth-title')).toHaveText('Create account');
+    ex.open();
+    await expect.poll(() => page.evaluate(`(getSession()||{}).email`)).toBe('sample@example.com');
+  });
+
+  test('Forgot works at once and stays clean', async ({ page }) => {
+    const g = gate();
+    await boot(page, { hold: { customer_login_why: g.p }, why: () => ({ ok: true, why: 'pwd', n: 1 }) });
+    await press(page, 'sara@example.com');
+    await page.locator('.cu-forgot-link').click();
+    await expect(page.locator('#a-identifier')).toHaveCount(0);
+    g.open();
+    await page.waitForTimeout(400);
+    await expect(page.locator('#auth-err')).toHaveText('');
+    await expect(page.locator('#auth-modal .auth-fix')).toHaveCount(0);
+  });
+
+  for (const why of ['none', 'pwd'] as const) {
+    test(`${why}: another email typed meanwhile is not blamed, and can be tried at once`, async ({ page }) => {
+      const g = gate();
+      const db = await boot(page, { hold: { customer_login_why: g.p }, why: (id) => ({ ok: true, why: id.startsWith('sara') ? why : 'nopwd', n: 1 }) });
+      await press(page, 'sara@example.com');
+      await expect.poll(() => asked(db, 'customer_login_why').length).toBe(1);
+      await expect(page.locator('#auth-form .auth-submit')).toBeDisabled();
+      await page.fill('#a-identifier', 'noor@example.com');
+      await expect(page.locator('#auth-form .auth-submit')).toBeEnabled();
+      g.open();
+      await page.waitForTimeout(400);
+      await quiet(page);
+      await expect(page.locator('#a-identifier')).toBeFocused();
+      await page.locator('#auth-form .auth-submit').click();
+      await expect(page.locator('#a-pwd-err')).toHaveText('This account has no password yet.');
+      expect(asked(db, 'customer_login')).toEqual(['sara@example.com', 'noor@example.com']);
+    });
+  }
+
+  test('no answer: the plain sentence within about four seconds, and the late one does not paint over it', async ({ page }) => {
+    const g = gate();
+    await boot(page, { hold: { customer_login_why: g.p }, why: () => ({ ok: true, why: 'pwd', n: 1 }) });
+    await press(page, 'sara@example.com');
+    await expect(page.locator('#auth-err')).toHaveText('Those sign-in details aren’t right. Try again.', { timeout: 5500 });
+    await expect(page.locator('#auth-form .auth-submit')).toBeEnabled();
+    g.open();
+    await page.waitForTimeout(400);
+    await expect(page.locator('#auth-err')).toHaveText('Those sign-in details aren’t right. Try again.');
+    await expect(page.locator('#a-pwd-err')).toHaveCount(0);
+  });
+
+  test('rider parts not loaded up front: asked for at the first letter; a file that hangs costs four seconds, not thirty', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, '__riderPartsNow', { get: () => false, set: () => {} }));
+    let files = 0;
+    const g = gate();
+    await page.route('**/rider-parts/signin.js*', async (r) => { files++; await g.p; await r.continue(); });
+    const db = await boot(page, { why: () => ({ ok: true, why: 'pwd', n: 1 }) });
+    expect(files).toBe(0);
+    await page.fill('#a-identifier', 'sara@example.com');
+    await expect.poll(() => files).toBe(1);
+    await press(page, 'sara@example.com');
+    await expect(page.locator('#auth-err')).toHaveText('Those sign-in details aren’t right. Try again.', { timeout: 5500 });
+    await expect(page.locator('#auth-form .auth-submit')).toBeEnabled();
+    g.open();
+    await page.waitForTimeout(500);
+    expect(asked(db, 'customer_login_why')).toEqual([]); // the old try asks nothing any more
+    await expect(page.locator('#a-pwd-err')).toHaveCount(0);
+    await press(page, 'sara@example.com');
+    await expect(page.locator('#a-pwd-err')).toHaveText('That password is not right.');
+    expect(files).toBe(1);
+  });
+});
+
 async function fill(page: Page, over: Record<string, string> = {}) {
   const v: Record<string, string> = { 'a-first': 'Sample', 'a-last': 'Rider', 'a-email': 'sample@example.com', 'a-phone': '0501234567', 'a-pwd': 'Bike2026x', 'a-height': '170', 'su-em-name': 'Other Person', 'su-em-phone': '0507654321', ...over };
   for (const [id, x] of Object.entries(v)) await page.fill('#' + id, x);
@@ -189,6 +307,51 @@ test.describe('@customer:auth Create account helps', () => {
       await expect(page.locator('#a-phone-err')).toHaveCount(0);
     }
   });
+
+  test('Tab reaches Which country? and Did you mean, and Enter presses them', async ({ page }) => {
+    await boot(page, {}, '/signup');
+    await page.fill('#a-phone', '01012345678');
+    await page.locator('#a-first').focus();
+    await expect(fix(page)).toHaveText('Which country?');
+    await page.locator('#a-phone').focus();
+    await page.keyboard.press('Tab');
+    await expect(fix(page)).toBeFocused();
+    await page.waitForTimeout(350);
+    await expect(fix(page)).toBeFocused();
+    await expect(page.locator('#a-phone-err')).toHaveText('Not a Saudi mobile.');
+    await page.fill('#a-phone', '0501234567');
+    await page.fill('#a-email', 'sample@gmial.com');
+    await page.locator('#a-first').focus();
+    await expect(fix(page)).toBeVisible();
+    await page.locator('#a-email').focus();
+    await page.keyboard.press('Tab');
+    await expect(fix(page)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#a-email')).toHaveValue('sample@gmail.com');
+  });
+
+  for (const [box, taken, msg] of [['#a-email', (e: string) => !!e, 'An account with this email already exists.'], ['#a-phone', (_e: string, p: string) => !!p, 'An account with this phone number already exists.']] as const) {
+    test(`${box} has an account: the message stays with its Sign in button until the box changes`, async ({ page }) => {
+      await boot(page, { exists: taken }, '/signup');
+      await fill(page);
+      await page.click('#su-ack-box');
+      await page.locator('#auth-form .auth-submit').click();
+      await expect(page.locator(box + '-err')).toHaveText(msg);
+      await expect(fix(page)).toHaveText('Sign in');
+      await page.keyboard.press('Tab');
+      await expect(fix(page)).toBeFocused();
+      await page.locator('#a-last').click();
+      await page.waitForTimeout(350);
+      await expect(page.locator(box + '-err')).toHaveText(msg);
+      await page.fill('#a-first', '');
+      await page.locator('#auth-form .auth-submit').click(); // refused for another box
+      await expect(page.locator('#a-first-err')).toBeVisible();
+      await expect(page.locator(box + '-err')).toHaveText(msg);
+      await page.fill(box, box === '#a-email' ? 'other@example.com' : '0501234568');
+      await expect(page.locator(box + '-err')).toHaveCount(0);
+      await expect(fix(page)).toHaveCount(0);
+    });
+  }
 
   test('a misspelt email is asked about, one tap corrects it, and it never blocks', async ({ page }) => {
     const db = await boot(page, {}, '/signup');

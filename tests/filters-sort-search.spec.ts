@@ -96,6 +96,13 @@ test('a search that starts with + or 00 is a country code: it finds only the num
   expect(await hit('0551112222', '+966')).toBe(true);
   expect(await hit('551112222', '+96655')).toBe(true);
   expect(await hit('+201001234567', '+966')).toBe(false);
+  // a number with a 0 of its own, written in full, however the account keeps it (2026-12-27)
+  expect(await hit('+22601234567', '+226 01 23 45 67')).toBe(true);
+  expect(await hit('+2250712345678', '00225 07 12')).toBe(true);
+  expect(await hit('+2290123456789', '+229 01 23 45 67 89')).toBe(true);
+  expect(await hit('+2261234567', '+226 01 23 45 67')).toBe(true);
+  expect(await hit('+22601234568', '+226 01 23 45 67')).toBe(false);
+  expect(await hit('+966501234567', '+226 01 23 45 67')).toBe(false);
   // without the plus the digits are found anywhere, as before
   expect(await hit('+966559731234', '973')).toBe(true);
   // and the queue's search box shows only the Bahraini rider for +973

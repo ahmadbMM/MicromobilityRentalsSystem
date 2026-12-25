@@ -180,6 +180,29 @@ test.describe('@staff:bookings s1010 kiosk: self-service walk-ins', () => {
     expect(rpc.some((c) => c.name === 'customer_signup')).toBe(false);
   });
 
+  test('a number with a 0 of its own finds the account saved before without it, and makes no second one (2026-12-27)', async ({ page }) => {
+    const { rpc } = await boot(page, { customers: [{ ...customers[0], phone: '+2261234567' }] });
+    await enterKiosk(page);
+    await kiosk(page).getByRole('button', { name: "I'm new here" }).click();
+    await kiosk(page).locator('#ko-first').fill('Sara');
+    await kiosk(page).locator('#ko-last').fill('Haddad');
+    await kiosk(page).locator('[data-ko="cc"]').selectOption('+226');
+    await kiosk(page).locator('#ko-phone').fill('01234567');
+    await kiosk(page).getByRole('button', { name: 'Continue' }).click();
+    await expect(kiosk(page).locator('.ko-err')).toContainText('already has this number');
+    expect(rpc.some((c) => c.name === 'customer_signup')).toBe(false);
+    const same = (ph: string, saved: string) => page.evaluate(`_koSame(${JSON.stringify(ph)},${JSON.stringify(saved)})`);
+    expect(await same('+24106123456', '+2416123456')).toBe(true);
+    expect(await same('+992012345678', '+99212345678')).toBe(true);
+    expect(await same('+22601234567', '+22601234567')).toBe(true);
+    expect(await same('+22601234567', '+2261234568')).toBe(false);
+    await kiosk(page).getByRole('button', { name: 'I have an account' }).click();
+    await kiosk(page).locator('[data-ko="cc"]').selectOption('+226');
+    await kiosk(page).locator('#ko-phone').fill('01234567');
+    await kiosk(page).getByRole('button', { name: 'Find', exact: true }).click();
+    await expect(kiosk(page)).toContainText('Sa••');
+  });
+
   test('sent from New account to Find, an account that lacks a contact gives just that and goes on (bug hunt 2026-11-18)', async ({ page }) => {
     // the details step used to draw the new account's boxes again, and every Continue said the number was taken
     const { rpc } = await boot(page, { customers: [{ ...customers[0], emergency_phone: null }] });
