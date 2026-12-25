@@ -112,4 +112,30 @@ test.describe('@staff:community sign-in wait', () => {
     await page.waitForTimeout(200);
     expect(calls.map((c) => c.fn)).toEqual(['staff_sign_in_lock']);
   });
+
+  // Full review 2026-12-25 (app43-1): the server asks for Forgot password, which can be switched off while Bookings stays on.
+  test('a front desk account with Forgot password switched off has no Reset button; one with it has', async ({ page }) => {
+    await editor(page, { 'rpc:staff_sign_in_lock': [{ fails: 8, locked_until: inTwelve() }], 'rpc:staff_clear_sign_in_lock': 3 });
+    const calls = rpcs(page);
+    await page.evaluate(`S.staffRole='frontdesk';S._myView=_modIds(['queue','community','-forgotpw']);S._myEdit=_modIds(['queue','community','-forgotpw'])`);
+    await openEditor(page);
+    await expect(page.locator('#cf-sl .cf-sl-on')).toBeVisible();
+    await expect(page.locator('#cf-sl .cf-sl-btn')).toHaveCount(0);
+    await page.evaluate(`_cfSlReset()`);
+    // switched off for editing alone: still none
+    await page.evaluate(`S._myView=_modIds(['queue','community']);renderCustFormModal()`);
+    await expect(page.locator('#cf-sl .cf-sl-btn')).toHaveCount(0);
+    expect(calls.map((c) => c.fn)).toEqual(['staff_sign_in_lock']);
+    await page.evaluate(`S._myEdit=_modIds(['queue','community']);renderCustFormModal()`);
+    await page.locator('#cf-sl .cf-sl-btn').click();
+    await expect(page.locator('#cf-sl .cf-sl-off')).toHaveText('No failed sign-in tries.');
+  });
+
+  test('a reset the server refuses for the role is said in words', async ({ page }) => {
+    await editor(page, { 'rpc:staff_sign_in_lock': [{ fails: 8, locked_until: inTwelve() }], 'rpc:staff_clear_sign_in_lock': { __rpcError: { status: 403, code: '42501', message: 'ROLE_REFUSED' } } });
+    await openEditor(page);
+    await page.locator('#cf-sl .cf-sl-btn').click();
+    await expect(page.locator('#toast-container .toast.error, #toast-container .error').first()).toContainText('Your role cannot do this. Ask an admin.');
+    await expect(page.locator('#cf-sl .cf-sl-on')).toBeVisible();
+  });
 });

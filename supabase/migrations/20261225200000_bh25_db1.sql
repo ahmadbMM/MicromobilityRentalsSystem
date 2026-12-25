@@ -59,7 +59,8 @@
 --   staff_unmerge_customers      20261119000900 (+ 20261209230000, 20261222210500 in place)
 --   _desk_return_one             20261111180000 (+ 20261222210300 in place)
 --   staff_clear_sign_in_lock     20260930110000
---   staff_pin_approve            20260928200000;  _pin_ok 20261004100000;  _mgr_token 20261009163000
+--   staff_pin_approve            20260928200000;  _pin_ok 20261004100000 (+ 20261009163000, 20261222210100 in place);
+--                                _mgr_token 20261009163000
 --   _staff_views_guard           20261111180200
 --   rider_lookup                 20261119000600;  petromin_invite_lookup 20261112234500 (+ 20261113150000 in place)
 --   site_message_send            20261119000600
@@ -290,8 +291,8 @@ $o$r := staff_check_operator_pin(p_name, p_pin);$o$,
 $n$if _op_left(p_name) then return jsonb_build_object('ok', false, 'required', true, 'reason', 'left'); end if;   -- (bh25 db1, app49-2)
   r := staff_check_operator_pin(p_name, p_pin);$n$);
 select pg_temp._bh25_sub('public._pin_ok(text,text)', '_op_left(',
-$o$op_name = op and expires_at >= now()$o$,
-$n$op_name = op and expires_at >= now() and not _op_left(op)$n$);
+$o$op_name = own$o$,
+$n$op_name = own and not _op_left(own)$n$);
 select pg_temp._bh25_sub('public._mgr_token(text)', '_op_left(',
 $o$(o.items -> 'approvers') ? a.op_name$o$,
 $n$(o.items -> 'approvers') ? a.op_name and not _op_left(a.op_name)$n$);

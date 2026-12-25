@@ -56743,6 +56743,9 @@ function _cfPwdTyped(v){
 // (staff_sign_in_lock, asked once per opening) and Reset the wait clears every counter the account
 // has (staff_clear_sign_in_lock, 20260930110000). d.sl: undefined not asked, 'busy', 'gone' (a
 // database without the functions), 'err' (asking failed; the button still works), or the answer.
+// Who may reset it: whoever may set a rider's password, with Forgot password on and theirs to edit (what
+// staff_clear_sign_in_lock asks since 20261225200000; '-forgotpw' switches the section off on its own).
+function _cfSlOk(){return _scYPwdOk()&&_deskTabOk('forgotpw')&&(isAdmin()||_editOk('forgotpw'));}
 function _cfSlHtml(d){
   const s=d.sl;
   if(s==='gone')return`<span class="cf-sl-off">${esc(t('dbPending'))}</span>`;
@@ -56752,7 +56755,7 @@ function _cfSlHtml(d){
     if(locked){let hm='';try{hm=_fmtD(until,{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){}txt=t('slLocked').replace('{0}',hm);}
     else txt=s.fails>0?t('slFails').replace('{0}',s.fails):t('slNone');
   }
-  return`<span class="${locked?'cf-sl-on':'cf-sl-off'}">${esc(txt)}</span>${_scYPwdOk()?`<button type="button" class="btn-sm btn-secondary cf-sl-btn" data-on-click="${_on("_cfSlReset")}">${t('slResetBtn')}</button>`:''}`; // the reset is for those who may set a password (admin, manager, front desk)
+  return`<span class="${locked?'cf-sl-on':'cf-sl-off'}">${esc(txt)}</span>${_cfSlOk()?`<button type="button" class="btn-sm btn-secondary cf-sl-btn" data-on-click="${_on("_cfSlReset")}">${t('slResetBtn')}</button>`:''}`; // the reset is for those who may set a password (admin, manager, front desk)
 }
 function _cfSlPaint(d){const el=document.getElementById('cf-sl');if(el&&S._cf===d)el.innerHTML=_cfSlHtml(d);}
 function _slGone(e){return /PGRST202|Could not find/.test(String((e&&e.code)||'')+String((e&&e.message)||''));}
@@ -56766,11 +56769,11 @@ function _cfSlLoad(d){
   },()=>{d.sl='err';_cfSlPaint(d);});
 }
 async function _cfSlReset(){
-  const d=S._cf;if(!d||d.mode!=='edit'||S._slBusy||!_scYPwdOk())return;
+  const d=S._cf;if(!d||d.mode!=='edit'||S._slBusy||!_cfSlOk())return;
   S._slBusy=true;
   try{
     const{error}=await sb.rpc('staff_clear_sign_in_lock',{p_customer_id:d.id});
-    if(error){if(_slGone(error)){d.sl='gone';_cfSlPaint(d);}toast(_slGone(error)?t('dbPending'):(error.message||t('errConnection')),'error');return;}
+    if(error){if(_slGone(error)){d.sl='gone';_cfSlPaint(d);}toast(_slGone(error)?t('dbPending'):/ROLE_REFUSED/.test(error.message||'')?t('scYRoleNo'):(error.message||t('errConnection')),'error');return;}
     const c=(S.customers||[]).find(x=>String(x.id)===String(d.id));
     const msg=t('slResetLog').replace('{0}',(c&&c.name)||d.origName||'');
     logAction(msg);toast(msg);

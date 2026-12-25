@@ -764,6 +764,33 @@ test.describe('the Apple Wallet pass', () => {
     expect(heads[1].get('x-mm-site-key')).toBe('k'.repeat(32)); // the key the database believes the address beside
   });
 
+  // The website relays every rider's pass from its one address: other riders' misses never refuse a right number
+  // (full review 2026-12-25, wallet1-1).
+  test('a right Petromin number gets its pass after ten misses from the same address', async () => {
+    const env = { APPLE_PASS_P12_BASE64: p12b64, APPLE_PASS_P12_PASSWORD: PW, APPLE_PASS_TYPE_ID: 'pass.test', APPLE_TEAM_ID: 'TEAM', SUPABASE_ANON_KEY: 'anon', SUPABASE_URL: 'https://db.test' };
+    const found = { ok: true, booking_no: 'P-007', company: 'Petrolube', name: 'Lead Rider', phone: '+966500000007', type: 'Road', checked_in: false, riders: [],
+      session: { id: '2099-11-12-pm', title: "Petromin's Wednesdays", start: '2099-11-12T19:00:00+03:00', end: '2099-11-12T22:00:00+03:00', collect: '18:45', place: null } };
+    let asked = 0;
+    globalThis.fetch = (async (u: string | URL | Request, init?: RequestInit) => {
+      const url = String(u);
+      if (url === 'https://db.test/rest/v1/rpc/rider_lookup') { asked++; return new Response(JSON.stringify(JSON.parse(String(init?.body)).p_booking_no === 'P-007' ? found : { ok: false, error: 'notfound' })); }
+      if (url.includes('apple.com')) return new Response(wwdrDer);
+      return new Response('', { status: 404 });
+    }) as typeof fetch;
+    const post = await load('functions/api/wallet-pass.js', 'onRequestPost');
+    const ask = (bookingNo: string) => post({ request: new Request('https://site.test/api/wallet-pass', { method: 'POST', headers: { 'cf-connecting-ip': '203.0.113.55' },
+      body: JSON.stringify({ petromin: { bookingNo, phone: '0500000007', sessionId: '2099-11-12-pm' } }) }), env });
+    for (let i = 0; i < 10; i++) expect((await ask('P-999')).status).toBe(404);
+    // the eleventh miss is told to wait; the right number is read and answered
+    const late = await ask('P-999');
+    expect(late.status).toBe(429);
+    expect(await late.json()).toEqual({ ok: false, error: 'rate limited' });
+    const right = await ask('P-007');
+    expect(right.status).toBe(200);
+    expect(right.headers.get('content-type')).toBe('application/vnd.apple.pkpass');
+    expect(asked).toBe(12);
+  });
+
   test('a signing failure tells the rider nothing about the certificate', async () => {
     const res = await pass(booking, circuit, 'wrong password');
     expect(res.status).toBe(500);
