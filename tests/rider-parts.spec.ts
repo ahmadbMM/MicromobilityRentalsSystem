@@ -89,7 +89,7 @@ test.describe('@customer:parts the rider parts', () => {
     expect(asked).toEqual([]);
     await page.locator('.bld-card').click();
     await expect(page.locator('body')).toHaveClass(/bld-skin/);
-    await expect.poll(() => asked.filter((x) => !x.endsWith('/riders.js')).sort()).toEqual(['/rider-parts/blood.css', '/rider-parts/blood.js', '/rider-parts/riders.js']); // the steps' own rows are on their way too
+    await expect.poll(() => asked.filter((x) => !x.endsWith('/riders.js')).sort()).toEqual(['/rider-parts/blood.css', '/rider-parts/blood.js']); // the steps' own rows are on their way too
     // the code is still on its way: the flow's own head is not drawn yet, and nothing has thrown
     await expect(page.locator('#tab-register .bld-head')).toHaveCount(0);
     await expect(page.locator('#tab-register .mm-reg-foot .btn-primary')).toBeVisible();

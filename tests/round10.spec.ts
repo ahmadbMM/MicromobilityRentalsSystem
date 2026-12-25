@@ -62,9 +62,10 @@ test('switching language mid-signup keeps everything typed', async ({ page }) =>
   expect(await page.evaluate('document.getElementById("a-last").value')).toBe('Babalghoum');
   expect(await page.evaluate('document.getElementById("a-email").value')).toBe('faisal@example.com');
   expect(await page.evaluate('document.getElementById("a-pwd").value')).toBe('Zq8xTselah');
-  // mode switches still start clean
+  // Log in and back keeps what was typed (2026-12-25), never the password
   await page.evaluate('switchAuthMode("login");switchAuthMode("signup")');
-  expect(await page.evaluate('document.getElementById("a-first").value')).toBe('');
+  expect(await page.evaluate('document.getElementById("a-first").value')).toBe('Faisal');
+  expect(await page.evaluate('document.getElementById("a-pwd").value')).toBe('');
 });
 
 test('monkey: 40 random staff-panel clicks produce zero page errors', async ({ page }) => {
