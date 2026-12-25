@@ -95,7 +95,7 @@ test.describe('@customer:lang the word in the bar', () => {
     await expect(globe(page)).toBeHidden();
     expect(await page.evaluate(`document.documentElement.scrollWidth-innerWidth`)).toBe(0);
     await page.locator('#acc-lang-btn').click();
-    await expect(page.locator('.pay-menu-popup [role="option"]')).toHaveCount(11);
+    await expect(page.locator('.pay-menu-popup [role="option"]')).toHaveCount(16);
     await page.locator('.pay-menu-popup [role="option"]', { hasText: 'Français' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(word(page)).toBeHidden(); // a page in another language keeps the globe

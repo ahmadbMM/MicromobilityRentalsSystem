@@ -13,7 +13,7 @@
 // A file of its own, fetched when first needed, with its words in ten languages; the build stamps its address (TST_V).
 // What it takes from the page comes in window._tstDeps (app.src.html _tstLoad). Hand-written, not generated.
 /* global S, sb, esc, _on, _EL, getSession */
-const TST_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const TST_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const TST_T = {
   ab_saturday: ['Saturday community ride', 'جولة السبت الاجتماعية', 'Sortie communautaire du samedi', 'Salida comunitaria del sábado', 'Passeio comunitário de sábado', 'ہفتے کی کمیونٹی رائیڈ', 'शनिवार की कम्युनिटी राइड', 'Community ride tuwing Sabado', 'शनिबारको सामुदायिक सवारी', 'শনিবারের কমিউনিটি রাইড', 'Kayuhan komuniti Sabtu'],
   ab_session: ['Session or rental', 'جلسة أو استئجار', 'Séance ou location', 'Sesión o alquiler', 'Sessão ou aluguer', 'سیشن یا کرایہ', 'सेशन या किराया', 'Session o renta', 'सत्र वा भाडा', 'সেশন বা ভাড়া', 'Sesi atau sewa basikal'],
@@ -88,7 +88,7 @@ function _tstLang(body) {
   if (/[؀-ۿ]/.test(body)) return l === 'ur' ? 'ur' : 'ar';
   if (/[ऀ-ॿ]/.test(body)) return l === 'ne' ? 'ne' : 'hi';
   if (/[ঀ-৿]/.test(body)) return 'bn';
-  return ['fr', 'es', 'pt', 'tl', 'ms'].includes(l) ? l : 'en';
+  return ['fr', 'es', 'pt', 'tl', 'ms', 'de', 'id', 'ja', 'ru', 'zh'].includes(l) ? l : 'en';
 }
 function _tstSince(s) {
   if (!s || !s.year) return '';

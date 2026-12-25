@@ -7,7 +7,7 @@
 // A file of its own, fetched when the row is tapped (_llOpen in app.src.html), with its own words in all ten languages.
 // Hand-written, not generated; the build stamps its address (LL_V).
 /* global S, esc, _on, _EV, _EL, getSession, _cuIc, toast, closeConfirm, shortDate, _ksaYmd, selectEvent, _llMineLoad */
-const LL_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const LL_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const LL_T = {
   title: ['Learn to ride', 'تعلّم ركوب الدراجة', 'Apprendre à rouler', 'Aprender a montar', 'Aprender a pedalar', 'سواری سیکھنا', 'सवारी सीखना', 'Pag-aaral magbisikleta', 'चलाउन सिक्ने', 'চালানো শেখা', 'Belajar berbasikal'],
   lv1: ['Balance', 'التوازن', 'Équilibre', 'Equilibrio', 'Equilíbrio', 'توازن', 'संतुलन', 'Balanse', 'सन्तुलन', 'ভারসাম্য', 'Imbangan'],

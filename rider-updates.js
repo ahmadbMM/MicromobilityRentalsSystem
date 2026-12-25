@@ -9,7 +9,7 @@
 // already. Hand-written, not generated; the build stamps its address (INB_V).
 /* global S, sb, esc, t, _on, getSession, shortDate, _cuIc, _dayWord, _ksaYmd, _skelHtml, _rpcAbsent, setCustTab, _parsePath,
    _wlcOk, _wlcOpen, _commNavOn, _hubGo, VOL_PORTAL, _inbMark, _featOpen, _stcSeek */
-const INB_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const INB_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const INB_T = {
   empty: ['No updates yet', 'لا توجد تحديثات بعد', 'Aucune nouveauté pour le moment', 'Aún no hay novedades', 'Ainda não há novidades', 'ابھی کوئی اپ ڈیٹ نہیں', 'अभी कोई अपडेट नहीं', 'Wala pang update', 'अहिलेसम्म कुनै अपडेट छैन', 'এখনও কোনো আপডেট নেই', 'Belum ada kemas kini'],
   isNew: ['New', 'جديد', 'Nouveau', 'Nuevo', 'Novo', 'نیا', 'नया', 'Bago', 'नयाँ', 'নতুন', 'Baharu'],

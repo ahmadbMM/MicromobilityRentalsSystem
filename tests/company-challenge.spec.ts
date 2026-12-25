@@ -255,7 +255,7 @@ test.describe('@customer:account company challenge: the row, joining, the card',
     await rider(page, { 'rpc:company_challenge_mine': mine(ch({ state: 'ended', badge: true })) });
     await row(page).click();
     await expect(host(page).locator('[data-coch="7"]')).toBeVisible();
-    expect(await page.evaluate(`COCH_LANGS.join()`)).toBe('en,ar,fr,es,pt,ur,hi,tl,ne,bn,ms');
+    expect(await page.evaluate(`COCH_LANGS.join()`)).toBe('en,ar,fr,es,pt,ur,hi,tl,ne,bn,ms,de,id,ja,ru,zh');
     expect(await page.evaluate(`Object.entries(COCH_T).filter(([k,v])=>v.length!==11||v.some(x=>!String(x).trim())).map(([k])=>k)`)).toEqual([]);
     expect(await page.evaluate(`Object.values(COCH_T).flat().filter(x=>/[\\u0660-\\u0669\\u06F0-\\u06F9\\u0966-\\u096F\\u09E6-\\u09EF]/.test(x))`)).toEqual([]); // Latin digits everywhere
     await page.evaluate(`S.lang='ar';_cochRender()`);

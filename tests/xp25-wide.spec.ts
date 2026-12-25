@@ -210,7 +210,7 @@ test.describe('@customer:wide Bookings on a computer', () => {
 
   test('one top bar: logo, tabs, icons, in the order Tab walks them, on every page and in every language at 1024', async ({ page }) => {
     await open(page, ALL, { w: 1024, h: 768 });
-    const L: string[] = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+    const L: string[] = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
     for (const l of L) {
       await page.evaluate(`setLang('${l}')`);
       await page.waitForFunction(`S.lang==='${l}'`);

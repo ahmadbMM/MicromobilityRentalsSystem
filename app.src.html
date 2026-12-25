@@ -98,8 +98,8 @@
        dropped those addresses and the hreflang set with them. It is written here, from ?lang
        alone (a remembered or device language must not change what a URL says it is), and only
        here: a canonical in the markup that a script then rewrites is what Google warns against.
-       Same ten codes as the alternates. -->
-  <script>(function(){try{var q=new URLSearchParams(location.search).get('lang'),l=document.createElement('link');l.rel='canonical';l.href='__SITE_ORIGIN__/'+(['en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms'].indexOf(q)>=0?'?lang='+q:'');document.head.appendChild(l);}catch(e){}})();</script>
+       Same sixteen codes as the alternates. -->
+  <script>(function(){try{var q=new URLSearchParams(location.search).get('lang'),l=document.createElement('link');l.rel='canonical';l.href='__SITE_ORIGIN__/'+(['en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms','de','id','ja','ru','zh'].indexOf(q)>=0?'?lang='+q:'');document.head.appendChild(l);}catch(e){}})();</script>
   <!-- Language lived only in localStorage behind a single URL, so no crawler could ever reach
        the Arabic site — backwards in Jeddah. ?lang= now selects the language on load, which
        gives each one an address these alternates can point at. -->
@@ -114,6 +114,11 @@
   <link rel="alternate" hreflang="ne" href="__SITE_ORIGIN__/?lang=ne">
   <link rel="alternate" hreflang="bn" href="__SITE_ORIGIN__/?lang=bn">
   <link rel="alternate" hreflang="ms" href="__SITE_ORIGIN__/?lang=ms">
+  <link rel="alternate" hreflang="de" href="__SITE_ORIGIN__/?lang=de">
+  <link rel="alternate" hreflang="id" href="__SITE_ORIGIN__/?lang=id">
+  <link rel="alternate" hreflang="ja" href="__SITE_ORIGIN__/?lang=ja">
+  <link rel="alternate" hreflang="ru" href="__SITE_ORIGIN__/?lang=ru">
+  <link rel="alternate" hreflang="zh-Hans" href="__SITE_ORIGIN__/?lang=zh">
   <link rel="alternate" hreflang="x-default" href="__SITE_ORIGIN__/">
   <!-- Structured data for search engines. The origin is substituted at build time from
        site.config.json. The rental point at the circuit: a branch of the company the website describes
@@ -210,7 +215,7 @@
        Arabic or Urdu reader's own face (Rubik's Arabic; IBM Plex Sans Arabic for Urdu) is preloaded
        beside the Latin one: it was found only after fonts.css and app.css, and the first screen
        was drawn in a system font and then set again. -->
-  <script>var _stw=false;try{_stw=localStorage.getItem('cq_staff')==='1'||sessionStorage.getItem('cq_staff_entry')==='1'||/^staff\./i.test(location.hostname)||/[?&](?:staff|bike|locker)(?:[=&]|$)/.test(location.search)||/^\/(?:reports|volunteers|bookings|saturday-ride|waitlist|sessions|lockers|forgot-password|safety|care|dashboard|sales|store|payments|custom-bikes|merch-orders|inventory|workshop|people|badge-requests|ask|testimonials|surveys|race-results|chat|marketplace|ambassadors|vendors|website|messages|analytics|history|team|settings|community|customers)(?:\/|$)/.test(location.pathname);}catch(e){}try{if(/^staff\./i.test(location.hostname)){var _mq=function(q,k,v){document.querySelector(q).setAttribute(k,v);};_mq('link[rel="manifest"]','href','/manifest-staff.json');_mq('meta[name="apple-mobile-web-app-title"]','content','Staff');_mq('meta[name="application-name"]','content','MicroMobility Staff');}}catch(e){}var _bl='';try{var _ql=new URLSearchParams(location.search).get('lang');var _ok=['en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms'];var _sv=localStorage.getItem('cq_lang');if(_ok.indexOf(_sv)<0||(_sv==='en'&&localStorage.getItem('cq_lang_pick')!=='1'))_sv='';_bl=_ok.indexOf(_ql)>=0?_ql:_sv;var _nb='',_nl=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var _i=0;_i<_nl.length&&!_nb;_i++){var _c=String(_nl[_i]||'').toLowerCase();if(_c==='fil'||_c.indexOf('fil-')===0)_c='tl';_c=_c.split('-')[0];if(_ok.indexOf(_c)>=0)_nb=_c;}if(!_bl)_bl=_nb;if(_nl[0]&&!_nb&&(!_bl||_bl==='en')){var _de=document.documentElement,_gm=document.querySelector('meta[name="google"]');_de.setAttribute('translate','yes');_de.classList.remove('notranslate');if(_gm)_gm.remove();}if(_bl){document.documentElement.lang=_bl;if(_bl==='ar'||_bl==='ur')document.documentElement.dir='rtl';}}catch(e){}document.write((_stw?'':_bl==='ar'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/Rubik-var-arabic.woff2" crossorigin>':_bl==='ur'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/IBMPlexArabic-400-arabic.woff2" crossorigin>':'')+(_stw?'<link rel="stylesheet" href="/styles.css?v=0" data-staff-css>':'<link rel="stylesheet" href="/app.css?v=0">'));</script>
+  <script>var _stw=false;try{_stw=localStorage.getItem('cq_staff')==='1'||sessionStorage.getItem('cq_staff_entry')==='1'||/^staff\./i.test(location.hostname)||/[?&](?:staff|bike|locker)(?:[=&]|$)/.test(location.search)||/^\/(?:reports|volunteers|bookings|saturday-ride|waitlist|sessions|lockers|forgot-password|safety|care|dashboard|sales|store|payments|custom-bikes|merch-orders|inventory|workshop|people|badge-requests|ask|testimonials|surveys|race-results|chat|marketplace|ambassadors|vendors|website|messages|analytics|history|team|settings|community|customers)(?:\/|$)/.test(location.pathname);}catch(e){}try{if(/^staff\./i.test(location.hostname)){var _mq=function(q,k,v){document.querySelector(q).setAttribute(k,v);};_mq('link[rel="manifest"]','href','/manifest-staff.json');_mq('meta[name="apple-mobile-web-app-title"]','content','Staff');_mq('meta[name="application-name"]','content','MicroMobility Staff');}}catch(e){}var _bl='';try{var _ql=new URLSearchParams(location.search).get('lang');var _ok=['en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms'].concat(_stw?[]:['de','id','ja','ru','zh']);var _sv=localStorage.getItem('cq_lang');if(_ok.indexOf(_sv)<0||(_sv==='en'&&localStorage.getItem('cq_lang_pick')!=='1'))_sv='';_bl=_ok.indexOf(_ql)>=0?_ql:_sv;var _nb='',_nl=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var _i=0;_i<_nl.length&&!_nb;_i++){var _c=String(_nl[_i]||'').toLowerCase();if(_c==='fil'||_c.indexOf('fil-')===0)_c='tl';_c=_c.split('-')[0];if(_ok.indexOf(_c)>=0)_nb=_c;}if(!_bl)_bl=_nb;if(_nl[0]&&!_nb&&(!_bl||_bl==='en')){var _de=document.documentElement,_gm=document.querySelector('meta[name="google"]');_de.setAttribute('translate','yes');_de.classList.remove('notranslate');if(_gm)_gm.remove();}if(_bl){document.documentElement.lang=_bl;if(_bl==='ar'||_bl==='ur')document.documentElement.dir='rtl';}}catch(e){}document.write((_stw?'':_bl==='ar'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/Rubik-var-arabic.woff2" crossorigin>':_bl==='ur'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/IBMPlexArabic-400-arabic.woff2" crossorigin>':'')+(_stw?'<link rel="stylesheet" href="/styles.css?v=0" data-staff-css>':'<link rel="stylesheet" href="/app.css?v=0">'));</script>
   <noscript><link rel="stylesheet" href="/app.css?v=0"></noscript>
   <link href="/fonts/fonts.css?v=7" rel="stylesheet">
 <script>try{var _dm=navigator.deviceMemory;if(_dm&&_dm<=4)document.documentElement.classList.add('lite');}catch(e){}try{if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios-dt');}catch(e){}try{document.documentElement.setAttribute('data-theme','dark');localStorage.removeItem('cq_theme');(function(){var st=localStorage.getItem('cq_staff_theme')||(localStorage.getItem('cq_booth')==='1'?'booth':''),de=document.documentElement,mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)'),sys=function(){try{if(localStorage.getItem('cq_staff_theme')!=='system')return;if(mq.matches)de.setAttribute('data-staff-theme','dark');else de.removeAttribute('data-staff-theme');}catch(e){}};if(st==='system'&&mq)sys();else if(st==='dark'||st==='booth')de.setAttribute('data-staff-theme',st);if(mq&&mq.addEventListener)mq.addEventListener('change',sys);})();if(localStorage.getItem('cq_phone_simple')==='1')document.documentElement.setAttribute('data-staff-simple','');if(localStorage.getItem('cq_rail')==='hover')document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('rail-hover');});}catch(e){}</script>
@@ -227,9 +232,9 @@
   <script>try{var _ldL;
   // The language (_bl) is the <head> script's, read there before the stylesheets.
   // The screen carries no text now, but its accessible name is still announced, and it is
-  // set here because t() does not exist for another second or two. Same ten languages as
+  // set here because t() does not exist for another second or two. Same languages as
   // the picker; anything else falls through to English.
-  _ldL={en:'Loading',ar:'جارٍ التحميل',es:'Cargando',fr:'Chargement',pt:'Carregando',ur:'لوڈ ہو رہا ہے',hi:'लोड हो रहा है',tl:'Naglo-load',ne:'लोड हुँदैछ',bn:'লোড হচ্ছে',ms:'Memuatkan'};
+  _ldL={en:'Loading',ar:'جارٍ التحميل',es:'Cargando',fr:'Chargement',pt:'Carregando',ur:'لوڈ ہو رہا ہے',hi:'लोड हो रहा है',tl:'Naglo-load',ne:'लोड हुँदैछ',bn:'লোড হচ্ছে',ms:'Memuatkan',de:'Wird geladen',id:'Memuat',ja:'読み込み中',ru:'Загрузка',zh:'正在加载'};
   document.getElementById('loading-screen').setAttribute('aria-label',_ldL[_bl]||_ldL.en);}catch(e){}try{if(_bl&&_bl!=='en'){window.__langPackCode=_bl;window.__langPack=fetch('/lang/'+_bl+'.json'+(window.__LANG_V&&window.__LANG_V[_bl]?'?v='+window.__LANG_V[_bl]:'')).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}}catch(e){}</script>
 </div>
 <script>
@@ -321,7 +326,7 @@ window.mmLoading=(function(){
   </nav>
   <div class="chrome-tb-end">
     <button type="button" class="lang-sw" id="lang-sw" translate="no" data-on-click='["_arlSwap"]'><span lang="ar" dir="rtl">العربية</span><span lang="en" dir="ltr">English</span></button>
-    <span class="lang-wrap"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg><select class="lang-toggle" id="lang-btn" data-on-change='["setLang",{"@":"value"}]' title="Switch language" aria-label="Switch language"><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option><option value="pt" lang="pt">Português</option><option value="ur" lang="ur">اردو</option><option value="hi" lang="hi">हिन्दी</option><option value="tl" lang="tl">Tagalog</option><option value="ne" lang="ne">नेपाली</option><option value="bn" lang="bn">বাংলা</option><option value="ms" lang="ms">Bahasa Melayu</option></select></span>
+    <span class="lang-wrap"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg><select class="lang-toggle" id="lang-btn" data-on-change='["setLang",{"@":"value"}]' title="Switch language" aria-label="Switch language"><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option><option value="pt" lang="pt">Português</option><option value="ur" lang="ur">اردو</option><option value="hi" lang="hi">हिन्दी</option><option value="tl" lang="tl">Tagalog</option><option value="ne" lang="ne">नेपाली</option><option value="bn" lang="bn">বাংলা</option><option value="ms" lang="ms">Bahasa Melayu</option><option value="de" lang="de">Deutsch</option><option value="id" lang="id">Bahasa Indonesia</option><option value="ja" lang="ja">日本語</option><option value="ru" lang="ru">Русский</option><option value="zh" lang="zh">简体中文</option></select></span>
     <div class="topbar-right" id="topbar-right"></div>
   </div>
 </header>
@@ -2598,7 +2603,15 @@ const LANGS=[
   {code:'ne',short:'NE',label:'नेपाली',locale:'ne-NP-u-ca-gregory-nu-latn'},
   {code:'bn',short:'BN',label:'বাংলা',locale:'bn-BD-u-ca-gregory-nu-latn'},
   {code:'ms',short:'MS',label:'Bahasa Melayu',locale:'ms-MY-u-ca-gregory-nu-latn'},
+  // The other five of the website (26 December 2026), on the rider pages only (rider:true): the staff pages, the kiosk and the
+  // messages staff write keep the eleven above (LANGS_ST).
+  {code:'de',short:'DE',label:'Deutsch',locale:'de-DE-u-ca-gregory-nu-latn',rider:true},
+  {code:'id',short:'ID',label:'Bahasa Indonesia',locale:'id-ID-u-ca-gregory-nu-latn',rider:true},
+  {code:'ja',short:'JA',label:'日本語',locale:'ja-JP-u-ca-gregory-nu-latn',rider:true},
+  {code:'ru',short:'RU',label:'Русский',locale:'ru-RU-u-ca-gregory-nu-latn',rider:true},
+  {code:'zh',short:'中文',label:'简体中文',locale:'zh-CN-u-ca-gregory-nu-latn',rider:true},
 ];
+const LANGS_ST=LANGS.filter(l=>!l.rider);
 // A browser without a language's data (Chromium has no Nepali) does not fail: it formats in the DEVICE's language, its
 // digits and its calendar, so on an Arabic phone the Nepali desk read "٣٠ نوفمبر" (found 2026-11-30). Such a language
 // formats as English (Latin digits, Gregorian) instead.
@@ -2606,6 +2619,8 @@ try{LANGS.forEach(l=>{if(!Intl.DateTimeFormat.supportedLocalesOf([l.locale]).len
 function _langOf(code){return LANGS.find(l=>l.code===code)||LANGS[0];}
 function _isRtl(code){return !!_langOf(code||(S&&S.lang)||'en').rtl;}
 function _locale(){return _langOf(S&&S.lang).locale;}
+// The languages this page can be read in: a staff device (_stw, the head's early script) and the panel have the eleven.
+function _langList(){let st=typeof _stw!=='undefined'&&_stw;try{st=st||S.view==='staff';}catch(_){}return st?LANGS_ST:LANGS;}
 // The device's language, mapped onto the languages we carry: `pt-BR` is Portuguese,
 // `fil` (how iOS and Android name Filipino) is Tagalog. Empty when none of them match.
 function _browserLang(){
@@ -2615,7 +2630,7 @@ function _browserLang(){
       let c=String(raw||'').toLowerCase();
       if(c==='fil'||c.startsWith('fil-'))c='tl';
       c=c.split('-')[0];
-      if(LANGS.some(l=>l.code===c))return c;
+      if(_langList().some(l=>l.code===c))return c;
     }
   }catch(e){}
   return'';
@@ -2626,12 +2641,12 @@ function _browserLang(){
 function _savedLang(){
   try{
     const v=localStorage.getItem('cq_lang');
-    if(!v||!LANGS.some(l=>l.code===v))return'';
+    if(!v||!_langList().some(l=>l.code===v))return'';
     if(v==='en'&&localStorage.getItem('cq_lang_pick')!=='1')return'';
     return v;
   }catch(e){return'';}
 }
-try{window.addEventListener('mm-lang',()=>{let v='';try{v=localStorage.getItem('mm_lang');}catch(_){}if(LANGS.some(l=>l.code===v))setLang(v);});}catch(e){}
+try{window.addEventListener('mm-lang',()=>{let v='';try{v=localStorage.getItem('mm_lang');}catch(_){}if(_langList().some(l=>l.code===v))setLang(v);});}catch(e){}
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_showLangMenu_1(event,el,a0){setLang(a0);document.querySelectorAll('.pay-menu-popup').forEach(m=>m.remove())}
 function showLangMenu(evt){
@@ -2639,7 +2654,7 @@ function showLangMenu(evt){
   const menu=document.createElement('div');
   menu.className='pay-menu-popup';menu.setAttribute('role','listbox');menu.setAttribute('aria-label',t('switchLangTip'));
   menu.style.cssText='position:fixed;z-index:9001;background:var(--s2);border:1.5px solid var(--border);border-radius:4px;padding:5px;min-width:150px;box-shadow:0 6px 24px rgba(0,0,0,.6)';
-  menu.innerHTML=LANGS.map(l=>`<button class="pay-menu-opt${S.lang===l.code?' active':''}" role="option" lang="${l.code}" dir="${l.rtl?'rtl':'ltr'}" aria-selected="${S.lang===l.code}" data-on-click="${_on("_on_showLangMenu_1",_EV,_EL,l.code)}">${esc(l.label)}</button>`).join('');
+  menu.innerHTML=_langList().map(l=>`<button class="pay-menu-opt${S.lang===l.code?' active':''}" role="option" lang="${l.code}" dir="${l.rtl?'rtl':'ltr'}" aria-selected="${S.lang===l.code}" data-on-click="${_on("_on_showLangMenu_1",_EV,_EL,l.code)}">${esc(l.label)}</button>`).join('');
   document.body.appendChild(menu);
   const _anc=(evt&&evt.target&&evt.target.closest)?evt.target.closest('button'):null; // under the delegated dispatcher currentTarget is the document
   const r=_anc?_anc.getBoundingClientRect():{left:20,bottom:60,right:170};
@@ -2654,7 +2669,7 @@ function showLangMenu(evt){
 function _langFromUrl(){
   try{
     const q=new URLSearchParams(location.search).get('lang');
-    return (q&&LANGS.some(l=>l.code===q))?q:'';
+    return (q&&_langList().some(l=>l.code===q))?q:'';
   }catch(e){return'';}
 }
 // The service worker keeps the words of the language this phone reads, so it opens in it with no signal (25 December 2026:
@@ -2668,6 +2683,7 @@ function _swLang(l){
 // choice from the globe is. Which word shows, and that a page in another language has the globe alone, is styles.css (.lang-sw).
 function _arlSwap(){setLang(S.lang==='ar'?'en':'ar');}
 function setLang(lang,_fromUrl){
+  if(_langOf(lang).rider&&_langList()===LANGS_ST){lang='en';_fromUrl=true;} // the staff pages are not written in it
   S.lang=lang;_swLang(lang);
   // Not loaded yet: draw now in English (the fallback t() already uses) and draw again the
   // moment the pack arrives. Never block the first paint on a network round trip.
@@ -2694,7 +2710,7 @@ function setLang(lang,_fromUrl){
   // The header dropdown lists every language by its own name and shows the current one.
   {const _lb=document.getElementById('lang-btn');
    if(_lb){
-     if(_lb.options.length!==LANGS.length)_lb.innerHTML=LANGS.map(l=>`<option value="${l.code}" lang="${l.code}">${l.label}</option>`).join('');
+     const _ll=_langList();if(_lb.options.length!==_ll.length)_lb.innerHTML=_ll.map(l=>`<option value="${l.code}" lang="${l.code}">${l.label}</option>`).join('');
      _lb.value=lang;_lb.title=t('switchLangTip');_lb.setAttribute('aria-label',t('switchLangTip'));}}
   _pageNames(); // the title, the description and the markup's own names, as the picker above
   _syncTranslate(S.view);
@@ -3806,7 +3822,7 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['customer_given_places','staff_waiver_accepts','sessions_public','my_gated_sessions','customer_ride_albums','customer_riders_list',const _READ_RPC=new Set(['customer_member_card','staff_member_card','customer_riders_list','customer_race_news','customer_help','staff_help_marks','staff_team_pii_min','session_places','staff_access_state','sat_ride_dates','_till_expected','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks','staff_vendor_checkins','staff_volunteer_minors','staff_market_serials',
+const _READ_RPC=new Set(['customer_given_places','staff_waiver_accepts','sessions_public','my_gated_sessions','customer_ride_albums','customer_member_card','staff_member_card','customer_riders_list','customer_race_news','customer_help','staff_help_marks','staff_team_pii_min','session_places','staff_access_state','sat_ride_dates','_till_expected','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks','staff_vendor_checkins','staff_volunteer_minors','staff_market_serials',
   // 2026-12-11, each STABLE in the database (it cannot save): the rider's page reads that went out as saves, past the lane
   'customer_wallet','customer_updates_unread','customer_lockers','customer_locker_offer','customer_care_mine','volunteer_me','learn_ladder','circuit_mine','customer_my_badge_requests','saturday_link_only','survey_public','xp_kind_ratings','public_rider_score','distance_board','rider_read_batch',
   'customer_booking_state', // what an open ticket asks every 20 seconds (20261227140000), STABLE
@@ -6949,7 +6965,7 @@ function fmtDate(d){return _ksaYmd(d);}
 // _fmtD(date, options, locale) prints with it (the desk's language unless a locale is given: a message's own);
 // with no field named it prints the whole date and time, as toLocaleString did. _fmtN is the same for a number.
 // Never read a YYYY-MM-DD key back from these: that is _ksaYmd (the en-CA note above).
-function _hcOf(loc){return /^(en|fr|es|pt|ne)\b/.test(String(loc||''))?'h23':'h12';}
+function _hcOf(loc){return /^(en|fr|es|pt|ne|de|id|ja|ru|zh)\b/.test(String(loc||''))?'h23':'h12';}
 const _DTF=new Map(),_DT_FIELDS=['weekday','era','year','month','day','dayPeriod','hour','minute','second','fractionalSecondDigits','timeZoneName','dateStyle','timeStyle'];
 function _dtf(loc,opt){
   const k=loc+'|'+JSON.stringify(opt||{});let f=_DTF.get(k);if(f)return f;
@@ -10178,6 +10194,7 @@ function showView(v){
   document.getElementById('view-customer').classList.toggle('active',v==='customer');
   document.getElementById('view-staff').classList.toggle('active',v==='staff');
   document.body.classList.toggle('view-staff',v==='staff');_syncTranslate(v);
+  if(v==='staff'&&_langOf(S.lang).rider)setLang('en',true); // read in German, Japanese ... until now: the panel is not
   _syncCustNav();
   document.title=_pageTitle(); // one name per address, in the language on screen (2026-10-05)
   renderTopbarRight();
@@ -10894,7 +10911,7 @@ function _featStHtml(s){
 // the place is not said a second time under it (2026-12-01).
 function _featCardHtml(s){
   const ds=String(s.session_date||s.id).slice(0,10),yg=_isYoga(s),fh=_isFarm(s),kt=_isKtri(s)||_isKtbus(s),kb=_isKtbus(s),tp=_isPaint(s);let wd='',dn=ds.slice(8),mo='';
-  try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>_fmtD(d,{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'});mo=f({month:'short'});}catch(e){}
+  try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>_fmtD(d,{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'}).replace('日','');mo=f({month:'short'});}catch(e){}
   const st=_featStHtml(s);
   const row=l=>l.filter(Boolean).map(x=>`<span><bdi>${_sarA(esc(x))}</bdi></span>`).join(''); // the span takes the page's direction (its rule and room sit on its start side); the bdi keeps the words' own
   return`<button type="button" class="feat-card ${_evClass(s)}${yg?' feat-yg':''}${fh?' feat-fh':''}${kt?' feat-kt':''}${tp?' feat-tp':''}" data-feat="${esc(s.id)}" data-on-click="${_on("_featOpen",s.id)}">
@@ -21053,7 +21070,7 @@ function _hxUpHtml(cust,rows,said,bu){
   if(!l.length)return'';
   return`<h2 class="landing-events-title" id="hx-up-h">${t('landUp')}</h2><div class="hx-up" role="list" aria-labelledby="hx-up-h">${l.map(s=>{
     const ds=String(s.session_date||s.id).slice(0,10);let wd='',dn=ds.slice(8);
-    try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>_fmtD(d,{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'});}catch(e){}
+    try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>_fmtD(d,{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'}).replace('日','');}catch(e){}
     return`<div role="listitem"><button type="button" class="hx-d ${_evClass(s)}" data-hx-d="${esc(s.id)}" data-on-click="${_on('_featOpen',s.id)}">
       <span class="hx-d-day"><span>${esc(wd)}</span><b>${esc(dn)}</b></span>
       <span class="hx-d-c"><span class="hx-d-t">${esc(_evMatch(s,'jcc')?t('landJccCardTitle'):_evName(s))}</span><span class="hx-d-s">${_ltrH(sessionTimeZ(s))} ${_sgChip(s)}</span></span>
@@ -25407,7 +25424,7 @@ function _sessDays(list,row,nt){
   const days=[];
   list.forEach(s=>{const d=String(s.session_date||s.id).slice(0,10),g=days[days.length-1];if(g&&g.d===d)g.l.push(s);else days.push({d,s,l:[s]});});
   return days.map(g=>{const dw=_dayWord(g.d),h=`${dw?`<strong class="sess-card-dw">${esc(dw)}</strong> &middot; `:''}${esc(dayLabel(g.s.day))} &middot; ${esc(_dayNoYear(g.d))}`;
-    return`<section class="sess-day${nt?' sess-nt'+(g.l.length>1?' sess-nt-m':''):''}"><h3 class="sess-day-h"${nt?` id="nd-${esc(g.s.id)}"`:''}>${nt?`<span class="sr-only">${h}</span><span class="sess-dt" aria-hidden="true"><span>${esc(_dayDow(g.d))}</span><b>${esc(_dayBit(g.d,{day:'numeric'}))}</b><span>${esc(_dayBit(g.d,{month:'short'}))}</span></span>`:h}</h3>
+    return`<section class="sess-day${nt?' sess-nt'+(g.l.length>1?' sess-nt-m':''):''}"><h3 class="sess-day-h"${nt?` id="nd-${esc(g.s.id)}"`:''}>${nt?`<span class="sr-only">${h}</span><span class="sess-dt" aria-hidden="true"><span>${esc(_dayDow(g.d))}</span><b>${esc(_dayBit(g.d,{day:'numeric'}).replace('日',''))}</b><span>${esc(_dayBit(g.d,{month:'short'}))}</span></span>`:h}</h3>
       <div class="sess-day-list">${g.l.map(row).join('')}</div></section>`;}).join('');
 }
 // ── The Reserve calendar (the user, 2026-11-16: "add a calendar view in reserve section for customers") ─────────────
@@ -41076,7 +41093,7 @@ function _mlkTxHtml(p,lbl,long,ro){
   const m=_mlkMap(p),off=ro?' disabled':'',id='mlk-'+p.replace(/\./g,'-');
   const inp=lg=>{const L=_langOf(lg),v=esc(String(m[lg]||'')),a=`id="${id}-${lg}" dir="${L.rtl?'rtl':'auto'}" lang="${lg}" maxlength="1000"${off} data-on-input="${_on('_mlkTxIn',p,lg,_EL)}"`,al=esc(lbl+' · '+L.label);
     return`<div class="mlk-ln"><span class="mlk-lg">${esc(L.short)}</span>${long?`<textarea rows="2" aria-label="${al}" ${a}>${v}</textarea>`:`<input type="text" aria-label="${al}" ${a} value="${v}">`}</div>`;};
-  const more=LANGS.filter(L=>L.code!=='en'&&L.code!=='ar');
+  const more=LANGS_ST.filter(L=>L.code!=='en'&&L.code!=='ar');
   return`<div class="mlk-tx" data-mlk="${esc(p)}"><div class="mlk-tx-h"><b>${esc(lbl)}</b>${ro?'':`<button type="button" class="btn-sm btn-secondary mlk-reset" data-on-click="${_on('_mlkTxReset',p)}">${esc(t('mlkReset'))}</button>`}</div>
     ${inp('en')}${inp('ar')}<details class="mlk-more"${more.some(L=>m[L.code])?' open':''}><summary>${esc(t('mlkMoreLangs'))}</summary>${more.map(L=>inp(L.code)).join('')}</details></div>`;
 }
@@ -55814,7 +55831,7 @@ function _caBkMsgsRender(){
       <div class="ca-msg-head"><div class="modal-title cmy-m0" id="ca-bk-m-title">${esc(t('caBkMsgsTitle').replace('{0}',String(ok.length)))}</div>
         <button type="button" class="ca-x x-close" data-on-click="${_on("_caBkMsgsClose")}" aria-label="${t('closeBtn')}">&times;</button></div>
       <div class="ca-msg-sub">${esc(t(ok.length?'caBkMsgsSub':'caBkNoneDone'))}</div>
-      ${first?`<label class="ca-msg-lang">${t('caMsgLang')}<select data-on-change="${_on("_caBkLangSet",_P("value"))}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===plang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
+      ${first?`<label class="ca-msg-lang">${t('caMsgLang')}<select data-on-change="${_on("_caBkLangSet",_P("value"))}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===plang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
       ${M.kind==='invite'&&M.waLink?`<label class="ca-wa-opt"><input type="checkbox"${M.wa?' checked':''} data-on-change="${_on("_caBkWaSet",_P("checked"))}">${esc(t('caInvWaLbl'))}</label>`:''}
       <textarea class="ca-msg ca-bk-pv" readonly dir="${_isRtl(plang)?'rtl':'ltr'}" aria-label="${esc(t('caBkPreview'))}">${esc(pv)}</textarea>`:''}
       <div class="ca-bk-list">${M.rows.map(row).join('')}</div>
@@ -56124,7 +56141,7 @@ function _apFormSettings(){
   const rows=CF_QS.map(([k])=>{
     const q=_cfQ(k),own=Object.keys(q.label).length;
     const ed=E&&E.k===k?`<div class="cf-ed">
-        <select class="filter-select" aria-label="${esc(t('caMsgLang'))}" data-on-change="${_on("_cfEdLang",_P("value"))}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===E.lang?' selected':''}>${esc(l.label)}${q.label[l.code]?' ✓':''}</option>`).join('')}</select>
+        <select class="filter-select" aria-label="${esc(t('caMsgLang'))}" data-on-change="${_on("_cfEdLang",_P("value"))}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===E.lang?' selected':''}>${esc(l.label)}${q.label[l.code]?' ✓':''}</option>`).join('')}</select>
         <input id="cf-lbl" class="search-input cf-lbl" type="text" maxlength="140" dir="${_isRtl(E.lang)?'rtl':'ltr'}" value="${esc(q.label[E.lang]||'')}" placeholder="${esc(t('cfLblPh'))}" aria-label="${esc(t('cfWording'))}">
         <button type="button" class="btn-sm btn-primary" data-on-click="${_on("_cfEdSave")}">${t('saveBtn')}</button>
       </div>`:'';
@@ -57106,7 +57123,7 @@ function _caMsgRender(){
       <div class="ca-msg-sub">${t(m.kind==='invite'?'caMsgInvite':m.kind==='new'?'caMsgNew':m.kind==='existing'?'caMsgExisting':m.kind==='fix'?'caMsgFix':m.kind==='temp'?'tpMsgSub':m.kind==='link'?'slMsgSub':'caMsgReject')}</div>
       ${m.d.password?`<div class="ca-pwd-box"><span>${t('caPwdLbl')}</span><b class="ca-pwd" dir="ltr">${esc(m.d.password)}</b></div>`:''}
       ${(m.kind==='new'||m.kind==='invite')&&m.d.password?`<button type="button" class="btn-secondary btn-sm ca-tp-go" data-on-click="${_on("_caMsgTemp")}">${t('caTpMsgBtn')}</button>`:''}
-      <label class="ca-msg-lang">${t('caMsgLang')}<select id="ca-msg-lang" data-on-change="${_on("_on__caMsgRender_2",_EV,_EL)}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===m.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
+      <label class="ca-msg-lang">${t('caMsgLang')}<select id="ca-msg-lang" data-on-change="${_on("_on__caMsgRender_2",_EV,_EL)}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===m.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
       ${m.kind==='invite'&&m.d.waLink?`<label class="ca-wa-opt"><input type="checkbox" id="ca-msg-wa"${m.d.wa?' checked':''} data-on-change="${_on("_caMsgWa",_P("checked"))}">${esc(t('caInvWaLbl'))}</label>`:''}
       <textarea id="ca-msg-text" class="ca-msg" readonly dir="${_isRtl(m.lang)?'rtl':'ltr'}" aria-label="${esc(t('caMsgTitle').replace('{0}',m.d.name||''))}">${esc(txt)}</textarea>
       <div class="ca-actions">
@@ -57931,7 +57948,7 @@ function _laMsgRender(){
       </div>
       <div class="ca-msg-sub">${t(sub)}</div>
       ${m.d.password?`<div class="ca-pwd-box"><span>${t('caPwdLbl')}</span><b class="ca-pwd" dir="ltr">${esc(m.d.password)}</b></div>`:''}
-      <label class="ca-msg-lang">${t('caMsgLang')}<select id="la-msg-lang" data-on-change="${_on("_on__laMsgRender_2",_EV,_EL)}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===m.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
+      <label class="ca-msg-lang">${t('caMsgLang')}<select id="la-msg-lang" data-on-change="${_on("_on__laMsgRender_2",_EV,_EL)}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===m.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
       <textarea id="la-msg-text" class="ca-msg" readonly dir="${_isRtl(m.lang)?'rtl':'ltr'}" aria-label="${esc(t('caMsgTitle').replace('{0}',a.name||''))}">${esc(txt)}</textarea>
       <div class="ca-actions">
         <button type="button" class="btn-primary la-copy" data-on-click="${_on("_laMsgCopy")}">${t('caCopyBtn')}</button>
@@ -58074,7 +58091,7 @@ function _tplLoad(force){
 function _tplOver(id,lang){const o=S._tpl&&_own(S._tpl,id)&&S._tpl[id];const v=o&&_own(o,lang)?o[lang]:null;return typeof v==='string'&&v.trim()?v:null;}
 function _tplOwnAny(id){const o=S._tpl&&_own(S._tpl,id)&&S._tpl[id];return !!o&&typeof o==='object'&&Object.values(o).some(v=>typeof v==='string'&&v.trim());}
 // Every message is written in any language the app speaks (2026-10-09; the applications' since 2026-10-07).
-function _tplLangs(){return LANGS.map(l=>l.code);}
+function _tplLangs(){return LANGS_ST.map(l=>l.code);}
 function _tplFill(src,vars){
   // In a message with Arabic or Urdu in it, each filled-in value that holds Latin letters or digits (a name, a booking code,
   // a phone number, a time) is isolated (_isoT), so it cannot reorder inside the right-to-left line; one that sits inside
@@ -58387,7 +58404,7 @@ const RM_TPL_ID={ride:'rm_ride',privacy:'rm_privacy',etiq:'rm_etiq'};
 // The language last picked on this device: it always started on English, row after row.
 // The message pop-ups (this one, the announcements, Invite) speak every language the app does (ui30, 2026-11-30: "do them
 // all"; English and Arabic only before). The one picked last is kept on this device; a rider's own opens in theirs.
-function _msgLangOk(g){return LANGS.some(l=>l.code===g);}
+function _msgLangOk(g){return LANGS_ST.some(l=>l.code===g);}
 function _rmLangPref(){try{const g=localStorage.getItem('cq_rm_lang');return _msgLangOk(g)?g:'en';}catch(_){return'en';}}
 function _msgLangKeep(g){try{localStorage.setItem('cq_rm_lang',g);}catch(_){}}
 // The language the rider's nationality suggests (REM_NAT_LANG, as the reminders pick it), else the one picked last.
@@ -58397,7 +58414,7 @@ function _msgRiderLang(cid){
   return _rmLangPref();
 }
 function _msgLangLbl(g){return g==='ar'?t('tplArabic'):g==='en'?t('tplEnglish'):_langOf(g).label;}
-function _msgLangs(cur,attr,fn){return`<div class="rm-langs" role="group" aria-label="${esc(t('setLanguage'))}">${LANGS.map(l=>`<button type="button" class="toggle-btn${cur===l.code?' active':''}" aria-pressed="${cur===l.code}" data-${attr}="${l.code}" data-on-click="${_on(fn,l.code)}">${esc(_msgLangLbl(l.code))}</button>`).join('')}</div>`;}
+function _msgLangs(cur,attr,fn){return`<div class="rm-langs" role="group" aria-label="${esc(t('setLanguage'))}">${LANGS_ST.map(l=>`<button type="button" class="toggle-btn${cur===l.code?' active':''}" aria-pressed="${cur===l.code}" data-${attr}="${l.code}" data-on-click="${_on(fn,l.code)}">${esc(_msgLangLbl(l.code))}</button>`).join('')}</div>`;}
 // No text in that language yet (only English and Arabic are built in): an admin writes it in Message templates.
 function _msgMissHtml(id,L,fn){return`<div class="ann-miss" role="status"><p>${esc(t('msgNoText').replace('{0}',_msgLangLbl(L)))}</p>${isAdmin()?`<button type="button" class="btn-sm btn-secondary msg-write" data-on-click="${_on(fn,id)}">${esc(t('annWrite'))}</button>`:`<p>${esc(t('annAskAdmin'))}</p>`}</div>`;}
 function _rmLang(g){if(S._rmMsg&&_msgLangOk(g)){S._rmMsg.lang=g;S._rmMsg.auto=false;_msgLangKeep(g);_rmRender();}}
@@ -61580,7 +61597,7 @@ function _koTouch(){
     if(K.step!=='home'||S.lang!==K.lang0){_koReset();_koRender();}},K.step==='done'?KO_DONE_MS:KO_IDLE_MS);
 }
 function _koLang(v,quiet){
-  if(!LANGS.some(l=>l.code===v))return;
+  if(!LANGS_ST.some(l=>l.code===v))return;
   setLang(v,true);
   Promise.resolve(_langLoaded(v)||loadLangPack(v)).then(()=>{if(S._kiosk&&S.lang===v)_koRender();},()=>{});
   if(!quiet)_koRender();
@@ -61891,7 +61908,7 @@ function _koRender(){
   const cur=S.lang;
   h.innerHTML=`<div class="ko-wrap" role="dialog" aria-modal="true" aria-labelledby="ko-title">
     <header class="ko-top"><span class="ko-brand">MicroMobility</span>
-      <label class="ko-lang">${_cuIc('globe',18)}<span class="sr-only">${t('setLanguage')}</span><select aria-label="${esc(t('setLanguage'))}" data-on-change="${_on('_koLang',_P('value'))}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${cur===l.code?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label></header>
+      <label class="ko-lang">${_cuIc('globe',18)}<span class="sr-only">${t('setLanguage')}</span><select aria-label="${esc(t('setLanguage'))}" data-on-change="${_on('_koLang',_P('value'))}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${cur===l.code?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label></header>
     <main class="ko-main" tabindex="-1">${_koBody()}</main>
     <footer class="ko-foot"><button type="button" class="ko-exit" data-on-click="${_on('_koExit')}">${_artIcon('person',12)} ${t('kioskStaffBtn')}</button></footer>
   </div>`;
@@ -70667,7 +70684,7 @@ function _setMine(){
   return`<section class="form-section set-card" aria-labelledby="set-h-pers"><h2 class="form-title" id="set-h-pers">${t('setPersonal')}</h2>
       <div class="ca-sub">${t('setPersonalSub')}</div>
       <div class="form-group"><label for="set-start">${t('setStartOn')}</label><select id="set-start" class="filter-select" data-on-change="${_on('_setStart',_P('value'))}"><option value="">${t('setStartUsual')}</option>${secs.map(k=>`<option value="${k}"${st===k?' selected':''}>${esc(_sectionName(k))}</option>`).join('')}</select></div>
-      <div class="form-group"><label for="set-lang">${t('setLanguage')}</label><select id="set-lang" class="filter-select" data-on-change="${_on('_setLangPick',_P('value'))}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${S.lang===l.code?' selected':''}>${esc(l.label)}</option>`).join('')}</select></div>
+      <div class="form-group"><label for="set-lang">${t('setLanguage')}</label><select id="set-lang" class="filter-select" data-on-change="${_on('_setLangPick',_P('value'))}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${S.lang===l.code?' selected':''}>${esc(l.label)}</option>`).join('')}</select></div>
       <fieldset class="set-tb"><legend class="set-k">${t('setTabBar')}</legend><div class="set-hint">${t('setTabBarHint')}</div>
         <div class="set-togs">${secs.map(k=>{const on=tb.includes(k);return`<label class="set-tog"><input type="checkbox" data-set-tb="${k}"${on?' checked':''}${!on&&full?' disabled':''} data-on-change="${_on('_setTabBar',k,_P('checked'))}"><span>${esc(_sectionName(k))}</span></label>`;}).join('')}</div>
         ${_tbMine()?`<button type="button" class="btn-sm btn-muted" id="set-tb-reset" data-on-click="${_on('_setTabBarReset')}">${t('setTabBarReset')}</button>`:''}</fieldset>
@@ -75367,7 +75384,7 @@ function _remPaint(){
       :`<div class="seg-prog" aria-live="polite"><b>${esc(t('segMsgFinished'))}</b><div class="am-meta">${esc(t('segMsgDone').replace('{0}',R.sent).replace('{1}',R.skipped))}</div>
       <div class="seg-acts"><button type="button" class="btn-secondary" data-on-click="${_on("_remRunBack")}">${t('remBackToList')}</button></div></div>`;
   }else{
-    const lopts=cur=>LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
+    const lopts=cur=>LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
     body=`<div class="seg-kind" role="group" aria-label="${esc(t('remKindLbl'))}">${[['24h','remKind24'],['2h','remKind2'],['late','n6cLateKind']].map(([k,l])=>`<button type="button" class="toggle-btn${g.kind===k?' active':''}" aria-pressed="${g.kind===k}" data-on-click="${_on("_remSet","kind",k)}">${t(l)}</button>`).join('')}</div>
       <div class="am-meta">${esc(t('remSummary').replace('{0}',rows.length).replace('{1}',todo.length).replace('{2}',noNum))}</div>
       ${(g.kind==='late'?_n6cLateColOk():_remColOk())||!rows.length?'':`<div class="am-meta rem-local">${t('remLocalOnly')}</div>`}
@@ -75464,7 +75481,7 @@ function _wloPaint(){
   const claim=_wlMode()==='claim',free=_wlFree(g.sid),line=_wlLine(g.sid),dis=g.busy?' disabled':'';
   // only the offers still open: one that ran out while the dialog was up has no Send left (bug hunt 2026-11-10)
   const live=_wlOffLive(g.offers,null,null),offered=new Set(live.map(o=>o.booking_id)),room=id=>_wloRoom(g,id)>0?dis:' disabled';
-  const lopts=cur=>LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
+  const lopts=cur=>LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
   const until=o=>fmt12h(_fmtD(new Date(o.expires_at),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false},'en-GB'));
   const offersHtml=!claim?'':g.offers===null?(g.err?'':`<div class="am-meta">${t('loadingLabel')}</div>`)
     :live.length?`<h3 class="wlo-h">${t('wloOpenOffers')}</h3><ul class="rem-list">${live.map(o=>{const e=_qGet(o.booking_id);if(!e||e.status!=='waitlist')return'';const ph=_remPhone(e); // a rider off the waitlist has no offer left to send (bug hunt 2026-10-28)
@@ -84335,7 +84352,7 @@ function _dkYWvPaint(){
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_dkYWvBg',_EV,_EL)}"><div class="confirm-box dky-wv" role="dialog" aria-modal="true" aria-labelledby="dky-wv-t">
     <div class="chrome-dh10"><div class="chrome-dt" id="dky-wv-t"${la}>${esc(w[0])}</div><button type="button" data-on-click="${_on('_dkYWvX')}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close">&times;</button></div>
-    <div class="dky-wv-top"><bdi>${esc(W.ids.map(i=>_dqLabel(_qGet(i)||{})).join(', '))}</bdi><select aria-label="${esc(t('setLanguage'))}" data-on-change="${_on('_dkYWvLang',_P('value'))}">${LANGS.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===W.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></div>
+    <div class="dky-wv-top"><bdi>${esc(W.ids.map(i=>_dqLabel(_qGet(i)||{})).join(', '))}</bdi><select aria-label="${esc(t('setLanguage'))}" data-on-change="${_on('_dkYWvLang',_P('value'))}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===W.lang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></div>
     <div class="dky-wv-txt" tabindex="0" role="region" aria-label="${esc(w[0])}"${la}>${esc(w[1])}</div>
     <label class="dky-wv-ok"${la}><input type="checkbox"${W.ok?' checked':''} data-on-change="${_on('_dkYWvTick',_P('checked'))}"><span>${w[2]}</span></label>
     ${W.err?`<div class="dky-wv-err" role="alert"${W.err===tx('waiverRequired')?la:''}>${esc(W.err)}</div>`:''}
@@ -84344,7 +84361,7 @@ function _dkYWvPaint(){
 }
 function _dkYWvBg(event,el){if(event.target===el)_dkYWvX();}
 function _dkYWvX(){S._dkYWv=null;closeConfirm();}
-function _dkYWvLang(v){const W=S._dkYWv;if(!W)return;W.lang=LANGS.some(l=>l.code===v)?v:'en';_dkYWvPaint();}
+function _dkYWvLang(v){const W=S._dkYWv;if(!W)return;W.lang=LANGS_ST.some(l=>l.code===v)?v:'en';_dkYWvPaint();}
 function _dkYWvTick(v){const W=S._dkYWv;if(!W)return;W.ok=!!v;if(W.ok&&W.err){W.err='';_dkYWvPaint();}}
 async function _dkYWvGo(){
   const W=S._dkYWv;if(!W||W.busy)return;
@@ -101591,7 +101608,7 @@ function _segTextSync(){const g=S._seg,ta=document.getElementById('seg-text');if
 // (customers have no language of their own on file), else the staff member's. The message is written once per
 // language among the riders; a language not edited takes the template's text in it (Settings > Messages).
 function _segLang(c){
-  const id=String(c&&c.id||''),ok=l=>!!l&&LANGS.some(x=>x.code===l);
+  const id=String(c&&c.id||''),ok=l=>!!l&&LANGS_ST.some(x=>x.code===l);
   const a=(S._caApps||[]).find(x=>x&&String(x.customer_id||'')===id&&ok(x.lang))||(S._laApps||[]).find(x=>x&&String(x.customer_id||'')===id&&ok(x.lang));
   return a?a.lang:(ok(S.lang)?S.lang:'en');
 }
@@ -112350,7 +112367,7 @@ function _sftPaint(){
   const h=S._sftHost;if(!h||!h.isConnected)return;
   if(!S._lsMap&&!S._lsGone&&!S._sftSeenFail&&Date.now()-(S._sftT0||0)<8000){h.innerHTML=skeletonList();clearTimeout(S._sftTm);S._sftTm=setTimeout(_sftPaint,800);return;} // the last-seen read, for up to 8 s
   const rows=_sftRows(),ed=_editOk('care');
-  const lopts=l=>LANGS.map(x=>`<option value="${esc(x.code)}"${x.code===l?' selected':''}>${esc(x.label||x.code)}</option>`).join('');
+  const lopts=l=>LANGS_ST.map(x=>`<option value="${esc(x.code)}"${x.code===l?' selected':''}>${esc(x.label||x.code)}</option>`).join('');
   const li=x=>{const ph=(x.c&&_waNum(x.c))||x.e.phone||'',wa=_waDigits(ph),s=_sessGet(x.e.sessionId),nm=(x.c&&x.c.name)||x.e.name||'',l=_sftLang(x.cid);
     return`<li class="n6c-ft-row sft-row" data-cid="${esc(x.cid)}"><div class="n6c-ft-who"><b><bdi>${esc(nm)}</bdi></b>${x.ans?` <span class="sft-ans">${esc(t('sftAnswered'))}</span>`:''}
       <div class="am-meta">${esc((s?_evName(s)+' · ':'')+shortDate(_n6cRideKey(x.e).slice(0,10))+' · '+t('n6cFtDays').replace('{0}',String(x.days)))}</div>

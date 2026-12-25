@@ -8,12 +8,12 @@ const pack = (code: string) =>
   JSON.parse(readFileSync(resolve(__dirname, `../lang/${code}.json`), 'utf8')) as Record<string, string>;
 
 const fixtures = { sessions: [], bikes: [], queue_entries: [] };
-const CODES = ['ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const CODES = ['ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 
-// The site speaks eleven languages. The header control is a native <select> listing each one
+// The rider pages speak sixteen languages (eleven, and since 26 December 2026 the website's other five; the staff pages keep the eleven). The header control is a native <select> listing each one
 // by its own name; Arabic and Urdu flip the page right-to-left; the rest read left-to-right.
 test.describe('the language dropdown', () => {
-  test('lists all eleven languages by their own name and switches the page', async ({ page }) => {
+  test('lists all sixteen languages by their own name and switches the page', async ({ page }) => {
     await stubSupabase(page, fixtures);
     await page.goto('/');
     await waitForSb(page);
@@ -21,6 +21,7 @@ test.describe('the language dropdown', () => {
     await expect(sel).toHaveValue('en');
     expect(await sel.locator('option').allTextContents()).toEqual([
       'English', 'العربية', 'Français', 'Español', 'Português', 'اردو', 'हिन्दी', 'Tagalog', 'नेपाली', 'বাংলা', 'Bahasa Melayu',
+      'Deutsch', 'Bahasa Indonesia', '日本語', 'Русский', '简体中文',
     ]);
     await sel.selectOption('fr');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
@@ -56,17 +57,18 @@ test.describe('the language dropdown', () => {
     }
   });
 
-  test('the account screen lists the same eleven languages', async ({ page }) => {
+  test('the account screen lists the same sixteen languages', async ({ page }) => {
     await stubSupabase(page, fixtures);
     await page.goto('/');
     await waitForSb(page);
-    expect(await page.evaluate('LANGS.length')).toBe(11);
-    expect(await page.evaluate(`LANGS.map(l=>l.code).join(',')`)).toBe('en,ar,fr,es,pt,ur,hi,tl,ne,bn,ms');
+    expect(await page.evaluate('LANGS.length')).toBe(16);
+    expect(await page.evaluate(`LANGS.map(l=>l.code).join(',')`)).toBe('en,ar,fr,es,pt,ur,hi,tl,ne,bn,ms,de,id,ja,ru,zh');
+    expect(await page.evaluate(`LANGS_ST.map(l=>l.code).join(',')`)).toBe('en,ar,fr,es,pt,ur,hi,tl,ne,bn,ms');
   });
 });
 
 // With nothing remembered on the device, the site opens in the language the phone is set
-// to — mapped onto the ten we carry — and only falls back to English when none matches.
+// to — mapped onto the ones we carry — and only falls back to English when none matches.
 test.describe('the device language', () => {
   test.describe('a Malaysian phone', () => {
     test.use({ locale: 'ms-MY' });
@@ -138,6 +140,36 @@ test.describe('the device language', () => {
 
   test.describe('a Japanese phone', () => {
     test.use({ locale: 'ja-JP' });
+    test('opens in Japanese, with Japanese dates and Latin digits', async ({ page }) => {
+      await stubSupabase(page, fixtures);
+      await page.goto('/');
+      await waitForSb(page);
+      expect(await page.evaluate('S.lang')).toBe('ja');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+      await expect(page.locator('#land-sub')).toHaveText(pack('ja').landingSub);
+      expect(await page.evaluate(`dayLabel('Sunday')`)).toBe('日曜日');
+    });
+  });
+
+  test.describe('a Chinese phone', () => {
+    test.use({ locale: 'zh-Hans-CN' });
+    test('opens in Chinese on the rider pages, and in English on a staff device', async ({ page }) => {
+      await stubSupabase(page, fixtures);
+      await page.goto('/');
+      await waitForSb(page);
+      expect(await page.evaluate('S.lang')).toBe('zh');
+      await expect(page.locator('#land-sub')).toHaveText(pack('zh').landingSub);
+      await page.addInitScript(() => { localStorage.setItem('cq_staff', '1'); localStorage.setItem('cq_lang', 'zh'); localStorage.setItem('cq_lang_pick', '1'); });
+      await page.reload();
+      await waitForSb(page);
+      expect(await page.evaluate('S.lang')).toBe('en');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(page.locator('select#lang-btn option')).toHaveCount(11);
+    });
+  });
+
+  test.describe('a Korean phone', () => {
+    test.use({ locale: 'ko-KR' });
     test('falls back to English when the device language is not one we carry', async ({ page }) => {
       await stubSupabase(page, fixtures);
       await page.goto('/');

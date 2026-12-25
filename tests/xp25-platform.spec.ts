@@ -226,7 +226,7 @@ test.describe('@platform the later pages\' words, one file per language', () => 
       const src = readFileSync(join(ROOT, m.file), 'utf8'), ship = await cut.shipModule(m.name, src);
       rows += ship.rows;
       if (!ship.rows) { expect(Object.keys(ship.files)).toEqual([]); continue; }
-      expect(Object.keys(ship.files).sort()).toEqual(['ar', 'bn', 'es', 'fr', 'hi', 'ms', 'ne', 'pt', 'tl', 'ur']);
+      expect(Object.keys(ship.files).sort()).toEqual(m.name === 'staff-results' ? ['ar', 'bn', 'es', 'fr', 'hi', 'ms', 'ne', 'pt', 'tl', 'ur'] : ['ar', 'bn', 'de', 'es', 'fr', 'hi', 'id', 'ja', 'ms', 'ne', 'pt', 'ru', 'tl', 'ur', 'zh']);
       const bad = await page.evaluate(({ name, whole, small, files }) => {
         const names = /_mTables\("[a-z-]+",\{([\w$,:]+)\}\)/.exec(small)![1].split(',').map((x) => x.split(':')[0]);
         // the statements that make the tables: run each text in a function of its own, its page code never called

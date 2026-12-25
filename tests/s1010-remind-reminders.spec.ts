@@ -101,7 +101,7 @@ test.describe('@staff:bookings ride reminders', () => {
   test('the templates carry the three messages in all ten languages', async ({ page }) => {
     await open(page);
     const r = await page.evaluate(`(()=>{const ids=['remind_24h','remind_2h','wl_offer'];return{rows:ids.map(id=>!!_tplDef(id)),
-      all:LANGS.every(l=>ids.every(id=>{const v=_tplDefault(id,l.code);return v&&/\\{first_name\\}/.test(v)&&(id==='wl_offer'?/\\{claim_link\\}/.test(v):/\\{cancel_link\\}/.test(v));})),
+      all:LANGS_ST.every(l=>ids.every(id=>{const v=_tplDefault(id,l.code);return v&&/\\{first_name\\}/.test(v)&&(id==='wl_offer'?/\\{claim_link\\}/.test(v):/\\{cancel_link\\}/.test(v));})),
       hi:_tplDefault('remind_24h','hi').startsWith('नमस्ते {first_name}')}})()`); // its cancel link is its first link: nothing on top (2026-11-18)
     expect(r).toEqual({ rows: [true, true, true], all: true, hi: true });
   });

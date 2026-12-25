@@ -13,12 +13,29 @@
 // scripts/build-html.mjs and scripts/assemble-dist.mjs both call shipModule(): the first for the hash the page asks for
 // a module and its words by, the second for the files of dist/. A repo root served as it is (scripts/serve.mjs, the
 // tests) keeps the whole modules, whose rows need nothing put back.
+//
+// The five languages the rider pages took from the website (26 December 2026: German, Indonesian, Japanese, Russian, Chinese)
+// are not in the rows, which stay eleven long. Their words are in i18n/rows/<code>.json, by the row's English:
+// { "Try again": "Erneut versuchen" }, or by "<module>|<English>" where one English text needs two translations. They go
+// into the shipped files of words as places 11 to 15 of a row. A text a file lacks stays English on the page, and
+// scripts/check-i18n.mjs names it. wholeModule() gives scripts/serve.mjs the same for the repo root.
 import { parse } from 'acorn';
 import { minify } from 'terser';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 // The order of a row's strings, the same in every module's own list (HUB_LANGS, RSF_LANGS ...).
 export const ROW_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+// The rider-only languages, in the order they follow the eleven in every module's own list.
+export const MORE_LANGS = ['de', 'id', 'ja', 'ru', 'zh'];
+// A module of the staff pages has the eleven alone.
+export const STAFF_MODULES = new Set(['staff-results']);
+let _more = null;
+export function moreWords() {
+  return _more ||= Object.fromEntries(MORE_LANGS.map((l) => [l, JSON.parse(readFileSync(new URL(`../i18n/rows/${l}.json`, import.meta.url), 'utf8'))]));
+}
+/** A row's text in a rider-only language, '' when it has none. */
+export const moreWord = (words, name, english) => words[`${name}|${english}`] ?? words[english] ?? '';
 // As app.js and staff.js are minified: no compress, no top-level renames (classic scripts that share the page's globals).
 export const MIN_OPTS = { compress: false, mangle: { toplevel: false }, format: { comments: false } };
 
@@ -52,7 +69,7 @@ function walk(n, see) {
 
 // The module's code with its rows cut to English, and the other languages' words: words[code] = [the language's place in
 // a row, the tables with that language's text where the row was]. A text that is the English one is left out.
-export function cutWords(name, code) {
+export function cutWords(name, code, more = moreWords()) {
   const ast = parse(code, { ecmaVersion: 'latest', sourceType: 'script' });
   const rows = new Map(), cuts = [], tables = new Set(), keep = READ_AR[name];
   const dig = (n, path) => {
@@ -76,7 +93,7 @@ export function cutWords(name, code) {
     const c = st.type === 'ExpressionStatement' && st.expression.type === 'CallExpression' ? st.expression : null;
     if (c && code.slice(c.callee.start, c.callee.end) === 'Object.assign' && c.arguments[0] && c.arguments[0].type === 'Identifier') c.arguments.slice(1).forEach((a) => dig(a, [c.arguments[0].name]));
   }
-  if (!rows.size) return { code, words: {}, rows: 0 };
+  if (!rows.size) return { code, words: {}, rows: 0, tables: [], texts: [] };
   // Read by number: HUB_T.x[3], RSF_T[k][1]. Only the first text is still there.
   const root = (n) => { while (n && n.type === 'MemberExpression') n = n.object; return n && n.type === 'Identifier' ? n.name : ''; };
   walk(ast, (n) => {
@@ -86,20 +103,32 @@ export function cutWords(name, code) {
   });
   if (keep && ![...rows.values()].some((r) => r.both)) throw new Error(`cut-words: no row of ${name}.js matches its READ_AR entry any more (scripts/cut-words.mjs)`);
   const words = {};
-  ROW_LANGS.forEach((lang, i) => {
+  [...ROW_LANGS, ...(STAFF_MODULES.has(name) ? [] : MORE_LANGS)].forEach((lang, i) => {
     if (!i) return;
     const all = {};
     for (const r of rows.values()) {
-      if (!r.cells[i] || r.cells[i] === r.cells[0] || (r.both && lang === 'ar')) continue;
+      const text = i < ROW_LANGS.length ? r.cells[i] : moreWord(more[lang] || {}, name, r.cells[0]);
+      if (!text || text === r.cells[0] || (r.both && lang === 'ar')) continue;
       let o = all;
       for (const k of r.path.slice(0, -1)) o = o[k] ||= {};
-      o[r.path[r.path.length - 1]] = r.cells[i];
+      o[r.path[r.path.length - 1]] = text;
     }
     words[lang] = [i, all];
   });
   let out = code;
   for (const [a, b] of cuts.sort((x, y) => y[0] - x[0])) out = out.slice(0, a) + out.slice(b);
-  return { code: `${out.replace(/\s*$/, '')}\nwindow._mTables&&_mTables('${name}',{${[...tables].join(',')}});\n`, words, rows: rows.size };
+  return { code: `${out.replace(/\s*$/, '')}\n${handOver(name, tables)}`, words, rows: rows.size, tables: [...tables], texts: [...rows.values()].map((r) => r.cells[0]) };
+}
+const handOver = (name, tables) => `window._mTables&&_mTables('${name}',{${[...tables].join(',')}});\n`;
+const wordsFile = (name, l, i, w) => `window._mWords&&_mWords('${name}','${l}',${i},${JSON.stringify(w)});\n`;
+
+// The module as the repo root serves it: whole, handing its tables over all the same, so the rider-only languages' words
+// go into its rows. The eleven's files are empty: their words are in the module.
+export function wholeModule(name, source) {
+  const { words, tables, rows } = cutWords(name, source);
+  if (!rows) return { code: source, files: {} };
+  const files = Object.fromEntries(Object.entries(words).map(([l, [i, w]]) => [l, wordsFile(name, l, i, MORE_LANGS.includes(l) ? w : {})]));
+  return { code: `${source.replace(/\s*$/, '')}\n${handOver(name, tables)}`, files };
 }
 
 // The module as it ships: cut, minified, its words as the files' own text, and one hash of all of it, so a change to a
@@ -108,7 +137,7 @@ export async function shipModule(name, source) {
   const { code: cut, words, rows } = cutWords(name, source);
   const min = await minify(cut, MIN_OPTS);
   if (!min.code) throw new Error(`cut-words: ${name}.js did not minify`);
-  const files = Object.fromEntries(Object.entries(words).map(([l, [i, w]]) => [l, `window._mWords&&_mWords('${name}','${l}',${i},${JSON.stringify(w)});\n`]));
+  const files = Object.fromEntries(Object.entries(words).map(([l, [i, w]]) => [l, wordsFile(name, l, i, w)]));
   const hash = createHash('sha256').update(min.code).update('\0').update(JSON.stringify(files)).digest('hex').slice(0, 10);
   return { code: min.code, cut, files, hash, rows };
 }

@@ -9,7 +9,7 @@
 // A file of its own, fetched when the page first opens (_rhPageOpen in app.src.html), with its own words in ten languages.
 // Hand-written, not generated; the build stamps its address (RH_V).
 /* global S, sb, esc, _on, _EL, getSession */
-const RH_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const RH_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const RH_T = {
   askH: ['Send us a message', 'مراسلتنا', 'Envoyez-nous un message', 'Envíanos un mensaje', 'Envie-nos uma mensagem', 'ہمیں پیغام بھیجیں', 'हमें संदेश भेजें', 'Magpadala sa amin ng mensahe', 'हामीलाई सन्देश पठाउनुहोस्', 'আমাদের মেসেজ পাঠান', 'Hantar mesej kepada kami'],
   msgL: ['Your message', 'رسالتك', 'Votre message', 'Tu mensaje', 'A sua mensagem', 'آپ کا پیغام', 'आपका संदेश', 'Ang mensahe mo', 'तपाईंको सन्देश', 'আপনার মেসেজ', 'Mesej anda'],

@@ -9,6 +9,9 @@ const named = (html) => [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map((m) 
 async function keep(res) {
   if (!res.ok || res.redirected || res.headers.has('x-mm-hold')) return; // the hold page is not the ticket's
   const html = await res.clone().text(), c = await caches.open(CACHE), want = [...named(html), '/fonts/Rubik-var-latin.woff2', '/fonts/Rubik-var-arabic.woff2'];
+  // The words of the five languages few read (t/words-more.js) only where this phone already has them.
+  const more = (html.match(/data-more="(\/t\/words-more\.js[^"]*)"/) || [])[1];
+  if (more && (await c.keys()).some((r) => new URL(r.url).pathname === '/t/words-more.js')) want.push(more);
   for (const u of want) if (!(await c.match(u))) { const r = await fetch(u); if (!r.ok) return; await c.put(u, r); }
   await c.put(PAGE, res);
   for (const r of await c.keys()) { const u = new URL(r.url), k = u.pathname + u.search; if (/^\/t\/./.test(u.pathname) && !want.includes(k)) await c.delete(r); }

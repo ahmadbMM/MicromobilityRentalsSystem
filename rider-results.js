@@ -14,7 +14,7 @@
 /* global S, sb, esc, t, _on, _EV, _EL, _P, _cssv, closeConfirm, _rslSeen, _mrBadgeList, _bdgMineLoad, _bdgMedal, _bdgCol, _bdgName, _shrLoad, _featOpen,
    _bookOnTxt, _evName, _rideKind, allSessions, _hxHeld, _sessLive, _sessPastDay, _sessEnded, _bwOpen, _sessWl, _isApprovalRide, spotsLeft, _infoShowSess,
    _sgOk, _wasRejectedFor, _isT1, _t1On, _isBu, _buUnderAge, _sessOrder */
-const RSF_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const RSF_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const RSF_T = {
   empty: ['No results posted yet', 'لا توجد نتائج منشورة بعد', 'Aucun résultat publié pour le moment', 'Aún no hay resultados publicados', 'Ainda não há resultados publicados', 'ابھی کوئی نتائج شائع نہیں ہوئے', 'अभी कोई परिणाम प्रकाशित नहीं हुआ', 'Wala pang nai-post na resulta', 'अहिलेसम्म कुनै नतिजा प्रकाशित भएको छैन', 'এখনও কোনো ফলাফল প্রকাশিত হয়নি', 'Belum ada keputusan diterbitkan'],
   errLoad: ['The results could not be loaded.', 'تعذّر تحميل النتائج.', 'Impossible de charger les résultats.', 'No se pudieron cargar los resultados.', 'Não foi possível carregar os resultados.', 'نتائج لوڈ نہیں ہو سکے۔', 'परिणाम लोड नहीं हो सके।', 'Hindi ma-load ang mga resulta.', 'नतिजा लोड गर्न सकिएन।', 'ফলাফল লোড করা যায়নি।', 'Keputusan tidak dapat dimuatkan.'],

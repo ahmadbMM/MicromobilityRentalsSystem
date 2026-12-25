@@ -231,7 +231,7 @@ test.describe('@customer:account helper path', () => {
     await rider(page);
     await badges(page);
     await expect(page.locator('#hp-mine')).toBeVisible();
-    expect(await page.evaluate(`HP_LANGS`)).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']);
+    expect(await page.evaluate(`HP_LANGS`)).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh']);
     expect(await page.evaluate(`Object.entries(HP_T).filter(([k,v])=>v.length!==11||v.some(x=>!String(x).trim())).map(([k])=>k)`)).toEqual([]);
     expect(await page.evaluate(`Object.entries(HP_T).filter(([k,v])=>v.some(x=>x.includes('{0}')!==v[0].includes('{0}'))).map(([k])=>k)`)).toEqual([]);
     expect(await page.evaluate(`Object.entries(HP_T).filter(([k,v])=>v.some(x=>/[\\u0660-\\u0669\\u06f0-\\u06f9\\u0966-\\u096f\\u09e6-\\u09ef]/.test(x))).map(([k])=>k)`)).toEqual([]);

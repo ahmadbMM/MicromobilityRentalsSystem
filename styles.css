@@ -20397,6 +20397,10 @@ html body:not(.view-staff) .cust-bnav-btn{height:auto;}
 html body:not(.view-staff) .cust-bnav-btn span{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;}
 /* The stock section's tabs wrap their label instead of cutting it with an ellipsis. */
 body.view-staff #tab-inventory .inv-tabs>.inv-navbtn{overflow:visible;text-overflow:clip;white-space:normal;}
+/* Long German, Russian and Indonesian words divide by their own rules instead of dropping one letter onto the next line;
+   Japanese keeps a long-vowel mark with its word. */
+html:is([lang="de"],[lang="ru"],[lang="id"]) body:not(.view-staff) :is(.bk-tile .bk-t,.type-grid .toggle-btn,.cw-seg .toggle-btn,.cust-bnav-btn span,h1,h2,h3){hyphens:auto;-webkit-hyphens:auto;}
+html[lang="ja"] body:not(.view-staff){line-break:strict;}
 /* A ticket's value that needs two lines splits them evenly, so a time range does not leave its "AM" (or its Arabic mark) alone on the second. */
 body:not(.view-staff) .ticket-value{text-wrap:balance;}
 /* Segmented switches (a bike type, a pay choice) and the staff phone tab bar wrap a long label onto a second line instead

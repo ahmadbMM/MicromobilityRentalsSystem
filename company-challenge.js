@@ -9,7 +9,7 @@
 // A file of its own, fetched only when this page opens (_cochOpen in app.src.html), with its own words in all ten
 // languages. Hand-written, not generated; the build stamps its address (COCH_V).
 /* global S, sb, esc, _on, _P, _EV, getSession, shortDate, _bdgMedal, _cuIc */
-const COCH_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const COCH_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const COCH_T = {
   code: ['Company code', 'رمز الشركة', 'Code de l’entreprise', 'Código de la empresa', 'Código da empresa', 'کمپنی کوڈ', 'कंपनी कोड', 'Code ng kumpanya', 'कम्पनी कोड', 'কোম্পানি কোড', 'Kod syarikat'],
   join: ['Join', 'انضمام', 'Rejoindre', 'Unirme', 'Participar', 'شامل ہوں', 'जुड़ें', 'Sumali', 'सामेल हुनुहोस्', 'যোগ দিন', 'Sertai'],

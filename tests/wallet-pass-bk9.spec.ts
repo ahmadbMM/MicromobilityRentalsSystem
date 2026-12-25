@@ -7,7 +7,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { appSrc } from './helpers/app-src';
 
 // The Wallet pass round of 2026-12-09 (the Bookings report, items 25 and 27-34): the right place on every pass, the pass in
-// the rider's language (lproj strings for all eleven), the start beside the date, the reference under the code, the
+// the rider's language (lproj strings for all sixteen), the start beside the date, the reference under the code, the
 // semantics, the donor's blood type off the front, one serial per rider per session, the events' own art, the KAUST and
 // store details, and the Google pass as an event ticket in its event's colours and the rider's language.
 type Fn = (ctx: { request: Request; env?: Record<string, string> }) => Promise<Response>;
@@ -52,9 +52,9 @@ async function apple(b: typeof booking, sess: Record<string, unknown> | null, ex
 test.describe('@wallet the Apple pass, 2026-12-09', () => {
   test.beforeEach(() => { post = null; });
 
-  test('every pass ships pass.strings in all eleven languages; en.lproj carries the rider’s app language; Western digits', async () => {
+  test('every pass ships pass.strings in all sixteen languages; en.lproj carries the rider’s app language; Western digits', async () => {
     const { files } = await apple(booking, circuit, { lang: 'ar' });
-    for (const d of ['en', 'ar', 'ur', 'hi', 'bn', 'ne', 'fil', 'tl', 'fr', 'es', 'pt', 'ms']) expect(files[`${d}.lproj/pass.strings`], d).toBeTruthy();
+    for (const d of ['en', 'ar', 'ur', 'hi', 'bn', 'ne', 'fil', 'tl', 'fr', 'es', 'pt', 'ms', 'de', 'id', 'ja', 'ru', 'zh-Hans']) expect(files[`${d}.lproj/pass.strings`], d).toBeTruthy();
     const ar = utf16(files['ar.lproj/pass.strings']);
     expect(files['ar.lproj/pass.strings'].slice(0, 2)).toEqual(new Uint8Array([0xff, 0xfe]));
     expect(ar).toContain('"QUEUE" = "الدور";');
@@ -65,11 +65,11 @@ test.describe('@wallet the Apple pass, 2026-12-09', () => {
     const en = await apple(booking, circuit, { lang: 'en' });
     expect(utf16(en.files['en.lproj/pass.strings']).trim()).toBe('');
     expect(utf16(en.files['fr.lproj/pass.strings'])).toContain('"BIKE COLLECTION" = "RETRAIT DU VÉLO";');
-    for (const d of ['ar', 'ur', 'hi', 'bn', 'ne', 'fil', 'fr', 'es', 'pt', 'ms']) {
+    for (const d of ['ar', 'ur', 'hi', 'bn', 'ne', 'fil', 'fr', 'es', 'pt', 'ms', 'de', 'id', 'ja', 'ru', 'zh-Hans']) {
       const s = utf16(en.files[`${d}.lproj/pass.strings`]);
       expect(s, d).not.toMatch(NON_WESTERN_DIGITS);
     }
-    // every label on the pass is a word the table carries in all eleven languages
+    // every label on the pass is a word the table carries in all sixteen languages
     const I = await import('../scripts/wallet/pass-i18n.js' as string);
     for (const set of ['headerFields', 'primaryFields', 'secondaryFields', 'auxiliaryFields', 'backFields']) {
       for (const x of en.t[set] as F[]) expect(I.trKnown(x.label), x.label).toBe(true);

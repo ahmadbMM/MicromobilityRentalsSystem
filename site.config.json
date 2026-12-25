@@ -15,7 +15,12 @@
     "tl",
     "ne",
     "bn",
-    "ms"
+    "ms",
+    "de",
+    "id",
+    "ja",
+    "ru",
+    "zh"
   ],
   "defaultLanguage": "en"
 }

@@ -299,7 +299,7 @@ test.describe('@customer:reserve /api/ics, a date\'s opening', () => {
   test('its words are the app\'s own, in all ten languages', async ({ page }) => {
     const m = await freshModule('functions/api/ics.js');
     const langs = m.FEED_LANGS as string[], words = (m.OPEN_WORDS as Record<string, string[]>).title;
-    expect(words).toHaveLength(11);
+    expect(words).toHaveLength(16);
     await stubSupabase(page, { sessions: [], queue_entries: [] });
     await page.goto('/');
     await waitForSb(page);

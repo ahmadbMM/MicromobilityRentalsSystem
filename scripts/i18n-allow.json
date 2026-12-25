@@ -35,6 +35,8 @@
     "hi/ne:appleLinkedLbl", "hi/ne:askHelpAr", "hi/ne:askPerPerson", "hi/ne:caSortName", "hi/ne:colCheckedIn", "hi/ne:costPerRide",
     "hi/ne:custKpiMauMem", "hi/ne:footerCopy", "hi/ne:intRoad", "hi/ne:ktbDocsT", "hi/ne:logAccount", "hi/ne:n6rGoLine", "hi/ne:scbColOther",
     "hi/ne:spcSeoDescAr", "hi/ne:spcSeoTitleAr", "hi/ne:spsCost", "hi/ne:spsPubAt", "hi/ne:sr2Expect", "hi/ne:sr2MemRode", "hi/ne:srrAvg",
-    "hi/ne:srrFreq", "hi/ne:srrPer", "hi/ne:staffAuthTitle", "hi/ne:tmInvMissAuth", "hi/ne:vndLblLead", "hi/ne:volTitle", "hi/ne:wlCapLabel"
+    "hi/ne:srrFreq", "hi/ne:srrPer", "hi/ne:staffAuthTitle", "hi/ne:tmInvMissAuth", "hi/ne:vndLblLead", "hi/ne:volTitle", "hi/ne:wlCapLabel",
+    "ms/id:bdrProofPick", "ms/id:cwEmpty", "ms/id:errRunKm", "ms/id:errSelectSession", "ms/id:joinQwhere", "ms/id:ktOpening", "ms/id:moveNight",
+    "ms/id:ntiKiosk", "ms/id:rejCardNote", "ms/id:rejTitle", "ms/id:t1TempV", "ms/id:tkClockNow", "ms/id:vtBuy"
   ]
 }

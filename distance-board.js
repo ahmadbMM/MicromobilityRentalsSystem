@@ -14,7 +14,7 @@
 // A file of its own, fetched on the first open (_dbdLoad in app.src.html), with its own words in all eleven languages.
 // Hand-written, not generated; the build stamps its address (DBD_V).
 /* global S, sb, esc, _on, _P, closeConfirm, _cuDlg, toast, getSession, _locale, _bdgMedal, _bdgDay, _cuIc, _shrLoad, todayStr */
-const DBD_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const DBD_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const DBD_T = {
   filters: ['Filters', 'التصفية', 'Filtres', 'Filtros', 'Filtros', 'فلٹرز', 'फ़िल्टर', 'Mga filter', 'फिल्टर', 'ফিল্টার', 'Penapis'],
   title: ['Leaderboards', 'لوحات المتصدرين', 'Classements', 'Clasificaciones', 'Classificações', 'لیڈر بورڈز', 'लीडरबोर्ड', 'Mga Leaderboard', 'लिडरबोर्ड', 'লিডারবোর্ড', 'Papan Pendahulu'],

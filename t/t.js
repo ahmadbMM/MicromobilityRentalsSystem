@@ -10,7 +10,10 @@ const SUPABASE_URL = 'https://qpffkzmsfyilicwcsszz.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwZmZrem1zZnlpbGljd2Nzc3p6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyNDQwODAsImV4cCI6MjEwNTgyMDA4MH0.K6qZpK0oR4MXIaFk4DRJGy-H_m6BYnJ-S31swTiHMhQ';
 
   var LANGS = [['en', 'English', 'en-GB'], ['ar', 'العربية', 'ar'], ['fr', 'Français', 'fr-FR'], ['es', 'Español', 'es-ES'], ['pt', 'Português', 'pt-BR'],
-    ['ur', 'اردو', 'ur-PK'], ['hi', 'हिन्दी', 'hi-IN'], ['tl', 'Tagalog', 'fil-PH'], ['ne', 'नेपाली', 'ne-NP'], ['bn', 'বাংলা', 'bn-BD'], ['ms', 'Bahasa Melayu', 'ms-MY']];
+    ['ur', 'اردو', 'ur-PK'], ['hi', 'हिन्दी', 'hi-IN'], ['tl', 'Tagalog', 'fil-PH'], ['ne', 'नेपाली', 'ne-NP'], ['bn', 'বাংলা', 'bn-BD'], ['ms', 'Bahasa Melayu', 'ms-MY'],
+    ['de', 'Deutsch', 'de-DE'], ['id', 'Bahasa Indonesia', 'id-ID'], ['ja', '日本語', 'ja-JP'], ['ru', 'Русский', 'ru-RU'], ['zh', '简体中文', 'zh-CN']];
+  // The last five are read by few, so their words are a file of their own (words-more.js), asked for when one of them is chosen.
+  var MORE = document.querySelector('script[data-more]').getAttribute('data-more'), more = 0;
   // The app's own words for a kind of session, and which kinds name two moments (KIND_TRAITS, _gathersTime in app.src.html).
   var KIND = { petromin: 'evPetroName', swim: 'evSwimName', workshop: 'evWorkshopName', snd96: 'evSnd96Name', event: 'evEventName', runher: 'evRunHerName', vlap: 'evVlapName', defe5k: 'evDefeName',
     rm10k: 'evBuName', yoga: 'evYogaName', farm: 'evFarmName', paint: 'evPaintName', wed: 'evWedName', fri: 'evFriName', ktri: 'evKtriName', t100r: 'evT1Name', testride: 'evTestName', saturday: 'evSatName', jcc: 'landJccCardTitle' };
@@ -28,10 +31,23 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
   // ── words ──
   function has(l) { return !!window.TW && Object.prototype.hasOwnProperty.call(window.TW, l); }
+  function speaks(l) { return LANGS.some(function (x) { return x[0] === l; }); }
+  function getMore() {
+    if (more) return;
+    more = 1;
+    var s = document.createElement('script'); s.src = MORE;
+    s.onload = function () {
+      setLang(lang);
+      // Kept beside the page's own files for a venue with no signal, as t/sw.js keeps those.
+      if (window.caches) caches.open('mm-t-1').then(function (c) { return c.match(MORE).then(function (r) { return r || c.add(MORE); }); }).catch(function () { /* the page needs signal for them then */ });
+    };
+    s.onerror = function () { more = 0; s.remove(); }; // English until the next try: the signal back, or the language chosen again
+    document.head.appendChild(s);
+  }
   function t(k) { return (window.TW && ((window.TW[lang] || {})[k] || window.TW.en[k])) || ''; }
   function pickLang() {
     var c = [get('mm_tl'), get('cq_lang_pick') === '1' || get('cq_lang') !== 'en' ? get('cq_lang') : ''].concat(navigator.languages || [navigator.language || '']);
-    for (var i = 0; i < c.length; i++) { var x = String(c[i] || '').toLowerCase().split('-')[0]; if (x === 'fil') x = 'tl'; if (has(x)) return x; }
+    for (var i = 0; i < c.length; i++) { var x = String(c[i] || '').toLowerCase().split('-')[0]; if (x === 'fil') x = 'tl'; if (speaks(x)) return x; }
     return 'en';
   }
   function loc() {
@@ -39,7 +55,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     return (Intl.DateTimeFormat.supportedLocalesOf([l]).length ? l : 'en-GB') + '-u-ca-gregory-nu-latn';
   }
   function setLang(l) {
-    lang = l;
+    lang = l; if (!has(l)) getMore();
     var d = document.documentElement; d.lang = l; d.dir = l === 'ar' || l === 'ur' ? 'rtl' : 'ltr';
     $l.value = l; $l.setAttribute('aria-label', t('settingsLanguage'));
     document.title = t('ttl') + ' · MicroMobility'; // never whose
@@ -237,7 +253,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   $l.addEventListener('change', function () { put('mm_tl', $l.value); setLang($l.value); });
   setLang(pickLang()); sweep(); open();
   addEventListener('hashchange', open);
-  addEventListener('online', function () { if (code) load(); });
+  addEventListener('online', function () { if (!has(lang)) getMore(); if (code) load(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && code) { paint(); load(); } });
   setInterval(function () { if (!document.hidden) tick(); }, 1000);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/t/sw.js').catch(function () { /* the page needs signal then */ });

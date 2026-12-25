@@ -27,13 +27,16 @@
 //   - a text that is another language's, word for word (Hindi in the Nepali pack), or in another language's script.
 //   - the lazy modules' own rows (member-hub.js, rider-results.js ...): one string per language, none empty, the same
 //     fill-ins as the English.
+// The rider-only languages (rider:true in LANGS, 26 December 2026: German, Indonesian, Japanese, Russian, Chinese) carry the
+// rider pages' strings alone: the keys of lang/ar.json, which the last build cut out for the rider pages. Their words for the
+// lazy modules' rows are in i18n/rows/<code>.json (scripts/cut-words.mjs), and every row must have one there.
 // An entry of i18n-allow.json that no longer applies fails too, so the lists only shrink.
 //
 // Usage: node scripts/check-i18n.mjs   (exit 1 on any problem)
 import { readFileSync, existsSync } from 'node:fs';
 import * as acorn from 'acorn';
 import { resolveIncludes, mainScript, EMOJI_RE, DYNAMIC_KEYS } from './split-staff.mjs';
-import { ROW_LANGS } from './cut-words.mjs';
+import { ROW_LANGS, MORE_LANGS, moreWords, moreWord, cutWords, lazyModules, STAFF_MODULES } from './cut-words.mjs';
 
 const SRC = new URL('../app.src.html', import.meta.url);
 const html = readFileSync(SRC, 'utf8');
@@ -95,6 +98,9 @@ for (const code of codes) {
 
 const en = LANG.en;
 const enKeys = Object.keys(en);
+const riderOnly = new Set(LANGS.filter((l) => l.rider).map((l) => l.code));
+const riderKeys = Object.keys(JSON.parse(readFileSync(new URL('../lang/ar.json', import.meta.url), 'utf8'))).filter((k) => k in en);
+const keysOf = (code) => (riderOnly.has(code) ? riderKeys : enKeys);
 // The fill-ins a string carries: numbered ({0}) and named ({name}, {ref}, {n}...) alike - a translation
 // that drops {name} prints the greeting without the rider's name, one that renames it prints "{nom}".
 const holes = (v) => (String(v).match(/\{(?:\d+|[A-Za-z_]\w*)\}/g) || []).sort().join(' ');
@@ -106,7 +112,7 @@ let failed = false, rowsRead = 0;
 for (const code of codes) {
   if (code === 'en') continue;
   const pack = LANG[code];
-  const missing = enKeys.filter((k) => !(k in pack));
+  const missing = keysOf(code).filter((k) => !(k in pack));
   const extra = Object.keys(pack).filter((k) => !(k in en));
   const empty = enKeys.filter((k) => k in pack && String(pack[k]).trim() === '' && String(en[k]).trim() !== '');
   // A plural form may leave out the count where the language says it in the word instead
@@ -163,6 +169,7 @@ const NOT_PLURAL = new Set(['emRel', 'rcxC', 'heard', 'mrs']);
   const words = (v) => (String(v).match(/[\p{L}\p{M}]+/gu) || []).length;
   const near = new Set(['ar/ur', 'hi/ne']);
   const others = codes.filter((c) => c !== 'en');
+  if ([...riderOnly].sort().join() !== [...MORE_LANGS].sort().join()) fail('LANGS and MORE_LANGS (scripts/cut-words.mjs) name different rider-only languages', [...riderOnly]);
   const same = [];
   for (const k of enKeys) for (let a = 0; a < others.length; a++) for (let b = a + 1; b < others.length; b++) {
     const x = LANG[others[a]][k], pair = `${others[a]}/${others[b]}`;
@@ -397,6 +404,16 @@ fail("_tn() counts with a base that has no key_other in en", [...counted].filter
     for (const k of calls) if (!(k in en)) sideMissing.push(`${k} (${f})`);
   }
   fail('rows of words in the hand-written modules', badRows, '\n  ');
+  // The rider-only languages' words for the same rows; staff-results.js is a staff page's.
+  const more = moreWords(), english = new Map();
+  for (const m of lazyModules(html)) if (!STAFF_MODULES.has(m.name)) for (const x of cutWords(m.name, readFileSync(new URL(`../${m.file}`, import.meta.url), 'utf8'), more).texts) english.set(`${m.name}|${x}`, [m.name, x]);
+  for (const l of MORE_LANGS) {
+    const all = [...english.values()], used = new Set(all.flatMap(([n, x]) => [x, `${n}|${x}`]));
+    fail(`i18n/rows/${l}.json is missing`, all.filter(([n, x]) => !moreWord(more[l], n, x).trim()).map(([n, x]) => `${n}: ${JSON.stringify(x)}`), '\n  ');
+    fail(`i18n/rows/${l}.json has words for no row (the English changed, or the row is gone)`, Object.keys(more[l]).filter((x) => !used.has(x)).map((x) => JSON.stringify(x)), '\n  ');
+    fail(`i18n/rows/${l}.json has different {n}/{name} placeholders from English in`, Object.entries(more[l]).filter(([x, v]) => holes(v) !== holes(x)).map(([x]) => JSON.stringify(x)), '\n  ');
+    fail(`i18n/rows/${l}.json has an emoji in`, Object.entries(more[l]).filter(([, v]) => EMOJI_RE.test(String(v).replace(/[\u2713\u2715\u270E\u2605]/g, ''))).map(([x]) => JSON.stringify(x)));
+  }
   if (sideMissing.length) {
     failed = true;
     console.error(`check-i18n: ${sideMissing.length} key(s) the hand-written modules ask t() for are not defined in en (t() would print the key itself): ${[...new Set(sideMissing)].sort().join(', ')}`);
@@ -419,4 +436,4 @@ if (unused.length) {
 }
 
 if (failed) process.exit(1);
-console.log(`check-i18n: OK — ${enKeys.length} keys, parity across ${codes.join('/')}; ${used.size} keys named by t() calls, ${prefixList.length} dynamic prefixes (${prefixList.join(', ')}), ${dynamicCalls} t() calls with a computed key, ${rowsRead} rows of words in the modules, ${unused.length} unreferenced`);
+console.log(`check-i18n: OK — ${enKeys.length} keys, parity across ${codes.filter((c) => !riderOnly.has(c)).join('/')}, ${riderKeys.length} rider keys in ${[...riderOnly].join('/')}; ${used.size} keys named by t() calls, ${prefixList.length} dynamic prefixes (${prefixList.join(', ')}), ${dynamicCalls} t() calls with a computed key, ${rowsRead} rows of words in the modules, ${unused.length} unreferenced`);

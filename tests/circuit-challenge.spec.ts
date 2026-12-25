@@ -325,7 +325,7 @@ test.describe('@customer:laps circuit challenge: the lap page', () => {
     await lapServer(page);
     await scan(page);
     await expect(pop(page).locator('#lap-n')).toHaveText('1');
-    expect(await page.evaluate(`LAP_LANGS`)).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']);
+    expect(await page.evaluate(`LAP_LANGS`)).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh']);
     const T = await page.evaluate(`LAP_T`) as Record<string, string[]>;
     expect(Object.keys(T).length).toBeGreaterThanOrEqual(9);
     // Sign in reads as the app's own button does (authLoginBtn), since it opens that page

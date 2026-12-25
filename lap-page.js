@@ -12,7 +12,7 @@
 // The pop-up sits under the forced pages (the rating, a waiver), which cover it; the lap is sent whatever is on screen.
 // Hand-written, not generated; the build stamps its address (LAP_V). Its words are here, in all ten languages.
 /* global S, sb, esc, _on, getSession, _cssv, _cuIc, _bdgMedal, _sbReady, openAuthModal, doLogout, _lapName, _lapStatsPaint, LAP_KEY */
-const LAP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const LAP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const LAP_T = {
   title: ['Circuit challenge', 'تحدي الحلبة', 'Défi du circuit', 'Reto del circuito', 'Desafio do circuito', 'سرکٹ چیلنج', 'सर्किट चुनौती', 'Hamon sa circuit', 'सर्किट चुनौती', 'সার্কিট চ্যালেঞ্জ', 'Cabaran litar'],
   laps: ['laps', 'لفة', 'tours', 'vueltas', 'voltas', 'چکر', 'लैप', 'lap', 'ल्याप', 'ল্যাপ', 'pusingan'],

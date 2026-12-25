@@ -12,6 +12,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { lazyModules, wholeModule } from './cut-words.mjs';
 
 const PORT = Number(process.argv[2] || process.env.PW_PORT || 4173);
 const ROOT = process.cwd();
@@ -54,6 +55,18 @@ function siteHeaders(path, asked) {
   return h;
 }
 
+// The lazy modules (member-hub.js ...) are whole here, and hand their tables over as the shipped ones do, so the words of the
+// rider-only languages (i18n/rows/, scripts/cut-words.mjs) reach the page. Read once per module, again when it is saved.
+const MODULES = new Set(lazyModules(await readFile(join(ROOT, 'app.src.html'), 'utf8').catch(() => '')).map((m) => m.name));
+const whole = new Map();
+function moduleOf(name, hit) {
+  const at = whole.get(name);
+  if (at && at.mtime === hit.mtime) return at;
+  const w = { mtime: hit.mtime, ...wholeModule(name, hit.body.toString('utf8')) };
+  whole.set(name, w);
+  return w;
+}
+
 // A rider's own ticket page (/t/) has headers of its own, from the middleware itself.
 const { ticketHeaders } = await import(pathToFileURL(join(ROOT, 'functions/_middleware.js')).href).catch(() => ({}));
 const send = (res, status, body, type, extra = {}, path = '', asked = '') => {
@@ -68,14 +81,20 @@ createServer(async (req, res) => {
   try { path = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname); } catch { send(res, 400, 'Bad request', 'text/plain'); return; }
   if (path === '/index.html') { res.writeHead(308, { location: '/' }); res.end(); return; }
   // Two answers of the live site this folder has no file for: notifications are off (functions/api/push-key.js), and the
-  // words of the lazy modules, which only dist/ holds apart (scripts/cut-words.mjs) - here the modules are whole.
+  // words of the lazy modules, which only dist/ holds apart (scripts/cut-words.mjs) - here they are made of the whole module.
   if (path === '/api/push-key') { res.writeHead(204, { 'cache-control': 'no-store' }); res.end(); return; }
-  if (/^\/lang\/m-[a-z-]+\.js$/.test(path) && !(await file(path))) { send(res, 200, '', TYPES['.js'], {}, path); return; }
+  const words = /^\/lang\/m-([a-z-]+)-([a-z]{2})\.js$/.exec(path);
+  if (words && !(await file(path))) {
+    const src = MODULES.has(words[1]) ? await file(`/${words[1]}.js`) : null;
+    send(res, 200, (src && moduleOf(words[1], src).files[words[2]]) || '', TYPES['.js'], {}, path); return;
+  }
   const wanted = path === '/' ? '/index.html' : path.endsWith('/') ? path + 'index.html' : path;
   let hit = await file(wanted);
   if (hit && hit.dir) { res.writeHead(301, { location: path + '/' }); res.end(); return; } // as Pages (and Python) do
   if (!hit && APP_ROUTE.test(path)) hit = await file('/index.html'); // the middleware's fallback
   if (!hit) { const nf = await file('/404.html'); send(res, 404, nf ? nf.body : 'Not found', nf ? nf.type : 'text/plain', {}, '/404.html'); return; }
+  const mod = /^\/([a-z-]+)\.js$/.exec(wanted);
+  if (mod && MODULES.has(mod[1]) && hit.body) { const body = Buffer.from(moduleOf(mod[1], hit).code); hit = { ...hit, body, size: body.length }; }
   if (req.method === 'HEAD') { res.writeHead(200, { 'content-type': hit.type, 'content-length': hit.size }); res.end(); return; }
   send(res, 200, hit.body, hit.type, { etag: `"${hit.size}-${Math.floor(hit.mtime)}"` }, wanted, path);
 }).listen(PORT, '127.0.0.1', () => console.log(`serve: http://127.0.0.1:${PORT}/ (${ROOT})`));

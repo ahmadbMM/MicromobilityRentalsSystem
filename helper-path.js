@@ -6,7 +6,7 @@
 // A file of its own, fetched only for a member (_hpShow in app.src.html), with its own words in all ten languages.
 // Hand-written, not generated; the build stamps its address (HP_V).
 /* global S, esc, getSession, _cuIc, _bdgMedal */
-const HP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const HP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const HP_T = {
   title: ['Helper path', 'مسار المساعدة', 'Parcours d’assistant', 'Camino de ayudante', 'Percurso de ajudante', 'مددگار کا راستہ', 'सहायक पथ', 'Landas ng helper', 'सहयोगी पथ', 'সহায়ক পথ', 'Laluan pembantu'],
   s0: ['Rider', 'راكب', 'Cycliste', 'Ciclista', 'Ciclista', 'سوار', 'राइडर', 'Rider', 'राइडर', 'রাইডার', 'Penunggang'],

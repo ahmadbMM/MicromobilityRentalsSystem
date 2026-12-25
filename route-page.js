@@ -11,7 +11,7 @@
 // languages. Hand-written, not generated; the build stamps its address (RT_V). The build's handler, inline-style and
 // emoji checks do not read it: no on...= attribute, no style= attribute and no emoji may be written here.
 /* global S, sb, esc, _on, toast, closeEventInfo */
-const RTP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const RTP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const RTP_T = {
   dist: ['Distance', 'المسافة', 'Distance', 'Distancia', 'Distância', 'فاصلہ', 'दूरी', 'Distansya', 'दूरी', 'দূরত্ব', 'Jarak'],
   surface: ['Surface', 'السطح', 'Revêtement', 'Superficie', 'Piso', 'سطح', 'सतह', 'Uri ng daan', 'सतह', 'রাস্তার ধরন', 'Permukaan'],

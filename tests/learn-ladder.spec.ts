@@ -242,7 +242,7 @@ test.describe('@customer:account the learn-to-ride ladder', () => {
     // every word of the file in all ten languages
     const bad = await page.evaluate(`Object.entries(LL_T).filter(([k,v])=>v.length!==11||v.some(x=>!String(x).trim())).map(([k])=>k)`);
     expect(bad).toEqual([]);
-    expect(await page.evaluate(`LL_LANGS.join()`)).toBe(APP_LANGS.join());
+    expect(await page.evaluate(`LL_LANGS.join()`)).toBe([...APP_LANGS, 'de', 'id', 'ja', 'ru', 'zh'].join());
     await page.locator('#ll-box .ll-x').click();
     await expect(page.locator('#ll-box')).toHaveCount(0);
     // in Arabic: the levels and the seeded skill names in Arabic

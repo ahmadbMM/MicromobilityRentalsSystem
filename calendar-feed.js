@@ -16,7 +16,7 @@
 // 20261228110000): the address then also lists the moments booking opens on the rides this rider may book, each with the
 // alarms of the one-off file, until they have booked. Same rule: only where calendar_link says where it stands.
 /* global S, sb, esc, _on */
-const CALF_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const CALF_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const CALF_T = {
   title: ['Your bookings in your calendar', 'حجوزاتك في تقويمك', 'Vos réservations dans votre calendrier', 'Tus reservas en tu calendario', 'As suas reservas no seu calendário', 'آپ کی بکنگز آپ کے کیلنڈر میں', 'आपकी बुकिंग आपके कैलेंडर में', 'Ang mga booking mo sa kalendaryo mo', 'तपाईंका बुकिङहरू तपाईंको पात्रोमा', 'আপনার ক্যালেন্ডারে আপনার বুকিং', 'Tempahan anda dalam kalendar anda'],
   add: ['Add to my calendar', 'إضافة إلى تقويمي', 'Ajouter à mon calendrier', 'Añadir a mi calendario', 'Adicionar ao meu calendário', 'میرے کیلنڈر میں شامل کریں', 'मेरे कैलेंडर में जोड़ें', 'Idagdag sa kalendaryo ko', 'मेरो पात्रोमा थप्नुहोस्', 'আমার ক্যালেন্ডারে যোগ করুন', 'Tambah ke kalendar saya'],

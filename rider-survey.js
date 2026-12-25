@@ -21,7 +21,7 @@
 // stamps its address (SVY_V). What it takes from the page comes in window._svyDeps (app.src.html _svyLoad).
 // Hand-written, not generated. The staff Surveys section's Preview draws the same markup and classes: keep them in step.
 /* global S, sb, esc, _on, _EL, _EV, _P */
-const SVY_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const SVY_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const SVY_T = {
   title: ['Survey', 'استبيان', 'Enquête', 'Encuesta', 'Inquérito', 'سروے', 'सर्वे', 'Survey', 'सर्वेक्षण', 'জরিপ', 'Tinjauan'],
   close: ['Close', 'إغلاق', 'Fermer', 'Cerrar', 'Fechar', 'بند کریں', 'बंद करें', 'Isara', 'बन्द गर्नुहोस्', 'বন্ধ করুন', 'Tutup'],

@@ -208,7 +208,7 @@ test.describe('@staff:bookings Care: the second-ride offer on the first-timers l
     expect(txt).toContain('Hi Omar, thank you for riding with MicroMobility. Book your next ride and we will hold a Hybrid for you.');
     expect(txt).toMatch(/https:\/\/\S+\//);
     // the built-in text in every language the app speaks, each with its fill-ins
-    const langs = await page.evaluate(`LANGS.map(l=>l.code).filter(l=>!/\\{first_name\\}[\\s\\S]*\\{type\\}/.test(_tplBuiltIn('care_second',l)))`);
+    const langs = await page.evaluate(`LANGS_ST.map(l=>l.code).filter(l=>!/\\{first_name\\}[\\s\\S]*\\{type\\}/.test(_tplBuiltIn('care_second',l)))`);
     expect(langs).toEqual([]);
   });
 });

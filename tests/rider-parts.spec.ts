@@ -301,7 +301,7 @@ test.describe('@customer:parts the page is not held by its script', () => {
   test('the worker knows every language\'s words by the hash the page asks for them by, and precaches none', () => {
     const sw = read('service-worker.js');
     const map = JSON.parse(/^const LANG_V = (\{[^}]*\});$/m.exec(sw)![1]) as Record<string, string>;
-    expect(Object.keys(map).sort()).toEqual(['ar', 'bn', 'es', 'fr', 'hi', 'ms', 'ne', 'pt', 'tl', 'ur']);
+    expect(Object.keys(map).sort()).toEqual(['ar', 'bn', 'de', 'es', 'fr', 'hi', 'id', 'ja', 'ms', 'ne', 'pt', 'ru', 'tl', 'ur', 'zh']);
     // the <head>'s prefetch and the loader ask by these hashes
     for (const [l, v] of Object.entries(map)) expect(read('index.html')).toMatch(new RegExp(`__LANG_V=\\{[^}]*\\b${l}"?:"${v}"`));
     expect(/const SHELL = \[[\s\S]*?\n\];/.exec(sw)![0]).not.toContain('/lang/'); // since 25 December 2026 a phone keeps the one it reads

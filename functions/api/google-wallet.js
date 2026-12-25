@@ -29,44 +29,44 @@ const NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: t
 // Each kind in its own colours (2026-12-09, the owner's rule that every pass wears its event's theme): Google draws one
 // colour, so a kind whose Apple pass is white takes its accent (the Apple pass's label colour), and a dark one its field.
 const KIND_COLOURS = { jcc: "#06346F", saturday: "#077A4B", saturday_member: "#045C38", wed: "#0B1F3F", fri: "#C2410C", tyouth: "#006C35", petromin: "#A33B2E", swim: "#0D7D8F", workshop: "#134E4A", snd96: "#002628", runher: "#C2416E", event: "#6D28D9", vlap: "#5B3FD6", defe5k: "#A22B63", blood: "#0B1F16", blood_visitor: "#08683F", yoga: "#7E3F98", farm: "#1C1410", ktri: "#1565B4", paint: "#C7362B", testride: "#C2410C" }; // testride: its ticket band (styles.css .ev-testride)
-// The pass in the rider's language (2026-12-09): the eleven languages of the app. defaultValue is the rider's own; the
+// The pass in the rider's language (2026-12-09): the sixteen languages of the app. defaultValue is the rider's own; the
 // others ride along as translatedValues, so a phone set to one of them shows that one (English is left out when the rider
 // chose another, so an English phone keeps the rider's choice, as the Apple pass's en.lproj does).
-const LANGS = ["en", "ar", "ur", "hi", "bn", "ne", "tl", "fr", "es", "pt", "ms"];
+const LANGS = ["en", "ar", "ur", "hi", "bn", "ne", "tl", "fr", "es", "pt", "ms", "de", "id", "ja", "ru", "zh"];
 const WORDS = {
-  //        en, ar, ur, hi, bn, ne, tl, fr, es, pt, ms
-  ref: ["Reference", "المرجع", "حوالہ", "संदर्भ", "রেফারেন্স", "सन्दर्भ", "Reference", "Référence", "Referencia", "Referência", "Rujukan"],
-  when: ["When", "الموعد", "وقت", "कब", "কখন", "कहिले", "Kailan", "Quand", "Cuándo", "Quando", "Bila"],
-  num: ["Booking no.", "رقم الحجز", "بکنگ نمبر", "बुकिंग नं.", "বুকিং নং", "बुकिङ नं.", "Blg. ng booking", "N° de réservation", "N.º de reserva", "N.º da reserva", "No. tempahan"],
-  nums: ["Booking numbers", "أرقام الحجز", "بکنگ نمبرز", "बुकिंग नंबर", "বুকিং নম্বরগুলো", "बुकिङ नम्बरहरू", "Mga blg. ng booking", "Numéros de réservation", "Números de reserva", "Números da reserva", "Nombor tempahan"],
-  Rider: ["Rider", "المشارك", "سوار", "राइडर", "রাইডার", "राइडर", "Rider", "Cycliste", "Ciclista", "Ciclista", "Penunggang"],
-  Riders: ["Riders", "المشاركون", "سوار", "राइडर्स", "রাইডাররা", "राइडरहरू", "Mga rider", "Cyclistes", "Ciclistas", "Ciclistas", "Para penunggang"],
-  Runner: ["Runner", "العدّاء", "رنر", "धावक", "দৌড়বিদ", "धावक", "Runner", "Coureur", "Corredor", "Corredor", "Pelari"],
-  Runners: ["Runners", "العدّاؤون", "رنرز", "धावकगण", "দৌড়বিদরা", "धावकहरू", "Mga runner", "Coureurs", "Corredores", "Corredores", "Para pelari"],
-  Athlete: ["Athlete", "الرياضي", "ایتھلیٹ", "एथलीट", "অ্যাথলিট", "खेलाडी", "Atleta", "Athlète", "Atleta", "Atleta", "Atlet"],
-  Athletes: ["Athletes", "الرياضيون", "ایتھلیٹس", "एथलीटगण", "অ্যাথলিটরা", "खेलाडीहरू", "Mga atleta", "Athlètes", "Atletas", "Atletas", "Para atlet"],
-  Participant: ["Participant", "المشارك", "شریک", "प्रतिभागी", "অংশগ্রহণকারী", "सहभागी", "Kalahok", "Participant", "Participante", "Participante", "Peserta"],
-  Participants: ["Participants", "المشاركون", "شرکاء", "प्रतिभागीगण", "অংশগ্রহণকারীরা", "सहभागीहरू", "Mga kalahok", "Participants", "Participantes", "Participantes", "Para peserta"],
-  role: ["Role", "الصفة", "کردار", "भूमिका", "ভূমিকা", "भूमिका", "Tungkulin", "Rôle", "Rol", "Função", "Peranan"],
-  Donor: ["Donor", "متبرع", "عطیہ دہندہ", "दाता", "দাতা", "दाता", "Donor", "Donneur", "Donante", "Doador", "Penderma"],
-  Visitor: ["Visitor", "زائر", "مہمان", "आगंतुक", "দর্শনার্থী", "आगन्तुक", "Bisita", "Visiteur", "Visitante", "Visitante", "Pelawat"],
+  //        en, ar, ur, hi, bn, ne, tl, fr, es, pt, ms, de, id, ja, ru, zh
+  ref: ["Reference", "المرجع", "حوالہ", "संदर्भ", "রেফারেন্স", "सन्दर्भ", "Reference", "Référence", "Referencia", "Referência", "Rujukan", "Referenznummer", "No. referensi", "受付番号", "Номер заявки", "编号"],
+  when: ["When", "الموعد", "وقت", "कब", "কখন", "कहिले", "Kailan", "Quand", "Cuándo", "Quando", "Bila", "Wann", "Kapan", "日時", "Когда", "时间"],
+  num: ["Booking no.", "رقم الحجز", "بکنگ نمبر", "बुकिंग नं.", "বুকিং নং", "बुकिङ नं.", "Blg. ng booking", "N° de réservation", "N.º de reserva", "N.º da reserva", "No. tempahan", "Buchungsnr.", "No. pemesanan", "予約番号", "№ брони", "预订号"],
+  nums: ["Booking numbers", "أرقام الحجز", "بکنگ نمبرز", "बुकिंग नंबर", "বুকিং নম্বরগুলো", "बुकिङ नम्बरहरू", "Mga blg. ng booking", "Numéros de réservation", "Números de reserva", "Números da reserva", "Nombor tempahan", "Buchungsnummern", "Nomor pemesanan", "予約番号", "Номера брони", "预订号"],
+  Rider: ["Rider", "المشارك", "سوار", "राइडर", "রাইডার", "राइडर", "Rider", "Cycliste", "Ciclista", "Ciclista", "Penunggang", "Fahrer", "Pesepeda", "乗り手", "Велосипедист", "骑士"],
+  Riders: ["Riders", "المشاركون", "سوار", "राइडर्स", "রাইডাররা", "राइडरहरू", "Mga rider", "Cyclistes", "Ciclistas", "Ciclistas", "Para penunggang", "Fahrer", "Pesepeda", "ライダー", "Велосипедисты", "骑行者"],
+  Runner: ["Runner", "العدّاء", "رنر", "धावक", "দৌড়বিদ", "धावक", "Runner", "Coureur", "Corredor", "Corredor", "Pelari", "Läufer", "Pelari", "ランナー", "Бегун", "跑者"],
+  Runners: ["Runners", "العدّاؤون", "رنرز", "धावकगण", "দৌড়বিদরা", "धावकहरू", "Mga runner", "Coureurs", "Corredores", "Corredores", "Para pelari", "Läufer", "Pelari", "ランナー", "Бегуны", "跑者"],
+  Athlete: ["Athlete", "الرياضي", "ایتھلیٹ", "एथलीट", "অ্যাথলিট", "खेलाडी", "Atleta", "Athlète", "Atleta", "Atleta", "Atlet", "Athlet", "Atlet", "選手", "Атлет", "运动员"],
+  Athletes: ["Athletes", "الرياضيون", "ایتھلیٹس", "एथलीटगण", "অ্যাথলিটরা", "खेलाडीहरू", "Mga atleta", "Athlètes", "Atletas", "Atletas", "Para atlet", "Athleten", "Atlet", "選手", "Атлеты", "运动员"],
+  Participant: ["Participant", "المشارك", "شریک", "प्रतिभागी", "অংশগ্রহণকারী", "सहभागी", "Kalahok", "Participant", "Participante", "Participante", "Peserta", "Teilnehmer", "Peserta", "参加者", "Участник", "参与者"],
+  Participants: ["Participants", "المشاركون", "شرکاء", "प्रतिभागीगण", "অংশগ্রহণকারীরা", "सहभागीहरू", "Mga kalahok", "Participants", "Participantes", "Participantes", "Para peserta", "Teilnehmer", "Peserta", "参加者", "Участники", "参与者"],
+  role: ["Role", "الصفة", "کردار", "भूमिका", "ভূমিকা", "भूमिका", "Tungkulin", "Rôle", "Rol", "Função", "Peranan", "Stelle", "Posisi", "職種", "Должность", "职位"],
+  Donor: ["Donor", "متبرع", "عطیہ دہندہ", "दाता", "দাতা", "दाता", "Donor", "Donneur", "Donante", "Doador", "Penderma", "Spender", "Pendonor", "ドナー", "Донор", "献血者"],
+  Visitor: ["Visitor", "زائر", "مہمان", "आगंतुक", "দর্শনার্থী", "आगन्तुक", "Bisita", "Visiteur", "Visitante", "Visitante", "Pelawat", "Besucher", "Pengunjung", "来場者", "Посетитель", "访客"],
   // the Victory Lap's races and divisions (the app's words, 2026-12-25)
-  "vlRace_ws": ["Women’s Singles", "فردي السيدات", "خواتین سنگلز", "महिला सिंगल्स", "নারী সিঙ্গেলস", "महिला सिंगल्स", "Babae, Isahan", "Simple femmes", "Individual femenino", "Individual feminino", "Perseorangan wanita"],
-  "vlRace_ms": ["Men’s Singles", "فردي الرجال", "مردوں کے سنگلز", "पुरुष सिंगल्स", "পুরুষ সিঙ্গেলস", "पुरुष सिंगल्स", "Lalaki, Isahan", "Simple hommes", "Individual masculino", "Individual masculino", "Perseorangan lelaki"],
-  "vlRace_wd": ["Women’s Doubles", "زوجي السيدات", "خواتین ڈبلز", "महिला डबल्स", "নারী ডাবলস", "महिला डबल्स", "Babae, Dalawahan", "Double femmes", "Dobles femenino", "Duplas femininas", "Beregu wanita"],
-  "vlRace_md": ["Men’s Doubles", "زوجي الرجال", "مردوں کے ڈبلز", "पुरुष डबल्स", "পুরুষ ডাবলস", "पुरुष डबल्स", "Lalaki, Dalawahan", "Double hommes", "Dobles masculino", "Duplas masculinas", "Beregu lelaki"],
-  "vlRace_xd": ["Mixed Doubles", "زوجي مختلط", "مکسڈ ڈبلز", "मिक्स्ड डबल्स", "মিক্সড ডাবলস", "मिश्रित डबल्स", "Halo, Dalawahan", "Double mixte", "Dobles mixto", "Duplas mistas", "Beregu campuran"],
-  "vlDiv_so": ["Sprint Open", "سبرنت مفتوح", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open"],
-  "vlDiv_se": ["Sprint Elite", "سبرنت النخبة", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite"],
-  "vlDiv_op": ["Open", "مفتوح", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open"],
-  "vlDiv_el": ["Elite", "النخبة", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite"],
-  "vlTeamCode": ["Team code", "رمز الفريق", "ٹیم کوڈ", "टीम कोड", "টিম কোড", "टोली कोड", "Code ng koponan", "Code d’équipe", "Código de equipo", "Código da equipe", "Kod pasukan"],
-  race: ["Race", "السباق", "ریس", "रेस", "রেস", "प्रतियोगिता", "Karera", "Épreuve", "Prueba", "Prova", "Perlumbaan"],
-  bike: ["Bike", "الدراجة", "سائیکل", "साइकिल", "সাইকেল", "साइकल", "Bisikleta", "Vélo", "Bici", "Bicicleta", "Basikal"],
-  route: ["Route", "المسار", "راستہ", "रूट", "রুট", "रुट", "Ruta", "Parcours", "Ruta", "Percurso", "Laluan"],
-  Locker: ["Locker", "الخزانة", "لاکر", "लॉकर", "লকার", "लकर", "Locker", "Casier", "Taquilla", "Armário", "Loker"],
-  Lockers: ["Lockers", "الخزائن", "لاکرز", "लॉकर्स", "লকারগুলো", "लकरहरू", "Mga locker", "Casiers", "Taquillas", "Armários", "Loker-loker"],
-  gather: ["Gathering {0} · starts {1}", "التجمع {0} · البدء {1}", "اجتماع {0} · آغاز {1}", "इकट्ठा {0} · शुरू {1}", "জমায়েত {0} · শুরু {1}", "भेला {0} · सुरु {1}", "Pagtitipon {0} · simula {1}", "Rassemblement {0} · début {1}", "Reunión {0} · inicio {1}", "Encontro {0} · início {1}", "Berkumpul {0} · mula {1}"],
+  "vlRace_ws": ["Women’s Singles", "فردي السيدات", "خواتین سنگلز", "महिला सिंगल्स", "নারী সিঙ্গেলস", "महिला सिंगल्स", "Babae, Isahan", "Simple femmes", "Individual femenino", "Individual feminino", "Perseorangan wanita", "Damen-Einzel", "Tunggal putri", "女子シングルス", "Женский одиночный разряд", "女子单人"],
+  "vlRace_ms": ["Men’s Singles", "فردي الرجال", "مردوں کے سنگلز", "पुरुष सिंगल्स", "পুরুষ সিঙ্গেলস", "पुरुष सिंगल्स", "Lalaki, Isahan", "Simple hommes", "Individual masculino", "Individual masculino", "Perseorangan lelaki", "Herren-Einzel", "Tunggal putra", "男子シングルス", "Мужской одиночный разряд", "男子单人"],
+  "vlRace_wd": ["Women’s Doubles", "زوجي السيدات", "خواتین ڈبلز", "महिला डबल्स", "নারী ডাবলস", "महिला डबल्स", "Babae, Dalawahan", "Double femmes", "Dobles femenino", "Duplas femininas", "Beregu wanita", "Damen-Doppel", "Ganda putri", "女子ダブルス", "Женский парный разряд", "女子双人"],
+  "vlRace_md": ["Men’s Doubles", "زوجي الرجال", "مردوں کے ڈبلز", "पुरुष डबल्स", "পুরুষ ডাবলস", "पुरुष डबल्स", "Lalaki, Dalawahan", "Double hommes", "Dobles masculino", "Duplas masculinas", "Beregu lelaki", "Herren-Doppel", "Ganda putra", "男子ダブルス", "Мужской парный разряд", "男子双人"],
+  "vlRace_xd": ["Mixed Doubles", "زوجي مختلط", "مکسڈ ڈبلز", "मिक्स्ड डबल्स", "মিক্সড ডাবলস", "मिश्रित डबल्स", "Halo, Dalawahan", "Double mixte", "Dobles mixto", "Duplas mistas", "Beregu campuran", "Mixed-Doppel", "Ganda campuran", "ミックスダブルス", "Смешанный парный разряд", "混合双人"],
+  "vlDiv_so": ["Sprint Open", "سبرنت مفتوح", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open"],
+  "vlDiv_se": ["Sprint Elite", "سبرنت النخبة", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite"],
+  "vlDiv_op": ["Open", "مفتوح", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Offen", "Buka", "開く", "Открыть", "打开"],
+  "vlDiv_el": ["Elite", "النخبة", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elit", "精鋭", "Элита", "精英"],
+  "vlTeamCode": ["Team code", "رمز الفريق", "ٹیم کوڈ", "टीम कोड", "টিম কোড", "टोली कोड", "Code ng koponan", "Code d’équipe", "Código de equipo", "Código da equipe", "Kod pasukan", "Teamcode", "Kode tim", "チームコード", "Код команды", "队伍代码"],
+  race: ["Race", "السباق", "ریس", "रेस", "রেস", "प्रतियोगिता", "Karera", "Épreuve", "Prueba", "Prova", "Perlumbaan", "Rennen", "Lomba", "レース", "Забег", "比赛"],
+  bike: ["Bike", "الدراجة", "سائیکل", "साइकिल", "সাইকেল", "साइकल", "Bisikleta", "Vélo", "Bici", "Bicicleta", "Basikal", "Rad", "Sepeda", "バイク", "Велоэтап", "骑行"],
+  route: ["Route", "المسار", "راستہ", "रूट", "রুট", "रुट", "Ruta", "Parcours", "Ruta", "Percurso", "Laluan", "Strecke", "Rute", "ルート", "Маршрут", "路线"],
+  Locker: ["Locker", "الخزانة", "لاکر", "लॉकर", "লকার", "लकर", "Locker", "Casier", "Taquilla", "Armário", "Loker", "Schließfach", "Loker", "ロッカー", "Шкафчик", "储物柜"],
+  Lockers: ["Lockers", "الخزائن", "لاکرز", "लॉकर्स", "লকারগুলো", "लकरहरू", "Mga locker", "Casiers", "Taquillas", "Armários", "Loker-loker", "Schließfächer", "Loker", "ロッカー", "Шкафчики", "储物柜"],
+  gather: ["Gathering {0} · starts {1}", "التجمع {0} · البدء {1}", "اجتماع {0} · آغاز {1}", "इकट्ठा {0} · शुरू {1}", "জমায়েত {0} · শুরু {1}", "भेला {0} · सुरु {1}", "Pagtitipon {0} · simula {1}", "Rassemblement {0} · début {1}", "Reunión {0} · inicio {1}", "Encontro {0} · início {1}", "Berkumpul {0} · mula {1}", "Treffen {0} · Start {1}", "Berkumpul {0} · mulai {1}", "集合 {0} · 開始 {1}", "Сбор {0} · старт {1}", "集合 {0} · 开始 {1}"],
   // the member card (2026-12-25), in the Apple card's words; "changed" heads the note a moved session leaves on a pass
   member: ["Member", "عضو", "رکن", "सदस्य", "সদস্য", "सदस्य", "Miyembro", "Membre", "Miembro", "Membro", "Ahli"],
   memberCard: ["MicroMobility member card", "بطاقة عضوية مايكروموبيليتي", "MicroMobility رکنیت کارڈ", "MicroMobility सदस्य कार्ड", "MicroMobility সদস্য কার্ড", "MicroMobility सदस्य कार्ड", "MicroMobility member card", "Carte de membre MicroMobility", "Tarjeta de miembro de MicroMobility", "Cartão de membro MicroMobility", "Kad ahli MicroMobility"],
@@ -80,16 +80,16 @@ const WORDS = {
   Pro: ["Pro", "الاحتراف", "پرو", "प्रो", "প্রো", "प्रो", "Pro", "Pro", "Pro", "Pro", "Profesional"],
   Elite: ["Elite", "النخبة", "ایلیٹ", "एलीट", "এলিট", "एलिट", "Elite", "Élite", "Élite", "Elite", "Elit"],
   Legend: ["Legend", "الأسطورة", "لیجنڈ", "लेजेंड", "কিংবদন্তি", "लेजेन्ड", "Alamat", "Légende", "Leyenda", "Lenda", "Legenda"],
-  mine: ["My bookings", "حجوزاتي", "میری بکنگز", "मेरी बुकिंग", "আমার বুকিং", "मेरा बुकिङहरू", "Aking mga booking", "Mes réservations", "Mis reservas", "Minhas reservas", "Tempahan saya"],
-  dir: ["Directions", "الاتجاهات", "راستہ", "रास्ता", "দিকনির্দেশ", "बाटो", "Direksyon", "Itinéraire", "Cómo llegar", "Como chegar", "Arah"],
-  "Jeddah Corniche Circuit": ["Jeddah Corniche Circuit", "حلبة كورنيش جدة", "جدہ کورنیش سرکٹ", "जेद्दा कॉर्निश सर्किट", "জেদ্দা কর্নিশ সার্কিট", "जेद्दा कर्निस सर्किट", "Jeddah Corniche Circuit", "Circuit de la Corniche de Djeddah", "Circuito de la Corniche de Yeda", "Circuito da Corniche de Jidá", "Litar Corniche Jeddah"],
-  "Jeddah Yacht Club": ["Jeddah Yacht Club", "نادي جدة لليخوت", "جدہ یاٹ کلب", "जेद्दा यॉट क्लब", "জেদ্দা ইয়ট ক্লাব", "जेद्दा याट क्लब", "Jeddah Yacht Club", "Jeddah Yacht Club", "Jeddah Yacht Club", "Jeddah Yacht Club", "Kelab Kapal Layar Jeddah"],
-  "Meeting point": ["Meeting point", "نقطة التجمع", "ملاقات کا مقام", "मिलने की जगह", "মিলনস্থল", "भेट्ने ठाउँ", "Tagpuan", "Point de rendez-vous", "Punto de encuentro", "Ponto de encontro", "Tempat berkumpul"],
+  mine: ["My bookings", "حجوزاتي", "میری بکنگز", "मेरी बुकिंग", "আমার বুকিং", "मेरा बुकिङहरू", "Aking mga booking", "Mes réservations", "Mis reservas", "Minhas reservas", "Tempahan saya", "Meine Buchungen", "Pemesanan saya", "予約一覧", "Мои бронирования", "我的预订"],
+  dir: ["Directions", "الاتجاهات", "راستہ", "रास्ता", "দিকনির্দেশ", "बाटो", "Direksyon", "Itinéraire", "Cómo llegar", "Como chegar", "Arah", "Anfahrt", "Petunjuk arah", "経路案内", "Как добраться", "导航"],
+  "Jeddah Corniche Circuit": ["Jeddah Corniche Circuit", "حلبة كورنيش جدة", "جدہ کورنیش سرکٹ", "जेद्दा कॉर्निश सर्किट", "জেদ্দা কর্নিশ সার্কিট", "जेद्दा कर्निस सर्किट", "Jeddah Corniche Circuit", "Circuit de la Corniche de Djeddah", "Circuito de la Corniche de Yeda", "Circuito da Corniche de Jidá", "Litar Corniche Jeddah", "Jeddah Corniche Circuit", "Sirkuit Jeddah Corniche", "ジェッダ・コーニッシュ・サーキット", "Трасса Джидда-Корниш", "吉达滨海赛道"],
+  "Jeddah Yacht Club": ["Jeddah Yacht Club", "نادي جدة لليخوت", "جدہ یاٹ کلب", "जेद्दा यॉट क्लब", "জেদ্দা ইয়ট ক্লাব", "जेद्दा याट क्लब", "Jeddah Yacht Club", "Jeddah Yacht Club", "Jeddah Yacht Club", "Jeddah Yacht Club", "Kelab Kapal Layar Jeddah", "Jeddah Yacht Club", "Jeddah Yacht Club", "ジェッダ・ヨットクラブ", "Яхт-клуб Джидды", "吉达游艇俱乐部"],
+  "Meeting point": ["Meeting point", "نقطة التجمع", "ملاقات کا مقام", "मिलने की जगह", "মিলনস্থল", "भेट्ने ठाउँ", "Tagpuan", "Point de rendez-vous", "Punto de encuentro", "Ponto de encontro", "Tempat berkumpul", "Treffpunkt", "Titik kumpul", "集合場所", "Место сбора", "集合地点"],
 };
 const passLang = (v) => { const l = String(v || "").trim().toLowerCase().replace(/[-_].*$/, ""); return LANGS.includes(l) ? l : "en"; };
 const word = (lang, k, ...a) => { const row = WORDS[k]; const s = row ? row[LANGS.indexOf(lang)] || row[0] : k; return s.replace(/\{(\d)\}/g, (_, n) => String(a[+n] == null ? "" : a[+n])); };
 // Google's language tags: Filipino is "fil"
-const gTag = (lang) => (lang === "tl" ? "fil" : lang);
+const gTag = (lang) => (lang === "tl" ? "fil" : lang === "zh" ? "zh-CN" : lang);
 // A LocalizedString: make(lang) gives the words in one language
 function localized(lang, make) {
   const def = make(lang);

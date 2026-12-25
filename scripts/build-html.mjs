@@ -647,7 +647,7 @@ sw = sw.replace(/const STAFF_PARTS = \[[^\]]*\];/, `const STAFF_PARTS = ${JSON.s
 // browser that had opened the app answered the new page with the last deploy's display.js / display.css from its cache.
 // Both stamps are written here, above the cache name: display.js and the two pages are hashed into it below, so stamped
 // after it they left the name one build behind and CI refused the commit as stale (review 2026-12-25).
-for (const [page, files] of [['display.html', ['display.css', 'display.js']], ['404.html', ['404.css']], ['t/index.html', ['t/t.css', 't/words.js', 't/t.js']]]) {
+for (const [page, files] of [['display.html', ['display.css', 'display.js']], ['404.html', ['404.css']], ['t/index.html', ['t/t.css', 't/words.js', 't/words-more.js', 't/t.js']]]) {
   const pUrl = new URL('../' + page, import.meta.url);
   const before = await readFile(pUrl, 'utf8');
   let html = before;
@@ -732,7 +732,7 @@ for (const [name, code] of [['index.html', out], ['app.js', appCode], ['staff.js
 // Arabic and Spanish pages are discoverable rather than hidden behind localStorage.
 const langs = Array.isArray(site.languages) && site.languages.length ? site.languages : ['en'];
 const def = site.defaultLanguage || langs[0];
-const alt = (l) => `      <xhtml:link rel="alternate" hreflang="${l}" href="${origin}/?lang=${l}"/>`;
+const alt = (l) => `      <xhtml:link rel="alternate" hreflang="${l === 'zh' ? 'zh-Hans' : l}" href="${origin}/?lang=${l}"/>`;
 // <lastmod>, the one date search engines read (they ignore changefreq and priority): the Saudi day the page a crawler
 // reads last changed - its markup, words and structured data, less the scripts' code and the files' ?v= stamps, which
 // every release moves. The sitemap keeps that page's sum beside the date: while the sum stands the date does too, so a

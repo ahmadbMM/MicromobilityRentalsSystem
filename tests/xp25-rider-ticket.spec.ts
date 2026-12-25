@@ -128,20 +128,22 @@ test.describe('the page', () => {
   test('every language, right to left where it is read so, whole at 320 px', async ({ context, page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(context, page, { v: T });
-    const L = page.locator('#lang'); await expect(L.locator('option')).toHaveCount(11); await expect(page.locator('.card')).toBeVisible();
-    for (const l of ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']) {
+    const L = page.locator('#lang'); await expect(L.locator('option')).toHaveCount(16); await expect(page.locator('.card')).toBeVisible();
+    for (const l of ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh']) {
       await L.selectOption(l);
+      if (['de', 'id', 'ja', 'ru', 'zh'].includes(l)) await expect.poll(() => page.evaluate((x) => !!(window as unknown as { TW: Record<string, object> }).TW[x], l)).toBe(true); // a file of their own
       await expect(page.locator('html')).toHaveAttribute('dir', l === 'ar' || l === 'ur' ? 'rtl' : 'ltr');
       expect(await page.evaluate(() => document.documentElement.scrollWidth), l).toBe(320);
       await expect(page.locator('main')).not.toContainText(/undefined|\{0\}|NaN/);
     }
-    await page.reload(); await expect(page.locator('html')).toHaveAttribute('lang', 'ms');
+    await page.reload(); await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
   });
 });
 
 test('the page\'s words are the app\'s own', async ({ page }) => {
   await stubSupabase(page, {}); await page.goto('/'); await waitForSb(page);
-  const W = {} as { TW: Record<string, Record<string, string>> }; new Function('window', readFileSync('t/words.js', 'utf8'))(W);
+  const W = {} as { TW: Record<string, Record<string, string>> }; new Function('window', readFileSync('t/words.js', 'utf8') + readFileSync('t/words-more.js', 'utf8'))(W);
+  expect(Object.keys(W.TW)).toHaveLength(16);
   const own = new Set(['ttl', 'gone', 'goneSub', 'busy', 'old', 'over', 'mkAcc']), app = await page.evaluate(`({en:{...LANG.en}})`) as Record<string, Record<string, string>>;
   const src = appSrc(), str = (v: string) => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
   const keys = Object.keys(W.TW.en).sort();

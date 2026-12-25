@@ -295,8 +295,8 @@ test.describe('@customer:account share a badge, a title or a finished challenge'
   test('every word exists in all ten languages, none an emoji; Arabic draws its own words', async ({ page }) => {
     await rider(page);
     await shareBadge(page, 'Marshal');
-    expect(await page.evaluate(`Object.entries(SHR_T).filter(([k,v])=>v.length!==SHR_LANGS.length||v.some(x=>!String(x).trim())).map(([k])=>k)`)).toEqual([]);
-    expect(await page.evaluate('SHR_LANGS')).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms']);
+    expect(await page.evaluate(`Object.entries(SHR_T).filter(([k,v])=>v.length!==11||v.some(x=>!String(x).trim())).map(([k])=>k)`)).toEqual([]);
+    expect(await page.evaluate('SHR_LANGS')).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh']);
     expect(EMOJI.test(await page.evaluate('JSON.stringify(SHR_T)'))).toBe(false);
     // the same placeholders in every language
     expect(await page.evaluate(`Object.entries(SHR_T).filter(([k,v])=>v.some(x=>(x.match(/\\{\\d\\}/g)||[]).sort().join()!==(v[0].match(/\\{\\d\\}/g)||[]).sort().join())).map(([k])=>k)`)).toEqual([]);

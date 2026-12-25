@@ -8,7 +8,7 @@
 // A file of its own, fetched as the ticket draws the button (_brpLoad), with its own words in all eleven languages.
 // Hand-written, not generated; the build stamps its address (BRP_V).
 /* global S, sb, esc, _on, _EV, _EL, getSession, getQueue */
-const BRP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const BRP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 // The faults, as the database names them (bike_reports.fault).
 const BRP_FAULTS = ['brakes', 'gears', 'tyre', 'chain', 'saddle', 'lights', 'small', 'big', 'other'];
 const BRP_SIZE = ['small', 'big']; // asked only where a swap can be (a booking read with bike_problem)

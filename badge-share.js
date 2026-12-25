@@ -12,7 +12,7 @@
 // Hand-written, not generated; the build stamps its address (SHR_V).
 /* global S, esc, _on, _P, getSession, getQueue, _cuIc, _locale, _dtf, _mrBadgeList, _bdgName, _bdgCol, _bdgMedal, _bdgDay,
    _bdgPopClose, _bdgRode, _ncEntry, _rideKind, _ttName, _hubBdg, BDG_COLORS, _monSub */
-const SHR_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
+const SHR_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const SHR_T = {
   kBadge: ['Badge earned', 'وسام مكتسب', 'Badge obtenu', 'Insignia conseguida', 'Conquista obtida','بیج حاصل کیا', 'बैज अर्जित', 'Nakuhang badge', 'ब्याज कमाइयो', 'ব্যাজ অর্জিত', 'Lencana diperoleh'],
   kTitle: ['Title', 'لقب', 'Titre', 'Título', 'Título', 'خطاب', 'खिताब', 'Titulo', 'उपाधि', 'উপাধি', 'Tajuk'],
