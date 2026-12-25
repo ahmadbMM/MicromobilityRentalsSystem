@@ -8,7 +8,7 @@
 /* global S, esc, getSession, _cuIc, _bdgMedal */
 const HP_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms'];
 const HP_T = {
-  title: ['Helper path', 'مسار المساعد', 'Parcours d’assistant', 'Camino de ayudante', 'Percurso de ajudante', 'مددگار کا راستہ', 'सहायक पथ', 'Landas ng helper', 'सहयोगी पथ', 'সহায়ক পথ', 'Laluan pembantu'],
+  title: ['Helper path', 'مسار المساعدة', 'Parcours d’assistant', 'Camino de ayudante', 'Percurso de ajudante', 'مددگار کا راستہ', 'सहायक पथ', 'Landas ng helper', 'सहयोगी पथ', 'সহায়ক পথ', 'Laluan pembantu'],
   s0: ['Rider', 'راكب', 'Cycliste', 'Ciclista', 'Ciclista', 'سوار', 'राइडर', 'Rider', 'राइडर', 'রাইডার', 'Penunggang'],
   s1: ['Helper', 'مساعد', 'Assistant', 'Ayudante', 'Ajudante', 'مددگار', 'सहायक', 'Helper', 'सहयोगी', 'সহায়ক', 'Pembantu'],
   s2: ['Trainee ride leader', 'قائد جولة متدرّب', 'Chef de sortie en formation', 'Líder de salida en formación', 'Líder de passeio em formação', 'زیرِ تربیت رائیڈ لیڈر', 'प्रशिक्षु राइड लीडर', 'Trainee ride leader', 'प्रशिक्षार्थी राइड लिडर', 'শিক্ষানবিশ রাইড লিডার', 'Pelatih ketua kayuhan'],

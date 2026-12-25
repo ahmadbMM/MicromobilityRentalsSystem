@@ -67,9 +67,9 @@ test.describe('@customer:reveal the breakfast spot told at staff’s time, the m
     expect(ics).toContain('Breakfast spot: announced');
     // Arabic says it in Arabic
     await page.evaluate(`setLang('ar')`);
-    await expect.poll(() => page.evaluate(`t('revealSpotsAt')`)).toContain('موقع الفطور');
+    await expect.poll(() => page.evaluate(`t('revealSpotsAt')`)).toContain('موقع الإفطار');
     await page.evaluate('renderMyRides()');
-    await expect(tk.locator('.cu-reveal')).toContainText('موقع الفطور');
+    await expect(tk.locator('.cu-reveal')).toContainText('موقع الإفطار');
   });
 
   test('a held ride whose row comes without its meeting point names one, never the circuit', async ({ page }) => {

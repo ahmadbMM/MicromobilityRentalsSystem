@@ -206,7 +206,7 @@ test.describe('@customer:testimonials the rider', () => {
     await page.evaluate(`setLang('ar')`);
     await openPage(page);
     const p = pg(page);
-    await expect(p.locator('.tst-pill').first()).toHaveText('جولة السبت المجتمعية');
+    await expect(p.locator('.tst-pill').first()).toHaveText('جولة السبت الاجتماعية');
     expect(await p.evaluate((el) => getComputedStyle(el).direction)).toBe('rtl');
     await p.locator('.tst-pill[data-ab="saturday"]').click();
     await p.locator('.tst-sb[data-n="5"]').click();

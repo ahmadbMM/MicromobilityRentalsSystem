@@ -176,9 +176,9 @@ test.describe('@customer:account badge requests', () => {
   test('in Arabic the button and the dialog read Arabic', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('cq_lang', 'ar'));
     await rider(page);
-    await page.locator('#mr-badges-host').getByRole('button', { name: 'اطلب وسامًا' }).click();
+    await page.locator('#mr-badges-host').getByRole('button', { name: 'طلب وسام' }).click();
     await expect(dlg(page).locator('#bdr-title')).toHaveText('طلب وسام');
-    await expect(dlg(page).getByRole('button', { name: 'أرسل الطلب' })).toBeDisabled();
+    await expect(dlg(page).getByRole('button', { name: 'إرسال الطلب' })).toBeDisabled();
   });
 });
 

@@ -260,7 +260,7 @@ test.describe('@customer:account the Updates list', () => {
     await page.evaluate(`setLang('ar')`);
     await expect.poll(() => log.filter((x) => x.fn === 'customer_updates').map((x) => x.body.p_lang)).toEqual(['en', 'ar']);
     await expect(page.locator('#acc-pg-updates-h')).toHaveText('التحديثات');
-    await expect(item(page, 0).locator('.inb-m')).toContainText('أكّد مكانك');
+    await expect(item(page, 0).locator('.inb-m')).toContainText('تأكيد مكانك');
     await expect(item(page, 0).locator('.inb-new .sr-only')).toHaveText('جديد');
   });
 

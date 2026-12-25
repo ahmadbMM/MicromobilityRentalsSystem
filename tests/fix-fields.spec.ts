@@ -318,7 +318,7 @@ test('switching language repaints the message and keeps what was typed', async (
   await page.fill('#fx-first', 'Sara');
   await page.fill('#fx-height', '171');
   await page.evaluate(`setLang('ar')`);
-  await expect(page.locator('#fix-gate .pg-title')).toHaveText('لنتأكد من صحة بياناتك');
+  await expect(page.locator('#fix-gate .pg-title')).toHaveText('مراجعة بياناتك');
   await expect(page.locator('#fx-first')).toHaveValue('Sara');
   await expect(page.locator('#fx-height')).toHaveValue('171');
 });

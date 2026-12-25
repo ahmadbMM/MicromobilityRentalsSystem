@@ -147,7 +147,7 @@ test.describe('@customer:members Suggest a ride', () => {
     await expect(box).toBeFocused();
     await expect(pageEl(page).getByRole('button', { name: 'Something else' })).toHaveAttribute('aria-pressed', 'true');
     await page.evaluate(`S.lang='ar';_hubRender()`);
-    await expect(pageEl(page).locator('h2')).toHaveText('اقترح جولة');
+    await expect(pageEl(page).locator('h2')).toHaveText('اقتراح جولة');
     await expect(page.locator('#rsg-text')).toHaveValue('Water stops on the long');
     await expect(pageEl(page).locator('.rsg-st').first()).toHaveText('نُفّذ');
   });

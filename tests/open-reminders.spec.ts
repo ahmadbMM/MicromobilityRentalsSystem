@@ -200,15 +200,15 @@ test.describe('@customer:reserve Remind me when booking opens', () => {
 
   test('Arabic: the button, the opening in Arabic with Western digits, the two offers', async ({ page }) => {
     await boot(page, { lang: 'ar' });
-    await expect(btn(page, FAR)).toHaveText('ذكّرني');
+    await expect(btn(page, FAR)).toHaveText('تذكير');
     await btn(page, FAR).click();
     const title = await page.locator('#dlgt-orm').textContent() || '';
     expect(title.startsWith('يفتح الحجز ')).toBe(true);
     expect(title).toContain('13');
     expect(title).toContain('8 م');
     expect(title).not.toMatch(/[٠-٩]/);
-    await expect(pop(page).locator('.orm-acts button')).toHaveText(['أضف إلى تقويمي', 'أخبرني في التحديثات']);
-    expect(line(await icsOf(page, FAR), 'SUMMARY')).toEqual(['يفتح الحجز: جولة MicroMobility']);
+    await expect(pop(page).locator('.orm-acts button')).toHaveText(['إضافة إلى تقويمي', 'إشعار في التحديثات']);
+    expect(line(await icsOf(page, FAR), 'SUMMARY')).toEqual(['يفتح الحجز: جولة مايكروموبيليتي']);
   });
 
   test('the Updates row "Booking is open" opens that date on Reserve', async ({ page }) => {

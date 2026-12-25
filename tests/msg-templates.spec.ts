@@ -82,7 +82,7 @@ test('the rider messages come in English and Arabic, an admin\'s Arabic text fir
   const box = page.locator('#confirm-modal .ca-msg-box');
   await box.locator('.rm-opt[data-rm="ride"]').click();
   await box.locator('[data-rm-lang="ar"]').click(); // the built-in Arabic ride details, the ride's own date and times
-  await expect(box.locator('#rm-msg-text')).toHaveValue(/^جولة MicroMobility الاجتماعية[\s\S]*وقت التجمّع: \*5:45 ص\*[\s\S]*وقت الانطلاق: \*6:15 ص\*[\s\S]*الحجز:\nhttps:\/\/experiences\.micromobility\.sa\//);
+  await expect(box.locator('#rm-msg-text')).toHaveValue(/^جولة مايكروموبيليتي الاجتماعية[\s\S]*وقت التجمّع: \*5:45 ص\*[\s\S]*وقت الانطلاق: \*6:15 ص\*[\s\S]*الحجز:\nhttps:\/\/experiences\.micromobility\.sa\//);
   await box.locator('[data-rm-lang="en"]').click();
   await box.locator('.rm-back').click();
   await box.locator('.rm-opt[data-rm="privacy"]').click();

@@ -209,7 +209,7 @@ test.describe('@customer:account the account menu and its pages', () => {
   test('Arabic: the rows mirror and say their values in Arabic', async ({ page }) => {
     await open(page, {}, '/account?lang=ar');
     await expect(page.locator('#acc-r-personal .acc-row-t')).toHaveText('البيانات الشخصية');
-    await expect(page.locator('#acc-v-personal .sr-only')).toHaveText('أضف صورة الملف');
-    await expect(page.locator('#acc-v-personal [aria-hidden="true"]')).toHaveText('أضف');
+    await expect(page.locator('#acc-v-personal .sr-only')).toHaveText('إضافة صورة الملف');
+    await expect(page.locator('#acc-v-personal [aria-hidden="true"]')).toHaveText('إضافة');
   });
 });

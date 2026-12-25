@@ -175,7 +175,7 @@ test.describe('@customer:rating the first five rides on the rating\'s last scree
     await expect(fin.locator('#rate-title')).toHaveText('جولاتك الخمس الأولى');
     await expect(fin.locator('.rg-fin-n')).toHaveText('2 من 5');
     await expect(fin.locator('.rg-fin-n')).not.toHaveAttribute('dir', 'ltr');
-    await expect(fin.locator('button')).toHaveText(['احجز جولتك القادمة', 'تم']);
+    await expect(fin.locator('button')).toHaveText(['حجز الجولة القادمة', 'تم']);
   });
 });
 

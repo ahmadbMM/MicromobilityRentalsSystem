@@ -70,7 +70,7 @@ test.describe('@customer:farm Few spots left', () => {
 
   test('in Arabic too', async ({ page }) => {
     await custBoot(page, [fewFarm, sat], 'ar');
-    await expect(page.locator('#land-events .feat-card .sess-card-spots')).toHaveText('أماكن قليلة متبقية');
+    await expect(page.locator('#land-events .feat-card .sess-card-spots')).toHaveText('بقيت أماكن قليلة');
   });
 
   test('without the switch nothing is said, and a full date says Waitlist instead', async ({ page }) => {

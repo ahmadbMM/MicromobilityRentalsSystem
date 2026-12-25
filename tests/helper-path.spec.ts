@@ -237,7 +237,7 @@ test.describe('@customer:account helper path', () => {
     expect(await page.evaluate(`Object.entries(HP_T).filter(([k,v])=>v.some(x=>/[\\u0660-\\u0669\\u06f0-\\u06f9\\u0966-\\u096f\\u09e6-\\u09ef]/.test(x))).map(([k])=>k)`)).toEqual([]);
     expect(await page.evaluate(`['b5','b10','b25'].filter(k=>HP_T[k].some(x=>!x.includes(k.slice(1))))`)).toEqual([]); // each level's name carries its count
     await page.evaluate(`S.lang='ar';window._hpRender()`);
-    await expect(page.locator('#hp-mine .amb-mine-title')).toHaveText('مسار المساعد');
+    await expect(page.locator('#hp-mine .amb-mine-title')).toHaveText('مسار المساعدة');
     await expect(page.locator('#hp-mine .hp-step[aria-current="step"]')).toHaveText('مساعد');
     await expect(page.locator('#hp-mine .hp-next')).toHaveText('الخطوة التالية: قائد جولة متدرّب');
     await page.evaluate(`S.lang='bn';window._hpRender()`);

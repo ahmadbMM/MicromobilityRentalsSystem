@@ -96,7 +96,7 @@ test.describe('@customer:fix WhatsApp number', () => {
     await expect(page.locator('#fx-title')).toHaveText('Let’s get your details right');
     // in Arabic too
     await page.evaluate(`setLang('ar')`);
-    await expect(it.locator('.fx-lbl')).toHaveText('رقم WhatsApp');
+    await expect(it.locator('.fx-lbl')).toHaveText('رقم واتساب');
   });
 });
 

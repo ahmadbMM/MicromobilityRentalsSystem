@@ -147,7 +147,7 @@ test.describe('@customer:reserve a ride on top of its dates', () => {
     await dates(page, 'jcc');
     await expect(page.locator('#rd .rd-ln')).toContainText('الفورمولا 1');
     await page.locator('#rd-more').click();
-    await expect(page.locator('.rd-qa dt').first()).toHaveText('هل أحتاج إلى دراجة خاصة بي؟');
+    await expect(page.locator('.rd-qa dt').first()).toHaveText('هل تلزم دراجة خاصة؟');
   });
 });
 

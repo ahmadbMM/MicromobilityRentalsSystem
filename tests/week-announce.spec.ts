@@ -248,10 +248,10 @@ test.describe('@staff:bookings the week\'s WhatsApp announcement', () => {
   test('a week the built-in blocks cover comes in Arabic too', async ({ page }) => {
     await boot(page);
     await page.evaluate(`_annDef('wk_head','ar')`); // the announce part
-    expect(await page.evaluate(`_annWeek('2099-11-22','ar').txt`)).toBe(`*جدول MicroMobility الأسبوعي*
+    expect(await page.evaluate(`_annWeek('2099-11-22','ar').txt`)).toBe(`*جدول مايكروموبيليتي الأسبوعي*
 22 – 28 نوفمبر
 
-مرحباً بالجميع! إليكم مواعيد وأماكن تواجد فريق MicroMobility هذا الأسبوع.
+مرحباً بالجميع! إليكم مواعيد وأماكن تواجد فريق مايكروموبيليتي هذا الأسبوع.
 
 الحجز:
 https://experiences.micromobility.sa/
@@ -262,9 +262,9 @@ https://experiences.micromobility.sa/
 مفتوحة للجميع. استئجار الدراجة مدفوع.
 
 الخوذة مجانية مع كل دراجة.
-مرّوا علينا في حلبة كورنيش جدة يوم الأحد للسلام علينا، واسألونا عن أي شيء يخص الدراجات وركوبها وMicroMobility.
+نسعد بلقائكم في حلبة كورنيش جدة يوم الأحد، وبأي سؤال عن الدراجات وركوبها ومايكروموبيليتي.
 
-*فريق MicroMobility*`);
+*فريق مايكروموبيليتي*`);
     // a week with no session says so; a week of only Run for Her misses its block
     expect(await page.evaluate(`JSON.stringify(_annWeek('2099-12-06','en'))`)).toBe('{"none":true}');
     // a week of only Run for Her has its block since 2026-11-25; with it taken away the week asks for it
@@ -316,7 +316,7 @@ https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7
 *Helmet comes free with every bike*`);
     await dlg(page).locator('[data-ann-lang="ar"]').click();
     await expect(dlg(page).locator('#ann-text')).toHaveAttribute('dir', 'rtl');
-    await expect(dlg(page).locator('#ann-text')).toHaveValue(/^ليلة بترومين في الحلبة مع MicroMobility \*16 نوفمبر\*/);
+    await expect(dlg(page).locator('#ann-text')).toHaveValue(/^ليلة بترومين في الحلبة مع مايكروموبيليتي \*16 نوفمبر\*/);
     await dlg(page).locator('[data-ann-lang="en"]').click();
     const one = (id: string, l = 'en') => page.evaluate(`JSON.stringify(_annOne(_sessGet('${id}'),'${l}'))`).then((x) => JSON.parse(x as string));
     expect((await one('2099-11-21-2')).txt).toBe(await page.evaluate(`_rmRideText(_sessGet('2099-11-21-2'),'en')`));

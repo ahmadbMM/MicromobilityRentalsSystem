@@ -488,10 +488,10 @@ test.describe('@customer:account race results, the board', () => {
     // the compact rows of the rework (2026-12-10) carry one line under the title: the "Search by name or bib" mark is gone
     await expect(host.locator('.rsl-item').first().locator('.rsl-item-m')).toContainText('ريس أرابيا 2026 · ');
     await expect(host.locator('.rsl-item-s')).toHaveCount(0);
-    await expect(host.locator('#rsr-q')).toHaveAttribute('placeholder', 'ابحث في السباقات');
+    await expect(host.locator('#rsr-q')).toHaveAttribute('placeholder', 'البحث في السباقات');
     await host.locator('.rsl-item').first().click();
     await expect(pg.locator('.rsb-tab')).toHaveText(['أولمبي فردي', 'سبرنت فرق']);
-    await expect(pg.locator('#rsb-q')).toHaveAttribute('placeholder', 'ابحث بالاسم أو رقم الصدرية');
+    await expect(pg.locator('#rsb-q')).toHaveAttribute('placeholder', 'البحث بالاسم أو رقم الصدرية');
   });
 });
 
@@ -1114,7 +1114,7 @@ test.describe('@customer:account race results, the rework: the race list', () =>
     await expect(host.locator('.rsr-tab')).toHaveText(['السباقات', 'المتسابقون']);
     await host.locator('.rsr-tab').nth(1).click();
     await expect(host.locator('.rsr-fin .rsb-time')).toHaveAttribute('dir', 'ltr');
-    await expect(host.locator('.rsr-more')).toHaveText('اكتب أكثر لتضييق النتائج');
+    await expect(host.locator('.rsr-more')).toHaveText('كتابة المزيد تضيّق النتائج');
     expect(await page.evaluate(`document.documentElement.scrollWidth<=document.documentElement.clientWidth`)).toBe(true);
   });
 });
@@ -1332,13 +1332,13 @@ test.describe('@customer:account race results, the rework: inside a race', () =>
     await expect(pg.locator('.rsb-m-sport')).toHaveText('ترايثلون');
     await expect(pg.locator('.rsb-m-city')).toHaveText('ثول');
     await row('Feher Moussa').locator('.rsb-row-b').click();
-    await expect(row('Feher Moussa').locator('.rsb-cmp-b')).toHaveText('قارن');
+    await expect(row('Feher Moussa').locator('.rsb-cmp-b')).toHaveText('مقارنة');
     await row('Feher Moussa').locator('.rsb-cmp-b').click();
     await expect(pg.locator('#rsb-cmp .rsb-cmpc')).toContainText('مقارنة مع Feher Moussa');
     await row('Jack Strode').locator('.rsb-row-b').click();
     await row('Jack Strode').locator('.rsb-cmp-b').click();
     const box = pop(page);
-    await expect(box.locator('#rsl-pop-t')).toHaveText('قارن');
+    await expect(box.locator('#rsl-pop-t')).toHaveText('مقارنة');
     await expect(box.locator('.rsb-cmp-k')).toHaveText(['الوقت النهائي', 'السباحة', 'الدراجة', 'الجري']);
     await expect(box.locator('.rsb-cmp-t').first()).toHaveAttribute('dir', 'ltr');
     await expect(box.locator('.rsb-cmp-g').first()).toHaveText('+16:00');

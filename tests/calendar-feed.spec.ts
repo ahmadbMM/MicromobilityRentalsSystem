@@ -227,7 +227,7 @@ test.describe('@customer:account the calendar address', () => {
     await expect(row(page).locator('.acc-row-t')).toHaveText('تقويم');
     await row(page).click();
     await expect(box(page).locator('#calf-title')).toHaveText('حجوزاتك في تقويمك');
-    await expect(box(page).locator('#calf-add')).toHaveText('أضف إلى تقويمي');
+    await expect(box(page).locator('#calf-add')).toHaveText('إضافة إلى تقويمي');
     expect(d.calls.find((c) => c.p_op === 'get')!.p_lang).toBe('ar');
     await box(page).getByRole('button', { name: 'استبدال العنوان' }).click();
     await expect(page.locator('#confirm-modal #dlgt-confirm')).toHaveText('استبدال العنوان؟');

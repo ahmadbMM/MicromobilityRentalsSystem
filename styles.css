@@ -6604,6 +6604,21 @@ html[dir="rtl"] .dob-row select{background-position:left 8px center;}
     }
     body.view-staff #topbar select.lang-toggle{font-size:var(--fs-17,16px);}   /* the staff header's smaller size (above) must not reach the invisible select */
     #topbar .lang-wrap:focus-within{outline:2px solid var(--green);outline-offset:2px;}
+    /* One tap between English and Arabic (card 40, 2026-12-25): the other language's own name, in a box of one width whichever
+       word it holds, so nothing beside it moves. In the phone's own letters: an English page fetches no Arabic font for one
+       word, nor an Arabic page a Latin one. A page in one of the other nine languages, and the staff bar, have the globe alone. */
+    .lang-sw{display:none;}
+    html:is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar .lang-sw{
+      position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;
+      width:78px;height:36px;padding:0;border:1px solid color-mix(in srgb,currentColor 34%,transparent);border-radius:var(--r-pill,999px);
+      background:transparent;color:var(--ink);cursor:pointer;
+      font:600 var(--fs-15,15px)/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;
+    }
+    .lang-sw::after{content:'';position:absolute;inset:-5px 0;} /* 44 px to the finger */
+    .lang-sw span{font:inherit;letter-spacing:0;}
+    html[lang="en"] .lang-sw [lang="en"],html[lang="ar"] .lang-sw [lang="ar"]{display:none;}
+    #topbar .lang-sw:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+    html:is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar .lang-wrap{display:none;}
 
     /* The header's right-hand group: one row, one gap, everything the same height,
        and it stays hard against the end edge in both directions. */
@@ -6772,7 +6787,7 @@ html[dir="rtl"] .dob-row select{background-position:left 8px center;}
     body.snd96:not(.view-staff) #topbar#topbar .staff-access-btn{color:var(--snd-mut);}
     body.snd96:not(.view-staff) #topbar#topbar .topbar-btn,
     body.snd96:not(.view-staff) #topbar#topbar .lang-toggle,
-    body.snd96:not(.view-staff) #topbar#topbar .lang-wrap{color:#DCEFE4;}
+    body.snd96:not(.view-staff) #topbar#topbar :is(.lang-wrap,.lang-sw){color:#DCEFE4;}
     body.snd96:not(.view-staff) #topbar#topbar .topbar-btn:hover,
     body.snd96:not(.view-staff) #topbar#topbar .lang-toggle:hover{
       background:rgba(140,220,70,.16);color:#FFFFFF;}
@@ -12262,7 +12277,7 @@ body.ar-skin:not(.view-staff) #topbar#topbar,
 body.ar-skin:not(.view-staff) #topbar#topbar *{--text:#fff;--muted:rgba(255,255,255,.64);--muted-l:rgba(255,255,255,.5);--border:rgba(255,255,255,.16);--tint-rgb:255,255,255;--s1:#0b0b0d;--s2:#18181b;--s3:#18181b;}
 body.ar-skin:not(.view-staff) #topbar#topbar .cust-topbar-name{color:#fff;}
 body.ar-skin:not(.view-staff) #topbar#topbar :is(.cust-topbar-email,.staff-access-btn){color:rgba(255,255,255,.62);}
-body.ar-skin:not(.view-staff) #topbar#topbar :is(.topbar-btn,.lang-toggle,.lang-wrap){color:rgba(255,255,255,.86);} /* the globe too: it was left olive grey on the black bar */
+body.ar-skin:not(.view-staff) #topbar#topbar :is(.topbar-btn,.lang-toggle,.lang-wrap,.lang-sw){color:rgba(255,255,255,.86);} /* the globe too: it was left olive grey on the black bar */
 html body.ar-skin:not(.view-staff) #cust-bottom-nav{background:#0b0b0d;border-top:1px solid rgba(227,38,47,.42);}
 html body.ar-skin .cust-bnav-btn{color:rgba(255,255,255,.6);}
 html body.ar-skin .cust-bnav-btn.active{color:#fff;}
@@ -15011,7 +15026,7 @@ body.bld-skin:not(.view-staff) #topbar#topbar .cust-topbar-name{color:var(--bld-
 body.bld-skin:not(.view-staff) #topbar#topbar :is(.cust-topbar-email,.staff-access-btn){color:var(--bld-bar-ink2);}
 body.bld-skin:not(.view-staff) #topbar#topbar :is(.topbar-btn,.lang-toggle){color:var(--bld-bar-ink);}
 body.bld-skin:not(.view-staff) #topbar#topbar .chrome-av{background:var(--bld-bar-soft);border-color:var(--bld-bar-soft);color:var(--bld-bar-ink);}
-body.bld-skin:not(.view-staff) #topbar#topbar .lang-globe{color:var(--bld-bar-ink);}
+body.bld-skin:not(.view-staff) #topbar#topbar :is(.lang-globe,.lang-sw){color:var(--bld-bar-ink);}
 html body.bld-skin:not(.view-staff) #cust-bottom-nav{background:var(--bld-bar);border-top:1px solid var(--bld-bar-line);}
 html body.bld-skin .cust-bnav-btn{color:var(--bld-bar-ink2);}
 html body.bld-skin .cust-bnav-btn.active{color:var(--bld-bar-ink);}
@@ -18466,7 +18481,7 @@ body.t100-skin:not(.view-staff),.ticket-card.th-t100r,#race-gate .t1-gate,.t1-po
 :is(html[lang="ar"],html[lang="ur"]) :is(.t1-hero-k,.t1-cd-c span,.t1-card-sbr,.t1-flow-sub,.t1-info-d,.t1-code-l){letter-spacing:0;}
 .t1-hero-h{font-family:'Rubik','IBM Plex Sans Arabic','Noto Sans Devanagari','Noto Sans Bengali',sans-serif;font-size:var(--fs-26,26px);font-weight:900;font-style:italic;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere;}
 :is(html[lang="ar"],html[lang="ur"]) :is(.t1-hero-h,.t1-card-title,.t1-flow-name,.t1-info-t,.t1-gate-h){font-style:normal;}
-.t1-cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;direction:ltr;}
+.t1-cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;} /* days first from the side the page reads from; each number keeps its own direction */
 .t1-cd-c{display:grid;gap:2px;justify-items:center;padding:10px 4px 8px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(0,255,202,.35);border-radius:var(--r-md,12px);min-width:0;}
 .t1-cd-c b{font-size:var(--fs-34,34px);font-weight:900;line-height:1;color:var(--t1-aqua);font-variant-numeric:tabular-nums;}
 .t1-cd-c span{font-size:var(--fs-12,12px);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.82);overflow-wrap:anywhere;text-align:center;}
@@ -18644,6 +18659,7 @@ html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero :is(.
 .t1-cd.t1-cd-now{container-type:normal;}
 /* a cell's cut takes its top left and its bottom right corner, so the number leans right and the label left, along the slant */
 .t1-cd .t1-cd-c b{font-size:min(var(--fs-34,34px),9cqi);padding-left:6px;}
+:is(html[lang="ar"],html[lang="ur"]) .t1-cd .t1-cd-c :is(b,span){padding-inline:0;} /* upright letters: nothing to lean along */
 /* the logo's "100" leans forward; the timer's numbers lean the same way (the user, 2026-12-13: "use the font that is used in
    the t100 logo for the countdown"). Archivo ships upright only, so the browser slants it; the real face is Transducer. */
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-cd .t1-cd-c b{font-style:oblique 14deg;font-synthesis:style;}

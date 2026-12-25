@@ -239,7 +239,7 @@ insert into public.push_words (key, lang, title, body) values
   ('apprno', 'bn', 'এবার নয়', '{0}: আমরা আপনাকে জায়গা দিতে পারিনি'),
   ('apprno', 'ms', 'Bukan kali ini', '{0}: kami tidak dapat memberi anda tempat'),
   ('commyes', 'en', 'Your application is approved', 'Welcome to the MicroMobility Community'),
-  ('commyes', 'ar', 'تمت الموافقة على طلبك', 'أهلاً بك في مجتمع MicroMobility'),
+  ('commyes', 'ar', 'تمت الموافقة على طلبك', 'أهلاً بك في مجتمع مايكروموبيليتي'),
   ('commyes', 'fr', 'Votre candidature est acceptée', 'Bienvenue dans la communauté MicroMobility'),
   ('commyes', 'es', 'Tu solicitud está aprobada', 'Te damos la bienvenida a la comunidad MicroMobility'),
   ('commyes', 'pt', 'A sua candidatura foi aprovada', 'Damos as boas-vindas à comunidade MicroMobility'),

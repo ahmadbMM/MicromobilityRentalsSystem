@@ -122,7 +122,7 @@ test.describe('@customer:bookings Help on the ride', () => {
     await rider(page, [bk()], '2099-02-01T18:30:00+03:00');
     await page.evaluate(`navigator.geolocation.getCurrentPosition=(ok,no)=>no({code:1})`);
     await page.evaluate(`setLang('ar')`);
-    await expect(btn(page)).toHaveText('تحتاج مساعدة؟');
+    await expect(btn(page)).toHaveText('طلب المساعدة');
     await btn(page).click();
     await expect(dlg(page).locator('.brp-opt').first()).toHaveText('لا أجد المجموعة');
     expect(await dlg(page).evaluate((el) => getComputedStyle(el).direction)).toBe('rtl');
@@ -193,13 +193,13 @@ test.describe('@customer:account Help', () => {
   test("staff's saved answers win; another language keeps the file's translation of an answer left as shipped", async ({ page }) => {
     const saved = [
       { q: { en: 'Can I bring a friend?', ar: 'هل أحضر صديقاً؟' }, a: { en: 'Yes, book a place for them too.', ar: 'نعم، احجز له مكاناً أيضاً.' } },
-      { q: { en: 'How do I book?', ar: 'كيف أحجز؟' }, a: { en: 'Choose an experience and a date, add who is coming and confirm. Your booking then shows under Bookings.', ar: 'اختر التجربة والتاريخ، وأضف من سيحضر، ثم أكّد. سيظهر حجزك بعدها في «الحجوزات».' } },
+      { q: { en: 'How do I book?', ar: 'كيف يتم الحجز؟' }, a: { en: 'Choose an experience and a date, add who is coming and confirm. Your booking then shows under Bookings.', ar: 'باختيار التجربة والتاريخ، وإضافة المشاركين، ثم التأكيد. يظهر حجزك بعدها في «الحجوزات».' } },
       { q: { en: '', ar: '' }, a: { en: 'An answer with no question is left out.', ar: '' } },
     ];
     await help(page, { site_content: [{ key: 'help.topics.rides', value: saved }] });
     await expect(page.locator('#rh-help .rh-q summary')).toHaveText(['Can I bring a friend?', 'How do I book?']);
     await page.evaluate(`setLang('ar');_rhPage()`);
-    await expect(page.locator('#rh-help .rh-q summary')).toHaveText(['هل أحضر صديقاً؟', 'كيف أحجز؟']);
+    await expect(page.locator('#rh-help .rh-q summary')).toHaveText(['هل أحضر صديقاً؟', 'كيف يتم الحجز؟']);
     await page.evaluate(`setLang('fr');_rhPage()`);
     await expect(page.locator('#rh-help .rh-q summary')).toHaveText(['Can I bring a friend?', 'Comment réserver ?']);
   });
@@ -254,8 +254,8 @@ test.describe('@customer:account Help', () => {
     expect(await page.evaluate(`${all}.some(x=>/bring your own/i.test(x))`)).toBe(false);
     await page.evaluate(`setLang('ar')`);
     await expect(page.locator('#acc-pg-help-h')).toHaveText('المساعدة');
-    await expect(page.locator('#rh-help .rh-q summary').first()).toHaveText('كيف أحجز؟');
-    await expect(page.locator('#rh-help .rh-send')).toHaveText('أرسل الرسالة');
+    await expect(page.locator('#rh-help .rh-q summary').first()).toHaveText('كيف يتم الحجز؟');
+    await expect(page.locator('#rh-help .rh-send')).toHaveText('إرسال الرسالة');
   });
 });
 

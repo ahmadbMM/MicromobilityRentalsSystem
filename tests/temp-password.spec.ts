@@ -62,7 +62,7 @@ test('Generate makes a random temporary password; saving it marks it temporary a
   // in the staff member's language to begin with, any of the ten
   await msg.locator('#ca-msg-lang').selectOption('ar');
   const ar = await msg.locator('#ca-msg-text').inputValue();
-  expect(ar).toContain('أنشأنا كلمة مرور مؤقتة لحسابك في MicroMobility:\nالبريد الإلكتروني: huda.saleh@gmail.com\nكلمة المرور المؤقتة: ' + pwd2);
+  expect(ar).toContain('أنشأنا كلمة مرور مؤقتة لحسابك في مايكروموبيليتي:\nالبريد الإلكتروني: huda.saleh@gmail.com\nكلمة المرور المؤقتة: ' + pwd2);
   expect(ar).toContain('سيُطلب منك تغييرها إلى كلمة مرور خاصة بك');
   await msg.locator('#ca-msg-lang').selectOption('en');
   expect(await msg.locator('a.ca-wa').getAttribute('href')).toMatch(/^https:\/\/wa\.me\/966551239876\?text=/);

@@ -21,7 +21,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     hm: { en: 'Hybrid & Mountain bikes', ar: 'الدراجات الهجينة والجبلية' }
   };
   var TYPE = {
-    'Road': ['Road', 'طريق'], 'Road Carbon': ['Road Carbon', 'طريق كربون'], 'Hybrid': ['Hybrid', 'هجين'],
+    'Road': ['Road', 'طريق'], 'Road Carbon': ['Road Carbon', 'طريق (كربون)'], 'Hybrid': ['Hybrid', 'هجين'],
     'Mountain': ['Mountain', 'جبلي'], 'Kids': ['Kids', 'أطفال'], 'Gravel': ['Gravel', 'حصى'], 'Any': ['Any', 'أي نوع']
   };
   // The owner's chart (2026-09-29), as app.src.html's SIZE_CHART; Settings' own copy replaces it when the feed has one.

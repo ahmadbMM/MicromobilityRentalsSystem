@@ -394,7 +394,7 @@ test.describe('@customer:shell XG18 the descriptions', () => {
     const desc = () => page.locator('meta[name="description"]').getAttribute('content');
     expect(await desc()).toBe('Bike nights at the Jeddah Corniche Circuit, community rides, pool sessions and more. Book in a few taps.');
     await page.evaluate(`setLang('ar')`);
-    await expect.poll(desc).toBe('أمسيات الدراجات في حلبة كورنيش جدة، والجولات المجتمعية، وجلسات المسبح وغيرها. احجز ببضع نقرات.');
+    await expect.poll(desc).toBe('أمسيات الدراجات في حلبة كورنيش جدة، والجولات المجتمعية، وجلسات المسبح وغيرها. الحجز ببضع نقرات.');
     await page.evaluate(`setLang('fr')`);
     await expect.poll(desc).toContain('Circuit de la Corniche de Djeddah');
     // the page as served, before any script: the same English

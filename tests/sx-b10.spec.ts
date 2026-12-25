@@ -32,7 +32,7 @@ const at = (sid: string, step: number, ev = 'jcc', extra = '') => `S.lastTickets
 const bar = (page: Page) => page.locator('#tab-register .mm-reg-foot');
 const WORDS = {
   en: { book: 'Book', wl: 'Join waitlist', back: 'Back', opens: 'Booking opens' },
-  ar: { book: 'احجز', wl: 'انضم إلى قائمة الانتظار', back: 'رجوع', opens: 'يفتح الحجز' },
+  ar: { book: 'حجز', wl: 'الانضمام إلى قائمة الانتظار', back: 'رجوع', opens: 'يفتح الحجز' },
 };
 
 for (const lang of ['en', 'ar'] as const) {

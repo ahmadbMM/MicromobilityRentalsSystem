@@ -20,6 +20,7 @@ import {
 import { checkConfirmClass } from './check-confirm-class.mjs';
 import { checkStaffCss, loadAllow } from './check-staff-css.mjs';
 import { checkRiderCss, loadRiderAllow } from './check-rider-css.mjs';
+import { arabicReport } from './check-arabic.mjs';
 
 // Modularization foundation: logic can live in separate src/ files and be pulled in
 // at build time via `<!--include:path/to/file.js-->` markers. Inlining (not ES-module
@@ -379,6 +380,8 @@ for (const code of packCodes) {
     if (Object.keys(pp).length) (partPackHash[n] ||= {})[code] = await writePack(`staff-${n}-${code}`, pp);
   }
 }
+// Arabic a rider reads that speaks to a man, or names a thing by another name than the rest: said, never fatal.
+for (const l of arabicReport(langPart(LANG_ALL.ar, false))) console.warn(`build: Arabic: ${l}`);
 // Each pack is versioned by its own content, so a translation change busts exactly that
 // file. Three places need it: the loader, the <head> prefetch that starts before the
 // loader exists, and the staff loader (its own packs).

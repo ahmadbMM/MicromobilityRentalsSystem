@@ -203,7 +203,7 @@ test.describe('@customer:members the My month card', () => {
     await expect(card(page)).toBeVisible();
     await page.evaluate(`setLang('ar');setCustTab('members')`);
     await expect(card(page).locator('.hub-k')).toHaveText('شهري');
-    await expect(tile(page, 'sats')).toContainText('أيام السبت التي ركبت فيها');
+    await expect(tile(page, 'sats')).toContainText('أيام السبت مع الجولات');
     await expect(tile(page, 'sats').locator('strong')).toHaveText('3');
     await expect(tile(page, 'prev').locator('strong')).toHaveText('+2');
     await expect(tile(page, 'prev')).toContainText('الأنشطة مقارنةً بشهر نوفمبر');

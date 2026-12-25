@@ -150,7 +150,7 @@ test.describe('@customer:bookings Running late on the ticket', () => {
     await rider(page, [row('q1', SAT, { late_min: 10, late_at: at('05:30').toISOString(), coming_at: at('05:30').toISOString() })], at('05:45'));
     await expect(still(page).locator('.rl-chip')).toHaveText('سأتأخر نحو 10 دقيقة');
     await still(page).locator('.rl-chip').click();
-    await expect(page.locator('#dlgt-rl')).toHaveText('كم ستتأخر؟');
+    await expect(page.locator('#dlgt-rl')).toHaveText('كم مدة التأخر المتوقعة؟');
     await expect(pop(page).locator('.rl-ontime')).toHaveText('سأصل في الموعد');
     await page.evaluate(`(()=>{const e=S.queue.find(x=>x.id==='q1');e.lateMin=null;e.comingAt=null;closeConfirm();renderMyRides();})()`);
     await expect(still(page).locator('button')).toHaveText(['سأحضر', 'سأتأخر', 'لا أستطيع الحضور']);

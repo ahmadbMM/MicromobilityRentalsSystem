@@ -295,7 +295,7 @@ test.describe('@customer:bookings I’m here', () => {
     await rider(page, [qe('e1', 1)], { at: EVE });
     await page.evaluate(`setLang('ar')`);
     await expect(page.locator('#tab-myrides .wt-here')).toHaveText('أنا هنا');
-    await expect(page.locator('#tab-myrides .wt-l')).toHaveText('يناسبني أيضاً');
+    await expect(page.locator('#tab-myrides .wt-l')).toHaveText('يناسبني أيضًا');
   });
 });
 

@@ -422,7 +422,7 @@ test.describe('@customer:farm The Farmhouse Night badge', () => {
     await page.locator('#badge-pop').getByRole('button', { name: 'Close' }).click();
     await page.evaluate(`setLang('ar')`);
     await expect(page.locator('#tab-account .mr-badges .mr-badge.sp-farm')).toContainText('ليلة فارم هاوس'); // the Arabic pack arrives, then the page repaints
-    expect(await page.evaluate(`[t('bdgFarmNightD'),_bdgName({system:true,slug:'farmhouse_night'})]`)).toEqual(['احضر ليلة فارم هاوس معنا.', 'ليلة فارم هاوس']);
+    expect(await page.evaluate(`[t('bdgFarmNightD'),_bdgName({system:true,slug:'farmhouse_night'})]`)).toEqual(['حضور ليلة فارم هاوس معنا.', 'ليلة فارم هاوس']);
   });
 
   test('every language has it, and the migration adds it for holders only', async () => {

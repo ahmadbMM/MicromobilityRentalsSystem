@@ -602,7 +602,7 @@ insert into public.push_words (key, lang, title, body)
 select v.key, v.lang, v.title, w.body
   from (values
     ('remind2', 'remind', 'en', 'Ride today'),            ('remind2:nc', 'remind:nc', 'en', 'Session today'),
-    ('remind2', 'remind', 'ar', 'رحلتك اليوم'),           ('remind2:nc', 'remind:nc', 'ar', 'جلستك اليوم'),
+    ('remind2', 'remind', 'ar', 'جولتك اليوم'),           ('remind2:nc', 'remind:nc', 'ar', 'جلستك اليوم'),
     ('remind2', 'remind', 'fr', 'Sortie aujourd''hui'),   ('remind2:nc', 'remind:nc', 'fr', 'Séance aujourd''hui'),
     ('remind2', 'remind', 'es', 'Salida hoy'),            ('remind2:nc', 'remind:nc', 'es', 'Sesión hoy'),
     ('remind2', 'remind', 'pt', 'Passeio hoje'),          ('remind2:nc', 'remind:nc', 'pt', 'Sessão hoje'),

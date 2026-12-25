@@ -187,7 +187,7 @@ test.describe('@customer:reserve several dates at once', () => {
 
   // The sign-in can end between two dates (the password changed on another phone): the second read STALE_SESSION, and the
   // rider was left signed in to it (full review 2026-12-25).
-  for (const [lang, over, again] of [['', 'You’ve been signed out. Sign in again.', 'That didn’t work, and we’ve been sent the details. Try again.'], ['ar', 'انتهت صلاحية جلستك — يرجى تسجيل الدخول من جديد.', 'لم تنجح العملية، ووصلتنا تفاصيل الخطأ. حاول مرة أخرى من فضلك.']] as const) {
+  for (const [lang, over, again] of [['', 'You’ve been signed out. Sign in again.', 'That didn’t work, and we’ve been sent the details. Try again.'], ['ar', 'انتهت مدة تسجيل الدخول. يُرجى تسجيل الدخول من جديد.', 'لم تنجح العملية، ووصلتنا تفاصيل الخطأ. يُرجى المحاولة مرة أخرى.']] as const) {
     test(`a date refused for an old sign-in is said in words${lang ? ' (Arabic)' : ''}: signed out when it is over, kept when this device holds a newer one`, async ({ page }) => {
       await open(page, undefined, undefined, lang);
       let newer = true;

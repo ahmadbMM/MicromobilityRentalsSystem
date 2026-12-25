@@ -145,7 +145,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     await rider(page, [row('q1', SAT)], '2026-11-13T13:00:00+03:00');
     await still(page).locator('button', { hasText: 'لا أستطيع الحضور' }).click();
     await expect(box(page).locator('#dlgt-confirm')).toHaveText('تأكيد عدم الحضور؟');
-    await expect(box(page).locator('.chrome-dbody')).toHaveText('اختيار عدم الحضور يُلغي حجزك.');
+    await expect(box(page).locator('.chrome-dbody')).toHaveText('تأكيد عدم الحضور يُلغي حجزك.');
     await expect(box(page).locator('.chrome-dact button')).toHaveText(['إبقاء الحجز', 'إلغاء الحجز']);
   });
 

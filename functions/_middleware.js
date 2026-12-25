@@ -310,7 +310,7 @@ function handOverPage(to) {
 <script nonce="${nonce}">${HAND_OVER_JS}</script>
 </head><body><noscript>
 <p>MicroMobility Experiences has moved to <a href="${esc(to)}">${where}</a>.</p>
-<p dir="rtl" lang="ar">انتقلت تجارب MicroMobility إلى <a href="${esc(to)}">${where}</a>.</p>
+<p dir="rtl" lang="ar">انتقلت تجارب مايكروموبيليتي إلى <a href="${esc(to)}">${where}</a>.</p>
 </noscript></body></html>`;
   return new Response(html, {
     status: 200,
@@ -397,7 +397,7 @@ section+section{margin-top:22px;padding-top:22px;border-top:1px solid var(--line
 <section><h1>We'll be back in a few minutes</h1>
 <p>We're moving MicroMobility to a new home, so booking is paused for a short while. Your bookings are safe. This page opens the site again by itself when it's ready.</p></section>
 <section dir="rtl" lang="ar"><h1>سنعود خلال دقائق</h1>
-<p>ننقل MicroMobility إلى مكان جديد، لذا توقّف الحجز لفترة قصيرة. حجوزاتك محفوظة، وستفتح هذه الصفحة الموقع من جديد تلقائياً حين يجهز.</p></section>
+<p>ننقل مايكروموبيليتي إلى مكان جديد، لذا توقّف الحجز لفترة قصيرة. حجوزاتك محفوظة، وستفتح هذه الصفحة الموقع من جديد تلقائياً حين يجهز.</p></section>
 </main></body></html>`;
   return new Response(html, {
     status: 503,

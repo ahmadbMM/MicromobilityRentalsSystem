@@ -254,7 +254,7 @@ test.describe('@customer:paint The Tee Painting Workshop badge', () => {
     await page.locator('#badge-pop').getByRole('button', { name: 'Close' }).click();
     await page.evaluate(`setLang('ar')`);
     await expect(page.locator('#tab-account .mr-badges .mr-badge.sp-paint')).toContainText('ورشة الرسم على التيشيرت'); // the Arabic pack arrives, then the page repaints
-    expect(await page.evaluate(`[t('bdgTeePaintD'),_bdgName({system:true,slug:'tee_painting'})]`)).toEqual(['احضر ورشة الرسم على التيشيرت معنا.', 'ورشة الرسم على التيشيرت']);
+    expect(await page.evaluate(`[t('bdgTeePaintD'),_bdgName({system:true,slug:'tee_painting'})]`)).toEqual(['حضور ورشة الرسم على التيشيرت معنا.', 'ورشة الرسم على التيشيرت']);
   });
 
   test('every language has it, and the migration adds it for holders only', async () => {

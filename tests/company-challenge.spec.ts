@@ -260,9 +260,9 @@ test.describe('@customer:account company challenge: the row, joining, the card',
     expect(await page.evaluate(`Object.values(COCH_T).flat().filter(x=>/[\\u0660-\\u0669\\u06F0-\\u06F9\\u0966-\\u096F\\u09E6-\\u09EF]/.test(x))`)).toEqual([]); // Latin digits everywhere
     await page.evaluate(`S.lang='ar';_cochRender()`);
     await expect(page.locator('label[for="coch-code"]')).toHaveText('رمز الشركة');
-    await expect(page.locator('#coch-join')).toHaveText('انضم');
+    await expect(page.locator('#coch-join')).toHaveText('انضمام');
     await expect(page.locator('[data-coch="7"] [data-coch-n="team"]')).toContainText('المشاركون');
-    await expect(page.locator('[data-coch="7"] .coch-badge-ok')).toHaveText('حصلت على الوسام');
+    await expect(page.locator('[data-coch="7"] .coch-badge-ok')).toHaveText('الوسام لك الآن');
     expect(await page.evaluate(`['fr','es','pt','ur','hi','tl','ne','bn','ms'].map(l=>{S.lang=l;return _cochT('join')}).filter(x=>!x||x==='Join')`)).toEqual([]);
   });
 
