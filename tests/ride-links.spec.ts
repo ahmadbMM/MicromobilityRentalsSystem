@@ -56,6 +56,13 @@ test.describe('@customer a ride\'s link', () => {
     expect(seen.length).toBe(1);
   });
 
+  test('the word of our own link goes on with it, and nothing else a link carries', async ({ page, baseURL }) => {
+    const seen = await serve(page, baseURL!);
+    await page.goto(`${APP}/reserve?ev=community&session=2027-01-02&from=poster1&utm_source=x`).catch(() => {});
+    await page.waitForURL(`${WEB}/**`);
+    expect(seen).toEqual([`${WEB}/experiences?ev=community&session=2027-01-02&from=poster1`]);
+  });
+
   test('signed in, known to one of our servers, sent by the website, or carrying a question of its own: it opens here', async ({ page, context, baseURL }) => {
     const seen = await serve(page, baseURL!);
     const link = `${APP}/reserve?ev=jcc&session=2027-01-03`;
@@ -113,7 +120,7 @@ test.describe('@customer the trip by the old address', () => {
       const r = await on({ request: new Request(u, { headers: { 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document' } }) });
       return route.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: await r.text() });
     });
-    await page.route(/\/rpc\/reserve_funnel_add/, (r) => { words.push(...(JSON.parse(r.request().postData()!).p_events)); return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' }, body: '' }); });
+    await page.route(/\/rpc\/reserve_funnel_add/, (r) => { words.push(...(JSON.parse(r.request().postData()!).p_events as { ev: string }[]).filter((e) => e.ev.startsWith('hop_'))); return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' }, body: '' }); });
     await page.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); const now = Date.now.bind(Date), by = Date.UTC(2027, 0, 5) - now(); Date.now = () => now() + by; });
     if (sess) { await page.goto(`${OLD}/api/seed`); await page.evaluate((r) => localStorage.setItem('cq_session', JSON.stringify(r)), RIDER); }
     return { trips, words };

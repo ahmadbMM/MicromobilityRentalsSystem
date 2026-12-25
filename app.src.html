@@ -84,7 +84,7 @@
        ride's own, and one ride once a tab, so the two sites never send a rider round in circles. -->
   <script>var mmIn=function(){try{return(/(?:^|; *)mm_in=([bw]+)/.exec(document.cookie)||[])[1]||'';}catch(e){return'';}};
   var mmRide=function(ev,id){var m=/^\d{4}-\d\d-\d\d(?:-(ev|nd|tw|rh|df|yg|kt))?(?:-\d{1,2})?$/.exec(id||'');return!!m&&(m[1]?ev==={ev:'event',nd:'snd96',tw:'workshop',rh:'runher',df:'community',yg:'community',kt:'community'}[m[1]]:ev==='jcc'||ev==='community');};
-  var mmGo=function(){try{var L=localStorage,T=sessionStorage,q=new URLSearchParams(location.search),ev=q.get('ev'),id=q.get('session'),ok=true,h='';if(location.origin!=='__SITE_ORIGIN__'||!/^\/(reserve\/?)?$/.test(location.pathname)||!mmRide(ev,id)||mmIn()||L.getItem('cq_session')!==null||T.getItem('cq_session')!==null||L.getItem('cq_staff')==='1'||L.getItem('cq_kiosk')==='1'||T.getItem('cq_web_ride')===id||navigator.onLine===false)return false;q.forEach(function(v,k){if(!/^(ev|session|lang|from|utm_\w+|\w*clid|igshid|igsh|ScCid)$/.test(k))ok=false;});try{h=new URL(document.referrer).hostname;}catch(e){}if(!ok||/(^|\.)micromobility\.sa$/.test(h))return false;T.setItem('cq_web_ride',id);if(T.getItem('cq_web_ride')!==id)return false;var l=q.get('lang')||L.getItem('cq_lang')||'';if(l==='en'&&!q.get('lang')&&L.getItem('cq_lang_pick')!=='1')l='';window.mmLeft=1;location.replace('https://micromobility.sa/experiences?ev='+ev+'&session='+id+(/^[a-z]{2}$/.test(l)?'&lang='+l:''));return true;}catch(e){return false;}};</script>
+  var mmGo=function(){try{var L=localStorage,T=sessionStorage,q=new URLSearchParams(location.search),ev=q.get('ev'),id=q.get('session'),ok=true,h='';if(location.origin!=='__SITE_ORIGIN__'||!/^\/(reserve\/?)?$/.test(location.pathname)||!mmRide(ev,id)||mmIn()||L.getItem('cq_session')!==null||T.getItem('cq_session')!==null||L.getItem('cq_staff')==='1'||L.getItem('cq_kiosk')==='1'||T.getItem('cq_web_ride')===id||navigator.onLine===false)return false;q.forEach(function(v,k){if(!/^(ev|session|lang|from|utm_\w+|\w*clid|igshid|igsh|ScCid)$/.test(k))ok=false;});try{h=new URL(document.referrer).hostname;}catch(e){}if(!ok||/(^|\.)micromobility\.sa$/.test(h))return false;T.setItem('cq_web_ride',id);if(T.getItem('cq_web_ride')!==id)return false;var l=q.get('lang')||L.getItem('cq_lang')||'';if(l==='en'&&!q.get('lang')&&L.getItem('cq_lang_pick')!=='1')l='';window.mmLeft=1;location.replace('https://micromobility.sa/experiences?ev='+ev+'&session='+id+(/^[a-z]{2}$/.test(l)?'&lang='+l:'')+(/^[a-z0-9]{1,16}$/i.test(q.get('from')||'')?'&from='+q.get('from'):''));return true;}catch(e){return false;}};</script>
   <script>(function(F){var END=1802206800000,OFF='',G=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'ios':'other';function take(){var h=location.hash,q=location.search,mv=h.indexOf('#mm-move=')===0,n=(/[?&]mm-n=([0-9a-f]{16,64})(?:&|$)/.exec(q)||[])[1]||'',want='';if(!mv&&!n)return;if(n){try{want=localStorage.getItem('cq_move_n')||'';localStorage.removeItem('cq_move_n');}catch(e){}q=q.replace(/([?&])mm-n=[0-9a-f]{16,64}(&|$)/,function(x,a,b){return b?a:'';});}var raw='',back=mv?'':h.slice(1);if(mv)h.slice(1).split('&').forEach(function(p){if(p.indexOf('mm-move=')===0)raw=p.slice(8);else if(p.indexOf('mm-hash=')===0)back=decodeURIComponent(p.slice(8));});history.replaceState(history.state,'',location.pathname+q+(back?'#'+back:''));if(!mv)return;var ok=n!==''&&n===want,from='';try{from=new URL(document.referrer).origin;}catch(e){}var d=JSON.parse(decodeURIComponent(escape(atob(raw.split('-').join('+').split('_').join('/'))))),had=localStorage.getItem('cq_session')!==null||sessionStorage.getItem('cq_session')!==null;if(!ok&&(F.indexOf(from)<0||d['b:']))return;Object.keys(d).forEach(function(k){var st=k.slice(0,2)==='l:'?localStorage:k.slice(0,2)==='s:'?sessionStorage:null,key=k.slice(2),v=d[k];if(!st||typeof v!=='string'||!/^(cq_|mm_|sb-)/.test(key)||(key==='cq_session'&&had))return;if(st.getItem(key)===null)st.setItem(key,v);});}var hn=(/[?&]mm-n=([0-9a-f]{16,64})(?:&|$)/.exec(location.search)||[])[1],hop=false;try{hop=!!hn&&hn===localStorage.getItem('cq_move_n');}catch(e){}try{take();}catch(e){}if(hop)try{sessionStorage.setItem('cq_hop',(localStorage.getItem('cq_session')!==null||sessionStorage.getItem('cq_session')!==null?'hop_found ':'hop_empty ')+G);}catch(e){}if(mmGo())return;try{var L=localStorage,M='cq_moved_in';if(location.origin!=='__SITE_ORIGIN__'||!F.length||L.getItem(M)!==null)return;L.setItem(M,'1');if(L.getItem(M)===null||Date.now()>=END||OFF.split(',').indexOf(G)>=0||mmIn()||L.getItem('cq_session')!==null||sessionStorage.getItem('cq_session')!==null||navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent)||/[?&]signin=/.test(location.search))return;var from='';try{from=new URL(document.referrer).origin;}catch(e){}if(F.indexOf(from)>=0)return;var n='';try{var a=crypto.getRandomValues(new Uint8Array(12));for(var i=0;i<a.length;i++)n+=(a[i]<16?'0':'')+a[i].toString(16);L.setItem('cq_move_n',n);if(L.getItem('cq_move_n')!==n)n='';}catch(e){n='';}location.replace(F[0]+location.pathname+location.search+(n?(location.search?'&':'?')+'mm-n='+n:'')+location.hash);window.mmLeft=1;}catch(e){}})(__SITE_FORMER_ORIGINS__);</script>
   <!-- Each language address names ITSELF as canonical. One static href="/" told search engines
        that /?lang=ar and every other alternate below was a copy of the English root, so they
@@ -984,7 +984,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   anVsLy:"vs the same dates last year",anLyShort:"y/y",anVsTarget:"Against the target",anOfTarget:"of target",anAllTimeReal:"All time",anSince:"since {0}",anMoTill:"Till sales",anAllLocalNote:"The cards below count the last 12 months held on this device.",anMoNoDb:"Months appear after the database update.",anNavMonths:"Months",anMoSub:"Every month on record, counted on the server. The arrows compare each month with the same month a year earlier.",anMoChart:"Revenue by month: {0} against {1}",anMoMonth:"Month",anNavReports:"Reports",anFcBasis:"Rides done so far, {0} places already booked, and about {1} walk-ins expected on the {2} rides still to come.",anFcBooked:"Booked on rides to come",anFcBookedRev:"booked",anFcWalkins:"Walk-ins expected",anFcOcc:"Occupancy of rides to come",anFcOccSub:"{0} rides: booked now, then with the walk-ins",anWlPromoted:"Off the waitlist",anWlWait:"Waited {0} h on average",anWlNone:"Nobody came off the waitlist",repWeeklyTitle:"Week {0} to {1}",repDailyTitle:"Close-out {0}",repCash:"Cash",repCard:"Card",repVsPrevWeek:"vs the week before",repTillHouse:"On the house",repTillRefunded:"Refunded",repTillVoided:"Receipts voided",repFares:"Fares",repWeeklyKind:"Weekly KPIs",repDailyKind:"Daily close-out",repMadeNow:"Today's close-out is ready.",repNoRideToday:"There is no ride today to close out.",repMakeNow:"Close out today now",repSub:"Written by the database after every ride day (01:00) and every Saturday morning. Open one, print it or send it on WhatsApp.",repNone:"No reports yet. The first close-out arrives the night after a ride.",repPrintBtn:"Print",ntiCloseout:"Daily close-out ready: {0}",ntCloseout:"Close-outs ready: {0}",ntkCloseout:"Daily close-out ready",histPaidAt:"Paid at",histStatusAt:"Status since",cactCustLbl:"Customer",cactCustPh:"Name, phone or email",ahActShow:"Show their activity",ahActAll:"See all in Customer activity",segActBtn:"Act on {0}",segTitle:"Act on {0} accounts",segTabTags:"Tag",segTabBadge:"Badge",segTabExport:"Export",segTabMsg:"Message",segMsgProg:"Rider {0} of {1}",segMsgOpen:"Open WhatsApp",segMsgSkip:"Skip",segMsgStop:"Stop",segMsgDone:"Opened {0} · skipped {1}",segMsgFinished:"Done.",segTagLbl:"Tag",segTagAdd:"Add to {0}",segTagTake:"Take from {0}",segBadgeRule:"Squad Captain and Fuel Stop are earned by paying and are never given by hand.",segBadgeGive:"Give to {0}",segExportSub:"A CSV of these accounts: name, phone, email, gender, nationality, city, ride news and tags.",segExportBtn:"Export {0}",segMsgKind:"Kind of message",segMsgOps:"Operational",segMsgNews:"Marketing",segMsgNewsHint:"Marketing goes only to riders who agreed to ride news.",segMsgOpsHint:"Operational is about a ride they booked or their account. Use it for nothing else.",segMsgText:"Message ({first_name} is each rider's first name)",segMsgReach:"{0} will get it · {1} did not agree to ride news · {2} have no number",segMsgStart:"Start ({0} chats)",segNothing:"Nothing to change: every account already has it.",segTagAddQ:"Add {0} to {1} accounts?",segTagTakeQ:"Take {0} from {1} accounts?",segTagAdded:"{0} added to {1} accounts",segTagTaken:"{0} taken from {1} accounts",segBadgeQ:"Give {0} to {1} accounts?",segBadgeGiven:"{0} given to {1} accounts",segColNews:"Ride news",segMsgLog:"WhatsApp {0} message opened for {1} riders",segTapAgain:"Tap the button again to go ahead.",tplSegOps:"Message to a selection: operational",tplSegNews:"Message to a selection: marketing",rosterNot:"Not on the list",rosterOn:"On the list",rosterLeft:"Left the list",rimBtn:"Import employees",rimTooBig:"That file is too big. Keep it under 2 MB.",rimReadErr:"The file could not be read.",rimErrId:"No employee ID",rimErrName:"No name",rimErrDigits:"Name with digits",rimErrCo:"For {0}",rimStNew:"New",rimStUpd:"Update",rimStDup:"Repeated, skipped",rimStErr:"Error",rimMore:"and {0} more rows",rimTitle:"Import an employee list",rimSub:"A CSV from the company with name, employee ID and phone. Nothing is saved until you import.",rimPick:"Choose CSV file",rimSum:"{0} new · {1} updates · {2} repeated · {3} errors",rimReplace:"Replace the list: whoever is not in this file has left {0}",rimReplaceErr:"Rows with a name error: {0}. Replacing the list would mark these employees as having left {1}. Fix their rows, or import without replacing the list.",rimGo:"Import {0}",rimErrCsv:"Download error rows",rimDone:"{0} list imported: {1} added, {2} updated, {3} marked as left",
   anNavGrowth:'Growth',anExportCsv:'Export CSV',anSessionLabel:'Session',anSessionAll:'All sessions',anHeightReport:'Height & bike report',anHeightTitle:'Rider heights',anHeightSub:'Height distribution of riders in range',anHeightAvg:'avg',anHeightReportSub:'Per session: rider heights + bikes rented by type',repHeightCol:'Height (cm)',repBikesRented:'Bikes rented by type',repRiderHeights:'Rider heights',repNoHeight:'No heights recorded',repHeightSummary:'Summary',repHeightRanges:'Ranges',repHeightIndividual:'Individually',repMin:'Shortest',repMax:'Tallest',anCsvEmpty:'Nothing to export in this range.',anDigestShare:'Share digest',
   anAnomalyTitle:'Trend alert',anAnomalyDown:'Latest session down {0}% vs your usual {1} riders — check timing, weather or run a promo.',anAnomalyUp:'Latest session up {0}% vs your usual {1} riders — ride the momentum.',
-  anFunnelTitle:'Booking funnel',anRsTitle:'Reserve steps',anRsSub:'Booking attempts in the last 30 days, step by step',anRsEv_list:'Saw the list',anRsEv_pick:'Picked a session',anRsEv_step2:'Riders step',anRsEv_step3:'Review',anRsEv_waiver:'Ticked the waiver',anRsEv_confirm:'Tapped Confirm',anRsEv_booked:'Booked',anRsEv_waitlisted:'Joined the waitlist',anRsEv_refused:'Refused',anRsEv_place_gone:'Last place gone',anRsApp:'App',anRsSite:'Website',anRsNone:'No booking attempts recorded yet',anFunnelSub:'Where riders drop off between booking and finishing',anFunnelBooked:'Booked',anFunnelCheckedIn:'Checked in',anFunnelCompleted:'Completed',
+  anFunnelTitle:'Booking funnel',anRsTitle:'Reserve steps',anRsSub:'Booking attempts in the last 30 days, step by step',anRsEv_list:'Saw the list',anRsEv_pick:'Picked a session',anRsEv_step2:'Riders step',anRsEv_step3:'Review',anRsEv_waiver:'Ticked the waiver',anRsEv_confirm:'Tapped Confirm',anRsEv_booked:'Booked',anRsEv_waitlisted:'Joined the waitlist',anRsEv_refused:'Refused',anRsEv_place_gone:'Last place gone',anRsApp:'App',anRsSite:'Website',anRsNone:'No booking attempts recorded yet',anVcTitle:'From the sign-in page to the booking',anVcSub:'Visits, counted without names',anVcNone:'No visits counted yet',anVcDoor:'Met the sign-in page',anVcIn:'Got in',anVcPick:'Picked a date',anVcBook:'Booked or on the waitlist',anVcWas:'Average week before',anVcWhy:'What stopped them',anVcNo_none:'No account with that number or email',anVcNo_pwd:'Wrong password',anVcNo_nopwd:'Account without a password',anVcNo_shared:'Number on more than one account',anVcNo_locked:'Too many tries',anVcNo_cc:'Country code missing',anVcNo_bad:'Number, email or password wrong',anVcNo_net:'No connection',anVcNo_taken:'Already has an account',anVcNo_form:'A box empty or wrong',anVcWays:'How they got in',anVcW_pwd:'Password',anVcW_keep:'Kept signed in by our site',anVcW_link:'Link from the website',anVcW_here:'Already signed in',anVcApps:'Where it opened',anVcA_app:'Another app',anVcA_web:'Browser',anVcAtDoor:'At the sign-in page',anVcSlip:'Let in with a small slip in the password',anVcHopF:'Sign-in found at the old address',anVcHopE:'Nothing at the old address',anVcCards:'First tap on Home',anVcC_ticket:'Next booking',anVcC_free:'Free rides',anVcBikes:'At the bikes',anVcBack:'Has ridden before',anVcUnk:'Not known',anVcWl:'The type said Waitlist',anVcFrom:'Word in our link',anFunnelSub:'Where riders drop off between booking and finishing',anFunnelBooked:'Booked',anFunnelCheckedIn:'Checked in',anFunnelCompleted:'Completed',
   anHeatTitle:'Demand heatmap',anHeatSub:'Rides by day & time of day — schedule sessions around the hot spots',
   anAttachRate:'Attach rate',anAttachRateSub:'rides that added a product',anAddonRevRide:'Add-on SAR / ride',
   anProjRides:'Projected rides',anProjRev:'Projected revenue',anForecastSoFar:'so far',
@@ -1743,7 +1743,7 @@ ar:{landMainTitleHtml:'احجز <span>دراجتك الآن!</span>',spotsFull:'
   anVsLy:"مقارنة بالفترة نفسها من العام الماضي",anLyShort:"سنوياً",anVsTarget:"مقارنة بالهدف",anOfTarget:"من الهدف",anAllTimeReal:"كل الفترات",anSince:"منذ {0}",anMoTill:"مبيعات الكاشير",anAllLocalNote:"البطاقات أدناه تحسب آخر 12 شهراً المحفوظة على هذا الجهاز.",anMoNoDb:"تظهر الأشهر بعد تحديث قاعدة البيانات.",anNavMonths:"الأشهر",anMoSub:"كل شهر مسجّل، محسوب على الخادم. الأسهم تقارن كل شهر بالشهر نفسه من العام السابق.",anMoChart:"الإيرادات حسب الشهر: {0} مقابل {1}",anMoMonth:"الشهر",anNavReports:"التقارير",anFcBasis:"الجولات المنجزة حتى الآن، و{0} أماكن محجوزة، ونحو {1} من الحضور المباشر متوقعون في {2} جولات قادمة.",anFcBooked:"محجوز في الجولات القادمة",anFcBookedRev:"محجوز",anFcWalkins:"الحضور المباشر المتوقع",anFcOcc:"إشغال الجولات القادمة",anFcOccSub:"{0} جولات: المحجوز الآن، ثم مع الحضور المباشر",anWlPromoted:"خرجوا من قائمة الانتظار",anWlWait:"انتظروا {0} ساعة في المتوسط",anWlNone:"لم يخرج أحد من قائمة الانتظار",repWeeklyTitle:"الأسبوع من {0} إلى {1}",repDailyTitle:"إقفال يوم {0}",repCash:"نقداً",repCard:"بطاقة",repVsPrevWeek:"مقارنة بالأسبوع السابق",repTillHouse:"على حساب المحل",repTillRefunded:"مسترجع",repTillVoided:"إيصالات ملغاة",repFares:"الأجور",repWeeklyKind:"مؤشرات الأسبوع",repDailyKind:"الإقفال اليومي",repMadeNow:"إقفال اليوم جاهز.",repNoRideToday:"لا توجد جولة اليوم لإقفالها.",repMakeNow:"أقفل اليوم الآن",repSub:"تكتبها قاعدة البيانات بعد كل يوم جولات (الساعة 01:00) وكل صباح سبت. افتح أياً منها أو اطبعه أو أرسله عبر واتساب.",repNone:"لا توجد تقارير بعد. يصل أول إقفال في الليلة التي تلي أول جولة.",repPrintBtn:"طباعة",ntiCloseout:"الإقفال اليومي جاهز: {0}",ntCloseout:"تقارير إقفال جاهزة: {0}",ntkCloseout:"الإقفال اليومي جاهز",histPaidAt:"وقت الدفع",histStatusAt:"الحالة منذ",cactCustLbl:"العميل",cactCustPh:"الاسم أو الجوال أو البريد",ahActShow:"اعرض نشاطه",ahActAll:"اعرض الكل في نشاط العملاء",segActBtn:"إجراء على {0}",segTitle:"إجراء على {0} حسابات",segTabTags:"وسم",segTabBadge:"شارة",segTabExport:"تصدير",segTabMsg:"رسالة",segMsgProg:"الراكب {0} من {1}",segMsgOpen:"افتح واتساب",segMsgSkip:"تخطَّ",segMsgStop:"إيقاف",segMsgDone:"فُتحت {0} · تُخطّيت {1}",segMsgFinished:"تم.",segTagLbl:"الوسم",segTagAdd:"أضفه إلى {0}",segTagTake:"انزعه من {0}",segBadgeRule:"شارتا قائد المجموعة ومحطة الوقود تُكتسبان بالدفع ولا تُمنحان يدوياً أبداً.",segBadgeGive:"امنحها لـ {0}",segExportSub:"ملف CSV بهذه الحسابات: الاسم والجوال والبريد والجنس والجنسية والمدينة وأخبار الجولات والوسوم.",segExportBtn:"صدّر {0}",segMsgKind:"نوع الرسالة",segMsgOps:"تشغيلية",segMsgNews:"تسويقية",segMsgNewsHint:"الرسائل التسويقية تصل فقط لمن وافق على أخبار الجولات.",segMsgOpsHint:"الرسالة التشغيلية تخص جولة حجزوها أو حسابهم فقط، ولا تُستخدم لغير ذلك.",segMsgText:"الرسالة ({first_name} هو الاسم الأول لكل راكب)",segMsgReach:"ستصل إلى {0} · {1} لم يوافقوا على أخبار الجولات · {2} بلا رقم",segMsgStart:"ابدأ ({0} محادثات)",segNothing:"لا شيء للتغيير: كل الحسابات لديها ذلك بالفعل.",segTagAddQ:"إضافة {0} إلى {1} حسابات؟",segTagTakeQ:"نزع {0} من {1} حسابات؟",segTagAdded:"أُضيف {0} إلى {1} حسابات",segTagTaken:"نُزع {0} من {1} حسابات",segBadgeQ:"منح {0} لـ {1} حسابات؟",segBadgeGiven:"مُنحت {0} لـ {1} حسابات",segColNews:"أخبار الجولات",segMsgLog:"فُتحت رسالة واتساب {0} لـ {1} راكب",segTapAgain:"اضغط الزر مرة أخرى للمتابعة.",tplSegOps:"رسالة لمجموعة مختارة: تشغيلية",tplSegNews:"رسالة لمجموعة مختارة: تسويقية",rosterNot:"ليس في القائمة",rosterOn:"في القائمة",rosterLeft:"خرج من القائمة",rimBtn:"استيراد الموظفين",rimTooBig:"الملف كبير جداً. اجعله أقل من 2 ميغابايت.",rimReadErr:"تعذّرت قراءة الملف.",rimErrId:"بلا رقم وظيفي",rimErrName:"بلا اسم",rimErrDigits:"الاسم يحتوي أرقاماً",rimErrCo:"تابع لـ {0}",rimStNew:"جديد",rimStUpd:"تحديث",rimStDup:"مكرر، تم تخطيه",rimStErr:"خطأ",rimMore:"و{0} صفوف أخرى",rimTitle:"استيراد قائمة موظفين",rimSub:"ملف CSV من الشركة فيه الاسم والرقم الوظيفي والجوال. لا يُحفظ شيء حتى تضغط استيراد.",rimPick:"اختر ملف CSV",rimSum:"{0} جديد · {1} تحديث · {2} مكرر · {3} أخطاء",rimReplace:"استبدل القائمة: من ليس في هذا الملف يُعدّ قد ترك {0}",rimReplaceErr:"صفوف فيها خطأ في الاسم: {0}. استبدال القائمة سيجعل هؤلاء الموظفين يُعدّون قد تركوا {1}. صحّح صفوفهم، أو استورد دون استبدال القائمة.",rimGo:"استورد {0}",rimErrCsv:"نزّل صفوف الأخطاء",rimDone:"استُوردت قائمة {0}: أُضيف {1}، وحُدّث {2}، وعُلّم {3} كمغادرين",
   anNavGrowth:'النمو',anExportCsv:'تصدير CSV',anSessionLabel:'الجلسة',anSessionAll:'كل الجلسات',anHeightReport:'تقرير الأطوال والدراجات',anHeightTitle:'أطوال الركّاب',anHeightSub:'توزيع أطوال الركّاب في النطاق',anHeightAvg:'المتوسط',anHeightReportSub:'لكل جلسة: أطوال الركّاب + الدراجات المؤجّرة حسب النوع',repHeightCol:'الطول (سم)',repBikesRented:'الدراجات المؤجّرة حسب النوع',repRiderHeights:'أطوال الركّاب',repNoHeight:'لا توجد أطوال مسجّلة',repHeightSummary:'ملخّص',repHeightRanges:'النطاقات',repHeightIndividual:'فرديًّا',repMin:'الأقصر',repMax:'الأطول',anCsvEmpty:'لا يوجد ما يُصدَّر في هذا النطاق.',anDigestShare:'مشاركة الملخص',
   anAnomalyTitle:'تنبيه اتجاه',anAnomalyDown:'آخر جلسة أقل بـ {0}% من معدّلك المعتاد {1} راكب — راجع التوقيت أو الطقس أو أطلق عرضاً.',anAnomalyUp:'آخر جلسة أعلى بـ {0}% من معدّلك المعتاد {1} راكب — استثمر هذا الزخم.',
-  anFunnelTitle:'مسار الحجز',anRsTitle:'خطوات الحجز',anRsSub:'محاولات الحجز في آخر 30 يومًا، خطوة بخطوة',anRsEv_list:'رأى القائمة',anRsEv_pick:'اختار موعدًا',anRsEv_step2:'خطوة الركاب',anRsEv_step3:'المراجعة',anRsEv_waiver:'وافق على الإقرار',anRsEv_confirm:'ضغط تأكيد',anRsEv_booked:'حجز',anRsEv_waitlisted:'انضم إلى قائمة الانتظار',anRsEv_refused:'رُفض',anRsEv_place_gone:'نفد آخر مكان',anRsApp:'التطبيق',anRsSite:'الموقع',anRsNone:'لا توجد محاولات حجز مسجلة بعد',anFunnelSub:'أين يتسرّب الركاب بين الحجز وإنهاء الجولة',anFunnelBooked:'محجوز',anFunnelCheckedIn:'تم الحضور',anFunnelCompleted:'مكتمل',
+  anFunnelTitle:'مسار الحجز',anRsTitle:'خطوات الحجز',anRsSub:'محاولات الحجز في آخر 30 يومًا، خطوة بخطوة',anRsEv_list:'رأى القائمة',anRsEv_pick:'اختار موعدًا',anRsEv_step2:'خطوة الركاب',anRsEv_step3:'المراجعة',anRsEv_waiver:'وافق على الإقرار',anRsEv_confirm:'ضغط تأكيد',anRsEv_booked:'حجز',anRsEv_waitlisted:'انضم إلى قائمة الانتظار',anRsEv_refused:'رُفض',anRsEv_place_gone:'نفد آخر مكان',anRsApp:'التطبيق',anRsSite:'الموقع',anRsNone:'لا توجد محاولات حجز مسجلة بعد',anVcTitle:'من صفحة تسجيل الدخول إلى الحجز',anVcSub:'زيارات تُحسب دون أسماء',anVcNone:'لم تُحسب أي زيارة بعد',anVcDoor:'وصول إلى صفحة تسجيل الدخول',anVcIn:'تم الدخول',anVcPick:'اختيار موعد',anVcBook:'حجز أو قائمة انتظار',anVcWas:'في الأسبوع قبل ذلك',anVcWhy:'سبب التوقف',anVcNo_none:'لا حساب بهذا الرقم أو البريد',anVcNo_pwd:'كلمة مرور خاطئة',anVcNo_nopwd:'حساب دون كلمة مرور',anVcNo_shared:'رقم مرتبط بأكثر من حساب',anVcNo_locked:'محاولات كثيرة',anVcNo_cc:'رمز الدولة ناقص',anVcNo_bad:'الرقم أو البريد أو كلمة المرور غير صحيح',anVcNo_net:'لا اتصال',anVcNo_taken:'الحساب موجود مسبقًا',anVcNo_form:'خانة فارغة أو غير صحيحة',anVcWays:'طريقة الدخول',anVcW_pwd:'كلمة المرور',anVcW_keep:'دخول محفوظ في موقعنا',anVcW_link:'رابط من الموقع الإلكتروني',anVcW_here:'تسجيل دخول سابق',anVcApps:'مكان فتح الصفحة',anVcA_app:'تطبيق آخر',anVcA_web:'متصفح',anVcAtDoor:'عند صفحة تسجيل الدخول',anVcSlip:'دخول رغم خطأ بسيط في كلمة المرور',anVcHopF:'العثور على الدخول في العنوان القديم',anVcHopE:'لا شيء في العنوان القديم',anVcCards:'أول ضغطة في الرئيسية',anVcC_ticket:'الحجز القادم',anVcC_free:'جولات مجانية',anVcBikes:'عند اختيار الدراجات',anVcBack:'سبق له الركوب',anVcUnk:'غير معروف',anVcWl:'النوع على قائمة الانتظار',anVcFrom:'كلمة في رابطنا',anFunnelSub:'أين يتسرّب الركاب بين الحجز وإنهاء الجولة',anFunnelBooked:'محجوز',anFunnelCheckedIn:'تم الحضور',anFunnelCompleted:'مكتمل',
   anHeatTitle:'خريطة الطلب الحرارية',anHeatSub:'الجولات حسب اليوم ووقت اليوم — جدول الجلسات حول أوقات الذروة',
   anAttachRate:'نسبة الإرفاق',anAttachRateSub:'جولات أضافت منتجاً',anAddonRevRide:'إيراد الإضافات لكل جولة (SAR)',
   anProjRides:'الجولات المتوقعة',anProjRev:'الإيراد المتوقع',anForecastSoFar:'حتى الآن',
@@ -6067,7 +6067,7 @@ async function _kpBoot(link){ // link: a ?signin= code is waiting, so this site'
   if(getSession()){S.loggedIn=getSession();return;} // signed in meanwhile in another tab
   const{_k,...cust}=row;
   if(_k){_kpTok=cust.session_token;_kpMark(cust.id);} // this site's own: it changed its key itself
-  _signinApply(cust);
+  _fnl('v_in','keep');_signinApply(cust);
 }
 async function _kpAsk(l){
   if(l.includes('b')){
@@ -8761,6 +8761,7 @@ async function _lwSay(ids,raw,k,gone){
   const till=w.why==='locked'?Date.parse(w.until):0;
   if(w.why==='locked'&&!(till>0))return false;
   authErr('');_authFixOff();
+  _fnl('v_no_'+(w.why==='none'&&k==='errLoginPhoneCc'?'cc':w.why));
   const wa=()=>_authFix(pw,`<a class="btn-secondary auth-fix" href="https://wa.me/${FORGOT_PW_WA}?text=${encodeURIComponent(t('forgotWaText')+'\n'+raw)}" target="_blank" rel="noopener noreferrer">${esc(t('lwNewPwd'))}</a>`);
   let el=pw,b=null;
   if(w.why==='none'){
@@ -8827,7 +8828,7 @@ function _suInit(){
     SU_PH.forEach(([c,p])=>{if(empty(p)&&d.v[p]){put(c,d.v[c]);put(p,d.v[p]);}});
     if(!S.signupGender&&(d.g==='male'||d.g==='female'))setSignupGender(d.g);
   }
-  f._suOn=true;
+  f._suOn=true;_fnl('v_new');
   const off=id=>{const el=document.getElementById(id),x=el&&el.closest('.auth-field').querySelector('.auth-fix');if(x)x.remove();};
   f.addEventListener('input',e=>{_suKeep();if(e.target.id==='a-email'||e.target.id==='a-phone')off(e.target.id);});
   f.addEventListener('mousedown',e=>{if(e.target.closest('.auth-fix'))e.preventDefault();}); // the box keeps the focus: leaving it takes its message away, and the button moved from under the tap
@@ -9353,7 +9354,7 @@ async function _rpcResilient(name,args,tries){
 // generic one, and the failure is logged to error_log (code/message only — never credentials).
 function _authFail(where,error){
   try{_logError('auth:'+where+' '+(((error&&(error.code||''))+' '+((error&&error.message)||'')).trim()||'fail'),'auth',true);}catch(e){}
-  authErr(navigator.onLine===false?t('errNoInternet'):t('errConnection'));
+  _fnl('v_no_net');authErr(navigator.onLine===false?t('errNoInternet'):t('errConnection'));
 }
 // Arabic-Indic (٠-٩) and Eastern (۰-۹) numerals → ASCII digits. Saudi customers on Arabic
 // keyboards type these; regex \D treated them as junk, so their phone number was silently
@@ -9588,8 +9589,8 @@ async function doSignup(){
   const rawPhone=_asciiDigits(document.getElementById('a-phone')?.value||''); // as typed: +, 00, a leading 0, spaces and dashes are _normPhone's to read
   const phone=rawPhone.replace(/\D/g,'');
   const pwd=(document.getElementById('a-pwd')?.value||'');
-  const _fe=(id,msg)=>{if(S.authMode!=='signup')return;authErr(msg);const el=document.getElementById(id);_fieldErr(el,msg);try{if(el)el.focus();}catch(_){}};
-  const _have=(id,k)=>{const v=(document.getElementById(id)||{}).value;_fe(id,t(k));_signinPart(()=>_suHave(id,t(k),v));}; // that account exists: Sign in, with it filled in
+  const _fe=(id,msg,w)=>{if(S.authMode!=='signup')return;_fnl('v_no_'+(w||'form'));authErr(msg);const el=document.getElementById(id);_fieldErr(el,msg);try{if(el)el.focus();}catch(_){}};
+  const _have=(id,k)=>{const v=(document.getElementById(id)||{}).value;_fe(id,t(k),'taken');_signinPart(()=>_suHave(id,t(k),v));}; // that account exists: Sign in, with it filled in
   // Every box is checked and every mistake shown at once, each beside its own box (2026-12-08; three
   // mistakes used to cost three tries, one message at a time). The first one also goes to the alert
   // line at the top, for a screen reader, and its box takes the focus.
@@ -9613,7 +9614,7 @@ async function doSignup(){
   if(!S.signupAck)_e('su-ack',t('privacyAckRequired'));
   ['a-first','a-last','sgn-row','a-email','a-phone','a-pwd','a-height','su-em-name','su-em-phone','su-em-rel','su-em2-name','su-em2-phone','su-em2-rel','su-ack'].forEach(id=>{if(!errs.some(x=>x[0]===id))_fieldOk(document.getElementById(id));});
   if(errs.length){
-    errs.forEach(x=>_fieldErr(document.getElementById(x[0]),x[1]));
+    _fnl('v_no_form');errs.forEach(x=>_fieldErr(document.getElementById(x[0]),x[1]));
     const top=document.getElementById('auth-err');if(top)top.textContent=errs[0][1];
     _signinPart(()=>_suPhone());
     const f0=document.getElementById(errs[0][0]==='sgn-row'?'sgn-male':errs[0][0]);
@@ -9641,8 +9642,8 @@ async function doSignup(){
         p_id:newId,p_name:name,p_email:email,p_phone:fullPhone,
         p_pwd:pwd,p_height:height,
         p_type_preference:S.signupTypePref||'Any',p_gender:S.signupGender});
-      if(error){if(S.authMode!=='signup')return;if(_isNameCharsErr(error))authErr(t('errNameChars'));else if(_isNameShortErr(error))authErr(t('errNameShort'));else if(/RATE_LIMITED/.test(error.message||''))authErr(t('errTooManyTries'));else if(error.code==='23505'||/DUPLICATE/i.test(error.message||'')){const d=String(error.details||error.detail||''),w=/phone/i.test(d)?'p':/email/i.test(d)?'e':''; // the server's DUPLICATE covers both: the one it names (detail), else both boxes, neither blamed alone
-        if(w)_have(w==='p'?'a-phone':'a-email',w==='p'?'errPhoneExists':'errEmailExists');else{const m=t('errEmailOrPhoneExists');authErr(m);['a-email','a-phone'].forEach(id=>_fieldErr(document.getElementById(id),m));const v=document.getElementById('a-email').value;_signinPart(()=>_suHave('a-email',m,v));}}
+      if(error){if(S.authMode!=='signup')return;if(_isNameCharsErr(error))authErr(t('errNameChars'));else if(_isNameShortErr(error))authErr(t('errNameShort'));else if(/RATE_LIMITED/.test(error.message||'')){_fnl('v_no_many');authErr(t('errTooManyTries'));}else if(error.code==='23505'||/DUPLICATE/i.test(error.message||'')){const d=String(error.details||error.detail||''),w=/phone/i.test(d)?'p':/email/i.test(d)?'e':''; // the server's DUPLICATE covers both: the one it names (detail), else both boxes, neither blamed alone
+        if(w)_have(w==='p'?'a-phone':'a-email',w==='p'?'errPhoneExists':'errEmailExists');else{const m=t('errEmailOrPhoneExists');_fnl('v_no_taken');authErr(m);['a-email','a-phone'].forEach(id=>_fieldErr(document.getElementById(id),m));const v=document.getElementById('a-email').value;_signinPart(()=>_suHave('a-email',m,v));}}
       else if(/WEAK_PASSWORD/.test(error.message||''))_fe('a-pwd',_pwdWeakMsg(pwd));else if(error.code==='22023'&&/phone/.test(String(error.details||'')))_fe('a-phone',t('errValidPhone'));else if(/BAD_INPUT/.test(error.message||'')&&/^email$/i.test(String(error.details||error.detail||'')))_fe('a-email',t('errValidEmail'));else _authFail('signup',error);return;}
       const tok=(data&&data[0]&&data[0].session_token)||null;
       const safeCustomer={id:newId,name,email,phone:fullPhone,height,type_preference:S.signupTypePref||'Any',gender:S.signupGender||null,created_at:new Date().toISOString(),session_token:tok}; // the gender decides the men-only or women-only sessions it may book (_sgPick)
@@ -9662,7 +9663,7 @@ async function doSignup(){
       if(tok){const rc=_refParked();if(rc){try{await _refSend({id:newId,session_token:tok},rc,'link');}catch(e){}}}
       S.suEm2=false;S.signupGender=null;S.signupAck=false;S.signupRideNews=false; // the account holds them now; the next form starts empty
       S.rememberMe=true; // a brand-new account shouldn't evaporate when the browser closes
-      S.loggedIn=safeCustomer;setSession(safeCustomer);
+      _fnl('v_in','new');S.loggedIn=safeCustomer;setSession(safeCustomer);
       await loadData();
       closeAuthModal();prefillFromAccount();renderTopbarRight();renderRegister();renderMyRides();if(S.view!=='customer'){renderCustomerTabs();goLanding();} // signing in on the link lands on PICK YOUR EVENT, sections bar ready
       // No device log entry (2026-10-05): it kept the rider's name on a shared tablet; the server records the sign-up (customer_activity).
@@ -9683,7 +9684,7 @@ async function doLogin(){
   const rawInput=_cleanIdent(document.getElementById('a-identifier')?.value||'');
   const identifier=rawInput.toLowerCase();
   const pwd=(document.getElementById('a-pwd')?.value||'');
-  const _le=(id,msg)=>{authErr(msg);const el=document.getElementById(id);_fieldErr(el,msg);try{if(el)el.focus({preventScroll:true});}catch(_){}};
+  const _le=(id,msg)=>{_fnl('v_no_form');authErr(msg);const el=document.getElementById(id);_fieldErr(el,msg);try{if(el)el.focus({preventScroll:true});}catch(_){}};
   if(!identifier){_le('a-identifier',t('errEmailOrPhone'));return;}
   if(!pwd){_le('a-pwd',t('errPasswordRequired'));return;}
   // The dial code picked beside a number typed without one (_idInput); +966 while the picker is hidden.
@@ -9711,7 +9712,7 @@ async function doLogin(){
       const _ccHint=loginCc==='+966'&&ident!==identifier&&!/^\s*(\+|00)/.test(rawInput)&&!/^\+9665\d{8}$/.test(ident);
       if(!customer){await _loginWhy(ids,rawInput,_ccHint?'errLoginPhoneCc':'errInvalidCredentials',gone);return;}
       S._authBusy=me='in';_authBtnBusy(true);
-      S.loggedIn=customer;setSession(customer);S._pwdCheckedFor=null;_pwdMustCheck(customer);
+      _fnl('v_in','pwd');S.loggedIn=customer;setSession(customer);S._pwdCheckedFor=null;_pwdMustCheck(customer);
       await loadData();
       closeAuthModal();prefillFromAccount();renderTopbarRight();renderRegister();renderMyRides();if(S.view!=='customer'){renderCustomerTabs();goLanding();} // signing in on the link lands on PICK YOUR EVENT, sections bar ready
       // No device log entry (2026-10-05): it kept the rider's name on a shared tablet; the server records the sign-in (customer_activity).
@@ -9731,6 +9732,7 @@ async function _loginWhy(ids,raw,k,gone){
   const said=await Promise.race([_signinPart(()=>_lwSay(ids,raw,k,()=>late||gone())),new Promise(z=>setTimeout(z,4000))]);
   late=true;
   if(said||gone())return;
+  _fnl('v_no_'+({errLoginLocked:'locked',errLoginPhoneCc:'cc'}[k]||'bad'));
   _authFixOff();authErr(t(k));
 }
 // What the sign-in box holds, with the country beside it: an answer is only about that.
@@ -9741,7 +9743,7 @@ function doLogout(silent){
   // A browser this account turned push on in stops getting its notifications (2026-11-13): the next person on it must not.
   {const pc=S.loggedIn||getSession();if(pc&&pushEnabled())pushUnsubscribe(pc).catch(()=>{});S._pp=null;S._pcFor=null;S._rmDone=null;S._ppErr='';}
   const _outId=((S.loggedIn||getSession())||{}).id; // the account leaving: its Community copies go below
-  S.loggedIn=null;clearSession();S._commAccess=null;S._sr3mAsk=0;
+  S.loggedIn=null;clearSession();_fnlNew(silent?1:2);S._commAccess=null;S._sr3mAsk=0;
   try{_kpOut(silent||_kpOff()?'b':'bw');}catch(e){} // the copies the two sites' servers keep; logged out on the main website already: a sign-in made there since stands
   if(!silent)_cochPark(''); // a company's join code still kept from a link (F26) was for whoever just signed out, not the next person on this phone; a sign-in that only ended (silent) keeps it for their way back in
   S._pwdCheckedFor=null;_pwdMustClose();
@@ -19358,7 +19360,7 @@ async function _redeemSignin(code){
   // for their own account, and one sent to somebody signed in put them on the sender's account without a word. They are
   // asked once the page is up (_siAskOpen, from _openEventLink); until then the boot carries on as the rider who is here.
   if(prev&&prev.id&&prev.id!==cust.id){S._siAsk={cust};return false;}
-  _signinApply(cust);
+  _fnl('v_in','link');_signinApply(cust);
   return true;
 }
 function _signinApply(cust){
@@ -19379,7 +19381,7 @@ async function _siAskOpen(){
   S._siAsk=null;
   if(!go){if(cur&&cur.id!==a.cust.id)_dropParkedLinks();_openEventLink();return;}
   if(cur){try{doLogout(true);}catch(e){}}
-  _signinApply(a.cust);
+  _fnl('v_in','link');_signinApply(a.cust);
   try{await loadData();}catch(e){}
   try{renderTopbarRight();renderRegister();renderMyRides();if(S.view!=='customer'){renderCustomerTabs();goLanding();}}catch(e){} // as a sign-in lands; the landing opens what the link parked
 }
@@ -19421,6 +19423,7 @@ async function _openEventLink(){
     return;
   }
   let dl=null;try{dl=JSON.parse(sessionStorage.getItem(_EVLINK_KEY)||'null');}catch(e){}
+  if(!dl&&!tab&&who&&S.dataLoaded&&S.view==='landing')_fnl('v_home'); // nothing else is about to open over it
   if(!dl||!S.dataLoaded||S.view!=='landing'||!(S.loggedIn||getSession()))return;
   try{sessionStorage.removeItem(_EVLINK_KEY);}catch(e){}
   if(dl.ev==='snd96'&&!_showSnd96())return; // no card, so no link into it either
@@ -20468,6 +20471,7 @@ function renderLandingAvail(){
     if(am&&am.style.display!=='flex'){renderAuthModal();am.style.display='flex';}
     if(am)am.classList.add('as-page');
     document.body.classList.add('auth-page');
+    if(_bootDone)_fnl('v_door');
     const tb=document.getElementById('topbar');if(tb)document.documentElement.style.setProperty('--topbar-h',tb.offsetHeight+'px');
   }else{if(am)am.classList.remove('as-page');document.body.classList.remove('auth-page');}
   const cta=document.getElementById('land-auth-cta');
@@ -25895,7 +25899,8 @@ function renderRegister(){
   {const ci=Math.max(0,_steps.indexOf(Number(curStep)||1));S._regTitle=hasTickets?'':_stepLbl(_steps[ci])+(_noCnt?'':' · '+t('regStepOf').replace('{0}',ci+1).replace('{1}',_steps.length));}
   if(S.view==='customer'&&S.custTab==='register'){
     document.title=_pageTitle();
-    if(!hasTickets){if(curStep===1){if(available.length)_fnl('list');if(S.selSession)_fnl('pick');}else if(curStep!==TSZ_STEP)_fnl(curStep===2?'step2':'step3');} // the T-shirt size step is not the review (full review 2026-12-22)
+    if(!hasTickets&&!S.modifyEntryId){if(curStep===1){if(available.length)_fnl('list');if(S.selSession)_fnl('pick');}else if(curStep!==TSZ_STEP)_fnl(curStep===2?'step2':'step3');} // the T-shirt size step is not the review (full review 2026-12-22)
+    if(!hasTickets&&curStep===3&&!S.modifyEntryId&&_needsBike(_selSessObj))_fnl('bikes',()=>_fnlBikes(_selSessObj));
   }
   if(S._regErr){if(S.selSession&&S.selSession!==S._regErr.s)_errNoteOff();else _enDraw(S._regErr.m);} // the step's problem stays on it through a repaint (_errNote)
   if(keep)_regRefocus(keep);
@@ -26169,22 +26174,55 @@ function _dntModOff(){if(S._dntMod){S._dntMod=0;S.regNote='';}}
 // Read-only in the ticket's Details, and so on the staff Booking card, which shows Details open.
 function _dntOpenBox(){S._dntOpen=true;renderRegister();setTimeout(()=>{const f=document.getElementById('reg-note');if(f)f.focus();},0);}
 function _dntTkHtml(g){const n=g.map(e=>e.riderNote).find(Boolean);return n?`<div class="tk-dnt"><span class="cu-k10">${t('dntLabel')}</span><bdi>${esc(n)}</bdi></div>`:'';}
-// ── The Reserve funnel (row 20): which steps a booking attempt reached, for staff's Analytics. No account, no name:
-//    a random id per attempt, the event kind, and a refusal's code. Each step once per attempt; sent in a batch.
-const _FNL={v:null,sent:new Set(),q:[],tm:null};
+// ── The nameless count of a visit (row 20; from the sign-in page on since 2026-12-27): which steps it reached, for staff's
+//    Analytics (reserve_funnel_add; the words and their shapes are in 20261227120000). A random number kept for the tab, never
+//    a name, an account or typed text: v_ words are the visit's, the others the booking's. A visit ends at the ticket, at Log
+//    out or after half an hour away. Each word once; sent together in two to four calls, never waited for and never again when
+//    one fails. Nothing from a staff device, a kiosk, a display, a robot or the test suite (window.__fnl turns it on there).
+const _FNL=(()=>{let o=null;try{o=JSON.parse(sessionStorage.getItem('mm_fnl'));}catch(e){}o=o||{};
+  return{v:o.v,t:o.t||0,n:o.n||0,sent:new Set(o.s),q:[],tm:0,from:((/[?&]from=([a-z0-9]{1,16})(?:&|$)/i.exec(location.search)||[])[1]||'').toLowerCase()};})();
 function _fnl(ev,d){try{
-  if(!sb||_isStaffHost()||(S.view!=='customer'&&!/^hop_/.test(ev)))return;
-  if(!_FNL.v)_FNL.v=(Date.now().toString(36)+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8)).slice(0,24);
-  if(_FNL.sent.has(ev))return;_FNL.sent.add(ev);
-  const s=_sessDisp(S.selSession);
-  _FNL.q.push({ev,k:String(s?_rideKind(s):(S.selEvent||'jcc')).slice(0,20),...(d?{d:String(d).slice(0,40)}:{})});
-  clearTimeout(_FNL.tm);_FNL.tm=setTimeout(_fnlSend,4000);
+  const F=_FNL,now=Date.now();
+  if(_isStaffHost()||S._staffAuthed||localStorage.getItem('cq_staff')==='1'||_kioskOn()||/^\/display/.test(location.pathname)||(navigator.webdriver&&!window.__fnl)||/bot|crawl|spider|lighthouse/i.test(navigator.userAgent))return;
+  if(now-F.t>18e5)_fnlNew(1);
+  F.t=now;if(F.sent.has(ev))return;
+  if(!F.v)F.v=(now.toString(36)+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8)).slice(0,24);
+  if(ev!=='v_in'&&S.loggedIn&&!F.sent.has('v_in'))_fnl('v_in','here');
+  F.sent.add(ev);if(typeof d==='function')d=d();
+  const s=/^(v|hop)_/.test(ev)?0:_sessDisp(S.selSession)||{};
+  F.q.push({ev,...(s?{k:String(s.id?_rideKind(s):(S.selEvent||'jcc')).slice(0,20)}:{}),...(d?{d:String(d).slice(0,40)}:{})});
+  if(!F.tm&&F.n<2)F.tm=setTimeout(_fnlSend,F.n?30000:4000);
 }catch(e){}}
-function _fnlSend(){clearTimeout(_FNL.tm);const q=_FNL.q.splice(0);if(!q.length||!sb||!_FNL.v)return;try{Promise.resolve(sb.rpc('reserve_funnel_add',{p_src:'app',p_visit:_FNL.v,p_events:q})).catch(()=>{});}catch(e){}}
+function _fnlSend(){try{
+  const F=_FNL;clearTimeout(F.tm);F.tm=0;
+  if(F.q.length){
+    if(!F.sent.has('v_open')){F.sent.add('v_open');F.q.push({ev:'v_open',d:(S.lang+' '+_fnlApp()+' '+F.from).trim()});}
+    F.n++;
+    // its own request, not the client's: as the page closes, only one that leaves at once arrives
+    fetch(SUPABASE_URL+'/rest/v1/rpc/reserve_funnel_add',{method:'POST',keepalive:true,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_src:'app',p_visit:F.v,p_events:F.q.splice(0)})}).catch(()=>{});
+  }
+  sessionStorage.setItem('mm_fnl',JSON.stringify({v:F.v,t:F.t,n:F.n,s:[...F.sent]}));
+}catch(e){}}
+// Where the page opened: one word, never the browser's own line.
+function _fnlApp(){
+  const u=navigator.userAgent,m=/instagram|snapchat|tiktok|musical_ly|bytedance/i.exec(u);
+  return m?{i:'instagram',s:'snapchat'}[m[0][0].toLowerCase()]||'tiktok':/FBA[NV]|Twitter|Line\/|WhatsApp|GSA\/|; wv\)/.test(u)||(_isAppleTouch()&&!/Safari\//.test(u)&&!_pushStandalone())?'app':'web';
+}
+// The bikes chosen (the last step is drawn): a first ride or not, how many riders, and whether a type said Waitlist.
+function _fnlBikes(s){const c=S.loggedIn||getSession()||{},n=S.regQty||1;return(getQueue().some(e=>e.customerId===c.id&&_rideCompleted(e))?'back ':S._qMine===c.id?'first ':'unk ')+n+(_regPlan(s,n).wl?' wl':' ok');}
+// The first card tapped on Home, and its kind of ride when it has one.
+document.addEventListener('click',e=>{
+  const b=S.view==='landing'&&e.target.closest&&e.target.closest('#land-events :is(button,a)');if(!b)return;
+  const c=[['.land-today','ticket'],['.hx-i','info'],['.osd-hero-w','night'],['.hx-d','soon'],['.hx-x','row'],['.svy-card','survey'],['.bu-land','race'],['.t1-land','t100'],['.mch-card','shop'],['#land-free-rides','free'],['.feat-card','feat'],['.lec-wrap','event']].find(x=>b.closest(x[0]));
+  if(c)_fnl('v_card',c[1]+((/\bev(-\w+)/.exec(b.closest(c[0]).className+' '+b.className)||[])[1]||'').replace('-',' '));
+},true);
 // The trip by the old address (the head's script): what it brought back, one word and ios or other, once.
-function _hopTell(){try{const h=/^(hop_found|hop_empty) (ios|other)$/.exec(sessionStorage.getItem('cq_hop')||'');sessionStorage.removeItem('cq_hop');if(h){_fnl(h[1],h[2]);_fnlNew();}}catch(e){}}
-function _fnlNew(){_fnlSend();_FNL.v=null;_FNL.sent=new Set();}
+function _hopTell(){try{const h=/^(hop_found|hop_empty) (ios|other)$/.exec(sessionStorage.getItem('cq_hop')||'');sessionStorage.removeItem('cq_hop');if(h)_fnl(h[1],h[2]);}catch(e){}}
+// The visit is over (1; 2 at Log out, whose sign-in page nobody came to), or only the booking (0): the next one counts apart,
+// and the visit's own words stay said.
+function _fnlNew(all){_fnlSend();const F=_FNL;F.v=null;F.n=0;F.sent=new Set(all>1?['v_door']:all?[]:[...F.sent].filter(x=>x[1]==='_'));if(all>1)F.t=Date.now();_fnlSend();}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')_fnlSend();});
+window.addEventListener('pagehide',_fnlSend);
 // An add-on's last unit taken off removes its stepper (its tick stands in), a full one switches its
 // "+" off (the "−" stands in), and an applied code switches the promo box off (its button stands in).
 function _regRefocus(k){
@@ -106473,6 +106511,53 @@ function _rsFnlInner(){
     const v=sum(ev);if(!v&&['waitlisted','refused','place_gone'].includes(ev))return'';const pct=Math.round(v/top*100);
     return`<div class="an-funnel-row an-mb10"><div class="an-funnel-head"><span>${t('anRsEv_'+ev)}</span><span>${v} <span class="an-muted-600">${pct}% · ${t('anRsApp')} ${sum(ev,'app')} · ${t('anRsSite')} ${sum(ev,'site')}</span></span></div><div class="an-funnel-track"><div class="an-pfill" data-cssv="${_cssv({'--an-w':pct+'%','--an-bg':'var(--green)'})}"></div></div></div>`;}).join('')}</div>`;
 }
+// From the sign-in page to the booking (the owner, 2026-12-25): the nameless visits of the last seven days beside the weeks
+// before (staff_visit_counts, 20261227120000), what refused them, how they got in, and what the counts say of Home and the
+// bikes. The menu narrows picked and booked to one kind of ride. Fetched once a visit and again per kind; no card before the
+// database has it. The answer fills its own box, so the menu keeps the focus and nothing else is drawn again.
+function _vcCard(){if(S._vc===undefined)_vcLoad('');return`<div id="an-vc">${_vcHtml()}</div>`;}
+async function _vcLoad(k){
+  _READ_RPC.add('staff_visit_counts').add('staff_login_rescues'); // reads: a view-only account may ask
+  const n=S._vcN=(S._vcN||0)+1;S._vcK=k;if(!S._vc)S._vc=null;
+  const ask=async(f,a)=>{try{return await sb.rpc(f,a);}catch(e){return{error:e};}};
+  const [r,q]=await Promise.all([ask('staff_visit_counts',{p_kind:k||null}),S._vcSl?null:ask('staff_login_rescues',{p_days:35})]);
+  if(n!==S._vcN)return;
+  if(q&&!q.error&&Array.isArray(q.data))S._vcSl=q.data;
+  S._vc=r&&!r.error&&r.data&&r.data.ok?r.data:{off:r&&r.error&&!_rpcAbsent(r.error)?2:1};
+  const b=document.getElementById('an-vc-b'),el=document.getElementById('an-vc');
+  if(b&&S._vc.bars)b.innerHTML=_vcBody();else if(el)el.innerHTML=_vcHtml();
+}
+function _vcAgain(){S._vc=null;return _vcLoad(S._vcK||'');}
+function _vcHtml(){
+  const v=S._vc,head=`<div class="chart-card-title">${t('anVcTitle')}</div><div class="chart-card-sub">${t('anVcSub')}</div>`;
+  if(!v)return`<div class="chart-card an-vc-wait" aria-busy="true">${head}</div>`; // its room, until the counts come
+  if(v.off===1)return'';
+  if(v.off)return`<div class="chart-card">${head}<p class="an-muted-600">${t('errConnection')}</p><div class="an-vc-re"><button type="button" class="btn-secondary an-btn-sm" data-on-click="${_on('_vcAgain')}">${t('retryBtn')}</button></div></div>`;
+  if(!v.rows.length&&!v.bars.now.door&&!S._vcK)return`<div class="chart-card">${head}<p class="an-muted-600">${t('anVcNone')}</p></div>`;
+  return`<div class="chart-card"><div class="an-vc-head"><div>${head}</div><select class="filter-select" aria-label="${esc(t('anKindLabel'))}" data-on-change="${_on('_vcLoad',_P('value'))}"><option value="">${t('anKindAll')}</option>${v.kinds.map(k=>`<option value="${esc(k)}"${S._vcK===k?' selected':''}>${esc(_evKindName(k))}</option>`).join('')}</select></div><div id="an-vc-b">${_vcBody()}</div></div>`;
+}
+// A row's words; a word this build does not know is shown as it is.
+function _vcLbl(g,x){
+  const p=x.split(' '),kn=k=>k&&(k==='jcc'?t('landJccCardTitle'):_evKindName(k)),tt=(k,d)=>{const s=t(k);return s===k?d:s;};
+  if(g==='no')return tt('anVcNo_'+(x==='many'?'locked':x),x);
+  if(g==='way')return x==='new'?t('naBtn'):tt('anVcW_'+x,x);
+  if(g==='app')return{instagram:'Instagram',snapchat:'Snapchat',tiktok:'TikTok'}[x]||tt('anVcA_'+x,x);
+  if(g==='lang')return(LANGS.find(l=>l.code===x)||{label:x}).label;
+  if(g==='card'){const c={ticket:t('anVcC_ticket'),info:t('infoDetails'),soon:t('landUp'),survey:t('svyKick'),shop:t('mchKick'),free:t('anVcC_free'),feat:t('landFy'),race:t('evBuName'),t100:t('evT1Name')}[p[0]];return[c,c&&p[0]!=='soon'&&p[0]!=='feat'&&p[0]!=='info'?'':kn(p[1])].filter(Boolean).join(' · ')||(p[0]==='night'?kn('jcc'):x);}
+  if(g==='hop')return t(p[0]==='found'?'anVcHopF':'anVcHopE')+' · '+(p[1]==='ios'?'iPhone':t('logCatOther'));
+  return x==='first'?t('rrWhoFirst'):x==='back'?t('anVcBack'):x==='wl'?t('anVcWl'):x==='unk'?t('anVcUnk'):g==='qty'?t('anRiders')+': '+(x==='3'?'3+':x):x;
+}
+function _vcBody(){
+  const v=S._vc,w=Number(v.weeks)||0,avg=n=>{const a=(Number(n)||0)/w;return a>=10||Number.isInteger(a)?Math.round(a):a.toFixed(1);},pc=(n,d)=>d?Math.round(n/d*100)+'%':'';
+  const bar=(k,l)=>{const a=v.bars.now[k],b=v.bars.was[k],f=(n,p,c,x)=>`<div class="an-vc-l"><span>${x}</span><div class="an-funnel-track"><div class="an-pfill" data-cssv="${_cssv({'--an-w':p||'0%','--an-bg':c})}"></div></div><span><b>${n}</b> ${p}</span></div>`;
+    return`<div class="an-vc-bar"><div class="an-vc-t">${t(l)}</div>${f(a,pc(a,v.bars.now.door),'var(--green)',t('histRange7'))}${w?f(avg(b),pc(b,v.bars.was.door),'var(--muted-l)',t('anVcWas')):''}</div>`;};
+  const tb=(h,rows,bk)=>rows.length?`<div><h3 class="an-vc-h">${h}</h3><table class="analytics-trend-table an-vc-tb"><thead><tr><th><span class="sr-only">${h}</span></th><th class="ck-num">${t('histRange7')}</th>${w?`<th class="ck-num">${t('anVcWas')}</th>`:''}${bk?`<th class="ck-num">${t('anFunnelBooked')}</th>`:''}</tr></thead><tbody>${rows.map(r=>`<tr><td><bdi>${esc(r.l)}</bdi></td><td class="ck-num">${r.n}</td>${w?`<td class="ck-num">${avg(r.n0)}</td>`:''}${bk?`<td class="ck-num">${pc(r.b,r.n)||'\u2014'}</td>`:''}</tr>`).join('')}</tbody></table></div>`:'';
+  const g=(...gs)=>{const m=new Map();gs.forEach(k=>v.rows.filter(r=>r.g===k).forEach(r=>{const l=_vcLbl(k,String(r.x)),o=m.get(l);if(o)['n','b','n0','b0'].forEach(f=>{o[f]+=r[f];});else m.set(l,{...r,l});}));return[...m.values()];};
+  // the passwords let in with a small slip, by day: the same seven days, and the same weeks before
+  const td=todayStr(),ago=d=>Math.round((Date.parse(td)-Date.parse(d))/864e5),sl=(a,b)=>(S._vcSl||[]).reduce((n,r)=>{const d=ago(r.day);return n+(d>=a&&d<b?Number(r.n)||0:0);},0);
+  const door=[...(S._vcSl&&S._vcSl.length?[{l:t('anVcSlip'),n:sl(0,7),n0:sl(7,7+7*w)}]:[]),...g('hop')];
+  return`<div class="an-vc-bars">${bar('door','anVcDoor')}${bar('in','anVcIn')}${bar('pick','anVcPick')}${bar('book','anVcBook')}</div><div class="an-vc-grid">${tb(t('anVcWhy'),g('no'))}${tb(t('anVcWays'),g('way'),1)}${tb(t('anVcApps'),g('app'),1)}${tb(t('anVcAtDoor'),door)}${tb(t('anVcCards'),g('card'),1)}${tb(t('anVcBikes'),g('who','qty','wl'),1)}${tb(t('settingsLanguage'),g('lang'),1)}${tb(t('anVcFrom'),g('from'),1)}</div>`;
+}
 function renderAnalytics(){
   _stLoad('analytics');
   if(S.anRevTarget==null){try{S.anRevTarget=Number(localStorage.getItem('cq_an_rev_target'))||0;}catch(e){S.anRevTarget=0;}}
@@ -107229,7 +107314,7 @@ function _renderAnalyticsNow(){
     }
     return`
     <div class="analytics-section-title">${t('anNavGrowth')}</div>
-    ${kpis}${targetCard}${trends}${marginCard}${funnel}${_rsFnlCard()}${heatCard}${rfm}${basket}${retCard}${ltvCard}${weatherCard}`;
+    ${kpis}${targetCard}${trends}${marginCard}${funnel}${_vcCard()}${_rsFnlCard()}${heatCard}${rfm}${basket}${retCard}${ltvCard}${weatherCard}`;
   }
 
   // Rows behind the "Export CSV" button (per-session summary for the current range).

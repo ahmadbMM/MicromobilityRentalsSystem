@@ -3539,6 +3539,22 @@
     #tab-analytics .an-funnel-head{display:flex;justify-content:space-between;font-size:var(--sf-fs-xs);font-weight:600;margin-bottom:3px;}
     #tab-analytics .an-funnel-track{height:15px;background:var(--s3);border-radius:var(--sf-r-xs);overflow:hidden;}
     #tab-analytics .an-funnel-foot{font-size:var(--sf-fs-xs);color:var(--muted);margin-top:8px;}
+    /* from the sign-in page to the booking: two bars a step (this week, the weeks before), small tables under them */
+    #tab-analytics .an-vc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 16px;flex-wrap:wrap;margin-bottom:8px;}
+    #tab-analytics .an-vc-head .filter-select{max-width:100%;min-height:44px;}
+    #tab-analytics .an-vc-wait{min-height:420px;}
+    #tab-analytics .an-vc-re{margin-top:12px;}
+    #tab-analytics .an-vc-bar{margin-bottom:14px;}
+    #tab-analytics .an-vc-t{font-size:var(--sf-fs-sm);font-weight:600;margin-bottom:4px;}
+    #tab-analytics .an-vc-l{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 84px;align-items:center;gap:12px;font-size:var(--sf-fs-xs);color:var(--muted);line-height:1.7;}
+    #tab-analytics .an-vc-l>span:last-child{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap;}
+    #tab-analytics .an-vc-l b{color:var(--text);font-weight:600;margin-inline-end:4px;}
+    #tab-analytics .an-vc-grid{columns:340px;column-gap:28px;margin-top:8px;}
+    #tab-analytics .an-vc-grid>div{break-inside:avoid;padding-bottom:20px;}
+    #tab-analytics .an-vc-h{font-size:var(--sf-fs-sm);font-weight:600;margin:0 0 2px;}
+    #tab-analytics .an-vc-tb :is(th,td){padding:8px 0;padding-inline-start:12px;}
+    #tab-analytics .an-vc-tb :is(th,td):first-child{padding-inline-start:0;}
+    @media(max-width:560px){#tab-analytics .an-vc-l{grid-template-columns:minmax(0,1fr) 84px;}#tab-analytics .an-vc-l>.an-funnel-track{grid-row:2;grid-column:1/-1;margin-bottom:6px;}}
     #tab-analytics .an-heat-th{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);padding:2px;}
     #tab-analytics .an-heat-day{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);padding-inline-end:6px;white-space:nowrap;}
     #tab-analytics .an-spark{flex:1;min-width:100px;}

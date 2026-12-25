@@ -138,6 +138,7 @@ test.describe('@customer:reserve the research round', () => {
   });
 
   test('each step is recorded once per attempt, with no account on it (row 20)', async ({ page }) => {
+    await page.addInitScript(() => { (window as unknown as { __fnl?: boolean }).__fnl = true; }); // nothing is counted in the suite unless asked
     await boot(page);
     const sent = posts(page, 'reserve_funnel_add');
     await page.evaluate(`S.lastTickets=[];S.selEvent='jcc';goCustomer('register');S.selSession=null;S.regStep=1;renderRegister();renderRegister();`);
