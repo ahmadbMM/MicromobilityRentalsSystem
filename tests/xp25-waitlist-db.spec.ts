@@ -39,6 +39,9 @@ test.describe('@customer:bookings the waitlist marks', () => {
   test('the state call turns a waiting booking into a booked one, and says what changed', async ({ page }) => {
     const st = { id: 'e1', session_id: 's1', status: 'waiting', approval: null, queue_num: 1, type_preference: 'Road', size: 'L', price: 50, promoted_at: '2099-01-09T10:00:00Z', wl_told_at: null, here_at: null, closed: false, offer: null };
     await rider(page, [qe('e1', 1, { status: 'waitlist', wl_also: { Road: 'L' } })], { 'rpc:customer_booking_state': { ok: true, rows: [st] } });
+    // the page asks by itself for a waiting rider (2026-12-25): that first look is let through, then the row waits again
+    await expect.poll(() => page.evaluate(`_qGet('e1').status`)).toBe('waiting');
+    await page.evaluate(`Object.assign(_qGet('e1'),{status:'waitlist',typePreference:'Hybrid',size:'M',price:30,wlAlso:{Road:'L'}})`);
     const c = calls(page);
     const d = await page.evaluate(`_bkState(['e1'])`) as { ok: boolean; changed: boolean };
     expect(d.ok && d.changed).toBe(true);

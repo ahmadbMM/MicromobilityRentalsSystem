@@ -3,9 +3,11 @@ import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
 // The staff review's leftovers, marked Build now on 2026-10-28 and built 2026-11-04 (S03-core3-09): every rider a freed place
 // went to is told, not only the first, in their own language; a dialog already open makes it wait, not vanish; the row says
-// "Tell them" until the link is tapped.
+// "Tell them" until the link is tapped. Since 2026-12-25 who is owed a message is read off the bookings (a place given by the
+// waitlist, promoted_at, that neither the rider nor staff have dealt with), so every phone at the desk shows the same names.
 
-const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+const promoted = new Date(Date.now() - 5 * 60e3).toISOString();
+const today = new Date(Date.now() + 27 * 3600e3).toISOString().slice(0, 10);
 const session = { id: today, day: 'Today', session_date: today, capacity: 3, status: 'open', created_at: 1, bike_slots: '{"_time":"21:00 - 23:00","_total":3}' };
 const row = (id: string, n: number, over: Record<string, unknown> = {}) => ({
   id, session_id: today, session_day: 'Today', session_date: today, queue_num: n, name: `Rider ${id}`, phone: '0551234567', customer_id: `c-${id}`,
@@ -14,8 +16,10 @@ const row = (id: string, n: number, over: Record<string, unknown> = {}) => ({
 const customers = [{ id: 'c-w1', name: 'Rider w1', nationality: 'Pakistan' }, { id: 'c-w2', name: 'Rider w2', nationality: 'France' }];
 
 // _ptOpen is the remind part's: its first call fetches the part, so what it draws comes a moment later.
-async function desk(page: Page) {
-  await stubSupabase(page, { sessions: [session], bikes: [], customers, queue_entries: [row('a', 1), row('b', 2), row('w1', 3, { status: 'waitlist', waitlist_num: 1 }), row('w2', 4, { status: 'waitlist', waitlist_num: 2 })] });
+// `moved`: the riders the database has already moved up (status waiting, promoted_at), as a reload reads them.
+async function desk(page: Page, moved: string[] = ['w1', 'w2']) {
+  const up = (id: string, n: number) => row(id, n + 2, moved.includes(id) ? { promoted_at: promoted } : { status: 'waitlist', waitlist_num: n });
+  await stubSupabase(page, { sessions: [session], bikes: [], customers, queue_entries: [row('a', 1), row('b', 2), up('w1', 1), up('w2', 2)] });
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
@@ -56,7 +60,7 @@ test.describe('@staff:bookings told of a place', () => {
   });
 
   test('one rider reads as it did', async ({ page }) => {
-    await desk(page);
+    await desk(page, ['w1']);
     await wl(page, ['w1']);
     const d = page.locator('#promo-nudge');
     await expect(d).toContainText('#3 Rider w1');
@@ -75,7 +79,7 @@ test.describe('@staff:bookings told of a place', () => {
   });
 
   test('closed without sending, the row says Tell them and opens it again, across a reload', async ({ page }) => {
-    await desk(page);
+    await desk(page, ['w1']);
     await wl(page, ['w1']);
     await page.locator('#promo-nudge').getByRole('button', { name: 'Close' }).first().click();
     await page.evaluate('renderStaffQueue()');
@@ -92,7 +96,7 @@ test.describe('@staff:bookings told of a place', () => {
   });
 
   test('a rider who has since arrived or left is not asked about', async ({ page }) => {
-    await desk(page);
+    await desk(page, ['w1']);
     await wl(page, ['w1']);
     await expect(page.locator('#promo-nudge')).toBeVisible();
     await page.evaluate(`closeConfirm();_qGet('w1').status='active';renderStaffQueue();_ptOpen()`);
@@ -102,9 +106,10 @@ test.describe('@staff:bookings told of a place', () => {
   });
 
   test('an undone promotion takes them off the list', async ({ page }) => {
-    await desk(page);
+    await desk(page, ['w1']);
     await wl(page, ['w1']);
     await page.evaluate(`closeConfirm();_undoPromotion(_qGet('w1'),_qGet('a')).catch(()=>{});`);
+    await page.evaluate(`Object.assign(_qGet('w1'),{status:'waitlist',promotedAt:null})`); // the row as the next load reads it
     await expect.poll(() => page.evaluate('_ptList()')).toEqual([]);
   });
 

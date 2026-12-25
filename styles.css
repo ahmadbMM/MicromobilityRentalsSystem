@@ -7708,6 +7708,12 @@ body.snav-open .fab-row{display:none !important;}
 #confirm-modal .rem-lang{max-width:150px;} /* buttons and selects take the staff site's one size (38px, 44px on touch) */
 #confirm-modal .wlo-acts{display:inline-flex;flex-wrap:wrap;gap:6px;}
 #confirm-modal .wlo-h{font-size:var(--sf-fs-sm);font-weight:600;margin:14px 0 0;}
+#confirm-modal .wt-fold{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;}
+#confirm-modal .wt-fold svg{transition:none;}
+#confirm-modal .wt-fold[aria-expanded="true"] svg{transform:rotate(180deg);}
+#confirm-modal .wt-since{color:var(--green);font-weight:600;}
+#confirm-modal .wt-shut{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);font-weight:600;}
+.ty-or{font-size:var(--sf-fs-xs);font-weight:600;white-space:nowrap;}
 #confirm-modal .rem-local{color:var(--orange);}
 #confirm-modal .rim-file{display:inline-flex;align-items:center;min-height:44px;margin:10px 0;cursor:pointer;}
 #confirm-modal .rim-file:focus-within{outline:2px solid var(--green);outline-offset:2px;}
@@ -10770,6 +10776,29 @@ body:not(.view-staff) .rl-acts{display:grid;grid-template-columns:repeat(3,minma
 body:not(.view-staff) .rl-acts button{min-height:48px;min-width:0;padding-inline:6px;white-space:nowrap;font-size:var(--fs-15);font-weight:600;}
 body:not(.view-staff) .rl-acts [aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);}
 body:not(.view-staff) .rl-acts .rl-ontime{grid-column:1/-1;}
+/* Waiting for a place (the owner's picks 18, 24 and 57, 2026-12-25): what a waiting rider reads and taps under the riders of a
+   ticket, at the foot of Home's card and under a full bike type in the booking steps, and "You have a place" */
+body:not(.view-staff) .wt-tk{display:grid;gap:12px;margin:14px 0;}
+body:not(.view-staff) .wt-tk .stc-row{margin:0;}
+body:not(.view-staff) .land-today .wt-here,body:not(.view-staff) .wt-b,body:not(.view-staff) .wt-here{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;min-width:0;padding-block:8px;line-height:1.3;white-space:normal;}
+body:not(.view-staff) .land-today>.stc-row{margin:14px 0 0;}
+body:not(.view-staff) :is(.wt-b,.wt-here) svg,body:not(.view-staff) .wt-ok svg{flex:none;}
+body:not(.view-staff) .wt-ok{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border-radius:var(--r-pill);border:1px solid var(--line-2);font-size:var(--fs-15);font-weight:600;}
+body:not(.view-staff) .wt-ok.wt-go{justify-self:stretch;border-radius:var(--r-ctl);border-color:transparent;background:var(--go-2);color:var(--paper);}
+body:not(.view-staff) .wt-also:empty{display:none;}
+body:not(.view-staff) .form-group>.wt-also{margin-top:14px;}
+body:not(.view-staff) .wt-l{margin-bottom:8px;font-size:var(--fs-15);font-weight:600;}
+body:not(.view-staff) .wt-ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
+body:not(.view-staff) .wt-ch .toggle-btn{min-width:0;min-height:48px;white-space:normal;padding-block:6px;}
+body:not(.view-staff) #tab-myrides .wt-none .wt-b{margin-top:12px;}
+body:not(.view-staff) #confirm-modal .wt-dlg{max-height:calc(100dvh - 32px);overflow-y:auto;}
+body:not(.view-staff) #confirm-modal .wt-dlg .chrome-dt{min-width:0;padding-inline-end:44px;overflow-wrap:anywhere;}
+body:not(.view-staff) .wt-n{font-size:var(--fs-15);font-weight:600;color:var(--ink);}
+body:not(.view-staff) .wt-d{font-size:var(--fs-15);color:var(--ink-2);}
+body:not(.view-staff) .wt-r{margin-top:12px;font-size:var(--fs-15);color:var(--ink);overflow-wrap:anywhere;}
+body:not(.view-staff) .wt-acts{display:grid;gap:8px;margin-top:16px;}
+body:not(.view-staff) .wt-acts>button{width:100%;min-height:48px;}
+#wl-claim .wlc-bike{margin:10px 0 0;font-size:var(--fs-15);color:var(--ink);}
 /* Remind me when booking opens (the customer round, 2026-11-19, item 2): a small bell at the row's end, filled once set,
    and the pop-up's two offers */
 body:not(.view-staff) .sess-wrap .orm-btn{position:absolute;inset-inline-end:6px;bottom:0;z-index:1;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:var(--r-pill);background:transparent none;color:var(--go);font:inherit;font-size:var(--fs-13);font-weight:600;cursor:pointer;}

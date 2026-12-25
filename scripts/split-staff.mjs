@@ -877,6 +877,7 @@ export const RIDER_PARTS = {
   riders: { html: ['_rdRowsHtml'], run: ['showBikes', '_rdTilesPaint', '_svrKeep'], skin: [] }, // not an event: the riders step's rows, bike tiles and names to tap, and the bikes side by side (2026-12-25)
   ride: { html: ['_rideLineHtml', '_rdTopHtml', '_nrHtml'], run: [], skin: ['rd-ln', 'rd-more', 'rd-in', 'nr-l'] }, // not an event: a ride's two lines and More on its dates, and a new Saturday route's own line (2026-12-27)
   signin: { html: [], run: ['_lwSay', '_suInit', '_suHave', '_suPhone', '_slOpen'], skin: [] }, // not an event: why a sign-in was refused, Create account's checks and draft, and a one-use sign-in link (2026-12-27)
+  waits: { html: ['_wtTkHtml', '_wtHereHtml', '_wtNoneRow', '_wtRegHtml'], run: ['_wtPlaceOpen', '_wtAfterBook', '_wtAskRun'], skin: [] }, // not an event: waiting for a place - You have a place, I would also take, I'm here, No place opened (2026-12-25)
   appfix: { html: [], run: ['_afxOpen'], skin: [] }, // not an event: an applicant's changes (/?appfix=, /?learnfix=), a page only a personal link opens (2026-12-25, 4 KB gzipped off every rider's page)
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };

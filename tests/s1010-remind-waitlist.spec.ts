@@ -58,6 +58,8 @@ test.describe('@staff:bookings waitlist offers', () => {
     await expect(wa).toHaveCount(1);
     await expect(dlg.locator('a[data-wa-t="wa_turn"]')).toHaveCount(0);
     expect(await wa.getAttribute('href')).toBe(await page.evaluate(`_ptLink(_qGet('e3'))`));
+    // who is owed a message is read off the bookings since 2026-12-25: the row as the database holds it now
+    await page.evaluate(`Object.assign(_qGet('e3'),{status:'waiting',promotedAt:new Date().toISOString()})`);
     expect(await page.evaluate(`_ptList().includes('e3')`)).toBe(true);
     await page.evaluate(`_wloTold('e3')`);
     expect(await page.evaluate(`_ptList().includes('e3')`)).toBe(false);

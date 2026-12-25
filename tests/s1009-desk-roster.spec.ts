@@ -108,7 +108,14 @@ test.describe('@staff:bookings s1009 desk: the night at a glance', () => {
   });
 
   test('B7: the rider a no-show moves up is told in a centred dialog; WhatsApp reaches +966', async ({ page }) => {
-    await boot(page);
+    // the writes stay written, with the database's own stamp: who is owed a message is read off the bookings (2026-12-25)
+    const rows: Record<string, unknown>[] = ROWS.map((r) => ({ ...r }));
+    await boot(page, rows as typeof ROWS);
+    await page.route('**/rest/v1/queue_entries?*', (r) => {
+      const id = /[?&]id=eq\.([^&]+)/.exec(r.request().url()), hit = id && rows.find((x) => x.id === id[1]);
+      if (r.request().method() === 'PATCH' && hit) { const b = r.request().postDataJSON(); Object.assign(hit, b, hit.status === 'waitlist' && b.status === 'waiting' ? { promoted_at: new Date().toISOString() } : {}); }
+      return r.fallback();
+    });
     await page.evaluate(`doNoShow('a')`);
     const d = page.locator('#promo-nudge');
     await expect(d).toBeVisible();
