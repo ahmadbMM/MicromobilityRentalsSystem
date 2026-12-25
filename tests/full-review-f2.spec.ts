@@ -299,6 +299,24 @@ test.describe('@staff:lockers f2', () => {
     await expect.poll(() => n(seen, 'staff_locker_paid')).toBeGreaterThan(before);
   });
 
+  // Full review 2026-12-25 (money-1): the call that names a fee gets there before its sale line, so it says how the line was rung
+  // up. Without that, one On the house or MM Team read as money owed and the rider was told to pay at the booth.
+  test('a locker line is named with how it was rung up, and again when the database did not answer', async ({ page }) => {
+    const seen = calls(page), pays = ['house', 'team', 'pending', 'paid'], ids = pays.map((_, i) => `R${i + 1}`);
+    await at(page, '20:40');
+    await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: ids.map((id) => rent(id, { name: 'Walk Up', created_by: 'Spec Staff' })),
+      cashier_sales: [], 'rpc:staff_locker_paid': { __rpcError: { status: 503, code: '', message: 'upstream unavailable' } } });
+    await up(page);
+    await page.evaluate(`(async()=>{const P=${JSON.stringify(pays)};_lkTill('','Walk Up',${JSON.stringify(ids)}.map(lk=>({p:'late',lk})),false);S._ctCart.forEach((l,i)=>{l.pay=P[i];l.team=P[i]==='team'?'Ahmad':'';});setStaffTab('cashier');S._ctSession='s9';await _ctRecord();})()`);
+    const rows = (await page.evaluate(`(S.cashSales||[]).map(r=>[r.id,r.pay])`)) as [string, string][];
+    expect(rows.map((r) => r[1])).toEqual(pays);
+    const said = () => seen.filter((c) => c.name === 'staff_locker_paid').map((c) => c.body.p_links);
+    const want = ids.map((r, i) => ({ r, l: rows[i][0], p: pays[i] }));
+    await expect.poll(said).toEqual([want]);
+    await page.evaluate(`S._lkLinkAt=0;_lkLoad(true,'${TODAY}')`);
+    await expect.poll(said).toEqual([want, want]);
+  });
+
   test('a fee another desk took with the key leaves this desk\'s cart, said, before anything is recorded', async ({ page }) => {
     await at(page, '20:40');
     const R = rent('R1', { customer_id: 'c1', name: 'Rana Rider', locker_id: 'L1', created_by: 'Spec Staff' });

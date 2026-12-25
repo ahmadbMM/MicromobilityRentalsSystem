@@ -277,4 +277,14 @@ test('a number or an email box keeps its place when the screen is drawn again wh
     }
     expect(await val(), `${type}: key by key`).toBe(typed);
   }
+  // put away while in use (a form saved with its box still focused) and opened again: what its next focus selects stays
+  // selected, as Tab's does, and is typed over
+  await paint('number', '30');
+  await page.evaluate(() => document.getElementById('nc-in')!.focus());
+  await page.waitForTimeout(50);
+  await page.evaluate(() => { document.getElementById('nc-host')!.innerHTML = ''; });
+  await paint('number', '30');
+  await page.evaluate(() => { const x = document.getElementById('nc-in') as HTMLInputElement; x.select(); x.focus(); });
+  await page.keyboard.type('7');
+  expect(await val(), 'opened again').toBe('7');
 });

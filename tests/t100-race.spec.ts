@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows } from './helpers/supabase';
 
@@ -373,6 +374,44 @@ test.describe('@staff:sessions Saudi Arabia T100', () => {
     expect(calls[1]).toMatchObject({ p_entry_id: 'm2', p_race: 't100_relay', p_team: 'KT-AB23', p_legs: 'run' });
     expect(await page.evaluate(`[_qGet('m2').triTeam,_qGet('m2').triLegs]`)).toEqual(['KT-AB23', 'run']);
     expect(upd).toEqual([]);
+  });
+
+  test('Race and team saves every rental height its own check takes, 80 to 230 cm: small children ride too', async ({ page }) => {
+    // the range the database function holds, read from its file: the stub refuses outside it as the function does
+    const sql = readFileSync('supabase/migrations/20261225200100_bh25_db2.sql', 'utf8');
+    const fn = sql.slice(sql.indexOf('create or replace function public.staff_tri_save('), sql.indexOf('revoke all on function public.staff_tri_save('));
+    const [lo, hi] = (/p_height between (\d+) and (\d+)/.exec(fn) || []).slice(1).map(Number);
+    const sent: unknown[] = [];
+    await stubSupabase(page, { sessions: [t100, sat], bikes: [], site_content: [],
+      queue_entries: [{ id: 'm1', name: 'Young Racer', session_id: T1, session_date: '2099-04-16', status: 'waiting', queue_num: 1, paid: false, price: 0,
+        type_preference: 'Own', registered_at: '2099-01-22T10:00:00Z', tri_race: 'sprint' }] });
+    await page.route(/\/rest\/v1\/rpc\/staff_tri_save\b/, (r) => {
+      const b = r.request().postDataJSON() as Record<string, unknown>, h = Number(b.p_height), ok = h >= lo && h <= hi;
+      sent.push([b.p_type, b.p_height]);
+      return r.fulfill({ status: ok ? 200 : 400, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+        body: JSON.stringify(ok ? { ok: true, race: b.p_race, team: null, legs: null, type: b.p_type, size: b.p_size, height: h } : { code: '22023', message: 'BAD_INPUT', details: 'height', hint: null }) });
+    });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction('getQueue().length===1');
+    const st = page.locator('#booking-edit-modal .kt-st');
+    const save = async (type: string, h: number) => {
+      await page.evaluate(`_ktStEdit('m1')`);
+      await st.locator('#kst-type').selectOption(type);
+      await st.locator('#kst-h').fill(String(h));
+      await st.locator('#kst-save').click();
+    };
+    for (const [type, h] of [['Kids', 80], ['Kids', 95], ['Road', 230]] as const) {
+      await save(type, h);
+      await expect(st).toHaveCount(0); // saved: the dialog closes
+      expect(await page.evaluate(`[_qGet('m1').typePreference,_qGet('m1').height]`)).toEqual([type, h]);
+    }
+    expect(sent).toEqual([['Kids', 80], ['Kids', 95], ['Road', 230]]);
+    // outside it the dialog says so itself and asks the database nothing
+    await save('Kids', 79);
+    await expect(st).toContainText('Enter a height between 80 and 230 cm.');
+    expect(sent.length).toBe(3);
   });
 
   test('a walk-in on the T100 date asks the race, a relay team and legs, and the bike only of someone who rides; Race and team edits them', async ({ page }) => {

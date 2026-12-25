@@ -57,6 +57,27 @@ test.describe('@staff:bookings bkx check-in pop-up (15)', () => {
     await expect(m.locator('[role="dialog"]')).toHaveCount(0);
   });
 
+  // The last look of 2026-12-25 (css-3): Text size zooms the page, and with it the height fitted to the part a keyboard leaves
+  test('over a phone\'s keyboard Confirm stays in view at every text size', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.addInitScript(() => { Object.defineProperty(window, 'visualViewport', { value: { width: 390, height: 400, offsetTop: 0, offsetLeft: 0, scale: 1, addEventListener() {}, removeEventListener() {} } }); });
+    await desk(page);
+    for (const fs of ['100', '115', '130']) {
+      await page.evaluate(`localStorage.setItem('cq_text_size','${fs}');_uiApply();showCheckinModal('e6')`);
+      const bg = page.locator('#checkin-modal .ci-drawer-bg');
+      await expect(bg).toHaveClass(/ci-kb/);
+      const at = await bg.evaluate((el) => {
+        el.getAnimations({ subtree: true }).forEach((x) => x.finish());
+        const r = document.getElementById('ci-confirm')!.getBoundingClientRect();
+        return { covers: Math.round(el.getBoundingClientRect().bottom), top: Math.round(r.top), bottom: Math.round(r.bottom) };
+      });
+      expect(at.covers, fs).toBe(400);
+      expect(at.top, fs).toBeGreaterThan(0);
+      expect(at.bottom, fs).toBeLessThanOrEqual(400);
+      await page.evaluate('closeCheckinModal(true)');
+    }
+  });
+
   test('on a laptop it is centred and the page under it does not move', async ({ page }) => {
     test.skip(test.info().project.name === 'mobile', 'a desk screen');
     await page.setViewportSize({ width: 1280, height: 800 });

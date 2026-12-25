@@ -1,10 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
-import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
+import { stubSupabase, loginCustomer, waitForSb, rateGateOn } from './helpers/supabase';
 
 // The rider parts (UX round of 2026-12-08, "the first visit is heavy and getting heavier"): each one-off event's
-// booking step, ticket block and skin, and the privacy notice's text, are cut out of app.js and app.css by the
-// build (RIDER_PARTS in scripts/split-staff.mjs) into rider-parts/, fetched the first time the page needs one.
+// booking step, ticket block and skin, the privacy notice's text and the page an applicant's link opens are cut out of
+// app.js and app.css by the build (RIDER_PARTS in scripts/split-staff.mjs) into rider-parts/, fetched the first time the page needs one.
 // The rest of the suite asks for every part before the boot goes on (window.__riderPartsNow, tests/helpers/
 // supabase.ts); here they arrive the way they do on a rider's phone.
 
@@ -143,6 +143,53 @@ test.describe('@customer:parts the rider parts', () => {
     await expect(page.locator('#app-fix .afx-box #afx-title')).toHaveText('Update your application');
     await expect(page.locator('#app-fix #afx-instagram')).toBeVisible();
     expect(asked.filter((p) => p === '/rider-parts/appfix.js').length).toBe(2);
+  });
+
+  // An applicant's changes (/?appfix=<token>, 2026-12-25): the page only that link opens is a part too.
+  const LINK = '/?appfix=a1b2c3d4e5f60718293a4b5c6d7e8f901234';
+  test("an applicant's link opens its page and fetches that part alone, once", async ({ page }) => {
+    const asked = await onDemand(page);
+    await stubSupabase(page, { sessions: [], 'rpc:community_fix_get': { ok: true, first: 'Karim', lang: 'en', fields: ['height'], values: { height: 178 } } });
+    await page.goto(LINK);
+    await expect(page.locator('#app-fix #afx-title')).toHaveText('Update your application');
+    await expect(page.locator('#app-fix .fx-item')).toHaveCount(1);
+    expect(asked).toEqual(['/rider-parts/appfix.js']);
+  });
+
+  /** The link opened with its part on the way; the answer drops it. */
+  async function heldLink(page: Page) {
+    let drop: () => void = () => {};
+    const held = new Promise<void>((r) => { drop = r; });
+    await page.route('**/rider-parts/appfix.js*', async (route) => { await held; await route.abort(); });
+    await page.goto(LINK, { waitUntil: 'commit' }); // a script still on its way holds the page's load event
+    await waitForSb(page);
+    expect(await page.evaluate('!!S._afx')).toBe(true);
+    return drop;
+  }
+  test("the part of an applicant's link that does not come leaves nothing waiting: a ride's rating held behind it is asked for then", async ({ page }) => {
+    await onDemand(page);
+    const day = new Date(Date.now() - 3 * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+    const ride = { id: 'q1', name: 'Sara Haddad', customer_id: 'c1', session_id: 's1', session_day: 'Friday', session_date: day, queue_num: 1, status: 'done', paid: true, price: 30,
+      waiver_version: '2026-10-v3', registered_at: day + 'T10:00:00Z', checked_out_at: day + 'T19:00:00Z' };
+    await stubSupabase(page, { sessions: [{ id: 's1', day: 'Friday', session_date: day, capacity: 12, status: 'closed', created_at: 1 }], queue_entries: [ride], 'rpc:my_bookings': [ride] });
+    await rateGateOn(page);
+    await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', email: 'sara@example.com', birth_date: '1995-05-05' });
+    const drop = await heldLink(page);
+    await expect.poll(() => page.evaluate('_pendingRatingId()')).toBe('q1');
+    await page.evaluate('_forceRatingPrompt()'); // the bookings are in: the rating's turn, and the link's page has the screen
+    expect(await page.evaluate('!!S._rg')).toBe(false);
+    drop();
+    await expect(page.locator('#rate-modal .rg-box')).toBeVisible();
+    expect(await page.evaluate('S._afx')).toBeNull();
+  });
+  test("the part of an applicant's link that does not come does not leave the page still", async ({ page }) => {
+    await onDemand(page);
+    await stubSupabase(page, { sessions: [] });
+    const drop = await heldLink(page);
+    await page.evaluate('renderFixGate()'); // as a correction request closes when it is answered: the link's page is still to come, so the page behind stays still for it
+    await expect(page.locator('body')).toHaveClass(/fix-open/);
+    drop();
+    await expect(page.locator('body')).not.toHaveClass(/fix-open/);
   });
 
   test('the staff half brings every part with it, so a staff screen never meets a stand-in', async ({ page }) => {

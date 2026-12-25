@@ -185,6 +185,42 @@ test.describe('@customer:reserve several dates at once', () => {
     await expect(dlg).toHaveCount(0);
   });
 
+  // The sign-in can end between two dates (the password changed on another phone): the second read STALE_SESSION, and the
+  // rider was left signed in to it (full review 2026-12-25).
+  for (const [lang, over, again] of [['', 'You’ve been signed out. Sign in again.', 'That didn’t work, and we’ve been sent the details. Try again.'], ['ar', 'انتهت صلاحية جلستك — يرجى تسجيل الدخول من جديد.', 'لم تنجح العملية، ووصلتنا تفاصيل الخطأ. حاول مرة أخرى من فضلك.']] as const) {
+    test(`a date refused for an old sign-in is said in words${lang ? ' (Arabic)' : ''}: signed out when it is over, kept when this device holds a newer one`, async ({ page }) => {
+      await open(page, undefined, undefined, lang);
+      let newer = true;
+      await page.route(/\/rest\/v1\/rpc\/customer_create_booking/, async (route: Route) => {
+        const head = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'content-type': 'application/json' };
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 200, headers: head });
+        const e = (route.request().postDataJSON().p_entries || []) as Record<string, unknown>[];
+        if ([day(2), day(4)].includes(String(e[0].session_id))) {
+          if (newer) await page.evaluate(`S.loggedIn={...S.loggedIn,session_token:'tok-new'};setSession(S.loggedIn)`); // Log out of all devices in another tab
+          return route.fulfill({ status: 400, headers: head, body: JSON.stringify({ code: 'P0001', message: 'STALE_SESSION', details: null, hint: null }) });
+        }
+        return route.fulfill({ status: 200, headers: head, body: JSON.stringify(e.map((r) => ({ id: r.id, queue_num: r.queue_num, status: r.status, waitlist_num: null, price: r.price }))) });
+      });
+      const go = async (a: number, b: number) => {
+        await page.evaluate(`S.lastTickets=[];S.selEvent='jcc';S._mdt=['${day(a)}','${day(b)}'];S.selSession='${day(a)}';S.waiverOk=true;S._waiverSess='${day(a)}';${toReview}`);
+        await page.evaluate('submitReg()');
+      };
+      const dlg = page.locator('.mdt-dlg');
+      await go(1, 2);
+      await expect(dlg.locator('li span')).toHaveText(again);
+      expect(await page.evaluate('getSession().session_token')).toBe('tok-new');
+      await dlg.locator('.btn-primary').click();
+      await expect(page.locator('#tab-register .bk-ok-t')).toBeVisible(); // the first date's ticket
+      newer = false;
+      await go(3, 4);
+      await expect(dlg.locator('li')).toHaveCount(1);
+      await expect(dlg.locator('li span')).toHaveText(over);
+      expect(await page.evaluate('[getSession(),S.view,S._dntOwe]')).toEqual([null, 'landing', null]);
+      await dlg.locator('.btn-primary').click();
+      await expect(dlg).toHaveCount(0);
+    });
+  }
+
   test('a single booking ends the switch; Edit then Save comes back to step one with it off; stale ticks go', async ({ page }) => {
     const fx = await open(page, N.slice(0, 4), [mine('h1', day(1))]);
     fx['rpc:customer_booking_update'] = true;

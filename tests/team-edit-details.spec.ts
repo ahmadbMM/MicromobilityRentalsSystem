@@ -31,6 +31,7 @@ test.describe('@staff:team edit details', () => {
     await card(page, OTHER).locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await card(page, OTHER).getByRole('button', { name: 'Edit details' }).click();
     const dlg = page.getByRole('dialog', { name: 'Edit details' });
+    await expect(dlg.locator('#tm-info-name')).toBeFocused(); // the dialog puts the focus there a moment after it opens
     await expect(dlg).toBeVisible();
     await expect(dlg.locator('#tm-info-name')).toHaveValue('Desk Person');
     await expect(dlg.locator('#tm-info-email')).toHaveValue('desk@example.com');
@@ -46,6 +47,7 @@ test.describe('@staff:team edit details', () => {
     await card(page, OTHER).locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await card(page, OTHER).getByRole('button', { name: 'Edit details' }).click();
     const dlg = page.getByRole('dialog', { name: 'Edit details' });
+    await expect(dlg.locator('#tm-info-name')).toBeFocused(); // the dialog puts the focus there a moment after it opens
     let called = false;
     page.on('request', r => { if (r.url().includes('/rpc/staff_team_set_info')) called = true; });
     await dlg.locator('#tm-info-email').fill('not-an-email');
@@ -63,6 +65,7 @@ test.describe('@staff:team edit details', () => {
     await card(page, OTHER).locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await card(page, OTHER).getByRole('button', { name: 'Edit details' }).click();
     const dlg = page.getByRole('dialog', { name: 'Edit details' });
+    await expect(dlg.locator('#tm-info-name')).toBeFocused(); // the dialog puts the focus there a moment after it opens
     await dlg.locator('#tm-info-email').fill('owner@example.com');
     const res = page.waitForResponse(r => r.url().includes('/rpc/staff_team_set_info'));
     await dlg.getByRole('button', { name: 'Save' }).click();

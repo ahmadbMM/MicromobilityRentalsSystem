@@ -663,18 +663,21 @@ document.addEventListener('focusout',e=>{
   const el=e.target;if(el!==_tpF||e.relatedTarget)return;
   setTimeout(()=>{if(_tpF!==el||!el.isConnected)return;const a=document.activeElement;if(a&&a!==document.body)return;_tpF=null;},0);
 },true);
-new MutationObserver(()=>{
+function _tpBack(){
   if(!_tpF||_tpF.isConnected)return;
   const a=document.activeElement;if(a&&a!==document.body)return;
   const[p,k,sel]=_tpK;_tpF=null;
   if(!p.isConnected||!p.getClientRects().length)return;
   const n=_popFind(p,k);if(!n||!n.getClientRects().length)return;
   try{n.focus({preventScroll:true});if(sel&&n.value===sel[2]&&n.setSelectionRange)n.setSelectionRange(sel[0],sel[1]);}catch(_){}
-}).observe(document.documentElement,{childList:true,subtree:true});
+}
+new MutationObserver(()=>{_tpBack();if(_ncAt&&!_ncAt.el.isConnected)_ncAt=null;}).observe(document.documentElement,{childList:true,subtree:true});
 // A number or an email box has no caret to read or to set (selectionStart is null). A screen drawn again under one put the
 // focus back with the caret before the first character (Chrome), or with all of it selected (Safari): 35 typed over 30 in
 // Store > Settings became 3530, and 1250 typed while the screen redrew became 0521, or 0 (2026-12-25). The box that takes
 // the place of the one in use is selected again when all of it was, else its caret goes to the end, where typing goes on.
+// Only the one that takes the focus in the same breath: the observer above forgets a box that went away without that (a
+// form saved and opened again), whose next focus, Tab's with all of it selected, is left as it is.
 let _ncAt=null;
 const _ncIs=n=>!!n&&n.tagName==='INPUT'&&(n.type==='number'||n.type==='email')&&!!n.id;
 function _ncSee(){const a=document.activeElement;if(_ncIs(a))_ncAt={el:a,all:!!a.value&&String(getSelection())===a.value};}
@@ -2897,6 +2900,17 @@ function _unsentMark(sales,books,dq){
 function _unsentMoved(was,now){
   const l=_unsentMarks();if(!l.some(m=>m.sales.includes(String(was))))return;
   _unsentSave(l.map(m=>m.sales.includes(String(was))?{...m,sales:[...m.sales.filter(x=>x!==String(was)),String(now)]}:m));
+}
+// A new line for a receipt another account left (the card line of a Mark paid, an edit's discount) waits with that receipt, on its
+// mark: as this account's own, a sign-out here dropped it and gave back the wallet part of a sale still waiting on the device
+// (full review 2026-12-25, money-2). o: the outbox as just stored.
+function _unsentJoin(o){
+  const l=_unsentMarks(),rid=op=>op.kind==='upsert'&&op.data?String(op.data.receipt_id||''):'';let ch=false;
+  l.forEach(m=>{
+    const rs=new Set(o.filter(op=>m.sales.includes(String(op.oid))).map(rid).filter(Boolean));
+    o.forEach(op=>{const id=String(op.oid);if(rs.has(rid(op))&&!l.some(k=>k.sales.includes(id))){m.sales.push(id);ch=true;}});
+  });
+  if(ch)_unsentSave(l);
 }
 // What other accounts left here (all their marks together), or null.
 function _unsentHeld(){
@@ -5769,7 +5783,10 @@ function _sessNewer(tok){
   if(c&&k&&k!==c&&String(k.id)===String(c.id)&&k.session_token!==c.session_token){S.loggedIn={...c,session_token:k.session_token};return true;}
   return !!(tok&&c&&c.session_token&&c.session_token!==tok);
 }
-try{window.addEventListener('storage',e=>{if(e.key==='cq_session'&&e.newValue&&S&&S.loggedIn)_sessNewer();});}catch(_){}
+try{window.addEventListener('storage',e=>{if(e.key==='cq_session'&&e.newValue&&S&&S.loggedIn&&_sessNewer())_sessReread();});}catch(_){}
+// A new token is in: a read that left with the old one was answered with an empty list, not an error (my_bookings), and My
+// Bookings said nothing was booked until something else read again. My Account keeps what it shows (its row says Done).
+function _sessReread(){if(S.view!=='staff')loadDataLight().then(()=>{if(S.view!=='customer'||S.custTab!=='account')_refreshView();}).catch(()=>{});}
 // The rider's "last opened" stamp (customer_seen, 20261011130000): staff read it in the account
 // report and the Accounts and Members lists. Sent when the app opens on a remembered session, at a
 // sign-in, and when the app comes back to the screen; at most every 30 minutes from this device
@@ -11586,7 +11603,8 @@ function _cpkOpen(sel){
   document.body.appendChild(back);
   const q=back.querySelector('.cpk-q'),list=back.querySelector('.cpk-list'),cur=sel.value;
   const st={sel,back,q,list,shown:rows,at:-1};_cpk=st;
-  const vv=window.visualViewport,fit=()=>{if(vv){back.style.height=vv.height+'px';back.style.top=vv.offsetTop+'px';}};
+  // --sf-z: staff's Text size zooms the page, and a length measured on the window with it (styles.css)
+  const vv=window.visualViewport,fit=()=>{if(vv){back.style.height=`calc(${vv.height}px / var(--sf-z,1))`;back.style.top=`calc(${vv.offsetTop}px / var(--sf-z,1))`;}};
   fit();if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);}
   st.unfit=()=>{if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);}};
   const hi=i=>{const bs=list.querySelectorAll('.cpk-opt');bs.forEach(b=>b.classList.remove('on'));st.at=i;
@@ -23052,6 +23070,8 @@ async function _wlApplyOrder(order){
   if(ch.length){
     // one call where the database has it (it refuses when the session's waitlist is no longer these rows, and the list is read again)
     const res=(await _reorderRpc('staff_wl_reorder',{p_session:order[0].sessionId,p_ids:order.map(x=>x.id)}))||await Promise.all(ch.map(([id,n])=>sb.from('queue_entries').update({waitlist_num:n}).eq('id',id)));
+    // refused so: in the desk's words, not the function's code, and before the list is read again (said after its repaint, the words could be left below the screen)
+    if(res.error&&/^BAD_BOOKING_STATE/.test(String(res.error.message||''))){toast(_rpcMessage(res.error),'warning');await loadDataLight();renderStaffQueue();return;}
     if(_writeErr(res,'reorder')){await loadDataLight();renderStaffQueue();return;}
     haptic();
   }
@@ -25458,13 +25478,16 @@ async function _mdtSubmit(){
     }else _fnl('refused',k0);
     S.regSubmitting=false;renderRegister();renderMyRides();_regFocus();
     S._dntOwe=nb.length?{ids:nb,n:dn}:null;
+    // A date refused because the sign-in is over ends it here too, as it does for a single booking (_bookRefused): first, so the pop-up says so.
+    {const so=bad.find(x=>/STALE_SESSION/.test(String((x.err&&x.err.message)||'')));if(so&&!_gateSignedOut(cust.session_token))_gateLog('booking',so.err);}
     if(bad.length>fx.length)_mdtFails(bad);else _mdtNext(); // a note that did not save is said after the dates not booked
   }finally{if(S.regSubmitting){S.regSubmitting=false;renderRegister();}}
 }
 function _mdtWhy(e){
   const m=[e&&e.code,e&&e.message,e&&(e.details||e.detail)].join(' ');
   return /PLACE_GONE|WAITLIST_FULL/.test(m)?t('mdtWhyFull'):/TYPE_CLOSED/.test(m)?t('errTypeClosed'):/ONE_PER_SESSION/.test(m)?t('errAlreadyBooked')
-    :/NOT_OPEN_YET/.test(m)?t('mdtWhySoon'):/SESSION_CLOSED/.test(m)?t('errSessionClosed'):_mfErrOf(e)||_errMessage(e);
+    :/NOT_OPEN_YET/.test(m)?t('mdtWhySoon'):/SESSION_CLOSED/.test(m)?t('errSessionClosed')
+    :/STALE_SESSION/.test(m)?t(S.loggedIn||getSession()?'errSomethingWrong':'errSessionStale'):_mfErrOf(e)||_errMessage(e);
 }
 function _mdtFails(L){
   const m=document.getElementById('bike-info-modal');if(!m)return;
@@ -31209,9 +31232,11 @@ async function _lkCall(fn,args,day){
 // a reload, another phone - the key was handed with nothing asked). A fee this device rang up counts from the tap, however it
 // was marked (Paid, Pending, On the house, MM Team) and whether or not the database has linked it yet (_lkLinks).
 function _lkTillDue(r){return!!r&&!r.booking_id&&(r.pay==='desk'||(r.pay==null&&!r.on_bill))&&r.status==='reserved'&&!r.house&&!(Array.isArray(r.till_lines)&&r.till_lines.length)&&!(S._ctCart||[]).some(l=>l&&l.lk===r.id)&&!(S._ctHeld||[]).some(h=>(h.lines||[]).some(l=>l&&l.lk===r.id))&&!_lkLinks().some(x=>x.r===r.id&&!x.x);}
-// The locker fees rung up on this device, kept three days: {r: the rental, l: its sale line, x: a price difference only, s: the
-// database has been told}. One it has not heard of (the connection dropped, a sale made offline) is told again with a later
-// read of the lockers, at most once a minute; until then every other desk would ask for that fee again as the key is given.
+// The locker fees rung up on this device, kept three days: {r: the rental, l: its sale line, p: how it was rung up, x: a price
+// difference only, s: the database has been told}. The call names p too, as it often gets there before the sale line itself: one
+// On the house or MM Team read as money owed, and the rider was told to pay at the booth (full review 2026-12-25, money-1). One the
+// database has not heard of (the connection dropped, a sale made offline) is told again with a later read of the lockers, at most
+// once a minute; until then every other desk would ask for that fee again as the key is given.
 function _lkLinks(){try{const v=JSON.parse(localStorage.getItem('cq_lk_links')||'[]');return Array.isArray(v)?v.filter(x=>x&&x.r&&x.l&&Date.now()-x.at<2592e5):[];}catch(_){return[];}}
 function _lkLinkSend(add){
   const put=v=>{try{localStorage.setItem('cq_lk_links',JSON.stringify(v.slice(-80)));}catch(_){}};
@@ -31220,7 +31245,7 @@ function _lkLinkSend(add){
   if(!out.length||(!add&&Date.now()-(S._lkLinkAt||0)<6e4))return;
   S._lkLinkAt=Date.now();
   const ids=out.map(x=>x.l);
-  _roFree(()=>sb.rpc('staff_locker_paid',{p_links:out.map(x=>({r:x.r,l:x.l}))})).then(r=>{
+  _roFree(()=>sb.rpc('staff_locker_paid',{p_links:out.map(x=>({r:x.r,l:x.l,p:x.p}))})).then(r=>{
     if(r&&r.error){console.warn('locker lines not linked',r.error);return;}
     put(_lkLinks().map(x=>ids.includes(x.l)?{...x,s:1}:x));
   },()=>{}); // fire-and-forget: the sale stands; an unlinked line is refunded at the till
@@ -48511,8 +48536,7 @@ function _on_renderSessions_37(event,el){S.editSessTotal=el.value;_tcapSync('es'
 // S._sessDraft names the form typed in ('new' or the session's id); it goes with the form.
 function _sessDraftOn(){const d=S._sessDraft;return !!d&&(d==='new'?!!S.showAddSession:S.editSessionId!=null&&String(S.editSessionId)===d);}
 function _sessDraftTouch(e){
-  const el=e&&e.target,f=el&&el.closest&&el.closest('#sess-add-form,#sess-edit-form');if(!f)return;
-  if(el.closest('.ktb-docs-st'))return; // a bus's documents save by themselves: nothing is left unsaved
+  const el=e&&e.target,f=el&&el.closest&&el.closest('#sess-add-form,#sess-edit-form');if(!f||el.closest('.ktb-docs-st'))return; // the bus documents save themselves as they are picked
   if(e.type==='click'&&!el.closest('.bike-assign-card'))return;
   S._sessDraft=f.id==='sess-add-form'?'new':String(S.editSessionId);
 }
@@ -56750,7 +56774,7 @@ async function _pwdMustSave(){
     if(/BAD_TOKEN/.test(msg)){if(_sessNewer(cust.session_token)){say('errConnection');return;}_pwdMustSignOut();return;}
     say('errConnection');return;
   }
-  if(typeof res.data==='string'&&res.data){S.loggedIn={...cust,session_token:res.data};setSession(S.loggedIn);}
+  if(typeof res.data==='string'&&res.data){S.loggedIn={...cust,session_token:res.data};setSession(S.loggedIn);_sessReread();}
   _pwdMustClose();toast(t('pwdMustSaved'),'success');
 }
 function _pwdMustClose(){const m=document.getElementById('pwd-gate');if(m)m.remove();setTimeout(_forceRatingPrompt,0);}
@@ -56803,7 +56827,7 @@ async function _accPwdSave(){
   // try count back); only a new session token (48 hex characters) is a change that went through.
   if(res.data==='BAD_PASSWORD')return say(cur?'accPwdBad':'accPwdCurReq');
   if(typeof res.data!=='string'||!/^[0-9a-f]{48}$/.test(res.data))return say('errConnection');
-  S.loggedIn={...(S.loggedIn||cust),session_token:res.data};setSession(S.loggedIn);
+  S.loggedIn={...(S.loggedIn||cust),session_token:res.data};setSession(S.loggedIn);_sessReread();
   _accPwdOpen(true);
 }
 function _accPwdClose(){const m=document.getElementById('acc-pwd-modal');if(m){m.style.display='none';m.innerHTML='';}const b=document.getElementById('acc-pwd-btn');if(b)b.focus();}
@@ -56849,7 +56873,7 @@ async function _accOutAll(){
   const b=btn(),cur=S.loggedIn||getSession();if(b)b.disabled=false;
   if(!cur||cur.id!==who.id)return; // logged out, or another account here, meanwhile
   if(tok){
-    S.loggedIn={...cur,session_token:tok};setSession(S.loggedIn);
+    S.loggedIn={...cur,session_token:tok};setSession(S.loggedIn);_sessReread();
     const v=document.getElementById('acc-v-outall');if(v)v.textContent=t('doneBtn');
     return;
   }
@@ -81082,13 +81106,14 @@ function _ciPaint(m,html){
 }
 // The keyboard never covers Confirm (sc round C02): while a phone's keyboard takes the lower screen, the drawer's backdrop is
 // fitted to the part still visible (the visual viewport), so the centred box and its sticky footer sit above the keyboard.
+// The window's lengths are divided by --sf-z: Text size zooms the page, and with it every length written on it (styles.css).
 let _ciVvOn=false;
 function _ciVvFit(){
   const vv=window.visualViewport,m=document.getElementById('checkin-modal'),bg=m&&m.querySelector('.ci-drawer-bg');
   if(vv&&!_ciVvOn){_ciVvOn=true;vv.addEventListener('resize',_ciVvFit);vv.addEventListener('scroll',_ciVvFit);}
   if(!bg)return;
   const kb=!!vv&&(vv.scale||1)<1.05&&vv.height<window.innerHeight-80; // a pinch zoom shrinks it too, with no keyboard
-  bg.classList.toggle('ci-kb',kb);bg.style.height=kb?vv.height+'px':'';bg.style.top=kb?vv.offsetTop+'px':'';
+  bg.classList.toggle('ci-kb',kb);bg.style.height=kb?`calc(${vv.height}px / var(--sf-z,1))`:'';bg.style.top=kb?`calc(${vv.offsetTop}px / var(--sf-z,1))`:'';
 }
 function renderCheckinModal(){
   const e=_qGet(S._ciId);const m=document.getElementById('checkin-modal');if(!m)return;
@@ -87575,6 +87600,15 @@ function _wsLocal(iso){
 function _wsAsked(j){
   return[j.preferred_date?esc(shortDate(j.preferred_date)):'',j.preferred_time?`<bdi dir="ltr">${esc(j.preferred_time)}</bdi>`:''].filter(Boolean).join(' · ')||esc(t('wsAnyDay'));
 }
+// The parts taken from stock, each with what it sells for, times how many. On a job with only the visitor's estimate a part
+// writes no price (_wsPartSave), so whoever types the price reads them on the card and above the box (full review 2026-12-25).
+function _wsUsedLine(j){
+  const u=(Array.isArray(j.parts_used)?j.parts_used:[]).map(p=>{
+    const v=(Number(p&&p.price)||0)*(Number(p&&p.qty)||1);
+    return`<bdi>${esc(p&&p.name||'')} ×${esc(p&&p.qty)}</bdi>`+(v>0?` (${_bdiRuns(_wsSar(v))})`:'');
+  }).join(' · ');
+  return u?`<div class="ws-line"><span>${t('wsPartsUsed')}</span>${u}</div>`:'';
+}
 function _wsRow(j){
   const W=_ws(),id=j.id,col=WS_STAGE_COL[j.status]||'var(--muted)';
   const kv=(k,v)=>v?`<div class="ca-kv"><span>${k}</span><b>${v}</b></div>`:'';
@@ -87595,7 +87629,7 @@ function _wsRow(j){
     cancelled:B('ws-reopen','wsReopenBtn',['_wsReopen',id]),
   }[j.status]||'';
   const open=!!W.hist[j.id];
-  const paid=_wsPaidOf(j),used=(Array.isArray(j.parts_used)?j.parts_used:[]).map(p=>`${esc(p&&p.name||'')} ×${esc(p&&p.qty)}`).join(' · ');
+  const paid=_wsPaidOf(j);
   const can=_editOk('workshop'),more=can&&j.status!=='cancelled'?((!paid||paid.due>0)&&Number(j.price_final??j.price_quoted)>0?B('ws-pay','wsPayBtn',['_wsPayOpen',id],j.status==='ready'||j.status==='completed'):'')+(W.noX?'':B('ws-mech','wsMechBtn',['_wsMechOpen',id])+B('ws-partadd','wsAddPartBtn',['_wsPartOpen',id])):'';
   return`<div class="ca-row ws-row" data-ws-id="${esc(j.id)}" data-status="${esc(j.status)}">
     <div class="ca-head">
@@ -87616,7 +87650,7 @@ function _wsRow(j){
       ${acct?kv(t('wsLblAccount'),`<button type="button" class="ca-link" data-on-click="${_on("showEditCustomerModal",acct.id)}">${esc(acct.name||acct.email||acct.id)}</button>`):''}
     </div>
     ${line(t('wsLblParts'),parts)}
-    ${line(t('wsPartsUsed'),used)}
+    ${_wsUsedLine(j)}
     ${j.lane==='pickup'?line(t('wsLblAddress'),esc(j.pickup_address||'')):''}
     ${line(t('wsLblNotes'),esc(j.notes||''))}
     ${line(t('wsLblStaffNotes'),esc(j.staff_notes||''),'ws-staff-note')}
@@ -87862,7 +87896,7 @@ function _wsReady(id){
   const v=j.price_final!=null?j.price_final:''; // never the estimate: the visitor's page sent it, and left as shown it became the price paid (sql07-2)
   S._wsDlgBase={k:'ready',id:j.id,price:String(v)}; // the price shown, to tell a typed one from the job's own
   _wsDlg(t('wsReadyTitle').replace('{0}',_wsRef(j)),esc(t('wsReadyBody')),
-    `<div class="form-group"><label for="ws-p">${t('wsLblPrice')}</label><input type="number" id="ws-p" inputmode="decimal" min="0" max="100000" step="0.01" value="${esc(v)}"></div>`,
+    `${_wsUsedLine(j)}<div class="form-group"><label for="ws-p">${t('wsLblPrice')}</label><input type="number" id="ws-p" inputmode="decimal" min="0" max="100000" step="0.01" value="${esc(v)}"></div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary ws-dlg-save" data-on-click="${_on("_wsReadySave",j.id)}">${t('wsReadySave')}</button>`);
 }
 async function _wsReadySave(id){
@@ -87978,7 +88012,7 @@ function _wsPayOpen(id){
   const v=p?p.due:j.price_final!=null?j.price_final:'';
   const sid=_wsTillSession(),s=sid&&_sessDisp(sid);
   _wsDlg(t('wsPayTitle').replace('{0}',_wsRef(j)),`<bdi>${esc(j.name)}</bdi> · ${esc(j.service_label||j.service)}<br>${esc(s?t('wsPayTill').replace('{0}',shortDate(s.session_date||s.id)):t('wsPayNoRide'))}`,
-    `<div class="form-row ws-dlg-row">
+    `${v===''?_wsUsedLine(j):''}<div class="form-row ws-dlg-row">
       <div class="form-group"><label for="ws-pa">${t(p?'payAmount':'wsLblPrice')}</label><input type="number" id="ws-pa" inputmode="decimal" min="0" max="100000" step="0.01" value="${esc(v)}"></div>
       <div class="form-group"><label for="ws-pm">${t('wsPayHow')}</label><select id="ws-pm"><option value="cash">${t('cashCash')}</option><option value="card">${t('cashCard')}</option></select></div>
     </div>`,
@@ -92802,7 +92836,7 @@ function _outboxEnqueueMany(ops){
     // amt: a void's or refund's money, so the approval asked again later is a manager's when it is over the limit (_outboxApprove)
     o.push({oid:nid,kind:x.kind,id:x.id,data:x.data||null,...(x.rows?{rows:x.rows}:{}),...(x.amt!=null?{amt:x.amt}:{})});
   });
-  const ok=_outboxSave(o);if(ok)moved.forEach(m=>_unsentMoved(m[0],m[1]));_outboxFlush();return ok;
+  const ok=_outboxSave(o);if(ok){moved.forEach(m=>_unsentMoved(m[0],m[1]));_unsentJoin(o);}_outboxFlush();return ok;
 }
 let _outboxBusy=false;
 // Two tabs of the desk share one outbox (localStorage): each flush runs under the 'mm-outbox' Web
@@ -93397,7 +93431,7 @@ async function _ctBook(cart,o){
   // The locker lines name their rentals (2026-11-10): told to the database once the receipt is booked, so a refund or a change
   // of the locker finds what was paid for it (staff_locker_paid). Every line, however it is marked: one rung up as Pending, On
   // the house or MM Team is rung up too, and left out it was asked for again as its key was given. Only a paid one counts as money.
-  return{rid,rows,cust,n:cart.length,lk:cart.map((l,i)=>l&&l.lk&&rows[i]?{r:l.lk,l:rows[i].id,...(l.lkx?{x:1}:{})}:null).filter(Boolean)};
+  return{rid,rows,cust,n:cart.length,lk:cart.map((l,i)=>l&&l.lk&&rows[i]?{r:l.lk,l:rows[i].id,p:rows[i].pay,...(l.lkx?{x:1}:{})}:null).filter(Boolean)};
 }
 // After a receipt is booked: the stock of its items, its line in the log, its locker lines named to their rentals.
 async function _ctBooked(b){
@@ -106546,8 +106580,9 @@ function _bikeHereInstead(code,kind){try{sessionStorage.setItem('cq_bike_here','
   try{const _st=_navState();history.replaceState(_st,'',_navUrl(_st));}catch(e){} // the address names where the app opened
   if(new URLSearchParams(location.search).has('privacy'))try{showPrivacyNotice();}catch(e){} // the link people are sent
   // The page only an applicant's link opens is a part of its own (RIDER_PARTS, appfix): the state is set at once, so no
-  // other pop-up opens while the part comes down, and a part that did not come (its stand-in says so) leaves nothing held.
-  if(_afxTok&&!_isStaffUrl){const own=S._afx={tok:_afxTok};try{Promise.resolve(_afxOpen(_afxTok)).then(()=>{if(S._afx===own)S._afx=null;});}catch(e){S._afx=null;}}
+  // other pop-up opens while the part comes down. A part that did not come (its stand-in says so) leaves nothing held: what
+  // waited behind it (a waiver, a ride's rating) is asked for then, as when the page itself closes (renderAppFix).
+  if(_afxTok&&!_isStaffUrl){const own=S._afx={tok:_afxTok};try{Promise.resolve(_afxOpen(_afxTok)).finally(()=>{if(S._afx===own){S._afx=null;_fixOpenSync();_forceRatingPrompt();}});}catch(e){S._afx=null;}}
   if(_wlcTok&&!_isStaffUrl)try{_wlcOpen(_wlcTok);}catch(e){}
   if(_lapScan&&!_isStaffUrl)try{_lapLoad();}catch(e){}
   if(!_isStaffUrl&&target!=='staff'&&target!=='pin')_bdfx(); // the birthday week's confetti, each time the app opens
@@ -106671,7 +106706,7 @@ function _wlLightMerge(held,fresh,cut){
 // either read failed (the poll then does not call the screen fresh).
 async function _loadDataLightInner(){
   if(!sb)return false;
-  const _t0=Date.now();
+  const _t0=Date.now(),_tk=SECURE_AUTH&&!S._staffAuthed&&(S.loggedIn||getSession()||{}).session_token; // the token a rider's reads leave with
   let q,ses,cs,bk,wl;
   // After every write the desk re-syncs. Once the full 12-month window has streamed in, a staff
   // device asks queue_entries for the live nights only (see _qSlice) and the whole window every
@@ -106706,6 +106741,9 @@ async function _loadDataLightInner(){
   if(ses)S._sessErr=!!ses.error;
   if(q)S._qErr=!!q.error;
   if(_down)return false;
+  // Answered for a token this device has replaced: an empty list, not the rider's. What is in hand stays, and it is asked again
+  // (while Log out of all devices is on its way there is no new token yet: _accOutAll asks once it has it).
+  if(_tk&&_sessNewer(_tk)){if(!S._soaBusy)_sessReread();return false;}
   if(q&&!q.error){
     _qColsLearn(q.data);
     const _prevPII={};

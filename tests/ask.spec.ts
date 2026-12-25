@@ -729,7 +729,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await page.evaluate(`_ask().cur.d.qs[1].reveal=true`); // its answer shown meanwhile: opening again hides it (full review 2026-12-22, sql07-4)
     await card(1).locator('.web-toggle').check();
     await expect.poll(() => sent.length).toBe(2);
-    await expect.poll(() => page.evaluate(`_ask().cur.d.qs[1].reveal`)).toBe(false);
+    await expect.poll(() => page.evaluate(`!!_ask().cur.d.qs[1].reveal`)).toBe(false); // the page may have been read again by now, without the key
     expect(sent[1].body).toEqual({ p_page: 1, p_action: 'open', p_question: 12 });
     // a question answered keeps its kind
     await card(0).locator('.ask-q-ed').click();

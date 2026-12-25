@@ -190,6 +190,96 @@ test.describe('@customer:account log out of all devices', () => {
     await expect.poll(() => page.evaluate(`getSession()`)).toBeNull();
   });
 
+  // my_bookings answers an old token with an empty list, not an error, and My Bookings then said "Nothing booked yet."
+  // until something else read again (full review 2026-12-25).
+  test.describe('My Bookings', () => {
+    const NIGHT = '2099-03-01';
+    const night = { id: NIGHT, session_date: NIGHT, day: 'Sunday', status: 'open', capacity: 12, created_at: 1, bike_slots: '{"_time":"21:00 - 23:00","_total":12}' };
+    const mine = { id: 'b1', session_id: NIGHT, session_day: 'Sunday', session_date: NIGHT, queue_num: 1, name: 'Spec Rider', phone: '0500000001', customer_id: 'c1', type_preference: 'Road', height: 175, status: 'waiting', paid: false, price: 75, registered_at: '2099-01-01T10:00:00Z' };
+    const w = { good: '', asked: [] as string[], hold: null as Promise<void> | null }; // the token the database holds, and those my_bookings came with
+    const bookings = async (page: Page, routes?: () => Promise<unknown>) => {
+      w.good = 'tok-spec'; w.asked = []; w.hold = null;
+      await account(page, { sessions: [night], 'rpc:list_sessions': [night] }, {}, async () => {
+        await page.addInitScript(() => localStorage.setItem('cq_secure_auth', '1')); // as on the live site: the rider's own rows come from my_bookings
+        await page.route(/\/rpc\/my_bookings/, async (r) => {
+          const tok = (r.request().postDataJSON() as { p_token: string }).p_token;
+          w.asked.push(tok);
+          if (w.hold) await w.hold;
+          return r.fulfill(ok(tok === w.good ? [mine] : []));
+        });
+        if (routes) await routes();
+      });
+      await expect.poll(() => rows(page)).toBe(1);
+    };
+    const rows = (page: Page) => page.evaluate(`(S.queue||[]).filter(e=>e.customerId==='c1').length`);
+    const tickets = (page: Page) => page.locator('#tab-myrides .ticket-card');
+
+    test('Log out of all devices: the tickets stay while it is on its way, and are read again with the new token', async ({ page }) => {
+      let done: () => void = () => {};
+      const answer = new Promise<void>((go) => { done = go; });
+      await bookings(page, async () => {
+        await page.route(/\/rpc\/customer_handoff_create/, (r) => r.fulfill(ok(CODE)));
+        await page.route(/\/rpc\/customer_sign_out_all/, async (r) => { w.good = NEW; await answer; return r.fulfill(ok({ ok: true, session_token: NEW })); });
+      });
+      await ask(page);
+      await expect.poll(() => w.good).toBe(NEW);
+      await page.evaluate(`loadDataLight()`); // a live update meanwhile: the old token no longer finds the rider's rows
+      await page.evaluate(`setCustTab('myrides')`);
+      await expect(tickets(page)).toHaveCount(1);
+      expect(w.asked).not.toContain(NEW);
+      done();
+      await expect.poll(() => w.asked).toContain(NEW);
+      expect(await rows(page)).toBe(1);
+      await expect(tickets(page)).toHaveCount(1);
+    });
+
+    const TOK = 'e'.repeat(48);
+    // The new token is in this device's storage, as another tab of the app leaves it there.
+    const store = `localStorage.setItem('cq_session',JSON.stringify({...getSession(),session_token:'${TOK}'}))`;
+    // The first three hand this page a new token after a read with the old one came back empty.
+    const empty = async (page: Page) => { w.good = TOK; await page.evaluate(`loadDataLight()`); await expect.poll(() => rows(page)).toBe(0); await page.evaluate(`renderMyRides()`); };
+    const ways: [string, RegExp | null, (page: Page) => Promise<unknown>][] = [
+      ['a changed password', /\/rpc\/customer_change_password/, async (page) => { await page.evaluate(`_accPwdOpen()`); await page.fill('#ap-cur', 'Oldpass1'); await page.fill('#ap-new', 'Newpass12'); await page.locator('#ap-save').click(); }],
+      ['a password that had to be changed', /\/rpc\/customer_set_own_password/, async (page) => { await page.evaluate(`_pwdMustShow()`); await page.fill('#pm-new', 'Newpass12'); await page.locator('#pm-save').click(); }],
+      ['a new token from another tab', null, async (page) => { await empty(page); await page.evaluate(store); await page.evaluate(`window.dispatchEvent(new StorageEvent('storage',{key:'cq_session',newValue:localStorage.getItem('cq_session')}))`); }],
+      ['a read still out when another tab changed it', null, async (page) => {
+        let go: () => void = () => {};
+        w.hold = new Promise<void>((k) => { go = k; });
+        const n = w.asked.length;
+        await page.evaluate(`void loadDataLight()`);
+        await expect.poll(() => w.asked.length).toBe(n + 1);
+        w.good = TOK; await page.evaluate(store); w.hold = null; go();
+      }],
+    ];
+    for (const [name, rpc, change] of ways) {
+      test(`${name}: the tickets are there`, async ({ page }) => {
+        await bookings(page, async () => { if (rpc) await page.route(rpc, async (r) => { await empty(page); return r.fulfill(ok(TOK)); }); });
+        await page.evaluate(`setCustTab('myrides')`);
+        await expect(tickets(page)).toHaveCount(1);
+        await change(page);
+        await expect.poll(() => w.asked.at(-1)).toBe(TOK); // read again with the new one
+        await expect(tickets(page)).toHaveCount(1);
+      });
+    }
+  });
+
+  // The label could neither wrap nor shrink, so in Spanish and French the word was given no room on a phone.
+  for (const [lang, word] of [['es', 'Hecho'], ['fr', 'Terminé']] as const) {
+    test(`the row says Done whole on a small phone (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await account(page, {}, {}, async () => {
+        await page.addInitScript((l) => localStorage.setItem('cq_lang', l), lang);
+        await page.route(/\/rpc\/customer_handoff_create/, (r) => r.fulfill(ok(CODE)));
+        await page.route(/\/rpc\/customer_sign_out_all/, (r) => r.fulfill(ok({ ok: true, session_token: NEW })));
+      });
+      await page.locator('#acc-outall-btn').click();
+      await page.locator('#confirm-modal .confirm-box .btn-red').click();
+      await expect(page.locator('#acc-v-outall')).toHaveText(word);
+      const cut = await page.locator('#acc-outall-btn').evaluate((el) => [...el.querySelectorAll('.acc-row-t,.acc-row-v')].map((x) => x.clientWidth > 0 && x.scrollWidth <= x.clientWidth));
+      expect(cut).toEqual([true, true]);
+    });
+  }
+
   test('a database without it: the row goes, the sign-in stays', async ({ page }) => {
     await account(page, { 'rpc:customer_sign_out_all': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.customer_sign_out_all' } } });
     await ask(page);

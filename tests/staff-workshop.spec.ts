@@ -188,6 +188,30 @@ test('Ready left empty saves no price, never the visitor\'s estimate (full revie
   expect(writes[0].body).toEqual({ status: 'ready', price_final: null, updated_by: 'Spec Staff' });
 });
 
+// A part on a job with only the visitor's estimate writes no price, so what it costs is said where the price is read and
+// typed: the box opened empty, the card named the part alone, and it went out for nothing (full review 2026-12-25).
+test('parts from stock show what they cost: on the card, in Ready and in Take payment while there is no price', async ({ page }) => {
+  const parts_used = [{ id: 'chain', name: 'Chain', qty: 1, price: 120 }, { id: 'pads', name: 'Brake pads', qty: 2, price: 60 }, { id: 'bolt', name: 'Bolt', qty: 1, price: 0 }];
+  await open(page, { workshop_jobs: [job({ status: 'in_workshop', parts_used }), job({ id: 43, status: 'in_workshop', price_final: 649, parts_used })] });
+  await panel(page).locator('[data-ws-filter="shop"]').click();
+  const said = 'Parts from stockChain ×1 (SAR 120) · Brake pads ×2 (SAR 120) · Bolt ×1';
+  await expect(card(page, 42).locator('.ws-line', { hasText: 'Parts from stock' })).toHaveText(said);
+  await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
+  const line = dialog(page).locator('.ws-line');
+  await expect(line).toHaveText(said);
+  await expect(dialog(page).locator('#ws-p')).toHaveValue(''); // the estimate is still no price
+  const [above, box] = [await line.boundingBox(), await dialog(page).locator('label[for="ws-p"]').boundingBox()];
+  expect(above!.y + above!.height).toBeLessThan(box!.y); // read before the price is typed
+  await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+  await card(page, 42).getByRole('button', { name: 'Take payment' }).click();
+  await expect(dialog(page).locator('#ws-pa')).toHaveValue('');
+  await expect(line).toHaveText(said);
+  await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+  await card(page, 43).getByRole('button', { name: 'Take payment' }).click(); // a price is set: it is what is taken
+  await expect(dialog(page).locator('#ws-pa')).toHaveValue('649');
+  await expect(line).toHaveCount(0);
+});
+
 test('Front desk cannot delete a request', async ({ page }) => {
   await open(page);
   await page.evaluate(`S.staffRole='frontdesk';renderStaffTabs();setStaffTab('workshop')`);
