@@ -301,11 +301,18 @@ grant select, insert, update, delete on all tables in schema public
 grant usage, select on all sequences in schema public
   to anon, authenticated, service_role;
 
+-- What is made later is closed until its own file grants it (2026-12-26): a new table is not readable, and a new function not
+-- callable, by anon or authenticated by default. The database's own server role keeps its access.
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges revoke execute on functions from public;
+alter default privileges in schema public revoke execute on functions from anon, authenticated;
 alter default privileges in schema public
-  grant select, insert, update, delete on tables to anon, authenticated, service_role;
-
+  grant select, insert, update, delete on tables to service_role;
 alter default privileges in schema public
-  grant usage, select on sequences to anon, authenticated, service_role;
+  grant usage, select on sequences to service_role;
+alter default privileges in schema public
+  grant execute on functions to service_role;
 
 
 -- ── F. CLEANUP: remove the probe object left by the migration checker ───────

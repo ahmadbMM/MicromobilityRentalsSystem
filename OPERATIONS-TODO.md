@@ -89,9 +89,23 @@ broken deploy, a red night and an outage are posted there. Without it they show 
 - Advisors: set the repository secret `STAGING_DB_URL` (the staging project's Session pooler address with a login of its own,
   see 6b's SQL without `bypassrls`), and `database.yml` runs them after every migration push and each Sunday. Until then, the
   dashboard's Advisors page by hand.
-- Rotate the anon key if it ever leaks in a paste/screenshot; it's public by design
-  but rotation invalidates scrapers' cached copies.
-- Auth → enable leaked-password protection; consider MFA for staff accounts.
+- The anon key is public: it is on every page, so seeing it in a paste or a screenshot is no leak and it is not rotated for that.
+  Rotating the old kind changes the project's JWT secret: every staff session, the server key and every page break at once.
+  The change to the new kind is 6a, below. A leaked SERVICE key is another matter: SECURITY-RUNBOOK.md, "If personal data leaks".
+- Auth → enable leaked-password protection. The staff second step: Settings, then Settings > Business > Staff sign-ins.
+
+## 6a. From the legacy keys to publishable keys (an hour, once; before Supabase ends the legacy ones)
+The app, its Functions, the TV page and the uptime check take either kind. Both work side by side, so nothing breaks between steps.
+1. Supabase > the project > Settings > API Keys > "Create new API keys". Copy the publishable key (`sb_publishable_...`) and
+   make a secret key (`sb_secret_...`) named `cloudflare`. Do staging first, then production.
+2. The website, the portals and the forms send the old key as a token in places: they must be ready first (their own list).
+3. Here: put the publishable key in `SUPABASE_KEY` in `app.src.html`, `npm run build:html`, push. Cloudflare Pages > Settings >
+   Variables and Secrets: `SUPABASE_ANON_KEY` = the publishable key, `SUPABASE_SERVICE_KEY` = the secret key; deploy again.
+   GitHub > Settings > Variables > Actions: `STAGING_SUPABASE_ANON_KEY` = staging's publishable key.
+4. SQL editor, each database: `update photo_trash_keys set key = '<that project's publishable key>' where ref = '<project ref>';`
+5. Wait until Supabase > API Keys shows no use of the legacy keys for a week (open tabs and installed apps keep the old page a while;
+   Wallet passes and calendar links go through the Functions and need nothing).
+6. The same page: "Disable legacy API keys". If something stops, turn them on again there; nothing is lost.
 
 ## 6b. Backups of the production database (30 min, once)
 Built and off: `.github/workflows/backup.yml` makes one encrypted copy a night once these are set. The copies are personal data:

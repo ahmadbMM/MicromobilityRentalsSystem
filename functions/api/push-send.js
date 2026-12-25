@@ -18,6 +18,8 @@
 // against the staff table before anything is sent. Otherwise anyone could push arbitrary
 // text to every rider who ever enabled notifications.
 
+// A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
+const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 // A staff account may send this many notifications in this many minutes (counted in staff_actions).
 const PUSH_LIMIT = 30;
 // The rider app's address: every tap leads there, whichever host made the call. It was the caller's own, so a push sent
@@ -86,7 +88,7 @@ export async function onRequestPost(context) {
     const since = new Date(Date.now() - PUSH_WINDOW_MIN * 60000).toISOString();
     const countRes = await fetchT(
       `${SUPA}/rest/v1/staff_actions?user_id=eq.${uid}&action=like.${encodeURIComponent('push:*')}&at_server=gte.${encodeURIComponent(since)}&select=id`,
-      { method: 'HEAD', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, Prefer: 'count=exact' } },
+      { method: 'HEAD', headers: { apikey: SERVICE, ...keyAuth(SERVICE), Prefer: 'count=exact' } },
     );
     const range = countRes.ok ? countRes.headers.get('content-range') || '' : '';
     return Number((range.split('/')[1]) || 'NaN');
@@ -108,7 +110,7 @@ export async function onRequestPost(context) {
   // A store order's notification is not about rides: the order's own switch above decides it.
   const prefsRes = await fetchT(
     `${SUPA}/rest/v1/push_prefs?customer_id=eq.${encodeURIComponent(customerId)}&select=rides`,
-    { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } },
+    { headers: { apikey: SERVICE, ...keyAuth(SERVICE) } },
   );
   if (!prefsRes.ok) return json({ ok: false, error: 'lookup failed' }, 502);
   const prefs = await prefsRes.json().catch(() => null);
@@ -117,7 +119,7 @@ export async function onRequestPost(context) {
   // A browser that failed three times is skipped, as the gate skips it.
   const subsRes = await fetchT(
     `${SUPA}/rest/v1/push_subscriptions?customer_id=eq.${encodeURIComponent(customerId)}&fail_count=lt.3&select=*`,
-    { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } },
+    { headers: { apikey: SERVICE, ...keyAuth(SERVICE) } },
   );
   if (!subsRes.ok) return json({ ok: false, error: 'lookup failed' }, 502);
   const subs = await subsRes.json();
@@ -127,7 +129,7 @@ export async function onRequestPost(context) {
   // The record first: a send that is not on record is not sent.
   const logRes = await fetchT(`${SUPA}/rest/v1/staff_actions?select=id`, {
     method: 'POST',
-    headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    headers: { apikey: SERVICE, ...keyAuth(SERVICE), 'Content-Type': 'application/json', Prefer: 'return=representation' },
     body: JSON.stringify({
       at: new Date().toISOString(), user_id: uid, view: 'push',
       action: `push: ${String(title).slice(0, 120)} -> ${String(customerId).slice(0, 64)}`.slice(0, 300),
@@ -141,7 +143,7 @@ export async function onRequestPost(context) {
   if (!Number.isFinite(usedNow) || usedNow > PUSH_LIMIT) {
     const mine = await logRes.json().catch(() => null);
     const id = Array.isArray(mine) && mine[0] && mine[0].id != null ? mine[0].id : null;
-    if (id != null) await fetchT(`${SUPA}/rest/v1/staff_actions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } }).catch(() => {}); // fire-and-forget: a row left behind only counts against this account
+    if (id != null) await fetchT(`${SUPA}/rest/v1/staff_actions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { apikey: SERVICE, ...keyAuth(SERVICE) } }).catch(() => {}); // fire-and-forget: a row left behind only counts against this account
     return Number.isFinite(usedNow) ? json({ ok: false, error: 'rate limited', limit: PUSH_LIMIT, minutes: PUSH_WINDOW_MIN }, 429) : json({ ok: false, error: 'rate check failed' }, 503);
   }
   const payload = payloadFor({ title, body: message, url, tag, lang }, origin);
@@ -155,7 +157,7 @@ export async function onRequestPost(context) {
   if (dead.length) {
     await Promise.all(dead.map((ep) => fetchT(
       `${SUPA}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(ep)}`,
-      { method: 'DELETE', headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } },
+      { method: 'DELETE', headers: { apikey: SERVICE, ...keyAuth(SERVICE) } },
     ).catch(() => {})));
   }
   // Each browser's outcome, within what is left of the 50 subrequests (the calls above, a send and at most a removal each).
@@ -179,7 +181,7 @@ const DRAIN_SUBREQ_MAX = 48;
 const STALE_MS = 3 * 864e5;
 async function drain(request, env, PUB, PRIV, SERVICE) {
   const SUPA = env.SUPABASE_URL || 'https://qpffkzmsfyilicwcsszz.supabase.co';
-  const H = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` };
+  const H = { apikey: SERVICE, ...keyAuth(SERVICE) };
   let sub = 0; // the subrequests this call has made (DRAIN_SUBREQ_MAX)
   const call = (url, init) => { sub++; return fetchT(url, init); };
   const listRes = await call(`${SUPA}/rest/v1/push_outbox?sent_at=is.null&order=id.asc&limit=${DRAIN_MAX}&select=*`, { headers: H });
@@ -246,7 +248,7 @@ function transientFail(r) { return !r.ok && !r.gone && (r.status === 429 || r.st
 // other than gone, a bad endpoint) counts one more, written only over the count that was read, so two sends at once
 // count once. A busy push service counts nothing; a gone browser is removed instead. The service key, as every write here.
 function subResultWrites(supa, service, customerId, subs, results) {
-  const H = { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+  const H = { apikey: service, ...keyAuth(service), 'Content-Type': 'application/json', Prefer: 'return=minimal' };
   const out = [];
   results.forEach((r, i) => {
     const s = subs[i];
@@ -273,7 +275,7 @@ function sameText(a, b) {
 
 // Did this customer ask for this order's status (the order named by its number and its track key)? null: not known.
 async function storeAsked(supa, service, customerId, no, key) {
-  const h = { headers: { apikey: service, Authorization: `Bearer ${service}` } };
+  const h = { headers: { apikey: service, ...keyAuth(service) } };
   try {
     const o = await fetchT(`${supa}/rest/v1/store_orders?no=eq.${encodeURIComponent(no)}&track_key=eq.${encodeURIComponent(key)}&select=id`, h);
     if (!o.ok) return null;

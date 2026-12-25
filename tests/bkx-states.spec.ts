@@ -197,12 +197,12 @@ test.describe('@staff:bookings bkx states', () => {
     await bookings(page);
     const num = page.locator('#q-results tr[data-id="p1"] .queue-num-cell').first();
     await expect(num).toContainText('#4');
-    expect(await num.evaluate((e) => getComputedStyle(e).direction)).toBe('ltr');
+    await expect(num).toHaveCSS('direction', 'ltr');
     await shot(page, 'd-ar-roster');
     await page.evaluate(`showCheckinModal('p1')`);
     const step = page.locator('#checkin-modal .bkm-stepof');
     await expect(step).toBeVisible();
-    expect(await step.evaluate((e) => getComputedStyle(e).whiteSpace)).toBe('nowrap'); // its dot never stays behind on the line above
+    await expect(step).toHaveCSS('white-space', 'nowrap'); // its dot never stays behind on the line above
     await page.evaluate(`closeCheckinModal()`);
     await tick(page, 'w1');
     await shot(page, 'd-ar-sel');

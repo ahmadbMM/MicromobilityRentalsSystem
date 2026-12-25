@@ -21,6 +21,8 @@
 // answered, so an answer cached while the save was on its way has run out before the hold does, and a rider never reads
 // an answer older than their own booking.
 const TABLES = { bikes: 8, inventory: 8, queue_public: 8, ride_prices: 60, site_content: 60 };
+// A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
+const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 const RPCS = {
   merch_public: 60, survey_public: 60, saturday_link_only: 30, xp_kind_ratings: 60, public_rider_score: 60,
   badge_weeks: 60, badge_catalog: 60,
@@ -58,7 +60,7 @@ export async function onRequestGet(context) {
   let r;
   try {
     const headers = {
-      apikey: ANON, Authorization: `Bearer ${ANON}`,
+      apikey: ANON, ...keyAuth(ANON),
       Accept: one ? 'application/vnd.pgrst.object+json' : 'application/json',
     };
     r = isRpc

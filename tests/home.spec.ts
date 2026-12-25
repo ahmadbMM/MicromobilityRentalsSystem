@@ -144,3 +144,23 @@ test.describe('@customer:home Open Sports Day bookings', () => {
     await expect(page.locator('#tab-myrides .mr-up .mr-up-fit')).toHaveText(/^Hybrid · 162 cm · Size \w+$/);
   });
 });
+
+test.describe('@customer:nav the sections in the top bar', () => {
+  test('a wide screen has them inside the top bar, on one line with the logo and the account, in both directions', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone has the bottom bar');
+    await rider(page, { 'rpc:community_member': true });
+    for (const l of ['en', 'ar']) {
+      await page.evaluate(`setLang('${l}')`);
+      for (const width of [768, 1100, 1440]) {
+        await page.setViewportSize({ width, height: 700 });
+        const r = await page.evaluate(() => {
+          const box = (q: string) => (document.querySelector(q) as HTMLElement).getBoundingClientRect();
+          const bar = box('#topbar'), nav = box('#customer-tab-nav');
+          const sides = [box('#topbar .topbar-logo'), box('#topbar .chrome-tb-end')].sort((a, b) => a.left - b.left);
+          return { inside: nav.height > 0 && nav.top >= bar.top && nav.bottom <= bar.bottom, apart: sides[0].right <= nav.left && nav.right <= sides[1].left, over: document.documentElement.scrollWidth - innerWidth };
+        });
+        expect(r, `${l} at ${width}`).toEqual({ inside: true, apart: true, over: 0 });
+      }
+    }
+  });
+});

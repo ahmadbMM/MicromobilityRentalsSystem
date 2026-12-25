@@ -6073,13 +6073,13 @@ body.view-staff .am-hist.on,body.view-staff .am-cw-btn.on{color:var(--sf-green-i
 .ah-empty{font-size:var(--sf-fs-sm);color:var(--muted);padding:12px;border:1px dashed var(--border);border-radius:var(--sf-r-ctl,var(--sf-r-ctl));text-align:center;}
 /* 2026-10-09 (M21): the customer's own activity in their profile */
 /* the People timeline (#n6q-tl in the account window) paints the same rows and day headings */
-:is(#ah-act,#n6q-tl) .lg-row{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);}
-:is(#ah-act,#n6q-tl) .lg-time{color:var(--muted);font-size:var(--sf-fs-xs);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;margin-top:2px;}
-:is(#ah-act,#n6q-tl) .ca-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+:is(#ah-act,#ah-seen,#n6q-tl) .lg-row{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);}
+:is(#ah-act,#ah-seen,#n6q-tl) .lg-time{color:var(--muted);font-size:var(--sf-fs-xs);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;margin-top:2px;}
+:is(#ah-act,#ah-seen,#n6q-tl) .ca-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 :is(#ah-act,#n6q-tl) .ca-lbl{font-size:var(--sf-fs-sm);}
 :is(#ah-act,#n6q-tl) .ca-det{font-size:var(--sf-fs-xs);color:var(--muted);overflow-wrap:anywhere;}
 #n6q-tl .lg-day{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);margin:16px 0 6px;}
-#ah-act .ca-src{font-size:var(--sf-fs-xs);color:var(--muted);white-space:nowrap;flex-shrink:0;margin-top:3px;}
+:is(#ah-act,#ah-seen) .ca-src{font-size:var(--sf-fs-xs);color:var(--muted);white-space:nowrap;flex-shrink:0;margin-top:3px;}
 #ah-act .ah-act-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
 #ah-act .btn-sm{min-height:44px;}
 .ah-bk{border:1px solid var(--border);border-inline-start:3px solid var(--ev,var(--border));border-radius:var(--sf-r-ctl,var(--sf-r-ctl));padding:10px 12px;margin-bottom:8px;}
@@ -8683,12 +8683,18 @@ html[dir="rtl"] #tab-team .pt-tile span{letter-spacing:0;}
 #team-mgr-modal .tm-p16{padding:16px;}
 #team-mgr-modal .tm-addrow{width:100%;margin-top:10px;}
 #team-mgr-modal .tm-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-in8{width:100%;margin-bottom:8px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-in10{width:100%;margin-bottom:10px;}
+#mfa-modal .pin-box{margin:auto;}
+.mfa-qr{display:block;width:180px;height:180px;margin:0 auto 10px;padding:8px;background:#fff;border-radius:var(--r-tag,7px);box-sizing:border-box;}
+.mfa-key{font-size:var(--fs-12,12px);color:var(--muted);margin-bottom:12px;}
+.mfa-key bdi{display:block;color:var(--text);font-weight:600;overflow-wrap:anywhere;user-select:all;}
+.acs-rule{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;}
+.am-deldue.is-late{color:var(--red);}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in8{width:100%;margin-bottom:8px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in10{width:100%;margin-bottom:10px;}
 #pin-box .pw-wrap #staff-auth-pwd{width:100%;margin:0;}
-:is(#pin-modal,#staff-pwd-modal) .pin-err{color:var(--red);font-size:var(--fs-12,12px);font-weight:700;min-height:16px;margin-bottom:6px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-w100{width:100%;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-err{color:var(--red);font-size:var(--fs-12,12px);font-weight:700;min-height:16px;margin-bottom:6px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-w100{width:100%;}
 #op-gate-modal .opg-z290{z-index:var(--z-gate);}
 #op-gate-modal .opg-z290.opg-ztop{z-index:var(--z-gate-top);} /* an approval keypad: above the money dialogs (400), row sheets (9001) and the 9500/9600 inline overlays (cancel session) that ask for it, under the toasts (9700); at 9050 the cancel dialog's keypad opened under it (bug hunt 2026-11-18) */
 #op-gate-modal .opg-w380{max-width:380px;}
@@ -10810,10 +10816,27 @@ body:not(.view-staff) .pv-t td:not(:first-child)::before{font-size:var(--fs-12);
 body:not(.view-staff) .addon-check{border-color:var(--line-3);}
 /* the wide screen's section strip: a soft segmented control, not flat tabs on a hairline */
 @media(min-width:768px){
-  body:not(.view-staff) #customer-tab-nav{width:fit-content;max-width:calc(100% - 32px);margin:14px auto 0;padding:4px;gap:2px;border:0;border-radius:var(--r-pill);background:var(--card-3);overflow:visible;}
+  body:not(.view-staff) #customer-tab-nav{width:fit-content;margin:0;padding:4px;gap:2px;border:0;border-radius:var(--r-pill);background:var(--card-3);overflow:visible;}
   body:not(.view-staff) #customer-tab-nav .tab-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:var(--r-pill);color:var(--ink-2);font-size:var(--fs-15);font-weight:500;}
   body:not(.view-staff) #customer-tab-nav .tab-btn:hover{color:var(--ink);}
   body:not(.view-staff) #customer-tab-nav .tab-btn.active{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--pl-1);}
+}
+/* The sections sit in the top bar itself (the user, 2026-12-25), centred between the logo and the account while both sides
+   leave room, closer to the logo when they do not. The bar gives way in steps: the email, then the name, then the ticket
+   icon (Bookings is beside it) and the space round each word. */
+@media(min-width:768px){
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);}
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar .topbar-logo{justify-self:start;}
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar .chrome-tb-end{justify-self:end;}
+  body:not(.view-staff) #topbar :is(.cust-topbar-name,.cust-topbar-email){display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
+@media(min-width:768px) and (max-width:1279px){
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar .cust-topbar-email{display:none;}
+}
+@media(min-width:768px) and (max-width:1099px){
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar :is(.chrome-av-txt,.chrome-rides){display:none;}
+  body:not(.view-staff):is(.view-customer,.view-picker) #topbar{padding-inline:16px;}
+  body:not(.view-staff) #customer-tab-nav .tab-btn{padding:0 12px;}
 }
 /* ── The review's add-ons fold behind their title row and the waiver's words open from theirs (2026-11-09) ── */
 body:not(.view-staff) #tab-register .cu-fold-h{margin-bottom:0;}
@@ -12974,6 +12997,9 @@ body.view-staff #am-cust-rows .am-av-none{display:flex;align-items:center;justif
   #tab-community .ca-tb-row,#tab-customers .ca-tb-row{grid-template-columns:minmax(0,1fr);}
   #tab-community :is(.sv-bar,.ca-tb-row)>label select,#tab-customers :is(.sv-bar,.ca-tb-row)>label select{margin:0;box-sizing:border-box;}
   #tab-community .sv-bar,#tab-customers .sv-bar{margin:10px 0 14px;}
+  /* Accounts: search and Filters share the first line, the saved views the next (search stood alone beside an empty cell) */
+  :is(#tab-community,#tab-customers) .cmy-am-frow>.sv-bar{order:1;}
+  :is(#tab-community,#tab-customers) .cmy-am-frow>.sv-bar>.sv-save:last-child{grid-column:1/-1;}
   /* Merge two accounts: the boxes and the button the card's width */
   #tab-community .mg-pick input,#tab-customers .mg-pick input{width:100%!important;max-width:none;box-sizing:border-box;}
   #tab-community .mg-manual+button,#tab-customers .mg-manual+button{width:100%;justify-content:center;}
@@ -15285,6 +15311,14 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .lr-mk::after{content:"";p
 /* item 16: one row in sight, Call, WhatsApp, Edit and More */
 #cust-modal .n6p-bar{flex-wrap:nowrap;}
 @media (max-width:600px){#cust-modal .n6p-bar .n6p-act,#cust-modal .n6p-bar .sh-more{min-height:44px;}#cust-modal .n6p-bar{gap:4px;}}
+/* the four on one row of a phone: words without their drawings, More as its three dots (its name stays for a screen reader),
+   2026-12-25: "More actions" was drawn over "Edit customer" */
+@media (max-width:600px){
+  #cust-modal .n6p-bar .n6p-act{flex:1 1 auto;min-width:0;justify-content:center;padding-inline:8px;white-space:nowrap;}
+  #cust-modal .n6p-bar .n6p-act>svg,#cust-modal .n6p-bar .n6p-act>.art-ic{display:none;}
+  #cust-modal .n6p-bar .sh-more{flex:none;width:44px;padding-inline:0;position:relative;justify-content:center;text-align:center;}
+  #cust-modal .n6p-bar .sh-more .sh-ml{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+}
 .n6p-stage-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;}
 .n6p-stage{display:inline-block;padding:1px 7px;border:1px solid currentColor;font-size:var(--staff-fs-sm,12px);font-weight:600;line-height:1.5;color:var(--muted);}
 .n6p-st-new{color:var(--blue,#2f6fde);}

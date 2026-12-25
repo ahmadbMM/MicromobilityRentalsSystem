@@ -16,6 +16,8 @@
 // may keep the file's escaped "\n" line breaks); optional SUPABASE_URL, SUPABASE_ANON_KEY (required).
 // Without them the function answers 501 and the app hides its button.
 const SUPA_DEFAULT = "https://qpffkzmsfyilicwcsszz.supabase.co";
+// A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
+const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 const SAVE_URL = "https://pay.google.com/gp/v/save/";
 // Each database read gives up after this long, so a slow database answers 503 instead of holding the rider's button.
 const SUPA_TIMEOUT_MS = 6000;
@@ -347,7 +349,7 @@ export async function onRequestPost(context) {
   const groupIds = Array.isArray(body && body.groupIds) ? body.groupIds.filter((x) => typeof x === "string").slice(0, 50) : [];
   const SUPA = env.SUPABASE_URL || SUPA_DEFAULT, ANON = env.SUPABASE_ANON_KEY;
   if (!ANON) return json({ ok: false, error: "no anon key" }, 500);
-  const hdr = { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json" };
+  const hdr = { apikey: ANON, ...keyAuth(ANON), "Content-Type": "application/json" };
   // This booking and its party only, not the rider's whole history (full review 2026-12-22, perf-egress-9)
   const want = [bookingId, ...groupIds];
   const only = want.every(idOk) ? `?id=in.(${want.map(encodeURIComponent).join(",")})` : "";
