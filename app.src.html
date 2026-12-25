@@ -86969,7 +86969,7 @@ async function _wsLoad(){
     }
   }catch(e){W.err=true;}
   finally{W.busy=false;W.at=Date.now();}
-  (W.pays||[]).forEach(f=>f()); // a payment whose answer was lost (_wsPaySave)
+  _wsPaysBook(); // a payment whose answer was lost (_wsPaySave)
   _wsTabLabelSync();
   if(S.view!=='staff'||S.staffTab!=='workshop')return;
   // A read that changed nothing leaves the screen alone; one that did repaints only the list
@@ -87004,7 +87004,7 @@ async function _wsPoll(full){
       if(row.updated_at>W.maxAt)W.maxAt=row.updated_at;
     });
     if(!ch)return;
-    (W.pays||[]).forEach(f=>f());
+    _wsPaysBook();
     _wsTabLabelSync();
     if(S.view!=='staff'||S.staffTab!=='workshop')return;
     const a=document.activeElement;
@@ -87466,6 +87466,29 @@ function _wsPayOpen(id){
     </div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary ws-dlg-save" data-on-click="${_on("_wsPaySave",j.id)}">${t('wsPayBtn')}</button>`);
 }
+// First payments on their way to the job, kept on this device until the till has their lines (full review 2026-12-25,
+// app-13#3): the job saved and its answer lost, it read Paid once the list was read again, with Take payment gone and the
+// money in no till, and a reload or a sign-out forgot it. Every read of the jobs asks here (_wsLoad, _wsPoll). A job that
+// shows the receipt has its lines booked, once, under the ids they were given; one paid on another receipt since drops
+// them (was: the refunded receipt it held before); one still unpaid keeps them, as that save may yet land.
+function _wsPays(){try{const l=JSON.parse(localStorage.getItem('cq_ws_pay')||'[]');return Array.isArray(l)?l:[];}catch(_){return[];}}
+function _wsPaysSave(l){return _lsSetCritical('cq_ws_pay',JSON.stringify(l));}
+// saved: the receipt whose save has just been answered.
+function _wsPaysBook(saved){
+  _wsPays().forEach(p=>{
+    const j=_wsFind(p.id),on=saved===p.rid?p.rid:j&&j.paid_receipt;
+    if(!on||on===p.was)return;
+    // the right to take it was asked when it was taken
+    const ok=on!==p.rid||(S.cashSales||[]).some(r=>r.receipt_id===p.rid)||_roFree(()=>_salesApply(p.rows,[]));
+    _wsPaysSave(_wsPays().filter(x=>x.rid!==p.rid));
+    if(on!==p.rid)return;
+    if(_errBarRetry&&_errBarRetry.rid===p.rid)closeErrorBar();
+    if(!ok){_wsUnpay(p.rid);return;} // said already (the device could not store it): the job is given back
+    const msg=t('wsPaidToast').replace('{0}',_wsRef(p)).replace('{1}',_money(p.rows[0].price,_NOISO));
+    logAction(msg);toast(msg);
+    if(S.view==='staff'&&S.staffTab==='workshop')renderWorkshop();
+  });
+}
 async function _wsPaySave(id){
   const j=_wsFind(id),p0=j&&_wsPaidOf(j);if(!j||(p0&&!(p0.due>0)))return;
   const amt=_wsPriceIn(_wsVal('ws-pa'));if(amt===undefined||!amt)return _wsDlgErr('wsPayErr');
@@ -87492,24 +87515,14 @@ async function _wsPaySave(id){
   // back. Refused now, nothing reaches the till. A till that cannot store the lines after it gives the job back.
   if(patch.paid_receipt){
     if(_roNow()){_roRefusal();return;}
+    if(!_wsPaysSave([..._wsPays(),{id:j.id,rid,was:j.paid_receipt||'',rows}]))return; // said already (the device could not store it): nothing was taken
     closeConfirm();
-    let booked=false;
-    const book=async()=>{
-      if(booked)return;booked=true;
-      if(!_roFree(()=>_salesApply(rows,[]))){await _wsUnpay(rid);return;} // said already (the device could not store it); the right to take it was asked above
-      done();
-    };
-    // The job saved and its answer lost (full review 2026-12-25, app-13#3): it read Paid once the list was read again, with
-    // Take payment gone and the money in no till. The next read that shows the job on this receipt books it (W.pays); a
-    // job another desk was paid for names another receipt, and books nothing.
-    const found=()=>{const jj=!booked&&_wsFind(id);if(!jj||jj.paid_receipt!==rid)return;if(_errBarRetry===first)closeErrorBar();book();};
     const first=async()=>{
-      if(booked)return;
+      if(!_wsPays().some(x=>x.rid===rid)){renderWorkshop();return;} // booked meanwhile, or paid on another receipt
       const jj=_wsFind(id),pj=jj&&_wsPaidOf(jj);if(!jj||(pj&&pj.rid!==rid)){renderWorkshop();return;}
-      if(await _wsSave(jj,patch,null,null,first)===true)return book();
-      const W=_ws();W.pays=W.pays||[];if(!W.pays.includes(found))W.pays.push(found);
-      found(); // a read that came in while the save was out may show it already
+      _wsPaysBook(await _wsSave(jj,patch,null,null,first)===true?rid:''); // not saved: a read that came in while it was out may show it all the same
     };
+    first.rid=rid; // the error bar's Retry, closed by _wsPaysBook once the money is in the till
     await first();return;
   }
   if(!_salesApply(rows,[]))return; // said already (read-only, or the device could not store it)
@@ -90019,7 +90032,7 @@ function _catColMove(i,d){const ed=_cat().ed;if(!ed)return;const j=i+d;if(j<0||j
 function _catPhotoIn(i,field,v){const ed=_cat().ed;if(!ed||!ed.photos[i])return;ed.photos[i][field]=field==='color_id'?(v||null):v;_catDirty();}
 function _catPhotoCover(i){const ed=_cat().ed;if(!ed||!ed.photos[i])return;ed.photos.forEach((p,k)=>{p.is_cover=k===i;});_catDirty();renderCatalog();}
 function _catPhotoDel(i){
-  const ed=_cat().ed;if(!ed||!ed.photos[i])return;
+  const ed=_cat().ed;if(!ed||ed.busy||!ed.photos[i])return; // a save under way is publishing it (full review 2026-12-25, app-13#2's twin)
   const p=ed.photos[i];if(!p._new)ed.gone.photos.push(p.id);ed.gone.files.push(p.url);
   ed.photos.splice(i,1);if(ed.photos.length&&!ed.photos.some(x=>x.is_cover))ed.photos[0].is_cover=true;
   _catDirty();renderCatalog();
@@ -90062,7 +90075,7 @@ function _catSheetPick(){
     renderCatalog();
   });
 }
-function _catSheetRemove(){const ed=_cat().ed;if(!ed||!ed.d.spec_sheet)return;ed.gone.files.push(ed.d.spec_sheet);ed.d.spec_sheet=null;_catDirty();renderCatalog();}
+function _catSheetRemove(){const ed=_cat().ed;if(!ed||ed.busy||!ed.d.spec_sheet)return;ed.gone.files.push(ed.d.spec_sheet);ed.d.spec_sheet=null;_catDirty();renderCatalog();}
 async function _catSave(){
   const C=_cat(),ed=C.ed;if(!ed||ed.busy||ed.up>0)return;
   const d=ed.d;

@@ -92,6 +92,69 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
     expect(await page.evaluate(`S.cashSales.filter(r=>r.category==='workshop').length`)).toBe(1);
   });
 
+  // The lines were kept in memory only: a reload, or a sign-out (which loads the page again), lost them.
+  test('a payment whose answer was lost reaches the till after a reload too, once', async ({ page }) => {
+    const calls = await open(page);
+    let saved: Record<string, unknown> | null = null, down = false;
+    await page.route(/\/rest\/v1\/workshop_jobs/, async (r) => {
+      const m = r.request().method();
+      if (m === 'PATCH') { saved = r.request().postDataJSON() as Record<string, unknown>; down = true; return r.abort('internetdisconnected'); }
+      if (down) return r.abort('internetdisconnected');
+      if (m === 'GET' && saved) return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([job({ ...saved, updated_at: '2026-10-03T10:00:00Z' })]) });
+      return r.fallback();
+    });
+    await row(page).getByRole('button', { name: 'Take payment' }).click();
+    await page.locator('#confirm-modal .ws-dlg').getByRole('button', { name: 'Take payment' }).click();
+    await expect(page.locator('#err-bar-el')).toBeVisible();
+    const sales = () => calls.filter((c) => c.name === 'cashier_sales');
+    expect(sales()).toEqual([]);
+    const again = async () => {
+      await page.goto('/');
+      await waitForSb(page);
+      await page.waitForFunction('(S.inventory||[]).length>0');
+      await page.evaluate("setStaffTab('workshop')");
+      await page.waitForFunction("!!(S._ws&&S._ws.jobs)");
+    };
+    await page.goto('about:blank'); // the page is gone before the connection is back: nothing it held in memory can book it
+    expect(sales()).toEqual([]);
+    down = false;
+    await again();
+    await expect.poll(() => sales().length).toBe(1);
+    expect(sales()[0].body).toMatchObject({ category: 'workshop', price: 350, pay: 'paid', receipt_id: saved!.paid_receipt });
+    expect(await page.evaluate('_wsPays().length')).toBe(0);
+    await again();
+    await page.waitForTimeout(300);
+    expect(sales()).toHaveLength(1);
+  });
+
+  test('a payment that never reached the job books nothing, and its lines go once the job is paid on another receipt', async ({ page }) => {
+    const calls = await open(page);
+    let down = true;
+    await page.route(/\/rest\/v1\/workshop_jobs/, async (r) => {
+      const m = r.request().method();
+      if (m === 'PATCH' && down) return r.abort('internetdisconnected');
+      if (m === 'PATCH') return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([job({ ...(r.request().postDataJSON() as Record<string, unknown>), updated_at: '2026-10-03T10:00:00Z' })]) });
+      return r.fallback();
+    });
+    const pay = async () => {
+      await row(page).getByRole('button', { name: 'Take payment' }).click();
+      await page.locator('#confirm-modal .ws-dlg').getByRole('button', { name: 'Take payment' }).click();
+    };
+    await pay();
+    await expect(page.locator('#err-bar-el')).toBeVisible();
+    await page.evaluate('_wsLoad()');
+    await page.waitForTimeout(200);
+    const sales = () => calls.filter((c) => c.name === 'cashier_sales');
+    expect(sales()).toEqual([]);
+    await page.evaluate('closeErrorBar()');
+    down = false;
+    await pay();
+    await expect.poll(() => sales().length).toBe(1);
+    await page.waitForTimeout(200);
+    expect(sales()).toHaveLength(1);
+    expect(await page.evaluate('_wsPays().length')).toBe(0);
+  });
+
   test('a payment another desk took first puts nothing in the till', async ({ page }) => {
     const calls = await open(page);
     let tried = false;

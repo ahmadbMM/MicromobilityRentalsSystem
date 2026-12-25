@@ -325,3 +325,23 @@ test('a category cover whose save lost its answer keeps its file when the form i
   await page.waitForTimeout(300);
   expect(gone).toEqual([]);
 });
+
+test('a photo or the spec sheet is not removed from under the save that is publishing it', async ({ page }) => {
+  const writes = await open(page);
+  await bucket(page);
+  const gone = files(page);
+  let go: () => void = () => {};
+  const held = new Promise<void>(res => { go = res; });
+  await page.route(/\/rest\/v1\/catalog_photos/, async r => { if (r.request().method() === 'POST') await held; return r.fallback(); });
+  await page.evaluate(NEW_MODEL);
+  await page.evaluate(`(()=>{const ed=_cat().ed;ed.d.spec_sheet='/media/catalog/'+ed.id+'/sheet.pdf';ed.nf.push(ed.d.spec_sheet);renderCatalog();})()`);
+  await page.locator('#ce-save').click();
+  await expect.poll(() => writes.filter(w => w.table === 'catalog_photos').length).toBe(1);
+  await page.locator('[data-on-click*="_catPhotoDel"]').first().click();
+  await page.locator('[data-on-click*="_catSheetRemove"]').click();
+  expect(await page.evaluate(`[_cat().ed.photos.length,!!_cat().ed.d.spec_sheet]`)).toEqual([2, true]);
+  go();
+  await expect.poll(() => page.evaluate(`!_cat().ed`)).toBe(true); // saved: the form closes
+  await page.waitForTimeout(300);
+  expect(gone).toEqual([]);
+});
