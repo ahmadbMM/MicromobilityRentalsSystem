@@ -6073,13 +6073,13 @@ body.view-staff .am-hist.on,body.view-staff .am-cw-btn.on{color:var(--sf-green-i
 .ah-empty{font-size:var(--sf-fs-sm);color:var(--muted);padding:12px;border:1px dashed var(--border);border-radius:var(--sf-r-ctl,var(--sf-r-ctl));text-align:center;}
 /* 2026-10-09 (M21): the customer's own activity in their profile */
 /* the People timeline (#n6q-tl in the account window) paints the same rows and day headings */
-:is(#ah-act,#n6q-tl) .lg-row{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);}
-:is(#ah-act,#n6q-tl) .lg-time{color:var(--muted);font-size:var(--sf-fs-xs);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;margin-top:2px;}
-:is(#ah-act,#n6q-tl) .ca-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+:is(#ah-act,#ah-seen,#n6q-tl) .lg-row{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);}
+:is(#ah-act,#ah-seen,#n6q-tl) .lg-time{color:var(--muted);font-size:var(--sf-fs-xs);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;margin-top:2px;}
+:is(#ah-act,#ah-seen,#n6q-tl) .ca-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 :is(#ah-act,#n6q-tl) .ca-lbl{font-size:var(--sf-fs-sm);}
 :is(#ah-act,#n6q-tl) .ca-det{font-size:var(--sf-fs-xs);color:var(--muted);overflow-wrap:anywhere;}
 #n6q-tl .lg-day{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);margin:16px 0 6px;}
-#ah-act .ca-src{font-size:var(--sf-fs-xs);color:var(--muted);white-space:nowrap;flex-shrink:0;margin-top:3px;}
+:is(#ah-act,#ah-seen) .ca-src{font-size:var(--sf-fs-xs);color:var(--muted);white-space:nowrap;flex-shrink:0;margin-top:3px;}
 #ah-act .ah-act-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
 #ah-act .btn-sm{min-height:44px;}
 .ah-bk{border:1px solid var(--border);border-inline-start:3px solid var(--ev,var(--border));border-radius:var(--sf-r-ctl,var(--sf-r-ctl));padding:10px 12px;margin-bottom:8px;}
@@ -8683,12 +8683,18 @@ html[dir="rtl"] #tab-team .pt-tile span{letter-spacing:0;}
 #team-mgr-modal .tm-p16{padding:16px;}
 #team-mgr-modal .tm-addrow{width:100%;margin-top:10px;}
 #team-mgr-modal .tm-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-in8{width:100%;margin-bottom:8px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-in10{width:100%;margin-bottom:10px;}
+#mfa-modal .pin-box{margin:auto;}
+.mfa-qr{display:block;width:180px;height:180px;margin:0 auto 10px;padding:8px;background:#fff;border-radius:var(--r-tag,7px);box-sizing:border-box;}
+.mfa-key{font-size:var(--fs-12,12px);color:var(--muted);margin-bottom:12px;}
+.mfa-key bdi{display:block;color:var(--text);font-weight:600;overflow-wrap:anywhere;user-select:all;}
+.acs-rule{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;}
+.am-deldue.is-late{color:var(--red);}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in8{width:100%;margin-bottom:8px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in10{width:100%;margin-bottom:10px;}
 #pin-box .pw-wrap #staff-auth-pwd{width:100%;margin:0;}
-:is(#pin-modal,#staff-pwd-modal) .pin-err{color:var(--red);font-size:var(--fs-12,12px);font-weight:700;min-height:16px;margin-bottom:6px;}
-:is(#pin-modal,#staff-pwd-modal) .pin-w100{width:100%;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-err{color:var(--red);font-size:var(--fs-12,12px);font-weight:700;min-height:16px;margin-bottom:6px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-w100{width:100%;}
 #op-gate-modal .opg-z290{z-index:var(--z-gate);}
 #op-gate-modal .opg-z290.opg-ztop{z-index:var(--z-gate-top);} /* an approval keypad: above the money dialogs (400), row sheets (9001) and the 9500/9600 inline overlays (cancel session) that ask for it, under the toasts (9700); at 9050 the cancel dialog's keypad opened under it (bug hunt 2026-11-18) */
 #op-gate-modal .opg-w380{max-width:380px;}

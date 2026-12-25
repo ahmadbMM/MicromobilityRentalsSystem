@@ -1,4 +1,6 @@
 [
+  { "sel": ".mfa-qr", "prop": "background", "value": "#fff",
+    "why": "The second step's QR code (2026-12-26): a phone's camera needs dark squares on white, in the dark look too." },
   { "sel": "#scan-modal .scan-bn-warn .scan-bn-in", "prop": "background", "value": "#ffc53d",
     "why": "The scanner's Check banner is a solid amber read at a metre (scanning round 2026-12-22, S08): dark ink on amber, 10:1." },
   { "sel": "#scan-modal .scan-bn-warn .scan-bn-in", "prop": "border-color", "value": "#7a4a00",
