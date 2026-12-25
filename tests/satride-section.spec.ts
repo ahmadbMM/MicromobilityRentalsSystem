@@ -524,6 +524,26 @@ test.describe('@staff:satride the Saturday ride, a section of its own', () => {
     });
   }
 
+  // The last look of 2026-12-25 (css-1): Text size zooms the page, and with it a height taken from the window
+  test('an iPad on its side with a larger text size: the panel beside the list ends inside the window, its last block in reach', async ({ page }) => {
+    await boot(page, [sess(FAR)], rows(FAR), { w: 1024, h: 700 });
+    await open(page, 'list');
+    await expect(sec(page).locator('.sr2-side .sr2-card').first()).toBeVisible();
+    for (const fs of ['100', '115', '130']) {
+      await page.evaluate(`localStorage.setItem('cq_text_size','${fs}');_uiApply()`);
+      const at = await page.evaluate(() => {
+        const s = document.querySelector('#tab-satride .sr2-side') as HTMLElement;
+        s.scrollTop = 0; scrollTo(0, 400); s.scrollTop = s.scrollHeight;
+        const r = s.getBoundingClientRect();
+        return { long: s.scrollHeight > s.clientHeight, top: Math.round(r.top), bottom: Math.round(r.bottom), last: Math.round(s.lastElementChild!.getBoundingClientRect().bottom) };
+      });
+      expect(at.long, fs).toBe(true); // a panel longer than its room, stuck under the header
+      expect(at.top, fs).toBeLessThan(260);
+      expect(at.bottom, fs).toBeLessThanOrEqual(700);
+      expect(at.last, fs).toBeLessThanOrEqual(at.bottom + 1);
+    }
+  });
+
   test('Arabic, right to left: the section draws, mirrored, in its words', async ({ page }) => {
     await boot(page, [sess(TODAY)], rows(TODAY), { lang: 'ar', w: 390, h: 844 });
     await page.waitForFunction(`S.lang==='ar'&&_langLoaded('ar')`);

@@ -154,6 +154,57 @@ test.describe('@staff:settings personal customisation', () => {
     }
   });
 
+  // The last look of 2026-12-25 (css-1, css-2): what is sized on the window, not only the dialogs, is divided by the zoom
+  test('at 115% and 130% the sections menu and the rail end inside the window, their last entry in reach', async ({ page }) => {
+    await open(page);
+    for (const fs of ['115', '130']) for (const [w, h] of [[390, 700], [1024, 700], [1440, 900]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.evaluate(`localStorage.setItem('cq_text_size','${fs}');_uiApply();scrollTo(0,0)`);
+      if (w < 1024) await page.click('#snav-burger');
+      const at = await page.evaluate(() => {
+        const nav = document.getElementById('staff-tab-nav')!;
+        nav.getAnimations({ subtree: true }).forEach((x) => { try { x.finish(); } catch { /* an endless one */ } });
+        nav.scrollTop = nav.scrollHeight;
+        const last = [...nav.querySelectorAll('button')].filter((b) => b.getClientRects().length).pop()!, r = last.getBoundingClientRect();
+        return { ends: Math.round(nav.getBoundingClientRect().bottom), last: Math.round(r.bottom), hit: last.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) };
+      });
+      expect(at.ends, `${w}x${h} ${fs}`).toBeLessThanOrEqual(w < 1024 ? h - 48 : h); // the phone's menu leaves room under it: a tap there closes it
+      expect(at.last, `${w}x${h} ${fs}`).toBeLessThanOrEqual(at.ends);
+      expect(at.hit, `${w}x${h} ${fs}`).toBe(true);
+      if (w < 1024) await page.keyboard.press('Escape');
+    }
+  });
+  test('at 115% and 130% the search, the bell, the scanner and a photo stay between the sides of the screen', async ({ page }) => {
+    await open(page);
+    for (const lang of ['en', 'ar']) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.selectOption('#set-lang', lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      for (const fs of ['115', '130']) for (const [w, h] of [[390, 700], [1024, 700]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.evaluate(`localStorage.setItem('cq_text_size','${fs}');_uiApply()`);
+        const out = await page.evaluate(async () => {
+          const w = window as unknown as Record<string, (x?: unknown) => void>, bad: string[] = [];
+          const box = (name: string, sel: string) => {
+            const el = document.querySelector(sel)!;
+            el.parentElement!.getAnimations({ subtree: true }).forEach((x) => { try { x.finish(); } catch { /* an endless one */ } });
+            const r = el.getBoundingClientRect();
+            if (r.left < -0.5 || r.right > innerWidth + 0.5 || r.width < 250) bad.push(`${name} ${Math.round(r.left)}..${Math.round(r.right)}`);
+          };
+          w._gsOpen(); box('search', '#gs-panel .gs-box'); w._gsClose();
+          w._ntOpen(); box('bell', '#nt-panel .nt-box'); w._ntClose();
+          w.openScanModal(); box('scanner', '#scan-modal .bkm-sbox'); w.closeScanModal();
+          const img = new Image(); img.src = '/icon-512.png'; await img.decode();
+          w._photoZoom(img);
+          const big = document.querySelector('#photo-lightbox img') as HTMLImageElement; await big.decode();
+          box('photo', '#photo-lightbox img'); big.click();
+          return bad;
+        });
+        expect(out, `${lang} ${w}x${h} ${fs}`).toEqual([]);
+      }
+    }
+  });
+
   test('compact density packs tables on a laptop and leaves a phone\'s targets alone', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page);

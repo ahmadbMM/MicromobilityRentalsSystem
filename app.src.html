@@ -11597,7 +11597,8 @@ function _cpkOpen(sel){
   document.body.appendChild(back);
   const q=back.querySelector('.cpk-q'),list=back.querySelector('.cpk-list'),cur=sel.value;
   const st={sel,back,q,list,shown:rows,at:-1};_cpk=st;
-  const vv=window.visualViewport,fit=()=>{if(vv){back.style.height=vv.height+'px';back.style.top=vv.offsetTop+'px';}};
+  // --sf-z: staff's Text size zooms the page, and a length measured on the window with it (styles.css)
+  const vv=window.visualViewport,fit=()=>{if(vv){back.style.height=`calc(${vv.height}px / var(--sf-z,1))`;back.style.top=`calc(${vv.offsetTop}px / var(--sf-z,1))`;}};
   fit();if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);}
   st.unfit=()=>{if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);}};
   const hi=i=>{const bs=list.querySelectorAll('.cpk-opt');bs.forEach(b=>b.classList.remove('on'));st.at=i;
@@ -80961,13 +80962,14 @@ function _ciPaint(m,html){
 }
 // The keyboard never covers Confirm (sc round C02): while a phone's keyboard takes the lower screen, the drawer's backdrop is
 // fitted to the part still visible (the visual viewport), so the centred box and its sticky footer sit above the keyboard.
+// The window's lengths are divided by --sf-z: Text size zooms the page, and with it every length written on it (styles.css).
 let _ciVvOn=false;
 function _ciVvFit(){
   const vv=window.visualViewport,m=document.getElementById('checkin-modal'),bg=m&&m.querySelector('.ci-drawer-bg');
   if(vv&&!_ciVvOn){_ciVvOn=true;vv.addEventListener('resize',_ciVvFit);vv.addEventListener('scroll',_ciVvFit);}
   if(!bg)return;
   const kb=!!vv&&(vv.scale||1)<1.05&&vv.height<window.innerHeight-80; // a pinch zoom shrinks it too, with no keyboard
-  bg.classList.toggle('ci-kb',kb);bg.style.height=kb?vv.height+'px':'';bg.style.top=kb?vv.offsetTop+'px':'';
+  bg.classList.toggle('ci-kb',kb);bg.style.height=kb?`calc(${vv.height}px / var(--sf-z,1))`:'';bg.style.top=kb?`calc(${vv.offsetTop}px / var(--sf-z,1))`:'';
 }
 function renderCheckinModal(){
   const e=_qGet(S._ciId);const m=document.getElementById('checkin-modal');if(!m)return;
@@ -106434,8 +106436,9 @@ function _bikeHereInstead(code,kind){try{sessionStorage.setItem('cq_bike_here','
   try{const _st=_navState();history.replaceState(_st,'',_navUrl(_st));}catch(e){} // the address names where the app opened
   if(new URLSearchParams(location.search).has('privacy'))try{showPrivacyNotice();}catch(e){} // the link people are sent
   // The page only an applicant's link opens is a part of its own (RIDER_PARTS, appfix): the state is set at once, so no
-  // other pop-up opens while the part comes down, and a part that did not come (its stand-in says so) leaves nothing held.
-  if(_afxTok&&!_isStaffUrl){const own=S._afx={tok:_afxTok};try{Promise.resolve(_afxOpen(_afxTok)).then(()=>{if(S._afx===own)S._afx=null;});}catch(e){S._afx=null;}}
+  // other pop-up opens while the part comes down. A part that did not come (its stand-in says so) leaves nothing held: what
+  // waited behind it (a waiver, a ride's rating) is asked for then, as when the page itself closes (renderAppFix).
+  if(_afxTok&&!_isStaffUrl){const own=S._afx={tok:_afxTok};try{Promise.resolve(_afxOpen(_afxTok)).finally(()=>{if(S._afx===own){S._afx=null;_fixOpenSync();_forceRatingPrompt();}});}catch(e){S._afx=null;}}
   if(_wlcTok&&!_isStaffUrl)try{_wlcOpen(_wlcTok);}catch(e){}
   if(_lapScan&&!_isStaffUrl)try{_lapLoad();}catch(e){}
   if(!_isStaffUrl&&target!=='staff'&&target!=='pin')_bdfx(); // the birthday week's confetti, each time the app opens

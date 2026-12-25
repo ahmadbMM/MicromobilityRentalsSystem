@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { stubSupabase, waitForSb } from './helpers/supabase';
+import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
 // The nationality, country and dial-code pickers open a pop-up with a search box (user, 2026-12-20:
 // "add a search option when choosing the nationality and country code").
@@ -116,4 +116,37 @@ test('digits from an Arabic keyboard find the dial code; Back closes the pop-up;
   await page.fill('.cpk-q', 'jord');
   await page.locator('.cpk-opt').first().click();
   expect(await page.inputValue('#t-nat')).toBe('Jordan');
+});
+
+// The last look of 2026-12-25 (css-3): staff's Text size zooms the page, and with it a height measured on the window.
+test('on the staff page with a larger text size the box ends inside the window and its last country is in reach', async ({ page }) => {
+  await stubSupabase(page, { sessions: [], bikes: [], queue_entries: [], customers: [{ id: 'c1', name: 'Huda Saleh', email: 'huda@example.com', phone: '+966550000009', created_at: '2026-06-10T09:00:00Z' }] });
+  await unlockStaff(page);
+  await page.goto('/people');
+  await waitForSb(page);
+  await page.waitForFunction('(S.customers||[]).length>0');
+  for (const [w, h] of [[390, 700], [1440, 900]]) for (const fs of ['100', '115', '130']) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate(`localStorage.setItem('cq_text_size','${fs}');_uiApply();showEditCustomerModal('c1')`);
+    await page.locator('#cf-nationality').click();
+    await expect(page.locator('.cpk-q')).toBeFocused();
+    const at = await page.evaluate(() => {
+      const back = document.querySelector('.cpk-back') as HTMLElement, list = back.querySelector('.cpk-list')!;
+      back.getAnimations({ subtree: true }).forEach((x) => x.finish());
+      list.scrollTop = list.scrollHeight;
+      const b = back.querySelector('.cpk')!.getBoundingClientRect(), all = list.querySelectorAll('.cpk-opt'), last = all[all.length - 1].getBoundingClientRect();
+      return { back: Math.round(back.getBoundingClientRect().bottom), top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right), last: Math.round(last.bottom) };
+    });
+    const what = `${w}x${h} ${fs} ${JSON.stringify(at)}`;
+    expect(at.back, what).toBe(h);
+    expect(at.top, what).toBeGreaterThanOrEqual(0);
+    expect(at.bottom, what).toBeLessThanOrEqual(h);
+    expect(at.left, what).toBeGreaterThanOrEqual(0);
+    expect(at.right, what).toBeLessThanOrEqual(w);
+    expect(at.last, what).toBeLessThanOrEqual(at.bottom);
+    await page.locator('.cpk-opt').last().click();
+    await expect(page.locator('.cpk')).toHaveCount(0);
+    expect(await page.inputValue('#cf-nationality')).toBe('Zimbabwe');
+    await page.evaluate('closeCustFormModal()');
+  }
 });
