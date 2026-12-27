@@ -29,13 +29,13 @@ function _vlStaffPaint(){
     body=`<div class="vl-st-tools">
       <input type="search" id="vl-st-q" class="filter-select" placeholder="${esc(t('searchPlaceholder'))}" aria-label="${esc(t('searchPlaceholder'))}" value="${esc(st.q)}" data-on-input="${_on("_on_vlStaff_q",_EV,_EL)}">
       <select class="filter-select" aria-label="${esc(t('vlRaceLabel'))}" data-on-change="${_on("_vlStSet","race",_P("value"))}">${[['all',t('filterAll')],...K.races.map(r=>[r,_vlRaceTxt(r)])].map(([v,l])=>`<option value="${v}"${st.race===v?' selected':''}>${esc(l)}</option>`).join('')}</select>
-      <select class="filter-select" aria-label="${esc(t('vlDivLabel'))}" data-on-change="${_on("_vlStSet","div",_P("value"))}">${[['all',t('filterAll')],...K.divs.map(d=>[d,_vlDivTxt(d)])].map(([v,l])=>`<option value="${v}"${st.div===v?' selected':''}>${esc(l)}</option>`).join('')}</select>
+      <select class="filter-select" aria-label="${esc(t('vlDivLabel'))}" data-on-change="${_on("_vlStSet","div",_P("value"))}">${[['all',t('filterAll')],...K.divs.map(d=>[d,_vlDivTxt(d,s)])].map(([v,l])=>`<option value="${v}"${st.div===v?' selected':''}>${esc(l)}</option>`).join('')}</select>
     </div>
     <div class="vl-st-tiles">${K.races.map(r=>`<div class="vl-st-tile"><b>${count(r)}</b><span>${esc(_vlRaceTxt(r))}</span></div>`).join('')}
       ${shirts.length?`<div class="vl-st-tile vl-st-shirts"><span>${esc(t('vlShirtLabel'))}</span><b>${shirts.map(([x,n])=>`${esc(x)} ${n}`).join(' · ')}</b></div>`:''}</div>
     <div class="vl-st-scroll"><table class="vl-st-table"><thead><tr><th>#</th><th>${t('nameLabel')}</th><th>${t('vlRaceLabel')}</th><th>${t('vlDivLabel')}</th><th>${t('vlTeamCode')}</th><th>${t('vlPartnerLbl')}</th>${ar?`<th>${t('repColEmail')}</th><th>${t('vlShPhone')}</th>`:`<th>${t('vlShirtLabel')}</th><th>${t('vlT5Short')}</th>`}<th>${t('colStatus')}</th><th>${t('filterPay')}</th><th></th></tr></thead>
       <tbody>${rowsT.length?rowsT.map(e=>{const v=_vlOf(e)||{},mate=_vlMate(e),stt=_vlStateOf(e);
-        return`<tr class="${_vlDblCls(e).trim()}"><td>#${e.queueNum||''}</td><td><bdi>${esc(_vlName(e))}</bdi></td><td>${esc(_vlRaceTxt(v.race)||'—')}</td><td>${esc(_vlDivTxt(v.div)||'—')}</td>
+        return`<tr class="${_vlDblCls(e).trim()}"><td>#${e.queueNum||''}</td><td><bdi>${esc(_vlName(e))}</bdi></td><td>${esc(_vlRaceTxt(v.race)||'—')}</td><td>${esc(_vlDivTxt(v.div,e)||'—')}</td>
           <td>${v.team&&_vlIsDbl(v.race)?`<span class="vl-dbl-chip">${esc(t('vlDblTeam'))}</span> <span dir="ltr">${esc(v.team)}</span>`:''}</td><td>${mate?`<bdi>${esc(_vlName(mate))}</bdi>`:_vlIsDbl(v.race)?`<span class="vl-wait">${esc(_vlStTxt(stt))}</span>`:''}</td>
           ${ar?`<td><bdi>${esc(v.email||'')}</bdi></td><td dir="ltr">${esc(v.phone||'')}</td>`:`<td>${esc(v.shirt||'—')}</td><td>${esc(_vlT5Txt(v.t5k)||'')}</td>`}<td>${statusBadgeFor(e)}${_cxAtTxt(e)?`<div class="cx-at">${esc(_cxAtTxt(e))}</div>`:''}</td><td>${e.paid?t('paidLabel'):(Number(e.price)>0?esc(_sar(e.price)):'')}</td>
           <td class="vl-st-acts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_vlAthleteEdit",e.id)}">${ICON_PENCIL} ${t('editBtn')}</button>${['pair','noteam','wait'].includes(stt)?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_vlPairOpen",e.id)}">${t('vlPairBtn')}</button>`:''}</td></tr>`;}).join('')
@@ -45,14 +45,14 @@ function _vlStaffPaint(){
     const teams=[...tm.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
     body=teams.length?`<div class="vl-st-scroll"><table class="vl-st-table"><thead><tr><th>${t('vlTeamCode')}</th><th>${t('vlRaceLabel')}</th><th>${t('vlDivLabel')}</th><th>${t('vlTabAthletes')}</th><th>${t('colStatus')}</th><th></th></tr></thead><tbody>
       ${teams.map(([code,m])=>{const v=_vlOf(m[0])||{},divs=[...new Set(m.map(x=>(_vlOf(x)||{}).div))];
-        return`<tr><td dir="ltr"><b>${esc(code)}</b></td><td>${esc(_vlRaceTxt(v.race))}</td><td>${divs.length>1?`<span class="vl-warn">${esc(divs.map(_vlDivTxt).join(' / '))}</span>`:esc(_vlDivTxt(v.div))}</td>
+        return`<tr><td dir="ltr"><b>${esc(code)}</b></td><td>${esc(_vlRaceTxt(v.race))}</td><td>${divs.length>1?`<span class="vl-warn">${esc(divs.map(x=>_vlDivTxt(x,m[0])).join(' / '))}</span>`:esc(_vlDivTxt(v.div,m[0]))}</td>
           <td>${m.map(x=>`<bdi>#${x.queueNum||''} ${esc(_vlName(x))}</bdi>`).join('<br>')}</td><td>${m.length>=2?t('vlStTeam'):`<span class="vl-wait">${t('vlStWait')}</span>`}</td>
           <td class="vl-st-acts">${m.length<2?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_vlPairOpen",m[0].id)}">${t('vlPairBtn')}</button>`:''}${m.map(x=>`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_vlAthleteEdit",x.id)}">${ICON_PENCIL} ${esc(String(_vlName(x)).split(' ')[0]||('#'+x.queueNum))}</button>`).join('')}</td></tr>`;}).join('')}
       </tbody></table></div>`:`<div class="vl-st-none">${t('vlNoTeams')}</div>`;
   }else{
     const wants=all.filter(e=>e.status!=='done'&&['pair','noteam','wait'].includes(_vlStateOf(e))).sort((a,b)=>String((_vlOf(a)||{}).race).localeCompare(String((_vlOf(b)||{}).race))||(a.queueNum||0)-(b.queueNum||0));
     body=wants.length?`<p class="vl-st-hint">${t('vlPairHint')}</p><div class="vl-st-scroll"><table class="vl-st-table"><thead><tr><th>#</th><th>${t('nameLabel')}</th><th>${t('vlRaceLabel')}</th><th>${t('vlDivLabel')}</th><th>${t('colStatus')}</th><th></th></tr></thead><tbody>
-      ${wants.map(e=>{const v=_vlOf(e)||{};return`<tr><td>#${e.queueNum||''}</td><td><bdi>${esc(_vlName(e))}</bdi></td><td>${esc(_vlRaceTxt(v.race))}</td><td>${esc(_vlDivTxt(v.div))}</td><td><span class="vl-wait">${esc(_vlStTxt(_vlStateOf(e)))}</span>${v.team?` <span dir="ltr">${esc(v.team)}</span>`:''}</td>
+      ${wants.map(e=>{const v=_vlOf(e)||{};return`<tr><td>#${e.queueNum||''}</td><td><bdi>${esc(_vlName(e))}</bdi></td><td>${esc(_vlRaceTxt(v.race))}</td><td>${esc(_vlDivTxt(v.div,e))}</td><td><span class="vl-wait">${esc(_vlStTxt(_vlStateOf(e)))}</span>${v.team?` <span dir="ltr">${esc(v.team)}</span>`:''}</td>
         <td class="vl-st-acts"><button type="button" class="btn-sm btn-green" data-on-click="${_on("_vlPairOpen",e.id)}">${t('vlPairBtn')}</button></td></tr>`;}).join('')}</tbody></table></div>`:`<div class="vl-st-none">${t('vlNoPairs')}</div>`;
   }
   const h=_vlHost();h.style.display='block';
@@ -158,7 +158,7 @@ function _vlPrPaint(){
   h.innerHTML=`<div class="modal-backdrop vl-st-bd" data-on-click="${_on("_on_vlStaff_bd",_EV,_EL)}"><div class="confirm-box vl-ae-box" role="dialog" aria-modal="true" aria-labelledby="vl-pr-title">
     <div class="cmy-rej-head"><div class="cmy-minw0"><div id="vl-pr-title" class="chrome-dt">${t('vlPairTitle')}</div><div class="vl-st-sub"><bdi>#${e.queueNum||''} ${esc(_vlName(e))}</bdi> · ${esc(_vlRaceTxt(v.race))}</div></div>
       <button data-on-click="${_on("_vlPrBack")}" aria-label="${t('closeBtn')}" class="chrome-x x-close">&times;</button></div>
-    ${c.length?`<div class="vl-pr-list" role="radiogroup" aria-labelledby="vl-pr-title">${c.map(x=>{const xv=_vlOf(x)||{};return`<button type="button" role="radio" aria-checked="${p.with===x.id?'true':'false'}" class="vl-pr-row${p.with===x.id?' active':''}" data-on-click="${_on("_vlPrSet","with",x.id)}"><bdi>#${x.queueNum||''} ${esc(_vlName(x))}</bdi><span>${esc(_vlRaceTxt(xv.race))} · ${esc(_vlDivTxt(xv.div))} · ${esc(_vlStTxt(_vlStateOf(x)))}${xv.team?` <span dir="ltr">${esc(xv.team)}</span>`:''}</span></button>`;}).join('')}</div>
+    ${c.length?`<div class="vl-pr-list" role="radiogroup" aria-labelledby="vl-pr-title">${c.map(x=>{const xv=_vlOf(x)||{};return`<button type="button" role="radio" aria-checked="${p.with===x.id?'true':'false'}" class="vl-pr-row${p.with===x.id?' active':''}" data-on-click="${_on("_vlPrSet","with",x.id)}"><bdi>#${x.queueNum||''} ${esc(_vlName(x))}</bdi><span>${esc(_vlRaceTxt(xv.race))} · ${esc(_vlDivTxt(xv.div,x))} · ${esc(_vlStTxt(_vlStateOf(x)))}${xv.team?` <span dir="ltr">${esc(xv.team)}</span>`:''}</span></button>`;}).join('')}</div>
       <div class="form-group"><label for="vl-pr-div">${t('vlPairDiv')}</label><select id="vl-pr-div" class="filter-select" data-on-change="${_on("_vlPrSet","div",_P("value"))}">${_rk(_sessGet(e.sessionId)).divs.map(d=>`<option value="${d}"${p.div===d?' selected':''}>${esc(_vlDivKm(d,_sessGet(e.sessionId)))}</option>`).join('')}</select></div>`
       :`<div class="vl-st-none">${t('vlPairNone')}</div>`}
     <div class="cmy-rej-act"><button class="btn-secondary" data-on-click="${_on("_vlPrBack")}">${t('closeBtn')}</button>
@@ -223,7 +223,7 @@ async function _vlCfSave(){
   if(!c.races.length||!c.divs.length){toast(t('vlCfNeedOne'),'error');return;}
   const price=Math.max(0,Math.min(5000,parseFloat(_asciiDigits(String(c.price||'0')).replace(',','.'))||0));
   const w=(en,ar)=>{const o={};if(String(en).trim())o.en=String(en).trim();if(String(ar).trim())o.ar=String(ar).trim();return o;};
-  const K=_rk(s),vl={races:K.races.filter(r=>c.races.includes(r)),divs:K.divs.filter(d=>c.divs.includes(d)),pair:!!c.pair,pay:w(c.payEn,c.payAr),share:w(c.shEn,c.shAr)};
+  const K=_rk(s),vl={races:K.races.filter(r=>c.races.includes(r)),divs:K.divs.filter(d=>c.divs.includes(d)),pair:!!c.pair,pay:w(c.payEn,c.payAr),share:w(c.shEn,c.shAr),...(s.vl&&s.vl.ed?{ed:s.vl.ed}:{})}; // the edition's mark stays (2026-12-27)
   c.busy=true;_vlCfPaint();
   const bad=await _wr(sb.from('sessions').update({vl,price,paid_ride:price>0}).eq('id',c.sid),'Victory Lap settings');
   c.busy=false;
@@ -286,11 +286,11 @@ function _vrbOpts(){
 }
 function _vrbSave(){try{localStorage.setItem('cq_vl_rep_opts',JSON.stringify(_vrbOpts()));}catch(_){}}
 function _vrbFilterDefs(sid){
-  const ns=t('vrbNotSet'),all=['all',t('filterAll')],ar=_vrbAr(sid),K=RACE_KIND[ar?'arena':'vlap'];
+  const ns=t('vrbNotSet'),all=['all',t('filterAll')],ar=_vrbAr(sid),s=_sessGet(sid),K=_rk(s);
   return[
     ['fStatus',t('filterStatus'),[all,['booked',t('vrbStBooked')],['notin',t('vrbStNotIn')],['in',t('tkStIn')],['done',t('vrbStDone')],['wl',t('statusWaitlist')]]],
     ['fRace',t('vlRaceLabel'),[all,...(ar?[]:[['singles',t('vrbAllSingles')],['doubles',t('vrbAllDoubles')]]),...K.races.map(r=>[r,_vlRaceTxt(r)]),['none',t('vlStNoRace')]]],
-    ['fDiv',t('vlDivLabel'),[all,...(ar?[]:[['sprint',t('vrbSprint')],['full',t('vrbFull')]]),...K.divs.map(d=>[d,ar?_vlDivTxt(d):_vlDivTxt(d)+' · '+_vlKmTxt(d)]),['none',ns]]],
+    ['fDiv',t('vlDivLabel'),[all,...(ar?[]:[['sprint',t('vrbSprint')],['full',t('vrbFull')]]),...K.divs.map(d=>[d,ar?_vlDivTxt(d):_vlDivTxt(d,s)+' · '+_vlKmTxt(d,s)]),['none',ns]]],
     ['fGender',t('genderLabel'),[all,['female',t('genderFemale')],['male',t('genderMale')],['none',ns]]],
     ['fTeam',t('vrbFTeam'),[all,['solo',t('vlStSolo')],['team',t('vlStTeam')],['wait',t('vlStWait')],['pair',t('vlStPair')],['none',t('vlStNoRace')]]],
     ['fPay',t('colPayment'),[all,['paid',t('paidLabel')],['unpaid',t('vrbUnpaid')],['transfer',t('vtColPaid')]]],
@@ -418,8 +418,8 @@ function _vrbCell(k,r,u){
     case'email':return v.email||c.email||e.email||'';
     case'phone':return v.phone||c.phone||e.phone||'';
     case'race':return _vlRaceTxt(v.race);
-    case'div':return _vlDivTxt(v.div);
-    case'dist':return _vlKmTxt(v.div);
+    case'div':return _vlDivTxt(v.div,r.e);
+    case'dist':return _vlKmTxt(v.div,r.e);
     case'team':return v.team&&_vlIsDbl(v.race)?v.team:'';
     case'mate':return _vrbMateTxt(r,u);
     case'shirt':return v.shirt||'';
@@ -469,11 +469,11 @@ function _vrbHtml(d,o,b){
   if(o.secs.matrix&&rows.length)out.push(`<h2>${t('vrbSecMatrix')}</h2>${tbl([t('vlDivLabel'),...T.head,t('repTotal')],[...T.matrix.map(c=>({cells:c})),{cls:'rp-b8',cells:T.total}],'rp-name')}`);
   if(o.secs.shirts&&rows.length&&!_isArena(d.sess))out.push(`<h2>${t('vrbSecShirts')}</h2>${tbl([t('vlShirtLabel'),...T.head,t('repTotal')],[...T.shirts.map(c=>({cells:c})),{cls:'rp-b8',cells:T.total}],'rp-name')}`);
   if(o.secs.teams&&tm.length)out.push(`<h2>${t('vrbSecTeams')} · ${tm.length}</h2>${tbl([t('vlTeamCode'),t('vlRaceLabel'),t('vlDivLabel'),t('vrbAth1'),t('vrbAth2'),t('colStatus')],
-    tm.map(u=>({cells:[u.team,_vlRaceTxt(u.rows[0].v.race),[...new Set(u.rows.map(r=>_vlDivTxt(r.v.div)).filter(Boolean))].join(' / '),
+    tm.map(u=>({cells:[u.team,_vlRaceTxt(u.rows[0].v.race),[...new Set(u.rows.map(r=>_vlDivTxt(r.v.div,r.e)).filter(Boolean))].join(' / '),
       ...[0,1].map(i=>u.rows[i]?`#${u.rows[i].e.queueNum||''} ${u.rows[i].c.name||u.rows[i].e.name||''}`:''),t(u.full?'vlStTeam':'vlStWait')]})),'rp-b7')}`);
   const pr=_vrbPairs(b.units).flatMap(u=>u.rows);
   if(o.secs.pairs&&pr.length)out.push(`<h2>${t('vrbSecPairs')} · ${pr.length}</h2>${tbl([t('vlNumLabel'),t('nameLabel'),t('genderLabel'),t('vlRaceLabel'),t('vlDivLabel'),t('phoneNum'),t('colStatus')],
-    pr.map(r=>({cells:['#'+(r.e.queueNum||''),r.c.name||r.e.name||'',_vrbCell('gender',r),_vlRaceTxt(r.v.race),_vlDivTxt(r.v.div),_vrbCell('phone',r),r.v.team?`${t('vlStWait')} · ${r.v.team}`:t('vlStPair')]})),'rp-b7')}`);
+    pr.map(r=>({cells:['#'+(r.e.queueNum||''),r.c.name||r.e.name||'',_vrbCell('gender',r),_vlRaceTxt(r.v.race),_vlDivTxt(r.v.div,r.e),_vrbCell('phone',r),r.v.team?`${t('vlStWait')} · ${r.v.team}`:t('vlStPair')]})),'rp-b7')}`);
   if(o.secs.list){
     const ci=b.cols.map(c=>c.k),cls=k=>k==='seq'?' class="rp-seq"':k==='num'?' class="rp-b7"':k==='name'?' class="rp-name"':'';
     const tr=(r,u,mate)=>`<tr class="${[r.st==='wl'?'rp-wl':'',mate?'rp-mate':''].filter(Boolean).join(' ')}">${ci.map(k=>`<td${cls(k)}>${cell(_vrbCell(k,r,u))}</td>`).join('')}</tr>`;
@@ -563,14 +563,14 @@ async function exportVlXlsx(sid,opts){
     const one=(r,f)=>r?_vrbCell(f,r):'';
     sheets.push({name:t('vlTabTeams'),filter:1,widths:[12,18,16,16,10,28,16,30,8,10,28,16,30,8],
       head:[t('vlTeamCode'),t('vlRaceLabel'),t('vlDivLabel'),t('colStatus'),...[t('vrbAth1'),t('vrbAth2')].flatMap(a=>[`${a} · ${t('vlNumLabel')}`,`${a} · ${t('nameLabel')}`,`${a} · ${t('phoneNum')}`,`${a} · ${t('repColEmail')}`,`${a} · ${t('vlShirtLabel')}`])],
-      rows:tm.map(u=>[u.team,_vlRaceTxt(u.rows[0].v.race),[...new Set(u.rows.map(r=>_vlDivTxt(r.v.div)).filter(Boolean))].join(' / '),t(u.full?'vlStTeam':'vlStWait'),
+      rows:tm.map(u=>[u.team,_vlRaceTxt(u.rows[0].v.race),[...new Set(u.rows.map(r=>_vlDivTxt(r.v.div,r.e)).filter(Boolean))].join(' / '),t(u.full?'vlStTeam':'vlStWait'),
         ...[0,1].flatMap(i=>{const r=u.rows[i];return[r?'#'+(r.e.queueNum||''):'',one(r,'name'),one(r,'phone'),one(r,'email'),one(r,'shirt')];})]),
       st:tm.map(u=>u.full?0:2)});
   }
   const pr=_vrbPairs(b.units).flatMap(u=>u.rows);
   if(o.secs.pairs&&pr.length)sheets.push({name:t('vrbSecPairs'),filter:1,widths:[10,28,10,18,14,18,24],
     head:[t('vlNumLabel'),t('nameLabel'),t('genderLabel'),t('vlRaceLabel'),t('vlDivLabel'),t('phoneNum'),t('colStatus')],
-    rows:pr.map(r=>['#'+(r.e.queueNum||''),_vrbCell('name',r),_vrbCell('gender',r),_vlRaceTxt(r.v.race),_vlDivTxt(r.v.div),_vrbCell('phone',r),r.v.team?`${t('vlStWait')} · ${r.v.team}`:t('vlStPair')]),st:pr.map(()=>0)});
+    rows:pr.map(r=>['#'+(r.e.queueNum||''),_vrbCell('name',r),_vrbCell('gender',r),_vlRaceTxt(r.v.race),_vlDivTxt(r.v.div,r.e),_vrbCell('phone',r),r.v.team?`${t('vlStWait')} · ${r.v.team}`:t('vlStPair')]),st:pr.map(()=>0)});
   const sh=o.secs.shirts&&!_isArena(d.sess); // no T-shirts in the Arena race
   if((o.secs.matrix||sh)&&b.rows.length){
     const T=_vrbTally(b.rows),rows=[],st=[],add=(r,s)=>{rows.push(r);st.push(s);};

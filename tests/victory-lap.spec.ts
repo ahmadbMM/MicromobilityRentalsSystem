@@ -334,6 +334,52 @@ test.describe('@customer:vlap Victory Lap', () => {
     for (const c of ['#bdbdbd', '#333333', '#000000']) expect(medal).toContain(c);
     expect(medal).not.toMatch(/#b9a6ff|#5b3fd6|#1b1236|#140c2e/);
   });
+
+  // The 2nd edition (the user, 2026-12-27): the same kind and look on a date marked vl.ed 2, with Kamin Sports' three
+  // divisions for it (4K Sprint, 6K Open, 6K Elite, Wall Balls last) and a badge of its own.
+  test('the 2nd edition offers Sprint, Open and Elite with its own distances and work, and says when it starts', async ({ page }) => {
+    const ed2 = { ...vl, vl: { divs: ['so', 'op', 'el'], pair: true, ed: 2 }, bike_slots: '{"_time":"16:00"}', title: 'Victory Lap 2nd Edition', title_ar: 'فيكتوري لاب النسخة الثانية' };
+    await custBoot(page, { sessions: [ed2, jcc] });
+    expect(await page.evaluate(`_vlCfg(_sessGet('${VL}')).divs.join()`)).toBe('so,op,el');
+    expect(await page.evaluate(`_evName(_sessGet('${VL}'))`)).toBe('Victory Lap 2nd Edition');
+    const facts: string[] = await page.evaluate(`_infoFacts(_sessGet('${VL}')).map(r=>r.join('|'))`);
+    expect(facts.find((r) => r.startsWith('Divisions'))).toBe('Divisions|Sprint 4 km · Open 6 km · Elite 6 km');
+    expect(await page.evaluate(`_infoFill(t('infoDtVl1'),_sessGet('${VL}'))`)).toBe('The event starts at 4 PM. Arrive at least 30 minutes before your heat to collect your race bib.');
+    await expect(page.locator('#land-events .landing-event-card.ev-vlap .vl-meta')).toContainText('4 PM');
+    await toStep2(page);
+    await page.locator('#vl-race-wrap .vl-race').first().click();
+    const divs = page.locator('.vl-divs .vl-div');
+    await expect(divs).toHaveCount(3);
+    await expect(divs.nth(0)).toContainText('Sprint');
+    await expect(divs.nth(0)).not.toContainText('Sprint Open');
+    await expect(divs.nth(0)).toContainText('SkiErg 500 m · Burpee Broad Jumps 50 m · Wall Balls 50 reps · 4 kg');
+    await expect(divs.nth(1)).toContainText('6 km');
+    await expect(divs.nth(1)).toContainText('Ball Carry 200 m · 9 kg · Rowing 500 m · Wall Balls 100 reps · 4 kg');
+    await expect(divs.nth(2)).toContainText('SkiErg 1,000 m · Burpee Broad Jumps 100 m · Ball Carry 200 m · 18 kg · Rowing 1,000 m · Wall Balls 100 reps · 6 kg');
+    // a booking's chip and the staff's cell name the edition's division
+    expect(await page.evaluate(`_vlDivTxt('so',{sessionId:'${VL}'})+'/'+_vlDivTxt('so',null)+'/'+_vlKmTxt('op',_sessGet('${VL}'))+'/'+_vlKmTxt('op')`)).toBe('Sprint/Sprint Open/6 km/6.1 km');
+  });
+
+  test('each edition has its own finisher’s badge: the lap ring, and the lap ring with a 2', async ({ page }) => {
+    const first = { ...vl, id: '2098-10-26-vl', session_date: '2098-10-26' };
+    const ed2 = { ...vl, vl: { ed: 2 } };
+    await custBoot(page, { sessions: [first, ed2, jcc] });
+    const got = async (ids: string[]) => page.evaluate((a) => {
+      const e = a.map((id, i) => ({ id: 'x' + i, sessionId: id, status: 'done', paid: false }));
+      return (window as unknown as { _mrBadges: (a: unknown[], b: unknown[]) => { s: string; on: boolean; hide?: boolean }[] })._mrBadges(e, [])
+        .filter((b) => /^victory_lap/.test(b.s)).map((b) => b.s + ':' + b.on + ':' + !!b.hide).join();
+    }, ids);
+    expect(await got(['2098-10-26-vl'])).toBe('victory_lap:true:true,victory_lap_2:false:true');
+    expect(await got([VL])).toBe('victory_lap:false:true,victory_lap_2:true:true');
+    expect(await got(['2098-10-26-vl', VL])).toBe('victory_lap:true:true,victory_lap_2:true:true');
+    expect(await got(['2027-01-02-vl'])).toBe('victory_lap:false:true,victory_lap_2:true:true'); // the date itself, on a device without its row
+    expect(await got(['2026-10-26-vl'])).toBe('victory_lap:true:true,victory_lap_2:false:true');
+    const medal = await page.evaluate(`_bdgMedal(BD_SYS.victory_lap_2[0],BD_SYS.victory_lap_2[1])`) as string;
+    expect(medal).toContain('bdg-sp');
+    for (const c of ['#bdbdbd', '#333333', '#000000']) expect(medal).toContain(c);
+    expect(medal).not.toBe(await page.evaluate(`_bdgMedal('lapring','vlap')`));
+    expect(await page.evaluate(`t('bdgVictoryLap2')+' / '+t('bdgVictoryLap2D')`)).toBe('Victory Lap 2 / Finish Victory Lap 2nd Edition.');
+  });
 });
 
 test.describe('@staff:bookings Victory Lap', () => {

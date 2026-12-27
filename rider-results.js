@@ -1209,7 +1209,7 @@ async function _rsmCancel(link) {
 // _rslRead puts it in the queue of pop-ups (_popq 'race'): _rsfRaceOk is asked first, _rsfRaceReady has what it draws, then it opens
 // and the account remembers (_rslSeen), so it never opens twice, on this phone or another.
 const RSF_RACES = ['vlap', 'arena', 'defe5k', 'rm10k', 'ktri', 't100r'];
-const RSF_CHEER = { defe_5k: 'cq_bdg_dfe_', rm_buildup: 'cq_bdg_rmb_', victory_lap: 'cq_bdg_vl_' }; // where a phone kept that Account's own pop-up had shown it
+const RSF_CHEER = { defe_5k: 'cq_bdg_dfe_', rm_buildup: 'cq_bdg_rmb_', victory_lap: 'cq_bdg_vl_', victory_lap_2: 'cq_bdg_vl2_' }; // where a phone kept that Account's own pop-up had shown it
 function _rsfMedal(R) {
   const m = R && R.medal, c = _rsfCust(); if (!m || !m.slug || !c) return null;
   const i = _mrBadgeList(c).findIndex((x) => x.on && (x.b.slug === m.slug || (x.lv && x.lv.some((y) => y.on && y.b.slug === m.slug))));

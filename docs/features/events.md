@@ -184,6 +184,25 @@ staff manage everything.
   (`vl-dbl`, `-t`/`-b`, every other team `-alt`); the Race cell and the athletes table say "Doubles team" (`vlDblTeam`)
   with the code; the report's team heading and the Excel athletes sheet (a Doubles team column) say it too.
 
+## Victory Lap 2nd Edition (2026-12-27, migration 20261228140000)
+
+The user: "create a new session for the 2nd edition of victory lap ... theme it the same way and create a badge for it". Kamin
+Sports' second race at the Jeddah Corniche Circuit, Saturday 2 January 2027 (their page gives one time, 4 PM). It is **the same
+kind** (`ride_kind 'vlap'`), the same card, ticket, colours and machinery as the first; nothing of the first was copied.
+- **The edition is a mark on the date**: `sessions.vl.ed` 2 (`_vlEdOf(session, id)`; `_vlEd(x)` reads it off a session, a booking
+  or `{id}`; `VL_ED2_IDS` names `2027-01-02-vl` for a device that no longer holds the row). Race settings keep the mark when
+  they save. A Victory Lap date made in the session form has no mark and is the first edition's: add `ed` by hand for a later one.
+- **Its name** is the row's own `title` / `title_ar` ("Victory Lap 2nd Edition"), which `_evName` already reads.
+- **Divisions**: Kamin Sports' 4K Sprint, 6K Open and 6K Elite ride on the entry's codes `so`, `op`, `el` (`VL_DIVS2`,
+  `RACE_KIND.vlap2`, `_rk`), so `_vl_entry_guard` is unchanged. `so` reads "Sprint" (`vlDiv_sp`), the distances are 4 / 6 / 6
+  (`VL_DIV_KM2`) and the stations their own, Wall Balls last (`VL_WORK2`). `_vlDivTxt(d, x)`, `_vlKmTxt(d, x)` and
+  `_vlWorkTxt(d, g, x)` take the session or the booking; without one they answer as the first edition.
+- **One time**: a date whose `_time` is one time says it alone, and its Details read `infoDtVl1` ("The event starts at ...").
+- **Badge** `victory_lap_2`: `BDG_GLYPH.lapring2` (the lap ring with a 2) on the same black and white medal, earned by a `done`
+  row on a date with the mark, hidden until earned, popped once (`cq_bdg_vl2_`); `victory_lap` is now the unmarked dates' alone.
+  `customer_race_news` gives the edition's own medal after the race (the migration rebuilds it and `customer_race_seen` from
+  their live text). The session row: `supabase/checks/victory-lap-2-session-2027-01-02.sql`. `tests/victory-lap.spec.ts`.
+
 ## About this event and Details (2026-10-05)
 
 The owner picked 1B, 2B, 3B: an "About this event" link under each event card on the picker and a "Details" link under
