@@ -55,6 +55,20 @@ test.describe('@staff:team work check-in: the person', () => {
     await expect(page.locator('#pck-btn')).toHaveCount(0);
   });
 
+  // The suite's stubs bring every part before the sign-in; a real device gets Settings' part after its first screen, and
+  // the state's read was in that part: the button never showed (the user, 2026-12-27: "it doesn't show").
+  test('the button shows on a device that has not fetched the Settings part yet', async ({ page }) => {
+    await stubSupabase(page, { 'rpc:staff_operator_list': [], 'rpc:staff_team_list': [] });
+    await page.addInitScript(() => { (window as unknown as { __staffPartsNow?: boolean }).__staffPartsNow = false; });
+    await page.route('**/staff-parts/settings.js*', (r) => r.abort());
+    await unlockStaff(page);
+    await clock(page, { me: listed() });
+    await page.goto('/');
+    await waitForSb(page);
+    await signIn(page);
+    await expect(page.locator('#pck-btn')).toHaveText('Check in');
+  });
+
   test('check in by location, the minutes as they will count, check out: the hours counted are said', async ({ page }) => {
     await boot(page);
     const st = { me: listed() } as { me: Me };

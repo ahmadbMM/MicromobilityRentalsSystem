@@ -43,6 +43,7 @@ export const STAFF_ENTRY = [
   'renderCashier', 'renderCommunity', 'renderCustomers', 'renderBadgeRequests', 'renderWebsite', 'renderCatalog', 'renderWorkshop', 'renderMessages',
   'renderAmbassadors', 'renderVendors', 'renderTeam', 'renderDashboard', 'renderLogs',
   'renderModal', 'renderCheckinModal', '_ntSync', '_tbRender',
+  '_pckBoot', // 2026-12-27: the work check-in's state, asked by _accessSet through a built name: only _pckOpen named it, so it was cut into Settings' part, which comes after the sign-in, and the button never showed
   '_mfaGate', // 2026-12-26: a session that owes the second step, asked at the boot's restore
   'doUndo', // the topbar's Undo (2026-09-28)
   '_retBackFromTill', // the till closed from a return: the return sheet comes back (2026-10-09, D7; closeCashierModal is customer-half code)
