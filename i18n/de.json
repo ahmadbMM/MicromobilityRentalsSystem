@@ -1420,6 +1420,8 @@
   "rsSplitMoved": "Nur {0} von {1} Fahrern wurden auf den neuen Termin verschoben. Die anderen bleiben beim ersten Termin.",
   "statusOpen": "Offen",
   "statusFull": "Ausgebucht",
+  "rainWarnTitle": "Regenwarnung: Heute bitte langsam fahren",
+  "rainWarnBody": "Die Strecke ist vom Regen nass. Fahren Sie heute nicht schnell. Bleiben Sie möglichst auf der Fahrbahn und meiden Sie die farbigen Flächen: Dort steht viel Wasser und es kann rutschig sein.",
   "sessFbk": "Ausgebucht",
   "sessFbkSat": "Bis nächsten Samstag",
   "sessFbkNext": "Bis zur nächsten Session",

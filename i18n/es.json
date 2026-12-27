@@ -1790,6 +1790,8 @@
   "statusOpen": "Abierta",
   "statusClosed": "Cerrada",
   "statusFull": "Completa",
+  "rainWarnTitle": "Aviso por lluvia: circula despacio hoy",
+  "rainWarnBody": "El circuito está mojado por la lluvia. No corras hoy. Mantente en la calzada todo lo posible y evita las zonas de color: acumulan mucha agua y pueden estar resbaladizas.",
   "sessFbk": "Completa",
   "sessFbkSat": "Nos vemos el próximo sábado",
   "sessFbkNext": "Nos vemos en la próxima sesión",

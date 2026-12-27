@@ -1790,6 +1790,8 @@
   "statusOpen": "Bukas",
   "statusClosed": "Sarado",
   "statusFull": "Puno na",
+  "rainWarnTitle": "Babala sa ulan: magdahan-dahan ngayong araw",
+  "rainWarnBody": "Basa ang circuit dahil sa ulan. Huwag magpatakbo nang mabilis ngayong araw. Manatili sa kalsada hangga't maaari at iwasan ang mga may-kulay na bahagi: maraming tubig doon at maaaring madulas.",
   "sessFbk": "Puno na",
   "sessFbkSat": "Kita-kits sa susunod na Sabado",
   "sessFbkNext": "Kita-kits sa susunod na session",

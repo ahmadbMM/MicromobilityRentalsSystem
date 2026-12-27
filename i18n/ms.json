@@ -1790,6 +1790,8 @@
   "statusOpen": "Dibuka",
   "statusClosed": "Ditutup",
   "statusFull": "Sudah penuh",
+  "rainWarnTitle": "Amaran hujan: tunggang perlahan hari ini",
+  "rainWarnBody": "Litar basah kerana hujan. Jangan memecut hari ini. Kekal di atas jalan sebanyak mungkin dan elakkan kawasan berwarna: kawasan itu menakung banyak air dan mungkin licin.",
   "sessFbk": "Penuh",
   "sessFbkSat": "Jumpa lagi Sabtu depan",
   "sessFbkNext": "Jumpa lagi pada sesi seterusnya",

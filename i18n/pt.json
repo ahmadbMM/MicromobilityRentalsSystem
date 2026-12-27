@@ -1790,6 +1790,8 @@
   "statusOpen": "Aberta",
   "statusClosed": "Fechada",
   "statusFull": "Lotada",
+  "rainWarnTitle": "Aviso de chuva: pedale devagar hoje",
+  "rainWarnBody": "O circuito está molhado por causa da chuva. Não ande em alta velocidade hoje. Fique na pista o máximo possível e evite as áreas coloridas: elas acumulam muita água e podem estar escorregadias.",
   "sessFbk": "Lotada",
   "sessFbkSat": "Até o próximo sábado",
   "sessFbkNext": "Até a próxima sessão",

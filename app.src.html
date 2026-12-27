@@ -333,6 +333,7 @@ window.mmLoading=(function(){
 
 
 <main>
+<div id="rain-warn" class="rain-warn rain-warn-top" role="status" hidden></div>
 <div id="view-landing">
   <div id="landing-body">
     <div class="landing-ghost" aria-hidden="true">MICROMOBILITY</div>
@@ -1164,7 +1165,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   newSession:'+ New session',newSessionTitle:'New session',dateLabel:'Date',
   createSession:'Create session',colDate:'Date',colDay:'Day',colCapacity:'Capacity',
   colBookings:'Bookings',colManageBooking:'Manage booking',colManageBike:'Manage bike',colManageRecord:'Manage record',openBtn:'Open',closeBtn:'Close',tmRoleFor:'Role for {0}',cactColDetail:'Details',cactColSite:'Site',rsNotOpenYet:'That session is not open for booking yet.',rsPaidMove:'This booking is paid. To move it to a session with a different price, ask at the booth.',rsSplitMoved:'Only {0} of {1} riders moved to the new date. The others stay on the first date.',repPopupBlocked:'The browser kept the report from opening. Tap again to open it.',ciPayCarryNote:'{0} chosen at check-in: recorded when the bike is assigned',deleteBtn:'Delete',
-  statusOpen:'Open',statusClosed:'Closed',statusFull:'Fully Booked',markFullBtn:'Mark full',reopenBtn:'Re-open',sessFbk:'Fully booked',sessFbkSat:'See you next Saturday',sessFbkNext:'See you at the next session',ssFbkLbl:'Full, no waitlist',ssFbkDone:'Closed to bookings. Riders see it as fully booked.',noSessionsYet:'No sessions yet. Create one above.',
+  statusOpen:'Open',statusClosed:'Closed',statusFull:'Fully Booked',markFullBtn:'Mark full',reopenBtn:'Re-open',rainWarnTitle:'Rain warning: ride slowly today',rainWarnBody:'The circuit is wet from the rain. Do not speed today. Stay on the road as much as possible and avoid the coloured areas: they hold a lot of water and may be slippery.',sessFbk:'Fully booked',sessFbkSat:'See you next Saturday',sessFbkNext:'See you at the next session',ssFbkLbl:'Full, no waitlist',ssFbkDone:'Closed to bookings. Riders see it as fully booked.',noSessionsYet:'No sessions yet. Create one above.',
   editSessionTitle:'Edit session',saveSessionBtn:'Save changes',editBtn2:'Edit',dateWarning:'Changing the date will update all existing bookings for this session.',
   bikesTitle:'Fleet',addBike:'+ Add bike',editBikeTitle:'Edit bike',addBikeTitle:'Add new bike',
   frameSizeLabel:'Frame Size',bikeTypeLabel:'Bike type',
@@ -1923,7 +1924,7 @@ ar:{landMainTitleHtml:'دراجتك <span>بانتظارك الآن</span>',spot
   newSession:'+ جلسة جديدة',newSessionTitle:'جلسة جديدة',dateLabel:'التاريخ',
   createSession:'إنشاء جلسة',colDate:'التاريخ',colDay:'اليوم',colCapacity:'الطاقة',
   colBookings:'الحجوزات',colManageBooking:'إدارة الحجز',colManageBike:'إدارة الدراجة',colManageRecord:'إدارة السجل',openBtn:'فتح',closeBtn:'إغلاق',tmRoleFor:'دور {0}',cactColDetail:'التفاصيل',cactColSite:'الموقع',rsNotOpenYet:'لم يُفتح الحجز في هذه الجلسة بعد.',rsPaidMove:'هذا الحجز مدفوع. لنقله إلى جلسة بسعر مختلف، يُرجى السؤال عند الكشك.',rsSplitMoved:'انتقل {0} فقط من أصل {1} من المشاركين إلى الموعد الجديد، وبقي الآخرون في الموعد الأول.',repPopupBlocked:'منع المتصفح فتح التقرير. اضغط مرة أخرى لفتحه.',ciPayCarryNote:'{0}: اختير عند تسجيل الحضور، ويُسجَّل عند تخصيص الدراجة',deleteBtn:'حذف',
-  statusOpen:'مفتوح',statusClosed:'مغلق',statusFull:'محجوز بالكامل',markFullBtn:'تعيين كمكتمل',reopenBtn:'إعادة فتح',sessFbk:'محجوز بالكامل',sessFbkSat:'نراك السبت القادم',sessFbkNext:'نراك في الجلسة القادمة',ssFbkLbl:'مكتمل، بلا قائمة انتظار',ssFbkDone:'أُغلق الحجز. يراه الدرّاجون محجوزاً بالكامل.',noSessionsYet:'لا توجد جلسات بعد. أنشئ واحدة أعلاه.',
+  statusOpen:'مفتوح',statusClosed:'مغلق',statusFull:'محجوز بالكامل',markFullBtn:'تعيين كمكتمل',reopenBtn:'إعادة فتح',rainWarnTitle:'تنبيه أمطار: خفّف سرعتك اليوم',rainWarnBody:'الحلبة مبتلة بسبب المطر. لا تسرع اليوم. ابقَ على الطريق قدر الإمكان وتجنب المناطق الملوّنة، ففيها ماء كثير وقد تكون زلقة.',sessFbk:'محجوز بالكامل',sessFbkSat:'نراك السبت القادم',sessFbkNext:'نراك في الجلسة القادمة',ssFbkLbl:'مكتمل، بلا قائمة انتظار',ssFbkDone:'أُغلق الحجز. يراه الدرّاجون محجوزاً بالكامل.',noSessionsYet:'لا توجد جلسات بعد. أنشئ واحدة أعلاه.',
   editSessionTitle:'تعديل الجلسة',saveSessionBtn:'حفظ التغييرات',editBtn2:'تعديل',dateWarning:'تغيير التاريخ سيحدّث جميع الحجوزات الموجودة لهذه الجلسة.',
   sessionAddonsLabel:'الإضافات المتاحة',sessionAddonsHint:'عناصر من المخزون يمكن للعملاء إضافتها إلى الحجز',addonStepTitle:'إضافات إلى حجزك',addonNone:'لا توجد إضافات متاحة لهذه الجلسة.',addonsLabel:'الإضافات',addonEditTitle:'تعديل الإضافات',addonAddBtn:'الإضافات',stockLeft:'متبقٍ',outOfStock:'نفد المخزون',coReconOk:'البطاقة + النقد متوازنان',coReconOff:'غير محتسب',
   bikesTitle:'الأسطول',addBike:'+ إضافة دراجة',editBikeTitle:'تعديل الدراجة',addBikeTitle:'إضافة دراجة جديدة',
@@ -8919,6 +8920,7 @@ function renderAuthModal(){
   document.getElementById('auth-modal').innerHTML=`
   <div class="auth-backdrop">
     <div class="auth-box">
+      ${_rainTk()}
       <img class="auth-logo" src="${logoSrc}" alt="MicroMobility">
       <div class="auth-title">${title}</div>
       ${subtitle?`<div class="auth-sub${sw?' has-switch':''}">${subtitle}</div>`:''}
@@ -10174,6 +10176,28 @@ function _staffRedirectFor(h,search,staffEntry,pathname){
 function _staffHostGate(){if(_rtStaffDevice())goStaff();else{showView('landing');openPinModal();}}
 let _wakeLk=null;
 function _wakeRelease(){const l=_wakeLk;_wakeLk=null;if(l)try{l.release().catch(()=>{});}catch(_){}}
+// The rain warning of 27 December 2026 (the owner: "put a warning today in the website until 11 pm that not to speed today
+// in the circuit because of the rain ... on the website and on all booking cards"): a band over every rider page and a
+// block on every booking card, until 23:00 in Riyadh that day, then gone by itself. The suite sees it only when it asks.
+const RAIN_UNTIL=Date.parse('2026-12-27T20:00:00Z');
+function _rainOn(){
+  if(Date.now()>=RAIN_UNTIL)return false;
+  try{if(navigator.webdriver&&localStorage.getItem('cq_rain_show')!=='1')return false;}catch(_){}
+  return true;
+}
+function _rainHtml(){
+  if(!_rainOn())return'';
+  return`${_cuIc('warn',28)}<div class="rain-warn-tx"><strong class="rain-warn-t">${esc(t('rainWarnTitle'))}</strong><span class="rain-warn-b">${esc(t('rainWarnBody'))}</span></div>`;
+}
+function _rainTk(){const h=_rainHtml();return h?`<div class="rain-warn rain-warn-tk" role="note">${h}</div>`:'';}
+let _rainT=null;
+function _rainPaint(){
+  const el=document.getElementById('rain-warn');if(!el)return;
+  const h=S.view==='staff'?'':_rainHtml();
+  if(el._h!==h){el._h=h;el.innerHTML=h;}
+  el.hidden=!h;
+  if(h&&!_rainT){_rainT=setInterval(()=>{if(!_rainOn()){clearInterval(_rainT);_rainT=null;_rainPaint();document.querySelectorAll('.rain-warn-tk').forEach(x=>x.remove());}},30000);}
+}
 function showView(v){
   if(_isStaffHost()&&v==='customer')v='landing'; // no customer pages here; landing is blank on this host
   S.view=v;
@@ -10198,7 +10222,7 @@ function showView(v){
   document.getElementById('view-landing').classList.toggle('active',v==='landing');
   document.getElementById('view-customer').classList.toggle('active',v==='customer');
   document.getElementById('view-staff').classList.toggle('active',v==='staff');
-  document.body.classList.toggle('view-staff',v==='staff');_syncTranslate(v);
+  document.body.classList.toggle('view-staff',v==='staff');_syncTranslate(v);_rainPaint();
   if(v==='staff'&&_langOf(S.lang).rider)setLang('en',true); // read in German, Japanese ... until now: the panel is not
   _syncCustNav();
   document.title=_pageTitle(); // one name per address, in the language on screen (2026-10-05)
@@ -18336,6 +18360,7 @@ function _stabFocus(tab){
 }
 
 function renderCustomerTabs(){
+  _rainPaint();
   // Home is the first tab (2026-12-11); the booking steps are opened from it, so it stays the current one through them.
   const _act=S.view==='landing'?'register':S.custTab;
   document.querySelectorAll('#customer-tab-nav .tab-btn').forEach(b=>{
@@ -21890,6 +21915,7 @@ function renderRegister(){
     const _mod=_rideKind(_sess)==='snd96'?'':_wl?' tk-wl':(_commT||_hold)?'':' tk-live'+(String(tkt.sessionDate||'').slice(0,10)===todayStr()?' tk-today':'');
     const _owe=(!_commT&&!_wl&&!tkt.paid)?_bookingDue(tkt):0;
     return`<div class="ticket-card ${_evClass(_sess)}${idx>0?' cu-mt16':''}${_mod}${_ask?' tk-out':_tkThemeCls(_sess)}">
+      ${_rainTk()}
       ${_isBlood(_sess)?_bldPlateHtml()+_bldTkType(tkt):_tkLogo(_sess,false,_ask)}
       ${label?`<div class="cu-tk-label">${label}</div>`:''}
       ${_commT?`
@@ -26539,6 +26565,7 @@ function renderBookingTicket(entries,opts){
   const _srTxt=[sess?_evName(sess):t(_nc?'sessWord':'landCommTitle'),_srSt,`${_dw?_dw+' ':''}${dayLabel(primary.sessionDay)} ${shortDate(primary.sessionDate)}${sessTime?' · '+sessTime:''}`,past?'':_venueName(sess),_srNum].filter(Boolean).join(', ');
   const _pbH=_tkProblemHtml(sess,g,opts.card?'card':past?'past':'');
   return`<div class="ticket-card ${_evClass(sess)} cu-mt0${_mod}${_ask?' tk-out':_tkThemeCls(sess)}${_tg?' wl-open':''}"${_tg?` id="${_tgP}${esc(_tg)}"`:''} role="group" aria-label="${esc(String(_srTxt).replace(/<[^>]*>/g,''))}">
+    ${past?'':_rainTk()}
     ${_isBlood(sess)?_bldPlateHtml()+((opts.card&&!_bldVis(primary))?'':_bldTkType(primary)):''}
     <div class="ticket-header${_tg?' wl-head':''}"${_tg?` role="button" tabindex="0" aria-expanded="true" data-on-click="${_on(_tgF,_tg)}" data-on-keydown="${_on("_keyClick",_EV,_EL)}"`:''}>
       <div class="ticket-num-block">
@@ -32874,6 +32901,7 @@ const _CU={
   minus:'<path d="M6.5 12h11"/>',
   plus:'<path d="M12 6.5v11M6.5 12h11"/>',
   info:'<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4M12 7.7v.1"/>',
+  warn:'<path d="M12 3.2 22 20.5H2L12 3.2Z"/><path d="M12 10v4.6M12 17.6v.1"/>',
   help:'<circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8v.4M12 16.5v.1"/>',
   people:'<circle cx="9" cy="8.6" r="3.1"/><path d="M3.4 19.4c.6-3.2 2.8-5 5.6-5s5 1.8 5.6 5M15.2 5.9a3 3 0 0 1 0 5.6M17.6 14.6c1.7.6 2.8 2.2 3.1 4.8"/>',
   flag:'<path d="M5.4 21V3.8M5.4 4.4h11.8l-2.4 4 2.4 4H5.4"/>',

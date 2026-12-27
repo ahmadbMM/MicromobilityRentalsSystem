@@ -1420,6 +1420,8 @@
   "rsSplitMoved": "Hanya {0} dari {1} pesepeda yang pindah ke tanggal baru. Yang lain tetap di tanggal pertama.",
   "statusOpen": "Dibuka",
   "statusFull": "Sudah penuh",
+  "rainWarnTitle": "Peringatan hujan: bersepeda pelan-pelan hari ini",
+  "rainWarnBody": "Sirkuit basah karena hujan. Jangan ngebut hari ini. Tetaplah di jalan sebisa mungkin dan hindari area berwarna: di sana banyak genangan air dan bisa licin.",
   "sessFbk": "Penuh",
   "sessFbkSat": "Sampai jumpa Sabtu depan",
   "sessFbkNext": "Sampai jumpa di sesi berikutnya",

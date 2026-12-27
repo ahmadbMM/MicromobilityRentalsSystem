@@ -1420,6 +1420,8 @@
   "rsSplitMoved": "{1} 位骑行者中只有 {0} 位改到了新日期。其他人仍保留在原日期。",
   "statusOpen": "开放预订",
   "statusFull": "已约满",
+  "rainWarnTitle": "雨天提醒：今天请慢速骑行",
+  "rainWarnBody": "赛道因下雨而湿滑。今天请不要骑快。请尽量在路面上骑行，避开彩色区域：那里积水很多，可能会打滑。",
   "sessFbk": "已满",
   "sessFbkSat": "下周六见",
   "sessFbkNext": "下次活动见",

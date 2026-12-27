@@ -1790,6 +1790,8 @@
   "statusOpen": "Ouverte",
   "statusClosed": "Fermée",
   "statusFull": "Complète",
+  "rainWarnTitle": "Alerte pluie : roulez lentement aujourd'hui",
+  "rainWarnBody": "Le circuit est mouillé par la pluie. Ne roulez pas vite aujourd'hui. Restez sur la chaussée autant que possible et évitez les zones colorées : elles retiennent beaucoup d'eau et peuvent être glissantes.",
   "sessFbk": "Complète",
   "sessFbkSat": "À samedi prochain",
   "sessFbkNext": "À la prochaine séance",

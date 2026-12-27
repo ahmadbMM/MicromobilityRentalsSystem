@@ -1159,6 +1159,16 @@
     .add-color-slot:hover{border-color:rgba(var(--green-rgb),.45);color:var(--green);background:rgba(var(--green-rgb),.05);}
     .bike-color-strip{height:6px;border-radius:var(--r-mark,4px);margin-bottom:4px;box-shadow:var(--sh-sm,0 1px 6px rgba(16,19,18,.06));}
 
+    /* The rain warning of 27 December 2026: amber with near-black words in both themes, so it reads the same everywhere. */
+    .rain-warn{display:flex;align-items:flex-start;gap:12px;background:#FFD23F;color:#1A1300;border:2px solid #8A5200;border-radius:var(--r-chip,8px);padding:12px 14px;text-align:start;line-height:1.45;}
+    .rain-warn[hidden]{display:none;}
+    .rain-warn>.cu-ic{flex:none;margin-top:1px;color:#1A1300;}
+    .rain-warn-tx{display:flex;flex-direction:column;gap:3px;min-width:0;}
+    .rain-warn-t{font-size:var(--fs-17,17px);font-weight:800;color:#1A1300;}
+    .rain-warn-b{font-size:var(--fs-15,15px);font-weight:600;color:#1A1300;}
+    .rain-warn-top{max-width:880px;margin:12px auto 4px;width:calc(100% - 28px);box-sizing:border-box;}
+    .rain-warn-tk{margin:10px 10px 4px;}
+    .auth-box>.rain-warn-tk{margin:0 0 18px;}
     .ticket-card{
       background:var(--bg);
       border:1px solid var(--line2);
