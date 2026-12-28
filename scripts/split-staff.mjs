@@ -1939,7 +1939,10 @@ export const SIZE_BUDGET_DEFAULT_KB = { customer: 416, staff: 1781, core: 468 };
 // app.js still count somewhere (2026-12-22: local 515.1 KB, and room for what CI reads over a local build: 524).
 // 2026-12-25, the 156 enhancements: the nutrition label and the Add to Home Screen pop-up left app.js for the parts, and CI reads
 // this half about 2.5 KB over a local build: 635 -> 640.
-SIZE_BUDGET_DEFAULT_KB.rider = 640;
+// 2026-12-28, Victory Lap 2nd Edition paid on the organiser's website: its last step (Singles, a Doubles team, an athlete still to be
+// paired), the ticket's lines and the bank rows the ticket pop-up shared rode into the race part, because app.js has no room left
+// (415.9 of 416 on CI). Local 637.6 KB read 640.4 on CI (run 52349619674), and the Doubles words came after: 640 -> 644.
+SIZE_BUDGET_DEFAULT_KB.rider = 644;
 export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB', rider: 'SIZE_BUDGET_RIDER_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */
